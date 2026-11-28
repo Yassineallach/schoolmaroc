@@ -40,11 +40,11 @@ def red_board(w=1920, h=1080, seed=7):
     k = (w * h) / (1672 * 941)          # stroke counts scale with area
 
     # uneven ink load: flat-ish patches with soft but defined edges
-    m = 0.3 * noise(h, w, 200, rng) + 0.45 * noise(h, w, 45, rng) + 0.25 * noise(h, w, 15, rng)
-    patches = np.tanh(1.3 * m)
+    m = 0.45 * noise(h, w, 200, rng) + 0.55 * noise(h, w, 60, rng)
+    patches = np.tanh(2.2 * m)          # flat plateaus, not cloudy smudges
 
     # dry brush: dense short pale strokes and darker drag marks
-    load = np.clip(0.55 + 0.35 * noise(h, w, 120, rng), 0.15, 1)
+    load = np.clip(0.68 + 0.18 * noise(h, w, 140, rng), 0.3, 1)
     lite = strokes(h, w, rng, int(60000 * k), (4, 18), spread=0.12)
     lite += 0.8 * strokes(h, w, rng, int(120000 * k), (1.5, 5), horiz=0.5, spread=0.8)
     lite = gaussian_filter(lite, 0.55) * load
@@ -64,10 +64,19 @@ def red_board(w=1920, h=1080, seed=7):
     # margins: darker band with streaky pale dry-brush along the edge
     yy, xx = np.mgrid[0:h, 0:w]
     dist = np.minimum.reduce([xx, w - xx, yy, h - yy]).astype(np.float32)
-    rim = np.exp(-dist / 55) * np.clip(0.75 + 0.5 * noise(h, w, 30, rng), 0, 1.5)
+    dist = dist + 22 * noise(h, w, 10, rng) + 14 * noise(h, w, 40, rng)   # ragged inner edge
+    rim = np.clip(np.exp(-np.clip(dist, 0, None) / 45), 0, 1)
+    # scrubbed streaks running along each side
+    dx = np.minimum(xx, w - xx).astype(np.float32)
+    dy = np.minimum(yy, h - yy).astype(np.float32)
+    side = (strokes(h, w, rng, int(14000 * k), (3, 14), horiz=0.0, spread=0.3)
+            * np.exp(-dx / 90)
+            + strokes(h, w, rng, int(14000 * k), (3, 14), horiz=1.0, spread=0.3)
+            * np.exp(-dy / 90))
+    side = gaussian_filter(side, 0.6)
 
-    r = (134 + 10 * patches + 56 * lite - 20 * dark + 50 * scr + 9 * grain
-         - 26 * rim + 35 * rim * lite)
+    r = (134 + 11 * patches + 56 * lite - 20 * dark + 50 * scr + 9 * grain
+         - 32 * rim + 40 * side)
     g = 1.0 + 9 * lite ** 2 + 20 * scr
     b = 0.6 + 6 * lite ** 2 + 13 * scr
     img = np.stack([r, g, b], -1)
