@@ -1,9 +1,10 @@
+import os
 """Helpers shared by the acts of La traite atlantique."""
 import annotate as A
 import scenes as S
 import board as BD
 
-ACCENT = S.PAL.accent          # the motif's ink (oxblood), and only the motif's
+ACCENT = (238, 226, 200) if os.environ.get('VOX_BOARD', '') == 'red' else S.PAL.accent          # the motif's ink (oxblood), and only the motif's
 
 
 def locked(e):

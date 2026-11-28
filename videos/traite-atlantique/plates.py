@@ -51,7 +51,14 @@ class Drawing:
         else:
             src = _placeholder(f'{self.code} · {self.label}')
         k = min(BOX[0] * scale / src.width, BOX[1] * scale / src.height)
-        return cutout.ink_image(src, int(src.width * k), backed=self.backed)
+        im = cutout.ink_image(src, int(src.width * k), backed=self.backed)
+        if os.environ.get('VOX_BOARD', '') == 'red':   # near-black, denser ink so it reads on red
+            a = np.asarray(im).copy()
+            al = a[..., 3].astype(np.float32) / 255
+            a[..., 3] = (np.clip(al * 1.15, 0, 1) ** 0.7 * 255).astype(np.uint8)
+            a[..., :3] = (14, 8, 6)
+            im = Image.fromarray(a, 'RGBA')
+        return im
 
     @lru_cache(maxsize=2)
     def layers(self, scale=1.0):

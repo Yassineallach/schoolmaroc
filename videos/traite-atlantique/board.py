@@ -130,7 +130,35 @@ def _lines(v, step, w):
     return np.clip(1 - d / w, 0, 1)
 
 
+RED = os.environ.get('VOX_BOARD', '') == 'red'          # the red storybook board (the user)
+TEXT_INK = (238, 226, 200) if RED else None             # ivory words on the red board
+
+
+@lru_cache(maxsize=1)
+def _red_tile():
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets', 'red_tile.png')
+    return np.asarray(Image.open(p).convert('RGB'), np.float32)
+
+
+def _red_ground(cx, cy, z):
+    """The red distressed paper (tools/red_board.py), fixed to the board: it moves and scales with
+    the camera; the tile repeats without a seam (tools/red_board.py --tile), with a dark vignette on screen."""
+    t = _red_tile()
+    th, tw = t.shape[:2]
+    def refl(v, n):
+        return np.mod(v.astype(np.int64), n)
+    xs = cx + (np.arange(W, dtype=np.float32) - W / 2) / z
+    ys = cy + (np.arange(H, dtype=np.float32) - H / 2) / z
+    img = t[refl(ys, th)[:, None], refl(xs, tw)[None, :]]
+    vy = np.linspace(-1, 1, H, dtype=np.float32)[:, None]
+    vx = np.linspace(-1, 1, W, dtype=np.float32)[None, :]
+    img = img * (1 - 0.22 * np.clip((vx ** 2 + vy ** 2) / 2, 0, 1) ** 1.2)[..., None]
+    return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), 'RGB').convert('RGBA')
+
+
 def ground(cx, cy, z):
+    if RED:
+        return _red_ground(cx, cy, z)
     """The parchment under the camera, in board coordinates (it moves with the camera): smooth
     large tone changes, fine grain, a faint ruled drafting grid, and an even vignette on screen."""
     base = np.array(S.PAL.paper, np.float32)
@@ -168,7 +196,7 @@ def _text_ink(text, size):
     ImageDraw.Draw(m).text((pad - l, pad - t), text, font=f, fill=255)
     a = np.asarray(m)
     rgba = np.zeros(a.shape + (4,), np.uint8)
-    rgba[..., :3] = S.PAL.ink
+    rgba[..., :3] = TEXT_INK or S.PAL.ink
     rgba[..., 3] = a
     T, spans = PL._order(a, None, step=1, write=True)
     return Image.fromarray(rgba, 'RGBA'), T, spans

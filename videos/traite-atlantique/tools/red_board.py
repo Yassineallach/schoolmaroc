@@ -35,7 +35,7 @@ def strokes(h, w, rng, n, length, horiz=0.75, spread=0.25, width=1, wobble=0.0, 
     return np.asarray(im, np.float32) / 255
 
 
-def red_board(w=1920, h=1080, seed=7):
+def red_board(w=1920, h=1080, seed=7, rim_on=True):
     rng = np.random.default_rng(seed)
     k = (w * h) / (1672 * 941)          # stroke counts scale with area
 
@@ -75,6 +75,9 @@ def red_board(w=1920, h=1080, seed=7):
             * np.exp(-dy / 90))
     side = gaussian_filter(side, 0.6)
 
+    if not rim_on:                  # a tile for the moving board: no frame edge
+        rim = rim * 0
+        side = side * 0
     r = (134 + 11 * patches + 56 * lite - 20 * dark + 50 * scr + 9 * grain
          - 32 * rim + 40 * side)
     g = 1.0 + 9 * lite ** 2 + 20 * scr
@@ -83,7 +86,23 @@ def red_board(w=1920, h=1080, seed=7):
     return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
 
 
+def seamless(img):
+    """Make a texture tile repeat with no seam: along each axis in turn, blend it with itself
+    shifted by half, each copy fading out where its own edges fall."""
+    a = np.asarray(img, np.float32)
+    m = a.mean((0, 1))
+    for ax in (0, 1):
+        n = a.shape[ax]
+        k = np.sin(np.pi * (np.arange(n) + 0.5) / n) ** 2
+        k = k[:, None, None] if ax == 0 else k[None, :, None]
+        b = np.roll(a, n // 2, ax)
+        a = m + ((a - m) * k + (b - m) * (1 - k)) / np.sqrt(k ** 2 + (1 - k) ** 2)
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+
+
 if __name__ == '__main__':
     out = sys.argv[1]
     w, h, seed = (int(x) for x in (sys.argv[2:5] or [1920, 1080, 7]))
-    red_board(w, h, seed).save(out)
+    tile = '--tile' in sys.argv
+    im = red_board(w, h, seed, rim_on=not tile)
+    (seamless(im) if tile else im).save(out)
