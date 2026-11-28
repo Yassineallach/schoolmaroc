@@ -40,9 +40,17 @@ class Drawing:
     def __init__(self, code, label, backed=True):
         self.code, self.label, self.backed = code, label, backed
         self.path = next((asset(code + e) for e in ('.png', '.jpg') if os.path.exists(asset(code + e))), None)
+        # the red storybook board: a colour drawing on transparency (assets/red/) replaces the ink one
+        self.colour = os.environ.get('VOX_BOARD', '') == 'red' and os.path.exists(asset('red/' + code + '.png'))
+        if self.colour:
+            self.path, self.backed = asset('red/' + code + '.png'), False
 
     @lru_cache(maxsize=2)
     def ink(self, scale=1.0):
+        if self.colour:                                  # shown as painted, its transparency kept
+            src = Image.open(self.path).convert('RGBA')
+            k = min(BOX[0] * scale / src.width, BOX[1] * scale / src.height)
+            return src.resize((int(src.width * k), int(src.height * k)), Image.LANCZOS)
         if self.path:
             src = Image.open(self.path)
             if src.mode == 'RGBA':                      # transparent PNG: put it on white first
@@ -52,7 +60,7 @@ class Drawing:
             src = _placeholder(f'{self.code} · {self.label}')
         k = min(BOX[0] * scale / src.width, BOX[1] * scale / src.height)
         im = cutout.ink_image(src, int(src.width * k), backed=self.backed)
-        if os.environ.get('VOX_BOARD', '') == 'red':   # near-black, denser ink so it reads on red
+        if os.environ.get('VOX_BOARD', '') == 'red' and not self.colour:   # near-black, denser ink so it reads on red
             a = np.asarray(im).copy()
             al = a[..., 3].astype(np.float32) / 255
             a[..., 3] = (np.clip(al * 1.15, 0, 1) ** 0.7 * 255).astype(np.uint8)
@@ -76,7 +84,7 @@ class Drawing:
             fa = np.asarray(full).astype(np.float32)
             fa[..., 3] = np.clip(fa[..., 3] - la, 0, 255)
             fill = Image.fromarray(fa.astype(np.uint8), 'RGBA')
-        T, spans = _order(la, f'{self.code}_{lines.width}' if self.path else None)
+        T, spans = _order(la, f'{self.code}_{lines.width}' + ('_red' if self.colour else '') if self.path else None)
         self.spans = spans
         return lines, fill, T
 
