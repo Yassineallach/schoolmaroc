@@ -4,65 +4,72 @@ python tools/red_board.py OUT.png [W H SEED]
 """
 import sys
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy.ndimage import gaussian_filter, zoom
 
 
 def noise(h, w, scale, rng, sx=1.0, sy=1.0):
-    """Smooth value noise; sx > sy stretches it horizontally."""
+    """Smooth value noise, unit variance; sx > sy stretches it horizontally."""
     gh, gw = max(2, int(h / scale / sy)), max(2, int(w / scale / sx))
     g = rng.standard_normal((gh, gw))
     n = zoom(g, (h / gh, w / gw), order=3)[:h, :w]
     return (n - n.mean()) / (n.std() + 1e-6)
 
 
-def scratches(h, w, rng, count, length, angle_sd, thick=1):
-    m = np.zeros((h, w), np.float32)
-    for _ in range(count):
-        x, y = rng.uniform(0, w), rng.uniform(0, h)
-        a = rng.normal(0, angle_sd) + (np.pi / 2 if rng.random() < 0.35 else 0)
-        L = rng.uniform(0.3, 1.0) * length
-        for t in np.linspace(0, L, int(L)):
-            a += rng.normal(0, 0.04)            # wobble
-            xi, yi = int(x + t * np.cos(a)), int(y + t * np.sin(a))
-            if 0 <= xi < w and 0 <= yi < h:
-                m[yi:yi + thick, xi:xi + thick] = max(m[yi, xi], rng.uniform(0.4, 1))
-    return m
-
-
-def ridges(h, w, scale, rng, sx=1.0, sy=1.0, sharp=10.0):
-    """Thin bright filaments where smooth noise crosses zero."""
-    return np.exp(-sharp * np.abs(noise(h, w, scale, rng, sx, sy)))
+def strokes(h, w, rng, n, length, horiz=0.75, spread=0.25, width=1, wobble=0.0, segs=1):
+    """n short brush strokes, mostly horizontal, drawn as grey levels 0..1."""
+    im = Image.new('L', (w, h), 0)
+    d = ImageDraw.Draw(im)
+    for _ in range(n):
+        x, y = rng.uniform(-20, w + 20), rng.uniform(-20, h + 20)
+        a = rng.normal(0, spread) + (0 if rng.random() < horiz else np.pi / 2)
+        L = rng.uniform(*length)
+        v = int(rng.uniform(90, 255))
+        pts = [(x, y)]
+        step = L / segs
+        for _ in range(segs):
+            a += rng.normal(0, wobble)
+            x, y = x + step * np.cos(a), y + step * np.sin(a)
+            pts.append((x, y))
+        d.line(pts, fill=v, width=width)
+    return np.asarray(im, np.float32) / 255
 
 
 def red_board(w=1920, h=1080, seed=7):
     rng = np.random.default_rng(seed)
-    # soft patches at two scales: the uneven ink load
-    mott = 0.35 * noise(h, w, 260, rng) + 0.65 * noise(h, w, 45, rng)
+    k = (w * h) / (1672 * 941)          # stroke counts scale with area
 
-    # dry-brush texture: short dashes, mostly horizontal, bright peaks and dark troughs
-    t = (0.75 * noise(h, w, 1.5, rng, sx=6.0, sy=0.6)
-         + 0.45 * noise(h, w, 1.5, rng, sx=0.6, sy=4.0)
-         + 0.35 * rng.standard_normal((h, w)))
-    load = np.clip(0.6 + 0.4 * noise(h, w, 110, rng), 0.15, 1.2)  # texture stronger where ink is thin
-    fib = np.clip(t, 0, None) ** 1.4 * load
-    pits = np.clip(-t - 0.8, 0, None) * (1.2 - load)
-    grain = 0
-    # pale crackle and long scratches
-    s = scratches(h, w, rng, 1600, 70, 0.5)
-    s += 0.8 * scratches(h, w, rng, 1400, 30, 1.4)
-    s = gaussian_filter(np.clip(s, 0, 1), 0.5)
-    s *= np.clip(0.45 + 0.55 * noise(h, w, 140, rng), 0, 1)
+    # uneven ink load: flat-ish patches with soft but defined edges
+    m = 0.3 * noise(h, w, 200, rng) + 0.45 * noise(h, w, 45, rng) + 0.25 * noise(h, w, 15, rng)
+    patches = np.tanh(1.3 * m)
 
-    # darker, scrubbed margins
+    # dry brush: dense short pale strokes and darker drag marks
+    load = np.clip(0.55 + 0.35 * noise(h, w, 120, rng), 0.15, 1)
+    lite = strokes(h, w, rng, int(60000 * k), (4, 18), spread=0.12)
+    lite += 0.8 * strokes(h, w, rng, int(120000 * k), (1.5, 5), horiz=0.5, spread=0.8)
+    lite = gaussian_filter(lite, 0.55) * load
+    dark = strokes(h, w, rng, int(30000 * k), (5, 30), spread=0.1)
+    dark = gaussian_filter(dark, 0.8) * (1.15 - load)
+
+    # long pale scratches and crackle
+    scr = 0.7 * strokes(h, w, rng, int(250 * k), (60, 220), horiz=0.4, spread=0.5,
+                  wobble=0.3, segs=14)
+    scr += 0.6 * strokes(h, w, rng, int(1200 * k), (8, 35), horiz=0.5, spread=1.0,
+                         wobble=0.5, segs=4)
+    scr = gaussian_filter(np.clip(scr, 0, 1), 0.45)
+    scr *= np.clip(0.35 + 0.65 * noise(h, w, 150, rng), 0, 1)
+
+    grain = gaussian_filter(rng.standard_normal((h, w)), 0.5)
+
+    # margins: darker band with streaky pale dry-brush along the edge
     yy, xx = np.mgrid[0:h, 0:w]
-    d = np.minimum.reduce([xx, w - xx, yy, h - yy]).astype(np.float32)
-    edge = np.exp(-d / 70) * np.clip(0.7 + 0.5 * noise(h, w, 25, rng), 0, 1.4)
+    dist = np.minimum.reduce([xx, w - xx, yy, h - yy]).astype(np.float32)
+    rim = np.exp(-dist / 55) * np.clip(0.75 + 0.5 * noise(h, w, 30, rng), 0, 1.5)
 
-    r = (138 + 9 * mott + 26 * fib + 22 * s
-         - 22 * pits - 26 * edge + 18 * edge * fib)
-    g = 1.0 + 3 * fib ** 2 + 14 * s
-    b = 0.6 + 2 * fib ** 2 + 9 * s
+    r = (134 + 10 * patches + 56 * lite - 20 * dark + 50 * scr + 9 * grain
+         - 26 * rim + 35 * rim * lite)
+    g = 1.0 + 9 * lite ** 2 + 20 * scr
+    b = 0.6 + 6 * lite ** 2 + 13 * scr
     img = np.stack([r, g, b], -1)
     return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
 
