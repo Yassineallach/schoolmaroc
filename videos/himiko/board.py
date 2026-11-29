@@ -156,7 +156,7 @@ def _red_ground(cx, cy, z):
     return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), 'RGB').convert('RGBA')
 
 
-PAPER_LIGHT = float(os.environ.get('VOX_PAPER_LIGHT', 0.0))   # 0: the identity's parchment; 1: warm white (the user: more contrast)
+PAPER_LIGHT = float(os.environ.get('VOX_PAPER_LIGHT', 0.45))  # the user chose B, light parchment (0: the identity's parchment; 1: warm white)
 WHITE = np.array((251, 248, 241), np.float32)
 
 
