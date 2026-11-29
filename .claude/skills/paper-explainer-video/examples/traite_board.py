@@ -224,11 +224,12 @@ def write(text, size, dx, dy, at, dur=None, frac=False, anchor='m'):
 
 # ------------------------------------------------------------------ the board and its camera
 class Board:
-    def __init__(self, entries, before=(), end=None, marks=None, before_marks=(), mood=None):
+    def __init__(self, entries, before=(), end=None, marks=None, before_marks=(), mood=None, cam=None):
         """entries: this act's drawings in order. before: the earlier acts' entries (with their
         words), shown finished on the board; the act opens travelling from the last of them.
         marks: pen lines and words placed on the board itself (Line, Note), across drawings."""
         self.entries = entries
+        self.cam = cam            # a directed camera: Camera(keys), overriding the stop-to-stop travels
         self.mood = mood or [(0.0, (1.0, 0.0, 1.0))]
         self.before = [b_ for b_ in before if not b_.look]
         self.last_before = before[-1] if before else None   # may be a look stop (a pull-back): the act opens on it
@@ -306,6 +307,8 @@ class Board:
     def camera(self, t):
         """Rest on a drawing (a slow push towards its focus), then travel to the next at the same
         height above the board: a straight, eased move over the surface, no zooming."""
+        if self.cam is not None:
+            return self.cam(t)[:3]
         es = self.entries
         stops = [(es[0].arrive - es[0].pan if self.prev else -1e9, es[0])]
         stops += [(e.arrive - e.pan, e) for e in es[1:]]
@@ -372,14 +375,19 @@ class Board:
         s = Shot(t, D)
         S.env(s, 'bleed')
         cx, cy, z = self.camera(t)
+        rot = self.cam(t)[3] if self.cam is not None else 0.0
+        if abs(rot) > 0.01:                    # render a little wider so the turned frame has no corners
+            a = math.radians(abs(rot))
+            z *= math.cos(a) + math.sin(a) * W / H
         frame = ground(cx, cy, z)
         items = [(None, b_) for b_ in self.before] + [(e, e.code) for e in self.entries if not e.look]
         for e, b_ in items:
             src = e if e is not None else b_
             wx, wy = world(src.code)
             wx, wy = wx + src.offset[0], wy + src.offset[1]
-            sx, sy = (wx - cx) * z + W / 2, (wy - cy) * z + H / 2
-            if sx + CW * z / 2 < 0 or sx - CW * z / 2 > W or sy + CH * z / 2 < 0 or sy - CH * z / 2 > H:
+            dz = z * getattr(src, 'depth', 1.0)   # parallax: depth > 1 sits nearer the camera, moves faster
+            sx, sy = (wx - cx) * dz + W / 2, (wy - cy) * dz + H / 2
+            if sx + CW * dz / 2 < 0 or sx - CW * dz / 2 > W or sy + CH * dz / 2 < 0 or sy - CH * dz / 2 > H:
                 continue
             if e is None:
                 c = self._before_cell(b_)
@@ -388,7 +396,7 @@ class Board:
                     continue
                 last = max([e.start + PL.draw_time(e)] + [fn.sound[0] + fn.sound[1] for fn in e.extras if hasattr(fn, 'sound')])
                 c = self.cell(e, t, final=t > last + 0.3)
-            c = c.resize((max(1, int(CW * z)), max(1, int(CH * z))), Image.BILINEAR)
+            c = c.resize((max(1, int(CW * dz)), max(1, int(CH * dz))), Image.BILINEAR)
             frame.alpha_composite(c, (int(round(sx - c.width / 2)), int(round(sy - c.height / 2))))
         for m in self.before_marks:
             m.draw(frame, 1e6, cx, cy, z)
@@ -396,6 +404,8 @@ class Board:
             m.draw(frame, t, cx, cy, z)
             m.sound()
         frame = grade(frame, self.mood_at(t))
+        if abs(rot) > 0.01:
+            frame = frame.rotate(rot, Image.BICUBIC)
         s.mid.alpha_composite(frame)
         for e in self.entries:                 # the pen's scratch, for drawings and for words
             if e.look:
@@ -427,6 +437,33 @@ class Board:
         if key not in self._done:
             self._done[key] = self.cell(b_, 1e6)
         return self._done[key]
+
+
+class Camera:
+    """A directed camera as a chain of moves, one per beat of the narration: keys
+    (t, x, y, zoom, mode) in board coordinates, each move running from the previous key to this
+    one. mode 'go' is a travel (eased in and out, the camera comes to rest), mode 'drift' is a
+    slow steady move (linear: a push, a pull or a pan while the narrator speaks). Zoom is
+    interpolated in log space so pushes feel even. No curve through the keys: a curve overshoots
+    and makes the camera wander (the user: « too random… it's just shaking »)."""
+    def __init__(self, keys):
+        self.keys = keys
+
+    def __call__(self, t):
+        ks = self.keys
+        if t <= ks[0][0]:
+            return ks[0][1], ks[0][2], ks[0][3], 0.0
+        for a, b in zip(ks, ks[1:]):
+            if t < b[0]:
+                u = (t - a[0]) / max(1e-6, b[0] - a[0])
+                if (b[4] if len(b) > 4 else 'go') == 'go':
+                    u = u * u * (3 - 2 * u)
+                x = a[1] + (b[1] - a[1]) * u
+                y = a[2] + (b[2] - a[2]) * u
+                z = math.exp(math.log(a[3]) + (math.log(b[3]) - math.log(a[3])) * u)
+                return x, y, z, 0.0
+        k = ks[-1]
+        return k[1], k[2], k[3], 0.0
 
 
 def grade(frame, mood):
