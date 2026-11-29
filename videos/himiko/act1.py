@@ -68,8 +68,8 @@ chain('M01', [(lambda at: BD.write('Yamatai ?', 84, 0.5, 1.10, at, frac='ink'), 
 chain('G02', [(lambda at: BD.write('30 royaumes', 80, 0.80, -0.10, at, frac='ink'), cue(3, 'trente'))])
 chain('G03', [(lambda at: BD.write('Himiko', 84, 0.5, -0.12, at, frac='ink'), cue(3, 'Himiko'))])
 chain('G04', [(lambda at: BD.sun(0.76, 0.30, 105, at, 1.5), cue(4, 'Fille')),
-              (lambda at: BD.write('Fille du Soleil', 80, 0.76, 0.62, at, frac='box'), cue(4, 'Fille'))])
-chain('G06', [(lambda at: BD.write('Amaterasu', 80, 0.74, 0.40, at, frac='box'), cue(4, 'deesse'))])
+              (lambda at: BD.write('Fille du Soleil', 80, 0.80, 0.64, at, frac='box'), cue(4, 'Fille'))])
+chain('G06', [(lambda at: BD.write('Amaterasu', 80, 1.06, 0.38, at, frac='ink', anchor='l'), cue(4, 'deesse'))])
 chain('G08', [(lambda at: ring(0.50, 0.52, 0.25, 0.33, at), cue(5, 'confederation'))])
 
 # every word and mark is finished before the camera leaves its drawing
