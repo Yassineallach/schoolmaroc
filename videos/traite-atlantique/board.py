@@ -440,35 +440,30 @@ class Board:
 
 
 class Camera:
-    """A directed camera through keyframes (t, x, y, zoom[, rotation°]) in board coordinates: a smooth
-    curve through every key (Catmull-Rom on position, rotation and log-zoom), so moves flow into one
-    another instead of stopping at each drawing. Repeat a key (same values, a later time) for a
-    beat that needs stillness: the curve slows to rest there."""
+    """A directed camera as a chain of moves, one per beat of the narration: keys
+    (t, x, y, zoom, mode) in board coordinates, each move running from the previous key to this
+    one. mode 'go' is a travel (eased in and out, the camera comes to rest), mode 'drift' is a
+    slow steady move (linear: a push, a pull or a pan while the narrator speaks). Zoom is
+    interpolated in log space so pushes feel even. No curve through the keys: a curve overshoots
+    and makes the camera wander (the user: « too random… it's just shaking »)."""
     def __init__(self, keys):
-        self.keys = [tuple(k) + (0.0,) * (5 - len(k)) if len(k) < 5 else tuple(k) for k in keys]
+        self.keys = keys
 
     def __call__(self, t):
         ks = self.keys
         if t <= ks[0][0]:
-            return ks[0][1], ks[0][2], ks[0][3], ks[0][4]
-        if t >= ks[-1][0]:
-            return ks[-1][1], ks[-1][2], ks[-1][3], ks[-1][4]
-        i = max(j for j in range(len(ks) - 1) if ks[j][0] <= t)
-        k0, k1 = ks[max(0, i - 1)], ks[i]
-        k2, k3 = ks[i + 1], ks[min(len(ks) - 1, i + 2)]
-        u = (t - k1[0]) / (k2[0] - k1[0])
-        def val(j):
-            v = [k0[j], k1[j], k2[j], k3[j]]
-            if j == 3:
-                v = [math.log(x) for x in v]
-            # tangents scaled to each segment's duration (non-uniform Catmull-Rom)
-            d1 = (v[2] - v[0]) / max(1e-6, k2[0] - k0[0]) * (k2[0] - k1[0]) if k0 is not k1 else 0.0
-            d2 = (v[3] - v[1]) / max(1e-6, k3[0] - k1[0]) * (k2[0] - k1[0]) if k3 is not k2 else 0.0
-            u2, u3 = u * u, u * u * u
-            r = ((2 * u3 - 3 * u2 + 1) * v[1] + (u3 - 2 * u2 + u) * d1
-                 + (-2 * u3 + 3 * u2) * v[2] + (u3 - u2) * d2)
-            return math.exp(r) if j == 3 else r
-        return val(1), val(2), val(3), val(4)
+            return ks[0][1], ks[0][2], ks[0][3], 0.0
+        for a, b in zip(ks, ks[1:]):
+            if t < b[0]:
+                u = (t - a[0]) / max(1e-6, b[0] - a[0])
+                if (b[4] if len(b) > 4 else 'go') == 'go':
+                    u = u * u * (3 - 2 * u)
+                x = a[1] + (b[1] - a[1]) * u
+                y = a[2] + (b[2] - a[2]) * u
+                z = math.exp(math.log(a[3]) + (math.log(b[3]) - math.log(a[3])) * u)
+                return x, y, z, 0.0
+        k = ks[-1]
+        return k[1], k[2], k[3], 0.0
 
 
 def grade(frame, mood):

@@ -33,7 +33,7 @@ ENTRIES = [
     E('G03', 'le registre', cue(2, 'l’économie') + 0.5, scale=1.2, max_dur=1.8),
     E('G06', 'canne, tabac, coton', cue(2, 'l’économie') + 1.2, scale=0.6, max_dur=1.2),
 ]
-ENTRIES[5].depth = 1.18            # the plants sit in the foreground
+ENTRIES[5].depth = 1.10            # the plants sit in the foreground
 
 # the map's pins, in board coordinates (the image fills 2112 x 1408 at scale 1.6)
 M01 = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets', 'M01.json')))
@@ -45,28 +45,26 @@ pL, pE, pH = P(LIS), P(ELM), P(HIS)
 t = lambda c, w, n=1: cue(c, w, n)
 END = cue.total + 1.2
 KEYS = [
-    (0.0, 0, -120, 1.45, -1.2),                        # close on the hands as the pen starts
-    (3.4, 250, -40, 0.95, -0.4),                       # « comme des biens »: the hands and the words
-    (5.6, 420, -150, 0.78, 0.0),
-    (t(1, 'monde') + 0.4, 1050, -430, 0.52, 0.0),       # wide: the hands, the globe appearing far off
-    (t(1, 'Mais') + 0.2, 1150, -460, 0.50, 0.0),
-    (t(1, 'distingue') + 0.6, 2420, -660, 0.86, 1.0),  # across to the globe
-    (t(1, 'planetaire') + 0.8, 2560, -640, 0.88, 0.6), # with « ampleur planétaire » beside it
-    (t(1, 'traces') + 0.3, 2450, -690, 1.1, 0.3),
-    (C2 - 0.5, 2290, -815, 2.7, 0.0),                  # into the globe's Atlantic
-    (C2 - 0.25, 2292, -815, 2.75, 0.0),
-    (C2 + 0.9, 3620, 650, 1.25, -0.5),                 # out over the map's ocean
-    (C2 + 2.6, 3800, 390, 0.56, 0.0),                  # the whole map, the dates above it
-    (t(2, 'trois') + 0.6, 3900, 460, 0.76, 0.0),       # following the triangle
-    (t(2, 'trois') + 1.6, 3530, 540, 0.80, 0.4),
-    (t(2, 'millions') + 0.3, 3800, 760, 0.58, 0.0),    # the map with « + de 10 millions »
-    (t(2, 'conduire') + 0.2, 3800, 740, 0.70, 0.0),
-    (t(2, 'Amériques') + 0.8, 3450, 660, 0.86, -0.4),  # with the caravel, towards the Americas
-    (t(2, 'Ces') + 1.6, 1950, 300, 0.30, 0.0),         # far back: everything drawn so far
-    (t(2, 'descendants') + 0.4, 2000, 350, 0.29, 0.0),
-    (t(2, 'l’économie') + 1.3, 2600, 2560, 0.74, 0.0), # down onto the ledger
-    (END - 0.5, 2780, 2540, 0.88, -0.6),               # tracking across its pages
-    (END, 2790, 2540, 0.885, -0.6),
+    # 1. « l'esclavage… comme des biens… à travers le monde »: from one person to the world,
+    #    a single slow pull back that ends wide, with the globe appearing far off
+    (0.0, 250, -60, 1.00),
+    (t(1, 'monde') + 0.6, 1100, -380, 0.55, 'drift'),
+    # 2. « Mais un système se distingue… ampleur planétaire… traces durables »: to the globe,
+    #    then a slow push in while it is described
+    (t(1, 'Mais') + 1.8, 2520, -660, 0.86, 'go'),
+    (C2 - 0.3, 2480, -680, 0.96, 'drift'),
+    # 3. « La traite atlantique… XVe–XIXe… trois continents… 10 millions »: on to the map,
+    #    landing on the whole map, then a slow push while the triangle and the number appear
+    (C2 + 1.6, 3880, 420, 0.56, 'go'),
+    (t(2, 'millions') + 1.2, 3900, 580, 0.59, 'drift'),
+    # 4. « pour les conduire de force aux Amériques »: a slow pan west with the caravel
+    (t(2, 'Amériques') + 1.0, 3640, 560, 0.63, 'drift'),
+    # 5. « Ces répercussions… leurs descendants »: back to see everything drawn so far, then still
+    (t(2, 'Ces') + 2.0, 1950, 330, 0.30, 'go'),
+    (t(2, 'l’économie') - 0.2, 1960, 340, 0.30, 'drift'),
+    # 6. « l'économie et l'histoire de vastes régions du monde »: down onto the ledger, a slow pan across it
+    (t(2, 'l’économie') + 1.6, 2600, 2560, 0.78, 'go'),
+    (END, 2760, 2550, 0.84, 'drift'),
 ]
 BOARD = BD.Board(ENTRIES, end=END, cam=BD.Camera(KEYS))
 G, chain = chainer(ENTRIES)
