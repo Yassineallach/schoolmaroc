@@ -224,11 +224,12 @@ def write(text, size, dx, dy, at, dur=None, frac=False, anchor='m'):
 
 # ------------------------------------------------------------------ the board and its camera
 class Board:
-    def __init__(self, entries, before=(), end=None, marks=None, before_marks=(), mood=None):
+    def __init__(self, entries, before=(), end=None, marks=None, before_marks=(), mood=None, cam=None):
         """entries: this act's drawings in order. before: the earlier acts' entries (with their
         words), shown finished on the board; the act opens travelling from the last of them.
         marks: pen lines and words placed on the board itself (Line, Note), across drawings."""
         self.entries = entries
+        self.cam = cam            # a directed camera: Camera(keys), overriding the stop-to-stop travels
         self.mood = mood or [(0.0, (1.0, 0.0, 1.0))]
         self.before = [b_ for b_ in before if not b_.look]
         self.last_before = before[-1] if before else None   # may be a look stop (a pull-back): the act opens on it
@@ -306,6 +307,8 @@ class Board:
     def camera(self, t):
         """Rest on a drawing (a slow push towards its focus), then travel to the next at the same
         height above the board: a straight, eased move over the surface, no zooming."""
+        if self.cam is not None:
+            return self.cam(t)[:3]
         es = self.entries
         stops = [(es[0].arrive - es[0].pan if self.prev else -1e9, es[0])]
         stops += [(e.arrive - e.pan, e) for e in es[1:]]
@@ -372,14 +375,19 @@ class Board:
         s = Shot(t, D)
         S.env(s, 'bleed')
         cx, cy, z = self.camera(t)
+        rot = self.cam(t)[3] if self.cam is not None else 0.0
+        if abs(rot) > 0.01:                    # render a little wider so the turned frame has no corners
+            a = math.radians(abs(rot))
+            z *= math.cos(a) + math.sin(a) * W / H
         frame = ground(cx, cy, z)
         items = [(None, b_) for b_ in self.before] + [(e, e.code) for e in self.entries if not e.look]
         for e, b_ in items:
             src = e if e is not None else b_
             wx, wy = world(src.code)
             wx, wy = wx + src.offset[0], wy + src.offset[1]
-            sx, sy = (wx - cx) * z + W / 2, (wy - cy) * z + H / 2
-            if sx + CW * z / 2 < 0 or sx - CW * z / 2 > W or sy + CH * z / 2 < 0 or sy - CH * z / 2 > H:
+            dz = z * getattr(src, 'depth', 1.0)   # parallax: depth > 1 sits nearer the camera, moves faster
+            sx, sy = (wx - cx) * dz + W / 2, (wy - cy) * dz + H / 2
+            if sx + CW * dz / 2 < 0 or sx - CW * dz / 2 > W or sy + CH * dz / 2 < 0 or sy - CH * dz / 2 > H:
                 continue
             if e is None:
                 c = self._before_cell(b_)
@@ -388,7 +396,7 @@ class Board:
                     continue
                 last = max([e.start + PL.draw_time(e)] + [fn.sound[0] + fn.sound[1] for fn in e.extras if hasattr(fn, 'sound')])
                 c = self.cell(e, t, final=t > last + 0.3)
-            c = c.resize((max(1, int(CW * z)), max(1, int(CH * z))), Image.BILINEAR)
+            c = c.resize((max(1, int(CW * dz)), max(1, int(CH * dz))), Image.BILINEAR)
             frame.alpha_composite(c, (int(round(sx - c.width / 2)), int(round(sy - c.height / 2))))
         for m in self.before_marks:
             m.draw(frame, 1e6, cx, cy, z)
@@ -396,6 +404,8 @@ class Board:
             m.draw(frame, t, cx, cy, z)
             m.sound()
         frame = grade(frame, self.mood_at(t))
+        if abs(rot) > 0.01:
+            frame = frame.rotate(rot, Image.BICUBIC)
         s.mid.alpha_composite(frame)
         for e in self.entries:                 # the pen's scratch, for drawings and for words
             if e.look:
@@ -427,6 +437,38 @@ class Board:
         if key not in self._done:
             self._done[key] = self.cell(b_, 1e6)
         return self._done[key]
+
+
+class Camera:
+    """A directed camera through keyframes (t, x, y, zoom[, rotation°]) in board coordinates: a smooth
+    curve through every key (Catmull-Rom on position, rotation and log-zoom), so moves flow into one
+    another instead of stopping at each drawing. Repeat a key (same values, a later time) for a
+    beat that needs stillness: the curve slows to rest there."""
+    def __init__(self, keys):
+        self.keys = [tuple(k) + (0.0,) * (5 - len(k)) if len(k) < 5 else tuple(k) for k in keys]
+
+    def __call__(self, t):
+        ks = self.keys
+        if t <= ks[0][0]:
+            return ks[0][1], ks[0][2], ks[0][3], ks[0][4]
+        if t >= ks[-1][0]:
+            return ks[-1][1], ks[-1][2], ks[-1][3], ks[-1][4]
+        i = max(j for j in range(len(ks) - 1) if ks[j][0] <= t)
+        k0, k1 = ks[max(0, i - 1)], ks[i]
+        k2, k3 = ks[i + 1], ks[min(len(ks) - 1, i + 2)]
+        u = (t - k1[0]) / (k2[0] - k1[0])
+        def val(j):
+            v = [k0[j], k1[j], k2[j], k3[j]]
+            if j == 3:
+                v = [math.log(x) for x in v]
+            # tangents scaled to each segment's duration (non-uniform Catmull-Rom)
+            d1 = (v[2] - v[0]) / max(1e-6, k2[0] - k0[0]) * (k2[0] - k1[0]) if k0 is not k1 else 0.0
+            d2 = (v[3] - v[1]) / max(1e-6, k3[0] - k1[0]) * (k2[0] - k1[0]) if k3 is not k2 else 0.0
+            u2, u3 = u * u, u * u * u
+            r = ((2 * u3 - 3 * u2 + 1) * v[1] + (u3 - 2 * u2 + u) * d1
+                 + (-2 * u3 + 3 * u2) * v[2] + (u3 - u2) * d2)
+            return math.exp(r) if j == 3 else r
+        return val(1), val(2), val(3), val(4)
 
 
 def grade(frame, mood):
