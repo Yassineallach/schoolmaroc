@@ -156,13 +156,18 @@ def _red_ground(cx, cy, z):
     return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), 'RGB').convert('RGBA')
 
 
+PAPER_LIGHT = float(os.environ.get('VOX_PAPER_LIGHT', 0.0))   # 0: the identity's parchment; 1: warm white (the user: more contrast)
+WHITE = np.array((251, 248, 241), np.float32)
+
+
 def ground(cx, cy, z):
     if RED:
         return _red_ground(cx, cy, z)
     """The parchment under the camera, in board coordinates (it moves with the camera): smooth
     large tone changes, fine grain, a faint ruled drafting grid, and an even vignette on screen."""
-    base = np.array(S.PAL.paper, np.float32)
-    deep = np.array(S.PAL.paper2, np.float32)
+    k = PAPER_LIGHT
+    base = np.array(S.PAL.paper, np.float32) * (1 - k) + WHITE * k
+    deep = np.array(S.PAL.paper2, np.float32) * (1 - k) + WHITE * (0.92 * k)
     ink = np.array(S.PAL.ink, np.float32)
     xs = cx + (np.arange(W, dtype=np.float32) - W / 2) / z
     ys = cy + (np.arange(H, dtype=np.float32) - H / 2) / z
@@ -172,14 +177,14 @@ def ground(cx, cy, z):
     img = base[None, None, :] * (1 - lf) + deep[None, None, :] * lf
     gx = np.maximum(_lines(xs, 120, 1.0 / z) * 0.5, _lines(xs, 600, 1.3 / z))
     gy = np.maximum(_lines(ys, 120, 1.0 / z) * 0.5, _lines(ys, 600, 1.3 / z))
-    grid = np.maximum(gx[None, :], gy[:, None])[..., None] * 0.11
+    grid = np.maximum(gx[None, :], gy[:, None])[..., None] * 0.11 * (1 - 0.45 * k)
     img = img * (1 - grid) + ink[None, None, :] * grid
     g = _grain()
     gi = (ys.astype(np.int64) % 1024)[:, None], (xs.astype(np.int64) % 1024)[None, :]
     img += g[gi][..., None] * 3.0
     vy = np.linspace(-1, 1, H, dtype=np.float32)[:, None]
     vx = np.linspace(-1, 1, W, dtype=np.float32)[None, :]
-    img *= (1 - 0.14 * np.clip((vx ** 2 + vy ** 2) / 2, 0, 1) ** 1.3)[..., None]
+    img *= (1 - 0.14 * (1 - 0.5 * k) * np.clip((vx ** 2 + vy ** 2) / 2, 0, 1) ** 1.3)[..., None]
     return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), 'RGB').convert('RGBA')
 
 
