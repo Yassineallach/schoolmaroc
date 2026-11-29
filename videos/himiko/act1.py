@@ -1,83 +1,95 @@
-"""Acte 1 : L'Enfant du Soleil. Narration clips 1-5.
+"""Acte 1 : L'Enfant du Soleil. Narration clips 1-5. Directed camera (section 19, « A directed camera »).
 
-One continuous shot on the big board (board.py): a timeline, one row per act, every travel to the
-right. One drawing per view, drawn by one pen as the camera lands. The hook (G01) carries no word.
-The motif, the sun in the accent ink, appears for the first time on « Fille du Soleil » (G04), and
-only there in this act. G05 (villagers bowing) was left out: its sentence is too quick for a view.
-Words written by the pen: Yamatai ?, 30 royaumes, Himiko, Fille du Soleil, Amaterasu.
+The pen still draws every picture and writes every word; the camera is choreographed, one eased move
+per sentence, across one spread composed by hand:
+  1. « conflits… Yamatai a fini par l'emporter »: tight on Himiko's face, one slow pull back that
+     reveals the lowered spears (the hook carries no word);
+  2. « Où se trouvait Yamatai ? »: to the map of Japan, a slow push while « Yamatai ? » is written;
+  3. « trente royaumes… contacts avec la Chine »: down onto the coast, a pan toward the boat at sea;
+  4. « ont reconnu la reine Himiko »: to the chiefs kneeling before her, a push while her name is written;
+  5. « Fille du Soleil »: to Himiko, arms raised; the sun (the motif, in the accent ink) is drawn beside her;
+  6. « la vénération »: down from her to the people bowing below;
+  7. « Amaterasu »: to the goddess leaving her cave;
+  8. « Tous les empereurs… »: a pan along the line of emperors;
+  9. « une confédération de trente royaumes… »: down to the villages joined together;
+ 10. « Des conflits… une poignée d'États »: to the warriors facing each other across the river.
+No pen marks besides the motif; words carry the information (the user's notes on La traite atlantique).
 """
-import math
 import sys
 from vox import *  # noqa: F401,F403
 import style as st
-import annotate as A
 import board as BD
+from ta import chainer, write, side, over, big, under
 
 CLIPS = (1, 2, 3, 4, 5)
 cue = make_cue(CLIPS)
-LAND = 1.2                     # the camera sets off on the sentence's first word and lands just after it
+BD.CW, BD.CH = 2800, 1700          # room around the larger drawings for their words
 
+POS = {'G01': (0, 0), 'M01': (1950, -300), 'G02': (1350, 1150), 'G03': (3250, 1050),
+       'G04': (4600, -20), 'G05': (4720, 930), 'G06': (6250, 180), 'G07': (7750, 420),
+       'G08': (7450, 1700), 'G09': (9250, 1600)}
+BD.LAYOUT.update(POS)
 
-def arrive(clip, phrase, n=1):
-    return cue(clip, phrase, n) + LAND
-
-
+t = lambda c, w, n=1: cue(c, w, n)
 E = BD.Entry
 ENTRIES = [
-    E('G01', 'Himiko, le miroir', 0.0, max_dur=4.6, scale=1.35),                   # hook: « Après des années de conflits… Yamatai… »
-    E('M01', 'carte du Japon', arrive(2, 'Ou'), max_dur=1.5),           # « Où se trouvait Yamatai ? »
-    E('G02', 'villages yayoi sur la côte', arrive(3, 'A')),             # « trente royaumes yayoi… contacts avec la Chine »
-    E('G03', 'les chefs reconnaissent la reine', arrive(3, 'Tous')),   # « Tous se sont réunis… »
-    E('G04', 'Fille du Soleil', arrive(4, 'En'), max_dur=3.6, scale=1.3),          # « Enfant du Soleil, Fille du Soleil… »
-    E('G06', 'Amaterasu', arrive(4, 'Rappelez'), max_dur=2.0, scale=1.3),                       # « Amaterasu, la déesse du Soleil… »
-    E('G07', 'les empereurs', cue(4, 'Tous') + 1.0, scale=1.25),                       # « Tous les empereurs du Japon… »
-    E('G08', 'la confédération', arrive(5, 'Yamatai')),                 # « une confédération de trente royaumes… »
-    E('G09', 'royaumes rivaux', arrive(5, 'Des')),                      # « Des conflits entre Yamatai et d'autres royaumes »
+    E('G01', 'Himiko, le miroir', 0.4, scale=1.35, max_dur=4.6),                   # the hook
+    E('M01', 'carte du Japon', t(2, 'Ou') + 0.9, scale=1.0, max_dur=1.6),
+    E('G02', 'villages yayoi sur la côte', t(3, 'A') + 1.0, scale=1.0, max_dur=2.6),
+    E('G03', 'les chefs reconnaissent la reine', t(3, 'Tous') + 1.0, scale=0.95, max_dur=2.4),
+    E('G04', 'Fille du Soleil', t(4, 'En') + 1.0, scale=1.3, max_dur=3.0),
+    E('G05', 'la vénération', t(4, 'Voila') + 1.0, scale=0.7, max_dur=1.1),
+    E('G06', 'Amaterasu', t(4, 'Rappelez') + 1.0, scale=1.2, max_dur=2.0),
+    E('G07', 'les empereurs', t(4, 'Tous') + 0.8, scale=1.1, max_dur=1.5),
+    E('G08', 'la confédération', t(5, 'Yamatai') + 1.9, scale=1.0, max_dur=2.4),
+    E('G09', 'royaumes rivaux', t(5, 'Des') + 1.0, scale=1.0, max_dur=2.8),
 ]
-MARKS = []
-END = cue.total + 1.2          # silence before the next act
-BOARD = BD.Board(ENTRIES, end=END, marks=MARKS)
-G = {e.code: e for e in ENTRIES}
-G['G03'].still = True          # locked off: the pen is the only movement
-DONE = {c: e.start + e.dur + 0.15 for c, e in G.items()}   # one pen at a time: marks after their drawing
+END = cue.total + 1.2              # silence before the next act
 
+KEYS = [
+    # 1. the hook: tight on her face, one slow pull back that reveals the spears
+    (0.0, 0, -260, 1.22),
+    (t(2, 'Ou') - 0.1, 0, -30, 0.90, 'drift'),
+    # 2. to the map, then a slow push while « Yamatai ? » is written
+    (t(2, 'Ou') + 1.5, 1950, -260, 0.92, 'go'),
+    (t(3, 'A') - 0.2, 1950, -240, 1.00, 'drift'),
+    # 3. down onto the coast, then a pan toward the boat (« contacts avec la Chine »)
+    (t(3, 'A') + 1.6, 1250, 1120, 0.95, 'go'),
+    (t(3, 'Tous') - 0.2, 1650, 1080, 0.99, 'drift'),
+    # 4. to the chiefs and the queen, a push while her name is written
+    (t(3, 'Tous') + 1.6, 3250, 1000, 0.95, 'go'),
+    (t(4, 'En') - 0.2, 3250, 980, 1.03, 'drift'),
+    # 5. to Himiko, arms raised, with room on her right for the sun
+    (t(4, 'En') + 1.6, 4720, -40, 0.92, 'go'),
+    (t(4, 'Voila') - 0.2, 4720, -40, 0.98, 'drift'),
+    # 6. down from her to the people bowing (« la vénération »)
+    (t(4, 'Voila') + 1.2, 4720, 560, 0.86, 'go'),
+    (t(4, 'Rappelez') - 0.2, 4720, 600, 0.89, 'drift'),
+    # 7. to Amaterasu leaving her cave
+    (t(4, 'Rappelez') + 1.6, 6330, 160, 0.92, 'go'),
+    (t(4, 'Tous') - 0.2, 6330, 160, 0.98, 'drift'),
+    # 8. a pan along the line of emperors, toward the farthest
+    (t(4, 'Tous') + 1.3, 7450, 640, 0.93, 'go'),
+    (t(5, 'Yamatai') + 0.9, 7950, 620, 0.96, 'drift'),
+    # 9. down to the villages joined together
+    (t(5, 'Yamatai') + 2.4, 7450, 1840, 0.92, 'go'),
+    (t(5, 'Des') - 0.2, 7450, 1840, 0.98, 'drift'),
+    # 10. to the warriors facing each other across the river, a slow push to the end of the act
+    (t(5, 'Des') + 1.6, 9250, 1760, 0.92, 'go'),
+    (END, 9250, 1760, 0.99, 'drift'),
+]
+BOARD = BD.Board(ENTRIES, end=END, cam=BD.Camera(KEYS))
+G, chain = chainer(ENTRIES)
 
-def ring(cx, cy, rx, ry, at, dur=1.2):
-    """A dashed pen ring around part of a drawing (fractions of its box): the confederation."""
-    def fn(c, lt, e):
-        bx, by, bw, bh = e.d.box
-        pts = [(bx + (cx + rx * math.cos(a)) * bw, by + (cy + ry * math.sin(a)) * bh)
-               for a in [2 * math.pi * k / 72 - 2.2 for k in range(73)]]
-        A.connect(c, pts, lt, at - e.start, dur=dur, dashed=True, dots=False, width=7, sound=False,
-                  colour=INK, arrowhead=False)
-    fn.sound = (at, dur, lambda: ((0.0, 1.0),))
-    return fn
-
-
-def chain(code, items):
-    """One pen at a time: each mark starts when the previous one is finished, never before it is said."""
-    t = DONE[code]
-    for make, said in items:
-        at = max(t, said)
-        fn = make(at)
-        G[code].extras.append(fn)
-        t = at + fn.sound[1] + 0.15
-
-
-chain('M01', [(lambda at: BD.write('Yamatai ?', 84, 0.5, 1.10, at, frac='ink'), cue(2, 'Yamatai'))])
-chain('G02', [(lambda at: BD.write('30 royaumes', 80, 0.80, -0.10, at, frac='ink'), cue(3, 'trente'))])
-chain('G03', [(lambda at: BD.write('Himiko', 84, 0.5, -0.12, at, frac='ink'), cue(3, 'Himiko'))])
-chain('G04', [(lambda at: BD.sun(0.76, 0.30, 105, at, 1.5), cue(4, 'Fille')),
-              (lambda at: BD.write('Fille du Soleil', 80, 0.80, 0.64, at, frac='box'), cue(4, 'Fille'))])
-chain('G06', [(lambda at: BD.write('Amaterasu', 80, 1.06, 0.38, at, frac='ink', anchor='l'), cue(4, 'deesse'))])
-chain('G08', [(lambda at: ring(0.50, 0.52, 0.25, 0.33, at), cue(5, 'confederation'))])
-
-# every word and mark is finished before the camera leaves its drawing
-for i, e in enumerate(ENTRIES[:-1]):
-    leave = ENTRIES[i + 1].arrive - ENTRIES[i + 1].pan
-    last = max([e.start + e.dur] + [f.sound[0] + f.sound[1] for f in e.extras])
-    if last > leave:
-        print(f'[act1] {e.code}: pen until {last:.2f}, camera leaves at {leave:.2f}', file=sys.stderr)
+chain('M01', [(lambda at: under('Yamatai ?', at, size=84), t(2, 'Yamatai'))])
+chain('G02', [(lambda at: over('30 royaumes', at, size=80), t(3, 'trente'))])
+chain('G03', [(lambda at: over('Himiko', at, size=96), t(3, 'Himiko'))])
+chain('G04', [(lambda at: BD.sun(0.76, 0.30, 105, at, 1.5), t(4, 'Fille')),
+              (lambda at: write('Fille du Soleil', 80, 0.80, 0.64, at, frac='box'), t(4, 'Fille'))])
+chain('G06', [(lambda at: side('Amaterasu', at, size=80, y=0.40), t(4, 'deesse'))])
+chain('G07', [(lambda at: under('descendants d’Amaterasu', at, size=68, dur=1.3), t(4, 'descendre'))])
+chain('G08', [(lambda at: under('une confédération', at, size=76), t(5, 'confederation'))])
+chain('G09', [(lambda at: under('une poignée d’États puissants', at, size=68), t(5, 'poignee'))])
 
 SHOTS = [(0.0, BOARD.scene)]
 

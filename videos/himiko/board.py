@@ -1,4 +1,4 @@
-"""The big board (the user's notes: « move from one scene to another without transition, like moving a
+"""The big board, Himiko (engine of La traite atlantique: directed camera, plus the sun motif). The user's notes: « move from one scene to another without transition, like moving a
 camera to a new scene, like we have a big board and we're drawing scenes one beside one »; then
 « it looks like swiping, not like one board »; « no fill colour »; « use the drawing for the texts too »).
 
@@ -25,8 +25,9 @@ from style import Shot, sfx
 
 CW, CH = 2600, 1500            # each drawing's own canvas: room around it for its words
 SCALE = 1.00                  # drawings are drawn smaller than the frame, so the board shows around them
-ZOOM = 0.80                   # camera framing at rest: wide, so the board and the neighbouring drawings are in view
-PUSH = 0.05                   # the camera moves in on the drawing's detail while the pen works
+ZOOM = 0.90                   # camera framing at rest (the user: the framing in each view; drawings were too small)
+PUSH = float(os.environ.get('VOX_PUSH', 0.08))   # a very slow zoom in on every view (the user), from the moment the camera lands
+NOLOCK = os.environ.get('VOX_NOLOCK', '1') == '1'  # every view zooms, none locked off (the user)
 DIP = 1 / 5200                # on a travel the camera pulls back with the distance (an infinite canvas)
 PAN = 1.5                     # seconds for a travel to the neighbouring drawing; longer travels take longer
 GROUP = 0.0                   # sentences closer than this share one frame (no travel)
@@ -129,7 +130,35 @@ def _lines(v, step, w):
     return np.clip(1 - d / w, 0, 1)
 
 
+RED = os.environ.get('VOX_BOARD', '') == 'red'          # the red storybook board (the user)
+TEXT_INK = (238, 226, 200) if RED else None             # ivory words on the red board
+
+
+@lru_cache(maxsize=1)
+def _red_tile():
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets', 'red_tile.png')
+    return np.asarray(Image.open(p).convert('RGB'), np.float32)
+
+
+def _red_ground(cx, cy, z):
+    """The red distressed paper (tools/red_board.py), fixed to the board: it moves and scales with
+    the camera; the tile repeats without a seam (tools/red_board.py --tile), with a dark vignette on screen."""
+    t = _red_tile()
+    th, tw = t.shape[:2]
+    def refl(v, n):
+        return np.mod(v.astype(np.int64), n)
+    xs = cx + (np.arange(W, dtype=np.float32) - W / 2) / z
+    ys = cy + (np.arange(H, dtype=np.float32) - H / 2) / z
+    img = t[refl(ys, th)[:, None], refl(xs, tw)[None, :]]
+    vy = np.linspace(-1, 1, H, dtype=np.float32)[:, None]
+    vx = np.linspace(-1, 1, W, dtype=np.float32)[None, :]
+    img = img * (1 - 0.22 * np.clip((vx ** 2 + vy ** 2) / 2, 0, 1) ** 1.2)[..., None]
+    return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), 'RGB').convert('RGBA')
+
+
 def ground(cx, cy, z):
+    if RED:
+        return _red_ground(cx, cy, z)
     """The parchment under the camera, in board coordinates (it moves with the camera): smooth
     large tone changes, fine grain, a faint ruled drafting grid, and an even vignette on screen."""
     base = np.array(S.PAL.paper, np.float32)
@@ -158,7 +187,7 @@ def ground(cx, cy, z):
 @lru_cache(maxsize=16)
 def _text_ink(text, size, colour=None):
     """A word as ink lines on transparent paper, with its pen order (centre lines, one pen).
-    colour: the film's ink by default; the accent (oxblood) only for the motif's marks."""
+    colour: the film's ink by default; the accent only for the motif (the last « ? »)."""
     import vox
     f = ImageFont.truetype(os.path.join(os.path.dirname(vox.__file__), '..', 'assets', 'fonts', 'Fraunces500i.ttf'), size)
     d0 = ImageDraw.Draw(Image.new('L', (1, 1)))
@@ -168,7 +197,7 @@ def _text_ink(text, size, colour=None):
     ImageDraw.Draw(m).text((pad - l, pad - t), text, font=f, fill=255)
     a = np.asarray(m)
     rgba = np.zeros(a.shape + (4,), np.uint8)
-    rgba[..., :3] = colour or S.PAL.ink
+    rgba[..., :3] = colour or TEXT_INK or S.PAL.ink
     rgba[..., 3] = a
     T, spans = PL._order(a, None, step=1, write=True)
     return Image.fromarray(rgba, 'RGBA'), T, spans
@@ -190,6 +219,7 @@ def write(text, size, dx, dy, at, dur=None, frac=False, anchor='m', colour=None)
         y0 = int(py - lines.height / 2)
         PL.draw_layers(c, lines, None, T, lt, at - e.start, dur, x0, y0)
     fn.sound = (at, dur, lambda: _text_ink(text, size, colour)[2])
+    fn.dx, fn.dy, fn.frac, fn.size, fn.text, fn.anchor = dx, dy, frac, size, text, anchor
     return fn
 
 
@@ -241,12 +271,15 @@ def sun(fx, fy, r, at, dur=1.6, frac='box', rays=12):
 
 # ------------------------------------------------------------------ the board and its camera
 class Board:
-    def __init__(self, entries, before=(), end=None, marks=None, before_marks=()):
+    def __init__(self, entries, before=(), end=None, marks=None, before_marks=(), mood=None, cam=None):
         """entries: this act's drawings in order. before: the earlier acts' entries (with their
         words), shown finished on the board; the act opens travelling from the last of them.
         marks: pen lines and words placed on the board itself (Line, Note), across drawings."""
         self.entries = entries
+        self.cam = cam            # a directed camera: Camera(keys), overriding the stop-to-stop travels
+        self.mood = mood or [(0.0, (1.0, 0.0, 1.0))]
         self.before = [b_ for b_ in before if not b_.look]
+        self.last_before = before[-1] if before else None   # may be a look stop (a pull-back): the act opens on it
         prev = self.spot(before[-1]) if before else None
         # one drawing per view, at full size (the user: two framed together « make the draws look
         # small »): every drawing gets its own view; a drawing that used to share the previous view
@@ -254,7 +287,11 @@ class Board:
         for e in entries:
             if e.look:
                 continue
-            e.at, e.zoom, e.still = None, None, False
+            if getattr(e, 'keep_at', None):          # a view that frames two drawings (the closing loop)
+                e.at, e.zoom = e.keep_at
+                e.still = not NOLOCK
+                continue
+            e.at, e.zoom, e.still = None, None, getattr(e, 'lock', False) and not NOLOCK   # lock: no push (one drawing in three)
             if e.stay:
                 e.stay, e.hop = False, True
                 if e.arrive is not None:
@@ -288,6 +325,8 @@ class Board:
                 e.pan = PAN + min(2.5, max(0.0, dist - 2000) / 9000)   # long travels take longer
             if e.look and e.code == 'CLOSE':
                 e.pan = CLOSE_PAN
+            if getattr(e, 'fixed_pan', None):
+                e.pan = e.fixed_pan
             if e.arrive is None:
                 e.arrive = (e.pan + 0.2) if (prev and i == 0) else (entries[i - 1].arrive + 0.1 if i else 0.0)
             if i == 0 and prev is not None and self.before and e.arrive - e.pan < 0.1:
@@ -310,11 +349,13 @@ class Board:
         wx, wy = world(e.code)
         fx = (e.focus[0] - 0.5) * 1500 * e.scale * 0.45
         fy = (e.focus[1] - 0.5) * 880 * e.scale * 0.45
-        return wx + e.offset[0], wy + e.offset[1], fx, fy
+        return wx + e.offset[0] + getattr(e, 'cam_dx', 0.0), wy + e.offset[1] + getattr(e, 'cam_dy', 0.0), fx, fy   # cam_dx/dy: frame the drawing with its words
 
     def camera(self, t):
         """Rest on a drawing (a slow push towards its focus), then travel to the next at the same
         height above the board: a straight, eased move over the surface, no zooming."""
+        if self.cam is not None:
+            return self.cam(t)[:3]
         es = self.entries
         stops = [(es[0].arrive - es[0].pan if self.prev else -1e9, es[0])]
         stops += [(e.arrive - e.pan, e) for e in es[1:]]
@@ -328,20 +369,36 @@ class Board:
         zr = e.zoom or ZOOM
         if t >= rest_from:
             nxt = stops[i + 1][0] if i + 1 < len(stops) else (self.end or rest_from + 8)
-            k = _ease((t - rest_from) / max(0.5, nxt - rest_from))
-            return x1 + fx1 * k, y1 + fy1 * k, zr * (1 + (0.0 if (e.look or e.stay or getattr(e, 'still', False)) else PUSH) * k)
-        pe = self.before[-1] if i == 0 else stops[i - 1][1]
+            u = min(1.0, max(0.0, (t - rest_from) / max(0.5, nxt - rest_from)))
+            k = _ease(u)
+            kz = u if NOLOCK else k                     # the slow zoom starts the moment the camera lands, at a constant pace
+            x, y, z = x1 + fx1 * k, y1 + fy1 * k, zr * (1 + (0.0 if (e.look or e.stay or getattr(e, 'still', False)) else PUSH) * kz)
+            return self._zoomin(e, t, x, y, z)
+        pe = self.last_before if i == 0 else stops[i - 1][1]
         px, py, pfx, pfy = self.spot(pe)
         x0, y0 = px + pfx, py + pfy
         z0 = (pe.zoom or ZOOM) * (1 + (0.0 if (pe.look or pe.stay or getattr(pe, 'still', False)) else PUSH))
         u = min(1.0, max(0.0, (t - t0) / e.pan))
         k = _ease(u)
-        d_ = math.hypot(x1 - x0, y1 - y0)
-        pull = min(0.32, d_ * DIP) + max(0.0, min(0.45, (d_ - 6000) / 30000))   # longer travels show more of the board
+        pull = min(0.32, math.hypot(x1 - x0, y1 - y0) * DIP)   # longer travels show more of the board
         if e.look and e.zoom:
             pull = 0.0                                        # a framing stop: zoom straight to it
         z = (z0 + (zr - z0) * k) * (1 - pull * math.sin(math.pi * u))
         return x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, z
+
+    def _zoomin(self, e, t, x, y, z):
+        """A slow push into one detail of the drawing and back out (zoomin on the Entry)."""
+        zi = getattr(e, 'zoomin', None)
+        if not zi:
+            return x, y, z
+        t0, t1, t2, t3, amt, (fx, fy) = zi
+        if t <= t0 or t >= t3:
+            return x, y, z
+        u = _ease((t - t0) / (t1 - t0)) if t < t1 else (1.0 if t < t2 else 1 - _ease((t - t2) / (t3 - t2)))
+        lw, lh = e.d.layers(e.scale)[0].size
+        wx, wy = world(e.code)
+        tx, ty = wx + e.offset[0] + (fx - 0.5) * lw, wy + e.offset[1] + (fy - 0.5) * lh
+        return x + (tx - x) * u, y + (ty - y) * u, z * (1 + amt * u)
 
     def cell(self, e, t, final=False):
         """One drawing's place (a 1920x1080 cell centred on it), as drawn by time t."""
@@ -365,14 +422,19 @@ class Board:
         s = Shot(t, D)
         S.env(s, 'bleed')
         cx, cy, z = self.camera(t)
+        rot = self.cam(t)[3] if self.cam is not None else 0.0
+        if abs(rot) > 0.01:                    # render a little wider so the turned frame has no corners
+            a = math.radians(abs(rot))
+            z *= math.cos(a) + math.sin(a) * W / H
         frame = ground(cx, cy, z)
         items = [(None, b_) for b_ in self.before] + [(e, e.code) for e in self.entries if not e.look]
         for e, b_ in items:
             src = e if e is not None else b_
             wx, wy = world(src.code)
             wx, wy = wx + src.offset[0], wy + src.offset[1]
-            sx, sy = (wx - cx) * z + W / 2, (wy - cy) * z + H / 2
-            if sx + CW * z / 2 < 0 or sx - CW * z / 2 > W or sy + CH * z / 2 < 0 or sy - CH * z / 2 > H:
+            dz = z * getattr(src, 'depth', 1.0)   # parallax: depth > 1 sits nearer the camera, moves faster
+            sx, sy = (wx - cx) * dz + W / 2, (wy - cy) * dz + H / 2
+            if sx + CW * dz / 2 < 0 or sx - CW * dz / 2 > W or sy + CH * dz / 2 < 0 or sy - CH * dz / 2 > H:
                 continue
             if e is None:
                 c = self._before_cell(b_)
@@ -381,13 +443,16 @@ class Board:
                     continue
                 last = max([e.start + PL.draw_time(e)] + [fn.sound[0] + fn.sound[1] for fn in e.extras if hasattr(fn, 'sound')])
                 c = self.cell(e, t, final=t > last + 0.3)
-            c = c.resize((max(1, int(CW * z)), max(1, int(CH * z))), Image.BILINEAR)
+            c = c.resize((max(1, int(CW * dz)), max(1, int(CH * dz))), Image.BILINEAR)
             frame.alpha_composite(c, (int(round(sx - c.width / 2)), int(round(sy - c.height / 2))))
         for m in self.before_marks:
             m.draw(frame, 1e6, cx, cy, z)
         for m in self.marks:
             m.draw(frame, t, cx, cy, z)
             m.sound()
+        frame = grade(frame, self.mood_at(t))
+        if abs(rot) > 0.01:
+            frame = frame.rotate(rot, Image.BICUBIC)
         s.mid.alpha_composite(frame)
         for e in self.entries:                 # the pen's scratch, for drawings and for words
             if e.look:
@@ -403,12 +468,64 @@ class Board:
                     sfx('draw', at, W / 2, dur=dur, gate=PL.gate(sp(), dur))
         return s
 
+    def mood_at(self, t):
+        ks = self.mood
+        if t <= ks[0][0]:
+            return ks[0][1]
+        for (ta, a), (tb, b) in zip(ks, ks[1:]):
+            if t < tb:
+                u = _ease((t - ta) / max(1e-6, tb - ta))
+                return tuple(p + (q - p) * u for p, q in zip(a, b))
+        return ks[-1][1]
+
     def _before_cell(self, b_):
         """An earlier act's drawing, finished, with its words."""
         key = '_b_' + b_.code
         if key not in self._done:
             self._done[key] = self.cell(b_, 1e6)
         return self._done[key]
+
+
+class Camera:
+    """A directed camera as a chain of moves, one per beat of the narration: keys
+    (t, x, y, zoom, mode) in board coordinates, each move running from the previous key to this
+    one. mode 'go' is a travel (eased in and out, the camera comes to rest), mode 'drift' is a
+    slow steady move (linear: a push, a pull or a pan while the narrator speaks). Zoom is
+    interpolated in log space so pushes feel even. No curve through the keys: a curve overshoots
+    and makes the camera wander (the user: « too random… it's just shaking »)."""
+    def __init__(self, keys):
+        self.keys = keys
+
+    def __call__(self, t):
+        ks = self.keys
+        if t <= ks[0][0]:
+            return ks[0][1], ks[0][2], ks[0][3], 0.0
+        for a, b in zip(ks, ks[1:]):
+            if t < b[0]:
+                u = (t - a[0]) / max(1e-6, b[0] - a[0])
+                if (b[4] if len(b) > 4 else 'go') == 'go':
+                    u = u * u * (3 - 2 * u)
+                x = a[1] + (b[1] - a[1]) * u
+                y = a[2] + (b[2] - a[2]) * u
+                z = math.exp(math.log(a[3]) + (math.log(b[3]) - math.log(a[3])) * u)
+                return x, y, z, 0.0
+        k = ks[-1]
+        return k[1], k[2], k[3], 0.0
+
+
+def grade(frame, mood):
+    """The act's mood on the whole board (the parchment and the ink): brightness, warmth (+ warmer,
+    - colder) and saturation. Neutral (1, 0, 1) leaves the frame untouched."""
+    b, w, sat = mood
+    if abs(b - 1) < 1e-3 and abs(w) < 1e-3 and abs(sat - 1) < 1e-3:
+        return frame
+    a = np.asarray(frame).astype(np.float32)
+    rgb = a[..., :3]
+    lum = rgb @ np.array([0.299, 0.587, 0.114], np.float32)
+    rgb = lum[..., None] + (rgb - lum[..., None]) * sat
+    rgb = rgb * b * np.array([1 + w, 1.0, 1 - w], np.float32)
+    a[..., :3] = np.clip(rgb, 0, 255)
+    return Image.fromarray(a.astype(np.uint8), frame.mode)
 
 
 # ------------------------------------------------------------------ pen marks on the board itself

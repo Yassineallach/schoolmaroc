@@ -72,6 +72,9 @@ Install: `pip install pillow numpy scipy faster-whisper cairosvg`, plus `ffmpeg`
 | `grands_nombres_act6.py` | the returning motif (Gamow's struck card, the chessboard) closing the film, a 3 s hold, then `brand.outro_scene` appended as the last shot |
 | `grands_nombres_PROMPTS.md`, `grands_nombres_episode.json` | that film's drawing prompts (style reference cropped from its own 1884 engraving) and its `episode.json` with the brand overrides |
 | `sel_board.py`, `sel_plates.py`, `sel_make_maps.py`, `sel_act1.py`, `sel_act5.py`, `sel_PROMPTS.md`, `sel_style_reference.png` | *L'histoire du sel*: the infinite-canvas board (section 19): pen-drawn ChatGPT ink sketches, handwritten words, scratch sound, one drawing per view, code-drawn maps, the slow move in on the last drawing |
+| `traite_board.py`, `traite_plates.py`, `traite_ta.py`, `traite_act1_directed.py` | **the current board engine — copy these for every board film**: *La traite atlantique*, the directed camera (`Camera`, one eased move per sentence), hand-placed composition with varied sizes, parallax depth, words placed by meaning, per-act mood, the red storybook mode. `traite_act1_directed.py` is the model act |
+| `traite_act4.py`, `traite_layout_options.py` | an older stop-to-stop act and the layout previews (only if the user asks for the stop-to-stop camera) |
+| `storybook_red_board.py`, `storybook_anim_test.py`, `storybook_PROMPTS.md`, `storybook_style_reference.png` | the red storybook style (section 20): the red board drawn in code, the entrance test reel, the user's master prompt |
 | `brief_history_act6.py` | typed title struck and corrected, a counter, stacked covers, `page_flip` with a bookmark, crowd + unfold, end title held over the last plate |
 
 `demo_presets.py`, `demo_annotate.py`, `demo_toolkit.py`, `demo_typo.py` and `demo_scenes.py` render numbered reels of the presets, the annotations, the storytelling toolkit (maps, timeline, charts, objects, camera, transitions), the typography system and the scene environments on a project's own assets. Show one to the user when they ask what the animations look like. `demo_palettes.py <out_dir>` (or `scripts/identity_board.py --all`) renders the visual identity guide: a page per identity, an overview, and identities derived from sample topics.
@@ -116,16 +119,18 @@ Install: `pip install pillow numpy scipy faster-whisper cairosvg`, plus `ffmpeg`
 Before reading the transcripts in detail, before any storyboard, image search or prompt, ask the user which style this video should use (AskUserQuestion when available, otherwise one short message), and wait for the answer. Never pick a style yourself.
 
 Offer these, in this order, each in one line:
-1. **Infinite canvas (board drawn by a pen)** — one parchment board, a single pen draws ChatGPT ink sketches one place at a time, handwritten words, no cuts (section 19, *L'histoire du sel*).
+1. **Infinite canvas (board drawn by a pen)** — one parchment board, a single pen draws ChatGPT ink sketches, handwritten words, no cuts, and a **directed camera** that explores the board with one purposeful move per sentence (section 19, *La traite atlantique*).
 2. **Paper collage** — real photographs and documents as torn prints, physical paper animations, editorial grounds and cuts (sections 6-12, *Histoire des armes*, *Les très grands nombres*).
-3. **Another style** — the user describes it or sends a reference image; match the reference (rule 13).
+3. **Red storybook** — dark surrealist storybook illustrations in flat colour (the user's master prompt) on a distressed red board, the same infinite-canvas camera, an entrance animation instead of the pen (section 20, *La traite atlantique*, act 1).
+4. **Another style** — the user describes it or sends a reference image; match the reference (rule 13).
 
 Then, in the same question round, ask only what the chosen style needs:
 - **Infinite canvas:** the drawing reference (their image, or `examples/sel_style_reference.png`), and whether they generate the drawings in ChatGPT.
+- **Red storybook:** whether they generate the illustrations in ChatGPT from the master prompt (`examples/storybook_PROMPTS.md`), and which entrance animation (show `storybook_anim_test.py`'s reel first).
 - **Paper collage:** real images first (Commons) or generated drawings, and a background reference if they have one.
 - **Both:** music (theirs, or an original bed composed in code) and how much text they want on screen.
 
-Write the answers into `episode.json` (`"style": "board" | "collage" | "custom"`, plus any reference path) and follow that style's sections for the whole film. If the user changes style mid-film, ask again before rebuilding.
+Write the answers into `episode.json` (`"style": "board" | "collage" | "storybook" | "custom"`, plus any reference path) and follow that style's sections for the whole film. If the user changes style mid-film, ask again before rebuilding.
 
 ### 1. Script → acts
 
@@ -810,7 +815,11 @@ with the lift, pen strokes with tremor (SVG paths with a seeded wobble). Worked 
 
 ### 19. The infinite canvas: one board drawn by one pen
 
-Built on *L'histoire du sel* (4:51, 5 acts, 13 clips), entirely from the user's notes, then used for *L'histoire de l'épée* (4:34, `videos/histoire-epee/`). Use it when the user asks for a "board", "infinite canvas", "whiteboard" or "drawn" film. The engine is in `examples/sel_board.py` (board, camera, handwriting) and `examples/sel_plates.py` (pen order, scratch sound); copy both into the project.
+Built on *L'histoire du sel* (4:51, 5 acts, 13 clips), entirely from the user's notes, then used for *L'histoire de l'épée* (4:34, `videos/histoire-epee/`) and *La traite atlantique* (5:50, 6 acts, 14 clips, `videos/traite-atlantique/`). Use it when the user asks for a "board", "infinite canvas", "whiteboard" or "drawn" film.
+
+**Default since *La traite atlantique*: the directed camera.** Copy `examples/traite_board.py` (as `board.py`), `traite_plates.py` (as `plates.py`) and `traite_ta.py` into the project and build every act like `examples/traite_act1_directed.py`: positions placed by hand as one composed spread per act (`BD.LAYOUT.update(POS)`), and a `BD.Camera(KEYS)` with one move per sentence passed as `Board(cam=...)` (« A directed camera » below). Do **not** use the stop-to-stop travel (each drawing in its own view, the camera hopping from one to the next with a push) unless the user asks for it: the user called it the « static old animation ». `sel_board.py` and `sel_plates.py` are the original engine, kept for reference only.
+
+Besides the directed camera (`Camera`, `Entry.depth`), the engine (`traite_board.py`, `traite_plates.py`, `traite_ta.py`) adds the slow push from landing (`PUSH`, `NOLOCK`), a push into a detail (`Entry.zoomin`), per-act colour grading (`Board(mood=...)`), fixed framings (`keep_at`), per-entry travel time (`fixed_pan`), text helpers placed by meaning (`side`, `over`, `big`, `under`), one-pen chaining that never writes before the word (`chainer`), and the red storybook mode (section 20). `traite_act4.py` is a full act built with them.
 
 **The look**
 - **One drawing style for the whole film**, generated in ChatGPT from one reference: a black ink sketch, one subject per image, on plain white (`examples/sel_PROMPTS.md`, reference `sel_style_reference.png`). Approve G01 alone first, then attach G01 to every later prompt. Check each drawing for period errors (fleurs-de-lis on a British crown, hard hats in 1900, a modern bulldozer) and send a one-line fix.
@@ -839,6 +848,24 @@ Built on *L'histoire du sel* (4:51, 5 acts, 13 clips), entirely from the user's 
 - **Pen marks only where they explain**: a dashed route for a journey, a dashed divide (the banquet table), a curved tapered arrow for a cause. No circles or highlights for decoration. **Never an arrow from one drawing to another** when each drawing has its own view: it gets cut off.
 - A chart is used only when the narration states a trend (production up, price down), drawn as two hand curves with no numbers.
 
+**What *La traite atlantique* changed** (the user's notes, Nov 2026; these override the list below where they disagree):
+- **On-screen words carry the information, not labels.** « You're putting on the screen texts that are not that important, and you're ignoring the important texts. » Show the dates, numbers, names and claims the narration states (« fin XVe – milieu XIXe siècle », « + de 10 millions d'Africains », « 3 continents », « armes, rhum » / « captifs »), never a caption naming what the drawing already shows. Place each by meaning with `side`, `over`, `big` (the key number) or `under` from `traite_ta.py`.
+- **Layout: offer options and expect a free walk.** The timeline row layout was rejected (« I don't like how the scenes are arranged »); of the previews from `traite_layout_options.py` the user chose D, a free walk, spread ×1.6, with larger framing (`ZOOM = 0.90`). Show the options before the first act.
+- **No pull-backs.** « After act 1 there is a zoom out. Delete that. » Do not add a pull-back over the board unless the user asks.
+- **No pen marks** (rings, underlines, ticks around the drawings): « No need for pen marks. » Keep only the motif (the dashed route) and the words.
+- **A very slow zoom in on every view, starting the moment the camera lands**, not when the pen finishes: linear from landing to the next travel, 8 % (`PUSH = 0.08`, `NOLOCK = 1`, no view locked off). The user approved it from a 15 s sample before it went into the film.
+- **A per-act mood**: a light grade on the whole board (brightness, warmth, saturation) that cools and darkens for the crossing and the losses and lifts slightly at the end (`Board(mood=[(t, (b, w, s))])`).
+- **Close the loop**: the last drawing (free hands, G44) is placed beside the first (bound hands, G01) and the camera ends framing both (`keep_at`).
+- **Quick hops** (`fixed_pan = 0.9`) when a sentence names several things in a row, so each view's words still finish before the camera leaves.
+- **Merged regions on maps when the user asks**: Morocco was drawn with Western Sahara inside one outline at the user's request (`tools/make_maps.py`, M06). Ask, do not decide.
+
+**A directed camera (« infinite canvas documentary »), the default** — the user's brief after *La traite atlantique*: the pen still reveals every drawing, but the camera explores the board like a large illustrated book, with varied compositions and moves that tell the story. Worked example: `examples/traite_act1_directed.py` (act 1, 34.5 s), engine `examples/traite_board.py` (`Camera`, `Entry.depth`).
+- **Compose the act as one spread**, not one drawing per stop: set positions by hand (`BD.LAYOUT.update(POS)`) with varied sizes (the hook large, a globe small and far off, a large map with a small ship on its ocean, a ledger with plants in the foreground), close enough that each travel crosses drawings, not empty parchment. Enlarge the drawing canvas for big pieces (`BD.CW, BD.CH`).
+- **One camera move per sentence, each with a reason**, written as keys `(t, x, y, zoom, mode)` on the narration's words (`BD.Camera(KEYS)`, passed as `Board(cam=...)`): `'go'` is a travel eased in and out that comes to rest, `'drift'` a slow linear push, pull or pan while the narrator speaks. On act 1: one slow pull back from the hands to the world (« à travers le monde »), go to the globe then push, go to the map then push while the triangle and the number appear, pan west with the caravel (« aux Amériques »), one pull back over everything drawn (« ces répercussions »), go down to the ledger then pan across it.
+- **Rejected: a smooth curve through many keys, rotation, and zooming in then out.** The first version ran a Catmull-Rom curve through 20 keys with small rotations and a dive into the globe: « Camera movement is too random, and it's zooming in and out… It's not following or giving a story. It's just shaking. » A curve overshoots between keys; keep to straight eased moves, one direction of travel across the act, and at most one change of zoom direction per sentence.
+- **Parallax only for a foreground object** (`Entry.depth = 1.10`, plants beside the ledger); everything the camera centres on stays at depth 1.
+- Borrowed drawings from later acts (the caravel, the cane) must then be removed from those acts.
+
 **The next board film: the improvements to make from the start** (the user's choice after *L'histoire de l'épée*, 4:34, 5 acts, `videos/histoire-epee/`). Plan these in the storyboard, show a preview of each before rendering:
 
 1. **The layout tells the story.** Not a random walk: the board is a **timeline**, the camera always moving forward in time (left to right, a new row per era or per act), so every travel means "later". The last act gets its own row or region, so the ending feels like another world. Generate the layout from the act and era of each drawing (`tools/make_layout.py`), and regenerate it if a clip is cut.
@@ -850,6 +877,27 @@ Built on *L'histoire du sel* (4:51, 5 acts, 13 clips), entirely from the user's 
 7. **Lock the camera off on one drawing in three**: no push, the pen as the only movement.
 8. **Write the hook and the last drawing first and best**: the opening drawing is a tight, dramatic composition (a face, a gesture), and the last drawing visibly answers it (on the same view as the motif's first appearance, or side by side with it).
 9. **The motif has its own sound**: a slightly different scratch for the dashed line, a soft tap per dash, a low tone when it leaves the frame; still far under the voice.
+
+### 20. The red storybook style: colour illustrations on a red board
+
+Started on *La traite atlantique* (act 1 rebuilt, Nov 2026) from the user's master prompt and the Neanderthal reference (`examples/storybook_PROMPTS.md`, `storybook_style_reference.png`). It keeps the infinite-canvas engine of section 19 (one board, camera travels, words on their spoken word); only the board, the drawings and their entrance change. Switch it on with `VOX_BOARD=red` on every command (`traite_board.py`, `traite_plates.py`, `traite_ta.py` read it), so the parchment version of the same film still renders.
+
+**The board**
+- **Red distressed screen-print paper, drawn in code** (`storybook_red_board.py`), matched to the user's reference by measurement: red channel mean about 142 (1 % 103, 99 % 185-193), green and blue near zero, and the fine-detail level (mean neighbour difference about 8-9) within 10 % of the reference. It is built from tens of thousands of short brush strokes (mostly horizontal), sparse pale scratches with a wobble, flat patches through `tanh` (not cloudy noise), and a darker ragged border with pale flecks along each side. Blurred value noise looked like cloth and smoke, and ridge noise drew loops: both were rejected by eye.
+- **On the moving board it is a seamless tile** (`--tile`, 3000 px): blend the texture with itself shifted by half, **one axis at a time** (a 2D product weight leaves a seam along the centre lines), keeping only the deviations from the mean, so neither brightness nor contrast changes where the copies meet. Never mirror the tile: the mirror line shows.
+- **Ivory words and motif** (238, 226, 200) on red; the old dark-brown ink is unreadable there.
+
+**The illustrations**
+- **Flat colour on transparency, one subject per image**, from the master prompt. Put them in `assets/red/G01.png` …: in red mode a drawing found there replaces the ink one and is shown as painted, transparency kept (`plates.Drawing.colour`).
+- **Old ink drawings can stand in** on the red board: in red mode their lines turn near-black (14, 8, 6) with denser alpha, which reads clearly (the user's first test before the new drawings came).
+- **People of African descent keep dark brown skin**, whatever the master prompt says about pale parchment faces (rule 31). Say so to the user when giving the prompts.
+
+**The entrance: not the pen.** Drawing a colour illustration along its shape with the pen order « is not working for these illustrations » (the user). Show a short reel of entrances on one illustration first (`storybook_anim_test.py`, 4 s each) and let the user choose:
+1. **Cut-out drop**: lands like paper, shrinking 18 % with a few degrees of turn, its shadow tightening.
+2. **Screen-print passes**: dark key, mid tones, light colour, each layer sliding in slightly off register (the most faithful to the master prompt).
+3. **Grain dissolve**: the colour soaks in through the paper grain, top to bottom (the quietest; suits grave moments).
+4. **Pop-up puppet**: folds up from its base, then sways (playful; avoid on grave subjects).
+The slow push from landing (section 19) keeps every view alive after the entrance.
 
 ## Rules learned from the user (keep them)
 
@@ -898,4 +946,11 @@ Built on *L'histoire du sel* (4:51, 5 acts, 13 clips), entirely from the user's 
 43. **Keep animation plain unless asked.** When the user rejects an effect, simplify: on *L'histoire de GTA* letter-by-letter ragdoll physics and a stumbling card were both refused for « trébucher / tomber »; the accepted version was two ordinary labels appearing on their words. Show a short preview clip with the voice and wait for approval before re-rendering.
 44. **The board film: one pen, one place, one drawing per view.** Lines only (no fill), words handwritten left to right by the same pen, the scratch synced to the pen and far under the voice, one drawing per view at full size, the camera leaving on the sentence's first word, only the essential words placed beside the drawn part, no arrow that crosses between views, a short hold on the last drawing (no closing zoom). Show layouts and changes as previews and render only the acts that changed (section 19).
 45. **Ask the style first.** Every new video starts by asking the user which style to use (infinite canvas, paper collage, or their own reference), never by choosing one; the answer goes in `episode.json` (phase 0).
-46. **A board film is built around a timeline layout and one motif.** The board's layout follows time, one motif (with the one accent ink) carries the film and is planned into the prompts, the pen's rhythm and the camera vary (some views locked off, two or three short pull-backs at the turns), the hook and the last drawing answer each other, and the ending is a short hold, not a zoom (section 19, « The next board film »).
+46. **A board film is built around a layout and one motif.** The board's layout is chosen by the user from previews (a timeline or a free walk), one motif (with the one accent ink) carries the film and is planned into the prompts, the pen's rhythm and the camera vary (some views locked off, two or three short pull-backs at the turns), the hook and the last drawing answer each other, and the ending is a short hold, not a zoom (section 19, « The next board film »).
+47. **Words on screen carry the key information.** Dates, numbers, names and the narration's claims, placed by meaning beside, over or under the drawing; never a caption for what the drawing already shows (section 19, « What *La traite atlantique* changed »).
+48. **Every view moves, from the moment the camera lands.** A very slow linear zoom in (about 8 %) on every view, no view locked off, no pull-back over the board and no decorative pen marks unless the user asks.
+49. **Historical accuracy before the narration.** When the sources disagree with a narration line (*La traite atlantique*: « environ 20 % » of deaths at sea where Slave Voyages gives about 15 %, ears cut « comme preuve d'achat » with no reliable source, « des dizaines de millions »), keep the claim off screen, tell the user, and note it in `YOUTUBE.md`. Drawings show only documented places, objects and practices of the period.
+50. **Check the narration's origin before publishing.** If the script reads like a translation of an existing lesson or video, ask the user where it comes from and whether they have the right to publish it.
+51. **Render each act once it is approved, one act per background job.** A full film rendered at the end takes hours and a background job stops after 2 h: on *La traite atlantique* two batched jobs were cut off mid-act. `render_all.py` reports « failed » when it cannot join acts rendered into other folders; check each act's file and duration before re-rendering anything. Send the user a copy under 400 MiB at a fixed bitrate (about 7.8 Mbit/s for 6 min) and keep the master in `out/`.
+52. **A new style is tested, not assumed.** When the user brings a new look, match its background by measurement (colour percentiles and fine-detail level, side-by-side and close-up comparisons) and show the entrance options as a reel before rebuilding an act (section 20).
+53. **A directed camera tells the story one sentence at a time.** Each sentence gets one camera move with a reason (go to the thing named, push in while it is explained, pan with a movement, pull back to connect), eased into a stop; no curve through many keys, no rotation, no zooming in and back out (« too random… just shaking »). Check the moves in a contact sheet and a draft of the act before rendering more (section 19, « A directed camera »).
