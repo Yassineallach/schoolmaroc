@@ -1,0 +1,513 @@
+# Image prompts — Himiko, la reine chamane du Japon (ChatGPT, one ink-sketch hand)
+
+Infinite-canvas film: every drawing is one subject on plain white. In the video the white becomes
+transparent and the pen redraws the lines on the parchment board (lines only, no fill).
+
+**Reference:** attach `style_reference.png` (the ink goat from *L’histoire du sel*) to **G01**.
+Once G01 is approved, attach **G01** instead to every later prompt, so the whole film shares one hand
+(and the same queen: G04, G10, G13, G31 say « the queen from the first attached drawing »).
+
+Rules:
+1. Generate **G01 first, alone**, and send it here for checking.
+2. Fix with short follow-ups, one change per message (« Same drawing, no crown »).
+3. Black ink only. No colour, grey wash, gradients, 3D or anime, and no text or letters.
+4. One subject per drawing, on plain white.
+5. **Never draw the sun.** Where a prompt says « leave … empty », keep that space white: the pen draws the sun there in red ink.
+6. Name each file by its code (`G01.png`, `G02.png`…) and upload them here (a zip is fine).
+7. Check period details: Yayoi Japan, 3rd century. No torii gates, no samurai armour, no katana, no kimono with wide obi belts, no tiled roofs, no paper lanterns. Thatched roofs, hemp tunics, wooden shields, bronze mirrors, curved-bead necklaces.
+
+Maps (M01, M02) and the large sun (C01) are drawn in code: no prompts.
+
+---
+
+## Act 1 — L’Enfant du Soleil
+
+**G01 — Himiko, close (the hook — generate this first)**
+« Après des années et des années de conflits… Yamatai a fini par l’emporter »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, short quick hatching strokes for texture, folds and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+Ignore the subject of the attached image; use only its line and hatching.
+
+Draw: Yayoi period Japan, 3rd century: a close-up of a young queen's face and shoulders, eyes lowered, calm and grave; long black hair parted in the middle and tied low behind her neck; a necklace of curved comma-shaped beads; a round bronze mirror hanging on her chest, its plain polished face toward the viewer and left blank. At the bottom edge, three wooden spears held by unseen warriors are lowered, pointing down. Tight, dramatic composition.
+Isolated on a plain white background.
+```
+
+**From G02 on, attach the approved G01 to every prompt.**
+
+**G02 — Yayoi villages on a coast**
+« trente royaumes yayoi… entretenaient des contacts avec la Chine »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: Yayoi period Japan, 3rd century: a coastline seen from a hill, with five small villages along it: thatched pit houses, granaries raised on stilts, wooden palisades. On the sea, one long wooden boat with oarsmen rowing away from the coast.
+Isolated on a plain white background.
+```
+
+**G03 — The chiefs recognise the queen**
+« Tous se sont réunis et ont reconnu la reine Himiko comme leur dirigeante »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: Yayoi period Japan, 3rd century: seen from slightly above, a half circle of eight kneeling chiefs in hemp tunics, hair tied in loops at the ears, bowing toward a woman standing on a low wooden platform in long pale robes. The woman is small in the picture, her face not detailed.
+Isolated on a plain white background.
+```
+
+**G04 — Fille du Soleil (the sun motif)**
+« « Enfant du Soleil », « Fille du Soleil » ou encore « Princesse du Soleil » »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: Yayoi period Japan, 3rd century: the same queen as the first attached drawing, standing, seen in profile facing right, both arms raised toward the sky, long robes falling. She stands in the left half of the picture. Leave the right half of the picture completely empty: the sun will be added there later.
+Isolated on a plain white background.
+```
+
+**G05 — Villagers bowing**
+« la vénération qu’on lui portait »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: Yayoi period Japan, 3rd century: a row of five villagers kneeling and bowing low, foreheads to the ground, hands flat in front of them. Simple, few lines.
+Isolated on a plain white background.
+```
+
+**G06 — Amaterasu leaves the cave**
+« Amaterasu, la déesse du Soleil, est le kami le plus important du shintoïsme »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: Japanese myth: a goddess in flowing robes with long hair stepping out of the dark opening of a rocky cave, one hand on the rock. Her face is soft and turned down. Do not draw any rays or light lines. Leave the space around the cave opening completely empty: the sun will be added there later.
+Isolated on a plain white background.
+```
+
+**G07 — A line of emperors, from behind**
+« Tous les empereurs du Japon affirment descendre en ligne directe d’Amaterasu »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: a long line of seven robed figures in ancient Japanese court robes, all seen from behind, standing one behind the other and getting smaller into the distance, like a line through time. No faces. Leave the top quarter of the picture completely empty: the sun will be added there later.
+Isolated on a plain white background.
+```
+
+**G08 — Villages joined, others apart**
+« une confédération de trente royaumes, mais… pas sur l’ensemble des Yayoi »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: Yayoi period Japan, 3rd century: seen from high above like a map, a landscape of small villages (each a few thatched huts inside a round palisade). In the middle, nine villages are close together and joined by footpaths; four more villages stand apart near the edges, with empty ground between them and the group.
+Isolated on a plain white background.
+```
+
+**G09 — Warriors across a river**
+« Des conflits entre Yamatai et d’autres royaumes »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: Yayoi period Japan, 3rd century: two groups of four warriors facing each other across a small river, holding tall wooden shields and spears, hair tied in loops at the ears. Tense, not fighting.
+Isolated on a plain white background.
+```
+
+## Act 2 — La reine cachée
+
+**G10 — The queen alone**
+« a vécu de 170 à 248 après J.-C. sans jamais se marier »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: Yayoi period Japan, 3rd century: the queen from the first attached drawing seated alone, cross-legged, on a raised wooden floor covered with a mat, the bronze mirror on a small stand beside her. Beside her on the mat, an empty place. Calm.
+Isolated on a plain white background.
+```
+
+**G11 — 1 000, 100, 1**
+« Elle disposait de 1 000 servantes, de 100 gardes et d’un unique serviteur »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: Yayoi period Japan, 3rd century: three groups side by side from left to right, with space between them: on the left a dense crowd of many young women servants in rows; in the middle a smaller group of guards with spears; on the right one single man standing alone.
+Isolated on a plain white background.
+```
+
+**G12 — The servant brings her meal**
+« Celui-ci lui servait ses repas et faisait le lien entre elle et le reste du monde »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: Yayoi period Japan, 3rd century: a man in a hemp tunic carrying a wooden tray with bowls of rice and fish, stepping through the doorway of a raised wooden hall, the inside dark.
+Isolated on a plain white background.
+```
+
+**G13 — The shaman and her mirror**
+« elle était chamane… converser avec les kami »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: Yayoi period Japan, 3rd century: inside a dark hall, the queen kneeling before a round bronze mirror on a stand and a small fire, smoke curling up; her eyes are closed, hands together. The mirror's face is turned toward the viewer and left blank.
+Isolated on a plain white background.
+```
+
+**G14 — The palace behind its walls**
+« Son palais était entouré de murailles, avec des tours de guet et des gardes armés »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: Yayoi period Japan, 3rd century: a palace compound like Yoshinogari: a double wooden palisade, two tall wooden watchtowers on stilts, a large thatched hall inside, two guards with spears at the gate. Leave the sky just above the wall on the right completely empty: the sun will be added there later.
+Isolated on a plain white background.
+```
+
+**G15 — The servant at the gate**
+« Ce serviteur transmettait ses ordres et ses volontés au monde extérieur »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: Yayoi period Japan, 3rd century: the servant standing in the open gate of the palisade, one hand raised, speaking to three villagers outside. Simple, few lines.
+Isolated on a plain white background.
+```
+
+**G16 — The younger brother**
+« Elle avait aussi un frère cadet qui… gérait les affaires de l’État »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: Yayoi period Japan, 3rd century: a young man seated at a low wooden table, giving orders to three kneeling officials; a basket of rice and a bundle of wooden tally sticks on the table.
+Isolated on a plain white background.
+```
+
+**G17 — Her hall, closed**
+« tandis qu’elle vivait la plupart du temps recluse »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: Yayoi period Japan, 3rd century: a raised wooden hall with a thick thatched roof, its doors and wooden panels shut, a ladder drawn up, nobody outside. Quiet.
+Isolated on a plain white background.
+```
+
+## Act 3 — Qui gouvernait ?
+
+**G18 — A Chinese scribe**
+« cette histoire a été écrite par les Chinois »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: a Chinese scribe of the 3rd century (Wei dynasty) in a robe and a small cloth cap, seated at a low table, writing with a brush on a bundle of bamboo strips tied with cord. The writing is only unreadable brush marks, no real characters.
+Isolated on a plain white background.
+```
+
+**G19 — A jar and a bell**
+« Les Yayoi n’avaient pas de système d’écriture »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: two Yayoi objects side by side: a round-bodied clay storage jar with a flared neck, and a bronze dotaku bell with raised bands. No writing on them. Simple, few lines.
+Isolated on a plain white background.
+```
+
+**G20 — Envoys at the gate**
+« il était courant que les souverains japonais ne reçoivent pas les ambassadeurs »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: two Chinese envoys of the 3rd century in long robes and caps bowing before a Yayoi official standing at a palisade gate; behind the gate, the large hall with closed doors.
+Isolated on a plain white background.
+```
+
+**G21 — The brother and the envoy, a silhouette behind**
+« les Chinois aient cru à tort que son frère détenait le pouvoir »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: a young Yayoi man in a hemp tunic, hair tied in loops at the ears, talking with a Chinese envoy in a robe; behind them, a large woven reed screen, and through it only the faint dark outline of a seated woman.
+Isolated on a plain white background.
+```
+
+**G22 — A balance: mirror and sword**
+« les chamans détenaient le pouvoir suprême »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: an ancient hanging balance scale: on the left pan a round bronze mirror, on the right pan an iron sword. The left pan, with the mirror, hangs lower.
+Isolated on a plain white background.
+```
+
+**G23 — They follow the shaman**
+« suivaient à la lettre tout ce que disait leur chaman »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: Yayoi period Japan, 3rd century: a crowd of villagers kneeling in rows; in front of them, seen from behind, a woman shaman in long robes raises a leafy evergreen branch high.
+Isolated on a plain white background.
+```
+
+## Act 4 — Le pouvoir des kami
+
+**G24 — Sacred objects, idle spears**
+« des raisons religieuses plutôt que militaires ou profanes »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: Yayoi period Japan, 3rd century: in the foreground a round bronze mirror and a necklace of curved comma-shaped beads laid on a folded cloth; behind, three spears and a wooden shield leaning unused against a wall.
+Isolated on a plain white background.
+```
+
+**G25 — A girl at the beginning of her reign**
+« Elle a pris le pouvoir au début de son adolescence »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: Yayoi period Japan, 3rd century: a girl of about thirteen in long ritual robes, seated very straight, hands in her lap, long hair tied low. Serious.
+Isolated on a plain white background.
+```
+
+**G26 — The mirror raised to the sky**
+« Himiko tirait son pouvoir de la religion »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: two hands, seen from below, raising a round bronze mirror toward the sky, its polished face up and left blank. Leave the sky above the mirror completely empty: the sun will be added there later.
+Isolated on a plain white background.
+```
+
+**G27 — A shaman on a platform**
+« chacun des royaumes… avait à sa tête un chaman »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: Yayoi period Japan, 3rd century: a shaman in long robes seated on a high wooden platform, alone, small evergreen branches stuck in the floor around the platform.
+Isolated on a plain white background.
+```
+
+**G28 — The subordinate at work**
+« qui déléguait les fastidieuses tâches militaires et administratives à un subalterne »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: Yayoi period Japan, 3rd century: an official standing with a staff, pointing; on one side two soldiers with spears waiting for orders, on the other a man counting a row of straw rice sacks.
+Isolated on a plain white background.
+```
+
+**G29 — Divination by fire**
+« Himiko gouvernait Yamatai par la magie et la sorcellerie »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: two hands holding a deer shoulder bone over a small fire with tongs; the bone shows long cracks; smoke rising.
+Isolated on a plain white background.
+```
+
+**G30 — A strategist's hand**
+« une fine stratège politique »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: one hand placing a small pebble on a cloth map laid flat, the map showing rough outlines of islands drawn on it; other pebbles already placed.
+Isolated on a plain white background.
+```
+
+**G31 — The queen, older**
+« pour se maintenir au pouvoir aussi longtemps »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: Yayoi period Japan, 3rd century: the queen from the first attached drawing, now older, grey hair tied low, seated, serene, hands resting on her knees, the bronze mirror beside her. She sits in the lower half of the picture. Leave the upper part of the picture above her completely empty: the sun will be added there later.
+Isolated on a plain white background.
+```
+
+## Act 5 — Le sceau et les miroirs
+
+**G32 — The tribute**
+« Yamatai l’a fait en tant qu’État tributaire »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: two Yayoi envoys in hemp tunics kneeling and presenting rolls of cloth to a Chinese Wei official seated on a dais in a long robe and tall hat.
+Isolated on a plain white background.
+```
+
+**G33 — An edict, held open**
+« le titre de « reine de Wa, amie des Wei » »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: two hands holding open a wide silk scroll; the scroll is completely blank, no writing. Wooden rollers at both ends.
+Isolated on a plain white background.
+```
+
+**G34 — A gold seal and bronze mirrors**
+« un sceau en or et un grand nombre de miroirs en bronze »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: on the left, a small square Chinese seal with a carved animal knob on top; on the right, a stack of round bronze mirrors, their backs decorated with rings and patterns, the top mirror lying face up with its polished face left blank.
+Isolated on a plain white background.
+```
+
+**G35 — A clan**
+« la société était structurée en uji, c’est-à-dire en clans »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: Yayoi period Japan, 3rd century: a clan of about twelve people of all ages gathered in front of their village gate: elders, adults, children; the chief in front.
+Isolated on a plain white background.
+```
+
+**G36 — Two chiefs exchange a mirror**
+« les relations religieuses entre ces clans »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: Yayoi period Japan, 3rd century: two clan chiefs facing each other across a low stone altar, one handing a bronze mirror to the other with both hands.
+Isolated on a plain white background.
+```
+
+**G37 — Sword and branch in one hand**
+« la notion de séparation de l’Église et de l’État n’existait pas »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: one hand holding together an iron sword and a leafy evergreen branch, both upright. Nothing else.
+Isolated on a plain white background.
+```
+
+**G38 — A sacred tree in the fields**
+« Les deux ne faisaient qu’un »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: Yayoi period Japan, 3rd century: a large old tree with a thick straw rope tied around its trunk, standing in the middle of rice paddies; farmers bending over the rice around it.
+Isolated on a plain white background.
+```
+
+**G39 — Offerings to the clan's kami**
+« Chaque clan avait un kami… le chef du clan tirait son pouvoir »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: Yayoi period Japan, 3rd century: a clan chief kneeling before a large sacred rock on a hillside, a straw rope around the rock, small dishes of rice and a jar of offerings before it.
+Isolated on a plain white background.
+```
+
+**G40 — Bowing to the sunrise**
+« le clan de Himiko vénérait une sorte de divinité solaire »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: Yayoi period Japan, 3rd century: a group of people on a beach, seen from behind, bowing toward the sea at dawn; calm sea, a low horizon. Leave the sky above the horizon (draw no sun) completely empty: the sun will be added there later.
+Isolated on a plain white background.
+```
+
+**G41 — The hall and the villages**
+« le clan de Himiko en aurait tiré sa puissance, et ses clans vassaux la leur »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: Yayoi period Japan, 3rd century: seen from a distance, a large hall on top of a hill; on the slopes and plain below, five small villages spread out. Leave the sky above the hill completely empty: the sun will be added there later.
+Isolated on a plain white background.
+```
+
+**G42 — A long stair to a gate**
+« un pouvoir qui découle du kami vers le chef de clan ou l’empereur… jusque dans les années 1950 »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: a very long stone stairway climbing a wooded hill toward a large wooden palace gate at the top; nobody on it.
+Isolated on a plain white background.
+```
+
+## Act 6 — Après Himiko
+
+**G43 — Peace: the harvest**
+« a régné dans la paix pendant 50 ou 60 ans »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: Yayoi period Japan, 3rd century: villagers harvesting rice in paddies with stone reaping knives, bundles of rice on their backs; far away on a hill, a thin plume of smoke.
+Isolated on a plain white background.
+```
+
+**G44 — Offerings at the gate**
+« son peuple semblait l’apprécier »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: Yayoi period Japan, 3rd century: three villagers walking to a palisade gate carrying baskets of rice and fish. Simple, few lines.
+Isolated on a plain white background.
+```
+
+**G45 — A family meal, door open**
+« la population menait une assez belle vie »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: Yayoi period Japan, 3rd century: a family of four eating from bowls around a hearth inside a thatched pit house; the door is wide open behind them.
+Isolated on a plain white background.
+```
+
+**G46 — Granaries and a market**
+« chaque province avait ses greniers et ses marchés »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: Yayoi period Japan, 3rd century: two granaries raised on tall stilts with ladders, and in front of them a small market: people trading baskets, fish and cloth on mats.
+Isolated on a plain white background.
+```
+
+**G47 — Her burial mound**
+« on lui a élevé un immense tumulus de 100 mètres de diamètre »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: a huge round earthen burial mound covered with trees, seen from a distance; tiny people at its foot to show its size; a low horizon. Leave the sky just behind the top of the mound completely empty: the sun will be added there later.
+Isolated on a plain white background.
+```
+
+**G48 — Torches toward the mound**
+« Plus de 100 serviteurs l’ont suivie dans la tombe »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: dusk: a long line of small figures carrying torches walking toward the dark shape of the great mound; smoke rising above it. No bodies, no fire on people, nothing violent shown.
+Isolated on a plain white background.
+```
+
+**G49 — The man who succeeded her**
+« on sait qu’un homme lui a succédé. Il n’était pas très doué »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: Yayoi period Japan, 3rd century: a man in a chief's robe seated on the queen's raised mat, slumped, one hand on his forehead, unsure.
+Isolated on a plain white background.
+```
+
+**G50 — Chaos**
+« Le chaos et les luttes intestines ont secoué le royaume »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: Yayoi period Japan, 3rd century: a village with its thatched roofs on fire, smoke, people running away carrying bundles. No wounds, no fighting shown.
+Isolated on a plain white background.
+```
+
+**G51 — Iyo**
+« une jeune fille de 13 ans nommée Iyo… ramène la paix »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: Yayoi period Japan, 3rd century: a girl of thirteen in long ritual robes, standing straight, holding a round bronze mirror against her chest, calm. She is in the lower half of the picture. Leave the space above her head completely empty: the sun will be added there later.
+Isolated on a plain white background.
+```
+
+**G52 — An empty scroll**
+« Et après ? On n’en sait rien ! Il n’existe aucune trace écrite »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: a long scroll unrolled flat, completely blank, a brush lying across it. Simple, few lines.
+Isolated on a plain white background.
+```
+
+**G53 — The mirror on the mound (the last drawing)**
+« Est-ce la fin de Yamatai ? … On l’ignore »
+```
+Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
+
+Draw: the same round bronze mirror as in the first attached drawing, lying face up in tall grass on top of the burial mound, its polished face left blank; a low horizon behind. Leave the sky above the horizon completely empty: the sun will be added there later.
+Isolated on a plain white background.
+```
