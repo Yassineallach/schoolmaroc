@@ -93,7 +93,7 @@ class Drawing:
         return lines, fill, T
 
 
-ARTIST = os.environ.get('VOX_PEN', 'old') == 'artist'   # the user: « it's just filling gaps »: outlines first, then shading
+ARTIST = os.environ.get('VOX_PEN', 'artist') == 'artist'   # the user: « it's just filling gaps »: outlines first, then shading
 
 
 LONG = 24                   # a centre-line stroke at least this long (in half-resolution px) is an outline or a fold
