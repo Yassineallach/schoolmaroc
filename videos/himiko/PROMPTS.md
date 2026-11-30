@@ -265,21 +265,21 @@ Draw: two hands, seen from below, raising a round bronze mirror toward the sky, 
 Isolated on a plain white background.
 ```
 
-**G27 — A shaman on a platform**
-« chacun des royaumes… avait à sa tête un chaman »
+**G27 — Each kingdom, its shaman**
+« chacun des royaumes soumis à Yamatai avait à sa tête un chaman »
 ```
 Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
 
-Draw: Yayoi period Japan, 3rd century: a shaman in long robes seated on a high wooden platform, alone, small evergreen branches stuck in the floor around the platform.
+Draw: Yayoi period Japan, 3rd century: three small separate villages side by side, each a few thatched huts inside a wooden fence; above each village, on a tall wooden platform, a shaman in long robes sits alone, arms raised. The three platforms look alike.
 Isolated on a plain white background.
 ```
 
-**G28 — The subordinate at work**
-« qui déléguait les fastidieuses tâches militaires et administratives à un subalterne »
+**G28 — The shaman delegates**
+« qui déléguait les fastidieuses tâches militaires et administratives à un subalterne afin de se consacrer aux missions religieuses »
 ```
 Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
 
-Draw: Yayoi period Japan, 3rd century: an official standing with a staff, pointing; on one side two soldiers with spears waiting for orders, on the other a man counting a row of straw rice sacks.
+Draw: Yayoi period Japan, 3rd century: in the back, on a raised wooden platform, a shaman in long robes kneels in prayer with eyes closed, turned away from the scene. In the front, below the platform, an official stands with a staff, pointing: on his left two soldiers with spears wait for orders, on his right a man counts a row of straw rice sacks. The official works; the shaman prays.
 Isolated on a plain white background.
 ```
 

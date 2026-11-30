@@ -85,8 +85,8 @@ shown through the cave myth and her light.
 | 11 · 0.0 | raisons religieuses plutôt que militaires | **G24**: a mirror and a curved-bead necklace on a cloth; spears leaning unused against a wall | — |
 | 11 · 5.0 | au début de son adolescence, comme une femme… après elle | **G25**: a young girl in ritual robes, seated | adolescente |
 | 11 · 11.0 | tirait son pouvoir de la religion | **G26**: two hands raising a mirror to the sky; **☀ caught in it** | — |
-| 12 · 0.0 | chacun des royaumes… avait à sa tête un chaman | **G27** 🔒: a shaman seated on a high platform | — |
-| 12 · 5.7 | déléguait les tâches militaires et administratives à un subalterne | **G28**: an official directing soldiers, a scribe counting rice sacks | subalterne |
+| 12 · 0.0 | chacun des royaumes… avait à sa tête un chaman | **G27** 🔒: three villages, each with its shaman on a platform above it | — |
+| 12 · 5.7 | déléguait les tâches militaires et administratives à un subalterne | **G28**: the shaman praying on a platform behind; in front, the official directing soldiers and a man counting rice sacks | subalterne |
 | 12 · 14.1 | gouvernait par la magie et la sorcellerie | **G29**: hands holding a cracked deer shoulder bone over a fire | magie |
 | 12 · 19.1 | une fine stratège politique | **G30**: a hand placing pebbles on a cloth map of islands | stratège |
 | 12 · 23.4 | habile et talentueuse… aussi longtemps | **G31** 🔒: Himiko older, serene, seated; **☀ above her** | — |
