@@ -84,9 +84,196 @@ class Drawing:
             fa = np.asarray(full).astype(np.float32)
             fa[..., 3] = np.clip(fa[..., 3] - la, 0, 255)
             fill = Image.fromarray(fa.astype(np.uint8), 'RGBA')
-        T, spans = _order(la, f'{self.code}_{lines.width}' + ('_red' if self.colour else '') if self.path else None)
+        key = f'{self.code}_{lines.width}' + ('_red' if self.colour else '') if self.path else None
+        if ARTIST and not self.colour:
+            T, spans = _order_artist(la, key + '_art' if key else None)
+        else:
+            T, spans = _order(la, key)
         self.spans = spans
         return lines, fill, T
+
+
+ARTIST = os.environ.get('VOX_PEN', 'old') == 'artist'   # the user: « it's just filling gaps »: outlines first, then shading
+
+
+LONG = 24                   # a centre-line stroke at least this long (in half-resolution px) is an outline or a fold
+HATCH_SPEED = 2.2           # hatching strokes are laid in this much faster than outlines
+
+
+def _paths(sk):
+    """Break a skeleton into strokes at its junctions; every stroke as an ordered list of pixel
+    indices from one end to the other."""
+    ys, xs = np.nonzero(sk)
+    idx = -np.ones(sk.shape, np.int64); idx[ys, xs] = np.arange(len(ys))
+    nb = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]
+    H_, W_ = sk.shape
+    def neigh(i):
+        out = []
+        for dy, dx in nb:
+            yy, xx = ys[i] + dy, xs[i] + dx
+            if 0 <= yy < H_ and 0 <= xx < W_ and idx[yy, xx] >= 0:
+                out.append(int(idx[yy, xx]))
+        return out
+    N = len(ys)
+    deg = np.array([len(neigh(i)) for i in range(N)])
+    junction = deg >= 3
+    seen = junction.copy()
+    paths = []
+    ends = [i for i in range(N) if not junction[i] and sum(1 for j in neigh(i) if not junction[j]) <= 1]
+    for start in ends + list(range(N)):
+        if seen[start]:
+            continue
+        path, cur = [], start
+        while cur is not None:
+            seen[cur] = True
+            path.append(cur)
+            nxt = [j for j in neigh(cur) if not seen[j]]
+            cur = nxt[0] if nxt else None
+        paths.append(path)
+    return ys, xs, paths, np.nonzero(junction)[0]
+
+
+def _greedy(starts, ends, pen):
+    """Visit strokes nearest-first (the pen goes to the closest free end); returns [(k, reversed)]."""
+    from scipy.spatial import cKDTree
+    n = len(starts)
+    pts = np.concatenate([starts, ends]).astype(float)
+    tree = cKDTree(pts)
+    used = np.zeros(n, bool)
+    out, k_ = [], 16
+    for _ in range(n):
+        while True:
+            kk = min(k_, len(pts))
+            _, ii = tree.query(pen, k=kk)
+            ii = np.atleast_1d(ii)
+            free = [q for q in ii if q < len(pts) and not used[q % n]]
+            if free:
+                q = int(free[0]); break
+            if kk >= len(pts):
+                q = None; break
+            k_ *= 4
+        if q is None:
+            break
+        k = q % n
+        rev = q >= n
+        used[k] = True
+        out.append((k, rev))
+        pen = starts[k] if rev else ends[k]
+        k_ = 16
+        if len(out) % 2000 == 0:                       # rebuild on what is left, so queries stay short
+            left = np.nonzero(~used)[0]
+            if len(left):
+                remap = np.concatenate([left, left + n])
+                pts2 = pts[remap]
+                tree2 = cKDTree(pts2)
+                # wrap the remaining search in a small closure
+                rest = _greedy(starts[left], ends[left], pen)
+                out += [(int(left[k2]), r2) for k2, r2 in rest]
+            break
+    return out
+
+
+def _order_artist(alpha, key, step=2):
+    """An illustrator's order for ONE pen (the user: « it's just filling gaps »; « match the drawing »).
+    1. The silhouettes: the outer contour of every object (the ink closed into solid shapes) is traced
+       as one continuous line, starting where the pen is nearest; the ink lying on that contour
+       appears as the pen passes.
+    2. The inside: the remaining ink is thinned to centre lines and cut into strokes at their crossings;
+       each stroke is drawn from one end to the other, the pen always going on to the nearest
+       unfinished stroke, like a hand working across the drawing. Short strokes (hatching) go quicker.
+    Every ink pixel takes the time of the nearest point of its own line."""
+    from skimage.morphology import skeletonize
+    from skimage.measure import find_contours
+    from scipy.spatial import cKDTree
+    cache = os.path.join(asset('..'), 'out', '_drawon', f'{key}.npz') if key else None
+    if cache and os.path.exists(cache):
+        z = np.load(cache)
+        return z['T'], [tuple(x) for x in z['spans']]
+    h, w = alpha.shape
+    ink = alpha[::step, ::step] > 40
+    H2, W2 = ink.shape
+    clock, spans = 0.0, []
+    T2 = np.full(ink.shape, -1.0)
+    # 1. silhouettes
+    sil = ndimage.binary_closing(np.pad(ink, 6), structure=np.ones((3, 3)), iterations=5)[6:-6, 6:-6]
+    lab, n = ndimage.label(sil)
+    if n:
+        size = ndimage.sum(sil, lab, np.arange(1, n + 1)); keep = np.zeros(n + 1, bool); keep[1:] = size >= 400
+        sil = keep[lab]
+    polys = [c for c in find_contours(np.pad(sil, 1).astype(float), 0.5) if len(c) >= 40]
+    polys = [c - 1 for c in polys]
+    pen = np.array([0.0, W2 / 2])
+    outline = np.zeros(ink.shape, bool)
+    if polys:
+        cpts, ctim = [], []
+        left = list(range(len(polys)))
+        while left:
+            d = [np.min(((polys[k] - pen) ** 2).sum(1)) for k in left]
+            k = left.pop(int(np.argmin(d)))
+            c = polys[k]
+            r0 = int(np.argmin(((c - pen) ** 2).sum(1)))
+            c = np.roll(c, -r0, axis=0)
+            seg = np.r_[0, np.cumsum(np.hypot(*np.diff(c, axis=0).T))]
+            clock += 6 + 0.15 * float(np.sqrt(min(d)))
+            t0 = clock
+            cpts.append(c); ctim.append(clock + seg / 1.4)
+            clock += seg[-1] / 1.4
+            spans.append((t0, clock))
+            pen = c[-1]
+        cpts = np.concatenate(cpts); ctim = np.concatenate(ctim)
+        tree = cKDTree(cpts)
+        iy, ix = np.nonzero(ink)
+        dist, nn = tree.query(np.c_[iy, ix], distance_upper_bound=3.0)
+        on = np.isfinite(dist)
+        T2[iy[on], ix[on]] = ctim[nn[on]]
+        outline[iy[on], ix[on]] = True
+    # 2. the inside, stroke by stroke
+    rest = ink & ~outline
+    sk = skeletonize(rest) if rest.any() else rest
+    if sk.any():
+        ys, xs, paths, junc = _paths(sk)
+        st = np.array([[ys[p[0]], xs[p[0]]] for p in paths], float)
+        en = np.array([[ys[p[-1]], xs[p[-1]]] for p in paths], float)
+        tim = np.full(len(ys), -1.0)
+        lens = np.array([len(p) for p in paths])
+        for group, sp in ((np.nonzero(lens >= LONG)[0], 1.0), (np.nonzero(lens < LONG)[0], HATCH_SPEED)):
+            if not len(group):
+                continue                               # the structure (long lines), then the hatching
+            for k_, rev in _greedy(st[group], en[group], pen):
+                k = int(group[k_])
+                p = paths[k][::-1] if rev else paths[k]
+                a_ = (st[k] if not rev else en[k])
+                clock += 1.5 + 0.08 * float(np.hypot(*(a_ - pen)))
+                t0 = clock
+                tim[p] = clock + np.arange(len(p)) / sp
+                clock += len(p) / sp
+                spans.append((t0, clock))
+                pen = en[k] if not rev else st[k]
+        if len(junc):
+            ok = tim >= 0
+            dm = np.zeros(sk.shape, bool); dm[ys[ok], xs[ok]] = True
+            tg = np.zeros(sk.shape); tg[ys[ok], xs[ok]] = tim[ok]
+            _, (jy, jx) = ndimage.distance_transform_edt(~dm, return_indices=True)
+            tim[junc] = tg[jy[ys[junc], xs[junc]], jx[ys[junc], xs[junc]]]
+        grid = np.full(sk.shape, -1.0); grid[ys, xs] = tim
+        _, (jy, jx) = ndimage.distance_transform_edt(~sk, return_indices=True)
+        T2[rest] = grid[jy, jx][rest]
+    T2[T2 < 0] = clock
+    T2 /= max(clock, 1e-6)
+    spans = [(a / clock, b / clock) for a, b in spans]
+    T = np.kron(T2.astype(np.float32), np.ones((step, step), np.float32))[:h, :w]
+    if T.shape != (h, w):
+        T = np.pad(T, ((0, h - T.shape[0]), (0, w - T.shape[1])), mode='edge')
+    merged = []
+    for s_, e_ in spans:
+        if merged and s_ - merged[-1][1] < 0.004:
+            merged[-1] = (merged[-1][0], e_)
+        else:
+            merged.append((s_, e_))
+    if cache:
+        os.makedirs(os.path.dirname(cache), exist_ok=True)
+        np.savez(cache, T=T, spans=np.array(merged))
+    return T, merged
 
 
 def _order(alpha, key, step=2, write=False):
