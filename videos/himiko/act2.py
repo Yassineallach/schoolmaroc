@@ -18,6 +18,7 @@ from vox import *  # noqa: F401,F403
 import style as st
 import board as BD
 import act1
+import marker as MK
 from ta import chainer, write, side, over, big, under
 
 CLIPS = (6, 7, 8)
@@ -72,6 +73,8 @@ KEYS = [
 ]
 BOARD = BD.Board(ENTRIES, before=act1.ENTRIES, end=END, cam=BD.Camera(KEYS))
 G, chain = chainer(ENTRIES)
+for _e in ENTRIES:                 # felt-tip marker colouring (VOX_MARKER=0 for ink only)
+    MK.colour(_e)
 
 chain('G10', [(lambda at: over('170 – 248', at, size=88), t(6, '248'))])
 chain('G11', [(lambda at: write('1 000', 84, 0.20, 1.07, at, frac='ink'), t(6, '000')),

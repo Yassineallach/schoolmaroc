@@ -19,6 +19,7 @@ import style as st
 import board as BD
 import act1
 import act2
+import marker as MK
 from ta import chainer, write, side, over, big, under
 
 CLIPS = (9, 10)
@@ -71,6 +72,8 @@ KEYS = [
 ]
 BOARD = BD.Board(ENTRIES, before=act1.ENTRIES + act2.ENTRIES, end=END, cam=BD.Camera(KEYS))
 G, chain = chainer(ENTRIES)
+for _e in ENTRIES:                 # felt-tip marker colouring (VOX_MARKER=0 for ink only)
+    MK.colour(_e)
 
 chain('G18', [(lambda at: under('les Chinois', at, size=84, dur=0.9), t(9, 'Chinois'))])
 chain('G19', [(lambda at: write('pas d’écriture', 76, 0.76, 1.08, at, frac='ink', dur=1.0), t(9, 'd’écriture'))])

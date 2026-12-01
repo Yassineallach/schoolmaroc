@@ -35,10 +35,114 @@ INKS = {
     'polish': (214, 214, 190),   # a mirror's polished face
     'bone':   (236, 224, 196),
     'grey':   (170, 166, 160),   # greying hair
+    'sea':    (156, 184, 200),
+    'chinese': (196, 150, 84),   # the Wei officials' robes (ochre-gold)
 }
 
 # per drawing: (fx, fy, ink) in fractions of the drawing's box
 SEEDS = {
+    # ---- act 1
+    'G01': [(0.04, 0.04, 'none'), (0.96, 0.04, 'none'), (0.06, 0.45, 'none'), (0.94, 0.45, 'none'), (0.15, 0.20, 'none'),
+            (0.85, 0.20, 'none'), (0.40, 0.15, 'hair'), (0.60, 0.15, 'hair'), (0.32, 0.30, 'hair'), (0.67, 0.30, 'hair'), (0.66, 0.42, 'hair'),
+            (0.45, 0.33, 'skin'), (0.55, 0.33, 'skin'), (0.50, 0.45, 'skin'), (0.45, 0.55, 'skin'),
+            (0.20, 0.70, 'hemp'), (0.80, 0.70, 'hemp'), (0.30, 0.85, 'hemp'), (0.70, 0.85, 'hemp'), (0.40, 0.95, 'hemp'),
+            (0.62, 0.95, 'hemp'), (0.25, 0.60, 'hemp'), (0.75, 0.60, 'hemp'), (0.50, 0.80, 'polish'),
+            (0.40, 0.87, 'stone'), (0.12, 0.62, 'hemp'), (0.88, 0.62, 'hemp'), (0.65, 0.78, 'hemp'), (0.15, 0.93, 'wood'), (0.85, 0.93, 'wood'), (0.44, 0.97, 'wood')],
+    'G02': [(0.20, 0.70, 'straw'), (0.16, 0.45, 'straw'), (0.24, 0.30, 'straw'), (0.42, 0.40, 'straw'), (0.62, 0.60, 'straw'),
+            (0.48, 0.26, 'straw'), (0.36, 0.21, 'straw'), (0.40, 0.48, 'wood'), (0.62, 0.69, 'wood'), (0.45, 0.58, 'wood'),
+            (0.75, 0.70, 'wood'), (0.50, 0.85, 'moss'), (0.30, 0.92, 'moss'), (0.75, 0.82, 'moss'), (0.20, 0.10, 'moss'),
+            (0.35, 0.12, 'moss'), (0.80, 0.42, 'sea'), (0.70, 0.25, 'sea'), (0.92, 0.55, 'sea'), (0.60, 0.40, 'sea'),
+            (0.87, 0.36, 'wood'), (0.43, 0.81, 'ochre'), (0.46, 0.80, 'ochre'), (0.05, 0.25, 'pine'), (0.05, 0.80, 'pine')],
+    'G03': [(0.57, 0.20, 'hemp'), (0.55, 0.35, 'hemp'), (0.60, 0.35, 'hemp'), (0.565, 0.06, 'skin'),
+            (0.45, 0.45, 'wood'), (0.70, 0.42, 'wood'), (0.62, 0.47, 'wood'),
+            (0.10, 0.45, 'linen'), (0.17, 0.60, 'linen'), (0.27, 0.65, 'linen'), (0.45, 0.70, 'linen'), (0.65, 0.70, 'linen'),
+            (0.83, 0.60, 'linen'), (0.92, 0.52, 'linen'), (0.45, 0.85, 'linen'), (0.65, 0.85, 'linen'), (0.25, 0.80, 'linen')],
+    'G04': [(0.20, 0.40, 'hemp'), (0.30, 0.60, 'hemp'), (0.25, 0.80, 'hemp'), (0.40, 0.70, 'hemp'), (0.45, 0.35, 'hemp'),
+            (0.15, 0.50, 'hemp'), (0.38, 0.90, 'hemp'), (0.12, 0.90, 'hemp'), (0.30, 0.40, 'indigo'), (0.27, 0.40, 'indigo'), (0.30, 0.75, 'hemp'), (0.37, 0.80, 'hemp'), (0.22, 0.65, 'hemp'), (0.28, 0.55, 'hemp'),
+            (0.29, 0.15, 'skin'), (0.10, 0.08, 'skin'), (0.52, 0.05, 'skin'), (0.21, 0.14, 'hair')],
+    'G05': [(0.15, 0.47, 'hemp'), (0.33, 0.47, 'hemp'), (0.50, 0.47, 'hemp'), (0.68, 0.47, 'hemp'), (0.84, 0.47, 'hemp'),
+            (0.06, 0.58, 'hemp'), (0.22, 0.58, 'hemp'), (0.40, 0.60, 'hemp'), (0.60, 0.60, 'hemp'), (0.78, 0.58, 'hemp'),
+            (0.95, 0.62, 'hemp'), (0.07, 0.71, 'skin'), (0.27, 0.75, 'skin'), (0.42, 0.77, 'skin'), (0.56, 0.77, 'skin'),
+            (0.72, 0.74, 'skin'), (0.92, 0.72, 'skin')],
+    'G06': [(0.30, 0.40, 'linen'), (0.40, 0.55, 'linen'), (0.30, 0.70, 'linen'), (0.50, 0.80, 'linen'), (0.22, 0.50, 'linen'),
+            (0.45, 0.33, 'linen'), (0.55, 0.55, 'linen'), (0.40, 0.90, 'linen'), (0.40, 0.44, 'ochre'), (0.36, 0.47, 'ochre'),
+            (0.40, 0.19, 'skin'), (0.60, 0.62, 'skin'), (0.10, 0.28, 'skin'), (0.36, 0.12, 'hair'), (0.48, 0.30, 'hair'),
+            (0.04, 0.40, 'stone'), (0.05, 0.85, 'stone'), (0.30, 0.04, 'stone'), (0.20, 0.92, 'stone'), (0.03, 0.62, 'stone')],
+    'G07': [(0.20, 0.45, 'indigo'), (0.15, 0.75, 'indigo'), (0.30, 0.75, 'indigo'), (0.43, 0.45, 'indigo'), (0.43, 0.70, 'indigo'),
+            (0.56, 0.45, 'indigo'), (0.58, 0.62, 'indigo'), (0.68, 0.48, 'indigo'), (0.70, 0.62, 'indigo'), (0.79, 0.50, 'indigo'),
+            (0.80, 0.58, 'indigo'), (0.86, 0.52, 'indigo'), (0.90, 0.52, 'indigo'), (0.25, 0.58, 'ochre'), (0.46, 0.55, 'ochre'),
+            (0.60, 0.53, 'ochre'), (0.71, 0.53, 'ochre'), (0.79, 0.53, 'ochre')],
+    'G08': [(0.14, 0.15, 'earth'), (0.35, 0.24, 'earth'), (0.50, 0.23, 'earth'), (0.65, 0.24, 'earth'), (0.86, 0.14, 'earth'),
+            (0.29, 0.36, 'earth'), (0.49, 0.36, 'earth'), (0.68, 0.36, 'earth'), (0.36, 0.48, 'earth'), (0.52, 0.50, 'earth'),
+            (0.66, 0.46, 'earth'), (0.11, 0.79, 'earth'), (0.88, 0.82, 'earth'), (0.33, 0.27, 'earth'), (0.38, 0.27, 'earth'),
+            (0.63, 0.47, 'earth'), (0.70, 0.40, 'earth'), (0.85, 0.85, 'earth'), (0.92, 0.80, 'earth'), (0.47, 0.30, 'earth'),
+            (0.55, 0.40, 'earth'), (0.30, 0.45, 'earth'), (0.40, 0.42, 'earth')],
+    'G09': [(0.06, 0.50, 'hemp'), (0.20, 0.45, 'hemp'), (0.30, 0.42, 'hemp'), (0.12, 0.70, 'hemp'), (0.24, 0.70, 'hemp'),
+            (0.17, 0.55, 'wood'), (0.27, 0.50, 'wood'), (0.355, 0.48, 'wood'), (0.40, 0.55, 'wood'),
+            (0.63, 0.55, 'wood'), (0.69, 0.50, 'wood'), (0.77, 0.50, 'wood'), (0.87, 0.50, 'wood'),
+            (0.66, 0.40, 'greywood'), (0.80, 0.40, 'greywood'), (0.93, 0.45, 'greywood'), (0.82, 0.75, 'greywood'), (0.95, 0.60, 'greywood'),
+            (0.15, 0.22, 'skin'), (0.25, 0.27, 'skin'), (0.33, 0.33, 'skin'), (0.37, 0.37, 'skin'),
+            (0.66, 0.30, 'skin'), (0.77, 0.27, 'skin'), (0.87, 0.27, 'skin'),
+            (0.50, 0.76, 'sea'), (0.55, 0.86, 'sea'), (0.45, 0.80, 'sea'), (0.30, 0.88, 'stone'), (0.62, 0.88, 'stone')],
+    # ---- act 2
+    'G10': [(0.30, 0.50, 'hemp'), (0.60, 0.50, 'hemp'), (0.45, 0.75, 'hemp'), (0.30, 0.70, 'hemp'), (0.62, 0.70, 'hemp'),
+            (0.52, 0.45, 'hemp'), (0.43, 0.61, 'indigo'), (0.48, 0.62, 'indigo'), (0.43, 0.15, 'skin'), (0.43, 0.42, 'polish'),
+            (0.12, 0.58, 'polish'), (0.12, 0.76, 'wood'), (0.80, 0.82, 'straw'), (0.10, 0.86, 'straw'), (0.72, 0.86, 'straw'), (0.40, 0.80, 'hemp'), (0.55, 0.80, 'hemp'), (0.35, 0.83, 'hemp'),
+            (0.50, 0.96, 'wood'), (0.90, 0.93, 'wood')],
+    'G11': [(0.05, 0.70, 'linen'), (0.15, 0.60, 'linen'), (0.25, 0.60, 'linen'), (0.33, 0.60, 'linen'), (0.10, 0.45, 'linen'),
+            (0.20, 0.80, 'linen'), (0.30, 0.80, 'linen'), (0.15, 0.27, 'skin'), (0.24, 0.27, 'skin'), (0.32, 0.30, 'skin'),
+            (0.47, 0.40, 'greywood'), (0.55, 0.40, 'greywood'), (0.66, 0.40, 'greywood'), (0.52, 0.70, 'greywood'),
+            (0.62, 0.70, 'greywood'), (0.48, 0.70, 'greywood'), (0.49, 0.18, 'skin'), (0.58, 0.17, 'skin'), (0.65, 0.20, 'skin'),
+            (0.86, 0.40, 'hemp'), (0.95, 0.40, 'hemp'), (0.90, 0.70, 'hemp'), (0.90, 0.17, 'skin')],
+    'G12': [(0.35, 0.30, 'hemp'), (0.40, 0.55, 'hemp'), (0.55, 0.47, 'hemp'), (0.45, 0.65, 'hemp'), (0.60, 0.30, 'hemp'),
+            (0.53, 0.15, 'skin'), (0.50, 0.425, 'wood'), (0.47, 0.37, 'bone'), (0.27, 0.40, 'wood'), (0.27, 0.70, 'wood'),
+            (0.82, 0.40, 'wood'), (0.82, 0.70, 'wood'), (0.30, 0.86, 'wood'), (0.70, 0.88, 'wood'), (0.15, 0.05, 'straw')],
+    'G13': [(0.55, 0.65, 'hemp'), (0.75, 0.55, 'hemp'), (0.60, 0.80, 'hemp'), (0.85, 0.85, 'hemp'), (0.48, 0.55, 'hemp'),
+            (0.70, 0.40, 'hemp'), (0.57, 0.20, 'skin'), (0.59, 0.48, 'skin'), (0.52, 0.10, 'hair'), (0.67, 0.12, 'hair'),
+            (0.15, 0.60, 'polish'), (0.03, 0.60, 'bronze'), (0.15, 0.80, 'wood'), (0.06, 0.74, 'wood'), (0.36, 0.83, 'bronze'),
+            (0.36, 0.73, 'fire'), (0.60, 0.41, 'bronze')],
+    'G14': [(0.13, 0.22, 'straw'), (0.43, 0.30, 'straw'), (0.30, 0.38, 'straw'), (0.90, 0.32, 'straw'), (0.12, 0.45, 'wood'),
+            (0.89, 0.48, 'wood'), (0.10, 0.72, 'wood'), (0.30, 0.72, 'wood'), (0.85, 0.72, 'wood'), (0.60, 0.48, 'wood'),
+            (0.45, 0.72, 'hemp'), (0.70, 0.71, 'hemp')],
+    'G15': [(0.07, 0.50, 'linen'), (0.20, 0.62, 'linen'), (0.40, 0.65, 'linen'), (0.10, 0.75, 'linen'), (0.40, 0.85, 'linen'),
+            (0.75, 0.50, 'hemp'), (0.70, 0.65, 'hemp'), (0.80, 0.62, 'hemp'), (0.13, 0.27, 'skin'), (0.71, 0.27, 'skin'),
+            (0.53, 0.38, 'skin'), (0.35, 0.33, 'wood'), (0.45, 0.30, 'wood'), (0.57, 0.40, 'wood'), (0.90, 0.40, 'wood'),
+            (0.65, 0.05, 'wood')],
+    'G16': [(0.60, 0.40, 'indigo'), (0.66, 0.42, 'indigo'), (0.52, 0.30, 'indigo'), (0.56, 0.15, 'skin'), (0.33, 0.28, 'skin'),
+            (0.12, 0.55, 'linen'), (0.45, 0.62, 'linen'), (0.88, 0.50, 'linen'), (0.15, 0.80, 'linen'), (0.45, 0.85, 'linen'),
+            (0.85, 0.80, 'linen'), (0.30, 0.56, 'wood'), (0.70, 0.62, 'wood'), (0.30, 0.48, 'straw'), (0.67, 0.57, 'wood')],
+    'G17': [(0.30, 0.20, 'straw'), (0.50, 0.20, 'straw'), (0.70, 0.25, 'straw'), (0.20, 0.35, 'straw'), (0.85, 0.38, 'straw'),
+            (0.20, 0.50, 'wood'), (0.40, 0.52, 'wood'), (0.55, 0.50, 'wood'), (0.75, 0.52, 'wood'), (0.85, 0.50, 'wood'),
+            (0.11, 0.82, 'wood'), (0.22, 0.82, 'wood'), (0.35, 0.82, 'wood'), (0.48, 0.82, 'wood'), (0.73, 0.82, 'wood'),
+            (0.87, 0.82, 'wood'), (0.62, 0.75, 'wood'), (0.30, 0.67, 'wood')],
+    # ---- act 3
+    'G18': [(0.20, 0.60, 'chinese'), (0.35, 0.50, 'chinese'), (0.70, 0.50, 'chinese'), (0.85, 0.65, 'chinese'),
+            (0.45, 0.62, 'chinese'), (0.55, 0.10, 'greywood'), (0.50, 0.28, 'skin'), (0.33, 0.66, 'skin'), (0.60, 0.75, 'skin'),
+            (0.30, 0.90, 'wood'), (0.80, 0.86, 'wood'), (0.50, 0.82, 'straw'), (0.13, 0.80, 'stone')],
+    'G19': [(0.10, 0.55, 'chinese'), (0.20, 0.50, 'chinese'), (0.35, 0.55, 'chinese'), (0.30, 0.38, 'chinese'),
+            (0.25, 0.25, 'skin'), (0.28, 0.80, 'skin'), (0.30, 0.86, 'straw'), (0.10, 0.87, 'straw'),
+            (0.70, 0.55, 'hemp'), (0.75, 0.45, 'hemp'), (0.57, 0.70, 'linen'), (0.85, 0.80, 'linen'), (0.95, 0.65, 'linen'),
+            (0.70, 0.30, 'skin'), (0.92, 0.42, 'skin'), (0.65, 0.65, 'hemp'), (0.78, 0.62, 'hemp')],
+    'G20': [(0.04, 0.60, 'chinese'), (0.05, 0.80, 'chinese'), (0.10, 0.45, 'chinese'), (0.07, 0.55, 'chinese'), (0.12, 0.72, 'chinese'), (0.27, 0.55, 'chinese'), (0.25, 0.78, 'chinese'),
+            (0.20, 0.27, 'greywood'), (0.34, 0.26, 'greywood'), (0.70, 0.50, 'indigo'), (0.75, 0.75, 'indigo'),
+            (0.82, 0.50, 'indigo'), (0.66, 0.62, 'indigo'), (0.73, 0.22, 'skin'), (0.40, 0.50, 'wood'), (0.45, 0.72, 'wood'),
+            (0.50, 0.40, 'wood'), (0.92, 0.45, 'wood'), (0.60, 0.12, 'straw'), (0.80, 0.12, 'straw'), (0.60, 0.35, 'wood')],
+    'G21': [(0.10, 0.60, 'chinese'), (0.25, 0.70, 'chinese'), (0.12, 0.85, 'chinese'), (0.65, 0.45, 'indigo'),
+            (0.50, 0.75, 'indigo'), (0.70, 0.88, 'indigo'), (0.15, 0.55, 'chinese'), (0.20, 0.80, 'chinese'), (0.25, 0.45, 'chinese'), (0.22, 0.15, 'greywood'),
+            (0.26, 0.25, 'skin'), (0.35, 0.50, 'skin'), (0.48, 0.55, 'indigo'), (0.60, 0.80, 'indigo'), (0.70, 0.60, 'indigo'),
+            (0.55, 0.40, 'indigo'), (0.58, 0.18, 'skin'), (0.42, 0.30, 'straw'), (0.70, 0.12, 'straw'), (0.90, 0.60, 'straw'),
+            (0.44, 0.80, 'straw')],
+    'G22': [(0.75, 0.40, 'hemp'), (0.68, 0.50, 'hemp'), (0.85, 0.50, 'hemp'), (0.80, 0.42, 'indigo'), (0.75, 0.12, 'skin'),
+            (0.60, 0.27, 'skin'), (0.76, 0.30, 'polish'), (0.93, 0.43, 'polish'), (0.93, 0.62, 'bronze'),
+            (0.60, 0.66, 'wood'), (0.80, 0.70, 'wood'), (0.85, 0.80, 'wood'), (0.40, 0.65, 'indigo'), (0.25, 0.80, 'indigo'),
+            (0.50, 0.90, 'indigo'), (0.30, 0.60, 'indigo'), (0.08, 0.60, 'linen'), (0.20, 0.50, 'linen'), (0.30, 0.45, 'linen'),
+            (0.10, 0.75, 'linen')],
+    'G23': [(0.48, 0.70, 'hemp'), (0.55, 0.55, 'hemp'), (0.40, 0.60, 'hemp'), (0.60, 0.42, 'hemp'), (0.48, 0.90, 'hemp'),
+            (0.48, 0.76, 'indigo'), (0.65, 0.10, 'pine'), (0.66, 0.20, 'skin'),
+            (0.10, 0.65, 'linen'), (0.22, 0.60, 'linen'), (0.30, 0.70, 'linen'), (0.75, 0.70, 'linen'), (0.90, 0.70, 'linen'),
+            (0.10, 0.85, 'linen'), (0.30, 0.85, 'linen'), (0.80, 0.85, 'linen'), (0.13, 0.58, 'skin'), (0.25, 0.57, 'skin'),
+            (0.77, 0.58, 'skin'), (0.92, 0.58, 'skin')],
+    # ---- act 4
     'G24': [
         (0.37, 0.30, 'wood'), (0.44, 0.30, 'wood'), (0.52, 0.30, 'wood'), (0.45, 0.50, 'wood'),
         (0.55, 0.55, 'wood'), (0.62, 0.62, 'wood'),
@@ -131,11 +235,18 @@ SEEDS = {
 }
 
 
-def _regions(la, seeds):
+EDGE_GAP = {'G01': 'frame'}       # drawings whose shapes leave the picture with wide gaps along its edge
+
+
+def _regions(la, seeds, gap=41):
     """Label map: 0 = paper, k = seed k's region (a watershed over the ink, inside the silhouette)."""
     from scipy import ndimage as ndi
     from skimage.segmentation import watershed
     from skimage.morphology import disk
+    P = 12                                           # morphology erodes at the array's border: pad first
+    h0, w0 = la.shape
+    la = np.pad(la, P)
+    seeds = [((fx * w0 + P) / (w0 + 2 * P), (fy * h0 + P) / (h0 + 2 * P), ink_) for fx, fy, ink_ in seeds]
     ink = la > 60
     # shapes cut by the picture's edge (sleeves leaving the frame): close them along that edge, only
     # where ink reaches it
@@ -146,7 +257,11 @@ def _regions(la, seeds):
         near = ndi.binary_dilation(ink, iterations=8)
         edge[t_, l_:r_ + 1] = near[t_, l_:r_ + 1]; edge[b_, l_:r_ + 1] = near[b_, l_:r_ + 1]
         edge[t_:b_ + 1, l_] = near[t_:b_ + 1, l_]; edge[t_:b_ + 1, r_] = near[t_:b_ + 1, r_]
-        edge = ndi.binary_closing(edge, structure=np.ones((1, 41))) | ndi.binary_closing(edge, structure=np.ones((41, 1)))
+        if gap == 'frame':                          # a close-up cut on every side: the whole border closes it
+            edge[t_, l_:r_ + 1] = edge[b_, l_:r_ + 1] = True
+            edge[t_:b_ + 1, l_] = edge[t_:b_ + 1, r_] = True
+        else:
+            edge = ndi.binary_closing(edge, structure=np.ones((1, gap))) | ndi.binary_closing(edge, structure=np.ones((gap, 1)))
         edge = ndi.binary_dilation(edge, iterations=1)
     ink = ink | edge
     sil = ndi.binary_closing(ink, structure=disk(6), iterations=1)
@@ -162,7 +277,7 @@ def _regions(la, seeds):
     lab = watershed(elev, markers)
     lab[lab == len(seeds) + 1] = 0
     lab[~sil] = 0
-    return lab
+    return lab[P:-P, P:-P]
 
 
 def _noise1(n, rng, scale):
@@ -286,7 +401,7 @@ class Colouring:
         h, w = la.shape
         width = width or max(14, min(30, round(min(h, w) / 34)))
         self.shape = (h, w)
-        self.lab = _regions(la, SEEDS[code])
+        self.lab = _regions(la, SEEDS[code], EDGE_GAP.get(code, 41))
         self.strokes = _strokes(la, self.lab, SEEDS[code], rng, width)
         lift = 0.012                                    # pen-lift between strokes, as a share of the length
         tot = sum(s.length for s in self.strokes) * (1 + lift) + 1e-6
