@@ -261,16 +261,17 @@ SEEDS = {
             (0.93, 0.52, 'hemp'), (0.27, 0.56, 'moss')],
     'G39': [(0.80, 0.30, 'stone'), (0.85, 0.55, 'stone'), (0.72, 0.55, 'stone'), (0.85, 0.75, 'stone'), (0.65, 0.73, 'stone'),
             (0.80, 0.08, 'stone'), (0.75, 0.05, 'stone'), (0.86, 0.10, 'stone'), (0.73, 0.62, 'earth'), (0.64, 0.64, 'straw'), (0.68, 0.68, 'straw'),
-            (0.45, 0.58, 'indigo'), (0.40, 0.70, 'indigo'), (0.48, 0.48, 'indigo'), (0.465, 0.29, 'skin'), (0.60, 0.27, 'skin'),
+            (0.45, 0.58, 'indigo'), (0.40, 0.70, 'indigo'), (0.48, 0.48, 'indigo'), (0.55, 0.45, 'indigo'), (0.56, 0.55, 'indigo'), (0.33, 0.55, 'hemp'), (0.465, 0.29, 'skin'), (0.60, 0.27, 'skin'),
             (0.12, 0.80, 'hemp'), (0.25, 0.68, 'hemp'), (0.22, 0.75, 'hemp'), (0.10, 0.60, 'hemp'), (0.15, 0.45, 'hemp'), (0.32, 0.62, 'hemp')],
     'G40': [(0.50, 0.60, 'hemp'), (0.46, 0.45, 'hemp'), (0.56, 0.45, 'hemp'), (0.50, 0.35, 'hair'), (0.53, 0.14, 'polish'),
             (0.20, 0.55, 'sea'), (0.85, 0.55, 'sea'), (0.30, 0.60, 'sea'), (0.75, 0.62, 'sea'), (0.10, 0.52, 'sea'), (0.92, 0.52, 'sea'),
-            (0.15, 0.75, 'linen'), (0.28, 0.80, 'linen'), (0.45, 0.80, 'linen'), (0.72, 0.80, 'linen'), (0.86, 0.75, 'linen'), (0.50, 0.88, 'linen'), (0.65, 0.78, 'linen'), (0.63, 0.70, 'linen')],
-    'G41': [(0.48, 0.19, 'straw'), (0.47, 0.24, 'wood'), (0.38, 0.25, 'wood'), (0.60, 0.25, 'wood'),
-            (0.50, 0.45, 'moss'), (0.35, 0.42, 'moss'), (0.65, 0.45, 'moss'), (0.78, 0.42, 'moss'), (0.88, 0.52, 'moss'),
-            (0.20, 0.50, 'moss'), (0.12, 0.55, 'moss'),
-            (0.21, 0.42, 'straw'), (0.22, 0.66, 'straw'), (0.48, 0.70, 'straw'), (0.78, 0.67, 'straw'), (0.73, 0.45, 'straw'),
-            (0.25, 0.48, 'wood'), (0.17, 0.72, 'wood'), (0.50, 0.80, 'wood'), (0.82, 0.76, 'wood'), (0.75, 0.52, 'wood')],
+            (0.15, 0.75, 'linen'), (0.28, 0.80, 'linen'), (0.45, 0.80, 'linen'), (0.72, 0.80, 'linen'), (0.86, 0.75, 'linen'), (0.50, 0.88, 'linen'), (0.65, 0.78, 'linen'), (0.63, 0.70, 'linen'), (0.07, 0.75, 'linen'), (0.18, 0.73, 'linen'),
+            (0.88, 0.73, 'linen'), (0.33, 0.78, 'linen'), (0.05, 0.82, 'linen'), (0.93, 0.82, 'linen')],
+    'G41': [(0.50, 0.27, 'straw'), (0.47, 0.33, 'wood'), (0.53, 0.33, 'wood'), (0.40, 0.38, 'wood'), (0.60, 0.38, 'wood'),
+            (0.50, 0.48, 'moss'), (0.35, 0.45, 'moss'), (0.65, 0.47, 'moss'), (0.25, 0.50, 'moss'), (0.73, 0.50, 'moss'),
+            (0.76, 0.47, 'moss'), (0.70, 0.44, 'moss'), (0.40, 0.60, 'moss'), (0.60, 0.60, 'moss'),
+            (0.25, 0.53, 'straw'), (0.75, 0.56, 'straw'), (0.20, 0.70, 'straw'), (0.52, 0.73, 'straw'), (0.85, 0.70, 'straw'),
+            (0.25, 0.575, 'wood'), (0.75, 0.61, 'wood'), (0.17, 0.75, 'wood'), (0.52, 0.795, 'wood'), (0.85, 0.765, 'wood')],
     'G42': [(0.50, 0.07, 'polish'), (0.50, 0.165, 'wood'), (0.43, 0.17, 'wood'),
             (0.50, 0.30, 'indigo'), (0.44, 0.33, 'indigo'), (0.56, 0.33, 'indigo'), (0.50, 0.215, 'skin'),
             (0.30, 0.45, 'stone'), (0.72, 0.45, 'stone'), (0.35, 0.30, 'stone'), (0.65, 0.30, 'stone'), (0.40, 0.37, 'stone'),
@@ -374,6 +375,9 @@ def _strokes(la, lab, seeds, rng, width):
         u = np.array([math.cos(theta), math.sin(theta)])
         nrm = np.array([-u[1], u[0]])
         grown = ndi.binary_dilation(mask, iterations=2)
+        # one thing, one colour: a stroke may run past its own lines onto the bare paper, but never
+        # into a neighbour's colour (the user: « many colours for one thing, like the rock and the tree »)
+        allowed = ndi.gaussian_filter((ndi.binary_dilation(mask, iterations=5) | (lab == 0)).astype(np.float32), 1.5)
         ys, xs = np.nonzero(grown)
         sig = xs * nrm[0] + ys * nrm[1]
         tau = xs * u[0] + ys * u[1]
@@ -395,6 +399,8 @@ def _strokes(la, lab, seeds, rng, width):
                     st = _one(s + rng.normal(0, 0.8), a, b, u, nrm, width * rng.uniform(0.9, 1.05),
                               od, rng, flip, h, w)
                     if st is not None:
+                        hh, ww = st.dens.shape[:2]
+                        st.dens = (st.dens.astype(np.float32) * allowed[st.y0:st.y0 + hh, st.x0:st.x0 + ww, None]).astype(np.float16)
                         st.ink = ink
                         out.append(st)
                     flip = not flip

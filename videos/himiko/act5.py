@@ -127,9 +127,9 @@ def _pt(code, fx, fy):
 
 # the power flowing down: from the sun to the hall, then from the hall to the villages
 BOARD.marks += [
-    BD.Line([_pt('G41', 0.50, 0.11), _pt('G41', 0.49, 0.16)], t(17, 'puissance') + 1.4, dur=0.5, dashed=False, width=5),
-    BD.Line([_pt('G41', 0.42, 0.30), _pt('G41', 0.24, 0.40)], t(17, 'association'), dur=0.6, dashed=False, width=5),
-    BD.Line([_pt('G41', 0.56, 0.30), _pt('G41', 0.73, 0.42)], t(17, 'association') + 0.4, dur=0.6, dashed=False, width=5),
+    BD.Line([_pt('G41', 0.50, 0.11), _pt('G41', 0.50, 0.20)], t(17, 'puissance') + 1.4, dur=0.5, dashed=False, width=5),
+    BD.Line([_pt('G41', 0.41, 0.37), _pt('G41', 0.27, 0.49)], t(17, 'association'), dur=0.6, dashed=False, width=5),
+    BD.Line([_pt('G41', 0.59, 0.37), _pt('G41', 0.73, 0.52)], t(17, 'association') + 0.4, dur=0.6, dashed=False, width=5),
 ]
 
 SHOTS = [(0.0, BOARD.scene)]
