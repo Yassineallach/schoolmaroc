@@ -39,6 +39,28 @@ INKS = {
     'chinese': (196, 150, 84),   # the Wei officials' robes (ochre-gold)
 }
 
+# the user: « don't use colours that could cover the drawing lines, like the blue one »: every marker is
+# light enough that the black ink always reads through it, and overlaps never darken past that
+LIGHT_MIN = float(os.environ.get('VOX_MARKER_LIGHT', 188))   # min luminance (0-255) of one coat
+_PAPERW = np.array((250, 246, 236), np.float32)
+
+
+def _lum(c):
+    return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
+
+
+def _lighten(c):
+    c = np.array(c, np.float32)
+    if _lum(c) >= LIGHT_MIN:
+        return tuple(int(v) for v in c)
+    k = (LIGHT_MIN - _lum(c)) / (_lum(_PAPERW) - _lum(c))
+    return tuple(int(round(v)) for v in c + (_PAPERW - c) * k)
+
+
+INKS_DARK = dict(INKS)
+INKS = {k: _lighten(v) for k, v in INKS.items()}
+
+
 # per drawing: (fx, fy, ink) in fractions of the drawing's box
 SEEDS = {
     # ---- act 1
@@ -521,6 +543,10 @@ class Colouring:
         """The marker colour as an RGBA layer (multiply-like: transparent where no ink)."""
         D = self.density(p)
         col = np.exp(-D)                                # what the paper would look like under the ink
+        lum = col @ np.array([0.299, 0.587, 0.114], np.float32)
+        floor = (LIGHT_MIN - 14) / 255                  # overlaps darken a little, never enough to hide a line
+        k = np.where(lum < floor, (1 - floor) / np.maximum(1 - lum, 1e-4), 1.0)
+        col = 1 - (1 - col) * k[..., None]
         a = 1 - col.min(axis=2)                          # coverage, so it composites over any paper
         a = np.clip(a * 1.0, 0, 1)
         rgb = np.where(a[..., None] > 1e-4, 1 - (1 - col) / np.maximum(a[..., None], 1e-4), 1)
