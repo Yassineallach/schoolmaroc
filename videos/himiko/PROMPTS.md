@@ -265,12 +265,12 @@ Draw: two hands, seen from below, raising a round bronze mirror toward the sky, 
 Isolated on a plain white background.
 ```
 
-**G27 — Each kingdom, its shaman**
+**G27 — Each kingdom, led by its shaman, under Yamatai**
 « chacun des royaumes soumis à Yamatai avait à sa tête un chaman »
 ```
 Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
 
-Draw: Yayoi period Japan, 3rd century: three small separate villages side by side, each a few thatched huts inside a wooden fence; above each village, on a tall wooden platform, a shaman in long robes sits alone, arms raised. The three platforms look alike.
+Draw: Yayoi period Japan, 3rd century. In the background, small and high on a hill, one large fenced palace with a tall thatched hall: Yamatai. In the foreground, three separate small groups of villagers, side by side with space between them, each group from its own little village (one or two thatched huts behind it). At the front of each group, large and clearly visible, stands its shaman: long ritual robes, a round bronze mirror hanging on the chest, a leafy sacred branch held up in one hand, leading the group. All three shamans and their people bow toward the palace on the hill.
 Isolated on a plain white background.
 ```
 
