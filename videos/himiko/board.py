@@ -468,7 +468,10 @@ class Board:
                 continue
             sfx('draw', max(0.0, e.start), W / 2, dur=PL.draw_time(e), gate=PL.gate(e.d.spans, PL.draw_time(e)))
             for fn in e.extras:
-                if hasattr(fn, 'sound'):
+                if hasattr(fn, 'scratches'):           # the marker colouring: a felt-tip's squeaks
+                    for at, dur in fn.scratches():
+                        sfx('marker', at, W / 2, dur=dur)
+                elif hasattr(fn, 'sound'):
                     at, dur, sp = fn.sound
                     sfx('draw', at, W / 2, dur=dur, gate=PL.gate(sp(), dur))
         return s

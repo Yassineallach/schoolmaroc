@@ -21,6 +21,7 @@ import board as BD
 import act1
 import act2
 import act3
+import marker as MK
 from ta import chainer, write, side, over, big, under
 
 CLIPS = (11, 12)
@@ -77,6 +78,8 @@ KEYS = [
 ]
 BOARD = BD.Board(ENTRIES, before=act1.ENTRIES + act2.ENTRIES + act3.ENTRIES, end=END, cam=BD.Camera(KEYS))
 G, chain = chainer(ENTRIES)
+for _e in ENTRIES:                 # the felt-tip marker test (VOX_MARKER=0 for ink only)
+    MK.colour(_e)
 
 chain('G25', [(lambda at: side('adolescente', at, size=80, y=0.35), t(11, 'adolescence'))])
 chain('G26', [(lambda at: BD.sun(0.50, 0.12, 80, at, 1.4), t(11, 'religion'))])
