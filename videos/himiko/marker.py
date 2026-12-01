@@ -32,10 +32,91 @@ INKS = {
     'earth':  (190, 160, 118),
     'fire':   (236, 176, 70),
     'smoke':  (190, 190, 186),
+    'polish': (214, 214, 190),   # a mirror's polished face
+    'bone':   (236, 224, 196),
+    'grey':   (170, 166, 160),   # greying hair
 }
 
 # per drawing: (fx, fy, ink) in fractions of the drawing's box
 SEEDS = {
+    'G24': [
+        (0.37, 0.30, 'wood'), (0.44, 0.30, 'wood'), (0.52, 0.30, 'wood'), (0.45, 0.50, 'wood'),
+        (0.55, 0.55, 'wood'), (0.62, 0.62, 'wood'),
+        (0.30, 0.11, 'stone'), (0.37, 0.07, 'stone'), (0.45, 0.08, 'stone'),
+        (0.62, 0.35, 'greywood'), (0.70, 0.45, 'greywood'), (0.75, 0.60, 'greywood'), (0.67, 0.28, 'greywood'), (0.72, 0.68, 'greywood'), (0.67, 0.70, 'greywood'),
+        (0.27, 0.60, 'bronze'), (0.37, 0.62, 'bronze'), (0.45, 0.55, 'bronze'), (0.30, 0.72, 'bronze'),
+        (0.40, 0.70, 'bronze'), (0.24, 0.52, 'bronze'),
+        (0.12, 0.80, 'indigo'), (0.25, 0.90, 'indigo'), (0.50, 0.90, 'indigo'), (0.75, 0.88, 'indigo'),
+        (0.90, 0.84, 'indigo'), (0.60, 0.76, 'indigo'), (0.40, 0.93, 'indigo'), (0.08, 0.76, 'indigo'),
+        (0.42, 0.82, 'moss'), (0.49, 0.85, 'moss'), (0.56, 0.87, 'moss'), (0.62, 0.85, 'moss'),
+        (0.69, 0.83, 'moss'), (0.76, 0.81, 'moss'),
+    ],
+    'G26': [
+        (0.30, 0.35, 'bronze'), (0.70, 0.35, 'bronze'), (0.50, 0.27, 'bronze'), (0.50, 0.60, 'bronze'),
+        (0.28, 0.50, 'bronze'), (0.72, 0.50, 'bronze'),
+        (0.50, 0.42, 'polish'), (0.40, 0.42, 'polish'), (0.60, 0.45, 'polish'),
+        (0.23, 0.47, 'skin'), (0.28, 0.60, 'skin'), (0.75, 0.47, 'skin'), (0.70, 0.60, 'skin'),
+        (0.31, 0.68, 'skin'), (0.66, 0.68, 'skin'),
+        (0.15, 0.80, 'hemp'), (0.25, 0.90, 'hemp'), (0.85, 0.80, 'hemp'), (0.75, 0.90, 'hemp'),
+        (0.10, 0.85, 'hemp'), (0.90, 0.86, 'hemp'),
+    ],
+    'G27': [
+        (0.48, 0.08, 'straw'), (0.56, 0.08, 'straw'), (0.50, 0.15, 'wood'), (0.36, 0.18, 'wood'),
+        (0.62, 0.18, 'wood'),
+        (0.30, 0.32, 'none'), (0.50, 0.25, 'none'), (0.70, 0.30, 'none'), (0.40, 0.30, 'none'),
+        (0.60, 0.32, 'none'), (0.80, 0.34, 'none'), (0.20, 0.36, 'none'),
+        (0.08, 0.46, 'straw'), (0.38, 0.50, 'straw'), (0.42, 0.52, 'straw'), (0.36, 0.53, 'straw'), (0.92, 0.50, 'straw'),
+        (0.06, 0.54, 'wood'), (0.36, 0.57, 'wood'), (0.92, 0.57, 'wood'),
+        (0.20, 0.53, 'none'), (0.52, 0.53, 'none'), (0.82, 0.56, 'none'), (0.19, 0.47, 'none'),
+        (0.22, 0.58, 'none'), (0.51, 0.48, 'none'), (0.54, 0.58, 'none'), (0.82, 0.50, 'none'), (0.84, 0.60, 'none'),
+        (0.155, 0.525, 'bronze'), (0.49, 0.525, 'bronze'), (0.792, 0.545, 'bronze'),
+        (0.24, 0.40, 'pine'), (0.56, 0.41, 'pine'), (0.86, 0.43, 'pine'),
+        (0.05, 0.70, 'hemp'), (0.12, 0.73, 'hemp'), (0.17, 0.77, 'hemp'), (0.22, 0.72, 'hemp'),
+        (0.26, 0.71, 'hemp'), (0.37, 0.72, 'hemp'), (0.45, 0.72, 'hemp'), (0.50, 0.77, 'hemp'),
+        (0.55, 0.72, 'hemp'), (0.61, 0.72, 'hemp'), (0.73, 0.70, 'hemp'), (0.80, 0.73, 'hemp'),
+        (0.88, 0.72, 'hemp'), (0.94, 0.72, 'hemp'),
+    ],
+    'G28': [
+        (0.08, 0.43, 'greywood'), (0.18, 0.43, 'greywood'), (0.08, 0.31, 'stone'), (0.17, 0.31, 'stone'),
+        (0.06, 0.62, 'linen'), (0.17, 0.62, 'linen'), (0.06, 0.76, 'greywood'), (0.17, 0.76, 'greywood'),
+        (0.09, 0.36, 'skin'), (0.18, 0.35, 'skin'), (0.37, 0.31, 'skin'), (0.92, 0.52, 'skin'),
+        (0.30, 0.55, 'indigo'), (0.40, 0.60, 'indigo'), (0.35, 0.80, 'indigo'), (0.45, 0.85, 'indigo'),
+        (0.44, 0.45, 'indigo'), (0.48, 0.40, 'indigo'), (0.36, 0.52, 'ochre'),
+        (0.60, 0.20, 'hemp'), (0.62, 0.32, 'hemp'), (0.67, 0.30, 'hemp'), (0.62, 0.06, 'hair'),
+        (0.60, 0.42, 'wood'), (0.75, 0.42, 'wood'), (0.85, 0.42, 'wood'), (0.52, 0.58, 'wood'),
+        (0.70, 0.55, 'wood'), (0.82, 0.58, 'wood'), (0.48, 0.32, 'wood'),
+        (0.58, 0.82, 'straw'), (0.66, 0.80, 'straw'), (0.73, 0.80, 'straw'), (0.80, 0.78, 'straw'),
+        (0.87, 0.77, 'straw'), (0.72, 0.72, 'straw'), (0.62, 0.74, 'straw'),
+        (0.92, 0.62, 'hemp'), (0.88, 0.70, 'hemp'), (0.90, 0.47, 'hair'),
+    ],
+    'G29': [
+        (0.12, 0.25, 'skin'), (0.15, 0.32, 'skin'), (0.82, 0.42, 'skin'), (0.86, 0.50, 'skin'),
+        (0.04, 0.12, 'hemp'), (0.95, 0.25, 'hemp'),
+        (0.38, 0.45, 'bone'), (0.55, 0.48, 'bone'), (0.70, 0.62, 'bone'), (0.62, 0.52, 'bone'),
+        (0.48, 0.65, 'fire'), (0.55, 0.72, 'fire'), (0.45, 0.72, 'fire'),
+        (0.38, 0.77, 'wood'), (0.60, 0.80, 'wood'), (0.42, 0.84, 'wood'),
+        (0.20, 0.88, 'stone'), (0.30, 0.90, 'stone'), (0.70, 0.88, 'stone'), (0.78, 0.82, 'stone'),
+        (0.45, 0.95, 'stone'), (0.62, 0.92, 'stone'),
+    ],
+    'G30': [
+        (0.55, 0.30, 'skin'), (0.62, 0.25, 'skin'), (0.50, 0.45, 'skin'),
+        (0.82, 0.15, 'hemp'), (0.88, 0.30, 'hemp'), (0.75, 0.10, 'hemp'),
+        (0.20, 0.62, 'linen'), (0.45, 0.60, 'linen'), (0.70, 0.50, 'linen'), (0.85, 0.75, 'linen'),
+        (0.30, 0.78, 'linen'), (0.60, 0.85, 'linen'),
+        (0.30, 0.58, 'moss'), (0.25, 0.55, 'moss'), (0.38, 0.60, 'moss'), (0.48, 0.74, 'moss'),
+        (0.58, 0.73, 'moss'), (0.78, 0.62, 'moss'), (0.72, 0.73, 'moss'), (0.85, 0.63, 'moss'),
+        (0.30, 0.52, 'stone'), (0.47, 0.75, 'stone'), (0.70, 0.59, 'stone'), (0.51, 0.55, 'stone'),
+    ],
+    'G31': [
+        (0.46, 0.37, 'skin'), (0.45, 0.42, 'skin'), (0.47, 0.45, 'skin'), (0.48, 0.80, 'skin'),
+        (0.55, 0.80, 'skin'),
+        (0.40, 0.32, 'grey'), (0.36, 0.42, 'grey'), (0.33, 0.36, 'grey'),
+        (0.30, 0.60, 'hemp'), (0.60, 0.60, 'hemp'), (0.45, 0.55, 'hemp'), (0.20, 0.85, 'hemp'),
+        (0.60, 0.88, 'hemp'), (0.40, 0.90, 'hemp'), (0.65, 0.75, 'hemp'), (0.35, 0.75, 'hemp'),
+        (0.42, 0.67, 'indigo'), (0.48, 0.68, 'indigo'), (0.44, 0.72, 'indigo'),
+        (0.82, 0.80, 'bronze'), (0.86, 0.88, 'bronze'), (0.88, 0.78, 'bronze'), (0.85, 0.82, 'polish'),
+        (0.86, 0.91, 'wood'),
+    ],
     'G25': [
         (0.47, 0.17, 'skin'), (0.43, 0.19, 'skin'), (0.53, 0.15, 'skin'), (0.47, 0.24, 'skin'),   # face, neck
         (0.45, 0.71, 'skin'), (0.51, 0.73, 'skin'),                                             # hands
@@ -56,6 +137,18 @@ def _regions(la, seeds):
     from skimage.segmentation import watershed
     from skimage.morphology import disk
     ink = la > 60
+    # shapes cut by the picture's edge (sleeves leaving the frame): close them along that edge, only
+    # where ink reaches it
+    edge = np.zeros_like(ink)
+    ys_, xs_ = np.nonzero(ink)
+    if len(ys_):
+        t_, b_, l_, r_ = ys_.min(), ys_.max(), xs_.min(), xs_.max()   # the picture's edge is the ink's box
+        near = ndi.binary_dilation(ink, iterations=8)
+        edge[t_, l_:r_ + 1] = near[t_, l_:r_ + 1]; edge[b_, l_:r_ + 1] = near[b_, l_:r_ + 1]
+        edge[t_:b_ + 1, l_] = near[t_:b_ + 1, l_]; edge[t_:b_ + 1, r_] = near[t_:b_ + 1, r_]
+        edge = ndi.binary_closing(edge, structure=np.ones((1, 41))) | ndi.binary_closing(edge, structure=np.ones((41, 1)))
+        edge = ndi.binary_dilation(edge, iterations=1)
+    ink = ink | edge
     sil = ndi.binary_closing(ink, structure=disk(6), iterations=1)
     sil = ndi.binary_fill_holes(sil)
     sil = ndi.binary_opening(sil, structure=disk(2))
@@ -96,6 +189,7 @@ def _strokes(la, lab, seeds, rng, width):
     by_ink = {}
     for k, (_, _, ink) in enumerate(seeds, 1):
         by_ink.setdefault(ink, []).append(k)
+    by_ink.pop('none', None)                         # regions left as bare paper
     order = sorted(by_ink, key=lambda i: -sum((lab == k).sum() for k in by_ink[i]))
     from scipy import ndimage as ndi
     for ink in order:
@@ -243,6 +337,7 @@ class Colouring:
         return Image.fromarray(img, 'RGBA')
 
 
+WIDTH = 48                  # the user chose C: a broad chisel marker (48 px at scale 1)
 ON = os.environ.get('VOX_MARKER', '1') == '1'      # VOX_MARKER=0: the ink-only film, unchanged
 
 
@@ -256,7 +351,7 @@ def colour(entry, dur=2.2, gap=0.1):
     def get():
         if 'c' not in st:
             lines = entry.d.layers(entry.scale)[0]
-            st['c'] = Colouring(entry.code, np.asarray(lines)[..., 3])
+            st['c'] = Colouring(entry.code, np.asarray(lines)[..., 3], width=round(WIDTH * entry.scale))
         return st['c']
 
     def fn(c, lt, e):

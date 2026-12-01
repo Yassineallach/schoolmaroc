@@ -79,7 +79,7 @@ KEYS = [
 BOARD = BD.Board(ENTRIES, before=act1.ENTRIES + act2.ENTRIES + act3.ENTRIES, end=END, cam=BD.Camera(KEYS))
 G, chain = chainer(ENTRIES)
 for _e in ENTRIES:                 # the felt-tip marker test (VOX_MARKER=0 for ink only)
-    MK.colour(_e)
+    MK.colour(_e, dur=1.6 if _e.code == 'G24' else 2.2)   # G24: done before the camera leaves
 
 chain('G25', [(lambda at: side('adolescente', at, size=80, y=0.35), t(11, 'adolescence'))])
 chain('G26', [(lambda at: BD.sun(0.50, 0.12, 80, at, 1.4), t(11, 'religion'))])
