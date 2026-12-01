@@ -39,6 +39,28 @@ INKS = {
     'chinese': (196, 150, 84),   # the Wei officials' robes (ochre-gold)
 }
 
+# the user: « don't use colours that could cover the drawing lines, like the blue one »: every marker is
+# light enough that the black ink always reads through it, and overlaps never darken past that
+LIGHT_MIN = float(os.environ.get('VOX_MARKER_LIGHT', 188))   # min luminance (0-255) of one coat
+_PAPERW = np.array((250, 246, 236), np.float32)
+
+
+def _lum(c):
+    return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
+
+
+def _lighten(c):
+    c = np.array(c, np.float32)
+    if _lum(c) >= LIGHT_MIN:
+        return tuple(int(v) for v in c)
+    k = (LIGHT_MIN - _lum(c)) / (_lum(_PAPERW) - _lum(c))
+    return tuple(int(round(v)) for v in c + (_PAPERW - c) * k)
+
+
+INKS_DARK = dict(INKS)
+INKS = {k: _lighten(v) for k, v in INKS.items()}
+
+
 # per drawing: (fx, fy, ink) in fractions of the drawing's box
 SEEDS = {
     # ---- act 1
@@ -391,33 +413,62 @@ def _strokes(la, lab, seeds, rng, width):
         # one thing, one colour: a stroke may run past its own lines onto the bare paper, but never
         # into a neighbour's colour (the user: « many colours for one thing, like the rock and the tree »)
         allowed = ndi.gaussian_filter((ndi.binary_dilation(mask, iterations=5) | (lab == 0)).astype(np.float32), 1.5)
-        ys, xs = np.nonzero(grown)
-        sig = xs * nrm[0] + ys * nrm[1]
-        tau = xs * u[0] + ys * u[1]
-        step = width * 0.72
-        s = sig.min() + step * 0.5
-        flip = False
-        while s < sig.max():
-            sel = np.abs(sig - s) < 0.6
-            if sel.any():
-                ts = np.sort(tau[sel])
-                gaps = np.nonzero(np.diff(ts) > 3.0)[0]
-                runs = np.split(ts, gaps + 1)
-                for r in runs:
-                    if r[-1] - r[0] < 3:
-                        continue
-                    ov0 = rng.uniform(2, 8) if rng.random() > 0.12 else rng.uniform(12, 26)
-                    ov1 = rng.uniform(2, 8) if rng.random() > 0.12 else rng.uniform(12, 26)
-                    a, b = r[0] - ov0, r[-1] + ov1
-                    st = _one(s + rng.normal(0, 0.8), a, b, u, nrm, width * rng.uniform(0.9, 1.05),
-                              od, rng, flip, h, w)
-                    if st is not None:
-                        hh, ww = st.dens.shape[:2]
-                        st.dens = (st.dens.astype(np.float32) * allowed[st.y0:st.y0 + hh, st.x0:st.x0 + ww, None]).astype(np.float16)
-                        st.ink = ink
-                        out.append(st)
-                    flip = not flip
-            s += width * rng.uniform(0.58, 0.86)
+        # the marker's size follows the thing coloured (the user: « change the size of the brush depending
+        # on the size of the object or character »): each connected part of this colour gets a nib about
+        # half its own thickness, from a fine tip on a hand or a face to the broad chisel on a robe
+        # parts: split this colour along the black lines (each person, sleeve, face, object), then give
+        # every pixel of the colour to its nearest part, so the coverage stays complete
+        outline = ndi.binary_opening(la > 90, structure=np.ones((3, 3)))   # the bold contours, not the hatching
+        core = mask & ~ndi.binary_dilation(outline, iterations=1)
+        comp, n = ndi.label(core)
+        if n == 0:
+            comp, n = ndi.label(mask)
+            if n == 0:
+                continue
+        sizes = ndi.sum(np.ones_like(comp), comp, range(1, n + 1))
+        keep = np.zeros(n + 1, bool); keep[1:] = sizes >= 400
+        if not keep.any():
+            keep[1:] = True
+        seedlab = np.where(keep[comp], comp, 0)
+        _, (iy, ix) = ndi.distance_transform_edt(seedlab == 0, return_indices=True)
+        comp = np.where(mask, seedlab[iy, ix], 0)
+        edt = ndi.distance_transform_edt(np.where(keep[seedlab], seedlab, 0) > 0)
+        n = comp.max()
+        for ci in range(1, n + 1):
+            part = comp == ci
+            npx = int(part.sum())
+            if npx < 30:
+                continue
+            ce = edt[part & (seedlab == ci)]
+            thick = 2 * float(np.percentile(ce, 92)) if ce.size else 2 * float(np.sqrt(npx / np.pi))
+            wd_ = float(np.clip(thick * 0.75, max(10.0, width * 0.3), width))
+            ov = wd_ / width
+            ys, xs = np.nonzero(ndi.binary_dilation(part, iterations=2) & grown)
+            sig = xs * nrm[0] + ys * nrm[1]
+            tau = xs * u[0] + ys * u[1]
+            s = sig.min() + wd_ * 0.36
+            flip = False
+            while s < sig.max():
+                sel = np.abs(sig - s) < 0.6
+                if sel.any():
+                    ts = np.sort(tau[sel])
+                    gaps = np.nonzero(np.diff(ts) > 3.0)[0]
+                    runs = np.split(ts, gaps + 1)
+                    for r in runs:
+                        if r[-1] - r[0] < 3:
+                            continue
+                        ov0 = (rng.uniform(2, 8) if rng.random() > 0.12 else rng.uniform(12, 26)) * max(0.4, ov)
+                        ov1 = (rng.uniform(2, 8) if rng.random() > 0.12 else rng.uniform(12, 26)) * max(0.4, ov)
+                        a_, b_ = r[0] - ov0, r[-1] + ov1
+                        st = _one(s + rng.normal(0, 0.8 * ov), a_, b_, u, nrm, wd_ * rng.uniform(0.9, 1.05),
+                                  od, rng, flip, h, w)
+                        if st is not None:
+                            hh, ww = st.dens.shape[:2]
+                            st.dens = (st.dens.astype(np.float32) * allowed[st.y0:st.y0 + hh, st.x0:st.x0 + ww, None]).astype(np.float16)
+                            st.ink = ink
+                            out.append(st)
+                        flip = not flip
+                s += wd_ * rng.uniform(0.58, 0.86)
     return out
 
 
@@ -521,6 +572,10 @@ class Colouring:
         """The marker colour as an RGBA layer (multiply-like: transparent where no ink)."""
         D = self.density(p)
         col = np.exp(-D)                                # what the paper would look like under the ink
+        lum = col @ np.array([0.299, 0.587, 0.114], np.float32)
+        floor = (LIGHT_MIN - 14) / 255                  # overlaps darken a little, never enough to hide a line
+        k = np.where(lum < floor, (1 - floor) / np.maximum(1 - lum, 1e-4), 1.0)
+        col = 1 - (1 - col) * k[..., None]
         a = 1 - col.min(axis=2)                          # coverage, so it composites over any paper
         a = np.clip(a * 1.0, 0, 1)
         rgb = np.where(a[..., None] > 1e-4, 1 - (1 - col) / np.maximum(a[..., None], 1e-4), 1)
