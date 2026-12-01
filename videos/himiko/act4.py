@@ -5,7 +5,8 @@ The act opens at rest on act 3's last view (the people kneeling behind their sha
   2. « au début de son adolescence »: down to the girl seated in her ritual robes;
   3. « tirait son pouvoir de la religion »: to the mirror raised to the sky; the sun (the motif) is
      drawn above it as « religion » is said;
-  4. « chacun des royaumes… un chaman »: to the three villages, a slow pan along their shamans;
+  4. « chacun des royaumes soumis à Yamatai »: to Yamatai's palace on its hill; « avait à sa tête un
+     chaman »: one pull back to the three shamans, each leading its people, all bowing toward it;
   5. « déléguait… à un subalterne… missions religieuses »: down to the official at work, the shaman
      praying behind him;
   6. « par la magie et la sorcellerie »: to the bone cracking over the fire;
@@ -35,7 +36,7 @@ ENTRIES = [
     E('G24', 'le miroir, les lances au repos', 1.6, scale=1.0, max_dur=2.4),
     E('G25', 'une adolescente', t(11, 'Elle') + 0.9, scale=1.0, max_dur=2.0),
     E('G26', 'le miroir levé vers le ciel', t(11, 'Voila') + 0.9, scale=1.0, max_dur=2.0),
-    E('G27', 'chaque royaume, son chaman', t(12, 'Certains') + 1.0, scale=1.3, max_dur=2.4),
+    E('G27', 'chaque royaume, son chaman, sous Yamatai', t(12, 'Certains') + 1.0, scale=1.3, max_dur=2.4),
     E('G28', 'le chaman délègue', t(12, 'qui') + 0.8, scale=1.15, max_dur=2.6),
     E('G29', 'la divination par le feu', t(12, 'textes') + 0.8, scale=1.0, max_dur=2.0),
     E('G30', 'la main du stratège', t(12, 'moins') + 0.8, scale=1.0, max_dur=1.8),
@@ -56,9 +57,11 @@ KEYS = [
     # 3. to the mirror raised to the sky; the sun is drawn above it
     (t(11, 'Voila') + 1.4, 38050, 1500, 0.95, 'go'),
     (t(12, 'Certains') - 0.2, 38050, 1480, 1.00, 'drift'),
-    # 4. close on the three villages, a slow pan along their shamans
-    (t(12, 'Certains') + 1.6, 39650, 1820, 1.20, 'go'),
-    (t(12, 'qui') - 0.2, 40750, 1820, 1.24, 'drift'),
+    # 4. to Yamatai's palace on its hill, then one pull back to the three shamans bowing toward it
+    (t(12, 'Certains') + 1.6, 40200, 1340, 1.15, 'go'),
+    (t(12, 'tete') - 0.4, 40200, 1330, 1.20, 'drift'),
+    (t(12, 'tete') + 1.0, 40200, 1820, 0.93, 'go'),
+    (t(12, 'qui') + 0.3, 40200, 1820, 0.95, 'drift'),
     # 5. down to the official at work, the shaman praying behind him
     (t(12, 'qui') + 1.5, 42500, 2900, 0.90, 'go'),
     (t(12, 'textes') - 0.2, 42520, 2900, 0.94, 'drift'),
