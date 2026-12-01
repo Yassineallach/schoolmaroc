@@ -96,18 +96,18 @@ shown through the cave myth and her light.
 | Clip · s | Line | Drawing | ✎ |
 |---|---|---|---|
 | 13 · 0.0 → 14.5 | Chine des Han… trois États, dont les Wei… missions diplomatiques | **M02**: map of China, Korea and Japan drawn in code; the pen splits China in three, then draws a dashed sea route Japan → Wei | Han · Wei |
-| 13 · 14.5 | en tant qu’État tributaire | **G32**: envoys kneeling, presenting rolls of cloth to a Wei official | tributaire |
-| 14 · 0.0 | le titre de « reine de Wa, amie des Wei » | **G33** 🔒: an edict scroll held open by two hands, blank | reine de Wa, amie des Wei |
-| 14 · 7.4 | un sceau en or et… des miroirs en bronze | **G34**: a gold seal and a stack of bronze mirrors (one view); **☀ on a mirror** | — |
-| 15 · 0.0 | structurée en uji, c’est-à-dire en clans | **G35**: a clan gathered before its village gate | uji = clans |
-| 15 · 6.1 | relations religieuses entre ces clans | **G36**: two chiefs exchanging a mirror at an altar | — |
-| 15 · 10.9 | pas de séparation de l’Église et de l’État | **G37** 🔒: one hand holding a sword and a sacred branch together | — |
-| 15 · 15.5 | spirituel et physique… ne faisaient qu’un | **G38**: a sacred tree tied with rope in a rice field, farmers at work around it | — |
-| 16 · 0.0 | un groupe religieux… chaque clan avait un kami | **G39**: a chief kneeling with offerings before a sacred rock | kami |
+| 13 · 14.5 | en tant qu’État tributaire | **G32**: Yayoi envoys kneeling, offering bolts of cloth to a seated Wei official | tributaire |
+| 14 · 0.0 | le titre de « reine de Wa, amie des Wei » | **G33** 🔒: a Wei official presenting an open blank scroll to a kneeling Yayoi envoy | reine de Wa, amie des Wei |
+| 14 · 7.4 | un sceau en or et… des miroirs en bronze | **G34**: a gold seal on a cushion and a chest overflowing with bronze mirrors; **☀ in the propped-up mirror** | — |
+| 15 · 0.0 | structurée en uji, c’est-à-dire en clans | **G35**: three clans side by side, each before its own village, its chief in front | uji = clans |
+| 15 · 6.1 | relations religieuses entre ces clans | **G36**: two chiefs exchanging a mirror across an altar, their clans kneeling behind | — |
+| 15 · 10.9 | pas de séparation de l’Église et de l’État | **G37** 🔒: one chief holding a sword and a sacred branch: ruler and priest in one man | — |
+| 15 · 15.5 | spirituel et physique… ne faisaient qu’un | **G38**: a sacred roped tree in the rice field; farmers plant around it, one bows to it | — |
+| 16 · 0.0 | un groupe religieux… chaque clan avait un kami | **G39**: the chief kneeling before the sacred rock (kami), his clan kneeling behind him | kami |
 | 17 · 0.0 | « Fille du Soleil » n’était pas un simple titre | **C01**: the pen draws the sun alone, large, in ☀ ink (drawn in code) | Fille du Soleil |
-| 17 · 3.7 | une divinité solaire, peut-être Amaterasu | **G40**: a clan bowing toward the sun rising over the sea (sun left to the pen) | — |
+| 17 · 3.7 | une divinité solaire, peut-être Amaterasu | **G40**: a priestess raising a mirror to the sea at dawn, her clan bowing; the pen draws the rising sun | — |
 | 17 · 9.8 | le clan… en aurait tiré sa puissance… ses clans vassaux | **G41**: a hall on a hill, villages below; **☀ lines flow down** from the sun to the hall, then to the villages | — |
-| 17 · 16.2 | du kami vers le chef… jusque dans les années 1950 | **G42**: a long stone stair rising to a palace gate | années 1950 |
+| 17 · 16.2 | du kami vers le chef… jusque dans les années 1950 | **G42**: a stairway of power: mirror (kami) at the top, the ruler, the chiefs, the people; **☀ above the mirror** | années 1950 |
 
 ## Act 6 — Après Himiko (clips 18–22, ≈ 75 s, the music changes here; its own region of the board)
 | Clip · s | Line | Drawing | ✎ |

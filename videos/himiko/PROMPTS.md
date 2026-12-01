@@ -312,102 +312,104 @@ Isolated on a plain white background.
 
 ## Act 5 — Le sceau et les miroirs
 
+M02 (the map of China, Korea and Japan) and C01 (the large sun) are drawn in code: no prompts.
+
 **G32 — The tribute**
-« Yamatai l’a fait en tant qu’État tributaire »
+« Yamatai l’a fait en tant qu’État tributaire, comme le voulait l’usage dans les relations avec les Chinois »
 ```
 Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
 
-Draw: two Yayoi envoys in hemp tunics kneeling and presenting rolls of cloth to a Chinese Wei official seated on a dais in a long robe and tall hat.
+Draw: 3rd century, at the Chinese Wei court: on the right, a Chinese official seated on a raised wooden platform, in a long wide-sleeved robe and a small black lacquered cap. On the left, two Japanese Yayoi envoys in plain hemp tunics, hair tied, kneeling low with heads bowed, holding up folded bolts of cloth toward him with both arms as gifts.
 Isolated on a plain white background.
 ```
 
-**G33 — An edict, held open**
-« le titre de « reine de Wa, amie des Wei » »
+**G33 — The title granted by the Wei**
+« la cour des Wei lui a décerné le titre de « reine de Wa, amie des Wei » »
 ```
 Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
 
-Draw: two hands holding open a wide silk scroll; the scroll is completely blank, no writing. Wooden rollers at both ends.
+Draw: 3rd century: a Chinese Wei official standing, in a long wide-sleeved robe and a small black lacquered cap, holding open a wide silk scroll with wooden rollers, turned toward the viewer, presenting it to a Japanese Yayoi envoy in a hemp tunic who kneels before him with head bowed. The open scroll is large, in the upper middle of the picture, and completely blank: no writing, no marks.
 Isolated on a plain white background.
 ```
 
-**G34 — A gold seal and bronze mirrors**
-« un sceau en or et un grand nombre de miroirs en bronze »
+**G34 — A gold seal and a hundred bronze mirrors**
+« un sceau en or et un grand nombre de miroirs en bronze, très prisés des Yayoi »
 ```
 Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
 
-Draw: on the left, a small square Chinese seal with a carved animal knob on top; on the right, a stack of round bronze mirrors, their backs decorated with rings and patterns, the top mirror lying face up with its polished face left blank.
+Draw: on the left, on a small cloth cushion, a small square Chinese seal with a knob carved as a coiled animal. On the right, an open wooden chest overflowing with many round bronze mirrors, their backs decorated with rings and patterns; in front of the chest, one mirror stands propped up, its polished face turned to the viewer and left completely blank.
 Isolated on a plain white background.
 ```
 
-**G35 — A clan**
+**G35 — A society of clans**
 « la société était structurée en uji, c’est-à-dire en clans »
 ```
 Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
 
-Draw: Yayoi period Japan, 3rd century: a clan of about twelve people of all ages gathered in front of their village gate: elders, adults, children; the chief in front.
+Draw: Yayoi period Japan, 3rd century: three separate clans side by side with space between them, each gathered in front of its own small fenced village: elders, adults and children together, the clan chief standing at the front of each group.
 Isolated on a plain white background.
 ```
 
-**G36 — Two chiefs exchange a mirror**
-« les relations religieuses entre ces clans »
+**G36 — Clans bound by ritual**
+« La politique chez les Yayoi reposait entièrement sur les relations religieuses entre ces clans »
 ```
 Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
 
-Draw: Yayoi period Japan, 3rd century: two clan chiefs facing each other across a low stone altar, one handing a bronze mirror to the other with both hands.
+Draw: Yayoi period Japan, 3rd century: two clan chiefs facing each other across a low stone altar with offerings of rice on it; one hands a bronze mirror to the other with both hands. Behind each chief, a few members of his own clan kneel and watch.
 Isolated on a plain white background.
 ```
 
-**G37 — Sword and branch in one hand**
+**G37 — Ruler and priest in one man**
 « la notion de séparation de l’Église et de l’État n’existait pas »
 ```
 Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
 
-Draw: one hand holding together an iron sword and a leafy evergreen branch, both upright. Nothing else.
+Draw: Yayoi period Japan, 3rd century: one clan chief standing, facing the viewer, a round bronze mirror hanging on his chest; in his right hand an iron sword held upright, in his left hand a leafy sacred evergreen branch held upright. Nothing else.
 Isolated on a plain white background.
 ```
 
-**G38 — A sacred tree in the fields**
-« Les deux ne faisaient qu’un »
+**G38 — The sacred in the rice field**
+« Les gens ne divisaient pas le monde entre un monde spirituel et un monde physique. Les deux ne faisaient qu’un »
 ```
 Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
 
-Draw: Yayoi period Japan, 3rd century: a large old tree with a thick straw rope tied around its trunk, standing in the middle of rice paddies; farmers bending over the rice around it.
+Draw: Yayoi period Japan, 3rd century: a large old tree with a thick straw rope tied around its trunk and a small offering of rice at its foot, standing in the middle of rice paddies; farmers plant rice all around it, and one farmer, a bundle of rice seedlings in his hand, pauses to bow to the tree.
 Isolated on a plain white background.
 ```
 
-**G39 — Offerings to the clan's kami**
-« Chaque clan avait un kami… le chef du clan tirait son pouvoir »
+**G39 — The clan, its chief, its kami**
+« Chaque clan avait un kami qui le représentait, et c’est de ce kami que le chef du clan tirait son pouvoir »
 ```
 Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
 
-Draw: Yayoi period Japan, 3rd century: a clan chief kneeling before a large sacred rock on a hillside, a straw rope around the rock, small dishes of rice and a jar of offerings before it.
+Draw: Yayoi period Japan, 3rd century: on the right, a large sacred rock on a hillside, a thick straw rope tied around it, small dishes of rice and a jar of offerings before it. Kneeling closest to the rock, the clan chief, hands raised toward it. Behind him, lower and farther away, his clan kneels in rows, facing the rock through him.
 Isolated on a plain white background.
 ```
 
-**G40 — Bowing to the sunrise**
-« le clan de Himiko vénérait une sorte de divinité solaire »
+**G40 — Bowing to the rising sun**
+« le clan de Himiko vénérait une sorte de divinité solaire, peut-être Amaterasu en personne »
 ```
 Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
 
-Draw: Yayoi period Japan, 3rd century: a group of people on a beach, seen from behind, bowing toward the sea at dawn; calm sea, a low horizon. Leave the sky above the horizon (draw no sun) completely empty: the sun will be added there later.
+Draw: Yayoi period Japan, 3rd century: on a beach at dawn, seen from behind, a priestess in long robes stands at the water's edge raising a round bronze mirror toward the horizon; behind her, her clan kneels and bows toward the sea. Calm sea, a low horizon in the lower half of the picture. Draw no sun: leave the sky above the horizon completely empty, the sun will be added there later.
 Isolated on a plain white background.
 ```
 
-**G41 — The hall and the villages**
-« le clan de Himiko en aurait tiré sa puissance, et ses clans vassaux la leur »
+**G41 — The hall and its vassal villages**
+« le clan de Himiko en aurait tiré sa puissance, et ses clans vassaux la leur, par association »
 ```
 Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
 
-Draw: Yayoi period Japan, 3rd century: seen from a distance, a large hall on top of a hill; on the slopes and plain below, five small villages spread out. Leave the sky above the hill completely empty: the sun will be added there later.
+Draw: Yayoi period Japan, 3rd century, seen from a distance: one large fenced palace hall on top of a hill in the middle; lower down, on the slopes and the plain around the hill, five small fenced villages spread out. Leave the sky above the hill completely empty: the sun will be added there later.
 Isolated on a plain white background.
 ```
 
-**G42 — A long stair to a gate**
-« un pouvoir qui découle du kami vers le chef de clan ou l’empereur… jusque dans les années 1950 »
+**G42 — Power flowing down the steps**
+« un pouvoir qui découle du kami vers le chef de clan ou l’empereur, puis vers les clans subordonnés… jusque dans les années 1950 »
 ```
 Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
 
-Draw: a very long stone stairway climbing a wooded hill toward a large wooden palace gate at the top; nobody on it.
+Draw: a wide stone stairway seen from the front, climbing upward. At the very top, alone, a round bronze mirror on a small wooden altar. One step below it, a ruler seated in long robes, facing the viewer. Lower down, three clan chiefs kneeling side by side. At the bottom, many people kneeling in rows. Leave the space above the altar empty: the sun will be added there later.
 Isolated on a plain white background.
 ```
 
