@@ -45,7 +45,7 @@ def paper(colour=PAPER, seed=1):
     variants that crossfade for a barely visible shimmer."""
     a = np.empty((H, W, 3), np.float32)
     a[:] = colour
-    a += _noise(H, W, 60, seed, 5)[..., None] + _noise(H, W, 6, seed + 1, 3)[..., None]
+    a += _noise(H, W, 60, seed, 1.2)[..., None] + _noise(H, W, 6, seed + 1, 2.2)[..., None]      # smooth paper, fine grain
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     a -= (((xx / W - 0.5) ** 2 + (yy / H - 0.5) ** 2) * 9)[..., None]
     img = Image.fromarray(a.clip(0, 255).astype(np.uint8))
@@ -72,7 +72,7 @@ class Tile:
         col = np.empty((h, w, 3), np.float32)
         col[:] = colour
         if texture:
-            col += _noise(h, w, 40, seed, texture)[..., None] + _noise(h, w, 3, seed + 1, texture * 0.6)[..., None]
+            col += _noise(h, w, 40, seed, texture * 0.25)[..., None] + _noise(h, w, 3, seed + 1, texture * 0.4)[..., None]
         if scuff:
             r = np.random.default_rng(seed + 2)
             sc = Image.new('L', (w, h), 0)
@@ -585,7 +585,7 @@ class MangaInk(Theme):
     def build(self):
         a = np.empty((H, W, 3), np.float32)                        # aged manga paper
         a[:] = MI_PAPER
-        a += _noise(H, W, 80, 7, 7)[..., None] + _noise(H, W, 5, 8, 4)[..., None]
+        a += _noise(H, W, 80, 7, 1.2)[..., None] + _noise(H, W, 5, 8, 2.2)[..., None]
         a += (_noise(H, W, 2, 9, 1.0)[..., None] * 3)
         yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
         a -= (((xx / W - 0.5) ** 2 + (yy / H - 0.5) ** 2) * 14)[..., None]
@@ -593,7 +593,7 @@ class MangaInk(Theme):
         for _ in range(9):                                        # faint stains
             cx, cy, rad = r.uniform(0, W), r.uniform(0, H), r.uniform(80, 260)
             m = np.exp(-(((xx - cx) ** 2 + (yy - cy) ** 2) / (2 * rad ** 2)))
-            a -= (m * r.uniform(3, 7))[..., None] * np.array([0.5, 0.9, 1.4], np.float32)
+            a -= (m * r.uniform(0.5, 1.0))[..., None] * np.array([0.5, 0.9, 1.4], np.float32)
         img = Image.fromarray(a.clip(0, 255).astype(np.uint8))
         base = np.asarray(img.filter(ImageFilter.GaussianBlur(0.5)), np.float32)
         self.g1 = Image.fromarray((base * (1 + 0.02 * _noise(H, W, 1, 21, 1.0)[..., None])).clip(0, 255).astype(np.uint8))
@@ -672,3 +672,229 @@ class _Editorial:
 
 
 THEMES['editorial'] = _Editorial()
+
+
+# ---- Astrolabe: aged parchment with faint engraved astrolabe / portolan rings ----------
+# Matches the user's reference for "Histoire des armes": warm parchment, a dark mottled vignette,
+# a great engraved dial rising from the bottom edge, two smaller dials bleeding off the top
+# corners. The great dial turns very slowly; the corner dials drift. Ink stays faint so the
+# collage on top always reads.
+AS_PAPER = (233, 222, 190)
+AS_EDGE = (176, 150, 102)
+AS_INK = (150, 128, 88)
+
+
+class Astrolabe(Theme):
+    def __init__(self):
+        super().__init__('astrolabe', 'Astrolabe parchment (Histoire des armes)', [], AS_PAPER, 77)
+
+    @staticmethod
+    def _font(size):
+        from PIL import ImageFont
+        import os
+        here = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'assets', 'fonts')
+        return ImageFont.truetype(os.path.join(here, 'Playfair700.ttf'), size)
+
+    def _parchment(self, seed):
+        a = np.empty((H, W, 3), np.float32)
+        a[:] = AS_PAPER
+        a += _noise(H, W, 90, seed, 1.5)[..., None] + _noise(H, W, 4, seed + 2, 2.2)[..., None]    # smooth parchment, fine grain
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+        r = np.sqrt(((xx / W - 0.5) * 1.15) ** 2 + ((yy / H - 0.5) * 1.05) ** 2)
+        blot = (0.5 + 0.5 * _noise(H, W, 140, seed + 3, 1.0)).clip(0, 1)
+        k = (np.clip((r - 0.28) / 0.40, 0, 1) ** 1.4) * (0.92 + 0.16 * blot)
+        a = a * (1 - k[..., None] * 0.7) + np.array(AS_EDGE, np.float32) * (k[..., None] * 0.7)
+        img = Image.fromarray(a.clip(0, 255).astype(np.uint8))
+        d = ImageDraw.Draw(img)
+        rng = np.random.default_rng(seed + 5)
+        for _ in range(700):                                  # fibres
+            x, y = rng.uniform(0, W), rng.uniform(0, H)
+            L, ang = rng.uniform(3, 9), rng.uniform(0, math.pi)
+            c = int(rng.uniform(214, 230))
+            d.line([(x, y), (x + L * math.cos(ang), y + L * math.sin(ang))], fill=(c, c - 10, c - 34))
+        return img.filter(ImageFilter.GaussianBlur(0.5))
+
+    def _dial(self, R, rings, seed, letters=()):
+        """An engraved dial: concentric rings, tick bands, segment boxes, radial spokes and
+        lettering, drawn at 2x as an L mask (255 = full ink)."""
+        S2 = 2
+        n = int(2 * R + 40)
+        m = Image.new('L', (n * S2, n * S2), 0)
+        d = ImageDraw.Draw(m)
+        c0 = n * S2 / 2
+        rng = np.random.default_rng(seed)
+
+        def circ(r, w=2, v=255):
+            d.ellipse((c0 - r * S2, c0 - r * S2, c0 + r * S2, c0 + r * S2), outline=v, width=w * S2)
+
+        def ticks(r0, r1, count, w=1, v=230, every=0):
+            for i in range(count):
+                a = TAU * i / count
+                rr = r1 if not every or i % every else r1 + (r1 - r0) * 0.8
+                d.line([(c0 + r0 * S2 * math.cos(a), c0 + r0 * S2 * math.sin(a)),
+                        (c0 + rr * S2 * math.cos(a), c0 + rr * S2 * math.sin(a))], fill=v, width=w * S2)
+
+        for kind, r, *p in rings:
+            if kind == 'ring':
+                circ(r, *p)
+            elif kind == 'ticks':
+                ticks(r, p[0], p[1], 1, 220, p[2] if len(p) > 2 else 0)
+            elif kind == 'boxes':                              # alternating filled segments (the checker band)
+                r1, count = p
+                for i in range(count):
+                    if i % 2:
+                        continue
+                    a0, a1 = 360 * i / count, 360 * (i + 1) / count
+                    for rr in np.arange(r, r1, 1.2):
+                        d.arc((c0 - rr * S2, c0 - rr * S2, c0 + rr * S2, c0 + rr * S2), a0, a1, fill=150, width=S2)
+            elif kind == 'spokes':
+                r1, count = p
+                for i in range(count):
+                    a = TAU * i / count + 0.13
+                    d.line([(c0 + r * S2 * math.cos(a), c0 + r * S2 * math.sin(a)),
+                            (c0 + r1 * S2 * math.cos(a), c0 + r1 * S2 * math.sin(a))], fill=170, width=S2)
+            elif kind == 'grid':                               # a faint chart grid inside the dial
+                step = p[0]
+                for k in range(-int(r), int(r) + 1, step):
+                    h = math.sqrt(max(0, r * r - k * k))
+                    d.line([(c0 + k * S2, c0 - h * S2), (c0 + k * S2, c0 + h * S2)], fill=90, width=S2)
+                    d.line([(c0 - h * S2, c0 + k * S2), (c0 + h * S2, c0 + k * S2)], fill=90, width=S2)
+        for item in letters:                                   # lettering set along a ring
+            r, text, size, a_start = item[:4]
+            flip = len(item) > 4 and item[4]                   # bottom arc: glyphs upright, read left to right
+            if flip:
+                text = text[::-1]
+            f = self._font(size * S2)
+            a = a_start
+            for ch in text:
+                if ch == ' ':
+                    a += size * 0.45 / r
+                    continue
+                g = Image.new('L', (size * 3 * S2, size * 3 * S2), 0)
+                ImageDraw.Draw(g).text((g.width / 2, g.height / 2), ch, font=f, fill=210, anchor='mm')
+                g = g.rotate(-math.degrees(a) - 90 + (180 if flip else 0), Image.BICUBIC)
+                x, y = c0 + r * S2 * math.cos(a), c0 + r * S2 * math.sin(a)
+                m.paste(255, (int(x - g.width / 2), int(y - g.height / 2)), g)
+                a += size * 0.78 / r
+        return m.resize((n, n), Image.LANCZOS)
+
+    def build(self):
+        self.g1 = self._parchment(self.seed)
+        big = [('ring', 880, 3), ('ring', 862, 1), ('ticks', 862, 842, 180, 5), ('ring', 842, 1),
+               ('boxes', 800, 838, 36), ('ring', 800, 2), ('ring', 740, 1), ('ticks', 740, 724, 120, 10),
+               ('ring', 690, 2), ('spokes', 420, 690, 24), ('ring', 640, 1), ('ring', 560, 2),
+               ('boxes', 540, 556, 48), ('ring', 420, 2), ('grid', 400, 80), ('ring', 300, 1), ('ring', 140, 2)]
+        big_letters = [(765, 'SEPTENTRIO   ORIENS   MERIDIES   OCCIDENS', 34, -2.85),
+                       (600, 'I II III IV V VI VII VIII IX X XI XII', 26, -2.6)]
+        self.big = self._dial(900, big, self.seed, big_letters)
+        self.big_alpha = 0.30
+        small = [('ring', 400, 2), ('ticks', 400, 384, 96, 8), ('ring', 384, 1), ('boxes', 350, 380, 24),
+                 ('ring', 350, 1), ('spokes', 120, 350, 16), ('ring', 250, 2), ('grid', 240, 60), ('ring', 120, 1)]
+        self.tl = self._dial(410, small, self.seed + 1, [(300, 'AFRICA', 28, -2.4)])
+        self.tr = self._dial(410, small, self.seed + 2, [(300, 'ASIA', 28, -1.2)])
+        self.ink = AS_INK
+
+    def _put(self, c, mask, cx, cy, alpha, dx=0.0, dy=0.0):
+        m = mask.point(lambda v, a=alpha: int(v * a))
+        c.paste(self.ink, (int(round(cx + dx - mask.width / 2)), int(round(cy + dy - mask.height / 2))), m)
+
+    def frame(self, t):
+        if not self._built:
+            self.build()
+            self._built = True
+        c = self.g1.copy()
+        ang = 0.9 * math.sin(TAU * t / 240.0) + t * 0.12          # a slow turn, a few degrees a minute
+        big = self.big.rotate(ang, Image.BILINEAR)
+        self._put(c, big, W / 2 + 40, H + 210, self.big_alpha, 6 * _s(t, 37), 4 * _s(t, 31, 1.0))
+        self._put(c, self.tl, 210, 40, 0.22, 7 * _s(t, 29), 5 * _s(t, 23, 0.7))
+        self._put(c, self.tr, W - 190, 20, 0.18, -6 * _s(t, 33, 1.4), 5 * _s(t, 27))
+        return c
+
+
+THEMES['astrolabe'] = Astrolabe()
+
+
+# ---- Carnet des nombres: ivory, lapis and gold leaf (Les très grands nombres) -----------
+# The philosophy identity's ground: smooth marble-ivory paper with fine grain, a faint lapis
+# chessboard corner bleeding off the bottom-left (the film's motif), an engraved dial in the
+# top-right whose ring carries the doubling numbers 1 2 4 8 ..., a gold-leaf dot travelling
+# that ring, a dot grid that breathes and two thin rules. Centre left open for the collage.
+CN_PAPER = (241, 236, 226)
+CN_EDGE = (222, 214, 198)
+CN_LAPIS = (43, 74, 155)
+CN_GOLD = (190, 150, 70)
+CN_DOT = (150, 146, 160)
+
+
+class Carnet(Astrolabe):
+    def __init__(self):
+        Theme.__init__(self, 'carnet', 'Carnet des nombres (Les très grands nombres)', [], CN_PAPER, 64)
+
+    def _paper(self, seed):
+        a = np.empty((H, W, 3), np.float32)
+        a[:] = CN_PAPER
+        a += _noise(H, W, 120, seed, 1.0)[..., None] + _noise(H, W, 4, seed + 2, 1.6)[..., None]
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+        r = np.sqrt(((xx / W - 0.5) * 1.1) ** 2 + ((yy / H - 0.5) * 1.0) ** 2)
+        k = np.clip((r - 0.35) / 0.45, 0, 1) ** 1.6 * 0.55
+        a = a * (1 - k[..., None]) + np.array(CN_EDGE, np.float32) * k[..., None]
+        img = Image.fromarray(a.clip(0, 255).astype(np.uint8))
+        d = ImageDraw.Draw(img)
+        rng = np.random.default_rng(seed + 5)
+        for _ in range(0):                                    # (no veins: grounds stay smooth)
+            x, y = rng.uniform(0, W), rng.uniform(0, H)
+            pts = [(x, y)]
+            ang = rng.uniform(-0.6, 0.6)
+            for _ in range(int(rng.uniform(3, 7))):
+                ang += rng.normal(0, 0.35)
+                x += 14 * math.cos(ang); y += 14 * math.sin(ang)
+                pts.append((x, y))
+            c = int(rng.uniform(222, 232))
+            d.line(pts, fill=(c, c - 2, c - 8), width=1)
+        return img.filter(ImageFilter.GaussianBlur(0.6))
+
+    def _board(self, n_x, n_y, s):
+        S2 = 2
+        m = Image.new('L', ((n_x * s + 8) * S2, (n_y * s + 8) * S2), 0)
+        d = ImageDraw.Draw(m)
+        for i in range(n_x):
+            for j in range(n_y):
+                x0, y0 = (4 + i * s) * S2, (4 + j * s) * S2
+                if (i + j) % 2:
+                    d.rectangle((x0, y0, x0 + s * S2, y0 + s * S2), fill=70)
+                d.rectangle((x0, y0, x0 + s * S2, y0 + s * S2), outline=200, width=S2)
+        d.rectangle((4 * S2 - 6, 4 * S2 - 6, (4 + n_x * s) * S2 + 6, (4 + n_y * s) * S2 + 6), outline=255, width=2 * S2)
+        return m.resize((m.width // S2, m.height // S2), Image.LANCZOS)
+
+    def build(self):
+        self.g1 = self._paper(self.seed)
+        self.board = self._board(5, 4, 118).rotate(-9, Image.BICUBIC, expand=True)
+        dial = [('ring', 360, 2), ('ring', 346, 1), ('ticks', 346, 330, 64, 8), ('ring', 330, 1),
+                ('ring', 250, 2), ('spokes', 120, 250, 8), ('ring', 180, 1), ('ring', 120, 2)]
+        self.dial = self._dial(370, dial, self.seed, [(292, '1  2  4  8  16  32  64  128', 24, 1.62, True)])
+        self.ink = CN_LAPIS
+        r = np.random.default_rng(self.seed + 9)
+        self.dots = [(1500 + i * 30, 840 + j * 30, r.uniform(0, TAU), r.uniform(5, 9)) for i in range(6) for j in range(4)]
+
+    def frame(self, t):
+        if not self._built:
+            self.build()
+            self._built = True
+        c = self.g1.copy()
+        self._put(c, self.board, 250, 905, 0.16, 6 * _s(t, 41), 4 * _s(t, 33, 0.6))
+        ang = -t * 0.08                                                  # a slow turn, about 25 degrees over a film
+        self._put(c, self.dial.rotate(ang, Image.BILINEAR), W - 150, 110, 0.24, -5 * _s(t, 37, 1.2), 4 * _s(t, 29))
+        a = 1.75 + 1.2 * (0.5 + 0.5 * _s(t, 46, -1.0))                  # gold leaf on the visible arc
+        _dot(c, W - 150 + 360 * math.cos(a), 110 + 360 * math.sin(a), 11, CN_GOLD, 1.0)
+        for x, y, ph, per in self.dots:
+            _dot(c, x, y, 3.5, CN_DOT, 0.55 * (0.35 + 0.65 * (0.5 + 0.5 * math.sin(TAU * t / per + ph))))
+        g = 70 * (0.5 - 0.5 * _s(t, 23, 0.4))
+        a0 = int(90 + g)
+        c.paste(CN_LAPIS, (a0, 70, 640, 72), Image.new('L', (640 - a0, 2), 70))
+        g = 60 * (0.5 - 0.5 * _s(t, 27, 1.7))
+        b1 = int(1820 - g)
+        c.paste(CN_GOLD, (1180, 1010, b1, 1012), Image.new('L', (b1 - 1180, 2), 120))
+        return c
+
+
+THEMES['carnet'] = Carnet()

@@ -108,11 +108,13 @@ TX = palette.IDENTITY.texture          # the identity's material: grain, fibres,
 
 def _ground(colour, seed, mottle=5.0, vignette=10.0, fibres=True, dark=False, overlay=True):
     """A ground in one colour with the identity's paper character."""
-    mottle = mottle * TX.get('mottle', 1.0)
+    # every ground stays smooth: large blotches read as dents and stains (user note, Histoire des
+    # armes), so only a faint cloud and a fine paper grain, whatever the identity's mottle says
+    cloud, grain = 1.0, 2.0
     vignette = vignette if dark else vignette + (TX.get('vignette', 10) - 10)
     a = np.empty((H, W, 3), np.float32)
     a[:] = colour
-    a += _noise(H, W, 70, seed, mottle)[..., None] + _noise(H, W, 5, seed + 1, mottle * 0.6 * TX.get('grain', 1.0))[..., None]
+    a += _noise(H, W, 70, seed, cloud)[..., None] + _noise(H, W, 5, seed + 1, grain)[..., None]
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     a -= (((xx / W - 0.5) ** 2 + (yy / H - 0.5) ** 2) * vignette)[..., None]
     img = Image.fromarray(a.clip(0, 255).astype(np.uint8))
@@ -141,13 +143,9 @@ def _overlay(g, kind, dark, seed):
         for _ in range(14):
             cx, cy, rr = r.uniform(0, W), r.uniform(0, H), r.uniform(20, 120)
             dm.ellipse((cx - rr, cy - rr, cx + rr, cy + rr), fill=int(r.uniform(18, 40)))
-        m = m.filter(ImageFilter.GaussianBlur(28))
-        t = Image.new('RGBA', (W, H), PAL.tint + (0,))
-        t.putalpha(m)
-        g.alpha_composite(t)
-        for _ in range(500):
+        for _ in range(300):
             x, y = r.uniform(0, W), r.uniform(0, H)
-            d.point((x, y), fill=PAL.tint + (int(r.uniform(40, 110)),))
+            d.point((x, y), fill=PAL.tint + (int(r.uniform(25, 60)),))
     elif kind == 'stars' and dark:                                  # a field of stars
         for _ in range(900):
             x, y, b = r.uniform(0, W), r.uniform(0, H), r.uniform(0, 1) ** 4
@@ -176,19 +174,20 @@ def _overlay(g, kind, dark, seed):
                 d.point((x, y), fill=col)
                 d.point((x + 1, y), fill=col)
     elif kind == 'marble' and not dark:                             # faint marble veins
-        for _ in range(5):
+        for _ in range(4):                                          # long, slow, barely-there veins (never cracks)
             x, y = r.uniform(-200, W), r.uniform(0, H)
-            pts = []
+            dy, pts = r.normal(0, 3), []
             for k in range(40):
-                x += r.uniform(30, 60)
-                y += r.normal(0, 14)
+                dy = 0.85 * dy + r.normal(0, 2.2)
+                x += r.uniform(40, 60)
+                y += dy
                 pts.append((x, y))
-            d.line(pts, fill=PAL.border + (90,), width=int(r.uniform(1, 3)))
-        ov = ov.filter(ImageFilter.GaussianBlur(1.2))
+            d.line(pts, fill=PAL.border + (38,), width=2)
+        ov = ov.filter(ImageFilter.GaussianBlur(2.5))
     elif kind == 'deckle' and not dark:                             # organic fibre clouds
         m = Image.fromarray(((_noise(H, W, 160, seed + 9, 1.0) + 1) * 40).clip(0, 255).astype(np.uint8))
         t = Image.new('RGBA', (W, H), PAL.tint + (0,))
-        t.putalpha(m.point(lambda v: max(0, v - 50)))
+        t.putalpha(m.point(lambda v: max(0, v - 50) // 3))
         g.alpha_composite(t)
     elif kind == 'canvas' and not dark:                             # a woven canvas
         for x in range(0, W, 4):
@@ -212,9 +211,9 @@ def _static(name):
         ImageDraw.Draw(g).line((140, H - 150, W - 140, H - 150), fill=PAL.muted + (255,), width=2)
         return g
     if name == 'charcoal':
-        return _ground(CHARCOAL, 203, mottle=6, vignette=-40, dark=True)
+        return _ground(CHARCOAL, 203, mottle=6, vignette=18, dark=True, fibres=False)
     if name == 'accent':
-        return _ground(SOLID, 204, mottle=7, vignette=16, fibres=False, dark=True)
+        return _ground(SOLID, 204, mottle=7, vignette=22, fibres=False, dark=True)
     if name == 'archive':
         g = _ground(PAL.paper2, 205, mottle=8, vignette=22)
         d = ImageDraw.Draw(g)
@@ -225,15 +224,6 @@ def _static(name):
                 if r.random() < 0.85:
                     d.line((x0, y, x0 + 300 * r.uniform(0.7, 1.0), y), fill=PAL.line + (255,), width=3)
         g = g.filter(ImageFilter.GaussianBlur(1.0))
-        st = Image.new('L', (W, H), 0)                             # soft foxing stains
-        ds = ImageDraw.Draw(st)
-        for _ in range(9):
-            cx, cy, rr = r.uniform(0, W), r.uniform(0, H), r.uniform(50, 170)
-            ds.ellipse((cx - rr, cy - rr, cx + rr, cy + rr), fill=int(r.uniform(25, 45)))
-        st = st.filter(ImageFilter.GaussianBlur(45))
-        tint = Image.new('RGBA', (W, H), PAL.tint + (0,))
-        tint.putalpha(st)
-        g.alpha_composite(tint)
         return g
     if name == 'grid':
         g = _ground(_mix(PAL.cream, (255, 255, 255), 0.2), 206, mottle=2, vignette=4, fibres=False, overlay=False)

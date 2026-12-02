@@ -1,6 +1,6 @@
 ---
 name: paper-explainer-video
-description: Build a YouTube educational explainer video (book summary, history, science, biography) in a Vox-style editorial paper-collage look from the user's narration clips and transcript. Use when the user wants an explainer or summary video made from voice-over audio. It covers the storyboard, a visual identity art-directed for each topic (colour roles, textures, type, image treatment, mood arc), varied scene environments and compositions, a per-episode animated background theme, reference-image asset prompts, clean cut-outs, physical scrapbook animations (photo drops, page flips, unfolding documents, tear reveals, stamps, camera zooms into images) synced to the spoken word, contact-sheet QC and a full-quality 1080p render done by Claude in the session. Triggers include "make a video like the Red Rising one", "explainer video from my narration", "paper collage / Vox style video", "book summary video".
+description: Build a YouTube educational explainer video (book summary, history, science, biography) from the user's narration clips and transcript, in the style the user picks at the start (it always asks first) - a Vox-style editorial paper collage, or an infinite-canvas board where one pen draws ink sketches and handwritten words. Use when the user wants an explainer or summary video made from voice-over audio. It covers the storyboard, a visual identity art-directed for each topic (colour roles, textures, type, image treatment, mood arc), varied scene environments and compositions, a per-episode animated background theme, reference-image asset prompts, clean cut-outs, physical scrapbook animations (photo drops, page flips, unfolding documents, tear reveals, stamps, camera zooms into images) synced to the spoken word, contact-sheet QC and a full-quality 1080p render done by Claude in the session. Triggers include "make a video like the Red Rising one", "infinite canvas / board / drawn video like L'histoire du sel", "explainer video from my narration", "paper collage / Vox style video", "book summary video".
 ---
 
 # Paper-collage explainer video
@@ -30,6 +30,9 @@ The same pipeline works for any narrated explainer.
   sweep in, marker circles and underlines draw on;
 - **torn-paper transitions** between shots, never crossfades;
 - every reveal, camera move and cut lands on the spoken word.
+- **real images first**: museum objects, excavation and archive photographs from Wikimedia Commons, credited, with generated drawings only for what was never photographed;
+- **no empty screens**: something is on screen from the first frame of every shot (`check_empty.py`);
+- **made by an editor, not a template**: a hook in the first seconds, images that speak without labels, varied rhythm, restraint in effects, a music bed, honest captions (see "Craft" below, `check_pacing.py`, `music.py`).
 
 **Defaults:** 1920×1080, 30 fps, H.264. The final render uses CRF 12.
 
@@ -52,7 +55,7 @@ Install: `pip install pillow numpy scipy faster-whisper cairosvg`, plus `ffmpeg`
 
 `SK` below means this skill's folder, e.g. `.claude/skills/paper-explainer-video`.
 
-**Worked example** (`SK/examples`): the six approved acts of *A Brief History of Time* (4:19), with their `episode.json`. Read the act closest to the beat you are building:
+**Worked example** (`SK/examples`): the six approved acts of *A Brief History of Time* (4:19), with their `episode.json`, and the first approved acts of *Histoire des armes* (5:34, French narration, real images from Commons, the astrolabe background), the reference for history films. Read the act closest to the beat you are building:
 
 | File | Shows |
 |---|---|
@@ -61,6 +64,18 @@ Install: `pip install pillow numpy scipy faster-whisper cairosvg`, plus `ffmpeg`
 | `brief_history_act3.py` | a card torn in two, a bending grid with a planet, an atom dissolving into a cloud, two cards colliding, plate → plate `flip`, event horizon circled after `zoom_to` |
 | `brief_history_act4.py` | glow + particles + shrinking disc, diagnosis unfold, shapes `assemble`, letter-card highlight, young → old photo `flip` beside a word screen |
 | `brief_history_act5.py` | a cup sliding off a table and shattering, `assemble` then `reverse` + NEVER SEEN stamp, a card flipped on its head, globe with marker arrow and loop |
+| `histoire_armes_act1.py` | *Histoire des armes* (French narration, history identity, astrolabe background, real Commons photos): mask reveal of a real site photo + name card, strikes on spoken words, full-bleed excavation photo, a spear strip cut from a photo with a measuring line, term card, timeline on archive, distance diagram, a row of real objects for "succession" |
+| `histoire_armes_act2.py` | the user's ChatGPT ink drawing printed on the parchment (`cutout.ink_image`), a camera move into that plate instead of a diagram, wood breaking apart beside a stone that stays, map zoom to a town, a number struck and corrected, a public-domain engraving as an ink cut-out, a real object with its detail circled |
+| `histoire_armes_*.json` | that film's `episode.json`, Commons `sources.json` and `picks.json` |
+| `grands_nombres_act0.py` | *Les très grands nombres* (French, philosophy identity, `carnet` background): the channel intro as act 0 (`brand_intro`), its glide exit onto act 1's first frame |
+| `grands_nombres_act1.py` | the user's engraving-style drawings for a legend with no historical picture (`cutout.ink_image`, labelled placeholder until uploaded), the chessboard motif with grains landing on spoken words, a camera hold on a detail of a drawing |
+| `grands_nombres_act6.py` | the returning motif (Gamow's struck card, the chessboard) closing the film, a 3 s hold, then `brand.outro_scene` appended as the last shot |
+| `grands_nombres_PROMPTS.md`, `grands_nombres_episode.json` | that film's drawing prompts (style reference cropped from its own 1884 engraving) and its `episode.json` with the brand overrides |
+| `sel_board.py`, `sel_plates.py`, `sel_make_maps.py`, `sel_act1.py`, `sel_act5.py`, `sel_PROMPTS.md`, `sel_style_reference.png` | *L'histoire du sel*: the infinite-canvas board (section 19): pen-drawn ChatGPT ink sketches, handwritten words, scratch sound, one drawing per view, code-drawn maps, the slow move in on the last drawing |
+| `traite_board.py`, `traite_plates.py`, `traite_ta.py`, `traite_act1_directed.py` | **the current board engine — copy these for every board film**: *La traite atlantique*, the directed camera (`Camera`, one eased move per sentence), hand-placed composition with varied sizes, parallax depth, words placed by meaning, per-act mood, the red storybook mode. `traite_act1_directed.py` is the model act |
+| `himiko_board.py`, `himiko_plates.py`, `himiko_marker.py`, `himiko_marker_tools.py` (grid, regions, sheet, audit, compare), `himiko_act4.py`, `himiko_PROMPTS.md`, `himiko_episode.json` | **the newest board engine** (*Himiko, la reine chamane du Japon*, French, Nov 2026): the traite engine plus the illustrator's pen order, the light parchment (`VOX_PAPER_LIGHT`), the one-accent sun motif (`board.sun`), and the felt-tip marker colouring laid in code after the pen (section 21). `himiko_act4.py` is the model act: directed camera, words by meaning, the sun drawn on its word, `MK.colour` on every drawing |
+| `traite_act4.py`, `traite_layout_options.py` | an older stop-to-stop act and the layout previews (only if the user asks for the stop-to-stop camera) |
+| `storybook_red_board.py`, `storybook_anim_test.py`, `storybook_PROMPTS.md`, `storybook_style_reference.png` | the red storybook style (section 20): the red board drawn in code, the entrance test reel, the user's master prompt |
 | `brief_history_act6.py` | typed title struck and corrected, a counter, stacked covers, `page_flip` with a bookmark, crowd + unfold, end title held over the last plate |
 
 `demo_presets.py`, `demo_annotate.py`, `demo_toolkit.py`, `demo_typo.py` and `demo_scenes.py` render numbered reels of the presets, the annotations, the storytelling toolkit (maps, timeline, charts, objects, camera, transitions), the typography system and the scene environments on a project's own assets. Show one to the user when they ask what the animations look like. `demo_palettes.py <out_dir>` (or `scripts/identity_board.py --all`) renders the visual identity guide: a page per identity, an overview, and identities derived from sample topics.
@@ -85,9 +100,38 @@ Install: `pip install pillow numpy scipy faster-whisper cairosvg`, plus `ffmpeg`
 | `scenes.py` | scene environments (theme, paper, cream, charcoal, solid accent, halftone, archive, geometric, grid, full-bleed) and compositions (full-bleed, split screen, full-screen type, panel grid, letterbox, thirds) |
 | `storyboard.py` | narration analysis: the episode identity and why, then purpose, mood, environment, technique, weight, cue, cut and typographic moment for every sentence |
 | `themes.py` | per-episode background themes, all in the editorial design language (each maps to an identity family) |
-| `bg_motion.py` | the original editorial background, and theme selection from `episode.json` |
+| `bg_motion.py` | the original editorial background, and theme selection from `episode.json` (none named: the identity's default, e.g. history → `astrolabe`) |
+| `commons.py` | real images from Wikimedia Commons: search per slot with contact sheets, download with credits, a table of links for the user to download by hand |
+| `check_pacing.py` | the pacing and variety check: shot lengths and their spread, repeated environments and cuts, how many shots carry text, text-heavy frames, effect budgets, images used too often or multiplied, a title before the hook, real images without a caption |
+| `music.py` | lays a music bed under a finished film (looped, faded, ducked by the voice) without re-rendering the picture |
+| `check_empty.py` | the no-empty-screens check: flags every stretch where a shot shows only its ground |
+| `check_sync.py` | the no-early-words check: every on-screen word the narrator says appears when (or after) it is said |
+| `pauses.py` | measures the real silence at every sentence end and inserts the missing silence (full stop 0.60 s, question 0.75 s, colon 0.40 s, run-on comma 0.22 s), voice untouched, word timing shifted |
+| `press.py` | press material: a captured web article as a torn paper clipping, marker highlight on its spoken cue, typed quotes, and `sync(globals())` so labels never show a word before it is said |
+| `capture_article.js` | Playwright capture of one article paragraph (or headline) with the boxes of the phrases to highlight, for `press.article()` |
+| `remotion_export.py` | exports an act's grounds, fonts, logo, soundtrack, word timing and palette to a Remotion project (section 18); `templates/remotion/cues.ts` cues on spoken words in React |
+| `shorts.py` | vertical Shorts cut from the finished film: hook headline, word-synced subtitles, call to the full video |
+| `brand.py` | channel branding: the official SVG logo, watermark, reveal, signature, subscribe / like / comment / share / next-video CTAs, CTA placement from the narration's pauses, the YouTube end screen (config: `brand/brand.json`) |
 
 ## Phases
+
+### 0. First, ask the user which style (every new video)
+
+Before reading the transcripts in detail, before any storyboard, image search or prompt, ask the user which style this video should use (AskUserQuestion when available, otherwise one short message), and wait for the answer. Never pick a style yourself.
+
+Offer these, in this order, each in one line:
+1. **Infinite canvas (board drawn by a pen)** — one parchment board, a single pen draws ChatGPT ink sketches, handwritten words, no cuts, and a **directed camera** that explores the board with one purposeful move per sentence (section 19, *La traite atlantique*).
+2. **Paper collage** — real photographs and documents as torn prints, physical paper animations, editorial grounds and cuts (sections 6-12, *Histoire des armes*, *Les très grands nombres*).
+3. **Red storybook** — dark surrealist storybook illustrations in flat colour (the user's master prompt) on a distressed red board, the same infinite-canvas camera, an entrance animation instead of the pen (section 20, *La traite atlantique*, act 1).
+4. **Another style** — the user describes it or sends a reference image; match the reference (rule 13).
+
+Then, in the same question round, ask only what the chosen style needs:
+- **Infinite canvas:** the drawing reference (their image, or `examples/sel_style_reference.png`), and whether they generate the drawings in ChatGPT.
+- **Red storybook:** whether they generate the illustrations in ChatGPT from the master prompt (`examples/storybook_PROMPTS.md`), and which entrance animation (show `storybook_anim_test.py`'s reel first).
+- **Paper collage:** real images first (Commons) or generated drawings, and a background reference if they have one.
+- **Both:** music (theirs, or an original bed composed in code) and how much text they want on screen.
+
+Write the answers into `episode.json` (`"style": "board" | "collage" | "storybook" | "custom"`, plus any reference path) and follow that style's sections for the whole film. If the user changes style mid-film, ask again before rebuilding.
 
 ### 1. Script → acts
 
@@ -99,19 +143,43 @@ Install: `pip install pillow numpy scipy faster-whisper cairosvg`, plus `ffmpeg`
   - **weight:** complex, medium or simple, alternated so the film breathes; emotional lines are always simple;
   - **cue word and time,** and a **cut** into the shot.
   It also writes `timing/plan.md`. Read it as advice: fix what it misreads and keep what the user asked for.
+- **Plan the hook first.** The first 10 seconds decide whether the viewer stays. Open on the film's strongest image, full frame, with the narration's first line; no chapter label, title card or logo before something has happened (the act 1 kicker waits until the second shot or is dropped). If the narration's opening line is weak, tell the user and suggest moving a stronger line or the closing question to the front as a cold open, before they record.
+- **Plan one returning motif and the ending.** Pick one visual idea that comes back transformed (on *Histoire des armes*, the HUMAIN → DANGER distance line returned longer for gunpowder, then as DÉCISION → CONSÉQUENCES). Make the last image answer the first (the hand on the spear answers the spear in the mud). A film that closes its own loop feels authored.
 - **Plan the shots.** For each act, write a shot list: transcript sentence → visual → which assets → which technique → the words that trigger each reveal. Some moments get complex motion graphics; many should stay simple (one image, a slow push, a few words).
 
 ### 2. Storyboard, visual identity, background theme, asset list
 
 - **Show the storyboard first** on a Design canvas artifact: an overview board plus one board per act. Each shot shows its cue words, the on-screen text, the visual, and whether each asset is drawn in code or needed from the user.
 - **Settle the episode's visual identity** (see "Visual identity" below). Put a one-line `"subject"` in `episode.json`. `storyboard.py` prints the identity the engine derived and why. Override it if needed (`"palette": "crime/historical"`), and show the user its page: `python SK/scripts/identity_board.py --page <identity> out/identity.png`.
-- **Choose the episode's background theme** from the same identity family as the visual identity (`identities.THEME_IDENTITY`; a mismatched theme is replaced by the identity's paper) and the subject (see "Background themes" below), set it in `episode.json`, and show the user a still plus a 15 s preview (`python SK/scripts/bg_motion.py out/bg_preview.mp4 15`) before any act uses it.
+- **Choose the episode's background theme.** History films use `astrolabe` by default (it is chosen automatically when `episode.json` names no theme). Otherwise pick one from the same identity family as the visual identity (`identities.THEME_IDENTITY`; a mismatched theme is replaced by the identity's paper) and the subject (see "Background themes" below), set it in `episode.json`, and show the user a still plus a 15 s preview (`python SK/scripts/bg_motion.py out/bg_preview.mp4 15`) before any act uses it.
 - **Split the assets** into:
   - (a) things the code draws (see `references/prompts.md`, "Things code draws better");
-  - (b) things to ask the user for: characters, places, creatures, real people.
+  - (b) **real images**: objects, artefacts, sites, documents, paintings and archive photographs that exist (see phase 3);
+  - (c) generated drawings, only for what no photograph can show (prehistoric scenes, reconstructions, a symbolic close-up);
+  - (d) things only the user can give: photos of real people.
 - **Real people come only from the user's own photographs**, used as torn prints. Never redraw or generate a likeness.
 
-### 3. Asset prompts
+### 3. Images: real first, then prompts
+
+**Use a real image whenever one exists.** The user prefers real photographs, museum objects, archive pictures and public-domain paintings to generated pictures. Generated drawings are only for what was never photographed.
+
+1. **Search Wikimedia Commons.** Write `sources.json` (slot → 2–3 queries, in English and in the subject's language), then:
+   `python SK/scripts/commons.py search sources.json out/commons`
+   It keeps only public domain, CC0, CC BY and CC BY-SA files and draws one contact sheet per slot (`out/commons/<slot>.jpg`). It pauses between slots, honours `Retry-After` and resumes where it stopped, so run it in the background.
+2. **Pick by looking at the sheets.** Choose what shows exactly what the sentence says (the real Schöningen spear, a sword found in the Thames), not something merely related. **A nearby subject is an unrelated image to the viewer:** on *Les très grands nombres* the user rejected a Persian miniature of chess at court (a different legend), a 1960 farm photo for « le premier sac est vide », a memorial plaque standing in for a portrait, a weathered milestone whose M could not be read and a peg toy that was not a Tower of Hanoi. When the image is not the thing itself, use a drawing (below) or nothing. Avoid photos of people unless the user agrees. Record picks in `picks.json` (`{"P02": "File:..."}`).
+3. **Download:** `python SK/scripts/commons.py get P02 "File:..."` (saves `assets/P02.jpg` and its credit).
+4. **When Commons rate-limits this machine** (HTTP 429 is common on shared cloud IPs), first try `python SK/scripts/commons.py fetch P02 "File:..."`: it needs no API call (it reads the URL and licence `search` stored) and, when the file server refuses, takes a resized copy from Commons' `Special:FilePath` thumbnail server at a standard width below the original (1920, 1280…), which usually still answers. On *Les très grands nombres* the API and file server returned 429 for hours while `fetch` downloaded every pick at once. Only if that fails too, give the user the links and let them download.
+   `python SK/scripts/commons.py links` prints a table of every pick not yet in `assets/`: the code to save it as, the file page and the **direct file link** (the direct link opens the original image; a file page can show a different picture first). Put each link in a markdown link or a code block so it doesn't break across lines. When the user uploads the files, save them under their codes and record the credits with `python SK/scripts/commons.py credit P02 "File:..."`.
+5. **Nothing free found?** Tell the user which slots have no public-domain or freely licensed image, and **ask them to search** (museum sites, Europeana, Gallica, the Met open access, their own photos) before falling back to a generated drawing.
+6. **Credits are mandatory** for CC BY and CC BY-SA: `assets/credits.json` feeds a `CREDITS.txt` the user pastes into the video description. **No credits card in the video** unless the user asks for one (the user's choice on *Histoire des armes*). For images the user found and uploaded, ask for the file page link so the author and licence can be recorded.
+
+Real images get the identity's treatment (sepia duotone in history) and are placed as torn prints, full-bleed plates or split screens like any other image.
+
+**Generated drawings** (only for what remains, and for every legend, story or scene that was never photographed or painted: the wheat-and-chessboard legend has no historical picture, so the king and the sage, the empty sack and the sack of wheat were drawn):
+
+- **Style reference from the film itself:** crop a public-domain engraving the film already uses (the 1884 *Popular Science Monthly* Tower of Hanoi) to one clean drawing and give it to the user as `style_reference.png`; once the first drawing is approved it replaces the reference. The drawings are printed with `cutout.ink_image(path, width)`, so they sit on the film's paper in its ink, on a light ground (`cream`, `paper`, `theme`): an ink drawing on a dark ground does not read. Caption each « Illustration ».
+- **Check period details** in what comes back (modern Staunton chess pieces in ancient India were sent back as « replace the pieces with carved elephants, horses, chariots, foot soldiers »), and **lettering** (the Roman M and « MDCCLXV » were checked letter by letter).
+- **Prompts go in the project's `PROMPTS.md`** with codes (`G01`, `G02`…); the act loads the drawing when `assets/G01.png` exists and a labelled placeholder until then, so uploading is all it takes.
 
 - **Ask which tool and which style.** Ask which image tool the user generates with (ChatGPT, Midjourney, others) and whether they have reference images.
 - **Reference image plus a short prompt** (see `references/prompts.md`, "Reference-image workflow"). Crop the reference for the user to the single cleanest figure, with no UI, cards or icons.
@@ -142,8 +210,11 @@ python SK/scripts/check_cutout.py out/check.png assets/hero_standing.png ...
 | `standard` | dark or saturated costumes. If eyes, teeth or lamp glass get holed, raise `--head` (0.2–0.35). |
 | `gentle` | gold, cream or pale costumes close to the paper colour. |
 | `edge` | near-paper skin, faces in close-up, pale animals. Fills holes so nothing shows through. |
+| `ink` | pen-and-ink or engraved line art on white: the paper becomes transparent and the lines take the identity's ink, so the drawing reads as printed on the film's paper. Add `--backed` to fill the silhouette with light paper when the object overlaps other things. |
 
 **Open the preview and look at it**, on magenta and on dark. Re-cut until both are clean. Only clean files go into `assets/`. This check is not optional.
+
+**Ink drawings and engravings** (the user's ChatGPT ink plates, public-domain engravings): `cutout.py --mode ink`, or in code `cutout.ink_image(asset('P03.png'), 1800)`, which returns the drawing as RGBA with transparent paper and the identity's ink, ready for `mask_reveal`, `slide`, `drop`. A full-frame ink plate printed this way sits on the film's paper like an engraving; use `S.fullbleed` with the original file when the camera must move into it.
 
 **Already transparent?** ChatGPT often returns RGBA PNGs with the background already removed (they look black or glowing in chat previews). Check the alpha first (`Image.open(f).mode == 'RGBA'` and transparent corners); if so, skip `cutout.py` but still run `check_cutout.py` and look at it. Pale highlights inside a figure can raise the flag count without being leftovers.
 
@@ -154,8 +225,13 @@ Build the acts one at a time. Word timing is created **together with each act**,
 - When `actN.py` runs `cue = make_cue(CLIPS)`, any clip without timing is aligned on the spot (faster-whisper `small.en`, locally, prompted with the clip's `.txt`) and saved to `timing/words.json` and `timing/words.txt`.
 - **Order for each act:** write `CLIPS`; run the act once (the contact-sheet command creates the timing); open `timing/words.txt` (`word@seconds`) to pick cue phrases; write the scenes.
 - **Re-align a clip** whose audio or transcript changed: `python SK/scripts/align.py 7`.
+- **Give the narration its pauses, before building the scenes.** Synthetic voices run sentences together (0.0–0.3 s at full stops on *L'histoire de GTA*, which the user heard as « no silences when it needs to be »). Run `python SK/scripts/pauses.py` (a report of every sentence end and its real pause), then `--apply`: silence is inserted only inside existing gaps, the voice is never cut, `words.json` shifts with it, and `audio/_before_pauses/` keeps the originals. Numbers written in digits are flagged, not cut: place them by hand with `--at CLIP:SECONDS:PAUSE` after looking at the waveform. A comma whose words are joined is skipped. Run it again after replacing a clip.
+- **Silence between clips and between acts:** pad every clip that ends a paragraph inside an act with about 0.45 s (total pause ≈ 0.8 s), and end every act on a hold, `END = cue.total + 1.2` (about 1.2–1.5 s of silence before the next act; a closing question holds 2.5 s). Without it the next act starts 0.3 s after the last word.
 - **Check every clip is complete.** Whisper can skip speech that matches its transcript prompt word for word (clip 13 of the Hawking film came back with 19 of 61 words). `align.py` now retries automatically when it gets under 80 % of the transcript, but compare word counts after aligning anyway:
   `python -c "import json;t=json.load(open('timing/words.json'));[print(k,len(v),len(open(f'audio/{k}.txt').read().split())) for k,v in sorted(t.items(),key=lambda x:int(x[0]))]"`
+- **Narration not in English:** set `VOX_LANG` on *every* command that aligns or loads an act, renders and checks included (without it a French clip is aligned as English and every cue breaks; on *L'histoire de GTA* three clips had to be re-aligned) (`VOX_LANG=fr python SK/scripts/align.py`; the multilingual `small` model is used, and a prompted pass that does not match the transcript is retried unprompted). `storyboard.py` and the topic analysis read English keywords, so write the `episode.json` subject in English and plan the shots by hand. Whisper splits elisions: *n'est* comes back as `n` + `'est`, *d'une* as `d` + `'une`, so cue the word before or after (`cue(1, 'Ce')`, `cue(1, "'archeologue")`); *l'hoplologie* written with ’ stays one token. Accents are folded for matching (`'sediment'` finds *sédiment*). Proper names can be misheard ("Thieme" came back as "Art Mutiem"): cue a neighbouring word instead.
+- **Check every spoken number against the transcript before putting it on screen.** Synthetic voices read numbers wrongly: a take said « sept billions six cent… » for 7 625 597 484 987 (a digit group lost), another read « 1256 » so Whisper heard « 1156 ». Transcribe the clip with the `medium` model (`faster_whisper.WhisperModel('medium')`, audio decoded with ffmpeg) and compare; if the voice is wrong, ask for a re-recorded clip with the number written out in words, and keep it off screen until then.
+- **Whisper can invent words** at the start of a clip (« La première, à la fin de l'année 7… » at 0 s before the real first word): drop them from `timing/words.json` and rewrite `words.txt` with `align.save_timing`.
 - **Cue pitfalls:** `cue()` finds the *first* occurrence, so a repeated word needs its number (`cue(11, 'one', 2)` when "no one" comes before "one-way"). Hyphenated words split into separate tokens (`one`, `-way`). Punctuation is ignored, so `'Pole.'` and `'Pole'` match the same word.
 
 Copy `templates/act_template.py` to `actN.py`. Rules:
@@ -165,12 +241,13 @@ Copy `templates/act_template.py` to `actN.py`. Rules:
   - `s.mid`: the paper on the desk (prints, documents, clippings, cut-outs) **and the marks made on it** (marker circles, stamps). Marks on `s.top` drift off their words when the camera zooms.
   - `s.top`: headline type that is part of the composition.
   - `s.hud`: captions, red labels, the chapter kicker. Fixed to the screen, so camera zooms never push them off-frame.
-- **Camera — one purposeful move per shot:**
+- **Camera — at most one purposeful move per shot, and about one shot in four with none** (locked off; see Craft 2):
   - `s.camera(z0, z1, focus0, focus1)`: slow drift across the shot (1.00 → 1.03–1.08).
   - `s.push(at, dz, focus)`: push in when something becomes relevant; the focus stays put.
   - `s.zoom_to(rect, at, dur, fill, back_at=)`: travel from the full composition into one image.
 - **Cuts:** the third item of a `SHOTS` entry picks the transition: `'lr'`/`'rl'` torn wipe, `'up'` new sheet laid over. Vary them. Elements already present when a shot opens start at `ENTER`, so the wipe reveals the new composition landing.
-- **Typography:** `words(layer, xy, text, size, t, [one cue per word])` (each word rises as it is spoken), `tag(...)` for a red label, `underline(...)`, `kicker(s.hud, t, n, 'Act title')` on the first shot of each act. Big type: 2–4 words. Typed captions (`font=F_TYPE`) are short quotes from the narration.
+- **Typography:** `words(layer, xy, text, size, t, [one cue per word])` (give one cue per *token*, separators like `·` included, or the last word never appears) (each word rises as it is spoken), `tag(...)` for a red label, `underline(...)`, `kicker(s.hud, t, n, 'Act title')` on the first shot of each act (in act 1, on the second shot: nothing comes before the hook). Big type: 2–4 words. Typed captions (`font=F_TYPE`) are short quotes from the narration.
+- **Text budget:** one text element per shot, two at most, and some shots with none (Craft 1). A list the narrator reads is shown by images, not by three labels.
 - **Layout:** one idea per shot; keep decoration-free space in the centre; nothing over the corner shapes that matters (red on terracotta is unreadable).
 - **Violence is implied only.**
 
@@ -186,7 +263,7 @@ All in `presets.py`; every one is configurable (position, start, duration, rotat
 | 4 | `clipping` + `slide` | mentions publication, the press, a public event |
 | 5 | `tear_reveal` | reveals who or what something is ("The man is…") |
 | 6 | `stack` | lists people, years, editions, evidence |
-| 7 | `stamp_hit` | gives a verdict, a date, a refusal (pass `shot=s` for the kick) |
+| 7 | `stamp_hit` | gives a verdict, a date, a refusal (pass `shot=s` for the kick); three per film at most |
 | 8 | `mask_reveal` | opens an act or a memory: the image appears through a torn hole |
 | 9 | `slide` | moves a document into the story ("Back in England sits…") |
 | 10 | `assemble` | something comes together or breaks apart (`reverse=True`) |
@@ -278,6 +355,8 @@ Never use the same special cut twice in a row; most cuts in a film should still 
 
 **Sounds** for all of it are registered automatically: `pin`, `pencil`, `whoosh`, `envelope`, `tape` and `pop`, plus the earlier ones.
 
+**Real images before drawings:** a diagram earns its place only when it explains what no image can (rule 27). For an object, a place or an action, use the real image or a camera move into a plate.
+
 **Pacing rules:**
 - Alternate complex beats (a map zoom with a route, a flow diagram, a collage) with simple ones (one image, slow push, a few typed words).
 - Emotional lines are always simple.
@@ -335,7 +414,7 @@ Colours come from the episode palette: ink, secondary ink, light ink and accent 
 - Fonts are bundled under the SIL Open Font License (`assets/fonts/OFL-arabic-fonts.txt`).
 - Check every Arabic line with a native reader; never machine-guess wording.
 
-**When to use type** (`storyboard.py` adds a *typography* column; about 40% of sentences at most):
+**When to use type** (`storyboard.py` adds a *typography* column; about 40% of sentences at most, labels and tags included, and at least a quarter of the shots with no text at all):
 
 | Narration | Typography |
 |---|---|
@@ -372,7 +451,7 @@ hi = S.accent(s)              # the highlight that reads on this ground and suit
 | `charcoal` | the palette's dark ground, with grain | drama, death, turning points, night | `type_page` in light ink, or one lit print |
 | `accent` | solid ground in the palette's colour (`terra` still works) | one statement or one number, rarely | `type_page`, `big_number` in light ink |
 | `halftone` | manga halftone + speed lines | action, manga and comics subjects | `panel_grid`, cut-out action |
-| `archive` | aged newsprint, columns, foxing | history, dates, the press, records | clippings, documents, stacks |
+| `archive` | aged newsprint with faint columns, smooth | history, dates, the press, records | clippings, documents, stacks |
 | `geometric` | big flat shapes, diagonal split | comparisons, systems, two sides | `split`, two cards facing |
 | `grid` | clean graph grid | infographics, charts, timelines | `charts.py`, `timeline.py` |
 | `bleed` | none | a photo or illustration that speaks alone | `fullbleed`, `letterbox`, `split` |
@@ -384,6 +463,8 @@ hi = S.accent(s)              # the highlight that reads on this ground and suit
 - `panel_grid(s, images, t, starts, cols)`: a manga page or contact sheet, panels landing on their cues.
 - `letterbox(s, img, t, start)`: cinematic bars close in for a dramatic beat.
 - `rule_of_thirds('left'|'right')`: anchor points for asymmetric layouts.
+
+**Every ground is smooth.** All environments (paper, cream, archive, grid, geometric, charcoal, accent) and the background themes take only a faint cloud and a fine paper grain, never large mottling, foxing blotches or tide-mark stains: on screen they read as dents and dirty patches (the user's note on *Histoire des armes*, first on the dark and red pages, then on every colour). The identity's `mottle` setting no longer adds blotches. Vignettes are even darkenings toward the edges.
 
 **Planning:** `storyboard.py` now adds an **environment** column. It picks from each sentence's purpose, never repeats either of the two previous environments, keeps each within its share (`scenes.CAPS`), and gives dark or solid grounds only to short, strong beats. On the Berserk narration it used all ten environments across 54 sentences with no back-to-back repeat.
 
@@ -414,7 +495,7 @@ python SK/scripts/identity_board.py --all out/identity                          
 | Identity | Character | Grounds | Accents | Texture · images · type |
 |---|---|---|---|---|
 | `editorial` | Vox explainer | warm off-white #F3ECDF, ink #1E1C1A | terracotta #CD5830, teal #1F6F74, yellow marker #F2C14E | fibre paper · natural · Archivo Black + Fraunces |
-| `history_archive` | document from a drawer | parchment #E6D5B0, walnut #2A1D13 | oxblood #7E2219, brass #7A5C22, gold wash | foxing, burnt edge · sepia duotone · Playfair + Special Elite |
+| `history_archive` | document from a drawer | parchment #E6D5B0, walnut #2A1D13 | oxblood #7E2219, brass #7A5C22, gold wash | smooth parchment, fine specks · sepia duotone · Playfair + Special Elite |
 | `science_space` | deep space | chalk blue #E4E9F2, space navy #0A0F24 | violet #5B3FD0, cosmic blue, amber starlight #FFB547 | star field · cool · Archivo + Inter |
 | `manga_ink` | manuscript page | white #F6F4EE, pure black #0B0B0B | vermilion hanko #C42A1A, screentone grey | screentone · ink (B/W) · Archivo Black |
 | `crime` | case file | cold grey #DADDDF, manila #D9C59A, #101418 | dried crimson #8C1C1C, steel blue, tape yellow #F2C230 | photocopy toner · cold duotone · typewriter captions |
@@ -436,7 +517,7 @@ python SK/scripts/identity_board.py --all out/identity                          
   - `economics/crisis`.
   - `crime/historical`.
 - **Second subject:** its accent becomes the supporting colour.
-  - "The history of X" puts X's identity on archive paper, with foxing, sepia prints and an archive opening.
+  - "The history of X" puts X's identity on archive paper, with sepia prints and an archive opening.
   - "The history of computers" leads with `technology/retro`, not history.
 - **Region:** shifts supporting colours towards the place's visual culture. Japan: beni red and ai indigo. Maghreb: zellige green, Majorelle blue, saffron. Also Islamic world, China, Egypt, the classical world, India, Russia and others. For history, culture, editorial and philosophy it also sets the accent.
 - **Period:** changes the atmosphere. Antiquity: stone and bronze. Medieval: lapis and gold. World wars: khaki, olive, gunmetal, drained colour. Cold war: concrete. Contemporary: cleaner paper.
@@ -484,7 +565,9 @@ Moods are smoothed: grief and menace hold for two lines and aren't broken by a p
 
 ### 12. Background themes
 
-Every episode gets its own background, but every theme speaks the design language of the user's original editorial background: the same paper, flat textured terracotta + beige corner shapes, translucent diagonal bands, thin dark lines and arcs, breathing dot grids, an open centre. Only the shapes and their arrangement change with the subject. Do not invent a new visual style (dark grounds, heavy patterns) unless the user asks.
+**History films use `astrolabe`** (from the user's parchment reference): smooth aged parchment with an even dark vignette, a large engraved astrolabe dial rising from the bottom edge and turning very slowly, two smaller dials drifting in the top corners, faint Latin lettering. The engraving stays faint so the collage always reads. It is the default for the `history_archive` identity (`identities.DEFAULT_THEME`); approved on *Histoire des armes*.
+
+When the user gives a reference image for a background, match it (that wins over the rule below). Otherwise every episode gets its own background, but every theme speaks the design language of the user's original editorial background: the same paper, flat textured terracotta + beige corner shapes, translucent diagonal bands, thin dark lines and arcs, breathing dot grids, an open centre. Only the shapes and their arrangement change with the subject. Do not invent a new visual style (dark grounds, heavy patterns) unless the user asks.
 
 | Theme | Subject | Its own shapes |
 |---|---|---|
@@ -497,6 +580,7 @@ Every episode gets its own background, but every theme speaks the design languag
 | `album` | biography | tilted prints with tape, photo corners |
 | `deep_space` | space | indigo planet with orbits, small terracotta moon |
 | `ledger` | economics | bar blocks, line chart, ledger block |
+| `astrolabe` | history (from a user reference) | dark-vignetted parchment, a great engraved dial rising from the bottom edge that turns slowly, two corner dials drifting |
 
 **New theme:** add a `Theme(name, label, [elements], paper_colour, seed)` in `themes.py` from the element vocabulary (`shape`, `terra`, `hline`, `vline`, `dots`, `orbiter`, `tracer`, `diag`). Keep big shapes off the centre, take the colours from the episode palette, give every element its own drift period (20–45 s). Show the user a board of themes and a 15 s preview before using it.
 
@@ -532,11 +616,68 @@ Effects are generated in code (`sfx.py`) and synced automatically: every preset 
 - **Add audio to an already-rendered act** without re-rendering the picture: `vox.collect_events(act.frame, act.END)`, `sfx.mix_into(narration_wav, events, out_wav)`, then mux with `ffmpeg -c:v copy`.
 - **Sound must not contradict the story.** No flat-line tone when the patient survives, no gunshots for implied violence.
 
-### 14. QC before rendering
+### 14. Craft: what separates an edited film from a generated one
+
+Viewers forgive simple pictures; they leave when a film feels automatic. These are the tells, each seen on a real render, and the fix for each. `python SK/scripts/check_pacing.py` measures the ones that can be measured.
+
+**1. Text that repeats the voice.** The strongest tell. On the first cut of *Histoire des armes*, 64 of 65 shots carried a label, most of them the narrator's own words in capitals ("PRESTIGE · STATUT · BRAVOURE"). The viewer reads what they are hearing and stops looking at the image.
+- At least a quarter of the shots have **no text at all**: the image and the voice are enough.
+- On-screen text adds something the voice does not: a name spelled out, a date, a place, a term, a number, a correction. It never transcribes a list the narrator is reading.
+- One text element per shot, two at most (a headline and a caption). Three labels dropping one after another is a slide, not a shot.
+- Sentence case for statements and captions; capitals only for short headlines (one to three words) and stamps.
+- Type follows the language's own rules. French: a thin space before `? ! : ;`, « guillemets », the typographic apostrophe ’, accents on capitals (É, À), `IIᵉ` or "IIe siècle" set consistently. Arabic: checked by a native reader.
+
+**2. Everything moves, all the time, the same way.** A slow push on every single shot, every print dropping with the same spin, every reveal on the same 0.3 s ease.
+- One shot in four is **locked off**: no camera move, one element arriving, then stillness. Stillness is what makes the next move register.
+- Vary how things arrive within an act: a drop, then something already lying there, then a slide, then a cut straight to a full-bleed image with no entrance at all.
+- Break symmetry by hand: unequal rotations (−4°, +1.5°, −2°), uneven spacing, one print overlapping another, one element partly out of frame. Three cards evenly spaced in a row look machine-set.
+- Give staggers an irregular rhythm (0.0, 0.25, 0.7 s), not a constant step.
+
+**3. Effects as decoration.** A stamp on every date, a torn-paper special cut at every sentence.
+- Per film: at most three stamps, one `spin_in`, two `flip`s, two letterboxes. Special cuts (`pageturn`, `circle`, `shape`, `zoom`) are for act changes and real turns; four cuts in five are plain.
+- When in doubt, cut it. If removing an effect loses no meaning, it was decoration.
+
+**4. Rhythm with no shape.** Shots that all last five seconds.
+- Mix quick beats (2–3 s) with long holds (7–10 s) on the images that deserve them. No shot under 2 s. A shot over 10 s must change inside (a second image, a push to a detail).
+- Let the film breathe after a strong line: hold the image one beat past the last word before cutting. Ask the user for 0.5–1 s of silence between narration clips at act changes; never trim the pauses they recorded.
+- Build to the end: the last act is the simplest and slowest, and the final shot holds 3–5 s.
+
+**5. The same image again and again.** The same sword print nine times in a grid, the same photo in five shots.
+- An image appears at most twice in a film (a third time only as the planned callback). Need "many"? Show a real image that contains many (a hoard, a rack of swords, a relief of soldiers), not one print multiplied.
+- Never reuse an image as a stand-in for something else (a Deccan sword playing "a ceremonial sabre").
+
+**6. Images that look found, not chosen.**
+- Crop to the subject. Cut museum objects out of their glass case and wall (or crop tight) so the object, not the display, is the picture; a rectangle of grey case around a small sword wastes the frame.
+- Minimum quality: 1600 px on the long side for a print, 2400 px for a full-bleed plate. No watermarked or stock-site previews, no AI-generated "photos" of real things (the Pngtree drone was refused for both reasons).
+- **The image must be the thing named.** A reconnaissance drone is not "un drone armé"; a 19th-century cavalryman is not a pre-Islamic horseman. If only a near match exists, tell the user and let them choose.
+- **Caption what the image is** with `caption(s.hud, 'Lance VII, Schöningen, 1997', t, start, on_dark=)` (in `style.py`: small serif, sentence case, bottom-right by default, soft dark backing on photos, fades in with no sound): object, place, museum or date of the photograph, taken from its source page ("Lance VII, Schöningen, 1997", "Sabre de fabricant damascène, vers 1900"). These captions describe the image, so they may state facts the narration does not; everything else on screen still comes from the narration (rule 1). Captions are what make a film read as documentary rather than slideshow.
+- Mark generated drawings honestly: `caption(s.hud, 'Illustration', t, start, corner='bl')` (or "Reconstitution"), so a drawing is never mistaken for evidence.
+
+**7. Generated drawings that give themselves away.**
+- At most three or four per film, all in one style from one reference, used where no photograph can exist.
+- Check each one before accepting it: hands and fingers, the number of legs on animals, anachronisms (a curved sabre in the 6th century, stirrups, modern tack), repeated texture patterns, garbled lettering. Send it back with a one-line fix rather than hiding the fault with a crop.
+- Role lines and glosses are facts too: a name card's role ("Hoplologue") and a term card's definition must come from the narration, not from general knowledge.
+
+**8. Sound with no bed.** Voice and paper sounds over silence feel unfinished.
+- Ask the user for a music track they have the right to use (or its name in a library such as the YouTube Audio Library), calm and without vocals. Lay it in with `python SK/scripts/music.py out/full.mp4 music.mp3 out/full_music.mp4`: about 14 dB under the voice, ducked further while the narrator speaks, faded in and out. The picture is not re-rendered.
+- One change of music mood at most, at the film's turning point.
+- Measure the final file (`ffmpeg -i out/full.mp4 -af ebur128 -f null -`): integrated loudness between −17 and −15 LUFS, or remix.
+
+**9. No packaging.** A professional upload is more than the file.
+- **End screen:** ask whether the user wants one; if so hold the last frame 8–10 s with the lower two thirds clear for YouTube's end-screen elements.
+- **Chapters:** give the act start times as a ready-to-paste chapter list (first at 0:00), act titles written as short promises or questions, not labels.
+- **Thumbnail:** one subject from the film, one contrast, at most four words; offer to set the words in the film's own typeface over the user's image so the thumbnail matches the video. Check it at 160×90 px.
+- **Description:** two lines that state the question the film answers, then the chapters; credits below (`CREDITS.txt`), never on screen unless asked.
+
+**Run before every draft:** `check_empty.py`, then `check_pacing.py` (it also reads the act sources: more than three stamps, two flips, two letterboxes or one spin-in, special cuts on more than a quarter of the cuts, an image in more than three places, a print dropped in a loop, a kicker on the film's first shot, an act with real images and no `caption()`). Read its numbers aloud to yourself: the share of text-free shots, the spread of shot lengths, repeated environments. Fix the film, not the numbers.
+
+### 15. QC before rendering
 
 ```
 cd project && PYTHONPATH=SK/scripts:. python act1.py sheet out/act1_sheet.png 2 6 10 15 22
 ```
+
+**First, no empty screens:** `python SK/scripts/check_empty.py 1` (or no argument for every act). It flags every stretch of 0.75 s or more where a shot shows only its ground; fix them all before the contact sheet. A shot must have something on screen from its first frame: the print the sentence is about, a line or diagram that draws in, the typed sentence, a label. Never leave the viewer on a bare background waiting for the cue word. (On *Histoire des armes* it caught exactly the three gaps the user found: 0:19, 0:30–0:34 and 0:38–0:41.)
 
 **Look at the contact sheet.** Pick moments just after each reveal **and** moments mid-transition and mid-preset. Check for:
 
@@ -545,6 +686,8 @@ cd project && PYTHONPATH=SK/scripts:. python act1.py sheet out/act1_sheet.png 2 
 - marks (circles, stamps) still sitting on their words during camera moves;
 - a black edge during a zoom (the background must always cover the frame);
 - empty frames revealed by a wipe (use `ENTER` for elements present at the cut);
+- **text near the frame edge during a camera push**: a name card or headline placed near the right edge on `s.top` is pushed off-frame by `s.camera(1.0, 1.05, ...)`; keep 120 px of margin at the end of the move, or push toward the text;
+- **a word on screen before it is spoken**: every word, label and mark appears on its cue (`A.emphasis` now waits for its start unless `before=True`);
 - **text over a dark plate**: black type disappears on a zoomed plate; use `tag(...)` (red label, or `bg=CREAM, fg=INK`);
 - **missing glyphs**: Archivo Black has no `→` (it renders as a box); `÷`, `²`, `’` and `,` are fine. Write words instead of rare symbols;
 - **glows on cream**: a cream or white glow is invisible on the paper; use a glow in the accent colour;
@@ -555,32 +698,245 @@ cd project && PYTHONPATH=SK/scripts:. python act1.py sheet out/act1_sheet.png 2 
 - **invented names** (newspaper mastheads, signatures) must not be a real publication or person;
 - **after changing the engine**, render one frame from every existing act to prove nothing broke:
   `python -c "import importlib;[importlib.import_module(f'act{n}').frame(5.0) for n in range(1,7)]"`;
-- anything on screen the narration does not say.
+- **the same print twice in one frame**, or an image already used twice in the film (Craft 5);
+- **an image that is not what the narration names**, or a stand-in passing as the real thing (Craft 6);
+- **a caption or label in the wrong language convention** (missing accent on a capital, straight apostrophe, no space before `?` in French);
+- anything on screen the narration does not say, image captions excepted (Craft 6);
+- **marks on the right detail:** before ringing signs on a plate, grid a crop of it and check what each sign is (on the Narmer macehead the « birds » are the tadpoles, the forked stem is the lotus, the kneeling figure is Heh; the first rings were on the wrong signs);
+- **glyphs the faces lack:** logic and math symbols (∀ ∃ ∧ ∨ ∈ ⊂ ∅) are missing from the bundled fonts; use a system font that has them (FreeSerif) with a plain fallback;
+- **a negative number used as a seed** crashes numpy (BC years on a timeline): use `abs()`.
 
 Fix, re-check. Show the user sheets or a draft per act and get approval before moving on.
 
-### 15. Render: Claude renders the final, in this session
+### 16. Render: Claude renders the final, in this session
 
 ```
 cd project && python SK/scripts/render_all.py --acts 3 --draft   # review render of one act
 cd project && python SK/scripts/render_all.py                    # FINAL: CRF 12, slow, 320k AAC, all acts
 ```
 
-- **Run renders in the background** (Bash `run_in_background`) and wait for the completion notice; don't poll with sleep. Measured on 4 cores: a 40–48 s act drafts in 7–9 min; `--acts 5 6` renders two acts in parallel in about 9 min.
+- **Run renders in the background** (Bash `run_in_background`) and wait for the completion notice; don't poll with sleep. Background jobs may start in the repository root, not the project folder, so always set the project explicitly: `VOX_PROJECT=/abs/path/to/project python SK/scripts/render_all.py --acts 1 --draft` (without it the render fails with `act1.py` not found). Measured on 4 cores: a 40–60 s act drafts in 7–10 min alone; two acts in parallel (`--acts 1 2`) take about 21 min together, so render one act at a time while reviewing and batch only the final.
 - **Don't chain renders with a background waiting loop** (`while ! grep Done ...; do sleep; done; render`). On the Hawking film the waiter died silently at its time limit and two acts never rendered. Start the next render yourself when the completion notice arrives, or render several acts in one `render_all.py --acts ...` call.
 - **Before telling the user a render is running, check it is**: `ps aux | grep render_all` and look for the output file.
 - **Cost of the heavier tools** (4 cores): a held map view is about 16 ms because frames are cached, but a zooming map is about 0.6 s a frame, so keep map zooms to 1.5–2.5 s. Transitions add about 0.3 s per frame while they run. Plan longer renders for map-heavy acts.
 - **Demo reels without narration:** `vox.collect_events(frame, END, step=0.25)` then `sfx.build_track(events, END, None, level_db=-9)`, and mux with `ffmpeg -c:v copy`. Without a voice to duck under, −9 dB keeps the effects audible.
 - **Draft of the whole film:** `out/acts.txt` lists the act files; `ffmpeg -f concat -safe 0 -i out/acts.txt -c copy out/full_draft.mp4` joins them losslessly. An act whose audio was remixed separately (e.g. `act1_sfx.mp4`) can be copied over its act file first.
-- **Act drafts:** after each act is approved on its contact sheet, render a `--draft` and send it with `SendUserFile`.
-- **Final:** all acts, CRF 12, joined losslessly into `out/full.mp4`, narration mastered to −16 LUFS. Check the duration with ffprobe, spot-check frames, then send it.
+- **Act drafts, one at a time, and hold:** render one act (`--acts N --draft`), check it (duration, loudness, a few frames), send it, and **render nothing else until the user approves it** (the user's rule on *Les très grands nombres*: « hold the rendering till I approve »). Send the intro (act 0) and act 1 together, as they play. Before each act, audit its images with the user (a table: image, the line it illustrates, keep or replace) and only then render.
+- **Stopping `render_all.py` kills the act it is rendering mid-file** (act 1 came out 10 s long): stop only the scheduler and the acts not yet wanted, or re-render the interrupted act from scratch (`rm -rf out/_work_actN out/actN.mp4`).
+- **Re-render the intro when act 1's first frame changes:** the intro's exit reveals act 1's first frame, so act0.mp4 keeps the old image (the user spotted the replaced Wikimedia miniature still there).
+- **Final:** all acts, CRF 12, joined losslessly into `out/full.mp4`, narration mastered to −16 LUFS. Check the duration with ffprobe, measure the loudness of the joined file (`-af ebur128`; −17 to −15 LUFS, the first final of *Histoire des armes* came out at −17.1), spot-check frames, then send it. If the user supplied music, run `music.py` on the joined file and send that version.
 - **Files over 100 MB** stay out of git. Send them directly.
+- **One act at a time for long acts:** two acts rendered in parallel ran out of memory and killed the 86 s act 5 on *L'histoire de GTA*; use `--parallel 1` for the final (85 min for 6½ minutes of film at CRF 12).
+- **The upload limit for sending a file to the user is 400 MiB.** A 6½-minute final at CRF 12 is about 410 MB: send a copy re-encoded at CRF 15 (`-c:v libx264 -preset slow -crf 15 -c:a copy`, ≈ 330 MB, no visible difference) and keep the CRF 12 master in `out/`.
+- **Preview one scene with its voice** instead of re-rendering an act: render frames of `frame(t)` for the scene's time range and mux the clip's wav (`ffmpeg -f rawvideo ... -ss T0 -t D -i audio/N.wav`). Takes 1–2 minutes; sound effects are missing, say so.
+
+### 17. Channel branding and calls to action
+
+The channel stays recognisable in every film; each film keeps its own identity. `brand.py` holds the system, `brand/brand.json` the channel's settings, and each video overrides any key in `episode.json` under `"brand"`.
+
+**The logo (AX Lab).** `brand/logo.svg` is the transparent wordmark (orange #F55200 « AX », cream #F6F1EA « Lab »), `brand/logo_tile.svg` the official square on #2B2A2A; both were vectorised from the official image (`brand/source/`) by tracing each flat colour with potrace from a 4× mask, not redrawn: rendered back at source size they match it to 0.035/255 mean difference. The plate behind the wordmark on grounds where « Lab » would not read is the tile's own #2B2A2A (`logo.plate_color`), so the logo then appears exactly as its official tile. The official file is used as supplied: rendered by cairosvg at the exact pixel size of each use (sharp at any size, transparency and proportions kept), never redrawn, recoloured or distorted. Official variants for dark or light grounds go in `logo.on_dark` / `logo.on_light`; without them a soft paper plate sits behind the logo wherever logo and ground are too close in tone. **Until `brand/logo.svg` exists, real renders draw no branding at all**: a placeholder can never reach a film (the demos alone show `brand/placeholder.svg`, marked LOGO).
+
+| Element | Function | Use |
+|---|---|---|
+| Watermark | drawn by `overlay()` | small (112 px), top-right, 62 % opacity; `from: after_intro` (default) holds the corner from the film's first frame, where the intro's logo glides into it (`after_hook` waited for act 1 to end and left the corner empty: the user noticed); hidden on `bleed`, `accent` and `charcoal` shots and while a CTA is up; fades only where its visibility changes |
+| Logo reveal | `reveal(layer, cx, cy, width, t, start, style=)` | `mask` (a clean wipe behind a moving edge), `scale` (0.94 → 1 settle), `assemble` (four fine rules close in); optional `hold` then a gentle exit |
+| Signature | `signature(layer, x, y, t, start)` | the brand's mark: a fine rule that draws, a small square at its end; under the logo, under the subscribe message |
+| Subscribe | `cta_subscribe(...)` | logo, channel name if set, a quiet button pressed once (it turns to « Abonné » with a drawn tick), a bell that rings twice |
+| Like | `cta_like(...)` | an outlined thumb that fills with the accent once, one short line that fits any video (« Un j’aime aide la chaîne »); never a line about « this story », and no story element on the thumb unless the user asks (both were rejected) |
+| Comment | `cta_comment(..., question=)` | a speech-bubble card with the video's own question, revealed line by line |
+| Share | `cta_share(...)` | three nodes whose lines draw out; one short line |
+| Next video | `cta_next(layer, box, ...)` | the thumbnail (or a quiet placeholder), a frame drawn around it, « À voir ensuite », the title |
+| Outro | `outro_scene(t, D)` | the end screen, as a Shot |
+
+**CTA style `marker` (channel default, `brand_cta.py`).** The CTAs speak the intro's and the film's language rather than a platform's: the subscribe button is drawn by pen and coloured in by marker in the channel's orange (#F55200, `colors.cta`), and at the press the hatching closes into solid colour, the button dips, the first two notes of the sting sound (`brand/sting_tap.wav`), « Abonné » appears and its tick is drawn by pen, the bell rings twice; it arrives as a paper tab sliding in from the frame's edge and leaves the same way. The like card is a clipping dropped and taped on the desk, its thumb drawn and coloured in; `cta.like.motif` (a small RGBA image in `episode.json`) lets one element of the film's own story drop onto the thumb (the grain of wheat in *Les très grands nombres*). Words are few and set apart: the reason in the serif, the verb in small caps in the channel orange. Each mid-film card goes in the frame's quietest corner (`quiet_corner`: fine detail and anything that differs from the plain ground, measured on the actual frame) and lives from the start of the narration's pause to its next natural pause (2.4–3.5 s, `min_dur` / `max_dur`). In the outro the question is written by pen, word by word, on a pinned note; then the logo glides from the top into the subscribe circle; the message is the verb in orange over the reason. `brand.write_pinned_comment()` writes `out/pinned_comment.txt` (the same question) to pin under the video. `cta.style: "paper"` keeps the earlier cards.
+
+**Placement is read from the narration** (`plan()`, printed by `python SK/scripts/brand.py`): nothing during act 1 (the hook plays clean); a mid-film CTA (the like card by default) only in a real pause of the narration inside 38–72 % of the film, never within 6 s of an act opening and never in the last act; the subscribe CTA and the comment question in the outro, after the narration has ended. Explicit times in the config (`"at": 212.5`) win. Different films get different schedules; none is forced.
+
+**The comment question is written per video**, specific and connected to the subject (`brand.cta.comment.question`), in the video's language: « Et vous, jusqu’où arrivez-vous à compter avant de penser simplement « beaucoup » ? » for *Les très grands nombres*. Without one, a question shaped by the identity is used, then the generic one. All CTA texts are in `brand.json` `"text"` per language (fr, en, ar); Arabic is checked by a native reader.
+
+**The intro** plays before the narration, as `act0.py` in the project (`SHOTS, END, CLIPS = brand.intro_act()`; `render_all.py` renders it first and joins it before act 1; a segment with no clips gets silence). `intro.style`:
+- `color_in` (default, `brand_intro.py`, 5 s): on the logo's own #2B2A2A with fine grain, a soft vignette and a barely-there drift, a pen travels each contour of the SVG's own paths with an ink dot leading it (a tick as each starts); tapered marker strokes with their own pressure, denser where they overlap, colour « AX » then « Lab »; on the sting's chord (2.86 s) the hatching closes into the exact official logo, it settles 0.985 → 1 and one soft light sweep crosses it; the signature draws under it in the logo's orange; the camera pushes 1.00 → 1.04 and settles on the resolve. Exit (`intro.exit`, channel default `glide`): `tear`, a torn-paper wipe into the film's first frame, or `glide`, the logo glides to the watermark's corner and size over that frame (its dark plate fading in on light grounds), then fades. `act0.py` passes act 1's first frame (`act1.frame(0.05)`). Stroke spacing, width and angle are in `brand.json` `intro`.
+- `card`: « Une histoire présentée par », the official tile, a rule drawing down and the video's title (`episode.json` `title`) sliding out from behind it.
+
+**The channel's sonic signature.** `brand/sting.wav` (4.6 s) and `brand/sting_short.wav` (2.6 s), composed in code by `brand.compose_sting()` (no samples, no rights) and normalised to −18 LUFS: under the intro a pad breathes in while the outlines are traced, a felt-piano motif rises D–F♯–A–D as « AX » is coloured, answers E–A–C♯ as « Lab » is coloured, and a D major add9 chord blooms with a low D and a glass bell when the logo resolves. The short version (the answer and the bloom) plays under the outro's logo reveal, so every film opens and closes on the same motif. They are mixed at full level (`music.intro_gain`, `outro_gain`); `music.py` starts the film's music bed after the intro (`--start`, default the intro's length when the project has `act0.py`). Regenerate after changing the motif: `python SK/scripts/brand.py --sting`.
+
+**The outro** (8–12 s, default 10) is appended to the last act after the narration:
+```
+SHOTS += [(cue.total + 0.4, brand.outro_scene)]
+END = cue.total + 0.4 + brand.outro_seconds()
+```
+It takes the video's ground (`outro.env`, default the identity's paper) and palette; only the logo, signature and type are the channel's. Layouts adapt to the recommendations available: `split` (two slots stacked right, logo and messages left), `feature` (one large slot), `centered` (no slots). The slots are 16:9 at about a third of the frame, the size YouTube's video elements take; the subscribe element gets a circle with the logo; nothing essential sits inside a slot, the circle, or the bottom tenth (player controls). `brand.write_endscreen()` writes `out/endscreen.json` with every rectangle in pixels and percent, to place the elements in YouTube Studio exactly over them.
+
+**Sound and voice.** CTA sounds are the engine's own (`tick` on the press, `pop` on cards, `reveal`, `pencil` on slot frames), at 60 % of their usual level; `"sounds": {"enabled": false}` turns them off. No CTA is ever spoken unless a recorded line is configured (`"cta": {"voice": {"like": "audio/cta_like.wav", "outro": "audio/cta_outro.wav"}}`); a voiced mid-film CTA is only placed in a pause long enough to hold the whole line, so it never talks over the narration.
+
+**Demo:** `python SK/examples/demo_brand.py out/brand [--reel]` renders the watermark on a frame of the film, the three reveals, the subscribe CTA, the comment/like/share cards, the three outro layouts on three grounds, and with `--reel` a 30 s reel with its sounds.
+
+### 18. Remotion: the React engine, called through its own skills
+
+The Python engine stays the main pipeline (identity, scenes, presets, sound, checks, renders).
+Remotion is an optional second engine for an act or a scene the user wants rebuilt in React:
+spring physics, `TransitionSeries` cuts, SVG strokes, Studio preview. Its official agent skills
+are installed in the repo (`.claude/skills/remotion-*`).
+
+**When to call it:** only when the user asks for Remotion, or approves a Remotion version of a
+scene after comparing it with the Python one. Never switch a whole film without asking.
+
+**How:**
+1. **Load the skills first:** `Skill remotion-best-practices` (the router), then `remotion-markup`
+   before writing React and `remotion-render` before rendering. Follow them: animations driven by
+   `useCurrentFrame()` / `interpolate()` / `spring()` (never CSS transitions), `staticFile()` for
+   assets, `@remotion/fonts` `loadFont()` for the film's typefaces, `<Audio>` from `@remotion/media`.
+2. **Scaffold once per project:** `npx create-video@latest --yes --blank --no-tailwind remotion`
+   in the project folder, then `npx remotion add @remotion/transitions @remotion/fonts @remotion/media`.
+   `node_modules` stays out of git.
+3. **Export the act's material from the Python engine**, so both engines share it:
+   `python SK/scripts/remotion_export.py N remotion/public/aN --film out/final/film.mp4`
+   writes every ground of the identity, the fonts, the logo, the act's soundtrack cut from the
+   finished film (voice, effects and music as approved; without `--film`, the narration alone),
+   the word timing and the palette. Act-specific images (drawings, prints, the board) are saved
+   by the act's own code (`act1.PAINT_CARD.save(...)`).
+4. **Cue on words** with `templates/remotion/cues.ts` (copy it to `src/`):
+   `const cue = makeCue(words); Math.round(cue(1, 'demande') * fps)`. Same matching as the
+   Python `cue()` (accents folded, nth occurrence, elisions by the second token).
+5. **Keep the act's timing exact:** in a `TransitionSeries`, give every scene except the last a
+   duration of (its shot length + the transition's frames), so each cut still lands on its word
+   and the act keeps its length; the composition's duration is `Math.round(cue.end * fps)`.
+6. **Render with the machine's Chromium:**
+   `npx remotion render <Id> out.mp4 --browser-executable=/opt/pw-browsers/chromium --crf=16`
+   (stills: `npx remotion still <Id> f.png --frame=N --browser-executable=...` for the contact
+   sheet). Check duration and loudness as for any act, send it beside the Python version, and let
+   the user choose.
+7. **Licence:** Remotion is free for individuals and companies of up to 3 people; above that a
+   company licence is needed (`Skill remotion-license`). Say so the first time.
+
+**What Remotion does not have out of the box** (rebuild it when the user wants the paper feel):
+torn-paper cuts (a custom presentation that masks with a jagged edge), paper shadows that grow
+with the lift, pen strokes with tremor (SVG paths with a seeded wobble). Worked example:
+`videos/grands-nombres/remotion/src/Act1.tsx` (act 1 of *Les très grands nombres*).
+
+### 19. The infinite canvas: one board drawn by one pen
+
+Built on *L'histoire du sel* (4:51, 5 acts, 13 clips), entirely from the user's notes, then used for *L'histoire de l'épée* (4:34, `videos/histoire-epee/`) and *La traite atlantique* (5:50, 6 acts, 14 clips, `videos/traite-atlantique/`). Use it when the user asks for a "board", "infinite canvas", "whiteboard" or "drawn" film.
+
+**Default since *La traite atlantique*: the directed camera.** Copy `examples/himiko_board.py` (as `board.py`), `himiko_plates.py` (as `plates.py`), `traite_ta.py` (as `ta.py`) and, for a coloured film, `himiko_marker.py` (as `marker.py`) into the project (the himiko files are the traite engine with the additions of section 21; `traite_board.py` and `traite_plates.py` stay as the previous version) and build every act like `examples/traite_act1_directed.py`: positions placed by hand as one composed spread per act (`BD.LAYOUT.update(POS)`), and a `BD.Camera(KEYS)` with one move per sentence passed as `Board(cam=...)` (« A directed camera » below). Do **not** use the stop-to-stop travel (each drawing in its own view, the camera hopping from one to the next with a push) unless the user asks for it: the user called it the « static old animation ». `sel_board.py` and `sel_plates.py` are the original engine, kept for reference only.
+
+Besides the directed camera (`Camera`, `Entry.depth`), the engine (`traite_board.py`, `traite_plates.py`, `traite_ta.py`) adds the slow push from landing (`PUSH`, `NOLOCK`), a push into a detail (`Entry.zoomin`), per-act colour grading (`Board(mood=...)`), fixed framings (`keep_at`), per-entry travel time (`fixed_pan`), text helpers placed by meaning (`side`, `over`, `big`, `under`), one-pen chaining that never writes before the word (`chainer`), and the red storybook mode (section 20). `traite_act4.py` is a full act built with them.
+
+**The look**
+- **One drawing style for the whole film**, generated in ChatGPT from one reference: a black ink sketch, one subject per image, on plain white (`examples/sel_PROMPTS.md`, reference `sel_style_reference.png`). Approve G01 alone first, then attach G01 to every later prompt. Check each drawing for period errors (fleurs-de-lis on a British crown, hard hats in 1900, a modern bulldozer) and send a one-line fix.
+- **Lines only, no fill.** The white of the drawing becomes transparent; the ink sits on the parchment (`cutout.ink_image(..., backed=False)`). The user rejected a white fill they had not asked for.
+- **Maps are drawn in code** from the bundled Natural Earth data (`sel_make_maps.py`): whole outlines only (a cropped coast reads as "not finished"; a close-up gets a frame, like an atlas inset). Place names are not in the image: the pen writes them.
+
+**The pen**
+- **One pen, one place at a time.** The ink is thinned to centre lines, the pen follows one line to its end, lifts, and goes to the nearest unfinished line (`plates._order`). Drawing several places at once was refused.
+- **Words are handwritten by the same pen, left to right, letter by letter** (`board.write`, `_order(..., write=True)`). Never a typed word appearing.
+- **The scratch sound follows the pen exactly**: a 10 ms on/off gate built from the pen-down spans, silent while the pen lifts. Mix it far under the voice (stem about −37 LUFS; the user said "too loud" twice before that).
+- An intro that borrows act 1's first frame must not keep act 1's sound events (save and restore `style.EVENTS`).
+
+**The camera and the board**
+- **No cuts.** The camera travels across one parchment board with a faint drafting grid that moves with it; each drawing has a fixed place (`LAYOUT`), so earlier drawings stay where they were drawn.
+- **Layout: show the user options as whole-board previews** (`layout_options.py` in the project) and let them choose. On this film: a compact random walk (each next drawing a neighbour, any direction), then spread ×1.4 ("too compact").
+- **One drawing per view, at full size** (about 1,300 px wide). Two or three drawings framed together "look small" and "too many in one scene". When a sentence is too quick for its own view, leave that drawing out rather than squeeze it.
+- **The camera sets off on the sentence's first word and lands about 1.2 s after it**; each drawing then has at least 1.4 s of pen. Measure every view's time on screen before rendering and fix the ones under 2 s.
+- **A gentle push while the pen draws** (5 %), so text beside the drawing stays in frame.
+- **The ending**: a short hold (about 1.5 s) on the last drawing after the last word, then the outro. *L'histoire de l'épée*: « the zoom at the end has no meaning and it was too long » (a 3 s move in plus a 3 s hold were cut); a move at the end must show something new, or there is none.
+- **Every act opens at rest** on the previous act's last drawing; the travel starts on screen and the pen starts only once the camera has landed (`board.py` forces `arrive >= pan + 0.1` for an act's first drawing). Starting an act mid-travel made the first drawing « slide into the frame ».
+- **Drawings that are cut leave holes in the layout.** When a clip is removed after the layout is fixed, regenerate the layout without its drawings, or the camera glides over empty parchment.
+
+**Marks and words**
+- **Only the most important words**: a place, a date, a term, a formula the narration names (here: Parc national Olympic, NaCl, Na, Cl, il y a ~11 000 ans, Chine, Hallstatt, the taste words, ?, Sahara, salaire, au-dessus du sel / en dessous, 1930, Dandi, production / prix, 1911). Everything else was cut as too much.
+- **Words go around the drawn part, never on it**: position them against the ink's own bounding box, not the image's (`frac='ink'`), and give each drawing a canvas larger than the screen (`CW, CH`) so a word beside a wide drawing is not clipped.
+- **Pen marks only where they explain**: a dashed route for a journey, a dashed divide (the banquet table), a curved tapered arrow for a cause. No circles or highlights for decoration. **Never an arrow from one drawing to another** when each drawing has its own view: it gets cut off.
+- A chart is used only when the narration states a trend (production up, price down), drawn as two hand curves with no numbers.
+
+**What *La traite atlantique* changed** (the user's notes, Nov 2026; these override the list below where they disagree):
+- **On-screen words carry the information, not labels.** « You're putting on the screen texts that are not that important, and you're ignoring the important texts. » Show the dates, numbers, names and claims the narration states (« fin XVe – milieu XIXe siècle », « + de 10 millions d'Africains », « 3 continents », « armes, rhum » / « captifs »), never a caption naming what the drawing already shows. Place each by meaning with `side`, `over`, `big` (the key number) or `under` from `traite_ta.py`.
+- **Layout: offer options and expect a free walk.** The timeline row layout was rejected (« I don't like how the scenes are arranged »); of the previews from `traite_layout_options.py` the user chose D, a free walk, spread ×1.6, with larger framing (`ZOOM = 0.90`). Show the options before the first act.
+- **No pull-backs.** « After act 1 there is a zoom out. Delete that. » Do not add a pull-back over the board unless the user asks.
+- **No pen marks** (rings, underlines, ticks around the drawings): « No need for pen marks. » Keep only the motif (the dashed route) and the words.
+- **A very slow zoom in on every view, starting the moment the camera lands**, not when the pen finishes: linear from landing to the next travel, 8 % (`PUSH = 0.08`, `NOLOCK = 1`, no view locked off). The user approved it from a 15 s sample before it went into the film.
+- **A per-act mood**: a light grade on the whole board (brightness, warmth, saturation) that cools and darkens for the crossing and the losses and lifts slightly at the end (`Board(mood=[(t, (b, w, s))])`).
+- **Close the loop**: the last drawing (free hands, G44) is placed beside the first (bound hands, G01) and the camera ends framing both (`keep_at`).
+- **Quick hops** (`fixed_pan = 0.9`) when a sentence names several things in a row, so each view's words still finish before the camera leaves.
+- **Merged regions on maps when the user asks**: Morocco was drawn with Western Sahara inside one outline at the user's request (`tools/make_maps.py`, M06). Ask, do not decide.
+
+**A directed camera (« infinite canvas documentary »), the default** — the user's brief after *La traite atlantique*: the pen still reveals every drawing, but the camera explores the board like a large illustrated book, with varied compositions and moves that tell the story. Worked example: `examples/traite_act1_directed.py` (act 1, 34.5 s), engine `examples/traite_board.py` (`Camera`, `Entry.depth`).
+- **Compose the act as one spread**, not one drawing per stop: set positions by hand (`BD.LAYOUT.update(POS)`) with varied sizes (the hook large, a globe small and far off, a large map with a small ship on its ocean, a ledger with plants in the foreground), close enough that each travel crosses drawings, not empty parchment. Enlarge the drawing canvas for big pieces (`BD.CW, BD.CH`).
+- **One camera move per sentence, each with a reason**, written as keys `(t, x, y, zoom, mode)` on the narration's words (`BD.Camera(KEYS)`, passed as `Board(cam=...)`): `'go'` is a travel eased in and out that comes to rest, `'drift'` a slow linear push, pull or pan while the narrator speaks. On act 1: one slow pull back from the hands to the world (« à travers le monde »), go to the globe then push, go to the map then push while the triangle and the number appear, pan west with the caravel (« aux Amériques »), one pull back over everything drawn (« ces répercussions »), go down to the ledger then pan across it.
+- **Rejected: a smooth curve through many keys, rotation, and zooming in then out.** The first version ran a Catmull-Rom curve through 20 keys with small rotations and a dive into the globe: « Camera movement is too random, and it's zooming in and out… It's not following or giving a story. It's just shaking. » A curve overshoots between keys; keep to straight eased moves, one direction of travel across the act, and at most one change of zoom direction per sentence.
+- **Parallax only for a foreground object** (`Entry.depth = 1.10`, plants beside the ledger); everything the camera centres on stays at depth 1.
+- Borrowed drawings from later acts (the caravel, the cane) must then be removed from those acts.
+
+**The next board film: the improvements to make from the start** (the user's choice after *L'histoire de l'épée*, 4:34, 5 acts, `videos/histoire-epee/`). Plan these in the storyboard, show a preview of each before rendering:
+
+1. **The layout tells the story.** Not a random walk: the board is a **timeline**, the camera always moving forward in time (left to right, a new row per era or per act), so every travel means "later". The last act gets its own row or region, so the ending feels like another world. Generate the layout from the act and era of each drawing (`tools/make_layout.py`), and regenerate it if a clip is cut.
+2. **Two or three short pull-backs over the whole board** at the film's turns (end of the first part, the turning point, the end): 2 s each, enough to see the history stacked up; never a long zoom.
+3. **One visual motif is the spine of the film**, introduced in act 1 and transformed in every act (on *L'histoire de l'épée*: the dashed distance line between the one who strikes and the one who is struck, short at arm's length, longer with the rifle and the gun, leaving the frame with the drone, ending on no one with the machine). Plan where it appears in each act before writing the prompts, and leave empty space in those drawings for it ("in the left half of the picture, the right half left empty"). The `distance()` extra in `videos/histoire-epee/act4.py` draws a mark inside a drawing's own canvas, so it moves with the drawing; it must end inside that drawing's view, never in a neighbour's.
+4. **One accent ink, for the motif only**: the identity's accent (oxblood in history) for the motif's marks and the key « ? », everything else in the brown ink. One colour on brown makes the motif impossible to miss.
+5. **Vary the pen's rhythm**: simple objects drawn in about 1 s, key images (the hook, the turn, the last drawing) in 5-6 s; not every drawing in the same 3 s (`Entry(max_dur=)`, `dur`).
+6. **Two drawings on one view only where the narration compares them** (spear and stag, rifle and drone), with a pen mark between them inside that view; otherwise one drawing per view.
+7. **Lock the camera off on one drawing in three**: no push, the pen as the only movement.
+8. **Write the hook and the last drawing first and best**: the opening drawing is a tight, dramatic composition (a face, a gesture), and the last drawing visibly answers it (on the same view as the motif's first appearance, or side by side with it).
+9. **The motif has its own sound**: a slightly different scratch for the dashed line, a soft tap per dash, a low tone when it leaves the frame; still far under the voice.
+
+### 20. The red storybook style: colour illustrations on a red board
+
+Started on *La traite atlantique* (act 1 rebuilt, Nov 2026) from the user's master prompt and the Neanderthal reference (`examples/storybook_PROMPTS.md`, `storybook_style_reference.png`). It keeps the infinite-canvas engine of section 19 (one board, camera travels, words on their spoken word); only the board, the drawings and their entrance change. Switch it on with `VOX_BOARD=red` on every command (`traite_board.py`, `traite_plates.py`, `traite_ta.py` read it), so the parchment version of the same film still renders.
+
+**The board**
+- **Red distressed screen-print paper, drawn in code** (`storybook_red_board.py`), matched to the user's reference by measurement: red channel mean about 142 (1 % 103, 99 % 185-193), green and blue near zero, and the fine-detail level (mean neighbour difference about 8-9) within 10 % of the reference. It is built from tens of thousands of short brush strokes (mostly horizontal), sparse pale scratches with a wobble, flat patches through `tanh` (not cloudy noise), and a darker ragged border with pale flecks along each side. Blurred value noise looked like cloth and smoke, and ridge noise drew loops: both were rejected by eye.
+- **On the moving board it is a seamless tile** (`--tile`, 3000 px): blend the texture with itself shifted by half, **one axis at a time** (a 2D product weight leaves a seam along the centre lines), keeping only the deviations from the mean, so neither brightness nor contrast changes where the copies meet. Never mirror the tile: the mirror line shows.
+- **Ivory words and motif** (238, 226, 200) on red; the old dark-brown ink is unreadable there.
+
+**The illustrations**
+- **Flat colour on transparency, one subject per image**, from the master prompt. Put them in `assets/red/G01.png` …: in red mode a drawing found there replaces the ink one and is shown as painted, transparency kept (`plates.Drawing.colour`).
+- **Old ink drawings can stand in** on the red board: in red mode their lines turn near-black (14, 8, 6) with denser alpha, which reads clearly (the user's first test before the new drawings came).
+- **People of African descent keep dark brown skin**, whatever the master prompt says about pale parchment faces (rule 31). Say so to the user when giving the prompts.
+
+**The entrance: not the pen.** Drawing a colour illustration along its shape with the pen order « is not working for these illustrations » (the user). Show a short reel of entrances on one illustration first (`storybook_anim_test.py`, 4 s each) and let the user choose:
+1. **Cut-out drop**: lands like paper, shrinking 18 % with a few degrees of turn, its shadow tightening.
+2. **Screen-print passes**: dark key, mid tones, light colour, each layer sliding in slightly off register (the most faithful to the master prompt).
+3. **Grain dissolve**: the colour soaks in through the paper grain, top to bottom (the quietest; suits grave moments).
+4. **Pop-up puppet**: folds up from its base, then sways (playful; avoid on grave subjects).
+The slow push from landing (section 19) keeps every view alive after the entrance.
+
+### 21. Board additions from *Himiko*: the illustrator's pen, light paper, a colour motif, felt-tip marker
+
+Built on *Himiko, la reine chamane du Japon* (French, 22 clips, Nov 2026, `videos/himiko/`), all from the user's notes. Engine: `examples/himiko_board.py`, `himiko_plates.py`, `himiko_marker.py`; model act `himiko_act4.py`.
+
+**The pen draws like an illustrator, not a gap filler** (`plates._order_artist`, on by default, `VOX_PEN=centre` for the old order). The user: « the drawing effect is not happening realistically, it's just filling gaps. » The new order:
+1. **Silhouettes first**: the ink is closed (binary closing, 5 iterations), the outer contours are traced with `find_contours`, and the ink within 3 px of a contour takes the contour's time;
+2. **then the long lines** (skeleton strokes of 24 px or more: folds, features) at full speed, nearest free end first (`_greedy`, a cKDTree);
+3. **then the hatching** (short strokes) 2.2× faster.
+Show it as a side-by-side preview (old order left, new right, `pen_compare`) before re-rendering. The order is cached in `out/_drawon/*_art.npz`; delete a drawing's cache files when its image is replaced. Known limit: dense buildings (fences, posts) still appear in pieces during the second pass.
+
+**Light parchment for contrast** (`VOX_PAPER_LIGHT`, 0 = the identity's parchment, 1 = warm white): the user found the drawings « not contrasted enough » on the history parchment; from samples A–D they chose B (0.45): the paper blended toward (251, 248, 241), the grid weakened by 1 − 0.45 k, the vignette by 1 − 0.5 k. Always show samples first.
+
+**One colour motif in the accent ink**: the sun of the « Fille du Soleil » (`board.sun(fx, fy, r, at, dur)`), drawn ray by ray in oxblood on its spoken word, over the drawing (in a mirror, above the palace, above the queen). The prompts leave the space empty: « leave the sky above … completely empty: the sun will be added there later », and « never draw the sun ».
+
+**The pen's scratch is 8 dB quieter** than in the traite engine (`_norm(..., 0.22 * 10 ** (-8 / 20))`): « the drawing sound is too loud ».
+
+**Felt-tip marker colouring, laid in code** (`himiko_marker.py`). The user's brief: broad chisel-tip strokes, visible parallel nib streaks, overlapping strokes and uneven coverage, colouring outside the lines, black outlines kept, « as though a real person coloured a printed colouring-book illustration ». They asked for it to be done in code rather than by re-generating each image in ChatGPT, which also keeps the colour aligned with the pen's lines.
+- **Colours are chosen per drawing by looking at it**: render the drawing with a 0.05 grid (`examples/himiko_marker_tools.py grid`), then write `SEEDS[code] = [(fx, fy, ink), ...]`, one or more points per part (robe, skin, hair, mirror, thatch…). A watershed over the ink spreads each seed to the black lines (`_regions`). `'none'` leaves a region as bare paper (the bare hill, the shamans' white ritual robes, the empty corners of a close-up). Check the region map (`himiko_marker_tools.py regions`: every region in its ink, seeds as red dots) whenever colour leaks; leaks come from a seed missing in a region, or a seed on the wrong side of a line.
+- **One marker set for the whole film** (`INKS`): earthy for the period (hemp, linen, skin, hair, indigo, straw, wood, ochre, bronze, pine, moss, stone, sea…) and **no red**, so the red motif stays the only red. Keep the same colours for the same people across acts (Himiko: hemp robe and indigo sash; her brother and the official: indigo; the Chinese: ochre-gold, so the outsiders read at a glance).
+- **Strokes**: per colour, one hand angle (22–48°), parallel bands across the region at irregular spacing (0.58–0.86 of the width), back and forth; each overshoots its region by 2–8 px, sometimes 12–26 px; rounded-square nib ends, a blot where the nib lands, drier at the lift, darker where strokes overlap (density adds in optical-density space), fibre streaks along the stroke. **Width: the user chose C, 48 px at scale 1** (`WIDTH`) from four widths shown side by side on one drawing; before an act, send `himiko_marker_tools.py sheet` (every drawing fully coloured) (A 24, B 36, C 48, D 64).
+- **One thing, one colour.** « You're using many colours for one thing, like the rock and the tree. » A broad stroke crossing a narrow region spilled into its neighbours; every stroke is now clipped to its own region (grown 5 px, softened) or the bare paper, so overspill goes onto the paper only, never into another colour. Give every part of an object the same ink, put a seed in every enclosed part (a sleeve, a shaded side of a rock), and re-seed a drawing whenever its image is replaced (G41's seeds still pointed at the old palace).
+- **Nothing left uncoloured, and no element in another's colour.** « Some objects and characters are not finished colouring », then « sometimes you confuse two elements and colour the second with the first one's colour. » Filling every unseeded part with its nearest colour fixed the first and caused the second (stairs painted like the people on them, smoke like the fire, a white under-robe like the ochre over it, the land like the huts). Now only thin gaps (≤ `FILL_GAP`, 9 px: along a line, between hatching) take the neighbouring colour; **every figure, object and surface gets its own seed**, or a `'none'` seed to stay bare paper (water, open ground, smoke, the sky, a gap between figures). Before every render, run `himiko_marker_tools.py audit` on the act's drawings: any part striped magenta has no seed; seed it and run the audit again until no figure is striped. Show the user a `compare` sheet (before / after) for colour fixes, not a render.
+- **Light markers only.** « Don't use colours that could cover the drawing lines, like the blue one. » Every ink is lightened toward the paper until its luminance is at least 188 (`LIGHT_MIN`, `VOX_MARKER_LIGHT`; indigo becomes a pale grey-blue), and overlaps are capped 14 below that, so the black lines, faces and hatching always read through the colour.
+- **The nib follows the size of the thing.** « Change the size of the brush depending on the size of the object or character. » Each colour is split into parts along the bold contours (hatching ignored, `binary_opening` of the ink), every pixel goes to its nearest part, and each part gets a nib of 0.75 × its thickness (92nd percentile of the distance transform × 2), between 0.3 × `WIDTH` and `WIDTH`: the broad chisel on a robe or a hill, a fine tip on a child, a face or a hand; overspill scales with it.
+- **Animation**: after the pen has drawn the lines, the marker colours the drawing stroke by stroke in about 2.2 s, one marker at a time, under the lines, the words and the motif (`MK.colour(entry, dur)` inserts the extra first). Each ~0.25 s of strokes plays the felt-tip `marker` squeak (`fn.scratches`, read by `board.scene`). Shorten `dur` when the camera leaves early.
+- **Shapes cut by the picture's edge**: the region step pads the array before any morphology (scipy's erosion eats the array border) and closes shapes along the ink's bounding box where ink reaches it (`gap` 41 px). A close-up cut on every side (the hook) uses `EDGE_GAP[code] = 'frame'` with `'none'` seeds in its empty corners.
+- **Switch**: `VOX_MARKER=0` renders the ink-only film. Code-drawn maps are not coloured. Every act that shows an earlier act's drawings (an act opening on the previous act's last view) is re-rendered when the colours change.
+
+**Prompts must explain the sentence, not decorate it.** The user rejected four drawings that only illustrated a word: a jar and a bell for « Les Yayoi n'avaient pas de système d'écriture » (replaced by a Chinese scribe writing beside a Yayoi elder telling a story aloud), a balance for « le pouvoir suprême » (the queen seated above her bowing brother), three villages with tiny shamans on towers for « chacun des royaumes soumis à Yamatai avait à sa tête un chaman » (each shaman large, leading their own people, all bowing toward Yamatai's palace on a hill). Before giving any prompt, read its exact sentence and check that the drawing shows every part of the claim (who, doing what, under whom), with the figures large enough to read, and the period's clothes and objects.
+
+**Performance**: the sound-effects ducking pass used `np.convolve` with a 0.25 s box (12 000 taps) on a minute of 48 kHz audio and stalled four parallel renders for over an hour; `sfx._box` is a running-sum filter with the same output. If a render shows no `frame` line after a few minutes, look at where it is (`py-spy dump --pid`) before waiting longer.
 
 ## Rules learned from the user (keep them)
 
 1. Base everything on the transcript.
-2. Ask for assets that would look bad drawn in code.
-3. Storybook / editorial illustration, never anime, in prompts and in what you accept.
+2. Never draw in code what should be an image: use a real image first (rule 25), a generated drawing only when none can exist.
+3. Generated drawings follow the user's reference style for the film (storybook, linocut, ink engraving); never anime, in prompts and in what you accept.
 4. Check every asset for background leftovers before using it (magenta check).
 5. Never add a background behind an image that already has one.
 6. The film should feel like an explainer, not a movie: paper collage, documents and type carry the ideas.
@@ -590,7 +946,7 @@ cd project && python SK/scripts/render_all.py                    # FINAL: CRF 12
 10. Create word timing as each act is built, never as a separate pass afterwards.
 11. Asset prompts are short, lean on a reference image, and are given complete and ready to copy.
 12. **The user approves visual changes before they go into the film.** Build a preview (still, 15 s clip or demo reel) and wait for the go-ahead before re-rendering acts.
-13. Backgrounds follow the user's original editorial design language; each episode gets a fresh arrangement of it, never a different style. Its colours come from the episode palette (rule 23).
+13. A background the user gives as a reference is matched (the astrolabe parchment for history). Without one, backgrounds follow the user's original editorial design language in a fresh arrangement per episode. Colours come from the episode palette (rule 23).
 14. No grey torn-paper strip along the bottom: the corner shapes anchor the frame.
 15. Elements behave like physical paper (lift, shadow, overshoot, settle); never PowerPoint-style fades or flat slides.
 16. Sound effects stay subtle: about 20 dB under the voice (the first mix at 10 dB under was too loud). Change single sounds or the level by remixing the audio only, never by re-rendering the picture.
@@ -601,3 +957,37 @@ cd project && python SK/scripts/render_all.py                    # FINAL: CRF 12
 21. Typography is part of the explanation, not decoration: give type to discoveries, dates, names, contradictions, terms and quotes, and leave most sentences to images.
 22. Every scene is a new editorial composition: vary the environment and the arrangement shot to shot (scenes.py), never the same background or layout twice in a row, while typography, the episode palette, paper texture and animation principles stay constant.
 23. Every video is art-directed for its subject. The engine derives a visual identity from the topic: category, sub-genre, second subject, region, period and tone (identities.py, palette.py). Every colour, texture, typeface and image treatment on screen comes from it. Accents mark only what matters, the tone shifts only where the story's emotion does, and contrast always passes. Different videos must look noticeably different. Never force cream, terracotta or any recurring palette onto a subject it doesn't suit.
+24. **No empty screens.** Every shot has something on screen from its first frame to its last; a background alone is never a shot. Run `check_empty.py` before every render.
+25. **Real images first.** Search for real, freely licensed images (Commons) before prompting for drawings; give the user the direct download links when this machine is rate-limited; when nothing free exists, ask the user to search before generating. Credit every image in the video description, not on screen.
+26. **History films use the astrolabe parchment background**, and every ground of every colour stays smooth: fine grain only, no mottled patches, stains or dents.
+27. **Drawings only when they explain.** Code-drawn shapes (diagrams, arrows, lines, schematic stones or arms) appear only where they make an idea clearer than any image could: a measurement, a distance between two things, a non-linear path, a correction. Everything else is shown with a real image: an object, a photograph, a painting, or the camera moving into a plate to the detail the sentence names. Never draw something just to fill the screen; fill it with the right image instead (rule 24). On *Histoire des armes* the drawn staircase of "progress" became a row of real objects (spear, stone point, bronze sword), the drawn stone and arm became a camera move into the lakeshore plate, and the pressure arrows became the real Levallois point with its tip circled.
+28. **Images speak; text adds.** At least a quarter of the shots carry no text. On-screen words never transcribe the narrator: they add a name, a date, a place, a term or a number. One text element per shot, two at most.
+29. **Restraint reads as craft.** Some shots are locked off; effects are rationed per film (three stamps, special cuts only at real turns); nothing is laid out in perfect symmetry or timed on a constant stagger; an image is used at most twice and never multiplied.
+30. **Hook, shape, close.** The film opens on its strongest image with no title before it, varies its rhythm between quick beats and long holds, returns to one motif, and ends on an image that answers the first.
+31. **Honest pictures.** The image is the thing the narration names, or the user decides on a near match; real images carry a small caption of what they are; generated drawings are few, checked for faults and anachronisms, and marked as illustrations.
+32. **A finished film has a music bed and packaging**: music supplied by the user, mixed far under the voice (if none comes, compose an original bed in code, `music_score.py` in the project, as on *Les chapeaux*, *Les très grands nombres* and *L'histoire de GTA*: no samples, two moods at most, the change at the film's turning point, an excerpt sent for approval first); measured loudness; chapters, thumbnail and description offered with the file. The YouTube description stays under 5,000 characters (chapters from the act starts, first at 0:00; one or two sources per chapter, the full list in `SOURCES.md`; image credits with author and licence) and the tags under 500 characters.
+33. **The brand is recognisable but never overshadows the story.** The official logo is used as supplied (never redrawn or recoloured); no branding in the hook; CTAs only in real pauses and in the outro; the comment question is specific to the video; the outro keeps the video's own palette and leaves YouTube's end-screen areas clear.
+34. **The image is the thing named, or it is drawn.** Every image is audited with the user, act by act, before rendering: a nearby subject (another legend, another place, a plaque for a portrait, a toy for the real object) is replaced by a drawing in the film's engraving style or removed. Legends and stories with no historical picture are always drawn.
+35. **One act at a time, and wait.** Render and send one act, then hold every other render until the user approves it. A changed first frame means the intro is re-rendered too.
+36. **Numbers are checked against the voice.** A spoken number or date goes on screen only after a transcription confirms the voice says what the transcript says; otherwise the user re-records it.
+37. **Remotion is called through its skills, on request.** Load `remotion-best-practices` (then `remotion-markup`, `remotion-render`) before writing or rendering Remotion code; export the act's material with `remotion_export.py` so both engines share the same images, timing and soundtrack; send the Remotion version beside the Python one and let the user choose.
+38. **Leave silence where the voice needs it.** Measure the pauses (`pauses.py`) and lengthen the short ones at sentence ends, at colons, at questions and at run-on commas, only where they are needed; pauses between paragraphs and a hold at the end of every act.
+39. **No word on screen before the narrator says it.** Labels and word-by-word lines appear on their spoken word (`press.sync(globals())` at the end of each act, `check_sync.py` before rendering); a label made of several spoken words appears on the last one.
+40. **Every claim shown in its source.** For history and current-affairs films, each fact is backed by a press or primary source that is not Wikipedia (the user checks the links), shown as a paper clipping of the real article with the sentence highlighted as it is said (`press.article`, `capture_article.js`). Clippings, not whole scrolling web pages (the user tried both). No source captions on the picture: sources and image credits go in the description.
+41. **Real material of the subject itself:** real photos of the people, the real logos, real screenshots or official promotional images of the works discussed (official store and publisher pages before Wikipedia), and quotes typed letter by letter (`press.typed_quote`).
+42. **The channel logo is on every scene,** from after the intro to the last frame of the closing hold (`brand.json` watermark `hide_env: []`).
+43. **Keep animation plain unless asked.** When the user rejects an effect, simplify: on *L'histoire de GTA* letter-by-letter ragdoll physics and a stumbling card were both refused for « trébucher / tomber »; the accepted version was two ordinary labels appearing on their words. Show a short preview clip with the voice and wait for approval before re-rendering.
+44. **The board film: one pen, one place, one drawing per view.** Lines only (no fill), words handwritten left to right by the same pen, the scratch synced to the pen and far under the voice, one drawing per view at full size, the camera leaving on the sentence's first word, only the essential words placed beside the drawn part, no arrow that crosses between views, a short hold on the last drawing (no closing zoom). Show layouts and changes as previews and render only the acts that changed (section 19).
+45. **Ask the style first.** Every new video starts by asking the user which style to use (infinite canvas, paper collage, or their own reference), never by choosing one; the answer goes in `episode.json` (phase 0).
+46. **A board film is built around a layout and one motif.** The board's layout is chosen by the user from previews (a timeline or a free walk), one motif (with the one accent ink) carries the film and is planned into the prompts, the pen's rhythm and the camera vary (some views locked off, two or three short pull-backs at the turns), the hook and the last drawing answer each other, and the ending is a short hold, not a zoom (section 19, « The next board film »).
+47. **Words on screen carry the key information.** Dates, numbers, names and the narration's claims, placed by meaning beside, over or under the drawing; never a caption for what the drawing already shows (section 19, « What *La traite atlantique* changed »).
+48. **Every view moves, from the moment the camera lands.** A very slow linear zoom in (about 8 %) on every view, no view locked off, no pull-back over the board and no decorative pen marks unless the user asks.
+49. **Historical accuracy before the narration.** When the sources disagree with a narration line (*La traite atlantique*: « environ 20 % » of deaths at sea where Slave Voyages gives about 15 %, ears cut « comme preuve d'achat » with no reliable source, « des dizaines de millions »), keep the claim off screen, tell the user, and note it in `YOUTUBE.md`. Drawings show only documented places, objects and practices of the period.
+50. **Check the narration's origin before publishing.** If the script reads like a translation of an existing lesson or video, ask the user where it comes from and whether they have the right to publish it.
+51. **Render each act once it is approved, one act per background job.** A full film rendered at the end takes hours and a background job stops after 2 h: on *La traite atlantique* two batched jobs were cut off mid-act. `render_all.py` reports « failed » when it cannot join acts rendered into other folders; check each act's file and duration before re-rendering anything. Send the user a copy under 400 MiB at a fixed bitrate (about 7.8 Mbit/s for 6 min) and keep the master in `out/`.
+52. **A new style is tested, not assumed.** When the user brings a new look, match its background by measurement (colour percentiles and fine-detail level, side-by-side and close-up comparisons) and show the entrance options as a reel before rebuilding an act (section 20).
+53. **A directed camera tells the story one sentence at a time.** Each sentence gets one camera move with a reason (go to the thing named, push in while it is explained, pan with a movement, pull back to connect), eased into a stop; no curve through many keys, no rotation, no zooming in and back out (« too random… just shaking »). Check the moves in a contact sheet and a draft of the act before rendering more (section 19, « A directed camera »).
+54. **The pen draws like an illustrator.** Silhouettes first, then the long lines, then the hatching, faster; never a fill that looks like gaps closing (section 21).
+55. **Colour, when asked, is felt-tip marker laid in code after the pen.** Light inks only (the lines always read), a nib sized to each part, overspill past the lines onto the paper only (one thing, one colour), every element seeded with its own colour and checked with the audit (never a neighbour's colour), black lines on top, one earthy marker set with no red (the motif's colour), the same colours for the same people across acts, regions checked on a seed map; widths shown as samples first (section 21).
+56. **Every prompt shows the whole sentence.** The drawing explains the claim, not a word of it: who, doing what, to whom, under whom, with the key figures large. Check every prompt against its sentence and the period before giving it, and replace any drawing the user finds unclear (section 21).
+57. **When a render is slow, find out why.** Check its progress (frame lines, output files, `py-spy`) instead of assuming it is working; fix the cause, not the wait.
