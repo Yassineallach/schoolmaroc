@@ -1,0 +1,950 @@
+{
+ "source": "reference game.lua item prototypes",
+ "checked": "2026-12-02",
+ "verified": {
+  "unit": {
+   "refCost": 2
+  },
+  "factor": {
+   "refCost": 5
+  },
+  "summand": {
+   "refCost": 5
+  },
+  "subtrahend": {
+   "refCost": 5
+  },
+  "divisor": {
+   "refCost": 5
+  },
+  "doublet": {
+   "refCost": 3
+  },
+  "triplet": {
+   "refCost": 4
+  },
+  "double_doublet": {
+   "refCost": 4
+  },
+  "successor": {
+   "refCost": 4
+  },
+  "monotone": {
+   "refCost": 4
+  },
+  "mirror": {
+   "refCost": 3
+  },
+  "trident": {
+   "refCost": 4
+  },
+  "bipartite": {
+   "refCost": 4
+  },
+  "induction": {
+   "refCost": 4
+  },
+  "homogeneous": {
+   "refCost": 4
+  },
+  "half_line": {
+   "refCost": 5
+  },
+  "negative_balance": {
+   "refCost": 1
+  },
+  "reserve": {
+   "refCost": 5
+  },
+  "limit": {
+   "refCost": 5
+  },
+  "octave": {
+   "refCost": 5
+  },
+  "random_variable": {
+   "refCost": 4
+  },
+  "minimum": {
+   "refCost": 5
+  },
+  "entropy": {
+   "refCost": 4
+  },
+  "prime_chip": {
+   "refCost": 4
+  },
+  "set_theory": {
+   "refCost": 4
+  },
+  "patience": {
+   "refCost": 4
+  },
+  "half_life": {
+   "refCost": 5
+  },
+  "even_function": {
+   "refCost": 4
+  },
+  "odd_function": {
+   "refCost": 4
+  },
+  "identity": {
+   "refCost": 4
+  },
+  "dividend": {
+   "refCost": 4
+  },
+  "recurrence": {
+   "refCost": 5
+  },
+  "composite_streak": {
+   "refCost": 6
+  },
+  "accrual": {
+   "refCost": 4
+  },
+  "monotonic": {
+   "refCost": 5
+  },
+  "decay": {
+   "refCost": 5
+  },
+  "adjacency": {
+   "refCost": 3
+  },
+  "remainder": {
+   "refCost": 5
+  },
+  "sieve": {
+   "refCost": 4
+  },
+  "gradient": {
+   "refCost": 4
+  },
+  "base_case": {
+   "refCost": 4
+  },
+  "assignment": {
+   "refCost": 4
+  },
+  "isotope": {
+   "refCost": 4
+  },
+  "abstention": {
+   "refCost": 5
+  },
+  "perfect_square": {
+   "refCost": 4
+  },
+  "population": {
+   "refCost": 6
+  },
+  "first_prime": {
+   "refCost": 5
+  },
+  "held_primes": {
+   "refCost": 6
+  },
+  "rebate": {
+   "refCost": 4
+  },
+  "conjecture": {
+   "refCost": 4
+  },
+  "practitioner": {
+   "refCost": 6
+  },
+  "capacity": {
+   "refCost": 4
+  },
+  "scratchpad": {
+   "refCost": 4
+  },
+  "annuity": {
+   "refCost": 6
+  },
+  "depreciation": {
+   "refCost": 5
+  },
+  "squares": {
+   "refCost": 4
+  },
+  "prime_mult": {
+   "refCost": 4
+  },
+  "gilt_edge": {
+   "refCost": 5
+  },
+  "valuation": {
+   "refCost": 4
+  },
+  "leading_digit": {
+   "refCost": 4
+  },
+  "eight_held": {
+   "refCost": 5
+  },
+  "null_set": {
+   "refCost": 8
+  },
+  "tolerance_mod": {
+   "refCost": 7
+  },
+  "echo": {
+   "refCost": 5
+  },
+  "absorption": {
+   "refCost": 6
+  },
+  "zero_generator": {
+   "refCost": 6
+  },
+  "modulo_six": {
+   "refCost": 5
+  },
+  "final_term": {
+   "refCost": 5
+  },
+  "fibonacci": {
+   "refCost": 8
+  },
+  "alloy": {
+   "refCost": 7
+  },
+  "small_numbers": {
+   "refCost": 6
+  },
+  "pseudoprime": {
+   "refCost": 5
+  },
+  "orbit": {
+   "refCost": 5
+  },
+  "trade_off": {
+   "refCost": 6
+  },
+  "chalkboard": {
+   "refCost": 6
+  },
+  "perfect_number": {
+   "refCost": 6
+  },
+  "astrolabe": {
+   "refCost": 6
+  },
+  "increment": {
+   "refCost": 5
+  },
+  "recurrence_relation": {
+   "refCost": 6
+  },
+  "divergence": {
+   "refCost": 7
+  },
+  "spectrum_reading": {
+   "refCost": 6
+  },
+  "step_skip": {
+   "refCost": 7
+  },
+  "replication": {
+   "refCost": 7
+  },
+  "nines": {
+   "refCost": 7
+  },
+  "escape_velocity": {
+   "refCost": 6
+  },
+  "gilding": {
+   "refCost": 7
+  },
+  "counterexample": {
+   "refCost": 5
+  },
+  "appreciation": {
+   "refCost": 6
+  },
+  "shrinking_bound": {
+   "refCost": 6
+  },
+  "deficit": {
+   "refCost": 6
+  },
+  "exponential_growth": {
+   "refCost": 5
+  },
+  "zero_sum": {
+   "refCost": 6
+  },
+  "law_large_numbers": {
+   "refCost": 6
+  },
+  "capital": {},
+  "doubling": {
+   "refCost": 6
+  },
+  "exchange": {
+   "refCost": 6
+  },
+  "iteration": {
+   "refCost": 5
+  },
+  "second_pair": {
+   "refCost": 6
+  },
+  "diminishing_returns": {
+   "refCost": 6
+  },
+  "fizz": {
+   "refCost": 6
+  },
+  "residue_class": {
+   "refCost": 6
+  },
+  "approximation": {
+   "refCost": 5
+  },
+  "last_term": {
+   "refCost": 6
+  },
+  "prime_echo": {
+   "refCost": 6
+  },
+  "breadth": {
+   "refCost": 6
+  },
+  "proof_certificate": {
+   "refCost": 6
+  },
+  "smear": {
+   "refCost": 7
+  },
+  "retrospect": {
+   "refCost": 6
+  },
+  "rough_product": {
+   "refCost": 7
+  },
+  "plus_stone": {
+   "refCost": 7
+  },
+  "minus_arrow": {
+   "refCost": 7
+  },
+  "obelus": {
+   "refCost": 7
+  },
+  "shard_count": {
+   "refCost": 6
+  },
+  "duplicate_mod": {
+   "refCost": 5
+  },
+  "polynomial": {
+   "refCost": 6
+  },
+  "draft_paper": {
+   "refCost": 7
+  },
+  "loaded_die": {
+   "refCost": 4
+  },
+  "target_digit": {
+   "refCost": 6
+  },
+  "mixed_pair": {
+   "refCost": 6
+  },
+  "exploit": {
+   "refCost": 7
+  },
+  "survey": {
+   "refCost": 6
+  },
+  "toolsmith": {
+   "refCost": 6
+  },
+  "stargazer": {
+   "refCost": 8
+  },
+  "bootstrap": {
+   "refCost": 7
+  },
+  "absorb_coating": {
+   "refCost": 7
+  },
+  "replicator": {
+   "refCost": 8
+  },
+  "poverty_line": {
+   "refCost": 8
+  },
+  "nine_held": {
+   "refCost": 8
+  },
+  "variance": {
+   "refCost": 8
+  },
+  "collection": {
+   "refCost": 8
+  },
+  "ancient_operator": {
+   "refCost": 8
+  },
+  "liquidity": {
+   "refCost": 9
+  },
+  "composition": {
+   "refCost": 10
+  },
+  "smallest_prime": {
+   "refCost": 8
+  },
+  "seventh": {
+   "refCost": 8
+  },
+  "duality": {
+   "refCost": 8
+  },
+  "trinity": {
+   "refCost": 8
+  },
+  "tetrad": {
+   "refCost": 8
+  },
+  "order": {
+   "refCost": 8
+  },
+  "uniformity": {
+   "refCost": 8
+  },
+  "leverage": {
+   "refCost": 7
+  },
+  "invariant": {
+   "refCost": 8
+  },
+  "recursion": {
+   "refCost": 10
+  },
+  "qualification": {
+   "refCost": 7
+  },
+  "contradiction": {
+   "refCost": 8
+  },
+  "eratosthenes": {
+   "refCost": 20
+  },
+  "gauss": {
+   "refCost": 20
+  },
+  "euler": {
+   "refCost": 20
+  },
+  "hilbert": {
+   "refCost": 20
+  },
+  "cantor": {
+   "refCost": 20
+  },
+  "recall": {
+   "refCost": 3
+  },
+  "probability": {
+   "refCost": 3
+  },
+  "star_chart": {
+   "refCost": 3
+  },
+  "charge": {
+   "refCost": 3
+  },
+  "toolbox": {
+   "refCost": 3
+  },
+  "weight": {
+   "refCost": 3
+  },
+  "variable": {
+   "refCost": 3
+  },
+  "iron": {
+   "refCost": 3
+  },
+  "crystal": {
+   "refCost": 3
+  },
+  "doubling_time": {
+   "refCost": 3
+  },
+  "coin_flip": {
+   "refCost": 3
+  },
+  "increment_tool": {
+   "refCost": 3
+  },
+  "erase": {
+   "refCost": 3
+  },
+  "copy": {
+   "refCost": 3
+  },
+  "liquidate": {
+   "refCost": 3
+  },
+  "gild": {
+   "refCost": 3
+  },
+  "nullify": {
+   "refCost": 3
+  },
+  "double": {
+   "refCost": 3
+  },
+  "halve": {
+   "refCost": 3
+  },
+  "complement": {
+   "refCost": 3
+  },
+  "decrement": {
+   "refCost": 3
+  },
+  "construct": {
+   "refCost": 3
+  },
+  "prime_spawn": {
+   "refCost": 4
+  },
+  "unity": {
+   "refCost": 4
+  },
+  "composites": {
+   "refCost": 4
+  },
+  "gold_mark": {
+   "refCost": 4
+  },
+  "finish": {
+   "refCost": 4
+  },
+  "ruin": {
+   "refCost": 4
+  },
+  "mirror_field": {
+   "refCost": 4
+  },
+  "monad": {
+   "refCost": 4
+  },
+  "negation": {
+   "refCost": 4
+  },
+  "annihilate": {
+   "refCost": 4
+  },
+  "clone": {
+   "refCost": 4
+  },
+  "echo_mark": {
+   "refCost": 4
+  },
+  "fractalize": {
+   "refCost": 4
+  },
+  "orbit_mark": {
+   "refCost": 4
+  },
+  "insight_mark": {
+   "refCost": 4
+  },
+  "duplicate": {
+   "refCost": 4
+  },
+  "genius": {
+   "refCost": 4
+  },
+  "singularity": {
+   "refCost": 4
+  },
+  "draft": {},
+  "proof": {},
+  "efficiency": {},
+  "abstract": {},
+  "toolkit": {},
+  "orbital": {},
+  "anomalous": {},
+  "composite": {},
+  "binary": {},
+  "merchant": {},
+  "wide": {},
+  "stereo": {},
+  "equilibrium": {},
+  "random": {},
+  "pigeonhole": {
+   "refCost": 10
+  },
+  "pigeonhole_2": {
+   "refCost": 10
+  },
+  "discount": {
+   "refCost": 10
+  },
+  "halving": {
+   "refCost": 10
+  },
+  "refinement": {
+   "refCost": 10
+  },
+  "fine_structure": {
+   "refCost": 10
+  },
+  "recursion_base": {
+   "refCost": 10
+  },
+  "recursive_step": {
+   "refCost": 10
+  },
+  "extra_memory": {
+   "refCost": 10
+  },
+  "anomaly_detector": {
+   "refCost": 10
+  },
+  "parallax": {
+   "refCost": 10
+  },
+  "celestial_mechanics": {
+   "refCost": 10
+  },
+  "induction_step": {
+   "refCost": 10
+  },
+  "strong_induction": {
+   "refCost": 10
+  },
+  "scrap_paper": {
+   "refCost": 10
+  },
+  "recycling": {
+   "refCost": 10
+  },
+  "tool_supply": {
+   "refCost": 10
+  },
+  "tool_monopoly": {
+   "refCost": 10
+  },
+  "star_catalog": {
+   "refCost": 10
+  },
+  "sky_survey": {
+   "refCost": 10
+  },
+  "interest_bound": {
+   "refCost": 10
+  },
+  "unbounded_growth": {
+   "refCost": 10
+  },
+  "empty_set": {
+   "refCost": 10
+  },
+  "power_set": {
+   "refCost": 10
+  },
+  "tile_market": {
+   "refCost": 10
+  },
+  "coated_market": {
+   "refCost": 10
+  },
+  "regression": {
+   "refCost": 10
+  },
+  "deep_regression": {
+   "refCost": 10
+  },
+  "counterproof": {
+   "refCost": 10
+  },
+  "reformulation": {
+   "refCost": 10
+  },
+  "working_memory": {
+   "refCost": 10
+  },
+  "extended_memory": {
+   "refCost": 10
+  },
+  "eraser": {
+   "refMult": 2,
+   "refMinAnte": 1,
+   "showdown": false
+  },
+  "tax": {
+   "refMult": 2,
+   "refMinAnte": 6,
+   "showdown": false
+  },
+  "fog": {
+   "refMult": 2,
+   "refMinAnte": 2,
+   "showdown": false
+  },
+  "bound": {
+   "refMult": 4,
+   "refMinAnte": 2,
+   "showdown": false
+  },
+  "veil": {
+   "refMult": 2,
+   "refMinAnte": 2,
+   "showdown": false
+  },
+  "reducer": {
+   "refMult": 2,
+   "refMinAnte": 2,
+   "showdown": false
+  },
+  "integer": {
+   "refMult": 2,
+   "refMinAnte": 1,
+   "showdown": false
+  },
+  "murk": {
+   "refMult": 2,
+   "refMinAnte": 2,
+   "showdown": false
+  },
+  "long_line": {
+   "refMult": 2,
+   "refMinAnte": 1,
+   "showdown": false
+  },
+  "absolute": {
+   "refMult": 2,
+   "refMinAnte": 1,
+   "showdown": false
+  },
+  "drought": {
+   "refMult": 2,
+   "refMinAnte": 2,
+   "showdown": false
+  },
+  "prohibition": {
+   "refMult": 2,
+   "refMinAnte": 1,
+   "showdown": false
+  },
+  "shackle": {
+   "refMult": 2,
+   "refMinAnte": 1,
+   "showdown": false
+  },
+  "injective": {
+   "refMult": 2,
+   "refMinAnte": 3,
+   "showdown": false
+  },
+  "constant": {
+   "refMult": 2,
+   "refMinAnte": 2,
+   "showdown": false
+  },
+  "sieve_boss": {
+   "refMult": 2,
+   "refMinAnte": 4,
+   "showdown": false
+  },
+  "recurrence_boss": {
+   "refMult": 2,
+   "refMinAnte": 5,
+   "showdown": false
+  },
+  "memory": {
+   "refMult": 2,
+   "refMinAnte": 1,
+   "showdown": false
+  },
+  "singular": {
+   "refMult": 1,
+   "refMinAnte": 2,
+   "showdown": false
+  },
+  "abstainer": {
+   "refMult": 2,
+   "refMinAnte": 1,
+   "showdown": false
+  },
+  "toll": {
+   "refMult": 2,
+   "refMinAnte": 3,
+   "showdown": false
+  },
+  "halving_boss": {
+   "refMult": 2,
+   "refMinAnte": 2,
+   "showdown": false
+  },
+  "mask": {
+   "refMult": 2,
+   "refMinAnte": 2,
+   "showdown": false
+  },
+  "permutation": {
+   "refMult": 2,
+   "refMinAnte": 10,
+   "showdown": true
+  },
+  "sacrifice": {
+   "refMult": 2,
+   "refMinAnte": 10,
+   "showdown": true
+  },
+  "infinity": {
+   "refMult": 6,
+   "refMinAnte": 10,
+   "showdown": true
+  },
+  "null_function": {
+   "refMult": 2,
+   "refMinAnte": 10,
+   "showdown": true
+  },
+  "fixed_point": {
+   "refMult": 2,
+   "refMinAnte": 10,
+   "showdown": true
+  },
+  "uncommon_l": {
+   "refMinAnte": 1
+  },
+  "rare_l": {
+   "refMinAnte": 1
+  },
+  "inverse_l": {
+   "refMinAnte": 2
+  },
+  "etched_l": {
+   "refMinAnte": 1
+  },
+  "prismatic_l": {
+   "refMinAnte": 1
+  },
+  "fractal_l": {
+   "refMinAnte": 1
+  },
+  "investment_l": {
+   "refMinAnte": 1
+  },
+  "theorem_l": {
+   "refMinAnte": 1
+  },
+  "boss_l": {
+   "refMinAnte": 1
+  },
+  "tile_l": {
+   "refMinAnte": 2
+  },
+  "toolkit_l": {
+   "refMinAnte": 1
+  },
+  "orbit_l": {
+   "refMinAnte": 2
+  },
+  "modifier_l": {
+   "refMinAnte": 2
+  },
+  "handy_l": {
+   "refMinAnte": 2
+  },
+  "garbage_l": {
+   "refMinAnte": 2
+  },
+  "anomaly_l": {
+   "refMinAnte": 2
+  },
+  "coupon_l": {
+   "refMinAnte": 1
+  },
+  "double_l": {
+   "refMinAnte": 1
+  },
+  "juggle_l": {
+   "refMinAnte": 1
+  },
+  "d6_l": {
+   "refMinAnte": 1
+  },
+  "topup_l": {
+   "refMinAnte": 2
+  },
+  "speed_l": {
+   "refMinAnte": 1
+  },
+  "orbital_l": {
+   "refMinAnte": 2
+  },
+  "economy_l": {
+   "refMinAnte": 1
+  },
+  "r1": {},
+  "r2": {},
+  "r3": {},
+  "r4": {},
+  "r5": {},
+  "r6": {},
+  "r7": {},
+  "r8": {},
+  "weighted": {},
+  "charged": {},
+  "variable_c": {},
+  "crystal_c": {},
+  "iron_c": {},
+  "zero": {},
+  "gilded": {},
+  "probable": {},
+  "etched": {},
+  "prismatic": {},
+  "fractal": {},
+  "inverse": {},
+  "gold_m": {},
+  "echo_m": {},
+  "orbit_m": {},
+  "insight_m": {},
+  "toolkit_p": {},
+  "orbit_p": {},
+  "anomaly_p": {},
+  "tile_p": {},
+  "modifier_p": {},
+  "scatter": {},
+  "planet_scatter": {},
+  "pair": {},
+  "planet_pair": {},
+  "two_pair": {},
+  "planet_two_pair": {},
+  "triple": {},
+  "planet_triple": {},
+  "sequence": {},
+  "planet_sequence": {},
+  "full_house": {},
+  "planet_full_house": {},
+  "quad": {},
+  "planet_quad": {},
+  "geometric": {},
+  "planet_geometric": {},
+  "quint": {},
+  "planet_quint": {},
+  "sum": {},
+  "moon_sum": {},
+  "triad": {},
+  "moon_triad": {},
+  "spectrum": {},
+  "moon_spectrum": {}
+ },
+ "problems": []
+}

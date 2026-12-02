@@ -65,7 +65,7 @@ const rows = [
   ['prime_mult', 'Smiley Face', '+5 Mult per scored face card', 'Prime Mult', '+5 Mult per scored prime tile.', 'common', 'Prime Set pattern'],
   ['gilt_edge', 'Golden Ticket', 'Gold cards give $4 when scored', 'Gilt Edge', 'Scored Gilded tiles give $4.', 'common', 'Gild tool'],
   ['valuation', 'Swashbuckler', 'Adds sell value of other Jokers to Mult', 'Valuation', '+Mult equal to the total sell value of other Modifiers.', 'common', 'Accrual, Appreciation'],
-  ['leading_digit', 'Hanging Chad', 'Retrigger first scored card', 'Leading Digit', 'Retrigger the first tile of the line (reading order).', 'common', 'Coated tiles'],
+  ['leading_digit', 'Hanging Chad', 'Retrigger first scored card twice', 'Leading Digit', 'Retrigger the first tile of the line (reading order) 2 times.', 'common', 'Coated tiles'],
   ['eight_held', 'Shoot the Moon', '+13 Mult per Queen held', 'Eight Held', '+13 Mult per 8 held in hand.', 'common', 'Echo, Octave'],
 
   // ── UNCOMMON (64) ───────────────────────────────────────────

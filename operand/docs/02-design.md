@@ -89,7 +89,7 @@ When a line is submitted, its tiles stay on the grid. Any crossing line now has 
 
 Two axes are detected on every scored line. Full values are in [03-catalog.md](03-catalog.md).
 
-**Patterns** (digits; highest rank wins): Scatter, Pair, Two Pair, Distinct, Triple, Parity, Sequence, Prime Set, Full House, Progression, Palindrome, Quad, Geometric, Quint (secret).
+**Patterns** (digits; highest rank wins): Scatter, Pair, Two Pair, Distinct, Parity, Triple, Sequence, Prime Set, Full House, Progression, Palindrome, Quad, Geometric, Quint (secret).
 
 **Forms** (operators): Simple (2-cell line), Sum, Difference, Product, Quotient (pure, 3+ cells), Blend (2 types), Triad (3 types), Spectrum (all 4).
 
@@ -175,37 +175,45 @@ Used throughout the catalog so translations are consistent:
 - **Stats.** Most-played hands, best line, highest Ante, wins per Bag.
 - **Modes:** standard run, seeded run (enter a seed), Endless, Challenges.
 
-## 13. UI and UX
+## 13. UI and UX (Android, portrait, touch)
 
-- **Layout (desktop):** left column with blind info, requirement, round score, Plays, discards and money. Centre: the grid. Below it: the hand rack. Top: Modifier row (draggable to reorder). Right: consumables. On a phone the side column collapses into a top bar and the hand becomes a scrollable rack.
-- **Operator colours:** + teal, − coral, × amber, ÷ violet. Used on operator chips, Form badges and related cards. Text labels and symbols always accompany colour, so colour is never the only cue.
-- **Grid:** clue cells show targets. Operator chips sit in the gaps between cells (horizontal gaps for across lines, vertical gaps for down lines). Junction cells get a crosshair marker. Dead lines are struck through.
+- **Target:** Android phones first, portrait, design resolution 1080 × 1920, stretch mode `canvas_items` / aspect `expand` so tall phones (20:9) get extra vertical room instead of letterboxing. Tablets get the same layout, scaled.
+- **Layout, top to bottom:** status bar (blind name, requirement, round score, money); Modifier row (5 cards, long-press to read, drag to reorder); the grid, which takes the most space; the live readout; the hand rack (8 tiles, horizontally scrollable when hand size grows); action bar (Discard, Play, consumables button). The thumb zone at the bottom of the screen holds every frequent action.
+- **Touch input:** drag a tile from the rack onto a cell, or tap a tile then tap a cell. Tap an operator chip to cycle + − × ÷; long-press it for a radial picker. Tap a placed tile to return it. Long-press any card for its full description, since there is no hover on Android. Every touch target is at least 48 dp.
+- **Operator colours:** + teal, − coral, × amber, ÷ violet. Used on operator chips, Form badges and related cards. Symbols always accompany colour, so colour is never the only cue.
+- **Grid:** clue cells show targets. Operator chips sit in the gaps between cells (horizontal gaps for across lines, vertical gaps for down lines). Junction cells get a crosshair marker. Dead lines are struck through. The grid pinch-zooms on small screens for 7 × 7 boards.
 - **Live readout:** `3 × 4 + 5 = 17 ✓ target 17`, plus a hand preview `Sequence · Blend` and base `47 × 36`.
-- **Scoring animation:** tiles pulse in reading order. Chip and Mult counters tick up, triggering Modifiers shake, and the line total flies into the round score. Speed is adjustable (1×/2×/4×), and reduced-motion mode is respected.
-- **Typography:** a geometric sans for UI and a tabular monospace for numbers.
-- **Theme:** dark background with high-contrast tiles. Card art is SVG/CSS made for this game.
+- **Scoring animation:** tiles pulse in reading order. Chip and Mult counters tick up, triggering Modifiers shake, and the line total flies into the round score. Haptic tick per trigger (toggleable). Speed 1×/2×/4×; reduced-motion setting respected.
+- **Typography:** a geometric sans for UI and a tabular monospace for numbers, both open-licence fonts bundled with the game.
+- **Theme:** dark background with high-contrast tiles. All art is made for this game (vector shapes and shaders in Godot); nothing from the reference is used.
+- **Android lifecycle:** autosave on every action and on `NOTIFICATION_APPLICATION_PAUSED`; the back button opens the pause menu, never quits a run silently.
 
-## 14. Architecture
+## 14. Architecture (Godot 4.7, GDScript)
 
-Plain JavaScript ES modules. No build step is required to run; tests use the Node built-in runner.
+Godot 4.7.2 with the **Compatibility** renderer (OpenGL ES 3), the widest-supported option on Android. GDScript only, no C#, so Android export needs no .NET runtime.
 
 ```
 operand/
-  catalog/      content definitions (names, text, numbers): source of truth for docs
-  src/core/     pure logic, no DOM: rng, expr (evaluator), grid (generator/validator),
-                hands (Pattern/Form detection), scoring (pipeline), run (state machine),
-                shop, economy, save
-  src/content/  handlers keyed by catalog id: modifiers/, tools/, anomalies/, bosses/, bags/, theorems/
-  src/registry.mjs  joins catalog entries with handlers; exports `implemented`
-  src/ui/       DOM rendering and input only; reads state, dispatches actions
-  test/         node:test suites; writes test/tested.json for the checklist
-  tools/        catalog builder, solvability simulator, balance bot
+  catalog/            content definitions (names, text, numbers): source of truth for docs and game data
+  tools/              Node dev tools: catalog/checklist builder, reference verifier, solvability simulator
+  godot/              the game (open this folder in the Godot editor)
+    project.godot
+    data/catalog.json generated from catalog/ by tools/build-catalog.mjs (reference names stripped)
+    core/             pure logic, no nodes: expr, hands, grid, scoring, rng, run state, shop, economy, save
+    content/          one script per item with hook methods: modifiers/, tools/, anomalies/, bosses/, bags/, theorems/
+    autoload/         Game (run state + signals), Content (loads catalog.json, registers handlers), Save, Settings
+    ui/               scenes and scripts: Grid, Tile, Rack, CardRow, Shop, menus; read state, emit actions
+    tests/            headless runner; writes tests/tested.json for the checklist
 ```
 
-- **Hook API.** Handlers are `{ onBlindStart, onTileScored, onHeld, onLineScored, onDiscard, onRoundEnd, onShopEnter, onSell, onUse, modifyRules }`. Each receives `(ctx, self)`, where `ctx` carries chips, mult, line, tile, run state and RNG. `modifyRules` lets bosses, bags and Theorems change rules (banned operators, hand size, tolerance) without touching core code.
-- **State.** One serialisable run-state object. Actions are pure-ish reducers. The UI subscribes to changes.
-- **RNG.** One seed, with named streams (`grid`, `draw`, `shop`, `pack`, `mod:<id>`), so changing shop logic does not shift grid generation.
-- **Save.** Run state is saved to `localStorage` after every action. The profile (unlocks, stats, collection) is stored separately. Saves carry a schema version and run migrations.
+- **Hook API**, mirroring the reference's context events (confirmed in its card logic: `setting_blind`, `before`, `individual`, `repetition`, `joker_main`, `after`, `discard`, `end_of_round`, `selling_card`, `reroll_shop`, `open_booster`, …). An item script extends a base `Effect` class and overrides only what it needs: `on_blind_start`, `before_line`, `on_tile_scored`, `on_tile_repeat`, `on_held`, `on_line_scored`, `after_line`, `on_discard`, `on_round_end`, `on_shop_enter`, `on_reroll`, `on_pack_open`, `on_buy`, `on_sell`, `on_use`, `modify_rules`. Each receives a `ScoreContext` (chips, mult, line, tile, run state, RNG) and returns effects. `modify_rules` lets bosses, bags and Theorems change rules (banned operators, hand size, tolerance) without touching core code. This replaces the reference's long name-check chains with one script per item.
+- **Logic/UI split.** `core/` scripts extend `RefCounted` and never touch nodes, so they run in headless tests. UI scenes listen to `Game` signals and play animations from a returned event list (the reference queues events in the same way).
+- **State.** One run-state object made of plain Dictionaries/Arrays, serialisable with `JSON.stringify`.
+- **RNG.** One run seed, with named `RandomNumberGenerator` streams (`grid`, `draw`, `shop`, `pack`, `mod:<id>`) derived by hashing seed + name, so changing shop logic does not shift grid generation. Seeds are shareable.
+- **Save.** `user://run.json` (current run) and `user://profile.json` (unlocks, stats, collection), each with a schema version and migrations. Written via a temp file then renamed, so a killed app never leaves a half-written save.
+- **Unlocks.** Data-driven like the reference: each locked item carries `unlock: {type, amount}` checked against profile counters.
+- **Tests.** `godot --headless --path godot --script res://tests/run_tests.gd`. Exit code 1 on failure, usable in CI.
+- **Android export.** Godot Android export template (Gradle build), min SDK 24, target the current Play requirement, arm64-v8a + armeabi-v7a. Building the APK needs the Android SDK and a debug keystore on the build machine, which is not set up in this container (see milestone M1).
 
 ## 15. Balance approach
 
@@ -226,14 +234,14 @@ operand/
 | 7 | "Every Joker equivalent" vs "do not merely rename" | Mechanics kept; triggers rebuilt on maths concepts where possible; 18 math-only originals added. Hand-type Jokers remain structurally close (noted in 01-analysis). |
 | 8 | Fixed targets with random tiles could soft-lock | Hidden-solution generation, discards, Miss submissions and grid Tools (§4, §5). |
 | 9 | Brief's example "4 × 3 ÷ 2 = 6" relies on left-to-right order | Consistent with §5: × and ÷ share precedence and evaluate left to right. |
-| 10 | Source code not supplied | Analysis built from public behaviour; verification column kept at 0 (01-analysis). |
+| 10 | Source code supplied in parts | Item prototypes verified by `tools/verify-reference.mjs`; challenges, scoring order and shop rules await the remaining files (01-analysis). |
 | 11 | A secret top hand per axis | Quint (Pattern) is secret until played; Spectrum (Form) is visible but rare. |
 
 ## 17. Milestones
 
 | Milestone | Scope | Done when |
 |---|---|---|
-| M1 Core | Evaluator, grid generator, junctions, Pattern/Form detection, scoring pipeline, run loop (8 Antes), main menu, game over, victory, save/load | A full run is playable with no content items; core logic covered by tests |
+| M1 Core | Evaluator ✓, Pattern/Form detection ✓, grid generator, junctions, scoring pipeline, run loop (8 Antes), touch UI, main menu, game over, victory, save/load, debug APK | A full run is playable on an Android phone with no content items; core logic covered by headless tests |
 | M2 Systems | Hook registry, shop, economy, packs, Planets/Moons, Theorems, Tools, Anomalies, Bags, Bosses, Lemmas, Rigor, tile mods | Each system works with at least 3 items |
 | M3 Content A | All 22 hands and celestials, 36 Theorems, 27 Tools, 19 Anomalies, 20 Bags, 36 Bosses, 24 Lemmas, 19 tile mods | Checklist "implemented" and "tested" counts match catalog for these categories |
 | M4 Content B | All 168 Modifiers | Same, for Modifiers |

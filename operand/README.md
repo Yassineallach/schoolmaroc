@@ -2,7 +2,7 @@
 
 A mathematical roguelike played on a Kakuro-style grid: fill lines with number tiles, pick the operators, hit the target, and score by *how* you solved it.
 
-Current phase: **design complete (Phases 1–2); engine not started.**
+Platform: **Godot 4.7, Android** (portrait, touch). Current phase: **M1 core started**: expression evaluator and hand detection implemented and tested headless.
 
 | Document | Contents |
 |---|---|
@@ -16,4 +16,8 @@ Commands:
 ```sh
 node tools/build-catalog.mjs   # regenerate catalog and checklist from catalog/*.mjs
 node tools/solvability.mjs     # how often a random 8-tile hand can solve a line
+node tools/verify-reference.mjs <path/to/reference/game.lua>   # check catalog against the reference (file stays outside the repo)
+godot --headless --path godot --script res://tests/run_tests.gd   # core logic tests
 ```
+
+Run order after changing content: `verify-reference` (if the reference is available) → `build-catalog` → Godot tests → `build-catalog` again to pick up test coverage.

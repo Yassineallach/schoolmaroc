@@ -2,33 +2,54 @@
 
 ## Status of the source material
 
-**The reference game's source code has not been supplied yet.** The repository contains no Lua files or game archive. This inventory is therefore built from the reference game's publicly documented behaviour: its item lists, effects and rules as players see them. Every catalog row has a "Verified vs source" column that stays at 0 until the code is supplied and each item is checked against it.
+Part of the reference source has been supplied: `game.lua`, `card.lua`, `blind.lua`, `cardarea.lua`, `ui.lua`, `controller.lua`, `card_character.lua` and an animated-sprite module. These files stay **outside** this repository. They are proprietary and are used only to confirm mechanics. No code, text, art or names from them are copied into the game. `tools/verify-reference.mjs` reads them in place and writes only OPERAND ids and verdicts to `catalog/verified.json`.
 
-When the code arrives:
+**Verified so far** (from `game.lua` item prototypes and `card.lua` Joker logic): 342 of 385 reference items. That covers names, rarities (61/64/20/5), Voucher dependencies, Boss multipliers and minimum Antes, Tag minimum Antes and Joker costs. Corrections it produced:
 
-1. Put it **outside** this repository (for example `../reference/`). It is proprietary and must not be committed or redistributed.
-2. It should come from a copy you legally own.
-3. It is used only to confirm mechanics: numbers, trigger order and edge cases. No code, text, art, sound or names are copied into OPERAND.
+| Item | Before | Source says |
+|---|---|---|
+| Legendary "Canio" | display name only | internal name is `Caino` (`j_caino`); now aliased in the verifier |
+| Hanging Chad → Leading Digit | retrigger once | retriggers **2** times |
+| "Speed Tag" | name assumed | the tag is **Skip Tag** ($5 per blind skipped) |
+| Joker prices | flat $4/$6/$8 by rarity | per-item costs from $1 (Credit Card) to $20 (Legendaries); now exported as each Modifier's base cost |
 
-## Expected architecture of the reference (to confirm against the code)
+**Still unverified (43 items):** 21 Challenges, 19 "other systems" rows and 3 Stickers. These live in files not yet supplied. The most useful next files are:
 
-The reference is a LÖVE2D (Lua) game. Its well-known layout:
+| File | Confirms |
+|---|---|
+| `challenges.lua` | the 20–21 challenge rule sets (7 rows are marked *(approx.)*) |
+| `functions/state_events.lua` | exact scoring order (`evaluate_play`), end-of-round and cash-out |
+| `functions/misc_functions.lua` | poker-hand evaluation, `get_blind_amount` (ante score table), pseudorandom streams |
+| `functions/common_events.lua`, `functions/button_callbacks.lua` | shop generation, pool weights, reroll pricing, pack contents |
+| `back.lua`, `tag.lua` | deck and tag trigger details |
+| `localization/en-us.lua` | descriptions, to check every paraphrase |
+
+## Architecture of the reference
+
+The reference is a LÖVE2D (Lua) game. Rows marked ✓ are confirmed in the supplied files.
 
 | Area | Expected location | What to confirm |
 |---|---|---|
-| Item prototypes (Jokers, Tarots, Planets, Spectrals, Vouchers, Decks, Enhancements, Editions, Seals) | `game.lua`, item prototype init (`P_CENTERS`, `P_BLINDS`, `P_TAGS`, `P_SEALS`, `P_STAKES`) | full item counts, costs, rarities, unlock conditions |
+| ✓ Item prototypes (Jokers, Tarots, Planets, Spectrals, Vouchers, Decks, Enhancements, Editions, Seals, Tags, Stakes, Blinds) | `game.lua`, item prototype init (`P_CENTERS`, `P_BLINDS`, `P_TAGS`, `P_SEALS`, `P_STAKES`) | full item counts, costs, rarities, unlock conditions |
 | Run state machine | `globals.lua` / `game.lua` (`G.STATES`) | states: blind select, selecting hand, hand played, draw, round eval, shop, pack opening, game over |
 | Hand evaluation | `functions/misc_functions.lua` (poker-hand evaluation: flush, straight, N-of-a-kind helpers) | hand priority, "contains" semantics, Four Fingers / Shortcut hooks |
 | Scoring | `functions/state_events.lua` (play evaluation) | phase order: base → scored cards (with retriggers) → held cards → Jokers → editions |
-| Joker behaviour | `card.lua` (Joker calculation, keyed by context flags) | context names and every Joker's numbers |
-| Blinds / Bosses | `blind.lua` | boss debuff rules, showdown pool, requirement multipliers |
+| ✓ Joker behaviour | `card.lua` (`Card:calculate_joker(context)`, one branch per Joker name, keyed by context flags) | context names and every Joker's numbers |
+| ✓ Blinds / Bosses | `blind.lua` (debuff by suit/face/hand size, `press_play`, `modify_hand`, `stay_flipped`, save/load) | boss debuff rules, showdown pool, requirement multipliers |
 | Decks, Tags, Stakes | `back.lua`, `tag.lua` | start modifiers, tag triggers, stake stacking |
 | Shop, packs, rerolls | `functions/common_events.lua`, `functions/button_callbacks.lua` | slot counts, pack sizes, pool weights, reroll pricing |
 | Randomness | seeded pseudorandom by named key | stream separation per purpose |
 | Save / profile | `engine/save_manager.lua`, `engine/string_packer.lua` | what is persisted and when |
 | UI / animation | `functions/UI_definitions.lua`, `engine/*` (event queue, moveable, sprite) | event-queue animation timing used for score "count-up" feedback |
 
-**Architectural lesson for OPERAND.** The reference resolves Jokers in a long chain of name checks inside one function. OPERAND uses a **hook registry** instead: each modifier declares handlers for named events (`onTileScored`, `onLineScored`, `onHeld`, `onRoundEnd`, `onShopEnter`, …). Adding content then means adding one data entry plus its handlers, with no core edits (see [02-design.md §14](02-design.md#14-architecture)).
+**Architectural lessons for OPERAND (Godot)**
+
+- **Events, not name chains.** `Card:calculate_joker` is one function of several thousand lines that branches on context flags, then on Joker name. OPERAND keeps the same event vocabulary but gives each item its own script with hook methods ([02-design.md §14](02-design.md#14-architecture-godot-47-gdscript)).
+- **Blind behaviour is also event-shaped** (`set_blind`, `press_play`, `debuff_hand`, `modify_hand`, `drawn_to_hand`, `stay_flipped`, `disable`, `defeat`). Bosses get the same hook base class as Modifiers, and Hilbert/Counterexample can call `disable()` generically.
+- **Every gameplay object has `save()`/`load()`.** OPERAND does the same with plain Dictionaries.
+- **Unlocks are data** (`unlock_condition = {type, extra}`); 105 of 150 Jokers start unlocked.
+- **Animation is an event queue** (timed, blocking or non-blocking events). In Godot this becomes a scoring-event list played back by Tweens, so the logic stays synchronous and testable.
+- **Input layer** (`controller.lua`) supports mouse, touch and gamepad focus navigation. For Android, OPERAND needs touch plus long-press for tooltips, because there is no hover.
 
 ## System inventory
 

@@ -190,7 +190,7 @@ export const lemmas = toObjs([
   ['juggle_l', 'Juggle Tag', '+3 hand size next round', 'Juggle Lemma', '+3 hand size next round.'],
   ['d6_l', 'D6 Tag', 'Rerolls in next shop start at $0', 'Reroll Lemma', 'Rerolls in the next shop start at $0.'],
   ['topup_l', 'Top-up Tag', 'Create up to 2 Common Jokers', 'Supply Lemma', 'Create up to 2 Common Modifiers.'],
-  ['speed_l', 'Speed Tag', '$5 per blind skipped this run', 'Speed Lemma', 'Gain $5 per blind skipped this run.'],
+  ['speed_l', 'Skip Tag', '$5 per blind skipped this run', 'Speed Lemma', 'Gain $5 per blind skipped this run.'],
   ['orbital_l', 'Orbital Tag', 'Upgrade a hand by 3 levels', 'Orbital Lemma', 'Level up a random Pattern by 3.'],
   ['economy_l', 'Economy Tag', 'Double money (max +$40)', 'Economy Lemma', 'Double your money (max +$40).'],
 ], 'extra');

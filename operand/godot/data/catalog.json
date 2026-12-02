@@ -1,0 +1,3158 @@
+{
+ "patterns": [
+  {
+   "id": "scatter",
+   "name": "Scatter",
+   "rule": "No other pattern applies.",
+   "min_len": 2,
+   "chips": 5,
+   "mult": 1,
+   "lvl_chips": 10,
+   "lvl_mult": 1,
+   "celestial": "Sedna",
+   "secret": false
+  },
+  {
+   "id": "pair",
+   "name": "Pair",
+   "rule": "Two tiles share a digit.",
+   "min_len": 2,
+   "chips": 10,
+   "mult": 2,
+   "lvl_chips": 15,
+   "lvl_mult": 1,
+   "celestial": "Ceres",
+   "secret": false
+  },
+  {
+   "id": "two_pair",
+   "name": "Two Pair",
+   "rule": "Two different digits each appear twice.",
+   "min_len": 4,
+   "chips": 20,
+   "mult": 2,
+   "lvl_chips": 20,
+   "lvl_mult": 1,
+   "celestial": "Vesta",
+   "secret": false
+  },
+  {
+   "id": "distinct",
+   "name": "Distinct",
+   "rule": "Four or more tiles, all different digits (the classic Kakuro rule).",
+   "min_len": 4,
+   "chips": 25,
+   "mult": 2,
+   "lvl_chips": 20,
+   "lvl_mult": 1,
+   "celestial": "Pallas",
+   "secret": false
+  },
+  {
+   "id": "parity",
+   "name": "Parity",
+   "rule": "Three or more tiles, all even or all odd.",
+   "min_len": 3,
+   "chips": 25,
+   "mult": 3,
+   "lvl_chips": 15,
+   "lvl_mult": 2,
+   "celestial": "Hygiea",
+   "secret": false
+  },
+  {
+   "id": "triple",
+   "name": "Triple",
+   "rule": "Three tiles share a digit.",
+   "min_len": 3,
+   "chips": 30,
+   "mult": 3,
+   "lvl_chips": 20,
+   "lvl_mult": 2,
+   "celestial": "Juno",
+   "secret": false
+  },
+  {
+   "id": "sequence",
+   "name": "Sequence",
+   "rule": "Three or more tiles that are consecutive values once sorted (3-5-4).",
+   "min_len": 3,
+   "chips": 30,
+   "mult": 4,
+   "lvl_chips": 30,
+   "lvl_mult": 3,
+   "celestial": "Haumea",
+   "secret": false
+  },
+  {
+   "id": "prime_set",
+   "name": "Prime Set",
+   "rule": "Three or more tiles, every one prime (2, 3, 5, 7).",
+   "min_len": 3,
+   "chips": 35,
+   "mult": 4,
+   "lvl_chips": 25,
+   "lvl_mult": 2,
+   "celestial": "Makemake",
+   "secret": false
+  },
+  {
+   "id": "full_house",
+   "name": "Full House",
+   "rule": "A Triple and a Pair in a 5-cell line.",
+   "min_len": 5,
+   "chips": 40,
+   "mult": 4,
+   "lvl_chips": 25,
+   "lvl_mult": 2,
+   "celestial": "Quaoar",
+   "secret": false
+  },
+  {
+   "id": "progression",
+   "name": "Progression",
+   "rule": "Three or more tiles in cell order with a constant step of 2 or more (1-3-5, 9-6-3).",
+   "min_len": 3,
+   "chips": 45,
+   "mult": 4,
+   "lvl_chips": 30,
+   "lvl_mult": 3,
+   "celestial": "Orcus",
+   "secret": false
+  },
+  {
+   "id": "palindrome",
+   "name": "Palindrome",
+   "rule": "Four or more tiles reading the same both ways, not all equal (8-1-1-8, 3-5-7-5-3).",
+   "min_len": 4,
+   "chips": 50,
+   "mult": 5,
+   "lvl_chips": 30,
+   "lvl_mult": 3,
+   "celestial": "Varuna",
+   "secret": false
+  },
+  {
+   "id": "quad",
+   "name": "Quad",
+   "rule": "Four tiles share a digit.",
+   "min_len": 4,
+   "chips": 60,
+   "mult": 7,
+   "lvl_chips": 30,
+   "lvl_mult": 3,
+   "celestial": "Ixion",
+   "secret": false
+  },
+  {
+   "id": "geometric",
+   "name": "Geometric",
+   "rule": "Three or more tiles in cell order with a constant ratio of 2 or more (1-2-4, 9-3-1).",
+   "min_len": 3,
+   "chips": 70,
+   "mult": 7,
+   "lvl_chips": 35,
+   "lvl_mult": 3,
+   "celestial": "Eris",
+   "secret": false
+  },
+  {
+   "id": "quint",
+   "name": "Quint",
+   "rule": "Five tiles share a digit. Secret until first played.",
+   "min_len": 5,
+   "chips": 120,
+   "mult": 12,
+   "lvl_chips": 35,
+   "lvl_mult": 3,
+   "celestial": "Gonggong",
+   "secret": true
+  }
+ ],
+ "forms": [
+  {
+   "id": "simple",
+   "name": "Simple",
+   "rule": "A 2-cell line (one operator, any type).",
+   "chips": 0,
+   "mult": 0,
+   "lvl_chips": 5,
+   "lvl_mult": 1,
+   "celestial": "Phobos"
+  },
+  {
+   "id": "sum",
+   "name": "Sum",
+   "rule": "3+ cells, every operator is +.",
+   "chips": 0,
+   "mult": 0,
+   "lvl_chips": 10,
+   "lvl_mult": 1,
+   "celestial": "Io"
+  },
+  {
+   "id": "difference",
+   "name": "Difference",
+   "rule": "3+ cells, every operator is −.",
+   "chips": 10,
+   "mult": 1,
+   "lvl_chips": 15,
+   "lvl_mult": 1,
+   "celestial": "Europa"
+  },
+  {
+   "id": "product",
+   "name": "Product",
+   "rule": "3+ cells, every operator is ×.",
+   "chips": 15,
+   "mult": 2,
+   "lvl_chips": 15,
+   "lvl_mult": 1,
+   "celestial": "Ganymede"
+  },
+  {
+   "id": "quotient",
+   "name": "Quotient",
+   "rule": "3+ cells, every operator is ÷.",
+   "chips": 25,
+   "mult": 3,
+   "lvl_chips": 20,
+   "lvl_mult": 2,
+   "celestial": "Callisto"
+  },
+  {
+   "id": "blend",
+   "name": "Blend",
+   "rule": "Exactly two operator types.",
+   "chips": 5,
+   "mult": 1,
+   "lvl_chips": 10,
+   "lvl_mult": 1,
+   "celestial": "Titan"
+  },
+  {
+   "id": "triad",
+   "name": "Triad",
+   "rule": "Exactly three operator types.",
+   "chips": 15,
+   "mult": 2,
+   "lvl_chips": 15,
+   "lvl_mult": 2,
+   "celestial": "Triton"
+  },
+  {
+   "id": "spectrum",
+   "name": "Spectrum",
+   "rule": "All four operators in one 5-cell line.",
+   "chips": 40,
+   "mult": 4,
+   "lvl_chips": 25,
+   "lvl_mult": 3,
+   "celestial": "Enceladus"
+  }
+ ],
+ "celestials": [
+  {
+   "id": "planet_scatter",
+   "name": "Sedna",
+   "kind": "Planet",
+   "levels": "Scatter",
+   "effect": "Level up Scatter: +10 Chips, +1 Mult."
+  },
+  {
+   "id": "planet_pair",
+   "name": "Ceres",
+   "kind": "Planet",
+   "levels": "Pair",
+   "effect": "Level up Pair: +15 Chips, +1 Mult."
+  },
+  {
+   "id": "planet_two_pair",
+   "name": "Vesta",
+   "kind": "Planet",
+   "levels": "Two Pair",
+   "effect": "Level up Two Pair: +20 Chips, +1 Mult."
+  },
+  {
+   "id": "planet_distinct",
+   "name": "Pallas",
+   "kind": "Planet",
+   "levels": "Distinct",
+   "effect": "Level up Distinct: +20 Chips, +1 Mult."
+  },
+  {
+   "id": "planet_parity",
+   "name": "Hygiea",
+   "kind": "Planet",
+   "levels": "Parity",
+   "effect": "Level up Parity: +15 Chips, +2 Mult."
+  },
+  {
+   "id": "planet_triple",
+   "name": "Juno",
+   "kind": "Planet",
+   "levels": "Triple",
+   "effect": "Level up Triple: +20 Chips, +2 Mult."
+  },
+  {
+   "id": "planet_sequence",
+   "name": "Haumea",
+   "kind": "Planet",
+   "levels": "Sequence",
+   "effect": "Level up Sequence: +30 Chips, +3 Mult."
+  },
+  {
+   "id": "planet_prime_set",
+   "name": "Makemake",
+   "kind": "Planet",
+   "levels": "Prime Set",
+   "effect": "Level up Prime Set: +25 Chips, +2 Mult."
+  },
+  {
+   "id": "planet_full_house",
+   "name": "Quaoar",
+   "kind": "Planet",
+   "levels": "Full House",
+   "effect": "Level up Full House: +25 Chips, +2 Mult."
+  },
+  {
+   "id": "planet_progression",
+   "name": "Orcus",
+   "kind": "Planet",
+   "levels": "Progression",
+   "effect": "Level up Progression: +30 Chips, +3 Mult."
+  },
+  {
+   "id": "planet_palindrome",
+   "name": "Varuna",
+   "kind": "Planet",
+   "levels": "Palindrome",
+   "effect": "Level up Palindrome: +30 Chips, +3 Mult."
+  },
+  {
+   "id": "planet_quad",
+   "name": "Ixion",
+   "kind": "Planet",
+   "levels": "Quad",
+   "effect": "Level up Quad: +30 Chips, +3 Mult."
+  },
+  {
+   "id": "planet_geometric",
+   "name": "Eris",
+   "kind": "Planet",
+   "levels": "Geometric",
+   "effect": "Level up Geometric: +35 Chips, +3 Mult."
+  },
+  {
+   "id": "planet_quint",
+   "name": "Gonggong",
+   "kind": "Planet",
+   "levels": "Quint",
+   "effect": "Level up Quint: +35 Chips, +3 Mult."
+  },
+  {
+   "id": "moon_simple",
+   "name": "Phobos",
+   "kind": "Moon",
+   "levels": "Simple",
+   "effect": "Level up Simple: +5 Chips, +1 Mult."
+  },
+  {
+   "id": "moon_sum",
+   "name": "Io",
+   "kind": "Moon",
+   "levels": "Sum",
+   "effect": "Level up Sum: +10 Chips, +1 Mult."
+  },
+  {
+   "id": "moon_difference",
+   "name": "Europa",
+   "kind": "Moon",
+   "levels": "Difference",
+   "effect": "Level up Difference: +15 Chips, +1 Mult."
+  },
+  {
+   "id": "moon_product",
+   "name": "Ganymede",
+   "kind": "Moon",
+   "levels": "Product",
+   "effect": "Level up Product: +15 Chips, +1 Mult."
+  },
+  {
+   "id": "moon_quotient",
+   "name": "Callisto",
+   "kind": "Moon",
+   "levels": "Quotient",
+   "effect": "Level up Quotient: +20 Chips, +2 Mult."
+  },
+  {
+   "id": "moon_blend",
+   "name": "Titan",
+   "kind": "Moon",
+   "levels": "Blend",
+   "effect": "Level up Blend: +10 Chips, +1 Mult."
+  },
+  {
+   "id": "moon_triad",
+   "name": "Triton",
+   "kind": "Moon",
+   "levels": "Triad",
+   "effect": "Level up Triad: +15 Chips, +2 Mult."
+  },
+  {
+   "id": "moon_spectrum",
+   "name": "Enceladus",
+   "kind": "Moon",
+   "levels": "Spectrum",
+   "effect": "Level up Spectrum: +25 Chips, +3 Mult."
+  }
+ ],
+ "modifiers": [
+  {
+   "id": "unit",
+   "name": "Unit Vector",
+   "effect": "+4 Mult.",
+   "rarity": "common",
+   "cost": 2
+  },
+  {
+   "id": "factor",
+   "name": "Factor",
+   "effect": "+3 Mult for each × in the played line.",
+   "rarity": "common",
+   "cost": 5
+  },
+  {
+   "id": "summand",
+   "name": "Summand",
+   "effect": "+3 Mult for each + in the played line.",
+   "rarity": "common",
+   "cost": 5
+  },
+  {
+   "id": "subtrahend",
+   "name": "Subtrahend",
+   "effect": "+4 Mult for each − in the played line (− is harder to use, so +4).",
+   "rarity": "common",
+   "cost": 5
+  },
+  {
+   "id": "divisor",
+   "name": "Divisor",
+   "effect": "+4 Mult for each ÷ in the played line.",
+   "rarity": "common",
+   "cost": 5
+  },
+  {
+   "id": "doublet",
+   "name": "Doublet",
+   "effect": "+8 Mult if the line contains a Pair.",
+   "rarity": "common",
+   "cost": 3
+  },
+  {
+   "id": "triplet",
+   "name": "Triplet",
+   "effect": "+12 Mult if the line contains a Triple.",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "double_doublet",
+   "name": "Double Doublet",
+   "effect": "+10 Mult if the line contains Two Pair.",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "successor",
+   "name": "Successor",
+   "effect": "+12 Mult if the line is a Sequence.",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "monotone",
+   "name": "Monotone",
+   "effect": "+10 Mult if the line has a pure Form (one operator type, 3+ tiles).",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "mirror",
+   "name": "Mirror",
+   "effect": "+50 Chips if the line contains a Pair.",
+   "rarity": "common",
+   "cost": 3
+  },
+  {
+   "id": "trident",
+   "name": "Trident",
+   "effect": "+100 Chips if the line contains a Triple.",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "bipartite",
+   "name": "Bipartite",
+   "effect": "+80 Chips if the line contains Two Pair.",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "induction",
+   "name": "Induction",
+   "effect": "+100 Chips if the line is a Sequence.",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "homogeneous",
+   "name": "Homogeneous",
+   "effect": "+80 Chips if the line has a pure Form.",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "half_line",
+   "name": "Half-Line",
+   "effect": "+20 Mult if the line has 3 or fewer cells.",
+   "rarity": "common",
+   "cost": 5
+  },
+  {
+   "id": "negative_balance",
+   "name": "Negative Balance",
+   "effect": "Money may go down to −$20.",
+   "rarity": "common",
+   "cost": 1
+  },
+  {
+   "id": "reserve",
+   "name": "Reserve",
+   "effect": "+30 Chips for each discard remaining.",
+   "rarity": "common",
+   "cost": 5
+  },
+  {
+   "id": "limit",
+   "name": "Limit",
+   "effect": "+15 Mult when 0 discards remain.",
+   "rarity": "common",
+   "cost": 5
+  },
+  {
+   "id": "octave",
+   "name": "Octave",
+   "effect": "1 in 4 chance per scored 8 to create a Tool.",
+   "rarity": "common",
+   "cost": 5
+  },
+  {
+   "id": "random_variable",
+   "name": "Random Variable",
+   "effect": "+0 to +23 Mult, uniform each line.",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "minimum",
+   "name": "Minimum",
+   "effect": "Adds 2× the lowest digit held in hand to Mult.",
+   "rarity": "common",
+   "cost": 5
+  },
+  {
+   "id": "entropy",
+   "name": "Entropy",
+   "effect": "1 free reroll per shop.",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "prime_chip",
+   "name": "Prime Chip",
+   "effect": "+30 Chips per scored prime tile.",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "set_theory",
+   "name": "Set Theory",
+   "effect": "+3 Mult for each Modifier owned.",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "patience",
+   "name": "Patience",
+   "effect": "Earn $2 per remaining discard if no discards were used this round.",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "half_life",
+   "name": "Half-Life",
+   "effect": "+15 Mult; 1 in 6 chance to decay at end of round. Decaying unlocks Isotope in the pool.",
+   "rarity": "common",
+   "cost": 5
+  },
+  {
+   "id": "even_function",
+   "name": "Even Function",
+   "effect": "+4 Mult per scored even tile.",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "odd_function",
+   "name": "Odd Function",
+   "effect": "+31 Chips per scored odd tile.",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "identity",
+   "name": "Identity",
+   "effect": "Each scored 1 gives +20 Chips and +4 Mult.",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "dividend",
+   "name": "Dividend",
+   "effect": "Each scored prime: 1 in 2 chance of $2.",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "recurrence",
+   "name": "Recurrence",
+   "effect": "+Mult equal to the number of times this Pattern was played this run.",
+   "rarity": "common",
+   "cost": 5
+  },
+  {
+   "id": "composite_streak",
+   "name": "Composite Streak",
+   "effect": "Gains +1 Mult per consecutive line with no prime tiles; resets on a prime.",
+   "rarity": "common",
+   "cost": 6
+  },
+  {
+   "id": "accrual",
+   "name": "Accrual",
+   "effect": "Gains $3 sell value each round.",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "monotonic",
+   "name": "Monotonic",
+   "effect": "Gains +15 Chips each time a Sequence is played.",
+   "rarity": "common",
+   "cost": 5
+  },
+  {
+   "id": "decay",
+   "name": "Decay",
+   "effect": "+100 Chips; −5 Chips per line played.",
+   "rarity": "common",
+   "cost": 5
+  },
+  {
+   "id": "adjacency",
+   "name": "Adjacency",
+   "effect": "Every line tile already scores in OPERAND, so this instead scores tiles of submitted lines that touch the played line side-on.",
+   "rarity": "common",
+   "cost": 3
+  },
+  {
+   "id": "remainder",
+   "name": "Remainder",
+   "effect": "+2 Chips per tile remaining in the bag.",
+   "rarity": "common",
+   "cost": 5
+  },
+  {
+   "id": "sieve",
+   "name": "Sieve",
+   "effect": "Earn $5 when discarding 3+ prime tiles at once.",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "gradient",
+   "name": "Gradient",
+   "effect": "+1 Mult per line played, −1 per discard.",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "base_case",
+   "name": "Base Case",
+   "effect": "Create a Tool when a Sequence containing a 1 is played.",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "assignment",
+   "name": "Assignment",
+   "effect": "Earn $4 when playing the listed Pattern; changes each round.",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "isotope",
+   "name": "Isotope",
+   "effect": "×3 Mult; 1 in 1000 chance to decay. Only appears after Half-Life decays.",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "abstention",
+   "name": "Abstention",
+   "effect": "Gains +3 Mult whenever a pack is skipped.",
+   "rarity": "common",
+   "cost": 5
+  },
+  {
+   "id": "perfect_square",
+   "name": "Perfect Square",
+   "effect": "Gains +4 Chips when a line of exactly 4 cells is played.",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "population",
+   "name": "Population",
+   "effect": "Create 2 Common Modifiers when a blind starts (if room).",
+   "rarity": "common",
+   "cost": 6
+  },
+  {
+   "id": "first_prime",
+   "name": "First Prime",
+   "effect": "First scored prime tile gives ×2 Mult.",
+   "rarity": "common",
+   "cost": 5
+  },
+  {
+   "id": "held_primes",
+   "name": "Held Primes",
+   "effect": "Each prime held in hand: 1 in 2 chance of $1.",
+   "rarity": "common",
+   "cost": 6
+  },
+  {
+   "id": "rebate",
+   "name": "Rebate",
+   "effect": "Earn $5 per discarded tile of [digit]; digit changes each round.",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "conjecture",
+   "name": "Conjecture",
+   "effect": "1 in 2 chance to create a Tool when a pack is opened.",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "practitioner",
+   "name": "Practitioner",
+   "effect": "+1 Mult per Tool used this run.",
+   "rarity": "common",
+   "cost": 6
+  },
+  {
+   "id": "capacity",
+   "name": "Capacity",
+   "effect": "+1 hand size.",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "scratchpad",
+   "name": "Scratchpad",
+   "effect": "+1 discard per round.",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "annuity",
+   "name": "Annuity",
+   "effect": "Earn $4 at end of round.",
+   "rarity": "common",
+   "cost": 6
+  },
+  {
+   "id": "depreciation",
+   "name": "Depreciation",
+   "effect": "+20 Mult; −4 Mult each round.",
+   "rarity": "common",
+   "cost": 5
+  },
+  {
+   "id": "squares",
+   "name": "Squares",
+   "effect": "Each scored 4 or 9 gives +10 Chips and +4 Mult.",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "prime_mult",
+   "name": "Prime Mult",
+   "effect": "+5 Mult per scored prime tile.",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "gilt_edge",
+   "name": "Gilt Edge",
+   "effect": "Scored Gilded tiles give $4.",
+   "rarity": "common",
+   "cost": 5
+  },
+  {
+   "id": "valuation",
+   "name": "Valuation",
+   "effect": "+Mult equal to the total sell value of other Modifiers.",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "leading_digit",
+   "name": "Leading Digit",
+   "effect": "Retrigger the first tile of the line (reading order) 2 times.",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "eight_held",
+   "name": "Eight Held",
+   "effect": "+13 Mult per 8 held in hand.",
+   "rarity": "common",
+   "cost": 5
+  },
+  {
+   "id": "null_set",
+   "name": "Null Set",
+   "effect": "×1 Mult per empty Modifier slot (counts itself).",
+   "rarity": "uncommon",
+   "cost": 8
+  },
+  {
+   "id": "tolerance_mod",
+   "name": "Tolerance",
+   "effect": "Pure Forms allow one off-type operator; Sequences allow one tile out of run.",
+   "rarity": "uncommon",
+   "cost": 7
+  },
+  {
+   "id": "echo",
+   "name": "Echo",
+   "effect": "Retrigger all held-in-hand effects.",
+   "rarity": "uncommon",
+   "cost": 5
+  },
+  {
+   "id": "absorption",
+   "name": "Absorption",
+   "effect": "When a blind starts, destroy the Modifier to the right and gain Mult equal to 2× its sell value.",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "zero_generator",
+   "name": "Zero Generator",
+   "effect": "Add a Zero tile to the bag when a blind starts.",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "modulo_six",
+   "name": "Modulo Six",
+   "effect": "×4 Mult on every 6th line played.",
+   "rarity": "uncommon",
+   "cost": 5
+  },
+  {
+   "id": "final_term",
+   "name": "Final Term",
+   "effect": "Retrigger all tiles on the last Play of the round.",
+   "rarity": "uncommon",
+   "cost": 5
+  },
+  {
+   "id": "fibonacci",
+   "name": "Fibonacci",
+   "effect": "Each scored 1, 2, 3, 5 or 8 gives +8 Mult.",
+   "rarity": "uncommon",
+   "cost": 8
+  },
+  {
+   "id": "alloy",
+   "name": "Alloy",
+   "effect": "×0.2 Mult per Iron tile in the full bag.",
+   "rarity": "uncommon",
+   "cost": 7
+  },
+  {
+   "id": "small_numbers",
+   "name": "Small Numbers",
+   "effect": "Retrigger each scored 1, 2, 3 or 4.",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "pseudoprime",
+   "name": "Pseudoprime",
+   "effect": "All tiles count as prime.",
+   "rarity": "uncommon",
+   "cost": 5
+  },
+  {
+   "id": "orbit",
+   "name": "Orbit",
+   "effect": "1 in 4 chance to level up the played Pattern.",
+   "rarity": "uncommon",
+   "cost": 5
+  },
+  {
+   "id": "trade_off",
+   "name": "Trade-off",
+   "effect": "When a blind starts: +3 Plays, lose all discards.",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "chalkboard",
+   "name": "Chalkboard",
+   "effect": "×3 Mult if every tile held in hand is even.",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "perfect_number",
+   "name": "Perfect Number",
+   "effect": "If the first Play of the round places a single 6 from hand, destroy it and create an Anomaly.",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "astrolabe",
+   "name": "Astrolabe",
+   "effect": "Gains ×0.1 Mult per Planet used.",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "increment",
+   "name": "Increment",
+   "effect": "Every scored tile permanently gains +5 Chips.",
+   "rarity": "uncommon",
+   "cost": 5
+  },
+  {
+   "id": "recurrence_relation",
+   "name": "Recurrence Relation",
+   "effect": "×3 Mult if this Pattern was already played this round.",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "divergence",
+   "name": "Divergence",
+   "effect": "When a Small or Big blind starts, gain ×0.5 Mult and destroy a random other Modifier.",
+   "rarity": "uncommon",
+   "cost": 7
+  },
+  {
+   "id": "spectrum_reading",
+   "name": "Spectrum Reading",
+   "effect": "Create an Anomaly if a Sequence is played with a pure Form.",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "step_skip",
+   "name": "Step Skip",
+   "effect": "Sequences may skip single values (2-4-5).",
+   "rarity": "uncommon",
+   "cost": 7
+  },
+  {
+   "id": "replication",
+   "name": "Replication",
+   "effect": "Gains ×0.25 Mult per tile added to the bag.",
+   "rarity": "uncommon",
+   "cost": 7
+  },
+  {
+   "id": "nines",
+   "name": "Nines",
+   "effect": "Earn $1 per 9 in the full bag at end of round.",
+   "rarity": "uncommon",
+   "cost": 7
+  },
+  {
+   "id": "escape_velocity",
+   "name": "Escape Velocity",
+   "effect": "Earn $1 at end of round; payout +$2 per Boss beaten.",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "gilding",
+   "name": "Gilding",
+   "effect": "Scored primes become Gilded.",
+   "rarity": "uncommon",
+   "cost": 7
+  },
+  {
+   "id": "counterexample",
+   "name": "Counterexample",
+   "effect": "Sell to disable the current Boss.",
+   "rarity": "uncommon",
+   "cost": 5
+  },
+  {
+   "id": "appreciation",
+   "name": "Appreciation",
+   "effect": "Each round, +$1 sell value to every Modifier and consumable.",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "shrinking_bound",
+   "name": "Shrinking Bound",
+   "effect": "+5 hand size; −1 each round.",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "deficit",
+   "name": "Deficit",
+   "effect": "+4 Mult per tile below the starting bag size.",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "exponential_growth",
+   "name": "Exponential Growth",
+   "effect": "Earn an extra $1 of interest per $5.",
+   "rarity": "uncommon",
+   "cost": 5
+  },
+  {
+   "id": "zero_sum",
+   "name": "Zero Sum",
+   "effect": "+25 Chips per Zero tile in the bag.",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "law_large_numbers",
+   "name": "Law of Large Numbers",
+   "effect": "Gains ×0.25 Mult each time a Probable tile triggers.",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "capital",
+   "name": "Capital",
+   "effect": "+2 Chips per $1 held.",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "doubling",
+   "name": "Doubling",
+   "effect": "Sell to create a Double Lemma.",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "exchange",
+   "name": "Exchange",
+   "effect": "If the first discard of the round is 1 tile, destroy it and earn $3.",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "iteration",
+   "name": "Iteration",
+   "effect": "Gains +2 Mult per shop reroll.",
+   "rarity": "uncommon",
+   "cost": 5
+  },
+  {
+   "id": "second_pair",
+   "name": "Second Pair",
+   "effect": "Gains +2 Mult when Two Pair is played.",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "diminishing_returns",
+   "name": "Diminishing Returns",
+   "effect": "×2 Mult; loses ×0.01 per tile discarded.",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "fizz",
+   "name": "Fizz",
+   "effect": "Retrigger all tiles for the next 10 lines, then expires.",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "residue_class",
+   "name": "Residue Class",
+   "effect": "Gains +3 Chips per discarded tile ≡ k (mod 3); k changes each round.",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "approximation",
+   "name": "Approximation",
+   "effect": "Prevents a loss if score is at least 25% of the requirement; then destroyed.",
+   "rarity": "uncommon",
+   "cost": 5
+  },
+  {
+   "id": "last_term",
+   "name": "Last Term",
+   "effect": "×3 Mult on the final Play of the round.",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "prime_echo",
+   "name": "Prime Echo",
+   "effect": "Retrigger each scored prime tile.",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "breadth",
+   "name": "Breadth",
+   "effect": "+2 hand size, −1 Play.",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "proof_certificate",
+   "name": "Proof Certificate",
+   "effect": "At round start, add a random Marked tile to the hand (and bag).",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "smear",
+   "name": "Smear",
+   "effect": "+ and × count as the same operator; − and ÷ count as the same (Forms and operator effects).",
+   "rarity": "uncommon",
+   "cost": 7
+  },
+  {
+   "id": "retrospect",
+   "name": "Retrospect",
+   "effect": "×0.25 Mult per blind skipped this run.",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "rough_product",
+   "name": "Rough Product",
+   "effect": "Earn $1 per × in the played line.",
+   "rarity": "uncommon",
+   "cost": 7
+  },
+  {
+   "id": "plus_stone",
+   "name": "Plus Stone",
+   "effect": "For each + in the line, 1 in 2 chance of ×1.5 Mult.",
+   "rarity": "uncommon",
+   "cost": 7
+  },
+  {
+   "id": "minus_arrow",
+   "name": "Minus Arrow",
+   "effect": "+50 Chips per − in the line.",
+   "rarity": "uncommon",
+   "cost": 7
+  },
+  {
+   "id": "obelus",
+   "name": "Obelus",
+   "effect": "+7 Mult per ÷ in the line.",
+   "rarity": "uncommon",
+   "cost": 7
+  },
+  {
+   "id": "shard_count",
+   "name": "Shard Count",
+   "effect": "Gains ×0.75 Mult per Crystal tile shattered.",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "duplicate_mod",
+   "name": "Duplicate",
+   "effect": "Modifiers, Tools and Planets can appear more than once.",
+   "rarity": "uncommon",
+   "cost": 5
+  },
+  {
+   "id": "polynomial",
+   "name": "Polynomial",
+   "effect": "×3 Mult if the line uses 3 or more operator types.",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "draft_paper",
+   "name": "Draft Paper",
+   "effect": "+3 discards, −1 hand size.",
+   "rarity": "uncommon",
+   "cost": 7
+  },
+  {
+   "id": "loaded_die",
+   "name": "Loaded Die",
+   "effect": "Doubles every listed probability.",
+   "rarity": "uncommon",
+   "cost": 4
+  },
+  {
+   "id": "target_digit",
+   "name": "Target Digit",
+   "effect": "Each scored [digit] gives ×2 Mult; digit changes each round.",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "mixed_pair",
+   "name": "Mixed Pair",
+   "effect": "×2 Mult if the line uses ÷ and at least one other operator.",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "exploit",
+   "name": "Exploit",
+   "effect": "Earn $8 when the Boss ability triggers.",
+   "rarity": "uncommon",
+   "cost": 7
+  },
+  {
+   "id": "survey",
+   "name": "Survey",
+   "effect": "Earn $1 at end of round per unique Planet used this run.",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "toolsmith",
+   "name": "Toolsmith",
+   "effect": "Create a Tool when a blind starts.",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "stargazer",
+   "name": "Stargazer",
+   "effect": "Planets and Orbit packs in the shop are free.",
+   "rarity": "uncommon",
+   "cost": 8
+  },
+  {
+   "id": "bootstrap",
+   "name": "Bootstrap",
+   "effect": "+2 Mult per $5 held.",
+   "rarity": "uncommon",
+   "cost": 7
+  },
+  {
+   "id": "absorb_coating",
+   "name": "Absorb Coating",
+   "effect": "Gains ×0.1 Mult per Coated tile scored, then strips the coating.",
+   "rarity": "uncommon",
+   "cost": 7
+  },
+  {
+   "id": "replicator",
+   "name": "Replicator",
+   "effect": "If the first Play of the round places exactly 1 tile from hand (the rest junctions), add a permanent copy of it to the bag.",
+   "rarity": "rare",
+   "cost": 8
+  },
+  {
+   "id": "poverty_line",
+   "name": "Poverty Line",
+   "effect": "Create a Tool when a line is played with $4 or less.",
+   "rarity": "rare",
+   "cost": 8
+  },
+  {
+   "id": "nine_held",
+   "name": "Nine Held",
+   "effect": "Each 9 held in hand gives ×1.5 Mult.",
+   "rarity": "rare",
+   "cost": 8
+  },
+  {
+   "id": "variance",
+   "name": "Variance",
+   "effect": "Gains ×0.2 per consecutive line that is not your most-played Pattern; resets otherwise.",
+   "rarity": "rare",
+   "cost": 8
+  },
+  {
+   "id": "collection",
+   "name": "Collection",
+   "effect": "Each Uncommon Modifier gives ×1.5 Mult.",
+   "rarity": "rare",
+   "cost": 8
+  },
+  {
+   "id": "ancient_operator",
+   "name": "Ancient Operator",
+   "effect": "×1.5 Mult per [operator] in the line; operator rotates each round.",
+   "rarity": "rare",
+   "cost": 8
+  },
+  {
+   "id": "liquidity",
+   "name": "Liquidity",
+   "effect": "Gains ×0.25 Mult per item sold; resets after a Boss.",
+   "rarity": "rare",
+   "cost": 9
+  },
+  {
+   "id": "composition",
+   "name": "Composition (f∘g)",
+   "effect": "Copies the ability of the Modifier to its right.",
+   "rarity": "rare",
+   "cost": 10
+  },
+  {
+   "id": "smallest_prime",
+   "name": "Smallest Prime",
+   "effect": "Gains +8 Chips each time a 2 is scored.",
+   "rarity": "rare",
+   "cost": 8
+  },
+  {
+   "id": "seventh",
+   "name": "Seventh Discard",
+   "effect": "Gains ×0.5 Mult per 7 discarded this round; resets each round.",
+   "rarity": "rare",
+   "cost": 8
+  },
+  {
+   "id": "duality",
+   "name": "Duality",
+   "effect": "×2 Mult if the line contains a Pair.",
+   "rarity": "rare",
+   "cost": 8
+  },
+  {
+   "id": "trinity",
+   "name": "Trinity",
+   "effect": "×3 Mult if the line contains a Triple.",
+   "rarity": "rare",
+   "cost": 8
+  },
+  {
+   "id": "tetrad",
+   "name": "Tetrad",
+   "effect": "×4 Mult if the line contains a Quad.",
+   "rarity": "rare",
+   "cost": 8
+  },
+  {
+   "id": "order",
+   "name": "Order",
+   "effect": "×3 Mult if the line is a Sequence.",
+   "rarity": "rare",
+   "cost": 8
+  },
+  {
+   "id": "uniformity",
+   "name": "Uniformity",
+   "effect": "×2 Mult if the line has a pure Form.",
+   "rarity": "rare",
+   "cost": 8
+  },
+  {
+   "id": "leverage",
+   "name": "Leverage",
+   "effect": "+250 Chips, −2 hand size.",
+   "rarity": "rare",
+   "cost": 7
+  },
+  {
+   "id": "invariant",
+   "name": "Invariant",
+   "effect": "After 2 rounds, sell to duplicate a random Modifier.",
+   "rarity": "rare",
+   "cost": 8
+  },
+  {
+   "id": "recursion",
+   "name": "Recursion",
+   "effect": "Copies the ability of the leftmost Modifier.",
+   "rarity": "rare",
+   "cost": 10
+  },
+  {
+   "id": "qualification",
+   "name": "Qualification",
+   "effect": "×3 Mult if 12+ tiles in the bag are Coated (scaled for a 36-tile bag).",
+   "rarity": "rare",
+   "cost": 7
+  },
+  {
+   "id": "contradiction",
+   "name": "Proof by Contradiction",
+   "effect": "Level up the Pattern formed by the first discard each round.",
+   "rarity": "rare",
+   "cost": 8
+  },
+  {
+   "id": "eratosthenes",
+   "name": "Eratosthenes",
+   "effect": "Gains ×1 Mult each time a prime tile is destroyed.",
+   "rarity": "legendary",
+   "cost": 20
+  },
+  {
+   "id": "gauss",
+   "name": "Gauss",
+   "effect": "Each scored 8 or 9 gives ×2 Mult.",
+   "rarity": "legendary",
+   "cost": 20
+  },
+  {
+   "id": "euler",
+   "name": "Euler",
+   "effect": "Gains ×1 Mult every 23 tiles discarded.",
+   "rarity": "legendary",
+   "cost": 20
+  },
+  {
+   "id": "hilbert",
+   "name": "Hilbert",
+   "effect": "Disables every Boss ability.",
+   "rarity": "legendary",
+   "cost": 20
+  },
+  {
+   "id": "cantor",
+   "name": "Cantor",
+   "effect": "At the end of each shop, create an Inverse copy of a random consumable held.",
+   "rarity": "legendary",
+   "cost": 20
+  },
+  {
+   "id": "calculator",
+   "name": "The Calculator",
+   "effect": "+40 Chips if the line is a pure Sum.",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "multiplier",
+   "name": "The Multiplier",
+   "effect": "+3 Mult per × and a further ×1.5 if the Form is pure Product.",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "repeater",
+   "name": "The Repeater",
+   "effect": "+6 Mult for each repeated digit beyond the first copy.",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "purist",
+   "name": "The Purist",
+   "effect": "×2 Mult if all digits are distinct and the Form is pure Sum (classic Kakuro).",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "mathematician",
+   "name": "The Mathematician",
+   "effect": "+5 Mult per distinct operator type used.",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "prime_hunter",
+   "name": "Prime Hunter",
+   "effect": "×1.5 Mult if every tile is prime.",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "cross_product",
+   "name": "Cross Product",
+   "effect": "×1.25 Mult per junction tile in the line.",
+   "rarity": "rare",
+   "cost": 8
+  },
+  {
+   "id": "exact_change",
+   "name": "Exact Change",
+   "effect": "Earn $1 per junction tile in the line.",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "large_target",
+   "name": "Large Target",
+   "effect": "+1 Chip per point of the line target (max +200).",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "small_target",
+   "name": "Small Target",
+   "effect": "×2 Mult if the target is 10 or less.",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "palindromist",
+   "name": "Palindromist",
+   "effect": "×2 Mult if the line is a Palindrome.",
+   "rarity": "rare",
+   "cost": 8
+  },
+  {
+   "id": "arithmetician",
+   "name": "Arithmetician",
+   "effect": "+15 Mult if the line is a Progression.",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "geometer",
+   "name": "Geometer",
+   "effect": "×2.5 Mult if the line is Geometric.",
+   "rarity": "rare",
+   "cost": 8
+  },
+  {
+   "id": "parity_bit",
+   "name": "Parity Bit",
+   "effect": "+12 Mult if the line is a Parity pattern.",
+   "rarity": "common",
+   "cost": 4
+  },
+  {
+   "id": "factorial",
+   "name": "Factorial",
+   "effect": "×1.5 Mult if the target is 1, 2, 6, 24, 120 or 720.",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "completionist",
+   "name": "Completionist",
+   "effect": "Gains ×0.5 Mult each time a whole grid is completed.",
+   "rarity": "rare",
+   "cost": 8
+  },
+  {
+   "id": "floor_function",
+   "name": "Floor Function",
+   "effect": "Division need not be exact; results round down. Lines using a rounded ÷ score ×0.8.",
+   "rarity": "uncommon",
+   "cost": 6
+  },
+  {
+   "id": "paradox",
+   "name": "Paradox",
+   "effect": "×3 Mult, −1 Play each round (risk/reward).",
+   "rarity": "rare",
+   "cost": 8
+  }
+ ],
+ "theorems": [
+  {
+   "id": "pigeonhole",
+   "name": "Pigeonhole Principle",
+   "effect": "+1 item slot in the shop.",
+   "requires": "—"
+  },
+  {
+   "id": "pigeonhole_2",
+   "name": "Generalized Pigeonhole",
+   "effect": "+1 more item slot in the shop.",
+   "requires": "Pigeonhole Principle"
+  },
+  {
+   "id": "discount",
+   "name": "Discount Rule",
+   "effect": "All shop items 25% off.",
+   "requires": "—"
+  },
+  {
+   "id": "halving",
+   "name": "Halving Lemma",
+   "effect": "All shop items 50% off.",
+   "requires": "Discount Rule"
+  },
+  {
+   "id": "refinement",
+   "name": "Refinement",
+   "effect": "Finishes appear 2× more often.",
+   "requires": "—"
+  },
+  {
+   "id": "fine_structure",
+   "name": "Fine Structure",
+   "effect": "Finishes appear 4× more often.",
+   "requires": "Refinement"
+  },
+  {
+   "id": "recursion_base",
+   "name": "Base Case Reroll",
+   "effect": "Rerolls cost $2 less.",
+   "requires": "—"
+  },
+  {
+   "id": "recursive_step",
+   "name": "Inductive Reroll",
+   "effect": "Rerolls cost a further $2 less.",
+   "requires": "Base Case Reroll"
+  },
+  {
+   "id": "extra_memory",
+   "name": "Extra Memory",
+   "effect": "+1 consumable slot.",
+   "requires": "—"
+  },
+  {
+   "id": "anomaly_detector",
+   "name": "Anomaly Detector",
+   "effect": "Anomalies can appear in Toolkit packs.",
+   "requires": "Extra Memory"
+  },
+  {
+   "id": "parallax",
+   "name": "Parallax",
+   "effect": "Orbit packs always include the Planet for your most played Pattern.",
+   "requires": "—"
+  },
+  {
+   "id": "celestial_mechanics",
+   "name": "Celestial Mechanics",
+   "effect": "Each Planet or Moon held gives ×1.5 Mult to lines of its hand.",
+   "requires": "Parallax"
+  },
+  {
+   "id": "induction_step",
+   "name": "Induction Step",
+   "effect": "+1 Play per round.",
+   "requires": "—"
+  },
+  {
+   "id": "strong_induction",
+   "name": "Strong Induction",
+   "effect": "+1 more Play per round.",
+   "requires": "Induction Step"
+  },
+  {
+   "id": "scrap_paper",
+   "name": "Scrap Paper",
+   "effect": "+1 discard per round.",
+   "requires": "—"
+  },
+  {
+   "id": "recycling",
+   "name": "Recycling Lemma",
+   "effect": "+1 more discard per round.",
+   "requires": "Scrap Paper"
+  },
+  {
+   "id": "tool_supply",
+   "name": "Tool Supply",
+   "effect": "Tools appear 2× more often in the shop.",
+   "requires": "—"
+  },
+  {
+   "id": "tool_monopoly",
+   "name": "Tool Monopoly",
+   "effect": "Tools appear 4× more often.",
+   "requires": "Tool Supply"
+  },
+  {
+   "id": "star_catalog",
+   "name": "Star Catalog",
+   "effect": "Planets and Moons appear 2× more often.",
+   "requires": "—"
+  },
+  {
+   "id": "sky_survey",
+   "name": "Sky Survey",
+   "effect": "Planets and Moons appear 4× more often.",
+   "requires": "Star Catalog"
+  },
+  {
+   "id": "interest_bound",
+   "name": "Interest Bound",
+   "effect": "Interest cap raised to $10.",
+   "requires": "—"
+  },
+  {
+   "id": "unbounded_growth",
+   "name": "Unbounded Growth",
+   "effect": "Interest cap raised to $20.",
+   "requires": "Interest Bound"
+  },
+  {
+   "id": "empty_set",
+   "name": "Empty Set",
+   "effect": "Does nothing (unlocks Power Set after 10 redeemed).",
+   "requires": "—"
+  },
+  {
+   "id": "power_set",
+   "name": "Power Set",
+   "effect": "+1 Modifier slot.",
+   "requires": "Empty Set"
+  },
+  {
+   "id": "tile_market",
+   "name": "Tile Market",
+   "effect": "Tiles can appear in the shop.",
+   "requires": "—"
+  },
+  {
+   "id": "coated_market",
+   "name": "Coated Market",
+   "effect": "Shop tiles may carry Coatings, Finishes and Marks.",
+   "requires": "Tile Market"
+  },
+  {
+   "id": "regression",
+   "name": "Regression",
+   "effect": "−1 Ante, −1 Play per round.",
+   "requires": "—"
+  },
+  {
+   "id": "deep_regression",
+   "name": "Deep Regression",
+   "effect": "−1 Ante, −1 discard per round.",
+   "requires": "Regression"
+  },
+  {
+   "id": "counterproof",
+   "name": "Counterproof",
+   "effect": "Reroll the Boss once per Ante for $10.",
+   "requires": "—"
+  },
+  {
+   "id": "reformulation",
+   "name": "Reformulation",
+   "effect": "Unlimited Boss rerolls, $10 each.",
+   "requires": "Counterproof"
+  },
+  {
+   "id": "working_memory",
+   "name": "Working Memory",
+   "effect": "+1 hand size.",
+   "requires": "—"
+  },
+  {
+   "id": "extended_memory",
+   "name": "Extended Memory",
+   "effect": "+1 more hand size.",
+   "requires": "Working Memory"
+  },
+  {
+   "id": "brackets",
+   "name": "Brackets",
+   "effect": "Each line may use one pair of parentheses.",
+   "requires": "—"
+  },
+  {
+   "id": "nested_brackets",
+   "name": "Nested Brackets",
+   "effect": "Unlimited parentheses.",
+   "requires": "Brackets"
+  },
+  {
+   "id": "estimation",
+   "name": "Estimation",
+   "effect": "A line within ±1 of its target is accepted at ×0.75 score.",
+   "requires": "—"
+  },
+  {
+   "id": "error_bound",
+   "name": "Error Bound",
+   "effect": "Near-miss tolerance becomes ±2 and the penalty is removed.",
+   "requires": "Estimation"
+  }
+ ],
+ "tools": [
+  {
+   "id": "recall",
+   "name": "Recall",
+   "effect": "Create a copy of the last Tool, Planet or Moon used this run (not Recall).",
+   "extra": ""
+  },
+  {
+   "id": "probability",
+   "name": "Probability",
+   "effect": "Up to 2 tiles gain the Probable coating.",
+   "extra": ""
+  },
+  {
+   "id": "star_chart",
+   "name": "Star Chart",
+   "effect": "Create up to 2 random Planets or Moons.",
+   "extra": ""
+  },
+  {
+   "id": "charge",
+   "name": "Charge",
+   "effect": "Up to 2 tiles gain the Charged coating.",
+   "extra": ""
+  },
+  {
+   "id": "toolbox",
+   "name": "Toolbox",
+   "effect": "Create up to 2 random Tools.",
+   "extra": ""
+  },
+  {
+   "id": "weight",
+   "name": "Weight",
+   "effect": "Up to 2 tiles gain the Weighted coating.",
+   "extra": ""
+  },
+  {
+   "id": "variable",
+   "name": "Variable",
+   "effect": "1 tile becomes a Variable (choose its digit when placed).",
+   "extra": ""
+  },
+  {
+   "id": "iron",
+   "name": "Iron",
+   "effect": "1 tile gains the Iron coating.",
+   "extra": ""
+  },
+  {
+   "id": "crystal",
+   "name": "Crystal",
+   "effect": "1 tile gains the Crystal coating.",
+   "extra": ""
+  },
+  {
+   "id": "doubling_time",
+   "name": "Doubling Time",
+   "effect": "Double your money (max +$20).",
+   "extra": ""
+  },
+  {
+   "id": "coin_flip",
+   "name": "Coin Flip",
+   "effect": "1 in 4 chance to add a random Finish to a random Modifier.",
+   "extra": ""
+  },
+  {
+   "id": "increment_tool",
+   "name": "Increment",
+   "effect": "Up to 2 tiles gain +1 (9 wraps to 1).",
+   "extra": ""
+  },
+  {
+   "id": "erase",
+   "name": "Erase",
+   "effect": "Destroy up to 2 tiles.",
+   "extra": ""
+  },
+  {
+   "id": "copy",
+   "name": "Copy",
+   "effect": "Select 2 tiles: the left becomes a copy of the right.",
+   "extra": ""
+  },
+  {
+   "id": "liquidate",
+   "name": "Liquidate",
+   "effect": "Gain the total sell value of your Modifiers (max $50).",
+   "extra": ""
+  },
+  {
+   "id": "gild",
+   "name": "Gild",
+   "effect": "1 tile gains the Gilded coating.",
+   "extra": ""
+  },
+  {
+   "id": "nullify",
+   "name": "Nullify",
+   "effect": "1 tile becomes a Zero tile.",
+   "extra": ""
+  },
+  {
+   "id": "double",
+   "name": "Double",
+   "effect": "Up to 2 tiles of value 1–4 are doubled.",
+   "extra": ""
+  },
+  {
+   "id": "halve",
+   "name": "Halve",
+   "effect": "Up to 2 even tiles are halved.",
+   "extra": ""
+  },
+  {
+   "id": "complement",
+   "name": "Complement",
+   "effect": "Up to 3 tiles become 10 − n.",
+   "extra": ""
+  },
+  {
+   "id": "decrement",
+   "name": "Decrement",
+   "effect": "Up to 2 tiles −1 (1 wraps to 9).",
+   "extra": ""
+  },
+  {
+   "id": "construct",
+   "name": "Construct",
+   "effect": "Create a random Modifier (needs room).",
+   "extra": ""
+  },
+  {
+   "id": "retarget",
+   "name": "Retarget",
+   "effect": "Reroll the target of one unplayed line (keeps it solvable).",
+   "extra": ""
+  },
+  {
+   "id": "swap_targets",
+   "name": "Transpose",
+   "effect": "Swap the targets of two unplayed lines of the same length.",
+   "extra": ""
+  },
+  {
+   "id": "lift",
+   "name": "Lift",
+   "effect": "Remove one placed tile from the grid and return it to your hand. Its scored line stays scored.",
+   "extra": ""
+  },
+  {
+   "id": "parenthesis",
+   "name": "Parenthesis",
+   "effect": "Your next line may use one pair of parentheses.",
+   "extra": ""
+  },
+  {
+   "id": "rounding",
+   "name": "Rounding",
+   "effect": "Your next line is accepted within ±2 of its target.",
+   "extra": ""
+  }
+ ],
+ "anomalies": [
+  {
+   "id": "prime_spawn",
+   "name": "Prime Spawn",
+   "effect": "Destroy 1 random tile in hand; add 3 random Coated primes.",
+   "extra": ""
+  },
+  {
+   "id": "unity",
+   "name": "Unity",
+   "effect": "Destroy 1 random tile in hand; add 2 Coated 1s.",
+   "extra": ""
+  },
+  {
+   "id": "composites",
+   "name": "Composites",
+   "effect": "Destroy 1 random tile in hand; add 4 Coated composites (4, 6, 8, 9).",
+   "extra": ""
+  },
+  {
+   "id": "gold_mark",
+   "name": "Gold Mark",
+   "effect": "Add a Gold Mark to 1 tile.",
+   "extra": ""
+  },
+  {
+   "id": "finish",
+   "name": "Finish",
+   "effect": "Add Etched, Prismatic or Fractal to 1 tile.",
+   "extra": ""
+  },
+  {
+   "id": "ruin",
+   "name": "Ruin",
+   "effect": "Create a Rare Modifier; money becomes $0.",
+   "extra": ""
+  },
+  {
+   "id": "mirror_field",
+   "name": "Mirror Field",
+   "effect": "Every tile in hand becomes its complement (10 − n); 5 stays 5.",
+   "extra": ""
+  },
+  {
+   "id": "monad",
+   "name": "Monad",
+   "effect": "Every tile in hand becomes one random digit; −1 hand size.",
+   "extra": ""
+  },
+  {
+   "id": "negation",
+   "name": "Negation",
+   "effect": "Add Inverse to a random Modifier; −1 hand size (stacks).",
+   "extra": ""
+  },
+  {
+   "id": "annihilate",
+   "name": "Annihilate",
+   "effect": "Destroy 5 random tiles in hand; gain $20.",
+   "extra": ""
+  },
+  {
+   "id": "clone",
+   "name": "Clone",
+   "effect": "Copy a random Modifier; destroy all others.",
+   "extra": ""
+  },
+  {
+   "id": "echo_mark",
+   "name": "Echo Mark",
+   "effect": "Add an Echo Mark to 1 tile.",
+   "extra": ""
+  },
+  {
+   "id": "fractalize",
+   "name": "Fractalize",
+   "effect": "Add Fractal to a random Modifier; destroy all others.",
+   "extra": ""
+  },
+  {
+   "id": "orbit_mark",
+   "name": "Orbit Mark",
+   "effect": "Add an Orbit Mark to 1 tile.",
+   "extra": ""
+  },
+  {
+   "id": "insight_mark",
+   "name": "Insight Mark",
+   "effect": "Add an Insight Mark to 1 tile.",
+   "extra": ""
+  },
+  {
+   "id": "duplicate",
+   "name": "Duplicate",
+   "effect": "Create 2 copies of 1 tile.",
+   "extra": ""
+  },
+  {
+   "id": "genius",
+   "name": "Genius",
+   "effect": "Create a Legendary Modifier.",
+   "extra": ""
+  },
+  {
+   "id": "singularity",
+   "name": "Singularity",
+   "effect": "Level up every Pattern and every Form by 1.",
+   "extra": ""
+  },
+  {
+   "id": "divide_by_zero",
+   "name": "Divide by Zero",
+   "effect": "Replace the current grid with a new one; +1 Play this round; −$5.",
+   "extra": ""
+  }
+ ],
+ "bags": [
+  {
+   "id": "draft",
+   "name": "Draft Bag",
+   "effect": "+1 discard every round.",
+   "extra": ""
+  },
+  {
+   "id": "proof",
+   "name": "Proof Bag",
+   "effect": "+1 Play every round.",
+   "extra": ""
+  },
+  {
+   "id": "capital",
+   "name": "Capital Bag",
+   "effect": "Start with an extra $10.",
+   "extra": ""
+  },
+  {
+   "id": "efficiency",
+   "name": "Efficiency Bag",
+   "effect": "End of round pays $2 per unused Play and $1 per unused discard; no interest.",
+   "extra": ""
+  },
+  {
+   "id": "abstract",
+   "name": "Abstract Bag",
+   "effect": "+1 Modifier slot, −1 Play.",
+   "extra": ""
+  },
+  {
+   "id": "toolkit",
+   "name": "Toolkit Bag",
+   "effect": "Start with Extra Memory and 2 Recall tools.",
+   "extra": ""
+  },
+  {
+   "id": "orbital",
+   "name": "Orbital Bag",
+   "effect": "Start with Parallax; −1 consumable slot.",
+   "extra": ""
+  },
+  {
+   "id": "anomalous",
+   "name": "Anomalous Bag",
+   "effect": "Anomalies can appear in the shop; start with Fractalize.",
+   "extra": ""
+  },
+  {
+   "id": "composite",
+   "name": "Composite Bag",
+   "effect": "No prime tiles: 1, 4, 6, 8, 9 ×5 (25 tiles).",
+   "extra": ""
+  },
+  {
+   "id": "binary",
+   "name": "Binary Bag",
+   "effect": "Only powers of two: 1, 2, 4, 8 ×9 (36 tiles).",
+   "extra": ""
+  },
+  {
+   "id": "merchant",
+   "name": "Merchant Bag",
+   "effect": "Start with Tool Supply, Star Catalog and Pigeonhole Principle.",
+   "extra": ""
+  },
+  {
+   "id": "wide",
+   "name": "Wide Bag",
+   "effect": "+2 hand size, −1 Modifier slot.",
+   "extra": ""
+  },
+  {
+   "id": "stereo",
+   "name": "Stereo Bag",
+   "effect": "Gain a Double Lemma after each Boss.",
+   "extra": ""
+  },
+  {
+   "id": "equilibrium",
+   "name": "Equilibrium Bag",
+   "effect": "Before the final multiply, Chips and Mult both become their mean; requirements ×2.",
+   "extra": ""
+  },
+  {
+   "id": "random",
+   "name": "Random Bag",
+   "effect": "All 36 tiles have random digits.",
+   "extra": ""
+  },
+  {
+   "id": "addition",
+   "name": "Addition Bag",
+   "effect": "Sum starts at level 3. + operators give +1 Mult each.",
+   "extra": ""
+  },
+  {
+   "id": "multiplication",
+   "name": "Multiplication Bag",
+   "effect": "Product starts at level 3. ÷ is unavailable all run.",
+   "extra": ""
+  },
+  {
+   "id": "chaos",
+   "name": "Chaos Bag",
+   "effect": "Each round, one random rule mutator from the Boss pool is active alongside the normal blind.",
+   "extra": ""
+  },
+  {
+   "id": "repetition",
+   "name": "Repetition Bag",
+   "effect": "Pair, Triple and Quad start at level 2; bag is 1, 3, 5, 7, 9 ×7 (35 tiles).",
+   "extra": ""
+  },
+  {
+   "id": "purist",
+   "name": "Purist Bag",
+   "effect": "Distinct gives ×2 Mult; any line with a repeated digit scores ×0.5.",
+   "extra": ""
+  }
+ ],
+ "bosses": [
+  {
+   "id": "eraser",
+   "name": "The Eraser",
+   "effect": "After each Play, 2 random tiles in hand are discarded.",
+   "difficulty": 3,
+   "mult": 2,
+   "min_ante": 1,
+   "showdown": false
+  },
+  {
+   "id": "tax",
+   "name": "The Tax",
+   "effect": "Playing your most-played Pattern sets money to $0.",
+   "difficulty": 2,
+   "mult": 2,
+   "min_ante": 6,
+   "showdown": false
+  },
+  {
+   "id": "fog",
+   "name": "The Fog",
+   "effect": "The opening hand is drawn face down.",
+   "difficulty": 2,
+   "mult": 2,
+   "min_ante": 2,
+   "showdown": false
+  },
+  {
+   "id": "bound",
+   "name": "The Bound",
+   "effect": "Requirement ×2 compared with other bosses.",
+   "difficulty": 3,
+   "mult": 4,
+   "min_ante": 2,
+   "showdown": false
+  },
+  {
+   "id": "veil",
+   "name": "The Veil",
+   "effect": "1 in 7 tiles are drawn face down.",
+   "difficulty": 2,
+   "mult": 2,
+   "min_ante": 2,
+   "showdown": false
+  },
+  {
+   "id": "reducer",
+   "name": "The Reducer",
+   "effect": "Each Play lowers its Pattern by one level.",
+   "difficulty": 3,
+   "mult": 2,
+   "min_ante": 2,
+   "showdown": false
+  },
+  {
+   "id": "integer",
+   "name": "The Integer",
+   "effect": "÷ is forbidden.",
+   "difficulty": 2,
+   "mult": 2,
+   "min_ante": 1,
+   "showdown": false
+  },
+  {
+   "id": "murk",
+   "name": "The Murk",
+   "effect": "Tiles drawn after each Play arrive face down.",
+   "difficulty": 2,
+   "mult": 2,
+   "min_ante": 2,
+   "showdown": false
+  },
+  {
+   "id": "long_line",
+   "name": "The Long Line",
+   "effect": "Each Play must place at least 3 tiles from hand (junctions do not count).",
+   "difficulty": 3,
+   "mult": 2,
+   "min_ante": 1,
+   "showdown": false
+  },
+  {
+   "id": "absolute",
+   "name": "The Absolute",
+   "effect": "− is forbidden.",
+   "difficulty": 1,
+   "mult": 2,
+   "min_ante": 1,
+   "showdown": false
+  },
+  {
+   "id": "drought",
+   "name": "The Drought",
+   "effect": "Start the round with 0 discards.",
+   "difficulty": 2,
+   "mult": 2,
+   "min_ante": 2,
+   "showdown": false
+  },
+  {
+   "id": "prohibition",
+   "name": "The Prohibition",
+   "effect": "× is forbidden.",
+   "difficulty": 3,
+   "mult": 2,
+   "min_ante": 1,
+   "showdown": false
+  },
+  {
+   "id": "shackle",
+   "name": "The Shackle",
+   "effect": "−1 hand size.",
+   "difficulty": 2,
+   "mult": 2,
+   "min_ante": 1,
+   "showdown": false
+  },
+  {
+   "id": "injective",
+   "name": "The Injective",
+   "effect": "No Pattern may be played twice this round.",
+   "difficulty": 3,
+   "mult": 2,
+   "min_ante": 3,
+   "showdown": false
+  },
+  {
+   "id": "constant",
+   "name": "The Constant",
+   "effect": "Only one Pattern may be played this round.",
+   "difficulty": 3,
+   "mult": 2,
+   "min_ante": 2,
+   "showdown": false
+  },
+  {
+   "id": "sieve_boss",
+   "name": "The Sieve",
+   "effect": "Prime tiles score nothing.",
+   "difficulty": 3,
+   "mult": 2,
+   "min_ante": 4,
+   "showdown": false
+  },
+  {
+   "id": "recurrence_boss",
+   "name": "The Recurrence",
+   "effect": "After each Play or discard, draw exactly 3 tiles.",
+   "difficulty": 2,
+   "mult": 2,
+   "min_ante": 5,
+   "showdown": false
+  },
+  {
+   "id": "memory",
+   "name": "The Memory",
+   "effect": "Tiles played earlier this Ante score nothing.",
+   "difficulty": 3,
+   "mult": 2,
+   "min_ante": 1,
+   "showdown": false
+  },
+  {
+   "id": "singular",
+   "name": "The Singular",
+   "effect": "Only 1 Play (requirement ×0.5).",
+   "difficulty": 4,
+   "mult": 1,
+   "min_ante": 2,
+   "showdown": false
+  },
+  {
+   "id": "abstainer",
+   "name": "The Abstainer",
+   "effect": "+ is forbidden.",
+   "difficulty": 3,
+   "mult": 2,
+   "min_ante": 1,
+   "showdown": false
+  },
+  {
+   "id": "toll",
+   "name": "The Toll",
+   "effect": "Lose $1 per tile placed from hand.",
+   "difficulty": 2,
+   "mult": 2,
+   "min_ante": 3,
+   "showdown": false
+  },
+  {
+   "id": "halving_boss",
+   "name": "The Halving",
+   "effect": "Base Chips and Mult of every hand are halved.",
+   "difficulty": 3,
+   "mult": 2,
+   "min_ante": 2,
+   "showdown": false
+  },
+  {
+   "id": "mask",
+   "name": "The Mask",
+   "effect": "Prime tiles are drawn face down.",
+   "difficulty": 2,
+   "mult": 2,
+   "min_ante": 2,
+   "showdown": false
+  },
+  {
+   "id": "permutation",
+   "name": "The Permutation",
+   "effect": "Modifiers are flipped face down and shuffled.",
+   "difficulty": 4,
+   "mult": 2,
+   "min_ante": 10,
+   "showdown": true
+  },
+  {
+   "id": "sacrifice",
+   "name": "The Sacrifice",
+   "effect": "Tiles score nothing until you sell a Modifier.",
+   "difficulty": 4,
+   "mult": 2,
+   "min_ante": 10,
+   "showdown": true
+  },
+  {
+   "id": "infinity",
+   "name": "The Infinity",
+   "effect": "Requirement ×3 compared with other bosses.",
+   "difficulty": 5,
+   "mult": 6,
+   "min_ante": 10,
+   "showdown": true
+  },
+  {
+   "id": "null_function",
+   "name": "The Null Function",
+   "effect": "One random Modifier is disabled for each Play.",
+   "difficulty": 4,
+   "mult": 2,
+   "min_ante": 10,
+   "showdown": true
+  },
+  {
+   "id": "fixed_point",
+   "name": "The Fixed Point",
+   "effect": "One tile is pinned: every Play must place it.",
+   "difficulty": 4,
+   "mult": 2,
+   "min_ante": 10,
+   "showdown": true
+  },
+  {
+   "id": "divider",
+   "name": "The Divider",
+   "effect": "Quotient lines ×2; lines using + score ×0.5.",
+   "difficulty": 3,
+   "mult": 2,
+   "min_ante": 2,
+   "showdown": false
+  },
+  {
+   "id": "purist_boss",
+   "name": "The Purist",
+   "effect": "Repeated digits within a line are forbidden.",
+   "difficulty": 3,
+   "mult": 2,
+   "min_ante": 2,
+   "showdown": false
+  },
+  {
+   "id": "repeater_boss",
+   "name": "The Repeater",
+   "effect": "Lines with all distinct digits score ×0.5.",
+   "difficulty": 2,
+   "mult": 2,
+   "min_ante": 2,
+   "showdown": false
+  },
+  {
+   "id": "inverter",
+   "name": "The Inverter",
+   "effect": "Form bonuses swap: Sum↔Quotient, Product↔Difference.",
+   "difficulty": 3,
+   "mult": 2,
+   "min_ante": 2,
+   "showdown": false
+  },
+  {
+   "id": "prime_master",
+   "name": "The Prime Master",
+   "effect": "Every line must contain at least one prime.",
+   "difficulty": 2,
+   "mult": 2,
+   "min_ante": 2,
+   "showdown": false
+  },
+  {
+   "id": "examiner",
+   "name": "The Examiner",
+   "effect": "Every line must use at least two operator types.",
+   "difficulty": 3,
+   "mult": 2,
+   "min_ante": 2,
+   "showdown": false
+  },
+  {
+   "id": "obelus_boss",
+   "name": "The Obelus",
+   "effect": "Every line must use ÷ at least once.",
+   "difficulty": 4,
+   "mult": 2,
+   "min_ante": 2,
+   "showdown": false
+  },
+  {
+   "id": "ordinal",
+   "name": "The Ordinal",
+   "effect": "Tiles in a line must increase in reading order.",
+   "difficulty": 4,
+   "mult": 2,
+   "min_ante": 2,
+   "showdown": false
+  }
+ ],
+ "lemmas": [
+  {
+   "id": "uncommon_l",
+   "name": "Uncommon Lemma",
+   "effect": "Next shop has a free Uncommon Modifier.",
+   "extra": ""
+  },
+  {
+   "id": "rare_l",
+   "name": "Rare Lemma",
+   "effect": "Next shop has a free Rare Modifier.",
+   "extra": ""
+  },
+  {
+   "id": "inverse_l",
+   "name": "Inverse Lemma",
+   "effect": "Next plain shop Modifier becomes Inverse and free.",
+   "extra": ""
+  },
+  {
+   "id": "etched_l",
+   "name": "Etched Lemma",
+   "effect": "Next plain shop Modifier becomes Etched and free.",
+   "extra": ""
+  },
+  {
+   "id": "prismatic_l",
+   "name": "Prismatic Lemma",
+   "effect": "Next plain shop Modifier becomes Prismatic and free.",
+   "extra": ""
+  },
+  {
+   "id": "fractal_l",
+   "name": "Fractal Lemma",
+   "effect": "Next plain shop Modifier becomes Fractal and free.",
+   "extra": ""
+  },
+  {
+   "id": "investment_l",
+   "name": "Investment Lemma",
+   "effect": "Gain $25 after the next Boss.",
+   "extra": ""
+  },
+  {
+   "id": "theorem_l",
+   "name": "Theorem Lemma",
+   "effect": "Adds a Theorem to the next shop.",
+   "extra": ""
+  },
+  {
+   "id": "boss_l",
+   "name": "Counterexample Lemma",
+   "effect": "Rerolls this Ante's Boss.",
+   "extra": ""
+  },
+  {
+   "id": "tile_l",
+   "name": "Tile Lemma",
+   "effect": "Open a free Mega Tile pack.",
+   "extra": ""
+  },
+  {
+   "id": "toolkit_l",
+   "name": "Toolkit Lemma",
+   "effect": "Open a free Mega Toolkit pack.",
+   "extra": ""
+  },
+  {
+   "id": "orbit_l",
+   "name": "Orbit Lemma",
+   "effect": "Open a free Mega Orbit pack.",
+   "extra": ""
+  },
+  {
+   "id": "modifier_l",
+   "name": "Modifier Lemma",
+   "effect": "Open a free Mega Modifier pack.",
+   "extra": ""
+  },
+  {
+   "id": "handy_l",
+   "name": "Diligence Lemma",
+   "effect": "Gain $1 per line played this run.",
+   "extra": ""
+  },
+  {
+   "id": "garbage_l",
+   "name": "Thrift Lemma",
+   "effect": "Gain $1 per unused discard this run.",
+   "extra": ""
+  },
+  {
+   "id": "anomaly_l",
+   "name": "Anomaly Lemma",
+   "effect": "Open a free Anomaly pack.",
+   "extra": ""
+  },
+  {
+   "id": "coupon_l",
+   "name": "Coupon Lemma",
+   "effect": "Items in the next shop (before reroll) are free.",
+   "extra": ""
+  },
+  {
+   "id": "double_l",
+   "name": "Double Lemma",
+   "effect": "Copies the next Lemma taken.",
+   "extra": ""
+  },
+  {
+   "id": "juggle_l",
+   "name": "Juggle Lemma",
+   "effect": "+3 hand size next round.",
+   "extra": ""
+  },
+  {
+   "id": "d6_l",
+   "name": "Reroll Lemma",
+   "effect": "Rerolls in the next shop start at $0.",
+   "extra": ""
+  },
+  {
+   "id": "topup_l",
+   "name": "Supply Lemma",
+   "effect": "Create up to 2 Common Modifiers.",
+   "extra": ""
+  },
+  {
+   "id": "speed_l",
+   "name": "Speed Lemma",
+   "effect": "Gain $5 per blind skipped this run.",
+   "extra": ""
+  },
+  {
+   "id": "orbital_l",
+   "name": "Orbital Lemma",
+   "effect": "Level up a random Pattern by 3.",
+   "extra": ""
+  },
+  {
+   "id": "economy_l",
+   "name": "Economy Lemma",
+   "effect": "Double your money (max +$40).",
+   "extra": ""
+  }
+ ],
+ "rigor": [
+  {
+   "id": "r1",
+   "name": "Intuition",
+   "effect": "Base rules.",
+   "extra": ""
+  },
+  {
+   "id": "r2",
+   "name": "Notation",
+   "effect": "Small Blinds pay no reward.",
+   "extra": ""
+  },
+  {
+   "id": "r3",
+   "name": "Axiom",
+   "effect": "Requirements scale faster per Ante.",
+   "extra": ""
+  },
+  {
+   "id": "r4",
+   "name": "Proof",
+   "effect": "Shop Modifiers may be Constant (cannot be sold or destroyed).",
+   "extra": ""
+  },
+  {
+   "id": "r5",
+   "name": "Rigor",
+   "effect": "−1 discard per round.",
+   "extra": ""
+  },
+  {
+   "id": "r6",
+   "name": "Formalism",
+   "effect": "Requirements scale faster again.",
+   "extra": ""
+  },
+  {
+   "id": "r7",
+   "name": "Completeness",
+   "effect": "Shop Modifiers may be Transient (disabled after 5 rounds).",
+   "extra": ""
+  },
+  {
+   "id": "r8",
+   "name": "Incompleteness",
+   "effect": "Shop Modifiers may be Leased ($1 to buy, −$3 per round).",
+   "extra": ""
+  }
+ ],
+ "tile_mods": [
+  {
+   "id": "weighted",
+   "name": "Weighted (coating)",
+   "effect": "+30 Chips when scored.",
+   "extra": ""
+  },
+  {
+   "id": "charged",
+   "name": "Charged (coating)",
+   "effect": "+4 Mult when scored.",
+   "extra": ""
+  },
+  {
+   "id": "variable_c",
+   "name": "Variable (coating)",
+   "effect": "Choose its digit (1–9) when placed. Pattern uses the chosen digit.",
+   "extra": ""
+  },
+  {
+   "id": "crystal_c",
+   "name": "Crystal (coating)",
+   "effect": "×2 Mult; 1 in 4 chance to shatter after scoring.",
+   "extra": ""
+  },
+  {
+   "id": "iron_c",
+   "name": "Iron (coating)",
+   "effect": "×1.5 Mult while held in hand.",
+   "extra": ""
+  },
+  {
+   "id": "zero",
+   "name": "Zero (coating)",
+   "effect": "Value 0, +50 Chips, ignored by Patterns. Dividing by it is illegal.",
+   "extra": ""
+  },
+  {
+   "id": "gilded",
+   "name": "Gilded (coating)",
+   "effect": "$3 if held in hand at end of round.",
+   "extra": ""
+  },
+  {
+   "id": "probable",
+   "name": "Probable (coating)",
+   "effect": "1 in 5: +20 Mult. 1 in 15: $20.",
+   "extra": ""
+  },
+  {
+   "id": "etched",
+   "name": "Etched (finish)",
+   "effect": "+50 Chips.",
+   "extra": ""
+  },
+  {
+   "id": "prismatic",
+   "name": "Prismatic (finish)",
+   "effect": "+10 Mult.",
+   "extra": ""
+  },
+  {
+   "id": "fractal",
+   "name": "Fractal (finish)",
+   "effect": "×1.5 Mult.",
+   "extra": ""
+  },
+  {
+   "id": "inverse",
+   "name": "Inverse (finish)",
+   "effect": "+1 Modifier slot (on Modifiers) or consumable slot (on consumables).",
+   "extra": ""
+  },
+  {
+   "id": "gold_m",
+   "name": "Gold Mark",
+   "effect": "$3 when scored.",
+   "extra": ""
+  },
+  {
+   "id": "echo_m",
+   "name": "Echo Mark",
+   "effect": "Retrigger this tile.",
+   "extra": ""
+  },
+  {
+   "id": "orbit_m",
+   "name": "Orbit Mark",
+   "effect": "If held at end of round, create the Planet for the last Pattern played.",
+   "extra": ""
+  },
+  {
+   "id": "insight_m",
+   "name": "Insight Mark",
+   "effect": "Create a Tool when discarded.",
+   "extra": ""
+  },
+  {
+   "id": "constant_s",
+   "name": "Constant (sticker)",
+   "effect": "Cannot be sold or destroyed.",
+   "extra": ""
+  },
+  {
+   "id": "transient_s",
+   "name": "Transient (sticker)",
+   "effect": "Disabled after 5 rounds.",
+   "extra": ""
+  },
+  {
+   "id": "leased_s",
+   "name": "Leased (sticker)",
+   "effect": "Costs $1 to buy; −$3 at end of each round.",
+   "extra": ""
+  }
+ ],
+ "packs": [
+  {
+   "id": "toolkit_p",
+   "name": "Toolkit Pack",
+   "effect": "Choose Tools; used immediately on your hand. Normal / Jumbo / Mega.",
+   "extra": ""
+  },
+  {
+   "id": "orbit_p",
+   "name": "Orbit Pack",
+   "effect": "Choose Planets and Moons. Normal / Jumbo / Mega.",
+   "extra": ""
+  },
+  {
+   "id": "anomaly_p",
+   "name": "Anomaly Pack",
+   "effect": "Choose Anomalies. Normal / Jumbo / Mega.",
+   "extra": ""
+  },
+  {
+   "id": "tile_p",
+   "name": "Tile Pack",
+   "effect": "Choose tiles to add to your bag. Normal / Jumbo / Mega.",
+   "extra": ""
+  },
+  {
+   "id": "modifier_p",
+   "name": "Modifier Pack",
+   "effect": "Choose Modifiers. Normal / Jumbo / Mega.",
+   "extra": ""
+  }
+ ],
+ "challenges": [
+  {
+   "id": "c_omelette",
+   "name": "Compound Interest",
+   "effect": "Start with 5 Accrual; no Modifiers in the shop.",
+   "extra": ""
+  },
+  {
+   "id": "c_city",
+   "name": "The Sequence",
+   "effect": "Only Sequence and Progression score; start with Order.",
+   "extra": ""
+  },
+  {
+   "id": "c_sink",
+   "name": "Sink or Swim",
+   "effect": "Start at Ante 4 with $20 and no Theorems.",
+   "extra": ""
+  },
+  {
+   "id": "c_rich",
+   "name": "Bounded Above",
+   "effect": "Line Chips cannot exceed your current money. Start with both interest Theorems.",
+   "extra": ""
+  },
+  {
+   "id": "c_knife",
+   "name": "Absorption Edge",
+   "effect": "Start with a Constant Absorption fixed on the left.",
+   "extra": ""
+  },
+  {
+   "id": "c_xray",
+   "name": "Blindfold",
+   "effect": "All tiles are face down until placed.",
+   "extra": ""
+  },
+  {
+   "id": "c_mad",
+   "name": "Prime Economy",
+   "effect": "Start with Pseudoprime and Dividend; blinds pay no money.",
+   "extra": ""
+  },
+  {
+   "id": "c_lux",
+   "name": "Wealth Tax",
+   "effect": "−1 hand size per $5 held.",
+   "extra": ""
+  },
+  {
+   "id": "c_nonperish",
+   "name": "Constants Only",
+   "effect": "All Modifiers are Constant.",
+   "extra": ""
+  },
+  {
+   "id": "c_medusa",
+   "name": "Medusa Grid",
+   "effect": "All primes start as Zero tiles; start with Zero Generator.",
+   "extra": ""
+  },
+  {
+   "id": "c_double",
+   "name": "Echo Chamber",
+   "effect": "Every tile starts with an Echo Mark; requirements ×2.",
+   "extra": ""
+  },
+  {
+   "id": "c_typecast",
+   "name": "Typecast",
+   "effect": "Only Forms score bonus Chips/Mult; Pattern bases fixed at level 1.",
+   "extra": ""
+  },
+  {
+   "id": "c_inflation",
+   "name": "Inflation",
+   "effect": "Prices rise $1 after every purchase.",
+   "extra": ""
+  },
+  {
+   "id": "c_bram",
+   "name": "Absorb Everything",
+   "effect": "Start with Absorb Coating; every tile Coated.",
+   "extra": ""
+  },
+  {
+   "id": "c_fragile",
+   "name": "Fragile",
+   "effect": "Every tile is Crystal; no Tile packs.",
+   "extra": ""
+  },
+  {
+   "id": "c_monolith",
+   "name": "Monolith",
+   "effect": "Start with Constant Variance and Zero Generator.",
+   "extra": ""
+  },
+  {
+   "id": "c_blast",
+   "name": "Escape",
+   "effect": "+2 Plays, −2 Modifier slots, requirements ×1.5.",
+   "extra": ""
+  },
+  {
+   "id": "c_five",
+   "name": "Five-Tile Draw",
+   "effect": "Hand size 5, +6 discards.",
+   "extra": ""
+  },
+  {
+   "id": "c_needle",
+   "name": "Golden Needle",
+   "effect": "1 Play per round, +6 discards, $10 per blind.",
+   "extra": ""
+  },
+  {
+   "id": "c_cruelty",
+   "name": "Cruelty",
+   "effect": "Small and Big blinds are also Bosses.",
+   "extra": ""
+  },
+  {
+   "id": "c_jokerless",
+   "name": "Pure Mathematics",
+   "effect": "No Modifiers at all.",
+   "extra": ""
+  },
+  {
+   "id": "c_kakuro",
+   "name": "Classic Kakuro",
+   "effect": "Only + allowed and repeated digits forbidden all run.",
+   "extra": ""
+  }
+ ],
+ "achievements": [
+  {
+   "id": "a_first",
+   "name": "Q.E.D.",
+   "effect": "Win your first run.",
+   "extra": ""
+  },
+  {
+   "id": "a_ante4",
+   "name": "Lemma",
+   "effect": "Reach Ante 4.",
+   "extra": ""
+  },
+  {
+   "id": "a_ante8",
+   "name": "Theorem",
+   "effect": "Beat Ante 8.",
+   "extra": ""
+  },
+  {
+   "id": "a_ante12",
+   "name": "Corollary",
+   "effect": "Reach Ante 12 in Endless mode.",
+   "extra": ""
+  },
+  {
+   "id": "a_spectrum",
+   "name": "Full Spectrum",
+   "effect": "Play a Spectrum line.",
+   "extra": ""
+  },
+  {
+   "id": "a_quint",
+   "name": "Five Alike",
+   "effect": "Play a Quint.",
+   "extra": ""
+  },
+  {
+   "id": "a_geometric",
+   "name": "Doubling Sequence",
+   "effect": "Play 1-2-4-8.",
+   "extra": ""
+  },
+  {
+   "id": "a_grid",
+   "name": "Completed Proof",
+   "effect": "Fill an entire grid in one blind.",
+   "extra": ""
+  },
+  {
+   "id": "a_10k",
+   "name": "Ten Thousand",
+   "effect": "Score 10,000 in a single line.",
+   "extra": ""
+  },
+  {
+   "id": "a_1m",
+   "name": "Large Number",
+   "effect": "Score 1,000,000 in a single line.",
+   "extra": ""
+  },
+  {
+   "id": "a_1b",
+   "name": "Astronomical",
+   "effect": "Score 1,000,000,000 in a single line.",
+   "extra": ""
+  },
+  {
+   "id": "a_rich",
+   "name": "Rich Result",
+   "effect": "Hold $100.",
+   "extra": ""
+  },
+  {
+   "id": "a_debt",
+   "name": "Negative Balance",
+   "effect": "Go into debt.",
+   "extra": ""
+  },
+  {
+   "id": "a_legend",
+   "name": "Standing on Shoulders",
+   "effect": "Own a Legendary Modifier.",
+   "extra": ""
+  },
+  {
+   "id": "a_all_mods",
+   "name": "Complete Set",
+   "effect": "Discover every Modifier.",
+   "extra": ""
+  },
+  {
+   "id": "a_all_theorems",
+   "name": "Axiomatized",
+   "effect": "Redeem every Theorem.",
+   "extra": ""
+  },
+  {
+   "id": "a_all_decks",
+   "name": "Every Bag",
+   "effect": "Win with every bag.",
+   "extra": ""
+  },
+  {
+   "id": "a_rigor8",
+   "name": "Incompleteness",
+   "effect": "Win on the highest Rigor.",
+   "extra": ""
+  },
+  {
+   "id": "a_no_discard",
+   "name": "First Try",
+   "effect": "Win a run without discarding.",
+   "extra": ""
+  },
+  {
+   "id": "a_pure_sum",
+   "name": "Kakuro Purist",
+   "effect": "Win Classic Kakuro.",
+   "extra": ""
+  },
+  {
+   "id": "a_challenges",
+   "name": "Problem Set",
+   "effect": "Complete every Challenge.",
+   "extra": ""
+  },
+  {
+   "id": "a_lemma5",
+   "name": "Shortcut",
+   "effect": "Skip 5 blinds in one run.",
+   "extra": ""
+  },
+  {
+   "id": "a_level10",
+   "name": "Mastery",
+   "effect": "Get any hand to level 10.",
+   "extra": ""
+  },
+  {
+   "id": "a_planets",
+   "name": "Cartographer",
+   "effect": "Use every Planet and Moon.",
+   "extra": ""
+  }
+ ]
+}
