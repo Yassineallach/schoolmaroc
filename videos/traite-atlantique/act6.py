@@ -11,9 +11,12 @@ import sys
 from vox import *  # noqa: F401,F403
 import style as st
 import board as BD
+import compose
 import brand
 import act5
-from ta import locked, chainer, write, side, over, big, under
+import act1
+PREV_END = tuple(act5.BOARD.cam.keys[-1][1:4])   # the camera opens where the last act ended
+from ta import direct, colour_all, locked, chainer, write, side, over, big, under
 
 CLIPS = (13, 14)
 cue = make_cue(CLIPS)
@@ -28,9 +31,6 @@ E = BD.Entry
 
 # The closing loop (the user chose it): the free hands are drawn beside the bound hands of the hook.
 # The camera travels back across the whole board to the beginning, and the last view frames both.
-gx, gy = BD.LAYOUT['G01']
-BD.LAYOUT['G44'] = (gx - 1180, gy)
-LOOP_AT = ((gx - 250, gy + 150), 0.66)                     # both pairs of hands and the words beside the first
 
 ENTRIES = [
     E('G34', 'la presse', None, max_dur=1.4),                            # « …l'essor de l'idéologie raciste »
@@ -40,7 +40,7 @@ ENTRIES = [
     locked(E('G38', 'la porte', arrive(13, 'C') + 0.6, max_dur=1.8)),   # « …un fondement racial… l'égalité »
     E('G44', 'les mains libres', cue(14, 'A') + 2.6, max_dur=4.0),      # the last drawing, beside the first: « …bien après son abolition »
 ]
-ENTRIES[-1].keep_at = LOOP_AT
+compose.place(ENTRIES)
 HOLD = 2.5                                                              # a short hold on the two pairs of hands after the last word
 END = cue.total + HOLD
 BOARD = BD.Board(ENTRIES, before=act5.BOARD.before + act5.ENTRIES, end=END,
@@ -59,6 +59,13 @@ chain('G38', [(lambda at: side('un fondement racial', at, size=80, y=0.40, dur=1
               (lambda at: side("l'égalité interdite", at, size=62, y=0.58, dur=1.0), cue(13, "'égalité", 2))])
 chain('G44', [(lambda at: under('une injustice immense', at, size=76, dur=1.2), cue(14, 'immense')),
               (lambda at: under('bien après son abolition', at, line=1, size=76, dur=1.3), cue(14, 'abolition'))])
+
+colour_all(ENTRIES, END)
+GE = G
+BOARD.cam = BD.Camera(direct(PREV_END, [
+    ('on', GE['G34']), ('on', GE['G35']), ('on', GE['G36']), ('on', GE['G37']), ('on', GE['G38']),
+    ('wide', GE['G44'].arrive, [act1.ENTRIES[0], GE['G44']], END, 3.2),   # back to the beginning: the freed hands beside the bound ones
+], END))
 
 SHOTS = [(0.0, BOARD.scene)]
 if brand.CFG['outro']['enabled']:                     # the channel outro after the closing hold

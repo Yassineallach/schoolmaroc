@@ -14,8 +14,10 @@ import sys
 from vox import *  # noqa: F401,F403
 import style as st
 import board as BD
+import compose
 import act3
-from ta import locked, route, chainer, write, side, over, big, under
+PREV_END = tuple(act3.BOARD.cam.keys[-1][1:4])   # the camera opens where the last act ended
+from ta import direct, colour_all, locked, route, chainer, write, side, over, big, under
 
 CLIPS = (7, 8, 9, 10)
 cue = make_cue(CLIPS)
@@ -51,6 +53,7 @@ ENTRIES = [
     locked(E('G29', 'les fers', arrive(10, 'Ceux') + 0.8, max_dur=1.0)),         # « traités comme une simple cargaison »
     E('G30', 'la danse forcée', arrive(10, 'Les') + 0.4, max_dur=3.0),           # « les hommes étaient contraints de danser… prévenir les révoltes »
 ]
+compose.place(ENTRIES)
 G23 = ENTRIES[5]
 a23 = G23.arrive
 G23.zoomin = (a23 + 0.3, a23 + 1.4, a23 + 2.0, a23 + 2.7, 0.55, (0.47, 0.30))   # into the rows of bodies while the pen draws, then back
@@ -78,6 +81,15 @@ chain('G28', [(lambda at: under('se laisser mourir de faim', at, size=58, dur=1.
 chain('G29', [(lambda at: big('une simple cargaison', at, size=96, dur=0.9), cue(10, 'cargaison'))])
 chain('G30', [(lambda at: under('forcés à danser', at, dur=1.0), cue(10, 'danser')),
               (lambda at: under('pour prévenir les révoltes', at, line=1, dur=1.3), cue(10, 'révoltes'))])
+
+colour_all(ENTRIES, END)
+GE = G
+BOARD.cam = BD.Camera(direct(PREV_END, [
+    ('on', GE['G20']), ('on', GE['G21']), ('on', GE['G39']), ('on', GE['G22']), ('on', GE['M04'], 0.05),
+    ('on', GE['G23'], 0.45, (0.47, 0.30)),          # « l'entassement à outrance »: a slow push into the rows of bodies
+    ('on', GE['G24']), ('on', GE['G25']), ('on', GE['G26']), ('on', GE['G27']), ('on', GE['G28']),
+    ('on', GE['G29']), ('on', GE['G30'])
+], END))
 
 SHOTS = [(0.0, BOARD.scene)]
 

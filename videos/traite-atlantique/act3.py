@@ -11,8 +11,10 @@ import sys
 from vox import *  # noqa: F401,F403
 import style as st
 import board as BD
+import compose
 import act2
-from ta import locked, route, chainer, write, side, over, big, under
+PREV_END = tuple(act2.BOARD.cam.keys[-1][1:4])   # the camera opens where the last act ended
+from ta import direct, colour_all, locked, route, chainer, write, side, over, big, under
 
 CLIPS = (5, 6)
 cue = make_cue(CLIPS)
@@ -34,6 +36,7 @@ ENTRIES = [
     locked(E('G18', 'les fusils', arrive(6, 'defendre'), max_dur=1.2)), # « …d'armes à feu européennes, qu'ils achetaient… avec des esclaves »
     E('G19', 'deux villes armées', arrive(6, 'traite', 2), max_dur=3.0),    # « une course aux armements »
 ]
+compose.place(ENTRIES)
 END = cue.total + 1.2
 BOARD = BD.Board(ENTRIES, before=act2.BOARD.before + act2.ENTRIES, end=END)
 G, chain = chainer(ENTRIES)
@@ -57,6 +60,14 @@ chain('G17', [(lambda at: under('la capture devient le mobile', at, size=60, dur
 chain('G18', [(lambda at: side('armes à feu', at, size=70, y=0.38, dur=1.0), cue(6, 'feu')),
               (lambda at: side('payées en esclaves', at, size=70, y=0.54, dur=1.2), cue(6, 'esclaves'))])
 chain('G19', [(lambda at: big('une course aux armements', at, size=88, dur=1.8), cue(6, 'armements'))])
+
+colour_all(ENTRIES, END)
+GE = G
+BOARD.cam = BD.Camera(direct(PREV_END, [
+    ('on', GE['G13']), ('on', GE['G14']), ('on', GE['G15']), ('on', GE['M03'], 0.05), ('on', GE['G16']),
+    ('on', GE['G17']), ('on', GE['G18']), ('on', GE['G19']),
+    ('wide', cue(6, 'sociétés') + 1.0, [GE[c] for c in ('G16', 'G17', 'G18', 'G19')], END),   # « transformaient les sociétés… tout le continent »
+], END))
 
 SHOTS = [(0.0, BOARD.scene)]
 

@@ -11,8 +11,10 @@ import sys
 from vox import *  # noqa: F401,F403
 import style as st
 import board as BD
+import compose
 import act4
-from ta import locked, route, chainer, write, side, over, big, under
+PREV_END = tuple(act4.BOARD.cam.keys[-1][1:4])   # the camera opens where the last act ended
+from ta import direct, colour_all, locked, route, chainer, write, side, over, big, under
 
 CLIPS = (11, 12)
 cue = make_cue(CLIPS)
@@ -31,6 +33,7 @@ ENTRIES = [
     E('G33', 'le palais', arrive(12, 'Lorsque'), max_dur=2.4),          # « …interdite… les royaumes… se sont effondrés »
     E('M06', 'le partage', arrive(12, 'devenant') + 0.8, max_dur=1.6),        # « …la conquête et la colonisation… guerres… aujourd'hui »
 ]
+compose.place(ENTRIES)
 G32 = ENTRIES[2]
 a32 = G32.arrive
 G32.zoomin = (a32 + 0.5, a32 + 1.9, a32 + 2.8, a32 + 3.5, 0.35, (0.80, 0.40))   # into the elder and the empty doorway, then back
@@ -56,6 +59,14 @@ chain('M06', [(lambda at: write('conquête et colonisation', 58, 0.50, -0.06, at
               (lambda at: route(GUNS[2:4], at, 0.5, arrow=True), cue(12, '\'armes')),
               (lambda at: route(GUNS[4:6], at, 0.5, arrow=True), cue(12, 'guerres')),
               (lambda at: write("guerres et instabilité, encore aujourd'hui", 54, 0.50, 1.06, at, frac='ink', dur=2.0), cue(12, 'aujourd'))])
+
+colour_all(ENTRIES, END)
+GE = G
+BOARD.cam = BD.Camera(direct(PREV_END, [
+    ('on', GE['G31']), ('on', GE['M05'], 0.05),
+    ('on', GE['G32'], 0.35, (0.80, 0.40)),          # « perdu… personnes valides »: into the elder and the empty doorway
+    ('on', GE['G33']), ('on', GE['M06'], 0.05)
+], END))
 
 SHOTS = [(0.0, BOARD.scene)]
 

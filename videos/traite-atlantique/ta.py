@@ -95,3 +95,94 @@ def mark(kind, geom, at, dur=0.6):
 
 
 write = BD.write
+
+
+# ------------------------------------------------------------------ the directed camera (section 19)
+TRAVEL = 1.4          # seconds of an eased travel to the next drawing (the camera lands on e.arrive)
+PUSH_ON = 0.06        # the slow push while a drawing is explained
+
+
+def view(e, push=0.0, focus=None):
+    """Camera centre and zoom framing one drawing with its words (frame_words), the zoom scaled to
+    the drawing's size; push > 0 moves closer, towards `focus` (fractions of its box) if given."""
+    x, y = BD.LAYOUT[e.code]
+    x += getattr(e, 'cam_dx', 0.0)
+    y += getattr(e, 'cam_dy', 0.0)
+    z = 0.86 / (e.scale / BD.SCALE) ** 0.85
+    if focus is not None:
+        fx, fy = focus
+        tx = BD.LAYOUT[e.code][0] + (fx - 0.5) * 1500 * e.scale
+        ty = BD.LAYOUT[e.code][1] + (fy - 0.5) * 880 * e.scale
+        x, y = x + (tx - x) * min(1.0, push * 2.5), y + (ty - y) * min(1.0, push * 2.5)
+    return x, y, z * (1 + push)
+
+
+def wide(entries, margin=1.18):
+    """Camera centre and zoom framing several drawings together (a pull-back that connects them)."""
+    xs0, ys0, xs1, ys1 = [], [], [], []
+    for e in entries:
+        x, y = BD.LAYOUT[e.code]
+        w, h = 1500 * e.scale / 2, 880 * e.scale / 2 + 140
+        xs0.append(x - w); xs1.append(x + w); ys0.append(y - h); ys1.append(y + h)
+    x0, x1, y0, y1 = min(xs0), max(xs1), min(ys0), max(ys1)
+    z = min(BD.W / ((x1 - x0) * margin), BD.H / ((y1 - y0) * margin))
+    return (x0 + x1) / 2, (y0 + y1) / 2, z
+
+
+def direct(start, beats, end):
+    """Camera keys from the act's beats, in order. start: (x, y, z), where the previous act ended.
+    beats: ('on', entry[, push, focus]) lands on the drawing at entry.arrive, then pushes slowly
+    until the next beat sets off; ('wide', t, [entries], until) travels to frame them together by t
+    and holds (a slight drift) until `until`; ('at', t, (x, y, z)) travels to a framing by t.
+    Every travel is eased and comes to rest; every hold is a slow linear drift (no curve)."""
+    keys = [(0.0,) + tuple(start)]
+    cur = tuple(start)
+
+    def land_at(b):
+        return b[1].arrive if b[0] == 'on' else b[1]
+
+    def travel(b):
+        return b[4] if b[0] == 'wide' and len(b) > 4 else TRAVEL
+
+    for i, b in enumerate(beats):
+        t_land = land_at(b)
+        t_go = max(keys[-1][0] + 0.05, t_land - travel(b))
+        if t_go > keys[-1][0] + 0.05:
+            keys.append((t_go,) + cur + ('drift',))
+        nxt = land_at(beats[i + 1]) - travel(beats[i + 1]) if i + 1 < len(beats) else end
+        if b[0] == 'on':
+            e = b[1]
+            push = b[2] if len(b) > 2 else PUSH_ON
+            focus = b[3] if len(b) > 3 else None
+            a = view(e)
+            keys.append((t_land,) + a + ('go',))
+            cur = view(e, push, focus)
+            keys.append((max(t_land + 0.1, nxt),) + cur + ('drift',))
+        elif b[0] == 'wide':
+            a = wide(b[2])
+            keys.append((t_land,) + a + ('go',))
+            cur = (a[0], a[1], a[2] * 1.03)
+            keys.append((max(t_land + 0.1, min(nxt, b[3])),) + cur + ('drift',))
+        else:
+            a = tuple(b[2])
+            keys.append((t_land,) + a + ('go',))
+            cur = a
+    keys.sort(key=lambda k: k[0])
+    out = []
+    for k in keys:                                   # strictly increasing times
+        if out and k[0] <= out[-1][0]:
+            k = (out[-1][0] + 0.02,) + tuple(k[1:])
+        out.append(k)
+    return out
+
+
+def colour_all(entries, end, skip=('M', 'G23')):
+    """Felt-tip marker colouring after the pen on every drawing (code-drawn maps and the Brookes plan, a document, stay ink only),
+    each as long as the time before the next drawing allows (0.8-2.2 s)."""
+    import marker as MK
+    for i, e in enumerate(entries):
+        if e.look or e.code.startswith(skip):
+            continue
+        nxt = entries[i + 1].arrive if i + 1 < len(entries) else end
+        avail = nxt - (e.start + e.dur) - 0.3
+        MK.colour(e, dur=max(0.8, min(2.2, avail)))
