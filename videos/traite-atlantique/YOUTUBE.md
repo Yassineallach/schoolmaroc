@@ -28,7 +28,7 @@ Sources
 - Nathan Nunn, « The Long-Term Effects of Africa’s Slave Trades », Quarterly Journal of Economics (2008)
 - UNESCO, projet « Les Routes des personnes mises en esclavage »
 
-Illustrations : dessins à l’encre réalisés pour cette vidéo (illustrations, pas des documents d’époque). Le plan du Brookes est redessiné d’après la gravure de 1788. Cartes dessinées à partir des données Natural Earth (domaine public).
+Illustrations : dessins à l’encre colorisés au feutre, réalisés pour cette vidéo (illustrations, pas des documents d’époque). Le plan du Brookes est redessiné d’après la gravure de 1788. Cartes dessinées à partir des données Natural Earth (domaine public).
 Musique : composition originale.
 
 #histoire #traiteatlantique #esclavage
