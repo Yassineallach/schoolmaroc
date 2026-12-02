@@ -13,6 +13,7 @@ import sys
 from vox import *  # noqa: F401,F403
 import style as st
 import board as BD
+import marker as MK
 from ta import route, chainer, write, side, over, big, under
 
 CLIPS = (1, 2)
@@ -67,6 +68,9 @@ KEYS = [
     (END, 2760, 2550, 0.84, 'drift'),
 ]
 BOARD = BD.Board(ENTRIES, end=END, cam=BD.Camera(KEYS))
+for e in ENTRIES:                  # felt-tip marker colouring after the pen (code-drawn maps stay ink only)
+    if e.code != 'M01':
+        MK.colour(e, dur=1.6 if e.code in ('G05', 'G06') else 2.2)
 G, chain = chainer(ENTRIES)
 
 chain('G01', [(lambda at: side('des êtres humains', at, size=62, y=0.36), cue(1, 'humains')),

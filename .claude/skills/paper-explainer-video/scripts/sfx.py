@@ -312,6 +312,17 @@ DESIGNS = dict(pin=s_pin, pencil=s_pencil, whoosh=s_whoosh, envelope=s_envelope,
 
 
 # ------------------------------------------------------------------ mixing
+def _box(x, k):
+    """np.convolve(x, np.ones(k) / k, 'same') with a running sum: O(n) instead of O(n*k),
+    which took tens of minutes on a minute of 48 kHz audio."""
+    x = np.asarray(x, np.float64)
+    c = np.concatenate([[0.0], np.cumsum(x)])
+    n = len(x)
+    hi = np.clip(np.arange(n) + (k - 1) // 2 + 1, 0, n)
+    lo = np.clip(np.arange(n) + (k - 1) // 2 - k + 1, 0, n)
+    return (c[hi] - c[lo]) / k
+
+
 def build_track(events, length, narration=None, level_db=-13.0, duck_db=-9.0):
     """events: iterable of (kind, t, x, params). Returns float32 stereo (n, 2) at 48 kHz.
     narration: optional (n, 2) array; the effects duck by duck_db while it is speaking."""
@@ -339,10 +350,10 @@ def build_track(events, length, narration=None, level_db=-13.0, duck_db=-9.0):
         m = min(len(narration), n)
         env = np.abs(narration[:m]).mean(axis=1)
         k = _sec(0.06)
-        env = np.convolve(env, np.ones(k) / k, 'same')
+        env = _box(env, k)
         speaking = np.clip(env / (np.percentile(env[env > 0], 60) + 1e-9), 0, 1) if (env > 0).any() else env
         att = _sec(0.25)
-        sm = np.convolve(speaking, np.ones(att) / att, 'same')
+        sm = _box(speaking, att)
         gain = 10 ** (duck_db * sm / 20)
         out[:m] *= gain[:, None]
     for t, p in voices:

@@ -1,4 +1,4 @@
-"""The big board (the user's notes: « move from one scene to another without transition, like moving a
+"""The big board, Himiko (engine of La traite atlantique: directed camera, plus the sun motif). The user's notes: « move from one scene to another without transition, like moving a
 camera to a new scene, like we have a big board and we're drawing scenes one beside one »; then
 « it looks like swiping, not like one board »; « no fill colour »; « use the drawing for the texts too »).
 
@@ -156,13 +156,18 @@ def _red_ground(cx, cy, z):
     return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), 'RGB').convert('RGBA')
 
 
+PAPER_LIGHT = float(os.environ.get('VOX_PAPER_LIGHT', 0.45))  # the user chose B, light parchment (0: the identity's parchment; 1: warm white)
+WHITE = np.array((251, 248, 241), np.float32)
+
+
 def ground(cx, cy, z):
     if RED:
         return _red_ground(cx, cy, z)
     """The parchment under the camera, in board coordinates (it moves with the camera): smooth
     large tone changes, fine grain, a faint ruled drafting grid, and an even vignette on screen."""
-    base = np.array(S.PAL.paper, np.float32)
-    deep = np.array(S.PAL.paper2, np.float32)
+    k = PAPER_LIGHT
+    base = np.array(S.PAL.paper, np.float32) * (1 - k) + WHITE * k
+    deep = np.array(S.PAL.paper2, np.float32) * (1 - k) + WHITE * (0.92 * k)
     ink = np.array(S.PAL.ink, np.float32)
     xs = cx + (np.arange(W, dtype=np.float32) - W / 2) / z
     ys = cy + (np.arange(H, dtype=np.float32) - H / 2) / z
@@ -172,21 +177,22 @@ def ground(cx, cy, z):
     img = base[None, None, :] * (1 - lf) + deep[None, None, :] * lf
     gx = np.maximum(_lines(xs, 120, 1.0 / z) * 0.5, _lines(xs, 600, 1.3 / z))
     gy = np.maximum(_lines(ys, 120, 1.0 / z) * 0.5, _lines(ys, 600, 1.3 / z))
-    grid = np.maximum(gx[None, :], gy[:, None])[..., None] * 0.11
+    grid = np.maximum(gx[None, :], gy[:, None])[..., None] * 0.11 * (1 - 0.45 * k)
     img = img * (1 - grid) + ink[None, None, :] * grid
     g = _grain()
     gi = (ys.astype(np.int64) % 1024)[:, None], (xs.astype(np.int64) % 1024)[None, :]
     img += g[gi][..., None] * 3.0
     vy = np.linspace(-1, 1, H, dtype=np.float32)[:, None]
     vx = np.linspace(-1, 1, W, dtype=np.float32)[None, :]
-    img *= (1 - 0.14 * np.clip((vx ** 2 + vy ** 2) / 2, 0, 1) ** 1.3)[..., None]
+    img *= (1 - 0.14 * (1 - 0.5 * k) * np.clip((vx ** 2 + vy ** 2) / 2, 0, 1) ** 1.3)[..., None]
     return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), 'RGB').convert('RGBA')
 
 
 # ------------------------------------------------------------------ words written by the pen
 @lru_cache(maxsize=16)
-def _text_ink(text, size):
-    """A word as ink lines on transparent paper, with its pen order (centre lines, one pen)."""
+def _text_ink(text, size, colour=None):
+    """A word as ink lines on transparent paper, with its pen order (centre lines, one pen).
+    colour: the film's ink by default; the accent only for the motif (the last « ? »)."""
     import vox
     f = ImageFont.truetype(os.path.join(os.path.dirname(vox.__file__), '..', 'assets', 'fonts', 'Fraunces500i.ttf'), size)
     d0 = ImageDraw.Draw(Image.new('L', (1, 1)))
@@ -196,19 +202,19 @@ def _text_ink(text, size):
     ImageDraw.Draw(m).text((pad - l, pad - t), text, font=f, fill=255)
     a = np.asarray(m)
     rgba = np.zeros(a.shape + (4,), np.uint8)
-    rgba[..., :3] = TEXT_INK or S.PAL.ink
+    rgba[..., :3] = colour or TEXT_INK or S.PAL.ink
     rgba[..., 3] = a
     T, spans = PL._order(a, None, step=1, write=True)
     return Image.fromarray(rgba, 'RGBA'), T, spans
 
 
-def write(text, size, dx, dy, at, dur=None, frac=False, anchor='m'):
+def write(text, size, dx, dy, at, dur=None, frac=False, anchor='m', colour=None):
     """An extra for an Entry: the pen writes `text` at (dx, dy) from the drawing's centre (or, with
     frac=True, at fractions of the drawing's box), starting at act time `at`. The writing speed is
     the same for every word (about 9 letters a second) unless dur is given."""
     dur = dur or max(0.5, 0.11 * len(text.replace(' ', '')))
     def fn(c, lt, e):
-        lines, T, spans = _text_ink(text, size)
+        lines, T, spans = _text_ink(text, size, colour)
         if frac:
             bx, by, bw, bh = e.d.inkbox if frac == 'ink' else e.d.box
             px, py = bx + dx * bw, by + dy * bh
@@ -217,8 +223,54 @@ def write(text, size, dx, dy, at, dur=None, frac=False, anchor='m'):
         x0 = int(px - (0 if anchor == 'l' else lines.width / 2))
         y0 = int(py - lines.height / 2)
         PL.draw_layers(c, lines, None, T, lt, at - e.start, dur, x0, y0)
-    fn.sound = (at, dur, lambda: _text_ink(text, size)[2])
+    fn.sound = (at, dur, lambda: _text_ink(text, size, colour)[2])
     fn.dx, fn.dy, fn.frac, fn.size, fn.text, fn.anchor = dx, dy, frac, size, text, anchor
+    return fn
+
+
+# ------------------------------------------------------------------ the motif: the sun, in the accent ink
+@lru_cache(maxsize=8)
+def _sun_ink(r, rays=12):
+    """A hand-drawn sun (a slightly uneven ring and tapered rays) in the accent ink, with its pen order:
+    the ring first, then the rays one by one."""
+    rng = np.random.default_rng(int(r) * 7 + rays)
+    pad = int(r * 0.9) + 20
+    n = 2 * (r + pad)
+    m = Image.new('L', (n, n), 0)
+    d = ImageDraw.Draw(m)
+    c = n / 2
+    w = max(5, int(r / 11))
+    pts = []
+    for k in range(181):
+        a = 2 * math.pi * k / 180 + 0.3
+        rr = r * (1 + 0.025 * math.sin(3 * a + 1.1) + 0.012 * rng.normal())
+        pts.append((c + rr * math.cos(a), c + rr * math.sin(a)))
+    d.line(pts, fill=255, width=w, joint='curve')
+    for k in range(rays):
+        a = 2 * math.pi * k / rays + rng.uniform(-0.06, 0.06)
+        r0, r1 = r * 1.22, r * (1.62 + (0.18 if k % 2 == 0 else 0.0)) + rng.uniform(-4, 4)
+        for j in range(12):                                     # tapered: thick at the root, thin at the tip
+            u0, u1 = j / 12, (j + 1) / 12
+            ww = max(2, int(w * (1 - 0.7 * u0)))
+            d.line([(c + (r0 + (r1 - r0) * u0) * math.cos(a), c + (r0 + (r1 - r0) * u0) * math.sin(a)),
+                    (c + (r0 + (r1 - r0) * u1) * math.cos(a), c + (r0 + (r1 - r0) * u1) * math.sin(a))], fill=255, width=ww)
+    a_ = np.asarray(m)
+    rgba = np.zeros(a_.shape + (4,), np.uint8)
+    rgba[..., :3] = S.PAL.accent
+    rgba[..., 3] = a_
+    T, spans = PL._order(a_, None, step=1)
+    return Image.fromarray(rgba, 'RGBA'), T, spans
+
+
+def sun(fx, fy, r, at, dur=1.6, frac='box', rays=12):
+    """An extra for an Entry: the pen draws the sun (the film's motif) in the accent ink, centred at
+    fractions (fx, fy) of the drawing's box (frac='box') or of its ink (frac='ink'), radius r px."""
+    def fn(c, lt, e):
+        lines, T, _ = _sun_ink(int(r), rays)
+        bx, by, bw, bh = e.d.inkbox if frac == 'ink' else e.d.box
+        px, py = bx + fx * bw, by + fy * bh
+        PL.draw_layers(c, lines, None, T, lt, at - e.start, dur, int(px - lines.width / 2), int(py - lines.height / 2))
+    fn.sound = (at, dur, lambda: _sun_ink(int(r), rays)[2])
     return fn
 
 
@@ -416,7 +468,10 @@ class Board:
                 continue
             sfx('draw', max(0.0, e.start), W / 2, dur=PL.draw_time(e), gate=PL.gate(e.d.spans, PL.draw_time(e)))
             for fn in e.extras:
-                if hasattr(fn, 'sound'):
+                if hasattr(fn, 'scratches'):           # the marker colouring: a felt-tip's squeaks
+                    for at, dur in fn.scratches():
+                        sfx('marker', at, W / 2, dur=dur)
+                elif hasattr(fn, 'sound'):
                     at, dur, sp = fn.sound
                     sfx('draw', at, W / 2, dur=dur, gate=PL.gate(sp(), dur))
         return s
