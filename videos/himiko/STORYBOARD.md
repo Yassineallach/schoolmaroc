@@ -112,17 +112,17 @@ shown through the cave myth and her light.
 ## Act 6 — Après Himiko (clips 18–22, ≈ 75 s, the music changes here; its own region of the board)
 | Clip · s | Line | Drawing | ✎ |
 |---|---|---|---|
-| 18 · 0.0 | a régné dans la paix pendant 50 ou 60 ans… guerres | **G43**: a peaceful rice harvest; far away, smoke on a hill | 50 ou 60 ans |
-| 18 · 8.5 | son peuple semblait l’apprécier | **G44** 🔒: villagers bringing baskets of offerings to a gate | — |
-| 18 · 12.5 | les Chinois saluaient… une assez belle vie | **G45**: a family eating together, the house door left open | — |
-| 18 · 21.1 | le vol n’existait pas… greniers et marchés | **G46**: raised granaries on stilts and a small market | — |
+| 18 · 0.0 | a régné dans la paix pendant 50 ou 60 ans… guerres | **G43**: a calm rice harvest in front; far away, two tiny war bands facing each other | 50 ou 60 ans |
+| 18 · 8.5 | son peuple semblait l’apprécier | **G44** 🔒: villagers bringing gifts to the queen's gate, smiling | — |
+| 18 · 12.5 | les Chinois saluaient… une assez belle vie | **G45**: a family meal (two wives at ease), the door open, baskets left unguarded outside | — |
+| 18 · 21.1 | le vol n’existait pas… greniers et marchés | **G46**: rice handed in as tax at the granaries; a market beside them | — |
 | 19 · 0.0 | À sa mort, en 248… un tumulus de 100 mètres | **G47**: a great round burial mound with trees, tiny people at its foot; **☀ setting behind it** | 248 · 100 m |
-| 19 · 6.7 | Plus de 100 serviteurs… sacrifiés par le feu | **G48**: a line of torches walking toward the mound at dusk, smoke rising (implied only) | — |
+| 19 · 6.7 | Plus de 100 serviteurs… sacrifiés par le feu | **G48**: a long line of servants walking up to the mound at dusk, fire and smoke at its top (implied only) | — |
 | — | | **Pull-back 3** (2 s): the whole board, her life behind | |
-| 20 · 0.0 | Et que s’est-il passé ensuite ? … un homme lui a succédé. Il n’était pas très doué | **G49**: a man seated on her mat, hand on his forehead | — |
-| 20 · 8.9 | Le chaos et les luttes intestines… | **G50**: a village burning, people fleeing | — |
-| 20 · 11.5 | une jeune fille de 13 ans nommée Iyo… ramène la paix | **G51**: a young girl holding the bronze mirror; **☀ small again** | Iyo · 13 ans |
-| 21 · 0.0 | Et après ? On n’en sait rien | **G52** 🔒: an empty unrolled scroll | — |
+| 20 · 0.0 | Et que s’est-il passé ensuite ? … un homme lui a succédé. Il n’était pas très doué | **G49**: the successor slumped on her platform, officials arguing in front of him | — |
+| 20 · 8.9 | Le chaos et les luttes intestines… | **G50**: villagers dressed alike pushing and shouting (strife from within), a roof smoking, families fleeing | — |
+| 20 · 11.5 | une jeune fille de 13 ans nommée Iyo… ramène la paix | **G51**: Iyo, 13, holding the mirror, men lowering their spears around her; **☀ small again** | Iyo · 13 ans |
+| 21 · 0.0 | Et après ? On n’en sait rien | **G52** 🔒: a scroll written at the start, then blank, the brush resting on it | — |
 | 22 · 0.0 | Est-ce la fin de Yamatai ? … Yamato… On l’ignore | **G53 (last)**: the bronze mirror lying in the grass on the mound, **☀ sinking**; answers G01. Short hold (1.5 s), then the outro | Yamatai · Yamato **?** |
 
 **Drawings:** 53 ChatGPT sketches, 2 maps drawn in code, 1 sun drawn in code.

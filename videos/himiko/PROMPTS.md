@@ -415,57 +415,59 @@ Isolated on a plain white background.
 
 ## Act 6 — Après Himiko
 
-**G43 — Peace: the harvest**
-« a régné dans la paix pendant 50 ou 60 ans »
+Attach G01 to every prompt. Never draw the sun: where a prompt says « leave … empty », keep it white.
+
+**G43 — Peace at home, war far away**
+« a régné dans la paix pendant 50 ou 60 ans, même s’il a bel et bien été question de guerres entre Yamatai et d’autres royaumes »
 ```
 Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
 
-Draw: Yayoi period Japan, 3rd century: villagers harvesting rice in paddies with stone reaping knives, bundles of rice on their backs; far away on a hill, a thin plume of smoke.
+Draw: Yayoi period Japan, 3rd century. In the foreground, large: villagers calmly harvesting rice in the paddies with small stone reaping knives, bundles of rice on their backs, a child carrying a basket. Far away in the background, small, on a distant hill: two tiny groups of warriors with spears and wooden shields facing each other, a thin plume of smoke above them.
 Isolated on a plain white background.
 ```
 
-**G44 — Offerings at the gate**
+**G44 — Her people bring gifts to her palace**
 « son peuple semblait l’apprécier »
 ```
 Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
 
-Draw: Yayoi period Japan, 3rd century: three villagers walking to a palisade gate carrying baskets of rice and fish. Simple, few lines.
+Draw: Yayoi period Japan, 3rd century: the wooden palisade gate of the queen's palace, a tall thatched hall behind it. Four villagers in hemp tunics arrive at the gate smiling, carrying baskets of rice, fish and fruit on their shoulders as gifts; a guard at the gate smiles back.
 Isolated on a plain white background.
 ```
 
-**G45 — A family meal, door open**
-« la population menait une assez belle vie »
+**G45 — A good life: no theft, the door left open**
+« la population menait une assez belle vie. Les épouses n’étaient pas jalouses, le vol n’existait pas »
 ```
 Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
 
-Draw: Yayoi period Japan, 3rd century: a family of four eating from bowls around a hearth inside a thatched pit house; the door is wide open behind them.
+Draw: Yayoi period Japan, 3rd century: inside a thatched pit house, a family (a husband, two wives side by side smiling at each other, two children) eating from bowls around a hearth. Behind them the door is wide open, and just outside it, in plain view, baskets of rice and a jar are left unguarded.
 Isolated on a plain white background.
 ```
 
-**G46 — Granaries and a market**
-« chaque province avait ses greniers et ses marchés »
+**G46 — Taxes, granaries and a market**
+« les impôts rentraient sans difficulté, et chaque province avait ses greniers et ses marchés »
 ```
 Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
 
-Draw: Yayoi period Japan, 3rd century: two granaries raised on tall stilts with ladders, and in front of them a small market: people trading baskets, fish and cloth on mats.
+Draw: Yayoi period Japan, 3rd century. On the left, two granaries raised on tall stilts with ladders; in front of them, farmers hand sacks of rice to an official who counts them with a tally stick. On the right, a small market: people trading baskets, fish and rolls of cloth laid out on straw mats.
 Isolated on a plain white background.
 ```
 
 **G47 — Her burial mound**
-« on lui a élevé un immense tumulus de 100 mètres de diamètre »
+« À sa mort, en 248 après J.-C., on lui a élevé un immense tumulus de 100 mètres de diamètre »
 ```
 Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
 
-Draw: a huge round earthen burial mound covered with trees, seen from a distance; tiny people at its foot to show its size; a low horizon. Leave the sky just behind the top of the mound completely empty: the sun will be added there later.
+Draw: Yayoi period Japan, 3rd century: a huge round earthen burial mound, seen from a distance across a plain, its slopes covered with trees and a ring of stones at its base. At its foot, a row of tiny people, very small, to show how enormous it is. A low horizon. Leave the sky just behind the top of the mound completely empty: the sun will be added there later.
 Isolated on a plain white background.
 ```
 
-**G48 — Torches toward the mound**
-« Plus de 100 serviteurs l’ont suivie dans la tombe »
+**G48 — Her servants follow her**
+« Plus de 100 serviteurs l’ont suivie dans la tombe : ils ont été sacrifiés par le feu »
 ```
 Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
 
-Draw: dusk: a long line of small figures carrying torches walking toward the dark shape of the great mound; smoke rising above it. No bodies, no fire on people, nothing violent shown.
+Draw: dusk, seen from behind and from a distance: a very long line of small figures in plain hemp tunics, heads bowed, many of them, walking in single file up toward the dark shape of the great burial mound; a large fire burns at the top of the mound and thick smoke rises from it. No bodies, no fire on any person, no violence shown.
 Isolated on a plain white background.
 ```
 
@@ -474,42 +476,43 @@ Isolated on a plain white background.
 ```
 Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
 
-Draw: Yayoi period Japan, 3rd century: a man in a chief's robe seated on the queen's raised mat, slumped, one hand on his forehead, unsure.
+Draw: Yayoi period Japan, 3rd century: a man in a chief's long robe seated on the queen's raised wooden platform, slumped, one hand on his forehead, looking lost; in front of him two officials argue with each other, ignoring him.
 Isolated on a plain white background.
 ```
 
-**G50 — Chaos**
+**G50 — Chaos and internal strife**
 « Le chaos et les luttes intestines ont secoué le royaume »
 ```
 Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
 
-Draw: Yayoi period Japan, 3rd century: a village with its thatched roofs on fire, smoke, people running away carrying bundles. No wounds, no fighting shown.
+Draw: Yayoi period Japan, 3rd century: inside one village, two groups of villagers dressed alike, in the same hemp tunics, shout and push each other with sticks and wooden shields; behind them a thatched roof is smoking; women and children run away carrying bundles. No wounds, no blood.
 Isolated on a plain white background.
 ```
 
-**G51 — Iyo**
-« une jeune fille de 13 ans nommée Iyo… ramène la paix »
+**G51 — Iyo, thirteen, brings back peace**
+« une jeune fille de 13 ans nommée Iyo, une parente de Himiko, en prenne la tête et ramène la paix »
 ```
 Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
 
-Draw: Yayoi period Japan, 3rd century: a girl of thirteen in long ritual robes, standing straight, holding a round bronze mirror against her chest, calm. She is in the lower half of the picture. Leave the space above her head completely empty: the sun will be added there later.
+Draw: Yayoi period Japan, 3rd century: a girl of thirteen with the face of a young version of the queen in the attached drawing, in long ritual robes, standing straight and calm, holding a round bronze mirror against her chest. On both sides of her, men lower their spears to the ground and kneel. She stands in the lower half of the picture. Leave the space above her head completely empty: the sun will be added there later.
 Isolated on a plain white background.
 ```
 
-**G52 — An empty scroll**
+**G52 — Nothing more was written**
 « Et après ? On n’en sait rien ! Il n’existe aucune trace écrite »
 ```
 Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
 
-Draw: a long scroll unrolled flat, completely blank, a brush lying across it. Simple, few lines.
+Draw: a long Chinese silk scroll unrolled flat on a low table: the first part on the left is covered with columns of brush strokes (abstract marks, not real characters), then the rest of the scroll is completely blank; a writing brush lies across the blank part, an ink stone beside it.
 Isolated on a plain white background.
 ```
 
 **G53 — The mirror on the mound (the last drawing)**
-« Est-ce la fin de Yamatai ? … On l’ignore »
+« Est-ce la fin de Yamatai ? Yamatai et l’État du Yamato… ne font-ils qu’un…? On l’ignore »
 ```
 Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, bold uneven contour line, quick hatching strokes for texture and shadow, white left inside the shapes. No colour, no grey, no text or letters anywhere.
 
-Draw: the same round bronze mirror as in the first attached drawing, lying face up in tall grass on top of the burial mound, its polished face left blank; a low horizon behind. Leave the sky above the horizon completely empty: the sun will be added there later.
+Draw: the same round bronze mirror and bead necklace as in the attached drawing, lying face up in tall grass on top of the burial mound, the mirror's polished face left blank; a low horizon far behind. Leave the sky above the horizon completely empty: the sun will be added there later.
 Isolated on a plain white background.
 ```
+
