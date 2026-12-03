@@ -27,14 +27,14 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | # | Reference | Reference effect | OPERAND | Effect | Rarity | Synergies | Status |
 |---|---|---|---|---|---|---|---|
 | 1 | Joker | +4 Mult | **Unit Vector** | +4 Mult. | common | any | designed ✓src |
-| 2 | Greedy Joker | +3 Mult per scored Diamond | **Factor** | +3 Mult for each × in the played line. | common | Product form, Rough Product, Ancient Operator | designed ✓src |
+| 2 | Greedy Joker | +3 Mult per scored Diamond | **Factor** | +3 Mult for each × in the played line. | common | Product form, Rough Product, Ancient Operator | tested ✓src |
 | 3 | Lusty Joker | +3 Mult per scored Heart | **Summand** | +3 Mult for each + in the played line. | common | Sum form, Plus Stone, Calculator | designed ✓src |
 | 4 | Wrathful Joker | +3 Mult per scored Spade | **Subtrahend** | +4 Mult for each − in the played line (− is harder to use, so +4). | common | Difference form, Minus Arrow | designed ✓src |
 | 5 | Gluttonous Joker | +3 Mult per scored Club | **Divisor** | +4 Mult for each ÷ in the played line. | common | Quotient form, Obelus, Mixed Pair | designed ✓src |
 | 6 | Jolly Joker | +8 Mult if hand contains a Pair | **Doublet** | +8 Mult if the line contains a Pair. | common | Mirror, Duality, Repeater | designed ✓src |
 | 7 | Zany Joker | +12 Mult if Three of a Kind | **Triplet** | +12 Mult if the line contains a Triple. | common | Trident, Trinity | designed ✓src |
 | 8 | Mad Joker | +10 Mult if Two Pair | **Double Doublet** | +10 Mult if the line contains Two Pair. | common | Bipartite, Second Pair | designed ✓src |
-| 9 | Crazy Joker | +12 Mult if Straight | **Successor** | +12 Mult if the line is a Sequence. | common | Induction, Order, Step Skip | designed ✓src |
+| 9 | Crazy Joker | +12 Mult if Straight | **Successor** | +12 Mult if the line is a Sequence. | common | Induction, Order, Step Skip | tested ✓src |
 | 10 | Droll Joker | +10 Mult if Flush | **Monotone** | +10 Mult if the line has a pure Form (one operator type, 3+ tiles). | common | Homogeneous, Uniformity, Tolerance | designed ✓src |
 | 11 | Sly Joker | +50 Chips if Pair | **Mirror** | +50 Chips if the line contains a Pair. | common | Doublet | designed ✓src |
 | 12 | Wily Joker | +100 Chips if Three of a Kind | **Trident** | +100 Chips if the line contains a Triple. | common | Triplet | designed ✓src |
@@ -55,7 +55,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 27 | Gros Michel | +15 Mult, 1 in 6 destroyed each round | **Half-Life** | +15 Mult; 1 in 6 chance to decay at end of round. Decaying unlocks Isotope in the pool. | common | Isotope, Loaded Die (negative) | designed ✓src |
 | 28 | Even Steven | +4 Mult per scored even card | **Even Function** | +4 Mult per scored even tile. | common | Chalkboard, Parity pattern | designed ✓src |
 | 29 | Odd Todd | +31 Chips per scored odd card | **Odd Function** | +31 Chips per scored odd tile. | common | Parity pattern | designed ✓src |
-| 30 | Scholar | Aces give +20 Chips and +4 Mult | **Identity** | Each scored 1 gives +20 Chips and +4 Mult. | common | Fibonacci, Unity anomaly | designed ✓src |
+| 30 | Scholar | Aces give +20 Chips and +4 Mult | **Identity** | Each scored 1 gives +20 Chips and +4 Mult. | common | Fibonacci, Unity anomaly | tested ✓src |
 | 31 | Business Card | Face cards 1 in 2 to give $2 | **Dividend** | Each scored prime: 1 in 2 chance of $2. | common | Pseudoprime | designed ✓src |
 | 32 | Supernova | Adds times this hand was played to Mult | **Recurrence** | +Mult equal to the number of times this Pattern was played this run. | common | The Constant boss | designed ✓src |
 | 33 | Ride the Bus | +1 Mult per consecutive hand without face cards | **Composite Streak** | Gains +1 Mult per consecutive line with no prime tiles; resets on a prime. | common | Composite deck | designed ✓src |
@@ -85,7 +85,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 57 | Smiley Face | +5 Mult per scored face card | **Prime Mult** | +5 Mult per scored prime tile. | common | Prime Set pattern | designed ✓src |
 | 58 | Golden Ticket | Gold cards give $4 when scored | **Gilt Edge** | Scored Gilded tiles give $4. | common | Gild tool | designed ✓src |
 | 59 | Swashbuckler | Adds sell value of other Jokers to Mult | **Valuation** | +Mult equal to the total sell value of other Modifiers. | common | Accrual, Appreciation | designed ✓src |
-| 60 | Hanging Chad | Retrigger first scored card twice | **Leading Digit** | Retrigger the first tile of the line (reading order) 2 times. | common | Coated tiles | designed ✓src |
+| 60 | Hanging Chad | Retrigger first scored card twice | **Leading Digit** | Retrigger the first tile of the line (reading order) 2 times. | common | Coated tiles | tested ✓src |
 | 61 | Shoot the Moon | +13 Mult per Queen held | **Eight Held** | +13 Mult per 8 held in hand. | common | Echo, Octave | designed ✓src |
 | 62 | Joker Stencil | ×1 Mult per empty Joker slot | **Null Set** | ×1 Mult per empty Modifier slot (counts itself). | uncommon | Inverse finish | designed ✓src |
 | 63 | Four Fingers | Flushes and Straights need 4 cards | **Tolerance** | Pure Forms allow one off-type operator; Sequences allow one tile out of run. | uncommon | Monotone, Order | designed ✓src |
@@ -94,7 +94,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 66 | Marble Joker | Adds a Stone card to deck on blind select | **Zero Generator** | Add a Zero tile to the bag when a blind starts. | uncommon | Zero Sum | designed ✓src |
 | 67 | Loyalty Card | ×4 Mult every 6 hands | **Modulo Six** | ×4 Mult on every 6th line played. | uncommon | any | designed ✓src |
 | 68 | Dusk | Retrigger all played cards in final hand | **Final Term** | Retrigger all tiles on the last Play of the round. | uncommon | Last Term | designed ✓src |
-| 69 | Fibonacci | A,2,3,5,8 give +8 Mult | **Fibonacci** | Each scored 1, 2, 3, 5 or 8 gives +8 Mult. | uncommon | Identity | designed ✓src |
+| 69 | Fibonacci | A,2,3,5,8 give +8 Mult | **Fibonacci** | Each scored 1, 2, 3, 5 or 8 gives +8 Mult. | uncommon | Identity | tested ✓src |
 | 70 | Steel Joker | ×0.2 Mult per Steel card in deck | **Alloy** | ×0.2 Mult per Iron tile in the full bag. | uncommon | Iron tool | designed ✓src |
 | 71 | Hack | Retrigger 2,3,4,5 | **Small Numbers** | Retrigger each scored 1, 2, 3 or 4. | uncommon | Product form (small digits) | designed ✓src |
 | 72 | Pareidolia | All cards count as face cards | **Pseudoprime** | All tiles count as prime. | uncommon | every prime effect | designed ✓src |
@@ -164,7 +164,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 136 | The Duo | ×2 if Pair | **Duality** | ×2 Mult if the line contains a Pair. | rare | Doublet | designed ✓src |
 | 137 | The Trio | ×3 if Three of a Kind | **Trinity** | ×3 Mult if the line contains a Triple. | rare | Triplet | designed ✓src |
 | 138 | The Family | ×4 if Four of a Kind | **Tetrad** | ×4 Mult if the line contains a Quad. | rare | Monad | designed ✓src |
-| 139 | The Order | ×3 if Straight | **Order** | ×3 Mult if the line is a Sequence. | rare | Successor | designed ✓src |
+| 139 | The Order | ×3 if Straight | **Order** | ×3 Mult if the line is a Sequence. | rare | Successor | tested ✓src |
 | 140 | The Tribe | ×2 if Flush | **Uniformity** | ×2 Mult if the line has a pure Form. | rare | Monotone | designed ✓src |
 | 141 | Stuntman | +250 Chips, −2 hand size | **Leverage** | +250 Chips, −2 hand size. | rare | Mult-heavy builds | designed ✓src |
 | 142 | Invisible Joker | After 2 rounds, sell to duplicate a random Joker | **Invariant** | After 2 rounds, sell to duplicate a random Modifier. | rare | Legendaries | designed ✓src |
@@ -458,20 +458,20 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 
 | # | Reference | Reference effect | OPERAND | Effect | Notes | Synergies | Status |
 |---|---|---|---|---|---|---|---|
-| 1 | Bonus card | +30 Chips | **Weighted (coating)** | +30 Chips when scored. |  | — | designed ✓src |
-| 2 | Mult card | +4 Mult | **Charged (coating)** | +4 Mult when scored. |  | — | designed ✓src |
+| 1 | Bonus card | +30 Chips | **Weighted (coating)** | +30 Chips when scored. |  | — | tested ✓src |
+| 2 | Mult card | +4 Mult | **Charged (coating)** | +4 Mult when scored. |  | — | tested ✓src |
 | 3 | Wild card | Counts as every suit | **Variable (coating)** | Choose its digit (1–9) when placed. Pattern uses the chosen digit. |  | — | designed ✓src |
 | 4 | Glass card | ×2 Mult, 1 in 4 destroyed | **Crystal (coating)** | ×2 Mult; 1 in 4 chance to shatter after scoring. |  | — | designed ✓src |
-| 5 | Steel card | ×1.5 Mult while held | **Iron (coating)** | ×1.5 Mult while held in hand. |  | — | designed ✓src |
-| 6 | Stone card | +50 Chips, no rank or suit, always scores | **Zero (coating)** | Value 0, +50 Chips, ignored by Patterns. Dividing by it is illegal. |  | — | designed ✓src |
+| 5 | Steel card | ×1.5 Mult while held | **Iron (coating)** | ×1.5 Mult while held in hand. |  | — | tested ✓src |
+| 6 | Stone card | +50 Chips, no rank or suit, always scores | **Zero (coating)** | Value 0, +50 Chips, ignored by Patterns. Dividing by it is illegal. |  | — | tested ✓src |
 | 7 | Gold card | $3 if held at end of round | **Gilded (coating)** | $3 if held in hand at end of round. |  | — | designed ✓src |
 | 8 | Lucky card | 1 in 5 +20 Mult, 1 in 15 $20 | **Probable (coating)** | 1 in 5: +20 Mult. 1 in 15: $20. |  | — | designed ✓src |
-| 9 | Foil | +50 Chips | **Etched (finish)** | +50 Chips. |  | — | designed ✓src |
-| 10 | Holographic | +10 Mult | **Prismatic (finish)** | +10 Mult. |  | — | designed ✓src |
-| 11 | Polychrome | ×1.5 Mult | **Fractal (finish)** | ×1.5 Mult. |  | — | designed ✓src |
+| 9 | Foil | +50 Chips | **Etched (finish)** | +50 Chips. |  | — | tested ✓src |
+| 10 | Holographic | +10 Mult | **Prismatic (finish)** | +10 Mult. |  | — | tested ✓src |
+| 11 | Polychrome | ×1.5 Mult | **Fractal (finish)** | ×1.5 Mult. |  | — | tested ✓src |
 | 12 | Negative | +1 Joker/consumable slot | **Inverse (finish)** | +1 Modifier slot (on Modifiers) or consumable slot (on consumables). |  | — | designed ✓src |
-| 13 | Gold Seal | $3 when scored | **Gold Mark** | $3 when scored. |  | — | designed ✓src |
-| 14 | Red Seal | Retrigger | **Echo Mark** | Retrigger this tile. |  | — | designed ✓src |
+| 13 | Gold Seal | $3 when scored | **Gold Mark** | $3 when scored. |  | — | tested ✓src |
+| 14 | Red Seal | Retrigger | **Echo Mark** | Retrigger this tile. |  | — | tested ✓src |
 | 15 | Blue Seal | Planet for final hand if held at end of round | **Orbit Mark** | If held at end of round, create the Planet for the last Pattern played. |  | — | designed ✓src |
 | 16 | Purple Seal | Tarot when discarded | **Insight Mark** | Create a Tool when discarded. |  | — | designed ✓src |
 | 17 | Eternal sticker | Cannot be sold or destroyed | **Constant (sticker)** | Cannot be sold or destroyed. |  | — | designed ✓src |
