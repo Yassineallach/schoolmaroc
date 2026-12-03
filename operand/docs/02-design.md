@@ -108,7 +108,7 @@ When a line is submitted, its tiles stay on the grid. Any crossing line now has 
 8. Exactly one Form applies, from the operators.
 9. Base Chips and Mult = levelled Pattern base + levelled Form base.
 10. The scoring pipeline (§8) adds the digits, special cells, pending digits and Relics in order, then Boss and Rule Variant adjustments.
-11. The result is shown: the detection card names the hand and lists the expression, what was recognised, other hands contained, base, every Relic and bonus that triggered, and the final score.
+11. The result is shown in the sidebar (hand name, Chips × Mult counting up to the score) while each scoring cell and Relic triggers in turn.
 
 **Patterns** (digits), ranked lowest to highest: Scatter, Pair, Two Pair, Distinct, Parity, Triple, Sequence, Prime Set, Full House, Progression, Palindrome, Quad, Geometric, Quint (secret).
 
