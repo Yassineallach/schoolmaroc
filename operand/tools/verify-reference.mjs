@@ -1,21 +1,29 @@
 // Checks catalog reference names and key numbers against the reference game's item prototypes.
-// Usage: node tools/verify-reference.mjs /path/outside/repo/game.lua
+// Usage: node tools/verify-reference.mjs /path/outside/repo/   (directory holding the reference .lua files,
+//        or the path of its game.lua). Files may carry an upload prefix, e.g. "1234abcd-game.lua".
 // Reads the proprietary file in place and writes only OPERAND ids, verdicts and the few
 // numeric facts we reuse (cost, boss min ante, blind multiplier) to catalog/verified.json.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, statSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { modifiers } from '../catalog/modifiers.mjs';
 import { patterns, forms } from '../catalog/hands.mjs';
 import * as items from '../catalog/items.mjs';
 
-const src = process.argv[2];
-if (!src) { console.error('usage: node tools/verify-reference.mjs <path to reference game.lua>'); process.exit(1); }
+const arg = process.argv[2];
+if (!arg) { console.error('usage: node tools/verify-reference.mjs <reference directory or game.lua>'); process.exit(1); }
+const dir = statSync(arg).isDirectory() ? arg : dirname(arg);
+// Find a reference file by base name, tolerating an upload prefix. Returns its text or null.
+const ref = name => {
+  const f = readdirSync(dir).find(n => n === name || n.endsWith('-' + name));
+  return f ? readFileSync(join(dir, f), 'utf8') : null;
+};
+const src = statSync(arg).isDirectory() ? null : arg;
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 // Parse one-line prototype entries:  key = { name = "...", set = "...", ... },
 const proto = [];
-for (const line of readFileSync(src, 'utf8').split('\n')) {
+for (const line of (src ? readFileSync(src, 'utf8') : ref('game.lua')).split('\n')) {
   const m = line.match(/^\s*(\w+)\s*=\s*\{(.*)\},?\s*(--.*)?$/);
   if (!m) continue;
   const body = m[2];
@@ -103,7 +111,79 @@ for (const h of [...patterns, ...forms]) {
   else bad(h.id, `no planet "${planet}" for hand "${hand}"`);
 }
 
-const out = { source: 'reference game.lua item prototypes', checked: new Date().toISOString().slice(0, 10), verified, problems };
+
+// ── Challenges ← challenges.lua: name exists, every starting item appears in our text by its
+//    OPERAND name, and every numeric starting modifier (hands, discards, slots, $) appears too.
+const chal = ref('challenges.lua');
+if (chal) {
+  const blocks = chal.replace(/--\[\[[\s\S]*?\]\]--/g, '').split(/\n\s*\{\s*\n\s*name\s*=/).slice(1)
+    .map(b => ({ name: b.match(/^\s*(?:"([^"]+)"|'([^']+)')/)?.slice(1).find(Boolean), body: b }));
+  const keyName = k => proto.find(p => p.key === k)?.name;
+  const opName = k => {
+    const n = keyName(k); if (!n) return null;
+    const pool = k.startsWith('j_') ? modifiers : k.startsWith('v_') ? items.theorems : items.tools;
+    return pool.find(x => (alias[x.ref] ?? x.ref) === n)?.name.replace(/ \(.*\)$/, '');
+  };
+  for (const c of items.challenges.filter(c => c.ref)) {
+    const b = blocks.find(b => b.name === c.ref);
+    if (!b) { bad(c.id, `no challenge named "${c.ref}"`); continue; }
+    const start = b.body.split(/restrictions\s*=/)[0];
+    const missing = [];
+    for (const [, k] of start.matchAll(/\{id\s*=\s*'([jvc]_\w+)'/g)) {
+      const n = opName(k);
+      if (!n) missing.push(`${k} has no OPERAND equivalent`);
+      else if (!c.effect.includes(n)) missing.push(`starting item ${n} not mentioned`);
+    }
+    for (const [, k, v] of start.matchAll(/\{id\s*=\s*'(hands|discards|joker_slots|hand_size|dollars)',\s*value\s*=\s*(\d+)\}/g))
+      if (!new RegExp(`\\b${v}\\b`).test(c.effect)) missing.push(`${k} = ${v} not reflected`);
+    missing.length ? bad(c.id, missing.join('; ')) : ok(c.id);
+  }
+  // Every reference challenge must be mapped.
+  for (const b of blocks) if (!items.challenges.some(c => c.ref === b.name)) problems.push(`challenge "${b.name}" is not mapped`);
+}
+
+// ── Stickers ← card.lua setters
+const card = ref('card.lua');
+if (card) for (const [id, fn] of [['constant_s', 'set_eternal'], ['transient_s', 'set_perishable'], ['leased_s', 'set_rental']])
+  card.includes(`function Card:${fn}(`) ? ok(id) : bad(id, `Card:${fn} not found`);
+
+// ── Systems: each check names the file and the fact it confirms.
+const misc = ref('misc_functions.lua'), state = ref('state_events.lua'), common = ref('common_events.lua'), game = ref('game.lua');
+const sysChecks = {
+  s_loop: () => /G\.STATES\.SHOP/.test(state ?? '') && /BLIND_SELECT/.test(state ?? ''),
+  s_score: () => { // before → per-card individual → held cards → joker_main → after, in source order
+    let at = state?.indexOf('G.FUNCS.evaluate_play') ?? -1;
+    for (const t of ['before = true', 'modify_hand(', 'individual = true', 'cardarea = G.hand, full_hand', 'joker_main = true', "'final_scoring_step'", 'after = true']) {
+      if (at < 0) return false;
+      at = state.indexOf(t, at);
+    }
+    return at > 0;
+  },
+  s_handeval: () => /get_poker_hand_info\s*=\s*function/.test(state ?? '') && /function get_flush/.test(misc ?? ''),
+  s_blinds: () => /bl_small\s*=.*mult\s*=\s*1,/.test(game) && /bl_big\s*=.*mult\s*=\s*1\.5/.test(game),
+  s_scaling: () => /300,\s*800,\s*2000,\s*5000,\s*11000,\s*20000,\s*35000,\s*50000/.test(misc ?? ''),
+  s_economy: () => /interest_cap\s*=\s*25/.test(game) && /interest_amount\s*=\s*1,/.test(game) && /hands_left\*\(G\.GAME\.modifiers\.money_per_hand or 1\)/.test(state ?? ''),
+  s_shop: () => /base_reroll_cost\s*=\s*5/.test(game) && /reroll_cost_increase \+ 1/.test(common ?? ''),
+  s_rng: () => /function pseudoseed\(/.test(misc ?? ''),
+  s_rarity: () => /rarity > 0\.95 and 3\) or \(rarity > 0\.7 and 2\)/.test(common ?? ''),
+  s_sell: () => /sell_cost = math\.max\(1, math\.floor\(self\.cost\/2\)\)/.test(card ?? ''),
+  s_unlock: () => /function check_for_unlock\(/.test(common ?? '') && /unlock_condition/.test(game),
+  s_stats: () => /function check_and_set_high_score\(/.test(misc ?? ''),
+  s_save: () => /function save_run\(/.test(misc ?? ''),
+  s_endless: () => /if ante <= 8 then return amounts\[ante\] end/.test(misc ?? ''),
+  s_suits: () => /Spades.*Hearts.*Clubs.*Diamonds/s.test(ref('globals.lua') ?? ''),
+  s_faces: () => /function Card:is_face\(/.test(card ?? ''),
+  s_hidden_cards: () => /function Blind:stay_flipped\(/.test(ref('blind.lua') ?? ''),
+  s_art: () => !!ref('sound_manager.lua'),
+  s_platform: () => /luasteam/.test(ref('main.lua') ?? ''),
+};
+for (const [id, check] of Object.entries(sysChecks)) {
+  if (!items.systems.some(s => s.id === id)) { bad(id, 'unknown system id'); continue; }
+  if (!misc && !state) continue; // functions/ files not supplied
+  check() ? ok(id) : bad(id, 'reference fact not found');
+}
+
+const out = { source: 'reference item prototypes, challenges, scoring/economy functions', checked: new Date().toISOString().slice(0, 10), verified, problems };
 writeFileSync(join(root, 'catalog/verified.json'), JSON.stringify(out, null, 1) + '\n');
 console.log(`verified ${Object.keys(verified).length} items; ${problems.length} problems`);
 problems.forEach(p => console.log('  ✗ ' + p));

@@ -2,27 +2,20 @@
 
 ## Status of the source material
 
-Part of the reference source has been supplied: `game.lua`, `card.lua`, `blind.lua`, `cardarea.lua`, `ui.lua`, `controller.lua`, `card_character.lua` and an animated-sprite module. These files stay **outside** this repository. They are proprietary and are used only to confirm mechanics. No code, text, art or names from them are copied into the game. `tools/verify-reference.mjs` reads them in place and writes only OPERAND ids and verdicts to `catalog/verified.json`.
+The reference source has been supplied in full for the parts that matter to game rules: item prototypes (`game.lua`), Joker logic (`card.lua`), blinds, decks, challenges, scoring and round flow (`functions/state_events.lua`), hand detection and the score table (`functions/misc_functions.lua`), shop, pools and unlocks (`functions/common_events.lua`, `functions/button_callbacks.lua`), UI definitions and the engine layer. These files stay **outside** this repository. They are proprietary and used only to confirm mechanics. No code, text, art or names from them are copied into the game. `tools/verify-reference.mjs <folder>` reads them in place and writes only OPERAND ids and verdicts to `catalog/verified.json`.
 
-**Verified so far** (from `game.lua` item prototypes and `card.lua` Joker logic): 342 of 385 reference items. That covers names, rarities (61/64/20/5), Voucher dependencies, Boss multipliers and minimum Antes, Tag minimum Antes and Joker costs. Corrections it produced:
+**Verified: 384 of 384 reference items** (0 open problems). That covers every Joker's name, rarity and cost; Voucher dependencies; Boss multipliers and minimum Antes; Tag minimum Antes; all 20 Challenges (starting items and numeric rules); stickers; and 19 system rules (scoring order, blind multipliers, ante score table, interest, reroll pricing, rarity odds, sell value, Boss selection …).
+
+Corrections this produced:
 
 | Item | Before | Source says |
 |---|---|---|
-| Legendary "Canio" | display name only | internal name is `Caino` (`j_caino`); now aliased in the verifier |
+| Legendary "Canio" | display name only | internal name is `Caino`; aliased in the verifier |
 | Hanging Chad → Leading Digit | retrigger once | retriggers **2** times |
 | "Speed Tag" | name assumed | the tag is **Skip Tag** ($5 per blind skipped) |
-| Joker prices | flat $4/$6/$8 by rarity | per-item costs from $1 (Credit Card) to $20 (Legendaries); now exported as each Modifier's base cost |
-
-**Still unverified (43 items):** 21 Challenges, 19 "other systems" rows and 3 Stickers. These live in files not yet supplied. The most useful next files are:
-
-| File | Confirms |
-|---|---|
-| `challenges.lua` | the 20–21 challenge rule sets (7 rows are marked *(approx.)*) |
-| `functions/state_events.lua` | exact scoring order (`evaluate_play`), end-of-round and cash-out |
-| `functions/misc_functions.lua` | poker-hand evaluation, `get_blind_amount` (ante score table), pseudorandom streams |
-| `functions/common_events.lua`, `functions/button_callbacks.lua` | shop generation, pool weights, reroll pricing, pack contents |
-| `back.lua`, `tag.lua` | deck and tag trigger details |
-| `localization/en-us.lua` | descriptions, to check every paraphrase |
+| Joker prices | flat $4/$6/$8 by rarity | per-item costs from $1 to $20; now each Modifier's base cost |
+| Challenges | 21, seven marked *(approx.)* | **20**. "Sink or Swim" does not exist (kept as an OPERAND original). "15 Minute City" was misnamed. Cruelty removes Small/Big rewards and leaves 3 slots (not "every blind is a Boss"). Double or Nothing permanently disables scored cards. Typecast locks Jokers after the Ante 4 Boss. All 20 rewritten to the real rule sets. |
+| Scoring order | assumed | confirmed: before → Boss modify → scored cards (effects: +Chips, +Mult, $, extras, ×Mult, edition) → held cards → Jokers (edition +, main, Joker-on-Joker, edition ×) → deck final step → after |
 
 ## Architecture of the reference
 

@@ -16,7 +16,7 @@ Commands:
 ```sh
 node tools/build-catalog.mjs   # regenerate catalog and checklist from catalog/*.mjs
 node tools/solvability.mjs     # how often a random 8-tile hand can solve a line
-node tools/verify-reference.mjs <path/to/reference/game.lua>   # check catalog against the reference (file stays outside the repo)
+node tools/verify-reference.mjs <reference folder>   # check catalog against the reference .lua files (kept outside the repo)
 godot --headless --path godot --script res://tests/run_tests.gd   # core logic tests
 ```
 

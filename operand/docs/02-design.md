@@ -107,18 +107,23 @@ Two axes are detected on every scored line. Full values are in [03-catalog.md](0
 ## 8. Scoring pipeline
 
 ```
+before_line hooks for each Modifier left to right        (level-ups, self-scaling: Square Root …)
 chips = Pattern.chips + Form.chips          (levelled values)
 mult  = Pattern.mult  + Form.mult
+apply Boss modify_line                                (Halving …)
 for each tile in reading order (junction tiles included):
-    repeat for 1 + retriggers:
-        chips += tile.value + tile chip bonuses       (Weighted, Increment, Etched …)
-        apply tile coating/finish/mark effects        (Charged +4, Crystal ×2 …)
-        fire Modifier hooks onTileScored              (Fibonacci, Prime Mult …)
-for each tile held in hand: fire onHeld               (Iron ×1.5, Nine Held …)
-for each Modifier left to right: fire onLineScored    (Successor +12 …), then its Finish
-apply Boss and Bag adjustments                        (Halving, Equilibrium …)
+    repeat for 1 + retriggers (Marks first, then Modifiers):
+        collect effects: the tile's own (value, coating), then each Modifier's onTileScored
+        apply each effect in that order: +Chips, +Mult, $, extras, ×Mult, then tile Finish
+for each tile held in hand (with retriggers): onHeld     (Iron ×1.5, Nine Held …)
+for each Modifier left to right:
+    its Finish +Chips/+Mult → onLineScored → other Modifiers' onOtherModifier → its Finish ×Mult
+Bag final step                                         (Equilibrium averages Chips and Mult)
 line score = floor(chips × mult)
+after_line hooks
 ```
+
+This order is confirmed against the reference play evaluation (`tools/verify-reference.mjs`, system `s_score`).
 
 Additive effects (+Chips, +Mult) and multiplicative effects (×Mult) apply in the order they fire, as in the reference. Ordering Modifiers so ×Mult comes last is therefore a real decision.
 
@@ -140,10 +145,14 @@ The same tiles as `3 + 4 + 5 = 12` would score Sequence + Sum, with no Factor bo
 
 - **Blind reward:** Small $3, Big $4, Boss $5. +$1 per unused Play. **Interest** $1 per $5 held, capped at $5 (Theorems raise the cap).
 - **Shop:** 2 item slots (Modifiers, Planets, Moons, Tools; Anomalies with the right Bag or Theorem), 2 pack slots, 1 Theorem slot. Reroll starts at $5, +$1 per reroll, and resets each shop.
-- **Prices (initial):** Common $4, Uncommon $6, Rare $8 (Modifiers); Planet/Moon/Tool $3; Anomaly $4; Theorem $10; packs $4/$6/$8. Finishes add $2–$5.
+- **Prices (initial):** each Modifier has its own base cost ($1–$20, taken from its reference counterpart); Planet/Moon/Tool $3; Anomaly $4; Theorem $10; packs $4/$6/$8. Finishes add $2–$5.
 - **Selling:** half cost, rounded down, minimum $1.
 - **Pool weights:** Modifier 20, Tool 4, Planet/Moon 4 (Moons half as often as Planets). Rarity: Common 70, Uncommon 25, Rare 5. Legendary only through Genius.
+- **Finish chance** on shop Modifiers: Inverse 0.3%, Fractal 0.3%, Prismatic 1.4%, Etched 2% (thresholds 0.3 / 0.6 / 2 / 4%, the last three scaled by finish-rate Theorems).
+- **Boss choice:** among Bosses whose minimum Ante is reached, pick at random from those used least often this run; Ante 8 (and every 8th) draws only from showdown Bosses.
 - **No duplicates** of owned Modifiers in the pool unless Duplicate is owned.
+
+Every rule above is confirmed against the reference source (systems `s_economy`, `s_shop`, `s_rarity`, `s_sell`). The **requirement curve** is the one deliberate departure: the reference uses 300, 800, 2000, 5000, 11000, 20000, 35000, 50000 for card-chip values; OPERAND keeps its own curve (§3) because tile chips (1–9) are lower than card chips (2–11), and retunes it in the balance pass.
 
 ## 10. Bosses, Bags, Rigor
 
