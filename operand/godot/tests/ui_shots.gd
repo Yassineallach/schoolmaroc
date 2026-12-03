@@ -43,18 +43,17 @@ func _ready() -> void:
 	await _shot("3b_line_partial")
 	ui.sel_cell = cells[-1]
 	ui._write(run.grid.solution[cells[-1]])
-	var sol_ops: Array = run.grid.lines[li]["solution_ops"]
-	# One wrong operator first: the line shows as a miss.
-	var wrong := "+" if sol_ops[0] != "+" else "*"
-	ui.sel_gap = 0
-	ui._set_gap_op(wrong)
-	for k in range(1, sol_ops.size()):
-		ui.sel_gap = k
-		ui._set_gap_op(sol_ops[k])
-	ui.sel_gap = 0
+	# A digit no operators can fit first: the line shows as a miss.
+	var right: int = run.grid.solution[cells[-1]]
+	for d in run.rules["digits"]:
+		ui.sel_cell = cells[-1]
+		ui._write(d)
+		if not run.best_ops(li)["found"]:
+			break
 	ui.refresh()
 	await _shot("4_line_miss")
-	ui._set_gap_op(sol_ops[0])
+	ui.sel_cell = cells[-1]
+	ui._write(right)
 	ui.refresh()
 	await _shot("4_line_ready")
 	ui._on_submit()

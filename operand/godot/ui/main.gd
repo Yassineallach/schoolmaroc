@@ -27,7 +27,6 @@ var toast_label: Label
 # Round UI state (digits and operators live in the run and are saved; this is only the cursor)
 var sel_line := -1
 var sel_cell := Vector2i(-1, -1)
-var sel_gap := 0                # which operator slot the operator keys write to
 var pv_cache := {}              # run.preview(sel_line) for this rebuild
 var builder_node: Control       # the expression builder; the detection card covers it
 var detect_card: Control = null
@@ -528,7 +527,7 @@ func _hand_box() -> Control:
 	var chips := 0
 	var mult := 0
 	var pv: Dictionary = pv_cache if run.phase == "round" else {}
-	if pv.has("pattern"):
+	if pv.has("pattern") and pv.get("hit", false):
 		title = "%s + %s" % [_hand_name("patterns", pv["pattern"]), _hand_name("forms", pv["form"])]
 		chips = pv["chips"]
 		mult = pv["mult"]
@@ -801,7 +800,6 @@ func _blind_select(main: VBoxContainer, entering: bool) -> void:
 func _reset_round_ui() -> void:
 	sel_line = -1
 	sel_cell = Vector2i(-1, -1)
-	sel_gap = 0
 	last_result = {}
 	shown_score = 0.0
 	sel_card = ""
@@ -840,7 +838,6 @@ func _auto_select() -> void:
 func _select_line(i: int, cell := Vector2i(-1, -1)) -> void:
 	var run = Game.run
 	sel_line = i
-	sel_gap = 0
 	var cells: Array = run.grid.lines[i]["cells"]
 	if cell != Vector2i(-1, -1) and cells.has(cell):
 		sel_cell = cell
@@ -1052,18 +1049,6 @@ func _erase() -> void:
 	refresh()
 
 
-func _set_gap_op(o: String) -> void:
-	if busy or sel_line < 0:
-		return
-	var r: Dictionary = Game.run.set_op(sel_line, sel_gap, o)
-	if not r["ok"]:
-		toast(r["error"])
-		return
-	sel_gap = min(sel_gap + 1, Game.run.ops_for(sel_line).size() - 1)
-	Game.save()
-	refresh()
-
-
 func _clear_line() -> void:
 	if busy or sel_line < 0:
 		return
@@ -1074,7 +1059,7 @@ func _clear_line() -> void:
 	refresh()
 
 
-## Hardware keys: digits, Backspace, operators, Enter to submit, arrows to move along the line.
+## Hardware keys: digits, Backspace, Enter to submit, arrows to move along the line.
 func _unhandled_input(e: InputEvent) -> void:
 	if not (e is InputEventKey) or not e.pressed or Game.run == null or Game.run.phase != "round" or overlay != null:
 		return
@@ -1087,8 +1072,6 @@ func _unhandled_input(e: InputEvent) -> void:
 		_erase()
 	elif key in [KEY_ENTER, KEY_KP_ENTER]:
 		_on_submit()
-	elif e.unicode in ["+".unicode_at(0), "-".unicode_at(0), "*".unicode_at(0), "/".unicode_at(0)]:
-		_set_gap_op(char(e.unicode))
 	elif key in [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN] and sel_line >= 0:
 		var cells: Array = Game.run.grid.lines[sel_line]["cells"]
 		var step := 1 if key in [KEY_RIGHT, KEY_DOWN] else -1
@@ -1138,7 +1121,8 @@ func _builder_panel() -> Control:
 	# Expression: digit slot, operator slot, digit slot … = target
 	var row := K.hbox(4)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	var ops: Array = run.ops_for(sel_line)
+	var best: Dictionary = run.best_ops(sel_line)
+	var ops: Array = best["ops"]
 	var slot := int(clamp(440.0 / (cells.size() * 1.8 - 0.8), 44, 74))
 	for i in cells.size():
 		var c: Vector2i = cells[i]
@@ -1156,28 +1140,15 @@ func _builder_panel() -> Control:
 			refresh())
 		row.add_child(db)
 		if i < cells.size() - 1:
-			var ob := K.button(OP_TEXT[ops[i]], K.ORANGE if i == sel_gap else K.PANEL_INNER, int(slot * 0.6), Vector2(slot * 0.8, slot + 14))
-			K.use_op_font(ob)
-			ob.pressed.connect(func():
-				if sel_gap == i:
-					# Second tap cycles through the allowed operators.
-					var allowed: Array = run.allowed_ops()
-					run.set_op(sel_line, i, allowed[(allowed.find(ops[i]) + 1) % allowed.size()])
-					Game.save()
-				sel_gap = i
-				refresh())
-			row.add_child(ob)
+			# Operators are never chosen by the player: the game fills in the best combination.
+			var ol := K.label(OP_TEXT[ops[i]] if best["found"] else "?", int(slot * 0.6), K.ORANGE if best["found"] else K.GREY)
+			ol.custom_minimum_size = Vector2(slot * 0.62, slot + 14)
+			ol.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			ol.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			K.use_op_font(ol)
+			row.add_child(ol)
 	pv.add_child(row)
-	# Operator keys: write into the highlighted operator slot
-	var orow := K.hbox(8)
-	orow.alignment = BoxContainer.ALIGNMENT_CENTER
-	for o in OPS:
-		var ob := K.button(OP_TEXT[o], K.ORANGE, 50, Vector2(92, 70))
-		K.use_op_font(ob)
-		ob.disabled = run.rules["banned_ops"].has(o)
-		ob.pressed.connect(_set_gap_op.bind(o))
-		orow.add_child(ob)
-	pv.add_child(orow)
+	pv.add_child(K.center(K.label("Operators are found for you", 20, K.GREY)))
 	# Live value
 	var pr := pv_cache
 	var status := ""
@@ -1185,21 +1156,18 @@ func _builder_panel() -> Control:
 	var filled: int = pr.get("filled", 0)
 	if not pr.has("tiles"):
 		status = "Write %d more digit%s" % [cells.size() - filled, "" if cells.size() - filled == 1 else "s"]
-	elif pr.get("banned", false):
-		status = "Uses a forbidden operator"
-		col = K.RED
-	elif not pr["ok"]:
-		status = "Not a whole number: %s" % pr.get("error", "")
-		col = K.RED
-	elif pr["hit"]:
-		status = "= %d  ✓ on target" % pr["value"]
+	elif best["found"]:
+		status = "= %d  ✓ best of %d way%s" % [line["target"], best["ways"], "" if best["ways"] == 1 else "s"]
 		col = K.GREEN
 	else:
-		status = "= %d  (needs %d)" % [pr["value"], line["target"]]
+		status = "No operators reach %d" % line["target"]
 		col = K.RED
 	pv.add_child(K.center(K.label(status, 32, col)))
 	# Scoring combination
-	pv.add_child(_combo_box(pr))
+	if pr.has("tiles") and not best["found"]:
+		pv.add_child(K.box(K.para("No mix of the four operations turns these digits into %d. Change a digit or Rewrite the target." % line["target"], 22, K.GREY), Color(0, 0, 0, 0.3), 12, 12))
+	else:
+		pv.add_child(_combo_box(pr))
 	var sp: Dictionary = g.specials.get(sel_cell, {})
 	if not sp.is_empty():
 		pv.add_child(K.box(K.rich("[color=#%s]%s cell[/color]: %s" % [_special_color(sp).lightened(0.3).to_html(false), _special_name(sp), K.effect_bbcode(_special_effect(sp))], 22, false), Color(0, 0, 0, 0.3), 8, 10))
@@ -1508,6 +1476,8 @@ func _show_detection(r: Dictionary, live: bool) -> void:
 	v.add_child(name)
 	v.add_child(K.center(K.label("Pattern lvl %d  ·  Form lvl %d" % [r.get("pattern_level", 1), r.get("form_level", 1)], 20, K.GREY)))
 	v.add_child(K.box(_expr_row(r["numbers"], r["ops"], r["value"], 40), Color(0, 0, 0, 0.35), 8, 10))
+	if r.get("ways", 0) > 0:
+		v.add_child(K.center(K.label("Operators chosen automatically · best of %d way%s" % [r["ways"], "" if r["ways"] == 1 else "s"], 18, K.GREY)))
 	v.add_child(K.label("Recognised", 20, K.GREY))
 	v.add_child(_trait_flow(a))
 	if not a["contains"].is_empty():
@@ -1895,7 +1865,7 @@ func _open_run_info() -> void:
 		_info_tab = i
 		_open_run_info())
 	if _info_tab == 0:
-		v.add_child(K.para("Detected automatically from the digits and operators of each line. The highest-ranked matching Pattern scores (bottom of the list is highest); others still count as \"contains\" for Relics. One Form always applies.", 22, K.GREY))
+		v.add_child(K.para("Detected automatically: you write only digits; the game tries every operator combination that hits the target and keeps the best-scoring one. The highest-ranked matching Pattern scores (bottom of the list is highest); others still count as \"contains\" for Relics. One Form always applies.", 22, K.GREY))
 		var h := K.hbox(24)
 		for kind in ["patterns", "forms"]:
 			var col := K.vbox(5)

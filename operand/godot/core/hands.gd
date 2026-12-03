@@ -97,7 +97,10 @@ func analyze(digits: Array, ops: Array, smear := false) -> Dictionary:
 	if op_types.size() == 1:
 		traits.append("pure " + OP_NAMES[op_types[0]])
 	elif op_types.size() > 1:
-		traits.append("mixed: " + " and ".join(op_types.map(func(o): return OP_NAMES[o])))
+		if op_types.size() == 2:
+			traits.append("mixed: " + " and ".join(op_types.map(func(o): return OP_NAMES[o])))
+		else:
+			traits.append("mixed: %d operations" % op_types.size())
 		if op_types.any(func(o): return o in ["*", "/"]) and op_types.any(func(o): return o in ["+", "-"]):
 			traits.append("multiplication and division first")
 	var contains: Array = pat["contains"].filter(func(id): return id != pat["pattern"] and id != "scatter")

@@ -2,7 +2,7 @@
 
 ## 1. Pitch
 
-OPERAND is a mathematical roguelike played directly on a Kakuro-style grid. **There are no cards.** You tap a cell, write a digit with the keypad, choose the operators between a line's digits and hit the line's target. Any correct expression clears the line; **how** you solve it decides the score. Repeated digits, distinct digits, sequences, primes, pure multiplication or a line using all four operators each form a different scoring combination. Between Challenges you buy Relics, Upgrades, Tools and Theorems that make particular kinds of solution worth far more.
+OPERAND is a mathematical roguelike played directly on a Kakuro-style grid. **There are no cards.** You tap a cell and write digits with the keypad; the game finds the operators between them that hit the line's target, picking the highest-scoring combination. Any correct expression clears the line; **how** you solve it decides the score. Repeated digits, distinct digits, sequences, primes, pure multiplication or a line using all four operators each form a different scoring combination. Between Challenges you buy Relics, Upgrades, Tools and Theorems that make particular kinds of solution worth far more.
 
 > **Interaction model (current).** The first prototype drew number tiles from a bag into a hand. That model was removed: no hand, no bag, no drawing, no discarding, no card-based number selection. The strategic layer of the reference is kept, re-expressed through the grid:
 > Jokers → **Relics**, Planets → **Upgrades** (Planets level a Pattern, Moons a Form), Vouchers → **Theorems**, Tarot → **Tools**, Spectral → **Anomalies**, Decks → **Rule Variants**, Blinds → **Challenges** (Minor, Major), Boss Blinds → **Bosses**. Discards become **Rewrites** (give an unplayed line a new target) and held cards become **pending digits** (written but not yet submitted). Internal ids keep their old names (`modifiers`, `bags`, `blind`) so saves and tests stay stable.
@@ -10,7 +10,7 @@ OPERAND is a mathematical roguelike played directly on a Kakuro-style grid. **Th
 **Pillars**
 
 1. **Every point comes from real maths.** A line scores only if its expression evaluates exactly to the target.
-2. **Solving is easy; solving well is the game.** Every target is built from a hidden fill of allowed digits, so a solution always exists. The decision is which solution to write: the one whose digits and operators form the strongest combination.
+2. **Solving is easy; solving well is the game.** Every target is built from a hidden fill of allowed digits, so a solution always exists. The decision is which digits to write: the game picks the operators, so the digits decide which combinations are possible and how strong the best one is.
 3. **The grid remembers.** Crossing lines share cells, so every Play constrains future Plays and can also feed them.
 4. **Data-driven content.** Every hand, modifier, boss and item is a data entry with hook handlers.
 
@@ -71,7 +71,7 @@ When a line is submitted, its tiles stay on the grid. Any crossing line now has 
 
 ## 5. Expression rules
 
-1. A line reads in cell order: left→right for across lines, top→bottom for down lines. Between each pair of adjacent cells sits one **operator slot**, which the player sets to +, −, × or ÷.
+1. A line reads in cell order: left→right for across lines, top→bottom for down lines. Between each pair of adjacent cells sits one **operator slot** (+, −, × or ÷). The player never fills these: once the line is full, the game fills them automatically (§6.3).
 2. **Precedence:** × and ÷ before + and −; equal precedence evaluates left to right. `2 + 3 × 4 = 14`. `8 ÷ 4 × 2 = 4`.
 3. **Exact division:** every ÷ must divide exactly at the moment it is evaluated. `7 ÷ 2` makes the expression invalid. The Floor Function modifier changes this.
 4. **Intermediate values** may be negative or zero. The **final result must equal the target** exactly; targets are always positive.
@@ -79,22 +79,22 @@ When a line is submitted, its tiles stay on the grid. Any crossing line now has 
 6. **Parentheses** are not available by default. The Brackets Theorem allows one pair per line, Nested Brackets any number, and the Parenthesis Tool one pair for one line. Parentheses do not change the Form.
 7. **Digits may repeat** in a line by default. Repetition and distinctness are hand features, not rule violations. The Purist boss and the Classic Kakuro challenge restore Kakuro's no-repeat rule.
 8. **Near-miss (Estimation Theorem):** within ±1 is accepted at ×0.75 score.
-9. **Miss submission:** you may submit a full line that does not hit its target. It scores only its tile chips ×1, uses a Play, and its tiles are discarded rather than placed. This means a round can never soft-lock.
+9. **Only hits can be submitted.** A line whose digits no operator combination can bring to the target must be changed or Rewritten. A round still cannot soft-lock: it ends as a loss when Plays run out or no open line is left.
 
 ## 6. Turn flow
 
 1. **Select a cell.** Tapping a cell selects it and its line; tapping the selected cell again switches between its across and down line. Tapping a clue selects that clue's line.
 2. **Write a digit** with the keypad (1–9, ⌫). The cursor moves on to the next empty cell. Any written digit can be changed or erased until its line is submitted. Disallowed digits are greyed out.
-3. **Choose operators** in the expression builder beside the grid: tap an operator slot to highlight it, then an operator key (+ − × ÷); a second tap on the slot cycles. Forbidden operators are greyed out.
-4. **Live validation.** Every line is checked as you write: the clue and the selected line turn green when full and on target, red when full and off target.
+3. **Operators are detected automatically**, the way a poker hand is recognised from the cards a player picks. When a line is full the game tries every sequence of allowed operators (forbidden ones are skipped). Among the sequences that hit the target and satisfy the Boss rule, it keeps the one with the highest estimated score with the current Relics and levels; ties go to the earlier sequence in + − × ÷ order. The builder shows the chosen operators and how many sequences hit ("best of N ways"). If none hits, it says so and Submit stays disabled.
+4. **Live validation.** Every line is checked as you write: the clue and the selected line turn green when full and some operator combination hits the target, red when none does.
 5. **Potential score.** The builder shows the expression's value, the Pattern + Form it forms with their levels, base Chips × Mult, and the score it would make with your current Relics (a dry run on copies; nothing changes).
 6. **Submit** a line that is on target. Its digits lock into the grid (junctions for crossing lines) and scoring animates.
 7. **Rewrite** (limited per round) gives the selected unplayed line a new target, built from locked junction digits plus the hidden fill, so it is always reachable.
-8. The round ends when the requirement is met (**win**), or when Plays run out or no line is left (**loss**). Hardware keys work too: digits, Backspace, + − * /, arrows, Enter.
+8. The round ends when the requirement is met (**win**), or when Plays run out or no line is left (**loss**). Hardware keys work too: digits, Backspace, arrows, Enter.
 
 ## 7. Mathematical hands (automatic detection)
 
-**The player never chooses a hand.** As with poker hands in the reference, the hand is recognised from what is on the table: the digits written in the line and the operators between them. There is no hand-selection control anywhere in the game. The same detector runs live while a line is being written (builder readout) and on submit (scoring).
+**The player never chooses a hand or an operator.** As with poker hands in the reference, the hand is recognised from what is on the table: the digits written in the line, plus the operators the game found for them (§6.3). There is no hand-selection control anywhere in the game. The same detector runs live while a line is being written (builder readout) and on submit (scoring).
 
 **Detection process** (`core/hands.gd` `analyze()`, called by `core/scoring.gd`):
 
@@ -132,7 +132,7 @@ When a line is submitted, its tiles stay on the grid. Any crossing line now has 
 | 2 − 9 + 5 | all unique, mixed | Scatter + Blend |
 | 7 + 7 × 2 − 2 ÷ 7 | Triple 7, Pair 2, all prime, four operator types | Full House + Spectrum (contains Prime Set, Triple, Two Pair, Pair) |
 
-**Why two axes.** Number choice and operator choice are separate decisions with separate scoring identities: "mixed operations with unique numbers" is Distinct + Triad. Each axis levels separately (Planets for Patterns, Moons for Forms), so a build can specialise in one or both.
+**Why two axes.** The digits and the operators the game finds for them give separate scoring identities: "mixed operations with unique numbers" is Distinct + Triad. Each axis levels separately (Planets for Patterns, Moons for Forms), so a build can specialise in one or both.
 
 **Visual feedback.** On submit, a detection card appears over the builder: the hand name, the expression, the recognised traits, contained hands and base. Strong hands (high rank or rare Form) shake the table; powerful ones also flash and burst. Scoring then plays back on the grid and Relics, and the card expands into the full breakdown (digits, each Relic, special cells, Boss and Rule Variant changes, final Chips × Mult = score). The last line's card can be reopened from the builder.
 
@@ -219,12 +219,12 @@ Used throughout the catalog so translations are consistent:
 ## 13. UI and UX (Android, landscape, touch)
 
 - **Target:** Android, landscape 1920 × 1080 (sensor landscape), stretch `canvas_items`.
-- **Layout:** left sidebar (Challenge coin and requirement, round score, the selected line's combination with Chips × Mult, Run Info / Options, Plays, Rewrites, money, Ante, Round); top row of Relic medallions and Upgrade / Tool orbs; the **grid** in the centre as the main focus with the digit keypad under it; the expression builder on the right (digit and operator slots, operator keys, live value, combination and estimated score, Submit, Rewrite, Clear line).
+- **Layout:** left sidebar (Challenge coin and requirement, round score, the selected line's combination with Chips × Mult, Run Info / Options, Plays, Rewrites, money, Ante, Round); top row of Relic medallions and Upgrade / Tool orbs; the **grid** in the centre as the main focus with the digit keypad under it; the expression builder on the right (digit slots with the auto-detected operators between them, live value, combination and estimated score, Submit, Rewrite, Clear line).
 - **No cards anywhere.** Relics are hexagonal medallions with a rarity rim, Upgrades are orbs (ringed planet for Patterns, crescent for Forms), Rule Variants are mini-grid emblems, Challenges are coins. Tap one for its description and Sell / Use / Buy; drag Relics to reorder.
 - **Grid:** clue cells show targets with an arrow; solved lines show ✓; live colours show hit / miss. Special cells carry a coloured corner badge (+C, +M, ×, ×2, $, ↻) and an explanation in the builder when selected.
 - **Scoring animation:** cells pulse in reading order, pending special cells and Relics pulse when they trigger, Chips and Mult tick up, the total runs into the round score. Speed 0.5×–4×; reduced-motion setting respected.
 - **Typography:** Pixelify Sans (SIL OFL). **Art:** all drawn in code for this game; nothing from the reference is used.
-- **Android lifecycle:** autosave on every action (written digits and operators included); the back button opens Options, never quits a run silently.
+- **Android lifecycle:** autosave on every action (written digits included); the back button opens Options, never quits a run silently.
 
 ## 14. Architecture (Godot 4.7, GDScript)
 

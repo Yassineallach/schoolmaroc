@@ -1,6 +1,6 @@
 # OPERAND
 
-A mathematical roguelike played on a Kakuro-style grid: fill lines with number tiles, pick the operators, hit the target, and score by *how* you solved it.
+A mathematical roguelike played on a Kakuro-style grid: write digits into the lines; the game finds the operators that hit each target and picks the best-scoring way, then scores the hand your digits made.
 
 Platform: **Godot 4.7, Android** (landscape, touch). No cards: players write digits straight into the grid. Current phase: **M1 core started**: expression evaluator and hand detection implemented and tested headless.
 

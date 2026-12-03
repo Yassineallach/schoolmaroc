@@ -328,27 +328,33 @@ func test_run(catalog: Dictionary) -> void:
 	eq([r.digit_at(cells[0]), r.digit_at(cells[1])], [7, 1], "run: a written digit can be changed before submitting")
 	r.clear_digit(cells[1])
 	eq([r.digit_at(cells[1]), r.preview(li)["filled"]], [-1, cells.size() - 1], "run: clearing a cell empties it")
-	# Operators
-	var ok_op: Dictionary = r.set_op(li, 0, "*")
-	eq(ok_op["ok"] != r.rules["banned_ops"].has("*"), true, "run: set_op obeys banned operators")
-	eq(r.set_op(li, 99, "+")["ok"], false, "run: no such gap")
-	# Write the hidden fill with its operators: preview hits and estimates the score
+	# Digits that no operator combination brings to the target are a miss and cannot be submitted
+	for d in r.rules["digits"]:
+		for c in cells:
+			if not r.is_locked(c):
+				r.set_digit(c, d)
+		if not r.best_ops(li)["found"]:
+			eq([r.line_status(li), r.submit(li)["ok"]], ["miss", false], "run: digits no operators can fit are a miss and cannot be submitted")
+			break
+	# Write only the hidden fill's digits: the operators are found automatically
 	for i in cells.size():
 		r.set_digit(cells[i], r.grid.solution[cells[i]])
-	var sol_ops: Array = r.grid.lines[li]["solution_ops"]
-	for k in sol_ops.size():
-		r.set_op(li, k, sol_ops[k])
+	var best: Dictionary = r.best_ops(li)
+	eq([best["found"], best["ways"] >= 1, r.line_status(li)], [true, true, "hit"], "run: operators are detected from the digits alone")
+	var nums0 := []
+	for c in cells:
+		nums0.append(r.digit_at(c))
+	var ways := 0
+	for seq in Grid._op_seqs(cells.size() - 1):
+		if not seq.any(func(o): return r.rules["banned_ops"].has(o)) and Expr.evaluate(nums0, seq)["value"] == r.grid.lines[li]["target"] and Expr.evaluate(nums0, seq)["ok"]:
+			ways += 1
+	eq(best["ways"], ways, "run: every operator combination is tried")
+	eq(r.ops_for(li), best["ops"], "run: the line uses the best combination")
 	var pv: Dictionary = r.preview(li)
 	eq([pv["hit"], pv.has("pattern"), pv.get("estimate", 0) > 0], [true, true, true], "run: preview shows a hit, its hand and an estimate")
 	var est: int = pv["estimate"]
 	var money_before: int = r.money
-	# A wrong operator is a miss and cannot be submitted
-	var wrong := "+" if sol_ops[0] != "+" else "-"
-	if not r.rules["banned_ops"].has(wrong):
-		r.set_op(li, 0, wrong)
-		if not r.preview(li)["hit"]:
-			eq(r.submit(li)["ok"], false, "run: a miss cannot be submitted")
-		r.set_op(li, 0, sol_ops[0])
+	eq(pv["estimate"], best["score"], "run: the preview estimate is the best combination's score")
 	var res: Dictionary = r.submit(li)
 	eq([res["ok"], res["score"], r.plays_left, r.score], [true, est, 3, est], "run: submit scores the estimated amount and uses a Play")
 	eq([r.grid.is_open(li), r.entries.has(cells[0]), r.is_locked(cells[0])], [false, false, true], "run: submitted digits lock into the grid")
@@ -382,11 +388,35 @@ func test_run(catalog: Dictionary) -> void:
 	var ocells: Array = h.grid.lines[other]["cells"]
 	for i in ocells.size():
 		h.set_digit(ocells[i], h.grid.solution[ocells[i]])
-	for k in h.grid.lines[other]["solution_ops"].size():
-		h.set_op(other, k, h.grid.lines[other]["solution_ops"][k])
 	var m0: float = h.preview(other)["est_mult"]
 	h.set_digit(sc, h.rules["digits"][0])
 	eq([h.held_cells(other), h.preview(other)["est_mult"]], [[sc], m0 * 1.5], "run: a digit held in an Iron cell gives ×1.5 Mult")
+	# Best combination: 4 2 2 → 8 can be 4+2+2 (Sum) or 4+2×2 (Blend); the higher scorer wins
+	var bc = Run.new_run(catalog, "BEST")
+	bc.start_blind()
+	bc.rules["banned_ops"] = []
+	bc.rules["digits"] = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+	var b3 := -1
+	for k in bc.grid.lines.size():
+		if bc.grid.lines[k]["cells"].size() == 3:
+			b3 = k
+			break
+	if b3 >= 0:
+		var bcells: Array = bc.grid.lines[b3]["cells"]
+		for c in bcells:
+			bc.grid.tiles.erase(c)
+			bc.grid.specials.erase(c)
+		bc.grid.lines[b3]["target"] = 8
+		for i in 3:
+			bc.set_digit(bcells[i], [4, 2, 2][i])
+		var bb: Dictionary = bc.best_ops(b3)
+		var sum_s: int = bc.scoring.score_line({"tiles": [{"value": 4}, {"value": 2}, {"value": 2}], "ops": ["+", "+"], "held": []}, {}, [], null, bc.bag, bc._run_ctx(3), Rng.load_from(bc.rng.save()))["score"]
+		var mix_s: int = bc.scoring.score_line({"tiles": [{"value": 4}, {"value": 2}, {"value": 2}], "ops": ["+", "*"], "held": []}, {}, [], null, bc.bag, bc._run_ctx(3), Rng.load_from(bc.rng.save()))["score"]
+		eq([bb["ways"], bb["ops"], bb["score"]], [2, ["+", "+"] if sum_s >= mix_s else ["+", "*"], max(sum_s, mix_s)], "run: the highest-scoring operator combination is chosen")
+		var bres: Dictionary = bc.submit(b3)
+		eq([bres["ok"], bres["ops"], bres["ways"]], [true, bb["ops"], 2], "run: submit plays the chosen combination")
+	else:
+		eq(true, false, "run: a 3-cell line exists for the best-combination test")
 	# Save mid-round, reload, and play on identically
 	var a = Run.new_run(catalog, "SAVE")
 	for i in 6:

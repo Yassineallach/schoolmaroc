@@ -41,8 +41,6 @@ static func _try_play(run) -> bool:
 			var cells: Array = g.lines[li]["cells"]
 			for i in sol["digits"]:
 				run.set_digit(cells[i], sol["digits"][i])
-			for k in sol["ops"].size():
-				run.set_op(li, k, sol["ops"][k])
 			if run.submit(li)["ok"]:
 				return true
 			for i in sol["digits"]:
@@ -50,7 +48,7 @@ static func _try_play(run) -> bool:
 	return false
 
 
-## Candidate ways to fill a line: the hidden fill and its operators, then a capped search.
+## Candidate digits for a line: the hidden fill, then a capped search. Operators are found by the run.
 static func _solutions(run, li: int) -> Array:
 	var g = run.grid
 	var out := []

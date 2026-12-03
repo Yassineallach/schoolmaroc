@@ -3,7 +3,8 @@
 ## can fail returns {"ok": false, "error": "..."} and leaves the state unchanged.
 ## Phases: blind_select → round → cash_out → shop → blind_select … → won / lost.
 ## There are no cards: the player writes digits straight into grid cells (set_digit),
-## picks the operators of a line (set_op) and submits the line when it hits its target.
+## and submits a line when some choice of operators makes it hit its target. Operators are
+## never picked by the player: best_ops() tries every combination and keeps the best scorer.
 ## A Rewrite gives an unplayed line a new target. "blind" is the internal name of a Challenge.
 extends RefCounted
 
@@ -52,7 +53,7 @@ var won := false
 # Round state
 var grid
 var entries := {}               # Vector2i → digit written in an unlocked cell (not yet submitted)
-var line_ops := {}              # line index → Array of operators chosen for its gaps
+var _best_cache := {}           # best_ops() results, keyed by everything that changes them
 var plays_left := 0
 var rewrites_left := 0
 var score := 0
@@ -142,7 +143,7 @@ func start_blind() -> Dictionary:
 		rules["digits"].erase(rng.pick("boss", rules["digits"]))
 	grid = Grid.generate(rng, ante, rules["digits"], rules["banned_ops"])
 	entries = {}
-	line_ops = {}
+	_best_cache = {}
 	plays_left = rules["plays"]
 	rewrites_left = rules["rewrites"]
 	score = 0
@@ -190,29 +191,65 @@ func clear_digit(c: Vector2i) -> Dictionary:
 	return {"ok": true}
 
 
-## Operators of a line, defaulting to the first allowed operator in every gap.
+## Operators of a line: the best combination found for its digits, or the first allowed
+## operator in every gap when nothing hits (so a full miss still shows a value).
 func ops_for(li: int) -> Array:
-	var n: int = grid.lines[li]["cells"].size() - 1
-	var out: Array = line_ops.get(li, []).duplicate()
+	var b := best_ops(li)
+	if b["found"]:
+		return b["ops"]
 	var first: String = allowed_ops()[0] if not allowed_ops().is_empty() else "+"
-	while out.size() < n:
+	var out := []
+	for i in grid.lines[li]["cells"].size() - 1:
 		out.append(first)
-	return out.slice(0, n)
+	return out
 
 
-func set_op(li: int, gap: int, op: String) -> Dictionary:
-	if phase != "round" or li < 0 or li >= grid.lines.size():
-		return _err("no such line")
-	if not OPS.has(op):
-		return _err("unknown operator")
-	if rules["banned_ops"].has(op):
-		return _err("%s is forbidden" % {"+": "+", "-": "−", "*": "×", "/": "÷"}[op])
-	var ops := ops_for(li)
-	if gap < 0 or gap >= ops.size():
-		return _err("no such gap")
-	ops[gap] = op
-	line_ops[li] = ops
-	return {"ok": true}
+## Automatic operator detection. The player only writes digits; like a poker hand being
+## recognised from the chosen cards, the game tries every allowed operator sequence on the
+## full line. Among those that hit the target (and pass the Boss rule) it keeps the one with
+## the highest estimated score; ties go to the earlier sequence (+ before − before × before ÷).
+## Returns {found, ops, score, ways (how many sequences hit), tried}.
+func best_ops(li: int) -> Dictionary:
+	var none := {"found": false, "ops": [], "score": 0, "ways": 0, "tried": 0}
+	if phase != "round" or li < 0 or li >= grid.lines.size() or not grid.is_open(li):
+		return none
+	var cells: Array = grid.lines[li]["cells"]
+	for c in cells:
+		if digit_at(c) < 0:
+			return none
+	var key := "%d|%d|%s|%s|%s|%s|%d|%d" % [li, grid.lines[li]["target"], str(entries), str(levels),
+		str(modifiers.map(func(m): return m.data["id"])), str(rules["banned_ops"]), money, round_patterns.size()]
+	if _best_cache.has(key):
+		return _best_cache[key]
+	var placed := _placed(li)
+	var held: Array = held_cells(li).map(_cell_tile)
+	var run_ctx := _run_ctx(placed.size())
+	var best := none.duplicate()
+	for ops in Grid._op_seqs(cells.size() - 1):
+		if ops.any(func(o): return rules["banned_ops"].has(o)):
+			continue
+		best["tried"] += 1
+		var r: Dictionary = grid.check(li, placed, ops, false)
+		if not r.get("hit", false):
+			continue
+		var line := {"tiles": r["tiles"], "ops": ops, "held": held}
+		if active_boss() and active_boss().validate_line(scoring.make_ctx(line, run_ctx)) != "":
+			continue
+		best["ways"] += 1
+		var est: Dictionary = scoring.score_line(line, levels, _modifier_copies(), active_boss(), bag, run_ctx, Rng.load_from(rng.save()))
+		if not best["found"] or est["score"] > best["score"]:
+			best["found"] = true
+			best["ops"] = ops
+			best["score"] = est["score"]
+	_best_cache[key] = best
+	return best
+
+
+func _modifier_copies() -> Array:
+	return modifiers.map(func(m):
+		var c = Registry.make("modifiers", m.data)
+		c.state = m.state.duplicate(true)
+		return c)
 
 
 ## The digit shown in a cell: locked value, entered value, or -1 when empty.
@@ -278,11 +315,7 @@ func preview(li: int) -> Dictionary:
 	r["banned"] = ops.any(func(o): return rules["banned_ops"].has(o))
 	r["boss_error"] = active_boss().validate_line(ctx) if active_boss() else ""
 	if r["ok"]:
-		var copies := modifiers.map(func(m):
-			var c = Registry.make("modifiers", m.data)
-			c.state = m.state.duplicate(true)
-			return c)
-		var est: Dictionary = scoring.score_line(line, levels, copies, active_boss(), bag, _run_ctx(placed.size()), Rng.load_from(rng.save()))
+		var est: Dictionary = scoring.score_line(line, levels, _modifier_copies(), active_boss(), bag, _run_ctx(placed.size()), Rng.load_from(rng.save()))
 		r["estimate"] = est["score"]
 		r["est_chips"] = est["chips"]
 		r["est_mult"] = est["mult"]
@@ -298,8 +331,7 @@ func line_status(li: int) -> String:
 	var filled := cells.filter(func(c): return digit_at(c) >= 0).size()
 	if filled < cells.size():
 		return "empty" if filled == 0 else "partial"
-	var r: Dictionary = grid.check(li, _placed(li), ops_for(li), false)
-	return "hit" if r.get("hit", false) else "miss"
+	return "hit" if best_ops(li)["found"] else "miss"
 
 
 ## Levelled base Chips and Mult of a Pattern + Form, for the hand readout.
@@ -318,17 +350,16 @@ func submit(li: int) -> Dictionary:
 	if li < 0 or li >= grid.lines.size():
 		return _err("no such line")
 	var placed := _placed(li)
-	var ops := ops_for(li)
-	for o in ops:
-		if rules["banned_ops"].has(o):
-			return _err("%s is forbidden" % {"+": "+", "-": "−", "*": "×", "/": "÷"}[o])
+	if not grid.is_open(li):
+		return _err("line already played")
+	var best := best_ops(li)
+	if not best["found"]:
+		var chk: Dictionary = grid.check(li, placed, ops_for(li), false)
+		if not chk.has("tiles"):
+			return _err(chk["error"])
+		return _err("no operator combination reaches %d" % grid.lines[li]["target"])
+	var ops: Array = best["ops"]
 	var r: Dictionary = grid.check(li, placed, ops, false)
-	if not r.has("tiles"):
-		return _err(r["error"])
-	if not r["ok"]:
-		return _err(r.get("error", "invalid expression"))
-	if not r["hit"]:
-		return _err("%d ≠ %d" % [r["value"], grid.lines[li]["target"]])
 	var run_ctx := _run_ctx(placed.size())
 	var held: Array = held_cells(li)
 	var line := {"tiles": r["tiles"], "ops": ops, "held": held.map(_cell_tile)}
@@ -340,10 +371,11 @@ func submit(li: int) -> Dictionary:
 	grid.commit(li, placed)
 	for c in placed:
 		entries.erase(c)
-	line_ops.erase(li)
+	_best_cache = {}
 	round_patterns.append(s["pattern"])
 	var out := {"ok": true, "hit": true, "line": li, "held_cells": held, "value": r["value"],
-		"target": grid.lines[li]["target"], "numbers": ctx["analysis"]["numbers"], "ops": ops}
+		"target": grid.lines[li]["target"], "numbers": ctx["analysis"]["numbers"], "ops": ops,
+		"ways": best["ways"]}
 	out.merge(s)
 	var lv := base_for(s["pattern"], s["form"])
 	out["pattern_level"] = lv["pattern_level"]
@@ -636,10 +668,7 @@ func to_dict() -> Dictionary:
 		var ent := []
 		for c in entries:
 			ent.append([c.x, c.y, entries[c]])
-		var lo := []
-		for li in line_ops:
-			lo.append([li, line_ops[li]])
-		d["round"] = {"grid": grid.to_dict(), "entries": ent, "line_ops": lo, "plays_left": plays_left,
+		d["round"] = {"grid": grid.to_dict(), "entries": ent, "plays_left": plays_left,
 			"rewrites_left": rewrites_left, "score": score, "requirement": requirement, "rules": rules,
 			"round_patterns": round_patterns, "completion_paid": completion_paid}
 	return d
@@ -680,8 +709,6 @@ static func from_dict(cat: Dictionary, d: Dictionary):
 			r.grid.tiles[c] = _ints(r.grid.tiles[c])
 		for e in rd["entries"]:
 			r.entries[Vector2i(int(e[0]), int(e[1]))] = int(e[2])
-		for e in rd["line_ops"]:
-			r.line_ops[int(e[0])] = e[1]
 		r.plays_left = int(rd["plays_left"])
 		r.rewrites_left = int(rd["rewrites_left"])
 		r.score = int(rd["score"])
