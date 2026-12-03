@@ -11,7 +11,7 @@ OPERAND is a mathematical roguelike played directly on a Kakuro-style grid. **Th
 
 1. **Every point comes from real maths.** A line scores only if its expression evaluates exactly to the target.
 2. **Solving is easy; solving well is the game.** Every target is built from a hidden fill of allowed digits, so a solution always exists. The decision is which digits to write: the game picks the operators, so the digits decide which combinations are possible and how strong the best one is.
-3. **The grid remembers.** Crossing lines share cells, so every Play constrains future Plays and can also feed them.
+3. **The grid remembers.** Crossing lines share cells, so every line you play constrains the lines that cross it and can also feed them.
 4. **Data-driven content.** Every hand, modifier, boss and item is a data entry with hook handlers.
 
 ## 2. Vocabulary
@@ -42,24 +42,31 @@ OPERAND is a mathematical roguelike played directly on a Kakuro-style grid. **Th
 ## 3. Run structure
 
 - A run is **8 Antes**. Each Ante has a **Minor Challenge**, a **Major Challenge** and a **Boss**. Winning Ante 8 wins the run; **Endless** continues afterwards.
-- Each Challenge is a fresh **grid** with a **score requirement**. Reach the requirement before running out of Plays.
+- Each Challenge is a fresh small **grid** with a **score requirement**. Play every line of the grid; when it is finished, your total must reach the requirement. A strong first line cannot end the round early, so the whole grid matters.
 - Minor and Major Challenges may be **skipped** for a Lemma. Bosses cannot be skipped.
 - After each Challenge: **cash out**, then the **shop**.
 - At Challenge start the grid is generated from the round's allowed digits and operators, so every target is reachable; 1 special cell on Ante 1, one more every 2 Antes (max 4).
 
 **Requirement curve** (base, Rigor 1): Ante 1–8 = 300, 700, 1,600, 4,000, 9,000, 18,000, 32,000, 50,000. Small ×1, Big ×1.5, Boss ×2 (some bosses override this). Endless uses ×1.6 per Ante after 8. These numbers are starting values for the balance pass (§15).
 
-**Defaults per round:** 4 Plays, 3 Rewrites, 5 Relic slots, 2 consumable slots, starting money $4.
+**Defaults per round:** every line is played once (4 lines, 6 for Bosses), 3 Rewrites, 5 Relic slots, 2 consumable slots, starting money $4. Unused Rewrites pay $1 each at cash out.
 
 ## 4. The grid
 
-- A grid is 5×5 to 7×7 playable cells, with black blocks shaping the lines. Grid size grows with the Ante.
-- A **line** is a maximal horizontal (left→right) or vertical (top→bottom) run of 2–5 white cells. A run of 1 is not a line.
+- A grid is one small **shape** where every line has 3 or 4 cells, so every line can make a hand (Patterns need 3+ cells). A Challenge takes about as long as a Balatro blind: a handful of lines, 8–12 digits.
+
+| Challenge | Ante 1–2 | Ante 3–5 | Ante 6–8 |
+|---|---|---|---|
+| Minor | 3×3 frame | 3×3 frame | 3×4 frame |
+| Major | 3×3 frame | 3×4 frame | 4×4 frame |
+| Boss | 3×3 block | 3×3 block | 3×3 block |
+
+  A **frame** is the outer ring of a rectangle: 4 lines (top, bottom, left, right) sharing the 4 corners; each line's middle cells belong to it alone, which leaves room to shape a hand. The **3×3 block** fills every cell: 6 lines, every cell a junction, the tightest puzzle. 3-cell lines favour single-operator hands (All Times, All Minus, All Divide); 4-cell lines favour Run and Evens or Odds. If a Rule Variant allows fewer digits than a line has cells, the 3×3 shapes are used.
+- A **line** is a maximal horizontal (left→right) or vertical (top→bottom) run of white cells.
 - Each line shows its **target** in its clue cell, Kakuro-style: across clues on the left, down clues on top.
-- **Generation.** Lay out blocks, then fill every white cell with a hidden random digit. For each line, pick random operators until the result is a positive integer ≤ 999 with exact division, and use that result as the target. This guarantees every line has at least one solution consistent with every crossing line. Operator mix is weighted so roughly a third of targets favour × or ÷ solutions.
+- **Generation.** Fill every white cell with a hidden digit, never repeating a digit in a line, so that every line of the hidden fill makes a digit Pattern. For each line, pick random operators until the result is a positive integer ≤ 999 with exact division, and use that result as the target. Every line therefore has a solution consistent with every crossing line, and a hand-making one. Operator mix is weighted so roughly a third of targets favour × or ÷ solutions.
+- **Hand variety check.** Fills and targets are rerolled (up to 30 times; about 1–2 on average) until: no line is stuck on Scatter; at least 3 different digit hands are available across the grid (or as many as the allowed digits can make); some line can be played with a single operator type; and, for frames, every line can make a digit hand in the same solution. "Available" counts the crossings: a hand is available on a line only if the whole grid can still be completed around it (`core/grid.gd` `quality()`, `core/reach.gd`). `tools/measure-small-grids.mjs` measures how often each hand is available per shape.
 - Players are **not** expected to find the hidden solution. Any expression that hits the target is valid.
-- A grid has more lines (8–14) than a round has Plays, so you choose which lines to take.
-- If you fill the whole grid you earn a **Completion bonus**: +$3 and an extra Play this round.
 
 ### Junctions (shared cells)
 
@@ -67,7 +74,7 @@ When a line is submitted, its tiles stay on the grid. Any crossing line now has 
 
 - You must build the crossing line around the junction digit in that exact position.
 - Junction tiles **count and score again** in the crossing line, including their coatings. Planning crossings is therefore a source of points, not only a constraint.
-- A placement can make a crossing line unsolvable. That line is then **dead** for this grid unless a Tool (Lift, Retarget) fixes it.
+- A placement can make a crossing line unsolvable. Its clue then shows ✕ and only a **Rewrite** (or a Tool) can rescue it. A Rewrite picks new digits for the line that fit the locked digits and, when possible, keep every other open line solvable, then builds the new target from them.
 
 ## 5. Expression rules
 
@@ -79,7 +86,7 @@ When a line is submitted, its tiles stay on the grid. Any crossing line now has 
 6. **Parentheses** are not available by default. The Brackets Theorem allows one pair per line, Nested Brackets any number, and the Parenthesis Tool one pair for one line. Parentheses do not change the Form.
 7. **Each digit once per line** (the Kakuro rule). A digit can appear only once in any line, so a cell where two lines cross must avoid the digits of both. Lines are never longer than the number of allowed digits, and the hidden fill obeys the same rule, so every grid stays solvable.
 8. **Near-miss (Estimation Theorem):** within ±1 is accepted at ×0.75 score.
-9. **Only hits can be submitted.** A line whose digits no operator combination can bring to the target must be changed or Rewritten. A round still cannot soft-lock: it ends as a loss when Plays run out or no open line is left.
+9. **Only hits can be submitted.** A line whose digits no operator combination can bring to the target must be changed or Rewritten. A round cannot soft-lock: it ends when every line is played, or when no open line can still be submitted (around the locked digits and under the Boss rule) and no Rewrites are left.
 
 ## 6. Turn flow
 
@@ -90,7 +97,7 @@ When a line is submitted, its tiles stay on the grid. Any crossing line now has 
 5. **Potential score.** The sidebar shows the expression's value, the Pattern + Form it forms with their levels, base Chips × Mult, and the score it would make with your current Relics (a dry run on copies; nothing changes).
 6. **Submit** a line that is on target. Its digits lock into the grid (junctions for crossing lines) and scoring animates.
 7. **Rewrite** (limited per round) gives the selected unplayed line a new target, built from locked junction digits plus the hidden fill, so it is always reachable.
-8. The round ends when the requirement is met (**win**), or when Plays run out or no line is left (**loss**). Hardware keys work too: digits, Backspace, arrows, Enter.
+8. The round ends when every line is played, or when no open line can still be submitted and no Rewrites are left. Then the score is checked: at least the requirement is a **win**, less is a **loss**. Hardware keys work too: digits, Backspace, arrows, Enter.
 
 ## 7. Mathematical hands (automatic detection)
 
@@ -185,7 +192,7 @@ The same tiles as `3 + 4 + 5 = 12` would score Run + All Plus, with no Factor bo
 
 ## 9. Economy and shop
 
-- **Blind reward:** Small $3, Big $4, Boss $5. +$1 per unused Play. **Interest** $1 per $5 held, capped at $5 (Theorems raise the cap).
+- **Blind reward:** Small $3, Big $4, Boss $5. +$1 per unused Rewrite. **Interest** $1 per $5 held, capped at $5 (Theorems raise the cap).
 - **Shop:** 2 item slots (Modifiers, Planets, Moons, Tools; Anomalies with the right Bag or Theorem), 2 pack slots, 1 Theorem slot. Reroll starts at $5, +$1 per reroll, and resets each shop.
 - **Prices (initial):** each Modifier has its own base cost ($1–$20, taken from its reference counterpart); Planet/Moon/Tool $3; Anomaly $4; Theorem $10; packs $4/$6/$8. Finishes add $2–$5.
 - **Selling:** half cost, rounded down, minimum $1.
@@ -198,9 +205,9 @@ Every rule above is confirmed against the reference source (systems `s_economy`,
 
 ## 10. Bosses, Rule Variants, Rigor
 
-- Bosses are drawn from a pool by minimum Ante (stronger ones from Ante 2+). Showdown bosses appear on Antes 8, 16, … Each boss has a name, a rule, a difficulty of 1–5 and a visual identity (its own colour and glyph on its Challenge coin). Bosses that worked on the hand now work on the grid: The Eraser rewrites 2 random targets after each Play, The Shackle removes one allowed digit, The Toll charges $1 per digit written, The Long Line needs 3 newly written digits, The Drought allows no Rewrites.
+- Bosses are drawn from a pool by minimum Ante (stronger ones from Ante 2+). Showdown bosses appear on Antes 8, 16, … Each boss has a name, a rule, a difficulty of 1–5 and a visual identity (its own colour and glyph on its Challenge coin). Bosses that worked on the hand now work on the grid: The Eraser rewrites 2 random targets after each line played, The Shackle removes one allowed digit, The Toll charges $1 per digit written, The Long Line needs 3 newly written digits, The Drought allows no Rewrites.
 - Operator-ban bosses (The Abstainer, Absolute, Prohibition, Integer) replace the reference's suit debuffs. A banned operator is unavailable, which is the brief's "multiplication is forbidden" example.
-- Rule Variants change the starting rules (catalog §Rule Variants): allowed digits (Binary 1, 2, 4, 8; Composite 1, 4, 6, 8, 9; Repetition odd digits; Random 6 digits per Challenge), Plays, Rewrites, slots, money and starting levels. Rigor levels stack: Rigor 5 includes Rigor 2–4.
+- Rule Variants change the starting rules (catalog §Rule Variants): allowed digits (Binary 1, 2, 4, 8; Composite 1, 4, 6, 8, 9; Odd Rules odd digits; Random 6 digits per Challenge), Rewrites, slots, money and starting levels. Rigor levels stack: Rigor 5 includes Rigor 2–4.
 
 ## 11. Content mapping conventions
 
@@ -229,7 +236,7 @@ Used throughout the catalog so translations are consistent:
 ## 13. UI and UX (Android, landscape, touch)
 
 - **Target:** Android, landscape, base resolution 1600 × 720 (20:9 phone; stretch `canvas_items`, aspect `expand`, so other screen shapes gain space instead of shrinking the UI).
-- **Layout:** left sidebar (Challenge coin and requirement, round score, the selected line's combination with Chips × Mult, then the selected line's target, the expression with the operators the game found, how many combinations hit and the estimated score; Run Info / Options, Plays, Rewrites, money, Ante, Round); top row of Relic medallions and Upgrade / Tool orbs; the **grid** in the centre as the main focus, with one bar under it holding the digit keypad, Rewrite and Submit. There is no separate builder panel and no hand card.
+- **Layout:** left sidebar (Challenge coin and requirement, round score, the selected line's combination with Chips × Mult, then the selected line's target, the expression with the operators the game found, how many combinations hit and the estimated score; Run Info / Options, lines left, Rewrites, money, Ante, Round); top row of Relic medallions and Upgrade / Tool orbs; the **grid** in the centre as the main focus, with one bar under it holding the digit keypad, Rewrite and Submit. There is no separate builder panel and no hand card.
 - **No cards anywhere.** Relics are hexagonal medallions with a rarity rim, Upgrades are orbs (ringed planet for Patterns, crescent for Forms), Rule Variants are mini-grid emblems, Challenges are coins. Tap one for its description and Sell / Use / Buy; drag Relics to reorder.
 - **Grid:** clue cells show targets with an arrow; solved lines show ✓; live colours show hit / miss. Special cells carry a coloured corner badge (+C, +M, ×, ×2, $, ↻) and an explanation in the sidebar when selected.
 - **Scoring animation:** cells pulse in reading order, pending special cells and Relics pulse when they trigger, Chips and Mult tick up, the total runs into the round score. Speed 0.5×–4×; reduced-motion setting respected.

@@ -13,10 +13,13 @@ static func step(run) -> bool:
 		"round":
 			if not _try_play(run):
 				var open: Array = run.open_lines()
+				var stuck: Array = open.filter(func(li): return run.line_stuck(li))
 				if run.rewrites_left > 0 and not open.is_empty():
-					run.rewrite(open[0])
+					run.rewrite(stuck[0] if not stuck.is_empty() else open[0])
 				else:
-					run.phase = "lost"  # nothing it can submit
+					run._check_round_end()
+					if run.phase == "round":
+						run.phase = "lost"  # nothing it can submit
 		"cash_out":
 			run.cash_out()
 		"shop":

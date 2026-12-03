@@ -12,6 +12,7 @@ const Registry = preload("res://content/registry.gd")
 const Grid = preload("res://core/grid.gd")
 const Run = preload("res://core/run.gd")
 const Bot = preload("res://tests/bot.gd")
+const Reach = preload("res://core/reach.gd")
 
 var failures := 0
 var checks := 0
@@ -29,10 +30,11 @@ func _init() -> void:
 	test_grid()
 	test_run(catalog)
 	test_kakuro(catalog)
+	test_small_grids(catalog)
 	test_bosses_and_bags(catalog)
-	if suites_done != 8:
+	if suites_done != 9:
 		failures += 1
-		printerr("FAIL: only %d of 8 suites ran to the end (script error above)" % suites_done)
+		printerr("FAIL: only %d of 9 suites ran to the end (script error above)" % suites_done)
 	print("%d checks, %d failures" % [checks, failures])
 	if failures == 0:
 		var f := FileAccess.open("res://tests/tested.json", FileAccess.WRITE)
@@ -207,33 +209,41 @@ func test_grid() -> void:
 	var orphan := 0
 	var wrong_target := 0
 	var out_of_range := 0
+	var full_quality := 0
+	var shapes_ok := true
 	for ante in [1, 3, 6]:
-		for i in 30:
-			var g = Grid.generate(Rng.new("G%d-%d" % [ante, i]), ante)
-			var n: int = g.lines.size()
-			counts[n] = counts.get(n, 0) + 1
-			if n < 8 or n > 14:
-				out_of_range += 1
-			for c in g.white_cells():
-				if g.lines_at(c).is_empty():
-					orphan += 1
-			for li in n:
-				var l: Dictionary = g.lines[li]
-				if l["cells"].size() < 2 or l["cells"].size() > Grid.MAX_RUN:
-					bad_len += 1
-				var digits := []
-				for c in l["cells"]:
-					digits.append(g.solution[c])
-				var r := Expr.evaluate(digits, l["solution_ops"])
-				if not (r["ok"] and r["value"] == l["target"] and l["target"] > 0):
-					wrong_target += 1
-				if not g.is_block(l["clue"]):
-					wrong_target += 1
-	print("  grid line counts: ", counts)
-	eq(out_of_range <= 3, true, "grid: line count 8–14 in at least 87 of 90 grids (%d outside)" % out_of_range)
-	eq(bad_len, 0, "grid: every line has 2–5 cells")
+		for blind in 3:
+			for i in 10:
+				var g = Grid.generate(Rng.new("G%d-%d-%d" % [ante, blind, i]), ante, [1, 2, 3, 4, 5, 6, 7, 8, 9], [], blind)
+				var n: int = g.lines.size()
+				counts[g.shape] = counts.get(g.shape, 0) + 1
+				shapes_ok = shapes_ok and g.shape == Grid.shape_for(ante, blind)
+				if n != (6 if g.shape == "block_3x3" else 4):
+					out_of_range += 1
+				if g.quality() == Grid.QUALITY_FULL:
+					full_quality += 1
+				for c in g.white_cells():
+					if g.lines_at(c).is_empty():
+						orphan += 1
+				for li in n:
+					var l: Dictionary = g.lines[li]
+					if l["cells"].size() < 3 or l["cells"].size() > 4:
+						bad_len += 1
+					var digits := []
+					for c in l["cells"]:
+						digits.append(g.solution[c])
+					var r := Expr.evaluate(digits, l["solution_ops"])
+					if not (r["ok"] and r["value"] == l["target"] and l["target"] > 0):
+						wrong_target += 1
+					if not g.is_block(l["clue"]):
+						wrong_target += 1
+	print("  grid shapes: ", counts, "  full quality: ", full_quality, "/90")
+	eq([shapes_ok, out_of_range], [true, 0], "grid: Challenges use their shape (frames 4 lines, Boss block 6)")
+	eq(bad_len, 0, "grid: every line has 3–4 cells, so every line can make a hand")
 	eq(orphan, 0, "grid: every white cell is in a line")
 	eq(wrong_target, 0, "grid: hidden fill solves every target; clues sit in blocks")
+	eq(full_quality >= 85, true, "grid: at least 85 of 90 grids pass every hand-variety check (%d)" % full_quality)
+	eq([Grid.shape_for(1, 0), Grid.shape_for(4, 1), Grid.shape_for(7, 1), Grid.shape_for(1, 2)], ["frame_3x3", "frame_3x4", "frame_4x4", "block_3x3"], "grid: shapes grow with the Ante; Bosses are the 3×3 block")
 
 	# Junctions: playing one line locks its tiles into the crossing line.
 	var g = Grid.generate(Rng.new("JUNCTION"), 1)
@@ -498,11 +508,132 @@ func test_kakuro(catalog: Dictionary) -> void:
 	eq(b.entries, r.entries, "kakuro: entries survive save and load")
 
 
+## Write a line's hidden-fill digits and submit it.
+func _play_hidden(r, li: int) -> Dictionary:
+	for c in r.grid.lines[li]["cells"]:
+		if not r.is_locked(c):
+			r.set_digit(c, r.grid.solution[c])
+	return r.submit(li)
+
+
+## Small grids: every line is played, the score is checked when the grid is done, and a line
+## the locked digits have made impossible is rescued by a Rewrite.
+func test_small_grids(catalog: Dictionary) -> void:
+	var h := Hands.new(catalog)
+	# Reach's Pattern rules agree with core/hands.gd on every 3- and 4-digit tuple
+	var agree := true
+	for k in [3, 4]:
+		for t in Reach.all_tuples(k):
+			var want: Array = h.detect_pattern(t[0])["contains"].filter(func(p): return p != "scatter")
+			var got: Array = Reach.patterns(t[0])
+			want.sort()
+			got.sort()
+			if want != got:
+				agree = false
+	eq(agree, true, "reach: Pattern rules match hands.gd on every tuple")
+	# Every table entry really hits its target with an operator set it records
+	var table_ok := true
+	var checked := 0
+	for k in [3, 4]:
+		var tab: Dictionary = Reach.table(k)
+		for target in [6, 12, 24, 30, 1, 100]:
+			for t in tab.get(target, []):
+				var hit := false
+				for seq in Grid._op_seqs(k - 1):
+					var bits := 0
+					for o in seq:
+						bits |= Reach.OP_BIT[o]
+					var ev: Dictionary = Expr.evaluate(t[0], seq)
+					if ev["ok"] and ev["value"] == target and t[1] & (1 << bits):
+						hit = true
+						break
+				table_ok = table_ok and hit
+				checked += 1
+	eq([table_ok, checked > 100], [true, true], "reach: table entries hit their targets (%d checked)" % checked)
+	# A high score after one line does not end the round: the grid must be finished
+	var r = Run.new_run(catalog, "SMALL1")
+	r.start_blind()
+	eq([r.grid.shape, r.plays_left], ["frame_3x3", 4], "small: Ante 1 is a 3×3 frame with 4 lines to play")
+	_play_hidden(r, 0)
+	r.score = r.requirement * 10
+	r._check_round_end()
+	eq(r.phase, "round", "small: reaching the score early does not end the round")
+	for li in r.open_lines():
+		_play_hidden(r, li)
+	eq([r.phase, r.open_lines().size()], ["cash_out", 0], "small: finishing the grid with enough score wins")
+	var l = Run.new_run(catalog, "SMALL2")
+	l.start_blind()
+	l.requirement = 10000000
+	for li in l.open_lines():
+		_play_hidden(l, li)
+	eq(l.phase, "lost", "small: finishing the grid short of the score loses")
+	# A line made impossible by locked digits shows as stuck; a Rewrite rescues it
+	var s = Run.new_run(catalog, "SMALL3")
+	s.start_blind()
+	var last: int = s.open_lines()[-1]
+	for li in s.open_lines():
+		if li != last:
+			_play_hidden(s, li)
+	s.grid.lines[last]["target"] = 998
+	eq([s.line_stuck(last), s.phase], [true, "round"], "small: an unreachable clue is stuck; Rewrites left keep the round going")
+	var rw: Dictionary = s.rewrite(last)
+	eq([rw["ok"], s.line_stuck(last), s.phase], [true, false, "round"], "small: a Rewrite makes the stuck line playable again")
+	s.grid.lines[last]["target"] = 998
+	s.rewrites_left = 0
+	s._check_round_end()
+	eq(s.phase != "round", true, "small: stuck with no Rewrites left ends the round")
+	# Rewrite after the player locked digits of their own (not the hidden fill)
+	var rescued := 0
+	var tried := 0
+	for k in 20:
+		var p = Run.new_run(catalog, "SMALL4-%d" % k)
+		p.start_blind()
+		var li0: int = 0
+		var own: Array = p.grid.line_candidates(li0).filter(func(t):
+			var cells: Array = p.grid.lines[li0]["cells"]
+			for j in cells.size():
+				if t[0][j] != p.grid.solution[cells[j]]:
+					return true
+			return false)
+		if own.is_empty():
+			continue
+		var cells0: Array = p.grid.lines[li0]["cells"]
+		for j in cells0.size():
+			p.set_digit(cells0[j], own[0][0][j])
+		if not p.submit(li0).get("ok", false):
+			continue
+		for li in p.open_lines():
+			tried += 1
+			p.rewrites_left = 1
+			p.rewrite(li)
+			if p.grid.line_playable(li):
+				rescued += 1
+	eq([tried > 10, rescued], [true, tried], "small: after the player's own digits, every Rewrite gives a playable line (%d)" % tried)
+	# A Boss rule no open line can satisfy ends the round once Rewrites are gone (no soft-lock)
+	var bl = Run.new_run(catalog, "SMALL6")
+	bl.blind = 2
+	bl.boss_id = "injective"
+	bl.boss = boss(catalog, "injective")
+	bl.start_blind()
+	eq([bl.grid.shape, bl.plays_left], ["block_3x3", 6], "small: Boss Challenges are the 3×3 block with 6 lines")
+	bl.round_patterns = ["scatter", "parity", "sequence", "progression", "prime_set", "geometric"]
+	bl.rewrites_left = 0
+	bl._check_round_end()
+	eq(bl.phase != "round", true, "small: no line the Boss accepts and no Rewrites ends the round")
+	# The Singular: lines in order
+	var o = Run.new_run(catalog, "SMALL5")
+	o.start_blind()
+	o.rules["ordered_lines"] = true
+	eq(_play_hidden(o, 1)["ok"], false, "small: ordered lines reject playing line 2 first")
+	eq(_play_hidden(o, 0)["ok"], true, "small: ordered lines accept line 1")
+	suites_done += 1
+
+
 func test_bosses_and_bags(catalog: Dictionary) -> void:
 	var s = Scoring.new(catalog)
 	var base := {"plays": 4, "rewrites": 3, "banned_ops": []}
 	var expect_rules := {"integer": ["banned_ops", ["/"]], "absolute": ["banned_ops", ["-"]], "prohibition": ["banned_ops", ["*"]],
-		"abstainer": ["banned_ops", ["+"]], "shackle": ["ban_random_digit", true], "drought": ["rewrites", 0], "singular": ["plays", 1]}
+		"abstainer": ["banned_ops", ["+"]], "shackle": ["ban_random_digit", true], "drought": ["rewrites", 0], "singular": ["ordered_lines", true]}
 	for id in expect_rules:
 		var r := base.duplicate(true)
 		boss(catalog, id).modify_rules(r)
@@ -563,9 +694,9 @@ func test_bosses_and_bags(catalog: Dictionary) -> void:
 	# Bags
 	var bag_check := {
 		"draft": func(x): return x.params["rewrites"] == 4,
-		"proof": func(x): return x.params["plays"] == 5,
+		"proof": func(x): return x.params["rewrites"] == 4,
 		"capital": func(x): return x.money == 14,
-		"abstract": func(x): return x.params["mod_slots"] == 6 and x.params["plays"] == 3,
+		"abstract": func(x): return x.params["mod_slots"] == 6 and x.params["rewrites"] == 2,
 		"wide": func(x): return x.params["rewrites"] == 5 and x.params["mod_slots"] == 4,
 		"composite": func(x): return x.allowed_digits == [1, 4, 6, 8, 9] and _grid_uses(x, [1, 4, 6, 8, 9]),
 		"binary": func(x): return x.allowed_digits == [1, 2, 4, 8] and _grid_uses(x, [1, 2, 4, 8]),
@@ -576,7 +707,7 @@ func test_bosses_and_bags(catalog: Dictionary) -> void:
 		"multiplication": func(x): return x.levels["form:product"] == 3 and x.params["banned_ops"] == ["/"],
 		"addition": func(x): return x.levels["form:sum"] == 3,
 		"equilibrium": func(x): return x.params["req_mult"] == 2.0 and x.requirement_for(1, 0) == 600,
-		"efficiency": func(x): return x.params["money_per_play"] == 2 and x.params["money_per_rewrite"] == 1 and x.params["no_interest"],
+		"efficiency": func(x): return x.params["money_per_rewrite"] == 2 and x.params["no_interest"],
 		"purist": func(x): return true,
 	}
 	for id in bag_check:

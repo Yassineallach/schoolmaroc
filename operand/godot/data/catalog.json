@@ -694,7 +694,7 @@
   {
    "id": "final_term",
    "name": "Final Term",
-   "effect": "Retrigger every cell on the last Play of the round.",
+   "effect": "Retrigger every cell on the last line of the grid.",
    "rarity": "uncommon",
    "cost": 5
   },
@@ -736,7 +736,7 @@
   {
    "id": "trade_off",
    "name": "Trade-off",
-   "effect": "When a Challenge starts: +3 Plays, lose all Rewrites.",
+   "effect": "When a Challenge starts: +3 Rewrites; unused Rewrites pay nothing.",
    "rarity": "uncommon",
    "cost": 6
   },
@@ -939,7 +939,7 @@
   {
    "id": "last_term",
    "name": "Last Term",
-   "effect": "×3 Mult on the final Play of the round.",
+   "effect": "×3 Mult on the last line of the grid.",
    "rarity": "uncommon",
    "cost": 6
   },
@@ -953,7 +953,7 @@
   {
    "id": "breadth",
    "name": "Breadth",
-   "effect": "+2 Rewrites, −1 Play.",
+   "effect": "+2 Rewrites; the first line each round scores ×0.5 Mult.",
    "rarity": "uncommon",
    "cost": 6
   },
@@ -1380,7 +1380,7 @@
   {
    "id": "completionist",
    "name": "Completionist",
-   "effect": "Gains ×0.5 Mult each time a whole grid is completed.",
+   "effect": "Gains ×0.25 Mult each time a grid is completed without a Rewrite.",
    "rarity": "rare",
    "cost": 8
   },
@@ -1394,7 +1394,7 @@
   {
    "id": "paradox",
    "name": "Paradox",
-   "effect": "×3 Mult, −1 Play each round (risk/reward).",
+   "effect": "×3 Mult, −1 Rewrite each round (risk/reward).",
    "rarity": "rare",
    "cost": 8
   }
@@ -1475,13 +1475,13 @@
   {
    "id": "induction_step",
    "name": "Induction Step",
-   "effect": "+1 Play per round.",
+   "effect": "+1 Rewrite per round.",
    "requires": "—"
   },
   {
    "id": "strong_induction",
    "name": "Strong Induction",
-   "effect": "+1 more Play per round.",
+   "effect": "+1 more Rewrite per round.",
    "requires": "Induction Step"
   },
   {
@@ -1559,7 +1559,7 @@
   {
    "id": "regression",
    "name": "Regression",
-   "effect": "−1 Ante, −1 Play per round.",
+   "effect": "−1 Ante, −1 Rewrite per round.",
    "requires": "—"
   },
   {
@@ -1839,7 +1839,7 @@
   {
    "id": "annihilate",
    "name": "Annihilate",
-   "effect": "Erase every pending digit and lose 1 Play this round; gain $20.",
+   "effect": "Erase every pending digit and lose 1 Rewrite this round; gain $20.",
    "extra": ""
   },
   {
@@ -1893,7 +1893,7 @@
   {
    "id": "divide_by_zero",
    "name": "Divide by Zero",
-   "effect": "Replace the current grid with a new one; +1 Play this round; −$5.",
+   "effect": "Replace the current grid with a new one (lines already played still count); −$5.",
    "extra": ""
   }
  ],
@@ -1907,7 +1907,7 @@
   {
    "id": "proof",
    "name": "Proof Rules",
-   "effect": "+1 Play every Challenge.",
+   "effect": "+1 Rewrite every Challenge.",
    "extra": ""
   },
   {
@@ -1919,13 +1919,13 @@
   {
    "id": "efficiency",
    "name": "Efficiency Rules",
-   "effect": "End of round pays $2 per unused Play and $1 per unused Rewrite; no interest.",
+   "effect": "End of round pays $2 per unused Rewrite; no interest.",
    "extra": ""
   },
   {
    "id": "abstract",
    "name": "Abstract Rules",
-   "effect": "+1 Relic slot, −1 Play.",
+   "effect": "+1 Relic slot, −1 Rewrite.",
    "extra": ""
   },
   {
@@ -2068,7 +2068,7 @@
   {
    "id": "reducer",
    "name": "The Reducer",
-   "effect": "Each Play lowers its Pattern by one level.",
+   "effect": "Each line played lowers its Pattern by one level.",
    "difficulty": 3,
    "mult": 2,
    "min_ante": 2,
@@ -2185,7 +2185,7 @@
   {
    "id": "singular",
    "name": "The Singular",
-   "effect": "Only 1 Play (requirement ×0.5).",
+   "effect": "Lines must be played in order: across lines top to bottom, then down lines left to right (requirement ×0.5).",
    "difficulty": 4,
    "mult": 1,
    "min_ante": 2,
@@ -2257,7 +2257,7 @@
   {
    "id": "null_function",
    "name": "The Null Function",
-   "effect": "One random Relic is disabled for each Play.",
+   "effect": "One random Relic is disabled for each line.",
    "difficulty": 4,
    "mult": 2,
    "min_ante": 10,
@@ -2266,7 +2266,7 @@
   {
    "id": "fixed_point",
    "name": "The Fixed Point",
-   "effect": "One cell is pinned: every Play must place it.",
+   "effect": "One cell is pinned: the lines through it must be played first.",
    "difficulty": 4,
    "mult": 2,
    "min_ante": 10,
@@ -2693,7 +2693,7 @@
   {
    "id": "c_omelette",
    "name": "The Accumulator",
-   "effect": "Start with 5 Accrual. Challenges pay no reward, unused Plays pay nothing, no interest. Interest Bound, Unbounded Growth, Exponential Growth, Escape Velocity, Annuity and Survey are banned.",
+   "effect": "Start with 5 Accrual. Challenges pay no reward, unused Rewrites pay nothing, no interest. Interest Bound, Unbounded Growth, Exponential Growth, Escape Velocity, Annuity and Survey are banned.",
    "extra": ""
   },
   {
@@ -2723,7 +2723,7 @@
   {
    "id": "c_mad",
    "name": "Prime Economy",
-   "effect": "Start with an Inverse Constant Pseudoprime and a Constant Dividend. Unused Plays pay nothing, no interest. 1 cannot be written; The Sieve never appears.",
+   "effect": "Start with an Inverse Constant Pseudoprime and a Constant Dividend. Unused Rewrites pay nothing, no interest. 1 cannot be written; The Sieve never appears.",
    "extra": ""
   },
   {
@@ -2783,7 +2783,7 @@
   {
    "id": "c_blast",
    "name": "Escape",
-   "effect": "2 Plays, 2 Rewrites, 4 Relic slots. Start with Constant Astrolabe, Constant Escape Velocity, Star Catalog and Sky Survey. Induction Step, Strong Induction and Trade-off are banned.",
+   "effect": "2 Rewrites, 4 Relic slots. Start with Constant Astrolabe, Constant Escape Velocity, Star Catalog and Sky Survey. Induction Step, Strong Induction and Trade-off are banned.",
    "extra": ""
   },
   {
@@ -2795,7 +2795,7 @@
   {
    "id": "c_needle",
    "name": "Golden Needle",
-   "effect": "1 Play, 6 Rewrites, start with $10; every Rewrite costs $1. Start with Negative Balance. Induction Step, Strong Induction and Trade-off are banned.",
+   "effect": "Lines must be played in order, 6 Rewrites, start with $10; every Rewrite costs $1. Start with Negative Balance. Induction Step, Strong Induction and Trade-off are banned.",
    "extra": ""
   },
   {
@@ -2850,8 +2850,8 @@
   },
   {
    "id": "a_spectrum",
-   "name": "Full Spectrum",
-   "effect": "Play a Spectrum line.",
+   "name": "Clean Sheet",
+   "effect": "Complete a grid without using a Rewrite.",
    "extra": ""
   },
   {

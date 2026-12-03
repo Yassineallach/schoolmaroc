@@ -93,13 +93,13 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 65 | Ceremonial Dagger | Destroys Joker to the right on blind select, gains 2× its sell value as Mult | **Absorption** | When a Challenge starts, destroy the Relic to the right and gain Mult equal to 2× its sell value. | uncommon | Population | designed ✓src |
 | 66 | Marble Joker | Adds a Stone card to deck on blind select | **Zero Generator** | When a Challenge starts, one random cell becomes a Zero cell. | uncommon | Zero Sum | designed ✓src |
 | 67 | Loyalty Card | ×4 Mult every 6 hands | **Modulo Six** | ×4 Mult on every 6th line played. | uncommon | any | designed ✓src |
-| 68 | Dusk | Retrigger all played cards in final hand | **Final Term** | Retrigger every cell on the last Play of the round. | uncommon | Last Term | designed ✓src |
+| 68 | Dusk | Retrigger all played cards in final hand | **Final Term** | Retrigger every cell on the last line of the grid. | uncommon | Last Term | designed ✓src |
 | 69 | Fibonacci | A,2,3,5,8 give +8 Mult | **Fibonacci** | Each scored 1, 2, 3, 5 or 8 gives +8 Mult. | uncommon | Identity | tested ✓src |
 | 70 | Steel Joker | ×0.2 Mult per Steel card in deck | **Alloy** | ×0.2 Mult per Iron cell in the grid. | uncommon | Iron tool | designed ✓src |
 | 71 | Hack | Retrigger 2,3,4,5 | **Small Numbers** | Retrigger each scored 1, 2, 3 or 4. | uncommon | Product form (small digits) | designed ✓src |
 | 72 | Pareidolia | All cards count as face cards | **Pseudoprime** | All cells count as prime. | uncommon | every prime effect | designed ✓src |
 | 73 | Space Joker | 1 in 4 to upgrade played hand | **Orbit** | 1 in 4 chance to level up the played Pattern. | uncommon | Loaded Die | designed ✓src |
-| 74 | Burglar | +3 hands, lose all discards on blind select | **Trade-off** | When a Challenge starts: +3 Plays, lose all Rewrites. | uncommon | Limit | designed ✓src |
+| 74 | Burglar | +3 hands, lose all discards on blind select | **Trade-off** | When a Challenge starts: +3 Rewrites; unused Rewrites pay nothing. | uncommon | Limit | designed ✓src |
 | 75 | Blackboard | ×3 if all held cards are Spades/Clubs | **Chalkboard** | ×3 Mult if every pending digit is even (needs at least one). | uncommon | Even Function | designed ✓src |
 | 76 | Sixth Sense | If first hand is a single 6, destroy it and create a Spectral | **Perfect Number** | If the first line of the round needs exactly one written digit and it is a 6, create an Anomaly. | uncommon | Anomaly synergies | designed ✓src |
 | 77 | Constellation | Gains ×0.1 Mult per Planet used | **Astrolabe** | Gains ×0.1 Mult per Planet used. | uncommon | Star Chart, Stargazer | designed ✓src |
@@ -128,9 +128,9 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 100 | Seltzer | Retrigger all played cards for 10 hands | **Fizz** | Retrigger all cells for the next 10 lines, then expires. | uncommon | special cells | designed ✓src |
 | 101 | Castle | +3 Chips per discarded card of a suit; suit changes | **Residue Class** | Gains +3 Chips per Rewrite whose new target ≡ k (mod 3); k changes each round. | uncommon | Scratchpad | designed ✓src |
 | 102 | Mr. Bones | Prevents death at 25% of required score; self-destructs | **Approximation** | Prevents a loss if score is at least 25% of the requirement; then destroyed. | uncommon | safety | designed ✓src |
-| 103 | Acrobat | ×3 Mult on final hand | **Last Term** | ×3 Mult on the final Play of the round. | uncommon | Final Term | designed ✓src |
+| 103 | Acrobat | ×3 Mult on final hand | **Last Term** | ×3 Mult on the last line of the grid. | uncommon | Final Term | designed ✓src |
 | 104 | Sock and Buskin | Retrigger face cards | **Prime Echo** | Retrigger each scored prime digit. | uncommon | Prime Mult, Prime Chip | designed ✓src |
-| 105 | Troubadour | +2 hand size, −1 hand | **Breadth** | +2 Rewrites, −1 Play. | uncommon | pending effects | designed ✓src |
+| 105 | Troubadour | +2 hand size, −1 hand | **Breadth** | +2 Rewrites; the first line each round scores ×0.5 Mult. | uncommon | pending effects | designed ✓src |
 | 106 | Certificate | Adds a random sealed card to hand at round start | **Proof Certificate** | At round start, one random cell gains a random Mark. | uncommon | Marks | designed ✓src |
 | 107 | Smeared Joker | Hearts=Diamonds, Spades=Clubs | **Smear** | + and × count as the same operator; − and ÷ count as the same (Forms and operator effects). | uncommon | Monotone, Factor+Summand | designed ✓src |
 | 108 | Throwback | ×0.25 per blind skipped | **Retrospect** | ×0.25 Mult per Challenge skipped this run. | uncommon | Lemmas | designed ✓src |
@@ -191,9 +191,9 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 163 | *original* | — | **Geometer** | ×2.5 Mult if the line is Geometric. | rare | Binary Rules | designed |
 | 164 | *original* | — | **Parity Bit** | +12 Mult if the line is a Parity pattern. | common | Even/Odd Function | designed |
 | 165 | *original* | — | **Factorial** | ×1.5 Mult if the target is 1, 2, 6, 24, 120 or 720. | uncommon | Product | designed |
-| 166 | *original* | — | **Completionist** | Gains ×0.5 Mult each time a whole grid is completed. | rare | many Plays | designed |
+| 166 | *original* | — | **Completionist** | Gains ×0.25 Mult each time a grid is completed without a Rewrite. | rare | few Rewrites | designed |
 | 167 | *original* | — | **Floor Function** | Division need not be exact; results round down. Lines using a rounded ÷ score ×0.8. | uncommon | Quotient form | designed |
-| 168 | *original* | — | **Paradox** | ×3 Mult, −1 Play each round (risk/reward). | rare | Trade-off | designed |
+| 168 | *original* | — | **Paradox** | ×3 Mult, −1 Rewrite each round (risk/reward). | rare | Trade-off | designed |
 
 ## Hands: Patterns and Forms (poker hands)
 
@@ -245,8 +245,8 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 10 | Omen Globe | Spectral cards may appear in Arcana packs | **Anomaly Detector** | Anomalies can appear in Toolkit packs. | Extra Memory | — | designed ✓src |
 | 11 | Telescope | Celestial packs always contain the planet of your most played hand | **Parallax** | Orbit packs always include the Upgrade for your most played Pattern. | — | — | designed ✓src |
 | 12 | Observatory | Held planets give ×1.5 Mult for their hand | **Celestial Mechanics** | Each unused Upgrade you keep gives ×1.5 Mult to lines of its Pattern or Form. | Parallax | — | designed ✓src |
-| 13 | Grabber | +1 hand per round | **Induction Step** | +1 Play per round. | — | — | designed ✓src |
-| 14 | Nacho Tong | +1 more hand per round | **Strong Induction** | +1 more Play per round. | Induction Step | — | designed ✓src |
+| 13 | Grabber | +1 hand per round | **Induction Step** | +1 Rewrite per round. | — | — | designed ✓src |
+| 14 | Nacho Tong | +1 more hand per round | **Strong Induction** | +1 more Rewrite per round. | Induction Step | — | designed ✓src |
 | 15 | Wasteful | +1 discard per round | **Scrap Paper** | +1 Rewrite per round. | — | — | designed ✓src |
 | 16 | Recyclomancy | +1 more discard per round | **Recycling Lemma** | +1 more Rewrite per round. | Scrap Paper | — | designed ✓src |
 | 17 | Tarot Merchant | Tarots appear 2× more in shop | **Tool Supply** | Tools appear 2× more often in the shop. | — | — | designed ✓src |
@@ -259,7 +259,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 24 | Antimatter | +1 Joker slot | **Power Set** | +1 Relic slot. | Empty Set | — | designed ✓src |
 | 25 | Magic Trick | Playing cards can be bought in shop | **Tile Market** | Tiles can appear in the shop. | — | — | designed ✓src |
 | 26 | Illusion | Shop playing cards may have enhancements, editions, seals | **Coated Market** | Shop cells may carry Coatings, Finishes and Marks. | Tile Market | — | designed ✓src |
-| 27 | Hieroglyph | −1 Ante, −1 hand per round | **Regression** | −1 Ante, −1 Play per round. | — | — | designed ✓src |
+| 27 | Hieroglyph | −1 Ante, −1 hand per round | **Regression** | −1 Ante, −1 Rewrite per round. | — | — | designed ✓src |
 | 28 | Petroglyph | −1 Ante, −1 discard per round | **Deep Regression** | −1 Ante, −1 Rewrite per round. | Regression | — | designed ✓src |
 | 29 | Director's Cut | Reroll Boss once per Ante for $10 | **Counterproof** | Reroll the Boss once per Ante for $10. | — | — | designed ✓src |
 | 30 | Retcon | Unlimited Boss rerolls for $10 | **Reformulation** | Unlimited Boss rerolls, $10 each. | Counterproof | — | designed ✓src |
@@ -315,7 +315,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 7 | Sigil | All cards in hand become one random suit | **Mirror Field** | Every pending digit becomes its complement (10 − n); 5 stays 5. |  | — | designed ✓src |
 | 8 | Ouija | All cards in hand become one random rank, −1 hand size | **Monad** | Every pending digit becomes one random digit; −1 Rewrite per round. |  | — | designed ✓src |
 | 9 | Ectoplasm | Negative on a random Joker, −1 hand size | **Negation** | Add Inverse to a random Relic; −1 Rewrite per round (stacks). |  | — | designed ✓src |
-| 10 | Immolate | Destroy 5 random cards, +$20 | **Annihilate** | Erase every pending digit and lose 1 Play this round; gain $20. |  | — | designed ✓src |
+| 10 | Immolate | Destroy 5 random cards, +$20 | **Annihilate** | Erase every pending digit and lose 1 Rewrite this round; gain $20. |  | — | designed ✓src |
 | 11 | Ankh | Copy a random Joker, destroy the others | **Clone** | Copy a random Relic; destroy all others. |  | — | designed ✓src |
 | 12 | Deja Vu | Red Seal on 1 card | **Echo Mark** | Add an Echo Mark to 1 cell. |  | — | designed ✓src |
 | 13 | Hex | Polychrome on a random Joker, destroy the others | **Fractalize** | Add Fractal to a random Relic; destroy all others. |  | — | designed ✓src |
@@ -324,17 +324,17 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 16 | Cryptid | 2 copies of 1 card | **Duplicate** | Copy the special property of 1 cell onto 2 other cells. |  | — | designed ✓src |
 | 17 | The Soul | Create a Legendary Joker | **Genius** | Create a Legendary Relic. |  | — | designed ✓src |
 | 18 | Black Hole | Upgrade every poker hand | **Singularity** | Level up every Pattern and every Form by 1. |  | — | designed ✓src |
-| 19 | *original* | — | **Divide by Zero** | Replace the current grid with a new one; +1 Play this round; −$5. |  | — | designed |
+| 19 | *original* | — | **Divide by Zero** | Replace the current grid with a new one (lines already played still count); −$5. |  | — | designed |
 
 ## Rule Variants (Decks)
 
 | # | Reference | Reference effect | OPERAND | Effect | Notes | Synergies | Status |
 |---|---|---|---|---|---|---|---|
 | 1 | Red Deck | +1 discard | **Standard Rules** | +1 Rewrite every Challenge. |  | — | tested ✓src |
-| 2 | Blue Deck | +1 hand | **Proof Rules** | +1 Play every Challenge. |  | — | tested ✓src |
+| 2 | Blue Deck | +1 hand | **Proof Rules** | +1 Rewrite every Challenge. |  | — | tested ✓src |
 | 3 | Yellow Deck | +$10 at start | **Capital Rules** | Start with an extra $10. |  | — | tested ✓src |
-| 4 | Green Deck | $2 per remaining hand, $1 per discard, no interest | **Efficiency Rules** | End of round pays $2 per unused Play and $1 per unused Rewrite; no interest. |  | — | tested ✓src |
-| 5 | Black Deck | +1 Joker slot, −1 hand | **Abstract Rules** | +1 Relic slot, −1 Play. |  | — | tested ✓src |
+| 4 | Green Deck | $2 per remaining hand, $1 per discard, no interest | **Efficiency Rules** | End of round pays $2 per unused Rewrite; no interest. |  | — | tested ✓src |
+| 5 | Black Deck | +1 Joker slot, −1 hand | **Abstract Rules** | +1 Relic slot, −1 Rewrite. |  | — | tested ✓src |
 | 6 | Magic Deck | Starts with Crystal Ball and 2 Fools | **Toolkit Rules** | Start with Extra Memory and 2 Recall tools. |  | — | designed ✓src |
 | 7 | Nebula Deck | Starts with Telescope, −1 consumable slot | **Orbital Rules** | Start with Parallax; −1 consumable slot. |  | — | designed ✓src |
 | 8 | Ghost Deck | Spectrals in shop, start with Hex | **Anomalous Rules** | Anomalies can appear in the shop; start with Fractalize. |  | — | designed ✓src |
@@ -360,7 +360,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 3 | The House | First hand is drawn face down | **The Fog** | Targets stay hidden until a digit is written in their line. | 2 | — | designed ✓src |
 | 4 | The Wall | Extra large blind | **The Bound** | Requirement ×2 compared with other bosses. | 3 | — | tested ✓src |
 | 5 | The Wheel | 1 in 7 cards drawn face down | **The Veil** | 1 in 7 targets stay hidden until their line is full. | 2 | — | designed ✓src |
-| 6 | The Arm | Decrease level of played hand | **The Reducer** | Each Play lowers its Pattern by one level. | 3 | — | tested ✓src |
+| 6 | The Arm | Decrease level of played hand | **The Reducer** | Each line played lowers its Pattern by one level. | 3 | — | tested ✓src |
 | 7 | The Club | All Clubs debuffed | **The Integer** | ÷ is forbidden. | 2 | — | tested ✓src |
 | 8 | The Fish | Cards drawn face down after each hand | **The Murk** | After each submitted line, the targets of the lines crossing it are hidden. | 2 | — | designed ✓src |
 | 9 | The Psychic | Must play 5 cards | **The Long Line** | Each submitted line needs at least 3 newly written digits (locked junctions do not count). | 3 | — | tested ✓src |
@@ -373,7 +373,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 16 | The Plant | All face cards debuffed | **The Sieve** | Prime cells score nothing. | 3 | — | designed ✓src |
 | 17 | The Serpent | Always draw 3 after play/discard | **The Recurrence** | After each submitted line, every pending digit is erased. | 2 | — | designed ✓src |
 | 18 | The Pillar | Cards played this Ante are debuffed | **The Memory** | Tiles played earlier this Ante score nothing. | 3 | — | designed ✓src |
-| 19 | The Needle | Play only 1 hand | **The Singular** | Only 1 Play (requirement ×0.5). | 4 | — | tested ✓src |
+| 19 | The Needle | Play only 1 hand | **The Singular** | Lines must be played in order: across lines top to bottom, then down lines left to right (requirement ×0.5). | 4 | — | tested ✓src |
 | 20 | The Head | All Hearts debuffed | **The Abstainer** | + is forbidden. | 3 | — | tested ✓src |
 | 21 | The Tooth | Lose $1 per card played | **The Toll** | Lose $1 per digit written into a submitted line. | 2 | — | tested ✓src |
 | 22 | The Flint | Base Chips and Mult halved | **The Halving** | Base Chips and Mult of every line are halved. | 3 | — | tested ✓src |
@@ -381,8 +381,8 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 24 | Amber Acorn | Flips and shuffles Jokers | **The Permutation** | Relics are hidden and shuffled. | 4 | — | designed ✓src |
 | 25 | Verdant Leaf | All cards debuffed until 1 Joker sold | **The Sacrifice** | Tiles score nothing until you sell a Relic. | 4 | — | designed ✓src |
 | 26 | Violet Vessel | Very large blind | **The Infinity** | Requirement ×3 compared with other bosses. | 5 | — | designed ✓src |
-| 27 | Crimson Heart | One random Joker disabled each hand | **The Null Function** | One random Relic is disabled for each Play. | 4 | — | designed ✓src |
-| 28 | Cerulean Bell | Forces 1 card to always be selected | **The Fixed Point** | One cell is pinned: every Play must place it. | 4 | — | designed ✓src |
+| 27 | Crimson Heart | One random Joker disabled each hand | **The Null Function** | One random Relic is disabled for each line. | 4 | — | designed ✓src |
+| 28 | Cerulean Bell | Forces 1 card to always be selected | **The Fixed Point** | One cell is pinned: the lines through it must be played first. | 4 | — | designed ✓src |
 | 29 | *original* | — | **The Divider** | Quotient lines ×2; lines using + score ×0.5. | 3 | — | tested |
 | 30 | *original* | — | **The Purist** | Every line must make a Pattern (no Scatter). | 3 | — | tested |
 | 31 | *original* | — | **The Repeater** | A line with the same Pattern as the line before it scores ×0.5 Mult. | 2 | — | tested |
@@ -472,12 +472,12 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 
 | # | Reference | Reference effect | OPERAND | Effect | Notes | Synergies | Status |
 |---|---|---|---|---|---|---|---|
-| 1 | The Omelette | Five Eggs; no blind reward, no per-hand money, no interest; money items banned | **The Accumulator** | Start with 5 Accrual. Challenges pay no reward, unused Plays pay nothing, no interest. Interest Bound, Unbounded Growth, Exponential Growth, Escape Velocity, Annuity and Survey are banned. |  | — | designed ✓src |
+| 1 | The Omelette | Five Eggs; no blind reward, no per-hand money, no interest; money items banned | **The Accumulator** | Start with 5 Accrual. Challenges pay no reward, unused Rewrites pay nothing, no interest. Interest Bound, Unbounded Growth, Exponential Growth, Escape Velocity, Annuity and Survey are banned. |  | — | designed ✓src |
 | 2 | 15 Minute City | Eternal Ride the Bus and Shortcut; deck without low ranks, extra face cards | **Short Walk** | Start with Constant Composite Streak and Constant Step Skip. 1, 2 and 3 cannot be written; 7, 8 and 9 cells score twice. |  | — | designed ✓src |
 | 3 | Rich get Richer | Start with $100; Chips capped at current money; both interest Vouchers | **Bounded Above** | Start with $100, Interest Bound and Unbounded Growth. Line Chips can never exceed your current money. |  | — | designed ✓src |
 | 4 | On a Knife's Edge | Eternal, pinned Ceremonial Dagger | **Absorption Edge** | Start with a Constant Absorption fixed in the leftmost slot. |  | — | designed ✓src |
 | 5 | X-ray Vision | 1 in 4 cards drawn face down | **Blindfold** | 1 in 4 targets stay hidden until their line is full. |  | — | designed ✓src |
-| 6 | Mad World | Negative eternal Pareidolia, eternal Business Card; no per-hand money or interest; deck 2–9 only | **Prime Economy** | Start with an Inverse Constant Pseudoprime and a Constant Dividend. Unused Plays pay nothing, no interest. 1 cannot be written; The Sieve never appears. |  | — | designed ✓src |
+| 6 | Mad World | Negative eternal Pareidolia, eternal Business Card; no per-hand money or interest; deck 2–9 only | **Prime Economy** | Start with an Inverse Constant Pseudoprime and a Constant Dividend. Unused Rewrites pay nothing, no interest. 1 cannot be written; The Sieve never appears. |  | — | designed ✓src |
 | 7 | Luxury Tax | Hand size 10, −1 hand size per $5 held | **Wealth Tax** | Start with 6 Rewrites; −1 Rewrite per $5 held. |  | — | designed ✓src |
 | 8 | Non-Perishable | Every Joker Eternal; expiring Jokers banned | **Constants Only** | Every Relic is Constant. Relics that expire or destroy themselves are banned. |  | — | designed ✓src |
 | 9 | Medusa | Eternal Marble Joker; all face cards are Stone | **Medusa Grid** | Start with a Constant Zero Generator. A 7, 8 or 9 written into the grid turns its cell into a Zero cell. |  | — | designed ✓src |
@@ -487,9 +487,9 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 13 | Bram Poker | No Jokers in shop; eternal Vampire, Empress, Emperor, Magic Trick, Illusion | **Absorb Everything** | No Relics in the shop. Start with a Constant Absorb Coating, Charge, Toolbox, Cell Market and Coated Market. |  | — | designed ✓src |
 | 14 | Fragile | All Glass cards; two negative eternal Oops! All 6s; enhancement sources banned | **Fragile** | Every special cell is Crystal. Start with two Inverse Constant Loaded Die. Cell packs and coating Tools are banned. |  | — | designed ✓src |
 | 15 | Monolith | Eternal Obelisk and negative eternal Marble Joker | **Monolith** | Start with a Constant Variance and an Inverse Constant Zero Generator. |  | — | designed ✓src |
-| 16 | Blast Off | 2 hands, 2 discards, 4 Joker slots; Constellation, Rocket, both Planet Vouchers | **Escape** | 2 Plays, 2 Rewrites, 4 Relic slots. Start with Constant Astrolabe, Constant Escape Velocity, Star Catalog and Sky Survey. Induction Step, Strong Induction and Trade-off are banned. |  | — | designed ✓src |
+| 16 | Blast Off | 2 hands, 2 discards, 4 Joker slots; Constellation, Rocket, both Planet Vouchers | **Escape** | 2 Rewrites, 4 Relic slots. Start with Constant Astrolabe, Constant Escape Velocity, Star Catalog and Sky Survey. Induction Step, Strong Induction and Trade-off are banned. |  | — | designed ✓src |
 | 17 | Five-Card Draw | Hand size 5, 7 Joker slots, 6 discards; Card Sharp and Joker; hand-size Jokers banned | **Five Rewrites** | 5 Rewrites, 7 Relic slots. Start with Recurrence Relation and Unit Vector. Capacity, Breadth and Shrinking Bound are banned. |  | — | designed ✓src |
-| 18 | Golden Needle | 1 hand, 6 discards, $10 start, discards cost $1; Credit Card | **Golden Needle** | 1 Play, 6 Rewrites, start with $10; every Rewrite costs $1. Start with Negative Balance. Induction Step, Strong Induction and Trade-off are banned. |  | — | designed ✓src |
+| 18 | Golden Needle | 1 hand, 6 discards, $10 start, discards cost $1; Credit Card | **Golden Needle** | Lines must be played in order, 6 Rewrites, start with $10; every Rewrite costs $1. Start with Negative Balance. Induction Step, Strong Induction and Trade-off are banned. |  | — | designed ✓src |
 | 19 | Cruelty | Small and Big Blinds pay no reward; 3 Joker slots | **Cruelty** | Minor and Major Challenges pay no reward. 3 Relic slots. |  | — | designed ✓src |
 | 20 | Jokerless | No Jokers anywhere; Joker-creating items banned | **Pure Mathematics** | 0 Relic slots and no Relics in the shop. Items that create Relics are banned. |  | — | designed ✓src |
 | 21 | *original* | — | **Sink or Swim** | Start at Ante 4 with $20 and no Theorems. |  | — | designed |
@@ -503,7 +503,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 2 | *original* | — | **Lemma** | Reach Ante 4. |  | — | designed |
 | 3 | *original* | — | **Theorem** | Beat Ante 8. |  | — | designed |
 | 4 | *original* | — | **Corollary** | Reach Ante 12 in Endless mode. |  | — | designed |
-| 5 | *original* | — | **Full Spectrum** | Play a Spectrum line. |  | — | designed |
+| 5 | *original* | — | **Clean Sheet** | Complete a grid without using a Rewrite. |  | — | designed |
 | 6 | *original* | — | **Long Ratio** | Play a Ratio on a 4-cell line. |  | — | designed |
 | 7 | *original* | — | **Doubling Sequence** | Play 1-2-4-8. |  | — | designed |
 | 8 | *original* | — | **Completed Proof** | Fill an entire grid in one Challenge. |  | — | designed |

@@ -1,6 +1,6 @@
 ## The whole UI, landscape, laid out for a 1600×720 phone screen (20:9; wider screens get more width). There are no cards: the grid is the play area.
 ##   left sidebar: Challenge (coin, "Score at least", reward), round score, the selected line's
-##                 combination with Chips × Mult, Run info / Options, Plays, Rewrites, money, Ante, Round;
+##                 combination with Chips × Mult, Run info / Options, Lines left, Rewrites, money, Ante, Round;
 ##   top: Relic medallions and Upgrade / Tool orbs with slot counts;
 ##   middle: the grid (tap a cell, write digits) with one bar under it: keypad, Rewrite, Submit.
 ##   The sidebar also shows the selected line's target and the operators the game found.
@@ -453,7 +453,7 @@ func _sidebar() -> Control:
 	v.add_child(fill)
 	var in_round: bool = run.phase == "round" or (run.phase in ["lost"] and run.grid != null)
 	var r1 := K.hbox(6)
-	r1.add_child(_counter("Plays", str(run.plays_left) if in_round else str(run.params["plays"]), K.BLUE))
+	r1.add_child(_counter("Lines", str(run.plays_left) if in_round else "—", K.BLUE))
 	r1.add_child(_counter("Rewrites", str(run.rewrites_left) if in_round else str(run.params["rewrites"]), K.RED))
 	var round_no: int = run.stats["rounds"] + (1 if run.phase == "round" else 0)
 	r1.add_child(_counter("Round", str(round_no), K.ORANGE))
@@ -880,18 +880,19 @@ func _select_line(i: int, cell := Vector2i(-1, -1)) -> void:
 func _grid_view() -> Control:
 	var run = Game.run
 	var g = run.grid
-	var n: int = g.size + 1
+	var cols: int = g.width + 1
+	var rows: int = g.height + 1
 	# Height left under the top row (and above the keypad bar during a round).
 	var avail := get_viewport_rect().size.y - 20 - (TOKEN.y + 26) - 10 - (92.0 if run.phase == "round" or busy else 0.0) - 16
-	var cell := int(min(96.0, (avail - 5.0 * (n - 1)) / n))
+	var cell := int(min(118.0, (avail - 5.0 * (rows - 1)) / rows))
 	var gc := GridContainer.new()
-	gc.columns = n
+	gc.columns = cols
 	gc.add_theme_constant_override("h_separation", 5)
 	gc.add_theme_constant_override("v_separation", 5)
 	var sel_cells: Array = g.lines[sel_line]["cells"] if sel_line >= 0 else []
 	var status: String = run.line_status(sel_line) if sel_line >= 0 else ""
-	for y in n:
-		for x in n:
+	for y in rows:
+		for x in cols:
 			var c := Vector2i(x, y)
 			if g.is_block(c):
 				gc.add_child(_clue_cell(c, cell))
@@ -986,7 +987,11 @@ func _clue_cell(c: Vector2i, cell: int) -> Control:
 				mark = "!"
 			"miss":
 				col = K.RED
-		if i == sel_line and st not in ["done"]:
+		if run.line_stuck(i):
+			# Locked digits leave no way to hit this clue: only a Rewrite can rescue the line.
+			col = K.RED
+			mark = "✕"
+		if i == sel_line and st not in ["done"] and not run.line_stuck(i):
 			col = K.GOLD if st not in ["hit", "miss"] else col
 		var lb := K.label("%s%d%s" % [arrow, l["target"], mark], int(cell * (0.25 if l["target"] >= 100 else 0.3)), col)
 		lb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1272,8 +1277,6 @@ func _playback(r: Dictionary, line_cells: Array, held_cells: Array) -> void:
 	if r["score"] >= Game.run.requirement / 2:
 		_shake(6.0)
 	await get_tree().create_timer(_step(0.9)).timeout
-	if r.get("completion", false):
-		toast("Grid complete: +$3 and +1 Play")
 	if r.has("rewritten"):
 		toast("The Eraser rewrote %d targets" % r["rewritten"].size())
 	if r.has("level_down"):
@@ -1641,7 +1644,7 @@ func _open_run_info() -> void:
 		_info_tab = i
 		_open_run_info())
 	if _info_tab == 0:
-		v.add_child(K.para("As in Kakuro, a digit can appear only once in each line (keys for digits already in the line are greyed out). Detected automatically: you write only digits; the game tries every operator combination that hits the target and keeps the best-scoring one. The highest-ranked matching Pattern scores (bottom of the list is highest); others still count as \"contains\" for Relics. One Form always applies.", 16, K.GREY))
+		v.add_child(K.para("Every Challenge is a small grid: play every line, then your total must reach the score. A ✕ on a clue means the locked digits leave no way to hit it: Rewrite it. As in Kakuro, a digit can appear only once in each line (keys for digits already in the line are greyed out). Detected automatically: you write only digits; the game tries every operator combination that hits the target and keeps the best-scoring one. The highest-ranked matching Pattern scores (bottom of the list is highest); others still count as \"contains\" for Relics. One Form always applies.", 16, K.GREY))
 		var h := K.hbox(16)
 		for kind in ["patterns", "forms"]:
 			var col := K.vbox(3)

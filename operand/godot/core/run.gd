@@ -10,6 +10,7 @@ extends RefCounted
 
 const Rng = preload("res://core/rng.gd")
 const Grid = preload("res://core/grid.gd")
+const Expr = preload("res://core/expr.gd")
 const Scoring = preload("res://core/scoring.gd")
 const Registry = preload("res://content/registry.gd")
 
@@ -35,9 +36,9 @@ var ante := 1
 var blind := 0                  # 0 small, 1 big, 2 boss
 var money := 4
 var params := {
-	"plays": 4, "rewrites": 3, "mod_slots": 5, "consumable_slots": 2,
-	"interest_cap": 25, "interest_per": 1, "no_interest": false, "money_per_play": 1,
-	"money_per_rewrite": 0, "reroll_base": 5, "req_mult": 1.0, "banned_ops": [],
+	"rewrites": 3, "mod_slots": 5, "consumable_slots": 2,
+	"interest_cap": 25, "interest_per": 1, "no_interest": false,
+	"money_per_rewrite": 1, "reroll_base": 5, "req_mult": 1.0, "banned_ops": [],
 
 }
 var allowed_digits: Array = ALL_DIGITS.duplicate()   # set by the Rule Variant
@@ -55,7 +56,7 @@ var won := false
 var grid
 var entries := {}               # Vector2i → digit written in an unlocked cell (not yet submitted)
 var _best_cache := {}           # best_ops() results, keyed by everything that changes them
-var plays_left := 0
+var plays_left := 0             # lines not yet played: every line of the grid is played once
 var rewrites_left := 0
 var score := 0
 var requirement := 0
@@ -142,10 +143,10 @@ func start_blind() -> Dictionary:
 	bag.on_blind_start({"run": self, "rules": rules})
 	if rules.get("ban_random_digit", false) and rules["digits"].size() > 3:
 		rules["digits"].erase(rng.pick("boss", rules["digits"]))
-	grid = Grid.generate(rng, ante, rules["digits"], rules["banned_ops"])
+	grid = Grid.generate(rng, ante, rules["digits"], rules["banned_ops"], blind)
 	entries = {}
 	_best_cache = {}
-	plays_left = rules["plays"]
+	plays_left = grid.lines.size()
 	rewrites_left = rules["rewrites"]
 	score = 0
 	requirement = requirement_for(ante, blind)
@@ -350,13 +351,15 @@ func base_for(pattern: String, form: String) -> Dictionary:
 
 ## Submit a full line. It must hit its target; its digits then lock into the grid.
 func submit(li: int) -> Dictionary:
-	if phase != "round" or plays_left <= 0:
-		return _err("no Plays left")
+	if phase != "round":
+		return _err("not in a round")
 	if li < 0 or li >= grid.lines.size():
 		return _err("no such line")
 	var placed := _placed(li)
 	if not grid.is_open(li):
 		return _err("line already played")
+	if rules.get("ordered_lines", false) and li != open_lines()[0]:
+		return _err("play the lines in order: across lines top to bottom, then down lines")
 	var best := best_ops(li)
 	if not best["found"]:
 		var chk: Dictionary = grid.check(li, placed, ops_for(li), false)
@@ -396,11 +399,6 @@ func submit(li: int) -> Dictionary:
 	plays_left -= 1
 	stats["lines"] += 1
 	stats["best_line"] = max(stats["best_line"], out["score"])
-	if grid.is_complete() and not completion_paid:
-		completion_paid = true
-		money += 3
-		plays_left += 1
-		out["completion"] = true
 	_check_round_end()
 	out["phase"] = phase
 	return out
@@ -489,22 +487,62 @@ func rewrite(li: int) -> Dictionary:
 	stats["rewrites_used"] = stats.get("rewrites_used", 0) + 1
 	for m in modifiers:
 		m.on_rewrite({"run": self, "line": li})
-	return {"ok": true, "from": before, "to": grid.lines[li]["target"]}
+	_check_round_end()
+	return {"ok": true, "from": before, "to": grid.lines[li]["target"], "phase": phase}
 
 
+## The round ends when every line is played, or when no open line can still be hit and no
+## Rewrites are left. The score is checked then: a Challenge is won by finishing the grid.
 func _check_round_end() -> void:
+	if not open_lines().is_empty() and (rewrites_left > 0 or _any_line_playable()):
+		return
 	if score >= requirement:
 		phase = "cash_out"
 		stats["rounds"] += 1
 		_compute_cash_out()
-	elif plays_left <= 0 or open_lines().is_empty():
+	else:
 		phase = "lost"
 		stats["defeated_by"] = boss_id if blind == 2 else BLIND_KINDS[blind]
 
+
+func _any_line_playable() -> bool:
+	var open := open_lines()
+	if rules.get("ordered_lines", false):
+		open = open.slice(0, 1)
+	return open.any(func(li): return line_submittable(li))
+
+
+## True when some digits could still be submitted on an open line: they hit its target around the
+## locked digits and, in a Boss round, pass the Boss rule.
+func line_submittable(li: int) -> bool:
+	if not grid.line_playable(li):
+		return false
+	if not active_boss() or grid.lines[li]["cells"].size() > 4:
+		return true
+	var cells: Array = grid.lines[li]["cells"]
+	var run_ctx := _run_ctx(0)
+	for t in grid.line_candidates(li):
+		var tiles := []
+		for j in cells.size():
+			tiles.append(grid.tiles[cells[j]] if grid.tiles.has(cells[j]) else {"value": t[0][j]})
+		for ops in Grid._op_seqs(cells.size() - 1):
+			if ops.any(func(o): return rules["banned_ops"].has(o)):
+				continue
+			var ev: Dictionary = Expr.evaluate(t[0], ops)
+			if not ev["ok"] or ev["value"] != grid.lines[li]["target"]:
+				continue
+			if active_boss().validate_line(scoring.make_ctx({"tiles": tiles, "ops": ops, "held": []}, run_ctx)) == "":
+				return true
+	return false
+
+
+## True when no digits can hit an open line's target around the digits locked in so far
+## (only a Rewrite can rescue it).
+func line_stuck(li: int) -> bool:
+	return phase == "round" and grid.is_open(li) and not grid.line_playable(li)
+
 func _compute_cash_out() -> void:
 	var rows := [{"label": "Challenge reward", "dollars": reward_for(blind)}]
-	if plays_left > 0 and rules["money_per_play"] > 0:
-		rows.append({"label": "%d unused Plays" % plays_left, "dollars": plays_left * rules["money_per_play"]})
 	if rewrites_left > 0 and rules["money_per_rewrite"] > 0:
 		rows.append({"label": "%d unused Rewrites" % rewrites_left, "dollars": rewrites_left * rules["money_per_rewrite"]})
 	if not rules["no_interest"] and money >= 5:
