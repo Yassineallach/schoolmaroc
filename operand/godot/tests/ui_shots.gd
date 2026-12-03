@@ -63,14 +63,6 @@ func _ready() -> void:
 		await get_tree().process_frame
 	await get_tree().create_timer(0.6).timeout
 	await _shot("5_after_play")
-	# A powerful hand, scored through the real pipeline: 1 × 2 + 4 ÷ 8 is Geometric + Triad.
-	var nums := [1, 2, 4, 8]
-	var ops2 := ["*", "+", "/"]
-	var pr: Dictionary = run.scoring.score_line({"tiles": nums, "ops": ops2}, run.levels, run.modifiers)
-	pr.merge({"numbers": nums, "ops": ops2, "value": 2.5, "pattern_level": 1, "form_level": 1, "breakdown": run.breakdown(pr["events"])})
-	ui._show_detection(pr, true)
-	await get_tree().create_timer(0.5).timeout
-	await _shot("4c_powerful_reveal")
 	# Jump to cash out and shop with a scripted state.
 	run.score = run.requirement
 	run._check_round_end()

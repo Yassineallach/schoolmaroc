@@ -28,9 +28,7 @@ var toast_label: Label
 var sel_line := -1
 var sel_cell := Vector2i(-1, -1)
 var pv_cache := {}              # run.preview(sel_line) for this rebuild
-var builder_node: Control       # the expression builder; the detection card covers it
-var detect_card: Control = null
-var last_result := {}
+var builder_node: Control       # the grid area; powerful-hand sparks start from its centre
 var shown_score := 0.0
 var busy := false
 var sel_card := ""              # "mod:i" | "cons:i" | "shop:i"
@@ -832,7 +830,6 @@ func _blind_select(main: VBoxContainer, entering: bool) -> void:
 func _reset_round_ui() -> void:
 	sel_line = -1
 	sel_cell = Vector2i(-1, -1)
-	last_result = {}
 	shown_score = 0.0
 	sel_card = ""
 
@@ -854,7 +851,7 @@ func _round(main: VBoxContainer) -> void:
 	if playing:
 		gv.add_child(_keypad())
 	mid.add_child(gv)
-	builder_node = gv  # the detection card is shown over the grid area
+	builder_node = gv
 	main.add_child(mid)
 
 
@@ -1176,11 +1173,8 @@ func _on_submit() -> void:
 	await get_tree().process_frame
 	await _playback(r, line_cells, r.get("held_cells", []))
 	busy = false
-	last_result = r
 	sel_line = -1
 	_act(r)
-	if Game.run and Game.run.phase == "round":
-		_show_detection.call_deferred(r, false)
 
 
 ## The node that "fires" for a scoring event: a grid cell (scored or held) or a Relic.
@@ -1206,8 +1200,8 @@ func _playback(r: Dictionary, line_cells: Array, held_cells: Array) -> void:
 	var mult := 0.0
 	hand_title.text = "%s + %s" % [_hand_name("patterns", r["pattern"]), _hand_name("forms", r["form"])]
 	_pop(hand_title)
-	_show_detection(r, true)
-	await get_tree().create_timer(_step(0.9 + 0.35 * _tier(r))).timeout
+	_hand_fx(r)
+	await get_tree().create_timer(_step(0.6 + 0.3 * _tier(r))).timeout
 	for e in r["events"]:
 		if e.get("source", "") == "base":
 			chips = e["chips"]
@@ -1265,9 +1259,7 @@ func _playback(r: Dictionary, line_cells: Array, held_cells: Array) -> void:
 	_pop(hand_title, 1.5)
 	if r["score"] >= Game.run.requirement / 2:
 		_shake(6.0)
-	await get_tree().create_timer(_step(0.7)).timeout
-	_show_detection(r, false)
-	await get_tree().create_timer(_step(0.4)).timeout
+	await get_tree().create_timer(_step(0.9)).timeout
 	if r.get("completion", false):
 		toast("Grid complete: +$3 and +1 Play")
 	if r.has("rewritten"):
@@ -1287,10 +1279,6 @@ func _tier(r: Dictionary) -> int:
 	return 2 if power >= 9 else (1 if power >= 5 else 0)
 
 
-func _names(ids: Array) -> String:
-	return ", ".join(ids.map(func(id): return _hand_name("patterns", id)))
-
-
 ## The expression as typed: digits coloured by parity, operators in orange (clear operator font), value in gold.
 func _expr_row(numbers: Array, ops: Array, value, size: int) -> Control:
 	var h := K.hbox(8)
@@ -1304,135 +1292,19 @@ func _expr_row(numbers: Array, ops: Array, value, size: int) -> Control:
 	return h
 
 
-## Recognised traits as small chips that wrap.
-func _trait_flow(a: Dictionary, size := 20) -> Control:
-	var f := HFlowContainer.new()
-	f.add_theme_constant_override("h_separation", 6)
-	f.add_theme_constant_override("v_separation", 6)
-	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for t in a["traits"]:
-		f.add_child(K.box(K.label(t, size), K.PANEL_INNER, 4, 8))
-	return f
-
-
-## One breakdown row's effect: "+30 Chips  +4 Mult  ×1.5  +$3".
-func _row_bbcode(row: Dictionary) -> String:
-	if row.has("chips_to"):
-		return "[color=#%s]%s[/color] × [color=#%s]%s[/color] → [color=#%s]%s[/color] × [color=#%s]%s[/color]" % [
-			K.BLUE.to_html(false), K.num(row["chips_from"]), K.RED.to_html(false), str(row["mult_from"]),
-			K.BLUE.to_html(false), K.num(row["chips_to"]), K.RED.to_html(false), str(row["mult_to"])]
-	var parts := []
-	if row["chips"] != 0:
-		parts.append("[color=#%s]+%s Chips[/color]" % [K.BLUE.lightened(0.2).to_html(false), K.num(row["chips"])])
-	if row["mult"] != 0:
-		parts.append("[color=#%s]+%s Mult[/color]" % [K.RED.lightened(0.2).to_html(false), K.num(row["mult"])])
-	if not is_equal_approx(row["x_mult"], 1.0):
-		parts.append("[bgcolor=#%s] ×%s [/bgcolor]" % [K.RED.to_html(false), str(snappedf(row["x_mult"], 0.01))])
-	if row["dollars"] != 0:
-		parts.append("[color=#%s]+$%d[/color]" % [K.GOLD.to_html(false), row["dollars"]])
-	if row["triggers"] > 1:
-		parts.append("[color=#%s](×%d)[/color]" % [K.GREY.to_html(false), row["triggers"]])
-	return "  ".join(parts)
-
-
-## The detection card over the expression builder. live = the reveal at the start of scoring
-## (hand, expression, what was recognised, base); otherwise the full breakdown with every
-## activated Relic and bonus and the final score. Tap it to dismiss.
-func _show_detection(r: Dictionary, live: bool) -> void:
-	if not live:
-		await get_tree().process_frame
-	if is_instance_valid(detect_card):
-		detect_card.queue_free()
-	if builder_node == null or not is_instance_valid(builder_node) or not r.has("analysis"):
+## No card is shown for a detected hand: the sidebar names it and the grid and Relics play
+## the scoring back. Strong hands (high rank or rare Form) shake the table; powerful ones
+## also flash and throw sparks from the grid.
+func _hand_fx(r: Dictionary) -> void:
+	if not r.has("analysis") or builder_node == null or not is_instance_valid(builder_node):
 		return
-	var a: Dictionary = r["analysis"]
 	var tier := _tier(r)
 	var col: Color = [K.BLUE, K.ORANGE, K.GOLD][tier]
-	var card := PanelContainer.new()
-	var sbx := K.sb(K.PANEL_DARK.darkened(0.15), 16, 16)
-	sbx.set_border_width_all(5 if tier > 0 else 3)
-	sbx.border_color = col
-	card.add_theme_stylebox_override("panel", sbx)
-	card.set_meta("tip", true)
-	card.mouse_filter = Control.MOUSE_FILTER_STOP
-	card.gui_input.connect(func(ev):
-		if ev is InputEventMouseButton and ev.pressed and not busy:
-			card.queue_free())
-	var v := K.vbox(10)
-	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.add_child(v)
-	v.add_child(K.center(K.label(["HAND DETECTED", "STRONG HAND", "POWERFUL HAND!"][tier], 22, col)))
-	var title := "%s + %s" % [_hand_name("patterns", r["pattern"]), _hand_name("forms", r["form"])]
-	var name := K.rich(("[wave amp=%d freq=3]%s[/wave]" % [20 + tier * 15, title]) if tier > 0 else title, [40, 46, 52][tier], true, 460)
-	name.add_theme_color_override("default_color", col.lightened(0.5) if tier > 0 else K.WHITE)
-	v.add_child(name)
-	v.add_child(K.center(K.label("Pattern lvl %d  ·  Form lvl %d" % [r.get("pattern_level", 1), r.get("form_level", 1)], 20, K.GREY)))
-	v.add_child(K.box(_expr_row(r["numbers"], r["ops"], r["value"], 40), Color(0, 0, 0, 0.35), 8, 10))
-	if r.get("ways", 0) > 0:
-		v.add_child(K.center(K.label("Operators chosen automatically · best of %d way%s" % [r["ways"], "" if r["ways"] == 1 else "s"], 18, K.GREY)))
-	v.add_child(K.label("Recognised", 20, K.GREY))
-	v.add_child(_trait_flow(a))
-	if not a["contains"].is_empty():
-		v.add_child(K.rich("[color=#%s]Also contains:[/color] %s" % [K.GREY.to_html(false), _names(a["contains"])], 22, false, 430))
-	var b: Dictionary = r["base"]
-	var base_row := K.hbox(6)
-	base_row.add_child(K.grow(K.label("Base", 24)))
-	base_row.add_child(K.box(K.label(K.num(b["chips"]), 28), K.BLUE, 3, 8))
-	base_row.add_child(K.label("×", 26, K.RED))
-	base_row.add_child(K.box(K.label(K.num(b["mult"]), 28), K.RED, 3, 8))
-	v.add_child(base_row)
-	v.add_child(K.label("%s %d×%d  +  %s %d×%d" % [_hand_name("patterns", r["pattern"]), b["pattern_chips"], b["pattern_mult"],
-		_hand_name("forms", r["form"]), b["form_chips"], b["form_mult"]], 18, K.GREY))
-	if not live:
-		var bd: Dictionary = r["breakdown"]
-		var rows := K.vbox(4)
-		rows.add_child(_bd_row("Digits", "[color=#%s]+%d Chips[/color]" % [K.BLUE.lightened(0.2).to_html(false), bd["digits"]], K.CARD_FACE))
-		for row in bd["relics"]:
-			rows.add_child(_bd_row(row["label"], _row_bbcode(row), K.PURPLE.lightened(0.3)))
-		for row in bd["bonuses"]:
-			rows.add_child(_bd_row(row["label"], _row_bbcode(row), K.GREEN.lightened(0.2)))
-		if bd["relics"].is_empty():
-			rows.add_child(K.label("No Relics triggered", 18, K.GREY))
-		v.add_child(rows)
-		var fin := K.hbox(6)
-		fin.alignment = BoxContainer.ALIGNMENT_CENTER
-		fin.add_child(K.box(K.label(K.num(r["chips"]), 30), K.BLUE, 3, 8))
-		fin.add_child(K.label("×", 28, K.RED))
-		fin.add_child(K.box(K.label(K.num(snappedf(r["mult"], 0.01)), 30), K.RED, 3, 8))
-		fin.add_child(K.label("=", 28))
-		fin.add_child(K.label(K.num(r["score"]), 46, K.GOLD))
-		v.add_child(fin)
-		v.add_child(K.center(K.label("tap to close", 16, K.GREY)))
-	fx.add_child(card)
-	detect_card = card
-	var rect := builder_node.get_global_rect()
-	card.custom_minimum_size = Vector2(min(560.0, rect.size.x), 0)
-	card.reset_size()
-	card.position = Vector2(rect.position.x + (rect.size.x - card.size.x) / 2.0, rect.position.y + max(0.0, (rect.size.y - card.size.y) / 2.0))
-	if card.size.y > rect.size.y:
-		card.position.y = max(10.0, rect.end.y - card.size.y)
-	card.pivot_offset = card.size / 2.0
-	if live:
-		card.scale = Vector2(0.6, 0.6)
-		card.modulate.a = 0.0
-		var tw := card.create_tween().set_parallel()
-		tw.tween_property(card, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		tw.tween_property(card, "modulate:a", 1.0, 0.15)
-		if tier >= 1:
-			_shake(4.0 + tier * 5.0)
-		if tier == 2:
-			_burst(rect.get_center() + Vector2(0, -120), col)
-			_flash(col)
-
-
-func _bd_row(label: String, bbcode: String, col: Color) -> Control:
-	var h := K.hbox(8)
-	var l := K.label(label, 20, col)
-	l.custom_minimum_size = Vector2(170, 0)
-	l.clip_text = true
-	h.add_child(l)
-	h.add_child(K.rich(bbcode, 20, false, 270))
-	return h
+	if tier >= 1:
+		_shake(4.0 + tier * 5.0)
+	if tier == 2:
+		_burst(builder_node.get_global_rect().get_center(), col)
+		_flash(col)
 
 
 ## A ring of sparks flying out from a point (powerful hands).
