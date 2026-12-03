@@ -9,19 +9,19 @@
 const patternRows = [
   // id, name, rule, minLen, chips, mult, +chips/lvl, +mult/lvl, planet, reference hand / planet, secret
   ['scatter', 'Scatter', 'No other pattern applies.', 2, 5, 1, 10, 1, 'Sedna', 'High Card / Pluto'],
-  ['pair', 'Pair', 'Two tiles share a digit.', 2, 10, 2, 15, 1, 'Ceres', 'Pair / Mercury'],
+  ['pair', 'Pair', 'Two cells share a digit.', 2, 10, 2, 15, 1, 'Ceres', 'Pair / Mercury'],
   ['two_pair', 'Two Pair', 'Two different digits each appear twice.', 4, 20, 2, 20, 1, 'Vesta', 'Two Pair / Uranus'],
-  ['distinct', 'Distinct', 'Four or more tiles, all different digits (the classic Kakuro rule).', 4, 25, 2, 20, 1, 'Pallas', 'none (new)'],
-  ['parity', 'Parity', 'Three or more tiles, all even or all odd.', 3, 25, 3, 15, 2, 'Hygiea', 'none (new)'],
-  ['triple', 'Triple', 'Three tiles share a digit.', 3, 30, 3, 20, 2, 'Juno', 'Three of a Kind / Venus'],
-  ['sequence', 'Sequence', 'Three or more tiles that are consecutive values once sorted (3-5-4).', 3, 30, 4, 30, 3, 'Haumea', 'Straight / Saturn'],
-  ['prime_set', 'Prime Set', 'Three or more tiles, every one prime (2, 3, 5, 7).', 3, 35, 4, 25, 2, 'Makemake', 'none (new)'],
+  ['distinct', 'Distinct', 'Four or more cells, all different digits (the classic Kakuro rule).', 4, 25, 2, 20, 1, 'Pallas', 'none (new)'],
+  ['parity', 'Parity', 'Three or more cells, all even or all odd.', 3, 25, 3, 15, 2, 'Hygiea', 'none (new)'],
+  ['triple', 'Triple', 'Three cells share a digit.', 3, 30, 3, 20, 2, 'Juno', 'Three of a Kind / Venus'],
+  ['sequence', 'Sequence', 'Three or more cells that are consecutive values once sorted (3-5-4).', 3, 30, 4, 30, 3, 'Haumea', 'Straight / Saturn'],
+  ['prime_set', 'Prime Set', 'Three or more cells, every one prime (2, 3, 5, 7).', 3, 35, 4, 25, 2, 'Makemake', 'none (new)'],
   ['full_house', 'Full House', 'A Triple and a Pair in a 5-cell line.', 5, 40, 4, 25, 2, 'Quaoar', 'Full House / Earth'],
-  ['progression', 'Progression', 'Three or more tiles in cell order with a constant step of 2 or more (1-3-5, 9-6-3).', 3, 45, 4, 30, 3, 'Orcus', 'none (new)'],
-  ['palindrome', 'Palindrome', 'Four or more tiles reading the same both ways, not all equal (8-1-1-8, 3-5-7-5-3).', 4, 50, 5, 30, 3, 'Varuna', 'none (new)'],
-  ['quad', 'Quad', 'Four tiles share a digit.', 4, 60, 7, 30, 3, 'Ixion', 'Four of a Kind / Mars'],
-  ['geometric', 'Geometric', 'Three or more tiles in cell order with a constant ratio of 2 or more (1-2-4, 9-3-1).', 3, 70, 7, 35, 3, 'Eris', 'Straight Flush / Neptune (top regular hand)'],
-  ['quint', 'Quint', 'Five tiles share a digit. Secret until first played.', 5, 120, 12, 35, 3, 'Gonggong', 'Five of a Kind / Planet X', true],
+  ['progression', 'Progression', 'Three or more cells in cell order with a constant step of 2 or more (1-3-5, 9-6-3).', 3, 45, 4, 30, 3, 'Orcus', 'none (new)'],
+  ['palindrome', 'Palindrome', 'Four or more cells reading the same both ways, not all equal (8-1-1-8, 3-5-7-5-3).', 4, 50, 5, 30, 3, 'Varuna', 'none (new)'],
+  ['quad', 'Quad', 'Four cells share a digit.', 4, 60, 7, 30, 3, 'Ixion', 'Four of a Kind / Mars'],
+  ['geometric', 'Geometric', 'Three or more cells in cell order with a constant ratio of 2 or more (1-2-4, 9-3-1).', 3, 70, 7, 35, 3, 'Eris', 'Straight Flush / Neptune (top regular hand)'],
+  ['quint', 'Quint', 'Five cells share a digit. Secret until first played.', 5, 120, 12, 35, 3, 'Gonggong', 'Five of a Kind / Planet X', true],
 ];
 
 const formRows = [

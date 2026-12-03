@@ -1,7 +1,10 @@
-## One run: Antes, blinds, rounds, cash out and shop (docs/02-design.md §3, §6, §9).
+## One run: Antes, Challenges, rounds, cash out and shop (docs/02-design.md §3, §6, §9).
 ## Pure logic; the UI calls these methods and redraws from the state. Every method that
 ## can fail returns {"ok": false, "error": "..."} and leaves the state unchanged.
 ## Phases: blind_select → round → cash_out → shop → blind_select … → won / lost.
+## There are no cards: the player writes digits straight into grid cells (set_digit),
+## picks the operators of a line (set_op) and submits the line when it hits its target.
+## A Rewrite gives an unplayed line a new target. "blind" is the internal name of a Challenge.
 extends RefCounted
 
 const Rng = preload("res://core/rng.gd")
@@ -15,7 +18,8 @@ const BLIND_KINDS := ["small", "big", "boss"]
 const BLIND_MULT := [1.0, 1.5]
 const BLIND_REWARD := [3, 4, 5]
 const SHOWDOWN_REWARD := 8
-const MAX_DISCARD := 5
+const ALL_DIGITS := [1, 2, 3, 4, 5, 6, 7, 8, 9]
+const OPS := ["+", "-", "*", "/"]
 const RARITY_WEIGHT := {"common": 70, "uncommon": 25, "rare": 5}
 const SHOP_WEIGHT := {"modifier": 20, "celestial": 4}
 
@@ -30,28 +34,27 @@ var ante := 1
 var blind := 0                  # 0 small, 1 big, 2 boss
 var money := 4
 var params := {
-	"hand_size": 8, "plays": 4, "discards": 3, "mod_slots": 5, "consumable_slots": 2,
+	"plays": 4, "rewrites": 3, "mod_slots": 5, "consumable_slots": 2,
 	"interest_cap": 25, "interest_per": 1, "no_interest": false, "money_per_play": 1,
-	"money_per_discard": 0, "reroll_base": 5, "req_mult": 1.0, "banned_ops": [],
+	"money_per_rewrite": 0, "reroll_base": 5, "req_mult": 1.0, "banned_ops": [],
 }
+var allowed_digits: Array = ALL_DIGITS.duplicate()   # set by the Rule Variant
 var levels := {}                # "pattern:<id>" / "form:<id>" → level (default 1)
-var tiles := {}                 # uid → tile Dictionary {uid, value, coating?, finish?, mark?}
-var next_uid := 0
 var modifiers: Array = []       # Effect objects, left to right
 var consumables: Array = []     # [{"id", "kind"}]
 var boss_used := {}
 var boss_id := ""
 var boss                        # Effect for this Ante's Boss
-var stats := {"lines": 0, "best_line": 0, "rounds": 0, "tiles_played": 0, "tiles_discarded": 0,
+var stats := {"lines": 0, "best_line": 0, "rounds": 0, "digits_entered": 0, "rewrites_used": 0,
 	"purchased": 0, "rerolls": 0, "defeated_by": ""}   # plus "played_<pattern>" counts
 var won := false
 
 # Round state
 var grid
-var draw_pile: Array = []
-var hand: Array = []            # uids
+var entries := {}               # Vector2i → digit written in an unlocked cell (not yet submitted)
+var line_ops := {}              # line index → Array of operators chosen for its gaps
 var plays_left := 0
-var discards_left := 0
+var rewrites_left := 0
 var score := 0
 var requirement := 0
 var rules := {}
@@ -70,7 +73,6 @@ static func new_run(cat: Dictionary, seed: String, bag_key := "draft"):
 	r.rng = Rng.new(seed)
 	r.scoring = Scoring.new(cat)
 	r.bag_id = bag_key
-	r.set_bag_digits([1, 2, 3, 4, 5, 6, 7, 8, 9], 4)
 	r.bag = Registry.make("bags", r.entry("bags", bag_key))
 	r.bag.on_run_start(r)
 	r.choose_boss()
@@ -84,28 +86,6 @@ func entry(kind: String, id: String) -> Dictionary:
 		if e["id"] == id:
 			return e
 	return {"id": id, "name": id}
-
-
-func set_bag_digits(digits: Array, copies: int) -> void:
-	var ds := []
-	for d in digits:
-		for i in copies:
-			ds.append(d)
-	set_bag_list(ds)
-
-
-func set_bag_list(digits: Array) -> void:
-	tiles.clear()
-	next_uid = 0
-	for d in digits:
-		add_tile({"value": d})
-
-
-func add_tile(t: Dictionary) -> int:
-	t["uid"] = next_uid
-	tiles[next_uid] = t
-	next_uid += 1
-	return t["uid"]
 
 
 func blind_kind() -> String:
@@ -152,17 +132,19 @@ func choose_boss() -> void:
 
 func start_blind() -> Dictionary:
 	if phase != "blind_select":
-		return _err("not choosing a blind")
+		return _err("not choosing a Challenge")
 	rules = params.duplicate(true)
+	rules["digits"] = allowed_digits.duplicate()
 	if blind == 2:
 		boss.modify_rules(rules)
-	grid = Grid.generate(rng, ante)
-	draw_pile = tiles.keys()
-	draw_pile.sort()
-	rng.shuffle("draw", draw_pile)
-	hand = []
+	bag.on_blind_start({"run": self, "rules": rules})
+	if rules.get("ban_random_digit", false) and rules["digits"].size() > 3:
+		rules["digits"].erase(rng.pick("boss", rules["digits"]))
+	grid = Grid.generate(rng, ante, rules["digits"], rules["banned_ops"])
+	entries = {}
+	line_ops = {}
 	plays_left = rules["plays"]
-	discards_left = rules["discards"]
+	rewrites_left = rules["rewrites"]
 	score = 0
 	requirement = requirement_for(ante, blind)
 	round_patterns = []
@@ -170,38 +152,153 @@ func start_blind() -> Dictionary:
 	phase = "round"
 	for m in modifiers:
 		m.on_blind_start({"run": self})
-	_draw()
 	return {"ok": true}
-
-
-func _draw() -> void:
-	while hand.size() < rules["hand_size"] and not draw_pile.is_empty():
-		hand.append(draw_pile.pop_back())
 
 
 func active_boss():
 	return boss if phase == "round" and blind == 2 else null
 
 
-func held_tiles(exclude: Array) -> Array:
+# ── Entering digits and operators ─────────────────────────────────────────────
+
+func allowed_ops() -> Array:
+	return OPS.filter(func(o): return not rules.get("banned_ops", []).has(o))
+
+
+func is_locked(c: Vector2i) -> bool:
+	return grid.tiles.has(c)
+
+
+## Write a digit into an unlocked cell. Changing it later is free until the line is submitted.
+func set_digit(c: Vector2i, d: int) -> Dictionary:
+	if phase != "round":
+		return _err("not in a round")
+	if grid.is_block(c):
+		return _err("not a cell")
+	if is_locked(c):
+		return _err("that digit is locked in")
+	if not rules["digits"].has(d):
+		return _err("%d is not allowed" % d)
+	entries[c] = d
+	return {"ok": true}
+
+
+func clear_digit(c: Vector2i) -> Dictionary:
+	if phase != "round" or not entries.has(c):
+		return _err("nothing to clear")
+	entries.erase(c)
+	return {"ok": true}
+
+
+## Operators of a line, defaulting to the first allowed operator in every gap.
+func ops_for(li: int) -> Array:
+	var n: int = grid.lines[li]["cells"].size() - 1
+	var out: Array = line_ops.get(li, []).duplicate()
+	var first: String = allowed_ops()[0] if not allowed_ops().is_empty() else "+"
+	while out.size() < n:
+		out.append(first)
+	return out.slice(0, n)
+
+
+func set_op(li: int, gap: int, op: String) -> Dictionary:
+	if phase != "round" or li < 0 or li >= grid.lines.size():
+		return _err("no such line")
+	if not OPS.has(op):
+		return _err("unknown operator")
+	if rules["banned_ops"].has(op):
+		return _err("%s is forbidden" % {"+": "+", "-": "−", "*": "×", "/": "÷"}[op])
+	var ops := ops_for(li)
+	if gap < 0 or gap >= ops.size():
+		return _err("no such gap")
+	ops[gap] = op
+	line_ops[li] = ops
+	return {"ok": true}
+
+
+## The digit shown in a cell: locked value, entered value, or -1 when empty.
+func digit_at(c: Vector2i) -> int:
+	if grid.tiles.has(c):
+		return int(grid.tiles[c]["value"])
+	return entries.get(c, -1)
+
+
+## A tile Dictionary for an entered cell: the digit plus the cell's special properties.
+func _cell_tile(c: Vector2i) -> Dictionary:
+	var t := {"value": entries[c]}
+	t.merge(grid.specials.get(c, {}))
+	return t
+
+
+## Entered (unlocked) cells of a line → tile Dictionaries.
+func _placed(li: int) -> Dictionary:
+	var placed := {}
+	for c in grid.lines[li]["cells"]:
+		if entries.has(c) and not grid.tiles.has(c):
+			placed[c] = _cell_tile(c)
+	return placed
+
+
+## Pending digits: written but not yet submitted, outside the scored line, in reading order.
+## They act as the "held" tiles of scoring: an Iron cell holding one gives ×1.5 Mult, and
+## pending-digit effects of Relics read them.
+func held_cells(li: int) -> Array:
 	var out := []
-	for u in hand:
-		if not exclude.has(u):
-			out.append(tiles[u])
+	var cells: Array = grid.lines[li]["cells"]
+	var keys: Array = entries.keys()
+	keys.sort_custom(func(a, b): return a.y < b.y or (a.y == b.y and a.x < b.x))
+	for c in keys:
+		if not grid.tiles.has(c) and not cells.has(c):
+			out.append(c)
 	return out
 
 
-## Preview for the live readout: value, hit, Pattern, Form and base score of a placement.
-func preview(line_idx: int, placement: Dictionary, ops: Array) -> Dictionary:
-	var placed := _placed(placement)
-	var r: Dictionary = grid.check(line_idx, placed, ops, false)
+func _run_ctx(entered: int) -> Dictionary:
+	return {"entered": entered, "round_patterns": round_patterns, "money": money}
+
+
+## Live readout for a line: value, hit, Pattern, Form, base and an estimated score.
+## Never changes the run: Relics are scored on copies with a throwaway RNG.
+func preview(li: int) -> Dictionary:
+	if phase != "round" or li < 0 or li >= grid.lines.size():
+		return {}
+	var placed := _placed(li)
+	var ops := ops_for(li)
+	var r: Dictionary = grid.check(li, placed, ops, false)
+	var cells: Array = grid.lines[li]["cells"]
+	r["filled"] = cells.filter(func(c): return digit_at(c) >= 0).size()
+	r["cells"] = cells.size()
 	if not r.has("tiles"):
 		return r
-	var ctx: Dictionary = scoring.make_ctx({"tiles": r["tiles"], "ops": ops}, _run_ctx(placement))
+	var line := {"tiles": r["tiles"], "ops": ops, "held": held_cells(li).map(_cell_tile)}
+	var ctx: Dictionary = scoring.make_ctx(line, _run_ctx(placed.size()))
 	r["pattern"] = ctx["pattern"]
 	r["form"] = ctx["form"]
+	r.merge(base_for(ctx["pattern"], ctx["form"]))
 	r["banned"] = ops.any(func(o): return rules["banned_ops"].has(o))
+	r["boss_error"] = active_boss().validate_line(ctx) if active_boss() else ""
+	if r["ok"]:
+		var copies := modifiers.map(func(m):
+			var c = Registry.make("modifiers", m.data)
+			c.state = m.state.duplicate(true)
+			return c)
+		var est: Dictionary = scoring.score_line(line, levels, copies, active_boss(), bag, _run_ctx(placed.size()), Rng.load_from(rng.save()))
+		r["estimate"] = est["score"]
+		r["est_chips"] = est["chips"]
+		r["est_mult"] = est["mult"]
 	return r
+
+
+## Cheap per-line state for the grid's live validation:
+## "done", "empty", "partial" (some cells filled), "hit" (full and on target) or "miss".
+func line_status(li: int) -> String:
+	if not grid.is_open(li):
+		return "done"
+	var cells: Array = grid.lines[li]["cells"]
+	var filled := cells.filter(func(c): return digit_at(c) >= 0).size()
+	if filled < cells.size():
+		return "empty" if filled == 0 else "partial"
+	var r: Dictionary = grid.check(li, _placed(li), ops_for(li), false)
+	return "hit" if r.get("hit", false) else "miss"
 
 
 ## Levelled base Chips and Mult of a Pattern + Form, for the hand readout.
@@ -213,64 +310,46 @@ func base_for(pattern: String, form: String) -> Dictionary:
 	return {"chips": pb["chips"] + fb["chips"], "mult": pb["mult"] + fb["mult"], "pattern_level": pl, "form_level": fl}
 
 
-func _placed(placement: Dictionary) -> Dictionary:
-	var placed := {}
-	for c in placement:
-		placed[c] = tiles[placement[c]]
-	return placed
-
-
-func _run_ctx(placement: Dictionary) -> Dictionary:
-	return {"placed_from_hand": placement.size(), "round_patterns": round_patterns, "money": money}
-
-
-## Submit a line. placement: Vector2i cell → tile uid (from hand). ops: one per gap.
-## A full line that misses its target is a Miss: tile chips ×1, tiles discarded.
-func play(line_idx: int, placement: Dictionary, ops: Array) -> Dictionary:
+## Submit a full line. It must hit its target; its digits then lock into the grid.
+func submit(li: int) -> Dictionary:
 	if phase != "round" or plays_left <= 0:
 		return _err("no Plays left")
-	if line_idx < 0 or line_idx >= grid.lines.size():
+	if li < 0 or li >= grid.lines.size():
 		return _err("no such line")
-	for c in placement:
-		if not hand.has(placement[c]):
-			return _err("tile not in hand")
-	var placed := _placed(placement)
-	var r: Dictionary = grid.check(line_idx, placed, ops, false)
-	if not r.has("tiles"):
-		return _err(r["error"])
+	var placed := _placed(li)
+	var ops := ops_for(li)
 	for o in ops:
 		if rules["banned_ops"].has(o):
 			return _err("%s is forbidden" % {"+": "+", "-": "−", "*": "×", "/": "÷"}[o])
-	var run_ctx := _run_ctx(placement)
-	var hit: bool = r["hit"]
-	var out := {"ok": true, "hit": hit, "line": line_idx}
-	if hit:
-		var ctx: Dictionary = scoring.make_ctx({"tiles": r["tiles"], "ops": ops}, run_ctx)
-		var err: String = active_boss().validate_line(ctx) if active_boss() else ""
-		if err != "":
-			return _err(err)
-		var s: Dictionary = scoring.score_line({"tiles": r["tiles"], "ops": ops, "held": held_tiles(placement.values())},
-			levels, modifiers, active_boss(), bag, run_ctx, rng)
-		grid.commit(line_idx, placed)
-		for u in placement.values():
-			hand.erase(u)
-		round_patterns.append(s["pattern"])
-		out.merge(s)
-		money += s["dollars"]
-		if active_boss():
-			_boss_after_play(active_boss().on_play(ctx), s["pattern"], out)
-	else:
-		var chips := 0
-		for t in r["tiles"]:
-			chips += int(t["value"])
-		out.merge({"score": chips, "chips": chips, "mult": 1, "events": []})
-		for u in placement.values():
-			hand.erase(u)
+	var r: Dictionary = grid.check(li, placed, ops, false)
+	if not r.has("tiles"):
+		return _err(r["error"])
+	if not r["ok"]:
+		return _err(r.get("error", "invalid expression"))
+	if not r["hit"]:
+		return _err("%d ≠ %d" % [r["value"], grid.lines[li]["target"]])
+	var run_ctx := _run_ctx(placed.size())
+	var held: Array = held_cells(li)
+	var line := {"tiles": r["tiles"], "ops": ops, "held": held.map(_cell_tile)}
+	var ctx: Dictionary = scoring.make_ctx(line, run_ctx)
+	var err: String = active_boss().validate_line(ctx) if active_boss() else ""
+	if err != "":
+		return _err(err)
+	var s: Dictionary = scoring.score_line(line, levels, modifiers, active_boss(), bag, run_ctx, rng)
+	grid.commit(li, placed)
+	for c in placed:
+		entries.erase(c)
+	line_ops.erase(li)
+	round_patterns.append(s["pattern"])
+	var out := {"ok": true, "hit": true, "line": li, "held_cells": held}
+	out.merge(s)
+	money += s["dollars"]
+	if active_boss():
+		_boss_after_play(active_boss().on_play(ctx), s["pattern"], out)
 	score += out["score"]
-	stats["tiles_played"] = stats.get("tiles_played", 0) + placement.size()
-	if hit:
-		var pk: String = "played_" + out["pattern"]
-		stats[pk] = stats.get(pk, 0) + 1
+	stats["digits_entered"] = stats.get("digits_entered", 0) + placed.size()
+	var pk: String = "played_" + out["pattern"]
+	stats[pk] = stats.get(pk, 0) + 1
 	plays_left -= 1
 	stats["lines"] += 1
 	stats["best_line"] = max(stats["best_line"], out["score"])
@@ -279,7 +358,6 @@ func play(line_idx: int, placement: Dictionary, ops: Array) -> Dictionary:
 		money += 3
 		plays_left += 1
 		out["completion"] = true
-	_draw()
 	_check_round_end()
 	out["phase"] = phase
 	return out
@@ -287,10 +365,16 @@ func play(line_idx: int, placement: Dictionary, ops: Array) -> Dictionary:
 
 func _boss_after_play(e: Dictionary, pattern: String, out: Dictionary) -> void:
 	money += e.get("dollars", 0)
-	for i in e.get("discard_random", 0):
-		if hand.is_empty():
+	var rewritten := []
+	for i in e.get("rewrite_random", 0):
+		var open := open_lines().filter(func(x): return not rewritten.has(x))
+		if open.is_empty():
 			break
-		hand.erase(rng.pick("boss", hand))
+		var li: int = rng.pick("boss", open)
+		grid.rewrite_target(rng, li)
+		rewritten.append(li)
+	if not rewritten.is_empty():
+		out["rewritten"] = rewritten
 	if e.get("level_down", false):
 		var k := "pattern:" + pattern
 		if levels.get(k, 1) > 1:
@@ -298,31 +382,27 @@ func _boss_after_play(e: Dictionary, pattern: String, out: Dictionary) -> void:
 			out["level_down"] = pattern
 
 
-func discard(uids: Array) -> Dictionary:
-	if phase != "round" or discards_left <= 0:
-		return _err("no discards left")
-	if uids.is_empty() or uids.size() > MAX_DISCARD:
-		return _err("discard 1 to %d tiles" % MAX_DISCARD)
-	for u in uids:
-		if not hand.has(u):
-			return _err("tile not in hand")
-	for u in uids:
-		hand.erase(u)
-	discards_left -= 1
-	stats["tiles_discarded"] = stats.get("tiles_discarded", 0) + uids.size()
-	for m in modifiers:
-		m.on_discard({"run": self, "tiles": uids})
-	_draw()
-	_check_round_end()
-	return {"ok": true, "phase": phase}
-
-
-## Can any open line still be filled from the hand?
-func can_fill_a_line() -> bool:
+func open_lines() -> Array:
+	var out := []
 	for i in grid.lines.size():
-		if grid.is_open(i) and grid.lines[i]["cells"].size() - grid.locked_in(i).size() <= hand.size():
-			return true
-	return false
+		if grid.is_open(i):
+			out.append(i)
+	return out
+
+
+## Spend a Rewrite: an unplayed line gets a new target (still reachable from locked digits).
+func rewrite(li: int) -> Dictionary:
+	if phase != "round" or rewrites_left <= 0:
+		return _err("no Rewrites left")
+	if li < 0 or li >= grid.lines.size() or not grid.is_open(li):
+		return _err("choose an unplayed line")
+	var before: int = grid.lines[li]["target"]
+	grid.rewrite_target(rng, li)
+	rewrites_left -= 1
+	stats["rewrites_used"] = stats.get("rewrites_used", 0) + 1
+	for m in modifiers:
+		m.on_rewrite({"run": self, "line": li})
+	return {"ok": true, "from": before, "to": grid.lines[li]["target"]}
 
 
 func _check_round_end() -> void:
@@ -330,17 +410,16 @@ func _check_round_end() -> void:
 		phase = "cash_out"
 		stats["rounds"] += 1
 		_compute_cash_out()
-	elif plays_left <= 0 or (not can_fill_a_line() and (discards_left <= 0 or draw_pile.is_empty())):
+	elif plays_left <= 0 or open_lines().is_empty():
 		phase = "lost"
 		stats["defeated_by"] = boss_id if blind == 2 else BLIND_KINDS[blind]
 
-
 func _compute_cash_out() -> void:
-	var rows := [{"label": "Blind reward", "dollars": reward_for(blind)}]
+	var rows := [{"label": "Challenge reward", "dollars": reward_for(blind)}]
 	if plays_left > 0 and rules["money_per_play"] > 0:
 		rows.append({"label": "%d unused Plays" % plays_left, "dollars": plays_left * rules["money_per_play"]})
-	if discards_left > 0 and rules["money_per_discard"] > 0:
-		rows.append({"label": "%d unused discards" % discards_left, "dollars": discards_left * rules["money_per_discard"]})
+	if rewrites_left > 0 and rules["money_per_rewrite"] > 0:
+		rows.append({"label": "%d unused Rewrites" % rewrites_left, "dollars": rewrites_left * rules["money_per_rewrite"]})
 	if not rules["no_interest"] and money >= 5:
 		var interest: int = rules["interest_per"] * min(money / 5, rules["interest_cap"] / 5)
 		rows.append({"label": "Interest", "dollars": interest})
@@ -497,15 +576,21 @@ func _err(msg: String) -> Dictionary:
 
 func to_dict() -> Dictionary:
 	var d := {
-		"version": 1, "seed": seed_text, "bag_id": bag_id, "phase": phase, "ante": ante, "blind": blind,
-		"money": money, "params": params, "levels": levels, "tiles": tiles.values(), "next_uid": next_uid,
+		"version": 2, "seed": seed_text, "bag_id": bag_id, "phase": phase, "ante": ante, "blind": blind,
+		"money": money, "params": params, "levels": levels, "allowed_digits": allowed_digits,
 		"modifiers": modifiers.map(func(m): return {"id": m.id, "state": m.state}),
 		"consumables": consumables, "boss_used": boss_used, "boss_id": boss_id, "stats": stats, "won": won,
 		"rng": rng.save(), "shop": shop, "last_cash_out": last_cash_out,
 	}
 	if grid:
-		d["round"] = {"grid": grid.to_dict(), "draw_pile": draw_pile, "hand": hand, "plays_left": plays_left,
-			"discards_left": discards_left, "score": score, "requirement": requirement, "rules": rules,
+		var ent := []
+		for c in entries:
+			ent.append([c.x, c.y, entries[c]])
+		var lo := []
+		for li in line_ops:
+			lo.append([li, line_ops[li]])
+		d["round"] = {"grid": grid.to_dict(), "entries": ent, "line_ops": lo, "plays_left": plays_left,
+			"rewrites_left": rewrites_left, "score": score, "requirement": requirement, "rules": rules,
 			"round_patterns": round_patterns, "completion_paid": completion_paid}
 	return d
 
@@ -525,10 +610,7 @@ static func from_dict(cat: Dictionary, d: Dictionary):
 	r.params = _ints(d["params"])
 	r.params["req_mult"] = float(r.params["req_mult"])
 	r.levels = _ints(d["levels"])
-	for t in d["tiles"]:
-		var t2: Dictionary = _ints(t)
-		r.tiles[t2["uid"]] = t2
-	r.next_uid = int(d["next_uid"])
+	r.allowed_digits = d.get("allowed_digits", ALL_DIGITS).map(func(x): return int(x))
 	for m in d["modifiers"]:
 		var e = Registry.make("modifiers", r.entry("modifiers", m["id"]))
 		e.state = m["state"]
@@ -546,14 +628,17 @@ static func from_dict(cat: Dictionary, d: Dictionary):
 		r.grid = Grid.from_dict(rd["grid"])
 		for c in r.grid.tiles:
 			r.grid.tiles[c] = _ints(r.grid.tiles[c])
-		r.draw_pile = rd["draw_pile"].map(func(x): return int(x))
-		r.hand = rd["hand"].map(func(x): return int(x))
+		for e in rd["entries"]:
+			r.entries[Vector2i(int(e[0]), int(e[1]))] = int(e[2])
+		for e in rd["line_ops"]:
+			r.line_ops[int(e[0])] = e[1]
 		r.plays_left = int(rd["plays_left"])
-		r.discards_left = int(rd["discards_left"])
+		r.rewrites_left = int(rd["rewrites_left"])
 		r.score = int(rd["score"])
 		r.requirement = int(rd["requirement"])
 		r.rules = _ints(rd["rules"])
 		r.rules["req_mult"] = float(r.rules["req_mult"])
+		r.rules["digits"] = rd["rules"]["digits"].map(func(x): return int(x))
 		r.round_patterns = rd["round_patterns"]
 		r.completion_paid = rd["completion_paid"]
 	return r

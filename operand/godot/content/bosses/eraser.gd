@@ -1,4 +1,4 @@
 extends "res://core/effect.gd"
-
+## The Eraser: after each submitted line, 2 random unplayed lines get new targets.
 func on_play(_ctx: Dictionary) -> Dictionary:
-	return {"discard_random": 2}
+	return {"rewrite_random": 2}

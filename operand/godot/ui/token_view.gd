@@ -1,0 +1,223 @@
+## A drawn game object. Nothing here is a card:
+##   cell    – a square grid tile with a digit (menu art, keypad, collection previews)
+##   relic   – a hexagonal medallion (Relics, the game's Joker equivalents) with a rarity rim
+##   upgrade – a small orb (Upgrades: Pattern and Form level-ups)
+##   rule    – a Rule Variant emblem: a mini 3×3 grid in the variant's colour
+##   chip    – a Challenge coin
+##   locked  – an undiscovered collection slot
+## The container lays the token out; motion (bob, lift, juice, drag) is an offset applied when
+## drawing, so animation never fights the layout.
+extends Control
+
+const K = preload("res://ui/kit.gd")
+
+signal tapped(token)
+signal dropped(token)
+
+static var reduced_motion := false
+
+var kind := "relic"
+var title := ""             # cell: the digit; others: the name
+var glyph := ""             # centre symbol
+var accent := K.BLUE
+var tile := {}              # cell: special properties (coating, finish, mark)
+var selected := false
+var dimmed := false
+var draggable := false
+var show_title := true
+var base_rot := 0.0
+var base_off := Vector2.ZERO
+var fly := Vector2.ZERO
+var juice := 0.0
+var juice_rot := 0.0
+var drag_off := Vector2.ZERO
+
+var _t := 0.0
+var _hover := false
+var _pressed := false
+var _dragging := false
+var _press_pos := Vector2.ZERO
+
+
+func _ready() -> void:
+	_t = randf() * 20.0
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	mouse_entered.connect(func(): _hover = true)
+	mouse_exited.connect(func(): _hover = false)
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	queue_redraw()
+
+
+## Quick scale-and-wobble pulse, used when the item triggers during scoring.
+func juice_up(amount := 0.22) -> void:
+	juice = amount
+	juice_rot = (randf() - 0.5) * 0.5
+	var tw := create_tween()
+	tw.tween_property(self, "juice", 0.0, 0.45).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+
+func _gui_input(e: InputEvent) -> void:
+	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+		if e.pressed:
+			_pressed = true
+			_press_pos = e.position
+		elif _pressed:
+			_pressed = false
+			if _dragging:
+				_dragging = false
+				z_index = 0
+				dropped.emit(self)
+				drag_off = Vector2.ZERO
+			elif Rect2(Vector2.ZERO, size).grow(10).has_point(e.position):
+				tapped.emit(self)
+		accept_event()
+	elif e is InputEventMouseMotion and _pressed and draggable:
+		var d: Vector2 = e.position - _press_pos
+		if _dragging or abs(d.x) > 18:
+			_dragging = true
+			z_index = 10
+			drag_off = d
+
+
+## Where the token's centre is drawn, including drag (used to work out drop slots).
+func visual_center() -> Vector2:
+	return global_position + size / 2.0 + drag_off
+
+
+func _draw() -> void:
+	var motion := 0.0 if reduced_motion else 1.0
+	var rot := base_rot + juice_rot * juice * 3.0
+	var lift := Vector2(0, -14 if selected else (-4 if _hover else 0))
+	var bob := Vector2(0, sin(_t * 1.6) * 2.0 * motion) if kind in ["relic", "upgrade"] else Vector2.ZERO
+	var s := 1.0 + juice + (0.06 if _dragging else 0.0)
+	draw_set_transform(size / 2.0 + base_off + fly + lift + bob + drag_off, rot, Vector2(s, s))
+	var r := Rect2(-size / 2.0, size)
+	match kind:
+		"cell": _draw_cell(r)
+		"relic": _draw_relic(r)
+		"upgrade": _draw_upgrade(r)
+		"rule": _draw_rule(r)
+		"chip": _draw_chip(r)
+		_: _draw_locked(r)
+	if dimmed:
+		draw_circle(Vector2.ZERO, min(r.size.x, r.size.y) * 0.5, Color(0, 0, 0, 0.45))
+
+
+func _text(pos: Vector2, text: String, size: int, color: Color, width := -1.0) -> void:
+	var f := K.font()
+	var w := width if width > 0 else size * 8.0
+	draw_string(f, pos + Vector2(-w / 2.0, size * 0.35), text, HORIZONTAL_ALIGNMENT_CENTER, w, size, color)
+
+
+## Shrinks the font until the text fits the width.
+func _fit_text(c: Vector2, text: String, size: int, color: Color, width: float) -> void:
+	var f := K.font()
+	var sz := size
+	while sz > 10 and f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x > width:
+		sz -= 1
+	_text(c, text, sz, color, width)
+
+
+func _name_band(r: Rect2, y: float) -> void:
+	if not show_title or title == "":
+		return
+	var band := Rect2(Vector2(r.position.x + 2, y), Vector2(r.size.x - 4, 30))
+	draw_style_box(K.sb(Color(0, 0, 0, 0.55), 8, 0), band)
+	_fit_text(band.get_center(), title, 20, Color.WHITE, band.size.x - 8)
+
+
+func _draw_cell(r: Rect2) -> void:
+	var rad := int(r.size.x * 0.14)
+	draw_style_box(K.sb(Color(0, 0, 0, 0.3), rad, 0), Rect2(r.position + Vector2(3, 6), r.size))
+	var body := K.sb(K.CARD_FACE, rad, 0)
+	body.border_width_bottom = int(r.size.y * 0.06)
+	body.border_color = Color("b9ad95")
+	if selected:
+		body.set_border_width_all(5)
+		body.border_color = K.GOLD
+	draw_style_box(body, r)
+	var v := int(title) if title.is_valid_int() else 0
+	_text(Vector2(0, -r.size.y * 0.03), title, int(r.size.y * 0.6), K.ODD if v % 2 == 1 else K.EVEN, r.size.x)
+
+
+## Hexagon medallion: rarity rim, light inner face, glyph, name band below.
+func _draw_relic(r: Rect2) -> void:
+	var rad: float = min(r.size.x, r.size.y - (34 if show_title else 0)) * 0.5
+	var c := Vector2(0, -17 if show_title else 0)
+	var hex := func(scale: float) -> PackedVector2Array:
+		var pts := PackedVector2Array()
+		for i in 6:
+			var a := TAU * i / 6.0 + PI / 6.0
+			pts.append(c + Vector2(cos(a), sin(a)) * rad * scale)
+		return pts
+	var shadow: PackedVector2Array = hex.call(1.0)
+	for i in shadow.size():
+		shadow[i] += Vector2(3, 6)
+	draw_colored_polygon(shadow, Color(0, 0, 0, 0.32))
+	draw_colored_polygon(hex.call(1.0), accent.darkened(0.25))
+	draw_colored_polygon(hex.call(0.9), accent)
+	draw_colored_polygon(hex.call(0.74), accent.lerp(Color.WHITE, 0.7))
+	if selected:
+		var ring: PackedVector2Array = hex.call(1.08)
+		ring.append(ring[0])
+		draw_polyline(ring, K.GOLD, 4.0)
+	_fit_text(c + Vector2(0, -2), glyph, int(rad * (0.62 if glyph.length() <= 2 else 0.42)), K.INK, rad * 1.3)
+	_name_band(r, r.end.y - 30)
+
+
+## Orb: a planet (Pattern Upgrade, ringed) or a moon (Form Upgrade, crescent).
+func _draw_upgrade(r: Rect2) -> void:
+	var rad: float = min(r.size.x, r.size.y - (34 if show_title else 0)) * 0.4
+	var c := Vector2(0, -17 if show_title else 0)
+	draw_circle(c + Vector2(3, 6), rad, Color(0, 0, 0, 0.32))
+	draw_circle(c, rad * 1.12, Color("1d2747"))
+	draw_circle(c, rad, accent)
+	draw_circle(c + Vector2(-rad * 0.3, -rad * 0.3), rad * 0.35, accent.lightened(0.35))
+	if glyph == "moon":
+		draw_circle(c + Vector2(rad * 0.45, -rad * 0.25), rad * 0.8, Color("1d2747"))
+	else:
+		draw_arc(c, rad * 1.45, PI * 0.08, PI * 0.92, 24, accent.lightened(0.4), 3.0)
+	if selected:
+		draw_arc(c, rad * 1.3, 0, TAU, 40, K.GOLD, 4.0)
+	_name_band(r, r.end.y - 30)
+
+
+## Rule Variant emblem: a rounded plate with a 3×3 mini grid; the glyph sits in the centre cell.
+func _draw_rule(r: Rect2) -> void:
+	var rad := int(r.size.x * 0.12)
+	draw_style_box(K.sb(Color(0, 0, 0, 0.3), rad, 0), Rect2(r.position + Vector2(4, 8), r.size))
+	var body := K.sb(accent, rad, 0)
+	body.set_border_width_all(5)
+	body.border_color = accent.darkened(0.35)
+	draw_style_box(body, r)
+	var cs: float = min(r.size.x, r.size.y) * 0.24
+	var gap := cs * 0.12
+	for y in 3:
+		for x in 3:
+			var p := Vector2((x - 1) * (cs + gap), (y - 1) * (cs + gap)) - Vector2(cs, cs) / 2.0
+			var blk := (x + y * 3) in [0, 8]
+			draw_style_box(K.sb(accent.darkened(0.45) if blk else K.CARD_FACE, int(cs * 0.18), 0), Rect2(p, Vector2(cs, cs)))
+	_fit_text(Vector2.ZERO, glyph, int(cs * 0.7), accent.darkened(0.3), cs)
+
+
+## Challenge coin in the Challenge's colour with a notched rim and a centre glyph.
+func _draw_chip(r: Rect2) -> void:
+	var rr: float = min(r.size.x, r.size.y) * 0.5
+	draw_circle(Vector2(4, 7), rr, Color(0, 0, 0, 0.32))
+	draw_circle(Vector2.ZERO, rr, accent.darkened(0.3))
+	draw_circle(Vector2.ZERO, rr * 0.9, accent)
+	for i in 12:
+		var a := TAU * i / 12.0 + _t * 0.3 * (0.0 if reduced_motion else 1.0)
+		draw_circle(Vector2(cos(a), sin(a)) * rr * 0.78, rr * 0.07, accent.lightened(0.35))
+	draw_circle(Vector2.ZERO, rr * 0.58, accent.darkened(0.15))
+	_fit_text(Vector2(0, -1), glyph, int(rr * 0.62), Color.WHITE, rr * 1.1)
+
+
+func _draw_locked(r: Rect2) -> void:
+	var rad: float = min(r.size.x, r.size.y) * 0.42
+	draw_circle(Vector2.ZERO, rad, Color("48555b"))
+	draw_circle(Vector2.ZERO, rad * 0.88, Color("5b6970"))
+	_text(Vector2(0, -2), "?", int(rad * 0.9), Color("8d9ba1"), r.size.x)

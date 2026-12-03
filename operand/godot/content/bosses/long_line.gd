@@ -1,4 +1,4 @@
 extends "res://core/effect.gd"
-
+## The Long Line: a submitted line needs at least 3 digits written this turn (locked junctions do not count).
 func validate_line(ctx: Dictionary) -> String:
-	return "place at least 3 tiles from your hand" if ctx["run"]["placed_from_hand"] < 3 else ""
+	return "write at least 3 new digits in the line" if ctx["run"]["entered"] < 3 else ""

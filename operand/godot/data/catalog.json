@@ -15,7 +15,7 @@
   {
    "id": "pair",
    "name": "Pair",
-   "rule": "Two tiles share a digit.",
+   "rule": "Two cells share a digit.",
    "min_len": 2,
    "chips": 10,
    "mult": 2,
@@ -39,7 +39,7 @@
   {
    "id": "distinct",
    "name": "Distinct",
-   "rule": "Four or more tiles, all different digits (the classic Kakuro rule).",
+   "rule": "Four or more cells, all different digits (the classic Kakuro rule).",
    "min_len": 4,
    "chips": 25,
    "mult": 2,
@@ -51,7 +51,7 @@
   {
    "id": "parity",
    "name": "Parity",
-   "rule": "Three or more tiles, all even or all odd.",
+   "rule": "Three or more cells, all even or all odd.",
    "min_len": 3,
    "chips": 25,
    "mult": 3,
@@ -63,7 +63,7 @@
   {
    "id": "triple",
    "name": "Triple",
-   "rule": "Three tiles share a digit.",
+   "rule": "Three cells share a digit.",
    "min_len": 3,
    "chips": 30,
    "mult": 3,
@@ -75,7 +75,7 @@
   {
    "id": "sequence",
    "name": "Sequence",
-   "rule": "Three or more tiles that are consecutive values once sorted (3-5-4).",
+   "rule": "Three or more cells that are consecutive values once sorted (3-5-4).",
    "min_len": 3,
    "chips": 30,
    "mult": 4,
@@ -87,7 +87,7 @@
   {
    "id": "prime_set",
    "name": "Prime Set",
-   "rule": "Three or more tiles, every one prime (2, 3, 5, 7).",
+   "rule": "Three or more cells, every one prime (2, 3, 5, 7).",
    "min_len": 3,
    "chips": 35,
    "mult": 4,
@@ -111,7 +111,7 @@
   {
    "id": "progression",
    "name": "Progression",
-   "rule": "Three or more tiles in cell order with a constant step of 2 or more (1-3-5, 9-6-3).",
+   "rule": "Three or more cells in cell order with a constant step of 2 or more (1-3-5, 9-6-3).",
    "min_len": 3,
    "chips": 45,
    "mult": 4,
@@ -123,7 +123,7 @@
   {
    "id": "palindrome",
    "name": "Palindrome",
-   "rule": "Four or more tiles reading the same both ways, not all equal (8-1-1-8, 3-5-7-5-3).",
+   "rule": "Four or more cells reading the same both ways, not all equal (8-1-1-8, 3-5-7-5-3).",
    "min_len": 4,
    "chips": 50,
    "mult": 5,
@@ -135,7 +135,7 @@
   {
    "id": "quad",
    "name": "Quad",
-   "rule": "Four tiles share a digit.",
+   "rule": "Four cells share a digit.",
    "min_len": 4,
    "chips": 60,
    "mult": 7,
@@ -147,7 +147,7 @@
   {
    "id": "geometric",
    "name": "Geometric",
-   "rule": "Three or more tiles in cell order with a constant ratio of 2 or more (1-2-4, 9-3-1).",
+   "rule": "Three or more cells in cell order with a constant ratio of 2 or more (1-2-4, 9-3-1).",
    "min_len": 3,
    "chips": 70,
    "mult": 7,
@@ -159,7 +159,7 @@
   {
    "id": "quint",
    "name": "Quint",
-   "rule": "Five tiles share a digit. Secret until first played.",
+   "rule": "Five cells share a digit. Secret until first played.",
    "min_len": 5,
    "chips": 120,
    "mult": 12,
@@ -474,7 +474,7 @@
   {
    "id": "monotone",
    "name": "Monotone",
-   "effect": "+10 Mult if the line has a pure Form (one operator type, 3+ tiles).",
+   "effect": "+10 Mult if the line has a pure Form (one operator type, 3+ cells).",
    "rarity": "common",
    "cost": 4
   },
@@ -530,14 +530,14 @@
   {
    "id": "reserve",
    "name": "Reserve",
-   "effect": "+30 Chips for each discard remaining.",
+   "effect": "+30 Chips for each Rewrite remaining.",
    "rarity": "common",
    "cost": 5
   },
   {
    "id": "limit",
    "name": "Limit",
-   "effect": "+15 Mult when 0 discards remain.",
+   "effect": "+15 Mult when 0 Rewrites remain.",
    "rarity": "common",
    "cost": 5
   },
@@ -558,7 +558,7 @@
   {
    "id": "minimum",
    "name": "Minimum",
-   "effect": "Adds 2× the lowest digit held in hand to Mult.",
+   "effect": "Adds 2× the lowest pending digit to Mult.",
    "rarity": "common",
    "cost": 5
   },
@@ -572,21 +572,21 @@
   {
    "id": "prime_chip",
    "name": "Prime Chip",
-   "effect": "+30 Chips per scored prime tile.",
+   "effect": "+30 Chips per scored prime digit.",
    "rarity": "common",
    "cost": 4
   },
   {
    "id": "set_theory",
    "name": "Set Theory",
-   "effect": "+3 Mult for each Modifier owned.",
+   "effect": "+3 Mult for each Relic owned.",
    "rarity": "common",
    "cost": 4
   },
   {
    "id": "patience",
    "name": "Patience",
-   "effect": "Earn $2 per remaining discard if no discards were used this round.",
+   "effect": "Earn $2 per remaining Rewrite if no Rewrites were used this round.",
    "rarity": "common",
    "cost": 4
   },
@@ -600,14 +600,14 @@
   {
    "id": "even_function",
    "name": "Even Function",
-   "effect": "+4 Mult per scored even tile.",
+   "effect": "+4 Mult per scored even cell.",
    "rarity": "common",
    "cost": 4
   },
   {
    "id": "odd_function",
    "name": "Odd Function",
-   "effect": "+31 Chips per scored odd tile.",
+   "effect": "+31 Chips per scored odd cell.",
    "rarity": "common",
    "cost": 4
   },
@@ -635,7 +635,7 @@
   {
    "id": "composite_streak",
    "name": "Composite Streak",
-   "effect": "Gains +1 Mult per consecutive line with no prime tiles; resets on a prime.",
+   "effect": "Gains +1 Mult per consecutive line with no prime digits; resets on a prime.",
    "rarity": "common",
    "cost": 6
   },
@@ -663,28 +663,28 @@
   {
    "id": "adjacency",
    "name": "Adjacency",
-   "effect": "Every line tile already scores in OPERAND, so this instead scores tiles of submitted lines that touch the played line side-on.",
+   "effect": "Every line cell already scores in OPERAND, so this instead scores cells of submitted lines that touch the played line side-on.",
    "rarity": "common",
    "cost": 3
   },
   {
    "id": "remainder",
    "name": "Remainder",
-   "effect": "+2 Chips per tile remaining in the bag.",
+   "effect": "+2 Chips per empty cell left in the grid.",
    "rarity": "common",
    "cost": 5
   },
   {
    "id": "sieve",
    "name": "Sieve",
-   "effect": "Earn $5 when discarding 3+ prime tiles at once.",
+   "effect": "Earn $5 when you Rewrite a line that holds 3+ written primes.",
    "rarity": "common",
    "cost": 4
   },
   {
    "id": "gradient",
    "name": "Gradient",
-   "effect": "+1 Mult per line played, −1 per discard.",
+   "effect": "+1 Mult per line submitted, −1 per Rewrite.",
    "rarity": "common",
    "cost": 4
   },
@@ -726,28 +726,28 @@
   {
    "id": "population",
    "name": "Population",
-   "effect": "Create 2 Common Modifiers when a blind starts (if room).",
+   "effect": "Create 2 Common Relics when a Challenge starts (if room).",
    "rarity": "common",
    "cost": 6
   },
   {
    "id": "first_prime",
    "name": "First Prime",
-   "effect": "First scored prime tile gives ×2 Mult.",
+   "effect": "First scored prime digit gives ×2 Mult.",
    "rarity": "common",
    "cost": 5
   },
   {
    "id": "held_primes",
-   "name": "Held Primes",
-   "effect": "Each prime held in hand: 1 in 2 chance of $1.",
+   "name": "Pending Primes",
+   "effect": "Each pending prime digit: 1 in 2 chance of $1.",
    "rarity": "common",
    "cost": 6
   },
   {
    "id": "rebate",
    "name": "Rebate",
-   "effect": "Earn $5 per discarded tile of [digit]; digit changes each round.",
+   "effect": "Earn $5 per Rewrite of a line holding a written [digit]; digit changes each round.",
    "rarity": "common",
    "cost": 4
   },
@@ -768,14 +768,14 @@
   {
    "id": "capacity",
    "name": "Capacity",
-   "effect": "+1 hand size.",
+   "effect": "+1 special cell in every grid.",
    "rarity": "common",
    "cost": 4
   },
   {
    "id": "scratchpad",
    "name": "Scratchpad",
-   "effect": "+1 discard per round.",
+   "effect": "+1 Rewrite per round.",
    "rarity": "common",
    "cost": 4
   },
@@ -803,70 +803,70 @@
   {
    "id": "prime_mult",
    "name": "Prime Mult",
-   "effect": "+5 Mult per scored prime tile.",
+   "effect": "+5 Mult per scored prime digit.",
    "rarity": "common",
    "cost": 4
   },
   {
    "id": "gilt_edge",
    "name": "Gilt Edge",
-   "effect": "Scored Gilded tiles give $4.",
+   "effect": "Scored Gilded cells give $4.",
    "rarity": "common",
    "cost": 5
   },
   {
    "id": "valuation",
    "name": "Valuation",
-   "effect": "+Mult equal to the total sell value of other Modifiers.",
+   "effect": "+Mult equal to the total sell value of other Relics.",
    "rarity": "common",
    "cost": 4
   },
   {
    "id": "leading_digit",
    "name": "Leading Digit",
-   "effect": "Retrigger the first tile of the line (reading order) 2 times.",
+   "effect": "Retrigger the first cell of the line (reading order) 2 times.",
    "rarity": "common",
    "cost": 4
   },
   {
    "id": "eight_held",
-   "name": "Eight Held",
-   "effect": "+13 Mult per 8 held in hand.",
+   "name": "Eight Pending",
+   "effect": "+13 Mult per pending 8.",
    "rarity": "common",
    "cost": 5
   },
   {
    "id": "null_set",
    "name": "Null Set",
-   "effect": "×1 Mult per empty Modifier slot (counts itself).",
+   "effect": "×1 Mult per empty Relic slot (counts itself).",
    "rarity": "uncommon",
    "cost": 8
   },
   {
    "id": "tolerance_mod",
    "name": "Tolerance",
-   "effect": "Pure Forms allow one off-type operator; Sequences allow one tile out of run.",
+   "effect": "Pure Forms allow one off-type operator; Sequences allow one cell out of run.",
    "rarity": "uncommon",
    "cost": 7
   },
   {
    "id": "echo",
    "name": "Echo",
-   "effect": "Retrigger all held-in-hand effects.",
+   "effect": "Retrigger every pending-digit effect.",
    "rarity": "uncommon",
    "cost": 5
   },
   {
    "id": "absorption",
    "name": "Absorption",
-   "effect": "When a blind starts, destroy the Modifier to the right and gain Mult equal to 2× its sell value.",
+   "effect": "When a Challenge starts, destroy the Relic to the right and gain Mult equal to 2× its sell value.",
    "rarity": "uncommon",
    "cost": 6
   },
   {
    "id": "zero_generator",
    "name": "Zero Generator",
-   "effect": "Add a Zero tile to the bag when a blind starts.",
+   "effect": "When a Challenge starts, one random cell becomes a Zero cell.",
    "rarity": "uncommon",
    "cost": 6
   },
@@ -880,7 +880,7 @@
   {
    "id": "final_term",
    "name": "Final Term",
-   "effect": "Retrigger all tiles on the last Play of the round.",
+   "effect": "Retrigger every cell on the last Play of the round.",
    "rarity": "uncommon",
    "cost": 5
   },
@@ -894,7 +894,7 @@
   {
    "id": "alloy",
    "name": "Alloy",
-   "effect": "×0.2 Mult per Iron tile in the full bag.",
+   "effect": "×0.2 Mult per Iron cell in the grid.",
    "rarity": "uncommon",
    "cost": 7
   },
@@ -908,7 +908,7 @@
   {
    "id": "pseudoprime",
    "name": "Pseudoprime",
-   "effect": "All tiles count as prime.",
+   "effect": "All cells count as prime.",
    "rarity": "uncommon",
    "cost": 5
   },
@@ -922,21 +922,21 @@
   {
    "id": "trade_off",
    "name": "Trade-off",
-   "effect": "When a blind starts: +3 Plays, lose all discards.",
+   "effect": "When a Challenge starts: +3 Plays, lose all Rewrites.",
    "rarity": "uncommon",
    "cost": 6
   },
   {
    "id": "chalkboard",
    "name": "Chalkboard",
-   "effect": "×3 Mult if every tile held in hand is even.",
+   "effect": "×3 Mult if every pending digit is even (needs at least one).",
    "rarity": "uncommon",
    "cost": 6
   },
   {
    "id": "perfect_number",
    "name": "Perfect Number",
-   "effect": "If the first Play of the round places a single 6 from hand, destroy it and create an Anomaly.",
+   "effect": "If the first line of the round needs exactly one written digit and it is a 6, create an Anomaly.",
    "rarity": "uncommon",
    "cost": 6
   },
@@ -950,7 +950,7 @@
   {
    "id": "increment",
    "name": "Increment",
-   "effect": "Every scored tile permanently gains +5 Chips.",
+   "effect": "Gains +5 Chips per cell scored (permanent).",
    "rarity": "uncommon",
    "cost": 5
   },
@@ -964,7 +964,7 @@
   {
    "id": "divergence",
    "name": "Divergence",
-   "effect": "When a Small or Big blind starts, gain ×0.5 Mult and destroy a random other Modifier.",
+   "effect": "When a Small or Big Challenge starts, gain ×0.5 Mult and destroy a random other Relic.",
    "rarity": "uncommon",
    "cost": 7
   },
@@ -985,14 +985,14 @@
   {
    "id": "replication",
    "name": "Replication",
-   "effect": "Gains ×0.25 Mult per tile added to the bag.",
+   "effect": "Gains ×0.25 Mult per special cell added to a grid.",
    "rarity": "uncommon",
    "cost": 7
   },
   {
    "id": "nines",
    "name": "Nines",
-   "effect": "Earn $1 per 9 in the full bag at end of round.",
+   "effect": "Earn $1 per 9 locked into the grid at end of round.",
    "rarity": "uncommon",
    "cost": 7
   },
@@ -1006,7 +1006,7 @@
   {
    "id": "gilding",
    "name": "Gilding",
-   "effect": "Scored primes become Gilded.",
+   "effect": "Scored prime digits make their cells Gilded.",
    "rarity": "uncommon",
    "cost": 7
   },
@@ -1020,21 +1020,21 @@
   {
    "id": "appreciation",
    "name": "Appreciation",
-   "effect": "Each round, +$1 sell value to every Modifier and consumable.",
+   "effect": "Each round, +$1 sell value to every Relic and consumable.",
    "rarity": "uncommon",
    "cost": 6
   },
   {
    "id": "shrinking_bound",
    "name": "Shrinking Bound",
-   "effect": "+5 hand size; −1 each round.",
+   "effect": "+5 Rewrites; −1 each round.",
    "rarity": "uncommon",
    "cost": 6
   },
   {
    "id": "deficit",
    "name": "Deficit",
-   "effect": "+4 Mult per tile below the starting bag size.",
+   "effect": "+4 Mult per digit your Rule Variant forbids.",
    "rarity": "uncommon",
    "cost": 6
   },
@@ -1048,20 +1048,20 @@
   {
    "id": "zero_sum",
    "name": "Zero Sum",
-   "effect": "+25 Chips per Zero tile in the bag.",
+   "effect": "+25 Chips per Zero cell in the grid.",
    "rarity": "uncommon",
    "cost": 6
   },
   {
    "id": "law_large_numbers",
    "name": "Law of Large Numbers",
-   "effect": "Gains ×0.25 Mult each time a Probable tile triggers.",
+   "effect": "Gains ×0.25 Mult each time a Probable cell triggers.",
    "rarity": "uncommon",
    "cost": 6
   },
   {
    "id": "capital",
-   "name": "Capital",
+   "name": "Capital Rules",
    "effect": "+2 Chips per $1 held.",
    "rarity": "uncommon",
    "cost": 6
@@ -1076,7 +1076,7 @@
   {
    "id": "exchange",
    "name": "Exchange",
-   "effect": "If the first discard of the round is 1 tile, destroy it and earn $3.",
+   "effect": "If the first Rewrite of the round is on a 2-cell line, earn $3.",
    "rarity": "uncommon",
    "cost": 6
   },
@@ -1097,21 +1097,21 @@
   {
    "id": "diminishing_returns",
    "name": "Diminishing Returns",
-   "effect": "×2 Mult; loses ×0.01 per tile discarded.",
+   "effect": "×2 Mult; loses ×0.01 per digit erased.",
    "rarity": "uncommon",
    "cost": 6
   },
   {
    "id": "fizz",
    "name": "Fizz",
-   "effect": "Retrigger all tiles for the next 10 lines, then expires.",
+   "effect": "Retrigger all cells for the next 10 lines, then expires.",
    "rarity": "uncommon",
    "cost": 6
   },
   {
    "id": "residue_class",
    "name": "Residue Class",
-   "effect": "Gains +3 Chips per discarded tile ≡ k (mod 3); k changes each round.",
+   "effect": "Gains +3 Chips per Rewrite whose new target ≡ k (mod 3); k changes each round.",
    "rarity": "uncommon",
    "cost": 6
   },
@@ -1132,21 +1132,21 @@
   {
    "id": "prime_echo",
    "name": "Prime Echo",
-   "effect": "Retrigger each scored prime tile.",
+   "effect": "Retrigger each scored prime digit.",
    "rarity": "uncommon",
    "cost": 6
   },
   {
    "id": "breadth",
    "name": "Breadth",
-   "effect": "+2 hand size, −1 Play.",
+   "effect": "+2 Rewrites, −1 Play.",
    "rarity": "uncommon",
    "cost": 6
   },
   {
    "id": "proof_certificate",
    "name": "Proof Certificate",
-   "effect": "At round start, add a random Marked tile to the hand (and bag).",
+   "effect": "At round start, one random cell gains a random Mark.",
    "rarity": "uncommon",
    "cost": 6
   },
@@ -1160,7 +1160,7 @@
   {
    "id": "retrospect",
    "name": "Retrospect",
-   "effect": "×0.25 Mult per blind skipped this run.",
+   "effect": "×0.25 Mult per Challenge skipped this run.",
    "rarity": "uncommon",
    "cost": 6
   },
@@ -1195,14 +1195,14 @@
   {
    "id": "shard_count",
    "name": "Shard Count",
-   "effect": "Gains ×0.75 Mult per Crystal tile shattered.",
+   "effect": "Gains ×0.75 Mult per Crystal cell shattered.",
    "rarity": "uncommon",
    "cost": 6
   },
   {
    "id": "duplicate_mod",
    "name": "Duplicate",
-   "effect": "Modifiers, Tools and Planets can appear more than once.",
+   "effect": "Relics, Tools and Upgrades can appear more than once.",
    "rarity": "uncommon",
    "cost": 5
   },
@@ -1216,7 +1216,7 @@
   {
    "id": "draft_paper",
    "name": "Draft Paper",
-   "effect": "+3 discards, −1 hand size.",
+   "effect": "+3 Rewrites, −1 Relic slot.",
    "rarity": "uncommon",
    "cost": 7
   },
@@ -1258,7 +1258,7 @@
   {
    "id": "toolsmith",
    "name": "Toolsmith",
-   "effect": "Create a Tool when a blind starts.",
+   "effect": "Create a Tool when a Challenge starts.",
    "rarity": "uncommon",
    "cost": 6
   },
@@ -1279,14 +1279,14 @@
   {
    "id": "absorb_coating",
    "name": "Absorb Coating",
-   "effect": "Gains ×0.1 Mult per Coated tile scored, then strips the coating.",
+   "effect": "Gains ×0.1 Mult per Coated cell scored, then strips the coating.",
    "rarity": "uncommon",
    "cost": 7
   },
   {
    "id": "replicator",
    "name": "Replicator",
-   "effect": "If the first Play of the round places exactly 1 tile from hand (the rest junctions), add a permanent copy of it to the bag.",
+   "effect": "If the first line of the round needs exactly 1 written digit (the rest junctions), every later grid gets an Echo Mark cell.",
    "rarity": "rare",
    "cost": 8
   },
@@ -1299,8 +1299,8 @@
   },
   {
    "id": "nine_held",
-   "name": "Nine Held",
-   "effect": "Each 9 held in hand gives ×1.5 Mult.",
+   "name": "Nine Pending",
+   "effect": "Each pending 9 gives ×1.5 Mult.",
    "rarity": "rare",
    "cost": 8
   },
@@ -1314,7 +1314,7 @@
   {
    "id": "collection",
    "name": "Collection",
-   "effect": "Each Uncommon Modifier gives ×1.5 Mult.",
+   "effect": "Each Uncommon Relic gives ×1.5 Mult.",
    "rarity": "rare",
    "cost": 8
   },
@@ -1335,7 +1335,7 @@
   {
    "id": "composition",
    "name": "Composition (f∘g)",
-   "effect": "Copies the ability of the Modifier to its right.",
+   "effect": "Copies the ability of the Relic to its right.",
    "rarity": "rare",
    "cost": 10
   },
@@ -1348,8 +1348,8 @@
   },
   {
    "id": "seventh",
-   "name": "Seventh Discard",
-   "effect": "Gains ×0.5 Mult per 7 discarded this round; resets each round.",
+   "name": "Seventh Erasure",
+   "effect": "Gains ×0.5 Mult per 7 erased this round; resets each round.",
    "rarity": "rare",
    "cost": 8
   },
@@ -1391,42 +1391,42 @@
   {
    "id": "leverage",
    "name": "Leverage",
-   "effect": "+250 Chips, −2 hand size.",
+   "effect": "+250 Chips, −2 Rewrites.",
    "rarity": "rare",
    "cost": 7
   },
   {
    "id": "invariant",
    "name": "Invariant",
-   "effect": "After 2 rounds, sell to duplicate a random Modifier.",
+   "effect": "After 2 rounds, sell to duplicate a random Relic.",
    "rarity": "rare",
    "cost": 8
   },
   {
    "id": "recursion",
    "name": "Recursion",
-   "effect": "Copies the ability of the leftmost Modifier.",
+   "effect": "Copies the ability of the leftmost Relic.",
    "rarity": "rare",
    "cost": 10
   },
   {
    "id": "qualification",
    "name": "Qualification",
-   "effect": "×3 Mult if 12+ tiles in the bag are Coated (scaled for a 36-tile bag).",
+   "effect": "×3 Mult if the grid has 4+ special cells.",
    "rarity": "rare",
    "cost": 7
   },
   {
    "id": "contradiction",
    "name": "Proof by Contradiction",
-   "effect": "Level up the Pattern formed by the first discard each round.",
+   "effect": "The first Rewrite each round levels up the Pattern of the digits written in that line.",
    "rarity": "rare",
    "cost": 8
   },
   {
    "id": "eratosthenes",
    "name": "Eratosthenes",
-   "effect": "Gains ×1 Mult each time a prime tile is destroyed.",
+   "effect": "Gains ×1 Mult each time a prime digit is erased.",
    "rarity": "legendary",
    "cost": 20
   },
@@ -1440,7 +1440,7 @@
   {
    "id": "euler",
    "name": "Euler",
-   "effect": "Gains ×1 Mult every 23 tiles discarded.",
+   "effect": "Gains ×1 Mult every 23 digits erased.",
    "rarity": "legendary",
    "cost": 20
   },
@@ -1496,21 +1496,21 @@
   {
    "id": "prime_hunter",
    "name": "Prime Hunter",
-   "effect": "×1.5 Mult if every tile is prime.",
+   "effect": "×1.5 Mult if every cell is prime.",
    "rarity": "uncommon",
    "cost": 6
   },
   {
    "id": "cross_product",
    "name": "Cross Product",
-   "effect": "×1.25 Mult per junction tile in the line.",
+   "effect": "×1.25 Mult per junction cell in the line.",
    "rarity": "rare",
    "cost": 8
   },
   {
    "id": "exact_change",
    "name": "Exact Change",
-   "effect": "Earn $1 per junction tile in the line.",
+   "effect": "Earn $1 per junction cell in the line.",
    "rarity": "common",
    "cost": 4
   },
@@ -1649,13 +1649,13 @@
   {
    "id": "parallax",
    "name": "Parallax",
-   "effect": "Orbit packs always include the Planet for your most played Pattern.",
+   "effect": "Orbit packs always include the Upgrade for your most played Pattern.",
    "requires": "—"
   },
   {
    "id": "celestial_mechanics",
    "name": "Celestial Mechanics",
-   "effect": "Each Planet or Moon held gives ×1.5 Mult to lines of its hand.",
+   "effect": "Each unused Upgrade you keep gives ×1.5 Mult to lines of its Pattern or Form.",
    "requires": "Parallax"
   },
   {
@@ -1673,13 +1673,13 @@
   {
    "id": "scrap_paper",
    "name": "Scrap Paper",
-   "effect": "+1 discard per round.",
+   "effect": "+1 Rewrite per round.",
    "requires": "—"
   },
   {
    "id": "recycling",
    "name": "Recycling Lemma",
-   "effect": "+1 more discard per round.",
+   "effect": "+1 more Rewrite per round.",
    "requires": "Scrap Paper"
   },
   {
@@ -1727,7 +1727,7 @@
   {
    "id": "power_set",
    "name": "Power Set",
-   "effect": "+1 Modifier slot.",
+   "effect": "+1 Relic slot.",
    "requires": "Empty Set"
   },
   {
@@ -1739,7 +1739,7 @@
   {
    "id": "coated_market",
    "name": "Coated Market",
-   "effect": "Shop tiles may carry Coatings, Finishes and Marks.",
+   "effect": "Shop cells may carry Coatings, Finishes and Marks.",
    "requires": "Tile Market"
   },
   {
@@ -1751,7 +1751,7 @@
   {
    "id": "deep_regression",
    "name": "Deep Regression",
-   "effect": "−1 Ante, −1 discard per round.",
+   "effect": "−1 Ante, −1 Rewrite per round.",
    "requires": "Regression"
   },
   {
@@ -1769,13 +1769,13 @@
   {
    "id": "working_memory",
    "name": "Working Memory",
-   "effect": "+1 hand size.",
+   "effect": "+1 special cell in every grid.",
    "requires": "—"
   },
   {
    "id": "extended_memory",
    "name": "Extended Memory",
-   "effect": "+1 more hand size.",
+   "effect": "+1 more special cell in every grid.",
    "requires": "Working Memory"
   },
   {
@@ -1813,7 +1813,7 @@
   {
    "id": "probability",
    "name": "Probability",
-   "effect": "Up to 2 tiles gain the Probable coating.",
+   "effect": "Up to 2 cells gain the Probable coating.",
    "extra": ""
   },
   {
@@ -1825,7 +1825,7 @@
   {
    "id": "charge",
    "name": "Charge",
-   "effect": "Up to 2 tiles gain the Charged coating.",
+   "effect": "Up to 2 cells gain the Charged coating.",
    "extra": ""
   },
   {
@@ -1837,25 +1837,25 @@
   {
    "id": "weight",
    "name": "Weight",
-   "effect": "Up to 2 tiles gain the Weighted coating.",
+   "effect": "Up to 2 cells gain the Weighted coating.",
    "extra": ""
   },
   {
    "id": "variable",
    "name": "Variable",
-   "effect": "1 tile becomes a Variable (choose its digit when placed).",
+   "effect": "1 cell becomes Variable (its digit counts as every digit for Patterns).",
    "extra": ""
   },
   {
    "id": "iron",
    "name": "Iron",
-   "effect": "1 tile gains the Iron coating.",
+   "effect": "1 cell gains the Iron coating.",
    "extra": ""
   },
   {
    "id": "crystal",
    "name": "Crystal",
-   "effect": "1 tile gains the Crystal coating.",
+   "effect": "1 cell gains the Crystal coating.",
    "extra": ""
   },
   {
@@ -1867,73 +1867,73 @@
   {
    "id": "coin_flip",
    "name": "Coin Flip",
-   "effect": "1 in 4 chance to add a random Finish to a random Modifier.",
+   "effect": "1 in 4 chance to add a random Finish to a random Relic.",
    "extra": ""
   },
   {
    "id": "increment_tool",
    "name": "Increment",
-   "effect": "Up to 2 tiles gain +1 (9 wraps to 1).",
+   "effect": "Up to 2 written digits gain +1 (9 wraps to 1).",
    "extra": ""
   },
   {
    "id": "erase",
    "name": "Erase",
-   "effect": "Destroy up to 2 tiles.",
+   "effect": "Unlock up to 2 locked digits so they can be written again; their lines stay scored.",
    "extra": ""
   },
   {
    "id": "copy",
    "name": "Copy",
-   "effect": "Select 2 tiles: the left becomes a copy of the right.",
+   "effect": "Choose 2 cells: the first takes the special property of the second.",
    "extra": ""
   },
   {
    "id": "liquidate",
    "name": "Liquidate",
-   "effect": "Gain the total sell value of your Modifiers (max $50).",
+   "effect": "Gain the total sell value of your Relics (max $50).",
    "extra": ""
   },
   {
    "id": "gild",
    "name": "Gild",
-   "effect": "1 tile gains the Gilded coating.",
+   "effect": "1 cell gains the Gilded coating.",
    "extra": ""
   },
   {
    "id": "nullify",
    "name": "Nullify",
-   "effect": "1 tile becomes a Zero tile.",
+   "effect": "1 cell becomes a Zero cell.",
    "extra": ""
   },
   {
    "id": "double",
    "name": "Double",
-   "effect": "Up to 2 tiles of value 1–4 are doubled.",
+   "effect": "Up to 2 written digits of 1–4 are doubled.",
    "extra": ""
   },
   {
    "id": "halve",
    "name": "Halve",
-   "effect": "Up to 2 even tiles are halved.",
+   "effect": "Up to 2 written even digits are halved.",
    "extra": ""
   },
   {
    "id": "complement",
    "name": "Complement",
-   "effect": "Up to 3 tiles become 10 − n.",
+   "effect": "Up to 3 written digits become 10 − n.",
    "extra": ""
   },
   {
    "id": "decrement",
    "name": "Decrement",
-   "effect": "Up to 2 tiles −1 (1 wraps to 9).",
+   "effect": "Up to 2 written digits −1 (1 wraps to 9).",
    "extra": ""
   },
   {
    "id": "construct",
    "name": "Construct",
-   "effect": "Create a random Modifier (needs room).",
+   "effect": "Create a random Relic (needs room).",
    "extra": ""
   },
   {
@@ -1951,7 +1951,7 @@
   {
    "id": "lift",
    "name": "Lift",
-   "effect": "Remove one placed tile from the grid and return it to your hand. Its scored line stays scored.",
+   "effect": "Unlock one locked digit so it can be changed. Its scored line stays scored.",
    "extra": ""
   },
   {
@@ -1971,103 +1971,103 @@
   {
    "id": "prime_spawn",
    "name": "Prime Spawn",
-   "effect": "Destroy 1 random tile in hand; add 3 random Coated primes.",
+   "effect": "Erase 1 random pending digit; 3 random empty cells gain a random Coating.",
    "extra": ""
   },
   {
    "id": "unity",
    "name": "Unity",
-   "effect": "Destroy 1 random tile in hand; add 2 Coated 1s.",
+   "effect": "Erase 1 random pending digit; 2 random empty cells gain a Coating and an Echo Mark.",
    "extra": ""
   },
   {
    "id": "composites",
    "name": "Composites",
-   "effect": "Destroy 1 random tile in hand; add 4 Coated composites (4, 6, 8, 9).",
+   "effect": "Erase 1 random pending digit; 4 random empty cells gain a random Coating.",
    "extra": ""
   },
   {
    "id": "gold_mark",
    "name": "Gold Mark",
-   "effect": "Add a Gold Mark to 1 tile.",
+   "effect": "Add a Gold Mark to 1 cell.",
    "extra": ""
   },
   {
    "id": "finish",
    "name": "Finish",
-   "effect": "Add Etched, Prismatic or Fractal to 1 tile.",
+   "effect": "Add Etched, Prismatic or Fractal to 1 cell.",
    "extra": ""
   },
   {
    "id": "ruin",
    "name": "Ruin",
-   "effect": "Create a Rare Modifier; money becomes $0.",
+   "effect": "Create a Rare Relic; money becomes $0.",
    "extra": ""
   },
   {
    "id": "mirror_field",
    "name": "Mirror Field",
-   "effect": "Every tile in hand becomes its complement (10 − n); 5 stays 5.",
+   "effect": "Every pending digit becomes its complement (10 − n); 5 stays 5.",
    "extra": ""
   },
   {
    "id": "monad",
    "name": "Monad",
-   "effect": "Every tile in hand becomes one random digit; −1 hand size.",
+   "effect": "Every pending digit becomes one random digit; −1 Rewrite per round.",
    "extra": ""
   },
   {
    "id": "negation",
    "name": "Negation",
-   "effect": "Add Inverse to a random Modifier; −1 hand size (stacks).",
+   "effect": "Add Inverse to a random Relic; −1 Rewrite per round (stacks).",
    "extra": ""
   },
   {
    "id": "annihilate",
    "name": "Annihilate",
-   "effect": "Destroy 5 random tiles in hand; gain $20.",
+   "effect": "Erase every pending digit and lose 1 Play this round; gain $20.",
    "extra": ""
   },
   {
    "id": "clone",
    "name": "Clone",
-   "effect": "Copy a random Modifier; destroy all others.",
+   "effect": "Copy a random Relic; destroy all others.",
    "extra": ""
   },
   {
    "id": "echo_mark",
    "name": "Echo Mark",
-   "effect": "Add an Echo Mark to 1 tile.",
+   "effect": "Add an Echo Mark to 1 cell.",
    "extra": ""
   },
   {
    "id": "fractalize",
    "name": "Fractalize",
-   "effect": "Add Fractal to a random Modifier; destroy all others.",
+   "effect": "Add Fractal to a random Relic; destroy all others.",
    "extra": ""
   },
   {
    "id": "orbit_mark",
    "name": "Orbit Mark",
-   "effect": "Add an Orbit Mark to 1 tile.",
+   "effect": "Add an Orbit Mark to 1 cell.",
    "extra": ""
   },
   {
    "id": "insight_mark",
    "name": "Insight Mark",
-   "effect": "Add an Insight Mark to 1 tile.",
+   "effect": "Add an Insight Mark to 1 cell.",
    "extra": ""
   },
   {
    "id": "duplicate",
    "name": "Duplicate",
-   "effect": "Create 2 copies of 1 tile.",
+   "effect": "Copy the special property of 1 cell onto 2 other cells.",
    "extra": ""
   },
   {
    "id": "genius",
    "name": "Genius",
-   "effect": "Create a Legendary Modifier.",
+   "effect": "Create a Legendary Relic.",
    "extra": ""
   },
   {
@@ -2086,121 +2086,121 @@
  "bags": [
   {
    "id": "draft",
-   "name": "Draft Bag",
-   "effect": "+1 discard every round.",
+   "name": "Standard Rules",
+   "effect": "+1 Rewrite every Challenge.",
    "extra": ""
   },
   {
    "id": "proof",
-   "name": "Proof Bag",
-   "effect": "+1 Play every round.",
+   "name": "Proof Rules",
+   "effect": "+1 Play every Challenge.",
    "extra": ""
   },
   {
    "id": "capital",
-   "name": "Capital Bag",
+   "name": "Capital Rules",
    "effect": "Start with an extra $10.",
    "extra": ""
   },
   {
    "id": "efficiency",
-   "name": "Efficiency Bag",
-   "effect": "End of round pays $2 per unused Play and $1 per unused discard; no interest.",
+   "name": "Efficiency Rules",
+   "effect": "End of round pays $2 per unused Play and $1 per unused Rewrite; no interest.",
    "extra": ""
   },
   {
    "id": "abstract",
-   "name": "Abstract Bag",
-   "effect": "+1 Modifier slot, −1 Play.",
+   "name": "Abstract Rules",
+   "effect": "+1 Relic slot, −1 Play.",
    "extra": ""
   },
   {
    "id": "toolkit",
-   "name": "Toolkit Bag",
+   "name": "Toolkit Rules",
    "effect": "Start with Extra Memory and 2 Recall tools.",
    "extra": ""
   },
   {
    "id": "orbital",
-   "name": "Orbital Bag",
+   "name": "Orbital Rules",
    "effect": "Start with Parallax; −1 consumable slot.",
    "extra": ""
   },
   {
    "id": "anomalous",
-   "name": "Anomalous Bag",
+   "name": "Anomalous Rules",
    "effect": "Anomalies can appear in the shop; start with Fractalize.",
    "extra": ""
   },
   {
    "id": "composite",
-   "name": "Composite Bag",
-   "effect": "No prime tiles: 1, 4, 6, 8, 9 ×5 (25 tiles).",
+   "name": "Composite Rules",
+   "effect": "No primes: only 1, 4, 6, 8 and 9 can be written.",
    "extra": ""
   },
   {
    "id": "binary",
-   "name": "Binary Bag",
-   "effect": "Only powers of two: 1, 2, 4, 8 ×9 (36 tiles).",
+   "name": "Binary Rules",
+   "effect": "Only powers of two: 1, 2, 4 and 8 can be written.",
    "extra": ""
   },
   {
    "id": "merchant",
-   "name": "Merchant Bag",
+   "name": "Merchant Rules",
    "effect": "Start with Tool Supply, Star Catalog and Pigeonhole Principle.",
    "extra": ""
   },
   {
    "id": "wide",
-   "name": "Wide Bag",
-   "effect": "+2 hand size, −1 Modifier slot.",
+   "name": "Wide Rules",
+   "effect": "+2 Rewrites, −1 Relic slot.",
    "extra": ""
   },
   {
    "id": "stereo",
-   "name": "Stereo Bag",
+   "name": "Stereo Rules",
    "effect": "Gain a Double Lemma after each Boss.",
    "extra": ""
   },
   {
    "id": "equilibrium",
-   "name": "Equilibrium Bag",
+   "name": "Equilibrium Rules",
    "effect": "Before the final multiply, Chips and Mult both become their mean; requirements ×2.",
    "extra": ""
   },
   {
    "id": "random",
-   "name": "Random Bag",
-   "effect": "All 36 tiles have random digits.",
+   "name": "Random Rules",
+   "effect": "Each Challenge allows 6 random digits.",
    "extra": ""
   },
   {
    "id": "addition",
-   "name": "Addition Bag",
+   "name": "Addition Rules",
    "effect": "Sum starts at level 3. + operators give +1 Mult each.",
    "extra": ""
   },
   {
    "id": "multiplication",
-   "name": "Multiplication Bag",
+   "name": "Multiplication Rules",
    "effect": "Product starts at level 3. ÷ is unavailable all run.",
    "extra": ""
   },
   {
    "id": "chaos",
-   "name": "Chaos Bag",
-   "effect": "Each round, one random rule mutator from the Boss pool is active alongside the normal blind.",
+   "name": "Chaos Rules",
+   "effect": "Each Challenge, one random Boss rule is active alongside the normal Challenge.",
    "extra": ""
   },
   {
    "id": "repetition",
-   "name": "Repetition Bag",
-   "effect": "Pair, Triple and Quad start at level 2; bag is 1, 3, 5, 7, 9 ×7 (35 tiles).",
+   "name": "Repetition Rules",
+   "effect": "Pair, Triple and Quad start at level 2; only odd digits (1, 3, 5, 7, 9) can be written.",
    "extra": ""
   },
   {
    "id": "purist",
-   "name": "Purist Bag",
+   "name": "Purist Rules",
    "effect": "Distinct gives ×2 Mult; any line with a repeated digit scores ×0.5.",
    "extra": ""
   }
@@ -2209,7 +2209,7 @@
   {
    "id": "eraser",
    "name": "The Eraser",
-   "effect": "After each Play, 2 random tiles in hand are discarded.",
+   "effect": "After each submitted line, 2 random unplayed lines get new targets.",
    "difficulty": 3,
    "mult": 2,
    "min_ante": 1,
@@ -2227,7 +2227,7 @@
   {
    "id": "fog",
    "name": "The Fog",
-   "effect": "The opening hand is drawn face down.",
+   "effect": "Targets stay hidden until a digit is written in their line.",
    "difficulty": 2,
    "mult": 2,
    "min_ante": 2,
@@ -2245,7 +2245,7 @@
   {
    "id": "veil",
    "name": "The Veil",
-   "effect": "1 in 7 tiles are drawn face down.",
+   "effect": "1 in 7 targets stay hidden until their line is full.",
    "difficulty": 2,
    "mult": 2,
    "min_ante": 2,
@@ -2272,7 +2272,7 @@
   {
    "id": "murk",
    "name": "The Murk",
-   "effect": "Tiles drawn after each Play arrive face down.",
+   "effect": "After each submitted line, the targets of the lines crossing it are hidden.",
    "difficulty": 2,
    "mult": 2,
    "min_ante": 2,
@@ -2281,7 +2281,7 @@
   {
    "id": "long_line",
    "name": "The Long Line",
-   "effect": "Each Play must place at least 3 tiles from hand (junctions do not count).",
+   "effect": "Each submitted line needs at least 3 newly written digits (locked junctions do not count).",
    "difficulty": 3,
    "mult": 2,
    "min_ante": 1,
@@ -2299,7 +2299,7 @@
   {
    "id": "drought",
    "name": "The Drought",
-   "effect": "Start the round with 0 discards.",
+   "effect": "No Rewrites this Challenge.",
    "difficulty": 2,
    "mult": 2,
    "min_ante": 2,
@@ -2317,7 +2317,7 @@
   {
    "id": "shackle",
    "name": "The Shackle",
-   "effect": "−1 hand size.",
+   "effect": "One random allowed digit cannot be written this Challenge.",
    "difficulty": 2,
    "mult": 2,
    "min_ante": 1,
@@ -2344,7 +2344,7 @@
   {
    "id": "sieve_boss",
    "name": "The Sieve",
-   "effect": "Prime tiles score nothing.",
+   "effect": "Prime cells score nothing.",
    "difficulty": 3,
    "mult": 2,
    "min_ante": 4,
@@ -2353,7 +2353,7 @@
   {
    "id": "recurrence_boss",
    "name": "The Recurrence",
-   "effect": "After each Play or discard, draw exactly 3 tiles.",
+   "effect": "After each submitted line, every pending digit is erased.",
    "difficulty": 2,
    "mult": 2,
    "min_ante": 5,
@@ -2389,7 +2389,7 @@
   {
    "id": "toll",
    "name": "The Toll",
-   "effect": "Lose $1 per tile placed from hand.",
+   "effect": "Lose $1 per digit written into a submitted line.",
    "difficulty": 2,
    "mult": 2,
    "min_ante": 3,
@@ -2398,7 +2398,7 @@
   {
    "id": "halving_boss",
    "name": "The Halving",
-   "effect": "Base Chips and Mult of every hand are halved.",
+   "effect": "Base Chips and Mult of every line are halved.",
    "difficulty": 3,
    "mult": 2,
    "min_ante": 2,
@@ -2407,7 +2407,7 @@
   {
    "id": "mask",
    "name": "The Mask",
-   "effect": "Prime tiles are drawn face down.",
+   "effect": "Locked prime digits are hidden as \"?\".",
    "difficulty": 2,
    "mult": 2,
    "min_ante": 2,
@@ -2416,7 +2416,7 @@
   {
    "id": "permutation",
    "name": "The Permutation",
-   "effect": "Modifiers are flipped face down and shuffled.",
+   "effect": "Relics are hidden and shuffled.",
    "difficulty": 4,
    "mult": 2,
    "min_ante": 10,
@@ -2425,7 +2425,7 @@
   {
    "id": "sacrifice",
    "name": "The Sacrifice",
-   "effect": "Tiles score nothing until you sell a Modifier.",
+   "effect": "Tiles score nothing until you sell a Relic.",
    "difficulty": 4,
    "mult": 2,
    "min_ante": 10,
@@ -2443,7 +2443,7 @@
   {
    "id": "null_function",
    "name": "The Null Function",
-   "effect": "One random Modifier is disabled for each Play.",
+   "effect": "One random Relic is disabled for each Play.",
    "difficulty": 4,
    "mult": 2,
    "min_ante": 10,
@@ -2452,7 +2452,7 @@
   {
    "id": "fixed_point",
    "name": "The Fixed Point",
-   "effect": "One tile is pinned: every Play must place it.",
+   "effect": "One cell is pinned: every Play must place it.",
    "difficulty": 4,
    "mult": 2,
    "min_ante": 10,
@@ -2524,7 +2524,7 @@
   {
    "id": "ordinal",
    "name": "The Ordinal",
-   "effect": "Tiles in a line must increase in reading order.",
+   "effect": "Digits in a line must increase in reading order.",
    "difficulty": 4,
    "mult": 2,
    "min_ante": 2,
@@ -2535,37 +2535,37 @@
   {
    "id": "uncommon_l",
    "name": "Uncommon Lemma",
-   "effect": "Next shop has a free Uncommon Modifier.",
+   "effect": "Next shop has a free Uncommon Relic.",
    "extra": ""
   },
   {
    "id": "rare_l",
    "name": "Rare Lemma",
-   "effect": "Next shop has a free Rare Modifier.",
+   "effect": "Next shop has a free Rare Relic.",
    "extra": ""
   },
   {
    "id": "inverse_l",
    "name": "Inverse Lemma",
-   "effect": "Next plain shop Modifier becomes Inverse and free.",
+   "effect": "Next plain shop Relic becomes Inverse and free.",
    "extra": ""
   },
   {
    "id": "etched_l",
    "name": "Etched Lemma",
-   "effect": "Next plain shop Modifier becomes Etched and free.",
+   "effect": "Next plain shop Relic becomes Etched and free.",
    "extra": ""
   },
   {
    "id": "prismatic_l",
    "name": "Prismatic Lemma",
-   "effect": "Next plain shop Modifier becomes Prismatic and free.",
+   "effect": "Next plain shop Relic becomes Prismatic and free.",
    "extra": ""
   },
   {
    "id": "fractal_l",
    "name": "Fractal Lemma",
-   "effect": "Next plain shop Modifier becomes Fractal and free.",
+   "effect": "Next plain shop Relic becomes Fractal and free.",
    "extra": ""
   },
   {
@@ -2588,8 +2588,8 @@
   },
   {
    "id": "tile_l",
-   "name": "Tile Lemma",
-   "effect": "Open a free Mega Tile pack.",
+   "name": "Cell Lemma",
+   "effect": "Open a free Mega Cell pack.",
    "extra": ""
   },
   {
@@ -2606,8 +2606,8 @@
   },
   {
    "id": "modifier_l",
-   "name": "Modifier Lemma",
-   "effect": "Open a free Mega Modifier pack.",
+   "name": "Relic Lemma",
+   "effect": "Open a free Mega Relic pack.",
    "extra": ""
   },
   {
@@ -2619,7 +2619,7 @@
   {
    "id": "garbage_l",
    "name": "Thrift Lemma",
-   "effect": "Gain $1 per unused discard this run.",
+   "effect": "Gain $1 per unused Rewrite this run.",
    "extra": ""
   },
   {
@@ -2643,7 +2643,7 @@
   {
    "id": "juggle_l",
    "name": "Juggle Lemma",
-   "effect": "+3 hand size next round.",
+   "effect": "+3 Rewrites next round.",
    "extra": ""
   },
   {
@@ -2655,13 +2655,13 @@
   {
    "id": "topup_l",
    "name": "Supply Lemma",
-   "effect": "Create up to 2 Common Modifiers.",
+   "effect": "Create up to 2 Common Relics.",
    "extra": ""
   },
   {
    "id": "speed_l",
    "name": "Speed Lemma",
-   "effect": "Gain $5 per blind skipped this run.",
+   "effect": "Gain $5 per Challenge skipped this run.",
    "extra": ""
   },
   {
@@ -2687,7 +2687,7 @@
   {
    "id": "r2",
    "name": "Notation",
-   "effect": "Small Blinds pay no reward.",
+   "effect": "Minor Challenges pay no reward.",
    "extra": ""
   },
   {
@@ -2699,13 +2699,13 @@
   {
    "id": "r4",
    "name": "Proof",
-   "effect": "Shop Modifiers may be Constant (cannot be sold or destroyed).",
+   "effect": "Shop Relics may be Constant (cannot be sold or destroyed).",
    "extra": ""
   },
   {
    "id": "r5",
    "name": "Rigor",
-   "effect": "−1 discard per round.",
+   "effect": "−1 Rewrite per round.",
    "extra": ""
   },
   {
@@ -2717,13 +2717,13 @@
   {
    "id": "r7",
    "name": "Completeness",
-   "effect": "Shop Modifiers may be Transient (disabled after 5 rounds).",
+   "effect": "Shop Relics may be Transient (disabled after 5 rounds).",
    "extra": ""
   },
   {
    "id": "r8",
    "name": "Incompleteness",
-   "effect": "Shop Modifiers may be Leased ($1 to buy, −$3 per round).",
+   "effect": "Shop Relics may be Leased ($1 to buy, −$3 per round).",
    "extra": ""
   }
  ],
@@ -2743,7 +2743,7 @@
   {
    "id": "variable_c",
    "name": "Variable (coating)",
-   "effect": "Choose its digit (1–9) when placed. Pattern uses the chosen digit.",
+   "effect": "Its digit counts as every digit for Patterns.",
    "extra": ""
   },
   {
@@ -2755,7 +2755,7 @@
   {
    "id": "iron_c",
    "name": "Iron (coating)",
-   "effect": "×1.5 Mult while held in hand.",
+   "effect": "×1.5 Mult while it holds a pending digit outside the scored line.",
    "extra": ""
   },
   {
@@ -2767,7 +2767,7 @@
   {
    "id": "gilded",
    "name": "Gilded (coating)",
-   "effect": "$3 if held in hand at end of round.",
+   "effect": "$3 at end of round if it holds a pending digit.",
    "extra": ""
   },
   {
@@ -2797,7 +2797,7 @@
   {
    "id": "inverse",
    "name": "Inverse (finish)",
-   "effect": "+1 Modifier slot (on Modifiers) or consumable slot (on consumables).",
+   "effect": "+1 Relic slot (on Relics) or consumable slot (on Upgrades and Tools).",
    "extra": ""
   },
   {
@@ -2809,19 +2809,19 @@
   {
    "id": "echo_m",
    "name": "Echo Mark",
-   "effect": "Retrigger this tile.",
+   "effect": "Retrigger this cell.",
    "extra": ""
   },
   {
    "id": "orbit_m",
    "name": "Orbit Mark",
-   "effect": "If held at end of round, create the Planet for the last Pattern played.",
+   "effect": "If it holds a pending digit at end of round, create the Upgrade for the last Pattern played.",
    "extra": ""
   },
   {
    "id": "insight_m",
    "name": "Insight Mark",
-   "effect": "Create a Tool when discarded.",
+   "effect": "Create a Tool when its line is Rewritten.",
    "extra": ""
   },
   {
@@ -2847,13 +2847,13 @@
   {
    "id": "toolkit_p",
    "name": "Toolkit Pack",
-   "effect": "Choose Tools; used immediately on your hand. Normal / Jumbo / Mega.",
+   "effect": "Choose Tools; used immediately on the grid. Normal / Jumbo / Mega.",
    "extra": ""
   },
   {
    "id": "orbit_p",
    "name": "Orbit Pack",
-   "effect": "Choose Planets and Moons. Normal / Jumbo / Mega.",
+   "effect": "Choose Upgrades (Planets and Moons). Normal / Jumbo / Mega.",
    "extra": ""
   },
   {
@@ -2864,14 +2864,14 @@
   },
   {
    "id": "tile_p",
-   "name": "Tile Pack",
-   "effect": "Choose tiles to add to your bag. Normal / Jumbo / Mega.",
+   "name": "Cell Pack",
+   "effect": "Choose special properties for cells of your next grids. Normal / Jumbo / Mega.",
    "extra": ""
   },
   {
    "id": "modifier_p",
-   "name": "Modifier Pack",
-   "effect": "Choose Modifiers. Normal / Jumbo / Mega.",
+   "name": "Relic Pack",
+   "effect": "Choose Relics. Normal / Jumbo / Mega.",
    "extra": ""
   }
  ],
@@ -2879,13 +2879,13 @@
   {
    "id": "c_omelette",
    "name": "The Accumulator",
-   "effect": "Start with 5 Accrual. Blinds pay no reward, unused Plays pay nothing, no interest. Interest Bound, Unbounded Growth, Exponential Growth, Escape Velocity, Annuity and Survey are banned.",
+   "effect": "Start with 5 Accrual. Challenges pay no reward, unused Plays pay nothing, no interest. Interest Bound, Unbounded Growth, Exponential Growth, Escape Velocity, Annuity and Survey are banned.",
    "extra": ""
   },
   {
    "id": "c_city",
    "name": "Short Walk",
-   "effect": "Start with Constant Composite Streak and Constant Step Skip. The Bag has no 1s, 2s or 3s and twice as many 7s, 8s and 9s.",
+   "effect": "Start with Constant Composite Streak and Constant Step Skip. 1, 2 and 3 cannot be written; 7, 8 and 9 cells score twice.",
    "extra": ""
   },
   {
@@ -2903,43 +2903,43 @@
   {
    "id": "c_xray",
    "name": "Blindfold",
-   "effect": "1 in 4 tiles are drawn face down.",
+   "effect": "1 in 4 targets stay hidden until their line is full.",
    "extra": ""
   },
   {
    "id": "c_mad",
    "name": "Prime Economy",
-   "effect": "Start with an Inverse Constant Pseudoprime and a Constant Dividend. Unused Plays pay nothing, no interest. The Bag has no 1s; The Sieve never appears.",
+   "effect": "Start with an Inverse Constant Pseudoprime and a Constant Dividend. Unused Plays pay nothing, no interest. 1 cannot be written; The Sieve never appears.",
    "extra": ""
   },
   {
    "id": "c_lux",
    "name": "Wealth Tax",
-   "effect": "Hand size 10, −1 hand size per $5 held.",
+   "effect": "Start with 6 Rewrites; −1 Rewrite per $5 held.",
    "extra": ""
   },
   {
    "id": "c_nonperish",
    "name": "Constants Only",
-   "effect": "Every Modifier is Constant. Modifiers that expire or destroy themselves are banned.",
+   "effect": "Every Relic is Constant. Relics that expire or destroy themselves are banned.",
    "extra": ""
   },
   {
    "id": "c_medusa",
    "name": "Medusa Grid",
-   "effect": "Start with a Constant Zero Generator. Every 7, 8 and 9 in the Bag starts as a Zero tile.",
+   "effect": "Start with a Constant Zero Generator. A 7, 8 or 9 written into the grid turns its cell into a Zero cell.",
    "extra": ""
   },
   {
    "id": "c_double",
    "name": "Echo Chamber",
-   "effect": "Every tile starts with an Echo Mark. A tile that scores is disabled for the rest of the run.",
+   "effect": "Every cell has an Echo Mark. A digit that scores cannot be written again this Ante.",
    "extra": ""
   },
   {
    "id": "c_typecast",
    "name": "Typecast",
-   "effect": "After the Ante 4 Boss, every owned Modifier becomes Constant and no more can be added.",
+   "effect": "After the Ante 4 Boss, every owned Relic becomes Constant and no more can be added.",
    "extra": ""
   },
   {
@@ -2951,13 +2951,13 @@
   {
    "id": "c_bram",
    "name": "Absorb Everything",
-   "effect": "No Modifiers in the shop. Start with a Constant Absorb Coating, Charge, Toolbox, Tile Market and Coated Market.",
+   "effect": "No Relics in the shop. Start with a Constant Absorb Coating, Charge, Toolbox, Cell Market and Coated Market.",
    "extra": ""
   },
   {
    "id": "c_fragile",
    "name": "Fragile",
-   "effect": "Every tile is Crystal. Start with two Inverse Constant Loaded Die. Tile packs and coating Tools are banned.",
+   "effect": "Every special cell is Crystal. Start with two Inverse Constant Loaded Die. Cell packs and coating Tools are banned.",
    "extra": ""
   },
   {
@@ -2969,31 +2969,31 @@
   {
    "id": "c_blast",
    "name": "Escape",
-   "effect": "2 Plays, 2 discards, 4 Modifier slots. Start with Constant Astrolabe, Constant Escape Velocity, Star Catalog and Sky Survey. Induction Step, Strong Induction and Trade-off are banned.",
+   "effect": "2 Plays, 2 Rewrites, 4 Relic slots. Start with Constant Astrolabe, Constant Escape Velocity, Star Catalog and Sky Survey. Induction Step, Strong Induction and Trade-off are banned.",
    "extra": ""
   },
   {
    "id": "c_five",
-   "name": "Five-Tile Draw",
-   "effect": "Hand size 5, 7 Modifier slots, 6 discards. Start with Recurrence Relation and Unit Vector. Capacity, Breadth and Shrinking Bound are banned.",
+   "name": "Five Rewrites",
+   "effect": "5 Rewrites, 7 Relic slots. Start with Recurrence Relation and Unit Vector. Capacity, Breadth and Shrinking Bound are banned.",
    "extra": ""
   },
   {
    "id": "c_needle",
    "name": "Golden Needle",
-   "effect": "1 Play, 6 discards, start with $10; every discard costs $1. Start with Negative Balance. Induction Step, Strong Induction and Trade-off are banned.",
+   "effect": "1 Play, 6 Rewrites, start with $10; every Rewrite costs $1. Start with Negative Balance. Induction Step, Strong Induction and Trade-off are banned.",
    "extra": ""
   },
   {
    "id": "c_cruelty",
    "name": "Cruelty",
-   "effect": "Small and Big blinds pay no reward. 3 Modifier slots.",
+   "effect": "Minor and Major Challenges pay no reward. 3 Relic slots.",
    "extra": ""
   },
   {
    "id": "c_jokerless",
    "name": "Pure Mathematics",
-   "effect": "0 Modifier slots and no Modifiers in the shop. Items that create Modifiers are banned.",
+   "effect": "0 Relic slots and no Relics in the shop. Items that create Relics are banned.",
    "extra": ""
   },
   {
@@ -3055,7 +3055,7 @@
   {
    "id": "a_grid",
    "name": "Completed Proof",
-   "effect": "Fill an entire grid in one blind.",
+   "effect": "Fill an entire grid in one Challenge.",
    "extra": ""
   },
   {
@@ -3091,13 +3091,13 @@
   {
    "id": "a_legend",
    "name": "Standing on Shoulders",
-   "effect": "Own a Legendary Modifier.",
+   "effect": "Own a Legendary Relic.",
    "extra": ""
   },
   {
    "id": "a_all_mods",
    "name": "Complete Set",
-   "effect": "Discover every Modifier.",
+   "effect": "Discover every Relic.",
    "extra": ""
   },
   {
@@ -3108,8 +3108,8 @@
   },
   {
    "id": "a_all_decks",
-   "name": "Every Bag",
-   "effect": "Win with every bag.",
+   "name": "Every Variant",
+   "effect": "Win with every Rule Variant.",
    "extra": ""
   },
   {
@@ -3121,7 +3121,7 @@
   {
    "id": "a_no_discard",
    "name": "First Try",
-   "effect": "Win a run without discarding.",
+   "effect": "Win a run without using a Rewrite.",
    "extra": ""
   },
   {
@@ -3139,13 +3139,13 @@
   {
    "id": "a_lemma5",
    "name": "Shortcut",
-   "effect": "Skip 5 blinds in one run.",
+   "effect": "Skip 5 Challenges in one run.",
    "extra": ""
   },
   {
    "id": "a_level10",
    "name": "Mastery",
-   "effect": "Get any hand to level 10.",
+   "effect": "Get any Pattern or Form to level 10.",
    "extra": ""
   },
   {

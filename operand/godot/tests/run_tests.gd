@@ -265,39 +265,102 @@ func test_grid() -> void:
 	var g2 = Grid.from_dict(JSON.parse_string(JSON.stringify(g.to_dict())))
 	eq([g2.size, g2.lines.size(), g2.tiles.size(), g2.lines[down]["target"], g2.locked_in(down).keys()],
 		[g.size, g.lines.size(), g.tiles.size(), g.lines[down]["target"], g.locked_in(down).keys()], "grid: save/load round trip")
+	eq([g2.specials, g2.digits], [g.specials, g.digits], "grid: special cells and digits survive save/load")
+	# Restricted digits and banned operators shape the hidden fill
+	var gr = Grid.generate(Rng.new("RESTRICT"), 3, [2, 4, 8], ["/", "-"])
+	var digits_ok := true
+	for c in gr.solution:
+		digits_ok = digits_ok and [2, 4, 8].has(gr.solution[c])
+	var ops_ok := true
+	for l in gr.lines:
+		ops_ok = ops_ok and not l["solution_ops"].any(func(o): return o in ["/", "-"])
+	eq([digits_ok, ops_ok], [true, true], "grid: hidden fill uses only allowed digits and operators")
+	eq(gr.specials.size(), 2, "grid: Ante 3 has 2 special cells")
+	var before: int = gr.lines[0]["target"]
+	var changed := false
+	for i in 5:
+		gr.rewrite_target(Rng.new("RW%d" % i), 0)
+		changed = changed or gr.lines[0]["target"] != before
+	eq(changed, true, "grid: rewrite gives a new target")
 	suites_done += 1
 
 
 func test_run(catalog: Dictionary) -> void:
 	var r = Run.new_run(catalog, "RUN1")
-	eq([r.phase, r.ante, r.money, r.tiles.size(), r.params["discards"]], ["blind_select", 1, 4, 36, 4], "run: new run with Draft Bag (+1 discard)")
-	eq(r.requirement_for(1, 0), 300, "run: Ante 1 Small = 300")
-	eq(r.requirement_for(2, 1), 1050, "run: Ante 2 Big = 700 × 1.5")
+	eq([r.phase, r.ante, r.money, r.params["rewrites"], r.allowed_digits], ["blind_select", 1, 4, 4, Run.ALL_DIGITS], "run: new run with Standard Rules (+1 Rewrite)")
+	eq(r.requirement_for(1, 0), 300, "run: Ante 1 Minor Challenge = 300")
+	eq(r.requirement_for(2, 1), 1050, "run: Ante 2 Major Challenge = 700 × 1.5")
 	eq(Registry.is_implemented("bosses", r.boss_id), true, "run: Boss is an implemented one")
 	r.start_blind()
-	eq([r.phase, r.hand.size(), r.plays_left, r.discards_left, r.draw_pile.size()], ["round", 8, 4, 4, 28], "run: blind starts with 8 tiles drawn")
+	eq([r.phase, r.plays_left, r.rewrites_left, r.entries.size(), r.grid.specials.size()], ["round", 4, 4, 0, 1], "run: Challenge starts with an empty grid and 1 special cell")
 	# Errors leave state unchanged
-	eq(r.play(0, {}, [])["ok"], false, "run: empty line rejected")
-	eq(r.discard([999])["ok"], false, "run: unknown tile rejected")
-	var before: int = r.discards_left
-	eq(r.discard([r.hand[0], r.hand[1]])["ok"], true, "run: discard 2")
-	eq([r.discards_left, r.hand.size(), r.draw_pile.size()], [before - 1, 8, 26], "run: discard draws back to 8")
-	# Miss: fill a line with whatever is in hand using + (unless that happens to hit)
+	eq(r.submit(0)["ok"], false, "run: empty line rejected")
+	eq(r.set_digit(Vector2i(0, 0), 5)["ok"], false, "run: cannot write into a clue block")
 	var li := 0
 	var cells: Array = r.grid.lines[li]["cells"]
-	var placement := {}
+	eq(r.set_digit(cells[0], 0)["ok"], false, "run: 0 is not an allowed digit")
+	# Write digits, change one, read back
+	for c in cells:
+		r.set_digit(c, 1)
+	r.set_digit(cells[0], 7)
+	eq([r.digit_at(cells[0]), r.digit_at(cells[1])], [7, 1], "run: a written digit can be changed before submitting")
+	r.clear_digit(cells[1])
+	eq([r.digit_at(cells[1]), r.preview(li)["filled"]], [-1, cells.size() - 1], "run: clearing a cell empties it")
+	# Operators
+	var ok_op: Dictionary = r.set_op(li, 0, "*")
+	eq(ok_op["ok"] != r.rules["banned_ops"].has("*"), true, "run: set_op obeys banned operators")
+	eq(r.set_op(li, 99, "+")["ok"], false, "run: no such gap")
+	# Write the hidden fill with its operators: preview hits and estimates the score
 	for i in cells.size():
-		placement[cells[i]] = r.hand[i]
-	var ops := []
-	for i in cells.size() - 1:
-		ops.append("+")
-	var res: Dictionary = r.play(li, placement, ops)
-	if not res["ok"]:
-		eq(res["error"].contains("forbidden"), true, "run: only a banned operator can refuse a full line")
-	else:
-		eq(r.plays_left, 3, "run: a Play is used")
-		if not res["hit"]:
-			eq([res["mult"], r.grid.is_open(li)], [1, true], "run: Miss scores ×1 and the line stays open")
+		r.set_digit(cells[i], r.grid.solution[cells[i]])
+	var sol_ops: Array = r.grid.lines[li]["solution_ops"]
+	for k in sol_ops.size():
+		r.set_op(li, k, sol_ops[k])
+	var pv: Dictionary = r.preview(li)
+	eq([pv["hit"], pv.has("pattern"), pv.get("estimate", 0) > 0], [true, true, true], "run: preview shows a hit, its hand and an estimate")
+	var est: int = pv["estimate"]
+	var money_before: int = r.money
+	# A wrong operator is a miss and cannot be submitted
+	var wrong := "+" if sol_ops[0] != "+" else "-"
+	if not r.rules["banned_ops"].has(wrong):
+		r.set_op(li, 0, wrong)
+		if not r.preview(li)["hit"]:
+			eq(r.submit(li)["ok"], false, "run: a miss cannot be submitted")
+		r.set_op(li, 0, sol_ops[0])
+	var res: Dictionary = r.submit(li)
+	eq([res["ok"], res["score"], r.plays_left, r.score], [true, est, 3, est], "run: submit scores the estimated amount and uses a Play")
+	eq([r.grid.is_open(li), r.entries.has(cells[0]), r.is_locked(cells[0])], [false, false, true], "run: submitted digits lock into the grid")
+	eq(r.set_digit(cells[0], 3)["ok"], false, "run: a locked digit cannot change")
+	eq(r.money >= money_before, true, "run: no money lost on a normal submit")
+	# Rewrite: new target on an open line, costs a Rewrite
+	var open: Array = r.open_lines()
+	var rw: Dictionary = r.rewrite(open[0])
+	eq([rw["ok"], r.rewrites_left], [true, 3], "run: Rewrite spends one")
+	eq(r.rewrite(li)["ok"], false, "run: cannot Rewrite a submitted line")
+	# Rewritten target is still reachable from locked digits plus the hidden fill
+	var g = r.grid
+	var nums := []
+	for c in g.lines[open[0]]["cells"]:
+		nums.append(int(g.tiles[c]["value"]) if g.tiles.has(c) else g.solution[c])
+	eq(Expr.evaluate(nums, g.lines[open[0]]["solution_ops"])["value"], g.lines[open[0]]["target"], "run: rewritten target stays solvable")
+	# Held special cells: a digit in an Iron cell outside the line gives ×1.5
+	var h = Run.new_run(catalog, "HELD")
+	h.start_blind()
+	var sc: Vector2i = h.grid.specials.keys()[0]
+	h.grid.specials[sc] = {"coating": "iron_c"}
+	var other := -1
+	for k in h.grid.lines.size():
+		if not h.grid.lines[k]["cells"].has(sc):
+			other = k
+			break
+	var ocells: Array = h.grid.lines[other]["cells"]
+	for i in ocells.size():
+		h.set_digit(ocells[i], h.grid.solution[ocells[i]])
+	for k in h.grid.lines[other]["solution_ops"].size():
+		h.set_op(other, k, h.grid.lines[other]["solution_ops"][k])
+	var m0: float = h.preview(other)["est_mult"]
+	h.set_digit(sc, h.rules["digits"][0])
+	eq([h.held_cells(other), h.preview(other)["est_mult"]], [[sc], m0 * 1.5], "run: a digit held in an Iron cell gives ×1.5 Mult")
 	# Save mid-round, reload, and play on identically
 	var a = Run.new_run(catalog, "SAVE")
 	for i in 6:
@@ -331,6 +394,16 @@ func test_run(catalog: Dictionary) -> void:
 	suites_done += 1
 
 
+## Starts the Challenge if needed and checks the hidden fill only uses `digits`.
+func _grid_uses(x, digits: Array) -> bool:
+	if x.phase == "blind_select":
+		x.start_blind()
+	for c in x.grid.solution:
+		if not digits.has(x.grid.solution[c]):
+			return false
+	return true
+
+
 func boss(catalog: Dictionary, id: String):
 	for e in catalog["bosses"]:
 		if e["id"] == id:
@@ -339,25 +412,25 @@ func boss(catalog: Dictionary, id: String):
 
 func test_bosses_and_bags(catalog: Dictionary) -> void:
 	var s = Scoring.new(catalog)
-	var base := {"hand_size": 8, "plays": 4, "discards": 3, "banned_ops": []}
+	var base := {"plays": 4, "rewrites": 3, "banned_ops": []}
 	var expect_rules := {"integer": ["banned_ops", ["/"]], "absolute": ["banned_ops", ["-"]], "prohibition": ["banned_ops", ["*"]],
-		"abstainer": ["banned_ops", ["+"]], "shackle": ["hand_size", 7], "drought": ["discards", 0], "singular": ["plays", 1]}
+		"abstainer": ["banned_ops", ["+"]], "shackle": ["ban_random_digit", true], "drought": ["rewrites", 0], "singular": ["plays", 1]}
 	for id in expect_rules:
 		var r := base.duplicate(true)
 		boss(catalog, id).modify_rules(r)
 		eq(r[expect_rules[id][0]], expect_rules[id][1], "boss %s rule" % id)
 		covered.append(id)
-	var ctx := func(tiles: Array, ops: Array, run := {"placed_from_hand": 3, "round_patterns": []}):
+	var ctx := func(tiles: Array, ops: Array, run := {"entered": 3, "round_patterns": []}):
 		return s.make_ctx({"tiles": tiles, "ops": ops}, run)
 	var v := func(id, c): return boss(catalog, id).validate_line(c)
-	eq(v.call("long_line", ctx.call([1, 2], ["+"], {"placed_from_hand": 2, "round_patterns": []})) != "", true, "long_line rejects 2 from hand")
+	eq(v.call("long_line", ctx.call([1, 2], ["+"], {"entered": 2, "round_patterns": []})) != "", true, "long_line rejects 2 written digits")
 	eq(v.call("long_line", ctx.call([1, 2, 3], ["+", "+"])), "", "long_line accepts 3")
 	eq([v.call("purist_boss", ctx.call([4, 4], ["+"])) != "", v.call("purist_boss", ctx.call([4, 5], ["+"]))], [true, ""], "purist_boss")
 	eq([v.call("prime_master", ctx.call([4, 6], ["+"])) != "", v.call("prime_master", ctx.call([4, 7], ["+"]))], [true, ""], "prime_master")
 	eq([v.call("examiner", ctx.call([1, 2, 3], ["+", "+"])) != "", v.call("examiner", ctx.call([1, 2, 3], ["+", "*"]))], [true, ""], "examiner")
 	eq([v.call("obelus_boss", ctx.call([8, 2], ["*"])) != "", v.call("obelus_boss", ctx.call([8, 2], ["/"]))], [true, ""], "obelus_boss")
 	eq([v.call("ordinal", ctx.call([3, 3], ["+"])) != "", v.call("ordinal", ctx.call([1, 4, 9], ["+", "+"]))], [true, ""], "ordinal")
-	var played_pair := {"placed_from_hand": 2, "round_patterns": ["pair"]}
+	var played_pair := {"entered": 2, "round_patterns": ["pair"]}
 	eq([v.call("injective", ctx.call([4, 4], ["+"], played_pair)) != "", v.call("injective", ctx.call([4, 5], ["+"], played_pair))], [true, ""], "injective")
 	eq([v.call("constant", ctx.call([4, 5], ["+"], played_pair)) != "", v.call("constant", ctx.call([6, 6], ["+"], played_pair))], [true, ""], "constant")
 	# Halving: Pair (10×2) + Simple (0×0) → 5 × 1; tiles 4+4
@@ -366,8 +439,8 @@ func test_bosses_and_bags(catalog: Dictionary) -> void:
 	eq(s.score_line({"tiles": [8, 2, 2], "ops": ["/", "/"]}, {}, [], boss(catalog, "divider"))["mult"], 2 * (3 + 3), "divider ×2 on Quotient (Parity + Quotient)")
 	eq(s.score_line({"tiles": [2, 3], "ops": ["+"]}, {}, [], boss(catalog, "divider"))["mult"], 0.5, "divider ×0.5 with +")
 	eq(s.score_line({"tiles": [2, 3], "ops": ["+"]}, {}, [], boss(catalog, "repeater_boss"))["mult"], 0.5, "repeater_boss halves distinct")
-	eq(boss(catalog, "toll").on_play(ctx.call([1, 2, 3], ["+", "+"]))["dollars"], -3, "toll $1 per tile")
-	eq(boss(catalog, "eraser").on_play({})["discard_random"], 2, "eraser")
+	eq(boss(catalog, "toll").on_play(ctx.call([1, 2, 3], ["+", "+"]))["dollars"], -3, "toll $1 per written digit")
+	eq(boss(catalog, "eraser").on_play({})["rewrite_random"], 2, "eraser")
 	eq(boss(catalog, "reducer").on_play({})["level_down"], true, "reducer")
 	for id in ["long_line", "purist_boss", "prime_master", "examiner", "obelus_boss", "ordinal", "injective", "constant",
 			"halving_boss", "divider", "repeater_boss", "toll", "eraser", "reducer"]:
@@ -380,9 +453,18 @@ func test_bosses_and_bags(catalog: Dictionary) -> void:
 	var out := {}
 	r._boss_after_play({"level_down": true}, "scatter", out)
 	eq([r.levels["pattern:scatter"], out.get("level_down")], [2, "scatter"], "reducer lowers the played Pattern")
-	var n: int = r.hand.size()
-	r._boss_after_play({"discard_random": 2, "dollars": -2}, "pair", out)
-	eq([r.hand.size(), r.money], [n - 2, 2], "eraser discards 2, toll costs money")
+	var targets: Array = r.grid.lines.map(func(l): return l["target"])
+	out = {}
+	r._boss_after_play({"rewrite_random": 2, "dollars": -2}, "pair", out)
+	eq([out.get("rewritten", []).size(), r.money], [2, 2], "eraser rewrites 2 lines, toll costs money")
+	# Shackle inside a real round: one digit removed, the grid built without it
+	var sh = Run.new_run(catalog, "SHACKLE")
+	sh.boss_id = "shackle"; sh.boss = boss(catalog, "shackle"); sh.blind = 2
+	sh.start_blind()
+	var used := {}
+	for c in sh.grid.solution:
+		used[sh.grid.solution[c]] = true
+	eq([sh.rules["digits"].size(), used.keys().all(func(d): return sh.rules["digits"].has(d))], [8, true], "shackle bans one digit; the hidden fill avoids it")
 	# Bound: requirement from its ×4 multiplier
 	r.boss_id = "bound"
 	eq(r.requirement_for(1, 2), 1200, "bound: Boss requirement ×4")
@@ -390,19 +472,21 @@ func test_bosses_and_bags(catalog: Dictionary) -> void:
 
 	# Bags
 	var bag_check := {
-		"draft": func(x): return x.params["discards"] == 4,
+		"draft": func(x): return x.params["rewrites"] == 4,
 		"proof": func(x): return x.params["plays"] == 5,
 		"capital": func(x): return x.money == 14,
 		"abstract": func(x): return x.params["mod_slots"] == 6 and x.params["plays"] == 3,
-		"wide": func(x): return x.params["hand_size"] == 10 and x.params["mod_slots"] == 4,
-		"composite": func(x): return x.tiles.size() == 25 and x.tiles.values().all(func(t): return t["value"] in [1, 4, 6, 8, 9]),
-		"binary": func(x): return x.tiles.size() == 36 and x.tiles.values().all(func(t): return t["value"] in [1, 2, 4, 8]),
-		"random": func(x): return x.tiles.size() == 36 and x.tiles.values().all(func(t): return t["value"] >= 1 and t["value"] <= 9),
-		"repetition": func(x): return x.tiles.size() == 35 and x.levels["pattern:pair"] == 2 and x.levels["pattern:quad"] == 2,
+		"wide": func(x): return x.params["rewrites"] == 5 and x.params["mod_slots"] == 4,
+		"composite": func(x): return x.allowed_digits == [1, 4, 6, 8, 9] and _grid_uses(x, [1, 4, 6, 8, 9]),
+		"binary": func(x): return x.allowed_digits == [1, 2, 4, 8] and _grid_uses(x, [1, 2, 4, 8]),
+		"random": func(x):
+			x.start_blind()
+			return x.rules["digits"].size() == 6 and _grid_uses(x, x.rules["digits"]),
+		"repetition": func(x): return x.allowed_digits == [1, 3, 5, 7, 9] and x.levels["pattern:pair"] == 2 and x.levels["pattern:quad"] == 2,
 		"multiplication": func(x): return x.levels["form:product"] == 3 and x.params["banned_ops"] == ["/"],
 		"addition": func(x): return x.levels["form:sum"] == 3,
 		"equilibrium": func(x): return x.params["req_mult"] == 2.0 and x.requirement_for(1, 0) == 600,
-		"efficiency": func(x): return x.params["money_per_play"] == 2 and x.params["no_interest"],
+		"efficiency": func(x): return x.params["money_per_play"] == 2 and x.params["money_per_rewrite"] == 1 and x.params["no_interest"],
 		"purist": func(x): return true,
 	}
 	for id in bag_check:

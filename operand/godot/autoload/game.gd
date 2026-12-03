@@ -33,7 +33,7 @@ func has_saved_run() -> bool:
 
 func load_run() -> bool:
 	var d = _read(RUN_PATH)
-	if not (d is Dictionary) or int(d.get("version", 0)) != 1:
+	if not (d is Dictionary) or int(d.get("version", 0)) != 2:
 		return false
 	run = Run.from_dict(catalog, d)
 	return true

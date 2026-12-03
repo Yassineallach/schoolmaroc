@@ -31,19 +31,19 @@ const hands = [
 ];
 
 const cats = [
-  ['Modifiers (Jokers)', modifiers, 'rarity', 'Rarity'],
+  ['Relics (Jokers)', modifiers, 'rarity', 'Rarity'],
   ['Hands: Patterns and Forms (poker hands)', hands, 'extra', 'Notes'],
-  ['Planets and Moons (Planet cards)', celestials.map(c => ({ ...c, extra: c.kind })), 'extra', 'Kind'],
+  ['Upgrades: Planets and Moons (Planet cards)', celestials.map(c => ({ ...c, extra: c.kind })), 'extra', 'Kind'],
   ['Theorems (Vouchers)', items.theorems, 'requires', 'Requires'],
   ['Tools (Tarot)', items.tools, 'extra', ''],
   ['Anomalies (Spectral)', items.anomalies, 'extra', ''],
-  ['Bags (Decks)', items.decks, 'extra', ''],
-  ['Bosses (Boss Blinds)', items.bosses, 'difficulty', 'Difficulty'],
+  ['Rule Variants (Decks)', items.decks, 'extra', ''],
+  ['Bosses (Boss Blinds; Minor and Major Challenges are the Small and Big Blinds)', items.bosses, 'difficulty', 'Difficulty'],
   ['Lemmas (Tags)', items.lemmas, 'extra', ''],
   ['Rigor (Stakes)', items.rigor, 'extra', ''],
-  ['Coatings, Finishes, Marks, Stickers', items.tileMods, 'extra', ''],
+  ['Special cells: Coatings, Finishes, Marks; Stickers', items.tileMods, 'extra', ''],
   ['Packs (Booster packs)', items.packs, 'extra', ''],
-  ['Challenges', items.challenges, 'extra', ''],
+  ['Trials (Challenges: fixed-rule runs)', items.challenges, 'extra', ''],
   ['Achievements', items.achievements, 'extra', ''],
   ['Other systems', items.systems, 'type', 'Type'],
 ];

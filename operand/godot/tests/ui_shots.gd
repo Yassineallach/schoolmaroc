@@ -27,33 +27,43 @@ func _ready() -> void:
 	ui.refresh()
 	await get_tree().create_timer(0.8).timeout
 	await _shot("3_round")
-	# Select the first line the bot can solve and fill it in through the UI handlers.
+	# Make one cell special Iron and hold a digit there, to show held effects.
 	var run = Game.run
-	var pool: Array = run.hand.map(func(u): return int(run.tiles[u]["value"]))
-	for i in run.grid.lines.size():
-		var sol: Dictionary = run.grid.solve_with(i, pool, run.rules["banned_ops"], 3000)
-		if sol.is_empty():
-			continue
-		ui._select_line(i)
-		var free_hand: Array = run.hand.duplicate()
-		for k in sol["digits"]:
-			for u in free_hand:
-				if int(run.tiles[u]["value"]) == sol["digits"][k]:
-					ui.selected.append(u)
-					free_hand.erase(u)
-					break
-		ui._sync_placement()
-		ui.ops = sol["ops"].duplicate()
-		ui.refresh()
-		await _shot("4_line_ready")
-		ui._on_play()
-		await get_tree().create_timer(0.9).timeout
-		await _shot("4b_scoring")
-		while ui.busy:
-			await get_tree().process_frame
-		await get_tree().create_timer(0.6).timeout
-		await _shot("5_after_play")
-		break
+	# Write the hidden fill of the longest line through the keypad handlers.
+	var order: Array = run.open_lines()
+	order.sort_custom(func(a, b): return run.grid.lines[a]["cells"].size() > run.grid.lines[b]["cells"].size())
+	var li: int = order[0]
+	ui._select_line(li)
+	var cells: Array = run.grid.lines[li]["cells"]
+	for k in cells.size():
+		ui.sel_cell = cells[k]
+		if k < cells.size() - 1:
+			ui._write(run.grid.solution[cells[k]])
+	ui.refresh()
+	await _shot("3b_line_partial")
+	ui.sel_cell = cells[-1]
+	ui._write(run.grid.solution[cells[-1]])
+	var sol_ops: Array = run.grid.lines[li]["solution_ops"]
+	# One wrong operator first: the line shows as a miss.
+	var wrong := "+" if sol_ops[0] != "+" else "*"
+	ui.sel_gap = 0
+	ui._set_gap_op(wrong)
+	for k in range(1, sol_ops.size()):
+		ui.sel_gap = k
+		ui._set_gap_op(sol_ops[k])
+	ui.sel_gap = 0
+	ui.refresh()
+	await _shot("4_line_miss")
+	ui._set_gap_op(sol_ops[0])
+	ui.refresh()
+	await _shot("4_line_ready")
+	ui._on_submit()
+	await get_tree().create_timer(0.9).timeout
+	await _shot("4b_scoring")
+	while ui.busy:
+		await get_tree().process_frame
+	await get_tree().create_timer(0.6).timeout
+	await _shot("5_after_play")
 	# Jump to cash out and shop with a scripted state.
 	run.score = run.requirement
 	run._check_round_end()
@@ -70,7 +80,7 @@ func _ready() -> void:
 	ui._toggle_card("shop:0")
 	await _shot("7_shop")
 	ui._toggle_card("mod:0")
-	await _shot("7a_modifier_tip")
+	await _shot("7a_relic_tip")
 	ui._open_run_info()
 	await _shot("7b_run_info")
 	ui._close_overlay()

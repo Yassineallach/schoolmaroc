@@ -2,12 +2,15 @@
 
 ## 1. Pitch
 
-OPERAND is a roguelike deck-builder played on a Kakuro-style grid. You draw number tiles, fill a grid line, choose the operators between them and hit the line's target. Any correct solution clears the line; **how** you solve it decides the score. Repeated digits, distinct digits, sequences, primes, pure multiplication or a line using all four operators each form a different hand. Between blinds you buy Modifiers, Planets, Tools and Theorems that make particular kinds of solution worth far more.
+OPERAND is a mathematical roguelike played directly on a Kakuro-style grid. **There are no cards.** You tap a cell, write a digit with the keypad, choose the operators between a line's digits and hit the line's target. Any correct expression clears the line; **how** you solve it decides the score. Repeated digits, distinct digits, sequences, primes, pure multiplication or a line using all four operators each form a different scoring combination. Between Challenges you buy Relics, Upgrades, Tools and Theorems that make particular kinds of solution worth far more.
+
+> **Interaction model (current).** The first prototype drew number tiles from a bag into a hand. That model was removed: no hand, no bag, no drawing, no discarding, no card-based number selection. The strategic layer of the reference is kept, re-expressed through the grid:
+> Jokers → **Relics**, Planets → **Upgrades** (Planets level a Pattern, Moons a Form), Vouchers → **Theorems**, Tarot → **Tools**, Spectral → **Anomalies**, Decks → **Rule Variants**, Blinds → **Challenges** (Minor, Major), Boss Blinds → **Bosses**. Discards become **Rewrites** (give an unplayed line a new target) and held cards become **pending digits** (written but not yet submitted). Internal ids keep their old names (`modifiers`, `bags`, `blind`) so saves and tests stay stable.
 
 **Pillars**
 
 1. **Every point comes from real maths.** A line scores only if its expression evaluates exactly to the target.
-2. **Solving is easy; solving well is the game.** Simulation shows lines of 3+ cells can be solved from a random 8-tile hand 91–100% of the time (`tools/solvability.mjs`). The decision is which solution to play.
+2. **Solving is easy; solving well is the game.** Every target is built from a hidden fill of allowed digits, so a solution always exists. The decision is which solution to write: the one whose digits and operators form the strongest combination.
 3. **The grid remembers.** Crossing lines share cells, so every Play constrains future Plays and can also feed them.
 4. **Data-driven content.** Every hand, modifier, boss and item is a data entry with hook handlers.
 
@@ -15,36 +18,38 @@ OPERAND is a roguelike deck-builder played on a Kakuro-style grid. You draw numb
 
 | OPERAND | Role | Reference equivalent |
 |---|---|---|
-| Tile | A number 1–9 (or 0 via Zero coating) | Playing card |
-| Bag | Your tile collection (36 to start: 1–9 ×4) | Deck |
-| Hand | Tiles you hold (8) | Hand |
-| Grid | The blind's puzzle board | — |
+| Cell / digit | A grid square and the number 1–9 written in it | Playing card |
+| Allowed digits | Digits the keypad can write (1–9 by default; Rule Variants and Bosses restrict them) | Deck contents |
+| Grid | The Challenge's puzzle board | — |
 | Line | A horizontal or vertical run of 2–5 cells with a target | — |
-| Play | Submit a completed line for scoring | Hand played |
-| Discard | Return selected tiles, draw replacements | Discard |
-| Junction | A cell already filled by a crossing line submitted earlier | — |
-| Pattern / Form | Two axes of hand classification | Poker hand |
-| Modifier | Passive scoring piece, 5 slots, order matters | Joker |
-| Planet / Moon | Level up a Pattern / Form | Planet |
-| Tool | Consumable | Tarot |
+| Play | Submit a completed, on-target line for scoring | Hand played |
+| Rewrite | Give an unplayed line a new, still reachable target | Discard |
+| Pending digit | Written but not yet submitted; feeds "held" effects | Card held in hand |
+| Junction | A cell locked by a crossing line submitted earlier | — |
+| Special cell | A cell with a Coating, Finish or Mark; the digit written there takes it on | Enhanced / edition / sealed card |
+| Pattern / Form | Two axes of a line's scoring combination | Poker hand |
+| Relic | Passive scoring piece, 5 slots, order matters | Joker |
+| Upgrade (Planet / Moon) | Level up a Pattern / Form | Planet |
+| Tool | Consumable acting on cells, digits or the run | Tarot |
 | Anomaly | Powerful consumable | Spectral |
 | Theorem | Permanent run upgrade | Voucher |
-| Lemma | Skip-blind reward | Tag |
+| Rule Variant | Starting rules for a run | Deck |
+| Challenge (Minor, Major) / Boss | One grid with a score requirement | Small / Big / Boss Blind |
+| Lemma | Skip-Challenge reward | Tag |
 | Rigor | Difficulty level | Stake |
-| Coating / Finish / Mark | Tile and modifier upgrades | Enhancement / Edition / Seal |
-| Prime tile | 2, 3, 5, 7: the special tile group | Face card |
+| Prime digit | 2, 3, 5, 7: the special digit group | Face card |
 
 ## 3. Run structure
 
-- A run is **8 Antes**. Each Ante has a **Small Blind**, a **Big Blind** and a **Boss Blind**. Winning Ante 8 wins the run; **Endless** continues afterwards.
-- Each blind is a fresh **grid** with a **score requirement**. Reach the requirement before running out of Plays.
-- Small and Big blinds may be **skipped** for a Lemma. Bosses cannot be skipped.
-- After each blind: **cash out**, then the **shop**.
-- At blind start the whole bag is shuffled and 8 tiles are drawn. Tiles placed on the grid return to the bag at the end of the blind.
+- A run is **8 Antes**. Each Ante has a **Minor Challenge**, a **Major Challenge** and a **Boss**. Winning Ante 8 wins the run; **Endless** continues afterwards.
+- Each Challenge is a fresh **grid** with a **score requirement**. Reach the requirement before running out of Plays.
+- Minor and Major Challenges may be **skipped** for a Lemma. Bosses cannot be skipped.
+- After each Challenge: **cash out**, then the **shop**.
+- At Challenge start the grid is generated from the round's allowed digits and operators, so every target is reachable; 1 special cell on Ante 1, one more every 2 Antes (max 4).
 
 **Requirement curve** (base, Rigor 1): Ante 1–8 = 300, 700, 1,600, 4,000, 9,000, 18,000, 32,000, 50,000. Small ×1, Big ×1.5, Boss ×2 (some bosses override this). Endless uses ×1.6 per Ante after 8. These numbers are starting values for the balance pass (§15).
 
-**Defaults per round:** 4 Plays, 3 discards, hand size 8, 5 Modifier slots, 2 consumable slots, starting money $4.
+**Defaults per round:** 4 Plays, 3 Rewrites, 5 Relic slots, 2 consumable slots, starting money $4.
 
 ## 4. The grid
 
@@ -78,12 +83,14 @@ When a line is submitted, its tiles stay on the grid. Any crossing line now has 
 
 ## 6. Turn flow
 
-1. Drag a tile from hand to an empty cell of any line. Placement is provisional until submitted, and you may work on one line at a time.
-2. Click an operator slot to cycle + − × ÷. Forbidden operators (boss rules) are greyed out.
-3. A **live readout** shows the expression, its current value against the target, and a preview of the Pattern, Form and base score.
-4. **Play** submits the line. Tiles lock in, scoring animates, then you draw back to hand size.
-5. **Discard** sends selected hand tiles away and draws replacements (costs a discard).
-6. The round ends when the requirement is met (**win**) or when Plays run out without meeting it (**loss**, unless saved by Approximation).
+1. **Select a cell.** Tapping a cell selects it and its line; tapping the selected cell again switches between its across and down line. Tapping a clue selects that clue's line.
+2. **Write a digit** with the keypad (1–9, ⌫). The cursor moves on to the next empty cell. Any written digit can be changed or erased until its line is submitted. Disallowed digits are greyed out.
+3. **Choose operators** in the expression builder beside the grid: tap an operator slot to highlight it, then an operator key (+ − × ÷); a second tap on the slot cycles. Forbidden operators are greyed out.
+4. **Live validation.** Every line is checked as you write: the clue and the selected line turn green when full and on target, red when full and off target.
+5. **Potential score.** The builder shows the expression's value, the Pattern + Form it forms with their levels, base Chips × Mult, and the score it would make with your current Relics (a dry run on copies; nothing changes).
+6. **Submit** a line that is on target. Its digits lock into the grid (junctions for crossing lines) and scoring animates.
+7. **Rewrite** (limited per round) gives the selected unplayed line a new target, built from locked junction digits plus the hidden fill, so it is always reachable.
+8. The round ends when the requirement is met (**win**), or when Plays run out or no line is left (**loss**). Hardware keys work too: digits, Backspace, + − * /, arrows, Enter.
 
 ## 7. Mathematical hands
 
@@ -154,11 +161,11 @@ The same tiles as `3 + 4 + 5 = 12` would score Sequence + Sum, with no Factor bo
 
 Every rule above is confirmed against the reference source (systems `s_economy`, `s_shop`, `s_rarity`, `s_sell`). The **requirement curve** is the one deliberate departure: the reference uses 300, 800, 2000, 5000, 11000, 20000, 35000, 50000 for card-chip values; OPERAND keeps its own curve (§3) because tile chips (1–9) are lower than card chips (2–11), and retunes it in the balance pass.
 
-## 10. Bosses, Bags, Rigor
+## 10. Bosses, Rule Variants, Rigor
 
-- Bosses are drawn from a pool by minimum Ante (stronger ones from Ante 2+). Showdown bosses appear on Antes 8, 16, … Each boss has a name, a rule, a difficulty of 1–5 and a visual identity (its own colour and glyph on the blind card).
+- Bosses are drawn from a pool by minimum Ante (stronger ones from Ante 2+). Showdown bosses appear on Antes 8, 16, … Each boss has a name, a rule, a difficulty of 1–5 and a visual identity (its own colour and glyph on its Challenge coin). Bosses that worked on the hand now work on the grid: The Eraser rewrites 2 random targets after each Play, The Shackle removes one allowed digit, The Toll charges $1 per digit written, The Long Line needs 3 newly written digits, The Drought allows no Rewrites.
 - Operator-ban bosses (The Abstainer, Absolute, Prohibition, Integer) replace the reference's suit debuffs. A banned operator is unavailable, which is the brief's "multiplication is forbidden" example.
-- Bags change the starting rules (catalog §Bags). Rigor levels stack: Rigor 5 includes Rigor 2–4.
+- Rule Variants change the starting rules (catalog §Rule Variants): allowed digits (Binary 1, 2, 4, 8; Composite 1, 4, 6, 8, 9; Repetition odd digits; Random 6 digits per Challenge), Plays, Rewrites, slots, money and starting levels. Rigor levels stack: Rigor 5 includes Rigor 2–4.
 
 ## 11. Content mapping conventions
 
@@ -184,18 +191,15 @@ Used throughout the catalog so translations are consistent:
 - **Stats.** Most-played hands, best line, highest Ante, wins per Bag.
 - **Modes:** standard run, seeded run (enter a seed), Endless, Challenges.
 
-## 13. UI and UX (Android, portrait, touch)
+## 13. UI and UX (Android, landscape, touch)
 
-- **Target:** Android phones first, portrait, design resolution 1080 × 1920, stretch mode `canvas_items` / aspect `expand` so tall phones (20:9) get extra vertical room instead of letterboxing. Tablets get the same layout, scaled.
-- **Layout, top to bottom:** status bar (blind name, requirement, round score, money); Modifier row (5 cards, long-press to read, drag to reorder); the grid, which takes the most space; the live readout; the hand rack (8 tiles, horizontally scrollable when hand size grows); action bar (Discard, Play, consumables button). The thumb zone at the bottom of the screen holds every frequent action.
-- **Touch input:** drag a tile from the rack onto a cell, or tap a tile then tap a cell. Tap an operator chip to cycle + − × ÷; long-press it for a radial picker. Tap a placed tile to return it. Long-press any card for its full description, since there is no hover on Android. Every touch target is at least 48 dp.
-- **Operator colours:** + teal, − coral, × amber, ÷ violet. Used on operator chips, Form badges and related cards. Symbols always accompany colour, so colour is never the only cue.
-- **Grid:** clue cells show targets. Operator chips sit in the gaps between cells (horizontal gaps for across lines, vertical gaps for down lines). Junction cells get a crosshair marker. Dead lines are struck through. The grid pinch-zooms on small screens for 7 × 7 boards.
-- **Live readout:** `3 × 4 + 5 = 17 ✓ target 17`, plus a hand preview `Sequence · Blend` and base `47 × 36`.
-- **Scoring animation:** tiles pulse in reading order. Chip and Mult counters tick up, triggering Modifiers shake, and the line total flies into the round score. Haptic tick per trigger (toggleable). Speed 1×/2×/4×; reduced-motion setting respected.
-- **Typography:** a geometric sans for UI and a tabular monospace for numbers, both open-licence fonts bundled with the game.
-- **Theme:** dark background with high-contrast tiles. All art is made for this game (vector shapes and shaders in Godot); nothing from the reference is used.
-- **Android lifecycle:** autosave on every action and on `NOTIFICATION_APPLICATION_PAUSED`; the back button opens the pause menu, never quits a run silently.
+- **Target:** Android, landscape 1920 × 1080 (sensor landscape), stretch `canvas_items`.
+- **Layout:** left sidebar (Challenge coin and requirement, round score, the selected line's combination with Chips × Mult, Run Info / Options, Plays, Rewrites, money, Ante, Round); top row of Relic medallions and Upgrade / Tool orbs; the **grid** in the centre as the main focus with the digit keypad under it; the expression builder on the right (digit and operator slots, operator keys, live value, combination and estimated score, Submit, Rewrite, Clear line).
+- **No cards anywhere.** Relics are hexagonal medallions with a rarity rim, Upgrades are orbs (ringed planet for Patterns, crescent for Forms), Rule Variants are mini-grid emblems, Challenges are coins. Tap one for its description and Sell / Use / Buy; drag Relics to reorder.
+- **Grid:** clue cells show targets with an arrow; solved lines show ✓; live colours show hit / miss. Special cells carry a coloured corner badge (+C, +M, ×, ×2, $, ↻) and an explanation in the builder when selected.
+- **Scoring animation:** cells pulse in reading order, pending special cells and Relics pulse when they trigger, Chips and Mult tick up, the total runs into the round score. Speed 0.5×–4×; reduced-motion setting respected.
+- **Typography:** Pixelify Sans (SIL OFL). **Art:** all drawn in code for this game; nothing from the reference is used.
+- **Android lifecycle:** autosave on every action (written digits and operators included); the back button opens Options, never quits a run silently.
 
 ## 14. Architecture (Godot 4.7, GDScript)
 

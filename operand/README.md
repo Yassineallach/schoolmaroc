@@ -2,7 +2,7 @@
 
 A mathematical roguelike played on a Kakuro-style grid: fill lines with number tiles, pick the operators, hit the target, and score by *how* you solved it.
 
-Platform: **Godot 4.7, Android** (portrait, touch). Current phase: **M1 core started**: expression evaluator and hand detection implemented and tested headless.
+Platform: **Godot 4.7, Android** (landscape, touch). No cards: players write digits straight into the grid. Current phase: **M1 core started**: expression evaluator and hand detection implemented and tested headless.
 
 | Document | Contents |
 |---|---|
@@ -15,7 +15,6 @@ Commands:
 
 ```sh
 node tools/build-catalog.mjs   # regenerate catalog and checklist from catalog/*.mjs
-node tools/solvability.mjs     # how often a random 8-tile hand can solve a line
 node tools/verify-reference.mjs <reference folder>   # check catalog against the reference .lua files (kept outside the repo)
 godot --headless --path godot --script res://tests/run_tests.gd   # core logic tests
 ```
@@ -24,8 +23,9 @@ Run order after changing content: `verify-reference` (if the reference is availa
 
 ## UI
 
-`godot/ui/` builds the whole interface in code: `kit.gd` (palette, theme, widgets), `card_view.gd`
-(drawn cards with sway, lift, scoring pulse, dealing and drag), `background.gdshader` (animated
-table background) and `main.gd` (screens, overlays and step-by-step scoring playback).
+`godot/ui/` builds the whole interface in code: `kit.gd` (palette, theme, widgets), `token_view.gd`
+(drawn grid cells, Relic medallions, Upgrade orbs, Rule Variant emblems and Challenge coins, with
+bob, scoring pulse and drag), `background.gdshader` (animated background) and `main.gd` (grid,
+keypad, expression builder, screens, overlays and step-by-step scoring playback).
 Screenshots of every screen: `xvfb-run godot --path godot res://tests/ui_shots.tscn -- <out dir>`.
 The font is Pixelify Sans, SIL Open Font License 1.1 (`godot/fonts/OFL.txt`).

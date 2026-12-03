@@ -16,7 +16,10 @@ const OP_WEIGHTS := {"+": 40, "-": 25, "*": 25, "/": 10}
 var size := 0                 # playable cells per side; the array is (size+1)²
 var blocks := {}              # Vector2i → true
 var solution := {}            # Vector2i → int (hidden fill)
-var tiles := {}               # Vector2i → tile Dictionary, for cells filled by a played line
+var tiles := {}               # Vector2i → tile Dictionary, for cells locked in by a submitted line
+var specials := {}            # Vector2i → {coating?, finish?, mark?}: special cells the digit entered there takes on
+var digits: Array = [1, 2, 3, 4, 5, 6, 7, 8, 9]   # digits the hidden fill may use
+var banned_ops: Array = []    # operators hidden solutions may not use
 var lines: Array = []         # [{dir, cells: Array[Vector2i], clue, target, done, solution_ops}]
 
 
@@ -25,16 +28,51 @@ static func size_for_ante(ante: int) -> int:
 	return 5 if ante <= 2 else (6 if ante <= 5 else 7)
 
 
+## Special cells: what a cell can carry, with weights. Coatings and marks act on the digit
+## entered there; Iron and Gilded also act while the cell holds a digit that is not yet submitted.
+const SPECIAL_WEIGHTS := [
+	[{"coating": "weighted"}, 18], [{"coating": "charged"}, 18], [{"coating": "iron_c"}, 10],
+	[{"coating": "crystal_c"}, 6], [{"mark": "gold_m"}, 10], [{"mark": "echo_m"}, 8],
+	[{"finish": "etched"}, 12], [{"finish": "prismatic"}, 10], [{"finish": "fractal"}, 4],
+]
+
+
 ## Builds a grid from the "grid" RNG stream. Retries layouts until it has 8–14 lines.
-static func generate(rng, ante: int):
+## `allowed` limits the hidden fill to the run's digits and `banned` keeps forbidden operators
+## out of hidden solutions, so every target can be hit under the round's rules.
+static func generate(rng, ante: int, allowed: Array = [1, 2, 3, 4, 5, 6, 7, 8, 9], banned: Array = []):
 	var g = load("res://core/grid.gd").new()
+	g.digits = allowed.duplicate()
+	g.banned_ops = banned.duplicate()
 	var n := size_for_ante(ante)
 	for attempt in 200:
 		g._layout(rng, n)
 		if g.lines.size() >= 8 and g.lines.size() <= 14:
 			break
 	g._fill(rng)
+	g._place_specials(rng, ante)
 	return g
+
+
+## 1 special cell on Ante 1, one more every 2 Antes, at most 4. Stream "special".
+func _place_specials(rng, ante: int) -> void:
+	specials.clear()
+	var cells := white_cells()
+	var count: int = min(1 + (ante - 1) / 2, 4)
+	var total := 0
+	for sw in SPECIAL_WEIGHTS:
+		total += sw[1]
+	for k in count:
+		if cells.is_empty():
+			return
+		var c: Vector2i = rng.pick("special", cells)
+		cells.erase(c)
+		var roll: int = rng.randi_in("special", 1, total)
+		for sw in SPECIAL_WEIGHTS:
+			roll -= sw[1]
+			if roll <= 0:
+				specials[c] = sw[0].duplicate()
+				break
 
 
 func is_block(c: Vector2i) -> bool:
@@ -122,7 +160,7 @@ func _fill(rng) -> void:
 	for attempt in 50:
 		solution.clear()
 		for c in white_cells():
-			solution[c] = rng.randi_in("grid", 1, 9)
+			solution[c] = digits[rng.randi_in("grid", 0, digits.size() - 1)]
 		var all_ok := true
 		for line in lines:
 			if not _pick_target(rng, line):
@@ -133,38 +171,64 @@ func _fill(rng) -> void:
 
 
 ## Random operators over the hidden digits until the value is a valid target.
-func _pick_target(rng, line: Dictionary) -> bool:
-	var digits := []
+## `avoid` is a target to steer away from (used by rewrite_target). Stream defaults to "grid".
+func _pick_target(rng, line: Dictionary, avoid := -1, stream := "grid") -> bool:
+	var ds := []
 	for c in line["cells"]:
-		digits.append(solution[c])
+		ds.append(int(tiles[c]["value"]) if tiles.has(c) else solution[c])
+	var fallback := {}
 	for attempt in 40:
 		var ops := []
-		for i in digits.size() - 1:
-			ops.append(_weighted_op(rng))
-		var r := Expr.evaluate(digits, ops)
+		for i in ds.size() - 1:
+			ops.append(_weighted_op(rng, stream))
+		var r := Expr.evaluate(ds, ops)
 		if r["ok"] and r["value"] > 0 and r["value"] <= MAX_TARGET:
+			if r["value"] == avoid:
+				fallback = {"target": r["value"], "ops": ops}
+				continue
 			line["target"] = r["value"]
 			line["solution_ops"] = ops
 			return true
-	# Sums of positive digits are always valid.
-	var plus := []
-	for i in digits.size() - 1:
-		plus.append("+")
-	line["target"] = Expr.evaluate(digits, plus)["value"]
-	line["solution_ops"] = plus
+	if not fallback.is_empty():
+		line["target"] = fallback["target"]
+		line["solution_ops"] = fallback["ops"]
+		return true
+	# Fall back to the first allowed operator, then to sums.
+	for op in ["+", "*", "-", "/"]:
+		if banned_ops.has(op) and op != "+":
+			continue
+		var same := []
+		for i in ds.size() - 1:
+			same.append(op)
+		var r := Expr.evaluate(ds, same)
+		if r["ok"] and r["value"] > 0 and r["value"] <= MAX_TARGET:
+			line["target"] = r["value"]
+			line["solution_ops"] = same
+			return true
 	return true
 
 
-func _weighted_op(rng) -> String:
+func _weighted_op(rng, stream := "grid") -> String:
 	var total := 0
-	for w in OP_WEIGHTS.values():
-		total += w
-	var roll: int = rng.randi_in("grid", 1, total)
 	for op in OP_WEIGHTS:
+		if not banned_ops.has(op):
+			total += OP_WEIGHTS[op]
+	if total == 0:
+		return "+"
+	var roll: int = rng.randi_in(stream, 1, total)
+	for op in OP_WEIGHTS:
+		if banned_ops.has(op):
+			continue
 		roll -= OP_WEIGHTS[op]
 		if roll <= 0:
 			return op
 	return "+"
+
+
+## Gives an unplayed line a new target. The new target is built from the digits already locked
+## into its junctions plus the hidden fill, so it can still be hit. Stream "rewrite".
+func rewrite_target(rng, line_idx: int) -> void:
+	_pick_target(rng, lines[line_idx], lines[line_idx]["target"], "rewrite")
 
 
 # ── Play ────────────────────────────────────────────────────────────────────────
@@ -316,7 +380,10 @@ static func _op_seqs(k: int) -> Array:
 
 func to_dict() -> Dictionary:
 	var enc := func(c: Vector2i): return [c.x, c.y]
-	var d := {"size": size, "blocks": blocks.keys().map(enc), "solution": [], "tiles": [], "lines": []}
+	var d := {"size": size, "blocks": blocks.keys().map(enc), "solution": [], "tiles": [], "lines": [],
+		"specials": [], "digits": digits, "banned_ops": banned_ops}
+	for c in specials:
+		d["specials"].append([c.x, c.y, specials[c]])
 	for c in solution:
 		d["solution"].append([c.x, c.y, solution[c]])
 	for c in tiles:
@@ -337,6 +404,10 @@ static func from_dict(d: Dictionary):
 		g.solution[dec.call(s)] = int(s[2])
 	for t in d["tiles"]:
 		g.tiles[dec.call(t)] = t[2]
+	for sp in d.get("specials", []):
+		g.specials[dec.call(sp)] = sp[2]
+	g.digits = d.get("digits", g.digits).map(func(x): return int(x))
+	g.banned_ops = d.get("banned_ops", [])
 	for l in d["lines"]:
 		g.lines.append({"dir": l["dir"], "cells": l["cells"].map(dec), "clue": dec.call(l["clue"]),
 			"target": int(l["target"]), "done": l["done"], "solution_ops": l["solution_ops"]})
