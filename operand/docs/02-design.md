@@ -218,7 +218,7 @@ Used throughout the catalog so translations are consistent:
 
 ## 13. UI and UX (Android, landscape, touch)
 
-- **Target:** Android, landscape 1920 × 1080 (sensor landscape), stretch `canvas_items`.
+- **Target:** Android, landscape, base resolution 1600 × 720 (20:9 phone; stretch `canvas_items`, aspect `expand`, so other screen shapes gain space instead of shrinking the UI).
 - **Layout:** left sidebar (Challenge coin and requirement, round score, the selected line's combination with Chips × Mult, then the selected line's target, the expression with the operators the game found, how many combinations hit and the estimated score; Run Info / Options, Plays, Rewrites, money, Ante, Round); top row of Relic medallions and Upgrade / Tool orbs; the **grid** in the centre as the main focus, with one bar under it holding the digit keypad, Rewrite and Submit. There is no separate builder panel and no hand card.
 - **No cards anywhere.** Relics are hexagonal medallions with a rarity rim, Upgrades are orbs (ringed planet for Patterns, crescent for Forms), Rule Variants are mini-grid emblems, Challenges are coins. Tap one for its description and Sell / Use / Buy; drag Relics to reorder.
 - **Grid:** clue cells show targets with an arrow; solved lines show ✓; live colours show hit / miss. Special cells carry a coloured corner badge (+C, +M, ×, ×2, $, ↻) and an explanation in the sidebar when selected.
