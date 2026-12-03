@@ -21,3 +21,11 @@ godot --headless --path godot --script res://tests/run_tests.gd   # core logic t
 ```
 
 Run order after changing content: `verify-reference` (if the reference is available) → `build-catalog` → Godot tests → `build-catalog` again to pick up test coverage.
+
+## UI
+
+`godot/ui/` builds the whole interface in code: `kit.gd` (palette, theme, widgets), `card_view.gd`
+(drawn cards with sway, lift, scoring pulse, dealing and drag), `background.gdshader` (animated
+table background) and `main.gd` (screens, overlays and step-by-step scoring playback).
+Screenshots of every screen: `xvfb-run godot --path godot res://tests/ui_shots.tscn -- <out dir>`.
+The font is Pixelify Sans, SIL Open Font License 1.1 (`godot/fonts/OFL.txt`).

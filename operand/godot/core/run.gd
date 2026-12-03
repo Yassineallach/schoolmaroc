@@ -42,7 +42,8 @@ var consumables: Array = []     # [{"id", "kind"}]
 var boss_used := {}
 var boss_id := ""
 var boss                        # Effect for this Ante's Boss
-var stats := {"lines": 0, "best_line": 0, "rounds": 0}
+var stats := {"lines": 0, "best_line": 0, "rounds": 0, "tiles_played": 0, "tiles_discarded": 0,
+	"purchased": 0, "rerolls": 0, "defeated_by": ""}   # plus "played_<pattern>" counts
 var won := false
 
 # Round state
@@ -266,6 +267,10 @@ func play(line_idx: int, placement: Dictionary, ops: Array) -> Dictionary:
 		for u in placement.values():
 			hand.erase(u)
 	score += out["score"]
+	stats["tiles_played"] = stats.get("tiles_played", 0) + placement.size()
+	if hit:
+		var pk: String = "played_" + out["pattern"]
+		stats[pk] = stats.get(pk, 0) + 1
 	plays_left -= 1
 	stats["lines"] += 1
 	stats["best_line"] = max(stats["best_line"], out["score"])
@@ -304,6 +309,7 @@ func discard(uids: Array) -> Dictionary:
 	for u in uids:
 		hand.erase(u)
 	discards_left -= 1
+	stats["tiles_discarded"] = stats.get("tiles_discarded", 0) + uids.size()
 	for m in modifiers:
 		m.on_discard({"run": self, "tiles": uids})
 	_draw()
@@ -326,6 +332,7 @@ func _check_round_end() -> void:
 		_compute_cash_out()
 	elif plays_left <= 0 or (not can_fill_a_line() and (discards_left <= 0 or draw_pile.is_empty())):
 		phase = "lost"
+		stats["defeated_by"] = boss_id if blind == 2 else BLIND_KINDS[blind]
 
 
 func _compute_cash_out() -> void:
@@ -402,6 +409,7 @@ func buy(i: int) -> Dictionary:
 		consumables.append({"id": it["id"], "kind": it["kind"]})
 	money -= it["cost"]
 	it["sold"] = true
+	stats["purchased"] = stats.get("purchased", 0) + 1
 	return {"ok": true}
 
 
@@ -432,6 +440,7 @@ func reroll() -> Dictionary:
 		return _err("not enough money")
 	money -= shop["reroll_cost"]
 	shop["rerolls"] += 1
+	stats["rerolls"] = stats.get("rerolls", 0) + 1
 	shop["reroll_cost"] = params["reroll_base"] + shop["rerolls"]
 	_fill_shop()
 	for m in modifiers:
