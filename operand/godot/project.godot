@@ -9,6 +9,11 @@ config/name="OPERAND"
 config/description="A mathematical roguelike on a Kakuro-style grid."
 config/version="0.1.0"
 config/features=PackedStringArray("4.7", "Mobile")
+run/main_scene="res://ui/main.tscn"
+
+[autoload]
+
+Game="*res://autoload/game.gd"
 
 [display]
 
