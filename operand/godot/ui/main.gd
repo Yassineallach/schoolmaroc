@@ -445,6 +445,8 @@ func _sidebar() -> Control:
 	v.add_child(K.box(rs, K.PANEL, 8, 12))
 	_animate_score()
 	v.add_child(_hand_box())
+	if run.phase == "round" and not busy and sel_line >= 0:
+		v.add_child(_line_info())
 	var fill := K.spacer()
 	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(fill)
@@ -546,6 +548,36 @@ func _hand_box() -> Control:
 	h.add_child(K.grow(K.box(mult_lbl, K.RED, 6, 10)))
 	v.add_child(h)
 	return K.box(v, K.PANEL, 10, 12)
+
+
+## The selected line in the sidebar: its target, the expression with the operators the game
+## found, how many combinations hit, the estimated score, and the selected special cell.
+func _line_info() -> Control:
+	var run = Game.run
+	var line: Dictionary = run.grid.lines[sel_line]
+	var cells: Array = line["cells"]
+	var v := K.vbox(6)
+	var head := K.hbox(6)
+	head.add_child(K.grow(K.label(("Across" if line["dir"] == "across" else "Down") + " line", 22, K.GREY)))
+	head.add_child(K.label("target %d" % line["target"], 24, K.WHITE))
+	v.add_child(head)
+	var best: Dictionary = run.best_ops(sel_line)
+	var pr := pv_cache
+	var filled: int = pr.get("filled", 0)
+	if best["found"]:
+		var nums := cells.map(func(c): return run.digit_at(c))
+		var size := int(clamp(300.0 / (nums.size() * 2 + 1), 18, 30))
+		v.add_child(K.box(_expr_row(nums, best["ops"], line["target"], size), Color(0, 0, 0, 0.35), 6, 8))
+		v.add_child(K.center(K.label("best of %d way%s · scores %s" % [best["ways"], "" if best["ways"] == 1 else "s", K.num(best["score"])], 20, K.GREEN)))
+	elif filled < cells.size():
+		var left: int = cells.size() - filled
+		v.add_child(K.center(K.label("Write %d more digit%s" % [left, "" if left == 1 else "s"], 22, K.GREY)))
+	else:
+		v.add_child(K.para("No operators reach %d. Change a digit or Rewrite." % line["target"], 22, K.RED))
+	var sp: Dictionary = run.grid.specials.get(sel_cell, {})
+	if not sp.is_empty():
+		v.add_child(K.rich("[color=#%s]%s cell[/color]: %s" % [_special_color(sp).lightened(0.3).to_html(false), _special_name(sp), K.effect_bbcode(_special_effect(sp))], 18, false))
+	return K.box(v, K.PANEL, 8, 10)
 
 
 func _counter(title: String, value: String, color: Color) -> Control:
@@ -822,7 +854,7 @@ func _round(main: VBoxContainer) -> void:
 	if playing:
 		gv.add_child(_keypad())
 	mid.add_child(gv)
-	mid.add_child(_builder_panel())
+	builder_node = gv  # the detection card is shown over the grid area
 	main.add_child(mid)
 
 
@@ -1010,6 +1042,18 @@ func _keypad() -> Control:
 	var clr := K.button("⌫", K.PANEL_INNER, 40, Vector2(96, 92))
 	clr.pressed.connect(_erase)
 	h.add_child(clr)
+	if Game.run.phase == "round" and not busy:
+		h.add_child(K.spacer(10, 0))
+		var rw := K.button("Rewrite\n%d left" % run.rewrites_left, K.RED, 22, Vector2(130, 92))
+		rw.disabled = run.rewrites_left <= 0 or sel_line < 0
+		rw.pressed.connect(_on_rewrite)
+		h.add_child(rw)
+		var pr := pv_cache
+		var ready: bool = pr.get("hit", false) and pr.get("ok", false) and pr.get("boss_error", "") == ""
+		var sb := K.button("Submit", K.BLUE, 34, Vector2(190, 92))
+		sb.disabled = not ready or run.plays_left <= 0
+		sb.pressed.connect(_on_submit)
+		h.add_child(sb)
 	return K.box(h, Color(0, 0, 0, 0.3), 10, 16)
 
 
@@ -1049,16 +1093,6 @@ func _erase() -> void:
 	refresh()
 
 
-func _clear_line() -> void:
-	if busy or sel_line < 0:
-		return
-	for c in Game.run.grid.lines[sel_line]["cells"]:
-		Game.run.clear_digit(c)
-	_select_line(sel_line)
-	Game.save()
-	refresh()
-
-
 ## Hardware keys: digits, Backspace, Enter to submit, arrows to move along the line.
 func _unhandled_input(e: InputEvent) -> void:
 	if not (e is InputEventKey) or not e.pressed or Game.run == null or Game.run.phase != "round" or overlay != null:
@@ -1083,143 +1117,6 @@ func _unhandled_input(e: InputEvent) -> void:
 
 
 # ── Expression builder ──────────────────────────────────────────────────────────
-
-## Beside the grid: the selected line as an expression (digit slots and operator slots),
-## its live value, the scoring combination it would make, and Submit / Rewrite.
-func _builder_panel() -> Control:
-	var run = Game.run
-	var p := K.panel(K.PANEL_DARK, 18)
-	p.custom_minimum_size = Vector2(500, 0)
-	builder_node = p
-	var pv := K.vbox(12)
-	p.add_child(pv)
-	if run.phase != "round" or busy:
-		pv.alignment = BoxContainer.ALIGNMENT_CENTER
-		if not last_result.is_empty():
-			pv.add_child(K.rich(_result_bbcode(last_result), 30))
-		return p
-	if sel_line < 0:
-		pv.add_child(K.para("Every line is solved.", 28, K.GREY))
-		return p
-	var g = run.grid
-	var line: Dictionary = g.lines[sel_line]
-	var cells: Array = line["cells"]
-	if not last_result.is_empty():
-		var lb := Button.new()
-		lb.focus_mode = Control.FOCUS_NONE
-		lb.flat = true
-		var lr := K.rich("[color=#%s]Last line:[/color] %s + %s · [color=#%s]%s[/color]" % [K.GREY.to_html(false),
-			_hand_name("patterns", last_result["pattern"]), _hand_name("forms", last_result["form"]), K.GOLD.to_html(false), K.num(last_result["score"])], 22, false, -1)
-		lb.custom_minimum_size = Vector2(0, 34)
-		lb.add_child(lr)
-		lb.pressed.connect(func(): _show_detection(last_result, false))
-		pv.add_child(K.box(lb, Color(0, 0, 0, 0.3), 4, 8))
-	var head := K.hbox(8)
-	head.add_child(K.grow(K.label(("Across" if line["dir"] == "across" else "Down") + " line", 28, K.GREY)))
-	head.add_child(K.box(K.label("target %d" % line["target"], 30, K.WHITE), K.PANEL_INNER, 6, 10))
-	pv.add_child(head)
-	# Expression: digit slot, operator slot, digit slot … = target
-	var row := K.hbox(4)
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	var best: Dictionary = run.best_ops(sel_line)
-	var ops: Array = best["ops"]
-	var slot := int(clamp(440.0 / (cells.size() * 1.8 - 0.8), 44, 74))
-	for i in cells.size():
-		var c: Vector2i = cells[i]
-		var d: int = run.digit_at(c)
-		var db := K.button(str(d) if d >= 0 else "·", K.CARD_FACE if d >= 0 else K.PANEL_INNER, int(slot * 0.62), Vector2(slot, slot + 14))
-		K.style_button(db, K.CARD_FACE if run.is_locked(c) else (Color("fff8e3") if d >= 0 else K.PANEL_INNER), int(slot * 0.62), K.ODD if d % 2 == 1 else (K.EVEN if d >= 0 else K.GREY))
-		if c == sel_cell:
-			for st in ["normal", "hover"]:
-				var sb: StyleBoxFlat = db.get_theme_stylebox(st).duplicate()
-				sb.set_border_width_all(4)
-				sb.border_color = Color.WHITE
-				db.add_theme_stylebox_override(st, sb)
-		db.pressed.connect(func():
-			sel_cell = c
-			refresh())
-		row.add_child(db)
-		if i < cells.size() - 1:
-			# Operators are never chosen by the player: the game fills in the best combination.
-			var ol := K.label(OP_TEXT[ops[i]] if best["found"] else "?", int(slot * 0.6), K.ORANGE if best["found"] else K.GREY)
-			ol.custom_minimum_size = Vector2(slot * 0.62, slot + 14)
-			ol.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			ol.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			K.use_op_font(ol)
-			row.add_child(ol)
-	pv.add_child(row)
-	pv.add_child(K.center(K.label("Operators are found for you", 20, K.GREY)))
-	# Live value
-	var pr := pv_cache
-	var status := ""
-	var col := K.GREY
-	var filled: int = pr.get("filled", 0)
-	if not pr.has("tiles"):
-		status = "Write %d more digit%s" % [cells.size() - filled, "" if cells.size() - filled == 1 else "s"]
-	elif best["found"]:
-		status = "= %d  ✓ best of %d way%s" % [line["target"], best["ways"], "" if best["ways"] == 1 else "s"]
-		col = K.GREEN
-	else:
-		status = "No operators reach %d" % line["target"]
-		col = K.RED
-	pv.add_child(K.center(K.label(status, 32, col)))
-	# Scoring combination
-	if pr.has("tiles") and not best["found"]:
-		pv.add_child(K.box(K.para("No mix of the four operations turns these digits into %d. Change a digit or Rewrite the target." % line["target"], 22, K.GREY), Color(0, 0, 0, 0.3), 12, 12))
-	else:
-		pv.add_child(_combo_box(pr))
-	var sp: Dictionary = g.specials.get(sel_cell, {})
-	if not sp.is_empty():
-		pv.add_child(K.box(K.rich("[color=#%s]%s cell[/color]: %s" % [_special_color(sp).lightened(0.3).to_html(false), _special_name(sp), K.effect_bbcode(_special_effect(sp))], 22, false), Color(0, 0, 0, 0.3), 8, 10))
-	var fill := K.spacer()
-	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	pv.add_child(fill)
-	var ready: bool = pr.get("hit", false) and pr.get("ok", false) and not pr.get("banned", false) and pr.get("boss_error", "") == ""
-	var submit := K.button("Submit line", K.BLUE, 36, Vector2(0, 96))
-	submit.disabled = not ready or run.plays_left <= 0
-	submit.pressed.connect(_on_submit)
-	pv.add_child(submit)
-	var h := K.hbox(10)
-	var rw := K.button("Rewrite target (%d)" % run.rewrites_left, K.RED, 26, Vector2(0, 76))
-	rw.disabled = run.rewrites_left <= 0
-	rw.pressed.connect(_on_rewrite)
-	h.add_child(K.grow(rw))
-	var cl := K.button("Clear line", K.PANEL_INNER, 26, Vector2(200, 76))
-	cl.pressed.connect(_clear_line)
-	h.add_child(cl)
-	pv.add_child(h)
-	return p
-
-
-## The scoring combination the line would make: Pattern + Form, base Chips × Mult, estimate.
-func _combo_box(pr: Dictionary) -> Control:
-	var v := K.vbox(6)
-	if not pr.has("pattern"):
-		v.add_child(K.para("Fill the line to see its scoring combination.", 24, K.GREY))
-		return K.box(v, Color(0, 0, 0, 0.3), 12, 12)
-	var name := "%s + %s" % [_hand_name("patterns", pr["pattern"]), _hand_name("forms", pr["form"])]
-	var nh := K.hbox(8)
-	nh.add_child(K.grow(K.label(name, 30)))
-	nh.add_child(K.box(K.label("lvl %d/%d" % [pr["pattern_level"], pr["form_level"]], 20, K.INK), K.GOLD if pr["pattern_level"] + pr["form_level"] > 2 else K.CARD_FACE, 3, 8))
-	v.add_child(nh)
-	if pr.has("analysis"):
-		v.add_child(_trait_flow(pr["analysis"], 18))
-		if not pr["analysis"]["contains"].is_empty():
-			v.add_child(K.rich("[color=#%s]Also contains:[/color] %s" % [K.GREY.to_html(false), _names(pr["analysis"]["contains"])], 20, false))
-	var h := K.hbox(6)
-	var ch := K.label(K.num(pr["chips"]), 36)
-	ch.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	h.add_child(K.grow(K.box(ch, K.BLUE, 4, 10)))
-	h.add_child(K.label("×", 34, K.RED))
-	h.add_child(K.grow(K.box(K.label(K.num(pr["mult"]), 36), K.RED, 4, 10)))
-	v.add_child(h)
-	if pr.get("boss_error", "") != "":
-		v.add_child(K.para("Boss rule: " + pr["boss_error"], 24, K.RED))
-	elif pr.has("estimate"):
-		var tag := "Scores" if pr.get("hit", false) else "Would score"
-		v.add_child(K.center(K.rich("%s [color=#%s]%s[/color] with your Relics" % [tag, K.GOLD.to_html(false), K.num(pr["estimate"])], 28, true, -1)))
-	return K.box(v, Color(0, 0, 0, 0.3), 12, 12)
-
 
 func _on_rewrite() -> void:
 	if busy or sel_line < 0:
@@ -1379,11 +1276,6 @@ func _playback(r: Dictionary, line_cells: Array, held_cells: Array) -> void:
 		toast("%s lost a level" % _hand_name("patterns", r["level_down"]))
 
 
-func _result_bbcode(r: Dictionary) -> String:
-	return "%s + %s\n[color=#%s]%s[/color] × [color=#%s]%s[/color] = %s" % [_hand_name("patterns", r["pattern"]), _hand_name("forms", r["form"]),
-		K.BLUE.to_html(false), K.num(r["chips"]), K.RED.to_html(false), K.num(r["mult"]), K.num(r["score"])]
-
-
 # ── Hand detection card ─────────────────────────────────────────────────────────
 
 const FORM_POWER := {"simple": 0, "sum": 0, "blend": 0, "difference": 1, "product": 1, "quotient": 2, "triad": 2, "spectrum": 4}
@@ -1514,9 +1406,9 @@ func _show_detection(r: Dictionary, live: bool) -> void:
 	fx.add_child(card)
 	detect_card = card
 	var rect := builder_node.get_global_rect()
-	card.custom_minimum_size = Vector2(rect.size.x, 0)
+	card.custom_minimum_size = Vector2(min(560.0, rect.size.x), 0)
 	card.reset_size()
-	card.position = Vector2(rect.position.x, rect.position.y + max(0.0, (rect.size.y - card.size.y) / 2.0))
+	card.position = Vector2(rect.position.x + (rect.size.x - card.size.x) / 2.0, rect.position.y + max(0.0, (rect.size.y - card.size.y) / 2.0))
 	if card.size.y > rect.size.y:
 		card.position.y = max(10.0, rect.end.y - card.size.y)
 	card.pivot_offset = card.size / 2.0
