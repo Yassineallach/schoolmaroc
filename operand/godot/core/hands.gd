@@ -1,6 +1,8 @@
 ## Automatic hand detection (docs/02-design.md §7). The player never picks a hand: the line's
 ## digits and operators are read and classified, like poker hands are recognised from cards.
 ## Two axes: the Pattern comes from the digits in cell order, the Form from the operators.
+## A digit appears at most once per line (the Kakuro rule), so Patterns describe what the digits
+## are like (parity, run, step, primes, ratio), never repeats.
 ## Hierarchy: Patterns are listed lowest rank first and the highest matching one is the line's
 ## Pattern; every other matching Pattern is "contained" (Relics can still trigger on it).
 ## Forms never overlap, so exactly one applies. Base values grow with rank on both axes.
@@ -40,15 +42,9 @@ func detect_form(ops: Array, smear := false) -> String:
 		if smear:
 			t = "+" if op in ["+", "*"] else "-"
 		types[t] = true
-	match types.size():
-		1:
-			return {"+": "sum", "-": "difference", "*": "product", "/": "quotient"}[types.keys()[0]]
-		2:
-			return "blend"
-		3:
-			return "triad"
-		_:
-			return "spectrum"
+	if types.size() > 1:
+		return "mixed"
+	return {"+": "sum", "-": "difference", "*": "product", "/": "quotient"}[types.keys()[0]]
 
 
 const OP_NAMES := {"+": "addition", "-": "subtraction", "*": "multiplication", "/": "division"}
@@ -92,8 +88,6 @@ func analyze(digits: Array, ops: Array, smear := false) -> Dictionary:
 			traits.append("constant step %d" % (digits[1] - digits[0]))
 		if _constant_ratio(digits) or _constant_ratio(_reversed(digits)):
 			traits.append("constant ratio")
-	if digits.size() >= 4 and counts.size() > 1 and _is_palindrome(digits):
-		traits.append("palindrome")
 	if op_types.size() == 1:
 		traits.append("pure " + OP_NAMES[op_types[0]])
 	elif op_types.size() > 1:
@@ -133,39 +127,19 @@ func form_def(id: String) -> Dictionary:
 
 
 func _matches(id: String, d: Array) -> bool:
-	var counts := _counts(d)
-	var top: Array = counts.values()
-	top.sort()
-	top.reverse()
 	match id:
 		"scatter":
 			return true
-		"pair":
-			return top[0] >= 2
-		"two_pair":
-			return top.size() >= 2 and top[0] >= 2 and top[1] >= 2
-		"distinct":
-			return top[0] == 1
-		"triple":
-			return top[0] >= 3
 		"parity":
 			return d.all(func(x): return x % 2 == 0) or d.all(func(x): return x % 2 == 1)
 		"sequence":
-			return top[0] == 1 and d.max() - d.min() == d.size() - 1
-		"prime_set":
-			return d.all(func(x): return x in PRIMES)
-		"full_house":
-			return top.size() == 2 and top[0] == 3 and top[1] == 2
+			return _counts(d).size() == d.size() and d.max() - d.min() == d.size() - 1
 		"progression":
 			return _constant_step(d)
-		"palindrome":
-			return top.size() > 1 and _is_palindrome(d)
-		"quad":
-			return top[0] >= 4
+		"prime_set":
+			return d.all(func(x): return x in PRIMES)
 		"geometric":
 			return _constant_ratio(d) or _constant_ratio(_reversed(d))
-		"quint":
-			return top[0] >= 5
 	push_warning("no rule for pattern '%s'" % id)
 	return false
 
@@ -197,10 +171,6 @@ func _constant_ratio(d: Array) -> bool:
 		if d[i] != d[i - 1] * r:
 			return false
 	return true
-
-
-func _is_palindrome(d: Array) -> bool:
-	return d == _reversed(d)
 
 
 func _reversed(d: Array) -> Array:

@@ -3,7 +3,7 @@
   {
    "id": "scatter",
    "name": "Scatter",
-   "rule": "No other pattern applies.",
+   "rule": "No Pattern applies.",
    "min_len": 2,
    "chips": 5,
    "mult": 1,
@@ -13,153 +13,57 @@
    "secret": false
   },
   {
-   "id": "pair",
-   "name": "Pair",
-   "rule": "Two cells share a digit.",
-   "min_len": 2,
-   "chips": 10,
-   "mult": 2,
-   "lvl_chips": 15,
-   "lvl_mult": 1,
-   "celestial": "Ceres",
-   "secret": false
-  },
-  {
-   "id": "two_pair",
-   "name": "Two Pair",
-   "rule": "Two different digits each appear twice.",
-   "min_len": 4,
-   "chips": 15,
-   "mult": 2,
-   "lvl_chips": 15,
-   "lvl_mult": 1,
-   "celestial": "Vesta",
-   "secret": false
-  },
-  {
-   "id": "triple",
-   "name": "Triple",
-   "rule": "Three cells share a digit.",
+   "id": "parity",
+   "name": "Evens or Odds",
+   "rule": "Three or more cells, all even or all odd (2-8-4, 9-1-5).",
    "min_len": 3,
    "chips": 20,
    "mult": 2,
    "lvl_chips": 15,
    "lvl_mult": 1,
-   "celestial": "Juno",
-   "secret": false
-  },
-  {
-   "id": "distinct",
-   "name": "Distinct",
-   "rule": "Four or more cells, all different digits (the classic Kakuro rule).",
-   "min_len": 4,
-   "chips": 25,
-   "mult": 2,
-   "lvl_chips": 20,
-   "lvl_mult": 1,
-   "celestial": "Pallas",
-   "secret": false
-  },
-  {
-   "id": "parity",
-   "name": "Parity",
-   "rule": "Three or more cells, all even or all odd.",
-   "min_len": 3,
-   "chips": 25,
-   "mult": 3,
-   "lvl_chips": 15,
-   "lvl_mult": 2,
    "celestial": "Hygiea",
    "secret": false
   },
   {
-   "id": "full_house",
-   "name": "Full House",
-   "rule": "A Triple and a Pair in a 5-cell line.",
-   "min_len": 5,
-   "chips": 30,
-   "mult": 3,
-   "lvl_chips": 20,
-   "lvl_mult": 1,
-   "celestial": "Quaoar",
-   "secret": false
-  },
-  {
-   "id": "quad",
-   "name": "Quad",
-   "rule": "Four cells share a digit.",
-   "min_len": 4,
-   "chips": 30,
-   "mult": 3,
-   "lvl_chips": 20,
-   "lvl_mult": 1,
-   "celestial": "Ixion",
-   "secret": false
-  },
-  {
    "id": "sequence",
-   "name": "Sequence",
-   "rule": "Three or more cells that are consecutive values once sorted (3-5-4).",
+   "name": "Run",
+   "rule": "Three or more cells holding consecutive values, in any order (3-5-4).",
    "min_len": 3,
    "chips": 30,
-   "mult": 4,
-   "lvl_chips": 30,
-   "lvl_mult": 3,
+   "mult": 3,
+   "lvl_chips": 20,
+   "lvl_mult": 2,
    "celestial": "Haumea",
    "secret": false
   },
   {
-   "id": "quint",
-   "name": "Quint",
-   "rule": "Five cells share a digit. Secret until first played.",
-   "min_len": 5,
-   "chips": 35,
-   "mult": 4,
-   "lvl_chips": 20,
-   "lvl_mult": 2,
-   "celestial": "Gonggong",
-   "secret": true
-  },
-  {
-   "id": "prime_set",
-   "name": "Prime Set",
-   "rule": "Three or more cells, every one prime (2, 3, 5, 7).",
+   "id": "progression",
+   "name": "Step",
+   "rule": "Three or more cells in cell order with the same gap of 2 or more (1-3-5, 9-6-3).",
    "min_len": 3,
-   "chips": 35,
-   "mult": 4,
-   "lvl_chips": 25,
-   "lvl_mult": 2,
-   "celestial": "Makemake",
-   "secret": false
-  },
-  {
-   "id": "palindrome",
-   "name": "Palindrome",
-   "rule": "Four or more cells reading the same both ways, not all equal (8-1-1-8, 3-5-7-5-3).",
-   "min_len": 4,
    "chips": 40,
    "mult": 4,
    "lvl_chips": 25,
    "lvl_mult": 2,
-   "celestial": "Varuna",
-   "secret": false
-  },
-  {
-   "id": "progression",
-   "name": "Progression",
-   "rule": "Three or more cells in cell order with a constant step of 2 or more (1-3-5, 9-6-3).",
-   "min_len": 3,
-   "chips": 45,
-   "mult": 4,
-   "lvl_chips": 30,
-   "lvl_mult": 3,
    "celestial": "Orcus",
    "secret": false
   },
   {
+   "id": "prime_set",
+   "name": "Primes",
+   "rule": "Three or more cells, every one prime (2, 3, 5, 7).",
+   "min_len": 3,
+   "chips": 50,
+   "mult": 5,
+   "lvl_chips": 30,
+   "lvl_mult": 3,
+   "celestial": "Makemake",
+   "secret": false
+  },
+  {
    "id": "geometric",
-   "name": "Geometric",
-   "rule": "Three or more cells in cell order with a constant ratio of 2 or more (1-2-4, 9-3-1).",
+   "name": "Ratio",
+   "rule": "Three or more cells in cell order, each the last one times the same number (1-2-4, 9-3-1).",
    "min_len": 3,
    "chips": 70,
    "mult": 7,
@@ -173,7 +77,7 @@
   {
    "id": "simple",
    "name": "Simple",
-   "rule": "A 2-cell line (one operator, any type).",
+   "rule": "A 2-cell line (one operator).",
    "chips": 0,
    "mult": 0,
    "lvl_chips": 5,
@@ -181,49 +85,9 @@
    "celestial": "Phobos"
   },
   {
-   "id": "sum",
-   "name": "Sum",
-   "rule": "3+ cells, every operator is +.",
-   "chips": 0,
-   "mult": 0,
-   "lvl_chips": 10,
-   "lvl_mult": 1,
-   "celestial": "Io"
-  },
-  {
-   "id": "difference",
-   "name": "Difference",
-   "rule": "3+ cells, every operator is −.",
-   "chips": 10,
-   "mult": 1,
-   "lvl_chips": 15,
-   "lvl_mult": 1,
-   "celestial": "Europa"
-  },
-  {
-   "id": "product",
-   "name": "Product",
-   "rule": "3+ cells, every operator is ×.",
-   "chips": 15,
-   "mult": 2,
-   "lvl_chips": 15,
-   "lvl_mult": 1,
-   "celestial": "Ganymede"
-  },
-  {
-   "id": "quotient",
-   "name": "Quotient",
-   "rule": "3+ cells, every operator is ÷.",
-   "chips": 25,
-   "mult": 3,
-   "lvl_chips": 20,
-   "lvl_mult": 2,
-   "celestial": "Callisto"
-  },
-  {
-   "id": "blend",
-   "name": "Blend",
-   "rule": "Exactly two operator types.",
+   "id": "mixed",
+   "name": "Mixed",
+   "rule": "Two or more operator types in the line.",
    "chips": 5,
    "mult": 1,
    "lvl_chips": 10,
@@ -231,24 +95,44 @@
    "celestial": "Titan"
   },
   {
-   "id": "triad",
-   "name": "Triad",
-   "rule": "Exactly three operator types.",
+   "id": "sum",
+   "name": "All Plus",
+   "rule": "3+ cells, every operator is plus (+).",
    "chips": 15,
    "mult": 2,
    "lvl_chips": 15,
-   "lvl_mult": 2,
-   "celestial": "Triton"
+   "lvl_mult": 1,
+   "celestial": "Io"
   },
   {
-   "id": "spectrum",
-   "name": "Spectrum",
-   "rule": "All four operators in one 5-cell line.",
-   "chips": 40,
+   "id": "product",
+   "name": "All Times",
+   "rule": "3+ cells, every operator is times (×).",
+   "chips": 30,
+   "mult": 3,
+   "lvl_chips": 20,
+   "lvl_mult": 2,
+   "celestial": "Ganymede"
+  },
+  {
+   "id": "difference",
+   "name": "All Minus",
+   "rule": "3+ cells, every operator is minus (−).",
+   "chips": 35,
+   "mult": 3,
+   "lvl_chips": 20,
+   "lvl_mult": 2,
+   "celestial": "Europa"
+  },
+  {
+   "id": "quotient",
+   "name": "All Divide",
+   "rule": "3+ cells, every operator is divide (÷).",
+   "chips": 45,
    "mult": 4,
    "lvl_chips": 25,
    "lvl_mult": 3,
-   "celestial": "Enceladus"
+   "celestial": "Callisto"
   }
  ],
  "celestials": [
@@ -260,95 +144,39 @@
    "effect": "Level up Scatter: +10 Chips, +1 Mult."
   },
   {
-   "id": "planet_pair",
-   "name": "Ceres",
-   "kind": "Planet",
-   "levels": "Pair",
-   "effect": "Level up Pair: +15 Chips, +1 Mult."
-  },
-  {
-   "id": "planet_two_pair",
-   "name": "Vesta",
-   "kind": "Planet",
-   "levels": "Two Pair",
-   "effect": "Level up Two Pair: +15 Chips, +1 Mult."
-  },
-  {
-   "id": "planet_triple",
-   "name": "Juno",
-   "kind": "Planet",
-   "levels": "Triple",
-   "effect": "Level up Triple: +15 Chips, +1 Mult."
-  },
-  {
-   "id": "planet_distinct",
-   "name": "Pallas",
-   "kind": "Planet",
-   "levels": "Distinct",
-   "effect": "Level up Distinct: +20 Chips, +1 Mult."
-  },
-  {
    "id": "planet_parity",
    "name": "Hygiea",
    "kind": "Planet",
-   "levels": "Parity",
-   "effect": "Level up Parity: +15 Chips, +2 Mult."
-  },
-  {
-   "id": "planet_full_house",
-   "name": "Quaoar",
-   "kind": "Planet",
-   "levels": "Full House",
-   "effect": "Level up Full House: +20 Chips, +1 Mult."
-  },
-  {
-   "id": "planet_quad",
-   "name": "Ixion",
-   "kind": "Planet",
-   "levels": "Quad",
-   "effect": "Level up Quad: +20 Chips, +1 Mult."
+   "levels": "Evens or Odds",
+   "effect": "Level up Evens or Odds: +15 Chips, +1 Mult."
   },
   {
    "id": "planet_sequence",
    "name": "Haumea",
    "kind": "Planet",
-   "levels": "Sequence",
-   "effect": "Level up Sequence: +30 Chips, +3 Mult."
-  },
-  {
-   "id": "planet_quint",
-   "name": "Gonggong",
-   "kind": "Planet",
-   "levels": "Quint",
-   "effect": "Level up Quint: +20 Chips, +2 Mult."
-  },
-  {
-   "id": "planet_prime_set",
-   "name": "Makemake",
-   "kind": "Planet",
-   "levels": "Prime Set",
-   "effect": "Level up Prime Set: +25 Chips, +2 Mult."
-  },
-  {
-   "id": "planet_palindrome",
-   "name": "Varuna",
-   "kind": "Planet",
-   "levels": "Palindrome",
-   "effect": "Level up Palindrome: +25 Chips, +2 Mult."
+   "levels": "Run",
+   "effect": "Level up Run: +20 Chips, +2 Mult."
   },
   {
    "id": "planet_progression",
    "name": "Orcus",
    "kind": "Planet",
-   "levels": "Progression",
-   "effect": "Level up Progression: +30 Chips, +3 Mult."
+   "levels": "Step",
+   "effect": "Level up Step: +25 Chips, +2 Mult."
+  },
+  {
+   "id": "planet_prime_set",
+   "name": "Makemake",
+   "kind": "Planet",
+   "levels": "Primes",
+   "effect": "Level up Primes: +30 Chips, +3 Mult."
   },
   {
    "id": "planet_geometric",
    "name": "Eris",
    "kind": "Planet",
-   "levels": "Geometric",
-   "effect": "Level up Geometric: +35 Chips, +3 Mult."
+   "levels": "Ratio",
+   "effect": "Level up Ratio: +35 Chips, +3 Mult."
   },
   {
    "id": "moon_simple",
@@ -358,53 +186,39 @@
    "effect": "Level up Simple: +5 Chips, +1 Mult."
   },
   {
+   "id": "moon_mixed",
+   "name": "Titan",
+   "kind": "Moon",
+   "levels": "Mixed",
+   "effect": "Level up Mixed: +10 Chips, +1 Mult."
+  },
+  {
    "id": "moon_sum",
    "name": "Io",
    "kind": "Moon",
-   "levels": "Sum",
-   "effect": "Level up Sum: +10 Chips, +1 Mult."
-  },
-  {
-   "id": "moon_difference",
-   "name": "Europa",
-   "kind": "Moon",
-   "levels": "Difference",
-   "effect": "Level up Difference: +15 Chips, +1 Mult."
+   "levels": "All Plus",
+   "effect": "Level up All Plus: +15 Chips, +1 Mult."
   },
   {
    "id": "moon_product",
    "name": "Ganymede",
    "kind": "Moon",
-   "levels": "Product",
-   "effect": "Level up Product: +15 Chips, +1 Mult."
+   "levels": "All Times",
+   "effect": "Level up All Times: +20 Chips, +2 Mult."
+  },
+  {
+   "id": "moon_difference",
+   "name": "Europa",
+   "kind": "Moon",
+   "levels": "All Minus",
+   "effect": "Level up All Minus: +20 Chips, +2 Mult."
   },
   {
    "id": "moon_quotient",
    "name": "Callisto",
    "kind": "Moon",
-   "levels": "Quotient",
-   "effect": "Level up Quotient: +20 Chips, +2 Mult."
-  },
-  {
-   "id": "moon_blend",
-   "name": "Titan",
-   "kind": "Moon",
-   "levels": "Blend",
-   "effect": "Level up Blend: +10 Chips, +1 Mult."
-  },
-  {
-   "id": "moon_triad",
-   "name": "Triton",
-   "kind": "Moon",
-   "levels": "Triad",
-   "effect": "Level up Triad: +15 Chips, +2 Mult."
-  },
-  {
-   "id": "moon_spectrum",
-   "name": "Enceladus",
-   "kind": "Moon",
-   "levels": "Spectrum",
-   "effect": "Level up Spectrum: +25 Chips, +3 Mult."
+   "levels": "All Divide",
+   "effect": "Level up All Divide: +25 Chips, +3 Mult."
   }
  ],
  "modifiers": [
@@ -446,21 +260,21 @@
   {
    "id": "doublet",
    "name": "Doublet",
-   "effect": "+8 Mult if the line contains a Pair.",
+   "effect": "+8 Mult if the line contains Evens or Odds.",
    "rarity": "common",
    "cost": 3
   },
   {
    "id": "triplet",
-   "name": "Triplet",
-   "effect": "+12 Mult if the line contains a Triple.",
+   "name": "Runner",
+   "effect": "+12 Mult if the line contains a Run.",
    "rarity": "common",
    "cost": 4
   },
   {
    "id": "double_doublet",
-   "name": "Double Doublet",
-   "effect": "+10 Mult if the line contains Two Pair.",
+   "name": "Stepper",
+   "effect": "+10 Mult if the line contains a Step.",
    "rarity": "common",
    "cost": 4
   },
@@ -481,21 +295,21 @@
   {
    "id": "mirror",
    "name": "Mirror",
-   "effect": "+50 Chips if the line contains a Pair.",
+   "effect": "+50 Chips if the line contains Evens or Odds.",
    "rarity": "common",
    "cost": 3
   },
   {
    "id": "trident",
-   "name": "Trident",
-   "effect": "+100 Chips if the line contains a Triple.",
+   "name": "Sprinter",
+   "effect": "+100 Chips if the line contains a Run.",
    "rarity": "common",
    "cost": 4
   },
   {
    "id": "bipartite",
-   "name": "Bipartite",
-   "effect": "+80 Chips if the line contains Two Pair.",
+   "name": "Strider",
+   "effect": "+80 Chips if the line contains a Step.",
    "rarity": "common",
    "cost": 4
   },
@@ -1089,8 +903,8 @@
   },
   {
    "id": "second_pair",
-   "name": "Second Pair",
-   "effect": "Gains +2 Mult when Two Pair is played.",
+   "name": "Second Step",
+   "effect": "Gains +2 Mult when a Step is played.",
    "rarity": "uncommon",
    "cost": 6
   },
@@ -1356,21 +1170,21 @@
   {
    "id": "duality",
    "name": "Duality",
-   "effect": "×2 Mult if the line contains a Pair.",
+   "effect": "×2 Mult if the line contains Evens or Odds.",
    "rarity": "rare",
    "cost": 8
   },
   {
    "id": "trinity",
    "name": "Trinity",
-   "effect": "×3 Mult if the line contains a Triple.",
+   "effect": "×3 Mult if the line contains Primes.",
    "rarity": "rare",
    "cost": 8
   },
   {
    "id": "tetrad",
    "name": "Tetrad",
-   "effect": "×4 Mult if the line contains a Quad.",
+   "effect": "×4 Mult if the line contains a Ratio.",
    "rarity": "rare",
    "cost": 8
   },
@@ -1475,14 +1289,14 @@
   {
    "id": "repeater",
    "name": "The Repeater",
-   "effect": "+6 Mult for each repeated digit beyond the first copy.",
+   "effect": "+6 Mult if the line has the same Pattern as the line before it.",
    "rarity": "common",
    "cost": 4
   },
   {
    "id": "purist",
    "name": "The Purist",
-   "effect": "×2 Mult if all digits are distinct and the Form is pure Sum (classic Kakuro).",
+   "effect": "×2 Mult if the Form is All Plus (classic Kakuro).",
    "rarity": "uncommon",
    "cost": 6
   },
@@ -1530,8 +1344,8 @@
   },
   {
    "id": "palindromist",
-   "name": "Palindromist",
-   "effect": "×2 Mult if the line is a Palindrome.",
+   "name": "Ladder",
+   "effect": "×2 Mult if the digits rise or fall in cell order.",
    "rarity": "rare",
    "cost": 8
   },
@@ -2194,14 +2008,14 @@
   },
   {
    "id": "repetition",
-   "name": "Repetition Rules",
-   "effect": "Pair, Triple and Quad start at level 2; only odd digits (1, 3, 5, 7, 9) can be written.",
+   "name": "Odd Rules",
+   "effect": "Only odd digits (1, 3, 5, 7, 9) can be written; Step starts at level 2.",
    "extra": ""
   },
   {
    "id": "purist",
    "name": "Purist Rules",
-   "effect": "Distinct gives ×2 Mult; any line with a repeated digit scores ×0.5.",
+   "effect": "Lines using a single operator type score ×2 Mult.",
    "extra": ""
   }
  ],
@@ -2470,7 +2284,7 @@
   {
    "id": "purist_boss",
    "name": "The Purist",
-   "effect": "Repeated digits within a line are forbidden.",
+   "effect": "Every line must make a Pattern (no Scatter).",
    "difficulty": 3,
    "mult": 2,
    "min_ante": 2,
@@ -2479,7 +2293,7 @@
   {
    "id": "repeater_boss",
    "name": "The Repeater",
-   "effect": "Lines with all distinct digits score ×0.5.",
+   "effect": "A line with the same Pattern as the line before it scores ×0.5 Mult.",
    "difficulty": 2,
    "mult": 2,
    "min_ante": 2,
@@ -3042,8 +2856,8 @@
   },
   {
    "id": "a_quint",
-   "name": "Five Alike",
-   "effect": "Play a Quint.",
+   "name": "Long Ratio",
+   "effect": "Play a Ratio on a 4-cell line.",
    "extra": ""
   },
   {

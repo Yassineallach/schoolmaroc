@@ -1033,22 +1033,7 @@ func _keypad() -> Control:
 	for d in range(1, 10):
 		var b := K.button(str(d), K.CARD_FACE, 36, Vector2(64, 76))
 		K.style_button(b, K.CARD_FACE, 36, K.ODD if d % 2 == 1 else K.EVEN)
-		var left: int = run.digits_left(d) if run.phase == "round" and run.rules["digits"].has(d) else 0
-		var here: bool = run.entries.get(sel_cell, -1) == d
-		b.disabled = not run.rules["digits"].has(d) or (left <= 0 and not here)
-		if run.rules["digits"].has(d) and run.phase == "round":
-			# Copies of this digit still free to write this round.
-			var cl := K.label("×%d" % left, 17, K.WHITE)
-			cl.add_theme_constant_override("shadow_offset_y", 0)
-			var cnt := K.box(cl, K.RED if left <= 0 else (K.ORANGE if left == 1 else Color("4a5560")), 1, 6)
-			cnt.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			cnt.position = Vector2(34, 4)
-			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			for st in ["normal", "hover", "pressed", "disabled", "focus"]:
-				var sbx: StyleBoxFlat = b.get_theme_stylebox(st).duplicate()
-				sbx.content_margin_left = 9
-				b.add_theme_stylebox_override(st, sbx)
-			b.add_child(cnt)
+		b.disabled = not run.rules["digits"].has(d) or _used_in_lines(d)
 		b.pressed.connect(_write.bind(d))
 		h.add_child(b)
 	var clr := K.button("⌫", K.PANEL_INNER, 32, Vector2(80, 76))
@@ -1067,6 +1052,18 @@ func _keypad() -> Control:
 		sb.pressed.connect(_on_submit)
 		h.add_child(sb)
 	return K.box(h, Color(0, 0, 0, 0.3), 6, 12)
+
+
+## True when the digit is already in a line through the selected cell (each digit once per line).
+func _used_in_lines(d: int) -> bool:
+	var run = Game.run
+	if run.phase != "round" or sel_cell == Vector2i(-1, -1) or run.grid.is_block(sel_cell):
+		return false
+	for li in run.grid.lines_at(sel_cell):
+		for o in run.grid.lines[li]["cells"]:
+			if o != sel_cell and run.digit_at(o) == d:
+				return true
+	return false
 
 
 func _write(d: int) -> void:
@@ -1285,13 +1282,13 @@ func _playback(r: Dictionary, line_cells: Array, held_cells: Array) -> void:
 
 # ── Hand detection card ─────────────────────────────────────────────────────────
 
-const FORM_POWER := {"simple": 0, "sum": 0, "blend": 0, "difference": 1, "product": 1, "quotient": 2, "triad": 2, "spectrum": 4}
+const FORM_POWER := {"simple": 0, "mixed": 0, "sum": 1, "product": 2, "difference": 2, "quotient": 3}
 
 
 ## 0 ordinary, 1 strong, 2 powerful: Pattern rank plus how rare the Form is.
 func _tier(r: Dictionary) -> int:
 	var power: int = r.get("analysis", {}).get("rank", 0) + FORM_POWER.get(r.get("form", ""), 0)
-	return 2 if power >= 9 else (1 if power >= 5 else 0)
+	return 2 if power >= 6 else (1 if power >= 4 else 0)
 
 
 ## The expression as typed: digits coloured by parity, operators in orange (clear operator font), value in gold.
@@ -1644,7 +1641,7 @@ func _open_run_info() -> void:
 		_info_tab = i
 		_open_run_info())
 	if _info_tab == 0:
-		v.add_child(K.para("Each digit can only be written a limited number of times per round (the counter on each key), so repeated digits are scarce. Detected automatically: you write only digits; the game tries every operator combination that hits the target and keeps the best-scoring one. The highest-ranked matching Pattern scores (bottom of the list is highest); others still count as \"contains\" for Relics. One Form always applies.", 16, K.GREY))
+		v.add_child(K.para("As in Kakuro, a digit can appear only once in each line (keys for digits already in the line are greyed out). Detected automatically: you write only digits; the game tries every operator combination that hits the target and keeps the best-scoring one. The highest-ranked matching Pattern scores (bottom of the list is highest); others still count as \"contains\" for Relics. One Form always applies.", 16, K.GREY))
 		var h := K.hbox(16)
 		for kind in ["patterns", "forms"]:
 			var col := K.vbox(3)

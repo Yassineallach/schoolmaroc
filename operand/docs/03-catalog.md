@@ -7,8 +7,8 @@ Reference effects are paraphrased. **✓src** marks rows whose reference name, r
 Status: **designed** = equivalent specified, **implemented** = handler exists in the engine, **tested** = covered by an automated test.
 
 - [Relics (Jokers)](#relics-jokers) (168)
-- [Hands: Patterns and Forms (poker hands)](#hands-patterns-and-forms-poker-hands) (22)
-- [Upgrades: Planets and Moons (Planet cards)](#upgrades-planets-and-moons-planet-cards) (22)
+- [Hands: Patterns and Forms (poker hands)](#hands-patterns-and-forms-poker-hands) (12)
+- [Upgrades: Planets and Moons (Planet cards)](#upgrades-planets-and-moons-planet-cards) (12)
 - [Theorems (Vouchers)](#theorems-vouchers) (36)
 - [Tools (Tarot)](#tools-tarot) (27)
 - [Anomalies (Spectral)](#anomalies-spectral) (19)
@@ -31,14 +31,14 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 3 | Lusty Joker | +3 Mult per scored Heart | **Summand** | +3 Mult for each + in the played line. | common | Sum form, Plus Stone, Calculator | designed ✓src |
 | 4 | Wrathful Joker | +3 Mult per scored Spade | **Subtrahend** | +4 Mult for each − in the played line (− is harder to use, so +4). | common | Difference form, Minus Arrow | designed ✓src |
 | 5 | Gluttonous Joker | +3 Mult per scored Club | **Divisor** | +4 Mult for each ÷ in the played line. | common | Quotient form, Obelus, Mixed Pair | designed ✓src |
-| 6 | Jolly Joker | +8 Mult if hand contains a Pair | **Doublet** | +8 Mult if the line contains a Pair. | common | Mirror, Duality, Repeater | designed ✓src |
-| 7 | Zany Joker | +12 Mult if Three of a Kind | **Triplet** | +12 Mult if the line contains a Triple. | common | Trident, Trinity | designed ✓src |
-| 8 | Mad Joker | +10 Mult if Two Pair | **Double Doublet** | +10 Mult if the line contains Two Pair. | common | Bipartite, Second Pair | designed ✓src |
+| 6 | Jolly Joker | +8 Mult if hand contains a Pair | **Doublet** | +8 Mult if the line contains Evens or Odds. | common | Mirror, Duality | designed ✓src |
+| 7 | Zany Joker | +12 Mult if Three of a Kind | **Runner** | +12 Mult if the line contains a Run. | common | Trident | designed ✓src |
+| 8 | Mad Joker | +10 Mult if Two Pair | **Stepper** | +10 Mult if the line contains a Step. | common | Bipartite, Second Step | designed ✓src |
 | 9 | Crazy Joker | +12 Mult if Straight | **Successor** | +12 Mult if the line is a Sequence. | common | Induction, Order, Step Skip | tested ✓src |
 | 10 | Droll Joker | +10 Mult if Flush | **Monotone** | +10 Mult if the line has a pure Form (one operator type, 3+ cells). | common | Homogeneous, Uniformity, Tolerance | designed ✓src |
-| 11 | Sly Joker | +50 Chips if Pair | **Mirror** | +50 Chips if the line contains a Pair. | common | Doublet | designed ✓src |
-| 12 | Wily Joker | +100 Chips if Three of a Kind | **Trident** | +100 Chips if the line contains a Triple. | common | Triplet | designed ✓src |
-| 13 | Clever Joker | +80 Chips if Two Pair | **Bipartite** | +80 Chips if the line contains Two Pair. | common | Double Doublet | designed ✓src |
+| 11 | Sly Joker | +50 Chips if Pair | **Mirror** | +50 Chips if the line contains Evens or Odds. | common | Doublet | designed ✓src |
+| 12 | Wily Joker | +100 Chips if Three of a Kind | **Sprinter** | +100 Chips if the line contains a Run. | common | Runner | designed ✓src |
+| 13 | Clever Joker | +80 Chips if Two Pair | **Strider** | +80 Chips if the line contains a Step. | common | Stepper | designed ✓src |
 | 14 | Devious Joker | +100 Chips if Straight | **Induction** | +100 Chips if the line is a Sequence. | common | Successor | designed ✓src |
 | 15 | Crafty Joker | +80 Chips if Flush | **Homogeneous** | +80 Chips if the line has a pure Form. | common | Monotone | designed ✓src |
 | 16 | Half Joker | +20 Mult if hand has 3 or fewer cards | **Half-Line** | +20 Mult if the line has 3 or fewer cells. | common | short lines, Small Target | designed ✓src |
@@ -123,7 +123,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 95 | Diet Cola | Sell to create a Double Tag | **Doubling** | Sell to create a Double Lemma. | uncommon | Lemmas | designed ✓src |
 | 96 | Trading Card | If first discard is 1 card, destroy it and earn $3 | **Exchange** | If the first Rewrite of the round is on a 2-cell line, earn $3. | uncommon | Deficit | designed ✓src |
 | 97 | Flash Card | Gains +2 Mult per reroll | **Iteration** | Gains +2 Mult per shop reroll. | uncommon | Entropy | designed ✓src |
-| 98 | Spare Trousers | Gains +2 Mult per Two Pair played | **Second Pair** | Gains +2 Mult when Two Pair is played. | uncommon | Double Doublet | designed ✓src |
+| 98 | Spare Trousers | Gains +2 Mult per Two Pair played | **Second Step** | Gains +2 Mult when a Step is played. | uncommon | Stepper | designed ✓src |
 | 99 | Ramen | ×2, loses ×0.01 per card discarded | **Diminishing Returns** | ×2 Mult; loses ×0.01 per digit erased. | uncommon | decisive play | designed ✓src |
 | 100 | Seltzer | Retrigger all played cards for 10 hands | **Fizz** | Retrigger all cells for the next 10 lines, then expires. | uncommon | special cells | designed ✓src |
 | 101 | Castle | +3 Chips per discarded card of a suit; suit changes | **Residue Class** | Gains +3 Chips per Rewrite whose new target ≡ k (mod 3); k changes each round. | uncommon | Scratchpad | designed ✓src |
@@ -161,9 +161,9 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 133 | Blueprint | Copies the Joker to the right | **Composition (f∘g)** | Copies the ability of the Relic to its right. | rare | everything | designed ✓src |
 | 134 | Wee Joker | Gains +8 Chips per scored 2 | **Smallest Prime** | Gains +8 Chips each time a 2 is scored. | rare | Small Numbers | designed ✓src |
 | 135 | Hit the Road | Gains ×0.5 per Jack discarded; resets | **Seventh Erasure** | Gains ×0.5 Mult per 7 erased this round; resets each round. | rare | Scratchpad | designed ✓src |
-| 136 | The Duo | ×2 if Pair | **Duality** | ×2 Mult if the line contains a Pair. | rare | Doublet | designed ✓src |
-| 137 | The Trio | ×3 if Three of a Kind | **Trinity** | ×3 Mult if the line contains a Triple. | rare | Triplet | designed ✓src |
-| 138 | The Family | ×4 if Four of a Kind | **Tetrad** | ×4 Mult if the line contains a Quad. | rare | Monad | designed ✓src |
+| 136 | The Duo | ×2 if Pair | **Duality** | ×2 Mult if the line contains Evens or Odds. | rare | Doublet | designed ✓src |
+| 137 | The Trio | ×3 if Three of a Kind | **Trinity** | ×3 Mult if the line contains Primes. | rare | Primes | designed ✓src |
+| 138 | The Family | ×4 if Four of a Kind | **Tetrad** | ×4 Mult if the line contains a Ratio. | rare | Ratio | designed ✓src |
 | 139 | The Order | ×3 if Straight | **Order** | ×3 Mult if the line is a Sequence. | rare | Successor | tested ✓src |
 | 140 | The Tribe | ×2 if Flush | **Uniformity** | ×2 Mult if the line has a pure Form. | rare | Monotone | designed ✓src |
 | 141 | Stuntman | +250 Chips, −2 hand size | **Leverage** | +250 Chips, −2 Rewrites. | rare | Mult-heavy builds | designed ✓src |
@@ -178,15 +178,15 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 150 | Perkeo | At end of shop, Negative copy of a random consumable | **Cantor** | At the end of each shop, create an Inverse copy of a random consumable held. | legendary | Singularity, Doubling Time | designed ✓src |
 | 151 | *original* | — | **The Calculator** | +40 Chips if the line is a pure Sum. | common | Summand, Addition Rules | designed |
 | 152 | *original* | — | **The Multiplier** | +3 Mult per × and a further ×1.5 if the Form is pure Product. | uncommon | Factor, Multiplication Rules | designed |
-| 153 | *original* | — | **The Repeater** | +6 Mult for each repeated digit beyond the first copy. | common | Pair/Triple/Quad, Repetition Rules | designed |
-| 154 | *original* | — | **The Purist** | ×2 Mult if all digits are distinct and the Form is pure Sum (classic Kakuro). | uncommon | Distinct, Purist Rules | tested |
-| 155 | *original* | — | **The Mathematician** | +5 Mult per distinct operator type used. | common | Triad/Spectrum | designed |
+| 153 | *original* | — | **The Repeater** | +6 Mult if the line has the same Pattern as the line before it. | common | The Repeater (boss) | designed |
+| 154 | *original* | — | **The Purist** | ×2 Mult if the Form is All Plus (classic Kakuro). | uncommon | Purist Rules | tested |
+| 155 | *original* | — | **The Mathematician** | +5 Mult per distinct operator type used. | common | Mixed | designed |
 | 156 | *original* | — | **Prime Hunter** | ×1.5 Mult if every cell is prime. | uncommon | Prime Set, Pseudoprime | designed |
 | 157 | *original* | — | **Cross Product** | ×1.25 Mult per junction cell in the line. | rare | grid planning, Adjacency | designed |
 | 158 | *original* | — | **Exact Change** | Earn $1 per junction cell in the line. | common | grid planning | designed |
 | 159 | *original* | — | **Large Target** | +1 Chip per point of the line target (max +200). | common | Product lines | designed |
 | 160 | *original* | — | **Small Target** | ×2 Mult if the target is 10 or less. | uncommon | Quotient lines | designed |
-| 161 | *original* | — | **Palindromist** | ×2 Mult if the line is a Palindrome. | rare | Palindrome | designed |
+| 161 | *original* | — | **Ladder** | ×2 Mult if the digits rise or fall in cell order. | rare | Run, Step | designed |
 | 162 | *original* | — | **Arithmetician** | +15 Mult if the line is a Progression. | common | Progression | designed |
 | 163 | *original* | — | **Geometer** | ×2.5 Mult if the line is Geometric. | rare | Binary Rules | designed |
 | 164 | *original* | — | **Parity Bit** | +12 Mult if the line is a Parity pattern. | common | Even/Odd Function | designed |
@@ -199,55 +199,35 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 
 | # | Reference | Reference effect | OPERAND | Effect | Notes | Synergies | Status |
 |---|---|---|---|---|---|---|---|
-| 1 | High Card / Pluto | — | **Scatter (Pattern)** | No other pattern applies. Base 5 × 1; +10/+1 per level. | min 2 cells | — | tested ✓src |
-| 2 | Pair / Mercury | — | **Pair (Pattern)** | Two cells share a digit. Base 10 × 2; +15/+1 per level. | min 2 cells | — | tested ✓src |
-| 3 | Two Pair / Uranus | — | **Two Pair (Pattern)** | Two different digits each appear twice. Base 15 × 2; +15/+1 per level. | min 4 cells | — | tested ✓src |
-| 4 | Three of a Kind / Venus | — | **Triple (Pattern)** | Three cells share a digit. Base 20 × 2; +15/+1 per level. | min 3 cells | — | tested ✓src |
-| 5 | none (new) | — | **Distinct (Pattern)** | Four or more cells, all different digits (the classic Kakuro rule). Base 25 × 2; +20/+1 per level. | min 4 cells | — | tested |
-| 6 | none (new) | — | **Parity (Pattern)** | Three or more cells, all even or all odd. Base 25 × 3; +15/+2 per level. | min 3 cells | — | tested |
-| 7 | Full House / Earth | — | **Full House (Pattern)** | A Triple and a Pair in a 5-cell line. Base 30 × 3; +20/+1 per level. | min 5 cells | — | tested ✓src |
-| 8 | Four of a Kind / Mars | — | **Quad (Pattern)** | Four cells share a digit. Base 30 × 3; +20/+1 per level. | min 4 cells | — | tested ✓src |
-| 9 | Straight / Saturn | — | **Sequence (Pattern)** | Three or more cells that are consecutive values once sorted (3-5-4). Base 30 × 4; +30/+3 per level. | min 3 cells | — | tested ✓src |
-| 10 | Five of a Kind / Planet X | — | **Quint (Pattern)** | Five cells share a digit. Secret until first played. Base 35 × 4; +20/+2 per level. | min 5 cells | — | tested ✓src |
-| 11 | none (new) | — | **Prime Set (Pattern)** | Three or more cells, every one prime (2, 3, 5, 7). Base 35 × 4; +25/+2 per level. | min 3 cells | — | tested |
-| 12 | none (new) | — | **Palindrome (Pattern)** | Four or more cells reading the same both ways, not all equal (8-1-1-8, 3-5-7-5-3). Base 40 × 4; +25/+2 per level. | min 4 cells | — | tested |
-| 13 | none (new) | — | **Progression (Pattern)** | Three or more cells in cell order with a constant step of 2 or more (1-3-5, 9-6-3). Base 45 × 4; +30/+3 per level. | min 3 cells | — | tested |
-| 14 | Straight Flush / Neptune (top regular hand) | — | **Geometric (Pattern)** | Three or more cells in cell order with a constant ratio of 2 or more (1-2-4, 9-3-1). Base 70 × 7; +35/+3 per level. | min 3 cells | — | tested ✓src |
-| 15 | none (new) | — | **Simple (Form)** | A 2-cell line (one operator, any type). Adds 0 Chips, 0 Mult; +5/+1 per level. |  | — | tested |
-| 16 | Flush / Jupiter (operator uniformity) | — | **Sum (Form)** | 3+ cells, every operator is +. Adds 0 Chips, 0 Mult; +10/+1 per level. |  | — | tested ✓src |
-| 17 | none (new; extends Flush) | — | **Difference (Form)** | 3+ cells, every operator is −. Adds 10 Chips, 1 Mult; +15/+1 per level. |  | — | tested |
-| 18 | none (new; extends Flush) | — | **Product (Form)** | 3+ cells, every operator is ×. Adds 15 Chips, 2 Mult; +15/+1 per level. |  | — | tested |
-| 19 | none (new; extends Flush) | — | **Quotient (Form)** | 3+ cells, every operator is ÷. Adds 25 Chips, 3 Mult; +20/+2 per level. |  | — | tested |
-| 20 | none (new) | — | **Blend (Form)** | Exactly two operator types. Adds 5 Chips, 1 Mult; +10/+1 per level. |  | — | tested |
-| 21 | Flush House / Ceres (secret tier) | — | **Triad (Form)** | Exactly three operator types. Adds 15 Chips, 2 Mult; +15/+2 per level. |  | — | tested ✓src |
-| 22 | Flush Five / Eris (secret tier) | — | **Spectrum (Form)** | All four operators in one 5-cell line. Adds 40 Chips, 4 Mult; +25/+3 per level. |  | — | tested ✓src |
+| 1 | High Card / Pluto | — | **Scatter (Pattern)** | No Pattern applies. Base 5 × 1; +10/+1 per level. | min 2 cells | — | tested ✓src |
+| 2 | Flush / Jupiter | — | **Evens or Odds (Pattern)** | Three or more cells, all even or all odd (2-8-4, 9-1-5). Base 20 × 2; +15/+1 per level. | min 3 cells | — | tested |
+| 3 | Straight / Saturn | — | **Run (Pattern)** | Three or more cells holding consecutive values, in any order (3-5-4). Base 30 × 3; +20/+2 per level. | min 3 cells | — | tested ✓src |
+| 4 | none (new) | — | **Step (Pattern)** | Three or more cells in cell order with the same gap of 2 or more (1-3-5, 9-6-3). Base 40 × 4; +25/+2 per level. | min 3 cells | — | tested |
+| 5 | none (new) | — | **Primes (Pattern)** | Three or more cells, every one prime (2, 3, 5, 7). Base 50 × 5; +30/+3 per level. | min 3 cells | — | tested |
+| 6 | Straight Flush / Neptune (top hand) | — | **Ratio (Pattern)** | Three or more cells in cell order, each the last one times the same number (1-2-4, 9-3-1). Base 70 × 7; +35/+3 per level. | min 3 cells | — | tested ✓src |
+| 7 | none (new) | — | **Simple (Form)** | A 2-cell line (one operator). Adds 0 Chips, 0 Mult; +5/+1 per level. |  | — | tested |
+| 8 | none (new) | — | **Mixed (Form)** | Two or more operator types in the line. Adds 5 Chips, 1 Mult; +10/+1 per level. |  | — | tested |
+| 9 | Flush / Jupiter (operator uniformity) | — | **All Plus (Form)** | 3+ cells, every operator is plus (+). Adds 15 Chips, 2 Mult; +15/+1 per level. |  | — | tested ✓src |
+| 10 | none (new; extends Flush) | — | **All Times (Form)** | 3+ cells, every operator is times (×). Adds 30 Chips, 3 Mult; +20/+2 per level. |  | — | tested |
+| 11 | none (new; extends Flush) | — | **All Minus (Form)** | 3+ cells, every operator is minus (−). Adds 35 Chips, 3 Mult; +20/+2 per level. |  | — | tested |
+| 12 | none (new; extends Flush) | — | **All Divide (Form)** | 3+ cells, every operator is divide (÷). Adds 45 Chips, 4 Mult; +25/+3 per level. |  | — | tested |
 
 ## Upgrades: Planets and Moons (Planet cards)
 
 | # | Reference | Reference effect | OPERAND | Effect | Kind | Synergies | Status |
 |---|---|---|---|---|---|---|---|
 | 1 | High Card / Pluto | — | **Sedna** | Level up Scatter: +10 Chips, +1 Mult. | Planet | — | tested ✓src |
-| 2 | Pair / Mercury | — | **Ceres** | Level up Pair: +15 Chips, +1 Mult. | Planet | — | tested ✓src |
-| 3 | Two Pair / Uranus | — | **Vesta** | Level up Two Pair: +15 Chips, +1 Mult. | Planet | — | tested ✓src |
-| 4 | Three of a Kind / Venus | — | **Juno** | Level up Triple: +15 Chips, +1 Mult. | Planet | — | tested ✓src |
-| 5 | none (new) | — | **Pallas** | Level up Distinct: +20 Chips, +1 Mult. | Planet | — | tested |
-| 6 | none (new) | — | **Hygiea** | Level up Parity: +15 Chips, +2 Mult. | Planet | — | tested |
-| 7 | Full House / Earth | — | **Quaoar** | Level up Full House: +20 Chips, +1 Mult. | Planet | — | tested ✓src |
-| 8 | Four of a Kind / Mars | — | **Ixion** | Level up Quad: +20 Chips, +1 Mult. | Planet | — | tested ✓src |
-| 9 | Straight / Saturn | — | **Haumea** | Level up Sequence: +30 Chips, +3 Mult. | Planet | — | tested ✓src |
-| 10 | Five of a Kind / Planet X | — | **Gonggong** | Level up Quint: +20 Chips, +2 Mult. | Planet | — | tested ✓src |
-| 11 | none (new) | — | **Makemake** | Level up Prime Set: +25 Chips, +2 Mult. | Planet | — | tested |
-| 12 | none (new) | — | **Varuna** | Level up Palindrome: +25 Chips, +2 Mult. | Planet | — | tested |
-| 13 | none (new) | — | **Orcus** | Level up Progression: +30 Chips, +3 Mult. | Planet | — | tested |
-| 14 | Straight Flush / Neptune (top regular hand) | — | **Eris** | Level up Geometric: +35 Chips, +3 Mult. | Planet | — | tested ✓src |
-| 15 | none (new) | — | **Phobos** | Level up Simple: +5 Chips, +1 Mult. | Moon | — | tested |
-| 16 | Flush / Jupiter (operator uniformity) | — | **Io** | Level up Sum: +10 Chips, +1 Mult. | Moon | — | tested ✓src |
-| 17 | none (new; extends Flush) | — | **Europa** | Level up Difference: +15 Chips, +1 Mult. | Moon | — | tested |
-| 18 | none (new; extends Flush) | — | **Ganymede** | Level up Product: +15 Chips, +1 Mult. | Moon | — | tested |
-| 19 | none (new; extends Flush) | — | **Callisto** | Level up Quotient: +20 Chips, +2 Mult. | Moon | — | tested |
-| 20 | none (new) | — | **Titan** | Level up Blend: +10 Chips, +1 Mult. | Moon | — | tested |
-| 21 | Flush House / Ceres (secret tier) | — | **Triton** | Level up Triad: +15 Chips, +2 Mult. | Moon | — | tested ✓src |
-| 22 | Flush Five / Eris (secret tier) | — | **Enceladus** | Level up Spectrum: +25 Chips, +3 Mult. | Moon | — | tested ✓src |
+| 2 | Flush / Jupiter | — | **Hygiea** | Level up Evens or Odds: +15 Chips, +1 Mult. | Planet | — | tested |
+| 3 | Straight / Saturn | — | **Haumea** | Level up Run: +20 Chips, +2 Mult. | Planet | — | tested ✓src |
+| 4 | none (new) | — | **Orcus** | Level up Step: +25 Chips, +2 Mult. | Planet | — | tested |
+| 5 | none (new) | — | **Makemake** | Level up Primes: +30 Chips, +3 Mult. | Planet | — | tested |
+| 6 | Straight Flush / Neptune (top hand) | — | **Eris** | Level up Ratio: +35 Chips, +3 Mult. | Planet | — | tested ✓src |
+| 7 | none (new) | — | **Phobos** | Level up Simple: +5 Chips, +1 Mult. | Moon | — | tested |
+| 8 | none (new) | — | **Titan** | Level up Mixed: +10 Chips, +1 Mult. | Moon | — | tested |
+| 9 | Flush / Jupiter (operator uniformity) | — | **Io** | Level up All Plus: +15 Chips, +1 Mult. | Moon | — | tested ✓src |
+| 10 | none (new; extends Flush) | — | **Ganymede** | Level up All Times: +20 Chips, +2 Mult. | Moon | — | tested |
+| 11 | none (new; extends Flush) | — | **Europa** | Level up All Minus: +20 Chips, +2 Mult. | Moon | — | tested |
+| 12 | none (new; extends Flush) | — | **Callisto** | Level up All Divide: +25 Chips, +3 Mult. | Moon | — | tested |
 
 ## Theorems (Vouchers)
 
@@ -368,8 +348,8 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 16 | *original* | — | **Addition Rules** | Sum starts at level 3. + operators give +1 Mult each. |  | — | tested |
 | 17 | *original* | — | **Multiplication Rules** | Product starts at level 3. ÷ is unavailable all run. |  | — | tested |
 | 18 | *original* | — | **Chaos Rules** | Each Challenge, one random Boss rule is active alongside the normal Challenge. |  | — | designed |
-| 19 | *original* | — | **Repetition Rules** | Pair, Triple and Quad start at level 2; only odd digits (1, 3, 5, 7, 9) can be written. |  | — | tested |
-| 20 | *original* | — | **Purist Rules** | Distinct gives ×2 Mult; any line with a repeated digit scores ×0.5. |  | — | tested |
+| 19 | *original* | — | **Odd Rules** | Only odd digits (1, 3, 5, 7, 9) can be written; Step starts at level 2. |  | — | tested |
+| 20 | *original* | — | **Purist Rules** | Lines using a single operator type score ×2 Mult. |  | — | tested |
 
 ## Bosses (Boss Blinds; Minor and Major Challenges are the Small and Big Blinds)
 
@@ -404,8 +384,8 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 27 | Crimson Heart | One random Joker disabled each hand | **The Null Function** | One random Relic is disabled for each Play. | 4 | — | designed ✓src |
 | 28 | Cerulean Bell | Forces 1 card to always be selected | **The Fixed Point** | One cell is pinned: every Play must place it. | 4 | — | designed ✓src |
 | 29 | *original* | — | **The Divider** | Quotient lines ×2; lines using + score ×0.5. | 3 | — | tested |
-| 30 | *original* | — | **The Purist** | Repeated digits within a line are forbidden. | 3 | — | tested |
-| 31 | *original* | — | **The Repeater** | Lines with all distinct digits score ×0.5. | 2 | — | tested |
+| 30 | *original* | — | **The Purist** | Every line must make a Pattern (no Scatter). | 3 | — | tested |
+| 31 | *original* | — | **The Repeater** | A line with the same Pattern as the line before it scores ×0.5 Mult. | 2 | — | tested |
 | 32 | *original* | — | **The Inverter** | Form bonuses swap: Sum↔Quotient, Product↔Difference. | 3 | — | designed |
 | 33 | *original* | — | **The Prime Master** | Every line must contain at least one prime. | 2 | — | tested |
 | 34 | *original* | — | **The Examiner** | Every line must use at least two operator types. | 3 | — | tested |
@@ -524,7 +504,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 3 | *original* | — | **Theorem** | Beat Ante 8. |  | — | designed |
 | 4 | *original* | — | **Corollary** | Reach Ante 12 in Endless mode. |  | — | designed |
 | 5 | *original* | — | **Full Spectrum** | Play a Spectrum line. |  | — | designed |
-| 6 | *original* | — | **Five Alike** | Play a Quint. |  | — | designed |
+| 6 | *original* | — | **Long Ratio** | Play a Ratio on a 4-cell line. |  | — | designed |
 | 7 | *original* | — | **Doubling Sequence** | Play 1-2-4-8. |  | — | designed |
 | 8 | *original* | — | **Completed Proof** | Fill an entire grid in one Challenge. |  | — | designed |
 | 9 | *original* | — | **Ten Thousand** | Score 10,000 in a single line. |  | — | designed |

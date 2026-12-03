@@ -60,8 +60,7 @@ static func _solutions(run, li: int) -> Array:
 	out.append({"digits": hidden, "ops": g.lines[li]["solution_ops"]})
 	var pool := []
 	for d in run.rules["digits"]:
-		for k in min(cells.size(), run.digits_left(d)):
-			pool.append(d)
+		pool.append(d)   # a digit appears once per line
 	var found: Dictionary = g.solve_with(li, pool, run.rules["banned_ops"], BUDGET)
 	if not found.is_empty():
 		out.append(found)

@@ -8,35 +8,27 @@
 
 const patternRows = [
   // id, name, rule, minLen, chips, mult, +chips/lvl, +mult/lvl, planet, reference hand / planet, secret
-  // Ranked by how hard each Pattern is to reach on a real target (tools/reach-patterns.mjs), not by
-  // poker rarity: digits are chosen freely, so repeated digits (Pair … Quint) are easy and cheap,
-  // while ordered digits (Progression, Geometric) get harder as lines get longer.
-  ['scatter', 'Scatter', 'No other pattern applies.', 2, 5, 1, 10, 1, 'Sedna', 'High Card / Pluto'],
-  ['pair', 'Pair', 'Two cells share a digit.', 2, 10, 2, 15, 1, 'Ceres', 'Pair / Mercury'],
-  ['two_pair', 'Two Pair', 'Two different digits each appear twice.', 4, 15, 2, 15, 1, 'Vesta', 'Two Pair / Uranus'],
-  ['triple', 'Triple', 'Three cells share a digit.', 3, 20, 2, 15, 1, 'Juno', 'Three of a Kind / Venus'],
-  ['distinct', 'Distinct', 'Four or more cells, all different digits (the classic Kakuro rule).', 4, 25, 2, 20, 1, 'Pallas', 'none (new)'],
-  ['parity', 'Parity', 'Three or more cells, all even or all odd.', 3, 25, 3, 15, 2, 'Hygiea', 'none (new)'],
-  ['full_house', 'Full House', 'A Triple and a Pair in a 5-cell line.', 5, 30, 3, 20, 1, 'Quaoar', 'Full House / Earth'],
-  ['quad', 'Quad', 'Four cells share a digit.', 4, 30, 3, 20, 1, 'Ixion', 'Four of a Kind / Mars'],
-  ['sequence', 'Sequence', 'Three or more cells that are consecutive values once sorted (3-5-4).', 3, 30, 4, 30, 3, 'Haumea', 'Straight / Saturn'],
-  ['quint', 'Quint', 'Five cells share a digit. Secret until first played.', 5, 35, 4, 20, 2, 'Gonggong', 'Five of a Kind / Planet X', true],
-  ['prime_set', 'Prime Set', 'Three or more cells, every one prime (2, 3, 5, 7).', 3, 35, 4, 25, 2, 'Makemake', 'none (new)'],
-  ['palindrome', 'Palindrome', 'Four or more cells reading the same both ways, not all equal (8-1-1-8, 3-5-7-5-3).', 4, 40, 4, 25, 2, 'Varuna', 'none (new)'],
-  ['progression', 'Progression', 'Three or more cells in cell order with a constant step of 2 or more (1-3-5, 9-6-3).', 3, 45, 4, 30, 3, 'Orcus', 'none (new)'],
-  ['geometric', 'Geometric', 'Three or more cells in cell order with a constant ratio of 2 or more (1-2-4, 9-3-1).', 3, 70, 7, 35, 3, 'Eris', 'Straight Flush / Neptune (top regular hand)'],
+  // A digit may appear only once per line (the Kakuro rule), so Patterns describe what the digits
+  // are like, never repeats. Six hands, ranked by how hard each is to reach on a real target
+  // (tools/reach-patterns.mjs).
+  ['scatter', 'Scatter', 'No Pattern applies.', 2, 5, 1, 10, 1, 'Sedna', 'High Card / Pluto'],
+  ['parity', 'Evens or Odds', 'Three or more cells, all even or all odd (2-8-4, 9-1-5).', 3, 20, 2, 15, 1, 'Hygiea', 'Flush / Jupiter'],
+  ['sequence', 'Run', 'Three or more cells holding consecutive values, in any order (3-5-4).', 3, 30, 3, 20, 2, 'Haumea', 'Straight / Saturn'],
+  ['progression', 'Step', 'Three or more cells in cell order with the same gap of 2 or more (1-3-5, 9-6-3).', 3, 40, 4, 25, 2, 'Orcus', 'none (new)'],
+  ['prime_set', 'Primes', 'Three or more cells, every one prime (2, 3, 5, 7).', 3, 50, 5, 30, 3, 'Makemake', 'none (new)'],
+  ['geometric', 'Ratio', 'Three or more cells in cell order, each the last one times the same number (1-2-4, 9-3-1).', 3, 70, 7, 35, 3, 'Eris', 'Straight Flush / Neptune (top hand)'],
 ];
 
 const formRows = [
   // id, name, rule, chips, mult, +chips/lvl, +mult/lvl, moon, reference
-  ['simple', 'Simple', 'A 2-cell line (one operator, any type).', 0, 0, 5, 1, 'Phobos', 'none (new)'],
-  ['sum', 'Sum', '3+ cells, every operator is +.', 0, 0, 10, 1, 'Io', 'Flush / Jupiter (operator uniformity)'],
-  ['difference', 'Difference', '3+ cells, every operator is −.', 10, 1, 15, 1, 'Europa', 'none (new; extends Flush)'],
-  ['product', 'Product', '3+ cells, every operator is ×.', 15, 2, 15, 1, 'Ganymede', 'none (new; extends Flush)'],
-  ['quotient', 'Quotient', '3+ cells, every operator is ÷.', 25, 3, 20, 2, 'Callisto', 'none (new; extends Flush)'],
-  ['blend', 'Blend', 'Exactly two operator types.', 5, 1, 10, 1, 'Titan', 'none (new)'],
-  ['triad', 'Triad', 'Exactly three operator types.', 15, 2, 15, 2, 'Triton', 'Flush House / Ceres (secret tier)'],
-  ['spectrum', 'Spectrum', 'All four operators in one 5-cell line.', 40, 4, 25, 3, 'Enceladus', 'Flush Five / Eris (secret tier)'],
+  // The game picks the operators that score best, so mixing types is easy; one type all the way
+  // along the line is the hard, valuable choice.
+  ['simple', 'Simple', 'A 2-cell line (one operator).', 0, 0, 5, 1, 'Phobos', 'none (new)'],
+  ['mixed', 'Mixed', 'Two or more operator types in the line.', 5, 1, 10, 1, 'Titan', 'none (new)'],
+  ['sum', 'All Plus', '3+ cells, every operator is plus (+).', 15, 2, 15, 1, 'Io', 'Flush / Jupiter (operator uniformity)'],
+  ['product', 'All Times', '3+ cells, every operator is times (×).', 30, 3, 20, 2, 'Ganymede', 'none (new; extends Flush)'],
+  ['difference', 'All Minus', '3+ cells, every operator is minus (−).', 35, 3, 20, 2, 'Europa', 'none (new; extends Flush)'],
+  ['quotient', 'All Divide', '3+ cells, every operator is divide (÷).', 45, 4, 25, 3, 'Callisto', 'none (new; extends Flush)'],
 ];
 
 export const patterns = patternRows.map(([id, name, rule, minLen, chips, mult, lvlChips, lvlMult, celestial, ref, secret]) =>

@@ -121,8 +121,8 @@ export const decks = toObjs([
   ['addition', null, null, 'Addition Rules', 'Sum starts at level 3. + operators give +1 Mult each.'],
   ['multiplication', null, null, 'Multiplication Rules', 'Product starts at level 3. ÷ is unavailable all run.'],
   ['chaos', null, null, 'Chaos Rules', 'Each Challenge, one random Boss rule is active alongside the normal Challenge.'],
-  ['repetition', null, null, 'Repetition Rules', 'Pair, Triple and Quad start at level 2; only odd digits (1, 3, 5, 7, 9) can be written.'],
-  ['purist', null, null, 'Purist Rules', 'Distinct gives ×2 Mult; any line with a repeated digit scores ×0.5.'],
+  ['repetition', null, null, 'Odd Rules', 'Only odd digits (1, 3, 5, 7, 9) can be written; Step starts at level 2.'],
+  ['purist', null, null, 'Purist Rules', 'Lines using a single operator type score ×2 Mult.'],
 ], 'extra');
 
 // ── BOSSES: every third blind. Difficulty 1–5. Showdown bosses appear on Antes 8, 16, … ──
@@ -158,8 +158,8 @@ export const bosses = toObjs([
   ['fixed_point', 'Cerulean Bell', 'Forces 1 card to always be selected', 'The Fixed Point', 'One cell is pinned: every Play must place it.', 4],
   // originals from the brief and new mechanics
   ['divider', null, null, 'The Divider', 'Quotient lines ×2; lines using + score ×0.5.', 3],
-  ['purist_boss', null, null, 'The Purist', 'Repeated digits within a line are forbidden.', 3],
-  ['repeater_boss', null, null, 'The Repeater', 'Lines with all distinct digits score ×0.5.', 2],
+  ['purist_boss', null, null, 'The Purist', 'Every line must make a Pattern (no Scatter).', 3],
+  ['repeater_boss', null, null, 'The Repeater', 'A line with the same Pattern as the line before it scores ×0.5 Mult.', 2],
   ['inverter', null, null, 'The Inverter', 'Form bonuses swap: Sum↔Quotient, Product↔Difference.', 3],
   ['prime_master', null, null, 'The Prime Master', 'Every line must contain at least one prime.', 2],
   ['examiner', null, null, 'The Examiner', 'Every line must use at least two operator types.', 3],
@@ -272,7 +272,7 @@ export const achievements = toObjs([
   ['a_ante8', null, null, 'Theorem', 'Beat Ante 8.'],
   ['a_ante12', null, null, 'Corollary', 'Reach Ante 12 in Endless mode.'],
   ['a_spectrum', null, null, 'Full Spectrum', 'Play a Spectrum line.'],
-  ['a_quint', null, null, 'Five Alike', 'Play a Quint.'],
+  ['a_quint', null, null, 'Long Ratio', 'Play a Ratio on a 4-cell line.'],
   ['a_geometric', null, null, 'Doubling Sequence', 'Play 1-2-4-8.'],
   ['a_grid', null, null, 'Completed Proof', 'Fill an entire grid in one Challenge.'],
   ['a_10k', null, null, 'Ten Thousand', 'Score 10,000 in a single line.'],

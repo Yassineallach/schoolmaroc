@@ -1,8 +1,10 @@
 ## Kakuro-style grid (docs/02-design.md §4).
 ## Coordinates are Vector2i(col, row). Row 0 and column 0 are always blocks: they hold the
-## clues of lines that start at the edge. A line is a maximal run of 2–5 white cells,
+## clues of lines that start at the edge. A line is a maximal run of 2–5 white cells (never
+## longer than the number of allowed digits, since a digit appears once per line),
 ## read left→right (across) or top→bottom (down). Its clue sits in the block just before it.
-## Targets come from a hidden random fill, so every line can be solved consistently.
+## Targets come from a hidden random fill with no digit repeated in any line (the Kakuro rule),
+## so every line can be solved consistently.
 ## Pure data: serialises with to_dict()/from_dict().
 extends RefCounted
 
@@ -20,6 +22,7 @@ var tiles := {}               # Vector2i → tile Dictionary, for cells locked i
 var specials := {}            # Vector2i → {coating?, finish?, mark?}: special cells the digit entered there takes on
 var digits: Array = [1, 2, 3, 4, 5, 6, 7, 8, 9]   # digits the hidden fill may use
 var banned_ops: Array = []    # operators hidden solutions may not use
+var max_run := MAX_RUN         # longest line: MAX_RUN, or fewer when few digits are allowed
 var lines: Array = []         # [{dir, cells: Array[Vector2i], clue, target, done, solution_ops}]
 
 
@@ -44,6 +47,7 @@ static func generate(rng, ante: int, allowed: Array = [1, 2, 3, 4, 5, 6, 7, 8, 9
 	var g = load("res://core/grid.gd").new()
 	g.digits = allowed.duplicate()
 	g.banned_ops = banned.duplicate()
+	g.max_run = clampi(allowed.size(), 2, MAX_RUN)
 	var n := size_for_ante(ante)
 	for attempt in 200:
 		g._layout(rng, n)
@@ -107,7 +111,7 @@ func _layout(rng, n: int) -> void:
 	for pass_i in 3:
 		for dir in [Vector2i(1, 0), Vector2i(0, 1)]:
 			for run in _runs(dir):
-				if run.size() > MAX_RUN:
+				if run.size() > max_run:
 					blocks[run[run.size() / 2]] = true
 	# A cell in no line (run of 1 both ways) becomes a block.
 	var changed := true
@@ -159,8 +163,10 @@ func _run_len(c: Vector2i, dir: Vector2i) -> int:
 func _fill(rng) -> void:
 	for attempt in 50:
 		solution.clear()
-		for c in white_cells():
-			solution[c] = digits[rng.randi_in("grid", 0, digits.size() - 1)]
+		var cells := white_cells()
+		_steps = 0
+		if not _fill_from(rng, cells, 0):
+			continue
 		var all_ok := true
 		for line in lines:
 			if not _pick_target(rng, line):
@@ -168,6 +174,36 @@ func _fill(rng) -> void:
 				break
 		if all_ok:
 			return
+
+
+var _steps := 0
+
+
+## Backtracking fill: each cell gets a random digit not already used in either of its lines.
+func _fill_from(rng, cells: Array, k: int) -> bool:
+	if k == cells.size():
+		return true
+	_steps += 1
+	if _steps > 20000:
+		return false
+	var c: Vector2i = cells[k]
+	var used := {}
+	for li in lines_at(c):
+		for o in lines[li]["cells"]:
+			if solution.has(o):
+				used[solution[o]] = true
+	var options := digits.filter(func(d): return not used.has(d))
+	for i in range(options.size() - 1, 0, -1):
+		var j: int = rng.randi_in("grid", 0, i)
+		var t = options[i]
+		options[i] = options[j]
+		options[j] = t
+	for d in options:
+		solution[c] = d
+		if _fill_from(rng, cells, k + 1):
+			return true
+	solution.erase(c)
+	return false
 
 
 ## Random operators over the hidden digits until the value is a valid target.
@@ -353,14 +389,16 @@ func _search(nums: Array, free: Array, k: int, pool: Array, op_seqs: Array, targ
 	var tried := {}
 	for i in pool.size():
 		var d: int = pool[i]
-		if tried.has(d):
+		if tried.has(d) or nums.has(d):   # a digit appears once per line
 			continue
 		tried[d] = true
 		nums[free[k]] = d
 		pool.remove_at(i)
 		var found := _search(nums, free, k + 1, pool, op_seqs, target)
 		pool.insert(i, d)
+		nums[free[k]] = null
 		if not found.is_empty():
+			nums[free[k]] = d
 			return found
 	return []
 

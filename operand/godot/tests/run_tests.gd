@@ -28,7 +28,7 @@ func _init() -> void:
 	test_scoring(catalog)
 	test_grid()
 	test_run(catalog)
-	test_stock(catalog)
+	test_kakuro(catalog)
 	test_bosses_and_bags(catalog)
 	if suites_done != 8:
 		failures += 1
@@ -76,68 +76,54 @@ func test_expr() -> void:
 func test_patterns(h) -> void:
 	var p := func(d): return h.detect_pattern(d)["pattern"]
 	var cases := {
-		"scatter": [[8, 9], [1, 2, 9]],
-		"pair": [[4, 4], [4, 7, 4]],  # 3-cell x-y-x is only a Pair
-		"two_pair": [[3, 6, 3, 6]],
-		"distinct": [[1, 6, 9, 4]],
-		"triple": [[4, 4, 4, 7], [1, 1, 1, 2]],
+		"scatter": [[8, 9], [1, 2, 9], [2, 9, 5]],
 		"parity": [[2, 8, 6], [9, 1, 5, 7]],
 		"sequence": [[3, 5, 4], [6, 7, 8, 9, 5]],
-		"prime_set": [[2, 7, 5], [3, 3, 5]],
-		"full_house": [[4, 4, 6, 4, 6]],
 		"progression": [[1, 3, 5], [9, 6, 3]],
-		"palindrome": [[8, 1, 1, 8], [3, 5, 7, 5, 3]],
-		"quad": [[6, 6, 6, 6], [5, 5, 5, 5, 8]],
+		"prime_set": [[2, 7, 5], [3, 7, 2, 5]],
 		"geometric": [[1, 2, 4, 8], [9, 3, 1]],
-		"quint": [[9, 9, 9, 9, 9]],
 	}
 	for id in cases:
 		for d in cases[id]:
 			eq(p.call(d), id, "pattern %s" % str(d))
 		covered.append(id)
+	eq(h.patterns.size(), 6, "six digit hands")
 	# Rank order: higher pattern wins, lower ones are still "contained"
-	var r: Dictionary = h.detect_pattern([4, 4, 6, 4, 6])
-	eq(r["contains"].has("pair") and r["contains"].has("triple") and r["contains"].has("two_pair"), true, "full house contains pair, two pair, triple")
-	eq(p.call([1, 1, 1]), "parity", "1-1-1 is not geometric (ratio 1): all odd, so Parity")
-	eq(p.call([5, 5, 5]), "prime_set", "5-5-5: Prime Set outranks Triple and Parity")
-	eq(p.call([2, 4, 6]), "progression", "2-4-6 progression beats parity")
-	eq(p.call([1, 2, 3]), "sequence", "1-2-3 sequence (step 1 is not a progression)")
+	var r: Dictionary = h.detect_pattern([2, 4, 8])
+	eq([r["pattern"], r["contains"].has("parity")], ["geometric", true], "2-4-8: Ratio outranks Evens, which is still contained")
+	eq(p.call([2, 4, 6]), "progression", "2-4-6 Step beats Evens")
+	eq(p.call([1, 2, 3]), "sequence", "1-2-3 Run (a gap of 1 is not a Step)")
+	eq(p.call([3, 5, 7]), "prime_set", "3-5-7: Primes outranks Step and Odds")
+	eq(p.call([1, 2]), "scatter", "a 2-cell line never makes a Pattern")
 	suites_done += 1
 
 
 func test_forms(h) -> void:
 	var cases := {
-		"simple": [["/"]], "sum": [["+", "+"]], "difference": [["-", "-", "-"]],
-		"product": [["*", "*"]], "quotient": [["/", "/"]], "blend": [["*", "+"]],
-		"triad": [["+", "-", "*"]], "spectrum": [["+", "-", "*", "/"]],
+		"simple": [["/"], ["+"]], "sum": [["+", "+"]], "difference": [["-", "-", "-"]],
+		"product": [["*", "*"]], "quotient": [["/", "/"]], "mixed": [["*", "+"], ["+", "-", "*", "/"]],
 	}
 	for id in cases:
 		for ops in cases[id]:
 			eq(h.detect_form(ops), id, "form %s" % str(ops))
 		covered.append(id)
+	eq(h.forms.size(), 6, "six operator Forms")
 	eq(h.detect_form(["+", "*"], true), "sum", "smear: + and × are one type")
 	# Automatic detection: the player never picks a hand; the line's digits and operators decide.
 	var a1: Dictionary = h.analyze([2, 3, 4], ["*", "*"])
-	eq([a1["pattern"], a1["form"], a1["unique"], a1["traits"].has("pure multiplication"), a1["traits"].has("all unique")],
-		["sequence", "product", true, true, true], "detect 2×3×4: Sequence + Product, unique, pure ×")
+	eq([a1["pattern"], a1["form"], a1["unique"], a1["traits"].has("pure multiplication")],
+		["sequence", "product", true, true], "detect 2×3×4: Run + All ×")
 	var a2: Dictionary = h.analyze([2, 3, 4], ["*", "+"])
-	eq([a2["pattern"], a2["form"], a2["op_types"], a2["traits"].has("mixed: multiplication and addition"), a2["traits"].has("multiplication and division first")],
-		["sequence", "blend", ["*", "+"], true, true], "detect 2×3+4: Sequence + Blend, mixed × and +, precedence noted")
-	var a3: Dictionary = h.analyze([3, 3, 3], ["+", "+"])
-	eq([a3["pattern"], a3["form"], a3["repeated"], a3["contains"], a3["traits"].has("pure addition")],
-		["prime_set", "sum", {3: 3}, ["parity", "triple", "pair"], true], "detect 3+3+3: Prime Set (3 is prime) outranks Parity and Triple; both still contained")
-	var a3b: Dictionary = h.analyze([4, 4, 4], ["+", "+"])
-	eq([a3b["pattern"], a3b["form"], a3b["contains"]], ["parity", "sum", ["triple", "pair"]], "detect 4+4+4: Parity (all even) outranks the easy Triple")
+	eq([a2["pattern"], a2["form"], a2["op_types"], a2["traits"].has("multiplication and division first")],
+		["sequence", "mixed", ["*", "+"], true], "detect 2×3+4: Run + Mixed, precedence noted")
 	var a4: Dictionary = h.analyze([2, 9, 5], ["-", "+"])
-	eq([a4["pattern"], a4["contains"], a4["unique"]], ["scatter", [], true], "detect 2−9+5: no Pattern → Scatter")
-	var a5: Dictionary = h.analyze([7, 7, 2, 2, 7], ["+", "*", "-", "/"])
-	eq([a5["pattern"], a5["form"], a5["contains"]], ["prime_set", "spectrum", ["full_house", "triple", "two_pair", "pair"]], "detect 7,7,2,2,7: Prime Set outranks Full House; contains listed highest first")
-	# Hierarchy: higher rank never has a lower base on either axis, so the highest match is also the best base
+	eq([a4["pattern"], a4["contains"]], ["scatter", []], "detect 2−9+5: no Pattern → Scatter")
+	# Hierarchy: higher rank never has a lower base, so the highest match is also the best base
 	var mono := true
 	for k in range(1, h.patterns.size()):
 		mono = mono and int(h.patterns[k]["chips"]) >= int(h.patterns[k - 1]["chips"]) and int(h.patterns[k]["mult"]) >= int(h.patterns[k - 1]["mult"])
 	eq(mono, true, "Pattern hierarchy: base Chips and Mult never fall as rank rises")
-	eq([h.rank_of("scatter"), h.rank_of("geometric") == h.patterns.size() - 1, h.rank_of("quint") < h.rank_of("prime_set")], [0, true, true], "Pattern ranks: Scatter lowest, Geometric highest, repeated digits ranked low")
+	eq([h.rank_of("scatter"), h.rank_of("geometric")], [0, 5], "Pattern ranks: Scatter lowest, Ratio highest")
 	suites_done += 1
 
 
@@ -176,35 +162,36 @@ func test_scoring(catalog: Dictionary) -> void:
 	var line := {"tiles": [3, 4, 5], "ops": ["*", "+"]}
 	# Worked example, docs/02-design.md §8
 	var r: Dictionary = s.score_line(line, {}, [mod(catalog, "fibonacci"), mod(catalog, "successor"), mod(catalog, "factor")])
-	eq([r["pattern"], r["form"]], ["sequence", "blend"], "worked example hand")
-	eq([r["chips"], r["mult"], r["score"]], [47, 36, 1692], "worked example 3×4+5 = 1,692")
-	# No modifiers: base 35×5 plus tile chips
-	eq(s.score_line(line)["score"], 47 * 5, "plain line")
-	# Levels: Sequence level 3 adds 2×(30, 3)
-	eq(s.score_line(line, {"pattern:sequence": 3})["score"], (47 + 60) * (5 + 6), "pattern level 3")
+	# Run (30×3) + Mixed (5×1); tiles 12 chips. Mult 4 + Fibonacci 3, 5 (+16) + Successor 12 + Factor 3 = 35
+	eq([r["pattern"], r["form"]], ["sequence", "mixed"], "worked example hand")
+	eq([r["chips"], r["mult"], r["score"]], [47, 35, 1645], "worked example 3×4+5 = 1,645")
+	# No modifiers: base 35×4 plus tile chips
+	eq(s.score_line(line)["score"], 47 * 4, "plain line")
+	# Levels: Run level 3 adds 2×(20, 2)
+	eq(s.score_line(line, {"pattern:sequence": 3})["score"], (47 + 40) * (4 + 4), "pattern level 3")
 	# Modifier order matters: +12 then ×3 vs ×3 then +12
 	var a: Dictionary = s.score_line(line, {}, [mod(catalog, "successor"), mod(catalog, "order")])
 	var b: Dictionary = s.score_line(line, {}, [mod(catalog, "order"), mod(catalog, "successor")])
-	eq([a["mult"], b["mult"]], [51.0, 27.0], "order of + and × Mult")
+	eq([a["mult"], b["mult"]], [48.0, 24.0], "order of + and × Mult")
 	# Retrigger: Leading Digit scores the first tile 3 times; Identity on a 1
 	var r2: Dictionary = s.score_line({"tiles": [1, 2, 3], "ops": ["+", "+"]}, {}, [mod(catalog, "leading_digit"), mod(catalog, "identity")])
-	# Sequence (30×4) + Sum (0×0); tile 1 ×3: 3×(1+20) chips, 3×4 mult; tiles 2, 3: +5 chips
-	eq([r2["chips"], r2["mult"]], [30 + 63 + 5, 4 + 12], "Leading Digit retriggers + Identity")
+	# Run (30×3) + All + (15×2); tile 1 ×3: 3×(1+20) chips, 3×4 mult; tiles 2, 3: +5 chips
+	eq([r2["chips"], r2["mult"]], [45 + 63 + 5, 5 + 12], "Leading Digit retriggers + Identity")
 	# Coatings, marks, finishes
 	var r3: Dictionary = s.score_line({"tiles": [{"value": 9, "coating": "weighted"}, {"value": 8, "coating": "charged", "mark": "echo_m"}], "ops": ["+"],
 		"held": [{"value": 2, "coating": "iron_c"}]})
 	# Scatter (5×1) + Simple (0×0); 9+30 chips; 8 twice: +16 chips, +8 mult; held Iron ×1.5
 	eq([r3["chips"], r3["mult"]], [5 + 39 + 16, (1 + 8) * 1.5], "Weighted, Charged, Echo Mark, Iron held")
 	var r4: Dictionary = s.score_line({"tiles": [{"value": 6, "finish": "etched"}, {"value": 7, "finish": "prismatic"}, {"value": 4, "coating": "crystal_c", "finish": "fractal"}], "ops": ["-", "-"]})
-	# 6,7,4 = Scatter (5×1) + Difference (10×1): chips 15+6+50+7+4 = 82; mult (2+10)×2×1.5 = 36
-	eq([r4["pattern"], r4["form"], r4["chips"], r4["mult"]], ["scatter", "difference", 82, 36.0], "Etched, Prismatic, Crystal, Fractal")
+	# 6,7,4 = Scatter (5×1) + All − (35×3): chips 40+6+50+7+4 = 107; mult (4+10)×2×1.5 = 42
+	eq([r4["pattern"], r4["form"], r4["chips"], r4["mult"]], ["scatter", "difference", 107, 42.0], "Etched, Prismatic, Crystal, Fractal")
 	var r5: Dictionary = s.score_line({"tiles": [{"value": 5, "coating": "zero"}, 5], "ops": ["+"]})
 	eq([r5["pattern"], r5["chips"]], ["scatter", 5 + 50 + 5], "Zero tile ignored by Patterns, +50 Chips")
 	eq(s.score_line({"tiles": [{"value": 3, "mark": "gold_m"}, 4], "ops": ["+"]})["dollars"], 3, "Gold Mark pays $3")
 	# A Modifier's own finish wraps its effect
 	var succ = mod(catalog, "successor")
 	succ.state["finish"] = "fractal"
-	eq(s.score_line(line, {}, [succ])["mult"], (5 + 12) * 1.5, "Modifier finish ×1.5 after its effect")
+	eq(s.score_line(line, {}, [succ])["mult"], (4 + 12) * 1.5, "Modifier finish ×1.5 after its effect")
 	for id in ["fibonacci", "successor", "factor", "order", "leading_digit", "identity",
 			"weighted", "charged", "iron_c", "zero", "etched", "prismatic", "fractal", "echo_m", "gold_m"]:
 		covered.append(id)
@@ -323,17 +310,19 @@ func test_run(catalog: Dictionary) -> void:
 	var cells: Array = r.grid.lines[li]["cells"]
 	eq(r.set_digit(cells[0], 0)["ok"], false, "run: 0 is not an allowed digit")
 	# Write digits, change one, read back
-	for c in cells:
-		r.set_digit(c, 1)
+	for i in cells.size():
+		r.set_digit(cells[i], i + 1)
 	r.set_digit(cells[0], 7)
-	eq([r.digit_at(cells[0]), r.digit_at(cells[1])], [7, 1], "run: a written digit can be changed before submitting")
+	eq([r.digit_at(cells[0]), r.digit_at(cells[1])], [7, 2], "run: a written digit can be changed before submitting")
 	r.clear_digit(cells[1])
 	eq([r.digit_at(cells[1]), r.preview(li)["filled"]], [-1, cells.size() - 1], "run: clearing a cell empties it")
 	# Digits that no operator combination brings to the target are a miss and cannot be submitted
-	for d in r.rules["digits"]:
+	var digs: Array = r.rules["digits"]
+	for k in digs.size():
 		for c in cells:
-			if not r.is_locked(c):
-				r.set_digit(c, d)
+			r.clear_digit(c)
+		for i in cells.size():
+			r.set_digit(cells[i], digs[(k + i) % digs.size()])
 		if not r.best_ops(li)["found"]:
 			eq([r.line_status(li), r.submit(li)["ok"]], ["miss", false], "run: digits no operators can fit are a miss and cannot be submitted")
 			break
@@ -392,7 +381,7 @@ func test_run(catalog: Dictionary) -> void:
 	var m0: float = h.preview(other)["est_mult"]
 	h.set_digit(sc, h.rules["digits"][0])
 	eq([h.held_cells(other), h.preview(other)["est_mult"]], [[sc], m0 * 1.5], "run: a digit held in an Iron cell gives ×1.5 Mult")
-	# Best combination: 4 2 2 → 8 can be 4+2+2 (Sum) or 4+2×2 (Blend); the higher scorer wins
+	# Best combination: 3 2 1 → 6 is 3+2+1, 3×2×1, 3×2÷1 …; the highest scorer wins
 	var bc = Run.new_run(catalog, "BEST")
 	bc.start_blind()
 	bc.rules["banned_ops"] = []
@@ -407,15 +396,21 @@ func test_run(catalog: Dictionary) -> void:
 		for c in bcells:
 			bc.grid.tiles.erase(c)
 			bc.grid.specials.erase(c)
-		bc.grid.lines[b3]["target"] = 8
+		bc.grid.lines[b3]["target"] = 6
 		for i in 3:
-			bc.set_digit(bcells[i], [4, 2, 2][i])
+			bc.set_digit(bcells[i], [3, 2, 1][i])
 		var bb: Dictionary = bc.best_ops(b3)
-		var sum_s: int = bc.scoring.score_line({"tiles": [{"value": 4}, {"value": 2}, {"value": 2}], "ops": ["+", "+"], "held": []}, {}, [], null, bc.bag, bc._run_ctx(3), Rng.load_from(bc.rng.save()))["score"]
-		var mix_s: int = bc.scoring.score_line({"tiles": [{"value": 4}, {"value": 2}, {"value": 2}], "ops": ["+", "*"], "held": []}, {}, [], null, bc.bag, bc._run_ctx(3), Rng.load_from(bc.rng.save()))["score"]
-		eq([bb["ways"], bb["ops"], bb["score"]], [2, ["+", "+"] if sum_s >= mix_s else ["+", "*"], max(sum_s, mix_s)], "run: the highest-scoring operator combination is chosen")
+		var top := -1
+		var hits := 0
+		for seq in Grid._op_seqs(2):
+			var ev: Dictionary = Expr.evaluate([3, 2, 1], seq)
+			if ev["ok"] and ev["value"] == 6:
+				hits += 1
+				var sco: int = bc.scoring.score_line({"tiles": [{"value": 3}, {"value": 2}, {"value": 1}], "ops": seq, "held": []}, {}, [], null, bc.bag, bc._run_ctx(3), Rng.load_from(bc.rng.save()))["score"]
+				top = max(top, sco)
+		eq([bb["ways"], bb["score"]], [hits, top], "run: the highest-scoring operator combination is chosen")
 		var bres: Dictionary = bc.submit(b3)
-		eq([bres["ok"], bres["ops"], bres["ways"]], [true, bb["ops"], 2], "run: submit plays the chosen combination")
+		eq([bres["ok"], bres["ops"], bres["ways"]], [true, bb["ops"], hits], "run: submit plays the chosen combination")
 	else:
 		eq(true, false, "run: a 3-cell line exists for the best-combination test")
 	# Save mid-round, reload, and play on identically
@@ -467,59 +462,40 @@ func boss(catalog: Dictionary, id: String):
 			return Registry.make("bosses", e)
 
 
-## The round's digit supply limits repeats but always covers the hidden fill.
-func test_stock(catalog: Dictionary) -> void:
-	var covered := true
+## Kakuro rule: a digit appears at most once in a line, in the hidden fill and when writing.
+func test_kakuro(catalog: Dictionary) -> void:
+	var distinct := true
 	var capped := true
-	for k in 30:
-		var r = Run.new_run(catalog, "STOCK%d" % k)
+	for k in 40:
+		var r = Run.new_run(catalog, "KAKURO%d" % k)
+		if k % 4 == 3:
+			r.allowed_digits = [1, 3, 5, 7]
 		r.start_blind()
-		var need := {}
-		for c in r.grid.solution:
-			if not r.grid.tiles.has(c):
-				need[r.grid.solution[c]] = need.get(r.grid.solution[c], 0) + 1
-		for d in r.rules["digits"]:
-			if r.stock[d] < need.get(d, 0) + (1 if need.has(d) else 0):
-				covered = false
-			if not need.has(d) and r.stock[d] > 4:
+		for line in r.grid.lines:
+			var seen := {}
+			for c in line["cells"]:
+				if seen.has(r.grid.solution[c]):
+					distinct = false
+				seen[r.grid.solution[c]] = true
+			if line["cells"].size() > r.rules["digits"].size():
 				capped = false
-	eq([covered, capped], [true, true], "stock: covers the hidden fill +1 spare; unused digits get only a few copies")
-	var r = Run.new_run(catalog, "STOCKX")
+	eq([distinct, capped], [true, true], "kakuro: hidden fill never repeats a digit in a line; lines fit the digit count")
+	var r = Run.new_run(catalog, "KAKUROX")
 	r.start_blind()
-	var d: int = r.rules["digits"][0]
-	var n: int = r.stock[d]
-	var free: Array = r.grid.white_cells().filter(func(c): return not r.is_locked(c))
-	for i in n:
-		r.set_digit(free[i], d)
-	eq([r.digits_left(d), r.set_digit(free[n], d)["ok"]], [0, false], "stock: a digit cannot be written more times than its stock")
-	eq(r.set_digit(free[0], d)["ok"], true, "stock: rewriting the same digit in a cell is free")
+	var li: int = -1
+	for i in r.open_lines():
+		if r.grid.lines[i]["cells"].filter(func(c): return not r.is_locked(c)).size() >= 2:
+			li = i
+			break
+	var free: Array = r.grid.lines[li]["cells"].filter(func(c): return not r.is_locked(c))
+	var d: int = r.rules["digits"].filter(func(x): return not r.grid.lines[li]["cells"].any(func(c): return r.digit_at(c) == x))[0]
+	r.set_digit(free[0], d)
+	eq(r.set_digit(free[1], d)["ok"], false, "kakuro: the same digit twice in a line is rejected")
+	eq(r.set_digit(free[0], d)["ok"], true, "kakuro: rewriting a cell's own digit is fine")
 	r.clear_digit(free[0])
-	eq([r.digits_left(d), r.set_digit(free[n], d)["ok"]], [1, true], "stock: erasing a digit returns its copy")
-	for c in free:
-		r.clear_digit(c)
-	# Submitting spends the copies for the rest of the round
-	var li: int = r.open_lines()[0]
-	var cells: Array = r.grid.lines[li]["cells"]
-	var before := {}
-	for c in cells:
-		if not r.is_locked(c):
-			r.set_digit(c, r.grid.solution[c])
-			before[r.grid.solution[c]] = r.digits_left(r.grid.solution[c])
-	var res: Dictionary = r.submit(li)
-	var same := true
-	for dd in before:
-		if r.digits_left(dd) != before[dd]:
-			same = false
-	eq([res["ok"], same], [true, true], "stock: submitted digits stay spent")
+	eq(r.set_digit(free[1], d)["ok"], true, "kakuro: erasing frees the digit for the line")
 	var b = Run.from_dict(catalog, JSON.parse_string(JSON.stringify(r.to_dict())))
-	eq([b.stock, b.spent], [r.stock, r.spent], "stock: survives save and load")
-	# A new round deals a fresh supply
-	r.score = r.requirement
-	r._check_round_end()
-	r.cash_out()
-	r.leave_shop()
-	r.start_blind()
-	eq(r.spent, {}, "stock: each round starts with a fresh supply")
+	eq(b.entries, r.entries, "kakuro: entries survive save and load")
 
 
 func test_bosses_and_bags(catalog: Dictionary) -> void:
@@ -537,20 +513,22 @@ func test_bosses_and_bags(catalog: Dictionary) -> void:
 	var v := func(id, c): return boss(catalog, id).validate_line(c)
 	eq(v.call("long_line", ctx.call([1, 2], ["+"], {"entered": 2, "round_patterns": []})) != "", true, "long_line rejects 2 written digits")
 	eq(v.call("long_line", ctx.call([1, 2, 3], ["+", "+"])), "", "long_line accepts 3")
-	eq([v.call("purist_boss", ctx.call([4, 4], ["+"])) != "", v.call("purist_boss", ctx.call([4, 5], ["+"]))], [true, ""], "purist_boss")
+	eq([v.call("purist_boss", ctx.call([4, 5], ["+"])) != "", v.call("purist_boss", ctx.call([2, 4, 6], ["+", "+"]))], [true, ""], "purist_boss needs a Pattern")
 	eq([v.call("prime_master", ctx.call([4, 6], ["+"])) != "", v.call("prime_master", ctx.call([4, 7], ["+"]))], [true, ""], "prime_master")
 	eq([v.call("examiner", ctx.call([1, 2, 3], ["+", "+"])) != "", v.call("examiner", ctx.call([1, 2, 3], ["+", "*"]))], [true, ""], "examiner")
 	eq([v.call("obelus_boss", ctx.call([8, 2], ["*"])) != "", v.call("obelus_boss", ctx.call([8, 2], ["/"]))], [true, ""], "obelus_boss")
 	eq([v.call("ordinal", ctx.call([3, 3], ["+"])) != "", v.call("ordinal", ctx.call([1, 4, 9], ["+", "+"]))], [true, ""], "ordinal")
-	var played_pair := {"entered": 2, "round_patterns": ["pair"]}
-	eq([v.call("injective", ctx.call([4, 4], ["+"], played_pair)) != "", v.call("injective", ctx.call([4, 5], ["+"], played_pair))], [true, ""], "injective")
-	eq([v.call("constant", ctx.call([4, 5], ["+"], played_pair)) != "", v.call("constant", ctx.call([6, 6], ["+"], played_pair))], [true, ""], "constant")
-	# Halving: Pair (10×2) + Simple (0×0) → 5 × 1; tiles 4+4
-	var h: Dictionary = s.score_line({"tiles": [4, 4], "ops": ["+"]}, {}, [], boss(catalog, "halving_boss"))
-	eq([h["chips"], h["mult"]], [5 + 8, 1], "halving_boss")
+	var played_par := {"entered": 3, "round_patterns": ["parity"]}
+	eq([v.call("injective", ctx.call([2, 8, 6], ["+", "+"], played_par)) != "", v.call("injective", ctx.call([4, 5], ["+"], played_par))], [true, ""], "injective")
+	eq([v.call("constant", ctx.call([4, 5], ["+"], played_par)) != "", v.call("constant", ctx.call([2, 8, 6], ["+", "+"], played_par))], [true, ""], "constant")
+	# Halving: Scatter (5×1) + Simple (0×0) → 3 × 1; tiles 4+5
+	var h: Dictionary = s.score_line({"tiles": [4, 5], "ops": ["+"]}, {}, [], boss(catalog, "halving_boss"))
+	eq([h["chips"], h["mult"]], [3 + 9, 1], "halving_boss")
 	eq(s.score_line({"tiles": [8, 2, 2], "ops": ["/", "/"]}, {}, [], boss(catalog, "divider"))["mult"], 2 * (3 + 3), "divider ×2 on Quotient (Parity + Quotient)")
 	eq(s.score_line({"tiles": [2, 3], "ops": ["+"]}, {}, [], boss(catalog, "divider"))["mult"], 0.5, "divider ×0.5 with +")
-	eq(s.score_line({"tiles": [2, 3], "ops": ["+"]}, {}, [], boss(catalog, "repeater_boss"))["mult"], 0.5, "repeater_boss halves distinct")
+	var rep = boss(catalog, "repeater_boss")
+	eq([s.score_line({"tiles": [2, 3], "ops": ["+"]}, {}, [], rep, null, {"entered": 2, "round_patterns": ["scatter"]})["mult"],
+		s.score_line({"tiles": [2, 3], "ops": ["+"]}, {}, [], rep, null, {"entered": 2, "round_patterns": ["parity"]})["mult"]], [0.5, 1], "repeater_boss halves a repeated Pattern")
 	eq(boss(catalog, "toll").on_play(ctx.call([1, 2, 3], ["+", "+"]))["dollars"], -3, "toll $1 per written digit")
 	eq(boss(catalog, "eraser").on_play({})["rewrite_random"], 2, "eraser")
 	eq(boss(catalog, "reducer").on_play({})["level_down"], true, "reducer")
@@ -594,7 +572,7 @@ func test_bosses_and_bags(catalog: Dictionary) -> void:
 		"random": func(x):
 			x.start_blind()
 			return x.rules["digits"].size() == 6 and _grid_uses(x, x.rules["digits"]),
-		"repetition": func(x): return x.allowed_digits == [1, 3, 5, 7, 9] and x.levels["pattern:pair"] == 2 and x.levels["pattern:quad"] == 2,
+		"repetition": func(x): return x.allowed_digits == [1, 3, 5, 7, 9] and x.levels["pattern:progression"] == 2,
 		"multiplication": func(x): return x.levels["form:product"] == 3 and x.params["banned_ops"] == ["/"],
 		"addition": func(x): return x.levels["form:sum"] == 3,
 		"equilibrium": func(x): return x.params["req_mult"] == 2.0 and x.requirement_for(1, 0) == 600,
@@ -607,12 +585,12 @@ func test_bosses_and_bags(catalog: Dictionary) -> void:
 	var bags := {}
 	for id in ["addition", "equilibrium", "purist"]:
 		bags[id] = Run.new_run(catalog, "BAG", id).bag
-	# Addition: Sum (L1 0×0) + Sequence 30×4 on 1,2,3; +2 Mult for two + signs
-	eq(s.score_line({"tiles": [1, 2, 3], "ops": ["+", "+"]}, {}, [], null, bags["addition"])["mult"], 4 + 2, "addition: +1 Mult per +")
+	# Addition: All + (15×2) + Run (30×3) on 1,2,3; +2 Mult for two + signs
+	eq(s.score_line({"tiles": [1, 2, 3], "ops": ["+", "+"]}, {}, [], null, bags["addition"])["mult"], 5 + 2, "addition: +1 Mult per +")
 	var eqm: Dictionary = s.score_line({"tiles": [8, 9], "ops": ["+"]}, {}, [], null, bags["equilibrium"])
 	eq([eqm["chips"], eqm["mult"]], [11, 11], "equilibrium: Chips and Mult become their mean (22, 1 → 11)")
-	eq(s.score_line({"tiles": [4, 4], "ops": ["+"]}, {}, [], null, bags["purist"])["mult"], 1.0, "purist: repeats ×0.5")
-	eq(s.score_line({"tiles": [1, 6, 9, 4], "ops": ["+", "+", "+"]}, {}, [], null, bags["purist"])["mult"], 4.0, "purist: Distinct ×2")
+	eq(s.score_line({"tiles": [1, 6, 9], "ops": ["+", "*"]}, {}, [], null, bags["purist"])["mult"], 2, "purist: Mixed lines unchanged")
+	eq(s.score_line({"tiles": [1, 6, 9, 4], "ops": ["+", "+", "+"]}, {}, [], null, bags["purist"])["mult"], 6.0, "purist: one operator type ×2")
 	# Every script on disk belongs to a catalog entry
 	for kind in ["bosses", "bags"]:
 		var key := "bags" if kind == "bags" else "bosses"
