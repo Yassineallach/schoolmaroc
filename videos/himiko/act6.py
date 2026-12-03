@@ -25,6 +25,7 @@ import act3
 import act4
 import act5
 import marker as MK
+import brand
 from ta import chainer, write, side, over, big, under
 
 CLIPS = (18, 19, 20, 21, 22)
@@ -118,6 +119,9 @@ chain('G53', [(lambda at: BD.sun(0.76, 0.17, 72, at, 1.5), t(22, 'Est')),
               (lambda at: write('?', 130, 0.86, 1.08, at, frac='ink', dur=0.6, colour=S.PAL.accent), t(22, 'rapport'))])
 
 SHOTS = [(0.0, BOARD.scene)]
+if brand.CFG['outro']['enabled']:                     # the channel outro after the closing hold
+    SHOTS.append((END, brand.outro_scene, 'up'))
+    END = END + brand.outro_seconds()
 
 
 def frame(t):
