@@ -92,24 +92,49 @@ When a line is submitted, its tiles stay on the grid. Any crossing line now has 
 7. **Rewrite** (limited per round) gives the selected unplayed line a new target, built from locked junction digits plus the hidden fill, so it is always reachable.
 8. The round ends when the requirement is met (**win**), or when Plays run out or no line is left (**loss**). Hardware keys work too: digits, Backspace, + − * /, arrows, Enter.
 
-## 7. Mathematical hands
+## 7. Mathematical hands (automatic detection)
 
-Two axes are detected on every scored line. Full values are in [03-catalog.md](03-catalog.md).
+**The player never chooses a hand.** As with poker hands in the reference, the hand is recognised from what is on the table: the digits written in the line and the operators between them. There is no hand-selection control anywhere in the game. The same detector runs live while a line is being written (builder readout) and on submit (scoring).
 
-**Patterns** (digits; highest rank wins): Scatter, Pair, Two Pair, Distinct, Parity, Triple, Sequence, Prime Set, Full House, Progression, Palindrome, Quad, Geometric, Quint (secret).
+**Detection process** (`core/hands.gd` `analyze()`, called by `core/scoring.gd`):
 
-**Forms** (operators): Simple (2-cell line), Sum, Difference, Product, Quotient (pure, 3+ cells), Blend (2 types), Triad (3 types), Spectrum (all 4).
+1. Read the line's digits in cell order (Zero cells are left out of Patterns).
+2. Read its operators.
+3. Evaluate the expression with normal precedence (× and ÷ before + and −, left to right; ÷ must be exact). Only an on-target line can be submitted.
+4. Operation analysis: the operator types used, pure (one type) or mixed, and whether precedence applies.
+5. Number analysis: how many digits, which repeat and how often, all unique, all even / odd / prime, consecutive, constant step, constant ratio, palindrome.
+6. Test every Pattern rule against the digits.
+7. The **highest-ranked** matching Pattern becomes the line's Pattern. Every other match is recorded as **contained**.
+8. Exactly one Form applies, from the operators.
+9. Base Chips and Mult = levelled Pattern base + levelled Form base.
+10. The scoring pipeline (§8) adds the digits, special cells, pending digits and Relics in order, then Boss and Rule Variant adjustments.
+11. The result is shown: the detection card names the hand and lists the expression, what was recognised, other hands contained, base, every Relic and bonus that triggered, and the final score.
 
-**Why two axes.** Number choice and operator choice are separate decisions with separate scoring identities. The brief asked for both: a "mixed operations with unique numbers" hand is Distinct + Triad. Each axis levels separately, so a build can specialise in one or both. No single strategy dominates, because each axis has its own Planets, Modifiers and boss counters.
+**Patterns** (digits), ranked lowest to highest: Scatter, Pair, Two Pair, Distinct, Parity, Triple, Sequence, Prime Set, Full House, Progression, Palindrome, Quad, Geometric, Quint (secret).
 
-**Detection rules**
+**Forms** (operators, never overlapping): Simple (2-cell line), Sum, Difference, Product, Quotient (pure, 3+ cells), Blend (2 types), Triad (3 types), Spectrum (all 4).
 
-- Patterns look at the multiset of digits. Progression, Palindrome and Geometric also look at **cell order**. Zero tiles and face-down tiles are ignored.
-- Variable tiles use the digit chosen when placed.
-- "Contains X" (used by many Modifiers) is true if X's rule matches any sub-multiset of the line. A Full House contains a Pair and a Triple.
-- Detection is a priority-ordered list of rule functions, so adding a hand means adding one entry.
+**Resolving overlaps.** One line often satisfies several Patterns. 3 + 3 + 3 is a Pair, a Triple, Parity (all odd) and a Prime Set (3 is prime). The rules:
 
-**Ranking rationale.** Base values grow with how hard a hand is to assemble from 8 random tiles **and** hit a fixed target with. Pure ÷ is the hardest Form, so it starts strongest. Blend is easy, so it is weak but common.
+- **One Pattern scores its base**: the highest-ranked match. For 3 + 3 + 3 that is Prime Set; 4 + 4 + 4 is a Triple.
+- **Contained Patterns still count for bonuses.** "Contains X" is true for every matching Pattern, so a Relic that rewards Triples fires on 3 + 3 + 3 too. This mirrors how a Full House "contains" a Pair in the reference.
+- The rank order is fixed and data-driven (`catalog/hands.mjs`). Base Chips and Mult never fall as rank rises (tested), so at level 1 the highest match is also the best base. Levels can make a lower Pattern worth more, but rank still decides, as in the reference.
+- Forms do not overlap, so no tie-break is needed on that axis.
+
+**Examples**
+
+| Expression | Recognised | Hand |
+|---|---|---|
+| 2 × 3 × 4 | 3 numbers, all unique, consecutive, pure multiplication | Sequence + Product |
+| 2 × 3 + 4 | 3 numbers, all unique, consecutive, mixed multiplication and addition, precedence | Sequence + Blend |
+| 3 + 3 + 3 | 3 numbers, repeated 3 ×3, all odd, all prime, pure addition | Prime Set + Sum (contains Triple, Parity, Pair) |
+| 4 + 4 + 4 | repeated 4 ×3, all even, pure addition | Triple + Sum (contains Parity, Pair) |
+| 2 − 9 + 5 | all unique, mixed | Scatter + Blend |
+| 7 + 7 × 2 − 2 ÷ 7 | Triple 7, Pair 2, all prime, four operator types | Full House + Spectrum (contains Prime Set, Triple, Two Pair, Pair) |
+
+**Why two axes.** Number choice and operator choice are separate decisions with separate scoring identities: "mixed operations with unique numbers" is Distinct + Triad. Each axis levels separately (Planets for Patterns, Moons for Forms), so a build can specialise in one or both.
+
+**Visual feedback.** On submit, a detection card appears over the builder: the hand name, the expression, the recognised traits, contained hands and base. Strong hands (high rank or rare Form) shake the table; powerful ones also flash and burst. Scoring then plays back on the grid and Relics, and the card expands into the full breakdown (digits, each Relic, special cells, Boss and Rule Variant changes, final Chips × Mult = score). The last line's card can be reopened from the builder.
 
 ## 8. Scoring pipeline
 

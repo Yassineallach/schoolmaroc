@@ -115,6 +115,28 @@ func test_forms(h) -> void:
 			eq(h.detect_form(ops), id, "form %s" % str(ops))
 		covered.append(id)
 	eq(h.detect_form(["+", "*"], true), "sum", "smear: + and × are one type")
+	# Automatic detection: the player never picks a hand; the line's digits and operators decide.
+	var a1: Dictionary = h.analyze([2, 3, 4], ["*", "*"])
+	eq([a1["pattern"], a1["form"], a1["unique"], a1["traits"].has("pure multiplication"), a1["traits"].has("all unique")],
+		["sequence", "product", true, true, true], "detect 2×3×4: Sequence + Product, unique, pure ×")
+	var a2: Dictionary = h.analyze([2, 3, 4], ["*", "+"])
+	eq([a2["pattern"], a2["form"], a2["op_types"], a2["traits"].has("mixed: multiplication and addition"), a2["traits"].has("multiplication and division first")],
+		["sequence", "blend", ["*", "+"], true, true], "detect 2×3+4: Sequence + Blend, mixed × and +, precedence noted")
+	var a3: Dictionary = h.analyze([3, 3, 3], ["+", "+"])
+	eq([a3["pattern"], a3["form"], a3["repeated"], a3["contains"], a3["traits"].has("pure addition")],
+		["prime_set", "sum", {3: 3}, ["triple", "parity", "pair"], true], "detect 3+3+3: Prime Set (3 is prime) outranks Triple; Triple still contained")
+	var a3b: Dictionary = h.analyze([4, 4, 4], ["+", "+"])
+	eq([a3b["pattern"], a3b["form"], a3b["contains"]], ["triple", "sum", ["parity", "pair"]], "detect 4+4+4: Triple + Sum, contains Parity and Pair")
+	var a4: Dictionary = h.analyze([2, 9, 5], ["-", "+"])
+	eq([a4["pattern"], a4["contains"], a4["unique"]], ["scatter", [], true], "detect 2−9+5: no Pattern → Scatter")
+	var a5: Dictionary = h.analyze([7, 7, 2, 2, 7], ["+", "*", "-", "/"])
+	eq([a5["pattern"], a5["form"], a5["contains"]], ["full_house", "spectrum", ["prime_set", "triple", "two_pair", "pair"]], "detect Full House + Spectrum with contains, highest first")
+	# Hierarchy: higher rank never has a lower base on either axis, so the highest match is also the best base
+	var mono := true
+	for k in range(1, h.patterns.size()):
+		mono = mono and int(h.patterns[k]["chips"]) >= int(h.patterns[k - 1]["chips"]) and int(h.patterns[k]["mult"]) >= int(h.patterns[k - 1]["mult"])
+	eq(mono, true, "Pattern hierarchy: base Chips and Mult never fall as rank rises")
+	eq([h.rank_of("scatter"), h.rank_of("quint") == h.patterns.size() - 1], [0, true], "Pattern ranks: Scatter lowest, Quint highest")
 	suites_done += 1
 
 
@@ -330,6 +352,10 @@ func test_run(catalog: Dictionary) -> void:
 	var res: Dictionary = r.submit(li)
 	eq([res["ok"], res["score"], r.plays_left, r.score], [true, est, 3, est], "run: submit scores the estimated amount and uses a Play")
 	eq([r.grid.is_open(li), r.entries.has(cells[0]), r.is_locked(cells[0])], [false, false, true], "run: submitted digits lock into the grid")
+	var digit_sum := 0
+	for c in cells:
+		digit_sum += r.grid.solution[c]
+	eq([res["breakdown"]["digits"], res["value"], res["value"] == res["target"], res.has("analysis")], [digit_sum, res["target"], true, true], "run: result carries the breakdown, value and analysis")
 	eq(r.set_digit(cells[0], 3)["ok"], false, "run: a locked digit cannot change")
 	eq(r.money >= money_before, true, "run: no money lost on a normal submit")
 	# Rewrite: new target on an open line, costs a Rewrite

@@ -37,6 +37,7 @@ func make_ctx(line: Dictionary, run := {}, rng = null) -> Dictionary:
 	var pat := hands.detect_pattern(digits)
 	return {
 		"pattern": pat["pattern"], "contains": pat["contains"], "form": hands.detect_form(ops, run.get("smear", false)),
+		"analysis": hands.analyze(digits, ops, run.get("smear", false)),
 		"digits": digits, "ops": ops, "tiles": tiles, "held": held, "run": run, "rng": rng,
 		"tile": -1, "tile_index": -1, "tile_data": {},
 	}
@@ -58,8 +59,11 @@ func score_line(line: Dictionary, levels := {}, mods := [], boss = null, bag = n
 	var fb := levelled(hands.form_def(form), levels.get("form:" + form, 1))
 	var t := {"chips": pb["chips"] + fb["chips"], "mult": pb["mult"] + fb["mult"]}
 	events.append({"source": "base", "chips": t["chips"], "mult": t["mult"]})
+	var base := {"chips": t["chips"], "mult": t["mult"], "pattern_chips": pb["chips"], "pattern_mult": pb["mult"],
+		"form_chips": fb["chips"], "form_mult": fb["mult"]}
 	if boss:
 		boss.modify_base(ctx, t)
+		_adjusted(t, base, events, "boss:" + boss.id)
 
 	# Scored tiles, in reading order
 	for i in tiles.size():
@@ -69,7 +73,7 @@ func score_line(line: Dictionary, levels := {}, mods := [], boss = null, bag = n
 		for m in mods:
 			reps += m.on_tile_repeat(ctx)
 		for r in reps:
-			var effs: Array = [[_tile_own(td), "tile"]]
+			var effs: Array = [[{"chips": _digit_chips(td)}, "tile"], [_coating(td), "coating"]]
 			for m in mods:
 				effs.append([m.on_tile_scored(ctx), m.id])
 			for e in effs:
@@ -100,14 +104,26 @@ func score_line(line: Dictionary, levels := {}, mods := [], boss = null, bag = n
 			dollars += _apply({"x_mult": fin["x_mult"]}, t, events, m.id + ":finish")
 
 	if boss:
+		var before := t.duplicate()
 		boss.final_step(ctx, t)
+		_adjusted(t, before, events, "boss:" + boss.id)
 	if bag:
+		var before := t.duplicate()
 		bag.final_step(ctx, t)
+		_adjusted(t, before, events, "rule:" + bag.id)
 	var score := int(floor(float(t["chips"]) * float(t["mult"])))
 	for m in mods:
 		m.after_line(ctx)
 	return {"chips": t["chips"], "mult": t["mult"], "score": score, "dollars": dollars,
-		"pattern": pat["pattern"], "form": form, "events": events}
+		"pattern": pat["pattern"], "form": form, "events": events, "base": base,
+		"contains": ctx["analysis"]["contains"], "analysis": ctx["analysis"]}
+
+
+## Records a Boss or Rule Variant change to the running totals as an event that sets them.
+func _adjusted(t: Dictionary, before: Dictionary, events: Array, source: String) -> void:
+	if t["chips"] != before["chips"] or t["mult"] != before["mult"]:
+		events.append({"source": source, "chips_to": t["chips"], "mult_to": t["mult"],
+			"chips_from": before["chips"], "mult_from": before["mult"]})
 
 
 ## Applies one effect in the fixed order chips → mult → dollars → x_mult. Returns dollars earned.
@@ -135,9 +151,21 @@ func _apply(e: Dictionary, t: Dictionary, events: Array, source: String, tile_in
 
 ## A scored tile's own contribution: its value as Chips plus its coating.
 static func _tile_own(td: Dictionary) -> Dictionary:
-	var e := {"chips": int(td["value"])}
+	var e := _coating(td)
+	e["chips"] = e.get("chips", 0) + _digit_chips(td)
+	return e
+
+
+## A digit scores its own value as Chips; a Zero cell's digit counts as 0.
+static func _digit_chips(td: Dictionary) -> int:
+	return 0 if td.get("coating", "") == "zero" else int(td["value"])
+
+
+## A special cell's coating and mark when its digit scores (the digit's own Chips are separate).
+static func _coating(td: Dictionary) -> Dictionary:
+	var e := {}
 	match td.get("coating", ""):
-		"weighted": e["chips"] += 30
+		"weighted": e["chips"] = 30
 		"charged": e["mult"] = 4
 		"crystal_c": e["x_mult"] = 2.0  # destruction chance is applied by the round, not here
 		"zero": e["chips"] = 50

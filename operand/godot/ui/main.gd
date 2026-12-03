@@ -29,6 +29,8 @@ var sel_line := -1
 var sel_cell := Vector2i(-1, -1)
 var sel_gap := 0                # which operator slot the operator keys write to
 var pv_cache := {}              # run.preview(sel_line) for this rebuild
+var builder_node: Control       # the expression builder; the detection card covers it
+var detect_card: Control = null
 var last_result := {}
 var shown_score := 0.0
 var busy := false
@@ -148,6 +150,11 @@ func refresh() -> void:
 	root.add_child(main)
 	main.add_child(_top_row())
 	var entering: bool = run.phase != _last_phase
+	if busy and run.grid:
+		# Scoring playback keeps the grid on screen even if the line just won or lost the round.
+		_round(main)
+		_after_layout.call_deferred()
+		return
 	match run.phase:
 		"blind_select": _blind_select(main, entering)
 		"round": _round(main)
@@ -808,7 +815,7 @@ func _current_preview() -> Dictionary:
 
 
 func _round(main: VBoxContainer) -> void:
-	var playing: bool = Game.run.phase == "round"
+	var playing: bool = Game.run.phase == "round" or busy
 	var mid := K.hbox(14)
 	mid.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var gv := K.vbox(10)
@@ -1100,9 +1107,10 @@ func _builder_panel() -> Control:
 	var run = Game.run
 	var p := K.panel(K.PANEL_DARK, 18)
 	p.custom_minimum_size = Vector2(500, 0)
+	builder_node = p
 	var pv := K.vbox(12)
 	p.add_child(pv)
-	if run.phase != "round":
+	if run.phase != "round" or busy:
 		pv.alignment = BoxContainer.ALIGNMENT_CENTER
 		if not last_result.is_empty():
 			pv.add_child(K.rich(_result_bbcode(last_result), 30))
@@ -1113,6 +1121,16 @@ func _builder_panel() -> Control:
 	var g = run.grid
 	var line: Dictionary = g.lines[sel_line]
 	var cells: Array = line["cells"]
+	if not last_result.is_empty():
+		var lb := Button.new()
+		lb.focus_mode = Control.FOCUS_NONE
+		lb.flat = true
+		var lr := K.rich("[color=#%s]Last line:[/color] %s + %s · [color=#%s]%s[/color]" % [K.GREY.to_html(false),
+			_hand_name("patterns", last_result["pattern"]), _hand_name("forms", last_result["form"]), K.GOLD.to_html(false), K.num(last_result["score"])], 22, false, -1)
+		lb.custom_minimum_size = Vector2(0, 34)
+		lb.add_child(lr)
+		lb.pressed.connect(func(): _show_detection(last_result, false))
+		pv.add_child(K.box(lb, Color(0, 0, 0, 0.3), 4, 8))
 	var head := K.hbox(8)
 	head.add_child(K.grow(K.label(("Across" if line["dir"] == "across" else "Down") + " line", 28, K.GREY)))
 	head.add_child(K.box(K.label("target %d" % line["target"], 30, K.WHITE), K.PANEL_INNER, 6, 10))
@@ -1139,6 +1157,7 @@ func _builder_panel() -> Control:
 		row.add_child(db)
 		if i < cells.size() - 1:
 			var ob := K.button(OP_TEXT[ops[i]], K.ORANGE if i == sel_gap else K.PANEL_INNER, int(slot * 0.6), Vector2(slot * 0.8, slot + 14))
+			K.use_op_font(ob)
 			ob.pressed.connect(func():
 				if sel_gap == i:
 					# Second tap cycles through the allowed operators.
@@ -1154,6 +1173,7 @@ func _builder_panel() -> Control:
 	orow.alignment = BoxContainer.ALIGNMENT_CENTER
 	for o in OPS:
 		var ob := K.button(OP_TEXT[o], K.ORANGE, 50, Vector2(92, 70))
+		K.use_op_font(ob)
 		ob.disabled = run.rules["banned_ops"].has(o)
 		ob.pressed.connect(_set_gap_op.bind(o))
 		orow.add_child(ob)
@@ -1214,6 +1234,10 @@ func _combo_box(pr: Dictionary) -> Control:
 	nh.add_child(K.grow(K.label(name, 30)))
 	nh.add_child(K.box(K.label("lvl %d/%d" % [pr["pattern_level"], pr["form_level"]], 20, K.INK), K.GOLD if pr["pattern_level"] + pr["form_level"] > 2 else K.CARD_FACE, 3, 8))
 	v.add_child(nh)
+	if pr.has("analysis"):
+		v.add_child(_trait_flow(pr["analysis"], 18))
+		if not pr["analysis"]["contains"].is_empty():
+			v.add_child(K.rich("[color=#%s]Also contains:[/color] %s" % [K.GREY.to_html(false), _names(pr["analysis"]["contains"])], 20, false))
 	var h := K.hbox(6)
 	var ch := K.label(K.num(pr["chips"]), 36)
 	ch.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -1290,6 +1314,8 @@ func _on_submit() -> void:
 	last_result = r
 	sel_line = -1
 	_act(r)
+	if Game.run and Game.run.phase == "round":
+		_show_detection.call_deferred(r, false)
 
 
 ## The node that "fires" for a scoring event: a grid cell (scored or held) or a Relic.
@@ -1301,7 +1327,7 @@ func _node_for(e: Dictionary, line_cells: Array, held_cells: Array) -> Control:
 		var cells: Array = held_cells if e.get("held", false) else line_cells
 		if i < cells.size():
 			tile_node = cell_nodes.get(cells[i])
-	if src in ["tile", "finish", "held"]:
+	if src in ["tile", "coating", "finish", "held"]:
 		return tile_node
 	var id := src.split(":")[0]
 	for k in Game.run.modifiers.size():
@@ -1315,6 +1341,8 @@ func _playback(r: Dictionary, line_cells: Array, held_cells: Array) -> void:
 	var mult := 0.0
 	hand_title.text = "%s + %s" % [_hand_name("patterns", r["pattern"]), _hand_name("forms", r["form"])]
 	_pop(hand_title)
+	_show_detection(r, true)
+	await get_tree().create_timer(_step(0.9 + 0.35 * _tier(r))).timeout
 	for e in r["events"]:
 		if e.get("source", "") == "base":
 			chips = e["chips"]
@@ -1324,6 +1352,18 @@ func _playback(r: Dictionary, line_cells: Array, held_cells: Array) -> void:
 			_pop(chips_lbl)
 			_pop(mult_lbl)
 			await get_tree().create_timer(_step(0.45)).timeout
+			continue
+		if e.has("chips_to"):
+			# Boss or Rule Variant adjusts the totals (Halving, Equilibrium …)
+			chips = e["chips_to"]
+			mult = e["mult_to"]
+			chips_lbl.text = K.num(chips)
+			mult_lbl.text = K.num(mult)
+			_pop(chips_lbl, 1.3)
+			_pop(mult_lbl, 1.3)
+			var kind := "bosses" if e["source"].begins_with("boss:") else "bags"
+			popup(Game.run_entry(kind, e["source"].split(":")[1]).get("name", ""), K.PURPLE, chips_lbl.get_global_rect().get_center() + Vector2(60, -50), 26)
+			await get_tree().create_timer(_step(0.5)).timeout
 			continue
 		var n := _node_for(e, line_cells, held_cells)
 		var at := Vector2(SIDE_W + 600, 500)
@@ -1361,6 +1401,8 @@ func _playback(r: Dictionary, line_cells: Array, held_cells: Array) -> void:
 	if r["score"] >= Game.run.requirement / 2:
 		_shake(6.0)
 	await get_tree().create_timer(_step(0.7)).timeout
+	_show_detection(r, false)
+	await get_tree().create_timer(_step(0.4)).timeout
 	if r.get("completion", false):
 		toast("Grid complete: +$3 and +1 Play")
 	if r.has("rewritten"):
@@ -1372,6 +1414,196 @@ func _playback(r: Dictionary, line_cells: Array, held_cells: Array) -> void:
 func _result_bbcode(r: Dictionary) -> String:
 	return "%s + %s\n[color=#%s]%s[/color] × [color=#%s]%s[/color] = %s" % [_hand_name("patterns", r["pattern"]), _hand_name("forms", r["form"]),
 		K.BLUE.to_html(false), K.num(r["chips"]), K.RED.to_html(false), K.num(r["mult"]), K.num(r["score"])]
+
+
+# ── Hand detection card ─────────────────────────────────────────────────────────
+
+const FORM_POWER := {"simple": 0, "sum": 0, "blend": 0, "difference": 1, "product": 1, "quotient": 2, "triad": 2, "spectrum": 4}
+
+
+## 0 ordinary, 1 strong, 2 powerful: Pattern rank plus how rare the Form is.
+func _tier(r: Dictionary) -> int:
+	var power: int = r.get("analysis", {}).get("rank", 0) + FORM_POWER.get(r.get("form", ""), 0)
+	return 2 if power >= 9 else (1 if power >= 5 else 0)
+
+
+func _names(ids: Array) -> String:
+	return ", ".join(ids.map(func(id): return _hand_name("patterns", id)))
+
+
+## The expression as typed: digits coloured by parity, operators in orange (clear operator font), value in gold.
+func _expr_row(numbers: Array, ops: Array, value, size: int) -> Control:
+	var h := K.hbox(8)
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	for i in numbers.size():
+		h.add_child(K.label(str(numbers[i]), size, (K.ODD if numbers[i] % 2 == 1 else K.EVEN).lightened(0.35)))
+		if i < ops.size():
+			h.add_child(K.use_op_font(K.label(OP_TEXT[ops[i]], size, K.ORANGE)))
+	h.add_child(K.use_op_font(K.label("=", size, K.GOLD)))
+	h.add_child(K.label(str(value), size, K.GOLD))
+	return h
+
+
+## Recognised traits as small chips that wrap.
+func _trait_flow(a: Dictionary, size := 20) -> Control:
+	var f := HFlowContainer.new()
+	f.add_theme_constant_override("h_separation", 6)
+	f.add_theme_constant_override("v_separation", 6)
+	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for t in a["traits"]:
+		f.add_child(K.box(K.label(t, size), K.PANEL_INNER, 4, 8))
+	return f
+
+
+## One breakdown row's effect: "+30 Chips  +4 Mult  ×1.5  +$3".
+func _row_bbcode(row: Dictionary) -> String:
+	if row.has("chips_to"):
+		return "[color=#%s]%s[/color] × [color=#%s]%s[/color] → [color=#%s]%s[/color] × [color=#%s]%s[/color]" % [
+			K.BLUE.to_html(false), K.num(row["chips_from"]), K.RED.to_html(false), str(row["mult_from"]),
+			K.BLUE.to_html(false), K.num(row["chips_to"]), K.RED.to_html(false), str(row["mult_to"])]
+	var parts := []
+	if row["chips"] != 0:
+		parts.append("[color=#%s]+%s Chips[/color]" % [K.BLUE.lightened(0.2).to_html(false), K.num(row["chips"])])
+	if row["mult"] != 0:
+		parts.append("[color=#%s]+%s Mult[/color]" % [K.RED.lightened(0.2).to_html(false), K.num(row["mult"])])
+	if not is_equal_approx(row["x_mult"], 1.0):
+		parts.append("[bgcolor=#%s] ×%s [/bgcolor]" % [K.RED.to_html(false), str(snappedf(row["x_mult"], 0.01))])
+	if row["dollars"] != 0:
+		parts.append("[color=#%s]+$%d[/color]" % [K.GOLD.to_html(false), row["dollars"]])
+	if row["triggers"] > 1:
+		parts.append("[color=#%s](×%d)[/color]" % [K.GREY.to_html(false), row["triggers"]])
+	return "  ".join(parts)
+
+
+## The detection card over the expression builder. live = the reveal at the start of scoring
+## (hand, expression, what was recognised, base); otherwise the full breakdown with every
+## activated Relic and bonus and the final score. Tap it to dismiss.
+func _show_detection(r: Dictionary, live: bool) -> void:
+	if not live:
+		await get_tree().process_frame
+	if is_instance_valid(detect_card):
+		detect_card.queue_free()
+	if builder_node == null or not is_instance_valid(builder_node) or not r.has("analysis"):
+		return
+	var a: Dictionary = r["analysis"]
+	var tier := _tier(r)
+	var col: Color = [K.BLUE, K.ORANGE, K.GOLD][tier]
+	var card := PanelContainer.new()
+	var sbx := K.sb(K.PANEL_DARK.darkened(0.15), 16, 16)
+	sbx.set_border_width_all(5 if tier > 0 else 3)
+	sbx.border_color = col
+	card.add_theme_stylebox_override("panel", sbx)
+	card.set_meta("tip", true)
+	card.mouse_filter = Control.MOUSE_FILTER_STOP
+	card.gui_input.connect(func(ev):
+		if ev is InputEventMouseButton and ev.pressed and not busy:
+			card.queue_free())
+	var v := K.vbox(10)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(v)
+	v.add_child(K.center(K.label(["HAND DETECTED", "STRONG HAND", "POWERFUL HAND!"][tier], 22, col)))
+	var title := "%s + %s" % [_hand_name("patterns", r["pattern"]), _hand_name("forms", r["form"])]
+	var name := K.rich(("[wave amp=%d freq=3]%s[/wave]" % [20 + tier * 15, title]) if tier > 0 else title, [40, 46, 52][tier], true, 460)
+	name.add_theme_color_override("default_color", col.lightened(0.5) if tier > 0 else K.WHITE)
+	v.add_child(name)
+	v.add_child(K.center(K.label("Pattern lvl %d  ·  Form lvl %d" % [r.get("pattern_level", 1), r.get("form_level", 1)], 20, K.GREY)))
+	v.add_child(K.box(_expr_row(r["numbers"], r["ops"], r["value"], 40), Color(0, 0, 0, 0.35), 8, 10))
+	v.add_child(K.label("Recognised", 20, K.GREY))
+	v.add_child(_trait_flow(a))
+	if not a["contains"].is_empty():
+		v.add_child(K.rich("[color=#%s]Also contains:[/color] %s" % [K.GREY.to_html(false), _names(a["contains"])], 22, false, 430))
+	var b: Dictionary = r["base"]
+	var base_row := K.hbox(6)
+	base_row.add_child(K.grow(K.label("Base", 24)))
+	base_row.add_child(K.box(K.label(K.num(b["chips"]), 28), K.BLUE, 3, 8))
+	base_row.add_child(K.label("×", 26, K.RED))
+	base_row.add_child(K.box(K.label(K.num(b["mult"]), 28), K.RED, 3, 8))
+	v.add_child(base_row)
+	v.add_child(K.label("%s %d×%d  +  %s %d×%d" % [_hand_name("patterns", r["pattern"]), b["pattern_chips"], b["pattern_mult"],
+		_hand_name("forms", r["form"]), b["form_chips"], b["form_mult"]], 18, K.GREY))
+	if not live:
+		var bd: Dictionary = r["breakdown"]
+		var rows := K.vbox(4)
+		rows.add_child(_bd_row("Digits", "[color=#%s]+%d Chips[/color]" % [K.BLUE.lightened(0.2).to_html(false), bd["digits"]], K.CARD_FACE))
+		for row in bd["relics"]:
+			rows.add_child(_bd_row(row["label"], _row_bbcode(row), K.PURPLE.lightened(0.3)))
+		for row in bd["bonuses"]:
+			rows.add_child(_bd_row(row["label"], _row_bbcode(row), K.GREEN.lightened(0.2)))
+		if bd["relics"].is_empty():
+			rows.add_child(K.label("No Relics triggered", 18, K.GREY))
+		v.add_child(rows)
+		var fin := K.hbox(6)
+		fin.alignment = BoxContainer.ALIGNMENT_CENTER
+		fin.add_child(K.box(K.label(K.num(r["chips"]), 30), K.BLUE, 3, 8))
+		fin.add_child(K.label("×", 28, K.RED))
+		fin.add_child(K.box(K.label(K.num(snappedf(r["mult"], 0.01)), 30), K.RED, 3, 8))
+		fin.add_child(K.label("=", 28))
+		fin.add_child(K.label(K.num(r["score"]), 46, K.GOLD))
+		v.add_child(fin)
+		v.add_child(K.center(K.label("tap to close", 16, K.GREY)))
+	fx.add_child(card)
+	detect_card = card
+	var rect := builder_node.get_global_rect()
+	card.custom_minimum_size = Vector2(rect.size.x, 0)
+	card.reset_size()
+	card.position = Vector2(rect.position.x, rect.position.y + max(0.0, (rect.size.y - card.size.y) / 2.0))
+	if card.size.y > rect.size.y:
+		card.position.y = max(10.0, rect.end.y - card.size.y)
+	card.pivot_offset = card.size / 2.0
+	if live:
+		card.scale = Vector2(0.6, 0.6)
+		card.modulate.a = 0.0
+		var tw := card.create_tween().set_parallel()
+		tw.tween_property(card, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_property(card, "modulate:a", 1.0, 0.15)
+		if tier >= 1:
+			_shake(4.0 + tier * 5.0)
+		if tier == 2:
+			_burst(rect.get_center() + Vector2(0, -120), col)
+			_flash(col)
+
+
+func _bd_row(label: String, bbcode: String, col: Color) -> Control:
+	var h := K.hbox(8)
+	var l := K.label(label, 20, col)
+	l.custom_minimum_size = Vector2(170, 0)
+	l.clip_text = true
+	h.add_child(l)
+	h.add_child(K.rich(bbcode, 20, false, 270))
+	return h
+
+
+## A ring of sparks flying out from a point (powerful hands).
+func _burst(at: Vector2, col: Color) -> void:
+	if Token.reduced_motion:
+		return
+	for i in 22:
+		var sp := ColorRect.new()
+		sp.size = Vector2(10, 10)
+		sp.color = col.lerp(Color.WHITE, randf() * 0.5)
+		sp.position = at
+		sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		fx.add_child(sp)
+		var dir := Vector2.from_angle(TAU * i / 22.0 + randf() * 0.2) * randf_range(160, 320)
+		var tw := sp.create_tween().set_parallel()
+		tw.tween_property(sp, "position", at + dir, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(sp, "modulate:a", 0.0, 0.7).set_delay(0.2)
+		tw.tween_property(sp, "rotation", randf_range(-4, 4), 0.7)
+		tw.chain().tween_callback(sp.queue_free)
+
+
+## A quick full-screen flash in a colour.
+func _flash(col: Color) -> void:
+	if Token.reduced_motion:
+		return
+	var f := ColorRect.new()
+	f.color = Color(col, 0.35)
+	f.set_anchors_preset(Control.PRESET_FULL_RECT)
+	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fx.add_child(f)
+	var tw := f.create_tween()
+	tw.tween_property(f, "color:a", 0.0, 0.5)
+	tw.tween_callback(f.queue_free)
 
 
 # ── Cash out and shop ───────────────────────────────────────────────────────────
@@ -1663,6 +1895,7 @@ func _open_run_info() -> void:
 		_info_tab = i
 		_open_run_info())
 	if _info_tab == 0:
+		v.add_child(K.para("Detected automatically from the digits and operators of each line. The highest-ranked matching Pattern scores (bottom of the list is highest); others still count as \"contains\" for Relics. One Form always applies.", 22, K.GREY))
 		var h := K.hbox(24)
 		for kind in ["patterns", "forms"]:
 			var col := K.vbox(5)

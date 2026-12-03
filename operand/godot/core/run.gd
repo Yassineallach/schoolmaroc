@@ -273,6 +273,7 @@ func preview(li: int) -> Dictionary:
 	var ctx: Dictionary = scoring.make_ctx(line, _run_ctx(placed.size()))
 	r["pattern"] = ctx["pattern"]
 	r["form"] = ctx["form"]
+	r["analysis"] = ctx["analysis"]
 	r.merge(base_for(ctx["pattern"], ctx["form"]))
 	r["banned"] = ops.any(func(o): return rules["banned_ops"].has(o))
 	r["boss_error"] = active_boss().validate_line(ctx) if active_boss() else ""
@@ -341,8 +342,13 @@ func submit(li: int) -> Dictionary:
 		entries.erase(c)
 	line_ops.erase(li)
 	round_patterns.append(s["pattern"])
-	var out := {"ok": true, "hit": true, "line": li, "held_cells": held}
+	var out := {"ok": true, "hit": true, "line": li, "held_cells": held, "value": r["value"],
+		"target": grid.lines[li]["target"], "numbers": ctx["analysis"]["numbers"], "ops": ops}
 	out.merge(s)
+	var lv := base_for(s["pattern"], s["form"])
+	out["pattern_level"] = lv["pattern_level"]
+	out["form_level"] = lv["form_level"]
+	out["breakdown"] = breakdown(s["events"])
 	money += s["dollars"]
 	if active_boss():
 		_boss_after_play(active_boss().on_play(ctx), s["pattern"], out)
@@ -361,6 +367,50 @@ func submit(li: int) -> Dictionary:
 	_check_round_end()
 	out["phase"] = phase
 	return out
+
+
+## Groups a line's scoring events for display: Chips from the digits themselves, each Relic
+## that triggered, and other bonuses (special cells, finishes, pending digits, Boss, Rule Variant).
+## Each row: {label, chips, mult, x_mult, dollars, triggers} or, for Boss and Rule rows,
+## {label, chips_from, chips_to, mult_from, mult_to}.
+func breakdown(events: Array) -> Dictionary:
+	var digits := 0
+	var relics: Array = []
+	var bonuses: Array = []
+	var rows := {}
+	for e in events:
+		var src: String = e.get("source", "")
+		if src == "base":
+			continue
+		if src == "tile":
+			digits += int(e.get("chips", 0))
+			continue
+		if e.has("chips_to"):
+			var kind := "bosses" if src.begins_with("boss:") else "bags"
+			bonuses.append({"label": entry(kind, src.split(":")[1]).get("name", src), "chips_from": e["chips_from"],
+				"chips_to": e["chips_to"], "mult_from": e["mult_from"], "mult_to": e["mult_to"]})
+			continue
+		var key := src
+		var label := ""
+		var is_relic := false
+		match src:
+			"coating": label = "Special cells"
+			"finish": label = "Cell finishes"
+			"held": label = "Pending digits"
+			_:
+				key = src.split(":")[0]
+				label = entry("modifiers", key).get("name", key)
+				is_relic = true
+		if not rows.has(key):
+			rows[key] = {"label": label, "chips": 0, "mult": 0, "x_mult": 1.0, "dollars": 0, "triggers": 0}
+			(relics if is_relic else bonuses).append(rows[key])
+		var row: Dictionary = rows[key]
+		row["chips"] += e.get("chips", 0)
+		row["mult"] += e.get("mult", 0)
+		row["x_mult"] *= float(e.get("x_mult", 1.0))
+		row["dollars"] += e.get("dollars", 0)
+		row["triggers"] += 1
+	return {"digits": digits, "relics": relics, "bonuses": bonuses}
 
 
 func _boss_after_play(e: Dictionary, pattern: String, out: Dictionary) -> void:

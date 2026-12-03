@@ -29,6 +29,17 @@ static func font() -> Font:
 	return _font
 
 
+## Operator signs use the engine's built-in font: in the pixel font ÷ reads too much like +.
+static func op_font() -> Font:
+	return ThemeDB.fallback_font
+
+
+## A Label or Button showing an operator sign in the clear operator font.
+static func use_op_font(c: Control) -> Control:
+	c.add_theme_font_override("font", op_font())
+	return c
+
+
 static func make_theme() -> Theme:
 	var t := Theme.new()
 	t.default_font = font()

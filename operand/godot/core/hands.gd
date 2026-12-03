@@ -1,5 +1,9 @@
-## Two-axis hand detection (docs/02-design.md §7).
-## Pattern comes from the digits in cell order; Form comes from the operators.
+## Automatic hand detection (docs/02-design.md §7). The player never picks a hand: the line's
+## digits and operators are read and classified, like poker hands are recognised from cards.
+## Two axes: the Pattern comes from the digits in cell order, the Form from the operators.
+## Hierarchy: Patterns are listed lowest rank first and the highest matching one is the line's
+## Pattern; every other matching Pattern is "contained" (Relics can still trigger on it).
+## Forms never overlap, so exactly one applies. Base values grow with rank on both axes.
 ## Numbers (chips, mult, min length, rank order) live in data/catalog.json. The rules live
 ## here, keyed by id, so a new hand is one data entry plus one rule function.
 extends RefCounted
@@ -45,6 +49,70 @@ func detect_form(ops: Array, smear := false) -> String:
 			return "triad"
 		_:
 			return "spectrum"
+
+
+const OP_NAMES := {"+": "addition", "-": "subtraction", "*": "multiplication", "/": "division"}
+const OP_SIGNS := {"+": "+", "-": "−", "*": "×", "/": "÷"}
+
+
+## Full analysis of a line for the readout and the detection reveal:
+## {pattern, form, contains (other matching Patterns, high to low), rank (Pattern rank, 0 = lowest),
+##  numbers, ops, op_types (in order of first use), repeated {digit: count}, unique, traits [text]}.
+func analyze(digits: Array, ops: Array, smear := false) -> Dictionary:
+	var pat := detect_pattern(digits)
+	var form := detect_form(ops, smear)
+	var counts := _counts(digits)
+	var repeated := {}
+	for d in counts:
+		if counts[d] > 1:
+			repeated[d] = counts[d]
+	var op_types: Array = []
+	for o in ops:
+		if not op_types.has(o):
+			op_types.append(o)
+	var traits: Array = ["%d numbers" % digits.size()]
+	if repeated.is_empty():
+		traits.append("all unique")
+	else:
+		var parts := []
+		for d in repeated:
+			parts.append("%d ×%d" % [d, repeated[d]])
+		traits.append("repeated " + ", ".join(parts))
+	if digits.size() >= 2:
+		if digits.all(func(x): return x % 2 == 0):
+			traits.append("all even")
+		elif digits.all(func(x): return x % 2 == 1):
+			traits.append("all odd")
+		if digits.all(func(x): return x in PRIMES):
+			traits.append("all prime")
+	if digits.size() >= 3:
+		if repeated.is_empty() and digits.max() - digits.min() == digits.size() - 1:
+			traits.append("consecutive")
+		if _constant_step(digits):
+			traits.append("constant step %d" % (digits[1] - digits[0]))
+		if _constant_ratio(digits) or _constant_ratio(_reversed(digits)):
+			traits.append("constant ratio")
+	if digits.size() >= 4 and counts.size() > 1 and _is_palindrome(digits):
+		traits.append("palindrome")
+	if op_types.size() == 1:
+		traits.append("pure " + OP_NAMES[op_types[0]])
+	elif op_types.size() > 1:
+		traits.append("mixed: " + " and ".join(op_types.map(func(o): return OP_NAMES[o])))
+		if op_types.any(func(o): return o in ["*", "/"]) and op_types.any(func(o): return o in ["+", "-"]):
+			traits.append("multiplication and division first")
+	var contains: Array = pat["contains"].filter(func(id): return id != pat["pattern"] and id != "scatter")
+	contains.reverse()
+	return {"pattern": pat["pattern"], "form": form, "contains": contains, "rank": rank_of(pat["pattern"]),
+		"numbers": digits, "ops": ops, "op_types": op_types, "repeated": repeated,
+		"unique": repeated.is_empty(), "traits": traits}
+
+
+## Position of a Pattern in the hierarchy (0 = Scatter, the lowest).
+func rank_of(id: String) -> int:
+	for i in patterns.size():
+		if patterns[i]["id"] == id:
+			return i
+	return 0
 
 
 func pattern_def(id: String) -> Dictionary:
