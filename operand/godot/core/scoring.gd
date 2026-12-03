@@ -2,7 +2,7 @@
 ##   before_line → base from Pattern + Form levels → Boss modify_base →
 ##   tiles in reading order (with retriggers): tile effects, then each Modifier's on_tile_scored →
 ##   held tiles (with retriggers) → each Modifier: finish +, on_line_scored, finish × →
-##   Bag final_step → floor(chips × mult) → after_line.
+##   Boss and Bag final_step → floor(chips × mult) → after_line.
 ## Pure logic: returns totals plus an event list the UI plays back as animation.
 extends RefCounted
 
@@ -28,18 +28,26 @@ static func levelled(def: Dictionary, level: int) -> Dictionary:
 
 ## line: {"tiles": [...], "ops": [...], "held": [...]}; levels: {"pattern:<id>"|"form:<id>": int}
 ## mods: Array of Effect (left to right). boss and bag: Effect or null. run: shared run data.
-func score_line(line: Dictionary, levels := {}, mods := [], boss = null, bag = null, run := {}, rng = null) -> Dictionary:
+## The context every hook receives: hand classification plus the line's tiles.
+func make_ctx(line: Dictionary, run := {}, rng = null) -> Dictionary:
 	var tiles: Array = line["tiles"].map(tile_dict)
 	var held: Array = line.get("held", []).map(tile_dict)
 	var ops: Array = line["ops"]
 	var digits: Array = tiles.filter(func(t): return t.get("coating", "") != "zero").map(func(t): return int(t["value"]))
 	var pat := hands.detect_pattern(digits)
-	var form := hands.detect_form(ops, run.get("smear", false))
-	var ctx := {
-		"pattern": pat["pattern"], "contains": pat["contains"], "form": form,
+	return {
+		"pattern": pat["pattern"], "contains": pat["contains"], "form": hands.detect_form(ops, run.get("smear", false)),
 		"digits": digits, "ops": ops, "tiles": tiles, "held": held, "run": run, "rng": rng,
 		"tile": -1, "tile_index": -1, "tile_data": {},
 	}
+
+
+func score_line(line: Dictionary, levels := {}, mods := [], boss = null, bag = null, run := {}, rng = null) -> Dictionary:
+	var ctx := make_ctx(line, run, rng)
+	var tiles: Array = ctx["tiles"]
+	var held: Array = ctx["held"]
+	var pat := {"pattern": ctx["pattern"]}
+	var form: String = ctx["form"]
 	var events: Array = []
 	var dollars := 0
 
@@ -91,6 +99,8 @@ func score_line(line: Dictionary, levels := {}, mods := [], boss = null, bag = n
 		if fin.has("x_mult"):
 			dollars += _apply({"x_mult": fin["x_mult"]}, t, events, m.id + ":finish")
 
+	if boss:
+		boss.final_step(ctx, t)
 	if bag:
 		bag.final_step(ctx, t)
 	var score := int(floor(float(t["chips"]) * float(t["mult"])))

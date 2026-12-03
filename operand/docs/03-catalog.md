@@ -119,7 +119,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 91 | To the Moon | +$1 interest per $5 | **Exponential Growth** | Earn an extra $1 of interest per $5. | uncommon | Interest Bound | designed ✓src |
 | 92 | Stone Joker | +25 Chips per Stone card in deck | **Zero Sum** | +25 Chips per Zero tile in the bag. | uncommon | Zero Generator, Nullify tool | designed ✓src |
 | 93 | Lucky Cat | Gains ×0.25 each Lucky trigger | **Law of Large Numbers** | Gains ×0.25 Mult each time a Probable tile triggers. | uncommon | Probability tool, Loaded Die | designed ✓src |
-| 94 | Bull | +2 Chips per $1 | **Capital** | +2 Chips per $1 held. | uncommon | economy | designed ✓src |
+| 94 | Bull | +2 Chips per $1 | **Capital** | +2 Chips per $1 held. | uncommon | economy | tested ✓src |
 | 95 | Diet Cola | Sell to create a Double Tag | **Doubling** | Sell to create a Double Lemma. | uncommon | Lemmas | designed ✓src |
 | 96 | Trading Card | If first discard is 1 card, destroy it and earn $3 | **Exchange** | If the first discard of the round is 1 tile, destroy it and earn $3. | uncommon | Deficit | designed ✓src |
 | 97 | Flash Card | Gains +2 Mult per reroll | **Iteration** | Gains +2 Mult per shop reroll. | uncommon | Entropy | designed ✓src |
@@ -179,7 +179,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 151 | *original* | — | **The Calculator** | +40 Chips if the line is a pure Sum. | common | Summand, Addition deck | designed |
 | 152 | *original* | — | **The Multiplier** | +3 Mult per × and a further ×1.5 if the Form is pure Product. | uncommon | Factor, Multiplication deck | designed |
 | 153 | *original* | — | **The Repeater** | +6 Mult for each repeated digit beyond the first copy. | common | Pair/Triple/Quad, Repetition deck | designed |
-| 154 | *original* | — | **The Purist** | ×2 Mult if all digits are distinct and the Form is pure Sum (classic Kakuro). | uncommon | Distinct, Purist deck | designed |
+| 154 | *original* | — | **The Purist** | ×2 Mult if all digits are distinct and the Form is pure Sum (classic Kakuro). | uncommon | Distinct, Purist deck | tested |
 | 155 | *original* | — | **The Mathematician** | +5 Mult per distinct operator type used. | common | Triad/Spectrum | designed |
 | 156 | *original* | — | **Prime Hunter** | ×1.5 Mult if every tile is prime. | uncommon | Prime Set, Pseudoprime | designed |
 | 157 | *original* | — | **Cross Product** | ×1.25 Mult per junction tile in the line. | rare | grid planning, Adjacency | designed |
@@ -226,28 +226,28 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 
 | # | Reference | Reference effect | OPERAND | Effect | Kind | Synergies | Status |
 |---|---|---|---|---|---|---|---|
-| 1 | High Card / Pluto | — | **Sedna** | Level up Scatter: +10 Chips, +1 Mult. | Planet | — | designed ✓src |
-| 2 | Pair / Mercury | — | **Ceres** | Level up Pair: +15 Chips, +1 Mult. | Planet | — | designed ✓src |
-| 3 | Two Pair / Uranus | — | **Vesta** | Level up Two Pair: +20 Chips, +1 Mult. | Planet | — | designed ✓src |
-| 4 | none (new) | — | **Pallas** | Level up Distinct: +20 Chips, +1 Mult. | Planet | — | designed |
-| 5 | none (new) | — | **Hygiea** | Level up Parity: +15 Chips, +2 Mult. | Planet | — | designed |
-| 6 | Three of a Kind / Venus | — | **Juno** | Level up Triple: +20 Chips, +2 Mult. | Planet | — | designed ✓src |
-| 7 | Straight / Saturn | — | **Haumea** | Level up Sequence: +30 Chips, +3 Mult. | Planet | — | designed ✓src |
-| 8 | none (new) | — | **Makemake** | Level up Prime Set: +25 Chips, +2 Mult. | Planet | — | designed |
-| 9 | Full House / Earth | — | **Quaoar** | Level up Full House: +25 Chips, +2 Mult. | Planet | — | designed ✓src |
-| 10 | none (new) | — | **Orcus** | Level up Progression: +30 Chips, +3 Mult. | Planet | — | designed |
-| 11 | none (new) | — | **Varuna** | Level up Palindrome: +30 Chips, +3 Mult. | Planet | — | designed |
-| 12 | Four of a Kind / Mars | — | **Ixion** | Level up Quad: +30 Chips, +3 Mult. | Planet | — | designed ✓src |
-| 13 | Straight Flush / Neptune (top regular hand) | — | **Eris** | Level up Geometric: +35 Chips, +3 Mult. | Planet | — | designed ✓src |
-| 14 | Five of a Kind / Planet X | — | **Gonggong** | Level up Quint: +35 Chips, +3 Mult. | Planet | — | designed ✓src |
-| 15 | none (new) | — | **Phobos** | Level up Simple: +5 Chips, +1 Mult. | Moon | — | designed |
-| 16 | Flush / Jupiter (operator uniformity) | — | **Io** | Level up Sum: +10 Chips, +1 Mult. | Moon | — | designed ✓src |
-| 17 | none (new; extends Flush) | — | **Europa** | Level up Difference: +15 Chips, +1 Mult. | Moon | — | designed |
-| 18 | none (new; extends Flush) | — | **Ganymede** | Level up Product: +15 Chips, +1 Mult. | Moon | — | designed |
-| 19 | none (new; extends Flush) | — | **Callisto** | Level up Quotient: +20 Chips, +2 Mult. | Moon | — | designed |
-| 20 | none (new) | — | **Titan** | Level up Blend: +10 Chips, +1 Mult. | Moon | — | designed |
-| 21 | Flush House / Ceres (secret tier) | — | **Triton** | Level up Triad: +15 Chips, +2 Mult. | Moon | — | designed ✓src |
-| 22 | Flush Five / Eris (secret tier) | — | **Enceladus** | Level up Spectrum: +25 Chips, +3 Mult. | Moon | — | designed ✓src |
+| 1 | High Card / Pluto | — | **Sedna** | Level up Scatter: +10 Chips, +1 Mult. | Planet | — | tested ✓src |
+| 2 | Pair / Mercury | — | **Ceres** | Level up Pair: +15 Chips, +1 Mult. | Planet | — | tested ✓src |
+| 3 | Two Pair / Uranus | — | **Vesta** | Level up Two Pair: +20 Chips, +1 Mult. | Planet | — | tested ✓src |
+| 4 | none (new) | — | **Pallas** | Level up Distinct: +20 Chips, +1 Mult. | Planet | — | tested |
+| 5 | none (new) | — | **Hygiea** | Level up Parity: +15 Chips, +2 Mult. | Planet | — | tested |
+| 6 | Three of a Kind / Venus | — | **Juno** | Level up Triple: +20 Chips, +2 Mult. | Planet | — | tested ✓src |
+| 7 | Straight / Saturn | — | **Haumea** | Level up Sequence: +30 Chips, +3 Mult. | Planet | — | tested ✓src |
+| 8 | none (new) | — | **Makemake** | Level up Prime Set: +25 Chips, +2 Mult. | Planet | — | tested |
+| 9 | Full House / Earth | — | **Quaoar** | Level up Full House: +25 Chips, +2 Mult. | Planet | — | tested ✓src |
+| 10 | none (new) | — | **Orcus** | Level up Progression: +30 Chips, +3 Mult. | Planet | — | tested |
+| 11 | none (new) | — | **Varuna** | Level up Palindrome: +30 Chips, +3 Mult. | Planet | — | tested |
+| 12 | Four of a Kind / Mars | — | **Ixion** | Level up Quad: +30 Chips, +3 Mult. | Planet | — | tested ✓src |
+| 13 | Straight Flush / Neptune (top regular hand) | — | **Eris** | Level up Geometric: +35 Chips, +3 Mult. | Planet | — | tested ✓src |
+| 14 | Five of a Kind / Planet X | — | **Gonggong** | Level up Quint: +35 Chips, +3 Mult. | Planet | — | tested ✓src |
+| 15 | none (new) | — | **Phobos** | Level up Simple: +5 Chips, +1 Mult. | Moon | — | tested |
+| 16 | Flush / Jupiter (operator uniformity) | — | **Io** | Level up Sum: +10 Chips, +1 Mult. | Moon | — | tested ✓src |
+| 17 | none (new; extends Flush) | — | **Europa** | Level up Difference: +15 Chips, +1 Mult. | Moon | — | tested |
+| 18 | none (new; extends Flush) | — | **Ganymede** | Level up Product: +15 Chips, +1 Mult. | Moon | — | tested |
+| 19 | none (new; extends Flush) | — | **Callisto** | Level up Quotient: +20 Chips, +2 Mult. | Moon | — | tested |
+| 20 | none (new) | — | **Titan** | Level up Blend: +10 Chips, +1 Mult. | Moon | — | tested |
+| 21 | Flush House / Ceres (secret tier) | — | **Triton** | Level up Triad: +15 Chips, +2 Mult. | Moon | — | tested ✓src |
+| 22 | Flush Five / Eris (secret tier) | — | **Enceladus** | Level up Spectrum: +25 Chips, +3 Mult. | Moon | — | tested ✓src |
 
 ## Theorems (Vouchers)
 
@@ -350,67 +350,67 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 
 | # | Reference | Reference effect | OPERAND | Effect | Notes | Synergies | Status |
 |---|---|---|---|---|---|---|---|
-| 1 | Red Deck | +1 discard | **Draft Bag** | +1 discard every round. |  | — | designed ✓src |
-| 2 | Blue Deck | +1 hand | **Proof Bag** | +1 Play every round. |  | — | designed ✓src |
-| 3 | Yellow Deck | +$10 at start | **Capital Bag** | Start with an extra $10. |  | — | designed ✓src |
-| 4 | Green Deck | $2 per remaining hand, $1 per discard, no interest | **Efficiency Bag** | End of round pays $2 per unused Play and $1 per unused discard; no interest. |  | — | designed ✓src |
-| 5 | Black Deck | +1 Joker slot, −1 hand | **Abstract Bag** | +1 Modifier slot, −1 Play. |  | — | designed ✓src |
+| 1 | Red Deck | +1 discard | **Draft Bag** | +1 discard every round. |  | — | tested ✓src |
+| 2 | Blue Deck | +1 hand | **Proof Bag** | +1 Play every round. |  | — | tested ✓src |
+| 3 | Yellow Deck | +$10 at start | **Capital Bag** | Start with an extra $10. |  | — | tested ✓src |
+| 4 | Green Deck | $2 per remaining hand, $1 per discard, no interest | **Efficiency Bag** | End of round pays $2 per unused Play and $1 per unused discard; no interest. |  | — | tested ✓src |
+| 5 | Black Deck | +1 Joker slot, −1 hand | **Abstract Bag** | +1 Modifier slot, −1 Play. |  | — | tested ✓src |
 | 6 | Magic Deck | Starts with Crystal Ball and 2 Fools | **Toolkit Bag** | Start with Extra Memory and 2 Recall tools. |  | — | designed ✓src |
 | 7 | Nebula Deck | Starts with Telescope, −1 consumable slot | **Orbital Bag** | Start with Parallax; −1 consumable slot. |  | — | designed ✓src |
 | 8 | Ghost Deck | Spectrals in shop, start with Hex | **Anomalous Bag** | Anomalies can appear in the shop; start with Fractalize. |  | — | designed ✓src |
-| 9 | Abandoned Deck | No face cards | **Composite Bag** | No prime tiles: 1, 4, 6, 8, 9 ×5 (25 tiles). |  | — | designed ✓src |
-| 10 | Checkered Deck | Only Spades and Hearts | **Binary Bag** | Only powers of two: 1, 2, 4, 8 ×9 (36 tiles). |  | — | designed ✓src |
+| 9 | Abandoned Deck | No face cards | **Composite Bag** | No prime tiles: 1, 4, 6, 8, 9 ×5 (25 tiles). |  | — | tested ✓src |
+| 10 | Checkered Deck | Only Spades and Hearts | **Binary Bag** | Only powers of two: 1, 2, 4, 8 ×9 (36 tiles). |  | — | tested ✓src |
 | 11 | Zodiac Deck | Tarot Merchant, Planet Merchant, Overstock | **Merchant Bag** | Start with Tool Supply, Star Catalog and Pigeonhole Principle. |  | — | designed ✓src |
-| 12 | Painted Deck | +2 hand size, −1 Joker slot | **Wide Bag** | +2 hand size, −1 Modifier slot. |  | — | designed ✓src |
+| 12 | Painted Deck | +2 hand size, −1 Joker slot | **Wide Bag** | +2 hand size, −1 Modifier slot. |  | — | tested ✓src |
 | 13 | Anaglyph Deck | Double Tag after each Boss | **Stereo Bag** | Gain a Double Lemma after each Boss. |  | — | designed ✓src |
-| 14 | Plasma Deck | Balance Chips and Mult; 2× blind size | **Equilibrium Bag** | Before the final multiply, Chips and Mult both become their mean; requirements ×2. |  | — | designed ✓src |
-| 15 | Erratic Deck | Random ranks and suits | **Random Bag** | All 36 tiles have random digits. |  | — | designed ✓src |
-| 16 | *original* | — | **Addition Bag** | Sum starts at level 3. + operators give +1 Mult each. |  | — | designed |
-| 17 | *original* | — | **Multiplication Bag** | Product starts at level 3. ÷ is unavailable all run. |  | — | designed |
+| 14 | Plasma Deck | Balance Chips and Mult; 2× blind size | **Equilibrium Bag** | Before the final multiply, Chips and Mult both become their mean; requirements ×2. |  | — | tested ✓src |
+| 15 | Erratic Deck | Random ranks and suits | **Random Bag** | All 36 tiles have random digits. |  | — | tested ✓src |
+| 16 | *original* | — | **Addition Bag** | Sum starts at level 3. + operators give +1 Mult each. |  | — | tested |
+| 17 | *original* | — | **Multiplication Bag** | Product starts at level 3. ÷ is unavailable all run. |  | — | tested |
 | 18 | *original* | — | **Chaos Bag** | Each round, one random rule mutator from the Boss pool is active alongside the normal blind. |  | — | designed |
-| 19 | *original* | — | **Repetition Bag** | Pair, Triple and Quad start at level 2; bag is 1, 3, 5, 7, 9 ×7 (35 tiles). |  | — | designed |
-| 20 | *original* | — | **Purist Bag** | Distinct gives ×2 Mult; any line with a repeated digit scores ×0.5. |  | — | designed |
+| 19 | *original* | — | **Repetition Bag** | Pair, Triple and Quad start at level 2; bag is 1, 3, 5, 7, 9 ×7 (35 tiles). |  | — | tested |
+| 20 | *original* | — | **Purist Bag** | Distinct gives ×2 Mult; any line with a repeated digit scores ×0.5. |  | — | tested |
 
 ## Bosses (Boss Blinds)
 
 | # | Reference | Reference effect | OPERAND | Effect | Difficulty | Synergies | Status |
 |---|---|---|---|---|---|---|---|
-| 1 | The Hook | Discards 2 random cards per hand played | **The Eraser** | After each Play, 2 random tiles in hand are discarded. | 3 | — | designed ✓src |
+| 1 | The Hook | Discards 2 random cards per hand played | **The Eraser** | After each Play, 2 random tiles in hand are discarded. | 3 | — | tested ✓src |
 | 2 | The Ox | Playing the most played hand sets money to $0 | **The Tax** | Playing your most-played Pattern sets money to $0. | 2 | — | designed ✓src |
 | 3 | The House | First hand is drawn face down | **The Fog** | The opening hand is drawn face down. | 2 | — | designed ✓src |
-| 4 | The Wall | Extra large blind | **The Bound** | Requirement ×2 compared with other bosses. | 3 | — | designed ✓src |
+| 4 | The Wall | Extra large blind | **The Bound** | Requirement ×2 compared with other bosses. | 3 | — | tested ✓src |
 | 5 | The Wheel | 1 in 7 cards drawn face down | **The Veil** | 1 in 7 tiles are drawn face down. | 2 | — | designed ✓src |
-| 6 | The Arm | Decrease level of played hand | **The Reducer** | Each Play lowers its Pattern by one level. | 3 | — | designed ✓src |
-| 7 | The Club | All Clubs debuffed | **The Integer** | ÷ is forbidden. | 2 | — | designed ✓src |
+| 6 | The Arm | Decrease level of played hand | **The Reducer** | Each Play lowers its Pattern by one level. | 3 | — | tested ✓src |
+| 7 | The Club | All Clubs debuffed | **The Integer** | ÷ is forbidden. | 2 | — | tested ✓src |
 | 8 | The Fish | Cards drawn face down after each hand | **The Murk** | Tiles drawn after each Play arrive face down. | 2 | — | designed ✓src |
-| 9 | The Psychic | Must play 5 cards | **The Long Line** | Each Play must place at least 3 tiles from hand (junctions do not count). | 3 | — | designed ✓src |
-| 10 | The Goad | All Spades debuffed | **The Absolute** | − is forbidden. | 1 | — | designed ✓src |
-| 11 | The Water | Start with 0 discards | **The Drought** | Start the round with 0 discards. | 2 | — | designed ✓src |
-| 12 | The Window | All Diamonds debuffed | **The Prohibition** | × is forbidden. | 3 | — | designed ✓src |
-| 13 | The Manacle | −1 hand size | **The Shackle** | −1 hand size. | 2 | — | designed ✓src |
-| 14 | The Eye | No repeat hand types this round | **The Injective** | No Pattern may be played twice this round. | 3 | — | designed ✓src |
-| 15 | The Mouth | Only one hand type this round | **The Constant** | Only one Pattern may be played this round. | 3 | — | designed ✓src |
+| 9 | The Psychic | Must play 5 cards | **The Long Line** | Each Play must place at least 3 tiles from hand (junctions do not count). | 3 | — | tested ✓src |
+| 10 | The Goad | All Spades debuffed | **The Absolute** | − is forbidden. | 1 | — | tested ✓src |
+| 11 | The Water | Start with 0 discards | **The Drought** | Start the round with 0 discards. | 2 | — | tested ✓src |
+| 12 | The Window | All Diamonds debuffed | **The Prohibition** | × is forbidden. | 3 | — | tested ✓src |
+| 13 | The Manacle | −1 hand size | **The Shackle** | −1 hand size. | 2 | — | tested ✓src |
+| 14 | The Eye | No repeat hand types this round | **The Injective** | No Pattern may be played twice this round. | 3 | — | tested ✓src |
+| 15 | The Mouth | Only one hand type this round | **The Constant** | Only one Pattern may be played this round. | 3 | — | tested ✓src |
 | 16 | The Plant | All face cards debuffed | **The Sieve** | Prime tiles score nothing. | 3 | — | designed ✓src |
 | 17 | The Serpent | Always draw 3 after play/discard | **The Recurrence** | After each Play or discard, draw exactly 3 tiles. | 2 | — | designed ✓src |
 | 18 | The Pillar | Cards played this Ante are debuffed | **The Memory** | Tiles played earlier this Ante score nothing. | 3 | — | designed ✓src |
-| 19 | The Needle | Play only 1 hand | **The Singular** | Only 1 Play (requirement ×0.5). | 4 | — | designed ✓src |
-| 20 | The Head | All Hearts debuffed | **The Abstainer** | + is forbidden. | 3 | — | designed ✓src |
-| 21 | The Tooth | Lose $1 per card played | **The Toll** | Lose $1 per tile placed from hand. | 2 | — | designed ✓src |
-| 22 | The Flint | Base Chips and Mult halved | **The Halving** | Base Chips and Mult of every hand are halved. | 3 | — | designed ✓src |
+| 19 | The Needle | Play only 1 hand | **The Singular** | Only 1 Play (requirement ×0.5). | 4 | — | tested ✓src |
+| 20 | The Head | All Hearts debuffed | **The Abstainer** | + is forbidden. | 3 | — | tested ✓src |
+| 21 | The Tooth | Lose $1 per card played | **The Toll** | Lose $1 per tile placed from hand. | 2 | — | tested ✓src |
+| 22 | The Flint | Base Chips and Mult halved | **The Halving** | Base Chips and Mult of every hand are halved. | 3 | — | tested ✓src |
 | 23 | The Mark | Face cards drawn face down | **The Mask** | Prime tiles are drawn face down. | 2 | — | designed ✓src |
 | 24 | Amber Acorn | Flips and shuffles Jokers | **The Permutation** | Modifiers are flipped face down and shuffled. | 4 | — | designed ✓src |
 | 25 | Verdant Leaf | All cards debuffed until 1 Joker sold | **The Sacrifice** | Tiles score nothing until you sell a Modifier. | 4 | — | designed ✓src |
 | 26 | Violet Vessel | Very large blind | **The Infinity** | Requirement ×3 compared with other bosses. | 5 | — | designed ✓src |
 | 27 | Crimson Heart | One random Joker disabled each hand | **The Null Function** | One random Modifier is disabled for each Play. | 4 | — | designed ✓src |
 | 28 | Cerulean Bell | Forces 1 card to always be selected | **The Fixed Point** | One tile is pinned: every Play must place it. | 4 | — | designed ✓src |
-| 29 | *original* | — | **The Divider** | Quotient lines ×2; lines using + score ×0.5. | 3 | — | designed |
-| 30 | *original* | — | **The Purist** | Repeated digits within a line are forbidden. | 3 | — | designed |
-| 31 | *original* | — | **The Repeater** | Lines with all distinct digits score ×0.5. | 2 | — | designed |
+| 29 | *original* | — | **The Divider** | Quotient lines ×2; lines using + score ×0.5. | 3 | — | tested |
+| 30 | *original* | — | **The Purist** | Repeated digits within a line are forbidden. | 3 | — | tested |
+| 31 | *original* | — | **The Repeater** | Lines with all distinct digits score ×0.5. | 2 | — | tested |
 | 32 | *original* | — | **The Inverter** | Form bonuses swap: Sum↔Quotient, Product↔Difference. | 3 | — | designed |
-| 33 | *original* | — | **The Prime Master** | Every line must contain at least one prime. | 2 | — | designed |
-| 34 | *original* | — | **The Examiner** | Every line must use at least two operator types. | 3 | — | designed |
-| 35 | *original* | — | **The Obelus** | Every line must use ÷ at least once. | 4 | — | designed |
-| 36 | *original* | — | **The Ordinal** | Tiles in a line must increase in reading order. | 4 | — | designed |
+| 33 | *original* | — | **The Prime Master** | Every line must contain at least one prime. | 2 | — | tested |
+| 34 | *original* | — | **The Examiner** | Every line must use at least two operator types. | 3 | — | tested |
+| 35 | *original* | — | **The Obelus** | Every line must use ÷ at least once. | 4 | — | tested |
+| 36 | *original* | — | **The Ordinal** | Tiles in a line must increase in reading order. | 4 | — | tested |
 
 ## Lemmas (Tags)
 

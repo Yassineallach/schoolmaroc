@@ -39,3 +39,9 @@ func modify_rules(_rules: Dictionary) -> void: pass
 func modify_base(_ctx: Dictionary, _totals: Dictionary) -> void: pass
 ## Bags adjust the final Chips/Mult before multiplication (Equilibrium …).
 func final_step(_ctx: Dictionary, _totals: Dictionary) -> void: pass
+## Bags: change run parameters, bag contents and starting levels (run is core/run.gd).
+func on_run_start(_run) -> void: pass
+## Bosses: reject a line that hits its target but breaks a rule. Returns an error or "".
+func validate_line(_ctx: Dictionary) -> String: return ""
+## Bosses: after each Play. May return {"dollars": n, "discard_random": n, "level_down": true}.
+func on_play(_ctx: Dictionary) -> Dictionary: return {}
