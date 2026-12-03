@@ -26,6 +26,6 @@ Run order after changing content: `verify-reference` (if the reference is availa
 `godot/ui/` builds the whole interface in code: `kit.gd` (palette, theme, widgets), `token_view.gd`
 (drawn grid cells, Relic medallions, Upgrade orbs, Rule Variant emblems and Challenge coins, with
 bob, scoring pulse and drag), `background.gdshader` (animated background) and `main.gd` (grid,
-keypad, expression builder, screens, overlays and step-by-step scoring playback).
+keypad, sidebar line readout, screens, overlays and step-by-step scoring playback).
 Screenshots of every screen: `xvfb-run godot --path godot res://tests/ui_shots.tscn -- <out dir>`.
 The font is Pixelify Sans, SIL Open Font License 1.1 (`godot/fonts/OFL.txt`).

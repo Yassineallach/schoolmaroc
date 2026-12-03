@@ -94,7 +94,7 @@ When a line is submitted, its tiles stay on the grid. Any crossing line now has 
 
 ## 7. Mathematical hands (automatic detection)
 
-**The player never chooses a hand or an operator.** As with poker hands in the reference, the hand is recognised from what is on the table: the digits written in the line, plus the operators the game found for them (§6.3). There is no hand-selection control anywhere in the game. The same detector runs live while a line is being written (builder readout) and on submit (scoring).
+**The player never chooses a hand or an operator.** As with poker hands in the reference, the hand is recognised from what is on the table: the digits written in the line, plus the operators the game found for them (§6.3). There is no hand-selection control anywhere in the game. The same detector runs live while a line is being written (sidebar readout) and on submit (scoring).
 
 **Detection process** (`core/hands.gd` `analyze()`, called by `core/scoring.gd`):
 
@@ -134,7 +134,7 @@ When a line is submitted, its tiles stay on the grid. Any crossing line now has 
 
 **Why two axes.** The digits and the operators the game finds for them give separate scoring identities: "mixed operations with unique numbers" is Distinct + Triad. Each axis levels separately (Planets for Patterns, Moons for Forms), so a build can specialise in one or both.
 
-**Visual feedback.** On submit, a detection card appears over the builder: the hand name, the expression, the recognised traits, contained hands and base. Strong hands (high rank or rare Form) shake the table; powerful ones also flash and burst. Scoring then plays back on the grid and Relics, and the card expands into the full breakdown (digits, each Relic, special cells, Boss and Rule Variant changes, final Chips × Mult = score). The last line's card can be reopened from the builder.
+**Visual feedback.** On submit, a detection card appears over the grid: the hand name, the expression, the recognised traits, contained hands and base. Strong hands (high rank or rare Form) shake the table; powerful ones also flash and burst. Scoring then plays back on the grid and Relics, and the card expands into the full breakdown (digits, each Relic, special cells, Boss and Rule Variant changes, final Chips × Mult = score).
 
 ## 8. Scoring pipeline
 
@@ -221,7 +221,7 @@ Used throughout the catalog so translations are consistent:
 - **Target:** Android, landscape 1920 × 1080 (sensor landscape), stretch `canvas_items`.
 - **Layout:** left sidebar (Challenge coin and requirement, round score, the selected line's combination with Chips × Mult, then the selected line's target, the expression with the operators the game found, how many combinations hit and the estimated score; Run Info / Options, Plays, Rewrites, money, Ante, Round); top row of Relic medallions and Upgrade / Tool orbs; the **grid** in the centre as the main focus, with one bar under it holding the digit keypad, Rewrite and Submit. There is no separate builder panel; the hand-detection card appears over the grid after a submit.
 - **No cards anywhere.** Relics are hexagonal medallions with a rarity rim, Upgrades are orbs (ringed planet for Patterns, crescent for Forms), Rule Variants are mini-grid emblems, Challenges are coins. Tap one for its description and Sell / Use / Buy; drag Relics to reorder.
-- **Grid:** clue cells show targets with an arrow; solved lines show ✓; live colours show hit / miss. Special cells carry a coloured corner badge (+C, +M, ×, ×2, $, ↻) and an explanation in the builder when selected.
+- **Grid:** clue cells show targets with an arrow; solved lines show ✓; live colours show hit / miss. Special cells carry a coloured corner badge (+C, +M, ×, ×2, $, ↻) and an explanation in the sidebar when selected.
 - **Scoring animation:** cells pulse in reading order, pending special cells and Relics pulse when they trigger, Chips and Mult tick up, the total runs into the round score. Speed 0.5×–4×; reduced-motion setting respected.
 - **Typography:** Pixelify Sans (SIL OFL). **Art:** all drawn in code for this game; nothing from the reference is used.
 - **Android lifecycle:** autosave on every action (written digits included); the back button opens Options, never quits a run silently.
