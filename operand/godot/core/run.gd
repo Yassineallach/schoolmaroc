@@ -203,6 +203,15 @@ func preview(line_idx: int, placement: Dictionary, ops: Array) -> Dictionary:
 	return r
 
 
+## Levelled base Chips and Mult of a Pattern + Form, for the hand readout.
+func base_for(pattern: String, form: String) -> Dictionary:
+	var pl: int = levels.get("pattern:" + pattern, 1)
+	var fl: int = levels.get("form:" + form, 1)
+	var pb: Dictionary = scoring.levelled(scoring.hands.pattern_def(pattern), pl)
+	var fb: Dictionary = scoring.levelled(scoring.hands.form_def(form), fl)
+	return {"chips": pb["chips"] + fb["chips"], "mult": pb["mult"] + fb["mult"], "pattern_level": pl, "form_level": fl}
+
+
 func _placed(placement: Dictionary) -> Dictionary:
 	var placed := {}
 	for c in placement:

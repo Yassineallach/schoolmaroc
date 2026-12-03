@@ -13,6 +13,9 @@ func _ready() -> void:
 	var ui = load("res://ui/main.tscn").instantiate()
 	add_child(ui)
 	await _shot("1_menu")
+	ui._open_run_setup()
+	await _shot("1b_run_setup")
+	ui._close_overlay(false)
 	Game.new_run("draft", "SHOTS001")
 	ui._reset_round_ui()
 	ui.refresh()
@@ -51,8 +54,14 @@ func _ready() -> void:
 	await _shot("6_cash_out")
 	run.cash_out()
 	run.money = 30
+	for i in run.shop["items"].size():
+		run.buy(i)
+	run.reroll()
 	ui.refresh()
 	await _shot("7_shop")
+	ui._open_run_info()
+	await _shot("7b_run_info")
+	ui._close_overlay()
 	run.phase = "lost"
 	ui.refresh()
 	await _shot("8_game_over")
