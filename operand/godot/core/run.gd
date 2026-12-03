@@ -38,6 +38,7 @@ var params := {
 	"plays": 4, "rewrites": 3, "mod_slots": 5, "consumable_slots": 2,
 	"interest_cap": 25, "interest_per": 1, "no_interest": false, "money_per_play": 1,
 	"money_per_rewrite": 0, "reroll_base": 5, "req_mult": 1.0, "banned_ops": [],
+	"stock_min": 3, "stock_per_cell": 1.25,
 }
 var allowed_digits: Array = ALL_DIGITS.duplicate()   # set by the Rule Variant
 var levels := {}                # "pattern:<id>" / "form:<id>" → level (default 1)
@@ -53,6 +54,8 @@ var won := false
 # Round state
 var grid
 var entries := {}               # Vector2i → digit written in an unlocked cell (not yet submitted)
+var stock := {}                 # digit → copies available this round (the round's "deck" of digits)
+var spent := {}                 # digit → copies locked in by submitted lines this round
 var _best_cache := {}           # best_ops() results, keyed by everything that changes them
 var plays_left := 0
 var rewrites_left := 0
@@ -143,6 +146,7 @@ func start_blind() -> Dictionary:
 		rules["digits"].erase(rng.pick("boss", rules["digits"]))
 	grid = Grid.generate(rng, ante, rules["digits"], rules["banned_ops"])
 	entries = {}
+	_deal_stock()
 	_best_cache = {}
 	plays_left = rules["plays"]
 	rewrites_left = rules["rewrites"]
@@ -154,6 +158,34 @@ func start_blind() -> Dictionary:
 	for m in modifiers:
 		m.on_blind_start({"run": self})
 	return {"ok": true}
+
+
+## The round's digit supply. Like a deck holding four of each rank, every digit can be written
+## only so many times per round, so repeated-digit hands (Pair … Quad) cost scarce copies.
+## Each allowed digit gets max(stock_min, free cells × stock_per_cell ÷ digit count) copies,
+## and never fewer than the hidden fill needs plus one, so every grid stays solvable.
+func _deal_stock() -> void:
+	var need := {}
+	var free := 0
+	for c in grid.solution:
+		if not grid.tiles.has(c):
+			free += 1
+			need[grid.solution[c]] = need.get(grid.solution[c], 0) + 1
+	var digits: Array = rules["digits"]
+	var base: int = max(int(rules.get("stock_min", 3)), ceili(free * float(rules.get("stock_per_cell", 1.25)) / max(digits.size(), 1)))
+	stock = {}
+	spent = {}
+	for d in digits:
+		stock[d] = max(base, need.get(d, 0) + 1) if need.has(d) else base
+
+
+## Copies of a digit still free to write: the round's stock minus submitted and pending uses.
+func digits_left(d: int) -> int:
+	var pending := 0
+	for c in entries:
+		if entries[c] == d:
+			pending += 1
+	return stock.get(d, 0) - spent.get(d, 0) - pending
 
 
 func active_boss():
@@ -180,6 +212,8 @@ func set_digit(c: Vector2i, d: int) -> Dictionary:
 		return _err("that digit is locked in")
 	if not rules["digits"].has(d):
 		return _err("%d is not allowed" % d)
+	if entries.get(c, -1) != d and digits_left(d) <= 0:
+		return _err("No %ds left this round" % d)
 	entries[c] = d
 	return {"ok": true}
 
@@ -370,6 +404,7 @@ func submit(li: int) -> Dictionary:
 	var s: Dictionary = scoring.score_line(line, levels, modifiers, active_boss(), bag, run_ctx, rng)
 	grid.commit(li, placed)
 	for c in placed:
+		spent[entries[c]] = spent.get(entries[c], 0) + 1
 		entries.erase(c)
 	_best_cache = {}
 	round_patterns.append(s["pattern"])
@@ -492,9 +527,24 @@ func _check_round_end() -> void:
 		phase = "cash_out"
 		stats["rounds"] += 1
 		_compute_cash_out()
-	elif plays_left <= 0 or open_lines().is_empty():
+	elif plays_left <= 0 or open_lines().is_empty() or not _any_line_fillable():
 		phase = "lost"
 		stats["defeated_by"] = boss_id if blind == 2 else BLIND_KINDS[blind]
+
+## False when the digits left cannot fill the empty cells of any open line (nothing can be played).
+func _any_line_fillable() -> bool:
+	var unwritten := 0
+	for d in stock:
+		unwritten += max(0, digits_left(d))
+	for li in open_lines():
+		var empty := 0
+		for c in grid.lines[li]["cells"]:
+			if not grid.tiles.has(c) and not entries.has(c):
+				empty += 1
+		if empty <= unwritten:
+			return true
+	return false
+
 
 func _compute_cash_out() -> void:
 	var rows := [{"label": "Challenge reward", "dollars": reward_for(blind)}]
@@ -668,7 +718,7 @@ func to_dict() -> Dictionary:
 		var ent := []
 		for c in entries:
 			ent.append([c.x, c.y, entries[c]])
-		d["round"] = {"grid": grid.to_dict(), "entries": ent, "plays_left": plays_left,
+		d["round"] = {"grid": grid.to_dict(), "entries": ent, "stock": stock.keys().map(func(k): return [k, stock[k], spent.get(k, 0)]), "plays_left": plays_left,
 			"rewrites_left": rewrites_left, "score": score, "requirement": requirement, "rules": rules,
 			"round_patterns": round_patterns, "completion_paid": completion_paid}
 	return d
@@ -715,7 +765,15 @@ static func from_dict(cat: Dictionary, d: Dictionary):
 		r.requirement = int(rd["requirement"])
 		r.rules = _ints(rd["rules"])
 		r.rules["req_mult"] = float(r.rules["req_mult"])
+		r.rules["stock_per_cell"] = float(rd["rules"].get("stock_per_cell", 1.25))
 		r.rules["digits"] = rd["rules"]["digits"].map(func(x): return int(x))
+		if rd.has("stock"):
+			for e in rd["stock"]:
+				r.stock[int(e[0])] = int(e[1])
+				if int(e[2]) > 0:
+					r.spent[int(e[0])] = int(e[2])
+		else:
+			r._deal_stock()
 		r.round_patterns = rd["round_patterns"]
 		r.completion_paid = rd["completion_paid"]
 	return r

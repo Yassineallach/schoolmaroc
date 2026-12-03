@@ -28,6 +28,7 @@ func _init() -> void:
 	test_scoring(catalog)
 	test_grid()
 	test_run(catalog)
+	test_stock(catalog)
 	test_bosses_and_bags(catalog)
 	if suites_done != 8:
 		failures += 1
@@ -79,16 +80,16 @@ func test_patterns(h) -> void:
 		"pair": [[4, 4], [4, 7, 4]],  # 3-cell x-y-x is only a Pair
 		"two_pair": [[3, 6, 3, 6]],
 		"distinct": [[1, 6, 9, 4]],
-		"triple": [[4, 4, 4, 6], [1, 1, 1]],
+		"triple": [[4, 4, 4, 7], [1, 1, 1, 2]],
 		"parity": [[2, 8, 6], [9, 1, 5, 7]],
 		"sequence": [[3, 5, 4], [6, 7, 8, 9, 5]],
 		"prime_set": [[2, 7, 5], [3, 3, 5]],
 		"full_house": [[4, 4, 6, 4, 6]],
 		"progression": [[1, 3, 5], [9, 6, 3]],
 		"palindrome": [[8, 1, 1, 8], [3, 5, 7, 5, 3]],
-		"quad": [[5, 5, 5, 5]],
+		"quad": [[6, 6, 6, 6], [5, 5, 5, 5, 8]],
 		"geometric": [[1, 2, 4, 8], [9, 3, 1]],
-		"quint": [[7, 7, 7, 7, 7]],
+		"quint": [[9, 9, 9, 9, 9]],
 	}
 	for id in cases:
 		for d in cases[id]:
@@ -97,7 +98,7 @@ func test_patterns(h) -> void:
 	# Rank order: higher pattern wins, lower ones are still "contained"
 	var r: Dictionary = h.detect_pattern([4, 4, 6, 4, 6])
 	eq(r["contains"].has("pair") and r["contains"].has("triple") and r["contains"].has("two_pair"), true, "full house contains pair, two pair, triple")
-	eq(p.call([1, 1, 1]), "triple", "1-1-1 is not geometric (ratio 1)")
+	eq(p.call([1, 1, 1]), "parity", "1-1-1 is not geometric (ratio 1): all odd, so Parity")
 	eq(p.call([5, 5, 5]), "prime_set", "5-5-5: Prime Set outranks Triple and Parity")
 	eq(p.call([2, 4, 6]), "progression", "2-4-6 progression beats parity")
 	eq(p.call([1, 2, 3]), "sequence", "1-2-3 sequence (step 1 is not a progression)")
@@ -124,19 +125,19 @@ func test_forms(h) -> void:
 		["sequence", "blend", ["*", "+"], true, true], "detect 2×3+4: Sequence + Blend, mixed × and +, precedence noted")
 	var a3: Dictionary = h.analyze([3, 3, 3], ["+", "+"])
 	eq([a3["pattern"], a3["form"], a3["repeated"], a3["contains"], a3["traits"].has("pure addition")],
-		["prime_set", "sum", {3: 3}, ["triple", "parity", "pair"], true], "detect 3+3+3: Prime Set (3 is prime) outranks Triple; Triple still contained")
+		["prime_set", "sum", {3: 3}, ["parity", "triple", "pair"], true], "detect 3+3+3: Prime Set (3 is prime) outranks Parity and Triple; both still contained")
 	var a3b: Dictionary = h.analyze([4, 4, 4], ["+", "+"])
-	eq([a3b["pattern"], a3b["form"], a3b["contains"]], ["triple", "sum", ["parity", "pair"]], "detect 4+4+4: Triple + Sum, contains Parity and Pair")
+	eq([a3b["pattern"], a3b["form"], a3b["contains"]], ["parity", "sum", ["triple", "pair"]], "detect 4+4+4: Parity (all even) outranks the easy Triple")
 	var a4: Dictionary = h.analyze([2, 9, 5], ["-", "+"])
 	eq([a4["pattern"], a4["contains"], a4["unique"]], ["scatter", [], true], "detect 2−9+5: no Pattern → Scatter")
 	var a5: Dictionary = h.analyze([7, 7, 2, 2, 7], ["+", "*", "-", "/"])
-	eq([a5["pattern"], a5["form"], a5["contains"]], ["full_house", "spectrum", ["prime_set", "triple", "two_pair", "pair"]], "detect Full House + Spectrum with contains, highest first")
+	eq([a5["pattern"], a5["form"], a5["contains"]], ["prime_set", "spectrum", ["full_house", "triple", "two_pair", "pair"]], "detect 7,7,2,2,7: Prime Set outranks Full House; contains listed highest first")
 	# Hierarchy: higher rank never has a lower base on either axis, so the highest match is also the best base
 	var mono := true
 	for k in range(1, h.patterns.size()):
 		mono = mono and int(h.patterns[k]["chips"]) >= int(h.patterns[k - 1]["chips"]) and int(h.patterns[k]["mult"]) >= int(h.patterns[k - 1]["mult"])
 	eq(mono, true, "Pattern hierarchy: base Chips and Mult never fall as rank rises")
-	eq([h.rank_of("scatter"), h.rank_of("quint") == h.patterns.size() - 1], [0, true], "Pattern ranks: Scatter lowest, Quint highest")
+	eq([h.rank_of("scatter"), h.rank_of("geometric") == h.patterns.size() - 1, h.rank_of("quint") < h.rank_of("prime_set")], [0, true, true], "Pattern ranks: Scatter lowest, Geometric highest, repeated digits ranked low")
 	suites_done += 1
 
 
@@ -464,6 +465,61 @@ func boss(catalog: Dictionary, id: String):
 	for e in catalog["bosses"]:
 		if e["id"] == id:
 			return Registry.make("bosses", e)
+
+
+## The round's digit supply limits repeats but always covers the hidden fill.
+func test_stock(catalog: Dictionary) -> void:
+	var covered := true
+	var capped := true
+	for k in 30:
+		var r = Run.new_run(catalog, "STOCK%d" % k)
+		r.start_blind()
+		var need := {}
+		for c in r.grid.solution:
+			if not r.grid.tiles.has(c):
+				need[r.grid.solution[c]] = need.get(r.grid.solution[c], 0) + 1
+		for d in r.rules["digits"]:
+			if r.stock[d] < need.get(d, 0) + (1 if need.has(d) else 0):
+				covered = false
+			if not need.has(d) and r.stock[d] > 4:
+				capped = false
+	eq([covered, capped], [true, true], "stock: covers the hidden fill +1 spare; unused digits get only a few copies")
+	var r = Run.new_run(catalog, "STOCKX")
+	r.start_blind()
+	var d: int = r.rules["digits"][0]
+	var n: int = r.stock[d]
+	var free: Array = r.grid.white_cells().filter(func(c): return not r.is_locked(c))
+	for i in n:
+		r.set_digit(free[i], d)
+	eq([r.digits_left(d), r.set_digit(free[n], d)["ok"]], [0, false], "stock: a digit cannot be written more times than its stock")
+	eq(r.set_digit(free[0], d)["ok"], true, "stock: rewriting the same digit in a cell is free")
+	r.clear_digit(free[0])
+	eq([r.digits_left(d), r.set_digit(free[n], d)["ok"]], [1, true], "stock: erasing a digit returns its copy")
+	for c in free:
+		r.clear_digit(c)
+	# Submitting spends the copies for the rest of the round
+	var li: int = r.open_lines()[0]
+	var cells: Array = r.grid.lines[li]["cells"]
+	var before := {}
+	for c in cells:
+		if not r.is_locked(c):
+			r.set_digit(c, r.grid.solution[c])
+			before[r.grid.solution[c]] = r.digits_left(r.grid.solution[c])
+	var res: Dictionary = r.submit(li)
+	var same := true
+	for dd in before:
+		if r.digits_left(dd) != before[dd]:
+			same = false
+	eq([res["ok"], same], [true, true], "stock: submitted digits stay spent")
+	var b = Run.from_dict(catalog, JSON.parse_string(JSON.stringify(r.to_dict())))
+	eq([b.stock, b.spent], [r.stock, r.spent], "stock: survives save and load")
+	# A new round deals a fresh supply
+	r.score = r.requirement
+	r._check_round_end()
+	r.cash_out()
+	r.leave_shop()
+	r.start_blind()
+	eq(r.spent, {}, "stock: each round starts with a fresh supply")
 
 
 func test_bosses_and_bags(catalog: Dictionary) -> void:

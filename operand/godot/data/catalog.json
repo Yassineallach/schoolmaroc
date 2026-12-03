@@ -29,11 +29,23 @@
    "name": "Two Pair",
    "rule": "Two different digits each appear twice.",
    "min_len": 4,
-   "chips": 20,
+   "chips": 15,
    "mult": 2,
-   "lvl_chips": 20,
+   "lvl_chips": 15,
    "lvl_mult": 1,
    "celestial": "Vesta",
+   "secret": false
+  },
+  {
+   "id": "triple",
+   "name": "Triple",
+   "rule": "Three cells share a digit.",
+   "min_len": 3,
+   "chips": 20,
+   "mult": 2,
+   "lvl_chips": 15,
+   "lvl_mult": 1,
+   "celestial": "Juno",
    "secret": false
   },
   {
@@ -61,15 +73,27 @@
    "secret": false
   },
   {
-   "id": "triple",
-   "name": "Triple",
-   "rule": "Three cells share a digit.",
-   "min_len": 3,
+   "id": "full_house",
+   "name": "Full House",
+   "rule": "A Triple and a Pair in a 5-cell line.",
+   "min_len": 5,
    "chips": 30,
    "mult": 3,
    "lvl_chips": 20,
-   "lvl_mult": 2,
-   "celestial": "Juno",
+   "lvl_mult": 1,
+   "celestial": "Quaoar",
+   "secret": false
+  },
+  {
+   "id": "quad",
+   "name": "Quad",
+   "rule": "Four cells share a digit.",
+   "min_len": 4,
+   "chips": 30,
+   "mult": 3,
+   "lvl_chips": 20,
+   "lvl_mult": 1,
+   "celestial": "Ixion",
    "secret": false
   },
   {
@@ -85,6 +109,18 @@
    "secret": false
   },
   {
+   "id": "quint",
+   "name": "Quint",
+   "rule": "Five cells share a digit. Secret until first played.",
+   "min_len": 5,
+   "chips": 35,
+   "mult": 4,
+   "lvl_chips": 20,
+   "lvl_mult": 2,
+   "celestial": "Gonggong",
+   "secret": true
+  },
+  {
    "id": "prime_set",
    "name": "Prime Set",
    "rule": "Three or more cells, every one prime (2, 3, 5, 7).",
@@ -97,15 +133,15 @@
    "secret": false
   },
   {
-   "id": "full_house",
-   "name": "Full House",
-   "rule": "A Triple and a Pair in a 5-cell line.",
-   "min_len": 5,
+   "id": "palindrome",
+   "name": "Palindrome",
+   "rule": "Four or more cells reading the same both ways, not all equal (8-1-1-8, 3-5-7-5-3).",
+   "min_len": 4,
    "chips": 40,
    "mult": 4,
    "lvl_chips": 25,
    "lvl_mult": 2,
-   "celestial": "Quaoar",
+   "celestial": "Varuna",
    "secret": false
   },
   {
@@ -121,30 +157,6 @@
    "secret": false
   },
   {
-   "id": "palindrome",
-   "name": "Palindrome",
-   "rule": "Four or more cells reading the same both ways, not all equal (8-1-1-8, 3-5-7-5-3).",
-   "min_len": 4,
-   "chips": 50,
-   "mult": 5,
-   "lvl_chips": 30,
-   "lvl_mult": 3,
-   "celestial": "Varuna",
-   "secret": false
-  },
-  {
-   "id": "quad",
-   "name": "Quad",
-   "rule": "Four cells share a digit.",
-   "min_len": 4,
-   "chips": 60,
-   "mult": 7,
-   "lvl_chips": 30,
-   "lvl_mult": 3,
-   "celestial": "Ixion",
-   "secret": false
-  },
-  {
    "id": "geometric",
    "name": "Geometric",
    "rule": "Three or more cells in cell order with a constant ratio of 2 or more (1-2-4, 9-3-1).",
@@ -155,18 +167,6 @@
    "lvl_mult": 3,
    "celestial": "Eris",
    "secret": false
-  },
-  {
-   "id": "quint",
-   "name": "Quint",
-   "rule": "Five cells share a digit. Secret until first played.",
-   "min_len": 5,
-   "chips": 120,
-   "mult": 12,
-   "lvl_chips": 35,
-   "lvl_mult": 3,
-   "celestial": "Gonggong",
-   "secret": true
   }
  ],
  "forms": [
@@ -271,7 +271,14 @@
    "name": "Vesta",
    "kind": "Planet",
    "levels": "Two Pair",
-   "effect": "Level up Two Pair: +20 Chips, +1 Mult."
+   "effect": "Level up Two Pair: +15 Chips, +1 Mult."
+  },
+  {
+   "id": "planet_triple",
+   "name": "Juno",
+   "kind": "Planet",
+   "levels": "Triple",
+   "effect": "Level up Triple: +15 Chips, +1 Mult."
   },
   {
    "id": "planet_distinct",
@@ -288,11 +295,18 @@
    "effect": "Level up Parity: +15 Chips, +2 Mult."
   },
   {
-   "id": "planet_triple",
-   "name": "Juno",
+   "id": "planet_full_house",
+   "name": "Quaoar",
    "kind": "Planet",
-   "levels": "Triple",
-   "effect": "Level up Triple: +20 Chips, +2 Mult."
+   "levels": "Full House",
+   "effect": "Level up Full House: +20 Chips, +1 Mult."
+  },
+  {
+   "id": "planet_quad",
+   "name": "Ixion",
+   "kind": "Planet",
+   "levels": "Quad",
+   "effect": "Level up Quad: +20 Chips, +1 Mult."
   },
   {
    "id": "planet_sequence",
@@ -302,6 +316,13 @@
    "effect": "Level up Sequence: +30 Chips, +3 Mult."
   },
   {
+   "id": "planet_quint",
+   "name": "Gonggong",
+   "kind": "Planet",
+   "levels": "Quint",
+   "effect": "Level up Quint: +20 Chips, +2 Mult."
+  },
+  {
    "id": "planet_prime_set",
    "name": "Makemake",
    "kind": "Planet",
@@ -309,11 +330,11 @@
    "effect": "Level up Prime Set: +25 Chips, +2 Mult."
   },
   {
-   "id": "planet_full_house",
-   "name": "Quaoar",
+   "id": "planet_palindrome",
+   "name": "Varuna",
    "kind": "Planet",
-   "levels": "Full House",
-   "effect": "Level up Full House: +25 Chips, +2 Mult."
+   "levels": "Palindrome",
+   "effect": "Level up Palindrome: +25 Chips, +2 Mult."
   },
   {
    "id": "planet_progression",
@@ -323,32 +344,11 @@
    "effect": "Level up Progression: +30 Chips, +3 Mult."
   },
   {
-   "id": "planet_palindrome",
-   "name": "Varuna",
-   "kind": "Planet",
-   "levels": "Palindrome",
-   "effect": "Level up Palindrome: +30 Chips, +3 Mult."
-  },
-  {
-   "id": "planet_quad",
-   "name": "Ixion",
-   "kind": "Planet",
-   "levels": "Quad",
-   "effect": "Level up Quad: +30 Chips, +3 Mult."
-  },
-  {
    "id": "planet_geometric",
    "name": "Eris",
    "kind": "Planet",
    "levels": "Geometric",
    "effect": "Level up Geometric: +35 Chips, +3 Mult."
-  },
-  {
-   "id": "planet_quint",
-   "name": "Gonggong",
-   "kind": "Planet",
-   "levels": "Quint",
-   "effect": "Level up Quint: +35 Chips, +3 Mult."
   },
   {
    "id": "moon_simple",

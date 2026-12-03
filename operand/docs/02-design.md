@@ -78,13 +78,14 @@ When a line is submitted, its tiles stay on the grid. Any crossing line now has 
 5. **Division by zero** is invalid. Zero tiles exist only through the Zero coating.
 6. **Parentheses** are not available by default. The Brackets Theorem allows one pair per line, Nested Brackets any number, and the Parenthesis Tool one pair for one line. Parentheses do not change the Form.
 7. **Digits may repeat** in a line by default. Repetition and distinctness are hand features, not rule violations. The Purist boss and the Classic Kakuro challenge restore Kakuro's no-repeat rule.
-8. **Near-miss (Estimation Theorem):** within ±1 is accepted at ×0.75 score.
-9. **Only hits can be submitted.** A line whose digits no operator combination can bring to the target must be changed or Rewritten. A round still cannot soft-lock: it ends as a loss when Plays run out or no open line is left.
+8. **Digit supply.** Each round deals a limited number of copies of every allowed digit, the way a deck holds only four of each rank. Every allowed digit gets max(3, free cells × 1.25 ÷ allowed digit count) copies, and never fewer than the hidden fill needs plus one spare, so the grid always stays solvable. Writing a digit uses a copy; erasing it gives the copy back; a submitted line spends its copies for the rest of the round. The keypad shows the copies left on each key. If the digits left cannot fill any open line, the round is lost. Rule Variants and items can change the supply (`stock_min`, `stock_per_cell`).
+9. **Near-miss (Estimation Theorem):** within ±1 is accepted at ×0.75 score.
+10. **Only hits can be submitted.** A line whose digits no operator combination can bring to the target must be changed or Rewritten. A round still cannot soft-lock: it ends as a loss when Plays run out or no open line is left.
 
 ## 6. Turn flow
 
 1. **Select a cell.** Tapping a cell selects it and its line; tapping the selected cell again switches between its across and down line. Tapping a clue selects that clue's line.
-2. **Write a digit** with the keypad (1–9, ⌫). The cursor moves on to the next empty cell. Any written digit can be changed or erased until its line is submitted. Disallowed digits are greyed out.
+2. **Write a digit** with the keypad (1–9, ⌫). The cursor moves on to the next empty cell. Any written digit can be changed or erased until its line is submitted. Disallowed digits, and digits with no copies left this round, are greyed out.
 3. **Operators are detected automatically**, the way a poker hand is recognised from the cards a player picks. When a line is full the game tries every sequence of allowed operators (forbidden ones are skipped). Among the sequences that hit the target and satisfy the Boss rule, it keeps the one with the highest estimated score with the current Relics and levels; ties go to the earlier sequence in + − × ÷ order. The sidebar shows the chosen operators and how many sequences hit ("best of N ways"). If none hits, it says so and Submit stays disabled.
 4. **Live validation.** Every line is checked as you write: the clue and the selected line turn green when full and some operator combination hits the target, red when none does.
 5. **Potential score.** The sidebar shows the expression's value, the Pattern + Form it forms with their levels, base Chips × Mult, and the score it would make with your current Relics (a dry run on copies; nothing changes).
@@ -110,13 +111,15 @@ When a line is submitted, its tiles stay on the grid. Any crossing line now has 
 10. The scoring pipeline (§8) adds the digits, special cells, pending digits and Relics in order, then Boss and Rule Variant adjustments.
 11. The result is shown in the sidebar (hand name, Chips × Mult counting up to the score) while each scoring cell and Relic triggers in turn.
 
-**Patterns** (digits), ranked lowest to highest: Scatter, Pair, Two Pair, Distinct, Parity, Triple, Sequence, Prime Set, Full House, Progression, Palindrome, Quad, Geometric, Quint (secret).
+**Patterns** (digits), ranked lowest to highest: Scatter, Pair, Two Pair, Triple, Distinct, Parity, Full House, Quad, Sequence, Quint (secret), Prime Set, Palindrome, Progression, Geometric.
+
+**Why this order.** Ranks follow how hard each Pattern is to reach on a real target, not poker rarity. Players choose their own digits and the game finds the operators, so repeated digits are easy: on a 5-cell line a Full House can hit 98% of targets, a Quad 97% and a Quint 76%. Ordered digits get harder as lines grow: a Progression hits 57% of 5-cell targets and a 5-cell Geometric never does. `tools/reach-patterns.mjs` measures this over every digit tuple and operator sequence for real generated targets. Repeated-digit Patterns therefore score low (Quint 35 × 4, down from 120 × 12), and the digit supply limits how many repeats a round allows.
 
 **Forms** (operators, never overlapping): Simple (2-cell line), Sum, Difference, Product, Quotient (pure, 3+ cells), Blend (2 types), Triad (3 types), Spectrum (all 4).
 
 **Resolving overlaps.** One line often satisfies several Patterns. 3 + 3 + 3 is a Pair, a Triple, Parity (all odd) and a Prime Set (3 is prime). The rules:
 
-- **One Pattern scores its base**: the highest-ranked match. For 3 + 3 + 3 that is Prime Set; 4 + 4 + 4 is a Triple.
+- **One Pattern scores its base**: the highest-ranked match. For 3 + 3 + 3 that is Prime Set; 4 + 4 + 4 is Parity (all even), which outranks the easy Triple.
 - **Contained Patterns still count for bonuses.** "Contains X" is true for every matching Pattern, so a Relic that rewards Triples fires on 3 + 3 + 3 too. This mirrors how a Full House "contains" a Pair in the reference.
 - The rank order is fixed and data-driven (`catalog/hands.mjs`). Base Chips and Mult never fall as rank rises (tested), so at level 1 the highest match is also the best base. Levels can make a lower Pattern worth more, but rank still decides, as in the reference.
 - Forms do not overlap, so no tie-break is needed on that axis.
@@ -128,9 +131,9 @@ When a line is submitted, its tiles stay on the grid. Any crossing line now has 
 | 2 × 3 × 4 | 3 numbers, all unique, consecutive, pure multiplication | Sequence + Product |
 | 2 × 3 + 4 | 3 numbers, all unique, consecutive, mixed multiplication and addition, precedence | Sequence + Blend |
 | 3 + 3 + 3 | 3 numbers, repeated 3 ×3, all odd, all prime, pure addition | Prime Set + Sum (contains Triple, Parity, Pair) |
-| 4 + 4 + 4 | repeated 4 ×3, all even, pure addition | Triple + Sum (contains Parity, Pair) |
+| 4 + 4 + 4 | repeated 4 ×3, all even, pure addition | Parity + Sum (contains Triple, Pair) |
 | 2 − 9 + 5 | all unique, mixed | Scatter + Blend |
-| 7 + 7 × 2 − 2 ÷ 7 | Triple 7, Pair 2, all prime, four operator types | Full House + Spectrum (contains Prime Set, Triple, Two Pair, Pair) |
+| 7 + 7 × 2 − 2 ÷ 7 | Triple 7, Pair 2, all prime, four operator types | Prime Set + Spectrum (contains Full House, Triple, Two Pair, Pair) |
 
 **Why two axes.** The digits and the operators the game finds for them give separate scoring identities: "mixed operations with unique numbers" is Distinct + Triad. Each axis levels separately (Planets for Patterns, Moons for Forms), so a build can specialise in one or both.
 
@@ -273,7 +276,7 @@ operand/
 | 8 | Fixed targets with random tiles could soft-lock | Hidden-solution generation, discards, Miss submissions and grid Tools (§4, §5). |
 | 9 | Brief's example "4 × 3 ÷ 2 = 6" relies on left-to-right order | Consistent with §5: × and ÷ share precedence and evaluate left to right. |
 | 10 | Source code supplied in parts | Item prototypes verified by `tools/verify-reference.mjs`; challenges, scoring order and shop rules await the remaining files (01-analysis). |
-| 11 | A secret top hand per axis | Quint (Pattern) is secret until played; Spectrum (Form) is visible but rare. |
+| 11 | A secret hand per axis | Quint (Pattern) is secret until played, but ranked low because repeats are easy here; Spectrum (Form) is visible but rare. |
 
 ## 17. Milestones
 

@@ -201,18 +201,18 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 |---|---|---|---|---|---|---|---|
 | 1 | High Card / Pluto | — | **Scatter (Pattern)** | No other pattern applies. Base 5 × 1; +10/+1 per level. | min 2 cells | — | tested ✓src |
 | 2 | Pair / Mercury | — | **Pair (Pattern)** | Two cells share a digit. Base 10 × 2; +15/+1 per level. | min 2 cells | — | tested ✓src |
-| 3 | Two Pair / Uranus | — | **Two Pair (Pattern)** | Two different digits each appear twice. Base 20 × 2; +20/+1 per level. | min 4 cells | — | tested ✓src |
-| 4 | none (new) | — | **Distinct (Pattern)** | Four or more cells, all different digits (the classic Kakuro rule). Base 25 × 2; +20/+1 per level. | min 4 cells | — | tested |
-| 5 | none (new) | — | **Parity (Pattern)** | Three or more cells, all even or all odd. Base 25 × 3; +15/+2 per level. | min 3 cells | — | tested |
-| 6 | Three of a Kind / Venus | — | **Triple (Pattern)** | Three cells share a digit. Base 30 × 3; +20/+2 per level. | min 3 cells | — | tested ✓src |
-| 7 | Straight / Saturn | — | **Sequence (Pattern)** | Three or more cells that are consecutive values once sorted (3-5-4). Base 30 × 4; +30/+3 per level. | min 3 cells | — | tested ✓src |
-| 8 | none (new) | — | **Prime Set (Pattern)** | Three or more cells, every one prime (2, 3, 5, 7). Base 35 × 4; +25/+2 per level. | min 3 cells | — | tested |
-| 9 | Full House / Earth | — | **Full House (Pattern)** | A Triple and a Pair in a 5-cell line. Base 40 × 4; +25/+2 per level. | min 5 cells | — | tested ✓src |
-| 10 | none (new) | — | **Progression (Pattern)** | Three or more cells in cell order with a constant step of 2 or more (1-3-5, 9-6-3). Base 45 × 4; +30/+3 per level. | min 3 cells | — | tested |
-| 11 | none (new) | — | **Palindrome (Pattern)** | Four or more cells reading the same both ways, not all equal (8-1-1-8, 3-5-7-5-3). Base 50 × 5; +30/+3 per level. | min 4 cells | — | tested |
-| 12 | Four of a Kind / Mars | — | **Quad (Pattern)** | Four cells share a digit. Base 60 × 7; +30/+3 per level. | min 4 cells | — | tested ✓src |
-| 13 | Straight Flush / Neptune (top regular hand) | — | **Geometric (Pattern)** | Three or more cells in cell order with a constant ratio of 2 or more (1-2-4, 9-3-1). Base 70 × 7; +35/+3 per level. | min 3 cells | — | tested ✓src |
-| 14 | Five of a Kind / Planet X | — | **Quint (Pattern)** | Five cells share a digit. Secret until first played. Base 120 × 12; +35/+3 per level. | min 5 cells | — | tested ✓src |
+| 3 | Two Pair / Uranus | — | **Two Pair (Pattern)** | Two different digits each appear twice. Base 15 × 2; +15/+1 per level. | min 4 cells | — | tested ✓src |
+| 4 | Three of a Kind / Venus | — | **Triple (Pattern)** | Three cells share a digit. Base 20 × 2; +15/+1 per level. | min 3 cells | — | tested ✓src |
+| 5 | none (new) | — | **Distinct (Pattern)** | Four or more cells, all different digits (the classic Kakuro rule). Base 25 × 2; +20/+1 per level. | min 4 cells | — | tested |
+| 6 | none (new) | — | **Parity (Pattern)** | Three or more cells, all even or all odd. Base 25 × 3; +15/+2 per level. | min 3 cells | — | tested |
+| 7 | Full House / Earth | — | **Full House (Pattern)** | A Triple and a Pair in a 5-cell line. Base 30 × 3; +20/+1 per level. | min 5 cells | — | tested ✓src |
+| 8 | Four of a Kind / Mars | — | **Quad (Pattern)** | Four cells share a digit. Base 30 × 3; +20/+1 per level. | min 4 cells | — | tested ✓src |
+| 9 | Straight / Saturn | — | **Sequence (Pattern)** | Three or more cells that are consecutive values once sorted (3-5-4). Base 30 × 4; +30/+3 per level. | min 3 cells | — | tested ✓src |
+| 10 | Five of a Kind / Planet X | — | **Quint (Pattern)** | Five cells share a digit. Secret until first played. Base 35 × 4; +20/+2 per level. | min 5 cells | — | tested ✓src |
+| 11 | none (new) | — | **Prime Set (Pattern)** | Three or more cells, every one prime (2, 3, 5, 7). Base 35 × 4; +25/+2 per level. | min 3 cells | — | tested |
+| 12 | none (new) | — | **Palindrome (Pattern)** | Four or more cells reading the same both ways, not all equal (8-1-1-8, 3-5-7-5-3). Base 40 × 4; +25/+2 per level. | min 4 cells | — | tested |
+| 13 | none (new) | — | **Progression (Pattern)** | Three or more cells in cell order with a constant step of 2 or more (1-3-5, 9-6-3). Base 45 × 4; +30/+3 per level. | min 3 cells | — | tested |
+| 14 | Straight Flush / Neptune (top regular hand) | — | **Geometric (Pattern)** | Three or more cells in cell order with a constant ratio of 2 or more (1-2-4, 9-3-1). Base 70 × 7; +35/+3 per level. | min 3 cells | — | tested ✓src |
 | 15 | none (new) | — | **Simple (Form)** | A 2-cell line (one operator, any type). Adds 0 Chips, 0 Mult; +5/+1 per level. |  | — | tested |
 | 16 | Flush / Jupiter (operator uniformity) | — | **Sum (Form)** | 3+ cells, every operator is +. Adds 0 Chips, 0 Mult; +10/+1 per level. |  | — | tested ✓src |
 | 17 | none (new; extends Flush) | — | **Difference (Form)** | 3+ cells, every operator is −. Adds 10 Chips, 1 Mult; +15/+1 per level. |  | — | tested |
@@ -228,18 +228,18 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 |---|---|---|---|---|---|---|---|
 | 1 | High Card / Pluto | — | **Sedna** | Level up Scatter: +10 Chips, +1 Mult. | Planet | — | tested ✓src |
 | 2 | Pair / Mercury | — | **Ceres** | Level up Pair: +15 Chips, +1 Mult. | Planet | — | tested ✓src |
-| 3 | Two Pair / Uranus | — | **Vesta** | Level up Two Pair: +20 Chips, +1 Mult. | Planet | — | tested ✓src |
-| 4 | none (new) | — | **Pallas** | Level up Distinct: +20 Chips, +1 Mult. | Planet | — | tested |
-| 5 | none (new) | — | **Hygiea** | Level up Parity: +15 Chips, +2 Mult. | Planet | — | tested |
-| 6 | Three of a Kind / Venus | — | **Juno** | Level up Triple: +20 Chips, +2 Mult. | Planet | — | tested ✓src |
-| 7 | Straight / Saturn | — | **Haumea** | Level up Sequence: +30 Chips, +3 Mult. | Planet | — | tested ✓src |
-| 8 | none (new) | — | **Makemake** | Level up Prime Set: +25 Chips, +2 Mult. | Planet | — | tested |
-| 9 | Full House / Earth | — | **Quaoar** | Level up Full House: +25 Chips, +2 Mult. | Planet | — | tested ✓src |
-| 10 | none (new) | — | **Orcus** | Level up Progression: +30 Chips, +3 Mult. | Planet | — | tested |
-| 11 | none (new) | — | **Varuna** | Level up Palindrome: +30 Chips, +3 Mult. | Planet | — | tested |
-| 12 | Four of a Kind / Mars | — | **Ixion** | Level up Quad: +30 Chips, +3 Mult. | Planet | — | tested ✓src |
-| 13 | Straight Flush / Neptune (top regular hand) | — | **Eris** | Level up Geometric: +35 Chips, +3 Mult. | Planet | — | tested ✓src |
-| 14 | Five of a Kind / Planet X | — | **Gonggong** | Level up Quint: +35 Chips, +3 Mult. | Planet | — | tested ✓src |
+| 3 | Two Pair / Uranus | — | **Vesta** | Level up Two Pair: +15 Chips, +1 Mult. | Planet | — | tested ✓src |
+| 4 | Three of a Kind / Venus | — | **Juno** | Level up Triple: +15 Chips, +1 Mult. | Planet | — | tested ✓src |
+| 5 | none (new) | — | **Pallas** | Level up Distinct: +20 Chips, +1 Mult. | Planet | — | tested |
+| 6 | none (new) | — | **Hygiea** | Level up Parity: +15 Chips, +2 Mult. | Planet | — | tested |
+| 7 | Full House / Earth | — | **Quaoar** | Level up Full House: +20 Chips, +1 Mult. | Planet | — | tested ✓src |
+| 8 | Four of a Kind / Mars | — | **Ixion** | Level up Quad: +20 Chips, +1 Mult. | Planet | — | tested ✓src |
+| 9 | Straight / Saturn | — | **Haumea** | Level up Sequence: +30 Chips, +3 Mult. | Planet | — | tested ✓src |
+| 10 | Five of a Kind / Planet X | — | **Gonggong** | Level up Quint: +20 Chips, +2 Mult. | Planet | — | tested ✓src |
+| 11 | none (new) | — | **Makemake** | Level up Prime Set: +25 Chips, +2 Mult. | Planet | — | tested |
+| 12 | none (new) | — | **Varuna** | Level up Palindrome: +25 Chips, +2 Mult. | Planet | — | tested |
+| 13 | none (new) | — | **Orcus** | Level up Progression: +30 Chips, +3 Mult. | Planet | — | tested |
+| 14 | Straight Flush / Neptune (top regular hand) | — | **Eris** | Level up Geometric: +35 Chips, +3 Mult. | Planet | — | tested ✓src |
 | 15 | none (new) | — | **Phobos** | Level up Simple: +5 Chips, +1 Mult. | Moon | — | tested |
 | 16 | Flush / Jupiter (operator uniformity) | — | **Io** | Level up Sum: +10 Chips, +1 Mult. | Moon | — | tested ✓src |
 | 17 | none (new; extends Flush) | — | **Europa** | Level up Difference: +15 Chips, +1 Mult. | Moon | — | tested |
