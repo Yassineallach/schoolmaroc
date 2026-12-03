@@ -36,9 +36,9 @@ var ante := 1
 var blind := 0                  # 0 small, 1 big, 2 boss
 var money := 4
 var params := {
-	"rewrites": 3, "mod_slots": 5, "consumable_slots": 2,
-	"interest_cap": 25, "interest_per": 1, "no_interest": false,
-	"money_per_rewrite": 1, "reroll_base": 5, "req_mult": 1.0, "banned_ops": [],
+	"plays": 4, "rewrites": 3, "mod_slots": 5, "consumable_slots": 2,
+	"interest_cap": 25, "interest_per": 1, "no_interest": false, "money_per_play": 1,
+	"money_per_rewrite": 0, "reroll_base": 5, "req_mult": 1.0, "banned_ops": [],
 
 }
 var allowed_digits: Array = ALL_DIGITS.duplicate()   # set by the Rule Variant
@@ -56,13 +56,15 @@ var won := false
 var grid
 var entries := {}               # Vector2i → digit written in an unlocked cell (not yet submitted)
 var _best_cache := {}           # best_ops() results, keyed by everything that changes them
-var plays_left := 0             # lines not yet played: every line of the grid is played once
+var plays_left := 0
+var grid_ante := 0              # the Ante the grid was made for: one grid serves all three Challenges
 var rewrites_left := 0
 var score := 0
 var requirement := 0
 var rules := {}
 var round_patterns: Array = []
 var completion_paid := false
+var start_rewritten: Array = []  # lines rewritten for free when this Challenge started
 var last_cash_out := {}
 
 # Shop state
@@ -143,10 +145,22 @@ func start_blind() -> Dictionary:
 	bag.on_blind_start({"run": self, "rules": rules})
 	if rules.get("ban_random_digit", false) and rules["digits"].size() > 3:
 		rules["digits"].erase(rng.pick("boss", rules["digits"]))
-	grid = Grid.generate(rng, ante, rules["digits"], rules["banned_ops"], blind)
+	if grid == null or grid_ante != ante:
+		grid = Grid.generate(rng, ante, rules["digits"], rules["banned_ops"])
+		grid_ante = ante
+	grid.digits = rules["digits"].duplicate()
+	grid.banned_ops = rules["banned_ops"].duplicate()
+	# This Challenge's rules (a Boss's banned digit or operator) can leave a clue impossible:
+	# such clues are rewritten for free.
+	var freed := []
+	for li in open_lines():
+		if not grid.line_playable(li):
+			grid.rewrite_target(rng, li)
+			freed.append(li)
+	start_rewritten = freed
 	entries = {}
 	_best_cache = {}
-	plays_left = grid.lines.size()
+	plays_left = rules["plays"]
 	rewrites_left = rules["rewrites"]
 	score = 0
 	requirement = requirement_for(ante, blind)
@@ -351,15 +365,13 @@ func base_for(pattern: String, form: String) -> Dictionary:
 
 ## Submit a full line. It must hit its target; its digits then lock into the grid.
 func submit(li: int) -> Dictionary:
-	if phase != "round":
-		return _err("not in a round")
+	if phase != "round" or plays_left <= 0:
+		return _err("no Plays left")
 	if li < 0 or li >= grid.lines.size():
 		return _err("no such line")
 	var placed := _placed(li)
 	if not grid.is_open(li):
 		return _err("line already played")
-	if rules.get("ordered_lines", false) and li != open_lines()[0]:
-		return _err("play the lines in order: across lines top to bottom, then down lines")
 	var best := best_ops(li)
 	if not best["found"]:
 		var chk: Dictionary = grid.check(li, placed, ops_for(li), false)
@@ -491,25 +503,21 @@ func rewrite(li: int) -> Dictionary:
 	return {"ok": true, "from": before, "to": grid.lines[li]["target"], "phase": phase}
 
 
-## The round ends when every line is played, or when no open line can still be hit and no
-## Rewrites are left. The score is checked then: a Challenge is won by finishing the grid.
+## A Challenge is won the moment the score reaches the requirement. It is lost when Plays run
+## out, when the Ante's grid has no lines left, or when no open line can still be submitted and
+## no Rewrites are left. Unplayed lines and locked digits carry over to the next Challenge.
 func _check_round_end() -> void:
-	if not open_lines().is_empty() and (rewrites_left > 0 or _any_line_playable()):
-		return
 	if score >= requirement:
 		phase = "cash_out"
 		stats["rounds"] += 1
 		_compute_cash_out()
-	else:
+	elif plays_left <= 0 or open_lines().is_empty() or (rewrites_left <= 0 and not _any_line_playable()):
 		phase = "lost"
 		stats["defeated_by"] = boss_id if blind == 2 else BLIND_KINDS[blind]
 
 
 func _any_line_playable() -> bool:
-	var open := open_lines()
-	if rules.get("ordered_lines", false):
-		open = open.slice(0, 1)
-	return open.any(func(li): return line_submittable(li))
+	return open_lines().any(func(li): return line_submittable(li))
 
 
 ## True when some digits could still be submitted on an open line: they hit its target around the
@@ -543,6 +551,8 @@ func line_stuck(li: int) -> bool:
 
 func _compute_cash_out() -> void:
 	var rows := [{"label": "Challenge reward", "dollars": reward_for(blind)}]
+	if plays_left > 0 and rules["money_per_play"] > 0:
+		rows.append({"label": "%d unused Plays" % plays_left, "dollars": plays_left * rules["money_per_play"]})
 	if rewrites_left > 0 and rules["money_per_rewrite"] > 0:
 		rows.append({"label": "%d unused Rewrites" % rewrites_left, "dollars": rewrites_left * rules["money_per_rewrite"]})
 	if not rules["no_interest"] and money >= 5:
@@ -713,7 +723,7 @@ func to_dict() -> Dictionary:
 			ent.append([c.x, c.y, entries[c]])
 		d["round"] = {"grid": grid.to_dict(), "entries": ent, "plays_left": plays_left,
 			"rewrites_left": rewrites_left, "score": score, "requirement": requirement, "rules": rules,
-			"round_patterns": round_patterns, "completion_paid": completion_paid}
+			"round_patterns": round_patterns, "completion_paid": completion_paid, "grid_ante": grid_ante}
 	return d
 
 
@@ -761,6 +771,7 @@ static func from_dict(cat: Dictionary, d: Dictionary):
 		r.rules["digits"] = rd["rules"]["digits"].map(func(x): return int(x))
 		r.round_patterns = rd["round_patterns"]
 		r.completion_paid = rd["completion_paid"]
+		r.grid_ante = int(rd.get("grid_ante", r.ante))
 	return r
 
 

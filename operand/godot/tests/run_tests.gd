@@ -30,7 +30,7 @@ func _init() -> void:
 	test_grid()
 	test_run(catalog)
 	test_kakuro(catalog)
-	test_small_grids(catalog)
+	test_ante_grid(catalog)
 	test_bosses_and_bags(catalog)
 	if suites_done != 9:
 		failures += 1
@@ -210,40 +210,42 @@ func test_grid() -> void:
 	var wrong_target := 0
 	var out_of_range := 0
 	var full_quality := 0
-	var shapes_ok := true
+	var all_hand_fill := 0
+	var t0 := Time.get_ticks_msec()
 	for ante in [1, 3, 6]:
-		for blind in 3:
-			for i in 10:
-				var g = Grid.generate(Rng.new("G%d-%d-%d" % [ante, blind, i]), ante, [1, 2, 3, 4, 5, 6, 7, 8, 9], [], blind)
-				var n: int = g.lines.size()
-				counts[g.shape] = counts.get(g.shape, 0) + 1
-				shapes_ok = shapes_ok and g.shape == Grid.shape_for(ante, blind)
-				if n != (6 if g.shape == "block_3x3" else 4):
-					out_of_range += 1
-				if g.quality() == Grid.QUALITY_FULL:
-					full_quality += 1
-				for c in g.white_cells():
-					if g.lines_at(c).is_empty():
-						orphan += 1
-				for li in n:
-					var l: Dictionary = g.lines[li]
-					if l["cells"].size() < 3 or l["cells"].size() > 4:
-						bad_len += 1
-					var digits := []
-					for c in l["cells"]:
-						digits.append(g.solution[c])
-					var r := Expr.evaluate(digits, l["solution_ops"])
-					if not (r["ok"] and r["value"] == l["target"] and l["target"] > 0):
-						wrong_target += 1
-					if not g.is_block(l["clue"]):
-						wrong_target += 1
-	print("  grid shapes: ", counts, "  full quality: ", full_quality, "/90")
-	eq([shapes_ok, out_of_range], [true, 0], "grid: Challenges use their shape (frames 4 lines, Boss block 6)")
+		for i in 20:
+			var g = Grid.generate(Rng.new("G%d-%d" % [ante, i]), ante)
+			var n: int = g.lines.size()
+			counts[n] = counts.get(n, 0) + 1
+			if n < 12 or n > 14 or g.size != Grid.size_for_ante(ante) or g.layout < 0:
+				out_of_range += 1
+			if g.quality() == Grid.QUALITY_FULL:
+				full_quality += 1
+			if g.lines.all(func(l): return not Reach.patterns(l["cells"].map(func(c): return g.solution[c])).is_empty()):
+				all_hand_fill += 1
+			for c in g.white_cells():
+				if g.lines_at(c).is_empty():
+					orphan += 1
+			for li in n:
+				var l: Dictionary = g.lines[li]
+				if l["cells"].size() < 3 or l["cells"].size() > 4:
+					bad_len += 1
+				var digits := []
+				for c in l["cells"]:
+					digits.append(g.solution[c])
+				var r := Expr.evaluate(digits, l["solution_ops"])
+				if not (r["ok"] and r["value"] == l["target"] and l["target"] > 0):
+					wrong_target += 1
+				if not g.is_block(l["clue"]):
+					wrong_target += 1
+	print("  grid line counts: ", counts, "  full quality: ", full_quality, "/60  ", (Time.get_ticks_msec() - t0) / 60, " ms per grid")
+	eq(out_of_range, 0, "grid: Ante grids come from the layout library: 6×6 then 7×7, 12–14 lines")
 	eq(bad_len, 0, "grid: every line has 3–4 cells, so every line can make a hand")
 	eq(orphan, 0, "grid: every white cell is in a line")
 	eq(wrong_target, 0, "grid: hidden fill solves every target; clues sit in blocks")
-	eq(full_quality >= 85, true, "grid: at least 85 of 90 grids pass every hand-variety check (%d)" % full_quality)
-	eq([Grid.shape_for(1, 0), Grid.shape_for(4, 1), Grid.shape_for(7, 1), Grid.shape_for(1, 2)], ["frame_3x3", "frame_3x4", "frame_4x4", "block_3x3"], "grid: shapes grow with the Ante; Bosses are the 3×3 block")
+	eq(all_hand_fill, 60, "grid: every line of the hidden fill makes a digit Pattern")
+	eq(full_quality >= 55, true, "grid: at least 55 of 60 grids pass every hand-variety check (%d)" % full_quality)
+	eq([Grid.layouts(6).size(), Grid.layouts(7).size()], [42, 827], "grid: layout library has every valid 6×6 and 7×7 layout")
 
 	# Junctions: playing one line locks its tiles into the crossing line.
 	var g = Grid.generate(Rng.new("JUNCTION"), 1)
@@ -312,6 +314,7 @@ func test_run(catalog: Dictionary) -> void:
 	eq(r.requirement_for(2, 1), 1050, "run: Ante 2 Major Challenge = 700 × 1.5")
 	eq(Registry.is_implemented("bosses", r.boss_id), true, "run: Boss is an implemented one")
 	r.start_blind()
+	r.requirement = 10000000  # keep the round going through the checks below
 	eq([r.phase, r.plays_left, r.rewrites_left, r.entries.size(), r.grid.specials.size()], ["round", 4, 4, 0, 1], "run: Challenge starts with an empty grid and 1 special cell")
 	# Errors leave state unchanged
 	eq(r.submit(0)["ok"], false, "run: empty line rejected")
@@ -516,9 +519,9 @@ func _play_hidden(r, li: int) -> Dictionary:
 	return r.submit(li)
 
 
-## Small grids: every line is played, the score is checked when the grid is done, and a line
+## One grid per Ante: Challenges end when their score is reached, lines carry over, and a line
 ## the locked digits have made impossible is rescued by a Rewrite.
-func test_small_grids(catalog: Dictionary) -> void:
+func test_ante_grid(catalog: Dictionary) -> void:
 	var h := Hands.new(catalog)
 	# Reach's Pattern rules agree with core/hands.gd on every 3- and 4-digit tuple
 	var agree := true
@@ -550,82 +553,98 @@ func test_small_grids(catalog: Dictionary) -> void:
 				table_ok = table_ok and hit
 				checked += 1
 	eq([table_ok, checked > 100], [true, true], "reach: table entries hit their targets (%d checked)" % checked)
-	# A high score after one line does not end the round: the grid must be finished
-	var r = Run.new_run(catalog, "SMALL1")
+	# The grid carries over: winning a Challenge leaves its unplayed lines for the next one
+	var r = Run.new_run(catalog, "ANTE1")
 	r.start_blind()
-	eq([r.grid.shape, r.plays_left], ["frame_3x3", 4], "small: Ante 1 is a 3×3 frame with 4 lines to play")
-	_play_hidden(r, 0)
-	r.score = r.requirement * 10
-	r._check_round_end()
-	eq(r.phase, "round", "small: reaching the score early does not end the round")
-	for li in r.open_lines():
-		_play_hidden(r, li)
-	eq([r.phase, r.open_lines().size()], ["cash_out", 0], "small: finishing the grid with enough score wins")
-	var l = Run.new_run(catalog, "SMALL2")
+	var lines0: int = r.grid.lines.size()
+	_play_hidden(r, r.open_lines()[0])
+	r.score = r.requirement
+	_play_hidden(r, r.open_lines()[0])
+	eq(r.phase, "cash_out", "ante: reaching the score ends the Challenge at once")
+	var g1 = r.grid
+	r.cash_out()
+	r.leave_shop()
+	r.start_blind()
+	eq([r.grid == g1, r.open_lines().size(), r.plays_left, r.score], [true, lines0 - 2, 4, 0], "ante: the next Challenge plays on the same grid, with its lines left and fresh Plays")
+	var b = Run.from_dict(catalog, JSON.parse_string(JSON.stringify(r.to_dict())))
+	eq([b.grid_ante, b.open_lines().size(), b.grid.tiles.size()], [r.grid_ante, r.open_lines().size(), r.grid.tiles.size()], "ante: the shared grid survives save and load")
+	# A new Ante makes a new grid
+	r.score = r.requirement
+	_play_hidden(r, r.open_lines()[0])
+	r.cash_out()
+	r.leave_shop()
+	r.start_blind()
+	r.score = r.requirement
+	_play_hidden(r, r.open_lines()[0])
+	r.cash_out()
+	r.leave_shop()
+	r.start_blind()
+	eq([r.ante, r.grid != g1, r.grid.tiles.size()], [2, true, 0], "ante: a new Ante starts a new grid")
+	# Out of lines before the score: a loss
+	var l = Run.new_run(catalog, "ANTE2")
 	l.start_blind()
 	l.requirement = 10000000
+	l.plays_left = 99
 	for li in l.open_lines():
 		_play_hidden(l, li)
-	eq(l.phase, "lost", "small: finishing the grid short of the score loses")
+	eq([l.phase, l.open_lines().size()], ["lost", 0], "ante: running out of grid lines short of the score loses")
 	# A line made impossible by locked digits shows as stuck; a Rewrite rescues it
-	var s = Run.new_run(catalog, "SMALL3")
+	var s = Run.new_run(catalog, "ANTE3")
 	s.start_blind()
 	var last: int = s.open_lines()[-1]
-	for li in s.open_lines():
-		if li != last:
-			_play_hidden(s, li)
 	s.grid.lines[last]["target"] = 998
-	eq([s.line_stuck(last), s.phase], [true, "round"], "small: an unreachable clue is stuck; Rewrites left keep the round going")
+	eq([s.line_stuck(last), s.phase], [true, "round"], "ante: an unreachable clue is stuck")
 	var rw: Dictionary = s.rewrite(last)
-	eq([rw["ok"], s.line_stuck(last), s.phase], [true, false, "round"], "small: a Rewrite makes the stuck line playable again")
-	s.grid.lines[last]["target"] = 998
-	s.rewrites_left = 0
-	s._check_round_end()
-	eq(s.phase != "round", true, "small: stuck with no Rewrites left ends the round")
+	eq([rw["ok"], s.line_stuck(last)], [true, false], "ante: a Rewrite makes the stuck line playable again")
 	# Rewrite after the player locked digits of their own (not the hidden fill)
 	var rescued := 0
 	var tried := 0
-	for k in 20:
-		var p = Run.new_run(catalog, "SMALL4-%d" % k)
+	for k in 10:
+		var p = Run.new_run(catalog, "ANTE4-%d" % k)
 		p.start_blind()
-		var li0: int = 0
-		var own: Array = p.grid.line_candidates(li0).filter(func(t):
-			var cells: Array = p.grid.lines[li0]["cells"]
-			for j in cells.size():
-				if t[0][j] != p.grid.solution[cells[j]]:
-					return true
-			return false)
-		if own.is_empty():
-			continue
-		var cells0: Array = p.grid.lines[li0]["cells"]
-		for j in cells0.size():
-			p.set_digit(cells0[j], own[0][0][j])
-		if not p.submit(li0).get("ok", false):
-			continue
+		p.requirement = 10000000
+		for li0 in p.open_lines().slice(0, 3):
+			var own: Array = p.grid.line_candidates(li0).filter(func(t):
+				var cells: Array = p.grid.lines[li0]["cells"]
+				for j in cells.size():
+					if not p.is_locked(cells[j]) and t[0][j] != p.grid.solution[cells[j]]:
+						return true
+				return false)
+			if own.is_empty():
+				continue
+			var cells0: Array = p.grid.lines[li0]["cells"]
+			for j in cells0.size():
+				if not p.is_locked(cells0[j]):
+					p.set_digit(cells0[j], own[0][0][j])
+			p.plays_left = 9
+			p.submit(li0)
 		for li in p.open_lines():
 			tried += 1
 			p.rewrites_left = 1
 			p.rewrite(li)
 			if p.grid.line_playable(li):
 				rescued += 1
-	eq([tried > 10, rescued], [true, tried], "small: after the player's own digits, every Rewrite gives a playable line (%d)" % tried)
+	eq([tried > 50, rescued], [true, tried], "ante: after the player's own digits, every Rewrite gives a playable line (%d)" % tried)
+	# A Boss that bans an operator: impossible clues are rewritten for free when it starts
+	var bo = Run.new_run(catalog, "ANTE5")
+	bo.start_blind()
+	bo.score = bo.requirement
+	_play_hidden(bo, bo.open_lines()[0])
+	bo.cash_out()
+	bo.leave_shop()
+	bo.params["banned_ops"] = ["*"]
+	bo.start_blind()
+	eq(bo.open_lines().all(func(li): return bo.grid.line_playable(li)), true, "ante: new rules never leave an impossible clue (%d rewritten)" % bo.start_rewritten.size())
 	# A Boss rule no open line can satisfy ends the round once Rewrites are gone (no soft-lock)
-	var bl = Run.new_run(catalog, "SMALL6")
+	var bl = Run.new_run(catalog, "ANTE6")
 	bl.blind = 2
 	bl.boss_id = "injective"
 	bl.boss = boss(catalog, "injective")
 	bl.start_blind()
-	eq([bl.grid.shape, bl.plays_left], ["block_3x3", 6], "small: Boss Challenges are the 3×3 block with 6 lines")
 	bl.round_patterns = ["scatter", "parity", "sequence", "progression", "prime_set", "geometric"]
 	bl.rewrites_left = 0
 	bl._check_round_end()
-	eq(bl.phase != "round", true, "small: no line the Boss accepts and no Rewrites ends the round")
-	# The Singular: lines in order
-	var o = Run.new_run(catalog, "SMALL5")
-	o.start_blind()
-	o.rules["ordered_lines"] = true
-	eq(_play_hidden(o, 1)["ok"], false, "small: ordered lines reject playing line 2 first")
-	eq(_play_hidden(o, 0)["ok"], true, "small: ordered lines accept line 1")
+	eq(bl.phase, "lost", "ante: no line the Boss accepts and no Rewrites is a loss (no soft-lock)")
 	suites_done += 1
 
 
@@ -633,7 +652,7 @@ func test_bosses_and_bags(catalog: Dictionary) -> void:
 	var s = Scoring.new(catalog)
 	var base := {"plays": 4, "rewrites": 3, "banned_ops": []}
 	var expect_rules := {"integer": ["banned_ops", ["/"]], "absolute": ["banned_ops", ["-"]], "prohibition": ["banned_ops", ["*"]],
-		"abstainer": ["banned_ops", ["+"]], "shackle": ["ban_random_digit", true], "drought": ["rewrites", 0], "singular": ["ordered_lines", true]}
+		"abstainer": ["banned_ops", ["+"]], "shackle": ["ban_random_digit", true], "drought": ["rewrites", 0], "singular": ["plays", 1]}
 	for id in expect_rules:
 		var r := base.duplicate(true)
 		boss(catalog, id).modify_rules(r)
@@ -694,9 +713,9 @@ func test_bosses_and_bags(catalog: Dictionary) -> void:
 	# Bags
 	var bag_check := {
 		"draft": func(x): return x.params["rewrites"] == 4,
-		"proof": func(x): return x.params["rewrites"] == 4,
+		"proof": func(x): return x.params["plays"] == 5,
 		"capital": func(x): return x.money == 14,
-		"abstract": func(x): return x.params["mod_slots"] == 6 and x.params["rewrites"] == 2,
+		"abstract": func(x): return x.params["mod_slots"] == 6 and x.params["plays"] == 3,
 		"wide": func(x): return x.params["rewrites"] == 5 and x.params["mod_slots"] == 4,
 		"composite": func(x): return x.allowed_digits == [1, 4, 6, 8, 9] and _grid_uses(x, [1, 4, 6, 8, 9]),
 		"binary": func(x): return x.allowed_digits == [1, 2, 4, 8] and _grid_uses(x, [1, 2, 4, 8]),
@@ -707,7 +726,7 @@ func test_bosses_and_bags(catalog: Dictionary) -> void:
 		"multiplication": func(x): return x.levels["form:product"] == 3 and x.params["banned_ops"] == ["/"],
 		"addition": func(x): return x.levels["form:sum"] == 3,
 		"equilibrium": func(x): return x.params["req_mult"] == 2.0 and x.requirement_for(1, 0) == 600,
-		"efficiency": func(x): return x.params["money_per_rewrite"] == 2 and x.params["no_interest"],
+		"efficiency": func(x): return x.params["money_per_play"] == 2 and x.params["money_per_rewrite"] == 1 and x.params["no_interest"],
 		"purist": func(x): return true,
 	}
 	for id in bag_check:
