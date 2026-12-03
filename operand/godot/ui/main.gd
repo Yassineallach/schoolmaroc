@@ -1,9 +1,9 @@
-## The whole UI, landscape 1920×1080. There are no cards: the grid is the play area.
+## The whole UI, landscape, laid out for a 1600×720 phone screen (20:9; wider screens get more width). There are no cards: the grid is the play area.
 ##   left sidebar: Challenge (coin, "Score at least", reward), round score, the selected line's
 ##                 combination with Chips × Mult, Run info / Options, Plays, Rewrites, money, Ante, Round;
 ##   top: Relic medallions and Upgrade / Tool orbs with slot counts;
-##   middle: the grid (tap a cell, write digits with the keypad) and, beside it, the expression
-##           builder (digit and operator slots, live value, scoring combination, Submit / Rewrite).
+##   middle: the grid (tap a cell, write digits) with one bar under it: keypad, Rewrite, Submit.
+##   The sidebar also shows the selected line's target and the operators the game found.
 ## Scoring plays back step by step: each scoring cell or Relic pulses and pops its +Chips / +Mult,
 ## the sidebar counts update, then the total runs into the round score.
 ## Static parts are rebuilt from core/run.gd after every action; tokens animate through draw offsets.
@@ -15,7 +15,8 @@ const Run = preload("res://core/run.gd")
 
 const OP_TEXT := {"+": "+", "-": "−", "*": "×", "/": "÷"}
 const OPS := ["+", "-", "*", "/"]
-const SIDE_W := 430
+const SIDE_W := 330
+const TOKEN := Vector2(92, 104)   # Relic / Upgrade size in the top row
 const MOD_GLYPH := {"fibonacci": "1,1,2", "successor": "n+1", "factor": "×", "identity": "1", "leading_digit": "d₁", "order": "<"}
 
 var bg_mat: ShaderMaterial
@@ -65,21 +66,21 @@ func _ready() -> void:
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 14)
+		margin.add_theme_constant_override("margin_" + side, 10)
 	add_child(margin)
 	root = HBoxContainer.new()
-	root.add_theme_constant_override("separation", 14)
+	root.add_theme_constant_override("separation", 10)
 	margin.add_child(root)
 	fx = Control.new()
 	fx.set_anchors_preset(Control.PRESET_FULL_RECT)
 	fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(fx)
-	toast_label = K.label("", 40)
+	toast_label = K.label("", 32)
 	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	toast_label.position = Vector2(SIDE_W + 30, 470)
-	toast_label.size = Vector2(1920 - SIDE_W - 60, 60)
+	toast_label.position = Vector2(SIDE_W + 30, 320)
+	toast_label.size = Vector2(1600 - SIDE_W - 60, 50)
 	toast_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
-	toast_label.add_theme_constant_override("outline_size", 12)
+	toast_label.add_theme_constant_override("outline_size", 10)
 	toast_label.modulate.a = 0.0
 	add_child(toast_label)
 	refresh()
@@ -187,6 +188,9 @@ func _act(result: Dictionary) -> void:
 
 
 func toast(text: String) -> void:
+	var vs := get_viewport_rect().size
+	toast_label.size = Vector2(vs.x - SIDE_W - 60, 50)
+	toast_label.position = Vector2(SIDE_W + 30, vs.y * 0.45)
 	toast_label.text = text
 	toast_label.pivot_offset = toast_label.size / 2.0
 	toast_label.modulate.a = 1.0
@@ -236,8 +240,8 @@ func _update_background() -> void:
 # ── FX ──────────────────────────────────────────────────────────────────────────
 
 ## A floating "+N" badge over a point, popping in and drifting up.
-func popup(text: String, color: Color, at: Vector2, size := 32) -> void:
-	var p := K.box(K.label(text, size), color, 8, 10)
+func popup(text: String, color: Color, at: Vector2, size := 24) -> void:
+	var p := K.box(K.label(text, size), color, 5, 8)
 	fx.add_child(p)
 	p.reset_size()
 	p.position = at - p.size / 2.0
@@ -246,7 +250,7 @@ func popup(text: String, color: Color, at: Vector2, size := 32) -> void:
 	var tw := p.create_tween()
 	tw.tween_property(p, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_interval(_step(0.45))
-	tw.tween_property(p, "position:y", p.position.y - 40, 0.35)
+	tw.tween_property(p, "position:y", p.position.y - 30, 0.35)
 	tw.parallel().tween_property(p, "modulate:a", 0.0, 0.35)
 	tw.tween_callback(p.queue_free)
 
@@ -289,7 +293,8 @@ func _main_menu(entering: bool) -> void:
 	root.add_child(stack)
 	# A floating equation of grid tiles: 6 × 7 = 42
 	var parts := [["6", "cell"], ["×", "op"], ["7", "cell"], ["=", "op"], ["4", "cell"], ["2", "cell"]]
-	var x0 := 1892 / 2.0 - 3.0 * 132
+	var vs := get_viewport_rect().size - Vector2(20, 20)
+	var x0 := vs.x / 2.0 - 3.0 * 92
 	for k in parts.size():
 		var t := Token.new()
 		t.kind = "cell" if parts[k][1] == "cell" else "relic"
@@ -297,42 +302,42 @@ func _main_menu(entering: bool) -> void:
 		t.glyph = parts[k][0]
 		t.show_title = false
 		t.accent = K.ORANGE
-		t.custom_minimum_size = Vector2(118, 118)
+		t.custom_minimum_size = Vector2(82, 82)
 		t.size = t.custom_minimum_size
-		t.position = Vector2(x0 + k * 132, 110)
+		t.position = Vector2(x0 + k * 92, vs.y * 0.09)
 		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		stack.add_child(t)
 		var bob := t.create_tween().set_loops()
 		bob.tween_interval(k * 0.15)
-		bob.tween_property(t, "base_off", Vector2(0, -14), 1.1).set_trans(Tween.TRANS_SINE)
+		bob.tween_property(t, "base_off", Vector2(0, -10), 1.1).set_trans(Tween.TRANS_SINE)
 		bob.tween_property(t, "base_off", Vector2(0, 0), 1.1).set_trans(Tween.TRANS_SINE)
-	var title := K.rich("[wave amp=40 freq=2]OPERAND[/wave]", 190)
-	title.add_theme_constant_override("outline_size", 22)
+	var title := K.rich("[wave amp=30 freq=2]OPERAND[/wave]", 136)
+	title.add_theme_constant_override("outline_size", 16)
 	title.add_theme_color_override("font_outline_color", Color("1a2433"))
-	title.position = Vector2(0, 250)
-	title.size = Vector2(1892, 240)
+	title.position = Vector2(0, vs.y * 0.27)
+	title.size = Vector2(vs.x, 180)
 	stack.add_child(title)
-	var bar := K.panel(K.PANEL_DARK, 16)
-	var h := K.hbox(18)
+	var bar := K.panel(K.PANEL_DARK, 12)
+	var h := K.hbox(12)
 	bar.add_child(h)
-	var play := K.button("PLAY", K.BLUE, 52, Vector2(300, 140))
+	var play := K.button("PLAY", K.BLUE, 42, Vector2(230, 100))
 	play.pressed.connect(_open_run_setup)
 	h.add_child(play)
-	var opts := K.button("OPTIONS", K.ORANGE, 40, Vector2(260, 140))
+	var opts := K.button("OPTIONS", K.ORANGE, 30, Vector2(200, 100))
 	opts.pressed.connect(_open_options)
 	h.add_child(opts)
-	var quit := K.button("QUIT", K.RED, 40, Vector2(220, 140))
+	var quit := K.button("QUIT", K.RED, 30, Vector2(160, 100))
 	quit.pressed.connect(func(): get_tree().quit())
 	h.add_child(quit)
-	var coll := K.button("COLLECTION", K.GREEN, 30, Vector2(220, 110))
+	var coll := K.button("COLLECTION", K.GREEN, 22, Vector2(180, 80))
 	coll.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	coll.pressed.connect(_open_collection)
 	h.add_child(coll)
-	bar.position = Vector2(1892 / 2.0 - 560, 800)
-	bar.size = Vector2(1120, 0)
+	bar.position = Vector2(vs.x / 2.0 - 405, vs.y - 150)
+	bar.size = Vector2(810, 0)
 	stack.add_child(bar)
-	var ver := K.label("v" + str(ProjectSettings.get_setting("application/config/version", "0")), 24, K.GREY)
-	ver.position = Vector2(1892 - 120, 1010)
+	var ver := K.label("v" + str(ProjectSettings.get_setting("application/config/version", "0")), 18, K.GREY)
+	ver.position = Vector2(vs.x - 90, vs.y - 28)
 	stack.add_child(ver)
 	if entering:
 		_rise(bar, 0.1, 300)
@@ -352,15 +357,15 @@ func _open_run_setup() -> void:
 	if Game.has_saved_run():
 		tabs.append("Continue")
 	_setup_tab = clampi(_setup_tab, 0, tabs.size() - 1)
-	var v := _overlay_box("", 1250, tabs, _setup_tab, func(i):
+	var v := _overlay_box("", 980, tabs, _setup_tab, func(i):
 		_setup_tab = i
 		_open_run_setup())
 	if _setup_tab == 0:
 		var bags := _playable_bags()
 		_bag_index = clampi(_bag_index, 0, bags.size() - 1)
 		var b: Dictionary = bags[_bag_index]
-		var row := K.hbox(20)
-		var prev := K.button("‹", K.RED, 60, Vector2(90, 300))
+		var row := K.hbox(14)
+		var prev := K.button("‹", K.RED, 46, Vector2(66, 230))
 		prev.pressed.connect(func():
 			_bag_index = (_bag_index - 1 + bags.size()) % bags.size()
 			_open_run_setup())
@@ -369,28 +374,28 @@ func _open_run_setup() -> void:
 		back.kind = "rule"
 		back.accent = _bag_color(b["id"])
 		back.glyph = b["name"].substr(0, 1)
-		back.custom_minimum_size = Vector2(240, 240)
+		back.custom_minimum_size = Vector2(170, 170)
 		back.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(back)
-		var info := K.panel(K.PANEL_INNER, 20)
+		var info := K.panel(K.PANEL_INNER, 14)
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var iv := K.vbox(14)
+		var iv := K.vbox(8)
 		iv.alignment = BoxContainer.ALIGNMENT_CENTER
 		info.add_child(iv)
-		iv.add_child(K.center(K.label(b["name"], 50)))
-		var eff := K.box(K.rich("[color=#343a46]%s[/color]" % K.effect_bbcode(b["effect"]), 32, true, 600), K.CARD_FACE, 16)
+		iv.add_child(K.center(K.label(b["name"], 36)))
+		var eff := K.box(K.rich("[color=#343a46]%s[/color]" % K.effect_bbcode(b["effect"]), 24, true, 460), K.CARD_FACE, 10)
 		iv.add_child(eff)
-		iv.add_child(K.center(_digit_strip(Run.new_run(Game.catalog, "PREVIEW", b["id"]).allowed_digits, 46)))
-		iv.add_child(K.center(K.label("Rule Variant %d / %d" % [_bag_index + 1, bags.size()], 24, K.GREY)))
+		iv.add_child(K.center(_digit_strip(Run.new_run(Game.catalog, "PREVIEW", b["id"]).allowed_digits, 34)))
+		iv.add_child(K.center(K.label("Rule Variant %d / %d" % [_bag_index + 1, bags.size()], 18, K.GREY)))
 		row.add_child(info)
-		var nxt := K.button("›", K.RED, 60, Vector2(90, 300))
+		var nxt := K.button("›", K.RED, 46, Vector2(66, 230))
 		nxt.pressed.connect(func():
 			_bag_index = (_bag_index + 1) % bags.size()
 			_open_run_setup())
 		row.add_child(nxt)
 		v.add_child(row)
-		var play := K.button("PLAY", K.BLUE, 44, Vector2(0, 100))
+		var play := K.button("PLAY", K.BLUE, 34, Vector2(0, 72))
 		play.pressed.connect(func():
 			_close_overlay(false)
 			Game.new_run(b["id"])
@@ -406,10 +411,10 @@ func _open_run_setup() -> void:
 			g.add_theme_constant_override("h_separation", 40)
 			for row in [["Ante", str(int(saved.get("ante", 1)))], ["Money", "$%d" % int(saved.get("money", 0))],
 					["Rules", Game.run_entry("bags", saved.get("bag_id", "")).get("name", "")], ["Seed", str(saved.get("seed", ""))]]:
-				g.add_child(K.label(row[0], 34, K.GREY))
-				g.add_child(K.label(row[1], 34, K.GOLD if row[0] == "Money" else K.WHITE))
+				g.add_child(K.label(row[0], 26, K.GREY))
+				g.add_child(K.label(row[1], 26, K.GOLD if row[0] == "Money" else K.WHITE))
 			v.add_child(K.center(g))
-		var cont := K.button("CONTINUE", K.GREEN, 44, Vector2(0, 100))
+		var cont := K.button("CONTINUE", K.GREEN, 34, Vector2(0, 72))
 		cont.pressed.connect(func():
 			_close_overlay(false)
 			if Game.load_run():
@@ -426,21 +431,19 @@ func _open_run_setup() -> void:
 
 func _sidebar() -> Control:
 	var run = Game.run
-	var side := K.panel(K.PANEL_DARK, 12)
+	var side := K.panel(K.PANEL_DARK, 8)
 	side.custom_minimum_size = Vector2(SIDE_W, 0)
-	var v := K.vbox(10)
+	var v := K.vbox(6)
 	side.add_child(v)
 	v.add_child(_blind_box())
 	# Round score
-	var rs := K.hbox(8)
-	var rl := K.label("Round\nscore", 24)
-	rl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	rl.custom_minimum_size = Vector2(120, 0)
-	rs.add_child(rl)
-	score_lbl = K.label("", 50)
-	score_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	rs.add_child(K.grow(K.box(score_lbl, K.PANEL_DARK, 6)))
-	v.add_child(K.box(rs, K.PANEL, 8, 12))
+	var rs := K.hbox(6)
+	var rl := K.label("Round score", 20)
+	rs.add_child(K.grow(rl))
+	score_lbl = K.label("", 36)
+	score_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	rs.add_child(score_lbl)
+	v.add_child(K.box(rs, K.PANEL, 6, 10))
 	_animate_score()
 	v.add_child(_hand_box())
 	if run.phase == "round" and not busy and sel_line >= 0:
@@ -448,32 +451,27 @@ func _sidebar() -> Control:
 	var fill := K.spacer()
 	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(fill)
-	var h := K.hbox(8)
-	var bcol := K.vbox(8)
-	var info := K.button("Run\nInfo", K.RED, 30, Vector2(128, 168))
-	info.pressed.connect(func(): if not busy: _open_run_info())
-	bcol.add_child(info)
-	var opts := K.button("Options", K.ORANGE, 26, Vector2(128, 120))
-	opts.pressed.connect(func(): if not busy: _open_options())
-	bcol.add_child(opts)
-	h.add_child(bcol)
-	var g := K.vbox(8)
-	g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var in_round: bool = run.phase == "round" or (run.phase in ["lost"] and run.grid != null)
-	var r1 := K.hbox(8)
+	var r1 := K.hbox(6)
 	r1.add_child(_counter("Plays", str(run.plays_left) if in_round else str(run.params["plays"]), K.BLUE))
 	r1.add_child(_counter("Rewrites", str(run.rewrites_left) if in_round else str(run.params["rewrites"]), K.RED))
-	g.add_child(r1)
-	var money := K.label("$%d" % run.money, 58, K.GOLD)
-	money.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	g.add_child(K.box(K.box(money, K.PANEL_DARK, 4), K.PANEL, 6, 12))
-	var r2 := K.hbox(8)
-	r2.add_child(_counter("Ante", "%d/%d" % [run.ante, run.WIN_ANTE], K.ORANGE))
 	var round_no: int = run.stats["rounds"] + (1 if run.phase == "round" else 0)
-	r2.add_child(_counter("Round", str(round_no), K.ORANGE))
-	g.add_child(r2)
-	h.add_child(g)
-	v.add_child(h)
+	r1.add_child(_counter("Round", str(round_no), K.ORANGE))
+	v.add_child(r1)
+	var r2 := K.hbox(8)
+	r2.add_child(K.grow(K.label("Ante %d/%d" % [run.ante, run.WIN_ANTE], 26)))
+	var money := K.label("$%d" % run.money, 40, K.GOLD)
+	money.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	r2.add_child(money)
+	v.add_child(K.box(r2, K.PANEL, 6, 12))
+	var r3 := K.hbox(6)
+	var info := K.button("Run Info", K.RED, 22, Vector2(0, 52))
+	info.pressed.connect(func(): if not busy: _open_run_info())
+	r3.add_child(K.grow(info))
+	var opts := K.button("Options", K.ORANGE, 22, Vector2(0, 52))
+	opts.pressed.connect(func(): if not busy: _open_options())
+	r3.add_child(K.grow(opts))
+	v.add_child(r3)
 	return side
 
 
@@ -481,31 +479,31 @@ func _blind_box() -> Control:
 	var run = Game.run
 	if run.phase not in ["round", "cash_out", "lost"] or run.grid == null:
 		var msg: String = {"blind_select": "Choose your\nnext Challenge", "shop": "Improve\nyour run!", "won": "Q.E.D."}.get(run.phase, "")
-		var t := K.label(msg, 40)
+		var t := K.label(msg, 30)
 		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		var p := K.box(t, K.PANEL, 10, 12)
-		p.custom_minimum_size = Vector2(0, 270)
+		var p := K.box(t, K.PANEL, 8, 10)
+		p.custom_minimum_size = Vector2(0, 150)
 		return p
 	var col := _blind_color(run.blind)
 	var v := K.vbox(0)
-	var name := K.label(_blind_name(run.blind), 34)
+	var name := K.label(_blind_name(run.blind), 26)
 	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(K.box(name, col, 8, 10))
-	var body := K.vbox(6)
+	v.add_child(K.box(name, col, 4, 10))
+	var body := K.vbox(4)
 	if run.blind == 2:
-		body.add_child(K.para(Game.run_entry("bosses", run.boss_id)["effect"], 22))
-	var row := K.hbox(10)
-	var chip := _chip(run.blind, 104)
+		body.add_child(K.para(Game.run_entry("bosses", run.boss_id)["effect"], 16))
+	var row := K.hbox(8)
+	var chip := _chip(run.blind, 66)
 	row.add_child(chip)
 	var req := K.vbox(0)
-	req.add_child(K.center(K.label("Score at least", 22)))
-	var rq := K.label(K.num(run.requirement), 48, K.RED)
+	req.add_child(K.center(K.label("Score at least", 17)))
+	var rq := K.label(K.num(run.requirement), 36, K.RED)
 	req.add_child(K.center(rq))
-	req.add_child(K.center(K.rich("Reward: [color=#%s]%s[/color]" % [K.GOLD.to_html(false), "$".repeat(run.reward_for(run.blind))], 24, true, -1)))
-	row.add_child(K.grow(K.box(req, K.PANEL_DARK, 6)))
+	req.add_child(K.center(K.rich("Reward: [color=#%s]%s[/color]" % [K.GOLD.to_html(false), "$".repeat(run.reward_for(run.blind))], 18, true, -1)))
+	row.add_child(K.grow(K.box(req, K.PANEL_DARK, 4)))
 	body.add_child(row)
-	var bp := K.box(body, col.darkened(0.5), 10, 10)
+	var bp := K.box(body, col.darkened(0.5), 6, 10)
 	v.add_child(bp)
 	return v
 
@@ -531,21 +529,21 @@ func _hand_box() -> Control:
 		title = "%s + %s" % [_hand_name("patterns", pv["pattern"]), _hand_name("forms", pv["form"])]
 		chips = pv["chips"]
 		mult = pv["mult"]
-	var v := K.vbox(6)
-	hand_title = K.label(title, 30)
+	var v := K.vbox(4)
+	hand_title = K.label(title, 22)
 	hand_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hand_title.custom_minimum_size = Vector2(0, 46)
+	hand_title.custom_minimum_size = Vector2(0, 30)
 	hand_title.clip_text = true
 	v.add_child(hand_title)
-	var h := K.hbox(6)
-	chips_lbl = K.label(K.num(chips), 50)
+	var h := K.hbox(4)
+	chips_lbl = K.label(K.num(chips), 38)
 	chips_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	h.add_child(K.grow(K.box(chips_lbl, K.BLUE, 6, 10)))
-	h.add_child(K.label("×", 46, K.RED))
-	mult_lbl = K.label(K.num(mult), 50)
-	h.add_child(K.grow(K.box(mult_lbl, K.RED, 6, 10)))
+	h.add_child(K.grow(K.box(chips_lbl, K.BLUE, 4, 10)))
+	h.add_child(K.label("×", 32, K.RED))
+	mult_lbl = K.label(K.num(mult), 38)
+	h.add_child(K.grow(K.box(mult_lbl, K.RED, 4, 10)))
 	v.add_child(h)
-	return K.box(v, K.PANEL, 10, 12)
+	return K.box(v, K.PANEL, 6, 10)
 
 
 ## The selected line in the sidebar: its target, the expression with the operators the game
@@ -554,37 +552,37 @@ func _line_info() -> Control:
 	var run = Game.run
 	var line: Dictionary = run.grid.lines[sel_line]
 	var cells: Array = line["cells"]
-	var v := K.vbox(6)
+	var v := K.vbox(4)
 	var head := K.hbox(6)
-	head.add_child(K.grow(K.label(("Across" if line["dir"] == "across" else "Down") + " line", 22, K.GREY)))
-	head.add_child(K.label("target %d" % line["target"], 24, K.WHITE))
+	head.add_child(K.grow(K.label(("Across" if line["dir"] == "across" else "Down") + " line", 17, K.GREY)))
+	head.add_child(K.label("target %d" % line["target"], 20, K.WHITE))
 	v.add_child(head)
 	var best: Dictionary = run.best_ops(sel_line)
 	var pr := pv_cache
 	var filled: int = pr.get("filled", 0)
 	if best["found"]:
 		var nums := cells.map(func(c): return run.digit_at(c))
-		var size := int(clamp(300.0 / (nums.size() * 2 + 1), 18, 30))
-		v.add_child(K.box(_expr_row(nums, best["ops"], line["target"], size), Color(0, 0, 0, 0.35), 6, 8))
-		v.add_child(K.center(K.label("best of %d way%s · scores %s" % [best["ways"], "" if best["ways"] == 1 else "s", K.num(best["score"])], 20, K.GREEN)))
+		var size := int(clamp(250.0 / (nums.size() * 2 + 1), 16, 26))
+		v.add_child(K.box(_expr_row(nums, best["ops"], line["target"], size), Color(0, 0, 0, 0.35), 4, 8))
+		v.add_child(K.center(K.label("best of %d way%s · scores %s" % [best["ways"], "" if best["ways"] == 1 else "s", K.num(best["score"])], 16, K.GREEN)))
 	elif filled < cells.size():
 		var left: int = cells.size() - filled
-		v.add_child(K.center(K.label("Write %d more digit%s" % [left, "" if left == 1 else "s"], 22, K.GREY)))
+		v.add_child(K.center(K.label("Write %d more digit%s" % [left, "" if left == 1 else "s"], 18, K.GREY)))
 	else:
-		v.add_child(K.para("No operators reach %d. Change a digit or Rewrite." % line["target"], 22, K.RED))
+		v.add_child(K.para("No operators reach %d. Change a digit or Rewrite." % line["target"], 17, K.RED))
 	var sp: Dictionary = run.grid.specials.get(sel_cell, {})
 	if not sp.is_empty():
-		v.add_child(K.rich("[color=#%s]%s cell[/color]: %s" % [_special_color(sp).lightened(0.3).to_html(false), _special_name(sp), K.effect_bbcode(_special_effect(sp))], 18, false))
-	return K.box(v, K.PANEL, 8, 10)
+		v.add_child(K.rich("[color=#%s]%s cell[/color]: %s" % [_special_color(sp).lightened(0.3).to_html(false), _special_name(sp), K.effect_bbcode(_special_effect(sp))], 14, false))
+	return K.box(v, K.PANEL, 6, 10)
 
 
 func _counter(title: String, value: String, color: Color) -> Control:
-	var v := K.vbox(2)
-	v.add_child(K.center(K.label(title, 22)))
-	var val := K.label(value, 42, color)
+	var v := K.vbox(0)
+	v.add_child(K.center(K.label(title, 16)))
+	var val := K.label(value, 30, color)
 	val.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(K.box(val, K.PANEL_DARK, 2, 8))
-	return K.grow(K.box(v, K.PANEL, 6, 12))
+	v.add_child(K.box(val, K.PANEL_DARK, 0, 8))
+	return K.grow(K.box(v, K.PANEL, 4, 10))
 
 
 func _animate_score() -> void:
@@ -605,36 +603,36 @@ func _animate_score() -> void:
 
 func _top_row() -> Control:
 	var run = Game.run
-	var h := K.hbox(14)
-	var mv := K.vbox(2)
+	var h := K.hbox(10)
+	var mv := K.vbox(0)
 	mv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var mrow := K.hbox(12)
+	var mrow := K.hbox(10)
 	mrow.alignment = BoxContainer.ALIGNMENT_CENTER
-	mrow.custom_minimum_size = Vector2(0, 150)
+	mrow.custom_minimum_size = Vector2(0, TOKEN.y)
 	for i in run.modifiers.size():
 		var m = run.modifiers[i]
-		var c := _relic_token(m.id, m.data, Vector2(128, 150))
+		var c := _relic_token(m.id, m.data, TOKEN)
 		c.selected = sel_card == "mod:%d" % i
 		c.draggable = true
 		c.tapped.connect(func(_c): _toggle_card("mod:%d" % i))
 		c.dropped.connect(_on_mod_dropped.bind(i))
 		mod_nodes.append(c)
 		mrow.add_child(c)
-	mv.add_child(K.box(mrow, Color(0, 0, 0, 0.28), 4, 14))
-	mv.add_child(K.label("Relics %d/%d" % [run.modifiers.size(), run.params["mod_slots"]], 22))
+	mv.add_child(K.box(mrow, Color(0, 0, 0, 0.28), 3, 12))
+	mv.add_child(K.label("Relics %d/%d" % [run.modifiers.size(), run.params["mod_slots"]], 16))
 	h.add_child(mv)
-	var cv := K.vbox(2)
-	var crow := K.hbox(12)
+	var cv := K.vbox(0)
+	var crow := K.hbox(10)
 	crow.alignment = BoxContainer.ALIGNMENT_CENTER
-	crow.custom_minimum_size = Vector2(290, 150)
+	crow.custom_minimum_size = Vector2(TOKEN.x * 2 + 20, TOKEN.y)
 	for i in run.consumables.size():
-		var c := _upgrade_token(run.consumables[i]["id"], Vector2(128, 150))
+		var c := _upgrade_token(run.consumables[i]["id"], TOKEN)
 		c.selected = sel_card == "cons:%d" % i
 		c.tapped.connect(func(_c): _toggle_card("cons:%d" % i))
 		cons_nodes.append(c)
 		crow.add_child(c)
-	cv.add_child(K.box(crow, Color(0, 0, 0, 0.28), 4, 14))
-	var cl := K.label("Upgrades & Tools %d/%d" % [run.consumables.size(), run.params["consumable_slots"]], 22)
+	cv.add_child(K.box(crow, Color(0, 0, 0, 0.28), 3, 12))
+	var cl := K.label("Upgrades & Tools %d/%d" % [run.consumables.size(), run.params["consumable_slots"]], 16)
 	cl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	cv.add_child(cl)
 	h.add_child(cv)
@@ -747,36 +745,37 @@ func _show_card_tip() -> void:
 	fx.add_child(tip)
 	tip.reset_size()
 	var r := card.get_global_rect()
-	var below := r.position.y < 400
-	tip.position = Vector2(clamp(r.get_center().x - tip.size.x / 2.0, SIDE_W + 20, 1900 - tip.size.x),
-		r.end.y + 16 if below else r.position.y - tip.size.y - 40)
+	var below := r.position.y < 260
+	var vw := get_viewport_rect().size.x
+	tip.position = Vector2(clamp(r.get_center().x - tip.size.x / 2.0, SIDE_W + 20, vw - 20 - tip.size.x),
+		r.end.y + 10 if below else r.position.y - tip.size.y - 28)
 	tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var bx := r.end.x + 6
 	for k in buttons.size():
-		var b := K.button(buttons[k][0], buttons[k][1], 26, Vector2(110, 80))
+		var b := K.button(buttons[k][0], buttons[k][1], 20, Vector2(84, 60))
 		b.pressed.connect(buttons[k][2])
 		b.set_meta("tip", true)
 		fx.add_child(b)
 		b.reset_size()
 		if parts[0] == "shop":
-			b.custom_minimum_size = Vector2(r.size.x, 80)
+			b.custom_minimum_size = Vector2(r.size.x, 58)
 			b.reset_size()
-			b.position = Vector2(r.position.x, r.end.y + 14)
-			tip.position.y = r.position.y - tip.size.y - 70
+			b.position = Vector2(r.position.x, r.end.y + 8)
+			tip.position.y = r.position.y - tip.size.y - 52
 		else:
-			b.position = Vector2(bx, r.position.y + 20 + k * 90)
+			b.position = Vector2(bx, r.position.y + 10 + k * 66)
 	fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
 func _tip_box(name: String, effect: String, badge: String, badge_col: Color) -> Control:
-	var p := K.panel(K.PANEL_DARK, 12)
-	var v := K.vbox(8)
+	var p := K.panel(K.PANEL_DARK, 8)
+	var v := K.vbox(6)
 	p.add_child(v)
-	v.add_child(K.center(K.label(name, 32)))
-	var eff := K.box(K.rich("[color=#343a46]%s[/color]" % K.effect_bbcode(effect), 26, true, 330), K.CARD_FACE, 10)
+	v.add_child(K.center(K.label(name, 26)))
+	var eff := K.box(K.rich("[color=#343a46]%s[/color]" % K.effect_bbcode(effect), 20, true, 270), K.CARD_FACE, 8)
 	v.add_child(eff)
 	if badge != "":
-		v.add_child(K.center(K.box(K.label(badge, 22), badge_col, 4, 14)))
+		v.add_child(K.center(K.box(K.label(badge, 17), badge_col, 3, 12)))
 	return p
 
 
@@ -784,39 +783,39 @@ func _tip_box(name: String, effect: String, badge: String, badge_col: Color) -> 
 
 func _blind_select(main: VBoxContainer, entering: bool) -> void:
 	var run = Game.run
-	var h := K.hbox(24)
+	var h := K.hbox(16)
 	h.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
 	for b in 3:
 		var current: bool = b == run.blind
 		var col := _blind_color(b)
-		var p := K.panel(K.PANEL_DARK if current else K.PANEL_DARK.lerp(Color.BLACK, 0.2), 14)
-		p.custom_minimum_size = Vector2(390, 0)
+		var p := K.panel(K.PANEL_DARK if current else K.PANEL_DARK.lerp(Color.BLACK, 0.2), 10)
+		p.custom_minimum_size = Vector2(300, 0)
 		p.size_flags_vertical = Control.SIZE_SHRINK_END
-		var v := K.vbox(12)
+		var v := K.vbox(8)
 		p.add_child(v)
 		var state := "Select" if current else ("Defeated" if b < run.blind else "Upcoming")
-		var sb := K.button(state, K.ORANGE if current else K.PANEL_INNER, 36, Vector2(0, 86))
+		var sb := K.button(state, K.ORANGE if current else K.PANEL_INNER, 28, Vector2(0, 62))
 		sb.disabled = not current
 		sb.pressed.connect(func():
 			_reset_round_ui()
 			_act(run.start_blind()))
 		v.add_child(sb)
-		var inner := K.vbox(12)
-		var name := K.label(_blind_name(b), 36)
+		var inner := K.vbox(8)
+		var name := K.label(_blind_name(b), 28)
 		name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		inner.add_child(K.box(name, col, 6, 10))
-		inner.add_child(K.center(_chip(b, 150)))
+		inner.add_child(K.box(name, col, 4, 10))
+		inner.add_child(K.center(_chip(b, 100)))
 		var effect: String = "" if b < 2 else Game.run_entry("bosses", run.boss_id)["effect"]
-		var e := K.para(effect, 24)
-		e.custom_minimum_size = Vector2(0, 64)
+		var e := K.para(effect, 18)
+		e.custom_minimum_size = Vector2(0, 46)
 		inner.add_child(e)
-		var req := K.vbox(2)
-		req.add_child(K.center(K.label("Score at least", 24)))
-		req.add_child(K.center(K.label(K.num(run.requirement_for(run.ante, b)), 54, K.RED)))
-		req.add_child(K.center(K.rich("Reward: [color=#%s]%s[/color]" % [K.GOLD.to_html(false), "$".repeat(run.reward_for(b))], 28, true, -1)))
-		inner.add_child(K.box(req, Color(0, 0, 0, 0.35), 10, 10))
-		v.add_child(K.box(inner, col.darkened(0.55), 12, 12))
+		var req := K.vbox(0)
+		req.add_child(K.center(K.label("Score at least", 18)))
+		req.add_child(K.center(K.label(K.num(run.requirement_for(run.ante, b)), 40, K.RED)))
+		req.add_child(K.center(K.rich("Reward: [color=#%s]%s[/color]" % [K.GOLD.to_html(false), "$".repeat(run.reward_for(b))], 22, true, -1)))
+		inner.add_child(K.box(req, Color(0, 0, 0, 0.35), 6, 10))
+		v.add_child(K.box(inner, col.darkened(0.55), 8, 10))
 		if not current:
 			p.modulate = Color(0.75, 0.75, 0.75, 0.85)
 		h.add_child(p)
@@ -843,9 +842,9 @@ func _current_preview() -> Dictionary:
 
 func _round(main: VBoxContainer) -> void:
 	var playing: bool = Game.run.phase == "round" or busy
-	var mid := K.hbox(14)
+	var mid := K.hbox(10)
 	mid.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var gv := K.vbox(10)
+	var gv := K.vbox(6)
 	gv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	gv.add_child(_grid_view())
 	if playing:
@@ -882,12 +881,13 @@ func _grid_view() -> Control:
 	var run = Game.run
 	var g = run.grid
 	var n: int = g.size + 1
-	var avail := 760.0 if run.phase == "round" else 860.0
-	var cell := int(min(112.0, (avail - 6.0 * (n - 1)) / n))
+	# Height left under the top row (and above the keypad bar during a round).
+	var avail := get_viewport_rect().size.y - 20 - (TOKEN.y + 26) - 10 - (92.0 if run.phase == "round" or busy else 0.0) - 16
+	var cell := int(min(96.0, (avail - 5.0 * (n - 1)) / n))
 	var gc := GridContainer.new()
 	gc.columns = n
-	gc.add_theme_constant_override("h_separation", 6)
-	gc.add_theme_constant_override("v_separation", 6)
+	gc.add_theme_constant_override("h_separation", 5)
+	gc.add_theme_constant_override("v_separation", 5)
 	var sel_cells: Array = g.lines[sel_line]["cells"] if sel_line >= 0 else []
 	var status: String = run.line_status(sel_line) if sel_line >= 0 else ""
 	for y in n:
@@ -897,7 +897,7 @@ func _grid_view() -> Control:
 				gc.add_child(_clue_cell(c, cell))
 			else:
 				gc.add_child(_cell_button(c, cell, sel_cells.has(c), status))
-	var frame := K.panel(Color(0, 0, 0, 0.32), 14, false)
+	var frame := K.panel(Color(0, 0, 0, 0.32), 8, false)
 	frame.add_child(gc)
 	var center := K.center(frame)
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -915,15 +915,15 @@ func _cell_button(c: Vector2i, cell: int, on_line: bool, status: String) -> Cont
 	var locked: bool = run.is_locked(c)
 	var s: StyleBoxFlat
 	if locked:
-		s = K.sb(K.CARD_FACE, 12, 0)
-		s.border_width_bottom = 6
+		s = K.sb(K.CARD_FACE, 9, 0)
+		s.border_width_bottom = 4
 		s.border_color = Color("b9ad95")
 	elif d >= 0:
-		s = K.sb(Color("fff8e3"), 12, 0)
-		s.border_width_bottom = 6
+		s = K.sb(Color("fff8e3"), 9, 0)
+		s.border_width_bottom = 4
 		s.border_color = K.GOLD.darkened(0.2)
 	else:
-		s = K.sb(Color(1, 1, 1, 0.09), 12, 0)
+		s = K.sb(Color(1, 1, 1, 0.09), 9, 0)
 		s.set_border_width_all(2)
 		s.border_color = Color(1, 1, 1, 0.14)
 	var sp: Dictionary = g.specials.get(c, {})
@@ -931,10 +931,10 @@ func _cell_button(c: Vector2i, cell: int, on_line: bool, status: String) -> Cont
 		s.bg_color = _special_color(sp).darkened(0.35)
 		s.bg_color.a = 0.75
 	if on_line:
-		s.set_border_width_all(4)
+		s.set_border_width_all(3)
 		s.border_color = {"hit": K.GREEN, "miss": K.RED}.get(status, K.GOLD)
 	if c == sel_cell and run.phase == "round":
-		s.set_border_width_all(7)
+		s.set_border_width_all(5)
 		s.border_color = Color.WHITE
 	for st in ["normal", "hover", "pressed", "focus", "disabled"]:
 		b.add_theme_stylebox_override(st, s)
@@ -944,9 +944,9 @@ func _cell_button(c: Vector2i, cell: int, on_line: bool, status: String) -> Cont
 		b.add_theme_color_override(k, ink)
 	b.text = str(d) if d >= 0 else ""
 	if not sp.is_empty():
-		var badge := K.box(K.label(_special_short(sp), int(cell * 0.2)), _special_color(sp), 2, 8)
+		var badge := K.box(K.label(_special_short(sp), max(12, int(cell * 0.22))), _special_color(sp), 1, 6)
 		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		badge.position = Vector2(4, 4)
+		badge.position = Vector2(3, 3)
 		b.add_child(badge)
 	b.pressed.connect(_on_cell.bind(c))
 	cell_nodes[c] = b
@@ -959,7 +959,7 @@ func _clue_cell(c: Vector2i, cell: int) -> Control:
 	var p := Button.new()
 	p.focus_mode = Control.FOCUS_NONE
 	p.custom_minimum_size = Vector2(cell, cell)
-	var s := K.sb(K.PANEL_DARK, 12, 0)
+	var s := K.sb(K.PANEL_DARK, 9, 0)
 	for st in ["normal", "hover", "pressed", "focus", "disabled"]:
 		p.add_theme_stylebox_override(st, s)
 	var v := K.vbox(0)
@@ -1028,30 +1028,30 @@ func _on_cell(c: Vector2i) -> void:
 
 func _keypad() -> Control:
 	var run = Game.run
-	var h := K.hbox(8)
+	var h := K.hbox(6)
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
 	for d in range(1, 10):
-		var b := K.button(str(d), K.CARD_FACE, 44, Vector2(76, 92))
-		K.style_button(b, K.CARD_FACE, 44, K.ODD if d % 2 == 1 else K.EVEN)
+		var b := K.button(str(d), K.CARD_FACE, 36, Vector2(64, 76))
+		K.style_button(b, K.CARD_FACE, 36, K.ODD if d % 2 == 1 else K.EVEN)
 		b.disabled = not run.rules["digits"].has(d)
 		b.pressed.connect(_write.bind(d))
 		h.add_child(b)
-	var clr := K.button("⌫", K.PANEL_INNER, 40, Vector2(96, 92))
+	var clr := K.button("⌫", K.PANEL_INNER, 32, Vector2(80, 76))
 	clr.pressed.connect(_erase)
 	h.add_child(clr)
 	if Game.run.phase == "round" and not busy:
-		h.add_child(K.spacer(10, 0))
-		var rw := K.button("Rewrite\n%d left" % run.rewrites_left, K.RED, 22, Vector2(130, 92))
+		h.add_child(K.spacer(8, 0))
+		var rw := K.button("Rewrite\n%d left" % run.rewrites_left, K.RED, 19, Vector2(116, 76))
 		rw.disabled = run.rewrites_left <= 0 or sel_line < 0
 		rw.pressed.connect(_on_rewrite)
 		h.add_child(rw)
 		var pr := pv_cache
 		var ready: bool = pr.get("hit", false) and pr.get("ok", false) and pr.get("boss_error", "") == ""
-		var sb := K.button("Submit", K.BLUE, 34, Vector2(190, 92))
+		var sb := K.button("Submit", K.BLUE, 30, Vector2(170, 76))
 		sb.disabled = not ready or run.plays_left <= 0
 		sb.pressed.connect(_on_submit)
 		h.add_child(sb)
-	return K.box(h, Color(0, 0, 0, 0.3), 10, 16)
+	return K.box(h, Color(0, 0, 0, 0.3), 6, 12)
 
 
 func _write(d: int) -> void:
@@ -1221,14 +1221,14 @@ func _playback(r: Dictionary, line_cells: Array, held_cells: Array) -> void:
 			_pop(chips_lbl, 1.3)
 			_pop(mult_lbl, 1.3)
 			var kind := "bosses" if e["source"].begins_with("boss:") else "bags"
-			popup(Game.run_entry(kind, e["source"].split(":")[1]).get("name", ""), K.PURPLE, chips_lbl.get_global_rect().get_center() + Vector2(60, -50), 26)
+			popup(Game.run_entry(kind, e["source"].split(":")[1]).get("name", ""), K.PURPLE, chips_lbl.get_global_rect().get_center() + Vector2(50, -40), 20)
 			await get_tree().create_timer(_step(0.5)).timeout
 			continue
 		var n := _node_for(e, line_cells, held_cells)
-		var at := Vector2(SIDE_W + 600, 500)
+		var at := Vector2(SIDE_W + 420, 330)
 		if n and is_instance_valid(n):
 			var rect := n.get_global_rect()
-			at = Vector2(rect.get_center().x, rect.position.y - 22)
+			at = Vector2(rect.get_center().x, rect.position.y - 16)
 			if n is Token:
 				(n as Token).juice_up()
 			else:
@@ -1242,9 +1242,9 @@ func _playback(r: Dictionary, line_cells: Array, held_cells: Array) -> void:
 			mult += e["mult"]
 			mult_lbl.text = K.num(mult)
 			_pop(mult_lbl)
-			popup("+%d Mult" % e["mult"], K.RED, at + Vector2(0, -48 if e.has("chips") else 0))
+			popup("+%d Mult" % e["mult"], K.RED, at + Vector2(0, -36 if e.has("chips") else 0))
 		if e.has("dollars"):
-			popup("+$%d" % e["dollars"], K.GOLD, at + Vector2(0, 48))
+			popup("+$%d" % e["dollars"], K.GOLD, at + Vector2(0, 36))
 		if e.has("x_mult"):
 			mult *= e["x_mult"]
 			mult_lbl.text = K.num(mult)
@@ -1255,7 +1255,7 @@ func _playback(r: Dictionary, line_cells: Array, held_cells: Array) -> void:
 	mult_lbl.text = K.num(r["mult"])
 	# Total, then it runs into the round score
 	hand_title.text = K.num(r["score"])
-	hand_title.add_theme_font_size_override("font_size", 40)
+	hand_title.add_theme_font_size_override("font_size", 30)
 	_pop(hand_title, 1.5)
 	if r["score"] >= Game.run.requirement / 2:
 		_shake(6.0)
@@ -1313,12 +1313,12 @@ func _burst(at: Vector2, col: Color) -> void:
 		return
 	for i in 22:
 		var sp := ColorRect.new()
-		sp.size = Vector2(10, 10)
+		sp.size = Vector2(8, 8)
 		sp.color = col.lerp(Color.WHITE, randf() * 0.5)
 		sp.position = at
 		sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		fx.add_child(sp)
-		var dir := Vector2.from_angle(TAU * i / 22.0 + randf() * 0.2) * randf_range(160, 320)
+		var dir := Vector2.from_angle(TAU * i / 22.0 + randf() * 0.2) * randf_range(110, 230)
 		var tw := sp.create_tween().set_parallel()
 		tw.tween_property(sp, "position", at + dir, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		tw.tween_property(sp, "modulate:a", 0.0, 0.7).set_delay(0.2)
@@ -1346,31 +1346,31 @@ func _cash_out(main: VBoxContainer, entering: bool) -> void:
 	var run = Game.run
 	var holder := CenterContainer.new()
 	holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var p := K.panel(K.PANEL_DARK, 18)
-	p.custom_minimum_size = Vector2(860, 0)
-	var v := K.vbox(12)
+	var p := K.panel(K.PANEL_DARK, 12)
+	p.custom_minimum_size = Vector2(640, 0)
+	var v := K.vbox(8)
 	p.add_child(v)
-	var cash := K.button("Cash Out: $%d" % run.last_cash_out["total"], K.ORANGE, 44, Vector2(0, 110))
+	var cash := K.button("Cash Out: $%d" % run.last_cash_out["total"], K.ORANGE, 36, Vector2(0, 80))
 	cash.pressed.connect(func(): _act(run.cash_out()))
 	v.add_child(cash)
 	var rows: Array = run.last_cash_out["rows"]
 	for k in rows.size():
 		var row: Dictionary = rows[k]
-		var h := K.hbox(14)
+		var h := K.hbox(10)
 		if k == 0:
-			h.add_child(_chip(run.blind, 70))
+			h.add_child(_chip(run.blind, 54))
 			var lv := K.vbox(0)
-			lv.add_child(K.label("Score at least", 22))
-			lv.add_child(K.label(K.num(run.requirement), 36, K.RED))
+			lv.add_child(K.label("Score at least", 18))
+			lv.add_child(K.label(K.num(run.requirement), 30, K.RED))
 			h.add_child(K.grow(lv))
 		else:
-			h.add_child(K.grow(K.label(row["label"], 30)))
-		var d := K.label("$".repeat(min(row["dollars"], 12)) + ("" if row["dollars"] <= 12 else " ($%d)" % row["dollars"]), 36, K.GOLD)
+			h.add_child(K.grow(K.label(row["label"], 24)))
+		var d := K.label("$".repeat(min(row["dollars"], 12)) + ("" if row["dollars"] <= 12 else " ($%d)" % row["dollars"]), 30, K.GOLD)
 		h.add_child(d)
-		var rb := K.box(h, K.PANEL, 12, 12)
+		var rb := K.box(h, K.PANEL, 8, 10)
 		v.add_child(rb)
 		if k == 0:
-			var dots := K.label("· · · · · · · · · · · · · · · · · · · · · · · ·", 20, K.GREY)
+			var dots := K.label("· · · · · · · · · · · · · · · · · · · · · · · ·", 16, K.GREY)
 			dots.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			v.add_child(dots)
 		if entering:
@@ -1390,31 +1390,31 @@ func _shop(main: VBoxContainer, entering: bool) -> void:
 	var holder := VBoxContainer.new()
 	holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	holder.alignment = BoxContainer.ALIGNMENT_END
-	var p := K.panel(K.PANEL_DARK, 18)
-	var h := K.hbox(24)
+	var p := K.panel(K.PANEL_DARK, 12)
+	var h := K.hbox(16)
 	p.add_child(h)
-	var bcol := K.vbox(14)
-	var nx := K.button("Next\nRound", K.RED, 40, Vector2(250, 230))
+	var bcol := K.vbox(10)
+	var nx := K.button("Next\nRound", K.RED, 32, Vector2(190, 160))
 	nx.pressed.connect(func(): _act(run.leave_shop()))
 	bcol.add_child(nx)
-	var rr := K.button("Reroll\n$%d" % run.shop["reroll_cost"], K.GREEN, 40, Vector2(250, 190))
+	var rr := K.button("Reroll\n$%d" % run.shop["reroll_cost"], K.GREEN, 32, Vector2(190, 130))
 	rr.pressed.connect(func(): _act(run.reroll()))
 	bcol.add_child(rr)
 	h.add_child(bcol)
-	var items := K.hbox(40)
+	var items := K.hbox(30)
 	items.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	items.alignment = BoxContainer.ALIGNMENT_CENTER
 	for i in run.shop["items"].size():
 		var it: Dictionary = run.shop["items"][i]
-		var v := K.vbox(10)
-		var price := K.label("$%d" % it["cost"], 40, K.GOLD)
+		var v := K.vbox(8)
+		var price := K.label("$%d" % it["cost"], 32, K.GOLD)
 		price.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		v.add_child(K.center(K.box(price, K.PANEL, 4, 10)))
+		v.add_child(K.center(K.box(price, K.PANEL, 2, 8)))
 		var c: Token
 		if it["kind"] == "modifier":
-			c = _relic_token(it["id"], Game.run_entry("modifiers", it["id"]), Vector2(210, 240))
+			c = _relic_token(it["id"], Game.run_entry("modifiers", it["id"]), Vector2(150, 170))
 		else:
-			c = _upgrade_token(it["id"], Vector2(210, 240))
+			c = _upgrade_token(it["id"], Vector2(150, 170))
 		c.selected = sel_card == "shop:%d" % i
 		c.dimmed = it["sold"]
 		if it["sold"]:
@@ -1422,7 +1422,7 @@ func _shop(main: VBoxContainer, entering: bool) -> void:
 		c.tapped.connect(func(_c): _toggle_card("shop:%d" % i))
 		shop_nodes.append(c)
 		v.add_child(c)
-		v.add_child(K.spacer(0, 90))
+		v.add_child(K.spacer(0, 66))
 		items.add_child(v)
 	h.add_child(items)
 	holder.add_child(p)
@@ -1435,11 +1435,11 @@ func _shop(main: VBoxContainer, entering: bool) -> void:
 
 func _open_end(victory: bool) -> void:
 	var run = Game.run
-	var v := _overlay_box("", 1300, [], 0, Callable(), false)
-	var t := K.rich("[wave amp=30 freq=2][color=#%s]%s[/color][/wave]" % [(K.GREEN if victory else K.RED).to_html(false), "Q.E.D." if victory else "Game Over"], 96)
+	var v := _overlay_box("", 1040, [], 0, Callable(), false)
+	var t := K.rich("[wave amp=24 freq=2][color=#%s]%s[/color][/wave]" % [(K.GREEN if victory else K.RED).to_html(false), "Q.E.D." if victory else "Game Over"], 64)
 	v.add_child(t)
-	var cols := K.hbox(20)
-	var left := K.vbox(8)
+	var cols := K.hbox(14)
+	var left := K.vbox(5)
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var most := ""
 	var most_n := 0
@@ -1456,36 +1456,36 @@ func _open_end(victory: bool) -> void:
 	left.add_child(_stat_row("Times rerolled", str(run.stats.get("rerolls", 0)), K.GREEN))
 	left.add_child(_stat_row("Seed", run.seed_text, K.WHITE))
 	cols.add_child(left)
-	var right := K.vbox(8)
-	right.custom_minimum_size = Vector2(420, 0)
+	var right := K.vbox(5)
+	right.custom_minimum_size = Vector2(330, 0)
 	right.add_child(_stat_row("Ante", str(run.ante), K.ORANGE))
 	right.add_child(_stat_row("Round", str(run.stats["rounds"] + (0 if victory else 1)), K.ORANGE))
 	if not victory:
 		var by: String = run.stats.get("defeated_by", "")
 		var by_name: String = {"small": "Minor Challenge", "big": "Major Challenge"}.get(by, Game.run_entry("bosses", by).get("name", by))
-		var dv := K.vbox(6)
-		dv.add_child(K.center(K.label("Defeated by", 26, K.GREY)))
-		dv.add_child(K.center(_chip(run.blind, 110)))
-		dv.add_child(K.center(K.label(by_name, 32)))
-		right.add_child(K.box(dv, K.PANEL, 12, 12))
+		var dv := K.vbox(4)
+		dv.add_child(K.center(K.label("Defeated by", 20, K.GREY)))
+		dv.add_child(K.center(_chip(run.blind, 80)))
+		dv.add_child(K.center(K.label(by_name, 24)))
+		right.add_child(K.box(dv, K.PANEL, 8, 10))
 	cols.add_child(right)
 	v.add_child(cols)
-	var h := K.hbox(16)
+	var h := K.hbox(12)
 	if victory:
-		var endless := K.button("Endless Mode", K.GREEN, 34)
+		var endless := K.button("Endless Mode", K.GREEN, 26, Vector2(0, 60))
 		endless.pressed.connect(func():
 			run.continue_endless()
 			_close_overlay(false)
 			_act({"ok": true}))
 		h.add_child(K.grow(endless))
-	var nr := K.button("New Run", K.BLUE, 34)
+	var nr := K.button("New Run", K.BLUE, 26, Vector2(0, 60))
 	nr.pressed.connect(func():
 		_close_overlay(false)
 		Game.run = null
 		refresh()
 		_open_run_setup())
 	h.add_child(K.grow(nr))
-	var mm := K.button("Main Menu", K.ORANGE, 34)
+	var mm := K.button("Main Menu", K.ORANGE, 26, Vector2(0, 60))
 	mm.pressed.connect(func():
 		_close_overlay(false)
 		Game.run = null
@@ -1495,10 +1495,10 @@ func _open_end(victory: bool) -> void:
 
 
 func _stat_row(name: String, value: String, col: Color, big := false) -> Control:
-	var h := K.hbox(10)
-	h.add_child(K.grow(K.label(name, 28)))
-	h.add_child(K.box(K.label(value, 34 if big else 30, col), K.PANEL_DARK, 6, 8))
-	return K.box(h, K.PANEL, 10, 12)
+	var h := K.hbox(8)
+	h.add_child(K.grow(K.label(name, 20)))
+	h.add_child(K.box(K.label(value, 24 if big else 21, col), K.PANEL_DARK, 3, 8))
+	return K.box(h, K.PANEL, 5, 10)
 
 
 # ── Overlays ────────────────────────────────────────────────────────────────────
@@ -1519,28 +1519,28 @@ func _overlay_box(title: String, width: int, tabs: Array = [], active := 0, on_t
 		var th := K.hbox(10)
 		th.alignment = BoxContainer.ALIGNMENT_CENTER
 		for i in tabs.size():
-			var tb := K.button(tabs[i], K.RED if i == active else K.PANEL_INNER, 28, Vector2(200, 66))
+			var tb := K.button(tabs[i], K.RED if i == active else K.PANEL_INNER, 22, Vector2(160, 52))
 			tb.pressed.connect(func(): if on_tab.is_valid(): on_tab.call(i))
 			th.add_child(tb)
 		outer.add_child(th)
-		outer.add_child(K.spacer(0, 10))
-	var p := K.panel(K.PANEL, 22)
+		outer.add_child(K.spacer(0, 6))
+	var p := K.panel(K.PANEL, 14)
 	p.custom_minimum_size = Vector2(width, 0)
 	outer.add_child(p)
-	var v := K.vbox(16)
+	var v := K.vbox(10)
 	p.add_child(v)
 	if title != "":
-		v.add_child(K.center(K.label(title, 48)))
+		v.add_child(K.center(K.label(title, 38)))
 	overlay.set_meta("closable", closable)
 	add_child(overlay)
-	p.pivot_offset = Vector2(width / 2.0, 200)
+	p.pivot_offset = Vector2(width / 2.0, 150)
 	p.scale = Vector2(0.85, 0.85)
 	p.create_tween().tween_property(p, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	return v
 
 
 func _overlay_back(v: VBoxContainer) -> void:
-	var b := K.button("Back", K.ORANGE, 34, Vector2(0, 80))
+	var b := K.button("Back", K.ORANGE, 26, Vector2(0, 58))
 	b.pressed.connect(_close_overlay)
 	v.add_child(b)
 
@@ -1554,12 +1554,12 @@ func _close_overlay(do_refresh := true) -> void:
 
 
 func _open_options() -> void:
-	var v := _overlay_box("Options", 720)
-	var st := K.button("Settings", K.ORANGE, 34)
+	var v := _overlay_box("Options", 540)
+	var st := K.button("Settings", K.ORANGE, 26, Vector2(0, 60))
 	st.pressed.connect(_open_settings)
 	v.add_child(st)
 	if Game.run:
-		var nr := K.button("Start new run", K.RED, 34)
+		var nr := K.button("Start new run", K.RED, 26, Vector2(0, 60))
 		nr.pressed.connect(func():
 			Game.finish_run()
 			Game.run = null
@@ -1567,57 +1567,57 @@ func _open_options() -> void:
 			refresh()
 			_open_run_setup())
 		v.add_child(nr)
-		var mm := K.button("Main menu", K.ORANGE, 34)
+		var mm := K.button("Main menu", K.ORANGE, 26, Vector2(0, 60))
 		mm.pressed.connect(func():
 			Game.save()
 			Game.run = null
 			_close_overlay())
 		v.add_child(mm)
 	else:
-		var sts := K.button("Stats", K.BLUE, 34)
+		var sts := K.button("Stats", K.BLUE, 26, Vector2(0, 60))
 		sts.pressed.connect(_open_stats)
 		v.add_child(sts)
-	var coll := K.button("Collection", K.GREEN, 34)
+	var coll := K.button("Collection", K.GREEN, 26, Vector2(0, 60))
 	coll.pressed.connect(_open_collection)
 	v.add_child(coll)
 	if Game.run:
-		v.add_child(K.center(K.label("Seed: " + Game.run.seed_text, 28, K.GREY)))
+		v.add_child(K.center(K.label("Seed: " + Game.run.seed_text, 20, K.GREY)))
 	_overlay_back(v)
 
 
 func _open_settings() -> void:
-	var v := _overlay_box("Settings", 820, ["Game"], 0, Callable())
+	var v := _overlay_box("Settings", 620, ["Game"], 0, Callable())
 	var speeds := [0.5, 1.0, 2.0, 4.0]
 	var cur: float = _setting("speed", 1.0)
-	v.add_child(K.center(K.label("Game speed", 30)))
+	v.add_child(K.center(K.label("Game speed", 24)))
 	var row := K.hbox(10)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	for sp in speeds:
-		var b := K.button(("%s×" % str(sp)).replace(".0×", "×"), K.RED if is_equal_approx(sp, cur) else K.PANEL_INNER, 30, Vector2(130, 70))
+		var b := K.button(("%s×" % str(sp)).replace(".0×", "×"), K.RED if is_equal_approx(sp, cur) else K.PANEL_INNER, 24, Vector2(104, 56))
 		b.pressed.connect(func():
 			_set_setting("speed", sp)
 			_open_settings())
 		row.add_child(b)
 	v.add_child(row)
 	var rm: bool = _setting("reduced_motion", false)
-	v.add_child(K.center(K.label("Reduced motion", 30)))
-	var tg := K.button("On" if rm else "Off", K.GREEN if rm else K.PANEL_INNER, 30, Vector2(200, 70))
+	v.add_child(K.center(K.label("Reduced motion", 24)))
+	var tg := K.button("On" if rm else "Off", K.GREEN if rm else K.PANEL_INNER, 24, Vector2(160, 56))
 	tg.pressed.connect(func():
 		_set_setting("reduced_motion", not rm)
 		Token.reduced_motion = not rm
 		_open_settings())
 	v.add_child(K.center(tg))
-	var back := K.button("Back", K.ORANGE, 34, Vector2(0, 80))
+	var back := K.button("Back", K.ORANGE, 26, Vector2(0, 58))
 	back.pressed.connect(_open_options)
 	v.add_child(back)
 
 
 func _open_stats() -> void:
 	var p: Dictionary = Game.profile
-	var v := _overlay_box("Stats", 760)
+	var v := _overlay_box("Stats", 560)
 	for row in [["Runs", p["runs"]], ["Wins", p["wins"]], ["Best Ante", p["best_ante"]], ["Best line", K.num(p["best_line"])]]:
 		v.add_child(_stat_row(str(row[0]), str(row[1]), K.WHITE))
-	var back := K.button("Back", K.ORANGE, 34, Vector2(0, 80))
+	var back := K.button("Back", K.ORANGE, 26, Vector2(0, 58))
 	back.pressed.connect(_open_options)
 	v.add_child(back)
 
@@ -1625,47 +1625,47 @@ func _open_stats() -> void:
 ## Run info: tabs for hands (every Pattern and Form with level, Chips, Mult, times played) and Challenges.
 func _open_run_info() -> void:
 	var run = Game.run
-	var v := _overlay_box("", 1560, ["Combinations", "Challenges"], _info_tab, func(i):
+	var v := _overlay_box("", 1300, ["Combinations", "Challenges"], _info_tab, func(i):
 		_info_tab = i
 		_open_run_info())
 	if _info_tab == 0:
-		v.add_child(K.para("Detected automatically: you write only digits; the game tries every operator combination that hits the target and keeps the best-scoring one. The highest-ranked matching Pattern scores (bottom of the list is highest); others still count as \"contains\" for Relics. One Form always applies.", 22, K.GREY))
-		var h := K.hbox(24)
+		v.add_child(K.para("Detected automatically: you write only digits; the game tries every operator combination that hits the target and keeps the best-scoring one. The highest-ranked matching Pattern scores (bottom of the list is highest); others still count as \"contains\" for Relics. One Form always applies.", 16, K.GREY))
+		var h := K.hbox(16)
 		for kind in ["patterns", "forms"]:
-			var col := K.vbox(5)
+			var col := K.vbox(3)
 			col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			col.add_child(K.label(kind.capitalize(), 28, K.GREY))
+			col.add_child(K.label(kind.capitalize(), 20, K.GREY))
 			var prefix: String = "pattern:" if kind == "patterns" else "form:"
 			for e in Game.catalog[kind]:
 				var lv: int = run.levels.get(prefix + e["id"], 1)
 				if e.get("secret", false) and lv == 1:
 					continue
 				var b: Dictionary = run.scoring.levelled(e, lv)
-				var r := K.hbox(8)
-				r.add_child(K.box(K.label("lvl.%d" % lv, 20, K.INK), K.CARD_FACE if lv == 1 else K.GOLD, 3, 8))
-				r.add_child(K.grow(K.label(e["name"], 22)))
-				r.add_child(K.box(K.label(str(b["chips"]), 20), K.BLUE, 3, 6))
-				r.add_child(K.label("×", 20, K.RED))
-				r.add_child(K.box(K.label(str(b["mult"]), 20), K.RED, 3, 6))
+				var r := K.hbox(6)
+				r.add_child(K.box(K.label("lvl.%d" % lv, 15, K.INK), K.CARD_FACE if lv == 1 else K.GOLD, 1, 6))
+				r.add_child(K.grow(K.label(e["name"], 17)))
+				r.add_child(K.box(K.label(str(b["chips"]), 15), K.BLUE, 1, 5))
+				r.add_child(K.label("×", 15, K.RED))
+				r.add_child(K.box(K.label(str(b["mult"]), 15), K.RED, 1, 5))
 				if kind == "patterns":
-					var played := K.label("#%d" % int(run.stats.get("played_" + e["id"], 0)), 20, K.GOLD)
-					played.custom_minimum_size = Vector2(40, 0)
+					var played := K.label("#%d" % int(run.stats.get("played_" + e["id"], 0)), 15, K.GOLD)
+					played.custom_minimum_size = Vector2(32, 0)
 					r.add_child(played)
-				col.add_child(K.box(r, K.PANEL_DARK, 4, 8))
+				col.add_child(K.box(r, K.PANEL_DARK, 2, 6))
 			h.add_child(col)
 		v.add_child(h)
 	else:
-		var h := K.hbox(18)
+		var h := K.hbox(14)
 		for b in 3:
-			var bv := K.vbox(8)
-			bv.add_child(K.box(K.center(K.label(_blind_name(b), 30)), _blind_color(b), 6, 10))
-			bv.add_child(K.center(_chip(b, 120)))
-			bv.add_child(K.center(K.label("Score at least", 22)))
-			bv.add_child(K.center(K.label(K.num(run.requirement_for(run.ante, b)), 44, K.RED)))
-			bv.add_child(K.center(K.label("$".repeat(run.reward_for(b)), 28, K.GOLD)))
+			var bv := K.vbox(6)
+			bv.add_child(K.box(K.center(K.label(_blind_name(b), 24)), _blind_color(b), 4, 10))
+			bv.add_child(K.center(_chip(b, 90)))
+			bv.add_child(K.center(K.label("Score at least", 18)))
+			bv.add_child(K.center(K.label(K.num(run.requirement_for(run.ante, b)), 34, K.RED)))
+			bv.add_child(K.center(K.label("$".repeat(run.reward_for(b)), 22, K.GOLD)))
 			if b == 2:
-				bv.add_child(K.para(Game.run_entry("bosses", run.boss_id)["effect"], 22))
-			var p := K.box(bv, K.PANEL_DARK, 14, 12)
+				bv.add_child(K.para(Game.run_entry("bosses", run.boss_id)["effect"], 17))
+			var p := K.box(bv, K.PANEL_DARK, 10, 10)
 			p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			h.add_child(p)
 		v.add_child(h)
@@ -1674,7 +1674,7 @@ func _open_run_info() -> void:
 
 ## A row of small digit tiles (the digits a Rule Variant allows).
 func _digit_strip(digits: Array, size: int) -> Control:
-	var h := K.hbox(6)
+	var h := K.hbox(4)
 	for d in range(1, 10):
 		var t := Token.new()
 		t.kind = "cell"
@@ -1691,7 +1691,7 @@ func _digit_strip(digits: Array, size: int) -> Control:
 ## Collection: every catalog item; ones not built yet show as locked "?" cards.
 func _open_collection() -> void:
 	var kinds := [["Relics", "modifiers"], ["Upgrades", "celestials"], ["Bosses", "bosses"], ["Rule Variants", "bags"]]
-	var v := _overlay_box("", 1500, kinds.map(func(k): return k[0]), _coll_tab, func(i):
+	var v := _overlay_box("", 1100, kinds.map(func(k): return k[0]), _coll_tab, func(i):
 		_coll_tab = i
 		_coll_page = 0
 		_coll_pick = -1
@@ -1705,15 +1705,15 @@ func _open_collection() -> void:
 	for e in all:
 		if _built(kind, e["id"]):
 			built += 1
-	v.add_child(K.center(K.label("%d of %d built" % [built, all.size()], 26, K.GREY)))
+	v.add_child(K.center(K.label("%d of %d built" % [built, all.size()], 20, K.GREY)))
 	var g := GridContainer.new()
 	g.columns = 6
-	g.add_theme_constant_override("h_separation", 22)
-	g.add_theme_constant_override("v_separation", 16)
+	g.add_theme_constant_override("h_separation", 18)
+	g.add_theme_constant_override("v_separation", 10)
 	for k in range(_coll_page * per, min(all.size(), (_coll_page + 1) * per)):
 		var e: Dictionary = all[k]
 		var c: Token
-		var size := Vector2(150, 170)
+		var size := Vector2(104, 114)
 		if not _built(kind, e["id"]):
 			c = Token.new()
 			c.kind = "locked"
@@ -1727,13 +1727,13 @@ func _open_collection() -> void:
 			c.kind = "chip"
 			c.accent = K.boss_color(e["id"])
 			c.glyph = e["name"].replace("The ", "").substr(0, 1)
-			c.custom_minimum_size = Vector2(140, 140)
+			c.custom_minimum_size = Vector2(100, 100)
 		else:
 			c = Token.new()
 			c.kind = "rule"
 			c.accent = _bag_color(e["id"])
 			c.glyph = e["name"].substr(0, 1)
-			c.custom_minimum_size = Vector2(140, 140)
+			c.custom_minimum_size = Vector2(100, 100)
 		c.selected = k == _coll_pick
 		c.tapped.connect(func(_c):
 			_coll_pick = -1 if _coll_pick == k else k
@@ -1745,24 +1745,24 @@ func _open_collection() -> void:
 		if _built(kind, e["id"]):
 			v.add_child(K.center(_tip_box(e["name"], e.get("effect", ""), e.get("rarity", e.get("kind", "")).capitalize(), K.rarity_color(e.get("rarity", "")))))
 		else:
-			v.add_child(K.center(K.label("Not in the game yet", 28, K.GREY)))
-	var nav := K.hbox(14)
+			v.add_child(K.center(K.label("Not in the game yet", 22, K.GREY)))
+	var nav := K.hbox(12)
 	nav.alignment = BoxContainer.ALIGNMENT_CENTER
-	var pv := K.button("‹", K.RED, 40, Vector2(90, 70))
+	var pv := K.button("‹", K.RED, 32, Vector2(72, 52))
 	pv.pressed.connect(func():
 		_coll_page = (_coll_page - 1 + pages) % pages
 		_coll_pick = -1
 		_open_collection())
 	nav.add_child(pv)
-	nav.add_child(K.label("Page %d/%d" % [_coll_page + 1, pages], 28))
-	var nx := K.button("›", K.RED, 40, Vector2(90, 70))
+	nav.add_child(K.label("Page %d/%d" % [_coll_page + 1, pages], 22))
+	var nx := K.button("›", K.RED, 32, Vector2(72, 52))
 	nx.pressed.connect(func():
 		_coll_page = (_coll_page + 1) % pages
 		_coll_pick = -1
 		_open_collection())
 	nav.add_child(nx)
 	v.add_child(nav)
-	var back := K.button("Back", K.ORANGE, 34, Vector2(0, 80))
+	var back := K.button("Back", K.ORANGE, 26, Vector2(0, 58))
 	back.pressed.connect(func():
 		_close_overlay(Game.run != null))
 	v.add_child(back)

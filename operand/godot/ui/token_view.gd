@@ -90,7 +90,7 @@ func visual_center() -> Vector2:
 func _draw() -> void:
 	var motion := 0.0 if reduced_motion else 1.0
 	var rot := base_rot + juice_rot * juice * 3.0
-	var lift := Vector2(0, -14 if selected else (-4 if _hover else 0))
+	var lift := Vector2(0, -10 if selected else (-3 if _hover else 0))
 	var bob := Vector2(0, sin(_t * 1.6) * 2.0 * motion) if kind in ["relic", "upgrade"] else Vector2.ZERO
 	var s := 1.0 + juice + (0.06 if _dragging else 0.0)
 	draw_set_transform(size / 2.0 + base_off + fly + lift + bob + drag_off, rot, Vector2(s, s))
@@ -124,9 +124,14 @@ func _fit_text(c: Vector2, text: String, size: int, color: Color, width: float) 
 func _name_band(r: Rect2, y: float) -> void:
 	if not show_title or title == "":
 		return
-	var band := Rect2(Vector2(r.position.x + 2, y), Vector2(r.size.x - 4, 30))
-	draw_style_box(K.sb(Color(0, 0, 0, 0.55), 8, 0), band)
-	_fit_text(band.get_center(), title, 20, Color.WHITE, band.size.x - 8)
+	var band := Rect2(Vector2(r.position.x + 2, y), Vector2(r.size.x - 4, _band_h(r)))
+	draw_style_box(K.sb(Color(0, 0, 0, 0.55), 6, 0), band)
+	_fit_text(band.get_center(), title, int(_band_h(r) * 0.66), Color.WHITE, band.size.x - 6)
+
+
+## Name band height: a fifth of the token, between 20 and 30.
+func _band_h(r: Rect2) -> float:
+	return clamp(r.size.y * 0.2, 20.0, 30.0)
 
 
 func _draw_cell(r: Rect2) -> void:
@@ -145,8 +150,9 @@ func _draw_cell(r: Rect2) -> void:
 
 ## Hexagon medallion: rarity rim, light inner face, glyph, name band below.
 func _draw_relic(r: Rect2) -> void:
-	var rad: float = min(r.size.x, r.size.y - (34 if show_title else 0)) * 0.5
-	var c := Vector2(0, -17 if show_title else 0)
+	var bh := _band_h(r) + 4 if show_title and title != "" else 0.0
+	var rad: float = min(r.size.x, r.size.y - bh) * 0.5
+	var c := Vector2(0, -bh / 2.0)
 	var hex := func(scale: float) -> PackedVector2Array:
 		var pts := PackedVector2Array()
 		for i in 6:
@@ -165,13 +171,14 @@ func _draw_relic(r: Rect2) -> void:
 		ring.append(ring[0])
 		draw_polyline(ring, K.GOLD, 4.0)
 	_fit_text(c + Vector2(0, -2), glyph, int(rad * (0.62 if glyph.length() <= 2 else 0.42)), K.INK, rad * 1.3)
-	_name_band(r, r.end.y - 30)
+	_name_band(r, r.end.y - _band_h(r))
 
 
 ## Orb: a planet (Pattern Upgrade, ringed) or a moon (Form Upgrade, crescent).
 func _draw_upgrade(r: Rect2) -> void:
-	var rad: float = min(r.size.x, r.size.y - (34 if show_title else 0)) * 0.4
-	var c := Vector2(0, -17 if show_title else 0)
+	var bh := _band_h(r) + 4 if show_title and title != "" else 0.0
+	var rad: float = min(r.size.x, r.size.y - bh) * 0.4
+	var c := Vector2(0, -bh / 2.0)
 	draw_circle(c + Vector2(3, 6), rad, Color(0, 0, 0, 0.32))
 	draw_circle(c, rad * 1.12, Color("1d2747"))
 	draw_circle(c, rad, accent)
@@ -182,7 +189,7 @@ func _draw_upgrade(r: Rect2) -> void:
 		draw_arc(c, rad * 1.45, PI * 0.08, PI * 0.92, 24, accent.lightened(0.4), 3.0)
 	if selected:
 		draw_arc(c, rad * 1.3, 0, TAU, 40, K.GOLD, 4.0)
-	_name_band(r, r.end.y - 30)
+	_name_band(r, r.end.y - _band_h(r))
 
 
 ## Rule Variant emblem: a rounded plate with a 3×3 mini grid; the glyph sits in the centre cell.

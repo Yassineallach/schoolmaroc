@@ -43,14 +43,14 @@ static func use_op_font(c: Control) -> Control:
 static func make_theme() -> Theme:
 	var t := Theme.new()
 	t.default_font = font()
-	t.default_font_size = 28
+	t.default_font_size = 22
 	t.set_color("font_shadow_color", "Label", Color(0, 0, 0, 0.45))
 	t.set_constant("shadow_offset_x", "Label", 0)
-	t.set_constant("shadow_offset_y", "Label", 3)
+	t.set_constant("shadow_offset_y", "Label", 2)
 	t.set_color("font_color", "Label", WHITE)
 	t.set_color("default_color", "RichTextLabel", WHITE)
 	t.set_color("font_shadow_color", "RichTextLabel", Color(0, 0, 0, 0.45))
-	t.set_constant("shadow_offset_y", "RichTextLabel", 3)
+	t.set_constant("shadow_offset_y", "RichTextLabel", 2)
 	t.set_constant("shadow_offset_x", "RichTextLabel", 0)
 	return t
 
@@ -121,9 +121,9 @@ static func sb(color: Color, radius := 12, margin := 10) -> StyleBoxFlat:
 ## Panel with a lighter rim, as used for every box on the table.
 static func panel(color := PANEL, margin := 14, rim := true) -> PanelContainer:
 	var p := PanelContainer.new()
-	var s := sb(color, 14, margin)
+	var s := sb(color, 12, margin)
 	if rim:
-		s.set_border_width_all(3)
+		s.set_border_width_all(2)
 		s.border_color = color.lightened(0.18)
 	p.add_theme_stylebox_override("panel", s)
 	return p
@@ -137,7 +137,7 @@ static func box(c: Control, color: Color, margin := 8, radius := 10) -> PanelCon
 
 
 ## Embossed button: a darker lip under the face that disappears when pressed.
-static func button(text: String, color: Color, size := 30, min_size := Vector2(0, 78)) -> Button:
+static func button(text: String, color: Color, size := 24, min_size := Vector2(0, 58)) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.focus_mode = Control.FOCUS_NONE
@@ -148,16 +148,16 @@ static func button(text: String, color: Color, size := 30, min_size := Vector2(0
 
 static func style_button(b: Button, color: Color, size := 30, text_color := WHITE) -> void:
 	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
-		var s := sb(color, 12, 8)
+		var s := sb(color, 10, 6)
 		match state:
 			"hover": s.bg_color = color.lightened(0.08)
 			"pressed": s.bg_color = color.darkened(0.12)
 			"disabled": s.bg_color = color.darkened(0.45).lerp(PANEL_DARK, 0.4)
 		if state != "pressed":
-			s.border_width_bottom = 6
+			s.border_width_bottom = 5
 			s.border_color = s.bg_color.darkened(0.38)
 		else:
-			s.content_margin_top = 14
+			s.content_margin_top = 11
 		b.add_theme_stylebox_override(state, s)
 	b.add_theme_font_size_override("font_size", size)
 	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
