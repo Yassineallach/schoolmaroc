@@ -725,6 +725,7 @@ func _blind_box() -> Control:
 func _chip(b: int, size: int) -> Control:
 	var c := Token.new()
 	c.kind = "chip"
+	c.float_motion = true
 	c.accent = _blind_color(b)
 	c.glyph = ["I", "II", Game.run_entry("bosses", Game.run.boss_id).get("name", "?").replace("The ", "").substr(0, 1)][b]
 	c.custom_minimum_size = Vector2(size, size)
@@ -859,6 +860,7 @@ func _top_row() -> Control:
 func _relic_token(id: String, data: Dictionary, size: Vector2) -> Token:
 	var c := Token.new()
 	c.kind = "relic"
+	c.float_motion = true
 	c.title = data.get("name", id)
 	c.glyph = MOD_GLYPH.get(id, _initials(c.title))
 	c.accent = K.rarity_color(data.get("rarity", "common"))
@@ -871,6 +873,7 @@ func _upgrade_token(id: String, size: Vector2) -> Token:
 	var e: Dictionary = Game.run_entry("celestials", id)
 	var c := Token.new()
 	c.kind = "upgrade"
+	c.float_motion = true
 	c.title = e.get("name", id)
 	c.glyph = "moon" if id.begins_with("moon_") else "planet"
 	c.accent = Color("6fb4ff") if id.begins_with("planet_") else Color("cfd6e6")

@@ -44,6 +44,7 @@ func _init(tile_size := Vector2(96, 96)) -> void:
 	token.kind = "cell"
 	token.title = "x"
 	token.tile = {"face": true}
+	token.float_motion = true
 	token.size = tile_size
 	token.position = (custom_minimum_size - tile_size) / 2.0
 	token.tapped.connect(func(_t): token.juice_up(0.18))

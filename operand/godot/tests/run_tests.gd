@@ -869,5 +869,11 @@ func test_mascot() -> void:
 	is_true(not x.talking and x.button.visible, "mascot: finish_talking skips to the end")
 	x.button.pressed.emit()
 	eq(pressed[0], 1, "mascot: button runs its action")
+	# Frame animation on the shared clock
+	var T = load("res://ui/token_view.gd")
+	eq(T.anim_frame(24, 5.0, 5.0), 0, "animation: frame 0 at the start")
+	eq(T.anim_frame(24, 5.0, 5.35), 3, "animation: ten frames a second")
+	eq(T.anim_frame(24, 5.0, 5.0 + 2.4), 0, "animation: loops after its last frame")
+	eq(T.anim_frame(24, 5.0, 4.9), 23, "animation: a clock before the start still gives a valid frame")
 	x.queue_free()
 	suites_done += 1

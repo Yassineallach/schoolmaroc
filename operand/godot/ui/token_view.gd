@@ -16,6 +16,12 @@ signal dropped(token)
 
 static var reduced_motion := false
 
+## Frame animation runs on one shared real-time clock at a fixed rate, so every animated token
+## steps together and the frame never depends on how fast the screen redraws.
+const ANIMATION_FPS := 10.0
+const CHIP_FRAMES := 24         # the Challenge coin's rim: one dot spacing per loop
+const GLINT_FRAMES := 40        # the coin's glint loop: a sweep in the first 8 frames, then rest
+
 var kind := "relic"
 var title := ""             # cell: the digit; others: the name
 var glyph := ""             # centre symbol
@@ -31,6 +37,11 @@ var fly := Vector2.ZERO
 var juice := 0.0
 var juice_rot := 0.0
 var drag_off := Vector2.ZERO
+## Float: a slow sway and a drifting shadow, as if the token hovers over the table. The
+## phases come from the token's place on screen, so neighbours never sway in step.
+var float_motion := false
+var offset_seconds := 0.0       # animation start; frames count from here
+var _shadow := Vector2(3, 6)
 
 var _t := 0.0
 var _hover := false
@@ -41,9 +52,19 @@ var _press_pos := Vector2.ZERO
 
 func _ready() -> void:
 	_t = randf() * 20.0
+	offset_seconds = real_time()
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_entered.connect(func(): _hover = true)
 	mouse_exited.connect(func(): _hover = false)
+
+
+static func real_time() -> float:
+	return Time.get_ticks_msec() / 1000.0
+
+
+## Current frame of a looping animation of `frames` frames started at `start` seconds.
+static func anim_frame(frames: int, start: float, now: float) -> int:
+	return posmod(int(floor(ANIMATION_FPS * (now - start))), frames)
 
 
 func _process(delta: float) -> void:
@@ -94,6 +115,12 @@ func _draw() -> void:
 	var lift := Vector2(0, -10 if selected else (-3 if _hover else 0))
 	var bob := Vector2(0, sin(_t * 1.6) * 2.0 * motion) if kind in ["relic", "upgrade"] else Vector2.ZERO
 	var s := 1.0 + juice + (0.06 if _dragging else 0.0)
+	_shadow = Vector2(3, 6)
+	if float_motion and not reduced_motion and not _dragging:
+		var now := real_time()
+		var gp := global_position / 100.0
+		rot += 0.02 * sin(2.0 * now + gp.x)
+		_shadow = Vector2(3.0 * (0.7 + 0.2 * sin(0.666 * now + gp.x)) / 0.7, 6.0 * (1.0 + 0.3 * sin(0.666 * now + gp.y)))
 	draw_set_transform(size / 2.0 + base_off + fly + lift + bob + drag_off, rot, Vector2(s, s))
 	var r := Rect2(-size / 2.0, size)
 	match kind:
@@ -137,7 +164,7 @@ func _band_h(r: Rect2) -> float:
 
 func _draw_cell(r: Rect2) -> void:
 	var rad := int(r.size.x * 0.14)
-	draw_style_box(K.sb(Color(0, 0, 0, 0.3), rad, 0), Rect2(r.position + Vector2(3, 6), r.size))
+	draw_style_box(K.sb(Color(0, 0, 0, 0.3), rad, 0), Rect2(r.position + _shadow, r.size))
 	var body := K.sb(K.CARD_FACE, rad, 0)
 	body.border_width_bottom = int(r.size.y * 0.06)
 	body.border_color = Color("b9ad95")
@@ -183,7 +210,7 @@ func _draw_relic(r: Rect2) -> void:
 		return pts
 	var shadow: PackedVector2Array = hex.call(1.0)
 	for i in shadow.size():
-		shadow[i] += Vector2(3, 6)
+		shadow[i] += _shadow
 	draw_colored_polygon(shadow, Color(0, 0, 0, 0.32))
 	draw_colored_polygon(hex.call(1.0), accent.darkened(0.25))
 	draw_colored_polygon(hex.call(0.9), accent)
@@ -201,7 +228,7 @@ func _draw_upgrade(r: Rect2) -> void:
 	var bh := _band_h(r) + 4 if show_title and title != "" else 0.0
 	var rad: float = min(r.size.x, r.size.y - bh) * 0.4
 	var c := Vector2(0, -bh / 2.0)
-	draw_circle(c + Vector2(3, 6), rad, Color(0, 0, 0, 0.32))
+	draw_circle(c + _shadow, rad, Color(0, 0, 0, 0.32))
 	draw_circle(c, rad * 1.12, Color("1d2747"))
 	draw_circle(c, rad, accent)
 	draw_circle(c + Vector2(-rad * 0.3, -rad * 0.3), rad * 0.35, accent.lightened(0.35))
@@ -235,13 +262,28 @@ func _draw_rule(r: Rect2) -> void:
 ## Challenge coin in the Challenge's colour with a notched rim and a centre glyph.
 func _draw_chip(r: Rect2) -> void:
 	var rr: float = min(r.size.x, r.size.y) * 0.5
-	draw_circle(Vector2(4, 7), rr, Color(0, 0, 0, 0.32))
+	var now := offset_seconds if reduced_motion else real_time()
+	draw_circle(_shadow + Vector2(1, 1), rr, Color(0, 0, 0, 0.32))
 	draw_circle(Vector2.ZERO, rr, accent.darkened(0.3))
 	draw_circle(Vector2.ZERO, rr * 0.9, accent)
+	# The rim of dots turns in steps, one dot spacing per loop.
+	var step := TAU / 12.0 * anim_frame(CHIP_FRAMES, offset_seconds, now) / CHIP_FRAMES
 	for i in 12:
-		var a := TAU * i / 12.0 + _t * 0.3 * (0.0 if reduced_motion else 1.0)
+		var a := TAU * i / 12.0 + step
 		draw_circle(Vector2(cos(a), sin(a)) * rr * 0.78, rr * 0.07, accent.lightened(0.35))
 	draw_circle(Vector2.ZERO, rr * 0.58, accent.darkened(0.15))
+	# Every four seconds a glint crosses the face, corner to corner, in eight frames.
+	var g := anim_frame(GLINT_FRAMES, offset_seconds, now)
+	if g < 8 and not reduced_motion:
+		var along := Vector2(1, -1).normalized()
+		var across := Vector2(1, 1).normalized()
+		var at := lerpf(-rr, rr, (g + 0.5) / 8.0)
+		var k := -rr
+		while k <= rr:
+			var p := across * at + along * k
+			if p.length() < rr * 0.86:
+				draw_circle(p, rr * 0.09, Color(1, 1, 1, 0.28))
+			k += rr * 0.08
 	_fit_text(Vector2(0, -1), glyph, int(rr * 0.62), Color.WHITE, rr * 1.1)
 
 
