@@ -1057,21 +1057,19 @@ func _round(main: VBoxContainer) -> void:
 	mid.add_child(gv)
 	builder_node = gv
 	main.add_child(mid)
-	# Measure what sits above and below the grid once it is in the tree (theme applied), so
-	# the cells take exactly the height that is left.
-	var used := 0.0
+	# Measure what sits above the grid and beside it (the keypad column) once in the tree
+	# (theme applied), so the cells take exactly the space that is left.
+	var used_h := 0.0
 	for c in main.get_children():
 		if c != mid:
-			used += c.get_combined_minimum_size().y + main.get_theme_constant("separation")
-	var pad: Control = null
+			used_h += c.get_combined_minimum_size().y + main.get_theme_constant("separation")
+	var used_w := 20.0 + SIDE_W + root.get_theme_constant("separation")
 	if playing:
-		pad = _keypad()
-		gv.add_child(pad)
-		used += pad.get_combined_minimum_size().y + gv.get_theme_constant("separation")
-	var grid := _grid_view(get_viewport_rect().size.y - 20.0 - used)
-	gv.add_child(grid)
-	if pad:
-		gv.move_child(grid, 0)
+		var pad := _keypad()
+		mid.add_child(pad)
+		used_w += pad.get_combined_minimum_size().x + mid.get_theme_constant("separation")
+	var vs := get_viewport_rect().size
+	gv.add_child(_grid_view(vs.y - 20.0 - used_h, vs.x - used_w))
 
 
 ## When nothing is selected: the first open line, starting at its first empty cell.
@@ -1097,16 +1095,16 @@ func _select_line(i: int, cell := Vector2i(-1, -1)) -> void:
 			return
 
 
-## The grid, with cells sized to fit `height` (the space under the top row and above the
-## keypad bar, measured by _round) and the width beside the sidebar.
-func _grid_view(height: float) -> Control:
+## The grid, with cells sized to fit `height` × `width` (the space under the top row and
+## between the sidebar and the keypad column, measured by _round).
+func _grid_view(height: float, width: float) -> Control:
 	var run = Game.run
 	var g = run.grid
 	var cols: int = g.width + 1
 	var rows: int = g.height + 1
 	var frame_pad := 16.0       # the frame panel's margin, top and bottom
 	var avail_h := height - frame_pad
-	var avail_w := get_viewport_rect().size.x - 20.0 - SIDE_W - 10.0 - frame_pad
+	var avail_w := width - frame_pad
 	var cell := int(floor(minf(118.0, minf((avail_h - 5.0 * (rows - 1)) / rows, (avail_w - 5.0 * (cols - 1)) / cols))))
 	var gc := GridContainer.new()
 	gc.columns = cols
@@ -1256,37 +1254,49 @@ func _on_cell(c: Vector2i) -> void:
 
 # ── Entering digits and operators ───────────────────────────────────────────────
 
+## The controls, in a column right of the grid: digits 1–9 as a 3 × 3 pad, then erase and
+## Rewrite, then Submit. Rewrite and Submit stay in place (disabled) during scoring so the
+## column never changes size.
 func _keypad() -> Control:
 	var run = Game.run
-	var h := K.hbox(6)
-	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	var v := K.vbox(8)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	var pad := GridContainer.new()
+	pad.columns = 3
+	pad.add_theme_constant_override("h_separation", 6)
+	pad.add_theme_constant_override("v_separation", 6)
 	for d in range(1, 10):
-		var b := K.button(str(d), K.CARD_FACE, 36, Vector2(64, 76))
-		K.style_button(b, K.CARD_FACE, 36, K.ODD if d % 2 == 1 else K.EVEN)
+		var b := K.button(str(d), K.CARD_FACE, 38, Vector2(76, 76))
+		K.style_button(b, K.CARD_FACE, 38, K.ODD if d % 2 == 1 else K.EVEN)
 		b.disabled = not run.rules["digits"].has(d) or _used_in_lines(d)
 		b.set_meta("sfx", "")
 		b.pressed.connect(_write.bind(d))
-		h.add_child(b)
-	var clr := K.button("⌫", K.PANEL_INNER, 32, Vector2(80, 76))
+		pad.add_child(b)
+	v.add_child(pad)
+	var acting: bool = run.phase == "round" and not busy
+	var row := K.hbox(6)
+	var clr := K.button("⌫", K.PANEL_INNER, 32, Vector2(76, 70))
 	clr.set_meta("sfx", "")
+	clr.disabled = not acting
 	clr.pressed.connect(_erase)
-	h.add_child(clr)
-	if Game.run.phase == "round" and not busy:
-		h.add_child(K.spacer(8, 0))
-		var rw := K.button("Rewrite\n%d left" % run.rewrites_left, K.RED, 19, Vector2(116, 76))
-		rw.disabled = run.rewrites_left <= 0 or sel_line < 0
-		rw.set_meta("sfx", "")
-		rw.pressed.connect(_on_rewrite)
-		h.add_child(rw)
-		var pr := pv_cache
-		var ready: bool = pr.get("hit", false) and pr.get("ok", false) and pr.get("boss_error", "") == ""
-		var sb := K.button("Submit", K.BLUE, 30, Vector2(170, 76))
-		sb.one_press = true
-		sb.disabled = not ready or run.plays_left <= 0
-		sb.set_meta("sfx", "")
-		sb.pressed.connect(_on_submit)
-		h.add_child(sb)
-	return K.box(h, Color(0, 0, 0, 0.3), 6, 12)
+	row.add_child(clr)
+	var rw := K.button("Rewrite\n%d left" % run.rewrites_left, K.RED, 19, Vector2(0, 70))
+	rw.disabled = not acting or run.rewrites_left <= 0 or sel_line < 0
+	rw.set_meta("sfx", "")
+	rw.pressed.connect(_on_rewrite)
+	row.add_child(K.grow(rw))
+	v.add_child(row)
+	var pr := pv_cache
+	var ready: bool = pr.get("hit", false) and pr.get("ok", false) and pr.get("boss_error", "") == ""
+	var sb := K.button("Submit", K.BLUE, 30, Vector2(0, 84))
+	sb.one_press = true
+	sb.disabled = not acting or not ready or run.plays_left <= 0
+	sb.set_meta("sfx", "")
+	sb.pressed.connect(_on_submit)
+	v.add_child(sb)
+	var box := K.box(v, Color(0, 0, 0, 0.3), 6, 12)
+	box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return box
 
 
 ## True when the digit is already in a line through the selected cell (each digit once per line).
