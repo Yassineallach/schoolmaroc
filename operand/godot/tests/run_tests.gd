@@ -809,18 +809,22 @@ func test_sound() -> void:
 		snd.step(0.05)
 	is_true(snd.music["music_shop"]["level"] > 0.99 and snd.music["music_round"]["level"] < 0.01, "sound: crossfade completes in about two seconds")
 	snd.set_music("music_shop", 0.8)
-	for i in 40:
+	for i in 200:
 		snd.step(0.05)
 	is_true(absf(snd.music["music_shop"]["player"].pitch_scale - 0.8) < 0.01, "sound: music pitch bends")
 	# Ambient
 	snd.set_ambient("ambient_tension", 0.5)
-	for i in 40:
+	for i in 200:
 		snd.step(0.05)
 	is_true(absf(snd.ambient["ambient_tension"]["level"] - 0.5) < 0.01, "sound: ambient reaches its volume")
 	snd.set_ambient("ambient_tension", 0.0)
-	for i in 80:
+	for i in 200:
 		snd.step(0.05)
 	is_true(not snd.ambient["ambient_tension"]["player"].playing, "sound: silent ambient stops")
+	# Score swell: silent below the requirement, log rise, capped
+	eq(snd.score_intensity(500, 1000), 0.0, "sound: no swell below the requirement")
+	is_true(absf(snd.score_intensity(5005, 1000) - 0.1) < 0.001, "sound: swell 0.1 at five times the requirement")
+	eq(snd.score_intensity(1e12, 1000), 0.4, "sound: swell capped at 0.4")
 	# Spare players released
 	snd.stop_all()
 	snd.release_idle()

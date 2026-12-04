@@ -229,6 +229,15 @@ def make_sfx():
     write_wav("sfx_boss", boss, 0.85)
     # A powerful hand: a sparkle run
     write_wav("sfx_sparkle", seq([(i * 0.035, bell(hz(84 + k), 0.25) * (1 - i / 14)) for i, k in enumerate((0, 4, 7, 12, 7, 12, 16, 19, 16, 19, 24, 19, 24, 28))]), 0.55)
+    # Soft muted thud: a cash-out row landing, a refused tap
+    n = int(0.14 * SR)
+    thud = sweep(220, 110, 0.14) * env(n, 0.001, 0.05, r=0.05) + 0.3 * lowpass(noise(n), 700) * env(n, 0.001, 0.02)
+    write_wav("sfx_cancel", thud, 0.6)
+    # Kettle-drum hit: a new Ante or round count
+    n = int(0.9 * SR)
+    tim = sum(g * sweep(f * 1.04, f, 0.9) for f, g in ((98, 1.0), (98 * 1.5, 0.5), (98 * 1.98, 0.25))) * env(n, 0.002, 0.5, r=0.3)
+    tim += 0.3 * lowpass(noise(n), 400) * env(n, 0.001, 0.05)
+    write_wav("sfx_timpani", tim, 0.75)
 
 
 # ── Music ─────────────────────────────────────────────────────────────────────
@@ -359,6 +368,12 @@ def make_music():
     lfo = 0.5 + 0.5 * np.sin(2 * np.pi * t / (LOOP / SR) * 4)
     drone = (osc("saw", hz(33), t, -0.003) + osc("saw", hz(33), t, 0.003)) * 0.6 + 0.25 * osc("sine", hz(63), t) * lfo
     write_ogg("ambient_tension", lowpass(drone, 500, circular=True), 0.5)
+    # Ambient swell under a big line: a reedy sustained chord with slow tremolo (played under
+    # scoring, louder the closer one line comes to the requirement)
+    trem = 0.8 + 0.2 * np.sin(2 * np.pi * t * 5.0 / (LOOP / SR) * (LOOP / SR / 8))
+    chord = sum(osc("square", hz(n), t, d) * 0.5 + osc("saw", hz(n), t, -d) * 0.5
+                for n, d in ((45, 0.001), (52, -0.002), (57, 0.0015), (64, -0.001), (69, 0.002)))
+    write_ogg("ambient_organ", lowpass(chord * trem, 1100, circular=True), 0.5)
 
 
 if __name__ == "__main__":

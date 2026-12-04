@@ -11,6 +11,7 @@ extends Control
 
 const K = preload("res://ui/kit.gd")
 const Token = preload("res://ui/token_view.gd")
+const DragSlider = preload("res://ui/slider.gd")
 const Run = preload("res://core/run.gd")
 
 const OP_TEXT := {"+": "+", "-": "−", "*": "×", "/": "÷"}
@@ -51,6 +52,9 @@ var hand_title: Label
 var chips_lbl: Label
 var mult_lbl: Label
 var score_lbl: Label
+var counter_nodes := {}         # "plays" | "rewrites" | "money" | "ante" → the Label showing it
+var _seen := {}                 # last values shown, to announce changes
+var _seen_run = null
 
 
 func _ready() -> void:
@@ -130,6 +134,7 @@ func refresh() -> void:
 		if c.has_meta("tip"):
 			c.queue_free()
 	cell_nodes = {}
+	counter_nodes = {}
 	mod_nodes = []
 	cons_nodes = []
 	shop_nodes = []
@@ -180,7 +185,7 @@ func _after_layout() -> void:
 
 func _act(result: Dictionary) -> void:
 	if not result.get("ok", true):
-		Sound.play("error")
+		Sound.play("cancel")
 		toast(result.get("error", "not allowed"))
 		return
 	sel_card = ""
@@ -264,7 +269,7 @@ func _update_audio() -> void:
 			"shop":
 				track = "music_shop"
 			"lost":
-				pitch = 0.8
+				pitch = 0.5
 	Sound.set_music(track, pitch)
 	Sound.set_ambient("ambient_tension", tension, 1.0)
 	if phase == _audio_phase:
@@ -284,11 +289,6 @@ func _update_audio() -> void:
 			Sound.play("lose")
 		"won":
 			Sound.play("victory")
-
-
-## Pitch for the n-th scoring step: rises a semitone a step, capped at an octave.
-func _rise_pitch(n: int) -> float:
-	return pow(2.0, mini(n, 12) / 12.0)
 
 
 # ── FX ──────────────────────────────────────────────────────────────────────────
@@ -318,7 +318,8 @@ func _pop(c: Control, amount := 1.25) -> void:
 
 
 func _shake(strength := 8.0) -> void:
-	if Token.reduced_motion:
+	strength *= float(_setting("screenshake", 100)) / 100.0
+	if Token.reduced_motion or strength <= 0.0:
 		return
 	var tw := create_tween()
 	for i in 6:
@@ -336,6 +337,67 @@ func _rise(c: Control, delay := 0.0, dist := 700.0) -> void:
 	var tw := c.create_tween()
 	tw.tween_interval(delay)
 	tw.tween_property(c, "position", end, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+# ── Dev tools ───────────────────────────────────────────────────────────────────
+
+## Runs one player action by name, the way a tap would, so tests and debug sessions can script
+## a run: {"type": "select_line", "line": 3} · {"type": "write", "digit": 5} · "erase" ·
+## "submit" · "rewrite" · {"type": "start_blind"} · "cash_out" · {"type": "buy", "index": 0} ·
+## "reroll" · "leave_shop" · {"type": "sell", "index": 0} · {"type": "use", "index": 0}.
+## Returns the run's result ({"ok": false, "error": …} for an unknown or refused action).
+func do_action(a: Dictionary) -> Dictionary:
+	var run = Game.run
+	if run == null:
+		return {"ok": false, "error": "no run"}
+	var r := {"ok": true}
+	match a.get("type", ""):
+		"select_line":
+			_select_line(int(a["line"]))
+			refresh()
+			return r
+		"write":
+			_write(int(a["digit"]))
+			return r
+		"erase":
+			_erase()
+			return r
+		"submit":
+			await _on_submit()
+			return r
+		"rewrite":
+			_on_rewrite()
+			return r
+		"start_blind": r = run.start_blind()
+		"cash_out": r = run.cash_out()
+		"buy": r = run.buy(int(a["index"]))
+		"reroll": r = run.reroll()
+		"leave_shop": r = run.leave_shop()
+		"sell": r = run.sell_modifier(int(a["index"]))
+		"use": r = run.use_consumable(int(a["index"]))
+		_: return {"ok": false, "error": "unknown action %s" % a.get("type", "")}
+	if a["type"] == "start_blind":
+		_reset_round_ui()
+	_act(r)
+	return r
+
+
+## A message across the middle of the screen on a red band for a few seconds. Debug builds
+## only: release builds ignore it.
+func dev_print(text: String, hold := 5.7) -> void:
+	if not OS.is_debug_build():
+		return
+	var band := K.box(K.label(text, 30), K.RED, 10, 16)
+	band.set_meta("dev", true)
+	fx.add_child(band)
+	band.reset_size()
+	band.position = (get_viewport_rect().size - band.size) / 2.0
+	band.pivot_offset = band.size / 2.0
+	_pop(band, 1.3)
+	var tw := band.create_tween()
+	tw.tween_interval(hold)
+	tw.tween_property(band, "modulate:a", 0.0, 0.3)
+	tw.tween_callback(band.queue_free)
 
 
 # ── Main menu ───────────────────────────────────────────────────────────────────
@@ -507,15 +569,18 @@ func _sidebar() -> Control:
 	v.add_child(fill)
 	var in_round: bool = run.phase == "round" or (run.phase in ["lost"] and run.grid != null)
 	var r1 := K.hbox(6)
-	r1.add_child(_counter("Plays", str(run.plays_left) if in_round else str(run.params["plays"]), K.BLUE))
-	r1.add_child(_counter("Rewrites", str(run.rewrites_left) if in_round else str(run.params["rewrites"]), K.RED))
+	r1.add_child(_counter("Plays", str(run.plays_left) if in_round else str(run.params["plays"]), K.BLUE, "plays"))
+	r1.add_child(_counter("Rewrites", str(run.rewrites_left) if in_round else str(run.params["rewrites"]), K.RED, "rewrites"))
 	# Lines left in this Ante's grid: they carry over to the next Challenge.
 	var grid_left: String = str(run.open_lines().size()) if run.grid != null and run.grid_ante == run.ante else "new"
 	r1.add_child(_counter("Grid lines", grid_left, K.ORANGE))
 	v.add_child(r1)
 	var r2 := K.hbox(8)
-	r2.add_child(K.grow(K.label("Ante %d/%d" % [run.ante, run.WIN_ANTE], 26)))
+	var ante_lbl := K.label("Ante %d/%d" % [run.ante, run.WIN_ANTE], 26)
+	counter_nodes["ante"] = ante_lbl
+	r2.add_child(K.grow(ante_lbl))
 	var money := K.label("$%d" % run.money, 40, K.GOLD)
+	counter_nodes["money"] = money
 	money.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	r2.add_child(money)
 	v.add_child(K.box(r2, K.PANEL, 6, 12))
@@ -527,7 +592,44 @@ func _sidebar() -> Control:
 	opts.pressed.connect(func(): if not busy: _open_options())
 	r3.add_child(K.grow(opts))
 	v.add_child(r3)
+	_counter_alerts.call_deferred()
 	return side
+
+
+## Announces counter changes the way a scoreboard would: a "+N" / "−N" badge over the number
+## and a sound (Plays and Rewrites click like chips, money clinks, a new Ante beats a drum).
+func _counter_alerts() -> void:
+	var run = Game.run
+	if run == null:
+		return
+	var now := {"money": run.money, "ante": run.ante}
+	if run.phase == "round":
+		now["plays"] = run.plays_left
+		now["rewrites"] = run.rewrites_left
+	var fresh: bool = _seen_run != run
+	_seen_run = run
+	var old := _seen
+	_seen = now
+	if fresh:
+		return
+	await get_tree().process_frame
+	for key in now:
+		if not old.has(key) or old[key] == now[key] or not counter_nodes.has(key):
+			continue
+		var node: Control = counter_nodes[key]
+		if not is_instance_valid(node):
+			continue
+		var delta: int = now[key] - old[key]
+		var col: Color = (K.GOLD if key == "money" else K.GREEN) if delta > 0 else K.RED
+		var text := ("+" if delta > 0 else "−") + ("$" if key == "money" else "") + str(absi(delta))
+		popup(text, col, node.get_global_rect().get_center(), 26)
+		_pop(node, 1.3)
+		match key:
+			"money": Sound.play("coin")
+			"ante":
+				Sound.play("select", 0.685, 0.2)
+				Sound.play("timpani", 0.8)
+			_: Sound.play("chip")
 
 
 func _blind_box() -> Control:
@@ -631,10 +733,12 @@ func _line_info() -> Control:
 	return K.box(v, K.PANEL, 6, 10)
 
 
-func _counter(title: String, value: String, color: Color) -> Control:
+func _counter(title: String, value: String, color: Color, key := "") -> Control:
 	var v := K.vbox(0)
 	v.add_child(K.center(K.label(title, 16)))
 	var val := K.label(value, 30, color)
+	if key != "":
+		counter_nodes[key] = val
 	val.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(K.box(val, K.PANEL_DARK, 0, 8))
 	return K.grow(K.box(v, K.PANEL, 4, 10))
@@ -651,7 +755,7 @@ func _animate_score() -> void:
 		tw.tween_method(func(v: float):
 			shown_score = v
 			if is_instance_valid(score_lbl):
-				score_lbl.text = K.num(v), shown_score, target, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+				score_lbl.text = K.num(v), shown_score, target, 0.5)
 
 
 # ── Top row: Relics, Upgrades and Tools ─────────────────────────────────────────
@@ -1079,7 +1183,7 @@ func _on_cell(c: Vector2i) -> void:
 	var g = Game.run.grid
 	var open: Array = g.lines_at(c).filter(func(i): return g.is_open(i))
 	if open.is_empty():
-		Sound.play("error")
+		Sound.play("cancel")
 		toast("Both lines through this cell are solved")
 		return
 	Sound.play("select", randf_range(0.96, 1.04), 0.7)
@@ -1145,7 +1249,7 @@ func _write(d: int) -> void:
 	var run = Game.run
 	var r: Dictionary = run.set_digit(sel_cell, d)
 	if not r["ok"]:
-		Sound.play("error")
+		Sound.play("cancel")
 		toast(r["error"])
 		return
 	Sound.play("tile", 0.8 + 0.05 * d)
@@ -1255,7 +1359,7 @@ func _on_submit() -> void:
 	var line_cells: Array = run.grid.lines[sel_line]["cells"]
 	var r: Dictionary = run.submit(sel_line)
 	if not r.get("ok", false):
-		Sound.play("error")
+		Sound.play("cancel")
 		toast(r.get("error", "not allowed"))
 		return
 	busy = true
@@ -1289,34 +1393,36 @@ func _node_for(e: Dictionary, line_cells: Array, held_cells: Array) -> Control:
 func _playback(r: Dictionary, line_cells: Array, held_cells: Array) -> void:
 	var chips := 0.0
 	var mult := 0.0
-	var hits := 0                   # each scoring step rings a little higher
+	var req := float(Game.run.requirement)
+	# Pitch of the scoring sounds: 0.8 + 0.2 × percent, percent starting at 0.3 and
+	# rising 0.08 a step, so a long chain climbs gently rather than leaping.
+	var percent := 0.3
 	hand_title.text = "%s + %s" % [_hand_name("patterns", r["pattern"]), _hand_name("forms", r["form"])]
 	_pop(hand_title)
 	_hand_fx(r)
-	await get_tree().create_timer(_step(0.6 + 0.3 * _tier(r))).timeout
+	await get_tree().create_timer(_step(0.4 + 0.3 * _tier(r))).timeout
 	for e in r["events"]:
 		if e.get("source", "") == "base":
 			chips = e["chips"]
 			mult = e["mult"]
-			chips_lbl.text = K.num(chips)
-			mult_lbl.text = K.num(mult)
+			_set_hand_numbers(chips, mult, req)
 			_pop(chips_lbl)
 			_pop(mult_lbl)
-			Sound.play("chip", 0.8)
-			await get_tree().create_timer(_step(0.45)).timeout
+			Sound.play("chip", 0.8 + percent * 0.2)
+			await get_tree().create_timer(_step(0.75)).timeout
 			continue
 		if e.has("chips_to"):
 			# Boss or Rule Variant adjusts the totals (Halving, Equilibrium …)
 			chips = e["chips_to"]
 			mult = e["mult_to"]
-			chips_lbl.text = K.num(chips)
-			mult_lbl.text = K.num(mult)
+			_set_hand_numbers(chips, mult, req)
 			_pop(chips_lbl, 1.3)
 			_pop(mult_lbl, 1.3)
-			Sound.play("mult", 0.7)
+			Sound.play("mult", 0.8 + percent * 0.2)
 			var kind := "bosses" if e["source"].begins_with("boss:") else "bags"
 			popup(Game.run_entry(kind, e["source"].split(":")[1]).get("name", ""), K.PURPLE, chips_lbl.get_global_rect().get_center() + Vector2(50, -40), 20)
-			await get_tree().create_timer(_step(0.5)).timeout
+			percent += 0.08
+			await get_tree().create_timer(_step(0.81)).timeout
 			continue
 		var n := _node_for(e, line_cells, held_cells)
 		var at := Vector2(SIDE_W + 420, 330)
@@ -1327,43 +1433,54 @@ func _playback(r: Dictionary, line_cells: Array, held_cells: Array) -> void:
 				(n as Token).juice_up()
 			else:
 				_pop(n, 1.18)
+		var pitch := 0.8 + percent * 0.2
+		var wait := 0.81
 		if e.has("chips"):
 			chips += e["chips"]
-			chips_lbl.text = K.num(chips)
 			_pop(chips_lbl)
 			popup("+%d" % e["chips"], K.BLUE, at)
-			Sound.play("chip", _rise_pitch(hits))
+			Sound.play("chip", pitch)
+			wait = 0.75
 		if e.has("mult"):
 			mult += e["mult"]
-			mult_lbl.text = K.num(mult)
 			_pop(mult_lbl)
 			popup("+%d Mult" % e["mult"], K.RED, at + Vector2(0, -36 if e.has("chips") else 0))
-			Sound.play("mult", _rise_pitch(hits))
+			Sound.play("mult", pitch)
 		if e.has("dollars"):
 			popup("+$%d" % e["dollars"], K.GOLD, at + Vector2(0, 36))
-			Sound.play("coin", randf_range(0.97, 1.03))
+			Sound.play("coin", pitch)
 		if e.has("x_mult"):
 			mult *= e["x_mult"]
-			mult_lbl.text = K.num(mult)
 			_pop(mult_lbl, 1.4)
 			popup("×%s Mult" % str(e["x_mult"]), K.RED, at)
-			Sound.play("xmult", _rise_pitch(hits))
-		hits += 1
-		await get_tree().create_timer(_step()).timeout
+			Sound.play("xmult", pitch, 0.7)
+		_set_hand_numbers(chips, mult, req)
+		percent += 0.08
+		await get_tree().create_timer(_step(wait)).timeout
 	chips_lbl.text = K.num(r["chips"])
 	mult_lbl.text = K.num(r["mult"])
-	# Total, then it runs into the round score
+	# The total shows, then after a beat it runs into the round score.
+	await get_tree().create_timer(_step(0.4)).timeout
 	hand_title.text = K.num(r["score"])
 	hand_title.add_theme_font_size_override("font_size", 30)
 	_pop(hand_title, 1.5)
-	Sound.play("score")
+	Sound.play("click", 0.9, 0.6)
 	if r["score"] >= Game.run.requirement / 2:
 		_shake(6.0)
-	await get_tree().create_timer(_step(0.9)).timeout
+	await get_tree().create_timer(_step(0.8)).timeout
+	Sound.play("score")
+	Sound.set_ambient("ambient_organ", 0.0)
 	if r.has("rewritten"):
 		toast("The Eraser rewrote %d targets" % r["rewritten"].size())
 	if r.has("level_down"):
 		toast("%s lost a level" % _hand_name("patterns", r["level_down"]))
+
+
+## Updates the Chips and Mult boxes and the score swell under them.
+func _set_hand_numbers(chips: float, mult: float, req: float) -> void:
+	chips_lbl.text = K.num(chips)
+	mult_lbl.text = K.num(mult)
+	Sound.set_ambient("ambient_organ", Sound.score_intensity(chips * mult, req) * (Sound.volume("music") + 100.0) / 200.0, 0.7)
 
 
 # ── Hand detection card ─────────────────────────────────────────────────────────
@@ -1449,11 +1566,13 @@ func _cash_out(main: VBoxContainer, entering: bool) -> void:
 	p.custom_minimum_size = Vector2(640, 0)
 	var v := K.vbox(8)
 	p.add_child(v)
-	var cash := K.button("Cash Out: $%d" % run.last_cash_out["total"], K.ORANGE, 36, Vector2(0, 80))
+	var total: int = run.last_cash_out["total"]
+	var cash := K.button("Cash Out: $%d" % total, K.ORANGE, 36, Vector2(0, 80))
 	cash.set_meta("sfx", "coin")
 	cash.pressed.connect(func(): _act(run.cash_out()))
 	v.add_child(cash)
 	var rows: Array = run.last_cash_out["rows"]
+	var dollar_labels := []
 	for k in rows.size():
 		var row: Dictionary = rows[k]
 		var h := K.hbox(10)
@@ -1465,26 +1584,83 @@ func _cash_out(main: VBoxContainer, entering: bool) -> void:
 			h.add_child(K.grow(lv))
 		else:
 			h.add_child(K.grow(K.label(row["label"], 24)))
-		var d := K.label("$".repeat(min(row["dollars"], 12)) + ("" if row["dollars"] <= 12 else " ($%d)" % row["dollars"]), 30, K.GOLD)
+		var d := K.label(_dollar_text(row["dollars"], row["dollars"]), 30 if row["dollars"] <= 9 else 22, K.GOLD)
 		h.add_child(d)
+		dollar_labels.append(d)
 		var rb := K.box(h, K.PANEL, 8, 10)
 		v.add_child(rb)
 		if k == 0:
 			var dots := K.label("· · · · · · · · · · · · · · · · · · · · · · · ·", 16, K.GREY)
 			dots.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			v.add_child(dots)
+			if entering:
+				dots.modulate.a = 0.0
+				dots.set_meta("reveal", true)
 		if entering:
 			rb.modulate.a = 0.0
-			var tw := rb.create_tween()
-			tw.tween_interval(0.35 + k * 0.35)
-			tw.tween_property(rb, "modulate:a", 1.0, 0.15)
-			tw.tween_callback(func():
-				_pop(d, 1.4)
-				Sound.play("coin", 1.0 + 0.06 * k))
+			d.text = ""
 	holder.add_child(p)
 	main.add_child(holder)
 	if entering:
+		cash.modulate.a = 0.0
+		cash.disabled = true
 		_rise(p, 0.0, 600)
+		_reveal_cash_out(v, rows, dollar_labels, cash, total)
+
+
+## "$$$" for a row: one symbol per dollar up to 12, then the amount in brackets.
+func _dollar_text(shown: int, dollars: int) -> String:
+	return "$".repeat(mini(shown, 12)) + ("" if dollars <= 12 or shown < dollars else " ($%d)" % dollars)
+
+
+## Rows land one by one, each a little higher in pitch (0.95, then +0.06 a row); a row's
+## dollars tick in one at a time with a coin sound (faster when there are many, a single
+## clink above 60), then the Cash Out button arrives.
+func _reveal_cash_out(v: VBoxContainer, rows: Array, labels: Array, cash: Button, total: int) -> void:
+	var pitch := 0.95
+	var boxes := v.get_children().filter(func(c): return c != cash and not c.has_meta("reveal"))
+	await get_tree().create_timer(_step(0.45)).timeout
+	for k in rows.size():
+		if not is_instance_valid(cash):
+			return
+		if k == 1:
+			for c in v.get_children():
+				if c.has_meta("reveal"):
+					c.create_tween().tween_property(c, "modulate:a", 1.0, 0.2)
+			await get_tree().create_timer(_step(0.6)).timeout
+		await get_tree().create_timer(_step(0.4)).timeout
+		if not is_instance_valid(cash) or not is_instance_valid(boxes[k]):
+			return
+		var rb: Control = boxes[k]
+		rb.modulate.a = 1.0
+		_pop(rb, 1.06)
+		Sound.play("cancel", pitch)
+		Sound.play("select", 1.5 * pitch, 0.2)
+		var dollars: int = rows[k]["dollars"]
+		var lbl: Label = labels[k]
+		if dollars > 60:
+			await get_tree().create_timer(_step(0.38)).timeout
+			if not is_instance_valid(lbl):
+				return
+			lbl.text = "$%d" % dollars
+			Sound.play("coin", randf_range(0.9, 1.1), 0.7)
+			Sound.play("coin", 1.3, 0.8)
+		else:
+			var gap := 0.18 - (0.13 if dollars > 20 else (0.1 if dollars > 9 else 0.0))
+			for i in dollars:
+				await get_tree().create_timer(_step(gap)).timeout
+				if not is_instance_valid(lbl):
+					return
+				lbl.text = _dollar_text(i + 1, dollars)
+				Sound.play("coin", randf_range(0.9, 1.1), 0.7 - (0.2 if dollars > 20 else 0.0))
+		pitch += 0.06
+	await get_tree().create_timer(_step(0.9)).timeout
+	if not is_instance_valid(cash):
+		return
+	cash.disabled = false
+	cash.create_tween().tween_property(cash, "modulate:a", 1.0, 0.15)
+	_pop(cash, 1.15)
+	Sound.play("coin", pitch, 1.0)
 
 
 func _shop(main: VBoxContainer, entering: bool) -> void:
@@ -1698,60 +1874,88 @@ func _open_settings(tab := 0) -> void:
 		return
 	var v := _overlay_box("Settings", 620, ["Game", "Audio"], 0, _open_settings)
 	var speeds := [0.5, 1.0, 2.0, 4.0]
-	var cur: float = _setting("speed", 1.0)
-	v.add_child(K.center(K.label("Game speed", 24)))
-	var row := K.hbox(10)
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	for sp in speeds:
-		var b := K.button(("%s×" % str(sp)).replace(".0×", "×"), K.RED if is_equal_approx(sp, cur) else K.PANEL_INNER, 24, Vector2(104, 56))
-		b.pressed.connect(func():
-			_set_setting("speed", sp)
-			_open_settings())
-		row.add_child(b)
-	v.add_child(row)
-	var rm: bool = _setting("reduced_motion", false)
-	v.add_child(K.center(K.label("Reduced motion", 24)))
-	var tg := K.button("On" if rm else "Off", K.GREEN if rm else K.PANEL_INNER, 24, Vector2(160, 56))
-	tg.pressed.connect(func():
-		_set_setting("reduced_motion", not rm)
-		Token.reduced_motion = not rm
-		_open_settings())
-	v.add_child(K.center(tg))
+	var cur := speeds.find(float(_setting("speed", 1.0)))
+	v.add_child(_cycle_row("Game speed", speeds.map(func(x): return ("%s×" % str(x)).replace(".0×", "×")), maxi(cur, 0), func(i: int):
+		_set_setting("speed", speeds[i])
+		_open_settings()))
+	v.add_child(_slider_row("Screen shake", int(_setting("screenshake", 100)), K.RED, Callable(), func(x: int):
+		_set_setting("screenshake", x)
+		_shake(8.0)))
+	v.add_child(_toggle_row("Reduced motion", _setting("reduced_motion", false), func(on: bool):
+		_set_setting("reduced_motion", on)
+		Token.reduced_motion = on))
 	var back := K.button("Back", K.ORANGE, 26, Vector2(0, 58))
 	back.pressed.connect(_open_options)
 	v.add_child(back)
 
 
-## Master, music and effects volume in steps of 10 (saved in the profile).
+## Main, music and effects volume as sliders: the sound follows the finger, the value is
+## saved when it lifts.
 func _open_audio_settings() -> void:
 	var v := _overlay_box("Settings", 620, ["Game", "Audio"], 1, _open_settings)
-	for row in [["master", "Main volume"], ["music", "Music"], ["sfx", "Sound effects"]]:
+	for row in [["master", "Main volume"], ["music", "Music volume"], ["sfx", "Sound effects volume"]]:
 		var key: String = row[0]
-		var cur := int(Sound.volume(key))
-		var h := K.hbox(10)
-		h.add_child(K.grow(K.label(row[1], 24)))
-		var minus := K.button("−", K.PANEL_INNER, 28, Vector2(64, 56))
-		minus.disabled = cur <= 0
-		minus.pressed.connect(_change_volume.bind(key, -10))
-		h.add_child(minus)
-		var val := K.label("%d%%" % cur, 24, K.GOLD)
-		val.custom_minimum_size = Vector2(90, 0)
-		val.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		h.add_child(val)
-		var plus := K.button("+", K.PANEL_INNER, 28, Vector2(64, 56))
-		plus.disabled = cur >= 100
-		plus.pressed.connect(_change_volume.bind(key, 10))
-		h.add_child(plus)
-		v.add_child(K.box(h, K.PANEL_DARK, 6, 12))
+		v.add_child(_slider_row(row[1], int(Sound.volume(key)), K.RED,
+			func(x: int): Sound.set_volume(key, x),
+			func(x: int):
+				_set_setting("vol_" + key, x)
+				Sound.play("chip", 1.0, 0.6)))
 	var back := K.button("Back", K.ORANGE, 26, Vector2(0, 58))
 	back.pressed.connect(_open_options)
 	v.add_child(back)
 
 
-func _change_volume(key: String, delta: int) -> void:
-	_set_setting("vol_" + key, clampi(int(Sound.volume(key)) + delta, 0, 100))
-	Sound.read_settings()
-	_open_audio_settings()
+## A labelled 0–100 slider. on_change runs while dragging, on_release when the finger lifts.
+func _slider_row(label: String, value: int, col: Color, on_change: Callable, on_release: Callable) -> Control:
+	var v := K.vbox(4)
+	v.add_child(K.center(K.label(label, 22)))
+	var sl := DragSlider.new()
+	sl.value = value
+	sl.colour = col
+	if on_change.is_valid():
+		sl.changed.connect(on_change)
+	if on_release.is_valid():
+		sl.released.connect(on_release)
+	v.add_child(K.center(sl))
+	return v
+
+
+## Label on the left, a square check box on the right; tapping flips it.
+func _toggle_row(label: String, on: bool, on_flip: Callable) -> Control:
+	var h := K.hbox(14)
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_child(K.label(label, 22))
+	var b := K.button("✓" if on else "", K.RED if on else Color(0, 0, 0, 0.55), 30, Vector2(56, 56))
+	K.use_op_font(b)
+	var state := [on]
+	b.pressed.connect(func():
+		state[0] = not state[0]
+		b.text = "✓" if state[0] else ""
+		K.style_button(b, K.RED if state[0] else Color(0, 0, 0, 0.55), 30)
+		on_flip.call(state[0]))
+	h.add_child(b)
+	return h
+
+
+## Label above, then ‹ value › arrows that step through the options (wrapping round).
+func _cycle_row(label: String, options: Array, current: int, on_pick: Callable) -> Control:
+	var v := K.vbox(4)
+	v.add_child(K.center(K.label(label, 22)))
+	var h := K.hbox(8)
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	var left := K.button("‹", K.RED, 34, Vector2(60, 56))
+	left.pressed.connect(func(): on_pick.call((current - 1 + options.size()) % options.size()))
+	h.add_child(left)
+	var val := K.label(str(options[current]), 26)
+	val.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	val.custom_minimum_size = Vector2(200, 0)
+	var box := K.box(val, Color(0, 0, 0, 0.55), 8, 10)
+	h.add_child(box)
+	var right := K.button("›", K.RED, 34, Vector2(60, 56))
+	right.pressed.connect(func(): on_pick.call((current + 1) % options.size()))
+	h.add_child(right)
+	v.add_child(h)
+	return v
 
 
 func _open_stats() -> void:

@@ -13,7 +13,9 @@ extends Node
 
 const DIR := "res://sounds/"
 const MAX_VOICES := 6
-const FADE_RATE := 3.0          # per second, like a one-pole filter toward the target
+const FADE_RATE := 3.0          # music crossfade, per second (one-pole filter toward the target)
+const PITCH_RATE := 1.0         # music pitch bends more slowly (a lost run drags the music down)
+const AMBIENT_RATE := 1.0       # ambient loops swell and settle slowly
 const MUSIC_BASE_VOLUME := 0.6
 const RELEASE_AFTER := 4.0      # seconds between releases of spare players
 
@@ -59,6 +61,12 @@ func read_settings() -> void:
 	var st: Dictionary = game.profile.get("settings", {}) if game else {}
 	for k in _volumes:
 		_volumes[k] = float(st.get("vol_" + k, 100 if k != "music" else 70))
+
+
+## Sets a volume (0–100) for this session only; the settings screen saves it on release.
+func set_volume(kind: String, v: float) -> void:
+	if _volumes.has(kind):
+		_volumes[kind] = clampf(v, 0.0, 100.0)
 
 
 func volume(kind: String) -> float:
@@ -169,7 +177,8 @@ func _process(dt: float) -> void:
 ## One update: crossfade music and ambient toward their targets, release spare players.
 func step(dt: float) -> void:
 	var k := clampf(dt * FADE_RATE, 0.0, 1.0)
-	_pitch_now = lerpf(_pitch_now, music_pitch, k)
+	_pitch_now = lerpf(_pitch_now, music_pitch, clampf(dt * PITCH_RATE, 0.0, 1.0))
+	var ka := clampf(dt * AMBIENT_RATE, 0.0, 1.0)
 	for code in music:
 		var m: Dictionary = music[code]
 		var target := 1.0 if code == desired_track else 0.0
@@ -179,7 +188,7 @@ func step(dt: float) -> void:
 		p.pitch_scale = maxf(_pitch_now, 0.1)
 	for code in ambient:
 		var a: Dictionary = ambient[code]
-		a["level"] = lerpf(a["level"], a["vol"], k)
+		a["level"] = lerpf(a["level"], a["vol"], ka)
 		var p: AudioStreamPlayer = a["player"]
 		var gain := sfx_gain(a["level"])
 		if gain < 0.001:
@@ -217,3 +226,11 @@ func _notification(what: int) -> void:
 	elif what == NOTIFICATION_APPLICATION_RESUMED:
 		for p in get_children():
 			p.stream_paused = false
+
+
+## How loud the score swell is for a line worth `earned` against a requirement: silent until
+## the line alone beats the requirement, then rising with the logarithm (base 5), capped at 0.4.
+static func score_intensity(earned: float, required: float) -> float:
+	if required <= 0.0 or earned <= 0.0:
+		return 0.0
+	return clampf(0.1 * log(earned / (required + 1.0)) / log(5.0), 0.0, 0.4)
