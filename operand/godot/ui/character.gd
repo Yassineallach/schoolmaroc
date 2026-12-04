@@ -94,6 +94,18 @@ func _materialize() -> void:
 	tc.tween_property(token, "modulate", Color.WHITE, 0.12)
 	tc.tween_property(token, "modulate", K.RED.lightened(0.3), 0.12)
 	tc.tween_property(token, "modulate", Color.WHITE, 0.2)
+	# The tile also burns into being from the middle outward (the dissolve run backwards).
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://ui/fx/dissolve.gdshader")
+	m.set_shader_parameter("size", token.size)
+	m.set_shader_parameter("origin", token.size / 2.0)
+	m.set_shader_parameter("rim", Color(0.75, 0.9, 1.0))
+	m.set_shader_parameter("scorch", K.BLUE)
+	m.set_shader_parameter("progress", 1.0)
+	token.material = m
+	var td := create_tween()
+	td.tween_method(func(v: float): m.set_shader_parameter("progress", v), 1.0, 0.0, 0.55)
+	td.tween_callback(func(): token.material = null)
 	if is_inside_tree() and get_node_or_null("/root/Sound"):
 		get_node("/root/Sound").play("select", 1.2, 0.5)
 

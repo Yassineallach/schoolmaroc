@@ -76,8 +76,17 @@ func _ready() -> void:
 	await _shot("4_line_miss")
 	ui.sel_cell = cells[-1]
 	ui._write(right)
+	# Give three line cells a finish each, so the finish shimmer shows.
+	var fin := ["etched", "prismatic", "fractal"]
+	for k in mini(3, cells.size()):
+		var sp: Dictionary = run.grid.specials.get(cells[k], {}).duplicate()
+		sp["finish"] = fin[k]
+		run.grid.specials[cells[k]] = sp
 	ui.refresh()
 	await _shot("4_line_ready")
+	ui._set_flame(0.8)
+	await _shot("4a_flame")
+	ui._set_flame(0.0)
 	ui._on_submit()
 	await get_tree().create_timer(0.9).timeout
 	await _shot("4b_scoring")
@@ -161,6 +170,15 @@ func _extra_screens() -> void:
 	await _shot("11a2_last_tool_tip")
 	ui._toggle_card("mod:0")
 	await _shot("11a3_first_relic_tip")
+	# A Relic burning away (as when sold), slowed so the shot catches three stages
+	ui._toggle_card("mod:0")
+	await get_tree().process_frame   # let the rebuilt row lay out before copying its Relics
+	await get_tree().process_frame
+	for k in 3:
+		ui._dissolve_ghost(ui.mod_nodes[k], Color(1.0, 0.85, 0.45), Color(0.95, 0.35, 0.3), 1.6 + k * 0.6)
+		ui.mod_nodes[k].modulate.a = 0.0   # in play the sold Relic is gone; only the ghost shows
+	await _shot("11a4_dissolve")
+	ui.refresh()
 	ui._toggle_card("mod:4")
 	await _shot("11b_last_relic_tip")
 	ui._toggle_card("mod:4")

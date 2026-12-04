@@ -13,6 +13,11 @@ const K = preload("res://ui/kit.gd")
 const Token = preload("res://ui/token_view.gd")
 const DragSlider = preload("res://ui/slider.gd")
 const Character = preload("res://ui/character.gd")
+const FINISH_SHADER = preload("res://ui/fx/finish.gdshader")
+const DISSOLVE_SHADER = preload("res://ui/fx/dissolve.gdshader")
+const FLAME_SHADER = preload("res://ui/fx/flame.gdshader")
+const SCREEN_SHADER = preload("res://ui/fx/screen.gdshader")
+const FINISH_MODE := {"etched": 0, "prismatic": 1, "fractal": 2}
 const Run = preload("res://core/run.gd")
 
 const OP_TEXT := {"+": "+", "-": "−", "*": "×", "/": "÷"}
@@ -44,6 +49,8 @@ var root: HBoxContainer
 var fx: Control
 var overlay: Control = null
 var toast_label: Label
+var screen_fx: ColorRect          # whole-screen scanlines / vignette (Settings → Game)
+var flame: ColorRect = null       # flames behind Chips × Mult while a line beats the requirement
 
 # Round UI state (digits and operators live in the run and are saved; this is only the cursor)
 var sel_line := -1
@@ -108,6 +115,17 @@ func _ready() -> void:
 	toast_label.add_theme_constant_override("outline_size", 10)
 	toast_label.modulate.a = 0.0
 	add_child(toast_label)
+	var top := CanvasLayer.new()
+	top.layer = 50
+	add_child(top)
+	screen_fx = ColorRect.new()
+	screen_fx.set_anchors_preset(Control.PRESET_FULL_RECT)
+	screen_fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	screen_fx.material = ShaderMaterial.new()
+	screen_fx.material.shader = SCREEN_SHADER
+	screen_fx.set_meta("layout_ignore", true)
+	top.add_child(screen_fx)
+	_apply_screen_fx()
 	refresh()
 
 
@@ -133,6 +151,53 @@ func _notification(what: int) -> void:
 
 
 # ── Settings ────────────────────────────────────────────────────────────────────
+
+## Strength of the whole-screen effect from the settings (0 hides it, saving a full-screen pass).
+func _apply_screen_fx() -> void:
+	var a := float(_setting("screen_fx", 30)) / 100.0
+	screen_fx.visible = a > 0.0
+	(screen_fx.material as ShaderMaterial).set_shader_parameter("amount", a)
+
+
+## A finish's shimmer on a cell or Relic (anything drawn by the node itself).
+func _finish_material(finish: String, size: Vector2, seed: float) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = FINISH_SHADER
+	m.set_shader_parameter("mode", FINISH_MODE.get(finish, 0))
+	m.set_shader_parameter("size", size)
+	m.set_shader_parameter("seed", seed)
+	return m
+
+
+## Burns a copy of a token away where it stood (a Tool used, a Relic sold).
+func _dissolve_ghost(src: Control, rim := Color(1.0, 0.85, 0.45), scorch := Color(0.95, 0.35, 0.3), seconds := 0.9) -> void:
+	if src == null or not is_instance_valid(src) or not (src is Token):
+		return
+	var t := src as Token
+	var g := Token.new()
+	g.kind = t.kind
+	g.title = t.title
+	g.glyph = t.glyph
+	g.accent = t.accent
+	g.tile = t.tile
+	g.show_title = t.show_title
+	g.size = t.size
+	g.position = t.global_position
+	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	g.set_meta("layout_ignore", true)
+	var m := ShaderMaterial.new()
+	m.shader = DISSOLVE_SHADER
+	m.set_shader_parameter("size", t.size)
+	m.set_shader_parameter("origin", t.size / 2.0)
+	m.set_shader_parameter("rim", rim)
+	m.set_shader_parameter("scorch", scorch)
+	m.set_shader_parameter("seed", randf())
+	g.material = m
+	fx.add_child(g)
+	var tw := g.create_tween()
+	tw.tween_method(func(v: float): m.set_shader_parameter("progress", v), 0.0, 1.0, seconds)
+	tw.tween_callback(g.queue_free)
+
 
 func _setting(key: String, default):
 	return Game.profile.get("settings", {}).get(key, default)
@@ -764,7 +829,24 @@ func _hand_box() -> Control:
 	mult_lbl = _fitting(K.label(K.num(mult), 38), 110)
 	h.add_child(K.grow(K.box(mult_lbl, K.RED, 4, 10)))
 	v.add_child(h)
-	return K.box(v, K.PANEL, 6, 10)
+	var box := K.box(v, K.PANEL, 6, 10)
+	# Flames rise behind the box (drawn behind it, reaching above it) while the line's score
+	# beats the requirement; hidden otherwise so it costs nothing.
+	flame = ColorRect.new()
+	flame.material = ShaderMaterial.new()
+	flame.material.shader = FLAME_SHADER
+	flame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flame.set_meta("layout_ignore", true)
+	flame.visible = false
+	# The box lays out its children, so the flame sits in a plain holder that the box fills
+	# and draws behind it; inside the holder the flame is free to reach above the box.
+	var holder := Control.new()
+	holder.show_behind_parent = true
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.set_meta("layout_ignore", true)
+	holder.add_child(flame)
+	box.add_child(holder)
+	return box
 
 
 ## The selected line in the sidebar: its target, the expression with the operators the game
@@ -835,6 +917,9 @@ func _top_row() -> Control:
 	for i in run.modifiers.size():
 		var m = run.modifiers[i]
 		var c := _relic_token(m.id, m.data, TOKEN)
+		if m.state.get("finish", "") != "":
+			c.material = _finish_material(m.state["finish"], TOKEN, float(i * 5))
+			c.material.set_shader_parameter("origin", TOKEN / 2.0)
 		c.selected = sel_card == "mod:%d" % i
 		c.draggable = true
 		c.tapped.connect(func(_c): _toggle_card("mod:%d" % i))
@@ -918,9 +1003,11 @@ func _on_mod_dropped(card: Token, i: int) -> void:
 
 ## Sells a Relic: a quick paper scrunch with the coin.
 func _sell(i: int) -> void:
+	var node: Control = mod_nodes[i] if i < mod_nodes.size() else null
 	var r: Dictionary = Game.run.sell_modifier(i)
 	if r.get("ok", true):
 		Sound.play("scrunch", randf_range(0.95, 1.05), 0.8)
+		_dissolve_ghost(node)
 	_act(r)
 
 
@@ -960,6 +1047,7 @@ func _show_card_tip() -> void:
 				if r.get("ok", false):
 					toast(e["effect"])
 					Sound.play("dissolve", randf_range(0.95, 1.05), 0.6)   # the used Tool fades away
+					_dissolve_ghost(card, Color(0.75, 0.9, 1.0), Color(0.45, 0.4, 0.95))
 				_act(r)])
 		"shop":
 			if i >= shop_nodes.size():
@@ -1211,6 +1299,8 @@ func _cell_button(c: Vector2i, cell: int, on_line: bool, status: String) -> Cont
 		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		badge.position = Vector2(3, 3)
 		b.add_child(badge)
+	if sp.has("finish"):
+		b.material = _finish_material(sp["finish"], Vector2(cell, cell), float(c.x * 7 + c.y * 13))
 	b.pressed.connect(_on_cell.bind(c))
 	cell_nodes[c] = b
 	return b
@@ -1586,6 +1676,7 @@ func _playback(r: Dictionary, line_cells: Array, held_cells: Array) -> void:
 	Sound.play("score")
 	Sound.set_ambient("ambient_organ", 0.0)
 	Sound.set_score_fire(0.0)
+	_set_flame(0.0)
 	if r.has("shattered"):
 		for c in r["shattered"]:
 			var cn: Control = cell_nodes.get(c)
@@ -1603,6 +1694,19 @@ func _playback(r: Dictionary, line_cells: Array, held_cells: Array) -> void:
 		toast("%s lost a level" % _hand_name("patterns", r["level_down"]))
 
 
+## Flame height 0..1 behind Chips × Mult (0 hides it).
+func _set_flame(v: float) -> void:
+	if flame == null or not is_instance_valid(flame):
+		return
+	v = clampf(v, 0.0, 1.0)
+	var box := flame.get_parent() as Control   # the holder, filling the box
+	flame.position = Vector2(8, -box.size.y * 0.9)
+	flame.size = Vector2(box.size.x - 16, box.size.y * 1.6)
+	flame.material.set_shader_parameter("size", flame.size)
+	flame.visible = v > 0.0 and not Token.reduced_motion
+	flame.material.set_shader_parameter("intensity", v)
+
+
 ## Updates the Chips and Mult boxes and the score swell under them.
 func _set_hand_numbers(chips: float, mult: float, req: float) -> void:
 	_say(chips_lbl, K.num(chips))
@@ -1610,6 +1714,7 @@ func _set_hand_numbers(chips: float, mult: float, req: float) -> void:
 	var heat := Sound.score_intensity(chips * mult, req)
 	Sound.set_ambient("ambient_organ", heat * (Sound.volume("music") + 100.0) / 200.0, 0.7)
 	Sound.set_score_fire(heat)
+	_set_flame(heat / 0.3)
 
 
 # ── Hand detection card ─────────────────────────────────────────────────────────
@@ -2069,6 +2174,11 @@ func _open_settings(tab := 0) -> void:
 	v.add_child(_slider_row("Screen shake", int(_setting("screenshake", 100)), K.RED, Callable(), func(x: int):
 		_set_setting("screenshake", x)
 		_shake(8.0)))
+	v.add_child(_slider_row("Screen effect", int(_setting("screen_fx", 30)), K.BLUE, func(x: int):
+		(screen_fx.material as ShaderMaterial).set_shader_parameter("amount", x / 100.0)
+		screen_fx.visible = x > 0, func(x: int):
+		_set_setting("screen_fx", x)
+		_apply_screen_fx()))
 	v.add_child(_toggle_row("Reduced motion", _setting("reduced_motion", false), func(on: bool):
 		_set_setting("reduced_motion", on)
 		Token.reduced_motion = on))
