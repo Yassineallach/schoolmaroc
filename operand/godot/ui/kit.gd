@@ -151,9 +151,9 @@ static func button(text: String, color: Color, size := 24, min_size := Vector2(0
 	b.custom_minimum_size = min_size
 	style_button(b, color, size)
 	b.pressed.connect(func():
-		var code: String = b.get_meta("sfx", "click")
+		var code: String = b.get_meta("sfx", "button")
 		if code != "":
-			Sound.play(code, 1.0, 0.3 if code == "click" else 1.0)
+			Sound.play(code, randf_range(0.96, 1.04), 0.45 if code == "button" else 1.0)
 		if on_press.is_valid():
 			on_press.call())
 	return b

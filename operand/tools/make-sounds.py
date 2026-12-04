@@ -93,6 +93,18 @@ def noise(n):
     return rng.uniform(-1, 1, n)
 
 
+SEAM = int(0.25 * SR)
+
+
+def fold_loop(x, n):
+    """x holds n + SEAM samples of a sound that keeps going; the overflow past n is crossfaded
+    into the start, so sample n-1 runs straight on into sample 0 (no click at the seam)."""
+    y = x[:n].copy()
+    r = np.linspace(0, 1, SEAM)
+    y[:SEAM] = y[:SEAM] * r + x[n:n + SEAM] * (1 - r)
+    return y
+
+
 def place(buf, sig, at, loop=True):
     """Adds sig into buf at sample `at`; with loop, a tail past the end wraps to the start."""
     at = int(at)
@@ -117,10 +129,11 @@ def norm(x, peak):
     return x if m == 0 else x * (peak / m)
 
 
-def write_wav(name, x, peak=0.8):
+def write_wav(name, x, peak=0.8, loop=False):
     x = norm(x, peak)
-    fade = min(len(x), int(0.004 * SR))
-    x[-fade:] *= np.linspace(1, 0, fade)
+    if not loop:  # a loop must not dip to silence at its seam
+        fade = min(len(x), int(0.004 * SR))
+        x[-fade:] *= np.linspace(1, 0, fade)
     path = os.path.join(OUT, name + ".wav")
     with wave.open(path, "wb") as w:
         w.setnchannels(1)
@@ -130,9 +143,9 @@ def write_wav(name, x, peak=0.8):
     return path
 
 
-def write_ogg(name, x, peak):
+def write_ogg(name, x, peak, loop=True):
     x = norm(x, peak)
-    tmp = write_wav("_tmp_" + name, x, peak)
+    tmp = write_wav("_tmp_" + name, x, peak, loop)
     path = os.path.join(OUT, name + ".ogg")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", tmp, "-c:a", "libvorbis", "-q:a", "4", path], check=True)
     os.remove(tmp)
@@ -395,16 +408,95 @@ def make_music():
             + kicks((0, 2, 2.5), 0.9) + arp(0.25, (0, 3, 1, 3), 0, 0.22, 1600, skip=(2,)) + hats(1, 0.5, 0.12))
     write_ogg("music_boss", boss, 0.55)
     # Ambient tension: a slow beating drone on A with a tritone shimmer
-    t = np.arange(LOOP) / SR
+    t = np.arange(LOOP + SEAM) / SR
     lfo = 0.5 + 0.5 * np.sin(2 * np.pi * t / (LOOP / SR) * 4)
     drone = (osc("saw", hz(33), t, -0.003) + osc("saw", hz(33), t, 0.003)) * 0.6 + 0.25 * osc("sine", hz(63), t) * lfo
-    write_ogg("ambient_tension", lowpass(drone, 500, circular=True), 0.5)
+    write_ogg("ambient_tension", lowpass(fold_loop(drone, LOOP), 500, circular=True), 0.5)
     # Ambient swell under a big line: a reedy sustained chord with slow tremolo (played under
     # scoring, louder the closer one line comes to the requirement)
     trem = 0.8 + 0.2 * np.sin(2 * np.pi * t * 5.0 / (LOOP / SR) * (LOOP / SR / 8))
     chord = sum(osc("square", hz(n), t, d) * 0.5 + osc("saw", hz(n), t, -d) * 0.5
                 for n, d in ((45, 0.001), (52, -0.002), (57, 0.0015), (64, -0.001), (69, 0.002)))
-    write_ogg("ambient_organ", lowpass(chord * trem, 1100, circular=True), 0.5)
+    write_ogg("ambient_organ", lowpass(fold_loop(chord * trem, LOOP), 1100, circular=True), 0.5)
+
+
+# ── Variants: fire layers, a second organ, button clicks ──────────────────────
+# Original sounds; durations and densities chosen by ear for this game. Their own random
+# generator keeps every other file identical when these are rebuilt.
+
+vrng = np.random.default_rng(31415)
+FIRE_SECONDS = 38
+
+
+def loop_flicker(n, cycles, depth):
+    """Slow wobble made of sines with whole cycles over the loop, so it joins seamlessly."""
+    t = np.arange(n) / n
+    w = np.zeros(n)
+    for c in cycles:
+        w += np.sin(2 * np.pi * (c * t + vrng.uniform()))
+    return 1.0 + depth * w / len(cycles)
+
+
+def crackle(bright, length_ms):
+    """One pop: a few milliseconds of noise with a fast decay, brighter or duller."""
+    n = int(length_ms / 1000 * SR)
+    x = vrng.uniform(-1, 1, n) * np.exp(-np.arange(n) / (n / 5))
+    x = highpass(x, bright * 0.25)
+    return lowpass(x, bright)
+
+
+def fire(roar, density, bright, pop_gain, flick):
+    """A seamless fire loop: a low rumble (band 40–120 Hz) that flickers, plus crackles at
+    `density` per second; some crackles come in quick clusters like spitting wood."""
+    n = FIRE_SECONDS * SR
+    rumble = vrng.normal(0, 1, n)
+    rumble = lowpass(lowpass(rumble, 120, circular=True), 120, circular=True)
+    rumble = rumble - lowpass(rumble, 40, circular=True)
+    rumble *= loop_flicker(n, (3, 7, 13, 29), flick)
+    buf = rumble / np.max(np.abs(rumble)) * roar
+    count = int(density * FIRE_SECONDS)
+    for _ in range(count):
+        at = vrng.uniform(0, n)
+        for k in range(vrng.choice([1, 1, 1, 2, 3])):
+            g = pop_gain * vrng.uniform(0.3, 1.0)
+            place(buf, crackle(bright * vrng.uniform(0.7, 1.3), vrng.uniform(4, 18)) * g, at + k * vrng.uniform(0.01, 0.04) * SR)
+    return buf
+
+
+def organ_choir(notes, seconds):
+    """A soft upper chord: detuned reeds with a slow breathing swell (whole cycles, seamless)."""
+    n = seconds * SR
+    t = np.arange(n + SEAM) / SR
+    chord = sum(osc("saw", hz(m), t, d) * 0.4 + osc("tri", hz(m), t, -d) * 0.6
+                for m, d in zip(notes, (0.0012, -0.0018, 0.0009, -0.0011)))
+    swell = 0.75 + 0.25 * np.sin(2 * np.pi * 2 * t / seconds - np.pi / 2)
+    vib = 1.0 + 0.04 * np.sin(2 * np.pi * 5.5 * t)
+    return lowpass(fold_loop(chord * swell * vib, n), 1800, circular=True)
+
+
+def button_click(thump_hz, tick_hz, ping_hz):
+    """A press: a short low thump, a bright tick on top and a faint ping, about 40 ms."""
+    n = int(0.12 * SR)
+    t = np.arange(n) / SR
+    thump = sweep(thump_hz * 2.2, thump_hz, 0.12) * np.exp(-t / 0.012)
+    tick = highpass(lowpass(vrng.uniform(-1, 1, n), tick_hz * 1.5), tick_hz * 0.6) * np.exp(-t / 0.004)
+    ping = np.sin(2 * np.pi * ping_hz * t) * np.exp(-t / 0.015) * 0.25
+    tick = tick / max(np.max(np.abs(tick)), 1e-9)
+    return thump * 0.7 + tick * 0.8 + ping * 1.6
+
+
+def make_variants():
+    # Fire 1 smoulder: quiet rumble, a few soft pops. Fire 2 crackle: busy bright crackling.
+    # Fire 3 blaze: loud rolling rumble with strong pops. The game layers them as a line's
+    # score climbs past the requirement.
+    write_ogg("ambient_fire1", fire(roar=0.6, density=1.6, bright=3000, pop_gain=0.5, flick=0.35), 0.45)
+    write_ogg("ambient_fire2", fire(roar=0.35, density=6.5, bright=7000, pop_gain=0.8, flick=0.3), 0.45)
+    write_ogg("ambient_fire3", fire(roar=1.0, density=3.8, bright=4500, pop_gain=1.0, flick=0.6), 0.55)
+    # A higher choir above ambient_organ for the biggest lines: A minor (A4 C5 E5 A5).
+    write_ogg("ambient_organ2", organ_choir((69, 72, 76, 81), 24), 0.45)
+    # Three button presses, one picked at random per tap so repeated taps don't sound stamped.
+    for i, (th, tk, pg) in enumerate(((55, 3800, 1000), (62, 3300, 880), (50, 4300, 1120))):
+        write_wav("sfx_button%d" % (i + 1), button_click(th, tk, pg), 0.6)
 
 
 if __name__ == "__main__":
@@ -412,7 +504,10 @@ if __name__ == "__main__":
     import sys
     if "--voices" in sys.argv:
         make_voices()
+    elif "--variants" in sys.argv:
+        make_variants()
     else:
         make_sfx()
         make_music()
+        make_variants()
     print("\n".join(sorted(os.listdir(OUT))))

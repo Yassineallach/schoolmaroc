@@ -976,7 +976,7 @@ func _show_card_tip() -> void:
 	var bx := r.end.x + 6
 	for k in buttons.size():
 		var b := K.button(buttons[k][0], buttons[k][1], 20, Vector2(84, 60))
-		b.set_meta("sfx", {"Buy": "", "Sell": "coin", "Use": "sparkle"}.get(str(buttons[k][0]).split("\n")[0], "click"))
+		b.set_meta("sfx", {"Buy": "", "Sell": "coin", "Use": "sparkle"}.get(str(buttons[k][0]).split("\n")[0], "button"))
 		b.pressed.connect(buttons[k][2])
 		b.set_meta("tip", true)
 		fx.add_child(b)
@@ -1562,6 +1562,7 @@ func _playback(r: Dictionary, line_cells: Array, held_cells: Array) -> void:
 	await get_tree().create_timer(_step(0.8)).timeout
 	Sound.play("score")
 	Sound.set_ambient("ambient_organ", 0.0)
+	Sound.set_score_fire(0.0)
 	if r.has("rewritten"):
 		toast("The Eraser rewrote %d targets" % r["rewritten"].size())
 	if r.has("level_down"):
@@ -1572,7 +1573,9 @@ func _playback(r: Dictionary, line_cells: Array, held_cells: Array) -> void:
 func _set_hand_numbers(chips: float, mult: float, req: float) -> void:
 	_say(chips_lbl, K.num(chips))
 	_say(mult_lbl, K.num(mult))
-	Sound.set_ambient("ambient_organ", Sound.score_intensity(chips * mult, req) * (Sound.volume("music") + 100.0) / 200.0, 0.7)
+	var heat := Sound.score_intensity(chips * mult, req)
+	Sound.set_ambient("ambient_organ", heat * (Sound.volume("music") + 100.0) / 200.0, 0.7)
+	Sound.set_score_fire(heat)
 
 
 # ── Hand detection card ─────────────────────────────────────────────────────────

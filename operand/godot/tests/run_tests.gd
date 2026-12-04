@@ -832,6 +832,32 @@ func test_sound() -> void:
 	eq(snd.pools["sfx_chip"].size(), 1, "sound: idle extra players released")
 	for i in range(1, 12):
 		is_true(snd.streams.has("sfx_voice%d" % i), "sound: mascot voice %d loaded" % i)
+	# Variant groups
+	eq(snd.variants.get("sfx_button", []), ["sfx_button1", "sfx_button2", "sfx_button3"], "sound: three button variants grouped")
+	eq(snd.variants.get("ambient_fire", []), ["ambient_fire1", "ambient_fire2", "ambient_fire3"], "sound: three fire layers grouped")
+	is_true(not snd.variants.has("ambient_organ"), "sound: a numbered file beside an unnumbered one is not a group")
+	var heard := {}
+	for i in 60:
+		var p = snd.play("button")
+		if p:
+			heard[p.stream.resource_path.get_file()] = true
+	eq(heard.size(), 3, "sound: play(\"button\") picks among all three variants")
+	# Score fire layers
+	eq(snd.fire_levels(0.0), [0.0, 0.0, 0.0, 0.0], "fire: silent while a line is below the requirement")
+	var lv: Array = snd.fire_levels(0.05)
+	is_true(lv[0] > 0.0 and lv[1] == 0.0 and lv[2] == 0.0, "fire: a small lead only smoulders")
+	lv = snd.fire_levels(0.18)
+	is_true(lv[1] > 0.0 and lv[2] == 0.0, "fire: a bigger lead adds the crackle")
+	lv = snd.fire_levels(0.4)
+	is_true(lv[0] > 0.0 and lv[1] > 0.0 and lv[2] > 0.0 and lv[3] > 0.0, "fire: the cap has every layer and the choir")
+	snd.set_score_fire(0.4)
+	for i in 200:
+		snd.step(0.05)
+	is_true(snd.ambient["ambient_fire3"]["player"].playing, "fire: blaze loop playing at the cap")
+	snd.set_score_fire(0.0)
+	for i in 200:
+		snd.step(0.05)
+	is_true(not snd.ambient["ambient_fire1"]["player"].playing, "fire: loops stop when the line is scored")
 	snd.queue_free()
 	suites_done += 1
 

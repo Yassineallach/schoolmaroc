@@ -8,6 +8,10 @@
 ##   desired track is audible; the others fade toward silence at FADE_RATE, so a change of
 ##   screen crossfades on the beat. music_pitch bends all tracks together.
 ## - Ambient: ambient_* loops whose volume and pitch the game sets each frame (0 stops it).
+## - Variants: numbered files (sfx_button1, sfx_button2, ...) form a group; play("button")
+##   picks one at random, so a sound repeated quickly never sounds stamped.
+## - Score fire: set_score_fire(intensity) layers three fire loops and an upper organ choir
+##   as one line's score climbs past the requirement.
 ## - Volumes: master, music and effects from the settings (0–100), read on every update.
 extends Node
 
@@ -20,6 +24,7 @@ const MUSIC_BASE_VOLUME := 0.6
 const RELEASE_AFTER := 4.0      # seconds between releases of spare players
 
 var streams := {}               # code → AudioStream
+var variants := {}              # group code (e.g. "sfx_button") → its numbered codes
 var pools := {}                 # code → Array[AudioStreamPlayer]
 var music := {}                 # code → {"player", "level"}
 var ambient := {}               # code → {"player", "vol", "per"}
@@ -42,7 +47,23 @@ func _ready() -> void:
 		if code.begins_with("music_") or code.begins_with("ambient_"):
 			if "loop" in s:
 				s.loop = true
+	_group_variants()
 	read_settings()
+
+
+## Numbered codes with no unnumbered file of their own form a variant group.
+func _group_variants() -> void:
+	variants = {}
+	var re := RegEx.create_from_string("^(.*\\D)(\\d+)$")
+	for code in streams:
+		var m := re.search(code)
+		if m and not streams.has(m.get_string(1)):
+			var stem := m.get_string(1)
+			if not variants.has(stem):
+				variants[stem] = []
+			variants[stem].append(code)
+	for stem in variants:
+		variants[stem].sort()
 
 
 ## Files under res://sounds/ (works in exports, where only remapped .import files exist).
@@ -88,6 +109,9 @@ func music_gain(level: float) -> float:
 func play(code: String, pitch := 1.0, vol := 1.0) -> AudioStreamPlayer:
 	if not code.begins_with("sfx_"):
 		code = "sfx_" + code
+	if not streams.has(code) and variants.has(code):
+		var group: Array = variants[code]
+		code = group[randi() % group.size()]
 	var gain := sfx_gain(vol)
 	if gain <= 0.0 or not streams.has(code):
 		return null
@@ -168,6 +192,27 @@ func set_ambient(code: String, vol: float, pitch := 1.0) -> void:
 		ambient[code] = {"player": _new_player(streams[code]), "vol": 0.0, "level": 0.0, "per": 1.0}
 	ambient[code]["vol"] = vol
 	ambient[code]["per"] = pitch
+
+
+## Volumes (0–1) of fire 1 (smoulder), fire 2 (crackle), fire 3 (blaze) and the upper organ
+## choir for a score_intensity (0–0.4): each layer fades in over its own stretch.
+static func fire_levels(intensity: float) -> Array:
+	var i := intensity
+	return [
+		clampf(i / 0.05, 0.0, 1.0) * 0.7,
+		clampf((i - 0.12) / 0.08, 0.0, 1.0) * 0.6,
+		clampf((i - 0.25) / 0.1, 0.0, 1.0) * 0.8,
+		clampf((i - 0.2) / 0.15, 0.0, 1.0) * 0.6,
+	]
+
+
+## Layers the fire loops and the choir for a line's score (0 fades them all out).
+func set_score_fire(intensity: float) -> void:
+	var lv := fire_levels(intensity)
+	set_ambient("ambient_fire1", lv[0], 1.0)
+	set_ambient("ambient_fire2", lv[1], 1.0)
+	set_ambient("ambient_fire3", lv[2], 1.0)
+	set_ambient("ambient_organ2", lv[3], 1.0)
 
 
 func _process(dt: float) -> void:
