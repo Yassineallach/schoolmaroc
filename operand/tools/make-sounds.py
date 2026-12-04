@@ -5,7 +5,7 @@ Usage: python3 tools/make-sounds.py   (from operand/; needs numpy and ffmpeg wit
 
 Writes godot/sounds/:
   sfx_*.wav     short effects, 16-bit mono 44.1 kHz
-  music_*.ogg   four music tracks with the same tempo, chords and length, so the game can play
+  music_*.ogg   five music tracks (80 s, stereo) with the same tempo, chords and length, so the game can play
                 them all at once and crossfade between them without losing the beat
   ambient_*.ogg a looping background layer
 Output is deterministic (fixed random seed), so re-running gives the same files.
@@ -130,13 +130,15 @@ def norm(x, peak):
 
 
 def write_wav(name, x, peak=0.8, loop=False):
+    """Mono (n,) or stereo (n, 2) 16-bit wav."""
     x = norm(x, peak)
     if not loop:  # a loop must not dip to silence at its seam
         fade = min(len(x), int(0.004 * SR))
-        x[-fade:] *= np.linspace(1, 0, fade)
+        ramp = np.linspace(1, 0, fade)
+        x[-fade:] *= ramp if x.ndim == 1 else ramp[:, None]
     path = os.path.join(OUT, name + ".wav")
     with wave.open(path, "wb") as w:
-        w.setnchannels(1)
+        w.setnchannels(1 if x.ndim == 1 else 2)
         w.setsampwidth(2)
         w.setframerate(SR)
         w.writeframes((np.clip(x, -1, 1) * 32767).astype("<i2").tobytes())
@@ -286,14 +288,16 @@ def make_voices():
 
 
 # ── Music ─────────────────────────────────────────────────────────────────────
-# 96 BPM, 16 bars of 4/4 = 40 s. Eight chords, two bars each (an original progression in A minor).
+# 96 BPM, 32 bars of 4/4 = 80 s, in stereo. Two sections of eight chords, two bars each (an
+# original progression in A minor; section B leans toward C major before turning back).
+# Five tracks share tempo, chords and length so the game can crossfade between them.
 
 BPM = 96
 BEAT = 60 / BPM
-BARS = 16
+BARS = 32
 LOOP = int(round(BARS * 4 * BEAT * SR))
 CHORDS = [  # MIDI notes, low to high
-    (57, 60, 64, 67),   # Am7
+    (57, 60, 64, 67),   # Am7        section A
     (53, 57, 60, 64),   # Fmaj7
     (48, 55, 60, 64),   # C
     (55, 59, 62, 67),   # G
@@ -301,8 +305,22 @@ CHORDS = [  # MIDI notes, low to high
     (57, 60, 64, 69),   # Am
     (53, 57, 60, 65),   # F
     (52, 56, 59, 64),   # E
+    (53, 57, 60, 64),   # Fmaj7      section B
+    (55, 59, 62, 67),   # G
+    (52, 55, 59, 64),   # Em
+    (57, 60, 64, 67),   # Am7
+    (50, 53, 57, 60),   # Dm
+    (55, 59, 62, 65),   # G7
+    (48, 52, 55, 60),   # C
+    (52, 56, 59, 62),   # E7
 ]
 SCALE = [57, 59, 60, 62, 64, 65, 67, 69, 71, 72, 74, 76]
+
+
+def pan(x, p):
+    """Mono → stereo at position p (−1 left … +1 right), constant power."""
+    a = (p + 1) * np.pi / 4
+    return np.stack([x * np.cos(a), x * np.sin(a)], axis=1)
 
 
 def beat_at(b):
@@ -313,18 +331,23 @@ def chord_of(beat):
     return CHORDS[int(beat // 8) % len(CHORDS)]
 
 
-def pad(shift=0, cutoff=1400, gain=1.0, kind="saw"):
-    buf = np.zeros(LOOP)
+def pad(shift=0, cutoff=1400, gain=1.0, kind="saw", width=0.4):
+    """Sustained chords; the two detuned voices sit left and right, which gives the width."""
+    left, right = np.zeros(LOOP), np.zeros(LOOP)
     for i, ch in enumerate(CHORDS):
         dur = 8 * BEAT + 0.6
         t = t_axis(dur)
-        x = np.zeros_like(t)
+        a, b = np.zeros_like(t), np.zeros_like(t)
         for n in ch:
             f = hz(n + shift)
-            x += osc(kind, f, t, -0.004) + osc(kind, f, t, 0.004)
-        x *= env(len(t), 0.5, 0.5, 0.8, 0.6, dur=8 * BEAT)
-        place(buf, x, beat_at(i * 8))
-    return lowpass(buf, cutoff, circular=True) * gain
+            a += osc(kind, f, t, -0.004)
+            b += osc(kind, f, t, 0.004)
+        e = env(len(t), 0.5, 0.5, 0.8, 0.6, dur=8 * BEAT)
+        place(left, a * e, beat_at(i * 8))
+        place(right, b * e, beat_at(i * 8))
+    left, right = lowpass(left, cutoff, circular=True), lowpass(right, cutoff, circular=True)
+    mid = (left + right) / 2
+    return np.stack([mid + (left - mid) * width * 1.4, mid + (right - mid) * width * 1.4], axis=1) * gain
 
 
 def bass(pattern, octave=-12, gain=1.0, kind="tri", cutoff=600):
@@ -338,7 +361,7 @@ def bass(pattern, octave=-12, gain=1.0, kind="tri", cutoff=600):
             x = osc(kind, hz(root), t) + 0.5 * osc("sine", hz(root), t)
             x *= env(len(t), 0.01, ln * BEAT * 0.5, 0.6, 0.05)
             place(buf, x, beat_at(beat))
-    return lowpass(buf, cutoff, circular=True) * gain
+    return pan(lowpass(buf, cutoff, circular=True) * gain, 0.0)
 
 
 def pluck(freq, dur, bright=3000):
@@ -347,8 +370,9 @@ def pluck(freq, dur, bright=3000):
     return lowpass(x * env(len(t), 0.002, dur * 0.4, 0.0, dur * 0.2), bright)
 
 
-def arp(step_beats, order, octave=12, gain=1.0, bright=3000, skip=()):
-    buf = np.zeros(LOOP)
+def arp(step_beats, order, octave=12, gain=1.0, bright=3000, skip=(), spread=0.35):
+    """Plucked chord tones; successive notes step left and right by `spread`."""
+    left, right = np.zeros(LOOP), np.zeros(LOOP)
     steps = int(BARS * 4 / step_beats)
     for s in range(steps):
         if s % len(order) in skip:
@@ -356,8 +380,10 @@ def arp(step_beats, order, octave=12, gain=1.0, bright=3000, skip=()):
         beat = s * step_beats
         ch = chord_of(beat)
         n = ch[order[s % len(order)] % len(ch)] + octave
-        place(buf, pluck(hz(n), min(0.8, step_beats * BEAT * 2.2), bright), beat_at(beat))
-    return buf * gain
+        st = pan(pluck(hz(n), min(0.8, step_beats * BEAT * 2.2), bright), spread if s % 2 else -spread)
+        place(left, st[:, 0], beat_at(beat))
+        place(right, st[:, 1], beat_at(beat))
+    return np.stack([left, right], axis=1) * gain
 
 
 def melody(notes, gain=1.0):
@@ -367,7 +393,7 @@ def melody(notes, gain=1.0):
         for beat, deg, ln in notes:
             n = SCALE[deg % len(SCALE)] + 12 * (deg // len(SCALE)) + 12
             place(buf, bell(hz(n), ln * BEAT + 0.4), beat_at(rep * 32 + beat))
-    return buf * gain
+    return pan(buf * gain, -0.15)
 
 
 def hats(step_beats, offset=0.0, gain=1.0, decay=0.03):
@@ -377,7 +403,7 @@ def hats(step_beats, offset=0.0, gain=1.0, decay=0.03):
     for s in range(int(BARS * 4 / step_beats)):
         acc = 1.0 if s % 2 == 0 else 0.6
         place(buf, hit * acc, beat_at(s * step_beats + offset))
-    return buf * gain
+    return pan(buf * gain, 0.3)
 
 
 def kicks(beats, gain=1.0):
@@ -386,13 +412,19 @@ def kicks(beats, gain=1.0):
     for bar in range(BARS):
         for b in beats:
             place(buf, k, beat_at(bar * 4 + b))
-    return buf * gain
+    return pan(buf * gain, 0.0)
 
 
 def make_music():
     # Menu: soft pad and a slow arpeggio
-    menu = pad(cutoff=900, gain=0.5) + arp(1, (0, 2, 1, 3), 12, 0.45, 2000)
+    menu = (pad(cutoff=900, gain=0.5) + arp(1, (0, 2, 1, 3), 12, 0.45, 2000)
+            + bass([(0, 3.5)], gain=0.55, cutoff=300))
     write_ogg("music_menu", menu, 0.5)
+    # Between rounds (choosing a Challenge, cashing out): the round's harmony without drums,
+    # slow arpeggio and long roots, so the beat arrives with the round itself
+    select = (pad(cutoff=1000, gain=0.45, width=0.5) + bass([(0, 2), (2, 2)], gain=0.7, cutoff=400)
+              + arp(0.5, (0, 2, 3, 2), 12, 0.3, 1800, skip=(1, 3)))
+    write_ogg("music_select", select, 0.5)
     # Challenge: pad, walking roots, eighth-note arpeggio, light offbeat hats
     rnd = (pad(cutoff=1200, gain=0.4) + bass([(0, 1.5), (1.5, 0.5), (2, 2)], gain=0.9)
            + arp(0.5, (0, 1, 2, 3, 2, 1, 3, 2), 12, 0.5, 2800) + hats(1, 0.5, 0.18))
@@ -409,16 +441,17 @@ def make_music():
             + kicks((0, 2, 2.5), 0.9) + arp(0.25, (0, 3, 1, 3), 0, 0.22, 1600, skip=(2,)) + hats(1, 0.5, 0.12))
     write_ogg("music_boss", boss, 0.55)
     # Ambient tension: a slow beating drone on A with a tritone shimmer
-    t = np.arange(LOOP + SEAM) / SR
-    lfo = 0.5 + 0.5 * np.sin(2 * np.pi * t / (LOOP / SR) * 4)
+    amb = LOOP // 2   # ambient loops stay 40 s
+    t = np.arange(amb + SEAM) / SR
+    lfo = 0.5 + 0.5 * np.sin(2 * np.pi * t / (amb / SR) * 4)
     drone = (osc("saw", hz(33), t, -0.003) + osc("saw", hz(33), t, 0.003)) * 0.6 + 0.25 * osc("sine", hz(63), t) * lfo
-    write_ogg("ambient_tension", lowpass(fold_loop(drone, LOOP), 500, circular=True), 0.5)
+    write_ogg("ambient_tension", lowpass(fold_loop(drone, amb), 500, circular=True), 0.5)
     # Ambient swell under a big line: a reedy sustained chord with slow tremolo (played under
     # scoring, louder the closer one line comes to the requirement)
-    trem = 0.8 + 0.2 * np.sin(2 * np.pi * t * 5.0 / (LOOP / SR) * (LOOP / SR / 8))
+    trem = 0.8 + 0.2 * np.sin(2 * np.pi * t * 5.0 / (amb / SR) * (amb / SR / 8))
     chord = sum(osc("square", hz(n), t, d) * 0.5 + osc("saw", hz(n), t, -d) * 0.5
                 for n, d in ((45, 0.001), (52, -0.002), (57, 0.0015), (64, -0.001), (69, 0.002)))
-    write_ogg("ambient_organ", lowpass(fold_loop(chord * trem, LOOP), 1100, circular=True), 0.5)
+    write_ogg("ambient_organ", lowpass(fold_loop(chord * trem, amb), 1100, circular=True), 0.5)
 
 
 # ── Variants: fire layers, a second organ, button clicks ──────────────────────

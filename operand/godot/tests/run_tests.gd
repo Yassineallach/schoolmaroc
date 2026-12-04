@@ -776,7 +776,8 @@ func test_sound() -> void:
 		if code.begins_with("music_"):
 			music_codes.append(code)
 	music_codes.sort()
-	eq(music_codes, ["music_boss", "music_menu", "music_round", "music_shop"], "sound: four music tracks")
+	eq(music_codes, ["music_boss", "music_menu", "music_round", "music_select", "music_shop"], "sound: five music tracks")
+	is_true(music_codes.all(func(c): return snd.streams[c].get_length() > 79.0), "sound: music loops run 80 s")
 	for code in ["sfx_click", "sfx_tile", "sfx_chip", "sfx_mult", "sfx_xmult", "sfx_coin", "sfx_score", "sfx_error", "ambient_tension"]:
 		is_true(snd.streams.has(code), "sound: %s loaded" % code)
 	is_true(music_codes.all(func(c): return snd.streams[c].loop), "sound: music loops")
@@ -799,7 +800,7 @@ func test_sound() -> void:
 	snd._volumes["sfx"] = 100.0
 	# Music: all tracks start together, the desired one crossfades in
 	snd.set_music("music_round")
-	eq(snd.music.size(), 4, "sound: every track playing")
+	eq(snd.music.size(), 5, "sound: every track playing")
 	eq(snd.music["music_round"]["level"], 1.0, "sound: desired track starts audible")
 	eq(snd.music["music_shop"]["level"], 0.0, "sound: other tracks start silent")
 	snd.set_music("music_shop")

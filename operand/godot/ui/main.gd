@@ -306,7 +306,7 @@ func _update_audio() -> void:
 	if run:
 		match phase:
 			"blind_select", "cash_out":
-				track = "music_round"
+				track = "music_select"
 			"round":
 				track = "music_boss" if run.blind == 2 else "music_round"
 				if run.blind == 2:
