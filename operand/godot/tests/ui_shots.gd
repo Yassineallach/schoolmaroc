@@ -2,7 +2,11 @@
 ## godot --path . res://tests/ui_shots.tscn -- <out dir>
 extends Node
 
+const Layout = preload("res://tests/layout_check.gd")
+
 var out_dir := "user://shots"
+var faults := []
+var ui
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -10,7 +14,7 @@ func _ready() -> void:
 		out_dir = args[0]
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	Game.run = null
-	var ui = load("res://ui/main.tscn").instantiate()
+	ui = load("res://ui/main.tscn").instantiate()
 	add_child(ui)
 	await get_tree().create_timer(0.8).timeout
 	await _shot("1_menu")
@@ -98,12 +102,95 @@ func _ready() -> void:
 	ui._open_audio_settings()
 	await _shot("9b_audio_settings")
 	print("music: ", Sound.desired_track, " players: ", Sound.music.size())
-	get_tree().quit()
+	await _extra_screens()
+	var f := FileAccess.open(out_dir.path_join("layout.txt"), FileAccess.WRITE)
+	f.store_string("\n".join(faults) + "\n")
+	print("LAYOUT FAULTS: %d" % faults.size())
+	get_tree().quit(1 if faults.size() > 0 else 0)
+
+
+## Crowded and late-game states: full Relic and Tool slots, the 7 × 7 grid of Ante 3+, a Boss,
+## a long cash-out, the win screen, every Collection tab and the other menus.
+func _extra_screens() -> void:
+	ui._close_overlay(false)
+	Game.new_run("draft", "SHOTS002")
+	var run = Game.run
+	run.money = 999
+	run.phase = "shop"
+	var guard := 0
+	while (run.modifiers.size() < run.params["mod_slots"] or run.consumables.size() < run.params["consumable_slots"]) and guard < 60:
+		guard += 1
+		for i in run.shop["items"].size():
+			run.buy(i)
+		run.reroll()
+	print("filled: %d Relics, %d Tools" % [run.modifiers.size(), run.consumables.size()])
+	run.phase = "blind_select"
+	run.ante = 3
+	run.blind = 2
+	run.choose_boss()
+	ui._reset_round_ui()
+	ui.refresh()
+	await get_tree().create_timer(0.8).timeout
+	await _shot("10_blind_select_full")
+	run.start_blind()
+	ui._reset_round_ui()
+	ui.refresh()
+	await get_tree().create_timer(0.8).timeout
+	await _shot("11_boss_round_7x7")
+	ui._toggle_card("cons:0")
+	await _shot("11a_tool_tip")
+	ui._toggle_card("cons:1")
+	await _shot("11a2_last_tool_tip")
+	ui._toggle_card("mod:0")
+	await _shot("11a3_first_relic_tip")
+	ui._toggle_card("mod:4")
+	await _shot("11b_last_relic_tip")
+	ui._toggle_card("mod:4")
+	ui.toast("A fairly long message to check that toasts fit on the screen")
+	await _shot("11c_toast")
+	run.score = run.requirement
+	run.plays_left = 4
+	run.rewrites_left = 3
+	run._check_round_end()
+	ui.refresh()
+	await get_tree().create_timer(6.0).timeout
+	await _shot("12_cash_out_long")
+	run.cash_out()
+	ui.refresh()
+	await get_tree().create_timer(0.8).timeout
+	ui._toggle_card("shop:0")
+	await _shot("13_shop_full")
+	ui._toggle_card("shop:0")
+	ui._open_options()
+	await _shot("14_options_in_run")
+	ui._open_run_info()
+	await _shot("14a_run_info_full")
+	ui._close_overlay(false)
+	run.phase = "won"
+	run.won = true
+	ui.refresh()
+	await get_tree().create_timer(0.8).timeout
+	await _shot("15_victory")
+	ui._close_overlay(false)
+	Game.run = null
+	ui.refresh()
+	ui._open_options()
+	await _shot("16_options_menu")
+	ui._open_stats()
+	await _shot("16a_stats")
+	for t in 4:
+		ui._coll_tab = t
+		ui._coll_page = 0
+		ui._open_collection()
+		await _shot("17_collection_tab%d" % t)
 
 
 func _shot(name: String) -> void:
+	await get_tree().create_timer(0.5).timeout
 	for i in 3:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(out_dir.path_join(name + ".png"))
 	print("shot ", name)
+	for msg in Layout.check(ui, get_viewport().get_visible_rect()):
+		faults.append("%s: %s" % [name, msg])

@@ -927,7 +927,13 @@ func _show_card_tip() -> void:
 			b.position = Vector2(r.position.x, r.end.y + 8)
 			tip.position.y = r.position.y - tip.size.y - 52
 		else:
+			# Beside the token: to its right, or to its left when there is no room on screen.
+			if bx + b.size.x > vw - 10:
+				bx = r.position.x - 6 - b.size.x
 			b.position = Vector2(bx, r.position.y + 10 + k * 66)
+		b.position.x = clampf(b.position.x, 10, vw - 10 - b.size.x)
+		b.position.y = clampf(b.position.y, 10, get_viewport_rect().size.y - 10 - b.size.y)
+	tip.position.y = clampf(tip.position.y, 10, get_viewport_rect().size.y - 10 - tip.size.y)
 	fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
@@ -1012,12 +1018,24 @@ func _round(main: VBoxContainer) -> void:
 	mid.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var gv := K.vbox(6)
 	gv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	gv.add_child(_grid_view())
-	if playing:
-		gv.add_child(_keypad())
 	mid.add_child(gv)
 	builder_node = gv
 	main.add_child(mid)
+	# Measure what sits above and below the grid once it is in the tree (theme applied), so
+	# the cells take exactly the height that is left.
+	var used := 0.0
+	for c in main.get_children():
+		if c != mid:
+			used += c.get_combined_minimum_size().y + main.get_theme_constant("separation")
+	var pad: Control = null
+	if playing:
+		pad = _keypad()
+		gv.add_child(pad)
+		used += pad.get_combined_minimum_size().y + gv.get_theme_constant("separation")
+	var grid := _grid_view(get_viewport_rect().size.y - 20.0 - used)
+	gv.add_child(grid)
+	if pad:
+		gv.move_child(grid, 0)
 
 
 ## When nothing is selected: the first open line, starting at its first empty cell.
@@ -1043,14 +1061,17 @@ func _select_line(i: int, cell := Vector2i(-1, -1)) -> void:
 			return
 
 
-func _grid_view() -> Control:
+## The grid, with cells sized to fit `height` (the space under the top row and above the
+## keypad bar, measured by _round) and the width beside the sidebar.
+func _grid_view(height: float) -> Control:
 	var run = Game.run
 	var g = run.grid
 	var cols: int = g.width + 1
 	var rows: int = g.height + 1
-	# Height left under the top row (and above the keypad bar during a round).
-	var avail := get_viewport_rect().size.y - 20 - (TOKEN.y + 26) - 10 - (92.0 if run.phase == "round" or busy else 0.0) - 16
-	var cell := int(min(118.0, (avail - 5.0 * (rows - 1)) / rows))
+	var frame_pad := 16.0       # the frame panel's margin, top and bottom
+	var avail_h := height - frame_pad
+	var avail_w := get_viewport_rect().size.x - 20.0 - SIDE_W - 10.0 - frame_pad
+	var cell := int(floor(minf(118.0, minf((avail_h - 5.0 * (rows - 1)) / rows, (avail_w - 5.0 * (cols - 1)) / cols))))
 	var gc := GridContainer.new()
 	gc.columns = cols
 	gc.add_theme_constant_override("h_separation", 5)
