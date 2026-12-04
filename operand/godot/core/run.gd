@@ -14,7 +14,7 @@ const Expr = preload("res://core/expr.gd")
 const Scoring = preload("res://core/scoring.gd")
 const Registry = preload("res://content/registry.gd")
 
-const REQUIREMENTS := [800, 4500, 8500, 13000, 18000, 25000, 34000, 45000]
+const REQUIREMENTS := [600, 3000, 7000, 12000, 18000, 25000, 34000, 45000]
 const WIN_ANTE := 8
 const BLIND_KINDS := ["small", "big", "boss"]
 const BLIND_MULT := [1.0, 1.5]
