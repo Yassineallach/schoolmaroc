@@ -471,6 +471,36 @@ func test_run(catalog: Dictionary) -> void:
 		outcomes[seed] = "%s ante %d" % [x.phase, x.ante]
 		eq(x.phase in ["lost", "won"], true, "run: bot run %s ends (%s after %d steps)" % [seed, x.phase, steps])
 	print("  bot runs: ", outcomes)
+	# Crystal coating: 1 in 4 cells shatter after their line scores (coating gone, digit kept)
+	var cells_total := 0
+	var shattered_total := 0
+	var consistent := true
+	for k in 40:
+		var x = Run.new_run(catalog, "CRYS%d" % k)
+		x.start_blind()
+		x.requirement = 10000000
+		var xl: int = x.open_lines()[0]
+		var xc: Array = x.grid.lines[xl]["cells"]
+		for xcell in xc:
+			x.grid.specials[xcell] = {"coating": "crystal_c"}
+			x.set_digit(xcell, x.grid.solution[xcell])
+		var xres: Dictionary = x.submit(xl)
+		if not xres.get("ok", false):
+			continue
+		cells_total += xc.size()
+		var sh: Array = xres.get("shattered", [])
+		shattered_total += sh.size()
+		for xcell in xc:
+			var gone: bool = x.grid.specials.get(xcell, {}).get("coating", "") != "crystal_c"
+			if gone != sh.has(xcell):
+				consistent = false
+		if x.stats.get("shattered", 0) != sh.size():
+			consistent = false
+	is_true(cells_total > 60, "crystal: enough cells tried (%d)" % cells_total)
+	var rate := float(shattered_total) / maxf(cells_total, 1)
+	is_true(rate > 0.13 and rate < 0.37, "crystal: about 1 in 4 shatter (%.2f)" % rate)
+	is_true(consistent, "crystal: exactly the reported cells lose the coating, and stats count them")
+	covered.append("crystal_c")   # ×2 Mult is checked in test_scoring; the shatter here
 	suites_done += 1
 
 
@@ -778,7 +808,7 @@ func test_sound() -> void:
 	music_codes.sort()
 	eq(music_codes, ["music_boss", "music_menu", "music_round", "music_select", "music_shop"], "sound: five music tracks")
 	is_true(music_codes.all(func(c): return snd.streams[c].get_length() > 79.0), "sound: music loops run 80 s")
-	for code in ["sfx_click", "sfx_tile", "sfx_chip1", "sfx_chip2", "sfx_mult", "sfx_xmult", "sfx_coin1", "sfx_coin2", "sfx_score", "sfx_error", "ambient_tension"]:
+	for code in ["sfx_click", "sfx_tile", "sfx_chip1", "sfx_chip2", "sfx_mult1", "sfx_mult2", "sfx_etched", "sfx_prismatic", "sfx_fractal", "sfx_negative", "sfx_gong", "sfx_burst", "sfx_slice", "sfx_xmult", "sfx_coin1", "sfx_coin2", "sfx_score", "sfx_error", "ambient_tension"]:
 		is_true(snd.streams.has(code), "sound: %s loaded" % code)
 	is_true(music_codes.all(func(c): return snd.streams[c].loop), "sound: music loops")
 	var lengths := music_codes.map(func(c): return snd.streams[c].get_length())
@@ -792,8 +822,8 @@ func test_sound() -> void:
 	is_true(snd.play("chip") != null, "sound: play returns a player")
 	is_true(snd.play("sfx_chip", 1.5) != null, "sound: full code accepted")
 	for i in 12:
-		snd.play("mult")
-	is_true(snd.pools["sfx_mult"].size() <= snd.MAX_VOICES, "sound: voices capped per sound")
+		snd.play("xmult")
+	is_true(snd.pools["sfx_xmult"].size() <= snd.MAX_VOICES, "sound: voices capped per sound")
 	eq(snd.play("no_such_sound"), null, "sound: unknown code ignored")
 	snd._volumes["sfx"] = 0.0
 	eq(snd.play("chip"), null, "sound: muted effects do not play")
@@ -830,7 +860,7 @@ func test_sound() -> void:
 	# Spare players released
 	snd.stop_all()
 	snd.release_idle()
-	eq(snd.pools["sfx_mult"].size(), 1, "sound: idle extra players released")
+	eq(snd.pools["sfx_xmult"].size(), 1, "sound: idle extra players released")
 	for i in range(1, 12):
 		is_true(snd.streams.has("sfx_voice%d" % i), "sound: mascot voice %d loaded" % i)
 	# Variant groups
@@ -845,6 +875,10 @@ func test_sound() -> void:
 	eq(snd.variants.get("sfx_coin", []).size(), 4, "sound: four single coins grouped")
 	eq(snd.variants.get("sfx_coins", []), ["sfx_coins1", "sfx_coins2"], "sound: handfuls are their own group, apart from single coins")
 	eq(snd.variants.get("sfx_crumple", []).size(), 2, "sound: two long crumples grouped")
+	eq(snd.variants.get("sfx_shatter", []).size(), 3, "sound: three glass shatters grouped")
+	eq(snd.variants.get("sfx_tool", []).size(), 2, "sound: two Tool chimes grouped")
+	eq(snd.variants.get("sfx_dissolve", []).size(), 3, "sound: three dissolves grouped")
+	eq(snd.variants.get("sfx_mult", []).size(), 2, "sound: two Mult hits grouped")
 	eq(snd.variants.get("sfx_scrunch", []).size(), 2, "sound: two scrunches grouped")
 	is_true(snd.streams["sfx_crumple1"].get_length() > 3.5 and snd.streams["sfx_scrunch1"].get_length() < 1.0, "sound: crumple is long, scrunch is short")
 	is_true(snd.play("card") != null and snd.play("refuse") != null and snd.play("fan") != null and snd.play("slide") != null, "sound: every group plays")

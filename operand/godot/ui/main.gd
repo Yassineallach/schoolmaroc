@@ -330,6 +330,8 @@ func _update_audio() -> void:
 			Sound.play("boss" if run.blind == 2 else "whoosh")
 		"cash_out":
 			Sound.play("win")
+			if run.blind == 2:
+				Sound.play("gong", 1.0, 0.7)   # a Boss Challenge beaten
 		"shop":
 			Sound.play("whoosh", 1.15)
 		"lost":
@@ -957,6 +959,7 @@ func _show_card_tip() -> void:
 				var r: Dictionary = run.use_consumable(i)
 				if r.get("ok", false):
 					toast(e["effect"])
+					Sound.play("dissolve", randf_range(0.95, 1.05), 0.6)   # the used Tool fades away
 				_act(r)])
 		"shop":
 			if i >= shop_nodes.size():
@@ -989,7 +992,7 @@ func _show_card_tip() -> void:
 	var bx := r.end.x + 6
 	for k in buttons.size():
 		var b := K.button(buttons[k][0], buttons[k][1], 20, Vector2(84, 60))
-		b.set_meta("sfx", {"Buy": "", "Sell": "coin", "Use": "sparkle"}.get(str(buttons[k][0]).split("\n")[0], "button"))
+		b.set_meta("sfx", {"Buy": "", "Sell": "coin", "Use": "tool"}.get(str(buttons[k][0]).split("\n")[0], "button"))
 		b.pressed.connect(buttons[k][2])
 		b.set_meta("tip", true)
 		fx.add_child(b)
@@ -1560,6 +1563,10 @@ func _playback(r: Dictionary, line_cells: Array, held_cells: Array) -> void:
 			_pop(mult_lbl, 1.4)
 			popup("×%s Mult" % str(e["x_mult"]), K.RED, at)
 			Sound.play("xmult", pitch, 0.7)
+		var esrc: String = e.get("source", "")
+		if esrc == "finish" or esrc.ends_with(":finish"):
+			# Cell and Relic finishes each have their own sound over the Chips / Mult one.
+			Sound.play("fractal" if e.has("x_mult") else ("prismatic" if e.has("mult") else "etched"), 1.0, 0.6)
 		_set_hand_numbers(chips, mult, req)
 		percent += 0.08
 		await get_tree().create_timer(_step(wait)).timeout
@@ -1571,15 +1578,28 @@ func _playback(r: Dictionary, line_cells: Array, held_cells: Array) -> void:
 	_say(hand_title, K.num(r["score"]))
 	_pop(hand_title, 1.5)
 	Sound.play("click", 0.9, 0.6)
+	if r["score"] >= Game.run.requirement:
+		Sound.play("burst", 1.0, 0.8)   # one line beat the whole requirement
 	if r["score"] >= Game.run.requirement / 2:
 		_shake(6.0)
 	await get_tree().create_timer(_step(0.8)).timeout
 	Sound.play("score")
 	Sound.set_ambient("ambient_organ", 0.0)
 	Sound.set_score_fire(0.0)
+	if r.has("shattered"):
+		for c in r["shattered"]:
+			var cn: Control = cell_nodes.get(c)
+			if cn and is_instance_valid(cn):
+				var at := cn.get_global_rect().get_center()
+				popup("Shattered!", Color("4fc3d9"), at + Vector2(0, -30), 22)
+				_burst(at, Color("bfeff7"))
+			Sound.play("shatter", randf_range(0.95, 1.05), 0.8)
+			await get_tree().create_timer(_step(0.25)).timeout
 	if r.has("rewritten"):
+		Sound.play("slice")
 		toast("The Eraser rewrote %d targets" % r["rewritten"].size())
 	if r.has("level_down"):
+		Sound.play("negative", 1.0, 0.8)
 		toast("%s lost a level" % _hand_name("patterns", r["level_down"]))
 
 

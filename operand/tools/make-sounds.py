@@ -200,9 +200,7 @@ def make_sfx():
     # (sfx_card1-3 replaced this in make_variants; the noise is still drawn so every later
     # sound keeps its random numbers.)
     # (Chips and money: sfx_chip1-2 and sfx_coin1-2 in make_chip_coin_variants.)
-    # Mult: a rounder, lower pluck with a little grit
-    m = tone(392, 0.3, "square", d=0.12, r=0.1)
-    write_wav("sfx_mult", lowpass(m, 2400) + 0.4 * tone(784, 0.3, d=0.1), 0.65)
+    # (Mult: sfx_mult1-2 in make_effect_sounds.)
     # ×Mult: a struck chord with a rising tail
     xm = seq([(0, lowpass(tone(hz(57), 0.6, "saw", d=0.3, r=0.2), 3000)),
               (0, tone(hz(64), 0.6, "tri", d=0.3, r=0.2)),
@@ -258,11 +256,11 @@ def make_sfx():
 VOWELS = {"a": (800, 1200), "e": (500, 1900), "i": (320, 2300), "o": (500, 900), "u": (350, 800)}
 
 
-def syllable(f0, vowel_a, vowel_b, dur=0.11):
+def syllable(f0, vowel_a, vowel_b, dur=0.11, bend=-0.12):
     """A sung syllable: a pulse-like tone whose harmonics are shaped by two formants that glide
     from one vowel to another, with a small pitch drop (a 'speaking' inflection)."""
     t = t_axis(dur)
-    f = f0 * (1.0 - 0.12 * t / dur)
+    f = f0 * (1.0 + bend * t / dur)
     ph = 2 * np.pi * np.cumsum(f) / SR
     (a1, a2), (b1, b2) = VOWELS[vowel_a], VOWELS[vowel_b]
     g = np.clip(t / dur * 1.6 - 0.3, 0, 1)
@@ -278,10 +276,12 @@ def syllable(f0, vowel_a, vowel_b, dur=0.11):
 def make_voices():
     # The mascot's babble: eleven short syllables, no words. The game plays them in a random
     # order at a random pitch, so a line of speech never repeats exactly.
-    combos = [(240, "a", "e"), (260, "o", "i"), (230, "u", "a"), (270, "e", "o"), (250, "i", "a"),
-              (225, "a", "u"), (280, "o", "e"), (245, "e", "i"), (235, "u", "o"), (265, "a", "i"), (255, "i", "u")]
-    for i, (f0, va, vb) in enumerate(combos):
-        write_wav("sfx_voice%d" % (i + 1), lowpass(syllable(f0, va, vb), 4000), 0.6)
+    # A small, bright voice (around 410–480 Hz); most syllables fall a little, a few lift.
+    combos = [(460, "a", "e", -0.12), (475, "o", "i", -0.1), (420, "u", "a", 0.25), (440, "e", "o", -0.4),
+              (455, "i", "a", 0.15), (410, "a", "u", -0.15), (480, "o", "e", -0.5), (430, "e", "i", 0.6),
+              (445, "u", "o", -0.12), (465, "a", "i", 0.3), (450, "i", "u", -0.08)]
+    for i, (f0, va, vb, bend) in enumerate(combos):
+        write_wav("sfx_voice%d" % (i + 1), lowpass(syllable(f0, va, vb, 0.15, bend), 5000), 0.6)
 
 
 # ── Music ─────────────────────────────────────────────────────────────────────
@@ -714,6 +714,100 @@ def make_crumples():
     # One quick scrunch (about 0.5 s): a Relic sold off.
     write_wav("sfx_scrunch1", crumple(0.5, 3.0, 900), 0.45)
     write_wav("sfx_scrunch2", crumple(0.6, 3.0, 1100), 0.45)
+    make_effect_sounds()
+
+
+def shards(seconds, count, lo, hi, crack=1.0):
+    """Glass breaking: a sharp crack, then many tiny inharmonic tinkles falling away."""
+    n = int(seconds * SR)
+    t = np.arange(n) / SR
+    out = band_noise(n, 2000, 12000) * np.exp(-t / 0.012) * crack
+    for _ in range(count):
+        at = vrng.exponential(seconds * 0.18)
+        if at > seconds * 0.8:
+            continue
+        m = int(0.12 * SR)
+        tt = np.arange(m) / SR
+        f = vrng.uniform(lo, hi)
+        ring = sum(np.sin(2 * np.pi * f * r * tt + vrng.uniform(0, 6.3)) * a for r, a in ((1, 1), (2.32, 0.5), (4.25, 0.25)))
+        place(out, ring * np.exp(-tt / vrng.uniform(0.01, 0.04)) * vrng.uniform(0.15, 0.6) * np.exp(-at / (seconds * 0.4)), at * SR, loop=False)
+    return out
+
+
+def shimmer(seconds, f_from, f_to, partials, peak_at, wobble=6.0):
+    """A finish catching the light: a tone that glides and swells, with beating partials."""
+    n = int(seconds * SR)
+    t = np.arange(n) / SR
+    f = f_from * (f_to / f_from) ** (t / seconds)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    x = sum(a * np.sin(r * ph + 0.3 * np.sin(2 * np.pi * wobble * t * r)) for r, a in partials)
+    e = np.where(t < peak_at, (t / peak_at) ** 1.5, np.exp(-(t - peak_at) / (seconds * 0.25)))
+    return x * e
+
+
+def arpeggio_sparkle(notes, step, ring=0.5):
+    """Rising bell notes with a glitter of high noise on each."""
+    parts = []
+    for i, m in enumerate(notes):
+        k = int(0.06 * SR)
+        glit = band_noise(k, 6000, 14000) * np.exp(-np.arange(k) / (0.015 * SR)) * 0.25
+        parts.append((i * step, bell(hz(m), ring) * (0.7 + 0.3 * i / len(notes))))
+        parts.append((i * step, glit))
+    return seq(parts)
+
+
+def make_effect_sounds():
+    # A Crystal cell shattering after its line scores (three takes)
+    write_wav("sfx_shatter1", shards(0.7, 40, 2500, 4200), 0.6)
+    write_wav("sfx_shatter2", shards(0.7, 55, 2800, 4800, 0.8), 0.6)
+    write_wav("sfx_shatter3", shards(0.75, 30, 2200, 3800, 1.2), 0.6)
+    # Cell finishes as they score: Etched (+Chips) a bright metallic swell; Prismatic (+Mult)
+    # a sweeping chorus that climbs; Fractal (×Mult) a rising sparkle of bells.
+    write_wav("sfx_etched", shimmer(0.65, 380, 470, ((1, 1), (2.01, 0.5), (3.02, 0.3), (4.1, 0.2)), 0.3), 0.5)
+    write_wav("sfx_prismatic", lowpass(shimmer(1.1, 150, 790, ((1, 1), (1.5, 0.6), (2, 0.5), (3, 0.25)), 0.15, 3.0), 3000), 0.5)
+    write_wav("sfx_fractal", arpeggio_sparkle((69, 73, 76, 81, 85, 88, 93), 0.09, 0.6), 0.5)
+    # Using a Tool: a quick magic chime, then the Tool dissolves with a glittering crumple
+    write_wav("sfx_tool1", seq([(0, bell(1020, 0.3)), (0.04, bell(1530, 0.28) * 0.6), (0.0, tone(510, 0.3, "tri", d=0.15) * 0.4)]), 0.5)
+    write_wav("sfx_tool2", seq([(0, bell(707, 0.4)), (0.05, bell(1060, 0.35) * 0.6), (0.1, bell(1414, 0.3) * 0.4)]), 0.5)
+    for i, (secs, f_hi) in enumerate(((1.6, 1050), (2.0, 1000), (2.5, 1040))):
+        dis = crumple(secs, 2.5, 500) * 0.5 + shimmer(secs, f_hi, f_hi * 0.58, ((1, 1), (1.5, 0.4), (2, 0.3)), secs * 0.42, 5.0)
+        write_wav("sfx_dissolve%d" % (i + 1), lowpass(dis, 5000), 0.45)
+    # Mult: two hits, a tonal knock whose overtone lifts an octave, and a rounder one with body
+    n = int(0.45 * SR)
+    t = np.arange(n) / SR
+    hit1 = (np.sin(2 * np.pi * 320 * t) + 0.5 * np.sin(2 * np.pi * 320 * (1 + np.minimum(t / 0.08, 1)) * t)) * np.exp(-t / 0.09)
+    hit1 += band_noise(n, 2500, 8000) * np.exp(-t / 0.006) * 0.4
+    write_wav("sfx_mult1", hit1, 0.65)
+    hit2 = (np.sin(2 * np.pi * 330 * t) + 0.6 * np.sin(2 * np.pi * 218 * t) + 0.3 * np.sin(2 * np.pi * 660 * t)) * np.exp(-t / 0.12)
+    hit2 *= np.minimum(t / 0.02, 1)
+    hit2 += band_noise(n, 2000, 6000) * np.exp(-t / 0.008) * 0.3
+    write_wav("sfx_mult2", hit2, 0.65)
+    # A Pattern loses a level (a Boss effect): a swell that sinks
+    n = int(1.1 * SR)
+    t = np.arange(n) / SR
+    f = 790 * (196 / 790) ** np.clip((t - 0.2) / 0.6, 0, 1)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    e = np.where(t < 0.73, (t / 0.73) ** 2, np.exp(-(t - 0.73) / 0.1))
+    write_wav("sfx_negative", (np.sin(ph) + 0.4 * np.sin(2 * ph) + 0.2 * np.sin(0.5 * ph)) * e, 0.55)
+    # A Boss Challenge beaten: a gong (inharmonic partials, the low one lingering)
+    n = int(1.3 * SR)
+    t = np.arange(n) / SR
+    gong = sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t / d) for f, a, d in
+               ((349, 1.0, 0.6), (524, 0.8, 0.35), (787, 0.4, 0.2), (1180, 0.25, 0.12), (1650, 0.15, 0.08)))
+    gong *= np.minimum(t / 0.01, 1)
+    gong += band_noise(n, 200, 1500) * np.exp(-t / 0.03) * 0.3
+    write_wav("sfx_gong", gong, 0.7)
+    # One line beats the whole requirement: a burst (a quick boom, then a long rumbling tail)
+    n = int(1.8 * SR)
+    t = np.arange(n) / SR
+    boom = sweep(120, 35, 1.8) * np.exp(-t / 0.25)
+    body = lowpass(band_noise(n, 150, 4000), 2500) * np.exp(-t / 0.45) * 2.2
+    write_wav("sfx_burst", boom + body + band_noise(n, 2000, 9000) * np.exp(-t / 0.05) * 0.3, 0.7)
+    # A Boss rewrites targets: a quick bright slice
+    n = int(0.3 * SR)
+    t = np.arange(n) / SR
+    sl = band_noise(n, 3500, 9000) * np.exp(-((t - 0.11) / 0.05) ** 2)
+    write_wav("sfx_slice", sl + 0.2 * np.sin(2 * np.pi * (4300 + 1500 * t / 0.3) * t) * np.exp(-((t - 0.11) / 0.06) ** 2), 0.5)
 
 
 if __name__ == "__main__":

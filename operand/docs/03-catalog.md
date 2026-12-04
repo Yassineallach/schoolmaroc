@@ -441,7 +441,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 1 | Bonus card | +30 Chips | **Weighted (coating)** | +30 Chips when scored. |  | — | tested ✓src |
 | 2 | Mult card | +4 Mult | **Charged (coating)** | +4 Mult when scored. |  | — | tested ✓src |
 | 3 | Wild card | Counts as every suit | **Variable (coating)** | Its digit counts as every digit for Patterns. |  | — | designed ✓src |
-| 4 | Glass card | ×2 Mult, 1 in 4 destroyed | **Crystal (coating)** | ×2 Mult; 1 in 4 chance to shatter after scoring. |  | — | designed ✓src |
+| 4 | Glass card | ×2 Mult, 1 in 4 destroyed | **Crystal (coating)** | ×2 Mult; 1 in 4 chance to shatter after scoring. |  | — | tested ✓src |
 | 5 | Steel card | ×1.5 Mult while held | **Iron (coating)** | ×1.5 Mult while it holds a pending digit outside the scored line. |  | — | tested ✓src |
 | 6 | Stone card | +50 Chips, no rank or suit, always scores | **Zero (coating)** | Value 0, +50 Chips, ignored by Patterns. Dividing by it is illegal. |  | — | tested ✓src |
 | 7 | Gold card | $3 if held at end of round | **Gilded (coating)** | $3 at end of round if it holds a pending digit. |  | — | designed ✓src |

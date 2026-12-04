@@ -401,6 +401,7 @@ func submit(li: int) -> Dictionary:
 	out["pattern_level"] = lv["pattern_level"]
 	out["form_level"] = lv["form_level"]
 	out["breakdown"] = breakdown(s["events"])
+	_shatter_crystal(li, out)
 	money += s["dollars"]
 	if active_boss():
 		_boss_after_play(active_boss().on_play(ctx), s["pattern"], out)
@@ -458,6 +459,22 @@ func breakdown(events: Array) -> Dictionary:
 		row["dollars"] += e.get("dollars", 0)
 		row["triggers"] += 1
 	return {"digits": digits, "relics": relics, "bonuses": bonuses}
+
+
+## Crystal coating: after its line scores, each Crystal cell has a 1 in 4 chance to shatter,
+## losing the coating (the digit stays). out["shattered"] lists the cells; stats count them.
+func _shatter_crystal(li: int, out: Dictionary) -> void:
+	var shattered := []
+	for c in grid.lines[li]["cells"]:
+		var sp: Dictionary = grid.specials.get(c, {})
+		if sp.get("coating", "") == "crystal_c" and rng.chance("crystal", 4):
+			sp.erase("coating")
+			if sp.is_empty():
+				grid.specials.erase(c)
+			shattered.append(c)
+	if not shattered.is_empty():
+		out["shattered"] = shattered
+		stats["shattered"] = stats.get("shattered", 0) + shattered.size()
 
 
 func _boss_after_play(e: Dictionary, pattern: String, out: Dictionary) -> void:
