@@ -634,11 +634,46 @@ def make_chip_coin_variants():
     write_wav("sfx_chip2", seq([(0, clack(ring=(2300, 3700, 6100))), (0.0, ping), (0.0, knock),
                                 (0.018, clack(0.5, decay=0.008)), (0.04, clack(0.35, decay=0.006))]), 0.6)
     # Money: a coin that rings up quickly, and a sharper strike.
-    write_wav("sfx_coin1", coin_ring(1950, 0.02, 0.09), 0.6)
-    write_wav("sfx_coin2", coin_ring(2250, 0.002, 0.06, bright=1.4), 0.6)
+    write_wav("sfx_coin1", coin_ring(3000, 0.02, 0.09), 0.6)
+    write_wav("sfx_coin2", coin_ring(3400, 0.002, 0.06, bright=1.4), 0.6)
     # A third slide with a brighter swish.
     sw = slide(85, 7000, 0.06)
     write_wav("sfx_slide3", sw + highpass(sw, 4000) * 0.5, 0.45)
+    make_coin_bounces()
+
+
+def bounce(f0, hits, gap, shrink=0.55):
+    """One coin dropped on the table: each bounce comes sooner and softer than the last."""
+    parts, at, g = [], 0.0, 1.0
+    for k in range(hits):
+        parts.append((at, coin_ring(f0 * (1 + 0.01 * k), 0.002, 0.05 * g + 0.02) * g))
+        at += gap * (shrink ** k)
+        g *= 0.6
+    return seq(parts)
+
+
+def shower(count, span, f_lo, f_hi, swell=0.3):
+    """A handful of coins: rings at random moments over `span`, thickest near `swell` × span,
+    tailing off at the end, with a soft low rattle under the first hits."""
+    parts = []
+    for _ in range(count):
+        u = vrng.beta(2.0, 2.0 / max(swell, 0.05))
+        g = vrng.uniform(0.35, 1.0) * (1 - 0.6 * u)
+        parts.append((u * span, coin_ring(vrng.uniform(f_lo, f_hi), 0.002, vrng.uniform(0.04, 0.09)) * g))
+    n = int(0.12 * SR)
+    t = np.arange(n) / SR
+    rattle = band_noise(n, 1500, 5000) * np.exp(-t / 0.04) * 0.25
+    parts.append((0.0, rattle))
+    return seq(parts)
+
+
+def make_coin_bounces():
+    # More single coins for the "coin" group: dropped and bouncing.
+    write_wav("sfx_coin3", bounce(3200, 3, 0.06), 0.6)
+    write_wav("sfx_coin4", bounce(2800, 4, 0.075, 0.7), 0.6)
+    # Handfuls ("coins" group) for big payouts: a quick pile and a long cascade.
+    write_wav("sfx_coins1", shower(14, 0.22, 2700, 3800), 0.7)
+    write_wav("sfx_coins2", shower(28, 0.5, 2500, 4000, swell=0.2), 0.7)
 
 
 if __name__ == "__main__":

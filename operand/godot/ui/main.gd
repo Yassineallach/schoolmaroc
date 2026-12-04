@@ -685,7 +685,7 @@ func _counter_alerts() -> void:
 		popup(text, col, node.get_global_rect().get_center(), 26)
 		_pop(node, 1.3)
 		match key:
-			"money": Sound.play("coin")
+			"money": Sound.play("coins" if delta >= 10 else "coin")
 			"ante":
 				Sound.play("select", 0.685, 0.2)
 				Sound.play("timpani", 0.8)
@@ -1744,8 +1744,7 @@ func _reveal_cash_out(v: VBoxContainer, rows: Array, labels: Array, cash: Button
 			if not is_instance_valid(lbl):
 				return
 			lbl.text = "$%d" % dollars
-			Sound.play("coin", randf_range(0.9, 1.1), 0.7)
-			Sound.play("coin", 1.3, 0.8)
+			Sound.play("coins", randf_range(0.95, 1.05), 0.8)
 		else:
 			var gap := 0.18 - (0.13 if dollars > 20 else (0.1 if dollars > 9 else 0.0))
 			for i in dollars:
@@ -1762,6 +1761,8 @@ func _reveal_cash_out(v: VBoxContainer, rows: Array, labels: Array, cash: Button
 	cash.create_tween().tween_property(cash, "modulate:a", 1.0, 0.15)
 	_pop(cash, 1.15)
 	Sound.play("coin", pitch, 1.0)
+	if total >= 20:
+		Sound.play("coins", 1.0, 0.6)
 
 
 func _shop(main: VBoxContainer, entering: bool) -> void:
