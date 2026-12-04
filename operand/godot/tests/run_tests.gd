@@ -778,7 +778,7 @@ func test_sound() -> void:
 	music_codes.sort()
 	eq(music_codes, ["music_boss", "music_menu", "music_round", "music_select", "music_shop"], "sound: five music tracks")
 	is_true(music_codes.all(func(c): return snd.streams[c].get_length() > 79.0), "sound: music loops run 80 s")
-	for code in ["sfx_click", "sfx_tile", "sfx_chip", "sfx_mult", "sfx_xmult", "sfx_coin", "sfx_score", "sfx_error", "ambient_tension"]:
+	for code in ["sfx_click", "sfx_tile", "sfx_chip1", "sfx_chip2", "sfx_mult", "sfx_xmult", "sfx_coin1", "sfx_coin2", "sfx_score", "sfx_error", "ambient_tension"]:
 		is_true(snd.streams.has(code), "sound: %s loaded" % code)
 	is_true(music_codes.all(func(c): return snd.streams[c].loop), "sound: music loops")
 	var lengths := music_codes.map(func(c): return snd.streams[c].get_length())
@@ -792,8 +792,8 @@ func test_sound() -> void:
 	is_true(snd.play("chip") != null, "sound: play returns a player")
 	is_true(snd.play("sfx_chip", 1.5) != null, "sound: full code accepted")
 	for i in 12:
-		snd.play("chip")
-	is_true(snd.pools["sfx_chip"].size() <= snd.MAX_VOICES, "sound: voices capped per sound")
+		snd.play("mult")
+	is_true(snd.pools["sfx_mult"].size() <= snd.MAX_VOICES, "sound: voices capped per sound")
 	eq(snd.play("no_such_sound"), null, "sound: unknown code ignored")
 	snd._volumes["sfx"] = 0.0
 	eq(snd.play("chip"), null, "sound: muted effects do not play")
@@ -830,7 +830,7 @@ func test_sound() -> void:
 	# Spare players released
 	snd.stop_all()
 	snd.release_idle()
-	eq(snd.pools["sfx_chip"].size(), 1, "sound: idle extra players released")
+	eq(snd.pools["sfx_mult"].size(), 1, "sound: idle extra players released")
 	for i in range(1, 12):
 		is_true(snd.streams.has("sfx_voice%d" % i), "sound: mascot voice %d loaded" % i)
 	# Variant groups
@@ -839,8 +839,10 @@ func test_sound() -> void:
 	is_true(not snd.variants.has("ambient_organ"), "sound: a numbered file beside an unnumbered one is not a group")
 	eq(snd.variants.get("sfx_card", []).size(), 3, "sound: three card snaps grouped")
 	eq(snd.variants.get("sfx_fan", []).size(), 2, "sound: two riffles grouped")
-	eq(snd.variants.get("sfx_slide", []).size(), 2, "sound: two slides grouped")
+	eq(snd.variants.get("sfx_slide", []).size(), 3, "sound: three slides grouped")
 	eq(snd.variants.get("sfx_refuse", []).size(), 2, "sound: two refusal thunks grouped")
+	eq(snd.variants.get("sfx_chip", []).size(), 2, "sound: two chip clacks grouped")
+	eq(snd.variants.get("sfx_coin", []).size(), 2, "sound: two coins grouped")
 	is_true(snd.play("card") != null and snd.play("refuse") != null and snd.play("fan") != null and snd.play("slide") != null, "sound: every group plays")
 	var heard := {}
 	for i in 60:

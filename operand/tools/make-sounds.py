@@ -199,8 +199,7 @@ def make_sfx():
     flick = highpass(noise(int(0.09 * SR)), 1800) * env(int(0.09 * SR), 0.002, 0.03, r=0.04)
     # (sfx_card1-3 replaced this in make_variants; the noise is still drawn so every later
     # sound keeps its random numbers.)
-    # Chips: a bright ping (pitched up event by event during scoring)
-    write_wav("sfx_chip", bell(1320, 0.35), 0.6)
+    # (Chips and money: sfx_chip1-2 and sfx_coin1-2 in make_chip_coin_variants.)
     # Mult: a rounder, lower pluck with a little grit
     m = tone(392, 0.3, "square", d=0.12, r=0.1)
     write_wav("sfx_mult", lowpass(m, 2400) + 0.4 * tone(784, 0.3, d=0.1), 0.65)
@@ -210,8 +209,6 @@ def make_sfx():
               (0, tone(hz(69), 0.6, "tri", d=0.3, r=0.2)),
               (0.02, 0.4 * sweep(400, 1600, 0.4) * env(int(0.4 * SR), 0.01, 0.3))])
     write_wav("sfx_xmult", xm, 0.8)
-    # Money: two quick metallic pings
-    write_wav("sfx_coin", seq([(0, bell(1976, 0.18)), (0.07, bell(2637, 0.3))]), 0.55)
     # A line's total lands: low thump plus a shimmer chord
     thump = sweep(160, 50, 0.3) * env(int(0.3 * SR), 0.001, 0.15, r=0.1)
     shim = sum(tone(hz(n), 0.8, "tri", a=0.01, d=0.5, r=0.3) for n in (72, 76, 79, 84)) * 0.3
@@ -602,6 +599,46 @@ def make_card_variants():
     # Refused taps: a short wooden thunk, two pitches.
     write_wav("sfx_refuse1", refuse(285), 0.6)
     write_wav("sfx_refuse2", refuse(250), 0.6)
+    make_chip_coin_variants()
+
+
+def clack(gain=1.0, ring=(2100, 3400, 5600), decay=0.012):
+    """Two plastic chips knocking: a click of bright noise and a few short inharmonic rings."""
+    n = int(0.06 * SR)
+    t = np.arange(n) / SR
+    click = band_noise(n, 2500, 9000) * np.exp(-t / 0.0025)
+    click /= max(np.max(np.abs(click)), 1e-9)
+    modes = sum(np.sin(2 * np.pi * f * t + vrng.uniform(0, 6.3)) * a
+                for f, a in zip([f * vrng.uniform(0.96, 1.04) for f in ring], (0.5, 0.35, 0.25)))
+    return (click + modes * np.exp(-t / decay)) * gain
+
+
+def coin_ring(f0, attack, decay, bright=1.0):
+    """A coin: inharmonic metal partials over a sparkle of very high noise."""
+    n = int((decay * 4 + 0.05) * SR)
+    t = np.arange(n) / SR
+    partials = ((1.0, 0.18), (2.76, 0.6), (4.07, 0.5), (5.4, 0.4))
+    x = sum(a * np.sin(2 * np.pi * f0 * r * t) * np.exp(-t / (decay / (1 + 0.4 * k)))
+            for k, (r, a) in enumerate(partials))
+    x *= np.minimum(t / max(attack, 1e-4), 1.0)
+    sparkle = band_noise(n, 8000, 16000) * np.exp(-t / 0.04) * 0.9 * bright
+    return x + sparkle
+
+
+def make_chip_coin_variants():
+    # Chips (one per scoring step, pitched up as the chain grows): a chip clack over a quieter
+    # ping that carries the rising pitch. Two takes, picked at random.
+    ping = bell(1320, 0.3) * 0.22
+    write_wav("sfx_chip1", seq([(0, clack()), (0.0, ping), (0.055, clack(0.55))]), 0.6)
+    knock = sweep(200, 170, 0.08) * env(int(0.08 * SR), 0.001, 0.03) * 0.5
+    write_wav("sfx_chip2", seq([(0, clack(ring=(2300, 3700, 6100))), (0.0, ping), (0.0, knock),
+                                (0.018, clack(0.5, decay=0.008)), (0.04, clack(0.35, decay=0.006))]), 0.6)
+    # Money: a coin that rings up quickly, and a sharper strike.
+    write_wav("sfx_coin1", coin_ring(1950, 0.02, 0.09), 0.6)
+    write_wav("sfx_coin2", coin_ring(2250, 0.002, 0.06, bright=1.4), 0.6)
+    # A third slide with a brighter swish.
+    sw = slide(85, 7000, 0.06)
+    write_wav("sfx_slide3", sw + highpass(sw, 4000) * 0.5, 0.45)
 
 
 if __name__ == "__main__":
