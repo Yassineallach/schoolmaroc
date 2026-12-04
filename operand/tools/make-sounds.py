@@ -1,0 +1,368 @@
+#!/usr/bin/env python3
+"""Synthesizes every OPERAND sound from scratch (no samples, no third-party audio).
+
+Usage: python3 tools/make-sounds.py   (from operand/; needs numpy and ffmpeg with libvorbis)
+
+Writes godot/sounds/:
+  sfx_*.wav     short effects, 16-bit mono 44.1 kHz
+  music_*.ogg   four music tracks with the same tempo, chords and length, so the game can play
+                them all at once and crossfade between them without losing the beat
+  ambient_*.ogg a looping background layer
+Output is deterministic (fixed random seed), so re-running gives the same files.
+"""
+import os
+import subprocess
+import wave
+
+import numpy as np
+
+SR = 44100
+OUT = os.path.join(os.path.dirname(__file__), "..", "godot", "sounds")
+rng = np.random.default_rng(20261204)
+
+
+# ── Building blocks ───────────────────────────────────────────────────────────
+
+def t_axis(dur):
+    return np.arange(int(dur * SR)) / SR
+
+
+def hz(midi):
+    return 440.0 * 2 ** ((midi - 69) / 12)
+
+
+def env(n, a=0.005, d=0.1, s=0.0, r=0.05, dur=None):
+    """Attack-decay-sustain-release envelope over n samples (times in seconds)."""
+    out = np.zeros(n)
+    a_n, d_n, r_n = int(a * SR), int(d * SR), min(int(r * SR), n // 2)
+    hold = n - r_n if dur is None else min(n - r_n, int(dur * SR))
+    i = 0
+    if a_n:
+        k = min(a_n, n)
+        out[:k] = np.linspace(0, 1, a_n)[:k]
+        i = k
+    if d_n and i < hold:
+        k = min(d_n, hold - i)
+        out[i:i + k] = 1 + (s - 1) * (1 - np.exp(-5 * np.arange(k) / d_n))
+        i += k
+    if i < hold:
+        out[i:hold] = out[i - 1] if i else s
+    if hold < n:
+        start = out[hold - 1] if hold else 0
+        out[hold:] = start * np.exp(-6 * np.arange(n - hold) / max(r_n, 1))
+    return out
+
+
+def lowpass(x, cutoff, circular=False):
+    """Smooth two-pole style lowpass in the frequency domain (circular for seamless loops)."""
+    pad = 0 if circular else min(len(x), SR // 2)
+    y = np.concatenate([x, np.zeros(pad)])
+    f = np.fft.rfftfreq(len(y), 1 / SR)
+    spec = np.fft.rfft(y) / np.sqrt(1 + (f / cutoff) ** 4)
+    return np.fft.irfft(spec, len(y))[:len(x)]
+
+
+def highpass(x, cutoff):
+    return x - lowpass(x, cutoff)
+
+
+def osc(kind, freq, t, detune=0.0):
+    ph = 2 * np.pi * freq * (1 + detune) * t
+    if kind == "sine":
+        return np.sin(ph)
+    if kind == "tri":
+        return 2 / np.pi * np.arcsin(np.sin(ph))
+    if kind == "saw":  # band-limited: sum of harmonics below Nyquist
+        out = np.zeros_like(t)
+        k = 1
+        while freq * k < SR / 2.2 and k < 40:
+            out += np.sin(ph * k) / k
+            k += 1
+        return out * 0.6
+    if kind == "square":
+        out = np.zeros_like(t)
+        k = 1
+        while freq * k < SR / 2.2 and k < 40:
+            out += np.sin(ph * k) / k
+            k += 2
+        return out * 0.8
+    raise ValueError(kind)
+
+
+def noise(n):
+    return rng.uniform(-1, 1, n)
+
+
+def place(buf, sig, at, loop=True):
+    """Adds sig into buf at sample `at`; with loop, a tail past the end wraps to the start."""
+    at = int(at)
+    n = len(buf)
+    end = at + len(sig)
+    if end <= n:
+        buf[at:end] += sig
+    elif loop:
+        k = n - at
+        buf[at:] += sig[:k]
+        rest = sig[k:]
+        while len(rest):
+            m = min(len(rest), n)
+            buf[:m] += rest[:m]
+            rest = rest[m:]
+    else:
+        buf[at:] += sig[:n - at]
+
+
+def norm(x, peak):
+    m = np.max(np.abs(x))
+    return x if m == 0 else x * (peak / m)
+
+
+def write_wav(name, x, peak=0.8):
+    x = norm(x, peak)
+    fade = min(len(x), int(0.004 * SR))
+    x[-fade:] *= np.linspace(1, 0, fade)
+    path = os.path.join(OUT, name + ".wav")
+    with wave.open(path, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes((np.clip(x, -1, 1) * 32767).astype("<i2").tobytes())
+    return path
+
+
+def write_ogg(name, x, peak):
+    x = norm(x, peak)
+    tmp = write_wav("_tmp_" + name, x, peak)
+    path = os.path.join(OUT, name + ".ogg")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", tmp, "-c:a", "libvorbis", "-q:a", "4", path], check=True)
+    os.remove(tmp)
+
+
+# ── Sound effects ─────────────────────────────────────────────────────────────
+
+def tone(freq, dur, kind="sine", a=0.002, d=0.08, s=0.0, r=0.04, harm=()):
+    t = t_axis(dur)
+    x = osc(kind, freq, t)
+    for k, g in harm:
+        x = x + g * osc("sine", freq * k, t)
+    return x * env(len(t), a, d, s, r)
+
+
+def sweep(f0, f1, dur, kind="sine"):
+    t = t_axis(dur)
+    f = f0 * (f1 / f0) ** (t / dur)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    return np.sin(ph) if kind == "sine" else 2 / np.pi * np.arcsin(np.sin(ph))
+
+
+def seq(parts):
+    """parts: [(start_s, signal)] mixed into one buffer."""
+    n = max(int(s * SR) + len(x) for s, x in parts)
+    buf = np.zeros(n)
+    for s, x in parts:
+        place(buf, x, s * SR, loop=False)
+    return buf
+
+
+def bell(freq, dur=0.5):
+    # Inharmonic partials give a small glass-bell tone.
+    return tone(freq, dur, d=dur * 0.6, r=dur * 0.3, harm=((2.76, 0.35), (5.4, 0.12)))
+
+
+def make_sfx():
+    # UI tap: a short rounded tick
+    write_wav("sfx_click", lowpass(tone(1100, 0.05, "tri", d=0.02, r=0.02) + 0.3 * noise(int(0.05 * SR)) * env(int(0.05 * SR), 0.0005, 0.008), 5000), 0.55)
+    # Placing a digit: a soft wooden knock (pitch set per digit in game)
+    knock = tone(520, 0.12, "sine", d=0.05, r=0.05, harm=((2.02, 0.4), (3.1, 0.15)))
+    knock += 0.25 * lowpass(noise(len(knock)), 2500) * env(len(knock), 0.0005, 0.01)
+    write_wav("sfx_tile", knock, 0.7)
+    # Erasing: the knock falling in pitch
+    write_wav("sfx_erase", sweep(700, 330, 0.11, "tri") * env(int(0.11 * SR), 0.002, 0.06, r=0.04), 0.5)
+    # Selecting a cell or line
+    write_wav("sfx_select", tone(880, 0.07, "sine", d=0.04, r=0.02, harm=((2, 0.2),)), 0.45)
+    # Card / Relic tap: a papery flick
+    flick = highpass(noise(int(0.09 * SR)), 1800) * env(int(0.09 * SR), 0.002, 0.03, r=0.04)
+    write_wav("sfx_card", flick + 0.3 * tone(660, 0.09, d=0.03), 0.5)
+    # Chips: a bright ping (pitched up event by event during scoring)
+    write_wav("sfx_chip", bell(1320, 0.35), 0.6)
+    # Mult: a rounder, lower pluck with a little grit
+    m = tone(392, 0.3, "square", d=0.12, r=0.1)
+    write_wav("sfx_mult", lowpass(m, 2400) + 0.4 * tone(784, 0.3, d=0.1), 0.65)
+    # ×Mult: a struck chord with a rising tail
+    xm = seq([(0, lowpass(tone(hz(57), 0.6, "saw", d=0.3, r=0.2), 3000)),
+              (0, tone(hz(64), 0.6, "tri", d=0.3, r=0.2)),
+              (0, tone(hz(69), 0.6, "tri", d=0.3, r=0.2)),
+              (0.02, 0.4 * sweep(400, 1600, 0.4) * env(int(0.4 * SR), 0.01, 0.3))])
+    write_wav("sfx_xmult", xm, 0.8)
+    # Money: two quick metallic pings
+    write_wav("sfx_coin", seq([(0, bell(1976, 0.18)), (0.07, bell(2637, 0.3))]), 0.55)
+    # A line's total lands: low thump plus a shimmer chord
+    thump = sweep(160, 50, 0.3) * env(int(0.3 * SR), 0.001, 0.15, r=0.1)
+    shim = sum(tone(hz(n), 0.8, "tri", a=0.01, d=0.5, r=0.3) for n in (72, 76, 79, 84)) * 0.3
+    write_wav("sfx_score", seq([(0, thump), (0.01, shim)]), 0.8)
+    # Round won: rising arpeggio
+    write_wav("sfx_win", seq([(i * 0.08, bell(hz(n), 0.5)) for i, n in enumerate((69, 73, 76, 81, 85))]), 0.7)
+    # Run won: longer fanfare
+    fan = [(i * 0.11, tone(hz(n), 0.7, "tri", d=0.4, r=0.3, harm=((2, 0.3),))) for i, n in enumerate((60, 64, 67, 72, 76, 79))]
+    fan.append((0.7, sum(tone(hz(n), 1.4, "saw", a=0.02, d=1.0, s=0.3, r=0.4) for n in (60, 64, 67, 72)) * 0.25))
+    write_wav("sfx_victory", lowpass(seq(fan), 4000), 0.8)
+    # Run lost: slow falling minor line
+    write_wav("sfx_lose", lowpass(seq([(i * 0.22, tone(hz(n), 0.6, "saw", a=0.01, d=0.4, r=0.2)) for i, n in enumerate((64, 63, 60, 56))]), 1800), 0.7)
+    # Buying: coin plus a soft thud
+    write_wav("sfx_buy", seq([(0, sweep(200, 70, 0.15) * env(int(0.15 * SR), 0.001, 0.08)), (0.03, bell(2349, 0.3))]), 0.65)
+    # Reroll: a quick noise riffle
+    rif = np.concatenate([highpass(noise(int(0.025 * SR)), 2500) * env(int(0.025 * SR), 0.001, 0.01) * (0.6 + 0.4 * (i % 2)) for i in range(8)])
+    write_wav("sfx_reroll", rif, 0.5)
+    # Rewrite: a pencil scribble
+    n = int(0.3 * SR)
+    scrib = lowpass(highpass(noise(n), 1500), 6000) * (0.6 + 0.4 * np.sin(2 * np.pi * 14 * t_axis(0.3))) * env(n, 0.01, 0.2, 0.5, 0.06)
+    write_wav("sfx_rewrite", scrib, 0.5)
+    # Not allowed: a short low double buzz
+    write_wav("sfx_error", lowpass(seq([(0, tone(150, 0.09, "square", d=0.05, s=0.6, r=0.02)), (0.11, tone(140, 0.12, "square", d=0.06, s=0.6, r=0.03))]), 1200), 0.28)
+    # Panel moving in
+    n = int(0.35 * SR)
+    wh = lowpass(noise(n), 900 + 2500 * np.sin(np.pi * np.arange(n) / n).mean()) * env(n, 0.12, 0.15, r=0.1)
+    write_wav("sfx_whoosh", wh, 0.4)
+    # Boss Challenge begins: deep hit with a dissonant ring
+    boss = seq([(0, sweep(90, 35, 0.9) * env(int(0.9 * SR), 0.002, 0.6, r=0.3)),
+                (0, lowpass(tone(hz(45), 1.2, "saw", a=0.01, d=0.9, r=0.3) + tone(hz(51), 1.2, "saw", a=0.01, d=0.9, r=0.3), 900))])
+    write_wav("sfx_boss", boss, 0.85)
+    # A powerful hand: a sparkle run
+    write_wav("sfx_sparkle", seq([(i * 0.035, bell(hz(84 + k), 0.25) * (1 - i / 14)) for i, k in enumerate((0, 4, 7, 12, 7, 12, 16, 19, 16, 19, 24, 19, 24, 28))]), 0.55)
+
+
+# ── Music ─────────────────────────────────────────────────────────────────────
+# 96 BPM, 16 bars of 4/4 = 40 s. Eight chords, two bars each (an original progression in A minor).
+
+BPM = 96
+BEAT = 60 / BPM
+BARS = 16
+LOOP = int(round(BARS * 4 * BEAT * SR))
+CHORDS = [  # MIDI notes, low to high
+    (57, 60, 64, 67),   # Am7
+    (53, 57, 60, 64),   # Fmaj7
+    (48, 55, 60, 64),   # C
+    (55, 59, 62, 67),   # G
+    (50, 57, 60, 65),   # Dm7
+    (57, 60, 64, 69),   # Am
+    (53, 57, 60, 65),   # F
+    (52, 56, 59, 64),   # E
+]
+SCALE = [57, 59, 60, 62, 64, 65, 67, 69, 71, 72, 74, 76]
+
+
+def beat_at(b):
+    return b * BEAT * SR
+
+
+def chord_of(beat):
+    return CHORDS[int(beat // 8) % len(CHORDS)]
+
+
+def pad(shift=0, cutoff=1400, gain=1.0, kind="saw"):
+    buf = np.zeros(LOOP)
+    for i, ch in enumerate(CHORDS):
+        dur = 8 * BEAT + 0.6
+        t = t_axis(dur)
+        x = np.zeros_like(t)
+        for n in ch:
+            f = hz(n + shift)
+            x += osc(kind, f, t, -0.004) + osc(kind, f, t, 0.004)
+        x *= env(len(t), 0.5, 0.5, 0.8, 0.6, dur=8 * BEAT)
+        place(buf, x, beat_at(i * 8))
+    return lowpass(buf, cutoff, circular=True) * gain
+
+
+def bass(pattern, octave=-12, gain=1.0, kind="tri", cutoff=600):
+    """pattern: beats within a bar where the root sounds, with lengths: [(beat, length)]."""
+    buf = np.zeros(LOOP)
+    for bar in range(BARS):
+        for b, ln in pattern:
+            beat = bar * 4 + b
+            root = chord_of(beat)[0] + octave
+            t = t_axis(ln * BEAT)
+            x = osc(kind, hz(root), t) + 0.5 * osc("sine", hz(root), t)
+            x *= env(len(t), 0.01, ln * BEAT * 0.5, 0.6, 0.05)
+            place(buf, x, beat_at(beat))
+    return lowpass(buf, cutoff, circular=True) * gain
+
+
+def pluck(freq, dur, bright=3000):
+    t = t_axis(dur)
+    x = osc("tri", freq, t) + 0.3 * osc("sine", freq * 2, t) + 0.1 * osc("sine", freq * 3, t)
+    return lowpass(x * env(len(t), 0.002, dur * 0.4, 0.0, dur * 0.2), bright)
+
+
+def arp(step_beats, order, octave=12, gain=1.0, bright=3000, skip=()):
+    buf = np.zeros(LOOP)
+    steps = int(BARS * 4 / step_beats)
+    for s in range(steps):
+        if s % len(order) in skip:
+            continue
+        beat = s * step_beats
+        ch = chord_of(beat)
+        n = ch[order[s % len(order)] % len(ch)] + octave
+        place(buf, pluck(hz(n), min(0.8, step_beats * BEAT * 2.2), bright), beat_at(beat))
+    return buf * gain
+
+
+def melody(notes, gain=1.0):
+    """notes: [(beat, scale degree, length in beats)] repeated every 32 beats."""
+    buf = np.zeros(LOOP)
+    for rep in range(int(BARS * 4 / 32)):
+        for beat, deg, ln in notes:
+            n = SCALE[deg % len(SCALE)] + 12 * (deg // len(SCALE)) + 12
+            place(buf, bell(hz(n), ln * BEAT + 0.4), beat_at(rep * 32 + beat))
+    return buf * gain
+
+
+def hats(step_beats, offset=0.0, gain=1.0, decay=0.03):
+    buf = np.zeros(LOOP)
+    n = int(0.08 * SR)
+    hit = highpass(noise(n), 6000) * env(n, 0.0005, decay)
+    for s in range(int(BARS * 4 / step_beats)):
+        acc = 1.0 if s % 2 == 0 else 0.6
+        place(buf, hit * acc, beat_at(s * step_beats + offset))
+    return buf * gain
+
+
+def kicks(beats, gain=1.0):
+    buf = np.zeros(LOOP)
+    k = sweep(120, 42, 0.35) * env(int(0.35 * SR), 0.001, 0.18, r=0.1)
+    for bar in range(BARS):
+        for b in beats:
+            place(buf, k, beat_at(bar * 4 + b))
+    return buf * gain
+
+
+def make_music():
+    # Menu: soft pad and a slow arpeggio
+    menu = pad(cutoff=900, gain=0.5) + arp(1, (0, 2, 1, 3), 12, 0.45, 2000)
+    write_ogg("music_menu", menu, 0.5)
+    # Challenge: pad, walking roots, eighth-note arpeggio, light offbeat hats
+    rnd = (pad(cutoff=1200, gain=0.4) + bass([(0, 1.5), (1.5, 0.5), (2, 2)], gain=0.9)
+           + arp(0.5, (0, 1, 2, 3, 2, 1, 3, 2), 12, 0.5, 2800) + hats(1, 0.5, 0.18))
+    write_ogg("music_round", rnd, 0.5)
+    # Shop: brighter, bell melody and a shaker
+    tune = [(0, 4, 1), (1, 6, 1), (2, 7, 2), (4, 6, 1), (5, 4, 1), (6, 2, 2),
+            (8, 4, 1.5), (10, 5, 1), (11, 7, 1), (12, 9, 3), (16, 7, 1), (17, 6, 1), (18, 4, 2),
+            (20, 3, 1), (21, 4, 1), (22, 5, 2), (24, 4, 2), (26, 2, 1), (27, 1, 1), (28, 0, 4)]
+    shop = (pad(12, cutoff=2200, gain=0.25, kind="tri") + bass([(0, 1), (1, 1), (2, 1), (3, 1)], gain=0.7)
+            + melody(tune, 0.45) + hats(0.25, 0, 0.1, 0.015) + arp(1, (1, 2), 24, 0.2, 4000))
+    write_ogg("music_shop", shop, 0.5)
+    # Boss: an octave lower, darker, pulsing bass and a kick
+    boss = (pad(-12, cutoff=700, gain=0.55) + bass([(i * 0.5, 0.45) for i in range(8)], gain=0.8, kind="saw", cutoff=500)
+            + kicks((0, 2, 2.5), 0.9) + arp(0.25, (0, 3, 1, 3), 0, 0.22, 1600, skip=(2,)) + hats(1, 0.5, 0.12))
+    write_ogg("music_boss", boss, 0.55)
+    # Ambient tension: a slow beating drone on A with a tritone shimmer
+    t = np.arange(LOOP) / SR
+    lfo = 0.5 + 0.5 * np.sin(2 * np.pi * t / (LOOP / SR) * 4)
+    drone = (osc("saw", hz(33), t, -0.003) + osc("saw", hz(33), t, 0.003)) * 0.6 + 0.25 * osc("sine", hz(63), t) * lfo
+    write_ogg("ambient_tension", lowpass(drone, 500, circular=True), 0.5)
+
+
+if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True)
+    make_sfx()
+    make_music()
+    print("\n".join(sorted(os.listdir(OUT))))

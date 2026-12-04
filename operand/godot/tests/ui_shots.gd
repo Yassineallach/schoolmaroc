@@ -93,6 +93,9 @@ func _ready() -> void:
 	ui.refresh()
 	ui._open_collection()
 	await _shot("9_collection")
+	ui._open_audio_settings()
+	await _shot("9b_audio_settings")
+	print("music: ", Sound.desired_track, " players: ", Sound.music.size())
 	get_tree().quit()
 
 

@@ -235,6 +235,11 @@ Used throughout the catalog so translations are consistent:
 - **Grid:** clue cells show targets with an arrow; solved lines show ✓; live colours show hit / miss. Special cells carry a coloured corner badge (+C, +M, ×, ×2, $, ↻) and an explanation in the sidebar when selected.
 - **Scoring animation:** cells pulse in reading order, pending special cells and Relics pulse when they trigger, Chips and Mult tick up, the total runs into the round score. Speed 0.5×–4×; reduced-motion setting respected.
 - **Typography:** Pixelify Sans (SIL OFL). **Art:** all drawn in code for this game; nothing from the reference is used.
+- **Sound** (`autoload/sound.gd`, sounds in `godot/sounds/`, all synthesized for this game by `tools/make-sounds.py`; no outside audio):
+  - *Effects* play through a small pool of players per sound. A free player is reused, a busy pool grows up to 6 voices and then steals its oldest, and spare idle players are released every 4 s. Every button clicks; digits knock (pitched by digit); scoring steps ring a semitone higher each time (up to an octave); totals, money, buying, rerolling, rewriting, errors, winning and losing each have their own sound.
+  - *Music*: four tracks (menu, Challenge, Boss, shop) share one tempo, chord sequence and 40 s length. All four play at once in sync and only the chosen one is audible, so a change of screen crossfades on the beat (about 2 s). A lost run slows the music to 0.8×.
+  - *Ambient*: a low drone fades in during a Boss Challenge and louder on the last Play.
+  - *Volumes*: main, music and effects (0–100 % in steps of 10) under Settings → Audio, saved in the profile. Audio pauses while the app is in the background.
 - **Android lifecycle:** autosave on every action (written digits included); the back button opens Options, never quits a run silently.
 
 ## 14. Architecture (Godot 4.7, GDScript)
@@ -250,7 +255,8 @@ operand/
     data/catalog.json generated from catalog/ by tools/build-catalog.mjs (reference names stripped)
     core/             pure logic, no nodes: expr, hands, grid, scoring, rng, run state, shop, economy, save
     content/          one script per item with hook methods: modifiers/, tools/, anomalies/, bosses/, bags/, theorems/
-    autoload/         Game (run state + signals), Content (loads catalog.json, registers handlers), Save, Settings
+    autoload/         Game (run state, catalog, saving), Sound (effects, music, ambient)
+    sounds/           synthesized effects (.wav) and music loops (.ogg) from tools/make-sounds.py
     ui/               scenes and scripts: Grid, Tile, Rack, CardRow, Shop, menus; read state, emit actions
     tests/            headless runner; writes tests/tested.json for the checklist
 ```

@@ -143,6 +143,10 @@ static func button(text: String, color: Color, size := 24, min_size := Vector2(0
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = min_size
 	style_button(b, color, size)
+	b.pressed.connect(func():
+		var code: String = b.get_meta("sfx", "click")
+		if code != "":
+			Sound.play(code, randf_range(0.95, 1.05), 0.6 if code == "click" else 1.0))
 	return b
 
 

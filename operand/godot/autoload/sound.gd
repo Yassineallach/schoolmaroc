@@ -1,0 +1,219 @@
+## Sound manager (docs/02-design.md §13, Sound). Every sound lives in res://sounds/ and is loaded
+## once at start, so the first play never stalls.
+##
+## - Effects: play(code, pitch, volume). Each code keeps a small pool of players. A free
+##   player is reused; when all are busy a new one is added (up to MAX_VOICES), and spare
+##   idle players are released again after a few seconds.
+## - Music: every music_* track plays at once, in sync (same tempo and length). Only the
+##   desired track is audible; the others fade toward silence at FADE_RATE, so a change of
+##   screen crossfades on the beat. music_pitch bends all tracks together.
+## - Ambient: ambient_* loops whose volume and pitch the game sets each frame (0 stops it).
+## - Volumes: master, music and effects from the settings (0–100), read on every update.
+extends Node
+
+const DIR := "res://sounds/"
+const MAX_VOICES := 6
+const FADE_RATE := 3.0          # per second, like a one-pole filter toward the target
+const MUSIC_BASE_VOLUME := 0.6
+const RELEASE_AFTER := 4.0      # seconds between releases of spare players
+
+var streams := {}               # code → AudioStream
+var pools := {}                 # code → Array[AudioStreamPlayer]
+var music := {}                 # code → {"player", "level"}
+var ambient := {}               # code → {"player", "vol", "per"}
+var desired_track := ""
+var music_pitch := 1.0
+var _pitch_now := 1.0
+var _release_timer := 0.0
+var _volumes := {"master": 100.0, "music": 100.0, "sfx": 100.0}
+var _started := false
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for file: String in _sound_files():
+		var code := file.get_basename()
+		var s = load(DIR + file)
+		if s == null:
+			continue
+		streams[code] = s
+		if code.begins_with("music_") or code.begins_with("ambient_"):
+			if "loop" in s:
+				s.loop = true
+	read_settings()
+
+
+## Files under res://sounds/ (works in exports, where only remapped .import files exist).
+func _sound_files() -> Array:
+	var out := []
+	for f in ResourceLoader.list_directory(DIR):
+		if f.get_extension() in ["wav", "ogg"]:
+			out.append(f)
+	out.sort()
+	return out
+
+
+## Volume settings (0–100) from the profile.
+func read_settings() -> void:
+	var game := get_node_or_null("/root/Game") if is_inside_tree() else null
+	var st: Dictionary = game.profile.get("settings", {}) if game else {}
+	for k in _volumes:
+		_volumes[k] = float(st.get("vol_" + k, 100 if k != "music" else 70))
+
+
+func volume(kind: String) -> float:
+	return _volumes.get(kind, 100.0)
+
+
+## Linear gain for an effect at the current settings (0 when muted).
+func sfx_gain(vol := 1.0) -> float:
+	return vol * _volumes["master"] / 100.0 * _volumes["sfx"] / 100.0
+
+
+func music_gain(level: float) -> float:
+	return level * MUSIC_BASE_VOLUME * _volumes["master"] / 100.0 * _volumes["music"] / 100.0
+
+
+# ── Effects ───────────────────────────────────────────────────────────────────
+
+## Plays an effect. Returns the player used, or null when muted or the code is unknown.
+func play(code: String, pitch := 1.0, vol := 1.0) -> AudioStreamPlayer:
+	if not code.begins_with("sfx_"):
+		code = "sfx_" + code
+	var gain := sfx_gain(vol)
+	if gain <= 0.0 or not streams.has(code):
+		return null
+	var p := _free_player(code)
+	if p == null:
+		return null
+	p.pitch_scale = clampf(pitch, 0.1, 4.0)
+	p.volume_db = linear_to_db(gain)
+	p.play()
+	return p
+
+
+func _free_player(code: String) -> AudioStreamPlayer:
+	if not pools.has(code):
+		pools[code] = []
+	var pool: Array = pools[code]
+	for p in pool:
+		if not p.playing:
+			return p
+	if pool.size() >= MAX_VOICES:
+		# Steal the oldest voice rather than pile up more than the ear can follow.
+		var oldest: AudioStreamPlayer = pool.pop_front()
+		pool.append(oldest)
+		return oldest
+	var p := _new_player(streams[code])
+	pool.append(p)
+	return p
+
+
+func _new_player(stream: AudioStream) -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new()
+	p.stream = stream
+	add_child(p)
+	return p
+
+
+## Stops every effect, track and ambient loop.
+func stop_all() -> void:
+	for code in pools:
+		for p in pools[code]:
+			p.stop()
+	for code in music:
+		music[code]["player"].stop()
+	for code in ambient:
+		ambient[code]["player"].stop()
+	_started = false
+
+
+# ── Music ─────────────────────────────────────────────────────────────────────
+
+## Chooses the audible track (e.g. "music_shop"); "" fades all music out.
+func set_music(track: String, pitch := 1.0) -> void:
+	desired_track = track
+	music_pitch = pitch
+	if not _started:
+		_start_music()
+
+
+## Starts every track together from the top, at silence except the desired one.
+func _start_music() -> void:
+	_started = true
+	for code in streams:
+		if not code.begins_with("music_"):
+			continue
+		if not music.has(code):
+			music[code] = {"player": _new_player(streams[code]), "level": 0.0}
+		var m: Dictionary = music[code]
+		m["level"] = 1.0 if code == desired_track else 0.0
+		m["player"].volume_db = linear_to_db(maxf(music_gain(m["level"]), 0.00001))
+		m["player"].play()
+
+
+## Sets an ambient loop's volume (0–1) and pitch; 0 lets it fade out and stop.
+func set_ambient(code: String, vol: float, pitch := 1.0) -> void:
+	if not streams.has(code):
+		return
+	if not ambient.has(code):
+		ambient[code] = {"player": _new_player(streams[code]), "vol": 0.0, "level": 0.0, "per": 1.0}
+	ambient[code]["vol"] = vol
+	ambient[code]["per"] = pitch
+
+
+func _process(dt: float) -> void:
+	step(dt)
+
+
+## One update: crossfade music and ambient toward their targets, release spare players.
+func step(dt: float) -> void:
+	var k := clampf(dt * FADE_RATE, 0.0, 1.0)
+	_pitch_now = lerpf(_pitch_now, music_pitch, k)
+	for code in music:
+		var m: Dictionary = music[code]
+		var target := 1.0 if code == desired_track else 0.0
+		m["level"] = lerpf(m["level"], target, k)
+		var p: AudioStreamPlayer = m["player"]
+		p.volume_db = linear_to_db(maxf(music_gain(m["level"]), 0.00001))
+		p.pitch_scale = maxf(_pitch_now, 0.1)
+	for code in ambient:
+		var a: Dictionary = ambient[code]
+		a["level"] = lerpf(a["level"], a["vol"], k)
+		var p: AudioStreamPlayer = a["player"]
+		var gain := sfx_gain(a["level"])
+		if gain < 0.001:
+			if p.playing and a["vol"] <= 0.0:
+				p.stop()
+			continue
+		p.volume_db = linear_to_db(gain)
+		p.pitch_scale = maxf(a["per"], 0.1)
+		if not p.playing:
+			p.play()
+	_release_timer += dt
+	if _release_timer >= RELEASE_AFTER:
+		_release_timer = 0.0
+		release_idle()
+
+
+## Frees idle effect players beyond the first of each pool.
+func release_idle() -> void:
+	for code in pools:
+		var pool: Array = pools[code]
+		var i := 1
+		while i < pool.size():
+			if not pool[i].playing:
+				pool[i].queue_free()
+				pool.remove_at(i)
+			else:
+				i += 1
+
+
+## Pause all audio while the app is in the background (Android).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED:
+		for p in get_children():
+			p.stream_paused = true
+	elif what == NOTIFICATION_APPLICATION_RESUMED:
+		for p in get_children():
+			p.stream_paused = false

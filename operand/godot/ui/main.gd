@@ -35,6 +35,7 @@ var busy := false
 var sel_card := ""              # "mod:i" | "cons:i" | "shop:i"
 var _bag_index := 0
 var _last_phase := ""
+var _audio_phase := ""          # phase the music and transition sounds last reacted to
 var _setup_tab := 0
 var _info_tab := 0
 var _coll_tab := 0
@@ -134,6 +135,7 @@ func refresh() -> void:
 	shop_nodes = []
 	var run = Game.run
 	_update_background()
+	_update_audio()
 	if run == null:
 		var was := _last_phase
 		_last_phase = "menu"
@@ -178,6 +180,7 @@ func _after_layout() -> void:
 
 func _act(result: Dictionary) -> void:
 	if not result.get("ok", true):
+		Sound.play("error")
 		toast(result.get("error", "not allowed"))
 		return
 	sel_card = ""
@@ -235,6 +238,57 @@ func _update_background() -> void:
 		if not (from is Color):
 			from = pair[1]
 		tw.tween_method(func(c: Color): bg_mat.set_shader_parameter(key, c), from, pair[1], 1.2)
+
+
+# ── Audio ───────────────────────────────────────────────────────────────────────
+
+## Music track, ambient tension and the one-shot sound for a change of screen.
+## Tracks: menu (no run, or the run is over), round (blind select, Challenges, cash out),
+## boss (a Boss Challenge), shop. A lost run slows the music down.
+func _update_audio() -> void:
+	var run = Game.run
+	var phase: String = "menu" if run == null else run.phase
+	var track := "music_menu"
+	var pitch := 1.0
+	var tension := 0.0
+	if run:
+		match phase:
+			"blind_select", "cash_out":
+				track = "music_round"
+			"round":
+				track = "music_boss" if run.blind == 2 else "music_round"
+				if run.blind == 2:
+					tension = 0.35
+				if run.plays_left == 1:
+					tension = 0.6
+			"shop":
+				track = "music_shop"
+			"lost":
+				pitch = 0.8
+	Sound.set_music(track, pitch)
+	Sound.set_ambient("ambient_tension", tension, 1.0)
+	if phase == _audio_phase:
+		return
+	var was := _audio_phase
+	_audio_phase = phase
+	if was == "":
+		return
+	match phase:
+		"round":
+			Sound.play("boss" if run.blind == 2 else "whoosh")
+		"cash_out":
+			Sound.play("win")
+		"shop":
+			Sound.play("whoosh", 1.15)
+		"lost":
+			Sound.play("lose")
+		"won":
+			Sound.play("victory")
+
+
+## Pitch for the n-th scoring step: rises a semitone a step, capped at an octave.
+func _rise_pitch(n: int) -> float:
+	return pow(2.0, mini(n, 12) / 12.0)
 
 
 # ── FX ──────────────────────────────────────────────────────────────────────────
@@ -738,7 +792,11 @@ func _show_card_tip() -> void:
 			effect = e["effect"]
 			badge = e.get("rarity", "").capitalize() if kind == "modifiers" else e.get("kind", "")
 			badge_col = K.rarity_color(e.get("rarity", "")) if kind == "modifiers" else K.BLUE
-			buttons.append(["Buy", K.BLUE, func(): _act(run.buy(i))])
+			buttons.append(["Buy", K.BLUE, func():
+				var r: Dictionary = run.buy(i)
+				if r.get("ok", false):
+					Sound.play("buy")
+				_act(r)])
 	if card == null or not is_instance_valid(card):
 		return
 	var tip := _tip_box(name, effect, badge, badge_col)
@@ -754,6 +812,7 @@ func _show_card_tip() -> void:
 	var bx := r.end.x + 6
 	for k in buttons.size():
 		var b := K.button(buttons[k][0], buttons[k][1], 20, Vector2(84, 60))
+		b.set_meta("sfx", {"Buy": "", "Sell": "coin", "Use": "sparkle"}.get(str(buttons[k][0]).split("\n")[0], "click"))
 		b.pressed.connect(buttons[k][2])
 		b.set_meta("tip", true)
 		fx.add_child(b)
@@ -1020,8 +1079,10 @@ func _on_cell(c: Vector2i) -> void:
 	var g = Game.run.grid
 	var open: Array = g.lines_at(c).filter(func(i): return g.is_open(i))
 	if open.is_empty():
+		Sound.play("error")
 		toast("Both lines through this cell are solved")
 		return
+	Sound.play("select", randf_range(0.96, 1.04), 0.7)
 	if c == sel_cell and open.size() > 1:
 		# Tapping the selected cell again switches between its across and down line.
 		_select_line(open[(open.find(sel_line) + 1) % open.size()], c)
@@ -1042,21 +1103,25 @@ func _keypad() -> Control:
 		var b := K.button(str(d), K.CARD_FACE, 36, Vector2(64, 76))
 		K.style_button(b, K.CARD_FACE, 36, K.ODD if d % 2 == 1 else K.EVEN)
 		b.disabled = not run.rules["digits"].has(d) or _used_in_lines(d)
+		b.set_meta("sfx", "")
 		b.pressed.connect(_write.bind(d))
 		h.add_child(b)
 	var clr := K.button("⌫", K.PANEL_INNER, 32, Vector2(80, 76))
+	clr.set_meta("sfx", "")
 	clr.pressed.connect(_erase)
 	h.add_child(clr)
 	if Game.run.phase == "round" and not busy:
 		h.add_child(K.spacer(8, 0))
 		var rw := K.button("Rewrite\n%d left" % run.rewrites_left, K.RED, 19, Vector2(116, 76))
 		rw.disabled = run.rewrites_left <= 0 or sel_line < 0
+		rw.set_meta("sfx", "")
 		rw.pressed.connect(_on_rewrite)
 		h.add_child(rw)
 		var pr := pv_cache
 		var ready: bool = pr.get("hit", false) and pr.get("ok", false) and pr.get("boss_error", "") == ""
 		var sb := K.button("Submit", K.BLUE, 30, Vector2(170, 76))
 		sb.disabled = not ready or run.plays_left <= 0
+		sb.set_meta("sfx", "")
 		sb.pressed.connect(_on_submit)
 		h.add_child(sb)
 	return K.box(h, Color(0, 0, 0, 0.3), 6, 12)
@@ -1080,8 +1145,10 @@ func _write(d: int) -> void:
 	var run = Game.run
 	var r: Dictionary = run.set_digit(sel_cell, d)
 	if not r["ok"]:
+		Sound.play("error")
 		toast(r["error"])
 		return
+	Sound.play("tile", 0.8 + 0.05 * d)
 	var cells: Array = run.grid.lines[sel_line]["cells"]
 	var k := cells.find(sel_cell)
 	for j in range(k + 1, cells.size()):
@@ -1105,6 +1172,8 @@ func _erase() -> void:
 			if not run.is_locked(cells[j]) and run.digit_at(cells[j]) >= 0:
 				sel_cell = cells[j]
 				break
+	if run.digit_at(sel_cell) >= 0 and not run.is_locked(sel_cell):
+		Sound.play("erase", randf_range(0.95, 1.05), 0.8)
 	run.clear_digit(sel_cell)
 	Game.save()
 	refresh()
@@ -1140,6 +1209,7 @@ func _on_rewrite() -> void:
 		return
 	var r: Dictionary = Game.run.rewrite(sel_line)
 	if r.get("ok", false):
+		Sound.play("rewrite")
 		toast("New target: %d → %d" % [r["from"], r["to"]])
 	_act(r)
 
@@ -1185,6 +1255,7 @@ func _on_submit() -> void:
 	var line_cells: Array = run.grid.lines[sel_line]["cells"]
 	var r: Dictionary = run.submit(sel_line)
 	if not r.get("ok", false):
+		Sound.play("error")
 		toast(r.get("error", "not allowed"))
 		return
 	busy = true
@@ -1218,6 +1289,7 @@ func _node_for(e: Dictionary, line_cells: Array, held_cells: Array) -> Control:
 func _playback(r: Dictionary, line_cells: Array, held_cells: Array) -> void:
 	var chips := 0.0
 	var mult := 0.0
+	var hits := 0                   # each scoring step rings a little higher
 	hand_title.text = "%s + %s" % [_hand_name("patterns", r["pattern"]), _hand_name("forms", r["form"])]
 	_pop(hand_title)
 	_hand_fx(r)
@@ -1230,6 +1302,7 @@ func _playback(r: Dictionary, line_cells: Array, held_cells: Array) -> void:
 			mult_lbl.text = K.num(mult)
 			_pop(chips_lbl)
 			_pop(mult_lbl)
+			Sound.play("chip", 0.8)
 			await get_tree().create_timer(_step(0.45)).timeout
 			continue
 		if e.has("chips_to"):
@@ -1240,6 +1313,7 @@ func _playback(r: Dictionary, line_cells: Array, held_cells: Array) -> void:
 			mult_lbl.text = K.num(mult)
 			_pop(chips_lbl, 1.3)
 			_pop(mult_lbl, 1.3)
+			Sound.play("mult", 0.7)
 			var kind := "bosses" if e["source"].begins_with("boss:") else "bags"
 			popup(Game.run_entry(kind, e["source"].split(":")[1]).get("name", ""), K.PURPLE, chips_lbl.get_global_rect().get_center() + Vector2(50, -40), 20)
 			await get_tree().create_timer(_step(0.5)).timeout
@@ -1258,18 +1332,23 @@ func _playback(r: Dictionary, line_cells: Array, held_cells: Array) -> void:
 			chips_lbl.text = K.num(chips)
 			_pop(chips_lbl)
 			popup("+%d" % e["chips"], K.BLUE, at)
+			Sound.play("chip", _rise_pitch(hits))
 		if e.has("mult"):
 			mult += e["mult"]
 			mult_lbl.text = K.num(mult)
 			_pop(mult_lbl)
 			popup("+%d Mult" % e["mult"], K.RED, at + Vector2(0, -36 if e.has("chips") else 0))
+			Sound.play("mult", _rise_pitch(hits))
 		if e.has("dollars"):
 			popup("+$%d" % e["dollars"], K.GOLD, at + Vector2(0, 36))
+			Sound.play("coin", randf_range(0.97, 1.03))
 		if e.has("x_mult"):
 			mult *= e["x_mult"]
 			mult_lbl.text = K.num(mult)
 			_pop(mult_lbl, 1.4)
 			popup("×%s Mult" % str(e["x_mult"]), K.RED, at)
+			Sound.play("xmult", _rise_pitch(hits))
+		hits += 1
 		await get_tree().create_timer(_step()).timeout
 	chips_lbl.text = K.num(r["chips"])
 	mult_lbl.text = K.num(r["mult"])
@@ -1277,6 +1356,7 @@ func _playback(r: Dictionary, line_cells: Array, held_cells: Array) -> void:
 	hand_title.text = K.num(r["score"])
 	hand_title.add_theme_font_size_override("font_size", 30)
 	_pop(hand_title, 1.5)
+	Sound.play("score")
 	if r["score"] >= Game.run.requirement / 2:
 		_shake(6.0)
 	await get_tree().create_timer(_step(0.9)).timeout
@@ -1321,6 +1401,7 @@ func _hand_fx(r: Dictionary) -> void:
 	if tier >= 1:
 		_shake(4.0 + tier * 5.0)
 	if tier == 2:
+		Sound.play("sparkle")
 		_burst(builder_node.get_global_rect().get_center(), col)
 		_flash(col)
 
@@ -1369,6 +1450,7 @@ func _cash_out(main: VBoxContainer, entering: bool) -> void:
 	var v := K.vbox(8)
 	p.add_child(v)
 	var cash := K.button("Cash Out: $%d" % run.last_cash_out["total"], K.ORANGE, 36, Vector2(0, 80))
+	cash.set_meta("sfx", "coin")
 	cash.pressed.connect(func(): _act(run.cash_out()))
 	v.add_child(cash)
 	var rows: Array = run.last_cash_out["rows"]
@@ -1396,7 +1478,9 @@ func _cash_out(main: VBoxContainer, entering: bool) -> void:
 			var tw := rb.create_tween()
 			tw.tween_interval(0.35 + k * 0.35)
 			tw.tween_property(rb, "modulate:a", 1.0, 0.15)
-			tw.tween_callback(func(): _pop(d, 1.4))
+			tw.tween_callback(func():
+				_pop(d, 1.4)
+				Sound.play("coin", 1.0 + 0.06 * k))
 	holder.add_child(p)
 	main.add_child(holder)
 	if entering:
@@ -1416,7 +1500,12 @@ func _shop(main: VBoxContainer, entering: bool) -> void:
 	nx.pressed.connect(func(): _act(run.leave_shop()))
 	bcol.add_child(nx)
 	var rr := K.button("Reroll\n$%d" % run.shop["reroll_cost"], K.GREEN, 32, Vector2(190, 130))
-	rr.pressed.connect(func(): _act(run.reroll()))
+	rr.set_meta("sfx", "")
+	rr.pressed.connect(func():
+		var r: Dictionary = run.reroll()
+		if r.get("ok", false):
+			Sound.play("reroll")
+		_act(r))
 	bcol.add_child(rr)
 	h.add_child(bcol)
 	var items := K.hbox(30)
@@ -1603,8 +1692,11 @@ func _open_options() -> void:
 	_overlay_back(v)
 
 
-func _open_settings() -> void:
-	var v := _overlay_box("Settings", 620, ["Game"], 0, Callable())
+func _open_settings(tab := 0) -> void:
+	if tab == 1:
+		_open_audio_settings()
+		return
+	var v := _overlay_box("Settings", 620, ["Game", "Audio"], 0, _open_settings)
 	var speeds := [0.5, 1.0, 2.0, 4.0]
 	var cur: float = _setting("speed", 1.0)
 	v.add_child(K.center(K.label("Game speed", 24)))
@@ -1628,6 +1720,38 @@ func _open_settings() -> void:
 	var back := K.button("Back", K.ORANGE, 26, Vector2(0, 58))
 	back.pressed.connect(_open_options)
 	v.add_child(back)
+
+
+## Master, music and effects volume in steps of 10 (saved in the profile).
+func _open_audio_settings() -> void:
+	var v := _overlay_box("Settings", 620, ["Game", "Audio"], 1, _open_settings)
+	for row in [["master", "Main volume"], ["music", "Music"], ["sfx", "Sound effects"]]:
+		var key: String = row[0]
+		var cur := int(Sound.volume(key))
+		var h := K.hbox(10)
+		h.add_child(K.grow(K.label(row[1], 24)))
+		var minus := K.button("−", K.PANEL_INNER, 28, Vector2(64, 56))
+		minus.disabled = cur <= 0
+		minus.pressed.connect(_change_volume.bind(key, -10))
+		h.add_child(minus)
+		var val := K.label("%d%%" % cur, 24, K.GOLD)
+		val.custom_minimum_size = Vector2(90, 0)
+		val.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		h.add_child(val)
+		var plus := K.button("+", K.PANEL_INNER, 28, Vector2(64, 56))
+		plus.disabled = cur >= 100
+		plus.pressed.connect(_change_volume.bind(key, 10))
+		h.add_child(plus)
+		v.add_child(K.box(h, K.PANEL_DARK, 6, 12))
+	var back := K.button("Back", K.ORANGE, 26, Vector2(0, 58))
+	back.pressed.connect(_open_options)
+	v.add_child(back)
+
+
+func _change_volume(key: String, delta: int) -> void:
+	_set_setting("vol_" + key, clampi(int(Sound.volume(key)) + delta, 0, 100))
+	Sound.read_settings()
+	_open_audio_settings()
 
 
 func _open_stats() -> void:

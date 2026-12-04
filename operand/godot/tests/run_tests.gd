@@ -32,9 +32,19 @@ func _init() -> void:
 	test_kakuro(catalog)
 	test_ante_grid(catalog)
 	test_bosses_and_bags(catalog)
-	if suites_done != 9:
+
+
+## The sound suite needs the scene tree running (players only play inside it), so it and the
+## final report run on the first frame.
+func _initialize() -> void:
+	process_frame.connect(_finish, CONNECT_ONE_SHOT)
+
+
+func _finish() -> void:
+	test_sound()
+	if suites_done != 10:
 		failures += 1
-		printerr("FAIL: only %d of 9 suites ran to the end (script error above)" % suites_done)
+		printerr("FAIL: only %d of 10 suites ran to the end (script error above)" % suites_done)
 	print("%d checks, %d failures" % [checks, failures])
 	if failures == 0:
 		var f := FileAccess.open("res://tests/tested.json", FileAccess.WRITE)
@@ -47,6 +57,10 @@ func eq(actual, expected, label: String) -> void:
 	if actual != expected:
 		failures += 1
 		printerr("FAIL %s: expected %s, got %s" % [label, str(expected), str(actual)])
+
+
+func is_true(cond: bool, label: String) -> void:
+	eq(cond, true, label)
 
 
 func test_expr() -> void:
@@ -746,4 +760,70 @@ func test_bosses_and_bags(catalog: Dictionary) -> void:
 		var key := "bags" if kind == "bags" else "bosses"
 		for id in Registry.implemented_ids(kind):
 			eq(catalog[key].any(func(e): return e["id"] == id), true, "%s script %s has a catalog entry" % [kind, id])
+	suites_done += 1
+
+
+# ── Sound manager ───────────────────────────────────────────────────────────────
+
+func test_sound() -> void:
+	var snd = load("res://autoload/sound.gd").new()
+	root.add_child(snd)
+	if not snd.is_node_ready():
+		snd._ready()
+	var music_codes := []
+	for code in snd.streams:
+		if code.begins_with("music_"):
+			music_codes.append(code)
+	music_codes.sort()
+	eq(music_codes, ["music_boss", "music_menu", "music_round", "music_shop"], "sound: four music tracks")
+	for code in ["sfx_click", "sfx_tile", "sfx_chip", "sfx_mult", "sfx_xmult", "sfx_coin", "sfx_score", "sfx_error", "ambient_tension"]:
+		is_true(snd.streams.has(code), "sound: %s loaded" % code)
+	is_true(music_codes.all(func(c): return snd.streams[c].loop), "sound: music loops")
+	var lengths := music_codes.map(func(c): return snd.streams[c].get_length())
+	is_true(lengths.all(func(l): return absf(l - lengths[0]) < 0.01), "sound: tracks share one length (crossfade stays on the beat)")
+	# Volume settings
+	snd._volumes = {"master": 50.0, "music": 100.0, "sfx": 40.0}
+	is_true(absf(snd.sfx_gain(1.0) - 0.2) < 1e-6, "sound: effect gain = master × effects")
+	is_true(absf(snd.music_gain(1.0) - 0.5 * snd.MUSIC_BASE_VOLUME) < 1e-6, "sound: music gain = master × music")
+	snd._volumes = {"master": 100.0, "music": 100.0, "sfx": 100.0}
+	# Effects: pooled, capped, unknown codes and mute are ignored
+	is_true(snd.play("chip") != null, "sound: play returns a player")
+	is_true(snd.play("sfx_chip", 1.5) != null, "sound: full code accepted")
+	for i in 12:
+		snd.play("chip")
+	is_true(snd.pools["sfx_chip"].size() <= snd.MAX_VOICES, "sound: voices capped per sound")
+	eq(snd.play("no_such_sound"), null, "sound: unknown code ignored")
+	snd._volumes["sfx"] = 0.0
+	eq(snd.play("chip"), null, "sound: muted effects do not play")
+	snd._volumes["sfx"] = 100.0
+	# Music: all tracks start together, the desired one crossfades in
+	snd.set_music("music_round")
+	eq(snd.music.size(), 4, "sound: every track playing")
+	eq(snd.music["music_round"]["level"], 1.0, "sound: desired track starts audible")
+	eq(snd.music["music_shop"]["level"], 0.0, "sound: other tracks start silent")
+	snd.set_music("music_shop")
+	snd.step(0.1)
+	var mid: float = snd.music["music_shop"]["level"]
+	is_true(mid > 0.0 and mid < 1.0, "sound: crossfade is gradual")
+	for i in 40:
+		snd.step(0.05)
+	is_true(snd.music["music_shop"]["level"] > 0.99 and snd.music["music_round"]["level"] < 0.01, "sound: crossfade completes in about two seconds")
+	snd.set_music("music_shop", 0.8)
+	for i in 40:
+		snd.step(0.05)
+	is_true(absf(snd.music["music_shop"]["player"].pitch_scale - 0.8) < 0.01, "sound: music pitch bends")
+	# Ambient
+	snd.set_ambient("ambient_tension", 0.5)
+	for i in 40:
+		snd.step(0.05)
+	is_true(absf(snd.ambient["ambient_tension"]["level"] - 0.5) < 0.01, "sound: ambient reaches its volume")
+	snd.set_ambient("ambient_tension", 0.0)
+	for i in 80:
+		snd.step(0.05)
+	is_true(not snd.ambient["ambient_tension"]["player"].playing, "sound: silent ambient stops")
+	# Spare players released
+	snd.stop_all()
+	snd.release_idle()
+	eq(snd.pools["sfx_chip"].size(), 1, "sound: idle extra players released")
+	snd.queue_free()
 	suites_done += 1
