@@ -310,8 +310,8 @@ func test_grid() -> void:
 func test_run(catalog: Dictionary) -> void:
 	var r = Run.new_run(catalog, "RUN1")
 	eq([r.phase, r.ante, r.money, r.params["rewrites"], r.allowed_digits], ["blind_select", 1, 4, 4, Run.ALL_DIGITS], "run: new run with Standard Rules (+1 Rewrite)")
-	eq(r.requirement_for(1, 0), 2000, "run: Ante 1 Minor Challenge = 2,000")
-	eq(r.requirement_for(2, 1), 6000, "run: Ante 2 Major Challenge = 4,000 × 1.5")
+	eq(r.requirement_for(1, 0), 1200, "run: Ante 1 Minor Challenge = 1,200")
+	eq(r.requirement_for(2, 1), 7500, "run: Ante 2 Major Challenge = 5,000 × 1.5")
 	eq(Registry.is_implemented("bosses", r.boss_id), true, "run: Boss is an implemented one")
 	r.start_blind()
 	r.requirement = 10000000  # keep the round going through the checks below
@@ -707,7 +707,7 @@ func test_bosses_and_bags(catalog: Dictionary) -> void:
 	eq([sh.rules["digits"].size(), used.keys().all(func(d): return sh.rules["digits"].has(d))], [8, true], "shackle bans one digit; the hidden fill avoids it")
 	# Bound: requirement from its ×4 multiplier
 	r.boss_id = "bound"
-	eq(r.requirement_for(1, 2), 8000, "bound: Boss requirement ×4")
+	eq(r.requirement_for(1, 2), 4800, "bound: Boss requirement ×4")
 	covered.append("bound")
 
 	# Bags
@@ -725,7 +725,7 @@ func test_bosses_and_bags(catalog: Dictionary) -> void:
 		"repetition": func(x): return x.allowed_digits == [1, 3, 5, 7, 9] and x.levels["pattern:progression"] == 2,
 		"multiplication": func(x): return x.levels["form:product"] == 3 and x.params["banned_ops"] == ["/"],
 		"addition": func(x): return x.levels["form:sum"] == 3,
-		"equilibrium": func(x): return x.params["req_mult"] == 2.0 and x.requirement_for(1, 0) == 4000,
+		"equilibrium": func(x): return x.params["req_mult"] == 2.0 and x.requirement_for(1, 0) == 2400,
 		"efficiency": func(x): return x.params["money_per_play"] == 2 and x.params["money_per_rewrite"] == 1 and x.params["no_interest"],
 		"purist": func(x): return true,
 	}
