@@ -836,6 +836,11 @@ func test_sound() -> void:
 	eq(snd.variants.get("sfx_button", []), ["sfx_button1", "sfx_button2", "sfx_button3"], "sound: three button variants grouped")
 	eq(snd.variants.get("ambient_fire", []), ["ambient_fire1", "ambient_fire2", "ambient_fire3"], "sound: three fire layers grouped")
 	is_true(not snd.variants.has("ambient_organ"), "sound: a numbered file beside an unnumbered one is not a group")
+	eq(snd.variants.get("sfx_card", []).size(), 3, "sound: three card snaps grouped")
+	eq(snd.variants.get("sfx_fan", []).size(), 2, "sound: two riffles grouped")
+	eq(snd.variants.get("sfx_slide", []).size(), 2, "sound: two slides grouped")
+	eq(snd.variants.get("sfx_refuse", []).size(), 2, "sound: two refusal thunks grouped")
+	is_true(snd.play("card") != null and snd.play("refuse") != null and snd.play("fan") != null and snd.play("slide") != null, "sound: every group plays")
 	var heard := {}
 	for i in 60:
 		var p = snd.play("button")

@@ -213,7 +213,7 @@ func _after_layout() -> void:
 
 func _act(result: Dictionary) -> void:
 	if not result.get("ok", true):
-		Sound.play("cancel")
+		Sound.play("refuse")
 		toast(result.get("error", "not allowed"))
 		return
 	sel_card = ""
@@ -385,7 +385,8 @@ func _jiggle(amount: float) -> void:
 
 
 ## Rises a control from below when a panel first appears.
-func _rise(c: Control, delay := 0.0, dist := 700.0) -> void:
+## `sfx` plays as it starts moving ("" for none).
+func _rise(c: Control, delay := 0.0, dist := 700.0, sfx := "slide") -> void:
 	await get_tree().process_frame
 	if not is_instance_valid(c):
 		return
@@ -393,6 +394,8 @@ func _rise(c: Control, delay := 0.0, dist := 700.0) -> void:
 	c.position.y += dist
 	var tw := c.create_tween()
 	tw.tween_interval(delay)
+	if sfx != "":
+		tw.tween_callback(func(): Sound.play(sfx, randf_range(0.95, 1.05), 0.7))
 	tw.tween_property(c, "position", end, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
@@ -903,6 +906,7 @@ func _on_mod_dropped(card: Token, i: int) -> void:
 		if k != i and mod_nodes[k].get_global_rect().get_center().x < x:
 			to += 1
 	if to != i:
+		Sound.play("slide", 1.1, 0.7)
 		Game.run.move_modifier(i, to)
 		sel_card = ""
 		Game.save()
@@ -1052,7 +1056,8 @@ func _blind_select(main: VBoxContainer, entering: bool) -> void:
 			p.modulate = Color(0.75, 0.75, 0.75, 0.85)
 		h.add_child(p)
 		if entering:
-			_rise(p, b * 0.08)
+			# The three Challenges are dealt out together: one riffle, not three slides.
+			_rise(p, b * 0.08, 700.0, "fan" if b == 0 else "")
 	main.add_child(h)
 
 
@@ -1262,7 +1267,7 @@ func _on_cell(c: Vector2i) -> void:
 	var g = Game.run.grid
 	var open: Array = g.lines_at(c).filter(func(i): return g.is_open(i))
 	if open.is_empty():
-		Sound.play("cancel")
+		Sound.play("refuse")
 		toast("Both lines through this cell are solved")
 		return
 	Sound.play("select", randf_range(0.96, 1.04), 0.7)
@@ -1341,7 +1346,7 @@ func _write(d: int) -> void:
 	var run = Game.run
 	var r: Dictionary = run.set_digit(sel_cell, d)
 	if not r["ok"]:
-		Sound.play("cancel")
+		Sound.play("refuse")
 		toast(r["error"])
 		return
 	Sound.play("tile", 0.8 + 0.05 * d)
@@ -1451,7 +1456,7 @@ func _on_submit() -> void:
 	var line_cells: Array = run.grid.lines[sel_line]["cells"]
 	var r: Dictionary = run.submit(sel_line)
 	if not r.get("ok", false):
-		Sound.play("cancel")
+		Sound.play("refuse")
 		toast(r.get("error", "not allowed"))
 		return
 	busy = true
@@ -1808,7 +1813,7 @@ func _shop(main: VBoxContainer, entering: bool) -> void:
 	holder.add_child(p)
 	main.add_child(holder)
 	if entering:
-		_rise(p, 0.0, 700)
+		_rise(p, 0.0, 700, "fan")
 
 
 # ── End of run ──────────────────────────────────────────────────────────────────

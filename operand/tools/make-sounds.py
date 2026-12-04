@@ -147,7 +147,7 @@ def write_ogg(name, x, peak, loop=True):
     x = norm(x, peak)
     tmp = write_wav("_tmp_" + name, x, peak, loop)
     path = os.path.join(OUT, name + ".ogg")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", tmp, "-c:a", "libvorbis", "-q:a", "4", path], check=True)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", tmp, "-fflags", "+bitexact", "-flags:a", "+bitexact", "-c:a", "libvorbis", "-q:a", "4", path], check=True)
     os.remove(tmp)
 
 
@@ -195,7 +195,8 @@ def make_sfx():
     write_wav("sfx_select", tone(880, 0.07, "sine", d=0.04, r=0.02, harm=((2, 0.2),)), 0.45)
     # Card / Relic tap: a papery flick
     flick = highpass(noise(int(0.09 * SR)), 1800) * env(int(0.09 * SR), 0.002, 0.03, r=0.04)
-    write_wav("sfx_card", flick + 0.3 * tone(660, 0.09, d=0.03), 0.5)
+    # (sfx_card1-3 replaced this in make_variants; the noise is still drawn so every later
+    # sound keeps its random numbers.)
     # Chips: a bright ping (pitched up event by event during scoring)
     write_wav("sfx_chip", bell(1320, 0.35), 0.6)
     # Mult: a rounder, lower pluck with a little grit
@@ -497,6 +498,77 @@ def make_variants():
     # Three button presses, one picked at random per tap so repeated taps don't sound stamped.
     for i, (th, tk, pg) in enumerate(((55, 3800, 1000), (62, 3300, 880), (50, 4300, 1120))):
         write_wav("sfx_button%d" % (i + 1), button_click(th, tk, pg), 0.6)
+    make_card_variants()
+
+
+def band_noise(n, lo, hi):
+    x = vrng.uniform(-1, 1, n)
+    return highpass(lowpass(x, hi), lo)
+
+
+def snap(body_hz, bright_lo, bright_hi, body_decay=0.015, tick_decay=0.006, body_gain=0.8):
+    """A card snapping down: a papery body (low band) under a crisp tick (high band)."""
+    n = int(0.09 * SR)
+    t = np.arange(n) / SR
+    body = band_noise(n, body_hz * 0.5, body_hz * 3) * np.exp(-t / body_decay)
+    tick = band_noise(n, bright_lo, bright_hi) * np.exp(-t / tick_decay)
+    body /= max(np.max(np.abs(body)), 1e-9)
+    tick /= max(np.max(np.abs(tick)), 1e-9)
+    return body * body_gain + tick
+
+
+def riffle(count, span, lo, hi, ring_hz):
+    """A fan of cards: `count` quick flicks over `span` seconds, swelling then fading, with a
+    faint papery ring so the run sounds like one gesture."""
+    n = int((span + 0.08) * SR)
+    buf = np.zeros(n)
+    for k in range(count):
+        f = k / max(count - 1, 1)
+        at = span * (f ** 0.85) + vrng.uniform(-0.004, 0.004)
+        m = int(0.025 * SR)
+        tt = np.arange(m) / SR
+        flick = band_noise(m, lo, hi) * np.exp(-tt / 0.005)
+        ring = np.sin(2 * np.pi * ring_hz * (1 + 0.05 * f) * tt) * np.exp(-tt / 0.008) * 0.35
+        place(buf, (flick + ring) * (0.4 + 0.6 * np.sin(np.pi * (0.15 + 0.7 * f))), max(at, 0) * SR, loop=False)
+    return buf
+
+
+def slide(lo_hz, hi_hz, dur):
+    """A card sliding to a stop: a short swish whose band rises, ending in a soft low tap."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    sw = vrng.uniform(-1, 1, n)
+    sw = lowpass(sw, hi_hz) * np.exp(-t / (dur * 0.35))
+    tap = sweep(lo_hz * 1.6, lo_hz, dur) * np.exp(-t / 0.01)
+    return sw / max(np.max(np.abs(sw)), 1e-9) * 0.7 + tap * 0.8
+
+
+def refuse(f0):
+    """A refused tap: a short wooden thunk with a slight downward bend."""
+    n = int(0.22 * SR)
+    t = np.arange(n) / SR
+    f = f0 * (1.06 - 0.06 * np.minimum(t / 0.03, 1))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    tone_ = (np.sin(ph) + 0.3 * np.sin(2 * ph) + 0.1 * np.sin(3 * ph)) * env(n, 0.004, 0.06, r=0.06)
+    knock = band_noise(n, 300, 1500) * np.exp(-t / 0.006) * 0.3
+    return tone_ + knock
+
+
+def make_card_variants():
+    # Taps on Relics, Tools and tiles: three paper snaps, one at random per tap.
+    write_wav("sfx_card1", snap(110, 900, 2600), 0.45)
+    pre = snap(130, 2500, 9000, body_gain=0.2) * 0.25
+    write_wav("sfx_card2", seq([(0.0, pre), (0.055, snap(120, 1500, 9000, tick_decay=0.008, body_gain=0.6))]), 0.45)
+    write_wav("sfx_card3", snap(95, 1200, 5000, body_decay=0.02), 0.45)
+    # Several things dealt out at once (the three Challenges, a shop opening).
+    write_wav("sfx_fan1", riffle(10, 0.2, 2200, 5500, 1850), 0.4)
+    write_wav("sfx_fan2", riffle(13, 0.24, 2600, 6500, 2050), 0.4)
+    # A panel or Relic sliding into place.
+    write_wav("sfx_slide1", slide(70, 1600, 0.05), 0.45)
+    write_wav("sfx_slide2", slide(60, 2200, 0.08), 0.45)
+    # Refused taps: a short wooden thunk, two pitches.
+    write_wav("sfx_refuse1", refuse(285), 0.6)
+    write_wav("sfx_refuse2", refuse(250), 0.6)
 
 
 if __name__ == "__main__":
