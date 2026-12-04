@@ -753,8 +753,8 @@ static func from_dict(cat: Dictionary, d: Dictionary):
 	r.boss = Registry.make("bosses", r.entry("bosses", r.boss_id))
 	r.stats = _ints(d["stats"])
 	r.won = d["won"]
-	r.shop = _ints(d["shop"])
-	r.last_cash_out = d["last_cash_out"]
+	r.shop = _deep_ints(d["shop"])
+	r.last_cash_out = _deep_ints(d["last_cash_out"])
 	if d.has("round"):
 		var rd: Dictionary = d["round"]
 		r.grid = Grid.from_dict(rd["grid"])
@@ -776,6 +776,20 @@ static func from_dict(cat: Dictionary, d: Dictionary):
 
 
 ## JSON turns every number into a float; restore whole numbers as ints.
+## JSON turns every number into a float: whole numbers back to ints, through nested data.
+static func _deep_ints(v):
+	if v is float and v == floor(v):
+		return int(v)
+	if v is Dictionary:
+		var out := {}
+		for k in v:
+			out[k] = _deep_ints(v[k])
+		return out
+	if v is Array:
+		return v.map(func(x): return _deep_ints(x))
+	return v
+
+
 static func _ints(d: Dictionary) -> Dictionary:
 	var out := {}
 	for k in d:
