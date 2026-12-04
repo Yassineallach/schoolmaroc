@@ -59,6 +59,7 @@ var _seen_run = null
 
 func _ready() -> void:
 	get_tree().set_auto_accept_quit(false)
+	K.on_press = func(): _jiggle(0.5)
 	theme = K.make_theme()
 	Token.reduced_motion = _setting("reduced_motion", false)
 	var bg := ColorRect.new()
@@ -89,6 +90,12 @@ func _ready() -> void:
 	toast_label.modulate.a = 0.0
 	add_child(toast_label)
 	refresh()
+
+
+## The button callback lives in a static var; drop it with the screen so nothing points at a
+## freed node while the engine shuts down.
+func _exit_tree() -> void:
+	K.on_press = Callable()
 
 
 func _notification(what: int) -> void:
@@ -245,6 +252,25 @@ func _update_background() -> void:
 		tw.tween_method(func(c: Color): bg_mat.set_shader_parameter(key, c), from, pair[1], 1.2)
 
 
+# ── Text that fits ──────────────────────────────────────────────────────────────
+
+## Marks a label to keep its text within max_w by shrinking the font (from its current size).
+func _fitting(l: Label, max_w: float) -> Label:
+	l.set_meta("fit_w", max_w)
+	l.set_meta("fit_base", l.get_theme_font_size("font_size") if l.has_theme_font_size_override("font_size") else 28)
+	return K.fit(l, max_w)
+
+
+## Sets a label's text; a _fitting label re-fits from its base size.
+func _say(l: Label, text: String) -> void:
+	if not is_instance_valid(l):
+		return
+	l.text = text
+	if l.has_meta("fit_w"):
+		l.add_theme_font_size_override("font_size", l.get_meta("fit_base"))
+		K.fit(l, l.get_meta("fit_w"))
+
+
 # ── Audio ───────────────────────────────────────────────────────────────────────
 
 ## Music track, ambient tension and the one-shot sound for a change of screen.
@@ -325,6 +351,16 @@ func _shake(strength := 8.0) -> void:
 	for i in 6:
 		tw.tween_property(root, "position", Vector2(randf_range(-1, 1), randf_range(-1, 1)) * strength, 0.04)
 	tw.tween_property(root, "position", Vector2.ZERO, 0.05)
+
+
+## A small wobble of the whole table on every button press (scaled by Screen shake).
+func _jiggle(amount: float) -> void:
+	var px := amount * 3.0 * float(_setting("screenshake", 100)) / 100.0
+	if Token.reduced_motion or px <= 0.0 or not is_instance_valid(root):
+		return
+	var tw := root.create_tween()
+	tw.tween_property(root, "position", Vector2(randf_range(-1, 1), randf_range(-1, 1)) * px, 0.04)
+	tw.tween_property(root, "position", Vector2.ZERO, 0.08)
 
 
 ## Rises a control from below when a panel first appears.
@@ -556,7 +592,7 @@ func _sidebar() -> Control:
 	var rs := K.hbox(6)
 	var rl := K.label("Round score", 20)
 	rs.add_child(K.grow(rl))
-	score_lbl = K.label("", 36)
+	score_lbl = _fitting(K.label("", 36), 165)
 	score_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	rs.add_child(score_lbl)
 	v.add_child(K.box(rs, K.PANEL, 6, 10))
@@ -579,7 +615,7 @@ func _sidebar() -> Control:
 	var ante_lbl := K.label("Ante %d/%d" % [run.ante, run.WIN_ANTE], 26)
 	counter_nodes["ante"] = ante_lbl
 	r2.add_child(K.grow(ante_lbl))
-	var money := K.label("$%d" % run.money, 40, K.GOLD)
+	var money := _fitting(K.label("$%d" % run.money, 40, K.GOLD), 165)
 	counter_nodes["money"] = money
 	money.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	r2.add_child(money)
@@ -644,7 +680,7 @@ func _blind_box() -> Control:
 		return p
 	var col := _blind_color(run.blind)
 	var v := K.vbox(0)
-	var name := K.label(_blind_name(run.blind), 26)
+	var name := _fitting(K.label(_blind_name(run.blind), 26), 270)
 	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(K.box(name, col, 4, 10))
 	var body := K.vbox(4)
@@ -655,7 +691,7 @@ func _blind_box() -> Control:
 	row.add_child(chip)
 	var req := K.vbox(0)
 	req.add_child(K.center(K.label("Score at least", 17)))
-	var rq := K.label(K.num(run.requirement), 36, K.RED)
+	var rq := _fitting(K.label(K.num(run.requirement), 36, K.RED), 200)
 	req.add_child(K.center(rq))
 	req.add_child(K.center(K.rich("Reward: [color=#%s]%s[/color]" % [K.GOLD.to_html(false), "$".repeat(run.reward_for(run.blind))], 18, true, -1)))
 	row.add_child(K.grow(K.box(req, K.PANEL_DARK, 4)))
@@ -687,17 +723,17 @@ func _hand_box() -> Control:
 		chips = pv["chips"]
 		mult = pv["mult"]
 	var v := K.vbox(4)
-	hand_title = K.label(title, 22)
+	hand_title = _fitting(K.label(title, 22), 290)
 	hand_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hand_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hand_title.custom_minimum_size = Vector2(0, 30)
-	hand_title.clip_text = true
 	v.add_child(hand_title)
 	var h := K.hbox(4)
-	chips_lbl = K.label(K.num(chips), 38)
+	chips_lbl = _fitting(K.label(K.num(chips), 38), 110)
 	chips_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	h.add_child(K.grow(K.box(chips_lbl, K.BLUE, 4, 10)))
 	h.add_child(K.label("×", 32, K.RED))
-	mult_lbl = K.label(K.num(mult), 38)
+	mult_lbl = _fitting(K.label(K.num(mult), 38), 110)
 	h.add_child(K.grow(K.box(mult_lbl, K.RED, 4, 10)))
 	v.add_child(h)
 	return K.box(v, K.PANEL, 6, 10)
@@ -749,13 +785,13 @@ func _animate_score() -> void:
 	var target := float(run.score) if run.phase in ["round", "cash_out", "lost", "won"] else 0.0
 	if target < shown_score:
 		shown_score = target
-	score_lbl.text = K.num(shown_score)
+	_say(score_lbl, K.num(shown_score))
 	if shown_score != target:
 		var tw := score_lbl.create_tween()
 		tw.tween_method(func(v: float):
 			shown_score = v
 			if is_instance_valid(score_lbl):
-				score_lbl.text = K.num(v), shown_score, target, 0.5)
+				_say(score_lbl, K.num(v)), shown_score, target, 0.5)
 
 
 # ── Top row: Relics, Upgrades and Tools ─────────────────────────────────────────
@@ -1245,6 +1281,7 @@ func _keypad() -> Control:
 		var pr := pv_cache
 		var ready: bool = pr.get("hit", false) and pr.get("ok", false) and pr.get("boss_error", "") == ""
 		var sb := K.button("Submit", K.BLUE, 30, Vector2(170, 76))
+		sb.one_press = true
 		sb.disabled = not ready or run.plays_left <= 0
 		sb.set_meta("sfx", "")
 		sb.pressed.connect(_on_submit)
@@ -1418,7 +1455,7 @@ func _playback(r: Dictionary, line_cells: Array, held_cells: Array) -> void:
 	# Pitch of the scoring sounds: 0.8 + 0.2 × percent, percent starting at 0.3 and
 	# rising 0.08 a step, so a long chain climbs gently rather than leaping.
 	var percent := 0.3
-	hand_title.text = "%s + %s" % [_hand_name("patterns", r["pattern"]), _hand_name("forms", r["form"])]
+	_say(hand_title, "%s + %s" % [_hand_name("patterns", r["pattern"]), _hand_name("forms", r["form"])])
 	_pop(hand_title)
 	_hand_fx(r)
 	await get_tree().create_timer(_step(0.4 + 0.3 * _tier(r))).timeout
@@ -1478,12 +1515,12 @@ func _playback(r: Dictionary, line_cells: Array, held_cells: Array) -> void:
 		_set_hand_numbers(chips, mult, req)
 		percent += 0.08
 		await get_tree().create_timer(_step(wait)).timeout
-	chips_lbl.text = K.num(r["chips"])
-	mult_lbl.text = K.num(r["mult"])
+	_say(chips_lbl, K.num(r["chips"]))
+	_say(mult_lbl, K.num(r["mult"]))
 	# The total shows, then after a beat it runs into the round score.
 	await get_tree().create_timer(_step(0.4)).timeout
-	hand_title.text = K.num(r["score"])
-	hand_title.add_theme_font_size_override("font_size", 30)
+	hand_title.set_meta("fit_base", 30)
+	_say(hand_title, K.num(r["score"]))
 	_pop(hand_title, 1.5)
 	Sound.play("click", 0.9, 0.6)
 	if r["score"] >= Game.run.requirement / 2:
@@ -1499,8 +1536,8 @@ func _playback(r: Dictionary, line_cells: Array, held_cells: Array) -> void:
 
 ## Updates the Chips and Mult boxes and the score swell under them.
 func _set_hand_numbers(chips: float, mult: float, req: float) -> void:
-	chips_lbl.text = K.num(chips)
-	mult_lbl.text = K.num(mult)
+	_say(chips_lbl, K.num(chips))
+	_say(mult_lbl, K.num(mult))
 	Sound.set_ambient("ambient_organ", Sound.score_intensity(chips * mult, req) * (Sound.volume("music") + 100.0) / 200.0, 0.7)
 
 
@@ -1589,6 +1626,7 @@ func _cash_out(main: VBoxContainer, entering: bool) -> void:
 	p.add_child(v)
 	var total: int = run.last_cash_out["total"]
 	var cash := K.button("Cash Out: $%d" % total, K.ORANGE, 36, Vector2(0, 80))
+	cash.one_press = true
 	cash.set_meta("sfx", "coin")
 	cash.pressed.connect(func(): _act(run.cash_out()))
 	v.add_child(cash)
@@ -1694,6 +1732,7 @@ func _shop(main: VBoxContainer, entering: bool) -> void:
 	p.add_child(h)
 	var bcol := K.vbox(10)
 	var nx := K.button("Next\nRound", K.RED, 32, Vector2(190, 160))
+	nx.one_press = true
 	nx.pressed.connect(func(): _act(run.leave_shop()))
 	bcol.add_child(nx)
 	var rr := K.button("Reroll\n$%d" % run.shop["reroll_cost"], K.GREEN, 32, Vector2(190, 130))
@@ -1790,6 +1829,9 @@ func _open_end(victory: bool) -> void:
 		_open_run_setup())
 	h.add_child(K.grow(nr))
 	var mm := K.button("Main Menu", K.ORANGE, 26, Vector2(0, 60))
+	for b in h.get_children() + [mm]:
+		if b is Button:
+			(b as Button).arm(1.2)
 	mm.pressed.connect(func():
 		_close_overlay(false)
 		Game.run = null

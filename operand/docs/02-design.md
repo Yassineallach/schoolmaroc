@@ -242,6 +242,8 @@ Used throughout the catalog so translations are consistent:
   - *Ambient* (swells and settles at rate 1/s): a low drone during a Boss Challenge, louder on the last Play; and a score swell under scoring once one line's Chips × Mult beats the requirement, at 0.1 × log₅(score ÷ (requirement + 1)), capped at 0.4.
   - *Counters*: when Plays, Rewrites, money or the Ante change, a +N / −N badge pops over the number with a sound (chips click, coin, drum for the Ante).
   - *Volumes*: main, music and effects as drag sliders (0–100) under Settings → Audio; the sound follows the finger and the value saves on release. Settings → Game has a speed selector (‹ 1× ›), a screen-shake slider and a reduced-motion check box. Audio pauses while the app is in the background.
+- **Buttons** (`ui/kit_button.gd`): taps closer than 0.1 s count once; Submit, Cash Out and Next Round work once per screen; the end-of-run buttons fill up over 1.2 s before they accept a tap. Every press clicks quietly and gives the table a small jiggle (scaled by Screen shake, off with reduced motion).
+- **Text that fits:** sidebar numbers, the hand name and the Challenge name shrink their font to stay inside their box rather than widen the layout (`K.fit`); `tests/layout_check.gd` reports anything off screen, overflowing its container or cut.
 - **Android lifecycle:** autosave on every action (written digits included); the back button opens Options, never quits a run silently.
 
 ## 14. Architecture (Godot 4.7, GDScript)

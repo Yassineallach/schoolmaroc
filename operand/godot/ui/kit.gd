@@ -2,6 +2,8 @@
 ## Original palette and shapes; the font is Pixelify Sans (SIL OFL, see fonts/OFL.txt).
 extends RefCounted
 
+const KitButton = preload("res://ui/kit_button.gd")
+
 const BLUE := Color("2f8fe8")
 const RED := Color("f0544a")
 const GOLD := Color("f2b544")
@@ -137,8 +139,13 @@ static func box(c: Control, color: Color, margin := 8, radius := 10) -> PanelCon
 
 
 ## Embossed button: a darker lip under the face that disappears when pressed.
+## Every button press: a quiet click (or the button's own "sfx" meta, "" for none) and
+## on_press, which the main screen sets to give the table a small jiggle.
+static var on_press := Callable()
+
+
 static func button(text: String, color: Color, size := 24, min_size := Vector2(0, 58)) -> Button:
-	var b := Button.new()
+	var b: Button = KitButton.new()
 	b.text = text
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = min_size
@@ -146,8 +153,26 @@ static func button(text: String, color: Color, size := 24, min_size := Vector2(0
 	b.pressed.connect(func():
 		var code: String = b.get_meta("sfx", "click")
 		if code != "":
-			Sound.play(code, randf_range(0.95, 1.05), 0.6 if code == "click" else 1.0))
+			Sound.play(code, 1.0, 0.3 if code == "click" else 1.0)
+		if on_press.is_valid():
+			on_press.call())
 	return b
+
+
+## Shrinks a label's font until its widest line fits `max_w` pixels (never below `floor_size`),
+## so long names and big numbers stay whole instead of pushing the layout or being cut.
+static func fit(l: Label, max_w: float, floor_size := 12) -> Label:
+	var size := l.get_theme_font_size("font_size") if l.has_theme_font_size_override("font_size") else 28
+	var f := font()
+	while size > floor_size:
+		var widest := 0.0
+		for line in l.text.split("\n"):
+			widest = maxf(widest, f.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x)
+		if widest <= max_w:
+			break
+		size -= 1
+	l.add_theme_font_size_override("font_size", size)
+	return l
 
 
 static func style_button(b: Button, color: Color, size := 30, text_color := WHITE) -> void:

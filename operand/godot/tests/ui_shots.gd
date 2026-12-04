@@ -148,6 +148,16 @@ func _extra_screens() -> void:
 	ui._toggle_card("mod:4")
 	ui.toast("A fairly long message to check that toasts fit on the screen")
 	await _shot("11c_toast")
+	# Late-game sizes: long numbers everywhere in the sidebar.
+	run.money = 123456
+	run.score = 987654321
+	ui.shown_score = 987654321.0
+	ui.refresh()
+	ui._say(ui.chips_lbl, ui.K.num(123456789))
+	ui._say(ui.mult_lbl, ui.K.num(98765432))
+	ui._say(ui.hand_title, "Progression + All Divide + a very long extra name")
+	await _shot("11d_big_numbers")
+	run.money = 999
 	run.score = run.requirement
 	run.plays_left = 4
 	run.rewrites_left = 3
