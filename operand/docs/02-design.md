@@ -47,7 +47,7 @@ OPERAND is a mathematical roguelike played directly on a Kakuro-style grid. **Th
 - After each Challenge: **cash out**, then the **shop**.
 - At Challenge start the grid is generated from the round's allowed digits and operators, so every target is reachable; 1 special cell on Ante 1, one more every 2 Antes (max 4).
 
-**Requirement curve** (base, Rigor 1): Ante 1–8 = 1,200, 5,000, 9,000, 14,000, 20,000, 28,000, 38,000, 50,000. Tuned with `tests/balance_sim.gd` so that a greedy player (best-scoring digits on every turn) needs about 2–3 lines per Challenge, and a typical player 3–4: with hand-making clues, one good line scores about 1,300 at Ante 1. Small ×1, Big ×1.5, Boss ×2 (some bosses override this). Endless uses ×1.6 per Ante after 8. These numbers are starting values for the balance pass (§15).
+**Requirement curve** (base, Rigor 1): Ante 1–8 = 800, 4,500, 8,500, 13,000, 18,000, 25,000, 34,000, 45,000. Tuned with `tests/balance_sim.gd` so that a greedy player (best-scoring digits on every turn) needs about 2–3 lines per Challenge, and a typical player 3–4: with hand-making clues, one good line scores about 1,300 at Ante 1. Small ×1, Big ×1.5, Boss ×2 (some bosses override this). Endless uses ×1.6 per Ante after 8. These numbers are starting values for the balance pass (§15).
 
 **Defaults per round:** 4 Plays, 3 Rewrites (both reset each Challenge), 5 Relic slots, 2 consumable slots, starting money $4. Unused Plays pay $1 each at cash out.
 
