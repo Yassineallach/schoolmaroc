@@ -14,7 +14,7 @@ const Expr = preload("res://core/expr.gd")
 const Scoring = preload("res://core/scoring.gd")
 const Registry = preload("res://content/registry.gd")
 
-const REQUIREMENTS := [300, 700, 1600, 4000, 9000, 18000, 32000, 50000]
+const REQUIREMENTS := [2000, 4000, 7000, 11000, 16000, 22000, 30000, 40000]
 const WIN_ANTE := 8
 const BLIND_KINDS := ["small", "big", "boss"]
 const BLIND_MULT := [1.0, 1.5]
@@ -753,7 +753,7 @@ static func from_dict(cat: Dictionary, d: Dictionary):
 	r.boss = Registry.make("bosses", r.entry("bosses", r.boss_id))
 	r.stats = _ints(d["stats"])
 	r.won = d["won"]
-	r.shop = d["shop"]
+	r.shop = _ints(d["shop"])
 	r.last_cash_out = d["last_cash_out"]
 	if d.has("round"):
 		var rd: Dictionary = d["round"]

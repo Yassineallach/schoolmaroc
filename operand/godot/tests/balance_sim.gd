@@ -40,13 +40,13 @@ func smart_round(r) -> void:
 
 func _init():
 	var cat = JSON.parse_string(FileAccess.get_file_as_string("res://data/catalog.json"))
-	for smart in [false, true]:
+	for smart in [true, false]:
 		var antes := {}
 		var won := 0
 		var ratio := {}
 		var used := {}
 		var t0 := Time.get_ticks_msec()
-		for k in 20:
+		for k in 12:
 			var r = Run.new_run(cat, "SIM%d" % k)
 			var steps := 0
 			while steps < 4000:
