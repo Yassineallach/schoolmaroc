@@ -14,6 +14,10 @@ func _ready() -> void:
 		out_dir = args[0]
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	Game.run = null
+	# The intro is shot on its own below; keep it from opening by itself.
+	if not Game.profile.has("settings"):
+		Game.profile["settings"] = {}
+	Game.profile["settings"]["intro_done"] = true
 	ui = load("res://ui/main.tscn").instantiate()
 	add_child(ui)
 	await get_tree().create_timer(0.8).timeout
@@ -31,6 +35,20 @@ func _ready() -> void:
 	ui.refresh()
 	await get_tree().create_timer(0.8).timeout
 	await _shot("3_round")
+	ui._open_intro()
+	await get_tree().create_timer(2.2).timeout
+	await _shot("3a_intro")
+	for i in ui.INTRO.size() - 1:
+		var x = _mascot()
+		x.finish_talking()
+		x.button.pressed.emit()
+		await get_tree().process_frame
+	await get_tree().create_timer(2.6).timeout
+	await _shot("3a2_intro_last")
+	_mascot().button.pressed.emit()
+	await get_tree().process_frame
+	if ui.overlay != null:
+		faults.append("intro: Let's go did not close the intro")
 	# Make one cell special Iron and hold a digit there, to show held effects.
 	var run = Game.run
 	# Write the hidden fill of the longest line through the keypad handlers.
@@ -90,7 +108,7 @@ func _ready() -> void:
 	run.phase = "lost"
 	run.stats["defeated_by"] = "small"
 	ui.refresh()
-	await get_tree().create_timer(0.5).timeout
+	await get_tree().create_timer(2.0).timeout
 	await _shot("8_game_over")
 	ui._close_overlay(false)
 	Game.run = null
@@ -179,7 +197,7 @@ func _extra_screens() -> void:
 	run.phase = "won"
 	run.won = true
 	ui.refresh()
-	await get_tree().create_timer(0.8).timeout
+	await get_tree().create_timer(2.0).timeout
 	await _shot("15_victory")
 	ui._close_overlay(false)
 	Game.run = null
@@ -193,6 +211,13 @@ func _extra_screens() -> void:
 		ui._coll_page = 0
 		ui._open_collection()
 		await _shot("17_collection_tab%d" % t)
+
+
+func _mascot():
+	for c in ui.overlay.get_children():
+		if c.has_meta("mascot"):
+			return c
+	return null
 
 
 func _shot(name: String) -> void:

@@ -238,6 +238,37 @@ def make_sfx():
     tim = sum(g * sweep(f * 1.04, f, 0.9) for f, g in ((98, 1.0), (98 * 1.5, 0.5), (98 * 1.98, 0.25))) * env(n, 0.002, 0.5, r=0.3)
     tim += 0.3 * lowpass(noise(n), 400) * env(n, 0.001, 0.05)
     write_wav("sfx_timpani", tim, 0.75)
+    make_voices()
+
+
+# Vowel formants (Hz, first two) for the mascot's babble.
+VOWELS = {"a": (800, 1200), "e": (500, 1900), "i": (320, 2300), "o": (500, 900), "u": (350, 800)}
+
+
+def syllable(f0, vowel_a, vowel_b, dur=0.11):
+    """A sung syllable: a pulse-like tone whose harmonics are shaped by two formants that glide
+    from one vowel to another, with a small pitch drop (a 'speaking' inflection)."""
+    t = t_axis(dur)
+    f = f0 * (1.0 - 0.12 * t / dur)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    (a1, a2), (b1, b2) = VOWELS[vowel_a], VOWELS[vowel_b]
+    g = np.clip(t / dur * 1.6 - 0.3, 0, 1)
+    f1, f2 = a1 + (b1 - a1) * g, a2 + (b2 - a2) * g
+    x = np.zeros(len(t))
+    for k in range(1, 30):
+        fk = f * k
+        w = np.exp(-((fk - f1) / 160) ** 2) + 0.6 * np.exp(-((fk - f2) / 220) ** 2) + 0.05 / k
+        x += w * np.sin(k * ph)
+    return x * env(len(t), 0.008, dur * 0.5, s=0.5, r=0.04, dur=dur * 0.6)
+
+
+def make_voices():
+    # The mascot's babble: eleven short syllables, no words. The game plays them in a random
+    # order at a random pitch, so a line of speech never repeats exactly.
+    combos = [(240, "a", "e"), (260, "o", "i"), (230, "u", "a"), (270, "e", "o"), (250, "i", "a"),
+              (225, "a", "u"), (280, "o", "e"), (245, "e", "i"), (235, "u", "o"), (265, "a", "i"), (255, "i", "u")]
+    for i, (f0, va, vb) in enumerate(combos):
+        write_wav("sfx_voice%d" % (i + 1), lowpass(syllable(f0, va, vb), 4000), 0.6)
 
 
 # ── Music ─────────────────────────────────────────────────────────────────────
@@ -378,6 +409,10 @@ def make_music():
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    make_sfx()
-    make_music()
+    import sys
+    if "--voices" in sys.argv:
+        make_voices()
+    else:
+        make_sfx()
+        make_music()
     print("\n".join(sorted(os.listdir(OUT))))

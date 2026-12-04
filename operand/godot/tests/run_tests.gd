@@ -42,9 +42,10 @@ func _initialize() -> void:
 
 func _finish() -> void:
 	test_sound()
-	if suites_done != 10:
+	test_mascot()
+	if suites_done != 11:
 		failures += 1
-		printerr("FAIL: only %d of 10 suites ran to the end (script error above)" % suites_done)
+		printerr("FAIL: only %d of 11 suites ran to the end (script error above)" % suites_done)
 	print("%d checks, %d failures" % [checks, failures])
 	if failures == 0:
 		var f := FileAccess.open("res://tests/tested.json", FileAccess.WRITE)
@@ -829,5 +830,44 @@ func test_sound() -> void:
 	snd.stop_all()
 	snd.release_idle()
 	eq(snd.pools["sfx_chip"].size(), 1, "sound: idle extra players released")
+	for i in range(1, 12):
+		is_true(snd.streams.has("sfx_voice%d" % i), "sound: mascot voice %d loaded" % i)
 	snd.queue_free()
+	suites_done += 1
+
+
+## The mascot: talking hides the button and reveals the text with the syllables, then the
+## button comes back; finish_talking skips to the end.
+func test_mascot() -> void:
+	var x = load("res://ui/character.gd").new()
+	root.add_child(x)
+	x.add_speech_bubble("Hello there, a test line.", "right")
+	var pressed := [0]
+	x.add_button("Next", Color.BLUE, func(): pressed[0] += 1)
+	eq(x.bubble.visible, false, "mascot: bubble hidden until x talks")
+	x.say_stuff(5)
+	eq(x.button.visible, false, "mascot: button hidden while talking")
+	x._process(0.15)
+	eq(x.bubble.visible, true, "mascot: bubble shows after a beat")
+	var voices := [x._last_voice]   # the first syllable plays as the bubble appears
+	for i in 2:
+		x._process(x.BLIP_GAP)
+		voices.append(x._last_voice)
+	is_true(x.talking and x.bubble_text.visible_ratio > 0.0 and x.bubble_text.visible_ratio < 1.0, "mascot: text revealed part way")
+	var repeats := 0
+	for i in range(1, voices.size()):
+		if voices[i] == voices[i - 1]:
+			repeats += 1
+	eq(repeats, 0, "mascot: never the same syllable twice running")
+	for i in 4:
+		x._process(x.BLIP_GAP)
+	eq(x.talking, false, "mascot: stops after n syllables")
+	eq(x.button.visible, true, "mascot: button back after talking")
+	eq(x.bubble_text.visible_ratio, 1.0, "mascot: whole text shown")
+	x.say_stuff(20)
+	x.finish_talking()
+	is_true(not x.talking and x.button.visible, "mascot: finish_talking skips to the end")
+	x.button.pressed.emit()
+	eq(pressed[0], 1, "mascot: button runs its action")
+	x.queue_free()
 	suites_done += 1

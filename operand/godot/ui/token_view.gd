@@ -146,7 +146,28 @@ func _draw_cell(r: Rect2) -> void:
 		body.border_color = K.GOLD
 	draw_style_box(body, r)
 	var v := int(title) if title.is_valid_int() else 0
+	if tile.get("face", false):
+		_draw_face(r)
+		_text(Vector2(0, r.size.y * 0.16), title, int(r.size.y * 0.5), K.ODD, r.size.x)
+		return
 	_text(Vector2(0, -r.size.y * 0.03), title, int(r.size.y * 0.6), K.ODD if v % 2 == 1 else K.EVEN, r.size.x)
+
+
+## The mascot's eyes: two ink ovals that blink every few seconds and glance about a little.
+func _draw_face(r: Rect2) -> void:
+	var blink := fmod(_t, 3.7) < 0.12
+	var look := Vector2(sin(_t * 0.9) * 0.03, 0) * r.size.x
+	for sx in [-1.0, 1.0]:
+		var c := Vector2(sx * r.size.x * 0.17, -r.size.y * 0.2) + look
+		if blink:
+			draw_line(c - Vector2(r.size.x * 0.06, 0), c + Vector2(r.size.x * 0.06, 0), K.INK, maxf(r.size.y * 0.03, 2.0))
+		else:
+			var pts := PackedVector2Array()
+			for i in 16:
+				var a := TAU * i / 16.0
+				pts.append(c + Vector2(cos(a), sin(a) * 1.35) * r.size.x * 0.055)
+			draw_colored_polygon(pts, K.INK)
+			draw_circle(c + Vector2(r.size.x * 0.018, -r.size.x * 0.025), r.size.x * 0.018, Color.WHITE)
 
 
 ## Hexagon medallion: rarity rim, light inner face, glyph, name band below.

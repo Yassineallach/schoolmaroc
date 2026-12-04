@@ -12,12 +12,31 @@ extends Control
 const K = preload("res://ui/kit.gd")
 const Token = preload("res://ui/token_view.gd")
 const DragSlider = preload("res://ui/slider.gd")
+const Character = preload("res://ui/character.gd")
 const Run = preload("res://core/run.gd")
 
 const OP_TEXT := {"+": "+", "-": "−", "*": "×", "/": "÷"}
 const OPS := ["+", "-", "*", "/"]
 const SIDE_W := 330
 const TOKEN := Vector2(92, 104)   # Relic / Upgrade size in the top row
+# What x says (docs/02-design.md §13, Mascot). Original lines.
+const INTRO := [
+	"Hi! I'm x, the unknown. Let's solve a grid together.",
+	"Tap a line, then write digits with the keypad. No digit twice in a line!",
+	"I find the operators that reach the line's target. Submit scores it as Chips × Mult.",
+	"Reach the Challenge score before your Plays run out. Good luck!",
+]
+const END_LOST := [
+	"So close! The numbers will line up next time.",
+	"Even good proofs need a few drafts.",
+	"Every wrong turn narrows the search.",
+	"I'm still unknown. You'll solve me yet!",
+]
+const END_WON := [
+	"Q.E.D.! That was a beautiful proof.",
+	"Every Ante solved. I knew you'd find me!",
+	"Neatly done. Fancy some Endless Mode?",
+]
 const MOD_GLYPH := {"fibonacci": "1,1,2", "successor": "n+1", "factor": "×", "identity": "1", "leading_digit": "d₁", "order": "<"}
 
 var bg_mat: ShaderMaterial
@@ -177,6 +196,8 @@ func refresh() -> void:
 				_round(main)
 			if entering:
 				_open_end(run.phase == "won")
+	if run.phase == "round" and entering and overlay == null and not _setting("intro_done", false):
+		_open_intro.call_deferred()
 	_last_phase = run.phase
 	_after_layout.call_deferred()
 
@@ -1848,6 +1869,25 @@ func _open_end(victory: bool) -> void:
 		refresh())
 	h.add_child(K.grow(mm))
 	v.add_child(h)
+	_end_quip(victory)
+
+
+## x comments on the run from the free space left of the end panel.
+func _end_quip(victory: bool) -> void:
+	var lines := END_WON if victory else END_LOST
+	var text: String = lines[absi(hash(Game.run.seed_text)) % lines.size()]
+	var x := Character.new(Vector2(84, 84))
+	x.set_meta("mascot", true)
+	overlay.add_child(x)
+	var vs := get_viewport_rect().size
+	var side := (vs.x - 1040.0) / 2.0          # free width left of the panel
+	x.add_speech_bubble(text, "top", minf(side - 32.0, 300.0))
+	await get_tree().process_frame
+	if not is_instance_valid(x):
+		return
+	var w := maxf(x.size.x, x.bubble.size.x)
+	x.position = Vector2(16.0 + (w - x.size.x) / 2.0, vs.y - x.size.y - 24.0)
+	x.say_stuff(10)
 
 
 func _stat_row(name: String, value: String, col: Color, big := false) -> Control:
@@ -1860,6 +1900,40 @@ func _stat_row(name: String, value: String, col: Color, big := false) -> Control
 # ── Overlays ────────────────────────────────────────────────────────────────────
 
 ## Dimmed full-screen layer with a centred panel and optional tabs; returns the content box.
+## First round of the first run: x walks through the basics, one bubble per page. A tap on
+## the dimmed screen shows the whole page at once; the button moves on.
+func _open_intro() -> void:
+	_close_overlay(false)
+	_set_setting("intro_done", true)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.5)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay = dim
+	overlay.set_meta("closable", true)
+	add_child(overlay)
+	var x := Character.new(Vector2(110, 110))
+	x.set_meta("mascot", true)
+	overlay.add_child(x)
+	var vs := get_viewport_rect().size
+	x.position = Vector2(SIDE_W + 70.0, vs.y / 2.0 - x.size.y / 2.0 - 40.0)
+	dim.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed and is_instance_valid(x):
+			x.finish_talking())
+	var page := [0]
+	var show_page := []          # holds the page function so the button can call it again
+	show_page.append(func():
+		var last: bool = page[0] == INTRO.size() - 1
+		x.add_speech_bubble(INTRO[page[0]], "right")
+		x.add_button("Let's go" if last else "Next", K.GREEN if last else K.BLUE, func():
+			if last:
+				_close_overlay(false)
+				return
+			page[0] += 1
+			show_page[0].call())
+		x.say_stuff(clampi(INTRO[page[0]].length() / 6, 6, 14)))
+	show_page[0].call()
+
+
 func _overlay_box(title: String, width: int, tabs: Array = [], active := 0, on_tab := Callable(), closable := true) -> VBoxContainer:
 	_close_overlay(false)
 	var dim := ColorRect.new()
