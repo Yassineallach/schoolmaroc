@@ -674,6 +674,46 @@ def make_coin_bounces():
     # Handfuls ("coins" group) for big payouts: a quick pile and a long cascade.
     write_wav("sfx_coins1", shower(14, 0.22, 2700, 3800), 0.7)
     write_wav("sfx_coins2", shower(28, 0.5, 2500, 4000, swell=0.2), 0.7)
+    make_crumples()
+
+
+def crumple(seconds, grabs_per_s, density, seed_shift=0.0):
+    """Paper being crushed in a hand: squeezes come and go (each a swell of crackling), every
+    crackle a tiny burst through one of a few paper-like bands, with a soft low rustle of
+    the hand under each squeeze."""
+    n = int(seconds * SR)
+    t = np.arange(n) / SR
+    # Squeeze gesture: random grabs, each rising fast and easing off
+    gesture = np.zeros(n)
+    at = vrng.uniform(0, 0.15)
+    while at < seconds:
+        ln = vrng.uniform(0.25, 0.7)
+        k = (t - at) / ln
+        gesture += np.where((k >= 0) & (k <= 1), np.sin(np.pi * np.clip(k, 0, 1) ** 0.6), 0) * vrng.uniform(0.5, 1.0)
+        at += 1.0 / grabs_per_s * vrng.uniform(0.6, 1.4)
+    gesture = 0.25 + gesture / max(gesture.max(), 1e-9)
+    out = np.zeros(n)
+    for lo, hi, share, length in ((900, 3000, 0.4, 0.004), (2200, 6000, 0.35, 0.003), (300, 1400, 0.25, 0.006)):
+        imp = np.zeros(n)
+        count = int(density * share * seconds)
+        pos = vrng.integers(0, n, count)
+        imp[pos] += vrng.pareto(2.5, count) * gesture[pos]
+        m = int(length * SR)
+        ker = band_noise(m, lo, hi) * np.exp(-np.arange(m) / (m / 4))
+        out += np.convolve(imp, ker)[:n]
+    rustle = band_noise(n, 70, 400) * lowpass(gesture, 8) * 0.25
+    out = out / max(np.max(np.abs(out)), 1e-9) + rustle
+    edge = np.minimum(1.0, np.minimum(t / 0.05, (seconds - t) / 0.3))
+    return out * edge
+
+
+def make_crumples():
+    # A whole sheet crumpled (about 4 s): the run's sheet balled up at Game Over.
+    write_wav("sfx_crumple1", crumple(4.0, 1.8, 600), 0.4)
+    write_wav("sfx_crumple2", crumple(4.0, 2.4, 750), 0.4)
+    # One quick scrunch (about 0.5 s): a Relic sold off.
+    write_wav("sfx_scrunch1", crumple(0.5, 3.0, 900), 0.45)
+    write_wav("sfx_scrunch2", crumple(0.6, 3.0, 1100), 0.45)
 
 
 if __name__ == "__main__":

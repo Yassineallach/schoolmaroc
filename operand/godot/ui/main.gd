@@ -334,6 +334,7 @@ func _update_audio() -> void:
 			Sound.play("whoosh", 1.15)
 		"lost":
 			Sound.play("lose")
+			Sound.play("crumple", 1.0, 0.6)   # the run's sheet balled up
 		"won":
 			Sound.play("victory")
 
@@ -913,6 +914,14 @@ func _on_mod_dropped(card: Token, i: int) -> void:
 	refresh()
 
 
+## Sells a Relic: a quick paper scrunch with the coin.
+func _sell(i: int) -> void:
+	var r: Dictionary = Game.run.sell_modifier(i)
+	if r.get("ok", true):
+		Sound.play("scrunch", randf_range(0.95, 1.05), 0.8)
+	_act(r)
+
+
 ## Tooltip for the selected card, with its Sell / Use / Buy buttons beside it.
 func _show_card_tip() -> void:
 	var run = Game.run
@@ -934,7 +943,7 @@ func _show_card_tip() -> void:
 			effect = m.data["effect"]
 			badge = m.data.get("rarity", "").capitalize()
 			badge_col = K.rarity_color(m.data.get("rarity", ""))
-			buttons.append(["Sell\n$%d" % run.sell_value(m), K.GREEN, func(): _act(run.sell_modifier(i))])
+			buttons.append(["Sell\n$%d" % run.sell_value(m), K.GREEN, func(): _sell(i)])
 		"cons":
 			if i >= cons_nodes.size():
 				return

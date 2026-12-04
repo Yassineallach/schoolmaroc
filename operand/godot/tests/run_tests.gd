@@ -844,6 +844,9 @@ func test_sound() -> void:
 	eq(snd.variants.get("sfx_chip", []).size(), 2, "sound: two chip clacks grouped")
 	eq(snd.variants.get("sfx_coin", []).size(), 4, "sound: four single coins grouped")
 	eq(snd.variants.get("sfx_coins", []), ["sfx_coins1", "sfx_coins2"], "sound: handfuls are their own group, apart from single coins")
+	eq(snd.variants.get("sfx_crumple", []).size(), 2, "sound: two long crumples grouped")
+	eq(snd.variants.get("sfx_scrunch", []).size(), 2, "sound: two scrunches grouped")
+	is_true(snd.streams["sfx_crumple1"].get_length() > 3.5 and snd.streams["sfx_scrunch1"].get_length() < 1.0, "sound: crumple is long, scrunch is short")
 	is_true(snd.play("card") != null and snd.play("refuse") != null and snd.play("fan") != null and snd.play("slide") != null, "sound: every group plays")
 	var heard := {}
 	for i in 60:
