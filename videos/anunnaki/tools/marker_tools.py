@@ -44,7 +44,7 @@ def regions(out_dir, code, scale):
 
 def sheet(out, act):
     import importlib
-    entries = [e for e in importlib.import_module(act).ENTRIES if e.code in MK.SEEDS]
+    entries = [e for e in importlib.import_module(act).ENTRIES if e.code in MK.SEEDS or MK._colour_path(e.code)]
     tiles = []
     for e in entries:
         lines = PL.Drawing(e.code, e.code, backed=False).ink(e.scale)

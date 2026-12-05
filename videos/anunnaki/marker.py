@@ -351,6 +351,78 @@ def _one(s, a, b, u, nrm, wd, od, rng, flip, h, w):
     return st
 
 
+# ---- the user's own colours (assets/colour/CODE.png), laid with the same marker ----------------
+COLOUR_DIR = 'colour'
+_ODMAP = {}                      # code -> per-pixel optical density of the user's colour
+RED_SNAP = 'jar'                 # a saturated red in the user's image becomes fired-pottery ink: red is the motif's
+
+
+def _colour_path(code):
+    from vox import asset
+    p = asset(COLOUR_DIR + '/' + code + '.png')
+    return p if os.path.exists(p) else None
+
+
+def _from_colour(code, la, n_inks=22, min_area=40):
+    """Regions and seeds read from the user's coloured image: every patch between the lines takes the
+    colour the user gave it (lightened like every marker ink); white parts stay bare paper."""
+    from scipy import ndimage as ndi
+    from scipy.cluster.vq import kmeans2
+    import colorsys
+    h, w = la.shape
+    A = np.asarray(Image.open(_colour_path(code)).convert('RGB').resize((w, h), Image.LANCZOS)).astype(np.float32)
+    V, mn = A.max(2), A.min(2)
+    ink = (V < 120) | (la > 90)
+    paper = mn > 228
+    area = ndi.binary_opening(~ink & ~paper, iterations=1)
+    lab0, n = ndi.label(area)
+    if n == 0:
+        return np.zeros((h, w), np.int32), []
+    sizes = ndi.sum(np.ones_like(lab0), lab0, range(1, n + 1))
+    keep = [k for k in range(1, n + 1) if sizes[k - 1] >= min_area]
+    meds = np.array([np.median(A[lab0 == k], axis=0) for k in keep], np.float32)
+    k_ = min(n_inks, len(keep))
+    cent, labels = kmeans2(meds, k_, minit='++', seed=0) if k_ > 1 else (meds, np.zeros(len(keep), int))
+    for j, c in enumerate(cent):
+        r, g, b = (float(v) / 255 for v in c)
+        hue, sat, val = colorsys.rgb_to_hsv(r, g, b)
+        red = (hue < 12 / 360 or hue > 340 / 360) and sat > 0.45
+        INKS[f'{code}_{j}'] = INKS[RED_SNAP] if red else _lighten(tuple(int(v) for v in c))
+    lab = np.zeros((h, w), np.int32)
+    seeds = []
+    remap = np.zeros(n + 1, np.int32)
+    for i, k in enumerate(keep, 1):
+        remap[k] = i
+    lab = remap[lab0]
+    for i, k in enumerate(keep, 1):
+        ys, xs = np.nonzero(lab0 == k)
+        seeds.append((xs.mean() / w, ys.mean() / h, f'{code}_{labels[i - 1]}'))
+    # the colour under the nib, pixel by pixel: the user's colour (shading smoothed away), red snapped
+    # to the pottery ink, lightened like every ink; past the coloured parts, the nearest colour (overspill)
+    from scipy.ndimage import median_filter, gaussian_filter
+    col = np.where(((V < 120) | paper)[..., None], np.nan, A)
+    have = ~np.isnan(col[..., 0])
+    if have.any():
+        _, (jy, jx) = ndi.distance_transform_edt(~have, return_indices=True)
+        col = A[jy, jx]
+    col = np.dstack([gaussian_filter(median_filter(col[..., i], 9), 2.0) for i in range(3)])
+    mx, mn_ = col.max(2), col.min(2)
+    sat = (mx - mn_) / np.maximum(mx, 1)
+    r, g, b = col[..., 0], col[..., 1], col[..., 2]
+    red = (sat > 0.45) & (r > g * 1.9) & (r > b * 1.6)
+    col[red] = INKS_DARK[RED_SNAP]
+    lum = col @ np.array([0.299, 0.587, 0.114], np.float32)
+    lp = _lum(_PAPERW)
+    k = np.clip((LIGHT_MIN - lum) / np.maximum(lp - lum, 1e-3), 0, 1)[..., None]
+    col = col + (_PAPERW - col) * k
+    _ODMAP[code] = -np.log(np.clip(col / 255, 0.03, 1)).astype(np.float32)
+    # the lines and small specks between colours take the nearest colour (never the white parts)
+    dist, (iy, ix) = ndi.distance_transform_edt(lab == 0, return_indices=True)
+    thin = (lab == 0) & (dist <= FILL_GAP) & ~paper
+    lab[thin] = lab[iy[thin], ix[thin]]
+    return lab, seeds
+
+
 class Colouring:
     """All the strokes of one drawing, and their timing (0..1 of the colouring's duration)."""
 
@@ -359,8 +431,17 @@ class Colouring:
         h, w = la.shape
         width = width or max(14, min(30, round(min(h, w) / 34)))
         self.shape = (h, w)
-        self.lab = _regions(la, SEEDS[code], EDGE_GAP.get(code, 41))
-        self.strokes = _strokes(la, self.lab, SEEDS[code], rng, width)
+        if _colour_path(code):                          # the user coloured this drawing: their colours
+            self.lab, seeds = _from_colour(code, la)
+        else:
+            self.lab, seeds = _regions(la, SEEDS[code], EDGE_GAP.get(code, 41)), SEEDS[code]
+        self.odmap = None
+        if _colour_path(code):                          # one unit ink per area: the colour comes from the map
+            od1 = np.exp(-1.0) * 255
+            for _, _, ink_ in seeds:
+                INKS[ink_] = (od1, od1, od1)
+            self.odmap = _ODMAP[code]
+        self.strokes = _strokes(la, self.lab, seeds, rng, width)
         lift = 0.012                                    # pen-lift between strokes, as a share of the length
         tot = sum(s.length for s in self.strokes) * (1 + lift) + 1e-6
         t = 0.0
@@ -402,6 +483,8 @@ class Colouring:
     def layer(self, p):
         """The marker colour as an RGBA layer (multiply-like: transparent where no ink)."""
         D = self.density(p)
+        if self.odmap is not None:
+            D = D * self.odmap
         col = np.exp(-D)                                # what the paper would look like under the ink
         lum = col @ np.array([0.299, 0.587, 0.114], np.float32)
         floor = (LIGHT_MIN - 14) / 255                  # overlaps darken a little, never enough to hide a line
@@ -421,7 +504,7 @@ ON = os.environ.get('VOX_MARKER', '1') == '1'      # VOX_MARKER=0: the ink-only 
 def colour(entry, dur=2.2, gap=0.1):
     """Colour a board Entry with markers once the pen has drawn its lines: an extra laid UNDER the
     lines (and under any later mark: the sun, words), with the felt-tip's squeak, stroke by stroke."""
-    if not ON or entry.code not in SEEDS:
+    if not ON or (entry.code not in SEEDS and not _colour_path(entry.code)):
         return
     st = {}
 
