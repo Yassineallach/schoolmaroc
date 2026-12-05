@@ -70,9 +70,8 @@ KEYS = [
 ]
 BOARD = BD.Board(ENTRIES, end=END, cam=BD.Camera(KEYS))
 G, chain = chainer(ENTRIES)
-for _e in ENTRIES:                 # felt-tip marker colouring (VOX_MARKER=0 for ink only)
-    if _e.code != 'M01':           # maps stay ink only
-        MK.colour(_e)
+for _e in ENTRIES:                 # felt-tip marker colouring (VOX_MARKER=0 for ink only), maps included
+    MK.colour(_e)
 
 chain('G04', [(lambda at: under('Sumériens', at, size=84), t(1, 'Sumeriens'))])
 chain('M01', [(lambda at: over('Mésopotamie', at, size=80), t(2, 'Mesopotamie')),

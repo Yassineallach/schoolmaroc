@@ -63,6 +63,11 @@ INKS = {k: _lighten(v) for k, v in INKS.items()}
 
 # per drawing: (fx, fy, ink) in fractions of the drawing's box
 SEEDS = {
+    # ---- maps: the land between the rivers green (Mesopotamia), the desert pale linen, the Gulf water
+    'M01': [(0.376, 0.334, 'leaf'), (0.293, 0.185, 'leaf'), (0.471, 0.45, 'leaf'), (0.25, 0.10, 'leaf'),
+            (0.763, 0.848, 'water'), (0.686, 0.748, 'water'), (0.62, 0.62, 'water'),
+            (0.168, 0.483, 'linen'), (0.09, 0.136, 'leaf'), (0.05, 0.30, 'linen'), (0.376, 0.815, 'linen'), (0.10, 0.90, 'linen'),
+            (0.584, 0.318, 'linen'), (0.733, 0.483, 'linen'), (0.823, 0.608, 'linen'), (0.90, 0.15, 'linen')],
     # ---- act 1
     'G01': [(0.08, 0.15, 'none'), (0.20, 0.05, 'none'), (0.06, 0.95, 'none'), (0.75, 0.05, 'none'), (0.97, 0.97, 'none'),
             (0.25, 0.68, 'clay'), (0.40, 0.68, 'clay'), (0.55, 0.62, 'clay'), (0.15, 0.60, 'clay'), (0.30, 0.56, 'clay'),
