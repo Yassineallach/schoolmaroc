@@ -1,7 +1,7 @@
 # Les Anunnaki — storyboard (draft for approval)
 
-Narration: 10 clips, 4 min 35 s after the pauses were lengthened (7.4 s of silence added at
-sentence ends, after « : » and between the seven names of clip 8; the voice ran them together).
+Narration: 10 clips, used exactly as recorded (no pauses inserted, no edits). Clips 1 and 2 were
+re-recorded by the user.
 Every spoken number was checked with an unprompted transcription: IVe millénaire, 3400–3100,
 XIXe siècle, XXe siècle, 3 600, 1700, sept all match the transcript.
 

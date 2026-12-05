@@ -83,7 +83,7 @@ chain('M01', [(lambda at: over('Mésopotamie', at, size=80), t(2, 'Mesopotamie')
               (lambda at: write('Uruk', 58, 0.36, 0.53, at, frac='box'), t(2, 'Uruk'))])
 chain('G05', [(lambda at: under('vers 3400–3100 av. J.-C.', at, size=66), t(2, '3400'))])
 chain('G06', [(lambda at: over('des comptes', at, size=76), t(2, 'comptes'))])
-chain('G07', [(lambda at: over('XIXe siècle', at, size=80), t(2, 'XIXeme'))])
+chain('G07', [(lambda at: over('XIXe siècle', at, size=80), t(2, 'XIXe'))])
 
 SHOTS = [(0.0, BOARD.scene)]
 
