@@ -1,4 +1,4 @@
-"""Acte 1 : Sumer, là où l'écriture commence. Narration clips 1-2. Directed camera (section 19).
+"""Acte 1 : Sumer, là où l'écriture commence. Narration clips 1-2. Directed camera (section 19), one spread laid out like Himiko's.
 
 One spread, read left to right (the board is a timeline), one camera move per sentence:
   1. « L'histoire des premières civilisations… »: tight on the scribe's hand, one slow pull back
@@ -24,8 +24,8 @@ CLIPS = (1, 2)
 cue = make_cue(CLIPS)
 BD.CW, BD.CH = 2800, 1700
 
-POS = {'G01': (0, 0), 'G02': (2000, 0), 'G03': (3900, 0), 'G04': (5600, 0), 'M01': (7300, 0),
-       'G05': (8950, 0), 'G06': (10450, 0), 'G07': (12200, 0)}    # one level line: the camera only ever moves right
+POS = {'G01': (0, 0), 'G02': (1950, -300), 'G03': (2250, 1000), 'G04': (3900, 1050),
+       'M01': (4100, -200), 'G05': (5500, 400), 'G06': (7000, 450), 'G07': (7300, 1600)}
 BD.LAYOUT.update(POS)
 
 t = lambda c, w, n=1: cue(c, w, n)
@@ -43,32 +43,33 @@ ENTRIES = [
 END = cue.total + 1.2              # silence before the next act
 
 KEYS = [
-    # Every view: the camera travels straight right on the sentence's first word, lands, then one
-    # slow push in while the pen draws and the narrator explains. No vertical moves.
+    # One spread composed by hand, as in Himiko: the camera moves right through the act, and goes
+    # up or down only when the narration gives it a reason. Each move: an eased travel on the
+    # sentence's first word, then one slow push or pan while the pen draws.
     # 1. the hook: tight on the hand and stylus, one slow pull back to the whole tablet
     (0.0, -80, -120, 1.22),
-    (t(1, 'On') - 0.1, 0, 0, 0.94, 'drift'),
-    # 2. the city
-    (t(1, 'On') + 1.5, 2000, 0, 0.90, 'go'),
-    (t(1, 'peuples') - 0.2, 2000, 0, 0.95, 'drift'),
-    # 3. the worshippers
-    (t(1, 'peuples') + 1.4, 3900, 0, 0.95, 'go'),
-    (t(1, 'Parmi') - 0.2, 3900, 0, 1.00, 'drift'),
-    # 4. the tablets
-    (t(1, 'Parmi') + 1.3, 5600, 0, 0.98, 'go'),
-    (t(2, 'civilisation') - 0.1, 5600, 0, 1.03, 'drift'),
-    # 5. the map: the names are written while it pushes slowly in
-    (t(2, 'civilisation') + 1.5, 7300, -60, 0.87, 'go'),
-    (t(2, 'apparues') - 0.2, 7300, -60, 0.91, 'drift'),
-    # 6. the Uruk tablet
-    (t(2, 'apparues') + 1.0, 8950, 0, 1.05, 'go'),
-    (t(2, 'Cette') - 0.2, 8950, 0, 1.10, 'drift'),
-    # 7. the scribe and the goods
-    (t(2, 'Cette') + 1.4, 10450, 0, 0.95, 'go'),
-    (t(2, 'mythes', 2) - 0.2, 10450, 0, 0.99, 'drift'),
-    # 8. the dig, a slow push to the end of the act
-    (t(2, 'mythes', 2) + 1.5, 12200, 0, 0.92, 'go'),
-    (END, 12200, 0, 0.98, 'drift'),
+    (t(1, 'On') - 0.1, 0, 0, 0.92, 'drift'),
+    # 2. up and right to the city, then a pan along it from the temple to the fields
+    (t(1, 'On') + 1.5, 1800, -300, 0.92, 'go'),
+    (t(1, 'peuples') - 0.2, 2120, -280, 0.96, 'drift'),
+    # 3. down into the temple: the worshippers, a push toward the altar
+    (t(1, 'peuples') + 1.4, 2200, 1000, 0.95, 'go'),
+    (t(1, 'Parmi') - 0.2, 2330, 990, 1.01, 'drift'),
+    # 4. right to the tablets they left, « Sumériens » written under them
+    (t(1, 'Parmi') + 1.3, 3900, 1080, 0.98, 'go'),
+    (t(2, 'civilisation') - 0.1, 3900, 1090, 1.03, 'drift'),
+    # 5. up to the map (« où ? »), then a push south toward the Gulf while the names are written
+    (t(2, 'civilisation') + 1.5, 4100, -230, 0.88, 'go'),
+    (t(2, 'apparues') - 0.2, 4160, -170, 0.93, 'drift'),
+    # 6. right from Uruk to the Uruk tablet, the date written under it
+    (t(2, 'apparues') + 1.0, 5500, 440, 1.05, 'go'),
+    (t(2, 'Cette') - 0.2, 5500, 440, 1.10, 'drift'),
+    # 7. right to the scribe, then a pan from him to what he counts
+    (t(2, 'Cette') + 1.4, 6850, 400, 0.95, 'go'),
+    (t(2, 'mythes', 2) - 0.2, 7120, 410, 0.99, 'drift'),
+    # 8. down into the earth: the dig (« déterrées »), a slow push to the end of the act
+    (t(2, 'mythes', 2) + 1.5, 7300, 1500, 0.92, 'go'),
+    (END, 7300, 1520, 0.97, 'drift'),
 ]
 BOARD = BD.Board(ENTRIES, end=END, cam=BD.Camera(KEYS))
 G, chain = chainer(ENTRIES)
