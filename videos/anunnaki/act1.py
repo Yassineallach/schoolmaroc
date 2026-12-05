@@ -24,8 +24,8 @@ CLIPS = (1, 2)
 cue = make_cue(CLIPS)
 BD.CW, BD.CH = 2800, 1700
 
-POS = {'G01': (0, 0), 'G02': (2050, 120), 'G03': (3950, -160), 'G04': (5650, 260), 'M01': (7350, -80),
-       'G05': (9000, 180), 'G06': (10500, -60), 'G07': (12250, 140)}
+POS = {'G01': (0, 0), 'G02': (2000, 0), 'G03': (3900, 0), 'G04': (5600, 0), 'M01': (7300, 0),
+       'G05': (8950, 0), 'G06': (10450, 0), 'G07': (12200, 0)}    # one level line: the camera only ever moves right
 BD.LAYOUT.update(POS)
 
 t = lambda c, w, n=1: cue(c, w, n)
@@ -43,30 +43,32 @@ ENTRIES = [
 END = cue.total + 1.2              # silence before the next act
 
 KEYS = [
-    # 1. the hook: tight on the hand and the stylus, a slow pull back to the whole tablet
-    (0.0, -120, -200, 1.25),
-    (t(1, 'On') - 0.1, 0, -20, 0.92, 'drift'),
-    # 2. to the city, a pan from the temple toward the fields
-    (t(1, 'On') + 1.5, 1900, 60, 0.90, 'go'),
-    (t(1, 'peuples') - 0.2, 2200, 160, 0.93, 'drift'),
-    # 3. to the worshippers, a push toward the altar
-    (t(1, 'peuples') + 1.4, 3950, -160, 0.95, 'go'),
-    (t(1, 'Parmi') - 0.2, 4100, -140, 1.01, 'drift'),
-    # 4. down to the tablets
-    (t(1, 'Parmi') + 1.3, 5650, 300, 0.98, 'go'),
-    (t(2, 'civilisation') - 0.1, 5650, 300, 1.03, 'drift'),
-    # 5. to the map, then a slow push south toward Eridu and Uruk
-    (t(2, 'civilisation') + 1.5, 7350, -80, 0.87, 'go'),
-    (t(2, 'apparues') - 0.2, 7380, -70, 0.91, 'drift'),
-    # 6. to the Uruk tablet (« C'est à Uruk… »)
-    (t(2, 'apparues') + 1.0, 9000, 220, 1.05, 'go'),
-    (t(2, 'Cette') - 0.2, 9000, 220, 1.10, 'drift'),
-    # 7. to the scribe and the goods, locked off: the pen is the only movement
-    (t(2, 'Cette') + 1.4, 10500, -60, 0.95, 'go'),
-    (t(2, 'mythes', 2) - 0.2, 10500, -60, 0.95, 'drift'),
-    # 8. to the dig, a slow push to the end of the act
-    (t(2, 'mythes', 2) + 1.5, 12250, 140, 0.92, 'go'),
-    (END, 12300, 120, 0.99, 'drift'),
+    # Every view: the camera travels straight right on the sentence's first word, lands, then one
+    # slow push in while the pen draws and the narrator explains. No vertical moves.
+    # 1. the hook: tight on the hand and stylus, one slow pull back to the whole tablet
+    (0.0, -80, -120, 1.22),
+    (t(1, 'On') - 0.1, 0, 0, 0.94, 'drift'),
+    # 2. the city
+    (t(1, 'On') + 1.5, 2000, 0, 0.90, 'go'),
+    (t(1, 'peuples') - 0.2, 2000, 0, 0.95, 'drift'),
+    # 3. the worshippers
+    (t(1, 'peuples') + 1.4, 3900, 0, 0.95, 'go'),
+    (t(1, 'Parmi') - 0.2, 3900, 0, 1.00, 'drift'),
+    # 4. the tablets
+    (t(1, 'Parmi') + 1.3, 5600, 0, 0.98, 'go'),
+    (t(2, 'civilisation') - 0.1, 5600, 0, 1.03, 'drift'),
+    # 5. the map: the names are written while it pushes slowly in
+    (t(2, 'civilisation') + 1.5, 7300, -60, 0.87, 'go'),
+    (t(2, 'apparues') - 0.2, 7300, -60, 0.91, 'drift'),
+    # 6. the Uruk tablet
+    (t(2, 'apparues') + 1.0, 8950, 0, 1.05, 'go'),
+    (t(2, 'Cette') - 0.2, 8950, 0, 1.10, 'drift'),
+    # 7. the scribe and the goods
+    (t(2, 'Cette') + 1.4, 10450, 0, 0.95, 'go'),
+    (t(2, 'mythes', 2) - 0.2, 10450, 0, 0.99, 'drift'),
+    # 8. the dig, a slow push to the end of the act
+    (t(2, 'mythes', 2) + 1.5, 12200, 0, 0.92, 'go'),
+    (END, 12200, 0, 0.98, 'drift'),
 ]
 BOARD = BD.Board(ENTRIES, end=END, cam=BD.Camera(KEYS))
 G, chain = chainer(ENTRIES)
