@@ -400,7 +400,7 @@ def _from_colour(code, la, n_inks=22, min_area=40):
     # the colour under the nib, pixel by pixel: the user's colour (shading smoothed away), red snapped
     # to the pottery ink, lightened like every ink; past the coloured parts, the nearest colour (overspill)
     from scipy.ndimage import median_filter, gaussian_filter
-    col = np.where(((V < 120) | paper)[..., None], np.nan, A)
+    col = np.where(((V < 165) | paper)[..., None], np.nan, A)        # no line or line-edge grey
     have = ~np.isnan(col[..., 0])
     if have.any():
         _, (jy, jx) = ndi.distance_transform_edt(~have, return_indices=True)
@@ -415,11 +415,25 @@ def _from_colour(code, la, n_inks=22, min_area=40):
     lp = _lum(_PAPERW)
     k = np.clip((LIGHT_MIN - lum) / np.maximum(lp - lum, 1e-3), 0, 1)[..., None]
     col = col + (_PAPERW - col) * k
-    _ODMAP[code] = -np.log(np.clip(col / 255, 0.03, 1)).astype(np.float32)
     # the lines and small specks between colours take the nearest colour (never the white parts)
     dist, (iy, ix) = ndi.distance_transform_edt(lab == 0, return_indices=True)
     thin = (lab == 0) & (dist <= FILL_GAP) & ~paper
     lab[thin] = lab[iy[thin], ix[thin]]
+    # inside each part, the user's colour point by point; outside it (the overspill past the lines),
+    # that part's own colour, never the grey of a line's edge (the user: « the colouring continues
+    # outside the outlines » in the colour inside them)
+    pure = (lab > 0) & (V >= 150) & ~paper
+    nl = lab.max()
+    reg = np.zeros((nl + 1, 3), np.float32)
+    for i in range(3):
+        reg[:, i] = ndi.median(col[..., i], np.where(pure, lab, 0), index=np.arange(nl + 1))
+    reg = np.nan_to_num(reg)
+    inside = pure
+    out = col.copy()
+    _, (jy, jx) = ndi.distance_transform_edt(lab == 0, return_indices=True)
+    near = lab[jy, jx]
+    out[~inside] = reg[near[~inside]]
+    _ODMAP[code] = -np.log(np.clip(out / 255, 0.03, 1)).astype(np.float32)
     return lab, seeds
 
 
