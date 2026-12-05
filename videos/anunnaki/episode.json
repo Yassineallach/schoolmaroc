@@ -6,5 +6,15 @@
  "music": "original",
  "text": "moderate",
  "palette": "history_archive",
- "title": "Les Anunnaki"
+ "title": "Les Anunnaki",
+ "brand": {
+  "watermark": {
+   "hide_env": []
+  },
+  "cta": {
+   "comment": {
+    "question": "Et vous, quel mythe sumérien aimeriez-vous voir raconté en entier ?"
+   }
+  }
+ }
 }
