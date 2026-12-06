@@ -178,3 +178,39 @@ Use ONLY the drawing style of the attached image: hand-drawn ink sketch with bol
 Draw: Babylon, about 600 BC. On the left, a rectangular Babylonian astronomical clay tablet standing upright, in beige clay, its face divided by ruled lines into columns full of small wedge-shaped cuneiform signs, one corner broken. On the right, Marduk's emblems as they are carved on Babylonian boundary stones: a tall spade with a triangular blade standing upright on a stepped pedestal, in gold and sand-coloured stone, and lying at its foot the mushhushshu dragon in pale blue-green with gold details: a slender scaly body, a long neck with a snake's head and a forked tongue, a horn on its head, lion's forelegs, eagle's talons for hind legs and a raised scorpion's tail. The upper right part of the picture, above the spade, left completely empty and white: no sky, no stars.
 Isolated on a plain white background.
 ```
+
+---
+
+## Act 3 — Le mythe d'Atrahasis (direct colour prompts)
+
+Attach the **coloured G01** to every prompt. Every prompt starts with the same style block:
+```
+Use ONLY the drawing style of the attached image: hand-drawn ink sketch with bold uneven black contour lines and quick hatching strokes, coloured with flat, light, warm colours like a colouring book. No gradients, no heavy shading, no black areas, no red. No letters or numbers anywhere.
+```
+
+**G12 — The Atrahasis tablet** — « Selon le mythe d'Atrahasis… vers 1700 av. J.-C. »
+Draw: an Old Babylonian clay tablet, about 1640 BC, seen from the front, tall and slightly cushion-shaped, in beige clay: its face divided into three vertical columns by ruled lines, each column full of small wedge-shaped cuneiform signs in neat rows; the lower left corner broken off, a crack across the top. Simple and solemn, the tablet alone.
+
+**G13 — The Igigi digging the canals** — « les Igigi devaient creuser les canaux »
+Draw: Mesopotamia, mythic time: a line of minor gods digging a long irrigation canal, bent under the work, with wooden hoes and reed baskets of earth on their shoulders; they wear simple caps with a single pair of small horns and plain wrapped skirts, bare-chested, sweating. In the background on a raised mud-brick terrace, three great gods in tall horned crowns with several pairs of horns and tiered flounced robes sit at ease and watch. Colours: tan skin, cream skirts, brown earth, pale blue water in the finished part of the canal, gold crowns.
+
+**G14 — The revolt** — « Épuisés, ils se sont révoltés »
+Draw: at night, the minor gods in their small horned caps throw their hoes and baskets onto a burning pile, flames rising, and others with torches in their hands surround the gate of a great mud-brick temple-house, shouting, fists raised. Seen from the side. Colours: orange and yellow flames, tan skin, cream skirts, sand-coloured brick. Keep the background white: no night sky, no moon, no stars.
+
+**G15 — Enki proposes to create humans** — « Enki, dieu des eaux douces et de la sagesse, a proposé de créer les êtres humains »
+Draw: the god Enki as on Akkadian cylinder seals: a bearded god in a tall horned crown and a tiered flounced robe, standing and speaking with one hand raised, two streams of water flowing from his shoulders down to the ground with small fish swimming in them. Before him, three great gods seated on stools listen. Colours: pale blue water with silver-grey fish, Enki's robe cream with gold crown, the other gods in ochre and pale blue.
+
+**G16 — Humans shaped from clay** — « façonnés avec de l'argile mêlée au sang d'un dieu »
+Draw: the birth goddess, a woman in a horned crown and a long flounced robe, kneels before a wide clay basin and kneads clay with both hands; beside the basin a small bowl, and in a row on the ground, small human figures of clay drying in the sun, the first ones just shaped, the last ones almost alive, one of them sitting up. Colours: beige and grey-brown clay, the goddess's robe pale blue, gold crown. Do not show any blood or wound.
+
+**G17 — Enlil cannot sleep** — « leur vacarme a empêché Enlil de dormir »
+Draw: on the flat roof of a mud-brick temple, the god Enlil, a bearded god in a horned crown, lies on a low couch and presses both hands over his ears, eyes squeezed shut, annoyed. Below him a crowded Sumerian town: people shouting, playing drums and pipes, children running, a donkey braying, a dog barking, dancers. Colours: warm sand and brick, the god's robe ochre, people in cream and pale blue. Keep the background white above: no sky, no moon, no stars.
+
+**G18 — The plagues** — « des fléaux pour réduire leur nombre » (a quick, simple drawing)
+Draw: a dry field under a hard light: the ground cracked into plates, a few stalks of dead barley bent and broken, an empty clay jar on its side, a dead tree. Nothing else. Colours: dusty ochre and pale brown, the dead barley straw-coloured.
+
+**G19 — The round boat** — « Atrahasis (Ziusudra)… a construit un bateau et sauvé sa famille et les animaux »
+Draw: a very large round reed boat, a coracle, as described on the Babylonian Ark Tablet: woven of reed rope coiled in a spiral, its walls coated in black bitumen at the bottom, a low roof of reed mats on top. A man with a beard in a fringed robe, his family behind him, leads pairs of animals up a wooden ramp into it: oxen, sheep, goats, donkeys, birds. Heavy rain falls in slanting lines. Colours: straw-gold reeds, dark brown-grey bitumen, the animals in their natural colours, pale grey rain.
+
+**G20 — Death and birth** — « en lui imposant des limites, comme la mort et la maîtrise des naissances »
+Draw: two scenes side by side, divided by nothing but space. On the left, an old man lies on a reed mat, wrapped in a cloth, his eyes closed, at peace, an oil lamp and a jar beside him, a woman kneeling in mourning. On the right, a young mother sits holding a newborn wrapped in cloth, a midwife beside her. Simple and calm. Colours: cream and beige cloths, tan skin, a pale blue shawl on the mother.
