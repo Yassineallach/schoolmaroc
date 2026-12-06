@@ -11,12 +11,16 @@
 ##   is never brought back by a save still in the queue.
 ## - flush() writes everything pending right now on the calling thread (app paused or closing).
 ## - Files are zstd-compressed; read(path) also reads the plain JSON of older versions.
+## - The previous version of each file is kept as "<path>.bak". If the file cannot be read
+##   (damaged storage, a bad copy), read() falls back to it, so one bad file costs one save,
+##   not the whole profile.
 extends RefCounted
 
 const COMPRESSION := FileAccess.COMPRESSION_ZSTD
 
 var threaded := true
 var writes := 0                 # files actually written (for tests)
+var recovered := 0              # reads that fell back to a .bak file
 var _pending := {}              # path → [seq, json text]
 var _seq := {}                  # path → newest sequence number handed out
 var _written := {}              # path → sequence number of the newest write on disk
@@ -67,8 +71,9 @@ func remove(path: String) -> void:
 	_lock.unlock()
 	_io.lock()
 	_written[path] = n         # any older write still in flight is now stale
-	if FileAccess.file_exists(path):
-		DirAccess.remove_absolute(path)
+	for p in [path, path + ".bak"]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(p)
 	_io.unlock()
 
 
@@ -76,16 +81,26 @@ func exists(path: String) -> bool:
 	_lock.lock()
 	var queued := _pending.has(path)
 	_lock.unlock()
-	return queued or FileAccess.file_exists(path)
+	return queued or FileAccess.file_exists(path) or FileAccess.file_exists(path + ".bak")
 
 
-## Reads a saved file: compressed, or plain JSON from older versions. null when missing or broken.
+## Reads a saved file: compressed, or plain JSON from older versions. When it is missing or
+## broken, the previous version (.bak) is used; null when neither can be read.
 func read(path: String):
 	_lock.lock()
 	var queued = _pending.get(path)
 	_lock.unlock()
 	if queued != null:
 		return JSON.parse_string(queued[1])
+	var data = _read_file(path)
+	if data == null:
+		data = _read_file(path + ".bak")
+		if data != null:
+			recovered += 1
+	return data
+
+
+func _read_file(path: String):
 	if not FileAccess.file_exists(path):
 		return null
 	var text := ""
@@ -97,7 +112,10 @@ func read(path: String):
 		text = FileAccess.get_file_as_string(path)
 	if text == "":
 		return null
-	return JSON.parse_string(text)
+	var json := JSON.new()        # parse quietly: a broken file is expected here, not an error
+	if json.parse(text) != OK:
+		return null
+	return json.data
 
 
 ## Stops the worker after writing what is left.
@@ -133,6 +151,8 @@ func _write(path: String, n: int, text: String) -> void:
 		if f != null:
 			f.store_string(text)
 			f.close()
+			if FileAccess.file_exists(path):
+				DirAccess.rename_absolute(path, path + ".bak")   # keep the previous version
 			DirAccess.rename_absolute(tmp, path)
 			_written[path] = n
 			writes += 1

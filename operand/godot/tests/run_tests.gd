@@ -742,7 +742,28 @@ func test_save_store() -> void:
 		w.put(a, {"i": i})
 	w.close()
 	eq(w.read(a), {"i": 199.0}, "save: after many background saves the newest is on disk")
-	for p in [a, b]:
+	# A damaged file falls back to the previous version; a removed file leaves no backup behind
+	var c := "user://_test_store_c.json"   # its own file: no other store in this test touches it
+	for p in [c, c + ".bak"]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(p)
+	var d = Store.new(false)
+	d.put(c, {"v": "first"})
+	d.put(c, {"v": "second"})
+	var bytes := FileAccess.get_file_as_bytes(c)
+	for i in range(bytes.size() / 2, bytes.size()):
+		bytes[i] = bytes[i] ^ 0x5A
+	var cf := FileAccess.open(c, FileAccess.WRITE)
+	cf.store_buffer(bytes)
+	cf.close()
+	eq([d.read(c), d.recovered], [{"v": "first"}, 1], "save: a damaged file falls back to the previous save")
+	DirAccess.remove_absolute(c)
+	eq(d.read(c), {"v": "first"}, "save: a missing file (killed between renames) falls back to the previous save")
+	d.put(c, {"v": "third"})
+	d.remove(c)
+	is_true(not FileAccess.file_exists(c) and not FileAccess.file_exists(c + ".bak"), "save: removing a save removes its backup too")
+	eq(d.read(c), null, "save: nothing left to read after remove")
+	for p in [a, b, c, a + ".bak", b + ".bak", c + ".bak"]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(p)
 	suites_done += 1
