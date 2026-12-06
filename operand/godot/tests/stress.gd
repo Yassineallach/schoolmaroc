@@ -109,6 +109,19 @@ func _button_checks() -> void:
 	await _tap(a)
 	_check({"ok": m[0] == 1}, "armed button works once filled")
 	a.queue_free()
+	# A quick tap keeps the pressed look for a moment, then the button looks normal again
+	var h: Button = K.button("Hold", Color.GREEN, 24, Vector2(200, 80))
+	h.position = Vector2(700, 300)
+	h.set_meta("sfx", "")
+	add_child(h)
+	await get_tree().process_frame
+	var normal_style = h.get_theme_stylebox("normal")
+	await _tap(h)
+	var held: bool = h.is_holding_pressed() and h.get_theme_stylebox("normal") == h.get_theme_stylebox("pressed")
+	_check({"ok": held}, "a quick tap shows the pressed look after the finger lifts")
+	await get_tree().create_timer(0.2).timeout
+	_check({"ok": not h.is_holding_pressed() and h.get_theme_stylebox("normal") == normal_style}, "the pressed look ends after 0.1 s")
+	h.queue_free()
 
 
 func _tap(b: Control) -> void:
