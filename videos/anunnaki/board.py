@@ -274,6 +274,52 @@ def sun(fx, fy, r, at, dur=1.6, frac='box', rays=12):
     return fn
 
 
+# ------------------------------------------------------------------ the motif: the star dingir, in the accent ink
+@lru_cache(maxsize=8)
+def _star_ink(r):
+    """The cuneiform sign dingir (the star: « sky », the god An, the mark before every god's name) as a
+    scribe presses it: four wedges crossing at the centre, each a triangular head and a tapering tail."""
+    rng = np.random.default_rng(int(r) * 11)
+    pad = 24
+    n = 2 * (r + pad)
+    m = Image.new('L', (n, n), 0)
+    d = ImageDraw.Draw(m)
+    c = n / 2
+    w = max(6, int(r / 7))
+    for k, a0 in enumerate((0, 90, 45, 135)):
+        a = math.radians(a0 + rng.uniform(-4, 4))
+        ca, sa = math.cos(a), math.sin(a)
+        x0, y0 = c - r * ca, c - r * sa                       # the head of the wedge
+        L = 2 * r * rng.uniform(0.94, 1.02)
+        for j in range(16):                                   # the tail tapers from the head
+            u0, u1 = j / 16, (j + 1) / 16
+            ww = max(2, int(w * (1 - 0.75 * u0)))
+            d.line([(x0 + L * u0 * ca, y0 + L * u0 * sa), (x0 + L * u1 * ca, y0 + L * u1 * sa)], fill=255, width=ww)
+        hs = w * 1.9                                          # the triangular head pressed by the stylus
+        px, py = -sa, ca
+        d.polygon([(x0 - hs * 0.3 * ca + hs * px, y0 - hs * 0.3 * sa + hs * py),
+                   (x0 - hs * 0.3 * ca - hs * px, y0 - hs * 0.3 * sa - hs * py),
+                   (x0 + hs * 1.4 * ca, y0 + hs * 1.4 * sa)], fill=255)
+    a_ = np.asarray(m)
+    rgba = np.zeros(a_.shape + (4,), np.uint8)
+    rgba[..., :3] = S.PAL.accent
+    rgba[..., 3] = a_
+    T, spans = PL._order(a_, None, step=1)
+    return Image.fromarray(rgba, 'RGBA'), T, spans
+
+
+def star(fx, fy, r, at, dur=1.2, frac='box'):
+    """An extra for an Entry: the pen presses the star dingir (the film's motif) in the accent ink,
+    centred at fractions (fx, fy) of the drawing's box (or its ink), half-width r px."""
+    def fn(c, lt, e):
+        lines, T, _ = _star_ink(int(r))
+        bx, by, bw, bh = e.d.inkbox if frac == 'ink' else e.d.box
+        px, py = bx + fx * bw, by + fy * bh
+        PL.draw_layers(c, lines, None, T, lt, at - e.start, dur, int(px - lines.width / 2), int(py - lines.height / 2))
+    fn.sound = (at, dur, lambda: _star_ink(int(r))[2])
+    return fn
+
+
 # ------------------------------------------------------------------ the board and its camera
 class Board:
     def __init__(self, entries, before=(), end=None, marks=None, before_marks=(), mood=None, cam=None):
