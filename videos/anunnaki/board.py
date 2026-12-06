@@ -634,6 +634,26 @@ class Note:
         sfx('draw', self.at, W / 2, dur=self.dur, gate=PL.gate(_text_ink(self.text, self.size)[2], self.dur))
 
 
+class StarMark:
+    """The star dingir pressed by the pen on the board itself (board coordinates of its centre)."""
+    def __init__(self, xy, r, at, dur=0.8):
+        self.xy, self.r, self.at, self.dur = xy, int(r), at, dur
+
+    def draw(self, frame, t, cx, cy, z):
+        if t < self.at:
+            return
+        lines, T, _ = _star_ink(self.r)
+        tile = Image.new('RGBA', lines.size, (0, 0, 0, 0))
+        PL.draw_layers(tile, lines, None, T, t, self.at, self.dur, 0, 0)
+        tile = tile.resize((max(1, int(tile.width * z)), max(1, int(tile.height * z))), Image.BILINEAR)
+        sx, sy = _screen(self.xy, cx, cy, z)
+        if -tile.width < sx < W + tile.width and -tile.height < sy < H + tile.height:
+            frame.alpha_composite(tile, (int(sx - tile.width / 2), int(sy - tile.height / 2)))
+
+    def sound(self):
+        sfx('draw', self.at, W / 2, dur=self.dur, gate=PL.gate(_star_ink(self.r)[2], self.dur))
+
+
 def final_view():
     """The closing stop: the whole board in view."""
     x0, y0, x1, y1 = extent()
