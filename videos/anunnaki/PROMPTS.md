@@ -214,3 +214,40 @@ Draw: a very large round reed boat, a coracle, as described on the Babylonian Ar
 
 **G20 — Death and birth** — « en lui imposant des limites, comme la mort et la maîtrise des naissances »
 Draw: two scenes side by side, divided by nothing but space. On the left, an old man lies on a reed mat, wrapped in a cloth, his eyes closed, at peace, an oil lamp and a jar beside him, a woman kneeling in mourning. On the right, a young mother sits holding a newborn wrapped in cloth, a midwife beside her. Simple and calm. Colours: cream and beige cloths, tan skin, a pale blue shawl on the mother.
+
+---
+
+## Cinematic test (act 3): scenes as separate layers
+
+The test turns three scenes into a small animated world: buildings rise, a gate opens, layers move
+at different speeds, smoke and flames move. Each part is its own picture on plain white so it can move
+alone. **Make all the parts of one scene in the same chat**, with that scene's current image (G17, G14
+or G19) attached together with the coloured G01, so the parts match in style, colour, scale and angle.
+Every prompt starts with:
+```
+Use ONLY the drawing style and colours of the attached images: hand-drawn ink sketch with bold uneven black contour lines and quick hatching strokes, coloured with flat, light, warm colours like a colouring book. No gradients, no heavy shading, no black areas, no red. No letters or numbers anywhere. Same scale and same three-quarter viewing angle as the attached scene. Draw ONLY the element described, complete (nothing cut off, nothing in front of it), isolated on a plain white background.
+```
+Name the files `L17a.png`, `L17b.png`… as below.
+
+### Scene G17 — Enlil's temple and the noisy town
+- **L17a — the temple alone**: « The mud-brick temple from the attached scene, alone, complete from the ground to its flat roof, with its doorway; no people, no couch, no god. »
+- **L17b — Enlil on his couch**: « The god Enlil from the attached scene lying on his low wooden couch, both hands over his ears, alone. »
+- **L17c — the town behind**: « The flat-roofed mud-brick houses of the town from the attached scene, a row of them side by side, with two date palms between them; no people. »
+- **L17d — the crowd**: « The crowd from the attached scene: the drummer, the piper, the dancers, the running children, the donkey and the dog, all together in one group, nothing behind them. »
+- **L17e — the ground**: « A long flat strip of packed earth and sand seen from the same angle, with a few stones and tufts of grass; nothing else. »
+
+### Scene G14 — the revolt at the temple gate
+- **L14a — the gate tower, doors removed**: « The mud-brick temple gate from the attached scene, alone and complete, the doorway empty and open (dark inside), no doors, no people. »
+- **L14b — the two door leaves**: « The two wooden door leaves of that gate, closed, side by side with a small gap between them, seen from the front; wooden planks with bronze bands. »
+- **L14c — the fire**: « The burning pile from the attached scene alone: the stacked wood, the hoes and baskets thrown on it, and the flames. »
+- **L14d — the rebels**: « The minor gods from the attached scene with their torches and raised fists, all together in one group, nothing behind them. »
+- **L14e — the ground**: « A long flat strip of dusty packed earth seen from the same angle; nothing else. »
+
+### Scene G19 — the round boat
+- **L19a — the boat alone**: « The large round reed boat from the attached scene alone, complete, its door open, no ramp, no animals, no people, no rain. »
+- **L19b — the ramp**: « The wooden ramp from the attached scene alone, with its two supporting posts. »
+- **L19c — the animals**: « The animals from the attached scene in one line as they walk up a slope: the oxen, the donkeys, the goats, the sheep and the white bird; nothing else. »
+- **L19d — the family**: « Atrahasis with his staff and his family from the attached scene, standing together; nothing else. »
+- **L19e — the ground**: « A long flat strip of wet muddy ground with puddles seen from the same angle; nothing else. »
+
+The rain, smoke, flame flicker, clouds and dust are made in code.
