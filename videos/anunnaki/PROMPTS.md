@@ -251,3 +251,27 @@ Name the files `L17a.png`, `L17b.png`… as below.
 - **L19e — the ground**: « A long flat strip of wet muddy ground with puddles seen from the same angle; nothing else. »
 
 The rain, smoke, flame flicker, clouds and dust are made in code.
+
+---
+
+## Act 4 — Les dons du ciel (direct colour prompts)
+
+Attach the **coloured G01** to every prompt. Every prompt starts with:
+```
+Use ONLY the drawing style of the attached image: hand-drawn ink sketch with bold uneven black contour lines and quick hatching strokes, coloured with flat, light, warm colours like a colouring book. No gradients, no heavy shading, no black areas, no red. No letters or numbers anywhere.
+```
+and ends with `Isolated on a plain white background.`
+
+**G21 — The gods give civilisation** — « les dieux avaient transmis aux humains les bases de la civilisation »
+Draw: a god in a tall horned crown with several pairs of horns and a tiered flounced robe hands a wooden seed plough (a Mesopotamian plough with a funnel on top for the seed) to a kneeling farmer in a plain wrapped skirt; behind the farmer, a woman holds a spindle, and a potter sits at a small wheel with a jar. Colours: god in cream with gold crown, humans in tan skin and cream cloth, the plough honey wood, the jar pale clay.
+
+**G22 — Inanna takes the « me »** — « Enki détenait les « me »… et Inanna les lui avait dérobés »
+Draw: the goddess Inanna, in a horned crown and a long flounced robe, stands proudly in the prow of a reed boat with a high curved prow, sailing away on a river; the boat is piled with closed baskets, chests and bundles (the « me », the gifts of civilisation). On the bank behind, the god Enki, bearded, in a horned crown, two streams of water with fish flowing from his shoulders, raises his hand after her. Colours: Inanna's robe pale blue, gold crown; the boat straw-gold reeds; baskets ochre; Enki's robe cream; pale blue water.
+
+**G23 — The Sumerian King List** — « la royauté est « descendue du ciel » »
+Draw: the Weld-Blundell prism, about 1800 BC: a tall four-sided clay prism standing upright, seen at an angle so two faces show, each face divided into columns by ruled lines and covered in small wedge-shaped cuneiform signs; a small hole at the top end. Beige clay, a few chips on the edges. The upper half of the picture, above the prism, left completely empty and white: no sky, no stars, no sun.
+
+**G24 — The ziggurat of Ur** — « temples en gradins appelés ziggourats… reliaient la terre au ciel »
+Draw: the ziggurat of Ur, about 2100 BC, seen from the front at a slight angle: a massive stepped tower of mud brick in three stages with sloping walls, three long stairways meeting at a gatehouse on the first stage (one in the centre going straight up, two along the walls), a small temple on the top stage; at its foot a few tiny figures climbing, and two date palms. Colours: sand and baked-brick ochre, the temple on top pale blue-glazed, palms green. The upper third of the picture, above the ziggurat, left completely empty and white: no sky, no stars, no sun.
+
+The seven gods of clip 8 are written by the pen, each name with the star before it: no drawing.
