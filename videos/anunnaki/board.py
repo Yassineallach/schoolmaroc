@@ -557,11 +557,17 @@ class Camera:
         for a, b in zip(ks, ks[1:]):
             if t < b[0]:
                 u = (t - a[0]) / max(1e-6, b[0] - a[0])
-                if (b[4] if len(b) > 4 else 'go') == 'go':
+                go = (b[4] if len(b) > 4 else 'go') == 'go'
+                if go:
                     u = u * u * (3 - 2 * u)
-                x = a[1] + (b[1] - a[1]) * u
-                y = a[2] + (b[2] - a[2]) * u
                 z = math.exp(math.log(a[3]) + (math.log(b[3]) - math.log(a[3])) * u)
+                # a travel glides its destination in at an even, eased screen speed: the
+                # remaining offset shrinks with u, scaled by the zoom. Moving the centre linearly
+                # while zooming makes a push-in creep, then rush and stop hard (the user:
+                # « the zoom-in … is not smooth »). Same as linear when the zoom does not change.
+                k = (1 - u) * a[3] / z if go else 1 - u
+                x = b[1] - (b[1] - a[1]) * k
+                y = b[2] - (b[2] - a[2]) * k
                 return x, y, z, 0.0
         k = ks[-1]
         return k[1], k[2], k[3], 0.0

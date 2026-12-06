@@ -47,7 +47,7 @@ KEYS = [
     (0.0, 28280, 1400, 0.38),
     (0.3, 28280, 1400, 0.38, 'drift'),
     # 1. up and right to the gift of the plough, a pan toward the crafts
-    (2.2, 31700, 300, 0.92, 'go'),
+    (2.9, 31700, 300, 0.92, 'go'),
     (t(7, 'Enki') - 0.2, 31950, 300, 0.96, 'drift'),
     # 2. down to the river, a pan with Inanna's boat sailing away
     (t(7, 'Enki') + 1.3, 33350, 1350, 0.92, 'go'),
