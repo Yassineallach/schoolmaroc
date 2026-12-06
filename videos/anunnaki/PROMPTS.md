@@ -99,6 +99,13 @@ Isolated on a plain white background.
 
 Attach **G01** to every prompt, as before.
 
+**Two steps per drawing.** First the black-and-white drawing with the prompt below. Then, in the same
+chat, colour it with this follow-up (one message):
+```
+Same drawing, same composition. Colour it with flat, light colours, like a colouring book. Keep every black outline and hatching line exactly as it is. No shading, no gradients, no black areas. Do not use red. Keep the background plain white, and keep every empty area of the picture white (do not colour the sky or the space above the figures).
+```
+Send the **coloured** versions (`G08.png`…`G11.png`); the black-and-white drawing the pen draws is made from them.
+
 **G08 — The assembly of the Anunnaki (a key drawing)**
 « les Anunnaki forment un groupe de grandes divinités… Ils siègent en assemblée et décident des destinées »
 ```
