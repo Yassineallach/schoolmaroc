@@ -485,6 +485,10 @@ func submit(li: int) -> Dictionary:
 	stats["digits_entered"] = stats.get("digits_entered", 0) + placed.size()
 	var pk: String = "played_" + out["pattern"]
 	stats[pk] = stats.get(pk, 0) + 1
+	var fp: Array = stats.get("forms_played", [])
+	if not fp.has(out["form"]):
+		fp.append(out["form"])
+	stats["forms_played"] = fp
 	plays_left -= 1
 	stats["lines"] += 1
 	stats["best_line"] = max(stats["best_line"], out["score"])

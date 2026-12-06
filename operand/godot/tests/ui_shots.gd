@@ -15,9 +15,7 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	Game.run = null
 	# The intro is shot on its own below; keep it from opening by itself.
-	if not Game.profile.has("settings"):
-		Game.profile["settings"] = {}
-	Game.profile["settings"]["intro_done"] = true
+	Game.settings["intro_done"] = true
 	ui = load("res://ui/main.tscn").instantiate()
 	add_child(ui)
 	await get_tree().create_timer(0.8).timeout

@@ -16,9 +16,7 @@ func _ready() -> void:
 		out_dir = args[0]
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	Game.run = null
-	if not Game.profile.has("settings"):
-		Game.profile["settings"] = {}
-	Game.profile["settings"]["intro_done"] = true
+	Game.settings["intro_done"] = true
 	var ui = load("res://ui/main.tscn").instantiate()
 	add_child(ui)
 	ui.set_meta("test", true)

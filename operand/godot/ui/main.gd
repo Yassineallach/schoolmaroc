@@ -205,14 +205,11 @@ func _dissolve_ghost(src: Control, rim := Color(1.0, 0.85, 0.45), scorch := Colo
 
 
 func _setting(key: String, default):
-	return Game.profile.get("settings", {}).get(key, default)
+	return Game.setting(key, default)
 
 
 func _set_setting(key: String, value) -> void:
-	if not Game.profile.has("settings"):
-		Game.profile["settings"] = {}
-	Game.profile["settings"][key] = value
-	Game.save()
+	Game.set_setting(key, value)
 
 
 ## Seconds for one scoring step at the chosen game speed.
@@ -2407,10 +2404,13 @@ func _open_collection() -> void:
 	var pages := int(ceil(all.size() / float(per)))
 	_coll_page = clampi(_coll_page, 0, max(pages - 1, 0))
 	var built := 0
+	var found := 0
 	for e in all:
 		if _built(kind, e["id"]):
 			built += 1
-	v.add_child(K.center(K.label("%d of %d built" % [built, all.size()], 20, K.GREY)))
+			if _met(kind, e["id"]):
+				found += 1
+	v.add_child(K.center(K.label("%d of %d discovered · %d of %d in the game so far" % [found, built, built, all.size()], 20, K.GREY)))
 	var g := GridContainer.new()
 	g.columns = 6
 	g.add_theme_constant_override("h_separation", 18)
@@ -2419,10 +2419,11 @@ func _open_collection() -> void:
 		var e: Dictionary = all[k]
 		var c: Token
 		var size := Vector2(104, 114)
-		if not _built(kind, e["id"]):
+		if not _built(kind, e["id"]) or not _met(kind, e["id"]):
 			c = Token.new()
 			c.kind = "locked"
 			c.custom_minimum_size = size
+			c.dimmed = not _built(kind, e["id"])   # dark: not in the game yet; plain "?": not met yet
 		elif kind == "modifiers":
 			c = _relic_token(e["id"], e, size)
 		elif kind == "celestials":
@@ -2447,8 +2448,10 @@ func _open_collection() -> void:
 	v.add_child(K.center(g))
 	if _coll_pick >= 0 and _coll_pick < all.size():
 		var e: Dictionary = all[_coll_pick]
-		if _built(kind, e["id"]):
+		if _built(kind, e["id"]) and _met(kind, e["id"]):
 			v.add_child(K.center(_tip_box(e["name"], e.get("effect", ""), e.get("rarity", e.get("kind", "")).capitalize(), K.rarity_color(e.get("rarity", "")))))
+		elif _built(kind, e["id"]):
+			v.add_child(K.center(K.label("Not discovered yet: meet it in a run", 22, K.GREY)))
 		else:
 			v.add_child(K.center(K.label("Not in the game yet", 22, K.GREY)))
 	var nav := K.hbox(12)
@@ -2471,6 +2474,11 @@ func _open_collection() -> void:
 	back.pressed.connect(func():
 		_close_overlay(Game.run != null))
 	v.add_child(back)
+
+
+## Discovered: met in a run (owned, on sale, faced or played).
+func _met(kind: String, id: String) -> bool:
+	return Game.is_discovered(kind, id)
 
 
 func _built(kind: String, id: String) -> bool:

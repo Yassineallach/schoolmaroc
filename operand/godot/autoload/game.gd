@@ -1,15 +1,29 @@
-## Global game access: catalog, the current run and saving.
-## Saves go to user://run.json and user://profile.json via a temp file and rename, so an
-## app killed mid-write never leaves a broken save (docs/02-design.md §14).
+## Global game access: catalog, the current run and saving (docs/02-design.md §14, Save).
+## Four files, each written in the background by core/save_store.gd (compressed, temp file
+## then rename, newest wins):
+##   run.json       the run in progress (removed when it ends)
+##   profile.json   stats and Trial results
+##   settings.json  options, kept apart so they survive anything that resets the profile
+##   meta.json      what has been discovered; entries are only ever added
 extends Node
 
 const Run = preload("res://core/run.gd")
+const SaveStore = preload("res://core/save_store.gd")
 const RUN_PATH := "user://run.json"
 const PROFILE_PATH := "user://profile.json"
+const SETTINGS_PATH := "user://settings.json"
+const META_PATH := "user://meta.json"
+const PROFILE_VERSION := 2
+## Collection kinds whose items can be discovered.
+const DISCOVER_KINDS := ["modifiers", "celestials", "bosses", "bags", "patterns", "forms"]
 
 var catalog: Dictionary
 var run = null
-var profile := {"version": 1, "runs": 0, "wins": 0, "best_ante": 0, "best_line": 0}
+var profile := {"version": PROFILE_VERSION, "runs": 0, "wins": 0, "best_ante": 0, "best_line": 0}
+var settings := {}
+var meta := {"version": 1, "discovered": {}}
+var store = SaveStore.new()
+var _meta_dirty := false
 
 
 ## Smallest desktop window: below this the text gets too small to read and taps too fine.
@@ -22,9 +36,75 @@ func _ready() -> void:
 	if OS.has_feature("pc") and DisplayServer.get_name() != "headless":
 		DisplayServer.window_set_min_size(MIN_WINDOW)
 	catalog = JSON.parse_string(FileAccess.get_file_as_string("res://data/catalog.json"))
-	var p = _read(PROFILE_PATH)
+	var p = store.read(PROFILE_PATH)
 	if p is Dictionary:
 		profile.merge(p, true)
+	var st = store.read(SETTINGS_PATH)
+	if st is Dictionary:
+		settings = st
+	var m = store.read(META_PATH)
+	if m is Dictionary:
+		for kind in m.get("discovered", {}):
+			meta["discovered"][kind] = m["discovered"][kind]
+	_migrate_profile()
+
+
+## Older profiles: version 1 kept the settings inside the profile. Move them to their own file.
+func _migrate_profile() -> void:
+	if int(profile.get("version", 1)) < 2:
+		if profile.has("settings") and settings.is_empty():
+			settings = profile["settings"]
+		profile.erase("settings")
+		profile["version"] = 2
+		store.put(SETTINGS_PATH, settings)
+		store.put(PROFILE_PATH, profile)
+
+
+## A setting (Settings screens), or `default` when never set.
+func setting(key: String, default):
+	return settings.get(key, default)
+
+
+func set_setting(key: String, value) -> void:
+	settings[key] = value
+	store.put(SETTINGS_PATH, settings)
+
+
+## Marks an item discovered (seen in a run). Returns true the first time.
+func discover(kind: String, id: String) -> bool:
+	if id == "":
+		return false
+	var list: Array = meta["discovered"].get(kind, [])
+	if list.has(id):
+		return false
+	list.append(id)
+	meta["discovered"][kind] = list
+	_meta_dirty = true
+	return true
+
+
+func is_discovered(kind: String, id: String) -> bool:
+	return meta["discovered"].get(kind, []).has(id)
+
+
+## Everything the current run has shown the player: its Rule Variant, this Ante's Boss, the
+## Relics and Upgrades owned or on sale, and the Patterns and Forms it has played.
+func _note_discoveries() -> void:
+	if run == null:
+		return
+	discover("bags", run.bag_id)
+	discover("bosses", run.boss_id)
+	for m in run.modifiers:
+		discover("modifiers", m.id)
+	for c in run.consumables:
+		discover("celestials", c["id"])
+	for it in run.shop.get("items", []):
+		discover("modifiers" if it["kind"] == "modifier" else "celestials", it["id"])
+	for k in run.stats:
+		if str(k).begins_with("played_"):
+			discover("patterns", str(k).trim_prefix("played_"))
+	for f in run.stats.get("forms_played", []):
+		discover("forms", f)
 
 
 func new_run(bag_id: String, seed := "") -> void:
@@ -54,21 +134,26 @@ func trial_won(trial_id: String) -> bool:
 
 
 func has_saved_run() -> bool:
-	return FileAccess.file_exists(RUN_PATH)
+	return store.exists(RUN_PATH)
 
 
 func load_run() -> bool:
-	var d = _read(RUN_PATH)
+	var d = store.read(RUN_PATH)
 	if not (d is Dictionary) or int(d.get("version", 0)) != 2:
 		return false
 	run = Run.from_dict(catalog, d)
 	return true
 
 
+## Queues the run, profile and (when something new was seen) discoveries for writing.
 func save() -> void:
+	_note_discoveries()
 	if run and run.phase not in ["lost", "won"]:
-		_write(RUN_PATH, run.to_dict())
-	_write(PROFILE_PATH, profile)
+		store.put(RUN_PATH, run.to_dict())
+	store.put(PROFILE_PATH, profile)
+	if _meta_dirty:
+		_meta_dirty = false
+		store.put(META_PATH, meta)
 
 
 ## Called when a run ends: record stats and delete the run save.
@@ -83,25 +168,10 @@ func finish_run() -> void:
 				if not tw.has(run.trial_id):
 					tw.append(run.trial_id)
 				profile["trials_won"] = tw
-	if FileAccess.file_exists(RUN_PATH):
-		DirAccess.remove_absolute(RUN_PATH)
-	_write(PROFILE_PATH, profile)
-
-
-func _write(path: String, data) -> void:
-	var tmp := path + ".tmp"
-	var f := FileAccess.open(tmp, FileAccess.WRITE)
-	if f == null:
-		return
-	f.store_string(JSON.stringify(data))
-	f.close()
-	DirAccess.rename_absolute(tmp, path)
-
-
-func _read(path: String):
-	if not FileAccess.file_exists(path):
-		return null
-	return JSON.parse_string(FileAccess.get_file_as_string(path))
+	_note_discoveries()
+	store.remove(RUN_PATH)      # also drops a run save still in the queue
+	store.put(PROFILE_PATH, profile)
+	store.put(META_PATH, meta)
 
 
 func _random_seed() -> String:
@@ -114,10 +184,18 @@ func _random_seed() -> String:
 	return s
 
 
-## Android: save when the app goes to the background.
+## Android: save when the app goes to the background, and write it out at once (the system may
+## stop the app without warning). On quit, finish the writes and stop the worker.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
 		save()
+		store.flush()
+	elif what == NOTIFICATION_PREDELETE or what == NOTIFICATION_EXIT_TREE:
+		_note_discoveries()
+		if _meta_dirty:
+			_meta_dirty = false
+			store.put(META_PATH, meta)
+		store.close()
 
 
 ## Catalog entry by kind and id ({} if unknown); usable without a run (menu screens).

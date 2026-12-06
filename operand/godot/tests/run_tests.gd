@@ -30,6 +30,7 @@ func _init() -> void:
 	test_grid()
 	test_run(catalog)
 	test_trials(catalog)
+	test_save_store()
 	test_kakuro(catalog)
 	test_ante_grid(catalog)
 	test_bosses_and_bags(catalog)
@@ -44,9 +45,9 @@ func _initialize() -> void:
 func _finish() -> void:
 	test_sound()
 	test_mascot()
-	if suites_done != 12:
+	if suites_done != 13:
 		failures += 1
-		printerr("FAIL: only %d of 12 suites ran to the end (script error above)" % suites_done)
+		printerr("FAIL: only %d of 13 suites ran to the end (script error above)" % suites_done)
 	print("%d checks, %d failures" % [checks, failures])
 	if failures == 0:
 		var f := FileAccess.open("res://tests/tested.json", FileAccess.WRITE)
@@ -680,6 +681,70 @@ func test_trials(catalog: Dictionary) -> void:
 		eq(ends, 2, "trials: bot runs of %s end" % id)
 		covered.append(id)
 	print("  trial bot runs: ", outcomes)
+	suites_done += 1
+
+
+## core/save_store.gd: compressed atomic writes, old plain saves, coalescing, stale-write and
+## delete safety, and the worker thread.
+func test_save_store() -> void:
+	var Store = load("res://core/save_store.gd")
+	var a := "user://_test_store_a.json"
+	var b := "user://_test_store_b.json"
+	for p in [a, b, a + ".tmp"]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(p)
+	var st = Store.new(false)
+	st.put(a, {"x": 1, "list": [1, 2, 3]})
+	eq(st.read(a), {"x": 1.0, "list": [1.0, 2.0, 3.0]}, "save: compressed write reads back (JSON numbers come back as floats)")
+	var raw := FileAccess.get_file_as_string(a)
+	is_true(not raw.begins_with("{"), "save: the file on disk is compressed, not plain JSON")
+	is_true(not FileAccess.file_exists(a + ".tmp"), "save: no temp file left behind")
+	# A plain JSON save from an older version still loads
+	var f := FileAccess.open(b, FileAccess.WRITE)
+	f.store_string(JSON.stringify({"old": true}))
+	f.close()
+	eq(st.read(b), {"old": true}, "save: an older plain-JSON save still loads")
+	# Coalescing: three puts before the worker runs make one write of the newest
+	var t = Store.new(true)
+	t._lock.lock()            # hold the worker off while queueing
+	t.put(a, {"v": 1})
+	t.put(a, {"v": 2})
+	t.put(a, {"v": 3})
+	t._lock.unlock()
+	t.close()
+	eq([t.writes, t.read(a)], [1, {"v": 3.0}], "save: queued saves to one file collapse into the newest")
+	# Stale write guard: an older job never overwrites a newer file
+	var g = Store.new(false)
+	g.put(a, {"v": 10})
+	g._write(a, 0, JSON.stringify({"v": -1}))
+	eq(g.read(a), {"v": 10.0}, "save: an out-of-date write is skipped")
+	# remove() drops what is queued: a finished run is not written back afterwards
+	var r = Store.new(true)
+	r._lock.lock()
+	r._pending[b] = [5, JSON.stringify({"run": "alive"})]
+	r._seq[b] = 5
+	r._lock.unlock()
+	r.remove(b)
+	r._write(b, 5, JSON.stringify({"run": "alive"}))   # a write that was already in flight
+	r.close()
+	is_true(not FileAccess.file_exists(b), "save: a removed file stays removed, even with a write in flight")
+	# Reading while a save is still queued returns the queued data
+	var q = Store.new(true)
+	q._lock.lock()
+	q._pending[a] = [99, JSON.stringify({"v": "queued"})]
+	q._seq[a] = 99
+	q._lock.unlock()
+	eq(q.read(a), {"v": "queued"}, "save: a read sees a save still in the queue")
+	q.close()
+	# Many saves through the worker end with the last one on disk
+	var w = Store.new(true)
+	for i in 200:
+		w.put(a, {"i": i})
+	w.close()
+	eq(w.read(a), {"i": 199.0}, "save: after many background saves the newest is on disk")
+	for p in [a, b]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(p)
 	suites_done += 1
 
 

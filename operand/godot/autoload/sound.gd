@@ -79,7 +79,7 @@ func _sound_files() -> Array:
 ## Volume settings (0–100) from the profile.
 func read_settings() -> void:
 	var game := get_node_or_null("/root/Game") if is_inside_tree() else null
-	var st: Dictionary = game.profile.get("settings", {}) if game else {}
+	var st: Dictionary = game.settings if game else {}
 	for k in _volumes:
 		_volumes[k] = float(st.get("vol_" + k, 100 if k != "music" else 70))
 
