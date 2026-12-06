@@ -1080,6 +1080,28 @@ func test_sound() -> void:
 	for i in 200:
 		snd.step(0.05)
 	is_true(not snd.ambient["ambient_tension"]["player"].playing, "sound: silent ambient stops")
+	# Music that stops on its own restarts, every track together
+	snd.set_music("music_round")
+	snd.step(0.05)
+	var before_restarts: int = snd.restarts
+	for code in snd.music:
+		snd.music[code]["player"].stop()
+	snd.step(0.05)
+	is_true(snd.restarts == before_restarts + 1 and snd.music.values().all(func(m): return m["player"].playing), "sound: stopped music restarts, all tracks together")
+	var pos: Array = snd.music.values().map(func(m): return m["player"].get_playback_position())
+	is_true(pos.all(func(x): return absf(x - pos[0]) < 0.05), "sound: restarted tracks stay in sync")
+	snd.music["music_round"]["player"].stream_paused = true
+	snd.step(0.05)
+	eq(snd.restarts, before_restarts + 1, "sound: paused music (app in background) is not restarted")
+	snd.music["music_round"]["player"].stream_paused = false
+	# Muting stops effects that are still playing
+	var long = snd.play("crumple")
+	is_true(long != null and long.playing, "sound: a long effect plays")
+	snd.set_volume("sfx", 0.0)
+	is_true(not long.playing, "sound: muting effects stops one already playing")
+	snd.set_volume("sfx", 100.0)
+	# Warm-up: every effect has a player ready before its first real play
+	is_true(snd.streams.keys().filter(func(c): return c.begins_with("sfx_")).all(func(c): return snd.pools.has(c)), "sound: every effect warmed up at start")
 	# Score swell: silent below the requirement, log rise, capped
 	eq(snd.score_intensity(500, 1000), 0.0, "sound: no swell below the requirement")
 	is_true(absf(snd.score_intensity(5005, 1000) - 0.1) < 0.001, "sound: swell 0.1 at five times the requirement")

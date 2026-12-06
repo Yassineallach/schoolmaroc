@@ -12,6 +12,8 @@
 ##   picks one at random, so a sound repeated quickly never sounds stamped.
 ## - Score fire: set_score_fire(intensity) layers three fire loops and an upper organ choir
 ##   as one line's score climbs past the requirement.
+## - Music that stops on its own (the system took the audio away, a driver hiccup) is noticed
+##   on the next update and all tracks restart together, still in sync.
 ## - Volumes: master, music and effects from the settings (0–100), read on every update.
 extends Node
 
@@ -34,6 +36,7 @@ var _pitch_now := 1.0
 var _release_timer := 0.0
 var _volumes := {"master": 100.0, "music": 100.0, "sfx": 100.0}
 var _started := false
+var restarts := 0               # times the music had stopped and was restarted
 
 
 func _ready() -> void:
@@ -49,6 +52,19 @@ func _ready() -> void:
 				s.loop = true
 	_group_variants()
 	read_settings()
+	_warm_up()
+
+
+## Plays every effect once at silence and stops it, so the first real play has nothing left to
+## prepare (no stall on a tap).
+func _warm_up() -> void:
+	for code in streams:
+		if not code.begins_with("sfx_"):
+			continue
+		var p := _free_player(code)
+		p.volume_db = -80.0
+		p.play()
+		p.stop()
 
 
 ## Numbered codes with no unnumbered file of their own form a variant group.
@@ -88,6 +104,14 @@ func read_settings() -> void:
 func set_volume(kind: String, v: float) -> void:
 	if _volumes.has(kind):
 		_volumes[kind] = clampf(v, 0.0, 100.0)
+	if sfx_gain() <= 0.0:
+		_stop_effects()   # muted: a long effect already playing stops too
+
+
+func _stop_effects() -> void:
+	for code in pools:
+		for p in pools[code]:
+			p.stop()
 
 
 func volume(kind: String) -> float:
@@ -221,6 +245,10 @@ func _process(dt: float) -> void:
 
 ## One update: crossfade music and ambient toward their targets, release spare players.
 func step(dt: float) -> void:
+	var lead = music[desired_track]["player"] if music.has(desired_track) else null
+	if _started and lead != null and not lead.playing and not lead.stream_paused:
+		restarts += 1
+		_start_music()   # all tracks again, from the top, together
 	var k := clampf(dt * FADE_RATE, 0.0, 1.0)
 	_pitch_now = lerpf(_pitch_now, music_pitch, clampf(dt * PITCH_RATE, 0.0, 1.0))
 	var ka := clampf(dt * AMBIENT_RATE, 0.0, 1.0)
