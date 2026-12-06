@@ -27,6 +27,24 @@ func new_run(bag_id: String, seed := "") -> void:
 	save()
 
 
+## A Trial: a normal run with the Trial's fixed rules applied from the start.
+func new_trial(trial_id: String, seed := "") -> bool:
+	if seed == "":
+		seed = _random_seed()
+	var r = Run.new_run(catalog, seed, "draft")
+	if not r.apply_trial(trial_id).get("ok", false):
+		return false
+	run = r
+	profile["runs"] += 1
+	save()
+	return true
+
+
+## Trials beaten (Ante 8 Boss reached and won), by id.
+func trial_won(trial_id: String) -> bool:
+	return profile.get("trials_won", []).has(trial_id)
+
+
 func has_saved_run() -> bool:
 	return FileAccess.file_exists(RUN_PATH)
 
@@ -52,6 +70,11 @@ func finish_run() -> void:
 		profile["best_line"] = max(profile["best_line"], run.stats["best_line"])
 		if run.won:
 			profile["wins"] += 1
+			if run.trial_id != "":
+				var tw: Array = profile.get("trials_won", [])
+				if not tw.has(run.trial_id):
+					tw.append(run.trial_id)
+				profile["trials_won"] = tw
 	if FileAccess.file_exists(RUN_PATH):
 		DirAccess.remove_absolute(RUN_PATH)
 	_write(PROFILE_PATH, profile)

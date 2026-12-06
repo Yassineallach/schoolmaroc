@@ -2747,7 +2747,7 @@
   {
    "id": "c_double",
    "name": "Echo Chamber",
-   "effect": "Every cell has an Echo Mark. A digit that scores cannot be written again this Ante.",
+   "effect": "Every cell has an Echo Mark. A digit that scores cannot be written again this Challenge.",
    "extra": ""
   },
   {

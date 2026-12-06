@@ -191,7 +191,20 @@ func line_candidates(li: int, any_target := false) -> Array:
 
 ## True when some digits can still hit the line's target around its locked digits.
 func line_playable(li: int) -> bool:
-	return is_open(li) and (lines[li]["cells"].size() > 4 or not line_candidates(li).is_empty())
+	if not is_open(li):
+		return false
+	if lines[li]["cells"].size() > 4:
+		# Long lines are not searched (too many candidates); a quick necessary check instead:
+		# enough allowed digits, unused by the line's locked digits, to fill its empty cells.
+		var locked := []
+		var empty := 0
+		for c in lines[li]["cells"]:
+			if tiles.has(c):
+				locked.append(int(tiles[c]["value"]))
+			else:
+				empty += 1
+		return digits.filter(func(d): return not locked.has(d)).size() >= empty
+	return not line_candidates(li).is_empty()
 
 
 func _tile_values() -> Dictionary:

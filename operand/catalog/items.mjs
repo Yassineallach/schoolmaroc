@@ -250,7 +250,7 @@ export const challenges = toObjs([
   ['c_lux', 'Luxury Tax', 'Hand size 10, −1 hand size per $5 held', 'Wealth Tax', 'Start with 6 Rewrites; −1 Rewrite per $5 held.'],
   ['c_nonperish', 'Non-Perishable', 'Every Joker Eternal; expiring Jokers banned', 'Constants Only', 'Every Relic is Constant. Relics that expire or destroy themselves are banned.'],
   ['c_medusa', 'Medusa', 'Eternal Marble Joker; all face cards are Stone', 'Medusa Grid', 'Start with a Constant Zero Generator. A 7, 8 or 9 written into the grid turns its cell into a Zero cell.'],
-  ['c_double', 'Double or Nothing', 'Every card has a Red Seal; scored cards are permanently debuffed', 'Echo Chamber', 'Every cell has an Echo Mark. A digit that scores cannot be written again this Ante.'],
+  ['c_double', 'Double or Nothing', 'Every card has a Red Seal; scored cards are permanently debuffed', 'Echo Chamber', 'Every cell has an Echo Mark. A digit that scores cannot be written again this Challenge.'],
   ['c_typecast', 'Typecast', 'After the Ante 4 Boss, Jokers become Eternal and Joker slots drop to 0', 'Typecast', 'After the Ante 4 Boss, every owned Relic becomes Constant and no more can be added.'],
   ['c_inflation', 'Inflation', 'Prices rise $1 after every purchase; start with Credit Card; discount Vouchers banned', 'Inflation', 'Prices rise $1 after every purchase. Start with Negative Balance. Discount Rule and Halving Lemma are banned.'],
   ['c_bram', 'Bram Poker', 'No Jokers in shop; eternal Vampire, Empress, Emperor, Magic Trick, Illusion', 'Absorb Everything', 'No Relics in the shop. Start with a Constant Absorb Coating, Charge, Toolbox, Cell Market and Coated Market.'],

@@ -18,6 +18,7 @@ const DISSOLVE_SHADER = preload("res://ui/fx/dissolve.gdshader")
 const FLAME_SHADER = preload("res://ui/fx/flame.gdshader")
 const SCREEN_SHADER = preload("res://ui/fx/screen.gdshader")
 const FINISH_MODE := {"etched": 0, "prismatic": 1, "fractal": 2}
+const Trials = preload("res://content/trials.gd")
 const Run = preload("res://core/run.gd")
 
 const OP_TEXT := {"+": "+", "-": "−", "*": "×", "/": "÷"}
@@ -577,10 +578,14 @@ func _main_menu(entering: bool) -> void:
 	var quit := K.button("QUIT", K.RED, 30, Vector2(160, 100))
 	quit.pressed.connect(func(): get_tree().quit())
 	h.add_child(quit)
-	var coll := K.button("COLLECTION", K.GREEN, 22, Vector2(180, 80))
-	coll.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var side := K.vbox(4)
+	var coll := K.button("COLLECTION", K.GREEN, 22, Vector2(180, 48))
 	coll.pressed.connect(_open_collection)
-	h.add_child(coll)
+	side.add_child(coll)
+	var trials := K.button("TRIALS", K.PURPLE, 22, Vector2(180, 48))
+	trials.pressed.connect(_open_trials)
+	side.add_child(trials)
+	h.add_child(side)
 	bar.position = Vector2(vs.x / 2.0 - 405, vs.y - 150)
 	bar.size = Vector2(810, 0)
 	stack.add_child(bar)
@@ -862,7 +867,7 @@ func _line_info() -> Control:
 	var v := K.vbox(4)
 	var head := K.hbox(6)
 	head.add_child(K.grow(K.label(("Across" if line["dir"] == "across" else "Down") + " line", 17, K.GREY)))
-	head.add_child(K.label("target %d" % line["target"], 20, K.WHITE))
+	head.add_child(K.label("target ?" if run.target_hidden(sel_line) else "target %d" % line["target"], 20, K.WHITE))
 	v.add_child(head)
 	var best: Dictionary = run.best_ops(sel_line)
 	var pr := pv_cache
@@ -1036,7 +1041,11 @@ func _show_card_tip() -> void:
 			effect = m.data["effect"]
 			badge = m.data.get("rarity", "").capitalize()
 			badge_col = K.rarity_color(m.data.get("rarity", ""))
-			buttons.append(["Sell\n$%d" % run.sell_value(m), K.GREEN, func(): _sell(i)])
+			if Run.is_constant(m):
+				badge = "Constant · " + badge   # cannot be sold or destroyed
+				badge_col = K.PURPLE
+			else:
+				buttons.append(["Sell\n$%d" % run.sell_value(m), K.GREEN, func(): _sell(i)])
 		"cons":
 			if i >= cons_nodes.size():
 				return
@@ -1349,7 +1358,8 @@ func _clue_cell(c: Vector2i, cell: int) -> Control:
 			mark = "✕"
 		if i == sel_line and st not in ["done"] and not run.line_stuck(i):
 			col = K.GOLD if st not in ["hit", "miss"] else col
-		var lb := K.label("%s%d%s" % [arrow, l["target"], mark], int(cell * (0.25 if l["target"] >= 100 else 0.3)), col)
+		var shown: String = "?" if run.target_hidden(i) else str(l["target"])   # Blindfold Trial
+		var lb := K.label("%s%s%s" % [arrow, shown, mark], int(cell * (0.25 if l["target"] >= 100 else 0.3)), col)
 		lb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(lb)
 	if mine.is_empty():
@@ -2282,6 +2292,9 @@ func _open_run_info() -> void:
 	var v := _overlay_box("", 1300, ["Combinations", "Challenges"], _info_tab, func(i):
 		_info_tab = i
 		_open_run_info())
+	if run.trial_id != "":
+		var te: Dictionary = Game.run_entry("challenges", run.trial_id)
+		v.add_child(K.box(K.para("Trial: %s. %s" % [te.get("name", ""), te.get("effect", "")], 17, K.WHITE), K.PURPLE.darkened(0.45), 6, 10))
 	if _info_tab == 0:
 		v.add_child(K.para("One grid serves the whole Ante: a Challenge ends as soon as you reach its score, and the lines you leave (and the digits you locked in) carry over to the next Challenge. Run out of lines or Plays first and you lose. A ✕ on a clue means the locked digits leave no way to hit it: Rewrite it. As in Kakuro, a digit can appear only once in each line (keys for digits already in the line are greyed out). Detected automatically: you write only digits; the game tries every operator combination that hits the target and keeps the best-scoring one. The highest-ranked matching Pattern scores (bottom of the list is highest); others still count as \"contains\" for Relics. One Form always applies.", 16, K.GREY))
 		var h := K.hbox(16)
@@ -2343,6 +2356,44 @@ func _digit_strip(digits: Array, size: int) -> Control:
 
 
 ## Collection: every catalog item; ones not built yet show as locked "?" cards.
+## Trials: fixed-rule runs. Ready ones start a run; the others say what they still need.
+func _open_trials() -> void:
+	var v := _overlay_box("Trials", 1100)
+	v.add_child(K.para("Fixed-rule runs. Beat Ante 8 to complete one.", 18, K.GREY))
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size = Vector2(0, minf(470.0, get_viewport_rect().size.y - 250.0))
+	var list := K.vbox(6)
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
+	v.add_child(scroll)
+	var ready_first: Array = Game.catalog["challenges"].duplicate()
+	ready_first.sort_custom(func(a, b): return Trials.is_ready(a["id"]) and not Trials.is_ready(b["id"]))
+	for t in ready_first:
+		var id: String = t["id"]
+		var row := K.hbox(10)
+		var txt := K.vbox(2)
+		txt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var name_l := K.label(t["name"] + ("  ✓" if Game.trial_won(id) else ""), 22, K.GREEN if Game.trial_won(id) else K.WHITE)
+		txt.add_child(name_l)
+		txt.add_child(K.para(t["effect"], 16, K.GREY, HORIZONTAL_ALIGNMENT_LEFT))
+		if not Trials.is_ready(id):
+			txt.add_child(K.para("Not ready yet: needs %s." % Trials.NEEDS.get(id, "more of the game"), 15, K.ORANGE, HORIZONTAL_ALIGNMENT_LEFT))
+		row.add_child(txt)
+		if Trials.is_ready(id):
+			var go := K.button("Play", K.BLUE, 22, Vector2(120, 56))
+			go.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			go.pressed.connect(func():
+				_close_overlay(false)
+				if Game.new_trial(id):
+					_reset_round_ui()
+					refresh()
+					toast("Trial: " + t["name"]))
+			row.add_child(go)
+		list.add_child(K.box(row, K.PANEL_INNER if Trials.is_ready(id) else K.PANEL_DARK, 8, 10))
+	_overlay_back(v)
+
+
 func _open_collection() -> void:
 	var kinds := [["Relics", "modifiers"], ["Upgrades", "celestials"], ["Bosses", "bosses"], ["Rule Variants", "bags"]]
 	var v := _overlay_box("", 1100, kinds.map(func(k): return k[0]), _coll_tab, func(i):

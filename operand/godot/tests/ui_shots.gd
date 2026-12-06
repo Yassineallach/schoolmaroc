@@ -239,6 +239,31 @@ func _extra_screens() -> void:
 		ui._coll_page = 0
 		ui._open_collection()
 		await _shot("17_collection_tab%d" % t)
+	# Trials: the list, then a Blindfold round (hidden targets show "?") and a Constant Relic
+	ui._close_overlay(false)
+	Game.run = null
+	ui.refresh()
+	ui._open_trials()
+	await _shot("18_trials")
+	ui._close_overlay(false)
+	Game.new_trial("c_xray", "TRIALS01")
+	Game.run.start_blind()
+	ui._reset_round_ui()
+	ui.refresh()
+	await get_tree().create_timer(0.8).timeout
+	if Game.run.trial_state["hidden"].is_empty():
+		faults.append("trials: the Blindfold shot has no hidden target to show")
+	await _shot("18a_blindfold_round")
+	Game.new_trial("c_nonperish", "TRIALS02")
+	var r2 = Game.run
+	r2.phase = "shop"
+	r2.money = 50
+	r2.shop["items"] = [{"kind": "modifier", "id": "successor", "cost": 3, "sold": false}]
+	r2.buy(0)
+	ui.refresh()
+	await get_tree().create_timer(0.6).timeout
+	ui._toggle_card("mod:0")
+	await _shot("18b_constant_relic")
 
 
 func _mascot():

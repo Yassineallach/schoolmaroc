@@ -29,6 +29,7 @@ func _init() -> void:
 	test_scoring(catalog)
 	test_grid()
 	test_run(catalog)
+	test_trials(catalog)
 	test_kakuro(catalog)
 	test_ante_grid(catalog)
 	test_bosses_and_bags(catalog)
@@ -43,9 +44,9 @@ func _initialize() -> void:
 func _finish() -> void:
 	test_sound()
 	test_mascot()
-	if suites_done != 11:
+	if suites_done != 12:
 		failures += 1
-		printerr("FAIL: only %d of 11 suites ran to the end (script error above)" % suites_done)
+		printerr("FAIL: only %d of 12 suites ran to the end (script error above)" % suites_done)
 	print("%d checks, %d failures" % [checks, failures])
 	if failures == 0:
 		var f := FileAccess.open("res://tests/tested.json", FileAccess.WRITE)
@@ -521,6 +522,167 @@ func boss(catalog: Dictionary, id: String):
 
 
 ## Kakuro rule: a digit appears at most once in a line, in the hidden fill and when writing.
+## Trials (content/trials.gd): each ready Trial's rules, saving, and bot runs that must end.
+func test_trials(catalog: Dictionary) -> void:
+	var Trials = load("res://content/trials.gd")
+	var ids: Array = catalog["challenges"].map(func(c): return c["id"])
+	is_true(ids.all(func(id): return Trials.READY.has(id) != Trials.NEEDS.has(id)), "trials: every Trial is either ready or says what it needs")
+	eq(Trials.READY.size() + Trials.NEEDS.size(), ids.size(), "trials: no unknown Trial ids")
+	var nr = Run.new_run(catalog, "T0")
+	eq(nr.apply_trial("c_omelette")["ok"], false, "trials: a Trial that is not ready cannot start")
+	var mk := func(id: String, seed: String):
+		var x = Run.new_run(catalog, seed)
+		x.apply_trial(id)
+		return x
+	# Sink or Swim
+	var r = mk.call("c_sink", "T1")
+	eq([r.ante, r.money], [4, 20], "Sink or Swim: Ante 4 with $20")
+	r.start_blind()
+	eq(r.requirement, Run.REQUIREMENTS[3], "Sink or Swim: Ante 4 requirement")
+	# Cruelty
+	r = mk.call("c_cruelty", "T2")
+	eq([r.params["mod_slots"], r.reward_for(0), r.reward_for(1)], [3, 0, 0], "Cruelty: 3 Relic slots, no Minor or Major reward")
+	is_true(r.reward_for(2) > 0, "Cruelty: the Boss still pays")
+	r.start_blind()
+	r.score = r.requirement
+	r._check_round_end()
+	is_true(r.last_cash_out["rows"].all(func(x): return x["label"] != "Challenge reward"), "Cruelty: no reward row at cash out")
+	# Pure Mathematics
+	r = mk.call("c_jokerless", "T3")
+	var relic_offered := false
+	for k in 40:
+		if r._roll_item()["kind"] == "modifier":
+			relic_offered = true
+	eq([r.params["mod_slots"], relic_offered], [0, false], "Pure Mathematics: no Relic slots, no Relics in the shop")
+	# Classic Kakuro
+	var abstainer_seen := false
+	var only_plus := true
+	for k in 12:
+		r = mk.call("c_kakuro", "K%d" % k)
+		for a in range(1, 9):
+			r.ante = a
+			r.choose_boss()
+			if r.boss_id == "abstainer":
+				abstainer_seen = true
+		r.ante = 1
+		r.start_blind()
+		var li: int = r.open_lines()[0]
+		for c in r.grid.lines[li]["cells"]:
+			r.set_digit(c, r.grid.solution[c])
+		var b: Dictionary = r.best_ops(li)
+		if b["found"] and b["ops"].any(func(o): return o != "+"):
+			only_plus = false
+	is_true(not abstainer_seen, "Classic Kakuro: the Boss that bans + never appears")
+	is_true(only_plus, "Classic Kakuro: only + is ever used")
+	# Constants Only
+	r = mk.call("c_nonperish", "T4")
+	r.phase = "shop"
+	r.money = 100
+	r.shop["items"] = [{"kind": "modifier", "id": "successor", "cost": 3, "sold": false}]
+	r.buy(0)
+	is_true(Run.is_constant(r.modifiers[0]), "Constants Only: a bought Relic is Constant")
+	eq(r.sell_modifier(0)["ok"], false, "Constants Only: a Constant Relic cannot be sold")
+	var fizz_offered := false
+	for k in 200:
+		if r._roll_item()["id"] in ["fizz", "approximation"]:
+			fizz_offered = true
+	is_true(not fizz_offered, "Constants Only: self-destroying Relics never offered")
+	# Typecast
+	r = mk.call("c_typecast", "T5")
+	r.modifiers.append(Registry.make("modifiers", r.entry("modifiers", "successor")))
+	r.ante = 3
+	r.blind = 2
+	r.start_blind()
+	r.score = r.requirement
+	r._check_round_end()
+	is_true(not Run.is_constant(r.modifiers[0]), "Typecast: nothing changes before Ante 4")
+	r.phase = "blind_select"
+	r.ante = 4
+	r.start_blind()
+	r.score = r.requirement
+	r._check_round_end()
+	is_true(Run.is_constant(r.modifiers[0]) and r.params["mod_slots"] == 1, "Typecast: after the Ante 4 Boss, Relics are Constant and no more fit")
+	# Wealth Tax
+	r = mk.call("c_lux", "T6")
+	r.start_blind()
+	eq(r.rewrites_left, 6, "Wealth Tax: 6 Rewrites with $4")
+	r.phase = "blind_select"
+	r.money = 23
+	r.start_blind()
+	eq(r.rewrites_left, 2, "Wealth Tax: $23 held costs 4 Rewrites")
+	# Blindfold
+	var hidden := 0
+	var lines := 0
+	var reveal_ok := true
+	for k in 20:
+		r = mk.call("c_xray", "X%d" % k)
+		r.start_blind()
+		lines += r.grid.lines.size()
+		hidden += r.trial_state["hidden"].size()
+		for li in r.trial_state["hidden"]:
+			if not r.target_hidden(li):
+				reveal_ok = false
+			for c in r.grid.lines[li]["cells"]:
+				if not r.is_locked(c):
+					r.entries[c] = r.grid.solution[c]
+			if r.target_hidden(li):
+				reveal_ok = false
+			for c in r.grid.lines[li]["cells"]:
+				r.entries.erase(c)
+	var share := float(hidden) / lines
+	is_true(share > 0.15 and share < 0.35, "Blindfold: about 1 in 4 targets hidden (%.2f)" % share)
+	is_true(reveal_ok, "Blindfold: a hidden target shows once its line is full")
+	# Echo Chamber
+	r = mk.call("c_double", "T7")
+	r.start_blind()
+	r.requirement = 10000000
+	var all_echo := true
+	for l in r.grid.lines:
+		for c in l["cells"]:
+			if r.grid.specials.get(c, {}).get("mark", "") != "echo_m":
+				all_echo = false
+	is_true(all_echo, "Echo Chamber: every cell has an Echo Mark")
+	var eli: int = r.open_lines()[0]
+	for c in r.grid.lines[eli]["cells"]:
+		r.set_digit(c, r.grid.solution[c])
+	var used: Array = r.grid.lines[eli]["cells"].map(func(c): return r.digit_at(c))
+	r.submit(eli)
+	eq(r.trial_state["burned"].size(), used.size(), "Echo Chamber: the scored digits are spent")
+	var free_cell := Vector2i(-1, -1)
+	for l2 in r.open_lines():
+		for c in r.grid.lines[l2]["cells"]:
+			if not r.is_locked(c) and r.digit_at(c) < 0:
+				free_cell = c
+	if free_cell != Vector2i(-1, -1):
+		eq(r.set_digit(free_cell, used[0])["ok"], false, "Echo Chamber: a spent digit cannot be written again this Challenge")
+	r.phase = "blind_select"
+	r.blind = 1
+	r.start_blind()
+	eq(r.trial_state["burned"], [], "Echo Chamber: spent digits come back with the next Challenge")
+	is_true(r.rules["digits"].has(used[0]), "Echo Chamber: a spent digit can be written again in the next Challenge")
+	# Saving keeps the Trial
+	r = mk.call("c_xray", "T8")
+	r.start_blind()
+	var back = Run.from_dict(catalog, JSON.parse_string(JSON.stringify(r.to_dict())))
+	eq([back.trial_id, back.trial_state["hidden"]], ["c_xray", r.trial_state["hidden"]], "trials: a saved Trial run reloads as the same Trial")
+	# Every ready Trial can be played to an end by the bot (no stuck rounds)
+	var outcomes := {}
+	for id in Trials.READY:
+		var ends := 0
+		for k in 2:
+			var x = mk.call(id, "B%s%d" % [id, k])
+			var steps := 0
+			while Bot.step(x) and steps < 3000:
+				steps += 1
+			if x.phase in ["lost", "won"]:
+				ends += 1
+			outcomes["%s/%d" % [id, k]] = "%s ante %d" % [x.phase, x.ante]
+		eq(ends, 2, "trials: bot runs of %s end" % id)
+		covered.append(id)
+	print("  trial bot runs: ", outcomes)
+	suites_done += 1
+
+
 func test_kakuro(catalog: Dictionary) -> void:
 	var distinct := true
 	var capped := true

@@ -278,6 +278,26 @@ operand/
 - **Dev helpers** in `ui/main.gd`: `do_action({type: …})` runs any player action by name; `dev_print(text)` shows a red on-screen message in debug builds only.
 - **Android export.** Godot Android export template (Gradle build), min SDK 24, target the current Play requirement, arm64-v8a + armeabi-v7a. Building the APK needs the Android SDK and a debug keystore on the build machine, which is not set up in this container (see milestone M1).
 
+## 14b. Trials (fixed-rule runs)
+
+A Trial is a normal run (Standard Rules) with fixed changes applied at the start (`content/trials.gd`, `Run.apply_trial`). The main menu's **Trials** button lists all 22 (docs/03-catalog.md, "Trials"); ready ones come first with a Play button, the rest say what they still need ("Not ready yet: needs …") and cannot be started, so no half-working Trial is ever offered. Beating Ante 8 marks a Trial complete (✓, saved in the profile). A Trial run saves and reloads like any run; Run Info shows its name and rules.
+
+Ready now (rules, and how each is tested in `tests/run_tests.gd`):
+
+| Trial | Rules as built |
+|---|---|
+| Blindfold | 1 in 4 line targets (rolled per grid) show "?" until every cell of the line holds a digit. |
+| Wealth Tax | 6 Rewrites; −1 Rewrite per $5 held, counted when each Challenge starts. |
+| Echo Chamber | Every cell has an Echo Mark; a digit that scores cannot be written again **this Challenge** (designed as "this Ante": bot runs never passed Ante 1 that way, so spent digits come back with each Challenge). |
+| Cruelty | Minor and Major Challenges pay no reward (no reward row at cash out); 3 Relic slots. |
+| Pure Mathematics | 0 Relic slots; the shop offers no Relics. |
+| Sink or Swim | Start at Ante 4 with $20 (no Theorems exist yet, so "no Theorems" changes nothing today). |
+| Classic Kakuro | Only + allowed all run; the Boss that bans + never appears; repeated digits are already forbidden in every line. |
+| Constants Only | Every Relic gained is **Constant** (cannot be sold or destroyed; tip shows "Constant", no Sell button); Relics that destroy themselves never appear. |
+| Typecast | After the Ante 4 Boss, owned Relics become Constant and Relic slots shrink to the number owned. |
+
+The other 13 wait on Relics, Theorems, editions, packs or fixed slots that are not built yet. Every ready Trial is played to its end by the test bot (two seeds each) to prove no round can get stuck.
+
 ## 15. Balance approach
 
 - A **balance bot** plays full runs headless: it searches valid expressions per line and greedily picks the best scoring one with simple shop heuristics. It reports win rate per Ante, per Bag and per Modifier pick rate.

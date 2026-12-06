@@ -13,6 +13,7 @@ const Grid = preload("res://core/grid.gd")
 const Expr = preload("res://core/expr.gd")
 const Scoring = preload("res://core/scoring.gd")
 const Registry = preload("res://content/registry.gd")
+const Trials = preload("res://content/trials.gd")
 
 const REQUIREMENTS := [600, 3000, 7000, 12000, 18000, 25000, 34000, 45000]
 const WIN_ANTE := 8
@@ -51,6 +52,8 @@ var boss                        # Effect for this Ante's Boss
 var stats := {"lines": 0, "best_line": 0, "rounds": 0, "digits_entered": 0, "rewrites_used": 0,
 	"purchased": 0, "rerolls": 0, "defeated_by": ""}   # plus "played_<pattern>" counts
 var won := false
+var trial_id := ""              # a Trial (fixed-rule run), or "" for a normal run
+var trial_state := {}           # "hidden": lines whose target stays hidden; "burned": digits spent this Challenge
 
 # Round state
 var grid
@@ -84,6 +87,41 @@ static func new_run(cat: Dictionary, seed: String, bag_key := "draft"):
 	return r
 
 
+## Turns a fresh run into a Trial (content/trials.gd). Only ready Trials can be applied.
+func apply_trial(id: String) -> Dictionary:
+	if not Trials.is_ready(id):
+		return _err("this Trial is not ready yet")
+	trial_id = id
+	var sp := Trials.spec(id)
+	for k in sp.get("params", {}):
+		params[k] = sp["params"][k]
+	money = int(sp.get("money", money))
+	if sp.has("ante"):
+		ante = int(sp["ante"])
+	boss_used = {}
+	choose_boss()   # again, so the Boss fits the starting Ante and the Trial's bans
+	return {"ok": true}
+
+
+func trial_rule(key: String, default = null):
+	return Trials.spec(trial_id).get(key, default) if trial_id != "" else default
+
+
+## Blindfold Trial: a hidden line's target shows once every cell of it holds a digit.
+func target_hidden(li: int) -> bool:
+	if not trial_state.get("hidden", []).has(li) or grid == null or not grid.is_open(li):
+		return false
+	for c in grid.lines[li]["cells"]:
+		if digit_at(c) < 0:
+			return true
+	return false
+
+
+## A Relic marked Constant cannot be sold or destroyed.
+static func is_constant(m) -> bool:
+	return bool(m.state.get("constant", false))
+
+
 # ── Catalog helpers ─────────────────────────────────────────────────────────────
 
 func entry(kind: String, id: String) -> Dictionary:
@@ -104,6 +142,8 @@ func requirement_for(a: int, b: int) -> int:
 
 
 func reward_for(b: int) -> int:
+	if trial_rule("no_reward", []).has(b):
+		return 0
 	if b == 2 and entry("bosses", boss_id).get("showdown", false):
 		return SHOWDOWN_REWARD
 	return BLIND_REWARD[b]
@@ -123,6 +163,8 @@ func choose_boss() -> void:
 		for b in catalog["bosses"]:
 			if Registry.is_implemented("bosses", b["id"]) and not b.get("showdown", false) and int(b.get("min_ante", 1)) <= ante:
 				pool.append(b["id"])
+	var banned: Array = trial_rule("banned_bosses", [])
+	pool = pool.filter(func(id): return not banned.has(id))
 	var least := 1 << 30
 	for id in pool:
 		least = min(least, boss_used.get(id, 0))
@@ -148,6 +190,9 @@ func start_blind() -> Dictionary:
 	if grid == null or grid_ante != ante:
 		grid = Grid.generate(rng, ante, rules["digits"], rules["banned_ops"])
 		grid_ante = ante
+		_trial_new_grid()
+	if trial_rule("burn_scored_digits", false):
+		trial_state["burned"] = []   # spent digits come back with each Challenge
 	grid.digits = rules["digits"].duplicate()
 	grid.banned_ops = rules["banned_ops"].duplicate()
 	# This Challenge's rules (a Boss's banned digit or operator) can leave a clue impossible:
@@ -162,6 +207,8 @@ func start_blind() -> Dictionary:
 	_best_cache = {}
 	plays_left = rules["plays"]
 	rewrites_left = rules["rewrites"]
+	if trial_rule("rewrite_tax", 0) > 0:
+		rewrites_left = maxi(0, rewrites_left - money / int(trial_rule("rewrite_tax")))
 	score = 0
 	requirement = requirement_for(ante, blind)
 	round_patterns = []
@@ -170,6 +217,23 @@ func start_blind() -> Dictionary:
 	for m in modifiers:
 		m.on_blind_start({"run": self})
 	return {"ok": true}
+
+
+## Trial changes to a newly made grid (one per Ante).
+func _trial_new_grid() -> void:
+	trial_state["burned"] = []
+	trial_state["hidden"] = []
+	var n: int = trial_rule("hidden_targets", 0)
+	if n > 0:
+		for li in grid.lines.size():
+			if rng.chance("trial", n):
+				trial_state["hidden"].append(li)
+	if trial_rule("echo_every_cell", false):
+		for l in grid.lines:
+			for c in l["cells"]:
+				var sp: Dictionary = grid.specials.get(c, {}).duplicate()
+				sp["mark"] = "echo_m"
+				grid.specials[c] = sp
 
 
 func active_boss():
@@ -195,6 +259,8 @@ func set_digit(c: Vector2i, d: int) -> Dictionary:
 	if is_locked(c):
 		return _err("that digit is locked in")
 	if not rules["digits"].has(d):
+		if trial_state.get("burned", []).has(d):
+			return _err("%d has already scored this Challenge" % d)
 		return _err("%d is not allowed" % d)
 	for li in grid.lines_at(c):
 		for o in grid.lines[li]["cells"]:
@@ -402,6 +468,16 @@ func submit(li: int) -> Dictionary:
 	out["form_level"] = lv["form_level"]
 	out["breakdown"] = breakdown(s["events"])
 	_shatter_crystal(li, out)
+	if trial_rule("burn_scored_digits", false):
+		var burned: Array = trial_state.get("burned", [])
+		for t in r["tiles"]:
+			var d := int(t["value"]) if t is Dictionary else int(t)
+			if not burned.has(d):
+				burned.append(d)
+			rules["digits"].erase(d)
+		trial_state["burned"] = burned
+		grid.digits = rules["digits"].duplicate()
+		_best_cache = {}
 	money += s["dollars"]
 	if active_boss():
 		_boss_after_play(active_boss().on_play(ctx), s["pattern"], out)
@@ -527,6 +603,10 @@ func _check_round_end() -> void:
 	if score >= requirement:
 		phase = "cash_out"
 		stats["rounds"] += 1
+		if blind == 2 and ante == int(trial_rule("constant_after_ante", -1)):
+			for m in modifiers:
+				m.state["constant"] = true
+			params["mod_slots"] = modifiers.size()
 		_compute_cash_out()
 	elif plays_left <= 0 or open_lines().is_empty() or (rewrites_left <= 0 and not _any_line_playable()):
 		phase = "lost"
@@ -567,7 +647,9 @@ func line_stuck(li: int) -> bool:
 	return phase == "round" and grid.is_open(li) and not grid.line_playable(li)
 
 func _compute_cash_out() -> void:
-	var rows := [{"label": "Challenge reward", "dollars": reward_for(blind)}]
+	var rows := []
+	if reward_for(blind) > 0:   # a Trial can take the reward away
+		rows.append({"label": "Challenge reward", "dollars": reward_for(blind)})
 	if plays_left > 0 and rules["money_per_play"] > 0:
 		rows.append({"label": "%d unused Plays" % plays_left, "dollars": plays_left * rules["money_per_play"]})
 	if rewrites_left > 0 and rules["money_per_rewrite"] > 0:
@@ -606,7 +688,10 @@ func _fill_shop() -> void:
 
 func _roll_item() -> Dictionary:
 	var owned: Array = modifiers.map(func(m): return m.id) + shop["items"].map(func(it): return it["id"])
-	var mods: Array = catalog["modifiers"].filter(func(e): return Registry.is_implemented("modifiers", e["id"]) and not owned.has(e["id"]) and RARITY_WEIGHT.has(e["rarity"]))
+	var banned: Array = trial_rule("banned_relics", [])
+	var mods: Array = catalog["modifiers"].filter(func(e): return Registry.is_implemented("modifiers", e["id"]) and not owned.has(e["id"]) and RARITY_WEIGHT.has(e["rarity"]) and not banned.has(e["id"]))
+	if trial_rule("no_shop_relics", false) or params["mod_slots"] <= 0:
+		mods = []
 	var total: int = SHOP_WEIGHT["modifier"] + SHOP_WEIGHT["celestial"]
 	if not mods.is_empty() and rng.randi_in("shop", 1, total) <= SHOP_WEIGHT["modifier"]:
 		var rar := _roll_rarity()
@@ -633,7 +718,10 @@ func buy(i: int) -> Dictionary:
 	if it["kind"] == "modifier":
 		if modifiers.size() >= params["mod_slots"]:
 			return _err("no free Modifier slot")
-		modifiers.append(Registry.make("modifiers", entry("modifiers", it["id"])))
+		var bought = Registry.make("modifiers", entry("modifiers", it["id"]))
+		if trial_rule("all_constant", false):
+			bought.state["constant"] = true
+		modifiers.append(bought)
 	else:
 		if consumables.size() >= params["consumable_slots"]:
 			return _err("no free consumable slot")
@@ -652,6 +740,8 @@ func sell_modifier(i: int) -> Dictionary:
 	if i < 0 or i >= modifiers.size():
 		return _err("no such Modifier")
 	var m = modifiers[i]
+	if is_constant(m):
+		return _err("a Constant Relic cannot be sold")
 	money += sell_value(m) + int(m.on_sell({"run": self}).get("dollars", 0))
 	modifiers.remove_at(i)
 	return {"ok": true}
@@ -733,6 +823,7 @@ func to_dict() -> Dictionary:
 		"modifiers": modifiers.map(func(m): return {"id": m.id, "state": m.state}),
 		"consumables": consumables, "boss_used": boss_used, "boss_id": boss_id, "stats": stats, "won": won,
 		"rng": rng.save(), "shop": shop, "last_cash_out": last_cash_out,
+		"trial_id": trial_id, "trial_state": trial_state,
 	}
 	if grid:
 		var ent := []
@@ -770,6 +861,8 @@ static func from_dict(cat: Dictionary, d: Dictionary):
 	r.boss = Registry.make("bosses", r.entry("bosses", r.boss_id))
 	r.stats = _ints(d["stats"])
 	r.won = d["won"]
+	r.trial_id = d.get("trial_id", "")
+	r.trial_state = _deep_ints(d.get("trial_state", {}))
 	r.shop = _deep_ints(d["shop"])
 	r.last_cash_out = _deep_ints(d["last_cash_out"])
 	if d.has("round"):
