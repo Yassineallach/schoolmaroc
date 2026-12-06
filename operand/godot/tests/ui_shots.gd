@@ -87,12 +87,22 @@ func _ready() -> void:
 	ui._set_flame(0.8)
 	await _shot("4a_flame")
 	ui._set_flame(0.0)
+	var score_before: int = run.score
+	var money_before: int = run.money
 	ui._on_submit()
 	await get_tree().create_timer(0.9).timeout
+	# Mid-count, the round score and money must not include this Play yet.
+	var K = load("res://ui/kit.gd")
+	if ui.score_lbl.text != K.num(score_before):
+		faults.append("scoring: round score shows %s before the count ends (expected %s)" % [ui.score_lbl.text, K.num(score_before)])
+	if ui.counter_nodes.has("money") and ui.counter_nodes["money"].text != "$%d" % money_before:
+		faults.append("scoring: money shows %s before the count ends" % ui.counter_nodes["money"].text)
 	await _shot("4b_scoring")
 	while ui.busy:
 		await get_tree().process_frame
 	await get_tree().create_timer(0.6).timeout
+	if ui.score_lbl.text != K.num(run.score):
+		faults.append("scoring: round score shows %s after the count (expected %s)" % [ui.score_lbl.text, K.num(run.score)])
 	await _shot("5_after_play")
 	# Jump to cash out and shop with a scripted state.
 	run.score = run.requirement

@@ -58,6 +58,10 @@ var sel_cell := Vector2i(-1, -1)
 var pv_cache := {}              # run.preview(sel_line) for this rebuild
 var builder_node: Control       # the grid area; powerful-hand sparks start from its centre
 var shown_score := 0.0
+# The run adds a Play's points and dollars the moment it is submitted; the screen holds them
+# back until the count reaches them, so the totals never run ahead of the scoring playback.
+var pending_score := 0
+var pending_money := 0
 var busy := false
 var sel_card := ""              # "mod:i" | "cons:i" | "shop:i"
 var _bag_index := 0
@@ -707,7 +711,7 @@ func _sidebar() -> Control:
 	var ante_lbl := K.label("Ante %d/%d" % [run.ante, run.WIN_ANTE], 26)
 	counter_nodes["ante"] = ante_lbl
 	r2.add_child(K.grow(ante_lbl))
-	var money := _fitting(K.label("$%d" % run.money, 40, K.GOLD), 165)
+	var money := _fitting(K.label("$%d" % (run.money - pending_money), 40, K.GOLD), 165)
 	counter_nodes["money"] = money
 	money.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	r2.add_child(money)
@@ -730,7 +734,7 @@ func _counter_alerts() -> void:
 	var run = Game.run
 	if run == null:
 		return
-	var now := {"money": run.money, "ante": run.ante}
+	var now := {"money": run.money - pending_money, "ante": run.ante}
 	if run.phase == "round":
 		now["plays"] = run.plays_left
 		now["rewrites"] = run.rewrites_left
@@ -892,7 +896,7 @@ func _counter(title: String, value: String, color: Color, key := "") -> Control:
 
 func _animate_score() -> void:
 	var run = Game.run
-	var target := float(run.score) if run.phase in ["round", "cash_out", "lost", "won"] else 0.0
+	var target := float(run.score - pending_score) if run.phase in ["round", "cash_out", "lost", "won"] else 0.0
 	if target < shown_score:
 		shown_score = target
 	_say(score_lbl, K.num(shown_score))
@@ -1563,9 +1567,13 @@ func _on_submit() -> void:
 		return
 	busy = true
 	sel_card = ""
+	pending_score = int(r.get("score", 0))
+	pending_money = int(r.get("dollars", 0))
 	refresh()
 	await get_tree().process_frame
 	await _playback(r, line_cells, r.get("held_cells", []))
+	pending_score = 0
+	pending_money = 0
 	busy = false
 	sel_line = -1
 	_act(r)
@@ -1674,6 +1682,8 @@ func _playback(r: Dictionary, line_cells: Array, held_cells: Array) -> void:
 		_shake(6.0)
 	await get_tree().create_timer(_step(0.8)).timeout
 	Sound.play("score")
+	pending_score = 0
+	_animate_score()   # the line's total now runs into the round score
 	Sound.set_ambient("ambient_organ", 0.0)
 	Sound.set_score_fire(0.0)
 	_set_flame(0.0)
