@@ -661,6 +661,22 @@ func test_trials(catalog: Dictionary) -> void:
 	r.start_blind()
 	eq(r.trial_state["burned"], [], "Echo Chamber: spent digits come back with the next Challenge")
 	is_true(r.rules["digits"].has(used[0]), "Echo Chamber: a spent digit can be written again in the next Challenge")
+	# Shop: buy_blocker explains a greyed Buy button; buy_and_use levels at once, no slot needed
+	r = Run.new_run(catalog, "SHOPUI")
+	r.phase = "shop"
+	r.money = 10
+	r.shop["items"] = [{"kind": "modifier", "id": "successor", "cost": 3, "sold": false},
+		{"kind": "celestial", "id": "planet_sequence", "cost": 3, "sold": false},
+		{"kind": "celestial", "id": "moon_mixed", "cost": 30, "sold": false}]
+	eq([r.buy_blocker(0), r.buy_blocker(2)], ["", "not enough money"], "shop: Buy is greyed only when it cannot work")
+	r.consumables = [{"id": "planet_run", "kind": "celestial"}, {"id": "planet_run", "kind": "celestial"}]
+	eq(r.buy_blocker(1), "no free consumable slot", "shop: a full Upgrade row greys Buy")
+	var lv_before: int = r.levels.get("pattern:sequence", 1)
+	var bu: Dictionary = r.buy_and_use(1)
+	eq([bu["ok"], r.levels.get("pattern:sequence", 1), r.money, r.consumables.size(), r.shop["items"][1]["sold"]],
+		[true, lv_before + 1, 7, 2, true], "shop: Buy and Use levels up straight away, even with the slots full")
+	eq(r.buy_and_use(0)["ok"], false, "shop: a Relic cannot be bought and used")
+	eq(r.buy_and_use(2)["ok"], false, "shop: Buy and Use still needs the money")
 	# Saving keeps the Trial
 	r = mk.call("c_xray", "T8")
 	r.start_blind()

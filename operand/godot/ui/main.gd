@@ -766,10 +766,47 @@ func _counter_alerts() -> void:
 			_: Sound.play("chip")
 
 
+## The shop's sign over the sidebar: a plaque with bouncing gold letters and a floating line
+## under it. It pops in when the shop opens.
+func _shop_sign() -> Control:
+	var v := K.vbox(4)
+	var plaque_text := K.label("SHOP", 40, K.GOLD)
+	plaque_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var plaque := K.box(plaque_text, K.PANEL_DARK, 4, 8)
+	var ps: StyleBoxFlat = plaque.get_theme_stylebox("panel").duplicate()
+	ps.set_border_width_all(3)
+	ps.border_color = K.GOLD.darkened(0.25)
+	plaque.add_theme_stylebox_override("panel", ps)
+	plaque.custom_minimum_size = Vector2(180, 0)
+	v.add_child(K.center(plaque))
+	var wave := "" if Token.reduced_motion else "[wave amp=10 freq=1.2]"
+	var line := K.rich("%s[color=#%s]Improve your run![/color]%s" % [wave, K.GOLD.lightened(0.3).to_html(false), "[/wave]" if wave != "" else ""], 24)
+	v.add_child(line)
+	var p := K.box(v, K.PANEL, 8, 10)
+	p.custom_minimum_size = Vector2(0, 150)
+	# Motion: the plaque swings gently (a rotation, so the layout never moves) and the line's
+	# letters float (a text effect). Both off with reduced motion.
+	if not Token.reduced_motion:
+		# The swing turns the plaque ±0.04 rad about its centre, which moves its unrotated corner
+		# box about 3 px; the turn stays inside the panel's padding, so the layout check skips it.
+		plaque.set_meta("layout_ignore", true)
+		plaque.resized.connect(func(): plaque.pivot_offset = plaque.size / 2.0)
+		var sway := plaque.create_tween().set_loops()
+		sway.tween_property(plaque, "rotation", 0.04, 1.2).set_trans(Tween.TRANS_SINE)
+		sway.tween_property(plaque, "rotation", -0.04, 1.2).set_trans(Tween.TRANS_SINE)
+	if _last_phase != "shop":
+		p.pivot_offset = Vector2(SIDE_W / 2.0, 75)
+		p.scale = Vector2(0.6, 0.6)
+		p.create_tween().tween_property(p, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	return p
+
+
 func _blind_box() -> Control:
 	var run = Game.run
 	if run.phase not in ["round", "cash_out", "lost"] or run.grid == null:
-		var msg: String = {"blind_select": "Choose your\nnext Challenge", "shop": "Improve\nyour run!", "won": "Q.E.D."}.get(run.phase, "")
+		if run.phase == "shop":
+			return _shop_sign()
+		var msg: String = {"blind_select": "Choose your\nnext Challenge", "won": "Q.E.D."}.get(run.phase, "")
 		var t := K.label(msg, 30)
 		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -1070,11 +1107,7 @@ func _show_card_tip() -> void:
 			effect = e["effect"]
 			badge = e.get("rarity", "").capitalize() if kind == "modifiers" else e.get("kind", "")
 			badge_col = K.rarity_color(e.get("rarity", "")) if kind == "modifiers" else K.BLUE
-			buttons.append(["Buy", K.BLUE, func():
-				var r: Dictionary = run.buy(i)
-				if r.get("ok", false):
-					Sound.play("buy")
-				_act(r)])
+			# Buying is the gold Buy button under the item (and Buy & Use beside an Upgrade).
 	if card == null or not is_instance_valid(card):
 		return
 	var tip := _tip_box(name, effect, badge, badge_col)
@@ -1082,6 +1115,8 @@ func _show_card_tip() -> void:
 	fx.add_child(tip)
 	tip.reset_size()
 	var r := card.get_global_rect()
+	if parts[0] == "shop" and card.get_parent() and card.get_parent().get_parent() is Control:
+		r = (card.get_parent().get_parent() as Control).get_global_rect()   # include the price tag above it
 	var below := r.position.y < 260
 	var vw := get_viewport_rect().size.x
 	tip.position = Vector2(clamp(r.get_center().x - tip.size.x / 2.0, SIDE_W + 20, vw - 20 - tip.size.x),
@@ -1931,6 +1966,7 @@ func _shop(main: VBoxContainer, entering: bool) -> void:
 	bcol.add_child(nx)
 	var rr := K.button("Reroll\n$%d" % run.shop["reroll_cost"], K.GREEN, 32, Vector2(190, 130))
 	rr.set_meta("sfx", "")
+	rr.disabled = run.money < run.shop["reroll_cost"]   # greyed when it cannot be paid
 	rr.pressed.connect(func():
 		var r: Dictionary = run.reroll()
 		if r.get("ok", false):
@@ -1943,10 +1979,10 @@ func _shop(main: VBoxContainer, entering: bool) -> void:
 	items.alignment = BoxContainer.ALIGNMENT_CENTER
 	for i in run.shop["items"].size():
 		var it: Dictionary = run.shop["items"][i]
-		var v := K.vbox(8)
+		var col := K.vbox(8)       # price, item, Buy: one column centred on the item
 		var price := K.label("$%d" % it["cost"], 32, K.GOLD)
 		price.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		v.add_child(K.center(K.box(price, K.PANEL, 2, 8)))
+		col.add_child(K.center(K.box(price, K.PANEL, 2, 8)))
 		var c: Token
 		if it["kind"] == "modifier":
 			c = _relic_token(it["id"], Game.run_entry("modifiers", it["id"]), Vector2(150, 170))
@@ -1958,8 +1994,48 @@ func _shop(main: VBoxContainer, entering: bool) -> void:
 			c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		c.tapped.connect(func(_c): _toggle_card("shop:%d" % i))
 		shop_nodes.append(c)
-		v.add_child(c)
-		v.add_child(K.spacer(0, 66))
+		col.add_child(K.center(c))
+		var late: Array = []   # buttons that pop in just after the item
+		if it["sold"]:
+			col.add_child(K.spacer(0, 58))
+		else:
+			# Buy sits under the item at all times, greyed when it cannot work (money, slots).
+			var buy := K.button("Buy", K.GOLD, 24, Vector2(150, 58))
+			buy.one_press = true
+			buy.set_meta("sfx", "")
+			var why: String = run.buy_blocker(i)
+			buy.disabled = why != ""
+			buy.tooltip_text = why
+			buy.pressed.connect(func():
+				var r: Dictionary = run.buy(i)
+				if r.get("ok", false):
+					Sound.play("buy")
+				_act(r))
+			col.add_child(K.center(buy))
+			late.append(buy)
+		var v := K.hbox(8)
+		v.alignment = BoxContainer.ALIGNMENT_CENTER
+		v.add_child(col)
+		if it["kind"] == "celestial" and not it["sold"]:
+			# Upgrades can be bought and used at once: no slot needed.
+			var bu := K.button("Buy\n& Use", K.RED, 20, Vector2(96, 96))
+			bu.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			bu.one_press = true
+			bu.set_meta("sfx", "")
+			bu.disabled = run.money < it["cost"]
+			bu.pressed.connect(func():
+				var r: Dictionary = run.buy_and_use(i)
+				if r.get("ok", false):
+					Sound.play("buy")
+					Sound.play("tool", 1.0, 0.7)
+					toast("%s levelled up" % _hand_name(r["levelled"].split(":")[0] + "s", r["levelled"].split(":")[1]))
+				_act(r))
+			v.add_child(bu)
+			late.append(bu)
+		if entering:
+			for b in late:
+				b.modulate.a = 0.0
+				b.create_tween().tween_property(b, "modulate:a", 1.0, 0.2).set_delay(0.43)
 		items.add_child(v)
 	h.add_child(items)
 	holder.add_child(p)

@@ -188,6 +188,7 @@ The same tiles as `3 + 4 + 5 = 12` would score Run + All Plus, with no Factor bo
 
 - **Blind reward:** Small $3, Big $4, Boss $5. +$1 per unused Play. **Interest** $1 per $5 held, capped at $5 (Theorems raise the cap).
 - **Shop:** 2 item slots (Modifiers, Planets, Moons, Tools; Anomalies with the right Bag or Theorem), 2 pack slots, 1 Theorem slot. Reroll starts at $5, +$1 per reroll, and resets each shop.
+- **Shop screen** (as built): the sidebar shows a swinging SHOP plaque over a floating "Improve your run!". The panel has Next Round (red, works once) and Reroll with its cost (green, greyed when it cannot be paid) beside the items. Each item has its price above it and a gold Buy button under it at all times, greyed when it cannot work (money, or no free slot; the reason shows on hover). An Upgrade also has a red Buy & Use button beside it that levels the hand at once and needs no slot. The buttons pop in 0.43 s after their item. Tapping an item shows its tooltip above the price. The Theorem slot and the two pack slots join the panel's lower row when Theorems and packs are built.
 - **Prices (initial):** each Modifier has its own base cost ($1–$20, taken from its reference counterpart); Planet/Moon/Tool $3; Anomaly $4; Theorem $10; packs $4/$6/$8. Finishes add $2–$5.
 - **Selling:** half cost, rounded down, minimum $1.
 - **Pool weights:** Modifier 20, Tool 4, Planet/Moon 4 (Moons half as often as Planets). Rarity: Common 70, Uncommon 25, Rare 5. Legendary only through Genius.

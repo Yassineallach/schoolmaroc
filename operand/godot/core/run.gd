@@ -711,6 +711,41 @@ func _roll_rarity() -> String:
 	return "rare" if roll > 0.95 else ("uncommon" if roll > 0.7 else "common")
 
 
+## Why item i cannot be bought right now, or "" when it can (the shop greys its Buy button).
+func buy_blocker(i: int) -> String:
+	if phase != "shop" or i < 0 or i >= shop["items"].size():
+		return "nothing to buy"
+	var it: Dictionary = shop["items"][i]
+	if it["sold"]:
+		return "sold out"
+	if money < it["cost"]:
+		return "not enough money"
+	if it["kind"] == "modifier" and modifiers.size() >= params["mod_slots"]:
+		return "no free Modifier slot"
+	if it["kind"] != "modifier" and consumables.size() >= params["consumable_slots"]:
+		return "no free consumable slot"
+	return ""
+
+
+## Buy an Upgrade and use it at once. It never takes a slot, so it works with the slots full.
+func buy_and_use(i: int) -> Dictionary:
+	if phase != "shop" or i < 0 or i >= shop["items"].size():
+		return _err("nothing to buy")
+	var it: Dictionary = shop["items"][i]
+	if it["kind"] != "celestial":
+		return _err("only Upgrades can be used straight away")
+	if it["sold"]:
+		return _err("sold out")
+	if money < it["cost"]:
+		return _err("not enough money")
+	money -= it["cost"]
+	it["sold"] = true
+	stats["purchased"] = stats.get("purchased", 0) + 1
+	var key := celestial_key(it["id"])
+	levels[key] = levels.get(key, 1) + 1
+	return {"ok": true, "levelled": key}
+
+
 func buy(i: int) -> Dictionary:
 	if phase != "shop" or i < 0 or i >= shop["items"].size():
 		return _err("nothing to buy")
