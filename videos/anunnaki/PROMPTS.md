@@ -142,3 +142,39 @@ Use ONLY the drawing style of the attached image: hand-drawn black ink sketch, b
 Draw: Babylon, about 600 BC. On the left, a rectangular Babylonian astronomical clay tablet standing upright, its face divided by ruled lines into columns full of small wedge-shaped cuneiform signs, one corner broken. On the right, Marduk's emblems as they are carved on Babylonian boundary stones: a tall spade with a triangular blade standing upright on a stepped pedestal, and lying at its foot the mushhushshu dragon: a slender scaly body, a long neck with a snake's head and a forked tongue, a horn on its head, lion's forelegs, eagle's talons for hind legs and a raised scorpion's tail. The upper right part of the picture, above the spade, left completely empty.
 Isolated on a plain white background.
 ```
+
+### Act 2 — direct colour prompts (one step)
+
+Attach the **coloured G01** to every prompt.
+
+**G08 — The assembly of the Anunnaki**
+```
+Use ONLY the drawing style of the attached image: hand-drawn ink sketch with bold uneven black contour lines and quick hatching strokes, coloured with flat, light, warm colours like a colouring book. No gradients, no heavy shading, no black areas, no red. No letters or numbers anywhere.
+
+Draw: Sumerian gods in assembly, as they appear on Mesopotamian cylinder seals, about 2300 BC: seven great gods and goddesses seated on low block-shaped stools in a wide half circle, seen from the front and slightly above. Each wears a tall horned crown made of several stacked pairs of horns, and a long robe of tiered woolly flounces; the gods have long squared beards, the goddesses long hair under the crown. The god in the centre holds up a small clay tablet in both hands while the others turn toward him and raise one hand, palm open, as if speaking. Calm, solemn faces with large eyes. Colours: robes in cream, ochre and pale blue; crowns gold; skin warm tan; the tablet beige clay. The upper third of the picture, above the gods, left completely empty and white: no sky, no stars, no sun.
+Isolated on a plain white background.
+```
+
+**G09 — The assyriologist**
+```
+Use ONLY the drawing style of the attached image: hand-drawn ink sketch with bold uneven black contour lines and quick hatching strokes, coloured with flat, light, warm colours like a colouring book. No gradients, no heavy shading, no black areas, no red. No letters or numbers anywhere.
+
+Draw: a present-day assyriologist, a woman of about fifty with glasses and her hair tied back, in a cardigan, sitting at a wooden desk in a museum study room. She leans over a small cuneiform clay tablet resting on a foam pad, holding a large magnifying glass over it with one hand, and copies the signs with a pencil into an open notebook beside it (the notebook shows only wavy lines, no readable writing). A desk lamp, a stack of thick books and two more tablets in a tray on the desk. Seen from the side, three-quarter view. Colours: a moss-green cardigan, grey-brown hair, a honey wooden desk, beige clay tablets, books in muted blue and ochre.
+Isolated on a plain white background.
+```
+
+**G10 — The seal VA 243**
+```
+Use ONLY the drawing style of the attached image: hand-drawn ink sketch with bold uneven black contour lines and quick hatching strokes, coloured with flat, light, warm colours like a colouring book. No gradients, no heavy shading, no black areas, no red. No letters or numbers anywhere.
+
+Draw: an Akkadian cylinder seal, about 2300 BC, and its impression. On the left, the small stone cylinder seal lying on its side, in grey-green stone. On the right, larger, a flat strip of beige clay with the scene the seal leaves when rolled, all in the same clay colour: a god with a horned crown and a flounced robe seated on a stool, facing a standing worshipper in a fringed robe who holds one hand raised; behind the worshipper a second standing figure; above the scene, between the figures, a small six-pointed star surrounded by a ring of eleven small round dots; in the upper corner, three short vertical columns of small wedge-shaped cuneiform signs. The clay edge slightly uneven, a few chips.
+Isolated on a plain white background.
+```
+
+**G11 — Nibiru: Marduk's star in Babylonian astronomy**
+```
+Use ONLY the drawing style of the attached image: hand-drawn ink sketch with bold uneven black contour lines and quick hatching strokes, coloured with flat, light, warm colours like a colouring book. No gradients, no heavy shading, no black areas, no red. No letters or numbers anywhere.
+
+Draw: Babylon, about 600 BC. On the left, a rectangular Babylonian astronomical clay tablet standing upright, in beige clay, its face divided by ruled lines into columns full of small wedge-shaped cuneiform signs, one corner broken. On the right, Marduk's emblems as they are carved on Babylonian boundary stones: a tall spade with a triangular blade standing upright on a stepped pedestal, in gold and sand-coloured stone, and lying at its foot the mushhushshu dragon in pale blue-green with gold details: a slender scaly body, a long neck with a snake's head and a forked tongue, a horn on its head, lion's forelegs, eagle's talons for hind legs and a raised scorpion's tail. The upper right part of the picture, above the spade, left completely empty and white: no sky, no stars.
+Isolated on a plain white background.
+```
