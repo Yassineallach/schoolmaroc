@@ -12,7 +12,15 @@ var run = null
 var profile := {"version": 1, "runs": 0, "wins": 0, "best_ante": 0, "best_line": 0}
 
 
+## Smallest desktop window: below this the text gets too small to read and taps too fine.
+const MIN_WINDOW := Vector2i(960, 540)
+
+
 func _ready() -> void:
+	# Desktop: the window opens maximized (project setting) and cannot shrink below MIN_WINDOW.
+	# Phones and tablets always run full screen, so this only applies to PC builds.
+	if OS.has_feature("pc") and DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_min_size(MIN_WINDOW)
 	catalog = JSON.parse_string(FileAccess.get_file_as_string("res://data/catalog.json"))
 	var p = _read(PROFILE_PATH)
 	if p is Dictionary:

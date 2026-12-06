@@ -253,6 +253,8 @@ Used throughout the catalog so translations are consistent:
 
 Godot 4.7.2 with the **Compatibility** renderer (OpenGL ES 3), the widest-supported option on Android. GDScript only, no C#, so Android export needs no .NET runtime.
 
+**Window and builds.** The design size is 1600 × 720 (landscape), stretched with `canvas_items` / `expand`, so any screen shape keeps the layout. Phones and tablets run full screen. On desktop the window opens maximized and cannot be made smaller than 960 × 540 (`autoload/game.gd`, MIN_WINDOW); the layout check passes from 960 × 540 up to a 7 : 1 strip. Release builds show no console window (Windows preset: console wrapper for debug exports only) and ignore developer messages (`dev_print`).
+
 ```
 operand/
   catalog/            content definitions (names, text, numbers): source of truth for docs and game data
