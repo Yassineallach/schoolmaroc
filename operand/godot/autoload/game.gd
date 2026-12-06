@@ -15,7 +15,7 @@ const SETTINGS_PATH := "user://settings.json"
 const META_PATH := "user://meta.json"
 const PROFILE_VERSION := 2
 ## Collection kinds whose items can be discovered.
-const DISCOVER_KINDS := ["modifiers", "celestials", "bosses", "bags", "patterns", "forms"]
+const DISCOVER_KINDS := ["modifiers", "celestials", "bosses", "bags", "patterns", "forms", "theorems", "packs"]
 
 var catalog: Dictionary
 var run = null
@@ -105,6 +105,12 @@ func _note_discoveries() -> void:
 			discover("patterns", str(k).trim_prefix("played_"))
 	for f in run.stats.get("forms_played", []):
 		discover("forms", f)
+	for t in run.theorems:
+		discover("theorems", t)
+	if not run.shop.get("theorem", {}).is_empty():
+		discover("theorems", run.shop["theorem"]["id"])
+	for pk in run.shop.get("packs", []):
+		discover("packs", pk["id"])
 
 
 func new_run(bag_id: String, seed := "") -> void:

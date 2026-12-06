@@ -233,38 +233,38 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 
 | # | Reference | Reference effect | OPERAND | Effect | Requires | Synergies | Status |
 |---|---|---|---|---|---|---|---|
-| 1 | Overstock | +1 card slot in shop | **Pigeonhole Principle** | +1 item slot in the shop. | — | — | designed ✓src |
-| 2 | Overstock Plus | +1 more shop slot | **Generalized Pigeonhole** | +1 more item slot in the shop. | Pigeonhole Principle | — | designed ✓src |
-| 3 | Clearance Sale | Everything 25% off | **Discount Rule** | All shop items 25% off. | — | — | designed ✓src |
-| 4 | Liquidation | Everything 50% off | **Halving Lemma** | All shop items 50% off. | Discount Rule | — | designed ✓src |
+| 1 | Overstock | +1 card slot in shop | **Pigeonhole Principle** | +1 item slot in the shop. | — | — | tested ✓src |
+| 2 | Overstock Plus | +1 more shop slot | **Generalized Pigeonhole** | +1 more item slot in the shop. | Pigeonhole Principle | — | tested ✓src |
+| 3 | Clearance Sale | Everything 25% off | **Discount Rule** | All shop items 25% off. | — | — | tested ✓src |
+| 4 | Liquidation | Everything 50% off | **Halving Lemma** | All shop items 50% off. | Discount Rule | — | tested ✓src |
 | 5 | Hone | Editions appear 2× more often | **Refinement** | Finishes appear 2× more often. | — | — | designed ✓src |
 | 6 | Glow Up | Editions appear 4× more often | **Fine Structure** | Finishes appear 4× more often. | Refinement | — | designed ✓src |
-| 7 | Reroll Surplus | Rerolls cost $2 less | **Base Case Reroll** | Rerolls cost $2 less. | — | — | designed ✓src |
-| 8 | Reroll Glut | Rerolls cost $2 less again | **Inductive Reroll** | Rerolls cost a further $2 less. | Base Case Reroll | — | designed ✓src |
-| 9 | Crystal Ball | +1 consumable slot | **Extra Memory** | +1 consumable slot. | — | — | designed ✓src |
+| 7 | Reroll Surplus | Rerolls cost $2 less | **Base Case Reroll** | Rerolls cost $2 less. | — | — | tested ✓src |
+| 8 | Reroll Glut | Rerolls cost $2 less again | **Inductive Reroll** | Rerolls cost a further $2 less. | Base Case Reroll | — | tested ✓src |
+| 9 | Crystal Ball | +1 consumable slot | **Extra Memory** | +1 consumable slot. | — | — | tested ✓src |
 | 10 | Omen Globe | Spectral cards may appear in Arcana packs | **Anomaly Detector** | Anomalies can appear in Toolkit packs. | Extra Memory | — | designed ✓src |
-| 11 | Telescope | Celestial packs always contain the planet of your most played hand | **Parallax** | Orbit packs always include the Upgrade for your most played Pattern. | — | — | designed ✓src |
+| 11 | Telescope | Celestial packs always contain the planet of your most played hand | **Parallax** | Orbit packs always include the Upgrade for your most played Pattern. | — | — | tested ✓src |
 | 12 | Observatory | Held planets give ×1.5 Mult for their hand | **Celestial Mechanics** | Each unused Upgrade you keep gives ×1.5 Mult to lines of its Pattern or Form. | Parallax | — | designed ✓src |
-| 13 | Grabber | +1 hand per round | **Induction Step** | +1 Play per round. | — | — | designed ✓src |
-| 14 | Nacho Tong | +1 more hand per round | **Strong Induction** | +1 more Play per round. | Induction Step | — | designed ✓src |
-| 15 | Wasteful | +1 discard per round | **Scrap Paper** | +1 Rewrite per round. | — | — | designed ✓src |
-| 16 | Recyclomancy | +1 more discard per round | **Recycling Lemma** | +1 more Rewrite per round. | Scrap Paper | — | designed ✓src |
+| 13 | Grabber | +1 hand per round | **Induction Step** | +1 Play per round. | — | — | tested ✓src |
+| 14 | Nacho Tong | +1 more hand per round | **Strong Induction** | +1 more Play per round. | Induction Step | — | tested ✓src |
+| 15 | Wasteful | +1 discard per round | **Scrap Paper** | +1 Rewrite per round. | — | — | tested ✓src |
+| 16 | Recyclomancy | +1 more discard per round | **Recycling Lemma** | +1 more Rewrite per round. | Scrap Paper | — | tested ✓src |
 | 17 | Tarot Merchant | Tarots appear 2× more in shop | **Tool Supply** | Tools appear 2× more often in the shop. | — | — | designed ✓src |
 | 18 | Tarot Tycoon | Tarots appear 4× more in shop | **Tool Monopoly** | Tools appear 4× more often. | Tool Supply | — | designed ✓src |
-| 19 | Planet Merchant | Planets appear 2× more | **Star Catalog** | Planets and Moons appear 2× more often. | — | — | designed ✓src |
-| 20 | Planet Tycoon | Planets appear 4× more | **Sky Survey** | Planets and Moons appear 4× more often. | Star Catalog | — | designed ✓src |
-| 21 | Seed Money | Interest cap raised to $10 | **Interest Bound** | Interest cap raised to $10. | — | — | designed ✓src |
-| 22 | Money Tree | Interest cap raised to $20 | **Unbounded Growth** | Interest cap raised to $20. | Interest Bound | — | designed ✓src |
-| 23 | Blank | Does nothing | **Empty Set** | Does nothing (unlocks Power Set after 10 redeemed). | — | — | designed ✓src |
-| 24 | Antimatter | +1 Joker slot | **Power Set** | +1 Relic slot. | Empty Set | — | designed ✓src |
+| 19 | Planet Merchant | Planets appear 2× more | **Star Catalog** | Planets and Moons appear 2× more often. | — | — | tested ✓src |
+| 20 | Planet Tycoon | Planets appear 4× more | **Sky Survey** | Planets and Moons appear 4× more often. | Star Catalog | — | tested ✓src |
+| 21 | Seed Money | Interest cap raised to $10 | **Interest Bound** | Interest cap raised to $10. | — | — | tested ✓src |
+| 22 | Money Tree | Interest cap raised to $20 | **Unbounded Growth** | Interest cap raised to $20. | Interest Bound | — | tested ✓src |
+| 23 | Blank | Does nothing | **Empty Set** | Does nothing (unlocks Power Set after 10 redeemed). | — | — | tested ✓src |
+| 24 | Antimatter | +1 Joker slot | **Power Set** | +1 Relic slot. | Empty Set | — | tested ✓src |
 | 25 | Magic Trick | Playing cards can be bought in shop | **Tile Market** | Tiles can appear in the shop. | — | — | designed ✓src |
 | 26 | Illusion | Shop playing cards may have enhancements, editions, seals | **Coated Market** | Shop cells may carry Coatings, Finishes and Marks. | Tile Market | — | designed ✓src |
-| 27 | Hieroglyph | −1 Ante, −1 hand per round | **Regression** | −1 Ante, −1 Play per round. | — | — | designed ✓src |
-| 28 | Petroglyph | −1 Ante, −1 discard per round | **Deep Regression** | −1 Ante, −1 Rewrite per round. | Regression | — | designed ✓src |
-| 29 | Director's Cut | Reroll Boss once per Ante for $10 | **Counterproof** | Reroll the Boss once per Ante for $10. | — | — | designed ✓src |
-| 30 | Retcon | Unlimited Boss rerolls for $10 | **Reformulation** | Unlimited Boss rerolls, $10 each. | Counterproof | — | designed ✓src |
-| 31 | Paint Brush | +1 hand size | **Working Memory** | +1 special cell in every grid. | — | — | designed ✓src |
-| 32 | Palette | +1 more hand size | **Extended Memory** | +1 more special cell in every grid. | Working Memory | — | designed ✓src |
+| 27 | Hieroglyph | −1 Ante, −1 hand per round | **Regression** | −1 Ante, −1 Play per round. | — | — | tested ✓src |
+| 28 | Petroglyph | −1 Ante, −1 discard per round | **Deep Regression** | −1 Ante, −1 Rewrite per round. | Regression | — | tested ✓src |
+| 29 | Director's Cut | Reroll Boss once per Ante for $10 | **Counterproof** | Reroll the Boss once per Ante for $10. | — | — | tested ✓src |
+| 30 | Retcon | Unlimited Boss rerolls for $10 | **Reformulation** | Unlimited Boss rerolls, $10 each. | Counterproof | — | tested ✓src |
+| 31 | Paint Brush | +1 hand size | **Working Memory** | +1 special cell in every grid. | — | — | tested ✓src |
+| 32 | Palette | +1 more hand size | **Extended Memory** | +1 more special cell in every grid. | Working Memory | — | tested ✓src |
 | 33 | *original* | — | **Brackets** | Each line may use one pair of parentheses. | — | — | designed |
 | 34 | *original* | — | **Nested Brackets** | Unlimited parentheses. | Brackets | — | designed |
 | 35 | *original* | — | **Estimation** | A line within ±1 of its target is accepted at ×0.75 score. | — | — | designed |
@@ -463,10 +463,10 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | # | Reference | Reference effect | OPERAND | Effect | Notes | Synergies | Status |
 |---|---|---|---|---|---|---|---|
 | 1 | Arcana Pack | Choose Tarots (normal 1 of 3, jumbo 1 of 5, mega 2 of 5) | **Toolkit Pack** | Choose Tools; used immediately on the grid. Normal / Jumbo / Mega. |  | — | designed ✓src |
-| 2 | Celestial Pack | Choose Planets | **Orbit Pack** | Choose Upgrades (Planets and Moons). Normal / Jumbo / Mega. |  | — | designed ✓src |
+| 2 | Celestial Pack | Choose Planets | **Orbit Pack** | Choose Upgrades (Planets and Moons). Normal / Jumbo / Mega. |  | — | tested ✓src |
 | 3 | Spectral Pack | Choose Spectrals | **Anomaly Pack** | Choose Anomalies. Normal / Jumbo / Mega. |  | — | designed ✓src |
 | 4 | Standard Pack | Choose playing cards to add to deck | **Cell Pack** | Choose special properties for cells of your next grids. Normal / Jumbo / Mega. |  | — | designed ✓src |
-| 5 | Buffoon Pack | Choose Jokers | **Relic Pack** | Choose Relics. Normal / Jumbo / Mega. |  | — | designed ✓src |
+| 5 | Buffoon Pack | Choose Jokers | **Relic Pack** | Choose Relics. Normal / Jumbo / Mega. |  | — | tested ✓src |
 
 ## Trials (Challenges: fixed-rule runs)
 

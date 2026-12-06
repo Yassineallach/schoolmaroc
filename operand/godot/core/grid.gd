@@ -248,8 +248,12 @@ func _lines_through(c: Vector2i) -> Array:
 ## 1 special cell on Ante 1, one more every 2 Antes, at most 4. Stream "special".
 func _place_specials(rng, ante: int) -> void:
 	specials.clear()
-	var cells := white_cells()
-	var count: int = min(1 + (ante - 1) / 2, 4)
+	add_specials(rng, min(1 + (ante - 1) / 2, 4))
+
+
+## Adds `count` more special cells on empty white cells (Working / Extended Memory).
+func add_specials(rng, count: int) -> void:
+	var cells := white_cells().filter(func(c): return not specials.has(c))
 	var total := 0
 	for sw in SPECIAL_WEIGHTS:
 		total += sw[1]

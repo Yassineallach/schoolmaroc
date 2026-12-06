@@ -79,6 +79,8 @@ var cell_nodes := {}            # Vector2i → Control
 var mod_nodes: Array = []       # Token per Relic
 var cons_nodes: Array = []
 var shop_nodes: Array = []
+var pack_nodes: Array = []       # Pack tokens in the shop
+var theorem_node: Control = null # the Ante's Theorem in the shop
 var hand_title: Label
 var chips_lbl: Label
 var mult_lbl: Label
@@ -231,6 +233,8 @@ func refresh() -> void:
 	mod_nodes = []
 	cons_nodes = []
 	shop_nodes = []
+	pack_nodes = []
+	theorem_node = null
 	var run = Game.run
 	_update_background()
 	_update_audio()
@@ -1108,6 +1112,27 @@ func _show_card_tip() -> void:
 			badge = e.get("rarity", "").capitalize() if kind == "modifiers" else e.get("kind", "")
 			badge_col = K.rarity_color(e.get("rarity", "")) if kind == "modifiers" else K.BLUE
 			# Buying is the gold Buy button under the item (and Buy & Use beside an Upgrade).
+		"thm":
+			var t: Dictionary = run.shop.get("theorem", {})
+			if t.is_empty() or theorem_node == null:
+				return
+			var e: Dictionary = Game.run_entry("theorems", t["id"])
+			card = theorem_node
+			name = e.get("name", "")
+			effect = e.get("effect", "")
+			var req: String = e.get("requires", "—")
+			badge = "Theorem" if req in ["—", ""] else "Needs " + req
+			badge_col = K.PURPLE
+		"pack":
+			if i >= pack_nodes.size():
+				return
+			var pk: Dictionary = run.shop["packs"][i]
+			var spec: Array = Run.PACK_SIZES[pk["id"]][pk["size"]]
+			card = pack_nodes[i]
+			name = "%s · %s" % [Game.run_entry("packs", pk["id"]).get("name", ""), str(pk["size"]).capitalize()]
+			effect = "Choose %d of %d %s." % [spec[1], spec[0], "Upgrades (used at once)" if pk["id"] == "orbit_p" else "Relics"]
+			badge = "Pack"
+			badge_col = PACK_COLOUR.get(pk["id"], K.PURPLE)
 	if card == null or not is_instance_valid(card):
 		return
 	var tip := _tip_box(name, effect, badge, badge_col)
@@ -1115,12 +1140,27 @@ func _show_card_tip() -> void:
 	fx.add_child(tip)
 	tip.reset_size()
 	var r := card.get_global_rect()
-	if parts[0] == "shop" and card.get_parent() and card.get_parent().get_parent() is Control:
+	if parts[0] in ["shop", "thm", "pack"] and card.get_parent() and card.get_parent().get_parent() is Control:
 		r = (card.get_parent().get_parent() as Control).get_global_rect()   # include the price tag above it
 	var below := r.position.y < 260
 	var vw := get_viewport_rect().size.x
 	tip.position = Vector2(clamp(r.get_center().x - tip.size.x / 2.0, SIDE_W + 20, vw - 20 - tip.size.x),
 		r.end.y + 10 if below else r.position.y - tip.size.y - 28)
+	if parts[0] == "shop":
+		# Top row: above the item, over the Relics row (the tip is only there while selected).
+		tip.position.y = maxf(10.0, r.position.y - tip.size.y - 10.0)
+	elif parts[0] in ["thm", "pack"]:
+		# Lower row: the Theorem's tip to the left of its box, a Pack's to the right of the Pack
+		# box, so neither covers the other items (and back inside the screen if needed).
+		var group: Control = card
+		for k in 4:   # token → centre → column → row → its box
+			if group.get_parent() is Control:
+				group = group.get_parent()
+		var gr := group.get_global_rect()
+		var x := gr.position.x - 12 - tip.size.x if parts[0] == "thm" else gr.end.x + 12
+		x = clampf(x, SIDE_W + 20, vw - 10 - tip.size.x)
+		var vh := get_viewport_rect().size.y
+		tip.position = Vector2(x, clampf(r.get_center().y - tip.size.y / 2.0, 10.0, vh - 10.0 - tip.size.y))
 	tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var bx := r.end.x + 6
 	for k in buttons.size():
@@ -1191,6 +1231,20 @@ func _blind_select(main: VBoxContainer, entering: bool) -> void:
 		var e := K.para(effect, 18)
 		e.custom_minimum_size = Vector2(0, 46)
 		inner.add_child(e)
+		if b == 2 and b >= run.blind and int(run.params.get("boss_rerolls", 0)) != 0:
+			# Counterproof / Reformulation: a different Boss for $10, before it is played.
+			var rb := K.button("Reroll Boss $%d" % Run.BOSS_REROLL_COST, K.PURPLE, 20, Vector2(0, 48))
+			var why: String = run.can_reroll_boss()
+			rb.disabled = why != ""
+			rb.tooltip_text = why
+			rb.set_meta("sfx", "")
+			rb.pressed.connect(func():
+				var r: Dictionary = run.reroll_boss()
+				if r.get("ok", false):
+					Sound.play("boss", 1.1, 0.7)
+					toast("New Boss: %s" % Game.run_entry("bosses", run.boss_id).get("name", ""))
+				_act(r))
+			inner.add_child(rb)
 		var req := K.vbox(0)
 		req.add_child(K.center(K.label("Score at least", 18)))
 		req.add_child(K.center(K.label(K.num(run.requirement_for(run.ante, b)), 40, K.RED)))
@@ -1957,14 +2011,16 @@ func _shop(main: VBoxContainer, entering: bool) -> void:
 	holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	holder.alignment = BoxContainer.ALIGNMENT_END
 	var p := K.panel(K.PANEL_DARK, 12)
-	var h := K.hbox(16)
-	p.add_child(h)
+	var rows := K.vbox(10)
+	p.add_child(rows)
+	# Top row: Next Round and Reroll beside the items for sale.
+	var top := K.hbox(16)
 	var bcol := K.vbox(10)
-	var nx := K.button("Next\nRound", K.RED, 32, Vector2(190, 160))
+	var nx := K.button("Next\nRound", K.RED, 30, Vector2(170, 126))
 	nx.one_press = true
 	nx.pressed.connect(func(): _act(run.leave_shop()))
 	bcol.add_child(nx)
-	var rr := K.button("Reroll\n$%d" % run.shop["reroll_cost"], K.GREEN, 32, Vector2(190, 130))
+	var rr := K.button("Reroll\n$%d" % run.shop["reroll_cost"], K.GREEN, 30, Vector2(170, 112))
 	rr.set_meta("sfx", "")
 	rr.disabled = run.money < run.shop["reroll_cost"]   # greyed when it cannot be paid
 	rr.pressed.connect(func():
@@ -1973,75 +2029,252 @@ func _shop(main: VBoxContainer, entering: bool) -> void:
 			Sound.play("reroll")
 		_act(r))
 	bcol.add_child(rr)
-	h.add_child(bcol)
-	var items := K.hbox(30)
+	top.add_child(bcol)
+	var items := K.hbox(22)
 	items.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	items.alignment = BoxContainer.ALIGNMENT_CENTER
 	for i in run.shop["items"].size():
-		var it: Dictionary = run.shop["items"][i]
-		var col := K.vbox(8)       # price, item, Buy: one column centred on the item
-		var price := K.label("$%d" % it["cost"], 32, K.GOLD)
-		price.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		col.add_child(K.center(K.box(price, K.PANEL, 2, 8)))
-		var c: Token
-		if it["kind"] == "modifier":
-			c = _relic_token(it["id"], Game.run_entry("modifiers", it["id"]), Vector2(150, 170))
-		else:
-			c = _upgrade_token(it["id"], Vector2(150, 170))
-		c.selected = sel_card == "shop:%d" % i
-		c.dimmed = it["sold"]
-		if it["sold"]:
-			c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		c.tapped.connect(func(_c): _toggle_card("shop:%d" % i))
-		shop_nodes.append(c)
-		col.add_child(K.center(c))
-		var late: Array = []   # buttons that pop in just after the item
-		if it["sold"]:
-			col.add_child(K.spacer(0, 58))
-		else:
-			# Buy sits under the item at all times, greyed when it cannot work (money, slots).
-			var buy := K.button("Buy", K.GOLD, 24, Vector2(150, 58))
-			buy.one_press = true
-			buy.set_meta("sfx", "")
-			var why: String = run.buy_blocker(i)
-			buy.disabled = why != ""
-			buy.tooltip_text = why
-			buy.pressed.connect(func():
-				var r: Dictionary = run.buy(i)
-				if r.get("ok", false):
-					Sound.play("buy")
-				_act(r))
-			col.add_child(K.center(buy))
-			late.append(buy)
-		var v := K.hbox(8)
-		v.alignment = BoxContainer.ALIGNMENT_CENTER
-		v.add_child(col)
-		if it["kind"] == "celestial" and not it["sold"]:
-			# Upgrades can be bought and used at once: no slot needed.
-			var bu := K.button("Buy\n& Use", K.RED, 20, Vector2(96, 96))
-			bu.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			bu.one_press = true
-			bu.set_meta("sfx", "")
-			bu.disabled = run.money < it["cost"]
-			bu.pressed.connect(func():
-				var r: Dictionary = run.buy_and_use(i)
-				if r.get("ok", false):
-					Sound.play("buy")
-					Sound.play("tool", 1.0, 0.7)
-					toast("%s levelled up" % _hand_name(r["levelled"].split(":")[0] + "s", r["levelled"].split(":")[1]))
-				_act(r))
-			v.add_child(bu)
-			late.append(bu)
-		if entering:
-			for b in late:
-				b.modulate.a = 0.0
-				b.create_tween().tween_property(b, "modulate:a", 1.0, 0.2).set_delay(0.43)
-		items.add_child(v)
-	h.add_child(items)
+		items.add_child(_shop_item(i, entering))
+	var ibox := K.box(items, Color(0, 0, 0, 0.22), 8, 12)
+	ibox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(ibox)
+	rows.add_child(top)
+	# Lower row: this Ante's Theorem, then the two Packs.
+	var low := K.hbox(16)
+	low.alignment = BoxContainer.ALIGNMENT_CENTER
+	low.add_child(_shop_theorem(entering))
+	var packs := K.hbox(22)
+	for i in run.shop.get("packs", []).size():
+		packs.add_child(_shop_pack(i, entering))
+	if run.shop.get("packs", []).is_empty():
+		packs.add_child(K.label("No Packs here", 20, K.GREY))
+	low.add_child(K.box(packs, Color(0, 0, 0, 0.22), 8, 12))
+	rows.add_child(low)
 	holder.add_child(p)
 	main.add_child(holder)
 	if entering:
 		_rise(p, 0.0, 700, "fan")
+	if not run.pack_open.is_empty() and overlay == null:
+		_open_pack_screen.call_deferred()
+
+
+## Price above, token, a button under it (and an optional button beside it).
+func _shop_column(price: int, token: Control, under: Control, beside: Control = null) -> Control:
+	var col := K.vbox(6)
+	var pl := K.label("$%d" % price, 28, K.GOLD)
+	pl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(K.center(K.box(pl, K.PANEL, 2, 8)))
+	col.add_child(K.center(token))
+	col.add_child(K.center(under) if under else K.spacer(0, 50))
+	if beside == null:
+		return col
+	var h := K.hbox(8)
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_child(col)
+	h.add_child(beside)
+	return h
+
+
+## Buttons that pop in just after their item when the shop opens.
+func _pop_late(b: Control, entering: bool) -> void:
+	if entering and b:
+		b.modulate.a = 0.0
+		b.create_tween().tween_property(b, "modulate:a", 1.0, 0.2).set_delay(0.43)
+
+
+func _shop_item(i: int, entering: bool) -> Control:
+	var run = Game.run
+	var it: Dictionary = run.shop["items"][i]
+	var size := Vector2(120, 136)
+	var c: Token
+	if it["kind"] == "modifier":
+		c = _relic_token(it["id"], Game.run_entry("modifiers", it["id"]), size)
+	else:
+		c = _upgrade_token(it["id"], size)
+	c.selected = sel_card == "shop:%d" % i
+	c.dimmed = it["sold"]
+	if it["sold"]:
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.tapped.connect(func(_c): _toggle_card("shop:%d" % i))
+	shop_nodes.append(c)
+	var buy: Button = null
+	if not it["sold"]:
+		# Buy sits under the item at all times, greyed when it cannot work (money, slots).
+		buy = K.button("Buy", K.GOLD, 22, Vector2(130, 50))
+		buy.one_press = true
+		buy.set_meta("sfx", "")
+		var why: String = run.buy_blocker(i)
+		buy.disabled = why != ""
+		buy.tooltip_text = why
+		buy.pressed.connect(func():
+			var r: Dictionary = run.buy(i)
+			if r.get("ok", false):
+				Sound.play("buy")
+			_act(r))
+		_pop_late(buy, entering)
+	var bu: Button = null
+	if it["kind"] == "celestial" and not it["sold"]:
+		# Upgrades can be bought and used at once: no slot needed.
+		bu = K.button("Buy\n& Use", K.RED, 18, Vector2(80, 84))
+		bu.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		bu.one_press = true
+		bu.set_meta("sfx", "")
+		bu.disabled = run.money < it["cost"]
+		bu.pressed.connect(func():
+			var r: Dictionary = run.buy_and_use(i)
+			if r.get("ok", false):
+				Sound.play("buy")
+				Sound.play("tool", 1.0, 0.7)
+				toast("%s levelled up" % _level_name(r["levelled"]))
+			_act(r))
+		_pop_late(bu, entering)
+	return _shop_column(it["cost"], c, buy, bu)
+
+
+func _level_name(key: String) -> String:
+	var parts := key.split(":")
+	return _hand_name(parts[0] + "s", parts[1])
+
+
+## This Ante's Theorem: one per Ante, it stays until redeemed.
+func _shop_theorem(entering: bool) -> Control:
+	var run = Game.run
+	var box := K.hbox(10)
+	var lab := K.label("Ante %d\nTheorem" % run.ante, 18, K.GREY)
+	lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lab.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	box.add_child(lab)
+	var t: Dictionary = run.shop.get("theorem", {})
+	if t.is_empty():
+		box.add_child(K.label("Every Theorem\nfound", 20, K.GREY))
+		return K.box(box, Color(0, 0, 0, 0.35), 8, 12)
+	var e: Dictionary = Game.run_entry("theorems", t["id"])
+	var tok := Token.new()
+	tok.kind = "theorem"
+	tok.title = e.get("name", t["id"])
+	tok.glyph = _initials(tok.title)
+	tok.custom_minimum_size = Vector2(104, 124)
+	tok.float_motion = true
+	tok.dimmed = t["sold"]
+	tok.selected = sel_card == "thm:0"
+	if t["sold"]:
+		tok.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tok.tapped.connect(func(_c): _toggle_card("thm:0"))
+	theorem_node = tok
+	var btn: Button = null
+	if not t["sold"]:
+		btn = K.button("Redeem", K.GREEN, 20, Vector2(120, 50))
+		btn.one_press = true
+		btn.set_meta("sfx", "")
+		btn.disabled = run.money < t["cost"]
+		btn.pressed.connect(func():
+			var r: Dictionary = run.redeem_theorem()
+			if r.get("ok", false):
+				Sound.play("buy")
+				Sound.play("sparkle", 1.0, 0.6)
+				toast("%s redeemed" % e.get("name", ""))
+			_act(r))
+		_pop_late(btn, entering)
+	box.add_child(_shop_column(t["cost"], tok, btn))
+	return K.box(box, Color(0, 0, 0, 0.35), 8, 12)
+
+
+const PACK_COLOUR := {"orbit_p": Color("2f6fd0"), "modifier_p": Color("c2443c")}
+
+
+func _pack_token(id: String, size_word: String, size: Vector2) -> Token:
+	var tok := Token.new()
+	tok.kind = "pack"
+	tok.title = Game.run_entry("packs", id).get("name", id)
+	tok.glyph = "hex" if id == "modifier_p" else "orb"
+	tok.accent = PACK_COLOUR.get(id, K.PURPLE)
+	tok.tile = {"size": size_word}
+	tok.custom_minimum_size = size
+	tok.float_motion = true
+	return tok
+
+
+func _shop_pack(i: int, entering: bool) -> Control:
+	var run = Game.run
+	var pk: Dictionary = run.shop["packs"][i]
+	var tok := _pack_token(pk["id"], pk["size"], Vector2(104, 124))
+	tok.dimmed = pk["sold"]
+	tok.selected = sel_card == "pack:%d" % i
+	if pk["sold"]:
+		tok.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tok.tapped.connect(func(_c): _toggle_card("pack:%d" % i))
+	pack_nodes.append(tok)
+	var btn: Button = null
+	if not pk["sold"]:
+		btn = K.button("Open", K.GREEN, 20, Vector2(120, 50))
+		btn.one_press = true
+		btn.set_meta("sfx", "")
+		btn.disabled = run.money < pk["cost"]
+		btn.pressed.connect(func():
+			var r: Dictionary = run.open_pack(i)
+			if r.get("ok", false):
+				Sound.play("buy")
+				Sound.play("fan", 1.0, 0.8)
+			_act(r))
+		_pop_late(btn, entering)
+	return _shop_column(pk["cost"], tok, btn)
+
+
+## An opened Pack: its choices side by side, each with Take; Skip leaves the rest.
+func _open_pack_screen() -> void:
+	var run = Game.run
+	if run == null or run.pack_open.is_empty():
+		return
+	var po: Dictionary = run.pack_open
+	var pname: String = Game.run_entry("packs", po["id"]).get("name", po["id"])
+	var v := _overlay_box("%s · %s" % [pname, str(po["size"]).capitalize()], 1200, [], 0, Callable(), false)
+	v.add_child(K.center(K.label("Choose %d" % po["picks_left"], 24, K.GOLD)))
+	var row := K.hbox(18)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	var orbit: bool = po["id"] == "orbit_p"
+	for j in po["choices"].size():
+		var id: String = po["choices"][j]
+		var kind := "celestials" if orbit else "modifiers"
+		var e: Dictionary = Game.run_entry(kind, id)
+		var col := K.vbox(6)
+		col.custom_minimum_size = Vector2(200, 0)
+		var tok: Token = _upgrade_token(id, Vector2(120, 136)) if orbit else _relic_token(id, e, Vector2(120, 136))
+		var taken: bool = po["taken"].has(j)
+		tok.dimmed = taken
+		col.add_child(K.center(tok))
+		var eff := K.rich(K.effect_bbcode(e.get("effect", "")), 17, true, 200)
+		col.add_child(eff)
+		var take := K.button("Taken" if taken else "Take", K.GREEN, 22, Vector2(140, 52))
+		take.one_press = true
+		take.set_meta("sfx", "")
+		var no_slot: bool = not orbit and run.modifiers.size() >= run.params["mod_slots"]
+		take.disabled = taken or no_slot
+		if no_slot and not taken:
+			take.tooltip_text = "no free Relic slot"
+		take.pressed.connect(func():
+			var r: Dictionary = run.pick_from_pack(j)
+			if r.get("ok", false):
+				if orbit:
+					Sound.play("tool", 1.0, 0.8)
+					toast("%s levelled up" % _level_name(r["levelled"]))
+				else:
+					Sound.play("card", 1.0, 0.9)
+			else:
+				Sound.play("refuse")
+				toast(r.get("error", ""))
+			_close_overlay(false)
+			Game.save()
+			refresh())
+		col.add_child(K.center(take))
+		row.add_child(col)
+	v.add_child(row)
+	var skip := K.button("Skip", K.ORANGE, 24, Vector2(0, 56))
+	skip.pressed.connect(func():
+		run.skip_pack()
+		_close_overlay(false)
+		Game.save()
+		refresh())
+	v.add_child(skip)
 
 
 # ── End of run ──────────────────────────────────────────────────────────────────
@@ -2365,6 +2598,9 @@ func _open_run_info() -> void:
 	var v := _overlay_box("", 1300, ["Combinations", "Challenges"], _info_tab, func(i):
 		_info_tab = i
 		_open_run_info())
+	if not run.theorems.is_empty():
+		var names: Array = run.theorems.map(func(id): return Game.run_entry("theorems", id).get("name", id))
+		v.add_child(K.box(K.para("Theorems: " + ", ".join(names), 17, K.WHITE), K.PURPLE.darkened(0.55), 6, 10))
 	if run.trial_id != "":
 		var te: Dictionary = Game.run_entry("challenges", run.trial_id)
 		v.add_child(K.box(K.para("Trial: %s. %s" % [te.get("name", ""), te.get("effect", "")], 17, K.WHITE), K.PURPLE.darkened(0.45), 6, 10))

@@ -31,6 +31,7 @@ func _init() -> void:
 	test_run(catalog)
 	test_trials(catalog)
 	test_save_store()
+	test_theorems_packs(catalog)
 	test_kakuro(catalog)
 	test_ante_grid(catalog)
 	test_bosses_and_bags(catalog)
@@ -45,9 +46,9 @@ func _initialize() -> void:
 func _finish() -> void:
 	test_sound()
 	test_mascot()
-	if suites_done != 13:
+	if suites_done != 14:
 		failures += 1
-		printerr("FAIL: only %d of 13 suites ran to the end (script error above)" % suites_done)
+		printerr("FAIL: only %d of 14 suites ran to the end (script error above)" % suites_done)
 	print("%d checks, %d failures" % [checks, failures])
 	if failures == 0:
 		var f := FileAccess.open("res://tests/tested.json", FileAccess.WRITE)
@@ -782,6 +783,158 @@ func test_save_store() -> void:
 	for p in [a, b, c, a + ".bak", b + ".bak", c + ".bak"]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(p)
+	suites_done += 1
+
+
+## Theorems (vouchers) and Packs (boosters) in the shop.
+func test_theorems_packs(catalog: Dictionary) -> void:
+	var ids: Array = catalog["theorems"].map(func(t): return t["id"])
+	is_true(Run.THEOREMS_READY.all(func(id): return ids.has(id)), "theorems: every ready Theorem is in the catalog")
+	var shop_run := func(seed: String):
+		var x = Run.new_run(catalog, seed)
+		x.phase = "cash_out"
+		x.last_cash_out = {"rows": [], "total": 0}
+		x.money = 200
+		x.cash_out()
+		return x
+	var r = shop_run.call("TH1")
+	is_true(not r.shop["theorem"].is_empty() and Run.THEOREMS_READY.has(r.shop["theorem"]["id"]), "theorems: the shop offers one ready Theorem")
+	eq(r.shop["packs"].size(), 2, "packs: the shop offers two Packs")
+	is_true(r.shop["packs"].all(func(p): return Run.PACKS_READY.has(p["id"])), "packs: only ready Pack kinds")
+	# Requirements: the upgrade needs its base Theorem first
+	eq([r.theorem_available("pigeonhole_2"), r.theorem_available("pigeonhole")], [false, true], "theorems: Generalized Pigeonhole needs Pigeonhole first")
+	# One per Ante: rerolls keep it; after buying it stays sold until the next Ante
+	var first: String = r.shop["theorem"]["id"]
+	r.reroll()
+	eq(r.shop["theorem"]["id"], first, "theorems: a reroll keeps the Theorem")
+	r.redeem_theorem()
+	eq([r.theorems, r.shop["theorem"]["sold"]], [[first], true], "theorems: redeeming adds it")
+	eq(r.redeem_theorem()["ok"], false, "theorems: one Theorem per Ante")
+	# Each effect
+	var fx := {
+		"pigeonhole": func(x): return x.params["shop_slots"] == 3 and x.shop["items"].size() == 3,
+		"discount": func(x): return absf(x.params["price_mult"] - 0.75) < 0.001 and x.shop["packs"].all(func(p): return p["cost"] == x.price(p["base_cost"])),
+		"recursion_base": func(x): return x.params["reroll_base"] == 3,
+		"extra_memory": func(x): return x.params["consumable_slots"] == 3,
+		"induction_step": func(x): return x.params["plays"] == 5,
+		"scrap_paper": func(x): return x.params["rewrites"] == 5,
+		"star_catalog": func(x): return x.params["celestial_weight"] == 2,
+		"interest_bound": func(x): return x.params["interest_cap"] == 50,
+		"power_set": func(x): return x.params["mod_slots"] == 6,
+		"working_memory": func(x): return x.params["extra_specials"] == 1,
+		"counterproof": func(x): return x.params["boss_rerolls"] == 1,
+		"reformulation": func(x): return x.params["boss_rerolls"] == -1,
+		"parallax": func(x): return x.params["parallax"] == true,
+		"pigeonhole_2": func(x): return x.params["shop_slots"] == 3 and x.shop["items"].size() == 3,
+		"halving": func(x): return absf(x.params["price_mult"] - 0.5) < 0.001,
+		"recursive_step": func(x): return x.params["reroll_base"] == 3,
+		"strong_induction": func(x): return x.params["plays"] == 5,
+		"recycling": func(x): return x.params["rewrites"] == 5,
+		"sky_survey": func(x): return x.params["celestial_weight"] == 4,
+		"unbounded_growth": func(x): return x.params["interest_cap"] == 100,
+		"empty_set": func(x): return x.theorems == ["empty_set"] and x.params["shop_slots"] == 2 and x.params["mod_slots"] == 5 and x.params["plays"] == 4,
+		"extended_memory": func(x): return x.params["extra_specials"] == 1,
+	}
+	for id in fx:
+		var x = shop_run.call("TF_" + id)
+		x.shop["theorem"] = {"id": id, "base_cost": 10, "cost": 10, "sold": false}
+		x.redeem_theorem()
+		is_true(fx[id].call(x), "theorem %s does what it says" % id)
+	var rg = shop_run.call("TREG")
+	rg.ante = 3
+	rg.shop["theorem"] = {"id": "regression", "base_cost": 10, "cost": 10, "sold": false}
+	rg.redeem_theorem()
+	eq([rg.ante, rg.params["plays"]], [2, 3], "theorem regression: −1 Ante, −1 Play")
+	var dr = shop_run.call("TDREG")
+	dr.ante = 3
+	dr.shop["theorem"] = {"id": "deep_regression", "base_cost": 10, "cost": 10, "sold": false}
+	dr.redeem_theorem()
+	eq([dr.ante, dr.params["rewrites"]], [2, 3], "theorem deep_regression: −1 Ante, −1 Rewrite")
+	# Discounts reach the prices actually charged
+	var dc = shop_run.call("TDISC")
+	dc.shop["theorem"] = {"id": "halving", "base_cost": 10, "cost": 10, "sold": false}
+	dc.redeem_theorem()
+	dc._fill_shop()
+	is_true(dc.shop["items"].all(func(it): return it["cost"] == maxi(1, int(round(it["base_cost"] * 0.5)))), "theorem halving: new items cost half")
+	# Working Memory really adds a special cell to the next grid
+	var w0 = Run.new_run(catalog, "WMEM")
+	w0.start_blind()
+	var w1 = Run.new_run(catalog, "WMEM")
+	w1.params["extra_specials"] = 1
+	w1.start_blind()
+	eq(w1.grid.specials.size(), w0.grid.specials.size() + 1, "theorem working_memory: one more special cell in the grid")
+	# Boss reroll
+	var b = Run.new_run(catalog, "BOSSR")
+	b.money = 30
+	eq(b.reroll_boss()["ok"], false, "boss reroll: needs Counterproof")
+	b.params["boss_rerolls"] = 1
+	var before: String = b.boss_id
+	var br: Dictionary = b.reroll_boss()
+	is_true(br["ok"] and b.boss_id != before and b.money == 20, "boss reroll: $10 for a different Boss")
+	eq(b.reroll_boss()["ok"], false, "boss reroll: Counterproof allows one per Ante")
+	b.params["boss_rerolls"] = -1
+	is_true(b.reroll_boss()["ok"] and b.reroll_boss()["ok"], "boss reroll: Reformulation has no limit")
+	# Packs: open, pick, skip
+	var pk = shop_run.call("PK1")
+	pk.shop["packs"] = [{"id": "orbit_p", "size": "mega", "base_cost": 8, "cost": 8, "sold": false},
+		{"id": "modifier_p", "size": "normal", "base_cost": 4, "cost": 4, "sold": false}]
+	var m0: int = pk.money
+	var op: Dictionary = pk.open_pack(0)
+	eq([op["ok"], op["choices"].size(), pk.pack_open["picks_left"], pk.money], [true, 5, 2, m0 - 8], "packs: a Mega Orbit Pack shows 5 and allows 2 picks")
+	eq([pk.buy(0)["ok"], pk.reroll()["ok"], pk.leave_shop()["ok"]], [false, false, false], "packs: the shop waits while a Pack is open")
+	var lv_key: String = Run.celestial_key(op["choices"][0])
+	var lv0: int = pk.levels.get(lv_key, 1)
+	pk.pick_from_pack(0)
+	eq(pk.levels.get(lv_key, 1), lv0 + 1, "packs: an Orbit choice levels its hand at once")
+	eq(pk.pick_from_pack(0)["ok"], false, "packs: a choice can be taken once")
+	pk.pick_from_pack(1)
+	is_true(pk.pack_open.is_empty(), "packs: the Pack closes after its last pick")
+	var rp: Dictionary = pk.open_pack(1)
+	var mods_before: int = pk.modifiers.size()
+	pk.pick_from_pack(0)
+	eq([pk.modifiers.size(), pk.modifiers[-1].id], [mods_before + 1, rp["choices"][0]], "packs: a Relic choice joins your Relics")
+	is_true(Registry.is_implemented("modifiers", rp["choices"][0]), "packs: Relic Packs offer only working Relics")
+	var sk = shop_run.call("PK2")
+	sk.shop["packs"] = [{"id": "orbit_p", "size": "normal", "base_cost": 4, "cost": 4, "sold": false}]
+	sk.open_pack(0)
+	sk.skip_pack()
+	is_true(sk.pack_open.is_empty() and sk.leave_shop()["ok"], "packs: skipping closes the Pack")
+	# Parallax: the most played Pattern's Planet is always offered
+	var px = shop_run.call("PK3")
+	px.params["parallax"] = true
+	px.stats["played_sequence"] = 5
+	px.shop["packs"] = [{"id": "orbit_p", "size": "normal", "base_cost": 4, "cost": 4, "sold": false}]
+	is_true(px.open_pack(0)["choices"].has("planet_sequence"), "theorem parallax: the most played Pattern's Planet is in the Orbit Pack")
+	# Pure Mathematics Trial: no Relic Packs
+	var pm = Run.new_run(catalog, "PK4")
+	pm.apply_trial("c_jokerless")
+	var only_orbit := true
+	for k in 20:
+		pm._fill_packs()
+		if pm.shop["packs"].any(func(p): return p["id"] == "modifier_p"):
+			only_orbit = false
+	is_true(only_orbit, "packs: no Relic Packs in Pure Mathematics")
+	# Saving: Theorems and an open Pack survive; an older save without them still loads
+	var sv = shop_run.call("PK5")
+	sv.shop["theorem"] = {"id": "pigeonhole", "base_cost": 10, "cost": 10, "sold": false}
+	sv.redeem_theorem()
+	sv.shop["packs"] = [{"id": "orbit_p", "size": "normal", "base_cost": 4, "cost": 4, "sold": false}]
+	sv.open_pack(0)
+	var back = Run.from_dict(catalog, JSON.parse_string(JSON.stringify(sv.to_dict())))
+	eq([back.theorems, back.pack_open["choices"], back.params["shop_slots"]], [["pigeonhole"], sv.pack_open["choices"], 3], "save: Theorems and an open Pack reload")
+	var old: Dictionary = JSON.parse_string(JSON.stringify(Run.new_run(catalog, "OLD").to_dict()))
+	for k in ["theorems", "pack_open", "boss_rerolls_used"]:
+		old.erase(k)
+	for k in ["shop_slots", "price_mult", "celestial_weight", "extra_specials", "boss_rerolls", "parallax"]:
+		old["params"].erase(k)
+	for k in ["packs", "theorem", "theorem_ante"]:
+		old["shop"].erase(k)
+	var ol = Run.from_dict(catalog, old)
+	eq([ol.params["shop_slots"], ol.theorems, ol.shop["packs"]], [2, [], []], "save: a save from before Theorems and Packs still loads")
+	for id in Run.THEOREMS_READY:
+		covered.append(id)
+	for id in Run.PACKS_READY:
+		covered.append(id)
 	suites_done += 1
 
 

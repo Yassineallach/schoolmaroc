@@ -23,6 +23,11 @@ static func step(run) -> bool:
 		"cash_out":
 			run.cash_out()
 		"shop":
+			_finish_pack(run)
+			run.redeem_theorem()
+			for i in run.shop.get("packs", []).size():
+				if run.open_pack(i).get("ok", false):
+					_finish_pack(run)
 			while not run.consumables.is_empty():
 				run.use_consumable(0)
 			for i in run.shop["items"].size():
@@ -33,6 +38,20 @@ static func step(run) -> bool:
 		_:
 			return false
 	return true
+
+
+## Takes the first choices a Pack allows, then skips the rest.
+static func _finish_pack(run) -> void:
+	var guard := 0
+	while not run.pack_open.is_empty() and guard < 10:
+		guard += 1
+		var took := false
+		for j in run.pack_open["choices"].size():
+			if not run.pack_open["taken"].has(j) and run.pick_from_pack(j).get("ok", false):
+				took = true
+				break
+		if not took:
+			run.skip_pack()
 
 
 static func _try_play(run) -> bool:

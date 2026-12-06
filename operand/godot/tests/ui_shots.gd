@@ -117,6 +117,20 @@ func _ready() -> void:
 	await get_tree().create_timer(0.8).timeout
 	ui._toggle_card("shop:0")
 	await _shot("7_shop")
+	ui._toggle_card("thm:0")
+	await _shot("7_shop_theorem_tip")
+	ui._toggle_card("pack:0")
+	await _shot("7_shop_pack_tip")
+	# Open a Pack: the choice screen
+	run.money = 50
+	run.shop["packs"][0]["sold"] = false
+	run.open_pack(0)
+	ui.refresh()
+	await get_tree().create_timer(0.4).timeout
+	await _shot("7_pack_open")
+	run.skip_pack()
+	ui._close_overlay(false)
+	ui.refresh()
 	ui._toggle_card("mod:0")
 	await _shot("7a_relic_tip")
 	ui._open_run_info()
@@ -163,6 +177,7 @@ func _extra_screens() -> void:
 	run.ante = 3
 	run.blind = 2
 	run.choose_boss()
+	run.params["boss_rerolls"] = 1   # Counterproof: the Boss panel shows its reroll button
 	ui._reset_round_ui()
 	ui.refresh()
 	await get_tree().create_timer(0.8).timeout

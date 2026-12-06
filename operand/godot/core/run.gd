@@ -40,6 +40,9 @@ var params := {
 	"plays": 4, "rewrites": 3, "mod_slots": 5, "consumable_slots": 2,
 	"interest_cap": 25, "interest_per": 1, "no_interest": false, "money_per_play": 1,
 	"money_per_rewrite": 0, "reroll_base": 5, "req_mult": 1.0, "banned_ops": [],
+	# Changed by Theorems (docs/02-design.md §9):
+	"shop_slots": 2, "price_mult": 1.0, "celestial_weight": 1, "extra_specials": 0,
+	"boss_rerolls": 0, "parallax": false,
 
 }
 var allowed_digits: Array = ALL_DIGITS.duplicate()   # set by the Rule Variant
@@ -71,7 +74,26 @@ var start_rewritten: Array = []  # lines rewritten for free when this Challenge 
 var last_cash_out := {}
 
 # Shop state
-var shop := {"items": [], "reroll_cost": 5, "rerolls": 0}
+var shop := {"items": [], "reroll_cost": 5, "rerolls": 0, "packs": [], "theorem": {}, "theorem_ante": 0}
+var theorems: Array = []        # ids of redeemed Theorems, in order
+var pack_open := {}             # a Pack being opened: {"id", "size", "choices", "taken", "picks_left"}
+var boss_rerolls_used := 0      # this Ante
+
+## Theorems that work today (the shop offers only these; docs/03-catalog.md has the rest).
+const THEOREMS_READY := ["pigeonhole", "pigeonhole_2", "discount", "halving", "recursion_base",
+	"recursive_step", "extra_memory", "induction_step", "strong_induction", "scrap_paper", "recycling",
+	"star_catalog", "sky_survey", "interest_bound", "unbounded_growth", "empty_set", "power_set",
+	"regression", "deep_regression", "counterproof", "reformulation", "working_memory",
+	"extended_memory", "parallax"]
+const THEOREM_COST := 10
+const BOSS_REROLL_COST := 10
+## Packs that work today, and their sizes: shown, picks, base price.
+const PACKS_READY := {"orbit_p": 4, "modifier_p": 2}      # kind → shop weight
+const PACK_SIZES := {
+	"orbit_p": {"normal": [3, 1, 4], "jumbo": [5, 1, 6], "mega": [5, 2, 8]},
+	"modifier_p": {"normal": [2, 1, 4], "jumbo": [4, 1, 6], "mega": [4, 2, 8]},
+}
+const PACK_SIZE_WEIGHT := {"normal": 8, "jumbo": 4, "mega": 1}
 
 
 static func new_run(cat: Dictionary, seed: String, bag_key := "draft"):
@@ -190,6 +212,8 @@ func start_blind() -> Dictionary:
 	if grid == null or grid_ante != ante:
 		grid = Grid.generate(rng, ante, rules["digits"], rules["banned_ops"])
 		grid_ante = ante
+		if params.get("extra_specials", 0) > 0:
+			grid.add_specials(rng, params["extra_specials"])   # Working / Extended Memory
 		_trial_new_grid()
 	if trial_rule("burn_scored_digits", false):
 		trial_state["burned"] = []   # spent digits come back with each Challenge
@@ -677,8 +701,12 @@ func cash_out() -> Dictionary:
 	money += last_cash_out["total"]
 	phase = "shop"
 	shop["rerolls"] = 0
-	shop["reroll_cost"] = params["reroll_base"]
+	shop["reroll_cost"] = maxi(0, params["reroll_base"])
 	_fill_shop()
+	_fill_packs()
+	if int(shop.get("theorem_ante", 0)) != ante:
+		shop["theorem"] = _roll_theorem()   # one Theorem per Ante; it stays until bought
+		shop["theorem_ante"] = ante
 	return {"ok": true, "dollars": last_cash_out["total"]}
 
 
@@ -686,8 +714,13 @@ func cash_out() -> Dictionary:
 
 func _fill_shop() -> void:
 	shop["items"] = []
-	for i in 2:
+	for i in params.get("shop_slots", 2):
 		shop["items"].append(_roll_item())
+
+
+## A shop price after discounts (never below $1).
+func price(base: int) -> int:
+	return maxi(1, int(round(base * float(params.get("price_mult", 1.0)))))
 
 
 func _roll_item() -> Dictionary:
@@ -696,14 +729,15 @@ func _roll_item() -> Dictionary:
 	var mods: Array = catalog["modifiers"].filter(func(e): return Registry.is_implemented("modifiers", e["id"]) and not owned.has(e["id"]) and RARITY_WEIGHT.has(e["rarity"]) and not banned.has(e["id"]))
 	if trial_rule("no_shop_relics", false) or params["mod_slots"] <= 0:
 		mods = []
-	var total: int = SHOP_WEIGHT["modifier"] + SHOP_WEIGHT["celestial"]
+	var cel_w: int = SHOP_WEIGHT["celestial"] * int(params.get("celestial_weight", 1))
+	var total: int = SHOP_WEIGHT["modifier"] + cel_w
 	if not mods.is_empty() and rng.randi_in("shop", 1, total) <= SHOP_WEIGHT["modifier"]:
 		var rar := _roll_rarity()
 		var of_rarity: Array = mods.filter(func(e): return e["rarity"] == rar)
 		var e: Dictionary = rng.pick("shop", of_rarity if not of_rarity.is_empty() else mods)
-		return {"kind": "modifier", "id": e["id"], "cost": int(e["cost"]), "sold": false}
+		return {"kind": "modifier", "id": e["id"], "base_cost": int(e["cost"]), "cost": price(int(e["cost"])), "sold": false}
 	var c: Dictionary = rng.pick("shop", catalog["celestials"])
-	return {"kind": "celestial", "id": c["id"], "cost": 3, "sold": false}
+	return {"kind": "celestial", "id": c["id"], "base_cost": 3, "cost": price(3), "sold": false}
 
 
 func _roll_rarity() -> String:
@@ -729,6 +763,8 @@ func buy_blocker(i: int) -> String:
 
 ## Buy an Upgrade and use it at once. It never takes a slot, so it works with the slots full.
 func buy_and_use(i: int) -> Dictionary:
+	if not pack_open.is_empty():
+		return _err("finish the Pack first")
 	if phase != "shop" or i < 0 or i >= shop["items"].size():
 		return _err("nothing to buy")
 	var it: Dictionary = shop["items"][i]
@@ -747,6 +783,8 @@ func buy_and_use(i: int) -> Dictionary:
 
 
 func buy(i: int) -> Dictionary:
+	if not pack_open.is_empty():
+		return _err("finish the Pack first")
 	if phase != "shop" or i < 0 or i >= shop["items"].size():
 		return _err("nothing to buy")
 	var it: Dictionary = shop["items"][i]
@@ -794,6 +832,8 @@ func move_modifier(from: int, to: int) -> void:
 
 
 func reroll() -> Dictionary:
+	if not pack_open.is_empty():
+		return _err("finish the Pack first")
 	if phase != "shop":
 		return _err("not in the shop")
 	if money < shop["reroll_cost"]:
@@ -801,8 +841,8 @@ func reroll() -> Dictionary:
 	money -= shop["reroll_cost"]
 	shop["rerolls"] += 1
 	stats["rerolls"] = stats.get("rerolls", 0) + 1
-	shop["reroll_cost"] = params["reroll_base"] + shop["rerolls"]
-	_fill_shop()
+	shop["reroll_cost"] = maxi(0, params["reroll_base"]) + shop["rerolls"]
+	_fill_shop()   # items only: Packs and the Theorem stay
 	for m in modifiers:
 		m.on_reroll({"run": self})
 	return {"ok": true}
@@ -826,13 +866,269 @@ static func celestial_key(id: String) -> String:
 	return ("pattern:" + id.trim_prefix("planet_")) if id.begins_with("planet_") else ("form:" + id.trim_prefix("moon_"))
 
 
+# ── Theorems (vouchers) ─────────────────────────────────────────────────────────
+
+func _theorem_id_by_name(name: String) -> String:
+	for t in catalog["theorems"]:
+		if t["name"] == name:
+			return t["id"]
+	return ""
+
+
+## Ready, not owned, and its prerequisite (if any) already redeemed.
+func theorem_available(id: String) -> bool:
+	if not THEOREMS_READY.has(id) or theorems.has(id):
+		return false
+	var req: String = entry("theorems", id).get("requires", "—")
+	return req == "—" or req == "" or theorems.has(_theorem_id_by_name(req))
+
+
+func _roll_theorem() -> Dictionary:
+	var pool: Array = catalog["theorems"].map(func(t): return t["id"]).filter(theorem_available)
+	if pool.is_empty():
+		return {}
+	var id: String = rng.pick("theorem", pool)
+	return {"id": id, "base_cost": THEOREM_COST, "cost": price(THEOREM_COST), "sold": false}
+
+
+func redeem_theorem() -> Dictionary:
+	if phase != "shop":
+		return _err("not in the shop")
+	if not pack_open.is_empty():
+		return _err("finish the Pack first")
+	var t: Dictionary = shop.get("theorem", {})
+	if t.is_empty() or t["sold"]:
+		return _err("no Theorem to redeem")
+	if money < t["cost"]:
+		return _err("not enough money")
+	money -= t["cost"]
+	t["sold"] = true
+	theorems.append(t["id"])
+	stats["purchased"] = stats.get("purchased", 0) + 1
+	_apply_theorem(t["id"])
+	return {"ok": true, "id": t["id"]}
+
+
+## What a Theorem changes, once, when redeemed.
+func _apply_theorem(id: String) -> void:
+	match id:
+		"pigeonhole", "pigeonhole_2":
+			params["shop_slots"] += 1
+			if phase == "shop":
+				shop["items"].append(_roll_item())   # the extra slot fills at once
+		"discount":
+			_reprice(0.75)
+		"halving":
+			_reprice(0.5)
+		"recursion_base", "recursive_step":
+			params["reroll_base"] -= 2
+			shop["reroll_cost"] = maxi(0, shop["reroll_cost"] - 2)
+		"extra_memory":
+			params["consumable_slots"] += 1
+		"induction_step", "strong_induction":
+			params["plays"] += 1
+		"scrap_paper", "recycling":
+			params["rewrites"] += 1
+		"star_catalog":
+			params["celestial_weight"] = 2
+		"sky_survey":
+			params["celestial_weight"] = 4
+		"interest_bound":
+			params["interest_cap"] = 50      # interest up to $10
+		"unbounded_growth":
+			params["interest_cap"] = 100     # up to $20
+		"power_set":
+			params["mod_slots"] += 1
+		"regression":
+			ante = maxi(1, ante - 1)
+			params["plays"] = maxi(1, params["plays"] - 1)
+		"deep_regression":
+			ante = maxi(1, ante - 1)
+			params["rewrites"] = maxi(0, params["rewrites"] - 1)
+		"counterproof":
+			params["boss_rerolls"] = maxi(params["boss_rerolls"], 1)
+		"reformulation":
+			params["boss_rerolls"] = -1      # unlimited
+		"working_memory", "extended_memory":
+			params["extra_specials"] += 1
+		"parallax":
+			params["parallax"] = true
+		_:
+			pass   # Empty Set does nothing
+
+
+func _reprice(mult: float) -> void:
+	params["price_mult"] = minf(float(params["price_mult"]), mult)
+	for it in shop["items"] + shop.get("packs", []):
+		it["cost"] = price(int(it.get("base_cost", it["cost"])))
+	if not shop.get("theorem", {}).is_empty():
+		shop["theorem"]["cost"] = price(THEOREM_COST)
+
+
+## Counterproof / Reformulation: choose this Ante's Boss again for $10, before it is played.
+func can_reroll_boss() -> String:
+	if phase != "blind_select":
+		return "only while choosing a Challenge"
+	var limit: int = params.get("boss_rerolls", 0)
+	if limit == 0:
+		return "needs Counterproof"
+	if limit > 0 and boss_rerolls_used >= limit:
+		return "already rerolled this Ante"
+	if money < BOSS_REROLL_COST:
+		return "not enough money"
+	return ""
+
+
+func reroll_boss() -> Dictionary:
+	var why := can_reroll_boss()
+	if why != "":
+		return _err(why)
+	var before := boss_id
+	money -= BOSS_REROLL_COST
+	boss_rerolls_used += 1
+	for i in 8:
+		choose_boss()
+		if boss_id != before:
+			break
+	return {"ok": true, "from": before, "to": boss_id}
+
+
+# ── Packs (boosters) ────────────────────────────────────────────────────────────
+
+func _pack_kinds() -> Array:
+	var kinds: Array = PACKS_READY.keys()
+	if trial_rule("no_shop_relics", false) or params["mod_slots"] <= 0:
+		kinds.erase("modifier_p")
+	return kinds
+
+
+func _fill_packs() -> void:
+	shop["packs"] = []
+	var kinds := _pack_kinds()
+	for i in 2:
+		if kinds.is_empty():
+			break
+		var total := 0
+		for k in kinds:
+			total += PACKS_READY[k]
+		var roll: int = rng.randi_in("pack", 1, total)
+		var kind: String = kinds[0]
+		for k in kinds:
+			roll -= PACKS_READY[k]
+			if roll <= 0:
+				kind = k
+				break
+		var stotal := 0
+		for sz in PACK_SIZE_WEIGHT:
+			stotal += PACK_SIZE_WEIGHT[sz]
+		var sroll: int = rng.randi_in("pack", 1, stotal)
+		var size := "normal"
+		for sz in PACK_SIZE_WEIGHT:
+			sroll -= PACK_SIZE_WEIGHT[sz]
+			if sroll <= 0:
+				size = sz
+				break
+		var base: int = PACK_SIZES[kind][size][2]
+		shop["packs"].append({"id": kind, "size": size, "base_cost": base, "cost": price(base), "sold": false})
+
+
+func open_pack(i: int) -> Dictionary:
+	if phase != "shop" or i < 0 or i >= shop.get("packs", []).size():
+		return _err("no such Pack")
+	if not pack_open.is_empty():
+		return _err("finish the Pack first")
+	var pk: Dictionary = shop["packs"][i]
+	if pk["sold"]:
+		return _err("already opened")
+	if money < pk["cost"]:
+		return _err("not enough money")
+	var spec: Array = PACK_SIZES[pk["id"]][pk["size"]]
+	var choices := _pack_choices(pk["id"], spec[0])
+	if choices.is_empty():
+		return _err("nothing left to find in this Pack")
+	money -= pk["cost"]
+	pk["sold"] = true
+	stats["purchased"] = stats.get("purchased", 0) + 1
+	pack_open = {"id": pk["id"], "size": pk["size"], "choices": choices, "taken": [], "picks_left": spec[1]}
+	for m in modifiers:
+		m.on_pack_open({"run": self})
+	return {"ok": true, "choices": choices}
+
+
+func _pack_choices(kind: String, n: int) -> Array:
+	var pool: Array
+	if kind == "orbit_p":
+		pool = catalog["celestials"].map(func(c): return c["id"])
+	else:
+		var banned: Array = trial_rule("banned_relics", [])
+		var owned: Array = modifiers.map(func(m): return m.id)
+		pool = catalog["modifiers"].filter(func(e): return Registry.is_implemented("modifiers", e["id"]) and RARITY_WEIGHT.has(e["rarity"]) and not owned.has(e["id"]) and not banned.has(e["id"])).map(func(e): return e["id"])
+	pool = pool.duplicate()
+	var out := []
+	if kind == "orbit_p" and params.get("parallax", false):
+		# Parallax: the Upgrade for the most played Pattern is always among the choices.
+		var best := ""
+		var most := 0
+		for k in stats:
+			if str(k).begins_with("played_") and int(stats[k]) > most:
+				most = int(stats[k])
+				best = "planet_" + str(k).trim_prefix("played_")
+		if best != "" and pool.has(best):
+			out.append(best)
+			pool.erase(best)
+	rng.shuffle("pack", pool)
+	for id in pool:
+		if out.size() >= n:
+			break
+		out.append(id)
+	return out
+
+
+## Take choice j: an Upgrade levels its hand at once; a Relic needs a free slot.
+func pick_from_pack(j: int) -> Dictionary:
+	if pack_open.is_empty():
+		return _err("no Pack open")
+	var choices: Array = pack_open["choices"]
+	if j < 0 or j >= choices.size() or pack_open["taken"].has(j):
+		return _err("not available")
+	var id: String = choices[j]
+	var out := {"ok": true, "id": id}
+	if pack_open["id"] == "orbit_p":
+		var key := celestial_key(id)
+		levels[key] = levels.get(key, 1) + 1
+		out["levelled"] = key
+	else:
+		if modifiers.size() >= params["mod_slots"]:
+			return _err("no free Relic slot")
+		var m = Registry.make("modifiers", entry("modifiers", id))
+		if trial_rule("all_constant", false):
+			m.state["constant"] = true
+		modifiers.append(m)
+	pack_open["taken"].append(j)
+	pack_open["picks_left"] -= 1
+	if pack_open["picks_left"] <= 0:
+		pack_open = {}
+		out["closed"] = true
+	return out
+
+
+func skip_pack() -> Dictionary:
+	if pack_open.is_empty():
+		return _err("no Pack open")
+	pack_open = {}
+	return {"ok": true}
+
+
 func leave_shop() -> Dictionary:
+	if not pack_open.is_empty():
+		return _err("finish the Pack first")
 	if phase != "shop":
 		return _err("not in the shop")
 	blind += 1
 	if blind > 2:
 		blind = 0
 		ante += 1
+		boss_rerolls_used = 0
 		if ante > WIN_ANTE and not won:
 			won = true
 			phase = "won"
@@ -863,6 +1159,7 @@ func to_dict() -> Dictionary:
 		"consumables": consumables, "boss_used": boss_used, "boss_id": boss_id, "stats": stats, "won": won,
 		"rng": rng.save(), "shop": shop, "last_cash_out": last_cash_out,
 		"trial_id": trial_id, "trial_state": trial_state,
+		"theorems": theorems, "pack_open": pack_open, "boss_rerolls_used": boss_rerolls_used,
 	}
 	if grid:
 		var ent := []
@@ -886,8 +1183,11 @@ static func from_dict(cat: Dictionary, d: Dictionary):
 	r.ante = int(d["ante"])
 	r.blind = int(d["blind"])
 	r.money = int(d["money"])
-	r.params = _ints(d["params"])
+	var saved_params: Dictionary = _ints(d["params"])
+	for k in saved_params:
+		r.params[k] = saved_params[k]   # keys added since the save keep their defaults
 	r.params["req_mult"] = float(r.params["req_mult"])
+	r.params["price_mult"] = float(r.params["price_mult"])
 	r.levels = _ints(d["levels"])
 	r.allowed_digits = d.get("allowed_digits", ALL_DIGITS).map(func(x): return int(x))
 	for m in d["modifiers"]:
@@ -901,8 +1201,14 @@ static func from_dict(cat: Dictionary, d: Dictionary):
 	r.stats = _ints(d["stats"])
 	r.won = d["won"]
 	r.trial_id = d.get("trial_id", "")
+	r.theorems = d.get("theorems", [])
+	r.pack_open = _deep_ints(d.get("pack_open", {}))
+	r.boss_rerolls_used = int(d.get("boss_rerolls_used", 0))
 	r.trial_state = _deep_ints(d.get("trial_state", {}))
 	r.shop = _deep_ints(d["shop"])
+	for k in ["packs", "theorem", "theorem_ante"]:   # saves from before Theorems and Packs
+		if not r.shop.has(k):
+			r.shop[k] = {"packs": [], "theorem": {}, "theorem_ante": 0}[k]
 	r.last_cash_out = _deep_ints(d["last_cash_out"])
 	if d.has("round"):
 		var rd: Dictionary = d["round"]

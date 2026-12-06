@@ -5,6 +5,8 @@
 ##   rule    – a Rule Variant emblem: a mini 3×3 grid in the variant's colour
 ##   chip    – a Challenge coin
 ##   locked  – an undiscovered collection slot
+##   theorem – a scroll with a wax seal (Theorems, the shop's vouchers)
+##   pack    – a crimped packet (Packs); glyph "orb" or "hex" for what is inside, tile.size
 ## The container lays the token out; motion (bob, lift, juice, drag) is an offset applied when
 ## drawing, so animation never fights the layout.
 extends Control
@@ -153,6 +155,8 @@ func _draw() -> void:
 		"upgrade": _draw_upgrade(r)
 		"rule": _draw_rule(r)
 		"chip": _draw_chip(r)
+		"theorem": _draw_theorem(r)
+		"pack": _draw_pack(r)
 		_: _draw_locked(r)
 	if dimmed:
 		draw_circle(Vector2.ZERO, min(r.size.x, r.size.y) * 0.5, Color(0, 0, 0, 0.45))
@@ -309,6 +313,59 @@ func _draw_chip(r: Rect2) -> void:
 				draw_circle(p, rr * 0.09, Color(1, 1, 1, 0.28))
 			k += rr * 0.08
 	_fit_text(Vector2(0, -1), glyph, int(rr * 0.62), Color.WHITE, rr * 1.1)
+
+
+## Scroll: parchment between two rolled ends, the Theorem's initials, a red seal.
+func _draw_theorem(r: Rect2) -> void:
+	var bh := _band_h(r) + 4 if show_title and title != "" else 0.0
+	var body := Rect2(r.position + Vector2(r.size.x * 0.12, r.size.y * 0.08), Vector2(r.size.x * 0.76, r.size.y - bh - r.size.y * 0.16))
+	draw_style_box(K.sb(Color(0, 0, 0, 0.3), 6, 0), Rect2(body.position * _shadow_scale + _shadow, body.size * _shadow_scale))
+	draw_style_box(K.sb(K.CARD_FACE, 4, 0), body)
+	var roll_h := body.size.y * 0.1
+	for y in [body.position.y - roll_h * 0.5, body.end.y - roll_h * 0.5]:
+		draw_style_box(K.sb(Color("c9b48a"), int(roll_h / 2.0), 0), Rect2(Vector2(body.position.x - 6, y), Vector2(body.size.x + 12, roll_h)))
+	for k in 3:
+		var ly := body.position.y + body.size.y * (0.62 + 0.09 * k)
+		draw_line(Vector2(body.position.x + body.size.x * 0.18, ly), Vector2(body.end.x - body.size.x * 0.3, ly), Color("b9ad95"), 2.0)
+	_fit_text(Vector2(body.get_center().x, body.position.y + body.size.y * 0.36), glyph, int(body.size.y * 0.3), K.INK, body.size.x * 0.8)
+	var seal := Vector2(body.end.x - body.size.x * 0.16, body.end.y - body.size.y * 0.2)
+	draw_circle(seal, body.size.x * 0.13, K.RED.darkened(0.15))
+	draw_circle(seal, body.size.x * 0.08, K.RED.lightened(0.15))
+	_name_band(r, r.end.y - _band_h(r))
+
+
+## Packet: crimped top and bottom edges, a window showing what is inside, the size below it.
+func _draw_pack(r: Rect2) -> void:
+	var bh := _band_h(r) + 4 if show_title and title != "" else 0.0
+	var body := Rect2(r.position + Vector2(r.size.x * 0.1, r.size.y * 0.05), Vector2(r.size.x * 0.8, r.size.y - bh - r.size.y * 0.08))
+	var pts := PackedVector2Array()
+	var teeth := 7
+	for k in teeth * 2 + 1:
+		pts.append(Vector2(body.position.x + body.size.x * k / (teeth * 2.0), body.position.y + (4.0 if k % 2 else 0.0)))
+	for k in range(teeth * 2, -1, -1):
+		pts.append(Vector2(body.position.x + body.size.x * k / (teeth * 2.0), body.end.y - (4.0 if k % 2 else 0.0)))
+	var sh := PackedVector2Array()
+	for q in pts:
+		sh.append(body.get_center() + (q - body.get_center()) * _shadow_scale + _shadow)
+	draw_colored_polygon(sh, Color(0, 0, 0, 0.32))
+	draw_colored_polygon(pts, accent)
+	var win := Rect2(body.position + body.size * Vector2(0.15, 0.16), body.size * Vector2(0.7, 0.5))
+	draw_style_box(K.sb(accent.lightened(0.6), 8, 0), win)
+	var c := win.get_center()
+	var rad: float = min(win.size.x, win.size.y) * 0.3
+	if glyph == "hex":
+		var hexp := PackedVector2Array()
+		for i in 6:
+			var a := TAU * i / 6.0 + PI / 6.0
+			hexp.append(c + Vector2(cos(a), sin(a)) * rad)
+		draw_colored_polygon(hexp, K.RED)
+	else:
+		draw_circle(c, rad, K.BLUE)
+		draw_arc(c, rad * 1.45, -0.35, PI + 0.35, 24, K.GOLD, 3.0)
+	var size_word: String = str(tile.get("size", "")).capitalize()
+	if size_word != "":
+		_fit_text(Vector2(body.get_center().x, body.end.y - body.size.y * 0.17), size_word, int(body.size.y * 0.13), Color.WHITE, body.size.x * 0.8)
+	_name_band(r, r.end.y - _band_h(r))
 
 
 func _draw_locked(r: Rect2) -> void:
