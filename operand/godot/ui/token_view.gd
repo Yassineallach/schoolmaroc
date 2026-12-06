@@ -42,6 +42,13 @@ var drag_off := Vector2.ZERO
 var float_motion := false
 var offset_seconds := 0.0       # animation start; frames count from here
 var _shadow := Vector2(3, 6)
+## Height above the table: 0 resting, about 0.35 hovered or held, 1 selected, 1.3 dragged.
+## A higher token draws its shadow further off and smaller, so it reads as lifted.
+var _height := 0.0
+var _shadow_scale := 1.0
+## Tilt toward the pointer while hovered or held (-0.5..0.5 each way); off with reduced motion.
+var _tilt := Vector2.ZERO
+static var _touch := DisplayServer.is_touchscreen_available()
 
 var _t := 0.0
 var _hover := false
@@ -69,6 +76,15 @@ static func anim_frame(frames: int, start: float, now: float) -> int:
 
 func _process(delta: float) -> void:
 	_t += delta
+	# On a touchscreen the last tapped token keeps "hover" after the finger lifts, so there only
+	# a finger that is down counts.
+	var near := _pressed or (_hover and not _touch)
+	var target_h := 1.3 if _dragging else (1.0 if selected else (0.35 if near else 0.0))
+	_height = lerpf(_height, target_h, clampf(delta * 12.0, 0.0, 1.0))
+	var target_t := Vector2.ZERO
+	if near and not _dragging and not reduced_motion and size.x > 0.0:
+		target_t = ((get_local_mouse_position() - size / 2.0) / size).clamp(Vector2(-0.5, -0.5), Vector2(0.5, 0.5))
+	_tilt = _tilt.lerp(target_t, clampf(delta * 10.0, 0.0, 1.0))
 	queue_redraw()
 
 
@@ -112,7 +128,7 @@ func visual_center() -> Vector2:
 func _draw() -> void:
 	var motion := 0.0 if reduced_motion else 1.0
 	var rot := base_rot + juice_rot * juice * 3.0
-	var lift := Vector2(0, -10 if selected else (-3 if _hover else 0))
+	var lift := Vector2(0, -9.0 * _height)
 	var bob := Vector2(0, sin(_t * 1.6) * 2.0 * motion) if kind in ["relic", "upgrade"] else Vector2.ZERO
 	var s := 1.0 + juice + (0.06 if _dragging else 0.0)
 	_shadow = Vector2(3, 6)
@@ -121,7 +137,15 @@ func _draw() -> void:
 		var gp := global_position / 100.0
 		rot += 0.02 * sin(2.0 * now + gp.x)
 		_shadow = Vector2(3.0 * (0.7 + 0.2 * sin(0.666 * now + gp.x)) / 0.7, 6.0 * (1.0 + 0.3 * sin(0.666 * now + gp.y)))
-	draw_set_transform(size / 2.0 + base_off + fly + lift + bob + drag_off, rot, Vector2(s, s))
+	# The shadow stays on the table: it is pushed back down by the lift, falls further out to the
+	# lower right with height, and gets a little smaller (1 − 0.1 × height). A larger shrink
+	# would tuck the shadow of a hexagon or orb behind the token itself.
+	_shadow += Vector2(6.0, 8.0) * _height + Vector2(0, 9.0 * _height) / maxf(s, 0.1)
+	_shadow_scale = clampf(1.0 - 0.1 * _height, 0.85, 1.0)
+	# Tilt: the side under the pointer dips (narrower) and the face shears toward it.
+	var sc := Vector2(s * (1.0 - 0.12 * absf(_tilt.x)), s * (1.0 - 0.12 * absf(_tilt.y)))
+	var skew := -0.5 * _tilt.x * _tilt.y
+	draw_set_transform_matrix(Transform2D(rot + 0.06 * _tilt.x, sc, skew, size / 2.0 + base_off + fly + lift + bob + drag_off))
 	var r := Rect2(-size / 2.0, size)
 	match kind:
 		"cell": _draw_cell(r)
@@ -164,7 +188,7 @@ func _band_h(r: Rect2) -> float:
 
 func _draw_cell(r: Rect2) -> void:
 	var rad := int(r.size.x * 0.14)
-	draw_style_box(K.sb(Color(0, 0, 0, 0.3), rad, 0), Rect2(r.position + _shadow, r.size))
+	draw_style_box(K.sb(Color(0, 0, 0, 0.3), rad, 0), Rect2(r.position * _shadow_scale + _shadow, r.size * _shadow_scale))
 	var body := K.sb(K.CARD_FACE, rad, 0)
 	body.border_width_bottom = int(r.size.y * 0.06)
 	body.border_color = Color("b9ad95")
@@ -210,7 +234,7 @@ func _draw_relic(r: Rect2) -> void:
 		return pts
 	var shadow: PackedVector2Array = hex.call(1.0)
 	for i in shadow.size():
-		shadow[i] += _shadow
+		shadow[i] = c + (shadow[i] - c) * _shadow_scale + _shadow
 	draw_colored_polygon(shadow, Color(0, 0, 0, 0.32))
 	draw_colored_polygon(hex.call(1.0), accent.darkened(0.25))
 	draw_colored_polygon(hex.call(0.9), accent)
@@ -228,7 +252,7 @@ func _draw_upgrade(r: Rect2) -> void:
 	var bh := _band_h(r) + 4 if show_title and title != "" else 0.0
 	var rad: float = min(r.size.x, r.size.y - bh) * 0.4
 	var c := Vector2(0, -bh / 2.0)
-	draw_circle(c + _shadow, rad, Color(0, 0, 0, 0.32))
+	draw_circle(c + _shadow, rad * _shadow_scale, Color(0, 0, 0, 0.32))
 	draw_circle(c, rad * 1.12, Color("1d2747"))
 	draw_circle(c, rad, accent)
 	draw_circle(c + Vector2(-rad * 0.3, -rad * 0.3), rad * 0.35, accent.lightened(0.35))
@@ -263,7 +287,7 @@ func _draw_rule(r: Rect2) -> void:
 func _draw_chip(r: Rect2) -> void:
 	var rr: float = min(r.size.x, r.size.y) * 0.5
 	var now := offset_seconds if reduced_motion else real_time()
-	draw_circle(_shadow + Vector2(1, 1), rr, Color(0, 0, 0, 0.32))
+	draw_circle(_shadow + Vector2(1, 1), rr * _shadow_scale, Color(0, 0, 0, 0.32))
 	draw_circle(Vector2.ZERO, rr, accent.darkened(0.3))
 	draw_circle(Vector2.ZERO, rr * 0.9, accent)
 	# The rim of dots turns in steps, one dot spacing per loop.
