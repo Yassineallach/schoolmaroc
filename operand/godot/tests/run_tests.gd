@@ -34,6 +34,7 @@ func _init() -> void:
 	test_theorems_packs(catalog)
 	test_tools(catalog)
 	test_lemmas(catalog)
+	test_anomalies(catalog)
 	test_kakuro(catalog)
 	test_ante_grid(catalog)
 	test_bosses_and_bags(catalog)
@@ -48,9 +49,9 @@ func _initialize() -> void:
 func _finish() -> void:
 	test_sound()
 	test_mascot()
-	if suites_done != 16:
+	if suites_done != 17:
 		failures += 1
-		printerr("FAIL: only %d of 16 suites ran to the end (script error above)" % suites_done)
+		printerr("FAIL: only %d of 17 suites ran to the end (script error above)" % suites_done)
 	print("%d checks, %d failures" % [checks, failures])
 	if failures == 0:
 		var f := FileAccess.open("res://tests/tested.json", FileAccess.WRITE)
@@ -1391,6 +1392,188 @@ func test_lemmas(catalog: Dictionary) -> void:
 	for id in Lemmas.SPEC:
 		covered.append(id)
 	for id in ["stereo", "doubling", "retrospect"]:
+		covered.append(id)
+	suites_done += 1
+
+
+func test_anomalies(catalog: Dictionary) -> void:
+	var An = load("res://core/anomalies.gd")
+	var Tools = load("res://core/tools.gd")
+	var ids: Array = catalog["anomalies"].map(func(t): return t["id"])
+	is_true(An.SPEC.keys().all(func(id): return ids.has(id)), "anomalies: every built Anomaly is in the catalog")
+	var mk := func(seed: String):
+		var x = Run.new_run(catalog, seed)
+		x.start_blind()
+		x.requirement = 10000000
+		return x
+	var give := func(x, id: String) -> int:
+		x.consumables.append({"id": id, "kind": "anomaly"})
+		return x.consumables.size() - 1
+	var pend := func(x, n: int) -> Array:
+		# Writes the hidden solution into n empty cells (valid digits, no repeats).
+		var done := []
+		for c in x.grid.white_cells():
+			if done.size() >= n:
+				break
+			if not x.is_locked(c) and not x.entries.has(c) and x.grid.lines_at(c).any(func(li): return x.grid.is_open(li)):
+				x.entries[c] = x.grid.solution[c]
+				done.append(c)
+		return done
+	var cell_of := func(x) -> Vector2i:
+		for c in x.grid.white_cells():
+			if Tools.valid_target(x, "gold_mark", c) and not x.grid.specials.has(c):
+				return c
+		return Vector2i(-1, -1)
+	# Random coatings
+	for pair in [["prime_spawn", 3], ["unity", 2], ["composites", 4]]:
+		var x = mk.call("AN_" + pair[0])
+		pend.call(x, 3)
+		var before_sp: int = x.grid.specials.size()
+		var r: Dictionary = x.use_consumable(give.call(x, pair[0]))
+		is_true(r["ok"] and x.entries.size() == 2 and x.grid.specials.size() == before_sp + pair[1], "anomaly %s: erases a written digit, %d cells gain a Coating" % pair)
+		if pair[0] == "unity":
+			is_true(r["cells"].all(func(c): return x.grid.specials[c].get("mark", "") == "echo_m"), "anomaly unity: with an Echo Mark")
+		is_true(r["cells"].all(func(c): return An.COATINGS.has(x.grid.specials[c]["coating"])), "anomaly %s: only coatings that work" % pair[0])
+	var sx = Run.new_run(catalog, "AN_SHOPWAIT")
+	sx.phase = "shop"
+	sx.consumables.append({"id": "composites", "kind": "anomaly"})
+	eq(sx.use_consumable(0)["ok"], false, "anomalies: grid Anomalies wait for a Challenge")
+	# Marks and finishes on a chosen cell
+	for id in An.MARK:
+		var x = mk.call("AN_" + id)
+		var c: Vector2i = cell_of.call(x)
+		var r: Dictionary = x.use_consumable(give.call(x, id), [c])
+		eq([r["ok"], x.grid.specials[c].get("mark", "")], [true, An.MARK[id]], "anomaly %s: adds the mark" % id)
+	var fx = mk.call("AN_FIN")
+	var fc: Vector2i = cell_of.call(fx)
+	fx.use_consumable(give.call(fx, "finish"), [fc])
+	is_true(An.FINISHES.has(fx.grid.specials[fc].get("finish", "")), "anomaly finish: a cell gains a finish")
+	var dx = mk.call("AN_DUP")
+	var dc: Vector2i = cell_of.call(dx)
+	eq(dx.use_consumable(give.call(dx, "duplicate"), [dc])["ok"], false, "anomaly duplicate: needs a special cell")
+	dx.grid.specials[dc] = {"coating": "charged", "mark": "gold_m"}
+	var dn: int = dx.grid.specials.size()
+	var dr: Dictionary = dx.use_consumable(dx.consumables.size() - 1, [dc])
+	is_true(dr["ok"] and dx.grid.specials.size() == dn + 2 and dr["cells"].all(func(c): return dx.grid.specials[c] == {"coating": "charged", "mark": "gold_m"}), "anomaly duplicate: two more cells copy it")
+	# Relics
+	var rx = Run.new_run(catalog, "AN_RUIN")
+	rx.money = 40
+	var rr: Dictionary = rx.use_consumable(give.call(rx, "ruin"))
+	is_true(rr["ok"] and rx.money == 0 and rx.modifiers.size() == 1 and rx.modifiers[0].data["rarity"] == "rare", "anomaly ruin: a Rare Relic, money to $0")
+	var rx2 = Run.new_run(catalog, "AN_RUIN2")
+	rx2.money = 40
+	rx2.modifiers.append(mod(catalog, rx.modifiers[0].id))
+	eq([rx2.use_consumable(give.call(rx2, "ruin"))["ok"], rx2.money], [false, 40], "anomaly ruin: refused when no Rare Relic is left, money kept")
+	var cx = Run.new_run(catalog, "AN_CLONE")
+	for id in ["factor", "identity", "order"]:
+		cx.modifiers.append(mod(catalog, id))
+	cx.modifiers[2].state["constant"] = true
+	var cr: Dictionary = cx.use_consumable(give.call(cx, "clone"))
+	var cids: Array = cx.modifiers.map(func(m): return m.id)
+	is_true(cr["ok"] and cids.has("order") and (cids.size() == 3 and cids.count(cr["relic"]) == 2 or cr["relic"] == "order" and cids.size() == 2), "anomaly clone: copies one Relic, destroys the others but Constant ones (%s)" % [cids])
+	var hx = Run.new_run(catalog, "AN_FRACT")
+	for id in ["factor", "identity"]:
+		hx.modifiers.append(mod(catalog, id))
+	hx.use_consumable(give.call(hx, "fractalize"))
+	is_true(hx.modifiers.size() == 1 and hx.modifiers[0].state["finish"] == "fractal", "anomaly fractalize: one Relic turns Fractal, the rest go")
+	# Digits
+	var mx = mk.call("AN_MIRROR")
+	var mc: Array = pend.call(mx, 2)
+	var mv: Array = mc.map(func(c): return mx.entries[c])
+	var mr: Dictionary = mx.use_consumable(give.call(mx, "mirror_field"))
+	if mr["ok"]:
+		eq(mc.map(func(c): return mx.entries[c]), mv.map(func(d): return 10 - d), "anomaly mirror_field: every written digit becomes 10 − n")
+	else:
+		eq(mc.map(func(c): return mx.entries[c]), mv, "anomaly mirror_field: refused cleanly when a result is not allowed")
+	var ox = mk.call("AN_MONAD")
+	pend.call(ox, 4)
+	var rw0: int = ox.params["rewrites"]
+	var orr: Dictionary = ox.use_consumable(give.call(ox, "monad"))
+	is_true(orr["ok"] and ox.entries.values().all(func(d): return d == orr["digit"]) and ox.params["rewrites"] == rw0 - 1, "anomaly monad: written digits all become %d, −1 Rewrite" % orr.get("digit", 0))
+	var ok_lines := true
+	for li in ox.grid.lines.size():
+		var vals := []
+		for c in ox.grid.lines[li]["cells"]:
+			var d: int = ox.digit_at(c)
+			if d >= 0:
+				if vals.has(d):
+					ok_lines = false
+				vals.append(d)
+	is_true(ok_lines, "anomaly monad: no line ends up with a repeated digit")
+	var ax = mk.call("AN_ANNI")
+	pend.call(ax, 3)
+	var am: int = ax.money
+	var ap: int = ax.plays_left
+	ax.use_consumable(give.call(ax, "annihilate"))
+	eq([ax.entries.size(), ax.plays_left, ax.money], [0, ap - 1, am + 20], "anomaly annihilate: written digits gone, −1 Play, +$20")
+	ax.plays_left = 1
+	eq(ax.use_consumable(give.call(ax, "annihilate"))["ok"], false, "anomaly annihilate: never takes the last Play")
+	var bx = Run.new_run(catalog, "AN_SING")
+	bx.use_consumable(give.call(bx, "singularity"))
+	is_true(catalog["patterns"].all(func(p): return bx.levels.get("pattern:" + p["id"], 1) == 2) and catalog["forms"].all(func(f): return bx.levels.get("form:" + f["id"], 1) == 2), "anomaly singularity: every Pattern and Form +1 level")
+	var zx = mk.call("AN_DIV0")
+	pend.call(zx, 2)
+	var old_grid = zx.grid
+	var zp: int = zx.plays_left
+	var zm: int = zx.money
+	zx.use_consumable(give.call(zx, "divide_by_zero"))
+	is_true(zx.grid != old_grid and zx.entries.is_empty() and zx.plays_left == zp + 1 and zx.money == zm - 5, "anomaly divide_by_zero: a new grid, +1 Play, −$5")
+	# Marks that act
+	var om = mk.call("AN_ORBITM")
+	var oc: Array = pend.call(om, 1)
+	om.grid.specials[oc[0]] = {"mark": "orbit_m"}
+	om.round_patterns = ["parity"]
+	om.score = om.requirement
+	om._check_round_end()
+	eq(om.consumables, [{"id": "planet_parity", "kind": "celestial"}], "orbit mark: a written digit there at the win creates the last Pattern's Upgrade")
+	var im = mk.call("AN_INSIGHT")
+	var ili: int = im.open_lines()[0]
+	im.grid.specials[im.grid.lines[ili]["cells"][0]] = {"mark": "insight_m"}
+	im.rewrite(ili)
+	is_true(im.consumables.size() == 1 and im.consumables[0]["kind"] == "tool", "insight mark: rewriting its line creates a Tool")
+	# Shop, Packs, Lemma, Rule Variant
+	var plain = Run.new_run(catalog, "AN_SHOP0")
+	var saw := false
+	for k in 300:
+		if plain._roll_item()["kind"] == "anomaly":
+			saw = true
+	eq(saw, false, "anomalies: not in the shop normally")
+	var ar = Run.new_run(catalog, "AN_SHOP1", "anomalous")
+	eq(ar.consumables, [{"id": "fractalize", "kind": "anomaly"}], "anomalous rules: start with Fractalize")
+	for k in 300:
+		if ar._roll_item()["kind"] == "anomaly":
+			saw = true
+	is_true(saw, "anomalous rules: Anomalies appear in the shop")
+	ar.phase = "shop"
+	ar.money = 20
+	ar.shop["items"] = [{"kind": "anomaly", "id": "singularity", "base_cost": 4, "cost": 4, "sold": false}, {"kind": "anomaly", "id": "composites", "base_cost": 4, "cost": 4, "sold": false}]
+	eq([ar.buy_and_use(0)["ok"], ar.buy_and_use(1)["ok"]], [true, false], "anomalies: Buy & Use only for those that need no grid")
+	ar.shop["packs"] = [{"id": "anomaly_p", "size": "normal", "base_cost": 4, "cost": 4, "sold": false}]
+	ar.consumables = []
+	ar.open_pack(0)
+	eq(ar.pack_open["choices"].size(), 2, "anomaly pack: Normal shows 2")
+	ar.pack_open["choices"] = ["echo_mark", "singularity"]
+	ar.pick_from_pack(0)
+	eq(ar.consumables, [{"id": "echo_mark", "kind": "anomaly"}], "anomaly pack: a grid Anomaly is kept")
+	var Lm = load("res://core/lemmas.gd")
+	var al = Run.new_run(catalog, "AN_LEMMA")
+	Lm.add(al, {"id": "anomaly_l"})
+	Lm.fire(al, "select")
+	eq([al.pack_open.get("id", ""), al.pack_open.get("size", "")], ["anomaly_p", "normal"], "anomaly lemma: a free Anomaly Pack")
+	var rc = Run.new_run(catalog, "AN_RECALL")
+	rc.start_blind()
+	rc.consumables.append({"id": "singularity", "kind": "anomaly"})
+	rc.use_consumable(0)
+	eq(rc.last_consumable, {}, "recall: does not repeat Anomalies")
+	for k in 4:
+		var bt = Run.new_run(catalog, "BOTANOM%d" % k, "anomalous")
+		var steps := 0
+		while Bot.step(bt) and steps < 3000:
+			steps += 1
+		is_true(bt.phase in ["lost", "won"], "anomalous rules: a bot run ends (%s, ante %d)" % [bt.phase, bt.ante])
+	for id in An.SPEC:
+		covered.append(id)
+	for id in ["anomaly_p", "anomaly_l", "anomalous", "orbit_m", "insight_m", "gold_m", "echo_m"]:
 		covered.append(id)
 	suites_done += 1
 

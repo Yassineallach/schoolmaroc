@@ -12,6 +12,7 @@
 extends RefCounted
 
 const Registry = preload("res://content/registry.gd")
+const Anomalies = preload("res://core/anomalies.gd")
 const SHOP_RARITIES := ["common", "uncommon", "rare"]
 
 ## id → [target kind, min targets, max targets]
@@ -53,12 +54,23 @@ static func is_ready(id: String) -> bool:
 	return SPEC.has(id)
 
 
+## [kind, min, max] for a Tool or an Anomaly (they share the targeting screen).
+static func spec(id: String) -> Array:
+	return SPEC.get(id, Anomalies.SPEC.get(id, ["none", 0, 0]))
+
+
 static func target_kind(id: String) -> String:
-	return SPEC.get(id, ["none"])[0]
+	return spec(id)[0]
 
 
+## Needs the grid on screen: targets to choose, or a change to the current Challenge.
 static func needs_targets(id: String) -> bool:
 	return target_kind(id) != "none"
+
+
+## Has targets to choose (the choosing banner); "round" items act at once in a Challenge.
+static func chooses_targets(id: String) -> bool:
+	return not target_kind(id) in ["none", "round"]
 
 
 ## Is `t` (a cell Vector2i, or a line index for "lines") a valid target for this Tool now?
@@ -69,6 +81,8 @@ static func valid_target(run, id: String, t) -> bool:
 	match target_kind(id):
 		"cells", "pair":
 			return t is Vector2i and not g.is_block(t) and g.lines_at(t).any(func(li): return g.is_open(li))
+		"special":
+			return t is Vector2i and not g.is_block(t) and not g.specials.get(t, {}).is_empty()
 		"digits":
 			return t is Vector2i and run.entries.has(t)
 		"locked":
@@ -81,28 +95,31 @@ static func valid_target(run, id: String, t) -> bool:
 ## Checks the targets, then applies the Tool. Returns {"ok", …} or an error; on an error
 ## nothing has changed.
 static func use(run, id: String, targets: Array) -> Dictionary:
-	if not is_ready(id):
-		return {"ok": false, "error": "this Tool is not ready yet"}
-	var spec: Array = SPEC[id]
-	var kind: String = spec[0]
+	var anomaly := Anomalies.is_ready(id)
+	if not is_ready(id) and not anomaly:
+		return {"ok": false, "error": "this item is not ready yet"}
+	var sp: Array = spec(id)
+	var kind: String = sp[0]
 	if kind != "none":
 		if run.phase != "round":
 			return {"ok": false, "error": "use it during a Challenge, on the grid"}
-		if targets.size() < spec[1] or targets.size() > spec[2]:
-			return {"ok": false, "error": "choose %s" % (str(spec[1]) if spec[1] == spec[2] else "%d to %d" % [spec[1], spec[2]])}
+		if targets.size() < sp[1] or targets.size() > sp[2]:
+			return {"ok": false, "error": "choose %s" % (str(sp[1]) if sp[1] == sp[2] else "%d to %d" % [sp[1], sp[2]])}
 		var seen := {}
 		for t in targets:
 			if seen.has(t) or not valid_target(run, id, t):
 				return {"ok": false, "error": "not a valid choice"}
 			seen[t] = true
+	if anomaly:
+		return Anomalies.use(run, id, targets)
 	match kind:
 		"none":
 			return _use_plain(run, id)
 		"cells":
 			for c in targets:
-				var sp: Dictionary = run.grid.specials.get(c, {}).duplicate()
-				sp["coating"] = COATING[id]
-				run.grid.specials[c] = sp
+				var cell_sp: Dictionary = run.grid.specials.get(c, {}).duplicate()
+				cell_sp["coating"] = COATING[id]
+				run.grid.specials[c] = cell_sp
 			run._best_cache = {}
 			return {"ok": true, "cells": targets}
 		"pair":

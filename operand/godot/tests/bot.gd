@@ -54,11 +54,11 @@ static func _use_items(run) -> void:
 		guard += 1
 		var c: Dictionary = run.consumables[i]
 		var targets := []
-		if c["kind"] == "tool" and Tools.needs_targets(c["id"]):
+		if c["kind"] in ["tool", "anomaly"] and Tools.needs_targets(c["id"]):
 			if run.phase != "round":
 				i += 1
 				continue
-			var spec: Array = Tools.SPEC[c["id"]]
+			var spec: Array = Tools.spec(c["id"])
 			var cands := []
 			if spec[0] == "lines":
 				cands = run.open_lines()

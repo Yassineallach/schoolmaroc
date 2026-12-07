@@ -16,6 +16,7 @@ const Registry = preload("res://content/registry.gd")
 const Trials = preload("res://content/trials.gd")
 const Tools = preload("res://core/tools.gd")
 const Lemmas = preload("res://core/lemmas.gd")
+const Anomalies = preload("res://core/anomalies.gd")
 
 const REQUIREMENTS := [600, 3000, 7000, 12000, 18000, 25000, 34000, 45000]
 const WIN_ANTE := 8
@@ -26,7 +27,7 @@ const SHOWDOWN_REWARD := 8
 const ALL_DIGITS := [1, 2, 3, 4, 5, 6, 7, 8, 9]
 const OPS := ["+", "-", "*", "/"]
 const RARITY_WEIGHT := {"common": 70, "uncommon": 25, "rare": 5}
-const SHOP_WEIGHT := {"modifier": 20, "celestial": 4, "tool": 4}
+const SHOP_WEIGHT := {"modifier": 20, "celestial": 4, "tool": 4, "anomaly": 2}
 
 var catalog: Dictionary
 var rng
@@ -45,6 +46,7 @@ var params := {
 	# Changed by Theorems (docs/02-design.md §9):
 	"shop_slots": 2, "price_mult": 1.0, "celestial_weight": 1, "extra_specials": 0,
 	"boss_rerolls": 0, "parallax": false, "tool_weight": 1,
+	"anomaly_weight": 0,   # Anomalies in the shop only with Anomalous Rules
 
 }
 var allowed_digits: Array = ALL_DIGITS.duplicate()   # set by the Rule Variant
@@ -97,11 +99,12 @@ const THEOREMS_READY := ["tool_supply", "tool_monopoly", "pigeonhole", "pigeonho
 const THEOREM_COST := 10
 const BOSS_REROLL_COST := 10
 ## Packs that work today, and their sizes: shown, picks, base price.
-const PACKS_READY := {"orbit_p": 4, "toolkit_p": 4, "modifier_p": 2}      # kind → shop weight
+const PACKS_READY := {"orbit_p": 4, "toolkit_p": 4, "modifier_p": 2, "anomaly_p": 1}      # kind → shop weight
 const PACK_SIZES := {
 	"orbit_p": {"normal": [3, 1, 4], "jumbo": [5, 1, 6], "mega": [5, 2, 8]},
 	"toolkit_p": {"normal": [3, 1, 4], "jumbo": [5, 1, 6], "mega": [5, 2, 8]},
 	"modifier_p": {"normal": [2, 1, 4], "jumbo": [4, 1, 6], "mega": [4, 2, 8]},
+	"anomaly_p": {"normal": [2, 1, 4], "jumbo": [4, 1, 6], "mega": [4, 2, 8]},
 }
 const PACK_SIZE_WEIGHT := {"normal": 8, "jumbo": 4, "mega": 1}
 
@@ -692,6 +695,13 @@ func rewrite(li: int) -> Dictionary:
 	stats["rewrites_used"] = stats.get("rewrites_used", 0) + 1
 	for m in modifiers:
 		m.on_rewrite({"run": self, "line": li})
+	# Insight Mark: each marked cell of the rewritten line creates a Tool (room permitting).
+	for c in grid.lines[li]["cells"]:
+		if grid.specials.get(c, {}).get("mark", "") == "insight_m" and consumables.size() < params["consumable_slots"]:
+			var pool: Array = Tools.SPEC.keys()
+			pool.sort()
+			consumables.append({"id": rng.pick("tool", pool), "kind": "tool"})
+			lemma_events.append({"id": "", "text": "Insight Mark: a Tool", "mark": "insight_m"})
 	_check_round_end()
 	return {"ok": true, "from": before, "to": grid.lines[li]["target"], "phase": phase}
 
@@ -704,6 +714,7 @@ func _check_round_end() -> void:
 		phase = "cash_out"
 		stats["rounds"] += 1
 		stats["unused_rewrites"] = stats.get("unused_rewrites", 0) + rewrites_left
+		_orbit_marks()
 		if blind == 2:
 			bag.on_boss_defeated(self)
 		if blind == 2 and ante == int(trial_rule("constant_after_ante", -1)):
@@ -714,6 +725,17 @@ func _check_round_end() -> void:
 	elif plays_left <= 0 or open_lines().is_empty() or (rewrites_left <= 0 and not _any_line_playable()):
 		phase = "lost"
 		stats["defeated_by"] = boss_id if blind == 2 else BLIND_KINDS[blind]
+
+
+## Orbit Mark: a cell holding a written digit when a Challenge is won creates the Upgrade for
+## the last Pattern played (if there is a free slot).
+func _orbit_marks() -> void:
+	if round_patterns.is_empty():
+		return
+	for c in grid.specials:
+		if grid.specials[c].get("mark", "") == "orbit_m" and entries.has(c) and consumables.size() < params["consumable_slots"]:
+			consumables.append({"id": "planet_" + str(round_patterns[-1]), "kind": "celestial"})
+			lemma_events.append({"id": "", "text": "Orbit Mark: an Upgrade", "mark": "orbit_m"})
 
 
 func _any_line_playable() -> bool:
@@ -840,13 +862,18 @@ func _roll_item() -> Dictionary:
 		mods = []
 	var cel_w: int = SHOP_WEIGHT["celestial"] * int(params.get("celestial_weight", 1))
 	var tool_w: int = SHOP_WEIGHT["tool"] * int(params.get("tool_weight", 1))
-	var total: int = SHOP_WEIGHT["modifier"] + cel_w + tool_w
+	var ano_w: int = SHOP_WEIGHT["anomaly"] * int(params.get("anomaly_weight", 0))
+	var total: int = SHOP_WEIGHT["modifier"] + cel_w + tool_w + ano_w
 	if not mods.is_empty() and rng.randi_in("shop", 1, total) <= SHOP_WEIGHT["modifier"]:
 		var rar := _roll_rarity()
 		var of_rarity: Array = mods.filter(func(e): return e["rarity"] == rar)
 		var e: Dictionary = rng.pick("shop", of_rarity if not of_rarity.is_empty() else mods)
 		return {"kind": "modifier", "id": e["id"], "base_cost": int(e["cost"]), "cost": price(int(e["cost"])), "sold": false}
-	var roll2: int = rng.randi_in("shop", 1, cel_w + tool_w)
+	var roll2: int = rng.randi_in("shop", 1, cel_w + tool_w + ano_w)
+	if roll2 > cel_w + tool_w:
+		var ids: Array = Anomalies.SPEC.keys()
+		ids.sort()
+		return {"kind": "anomaly", "id": rng.pick("shop", ids), "base_cost": 4, "cost": price(4), "sold": false}
 	if roll2 > cel_w:
 		var tools: Array = Tools.SPEC.keys()
 		tools.sort()
@@ -883,9 +910,9 @@ func buy_and_use(i: int) -> Dictionary:
 	if phase != "shop" or i < 0 or i >= shop["items"].size():
 		return _err("nothing to buy")
 	var it: Dictionary = shop["items"][i]
-	if it["kind"] == "tool":
+	if it["kind"] == "tool" or it["kind"] == "anomaly":
 		if Tools.needs_targets(it["id"]):
-			return _err("this Tool needs the grid: buy it and use it in a Challenge")
+			return _err("this item needs the grid: buy it and use it in a Challenge")
 		if money < it["cost"]:
 			return _err("not enough money")
 		if it["sold"]:
@@ -897,7 +924,7 @@ func buy_and_use(i: int) -> Dictionary:
 			return tr
 		it["sold"] = true
 		stats["purchased"] = stats.get("purchased", 0) + 1
-		if it["id"] != "recall":
+		if it["kind"] == "tool" and it["id"] != "recall":
 			last_consumable = {"id": it["id"], "kind": "tool"}
 		tr["tool"] = it["id"]
 		return tr
@@ -991,15 +1018,15 @@ func use_consumable(i: int, targets: Array = []) -> Dictionary:
 	if not pack_open.is_empty():
 		return _err("finish the Pack first")
 	var c: Dictionary = consumables[i]
-	if c["kind"] == "tool":
+	if c["kind"] == "tool" or c["kind"] == "anomaly":
 		# The used Tool leaves first, so a Tool that creates items has its slot to fill.
 		consumables.remove_at(i)
 		var r: Dictionary = Tools.use(self, c["id"], targets)
 		if not r.get("ok", false):
 			consumables.insert(i, c)
 			return r
-		if c["id"] != "recall":
-			last_consumable = c.duplicate()
+		if c["kind"] == "tool" and c["id"] != "recall":
+			last_consumable = c.duplicate()   # Recall repeats Tools and Upgrades, not Anomalies
 		r["tool"] = c["id"]
 		return r
 	if c["kind"] != "celestial":
@@ -1222,6 +1249,9 @@ func _pack_choices(kind: String, n: int) -> Array:
 	elif kind == "toolkit_p":
 		pool = Tools.SPEC.keys()
 		pool.sort()
+	elif kind == "anomaly_p":
+		pool = Anomalies.SPEC.keys()
+		pool.sort()
 	else:
 		var banned: Array = trial_rule("banned_relics", [])
 		var owned: Array = modifiers.map(func(m): return m.id)
@@ -1261,12 +1291,13 @@ func pick_from_pack(j: int) -> Dictionary:
 		levels[key] = levels.get(key, 1) + 1
 		out["levelled"] = key
 		last_consumable = {"id": id, "kind": "celestial"}
-	elif pack_open["id"] == "toolkit_p":
-		# A Tool that needs the grid joins your Tools to use in a Challenge; others act now.
+	elif pack_open["id"] == "toolkit_p" or pack_open["id"] == "anomaly_p":
+		# A Tool or Anomaly that needs the grid is kept to use in a Challenge; others act now.
+		var ckind := "tool" if pack_open["id"] == "toolkit_p" else "anomaly"
 		if Tools.needs_targets(id):
 			if consumables.size() >= params["consumable_slots"]:
-				return _err("no free Tool slot")
-			consumables.append({"id": id, "kind": "tool"})
+				return _err("no free slot")
+			consumables.append({"id": id, "kind": ckind})
 			out["kept"] = true
 		else:
 			var saved_pack := pack_open
@@ -1275,7 +1306,7 @@ func pick_from_pack(j: int) -> Dictionary:
 			pack_open = saved_pack
 			if not tr.get("ok", false):
 				return tr
-			if id != "recall":
+			if ckind == "tool" and id != "recall":
 				last_consumable = {"id": id, "kind": "tool"}
 			out.merge(tr)
 	else:

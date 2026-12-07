@@ -42,11 +42,13 @@ const SPEC := {
 	"speed_l": ["now", 1],
 	"orbital_l": ["now", 2],
 	"economy_l": ["now", 1],
+	"anomaly_l": ["select", 2],
 }
-## Not offered yet: inverse_l (the Inverse edition), tile_l (Cell Packs), anomaly_l (Anomalies).
+## Not offered yet: inverse_l (the Inverse edition), tile_l (Cell Packs).
 
 const FINISH := {"etched_l": "etched", "prismatic_l": "prismatic", "fractal_l": "fractal"}
-const PACK := {"toolkit_l": "toolkit_p", "orbit_l": "orbit_p", "modifier_l": "modifier_p"}
+const PACK := {"toolkit_l": "toolkit_p", "orbit_l": "orbit_p", "modifier_l": "modifier_p", "anomaly_l": "anomaly_p"}
+const PACK_SIZE := {"anomaly_l": "normal"}     # the others open a Mega Pack
 const RARITY := {"uncommon_l": "uncommon", "rare_l": "rare"}
 
 
@@ -151,13 +153,14 @@ static func _act(run, h: Dictionary, ctx: Dictionary) -> Dictionary:
 				if run.boss_id != before:
 					break
 			return {"text": "New Boss", "from": before, "to": run.boss_id}
-		"toolkit_l", "orbit_l", "modifier_l":
+		"toolkit_l", "orbit_l", "modifier_l", "anomaly_l":
 			var kind: String = PACK[id]
-			var spec: Array = run.PACK_SIZES[kind]["mega"]
+			var size: String = PACK_SIZE.get(id, "mega")
+			var spec: Array = run.PACK_SIZES[kind][size]
 			var choices: Array = run._pack_choices(kind, spec[0])
 			if choices.is_empty():
 				return {"text": "Nope", "nope": true}
-			run.pack_open = {"id": kind, "size": "mega", "choices": choices, "taken": [], "picks_left": spec[1], "free": true}
+			run.pack_open = {"id": kind, "size": size, "choices": choices, "taken": [], "picks_left": spec[1], "free": true}
 			return {"text": "Free Pack", "pack": kind}
 		"juggle_l":
 			run.rewrites_left += 3
