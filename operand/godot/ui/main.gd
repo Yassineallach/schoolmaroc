@@ -339,8 +339,8 @@ const TARGET_HINT := {
 	"cells": "tap up to %d cells",
 	"digits": "tap up to %d written digits",
 	"locked": "tap up to %d locked digits",
-	"lines": "tap a clue or a cell to choose %d line(s)",
-	"pair": "tap the cell to change, then the cell to copy",
+	"lines": "tap clues to pick %d line(s)",
+	"pair": "tap the cell to change, then its model",
 }
 
 
@@ -421,7 +421,14 @@ func _targeting_banner() -> void:
 	var hint: String = TARGET_HINT[spec[0]]
 	if hint.contains("%d"):
 		hint = hint % spec[2]
-	var lab := _fitting(K.label("%s: %s  (%d chosen)" % [name, hint, targeting["picked"].size()], 24), 760)
+	# Keep clear of the Upgrades & Tools slots on the right (the left edge of the first one).
+	var vw := get_viewport_rect().size.x
+	var right := vw - 20.0
+	for n in cons_nodes:
+		if is_instance_valid(n) and n.is_inside_tree():
+			right = minf(right, n.get_global_rect().position.x - 30.0)
+	var room: float = right - (SIDE_W + 20) - 24 - 2 * 140 - 24 - 24
+	var lab := _fitting(K.label("%s: %s  (%d chosen)" % [name, hint, targeting["picked"].size()], 24), maxf(room, 240.0))
 	lab.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(lab)
 	var apply := K.button("Apply", K.GREEN, 24, Vector2(140, 60))
@@ -446,8 +453,7 @@ func _targeting_banner() -> void:
 	box.set_meta("tip", true)
 	fx.add_child(box)
 	box.reset_size()
-	var vw := get_viewport_rect().size.x
-	box.position = Vector2(SIDE_W + 20 + (vw - SIDE_W - 40 - box.size.x) / 2.0, 12)
+	box.position = Vector2(SIDE_W + 20 + maxf(0.0, (right - SIDE_W - 20 - box.size.x) / 2.0), 12)
 
 
 ## A line above the best ever scored: saved at once, and announced (not on the very first line
@@ -1282,7 +1288,7 @@ func _item_token(it: Dictionary, size: Vector2) -> Token:
 
 ## Catalog entry for a consumable / shop entry.
 func _item_entry(it: Dictionary) -> Dictionary:
-	var kind := {"modifier": "modifiers", "tool": "tools"}.get(it.get("kind", ""), "celestials")
+	var kind: String = {"modifier": "modifiers", "tool": "tools"}.get(it.get("kind", ""), "celestials")
 	return Game.run_entry(kind, it["id"])
 
 
