@@ -271,7 +271,9 @@ func _extra_screens() -> void:
 	await _shot("16a_stats")
 	for id in ["pigeonhole", "discount", "parallax", "power_set"]:
 		Game.discover("theorems", id)
-	for id in ["orbit_p", "modifier_p"]:
+	for id in ["probability", "copy", "retarget", "construct", "gild"]:
+		Game.discover("tools", id)
+	for id in ["orbit_p", "modifier_p", "toolkit_p"]:
 		Game.discover("packs", id)
 	for t in 7:
 		ui._coll_tab = t

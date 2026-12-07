@@ -249,8 +249,8 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 14 | Nacho Tong | +1 more hand per round | **Strong Induction** | +1 more Play per round. | Induction Step | — | tested ✓src |
 | 15 | Wasteful | +1 discard per round | **Scrap Paper** | +1 Rewrite per round. | — | — | tested ✓src |
 | 16 | Recyclomancy | +1 more discard per round | **Recycling Lemma** | +1 more Rewrite per round. | Scrap Paper | — | tested ✓src |
-| 17 | Tarot Merchant | Tarots appear 2× more in shop | **Tool Supply** | Tools appear 2× more often in the shop. | — | — | designed ✓src |
-| 18 | Tarot Tycoon | Tarots appear 4× more in shop | **Tool Monopoly** | Tools appear 4× more often. | Tool Supply | — | designed ✓src |
+| 17 | Tarot Merchant | Tarots appear 2× more in shop | **Tool Supply** | Tools appear 2× more often in the shop. | — | — | tested ✓src |
+| 18 | Tarot Tycoon | Tarots appear 4× more in shop | **Tool Monopoly** | Tools appear 4× more often. | Tool Supply | — | tested ✓src |
 | 19 | Planet Merchant | Planets appear 2× more | **Star Catalog** | Planets and Moons appear 2× more often. | — | — | tested ✓src |
 | 20 | Planet Tycoon | Planets appear 4× more | **Sky Survey** | Planets and Moons appear 4× more often. | Star Catalog | — | tested ✓src |
 | 21 | Seed Money | Interest cap raised to $10 | **Interest Bound** | Interest cap raised to $10. | — | — | tested ✓src |
@@ -274,31 +274,31 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 
 | # | Reference | Reference effect | OPERAND | Effect | Notes | Synergies | Status |
 |---|---|---|---|---|---|---|---|
-| 1 | The Fool | Create the last Tarot or Planet used | **Recall** | Create a copy of the last Tool, Planet or Moon used this run (not Recall). |  | — | designed ✓src |
-| 2 | The Magician | Up to 2 cards become Lucky | **Probability** | Up to 2 cells gain the Probable coating. |  | — | designed ✓src |
-| 3 | The High Priestess | Create up to 2 random Planets | **Star Chart** | Create up to 2 random Planets or Moons. |  | — | designed ✓src |
-| 4 | The Empress | Up to 2 cards become Mult cards | **Charge** | Up to 2 cells gain the Charged coating. |  | — | designed ✓src |
-| 5 | The Emperor | Create up to 2 random Tarots | **Toolbox** | Create up to 2 random Tools. |  | — | designed ✓src |
-| 6 | The Hierophant | Up to 2 cards become Bonus cards | **Weight** | Up to 2 cells gain the Weighted coating. |  | — | designed ✓src |
+| 1 | The Fool | Create the last Tarot or Planet used | **Recall** | Create a copy of the last Tool, Planet or Moon used this run (not Recall). |  | — | tested ✓src |
+| 2 | The Magician | Up to 2 cards become Lucky | **Probability** | Up to 2 cells gain the Probable coating. |  | — | tested ✓src |
+| 3 | The High Priestess | Create up to 2 random Planets | **Star Chart** | Create up to 2 random Planets or Moons. |  | — | tested ✓src |
+| 4 | The Empress | Up to 2 cards become Mult cards | **Charge** | Up to 2 cells gain the Charged coating. |  | — | tested ✓src |
+| 5 | The Emperor | Create up to 2 random Tarots | **Toolbox** | Create up to 2 random Tools. |  | — | tested ✓src |
+| 6 | The Hierophant | Up to 2 cards become Bonus cards | **Weight** | Up to 2 cells gain the Weighted coating. |  | — | tested ✓src |
 | 7 | The Lovers | 1 card becomes Wild | **Variable** | 1 cell becomes Variable (its digit counts as every digit for Patterns). |  | — | designed ✓src |
-| 8 | The Chariot | 1 card becomes Steel | **Iron** | 1 cell gains the Iron coating. |  | — | designed ✓src |
-| 9 | Justice | 1 card becomes Glass | **Crystal** | 1 cell gains the Crystal coating. |  | — | designed ✓src |
-| 10 | The Hermit | Double money (max +$20) | **Doubling Time** | Double your money (max +$20). |  | — | designed ✓src |
-| 11 | The Wheel of Fortune | 1 in 4: random edition on a Joker | **Coin Flip** | 1 in 4 chance to add a random Finish to a random Relic. |  | — | designed ✓src |
-| 12 | Strength | Up to 2 cards +1 rank | **Increment** | Up to 2 written digits gain +1 (9 wraps to 1). |  | — | designed ✓src |
-| 13 | The Hanged Man | Destroy up to 2 cards | **Erase** | Unlock up to 2 locked digits so they can be written again; their lines stay scored. |  | — | designed ✓src |
-| 14 | Death | Left card becomes a copy of the right | **Copy** | Choose 2 cells: the first takes the special property of the second. |  | — | designed ✓src |
-| 15 | Temperance | Gain total Joker sell value (max $50) | **Liquidate** | Gain the total sell value of your Relics (max $50). |  | — | designed ✓src |
-| 16 | The Devil | 1 card becomes Gold | **Gild** | 1 cell gains the Gilded coating. |  | — | designed ✓src |
-| 17 | The Tower | 1 card becomes Stone | **Nullify** | 1 cell becomes a Zero cell. |  | — | designed ✓src |
-| 18 | The Star | Up to 3 cards become Diamonds | **Double** | Up to 2 written digits of 1–4 are doubled. |  | — | designed ✓src |
-| 19 | The Moon | Up to 3 cards become Clubs | **Halve** | Up to 2 written even digits are halved. |  | — | designed ✓src |
-| 20 | The Sun | Up to 3 cards become Hearts | **Complement** | Up to 3 written digits become 10 − n. |  | — | designed ✓src |
-| 21 | The World | Up to 3 cards become Spades | **Decrement** | Up to 2 written digits −1 (1 wraps to 9). |  | — | designed ✓src |
-| 22 | Judgement | Create a random Joker | **Construct** | Create a random Relic (needs room). |  | — | designed ✓src |
-| 23 | *original* | — | **Retarget** | Reroll the target of one unplayed line (keeps it solvable). |  | — | designed |
-| 24 | *original* | — | **Transpose** | Swap the targets of two unplayed lines of the same length. |  | — | designed |
-| 25 | *original* | — | **Lift** | Unlock one locked digit so it can be changed. Its scored line stays scored. |  | — | designed |
+| 8 | The Chariot | 1 card becomes Steel | **Iron** | 1 cell gains the Iron coating. |  | — | tested ✓src |
+| 9 | Justice | 1 card becomes Glass | **Crystal** | 1 cell gains the Crystal coating. |  | — | tested ✓src |
+| 10 | The Hermit | Double money (max +$20) | **Doubling Time** | Double your money (max +$20). |  | — | tested ✓src |
+| 11 | The Wheel of Fortune | 1 in 4: random edition on a Joker | **Coin Flip** | 1 in 4 chance to add a random Finish to a random Relic. |  | — | tested ✓src |
+| 12 | Strength | Up to 2 cards +1 rank | **Increment** | Up to 2 written digits gain +1 (9 wraps to 1). |  | — | tested ✓src |
+| 13 | The Hanged Man | Destroy up to 2 cards | **Erase** | Unlock up to 2 locked digits so they can be written again; their lines stay scored. |  | — | tested ✓src |
+| 14 | Death | Left card becomes a copy of the right | **Copy** | Choose 2 cells: the first takes the special property of the second. |  | — | tested ✓src |
+| 15 | Temperance | Gain total Joker sell value (max $50) | **Liquidate** | Gain the total sell value of your Relics (max $50). |  | — | tested ✓src |
+| 16 | The Devil | 1 card becomes Gold | **Gild** | 1 cell gains the Gilded coating. |  | — | tested ✓src |
+| 17 | The Tower | 1 card becomes Stone | **Nullify** | 1 cell becomes a Zero cell. |  | — | tested ✓src |
+| 18 | The Star | Up to 3 cards become Diamonds | **Double** | Up to 2 written digits of 1–4 are doubled. |  | — | tested ✓src |
+| 19 | The Moon | Up to 3 cards become Clubs | **Halve** | Up to 2 written even digits are halved. |  | — | tested ✓src |
+| 20 | The Sun | Up to 3 cards become Hearts | **Complement** | Up to 3 written digits become 10 − n. |  | — | tested ✓src |
+| 21 | The World | Up to 3 cards become Spades | **Decrement** | Up to 2 written digits −1 (1 wraps to 9). |  | — | tested ✓src |
+| 22 | Judgement | Create a random Joker | **Construct** | Create a random Relic (needs room). |  | — | tested ✓src |
+| 23 | *original* | — | **Retarget** | Reroll the target of one unplayed line (keeps it solvable). |  | — | tested |
+| 24 | *original* | — | **Transpose** | Swap the targets of two unplayed lines of the same length. |  | — | tested |
+| 25 | *original* | — | **Lift** | Unlock one locked digit so it can be changed. Its scored line stays scored. |  | — | tested |
 | 26 | *original* | — | **Parenthesis** | Your next line may use one pair of parentheses. |  | — | designed |
 | 27 | *original* | — | **Rounding** | Your next line is accepted within ±2 of its target. |  | — | designed |
 
@@ -335,12 +335,12 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 3 | Yellow Deck | +$10 at start | **Capital Rules** | Start with an extra $10. |  | — | tested ✓src |
 | 4 | Green Deck | $2 per remaining hand, $1 per discard, no interest | **Efficiency Rules** | End of round pays $2 per unused Play and $1 per unused Rewrite; no interest. |  | — | tested ✓src |
 | 5 | Black Deck | +1 Joker slot, −1 hand | **Abstract Rules** | +1 Relic slot, −1 Play. |  | — | tested ✓src |
-| 6 | Magic Deck | Starts with Crystal Ball and 2 Fools | **Toolkit Rules** | Start with Extra Memory and 2 Recall tools. |  | — | designed ✓src |
+| 6 | Magic Deck | Starts with Crystal Ball and 2 Fools | **Toolkit Rules** | Start with Extra Memory and 2 Recall tools. |  | — | tested ✓src |
 | 7 | Nebula Deck | Starts with Telescope, −1 consumable slot | **Orbital Rules** | Start with Parallax; −1 consumable slot. |  | — | tested ✓src |
 | 8 | Ghost Deck | Spectrals in shop, start with Hex | **Anomalous Rules** | Anomalies can appear in the shop; start with Fractalize. |  | — | designed ✓src |
 | 9 | Abandoned Deck | No face cards | **Composite Rules** | No primes: only 1, 4, 6, 8 and 9 can be written. |  | — | tested ✓src |
 | 10 | Checkered Deck | Only Spades and Hearts | **Binary Rules** | Only powers of two: 1, 2, 4 and 8 can be written. |  | — | tested ✓src |
-| 11 | Zodiac Deck | Tarot Merchant, Planet Merchant, Overstock | **Merchant Rules** | Start with Tool Supply, Star Catalog and Pigeonhole Principle. |  | — | designed ✓src |
+| 11 | Zodiac Deck | Tarot Merchant, Planet Merchant, Overstock | **Merchant Rules** | Start with Tool Supply, Star Catalog and Pigeonhole Principle. |  | — | tested ✓src |
 | 12 | Painted Deck | +2 hand size, −1 Joker slot | **Wide Rules** | +2 Rewrites, −1 Relic slot. |  | — | tested ✓src |
 | 13 | Anaglyph Deck | Double Tag after each Boss | **Stereo Rules** | Gain a Double Lemma after each Boss. |  | — | designed ✓src |
 | 14 | Plasma Deck | Balance Chips and Mult; 2× blind size | **Equilibrium Rules** | Before the final multiply, Chips and Mult both become their mean; requirements ×2. |  | — | tested ✓src |
@@ -444,8 +444,8 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 4 | Glass card | ×2 Mult, 1 in 4 destroyed | **Crystal (coating)** | ×2 Mult; 1 in 4 chance to shatter after scoring. |  | — | tested ✓src |
 | 5 | Steel card | ×1.5 Mult while held | **Iron (coating)** | ×1.5 Mult while it holds a pending digit outside the scored line. |  | — | tested ✓src |
 | 6 | Stone card | +50 Chips, no rank or suit, always scores | **Zero (coating)** | Value 0, +50 Chips, ignored by Patterns. Dividing by it is illegal. |  | — | tested ✓src |
-| 7 | Gold card | $3 if held at end of round | **Gilded (coating)** | $3 at end of round if it holds a pending digit. |  | — | designed ✓src |
-| 8 | Lucky card | 1 in 5 +20 Mult, 1 in 15 $20 | **Probable (coating)** | 1 in 5: +20 Mult. 1 in 15: $20. |  | — | designed ✓src |
+| 7 | Gold card | $3 if held at end of round | **Gilded (coating)** | $3 at end of round if it holds a pending digit. |  | — | tested ✓src |
+| 8 | Lucky card | 1 in 5 +20 Mult, 1 in 15 $20 | **Probable (coating)** | 1 in 5: +20 Mult. 1 in 15: $20. |  | — | tested ✓src |
 | 9 | Foil | +50 Chips | **Etched (finish)** | +50 Chips. |  | — | tested ✓src |
 | 10 | Holographic | +10 Mult | **Prismatic (finish)** | +10 Mult. |  | — | tested ✓src |
 | 11 | Polychrome | ×1.5 Mult | **Fractal (finish)** | ×1.5 Mult. |  | — | tested ✓src |
@@ -462,7 +462,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 
 | # | Reference | Reference effect | OPERAND | Effect | Notes | Synergies | Status |
 |---|---|---|---|---|---|---|---|
-| 1 | Arcana Pack | Choose Tarots (normal 1 of 3, jumbo 1 of 5, mega 2 of 5) | **Toolkit Pack** | Choose Tools; used immediately on the grid. Normal / Jumbo / Mega. |  | — | designed ✓src |
+| 1 | Arcana Pack | Choose Tarots (normal 1 of 3, jumbo 1 of 5, mega 2 of 5) | **Toolkit Pack** | Choose Tools; used immediately on the grid. Normal / Jumbo / Mega. |  | — | tested ✓src |
 | 2 | Celestial Pack | Choose Planets | **Orbit Pack** | Choose Upgrades (Planets and Moons). Normal / Jumbo / Mega. |  | — | tested ✓src |
 | 3 | Spectral Pack | Choose Spectrals | **Anomaly Pack** | Choose Anomalies. Normal / Jumbo / Mega. |  | — | designed ✓src |
 | 4 | Standard Pack | Choose playing cards to add to deck | **Cell Pack** | Choose special properties for cells of your next grids. Normal / Jumbo / Mega. |  | — | designed ✓src |
