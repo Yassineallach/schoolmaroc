@@ -278,6 +278,19 @@ func _extra_screens() -> void:
 	await get_tree().create_timer(0.6).timeout
 	ui._toggle_card("mod:0")
 	await _shot("18b_constant_relic")
+	# Chaos Rules: the Minor Challenge shows its extra Boss rule, on the panel and in the round
+	Game.new_run("chaos", "CHAOSSHOT")
+	ui._reset_round_ui()
+	ui.refresh()
+	await get_tree().create_timer(0.8).timeout
+	await _shot("19_chaos_select")
+	# The longest Boss rule, to prove the sidebar still fits
+	Game.run.chaos_id = "long_line"
+	Game.run.chaos = load("res://content/registry.gd").make("bosses", Game.run.entry("bosses", "long_line"))
+	Game.run.start_blind()
+	ui.refresh()
+	await get_tree().create_timer(0.6).timeout
+	await _shot("19a_chaos_round")
 
 
 ## Save a run mid-round, go back to the menu, and continue it through the real buttons.

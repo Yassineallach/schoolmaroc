@@ -914,6 +914,38 @@ func test_theorems_packs(catalog: Dictionary) -> void:
 		if pm.shop["packs"].any(func(p): return p["id"] == "modifier_p"):
 			only_orbit = false
 	is_true(only_orbit, "packs: no Relic Packs in Pure Mathematics")
+	# Rule Variants built on these systems
+	var orb = Run.new_run(catalog, "ORB", "orbital")
+	eq([orb.theorems, orb.params["parallax"], orb.params["consumable_slots"], orb.theorem_available("parallax")], [["parallax"], true, 1, false], "orbital rules: start with Parallax, one consumable slot fewer")
+	var ch = Run.new_run(catalog, "CHAOS", "chaos")
+	is_true(ch.chaos_id != "" and ch.chaos_id != ch.boss_id and Registry.is_implemented("bosses", ch.chaos_id), "chaos rules: the Minor Challenge carries a working Boss rule")
+	ch.start_blind()
+	is_true(ch.active_boss() != null and ch.active_boss().id == ch.chaos_id, "chaos rules: that rule is in force in the Minor Challenge")
+	var seen := {}
+	for k in 12:
+		var cx = Run.new_run(catalog, "CHAOS%d" % k, "chaos")
+		seen[cx.chaos_id] = true
+		cx.blind = 2
+		cx.roll_chaos()
+		is_true(cx.chaos_id == "", "chaos rules: no extra rule on the Boss itself (%d)" % k)
+	is_true(seen.size() > 3, "chaos rules: the rule varies between runs (%d different)" % seen.size())
+	var abs_run = Run.new_run(catalog, "CHAOSBAN", "chaos")
+	abs_run.chaos_id = "integer"
+	abs_run.chaos = Registry.make("bosses", abs_run.entry("bosses", "integer"))
+	abs_run.start_blind()
+	is_true(abs_run.rules["banned_ops"].has("/"), "chaos rules: a Boss rule's ban applies in the Minor Challenge")
+	var chs = Run.from_dict(catalog, JSON.parse_string(JSON.stringify(ch.to_dict())))
+	eq(chs.chaos_id, ch.chaos_id, "chaos rules: the rule survives saving")
+	var plain = Run.new_run(catalog, "PLAIN")
+	plain.start_blind()
+	eq(plain.active_boss(), null, "chaos rules: other Rule Variants have no rule in the Minor Challenge")
+	for bag_id in ["orbital", "chaos"]:
+		var bx = Run.new_run(catalog, "BOTB_" + bag_id, bag_id)
+		var steps := 0
+		while Bot.step(bx) and steps < 3000:
+			steps += 1
+		is_true(bx.phase in ["lost", "won"], "%s rules: a bot run ends (%s, ante %d)" % [bag_id, bx.phase, bx.ante])
+		covered.append(bag_id)
 	# Saving: Theorems and an open Pack survive; an older save without them still loads
 	var sv = shop_run.call("PK5")
 	sv.shop["theorem"] = {"id": "pigeonhole", "base_cost": 10, "cost": 10, "sold": false}

@@ -336,7 +336,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 4 | Green Deck | $2 per remaining hand, $1 per discard, no interest | **Efficiency Rules** | End of round pays $2 per unused Play and $1 per unused Rewrite; no interest. |  | — | tested ✓src |
 | 5 | Black Deck | +1 Joker slot, −1 hand | **Abstract Rules** | +1 Relic slot, −1 Play. |  | — | tested ✓src |
 | 6 | Magic Deck | Starts with Crystal Ball and 2 Fools | **Toolkit Rules** | Start with Extra Memory and 2 Recall tools. |  | — | designed ✓src |
-| 7 | Nebula Deck | Starts with Telescope, −1 consumable slot | **Orbital Rules** | Start with Parallax; −1 consumable slot. |  | — | designed ✓src |
+| 7 | Nebula Deck | Starts with Telescope, −1 consumable slot | **Orbital Rules** | Start with Parallax; −1 consumable slot. |  | — | tested ✓src |
 | 8 | Ghost Deck | Spectrals in shop, start with Hex | **Anomalous Rules** | Anomalies can appear in the shop; start with Fractalize. |  | — | designed ✓src |
 | 9 | Abandoned Deck | No face cards | **Composite Rules** | No primes: only 1, 4, 6, 8 and 9 can be written. |  | — | tested ✓src |
 | 10 | Checkered Deck | Only Spades and Hearts | **Binary Rules** | Only powers of two: 1, 2, 4 and 8 can be written. |  | — | tested ✓src |
@@ -347,7 +347,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 15 | Erratic Deck | Random ranks and suits | **Random Rules** | Each Challenge allows 6 random digits. |  | — | tested ✓src |
 | 16 | *original* | — | **Addition Rules** | Sum starts at level 3. + operators give +1 Mult each. |  | — | tested |
 | 17 | *original* | — | **Multiplication Rules** | Product starts at level 3. ÷ is unavailable all run. |  | — | tested |
-| 18 | *original* | — | **Chaos Rules** | Each Challenge, one random Boss rule is active alongside the normal Challenge. |  | — | designed |
+| 18 | *original* | — | **Chaos Rules** | Each Challenge, one random Boss rule is active alongside the normal Challenge. |  | — | tested |
 | 19 | *original* | — | **Odd Rules** | Only odd digits (1, 3, 5, 7, 9) can be written; Step starts at level 2. |  | — | tested |
 | 20 | *original* | — | **Purist Rules** | Lines using a single operator type score ×2 Mult. |  | — | tested |
 

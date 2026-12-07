@@ -52,6 +52,8 @@ var consumables: Array = []     # [{"id", "kind"}]
 var boss_used := {}
 var boss_id := ""
 var boss                        # Effect for this Ante's Boss
+var chaos_id := ""              # Chaos Rules: the Boss rule riding on this Minor / Major Challenge
+var chaos = null
 var stats := {"lines": 0, "best_line": 0, "rounds": 0, "digits_entered": 0, "rewrites_used": 0,
 	"purchased": 0, "rerolls": 0, "defeated_by": ""}   # plus "played_<pattern>" counts
 var won := false
@@ -106,7 +108,25 @@ static func new_run(cat: Dictionary, seed: String, bag_key := "draft"):
 	r.bag = Registry.make("bags", r.entry("bags", bag_key))
 	r.bag.on_run_start(r)
 	r.choose_boss()
+	r.roll_chaos()
 	return r
+
+
+## Chaos Rules: a random Boss rule (not this Ante's Boss) for the coming Minor or Major Challenge.
+func roll_chaos() -> void:
+	chaos_id = ""
+	chaos = null
+	if bag_id != "chaos" or blind >= 2:
+		return
+	var pool := []
+	for b in catalog["bosses"]:
+		if Registry.is_implemented("bosses", b["id"]) and not b.get("showdown", false) and int(b.get("min_ante", 1)) <= max(ante, 1) and b["id"] != boss_id:
+			pool.append(b["id"])
+	if pool.is_empty():
+		return
+	pool.sort()
+	chaos_id = rng.pick("chaos", pool)
+	chaos = Registry.make("bosses", entry("bosses", chaos_id))
 
 
 ## Turns a fresh run into a Trial (content/trials.gd). Only ready Trials can be applied.
@@ -204,8 +224,9 @@ func start_blind() -> Dictionary:
 		return _err("not choosing a Challenge")
 	rules = params.duplicate(true)
 	rules["digits"] = allowed_digits.duplicate()
-	if blind == 2:
-		boss.modify_rules(rules)
+	var rule_boss = boss if blind == 2 else chaos
+	if rule_boss:
+		rule_boss.modify_rules(rules)
 	bag.on_blind_start({"run": self, "rules": rules})
 	if rules.get("ban_random_digit", false) and rules["digits"].size() > 3:
 		rules["digits"].erase(rng.pick("boss", rules["digits"]))
@@ -260,8 +281,13 @@ func _trial_new_grid() -> void:
 				grid.specials[c] = sp
 
 
+## The Boss rule in force: this Ante's Boss in its Challenge, or a Chaos rule before it.
 func active_boss():
-	return boss if phase == "round" and blind == 2 else null
+	if phase != "round":
+		return null
+	if blind == 2:
+		return boss
+	return chaos
 
 
 # ── Entering digits and operators ─────────────────────────────────────────────
@@ -1134,6 +1160,7 @@ func leave_shop() -> Dictionary:
 			phase = "won"
 			return {"ok": true, "won": true}
 		choose_boss()
+	roll_chaos()
 	phase = "blind_select"
 	return {"ok": true}
 
@@ -1142,6 +1169,7 @@ func leave_shop() -> Dictionary:
 func continue_endless() -> void:
 	if phase == "won":
 		choose_boss()
+		roll_chaos()
 		phase = "blind_select"
 
 
@@ -1160,6 +1188,7 @@ func to_dict() -> Dictionary:
 		"rng": rng.save(), "shop": shop, "last_cash_out": last_cash_out,
 		"trial_id": trial_id, "trial_state": trial_state,
 		"theorems": theorems, "pack_open": pack_open, "boss_rerolls_used": boss_rerolls_used,
+		"chaos_id": chaos_id,
 	}
 	if grid:
 		var ent := []
@@ -1204,6 +1233,9 @@ static func from_dict(cat: Dictionary, d: Dictionary):
 	r.theorems = d.get("theorems", [])
 	r.pack_open = _deep_ints(d.get("pack_open", {}))
 	r.boss_rerolls_used = int(d.get("boss_rerolls_used", 0))
+	r.chaos_id = d.get("chaos_id", "")
+	if r.chaos_id != "":
+		r.chaos = Registry.make("bosses", r.entry("bosses", r.chaos_id))
 	r.trial_state = _deep_ints(d.get("trial_state", {}))
 	r.shop = _deep_ints(d["shop"])
 	for k in ["packs", "theorem", "theorem_ante"]:   # saves from before Theorems and Packs

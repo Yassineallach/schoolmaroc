@@ -811,6 +811,14 @@ func _shop_sign() -> Control:
 	return p
 
 
+## A Boss rule in the sidebar: at most two lines, the font shrinking for long rules.
+func _rule_text(text: String, col: Color) -> Label:
+	var size := 16
+	while size > 11 and K.font().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > 2 * 270:
+		size -= 1
+	return K.para(text, size, col)
+
+
 func _blind_box() -> Control:
 	var run = Game.run
 	if run.phase not in ["round", "cash_out", "lost"] or run.grid == null:
@@ -830,7 +838,10 @@ func _blind_box() -> Control:
 	v.add_child(K.box(name, col, 4, 10))
 	var body := K.vbox(4)
 	if run.blind == 2:
-		body.add_child(K.para(Game.run_entry("bosses", run.boss_id)["effect"], 16))
+		body.add_child(_rule_text(Game.run_entry("bosses", run.boss_id)["effect"], K.WHITE))
+	elif run.chaos_id != "":
+		# Chaos Rules: the extra Boss rule, shown like a Boss rule (readable on every panel colour).
+		body.add_child(_rule_text(Game.run_entry("bosses", run.chaos_id)["effect"], K.WHITE))
 	var row := K.hbox(8)
 	var chip := _chip(run.blind, 66)
 	row.add_child(chip)
@@ -1234,6 +1245,9 @@ func _blind_select(main: VBoxContainer, entering: bool) -> void:
 		inner.add_child(K.box(name, col, 4, 10))
 		inner.add_child(K.center(_chip(b, 100)))
 		var effect: String = "" if b < 2 else Game.run_entry("bosses", run.boss_id)["effect"]
+		if b < 2 and run.bag_id == "chaos":
+			# Chaos Rules: the current Challenge shows its rule; later ones roll when they come up.
+			effect = "Chaos: " + Game.run_entry("bosses", run.chaos_id)["effect"] if b == run.blind and run.chaos_id != "" else "Chaos: a random Boss rule"
 		var e := K.para(effect, 18)
 		e.custom_minimum_size = Vector2(0, 46)
 		inner.add_child(e)
@@ -1730,6 +1744,8 @@ func _playback(r: Dictionary, line_cells: Array, held_cells: Array) -> void:
 			Sound.play("mult", 0.8 + percent * 0.2)
 			var kind := "bosses" if e["source"].begins_with("boss:") else "bags"
 			popup(Game.run_entry(kind, e["source"].split(":")[1]).get("name", ""), K.PURPLE, chips_lbl.get_global_rect().get_center() + Vector2(50, -40), 20)
+			if e["source"] == "bag:equilibrium":
+				_balanced()
 			percent += 0.08
 			await get_tree().create_timer(_step(0.81)).timeout
 			continue
@@ -1804,6 +1820,28 @@ func _playback(r: Dictionary, line_cells: Array, held_cells: Array) -> void:
 	if r.has("level_down"):
 		Sound.play("negative", 1.0, 0.8)
 		toast("%s lost a level" % _hand_name("patterns", r["level_down"]))
+
+
+## Equilibrium Rules made Chips and Mult equal: a gong, "Balanced!", and both boxes turn
+## purple for a few seconds before easing back to blue and red.
+func _balanced() -> void:
+	Sound.play("gong", 0.94, 0.3)
+	Sound.play("gong", 0.94 * 1.5, 0.2)
+	Sound.play("tool", 1.5, 0.8)
+	popup("Balanced!", K.PURPLE.lightened(0.3), chips_lbl.get_global_rect().get_center() + Vector2(90, -90), 40)
+	var purple := Color(0.8, 0.45, 0.85)
+	for pair in [[chips_lbl, K.BLUE], [mult_lbl, K.RED]]:
+		var lbl: Label = pair[0]
+		var box := lbl.get_parent() as PanelContainer
+		if box == null or not is_instance_valid(box):
+			continue
+		var st := (box.get_theme_stylebox("panel") as StyleBoxFlat).duplicate() as StyleBoxFlat
+		box.add_theme_stylebox_override("panel", st)
+		var base: Color = pair[1]
+		var tw := box.create_tween()
+		tw.tween_method(func(c: Color): st.bg_color = c, base, purple, 0.3)
+		tw.tween_interval(3.7)
+		tw.tween_method(func(c: Color): st.bg_color = c, purple, base, 2.0)
 
 
 ## Flame height 0..1 behind Chips × Mult (0 hides it).
