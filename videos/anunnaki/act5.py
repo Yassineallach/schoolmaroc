@@ -85,11 +85,9 @@ for _e in ENTRIES:                 # felt-tip marker colouring: the user's own c
     MK.colour(_e)
 
 chain('G25', [(lambda at: under('An', at, size=96), t(9, 'An') + 0.3),
-              (lambda at: BD.star(0.50, 0.10, 64, at, 1.0), t(9, 'ciel')),
-              (lambda at: under('dieu du ciel', at, line=1.6, size=66), t(9, 'ciel') + 0.3)])
-chain('G26', [(lambda at: under('Ki, la Terre', at, size=72), t(9, 'Terre')),
-              (lambda at: over('Enlil', at, size=88), t(9, 'Enlil')),
-              (lambda at: side('chef du panthéon', at, size=66, y=0.50), t(9, 'chef'))])
+              (lambda at: BD.star(0.50, 0.10, 64, at, 1.0), t(9, 'ciel'))])
+chain('G26', [(lambda at: under('Ki', at, size=80), t(9, 'Terre')),
+              (lambda at: over('Enlil', at, size=88), t(9, 'Enlil'))])
 chain('G27', [(lambda at: over('Enki', at, size=88), t(9, 'Anki') + 0.4),
               (lambda at: write('Eridu', 70, 0.84, 0.12, at, frac='box'), t(9, "d'Eridu"))])
 _P = __import__('json').load(open('assets/M02.json'))['pins']
@@ -97,7 +95,7 @@ chain('M02', [(lambda at: write('Hourrites', 64, _P[1][0] + 0.09, _P[1][1] + 0.0
               (lambda at: write('Hittites', 64, _P[2][0], _P[2][1] - 0.07, at, frac='box'), t(9, 'Hittites')),
               (lambda at: write('Eridu', 58, _P[0][0] - 0.03, _P[0][1] + 0.05, at, frac='box', anchor='r'), t(9, 'Hittites') + 0.3)])
 chain('G28', [(lambda at: write('Nanna', 72, 0.68, 0.08, at, frac='box', anchor='l'), t(9, 'Lune')),
-              (lambda at: under('Utu, le Soleil', at, size=76), t(9, 'Soleil'))])
+              (lambda at: under('Utu', at, size=84), t(9, 'Soleil'))])
 chain('G29', [(lambda at: over('Inanna', at, size=88), t(9, 'Inanna') + 0.5),
               (lambda at: BD.star(0.86, 0.14, 60, at, 1.0), t(9, 'Venus') - 0.2),
               (lambda at: write('Vénus', 70, 0.86, 0.25, at, frac='box'), t(9, 'Venus') + 0.2),
