@@ -7,7 +7,8 @@ spread, as in act 1: two rows, travelling right, up and down on the beats.
   4. « les Hourrites et les Hittites »: up to the map, the route north;
   5. « Nanna… la Lune. Son fils Utu… le Soleil »: down, a tilt from the crescent to the sunrise;
   6. « Inanna… Vénus… Ishtar »: up to Inanna; the star (Venus) pressed beside her;
-  7. « Le culte… partagé par de nombreux peuples »: a pull-back over the gods of this act;
+  7. « Le culte… partagé par de nombreux peuples »: a pan on to the right, past Inanna, while the pen
+     writes « un culte partagé » and « nouveaux récits, nouvelles divinités » on the board;
   8. « astronomie… système sexagésimal »: down to the tablet YBC 7289, « base 60 »;
   9. « observations du ciel… et non… des visiteurs »: up to the astronomer, the star in his sky,
      held to the end (the outro follows).
@@ -63,9 +64,9 @@ KEYS = [
     # 6. up to Inanna, the push toward Venus
     (t(9, 'Inanna') + 1.3, 49450, 300, 0.92, 'go'),
     (C10 - 0.2, 49600, 250, 0.97, 'drift'),
-    # 7. pull back over the gods of this act (« partagé par de nombreux peuples »)
-    (C10 + 2.4, 45050, 800, 0.185, 'go'),
-    (t(10, 'Les Mesopotamiens') - 0.3, 45050, 800, 0.195, 'drift'),
+    # 7. on to the right, past Inanna, to the words written on the board (no pull-back: the user)
+    (C10 + 1.6, 50350, 750, 0.92, 'go'),
+    (t(10, 'Les Mesopotamiens') - 0.3, 50450, 780, 0.96, 'drift'),
     # 8. down to the tablet
     (t(10, 'Les Mesopotamiens') + 1.6, 51350, 1400, 0.92, 'go'),
     (t(10, 'Elles') - 0.2, 51350, 1400, 0.97, 'drift'),
@@ -74,7 +75,11 @@ KEYS = [
     (END, 53150, 290, 0.95, 'drift'),
 ]
 BOARD = BD.Board(ENTRIES, before=act1.ENTRIES + act2.ENTRIES + act3.ENTRIES + act4.ENTRIES, end=END,
-                 cam=BD.Camera(KEYS), marks=[], before_marks=act4.MARKS)
+                 cam=BD.Camera(KEYS), marks=[
+                     BD.Note('un culte partagé', 84, (50650, 660), t(10, 'partage')),
+                     BD.Note('de nombreux peuples mésopotamiens', 64, (50650, 790), t(10, 'nombreux')),
+                     BD.Note('« nouveaux récits, nouvelles divinités »', 64, (50650, 920), t(10, 'nouveaux'))],
+                 before_marks=act4.MARKS)
 G, chain = chainer(ENTRIES)
 for _e in ENTRIES:                 # felt-tip marker colouring: the user's own colours
     MK.colour(_e)
