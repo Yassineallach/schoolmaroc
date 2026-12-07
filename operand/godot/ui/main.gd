@@ -1095,7 +1095,9 @@ func _blind_box() -> Control:
 	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(K.box(name, col, 4, 10))
 	var body := K.vbox(4)
-	if run.blind == 2:
+	if run.has_relic("hilbert") and (run.blind == 2 or run.chaos_id != ""):
+		body.add_child(_rule_text("Ability switched off by Hilbert", K.GOLD))
+	elif run.blind == 2:
 		body.add_child(_rule_text(Game.run_entry("bosses", run.boss_id)["effect"], K.WHITE))
 	elif run.chaos_id != "":
 		# Chaos Rules: the extra Boss rule, shown like a Boss rule (readable on every panel colour).
@@ -1258,7 +1260,7 @@ func _top_row() -> Control:
 		mrow.add_child(c)
 	mv.add_child(K.box(mrow, Color(0, 0, 0, 0.28), 3, 12))
 	var cap := K.hbox(8)
-	cap.add_child(K.label("Relics %d/%d" % [run.modifiers.size(), run.params["mod_slots"]], 16))
+	cap.add_child(K.label("Relics %d/%d" % [run.relic_count(), run.params["mod_slots"]], 16))
 	if not run.lemmas.is_empty():
 		# Held Lemmas: small labels beside the caption, waiting for their moment.
 		var lr := K.hbox(4)
@@ -1282,12 +1284,15 @@ func _top_row() -> Control:
 	crow.custom_minimum_size = Vector2(TOKEN.x * 2 + 20, TOKEN.y)
 	for i in run.consumables.size():
 		var c := _item_token(run.consumables[i], TOKEN)
+		if run.consumables[i].get("finish", "") != "":
+			c.material = _finish_material(run.consumables[i]["finish"], TOKEN, float(i * 11))
+			c.material.set_shader_parameter("origin", TOKEN / 2.0)
 		c.selected = sel_card == "cons:%d" % i or (not targeting.is_empty() and targeting["index"] == i)
 		c.tapped.connect(func(_c): _toggle_card("cons:%d" % i))
 		cons_nodes.append(c)
 		crow.add_child(c)
 	cv.add_child(K.box(crow, Color(0, 0, 0, 0.28), 3, 12))
-	var cl := K.label("Upgrades & Tools %d/%d" % [run.consumables.size(), run.params["consumable_slots"]], 16)
+	var cl := K.label("Upgrades & Tools %d/%d" % [run.cons_count(), run.params["consumable_slots"]], 16)
 	cl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	cv.add_child(cl)
 	h.add_child(cv)
@@ -1363,10 +1368,17 @@ func _tool_result_text(r: Dictionary) -> String:
 				if not e.is_empty():
 					return e["name"]
 			return id))
-	if r.has("finish"):
-		return "%s gained a %s finish" % [Game.run_entry("modifiers", r["relic"]).get("name", ""), str(r["finish"]).capitalize()]
+	if r.has("finish") and r.has("relic"):
+		var fname: String = str(r["finish"]).capitalize()
+		return "%s gained %s %s finish" % [Game.run_entry("modifiers", r["relic"]).get("name", ""), "an" if fname.begins_with("I") or fname.begins_with("E") else "a", fname]
+	if r.get("levelled", "") == "all":
+		return "Every Pattern and Form levelled up"
 	if r.has("levelled"):
 		return "%s levelled up" % _level_name(r["levelled"])
+	if r.has("relic"):
+		return "%s kept, %d other Relic%s gone" % [Game.run_entry("modifiers", r["relic"]).get("name", ""), r.get("destroyed", 0), "" if r.get("destroyed", 0) == 1 else "s"]
+	if r.get("new_grid", false):
+		return "A new grid"
 	return "Done"
 
 
@@ -1442,6 +1454,8 @@ func _show_card_tip() -> void:
 			effect = m.data["effect"]
 			badge = m.data.get("rarity", "").capitalize()
 			badge_col = K.rarity_color(m.data.get("rarity", ""))
+			if m.state.get("finish", "") != "":
+				badge = str(m.state["finish"]).capitalize() + " · " + badge
 			if Run.is_constant(m):
 				badge = "Constant · " + badge   # cannot be sold or destroyed
 				badge_col = K.PURPLE
@@ -1459,6 +1473,8 @@ func _show_card_tip() -> void:
 			var bd: Array = _item_badge(it, e)
 			badge = bd[0]
 			badge_col = bd[1]
+			if it.get("finish", "") == "inverse":
+				badge = "Inverse · " + badge   # takes no slot
 			buttons.append(["Use", K.RED, func():
 				if is_tool and Tools.chooses_targets(it["id"]):
 					_start_targeting(i)
@@ -1619,6 +1635,8 @@ func _blind_select(main: VBoxContainer, entering: bool) -> void:
 		var offers: bool = b < 2 and b >= run.blind and b < run.blind_lemmas.size()
 		inner.add_child(K.center(_chip(b, 84 if offers else 100)))
 		var effect: String = "" if b < 2 else Game.run_entry("bosses", run.boss_id)["effect"]
+		if b == 2 and run.has_relic("hilbert"):
+			effect = "Ability switched off by Hilbert"
 		if b < 2 and run.bag_id == "chaos":
 			# Chaos Rules: the current Challenge shows its rule; later ones roll when they come up.
 			effect = "Chaos: " + Game.run_entry("bosses", run.chaos_id)["effect"] if b == run.blind and run.chaos_id != "" else "Chaos: a random Boss rule"
@@ -2791,14 +2809,16 @@ func _open_pack_screen() -> void:
 	var orbit: bool = po["id"] == "orbit_p"
 	for j in po["choices"].size():
 		var id: String = po["choices"][j]
-		var toolkit: bool = po["id"] == "toolkit_p" or po["id"] == "anomaly_p"
-		var ckind := "anomaly" if po["id"] == "anomaly_p" else "tool"
-		var kind := "celestials" if orbit else (("anomalies" if ckind == "anomaly" else "tools") if toolkit else "modifiers")
+		var hidden_card: bool = Anomalies.HIDDEN.has(id) and po["id"] != "anomaly_p"   # Genius / Singularity
+		var is_orb: bool = orbit and not hidden_card
+		var toolkit: bool = po["id"] == "toolkit_p" or po["id"] == "anomaly_p" or hidden_card
+		var ckind := "anomaly" if Anomalies.is_ready(id) else "tool"
+		var kind := "celestials" if is_orb else (("anomalies" if ckind == "anomaly" else "tools") if toolkit else "modifiers")
 		var e: Dictionary = Game.run_entry(kind, id)
 		var col := K.vbox(6)
 		col.custom_minimum_size = Vector2(200, 0)
 		var tok: Token
-		if orbit:
+		if is_orb:
 			tok = _upgrade_token(id, Vector2(120, 136))
 		elif toolkit:
 			tok = _item_token({"id": id, "kind": ckind}, Vector2(120, 136))
@@ -2812,7 +2832,7 @@ func _open_pack_screen() -> void:
 		var take := K.button("Taken" if taken else "Take", K.GREEN, 22, Vector2(140, 52))
 		take.one_press = true
 		take.set_meta("sfx", "")
-		var no_slot: bool = (not orbit and not toolkit and not run.relic_room()) \
+		var no_slot: bool = (not is_orb and not toolkit and not run.relic_room()) \
 			or (toolkit and Tools.needs_targets(id) and not run.cons_room())
 		take.disabled = taken or no_slot
 		if no_slot and not taken:
@@ -2822,7 +2842,7 @@ func _open_pack_screen() -> void:
 		take.pressed.connect(func():
 			var r: Dictionary = run.pick_from_pack(j)
 			if r.get("ok", false):
-				if orbit:
+				if is_orb:
 					Sound.play("tool", 1.0, 0.8)
 					toast("%s levelled up" % _level_name(r["levelled"]))
 				elif toolkit:

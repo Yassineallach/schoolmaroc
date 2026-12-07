@@ -171,11 +171,11 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 143 | Brainstorm | Copies the leftmost Joker | **Recursion** | Copies the ability of the leftmost Relic. | rare | Composition | designed ✓src |
 | 144 | Driver's License | ×3 if 16+ enhanced cards in deck | **Qualification** | ×3 Mult if the grid has 4+ special cells. | rare | Coating tools | designed ✓src |
 | 145 | Burnt Joker | Upgrade the hand of the first discard each round | **Proof by Contradiction** | The first Rewrite each round levels up the Pattern of the digits written in that line. | rare | Scratchpad | designed ✓src |
-| 146 | Canio | Gains ×1 per face card destroyed | **Eratosthenes** | Gains ×1 Mult each time an item erases a prime digit. | legendary | Erase tool, Prime Spawn | designed ✓src |
-| 147 | Triboulet | Kings and Queens ×2 Mult | **Gauss** | Each scored 8 or 9 gives ×2 Mult. | legendary | Monad, Copy tool | designed ✓src |
-| 148 | Yorick | Gains ×1 every 23 cards discarded | **Euler** | Gains ×1 Mult every 23 digits erased by items or left unsubmitted. | legendary | Draft Paper | designed ✓src |
-| 149 | Chicot | Disables every Boss Blind | **Hilbert** | Disables every Boss ability. | legendary | Exploit (negative) | designed ✓src |
-| 150 | Perkeo | At end of shop, Negative copy of a random consumable | **Cantor** | At the end of each shop, create an Inverse copy of a random consumable held. | legendary | Singularity, Doubling Time | designed ✓src |
+| 146 | Canio | Gains ×1 per face card destroyed | **Eratosthenes** | Gains ×1 Mult each time an item erases a prime digit. | legendary | Erase tool, Prime Spawn | tested ✓src |
+| 147 | Triboulet | Kings and Queens ×2 Mult | **Gauss** | Each scored 8 or 9 gives ×2 Mult. | legendary | Monad, Copy tool | tested ✓src |
+| 148 | Yorick | Gains ×1 every 23 cards discarded | **Euler** | Gains ×1 Mult every 23 digits erased by items or left unsubmitted. | legendary | Draft Paper | tested ✓src |
+| 149 | Chicot | Disables every Boss Blind | **Hilbert** | Disables every Boss ability. | legendary | Exploit (negative) | tested ✓src |
+| 150 | Perkeo | At end of shop, Negative copy of a random consumable | **Cantor** | At the end of each shop, create an Inverse copy of a random consumable held. | legendary | Singularity, Doubling Time | tested ✓src |
 | 151 | *original* | — | **The Calculator** | +40 Chips if the line is a pure Sum. | common | Summand, Addition Rules | designed |
 | 152 | *original* | — | **The Multiplier** | +3 Mult per × and a further ×1.5 if the Form is pure Product. | uncommon | Factor, Multiplication Rules | designed |
 | 153 | *original* | — | **The Repeater** | +6 Mult if the line has the same Pattern as the line before it. | common | The Repeater (boss) | designed |
@@ -314,7 +314,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 6 | Wraith | Create a Rare Joker, money to $0 | **Ruin** | Create a Rare Relic; money becomes $0. |  | — | tested ✓src |
 | 7 | Sigil | All cards in hand become one random suit | **Mirror Field** | Every pending digit becomes its complement (10 − n); 5 stays 5. |  | — | tested ✓src |
 | 8 | Ouija | All cards in hand become one random rank, −1 hand size | **Monad** | Every pending digit becomes one random digit; −1 Rewrite per round. |  | — | tested ✓src |
-| 9 | Ectoplasm | Negative on a random Joker, −1 hand size | **Negation** | Add Inverse to a random plain Relic; −1 Rewrite per round, one more each use. |  | — | designed ✓src |
+| 9 | Ectoplasm | Negative on a random Joker, −1 hand size | **Negation** | Add Inverse to a random plain Relic; −1 Rewrite per round, one more each use. |  | — | tested ✓src |
 | 10 | Immolate | Destroy 5 random cards, +$20 | **Annihilate** | Erase every pending digit and lose 1 Play this round; gain $20. |  | — | tested ✓src |
 | 11 | Ankh | Copy a random Joker, destroy the others | **Clone** | Copy a random Relic; destroy all others. |  | — | tested ✓src |
 | 12 | Deja Vu | Red Seal on 1 card | **Echo Mark** | Add an Echo Mark to 1 cell. |  | — | tested ✓src |
@@ -322,7 +322,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 14 | Trance | Blue Seal on 1 card | **Orbit Mark** | Add an Orbit Mark to 1 cell. |  | — | tested ✓src |
 | 15 | Medium | Purple Seal on 1 card | **Insight Mark** | Add an Insight Mark to 1 cell. |  | — | tested ✓src |
 | 16 | Cryptid | 2 copies of 1 card | **Duplicate** | Copy the special property of 1 cell onto 2 other cells. |  | — | tested ✓src |
-| 17 | The Soul | Create a Legendary Joker | **Genius** | Create a Legendary Relic. |  | — | designed ✓src |
+| 17 | The Soul | Create a Legendary Joker | **Genius** | Create a Legendary Relic. |  | — | tested ✓src |
 | 18 | Black Hole | Upgrade every poker hand | **Singularity** | Level up every Pattern and every Form by 1. |  | — | tested ✓src |
 | 19 | *original* | — | **Divide by Zero** | Replace the current grid with a new one; +1 Play this round; −$5. |  | — | tested |
 
@@ -398,7 +398,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 |---|---|---|---|---|---|---|---|
 | 1 | Uncommon Tag | Next shop has a free Uncommon Joker | **Uncommon Lemma** | Next shop has a free Uncommon Relic. |  | — | tested ✓src |
 | 2 | Rare Tag | Next shop has a free Rare Joker | **Rare Lemma** | Next shop has a free Rare Relic. |  | — | tested ✓src |
-| 3 | Negative Tag | Next base-edition shop Joker becomes Negative and free | **Inverse Lemma** | Next plain shop Relic becomes Inverse and free. |  | — | designed ✓src |
+| 3 | Negative Tag | Next base-edition shop Joker becomes Negative and free | **Inverse Lemma** | Next plain shop Relic becomes Inverse and free. |  | — | tested ✓src |
 | 4 | Foil Tag | ... becomes Foil and free | **Etched Lemma** | Next plain shop Relic becomes Etched and free. |  | — | tested ✓src |
 | 5 | Holographic Tag | ... becomes Holographic and free | **Prismatic Lemma** | Next plain shop Relic becomes Prismatic and free. |  | — | tested ✓src |
 | 6 | Polychrome Tag | ... becomes Polychrome and free | **Fractal Lemma** | Next plain shop Relic becomes Fractal and free. |  | — | tested ✓src |
@@ -449,7 +449,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 9 | Foil | +50 Chips | **Etched (finish)** | +50 Chips. |  | — | tested ✓src |
 | 10 | Holographic | +10 Mult | **Prismatic (finish)** | +10 Mult. |  | — | tested ✓src |
 | 11 | Polychrome | ×1.5 Mult | **Fractal (finish)** | ×1.5 Mult. |  | — | tested ✓src |
-| 12 | Negative | +1 Joker/consumable slot | **Inverse (finish)** | Takes no slot: +1 Relic slot on a Relic, +1 consumable slot on an Upgrade, Tool or Anomaly. |  | — | designed ✓src |
+| 12 | Negative | +1 Joker/consumable slot | **Inverse (finish)** | Takes no slot: +1 Relic slot on a Relic, +1 consumable slot on an Upgrade, Tool or Anomaly. |  | — | tested ✓src |
 | 13 | Gold Seal | $3 when scored | **Gold Mark** | $3 when scored. |  | — | tested ✓src |
 | 14 | Red Seal | Retrigger | **Echo Mark** | Retrigger this cell. |  | — | tested ✓src |
 | 15 | Blue Seal | Planet for final hand if held at end of round | **Orbit Mark** | A written digit here at a win creates the Upgrade for the last Pattern. |  | — | tested ✓src |

@@ -417,6 +417,27 @@ func _anomaly_screens() -> void:
 	await _shot("21d_anomaly_pack")
 	run.skip_pack()
 	ui._close_overlay(false)
+	# Inverse items, the Legendary Relics, Hilbert switching a Boss off, Genius inside a Pack
+	var Reg = load("res://content/registry.gd")
+	run.modifiers = []
+	for id in ["gauss", "hilbert", "cantor", "factor", "identity", "order"]:
+		run.modifiers.append(Reg.make("modifiers", run.entry("modifiers", id)))
+	run.modifiers[3].state["finish"] = "inverse"
+	run.consumables = [{"id": "charge", "kind": "tool"}, {"id": "planet_parity", "kind": "celestial", "finish": "inverse"}]
+	run.phase = "blind_select"
+	run.blind = 2
+	ui.refresh()
+	await get_tree().create_timer(0.8).timeout
+	await _shot("22_inverse_hilbert")
+	ui._toggle_card("mod:3")
+	await _shot("22a_inverse_tip")
+	ui._toggle_card("mod:3")
+	run.pack_open = {"id": "toolkit_p", "size": "normal", "choices": ["charge", "genius", "recall"], "taken": [], "picks_left": 1}
+	ui.refresh()
+	await get_tree().create_timer(0.5).timeout
+	await _shot("22b_genius_in_pack")
+	run.skip_pack()
+	ui._close_overlay(false)
 
 
 ## Save a run mid-round, go back to the menu, and continue it through the real buttons.
