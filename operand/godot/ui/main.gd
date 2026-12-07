@@ -69,6 +69,7 @@ var _bag_index := 0
 var _last_phase := ""
 var _audio_phase := ""          # phase the music and transition sounds last reacted to
 var _setup_tab := 0
+var _seed_text := ""            # run setup: a seed to replay ("" = random)
 var _info_tab := 0
 var _coll_tab := 0
 var _coll_page := 0
@@ -133,6 +134,8 @@ func _ready() -> void:
 	screen_fx.set_meta("layout_ignore", true)
 	top.add_child(screen_fx)
 	_apply_screen_fx()
+	if _setting("fullscreen", false):
+		_apply_fullscreen()
 	refresh()
 
 
@@ -158,6 +161,40 @@ func _notification(what: int) -> void:
 
 
 # ── Settings ────────────────────────────────────────────────────────────────────
+
+## A screen wipe between the menu and a run: a panel sweeps in from the left, the screen
+## changes behind it, and it sweeps out to the right. Taps are held while it runs. With
+## reduced motion the change is immediate.
+func _wipe(between: Callable) -> void:
+	if Token.reduced_motion or not is_inside_tree():
+		between.call()
+		return
+	var vs := get_viewport_rect().size
+	var layer := CanvasLayer.new()
+	layer.layer = 45
+	add_child(layer)
+	var panel := ColorRect.new()
+	panel.color = K.PANEL_DARK
+	panel.size = vs + Vector2(40, 0)
+	panel.position = Vector2(-vs.x - 40, 0)
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	panel.set_meta("layout_ignore", true)
+	layer.add_child(panel)
+	Sound.play("whoosh", 1.1, 0.5)
+	var tw := panel.create_tween()
+	tw.tween_property(panel, "position:x", 0.0, 0.25).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(between)
+	tw.tween_interval(0.08)
+	tw.tween_property(panel, "position:x", vs.x + 40, 0.25).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.tween_callback(layer.queue_free)
+
+
+## Desktop only: full screen, or a maximized window.
+func _apply_fullscreen() -> void:
+	if not OS.has_feature("pc") or DisplayServer.get_name() == "headless":
+		return
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if _setting("fullscreen", false) else DisplayServer.WINDOW_MODE_MAXIMIZED)
+
 
 ## Strength of the whole-screen effect from the settings (0 hides it, saving a full-screen pass).
 func _apply_screen_fx() -> void:
@@ -282,12 +319,38 @@ func _after_layout() -> void:
 		_show_card_tip()
 
 
+## A line above the best ever scored: saved at once, and announced (not on the very first line
+## of a new profile, which would always be a record).
+func _check_best_line(score: int) -> void:
+	var prev: int = int(Game.profile.get("best_line", 0))
+	if score <= prev:
+		return
+	Game.profile["best_line"] = score
+	if prev > 0:
+		popup("New best line!", K.GOLD, hand_title.get_global_rect().get_center() + Vector2(0, -60), 30)
+		Sound.play("sparkle", 1.1, 0.6)
+
+
+## Reaching an Ante further than ever before.
+func _check_best_ante() -> void:
+	var run = Game.run
+	if run == null:
+		return
+	var prev: int = int(Game.profile.get("best_ante", 0))
+	if run.ante > prev:
+		Game.profile["best_ante"] = run.ante
+		if prev > 0:
+			toast("Furthest Ante yet: %d" % run.ante)
+			Sound.play("sparkle", 1.0, 0.5)
+
+
 func _act(result: Dictionary) -> void:
 	if not result.get("ok", true):
 		Sound.play("refuse")
 		toast(result.get("error", "not allowed"))
 		return
 	sel_card = ""
+	_check_best_ante()
 	Game.save()
 	if Game.run and Game.run.phase in ["lost", "won"]:
 		Game.finish_run()
@@ -612,6 +675,50 @@ func _open_run_setup_fresh() -> void:
 	_open_run_setup()
 
 
+## Seed: type or paste one to replay a run (the same seed gives the same grids, Bosses and
+## shops); empty plays a random one.
+func _seed_row() -> Control:
+	var h := K.hbox(10)
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_child(K.label("Seed", 24, K.GREY))
+	var field := LineEdit.new()
+	field.placeholder_text = "Random"
+	field.text = _seed_text
+	field.max_length = 16
+	field.custom_minimum_size = Vector2(320, 52)
+	field.add_theme_font_size_override("font_size", 26)
+	field.add_theme_stylebox_override("normal", K.sb(K.PANEL_DARK, 8, 10))
+	field.add_theme_stylebox_override("focus", K.sb(K.PANEL_DARK.lightened(0.1), 8, 10))
+	field.text_changed.connect(func(t: String):
+		var clean := Game.normalize_seed(t)
+		_seed_text = clean
+		if clean != t:
+			field.text = clean
+			field.caret_column = clean.length())
+	h.add_child(field)
+	var paste := K.button("Paste", K.BLUE, 22, Vector2(110, 52))
+	paste.pressed.connect(func():
+		_seed_text = Game.normalize_seed(DisplayServer.clipboard_get())
+		field.text = _seed_text)
+	h.add_child(paste)
+	var clear := K.button("Random", K.PANEL_INNER, 22, Vector2(120, 52))
+	clear.pressed.connect(func():
+		_seed_text = ""
+		field.text = "")
+	h.add_child(clear)
+	return h
+
+
+## A small button that copies the run's seed, to share or replay it.
+func _copy_seed_button() -> Button:
+	var b := K.button("Copy seed", K.BLUE, 18, Vector2(130, 40))
+	b.pressed.connect(func():
+		if Game.run:
+			DisplayServer.clipboard_set(Game.run.seed_text)
+			toast("Seed %s copied" % Game.run.seed_text))
+	return b
+
+
 func _open_run_setup() -> void:
 	var tabs: Array = ["New Run"]
 	if Game.has_saved_run():
@@ -655,13 +762,15 @@ func _open_run_setup() -> void:
 			_open_run_setup())
 		row.add_child(nxt)
 		v.add_child(row)
+		v.add_child(_seed_row())
 		var play := K.button("PLAY", K.BLUE, 34, Vector2(0, 72))
 		play.pressed.connect(func():
 			_close_overlay(false)
-			Game.new_run(b["id"])
-			_reset_round_ui()
-			_last_phase = ""
-			refresh())
+			_wipe(func():
+				Game.new_run(b["id"], Game.normalize_seed(_seed_text))
+				_reset_round_ui()
+				_last_phase = ""
+				refresh()))
 		v.add_child(play)
 	else:
 		var saved = Game.store.read(Game.RUN_PATH)
@@ -677,12 +786,13 @@ func _open_run_setup() -> void:
 		var cont := K.button("CONTINUE", K.GREEN, 34, Vector2(0, 72))
 		cont.pressed.connect(func():
 			_close_overlay(false)
-			if Game.load_run():
-				_reset_round_ui()
-				_last_phase = ""
-				refresh()
-			else:
-				toast("The saved run could not be read"))
+			_wipe(func():
+				if Game.load_run():
+					_reset_round_ui()
+					_last_phase = ""
+					refresh()
+				else:
+					toast("The saved run could not be read")))
 		v.add_child(cont)
 	_overlay_back(v)
 
@@ -1794,6 +1904,7 @@ func _playback(r: Dictionary, line_cells: Array, held_cells: Array) -> void:
 	_say(hand_title, K.num(r["score"]))
 	_pop(hand_title, 1.5)
 	Sound.play("click", 0.9, 0.6)
+	_check_best_line(int(r["score"]))
 	if r["score"] >= Game.run.requirement:
 		Sound.play("burst", 1.0, 0.8)   # one line beat the whole requirement
 	if r["score"] >= Game.run.requirement / 2:
@@ -2344,7 +2455,12 @@ func _open_end(victory: bool) -> void:
 	left.add_child(_stat_row("Rewrites used", str(run.stats.get("rewrites_used", 0)), K.RED))
 	left.add_child(_stat_row("Items purchased", str(run.stats.get("purchased", 0)), K.GOLD))
 	left.add_child(_stat_row("Times rerolled", str(run.stats.get("rerolls", 0)), K.GREEN))
-	left.add_child(_stat_row("Seed", run.seed_text, K.WHITE))
+	var seed_row := K.hbox(8)
+	seed_row.add_child(K.grow(_stat_row("Seed", run.seed_text, K.WHITE)))
+	var cs := _copy_seed_button()
+	cs.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	seed_row.add_child(cs)
+	left.add_child(seed_row)
 	cols.add_child(left)
 	var right := K.vbox(5)
 	right.custom_minimum_size = Vector2(330, 0)
@@ -2381,8 +2497,9 @@ func _open_end(victory: bool) -> void:
 			(b as Button).arm(1.2)
 	mm.pressed.connect(func():
 		_close_overlay(false)
-		Game.run = null
-		refresh())
+		_wipe(func():
+			Game.run = null
+			refresh()))
 	h.add_child(K.grow(mm))
 	v.add_child(h)
 	_end_quip(victory)
@@ -2516,8 +2633,10 @@ func _open_options() -> void:
 		var mm := K.button("Main menu", K.ORANGE, 26, Vector2(0, 60))
 		mm.pressed.connect(func():
 			Game.save()
-			Game.run = null
-			_close_overlay())
+			_close_overlay(false)
+			_wipe(func():
+				Game.run = null
+				refresh()))
 		v.add_child(mm)
 	else:
 		var sts := K.button("Stats", K.BLUE, 26, Vector2(0, 60))
@@ -2549,6 +2668,10 @@ func _open_settings(tab := 0) -> void:
 		screen_fx.visible = x > 0, func(x: int):
 		_set_setting("screen_fx", x)
 		_apply_screen_fx()))
+	if OS.has_feature("pc"):
+		v.add_child(_toggle_row("Full screen", _setting("fullscreen", false), func(on: bool):
+			_set_setting("fullscreen", on)
+			_apply_fullscreen()))
 	v.add_child(_toggle_row("Reduced motion", _setting("reduced_motion", false), func(on: bool):
 		_set_setting("reduced_motion", on)
 		Token.reduced_motion = on))
@@ -2642,6 +2765,11 @@ func _open_run_info() -> void:
 	var v := _overlay_box("", 1300, ["Combinations", "Challenges"], _info_tab, func(i):
 		_info_tab = i
 		_open_run_info())
+	var sh := K.hbox(10)
+	sh.alignment = BoxContainer.ALIGNMENT_CENTER
+	sh.add_child(K.label("Seed %s" % run.seed_text, 20, K.GREY))
+	sh.add_child(_copy_seed_button())
+	v.add_child(sh)
 	if not run.theorems.is_empty():
 		var names: Array = run.theorems.map(func(id): return Game.run_entry("theorems", id).get("name", id))
 		v.add_child(K.box(K.para("Theorems: " + ", ".join(names), 17, K.WHITE), K.PURPLE.darkened(0.55), 6, 10))
@@ -2738,17 +2866,18 @@ func _open_trials() -> void:
 			go.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			go.pressed.connect(func():
 				_close_overlay(false)
-				if Game.new_trial(id):
-					_reset_round_ui()
-					refresh()
-					toast("Trial: " + t["name"]))
+				_wipe(func():
+					if Game.new_trial(id):
+						_reset_round_ui()
+						refresh()
+						toast("Trial: " + t["name"])))
 			row.add_child(go)
 		list.add_child(K.box(row, K.PANEL_INNER if Trials.is_ready(id) else K.PANEL_DARK, 8, 10))
 	_overlay_back(v)
 
 
 func _open_collection() -> void:
-	var kinds := [["Relics", "modifiers"], ["Upgrades", "celestials"], ["Bosses", "bosses"], ["Rule Variants", "bags"]]
+	var kinds := [["Relics", "modifiers"], ["Upgrades", "celestials"], ["Theorems", "theorems"], ["Packs", "packs"], ["Bosses", "bosses"], ["Rule Variants", "bags"]]
 	var v := _overlay_box("", 1100, kinds.map(func(k): return k[0]), _coll_tab, func(i):
 		_coll_tab = i
 		_coll_page = 0
@@ -2784,6 +2913,14 @@ func _open_collection() -> void:
 			c = _relic_token(e["id"], e, size)
 		elif kind == "celestials":
 			c = _upgrade_token(e["id"], size)
+		elif kind == "theorems":
+			c = Token.new()
+			c.kind = "theorem"
+			c.title = e["name"]
+			c.glyph = _initials(e["name"])
+			c.custom_minimum_size = size
+		elif kind == "packs":
+			c = _pack_token(e["id"], "", size)
 		elif kind == "bosses":
 			c = Token.new()
 			c.kind = "chip"
@@ -2840,6 +2977,10 @@ func _met(kind: String, id: String) -> bool:
 func _built(kind: String, id: String) -> bool:
 	if kind == "celestials":
 		return true   # every Planet and Moon works (a level-up)
+	if kind == "theorems":
+		return Run.THEOREMS_READY.has(id)
+	if kind == "packs":
+		return Run.PACKS_READY.has(id)
 	return ResourceLoader.exists("res://content/%s/%s.gd" % [kind, id])
 
 

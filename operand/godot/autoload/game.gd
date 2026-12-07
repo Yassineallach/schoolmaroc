@@ -180,6 +180,15 @@ func finish_run() -> void:
 	store.put(META_PATH, meta)
 
 
+## A typed or pasted seed: capital letters and digits only, at most 16 ("" means random).
+static func normalize_seed(text: String) -> String:
+	var out := ""
+	for ch in text.to_upper():
+		if (ch >= "A" and ch <= "Z") or (ch >= "0" and ch <= "9"):
+			out += ch
+	return out.left(16)
+
+
 func _random_seed() -> String:
 	const CHARS := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 	var r := RandomNumberGenerator.new()

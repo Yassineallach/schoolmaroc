@@ -248,7 +248,11 @@ func _extra_screens() -> void:
 	await _shot("16_options_menu")
 	ui._open_stats()
 	await _shot("16a_stats")
-	for t in 4:
+	for id in ["pigeonhole", "discount", "parallax", "power_set"]:
+		Game.discover("theorems", id)
+	for id in ["orbit_p", "modifier_p"]:
+		Game.discover("packs", id)
+	for t in 6:
 		ui._coll_tab = t
 		ui._coll_page = 0
 		ui._open_collection()
@@ -317,7 +321,7 @@ func _continue_check() -> void:
 		faults.append("continue: no CONTINUE button on the Continue tab")
 		return
 	cont.pressed.emit()
-	await get_tree().process_frame
+	await get_tree().create_timer(0.8).timeout   # the screen wipe changes the screen half way
 	if Game.run == null or Game.run.seed_text != "CONTINUE1" or Game.run.phase != "round" or Game.run.digit_at(c) != Game.run.grid.solution[c] or Game.run.money != money:
 		faults.append("continue: the saved run did not come back as it was")
 	Game.run = null

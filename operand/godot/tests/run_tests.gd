@@ -914,6 +914,20 @@ func test_theorems_packs(catalog: Dictionary) -> void:
 		if pm.shop["packs"].any(func(p): return p["id"] == "modifier_p"):
 			only_orbit = false
 	is_true(only_orbit, "packs: no Relic Packs in Pure Mathematics")
+	# Seeds: the same seed replays the same run (grids, Bosses, shops, Packs)
+	var trace := func(seed: String) -> Array:
+		var x = Run.new_run(catalog, seed)
+		var log := []
+		var steps := 0
+		while Bot.step(x) and steps < 400:
+			steps += 1
+			log.append("%s|%d|%d|%s|%d|%d" % [x.phase, x.ante, x.blind, x.boss_id, x.money, x.score])
+		return log
+	var t1: Array = trace.call("REPLAY42")
+	is_true(t1.size() > 10 and t1 == trace.call("REPLAY42"), "seeds: the same seed plays out the same way (%d steps)" % t1.size())
+	is_true(t1 != trace.call("REPLAY43"), "seeds: another seed plays differently")
+	var G = load("res://autoload/game.gd")
+	eq([G.normalize_seed(" ab-c1 9z "), G.normalize_seed("abcdefghijklmnopqrstuvwxyz"), G.normalize_seed("")], ["ABC19Z", "ABCDEFGHIJKLMNOP", ""], "seeds: typed or pasted seeds are cleaned (letters and digits, at most 16)")
 	# Rule Variants built on these systems
 	var orb = Run.new_run(catalog, "ORB", "orbital")
 	eq([orb.theorems, orb.params["parallax"], orb.params["consumable_slots"], orb.theorem_available("parallax")], [["parallax"], true, 1, false], "orbital rules: start with Parallax, one consumable slot fewer")
