@@ -306,25 +306,25 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 
 | # | Reference | Reference effect | OPERAND | Effect | Notes | Synergies | Status |
 |---|---|---|---|---|---|---|---|
-| 1 | Familiar | Destroy 1 random card, add 3 enhanced face cards | **Prime Spawn** | Erase 1 random pending digit; 3 random empty cells gain a random Coating. |  | — | designed ✓src |
-| 2 | Grim | Destroy 1, add 2 enhanced Aces | **Unity** | Erase 1 random pending digit; 2 random empty cells gain a Coating and an Echo Mark. |  | — | designed ✓src |
-| 3 | Incantation | Destroy 1, add 4 enhanced number cards | **Composites** | Erase 1 random pending digit; 4 random empty cells gain a random Coating. |  | — | designed ✓src |
-| 4 | Talisman | Gold Seal on 1 card | **Gold Mark** | Add a Gold Mark to 1 cell. |  | — | designed ✓src |
-| 5 | Aura | Foil/Holo/Polychrome on 1 card | **Finish** | Add Etched, Prismatic or Fractal to 1 cell. |  | — | designed ✓src |
-| 6 | Wraith | Create a Rare Joker, money to $0 | **Ruin** | Create a Rare Relic; money becomes $0. |  | — | designed ✓src |
-| 7 | Sigil | All cards in hand become one random suit | **Mirror Field** | Every pending digit becomes its complement (10 − n); 5 stays 5. |  | — | designed ✓src |
-| 8 | Ouija | All cards in hand become one random rank, −1 hand size | **Monad** | Every pending digit becomes one random digit; −1 Rewrite per round. |  | — | designed ✓src |
+| 1 | Familiar | Destroy 1 random card, add 3 enhanced face cards | **Prime Spawn** | Erase 1 random pending digit; 3 random empty cells gain a random Coating. |  | — | tested ✓src |
+| 2 | Grim | Destroy 1, add 2 enhanced Aces | **Unity** | Erase 1 random pending digit; 2 random empty cells gain a Coating and an Echo Mark. |  | — | tested ✓src |
+| 3 | Incantation | Destroy 1, add 4 enhanced number cards | **Composites** | Erase 1 random pending digit; 4 random empty cells gain a random Coating. |  | — | tested ✓src |
+| 4 | Talisman | Gold Seal on 1 card | **Gold Mark** | Add a Gold Mark to 1 cell. |  | — | tested ✓src |
+| 5 | Aura | Foil/Holo/Polychrome on 1 card | **Finish** | Add Etched, Prismatic or Fractal to 1 cell. |  | — | tested ✓src |
+| 6 | Wraith | Create a Rare Joker, money to $0 | **Ruin** | Create a Rare Relic; money becomes $0. |  | — | tested ✓src |
+| 7 | Sigil | All cards in hand become one random suit | **Mirror Field** | Every pending digit becomes its complement (10 − n); 5 stays 5. |  | — | tested ✓src |
+| 8 | Ouija | All cards in hand become one random rank, −1 hand size | **Monad** | Every pending digit becomes one random digit; −1 Rewrite per round. |  | — | tested ✓src |
 | 9 | Ectoplasm | Negative on a random Joker, −1 hand size | **Negation** | Add Inverse to a random Relic; −1 Rewrite per round (stacks). |  | — | designed ✓src |
-| 10 | Immolate | Destroy 5 random cards, +$20 | **Annihilate** | Erase every pending digit and lose 1 Play this round; gain $20. |  | — | designed ✓src |
-| 11 | Ankh | Copy a random Joker, destroy the others | **Clone** | Copy a random Relic; destroy all others. |  | — | designed ✓src |
-| 12 | Deja Vu | Red Seal on 1 card | **Echo Mark** | Add an Echo Mark to 1 cell. |  | — | designed ✓src |
-| 13 | Hex | Polychrome on a random Joker, destroy the others | **Fractalize** | Add Fractal to a random Relic; destroy all others. |  | — | designed ✓src |
-| 14 | Trance | Blue Seal on 1 card | **Orbit Mark** | Add an Orbit Mark to 1 cell. |  | — | designed ✓src |
-| 15 | Medium | Purple Seal on 1 card | **Insight Mark** | Add an Insight Mark to 1 cell. |  | — | designed ✓src |
-| 16 | Cryptid | 2 copies of 1 card | **Duplicate** | Copy the special property of 1 cell onto 2 other cells. |  | — | designed ✓src |
+| 10 | Immolate | Destroy 5 random cards, +$20 | **Annihilate** | Erase every pending digit and lose 1 Play this round; gain $20. |  | — | tested ✓src |
+| 11 | Ankh | Copy a random Joker, destroy the others | **Clone** | Copy a random Relic; destroy all others. |  | — | tested ✓src |
+| 12 | Deja Vu | Red Seal on 1 card | **Echo Mark** | Add an Echo Mark to 1 cell. |  | — | tested ✓src |
+| 13 | Hex | Polychrome on a random Joker, destroy the others | **Fractalize** | Add Fractal to a random Relic; destroy all others. |  | — | tested ✓src |
+| 14 | Trance | Blue Seal on 1 card | **Orbit Mark** | Add an Orbit Mark to 1 cell. |  | — | tested ✓src |
+| 15 | Medium | Purple Seal on 1 card | **Insight Mark** | Add an Insight Mark to 1 cell. |  | — | tested ✓src |
+| 16 | Cryptid | 2 copies of 1 card | **Duplicate** | Copy the special property of 1 cell onto 2 other cells. |  | — | tested ✓src |
 | 17 | The Soul | Create a Legendary Joker | **Genius** | Create a Legendary Relic. |  | — | designed ✓src |
-| 18 | Black Hole | Upgrade every poker hand | **Singularity** | Level up every Pattern and every Form by 1. |  | — | designed ✓src |
-| 19 | *original* | — | **Divide by Zero** | Replace the current grid with a new one; +1 Play this round; −$5. |  | — | designed |
+| 18 | Black Hole | Upgrade every poker hand | **Singularity** | Level up every Pattern and every Form by 1. |  | — | tested ✓src |
+| 19 | *original* | — | **Divide by Zero** | Replace the current grid with a new one; +1 Play this round; −$5. |  | — | tested |
 
 ## Rule Variants (Decks)
 
@@ -337,7 +337,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 5 | Black Deck | +1 Joker slot, −1 hand | **Abstract Rules** | +1 Relic slot, −1 Play. |  | — | tested ✓src |
 | 6 | Magic Deck | Starts with Crystal Ball and 2 Fools | **Toolkit Rules** | Start with Extra Memory and 2 Recall tools. |  | — | tested ✓src |
 | 7 | Nebula Deck | Starts with Telescope, −1 consumable slot | **Orbital Rules** | Start with Parallax; −1 consumable slot. |  | — | tested ✓src |
-| 8 | Ghost Deck | Spectrals in shop, start with Hex | **Anomalous Rules** | Anomalies can appear in the shop; start with Fractalize. |  | — | designed ✓src |
+| 8 | Ghost Deck | Spectrals in shop, start with Hex | **Anomalous Rules** | Anomalies can appear in the shop; start with Fractalize. |  | — | tested ✓src |
 | 9 | Abandoned Deck | No face cards | **Composite Rules** | No primes: only 1, 4, 6, 8 and 9 can be written. |  | — | tested ✓src |
 | 10 | Checkered Deck | Only Spades and Hearts | **Binary Rules** | Only powers of two: 1, 2, 4 and 8 can be written. |  | — | tested ✓src |
 | 11 | Zodiac Deck | Tarot Merchant, Planet Merchant, Overstock | **Merchant Rules** | Start with Tool Supply, Star Catalog and Pigeonhole Principle. |  | — | tested ✓src |
@@ -411,7 +411,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 13 | Buffoon Tag | Free Mega Buffoon Pack | **Relic Lemma** | Open a free Mega Relic pack. |  | — | tested ✓src |
 | 14 | Handy Tag | $1 per hand played this run | **Diligence Lemma** | Gain $1 per line played this run. |  | — | tested ✓src |
 | 15 | Garbage Tag | $1 per unused discard this run | **Thrift Lemma** | Gain $1 per unused Rewrite this run. |  | — | tested ✓src |
-| 16 | Ethereal Tag | Free Spectral Pack | **Anomaly Lemma** | Open a free Anomaly pack. |  | — | designed ✓src |
+| 16 | Ethereal Tag | Free Spectral Pack | **Anomaly Lemma** | Open a free Anomaly pack. |  | — | tested ✓src |
 | 17 | Coupon Tag | Initial shop items are free | **Coupon Lemma** | Items in the next shop (before reroll) are free. |  | — | tested ✓src |
 | 18 | Double Tag | Copies the next Tag | **Double Lemma** | Copies the next Lemma taken. |  | — | tested ✓src |
 | 19 | Juggle Tag | +3 hand size next round | **Juggle Lemma** | +3 Rewrites next round. |  | — | tested ✓src |
@@ -444,7 +444,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 4 | Glass card | ×2 Mult, 1 in 4 destroyed | **Crystal (coating)** | ×2 Mult; 1 in 4 chance to shatter after scoring. |  | — | tested ✓src |
 | 5 | Steel card | ×1.5 Mult while held | **Iron (coating)** | ×1.5 Mult while it holds a pending digit outside the scored line. |  | — | tested ✓src |
 | 6 | Stone card | +50 Chips, no rank or suit, always scores | **Zero (coating)** | Value 0, +50 Chips, ignored by Patterns. Dividing by it is illegal. |  | — | tested ✓src |
-| 7 | Gold card | $3 if held at end of round | **Gilded (coating)** | $3 at end of round if it holds a pending digit. |  | — | tested ✓src |
+| 7 | Gold card | $3 if held at end of round | **Gilded (coating)** | $3 at a win if it holds a written digit. |  | — | tested ✓src |
 | 8 | Lucky card | 1 in 5 +20 Mult, 1 in 15 $20 | **Probable (coating)** | 1 in 5: +20 Mult. 1 in 15: $20. |  | — | tested ✓src |
 | 9 | Foil | +50 Chips | **Etched (finish)** | +50 Chips. |  | — | tested ✓src |
 | 10 | Holographic | +10 Mult | **Prismatic (finish)** | +10 Mult. |  | — | tested ✓src |
@@ -452,8 +452,8 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 12 | Negative | +1 Joker/consumable slot | **Inverse (finish)** | +1 Relic slot (on Relics) or consumable slot (on Upgrades and Tools). |  | — | designed ✓src |
 | 13 | Gold Seal | $3 when scored | **Gold Mark** | $3 when scored. |  | — | tested ✓src |
 | 14 | Red Seal | Retrigger | **Echo Mark** | Retrigger this cell. |  | — | tested ✓src |
-| 15 | Blue Seal | Planet for final hand if held at end of round | **Orbit Mark** | If it holds a pending digit at end of round, create the Upgrade for the last Pattern played. |  | — | designed ✓src |
-| 16 | Purple Seal | Tarot when discarded | **Insight Mark** | Create a Tool when its line is Rewritten. |  | — | designed ✓src |
+| 15 | Blue Seal | Planet for final hand if held at end of round | **Orbit Mark** | A written digit here at a win creates the Upgrade for the last Pattern. |  | — | tested ✓src |
+| 16 | Purple Seal | Tarot when discarded | **Insight Mark** | Create a Tool when its line is Rewritten. |  | — | tested ✓src |
 | 17 | Eternal sticker | Cannot be sold or destroyed | **Constant (sticker)** | Cannot be sold or destroyed. |  | — | designed ✓src |
 | 18 | Perishable sticker | Debuffed after 5 rounds | **Transient (sticker)** | Disabled after 5 rounds. |  | — | designed ✓src |
 | 19 | Rental sticker | $1 to buy, $3 per round | **Leased (sticker)** | Costs $1 to buy; −$3 at end of each round. |  | — | designed ✓src |
@@ -464,7 +464,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 |---|---|---|---|---|---|---|---|
 | 1 | Arcana Pack | Choose Tarots (normal 1 of 3, jumbo 1 of 5, mega 2 of 5) | **Toolkit Pack** | Choose Tools; used immediately on the grid. Normal / Jumbo / Mega. |  | — | tested ✓src |
 | 2 | Celestial Pack | Choose Planets | **Orbit Pack** | Choose Upgrades (Planets and Moons). Normal / Jumbo / Mega. |  | — | tested ✓src |
-| 3 | Spectral Pack | Choose Spectrals | **Anomaly Pack** | Choose Anomalies. Normal / Jumbo / Mega. |  | — | designed ✓src |
+| 3 | Spectral Pack | Choose Spectrals | **Anomaly Pack** | Choose Anomalies. Normal / Jumbo / Mega. |  | — | tested ✓src |
 | 4 | Standard Pack | Choose playing cards to add to deck | **Cell Pack** | Choose special properties for cells of your next grids. Normal / Jumbo / Mega. |  | — | designed ✓src |
 | 5 | Buffoon Pack | Choose Jokers | **Relic Pack** | Choose Relics. Normal / Jumbo / Mega. |  | — | tested ✓src |
 

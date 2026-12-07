@@ -160,6 +160,7 @@ func _draw() -> void:
 		"pack": _draw_pack(r)
 		"tool": _draw_tool(r)
 		"lemma": _draw_lemma(r)
+		"anomaly": _draw_anomaly(r)
 		_: _draw_locked(r)
 	if dimmed:
 		draw_circle(Vector2.ZERO, min(r.size.x, r.size.y) * 0.5, Color(0, 0, 0, 0.45))
@@ -361,6 +362,8 @@ func _draw_pack(r: Rect2) -> void:
 		draw_style_box(K.sb(Color("3aa38f"), 4, 0), t)
 		for k in 4:
 			draw_line(Vector2(t.position.x + 3, t.position.y + 4 + k * t.size.y * 0.2), Vector2(t.position.x + t.size.x * 0.45, t.position.y + 4 + k * t.size.y * 0.2), Color.WHITE, 2.0)
+	elif glyph == "shard":
+		_shard(c, rad * 1.1, Color("6a3fd0"))
 	elif glyph == "hex":
 		var hexp := PackedVector2Array()
 		for i in 6:
@@ -392,6 +395,36 @@ func _draw_tool(r: Rect2) -> void:
 		var tall := k % 4 == 0
 		draw_line(Vector2(x, body.position.y + body.size.y * 0.05), Vector2(x, body.position.y + body.size.y * (0.16 if tall else 0.11)), accent.lightened(0.7), 2.0)
 	_fit_text(face.get_center(), glyph, int(face.size.y * 0.5), K.INK, face.size.x * 0.85)
+	_name_band(r, r.end.y - _band_h(r))
+
+
+## A crystal shard: a tall, uneven diamond with a lit facet (Anomalies and their Packs).
+func _shard(c: Vector2, rad: float, col: Color) -> void:
+	var pts := PackedVector2Array([c + Vector2(0, -rad * 1.25), c + Vector2(rad * 0.62, -rad * 0.15),
+		c + Vector2(rad * 0.3, rad * 1.05), c + Vector2(-rad * 0.4, rad * 0.95), c + Vector2(-rad * 0.66, -rad * 0.3)])
+	draw_colored_polygon(pts, col)
+	draw_colored_polygon(PackedVector2Array([pts[0], pts[1], c + Vector2(0, rad * 0.1)]), col.lightened(0.45))
+	draw_colored_polygon(PackedVector2Array([pts[0], c + Vector2(0, rad * 0.1), pts[4]]), col.lightened(0.2))
+	draw_polyline(pts + PackedVector2Array([pts[0]]), col.darkened(0.4), 2.0)
+
+
+## Anomaly: a dark stone slab with a glowing shard and the Anomaly's initials below it.
+func _draw_anomaly(r: Rect2) -> void:
+	var bh := _band_h(r) + 4 if show_title and title != "" else 0.0
+	var body := Rect2(r.position + Vector2(r.size.x * 0.13, r.size.y * 0.05), Vector2(r.size.x * 0.74, r.size.y - bh - r.size.y * 0.09))
+	draw_style_box(K.sb(Color(0, 0, 0, 0.32), 12, 0), Rect2(body.position * _shadow_scale + _shadow, body.size * _shadow_scale))
+	var plate := K.sb(Color("2a2440"), 12, 0)
+	plate.border_width_left = 3
+	plate.border_width_right = 3
+	plate.border_width_top = 3
+	plate.border_width_bottom = int(body.size.y * 0.06)
+	plate.border_color = accent
+	draw_style_box(plate, body)
+	var c := body.position + body.size * Vector2(0.5, 0.4)
+	var t: float = Time.get_ticks_msec() / 1000.0
+	draw_circle(c, body.size.x * (0.34 + 0.02 * sin(t * 2.0)), Color(accent, 0.22))
+	_shard(c, body.size.x * 0.24, accent)
+	_fit_text(body.position + body.size * Vector2(0.5, 0.82), glyph, int(body.size.y * 0.16), accent.lightened(0.5), body.size.x * 0.8)
 	_name_band(r, r.end.y - _band_h(r))
 
 

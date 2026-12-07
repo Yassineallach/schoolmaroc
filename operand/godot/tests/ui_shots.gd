@@ -277,7 +277,9 @@ func _extra_screens() -> void:
 		Game.discover("packs", id)
 	for id in ["economy_l", "double_l", "orbit_l"]:
 		Game.discover("lemmas", id)
-	for t in 8:
+	for id in ["unity", "fractalize", "divide_by_zero"]:
+		Game.discover("anomalies", id)
+	for t in 9:
 		ui._coll_tab = t
 		ui._coll_page = 0
 		ui._open_collection()
@@ -365,6 +367,56 @@ func _lemma_screens() -> void:
 	await _shot("20e_lemma_shop")
 	ui._toggle_card("thm:1")
 	await _shot("20f_second_theorem_tip")
+	await _anomaly_screens()
+
+
+## Anomalies: held in a run, used on the grid (marks and coatings show on cells), in the shop,
+## and an Anomaly Pack.
+func _anomaly_screens() -> void:
+	Game.new_run("anomalous", "ANOMSHOT")
+	var run = Game.run
+	run.start_blind()
+	run.consumables.append({"id": "duplicate", "kind": "anomaly"})
+	run.consumables[0] = {"id": "unity", "kind": "anomaly"}
+	run.use_consumable(0)
+	var g = run.grid
+	var marks := ["orbit_m", "insight_m"]
+	for c in g.white_cells():
+		if marks.is_empty():
+			break
+		if not g.specials.has(c) and not run.is_locked(c):
+			g.specials[c] = {"coating": "gilded", "mark": marks.pop_front()}
+	ui._reset_round_ui()
+	ui.refresh()
+	await get_tree().create_timer(0.8).timeout
+	await _shot("21_anomaly_round")
+	ui._toggle_card("cons:0")
+	await _shot("21a_anomaly_tip")
+	ui._toggle_card("cons:0")
+	ui._start_targeting(0)
+	var Tools = load("res://core/tools.gd")
+	for c in g.white_cells():
+		if Tools.valid_target(run, "duplicate", c):
+			ui._target_tap_cell(c)
+			break
+	await get_tree().create_timer(0.3).timeout
+	await _shot("21b_anomaly_targeting")
+	ui._cancel_targeting()
+	run.phase = "shop"
+	run.money = 40
+	run.shop["items"] = [{"kind": "anomaly", "id": "singularity", "base_cost": 4, "cost": 4, "sold": false},
+		{"kind": "anomaly", "id": "echo_mark", "base_cost": 4, "cost": 4, "sold": false}]
+	run.shop["packs"] = [{"id": "anomaly_p", "size": "jumbo", "base_cost": 6, "cost": 6, "sold": false}]
+	ui.refresh()
+	await get_tree().create_timer(0.8).timeout
+	await _shot("21c_anomaly_shop")
+	run.consumables = []
+	run.open_pack(0)
+	ui.refresh()
+	await get_tree().create_timer(0.5).timeout
+	await _shot("21d_anomaly_pack")
+	run.skip_pack()
+	ui._close_overlay(false)
 
 
 ## Save a run mid-round, go back to the menu, and continue it through the real buttons.

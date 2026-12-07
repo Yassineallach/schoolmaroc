@@ -21,6 +21,7 @@ const FINISH_MODE := {"etched": 0, "prismatic": 1, "fractal": 2}
 const Trials = preload("res://content/trials.gd")
 const Tools = preload("res://core/tools.gd")
 const Lemmas = preload("res://core/lemmas.gd")
+const Anomalies = preload("res://core/anomalies.gd")
 const Run = preload("res://core/run.gd")
 
 const OP_TEXT := {"+": "+", "-": "−", "*": "×", "/": "÷"}
@@ -350,6 +351,7 @@ const TARGET_HINT := {
 	"locked": "tap up to %d locked digits",
 	"lines": "tap clues to pick %d line(s)",
 	"pair": "tap the cell to change, then its model",
+	"special": "tap a cell with a special property",
 }
 
 
@@ -372,7 +374,7 @@ func _cancel_targeting() -> void:
 
 
 func _target_max() -> int:
-	return Tools.SPEC[targeting["id"]][2]
+	return Tools.spec(targeting["id"])[2]
 
 
 func _target_tap_cell(c: Vector2i) -> void:
@@ -424,8 +426,8 @@ func _target_tap_lines(open: Array) -> void:
 func _targeting_banner() -> void:
 	var run = Game.run
 	var id: String = targeting["id"]
-	var spec: Array = Tools.SPEC[id]
-	var name: String = Game.run_entry("tools", id).get("name", id)
+	var spec: Array = Tools.spec(id)
+	var name: String = _item_entry(run.consumables[targeting["index"]]).get("name", id)
 	var h := K.hbox(12)
 	var hint: String = TARGET_HINT[spec[0]]
 	if hint.contains("%d"):
@@ -1195,7 +1197,15 @@ func _line_info() -> Control:
 		v.add_child(K.para("No operators reach %d. Change a digit or Rewrite." % line["target"], 17, K.RED))
 	var sp: Dictionary = run.grid.specials.get(sel_cell, {})
 	if not sp.is_empty():
-		v.add_child(K.rich("[color=#%s]%s cell[/color]: %s" % [_special_color(sp).lightened(0.3).to_html(false), _special_name(sp), K.effect_bbcode(_special_effect(sp))], 14, false))
+		# A cell can carry a coating, a mark and a finish together: one compact paragraph.
+		var bits := []
+		for k in ["coating", "mark", "finish"]:
+			if sp.has(k):
+				var one := {k: sp[k]}
+				bits.append("[color=#%s]%s[/color]: %s" % [_special_color(one).lightened(0.3).to_html(false), _special_name(one), K.effect_bbcode(_special_effect(one))])
+		if bits.size() == 1:
+			bits[0] = bits[0].replace("[/color]:", " cell[/color]:")
+		v.add_child(K.rich(" ".join(bits), 14 if bits.size() == 1 else 11, false))
 	return K.box(v, K.PANEL, 6, 10)
 
 
@@ -1299,6 +1309,16 @@ func _relic_token(id: String, data: Dictionary, size: Vector2) -> Token:
 ## An Upgrade (Planet: levels a Pattern; Moon: levels a Form) as an orb.
 ## Token for an Upgrade or a Tool, from a consumable or shop entry {"id", "kind"}.
 func _item_token(it: Dictionary, size: Vector2) -> Token:
+	if it.get("kind", "") == "anomaly":
+		var ae: Dictionary = Game.run_entry("anomalies", it["id"])
+		var a := Token.new()
+		a.kind = "anomaly"
+		a.float_motion = true
+		a.title = ae.get("name", it["id"])
+		a.glyph = _initials(a.title)
+		a.accent = ANOMALY_COLOUR
+		a.custom_minimum_size = size
+		return a
 	if it.get("kind", "") != "tool":
 		return _upgrade_token(it["id"], size)
 	var e: Dictionary = Game.run_entry("tools", it["id"])
@@ -1314,8 +1334,20 @@ func _item_token(it: Dictionary, size: Vector2) -> Token:
 
 ## Catalog entry for a consumable / shop entry.
 func _item_entry(it: Dictionary) -> Dictionary:
-	var kind: String = {"modifier": "modifiers", "tool": "tools"}.get(it.get("kind", ""), "celestials")
+	var kind: String = {"modifier": "modifiers", "tool": "tools", "anomaly": "anomalies"}.get(it.get("kind", ""), "celestials")
 	return Game.run_entry(kind, it["id"])
+
+
+const ANOMALY_COLOUR := Color("9b6cff")
+
+
+## Badge text and colour for a consumable or shop entry.
+func _item_badge(it: Dictionary, e: Dictionary) -> Array:
+	match it.get("kind", ""):
+		"tool": return ["Tool", Color("3aa38f")]
+		"anomaly": return ["Anomaly", ANOMALY_COLOUR]
+		"modifier": return [e.get("rarity", "").capitalize(), K.rarity_color(e.get("rarity", ""))]
+	return [e.get("kind", ""), K.BLUE]
 
 
 ## A short message for what a Tool did.
@@ -1423,15 +1455,18 @@ func _show_card_tip() -> void:
 			card = cons_nodes[i]
 			name = e["name"]
 			effect = e["effect"]
-			var is_tool: bool = it["kind"] == "tool"
-			badge = "Tool" if is_tool else e.get("kind", "")
-			badge_col = Color("3aa38f") if is_tool else K.BLUE
+			var is_tool: bool = it["kind"] == "tool" or it["kind"] == "anomaly"
+			var bd: Array = _item_badge(it, e)
+			badge = bd[0]
+			badge_col = bd[1]
 			buttons.append(["Use", K.RED, func():
-				if is_tool and Tools.needs_targets(it["id"]):
+				if is_tool and Tools.chooses_targets(it["id"]):
 					_start_targeting(i)
 					return
 				var r: Dictionary = run.use_consumable(i)
 				if r.get("ok", false):
+					if it["kind"] == "anomaly":
+						Sound.play("whoosh", 0.8, 0.6)
 					toast(_tool_result_text(r) if is_tool else e["effect"])
 					Sound.play("dissolve", randf_range(0.95, 1.05), 0.6)   # the used item fades away
 					_dissolve_ghost(card, Color(0.75, 0.9, 1.0), Color(0.45, 0.4, 0.95))
@@ -1440,15 +1475,15 @@ func _show_card_tip() -> void:
 			if i >= shop_nodes.size():
 				return
 			var it: Dictionary = run.shop["items"][i]
-			var kind := "modifiers" if it["kind"] == "modifier" else ("tools" if it["kind"] == "tool" else "celestials")
-			var e: Dictionary = Game.run_entry(kind, it["id"])
+			var e: Dictionary = _item_entry(it)
 			card = shop_nodes[i]
 			name = e["name"]
 			effect = e["effect"]
-			badge = e.get("rarity", "").capitalize() if kind == "modifiers" else ("Tool" if kind == "tools" else e.get("kind", ""))
+			var bd: Array = _item_badge(it, e)
+			badge = bd[0]
+			badge_col = bd[1]
 			if it.get("finish", "") != "":
 				badge = str(it["finish"]).capitalize() + " · " + badge
-			badge_col = K.rarity_color(e.get("rarity", "")) if kind == "modifiers" else (Color("3aa38f") if kind == "tools" else K.BLUE)
 			# Buying is the gold Buy button under the item (and Buy & Use beside an Upgrade).
 		"lemma", "offer":
 			var l: Dictionary
@@ -1485,7 +1520,7 @@ func _show_card_tip() -> void:
 			var spec: Array = Run.PACK_SIZES[pk["id"]][pk["size"]]
 			card = pack_nodes[i]
 			name = "%s · %s" % [Game.run_entry("packs", pk["id"]).get("name", ""), str(pk["size"]).capitalize()]
-			effect = "Choose %d of %d %s." % [spec[1], spec[0], {"orbit_p": "Upgrades (used at once)", "toolkit_p": "Tools (grid Tools are kept for a Challenge)"}.get(pk["id"], "Relics")]
+			effect = "Choose %d of %d %s." % [spec[1], spec[0], {"orbit_p": "Upgrades (used at once)", "toolkit_p": "Tools (grid Tools are kept for a Challenge)", "anomaly_p": "Anomalies (grid Anomalies are kept for a Challenge)"}.get(pk["id"], "Relics")]
 			badge = "Pack"
 			badge_col = PACK_COLOUR.get(pk["id"], K.PURPLE)
 	if card == null or not is_instance_valid(card):
@@ -1704,7 +1739,10 @@ func _show_lemma_events() -> void:
 	var money := false
 	var nope := false
 	for ev in run.lemma_events:
-		parts.append("%s: %s" % [Game.run_entry("lemmas", ev["id"]).get("name", ev["id"]), ev.get("text", "")])
+		if ev["id"] == "":
+			parts.append(ev.get("text", ""))   # a cell mark (Orbit, Insight)
+		else:
+			parts.append("%s: %s" % [Game.run_entry("lemmas", ev["id"]).get("name", ev["id"]), ev.get("text", "")])
 		money = money or int(ev.get("dollars", 0)) > 0
 		nope = nope or ev.get("nope", false)
 	run.lemma_events = []
@@ -2096,6 +2134,7 @@ func _on_rewrite() -> void:
 const SPECIAL_INFO := {
 	"weighted": ["+C", "weighted"], "charged": ["+M", "charged"], "iron_c": ["×", "iron_c"], "crystal_c": ["×2", "crystal_c"],
 	"gold_m": ["$", "gold_m"], "echo_m": ["↻", "echo_m"], "etched": ["+C", "etched"], "prismatic": ["+M", "prismatic"], "fractal": ["×", "fractal"],
+	"gilded": ["$3", "gilded"], "probable": ["%", "probable"], "zero": ["0", "zero"], "orbit_m": ["O", "orbit_m"], "insight_m": ["T", "insight_m"],
 }
 
 
@@ -2107,12 +2146,16 @@ func _special_key(sp: Dictionary) -> String:
 
 
 func _special_short(sp: Dictionary) -> String:
-	return SPECIAL_INFO.get(_special_key(sp), ["?"])[0]
+	var out: String = SPECIAL_INFO.get(_special_key(sp), ["?"])[0]
+	if sp.has("coating") and sp.has("mark"):
+		out += SPECIAL_INFO.get(sp["mark"], [""])[0]   # e.g. a Unity cell: coating and Echo Mark
+	return out
 
 
 func _special_color(sp: Dictionary) -> Color:
 	return {"weighted": K.BLUE, "charged": K.RED, "iron_c": Color("8f9ba6"), "crystal_c": Color("4fc3d9"), "gold_m": K.GOLD,
-		"echo_m": K.RED.darkened(0.2), "etched": K.BLUE.darkened(0.2), "prismatic": K.PURPLE, "fractal": K.PURPLE.darkened(0.2)}.get(_special_key(sp), K.GREY)
+		"echo_m": K.RED.darkened(0.2), "etched": K.BLUE.darkened(0.2), "prismatic": K.PURPLE, "fractal": K.PURPLE.darkened(0.2),
+		"gilded": K.GOLD.darkened(0.15), "probable": K.GREEN, "zero": Color("6d7378"), "orbit_m": K.BLUE.lightened(0.2), "insight_m": K.PURPLE.lightened(0.2)}.get(_special_key(sp), K.GREY)
 
 
 func _special_name(sp: Dictionary) -> String:
@@ -2615,7 +2658,7 @@ func _shop_item(i: int, entering: bool) -> Control:
 			_act(r))
 		_pop_late(buy, entering)
 	var bu: Button = null
-	if not it["sold"] and (it["kind"] == "celestial" or (it["kind"] == "tool" and not Tools.needs_targets(it["id"]))):
+	if not it["sold"] and (it["kind"] == "celestial" or (it["kind"] in ["tool", "anomaly"] and not Tools.needs_targets(it["id"]))):
 		# Upgrades, and Tools that need no grid, can be bought and used at once: no slot needed.
 		bu = K.button("Buy\n& Use", K.RED, 18, Vector2(80, 84))
 		bu.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -2693,14 +2736,14 @@ func _shop_theorem_one(t: Dictionary, which: int, entering: bool) -> Control:
 	return _shop_column(t["cost"], tok, btn)
 
 
-const PACK_COLOUR := {"orbit_p": Color("2f6fd0"), "modifier_p": Color("c2443c"), "toolkit_p": Color("2c8c7a")}
+const PACK_COLOUR := {"orbit_p": Color("2f6fd0"), "modifier_p": Color("c2443c"), "toolkit_p": Color("2c8c7a"), "anomaly_p": Color("3b2a66")}
 
 
 func _pack_token(id: String, size_word: String, size: Vector2) -> Token:
 	var tok := Token.new()
 	tok.kind = "pack"
 	tok.title = Game.run_entry("packs", id).get("name", id)
-	tok.glyph = {"modifier_p": "hex", "toolkit_p": "tool"}.get(id, "orb")
+	tok.glyph = {"modifier_p": "hex", "toolkit_p": "tool", "anomaly_p": "shard"}.get(id, "orb")
 	tok.accent = PACK_COLOUR.get(id, K.PURPLE)
 	tok.tile = {"size": size_word}
 	tok.custom_minimum_size = size
@@ -2748,8 +2791,9 @@ func _open_pack_screen() -> void:
 	var orbit: bool = po["id"] == "orbit_p"
 	for j in po["choices"].size():
 		var id: String = po["choices"][j]
-		var toolkit: bool = po["id"] == "toolkit_p"
-		var kind := "celestials" if orbit else ("tools" if toolkit else "modifiers")
+		var toolkit: bool = po["id"] == "toolkit_p" or po["id"] == "anomaly_p"
+		var ckind := "anomaly" if po["id"] == "anomaly_p" else "tool"
+		var kind := "celestials" if orbit else (("anomalies" if ckind == "anomaly" else "tools") if toolkit else "modifiers")
 		var e: Dictionary = Game.run_entry(kind, id)
 		var col := K.vbox(6)
 		col.custom_minimum_size = Vector2(200, 0)
@@ -2757,7 +2801,7 @@ func _open_pack_screen() -> void:
 		if orbit:
 			tok = _upgrade_token(id, Vector2(120, 136))
 		elif toolkit:
-			tok = _item_token({"id": id, "kind": "tool"}, Vector2(120, 136))
+			tok = _item_token({"id": id, "kind": ckind}, Vector2(120, 136))
 		else:
 			tok = _relic_token(id, e, Vector2(120, 136))
 		var taken: bool = po["taken"].has(j)
@@ -3249,7 +3293,7 @@ func _open_trials() -> void:
 
 
 func _open_collection() -> void:
-	var kinds := [["Relics", "modifiers"], ["Upgrades", "celestials"], ["Tools", "tools"], ["Theorems", "theorems"], ["Packs", "packs"], ["Lemmas", "lemmas"], ["Bosses", "bosses"], ["Rule Variants", "bags"]]
+	var kinds := [["Relics", "modifiers"], ["Upgrades", "celestials"], ["Tools", "tools"], ["Theorems", "theorems"], ["Anomalies", "anomalies"], ["Packs", "packs"], ["Lemmas", "lemmas"], ["Bosses", "bosses"], ["Rule Variants", "bags"]]
 	var v := _overlay_box("", 1100, kinds.map(func(k): return k[0]), _coll_tab, func(i):
 		_coll_tab = i
 		_coll_page = 0
@@ -3297,6 +3341,8 @@ func _open_collection() -> void:
 			c = _pack_token(e["id"], "", size)
 		elif kind == "lemmas":
 			c = _lemma_token({"id": e["id"]}, size)
+		elif kind == "anomalies":
+			c = _item_token({"id": e["id"], "kind": "anomaly"}, size)
 		elif kind == "bosses":
 			c = Token.new()
 			c.kind = "chip"
@@ -3361,6 +3407,8 @@ func _built(kind: String, id: String) -> bool:
 		return Run.PACKS_READY.has(id)
 	if kind == "lemmas":
 		return Lemmas.is_ready(id)
+	if kind == "anomalies":
+		return Anomalies.is_ready(id)
 	return ResourceLoader.exists("res://content/%s/%s.gd" % [kind, id])
 
 

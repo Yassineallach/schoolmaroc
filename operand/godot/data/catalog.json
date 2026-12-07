@@ -2581,7 +2581,7 @@
   {
    "id": "gilded",
    "name": "Gilded (coating)",
-   "effect": "$3 at end of round if it holds a pending digit.",
+   "effect": "$3 at a win if it holds a written digit.",
    "extra": ""
   },
   {
@@ -2629,7 +2629,7 @@
   {
    "id": "orbit_m",
    "name": "Orbit Mark",
-   "effect": "If it holds a pending digit at end of round, create the Upgrade for the last Pattern played.",
+   "effect": "A written digit here at a win creates the Upgrade for the last Pattern.",
    "extra": ""
   },
   {
