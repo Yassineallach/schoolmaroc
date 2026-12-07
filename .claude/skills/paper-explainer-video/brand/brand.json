@@ -81,7 +81,7 @@
    "dur": 3.0
   },
   "comment": {
-   "enabled": true,
+   "enabled": false,
    "question": null
   },
   "voice": {},
@@ -128,7 +128,7 @@
   "layout": "auto",
   "next_videos": [],
   "show_slot_frames": true,
-  "comment_card": true
+  "comment_card": false
  },
  "text": {
   "fr": {

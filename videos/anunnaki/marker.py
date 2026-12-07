@@ -37,6 +37,7 @@ INKS = {
     'lapis':  (110, 128, 176),
     'gold':   (224, 186, 92),
     'bitumen': (120, 104, 88),
+    'cta':    (245, 82, 0),      # the channel orange (the voiced outro's buttons only)
 }
 
 # the user: « don't use colours that could cover the drawing lines, like the blue one »: every marker is

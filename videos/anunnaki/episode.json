@@ -13,8 +13,11 @@
   },
   "cta": {
    "comment": {
-    "question": "Et vous, quel mythe sumérien aimeriez-vous voir raconté en entier ?"
+    "enabled": false
    }
+  },
+  "outro": {
+   "comment_card": false
   }
  }
 }

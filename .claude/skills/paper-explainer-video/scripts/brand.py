@@ -907,7 +907,8 @@ def outro_scene(t, D, force=False):
     lx = cx0 + lw / 2 if name != 'centered' else W / 2
     if RTL and name != 'centered':
         lx = col[2] - lw / 2
-    if not (CFG['cta'].get('style') == 'marker' and t >= min(D - 4.2, 5.4)):
+    _sw = min(D - 4.2, 5.4 if (o.get('comment_card') and CFG['cta']['comment']['enabled']) else 1.8)
+    if not (CFG['cta'].get('style') == 'marker' and t >= _sw):
         reveal(s.hud, lx, ly, lw, t, 0.2, style=CFG['animation']['reveal'], force=force, T=T0 + 0.2, ground=gl)
     _voice('outro', T0 + 0.6)
     _sting('outro', T0 + 0.2)
@@ -924,7 +925,8 @@ def outro_scene(t, D, force=False):
             cta_next(s.hud, b, t, 1.0 + 0.35 * i, title=v.get('title'), thumbnail=v.get('thumbnail'), label=(i == 0),
                      T0=T0 + 1.0 + 0.35 * i, colour=ink)
     qy = y + 20
-    switch = min(D - 4.2, 5.4)
+    comment_on = bool(o.get('comment_card') and CFG['cta']['comment']['enabled'])
+    switch = min(D - 4.2, 5.4 if comment_on else 1.8)    # no question: the logo goes to the circle at once
     marker = CFG['cta'].get('style') == 'marker'
     if o.get('comment_card') and CFG['cta']['comment']['enabled']:
         qw = (col[2] - col[0]) if name != 'centered' else 900
@@ -1406,7 +1408,10 @@ def compose_tap(sr=48000):
 
 
 def write_pinned_comment(path=None):
-    """The video's comment question, ready to post as the pinned comment."""
+    """The video's comment question, ready to post as the pinned comment (nothing when the
+    comment question is off, the channel's default since the voiced outro)."""
+    if not CFG['cta']['comment']['enabled']:
+        return None
     path = path or os.path.join(PROJECT, 'out', 'pinned_comment.txt')
     os.makedirs(os.path.dirname(path), exist_ok=True)
     open(path, 'w', encoding='utf-8').write(comment_question() + '\n')
