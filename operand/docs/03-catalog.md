@@ -120,7 +120,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 92 | Stone Joker | +25 Chips per Stone card in deck | **Zero Sum** | +25 Chips per Zero cell in the grid. | uncommon | Zero Generator, Nullify tool | designed ✓src |
 | 93 | Lucky Cat | Gains ×0.25 each Lucky trigger | **Law of Large Numbers** | Gains ×0.25 Mult each time a Probable cell triggers. | uncommon | Probability tool, Loaded Die | designed ✓src |
 | 94 | Bull | +2 Chips per $1 | **Capital Rules** | +2 Chips per $1 held. | uncommon | economy | tested ✓src |
-| 95 | Diet Cola | Sell to create a Double Tag | **Doubling** | Sell to create a Double Lemma. | uncommon | Lemmas | designed ✓src |
+| 95 | Diet Cola | Sell to create a Double Tag | **Doubling** | Sell to create a Double Lemma. | uncommon | Lemmas | tested ✓src |
 | 96 | Trading Card | If first discard is 1 card, destroy it and earn $3 | **Exchange** | If the first Rewrite of the round is on a 2-cell line, earn $3. | uncommon | Deficit | designed ✓src |
 | 97 | Flash Card | Gains +2 Mult per reroll | **Iteration** | Gains +2 Mult per shop reroll. | uncommon | Entropy | designed ✓src |
 | 98 | Spare Trousers | Gains +2 Mult per Two Pair played | **Second Step** | Gains +2 Mult when a Step is played. | uncommon | Stepper | designed ✓src |
@@ -133,7 +133,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 105 | Troubadour | +2 hand size, −1 hand | **Breadth** | +2 Rewrites, −1 Play. | uncommon | pending effects | designed ✓src |
 | 106 | Certificate | Adds a random sealed card to hand at round start | **Proof Certificate** | At round start, one random cell gains a random Mark. | uncommon | Marks | designed ✓src |
 | 107 | Smeared Joker | Hearts=Diamonds, Spades=Clubs | **Smear** | + and × count as the same operator; − and ÷ count as the same (Forms and operator effects). | uncommon | Monotone, Factor+Summand | designed ✓src |
-| 108 | Throwback | ×0.25 per blind skipped | **Retrospect** | ×0.25 Mult per Challenge skipped this run. | uncommon | Lemmas | designed ✓src |
+| 108 | Throwback | ×0.25 per blind skipped | **Retrospect** | ×0.25 Mult per Challenge skipped this run. | uncommon | Lemmas | tested ✓src |
 | 109 | Rough Gem | Scored Diamonds give $1 | **Rough Product** | Earn $1 per × in the played line. | uncommon | Factor | designed ✓src |
 | 110 | Bloodstone | Scored Hearts 1 in 2 ×1.5 Mult | **Plus Stone** | For each + in the line, 1 in 2 chance of ×1.5 Mult. | uncommon | Summand | designed ✓src |
 | 111 | Arrowhead | Scored Spades +50 Chips | **Minus Arrow** | +50 Chips per − in the line. | uncommon | Subtrahend | designed ✓src |
@@ -342,7 +342,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 10 | Checkered Deck | Only Spades and Hearts | **Binary Rules** | Only powers of two: 1, 2, 4 and 8 can be written. |  | — | tested ✓src |
 | 11 | Zodiac Deck | Tarot Merchant, Planet Merchant, Overstock | **Merchant Rules** | Start with Tool Supply, Star Catalog and Pigeonhole Principle. |  | — | tested ✓src |
 | 12 | Painted Deck | +2 hand size, −1 Joker slot | **Wide Rules** | +2 Rewrites, −1 Relic slot. |  | — | tested ✓src |
-| 13 | Anaglyph Deck | Double Tag after each Boss | **Stereo Rules** | Gain a Double Lemma after each Boss. |  | — | designed ✓src |
+| 13 | Anaglyph Deck | Double Tag after each Boss | **Stereo Rules** | Gain a Double Lemma after each Boss. |  | — | tested ✓src |
 | 14 | Plasma Deck | Balance Chips and Mult; 2× blind size | **Equilibrium Rules** | Before the final multiply, Chips and Mult both become their mean; requirements ×2. |  | — | tested ✓src |
 | 15 | Erratic Deck | Random ranks and suits | **Random Rules** | Each Challenge allows 6 random digits. |  | — | tested ✓src |
 | 16 | *original* | — | **Addition Rules** | Sum starts at level 3. + operators give +1 Mult each. |  | — | tested |
@@ -396,30 +396,30 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 
 | # | Reference | Reference effect | OPERAND | Effect | Notes | Synergies | Status |
 |---|---|---|---|---|---|---|---|
-| 1 | Uncommon Tag | Next shop has a free Uncommon Joker | **Uncommon Lemma** | Next shop has a free Uncommon Relic. |  | — | designed ✓src |
-| 2 | Rare Tag | Next shop has a free Rare Joker | **Rare Lemma** | Next shop has a free Rare Relic. |  | — | designed ✓src |
+| 1 | Uncommon Tag | Next shop has a free Uncommon Joker | **Uncommon Lemma** | Next shop has a free Uncommon Relic. |  | — | tested ✓src |
+| 2 | Rare Tag | Next shop has a free Rare Joker | **Rare Lemma** | Next shop has a free Rare Relic. |  | — | tested ✓src |
 | 3 | Negative Tag | Next base-edition shop Joker becomes Negative and free | **Inverse Lemma** | Next plain shop Relic becomes Inverse and free. |  | — | designed ✓src |
-| 4 | Foil Tag | ... becomes Foil and free | **Etched Lemma** | Next plain shop Relic becomes Etched and free. |  | — | designed ✓src |
-| 5 | Holographic Tag | ... becomes Holographic and free | **Prismatic Lemma** | Next plain shop Relic becomes Prismatic and free. |  | — | designed ✓src |
-| 6 | Polychrome Tag | ... becomes Polychrome and free | **Fractal Lemma** | Next plain shop Relic becomes Fractal and free. |  | — | designed ✓src |
-| 7 | Investment Tag | $25 after defeating the next Boss | **Investment Lemma** | Gain $25 after the next Boss. |  | — | designed ✓src |
-| 8 | Voucher Tag | Adds a Voucher to the next shop | **Theorem Lemma** | Adds a Theorem to the next shop. |  | — | designed ✓src |
-| 9 | Boss Tag | Rerolls the Boss | **Counterexample Lemma** | Rerolls this Ante's Boss. |  | — | designed ✓src |
+| 4 | Foil Tag | ... becomes Foil and free | **Etched Lemma** | Next plain shop Relic becomes Etched and free. |  | — | tested ✓src |
+| 5 | Holographic Tag | ... becomes Holographic and free | **Prismatic Lemma** | Next plain shop Relic becomes Prismatic and free. |  | — | tested ✓src |
+| 6 | Polychrome Tag | ... becomes Polychrome and free | **Fractal Lemma** | Next plain shop Relic becomes Fractal and free. |  | — | tested ✓src |
+| 7 | Investment Tag | $25 after defeating the next Boss | **Investment Lemma** | Gain $25 after the next Boss. |  | — | tested ✓src |
+| 8 | Voucher Tag | Adds a Voucher to the next shop | **Theorem Lemma** | Adds a Theorem to the next shop. |  | — | tested ✓src |
+| 9 | Boss Tag | Rerolls the Boss | **Counterexample Lemma** | Rerolls this Ante's Boss. |  | — | tested ✓src |
 | 10 | Standard Tag | Free Mega Standard Pack | **Cell Lemma** | Open a free Mega Cell pack. |  | — | designed ✓src |
-| 11 | Charm Tag | Free Mega Arcana Pack | **Toolkit Lemma** | Open a free Mega Toolkit pack. |  | — | designed ✓src |
-| 12 | Meteor Tag | Free Mega Celestial Pack | **Orbit Lemma** | Open a free Mega Orbit pack. |  | — | designed ✓src |
-| 13 | Buffoon Tag | Free Mega Buffoon Pack | **Relic Lemma** | Open a free Mega Relic pack. |  | — | designed ✓src |
-| 14 | Handy Tag | $1 per hand played this run | **Diligence Lemma** | Gain $1 per line played this run. |  | — | designed ✓src |
-| 15 | Garbage Tag | $1 per unused discard this run | **Thrift Lemma** | Gain $1 per unused Rewrite this run. |  | — | designed ✓src |
+| 11 | Charm Tag | Free Mega Arcana Pack | **Toolkit Lemma** | Open a free Mega Toolkit pack. |  | — | tested ✓src |
+| 12 | Meteor Tag | Free Mega Celestial Pack | **Orbit Lemma** | Open a free Mega Orbit pack. |  | — | tested ✓src |
+| 13 | Buffoon Tag | Free Mega Buffoon Pack | **Relic Lemma** | Open a free Mega Relic pack. |  | — | tested ✓src |
+| 14 | Handy Tag | $1 per hand played this run | **Diligence Lemma** | Gain $1 per line played this run. |  | — | tested ✓src |
+| 15 | Garbage Tag | $1 per unused discard this run | **Thrift Lemma** | Gain $1 per unused Rewrite this run. |  | — | tested ✓src |
 | 16 | Ethereal Tag | Free Spectral Pack | **Anomaly Lemma** | Open a free Anomaly pack. |  | — | designed ✓src |
-| 17 | Coupon Tag | Initial shop items are free | **Coupon Lemma** | Items in the next shop (before reroll) are free. |  | — | designed ✓src |
-| 18 | Double Tag | Copies the next Tag | **Double Lemma** | Copies the next Lemma taken. |  | — | designed ✓src |
-| 19 | Juggle Tag | +3 hand size next round | **Juggle Lemma** | +3 Rewrites next round. |  | — | designed ✓src |
-| 20 | D6 Tag | Rerolls in next shop start at $0 | **Reroll Lemma** | Rerolls in the next shop start at $0. |  | — | designed ✓src |
-| 21 | Top-up Tag | Create up to 2 Common Jokers | **Supply Lemma** | Create up to 2 Common Relics. |  | — | designed ✓src |
-| 22 | Skip Tag | $5 per blind skipped this run | **Speed Lemma** | Gain $5 per Challenge skipped this run. |  | — | designed ✓src |
-| 23 | Orbital Tag | Upgrade a hand by 3 levels | **Orbital Lemma** | Level up a random Pattern by 3. |  | — | designed ✓src |
-| 24 | Economy Tag | Double money (max +$40) | **Economy Lemma** | Double your money (max +$40). |  | — | designed ✓src |
+| 17 | Coupon Tag | Initial shop items are free | **Coupon Lemma** | Items in the next shop (before reroll) are free. |  | — | tested ✓src |
+| 18 | Double Tag | Copies the next Tag | **Double Lemma** | Copies the next Lemma taken. |  | — | tested ✓src |
+| 19 | Juggle Tag | +3 hand size next round | **Juggle Lemma** | +3 Rewrites next round. |  | — | tested ✓src |
+| 20 | D6 Tag | Rerolls in next shop start at $0 | **Reroll Lemma** | Rerolls in the next shop start at $0. |  | — | tested ✓src |
+| 21 | Top-up Tag | Create up to 2 Common Jokers | **Supply Lemma** | Create up to 2 Common Relics. |  | — | tested ✓src |
+| 22 | Skip Tag | $5 per blind skipped this run | **Speed Lemma** | Gain $5 per Challenge skipped this run. |  | — | tested ✓src |
+| 23 | Orbital Tag | Upgrade a hand by 3 levels | **Orbital Lemma** | Level up a random Pattern by 3. |  | — | tested ✓src |
+| 24 | Economy Tag | Double money (max +$40) | **Economy Lemma** | Double your money (max +$40). |  | — | tested ✓src |
 
 ## Rigor (Stakes)
 

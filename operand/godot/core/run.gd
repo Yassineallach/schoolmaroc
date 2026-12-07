@@ -85,6 +85,7 @@ var boss_rerolls_used := 0      # this Ante
 var last_consumable := {}       # the last Tool or Upgrade used (for Recall): {"id", "kind"}
 var lemmas: Array = []          # held Lemmas: [{"id", "pattern"?}], oldest first
 var blind_lemmas: Array = []    # this Ante's Lemmas for skipping the Minor and the Major Challenge
+var skipped: Array = []         # Challenges (0 Minor, 1 Major) skipped this Ante
 var lemma_events: Array = []    # what Lemmas just did, for the screen to show (drained by the UI)
 
 ## Theorems that work today (the shop offers only these; docs/03-catalog.md has the rest).
@@ -142,6 +143,7 @@ func skip_blind() -> Dictionary:
 		return _err(why)
 	var l: Dictionary = blind_lemmas[blind] if blind < blind_lemmas.size() else Lemmas.roll(self)
 	stats["skips"] = stats.get("skips", 0) + 1
+	skipped.append(blind)
 	blind += 1
 	roll_chaos()
 	for m in modifiers:
@@ -1314,6 +1316,7 @@ func leave_shop() -> Dictionary:
 			return {"ok": true, "won": true}
 		choose_boss()
 		roll_blind_lemmas()
+		skipped = []
 	roll_chaos()
 	phase = "blind_select"
 	var ev: Array = Lemmas.fire(self, "select")
@@ -1326,6 +1329,7 @@ func continue_endless() -> void:
 	if phase == "won":
 		choose_boss()
 		roll_blind_lemmas()
+		skipped = []
 		roll_chaos()
 		phase = "blind_select"
 
@@ -1346,7 +1350,7 @@ func to_dict() -> Dictionary:
 		"trial_id": trial_id, "trial_state": trial_state,
 		"theorems": theorems, "pack_open": pack_open, "boss_rerolls_used": boss_rerolls_used,
 		"chaos_id": chaos_id, "last_consumable": last_consumable,
-		"lemmas": lemmas, "blind_lemmas": blind_lemmas,
+		"lemmas": lemmas, "blind_lemmas": blind_lemmas, "skipped": skipped,
 	}
 	if grid:
 		var ent := []
@@ -1395,6 +1399,7 @@ static func from_dict(cat: Dictionary, d: Dictionary):
 	r.last_consumable = d.get("last_consumable", {})
 	r.lemmas = d.get("lemmas", [])
 	r.blind_lemmas = d.get("blind_lemmas", [])
+	r.skipped = d.get("skipped", []).map(func(x): return int(x))
 	if r.blind_lemmas.size() < 2:      # saves from before Lemmas
 		r.blind_lemmas = [Lemmas.roll(r), Lemmas.roll(r)]
 	if r.chaos_id != "":

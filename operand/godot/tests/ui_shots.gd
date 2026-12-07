@@ -275,7 +275,9 @@ func _extra_screens() -> void:
 		Game.discover("tools", id)
 	for id in ["orbit_p", "modifier_p", "toolkit_p"]:
 		Game.discover("packs", id)
-	for t in 7:
+	for id in ["economy_l", "double_l", "orbit_l"]:
+		Game.discover("lemmas", id)
+	for t in 8:
 		ui._coll_tab = t
 		ui._coll_page = 0
 		ui._open_collection()
@@ -318,6 +320,51 @@ func _extra_screens() -> void:
 	ui.refresh()
 	await get_tree().create_timer(0.6).timeout
 	await _shot("19a_chaos_round")
+	await _lemma_screens()
+
+
+## Lemmas: the Skip offer, a skip, held Lemmas, a free Pack at the Challenge choice, and a
+## shop changed by Lemmas (free Relic with a finish, a second Theorem, everything free).
+func _lemma_screens() -> void:
+	var Lemmas = load("res://core/lemmas.gd")
+	Game.new_run("draft", "LEMMASHOT")
+	var run = Game.run
+	run.blind_lemmas = [{"id": "orbital_l", "pattern": "fibonacci"}, {"id": "investment_l"}]
+	ui._reset_round_ui()
+	ui.refresh()
+	await get_tree().create_timer(0.8).timeout
+	await _shot("20_skip_offer")
+	ui._toggle_card("offer:0")
+	await _shot("20a_offer_tip")
+	ui._toggle_card("offer:0")
+	run.skip_blind()
+	for id in ["double_l", "d6_l", "coupon_l", "theorem_l", "juggle_l", "rare_l"]:
+		run.lemmas.append({"id": id})
+	ui.refresh()
+	await get_tree().create_timer(0.8).timeout
+	await _shot("20b_after_skip")
+	ui._toggle_card("lemma:1")
+	await _shot("20c_held_tip")
+	ui._toggle_card("lemma:1")
+	# A free Mega Pack at the Challenge choice
+	run.lemmas.insert(0, {"id": "modifier_l"})
+	run.lemma_events += Lemmas.fire(run, "select")
+	ui.refresh()
+	await get_tree().create_timer(0.8).timeout
+	await _shot("20d_free_pack")
+	run.skip_pack()
+	ui._close_overlay(false)
+	# The shop after them
+	run.lemmas.append({"id": "prismatic_l"})
+	run.start_blind()
+	run.score = run.requirement
+	run._check_round_end()
+	run.cash_out()
+	ui.refresh()
+	await get_tree().create_timer(0.9).timeout
+	await _shot("20e_lemma_shop")
+	ui._toggle_card("thm:1")
+	await _shot("20f_second_theorem_tip")
 
 
 ## Save a run mid-round, go back to the menu, and continue it through the real buttons.

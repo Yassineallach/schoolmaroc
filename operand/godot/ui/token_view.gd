@@ -159,6 +159,7 @@ func _draw() -> void:
 		"theorem": _draw_theorem(r)
 		"pack": _draw_pack(r)
 		"tool": _draw_tool(r)
+		"lemma": _draw_lemma(r)
 		_: _draw_locked(r)
 	if dimmed:
 		draw_circle(Vector2.ZERO, min(r.size.x, r.size.y) * 0.5, Color(0, 0, 0, 0.45))
@@ -391,6 +392,31 @@ func _draw_tool(r: Rect2) -> void:
 		var tall := k % 4 == 0
 		draw_line(Vector2(x, body.position.y + body.size.y * 0.05), Vector2(x, body.position.y + body.size.y * (0.16 if tall else 0.11)), accent.lightened(0.7), 2.0)
 	_fit_text(face.get_center(), glyph, int(face.size.y * 0.5), K.INK, face.size.x * 0.85)
+	_name_band(r, r.end.y - _band_h(r))
+
+
+## A Lemma: a small luggage-style label with a punched eyelet and its initials.
+func _draw_lemma(r: Rect2) -> void:
+	var bh := _band_h(r) + 4 if show_title and title != "" else 0.0
+	var side: float = minf(r.size.x * 0.84, r.size.y - bh - r.size.y * 0.08)
+	var body := Rect2(Vector2(-side / 2.0, r.position.y + r.size.y * 0.04), Vector2(side, side))
+	var pts := PackedVector2Array([
+		body.position + Vector2(side * 0.5, 0), body.position + Vector2(side, side * 0.28),
+		body.end, body.position + Vector2(0, side), body.position + Vector2(0, side * 0.28)])
+	var sh := PackedVector2Array()
+	for p in pts:
+		sh.append(p * _shadow_scale + _shadow)
+	draw_colored_polygon(sh, Color(0, 0, 0, 0.3))
+	draw_colored_polygon(pts, accent.darkened(0.15))
+	var inner := PackedVector2Array()
+	var c := body.get_center() + Vector2(0, side * 0.06)
+	for p in pts:
+		inner.append(c + (p - c) * 0.84)
+	draw_colored_polygon(inner, accent.lightened(0.18))
+	var eye := body.position + Vector2(side * 0.5, side * 0.2)
+	draw_circle(eye, side * 0.075, accent.darkened(0.55))
+	draw_circle(eye, side * 0.04, Color(1, 1, 1, 0.35))
+	_fit_text(c + Vector2(0, side * 0.1), glyph, int(side * 0.34), K.INK, side * 0.7)
 	_name_band(r, r.end.y - _band_h(r))
 
 

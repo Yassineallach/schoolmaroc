@@ -20,6 +20,7 @@ const SCREEN_SHADER = preload("res://ui/fx/screen.gdshader")
 const FINISH_MODE := {"etched": 0, "prismatic": 1, "fractal": 2}
 const Trials = preload("res://content/trials.gd")
 const Tools = preload("res://core/tools.gd")
+const Lemmas = preload("res://core/lemmas.gd")
 const Run = preload("res://core/run.gd")
 
 const OP_TEXT := {"+": "+", "-": "−", "*": "×", "/": "÷"}
@@ -85,6 +86,9 @@ var pack_nodes: Array = []       # Pack tokens in the shop
 ## A Tool waiting for its targets: {"index": slot, "id": tool id, "picked": [cells or lines]}.
 var targeting := {}
 var theorem_node: Control = null # the Ante's Theorem in the shop
+var theorem_nodes: Array = []     # the Theorems on offer (a Theorem Lemma adds a second)
+var lemma_nodes: Array = []       # held Lemmas in the top row
+var offer_nodes := {}             # Challenge (0, 1) → its Lemma token on the Challenge choice
 var hand_title: Label
 var chips_lbl: Label
 var mult_lbl: Label
@@ -278,6 +282,9 @@ func refresh() -> void:
 	shop_nodes = []
 	pack_nodes = []
 	theorem_node = null
+	theorem_nodes = []
+	lemma_nodes = []
+	offer_nodes = {}
 	var run = Game.run
 	_update_background()
 	_update_audio()
@@ -314,6 +321,8 @@ func refresh() -> void:
 		_open_intro.call_deferred()
 	_last_phase = run.phase
 	_after_layout.call_deferred()
+	if not run.lemma_events.is_empty():
+		_show_lemma_events.call_deferred()
 
 
 ## After containers have placed everything: re-show an item tip.
@@ -1238,7 +1247,24 @@ func _top_row() -> Control:
 		mod_nodes.append(c)
 		mrow.add_child(c)
 	mv.add_child(K.box(mrow, Color(0, 0, 0, 0.28), 3, 12))
-	mv.add_child(K.label("Relics %d/%d" % [run.modifiers.size(), run.params["mod_slots"]], 16))
+	var cap := K.hbox(8)
+	cap.add_child(K.label("Relics %d/%d" % [run.modifiers.size(), run.params["mod_slots"]], 16))
+	if not run.lemmas.is_empty():
+		# Held Lemmas: small labels beside the caption, waiting for their moment.
+		var lr := K.hbox(4)
+		lr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lr.alignment = BoxContainer.ALIGNMENT_CENTER
+		lr.add_child(K.label("Lemmas", 14, K.GREY))
+		for i in mini(run.lemmas.size(), 8):
+			var lt := _lemma_token(run.lemmas[i], Vector2(30, 30))
+			lt.selected = sel_card == "lemma:%d" % i
+			lt.tapped.connect(func(_c): _toggle_card("lemma:%d" % i))
+			lemma_nodes.append(lt)
+			lr.add_child(lt)
+		if run.lemmas.size() > 8:
+			lr.add_child(K.label("+%d" % (run.lemmas.size() - 8), 14))
+		cap.add_child(lr)
+	mv.add_child(cap)
 	h.add_child(mv)
 	var cv := K.vbox(0)
 	var crow := K.hbox(10)
@@ -1420,14 +1446,33 @@ func _show_card_tip() -> void:
 			name = e["name"]
 			effect = e["effect"]
 			badge = e.get("rarity", "").capitalize() if kind == "modifiers" else ("Tool" if kind == "tools" else e.get("kind", ""))
+			if it.get("finish", "") != "":
+				badge = str(it["finish"]).capitalize() + " · " + badge
 			badge_col = K.rarity_color(e.get("rarity", "")) if kind == "modifiers" else (Color("3aa38f") if kind == "tools" else K.BLUE)
 			# Buying is the gold Buy button under the item (and Buy & Use beside an Upgrade).
+		"lemma", "offer":
+			var l: Dictionary
+			if parts[0] == "lemma":
+				if i >= lemma_nodes.size():
+					return
+				l = run.lemmas[i]
+				card = lemma_nodes[i]
+			else:
+				if not offer_nodes.has(i):
+					return
+				l = run.blind_lemmas[i]
+				card = offer_nodes[i]
+			var e: Dictionary = Game.run_entry("lemmas", l["id"])
+			name = e.get("name", l["id"])
+			effect = _lemma_effect(l)
+			badge = "Lemma · " + LEMMA_WHEN.get(Lemmas.when(l["id"]), "")
+			badge_col = _lemma_colour(l["id"])
 		"thm":
-			var t: Dictionary = run.shop.get("theorem", {})
-			if t.is_empty() or theorem_node == null:
+			var t: Dictionary = run.shop.get("theorem2" if i == 1 else "theorem", {})
+			if t.is_empty() or i >= theorem_nodes.size():
 				return
 			var e: Dictionary = Game.run_entry("theorems", t["id"])
-			card = theorem_node
+			card = theorem_nodes[i]
 			name = e.get("name", "")
 			effect = e.get("effect", "")
 			var req: String = e.get("requires", "—")
@@ -1523,7 +1568,7 @@ func _blind_select(main: VBoxContainer, entering: bool) -> void:
 		p.size_flags_vertical = Control.SIZE_SHRINK_END
 		var v := K.vbox(8)
 		p.add_child(v)
-		var state := "Select" if current else ("Defeated" if b < run.blind else "Upcoming")
+		var state := "Select" if current else ("Skipped" if run.skipped.has(b) else ("Defeated" if b < run.blind else "Upcoming"))
 		var sb := K.button(state, K.ORANGE if current else K.PANEL_INNER, 28, Vector2(0, 62))
 		sb.disabled = not current
 		sb.pressed.connect(func():
@@ -1536,14 +1581,16 @@ func _blind_select(main: VBoxContainer, entering: bool) -> void:
 		var name := K.label(_blind_name(b), 28)
 		name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		inner.add_child(K.box(name, col, 4, 10))
-		inner.add_child(K.center(_chip(b, 100)))
+		var offers: bool = b < 2 and b >= run.blind and b < run.blind_lemmas.size()
+		inner.add_child(K.center(_chip(b, 84 if offers else 100)))
 		var effect: String = "" if b < 2 else Game.run_entry("bosses", run.boss_id)["effect"]
 		if b < 2 and run.bag_id == "chaos":
 			# Chaos Rules: the current Challenge shows its rule; later ones roll when they come up.
 			effect = "Chaos: " + Game.run_entry("bosses", run.chaos_id)["effect"] if b == run.blind and run.chaos_id != "" else "Chaos: a random Boss rule"
-		var e := K.para(effect, 18)
-		e.custom_minimum_size = Vector2(0, 46)
-		inner.add_child(e)
+		if effect != "" or not offers:
+			var e := K.para(effect, 18)
+			e.custom_minimum_size = Vector2(0, 46)
+			inner.add_child(e)
 		if b == 2 and b >= run.blind and int(run.params.get("boss_rerolls", 0)) != 0:
 			# Counterproof / Reformulation: a different Boss for $10, before it is played.
 			var rb := K.button("Reroll Boss $%d" % Run.BOSS_REROLL_COST, K.PURPLE, 20, Vector2(0, 48))
@@ -1563,6 +1610,8 @@ func _blind_select(main: VBoxContainer, entering: bool) -> void:
 		req.add_child(K.center(K.label(K.num(run.requirement_for(run.ante, b)), 40, K.RED)))
 		req.add_child(K.center(K.rich("Reward: [color=#%s]%s[/color]" % [K.GOLD.to_html(false), "$".repeat(run.reward_for(b))], 22, true, -1)))
 		inner.add_child(K.box(req, Color(0, 0, 0, 0.35), 6, 10))
+		if offers:
+			inner.add_child(_skip_offer(b, current))
 		v.add_child(K.box(inner, col.darkened(0.55), 8, 10))
 		if not current:
 			p.modulate = Color(0.75, 0.75, 0.75, 0.85)
@@ -1571,6 +1620,100 @@ func _blind_select(main: VBoxContainer, entering: bool) -> void:
 			# The three Challenges are dealt out together: one riffle, not three slides.
 			_rise(p, b * 0.08, 700.0, "fan" if b == 0 else "")
 	main.add_child(h)
+	if not run.pack_open.is_empty() and overlay == null:
+		_open_pack_screen.call_deferred()     # a free Pack from a Lemma
+
+
+# ── Lemmas ───────────────────────────────────────────────────────────────────────
+
+const LEMMA_WHEN := {"now": "acts at once", "select": "acts when Challenges are shown",
+	"round_start": "acts in the next Challenge", "cash_out": "pays after a Boss",
+	"shop_start": "acts in the next shop", "shop_relic": "acts in the next shop",
+	"shop_modify": "acts in the next shop", "shop_theorem": "acts in the next shop",
+	"shop_final": "acts in the next shop", "lemma_added": "acts on the next Lemma"}
+
+
+func _lemma_colour(id: String) -> Color:
+	if Lemmas.PACK.has(id):
+		return PACK_COLOUR[Lemmas.PACK[id]]
+	match id:
+		"speed_l", "garbage_l", "handy_l", "economy_l", "investment_l": return K.GOLD
+		"coupon_l", "d6_l", "theorem_l": return K.GREEN
+		"uncommon_l", "rare_l", "topup_l": return K.RED
+		"etched_l", "prismatic_l", "fractal_l", "double_l": return K.PURPLE
+		"boss_l": return K.ORANGE
+	return K.BLUE
+
+
+func _lemma_token(l: Dictionary, size: Vector2) -> Token:
+	var e: Dictionary = Game.run_entry("lemmas", l["id"])
+	var t := Token.new()
+	t.kind = "lemma"
+	t.title = e.get("name", l["id"])
+	t.glyph = _initials(t.title.trim_suffix(" Lemma"))
+	t.accent = _lemma_colour(l["id"])
+	t.show_title = size.y >= 80
+	t.custom_minimum_size = size
+	return t
+
+
+## A Lemma's effect text, with its Pattern named (Orbital Lemma).
+func _lemma_effect(l: Dictionary) -> String:
+	var eff: String = Game.run_entry("lemmas", l["id"]).get("effect", "")
+	if l.has("pattern"):
+		eff = eff.replace("a random Pattern", _hand_name("patterns", l["pattern"]))
+	return eff
+
+
+## On the Minor and Major Challenge: the Lemma for skipping it, and the Skip button.
+func _skip_offer(b: int, current: bool) -> Control:
+	var run = Game.run
+	var l: Dictionary = run.blind_lemmas[b]
+	var row := K.hbox(8)
+	var tok := _lemma_token(l, Vector2(54, 54))
+	tok.selected = sel_card == "offer:%d" % b
+	tok.tapped.connect(func(_c): _toggle_card("offer:%d" % b))
+	offer_nodes[b] = tok
+	row.add_child(tok)
+	var tv := K.vbox(0)
+	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tv.add_child(_fitting(K.label(Game.run_entry("lemmas", l["id"]).get("name", ""), 17), 150 if current else 220))
+	var eff := K.para(_lemma_effect(l), 14)
+	eff.custom_minimum_size = Vector2(150 if current else 220, 0)
+	tv.add_child(eff)
+	row.add_child(tv)
+	if current:
+		var sk := K.button("Skip", K.PANEL_INNER.lerp(K.ORANGE, 0.35), 20, Vector2(76, 54))
+		sk.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		sk.one_press = true
+		sk.set_meta("sfx", "")
+		sk.pressed.connect(func():
+			Sound.play("button", 0.9, 0.8)
+			Sound.play("slide", 1.0, 0.7)
+			_act(run.skip_blind()))
+		row.add_child(sk)
+	return K.box(row, Color(0, 0, 0, 0.3), 6, 8)
+
+
+## What Lemmas just did: one toast, a sound for money, a dull one for "Nope".
+func _show_lemma_events() -> void:
+	var run = Game.run
+	if run == null or run.lemma_events.is_empty():
+		return
+	var parts := []
+	var money := false
+	var nope := false
+	for ev in run.lemma_events:
+		parts.append("%s: %s" % [Game.run_entry("lemmas", ev["id"]).get("name", ev["id"]), ev.get("text", "")])
+		money = money or int(ev.get("dollars", 0)) > 0
+		nope = nope or ev.get("nope", false)
+	run.lemma_events = []
+	if parts.size() > 3:
+		parts = parts.slice(0, 3) + ["…"]
+	toast("  ·  ".join(parts))
+	if money:
+		Sound.play("coin", 1.0, 0.8)
+	Sound.play("cancel" if nope else "sparkle", 1.3 if nope else 1.1, 0.5)
 
 
 # ── Round: the grid ─────────────────────────────────────────────────────────────
@@ -2417,7 +2560,7 @@ func _shop(main: VBoxContainer, entering: bool) -> void:
 ## Price above, token, a button under it (and an optional button beside it).
 func _shop_column(price: int, token: Control, under: Control, beside: Control = null) -> Control:
 	var col := K.vbox(6)
-	var pl := K.label("$%d" % price, 28, K.GOLD)
+	var pl := K.label("$%d" % price if price > 0 else "Free", 28, K.GOLD if price > 0 else K.GREEN)
 	pl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(K.center(K.box(pl, K.PANEL, 2, 8)))
 	col.add_child(K.center(token))
@@ -2445,6 +2588,9 @@ func _shop_item(i: int, entering: bool) -> Control:
 	var c: Token
 	if it["kind"] == "modifier":
 		c = _relic_token(it["id"], Game.run_entry("modifiers", it["id"]), size)
+		if it.get("finish", "") != "":
+			c.material = _finish_material(it["finish"], size, float(i * 7))
+			c.material.set_shader_parameter("origin", size / 2.0)
 	else:
 		c = _item_token(it, size)
 	c.selected = sel_card == "shop:%d" % i
@@ -2500,10 +2646,19 @@ func _shop_theorem(entering: bool) -> Control:
 	lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lab.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	box.add_child(lab)
-	var t: Dictionary = run.shop.get("theorem", {})
-	if t.is_empty():
+	var t0: Dictionary = run.shop.get("theorem", {})
+	if t0.is_empty():
 		box.add_child(K.label("Every Theorem\nfound", 20, K.GREY))
 		return K.box(box, Color(0, 0, 0, 0.35), 8, 12)
+	for which in 2:
+		var t: Dictionary = run.shop.get("theorem2" if which == 1 else "theorem", {})
+		if not t.is_empty():
+			box.add_child(_shop_theorem_one(t, which, entering))
+	return K.box(box, Color(0, 0, 0, 0.35), 8, 12)
+
+
+func _shop_theorem_one(t: Dictionary, which: int, entering: bool) -> Control:
+	var run = Game.run
 	var e: Dictionary = Game.run_entry("theorems", t["id"])
 	var tok := Token.new()
 	tok.kind = "theorem"
@@ -2512,11 +2667,15 @@ func _shop_theorem(entering: bool) -> Control:
 	tok.custom_minimum_size = Vector2(104, 124)
 	tok.float_motion = true
 	tok.dimmed = t["sold"]
-	tok.selected = sel_card == "thm:0"
+	tok.selected = sel_card == "thm:%d" % which
 	if t["sold"]:
 		tok.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tok.tapped.connect(func(_c): _toggle_card("thm:0"))
-	theorem_node = tok
+	tok.tapped.connect(func(_c): _toggle_card("thm:%d" % which))
+	if which == 0:
+		theorem_node = tok
+	while theorem_nodes.size() <= which:
+		theorem_nodes.append(null)
+	theorem_nodes[which] = tok
 	var btn: Button = null
 	if not t["sold"]:
 		btn = K.button("Redeem", K.GREEN, 20, Vector2(120, 50))
@@ -2524,15 +2683,14 @@ func _shop_theorem(entering: bool) -> Control:
 		btn.set_meta("sfx", "")
 		btn.disabled = run.money < t["cost"]
 		btn.pressed.connect(func():
-			var r: Dictionary = run.redeem_theorem()
+			var r: Dictionary = run.redeem_theorem(which)
 			if r.get("ok", false):
 				Sound.play("buy")
 				Sound.play("sparkle", 1.0, 0.6)
 				toast("%s redeemed" % e.get("name", ""))
 			_act(r))
 		_pop_late(btn, entering)
-	box.add_child(_shop_column(t["cost"], tok, btn))
-	return K.box(box, Color(0, 0, 0, 0.35), 8, 12)
+	return _shop_column(t["cost"], tok, btn)
 
 
 const PACK_COLOUR := {"orbit_p": Color("2f6fd0"), "modifier_p": Color("c2443c"), "toolkit_p": Color("2c8c7a")}
@@ -3091,7 +3249,7 @@ func _open_trials() -> void:
 
 
 func _open_collection() -> void:
-	var kinds := [["Relics", "modifiers"], ["Upgrades", "celestials"], ["Tools", "tools"], ["Theorems", "theorems"], ["Packs", "packs"], ["Bosses", "bosses"], ["Rule Variants", "bags"]]
+	var kinds := [["Relics", "modifiers"], ["Upgrades", "celestials"], ["Tools", "tools"], ["Theorems", "theorems"], ["Packs", "packs"], ["Lemmas", "lemmas"], ["Bosses", "bosses"], ["Rule Variants", "bags"]]
 	var v := _overlay_box("", 1100, kinds.map(func(k): return k[0]), _coll_tab, func(i):
 		_coll_tab = i
 		_coll_page = 0
@@ -3137,6 +3295,8 @@ func _open_collection() -> void:
 			c.custom_minimum_size = size
 		elif kind == "packs":
 			c = _pack_token(e["id"], "", size)
+		elif kind == "lemmas":
+			c = _lemma_token({"id": e["id"]}, size)
 		elif kind == "bosses":
 			c = Token.new()
 			c.kind = "chip"
@@ -3199,6 +3359,8 @@ func _built(kind: String, id: String) -> bool:
 		return Tools.is_ready(id)
 	if kind == "packs":
 		return Run.PACKS_READY.has(id)
+	if kind == "lemmas":
+		return Lemmas.is_ready(id)
 	return ResourceLoader.exists("res://content/%s/%s.gd" % [kind, id])
 
 
