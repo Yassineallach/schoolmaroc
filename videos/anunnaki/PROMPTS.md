@@ -275,3 +275,28 @@ Draw: the Weld-Blundell prism, about 1800 BC: a tall four-sided clay prism stand
 Draw: the ziggurat of Ur, about 2100 BC, seen from the front at a slight angle: a massive stepped tower of mud brick in three stages with sloping walls, three long stairways meeting at a gatehouse on the first stage (one in the centre going straight up, two along the walls), a small temple on the top stage; at its foot a few tiny figures climbing, and two date palms. Colours: sand and baked-brick ochre, the temple on top pale blue-glazed, palms green. The upper third of the picture, above the ziggurat, left completely empty and white: no sky, no stars, no sun.
 
 The seven gods of clip 8 are written by the pen, each name with the star before it: no drawing.
+
+## Act 5 — Les sept qui décrètent les destinées (direct colour prompts)
+
+Attach the **coloured G01** to every prompt. Same opening line and the same `Isolated on a plain white background.` ending as act 4. M02 (Mesopotamia → Anatolia) is drawn in code.
+
+**G25 — An's symbol** — « An, dieu du ciel, était la divinité suprême »
+Draw: the symbol of the sky god An as carved on Babylonian boundary stones: a tall horned crown (a rounded cap ringed with several pairs of horns, topped with a small knob) resting on a low square throne-shrine with a stepped base. No figure. Colours: crown gold and cream, the throne pale honey stone. The upper half of the picture left completely empty and white.
+
+**G26 — Enlil separates sky and earth** — « Enlil… avait séparé le ciel et la terre »
+Draw: the god Enlil, a strong bearded Mesopotamian god with long hair in a bun, a horned crown with several pairs of horns and a flounced woollen kilt, stands between two layers, arms raised: above him a flat band of pale-blue sky lifted on his palms, below him rounded mountains he pushes down with one foot. Mesopotamian look, not Greek: no Atlas pose with a globe, no toga, no muscles drawn like a statue. Colours: tan skin, cream kilt, gold crown, pale-blue sky band, ochre mountains.
+
+**G27 — Enki of Eridu** — « Enki, dieu des eaux douces et de la sagesse, protecteur d’Eridu »
+Draw: the god Enki seated on a low throne, bearded, in a horned crown and flounced robe; two streams of water with small fish flow from his shoulders down to the ground; behind him, small, a mud-brick temple on a raised platform with recessed walls (Eridu), and a few reeds. Colours: cream robe, gold crown, pale-blue streams, silver-grey fish, the temple sand ochre, reeds green.
+
+**G28 — Nanna and Utu** — « Nanna incarnait la Lune. Son fils Utu incarnait le Soleil »
+Draw: as on an Akkadian cylinder seal: the god Utu, bearded, horned crown, rays rising from his shoulders, steps up between two mountain peaks with a serrated saw-knife in his hand, the sun rising with him; above, a large crescent moon resting on its back (Nanna's symbol). Colours: Utu's rays and crown gold, cream kilt, tan skin, ochre mountains, the crescent pale silver-blue.
+
+**G29 — Inanna / Ishtar** — « Inanna… l’amour, la guerre et le pouvoir politique, associée à la planète Vénus »
+Draw: the goddess Inanna as on Akkadian seals: standing, one foot on the back of a crouching lion, wings on her back, maces and axes rising in a fan from her shoulders, a horned crown, a long flounced robe open on one leg, one hand on her hip. Upper-right corner left completely empty and white (the pen draws Venus there). Colours: robe pale blue, wings honey and cream, weapons gold, lion sand-yellow. Not a Greek or Roman Venus, no nudity.
+
+**G30 — The tablet YBC 7289** — « un système de numération sexagésimal »
+Draw: the small round clay tablet YBC 7289 (about 1800 BC) seen from above: a square drawn on it with both diagonals, small wedge-shaped cuneiform marks along one side and along the diagonal, a few marks in the centre; a fingertip at the edge to show how small it is. Only wedge-shaped marks, no modern numbers. Colours: pale beige-ochre clay, slightly chipped rim.
+
+**G31 — The astronomer (last drawing)** — « observations du ciel menées pendant des siècles »
+Draw: an old Babylonian scribe-astronomer, bearded, in a fringed shawl and cap, stands on the top terrace of a ziggurat at dusk, a clay tablet in one hand and a stylus in the other, looking up; beside him a small lit oil lamp and a tablet basket; the city's flat roofs and a palm far below. The upper third of the picture, where he looks, left completely empty and white (the pen draws the star there). Colours: cream shawl, tan skin, warm sand bricks, the lamp's flame yellow, a soft lilac-pink evening haze only near the horizon.
