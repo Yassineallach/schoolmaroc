@@ -243,7 +243,62 @@ def mesopotamia(path, Wd=1300, Hd=1100, pad=40, box=(38.2, 52.2, 26.2, 37.4)):
     print(path)
 
 
+def anatolia(path, Wd=1400, Hd=1050, pad=40, box=(27.0, 51.5, 26.6, 42.6)):
+    """M02: « son culte a ensuite gagné d'autres peuples, comme les Hourrites et les Hittites »:
+    the coasts from the Aegean to the Gulf, the two rivers, a dashed route north from Eridu up the
+    Euphrates to the Hurrian lands (Urkesh) and on to the Hittites (Hattusa), dots at both."""
+    import numpy as np
+    from scipy import ndimage
+    lon0, lon1, lat0_, lat1 = box
+    latm = math.radians((lat0_ + lat1) / 2)
+    k = min((Wd - 2 * pad) / ((lon1 - lon0) * math.cos(latm)), (Hd - 2 * pad) / (lat1 - lat0_))
+
+    def P(lon, lat):
+        return (pad + (lon - lon0) * math.cos(latm) * k, pad + (lat1 - lat) * k)
+    m = Image.new('L', (Wd, Hd), 0)
+    dm = ImageDraw.Draw(m)
+    for c in GEO:
+        for poly in c['polys']:
+            for j, ring in enumerate(poly):
+                dm.polygon([P(x, y) for x, y in ring], fill=0 if j else 255)
+    a = np.asarray(m) > 0
+    edge = a ^ ndimage.binary_erosion(a, iterations=3)
+    edge[:pad // 2 + 3, :] = edge[-pad // 2 - 3:, :] = False
+    edge[:, :pad // 2 + 3] = edge[:, -pad // 2 - 3:] = False
+    cx, cy = P(47.5, 35.5)                      # no Caspian
+    edge[:int(cy), int(cx):] = False
+    im = Image.fromarray(np.where(edge, 0, 255).astype(np.uint8)).convert('RGB')
+    d = ImageDraw.Draw(im)
+    for r in (EUPHRATES, TIGRIS, SHATT):
+        d.line([P(*q) for q in r], fill='black', width=7, joint='curve')
+    route = [(45.85, 31.15), (45.0, 32.2), (43.9, 33.9), (42.6, 35.4), (41.35, 36.55),
+             (40.2, 37.3), (38.2, 38.3), (36.2, 39.2), (35.05, 39.8)]
+    pts = [P(*q) for q in route]
+    on, gap = 24, 18
+    for (x0, y0), (x1, y1) in zip(pts[:-1], pts[1:]):
+        L = math.hypot(x1 - x0, y1 - y0); s = 0.0
+        while s < L:
+            e = min(L, s + on)
+            d.line([(x0 + (x1 - x0) * s / L, y0 + (y1 - y0) * s / L), (x0 + (x1 - x0) * e / L, y0 + (y1 - y0) * e / L)],
+                   fill='black', width=8)
+            s += on + gap
+    x1, y1 = pts[-1]; x0, y0 = pts[-2]; L = math.hypot(x1 - x0, y1 - y0); ux, uy = (x1 - x0) / L, (y1 - y0) / L
+    d.polygon([(x1 + ux * 10, y1 + uy * 10), (x1 - ux * 34 - uy * 18, y1 - uy * 34 + ux * 18),
+               (x1 - ux * 34 + uy * 18, y1 - uy * 34 - ux * 18)], fill='black')
+    dots = [(46.10, 30.82), (41.0, 36.9), (34.62, 40.02)]   # Eridu, Urkesh (Hurrians), Hattusa (Hittites)
+    out = []
+    for q in dots:
+        px, py = P(*q)
+        d.ellipse((px - 14, py - 14, px + 14, py + 14), fill='black')
+        out.append([px / Wd, py / Hd])
+    d.rectangle((pad // 2, pad // 2, Wd - pad // 2, Hd - pad // 2), outline='black', width=6)
+    im.save(path)
+    json.dump({'pin': out[0], 'pins': out}, open(path[:-4] + '.json', 'w'))
+    print(path)
+
+
 if __name__ == '__main__':
     A = lambda c: os.path.join(PROJ, 'assets', c + '.png')
     # M01: « dans le sud de la Mésopotamie, dans l'actuel Irak »; dots: Eridu, Uruk
     mesopotamia(A('M01'))
+    anatolia(A('M02'))
