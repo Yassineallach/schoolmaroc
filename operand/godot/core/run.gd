@@ -15,6 +15,7 @@ const Scoring = preload("res://core/scoring.gd")
 const Registry = preload("res://content/registry.gd")
 const Trials = preload("res://content/trials.gd")
 const Tools = preload("res://core/tools.gd")
+const Lemmas = preload("res://core/lemmas.gd")
 
 const REQUIREMENTS := [600, 3000, 7000, 12000, 18000, 25000, 34000, 45000]
 const WIN_ANTE := 8
@@ -82,6 +83,9 @@ var theorems: Array = []        # ids of redeemed Theorems, in order
 var pack_open := {}             # a Pack being opened: {"id", "size", "choices", "taken", "picks_left"}
 var boss_rerolls_used := 0      # this Ante
 var last_consumable := {}       # the last Tool or Upgrade used (for Recall): {"id", "kind"}
+var lemmas: Array = []          # held Lemmas: [{"id", "pattern"?}], oldest first
+var blind_lemmas: Array = []    # this Ante's Lemmas for skipping the Minor and the Major Challenge
+var lemma_events: Array = []    # what Lemmas just did, for the screen to show (drained by the UI)
 
 ## Theorems that work today (the shop offers only these; docs/03-catalog.md has the rest).
 const THEOREMS_READY := ["tool_supply", "tool_monopoly", "pigeonhole", "pigeonhole_2", "discount", "halving", "recursion_base",
@@ -112,7 +116,40 @@ static func new_run(cat: Dictionary, seed: String, bag_key := "draft"):
 	r.bag.on_run_start(r)
 	r.choose_boss()
 	r.roll_chaos()
+	r.roll_blind_lemmas()
 	return r
+
+
+## The two Lemmas on offer this Ante (one for skipping each of the Minor and Major Challenges).
+func roll_blind_lemmas() -> void:
+	blind_lemmas = [Lemmas.roll(self), Lemmas.roll(self)]
+
+
+func can_skip() -> String:
+	if phase != "blind_select":
+		return "only while choosing a Challenge"
+	if blind >= 2:
+		return "a Boss cannot be skipped"
+	if not pack_open.is_empty():
+		return "finish the Pack first"
+	return ""
+
+
+## Skip the Minor or Major Challenge for its Lemma. The next Challenge comes up at once.
+func skip_blind() -> Dictionary:
+	var why := can_skip()
+	if why != "":
+		return _err(why)
+	var l: Dictionary = blind_lemmas[blind] if blind < blind_lemmas.size() else Lemmas.roll(self)
+	stats["skips"] = stats.get("skips", 0) + 1
+	blind += 1
+	roll_chaos()
+	for m in modifiers:
+		m.on_skip({"run": self})
+	var events: Array = Lemmas.add(self, l)
+	events += Lemmas.fire(self, "select")
+	lemma_events += events
+	return {"ok": true, "lemma": l, "events": events}
 
 
 ## Chaos Rules: a random Boss rule (not this Ante's Boss) for the coming Minor or Major Challenge.
@@ -225,6 +262,8 @@ func choose_boss() -> void:
 func start_blind() -> Dictionary:
 	if phase != "blind_select":
 		return _err("not choosing a Challenge")
+	if not pack_open.is_empty():
+		return _err("finish the Pack first")
 	rules = params.duplicate(true)
 	rules["digits"] = allowed_digits.duplicate()
 	var rule_boss = boss if blind == 2 else chaos
@@ -264,7 +303,9 @@ func start_blind() -> Dictionary:
 	phase = "round"
 	for m in modifiers:
 		m.on_blind_start({"run": self})
-	return {"ok": true}
+	var ev: Array = Lemmas.fire(self, "round_start")
+	lemma_events += ev
+	return {"ok": true, "events": ev}
 
 
 ## Trial changes to a newly made grid (one per Ante).
@@ -429,7 +470,7 @@ func held_cells(li: int) -> Array:
 
 
 func _run_ctx(entered: int) -> Dictionary:
-	return {"entered": entered, "round_patterns": round_patterns, "money": money}
+	return {"entered": entered, "round_patterns": round_patterns, "money": money, "skips": int(stats.get("skips", 0))}
 
 
 ## Live readout for a line: value, hit, Pattern, Form, base and an estimated score.
@@ -660,6 +701,9 @@ func _check_round_end() -> void:
 	if score >= requirement:
 		phase = "cash_out"
 		stats["rounds"] += 1
+		stats["unused_rewrites"] = stats.get("unused_rewrites", 0) + rewrites_left
+		if blind == 2:
+			bag.on_boss_defeated(self)
 		if blind == 2 and ante == int(trial_rule("constant_after_ante", -1)):
 			for m in modifiers:
 				m.state["constant"] = true
@@ -725,6 +769,8 @@ func _compute_cash_out() -> void:
 		var d: int = m.on_round_end({"run": self}).get("dollars", 0)
 		if d != 0:
 			rows.append({"label": m.data.get("name", m.id), "dollars": d})
+	for ev in Lemmas.fire(self, "cash_out", {"boss": blind == 2}):
+		rows.append({"label": entry("lemmas", ev["id"]).get("name", ev["id"]), "dollars": ev["dollars"], "lemma": ev["id"]})
 	var total := 0
 	for r in rows:
 		total += r["dollars"]
@@ -737,12 +783,18 @@ func cash_out() -> Dictionary:
 	money += last_cash_out["total"]
 	phase = "shop"
 	shop["rerolls"] = 0
+	shop["free_rerolls_base"] = false
+	shop["theorem2"] = {}
 	shop["reroll_cost"] = maxi(0, params["reroll_base"])
+	# Lemmas act on the shop in the reference's order: start, stock, Theorem, final pass.
+	lemma_events += Lemmas.fire(self, "shop_start")
 	_fill_shop()
 	_fill_packs()
 	if int(shop.get("theorem_ante", 0)) != ante:
 		shop["theorem"] = _roll_theorem()   # one Theorem per Ante; it stays until bought
 		shop["theorem_ante"] = ante
+	lemma_events += Lemmas.fire(self, "shop_theorem")
+	lemma_events += Lemmas.fire(self, "shop_final")
 	return {"ok": true, "dollars": last_cash_out["total"]}
 
 
@@ -751,7 +803,26 @@ func cash_out() -> Dictionary:
 func _fill_shop() -> void:
 	shop["items"] = []
 	for i in params.get("shop_slots", 2):
-		shop["items"].append(_roll_item())
+		var it := {}
+		for ev in Lemmas.fire(self, "shop_relic"):   # Uncommon / Rare Lemma: a free Relic
+			lemma_events.append(ev)
+			it = ev.get("item", {})
+		if it.is_empty():
+			it = _roll_item()
+		shop["items"].append(it)
+		if it["kind"] == "modifier" and it.get("finish", "") == "":
+			lemma_events += Lemmas.fire(self, "shop_modify", {"item": it})
+
+
+## A shop Relic of this rarity (for the Uncommon and Rare Lemmas), or {} when none is left.
+func _shop_relic_of(rarity: String) -> Dictionary:
+	var owned: Array = modifiers.map(func(m): return m.id) + shop["items"].map(func(it): return it["id"])
+	var banned: Array = trial_rule("banned_relics", [])
+	var pool: Array = catalog["modifiers"].filter(func(e): return e["rarity"] == rarity and Registry.is_implemented("modifiers", e["id"]) and not owned.has(e["id"]) and not banned.has(e["id"]))
+	if pool.is_empty():
+		return {}
+	var e: Dictionary = rng.pick("lemma", pool)
+	return {"kind": "modifier", "id": e["id"], "base_cost": int(e["cost"]), "cost": price(int(e["cost"])), "sold": false}
 
 
 ## A shop price after discounts (never below $1).
@@ -857,6 +928,8 @@ func buy(i: int) -> Dictionary:
 		if modifiers.size() >= params["mod_slots"]:
 			return _err("no free Modifier slot")
 		var bought = Registry.make("modifiers", entry("modifiers", it["id"]))
+		if it.get("finish", "") != "":
+			bought.state["finish"] = it["finish"]
 		if trial_rule("all_constant", false):
 			bought.state["constant"] = true
 		modifiers.append(bought)
@@ -902,7 +975,7 @@ func reroll() -> Dictionary:
 	money -= shop["reroll_cost"]
 	shop["rerolls"] += 1
 	stats["rerolls"] = stats.get("rerolls", 0) + 1
-	shop["reroll_cost"] = maxi(0, params["reroll_base"]) + shop["rerolls"]
+	shop["reroll_cost"] = (0 if shop.get("free_rerolls_base", false) else maxi(0, params["reroll_base"])) + shop["rerolls"]
 	_fill_shop()   # items only: Packs and the Theorem stay
 	for m in modifiers:
 		m.on_reroll({"run": self})
@@ -958,20 +1031,24 @@ func theorem_available(id: String) -> bool:
 	return req == "—" or req == "" or theorems.has(_theorem_id_by_name(req))
 
 
-func _roll_theorem() -> Dictionary:
+func _roll_theorem(extra := false) -> Dictionary:
 	var pool: Array = catalog["theorems"].map(func(t): return t["id"]).filter(theorem_available)
+	if extra:   # Theorem Lemma: not the one already on offer
+		var cur: Dictionary = shop.get("theorem", {})
+		if not cur.is_empty() and not cur.get("sold", false):
+			pool.erase(cur["id"])
 	if pool.is_empty():
 		return {}
 	var id: String = rng.pick("theorem", pool)
 	return {"id": id, "base_cost": THEOREM_COST, "cost": price(THEOREM_COST), "sold": false}
 
 
-func redeem_theorem() -> Dictionary:
+func redeem_theorem(which := 0) -> Dictionary:
 	if phase != "shop":
 		return _err("not in the shop")
 	if not pack_open.is_empty():
 		return _err("finish the Pack first")
-	var t: Dictionary = shop.get("theorem", {})
+	var t: Dictionary = shop.get("theorem2" if which == 1 else "theorem", {})
 	if t.is_empty() or t["sold"]:
 		return _err("no Theorem to redeem")
 	if money < t["cost"]:
@@ -1039,9 +1116,11 @@ func _apply_theorem(id: String) -> void:
 func _reprice(mult: float) -> void:
 	params["price_mult"] = minf(float(params["price_mult"]), mult)
 	for it in shop["items"] + shop.get("packs", []):
-		it["cost"] = price(int(it.get("base_cost", it["cost"])))
-	if not shop.get("theorem", {}).is_empty():
-		shop["theorem"]["cost"] = price(THEOREM_COST)
+		if not it.get("free", false):
+			it["cost"] = price(int(it.get("base_cost", it["cost"])))
+	for k in ["theorem", "theorem2"]:
+		if not shop.get(k, {}).is_empty():
+			shop[k]["cost"] = price(THEOREM_COST)
 
 
 ## Counterproof / Reformulation: choose this Ante's Boss again for $10, before it is played.
@@ -1234,15 +1313,19 @@ func leave_shop() -> Dictionary:
 			phase = "won"
 			return {"ok": true, "won": true}
 		choose_boss()
+		roll_blind_lemmas()
 	roll_chaos()
 	phase = "blind_select"
-	return {"ok": true}
+	var ev: Array = Lemmas.fire(self, "select")
+	lemma_events += ev
+	return {"ok": true, "events": ev}
 
 
 ## After a win: keep going in Endless mode.
 func continue_endless() -> void:
 	if phase == "won":
 		choose_boss()
+		roll_blind_lemmas()
 		roll_chaos()
 		phase = "blind_select"
 
@@ -1263,6 +1346,7 @@ func to_dict() -> Dictionary:
 		"trial_id": trial_id, "trial_state": trial_state,
 		"theorems": theorems, "pack_open": pack_open, "boss_rerolls_used": boss_rerolls_used,
 		"chaos_id": chaos_id, "last_consumable": last_consumable,
+		"lemmas": lemmas, "blind_lemmas": blind_lemmas,
 	}
 	if grid:
 		var ent := []
@@ -1309,6 +1393,10 @@ static func from_dict(cat: Dictionary, d: Dictionary):
 	r.boss_rerolls_used = int(d.get("boss_rerolls_used", 0))
 	r.chaos_id = d.get("chaos_id", "")
 	r.last_consumable = d.get("last_consumable", {})
+	r.lemmas = d.get("lemmas", [])
+	r.blind_lemmas = d.get("blind_lemmas", [])
+	if r.blind_lemmas.size() < 2:      # saves from before Lemmas
+		r.blind_lemmas = [Lemmas.roll(r), Lemmas.roll(r)]
 	if r.chaos_id != "":
 		r.chaos = Registry.make("bosses", r.entry("bosses", r.chaos_id))
 	r.trial_state = _deep_ints(d.get("trial_state", {}))

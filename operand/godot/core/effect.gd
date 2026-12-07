@@ -36,6 +36,10 @@ func on_pack_open(_ctx: Dictionary) -> void: pass
 func on_buy(_ctx: Dictionary) -> void: pass
 func on_sell(_ctx: Dictionary) -> Dictionary: return {}
 func on_use(_ctx: Dictionary) -> Dictionary: return {}
+## A Minor or Major Challenge was skipped for its Lemma. ctx: run.
+func on_skip(_ctx: Dictionary) -> void: pass
+## Rule Variants: this Ante's Boss was just beaten (before the cash out).
+func on_boss_defeated(_run) -> void: pass
 ## Bosses, Rule Variants and Theorems change round rules here: banned operators, Plays,
 ## Rewrites, allowed "digits", "ban_random_digit" …
 func modify_rules(_rules: Dictionary) -> void: pass

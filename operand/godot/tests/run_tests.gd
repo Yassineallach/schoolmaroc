@@ -33,6 +33,7 @@ func _init() -> void:
 	test_save_store()
 	test_theorems_packs(catalog)
 	test_tools(catalog)
+	test_lemmas(catalog)
 	test_kakuro(catalog)
 	test_ante_grid(catalog)
 	test_bosses_and_bags(catalog)
@@ -47,9 +48,9 @@ func _initialize() -> void:
 func _finish() -> void:
 	test_sound()
 	test_mascot()
-	if suites_done != 15:
+	if suites_done != 16:
 		failures += 1
-		printerr("FAIL: only %d of 15 suites ran to the end (script error above)" % suites_done)
+		printerr("FAIL: only %d of 16 suites ran to the end (script error above)" % suites_done)
 	print("%d checks, %d failures" % [checks, failures])
 	if failures == 0:
 		var f := FileAccess.open("res://tests/tested.json", FileAccess.WRITE)
@@ -1195,6 +1196,202 @@ func test_tools(catalog: Dictionary) -> void:
 	covered.append("tool_monopoly")
 	covered.append("gilded")
 	covered.append("probable")
+	suites_done += 1
+
+
+func test_lemmas(catalog: Dictionary) -> void:
+	var Lemmas = load("res://core/lemmas.gd")
+	var ids: Array = catalog["lemmas"].map(func(t): return t["id"])
+	is_true(Lemmas.SPEC.keys().all(func(id): return ids.has(id)), "lemmas: every built Lemma is in the catalog")
+	var lm := func(seed: String, bag := "draft"):
+		return Run.new_run(catalog, seed, bag)
+	var give := func(x, id: String) -> Array:
+		return Lemmas.add(x, {"id": id})
+	# Skipping
+	var s = lm.call("LSKIP")
+	eq(s.blind_lemmas.size(), 2, "lemmas: two on offer each Ante")
+	var offered: Dictionary = s.blind_lemmas[0]
+	var r: Dictionary = s.skip_blind()
+	is_true(r["ok"] and s.blind == 1 and s.stats["skips"] == 1 and s.phase == "blind_select", "skip: the Minor Challenge is skipped, the Major comes up")
+	eq(r["lemma"], offered, "skip: the Lemma shown is the one taken")
+	s.pack_open = {}
+	s.skip_blind()
+	s.pack_open = {}
+	eq(s.blind, 2, "skip: the Major can be skipped too")
+	eq(s.skip_blind()["ok"], false, "skip: a Boss cannot be skipped")
+	var s2 = lm.call("LSKIP2")
+	s2.start_blind()
+	eq(s2.skip_blind()["ok"], false, "skip: not during a Challenge")
+	# Minimum Ante: Ante 1 never offers an Ante-2 Lemma
+	var low := true
+	for k in 200:
+		var x = lm.call("LMIN%d" % k)
+		for l in x.blind_lemmas:
+			if Lemmas.SPEC[l["id"]][1] > 1:
+				low = false
+	is_true(low, "lemmas: Ante 1 offers only Lemmas allowed from Ante 1")
+	var seen := {}
+	for k in 300:
+		var x = lm.call("LALL%d" % k)
+		x.ante = 3
+		seen[Lemmas.roll(x)["id"]] = true
+	eq(seen.size(), Lemmas.SPEC.size(), "lemmas: every ready Lemma can be offered (Ante 3)")
+	# "now" Lemmas
+	var e = lm.call("LECO")
+	e.money = 30
+	give.call(e, "economy_l")
+	eq(e.money, 60, "economy lemma: doubles money")
+	e.money = 100
+	give.call(e, "economy_l")
+	eq(e.money, 140, "economy lemma: at most +$40")
+	e.money = -5
+	give.call(e, "economy_l")
+	eq(e.money, -5, "economy lemma: nothing when in debt")
+	var sp = lm.call("LSPD")
+	sp.stats["skips"] = 3
+	sp.money = 0
+	give.call(sp, "speed_l")
+	eq(sp.money, 15, "speed lemma: $5 per skip")
+	var hd = lm.call("LHANDY")
+	hd.stats["lines"] = 7
+	hd.money = 0
+	give.call(hd, "handy_l")
+	eq(hd.money, 7, "diligence lemma: $1 per line played")
+	var gb = lm.call("LGARB")
+	gb.start_blind()
+	gb.rewrites_left = 2
+	gb.score = gb.requirement
+	gb._check_round_end()
+	gb.money = 0
+	give.call(gb, "garbage_l")
+	eq(gb.money, 2, "thrift lemma: $1 per Rewrite left unused at the end of a Challenge")
+	var ob = lm.call("LORB")
+	Lemmas.add(ob, {"id": "orbital_l", "pattern": "pair"})
+	eq(ob.levels.get("pattern:pair", 1), 4, "orbital lemma: +3 levels to its Pattern")
+	var tu = lm.call("LTOP")
+	give.call(tu, "topup_l")
+	is_true(tu.modifiers.size() == 2 and tu.modifiers.all(func(m): return m.data["rarity"] == "common"), "supply lemma: two Common Relics")
+	tu.params["mod_slots"] = 3
+	give.call(tu, "topup_l")
+	eq(tu.modifiers.size(), 3, "supply lemma: only as many as there is room for")
+	eq(tu.lemmas, [], "lemmas: a Lemma that acted is gone")
+	# Double
+	var db = lm.call("LDBL")
+	give.call(db, "double_l")
+	give.call(db, "double_l")
+	eq(db.lemmas.size(), 2, "double lemma: a Double does not copy a Double")
+	give.call(db, "juggle_l")
+	eq(db.lemmas.map(func(l): return l["id"]), ["juggle_l", "juggle_l", "juggle_l"], "double lemma: each held Double copies the next Lemma once")
+	# Juggle: +3 Rewrites next Challenge
+	var base_rw: int = db.params["rewrites"]
+	db.start_blind()
+	eq(db.rewrites_left, base_rw + 9, "juggle lemma: +3 Rewrites in the next Challenge (three held)")
+	eq(db.lemmas, [], "juggle lemma: used up")
+	# Boss and free Packs at the Challenge choice
+	var bs = lm.call("LBOSS")
+	var b0: String = bs.boss_id
+	give.call(bs, "boss_l")
+	Lemmas.fire(bs, "select")
+	is_true(bs.boss_id != b0 and bs.lemmas.is_empty(), "counterexample lemma: a new Boss, free")
+	for id in ["toolkit_l", "orbit_l", "modifier_l"]:
+		var pk = lm.call("LPK_" + id)
+		pk.money = 0
+		give.call(pk, id)
+		var sk: Dictionary = pk.skip_blind() if false else {}
+		var ev: Array = Lemmas.fire(pk, "select")
+		is_true(pk.pack_open.get("id", "") == Lemmas.PACK[id] and pk.pack_open["size"] == "mega" and pk.money == 0, "%s: a free Mega Pack opens" % id)
+		eq(pk.start_blind()["ok"], false, "%s: the Challenge waits for the Pack" % id)
+		pk.skip_pack()
+		eq(pk.start_blind()["ok"], true, "%s: then play goes on" % id)
+	var two = lm.call("LTWO")
+	give.call(two, "orbit_l")
+	give.call(two, "toolkit_l")
+	Lemmas.fire(two, "select")
+	eq(two.lemmas.size(), 1, "lemmas: only one acts each time the Challenges are shown")
+	# Shop Lemmas
+	var shop_of := func(seed: String, ids: Array):
+		var x = lm.call(seed)
+		for id in ids:
+			give.call(x, id)
+		x.start_blind()
+		x.score = x.requirement
+		x._check_round_end()
+		x.cash_out()
+		return x
+	var cp = shop_of.call("LCOUP", ["coupon_l"])
+	is_true(cp.shop["items"].all(func(it): return it["cost"] == 0) and cp.shop["packs"].all(func(it): return it["cost"] == 0), "coupon lemma: the first stock and Packs are free")
+	cp.money = 100
+	cp.reroll()
+	is_true(cp.shop["items"].all(func(it): return it["cost"] > 0), "coupon lemma: rerolled items cost again")
+	var d6 = shop_of.call("LD6", ["d6_l"])
+	eq(d6.shop["reroll_cost"], 0, "reroll lemma: first reroll $0")
+	d6.money = 10
+	d6.reroll()
+	eq([d6.money, d6.shop["reroll_cost"]], [10, 1], "reroll lemma: then $1, $2 …")
+	var th = shop_of.call("LTHM", ["theorem_l"])
+	is_true(not th.shop["theorem2"].is_empty() and th.shop["theorem2"]["id"] != th.shop["theorem"]["id"], "theorem lemma: a second, different Theorem")
+	th.money = 100
+	eq([th.redeem_theorem(1)["ok"], th.redeem_theorem(0)["ok"]], [true, true], "theorem lemma: both can be redeemed")
+	for id in ["uncommon_l", "rare_l"]:
+		var rl = shop_of.call("LR_" + id, [id])
+		var it: Dictionary = rl.shop["items"][0]
+		is_true(it["kind"] == "modifier" and it["cost"] == 0 and rl.entry("modifiers", it["id"])["rarity"] == Lemmas.RARITY[id], "%s: a free %s Relic in the shop" % [id, Lemmas.RARITY[id]])
+	var fx = lm.call("LFIN")
+	give.call(fx, "prismatic_l")
+	fx.phase = "shop"
+	var tries := 0
+	while not fx.lemmas.is_empty() and tries < 40:
+		fx._fill_shop()
+		tries += 1
+	var fin_items: Array = fx.shop["items"].filter(func(it): return it.get("finish", "") == "prismatic")
+	is_true(fin_items.size() == 1 and fin_items[0]["cost"] == 0, "prismatic lemma: the next plain shop Relic turns Prismatic and free")
+	fx.money = 0
+	var fi: int = fx.shop["items"].find(fin_items[0])
+	fx.buy(fi)
+	eq(fx.modifiers[-1].state.get("finish", ""), "prismatic", "prismatic lemma: the Relic keeps its finish when bought")
+	var iv = lm.call("LINV")
+	give.call(iv, "investment_l")
+	iv.start_blind()
+	iv.score = iv.requirement
+	iv._check_round_end()
+	is_true(not iv.lemmas.is_empty() and not iv.last_cash_out["rows"].any(func(r): return r.get("lemma", "") == "investment_l"), "investment lemma: waits through a Minor Challenge")
+	iv.blind = 2
+	iv.phase = "round"
+	iv.score = iv.requirement
+	iv._check_round_end()
+	is_true(iv.last_cash_out["rows"].any(func(r): return r.get("lemma", "") == "investment_l" and r["dollars"] == 25), "investment lemma: +$25 after the Boss")
+	# Relics and Rule Variant that use Lemmas
+	var st = lm.call("LSTEREO", "stereo")
+	st.blind = 2
+	st.start_blind()
+	st.score = st.requirement
+	st._check_round_end()
+	eq(st.lemmas.map(func(l): return l["id"]), ["double_l"], "stereo rules: a Double Lemma after the Boss")
+	var dl = lm.call("LDOUBLING")
+	dl.modifiers.append(mod(catalog, "doubling"))
+	dl.sell_modifier(0)
+	eq(dl.lemmas.map(func(l): return l["id"]), ["double_l"], "doubling relic: sold for a Double Lemma")
+	var rs = Scoring.new(catalog)
+	var line := {"tiles": [2, 3], "ops": ["+"]}
+	var plain: Dictionary = rs.score_line(line, {}, [], null, null, {})
+	var boosted: Dictionary = rs.score_line(line, {}, [mod(catalog, "retrospect")], null, null, {"skips": 2})
+	eq(boosted["mult"], plain["mult"] * 1.5, "retrospect relic: ×1.5 Mult after 2 skips")
+	# Save and bot runs
+	var sv0 = lm.call("LSAVE")
+	give.call(sv0, "double_l")
+	var sv = Run.from_dict(catalog, JSON.parse_string(JSON.stringify(sv0.to_dict())))
+	eq([sv.lemmas, sv.blind_lemmas.size()], [sv0.lemmas, 2], "save: held and offered Lemmas survive")
+	for k in 6:
+		var bx = Run.new_run(catalog, "BOTSKIP%d" % k, "stereo" if k % 2 == 0 else "draft")
+		bx.set_meta("bot_skip", true)
+		var steps := 0
+		while Bot.step(bx) and steps < 3000:
+			steps += 1
+		is_true(bx.phase in ["lost", "won"] and bx.stats.get("skips", 0) > 0, "skip bot: a run that skips every Minor and Major ends (%s, ante %d, %d skips)" % [bx.phase, bx.ante, bx.stats.get("skips", 0)])
+	for id in Lemmas.SPEC:
+		covered.append(id)
+	for id in ["stereo", "doubling", "retrospect"]:
+		covered.append(id)
 	suites_done += 1
 
 

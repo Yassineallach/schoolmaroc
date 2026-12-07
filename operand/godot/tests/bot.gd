@@ -9,7 +9,12 @@ const BUDGET := 3000
 static func step(run) -> bool:
 	match run.phase:
 		"blind_select":
-			run.start_blind()
+			_finish_pack(run)     # a Lemma can open a free Pack here
+			# A run tagged "bot_skip" skips every Minor and Major Challenge it may.
+			if run.has_meta("bot_skip") and run.can_skip() == "":
+				run.skip_blind()
+			else:
+				run.start_blind()
 		"round":
 			_use_items(run)
 			if not _try_play(run):
