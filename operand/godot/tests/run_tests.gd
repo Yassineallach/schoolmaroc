@@ -32,6 +32,7 @@ func _init() -> void:
 	test_trials(catalog)
 	test_save_store()
 	test_theorems_packs(catalog)
+	test_tools(catalog)
 	test_kakuro(catalog)
 	test_ante_grid(catalog)
 	test_bosses_and_bags(catalog)
@@ -46,9 +47,9 @@ func _initialize() -> void:
 func _finish() -> void:
 	test_sound()
 	test_mascot()
-	if suites_done != 14:
+	if suites_done != 15:
 		failures += 1
-		printerr("FAIL: only %d of 14 suites ran to the end (script error above)" % suites_done)
+		printerr("FAIL: only %d of 15 suites ran to the end (script error above)" % suites_done)
 	print("%d checks, %d failures" % [checks, failures])
 	if failures == 0:
 		var f := FileAccess.open("res://tests/tested.json", FileAccess.WRITE)
@@ -981,6 +982,219 @@ func test_theorems_packs(catalog: Dictionary) -> void:
 		covered.append(id)
 	for id in Run.PACKS_READY:
 		covered.append(id)
+	suites_done += 1
+
+
+## Tools (Tarot equivalents): targets, every effect, shop and Toolkit Packs.
+func test_tools(catalog: Dictionary) -> void:
+	var Tools = load("res://core/tools.gd")
+	var ids: Array = catalog["tools"].map(func(t): return t["id"])
+	is_true(Tools.SPEC.keys().all(func(id): return ids.has(id)), "tools: every built Tool is in the catalog")
+	var mk := func(seed: String):
+		var x = Run.new_run(catalog, seed)
+		x.start_blind()
+		x.requirement = 10000000
+		return x
+	var give := func(x, id: String) -> int:
+		x.consumables.append({"id": id, "kind": "tool"})
+		return x.consumables.size() - 1
+	var open_cell := func(x) -> Vector2i:
+		for li in x.open_lines():
+			for c in x.grid.lines[li]["cells"]:
+				if not x.is_locked(c):
+					return c
+		return Vector2i(-1, -1)
+	# Coatings
+	for id in Tools.COATING:
+		var x = mk.call("TC_" + id)
+		var c: Vector2i = open_cell.call(x)
+		var i: int = give.call(x, id)
+		var r: Dictionary = x.use_consumable(i, [c])
+		is_true(r["ok"] and x.grid.specials[c]["coating"] == Tools.COATING[id] and x.consumables.is_empty(), "tool %s coats a cell" % id)
+	var lim = mk.call("TLIM")
+	var cells: Array = []
+	for li in lim.open_lines():
+		for c in lim.grid.lines[li]["cells"]:
+			if not cells.has(c) and Tools.valid_target(lim, "iron", c):
+				cells.append(c)
+	var li0: int = give.call(lim, "iron")
+	eq(lim.use_consumable(li0, cells.slice(0, 2))["ok"], false, "tools: no more targets than allowed")
+	eq(lim.consumables.size(), 1, "tools: a refused Tool stays")
+	var shop_x = Run.new_run(catalog, "TSHOPX")
+	shop_x.phase = "shop"
+	shop_x.consumables.append({"id": "charge", "kind": "tool"})
+	eq(shop_x.use_consumable(0, [])["ok"], false, "tools: grid Tools wait for a Challenge")
+	# Probable scoring: 1 in 5 for +20 Mult
+	var sc = Scoring.new(catalog)
+	var boosted := 0
+	for k in 300:
+		var rr = load("res://core/rng.gd").new("PROB%d" % k)
+		var res: Dictionary = sc.score_line({"tiles": [{"value": 2, "coating": "probable"}, 3], "ops": ["+"]}, {}, [], null, null, {}, rr)
+		var plain: Dictionary = sc.score_line({"tiles": [{"value": 2}, 3], "ops": ["+"]})
+		if res["mult"] > plain["mult"]:
+			boosted += 1
+	is_true(boosted > 35 and boosted < 90, "tools: a Probable cell gives +20 Mult about 1 in 5 (%d of 300)" % boosted)
+	# Gilded pays at cash out when it holds a pending digit
+	var gx = mk.call("TGILD")
+	var gc: Vector2i = open_cell.call(gx)
+	gx.grid.specials[gc] = {"coating": "gilded"}
+	gx.entries[gc] = gx.grid.solution[gc]
+	gx.score = gx.requirement
+	gx._check_round_end()
+	is_true(gx.last_cash_out["rows"].any(func(r): return r["label"].begins_with("1 Gilded") and r["dollars"] == 3), "tools: a Gilded cell holding a digit pays $3")
+	# Digit changes
+	var dig := func(id: String, from: int):
+		var x = mk.call("TD_%s_%d" % [id, from])
+		var c: Vector2i = open_cell.call(x)
+		for li in x.grid.lines_at(c):
+			for o in x.grid.lines[li]["cells"]:
+				x.entries.erase(o)
+		x.entries[c] = from
+		var i: int = give.call(x, id)
+		var r: Dictionary = x.use_consumable(i, [c])
+		return [r["ok"], x.entries[c]]
+	eq(dig.call("increment_tool", 9), [true, 1], "tool increment: 9 wraps to 1")
+	eq(dig.call("decrement", 1), [true, 9], "tool decrement: 1 wraps to 9")
+	eq(dig.call("double", 3), [true, 6], "tool double: 3 becomes 6")
+	eq(dig.call("double", 5), [false, 5], "tool double: 5 cannot be doubled, nothing changes")
+	eq(dig.call("halve", 8), [true, 4], "tool halve: 8 becomes 4")
+	eq(dig.call("halve", 7), [false, 7], "tool halve: odd digits are refused")
+	eq(dig.call("complement", 3), [true, 7], "tool complement: 3 becomes 7")
+	var dup = mk.call("TDUP")
+	var dl: int = dup.open_lines()[0]
+	var dcells: Array = dup.grid.lines[dl]["cells"].filter(func(c): return not dup.is_locked(c))
+	if dcells.size() >= 2:
+		for c in dup.grid.lines[dl]["cells"]:
+			dup.entries.erase(c)
+		dup.entries[dcells[0]] = 4
+		dup.entries[dcells[1]] = 5
+		var di: int = give.call(dup, "increment_tool")
+		eq([dup.use_consumable(di, [dcells[0]])["ok"], dup.entries[dcells[0]]], [false, 4], "tools: a change that repeats a digit in a line is refused")
+	# Locked digits
+	var lk = mk.call("TLOCK")
+	var lli: int = lk.open_lines()[0]
+	for c in lk.grid.lines[lli]["cells"]:
+		lk.set_digit(c, lk.grid.solution[c])
+	lk.submit(lli)
+	var locked_cell: Vector2i = lk.grid.lines[lli]["cells"][0]
+	var lval: int = int(lk.grid.tiles[locked_cell]["value"])
+	var lift_i: int = give.call(lk, "lift")
+	lk.use_consumable(lift_i, [locked_cell])
+	eq([lk.is_locked(locked_cell), lk.entries.get(locked_cell, -1), lk.grid.is_open(lli)], [false, lval, false], "tool lift: unlocks a digit, keeps it written, its line stays scored")
+	var second: Vector2i = lk.grid.lines[lli]["cells"][1]
+	var er_i: int = give.call(lk, "erase")
+	lk.use_consumable(er_i, [second])
+	eq([lk.is_locked(second), lk.entries.has(second)], [false, false], "tool erase: unlocks a digit and clears it")
+	# Copy
+	var cp = mk.call("TCOPY")
+	var c1: Vector2i = open_cell.call(cp)
+	var c2: Vector2i = Vector2i(-1, -1)
+	for c in cp.grid.specials:
+		if c != c1 and Tools.valid_target(cp, "copy", c):
+			c2 = c
+	if c2 != Vector2i(-1, -1):
+		var ci: int = give.call(cp, "copy")
+		cp.use_consumable(ci, [c1, c2])
+		eq(cp.grid.specials[c1], cp.grid.specials[c2], "tool copy: the first cell takes the second's special property")
+	# Lines
+	var rt = mk.call("TRET")
+	var rl: int = rt.open_lines()[0]
+	var ri: int = give.call(rt, "retarget")
+	is_true(rt.use_consumable(ri, [rl])["ok"] and rt.grid.line_playable(rl), "tool retarget: the line gets a new target it can still hit")
+	var sw = mk.call("TSWAP")
+	var by_len := {}
+	var pair := []
+	for l in sw.open_lines():
+		var n: int = sw.grid.lines[l]["cells"].size()
+		if by_len.has(n) and pair.is_empty():
+			pair = [by_len[n], l]
+		by_len[n] = l
+	if not pair.is_empty():
+		var ta: int = sw.grid.lines[pair[0]]["target"]
+		var tb: int = sw.grid.lines[pair[1]]["target"]
+		var si: int = give.call(sw, "swap_targets")
+		var sr: Dictionary = sw.use_consumable(si, pair)
+		if sr["ok"]:
+			eq([sw.grid.lines[pair[0]]["target"], sw.grid.lines[pair[1]]["target"]], [tb, ta], "tool swap_targets: two lines of one length swap targets")
+		else:
+			eq([sw.grid.lines[pair[0]]["target"], sw.grid.lines[pair[1]]["target"]], [ta, tb], "tool swap_targets: an impossible swap changes nothing")
+	# Plain Tools
+	var p = mk.call("TPLAIN")
+	p.money = 30
+	eq([p.use_consumable(give.call(p, "doubling_time"))["dollars"], p.money], [20, 50], "tool doubling_time: double money, at most +$20")
+	p.money = 5
+	eq(p.use_consumable(give.call(p, "doubling_time"))["dollars"], 5, "tool doubling_time: $5 doubles to $10")
+	p.modifiers = [Registry.make("modifiers", p.entry("modifiers", "successor")), Registry.make("modifiers", p.entry("modifiers", "factor"))]
+	var sell_total: int = p.sell_value(p.modifiers[0]) + p.sell_value(p.modifiers[1])
+	eq(p.use_consumable(give.call(p, "liquidate"))["dollars"], sell_total, "tool liquidate: the Relics' total sell value")
+	var mods_before: int = p.modifiers.size()
+	p.use_consumable(give.call(p, "construct"))
+	eq(p.modifiers.size(), mods_before + 1, "tool construct: a Relic is created")
+	p.consumables = []
+	p.use_consumable(give.call(p, "star_chart"))
+	is_true(p.consumables.size() == 2 and p.consumables.all(func(c): return c["kind"] == "celestial"), "tool star_chart: two Upgrades created")
+	p.consumables = []
+	p.use_consumable(give.call(p, "toolbox"))
+	is_true(p.consumables.size() == 2 and p.consumables.all(func(c): return c["kind"] == "tool" and c["id"] != "toolbox"), "tool toolbox: two other Tools created")
+	p.consumables = []
+	p.last_consumable = {"id": "planet_sequence", "kind": "celestial"}
+	p.use_consumable(give.call(p, "recall"))
+	eq(p.consumables, [{"id": "planet_sequence", "kind": "celestial"}], "tool recall: a copy of the last item used")
+	var fin := 0
+	for k in 60:
+		var cf = mk.call("TCF%d" % k)
+		cf.modifiers = [Registry.make("modifiers", cf.entry("modifiers", "successor"))]
+		cf.use_consumable(give.call(cf, "coin_flip"))
+		if cf.modifiers[0].state.get("finish", "") != "":
+			fin += 1
+	is_true(fin > 5 and fin < 28, "tool coin_flip: about 1 in 4 Relics gain a finish (%d of 60)" % fin)
+	# Shop and Toolkit Packs
+	var sh = Run.new_run(catalog, "TSHOP")
+	sh.phase = "shop"
+	var saw_tool := false
+	for k in 80:
+		if sh._roll_item()["kind"] == "tool":
+			saw_tool = true
+	is_true(saw_tool, "tools: Tools appear in the shop")
+	sh.money = 50
+	sh.shop["items"] = [{"kind": "tool", "id": "doubling_time", "base_cost": 3, "cost": 3, "sold": false},
+		{"kind": "tool", "id": "charge", "base_cost": 3, "cost": 3, "sold": false}]
+	eq([sh.buy_and_use(0)["ok"], sh.buy_and_use(1)["ok"]], [true, false], "tools: Buy & Use works for Tools that need no grid")
+	sh.shop["packs"] = [{"id": "toolkit_p", "size": "normal", "base_cost": 4, "cost": 4, "sold": false}]
+	sh.open_pack(0)
+	sh.pack_open["choices"] = ["charge", "doubling_time", "recall"]
+	sh.pick_from_pack(0)
+	eq(sh.consumables.map(func(c): return c["id"]), ["charge"], "toolkit pack: a grid Tool is kept for a Challenge")
+	sh.consumables = []
+	sh.shop["packs"] = [{"id": "toolkit_p", "size": "normal", "base_cost": 4, "cost": 4, "sold": false}]
+	sh.open_pack(0)
+	sh.pack_open["choices"] = ["doubling_time", "charge", "recall"]
+	var m0: int = sh.money
+	sh.pick_from_pack(0)
+	is_true(sh.money > m0 and sh.consumables.is_empty(), "toolkit pack: other Tools act at once")
+	var ts = Run.new_run(catalog, "TSUP")
+	ts._apply_theorem("tool_monopoly")
+	eq(ts.params["tool_weight"], 4, "theorem tool_monopoly: Tools 4× as common")
+	var sv = Run.from_dict(catalog, JSON.parse_string(JSON.stringify(p.to_dict())))
+	eq(sv.last_consumable, p.last_consumable, "save: the last item used survives (Recall)")
+	var tk = Run.new_run(catalog, "TKIT", "toolkit")
+	eq([tk.theorems, tk.params["consumable_slots"], tk.consumables.map(func(c): return c["id"])], [["extra_memory"], 3, ["recall", "recall"]], "toolkit rules: Extra Memory and two Recall Tools")
+	var mc = Run.new_run(catalog, "TMER", "merchant")
+	eq([mc.theorems, mc.params["tool_weight"], mc.params["celestial_weight"], mc.params["shop_slots"]], [["tool_supply", "star_catalog", "pigeonhole"], 2, 2, 3], "merchant rules: three Theorems from the start")
+	for bag_id in ["toolkit", "merchant"]:
+		var bx = Run.new_run(catalog, "BOTT_" + bag_id, bag_id)
+		var steps := 0
+		while Bot.step(bx) and steps < 3000:
+			steps += 1
+		is_true(bx.phase in ["lost", "won"], "%s rules: a bot run ends (%s, ante %d)" % [bag_id, bx.phase, bx.ante])
+		covered.append(bag_id)
+	for id in Tools.SPEC:
+		covered.append(id)
+	covered.append("toolkit_p")
+	covered.append("tool_supply")
+	covered.append("tool_monopoly")
+	covered.append("gilded")
+	covered.append("probable")
 	suites_done += 1
 
 

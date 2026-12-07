@@ -14,6 +14,7 @@ const Expr = preload("res://core/expr.gd")
 const Scoring = preload("res://core/scoring.gd")
 const Registry = preload("res://content/registry.gd")
 const Trials = preload("res://content/trials.gd")
+const Tools = preload("res://core/tools.gd")
 
 const REQUIREMENTS := [600, 3000, 7000, 12000, 18000, 25000, 34000, 45000]
 const WIN_ANTE := 8
@@ -24,7 +25,7 @@ const SHOWDOWN_REWARD := 8
 const ALL_DIGITS := [1, 2, 3, 4, 5, 6, 7, 8, 9]
 const OPS := ["+", "-", "*", "/"]
 const RARITY_WEIGHT := {"common": 70, "uncommon": 25, "rare": 5}
-const SHOP_WEIGHT := {"modifier": 20, "celestial": 4}
+const SHOP_WEIGHT := {"modifier": 20, "celestial": 4, "tool": 4}
 
 var catalog: Dictionary
 var rng
@@ -42,7 +43,7 @@ var params := {
 	"money_per_rewrite": 0, "reroll_base": 5, "req_mult": 1.0, "banned_ops": [],
 	# Changed by Theorems (docs/02-design.md §9):
 	"shop_slots": 2, "price_mult": 1.0, "celestial_weight": 1, "extra_specials": 0,
-	"boss_rerolls": 0, "parallax": false,
+	"boss_rerolls": 0, "parallax": false, "tool_weight": 1,
 
 }
 var allowed_digits: Array = ALL_DIGITS.duplicate()   # set by the Rule Variant
@@ -80,9 +81,10 @@ var shop := {"items": [], "reroll_cost": 5, "rerolls": 0, "packs": [], "theorem"
 var theorems: Array = []        # ids of redeemed Theorems, in order
 var pack_open := {}             # a Pack being opened: {"id", "size", "choices", "taken", "picks_left"}
 var boss_rerolls_used := 0      # this Ante
+var last_consumable := {}       # the last Tool or Upgrade used (for Recall): {"id", "kind"}
 
 ## Theorems that work today (the shop offers only these; docs/03-catalog.md has the rest).
-const THEOREMS_READY := ["pigeonhole", "pigeonhole_2", "discount", "halving", "recursion_base",
+const THEOREMS_READY := ["tool_supply", "tool_monopoly", "pigeonhole", "pigeonhole_2", "discount", "halving", "recursion_base",
 	"recursive_step", "extra_memory", "induction_step", "strong_induction", "scrap_paper", "recycling",
 	"star_catalog", "sky_survey", "interest_bound", "unbounded_growth", "empty_set", "power_set",
 	"regression", "deep_regression", "counterproof", "reformulation", "working_memory",
@@ -90,9 +92,10 @@ const THEOREMS_READY := ["pigeonhole", "pigeonhole_2", "discount", "halving", "r
 const THEOREM_COST := 10
 const BOSS_REROLL_COST := 10
 ## Packs that work today, and their sizes: shown, picks, base price.
-const PACKS_READY := {"orbit_p": 4, "modifier_p": 2}      # kind → shop weight
+const PACKS_READY := {"orbit_p": 4, "toolkit_p": 4, "modifier_p": 2}      # kind → shop weight
 const PACK_SIZES := {
 	"orbit_p": {"normal": [3, 1, 4], "jumbo": [5, 1, 6], "mega": [5, 2, 8]},
+	"toolkit_p": {"normal": [3, 1, 4], "jumbo": [5, 1, 6], "mega": [5, 2, 8]},
 	"modifier_p": {"normal": [2, 1, 4], "jumbo": [4, 1, 6], "mega": [4, 2, 8]},
 }
 const PACK_SIZE_WEIGHT := {"normal": 8, "jumbo": 4, "mega": 1}
@@ -708,6 +711,13 @@ func _compute_cash_out() -> void:
 		rows.append({"label": "%d unused Plays" % plays_left, "dollars": plays_left * rules["money_per_play"]})
 	if rewrites_left > 0 and rules["money_per_rewrite"] > 0:
 		rows.append({"label": "%d unused Rewrites" % rewrites_left, "dollars": rewrites_left * rules["money_per_rewrite"]})
+	var gilded := 0
+	if grid:
+		for c in grid.specials:
+			if grid.specials[c].get("coating", "") == "gilded" and entries.has(c):
+				gilded += 1
+	if gilded > 0:
+		rows.append({"label": "%d Gilded cell%s" % [gilded, "" if gilded == 1 else "s"], "dollars": 3 * gilded})
 	if not rules["no_interest"] and money >= 5:
 		var interest: int = rules["interest_per"] * min(money / 5, rules["interest_cap"] / 5)
 		rows.append({"label": "Interest", "dollars": interest})
@@ -756,12 +766,18 @@ func _roll_item() -> Dictionary:
 	if trial_rule("no_shop_relics", false) or params["mod_slots"] <= 0:
 		mods = []
 	var cel_w: int = SHOP_WEIGHT["celestial"] * int(params.get("celestial_weight", 1))
-	var total: int = SHOP_WEIGHT["modifier"] + cel_w
+	var tool_w: int = SHOP_WEIGHT["tool"] * int(params.get("tool_weight", 1))
+	var total: int = SHOP_WEIGHT["modifier"] + cel_w + tool_w
 	if not mods.is_empty() and rng.randi_in("shop", 1, total) <= SHOP_WEIGHT["modifier"]:
 		var rar := _roll_rarity()
 		var of_rarity: Array = mods.filter(func(e): return e["rarity"] == rar)
 		var e: Dictionary = rng.pick("shop", of_rarity if not of_rarity.is_empty() else mods)
 		return {"kind": "modifier", "id": e["id"], "base_cost": int(e["cost"]), "cost": price(int(e["cost"])), "sold": false}
+	var roll2: int = rng.randi_in("shop", 1, cel_w + tool_w)
+	if roll2 > cel_w:
+		var tools: Array = Tools.SPEC.keys()
+		tools.sort()
+		return {"kind": "tool", "id": rng.pick("shop", tools), "base_cost": 3, "cost": price(3), "sold": false}
 	var c: Dictionary = rng.pick("shop", catalog["celestials"])
 	return {"kind": "celestial", "id": c["id"], "base_cost": 3, "cost": price(3), "sold": false}
 
@@ -794,8 +810,26 @@ func buy_and_use(i: int) -> Dictionary:
 	if phase != "shop" or i < 0 or i >= shop["items"].size():
 		return _err("nothing to buy")
 	var it: Dictionary = shop["items"][i]
+	if it["kind"] == "tool":
+		if Tools.needs_targets(it["id"]):
+			return _err("this Tool needs the grid: buy it and use it in a Challenge")
+		if money < it["cost"]:
+			return _err("not enough money")
+		if it["sold"]:
+			return _err("sold out")
+		money -= it["cost"]
+		var tr: Dictionary = Tools.use(self, it["id"], [])
+		if not tr.get("ok", false):
+			money += it["cost"]
+			return tr
+		it["sold"] = true
+		stats["purchased"] = stats.get("purchased", 0) + 1
+		if it["id"] != "recall":
+			last_consumable = {"id": it["id"], "kind": "tool"}
+		tr["tool"] = it["id"]
+		return tr
 	if it["kind"] != "celestial":
-		return _err("only Upgrades can be used straight away")
+		return _err("only Upgrades and Tools can be used straight away")
 	if it["sold"]:
 		return _err("sold out")
 	if money < it["cost"]:
@@ -805,6 +839,7 @@ func buy_and_use(i: int) -> Dictionary:
 	stats["purchased"] = stats.get("purchased", 0) + 1
 	var key := celestial_key(it["id"])
 	levels[key] = levels.get(key, 1) + 1
+	last_consumable = {"id": it["id"], "kind": "celestial"}
 	return {"ok": true, "levelled": key}
 
 
@@ -875,15 +910,29 @@ func reroll() -> Dictionary:
 
 
 ## Planets level a Pattern, Moons level a Form. Usable any time outside scoring.
-func use_consumable(i: int) -> Dictionary:
+func use_consumable(i: int, targets: Array = []) -> Dictionary:
 	if i < 0 or i >= consumables.size():
 		return _err("no such item")
+	if not pack_open.is_empty():
+		return _err("finish the Pack first")
 	var c: Dictionary = consumables[i]
+	if c["kind"] == "tool":
+		# The used Tool leaves first, so a Tool that creates items has its slot to fill.
+		consumables.remove_at(i)
+		var r: Dictionary = Tools.use(self, c["id"], targets)
+		if not r.get("ok", false):
+			consumables.insert(i, c)
+			return r
+		if c["id"] != "recall":
+			last_consumable = c.duplicate()
+		r["tool"] = c["id"]
+		return r
 	if c["kind"] != "celestial":
 		return _err("not usable yet")
 	var key := celestial_key(c["id"])
 	levels[key] = levels.get(key, 1) + 1
 	consumables.remove_at(i)
+	last_consumable = c.duplicate()
 	return {"ok": true, "levelled": key}
 
 
@@ -955,6 +1004,10 @@ func _apply_theorem(id: String) -> void:
 			params["plays"] += 1
 		"scrap_paper", "recycling":
 			params["rewrites"] += 1
+		"tool_supply":
+			params["tool_weight"] = 2
+		"tool_monopoly":
+			params["tool_weight"] = 4
 		"star_catalog":
 			params["celestial_weight"] = 2
 		"sky_survey":
@@ -1085,6 +1138,9 @@ func _pack_choices(kind: String, n: int) -> Array:
 	var pool: Array
 	if kind == "orbit_p":
 		pool = catalog["celestials"].map(func(c): return c["id"])
+	elif kind == "toolkit_p":
+		pool = Tools.SPEC.keys()
+		pool.sort()
 	else:
 		var banned: Array = trial_rule("banned_relics", [])
 		var owned: Array = modifiers.map(func(m): return m.id)
@@ -1123,6 +1179,24 @@ func pick_from_pack(j: int) -> Dictionary:
 		var key := celestial_key(id)
 		levels[key] = levels.get(key, 1) + 1
 		out["levelled"] = key
+		last_consumable = {"id": id, "kind": "celestial"}
+	elif pack_open["id"] == "toolkit_p":
+		# A Tool that needs the grid joins your Tools to use in a Challenge; others act now.
+		if Tools.needs_targets(id):
+			if consumables.size() >= params["consumable_slots"]:
+				return _err("no free Tool slot")
+			consumables.append({"id": id, "kind": "tool"})
+			out["kept"] = true
+		else:
+			var saved_pack := pack_open
+			pack_open = {}        # Tools.use and use_consumable refuse while a Pack is open
+			var tr: Dictionary = Tools.use(self, id, [])
+			pack_open = saved_pack
+			if not tr.get("ok", false):
+				return tr
+			if id != "recall":
+				last_consumable = {"id": id, "kind": "tool"}
+			out.merge(tr)
 	else:
 		if modifiers.size() >= params["mod_slots"]:
 			return _err("no free Relic slot")
@@ -1188,7 +1262,7 @@ func to_dict() -> Dictionary:
 		"rng": rng.save(), "shop": shop, "last_cash_out": last_cash_out,
 		"trial_id": trial_id, "trial_state": trial_state,
 		"theorems": theorems, "pack_open": pack_open, "boss_rerolls_used": boss_rerolls_used,
-		"chaos_id": chaos_id,
+		"chaos_id": chaos_id, "last_consumable": last_consumable,
 	}
 	if grid:
 		var ent := []
@@ -1234,6 +1308,7 @@ static func from_dict(cat: Dictionary, d: Dictionary):
 	r.pack_open = _deep_ints(d.get("pack_open", {}))
 	r.boss_rerolls_used = int(d.get("boss_rerolls_used", 0))
 	r.chaos_id = d.get("chaos_id", "")
+	r.last_consumable = d.get("last_consumable", {})
 	if r.chaos_id != "":
 		r.chaos = Registry.make("bosses", r.entry("bosses", r.chaos_id))
 	r.trial_state = _deep_ints(d.get("trial_state", {}))

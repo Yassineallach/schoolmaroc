@@ -19,6 +19,7 @@ const FLAME_SHADER = preload("res://ui/fx/flame.gdshader")
 const SCREEN_SHADER = preload("res://ui/fx/screen.gdshader")
 const FINISH_MODE := {"etched": 0, "prismatic": 1, "fractal": 2}
 const Trials = preload("res://content/trials.gd")
+const Tools = preload("res://core/tools.gd")
 const Run = preload("res://core/run.gd")
 
 const OP_TEXT := {"+": "+", "-": "−", "*": "×", "/": "÷"}
@@ -81,6 +82,8 @@ var mod_nodes: Array = []       # Token per Relic
 var cons_nodes: Array = []
 var shop_nodes: Array = []
 var pack_nodes: Array = []       # Pack tokens in the shop
+## A Tool waiting for its targets: {"index": slot, "id": tool id, "picked": [cells or lines]}.
+var targeting := {}
 var theorem_node: Control = null # the Ante's Theorem in the shop
 var hand_title: Label
 var chips_lbl: Label
@@ -150,6 +153,9 @@ func _notification(what: int) -> void:
 		if Game.run and Game.run.phase not in ["lost", "won"]:
 			Game.save()
 		if overlay != null and Game.run and Game.run.phase in ["lost", "won"]:
+			return
+		if not targeting.is_empty():
+			_cancel_targeting()
 			return
 		if overlay != null:
 			_close_overlay()
@@ -314,9 +320,134 @@ func refresh() -> void:
 func _after_layout() -> void:
 	await get_tree().process_frame
 	if Game.run == null:
+		targeting = {}
 		return
+	if not targeting.is_empty():
+		var run = Game.run
+		var i: int = targeting["index"]
+		if run.phase != "round" or busy or i >= run.consumables.size() or run.consumables[i]["id"] != targeting["id"]:
+			targeting = {}
+		else:
+			_targeting_banner()
 	if sel_card != "":
 		_show_card_tip()
+
+
+# ── Tools: choosing targets on the grid ─────────────────────────────────────────
+
+const TARGET_HINT := {
+	"cells": "tap up to %d cells",
+	"digits": "tap up to %d written digits",
+	"locked": "tap up to %d locked digits",
+	"lines": "tap a clue or a cell to choose %d line(s)",
+	"pair": "tap the cell to change, then the cell to copy",
+}
+
+
+## Use on a Tool that needs targets: the grid waits for taps, then Apply or Cancel.
+func _start_targeting(i: int) -> void:
+	var run = Game.run
+	if run.phase != "round" or busy:
+		Sound.play("refuse")
+		toast("Use it during a Challenge, on the grid")
+		return
+	targeting = {"index": i, "id": run.consumables[i]["id"], "picked": []}
+	sel_card = ""
+	Sound.play("select", 1.1, 0.6)
+	refresh()
+
+
+func _cancel_targeting() -> void:
+	targeting = {}
+	refresh()
+
+
+func _target_max() -> int:
+	return Tools.SPEC[targeting["id"]][2]
+
+
+func _target_tap_cell(c: Vector2i) -> void:
+	var run = Game.run
+	var id: String = targeting["id"]
+	var picked: Array = targeting["picked"]
+	if Tools.target_kind(id) == "lines":
+		var g = run.grid
+		_target_tap_lines(g.lines_at(c).filter(func(li): return g.is_open(li)))
+		return
+	if picked.has(c):
+		picked.erase(c)
+		Sound.play("cancel", 1.2, 0.5)
+	elif not Tools.valid_target(run, id, c):
+		Sound.play("refuse")
+		toast({"digits": "Choose a written digit", "locked": "Choose a locked digit"}.get(Tools.target_kind(id), "Not a valid choice"))
+		return
+	elif picked.size() >= _target_max():
+		Sound.play("refuse")
+		toast("That's all this Tool takes: tap a chosen one to drop it")
+		return
+	else:
+		picked.append(c)
+		Sound.play("select", 1.0 + 0.1 * picked.size(), 0.7)
+	refresh()
+
+
+func _target_tap_lines(open: Array) -> void:
+	if open.is_empty():
+		Sound.play("refuse")
+		return
+	var picked: Array = targeting["picked"]
+	for li in open:
+		if picked.has(li):
+			picked.erase(li)
+			Sound.play("cancel", 1.2, 0.5)
+			refresh()
+			return
+	if picked.size() >= _target_max():
+		Sound.play("refuse")
+		toast("That's all this Tool takes: tap a chosen line to drop it")
+		return
+	picked.append(open[0])
+	Sound.play("select", 1.0 + 0.1 * picked.size(), 0.7)
+	refresh()
+
+
+## The banner over the top row while choosing: what to tap, how many so far, Apply, Cancel.
+func _targeting_banner() -> void:
+	var run = Game.run
+	var id: String = targeting["id"]
+	var spec: Array = Tools.SPEC[id]
+	var name: String = Game.run_entry("tools", id).get("name", id)
+	var h := K.hbox(12)
+	var hint: String = TARGET_HINT[spec[0]]
+	if hint.contains("%d"):
+		hint = hint % spec[2]
+	var lab := _fitting(K.label("%s: %s  (%d chosen)" % [name, hint, targeting["picked"].size()], 24), 760)
+	lab.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(lab)
+	var apply := K.button("Apply", K.GREEN, 24, Vector2(140, 60))
+	apply.disabled = targeting["picked"].size() < spec[1]
+	apply.set_meta("sfx", "")
+	apply.pressed.connect(func():
+		var i: int = targeting["index"]
+		var node: Control = cons_nodes[i] if i < cons_nodes.size() else null
+		var r: Dictionary = run.use_consumable(i, targeting["picked"])
+		if r.get("ok", false):
+			Sound.play("tool", 1.0, 0.8)
+			Sound.play("dissolve", randf_range(0.95, 1.05), 0.5)
+			_dissolve_ghost(node, Color(0.75, 0.9, 1.0), Color(0.45, 0.4, 0.95))
+			toast(name + " used")
+			targeting = {}
+		_act(r))
+	h.add_child(apply)
+	var cancel := K.button("Cancel", K.ORANGE, 24, Vector2(140, 60))
+	cancel.pressed.connect(_cancel_targeting)
+	h.add_child(cancel)
+	var box := K.box(h, K.PURPLE.darkened(0.45), 8, 12)
+	box.set_meta("tip", true)
+	fx.add_child(box)
+	box.reset_size()
+	var vw := get_viewport_rect().size.x
+	box.position = Vector2(SIDE_W + 20 + (vw - SIDE_W - 40 - box.size.x) / 2.0, 12)
 
 
 ## A line above the best ever scored: saved at once, and announced (not on the very first line
@@ -1108,8 +1239,8 @@ func _top_row() -> Control:
 	crow.alignment = BoxContainer.ALIGNMENT_CENTER
 	crow.custom_minimum_size = Vector2(TOKEN.x * 2 + 20, TOKEN.y)
 	for i in run.consumables.size():
-		var c := _upgrade_token(run.consumables[i]["id"], TOKEN)
-		c.selected = sel_card == "cons:%d" % i
+		var c := _item_token(run.consumables[i], TOKEN)
+		c.selected = sel_card == "cons:%d" % i or (not targeting.is_empty() and targeting["index"] == i)
 		c.tapped.connect(func(_c): _toggle_card("cons:%d" % i))
 		cons_nodes.append(c)
 		crow.add_child(c)
@@ -1134,6 +1265,47 @@ func _relic_token(id: String, data: Dictionary, size: Vector2) -> Token:
 
 
 ## An Upgrade (Planet: levels a Pattern; Moon: levels a Form) as an orb.
+## Token for an Upgrade or a Tool, from a consumable or shop entry {"id", "kind"}.
+func _item_token(it: Dictionary, size: Vector2) -> Token:
+	if it.get("kind", "") != "tool":
+		return _upgrade_token(it["id"], size)
+	var e: Dictionary = Game.run_entry("tools", it["id"])
+	var c := Token.new()
+	c.kind = "tool"
+	c.float_motion = true
+	c.title = e.get("name", it["id"])
+	c.glyph = _initials(c.title)
+	c.accent = Color("3aa38f")
+	c.custom_minimum_size = size
+	return c
+
+
+## Catalog entry for a consumable / shop entry.
+func _item_entry(it: Dictionary) -> Dictionary:
+	var kind := {"modifier": "modifiers", "tool": "tools"}.get(it.get("kind", ""), "celestials")
+	return Game.run_entry(kind, it["id"])
+
+
+## A short message for what a Tool did.
+func _tool_result_text(r: Dictionary) -> String:
+	if r.get("nope", false):
+		return "Nope! Nothing this time"
+	if r.has("dollars"):
+		return "+$%d" % r["dollars"]
+	if r.has("created"):
+		return "Created: " + ", ".join(r["created"].map(func(id):
+			for kind in ["tools", "celestials", "modifiers"]:
+				var e: Dictionary = Game.run_entry(kind, id)
+				if not e.is_empty():
+					return e["name"]
+			return id))
+	if r.has("finish"):
+		return "%s gained a %s finish" % [Game.run_entry("modifiers", r["relic"]).get("name", ""), str(r["finish"]).capitalize()]
+	if r.has("levelled"):
+		return "%s levelled up" % _level_name(r["levelled"])
+	return "Done"
+
+
 func _upgrade_token(id: String, size: Vector2) -> Token:
 	var e: Dictionary = Game.run_entry("celestials", id)
 	var c := Token.new()
@@ -1214,30 +1386,35 @@ func _show_card_tip() -> void:
 		"cons":
 			if i >= cons_nodes.size():
 				return
-			var e: Dictionary = Game.run_entry("celestials", run.consumables[i]["id"])
+			var it: Dictionary = run.consumables[i]
+			var e: Dictionary = _item_entry(it)
 			card = cons_nodes[i]
 			name = e["name"]
 			effect = e["effect"]
-			badge = e.get("kind", "")
-			badge_col = K.BLUE
+			var is_tool: bool = it["kind"] == "tool"
+			badge = "Tool" if is_tool else e.get("kind", "")
+			badge_col = Color("3aa38f") if is_tool else K.BLUE
 			buttons.append(["Use", K.RED, func():
+				if is_tool and Tools.needs_targets(it["id"]):
+					_start_targeting(i)
+					return
 				var r: Dictionary = run.use_consumable(i)
 				if r.get("ok", false):
-					toast(e["effect"])
-					Sound.play("dissolve", randf_range(0.95, 1.05), 0.6)   # the used Tool fades away
+					toast(_tool_result_text(r) if is_tool else e["effect"])
+					Sound.play("dissolve", randf_range(0.95, 1.05), 0.6)   # the used item fades away
 					_dissolve_ghost(card, Color(0.75, 0.9, 1.0), Color(0.45, 0.4, 0.95))
 				_act(r)])
 		"shop":
 			if i >= shop_nodes.size():
 				return
 			var it: Dictionary = run.shop["items"][i]
-			var kind := "modifiers" if it["kind"] == "modifier" else "celestials"
+			var kind := "modifiers" if it["kind"] == "modifier" else ("tools" if it["kind"] == "tool" else "celestials")
 			var e: Dictionary = Game.run_entry(kind, it["id"])
 			card = shop_nodes[i]
 			name = e["name"]
 			effect = e["effect"]
-			badge = e.get("rarity", "").capitalize() if kind == "modifiers" else e.get("kind", "")
-			badge_col = K.rarity_color(e.get("rarity", "")) if kind == "modifiers" else K.BLUE
+			badge = e.get("rarity", "").capitalize() if kind == "modifiers" else ("Tool" if kind == "tools" else e.get("kind", ""))
+			badge_col = K.rarity_color(e.get("rarity", "")) if kind == "modifiers" else (Color("3aa38f") if kind == "tools" else K.BLUE)
 			# Buying is the gold Buy button under the item (and Buy & Use beside an Upgrade).
 		"thm":
 			var t: Dictionary = run.shop.get("theorem", {})
@@ -1257,7 +1434,7 @@ func _show_card_tip() -> void:
 			var spec: Array = Run.PACK_SIZES[pk["id"]][pk["size"]]
 			card = pack_nodes[i]
 			name = "%s · %s" % [Game.run_entry("packs", pk["id"]).get("name", ""), str(pk["size"]).capitalize()]
-			effect = "Choose %d of %d %s." % [spec[1], spec[0], "Upgrades (used at once)" if pk["id"] == "orbit_p" else "Relics"]
+			effect = "Choose %d of %d %s." % [spec[1], spec[0], {"orbit_p": "Upgrades (used at once)", "toolkit_p": "Tools (grid Tools are kept for a Challenge)"}.get(pk["id"], "Relics")]
 			badge = "Pack"
 			badge_col = PACK_COLOUR.get(pk["id"], K.PURPLE)
 	if card == null or not is_instance_valid(card):
@@ -1513,9 +1690,21 @@ func _cell_button(c: Vector2i, cell: int, on_line: bool, status: String) -> Cont
 	if on_line:
 		s.set_border_width_all(3)
 		s.border_color = {"hit": K.GREEN, "miss": K.RED}.get(status, K.GOLD)
-	if c == sel_cell and run.phase == "round":
+	if c == sel_cell and run.phase == "round" and targeting.is_empty():
 		s.set_border_width_all(5)
 		s.border_color = Color.WHITE
+	if not targeting.is_empty():
+		# Choosing targets for a Tool: valid cells get a purple edge, chosen ones a thick one.
+		var tid: String = targeting["id"]
+		var picked: bool = targeting["picked"].has(c)
+		if Tools.target_kind(tid) == "lines":
+			picked = targeting["picked"].any(func(li): return g.lines[li]["cells"].has(c))
+		if picked:
+			s.set_border_width_all(6)
+			s.border_color = Color("e7b6ff")
+		elif Tools.target_kind(tid) == "lines" or Tools.valid_target(run, tid, c):
+			s.set_border_width_all(3)
+			s.border_color = K.PURPLE
 	for st in ["normal", "hover", "pressed", "focus", "disabled"]:
 		b.add_theme_stylebox_override(st, s)
 	b.add_theme_font_size_override("font_size", int(cell * 0.6))
@@ -1588,6 +1777,9 @@ func _clue_cell(c: Vector2i, cell: int) -> Control:
 			var open: Array = mine.filter(func(i): return g.is_open(i))
 			if open.is_empty():
 				return
+			if not targeting.is_empty():
+				_target_tap_lines(open)
+				return
 			_select_line(open[(open.find(sel_line) + 1) % open.size()])
 			refresh())
 	return p
@@ -1595,6 +1787,9 @@ func _clue_cell(c: Vector2i, cell: int) -> Control:
 
 func _on_cell(c: Vector2i) -> void:
 	if busy or Game.run.phase != "round":
+		return
+	if not targeting.is_empty():
+		_target_tap_cell(c)
 		return
 	var g = Game.run.grid
 	var open: Array = g.lines_at(c).filter(func(i): return g.is_open(i))
@@ -1634,7 +1829,7 @@ func _keypad() -> Control:
 		b.pressed.connect(_write.bind(d))
 		pad.add_child(b)
 	v.add_child(pad)
-	var acting: bool = run.phase == "round" and not busy
+	var acting: bool = run.phase == "round" and not busy and targeting.is_empty()
 	var row := K.hbox(6)
 	var clr := K.button("⌫", K.PANEL_INNER, 32, Vector2(76, 70))
 	clr.set_meta("sfx", "")
@@ -2245,7 +2440,7 @@ func _shop_item(i: int, entering: bool) -> Control:
 	if it["kind"] == "modifier":
 		c = _relic_token(it["id"], Game.run_entry("modifiers", it["id"]), size)
 	else:
-		c = _upgrade_token(it["id"], size)
+		c = _item_token(it, size)
 	c.selected = sel_card == "shop:%d" % i
 	c.dimmed = it["sold"]
 	if it["sold"]:
@@ -2268,8 +2463,8 @@ func _shop_item(i: int, entering: bool) -> Control:
 			_act(r))
 		_pop_late(buy, entering)
 	var bu: Button = null
-	if it["kind"] == "celestial" and not it["sold"]:
-		# Upgrades can be bought and used at once: no slot needed.
+	if not it["sold"] and (it["kind"] == "celestial" or (it["kind"] == "tool" and not Tools.needs_targets(it["id"]))):
+		# Upgrades, and Tools that need no grid, can be bought and used at once: no slot needed.
 		bu = K.button("Buy\n& Use", K.RED, 18, Vector2(80, 84))
 		bu.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		bu.one_press = true
@@ -2280,7 +2475,7 @@ func _shop_item(i: int, entering: bool) -> Control:
 			if r.get("ok", false):
 				Sound.play("buy")
 				Sound.play("tool", 1.0, 0.7)
-				toast("%s levelled up" % _level_name(r["levelled"]))
+				toast(_tool_result_text(r))
 			_act(r))
 		_pop_late(bu, entering)
 	return _shop_column(it["cost"], c, buy, bu)
@@ -2334,14 +2529,14 @@ func _shop_theorem(entering: bool) -> Control:
 	return K.box(box, Color(0, 0, 0, 0.35), 8, 12)
 
 
-const PACK_COLOUR := {"orbit_p": Color("2f6fd0"), "modifier_p": Color("c2443c")}
+const PACK_COLOUR := {"orbit_p": Color("2f6fd0"), "modifier_p": Color("c2443c"), "toolkit_p": Color("2c8c7a")}
 
 
 func _pack_token(id: String, size_word: String, size: Vector2) -> Token:
 	var tok := Token.new()
 	tok.kind = "pack"
 	tok.title = Game.run_entry("packs", id).get("name", id)
-	tok.glyph = "hex" if id == "modifier_p" else "orb"
+	tok.glyph = {"modifier_p": "hex", "toolkit_p": "tool"}.get(id, "orb")
 	tok.accent = PACK_COLOUR.get(id, K.PURPLE)
 	tok.tile = {"size": size_word}
 	tok.custom_minimum_size = size
@@ -2389,11 +2584,18 @@ func _open_pack_screen() -> void:
 	var orbit: bool = po["id"] == "orbit_p"
 	for j in po["choices"].size():
 		var id: String = po["choices"][j]
-		var kind := "celestials" if orbit else "modifiers"
+		var toolkit: bool = po["id"] == "toolkit_p"
+		var kind := "celestials" if orbit else ("tools" if toolkit else "modifiers")
 		var e: Dictionary = Game.run_entry(kind, id)
 		var col := K.vbox(6)
 		col.custom_minimum_size = Vector2(200, 0)
-		var tok: Token = _upgrade_token(id, Vector2(120, 136)) if orbit else _relic_token(id, e, Vector2(120, 136))
+		var tok: Token
+		if orbit:
+			tok = _upgrade_token(id, Vector2(120, 136))
+		elif toolkit:
+			tok = _item_token({"id": id, "kind": "tool"}, Vector2(120, 136))
+		else:
+			tok = _relic_token(id, e, Vector2(120, 136))
 		var taken: bool = po["taken"].has(j)
 		tok.dimmed = taken
 		col.add_child(K.center(tok))
@@ -2402,16 +2604,22 @@ func _open_pack_screen() -> void:
 		var take := K.button("Taken" if taken else "Take", K.GREEN, 22, Vector2(140, 52))
 		take.one_press = true
 		take.set_meta("sfx", "")
-		var no_slot: bool = not orbit and run.modifiers.size() >= run.params["mod_slots"]
+		var no_slot: bool = (not orbit and not toolkit and run.modifiers.size() >= run.params["mod_slots"]) \
+			or (toolkit and Tools.needs_targets(id) and run.consumables.size() >= run.params["consumable_slots"])
 		take.disabled = taken or no_slot
 		if no_slot and not taken:
-			take.tooltip_text = "no free Relic slot"
+			take.tooltip_text = "no free slot"
+		if toolkit and Tools.needs_targets(id):
+			take.text = "Keep" if not taken else "Kept"   # grid Tools wait for a Challenge
 		take.pressed.connect(func():
 			var r: Dictionary = run.pick_from_pack(j)
 			if r.get("ok", false):
 				if orbit:
 					Sound.play("tool", 1.0, 0.8)
 					toast("%s levelled up" % _level_name(r["levelled"]))
+				elif toolkit:
+					Sound.play("tool", 1.0, 0.8)
+					toast("Kept for a Challenge" if r.get("kept", false) else _tool_result_text(r))
 				else:
 					Sound.play("card", 1.0, 0.9)
 			else:
@@ -2877,7 +3085,7 @@ func _open_trials() -> void:
 
 
 func _open_collection() -> void:
-	var kinds := [["Relics", "modifiers"], ["Upgrades", "celestials"], ["Theorems", "theorems"], ["Packs", "packs"], ["Bosses", "bosses"], ["Rule Variants", "bags"]]
+	var kinds := [["Relics", "modifiers"], ["Upgrades", "celestials"], ["Tools", "tools"], ["Theorems", "theorems"], ["Packs", "packs"], ["Bosses", "bosses"], ["Rule Variants", "bags"]]
 	var v := _overlay_box("", 1100, kinds.map(func(k): return k[0]), _coll_tab, func(i):
 		_coll_tab = i
 		_coll_page = 0
@@ -2913,6 +3121,8 @@ func _open_collection() -> void:
 			c = _relic_token(e["id"], e, size)
 		elif kind == "celestials":
 			c = _upgrade_token(e["id"], size)
+		elif kind == "tools":
+			c = _item_token({"id": e["id"], "kind": "tool"}, size)
 		elif kind == "theorems":
 			c = Token.new()
 			c.kind = "theorem"
@@ -2979,6 +3189,8 @@ func _built(kind: String, id: String) -> bool:
 		return true   # every Planet and Moon works (a level-up)
 	if kind == "theorems":
 		return Run.THEOREMS_READY.has(id)
+	if kind == "tools":
+		return Tools.is_ready(id)
 	if kind == "packs":
 		return Run.PACKS_READY.has(id)
 	return ResourceLoader.exists("res://content/%s/%s.gd" % [kind, id])

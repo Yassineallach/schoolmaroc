@@ -208,6 +208,27 @@ func _extra_screens() -> void:
 	ui._toggle_card("mod:4")
 	ui.toast("A fairly long message to check that toasts fit on the screen")
 	await _shot("11c_toast")
+	# Choosing targets for a grid Tool: banner, purple outlines, two cells chosen
+	var keep: Array = run.consumables.duplicate()
+	run.consumables[0] = {"id": "probability", "kind": "tool"}
+	ui._start_targeting(0)
+	var Tools = load("res://core/tools.gd")
+	var n := 0
+	for c in run.grid.white_cells():
+		if n < 2 and Tools.valid_target(run, "probability", c):
+			ui._target_tap_cell(c)
+			n += 1
+	await get_tree().create_timer(0.3).timeout
+	await _shot("11c2_targeting_cells")
+	ui._cancel_targeting()
+	run.consumables[0] = {"id": "swap_targets", "kind": "tool"}
+	ui._start_targeting(0)
+	ui._target_tap_lines([0])
+	await get_tree().create_timer(0.3).timeout
+	await _shot("11c3_targeting_lines")
+	ui._cancel_targeting()
+	run.consumables = keep
+	ui.refresh()
 	# Late-game sizes: long numbers everywhere in the sidebar.
 	run.money = 123456
 	run.score = 987654321
@@ -252,7 +273,7 @@ func _extra_screens() -> void:
 		Game.discover("theorems", id)
 	for id in ["orbit_p", "modifier_p"]:
 		Game.discover("packs", id)
-	for t in 6:
+	for t in 7:
 		ui._coll_tab = t
 		ui._coll_page = 0
 		ui._open_collection()

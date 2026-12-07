@@ -74,6 +74,14 @@ func score_line(line: Dictionary, levels := {}, mods := [], boss = null, bag = n
 			reps += m.on_tile_repeat(ctx)
 		for r in reps:
 			var effs: Array = [[{"chips": _digit_chips(td)}, "tile"], [_coating(td), "coating"]]
+			if td.get("coating", "") == "probable" and rng:
+				# Probable: 1 in 5 for +20 Mult, 1 in 15 for $20, rolled each time it scores.
+				var pe := {}
+				if rng.chance("probable", 5):
+					pe["mult"] = 20
+				if rng.chance("probable", 15):
+					pe["dollars"] = 20
+				effs.append([pe, "coating"])
 			for m in mods:
 				effs.append([m.on_tile_scored(ctx), m.id])
 			for e in effs:

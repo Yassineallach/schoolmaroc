@@ -11,6 +11,7 @@ static func step(run) -> bool:
 		"blind_select":
 			run.start_blind()
 		"round":
+			_use_items(run)
 			if not _try_play(run):
 				var open: Array = run.open_lines()
 				var stuck: Array = open.filter(func(li): return run.line_stuck(li))
@@ -28,16 +29,42 @@ static func step(run) -> bool:
 			for i in run.shop.get("packs", []).size():
 				if run.open_pack(i).get("ok", false):
 					_finish_pack(run)
-			while not run.consumables.is_empty():
-				run.use_consumable(0)
+			_use_items(run)
 			for i in run.shop["items"].size():
 				run.buy(i)
-			while not run.consumables.is_empty():
-				run.use_consumable(0)
+			_use_items(run)
 			run.leave_shop()
 		_:
 			return false
 	return true
+
+
+## Uses every Tool and Upgrade it can: Tools that need the grid only in a round, on the
+## first valid targets it finds. Items that cannot be used stay.
+static func _use_items(run) -> void:
+	var Tools = load("res://core/tools.gd")
+	var i := 0
+	var guard := 0
+	while i < run.consumables.size() and guard < 20:
+		guard += 1
+		var c: Dictionary = run.consumables[i]
+		var targets := []
+		if c["kind"] == "tool" and Tools.needs_targets(c["id"]):
+			if run.phase != "round":
+				i += 1
+				continue
+			var spec: Array = Tools.SPEC[c["id"]]
+			var cands := []
+			if spec[0] == "lines":
+				cands = run.open_lines()
+			else:
+				for y in range(1, run.grid.height + 1):
+					for x in range(1, run.grid.width + 1):
+						if Tools.valid_target(run, c["id"], Vector2i(x, y)):
+							cands.append(Vector2i(x, y))
+			targets = cands.slice(0, spec[1])
+		if not run.use_consumable(i, targets).get("ok", false):
+			i += 1
 
 
 ## Takes the first choices a Pack allows, then skips the rest.

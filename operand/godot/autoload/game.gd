@@ -15,7 +15,7 @@ const SETTINGS_PATH := "user://settings.json"
 const META_PATH := "user://meta.json"
 const PROFILE_VERSION := 2
 ## Collection kinds whose items can be discovered.
-const DISCOVER_KINDS := ["modifiers", "celestials", "bosses", "bags", "patterns", "forms", "theorems", "packs"]
+const DISCOVER_KINDS := ["modifiers", "celestials", "tools", "bosses", "bags", "patterns", "forms", "theorems", "packs"]
 
 var catalog: Dictionary
 var run = null
@@ -97,9 +97,9 @@ func _note_discoveries() -> void:
 	for m in run.modifiers:
 		discover("modifiers", m.id)
 	for c in run.consumables:
-		discover("celestials", c["id"])
+		discover("tools" if c["kind"] == "tool" else "celestials", c["id"])
 	for it in run.shop.get("items", []):
-		discover("modifiers" if it["kind"] == "modifier" else "celestials", it["id"])
+		discover({"modifier": "modifiers", "tool": "tools"}.get(it["kind"], "celestials"), it["id"])
 	for k in run.stats:
 		if str(k).begins_with("played_"):
 			discover("patterns", str(k).trim_prefix("played_"))

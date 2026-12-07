@@ -7,6 +7,7 @@
 ##   locked  – an undiscovered collection slot
 ##   theorem – a scroll with a wax seal (Theorems, the shop's vouchers)
 ##   pack    – a crimped packet (Packs); glyph "orb" or "hex" for what is inside, tile.size
+##   tool    – an instrument plate (Tools): a slate tablet with a ruled edge and initials
 ## The container lays the token out; motion (bob, lift, juice, drag) is an offset applied when
 ## drawing, so animation never fights the layout.
 extends Control
@@ -157,6 +158,7 @@ func _draw() -> void:
 		"chip": _draw_chip(r)
 		"theorem": _draw_theorem(r)
 		"pack": _draw_pack(r)
+		"tool": _draw_tool(r)
 		_: _draw_locked(r)
 	if dimmed:
 		draw_circle(Vector2.ZERO, min(r.size.x, r.size.y) * 0.5, Color(0, 0, 0, 0.45))
@@ -353,7 +355,12 @@ func _draw_pack(r: Rect2) -> void:
 	draw_style_box(K.sb(accent.lightened(0.6), 8, 0), win)
 	var c := win.get_center()
 	var rad: float = min(win.size.x, win.size.y) * 0.3
-	if glyph == "hex":
+	if glyph == "tool":
+		var t := Rect2(c - Vector2(rad * 0.75, rad), Vector2(rad * 1.5, rad * 2.0))
+		draw_style_box(K.sb(Color("3aa38f"), 4, 0), t)
+		for k in 4:
+			draw_line(Vector2(t.position.x + 3, t.position.y + 4 + k * t.size.y * 0.2), Vector2(t.position.x + t.size.x * 0.45, t.position.y + 4 + k * t.size.y * 0.2), Color.WHITE, 2.0)
+	elif glyph == "hex":
 		var hexp := PackedVector2Array()
 		for i in 6:
 			var a := TAU * i / 6.0 + PI / 6.0
@@ -365,6 +372,25 @@ func _draw_pack(r: Rect2) -> void:
 	var size_word: String = str(tile.get("size", "")).capitalize()
 	if size_word != "":
 		_fit_text(Vector2(body.get_center().x, body.end.y - body.size.y * 0.17), size_word, int(body.size.y * 0.13), Color.WHITE, body.size.x * 0.8)
+	_name_band(r, r.end.y - _band_h(r))
+
+
+## Tool: a slate tablet with a ruler's tick marks along its top edge and the Tool's initials.
+func _draw_tool(r: Rect2) -> void:
+	var bh := _band_h(r) + 4 if show_title and title != "" else 0.0
+	var body := Rect2(r.position + Vector2(r.size.x * 0.12, r.size.y * 0.06), Vector2(r.size.x * 0.76, r.size.y - bh - r.size.y * 0.1))
+	draw_style_box(K.sb(Color(0, 0, 0, 0.3), 10, 0), Rect2(body.position * _shadow_scale + _shadow, body.size * _shadow_scale))
+	var plate := K.sb(accent.darkened(0.35), 10, 0)
+	plate.border_width_bottom = int(body.size.y * 0.07)
+	plate.border_color = accent.darkened(0.6)
+	draw_style_box(plate, body)
+	var face := Rect2(body.position + body.size * Vector2(0.1, 0.22), body.size * Vector2(0.8, 0.6))
+	draw_style_box(K.sb(accent.lightened(0.55), 6, 0), face)
+	for k in 9:
+		var x := body.position.x + body.size.x * (0.14 + 0.09 * k)
+		var tall := k % 4 == 0
+		draw_line(Vector2(x, body.position.y + body.size.y * 0.05), Vector2(x, body.position.y + body.size.y * (0.16 if tall else 0.11)), accent.lightened(0.7), 2.0)
+	_fit_text(face.get_center(), glyph, int(face.size.y * 0.5), K.INK, face.size.x * 0.85)
 	_name_band(r, r.end.y - _band_h(r))
 
 
