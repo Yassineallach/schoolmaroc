@@ -1,15 +1,14 @@
 """Acte 5 : Les sept qui décrètent les destinées. Narration clips 9-10. Directed camera, the Himiko
 spread, as in act 1: two rows, travelling right, up and down on the beats.
 
-  1. « An, dieu du ciel »: down from the seven names to An's crown on its throne; the star above it;
-  2. « Ki… la Terre… Enlil… avait séparé le ciel et la terre »: up to Enlil lifting the sky;
-  3. « Enki… protecteur d'Eridu »: down to Enki enthroned, a pan toward the temple of Eridu;
-  4. « les Hourrites et les Hittites »: up to the map, the route north;
-  5. « Nanna… la Lune. Son fils Utu… le Soleil »: down, a tilt from the crescent to the sunrise;
-  6. « Inanna… Vénus… Ishtar »: up to Inanna; the star (Venus) pressed beside her;
-  7. « Le culte… partagé par de nombreux peuples »: a pan on to the right, past Inanna, while the pen
-     writes « un culte partagé » and « nouveaux récits, nouvelles divinités » on the board;
-  8. « astronomie… système sexagésimal »: down to the tablet YBC 7289, « base 60 »;
+  1. « An, dieu du ciel »: up and right from the seven names to An's crown; the star above it;
+  2. « Ki… la Terre… Enlil… avait séparé le ciel et la terre »: straight down from the sky band to Enlil;
+  3. « Enki… protecteur d'Eridu »: level, right to Enki enthroned, a pan toward the temple of Eridu;
+  4. « les Hourrites et les Hittites »: straight up to the map, the route north;
+  5. « Nanna… la Lune. Son fils Utu… le Soleil »: down and right, a tilt from the sunrise to the crescent;
+  6. « Inanna… Vénus… Ishtar »: straight up to Inanna; the star (Venus) pressed beside her;
+  7. « Le culte… partagé par de nombreux peuples »: right to the peoples bringing offerings;
+  8. « astronomie… système sexagésimal »: straight down, a close-up on the tablet YBC 7289, « base 60 »;
   9. « observations du ciel… et non… des visiteurs »: up to the astronomer, the star in his sky,
      held to the end (the outro follows).
 """
@@ -24,8 +23,9 @@ from ta import chainer, write, side, over, big, under
 CLIPS = (9, 10)
 cue = make_cue(CLIPS)
 
-POS = {'G25': (40650, 1350), 'G26': (42350, 250), 'G27': (44150, 1400), 'M02': (45950, 250),
-       'G28': (47750, 1400), 'G29': (49450, 300), 'G30': (51350, 1400), 'G31': (53150, 300)}
+POS = {'G25': (27300, 300), 'G26': (27300, 1550), 'G27': (29000, 1600), 'M02': (29000, 350),
+       'G28': (30700, 1500), 'G29': (30700, 300), 'G32': (32500, 500), 'G30': (32400, 1700),
+       'G31': (34100, 450)}
 BD.LAYOUT.update(POS)
 
 t = lambda c, w, n=1: cue(c, w, n)
@@ -38,6 +38,7 @@ ENTRIES = [
     E('M02', 'vers les Hourrites et les Hittites', t(9, 'Son culte') + 0.1, scale=0.95, max_dur=1.6),
     E('G28', 'Nanna et Utu', t(9, 'Nanna') + 0.2, scale=1.0, max_dur=2.4),
     E('G29', 'Inanna', t(9, 'Inanna') + 0.3, scale=1.0, max_dur=2.8),
+    E('G32', 'un culte partagé', C10 + 0.3, scale=1.0, max_dur=3.0),
     E('G30', 'la tablette YBC 7289', t(10, 'developpe') + 0.2, scale=0.85, max_dur=1.8),
     E('G31', 'l’astronome', t(10, 'Elles') + 0.3, scale=1.05, max_dur=3.6),
 ]
@@ -45,41 +46,37 @@ END = cue.total + 1.5
 
 KEYS = [
     # the act opens at rest on act 4's seven names
-    (0.0, 38950, 150, 0.90),
-    # 1. down to An's crown, a slow push
-    (1.6, 40650, 1300, 0.95, 'go'),
-    (t(9, 'deesse') - 0.3, 40650, 1260, 1.00, 'drift'),
-    # 2. up to Enlil lifting the sky, a pan as Ki and the chief are written
-    (t(9, 'deesse') + 1.2, 42250, 260, 0.90, 'go'),
-    (t(9, 'Anki') - 0.2, 42450, 250, 0.94, 'drift'),
-    # 3. down to Enki, a pan toward the temple of Eridu
-    (t(9, 'Anki') + 1.3, 44000, 1400, 0.90, 'go'),
-    (t(9, 'Son culte') - 0.2, 44250, 1380, 0.94, 'drift'),
-    # 4. up to the map, the route north
-    (t(9, 'Son culte') + 1.2, 45950, 260, 0.92, 'go'),
-    (t(9, 'Nanna') - 0.2, 45850, 220, 0.96, 'drift'),
-    # 5. down to Utu's sunrise, a tilt up toward Nanna's crescent
-    (t(9, 'Nanna') + 1.3, 47750, 1450, 0.92, 'go'),
-    (t(9, 'Inanna') - 0.2, 47750, 1330, 0.95, 'drift'),
-    # 6. up to Inanna, the push toward Venus
-    (t(9, 'Inanna') + 1.3, 49450, 300, 0.92, 'go'),
-    (C10 - 0.2, 49600, 250, 0.97, 'drift'),
-    # 7. on to the right, past Inanna, to the words written on the board (no pull-back: the user)
-    (C10 + 1.6, 50350, 750, 0.92, 'go'),
-    (t(10, 'Les Mesopotamiens') - 0.3, 50450, 780, 0.96, 'drift'),
-    # 8. down to the tablet
-    (t(10, 'Les Mesopotamiens') + 1.6, 51350, 1400, 0.92, 'go'),
-    (t(10, 'Elles') - 0.2, 51350, 1400, 0.97, 'drift'),
-    # 9. up to the astronomer, held to the end
-    (t(10, 'Elles') + 1.4, 53150, 330, 0.90, 'go'),
-    (END, 53150, 290, 0.95, 'drift'),
+    (0.0, 25600, 1480, 0.90),
+    # 1. up and right to An's crown, the star above it, a slow push
+    (1.6, 27300, 300, 0.95, 'go'),
+    (t(9, 'deesse') - 0.3, 27300, 280, 1.00, 'drift'),
+    # 2. straight down from the sky band to Enlil and the mountains
+    (t(9, 'deesse') + 1.2, 27300, 1560, 0.90, 'go'),
+    (t(9, 'Anki') - 0.2, 27300, 1560, 0.94, 'drift'),
+    # 3. level, right to Enki, a pan toward the temple of Eridu
+    (t(9, 'Anki') + 1.3, 28850, 1600, 0.90, 'go'),
+    (t(9, 'Son culte') - 0.2, 29100, 1580, 0.94, 'drift'),
+    # 4. straight up to the map, the route north
+    (t(9, 'Son culte') + 1.2, 29000, 360, 0.92, 'go'),
+    (t(9, 'Nanna') - 0.2, 28900, 320, 0.96, 'drift'),
+    # 5. down and right to Utu's sunrise, a tilt up toward Nanna's crescent
+    (t(9, 'Nanna') + 1.3, 30700, 1550, 0.92, 'go'),
+    (t(9, 'Inanna') - 0.2, 30700, 1430, 0.95, 'drift'),
+    # 6. straight up to Inanna, the push toward Venus
+    (t(9, 'Inanna') + 1.3, 30700, 300, 0.92, 'go'),
+    (C10 - 0.2, 30850, 250, 0.97, 'drift'),
+    # 7. level, right to the peoples bringing offerings, a pan along them to the shrine
+    (C10 + 1.6, 32350, 500, 0.92, 'go'),
+    (t(10, 'Les Mesopotamiens') - 0.3, 32650, 480, 0.96, 'drift'),
+    # 8. straight down, a close-up on the tablet
+    (t(10, 'Les Mesopotamiens') + 1.6, 32400, 1720, 1.02, 'go'),
+    (t(10, 'Elles') - 0.2, 32400, 1720, 1.08, 'drift'),
+    # 9. up and right to the astronomer, held to the end
+    (t(10, 'Elles') + 1.4, 34100, 480, 0.90, 'go'),
+    (END, 34100, 440, 0.95, 'drift'),
 ]
 BOARD = BD.Board(ENTRIES, before=act1.ENTRIES + act2.ENTRIES + act3.ENTRIES + act4.ENTRIES, end=END,
-                 cam=BD.Camera(KEYS), marks=[
-                     BD.Note('un culte partagé', 84, (50650, 660), t(10, 'partage')),
-                     BD.Note('de nombreux peuples mésopotamiens', 64, (50650, 790), t(10, 'nombreux')),
-                     BD.Note('« nouveaux récits, nouvelles divinités »', 64, (50650, 920), t(10, 'nouveaux'))],
-                 before_marks=act4.MARKS)
+                 cam=BD.Camera(KEYS), marks=[], before_marks=act3.MARKS + act4.MARKS)
 G, chain = chainer(ENTRIES)
 for _e in ENTRIES:                 # felt-tip marker colouring: the user's own colours
     MK.colour(_e)

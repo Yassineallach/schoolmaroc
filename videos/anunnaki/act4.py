@@ -23,7 +23,7 @@ from ta import chainer, write, side, over, big, under
 CLIPS = (7, 8)
 cue = make_cue(CLIPS)
 
-POS = {'G21': (31800, 300), 'G22': (33500, 1350), 'G23': (35150, 250), 'G24': (36950, 1250)}
+POS = {'G21': (20300, 1750), 'G22': (22000, 1800), 'G23': (22000, 500), 'G24': (23900, 550)}
 BD.LAYOUT.update(POS)
 
 t = lambda c, w, n=1: cue(c, w, n)
@@ -38,37 +38,38 @@ ENTRIES = [
 END = cue.total + 1.2
 
 # the seven names, written in a column on the parchment, each with the star before it
-NX, NY, STEP = 38750, -80, 112
+NX, NY, STEP = 25400, 1250, 112
 NAMES = [('An', 'An'), ('Enlil', 'Enlil'), ('Enki', 'Enki'), ('Ninhursag', 'Ninhursag'),
          ('Nanna', 'Nanna'), ('Utu', 'Utu'), ('Inanna', 'Inanna')]
 
 KEYS = [
-    # the act opens at rest on act 3's pull-back
-    (0.0, 28280, 1400, 0.38),
-    (0.3, 28280, 1400, 0.38, 'drift'),
-    # 1. up and right to the gift of the plough, a pan toward the crafts
-    (2.9, 31700, 300, 0.92, 'go'),
-    (t(7, 'Enki') - 0.2, 31950, 300, 0.96, 'drift'),
-    # 2. down to the river, a pan with Inanna's boat sailing away
-    (t(7, 'Enki') + 1.3, 33350, 1350, 0.92, 'go'),
-    (t(7, 'Liste') - 0.2, 33650, 1330, 0.95, 'drift'),
-    # 3. up to the sky above the King List, then down with the star to the prism (« descendue »)
-    (t(7, 'Liste') + 1.3, 35150, 50, 0.88, 'go'),
-    (t(7, 'Quant') - 0.2, 35150, 120, 0.93, 'drift'),
-    # 4. down to the ziggurat's foot, then a slow tilt up its stairway to the sky
-    (t(7, 'Quant') + 1.3, 36950, 1380, 0.95, 'go'),
-    (t(8, 'liste') - 0.3, 36950, 1100, 0.92, 'drift'),
-    # 5. up to the parchment where the seven names are written
-    (t(8, 'liste') + 0.9, 38950, 130, 0.86, 'go'),
-    (END, 38950, 150, 0.90, 'drift'),
+    # the act opens at rest on act 3's last view, the boat
+    (0.0, 18600, 1770, 0.91),
+    (0.3, 18600, 1770, 0.91, 'drift'),
+    # 1. level, right to the gift of the plough, a pan toward the crafts
+    (2.9, 20200, 1750, 0.92, 'go'),
+    (t(7, 'Enki') - 0.2, 20500, 1750, 0.96, 'drift'),
+    # 2. level, right to the river, a pan with Inanna's boat sailing away
+    (t(7, 'Enki') + 1.3, 21850, 1800, 0.92, 'go'),
+    (t(7, 'Liste') - 0.2, 22150, 1780, 0.95, 'drift'),
+    # 3. straight up to the sky above the King List, then down with the star to the prism
+    (t(7, 'Liste') + 1.3, 22000, 300, 0.88, 'go'),
+    (t(7, 'Quant') - 0.2, 22000, 370, 0.93, 'drift'),
+    # 4. level, right to the ziggurat's foot, a slow tilt up its stairway to the sky
+    (t(7, 'Quant') + 1.3, 23900, 680, 0.95, 'go'),
+    (t(8, 'liste') - 0.3, 23900, 400, 0.92, 'drift'),
+    # 5. down and right to the parchment where the seven names are written
+    (t(8, 'liste') + 0.9, 25600, 1460, 0.86, 'go'),
+    (END, 25600, 1480, 0.90, 'drift'),
 ]
-MARKS = [BD.Note('pas de liste complète des Anunnaki', 70, (38950, NY - 300), t(8, 'liste')),
-         BD.Note('« les sept qui décrètent les destinées »', 62, (38950, NY - 170), t(8, 'sept'))]
+MARKS = [BD.Note('pas de liste complète des Anunnaki', 70, (25600, NY - 300), t(8, 'liste')),
+         BD.Note('« les sept qui décrètent les destinées »', 62, (25600, NY - 170), t(8, 'sept'))]
 for k, nm in enumerate(NAMES):
     at = t(8, nm[1], nm[2] if len(nm) > 2 else 1)
     y = NY + k * STEP
     MARKS += [BD.StarMark((NX, y), 34, at - 0.15, 0.5), BD.Note(nm[0], 78, (NX + 70, y), at + 0.2, anchor='l')]
-BOARD = BD.Board(ENTRIES, before=act1.ENTRIES + act2.ENTRIES + act3.ENTRIES, end=END, cam=BD.Camera(KEYS), marks=MARKS)
+BOARD = BD.Board(ENTRIES, before=act1.ENTRIES + act2.ENTRIES + act3.ENTRIES, end=END, cam=BD.Camera(KEYS), marks=MARKS,
+                 before_marks=act3.MARKS)
 G, chain = chainer(ENTRIES)
 for _e in ENTRIES:                 # felt-tip marker colouring: the user's own colours
     MK.colour(_e)

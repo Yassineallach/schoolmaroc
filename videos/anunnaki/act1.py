@@ -24,8 +24,8 @@ CLIPS = (1, 2)
 cue = make_cue(CLIPS)
 BD.CW, BD.CH = 2800, 1700
 
-POS = {'G01': (0, 0), 'G02': (1950, -300), 'G03': (2250, 1000), 'G04': (3900, 1050),
-       'M01': (4100, -200), 'G05': (5500, 400), 'G06': (7000, 450), 'G07': (7300, 1600)}
+POS = {'G01': (0, 0), 'G02': (1850, -350), 'G03': (1850, 900), 'G04': (3550, 1000),
+       'M01': (3550, -300), 'G05': (5150, 400), 'G06': (6750, 400), 'G07': (5800, 1650)}
 BD.LAYOUT.update(POS)
 
 t = lambda c, w, n=1: cue(c, w, n)
@@ -43,33 +43,32 @@ ENTRIES = [
 END = cue.total + 1.2              # silence before the next act
 
 KEYS = [
-    # One spread composed by hand, as in Himiko: the camera moves right through the act, and goes
-    # up or down only when the narration gives it a reason. Each move: an eased travel on the
-    # sentence's first word, then one slow push or pan while the pen draws.
+    # As in Himiko: one spread composed by hand, the camera's moves varied by meaning (straight
+    # down, straight up, back to the left, a close-up), never one diagonal drift to the right.
     # 1. the hook: tight on the hand and stylus, one slow pull back to the whole tablet
     (0.0, -80, -120, 1.22),
     (t(1, 'On') - 0.1, 0, 0, 0.92, 'drift'),
-    # 2. up and right to the city, then a pan along it from the temple to the fields
-    (t(1, 'On') + 1.5, 1800, -300, 0.92, 'go'),
-    (t(1, 'peuples') - 0.2, 2120, -280, 0.96, 'drift'),
-    # 3. down into the temple: the worshippers, a push toward the altar
-    (t(1, 'peuples') + 1.4, 2200, 1000, 0.95, 'go'),
-    (t(1, 'Parmi') - 0.2, 2330, 990, 1.01, 'drift'),
-    # 4. right to the tablets they left, « Sumériens » written under them
-    (t(1, 'Parmi') + 1.3, 3900, 1080, 0.98, 'go'),
-    (t(2, 'civilisation') - 0.1, 3900, 1090, 1.03, 'drift'),
-    # 5. up to the map (« où ? »), then a push south toward the Gulf while the names are written
-    (t(2, 'civilisation') + 1.5, 4100, -230, 0.88, 'go'),
-    (t(2, 'apparues') - 0.2, 4160, -170, 0.93, 'drift'),
-    # 6. right from Uruk to the Uruk tablet, the date written under it
-    (t(2, 'apparues') + 1.0, 5500, 440, 1.05, 'go'),
-    (t(2, 'Cette') - 0.2, 5500, 440, 1.10, 'drift'),
-    # 7. right to the scribe, then a pan from him to what he counts
-    (t(2, 'Cette') + 1.4, 6850, 400, 0.95, 'go'),
-    (t(2, 'mythes', 2) - 0.2, 7120, 410, 0.99, 'drift'),
-    # 8. down into the earth: the dig (« déterrées »), a slow push to the end of the act
-    (t(2, 'mythes', 2) + 1.5, 7300, 1500, 0.92, 'go'),
-    (END, 7300, 1520, 0.97, 'drift'),
+    # 2. up and right to the city, a pan along it from the temple to the fields
+    (t(1, 'On') + 1.5, 1700, -330, 0.92, 'go'),
+    (t(1, 'peuples') - 0.2, 2050, -320, 0.96, 'drift'),
+    # 3. straight down into the temple: the worshippers, a push toward the altar
+    (t(1, 'peuples') + 1.4, 1850, 920, 0.95, 'go'),
+    (t(1, 'Parmi') - 0.2, 1960, 900, 1.01, 'drift'),
+    # 4. level, right to the tablets they left
+    (t(1, 'Parmi') + 1.3, 3550, 1040, 0.98, 'go'),
+    (t(2, 'civilisation') - 0.1, 3550, 1050, 1.03, 'drift'),
+    # 5. straight up to the map (« où ? »), a push south toward the Gulf
+    (t(2, 'civilisation') + 1.5, 3550, -330, 0.88, 'go'),
+    (t(2, 'apparues') - 0.2, 3610, -270, 0.93, 'drift'),
+    # 6. down and right, a close-up on the Uruk tablet
+    (t(2, 'apparues') + 1.0, 5150, 440, 1.10, 'go'),
+    (t(2, 'Cette') - 0.2, 5150, 440, 1.16, 'drift'),
+    # 7. level, right to the scribe, a pan from him to what he counts
+    (t(2, 'Cette') + 1.4, 6600, 400, 0.95, 'go'),
+    (t(2, 'mythes', 2) - 0.2, 6870, 410, 0.99, 'drift'),
+    # 8. back to the left and down into the earth: the dig (« déterrées »)
+    (t(2, 'mythes', 2) + 1.5, 5850, 1650, 0.92, 'go'),
+    (END, 5820, 1670, 0.97, 'drift'),
 ]
 BOARD = BD.Board(ENTRIES, end=END, cam=BD.Camera(KEYS))
 G, chain = chainer(ENTRIES)

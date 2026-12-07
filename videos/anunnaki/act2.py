@@ -22,7 +22,7 @@ from ta import chainer, write, side, over, big, under
 CLIPS = (3, 4)
 cue = make_cue(CLIPS)
 
-POS = {'G08': (9300, 250), 'G09': (11000, 1650), 'G10': (12700, 1500), 'G11': (14700, 250)}
+POS = {'G08': (8300, 250), 'G09': (8300, 1500), 'G10': (10000, 1550), 'G11': (10150, 200)}
 BD.LAYOUT.update(POS)
 
 t = lambda c, w, n=1: cue(c, w, n)
@@ -38,23 +38,23 @@ END = cue.total + 1.2
 
 KEYS = [
     # the act opens at rest on act 1's last view, the dig
-    (0.0, 7300, 1520, 0.97),
-    (0.3, 7300, 1520, 0.97, 'drift'),
+    (0.0, 5820, 1670, 0.97),
+    (0.3, 5820, 1670, 0.97, 'drift'),
     # 1-2. up to the gods (wide, the empty sky above them kept in frame), a slow push
-    (2.0, 9300, 300, 0.78, 'go'),
-    (t(3, 'Ils') - 0.2, 9300, 280, 0.82, 'drift'),
-    # 3. a push toward the tablet held up in the centre
-    (t(3, 'Ils') + 1.3, 9300, 300, 0.85, 'go'),
-    (t(3, 'Rien') - 0.2, 9300, 310, 0.89, 'drift'),
-    # 4. down to the assyriologist, locked off: the pen is the only movement
-    (t(3, 'Rien') + 1.4, 11000, 1650, 0.95, 'go'),
-    (t(3, 'theorie') - 0.3, 11000, 1650, 0.95, 'drift'),
-    # 5. right to the seal, then a pan from the cylinder to its impression
-    (t(3, 'theorie') + 1.3, 12550, 1520, 0.90, 'go'),
-    (t(4, 'Le') - 0.2, 13150, 1500, 0.88, 'drift'),
-    # 6. up to the sky tablet and Marduk's emblems, a slow push toward the star
-    (t(4, 'Le') + 1.5, 14720, 160, 0.90, 'go'),
-    (END, 14800, 130, 0.95, 'drift'),
+    (2.0, 8300, 300, 0.78, 'go'),
+    (t(3, 'Ils') - 0.2, 8300, 280, 0.82, 'drift'),
+    # 3. a close-up toward the tablet held up in the centre
+    (t(3, 'Ils') + 1.3, 8300, 260, 1.02, 'go'),
+    (t(3, 'Rien') - 0.2, 8300, 270, 1.07, 'drift'),
+    # 4. straight down to the assyriologist, locked off: the pen is the only movement
+    (t(3, 'Rien') + 1.4, 8300, 1500, 0.95, 'go'),
+    (t(3, 'theorie') - 0.3, 8300, 1500, 0.95, 'drift'),
+    # 5. level, right to the seal, a pan from the cylinder to its impression
+    (t(3, 'theorie') + 1.3, 9850, 1570, 0.90, 'go'),
+    (t(4, 'Le') - 0.2, 10400, 1550, 0.88, 'drift'),
+    # 6. back a little and straight up to the sky tablet, a slow push toward the star
+    (t(4, 'Le') + 1.5, 10170, 110, 0.90, 'go'),
+    (END, 10250, 80, 0.95, 'drift'),
 ]
 BOARD = BD.Board(ENTRIES, before=act1.ENTRIES, end=END, cam=BD.Camera(KEYS))
 G, chain = chainer(ENTRIES)
