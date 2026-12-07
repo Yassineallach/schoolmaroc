@@ -30,8 +30,12 @@ const SPEC := {
 	"duplicate": ["special", 1, 1],
 	"singularity": ["none", 0, 0],
 	"divide_by_zero": ["round", 0, 0],
+	"negation": ["none", 0, 0],
+	"genius": ["none", 0, 0],
 }
-## Not offered yet: negation (needs the Inverse edition), genius (needs Legendary Relics).
+## Never in the shop or an Anomaly Pack's normal pool: they turn up only as a rare 0.3% swap
+## inside Packs (the reference's The Soul and Black Hole).
+const HIDDEN := ["genius", "singularity"]
 
 const MARK := {"gold_mark": "gold_m", "echo_mark": "echo_m", "orbit_mark": "orbit_m", "insight_mark": "insight_m"}
 ## Coatings an Anomaly can give (Variable waits on wildcard digits).
@@ -62,6 +66,7 @@ static func _erase_random_pending(run) -> Array:
 		return []
 	pend.sort()
 	var c: Vector2i = run.rng.pick("anomaly", pend)
+	run.note_erased([run.entries[c]], "item")
 	run.entries.erase(c)
 	return [c]
 
@@ -156,6 +161,7 @@ static func use(run, id: String, targets: Array) -> Dictionary:
 				# A line can hold each digit once: a later repeat is cleared instead.
 				var clash: bool = g.lines_at(c).any(func(li): return g.lines[li]["cells"].any(func(o): return o != c and run.digit_at(o) == d))
 				if clash:
+					run.note_erased([run.entries[c]], "item")
 					run.entries.erase(c)
 					cleared.append(c)
 				else:
@@ -168,11 +174,26 @@ static func use(run, id: String, targets: Array) -> Dictionary:
 			if run.plays_left <= 1:
 				return {"ok": false, "error": "needs a Play to spare"}
 			var n: int = run.entries.size()
+			run.note_erased(run.entries.values(), "item")
 			run.entries = {}
 			run.plays_left -= 1
 			run.money += 20
 			run._best_cache = {}
 			return {"ok": true, "dollars": 20, "erased": n}
+		"negation":
+			var plain: Array = run.modifiers.filter(func(m): return m.state.get("finish", "") == "")
+			if plain.is_empty():
+				return {"ok": false, "error": "no Relic without a finish"}
+			var m = run.rng.pick("anomaly", plain)
+			m.state["finish"] = "inverse"
+			# −1 Rewrite per round, more each time (the reference's Ectoplasm: −1, then −2, …).
+			var n: int = int(run.stats.get("negations", 0)) + 1
+			run.stats["negations"] = n
+			run.params["rewrites"] = maxi(0, run.params["rewrites"] - n)
+			run.rewrites_left = maxi(0, run.rewrites_left - n)
+			return {"ok": true, "finish": "inverse", "relic": m.id}
+		"genius":
+			return _create_relic(run, "legendary")
 		"singularity":
 			for p in run.catalog["patterns"]:
 				run.levels["pattern:" + p["id"]] = run.levels.get("pattern:" + p["id"], 1) + 1
@@ -195,7 +216,7 @@ static func use(run, id: String, targets: Array) -> Dictionary:
 
 
 static func _create_relic(run, rarity: String) -> Dictionary:
-	if run.modifiers.size() >= run.params["mod_slots"]:
+	if not run.relic_room():
 		return {"ok": false, "error": "no free Relic slot"}
 	var owned: Array = run.modifiers.map(func(m): return m.id)
 	var banned: Array = run.trial_rule("banned_relics", [])

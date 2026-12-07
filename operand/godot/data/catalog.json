@@ -1240,7 +1240,7 @@
   {
    "id": "eratosthenes",
    "name": "Eratosthenes",
-   "effect": "Gains ×1 Mult each time a prime digit is erased.",
+   "effect": "Gains ×1 Mult each time an item erases a prime digit.",
    "rarity": "legendary",
    "cost": 20
   },
@@ -1254,7 +1254,7 @@
   {
    "id": "euler",
    "name": "Euler",
-   "effect": "Gains ×1 Mult every 23 digits erased.",
+   "effect": "Gains ×1 Mult every 23 digits erased by items or left unsubmitted.",
    "rarity": "legendary",
    "cost": 20
   },
@@ -1833,7 +1833,7 @@
   {
    "id": "negation",
    "name": "Negation",
-   "effect": "Add Inverse to a random Relic; −1 Rewrite per round (stacks).",
+   "effect": "Add Inverse to a random plain Relic; −1 Rewrite per round, one more each use.",
    "extra": ""
   },
   {
@@ -2611,7 +2611,7 @@
   {
    "id": "inverse",
    "name": "Inverse (finish)",
-   "effect": "+1 Relic slot (on Relics) or consumable slot (on Upgrades and Tools).",
+   "effect": "Takes no slot: +1 Relic slot on a Relic, +1 consumable slot on an Upgrade, Tool or Anomaly.",
    "extra": ""
   },
   {

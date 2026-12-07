@@ -35,6 +35,7 @@ func _init() -> void:
 	test_tools(catalog)
 	test_lemmas(catalog)
 	test_anomalies(catalog)
+	test_inverse_legendary(catalog)
 	test_kakuro(catalog)
 	test_ante_grid(catalog)
 	test_bosses_and_bags(catalog)
@@ -49,9 +50,9 @@ func _initialize() -> void:
 func _finish() -> void:
 	test_sound()
 	test_mascot()
-	if suites_done != 17:
+	if suites_done != 18:
 		failures += 1
-		printerr("FAIL: only %d of 17 suites ran to the end (script error above)" % suites_done)
+		printerr("FAIL: only %d of 18 suites ran to the end (script error above)" % suites_done)
 	print("%d checks, %d failures" % [checks, failures])
 	if failures == 0:
 		var f := FileAccess.open("res://tests/tested.json", FileAccess.WRITE)
@@ -777,6 +778,13 @@ func test_save_store() -> void:
 	cf.store_buffer(bytes)
 	cf.close()
 	eq([d.read(c), d.recovered], [{"v": "first"}, 1], "save: a damaged file falls back to the previous save")
+	# Another file's (valid) contents under this name are refused too: the check includes the name
+	d.put(a, {"other": "file"})
+	var other := FileAccess.get_file_as_bytes(a)
+	var cf2 := FileAccess.open(c, FileAccess.WRITE)
+	cf2.store_buffer(other)
+	cf2.close()
+	eq(d.read(c), {"v": "first"}, "save: a file holding another file's save is refused, the backup is used")
 	DirAccess.remove_absolute(c)
 	eq(d.read(c), {"v": "first"}, "save: a missing file (killed between renames) falls back to the previous save")
 	d.put(c, {"v": "third"})
@@ -1574,6 +1582,137 @@ func test_anomalies(catalog: Dictionary) -> void:
 	for id in An.SPEC:
 		covered.append(id)
 	for id in ["anomaly_p", "anomaly_l", "anomalous", "orbit_m", "insight_m", "gold_m", "echo_m"]:
+		covered.append(id)
+	suites_done += 1
+
+
+func test_inverse_legendary(catalog: Dictionary) -> void:
+	var An = load("res://core/anomalies.gd")
+	var Lm = load("res://core/lemmas.gd")
+	# Inverse takes no slot
+	var x = Run.new_run(catalog, "INV1")
+	x.params["mod_slots"] = 2
+	x.modifiers.append(mod(catalog, "factor"))
+	x.modifiers.append(mod(catalog, "identity"))
+	eq(x.relic_room(), false, "inverse: two plain Relics fill two slots")
+	x.modifiers[0].state["finish"] = "inverse"
+	eq([x.relic_count(), x.relic_room()], [1, true], "inverse: an Inverse Relic leaves its slot free")
+	x.phase = "shop"
+	x.money = 50
+	x.shop["items"] = [{"kind": "modifier", "id": "order", "base_cost": 5, "cost": 5, "sold": false}]
+	eq(x.buy(0)["ok"], true, "inverse: a Relic can be bought into the freed slot")
+	x.consumables = [{"id": "planet_parity", "kind": "celestial", "finish": "inverse"}, {"id": "planet_pair", "kind": "celestial"}]
+	eq([x.cons_count(), x.cons_room()], [1, true], "inverse: an Inverse Upgrade takes no consumable slot")
+	var plain_sell: int = x.sell_value(x.modifiers[1])
+	x.modifiers[1].state["finish"] = "inverse"
+	eq(x.sell_value(x.modifiers[1]), plain_sell + 2, "inverse: sells for more ($5 surcharge, half back)")
+	# Shop finishes: rare, priced, and kept when bought
+	var sh = Run.new_run(catalog, "INVSHOP")
+	sh.phase = "shop"
+	var fins := {}
+	var n := 0
+	for k in 3000:
+		var it: Dictionary = sh._roll_item()
+		if it["kind"] == "modifier":
+			n += 1
+			if it.has("finish"):
+				fins[it["finish"]] = fins.get(it["finish"], 0) + 1
+				var base: int = int(catalog["modifiers"].filter(func(e): return e["id"] == it["id"])[0]["cost"])
+				if it["base_cost"] != base + Run.FINISH_COST[it["finish"]]:
+					fins["bad_price"] = true
+	var total := 0
+	for f in ["etched", "prismatic", "fractal", "inverse"]:
+		total += fins.get(f, 0)
+	is_true(n > 500 and total > n * 0.015 and total < n * 0.07 and not fins.has("bad_price"), "shop finishes: about 4%% of shop Relics have a finish, priced higher (%d of %d: %s)" % [total, n, fins])
+	# Negation
+	var ng = Run.new_run(catalog, "NEG")
+	ng.modifiers.append(mod(catalog, "factor"))
+	ng.consumables.append({"id": "negation", "kind": "anomaly"})
+	var rw: int = ng.params["rewrites"]
+	ng.use_consumable(0)
+	eq([ng.modifiers[0].state.get("finish", ""), ng.params["rewrites"]], ["inverse", rw - 1], "anomaly negation: Inverse on a Relic, −1 Rewrite")
+	ng.modifiers.append(mod(catalog, "identity"))
+	ng.consumables.append({"id": "negation", "kind": "anomaly"})
+	ng.use_consumable(0)
+	eq(ng.params["rewrites"], rw - 3, "anomaly negation: the second one costs 2 more Rewrites")
+	ng.consumables.append({"id": "negation", "kind": "anomaly"})
+	eq(ng.use_consumable(0)["ok"], false, "anomaly negation: needs a Relic without a finish")
+	# Inverse Lemma
+	var il = Run.new_run(catalog, "INVL")
+	Lm.add(il, {"id": "inverse_l"})
+	il.phase = "shop"
+	var tries := 0
+	while not il.lemmas.is_empty() and tries < 40:
+		il._fill_shop()
+		tries += 1
+	is_true(il.shop["items"].any(func(it): return it.get("finish", "") == "inverse" and it["cost"] == 0), "inverse lemma: the next plain shop Relic turns Inverse and free")
+	# Genius and the hidden cards
+	var gx = Run.new_run(catalog, "GEN")
+	gx.consumables.append({"id": "genius", "kind": "anomaly"})
+	var gr: Dictionary = gx.use_consumable(0)
+	is_true(gr["ok"] and gx.modifiers.size() == 1 and gx.modifiers[0].data["rarity"] == "legendary", "anomaly genius: a Legendary Relic")
+	var pool_shop := false
+	var hp = Run.new_run(catalog, "HIDDEN", "anomalous")
+	for k in 2000:
+		var it: Dictionary = hp._roll_item()
+		if it["kind"] == "anomaly" and An.HIDDEN.has(it["id"]):
+			pool_shop = true
+	eq(pool_shop, false, "hidden cards: Genius and Singularity never in the shop")
+	var hits := {"genius": 0, "singularity": 0}
+	for k in 4000:
+		for kind in ["toolkit_p", "orbit_p"]:
+			var ch: Array = hp._pack_choices(kind, 3)
+			for id in hits:
+				if ch.has(id):
+					hits[id] += 1
+	is_true(hits["genius"] > 10 and hits["genius"] < 70 and hits["singularity"] > 10 and hits["singularity"] < 70, "hidden cards: about 0.3%% per Pack choice (%s in 4000 Packs each)" % [hits])
+	hp.pack_open = {"id": "toolkit_p", "size": "normal", "choices": ["genius", "charge"], "taken": [], "picks_left": 1}
+	var pr: Dictionary = hp.pick_from_pack(0)
+	is_true(pr["ok"] and hp.modifiers.any(func(m): return m.data["rarity"] == "legendary"), "hidden cards: Genius from a Toolkit Pack is used at once")
+	# Legendary Relics
+	var sc = Scoring.new(catalog)
+	var base: Dictionary = sc.score_line({"tiles": [8, 1], "ops": ["+"]})
+	var with_g: Dictionary = sc.score_line({"tiles": [8, 1], "ops": ["+"]}, {}, [mod(catalog, "gauss")])
+	eq(with_g["mult"], base["mult"] * 2, "gauss: a scored 8 gives ×2 Mult")
+	var hb = Run.new_run(catalog, "HILB")
+	hb.blind = 2
+	hb.modifiers.append(mod(catalog, "hilbert"))
+	hb.start_blind()
+	eq(hb.active_boss(), null, "hilbert: no Boss ability in the Boss Challenge")
+	eq(hb.requirement, hb.requirement_for(hb.ante, 2), "hilbert: the Boss requirement stays")
+	var er = Run.new_run(catalog, "ERAT")
+	er.modifiers.append(mod(catalog, "eratosthenes"))
+	er.note_erased([2, 4, 7], "item")
+	er.note_erased([3], "unsubmitted")
+	eq(er.modifiers[0].state.get("x", 1.0), 3.0, "eratosthenes: +×1 per prime erased by an item, not unsubmitted")
+	er.start_blind()
+	var ec: Vector2i = er.grid.white_cells().filter(func(c): return not er.is_locked(c))[0]
+	er.entries[ec] = 5
+	er.consumables.append({"id": "annihilate", "kind": "anomaly"})
+	er.use_consumable(0)
+	eq(er.modifiers[0].state["x"], 4.0, "eratosthenes: counts digits Annihilate erases")
+	var eu = Run.new_run(catalog, "EULER")
+	eu.modifiers.append(mod(catalog, "euler"))
+	eu.note_erased(range(1, 10) + range(1, 10), "unsubmitted")
+	eq(eu.modifiers[0].state.get("x", 1.0), 1.0, "euler: 18 erased, no gain yet")
+	eu.note_erased([1, 2, 3, 4, 5], "item")
+	eq([eu.modifiers[0].state["x"], eu.modifiers[0].state["left"]], [2.0, 23], "euler: the 23rd erased digit gives +×1")
+	eu.start_blind()
+	var wiped: Array = []
+	for c in eu.grid.white_cells():
+		if wiped.size() < 3 and not eu.is_locked(c):
+			eu.entries[c] = eu.grid.solution[c]
+			wiped.append(c)
+	eu.phase = "blind_select"
+	eu.start_blind()
+	eq(eu.modifiers[0].state["left"], 20, "euler: written digits not submitted count when the next Challenge starts")
+	var ca = Run.new_run(catalog, "CANTOR")
+	ca.modifiers.append(mod(catalog, "cantor"))
+	ca.consumables = [{"id": "charge", "kind": "tool"}, {"id": "planet_pair", "kind": "celestial"}]
+	ca.phase = "shop"
+	ca.leave_shop()
+	is_true(ca.consumables.size() == 3 and ca.consumables[2].get("finish", "") == "inverse" and ca.cons_count() == 2, "cantor: leaving the shop makes an Inverse copy (no slot used)")
+	for id in ["inverse", "negation", "genius", "inverse_l", "gauss", "hilbert", "eratosthenes", "euler", "cantor"]:
 		covered.append(id)
 	suites_done += 1
 

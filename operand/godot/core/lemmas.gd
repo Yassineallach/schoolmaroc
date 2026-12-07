@@ -43,10 +43,11 @@ const SPEC := {
 	"orbital_l": ["now", 2],
 	"economy_l": ["now", 1],
 	"anomaly_l": ["select", 2],
+	"inverse_l": ["shop_modify", 2],
 }
-## Not offered yet: inverse_l (the Inverse edition), tile_l (Cell Packs).
+## Not offered yet: tile_l (Cell Packs).
 
-const FINISH := {"etched_l": "etched", "prismatic_l": "prismatic", "fractal_l": "fractal"}
+const FINISH := {"etched_l": "etched", "prismatic_l": "prismatic", "fractal_l": "fractal", "inverse_l": "inverse"}
 const PACK := {"toolkit_l": "toolkit_p", "orbit_l": "orbit_p", "modifier_l": "modifier_p", "anomaly_l": "anomaly_p"}
 const PACK_SIZE := {"anomaly_l": "normal"}     # the others open a Mega Pack
 const RARITY := {"uncommon_l": "uncommon", "rare_l": "rare"}
@@ -133,7 +134,7 @@ static func _act(run, h: Dictionary, ctx: Dictionary) -> Dictionary:
 		"topup_l":
 			var made := []
 			for k in 2:
-				if run.modifiers.size() >= run.params["mod_slots"]:
+				if not run.relic_room():
 					break
 				var owned: Array = run.modifiers.map(func(m): return m.id)
 				var pool: Array = run.catalog["modifiers"].filter(func(e): return e["rarity"] == "common" and Registry.is_implemented("modifiers", e["id"]) and not owned.has(e["id"]) and not run.trial_rule("banned_relics", []).has(e["id"]))
@@ -180,7 +181,7 @@ static func _act(run, h: Dictionary, ctx: Dictionary) -> Dictionary:
 			item["cost"] = 0
 			item["free"] = true
 			return {"text": "Free Relic", "item": item}
-		"etched_l", "prismatic_l", "fractal_l":
+		"etched_l", "prismatic_l", "fractal_l", "inverse_l":
 			var it: Dictionary = ctx.get("item", {})
 			if it.is_empty() or it["kind"] != "modifier" or it.get("finish", "") != "":
 				return {}

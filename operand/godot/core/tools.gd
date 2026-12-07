@@ -137,6 +137,8 @@ static func use(run, id: String, targets: Array) -> Dictionary:
 				run.grid.tiles.erase(c)
 				if id == "lift":
 					run.entries[c] = v       # stays written, now changeable
+				else:
+					run.note_erased([v], "item")
 			run._best_cache = {}
 			return {"ok": true, "cells": targets}
 		"lines":
@@ -215,14 +217,14 @@ static func _use_plain(run, id: String) -> Dictionary:
 			var last: Dictionary = run.last_consumable
 			if last.is_empty():
 				return {"ok": false, "error": "no Tool or Upgrade used yet this run"}
-			if run.consumables.size() >= run.params["consumable_slots"]:
+			if not run.cons_room():
 				return {"ok": false, "error": "no free slot"}
 			run.consumables.append(last.duplicate())
 			return {"ok": true, "created": [last["id"]]}
 		"star_chart", "toolbox":
 			var made := []
 			for k in 2:
-				if run.consumables.size() >= run.params["consumable_slots"]:
+				if not run.cons_room():
 					break
 				var c: Dictionary
 				if id == "star_chart":
@@ -257,7 +259,7 @@ static func _use_plain(run, id: String) -> Dictionary:
 			run.money += gain
 			return {"ok": true, "dollars": gain}
 		"construct":
-			if run.modifiers.size() >= run.params["mod_slots"]:
+			if not run.relic_room():
 				return {"ok": false, "error": "no free Relic slot"}
 			var owned: Array = run.modifiers.map(func(m): return m.id)
 			var pool: Array = run.catalog["modifiers"].filter(func(e): return Registry.is_implemented("modifiers", e["id"]) and not owned.has(e["id"]) and SHOP_RARITIES.has(e["rarity"]))

@@ -27,6 +27,9 @@ const SHOWDOWN_REWARD := 8
 const ALL_DIGITS := [1, 2, 3, 4, 5, 6, 7, 8, 9]
 const OPS := ["+", "-", "*", "/"]
 const RARITY_WEIGHT := {"common": 70, "uncommon": 25, "rare": 5}
+## Finish surcharges and the chance a shop Relic has one (the reference's edition odds:
+## Negative 0.3%, Polychrome 0.3%, Holographic 1.4%, Foil 2%).
+const FINISH_COST := {"etched": 2, "prismatic": 3, "fractal": 5, "inverse": 5}
 const SHOP_WEIGHT := {"modifier": 20, "celestial": 4, "tool": 4, "anomaly": 2}
 
 var catalog: Dictionary
@@ -209,6 +212,37 @@ static func is_constant(m) -> bool:
 	return bool(m.state.get("constant", false))
 
 
+## Inverse items take no slot (the reference's Negative edition: +1 slot).
+func relic_count() -> int:
+	return modifiers.filter(func(m): return m.state.get("finish", "") != "inverse").size()
+
+
+func relic_room() -> bool:
+	return relic_count() < params["mod_slots"]
+
+
+func cons_count() -> int:
+	return consumables.filter(func(c): return c.get("finish", "") != "inverse").size()
+
+
+func cons_room() -> bool:
+	return cons_count() < params["consumable_slots"]
+
+
+func has_relic(id: String) -> bool:
+	return modifiers.any(func(m): return m.id == id)
+
+
+## Digits taken off the grid by an item ("item") or written but left unsubmitted when the next
+## Challenge starts ("unsubmitted"). Never the player's own ⌫. Relics count them (Eratosthenes, Euler).
+func note_erased(digits: Array, by: String) -> void:
+	if digits.is_empty():
+		return
+	stats["erased"] = stats.get("erased", 0) + digits.size()
+	for m in modifiers:
+		m.on_digits_erased({"run": self, "digits": digits, "by": by})
+
+
 # ── Catalog helpers ─────────────────────────────────────────────────────────────
 
 func entry(kind: String, id: String) -> Dictionary:
@@ -272,6 +306,8 @@ func start_blind() -> Dictionary:
 	rules = params.duplicate(true)
 	rules["digits"] = allowed_digits.duplicate()
 	var rule_boss = boss if blind == 2 else chaos
+	if has_relic("hilbert"):
+		rule_boss = null           # Hilbert: no Boss ability at all
 	if rule_boss:
 		rule_boss.modify_rules(rules)
 	bag.on_blind_start({"run": self, "rules": rules})
@@ -295,6 +331,7 @@ func start_blind() -> Dictionary:
 			grid.rewrite_target(rng, li)
 			freed.append(li)
 	start_rewritten = freed
+	note_erased(entries.values(), "unsubmitted")   # written digits not submitted last time
 	entries = {}
 	_best_cache = {}
 	plays_left = rules["plays"]
@@ -332,7 +369,7 @@ func _trial_new_grid() -> void:
 
 ## The Boss rule in force: this Ante's Boss in its Challenge, or a Chaos rule before it.
 func active_boss():
-	if phase != "round":
+	if phase != "round" or has_relic("hilbert"):
 		return null
 	if blind == 2:
 		return boss
@@ -697,7 +734,7 @@ func rewrite(li: int) -> Dictionary:
 		m.on_rewrite({"run": self, "line": li})
 	# Insight Mark: each marked cell of the rewritten line creates a Tool (room permitting).
 	for c in grid.lines[li]["cells"]:
-		if grid.specials.get(c, {}).get("mark", "") == "insight_m" and consumables.size() < params["consumable_slots"]:
+		if grid.specials.get(c, {}).get("mark", "") == "insight_m" and cons_room():
 			var pool: Array = Tools.SPEC.keys()
 			pool.sort()
 			consumables.append({"id": rng.pick("tool", pool), "kind": "tool"})
@@ -733,7 +770,7 @@ func _orbit_marks() -> void:
 	if round_patterns.is_empty():
 		return
 	for c in grid.specials:
-		if grid.specials[c].get("mark", "") == "orbit_m" and entries.has(c) and consumables.size() < params["consumable_slots"]:
+		if grid.specials[c].get("mark", "") == "orbit_m" and entries.has(c) and cons_room():
 			consumables.append({"id": "planet_" + str(round_patterns[-1]), "kind": "celestial"})
 			lemma_events.append({"id": "", "text": "Orbit Mark: an Upgrade", "mark": "orbit_m"})
 
@@ -868,10 +905,16 @@ func _roll_item() -> Dictionary:
 		var rar := _roll_rarity()
 		var of_rarity: Array = mods.filter(func(e): return e["rarity"] == rar)
 		var e: Dictionary = rng.pick("shop", of_rarity if not of_rarity.is_empty() else mods)
-		return {"kind": "modifier", "id": e["id"], "base_cost": int(e["cost"]), "cost": price(int(e["cost"])), "sold": false}
+		var it := {"kind": "modifier", "id": e["id"], "base_cost": int(e["cost"]), "cost": price(int(e["cost"])), "sold": false}
+		var fin := _poll_finish()
+		if fin != "":
+			it["finish"] = fin
+			it["base_cost"] += FINISH_COST[fin]
+			it["cost"] = price(it["base_cost"])
+		return it
 	var roll2: int = rng.randi_in("shop", 1, cel_w + tool_w + ano_w)
 	if roll2 > cel_w + tool_w:
-		var ids: Array = Anomalies.SPEC.keys()
+		var ids: Array = Anomalies.SPEC.keys().filter(func(a): return not Anomalies.HIDDEN.has(a))
 		ids.sort()
 		return {"kind": "anomaly", "id": rng.pick("shop", ids), "base_cost": 4, "cost": price(4), "sold": false}
 	if roll2 > cel_w:
@@ -880,6 +923,19 @@ func _roll_item() -> Dictionary:
 		return {"kind": "tool", "id": rng.pick("shop", tools), "base_cost": 3, "cost": price(3), "sold": false}
 	var c: Dictionary = rng.pick("shop", catalog["celestials"])
 	return {"kind": "celestial", "id": c["id"], "base_cost": 3, "cost": price(3), "sold": false}
+
+
+func _poll_finish() -> String:
+	var roll: float = rng.randf_in("finish")
+	if roll > 0.997:
+		return "inverse"
+	if roll > 0.994:
+		return "fractal"
+	if roll > 0.98:
+		return "prismatic"
+	if roll > 0.96:
+		return "etched"
+	return ""
 
 
 func _roll_rarity() -> String:
@@ -896,9 +952,9 @@ func buy_blocker(i: int) -> String:
 		return "sold out"
 	if money < it["cost"]:
 		return "not enough money"
-	if it["kind"] == "modifier" and modifiers.size() >= params["mod_slots"]:
+	if it["kind"] == "modifier" and not relic_room():
 		return "no free Modifier slot"
-	if it["kind"] != "modifier" and consumables.size() >= params["consumable_slots"]:
+	if it["kind"] != "modifier" and not cons_room():
 		return "no free consumable slot"
 	return ""
 
@@ -954,7 +1010,7 @@ func buy(i: int) -> Dictionary:
 	if money < it["cost"]:
 		return _err("not enough money")
 	if it["kind"] == "modifier":
-		if modifiers.size() >= params["mod_slots"]:
+		if not relic_room():
 			return _err("no free Modifier slot")
 		var bought = Registry.make("modifiers", entry("modifiers", it["id"]))
 		if it.get("finish", "") != "":
@@ -963,7 +1019,7 @@ func buy(i: int) -> Dictionary:
 			bought.state["constant"] = true
 		modifiers.append(bought)
 	else:
-		if consumables.size() >= params["consumable_slots"]:
+		if not cons_room():
 			return _err("no free consumable slot")
 		consumables.append({"id": it["id"], "kind": it["kind"]})
 	money -= it["cost"]
@@ -973,7 +1029,7 @@ func buy(i: int) -> Dictionary:
 
 
 func sell_value(m) -> int:
-	return max(1, int(m.data.get("cost", 2)) / 2)
+	return max(1, (int(m.data.get("cost", 2)) + int(FINISH_COST.get(m.state.get("finish", ""), 0))) / 2)
 
 
 func sell_modifier(i: int) -> Dictionary:
@@ -1026,7 +1082,7 @@ func use_consumable(i: int, targets: Array = []) -> Dictionary:
 			consumables.insert(i, c)
 			return r
 		if c["kind"] == "tool" and c["id"] != "recall":
-			last_consumable = c.duplicate()   # Recall repeats Tools and Upgrades, not Anomalies
+			last_consumable = {"id": c["id"], "kind": "tool"}   # Recall repeats Tools and Upgrades, not Anomalies
 		r["tool"] = c["id"]
 		return r
 	if c["kind"] != "celestial":
@@ -1034,7 +1090,7 @@ func use_consumable(i: int, targets: Array = []) -> Dictionary:
 	var key := celestial_key(c["id"])
 	levels[key] = levels.get(key, 1) + 1
 	consumables.remove_at(i)
-	last_consumable = c.duplicate()
+	last_consumable = {"id": c["id"], "kind": c["kind"]}
 	return {"ok": true, "levelled": key}
 
 
@@ -1250,7 +1306,7 @@ func _pack_choices(kind: String, n: int) -> Array:
 		pool = Tools.SPEC.keys()
 		pool.sort()
 	elif kind == "anomaly_p":
-		pool = Anomalies.SPEC.keys()
+		pool = Anomalies.SPEC.keys().filter(func(a): return not Anomalies.HIDDEN.has(a))
 		pool.sort()
 	else:
 		var banned: Array = trial_rule("banned_relics", [])
@@ -1274,6 +1330,13 @@ func _pack_choices(kind: String, n: int) -> Array:
 		if out.size() >= n:
 			break
 		out.append(id)
+	# Rare hidden cards (the reference's The Soul and Black Hole): each choice has a 0.3% chance
+	# to be Genius (Toolkit and Anomaly Packs) or Singularity (Orbit and Anomaly Packs).
+	for j in out.size():
+		if kind in ["toolkit_p", "anomaly_p"] and not out.has("genius") and rng.randf_in("soul") > 0.997:
+			out[j] = "genius"
+		elif kind in ["orbit_p", "anomaly_p"] and not out.has("singularity") and rng.randf_in("soul") > 0.997:
+			out[j] = "singularity"
 	return out
 
 
@@ -1286,16 +1349,25 @@ func pick_from_pack(j: int) -> Dictionary:
 		return _err("not available")
 	var id: String = choices[j]
 	var out := {"ok": true, "id": id}
-	if pack_open["id"] == "orbit_p":
+	if Anomalies.is_ready(id) and pack_open["id"] != "anomaly_p" and not Tools.needs_targets(id):
+		# Genius or Singularity found in another Pack: used at once.
+		var saved := pack_open
+		pack_open = {}
+		var ar: Dictionary = Tools.use(self, id, [])
+		pack_open = saved
+		if not ar.get("ok", false):
+			return ar
+		out.merge(ar)
+	elif pack_open["id"] == "orbit_p":
 		var key := celestial_key(id)
 		levels[key] = levels.get(key, 1) + 1
 		out["levelled"] = key
 		last_consumable = {"id": id, "kind": "celestial"}
 	elif pack_open["id"] == "toolkit_p" or pack_open["id"] == "anomaly_p":
 		# A Tool or Anomaly that needs the grid is kept to use in a Challenge; others act now.
-		var ckind := "tool" if pack_open["id"] == "toolkit_p" else "anomaly"
+		var ckind := "anomaly" if Anomalies.is_ready(id) else "tool"
 		if Tools.needs_targets(id):
-			if consumables.size() >= params["consumable_slots"]:
+			if not cons_room():
 				return _err("no free slot")
 			consumables.append({"id": id, "kind": ckind})
 			out["kept"] = true
@@ -1310,7 +1382,7 @@ func pick_from_pack(j: int) -> Dictionary:
 				last_consumable = {"id": id, "kind": "tool"}
 			out.merge(tr)
 	else:
-		if modifiers.size() >= params["mod_slots"]:
+		if not relic_room():
 			return _err("no free Relic slot")
 		var m = Registry.make("modifiers", entry("modifiers", id))
 		if trial_rule("all_constant", false):
@@ -1336,6 +1408,8 @@ func leave_shop() -> Dictionary:
 		return _err("finish the Pack first")
 	if phase != "shop":
 		return _err("not in the shop")
+	for m in modifiers:
+		m.on_shop_leave({"run": self})
 	blind += 1
 	if blind > 2:
 		blind = 0

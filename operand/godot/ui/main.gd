@@ -17,7 +17,7 @@ const FINISH_SHADER = preload("res://ui/fx/finish.gdshader")
 const DISSOLVE_SHADER = preload("res://ui/fx/dissolve.gdshader")
 const FLAME_SHADER = preload("res://ui/fx/flame.gdshader")
 const SCREEN_SHADER = preload("res://ui/fx/screen.gdshader")
-const FINISH_MODE := {"etched": 0, "prismatic": 1, "fractal": 2}
+const FINISH_MODE := {"etched": 0, "prismatic": 1, "fractal": 2, "inverse": 3}
 const Trials = preload("res://content/trials.gd")
 const Tools = preload("res://core/tools.gd")
 const Lemmas = preload("res://core/lemmas.gd")
@@ -2812,8 +2812,8 @@ func _open_pack_screen() -> void:
 		var take := K.button("Taken" if taken else "Take", K.GREEN, 22, Vector2(140, 52))
 		take.one_press = true
 		take.set_meta("sfx", "")
-		var no_slot: bool = (not orbit and not toolkit and run.modifiers.size() >= run.params["mod_slots"]) \
-			or (toolkit and Tools.needs_targets(id) and run.consumables.size() >= run.params["consumable_slots"])
+		var no_slot: bool = (not orbit and not toolkit and not run.relic_room()) \
+			or (toolkit and Tools.needs_targets(id) and not run.cons_room())
 		take.disabled = taken or no_slot
 		if no_slot and not taken:
 			take.tooltip_text = "no free slot"

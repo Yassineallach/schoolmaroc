@@ -38,6 +38,10 @@ func on_sell(_ctx: Dictionary) -> Dictionary: return {}
 func on_use(_ctx: Dictionary) -> Dictionary: return {}
 ## A Minor or Major Challenge was skipped for its Lemma. ctx: run.
 func on_skip(_ctx: Dictionary) -> void: pass
+## Digits left the grid: ctx run, digits (values), by ("item" or "unsubmitted").
+func on_digits_erased(_ctx: Dictionary) -> void: pass
+## The player leaves the shop. ctx: run.
+func on_shop_leave(_ctx: Dictionary) -> void: pass
 ## Rule Variants: this Ante's Boss was just beaten (before the cash out).
 func on_boss_defeated(_run) -> void: pass
 ## Bosses, Rule Variants and Theorems change round rules here: banned operators, Plays,

@@ -3,6 +3,7 @@
 //   mode 0 Etched (+Chips): steel-blue metal; a bright band sweeps across; engraved rings.
 //   mode 1 Prismatic (+Mult): rainbow interference bands drifting over a fine lattice.
 //   mode 2 Fractal (×Mult): the whole surface cycles through colour along an evolving pattern.
+//   mode 3 Inverse (+1 slot): colours inverted into a violet negative, with a slow pale shimmer.
 shader_type canvas_item;
 
 uniform int mode = 0;
@@ -74,6 +75,12 @@ void fragment() {
 		float lattice = max(max(0.0, abs(sin((p.x + p.y) * 26.0)) * 6.0 - 5.2), max(0.0, abs(sin((p.x - p.y) * 26.0)) * 6.0 - 5.2));
 		vec3 rainbow = hsv2rgb(vec3(fract(hsv.x + 0.25 * w + 0.15 * t * 0.2), 0.65, max(hsv.z, 0.75)));
 		col = mix(col, rainbow, 0.3 + 0.25 * lattice);
+	} else if (mode == 3) {
+		// Inverse: a photographic negative pushed towards violet; a soft shimmer drifts across.
+		vec3 neg = vec3(1.0) - col;
+		neg = mix(neg, neg * vec3(0.75, 0.55, 1.05), 0.6);
+		float sh = exp(-pow((p.y - p.x * 0.4 - (fract(t * 0.12 + seed * 0.21) * 3.0 - 1.5)) * 5.0, 2.0));
+		col = neg + sh * vec3(0.18, 0.12, 0.25);
 	} else {
 		// Fractal: recolour by an evolving pattern, keeping light and dark.
 		vec3 hsv = rgb2hsv(col);
@@ -84,5 +91,8 @@ void fragment() {
 	// Leave dark ink (digits, outlines) alone so the cell stays readable.
 	float lum = dot(base.rgb, vec3(0.3, 0.55, 0.15));
 	float keep_ink = smoothstep(0.3, 0.65, lum);
+	if (mode == 3) {
+		keep_ink = 1.0;   // a negative inverts the ink too, so it stays readable (light on dark)
+	}
 	COLOR = vec4(mix(base.rgb, col, strength * keep_ink), base.a);
 }

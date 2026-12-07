@@ -157,9 +157,9 @@ const rows = [
   ['contradiction', 'Burnt Joker', 'Upgrade the hand of the first discard each round', 'Proof by Contradiction', 'The first Rewrite each round levels up the Pattern of the digits written in that line.', 'rare', 'Scratchpad'],
 
   // ── LEGENDARY (5) ───────────────────────────────────────────
-  ['eratosthenes', 'Canio', 'Gains ×1 per face card destroyed', 'Eratosthenes', 'Gains ×1 Mult each time a prime digit is erased.', 'legendary', 'Erase tool, Prime Spawn'],
+  ['eratosthenes', 'Canio', 'Gains ×1 per face card destroyed', 'Eratosthenes', 'Gains ×1 Mult each time an item erases a prime digit.', 'legendary', 'Erase tool, Prime Spawn'],
   ['gauss', 'Triboulet', 'Kings and Queens ×2 Mult', 'Gauss', 'Each scored 8 or 9 gives ×2 Mult.', 'legendary', 'Monad, Copy tool'],
-  ['euler', 'Yorick', 'Gains ×1 every 23 cards discarded', 'Euler', 'Gains ×1 Mult every 23 digits erased.', 'legendary', 'Draft Paper'],
+  ['euler', 'Yorick', 'Gains ×1 every 23 cards discarded', 'Euler', 'Gains ×1 Mult every 23 digits erased by items or left unsubmitted.', 'legendary', 'Draft Paper'],
   ['hilbert', 'Chicot', 'Disables every Boss Blind', 'Hilbert', 'Disables every Boss ability.', 'legendary', 'Exploit (negative)'],
   ['cantor', 'Perkeo', 'At end of shop, Negative copy of a random consumable', 'Cantor', 'At the end of each shop, create an Inverse copy of a random consumable held.', 'legendary', 'Singularity, Doubling Time'],
 

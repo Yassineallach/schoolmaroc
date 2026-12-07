@@ -11,6 +11,9 @@
 ##   is never brought back by a save still in the queue.
 ## - flush() writes everything pending right now on the calling thread (app paused or closing).
 ## - Files are zstd-compressed; read(path) also reads the plain JSON of older versions.
+## - Each file starts with the MD5 of its file name and JSON on its own line. A damaged compressed file can
+##   decompress into text from an earlier file instead of failing, so the check is what tells a
+##   good file from a bad one; a mismatch counts as unreadable and the .bak is used.
 ## - The previous version of each file is kept as "<path>.bak". If the file cannot be read
 ##   (damaged storage, a bad copy), read() falls back to it, so one bad file costs one save,
 ##   not the whole profile.
@@ -41,6 +44,7 @@ func _init(use_thread := true) -> void:
 ## Queues data (anything JSON can hold) to be written to path.
 func put(path: String, data) -> void:
 	var text := JSON.stringify(data)
+	text = (path.get_file() + text).md5_text() + "\n" + text
 	_lock.lock()
 	var n: int = _seq.get(path, 0) + 1
 	_seq[path] = n
@@ -91,16 +95,16 @@ func read(path: String):
 	var queued = _pending.get(path)
 	_lock.unlock()
 	if queued != null:
-		return JSON.parse_string(queued[1])
-	var data = _read_file(path)
+		return _parse(queued[1], path)
+	var data = _read_file(path, path)
 	if data == null:
-		data = _read_file(path + ".bak")
+		data = _read_file(path + ".bak", path)
 		if data != null:
 			recovered += 1
 	return data
 
 
-func _read_file(path: String):
+func _read_file(path: String, owner: String):
 	if not FileAccess.file_exists(path):
 		return null
 	var text := ""
@@ -110,9 +114,20 @@ func _read_file(path: String):
 		f.close()
 	else:
 		text = FileAccess.get_file_as_string(path)
+	return _parse(text, owner)
+
+
+## Checks the MD5 line (files from older versions have none) and parses the JSON quietly:
+## a broken file is expected here, not an error.
+static func _parse(text: String, owner: String):
 	if text == "":
 		return null
-	var json := JSON.new()        # parse quietly: a broken file is expected here, not an error
+	if not text.begins_with("{") and not text.begins_with("["):
+		var nl := text.find("\n")
+		if nl != 32 or (owner.get_file() + text.substr(33)).md5_text() != text.substr(0, 32):
+			return null
+		text = text.substr(33)
+	var json := JSON.new()
 	if json.parse(text) != OK:
 		return null
 	return json.data
