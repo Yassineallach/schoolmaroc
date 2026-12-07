@@ -23,6 +23,7 @@ func _ready() -> void:
 	ui._open_run_setup()
 	await _shot("1b_run_setup")
 	ui._close_overlay(false)
+	await _continue_check()
 	Game.new_run("draft", "SHOTS001")
 	ui._reset_round_ui()
 	ui.refresh()
@@ -277,6 +278,49 @@ func _extra_screens() -> void:
 	await get_tree().create_timer(0.6).timeout
 	ui._toggle_card("mod:0")
 	await _shot("18b_constant_relic")
+
+
+## Save a run mid-round, go back to the menu, and continue it through the real buttons.
+func _continue_check() -> void:
+	Game.new_run("draft", "CONTINUE1")
+	Game.run.start_blind()
+	var li: int = Game.run.open_lines()[0]
+	var c: Vector2i = Game.run.grid.lines[li]["cells"][0]
+	Game.run.set_digit(c, Game.run.grid.solution[c])
+	var money: int = Game.run.money
+	Game.save()
+	Game.store.flush()
+	Game.run = null
+	ui.refresh()
+	await get_tree().process_frame
+	ui._open_run_setup_fresh()
+	await get_tree().process_frame
+	await _shot("1c_continue")
+	var cont: Button = null
+	for b in _buttons(ui.overlay):
+		if b.text == "CONTINUE":
+			cont = b
+	if cont == null:
+		faults.append("continue: no CONTINUE button on the Continue tab")
+		return
+	cont.pressed.emit()
+	await get_tree().process_frame
+	if Game.run == null or Game.run.seed_text != "CONTINUE1" or Game.run.phase != "round" or Game.run.digit_at(c) != Game.run.grid.solution[c] or Game.run.money != money:
+		faults.append("continue: the saved run did not come back as it was")
+	Game.run = null
+	ui._close_overlay(false)
+	ui.refresh()
+
+
+func _buttons(n: Node) -> Array:
+	var out := []
+	if n == null:
+		return out
+	if n is Button:
+		out.append(n)
+	for ch in n.get_children():
+		out += _buttons(ch)
+	return out
 
 
 func _mascot():

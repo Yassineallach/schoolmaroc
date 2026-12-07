@@ -571,7 +571,7 @@ func _main_menu(entering: bool) -> void:
 	var h := K.hbox(12)
 	bar.add_child(h)
 	var play := K.button("PLAY", K.BLUE, 42, Vector2(230, 100))
-	play.pressed.connect(_open_run_setup)
+	play.pressed.connect(_open_run_setup_fresh)
 	h.add_child(play)
 	var opts := K.button("OPTIONS", K.ORANGE, 30, Vector2(200, 100))
 	opts.pressed.connect(_open_options)
@@ -604,6 +604,12 @@ func _playable_bags() -> Array:
 func _bag_color(id: String) -> Color:
 	var cols := [K.RED, K.BLUE, K.GREEN, K.GOLD, K.PURPLE, K.ORANGE, Color("5aa9b8"), Color("c45a8c")]
 	return cols[abs(id.hash()) % cols.size()]
+
+
+## Opens on Continue when a run is saved (tab 1), otherwise on New Run.
+func _open_run_setup_fresh() -> void:
+	_setup_tab = 1 if Game.has_saved_run() else 0
+	_open_run_setup()
 
 
 func _open_run_setup() -> void:
@@ -658,7 +664,7 @@ func _open_run_setup() -> void:
 			refresh())
 		v.add_child(play)
 	else:
-		var saved = Game._read(Game.RUN_PATH)
+		var saved = Game.store.read(Game.RUN_PATH)
 		if saved is Dictionary:
 			var g := GridContainer.new()
 			g.columns = 2
