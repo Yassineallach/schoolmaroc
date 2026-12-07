@@ -2,39 +2,41 @@
 
     python music_score.py out/music.wav [seconds] [--from S]
 
-The user's brief (second version; the first, darker score is music_score_ancient.py): a modern
-educational-documentary bed, curious, playful and slightly mysterious; 104 BPM; plucked strings
-and marimba carrying a recognisable motif, a warm bouncy bass, bright piano, soft strings, synth
-pads, light percussion (soft kick, shaker, rim), mysterious accents (a glass bell, a rising swell).
-No vocals, no chant, no « oriental » scale, nothing dark or epic. The voice band (350-2500 Hz) is
-scooped and the motif sits above it.
+An archaeological documentary score with a Mesopotamian ceremonial colour, made to sit under the
+narration: no melody that competes with the voice, the mids (350-2500 Hz) scooped, no impacts.
+Instruments, all synthesised: a lyre (plucked strings, its partials dying faster than the
+fundamental), frame drums (a soft low « doum », a muffled rim « tek »), low drones, wordless female
+voices (formant synthesis, « ah » melting into « oo »), a breathy reed flute, low bowed strings.
+D minor colours throughout; no augmented seconds (no « oriental » cliché).
 
-Two colours, the motif shared by both, changing on the bar after a two-bar swell:
-  L  curious  D major 9 colours (Dmaj9 - Bm9 - Gmaj9 - A6sus), the motif on marimba and pizzicato,
-              the bouncy bass, kick-shaker-rim, a piano answer
-  M  mystery  the same motif in D minor (Dm9 - Bbmaj7#11 - Gm6/9 - A7sus4), sparser: long bass notes,
-              a half-time pulse, a darker pad, glass bells
-Map (narration time; music.py starts the bed after the intro):
-  act 1 L (Sumer, the tablets, the dig) - acts 2-3 M (the Anunnaki, the Atrahasis myth, the flood)
-  - act 4 L (the me, kingship, the cities) - act 5 M (the seven gods) until « Le culte… partagé »,
-  then L (the shared cult, astronomy, no visitors) and the voiced outro; it ends on a held Dmaj9
-  that meets the channel sting (D major add9) on the end screen.
-Within each stretch the layers come in every 8 bars and the motif's answer changes each phrase,
-so the bed never sounds like a loop.
+Four layers, following the film (times are narration time; music.py starts the bed after the intro):
+  1  Le mystère          act 1        sparse: distant drones, a breath of air, a lyre note now and then,
+                                       a faint flute far away; low strings appear near the end
+  2  Les dieux anciens   acts 2-3     deeper: slow frame drums (one doum a bar), low strings in chords,
+                                       wordless voices held on chord tones, lyre arpeggios
+  3  La civilisation     act 4 and act 5 up to the astronomy: majestic and rhythmic, D Dorian
+                                       (B natural): a steady lyre ostinato, doum-tek patterns, fuller strings
+  4  Les questions       act 5 from « astronomie » to the end of the voiced outro: thin and dark again,
+                                       unresolved chords, a rare distant drum; ends on an open D fifth that
+                                       leads into the channel sting (D major) on the end screen
+Every change is a slow crossfade (about 10 s); nothing starts or stops abruptly.
 """
 import sys
 import numpy as np
 from scipy.signal import fftconvolve, lfilter, butter, sosfilt
 
 SR = 44100
-BPM = 104
+BPM = 66
 BEAT = 60 / BPM
 BAR = 4 * BEAT
 ACTS = [59.533, 38.133, 70.167, 40.633, 65.700]          # acts 1-5 as rendered (out/actN.mp4)
 START = np.concatenate([[0], np.cumsum(ACTS)])
-END = START[5] + 31.7                                     # the voiced outro up to the end screen
-MAP = [(0.0, 'L'), (START[1], 'M'), (START[3], 'L'), (START[4], 'M'), (START[4] + 41.2, 'L')]
-rng = np.random.default_rng(104)
+T1 = START[1]                     # act 2: the Anunnaki
+T2 = START[3]                     # act 4: the me, kingship, the cities
+T3 = START[4] + 50.5              # act 5, « astronomie… système sexagésimal »: toward the open questions
+OUTRO_V = 31.7                    # act 6: the voiced outro up to the end screen
+END = START[5] + OUTRO_V
+rng = np.random.default_rng(2600)
 
 
 def midi(n):
@@ -56,218 +58,235 @@ def lp(x, fc):
     return lfilter([1 - k], [1, -k], x)
 
 
-def hp(x, fc):
-    return x - lp(x, fc)
-
-
 # ------------------------------------------------------------------ instruments
-def marimba(note, vel):
-    n = int(1.4 * SR)
-    t = np.arange(n) / SR
-    f = midi(note)
-    out = np.sin(2 * np.pi * f * t) * np.exp(-t / 0.45)
-    out += 0.35 * np.sin(2 * np.pi * f * 3.93 * t) * np.exp(-t / 0.08)
-    out += 0.08 * np.sin(2 * np.pi * f * 9.9 * t) * np.exp(-t / 0.02)
-    click = lp(rng.normal(0, 1, n) * np.exp(-t / 0.002), 3000) * 0.15
-    return (out + click) * env(n, 0.001, 0.2) * vel
-
-
-def pizz(note, vel):
-    """Pizzicato strings: a short round pluck."""
-    n = int(0.9 * SR)
+def lyre(note, vel, decay=1.6):
+    """Gut-strung lyre: a warm pluck, upper partials fading first, a little wooden body."""
+    n = int(decay * 2.5 * SR)
     t = np.arange(n) / SR
     f = midi(note)
     out = np.zeros(n)
-    for k in range(1, 7):
-        out += np.sin(2 * np.pi * f * k * t + rng.uniform(0, 6.28)) / k ** 1.4 * np.exp(-t * (5 + 3 * k))
-    return lp(out, 3500) * env(n, 0.002, 0.15) * vel
-
-
-def piano(note, vel, dur=2.0):
-    n = int((dur + 1.0) * SR)
-    t = np.arange(n) / SR
-    f = midi(note)
-    out = np.zeros(n)
-    for k in range(1, 10):
-        fk = f * k * np.sqrt(1 + 0.0004 * k * k)
-        if fk > 9000:
+    for k in range(1, 9):
+        fk = f * k * (1 + 0.0004 * k * k)
+        if fk > 6000:
             break
-        out += np.sin(2 * np.pi * fk * t) / k ** 1.1 * np.exp(-t * (0.9 + 0.7 * k))
-    ham = lp(rng.normal(0, 1, n) * np.exp(-t / 0.004), 2500) * 0.08
-    return (out + ham) * env(n, 0.002, 0.6) * vel
+        amp = (1 / k ** 1.2) * (0.55 + 0.45 * np.sin(k * 1.1))
+        out += amp * np.sin(2 * np.pi * fk * t + rng.uniform(0, 6.28)) * np.exp(-t * (0.6 + k * 0.9) / decay)
+    body = lp(rng.normal(0, 1, n) * np.exp(-t / 0.008), 900) * 0.4
+    return lp(out + body, 4800) * env(n, 0.003, 0.4) * vel
 
 
-def bell(note, vel):
-    """A glass bell for the mysterious accents: inharmonic partials, a long ring."""
-    n = int(4.0 * SR)
-    t = np.arange(n) / SR
-    f = midi(note)
-    out = sum(a * np.sin(2 * np.pi * f * r * t) * np.exp(-t / d)
-              for r, a, d in ((1, 1, 2.2), (2.76, 0.4, 1.1), (5.4, 0.18, 0.5), (8.93, 0.08, 0.25)))
-    return out * env(n, 0.003, 0.8) * vel
-
-
-def bass(note, dur, vel):
-    """Warm round bass: sine plus a little saw, a plucky envelope, filtered."""
-    n = int((dur + 0.2) * SR)
-    t = np.arange(n) / SR
-    f = midi(note)
-    ph = 2 * np.pi * f * t
-    saw = sum(np.sin(k * ph) / k for k in range(1, 6))
-    out = np.sin(ph) * 0.8 + 0.25 * lp(saw, 500)
-    e = np.exp(-t / max(0.12, dur * 0.7)) * 0.7 + 0.3
-    return out * e * env(n, 0.004, 0.08) * vel
-
-
-def pad(notes, dur, vel, bright=1400):
-    """Soft strings / synth pad: detuned saws, slow attack, a gently breathing level."""
-    n = int((dur + 2.0) * SR)
+def drone(notes, dur):
+    n = int((dur + 3) * SR)
     t = np.arange(n) / SR
     out = np.zeros(n)
     for note in notes:
-        for det in (-0.08, 0.0, 0.09):
-            f = midi(note) * 2 ** (det / 12)
-            ph = 2 * np.pi * f * t + rng.uniform(0, 6.28)
-            out += sum(np.sin(k * ph) / k for k in range(1, 6))
-    out = lp(lp(out, bright), bright * 1.4) / (len(notes) * 3)
-    return out * (0.85 + 0.15 * np.sin(2 * np.pi * t / 5.3)) * env(n, 1.6, 1.8) * vel
+        f = midi(note)
+        for det in (-0.06, 0.0, 0.07):
+            ff = f * 2 ** (det / 12)
+            out += np.sin(2 * np.pi * ff * t) + 0.3 * np.sin(2 * np.pi * 2 * ff * t) + 0.1 * np.sin(2 * np.pi * 3 * ff * t)
+    out *= (0.82 + 0.18 * np.sin(2 * np.pi * t / 7.3)) / (len(notes) * 3)
+    return out * env(n, min(3.0, dur * 0.4), 3.0)
 
 
-def swell(notes, dur, vel):
-    """A rising swell (like a reversed cymbal) made of a bright pad, into the next stretch."""
-    s = pad(notes, dur, 1.0, 2200)[:int(dur * SR)]
-    return s * np.linspace(0, 1, len(s)) ** 3 * vel
-
-
-def kick(vel):
-    n = int(0.35 * SR)
+def strings(notes, dur, vel, bright=900):
+    """A low string section: detuned saws per note, slow bow, a dark filter."""
+    n = int((dur + 2.5) * SR)
     t = np.arange(n) / SR
-    f = 48 + 60 * np.exp(-t / 0.03)
-    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.16) * vel
+    out = np.zeros(n)
+    for note in notes:
+        for det in (-0.09, 0.02, 0.1):
+            f = midi(note) * 2 ** (det / 12) * (1 + 0.002 * np.sin(2 * np.pi * (4.6 + det) * t))
+            ph = 2 * np.pi * np.cumsum(f) / SR + rng.uniform(0, 6.28)
+            out += sum(np.sin(k * ph) / k for k in range(1, 7))
+    out = lp(lp(out, bright), bright * 1.5) / (len(notes) * 3)
+    return out * env(n, 2.2, 2.5) * vel
 
 
-def shaker(vel):
-    n = int(0.12 * SR)
+FORMANTS = {'a': [(800, 80, 1.0), (1150, 90, 0.5), (2900, 120, 0.12)],
+            'o': [(450, 70, 1.0), (800, 80, 0.35), (2830, 100, 0.06)],
+            'u': [(325, 50, 1.0), (700, 60, 0.2), (2530, 140, 0.04)]}
+
+
+def _reson(x, f, bw):
+    r = np.exp(-np.pi * bw / SR)
+    th = 2 * np.pi * f / SR
+    return lfilter([1 - r], [1, -2 * r * np.cos(th), r * r], x)
+
+
+def voice(note, dur, vel, v0='a', v1='u'):
+    """A wordless female voice: a breathy glottal source through formants that drift from one
+    vowel to another; slow vibrato; a long swell."""
+    n = int((dur + 2.0) * SR)
     t = np.arange(n) / SR
-    x = hp(rng.normal(0, 1, n), 5000) * np.exp(-t / 0.03)
-    return x * np.clip(t / 0.01, 0, 1) * vel
+    f = midi(note) * (1 + 0.006 * np.sin(2 * np.pi * 5.2 * t) * np.clip((t - 0.8) / 1.5, 0, 1))
+    ph = np.cumsum(f) / SR
+    src = 2 * (ph % 1) - 1                                   # a sawtooth glottal pulse, softened
+    src = lp(src, 2200) + rng.normal(0, 1, n) * 0.18         # breath
+    half = n // 2
+    a, b = np.zeros(n), np.zeros(n)
+    for (fa, ba, ga) in FORMANTS[v0]:
+        a += _reson(src, fa, ba) * ga
+    for (fb, bb, gb) in FORMANTS[v1]:
+        b += _reson(src, fb, bb) * gb
+    m = np.clip((t - dur * 0.35) / (dur * 0.4), 0, 1)
+    out = a * (1 - m) + b * m
+    return out / (np.abs(out).max() + 1e-9) * env(n, min(2.5, dur * 0.45), 2.0) * vel
 
 
-def rim(vel):
-    n = int(0.15 * SR)
+def flute(note, dur, vel):
+    """A breathy reed flute held far away: mostly air, a soft tone, a late vibrato."""
+    n = int((dur + 1.5) * SR)
     t = np.arange(n) / SR
-    x = lp(hp(rng.normal(0, 1, n), 1500), 6000) * np.exp(-t / 0.012)
-    return (x + np.sin(2 * np.pi * 1700 * t) * np.exp(-t / 0.02) * 0.4) * vel
+    f = midi(note) * (1 + 0.004 * np.sin(2 * np.pi * 4.8 * t) * np.clip((t - 1.0) / 1.0, 0, 1))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    tone = np.sin(ph) + 0.18 * np.sin(2 * ph) + 0.06 * np.sin(3 * ph)
+    breath = _reson(rng.normal(0, 1, n), midi(note), midi(note) * 0.3) * 0.06 + lp(rng.normal(0, 1, n), 5000) * 0.05
+    return (tone * 0.8 + breath / (np.abs(breath).max() + 1e-9) * 0.5) * env(n, 1.2, 1.4) * vel
 
 
-# ------------------------------------------------------------------ harmony and the motif
-CH = {'L': [[50, 54, 57, 61, 64], [47, 54, 57, 61, 62], [43, 50, 54, 57, 62], [45, 52, 54, 57, 62]],
-      'M': [[50, 53, 57, 60, 64], [46, 53, 57, 62, 64], [43, 50, 53, 57, 64], [45, 52, 55, 57, 62]]}
-ROOT = {'L': [38, 35, 31, 33], 'M': [38, 34, 31, 33]}
-# the motif: an eighth-note arpeggio whose top line moves; the answer varies from phrase to phrase
-MOTIF = {'L': [[74, 69, 76, 69, 78, 69, 76, 69], [74, 66, 73, 66, 74, 66, 76, 66],
-               [74, 67, 71, 67, 74, 67, 78, 67], [73, 69, 76, 69, 74, 69, 71, 69]],
-         'M': [[74, 69, 76, 69, 77, 69, 76, 69], [74, 70, 72, 70, 74, 70, 76, 70],
-               [74, 67, 70, 67, 74, 67, 76, 67], [73, 69, 76, 69, 74, 69, 72, 69]]}
-ANSWERS = {'L': [[81, 78, 76, 74], [78, 76, 73, 71], [81, 83, 81, 78], [76, 78, 81, 85]],
-           'M': [[81, 77, 76, 74], [77, 76, 72, 70], [81, 82, 81, 77], [76, 77, 81, 82]]}
+def drum(vel, low=True):
+    """Frame drum: « doum » (a low skin thud, its pitch falling) or « tek » (a muffled rim)."""
+    n = int(0.9 * SR)
+    t = np.arange(n) / SR
+    if low:
+        f = 58 + 40 * np.exp(-t / 0.04)
+        body = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.35)
+        skin = lp(rng.normal(0, 1, n) * np.exp(-t / 0.02), 500) * 0.4
+        return (body + skin) * vel
+    tap = lp(rng.normal(0, 1, n) * np.exp(-t / 0.018), 1800)
+    return (tap * 2.2 + np.sin(2 * np.pi * 190 * t) * np.exp(-t / 0.06) * 0.25) * vel
 
 
-def mode_at(t):
-    m = 'L'
-    for a, k in MAP:
-        if t >= a - 1e-6:
-            m = k
-    return m
+def air(dur):
+    n = int(dur * SR)
+    x = lp(lp(rng.normal(0, 1, n), 600), 600)
+    t = np.arange(n) / SR
+    return x * (0.6 + 0.4 * np.sin(2 * np.pi * t / 13.0)) * 0.6
+
+
+# ------------------------------------------------------------------ harmony (one chord every two bars)
+# 1 mystery: D minor, open voicings
+H1 = [[38, 50, 57], [38, 50, 57], [34, 46, 53], [36, 48, 55]]
+S1 = [[50, 57, 62], [50, 57, 65], [46, 53, 62], [48, 55, 62]]
+# 2 gods: D minor / Bb / G minor / A (no third), deeper
+H2 = [[38, 50, 57], [34, 46, 53], [43, 55, 62], [45, 57, 64]]
+S2 = [[38, 50, 57, 62], [34, 46, 53, 62], [31, 43, 50, 58], [33, 45, 52, 57]]
+V2 = [69, 70, 67, 69]
+# 3 civilisation: D Dorian, majestic: Dm - C - G/B - Dm(add9)
+H3 = [[38, 50, 57], [36, 48, 55], [35, 47, 55], [38, 50, 57]]
+S3 = [[38, 50, 57, 62, 65], [36, 48, 55, 60, 64], [35, 47, 55, 59, 62], [38, 50, 57, 62, 64]]
+V3 = [69, 67, 67, 69]
+OST3 = [[62, 69, 74, 69, 65, 69, 74, 69], [60, 67, 72, 67, 64, 67, 72, 67],
+        [59, 67, 71, 67, 62, 67, 71, 67], [62, 69, 74, 69, 64, 69, 76, 69]]
+# 4 questions: Dm(add9) - Bbmaj7(#11) - Gm6 - Asus4, never resolved
+H4 = [[38, 50, 57], [34, 46, 53], [43, 55, 62], [45, 57, 64]]
+S4 = [[38, 50, 57, 64], [34, 46, 53, 57, 64], [31, 43, 50, 52, 58], [33, 45, 50, 52, 57]]
+PENT = [62, 65, 67, 69, 72, 74]
+
+
+def layer_gains(t):
+    """How much of each section sounds at time t: slow crossfades of about 10 s."""
+    def ramp(x, a, w=10.0):
+        return float(np.clip((x - a + w / 2) / w, 0, 1))
+    g2 = ramp(t, T1)
+    g3 = ramp(t, T2)
+    g4 = ramp(t, T3)
+    s1 = 1 - g2
+    s2 = g2 * (1 - g3)
+    s3 = g3 * (1 - g4)
+    s4 = g4
+    return s1, s2, s3, s4
 
 
 def render(total, t_from=0.0):
     n = int((total + 12) * SR)
     L, R = np.zeros(n), np.zeros(n)
-    DRY = [np.zeros(n), np.zeros(n)]                          # percussion and bass: little reverb
 
-    def add(sig, at, pan=0.0, g=1.0, dry=False):
+    def add(sig, at, pan=0.0, g=1.0):
         s = int(at * SR)
         e = min(n, s + len(sig))
         if e <= s or s < 0 or g <= 1e-4:
             return
-        a_, b_ = (DRY[0], DRY[1]) if dry else (L, R)
-        a_[s:e] += sig[:e - s] * g * np.sqrt(0.5 - pan / 2)
-        b_[s:e] += sig[:e - s] * g * np.sqrt(0.5 + pan / 2)
+        L[s:e] += sig[:e - s] * g * np.sqrt(0.5 - pan / 2)
+        R[s:e] += sig[:e - s] * g * np.sqrt(0.5 + pan / 2)
 
-    nb = int(min(total, END) / BAR)
-    for b in range(nb):
-        t = b * BAR
-        m = mode_at(t + 0.01)
-        s0 = max(a for a, kk in MAP if a <= t + 0.01)
-        b0 = int(np.ceil(s0 / BAR - 0.005))                   # the stretch's first bar: chords count from it
-        k = ((b - b0) // 2) % 4                               # one chord every two bars
-        first = (b - b0) % 2 == 0
-        lvl = min(3, (b - b0) // 8)                           # a layer enters every 8 bars of a stretch
-        phrase = ((b - b0) // 8) % 4
-        nxt = mode_at(t + 2 * BAR + 0.01)
-        if nxt != m and mode_at(t + BAR + 0.01) == m:         # a two-bar swell into the next stretch
-            add(swell(CH[nxt][0], 2 * BAR, 0.10), t, 0)
-        chord, root = CH[m][k], ROOT[m][k]
-        if first:
-            add(pad(chord, 2 * BAR + 0.5, 0.13 if m == 'L' else 0.17, 1600 if m == 'L' else 1000), t, 0)
-        if m == 'L':
-            fig = MOTIF['L'][k] if first else MOTIF['L'][k][:6] + ANSWERS['L'][(k + phrase) % 4][2:4]
-            for j, nt in enumerate(fig):
-                add(marimba(nt, 0.10 if j % 2 == 0 else 0.07), t + j * BEAT / 2, 0.25 if j % 2 else -0.15)
-                if lvl >= 1 and j % 2 == 0:
-                    add(pizz(nt - 12, 0.07), t + j * BEAT / 2, -0.35)
-            for at, nt, d in ((0, root, 0.4), (1.5, root + 12, 0.25), (2, root + 7, 0.4), (3.5, root + 12, 0.2)):
-                add(bass(nt, d * BEAT * 2, 0.20), t + at * BEAT, 0, dry=True)
-            add(kick(0.18), t, 0, dry=True)
-            add(kick(0.12), t + 2 * BEAT, 0, dry=True)
-            for j in range(8):
-                add(shaker(0.05 if j % 2 else 0.03), t + j * BEAT / 2, 0.4, dry=True)
-            if lvl >= 1:
-                add(rim(0.05), t + BEAT, -0.3, dry=True)
-                add(rim(0.05), t + 3 * BEAT, -0.3, dry=True)
-            if lvl >= 2 and b % 4 == 3:                       # the bright piano answers the motif
-                for j, nt in enumerate(ANSWERS['L'][(k + phrase) % 4]):
-                    add(piano(nt, 0.07, 1.2), t + j * BEAT, 0.15)
-            if lvl >= 3 and first:                            # high strings
-                add(pad([chord[2] + 12, chord[4] + 12], 2 * BAR, 0.05, 2600), t, 0.2)
-        else:
-            fig = MOTIF['M'][k]
-            for j in range(0, 8, 2):
-                add(marimba(fig[j], 0.08), t + j * BEAT / 2, 0.2 if j % 4 else -0.2)
-            if first:
-                add(bass(root, 2 * BAR - 0.1, 0.20), t, 0, dry=True)
-                add(kick(0.14), t, 0, dry=True)
-            add(rim(0.035), t + 2 * BEAT, -0.3, dry=True)
-            for j in range(4):
-                add(shaker(0.025), t + j * BEAT + BEAT / 2, 0.4, dry=True)
-            if first and (b // 2) % 2 == 1:                   # a glass bell, high and far
-                add(bell(ANSWERS['M'][(k + phrase) % 4][0] + 12, 0.035), t + BEAT * rng.choice([1.5, 2.5]),
-                    rng.uniform(-0.6, 0.6))
-            if lvl >= 1 and b % 4 == 3:
-                for j, nt in enumerate(ANSWERS['M'][(k + phrase) % 4]):
-                    add(piano(nt, 0.05, 1.8), t + j * BEAT, -0.15)
-    t = nb * BAR
-    if total >= END - 1:                                      # a held Dmaj9 into the channel sting
-        add(pad(CH['L'][0], 6.0, 0.13, 1600), t, 0)
-        add(bass(38, 4.0, 0.17), t, 0, dry=True)
-        for j, nt in enumerate([74, 69, 76, 78]):
-            add(marimba(nt, 0.08), t + j * BEAT / 2, 0.2)
+    add(air(total + 12), 0, -0.4, 0.05)
+    add(air(total + 12), 0, 0.4, 0.05)
+    step = 2 * BAR
+    stop = min(total, END)
+    t, i = 0.0, 0
+    while t < stop - 1:
+        s1, s2, s3, s4 = layer_gains(t + step / 2)
+        k = i % 4
+        # drones under everything
+        for g, H in ((s1, H1), (s2, H2), (s3, H3), (s4, H4)):
+            add(drone(H[k], step + 1.5), t, 0, 0.42 * g)
+        # 1 mystery: a lone lyre note or two, a faraway flute every few chords, strings arriving late
+        if s1 > 0.01:
+            for _ in range(rng.integers(1, 3)):
+                add(lyre(rng.choice(PENT), 0.09), t + rng.uniform(0.5, step - 1), rng.uniform(-0.5, 0.5), s1)
+            if i % 3 == 2:
+                add(flute(rng.choice([74, 77, 81]), step * 0.8, 0.035), t + 1.0, rng.uniform(-0.6, 0.6), s1)
+            late = float(np.clip((t - (T1 - 25)) / 15, 0, 1))
+            add(strings(S1[k], step + 1, 0.16), t, 0, s1 * late)
+        # 2 the gods: doum each bar, strings in chords, a held voice, a slow lyre arpeggio
+        if s2 > 0.01:
+            add(strings(S2[k], step + 1, 0.20), t, 0, s2)
+            for b in range(2):
+                add(drum(0.30), t + b * BAR, -0.1, s2)
+                add(drum(0.07, low=False), t + b * BAR + 2.5 * BEAT, 0.3, s2)
+            if i % 2 == 0:
+                add(voice(V2[k] + (5 if i % 4 == 0 else 0), step * 1.6, 0.05, 'a', 'u'), t + 0.4, -0.25, s2)
+                add(voice(V2[k] + 5, step * 1.4, 0.03, 'o', 'a'), t + 2.0, 0.3, s2)
+            for j, nt in enumerate([H2[k][1] + 24, H2[k][2] + 12, H2[k][1] + 36, H2[k][2] + 24]):
+                add(lyre(nt, 0.06), t + BAR + j * BEAT * 0.75, 0.4, s2)
+        # 3 civilisation: the lyre ostinato in eighths, doum-tek, fuller strings, voices on top
+        if s3 > 0.01:
+            add(strings(S3[k], step + 1, 0.24, bright=1100), t, 0, s3)
+            for b in range(2):
+                bt = t + b * BAR
+                add(drum(0.32), bt, -0.1, s3)
+                add(drum(0.08, low=False), bt + BEAT, 0.3, s3)
+                add(drum(0.18), bt + 2 * BEAT, -0.1, s3)
+                add(drum(0.08, low=False), bt + 3 * BEAT, 0.3, s3)
+                add(drum(0.05, low=False), bt + 3.5 * BEAT, 0.35, s3)
+                for j, nt in enumerate(OST3[k]):
+                    add(lyre(nt, 0.055 if j % 2 else 0.075, 1.1), bt + j * BEAT / 2, -0.35 + 0.1 * (j % 2), s3)
+            if i % 2 == 1:
+                add(voice(V3[k] + 12, step * 1.5, 0.05, 'a', 'o'), t + 0.5, 0.25, s3)
+        # 4 the open questions: thin strings, a held voice low, a rare distant doum and flute
+        if s4 > 0.01:
+            add(strings(S4[k], step + 1, 0.15, bright=700), t, 0, s4)
+            if i % 2 == 0:
+                add(drum(0.16), t + 0.2, 0.0, s4)
+                add(voice(S4[k][-1] + 12, step * 1.3, 0.035, 'u', 'o'), t + 1.5, -0.2, s4)
+            if i % 3 == 1:
+                add(flute(rng.choice([74, 76, 69]), step * 0.7, 0.03), t + 2.0, 0.5, s4)
+            add(lyre(rng.choice(PENT), 0.05), t + rng.uniform(1, step - 1), rng.uniform(-0.5, 0.5), s4)
+        t += step
+        i += 1
+    if total >= END - 1:                                   # an open D fifth held, into the channel sting
+        add(drone([38, 45, 50], 7.0), t, 0, 0.42)
+        add(strings([38, 45, 50, 57], 6.0, 0.14, bright=700), t, 0, 1.0)
+        add(lyre(62, 0.06), t + 1.0, 0.2)
 
-    m_ = int(2.2 * SR)                                        # a short bright room
-    tt = np.arange(m_) / SR
+    # space: a long, dark hall
+    m = int(4.0 * SR)
+    tt = np.arange(m) / SR
     irs = []
-    for d in (0.009, 0.014):
-        ir = lp(rng.normal(0, 1, m_) * np.exp(-tt / 0.55), 6000)
+    for d in (0.013, 0.019):
+        ir = rng.normal(0, 1, m) * np.exp(-tt / 1.4)
+        ir = lp(ir, 3500)
         ir[:int(d * SR)] = 0
         irs.append(ir / np.sqrt((ir ** 2).sum()))
-    L = 0.75 * L + 0.4 * fftconvolve(L, irs[0])[:n] + DRY[0] + 0.08 * fftconvolve(DRY[0], irs[0])[:n]
-    R = 0.75 * R + 0.4 * fftconvolve(R, irs[1])[:n] + DRY[1] + 0.08 * fftconvolve(DRY[1], irs[1])[:n]
-    sos = butter(2, [350, 2500], 'bandpass', fs=SR, output='sos')   # room for the narrator
-    L, R = L - 0.5 * sosfilt(sos, L), R - 0.5 * sosfilt(sos, R)
-    L, R = lp(L, 11000), lp(R, 11000)
-    out = np.stack([L, R], 1)[int(t_from * SR):]
-    fin = int(2 * SR)
+    L, R = 0.65 * L + 0.55 * fftconvolve(L, irs[0])[:n], 0.65 * R + 0.55 * fftconvolve(R, irs[1])[:n]
+    # room for the narrator: scoop 350-2500 Hz by about 7 dB, roll off the top
+    sos = butter(2, [350, 2500], 'bandpass', fs=SR, output='sos')
+    L, R = L - 0.55 * sosfilt(sos, L), R - 0.55 * sosfilt(sos, R)
+    L, R = lp(L, 7500), lp(R, 7500)
+    out = np.stack([L, R], 1)
+    out = out[int(t_from * SR):]
+    fin = int(4 * SR)
     out[:fin] *= np.linspace(0, 1, fin)[:, None]
     fade = int(5 * SR)
     out[-fade:] *= np.linspace(1, 0, fade)[:, None]
