@@ -157,3 +157,17 @@ Ask the user for these:
 - **real people**, such as the author's portrait.
 
 For a real person, ask the user for a photo they have rights to use. Never generate a likeness.
+
+## Direct colour prompts (board films coloured by the user, *Les Anunnaki*)
+
+Attach the approved coloured G01 to every prompt. Start every prompt with:
+```
+Use ONLY the drawing style of the attached image: hand-drawn ink sketch with bold uneven black contour lines and quick hatching strokes, coloured with flat, light, warm colours like a colouring book. No gradients, no heavy shading, no black areas, no red. No letters or numbers anywhere.
+```
+Then `Draw:` the subject with its period details, **name the colours of the main parts** (« robes in cream, ochre and pale blue; crowns gold; skin warm tan; the tablet beige clay »), and end with the empty space the motif needs (« The upper third … left completely empty and white: no sky, no stars, no sun ») and `Isolated on a plain white background.` Night scenes stay on white (« Keep the background white: no night sky, no moon, no stars »). No blood: red is the motif's.
+
+To colour an existing black-and-white drawing instead, send in the same chat:
+```
+Same drawing, same composition. Colour it with flat, light colours, like a colouring book. Keep every black outline and hatching line exactly as it is. No shading, no gradients, no black areas. Do not use red. Keep the background plain white, and keep every empty area of the picture white (do not colour the sky or the space above the figures).
+```
+Fixes are one change per message: « Same picture. Remove the wings from the dragon completely. … Change nothing else. »
