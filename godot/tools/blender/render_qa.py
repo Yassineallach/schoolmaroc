@@ -26,8 +26,8 @@ sc.cycles.use_denoising = True
 sc.render.resolution_x = RES
 sc.render.resolution_y = RES
 sc.render.film_transparent = False
-sc.view_settings.view_transform = "AgX"
-sc.view_settings.look = "AgX - Punchy"
+sc.view_settings.view_transform = "Standard"
+sc.view_settings.look = "Medium High Contrast"
 
 # soft pastel studio
 world = bpy.data.worlds.new("QAWorld")
@@ -35,7 +35,7 @@ sc.world = world
 world.use_nodes = True
 bg = world.node_tree.nodes["Background"]
 bg.inputs[0].default_value = (0.75, 0.85, 1.0, 1)
-bg.inputs[1].default_value = 0.6
+bg.inputs[1].default_value = 0.2
 
 
 def light(name, kind, loc, energy, size, color=(1, 1, 1)):
@@ -52,10 +52,10 @@ def light(name, kind, loc, energy, size, color=(1, 1, 1)):
     return ob
 
 
-light("Key", "AREA", (-2.2, -3.0, 3.2), 420, 2.5, (1.0, 0.95, 0.9))
-light("Fill", "AREA", (3.0, -2.0, 1.6), 150, 3.0, (0.85, 0.9, 1.0))
-light("Rim", "AREA", (1.6, 3.0, 2.8), 380, 2.0, (1.0, 0.85, 1.0))
-light("Rim2", "AREA", (-1.8, 2.6, 2.2), 220, 2.0, (0.8, 0.95, 1.0))
+light("Key", "AREA", (-2.2, -3.0, 3.2), 130, 2.5, (1.0, 0.95, 0.9))
+light("Fill", "AREA", (3.0, -2.0, 1.6), 45, 3.0, (0.85, 0.9, 1.0))
+light("Rim", "AREA", (1.6, 3.0, 2.8), 140, 2.0, (1.0, 0.85, 1.0))
+light("Rim2", "AREA", (-1.8, 2.6, 2.2), 80, 2.0, (0.8, 0.95, 1.0))
 
 # seamless curved backdrop (floor sweeping up into a wall) in a saturated pastel
 BG_HEX = os.environ.get("QA_BG", "8fd3ff")
@@ -111,7 +111,7 @@ VIEW_DIRS = {
 def shoot(view, name):
     d = Vector(VIEW_DIRS[view]).normalized()
     dist = DIST * (0.42 if view == "face" else 1.0)
-    target = Vector((0, 0, 1.28)) if view == "face" else TARGET
+    target = Vector((0, 0, 1.45)) if view == "face" else TARGET
     cam.location = target + d * dist
     cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
     sc.render.filepath = os.path.join(OUT, name + ".png")
