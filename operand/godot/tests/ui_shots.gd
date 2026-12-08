@@ -450,6 +450,20 @@ func _anomaly_screens() -> void:
 	ui._open_run_info()
 	await _shot("23a_run_info_cells")
 	ui._close_overlay(false)
+	# Many Relics (Inverse ones take no slot): the top row must still fit; a growing Relic's tip
+	run.modifiers = []
+	for id in ["gauss", "hilbert", "cantor", "composition", "unit", "fizz", "variance", "shard_count", "absorption"]:
+		run.modifiers.append(Reg.make("modifiers", run.entry("modifiers", id)))
+	for k in range(5, 9):
+		run.modifiers[k].state["finish"] = "inverse"
+	run.modifiers[7].state["x"] = 2.5
+	run.phase = "blind_select"
+	run.pack_open = {}
+	ui.refresh()
+	await get_tree().create_timer(0.6).timeout
+	ui._toggle_card("mod:7")
+	await _shot("24_many_relics")
+	ui._toggle_card("mod:7")
 
 
 ## Save a run mid-round, go back to the menu, and continue it through the real buttons.

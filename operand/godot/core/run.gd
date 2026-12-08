@@ -924,6 +924,7 @@ func _check_round_end() -> void:
 			if m.id == "approximation" and score * 4 >= requirement:
 				modifiers.erase(m)
 				stats["saved_by"] = "approximation"
+				lemma_events.append({"id": "", "text": "Approximation saved the run (used up)"})
 				score = requirement
 				_check_round_end()
 				last_cash_out["saved"] = true

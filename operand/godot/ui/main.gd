@@ -2143,7 +2143,7 @@ func _on_rewrite() -> void:
 	var r: Dictionary = Game.run.rewrite(sel_line)
 	if r.get("ok", false):
 		Sound.play("rewrite")
-		toast("New target: %d → %d" % [r["from"], r["to"]])
+		toast("New target: %d → %d" % [r["from"], r["to"]] + ("  ·  +$%d" % r["dollars"] if int(r.get("dollars", 0)) > 0 else ""))
 	_act(r)
 
 
@@ -2582,7 +2582,10 @@ func _shop(main: VBoxContainer, entering: bool) -> void:
 	bcol.add_child(nx)
 	var rr := K.button("Reroll\n$%d" % run.shop["reroll_cost"], K.GREEN, 30, Vector2(170, 112))
 	rr.set_meta("sfx", "")
-	rr.disabled = run.money < run.shop["reroll_cost"]   # greyed when it cannot be paid
+	var free_rr: bool = int(run.shop.get("free_rerolls", 0)) > 0   # Entropy
+	if free_rr:
+		rr.text = "Reroll\nFree"
+	rr.disabled = not free_rr and not run.can_afford(run.shop["reroll_cost"])   # greyed when it cannot be paid
 	rr.pressed.connect(func():
 		var r: Dictionary = run.reroll()
 		if r.get("ok", false):
@@ -2682,7 +2685,7 @@ func _shop_item(i: int, entering: bool) -> Control:
 		bu.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		bu.one_press = true
 		bu.set_meta("sfx", "")
-		bu.disabled = run.money < it["cost"]
+		bu.disabled = not run.can_afford(it["cost"])
 		bu.pressed.connect(func():
 			var r: Dictionary = run.buy_and_use(i)
 			if r.get("ok", false):
@@ -2742,7 +2745,7 @@ func _shop_theorem_one(t: Dictionary, which: int, entering: bool) -> Control:
 		btn = K.button("Redeem", K.GREEN, 20, Vector2(120, 50))
 		btn.one_press = true
 		btn.set_meta("sfx", "")
-		btn.disabled = run.money < t["cost"]
+		btn.disabled = not run.can_afford(t["cost"])
 		btn.pressed.connect(func():
 			var r: Dictionary = run.redeem_theorem(which)
 			if r.get("ok", false):
@@ -2784,7 +2787,7 @@ func _shop_pack(i: int, entering: bool) -> Control:
 		btn = K.button("Open", K.GREEN, 20, Vector2(120, 50))
 		btn.one_press = true
 		btn.set_meta("sfx", "")
-		btn.disabled = run.money < pk["cost"]
+		btn.disabled = not run.can_afford(pk["cost"])
 		btn.pressed.connect(func():
 			var r: Dictionary = run.open_pack(i)
 			if r.get("ok", false):

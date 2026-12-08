@@ -60,7 +60,16 @@ func on_probable_hit() -> void: pass
 ## Special cells were added to the grid by an item (Cell Packs, Anomalies, Relics). ctx: run, n.
 func on_special_added(_ctx: Dictionary) -> void: pass
 ## The effect text shown for this item; Relics whose target changes fill it in.
-func effect_text() -> String: return str(data.get("effect", ""))
+func effect_text() -> String:
+	var t := str(data.get("effect", ""))
+	# Relics that grow show where they stand.
+	if state.has("x") and float(state["x"]) != 1.0:
+		t += " (now ×%s)" % str(snappedf(float(state["x"]), 0.01))
+	elif state.has("mult") and int(state["mult"]) != 0:
+		t += " (now +%d Mult)" % int(state["mult"])
+	elif state.has("chips") and int(state["chips"]) != 0:
+		t += " (now +%d Chips)" % int(state["chips"])
+	return t
 
 
 ## A prime digit, or any digit while Pseudoprime is held (ctx["run"]["all_prime"]).
