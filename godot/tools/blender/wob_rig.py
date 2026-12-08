@@ -38,8 +38,8 @@ def bone_layout(L):
         x = L["hip_x"] * side
         bones += [
             ("thigh." + s, (x, 0.01, 0.50), (x, 0.01, 0.31), "hips"),
-            ("shin." + s, (x, 0.01, 0.31), (x, 0.01, 0.12), "thigh." + s),
-            ("foot." + s, (x, 0.01, 0.12), (x * 1.04, -0.16, 0.06), "shin." + s),
+            ("shin." + s, (x, 0.01, 0.31), (x, 0.01, 0.11), "thigh." + s),
+            ("foot." + s, (x, 0.01, 0.11), (x, -0.20, 0.04), "shin." + s),
         ]
     return bones
 
@@ -133,7 +133,7 @@ def arm_fn(L, s):
 
 
 def leg_fn(s):
-    segs = [("shin." + s, -1e9), ("thigh." + s, 0.31)]
+    segs = [("foot." + s, -1e9), ("shin." + s, 0.11), ("thigh." + s, 0.31)]
 
     def f(co):
         return chain_weights(co.z, segs)
