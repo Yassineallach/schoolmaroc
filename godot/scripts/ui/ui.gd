@@ -1,0 +1,983 @@
+class_name GameUI
+extends CanvasLayer
+## Every screen of the game, built in code: menu, shows, practice, customize, settings,
+## round intro, HUD, pause, eliminated, results, victory and rewards.
+
+var main
+var root: Control
+var screens := {}
+var current := ""
+var controls: TouchControls
+
+# HUD bits
+var hud: Control
+var status_pill: PanelContainer
+var timer_label: Label
+var round_label: Label
+var big_label: Label
+var big_tween: Tween
+var toast_box: VBoxContainer
+var spec_bar: Control
+var spec_name: Label
+var fast_btn: Button
+var fps_label: Label
+var elim_panel: Control
+var pause_btn: Button
+
+# customize
+var cust_tab := "colors"
+var cust_grid: GridContainer
+var cust_side: VBoxContainer
+var name_edit: LineEdit
+var lock_tex: Texture2D
+
+func _init(m) -> void:
+	main = m
+	layer = 10
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+func _ready() -> void:
+	root = Control.new()
+	root.theme = UIKit.build_theme()
+	UIKit.full(root)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root)
+	_build_hud()
+	for n in ["loading", "menu", "shows", "practice", "customize", "settings", "intro", "pause", "results", "victory", "rewards", "confirm"]:
+		var c: Control = call("_build_" + n)
+		c.name = n
+		c.visible = false
+		root.add_child(c)
+		screens[n] = c
+	fps_label = UIKit.label("", 18, Color.WHITE)
+	fps_label.position = Vector2(12, 4)
+	fps_label.add_theme_color_override("font_outline_color", UIKit.INK)
+	fps_label.add_theme_constant_override("outline_size", 6)
+	root.add_child(fps_label)
+	G.settings_changed.connect(_on_settings)
+	_on_settings()
+
+func _on_settings() -> void:
+	fps_label.visible = bool(G.setting("show_fps"))
+
+# ------------------------------------------------------------------ screen switching
+
+func show_screen(n: String) -> void:
+	for k in screens:
+		screens[k].visible = k == n
+	current = n
+	if n != "":
+		var s: Control = screens[n]
+		s.modulate.a = 0.0
+		s.create_tween().tween_property(s, "modulate:a", 1.0, 0.18)
+		if s.has_meta("on_show"):
+			s.get_meta("on_show").call()
+
+func set_hud(on: bool) -> void:
+	hud.visible = on
+	controls.enabled = on
+	controls.reset()
+	controls.queue_redraw()
+
+func _screen(dim := true) -> Control:
+	var c := Control.new()
+	UIKit.full(c)
+	c.mouse_filter = Control.MOUSE_FILTER_STOP if dim else Control.MOUSE_FILTER_IGNORE
+	if dim:
+		var bg := ColorRect.new()
+		bg.color = Color(0.16, 0.08, 0.35, 0.55)
+		UIKit.full(bg)
+		c.add_child(bg)
+	return c
+
+func _back_btn(cb: Callable) -> Button:
+	var b := UIKit.button("<  BACK", cb, Color.WHITE, 24, Vector2(170, 60))
+	b.position = Vector2(24, 20)
+	return b
+
+# ------------------------------------------------------------------ loading
+
+func _build_loading() -> Control:
+	var c := Control.new()
+	UIKit.full(c)
+	var bg := TextureRect.new()
+	bg.texture = UIKit.gradient_tex(Color("7b5cff"), Color("ff7ab8"))
+	bg.stretch_mode = TextureRect.STRETCH_SCALE
+	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	UIKit.full(bg)
+	c.add_child(bg)
+	var v := UIKit.vbox(18)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	var t := UIKit.title("WOBBLE RUSH", 96, UIKit.YELLOW)
+	v.add_child(t)
+	var sub := UIKit.label("A party of 32 wobbly racers", 28, Color.WHITE, UIKit.body_font, HORIZONTAL_ALIGNMENT_CENTER)
+	v.add_child(sub)
+	var bar := ProgressBar.new()
+	bar.name = "Bar"
+	bar.custom_minimum_size = Vector2(520, 34)
+	bar.show_percentage = false
+	bar.add_theme_stylebox_override("background", UIKit.box(Color(1, 1, 1, 0.35), 17, 4, UIKit.INK, 0, 0))
+	bar.add_theme_stylebox_override("fill", UIKit.box(UIKit.YELLOW, 17, 4, UIKit.INK, 0, 0))
+	v.add_child(UIKit.spacer(20))
+	v.add_child(bar)
+	var tip := UIKit.label("", 24, Color.WHITE, UIKit.medium_font, HORIZONTAL_ALIGNMENT_CENTER)
+	tip.name = "Tip"
+	v.add_child(tip)
+	var cc := UIKit.center(v)
+	c.add_child(cc)
+	c.set_meta("bar", bar)
+	c.set_meta("tip", tip)
+	return c
+
+func set_loading(p: float, text: String) -> void:
+	var s: Control = screens.loading
+	s.get_meta("bar").value = p * 100.0
+	s.get_meta("tip").text = text
+
+# ------------------------------------------------------------------ menu
+
+func _build_menu() -> Control:
+	var c := _screen(false)
+	# title, top left
+	var t := UIKit.title("WOBBLE\nRUSH", 92, UIKit.YELLOW)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	t.position = Vector2(48, 26)
+	t.rotation = -0.04
+	c.add_child(t)
+	# profile card, bottom left
+	var card := UIKit.panel(Color.WHITE, 26, 5, 18)
+	card.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	card.position = Vector2(36, -150)
+	card.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	card.anchor_top = 1.0
+	card.anchor_bottom = 1.0
+	card.offset_top = -170
+	card.offset_bottom = -30
+	card.offset_left = 36
+	card.offset_right = 420
+	var cv := UIKit.vbox(6)
+	var name_l := UIKit.label("", 30, UIKit.INK, UIKit.title_font)
+	var lvl := UIKit.label("", 22, UIKit.PURPLE)
+	var bar := ProgressBar.new()
+	bar.custom_minimum_size = Vector2(320, 22)
+	bar.show_percentage = false
+	bar.add_theme_stylebox_override("background", UIKit.box(UIKit.SOFT, 11, 3, UIKit.INK, 0, 0))
+	bar.add_theme_stylebox_override("fill", UIKit.box(UIKit.PINK, 11, 3, UIKit.INK, 0, 0))
+	var wins := UIKit.label("", 22, UIKit.INK)
+	cv.add_child(name_l)
+	cv.add_child(lvl)
+	cv.add_child(bar)
+	cv.add_child(wins)
+	card.add_child(cv)
+	c.add_child(card)
+	# buttons, right side
+	var v := UIKit.vbox(16)
+	v.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	v.anchor_left = 1.0
+	v.anchor_right = 1.0
+	v.anchor_top = 0.5
+	v.anchor_bottom = 0.5
+	v.offset_left = -400
+	v.offset_right = -44
+	v.offset_top = -210
+	v.offset_bottom = 210
+	v.add_child(UIKit.button("PLAY", func() -> void: show_screen("shows"), UIKit.YELLOW, 46, Vector2(340, 110)))
+	v.add_child(UIKit.button("PRACTICE", func() -> void: show_screen("practice"), UIKit.SKY, 28, Vector2(340, 72)))
+	v.add_child(UIKit.button("CUSTOMIZE", func() -> void: main.open_customize(), UIKit.PINK, 28, Vector2(340, 72)))
+	v.add_child(UIKit.button("SETTINGS", func() -> void: open_settings("menu"), Color.WHITE, 28, Vector2(340, 72)))
+	c.add_child(v)
+	c.set_meta("on_show", func() -> void:
+		var p: Dictionary = G.data.progress
+		name_l.text = G.data.name
+		lvl.text = "Level %d  ·  %d / %d XP" % [p.level, p.xp, G.xp_for_level(p.level)]
+		bar.max_value = G.xp_for_level(p.level)
+		bar.value = p.xp
+		wins.text = "%d crowns   ·   %d shows played" % [p.wins, p.shows]
+		UIKit.pop_in(v))
+	return c
+
+# ------------------------------------------------------------------ show select
+
+func _build_shows() -> Control:
+	var c := _screen()
+	c.add_child(_back_btn(func() -> void: show_screen("menu")))
+	var v := UIKit.vbox(22)
+	v.add_child(UIKit.title("CHOOSE A SHOW", 60))
+	var h := UIKit.hbox(28)
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_child(_show_card("CLASSIC SHOW", "32 players · 3 rounds + final\n32 > 20 > 12 > 6 > 1", UIKit.YELLOW, "classic"))
+	h.add_child(_show_card("QUICK SHOW", "32 players · 2 rounds + final\n32 > 16 > 6 > 1", UIKit.SKY, "quick"))
+	v.add_child(h)
+	var note := UIKit.label("", 22, Color.WHITE, UIKit.medium_font, HORIZONTAL_ALIGNMENT_CENTER)
+	v.add_child(note)
+	c.add_child(UIKit.center(v))
+	c.set_meta("on_show", func() -> void:
+		note.text = "Bots: %s   ·   Qualifying: %s   (change in Settings)" % [str(G.setting("difficulty")).capitalize(), str(G.setting("qualify")).capitalize()])
+	return c
+
+func _show_card(title: String, desc: String, col: Color, kind: String) -> Control:
+	var p := UIKit.panel(Color.WHITE, 30, 5, 26)
+	p.custom_minimum_size = Vector2(400, 300)
+	var v := UIKit.vbox(14)
+	var head := UIKit.pill(title, col, UIKit.INK if col.get_luminance() > 0.5 else Color.WHITE, 30)
+	v.add_child(head)
+	var targets: Array = G.QUALIFY[kind].get(G.setting("qualify"), G.QUALIFY[kind].normal)
+	var d := UIKit.label(desc, 24, UIKit.INK, UIKit.medium_font, HORIZONTAL_ALIGNMENT_CENTER)
+	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	d.custom_minimum_size = Vector2(340, 0)
+	v.add_child(d)
+	v.add_child(UIKit.spacer(8))
+	var b := UIKit.button("START", func() -> void: main.start_show(kind), UIKit.GREEN, 32, Vector2(0, 80))
+	v.add_child(b)
+	p.add_child(v)
+	var refresh := func() -> void:
+		var tg: Array = G.QUALIFY[kind].get(G.setting("qualify"), G.QUALIFY[kind].normal)
+		var s := "32"
+		for x in tg:
+			s += " > %d" % x
+		d.text = "32 players · %d rounds + final\n%s > 1" % [tg.size(), s]
+	refresh.call()
+	G.settings_changed.connect(refresh)
+	return p
+
+# ------------------------------------------------------------------ practice
+
+func _build_practice() -> Control:
+	var c := _screen()
+	c.add_child(_back_btn(func() -> void: show_screen("menu")))
+	var v := UIKit.vbox(18)
+	v.add_child(UIKit.title("PRACTICE A ROUND", 56))
+	var sc := ScrollContainer.new()
+	sc.custom_minimum_size = Vector2(1100, 470)
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 18)
+	grid.add_theme_constant_override("v_separation", 18)
+	for id in Courses.all():
+		grid.add_child(_course_card(id))
+	sc.add_child(grid)
+	v.add_child(sc)
+	c.add_child(UIKit.center(v))
+	return c
+
+func _course_card(id: String) -> Control:
+	var info := Courses.info(id)
+	var col: Color = {"race": UIKit.SKY, "survival": UIKit.PINK, "final": UIKit.YELLOW}[info.type]
+	var p := UIKit.panel(Color.WHITE, 24, 5, 18)
+	p.custom_minimum_size = Vector2(350, 220)
+	var v := UIKit.vbox(8)
+	var h := UIKit.hbox(8)
+	h.add_child(UIKit.expand(UIKit.label(info.name, 28, UIKit.INK, UIKit.title_font)))
+	h.add_child(UIKit.pill(info.type.to_upper(), col, UIKit.INK, 16))
+	v.add_child(h)
+	var d := UIKit.label(info.desc, 19, Color(UIKit.INK, 0.85), UIKit.medium_font)
+	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	d.custom_minimum_size = Vector2(310, 70)
+	v.add_child(d)
+	v.add_child(UIKit.button("PLAY", func() -> void: main.start_practice(id), col, 24, Vector2(0, 56)))
+	p.add_child(v)
+	return p
+
+# ------------------------------------------------------------------ customize
+
+func _build_customize() -> Control:
+	var c := _screen(false)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lock_tex = UIKit._circle_tex(28, Color("bfb8d9"), UIKit.INK)
+	c.add_child(_back_btn(func() -> void:
+		G.write_save()
+		main.close_customize()))
+	var p := UIKit.panel(Color(1, 1, 1, 0.96), 30, 5, 20)
+	p.anchor_left = 1.0
+	p.anchor_right = 1.0
+	p.anchor_top = 0.0
+	p.anchor_bottom = 1.0
+	p.offset_left = -660
+	p.offset_right = -24
+	p.offset_top = 20
+	p.offset_bottom = -20
+	var v := UIKit.vbox(10)
+	var top := UIKit.hbox(10)
+	name_edit = LineEdit.new()
+	name_edit.max_length = 14
+	name_edit.placeholder_text = "Your name"
+	name_edit.custom_minimum_size = Vector2(300, 56)
+	name_edit.text_changed.connect(func(t: String) -> void:
+		G.data.name = t.strip_edges() if t.strip_edges() != "" else "You")
+	top.add_child(UIKit.expand(name_edit))
+	top.add_child(UIKit.button("RANDOM", func() -> void:
+		_randomize_look()
+		Sfx.play("pop"), UIKit.SKY, 22, Vector2(170, 56)))
+	v.add_child(top)
+	var tabs := UIKit.hbox(6)
+	for t in [["colors", "Colors"], ["patterns", "Patterns"], ["hats", "Hats"], ["extras", "Extras"], ["eyes", "Eyes"]]:
+		var tid: String = t[0]
+		var b := UIKit.button(t[1], func() -> void:
+			cust_tab = tid
+			_fill_customize(), Color.WHITE, 20, Vector2(0, 50))
+		b.name = "tab_" + tid
+		b.toggle_mode = false
+		tabs.add_child(UIKit.expand(b))
+	v.add_child(tabs)
+	cust_side = UIKit.vbox(6)
+	v.add_child(cust_side)
+	var sc := ScrollContainer.new()
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	cust_grid = GridContainer.new()
+	cust_grid.columns = 4
+	cust_grid.add_theme_constant_override("h_separation", 10)
+	cust_grid.add_theme_constant_override("v_separation", 10)
+	sc.add_child(cust_grid)
+	v.add_child(sc)
+	p.add_child(v)
+	c.add_child(p)
+	c.set_meta("tabs", tabs)
+	c.set_meta("on_show", func() -> void:
+		name_edit.text = G.data.name
+		_fill_customize())
+	return c
+
+var cust_slot := "upper"
+
+func _fill_customize() -> void:
+	for ch in cust_grid.get_children():
+		ch.queue_free()
+	for ch in cust_side.get_children():
+		ch.queue_free()
+	var tabs: Control = screens.customize.get_meta("tabs")
+	for b in tabs.get_children():
+		var on: bool = b.name == "tab_" + cust_tab
+		b.add_theme_stylebox_override("normal", UIKit.box(UIKit.YELLOW if on else Color.WHITE, 20, 4, UIKit.INK, 3 if not on else 1, 10))
+	var items: Array
+	var slot: String
+	match cust_tab:
+		"colors":
+			if cust_slot not in ["upper", "lower"]:
+				cust_slot = "upper"
+			_slot_switch([["upper", "Top"], ["lower", "Bottom"]])
+			items = G.COLOR_ITEMS
+			slot = cust_slot
+		"patterns":
+			if cust_slot not in ["pattern", "lower_pattern", "pattern_color"]:
+				cust_slot = "pattern"
+			_slot_switch([["pattern", "Top pattern"], ["lower_pattern", "Bottom"], ["pattern_color", "Pattern color"]])
+			items = G.COLOR_ITEMS if cust_slot == "pattern_color" else G.PATTERNS
+			slot = cust_slot
+		"hats":
+			items = G.HATS
+			slot = "hat"
+		"extras":
+			items = G.ACCESSORIES
+			slot = "accessory"
+		"eyes":
+			items = G.EYES
+			slot = "eyes"
+	cust_grid.columns = 5 if items == G.COLOR_ITEMS else 4
+	for it in items:
+		cust_grid.add_child(_item_tile(it, slot, items == G.COLOR_ITEMS))
+
+func _slot_switch(slots: Array) -> void:
+	var h := UIKit.hbox(6)
+	for s in slots:
+		var sid: String = s[0]
+		var on := cust_slot == sid
+		var b := UIKit.button(s[1], func() -> void:
+			cust_slot = sid
+			_fill_customize(), UIKit.PINK if on else UIKit.SOFT, 18, Vector2(0, 42))
+		h.add_child(UIKit.expand(b))
+	cust_side.add_child(h)
+
+func _item_tile(it: Dictionary, slot: String, is_color: bool) -> Control:
+	var unlocked := G.is_unlocked(it)
+	var selected: bool = G.data.look.get(slot, "") == it.id
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(108, 108) if is_color else Vector2(140, 96)
+	var bg := Color.WHITE
+	if is_color:
+		bg = G.color(it.id)
+	b.add_theme_stylebox_override("normal", UIKit.box(bg, 20, 6 if selected else 3, UIKit.PINK if selected else UIKit.INK, 3, 6))
+	b.add_theme_stylebox_override("hover", UIKit.box(bg.lightened(0.1), 20, 6 if selected else 3, UIKit.PINK if selected else UIKit.INK, 3, 6))
+	b.add_theme_stylebox_override("pressed", UIKit.box(bg.darkened(0.1), 20, 6, UIKit.PINK, 1, 6))
+	b.add_theme_font_override("font", UIKit.body_font)
+	b.add_theme_font_size_override("font_size", 17 if not is_color else 15)
+	var fc := UIKit.INK if bg.get_luminance() > 0.45 else Color.WHITE
+	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		b.add_theme_color_override(k, fc)
+	b.text = it.name
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.clip_text = false
+	if not unlocked:
+		b.modulate = Color(1, 1, 1, 0.55)
+		b.text = "LOCKED " + G.unlock_text(it) + "\n" + it.name
+		b.tooltip_text = "Unlocks at " + G.unlock_text(it)
+	b.pressed.connect(func() -> void:
+		if not unlocked:
+			toast("Unlocks at %s" % G.unlock_text(it))
+			Sfx.play("click", null, 0.4)
+			return
+		G.data.look[slot] = it.id
+		Sfx.play("pop", null, 0.7)
+		main.preview_look()
+		_fill_customize())
+	return b
+
+func _randomize_look() -> void:
+	for slot_items in [["upper", G.COLOR_ITEMS], ["lower", G.COLOR_ITEMS], ["pattern", G.PATTERNS], ["lower_pattern", G.PATTERNS], ["pattern_color", G.COLOR_ITEMS], ["hat", G.HATS], ["accessory", G.ACCESSORIES], ["eyes", G.EYES]]:
+		var ok: Array = slot_items[1].filter(func(it): return G.is_unlocked(it))
+		G.data.look[slot_items[0]] = ok.pick_random().id
+	main.preview_look()
+	_fill_customize()
+
+# ------------------------------------------------------------------ settings
+
+var settings_return := "menu"
+
+func open_settings(from: String) -> void:
+	settings_return = from
+	show_screen("settings")
+
+func _build_settings() -> Control:
+	var c := _screen()
+	var p := UIKit.panel(Color.WHITE, 30, 5, 26)
+	p.custom_minimum_size = Vector2(980, 0)
+	var v := UIKit.vbox(10)
+	var head := UIKit.hbox()
+	head.add_child(UIKit.expand(UIKit.label("SETTINGS", 44, UIKit.PURPLE, UIKit.title_font)))
+	head.add_child(UIKit.button("DONE", func() -> void:
+		G.write_save()
+		if settings_return == "pause":
+			show_screen("pause")
+		else:
+			show_screen(settings_return), UIKit.GREEN, 26, Vector2(160, 60)))
+	v.add_child(head)
+	var cols := UIKit.hbox(40)
+	var a := UIKit.vbox(10)
+	var b := UIKit.vbox(10)
+	a.add_child(_slider("Music volume", "music", 0, 1))
+	a.add_child(_slider("Sound effects", "sfx", 0, 1))
+	a.add_child(_slider("Camera sensitivity", "sensitivity", 0.3, 2.5))
+	a.add_child(_slider("Touch controls size", "control_size", 0.7, 1.4))
+	a.add_child(_toggle("Auto-center camera", "auto_cam"))
+	a.add_child(_toggle("Left-handed controls", "left_handed"))
+	b.add_child(_choice("Graphics", "quality", [["auto", "Auto"], ["low", "Low"], ["medium", "Medium"], ["high", "High"]]))
+	b.add_child(_choice("Bot skill", "difficulty", [["easy", "Easy"], ["normal", "Normal"], ["hard", "Hard"]]))
+	b.add_child(_choice("Qualifying spots", "qualify", [["generous", "Generous"], ["normal", "Normal"], ["tight", "Tight"]]))
+	b.add_child(_toggle("Show FPS", "show_fps"))
+	b.add_child(UIKit.spacer(6))
+	var rst := UIKit.button("RESET PROGRESS", func() -> void:
+		confirm("Reset all progress?", "Levels, crowns and unlocked items will be lost.", func() -> void:
+			G.reset_progress()
+			main.preview_look()
+			toast("Progress reset")
+			show_screen("settings")), UIKit.RED, 20, Vector2(0, 54))
+	rst.name = "Reset"
+	b.add_child(rst)
+	cols.add_child(UIKit.expand(a))
+	cols.add_child(UIKit.expand(b))
+	v.add_child(cols)
+	var keys := UIKit.label("Keyboard: WASD / arrows move · Space jump · Shift dive · E grab · drag to look · Esc pause", 18, Color(UIKit.INK, 0.6), UIKit.medium_font, HORIZONTAL_ALIGNMENT_CENTER)
+	v.add_child(keys)
+	p.add_child(v)
+	c.add_child(UIKit.center(p))
+	c.set_meta("on_show", func() -> void:
+		rst.visible = settings_return == "menu")
+	return c
+
+func _slider(text: String, key: String, lo: float, hi: float) -> Control:
+	var v := UIKit.vbox(2)
+	var l := UIKit.label(text, 22)
+	v.add_child(l)
+	var s := HSlider.new()
+	s.min_value = lo
+	s.max_value = hi
+	s.step = 0.01
+	s.custom_minimum_size = Vector2(380, 36)
+	s.value = float(G.setting(key))
+	s.value_changed.connect(func(x: float) -> void:
+		G.data.settings[key] = x
+		G.settings_changed.emit())
+	s.drag_ended.connect(func(_c: bool) -> void:
+		G.write_save()
+		if key == "sfx":
+			Sfx.play("ding"))
+	v.add_child(s)
+	return v
+
+func _toggle(text: String, key: String) -> Control:
+	var h := UIKit.hbox()
+	h.add_child(UIKit.expand(UIKit.label(text, 22)))
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(110, 48)
+	b.add_theme_font_size_override("font_size", 20)
+	var refresh := func() -> void:
+		var on := bool(G.setting(key))
+		b.text = "ON" if on else "OFF"
+		b.add_theme_stylebox_override("normal", UIKit.box(UIKit.GREEN if on else UIKit.SOFT, 24, 4, UIKit.INK, 3, 10))
+		b.add_theme_stylebox_override("hover", UIKit.box(UIKit.GREEN.lightened(0.1) if on else Color.WHITE, 24, 4, UIKit.INK, 3, 10))
+	refresh.call()
+	b.pressed.connect(func() -> void:
+		G.set_setting(key, not bool(G.setting(key)))
+		Sfx.play("click", null, 0.6)
+		refresh.call())
+	h.add_child(b)
+	return h
+
+func _choice(text: String, key: String, opts: Array) -> Control:
+	var v := UIKit.vbox(4)
+	v.add_child(UIKit.label(text, 22))
+	var h := UIKit.hbox(6)
+	var btns := []
+	var refresh := func() -> void:
+		for i in opts.size():
+			var on: bool = G.setting(key) == opts[i][0]
+			btns[i].add_theme_stylebox_override("normal", UIKit.box(UIKit.PINK if on else UIKit.SOFT, 18, 3, UIKit.INK, 2, 8))
+			btns[i].add_theme_stylebox_override("hover", UIKit.box(UIKit.PINK.lightened(0.15) if on else Color.WHITE, 18, 3, UIKit.INK, 2, 8))
+	for o in opts:
+		var val: String = o[0]
+		var b := Button.new()
+		b.text = o[1]
+		b.custom_minimum_size = Vector2(0, 46)
+		b.add_theme_font_size_override("font_size", 19)
+		b.pressed.connect(func() -> void:
+			G.set_setting(key, val)
+			Sfx.play("click", null, 0.6)
+			refresh.call())
+		btns.append(b)
+		h.add_child(UIKit.expand(b))
+	refresh.call()
+	v.add_child(h)
+	return v
+
+# ------------------------------------------------------------------ confirm dialog
+
+var confirm_cb: Callable
+
+func _build_confirm() -> Control:
+	var c := _screen()
+	var p := UIKit.panel(Color.WHITE, 30, 5, 30)
+	p.custom_minimum_size = Vector2(620, 0)
+	var v := UIKit.vbox(16)
+	var t := UIKit.label("", 34, UIKit.PURPLE, UIKit.title_font, HORIZONTAL_ALIGNMENT_CENTER)
+	var d := UIKit.label("", 22, UIKit.INK, UIKit.medium_font, HORIZONTAL_ALIGNMENT_CENTER)
+	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(t)
+	v.add_child(d)
+	var h := UIKit.hbox(16)
+	h.add_child(UIKit.expand(UIKit.button("CANCEL", func() -> void: show_screen(c.get_meta("back")), Color.WHITE, 26)))
+	h.add_child(UIKit.expand(UIKit.button("YES", func() -> void: confirm_cb.call(), UIKit.RED, 26)))
+	v.add_child(h)
+	p.add_child(v)
+	c.add_child(UIKit.center(p))
+	c.set_meta("t", t)
+	c.set_meta("d", d)
+	return c
+
+func confirm(title: String, desc: String, cb: Callable) -> void:
+	var c: Control = screens.confirm
+	c.set_meta("back", current)
+	c.get_meta("t").text = title
+	c.get_meta("d").text = desc
+	confirm_cb = cb
+	show_screen("confirm")
+
+# ------------------------------------------------------------------ round intro
+
+func _build_intro() -> Control:
+	var c := _screen(false)
+	var p := UIKit.panel(Color(1, 1, 1, 0.95), 34, 5, 28)
+	p.anchor_left = 0.5
+	p.anchor_right = 0.5
+	p.anchor_top = 1.0
+	p.anchor_bottom = 1.0
+	p.offset_left = -430
+	p.offset_right = 430
+	p.offset_top = -300
+	p.offset_bottom = -40
+	var v := UIKit.vbox(8)
+	var top := UIKit.hbox(10)
+	var round_l := UIKit.pill("ROUND 1", UIKit.PURPLE, Color.WHITE, 22)
+	var type_l := UIKit.pill("RACE", UIKit.SKY, UIKit.INK, 22)
+	top.add_child(round_l)
+	top.add_child(type_l)
+	top.add_child(UIKit.expand(UIKit.spacer()))
+	var goal := UIKit.pill("", UIKit.YELLOW, UIKit.INK, 22)
+	top.add_child(goal)
+	v.add_child(top)
+	var name_l := UIKit.label("", 52, UIKit.INK, UIKit.title_font)
+	v.add_child(name_l)
+	var desc := UIKit.label("", 23, UIKit.INK, UIKit.medium_font)
+	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(desc)
+	var tip := UIKit.label("", 21, UIKit.PURPLE, UIKit.body_font)
+	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(tip)
+	p.add_child(v)
+	c.add_child(p)
+	c.set_meta("parts", {"round": round_l, "type": type_l, "goal": goal, "name": name_l, "desc": desc, "tip": tip, "panel": p})
+	return c
+
+func show_intro(rnd: Round, idx: int, total: int, practice: bool) -> void:
+	var parts: Dictionary = screens.intro.get_meta("parts")
+	var info := Courses.info(rnd.course.id)
+	parts.round.get_node("L").text = "PRACTICE" if practice else ("FINAL" if rnd.is_final else "ROUND %d / %d" % [idx + 1, total])
+	var col: Color = {"race": UIKit.SKY, "survival": UIKit.PINK, "final": UIKit.YELLOW}[info.type]
+	var t: String = info.type.to_upper() if info.type != "final" else "FINAL · " + str(info.get("mode", "race")).to_upper()
+	parts.type.get_node("L").text = t
+	parts.type.add_theme_stylebox_override("panel", UIKit.box(col, 40, 3, UIKit.INK, 4, 18))
+	var n := rnd.contestants.size()
+	var g := ""
+	if rnd.is_final:
+		g = "ONE WINNER"
+	elif rnd.mode == "race":
+		g = "TOP %d QUALIFY" % rnd.target
+	else:
+		g = "SURVIVE · %d OF %d" % [rnd.target, n]
+	parts.goal.get_node("L").text = g
+	parts.name.text = info.name
+	parts.desc.text = info.desc
+	parts.tip.text = "TIP: " + info.tip
+	show_screen("intro")
+	var p: Control = parts.panel
+	p.position.y += 340
+	p.create_tween().tween_property(p, "position:y", p.position.y - 340, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+# ------------------------------------------------------------------ HUD
+
+func _build_hud() -> void:
+	hud = Control.new()
+	UIKit.full(hud)
+	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.theme = UIKit.build_theme()
+	root.add_child(hud)
+	controls = TouchControls.new()
+	controls.camera_drag.connect(func(d: Vector2) -> void: main.cam.rotate_by(d.x, d.y))
+	hud.add_child(controls)
+	# top centre status
+	var top := UIKit.hbox(12)
+	top.anchor_left = 0.5
+	top.anchor_right = 0.5
+	top.offset_left = -300
+	top.offset_right = 300
+	top.offset_top = 14
+	top.alignment = BoxContainer.ALIGNMENT_CENTER
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	status_pill = UIKit.pill("", UIKit.PURPLE, Color.WHITE, 28)
+	top.add_child(status_pill)
+	var tp := UIKit.pill("", Color.WHITE, UIKit.INK, 28)
+	timer_label = tp.get_node("L")
+	top.add_child(tp)
+	hud.add_child(top)
+	round_label = UIKit.label("", 20, Color.WHITE, UIKit.body_font, HORIZONTAL_ALIGNMENT_CENTER)
+	round_label.add_theme_color_override("font_outline_color", UIKit.INK)
+	round_label.add_theme_constant_override("outline_size", 6)
+	round_label.anchor_left = 0.5
+	round_label.anchor_right = 0.5
+	round_label.offset_left = -300
+	round_label.offset_right = 300
+	round_label.offset_top = 78
+	hud.add_child(round_label)
+	# pause button
+	pause_btn = UIKit.button("II", func() -> void: main.pause(), Color.WHITE, 28, Vector2(70, 64))
+	pause_btn.position = Vector2(20, 16)
+	hud.add_child(pause_btn)
+	# big centre message
+	big_label = UIKit.title("", 120, UIKit.YELLOW, UIKit.INK, 22)
+	UIKit.full(big_label)
+	big_label.offset_bottom = -120
+	big_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	big_label.visible = false
+	hud.add_child(big_label)
+	# toasts
+	toast_box = UIKit.vbox(8)
+	toast_box.anchor_left = 0.5
+	toast_box.anchor_right = 0.5
+	toast_box.anchor_top = 0.0
+	toast_box.offset_left = -360
+	toast_box.offset_right = 360
+	toast_box.offset_top = 120
+	toast_box.alignment = BoxContainer.ALIGNMENT_BEGIN
+	toast_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(toast_box)
+	# spectate bar
+	spec_bar = UIKit.hbox(10)
+	spec_bar.anchor_left = 0.5
+	spec_bar.anchor_right = 0.5
+	spec_bar.anchor_top = 1.0
+	spec_bar.anchor_bottom = 1.0
+	spec_bar.offset_left = -390
+	spec_bar.offset_right = 390
+	spec_bar.offset_top = -100
+	spec_bar.offset_bottom = -24
+	spec_bar.alignment = BoxContainer.ALIGNMENT_CENTER
+	spec_bar.add_child(UIKit.button("<", func() -> void: main.spec_cycle(-1), Color.WHITE, 30, Vector2(80, 70)))
+	var np := UIKit.pill("", UIKit.PURPLE, Color.WHITE, 26)
+	np.custom_minimum_size = Vector2(280, 0)
+	spec_name = np.get_node("L")
+	spec_bar.add_child(np)
+	spec_bar.add_child(UIKit.button(">", func() -> void: main.spec_cycle(1), Color.WHITE, 30, Vector2(80, 70)))
+	fast_btn = UIKit.button(">>", func() -> void: main.toggle_fast(), UIKit.SKY, 26, Vector2(90, 70))
+	spec_bar.add_child(fast_btn)
+	spec_bar.add_child(UIKit.button("LEAVE", func() -> void: main.leave_show(), UIKit.RED, 24, Vector2(130, 70)))
+	spec_bar.visible = false
+	hud.add_child(spec_bar)
+	# eliminated panel
+	elim_panel = UIKit.panel(Color.WHITE, 30, 5, 26)
+	var ev := UIKit.vbox(14)
+	ev.add_child(UIKit.label("You were eliminated", 38, UIKit.RED, UIKit.title_font, HORIZONTAL_ALIGNMENT_CENTER))
+	ev.add_child(UIKit.label("Watch the rest of the round or head back to the menu.", 22, UIKit.INK, UIKit.medium_font, HORIZONTAL_ALIGNMENT_CENTER))
+	var eh := UIKit.hbox(16)
+	eh.add_child(UIKit.expand(UIKit.button("SPECTATE", func() -> void: main.spectate_on(), UIKit.SKY, 26)))
+	eh.add_child(UIKit.expand(UIKit.button("LEAVE SHOW", func() -> void: main.leave_show(), UIKit.RED, 26)))
+	ev.add_child(eh)
+	elim_panel.add_child(ev)
+	var ec := UIKit.center(elim_panel)
+	ec.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ec.name = "Elim"
+	ec.visible = false
+	hud.add_child(ec)
+	hud.visible = false
+
+func show_eliminated(on: bool) -> void:
+	var ec := hud.get_node("Elim")
+	ec.visible = on
+	if on:
+		UIKit.pop_in(elim_panel)
+
+func set_spectate(on: bool, name_text := "") -> void:
+	spec_bar.visible = on
+	if name_text != "":
+		spec_name.text = name_text
+	controls.enabled = not on and hud.visible
+	controls.queue_redraw()
+
+func set_fast(on: bool) -> void:
+	fast_btn.add_theme_stylebox_override("normal", UIKit.box(UIKit.YELLOW if on else UIKit.SKY, 26, 4, UIKit.INK, 6, 22))
+
+func update_hud(rnd: Round, idx: int, total: int, practice: bool) -> void:
+	var s := rnd.hud_status()
+	var l: Label = status_pill.get_node("L")
+	if s.kind == "race":
+		l.text = "QUALIFIED  %d / %d" % [s.qualified, s.target] if not rnd.is_final else "FIRST TO THE TOP WINS"
+	else:
+		l.text = "ALIVE  %d" % s.alive + ("" if rnd.is_final else "  ·  NEED %d" % s.target)
+	var tl: float = s.time_left
+	timer_label.text = "%d:%02d" % [int(tl) / 60, int(tl) % 60]
+	timer_label.add_theme_color_override("font_color", UIKit.RED if tl < 10 else UIKit.INK)
+	round_label.text = "PRACTICE · " + Courses.info(rnd.course.id).name if practice else ("FINAL · " if rnd.is_final else "ROUND %d / %d · " % [idx + 1, total]) + Courses.info(rnd.course.id).name
+
+func big(text: String, color := UIKit.YELLOW, dur := 1.0, size := 120) -> void:
+	big_label.text = text
+	big_label.add_theme_color_override("font_color", color)
+	big_label.add_theme_font_size_override("font_size", size)
+	big_label.visible = true
+	big_label.pivot_offset = big_label.size / 2
+	if big_tween:
+		big_tween.kill()
+	big_label.scale = Vector2(0.3, 0.3)
+	big_label.modulate.a = 1.0
+	big_tween = create_tween()
+	big_tween.tween_property(big_label, "scale", Vector2.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	big_tween.tween_interval(dur)
+	big_tween.tween_property(big_label, "modulate:a", 0.0, 0.25)
+	big_tween.tween_callback(func() -> void: big_label.visible = false)
+
+func toast(text: String, dur := 2.4) -> void:
+	var p := UIKit.pill(text, UIKit.INK, Color.WHITE, 20)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var cc := CenterContainer.new()
+	cc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cc.add_child(p)
+	toast_box.add_child(cc)
+	cc.modulate.a = 0.0
+	var tw := cc.create_tween()
+	tw.tween_property(cc, "modulate:a", 1.0, 0.2)
+	tw.tween_interval(dur)
+	tw.tween_property(cc, "modulate:a", 0.0, 0.3)
+	tw.tween_callback(cc.queue_free)
+
+func set_fps(f: int) -> void:
+	fps_label.text = "%d FPS" % f
+
+# ------------------------------------------------------------------ pause
+
+func _build_pause() -> Control:
+	var c := _screen()
+	var v := UIKit.vbox(16)
+	v.add_child(UIKit.title("PAUSED", 80))
+	v.add_child(UIKit.button("RESUME", func() -> void: main.resume(), UIKit.GREEN, 32, Vector2(380, 84)))
+	v.add_child(UIKit.button("SETTINGS", func() -> void: open_settings("pause"), Color.WHITE, 26, Vector2(380, 70)))
+	v.add_child(UIKit.button("QUIT SHOW", func() -> void:
+		confirm("Quit this show?", "You will get XP for the rounds you completed.", func() -> void: main.quit_show()), UIKit.RED, 26, Vector2(380, 70)))
+	c.add_child(UIKit.center(v))
+	return c
+
+# ------------------------------------------------------------------ results
+
+func _build_results() -> Control:
+	var c := _screen()
+	var p := UIKit.panel(Color.WHITE, 30, 5, 26)
+	p.custom_minimum_size = Vector2(1040, 560)
+	var v := UIKit.vbox(10)
+	var head := UIKit.label("", 56, UIKit.GREEN, UIKit.title_font, HORIZONTAL_ALIGNMENT_CENTER)
+	var sub := UIKit.label("", 24, UIKit.INK, UIKit.medium_font, HORIZONTAL_ALIGNMENT_CENTER)
+	v.add_child(head)
+	v.add_child(sub)
+	var sc := ScrollContainer.new()
+	sc.custom_minimum_size = Vector2(0, 330)
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	sc.add_child(grid)
+	v.add_child(sc)
+	var btn := UIKit.button("CONTINUE", func() -> void: main.results_continue(), UIKit.YELLOW, 32, Vector2(0, 80))
+	v.add_child(btn)
+	p.add_child(v)
+	c.add_child(UIKit.center(p))
+	c.set_meta("parts", {"head": head, "sub": sub, "grid": grid, "btn": btn, "panel": p})
+	return c
+
+func show_results(rnd: Round, player_q: bool, next_text: String) -> void:
+	var parts: Dictionary = screens.results.get_meta("parts")
+	parts.head.text = "QUALIFIED!" if player_q else "ELIMINATED"
+	parts.head.add_theme_color_override("font_color", UIKit.GREEN if player_q else UIKit.RED)
+	parts.sub.text = "%s  ·  %d qualified  ·  %d eliminated" % [Courses.info(rnd.course.id).name, rnd.qualified.size(), rnd.eliminated.size()]
+	parts.btn.text = next_text
+	var grid: GridContainer = parts.grid
+	for ch in grid.get_children():
+		ch.queue_free()
+	var order: Array = rnd.qualified.duplicate()
+	for c in rnd.contestants:
+		if not order.has(c):
+			order.append(c)
+	var i := 0
+	for c in order:
+		var q: bool = rnd.qualified.has(c)
+		var bg := UIKit.GREEN.lightened(0.55) if q else Color("ffd6de")
+		if c.is_player:
+			bg = UIKit.YELLOW
+		var cell := PanelContainer.new()
+		cell.add_theme_stylebox_override("panel", UIKit.box(bg, 14, 3 if c.is_player else 2, UIKit.INK, 0, 10))
+		cell.custom_minimum_size = Vector2(238, 0)
+		var h := UIKit.hbox(6)
+		var rank := UIKit.label(("%d." % (i + 1)) if q else "x", 18, UIKit.INK if q else UIKit.RED, UIKit.title_font)
+		rank.custom_minimum_size = Vector2(38, 0)
+		h.add_child(rank)
+		var nm := UIKit.label(c.display_name + (" (You)" if c.is_player and c.display_name != "You" else ""), 18, UIKit.INK, UIKit.body_font)
+		nm.clip_text = true
+		h.add_child(UIKit.expand(nm))
+		cell.add_child(h)
+		grid.add_child(cell)
+		cell.modulate.a = 0.0
+		cell.create_tween().tween_property(cell, "modulate:a", 1.0, 0.2).set_delay(0.02 * i)
+		i += 1
+	show_screen("results")
+	UIKit.pop_in(parts.panel)
+
+# ------------------------------------------------------------------ victory
+
+func _build_victory() -> Control:
+	var c := _screen(false)
+	var v := UIKit.vbox(12)
+	v.anchor_left = 0.5
+	v.anchor_right = 0.5
+	v.offset_left = -500
+	v.offset_right = 500
+	v.offset_top = 30
+	var t := UIKit.title("YOU WIN!", 130, UIKit.YELLOW, UIKit.INK, 24)
+	v.add_child(t)
+	var sub := UIKit.label("Crowned champion of the show!", 30, Color.WHITE, UIKit.title_font, HORIZONTAL_ALIGNMENT_CENTER)
+	sub.add_theme_color_override("font_outline_color", UIKit.INK)
+	sub.add_theme_constant_override("outline_size", 10)
+	v.add_child(sub)
+	c.add_child(v)
+	var b := UIKit.button("COLLECT CROWN", func() -> void: main.to_rewards(), UIKit.YELLOW, 32, Vector2(380, 86))
+	b.anchor_left = 0.5
+	b.anchor_right = 0.5
+	b.anchor_top = 1.0
+	b.anchor_bottom = 1.0
+	b.offset_left = -190
+	b.offset_right = 190
+	b.offset_top = -120
+	b.offset_bottom = -34
+	c.add_child(b)
+	c.set_meta("on_show", func() -> void:
+		UIKit.pop_in(t)
+		b.visible = false
+		get_tree().create_timer(2.2).timeout.connect(func() -> void:
+			b.visible = true
+			UIKit.pop_in(b)))
+	return c
+
+# ------------------------------------------------------------------ rewards
+
+func _build_rewards() -> Control:
+	var c := _screen()
+	var p := UIKit.panel(Color.WHITE, 30, 5, 30)
+	p.custom_minimum_size = Vector2(760, 0)
+	var v := UIKit.vbox(12)
+	var head := UIKit.label("SHOW COMPLETE", 50, UIKit.PURPLE, UIKit.title_font, HORIZONTAL_ALIGNMENT_CENTER)
+	v.add_child(head)
+	var lines := UIKit.vbox(6)
+	v.add_child(lines)
+	var lvl := UIKit.label("", 28, UIKit.INK, UIKit.title_font, HORIZONTAL_ALIGNMENT_CENTER)
+	v.add_child(lvl)
+	var bar := ProgressBar.new()
+	bar.custom_minimum_size = Vector2(600, 30)
+	bar.show_percentage = false
+	bar.add_theme_stylebox_override("background", UIKit.box(UIKit.SOFT, 15, 3, UIKit.INK, 0, 0))
+	bar.add_theme_stylebox_override("fill", UIKit.box(UIKit.PINK, 15, 3, UIKit.INK, 0, 0))
+	v.add_child(bar)
+	var unl := UIKit.label("", 22, UIKit.GREEN.darkened(0.2), UIKit.body_font, HORIZONTAL_ALIGNMENT_CENTER)
+	unl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(unl)
+	var h := UIKit.hbox(16)
+	h.add_child(UIKit.expand(UIKit.button("MENU", func() -> void: main.to_menu(), Color.WHITE, 28)))
+	h.add_child(UIKit.expand(UIKit.button("PLAY AGAIN", func() -> void: main.play_again(), UIKit.GREEN, 28)))
+	v.add_child(h)
+	p.add_child(v)
+	c.add_child(UIKit.center(p))
+	c.set_meta("parts", {"head": head, "lines": lines, "lvl": lvl, "bar": bar, "unl": unl, "panel": p})
+	return c
+
+func show_rewards(r: Dictionary) -> void:
+	var parts: Dictionary = screens.rewards.get_meta("parts")
+	parts.head.text = "YOU WON THE SHOW!" if r.won else ("PRACTICE DONE" if r.practice else "SHOW COMPLETE")
+	for ch in parts.lines.get_children():
+		ch.queue_free()
+	var k := 0
+	for l in r.lines:
+		var h := UIKit.hbox()
+		h.add_child(UIKit.expand(UIKit.label(l[0], 24, UIKit.INK, UIKit.medium_font)))
+		h.add_child(UIKit.label("+%d XP" % l[1] if l[1] > 0 else "", 24, UIKit.PURPLE, UIKit.title_font))
+		parts.lines.add_child(h)
+		h.modulate.a = 0.0
+		h.create_tween().tween_property(h, "modulate:a", 1.0, 0.25).set_delay(0.25 + k * 0.25)
+		k += 1
+	if r.xp > 0:
+		var tot := UIKit.hbox()
+		tot.add_child(UIKit.expand(UIKit.label("Total", 26, UIKit.INK, UIKit.title_font)))
+		tot.add_child(UIKit.label("+%d XP" % r.xp, 26, UIKit.PINK, UIKit.title_font))
+		parts.lines.add_child(tot)
+	parts.lvl.text = "LEVEL %d%s" % [r.level, "  ·  LEVEL UP!" if r.levels > 0 else ""]
+	parts.bar.max_value = G.xp_for_level(r.level)
+	parts.bar.value = 0
+	parts.bar.create_tween().tween_property(parts.bar, "value", float(r.xp_now), 0.9).set_delay(0.4 + k * 0.25)
+	parts.unl.text = ("Unlocked: " + ", ".join(r.unlocked)) if not r.unlocked.is_empty() else ""
+	show_screen("rewards")
+	UIKit.pop_in(parts.panel)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE:
+		if current == "pause":
+			main.resume()
+		elif hud.visible and current == "":
+			main.pause()
+		elif current in ["shows", "practice", "settings"]:
+			if current == "settings" and settings_return == "pause":
+				show_screen("pause")
+			else:
+				show_screen("menu")

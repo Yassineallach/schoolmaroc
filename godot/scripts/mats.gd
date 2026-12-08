@@ -1,0 +1,192 @@
+class_name Mats
+## Shared materials, procedural textures and soft rounded meshes.
+
+const FLOOR_A := Color("ffd9ec")
+const FLOOR_B := Color("ffc1dd")
+const EDGE := Color("ff6fae")
+const BLUE := Color("5aa9ff")
+const YELLOW := Color("ffd23f")
+const ORANGE := Color("ff8c42")
+const PURPLE := Color("9b6bff")
+const MINT := Color("6fe3c1")
+const RED := Color("ff4d6d")
+const WHITE := Color("fbfbff")
+const POLE := Color("ffe9f3")
+
+static var _mats := {}
+static var _texs := {}
+static var _meshes := {}
+
+static func mat(c: Color, rough := 0.42, metal := 0.0, emission := Color.BLACK, emission_e := 0.0) -> StandardMaterial3D:
+	var key := "%s|%s|%s|%s|%s" % [c.to_html(), rough, metal, emission.to_html(), emission_e]
+	if _mats.has(key):
+		return _mats[key]
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	m.roughness = rough
+	m.metallic = metal
+	m.metallic_specular = 0.6
+	if emission_e > 0.0:
+		m.emission_enabled = true
+		m.emission = emission
+		m.emission_energy_multiplier = emission_e
+	_mats[key] = m
+	return m
+
+static func tex_mat(t: Texture2D, rough := 0.5, tint := Color.WHITE) -> StandardMaterial3D:
+	var key := "t%d|%s|%s" % [t.get_instance_id(), rough, tint.to_html()]
+	if _mats.has(key):
+		return _mats[key]
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = t
+	m.albedo_color = tint
+	m.roughness = rough
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	_mats[key] = m
+	return m
+
+static func _tex(img: Image) -> ImageTexture:
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+static func stripe_tex(a: Color, b: Color, stripes := 4, diagonal := false) -> ImageTexture:
+	var key := "s%s%s%d%s" % [a.to_html(), b.to_html(), stripes, diagonal]
+	if _texs.has(key):
+		return _texs[key]
+	var img := Image.create(128, 128, false, Image.FORMAT_RGBA8)
+	img.fill(a)
+	var s := 128 / stripes
+	if diagonal:
+		for y in 128:
+			for x in 128:
+				if int(floor((x + y) / float(s))) % 2 == 1:
+					img.set_pixel(x, y, b)
+	else:
+		for i in range(0, stripes, 2):
+			img.fill_rect(Rect2i(0, i * s, 128, s), b)
+	var t := _tex(img)
+	_texs[key] = t
+	return t
+
+static func checker_tex(a: Color, b: Color, n := 4) -> ImageTexture:
+	var key := "c%s%s%d" % [a.to_html(), b.to_html(), n]
+	if _texs.has(key):
+		return _texs[key]
+	var img := Image.create(128, 128, false, Image.FORMAT_RGBA8)
+	var s := 128 / n
+	for y in n:
+		for x in n:
+			img.fill_rect(Rect2i(x * s, y * s, s, s), a if (x + y) % 2 else b)
+	var t := _tex(img)
+	_texs[key] = t
+	return t
+
+## Padded tile: lighter rounded inset on a base colour.
+static func pad_tex(a: Color, b: Color) -> ImageTexture:
+	var key := "p%s%s" % [a.to_html(), b.to_html()]
+	if _texs.has(key):
+		return _texs[key]
+	var img := Image.create(128, 128, false, Image.FORMAT_RGBA8)
+	img.fill(a)
+	var r := 22.0
+	for y in range(8, 120):
+		for x in range(8, 120):
+			var cx := clampf(x, 8 + r, 119 - r)
+			var cy := clampf(y, 8 + r, 119 - r)
+			if Vector2(x - cx, y - cy).length() <= r:
+				img.set_pixel(x, y, b)
+	var t := _tex(img)
+	_texs[key] = t
+	return t
+
+static func arrow_tex(a: Color, b: Color) -> ImageTexture:
+	var key := "a%s%s" % [a.to_html(), b.to_html()]
+	if _texs.has(key):
+		return _texs[key]
+	var img := Image.create(128, 128, false, Image.FORMAT_RGBA8)
+	img.fill(a)
+	# arrow pointing to -v (forward on conveyor top faces)
+	for y in range(14, 64):
+		var half := int((y - 14) * 48.0 / 50.0)
+		img.fill_rect(Rect2i(64 - half, y, half * 2, 1), b)
+	img.fill_rect(Rect2i(44, 64, 40, 50), b)
+	var t := _tex(img)
+	_texs[key] = t
+	return t
+
+static func radial_tex(inner: Color, outer: Color, size := 64) -> ImageTexture:
+	var key := "r%s%s%d" % [inner.to_html(), outer.to_html(), size]
+	if _texs.has(key):
+		return _texs[key]
+	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	var c := size / 2.0
+	for y in size:
+		for x in size:
+			var d := clampf(Vector2(x - c + 0.5, y - c + 0.5).length() / c, 0.0, 1.0)
+			img.set_pixel(x, y, inner.lerp(outer, d))
+	var t := _tex(img)
+	_texs[key] = t
+	return t
+
+## Rounded box mesh: the inflatable look for every platform.
+static func rbox(size: Vector3, radius := 0.3, uv_scale := 4.0) -> ArrayMesh:
+	var r := minf(radius, minf(size.x, minf(size.y, size.z)) * 0.5 - 0.01)
+	r = maxf(r, 0.01)
+	var key := "%s|%s|%s" % [size, r, uv_scale]
+	if _meshes.has(key):
+		return _meshes[key]
+	var h := size * 0.5
+	var inner := h - Vector3(r, r, r)
+	var seg := 3
+	var coords := func(half: float) -> PackedFloat32Array:
+		var out := PackedFloat32Array()
+		for i in seg + 1:
+			out.append(-half + r - r * cos(PI * 0.5 * (1.0 - float(i) / seg)))
+		for i in range(1, seg + 1):
+			out.append(half - r + r * sin(PI * 0.5 * float(i) / seg))
+		return out
+	var cx: PackedFloat32Array = coords.call(h.x)
+	var cy: PackedFloat32Array = coords.call(h.y)
+	var cz: PackedFloat32Array = coords.call(h.z)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# faces: axis index, sign
+	var faces := [[0, 1], [0, -1], [1, 1], [1, -1], [2, 1], [2, -1]]
+	for f in faces:
+		var ax: int = f[0]
+		var sg: int = f[1]
+		var ua := (ax + 1) % 3
+		var va := (ax + 2) % 3
+		var cu: PackedFloat32Array = [cx, cy, cz][ua]
+		var cv: PackedFloat32Array = [cx, cy, cz][va]
+		var grid := []
+		for i in cu.size():
+			var row := []
+			for j in cv.size():
+				var p := Vector3.ZERO
+				p[ax] = h[ax] * sg
+				p[ua] = cu[i]
+				p[va] = cv[j]
+				var q := p.clamp(-inner, inner)
+				var d := p - q
+				var n := d.normalized() if d.length() > 1e-5 else Vector3.ZERO
+				var pos := q + n * r
+				if n == Vector3.ZERO:
+					n = Vector3.ZERO
+					n[ax] = sg
+				row.append([pos, n])
+			grid.append(row)
+		for i in cu.size() - 1:
+			for j in cv.size() - 1:
+				var quad := [grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]]
+				var order := [0, 1, 2, 0, 2, 3] if sg > 0 else [0, 2, 1, 0, 3, 2]
+				for k in order:
+					var v = quad[k]
+					var pos: Vector3 = v[0]
+					st.set_normal(v[1])
+					st.set_uv(Vector2(pos[ua], pos[va]) / uv_scale)
+					st.add_vertex(pos)
+	st.generate_tangents()
+	var m := st.commit()
+	_meshes[key] = m
+	return m
