@@ -137,7 +137,7 @@ static func _act(run, h: Dictionary, ctx: Dictionary) -> Dictionary:
 				if not run.relic_room():
 					break
 				var owned: Array = run.modifiers.map(func(m): return m.id)
-				var pool: Array = run.catalog["modifiers"].filter(func(e): return e["rarity"] == "common" and Registry.is_implemented("modifiers", e["id"]) and not owned.has(e["id"]) and not run.trial_rule("banned_relics", []).has(e["id"]))
+				var pool: Array = run.catalog["modifiers"].filter(func(e): return e["rarity"] == "common" and Registry.is_implemented("modifiers", e["id"]) and run.relic_allowed(e["id"]) and not owned.has(e["id"]) and not run.trial_rule("banned_relics", []).has(e["id"]))
 				if pool.is_empty():
 					break
 				var e: Dictionary = run.rng.pick("lemma", pool)

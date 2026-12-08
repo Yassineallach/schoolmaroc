@@ -42,6 +42,8 @@ func on_skip(_ctx: Dictionary) -> void: pass
 func on_digits_erased(_ctx: Dictionary) -> void: pass
 ## The player leaves the shop. ctx: run.
 func on_shop_leave(_ctx: Dictionary) -> void: pass
+## Relics: change to the number of Relic slots while held (Draft Paper −1).
+func slot_delta() -> int: return 0
 ## Rule Variants: this Ante's Boss was just beaten (before the cash out).
 func on_boss_defeated(_run) -> void: pass
 ## Bosses, Rule Variants and Theorems change round rules here: banned operators, Plays,

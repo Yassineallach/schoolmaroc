@@ -220,7 +220,7 @@ static func _create_relic(run, rarity: String) -> Dictionary:
 		return {"ok": false, "error": "no free Relic slot"}
 	var owned: Array = run.modifiers.map(func(m): return m.id)
 	var banned: Array = run.trial_rule("banned_relics", [])
-	var pool: Array = run.catalog["modifiers"].filter(func(e): return e["rarity"] == rarity and Registry.is_implemented("modifiers", e["id"]) and not owned.has(e["id"]) and not banned.has(e["id"]))
+	var pool: Array = run.catalog["modifiers"].filter(func(e): return e["rarity"] == rarity and Registry.is_implemented("modifiers", e["id"]) and run.relic_allowed(e["id"]) and not owned.has(e["id"]) and not banned.has(e["id"]))
 	if pool.is_empty():
 		return {"ok": false, "error": "no %s Relic left to create" % rarity.capitalize()}
 	var e: Dictionary = run.rng.pick("anomaly", pool)

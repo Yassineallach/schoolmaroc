@@ -79,6 +79,7 @@ var requirement := 0
 var rules := {}
 var round_patterns: Array = []
 var completion_paid := false
+var rewrites_this_round := 0
 var start_rewritten: Array = []  # lines rewritten for free when this Challenge started
 var last_cash_out := {}
 
@@ -223,7 +224,37 @@ func relic_count() -> int:
 
 
 func relic_room() -> bool:
-	return relic_count() < params["mod_slots"]
+	return relic_count() < mod_slots()
+
+
+## Relic slots after Relics that change them (Draft Paper −1).
+func mod_slots() -> int:
+	var n: int = params["mod_slots"]
+	for m in modifiers:
+		n += m.slot_delta()
+	return n
+
+
+## Relics whose time ran out (Popcorn-like decay, Half-Life …) leave; Constant ones never do.
+func _sweep_destroyed() -> Array:
+	var gone := []
+	for m in modifiers.duplicate():
+		if m.state.get("destroyed", false) and not is_constant(m):
+			modifiers.erase(m)
+			gone.append(m.id)
+		elif m.state.get("destroyed", false):
+			m.state.erase("destroyed")
+	return gone
+
+
+## Some Relics only exist at certain times (Isotope after Half-Life has decayed; Half-Life not
+## after that). Used by every pool that offers Relics.
+func relic_allowed(id: String) -> bool:
+	if id == "isotope":
+		return stats.get("half_life_decayed", false)
+	if id == "half_life":
+		return not stats.get("half_life_decayed", false)
+	return true
 
 
 func cons_count() -> int:
@@ -316,13 +347,18 @@ func start_blind() -> Dictionary:
 	if rule_boss:
 		rule_boss.modify_rules(rules)
 	bag.on_blind_start({"run": self, "rules": rules})
+	for m in modifiers:
+		m.modify_rules(rules)       # Relics that change Plays and Rewrites per round
+	if rules.get("no_rewrites", false):
+		rules["rewrites"] = 0       # Trade-Off: after every other change
 	if rules.get("ban_random_digit", false) and rules["digits"].size() > 3:
 		rules["digits"].erase(rng.pick("boss", rules["digits"]))
 	if grid == null or grid_ante != ante:
 		grid = Grid.generate(rng, ante, rules["digits"], rules["banned_ops"])
 		grid_ante = ante
-		if params.get("extra_specials", 0) > 0:
-			grid.add_specials(rng, params["extra_specials"])   # Working / Extended Memory
+		var extra: int = params.get("extra_specials", 0) + modifiers.filter(func(m): return m.id == "capacity").size()
+		if extra > 0:
+			grid.add_specials(rng, extra)   # Working / Extended Memory, Capacity
 		_trial_new_grid()
 		for sp in cell_specials:
 			_place_cell_special(sp)
@@ -343,6 +379,7 @@ func start_blind() -> Dictionary:
 	_best_cache = {}
 	plays_left = rules["plays"]
 	rewrites_left = rules["rewrites"]
+	rewrites_this_round = 0
 	if trial_rule("rewrite_tax", 0) > 0:
 		rewrites_left = maxi(0, rewrites_left - money / int(trial_rule("rewrite_tax")))
 	score = 0
@@ -519,7 +556,22 @@ func held_cells(li: int) -> Array:
 
 
 func _run_ctx(entered: int) -> Dictionary:
-	return {"entered": entered, "round_patterns": round_patterns, "money": money, "skips": int(stats.get("skips", 0))}
+	var coats := {}
+	if grid:
+		for c in grid.specials:
+			var co: String = grid.specials[c].get("coating", "")
+			if co != "":
+				coats[co] = coats.get(co, 0) + 1
+	var empty := 0
+	if grid:
+		for c in grid.white_cells():
+			if not grid.tiles.has(c) and not entries.has(c):
+				empty += 1
+	return {"entered": entered, "round_patterns": round_patterns, "money": money, "skips": int(stats.get("skips", 0)),
+		"plays_left": plays_left, "rewrites_left": rewrites_left, "mod_slots": mod_slots(),
+		"relics": modifiers.map(func(m): return {"id": m.id, "rarity": m.data.get("rarity", ""), "sell": sell_value(m), "inverse": m.state.get("finish", "") == "inverse"}),
+		"played": stats, "empty_cells": empty, "coatings": coats, "forbidden": 9 - allowed_digits.size(),
+		"tools_used": int(stats.get("tools_used", 0))}
 
 
 ## Live readout for a line: value, hit, Pattern, Form, base and an estimated score.
@@ -622,6 +674,7 @@ func submit(li: int) -> Dictionary:
 		grid.digits = rules["digits"].duplicate()
 		_best_cache = {}
 	money += s["dollars"]
+	out["destroyed"] = _sweep_destroyed()
 	if active_boss():
 		_boss_after_play(active_boss().on_play(ctx), s["pattern"], out)
 	score += out["score"]
@@ -736,6 +789,7 @@ func rewrite(li: int) -> Dictionary:
 	var before: int = grid.lines[li]["target"]
 	grid.rewrite_target(rng, li)
 	rewrites_left -= 1
+	rewrites_this_round += 1
 	stats["rewrites_used"] = stats.get("rewrites_used", 0) + 1
 	for m in modifiers:
 		m.on_rewrite({"run": self, "line": li})
@@ -837,6 +891,9 @@ func _compute_cash_out() -> void:
 		var d: int = m.on_round_end({"run": self}).get("dollars", 0)
 		if d != 0:
 			rows.append({"label": m.data.get("name", m.id), "dollars": d})
+	var gone := _sweep_destroyed()
+	if not gone.is_empty():
+		lemma_events.append({"id": "", "text": "%s used up" % ", ".join(gone.map(func(g): return entry("modifiers", g).get("name", g)))})
 	for ev in Lemmas.fire(self, "cash_out", {"boss": blind == 2}):
 		rows.append({"label": entry("lemmas", ev["id"]).get("name", ev["id"]), "dollars": ev["dollars"], "lemma": ev["id"]})
 	var total := 0
@@ -886,7 +943,7 @@ func _fill_shop() -> void:
 func _shop_relic_of(rarity: String) -> Dictionary:
 	var owned: Array = modifiers.map(func(m): return m.id) + shop["items"].map(func(it): return it["id"])
 	var banned: Array = trial_rule("banned_relics", [])
-	var pool: Array = catalog["modifiers"].filter(func(e): return e["rarity"] == rarity and Registry.is_implemented("modifiers", e["id"]) and not owned.has(e["id"]) and not banned.has(e["id"]))
+	var pool: Array = catalog["modifiers"].filter(func(e): return e["rarity"] == rarity and Registry.is_implemented("modifiers", e["id"]) and relic_allowed(e["id"]) and not owned.has(e["id"]) and not banned.has(e["id"]))
 	if pool.is_empty():
 		return {}
 	var e: Dictionary = rng.pick("lemma", pool)
@@ -901,7 +958,7 @@ func price(base: int) -> int:
 func _roll_item() -> Dictionary:
 	var owned: Array = modifiers.map(func(m): return m.id) + shop["items"].map(func(it): return it["id"])
 	var banned: Array = trial_rule("banned_relics", [])
-	var mods: Array = catalog["modifiers"].filter(func(e): return Registry.is_implemented("modifiers", e["id"]) and not owned.has(e["id"]) and RARITY_WEIGHT.has(e["rarity"]) and not banned.has(e["id"]))
+	var mods: Array = catalog["modifiers"].filter(func(e): return Registry.is_implemented("modifiers", e["id"]) and relic_allowed(e["id"]) and not owned.has(e["id"]) and RARITY_WEIGHT.has(e["rarity"]) and not banned.has(e["id"]))
 	if trial_rule("no_shop_relics", false) or params["mod_slots"] <= 0:
 		mods = []
 	var cel_w: int = SHOP_WEIGHT["celestial"] * int(params.get("celestial_weight", 1))
@@ -987,6 +1044,8 @@ func buy_and_use(i: int) -> Dictionary:
 			return tr
 		it["sold"] = true
 		stats["purchased"] = stats.get("purchased", 0) + 1
+		if it["kind"] == "tool":
+			stats["tools_used"] = stats.get("tools_used", 0) + 1
 		if it["kind"] == "tool" and it["id"] != "recall":
 			last_consumable = {"id": it["id"], "kind": "tool"}
 		tr["tool"] = it["id"]
@@ -1036,7 +1095,7 @@ func buy(i: int) -> Dictionary:
 
 
 func sell_value(m) -> int:
-	return max(1, (int(m.data.get("cost", 2)) + int(FINISH_COST.get(m.state.get("finish", ""), 0))) / 2)
+	return max(1, (int(m.data.get("cost", 2)) + int(FINISH_COST.get(m.state.get("finish", ""), 0))) / 2 + int(m.state.get("extra_value", 0)))
 
 
 func sell_modifier(i: int) -> Dictionary:
@@ -1088,6 +1147,8 @@ func use_consumable(i: int, targets: Array = []) -> Dictionary:
 		if not r.get("ok", false):
 			consumables.insert(i, c)
 			return r
+		if c["kind"] == "tool":
+			stats["tools_used"] = stats.get("tools_used", 0) + 1
 		if c["kind"] == "tool" and c["id"] != "recall":
 			last_consumable = {"id": c["id"], "kind": "tool"}   # Recall repeats Tools and Upgrades, not Anomalies
 		r["tool"] = c["id"]
@@ -1323,7 +1384,7 @@ func _pack_choices(kind: String, n: int) -> Array:
 	else:
 		var banned: Array = trial_rule("banned_relics", [])
 		var owned: Array = modifiers.map(func(m): return m.id)
-		pool = catalog["modifiers"].filter(func(e): return Registry.is_implemented("modifiers", e["id"]) and RARITY_WEIGHT.has(e["rarity"]) and not owned.has(e["id"]) and not banned.has(e["id"])).map(func(e): return e["id"])
+		pool = catalog["modifiers"].filter(func(e): return Registry.is_implemented("modifiers", e["id"]) and relic_allowed(e["id"]) and RARITY_WEIGHT.has(e["rarity"]) and not owned.has(e["id"]) and not banned.has(e["id"])).map(func(e): return e["id"])
 	pool = pool.duplicate()
 	var out := []
 	if kind == "orbit_p" and params.get("parallax", false):
@@ -1438,6 +1499,8 @@ func pick_from_pack(j: int) -> Dictionary:
 			pack_open = saved_pack
 			if not tr.get("ok", false):
 				return tr
+			if ckind == "tool":
+				stats["tools_used"] = stats.get("tools_used", 0) + 1
 			if ckind == "tool" and id != "recall":
 				last_consumable = {"id": id, "kind": "tool"}
 			out.merge(tr)

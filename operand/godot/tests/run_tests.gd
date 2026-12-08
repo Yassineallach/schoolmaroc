@@ -37,6 +37,7 @@ func _init() -> void:
 	test_anomalies(catalog)
 	test_inverse_legendary(catalog)
 	test_cell_packs(catalog)
+	test_relics_1(catalog)
 	test_kakuro(catalog)
 	test_ante_grid(catalog)
 	test_bosses_and_bags(catalog)
@@ -51,9 +52,9 @@ func _initialize() -> void:
 func _finish() -> void:
 	test_sound()
 	test_mascot()
-	if suites_done != 19:
+	if suites_done != 20:
 		failures += 1
-		printerr("FAIL: only %d of 19 suites ran to the end (script error above)" % suites_done)
+		printerr("FAIL: only %d of 20 suites ran to the end (script error above)" % suites_done)
 	print("%d checks, %d failures" % [checks, failures])
 	if failures == 0:
 		var f := FileAccess.open("res://tests/tested.json", FileAccess.WRITE)
@@ -1471,7 +1472,10 @@ func test_anomalies(catalog: Dictionary) -> void:
 	is_true(rr["ok"] and rx.money == 0 and rx.modifiers.size() == 1 and rx.modifiers[0].data["rarity"] == "rare", "anomaly ruin: a Rare Relic, money to $0")
 	var rx2 = Run.new_run(catalog, "AN_RUIN2")
 	rx2.money = 40
-	rx2.modifiers.append(mod(catalog, rx.modifiers[0].id))
+	for e in catalog["modifiers"]:
+		if e["rarity"] == "rare" and load("res://content/registry.gd").is_implemented("modifiers", e["id"]):
+			rx2.modifiers.append(mod(catalog, e["id"]))
+	rx2.params["mod_slots"] = rx2.modifiers.size() + 1
 	eq([rx2.use_consumable(give.call(rx2, "ruin"))["ok"], rx2.money], [false, 40], "anomaly ruin: refused when no Rare Relic is left, money kept")
 	var cx = Run.new_run(catalog, "AN_CLONE")
 	for id in ["factor", "identity", "order"]:
@@ -1781,6 +1785,306 @@ func test_cell_packs(catalog: Dictionary) -> void:
 		is_true(bt.phase in ["lost", "won"], "cell packs: a bot run ends (%s, ante %d, %d cells collected)" % [bt.phase, bt.ante, bt.cell_specials.size()])
 	covered.append("tile_p")
 	covered.append("tile_l")
+	suites_done += 1
+
+
+## Relics, first batch: each is scored on many random lines with and without it, and the
+## difference must match its rule (computed here independently).
+func test_relics_1(catalog: Dictionary) -> void:
+	var sc = Scoring.new(catalog)
+	var R = load("res://core/rng.gd")
+	var rr = R.new("RELIC_LINES")
+	var lines := []
+	for k in 400:
+		var n: int = rr.randi_in("l", 2, 5)
+		var pool := [1, 2, 3, 4, 5, 6, 7, 8, 9]
+		rr.shuffle("l", pool)
+		var ops := []
+		for j in n - 1:
+			ops.append(rr.pick("l", ["+", "-", "*", "/"]))
+		lines.append({"tiles": pool.slice(0, n), "ops": ops, "held": [{"value": rr.randi_in("l", 1, 9)}, {"value": rr.randi_in("l", 1, 9)}].slice(0, k % 3)})
+	for t in [[1, 2, 4], [2, 4, 8], [1, 3, 9], [1, 2, 4, 8], [4, 2, 1]]:   # Ratios
+		var ops := []
+		for j in t.size() - 1:
+			ops.append(["*", "+", "/"][j % 3])
+		lines.append({"tiles": t, "ops": ops, "held": []})
+	var run := {"rewrites_left": 2, "plays_left": 3, "money": 23, "mod_slots": 5, "played": {"played_sequence": 4},
+		"empty_cells": 10, "coatings": {"iron_c": 2, "zero": 3}, "forbidden": 4, "tools_used": 5, "round_patterns": ["parity"],
+		"relics": [{"id": "x1", "rarity": "uncommon", "sell": 3, "inverse": false}, {"id": "x2", "rarity": "common", "sell": 2, "inverse": false}]}
+	var PR := [2, 3, 5, 7]
+	var pure := func(c): return c["form"] in ["sum", "product", "difference", "quotient"] and c["tiles"].size() >= 3
+	# [id, "mult" | "chips" | "x", expected amount from (ctx, run); 0 / 1.0 = no effect]
+	var specs := [
+		["unit", "mult", func(c, r): return 4],
+		["summand", "mult", func(c, r): return 3 * c["ops"].count("+")],
+		["subtrahend", "mult", func(c, r): return 4 * c["ops"].count("-")],
+		["divisor", "mult", func(c, r): return 4 * c["ops"].count("/")],
+		["doublet", "mult", func(c, r): return 8 if c["contains"].has("parity") else 0],
+		["triplet", "mult", func(c, r): return 12 if c["contains"].has("sequence") else 0],
+		["double_doublet", "mult", func(c, r): return 10 if c["contains"].has("progression") else 0],
+		["monotone", "mult", func(c, r): return 10 if pure.call(c) else 0],
+		["mirror", "chips", func(c, r): return 50 if c["contains"].has("parity") else 0],
+		["trident", "chips", func(c, r): return 100 if c["contains"].has("sequence") else 0],
+		["bipartite", "chips", func(c, r): return 80 if c["contains"].has("progression") else 0],
+		["induction", "chips", func(c, r): return 100 if c["pattern"] == "sequence" else 0],
+		["homogeneous", "chips", func(c, r): return 80 if pure.call(c) else 0],
+		["half_line", "mult", func(c, r): return 20 if c["tiles"].size() <= 3 else 0],
+		["reserve", "chips", func(c, r): return 30 * r["rewrites_left"]],
+		["minimum", "mult", func(c, r): return 0 if c["held"].is_empty() else 2 * c["held"].map(func(h): return int(h["value"])).min()],
+		["set_theory", "mult", func(c, r): return 3 * r["relics"].size()],
+		["recurrence", "mult", func(c, r): return int(r["played"].get("played_" + c["pattern"], 0)) + 1],
+		["capital", "chips", func(c, r): return 2 * r["money"]],
+		["bootstrap", "mult", func(c, r): return 2 * (r["money"] / 5)],
+		["deficit", "mult", func(c, r): return 16],
+		["zero_sum", "chips", func(c, r): return 75],
+		["remainder", "chips", func(c, r): return 20],
+		["valuation", "mult", func(c, r): return 5],
+		["minus_arrow", "chips", func(c, r): return 50 * c["ops"].count("-")],
+		["obelus", "mult", func(c, r): return 7 * c["ops"].count("/")],
+		["practitioner", "mult", func(c, r): return 5],
+		["leverage", "chips", func(c, r): return 250],
+		["prime_chip", "chips", func(c, r): return 30 * c["digits"].filter(func(d): return d in PR).size()],
+		["even_function", "mult", func(c, r): return 4 * c["digits"].filter(func(d): return d % 2 == 0).size()],
+		["odd_function", "chips", func(c, r): return 31 * c["digits"].filter(func(d): return d % 2 == 1).size()],
+		["squares", "both", func(c, r): return c["digits"].filter(func(d): return d in [4, 9]).size()],
+		["prime_mult", "mult", func(c, r): return 5 * c["digits"].filter(func(d): return d in PR).size()],
+		["eight_held", "mult", func(c, r): return 13 * c["held"].filter(func(h): return int(h["value"]) == 8).size()],
+		["recurrence_relation", "x", func(c, r): return 3.0 if r["round_patterns"].has(c["pattern"]) else 1.0],
+		["duality", "x", func(c, r): return 2.0 if c["contains"].has("parity") else 1.0],
+		["trinity", "x", func(c, r): return 3.0 if c["contains"].has("prime_set") else 1.0],
+		["tetrad", "x", func(c, r): return 4.0 if c["contains"].has("geometric") else 1.0],
+		["uniformity", "x", func(c, r): return 2.0 if pure.call(c) else 1.0],
+		["alloy", "x", func(c, r): return 1.4],
+		["collection", "x", func(c, r): return 1.5],
+		["null_set", "x", func(c, r): return 4.0],
+		["polynomial", "x", func(c, r): return 3.0 if c["ops"].reduce(func(acc, o): return acc if acc.has(o) else acc + [o], []).size() >= 3 else 1.0],
+		["mixed_pair", "x", func(c, r): return 2.0 if c["ops"].has("/") and c["ops"].any(func(o): return o != "/") else 1.0],
+		["chalkboard", "x", func(c, r): return 3.0 if not c["held"].is_empty() and c["held"].all(func(h): return int(h["value"]) % 2 == 0) else 1.0],
+		["nine_held", "x", func(c, r): return pow(1.5, c["held"].filter(func(h): return int(h["value"]) == 9).size())],
+	]
+	for spec in specs:
+		var m = mod(catalog, spec[0])
+		var ok := true
+		var hits := 0
+		var why := ""
+		for ln in lines:
+			var base: Dictionary = sc.score_line(ln, {}, [], null, null, run)
+			var got: Dictionary = sc.score_line(ln, {}, [m], null, null, run)
+			var ctx: Dictionary = sc.make_ctx(ln, run)
+			var want = spec[2].call(ctx, run)
+			var good: bool
+			if spec[1] == "both":
+				good = got["chips"] == base["chips"] + 10 * want and got["mult"] == base["mult"] + 4 * want
+				if want != 0:
+					hits += 1
+			elif spec[1] == "x":
+				good = is_equal_approx(float(got["mult"]), float(base["mult"]) * want) and got["chips"] == base["chips"]
+				if want != 1.0:
+					hits += 1
+			else:
+				var other := "chips" if spec[1] == "mult" else "mult"
+				good = got[spec[1]] == base[spec[1]] + want and got[other] == base[other]
+				if want != 0:
+					hits += 1
+			if not good and ok:
+				ok = false
+				why = "%s ops %s: want %s, base %s got %s" % [ln["tiles"], ln["ops"], want, [base["chips"], base["mult"]], [got["chips"], got["mult"]]]
+		is_true(ok and hits > 0, "relic %s: matches its rule on 400 lines (%d triggered) %s" % [spec[0], hits, why])
+		covered.append(spec[0])
+	# Limit, Last Term with other run values
+	var run0 := run.duplicate()
+	run0["rewrites_left"] = 0
+	run0["plays_left"] = 2
+	var l0: Dictionary = {"tiles": [1, 2], "ops": ["+"]}
+	eq(sc.score_line(l0, {}, [mod(catalog, "limit")], null, null, run0)["mult"], sc.score_line(l0, {}, [], null, null, run0)["mult"] + 15, "relic limit: +15 Mult with no Rewrites left")
+	eq(sc.score_line(l0, {}, [mod(catalog, "limit")], null, null, run)["mult"], sc.score_line(l0, {}, [], null, null, run)["mult"], "relic limit: nothing while Rewrites remain")
+	eq(sc.score_line(l0, {}, [mod(catalog, "last_term")], null, null, run0)["mult"], sc.score_line(l0, {}, [], null, null, run0)["mult"], "relic last_term: nothing before the last Play")
+	covered.append("limit")
+	# Retriggers: Chips from the digits themselves count twice for the right cells
+	for pair in [["small_numbers", [1, 2, 3, 4]], ["prime_echo", PR]]:
+		var ln := {"tiles": [1, 3, 8, 6], "ops": ["+", "+", "+"]}
+		var extra: int = ln["tiles"].filter(func(d): return pair[1].has(d)).reduce(func(a, d): return a + d, 0)
+		eq(sc.score_line(ln, {}, [mod(catalog, pair[0])], null, null, run)["chips"], sc.score_line(ln, {}, [], null, null, run)["chips"] + extra, "relic %s: those cells score twice" % pair[0])
+		covered.append(pair[0])
+	var ft := {"tiles": [1, 3, 8], "ops": ["+", "+"]}
+	var r1 := run.duplicate()
+	r1["plays_left"] = 1
+	eq(sc.score_line(ft, {}, [mod(catalog, "final_term")], null, null, r1)["chips"], sc.score_line(ft, {}, [], null, null, r1)["chips"] + 12, "relic final_term: every cell twice on the last Play")
+	eq(sc.score_line(ft, {}, [mod(catalog, "last_term")], null, null, r1)["mult"], sc.score_line(ft, {}, [], null, null, r1)["mult"] * 3.0, "relic last_term: ×3 on the last Play")
+	covered.append("final_term")
+	# First Prime: only the first prime cell
+	var fp := {"tiles": [4, 3, 5], "ops": ["+", "+"]}
+	eq(sc.score_line(fp, {}, [mod(catalog, "first_prime")], null, null, run)["mult"], sc.score_line(fp, {}, [], null, null, run)["mult"] * 2.0, "relic first_prime: ×2 once, for the first prime")
+	covered.append("first_prime")
+	# Money from scoring
+	var gl := {"tiles": [{"value": 2, "coating": "gilded"}, 5], "ops": ["*"]}
+	eq(sc.score_line(gl, {}, [mod(catalog, "gilt_edge")], null, null, run)["dollars"], 4, "relic gilt_edge: a scored Gilded cell gives $4")
+	eq(sc.score_line({"tiles": [2, 3, 4], "ops": ["*", "*"]}, {}, [mod(catalog, "rough_product")], null, null, run)["dollars"], 2, "relic rough_product: $1 per ×")
+	for id in ["gilt_edge", "rough_product"]:
+		covered.append(id)
+	# Chance-based: about right over many seeded lines
+	var chance_of := func(id: String, ln: Dictionary, key: String) -> int:
+		var n := 0
+		for k in 400:
+			var res: Dictionary = sc.score_line(ln, {}, [mod(catalog, id)], null, null, run, R.new("CH%s%d" % [id, k]))
+			if (key == "dollars" and res["dollars"] > 0) or (key == "mult" and res["mult"] > sc.score_line(ln, {}, [], null, null, run)["mult"]):
+				n += 1
+		return n
+	var dv: int = chance_of.call("dividend", {"tiles": [2, 4], "ops": ["+"]}, "dollars")
+	is_true(dv > 150 and dv < 250, "relic dividend: a prime pays $2 half the time (%d of 400)" % dv)
+	var hp: int = chance_of.call("held_primes", {"tiles": [4, 6], "ops": ["+"], "held": [{"value": 3}]}, "dollars")
+	is_true(hp > 150 and hp < 250, "relic held_primes: a pending prime pays $1 half the time (%d of 400)" % hp)
+	var ps: int = chance_of.call("plus_stone", {"tiles": [4, 6], "ops": ["+"]}, "mult")
+	is_true(ps > 150 and ps < 250, "relic plus_stone: ×1.5 for a + half the time (%d of 400)" % ps)
+	var rv: int = chance_of.call("random_variable", {"tiles": [4, 6], "ops": ["+"]}, "mult")
+	is_true(rv > 370, "relic random_variable: adds 1–23 Mult almost every line (%d of 400)" % rv)
+	for id in ["dividend", "held_primes", "plus_stone", "random_variable"]:
+		covered.append(id)
+	# Stateful Relics: several lines in a row with one instance
+	var seq := func(id: String, ln: Dictionary, n: int) -> Array:
+		var m = mod(catalog, id)
+		var out := []
+		for k in n:
+			var res: Dictionary = sc.score_line(ln, {}, [m], null, null, run)
+			var b: Dictionary = sc.score_line(ln, {}, [], null, null, run)
+			out.append([res["chips"] - b["chips"], res["mult"] - b["mult"] if res["mult"] - b["mult"] != 0 else snappedf(res["mult"] / b["mult"], 0.01)])
+		return out
+	var m6 = mod(catalog, "modulo_six")
+	var six := []
+	for k in 7:
+		var l6 := {"tiles": [3, 5], "ops": ["*"]}
+		six.append(snappedf(float(sc.score_line(l6, {}, [m6], null, null, run)["mult"]) / float(sc.score_line(l6, {}, [], null, null, run)["mult"]), 0.01))
+	eq(six, [1.0, 1.0, 1.0, 1.0, 1.0, 4.0, 1.0], "relic modulo_six: ×4 on the 6th line")
+	var dm = mod(catalog, "decay")
+	for k in 3:
+		sc.score_line({"tiles": [1, 2], "ops": ["+"]}, {}, [dm], null, null, run)
+	eq(sc.score_line({"tiles": [1, 2], "ops": ["+"]}, {}, [dm], null, null, run)["chips"] - sc.score_line({"tiles": [1, 2], "ops": ["+"]}, {}, [], null, null, run)["chips"], 85, "relic decay: 5 fewer Chips per line played")
+	for k in 16:
+		sc.score_line({"tiles": [1, 2], "ops": ["+"]}, {}, [dm], null, null, run)
+	is_true(dm.state.get("destroyed", false), "relic decay: used up at 0")
+	eq(seq.call("increment", {"tiles": [1, 2, 3], "ops": ["+", "+"]}, 3).map(func(p): return p[0]), [15, 30, 45], "relic increment: +5 Chips per cell scored, kept")
+	eq(seq.call("monotonic", {"tiles": [1, 2, 3], "ops": ["+", "+"]}, 3).map(func(p): return p[0]), [15, 30, 45], "relic monotonic: +15 Chips per Run played")
+	eq(seq.call("perfect_square", {"tiles": [1, 2, 3, 6], "ops": ["+", "+", "+"]}, 2).map(func(p): return p[0]), [4, 8], "relic perfect_square: +4 Chips per 4-cell line")
+	eq(seq.call("smallest_prime", {"tiles": [2, 5], "ops": ["+"]}, 2).map(func(p): return p[0]), [8, 16], "relic smallest_prime: +8 Chips per 2 scored")
+	var cs = mod(catalog, "composite_streak")
+	var csv := []
+	for ln in [{"tiles": [4, 6], "ops": ["+"]}, {"tiles": [8, 9], "ops": ["+"]}, {"tiles": [2, 4], "ops": ["+"]}, {"tiles": [4, 8], "ops": ["+"]}]:
+		csv.append(sc.score_line(ln, {}, [cs], null, null, run)["mult"] - sc.score_line(ln, {}, [], null, null, run)["mult"])
+	eq(csv, [1, 2, 0, 1], "relic composite_streak: +1 per line without primes, a prime resets")
+	var gr = mod(catalog, "gradient")
+	sc.score_line({"tiles": [1, 2], "ops": ["+"]}, {}, [gr], null, null, run)
+	sc.score_line({"tiles": [1, 2], "ops": ["+"]}, {}, [gr], null, null, run)
+	gr.on_rewrite({})
+	eq(int(gr.state["n"]), 1, "relic gradient: +1 per line, −1 per Rewrite")
+	var sp2 = mod(catalog, "second_pair")
+	eq(seq.call("second_pair", {"tiles": [1, 3, 5], "ops": ["+", "+"]}, 2).map(func(p): return p[1]), [2, 4] if sc.make_ctx({"tiles": [1, 3, 5], "ops": ["+", "+"]})["contains"].has("progression") else [1.0, 1.0], "relic second_pair: +2 Mult per Step played")
+	for id in ["modulo_six", "decay", "increment", "monotonic", "perfect_square", "smallest_prime", "composite_streak", "gradient", "second_pair"]:
+		covered.append(id)
+	# End of round, through a real run
+	var won := func(seed: String, ids: Array):
+		var x = Run.new_run(catalog, seed)
+		for id in ids:
+			x.modifiers.append(mod(catalog, id))
+		x.start_blind()
+		return x
+	var finish := func(x) -> Dictionary:
+		x.score = x.requirement
+		x._check_round_end()
+		var d := {}
+		for row in x.last_cash_out["rows"]:
+			d[row["label"]] = row["dollars"]
+		return d
+	var a = won.call("RE_ANN", ["annuity", "escape_velocity", "accrual", "depreciation"])
+	var sell0: int = a.sell_value(a.modifiers[2])
+	var rows: Dictionary = finish.call(a)
+	eq([rows.get("Annuity", 0), rows.get("Escape Velocity", 0)], [4, 1], "relic annuity / escape_velocity: $4, $1 at the end of a round")
+	eq(a.sell_value(a.modifiers[2]), sell0 + 3, "relic accrual: sell value +$3 each round")
+	eq(int(a.modifiers[3].state["rounds"]), 1, "relic depreciation: counts rounds")
+	var ev = won.call("RE_ESC", ["escape_velocity"])
+	ev.blind = 2
+	eq(finish.call(ev).get("Escape Velocity", 0), 3, "relic escape_velocity: +$2 after each Boss beaten")
+	var nn = won.call("RE_NINE", ["nines"])
+	var nines := 0
+	for c in nn.grid.tiles:
+		if int(nn.grid.tiles[c]["value"]) == 9:
+			nines += 1
+	var placed := 0
+	for c in nn.grid.white_cells():
+		if placed < 2 and not nn.grid.tiles.has(c):
+			nn.grid.tiles[c] = {"value": 9}
+			placed += 1
+	eq(finish.call(nn).get("Nines", 0), nines + 2, "relic nines: $1 per 9 locked into the grid")
+	var pt = won.call("RE_PAT", ["patience", "exponential_growth"])
+	pt.money = 17
+	var prow: Dictionary = finish.call(pt)
+	eq([prow.get("Patience", 0), prow.get("Exponential Growth", 0)], [2 * pt.rewrites_left, 3], "relic patience / exponential_growth: $2 per unused Rewrite; $1 more interest per $5")
+	var pt2 = won.call("RE_PAT2", ["patience"])
+	pt2.rewrite(pt2.open_lines()[0])
+	eq(finish.call(pt2).get("Patience", 0), 0, "relic patience: nothing once a Rewrite is used")
+	for id in ["annuity", "escape_velocity", "accrual", "depreciation", "nines", "patience", "exponential_growth"]:
+		covered.append(id)
+	# Decaying Relics leave; Half-Life's decay lets Isotope appear
+	var dp = won.call("RE_POP", ["depreciation"])
+	dp.modifiers[0].state["rounds"] = 4
+	finish.call(dp)
+	eq(dp.modifiers.size(), 0, "relic depreciation: gone when it reaches 0")
+	var hl_gone := 0
+	for k in 120:
+		var h = won.call("RE_HL%d" % k, ["half_life"])
+		finish.call(h)
+		if h.modifiers.is_empty():
+			hl_gone += 1
+			is_true(h.relic_allowed("isotope") and not h.relic_allowed("half_life"), "relic half_life: once decayed, Isotope is allowed and Half-Life is not") if hl_gone == 1 else null
+	is_true(hl_gone > 8 and hl_gone < 35, "relic half_life: decays about 1 round in 6 (%d of 120)" % hl_gone)
+	var fresh = Run.new_run(catalog, "RE_ISO")
+	is_true(not fresh.relic_allowed("isotope"), "relic isotope: not offered before Half-Life decays")
+	for id in ["half_life", "isotope"]:
+		covered.append(id)
+	# Round rules and slots
+	var rules_of := func(ids: Array) -> Array:
+		var x = Run.new_run(catalog, "RULES" + "_".join(ids))
+		for id in ids:
+			x.modifiers.append(mod(catalog, id))
+		x.start_blind()
+		return [x.plays_left, x.rewrites_left]
+	var base_pr: Array = rules_of.call([])
+	eq(rules_of.call(["scratchpad"]), [base_pr[0], base_pr[1] + 1], "relic scratchpad: +1 Rewrite")
+	eq(rules_of.call(["breadth"]), [base_pr[0] - 1, base_pr[1] + 2], "relic breadth: +2 Rewrites, −1 Play")
+	eq(rules_of.call(["leverage"]), [base_pr[0], maxi(0, base_pr[1] - 2)], "relic leverage: −2 Rewrites")
+	eq(rules_of.call(["draft_paper"]), [base_pr[0], base_pr[1] + 3], "relic draft_paper: +3 Rewrites")
+	eq(rules_of.call(["shrinking_bound"]), [base_pr[0], base_pr[1] + 5], "relic shrinking_bound: +5 Rewrites at first")
+	eq(rules_of.call(["trade_off", "scratchpad"]), [base_pr[0] + 3, 0], "relic trade_off: +3 Plays, no Rewrites (even with Scratchpad)")
+	var dpx = Run.new_run(catalog, "DRAFTSLOT")
+	dpx.modifiers.append(mod(catalog, "draft_paper"))
+	eq(dpx.mod_slots(), dpx.params["mod_slots"] - 1, "relic draft_paper: −1 Relic slot")
+	var cap = Run.new_run(catalog, "CAPA")
+	cap.start_blind()
+	var sp0: int = cap.grid.specials.size()
+	var cap2 = Run.new_run(catalog, "CAPA")
+	cap2.modifiers.append(mod(catalog, "capacity"))
+	cap2.start_blind()
+	eq(cap2.grid.specials.size(), sp0 + 1, "relic capacity: +1 special cell in a new grid")
+	var po = Run.new_run(catalog, "POPUL")
+	po.modifiers.append(mod(catalog, "population"))
+	po.modifiers.append(mod(catalog, "toolsmith"))
+	po.start_blind()
+	is_true(po.modifiers.size() == 4 and po.modifiers.slice(2).all(func(m): return m.data["rarity"] == "common") and po.consumables.size() == 1, "relic population / toolsmith: 2 Common Relics and a Tool when a Challenge starts")
+	for id in ["scratchpad", "breadth", "leverage", "draft_paper", "shrinking_bound", "trade_off", "capacity", "population", "toolsmith"]:
+		covered.append(id)
+	# Run context really reaches scoring (submitting a line with Reserve gives its Chips)
+	var rc = Run.new_run(catalog, "RCTX")
+	rc.modifiers.append(mod(catalog, "reserve"))
+	rc.start_blind()
+	var ctx_r: Dictionary = rc._run_ctx(0)
+	eq([ctx_r["rewrites_left"], ctx_r["relics"].size(), ctx_r["mod_slots"]], [rc.rewrites_left, 1, rc.mod_slots()], "relics: scoring sees Rewrites left, Relics owned and slots")
+	for k in 3:
+		var bx = Run.new_run(catalog, "BOTREL%d" % k)
+		for id in ["unit", "prime_mult", "modulo_six", "decay", "annuity", "scratchpad"]:
+			bx.modifiers.append(mod(catalog, id))
+		var steps := 0
+		while Bot.step(bx) and steps < 3000:
+			steps += 1
+		is_true(bx.phase in ["lost", "won"], "relics batch 1: a bot run with six of them ends (%s, ante %d)" % [bx.phase, bx.ante])
 	suites_done += 1
 
 

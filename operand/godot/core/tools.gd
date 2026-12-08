@@ -262,7 +262,7 @@ static func _use_plain(run, id: String) -> Dictionary:
 			if not run.relic_room():
 				return {"ok": false, "error": "no free Relic slot"}
 			var owned: Array = run.modifiers.map(func(m): return m.id)
-			var pool: Array = run.catalog["modifiers"].filter(func(e): return Registry.is_implemented("modifiers", e["id"]) and not owned.has(e["id"]) and SHOP_RARITIES.has(e["rarity"]))
+			var pool: Array = run.catalog["modifiers"].filter(func(e): return Registry.is_implemented("modifiers", e["id"]) and run.relic_allowed(e["id"]) and not owned.has(e["id"]) and SHOP_RARITIES.has(e["rarity"]))
 			if pool.is_empty():
 				return {"ok": false, "error": "no Relic left to create"}
 			var e: Dictionary = run.rng.pick("tool", pool)
