@@ -90,6 +90,7 @@ var boss_rerolls_used := 0      # this Ante
 var last_consumable := {}       # the last Tool or Upgrade used (for Recall): {"id", "kind"}
 var lemmas: Array = []          # held Lemmas: [{"id", "pattern"?}], oldest first
 var blind_lemmas: Array = []    # this Ante's Lemmas for skipping the Minor and the Major Challenge
+var cell_specials: Array = []  # special cells collected from Cell Packs: put on every new grid
 var skipped: Array = []         # Challenges (0 Minor, 1 Major) skipped this Ante
 var lemma_events: Array = []    # what Lemmas just did, for the screen to show (drained by the UI)
 
@@ -102,13 +103,17 @@ const THEOREMS_READY := ["tool_supply", "tool_monopoly", "pigeonhole", "pigeonho
 const THEOREM_COST := 10
 const BOSS_REROLL_COST := 10
 ## Packs that work today, and their sizes: shown, picks, base price.
-const PACKS_READY := {"orbit_p": 4, "toolkit_p": 4, "modifier_p": 2, "anomaly_p": 1}      # kind → shop weight
+const PACKS_READY := {"orbit_p": 4, "toolkit_p": 4, "modifier_p": 2, "anomaly_p": 1, "tile_p": 4}      # kind → shop weight
 const PACK_SIZES := {
 	"orbit_p": {"normal": [3, 1, 4], "jumbo": [5, 1, 6], "mega": [5, 2, 8]},
 	"toolkit_p": {"normal": [3, 1, 4], "jumbo": [5, 1, 6], "mega": [5, 2, 8]},
 	"modifier_p": {"normal": [2, 1, 4], "jumbo": [4, 1, 6], "mega": [4, 2, 8]},
 	"anomaly_p": {"normal": [2, 1, 4], "jumbo": [4, 1, 6], "mega": [4, 2, 8]},
+	"tile_p": {"normal": [3, 1, 4], "jumbo": [5, 1, 6], "mega": [5, 2, 8]},
 }
+## Coatings a Cell Pack or Anomaly can give (Variable waits on wildcard digits).
+const CELL_COATINGS := ["weighted", "charged", "iron_c", "crystal_c", "gilded", "probable", "zero"]
+const CELL_MARKS := ["gold_m", "echo_m", "orbit_m", "insight_m"]
 const PACK_SIZE_WEIGHT := {"normal": 8, "jumbo": 4, "mega": 1}
 
 
@@ -319,6 +324,8 @@ func start_blind() -> Dictionary:
 		if params.get("extra_specials", 0) > 0:
 			grid.add_specials(rng, params["extra_specials"])   # Working / Extended Memory
 		_trial_new_grid()
+		for sp in cell_specials:
+			_place_cell_special(sp)
 	if trial_rule("burn_scored_digits", false):
 		trial_state["burned"] = []   # spent digits come back with each Challenge
 	grid.digits = rules["digits"].duplicate()
@@ -1299,6 +1306,11 @@ func open_pack(i: int) -> Dictionary:
 
 
 func _pack_choices(kind: String, n: int) -> Array:
+	if kind == "tile_p":
+		var cells := []
+		for k in n:
+			cells.append(_roll_cell_special())
+		return cells
 	var pool: Array
 	if kind == "orbit_p":
 		pool = catalog["celestials"].map(func(c): return c["id"])
@@ -1340,6 +1352,42 @@ func _pack_choices(kind: String, n: int) -> Array:
 	return out
 
 
+## A Cell Pack choice, in the reference's Standard Pack proportions: a coating 40% of the time,
+## a finish at twice the shop rate (never Inverse), a mark 20%; a choice is never plain (a
+## coating is given when nothing else came up).
+func _roll_cell_special() -> Dictionary:
+	var sp := {}
+	if rng.randf_in("cellpack") > 0.6:
+		sp["coating"] = rng.pick("cellpack", CELL_COATINGS)
+	var roll: float = rng.randf_in("cellpack")
+	if roll > 0.988:
+		sp["finish"] = "fractal"
+	elif roll > 0.96:
+		sp["finish"] = "prismatic"
+	elif roll > 0.92:
+		sp["finish"] = "etched"
+	if rng.randf_in("cellpack") > 0.8:
+		sp["mark"] = rng.pick("cellpack", CELL_MARKS)
+	if sp.is_empty():
+		sp["coating"] = rng.pick("cellpack", CELL_COATINGS)
+	return sp
+
+
+## Puts one collected special on a random empty cell of the current grid (no digit, no special
+## yet). Returns the cell, or (-1, -1) when the grid has no room.
+func _place_cell_special(sp: Dictionary) -> Vector2i:
+	if grid == null:
+		return Vector2i(-1, -1)
+	var free: Array = grid.white_cells().filter(func(c): return not grid.specials.has(c) and not grid.tiles.has(c) and not entries.has(c))
+	if free.is_empty():
+		return Vector2i(-1, -1)
+	free.sort()
+	var c: Vector2i = rng.pick("cellpack", free)
+	grid.specials[c] = sp.duplicate()
+	_best_cache = {}
+	return c
+
+
 ## Take choice j: an Upgrade levels its hand at once; a Relic needs a free slot.
 func pick_from_pack(j: int) -> Dictionary:
 	if pack_open.is_empty():
@@ -1347,6 +1395,18 @@ func pick_from_pack(j: int) -> Dictionary:
 	var choices: Array = pack_open["choices"]
 	if j < 0 or j >= choices.size() or pack_open["taken"].has(j):
 		return _err("not available")
+	if pack_open["id"] == "tile_p":
+		# A special cell joins the collection: on the grid now and on every new grid.
+		var sp: Dictionary = choices[j]
+		cell_specials.append(sp.duplicate())
+		var placed := _place_cell_special(sp)
+		pack_open["taken"].append(j)
+		pack_open["picks_left"] -= 1
+		var co := {"ok": true, "cell": sp, "placed": placed != Vector2i(-1, -1)}
+		if pack_open["picks_left"] <= 0:
+			pack_open = {}
+			co["closed"] = true
+		return co
 	var id: String = choices[j]
 	var out := {"ok": true, "id": id}
 	if Anomalies.is_ready(id) and pack_open["id"] != "anomaly_p" and not Tools.needs_targets(id):
@@ -1455,7 +1515,7 @@ func to_dict() -> Dictionary:
 		"trial_id": trial_id, "trial_state": trial_state,
 		"theorems": theorems, "pack_open": pack_open, "boss_rerolls_used": boss_rerolls_used,
 		"chaos_id": chaos_id, "last_consumable": last_consumable,
-		"lemmas": lemmas, "blind_lemmas": blind_lemmas, "skipped": skipped,
+		"lemmas": lemmas, "blind_lemmas": blind_lemmas, "skipped": skipped, "cell_specials": cell_specials,
 	}
 	if grid:
 		var ent := []
@@ -1505,6 +1565,7 @@ static func from_dict(cat: Dictionary, d: Dictionary):
 	r.lemmas = d.get("lemmas", [])
 	r.blind_lemmas = d.get("blind_lemmas", [])
 	r.skipped = d.get("skipped", []).map(func(x): return int(x))
+	r.cell_specials = d.get("cell_specials", [])
 	if r.blind_lemmas.size() < 2:      # saves from before Lemmas
 		r.blind_lemmas = [Lemmas.roll(r), Lemmas.roll(r)]
 	if r.chaos_id != "":

@@ -438,6 +438,18 @@ func _anomaly_screens() -> void:
 	await _shot("22b_genius_in_pack")
 	run.skip_pack()
 	ui._close_overlay(false)
+	# A Cell Pack: special cells to collect; then Run Info lists the collection
+	run.phase = "shop"
+	run.pack_open = {"id": "tile_p", "size": "jumbo", "choices": [{"coating": "charged"}, {"coating": "gilded", "mark": "orbit_m"}, {"finish": "prismatic"}, {"mark": "echo_m"}, {"coating": "crystal_c", "finish": "etched"}], "taken": [], "picks_left": 1}
+	ui.refresh()
+	await get_tree().create_timer(0.6).timeout
+	await _shot("23_cell_pack")
+	run.pick_from_pack(1)
+	run.cell_specials.append({"finish": "fractal"})
+	ui._close_overlay(false)
+	ui._open_run_info()
+	await _shot("23a_run_info_cells")
+	ui._close_overlay(false)
 
 
 ## Save a run mid-round, go back to the menu, and continue it through the real buttons.

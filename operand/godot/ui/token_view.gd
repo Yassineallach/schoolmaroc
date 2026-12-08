@@ -362,6 +362,10 @@ func _draw_pack(r: Rect2) -> void:
 		draw_style_box(K.sb(Color("3aa38f"), 4, 0), t)
 		for k in 4:
 			draw_line(Vector2(t.position.x + 3, t.position.y + 4 + k * t.size.y * 0.2), Vector2(t.position.x + t.size.x * 0.45, t.position.y + 4 + k * t.size.y * 0.2), Color.WHITE, 2.0)
+	elif glyph == "cell":
+		var t := Rect2(c - Vector2(rad, rad), Vector2(rad * 2.0, rad * 2.0))
+		draw_style_box(K.sb(K.CARD_FACE, 6, 0), t)
+		draw_style_box(K.sb(K.GOLD, 3, 0), Rect2(t.position + Vector2(3, 3), t.size * 0.34))
 	elif glyph == "shard":
 		_shard(c, rad * 1.1, Color("6a3fd0"))
 	elif glyph == "hex":

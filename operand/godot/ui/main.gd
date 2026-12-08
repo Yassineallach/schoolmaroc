@@ -1536,7 +1536,7 @@ func _show_card_tip() -> void:
 			var spec: Array = Run.PACK_SIZES[pk["id"]][pk["size"]]
 			card = pack_nodes[i]
 			name = "%s · %s" % [Game.run_entry("packs", pk["id"]).get("name", ""), str(pk["size"]).capitalize()]
-			effect = "Choose %d of %d %s." % [spec[1], spec[0], {"orbit_p": "Upgrades (used at once)", "toolkit_p": "Tools (grid Tools are kept for a Challenge)", "anomaly_p": "Anomalies (grid Anomalies are kept for a Challenge)"}.get(pk["id"], "Relics")]
+			effect = "Choose %d of %d %s." % [spec[1], spec[0], {"orbit_p": "Upgrades (used at once)", "toolkit_p": "Tools (grid Tools are kept for a Challenge)", "anomaly_p": "Anomalies (grid Anomalies are kept for a Challenge)", "tile_p": "special cells (placed on this grid and every new one)"}.get(pk["id"], "Relics")]
 			badge = "Pack"
 			badge_col = PACK_COLOUR.get(pk["id"], K.PURPLE)
 	if card == null or not is_instance_valid(card):
@@ -2754,14 +2754,14 @@ func _shop_theorem_one(t: Dictionary, which: int, entering: bool) -> Control:
 	return _shop_column(t["cost"], tok, btn)
 
 
-const PACK_COLOUR := {"orbit_p": Color("2f6fd0"), "modifier_p": Color("c2443c"), "toolkit_p": Color("2c8c7a"), "anomaly_p": Color("3b2a66")}
+const PACK_COLOUR := {"orbit_p": Color("2f6fd0"), "modifier_p": Color("c2443c"), "toolkit_p": Color("2c8c7a"), "anomaly_p": Color("3b2a66"), "tile_p": Color("b08d4f")}
 
 
 func _pack_token(id: String, size_word: String, size: Vector2) -> Token:
 	var tok := Token.new()
 	tok.kind = "pack"
 	tok.title = Game.run_entry("packs", id).get("name", id)
-	tok.glyph = {"modifier_p": "hex", "toolkit_p": "tool", "anomaly_p": "shard"}.get(id, "orb")
+	tok.glyph = {"modifier_p": "hex", "toolkit_p": "tool", "anomaly_p": "shard", "tile_p": "cell"}.get(id, "orb")
 	tok.accent = PACK_COLOUR.get(id, K.PURPLE)
 	tok.tile = {"size": size_word}
 	tok.custom_minimum_size = size
@@ -2807,6 +2807,11 @@ func _open_pack_screen() -> void:
 	var row := K.hbox(18)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	var orbit: bool = po["id"] == "orbit_p"
+	if po["id"] == "tile_p":
+		_cell_pack_row(row, po)
+		v.add_child(row)
+		_pack_skip(v)
+		return
 	for j in po["choices"].size():
 		var id: String = po["choices"][j]
 		var hidden_card: bool = Anomalies.HIDDEN.has(id) and po["id"] != "anomaly_p"   # Genius / Singularity
@@ -2859,13 +2864,76 @@ func _open_pack_screen() -> void:
 		col.add_child(K.center(take))
 		row.add_child(col)
 	v.add_child(row)
+	_pack_skip(v)
+
+
+func _pack_skip(v: Control) -> void:
 	var skip := K.button("Skip", K.ORANGE, 24, Vector2(0, 56))
 	skip.pressed.connect(func():
-		run.skip_pack()
+		Game.run.skip_pack()
 		_close_overlay(false)
 		Game.save()
 		refresh())
 	v.add_child(skip)
+
+
+## A special cell on its own (Cell Pack choices): a blank tile with the grid's badge and finish.
+func _special_cell(sp: Dictionary, size: float) -> Control:
+	var t := Token.new()
+	t.kind = "cell"
+	t.title = ""
+	t.float_motion = true
+	t.custom_minimum_size = Vector2(size, size)
+	if sp.has("coating") or sp.has("mark"):
+		var badge := K.box(K.label(_special_short(sp), int(size * 0.2)), _special_color(sp), 1, 6)
+		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		badge.position = Vector2(6, 6)
+		t.add_child(badge)
+	if sp.has("finish"):
+		t.material = _finish_material(sp["finish"], Vector2(size, size), size)
+		t.material.set_shader_parameter("origin", Vector2(size, size) / 2.0)
+	return t
+
+
+## Each part of a special cell, as "Name: effect" lines.
+func _special_lines(sp: Dictionary) -> String:
+	var out := []
+	for k in ["coating", "mark", "finish"]:
+		if sp.has(k):
+			var one := {k: sp[k]}
+			out.append("[color=#%s]%s[/color]: %s" % [_special_color(one).lightened(0.35).to_html(false), _special_name(one), K.effect_bbcode(_special_effect(one))])
+	return "\n".join(out)
+
+
+## Cell Pack choices: each a special cell with what it does and Take.
+func _cell_pack_row(row: HBoxContainer, po: Dictionary) -> void:
+	var run = Game.run
+	for j in po["choices"].size():
+		var sp: Dictionary = po["choices"][j]
+		var col := K.vbox(6)
+		col.custom_minimum_size = Vector2(200, 0)
+		var taken: bool = po["taken"].has(j)
+		var cell := _special_cell(sp, 104)
+		cell.modulate.a = 0.45 if taken else 1.0
+		col.add_child(K.center(cell))
+		col.add_child(K.rich(_special_lines(sp), 15, true, 200))
+		var take := K.button("Taken" if taken else "Take", K.GREEN, 22, Vector2(140, 52))
+		take.one_press = true
+		take.set_meta("sfx", "")
+		take.disabled = taken
+		take.pressed.connect(func():
+			var r: Dictionary = run.pick_from_pack(j)
+			if r.get("ok", false):
+				Sound.play("card", 1.0, 0.9)
+				toast("Added to your cells" + (": on this grid now" if r.get("placed", false) and run.phase == "round" else ""))
+			else:
+				Sound.play("refuse")
+				toast(r.get("error", ""))
+			_close_overlay(false)
+			Game.save()
+			refresh())
+		col.add_child(K.center(take))
+		row.add_child(col)
 
 
 # ── End of run ──────────────────────────────────────────────────────────────────
@@ -3209,6 +3277,15 @@ func _open_run_info() -> void:
 	if not run.theorems.is_empty():
 		var names: Array = run.theorems.map(func(id): return Game.run_entry("theorems", id).get("name", id))
 		v.add_child(K.box(K.para("Theorems: " + ", ".join(names), 17, K.WHITE), K.PURPLE.darkened(0.55), 6, 10))
+	if not run.cell_specials.is_empty():
+		# Cells from Cell Packs: placed again on every new grid.
+		var cells: Array = run.cell_specials.map(func(sp):
+			var parts := []
+			for k in ["coating", "mark", "finish"]:
+				if sp.has(k):
+					parts.append(_special_name({k: sp[k]}))
+			return " + ".join(parts))
+		v.add_child(K.box(K.para("Your cells (on every new grid): " + ", ".join(cells), 17, K.WHITE), Color("b08d4f").darkened(0.55), 6, 10))
 	if run.trial_id != "":
 		var te: Dictionary = Game.run_entry("challenges", run.trial_id)
 		v.add_child(K.box(K.para("Trial: %s. %s" % [te.get("name", ""), te.get("effect", "")], 17, K.WHITE), K.PURPLE.darkened(0.45), 6, 10))

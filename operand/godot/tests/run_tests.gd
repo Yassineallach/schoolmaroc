@@ -36,6 +36,7 @@ func _init() -> void:
 	test_lemmas(catalog)
 	test_anomalies(catalog)
 	test_inverse_legendary(catalog)
+	test_cell_packs(catalog)
 	test_kakuro(catalog)
 	test_ante_grid(catalog)
 	test_bosses_and_bags(catalog)
@@ -50,9 +51,9 @@ func _initialize() -> void:
 func _finish() -> void:
 	test_sound()
 	test_mascot()
-	if suites_done != 18:
+	if suites_done != 19:
 		failures += 1
-		printerr("FAIL: only %d of 18 suites ran to the end (script error above)" % suites_done)
+		printerr("FAIL: only %d of 19 suites ran to the end (script error above)" % suites_done)
 	print("%d checks, %d failures" % [checks, failures])
 	if failures == 0:
 		var f := FileAccess.open("res://tests/tested.json", FileAccess.WRITE)
@@ -1714,6 +1715,72 @@ func test_inverse_legendary(catalog: Dictionary) -> void:
 	is_true(ca.consumables.size() == 3 and ca.consumables[2].get("finish", "") == "inverse" and ca.cons_count() == 2, "cantor: leaving the shop makes an Inverse copy (no slot used)")
 	for id in ["inverse", "negation", "genius", "inverse_l", "gauss", "hilbert", "eratosthenes", "euler", "cantor"]:
 		covered.append(id)
+	suites_done += 1
+
+
+func test_cell_packs(catalog: Dictionary) -> void:
+	var Lm = load("res://core/lemmas.gd")
+	var x = Run.new_run(catalog, "CELLP")
+	var stats := {"coating": 0, "finish": 0, "mark": 0}
+	var plain := 0
+	for k in 600:
+		var sp: Dictionary = x._roll_cell_special()
+		if sp.is_empty():
+			plain += 1
+		for key in stats:
+			if sp.has(key):
+				stats[key] += 1
+		if sp.get("finish", "") == "inverse" or (sp.has("coating") and not Run.CELL_COATINGS.has(sp["coating"])) or (sp.has("mark") and not Run.CELL_MARKS.has(sp["mark"])):
+			plain += 1000
+	is_true(plain == 0 and stats["mark"] > 80 and stats["mark"] < 170 and stats["finish"] > 20 and stats["finish"] < 80, "cell pack: every choice has a working special; marks ~20%%, finishes ~8%% (%s of 600)" % [stats])
+	x.phase = "shop"
+	x.money = 20
+	x.shop["packs"] = [{"id": "tile_p", "size": "normal", "base_cost": 4, "cost": 4, "sold": false}]
+	eq(x.open_pack(0)["ok"], true, "cell pack: opens in the shop")
+	eq(x.pack_open["choices"].size(), 3, "cell pack: Normal shows 3")
+	var chosen: Dictionary = x.pack_open["choices"][1]
+	var r: Dictionary = x.pick_from_pack(1)
+	is_true(r["ok"] and x.cell_specials == [chosen] and x.pack_open.is_empty(), "cell pack: the chosen cell joins the collection")
+	# Placed on every new grid, on top of the grid's own specials
+	x.phase = "blind_select"
+	x.start_blind()
+	var count_of := func(run, sp: Dictionary) -> int:
+		var n := 0
+		for c in run.grid.specials:
+			if run.grid.specials[c] == sp:
+				n += 1
+		return n
+	is_true(count_of.call(x, chosen) >= 1, "cell pack: the collected cell is on the grid")
+	x.cell_specials.append({"mark": "gold_m", "coating": "charged"})
+	x.ante = 2
+	x.phase = "blind_select"
+	x.blind = 0
+	x.start_blind()
+	is_true(count_of.call(x, chosen) >= 1 and count_of.call(x, {"mark": "gold_m", "coating": "charged"}) >= 1, "cell pack: every collected cell is placed on each new Ante's grid")
+	# Taken mid-Challenge: placed on the current grid at once, never on a digit
+	var y = Run.new_run(catalog, "CELLNOW")
+	y.start_blind()
+	var before: int = y.grid.specials.size()
+	y.pack_open = {"id": "tile_p", "size": "normal", "choices": [{"coating": "charged"}], "taken": [], "picks_left": 1}
+	var yr: Dictionary = y.pick_from_pack(0)
+	eq([yr["placed"], y.grid.specials.size()], [true, before + 1], "cell pack: placed on the current grid at once")
+	# Cell Lemma: a free Mega Cell Pack from Ante 2
+	var cl = Run.new_run(catalog, "CELLLEM")
+	Lm.add(cl, {"id": "tile_l"})
+	Lm.fire(cl, "select")
+	eq([cl.pack_open.get("id", ""), cl.pack_open.get("size", ""), cl.pack_open.get("picks_left", 0)], ["tile_p", "mega", 2], "cell lemma: a free Mega Cell Pack (choose 2)")
+	eq(Lm.SPEC["tile_l"][1], 2, "cell lemma: from Ante 2")
+	# Save and a bot run that buys Cell Packs
+	var sv = Run.from_dict(catalog, JSON.parse_string(JSON.stringify(x.to_dict())))
+	eq(sv.cell_specials.size(), 2, "save: collected cells survive")
+	for k in 3:
+		var bt = Run.new_run(catalog, "BOTCELL%d" % k)
+		var steps := 0
+		while Bot.step(bt) and steps < 3000:
+			steps += 1
+		is_true(bt.phase in ["lost", "won"], "cell packs: a bot run ends (%s, ante %d, %d cells collected)" % [bt.phase, bt.ante, bt.cell_specials.size()])
+	covered.append("tile_p")
+	covered.append("tile_l")
 	suites_done += 1
 
 
