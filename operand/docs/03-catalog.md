@@ -128,7 +128,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 100 | Seltzer | Retrigger all played cards for 10 hands | **Fizz** | Retrigger all cells for the next 10 lines, then expires. | uncommon | special cells | tested ✓src |
 | 101 | Castle | +3 Chips per discarded card of a suit; suit changes | **Residue Class** | Gains +3 Chips per Rewrite whose new target ≡ k (mod 3); k changes each round. | uncommon | Scratchpad | tested ✓src |
 | 102 | Mr. Bones | Prevents death at 25% of required score; self-destructs | **Approximation** | Prevents a loss if score is at least 25% of the requirement; then destroyed. | uncommon | safety | tested ✓src |
-| 103 | Acrobat | ×3 Mult on final hand | **Last Term** | ×3 Mult on the final Play of the round. | uncommon | Final Term | designed ✓src |
+| 103 | Acrobat | ×3 Mult on final hand | **Last Term** | ×3 Mult on the final Play of the round. | uncommon | Final Term | tested ✓src |
 | 104 | Sock and Buskin | Retrigger face cards | **Prime Echo** | Retrigger each scored prime digit. | uncommon | Prime Mult, Prime Chip | tested ✓src |
 | 105 | Troubadour | +2 hand size, −1 hand | **Breadth** | +2 Rewrites, −1 Play. | uncommon | pending effects | tested ✓src |
 | 106 | Certificate | Adds a random sealed card to hand at round start | **Proof Certificate** | At round start, one random cell gains a random Mark. | uncommon | Marks | tested ✓src |

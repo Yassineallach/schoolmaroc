@@ -1913,6 +1913,7 @@ func test_relics_1(catalog: Dictionary) -> void:
 	eq(sc.score_line(ft, {}, [mod(catalog, "final_term")], null, null, r1)["chips"], sc.score_line(ft, {}, [], null, null, r1)["chips"] + 12, "relic final_term: every cell twice on the last Play")
 	eq(sc.score_line(ft, {}, [mod(catalog, "last_term")], null, null, r1)["mult"], sc.score_line(ft, {}, [], null, null, r1)["mult"] * 3.0, "relic last_term: ×3 on the last Play")
 	covered.append("final_term")
+	covered.append("last_term")
 	# First Prime: only the first prime cell
 	var fp := {"tiles": [4, 3, 5], "ops": ["+", "+"]}
 	eq(sc.score_line(fp, {}, [mod(catalog, "first_prime")], null, null, run)["mult"], sc.score_line(fp, {}, [], null, null, run)["mult"] * 2.0, "relic first_prime: ×2 once, for the first prime")
