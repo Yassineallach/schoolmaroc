@@ -2,14 +2,222 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>three.js starter</title>
-    <style>
-      html, body { margin: 0; height: 100%; overflow: hidden; background: #111; }
-      canvas { display: block; }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#ff6fae" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="description" content="Wobble Rush: an offline party knockout game. Race, survive and wobble your way to the crown against 31 rivals." />
+    <link rel="icon" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <title>Wobble Rush</title>
   </head>
   <body>
+    <div id="app">
+      <div id="view"></div>
+
+      <!-- Boot -->
+      <section id="boot" class="screen active">
+        <div class="logo big"><span>WOBBLE</span><span>RUSH</span></div>
+        <div class="bar"><div id="bootBar"></div></div>
+        <p id="bootText">Inflating contestants…</p>
+      </section>
+
+      <!-- Main menu -->
+      <section id="menu" class="screen">
+        <header class="topbar">
+          <div class="profile">
+            <div class="lvl"><span id="lvlNum">1</span></div>
+            <div class="xp">
+              <div class="xpname" id="profileName">Level 1</div>
+              <div class="xpbar"><div id="xpFill"></div></div>
+            </div>
+          </div>
+          <div class="crowns"><span class="crown-ico"></span><span id="winCount">0</span></div>
+        </header>
+        <div class="logo"><span>WOBBLE</span><span>RUSH</span></div>
+        <nav class="menu-buttons">
+          <button class="btn primary huge" data-act="play">PLAY</button>
+          <div class="row">
+            <button class="btn" data-act="customize">Customise</button>
+            <button class="btn" data-act="settings">Settings</button>
+          </div>
+        </nav>
+        <p class="hint" id="menuHint"></p>
+      </section>
+
+      <!-- Show selection -->
+      <section id="shows" class="screen">
+        <header class="screen-title">
+          <button class="back" data-act="back" aria-label="Back">‹</button>
+          <h2>Choose a Show</h2>
+        </header>
+        <div class="cards">
+          <button class="card show-card c-pink" data-show="classic">
+            <div class="card-badge">5 ROUNDS</div>
+            <h3>Classic Show</h3>
+            <p>32 Wobblers. Races, survivals and a final. Only one takes the crown.</p>
+          </button>
+          <button class="card show-card c-blue" data-show="quick">
+            <div class="card-badge">3 ROUNDS</div>
+            <h3>Quick Show</h3>
+            <p>A short knockout for a coffee break. Straight to the final.</p>
+          </button>
+          <button class="card show-card c-yellow" data-show="practice">
+            <div class="card-badge">ANY ROUND</div>
+            <h3>Practice</h3>
+            <p>Pick any round and play it as often as you like. No eliminations count.</p>
+          </button>
+        </div>
+      </section>
+
+      <!-- Practice round picker -->
+      <section id="practice" class="screen">
+        <header class="screen-title">
+          <button class="back" data-act="back" aria-label="Back">‹</button>
+          <h2>Practice</h2>
+        </header>
+        <div class="cards scroll" id="practiceList"></div>
+      </section>
+
+      <!-- Customise -->
+      <section id="customize" class="screen">
+        <header class="screen-title">
+          <button class="back" data-act="back" aria-label="Back">‹</button>
+          <h2>Customise</h2>
+        </header>
+        <div class="custom-panel">
+          <div class="tabs" id="customTabs"></div>
+          <div class="subtabs" id="customSub"></div>
+          <div class="grid" id="customGrid"></div>
+        </div>
+        <button class="btn random" data-act="randomLook">Surprise me</button>
+      </section>
+
+      <!-- Settings -->
+      <section id="settings" class="screen">
+        <header class="screen-title">
+          <button class="back" data-act="back" aria-label="Back">‹</button>
+          <h2>Settings</h2>
+        </header>
+        <div class="settings-panel scroll">
+          <label class="set"><span>Music</span><input type="range" min="0" max="1" step="0.05" id="setMusic" /></label>
+          <label class="set"><span>Sound effects</span><input type="range" min="0" max="1" step="0.05" id="setSfx" /></label>
+          <label class="set"><span>Graphics</span>
+            <select id="setQuality"><option value="auto">Auto</option><option value="low">Low (fastest)</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+          <label class="set"><span>Rival skill</span>
+            <select id="setDifficulty"><option value="easy">Relaxed</option><option value="normal">Normal</option><option value="hard">Fierce</option></select></label>
+          <label class="set"><span>Qualifiers per round</span>
+            <select id="setQualify"><option value="generous">Generous</option><option value="normal">Normal</option><option value="tight">Tight</option></select></label>
+          <label class="set"><span>Camera speed</span><input type="range" min="0.4" max="2" step="0.1" id="setSens" /></label>
+          <label class="set"><span>Auto camera</span><input type="checkbox" id="setAutoCam" /></label>
+          <label class="set"><span>Button size</span><input type="range" min="0.8" max="1.3" step="0.05" id="setCtrlSize" /></label>
+          <label class="set"><span>Buttons on the left</span><input type="checkbox" id="setLefty" /></label>
+          <label class="set"><span>Show FPS</span><input type="checkbox" id="setFps" /></label>
+          <div class="set name-set"><span>Your name</span><input type="text" maxlength="14" id="setName" /></div>
+          <button class="btn danger small" data-act="resetProgress">Reset progress</button>
+        </div>
+      </section>
+
+      <!-- Round intro -->
+      <section id="intro" class="screen">
+        <div class="intro-card">
+          <div class="intro-round" id="introRound">ROUND 1 OF 5</div>
+          <div class="intro-type" id="introType">RACE</div>
+          <h1 id="introName">Whirly Way</h1>
+          <p id="introDesc"></p>
+          <div class="intro-goal" id="introGoal"></div>
+          <div class="intro-tip" id="introTip"></div>
+        </div>
+      </section>
+
+      <!-- In-game HUD -->
+      <section id="hud" class="screen">
+        <div class="hud-top">
+          <div class="hud-round" id="hudRound"></div>
+          <div class="hud-status" id="hudStatus"></div>
+          <button class="hud-pause" data-act="pause" aria-label="Pause"><span></span><span></span></button>
+        </div>
+        <div id="fps" class="fps"></div>
+        <div id="bigMsg" class="big-msg"></div>
+        <div id="spectate" class="spectate">
+          <button class="spec-btn" data-act="specPrev" aria-label="Previous">‹</button>
+          <div class="spec-name" id="specName"></div>
+          <button class="spec-btn" data-act="specNext" aria-label="Next">›</button>
+          <button class="spec-btn ff" data-act="fastForward" id="ffBtn" aria-label="Fast forward">»</button>
+          <button class="spec-btn leave" data-act="leaveShow" id="leaveBtn">Leave</button>
+        </div>
+        <div id="touch" class="touch">
+          <div id="camZone" class="cam-zone"></div>
+          <div id="joyZone" class="joy-zone">
+            <div id="joyBase" class="joy-base"><div id="joyKnob" class="joy-knob"></div></div>
+            <div class="joy-hint">Move</div>
+          </div>
+          <div class="actions" id="actions">
+            <button id="btnGrab" class="act grab" aria-label="Grab">GRAB</button>
+            <button id="btnDive" class="act dive" aria-label="Dive">DIVE</button>
+            <button id="btnJump" class="act jump" aria-label="Jump">JUMP</button>
+          </div>
+        </div>
+        <div class="key-hint" id="keyHint">WASD move · Space jump · Shift dive · E grab · drag to look</div>
+      </section>
+
+      <!-- Pause -->
+      <section id="pause" class="screen overlay">
+        <div class="panel">
+          <h2>Paused</h2>
+          <button class="btn primary" data-act="resume">Resume</button>
+          <button class="btn" data-act="settings">Settings</button>
+          <button class="btn danger" data-act="quit">Quit Show</button>
+        </div>
+      </section>
+
+      <!-- Results -->
+      <section id="results" class="screen">
+        <h2 class="results-title" id="resultsTitle">Round Results</h2>
+        <div class="results-sub" id="resultsSub"></div>
+        <div class="results-grid scroll" id="resultsGrid"></div>
+        <button class="btn primary" data-act="continue" id="resultsBtn">Continue</button>
+      </section>
+
+      <!-- Eliminated -->
+      <section id="eliminated" class="screen overlay">
+        <div class="panel elim">
+          <div class="elim-title">ELIMINATED</div>
+          <p id="elimText">So close! The show goes on without you.</p>
+          <div class="row">
+            <button class="btn" data-act="spectateOn">Spectate</button>
+            <button class="btn primary" data-act="leaveShow">Leave Show</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Victory -->
+      <section id="victory" class="screen">
+        <div class="victory-title"><span class="crown-ico big"></span><div>WINNER!</div></div>
+        <p class="victory-sub" id="victorySub">You out-wobbled them all.</p>
+        <button class="btn primary" data-act="toRewards">Collect rewards</button>
+      </section>
+
+      <!-- Rewards -->
+      <section id="rewards" class="screen">
+        <div class="panel rewards">
+          <h2 id="rewardsTitle">Show Complete</h2>
+          <div id="rewardLines"></div>
+          <div class="lvl-row">
+            <div class="lvl"><span id="rewLvl">1</span></div>
+            <div class="xpbar wide"><div id="rewXp"></div></div>
+          </div>
+          <div id="unlocks"></div>
+          <div class="row">
+            <button class="btn" data-act="toMenu">Menu</button>
+            <button class="btn primary" data-act="playAgain">Play again</button>
+          </div>
+        </div>
+      </section>
+
+      <div id="toast" class="toast"></div>
+      <div id="rotate" class="rotate-hint">Turn your phone sideways for the best view</div>
+    </div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

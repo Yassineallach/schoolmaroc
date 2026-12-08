@@ -19,10 +19,14 @@
   },
   "homepage": "https://github.com/Yassineallach/schoolmaroc#readme",
   "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.21.0",
+    "@fontsource/fredoka": "^5.3.1",
+    "@fontsource/titan-one": "^5.3.1",
     "three": "^0.187.0"
   },
   "devDependencies": {
-    "vite": "^8.4.2"
+    "vite": "^8.4.2",
+    "vite-plugin-pwa": "^2.0.0"
   },
   "type": "module"
 }
