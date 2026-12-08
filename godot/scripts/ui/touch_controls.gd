@@ -1,0 +1,216 @@
+class_name TouchControls
+extends Control
+## Floating joystick (left), jump / dive / grab buttons (right), drag anywhere else to turn the camera.
+## Keyboard and gamepad work too: WASD/arrows, Space, Shift, E, mouse drag.
+
+signal camera_drag(delta: Vector2)
+
+var move := Vector2.ZERO
+var jump := false
+var dive := false
+var grab := false
+var enabled := true
+
+var stick_touch := -1
+var stick_base := Vector2.ZERO
+var stick_pos := Vector2.ZERO
+var cam_touches := {}
+var btn_touches := {}
+var buttons := {}
+var radius := 80.0
+var scale_k := 1.0
+var lefty := false
+var show_touch := true
+var base_tex: Texture2D
+var knob_tex: Texture2D
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UIKit.full(self)
+	show_touch = DisplayServer.is_touchscreen_available() or OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios")
+	base_tex = _ring_tex(256)
+	knob_tex = UIKit._circle_tex(120, Color(1, 1, 1, 0.92), UIKit.INK)
+	for b in [["jump", "JUMP", UIKit.YELLOW], ["dive", "DIVE", UIKit.SKY], ["grab", "GRAB", UIKit.PINK]]:
+		buttons[b[0]] = {"label": b[1], "color": b[2], "rect": Rect2(), "down": false}
+	G.settings_changed.connect(_apply_settings)
+	_apply_settings()
+
+func _apply_settings() -> void:
+	scale_k = float(G.setting("control_size"))
+	lefty = bool(G.setting("left_handed"))
+	radius = 80.0 * scale_k
+	queue_redraw()
+
+func _ring_tex(size: int) -> ImageTexture:
+	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	var c := size / 2.0
+	for y in size:
+		for x in size:
+			var d := Vector2(x + 0.5 - c, y + 0.5 - c).length() / c
+			var a := 0.0
+			if d < 1.0:
+				a = 0.18 + 0.1 * d
+				if d > 0.93:
+					a = 0.65
+			img.set_pixel(x, y, Color(1, 1, 1, a))
+	return ImageTexture.create_from_image(img)
+
+func reset() -> void:
+	move = Vector2.ZERO
+	jump = false
+	dive = false
+	grab = false
+	stick_touch = -1
+	cam_touches.clear()
+	btn_touches.clear()
+	for k in buttons:
+		buttons[k].down = false
+	queue_redraw()
+
+func _layout() -> void:
+	var s := size
+	var r := 70.0 * scale_k
+	var m := 34.0 * scale_k
+	var right := s.x - m if not lefty else m + r * 3.2
+	var bottom := s.y - m
+	# jump: big, bottom corner; dive: left of it; grab: above
+	var jx := right - r if not lefty else m + r
+	var dir := -1.0 if not lefty else 1.0
+	buttons.jump.rect = Rect2(Vector2(jx - r, bottom - r * 2), Vector2(r * 2, r * 2))
+	var r2 := r * 0.78
+	buttons.dive.rect = Rect2(Vector2(jx + dir * r * 2.25 - r2, bottom - r2 * 2 - r * 0.1), Vector2(r2 * 2, r2 * 2))
+	buttons.grab.rect = Rect2(Vector2(jx + dir * r * 0.9 - r2, bottom - r * 2 - r2 * 2 - r * 0.35), Vector2(r2 * 2, r2 * 2))
+
+func _stick_zone(p: Vector2) -> bool:
+	return p.x > size.x * 0.55 if lefty else p.x < size.x * 0.45
+
+func _button_at(p: Vector2) -> String:
+	for k in buttons:
+		var r: Rect2 = buttons[k].rect
+		if r.grow(10 * scale_k).has_point(p) and p.distance_to(r.get_center()) < r.size.x * 0.5 + 12 * scale_k:
+			return k
+	return ""
+
+func _press(k: String, down: bool) -> void:
+	buttons[k].down = down
+	if down:
+		if k == "jump":
+			jump = true
+		elif k == "dive":
+			dive = true
+	if k == "grab":
+		grab = down
+	queue_redraw()
+
+func _input(event: InputEvent) -> void:
+	if not enabled or not is_visible_in_tree():
+		return
+	if event is InputEventScreenTouch:
+		var p: Vector2 = event.position
+		if event.pressed:
+			_layout()
+			var b := _button_at(p)
+			if b != "":
+				btn_touches[event.index] = b
+				_press(b, true)
+			elif _stick_zone(p) and stick_touch < 0:
+				stick_touch = event.index
+				stick_base = p
+				stick_pos = p
+			else:
+				cam_touches[event.index] = p
+		else:
+			if btn_touches.has(event.index):
+				_press(btn_touches[event.index], false)
+				btn_touches.erase(event.index)
+			if event.index == stick_touch:
+				stick_touch = -1
+				move = Vector2.ZERO
+			cam_touches.erase(event.index)
+		queue_redraw()
+	elif event is InputEventScreenDrag:
+		if event.index == stick_touch:
+			stick_pos = event.position
+			var d: Vector2 = stick_pos - stick_base
+			if d.length() > radius:
+				# drag the base along so the stick never feels stuck
+				stick_base = stick_pos - d.normalized() * radius
+				d = d.normalized() * radius
+			move = Vector2(d.x, -d.y) / radius
+			queue_redraw()
+		elif cam_touches.has(event.index):
+			camera_drag.emit(event.relative)
+			cam_touches[event.index] = event.position
+	elif event is InputEventKey and not event.echo:
+		match event.physical_keycode:
+			KEY_SPACE:
+				if event.pressed:
+					jump = true
+			KEY_SHIFT, KEY_CTRL, KEY_C:
+				if event.pressed:
+					dive = true
+			KEY_E, KEY_F:
+				grab = event.pressed
+	elif event is InputEventJoypadButton:
+		match event.button_index:
+			JOY_BUTTON_A:
+				if event.pressed:
+					jump = true
+			JOY_BUTTON_X, JOY_BUTTON_B:
+				if event.pressed:
+					dive = true
+			JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_LEFT_SHOULDER:
+				grab = event.pressed
+
+## Movement from keyboard / gamepad merged with the stick (x right, y forward).
+func sample() -> Vector2:
+	if not enabled:
+		return Vector2.ZERO
+	var k := Vector2.ZERO
+	if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT):
+		k.x -= 1
+	if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT):
+		k.x += 1
+	if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP):
+		k.y += 1
+	if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN):
+		k.y -= 1
+	var j := Vector2(Input.get_joy_axis(0, JOY_AXIS_LEFT_X), -Input.get_joy_axis(0, JOY_AXIS_LEFT_Y))
+	if j.length() < 0.2:
+		j = Vector2.ZERO
+	var m := move + k + j
+	return m.limit_length(1.0)
+
+func joy_camera() -> Vector2:
+	var r := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
+	return r if r.length() > 0.2 else Vector2.ZERO
+
+func _draw() -> void:
+	if not show_touch or not enabled:
+		return
+	_layout()
+	var font := UIKit.title_font
+	# stick hint / active stick
+	if stick_touch >= 0:
+		draw_texture_rect(base_tex, Rect2(stick_base - Vector2(radius, radius) * 1.25, Vector2(radius, radius) * 2.5), false)
+		var kp := stick_base + (stick_pos - stick_base).limit_length(radius)
+		var kr := 46.0 * scale_k
+		draw_texture_rect(knob_tex, Rect2(kp - Vector2(kr, kr), Vector2(kr, kr) * 2), false)
+	else:
+		var hint := Vector2(size.x - 150 * scale_k, size.y - 150 * scale_k) if lefty else Vector2(150 * scale_k, size.y - 150 * scale_k)
+		draw_texture_rect(base_tex, Rect2(hint - Vector2(radius, radius) * 1.25, Vector2(radius, radius) * 2.5), false, Color(1, 1, 1, 0.55))
+		var kr := 40.0 * scale_k
+		draw_texture_rect(knob_tex, Rect2(hint - Vector2(kr, kr), Vector2(kr, kr) * 2), false, Color(1, 1, 1, 0.6))
+	for k in buttons:
+		var b: Dictionary = buttons[k]
+		var r: Rect2 = b.rect
+		var c := r.get_center()
+		var rad := r.size.x / 2
+		var col: Color = b.color
+		draw_circle(c + Vector2(0, 5 * scale_k), rad, Color(0.1, 0.03, 0.25, 0.35))
+		draw_circle(c, rad, UIKit.INK)
+		draw_circle(c, rad - 4 * scale_k, col.darkened(0.15) if b.down else col)
+		draw_circle(c - Vector2(0, rad * 0.25), rad * 0.55, Color(1, 1, 1, 0.14))
+		var fs := int((26 if k == "jump" else 20) * scale_k)
+		var tw := font.get_string_size(b.label, HORIZONTAL_ALIGNMENT_CENTER, -1, fs).x
+		draw_string(font, c + Vector2(-tw / 2, fs * 0.36), b.label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UIKit.INK)
