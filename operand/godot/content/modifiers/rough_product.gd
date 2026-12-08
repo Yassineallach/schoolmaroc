@@ -2,4 +2,4 @@ extends "res://core/effect.gd"
 ## Rough Product: earn $1 per × in the line.
 
 func on_line_scored(ctx: Dictionary) -> Dictionary:
-	return {"dollars": ctx["ops"].count("*")} if ctx["ops"].has("*") else {}
+	return {"dollars": op_count(ctx, "*")} if op_count(ctx, "*") > 0 else {}

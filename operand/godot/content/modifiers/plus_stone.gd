@@ -6,6 +6,6 @@ func on_line_scored(ctx: Dictionary) -> Dictionary:
 		return {}
 	var x := 1.0
 	for o in ctx["ops"]:
-		if o == "+" and ctx["rng"].chance("plus_stone", 2):
+		if o == "+" and ctx["rng"].chance("plus_stone", 2, float(ctx["run"].get("prob", 1.0))):
 			x *= 1.5
 	return {"x_mult": x} if x > 1.0 else {}

@@ -23,17 +23,17 @@ func _init(catalog: Dictionary) -> void:
 
 ## Returns {"pattern": id, "contains": [ids...]} for the digits of a scored line.
 ## Zero tiles are excluded by the caller; `digits` keeps cell order.
-func detect_pattern(digits: Array) -> Dictionary:
+func detect_pattern(digits: Array, opts := {}) -> Dictionary:
 	var matched: Array[String] = []
 	for p in patterns:
-		if digits.size() >= int(p["min_len"]) and _matches(p["id"], digits):
+		if digits.size() >= int(p["min_len"]) and _matches_opts(p["id"], digits, opts):
 			matched.append(p["id"])
 	var best: String = matched[-1] if not matched.is_empty() else "scatter"
 	return {"pattern": best, "contains": matched}
 
 
 ## `smear` implements the Smear modifier: + and × count as one type, − and ÷ as another.
-func detect_form(ops: Array, smear := false) -> String:
+func detect_form(ops: Array, smear := false, tolerance := false) -> String:
 	if ops.size() == 1:
 		return "simple"
 	var types := {}
@@ -41,7 +41,12 @@ func detect_form(ops: Array, smear := false) -> String:
 		var t: String = op
 		if smear:
 			t = "+" if op in ["+", "*"] else "-"
-		types[t] = true
+		types[t] = types.get(t, 0) + 1
+	if types.size() == 2 and tolerance and ops.size() >= 3 and types.values().min() == 1:
+		# Tolerance: one off-type operator still counts as the pure Form of the others.
+		for t in types:
+			if types[t] > 1:
+				return {"+": "sum", "-": "difference", "*": "product", "/": "quotient"}[t]
 	if types.size() > 1:
 		return "mixed"
 	return {"+": "sum", "-": "difference", "*": "product", "/": "quotient"}[types.keys()[0]]
@@ -54,9 +59,9 @@ const OP_SIGNS := {"+": "+", "-": "−", "*": "×", "/": "÷"}
 ## Full analysis of a line for the readout and the detection reveal:
 ## {pattern, form, contains (other matching Patterns, high to low), rank (Pattern rank, 0 = lowest),
 ##  numbers, ops, op_types (in order of first use), repeated {digit: count}, unique, traits [text]}.
-func analyze(digits: Array, ops: Array, smear := false) -> Dictionary:
-	var pat := detect_pattern(digits)
-	var form := detect_form(ops, smear)
+func analyze(digits: Array, ops: Array, smear := false, opts := {}) -> Dictionary:
+	var pat := detect_pattern(digits, opts)
+	var form := detect_form(ops, smear, opts.get("tolerance", false))
 	var counts := _counts(digits)
 	var repeated := {}
 	for d in counts:
@@ -142,6 +147,33 @@ func _matches(id: String, d: Array) -> bool:
 			return _constant_ratio(d) or _constant_ratio(_reversed(d))
 	push_warning("no rule for pattern '%s'" % id)
 	return false
+
+
+## Relics that bend the rules: Tolerance (a Run may have one cell out of it), Step Skip (a Run
+## may skip single values: 2-4-5).
+func _matches_opts(id: String, d: Array, opts: Dictionary) -> bool:
+	if _matches(id, d):
+		return true
+	if id != "sequence" or _counts(d).size() != d.size():
+		return false
+	if opts.get("step_skip", false) and _skips_ok(d):
+		return true
+	if opts.get("tolerance", false) and d.size() >= 3:
+		for i in d.size():
+			var rest := d.duplicate()
+			rest.remove_at(i)
+			if _matches("sequence", rest) or (opts.get("step_skip", false) and _skips_ok(rest)):
+				return true
+	return false
+
+
+func _skips_ok(d: Array) -> bool:
+	var s := d.duplicate()
+	s.sort()
+	for i in range(1, s.size()):
+		if s[i] - s[i - 1] > 2:
+			return false
+	return true
 
 
 func _counts(d: Array) -> Dictionary:

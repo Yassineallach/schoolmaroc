@@ -8,7 +8,7 @@ func on_line_scored(_ctx: Dictionary) -> Dictionary:
 
 func on_round_end(ctx: Dictionary) -> Dictionary:
 	var run = ctx["run"]
-	if not run.is_constant(self) and run.rng.chance("half_life", 6):
+	if not run.is_constant(self) and run.rng.chance("half_life", 6, run.prob_mult()):
 		state["destroyed"] = true
 		run.stats["half_life_decayed"] = true
 	return {}

@@ -80,6 +80,7 @@ var rules := {}
 var round_patterns: Array = []
 var completion_paid := false
 var rewrites_this_round := 0
+var boss_off := false           # Counterexample sold: this Challenge's Boss ability is off
 var start_rewritten: Array = []  # lines rewritten for free when this Challenge started
 var last_cash_out := {}
 
@@ -235,6 +236,45 @@ func mod_slots() -> int:
 	return n
 
 
+## Adjacency: locked digits of other lines touching the played line side-on (not crossing it).
+func _adjacent_tiles(li: int) -> Array:
+	if not has_relic("adjacency") or grid == null:
+		return []
+	var cells: Array = grid.lines[li]["cells"]
+	var out := []
+	var seen := {}
+	for c in cells:
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var n: Vector2i = c + d
+			if cells.has(n) or seen.has(n) or not grid.tiles.has(n):
+				continue
+			seen[n] = true
+			var t: Dictionary = {"value": int(grid.tiles[n]["value"])}
+			t.merge(grid.specials.get(n, {}))
+			out.append(t)
+	return out
+
+
+## Upgrades used: a counter and the set of Planets (Astrolabe, Survey).
+func _note_upgrade(id: String) -> void:
+	if id.begins_with("planet_"):
+		stats["planets_used"] = stats.get("planets_used", 0) + 1
+		var seen: Array = stats.get("planets_seen", [])
+		if not seen.has(id):
+			seen.append(id)
+		stats["planets_seen"] = seen
+
+
+## Stargazer: Upgrades and Orbit Packs in the shop cost nothing.
+func _stargaze() -> void:
+	if not has_relic("stargazer"):
+		return
+	for it in shop.get("items", []) + shop.get("packs", []):
+		if it.get("kind", "") == "celestial" or it.get("id", "") == "orbit_p":
+			it["cost"] = 0
+			it["free"] = true
+
+
 ## Relics whose time ran out (Popcorn-like decay, Half-Life …) leave; Constant ones never do.
 func _sweep_destroyed() -> Array:
 	var gone := []
@@ -380,6 +420,7 @@ func start_blind() -> Dictionary:
 	plays_left = rules["plays"]
 	rewrites_left = rules["rewrites"]
 	rewrites_this_round = 0
+	boss_off = false
 	if trial_rule("rewrite_tax", 0) > 0:
 		rewrites_left = maxi(0, rewrites_left - money / int(trial_rule("rewrite_tax")))
 	score = 0
@@ -413,7 +454,7 @@ func _trial_new_grid() -> void:
 
 ## The Boss rule in force: this Ante's Boss in its Challenge, or a Chaos rule before it.
 func active_boss():
-	if phase != "round" or has_relic("hilbert"):
+	if phase != "round" or has_relic("hilbert") or boss_off:
 		return null
 	if blind == 2:
 		return boss
@@ -489,16 +530,17 @@ func best_ops(li: int) -> Dictionary:
 		return _best_cache[key]
 	var placed := _placed(li)
 	var held: Array = held_cells(li).map(_cell_tile)
-	var run_ctx := _run_ctx(placed.size())
+	var run_ctx := _run_ctx(placed.size(), li)
 	var best := none.duplicate()
 	for ops in Grid._op_seqs(cells.size() - 1):
 		if ops.any(func(o): return rules["banned_ops"].has(o)):
 			continue
 		best["tried"] += 1
-		var r: Dictionary = grid.check(li, placed, ops, false)
+		var r: Dictionary = grid.check(li, placed, ops, has_relic("floor_function"))
 		if not r.get("hit", false):
 			continue
-		var line := {"tiles": r["tiles"], "ops": ops, "held": held}
+		run_ctx["rounded"] = r.get("rounded", false)
+		var line := {"tiles": r["tiles"], "ops": ops, "held": held, "extra": _adjacent_tiles(li)}
 		if active_boss() and active_boss().validate_line(scoring.make_ctx(line, run_ctx)) != "":
 			continue
 		best["ways"] += 1
@@ -555,7 +597,7 @@ func held_cells(li: int) -> Array:
 	return out
 
 
-func _run_ctx(entered: int) -> Dictionary:
+func _run_ctx(entered: int, li := -1) -> Dictionary:
 	var coats := {}
 	if grid:
 		for c in grid.specials:
@@ -571,7 +613,36 @@ func _run_ctx(entered: int) -> Dictionary:
 		"plays_left": plays_left, "rewrites_left": rewrites_left, "mod_slots": mod_slots(),
 		"relics": modifiers.map(func(m): return {"id": m.id, "rarity": m.data.get("rarity", ""), "sell": sell_value(m), "inverse": m.state.get("finish", "") == "inverse"}),
 		"played": stats, "empty_cells": empty, "coatings": coats, "forbidden": 9 - allowed_digits.size(),
-		"tools_used": int(stats.get("tools_used", 0))}
+		"tools_used": int(stats.get("tools_used", 0)), "planets_used": int(stats.get("planets_used", 0)),
+		"all_prime": has_relic("pseudoprime"), "smear": has_relic("smear"), "tolerance": has_relic("tolerance_mod"),
+		"step_skip": has_relic("step_skip"), "prob": prob_mult(), "last_pattern": str(stats.get("last_pattern", "")),
+		"target": int(grid.lines[li]["target"]) if grid and li >= 0 else 0,
+		"junctions": grid.lines[li]["cells"].size() - entered if grid and li >= 0 else 0,
+		"specials": grid.specials.size() if grid else 0}
+
+
+## Loaded Die doubles every listed chance (stacking).
+func prob_mult() -> float:
+	return pow(2.0, modifiers.filter(func(m): return m.id == "loaded_die").size())
+
+
+## Money can go into debt down to −$20 with Negative Balance.
+func can_afford(cost: int) -> bool:
+	return money - cost >= (-20 if has_relic("negative_balance") else 0)
+
+
+## Relics, Tools and Upgrades already owned or on sale are not offered again, unless Showman-like
+## Duplicate is held.
+func dupes_allowed() -> bool:
+	return has_relic("duplicate_mod")
+
+
+## Special cells an item added to the grid (Replication counts them).
+func note_special_added(n: int) -> void:
+	if n <= 0:
+		return
+	for m in modifiers:
+		m.on_special_added({"run": self, "n": n})
 
 
 ## Live readout for a line: value, hit, Pattern, Form, base and an estimated score.
@@ -581,14 +652,16 @@ func preview(li: int) -> Dictionary:
 		return {}
 	var placed := _placed(li)
 	var ops := ops_for(li)
-	var r: Dictionary = grid.check(li, placed, ops, false)
+	var r: Dictionary = grid.check(li, placed, ops, has_relic("floor_function"))
 	var cells: Array = grid.lines[li]["cells"]
 	r["filled"] = cells.filter(func(c): return digit_at(c) >= 0).size()
 	r["cells"] = cells.size()
 	if not r.has("tiles"):
 		return r
-	var line := {"tiles": r["tiles"], "ops": ops, "held": held_cells(li).map(_cell_tile)}
-	var ctx: Dictionary = scoring.make_ctx(line, _run_ctx(placed.size()))
+	var line := {"tiles": r["tiles"], "ops": ops, "held": held_cells(li).map(_cell_tile), "extra": _adjacent_tiles(li)}
+	var pctx := _run_ctx(placed.size(), li)
+	pctx["rounded"] = r.get("rounded", false)
+	var ctx: Dictionary = scoring.make_ctx(line, pctx)
 	r["pattern"] = ctx["pattern"]
 	r["form"] = ctx["form"]
 	r["analysis"] = ctx["analysis"]
@@ -596,7 +669,7 @@ func preview(li: int) -> Dictionary:
 	r["banned"] = ops.any(func(o): return rules["banned_ops"].has(o))
 	r["boss_error"] = active_boss().validate_line(ctx) if active_boss() else ""
 	if r["ok"]:
-		var est: Dictionary = scoring.score_line(line, levels, _modifier_copies(), active_boss(), bag, _run_ctx(placed.size()), Rng.load_from(rng.save()))
+		var est: Dictionary = scoring.score_line(line, levels, _modifier_copies(), active_boss(), bag, pctx, Rng.load_from(rng.save()))
 		r["estimate"] = est["score"]
 		r["est_chips"] = est["chips"]
 		r["est_mult"] = est["mult"]
@@ -635,15 +708,16 @@ func submit(li: int) -> Dictionary:
 		return _err("line already played")
 	var best := best_ops(li)
 	if not best["found"]:
-		var chk: Dictionary = grid.check(li, placed, ops_for(li), false)
+		var chk: Dictionary = grid.check(li, placed, ops_for(li), has_relic("floor_function"))
 		if not chk.has("tiles"):
 			return _err(chk["error"])
 		return _err("no operator combination reaches %d" % grid.lines[li]["target"])
 	var ops: Array = best["ops"]
-	var r: Dictionary = grid.check(li, placed, ops, false)
-	var run_ctx := _run_ctx(placed.size())
+	var r: Dictionary = grid.check(li, placed, ops, has_relic("floor_function"))
+	var run_ctx := _run_ctx(placed.size(), li)
+	run_ctx["rounded"] = r.get("rounded", false)
 	var held: Array = held_cells(li)
-	var line := {"tiles": r["tiles"], "ops": ops, "held": held.map(_cell_tile)}
+	var line := {"tiles": r["tiles"], "ops": ops, "held": held.map(_cell_tile), "extra": _adjacent_tiles(li)}
 	var ctx: Dictionary = scoring.make_ctx(line, run_ctx)
 	var err: String = active_boss().validate_line(ctx) if active_boss() else ""
 	if err != "":
@@ -674,6 +748,15 @@ func submit(li: int) -> Dictionary:
 		grid.digits = rules["digits"].duplicate()
 		_best_cache = {}
 	money += s["dollars"]
+	var first_line: bool = round_patterns.size() == 1
+	stats["last_pattern"] = s["pattern"]
+	for m in modifiers.duplicate():
+		m.on_line_played({"run": self, "line": li, "result": s, "entered": placed.size(), "first": first_line, "written": placed.values().map(func(t): return int(t["value"])),
+			"cells": grid.lines[li]["cells"], "money_before": money - s["dollars"]})
+	if open_lines().is_empty():
+		stats["grids_completed"] = stats.get("grids_completed", 0) + 1
+		for m in modifiers:
+			m.on_grid_complete({"run": self})
 	out["destroyed"] = _sweep_destroyed()
 	if active_boss():
 		_boss_after_play(active_boss().on_play(ctx), s["pattern"], out)
@@ -743,7 +826,7 @@ func _shatter_crystal(li: int, out: Dictionary) -> void:
 	var shattered := []
 	for c in grid.lines[li]["cells"]:
 		var sp: Dictionary = grid.specials.get(c, {})
-		if sp.get("coating", "") == "crystal_c" and rng.chance("crystal", 4):
+		if sp.get("coating", "") == "crystal_c" and rng.chance("crystal", 4, prob_mult()):
 			sp.erase("coating")
 			if sp.is_empty():
 				grid.specials.erase(c)
@@ -751,9 +834,17 @@ func _shatter_crystal(li: int, out: Dictionary) -> void:
 	if not shattered.is_empty():
 		out["shattered"] = shattered
 		stats["shattered"] = stats.get("shattered", 0) + shattered.size()
+		for m in modifiers:
+			m.on_shattered({"run": self, "n": shattered.size()})
 
 
 func _boss_after_play(e: Dictionary, pattern: String, out: Dictionary) -> void:
+	if not e.is_empty():
+		# Exploit: $8 each time the Boss ability does something.
+		var n: int = modifiers.filter(func(m): return m.id == "exploit").size()
+		if n > 0:
+			money += 8 * n
+			out["exploit"] = 8 * n
 	money += e.get("dollars", 0)
 	var rewritten := []
 	for i in e.get("rewrite_random", 0):
@@ -791,8 +882,15 @@ func rewrite(li: int) -> Dictionary:
 	rewrites_left -= 1
 	rewrites_this_round += 1
 	stats["rewrites_used"] = stats.get("rewrites_used", 0) + 1
+	var written: Array = []
+	for c in grid.lines[li]["cells"]:
+		if entries.has(c):
+			written.append(entries[c])
+	var paid := 0
 	for m in modifiers:
-		m.on_rewrite({"run": self, "line": li})
+		paid += int(m.on_rewrite({"run": self, "line": li, "written": written, "first": rewrites_this_round == 1,
+			"cells": grid.lines[li]["cells"], "target": grid.lines[li]["target"]}).get("dollars", 0))
+	money += paid
 	# Insight Mark: each marked cell of the rewritten line creates a Tool (room permitting).
 	for c in grid.lines[li]["cells"]:
 		if grid.specials.get(c, {}).get("mark", "") == "insight_m" and cons_room():
@@ -801,7 +899,7 @@ func rewrite(li: int) -> Dictionary:
 			consumables.append({"id": rng.pick("tool", pool), "kind": "tool"})
 			lemma_events.append({"id": "", "text": "Insight Mark: a Tool", "mark": "insight_m"})
 	_check_round_end()
-	return {"ok": true, "from": before, "to": grid.lines[li]["target"], "phase": phase}
+	return {"ok": true, "from": before, "to": grid.lines[li]["target"], "phase": phase, "dollars": paid}
 
 
 ## A Challenge is won the moment the score reaches the requirement. It is lost when Plays run
@@ -821,6 +919,15 @@ func _check_round_end() -> void:
 			params["mod_slots"] = modifiers.size()
 		_compute_cash_out()
 	elif plays_left <= 0 or open_lines().is_empty() or (rewrites_left <= 0 and not _any_line_playable()):
+		# Approximation: 25% of the requirement is enough, once; the Relic is used up.
+		for m in modifiers:
+			if m.id == "approximation" and score * 4 >= requirement:
+				modifiers.erase(m)
+				stats["saved_by"] = "approximation"
+				score = requirement
+				_check_round_end()
+				last_cash_out["saved"] = true
+				return
 		phase = "lost"
 		stats["defeated_by"] = boss_id if blind == 2 else BLIND_KINDS[blind]
 
@@ -909,6 +1016,7 @@ func cash_out() -> Dictionary:
 	phase = "shop"
 	shop["rerolls"] = 0
 	shop["free_rerolls_base"] = false
+	shop["free_rerolls"] = modifiers.filter(func(m): return m.id == "entropy").size()
 	shop["theorem2"] = {}
 	shop["reroll_cost"] = maxi(0, params["reroll_base"])
 	# Lemmas act on the shop in the reference's order: start, stock, Theorem, final pass.
@@ -920,6 +1028,7 @@ func cash_out() -> Dictionary:
 		shop["theorem_ante"] = ante
 	lemma_events += Lemmas.fire(self, "shop_theorem")
 	lemma_events += Lemmas.fire(self, "shop_final")
+	_stargaze()
 	return {"ok": true, "dollars": last_cash_out["total"]}
 
 
@@ -956,7 +1065,7 @@ func price(base: int) -> int:
 
 
 func _roll_item() -> Dictionary:
-	var owned: Array = modifiers.map(func(m): return m.id) + shop["items"].map(func(it): return it["id"])
+	var owned: Array = [] if dupes_allowed() else modifiers.map(func(m): return m.id) + shop["items"].map(func(it): return it["id"])
 	var banned: Array = trial_rule("banned_relics", [])
 	var mods: Array = catalog["modifiers"].filter(func(e): return Registry.is_implemented("modifiers", e["id"]) and relic_allowed(e["id"]) and not owned.has(e["id"]) and RARITY_WEIGHT.has(e["rarity"]) and not banned.has(e["id"]))
 	if trial_rule("no_shop_relics", false) or params["mod_slots"] <= 0:
@@ -1014,7 +1123,7 @@ func buy_blocker(i: int) -> String:
 	var it: Dictionary = shop["items"][i]
 	if it["sold"]:
 		return "sold out"
-	if money < it["cost"]:
+	if not can_afford(it["cost"]):
 		return "not enough money"
 	if it["kind"] == "modifier" and not relic_room():
 		return "no free Modifier slot"
@@ -1033,7 +1142,7 @@ func buy_and_use(i: int) -> Dictionary:
 	if it["kind"] == "tool" or it["kind"] == "anomaly":
 		if Tools.needs_targets(it["id"]):
 			return _err("this item needs the grid: buy it and use it in a Challenge")
-		if money < it["cost"]:
+		if not can_afford(it["cost"]):
 			return _err("not enough money")
 		if it["sold"]:
 			return _err("sold out")
@@ -1054,13 +1163,14 @@ func buy_and_use(i: int) -> Dictionary:
 		return _err("only Upgrades and Tools can be used straight away")
 	if it["sold"]:
 		return _err("sold out")
-	if money < it["cost"]:
+	if not can_afford(it["cost"]):
 		return _err("not enough money")
 	money -= it["cost"]
 	it["sold"] = true
 	stats["purchased"] = stats.get("purchased", 0) + 1
 	var key := celestial_key(it["id"])
 	levels[key] = levels.get(key, 1) + 1
+	_note_upgrade(it["id"])
 	last_consumable = {"id": it["id"], "kind": "celestial"}
 	return {"ok": true, "levelled": key}
 
@@ -1073,7 +1183,7 @@ func buy(i: int) -> Dictionary:
 	var it: Dictionary = shop["items"][i]
 	if it["sold"]:
 		return _err("sold out")
-	if money < it["cost"]:
+	if not can_afford(it["cost"]):
 		return _err("not enough money")
 	if it["kind"] == "modifier":
 		if not relic_room():
@@ -1106,6 +1216,8 @@ func sell_modifier(i: int) -> Dictionary:
 		return _err("a Constant Relic cannot be sold")
 	money += sell_value(m) + int(m.on_sell({"run": self}).get("dollars", 0))
 	modifiers.remove_at(i)
+	for o in modifiers:
+		o.on_item_sold({"run": self, "item": m.id})
 	return {"ok": true}
 
 
@@ -1121,13 +1233,17 @@ func reroll() -> Dictionary:
 		return _err("finish the Pack first")
 	if phase != "shop":
 		return _err("not in the shop")
-	if money < shop["reroll_cost"]:
+	if not can_afford(shop["reroll_cost"]) and int(shop.get("free_rerolls", 0)) <= 0:
 		return _err("not enough money")
-	money -= shop["reroll_cost"]
-	shop["rerolls"] += 1
 	stats["rerolls"] = stats.get("rerolls", 0) + 1
-	shop["reroll_cost"] = (0 if shop.get("free_rerolls_base", false) else maxi(0, params["reroll_base"])) + shop["rerolls"]
+	if int(shop.get("free_rerolls", 0)) > 0:
+		shop["free_rerolls"] -= 1        # Entropy: free, and the price does not go up
+	else:
+		money -= shop["reroll_cost"]
+		shop["rerolls"] += 1
+		shop["reroll_cost"] = (0 if shop.get("free_rerolls_base", false) else maxi(0, params["reroll_base"])) + shop["rerolls"]
 	_fill_shop()   # items only: Packs and the Theorem stay
+	_stargaze()
 	for m in modifiers:
 		m.on_reroll({"run": self})
 	return {"ok": true}
@@ -1157,6 +1273,7 @@ func use_consumable(i: int, targets: Array = []) -> Dictionary:
 		return _err("not usable yet")
 	var key := celestial_key(c["id"])
 	levels[key] = levels.get(key, 1) + 1
+	_note_upgrade(c["id"])
 	consumables.remove_at(i)
 	last_consumable = {"id": c["id"], "kind": c["kind"]}
 	return {"ok": true, "levelled": key}
@@ -1204,7 +1321,7 @@ func redeem_theorem(which := 0) -> Dictionary:
 	var t: Dictionary = shop.get("theorem2" if which == 1 else "theorem", {})
 	if t.is_empty() or t["sold"]:
 		return _err("no Theorem to redeem")
-	if money < t["cost"]:
+	if not can_afford(t["cost"]):
 		return _err("not enough money")
 	money -= t["cost"]
 	t["sold"] = true
@@ -1285,7 +1402,7 @@ func can_reroll_boss() -> String:
 		return "needs Counterproof"
 	if limit > 0 and boss_rerolls_used >= limit:
 		return "already rerolled this Ante"
-	if money < BOSS_REROLL_COST:
+	if not can_afford(BOSS_REROLL_COST):
 		return "not enough money"
 	return ""
 
@@ -1351,7 +1468,7 @@ func open_pack(i: int) -> Dictionary:
 	var pk: Dictionary = shop["packs"][i]
 	if pk["sold"]:
 		return _err("already opened")
-	if money < pk["cost"]:
+	if not can_afford(pk["cost"]):
 		return _err("not enough money")
 	var spec: Array = PACK_SIZES[pk["id"]][pk["size"]]
 	var choices := _pack_choices(pk["id"], spec[0])
@@ -1383,7 +1500,7 @@ func _pack_choices(kind: String, n: int) -> Array:
 		pool.sort()
 	else:
 		var banned: Array = trial_rule("banned_relics", [])
-		var owned: Array = modifiers.map(func(m): return m.id)
+		var owned: Array = [] if dupes_allowed() else modifiers.map(func(m): return m.id)
 		pool = catalog["modifiers"].filter(func(e): return Registry.is_implemented("modifiers", e["id"]) and relic_allowed(e["id"]) and RARITY_WEIGHT.has(e["rarity"]) and not owned.has(e["id"]) and not banned.has(e["id"])).map(func(e): return e["id"])
 	pool = pool.duplicate()
 	var out := []
@@ -1446,6 +1563,7 @@ func _place_cell_special(sp: Dictionary) -> Vector2i:
 	var c: Vector2i = rng.pick("cellpack", free)
 	grid.specials[c] = sp.duplicate()
 	_best_cache = {}
+	note_special_added(1)
 	return c
 
 
@@ -1482,6 +1600,7 @@ func pick_from_pack(j: int) -> Dictionary:
 	elif pack_open["id"] == "orbit_p":
 		var key := celestial_key(id)
 		levels[key] = levels.get(key, 1) + 1
+		_note_upgrade(id)
 		out["levelled"] = key
 		last_consumable = {"id": id, "kind": "celestial"}
 	elif pack_open["id"] == "toolkit_p" or pack_open["id"] == "anomaly_p":
@@ -1523,6 +1642,8 @@ func skip_pack() -> Dictionary:
 	if pack_open.is_empty():
 		return _err("no Pack open")
 	pack_open = {}
+	for m in modifiers:
+		m.on_pack_skip({"run": self})
 	return {"ok": true}
 
 

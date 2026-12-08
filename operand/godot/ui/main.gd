@@ -1451,7 +1451,7 @@ func _show_card_tip() -> void:
 			var m = run.modifiers[i]
 			card = mod_nodes[i]
 			name = m.data["name"]
-			effect = m.data["effect"]
+			effect = m.effect_text()
 			badge = m.data.get("rarity", "").capitalize()
 			badge_col = K.rarity_color(m.data.get("rarity", ""))
 			if m.state.get("finish", "") != "":

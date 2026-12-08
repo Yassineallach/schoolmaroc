@@ -82,6 +82,7 @@ static func _coat_random(run, n: int, echo := false) -> Array:
 			sp["mark"] = "echo_m"
 		run.grid.specials[c] = sp
 		done.append(c)
+	run.note_special_added(done.size())
 	return done
 
 
@@ -118,6 +119,7 @@ static func use(run, id: String, targets: Array) -> Dictionary:
 			for c in cells.slice(0, 2):
 				g.specials[c] = src.duplicate()
 				done.append(c)
+			run.note_special_added(done.size())
 			run._best_cache = {}
 			return {"ok": true, "cells": done}
 		"ruin":

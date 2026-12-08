@@ -44,6 +44,36 @@ func on_digits_erased(_ctx: Dictionary) -> void: pass
 func on_shop_leave(_ctx: Dictionary) -> void: pass
 ## Relics: change to the number of Relic slots while held (Draft Paper −1).
 func slot_delta() -> int: return 0
+## A line was played (after scoring, with the run object). ctx: run, line (index), result
+## (score_line output), entered (digits written), first (first line of the round).
+func on_line_played(_ctx: Dictionary) -> void: pass
+## A Pack was skipped. ctx: run.
+func on_pack_skip(_ctx: Dictionary) -> void: pass
+## Another Relic was sold. ctx: run, item (its id).
+func on_item_sold(_ctx: Dictionary) -> void: pass
+## Crystal cells shattered. ctx: run, n.
+func on_shattered(_ctx: Dictionary) -> void: pass
+## Every line of the grid has been played. ctx: run.
+func on_grid_complete(_ctx: Dictionary) -> void: pass
+## A Probable cell paid out while scoring.
+func on_probable_hit() -> void: pass
+## Special cells were added to the grid by an item (Cell Packs, Anomalies, Relics). ctx: run, n.
+func on_special_added(_ctx: Dictionary) -> void: pass
+## The effect text shown for this item; Relics whose target changes fill it in.
+func effect_text() -> String: return str(data.get("effect", ""))
+
+
+## A prime digit, or any digit while Pseudoprime is held (ctx["run"]["all_prime"]).
+func is_prime(d: int, ctx: Dictionary) -> bool:
+	return d in [2, 3, 5, 7] or bool(ctx.get("run", {}).get("all_prime", false))
+
+
+## Operators of a kind in the line; with Smear, + and × count together, − and ÷ together.
+func op_count(ctx: Dictionary, op: String) -> int:
+	if not ctx.get("run", {}).get("smear", false):
+		return ctx["ops"].count(op)
+	var group := ["+", "*"] if op in ["+", "*"] else ["-", "/"]
+	return ctx["ops"].filter(func(o): return group.has(o)).size()
 ## Rule Variants: this Ante's Boss was just beaten (before the cash out).
 func on_boss_defeated(_run) -> void: pass
 ## Bosses, Rule Variants and Theorems change round rules here: banned operators, Plays,

@@ -34,10 +34,11 @@ func make_ctx(line: Dictionary, run := {}, rng = null) -> Dictionary:
 	var held: Array = line.get("held", []).map(tile_dict)
 	var ops: Array = line["ops"]
 	var digits: Array = tiles.filter(func(t): return t.get("coating", "") != "zero").map(func(t): return int(t["value"]))
-	var pat := hands.detect_pattern(digits)
+	var opts := {"tolerance": run.get("tolerance", false), "step_skip": run.get("step_skip", false)}
+	var pat := hands.detect_pattern(digits, opts)
 	return {
-		"pattern": pat["pattern"], "contains": pat["contains"], "form": hands.detect_form(ops, run.get("smear", false)),
-		"analysis": hands.analyze(digits, ops, run.get("smear", false)),
+		"pattern": pat["pattern"], "contains": pat["contains"], "form": hands.detect_form(ops, run.get("smear", false), opts["tolerance"]),
+		"analysis": hands.analyze(digits, ops, run.get("smear", false), opts),
 		"digits": digits, "ops": ops, "tiles": tiles, "held": held, "run": run, "rng": rng,
 		"tile": -1, "tile_index": -1, "tile_data": {},
 	}
@@ -45,7 +46,8 @@ func make_ctx(line: Dictionary, run := {}, rng = null) -> Dictionary:
 
 func score_line(line: Dictionary, levels := {}, mods := [], boss = null, bag = null, run := {}, rng = null) -> Dictionary:
 	var ctx := make_ctx(line, run, rng)
-	var tiles: Array = ctx["tiles"]
+	ctx["mods"] = mods
+	var tiles: Array = ctx["tiles"] + line.get("extra", []).map(tile_dict)   # extra: Adjacency's cells
 	var held: Array = ctx["held"]
 	var pat := {"pattern": ctx["pattern"]}
 	var form: String = ctx["form"]
@@ -77,10 +79,14 @@ func score_line(line: Dictionary, levels := {}, mods := [], boss = null, bag = n
 			if td.get("coating", "") == "probable" and rng:
 				# Probable: 1 in 5 for +20 Mult, 1 in 15 for $20, rolled each time it scores.
 				var pe := {}
-				if rng.chance("probable", 5):
+				var pm: float = float(run.get("prob", 1.0))
+				if rng.chance("probable", 5, pm):
 					pe["mult"] = 20
-				if rng.chance("probable", 15):
+				if rng.chance("probable", 15, pm):
 					pe["dollars"] = 20
+				if not pe.is_empty():
+					for m in mods:
+						m.on_probable_hit()
 				effs.append([pe, "coating"])
 			for m in mods:
 				effs.append([m.on_tile_scored(ctx), m.id])

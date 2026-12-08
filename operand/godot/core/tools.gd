@@ -246,7 +246,7 @@ static func _use_plain(run, id: String) -> Dictionary:
 			var plain: Array = run.modifiers.filter(func(m): return m.state.get("finish", "") == "")
 			if plain.is_empty():
 				return {"ok": false, "error": "every Relic already has a finish"}
-			if run.rng.chance("tool", 4):
+			if run.rng.chance("tool", 4, run.prob_mult()):
 				var m = run.rng.pick("tool", plain)
 				m.state["finish"] = run.rng.pick("tool", FINISHES)
 				return {"ok": true, "finish": m.state["finish"], "relic": m.id}
