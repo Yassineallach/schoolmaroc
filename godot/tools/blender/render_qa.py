@@ -34,8 +34,8 @@ world = bpy.data.worlds.new("QAWorld")
 sc.world = world
 world.use_nodes = True
 bg = world.node_tree.nodes["Background"]
-bg.inputs[0].default_value = (0.75, 0.85, 1.0, 1)
-bg.inputs[1].default_value = 0.2
+bg.inputs[0].default_value = (0.80, 0.86, 1.0, 1)
+bg.inputs[1].default_value = 0.32
 
 
 def light(name, kind, loc, energy, size, color=(1, 1, 1)):
@@ -52,40 +52,19 @@ def light(name, kind, loc, energy, size, color=(1, 1, 1)):
     return ob
 
 
-light("Key", "AREA", (-2.2, -3.0, 3.2), 130, 2.5, (1.0, 0.95, 0.9))
-light("Fill", "AREA", (3.0, -2.0, 1.6), 45, 3.0, (0.85, 0.9, 1.0))
-light("Rim", "AREA", (1.6, 3.0, 2.8), 140, 2.0, (1.0, 0.85, 1.0))
-light("Rim2", "AREA", (-1.8, 2.6, 2.2), 80, 2.0, (0.8, 0.95, 1.0))
+light("Key", "AREA", (-2.2, -3.0, 3.2), 150, 2.5, (1.0, 0.96, 0.92))
+light("Fill", "AREA", (3.0, -2.0, 1.6), 55, 3.0, (0.85, 0.9, 1.0))
+light("Rim", "AREA", (0.8, 3.2, 2.8), 170, 2.0, (1.0, 0.9, 1.0))
 
-# seamless curved backdrop (floor sweeping up into a wall) in a saturated pastel
-BG_HEX = os.environ.get("QA_BG", "8fd3ff")
-verts, faces = [], []
-W, NS = 14, 24
-prof = []
-for i in range(NS + 1):              # floor from y=-6 to y=2, then a quarter circle up to a wall
-    t = i / NS
-    if t < 0.5:
-        prof.append((-6 + 16 * t, 0.0))
-    else:
-        a_ = (t - 0.5) / 0.5 * math.pi / 2
-        prof.append((2 + 3 * math.sin(a_), 3 - 3 * math.cos(a_)))
-prof.append((5, 10))
-for y_, z_ in prof:
-    verts += [(-W, y_, z_), (W, y_, z_)]
-for i in range(len(prof) - 1):
-    a_ = 2 * i
-    faces.append((a_, a_ + 1, a_ + 3, a_ + 2))
 floor_me = bpy.data.meshes.new("QAFloor")
-floor_me.from_pydata(verts, [], faces)
-floor_me.shade_smooth()
+s = 6
+floor_me.from_pydata([(-s, -s, 0), (s, -s, 0), (s, s, 0), (-s, s, 0)], [], [(0, 1, 2, 3)])
 floor = bpy.data.objects.new("QAFloor", floor_me)
 sc.collection.objects.link(floor)
 fm = bpy.data.materials.new("QAFloorMat")
 fm.use_nodes = True
-_c = [int(BG_HEX[i:i + 2], 16) / 255 for i in (0, 2, 4)]
-_c = [(x / 12.92) if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in _c]
-fm.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*_c, 1)
-fm.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.9
+fm.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.93, 0.92, 0.98, 1)
+fm.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.8
 floor_me.materials.append(fm)
 
 cam_d = bpy.data.cameras.new("QACam")
@@ -111,7 +90,7 @@ VIEW_DIRS = {
 def shoot(view, name):
     d = Vector(VIEW_DIRS[view]).normalized()
     dist = DIST * (0.42 if view == "face" else 1.0)
-    target = Vector((0, 0, 1.45)) if view == "face" else TARGET
+    target = Vector((0, 0, 1.25)) if view == "face" else TARGET
     cam.location = target + d * dist
     cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
     sc.render.filepath = os.path.join(OUT, name + ".png")

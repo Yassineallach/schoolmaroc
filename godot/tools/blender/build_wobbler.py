@@ -20,25 +20,23 @@ import wob_costume as COS  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 HEIGHT = 1.75          # top of the head, used to normalise the region UV
 SPLIT = 0.40           # default upper/lower colour split (fraction of HEIGHT)
-UPPER = (0.022, 0.085, 0.95)     # saturated royal blue (linear)
-LOWER = (0.022, 0.085, 0.95)
-ACCENT = (0.03, 0.78, 1.0)        # glowing cyan trim: cuffs, soles, emblem
+UPPER = (1.0, 0.36, 0.10)
+LOWER = (1.0, 0.36, 0.10)
 
-# region codes stored in UV2.x  (shader: 0 body, 1 arm, 2 leg/foot, 3 lid, 4 glowing accent trim)
-R_BODY, R_ARM, R_LEG, R_LID, R_ACC = 0.05, 0.15, 0.25, 0.35, 0.45
+# region codes stored in UV2.x  (shader: 0 body, 1 arm, 2 leg/foot, 3 lid)
+R_BODY, R_ARM, R_LEG, R_LID = 0.05, 0.15, 0.25, 0.35
 
 # ------------------------------------------------------------------ anatomy (rest pose landmarks)
-SHOULDER_X = 0.38
-SHOULDER_Z = 1.02
+SHOULDER_X = 0.37
+SHOULDER_Z = 1.10
 ARM_K = 1.28          # arm length factor (shared with the rig)
 ARM_DIR_L = Vector((0.64, -0.10, -0.76)).normalized()  # relaxed A-pose
-HIP_X = 0.185
+HIP_X = 0.165
 HIP_Z = 0.50
 ANKLE_Z = 0.12
-EYE_X = 0.118
-EYE_Z = 1.565
-HEAD_Z, HEAD_HZ, HEAD_R, HEAD_SY, HEAD_OY = 1.545, 0.205, 0.300, 0.88, -0.03
-MOUTH_Z = 1.165
+EYE_X = 0.150
+EYE_Z = 1.27
+MOUTH_Z = 1.14
 
 
 def clear_scene():
@@ -58,59 +56,35 @@ def collection(name, parent=None):
 
 # ================================================================== body parts
 def body_rings():
-    # (height, radius, depth scale, forward offset). A big egg-shaped torso, widest low down,
-    # rounding into sloped shoulders; the head is a separate dome that sits on top.
+    # (height, radius, depth scale, forward offset). Widest just below the middle, gently
+    # narrowing to a rounded crown that leans a touch forward: a jellybean, not a capsule.
     R = []
     for t, r, sy, oy in [
-        (0.36, 0.430, 0.90, 0.000),
-        (0.46, 0.522, 0.90, -0.006),
-        (0.60, 0.566, 0.91, -0.012),
-        (0.76, 0.560, 0.91, -0.016),
-        (0.92, 0.530, 0.90, -0.018),
-        (1.06, 0.480, 0.89, -0.020),
-        (1.18, 0.418, 0.89, -0.022),
-        (1.28, 0.340, 0.90, -0.024),
-        (1.35, 0.230, 0.92, -0.026),
+        (0.36, 0.400, 0.90, -0.004),
+        (0.46, 0.478, 0.90, -0.012),
+        (0.60, 0.515, 0.91, -0.022),
+        (0.78, 0.520, 0.91, -0.026),
+        (0.96, 0.505, 0.905, -0.022),
+        (1.14, 0.476, 0.90, -0.016),
+        (1.32, 0.438, 0.90, -0.016),
+        (1.48, 0.392, 0.91, -0.022),
+        (1.60, 0.318, 0.92, -0.028),
     ]:
         R.append(ring(t, r, 1.0, sy, 0.0, oy))
     return R
 
 
 def make_body(coll):
-    v, f, p = G.lathe(body_rings(), segs=16, cap0=(0.085, 0.62), cap1=(0.05, 0.60))
+    v, f, p = G.lathe(body_rings(), segs=16, cap0=(0.085, 0.62), cap1=(0.14, 0.60))
     me = G.build_mesh("Body", v, f, params=p)
     return G.new_object("Body", me, coll, subsurf=2)
-
-
-def make_head(coll):
-    """A slightly tall dome head, plus a glowing neck ring and two glowing ear pods."""
-    R = []
-    for i in range(11):
-        ph = -1.20 + 2.66 * i / 10
-        R.append(ring(HEAD_Z + HEAD_HZ * math.sin(ph), HEAD_R * math.cos(ph), 1.0, HEAD_SY, 0.0, HEAD_OY))
-    v, f, p = G.lathe(R, segs=16, cap0=(0.02, 0.6), cap1=(0.008, 0.6))
-    head = G.new_object("Head", G.build_mesh("Head", v, f, params=p), coll, subsurf=2)
-    nr = [ring(1.365, 0.200, 1, 0.92, 0, -0.026), ring(1.382, 0.238, 1, 0.92, 0, -0.026),
-          ring(1.414, 0.242, 1, 0.92, 0, -0.028), ring(1.432, 0.212, 1, 0.92, 0, -0.028)]
-    v, f, p = G.lathe(nr, segs=16, cap0=(0.0, 0.7), cap1=(0.0, 0.7))
-    neck = G.new_object("NeckRing", G.build_mesh("NeckRing", v, f, params=p), coll, subsurf=2)
-    pods = []
-    for side in (1, -1):
-        x = (HEAD_R - 0.022) * side
-        m = G.frame(Vector((x, HEAD_OY + 0.01, HEAD_Z - 0.01)), Vector((side, 0, 0)), Vector((0, 0, 1)))
-        v, f, p = G.lathe([ring(0.0, 0.058), ring(0.022, 0.072), ring(0.044, 0.068)], segs=16,
-                          cap0=(0.0, 0.7), cap1=(0.012, 0.66))
-        pods.append(G.new_object("EarPod." + ("L" if side > 0 else "R"), G.build_mesh("EarPod", v, f, m, p),
-                                 coll, subsurf=2))
-    return head, neck, pods
 
 
 def arm_rings():
     # shoulder (buried in the body) -> thick upper arm -> forearm -> wrist -> flat palm
     R = [
-        (0.00, 0.118, 1.0), (0.08, 0.142, 1.0), (0.17, 0.144, 1.0), (0.26, 0.134, 1.0), (0.335, 0.124, 0.97),
-        (0.350, 0.124, 0.97), (0.356, 0.138, 0.96), (0.398, 0.136, 0.92), (0.406, 0.122, 0.90),
-        (0.45, 0.156, 0.76), (0.50, 0.170, 0.72), (0.545, 0.160, 0.72),
+        (0.00, 0.098, 1.0), (0.08, 0.120, 1.0), (0.17, 0.122, 1.0), (0.26, 0.112, 1.0), (0.34, 0.100, 0.96),
+        (0.39, 0.094, 0.86), (0.44, 0.112, 0.66), (0.50, 0.118, 0.62), (0.545, 0.106, 0.60),
     ]
     return [ring(t * ARM_K, r, 1.0, sy) for t, r, sy in R]
 
@@ -124,27 +98,27 @@ def arm_frame(side):
 
 
 def make_arm(side, coll):
-    v, f, p = G.lathe(arm_rings(), segs=16, cap0=(0.05, 0.6), cap1=(0.035, 0.62))
+    v, f, p = G.lathe(arm_rings(), segs=8, cap0=(0.05, 0.6), cap1=(0.055, 0.62))
     m = arm_frame(side)
     me = G.build_mesh("Arm" + ("L" if side > 0 else "R"), v, f, m, p)
     # three stubby fingers fanned across the palm, plus a thumb on the front edge
     m3 = m.to_3x3()
     hv, hf = [], []
-    for i, xo in enumerate((-0.090, 0.0, 0.090)):
-        ln = (0.110, 0.125, 0.105)[i]
-        fv, ff, _ = G.lathe([ring(0.0, 0.058, 1, 0.84), ring(0.035, 0.064, 1, 0.84), ring(ln * 0.8, 0.062, 1, 0.84),
-                             ring(ln, 0.055, 1, 0.84)], segs=8, cap0=(0.02, 0.6), cap1=(0.042, 0.6))
-        base = m @ Vector((xo, 0, 0.50 * ARM_K))
-        d = (m3 @ Vector((xo * 2.4, 0.0, 1.0))).normalized()
+    for i, xo in enumerate((-0.062, 0.0, 0.062)):
+        ln = (0.085, 0.10, 0.085)[i]
+        fv, ff, _ = G.lathe([ring(0.0, 0.040, 1, 0.86), ring(0.03, 0.044, 1, 0.86), ring(ln * 0.75, 0.041, 1, 0.86),
+                             ring(ln, 0.036, 1, 0.86)], segs=8, cap0=(0.02, 0.6), cap1=(0.032, 0.6))
+        base = m @ Vector((xo, 0, 0.52 * ARM_K))
+        d = (m3 @ Vector((xo * 2.2, 0.0, 1.0))).normalized()
         fm = G.frame(base, d, m3 @ Vector((0, 1, 0)))
         o = len(hv)
         hv += [fm @ q for q in fv]
         hf += [tuple(k + o for k in q) for q in ff]
-    tv, tf, _ = G.lathe([ring(0.0, 0.056), ring(0.05, 0.062), ring(0.10, 0.054)], segs=8,
-                        cap0=(0.02, 0.6), cap1=(0.045, 0.6))
-    hand_c = m @ Vector((0, 0, 0.46 * ARM_K))
-    tdir = (m3 @ Vector((-0.30, 1.0, 0.85))).normalized()  # local +Y is forward (-Y world)
-    tm = G.frame(hand_c + (m3 @ Vector((-0.03, 0.05, 0))), tdir)
+    tv, tf, _ = G.lathe([ring(0.0, 0.044), ring(0.05, 0.047), ring(0.09, 0.040)], segs=8,
+                        cap0=(0.02, 0.6), cap1=(0.034, 0.6))
+    hand_c = m @ Vector((0, 0, 0.45 * ARM_K))
+    tdir = (m3 @ Vector((-0.35, 1.0, 0.75))).normalized()  # local +Y is forward (-Y world)
+    tm = G.frame(hand_c + (m3 @ Vector((-0.03, 0.04, 0))), tdir)
     o = len(hv)
     hv += [tm @ q for q in tv]
     hf += [tuple(k + o for k in q) for q in tf]
@@ -160,22 +134,18 @@ def make_leg(side, coll):
     long, flat, rounded foot pointing forward. Built from the sole up; local +Y is forward."""
     R = [
         # t (height), radius, width scale, length scale, forward offset
-        (0.000, 0.158, 1.06, 1.80, 0.120),
-        (0.024, 0.170, 1.08, 1.78, 0.120),
-        (0.050, 0.172, 1.08, 1.77, 0.120),
-        (0.058, 0.164, 1.06, 1.74, 0.118),
-        (0.110, 0.160, 1.04, 1.58, 0.098),
-        (0.165, 0.142, 1.01, 1.30, 0.054),
-        (0.212, 0.130, 1.00, 1.08, 0.014),
-        (0.220, 0.140, 1.00, 1.03, 0.008),
-        (0.258, 0.140, 1.00, 1.00, 0.004),
-        (0.266, 0.126, 1.00, 1.00, 0.002),
-        (0.370, 0.134, 1.00, 1.00, 0.0),
-        (0.480, 0.140, 1.00, 1.00, 0.0),
+        (0.000, 0.138, 1.02, 1.95, 0.125),
+        (0.032, 0.150, 1.05, 1.92, 0.128),
+        (0.072, 0.134, 1.02, 1.62, 0.092),
+        (0.125, 0.108, 0.98, 1.20, 0.040),
+        (0.190, 0.094, 1.00, 1.02, 0.010),
+        (0.280, 0.100, 1.00, 1.00, 0.004),
+        (0.390, 0.114, 1.00, 1.00, 0.0),
+        (0.480, 0.118, 1.00, 1.00, 0.0),
     ]
     rings = [ring(t, r, sx, sy, 0.0, oy) for t, r, sx, sy, oy in R]
     m = G.frame(Vector((HIP_X * side, 0.02, 0.0)), Vector((0, 0, 1)), Vector((0, -1, 0)))
-    v, f, p = G.lathe(rings, segs=16, cap0=(0.010, 0.74), cap1=(0.05, 0.6))
+    v, f, p = G.lathe(rings, segs=16, cap0=(0.012, 0.72), cap1=(0.05, 0.6))
     me = G.build_mesh("Leg", v, f, m, p)
     return G.new_object("Leg." + ("L" if side > 0 else "R"), me, coll, subsurf=2)
 
@@ -195,16 +165,16 @@ class Surface:
 
 def eye_frame(surf, side):
     loc, nrm = surf.hit(EYE_X * side, EYE_Z)
-    n = (nrm + Vector((0, -0.3, 0))).normalized()  # eyes look a little more forward than the surface
+    n = (nrm + Vector((0, -0.35, 0))).normalized()  # eyes look a little more forward than the surface
     return G.frame(loc - n * 0.004, n, Vector((0, 0, 1))), loc, n
 
 
-EYE_A, EYE_B, EYE_C = 0.056, 0.060, 0.024   # half width, half height, bulge depth
+EYE_A, EYE_B, EYE_C = 0.064, 0.072, 0.034   # half width, half height, bulge depth
 
 
 def make_eye(surf, side, coll):
     m, _, _ = eye_frame(surf, side)
-    rings = [ring(-0.03, 1.0, EYE_A, EYE_B)]
+    rings = []
     N = 7
     for i in range(N + 1):
         th = math.pi / 2 * i / N            # 0 at the buried back rim, pi/2 at the front
@@ -265,8 +235,8 @@ def lid_geometry(m, close):
 
 def mouth_points(surf, shape):
     """Centre line of the mouth on the face. shape: 'rest', 'smile', 'frown'."""
-    width = {"rest": 0.060, "smile": 0.078, "frown": 0.052}[shape]
-    curve = {"rest": 0.024, "smile": 0.040, "frown": -0.022}[shape]
+    width = {"rest": 0.052, "smile": 0.068, "frown": 0.048}[shape]
+    curve = {"rest": 0.020, "smile": 0.034, "frown": -0.020}[shape]
     pts = []
     N = 14
     for i in range(N + 1):
@@ -318,6 +288,12 @@ def make_face(surf, eye_frames, coll):
             verts += v
             faces += [tuple(i + o for i in q) for q in f]
             regions += ["lid"] * len(f)
+        mv, mf = tube_along(mouth_points(surf, mouth_shape),
+                            lambda u: 0.0105 * (0.55 + 0.45 * math.sin(math.pi * u)))
+        o = len(verts)
+        verts += mv
+        faces += [tuple(i + o for i in q) for q in mf]
+        regions += ["mouth"] * len(mf)
         return verts, faces, regions
 
     verts, faces, regions = build(0.0, "rest")
@@ -335,49 +311,12 @@ def make_face(surf, eye_frames, coll):
         poly.material_index = 0 if rg == "lid" else 1
     ob = G.new_object("Face", me, coll)
     ob.shape_key_add(name="Basis", from_mix=False)
-    for key, close, ms in (("Blink", 1.0, "rest"),):
+    for key, close, ms in (("Blink", 1.0, "rest"), ("Smile", 0.0, "smile"), ("Frown", 0.0, "frown")):
         v, _, _ = build(close, ms)
         sk = ob.shape_key_add(name=key, from_mix=False)
         for i, co in enumerate(v):
             sk.data[i].co = co
     return ob
-
-
-def make_emblem(surf, coll, cz=0.84, size=0.10, height=0.014):
-    """Soft five-point star pillow on the chest; its edge tucks under the skin so there is no seam."""
-    N, RINGS = 120, 9
-    outline = []
-    for i in range(N):
-        a = math.pi / 2 + 2 * math.pi * i / N
-        r = size * (1 + 0.42 * math.cos(5 * (a - math.pi / 2)))
-        outline.append((math.cos(a) * r, cz + math.sin(a) * r))
-    verts, faces = [], []
-    for j in range(1, RINGS + 1):
-        k = j / RINGS
-        lift = height * (1 - k ** 6) - 0.005 * k ** 8
-        for ox, oz in outline:
-            loc, nrm = surf.hit(ox * k, cz + (oz - cz) * k)
-            verts.append(loc + nrm * lift)
-    c = len(verts)
-    loc, nrm = surf.hit(0.0, cz)
-    verts.append(loc + nrm * height)
-    for j in range(RINGS - 1):
-        for i in range(N):
-            i1 = (i + 1) % N
-            faces.append((j * N + i, j * N + i1, (j + 1) * N + i1, (j + 1) * N + i))
-    faces += [(c, (i + 1) % N, i) for i in range(N)]
-    me = bpy.data.meshes.new("Emblem")
-    me.from_pydata(verts, [], faces)
-    me.update()
-    import bmesh
-    bm = bmesh.new()
-    bm.from_mesh(me)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    bm.to_mesh(me)
-    bm.free()
-    me.shade_smooth()
-    G.set_cyl_uv(me, [(0.0, 0.0)] * len(verts))
-    return G.new_object("Emblem", me, coll)
 
 
 # ================================================================== materials (Blender preview)
@@ -412,47 +351,45 @@ def skin_material():
     mix.inputs[6].default_value = (*UPPER, 1)
     mix.inputs[7].default_value = (*LOWER, 1)
     L.new(any_low.outputs[0], mix.inputs[0])
-    is_acc = N.new("ShaderNodeMath"); is_acc.operation = "GREATER_THAN"; is_acc.inputs[1].default_value = 0.40
-    L.new(sep.outputs["X"], is_acc.inputs[0])
-    mix2 = N.new("ShaderNodeMix"); mix2.data_type = "RGBA"
-    L.new(is_acc.outputs[0], mix2.inputs[0])
-    L.new(mix.outputs[2], mix2.inputs[6])
-    mix2.inputs[7].default_value = (*ACCENT, 1)
-    L.new(mix2.outputs[2], b.inputs["Base Color"])
-    b.inputs["Emission Color"].default_value = (*ACCENT, 1)
-    em = N.new("ShaderNodeMath"); em.operation = "MULTIPLY"; em.inputs[1].default_value = 1.4
-    L.new(is_acc.outputs[0], em.inputs[0])
-    L.new(em.outputs[0], b.inputs["Emission Strength"])
+    L.new(mix.outputs[2], b.inputs["Base Color"])
     # subtle roughness breakup so highlights read as soft rubber rather than glass
     noise = N.new("ShaderNodeTexNoise"); noise.inputs["Scale"].default_value = 60.0
     rmap = N.new("ShaderNodeMapRange")
-    rmap.inputs[3].default_value = 0.34; rmap.inputs[4].default_value = 0.42
+    rmap.inputs[3].default_value = 0.50; rmap.inputs[4].default_value = 0.60
     L.new(noise.outputs["Fac"], rmap.inputs[0])
     L.new(rmap.outputs[0], b.inputs["Roughness"])
-    b.inputs["Specular IOR Level"].default_value = 0.45
-    b.inputs["Subsurface Weight"].default_value = 0.15
-    b.inputs["Subsurface Radius"].default_value = (0.2, 0.2, 0.2)
-    b.inputs["Subsurface Scale"].default_value = 0.06
-    b.inputs["Sheen Weight"].default_value = 0.05
+    b.inputs["Specular IOR Level"].default_value = 0.35
+    b.inputs["Subsurface Weight"].default_value = 0.06
+    b.inputs["Subsurface Radius"].default_value = (0.25, 0.12, 0.10)
+    b.inputs["Subsurface Scale"].default_value = 0.05
+    b.inputs["Sheen Weight"].default_value = 0.12
     b.inputs["Sheen Roughness"].default_value = 0.4
-    b.inputs["Coat Weight"].default_value = 0.10
-    b.inputs["Coat Roughness"].default_value = 0.22
+    b.inputs["Coat Weight"].default_value = 0.04
+    b.inputs["Coat Roughness"].default_value = 0.35
     return mat
 
 
 def eye_texture(path, size=256):
-    """Glossy black dot eye: near-black with a faint lift at the bottom and one soft catch-light."""
+    """Glossy dark eye: deep navy core with a soft lighter base, thin white rim, two highlights."""
     import numpy as np
     y, x = np.mgrid[0:size, 0:size].astype(np.float32)
     u = (x + 0.5) / size * 2 - 1
-    v = (y + 0.5) / size * 2 - 1
+    v = (y + 0.5) / size * 2 - 1          # image rows go bottom -> top in Blender pixels
+    r = np.sqrt(u * u + v * v)
+    img = np.zeros((size, size, 4), np.float32)
+    core = np.array([0.012, 0.012, 0.02])
+    base = np.array([0.07, 0.07, 0.11])
     g = np.clip((-v - 0.2) / 0.8, 0, 1)[..., None] ** 2.0
-    col = np.array([0.008, 0.008, 0.014]) * (1 - g) + np.array([0.06, 0.06, 0.10]) * g
-    d = np.sqrt(((u + 0.30) / 0.17) ** 2 + ((v - 0.36) / 0.17) ** 2)
-    h = np.clip((1 - d) / 0.3, 0, 1)[..., None] * 0.9
-    col = col * (1 - h) + h
-    img = np.ones((size, size, 4), np.float32)
+    col = core * (1 - g) + base * g
+
+    def spot(cx, cy, rx, ry, soft):
+        d = np.sqrt(((u - cx) / rx) ** 2 + ((v - cy) / ry) ** 2)
+        return np.clip((1 - d) / soft, 0, 1)[..., None]
+
+    hl = spot(-0.32, 0.38, 0.16, 0.16, 0.25) * 0.9
+    col = col * (1 - hl) + hl * np.array([1.0, 1.0, 1.0])
     img[..., :3] = np.clip(col, 0, 1)
+    img[..., 3] = 1
     im = bpy.data.images.new("eye_basic", size, size, alpha=False)
     im.pixels = img.ravel()
     im.filepath_raw = path
@@ -484,7 +421,7 @@ def mouth_material():
 
 
 # ================================================================== region data
-def set_region(ob, region, fixed_height=None, face_region=None):
+def set_region(ob, region, fixed_height=None):
     """UV2 'Region': x = region code, y = height / HEIGHT (drives the upper/lower split).
     Also writes the default colours as vertex colours so any engine shows them unshaded."""
     me = ob.data
@@ -497,15 +434,12 @@ def set_region(ob, region, fixed_height=None, face_region=None):
     col = me.color_attributes["Col"]
     me.uv_layers.active = me.uv_layers[0]
     for poly in me.polygons:
-        rg = region
-        if face_region is not None:
-            rg = face_region(ob.matrix_world @ poly.center) or region
         for li in poly.loop_indices:
             co = ob.matrix_world @ me.vertices[me.loops[li].vertex_index].co
             h = (fixed_height if fixed_height is not None else co.z) / HEIGHT
-            uv.data[li].uv = (rg, h)
-            low = rg == R_LEG or (rg == R_BODY and h < SPLIT)
-            c = ACCENT if rg == R_ACC else (LOWER if low else UPPER)
+            uv.data[li].uv = (region, h)
+            low = region == R_LEG or (region == R_BODY and h < SPLIT)
+            c = LOWER if low else UPPER
             col.data[li].color = (*c, 1.0)
 
 
@@ -518,20 +452,14 @@ def build_base():
         s = "L" if side > 0 else "R"
         parts["Arm." + s], parts["Hand." + s] = make_arm(side, coll)
         parts["Leg." + s] = make_leg(side, coll)
-    head, neck, pods = make_head(coll)
-    parts["Head"], parts["NeckRing"] = head, neck
-    for pd in pods:
-        parts[pd.name] = pd
     bpy.context.view_layer.update()
     surf = Surface(body)
-    hsurf = Surface(head)
     frames = []
     for side in (1, -1):
-        eye, m = make_eye(hsurf, side, coll)
+        eye, m = make_eye(surf, side, coll)
         parts[eye.name] = eye
         frames.append(m)
-    parts["Face"] = make_face(hsurf, frames, coll)
-    parts["Emblem"] = make_emblem(surf, coll)
+    parts["Face"] = make_face(surf, frames, coll)
 
     skin = skin_material()
     eye_mat = eye_material(os.path.join(OUT_DIR, "eye_basic.png"))
@@ -541,25 +469,13 @@ def build_base():
             ob.data.materials.append(eye_mat)
         elif name == "Face":
             ob.data.materials.append(skin)
+            ob.data.materials.append(mouth)
             set_region(ob, R_LID, fixed_height=HEIGHT * 0.9)
-        elif name in ("Emblem", "NeckRing") or name.startswith("EarPod"):
-            ob.data.materials.append(skin)
-            set_region(ob, R_ACC)
         else:
             ob.data.materials.append(skin)
             region = R_BODY if name == "Body" else (R_ARM if name.startswith(("Arm", "Hand")) else R_LEG)
-            set_region(ob, region, face_region=trim_fn(name))
+            set_region(ob, region)
     return parts
-
-
-def trim_fn(name):
-    """Per-face override marking the glowing trim: wrist cuffs, boot cuffs and soles."""
-    if name.startswith("Arm."):
-        inv = arm_frame(1 if name.endswith("L") else -1).inverted()
-        return lambda c: R_ACC if 0.352 * ARM_K < (inv @ c).z < 0.402 * ARM_K else None
-    if name.startswith("Leg."):
-        return lambda c: R_ACC if (c.z < 0.054 or 0.220 < c.z < 0.258) else None
-    return None
 
 
 def rig_base(parts):
@@ -573,8 +489,6 @@ def rig_base(parts):
             fn = RIG.leg_fn(name[-1])
         elif name.startswith("Foot"):
             fn = RIG.foot_fn(name[-1])
-        elif name.startswith(("Head", "EarPod", "Eye", "Face")):
-            fn = (lambda co: {"head": 1.0})
         else:
             fn = RIG.body_weights
         RIG.assign(ob, fn)
@@ -604,8 +518,7 @@ if __name__ == "__main__":
     os.makedirs(OUT_DIR, exist_ok=True)
     parts = build_base()
     arm, _ = rig_base(parts)
-    if os.environ.get("WOB_COSTUMES", "0") == "1":   # costumes still fit the previous head; rework pending
-        build_costumes(arm)
+    build_costumes(arm)
     out = argv[0] if argv else os.path.join(OUT_DIR, "wobbler.blend")
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(out))
     print("SAVED", out)
