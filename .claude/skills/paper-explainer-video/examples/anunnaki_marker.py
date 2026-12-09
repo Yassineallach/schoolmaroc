@@ -37,6 +37,7 @@ INKS = {
     'lapis':  (110, 128, 176),
     'gold':   (224, 186, 92),
     'bitumen': (120, 104, 88),
+    'cta':    (245, 82, 0),      # the channel orange (the voiced outro's buttons only)
 }
 
 # the user: « don't use colours that could cover the drawing lines, like the blue one »: every marker is
@@ -68,6 +69,13 @@ SEEDS = {
             (0.763, 0.848, 'water'), (0.686, 0.748, 'water'), (0.62, 0.62, 'water'),
             (0.168, 0.483, 'linen'), (0.09, 0.136, 'leaf'), (0.05, 0.30, 'linen'), (0.376, 0.815, 'linen'), (0.10, 0.90, 'linen'),
             (0.584, 0.318, 'linen'), (0.733, 0.483, 'linen'), (0.823, 0.608, 'linen'), (0.90, 0.15, 'linen')],
+    # M02: the same palette as M01: the seas water, the land between the rivers green, the rest pale linen
+    'M02': [(0.30, 0.07, 'water'), (0.55, 0.06, 'water'), (0.15, 0.55, 'water'), (0.30, 0.62, 'water'), (0.08, 0.45, 'water'),
+            (0.43, 0.95, 'linen'), (0.86, 0.90, 'water'), (0.92, 0.95, 'water'),
+            (0.47, 0.37, 'leaf'), (0.52, 0.45, 'leaf'), (0.60, 0.50, 'leaf'), (0.66, 0.60, 'leaf'), (0.72, 0.68, 'leaf'),
+            (0.20, 0.25, 'linen'), (0.40, 0.20, 'linen'), (0.50, 0.25, 'linen'), (0.46, 0.28, 'linen'), (0.53, 0.29, 'linen'), (0.65, 0.20, 'linen'), (0.90, 0.20, 'linen'), (0.75, 0.45, 'linen'),
+            (0.90, 0.60, 'linen'), (0.55, 0.70, 'linen'), (0.60, 0.88, 'linen'), (0.40, 0.55, 'linen'), (0.15, 0.88, 'linen'),
+            (0.25, 0.48, 'linen'), (0.39, 0.86, 'linen'), (0.04, 0.10, 'linen'), (0.10, 0.145, 'linen'), (0.80, 0.95, 'linen')],
     # ---- act 1
     'G01': [(0.08, 0.15, 'none'), (0.20, 0.05, 'none'), (0.06, 0.95, 'none'), (0.75, 0.05, 'none'), (0.97, 0.97, 'none'),
             (0.25, 0.68, 'clay'), (0.40, 0.68, 'clay'), (0.55, 0.62, 'clay'), (0.15, 0.60, 'clay'), (0.30, 0.56, 'clay'),
