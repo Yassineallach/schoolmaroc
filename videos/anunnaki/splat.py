@@ -24,7 +24,7 @@ SRC = 'assets/splat/ink_splatters.mp4'
 CACHE = 'out/_splat_mattes.npy'
 MW, MH = 320, 180                       # the mattes are kept small; they are scaled up per drawing
 TAKES = [(0, 238), (238, 476), (476, 714), (952, 1190), (1190, 1428), (1428, 1666)]   # the blooms
-GROW = 0.65                             # share of the colouring time the blooms take
+GROW = 0.55                             # share of the colouring time the blooms take
 LOW = 4                                 # masks are computed at 1/LOW of the drawing's size
 _M = None
 
@@ -74,7 +74,16 @@ class Splat:
             flip = bool(rng.integers(2))
             self.blooms.append((a, b, cx / LOW, cy / LOW, size, delay, flip))
         self.part_low = np.asarray(Image.fromarray(part.astype(np.uint8) * 255).resize((self.lw, self.lh), Image.BILINEAR)) > 127
+        nz = np.random.default_rng(sum(map(ord, code))).normal(0, 1, (self.lh, self.lw))
+        nz = ndi.gaussian_filter(nz, 3)
+        self.noise = (nz / (nz.std() + 1e-6)).astype(np.float32)
         self._final = None
+        self._front = None
+        # the blooms' pace of coverage (share of the drawing per unit of progress), for the spread after
+        a_ = float((self.mask(GROW * 0.5) > 0.5)[self.part_low].mean())
+        b_ = float((self.mask(GROW) > 0.5)[self.part_low].mean())
+        self._front = None
+        self._slope = max(0.2, (b_ - a_) / (GROW * 0.5))
 
     def mask(self, p):
         M = mattes()
@@ -94,10 +103,19 @@ class Splat:
                 np.maximum(out[ya:yb, xa:xb], im[ya - y0:yb - y0, xa - x0:xb - x0], out=out[ya:yb, xa:xb])
         f = (p - GROW) / (1 - GROW)
         if f > 0:                                        # the ink keeps spreading from the blooms' edges
-            dist = ndi.distance_transform_edt(out < 0.5)
-            far = float(dist[self.part_low].max()) if self.part_low.any() else 1.0
-            r = (f ** 1.3) * (far + 6)
-            out = np.maximum(out, np.clip((r - dist) / 6.0, 0, 1))
+            if self._front is None:                      # where the front is, once the blooms are done
+                d = ndi.distance_transform_edt(out < 0.5) + self.noise * 10
+                c0 = float((out > 0.5)[self.part_low].mean())
+                self._front = (d, np.sort(d[self.part_low & (out <= 0.5)]), c0, self._slope)
+            d, ds, c0, slope = self._front
+            # coverage keeps the pace the blooms had, then eases into the last corners
+            k = (1 - c0) / max(1e-3, slope * (1 - GROW))   # how much longer than « at the blooms' pace »
+            ease = 1 - (1 - f) ** max(1.0, 1 / max(1e-3, min(1.0, 1 / k)))
+            q = min(1.0, ease)
+            r = ds[min(len(ds) - 1, int(q * (len(ds) - 1)))] if len(ds) else 0.0
+            if f >= 1:
+                r = (ds[-1] if len(ds) else 0) + 20
+            out = np.maximum(out, np.clip((r - d) / 8.0, 0, 1))
         return out
 
     def layer(self, p):
@@ -117,7 +135,7 @@ class Splat:
         return im
 
 
-def colour(entry, dur=2.2, gap=0.1):
+def colour(entry, dur=3.0, gap=0.1):
     """Colour a board Entry with ink blooms once the pen has drawn its lines (under the lines)."""
     if not MK._colour_path(entry.code):
         return MK.colour(entry, dur=dur, gap=gap)       # drawings with code seeds keep the marker
