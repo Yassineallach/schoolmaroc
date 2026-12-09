@@ -99,7 +99,12 @@ class Splat:
     def __init__(self, code, la, take, width=None):
         h, w = la.shape
         self.shape, self.take = (h, w), take
-        if MK._colour_path(code):
+        import aquarelle as AQ
+        own = AQ.painted(code, (w, h)) if AQ.ON else None
+        if own is not None:                             # the user's watercolour, as painted
+            self.rgba = own
+            part = ndi.binary_dilation(own[..., 3] > 10, iterations=3)
+        elif MK._colour_path(code):
             MK._from_colour(code, la)                   # fills MK._ODMAP[code]: the colour field
             col = np.exp(-MK._ODMAP[code]) * 255
             A = np.asarray(Image.open(MK._colour_path(code)).convert('RGB').resize((w, h), Image.LANCZOS))
