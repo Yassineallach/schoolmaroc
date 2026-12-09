@@ -19,7 +19,9 @@ fluid carries dye.
 * At the start the smoke gathers out of loose wisps into the picture.
 
     python smoke.py assets/smoke/G01.png out/smoke_G01.mp4 [seconds]
+    SMOKE_LOOK=white python smoke.py ...      # white smoke on black
 """
+import os
 import subprocess
 import sys
 from multiprocessing import Pool
@@ -35,6 +37,7 @@ P = 3.2                      # flow-map period (s)
 GATHER = 2.5                 # the smoke gathers into the picture over this long
 
 _G = {}
+WHITE = os.environ.get('SMOKE_LOOK', '') == 'white'     # white smoke on a black ground
 
 
 def _waves(seed, n=22, lmin=70, lmax=520, speed=1.0):
@@ -110,7 +113,7 @@ def setup(path):
     thin = (ink.mean(2) * np.clip(1 - d / 0.55, 0, 1) * (d > 0.04)).astype(np.float32)
     blue = (ink.reshape(-1, 3)[ink.mean(2).ravel() > 0.25].mean(0) + 1e-3)
     blue = blue / blue.max()
-    _G.update(body=body, strands=strands, amp=amp, thin=thin, blue=blue.astype(np.float32),
+    _G.update(peak=float(np.percentile(ink.mean(2), 99.7)) + 1e-6, body=body, strands=strands, amp=amp, thin=thin, blue=blue.astype(np.float32),
               wb=_waves(11, speed=0.5), ws=_waves(23, lmin=50, lmax=300, speed=0.8),
               ww=_waves(37, lmin=40, lmax=260, speed=1.1), wz=_waves(51, n=6, lmin=500, lmax=900, speed=0.35))
 
@@ -151,8 +154,13 @@ def render(t):
     ink = (body + strands * (1 - 0.5 * zone[..., None])) * (1 - 0.35 * zone[..., None])
     ink = ink + (0.55 + 0.6 * zone)[..., None] * wisp[..., None] * g['blue'] * 0.6
     ink = np.clip(ink * (0.25 + 0.75 * e), 0, 1)
-    rgb = (255 * (1 - ink)).astype(np.uint8)
-    fr = np.full((H, W, 3), 255, np.uint8)
+    if WHITE:                                                       # white smoke on black: light, not ink
+        v = np.clip(ink.mean(2) / g['peak'], 0, 1) ** 0.9
+        v = np.clip(v + 0.35 * ndi.gaussian_filter(v, 6), 0, 1)     # a faint glow, as smoke lit in the dark
+        rgb = np.repeat((255 * v)[..., None], 3, 2).astype(np.uint8)
+    else:
+        rgb = (255 * (1 - ink)).astype(np.uint8)
+    fr = np.full((H, W, 3), 0 if WHITE else 255, np.uint8)
     x0 = (W - S) // 2
     fr[:, x0:x0 + S] = rgb
     return fr.tobytes()
