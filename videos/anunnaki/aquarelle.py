@@ -84,3 +84,16 @@ def wash(colour_rgb, la, part, seed=1):
     gran = ndi.gaussian_filter(rng.normal(0, 1, (h, w)), 0.7).astype(np.float32) * 0.05
     col = col * (1 - dark[..., None] + gran[..., None]) + (255 - col) * light[..., None]
     return np.dstack([np.clip(col, 0, 255), np.clip(alpha * 255, 0, 255)]).astype(np.uint8)
+
+
+def painted(code, size):
+    """The user's own wash (assets/aquarelle/colour/CODE.png, lines lifted out), as a layer that
+    multiplies onto the paper: RGBA uint8 of the given size (w, h), or None."""
+    from vox import asset
+    p = asset('aquarelle/colour/' + code + '.png')
+    if not os.path.exists(p):
+        return None
+    A = np.asarray(Image.open(p).convert('RGB').resize(size, Image.LANCZOS)).astype(np.float32) / 255
+    a = np.clip((1 - A.min(2) - 0.03) / 0.97, 0, 1)        # white paper stays clear
+    rgb = np.where(a[..., None] > 1e-3, 1 - (1 - A) / np.maximum(a[..., None], 1e-3), 1)
+    return np.dstack([np.clip(rgb, 0, 1) * 255, a * 255]).astype(np.uint8)

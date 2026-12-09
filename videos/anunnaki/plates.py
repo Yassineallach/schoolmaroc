@@ -40,6 +40,10 @@ class Drawing:
     def __init__(self, code, label, backed=True):
         self.code, self.label, self.backed = code, label, backed
         self.path = next((asset(code + e) for e in ('.png', '.jpg') if os.path.exists(asset(code + e))), None)
+        import aquarelle as AQ           # the blue watercolour look: the painting's own lines, in blue ink
+        self.aq = AQ.ON and os.path.exists(asset('aquarelle/' + code + '.png'))
+        if self.aq:
+            self.path = asset('aquarelle/' + code + '.png')
         # the red storybook board: a colour drawing on transparency (assets/red/) replaces the ink one
         self.colour = os.environ.get('VOX_BOARD', '') == 'red' and os.path.exists(asset('red/' + code + '.png'))
         if self.colour:
@@ -60,6 +64,9 @@ class Drawing:
             src = _placeholder(f'{self.code} · {self.label}')
         k = min(BOX[0] * scale / src.width, BOX[1] * scale / src.height)
         im = cutout.ink_image(src, int(src.width * k), backed=self.backed)
+        if self.aq and not self.backed:                 # the lines in the painting's blue ink
+            import aquarelle as AQ
+            im = AQ.lines(im)
         if os.environ.get('VOX_BOARD', '') == 'red' and not self.colour:   # near-black, denser ink so it reads on red
             a = np.asarray(im).copy()
             al = a[..., 3].astype(np.float32) / 255
@@ -84,7 +91,7 @@ class Drawing:
             fa = np.asarray(full).astype(np.float32)
             fa[..., 3] = np.clip(fa[..., 3] - la, 0, 255)
             fill = Image.fromarray(fa.astype(np.uint8), 'RGBA')
-        key = f'{self.code}_{lines.width}' + ('_red' if self.colour else '') if self.path else None
+        key = f'{self.code}_{lines.width}' + ('_red' if self.colour else '') + ('_aq' if self.aq else '') if self.path else None
         if ARTIST and not self.colour:
             T, spans = _order_artist(la, key + '_art' if key else None)
         else:
