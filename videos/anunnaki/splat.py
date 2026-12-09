@@ -96,17 +96,21 @@ def take_frame(k, u):
 
 
 class Splat:
-    def __init__(self, code, la, take):
+    def __init__(self, code, la, take, width=None):
         h, w = la.shape
         self.shape, self.take = (h, w), take
-        MK._from_colour(code, la)                       # fills MK._ODMAP[code]: the colour field
-        col = np.exp(-MK._ODMAP[code]) * 255
-        A = np.asarray(Image.open(MK._colour_path(code)).convert('RGB').resize((w, h), Image.LANCZOS))
-        paper = A.min(2) > 228
-        part = ~paper & (A.max(2) >= 120)               # the coloured parts, and a little overspill
-        part = ndi.binary_dilation(part, iterations=10)
-        soft = ndi.gaussian_filter(part.astype(np.float32), 3)
-        self.rgba = np.dstack([np.clip(col, 0, 255), np.clip(soft * 255, 0, 255)]).astype(np.uint8)
+        if MK._colour_path(code):
+            MK._from_colour(code, la)                   # fills MK._ODMAP[code]: the colour field
+            col = np.exp(-MK._ODMAP[code]) * 255
+            A = np.asarray(Image.open(MK._colour_path(code)).convert('RGB').resize((w, h), Image.LANCZOS))
+            paper = A.min(2) > 228
+            part = ~paper & (A.max(2) >= 120)           # the coloured parts, and a little overspill
+            part = ndi.binary_dilation(part, iterations=10)
+            soft = ndi.gaussian_filter(part.astype(np.float32), 3)
+            self.rgba = np.dstack([np.clip(col, 0, 255), np.clip(soft * 255, 0, 255)]).astype(np.uint8)
+        else:                                           # coloured from code seeds (maps): the marker's
+            self.rgba = np.asarray(MK.Colouring(code, la, width=width or MK.WIDTH).layer(1.0)).copy()   # finished colour
+            part = ndi.binary_dilation(self.rgba[..., 3] > 8, iterations=4)
         self.lw, self.lh = w // LOW, h // LOW
         pl = np.asarray(Image.fromarray(part.astype(np.uint8) * 255).resize((self.lw, self.lh), Image.BILINEAR)) > 127
         self.part_low = pl
@@ -206,15 +210,15 @@ def pick(code):
 
 def colour(entry, take=None, dur=3.5, gap=0.1):
     """Colour a board Entry with one of the footage's ink behaviours once its lines are drawn."""
-    if not MK._colour_path(entry.code):
-        return MK.colour(entry, dur=dur, gap=gap)       # drawings with code seeds keep the marker
+    if not MK._colour_path(entry.code) and entry.code not in MK.SEEDS:
+        return
     k = take or pick(entry.code)
     st = {}
 
     def get():
         if 's' not in st:
             lines = entry.d.layers(entry.scale)[0]
-            st['s'] = Splat(entry.code, np.asarray(lines)[..., 3], k)
+            st['s'] = Splat(entry.code, np.asarray(lines)[..., 3], k, width=round(MK.WIDTH * entry.scale))
         return st['s']
 
     def fn(c, lt, e):
