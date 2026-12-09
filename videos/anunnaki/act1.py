@@ -72,8 +72,14 @@ KEYS = [
 ]
 BOARD = BD.Board(ENTRIES, end=END, cam=BD.Camera(KEYS))
 G, chain = chainer(ENTRIES)
+import os as _os
+if _os.environ.get('VOX_COLOUR') == 'splat':      # trial: colour floods in through ink blooms (splat.py)
+    import splat as _SP
+    _paint = _SP.colour
+else:
+    _paint = MK.colour
 for _e in ENTRIES:                 # felt-tip marker colouring (VOX_MARKER=0 for ink only), maps included
-    MK.colour(_e)
+    _paint(_e)
 
 chain('G04', [(lambda at: under('Sumériens', at, size=84), t(1, 'Sumeriens'))])
 chain('M01', [(lambda at: over('Mésopotamie', at, size=80), t(2, 'Mesopotamie')),
