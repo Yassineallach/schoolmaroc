@@ -373,7 +373,7 @@ Isolated on a plain white background.
 **G47 — Tokugawa Ieyasu**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
-Draw: Tokugawa Ieyasu, after his period portraits: an older heavy-set man seated formally on a raised mat, in a wide-shouldered formal robe and a tall black court hat, a fan in his hand, calm and stern. Seen from the front.
+Draw: Tokugawa Ieyasu, after his period portraits: an older heavy-set man seated formally on a raised mat, in a wide-shouldered formal robe and a tall stiff court hat, a fan in his hand, calm and stern. Seen from the front.
 Isolated on a plain white background.
 ```
 
