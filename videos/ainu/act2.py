@@ -80,9 +80,7 @@ KEYS = [
     (t(14, 'Vers') + 1.5, 14750, 600, ZF, 'go'),
     (END, 14800, 560, ZF * 1.06, 'drift'),
 ]
-BOARD = BD.Board(ENTRIES, before=act1.ENTRIES, before_marks=act1.BOARD.marks, end=END, cam=BD.Camera(KEYS))
-import flow
-flow.link(BOARD, KEYS)                     # the user: each scene melts, runs to the next and splashes
+BOARD = BD.Board(ENTRIES, before=act1.ENTRIES, end=END, cam=BD.Camera(KEYS))
 G, chain = chainer(ENTRIES)
 
 M2 = json.load(open(asset('M02.json')))

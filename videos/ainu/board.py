@@ -490,17 +490,11 @@ class Board:
                 continue
             if e is None:
                 c = self._before_cell(b_)
-                mt = getattr(b_, 'melt', None)          # liquid transitions (flow.py): melting now, or a stain left by an earlier act
-                if mt is not None:
-                    c = mt.apply(c, t) if mt.f.board is self else mt.residue(c)
             else:
                 if t < e.start - 0.01:
                     continue
                 last = max([e.start + PL.draw_time(e)] + [fn.sound[0] + fn.sound[1] for fn in e.extras if hasattr(fn, 'sound')])
                 c = self.cell(e, t, final=t > last + 0.3)
-                mt = getattr(e, 'melt', None)
-                if mt is not None and mt.f.board is self:
-                    c = mt.apply(c, t)
             c = c.resize((max(1, int(CW * dz)), max(1, int(CH * dz))), Image.BILINEAR)
             frame.alpha_composite(c, (int(round(sx - c.width / 2)), int(round(sy - c.height / 2))))
         for m in self.before_marks:
