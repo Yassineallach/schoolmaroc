@@ -123,7 +123,21 @@ def m03():
                   'Kyushu': (130.8, 32.8), 'Fukuoka': (130.4, 33.6), 'Nagasaki': (129.9, 32.8)})
 
 
+def m04():
+    """M04, act 3: the north, Hokkaido and Sakhalin in the deeper blue (the Epi-Jōmon, then the
+    Okhotsk coming down Sakhalin in the 5th century); the route is drawn on the board."""
+    def north(iso, i, ring):
+        if iso == 'JPN' and i == 1:
+            return True
+        xs, ys = [x for x, _ in ring], [y for _, y in ring]
+        return iso == 'RUS' and 141 < sum(xs) / len(xs) < 145.5 and 45.5 < sum(ys) / len(ys) < 54.8
+    paint('M04', (131.5, 154.5, 40.2, 55.2), north, seed=17,
+          places={'Hokkaido': (142.8, 43.3), 'Sakhalin': (142.7, 50.3), 'SakhalinN': (142.9, 53.6),
+                  'SakhalinS': (142.2, 46.4), 'Soya': (141.9, 45.5), 'Amur': (140.5, 52.9)})
+
+
 if __name__ == '__main__':
     m01()
     m02()
     m03()
+    m04()

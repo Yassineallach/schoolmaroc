@@ -107,8 +107,8 @@ G = drawing (ChatGPT, watercolour), M = map drawn in code, 🔒 = camera held.
 ## Act 3 — Chasseurs d'ours et pêcheurs de saumon (clips 15–24)
 | Clip | Line | Drawing | ✎ |
 |---|---|---|---|
-| 15 | dans le nord… épi-Jômon | **M03:** Hokkaido and Sakhalin | épi-Jômon |
-| 16 | Ve siècle… les Okhotsk… par Sakhaline | M03: a dashed arrow down Sakhalin | Okhotsk · Ve siècle |
+| 15 | dans le nord… épi-Jômon | **M04:** Hokkaido and Sakhalin | épi-Jômon |
+| 16 | Ve siècle… les Okhotsk… par Sakhaline | M04: an ink route down Sakhalin | Okhotsk · Ve siècle |
 | 17 | fusion des épi-Jômon et des peuples de la mer du Nord | **G10:** an Okhotsk sea hunter in a skin boat and an Epi-Jōmon fisher on the shore meeting | Aïnous |
 | 18–19 | divisés en tribus… chasse et cueillette | **G11:** a hunter with a bow in a snowy forest | — |
 | 20 | ours bruns sortant d'hibernation… cerfs sikas, lapins… renards | **G12:** a brown bear coming out of its den in spring snow | au printemps |
