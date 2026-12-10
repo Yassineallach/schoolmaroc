@@ -19,7 +19,7 @@ Rules:
 **G01 — The hook: one elder in the crowd (generate this first, attach style_reference.png)**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
-Draw: Present-day Tokyo, a pedestrian crossing seen at eye level: a dense crowd of Japanese commuters walking toward the viewer, office suits, coats, umbrellas, a few phones, all drawn quickly and lightly. In the middle of the crowd, standing still and facing the viewer, one old Aïnou man: very long full white beard, long hair, a woven vine crown on his head, a knee-length bark-cloth robe wrapped left over right with a sash, bare calves, hands at his sides. He is drawn more firmly than the crowd, the deepest blue on him. The hem and cuffs of his robe left completely plain and white. Generous empty white space above the crowd.
+Draw: Present-day Tokyo, a pedestrian crossing seen at eye level: a dense crowd of Japanese commuters walking toward the viewer, office suits, coats, umbrellas, a few phones, all drawn quickly and lightly. In the middle of the crowd, standing still and facing the viewer, one old Aïnou man: very long full white beard, long hair, a sapanpe crown on his head (a thick, smooth, rolled band of wrapped willow shavings with a small carved bear head at the front; no thorns, no spikes, no twigs), a knee-length bark-cloth robe wrapped left over right with a sash, bare calves, hands at his sides. He is drawn more firmly than the crowd, the deepest blue on him. The hem and cuffs of his robe left completely plain and white. Generous empty white space above the crowd.
 Isolated on a plain white background.
 ```
 
@@ -150,7 +150,7 @@ Isolated on a plain white background.
 **G18 — Salmon-skin boots and the vine crown**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
-Draw: A still life: a pair of Aïnou boots made of dried salmon skin, the fish scales visible, stitched with fibre, standing upright; beside them a man's ceremonial crown woven from grapevine, a ring of twisted vine with a small carved bear head on the front.
+Draw: A still life: a pair of Aïnou boots made of dried salmon skin, the fish scales visible, stitched with fibre, standing upright; beside them a man's ceremonial crown woven from grapevine, a thick smooth rolled band of wrapped willow shavings with a small carved bear head on the front, no thorns or spikes.
 Isolated on a plain white background.
 ```
 
@@ -171,7 +171,7 @@ Isolated on a plain white background.
 **G21 — The old man's beard**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
-Draw: A head-and-shoulders portrait in profile of an old Aïnou man looking to the right: a very long full white beard falling to his chest, long hair, deep lines on his face, a woven vine crown. Calm and dignified. His robe plain.
+Draw: A head-and-shoulders portrait in profile of an old Aïnou man looking to the right: a very long full white beard falling to his chest, long hair, deep lines on his face, a sapanpe crown (a thick smooth band of rolled willow shavings, no thorns). Calm and dignified. His robe plain.
 Isolated on a plain white background.
 ```
 
@@ -231,7 +231,7 @@ Isolated on a plain white background.
 **G29 — The iomante (motif on the posts)**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
-Draw: The iomante ceremony in an Aïnou village: a row of tall carved inau wands with curled shavings set up as an altar outdoors, men in ceremonial robes and vine crowns gathered, women singing, the grown bear cub led on a rope in the centre. Above the altar, a soft pale shape rising into the sky like a breath. No weapons drawn, no blood. Leave the robes plain, no patterns. Aïnou men have very long full beards and long hair parted in the middle, no topknot; robes are knee-length bark cloth wrapped left over right with a sash.
+Draw: The iomante ceremony in an Aïnou village: a row of tall carved inau wands with curled shavings set up as an altar outdoors, men in ceremonial robes and sapanpe crowns (smooth rolled bands of willow shavings, no thorns) gathered, women singing, the grown bear cub led on a rope in the centre. Above the altar, a soft pale shape rising into the sky like a breath. No weapons drawn, no blood. Leave the robes plain, no patterns. Aïnou men have very long full beards and long hair parted in the middle, no topknot; robes are knee-length bark cloth wrapped left over right with a sash.
 Isolated on a plain white background.
 ```
 
@@ -362,7 +362,7 @@ Isolated on a plain white background.
 **G46 — On an equal footing**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
-Draw: Indoors, a trading meeting: an Aïnou chief in a ceremonial robe and vine crown and a samurai in formal clothes seated face to face on mats at the same height, bowing slightly to each other; between them furs and fish on one side, lacquer bowls and rice on the other. Balanced, symmetrical. Aïnou men have very long full beards and long hair parted in the middle, no topknot; robes are knee-length bark cloth wrapped left over right with a sash.
+Draw: Indoors, a trading meeting: an Aïnou chief in a ceremonial robe and a sapanpe crown (a smooth rolled band of willow shavings, no thorns) and a samurai in formal clothes seated face to face on mats at the same height, bowing slightly to each other; between them furs and fish on one side, lacquer bowls and rice on the other. Balanced, symmetrical. Aïnou men have very long full beards and long hair parted in the middle, no topknot; robes are knee-length bark cloth wrapped left over right with a sash.
 Isolated on a plain white background.
 ```
 
@@ -433,7 +433,7 @@ Isolated on a plain white background.
 **G55 — Shakushain (key drawing, motif on his robe)**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
-Draw: Shakushain, the old Aïnou chief, standing on a rise facing the viewer, very long white beard, long hair, a vine crown, a bow in his left hand, a sword at his sash, a calm determined look; his warriors small behind him. His robe plain: leave the hem, cuffs and front panels completely empty and white, no pattern. Aïnou men have very long full beards and long hair parted in the middle, no topknot; robes are knee-length bark cloth wrapped left over right with a sash.
+Draw: Shakushain, the old Aïnou chief, standing on a rise facing the viewer, very long white beard, long hair, a sapanpe crown (a smooth rolled band of willow shavings with a small carved bear head, no thorns), a bow in his left hand, a sword at his sash, a calm determined look; his warriors small behind him. His robe plain: leave the hem, cuffs and front panels completely empty and white, no pattern. Aïnou men have very long full beards and long hair parted in the middle, no topknot; robes are knee-length bark cloth wrapped left over right with a sash.
 Isolated on a plain white background.
 ```
 
@@ -493,14 +493,14 @@ Isolated on a plain white background.
 **G63 — The peace feast**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
-Draw: Inside a hall, a feast: Aïnou chiefs in ceremonial robes and vine crowns seated on mats with Matsumae samurai, lacquered trays and sake cups, Shakushain lifting a large cup to drink; at the right edge, behind a paper screen, the shadow of a samurai with his hand on his sword. Aïnou men have very long full beards and long hair parted in the middle, no topknot; robes are knee-length bark cloth wrapped left over right with a sash.
+Draw: Inside a hall, a feast: Aïnou chiefs in ceremonial robes and sapanpe crowns (smooth rolled bands of willow shavings, no thorns) seated on mats with Matsumae samurai, lacquered trays and sake cups, Shakushain lifting a large cup to drink; at the right edge, behind a paper screen, the shadow of a samurai with his hand on his sword. Aïnou men have very long full beards and long hair parted in the middle, no topknot; robes are knee-length bark cloth wrapped left over right with a sash.
 Isolated on a plain white background.
 ```
 
 **G64 — The overturned cup**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
-Draw: The same hall after the feast, empty: a lacquered sake cup overturned on an empty mat, sake spilled, a vine crown fallen beside it, a paper screen torn. No people, no blood.
+Draw: The same hall after the feast, empty: a lacquered sake cup overturned on an empty mat, sake spilled, a sapanpe crown (a smooth rolled band, no thorns) fallen beside it, a paper screen torn. No people, no blood.
 Isolated on a plain white background.
 ```
 
@@ -578,14 +578,14 @@ Isolated on a plain white background.
 **G74 — Few among many**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
-Draw: A wide crowd of present-day Japanese people in a city square seen from above, and in the middle a small group of a few Aïnou people in traditional robes and vine crowns standing together. Same viewpoint as a crowd scene, the small group drawn more firmly.
+Draw: A wide crowd of present-day Japanese people in a city square seen from above, and in the middle a small group of a few Aïnou people in traditional robes and sapanpe crowns (smooth rolled bands of willow shavings, no thorns) standing together. Same viewpoint as a crowd scene, the small group drawn more firmly.
 Isolated on a plain white background.
 ```
 
 **G75 — The ceremony today**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
-Draw: Present-day Hokkaido, outdoors: an Aïnou ceremony: carved inau wands set up as an altar, elders in ceremonial robes and vine crowns, a circle of women dancing and singing, visitors watching. Bright, open.
+Draw: Present-day Hokkaido, outdoors: an Aïnou ceremony: carved inau wands set up as an altar, elders in ceremonial robes and sapanpe crowns (smooth rolled bands of willow shavings, no thorns), a circle of women dancing and singing, visitors watching. Bright, open.
 Isolated on a plain white background.
 ```
 
