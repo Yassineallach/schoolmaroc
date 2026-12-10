@@ -55,6 +55,8 @@ KEYS = [
     (END, 3800, -20, ZF * 1.06, 'drift'),
 ]
 BOARD = BD.Board(ENTRIES, end=END, cam=BD.Camera(KEYS))
+import flow
+flow.link(BOARD, KEYS)                     # the user: each scene melts, runs to the next and splashes
 G, chain = chainer(ENTRIES)
 
 MAP = json.load(open(asset('M01.json')))

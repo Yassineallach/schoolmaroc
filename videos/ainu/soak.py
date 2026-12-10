@@ -96,7 +96,7 @@ def soak(entry, dur=2.2, seeds=None):
         if lt < 0:
             return
         if 's' not in st:
-            st['s'] = Soak(e.code, (e.d.box[2], e.d.box[3]), seeds)
+            st['s'] = Soak(e.code, (e.d.box[2], e.d.box[3]), seeds or getattr(e, 'soak_seeds', None))
         c.alpha_composite(st['s'].layer(lt / dur), (e.d.box[0], e.d.box[1]))
 
     entry.extras.insert(0, fn)

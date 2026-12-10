@@ -312,6 +312,40 @@ DESIGNS = dict(pin=s_pin, pencil=s_pencil, whoosh=s_whoosh, envelope=s_envelope,
 
 
 # ------------------------------------------------------------------ mixing
+
+def s_flow(r, p):
+    """Wet paint running over paper: a soft, bubbling trickle, band-limited, no tone."""
+    L = p.get('dur', 1.4)
+    n = _sec(L)
+    t = np.arange(n) / SR
+    sh = np.sin(np.pi * np.clip(t / L, 0, 1)) ** 1.2
+    bub = np.zeros(n)
+    for _ in range(int(L * 26)):                       # small bubbles: short decaying chirps
+        i = r.integers(0, max(1, n - _sec(0.05)))
+        m = _sec(r.uniform(0.012, 0.03))
+        f = r.uniform(500, 1400)
+        tt = np.arange(m) / SR
+        bub[i:i + m] += np.sin(2 * math.pi * f * (1 + 2.5 * tt / tt[-1]) * tt) * np.exp(-tt / (tt[-1] / 3)) * r.uniform(0.2, 1)
+    hiss = _band(r.normal(0, 1, n), 400, 2600) * 0.5
+    return 0.0, _norm((0.5 * bub + hiss) * sh, p.get('gain', 0.16))
+
+
+def s_splash(r, p):
+    """A loaded brush flicked onto paper: a wet slap and a scatter of drops."""
+    n = _sec(0.6)
+    slap = _band(r.normal(0, 1, n), 250, 3500) * _env(n, 0.002, 0.05)
+    drops = np.zeros(n)
+    for _ in range(9):
+        i = _sec(r.uniform(0.03, 0.28))
+        m = _sec(0.02)
+        tt = np.arange(m) / SR
+        drops[i:i + m] += np.sin(2 * math.pi * r.uniform(700, 1800) * tt) * np.exp(-tt / 0.004) * r.uniform(0.2, 0.6)
+    body = np.sin(2 * math.pi * r.uniform(110, 150) * np.arange(n) / SR) * _env(n, 0.001, 0.06) * 0.5
+    return -0.01, _norm(slap + 0.6 * drops + body, p.get('gain', 0.32))
+
+
+DESIGNS.update(flow=s_flow, splash=s_splash)
+
 def _box(x, k):
     """np.convolve(x, np.ones(k) / k, 'same') with a running sum: O(n) instead of O(n*k),
     which took tens of minutes on a minute of 48 kHz audio."""
