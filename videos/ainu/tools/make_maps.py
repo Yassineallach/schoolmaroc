@@ -36,7 +36,7 @@ def chaikin(pts, n=3):
     return pts
 
 
-def paint(path_code, box, shade, Wd=1500, Hd=1000, pad=50, places=None, seed=7):
+def paint(path_code, box, shade, Wd=1500, Hd=1000, pad=50, places=None, seed=7, shelf=0):
     """Coasts of every country inside box (lon0, lon1, lat0, lat1); land in a pale wash, the rings
     chosen by shade(iso, index, ring) in a deeper one; places {name: (lon, lat)} saved as fractions."""
     lon0, lon1, lat0, lat1 = box
@@ -62,8 +62,13 @@ def paint(path_code, box, shade, Wd=1500, Hd=1000, pad=50, places=None, seed=7):
     L = np.asarray(land) > 0
     D = np.asarray(deep) > 0
     rng = np.random.default_rng(seed)
+    S_ = np.zeros_like(L)
+    if shelf:                                    # the Ice Age: the shallow seas were land (bridges)
+        S_ = ndi.binary_closing(ndi.binary_dilation(L, iterations=shelf), iterations=shelf // 2) & ~L
+        L = ndi.binary_fill_holes(L | S_)
+        S_ = L & ~(np.asarray(land) > 0)
     # the wash: pale on all land, mid-blue where shaded; blotchy, pooled at the coast
-    t = np.where(D, 0.42, 0.12) + 0.05 * _noise((Hd, Wd), rng, 30) + 0.02 * _noise((Hd, Wd), rng, 4)
+    t = np.where(D, 0.42, np.where(S_, 0.05, 0.12)) + 0.05 * _noise((Hd, Wd), rng, 30) + 0.02 * _noise((Hd, Wd), rng, 4)
     inside = ndi.distance_transform_edt(L)
     t = t + 0.10 * np.exp(-inside / 5.0) * L
     t = np.clip(t, 0, 1) * L
@@ -100,5 +105,16 @@ def m01():
                   'Tohoku': (140.8, 39.2), 'Hakodate': (140.7, 41.8)})
 
 
+def m02():
+    """M02, act 2: the archipelago in the last glacial period, the exposed shelf joining the islands
+    to each other and to the continent (the land bridges); the Yayoi routes from Korea and the
+    Yangzi delta are drawn on the board from the places saved here."""
+    paint('M02', (117.5, 150.5, 27.5, 50.0), lambda iso, i, r: iso == 'JPN', shelf=22, seed=11,
+          places={'Hokkaido': (143.2, 43.4), 'Kyushu': (130.8, 32.6), 'Korea': (127.6, 36.2),
+                  'Busan': (129.0, 35.2), 'Yangzi': (121.4, 31.3), 'Honshu': (138.5, 36.4),
+                  'Sakhalin': (142.8, 49.0)})
+
+
 if __name__ == '__main__':
     m01()
+    m02()
