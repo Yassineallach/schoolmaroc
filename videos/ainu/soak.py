@@ -134,3 +134,119 @@ def write(text, size, dx, dy, at, dur=1.2, frac=False, anchor='m', colour=None):
     fn.scratches = lambda: []                          # silent: no pen
     fn.dx, fn.dy, fn.frac, fn.size, fn.text, fn.anchor = dx, dy, frac, size, text, anchor
     return fn
+
+
+def _spline(pts, k=24):
+    """Catmull-Rom through the points: a route that bends like a brush stroke, not a ruler."""
+    P = np.array(pts, float)
+    if len(P) < 3:
+        return np.linspace(P[0], P[-1], k * 2)
+    P = np.vstack([2 * P[0] - P[1], P, 2 * P[-1] - P[-2]])
+    out = []
+    for i in range(1, len(P) - 2):
+        p0, p1, p2, p3 = P[i - 1:i + 3]
+        for u in np.linspace(0, 1, k, endpoint=False):
+            out.append(0.5 * (2 * p1 + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u
+                              + (-p0 + 3 * p1 - 3 * p2 + p3) * u ** 3))
+    out.append(P[-2])
+    return np.array(out)
+
+
+class Trickle:
+    """A route as wet ink running along its path (the user: « make it ink trickle »): a line of
+    uneven width whose wet head is a darker pooled bead, a pale bleed spreading a little behind
+    it, the arrowhead filling last. Precomputed once as an arc-length field; each frame is a mask."""
+
+    def __init__(self, pts, size, colour, width=9, arrow=True, seed=7):
+        W, H = size
+        rng = np.random.default_rng(seed)
+        C = _spline([(x * W, y * H) for x, y in pts])
+        seg = np.hypot(*np.diff(C, axis=0).T)
+        s = np.concatenate([[0], np.cumsum(seg)])
+        n = max(2, int(s[-1] / 2))
+        u = np.linspace(0, s[-1], n)
+        xy = np.stack([np.interp(u, s, C[:, 0]), np.interp(u, s, C[:, 1])], 1)
+        # width breathes along the path (the brush loads and runs dry), with a small sideways wander
+        wob = ndi.gaussian_filter1d(rng.normal(0, 1, n), 40)
+        wob /= np.abs(wob).max() + 1e-6
+        r = width / 2 * (1 + 0.40 * wob) * (0.85 + 0.15 * np.cos(np.linspace(0, 3.3, n)))
+        nrm = np.gradient(xy, axis=0)[:, ::-1] * [1, -1]
+        nrm /= np.linalg.norm(nrm, axis=1, keepdims=True) + 1e-6
+        xy = xy + nrm * ndi.gaussian_filter1d(rng.normal(0, 1, n), 60)[:, None] * 30
+        self.total = float(u[-1])
+        self.xy, self.u, self.r = xy, u, r
+        S = Image.new('F', size, 1e9)
+        Hd = Image.new('F', size, 1e9)
+        from PIL import ImageDraw
+        d, dh = ImageDraw.Draw(S), ImageDraw.Draw(Hd)
+        for i in range(n - 1, -1, -1):              # the nearest-to-start value wins
+            x, y = xy[i]
+            d.ellipse([x - r[i], y - r[i], x + r[i], y + r[i]], fill=float(u[i]))
+            R = r[i] * 2.6
+            dh.ellipse([x - R, y - R, x + R, y + R], fill=float(u[i]))
+        if arrow:
+            tip, back = xy[-1], xy[max(0, n - 12)]
+            v = (tip - back) / (np.linalg.norm(tip - back) + 1e-6)
+            p = np.array([-v[1], v[0]])
+            L = width * 3.6
+            tri = [tuple(tip + v * L * 0.35), tuple(tip - v * L + p * L * 0.55), tuple(tip - v * L - p * L * 0.55)]
+            Ar = Image.new('F', size, 1e9)
+            ImageDraw.Draw(Ar).polygon(tri, fill=self.total)
+            self.total += 40.0                      # the head fills a moment after the line arrives
+        self.S = np.asarray(S, np.float32)
+        if arrow:
+            self.S = np.minimum(self.S, np.asarray(Ar, np.float32))   # the line keeps its own order under the head
+        self.H = ndi.gaussian_filter(np.asarray(Hd, np.float32).clip(0, 1e5), 2.0)
+        self.H[np.asarray(Hd) > 1e8] = 1e9
+        grain = ndi.gaussian_filter(rng.normal(0, 1, (H, W)), 1.2)
+        self.grain = (1 + 0.10 * grain / (grain.std() + 1e-6)).astype(np.float32)
+        self.colour = np.array(colour, np.float32)
+        ys, xs = np.nonzero(np.asarray(Hd) < 1e8)
+        pad = int(width * 4)
+        self.crop = (max(0, xs.min() - pad), max(0, ys.min() - pad), min(W, xs.max() + pad), min(H, ys.max() + pad))
+
+    def layer(self, p):
+        x0, y0, x1, y1 = self.crop
+        S, Hh, g = self.S[y0:y1, x0:x1], self.H[y0:y1, x0:x1], self.grain[y0:y1, x0:x1]
+        L = _ease(p) * self.total
+        line = np.clip((L - S) / 6.0, 0, 1)
+        head = np.exp(-np.clip(L - S, 0, None) / 22.0) * line * (1 - min(1.0, max(0.0, (p - 0.85) / 0.15)))
+        bleed = np.clip((L - 30 - Hh) / 40.0, 0, 1) * 0.10
+        a = np.clip(np.maximum(line * (0.82 + 0.18 * head) * g, bleed), 0, 1)
+        rgb = self.colour[None, None] * (1 - 0.35 * head[..., None])
+        im = Image.fromarray(np.dstack([rgb * np.ones_like(a)[..., None], a * 255]).astype(np.uint8), 'RGBA')
+        Lb = min(L, float(self.u[-1]))
+        fade = 1 - min(1.0, max(0.0, (p - 0.8) / 0.2))
+        if fade > 0 and L > 1:                      # the wet bead at the tip: a pooled drop that runs ahead
+            from PIL import ImageDraw
+            i = int(np.searchsorted(self.u, Lb))
+            i = min(i, len(self.u) - 1)
+            x, y = self.xy[i] - (x0, y0)
+            R = self.r[i] * 1.75
+            bead = Image.new('L', im.size, 0)
+            ImageDraw.Draw(bead).ellipse([x - R, y - R * 0.9, x + R, y + R * 0.9], fill=int(235 * fade))
+            bead = bead.filter(ImageFilter.GaussianBlur(1.2))
+            dark = Image.new('RGBA', im.size, tuple(int(v * 0.6) for v in self.colour) + (0,))
+            dark.putalpha(bead)
+            im = Image.alpha_composite(im, dark)
+        return im, (x0, y0)
+
+
+def trickle(pts, at, dur=1.6, arrow=True, width=9, colour=None):
+    """A map route that runs in as wet ink, between points given as fractions of the painting's box."""
+    st = {}
+    if colour is None:
+        from ta import ACCENT as colour
+
+    def fn(c, lt, e):
+        if lt < at - e.start:
+            return
+        if 't' not in st:
+            bx, by, bw, bh = e.d.box
+            st['t'] = Trickle(pts, (bw, bh), colour, width, arrow, seed=int(at * 100) % 997)
+        im, (x0, y0) = st['t'].layer((lt - (at - e.start)) / dur)
+        c.alpha_composite(im, (e.d.box[0] + x0, e.d.box[1] + y0))
+
+    fn.sound = (at, dur, lambda: ((0.0, 1.0),))
+    fn.scratches = lambda: []
+    return fn

@@ -1,33 +1,33 @@
 {
- "subject": "The Ainu, indigenous people of Hokkaido, Sakhalin and the Kurils: Jomon and Yayoi origins, Epi-Jomon and Okhotsk, hunting, salmon, attus bark cloth, tattoos, the kamuy and the iomante bear ceremony, the Emishi wars, Ezo, the Ando and Matsumae clans, Shakushain's revolt of 1669, Tokugawa and Meiji assimilation, recognition in 2008",
- "lang": "fr",
- "style": "board",
- "drawings": "chatgpt",
- "palette": "history_archive",
- "title": "Les Aïnous",
- "brand": {
-  "watermark": {
-   "hide_env": []
+  "subject": "The Ainu, indigenous people of Hokkaido, Sakhalin and the Kurils: Jomon and Yayoi origins, Epi-Jomon and Okhotsk, hunting, salmon, attus bark cloth, tattoos, the kamuy and the iomante bear ceremony, the Emishi wars, Ezo, the Ando and Matsumae clans, Shakushain's revolt of 1669, Tokugawa and Meiji assimilation, recognition in 2008",
+  "lang": "fr",
+  "style": "board",
+  "drawings": "chatgpt",
+  "palette": "history_archive",
+  "title": "Les Aïnous",
+  "brand": {
+    "watermark": {
+      "hide_env": []
+    },
+    "cta": {
+      "comment": {
+        "enabled": false
+      }
+    },
+    "outro": {
+      "comment_card": false
+    }
   },
-  "cta": {
-   "comment": {
-    "enabled": false
-   }
-  },
-  "outro": {
-   "comment_card": false
-  }
- },
- "look": "aquarelle",
- "motif": "moreu/ayus protective pattern, oxblood",
- "delivery": "google_drive",
- "story_clips": [
-  1,
-  127
- ],
- "dropped_clips": [
-  128,
-  129,
-  130
- ]
+  "look": "aquarelle",
+  "delivery": "google_drive",
+  "story_clips": [
+    1,
+    127
+  ],
+  "dropped_clips": [
+    128,
+    129,
+    130
+  ],
+  "music": "original: music_score.py"
 }

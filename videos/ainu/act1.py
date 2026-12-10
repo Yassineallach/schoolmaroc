@@ -15,7 +15,8 @@ from vox import *  # noqa: F401,F403
 import style as st
 import board as BD
 import soak as SK
-from ta import chainer, route
+from ta import chainer
+from soak import trickle as route
 from soak import write                       # words soak in like the paintings, no pen
 
 CLIPS = (1, 2, 3, 4, 5)

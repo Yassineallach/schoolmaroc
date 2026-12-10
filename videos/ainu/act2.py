@@ -21,7 +21,8 @@ import style as st
 import board as BD
 import soak as SK
 import act1
-from ta import chainer, route
+from ta import chainer
+from soak import trickle as route
 from soak import write
 
 CLIPS = (6, 7, 8, 9, 10, 11, 12, 13, 14)
