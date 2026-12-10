@@ -79,6 +79,7 @@ Install: `pip install pillow numpy scipy faster-whisper cairosvg`, plus `ffmpeg`
 | `anunnaki_act1.py` | **the model for the camera's direction** (*Les Anunnaki*, act 1): the Himiko two-row spread, rightward travel, vertical moves only on a motivated word, pans and pushes, maps coloured with `MK.colour` |
 | `traite_act4.py`, `traite_layout_options.py` | an older stop-to-stop act and the layout previews (only if the user asks for the stop-to-stop camera) |
 | `storybook_red_board.py`, `storybook_anim_test.py`, `storybook_PROMPTS.md`, `storybook_style_reference.png` | the red storybook style (section 20): the red board drawn in code, the entrance test reel, the user's master prompt |
+| `ainu_act1.py`, `ainu_soak.py`, `ainu_make_maps.py` | *Les Aïnous* (section 22): no pen, paintings and words soak into the board, full-frame paintings, watercolour maps painted in code |
 | `brief_history_act6.py` | typed title struck and corrected, a counter, stacked covers, `page_flip` with a bookmark, crowd + unfold, end title held over the last plate |
 
 `demo_presets.py`, `demo_annotate.py`, `demo_toolkit.py`, `demo_typo.py` and `demo_scenes.py` render numbered reels of the presets, the annotations, the storytelling toolkit (maps, timeline, charts, objects, camera, transitions), the typography system and the scene environments on a project's own assets. Show one to the user when they ask what the animations look like. `demo_palettes.py <out_dir>` (or `scripts/identity_board.py --all`) renders the visual identity guide: a page per identity, an overview, and identities derived from sample topics.
@@ -957,6 +958,15 @@ Show it as a side-by-side preview (old order left, new right, `pen_compare`) bef
 
 **Performance**: the sound-effects ducking pass used `np.convolve` with a 0.25 s box (12 000 taps) on a minute of 48 kHz audio and stalled four parallel renders for over an hour; `sfx._box` is a running-sum filter with the same output. If a render shows no `frame` line after a few minutes, look at where it is (`py-spy dump --pid`) before waiting longer.
 
+### 22. No pen: the watercolour soak-in (*Les Aïnous*)
+
+Built on *Les Aïnous* (French, 127 story clips, 18 min, Dec 2026, `videos/ainu/`), from the user's notes on act 1. Use it when the user says « don't use drawing effect » or wants the paintings to arrive whole. Model act: `examples/ainu_act1.py`; engine `examples/ainu_soak.py` (as `soak.py`), plus the board engine of section 21 with one change in `board.py` (an Entry with `nopen` skips the pen's lines and its scratch).
+- **The painting soaks in as a whole**, lines and washes together, the way wet paint spreads: `soak.soak(entry, dur=2.2–3.2)`. A wet front starts at two or three points in the picture's heaviest pigment and spreads with feathered, uneven edges, a little darker at the moving edge. **Sharp from the first frame**: a first version started blurred and pale (« still wet ») and dried sharp, and the user rejected it: « The splatter is blurry in the beginning ».
+- **Words soak in the same way** (`soak.write`, the same call as `board.write`, silent): « Give the text the same effect as images ». Each word still appears on its spoken word. The map's dashed route is still drawn progressively (a line advancing is its meaning).
+- **Images as full screen as possible**: every painting at `scale=1.0` and the camera at rest at `ZF = 1080 / 880`, so the painting fills the frame's height (a thin strip of parchment at the sides), then the slow push. Neighbours sit at least 1 700 board units apart horizontally and 1 100 vertically so none shows in another's frame. **Words go inside the painting's own white space** (`frac='box'`), never under or over it, where a full-frame painting would push them off screen; ask for that white space in the prompts.
+- **Maps are painted in code in the film's watercolour** (`examples/ainu_make_maps.py`): pale wash on land, the place the story is about in a deeper blue, coasts in the line ink, rounded (Chaikin) so the 1:110m outlines read as drawn, and land cut by the picture's edge fading out like a wash running dry. They soak in like the paintings.
+- The ink footage of section 21 (`assets/splat/`) is not in git: when it is missing in a new session, the soak-in needs nothing from it.
+
 ## Rules learned from the user (keep them)
 
 1. Base everything on the transcript.
@@ -1018,3 +1028,4 @@ Show it as a side-by-side preview (old order left, new right, `pen_compare`) bef
 57. **When a render is slow, find out why.** Check its progress (frame lines, output files, `py-spy`) instead of assuming it is working; fix the cause, not the wait.
 58. **The camera's direction follows the Himiko spread.** Two hand-composed rows per act, rightward travel, vertical moves only on a motivated word, pans as well as pushes; not a single level line and not a zigzag (section 19, « A directed camera »).
 59. **The user's colours, the film's hand.** When the user colours the images (or has ChatGPT colour them), the pen still draws the lines and the felt-tip marker still lays the colour, the user's colour point by point, lightened, overspill in each part's own colour, reds turned to the pottery ink; check each image against the period and send one-line fixes (section 21).
+60. **No pen when the user says so.** Paintings and words soak in whole, sharp from the first frame; the paintings fill the frame's height and carry their words inside their own white space (section 22).
