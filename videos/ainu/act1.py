@@ -17,7 +17,7 @@ import board as BD
 import soak as SK
 from ta import chainer
 from soak import trickle as route
-from soak import write                       # words soak in like the paintings, no pen
+from soak import nib as write             # words written with a dip pen (the user)
 
 CLIPS = (1, 2, 3, 4, 5)
 cue = make_cue(CLIPS)

@@ -250,3 +250,58 @@ def trickle(pts, at, dur=1.6, arrow=True, width=9, colour=None):
     fn.sound = (at, dur, lambda: ((0.0, 1.0),))
     fn.scratches = lambda: []
     return fn
+
+
+def nib(text, size, dx, dy, at, dur=None, frac=False, anchor='m', colour=None):
+    """Words written with a dip pen (the user: « make the text written with ink nib »): letter after
+    letter in the hand's order, the ink wet and dark where the nib has just passed, with a slight
+    bleed into the paper, drying to the film's ink a moment later; a small pool where the nib lands.
+    The same call as board.write; the nib's scratch is heard while it writes."""
+    import board as BD
+    import plates as PL
+    dur = dur or max(0.6, 0.12 * len(text.replace(' ', '')))
+    WET = 0.45                                   # seconds for the ink to dry
+    st = {}
+
+    def fn(c, lt, e):
+        lt0 = lt - (at - e.start)
+        if lt0 < 0:
+            return
+        if 'ink' not in st:
+            ink, T, spans = BD._text_ink(text, size, colour)
+            pad = 10
+            a = np.zeros((ink.height + 2 * pad, ink.width + 2 * pad, 4), np.uint8)
+            a[pad:pad + ink.height, pad:pad + ink.width] = np.asarray(ink)
+            Tp = np.full(a.shape[:2], 9.0, np.float32)
+            Tp[pad:pad + ink.height, pad:pad + ink.width] = T
+            Tp[a[..., 3] == 0] = 9.0
+            st.update(ink=a.astype(np.float32), T=Tp, pad=pad, final=Image.fromarray(a, 'RGBA'))
+        a, T, pad = st['ink'], st['T'], st['pad']
+        p = lt0 / dur
+        if frac:
+            bx, by, bw, bh = e.d.inkbox if frac == 'ink' else e.d.box
+            px, py = bx + dx * bw, by + dy * bh
+        else:
+            px, py = BD.CW / 2 + dx, BD.CH / 2 + dy
+        iw, ih = a.shape[1] - 2 * pad, a.shape[0] - 2 * pad
+        x0 = int(px - (0 if anchor == 'l' else iw / 2)) - pad
+        y0 = int(py - ih / 2) - pad
+        if p >= 1 + WET / dur:
+            c.alpha_composite(st['final'], (x0, y0))
+            return
+        shown = np.clip((p - T) / 0.004, 0, 1)
+        age = np.where(shown > 0, (p - T) * dur, 0)
+        wet = np.exp(-age / (WET / 2.5)) * shown
+        out = a.copy()
+        out[..., 3] *= shown
+        out[..., :3] *= (1 - 0.45 * wet[..., None])                        # fresh ink: darker, glossy
+        bleed = ndi.gaussian_filter(out[..., 3] * wet, 1.6) * 0.55          # the wet line spreads a hair into the paper
+        tip = (np.abs(p - T) < 0.012) & (a[..., 3] > 0)                     # a small pool under the nib
+        if tip.any():
+            bleed += ndi.gaussian_filter(tip.astype(np.float32) * 255, 2.2) * 1.4
+        out[..., 3] = np.clip(np.maximum(out[..., 3], bleed), 0, 255)
+        c.alpha_composite(Image.fromarray(out.astype(np.uint8), 'RGBA'), (x0, y0))
+
+    fn.sound = (at, dur, lambda: BD._text_ink(text, size, colour)[2])     # the nib's scratch, pen down / up
+    fn.dx, fn.dy, fn.frac, fn.size, fn.text, fn.anchor = dx, dy, frac, size, text, anchor
+    return fn

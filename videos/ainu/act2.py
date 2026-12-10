@@ -23,7 +23,7 @@ import soak as SK
 import act1
 from ta import chainer
 from soak import trickle as route
-from soak import write
+from soak import nib as write             # words written with a dip pen (the user)
 
 CLIPS = (6, 7, 8, 9, 10, 11, 12, 13, 14)
 cue = make_cue(CLIPS)
