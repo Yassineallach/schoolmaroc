@@ -8,6 +8,7 @@ edge while it moves, and the picture is sharp from the first frame. Nothing is d
 
     import soak; soak.soak(entry, dur=2.2)
 """
+import math
 import numpy as np
 from PIL import Image, ImageFilter
 from scipy import ndimage as ndi
@@ -252,6 +253,99 @@ def trickle(pts, at, dur=1.6, arrow=True, width=9, colour=None):
     return fn
 
 
+def _pen_path(alpha):
+    """When the nib passes each ink pixel (0..1), tracing the word as a hand writes it: the ink is
+    thinned to its centre line and the nib walks along it from the left, carrying straight on at
+    every crossing (so it goes up into a loop and comes back down), going back to finish a branch it
+    left when one is near, and lifting only to jump to the next part (an accent, a dot, a new word)."""
+    from skimage.morphology import skeletonize
+    on = alpha > 90
+    sk = skeletonize(on)
+    ys, xs = np.nonzero(sk)
+    if len(xs) == 0:
+        return np.where(alpha > 0, 0.0, 9.0).astype(np.float32)
+    h, w = alpha.shape
+    idx = -np.ones((h, w), np.int64)
+    idx[ys, xs] = np.arange(len(xs))
+    nbr = []
+    for i in range(len(xs)):
+        y, x = ys[i], xs[i]
+        n = []
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                if (dy or dx) and 0 <= y + dy < h and 0 <= x + dx < w and idx[y + dy, x + dx] >= 0:
+                    n.append(idx[y + dy, x + dx])
+        nbr.append(n)
+    seen = np.zeros(len(xs), bool)
+    clock = np.zeros(len(xs))
+    sweep = xs + 0.36 * (h - ys)
+    t = 0.0
+    cur = int(np.argmin(sweep))
+    d = np.array([1.0, 0.0])
+    hist = []
+    seen[cur] = True
+    left = len(xs) - 1
+    path = []
+    while True:
+        if not path or path[-1] != cur:
+            path.append(cur)
+        hist.append(cur)
+        opts = [j for j in nbr[cur] if not seen[j]]
+        if opts:
+            if len(hist) > 6:
+                k = hist[-6]
+                v = np.array([xs[cur] - xs[k], ys[cur] - ys[k]], float)
+                d = v / (np.linalg.norm(v) + 1e-6)
+            def turn(j):
+                v = np.array([xs[j] - xs[cur], ys[j] - ys[cur]], float)
+                return -np.dot(v / np.linalg.norm(v), d)
+            nxt = min(opts, key=turn)
+            t += math.hypot(xs[nxt] - xs[cur], ys[nxt] - ys[cur])
+        else:
+            if left == 0:
+                break
+            # a dead end (the top of a stem, the end of a hook): the nib comes back down over its own
+            # line to the last crossing with ink still to write, as a hand retraces a downstroke
+            back, k = 0.0, len(path) - 1
+            while k >= 0 and not any(not seen[j] for j in nbr[path[k]]):
+                if k:
+                    back += math.hypot(xs[path[k]] - xs[path[k - 1]], ys[path[k]] - ys[path[k - 1]])
+                k -= 1
+            if k >= 0:
+                cur = path[k]
+                del path[k + 1:]
+                t += back
+                hist = list(path[-6:])
+                continue
+            un = np.nonzero(~seen)[0]
+            nxt = un[int(np.argmin(sweep[un]))]          # lift: the next part (an accent, a dot), leftmost first
+            t += 8.0
+            hist = []
+            path = []
+        seen[nxt] = True
+        clock[nxt] = t
+        left -= 1
+        cur = nxt
+    clock /= max(1e-6, clock.max())
+    # nothing lags far behind the hand: a loop's far side left for the way back is written just after
+    # the nib has passed that place (the time the pen first reached the same slanted column, a beat later)
+    sw = sweep - sweep.min()
+    nb = int(sw.max()) + 1
+    first = np.full(nb, 2.0)
+    np.minimum.at(first, sw.astype(int), clock)
+    first = ndi.minimum_filter1d(first, 9)
+    first = np.minimum.accumulate(first[::-1])[::-1]
+    clock = np.minimum(clock, first[sw.astype(int)] + 0.045)
+    clock /= max(1e-6, clock.max())                    # the pen's last mark ends the word: no idle time
+    T = np.full((h, w), 9.0, np.float32)
+    Tsk = np.full((h, w), 0.0, np.float32)
+    Tsk[ys, xs] = clock
+    _, (iy, ix) = ndi.distance_transform_edt(~sk, return_indices=True)
+    near = Tsk[iy, ix]
+    T[alpha > 0] = near[alpha > 0] * 0.985
+    return T
+
+
 def nib(text, size, dx, dy, at, dur=None, frac=False, anchor='m', colour=None):
     """Words written with a dip pen (the user: « make the text written with ink nib »): letter after
     letter in the hand's order, the ink wet and dark where the nib has just passed, with a slight
@@ -272,15 +366,7 @@ def nib(text, size, dx, dy, at, dur=None, frac=False, anchor='m', colour=None):
             pad = 10
             a = np.zeros((ink.height + 2 * pad, ink.width + 2 * pad, 4), np.uint8)
             a[pad:pad + ink.height, pad:pad + ink.width] = np.asarray(ink)
-            # cursive (the user): one joined-up line, so the nib travels left to right along the
-            # script's slant, letter after letter, instead of the print-letter stroke order
-            hh, ww = a.shape[:2]
-            yy, xx = np.mgrid[:hh, :ww].astype(np.float32)
-            sweep = xx + 0.36 * (hh - yy)
-            on = a[..., 3] > 0
-            lo, hi = sweep[on].min(), sweep[on].max()
-            Tp = np.where(on, (sweep - lo) / max(1.0, hi - lo), 9.0).astype(np.float32)
-            Tp = np.where(on, Tp * 0.985, 9.0).astype(np.float32)
+            Tp = _pen_path(a[..., 3])          # the nib follows the script's own line (the user: « the hand writing effect »)
             st.update(ink=a.astype(np.float32), T=Tp, pad=pad, final=Image.fromarray(a, 'RGBA'))
         a, T, pad = st['ink'], st['T'], st['pad']
         p = lt0 / dur
