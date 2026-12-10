@@ -1,0 +1,235 @@
+# Les Aïnous — storyboard (draft for approval)
+
+**Narration:** clips 1–127 are used exactly as recorded, with no pauses inserted and no edits.
+That is 18 min 10 s of story. Clips 128–130 (the other channel's subscribe, like and patrons
+outro) are dropped, and the film ends on your own recorded AX Lab outro plus the end screen.
+Every clip was aligned. All 130 came back complete, and the timing is in `timing/words.txt`.
+
+**Style:** infinite canvas, using the *Himiko* / *Anunnaki* engine with the **blue watercolour look**:
+- one light parchment board;
+- the pen draws loose dark-blue lines and writes the words by hand;
+- the blue wash then floods in with the ink takes;
+- one blue only in the drawings.
+
+**Directed camera:** one move per sentence, each with a reason. There are no cuts. Each act is
+laid out as a two-row spread, travelling right, and the camera moves vertically only on a word
+that motivates it.
+
+**Identity and music:** history identity. Music to be decided; the default is an original bed
+composed in code, calm at first, with one change of mood at Shakushain's war (act 10).
+
+**Text: moderate.** The pen writes only names, places, dates, numbers and the claims the voice
+states (the ✎ column). Some lines get no text at all.
+
+**The motif: the Aïnou protective pattern (*moreu* spiral and *ayus* thorns), in oxblood ink.**
+This is the only colour that isn't blue. The narration itself explains it (clip 29): the patterns
+"protect the wearer from hostile spirits". It is drawn in code by the pen, and its path through
+the film is:
+- **act 1:** it appears on the hem of the elder's robe when the voice says « Aïnous »;
+- **act 4:** it runs across the ceremonial robe on « protéger… des esprits hostiles »;
+- **act 5:** it is on the posts around the iomante;
+- **act 10:** it is on Shakushain's robe when he declares war;
+- **act 12:** it is half-drawn and stops when the voice says « interdites »;
+- **last drawing:** a young Aïnou woman today embroiders it on a robe, and the pen finishes it.
+
+**Hook and close.** Clip 1 (« Le Japon moderne est l'un des pays les plus monoethniques… ») is
+an idea rather than an image. The hook drawing makes it one:
+- **opening (G01):** a dense crowd of present-day Japanese commuters, with one bearded Aïnou elder
+  in an attus robe standing among them;
+- **close (G76):** the same robe pattern finished by a young woman's hand.
+
+**Honest pictures.** Every drawing is labelled « Illustration » the first time. Objects are drawn
+after real ones:
+- the Ishu retsuzō portraits;
+- a Jōmon flame pot;
+- a dōtaku bell;
+- the iomante cage;
+- Matsumae castle;
+- matchlocks.
+
+Violence is implied only (smoke, a dropped cup, an empty mat).
+
+## Numbers and claims to check (kept off screen until you decide)
+| Clip | Narration | Sources say |
+|---|---|---|
+| 113 | population falls « de 80 000 en 1806 à 15 000 soixante ans plus tard » | Hokkaido counts give about 26 000 in 1807 and about 18 000 by 1854; 80 000 is not supported |
+| 81 | Matsumae monopoly granted « en 1644 » | Ieyasu's black-seal licence dates from **1604** |
+| 54 | « le puissant clan Shiwa » changes sides in 794 | Shiwa is a district and a fort (803); Aterui surrendered in 802; no reliable source for a Shiwa clan defection |
+| 91 | Shakushain « vieux chef de quatre-vingts ans » | ages given vary; often about 60 |
+| 99 | the Matsumae gather « quatre-vingts samouraïs » | the figure varies by source |
+| 111 | direct shogunate control « en 1806 » | 1799 for the east of Ezo, 1807 for the whole island |
+
+The voice stays as it is. These lines just get a drawing and no number. Tell me if you would rather
+re-record any of them.
+
+## Acts (13 story acts + intro + outro, ≈ 19 min)
+| Act | Clips | Length | Title (also the YouTube chapter) |
+|---|---|---|---|
+| 0 | — | 5 s | channel intro (colour-in logo, glide exit onto G01) |
+| 1 | 1–5 | 0:54 | Le peuple oublié du Japon |
+| 2 | 6–14 | 1:16 | Des Jômon aux Yamato |
+| 3 | 15–24 | 1:14 | Chasseurs d'ours et pêcheurs de saumon |
+| 4 | 25–36 | 1:26 | Écorce, tatouages et chaume |
+| 5 | 37–45 | 1:13 | Les kamuy et la fête de l'ours |
+| 6 | 46–58 | 1:45 | Les Emishi, fantômes des samouraïs |
+| 7 | 59–68 | 1:34 | Ezo, et une guerre contre les Mongols |
+| 8 | 69–77 | 1:14 | Le commerce, puis les forts |
+| 9 | 78–90 | 1:57 | Le monopole des Matsumae |
+| 10 | 91–98 | 1:20 | La guerre de Shakushain |
+| 11 | 99–108 | 1:27 | Un festin pour une trahison |
+| 12 | 109–120 | 2:03 | Devenir japonais |
+| 13 | 121–127 | 0:45 | Renaître de ses cendres |
+| 14 | outro | ≈ 0:30 + 10 s | your AX Lab outro, then the end screen |
+
+G = drawing (ChatGPT, watercolour), M = map drawn in code, 🔒 = camera held.
+
+## Act 1 — Le peuple oublié du Japon (clips 1–5)
+| Clip | Line | Drawing | ✎ |
+|---|---|---|---|
+| 1 | le Japon moderne… monoethnique… toujours été ainsi | **G01 (hook):** a present-day crowd of commuters at a crossing; among them one bearded Aïnou elder in an attus robe and a vine crown | — |
+| 2 | Pourtant… de nombreux peuples… les Aïnous… chasseurs d'ours… d'Hokkaido | the camera pushes onto the elder; **motif first drawn** on his hem | Aïnous |
+| 3 | braquer les projecteurs… lutte… contre l'expansion japonaise | **M01:** the archipelago, Hokkaido shaded; a dashed arrow climbs from the south | Hokkaido · l'expansion japonaise |
+| 4 | culture jugée primitive… « barbares velus » | **G02:** an Edo painter at a low desk painting a bearded Aïnou man as an exotic figure (after the Ishu retsuzō) | « barbares velus » |
+| 5 | Tokugawa et Meiji les ont soumis… farouche résistance | **G03:** Aïnou warriors with bows behind the palisade of a hilltop *chashi* | Tokugawa · Meiji |
+
+## Act 2 — Des Jômon aux Yamato (clips 6–14)
+| Clip | Line | Drawing | ✎ |
+|---|---|---|---|
+| 6–7 | légendes… « cent mille ans avant l'arrivée des enfants du soleil »… plus complexe | **G04:** an elder telling a story to children by a fire | « 100 000 ans » |
+| 8 | il y a environ 40 000 ans… ponts de terre glaciaires | **M02:** the glacial coastline, the islands joined to the continent | il y a ~40 000 ans |
+| 9 | les Jômon… chasse et cueillette… outils de pierre | **G05:** Jōmon hunters with stone-tipped spears, a woman gathering chestnuts | Jômon |
+| 10 | 5000 av. J.-C… poteries caractéristiques | **G06** 🔒: a cord-marked Jōmon flame pot | 5000 av. J.-C. |
+| 11 | 1000 av. J.-C… péninsule coréenne… Yangzi Jiang | M02: two dashed arrows (Korea, Yangzi delta) | vers 1000 av. J.-C. · Corée · Yangzi |
+| 12 | les Yayoi… riziculture irriguée… bronze et fer | **G07:** Yayoi farmers planting a flooded paddy, a bronze *dōtaku* bell on the bank | Yayoi |
+| 13 | petits royaumes rizicoles… de Kyushu à Honshu | **G08:** a moated, palisaded Yayoi village with watchtowers (Yoshinogari) | — |
+| 14 | vers 300… le clan Yamato… première forme de l'Empire | **G09:** a keyhole-shaped *kofun* tomb with *haniwa* figures | Yamato · vers 300 |
+
+## Act 3 — Chasseurs d'ours et pêcheurs de saumon (clips 15–24)
+| Clip | Line | Drawing | ✎ |
+|---|---|---|---|
+| 15 | dans le nord… épi-Jômon | **M03:** Hokkaido and Sakhalin | épi-Jômon |
+| 16 | Ve siècle… les Okhotsk… par Sakhaline | M03: a dashed arrow down Sakhalin | Okhotsk · Ve siècle |
+| 17 | fusion des épi-Jômon et des peuples de la mer du Nord | **G10:** an Okhotsk sea hunter in a skin boat and an Epi-Jōmon fisher on the shore meeting | Aïnous |
+| 18–19 | divisés en tribus… chasse et cueillette | **G11:** a hunter with a bow in a snowy forest | — |
+| 20 | ours bruns sortant d'hibernation… cerfs sikas, lapins… renards | **G12:** a brown bear coming out of its den in spring snow | au printemps |
+| 21–22 | poison d'aconit… leurres *ipakke-ni*… pièges à arc | **G13:** a hunter's hands with an aconite flower, an arrowhead and a deer call; **G14:** a set bow trap with its tripwire across a trail | aconit · ipakke-ni |
+| 23 | la pêche au saumon… en automne | **G15:** a fisher spearing salmon with a hooked *marek* in a river | en automne |
+| 24 | séché pour durer toute l'année | **G16** 🔒: salmon hanging on a drying rack | — |
+
+## Act 4 — Écorce, tatouages et chaume (clips 25–36)
+| Clip | Line | Drawing | ✎ |
+|---|---|---|---|
+| 25–27 | attus… fibre d'écorce d'orme… des mois | **G17:** a woman stripping elm bark; the fibres on a backstrap loom | attus · écorce d'orme |
+| 28 | peau de cerf et de saumon… coiffe tissée de vigne | **G18:** salmon-skin boots and a woven vine crown | — |
+| 29 | vêtements de cérémonie… motifs… protéger… des esprits hostiles | **G19:** a ceremonial robe hung open; **the motif runs across it** | protéger des esprits |
+| 30–31 | tatouages autour de la bouche… rite de passage… cendre | **G20:** a young woman, her lip tattoo, an older woman holding a small knife and a bowl of ash | rite de passage |
+| 32 | les hommes portaient une longue barbe | **G21** 🔒: an old man's bearded face in profile | — |
+| 33 | petits villages au bord des rivières | **G22:** a *kotan* of a few houses on a river bend | — |
+| 34 | charpente de poteaux… chaume d'herbe impérata | **G23:** a *chise* house, half its thatch removed to show the frame | chaume |
+| 35–36 | foyer en contrebas… chaque membre… sa place | **G24:** the inside of a chise: a family seated around the sunken hearth | — |
+
+## Act 5 — Les kamuy et la fête de l'ours (clips 37–45)
+| Clip | Line | Drawing | ✎ |
+|---|---|---|---|
+| 37 | animistes… les kamuy… arbres, rivières, animaux, outils | **G25:** a forest river with an owl, a fox, a boat and carved *inau* wands | kamuy |
+| 38 | le foyer… Ape-kamuy, l'esprit du feu | G24 (second use), the camera pushes to the fire | Ape-kamuy |
+| 39 | les latrines… Rukor-kamuy | **G26:** a small hut at the edge of the kotan | Rukor-kamuy |
+| 40 | Kim-un-kamuy, dieu des montagnes et des ours | **G27:** a great bear on a mountain ridge | Kim-un-kamuy |
+| 41 | iomante… un ourson… choyé pendant deux ans | **G28:** a bear cub in a log cage, children feeding it | iomante · deux ans |
+| 42 | sacrifié… son esprit regagne les cieux | **G29:** the ceremony: people and inau posts, the cub led away, a soft shape rising (implied); **motif on the posts** | — |
+| 43–44 | en symbiose… harmonie avec la nature | slow pan back across G25–G29 | — |
+| 45 | on les réprimandait | **G30** 🔒: an elder scolding an inau after a capsized boat | — |
+
+## Act 6 — Les Emishi, fantômes des samouraïs (clips 46–58)
+| Clip | Line | Drawing | ✎ |
+|---|---|---|---|
+| 46–47 | VIIIe siècle… nord de Honshu… les Emishi | **M04:** Honshu, the north shaded | Emishi · VIIIe siècle |
+| 48 | très velus… apparentés aux Aïnous | **G31:** an Emishi mounted archer | — |
+| 49 | à partir de 709… des forts | **G32:** imperial workers raising a stockade | 709 |
+| 50 | razzier… guerre ouverte en 773 | **G33:** Emishi riders galloping past a burning stockade (implied) | 773 |
+| 51 | au moins dix armées | **G34:** a column of heavy infantry with long shields | au moins 10 armées |
+| 52 | maîtres de l'archerie à cheval | G31 (second use), the camera pushes to the bow | — |
+| 53–54 | tribus désunies… 794… jusqu'en 811 | **G35:** an Emishi chief laying his bow at an imperial general's feet | 794 · 811 |
+| 55–56 | fui vers le nord… assimilés | M04: dashed arrows to Hokkaido | — |
+| 57–58 | proto-samouraïs… « fantôme des Emishi » | **G36:** an early mounted samurai archer in great armour | « le fantôme des Emishi » |
+
+## Act 7 — Ezo, et une guerre contre les Mongols (clips 59–68)
+| Clip | Line | Drawing | ✎ |
+|---|---|---|---|
+| 59–60 | brumeuses îles… « Ezo », les « îles barbares » | **G37:** a misty coast seen from a boat | Ezo = « îles barbares » |
+| 61 | Kamakura… colonie pénitentiaire | **G38:** exiles landed on a beach under guard | Kamakura |
+| 62 | le clan Andō… échanges commerciaux | **G39:** Andō samurai and Aïnou traders on a beach | Andō |
+| 63–64 | Sakhaline… les Nivkhes… dynastie Yuan en 1263 | **M05:** Sakhalin, the north half shaded | Nivkhes · Yuan · 1263 |
+| 65 | Kubilai Khan… forêts de Sibérie | **G40:** Aïnou warriors in a snowy forest facing Mongol soldiers | Kubilai Khan |
+| 66–67 | plus de quarante ans… se sont rendus | G40, the camera holds | plus de 40 ans |
+| 68 | en 1308… tributaires du Grand Khan | **G41:** Aïnou chiefs bringing furs to a Yuan officer | 1308 |
+
+## Act 8 — Le commerce, puis les forts (clips 69–77)
+| Clip | Line | Drawing | ✎ |
+|---|---|---|---|
+| 69–70 | ne pouvaient plus migrer vers le nord… vers le sud | M05: the arrow turns south | — |
+| 71 | métal, armes, bols laqués, riz | **G42:** lacquer bowls, an iron pot, a sword and rice bales | — |
+| 72 | plumes de faucon, foie d'ours, poisson séché | **G43:** hawk feathers, dried salmon and a bear-gall pouch (set beside G42: a compared pair) | — |
+| 73 | comptoirs fortifiés… Ainu Mosir… colonisée | **G44:** a Japanese trading post behind a palisade | Ainu Mosir |
+| 74–75 | entre 1456 et 1536… au moins neuf fois | **G45:** Aïnou warriors at the palisade gate | 1456–1536 · 9 conflits |
+| 76 | sur un pied d'égalité | **G46** 🔒: an Aïnou chief and a samurai seated face to face, goods between them | sur un pied d'égalité |
+| 77 | Cela ne devait cependant pas durer. | the camera holds on G46 | — |
+
+## Act 9 — Le monopole des Matsumae (clips 78–90)
+| Clip | Line | Drawing | ✎ |
+|---|---|---|---|
+| 78–79 | 150 ans de guerre civile… 1600… Tokugawa Ieyasu | **G47:** Tokugawa Ieyasu seated (after his period portraits) | Tokugawa Ieyasu · 1600 |
+| 80 | 1606… un château… le clan Matsumae | **G48:** Matsumae castle on its cape | 1606 · Matsumae |
+| 81–83 | monopole du commerce… choisir librement… privés | G48, the camera pushes to the gate | monopole |
+| 84–85 | forts… dépouillaient… tarifs exorbitants | **G49:** a Matsumae official weighing a heap of salmon; an Aïnou man given one small sack of rice | — |
+| 86–87 | environnement… pas pu capturer un seul ourson | **G50** 🔒: a chief beside an empty cub cage in a bare forest | — |
+| 88 | années 1630… de l'or… mineurs | **G51:** Japanese miners panning gold in a forest river | de l'or · 1630 |
+| 89–90 | dressé les chefferies… dernier grand sursaut | slow pan across G49–G51 | — |
+
+## Act 10 — La guerre de Shakushain (clips 91–98)
+| Clip | Line | Drawing | ✎ |
+|---|---|---|---|
+| 91 | Onibishi… Shakushain | **G52:** two chiefs facing each other across a river | Onibishi · Shakushain |
+| 92 | 1666… un ourson… une grue | **G53:** a hunter holding a red-crowned crane | 1666 |
+| 93 | raid… camp minier… incendié… Onibishi | **G54:** a mining camp burning at night (implied) | — |
+| 94–96 | moment décisif… déclaré la guerre au Yamato | **G55 (key drawing):** Shakushain, old, bow in hand; **motif on his robe** | — |
+| 97 | juin 1669… dix-neuf tribus… trois mille guerriers | **G56:** a gathering of warriors on a shore | juin 1669 · 19 tribus · 3 000 guerriers |
+| 98 | forts, camps miniers, navires marchands | **G57:** a Japanese merchant ship burning off the coast | — |
+
+## Act 11 — Un festin pour une trahison (clips 99–108)
+| Clip | Line | Drawing | ✎ |
+|---|---|---|---|
+| 99 | un petit clan… la chance | **G58:** a small band of Matsumae samurai with matchlocks | — |
+| 100 | pluies torrentielles… crues… mousquets | **G59:** warriors crossing a swollen river in the rain, musket smoke on the far bank | — |
+| 101–102 | sept cents soldats… du nord de Honshu | **G60:** boats landing troops | 700 soldats |
+| 103 | flèches empoisonnées… armures… mousquets à mèche | **G61** 🔒: an arrow snapped against lacquered armour, a matchlock beside it | — |
+| 104 | fin 1669… s'est rendu | **G62:** Shakushain laying down his bow | fin 1669 |
+| 105 | présents… libations… saké | **G63:** the feast: lacquer sake cups, Shakushain drinking | — |
+| 106–107 | un masque… la traîtrise… massacrer | G63, the camera pushes to a hand on a sword behind a screen; **G64:** an overturned cup on an empty mat | traîtrise |
+| 108 | en 1672… réduits à la soumission | the camera holds on G64 | 1672 |
+
+## Act 12 — Devenir japonais (clips 109–120)
+| Clip | Line | Drawing | ✎ |
+|---|---|---|---|
+| 109 | soixante avant-postes fortifiés | **M06:** Hokkaido, the pen sets the outposts around the coast | 60 avant-postes |
+| 110 | autonomie sur le papier… peu à peu échappé | **G65:** a kotan by the sea with a Japanese post behind it | — |
+| 111 | l'Empire russe… contrôle direct… assimilation forcée | **G66:** a Russian ship off the coast, a shogunate official on the shore | assimilation forcée |
+| 112 | serviteurs sous contrat… mariées de force | **G67:** Aïnou men hauling nets at a fishery under an overseer | — |
+| 113 | la population est tombée… | **G68** 🔒: an abandoned kotan (no number until clip 113 is settled) | — |
+| 114 | 1868… restauration de Meiji | **G69:** Meiji officials in Western uniforms | 1868 · Meiji |
+| 115–116 | migration massive… minorité sur leur propre terre | **G70:** settlers clearing forest for farms | une minorité |
+| 117 | apprendre le japonais… noms japonais | **G71:** Aïnou children in a classroom | — |
+| 118 | tatouage… iomante… interdits | G20 and G28 again, **the motif stops half-drawn** | interdits |
+| 119 | pêche au saumon… pirogues… illégales | **G72:** a dugout canoe left on a riverbank, a fishing ban post | illégal |
+| 120 | « aïnou »… perversité et arriération | slow pull back over the act | — |
+
+## Act 13 — Renaître de ses cendres (clips 121–127)
+| Clip | Line | Drawing | ✎ |
+|---|---|---|---|
+| 121 | Ils ont pourtant survécu. | **G73:** an Aïnou family today | — |
+| 122 | moins de mille… Sakhaline et Kouriles… gouvernement russe | **M07:** Sakhalin and the Kurils | moins de 1 000 |
+| 123 | 25 000… cinq millions | **G74:** a small group in a large crowd (answers the hook) | 25 000 · 5 millions |
+| 124–125 | juin 2008… peuple autochtone distinct | **G75:** a ceremony today with inau and a dancing circle | juin 2008 · peuple autochtone |
+| 126–127 | faire renaître leur culture… l'avenir de la nation | **G76 (last drawing):** a young woman's hands embroidering a robe; **the pen finishes the motif**, held 1.5 s | — |
+
+## Act 14 — AX Lab outro (your recording, ≈ 30 s), then the end screen
