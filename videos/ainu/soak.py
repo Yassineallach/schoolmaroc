@@ -32,11 +32,13 @@ def painting(code, size):
 
 
 class Soak:
-    def __init__(self, code, size, seeds=None):
-        self.rgba = painting(code, size)
-        w, h = size
+    def __init__(self, code, size, seeds=None, rgba=None):
+        self.rgba = painting(code, size) if rgba is None else rgba
+        h, w = self.rgba.shape[:2]
+        size = (w, h)
         self.size = size
-        lw, lh = max(8, w // LOW), max(8, h // LOW)
+        low = LOW if rgba is None else 2                     # words are small: a finer mask
+        lw, lh = max(8, w // low), max(8, h // low)
         self.low = (lw, lh)
         pig = np.asarray(Image.fromarray(self.rgba[..., 3]).resize((lw, lh), Image.BILINEAR)).astype(np.float32) / 255
         rng = np.random.default_rng(sum(map(ord, code)) * 13)
@@ -99,3 +101,36 @@ def soak(entry, dur=2.2, seeds=None):
 
     entry.extras.insert(0, fn)
     return entry
+
+
+def write(text, size, dx, dy, at, dur=1.2, frac=False, anchor='m', colour=None):
+    """Words soak in like the paintings (the user: « Give the text the same effect as images »):
+    the same call as board.write, but no pen and no scratch."""
+    import board as BD
+    st = {}
+
+    def fn(c, lt, e):
+        if lt < at - e.start:
+            return
+        if 's' not in st:
+            ink = BD._text_ink(text, size, colour)[0]
+            pad = 24                                     # room for the wet edge
+            a = np.zeros((ink.height + 2 * pad, ink.width + 2 * pad, 4), np.uint8)
+            a[pad:pad + ink.height, pad:pad + ink.width] = np.asarray(ink)
+            st['s'], st['pad'] = Soak(text, None, rgba=a), pad
+        sk, pad = st['s'], st['pad']
+        im = sk.layer((lt - (at - e.start)) / dur)
+        if frac:
+            bx, by, bw, bh = e.d.inkbox if frac == 'ink' else e.d.box
+            px, py = bx + dx * bw, by + dy * bh
+        else:
+            px, py = BD.CW / 2 + dx, BD.CH / 2 + dy
+        iw, ih = im.width - 2 * pad, im.height - 2 * pad
+        x0 = int(px - (0 if anchor == 'l' else iw / 2)) - pad
+        y0 = int(py - ih / 2) - pad
+        c.alpha_composite(im, (x0, y0))
+
+    fn.sound = (at, dur, lambda: ((0.0, 1.0),))       # its length, for the one-at-a-time chain
+    fn.scratches = lambda: []                          # silent: no pen
+    fn.dx, fn.dy, fn.frac, fn.size, fn.text, fn.anchor = dx, dy, frac, size, text, anchor
+    return fn

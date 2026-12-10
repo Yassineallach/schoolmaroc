@@ -15,7 +15,8 @@ from vox import *  # noqa: F401,F403
 import style as st
 import board as BD
 import soak as SK
-from ta import chainer, write, over, under, route
+from ta import chainer, route
+from soak import write                       # words soak in like the paintings, no pen
 
 CLIPS = (1, 2, 3, 4, 5)
 cue = make_cue(CLIPS)
@@ -60,7 +61,7 @@ H_, K_ = MAP['Hakodate'], MAP['Kyushu']
 chain('G01', [(lambda at: write('Aïnous', 92, 0.50, 0.165, at, frac='box'), t(2, 'Aïnous'))])
 chain('M01', [(lambda at: write('Hokkaido', 60, MAP['Hokkaido'][0] + 0.075, MAP['Hokkaido'][1] - 0.03, at, frac='box', anchor='l'), t(3, 'Dans') + 3.3),
               (lambda at: route([(K_[0] + 0.01, K_[1]), (0.47, 0.60), (0.56, 0.47), (MAP['Hokkaido'][0] - 0.05, MAP['Hokkaido'][1] + 0.03)], at, dur=1.5, arrow=True), t(3, 'lutte') + 0.3),
-              (lambda at: write('l’expansion japonaise', 60, 0.72, 0.80, at, frac='box', dur=1.0), t(3, 'japonaise'))])
+              (lambda at: write('l’expansion japonaise', 60, 0.72, 0.80, at, frac='box'), t(3, 'japonaise'))])
 chain('G02', [(lambda at: write('« barbares velus »', 74, 0.27, 0.16, at, frac='box'), t(4, 'velu'))])
 chain('G03', [(lambda at: write('Tokugawa · Meiji', 72, 0.33, 0.14, at, frac='box'), t(5, 'Meiji'))])
 
