@@ -147,10 +147,10 @@ Draw: Hokkaido: on the left, an Aïnou woman pulling a long strip of inner bark 
 Isolated on a plain white background.
 ```
 
-**G18 — Salmon-skin boots and the vine crown**
+**G18 — Salmon-skin boots and the sapanpe crown**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
-Draw: A still life: a pair of Aïnou boots made of dried salmon skin, the fish scales visible, stitched with fibre, standing upright; beside them a man's ceremonial crown woven from grapevine, a thick smooth rolled band of wrapped willow shavings with a small carved bear head on the front, no thorns or spikes.
+Draw: A still life: a pair of Aïnou boots made of dried salmon skin, the fish scales visible, stitched with fibre, standing upright; beside them a man's ceremonial sapanpe crown: a thick smooth rolled band of wrapped willow shavings with a small carved bear head on the front, no thorns or spikes.
 Isolated on a plain white background.
 ```
 
