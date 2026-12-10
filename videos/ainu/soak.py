@@ -4,8 +4,7 @@ the parchment as a whole, lines and washes together, the way wet paint spreads o
 The painting (assets/aquarelle/src/CODE.png) is laid on the board as a layer that multiplies onto the
 paper (white stays clear). It arrives through a wet front that starts at two or three points inside the
 picture's pigment and spreads outward with feathered, uneven edges; the pigment is darker at the wet
-edge while it moves, and the picture starts a little soft and pale (still wet) and dries to its sharp
-final state. Nothing is drawn stroke by stroke.
+edge while it moves, and the picture is sharp from the first frame. Nothing is drawn stroke by stroke.
 
     import soak; soak.soak(entry, dur=2.2)
 """
@@ -37,8 +36,6 @@ class Soak:
         self.rgba = painting(code, size)
         w, h = size
         self.size = size
-        im = Image.fromarray(self.rgba, 'RGBA')
-        self.soft = np.asarray(im.filter(ImageFilter.GaussianBlur(max(2, w / 260))))
         lw, lh = max(8, w // LOW), max(8, h // LOW)
         self.low = (lw, lh)
         pig = np.asarray(Image.fromarray(self.rgba[..., 3]).resize((lw, lh), Image.BILINEAR)).astype(np.float32) / 255
@@ -81,10 +78,9 @@ class Soak:
         rim = np.clip(1 - np.abs(m - 0.5) / 0.5, 0, 1) * (1 - p)            # the wet edge while it moves
         up = lambda a: np.asarray(Image.fromarray((a * 255).astype(np.uint8)).resize(self.size, Image.BILINEAR), np.float32) / 255
         M, R = up(m), up(rim)
-        dry = min(1.0, max(0.0, (p - 0.35) / 0.65))                       # soft and pale while wet, sharp once dry
-        A = self.soft.astype(np.float32) * (1 - dry) + self.rgba.astype(np.float32) * dry
+        A = self.rgba.astype(np.float32)                                   # sharp from the start (the user: « blurry in the beginning »)
         A[..., :3] *= (1 - 0.20 * R[..., None])
-        A[..., 3] *= M * (0.82 + 0.18 * dry)
+        A[..., 3] *= M
         return Image.fromarray(np.clip(A, 0, 255).astype(np.uint8), 'RGBA')
 
 
