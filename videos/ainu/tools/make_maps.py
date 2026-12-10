@@ -115,6 +115,15 @@ def m02():
                   'Sakhalin': (142.8, 49.0)})
 
 
+def m03():
+    """M03, act 2: the Yayoi arrive (vers 1000 av. J.-C.): today's coasts, Kyushu in the deeper blue;
+    the routes from the Korean peninsula and the Yangzi delta are drawn on the board."""
+    paint('M03', (116.5, 145.5, 25.5, 42.5), lambda iso, i, r: False, seed=13,
+          places={'Korea': (127.6, 36.6), 'Busan': (129.0, 35.2), 'Yangzi': (121.4, 31.3),
+                  'Kyushu': (130.8, 32.8), 'Fukuoka': (130.4, 33.6), 'Nagasaki': (129.9, 32.8)})
+
+
 if __name__ == '__main__':
     m01()
     m02()
+    m03()
