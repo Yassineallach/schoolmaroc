@@ -189,12 +189,19 @@ def ground(cx, cy, z):
 
 
 # ------------------------------------------------------------------ words written by the pen
+# the user: « cursive »: a copperplate script (Great Vibes, OFL), scaled up to read like the old italic
+TEXT_FONT = (os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets', 'fonts', 'GreatVibes-Regular.ttf'), 1.45)
+
+
 @lru_cache(maxsize=16)
 def _text_ink(text, size, colour=None):
     """A word as ink lines on transparent paper, with its pen order (centre lines, one pen).
     colour: the film's ink by default; the accent only for the motif (the last « ? »)."""
     import vox
-    f = ImageFont.truetype(os.path.join(os.path.dirname(vox.__file__), '..', 'assets', 'fonts', 'Fraunces500i.ttf'), size)
+    if TEXT_FONT:                                 # the project's own hand (Les Aïnous: a cursive written with a nib)
+        f = ImageFont.truetype(TEXT_FONT[0], int(size * TEXT_FONT[1]))
+    else:
+        f = ImageFont.truetype(os.path.join(os.path.dirname(vox.__file__), '..', 'assets', 'fonts', 'Fraunces500i.ttf'), size)
     d0 = ImageDraw.Draw(Image.new('L', (1, 1)))
     l, t, r, b = d0.textbbox((0, 0), text, font=f)
     pad = 20

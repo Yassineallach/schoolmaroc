@@ -87,7 +87,7 @@ M2 = json.load(open(asset('M02.json')))
 M3 = json.load(open(asset('M03.json')))
 chain('G04', [(lambda at: write('« depuis 100 000 ans »', 62, 0.50, -0.07, at, frac='box'), t(6, 'ans'))])
 chain('M02', [(lambda at: write('il y a ~40 000 ans', 62, 0.83, 0.14, at, frac='box'), t(8, 'ans'))])
-chain('G05', [(lambda at: write('Jômon', 84, 0.24, 0.07, at, frac='box'), t(9, 'Jômon'))])
+chain('G05', [(lambda at: write('Jômon', 84, 0.26, 0.085, at, frac='box'), t(9, 'Jômon'))])
 chain('G06', [(lambda at: write('5000 av. J.-C.', 70, 0.17, 0.86, at, frac='box'), t(10, 'Christ'))])
 chain('M03', [(lambda at: write('vers 1000 av. J.-C.', 64, 0.76, 0.86, at, frac='box'), t(11, 'Christ')),
               (lambda at: route([(M3['Korea'][0] - 0.01, M3['Korea'][1] + 0.02), (M3['Busan'][0] + 0.01, M3['Busan'][1] + 0.05),

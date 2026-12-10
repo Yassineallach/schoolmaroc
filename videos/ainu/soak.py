@@ -272,9 +272,15 @@ def nib(text, size, dx, dy, at, dur=None, frac=False, anchor='m', colour=None):
             pad = 10
             a = np.zeros((ink.height + 2 * pad, ink.width + 2 * pad, 4), np.uint8)
             a[pad:pad + ink.height, pad:pad + ink.width] = np.asarray(ink)
-            Tp = np.full(a.shape[:2], 9.0, np.float32)
-            Tp[pad:pad + ink.height, pad:pad + ink.width] = T
-            Tp[a[..., 3] == 0] = 9.0
+            # cursive (the user): one joined-up line, so the nib travels left to right along the
+            # script's slant, letter after letter, instead of the print-letter stroke order
+            hh, ww = a.shape[:2]
+            yy, xx = np.mgrid[:hh, :ww].astype(np.float32)
+            sweep = xx + 0.36 * (hh - yy)
+            on = a[..., 3] > 0
+            lo, hi = sweep[on].min(), sweep[on].max()
+            Tp = np.where(on, (sweep - lo) / max(1.0, hi - lo), 9.0).astype(np.float32)
+            Tp = np.where(on, Tp * 0.985, 9.0).astype(np.float32)
             st.update(ink=a.astype(np.float32), T=Tp, pad=pad, final=Image.fromarray(a, 'RGBA'))
         a, T, pad = st['ink'], st['T'], st['pad']
         p = lt0 / dur
@@ -302,6 +308,6 @@ def nib(text, size, dx, dy, at, dur=None, frac=False, anchor='m', colour=None):
         out[..., 3] = np.clip(np.maximum(out[..., 3], bleed), 0, 255)
         c.alpha_composite(Image.fromarray(out.astype(np.uint8), 'RGBA'), (x0, y0))
 
-    fn.sound = (at, dur, lambda: BD._text_ink(text, size, colour)[2])     # the nib's scratch, pen down / up
+    fn.sound = (at, dur, lambda: ((0.0, 1.0),))                           # the nib's scratch, one joined-up line
     fn.dx, fn.dy, fn.frac, fn.size, fn.text, fn.anchor = dx, dy, frac, size, text, anchor
     return fn
