@@ -27,14 +27,14 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | # | Reference | Reference effect | OPERAND | Effect | Rarity | Synergies | Status |
 |---|---|---|---|---|---|---|---|
 | 1 | Joker | +4 Mult | **Unit Vector** | +4 Mult. | common | any | tested ✓src |
-| 2 | Greedy Joker | +3 Mult per scored Diamond | **Factor** | +3 Mult for each × in the played line. | common | Product form, Rough Product, Ancient Operator | tested ✓src |
-| 3 | Lusty Joker | +3 Mult per scored Heart | **Summand** | +3 Mult for each + in the played line. | common | Sum form, Plus Stone, Calculator | tested ✓src |
+| 2 | Greedy Joker | +3 Mult per scored Diamond | **Factor** | +5 Mult for each × in the played line. | common | Product form, Rough Product, Ancient Operator | tested ✓src |
+| 3 | Lusty Joker | +3 Mult per scored Heart | **Summand** | +5 Mult for each + in the played line. | common | Sum form, Plus Stone, Calculator | tested ✓src |
 | 4 | Wrathful Joker | +3 Mult per scored Spade | **Subtrahend** | +4 Mult for each − in the played line (− is harder to use, so +4). | common | Difference form, Minus Arrow | tested ✓src |
 | 5 | Gluttonous Joker | +3 Mult per scored Club | **Divisor** | +4 Mult for each ÷ in the played line. | common | Quotient form, Obelus, Mixed Pair | tested ✓src |
 | 6 | Jolly Joker | +8 Mult if hand contains a Pair | **Doublet** | +8 Mult if the line contains Evens or Odds. | common | Mirror, Duality | tested ✓src |
-| 7 | Zany Joker | +12 Mult if Three of a Kind | **Runner** | +12 Mult if the line contains a Run. | common | Trident | tested ✓src |
+| 7 | Zany Joker | +12 Mult if Three of a Kind | **Runner** | +16 Mult if the line contains a Run. | common | Trident | tested ✓src |
 | 8 | Mad Joker | +10 Mult if Two Pair | **Stepper** | +10 Mult if the line contains a Step. | common | Bipartite, Second Step | tested ✓src |
-| 9 | Crazy Joker | +12 Mult if Straight | **Successor** | +12 Mult if the line is a Sequence. | common | Induction, Order, Step Skip | tested ✓src |
+| 9 | Crazy Joker | +12 Mult if Straight | **Successor** | +20 Mult if the line scores as a Run. | common | Induction, Order, Step Skip | tested ✓src |
 | 10 | Droll Joker | +10 Mult if Flush | **Monotone** | +10 Mult if the line has a pure Form (one operator type, 3+ cells). | common | Homogeneous, Uniformity, Tolerance | tested ✓src |
 | 11 | Sly Joker | +50 Chips if Pair | **Mirror** | +50 Chips if the line contains Evens or Odds. | common | Doublet | tested ✓src |
 | 12 | Wily Joker | +100 Chips if Three of a Kind | **Sprinter** | +100 Chips if the line contains a Run. | common | Runner | tested ✓src |
@@ -83,7 +83,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 55 | Popcorn | +20 Mult, −4 per round | **Depreciation** | +15 Mult; −3 Mult each round. | common | early game | tested ✓src |
 | 56 | Walkie Talkie | 10s and 4s give +10 Chips, +4 Mult | **Squares** | Each scored 4 or 9 gives +10 Chips and +4 Mult. | common | Halve tool | tested ✓src |
 | 57 | Smiley Face | +5 Mult per scored face card | **Prime Mult** | +3 Mult per scored prime digit. | common | Prime Set pattern | tested ✓src |
-| 58 | Golden Ticket | Gold cards give $4 when scored | **Gilt Edge** | Scored Gilded cells give $4. | common | Gild tool | tested ✓src |
+| 58 | Golden Ticket | Gold cards give $4 when scored | **Gilt Edge** | Scored Gilded cells give $6. | common | Gild tool | tested ✓src |
 | 59 | Swashbuckler | Adds sell value of other Jokers to Mult | **Valuation** | +Mult equal to the total sell value of other Relics. | common | Accrual, Appreciation | tested ✓src |
 | 60 | Hanging Chad | Retrigger first scored card twice | **Leading Digit** | Retrigger the first cell of the line (reading order) 2 times. | common | special cells | tested ✓src |
 | 61 | Shoot the Moon | +13 Mult per Queen held | **Eight Pending** | +13 Mult per pending 8. | common | Echo, Octave | tested ✓src |
@@ -135,7 +135,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 107 | Smeared Joker | Hearts=Diamonds, Spades=Clubs | **Smear** | + and × count as the same operator; − and ÷ count as the same (Forms and operator effects). | uncommon | Monotone, Factor+Summand | tested ✓src |
 | 108 | Throwback | ×0.25 per blind skipped | **Retrospect** | ×0.25 Mult per Challenge skipped this run. | uncommon | Lemmas | tested ✓src |
 | 109 | Rough Gem | Scored Diamonds give $1 | **Rough Product** | Earn $1 per × in the played line. | uncommon | Factor | tested ✓src |
-| 110 | Bloodstone | Scored Hearts 1 in 2 ×1.5 Mult | **Plus Stone** | For each + in the line, 1 in 2 chance of ×1.75 Mult. | uncommon | Summand | tested ✓src |
+| 110 | Bloodstone | Scored Hearts 1 in 2 ×1.5 Mult | **Plus Stone** | For each + in the line, 1 in 2 chance of ×2.5 Mult. | uncommon | Summand | tested ✓src |
 | 111 | Arrowhead | Scored Spades +50 Chips | **Minus Arrow** | +50 Chips per − in the line. | uncommon | Subtrahend | tested ✓src |
 | 112 | Onyx Agate | Scored Clubs +7 Mult | **Obelus** | +7 Mult per ÷ in the line. | uncommon | Divisor | tested ✓src |
 | 113 | Glass Joker | Gains ×0.75 per Glass card destroyed | **Shard Count** | Gains ×0.75 Mult per Crystal cell shattered. | uncommon | Crystal tool | tested ✓src |
@@ -153,7 +153,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 125 | Vampire | Gains ×0.1 per enhanced card played, removes enhancement | **Absorb Coating** | Gains ×0.1 Mult per Coated cell scored, then strips the coating. | uncommon | Coating tools | tested ✓src |
 | 126 | DNA | If first hand is 1 card, add a copy to deck | **Replicator** | If the first line of the round needs exactly 1 written digit (the rest junctions), every later grid gets an Echo Mark cell. | rare | junction-heavy grids | tested ✓src |
 | 127 | Vagabond | Tarot if hand played with $4 or less | **Poverty Line** | Create a Tool when a line is played with $4 or less. | rare | Negative Balance | tested ✓src |
-| 128 | Baron | Held Kings ×1.5 Mult | **Nine Pending** | Each pending 9 gives ×1.5 Mult. | rare | Echo, Monad | tested ✓src |
+| 128 | Baron | Held Kings ×1.5 Mult | **Nine Pending** | Each pending 9 gives ×2 Mult. | rare | Echo, Monad | tested ✓src |
 | 129 | Obelisk | Gains ×0.2 per hand not of most-played type; resets | **Variance** | Gains ×0.2 per consecutive line that is not your most-played Pattern; resets otherwise. | rare | varied play | tested ✓src |
 | 130 | Baseball Card | Uncommon Jokers each ×1.5 | **Collection** | Each Uncommon Relic gives ×1.5 Mult. | rare | Uncommon-heavy builds | tested ✓src |
 | 131 | Ancient Joker | ×1.5 per card of a rotating suit | **Ancient Operator** | ×1.5 Mult per [operator] in the line; operator rotates each round. | rare | Smear | tested ✓src |
@@ -181,9 +181,9 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 153 | *original* | — | **The Repeater** | +6 Mult if the line has the same Pattern as the line before it. | common | The Repeater (boss) | tested |
 | 154 | *original* | — | **The Purist** | ×2 Mult if the Form is All Plus (classic Kakuro). | uncommon | Purist Rules | tested |
 | 155 | *original* | — | **The Mathematician** | +5 Mult per distinct operator type used. | common | Mixed | tested |
-| 156 | *original* | — | **Prime Hunter** | ×1.5 Mult if every cell is prime. | uncommon | Prime Set, Pseudoprime | tested |
-| 157 | *original* | — | **Cross Product** | ×1.25 Mult per junction cell in the line. | rare | grid planning, Adjacency | tested |
-| 158 | *original* | — | **Exact Change** | Earn $1 per junction cell in the line. | common | grid planning | tested |
+| 156 | *original* | — | **Prime Hunter** | ×2.5 Mult if every cell is prime. | uncommon | Prime Set, Pseudoprime | tested |
+| 157 | *original* | — | **Cross Product** | ×2 Mult per junction cell in the line. | rare | grid planning, Adjacency | tested |
+| 158 | *original* | — | **Exact Change** | Earn $2 per junction cell in the line. | common | grid planning | tested |
 | 159 | *original* | — | **Large Target** | +1 Chip per point of the line target (max +200). | common | Product lines | tested |
 | 160 | *original* | — | **Small Target** | ×1.5 Mult if the target is 10 or less. | uncommon | Quotient lines | tested |
 | 161 | *original* | — | **Ladder** | ×2 Mult if the digits rise or fall in cell order. | rare | Run, Step | tested |
@@ -202,10 +202,10 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 1 | High Card / Pluto | — | **Scatter (Pattern)** | No Pattern applies. Base 5 × 1; +10/+1 per level. | min 2 cells | — | tested ✓src |
 | 2 | Flush / Jupiter | — | **Evens or Odds (Pattern)** | Three or more cells, all even or all odd (2-8-4, 9-1-5). Base 20 × 2; +15/+1 per level. | min 3 cells | — | tested ✓src |
 | 3 | Straight / Saturn | — | **Run (Pattern)** | Three or more cells holding consecutive values, in any order (3-5-4). Base 30 × 3; +20/+2 per level. | min 3 cells | — | tested ✓src |
-| 4 | none (new) | — | **Step (Pattern)** | Three or more cells in cell order with the same gap of 2 or more (1-3-5, 9-6-3). Base 40 × 4; +25/+2 per level. | min 3 cells | — | tested |
-| 5 | none (new) | — | **Primes (Pattern)** | Three or more cells, every one prime (2, 3, 5, 7). Base 50 × 5; +30/+3 per level. | min 3 cells | — | tested |
+| 4 | none (new) | — | **Primes (Pattern)** | Three or more cells, every one prime (2, 3, 5, 7). Base 40 × 4; +25/+2 per level. | min 3 cells | — | tested |
+| 5 | none (new) | — | **Step (Pattern)** | Three or more cells in cell order with the same gap of 2 or more (1-3-5, 9-6-3). Base 50 × 5; +30/+3 per level. | min 3 cells | — | tested |
 | 6 | Straight Flush / Neptune (top hand) | — | **Ratio (Pattern)** | Three or more cells in cell order, each the last one times the same number (1-2-4, 9-3-1). Base 70 × 7; +35/+3 per level. | min 3 cells | — | tested ✓src |
-| 7 | none (new) | — | **Simple (Form)** | A 2-cell line (one operator). Adds 0 Chips, 0 Mult; +5/+1 per level. |  | — | tested |
+| 7 | none (new) | — | **Simple (Form)** | Plus and minus only, both used (no × or ÷). Adds 10 Chips, 1 Mult; +10/+1 per level. |  | — | tested |
 | 8 | none (new) | — | **Mixed (Form)** | Two or more operator types in the line. Adds 5 Chips, 1 Mult; +10/+1 per level. |  | — | tested |
 | 9 | Flush / Jupiter (operator uniformity) | — | **All Plus (Form)** | 3+ cells, every operator is plus (+). Adds 15 Chips, 2 Mult; +15/+1 per level. |  | — | tested ✓src |
 | 10 | none (new; extends Flush) | — | **All Times (Form)** | 3+ cells, every operator is times (×). Adds 30 Chips, 3 Mult; +20/+2 per level. |  | — | tested |
@@ -219,10 +219,10 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 1 | High Card / Pluto | — | **Sedna** | Level up Scatter: +10 Chips, +1 Mult. | Planet | — | tested ✓src |
 | 2 | Flush / Jupiter | — | **Hygiea** | Level up Evens or Odds: +15 Chips, +1 Mult. | Planet | — | tested ✓src |
 | 3 | Straight / Saturn | — | **Haumea** | Level up Run: +20 Chips, +2 Mult. | Planet | — | tested ✓src |
-| 4 | none (new) | — | **Orcus** | Level up Step: +25 Chips, +2 Mult. | Planet | — | tested |
-| 5 | none (new) | — | **Makemake** | Level up Primes: +30 Chips, +3 Mult. | Planet | — | tested |
+| 4 | none (new) | — | **Makemake** | Level up Primes: +25 Chips, +2 Mult. | Planet | — | tested |
+| 5 | none (new) | — | **Orcus** | Level up Step: +30 Chips, +3 Mult. | Planet | — | tested |
 | 6 | Straight Flush / Neptune (top hand) | — | **Eris** | Level up Ratio: +35 Chips, +3 Mult. | Planet | — | tested ✓src |
-| 7 | none (new) | — | **Phobos** | Level up Simple: +5 Chips, +1 Mult. | Moon | — | tested |
+| 7 | none (new) | — | **Phobos** | Level up Simple: +10 Chips, +1 Mult. | Moon | — | tested |
 | 8 | none (new) | — | **Titan** | Level up Mixed: +10 Chips, +1 Mult. | Moon | — | tested |
 | 9 | Flush / Jupiter (operator uniformity) | — | **Io** | Level up All Plus: +15 Chips, +1 Mult. | Moon | — | tested ✓src |
 | 10 | none (new; extends Flush) | — | **Ganymede** | Level up All Times: +20 Chips, +2 Mult. | Moon | — | tested |

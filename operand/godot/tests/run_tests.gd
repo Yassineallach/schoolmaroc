@@ -128,7 +128,7 @@ func test_patterns(h) -> void:
 	eq([r["pattern"], r["contains"].has("parity")], ["geometric", true], "2-4-8: Ratio outranks Evens, which is still contained")
 	eq(p.call([2, 4, 6]), "progression", "2-4-6 Step beats Evens")
 	eq(p.call([1, 2, 3]), "sequence", "1-2-3 Run (a gap of 1 is not a Step)")
-	eq(p.call([3, 5, 7]), "prime_set", "3-5-7: Primes outranks Step and Odds")
+	eq(p.call([3, 5, 7]), "progression", "3-5-7: Step outranks Primes and Odds")
 	eq(p.call([1, 2]), "scatter", "a 2-cell line never makes a Pattern")
 	suites_done += 1
 
@@ -197,17 +197,17 @@ func test_scoring(catalog: Dictionary) -> void:
 	var line := {"tiles": [3, 4, 5], "ops": ["*", "+"]}
 	# Worked example, docs/02-design.md §8
 	var r: Dictionary = s.score_line(line, {}, [mod(catalog, "fibonacci"), mod(catalog, "successor"), mod(catalog, "factor")])
-	# Run (30×3) + Mixed (5×1); tiles 12 chips. Mult 4 + Fibonacci 3, 5 (+10) + Successor 12 + Factor 3 = 29
+	# Run (30×3) + Mixed (5×1); tiles 12 chips. Mult 4 + Fibonacci 3, 5 (+10) + Successor 20 + Factor 5 = 39
 	eq([r["pattern"], r["form"]], ["sequence", "mixed"], "worked example hand")
-	eq([r["chips"], r["mult"], r["score"]], [47, 29, 1363], "worked example 3×4+5 = 1,363")
+	eq([r["chips"], r["mult"], r["score"]], [47, 39, 1833], "worked example 3×4+5 = 1,833")
 	# No modifiers: base 35×4 plus tile chips
 	eq(s.score_line(line)["score"], 47 * 4, "plain line")
 	# Levels: Run level 3 adds 2×(20, 2)
 	eq(s.score_line(line, {"pattern:sequence": 3})["score"], (47 + 40) * (4 + 4), "pattern level 3")
-	# Modifier order matters: +12 then ×3 vs ×3 then +12
+	# Modifier order matters: +20 then ×3 vs ×3 then +20
 	var a: Dictionary = s.score_line(line, {}, [mod(catalog, "successor"), mod(catalog, "order")])
 	var b: Dictionary = s.score_line(line, {}, [mod(catalog, "order"), mod(catalog, "successor")])
-	eq([a["mult"], b["mult"]], [48.0, 24.0], "order of + and × Mult")
+	eq([a["mult"], b["mult"]], [72.0, 32.0], "order of + and × Mult")
 	# Retrigger: Leading Digit scores the first tile 3 times; Identity on a 1
 	var r2: Dictionary = s.score_line({"tiles": [1, 2, 3], "ops": ["+", "+"]}, {}, [mod(catalog, "leading_digit"), mod(catalog, "identity")])
 	# Run (30×3) + All + (15×2); tile 1 ×3: 3×(1+20) chips, 3×4 mult; tiles 2, 3: +5 chips
@@ -215,18 +215,18 @@ func test_scoring(catalog: Dictionary) -> void:
 	# Coatings, marks, finishes
 	var r3: Dictionary = s.score_line({"tiles": [{"value": 9, "coating": "weighted"}, {"value": 8, "coating": "charged", "mark": "echo_m"}], "ops": ["+"],
 		"held": [{"value": 2, "coating": "iron_c"}]})
-	# Scatter (5×1) + Simple (0×0); 9+30 chips; 8 twice: +16 chips, +8 mult; held Iron ×1.5
-	eq([r3["chips"], r3["mult"]], [5 + 39 + 16, (1 + 8) * 1.5], "Weighted, Charged, Echo Mark, Iron held")
+	# Scatter (5×1) + Simple (10×1); 9+30 chips; 8 twice: +16 chips, +8 mult; held Iron ×1.5
+	eq([r3["chips"], r3["mult"]], [5 + 10 + 39 + 16, (1 + 1 + 8) * 1.5], "Weighted, Charged, Echo Mark, Iron held")
 	var r4: Dictionary = s.score_line({"tiles": [{"value": 6, "finish": "etched"}, {"value": 7, "finish": "prismatic"}, {"value": 4, "coating": "crystal_c", "finish": "fractal"}], "ops": ["-", "-"]})
 	# 6,7,4 = Scatter (5×1) + All − (35×3): chips 40+6+50+7+4 = 107; mult (4+10)×2×1.5 = 42
 	eq([r4["pattern"], r4["form"], r4["chips"], r4["mult"]], ["scatter", "difference", 107, 42.0], "Etched, Prismatic, Crystal, Fractal")
 	var r5: Dictionary = s.score_line({"tiles": [{"value": 5, "coating": "zero"}, 5], "ops": ["+"]})
-	eq([r5["pattern"], r5["chips"]], ["scatter", 5 + 50 + 5], "Zero tile ignored by Patterns, +50 Chips")
+	eq([r5["pattern"], r5["chips"]], ["scatter", 5 + 10 + 50 + 5], "Zero tile ignored by Patterns, +50 Chips")
 	eq(s.score_line({"tiles": [{"value": 3, "mark": "gold_m"}, 4], "ops": ["+"]})["dollars"], 3, "Gold Mark pays $3")
 	# A Modifier's own finish wraps its effect
 	var succ = mod(catalog, "successor")
 	succ.state["finish"] = "fractal"
-	eq(s.score_line(line, {}, [succ])["mult"], (4 + 12) * 1.5, "Modifier finish ×1.5 after its effect")
+	eq(s.score_line(line, {}, [succ])["mult"], (4 + 20) * 1.5, "Modifier finish ×1.5 after its effect")
 	for id in ["fibonacci", "successor", "factor", "order", "leading_digit", "identity",
 			"weighted", "charged", "iron_c", "zero", "etched", "prismatic", "fractal", "echo_m", "gold_m"]:
 		covered.append(id)
@@ -1825,11 +1825,11 @@ func test_relics_1(catalog: Dictionary) -> void:
 	# [id, "mult" | "chips" | "x", expected amount from (ctx, run); 0 / 1.0 = no effect]
 	var specs := [
 		["unit", "mult", func(c, r): return 4],
-		["summand", "mult", func(c, r): return 3 * c["ops"].count("+")],
+		["summand", "mult", func(c, r): return 5 * c["ops"].count("+")],
 		["subtrahend", "mult", func(c, r): return 4 * c["ops"].count("-")],
 		["divisor", "mult", func(c, r): return 4 * c["ops"].count("/")],
 		["doublet", "mult", func(c, r): return 8 if c["contains"].has("parity") else 0],
-		["triplet", "mult", func(c, r): return 12 if c["contains"].has("sequence") else 0],
+		["triplet", "mult", func(c, r): return 16 if c["contains"].has("sequence") else 0],
 		["double_doublet", "mult", func(c, r): return 10 if c["contains"].has("progression") else 0],
 		["monotone", "mult", func(c, r): return 10 if pure.call(c) else 0],
 		["mirror", "chips", func(c, r): return 50 if c["contains"].has("parity") else 0],
@@ -1869,7 +1869,7 @@ func test_relics_1(catalog: Dictionary) -> void:
 		["polynomial", "x", func(c, r): return 3.0 if c["ops"].reduce(func(acc, o): return acc if acc.has(o) else acc + [o], []).size() >= 3 else 1.0],
 		["mixed_pair", "x", func(c, r): return 2.0 if c["ops"].has("/") and c["ops"].any(func(o): return o != "/") else 1.0],
 		["chalkboard", "x", func(c, r): return 3.0 if not c["held"].is_empty() and c["held"].all(func(h): return int(h["value"]) % 2 == 0) else 1.0],
-		["nine_held", "x", func(c, r): return pow(1.5, c["held"].filter(func(h): return int(h["value"]) == 9).size())],
+		["nine_held", "x", func(c, r): return pow(2.0, c["held"].filter(func(h): return int(h["value"]) == 9).size())],
 	]
 	for spec in specs:
 		var m = mod(catalog, spec[0])
@@ -1928,7 +1928,7 @@ func test_relics_1(catalog: Dictionary) -> void:
 	covered.append("first_prime")
 	# Money from scoring
 	var gl := {"tiles": [{"value": 2, "coating": "gilded"}, 5], "ops": ["*"]}
-	eq(sc.score_line(gl, {}, [mod(catalog, "gilt_edge")], null, null, run)["dollars"], 4, "relic gilt_edge: a scored Gilded cell gives $4")
+	eq(sc.score_line(gl, {}, [mod(catalog, "gilt_edge")], null, null, run)["dollars"], 6, "relic gilt_edge: a scored Gilded cell gives $6")
 	eq(sc.score_line({"tiles": [2, 3, 4], "ops": ["*", "*"]}, {}, [mod(catalog, "rough_product")], null, null, run)["dollars"], 2, "relic rough_product: $1 per ×")
 	for id in ["gilt_edge", "rough_product"]:
 		covered.append(id)
@@ -1945,7 +1945,7 @@ func test_relics_1(catalog: Dictionary) -> void:
 	var hp: int = chance_of.call("held_primes", {"tiles": [4, 6], "ops": ["+"], "held": [{"value": 3}]}, "dollars")
 	is_true(hp > 150 and hp < 250, "relic held_primes: a pending prime pays $1 half the time (%d of 400)" % hp)
 	var ps: int = chance_of.call("plus_stone", {"tiles": [4, 6], "ops": ["+"]}, "mult")
-	is_true(ps > 150 and ps < 250, "relic plus_stone: ×1.5 for a + half the time (%d of 400)" % ps)
+	is_true(ps > 150 and ps < 250, "relic plus_stone: ×2.5 for a + half the time (%d of 400)" % ps)
 	var rv: int = chance_of.call("random_variable", {"tiles": [4, 6], "ops": ["+"]}, "mult")
 	is_true(rv > 340, "relic random_variable: adds 1–15 Mult almost every line (%d of 400)" % rv)
 	for id in ["dividend", "held_primes", "plus_stone", "random_variable"]:
@@ -2116,10 +2116,10 @@ func test_relics_2(catalog: Dictionary) -> void:
 	eq(d.call({"tiles": [2, 4], "ops": ["+"]}, ["repeater"])[1], 6 if sc.make_ctx({"tiles": [2, 4], "ops": ["+"]})["pattern"] == "parity" else 0, "relic repeater: +6 Mult for the same Pattern as the last line")
 	eq(d.call(sum3, ["purist"])[1], 2.0, "relic purist: ×2 for All Plus")
 	eq(d.call({"tiles": [1, 2, 3, 4], "ops": ["+", "-", "*"]}, ["mathematician"])[1], 15, "relic mathematician: +5 Mult per operator type")
-	eq(d.call({"tiles": [2, 3, 5], "ops": ["+", "+"]}, ["prime_hunter"])[1], 1.5, "relic prime_hunter: ×1.5 when every cell is prime")
+	eq(d.call({"tiles": [2, 3, 5], "ops": ["+", "+"]}, ["prime_hunter"])[1], 2.5, "relic prime_hunter: ×2.5 when every cell is prime")
 	eq(d.call({"tiles": [2, 4, 5], "ops": ["+", "+"]}, ["prime_hunter"])[1], 0, "relic prime_hunter: nothing otherwise")
-	eq(d.call(sum3, ["cross_product"])[1], 1.563, "relic cross_product: ×1.25 per junction cell (2)")
-	eq(d.call(sum3, ["exact_change"])[2], 2, "relic exact_change: $1 per junction cell")
+	eq(d.call(sum3, ["cross_product"])[1], 4.0, "relic cross_product: ×2 per junction cell (2)")
+	eq(d.call(sum3, ["exact_change"])[2], 4, "relic exact_change: $2 per junction cell")
 	eq(d.call(sum3, ["large_target"])[0], 6, "relic large_target: +1 Chip per point of the target")
 	eq(d.call(sum3, ["small_target"])[1], 1.5, "relic small_target: ×1.5 for a target of 10 or less")
 	var big := run.duplicate()
@@ -2142,7 +2142,7 @@ func test_relics_2(catalog: Dictionary) -> void:
 	eq(d.call({"tiles": [4, 6], "ops": ["+"]}, ["prime_mult"], pp)[1], 6, "relic pseudoprime: every digit counts as prime (Prime Mult +3 each)")
 	var sm := run.duplicate()
 	sm["smear"] = true
-	eq(d.call({"tiles": [2, 3, 4], "ops": ["+", "*"]}, ["summand"], sm)[1], 6, "relic smear: × counts as + for operator effects")
+	eq(d.call({"tiles": [2, 3, 4], "ops": ["+", "*"]}, ["summand"], sm)[1], 10, "relic smear: × counts as + for operator effects")
 	eq(sc.make_ctx({"tiles": [2, 3, 4], "ops": ["+", "*"]}, sm)["form"], "sum", "relic smear: + and × make one pure Form")
 	var tol := run.duplicate()
 	tol["tolerance"] = true
@@ -3434,12 +3434,12 @@ func test_bosses_and_bags(catalog: Dictionary) -> void:
 	eq([v.call("constant", ctx.call([4, 5], ["+"], played_par)) != "", v.call("constant", ctx.call([2, 8, 6], ["+", "+"], played_par))], [true, ""], "constant")
 	# Halving: Scatter (5×1) + Simple (0×0) → 3 × 1; tiles 4+5
 	var h: Dictionary = s.score_line({"tiles": [4, 5], "ops": ["+"]}, {}, [], boss(catalog, "halving_boss"))
-	eq([h["chips"], h["mult"]], [3 + 9, 1], "halving_boss")
+	eq([h["chips"], h["mult"]], [8 + 9, 1], "halving_boss")   # (5 + 10) / 2 rounded up; (1 + 1) / 2
 	eq(s.score_line({"tiles": [8, 2, 2], "ops": ["/", "/"]}, {}, [], boss(catalog, "divider"))["mult"], 2 * (3 + 3), "divider ×2 on Quotient (Parity + Quotient)")
-	eq(s.score_line({"tiles": [2, 3], "ops": ["+"]}, {}, [], boss(catalog, "divider"))["mult"], 0.5, "divider ×0.5 with +")
+	eq(s.score_line({"tiles": [2, 3], "ops": ["+"]}, {}, [], boss(catalog, "divider"))["mult"], 1.0, "divider ×0.5 with +")
 	var rep = boss(catalog, "repeater_boss")
 	eq([s.score_line({"tiles": [2, 3], "ops": ["+"]}, {}, [], rep, null, {"entered": 2, "round_patterns": ["scatter"]})["mult"],
-		s.score_line({"tiles": [2, 3], "ops": ["+"]}, {}, [], rep, null, {"entered": 2, "round_patterns": ["parity"]})["mult"]], [0.5, 1], "repeater_boss halves a repeated Pattern")
+		s.score_line({"tiles": [2, 3], "ops": ["+"]}, {}, [], rep, null, {"entered": 2, "round_patterns": ["parity"]})["mult"]], [1.0, 2], "repeater_boss halves a repeated Pattern")
 	eq(boss(catalog, "toll").on_play(ctx.call([1, 2, 3], ["+", "+"]))["dollars"], -3, "toll $1 per written digit")
 	eq(boss(catalog, "eraser").on_play({})["rewrite_random"], 2, "eraser")
 	eq(boss(catalog, "reducer").on_play({})["level_down"], true, "reducer")
@@ -3499,7 +3499,7 @@ func test_bosses_and_bags(catalog: Dictionary) -> void:
 	# Addition: All + (15×2) + Run (30×3) on 1,2,3; +2 Mult for two + signs
 	eq(s.score_line({"tiles": [1, 2, 3], "ops": ["+", "+"]}, {}, [], null, bags["addition"])["mult"], 5 + 2, "addition: +1 Mult per +")
 	var eqm: Dictionary = s.score_line({"tiles": [8, 9], "ops": ["+"]}, {}, [], null, bags["equilibrium"])
-	eq([eqm["chips"], eqm["mult"]], [11, 11], "equilibrium: Chips and Mult become their mean (22, 1 → 11)")
+	eq([eqm["chips"], eqm["mult"]], [17, 17], "equilibrium: Chips and Mult become their mean (32, 2 → 17)")
 	eq(s.score_line({"tiles": [1, 6, 9], "ops": ["+", "*"]}, {}, [], null, bags["purist"])["mult"], 2, "purist: Mixed lines unchanged")
 	eq(s.score_line({"tiles": [1, 6, 9, 4], "ops": ["+", "+", "+"]}, {}, [], null, bags["purist"])["mult"], 6.0, "purist: one operator type ×2")
 	# Every script on disk belongs to a catalog entry

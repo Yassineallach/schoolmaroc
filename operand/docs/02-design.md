@@ -124,7 +124,7 @@ When a line is submitted, its tiles stay on the grid. Any crossing line now has 
 
 **Why this order.** Ranks follow how hard each Pattern is to reach on a real target with no repeated digits, measured by `tools/reach-patterns.mjs` over every digit tuple and operator sequence for real generated targets. Evens or Odds and Run are reachable on most lines; Step gets harder as lines grow; Primes has only four digits, so no 5-cell line can be all prime; Ratio is the rarest (1-2-4-8 is the only 4-cell one, and no 5-cell line exists).
 
-**Forms** (operators, never overlapping): Simple (a 2-cell line, one operator), Mixed (two or more operator types), and the four pure Forms for 3+ cells: All Plus, All Times, All Minus, All Divide. Mixed lines are the easy default (over 90% of targets can be reached with some mix), so Mixed adds little. Pure Forms are rare and pay more, in order of rarity: All Plus (about half of 3- and 4-cell targets), All Times, All Minus, All Divide (2–12%).
+**Forms** (operators, never overlapping): Simple (plus and minus only, both used), Mixed (any other mix of operator types), and the four pure Forms for 3+ cells: All Plus, All Times, All Minus, All Divide. Mixed lines are the easy default (over 90% of targets can be reached with some mix), so Mixed adds little. Pure Forms are rare and pay more, in order of rarity: All Plus (about half of 3- and 4-cell targets), All Times, All Minus, All Divide (2–12%).
 
 **Resolving overlaps.** One line can satisfy several Patterns. 3 + 5 + 7 is all odd, a Step of 2 and all prime. The rules:
 
@@ -178,11 +178,11 @@ Additive effects (+Chips, +Mult) and multiplicative effects (×Mult) apply in th
 | Tile 3: +3 chips, Fibonacci +5 | 38 | 9 |
 | Tile 4: +4 chips | 42 | 9 |
 | Tile 5: +5 chips, Fibonacci +5 | 47 | 14 |
-| Successor (Run): +12 | 47 | 26 |
-| Factor: one ×, +3 | 47 | 29 |
-| **Score** | | **1,363** |
+| Successor (Run): +20 | 47 | 34 |
+| Factor: one ×, +5 | 47 | 39 |
+| **Score** | | **1,833** |
 
-The same tiles as `3 + 4 + 5 = 12` would score Run + All Plus, with no Factor bonus. The same target 17 reached as `8 + 9` would be Scatter + Simple. The grid offers the target; the player decides what kind of answer to give.
+The same tiles as `3 + 4 + 5 = 12` would score Run + All Plus, with no Factor bonus. The same target 17 reached as `9 + 1 + 7` would be Evens or Odds + All Plus; as `9 + 7 − 1 + 2` on a 4-cell line it would be Scatter + Simple. The grid offers the target; the player decides what kind of answer to give.
 
 ## 9. Economy and shop
 

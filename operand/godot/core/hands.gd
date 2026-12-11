@@ -35,7 +35,7 @@ func detect_pattern(digits: Array, opts := {}) -> Dictionary:
 ## `smear` implements the Smear modifier: + and × count as one type, − and ÷ as another.
 func detect_form(ops: Array, smear := false, tolerance := false) -> String:
 	if ops.size() == 1:
-		return "simple"
+		return "simple"       # 2-cell lines: only in tests and hand-made grids
 	var types := {}
 	for op in ops:
 		var t: String = op
@@ -47,6 +47,8 @@ func detect_form(ops: Array, smear := false, tolerance := false) -> String:
 		for t in types:
 			if types[t] > 1:
 				return {"+": "sum", "-": "difference", "*": "product", "/": "quotient"}[t]
+	if types.size() == 2 and types.has("+") and types.has("-"):
+		return "simple"
 	if types.size() > 1:
 		return "mixed"
 	return {"+": "sum", "-": "difference", "*": "product", "/": "quotient"}[types.keys()[0]]

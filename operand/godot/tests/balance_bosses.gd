@@ -18,9 +18,9 @@ func _play(catalog: Dictionary, seed: String, boss_id: String, off: bool) -> Arr
 	for id in ["unit", "factor", "identity"]:
 		x.modifiers.append(Registry.make("modifiers", x.entry("modifiers", id)))
 	x.money = 20
-	x.start_blind()
 	if off:
-		x.boss_off = true
+		x.boss = null     # no Boss rule at all, set-up included (bans, Plays, Rewrites, digits)
+	x.start_blind()
 	x.requirement = 1 << 40
 	var guard := 0
 	while x.phase == "round" and x.plays_left > 0 and not x.open_lines().is_empty() and guard < 40:

@@ -14,8 +14,8 @@ const patternRows = [
   ['scatter', 'Scatter', 'No Pattern applies.', 2, 5, 1, 10, 1, 'Sedna', 'High Card / Pluto'],
   ['parity', 'Evens or Odds', 'Three or more cells, all even or all odd (2-8-4, 9-1-5).', 3, 20, 2, 15, 1, 'Hygiea', 'Flush / Jupiter'],
   ['sequence', 'Run', 'Three or more cells holding consecutive values, in any order (3-5-4).', 3, 30, 3, 20, 2, 'Haumea', 'Straight / Saturn'],
-  ['progression', 'Step', 'Three or more cells in cell order with the same gap of 2 or more (1-3-5, 9-6-3).', 3, 40, 4, 25, 2, 'Orcus', 'none (new)'],
-  ['prime_set', 'Primes', 'Three or more cells, every one prime (2, 3, 5, 7).', 3, 50, 5, 30, 3, 'Makemake', 'none (new)'],
+  ['prime_set', 'Primes', 'Three or more cells, every one prime (2, 3, 5, 7).', 3, 40, 4, 25, 2, 'Makemake', 'none (new)'],
+  ['progression', 'Step', 'Three or more cells in cell order with the same gap of 2 or more (1-3-5, 9-6-3).', 3, 50, 5, 30, 3, 'Orcus', 'none (new)'],
   ['geometric', 'Ratio', 'Three or more cells in cell order, each the last one times the same number (1-2-4, 9-3-1).', 3, 70, 7, 35, 3, 'Eris', 'Straight Flush / Neptune (top hand)'],
 ];
 
@@ -23,7 +23,7 @@ const formRows = [
   // id, name, rule, chips, mult, +chips/lvl, +mult/lvl, moon, reference
   // The game picks the operators that score best, so mixing types is easy; one type all the way
   // along the line is the hard, valuable choice.
-  ['simple', 'Simple', 'A 2-cell line (one operator).', 0, 0, 5, 1, 'Phobos', 'none (new)'],
+  ['simple', 'Simple', 'Plus and minus only, both used (no × or ÷).', 10, 1, 10, 1, 'Phobos', 'none (new)'],
   ['mixed', 'Mixed', 'Two or more operator types in the line.', 5, 1, 10, 1, 'Titan', 'none (new)'],
   ['sum', 'All Plus', '3+ cells, every operator is plus (+).', 15, 2, 15, 1, 'Io', 'Flush / Jupiter (operator uniformity)'],
   ['product', 'All Times', '3+ cells, every operator is times (×).', 30, 3, 20, 2, 'Ganymede', 'none (new; extends Flush)'],

@@ -37,27 +37,27 @@
    "secret": false
   },
   {
-   "id": "progression",
-   "name": "Step",
-   "rule": "Three or more cells in cell order with the same gap of 2 or more (1-3-5, 9-6-3).",
+   "id": "prime_set",
+   "name": "Primes",
+   "rule": "Three or more cells, every one prime (2, 3, 5, 7).",
    "min_len": 3,
    "chips": 40,
    "mult": 4,
    "lvl_chips": 25,
    "lvl_mult": 2,
-   "celestial": "Orcus",
+   "celestial": "Makemake",
    "secret": false
   },
   {
-   "id": "prime_set",
-   "name": "Primes",
-   "rule": "Three or more cells, every one prime (2, 3, 5, 7).",
+   "id": "progression",
+   "name": "Step",
+   "rule": "Three or more cells in cell order with the same gap of 2 or more (1-3-5, 9-6-3).",
    "min_len": 3,
    "chips": 50,
    "mult": 5,
    "lvl_chips": 30,
    "lvl_mult": 3,
-   "celestial": "Makemake",
+   "celestial": "Orcus",
    "secret": false
   },
   {
@@ -77,10 +77,10 @@
   {
    "id": "simple",
    "name": "Simple",
-   "rule": "A 2-cell line (one operator).",
-   "chips": 0,
-   "mult": 0,
-   "lvl_chips": 5,
+   "rule": "Plus and minus only, both used (no × or ÷).",
+   "chips": 10,
+   "mult": 1,
+   "lvl_chips": 10,
    "lvl_mult": 1,
    "celestial": "Phobos"
   },
@@ -158,18 +158,18 @@
    "effect": "Level up Run: +20 Chips, +2 Mult."
   },
   {
-   "id": "planet_progression",
-   "name": "Orcus",
-   "kind": "Planet",
-   "levels": "Step",
-   "effect": "Level up Step: +25 Chips, +2 Mult."
-  },
-  {
    "id": "planet_prime_set",
    "name": "Makemake",
    "kind": "Planet",
    "levels": "Primes",
-   "effect": "Level up Primes: +30 Chips, +3 Mult."
+   "effect": "Level up Primes: +25 Chips, +2 Mult."
+  },
+  {
+   "id": "planet_progression",
+   "name": "Orcus",
+   "kind": "Planet",
+   "levels": "Step",
+   "effect": "Level up Step: +30 Chips, +3 Mult."
   },
   {
    "id": "planet_geometric",
@@ -183,7 +183,7 @@
    "name": "Phobos",
    "kind": "Moon",
    "levels": "Simple",
-   "effect": "Level up Simple: +5 Chips, +1 Mult."
+   "effect": "Level up Simple: +10 Chips, +1 Mult."
   },
   {
    "id": "moon_mixed",
@@ -232,14 +232,14 @@
   {
    "id": "factor",
    "name": "Factor",
-   "effect": "+3 Mult for each × in the played line.",
+   "effect": "+5 Mult for each × in the played line.",
    "rarity": "common",
    "cost": 5
   },
   {
    "id": "summand",
    "name": "Summand",
-   "effect": "+3 Mult for each + in the played line.",
+   "effect": "+5 Mult for each + in the played line.",
    "rarity": "common",
    "cost": 5
   },
@@ -267,7 +267,7 @@
   {
    "id": "triplet",
    "name": "Runner",
-   "effect": "+12 Mult if the line contains a Run.",
+   "effect": "+16 Mult if the line contains a Run.",
    "rarity": "common",
    "cost": 4
   },
@@ -281,7 +281,7 @@
   {
    "id": "successor",
    "name": "Successor",
-   "effect": "+12 Mult if the line is a Sequence.",
+   "effect": "+20 Mult if the line scores as a Run.",
    "rarity": "common",
    "cost": 4
   },
@@ -624,7 +624,7 @@
   {
    "id": "gilt_edge",
    "name": "Gilt Edge",
-   "effect": "Scored Gilded cells give $4.",
+   "effect": "Scored Gilded cells give $6.",
    "rarity": "common",
    "cost": 5
   },
@@ -988,7 +988,7 @@
   {
    "id": "plus_stone",
    "name": "Plus Stone",
-   "effect": "For each + in the line, 1 in 2 chance of ×1.75 Mult.",
+   "effect": "For each + in the line, 1 in 2 chance of ×2.5 Mult.",
    "rarity": "uncommon",
    "cost": 7
   },
@@ -1114,7 +1114,7 @@
   {
    "id": "nine_held",
    "name": "Nine Pending",
-   "effect": "Each pending 9 gives ×1.5 Mult.",
+   "effect": "Each pending 9 gives ×2 Mult.",
    "rarity": "rare",
    "cost": 8
   },
@@ -1310,21 +1310,21 @@
   {
    "id": "prime_hunter",
    "name": "Prime Hunter",
-   "effect": "×1.5 Mult if every cell is prime.",
+   "effect": "×2.5 Mult if every cell is prime.",
    "rarity": "uncommon",
    "cost": 6
   },
   {
    "id": "cross_product",
    "name": "Cross Product",
-   "effect": "×1.25 Mult per junction cell in the line.",
+   "effect": "×2 Mult per junction cell in the line.",
    "rarity": "rare",
    "cost": 8
   },
   {
    "id": "exact_change",
    "name": "Exact Change",
-   "effect": "Earn $1 per junction cell in the line.",
+   "effect": "Earn $2 per junction cell in the line.",
    "rarity": "common",
    "cost": 4
   },
