@@ -6,7 +6,7 @@ extends SceneTree
 const SEEDS := 4
 
 
-func _play(catalog: Dictionary, seed: String, boss_id: String, off: bool) -> int:
+func _play(catalog: Dictionary, seed: String, boss_id: String, off: bool) -> Array:
 	var Run = load("res://core/run.gd")
 	var SB = load("res://tests/smart_bot.gd")
 	var Registry = load("res://content/registry.gd")
@@ -17,6 +17,7 @@ func _play(catalog: Dictionary, seed: String, boss_id: String, off: bool) -> int
 	x.blind = 2
 	for id in ["unit", "factor", "identity"]:
 		x.modifiers.append(Registry.make("modifiers", x.entry("modifiers", id)))
+	x.money = 20
 	x.start_blind()
 	if off:
 		x.boss_off = true
@@ -31,7 +32,7 @@ func _play(catalog: Dictionary, seed: String, boss_id: String, off: bool) -> int
 				break
 		if x.active_boss() and x.active_boss().id == "sacrifice" and x.modifiers.size() == 3 and not off:
 			x.sell_modifier(2)     # what a player does against The Sacrifice
-	return x.score
+	return [x.score, x.money]
 
 
 func _init() -> void:
@@ -40,10 +41,16 @@ func _init() -> void:
 	for b in catalog["bosses"]:
 		var w := 0
 		var o := 0
+		var lost := 0
 		for k in SEEDS:
-			w += _play(catalog, "BB%d" % k, b["id"], false)
-			o += _play(catalog, "BB%d" % k, b["id"], true)
-		out[b["id"]] = {"keep": snappedf(float(w) / maxf(1.0, float(o)), 0.001), "difficulty": int(b.get("difficulty", 1))}
+			var on: Array = _play(catalog, "BB%d" % k, b["id"], false)
+			var of: Array = _play(catalog, "BB%d" % k, b["id"], true)
+			w += on[0]
+			o += of[0]
+			lost += of[1] - on[1]
+		var keep: float = float(w) / maxf(1.0, float(o))
+		var req: float = float(b.get("mult", 2)) / 2.0      # requirement compared with a usual Boss (×2)
+		out[b["id"]] = {"keep": snappedf(keep, 0.001), "req": req, "dollars_lost": snappedf(float(lost) / SEEDS, 0.01), "effective": snappedf(req / maxf(keep, 0.01) + 0.02 * float(lost) / SEEDS, 0.01), "difficulty": int(b.get("difficulty", 1))}
 		print("BOSS %s %s" % [b["id"], out[b["id"]]])
 	var f := FileAccess.open("user://balance_bosses.json", FileAccess.WRITE)
 	f.store_string(JSON.stringify(out, " "))

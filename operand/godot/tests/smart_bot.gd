@@ -56,7 +56,13 @@ static func _best_play(run) -> bool:
 	var g = run.grid
 	var best := {"score": -1}
 	var saved: Dictionary = run.entries.duplicate()
+	var pin: Vector2i = run.pinned_cell()
 	for li in run.open_lines():
+		if pin != Vector2i(-1, -1) and not g.lines[li]["cells"].has(pin):
+			continue          # The Fixed Point: only lines through the pinned cell can be played
+		if run.target_hidden(li) and not (run.active_boss() and run.active_boss().id == "fog"):
+			continue          # a player cannot aim at a target hidden until the line is full
+			                  # (The Fog only needs one digit written to show it)
 		var cells: Array = g.lines[li]["cells"]
 		for fill in _fills(run, li):
 			run.entries = saved.duplicate()
