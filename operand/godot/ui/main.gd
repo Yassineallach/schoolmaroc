@@ -87,7 +87,8 @@ var pack_nodes: Array = []       # Pack tokens in the shop
 ## A Tool waiting for its targets: {"index": slot, "id": tool id, "picked": [cells or lines]}.
 var targeting := {}
 var theorem_node: Control = null # the Ante's Theorem in the shop
-var theorem_nodes: Array = []     # the Theorems on offer (a Theorem Lemma adds a second)
+var theorem_nodes: Array = []
+var _rigor_choice := 1             # Rigor picked in run setup     # the Theorems on offer (a Theorem Lemma adds a second)
 var lemma_nodes: Array = []       # held Lemmas in the top row
 var offer_nodes := {}             # Challenge (0, 1) → its Lemma token on the Challenge choice
 var hand_title: Label
@@ -857,6 +858,60 @@ func _seed_row() -> Control:
 	return h
 
 
+## Rigor (difficulty): ‹ level › with its name and what it adds; higher levels unlock by winning.
+func _rigor_row() -> Control:
+	var top: int = Game.rigor_unlocked()
+	_rigor_choice = clampi(_rigor_choice, 1, top)
+	var h := K.hbox(10)
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	var prev := K.button("‹", K.PANEL_INNER, 26, Vector2(52, 52))
+	prev.disabled = _rigor_choice <= 1
+	prev.pressed.connect(func():
+		_rigor_choice -= 1
+		_open_run_setup())
+	h.add_child(prev)
+	var e: Dictionary = Game.catalog["rigor"][_rigor_choice - 1]
+	var tv := K.vbox(0)
+	tv.custom_minimum_size = Vector2(620, 0)
+	var name := K.label("Rigor %d · %s" % [_rigor_choice, e["name"]], 24, K.PURPLE.lightened(0.35))
+	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tv.add_child(name)
+	var rule := _fitting(K.label("Base rules" if _rigor_choice == 1 else e["effect"] + (" (and every rule below)" if _rigor_choice > 2 else ""), 18, K.GREY), 620)
+	rule.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tv.add_child(rule)
+	h.add_child(tv)
+	var nxt := K.button("›", K.PANEL_INNER, 26, Vector2(52, 52))
+	nxt.disabled = _rigor_choice >= top
+	nxt.tooltip_text = "" if _rigor_choice < top else ("win at Rigor %d to unlock the next" % top if top < Run.MAX_RIGOR else "")
+	nxt.pressed.connect(func():
+		_rigor_choice += 1
+		_open_run_setup())
+	h.add_child(nxt)
+	return h
+
+
+## Small corner badges for Rigor stickers on a Relic token: C (Constant), T and the rounds left
+## (Transient), L (Leased).
+func _sticker_badges(tok: Control, info: Dictionary) -> void:
+	var tags := []
+	if info.get("constant", false) or info.get("sticker", "") == "constant":
+		tags.append(["C", K.PURPLE])
+	if info.has("transient"):
+		tags.append(["T%d" % int(info["transient"]) if not info.get("disabled", false) else "OFF", K.ORANGE])
+	elif info.get("sticker", "") == "transient":
+		tags.append(["T5", K.ORANGE])
+	if info.get("leased", false):
+		tags.append(["L", K.RED])
+	var x := 2.0
+	for tg in tags:
+		var bx := K.box(K.label(tg[0], 17, K.WHITE), tg[1], 1, 5)
+		bx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bx.position = Vector2(x, 0)
+		bx.set_meta("layout_ignore", true)
+		tok.add_child(bx)
+		x += 32.0
+
+
 ## A small button that copies the run's seed, to share or replay it.
 func _copy_seed_button() -> Button:
 	var b := K.button("Copy seed", K.BLUE, 18, Vector2(130, 40))
@@ -910,12 +965,13 @@ func _open_run_setup() -> void:
 			_open_run_setup())
 		row.add_child(nxt)
 		v.add_child(row)
+		v.add_child(_rigor_row())
 		v.add_child(_seed_row())
 		var play := K.button("PLAY", K.BLUE, 34, Vector2(0, 72))
 		play.pressed.connect(func():
 			_close_overlay(false)
 			_wipe(func():
-				Game.new_run(b["id"], Game.normalize_seed(_seed_text))
+				Game.new_run(b["id"], Game.normalize_seed(_seed_text), _rigor_choice)
 				_reset_round_ui()
 				_last_phase = ""
 				refresh()))
@@ -1265,8 +1321,9 @@ func _top_row() -> Control:
 			c.title = "?"                  # The Permutation: shuffled and face down
 			c.glyph = "?"
 			c.accent = K.GREY
-		if i == off_relic:
-			c.modulate = Color(0.45, 0.45, 0.5, 0.8)   # The Null Function switched it off
+		if i == off_relic or m.state.get("disabled", false):
+			c.modulate = Color(0.45, 0.45, 0.5, 0.8)   # switched off (Null Function, Transient ran out)
+		_sticker_badges(c, m.state)
 		if m.state.get("finish", "") != "":
 			c.material = _finish_material(m.state["finish"], TOKEN, float(i * 5))
 			c.material.set_shader_parameter("origin", TOKEN / 2.0)
@@ -1481,6 +1538,10 @@ func _show_card_tip() -> void:
 				name = "?"
 				effect = "Face down: The Permutation shuffled your Relics. They show again when the Challenge ends."
 				badge = "Hidden"
+			if m.state.has("transient"):
+				badge = ("Switched off · " if m.state.get("disabled", false) else "Transient %d · " % int(m.state["transient"])) + badge
+			if m.state.get("leased", false):
+				badge = "Leased −$3/round · " + badge
 			if Run.is_constant(m):
 				badge = "Constant · " + badge   # cannot be sold or destroyed
 				badge_col = K.PURPLE
@@ -1530,6 +1591,10 @@ func _show_card_tip() -> void:
 			badge_col = bd[1]
 			if it.get("finish", "") != "":
 				badge = str(it["finish"]).capitalize() + " · " + badge
+			if it.get("sticker", "") != "":
+				badge = {"constant": "Constant", "transient": "Transient (5 rounds)"}[it["sticker"]] + " · " + badge
+			if it.get("leased", false):
+				badge = "Leased −$3/round · " + badge
 			# Buying is the gold Buy button under the item (and Buy & Use beside an Upgrade).
 		"lemma", "offer":
 			var l: Dictionary
@@ -2697,6 +2762,7 @@ func _shop_item(i: int, entering: bool) -> Control:
 		if it.get("finish", "") != "":
 			c.material = _finish_material(it["finish"], size, float(i * 7))
 			c.material.set_shader_parameter("origin", size / 2.0)
+		_sticker_badges(c, it)
 	elif it["kind"] == "cell":
 		c = _special_cell(it["cell"], 112)   # Tile Market
 	else:
@@ -3318,7 +3384,7 @@ func _open_run_info() -> void:
 		_open_run_info())
 	var sh := K.hbox(10)
 	sh.alignment = BoxContainer.ALIGNMENT_CENTER
-	sh.add_child(K.label("Seed %s" % run.seed_text, 20, K.GREY))
+	sh.add_child(K.label("Seed %s · Rigor %d" % [run.seed_text, run.rigor], 20, K.GREY))
 	sh.add_child(_copy_seed_button())
 	v.add_child(sh)
 	if not run.theorems.is_empty():

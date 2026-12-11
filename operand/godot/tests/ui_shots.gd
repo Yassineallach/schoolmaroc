@@ -485,6 +485,31 @@ func _anomaly_screens() -> void:
 		ui.refresh()
 		await get_tree().create_timer(0.6).timeout
 		await _shot("25_boss_" + bid)
+	# Rigor stickers: Constant, Transient (and one switched off), Leased; in the shop and owned
+	Game.profile["rigor_unlocked"] = 8
+	ui._rigor_choice = 8
+	ui._setup_tab = 0
+	ui._open_run_setup()
+	await _shot("26_run_setup_rigor8")
+	ui._close_overlay(false)
+	Game.new_run("draft", "STICKERS", 8)
+	var sr = Game.run
+	for id in ["unit", "factor", "identity", "order"]:
+		sr.modifiers.append(Reg.make("modifiers", sr.entry("modifiers", id)))
+	sr.modifiers[0].state["constant"] = true
+	sr.modifiers[1].state["transient"] = 3
+	sr.modifiers[2].state["transient"] = 0
+	sr.modifiers[2].state["disabled"] = true
+	sr.modifiers[3].state["leased"] = true
+	sr.phase = "shop"
+	sr.money = 30
+	sr.shop["items"] = [{"kind": "modifier", "id": "successor", "base_cost": 4, "cost": 1, "sold": false, "sticker": "transient", "leased": true},
+		{"kind": "modifier", "id": "leading_digit", "base_cost": 5, "cost": 5, "sold": false, "sticker": "constant"}]
+	ui.refresh()
+	await get_tree().create_timer(0.8).timeout
+	ui._toggle_card("shop:0")
+	await _shot("26a_stickers")
+	ui._toggle_card("shop:0")
 
 
 ## Save a run mid-round, go back to the menu, and continue it through the real buttons.

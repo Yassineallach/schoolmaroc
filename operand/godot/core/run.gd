@@ -30,6 +30,10 @@ const RARITY_WEIGHT := {"common": 70, "uncommon": 25, "rare": 5}
 ## Finish surcharges and the chance a shop Relic has one (the reference's edition odds:
 ## Negative 0.3%, Polychrome 0.3%, Holographic 1.4%, Foil 2%).
 const FINISH_COST := {"etched": 2, "prismatic": 3, "fractal": 5, "inverse": 5}
+const MAX_RIGOR := 8
+## Relics that use themselves up or work by being sold: never Constant or Transient.
+const NO_STICKER := ["decay", "depreciation", "shrinking_bound", "fizz", "diminishing_returns", "half_life",
+	"isotope", "invariant", "counterexample", "doubling", "approximation"]
 const SHOP_WEIGHT := {"modifier": 20, "celestial": 4, "tool": 4, "anomaly": 2, "cell": 4}
 
 var catalog: Dictionary
@@ -101,6 +105,7 @@ var last_consumable := {}       # the last Tool or Upgrade used (for Recall): {"
 var lemmas: Array = []          # held Lemmas: [{"id", "pattern"?}], oldest first
 var blind_lemmas: Array = []    # this Ante's Lemmas for skipping the Minor and the Major Challenge
 var cell_specials: Array = []  # special cells collected from Cell Packs: put on every new grid
+var rigor := 1                  # difficulty level 1–8 (the reference's Stakes), cumulative
 var next_line := {}             # one-shot rules for the next line submitted (Parenthesis, Rounding)
 var skipped: Array = []         # Challenges (0 Minor, 1 Major) skipped this Ante
 var lemma_events: Array = []    # what Lemmas just did, for the screen to show (drained by the UI)
@@ -129,13 +134,16 @@ const CELL_MARKS := ["gold_m", "echo_m", "orbit_m", "insight_m"]
 const PACK_SIZE_WEIGHT := {"normal": 8, "jumbo": 4, "mega": 1}
 
 
-static func new_run(cat: Dictionary, seed: String, bag_key := "draft"):
+static func new_run(cat: Dictionary, seed: String, bag_key := "draft", rigor_level := 1):
 	var r = load("res://core/run.gd").new()
 	r.catalog = cat
 	r.seed_text = seed
 	r.rng = Rng.new(seed)
 	r.scoring = Scoring.new(cat)
 	r.bag_id = bag_key
+	r.rigor = clampi(rigor_level, 1, MAX_RIGOR)
+	if r.rigor >= 5:
+		r.params["rewrites"] = maxi(0, r.params["rewrites"] - 1)   # Rigor: −1 Rewrite per round
 	r.bag = Registry.make("bags", r.entry("bags", bag_key))
 	r.bag.on_run_start(r)
 	r.choose_boss()
@@ -169,7 +177,7 @@ func skip_blind() -> Dictionary:
 	skipped.append(blind)
 	blind += 1
 	roll_chaos()
-	for m in modifiers:
+	for m in active_relics():
 		m.on_skip({"run": self})
 	var events: Array = Lemmas.add(self, l)
 	events += Lemmas.fire(self, "select")
@@ -247,7 +255,7 @@ func relic_room() -> bool:
 ## Relic slots after Relics that change them (Draft Paper −1).
 func mod_slots() -> int:
 	var n: int = params["mod_slots"]
-	for m in modifiers:
+	for m in active_relics():
 		n += m.slot_delta()
 	return n
 
@@ -322,7 +330,12 @@ func cons_room() -> bool:
 
 
 func has_relic(id: String) -> bool:
-	return modifiers.any(func(m): return m.id == id)
+	return active_relics().any(func(m): return m.id == id)
+
+
+## Relics that act: all but Transient ones whose time is up (they stay, switched off).
+func active_relics() -> Array:
+	return modifiers.filter(func(m): return not m.state.get("disabled", false))
 
 
 ## Digits taken off the grid by an item ("item") or written but left unsubmitted when the next
@@ -331,7 +344,7 @@ func note_erased(digits: Array, by: String) -> void:
 	if digits.is_empty():
 		return
 	stats["erased"] = stats.get("erased", 0) + digits.size()
-	for m in modifiers:
+	for m in active_relics():
 		m.on_digits_erased({"run": self, "digits": digits, "by": by})
 
 
@@ -350,12 +363,18 @@ func blind_kind() -> String:
 
 func requirement_for(a: int, b: int) -> int:
 	var base: float = REQUIREMENTS[a - 1] if a <= WIN_ANTE else REQUIREMENTS[-1] * pow(1.6, a - WIN_ANTE)
+	# Axiom (Rigor 3) and Formalism (6): requirements grow faster with each Ante (about ×2 and
+	# ×3 by Ante 8).
+	if rigor >= 6:
+		base *= 1.0 + 0.28 * (a - 1)
+	elif rigor >= 3:
+		base *= 1.0 + 0.14 * (a - 1)
 	var m: float = BLIND_MULT[b] if b < 2 else float(entry("bosses", boss_id).get("mult", 2))
 	return int(round(base * m * params["req_mult"]))
 
 
 func reward_for(b: int) -> int:
-	if trial_rule("no_reward", []).has(b):
+	if trial_rule("no_reward", []).has(b) or (rigor >= 2 and b == 0):
 		return 0
 	if b == 2 and entry("bosses", boss_id).get("showdown", false):
 		return SHOWDOWN_REWARD
@@ -403,7 +422,7 @@ func start_blind() -> Dictionary:
 	if rule_boss:
 		rule_boss.modify_rules(rules)
 	bag.on_blind_start({"run": self, "rules": rules})
-	for m in modifiers:
+	for m in active_relics():
 		m.modify_rules(rules)       # Relics that change Plays and Rewrites per round
 	if rules.get("no_rewrites", false):
 		rules["rewrites"] = 0       # Trade-Off: after every other change
@@ -412,7 +431,7 @@ func start_blind() -> Dictionary:
 	if grid == null or grid_ante != ante:
 		grid = Grid.generate(rng, ante, rules["digits"], rules["banned_ops"])
 		grid_ante = ante
-		var extra: int = params.get("extra_specials", 0) + modifiers.filter(func(m): return m.id == "capacity").size()
+		var extra: int = params.get("extra_specials", 0) + active_relics().filter(func(m): return m.id == "capacity").size()
 		if extra > 0:
 			grid.add_specials(rng, extra)   # Working / Extended Memory, Capacity
 		_trial_new_grid()
@@ -447,7 +466,7 @@ func start_blind() -> Dictionary:
 	phase = "round"
 	if active_boss():
 		active_boss().on_blind_start({"run": self})   # Bosses that set something up (Veil, Pin …)
-	for m in modifiers:
+	for m in active_relics():
 		m.on_blind_start({"run": self})
 	var ev: Array = Lemmas.fire(self, "round_start")
 	lemma_events += ev
@@ -580,10 +599,10 @@ func best_ops(li: int) -> Dictionary:
 ## Relics that take part in scoring: all of them, except one The Null Function has switched off.
 func scoring_relics() -> Array:
 	var off: int = int(boss_state.get("off_relic", -1)) if active_boss() and active_boss().id == "null_function" else -1
-	if off < 0 or off >= modifiers.size():
-		return modifiers
-	var out: Array = modifiers.duplicate()
-	out.remove_at(off)
+	var out := []
+	for i in modifiers.size():
+		if i != off and not modifiers[i].state.get("disabled", false):
+			out.append(modifiers[i])
 	return out
 
 
@@ -707,7 +726,7 @@ func near_mult(off: int) -> float:
 
 ## Loaded Die doubles every listed chance (stacking).
 func prob_mult() -> float:
-	return pow(2.0, modifiers.filter(func(m): return m.id == "loaded_die").size())
+	return pow(2.0, active_relics().filter(func(m): return m.id == "loaded_die").size())
 
 
 ## Money can go into debt down to −$20 with Negative Balance.
@@ -725,7 +744,7 @@ func dupes_allowed() -> bool:
 func note_special_added(n: int) -> void:
 	if n <= 0:
 		return
-	for m in modifiers:
+	for m in active_relics():
 		m.on_special_added({"run": self, "n": n})
 
 
@@ -841,12 +860,12 @@ func submit(li: int) -> Dictionary:
 	money += s["dollars"]
 	var first_line: bool = round_patterns.size() == 1
 	stats["last_pattern"] = s["pattern"]
-	for m in modifiers.duplicate():
+	for m in active_relics():
 		m.on_line_played({"run": self, "line": li, "result": s, "entered": placed.size(), "first": first_line, "written": placed.values().map(func(t): return int(t["value"])),
 			"cells": grid.lines[li]["cells"], "money_before": money - s["dollars"]})
 	if open_lines().is_empty():
 		stats["grids_completed"] = stats.get("grids_completed", 0) + 1
-		for m in modifiers:
+		for m in active_relics():
 			m.on_grid_complete({"run": self})
 	out["destroyed"] = _sweep_destroyed()
 	if active_boss():
@@ -925,14 +944,14 @@ func _shatter_crystal(li: int, out: Dictionary) -> void:
 	if not shattered.is_empty():
 		out["shattered"] = shattered
 		stats["shattered"] = stats.get("shattered", 0) + shattered.size()
-		for m in modifiers:
+		for m in active_relics():
 			m.on_shattered({"run": self, "n": shattered.size()})
 
 
 func _boss_after_play(e: Dictionary, pattern: String, out: Dictionary) -> void:
 	if not e.is_empty():
 		# Exploit: $8 each time the Boss ability does something.
-		var n: int = modifiers.filter(func(m): return m.id == "exploit").size()
+		var n: int = active_relics().filter(func(m): return m.id == "exploit").size()
 		if n > 0:
 			money += 8 * n
 			out["exploit"] = 8 * n
@@ -997,7 +1016,7 @@ func rewrite(li: int) -> Dictionary:
 		if entries.has(c):
 			written.append(entries[c])
 	var paid := 0
-	for m in modifiers:
+	for m in active_relics():
 		paid += int(m.on_rewrite({"run": self, "line": li, "written": written, "first": rewrites_this_round == 1,
 			"cells": grid.lines[li]["cells"], "target": grid.lines[li]["target"]}).get("dollars", 0))
 	money += paid
@@ -1030,7 +1049,7 @@ func _check_round_end() -> void:
 		_compute_cash_out()
 	elif plays_left <= 0 or open_lines().is_empty() or (rewrites_left <= 0 and not _any_line_playable()):
 		# Approximation: 25% of the requirement is enough, once; the Relic is used up.
-		for m in modifiers:
+		for m in active_relics():
 			if m.id == "approximation" and score * 4 >= requirement:
 				modifiers.erase(m)
 				stats["saved_by"] = "approximation"
@@ -1120,7 +1139,17 @@ func _compute_cash_out() -> void:
 	if not rules["no_interest"] and money >= 5:
 		var interest: int = rules["interest_per"] * min(money / 5, rules["interest_cap"] / 5)
 		rows.append({"label": "Interest", "dollars": interest})
+	var rent := 0
 	for m in modifiers:
+		if m.state.get("leased", false):
+			rent += 3
+		if m.state.has("transient") and not m.state.get("disabled", false):
+			m.state["transient"] = int(m.state["transient"]) - 1
+			if int(m.state["transient"]) <= 0:
+				m.state["disabled"] = true    # Transient: switched off for good
+	if rent > 0:
+		rows.append({"label": "Leased Relics", "dollars": -rent})
+	for m in active_relics():
 		var d: int = m.on_round_end({"run": self}).get("dollars", 0)
 		if d != 0:
 			rows.append({"label": m.data.get("name", m.id), "dollars": d})
@@ -1142,7 +1171,7 @@ func cash_out() -> Dictionary:
 	phase = "shop"
 	shop["rerolls"] = 0
 	shop["free_rerolls_base"] = false
-	shop["free_rerolls"] = modifiers.filter(func(m): return m.id == "entropy").size()
+	shop["free_rerolls"] = active_relics().filter(func(m): return m.id == "entropy").size()
 	shop["theorem2"] = {}
 	shop["reroll_cost"] = maxi(0, params["reroll_base"])
 	# Lemmas act on the shop in the reference's order: start, stock, Theorem, final pass.
@@ -1211,6 +1240,7 @@ func _roll_item() -> Dictionary:
 			it["finish"] = fin
 			it["base_cost"] += FINISH_COST[fin]
 			it["cost"] = price(it["base_cost"])
+		_roll_stickers(it)
 		return it
 	var roll2: int = rng.randi_in("shop", 1, cel_w + tool_w + ano_w + cell_w)
 	if roll2 > cel_w + tool_w + ano_w:
@@ -1232,6 +1262,22 @@ func _roll_item() -> Dictionary:
 		return {"kind": "tool", "id": rng.pick("shop", tools), "base_cost": 3, "cost": price(3), "sold": false}
 	var c: Dictionary = rng.pick("shop", catalog["celestials"])
 	return {"kind": "celestial", "id": c["id"], "base_cost": 3, "cost": price(3), "sold": false}
+
+
+## Rigor stickers on a shop Relic, as in the reference: one roll for Constant (30%, Rigor 4+)
+## or else Transient (the next 30%, Rigor 7+); a separate roll for Leased (30%, Rigor 8).
+func _roll_stickers(it: Dictionary) -> void:
+	if rigor < 4:
+		return
+	var roll: float = rng.randf_in("sticker")
+	if not NO_STICKER.has(it["id"]):
+		if roll > 0.7:
+			it["sticker"] = "constant"
+		elif rigor >= 7 and roll > 0.4:
+			it["sticker"] = "transient"
+	if rigor >= 8 and rng.randf_in("sticker") > 0.7:
+		it["leased"] = true
+		it["cost"] = 1                 # Leased: $1 to buy, then $3 every round
 
 
 func _poll_finish() -> String:
@@ -1329,6 +1375,12 @@ func buy(i: int) -> Dictionary:
 		var bought = Registry.make("modifiers", entry("modifiers", it["id"]))
 		if it.get("finish", "") != "":
 			bought.state["finish"] = it["finish"]
+		if it.get("sticker", "") == "constant":
+			bought.state["constant"] = true
+		elif it.get("sticker", "") == "transient":
+			bought.state["transient"] = 5      # rounds left before it switches off
+		if it.get("leased", false):
+			bought.state["leased"] = true
 		if trial_rule("all_constant", false):
 			bought.state["constant"] = true
 		modifiers.append(bought)
@@ -1360,7 +1412,7 @@ func sell_modifier(i: int) -> Dictionary:
 	if phase == "round":
 		boss_state["sacrificed"] = true      # The Sacrifice: cells score again
 		_best_cache = {}
-	for o in modifiers:
+	for o in active_relics():
 		o.on_item_sold({"run": self, "item": m.id})
 	return {"ok": true}
 
@@ -1388,7 +1440,7 @@ func reroll() -> Dictionary:
 		shop["reroll_cost"] = (0 if shop.get("free_rerolls_base", false) else maxi(0, params["reroll_base"])) + shop["rerolls"]
 	_fill_shop()   # items only: Packs and the Theorem stay
 	_stargaze()
-	for m in modifiers:
+	for m in active_relics():
 		m.on_reroll({"run": self})
 	return {"ok": true}
 
@@ -1644,7 +1696,7 @@ func open_pack(i: int) -> Dictionary:
 	pk["sold"] = true
 	stats["purchased"] = stats.get("purchased", 0) + 1
 	pack_open = {"id": pk["id"], "size": pk["size"], "choices": choices, "taken": [], "picks_left": spec[1]}
-	for m in modifiers:
+	for m in active_relics():
 		m.on_pack_open({"run": self})
 	return {"ok": true, "choices": choices}
 
@@ -1817,7 +1869,7 @@ func skip_pack() -> Dictionary:
 	if pack_open.is_empty():
 		return _err("no Pack open")
 	pack_open = {}
-	for m in modifiers:
+	for m in active_relics():
 		m.on_pack_skip({"run": self})
 	return {"ok": true}
 
@@ -1827,7 +1879,7 @@ func leave_shop() -> Dictionary:
 		return _err("finish the Pack first")
 	if phase != "shop":
 		return _err("not in the shop")
-	for m in modifiers:
+	for m in active_relics():
 		m.on_shop_leave({"run": self})
 	blind += 1
 	if blind > 2:
@@ -1874,7 +1926,7 @@ func to_dict() -> Dictionary:
 		"trial_id": trial_id, "trial_state": trial_state,
 		"theorems": theorems, "pack_open": pack_open, "boss_rerolls_used": boss_rerolls_used,
 		"chaos_id": chaos_id, "last_consumable": last_consumable,
-		"lemmas": lemmas, "blind_lemmas": blind_lemmas, "next_line": next_line, "boss_state": boss_state, "skipped": skipped, "cell_specials": cell_specials,
+		"lemmas": lemmas, "blind_lemmas": blind_lemmas, "next_line": next_line, "boss_state": boss_state, "rigor": rigor, "skipped": skipped, "cell_specials": cell_specials,
 	}
 	if grid:
 		var ent := []
@@ -1924,6 +1976,7 @@ static func from_dict(cat: Dictionary, d: Dictionary):
 	r.last_consumable = d.get("last_consumable", {})
 	r.lemmas = d.get("lemmas", [])
 	r.next_line = _deep_ints(d.get("next_line", {}))
+	r.rigor = int(d.get("rigor", 1))
 	r.boss_state = _deep_ints(d.get("boss_state", {}))
 	r.blind_lemmas = d.get("blind_lemmas", [])
 	r.skipped = d.get("skipped", []).map(func(x): return int(x))

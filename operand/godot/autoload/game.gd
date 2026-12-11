@@ -117,12 +117,17 @@ func _note_discoveries() -> void:
 		discover("packs", pk["id"])
 
 
-func new_run(bag_id: String, seed := "") -> void:
+func new_run(bag_id: String, seed := "", rigor := 1) -> void:
 	if seed == "":
 		seed = _random_seed()
-	run = Run.new_run(catalog, seed, bag_id)
+	run = Run.new_run(catalog, seed, bag_id, clampi(rigor, 1, rigor_unlocked()))
 	profile["runs"] += 1
 	save()
+
+
+## The highest Rigor the player may choose (wins unlock the next level).
+func rigor_unlocked() -> int:
+	return int(profile.get("rigor_unlocked", 1))
 
 
 ## A Trial: a normal run with the Trial's fixed rules applied from the start.
@@ -173,6 +178,9 @@ func finish_run() -> void:
 		profile["best_line"] = max(profile["best_line"], run.stats["best_line"])
 		if run.won:
 			profile["wins"] += 1
+			# Winning at your highest Rigor unlocks the next one.
+			if run.trial_id == "" and run.rigor >= rigor_unlocked():
+				profile["rigor_unlocked"] = mini(run.rigor + 1, Run.MAX_RIGOR)
 			if run.trial_id != "":
 				var tw: Array = profile.get("trials_won", [])
 				if not tw.has(run.trial_id):

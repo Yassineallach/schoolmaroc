@@ -42,6 +42,7 @@ func _init() -> void:
 	test_brackets_nearmiss(catalog)
 	test_variable_theorems(catalog)
 	test_bosses_2(catalog)
+	test_rigor(catalog)
 	test_kakuro(catalog)
 	test_ante_grid(catalog)
 	test_bosses_and_bags(catalog)
@@ -56,9 +57,9 @@ func _initialize() -> void:
 func _finish() -> void:
 	test_sound()
 	test_mascot()
-	if suites_done != 24:
+	if suites_done != 25:
 		failures += 1
-		printerr("FAIL: only %d of 24 suites ran to the end (script error above)" % suites_done)
+		printerr("FAIL: only %d of 25 suites ran to the end (script error above)" % suites_done)
 	print("%d checks, %d failures" % [checks, failures])
 	if failures == 0:
 		var f := FileAccess.open("res://tests/tested.json", FileAccess.WRITE)
@@ -2886,6 +2887,69 @@ func test_bosses_2(catalog: Dictionary) -> void:
 			steps += 1
 		is_true(bx.phase in ["cash_out", "lost"], "boss %s: a bot can play the Challenge to an end (%s)" % [id, bx.phase])
 	for id in ["tax", "fog", "veil", "murk", "sieve_boss", "recurrence_boss", "memory", "mask", "permutation", "sacrifice", "infinity", "null_function", "fixed_point", "inverter"]:
+		covered.append(id)
+	suites_done += 1
+
+
+## Rigor: each level's rule, stickers on shop Relics and what they do.
+func test_rigor(catalog: Dictionary) -> void:
+	var r1 = Run.new_run(catalog, "RIG", "draft", 1)
+	var r2 = Run.new_run(catalog, "RIG", "draft", 2)
+	var r3 = Run.new_run(catalog, "RIG", "draft", 3)
+	var r5 = Run.new_run(catalog, "RIG", "draft", 5)
+	var r6 = Run.new_run(catalog, "RIG", "draft", 6)
+	eq([r1.reward_for(0), r2.reward_for(0), r2.reward_for(1)], [r1.reward_for(0), 0, r1.reward_for(1)], "rigor 2 (Notation): the Minor Challenge pays no reward")
+	eq(r3.requirement_for(1, 0), r1.requirement_for(1, 0), "rigor 3 (Axiom): Ante 1 unchanged")
+	is_true(r3.requirement_for(8, 0) > int(r1.requirement_for(8, 0) * 1.9) and r6.requirement_for(8, 0) > int(r1.requirement_for(8, 0) * 2.9), "rigor 3 / 6: requirements about ×2 / ×3 by Ante 8 (%d, %d, %d)" % [r1.requirement_for(8, 0), r3.requirement_for(8, 0), r6.requirement_for(8, 0)])
+	eq(r5.params["rewrites"], r1.params["rewrites"] - 1, "rigor 5: −1 Rewrite per round")
+	var count_stickers := func(level: int) -> Dictionary:
+		var x = Run.new_run(catalog, "STICK%d" % level, "draft", level)
+		x.phase = "shop"
+		var c := {"relics": 0, "constant": 0, "transient": 0, "leased": 0}
+		for k in 2500:
+			var it: Dictionary = x._roll_item()
+			if it["kind"] != "modifier":
+				continue
+			c["relics"] += 1
+			if it.get("sticker", "") != "":
+				c[it["sticker"]] += 1
+			if it.get("leased", false):
+				c["leased"] += 1
+				if it["cost"] != 1:
+					c["bad_lease"] = true
+			if it.get("sticker", "") != "" and Run.NO_STICKER.has(it["id"]):
+				c["bad"] = true
+		return c
+	var s3: Dictionary = count_stickers.call(3)
+	eq([s3["constant"], s3["transient"], s3["leased"]], [0, 0, 0], "rigor 3: no stickers yet")
+	var s4: Dictionary = count_stickers.call(4)
+	is_true(s4["constant"] > s4["relics"] * 0.2 and s4["constant"] < s4["relics"] * 0.4 and s4["transient"] == 0, "rigor 4 (Proof): about 30%% of shop Relics are Constant (%s)" % [s4])
+	var s8: Dictionary = count_stickers.call(8)
+	is_true(s8["transient"] > s8["relics"] * 0.2 and s8["leased"] > s8["relics"] * 0.2 and not s8.has("bad") and not s8.has("bad_lease"), "rigor 7 / 8: Transient and Leased Relics appear (%s), never on self-destroying Relics" % [s8])
+	# Stickers in play
+	var x = Run.new_run(catalog, "STICKPLAY", "draft", 8)
+	x.phase = "shop"
+	x.money = 50
+	x.shop["items"] = [{"kind": "modifier", "id": "unit", "base_cost": 3, "cost": 3, "sold": false, "sticker": "transient"},
+		{"kind": "modifier", "id": "factor", "base_cost": 4, "cost": 1, "sold": false, "leased": true, "sticker": "constant"}]
+	x.buy(0)
+	x.buy(1)
+	eq([x.modifiers[0].state.get("transient", 0), x.modifiers[1].state.get("leased", false), x.modifiers[1].state.get("constant", false), x.money], [5, true, true, 46], "stickers: bought Transient (5 rounds), Leased for $1 and Constant")
+	eq(x.sell_modifier(1)["ok"], false, "sticker constant: cannot be sold")
+	x.phase = "blind_select"
+	for k in 5:
+		x.start_blind()
+		x.score = x.requirement
+		x._check_round_end()
+		var rent: Array = x.last_cash_out["rows"].filter(func(r): return r["label"] == "Leased Relics")
+		if k == 0:
+			eq(rent.map(func(r): return r["dollars"]), [-3], "sticker leased: −$3 at the end of each round")
+		x.phase = "blind_select"
+	is_true(x.modifiers[0].state.get("disabled", false) and not x.active_relics().has(x.modifiers[0]) and not x.scoring_relics().has(x.modifiers[0]), "sticker transient: switched off after 5 rounds (kept, but no longer acts)")
+	# Unlocking
+	var sv = Run.from_dict(catalog, JSON.parse_string(JSON.stringify(r6.to_dict())))
+	eq(sv.rigor, 6, "save: the Rigor level survives")
+	for id in ["r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8", "constant_s", "transient_s", "leased_s"]:
 		covered.append(id)
 	suites_done += 1
 

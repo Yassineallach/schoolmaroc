@@ -425,14 +425,14 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 
 | # | Reference | Reference effect | OPERAND | Effect | Notes | Synergies | Status |
 |---|---|---|---|---|---|---|---|
-| 1 | White Stake | Base difficulty | **Intuition** | Base rules. |  | — | designed ✓src |
-| 2 | Red Stake | Small Blind gives no reward money | **Notation** | Minor Challenges pay no reward. |  | — | designed ✓src |
-| 3 | Green Stake | Required score scales faster | **Axiom** | Requirements scale faster per Ante. |  | — | designed ✓src |
-| 4 | Black Stake | Shop Jokers can be Eternal | **Proof** | Shop Relics may be Constant (cannot be sold or destroyed). |  | — | designed ✓src |
-| 5 | Blue Stake | −1 discard | **Rigor** | −1 Rewrite per round. |  | — | designed ✓src |
-| 6 | Purple Stake | Required score scales even faster | **Formalism** | Requirements scale faster again. |  | — | designed ✓src |
-| 7 | Orange Stake | Shop Jokers can be Perishable | **Completeness** | Shop Relics may be Transient (disabled after 5 rounds). |  | — | designed ✓src |
-| 8 | Gold Stake | Shop Jokers can be Rental | **Incompleteness** | Shop Relics may be Leased ($1 to buy, −$3 per round). |  | — | designed ✓src |
+| 1 | White Stake | Base difficulty | **Intuition** | Base rules. |  | — | tested ✓src |
+| 2 | Red Stake | Small Blind gives no reward money | **Notation** | Minor Challenges pay no reward. |  | — | tested ✓src |
+| 3 | Green Stake | Required score scales faster | **Axiom** | Requirements scale faster per Ante. |  | — | tested ✓src |
+| 4 | Black Stake | Shop Jokers can be Eternal | **Proof** | Shop Relics may be Constant (cannot be sold or destroyed). |  | — | tested ✓src |
+| 5 | Blue Stake | −1 discard | **Rigor** | −1 Rewrite per round. |  | — | tested ✓src |
+| 6 | Purple Stake | Required score scales even faster | **Formalism** | Requirements scale faster again. |  | — | tested ✓src |
+| 7 | Orange Stake | Shop Jokers can be Perishable | **Completeness** | Shop Relics may be Transient (disabled after 5 rounds). |  | — | tested ✓src |
+| 8 | Gold Stake | Shop Jokers can be Rental | **Incompleteness** | Shop Relics may be Leased ($1 to buy, −$3 per round). |  | — | tested ✓src |
 
 ## Special cells: Coatings, Finishes, Marks; Stickers
 
@@ -454,9 +454,9 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 14 | Red Seal | Retrigger | **Echo Mark** | Retrigger this cell. |  | — | tested ✓src |
 | 15 | Blue Seal | Planet for final hand if held at end of round | **Orbit Mark** | A written digit here at a win creates the Upgrade for the last Pattern. |  | — | tested ✓src |
 | 16 | Purple Seal | Tarot when discarded | **Insight Mark** | Create a Tool when its line is Rewritten. |  | — | tested ✓src |
-| 17 | Eternal sticker | Cannot be sold or destroyed | **Constant (sticker)** | Cannot be sold or destroyed. |  | — | designed ✓src |
-| 18 | Perishable sticker | Debuffed after 5 rounds | **Transient (sticker)** | Disabled after 5 rounds. |  | — | designed ✓src |
-| 19 | Rental sticker | $1 to buy, $3 per round | **Leased (sticker)** | Costs $1 to buy; −$3 at end of each round. |  | — | designed ✓src |
+| 17 | Eternal sticker | Cannot be sold or destroyed | **Constant (sticker)** | Cannot be sold or destroyed. |  | — | tested ✓src |
+| 18 | Perishable sticker | Debuffed after 5 rounds | **Transient (sticker)** | Disabled after 5 rounds. |  | — | tested ✓src |
+| 19 | Rental sticker | $1 to buy, $3 per round | **Leased (sticker)** | Costs $1 to buy; −$3 at end of each round. |  | — | tested ✓src |
 
 ## Packs (Booster packs)
 
