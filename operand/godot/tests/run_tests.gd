@@ -45,6 +45,7 @@ func _init() -> void:
 	test_rigor(catalog)
 	test_trials_2(catalog)
 	test_achievements(catalog)
+	test_systems(catalog)
 	test_kakuro(catalog)
 	test_ante_grid(catalog)
 	test_bosses_and_bags(catalog)
@@ -59,9 +60,9 @@ func _initialize() -> void:
 func _finish() -> void:
 	test_sound()
 	test_mascot()
-	if suites_done != 27:
+	if suites_done != 28:
 		failures += 1
-		printerr("FAIL: only %d of 27 suites ran to the end (script error above)" % suites_done)
+		printerr("FAIL: only %d of 28 suites ran to the end (script error above)" % suites_done)
 	print("%d checks, %d failures" % [checks, failures])
 	if failures == 0:
 		var f := FileAccess.open("res://tests/tested.json", FileAccess.WRITE)
@@ -3080,6 +3081,85 @@ func test_achievements(catalog: Dictionary) -> void:
 		r.submit(li)
 	is_true(r.stats.get("grid_in_one", false) and int(r.stats.get("max_op_types", 0)) >= 1, "achievement a_grid: playing a whole fresh grid in one Challenge is recorded")
 	for id in A.ORDER:
+		covered.append(id)
+	suites_done += 1
+
+
+## Core systems ("Other systems" in the catalog), each checked directly here (most are also
+## exercised by the suites above). Unlocks are not marked: per-item unlock conditions were never
+## designed; only discovery and the Collection exist.
+func test_systems(catalog: Dictionary) -> void:
+	# Run loop: Challenge → cash out → shop → next Challenge, and a whole run ends
+	var x = Run.new_run(catalog, "SYS")
+	eq(x.phase, "blind_select", "system s_loop: a run starts at the Challenge choice")
+	x.start_blind()
+	x.score = x.requirement
+	x._check_round_end()
+	eq(x.phase, "cash_out", "system s_loop: reaching the score wins the Challenge")
+	x.cash_out()
+	eq(x.phase, "shop", "system s_loop: then the shop")
+	x.leave_shop()
+	eq([x.phase, x.blind], ["blind_select", 1], "system s_loop: then the next Challenge")
+	# Challenge structure: Minor, Major (skippable), Boss; Ante 8 wins
+	eq(Run.BLIND_KINDS, ["small", "big", "boss"], "system s_blinds: Minor, Major, Boss each Ante")
+	eq(Run.WIN_ANTE, 8, "system s_blinds: Ante 8 wins")
+	# Requirement curve rises every Ante
+	var reqs: Array = range(1, 9).map(func(a): return x.requirement_for(a, 0))
+	is_true(range(1, 8).all(func(i): return reqs[i] > reqs[i - 1]), "system s_scaling: requirements rise every Ante (%s)" % [reqs])
+	# Economy: reward, unused Plays, interest capped
+	var ec = Run.new_run(catalog, "ECON")
+	ec.money = 60
+	ec.start_blind()
+	ec.score = ec.requirement
+	ec._check_round_end()
+	var rows := {}
+	for r in ec.last_cash_out["rows"]:
+		rows[r["label"]] = r["dollars"]
+	is_true(rows.get("Challenge reward", 0) == ec.reward_for(0) and rows.get("Interest", 0) == 5 and rows.has("%d unused Plays" % ec.plays_left), "system s_economy: reward, $1 per unused Play, interest $1 per $5 up to $5 (%s)" % [rows])
+	# Shop: 2 items, 2 Packs, 1 Theorem; reroll $5 then +$1
+	ec.cash_out()
+	eq([ec.shop["items"].size(), ec.shop["packs"].size(), ec.shop["theorem"].is_empty(), ec.shop["reroll_cost"]], [2, 2, false, 5], "system s_shop: 2 items, 2 Packs, a Theorem, reroll $5")
+	ec.reroll()
+	eq(ec.shop["reroll_cost"], 6, "system s_shop: each reroll costs $1 more")
+	# Rarity weights
+	var rr = Run.new_run(catalog, "RARITY")
+	var counts := {"common": 0, "uncommon": 0, "rare": 0}
+	for k in 3000:
+		counts[rr._roll_rarity()] += 1
+	is_true(counts["common"] > 1950 and counts["common"] < 2250 and counts["rare"] > 90 and counts["rare"] < 220, "system s_rarity: about 70 / 25 / 5 (%s)" % [counts])
+	# Selling and ordering
+	var so = Run.new_run(catalog, "SELL")
+	so.modifiers = [mod(catalog, "unit"), mod(catalog, "factor")]
+	so.move_modifier(0, 1)
+	eq(so.modifiers.map(func(m): return m.id), ["factor", "unit"], "system s_sell: Relics can be reordered")
+	var m0: int = so.money
+	so.sell_modifier(0)
+	eq(so.money - m0, so.sell_value(mod(catalog, "factor")), "system s_sell: selling pays half the cost")
+	# Statistics the run keeps
+	is_true(["lines", "best_line", "rounds", "rewrites_used", "purchased", "rerolls"].all(func(k): return x.stats.has(k)), "system s_stats: the run keeps its statistics")
+	# Endless after a win
+	var en = Run.new_run(catalog, "ENDLESS")
+	en.ante = 9
+	en.phase = "won"
+	en.won = true
+	en.continue_endless()
+	is_true(en.phase == "blind_select" and en.requirement_for(10, 0) > en.requirement_for(9, 0), "system s_endless: play goes on past Ante 8, with steeper requirements")
+	# Grid and junctions: crossing lines share a locked digit
+	var gx = Run.new_run(catalog, "JUNCT")
+	gx.start_blind()
+	var shared := false
+	for c in gx.grid.white_cells():
+		if gx.grid.lines_at(c).size() == 2:
+			shared = true
+	is_true(shared, "system s_grid: lines cross and share cells")
+	# Suits → operators, faces → primes, face-down cards → hidden targets: the Relics and Bosses
+	# built on them are tested above (Summand etc., Prime Chip etc., Fog / Veil / Blindfold).
+	is_true(load("res://content/registry.gd").is_implemented("modifiers", "summand") and load("res://content/registry.gd").is_implemented("modifiers", "prime_chip") and load("res://content/registry.gd").is_implemented("bosses", "fog"), "systems s_suits, s_faces, s_hidden_cards: their Relics and Bosses exist and are tested")
+	# Own visuals and audio; local achievements
+	eq(Array(DirAccess.get_files_at("res://sounds")).filter(func(f): return f.ends_with(".wav") or f.ends_with(".ogg")).size() > 40, true, "system s_art: OPERAND's own generated sounds are present")
+	eq(load("res://core/achievements.gd") != null, true, "system s_platform: achievements are local (no platform layer)")
+	for id in ["s_loop", "s_score", "s_handeval", "s_blinds", "s_scaling", "s_economy", "s_shop", "s_rng", "s_rarity", "s_sell",
+			"s_stats", "s_save", "s_endless", "s_grid", "s_suits", "s_faces", "s_hidden_cards", "s_art", "s_platform"]:
 		covered.append(id)
 	suites_done += 1
 

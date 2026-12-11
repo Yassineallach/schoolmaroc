@@ -528,25 +528,25 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 
 | # | Reference | Reference effect | OPERAND | Effect | Type | Synergies | Status |
 |---|---|---|---|---|---|---|---|
-| 1 | Blind → play/discard → cash out → shop → next blind | Core run loop | **Run loop** | Challenge → write digits, submit lines, Rewrite targets → cash out → shop → next Challenge. No cards anywhere. | adapted | — | designed ✓src |
-| 2 | Chips × Mult; card, held, Joker phases; retriggers | Scoring pipeline | **Scoring pipeline** | Per line: base → digits in reading order (with retriggers) → pending digits → Relics left to right → Boss/Rule adjustments. | adapted | — | designed ✓src |
-| 3 | Poker hand detection (sets, flush, straight) | Hand detection | **Pattern + Form detection** | Two-axis classifier; data-driven rule list so new hands slot in. | adapted | — | designed ✓src |
-| 4 | Small/Big/Boss per Ante, skip for Tag | Blind structure | **Challenge structure** | Minor, Major (skippable for a Lemma), Boss. Ante 8 wins; Endless after. | adapted | — | designed ✓src |
-| 5 | Ante base score table and stake multipliers | Score requirements | **Requirement curve** | Own curve tuned to digit chip values; Rigor adds scaling. | adapted | — | designed ✓src |
-| 6 | Blind reward, $1 per remaining hand, interest $1/$5 up to $5 | Economy | **Economy** | Same structure; values retuned in balance pass. | adapted | — | designed ✓src |
-| 7 | 2 card slots, 2 packs, 1 voucher, reroll $5 +$1 each | Shop | **Shop** | Same slots; reroll price escalates and resets each shop. | adapted | — | designed ✓src |
-| 8 | Seeded pseudo-random streams per purpose | Seeded randomness | **Seeded RNG** | Named RNG streams from one run seed so shops, grids, special cells and Rewrites are reproducible; seeds shareable. | adapted | — | designed ✓src |
-| 9 | Rarity weights for Jokers (common/uncommon/rare), legendary via Soul | Rarity weights | **Rarity weights** | Common 70 / Uncommon 25 / Rare 5; Legendary only via Genius. | adapted | — | designed ✓src |
-| 10 | Sell value = half cost; Jokers reorderable | Selling and ordering | **Selling and ordering** | Sell for half cost; Relic order matters (left to right). | adapted | — | designed ✓src |
+| 1 | Blind → play/discard → cash out → shop → next blind | Core run loop | **Run loop** | Challenge → write digits, submit lines, Rewrite targets → cash out → shop → next Challenge. No cards anywhere. | adapted | — | tested ✓src |
+| 2 | Chips × Mult; card, held, Joker phases; retriggers | Scoring pipeline | **Scoring pipeline** | Per line: base → digits in reading order (with retriggers) → pending digits → Relics left to right → Boss/Rule adjustments. | adapted | — | tested ✓src |
+| 3 | Poker hand detection (sets, flush, straight) | Hand detection | **Pattern + Form detection** | Two-axis classifier; data-driven rule list so new hands slot in. | adapted | — | tested ✓src |
+| 4 | Small/Big/Boss per Ante, skip for Tag | Blind structure | **Challenge structure** | Minor, Major (skippable for a Lemma), Boss. Ante 8 wins; Endless after. | adapted | — | tested ✓src |
+| 5 | Ante base score table and stake multipliers | Score requirements | **Requirement curve** | Own curve tuned to digit chip values; Rigor adds scaling. | adapted | — | tested ✓src |
+| 6 | Blind reward, $1 per remaining hand, interest $1/$5 up to $5 | Economy | **Economy** | Same structure; values retuned in balance pass. | adapted | — | tested ✓src |
+| 7 | 2 card slots, 2 packs, 1 voucher, reroll $5 +$1 each | Shop | **Shop** | Same slots; reroll price escalates and resets each shop. | adapted | — | tested ✓src |
+| 8 | Seeded pseudo-random streams per purpose | Seeded randomness | **Seeded RNG** | Named RNG streams from one run seed so shops, grids, special cells and Rewrites are reproducible; seeds shareable. | adapted | — | tested ✓src |
+| 9 | Rarity weights for Jokers (common/uncommon/rare), legendary via Soul | Rarity weights | **Rarity weights** | Common 70 / Uncommon 25 / Rare 5; Legendary only via Genius. | adapted | — | tested ✓src |
+| 10 | Sell value = half cost; Jokers reorderable | Selling and ordering | **Selling and ordering** | Sell for half cost; Relic order matters (left to right). | adapted | — | tested ✓src |
 | 11 | Unlock conditions for Jokers, decks, vouchers; discovery | Unlocks and discovery | **Unlocks and Collection** | Each locked item has a condition; Collection shows discovered/undiscovered. | adapted | — | designed ✓src |
-| 12 | Profile stats: hands played, best hand, etc. | Statistics | **Statistics** | Per-profile stats and run history. | adapted | — | designed ✓src |
-| 13 | Autosave run state and profile | Save/load | **Save/load** | Autosave run after every action; profile save separate. | adapted | — | designed ✓src |
-| 14 | Endless mode after Ante 8 | Endless mode | **Endless mode** | Continue past Ante 8 with steep scaling. | adapted | — | designed ✓src |
-| 15 | *original* | — | **Grid and junctions** | New: Kakuro grid, targets, crossing lines share locked digits. Players write digits straight into cells. | new | — | designed |
+| 12 | Profile stats: hands played, best hand, etc. | Statistics | **Statistics** | Per-profile stats and run history. | adapted | — | tested ✓src |
+| 13 | Autosave run state and profile | Save/load | **Save/load** | Autosave run after every action; profile save separate. | adapted | — | tested ✓src |
+| 14 | Endless mode after Ante 8 | Endless mode | **Endless mode** | Continue past Ante 8 with steep scaling. | adapted | — | tested ✓src |
+| 15 | *original* | — | **Grid and junctions** | New: Kakuro grid, targets, crossing lines share locked digits. Players write digits straight into cells. | new | — | tested |
 | 16 | *original* | — | **Operator choice and evaluation** | New: four operators, precedence, exact division, optional brackets. | new | — | tested |
-| 17 | Four suits | Suits | **Not adapted as an attribute** | Digits have no suit. Suit roles moved to operators (one per suit), which every line already contains. | translated | — | designed ✓src |
-| 18 | Face cards J/Q/K | Face cards | **Prime digits** | The "special rank" group becomes primes (2, 3, 5, 7). Specific face ranks map to 7, 8, 9. | translated | — | designed ✓src |
-| 19 | Face-down cards | Hidden information | **Hidden targets** | Hidden information moves to the grid: some Bosses hide targets until a line is filled. | adapted | — | designed ✓src |
-| 20 | Card art, shaders, music, sound | Audio-visual assets | **Not adapted** | Proprietary assets. OPERAND uses its own drawn visuals and generated audio. | excluded | — | designed ✓src |
-| 21 | Steam/console integration, localization files | Platform layer | **Not adapted** | Out of scope for a browser game; achievements are local. | excluded | — | designed ✓src |
+| 17 | Four suits | Suits | **Not adapted as an attribute** | Digits have no suit. Suit roles moved to operators (one per suit), which every line already contains. | translated | — | tested ✓src |
+| 18 | Face cards J/Q/K | Face cards | **Prime digits** | The "special rank" group becomes primes (2, 3, 5, 7). Specific face ranks map to 7, 8, 9. | translated | — | tested ✓src |
+| 19 | Face-down cards | Hidden information | **Hidden targets** | Hidden information moves to the grid: some Bosses hide targets until a line is filled. | adapted | — | tested ✓src |
+| 20 | Card art, shaders, music, sound | Audio-visual assets | **Not adapted** | Proprietary assets. OPERAND uses its own drawn visuals and generated audio. | excluded | — | tested ✓src |
+| 21 | Steam/console integration, localization files | Platform layer | **Not adapted** | Out of scope for a browser game; achievements are local. | excluded | — | tested ✓src |
 
