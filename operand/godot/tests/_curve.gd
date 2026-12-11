@@ -5,10 +5,10 @@ func _init() -> void:
 	var Run = load("res://core/run.gd")
 	var SB = load("res://tests/smart_bot.gd")
 	var curves := {
-		"A_now": [600, 3000, 7000, 12000, 18000, 25000, 34000, 45000],
-		"B": [400, 1200, 3000, 6000, 10000, 16000, 24000, 34000],
-		"C": [300, 900, 2200, 4500, 8000, 13000, 20000, 30000],
+		"D": [300, 900, 2000, 4000, 7000, 10000, 14000, 19000],
+		"E": [300, 800, 1800, 3500, 6000, 9000, 12500, 17000],
 	}
+
 	var n := int(OS.get_environment("CURVE_RUNS")) if OS.get_environment("CURVE_RUNS") != "" else 16
 	for name in curves:
 		var antes := []
