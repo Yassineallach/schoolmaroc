@@ -40,6 +40,7 @@ func _init() -> void:
 	test_relics_1(catalog)
 	test_relics_2(catalog)
 	test_brackets_nearmiss(catalog)
+	test_variable_theorems(catalog)
 	test_kakuro(catalog)
 	test_ante_grid(catalog)
 	test_bosses_and_bags(catalog)
@@ -54,9 +55,9 @@ func _initialize() -> void:
 func _finish() -> void:
 	test_sound()
 	test_mascot()
-	if suites_done != 22:
+	if suites_done != 23:
 		failures += 1
-		printerr("FAIL: only %d of 22 suites ran to the end (script error above)" % suites_done)
+		printerr("FAIL: only %d of 23 suites ran to the end (script error above)" % suites_done)
 	print("%d checks, %d failures" % [checks, failures])
 	if failures == 0:
 		var f := FileAccess.open("res://tests/tested.json", FileAccess.WRITE)
@@ -2646,6 +2647,92 @@ func test_brackets_nearmiss(catalog: Dictionary) -> void:
 	for id in ["brackets", "nested_brackets", "estimation", "error_bound", "parenthesis", "rounding"]:
 		covered.append(id)
 	covered.append("s_ops")
+	suites_done += 1
+
+
+func test_variable_theorems(catalog: Dictionary) -> void:
+	var sc = Scoring.new(catalog)
+	# Variable: 2, ?, 6 can be read as 2-4-6 (a Step); its real value still adds up
+	var plain: Dictionary = sc.make_ctx({"tiles": [2, 9, 6], "ops": ["+", "+"]})
+	var wild: Dictionary = sc.make_ctx({"tiles": [2, {"value": 9, "coating": "variable_c"}, 6], "ops": ["+", "+"]})
+	is_true(Hands.new(catalog).rank_of(wild["pattern"]) > Hands.new(catalog).rank_of(plain["pattern"]) and wild["digits"] == [2, 9, 6], "variable coating: the cell counts as any digit for the Pattern (%s → %s), its value stays 9" % [plain["pattern"], wild["pattern"]])
+	eq(sc.make_ctx({"tiles": [{"value": 1, "coating": "variable_c"}, {"value": 3, "coating": "variable_c"}, 9], "ops": ["*", "*"]})["pattern"], "geometric", "variable coating: two Variable cells make 1-3-9 or better")
+	var vt = Run.new_run(catalog, "VARTOOL")
+	vt.start_blind()
+	var c: Vector2i = vt.grid.white_cells().filter(func(x): return not vt.is_locked(x) and vt.grid.lines_at(x).any(func(li): return vt.grid.is_open(li)))[0]
+	vt.consumables = [{"id": "variable", "kind": "tool"}]
+	eq([vt.use_consumable(0, [c])["ok"], vt.grid.specials[c].get("coating", "")], [true, "variable_c"], "tool variable: a cell becomes Variable")
+	covered.append("variable")
+	covered.append("variable_c")
+	# Refinement / Fine Structure: finishes 2× and 4× as common
+	var rate := func(theorems: Array) -> int:
+		var x = Run.new_run(catalog, "FIN" + "_".join(theorems))
+		for t in theorems:
+			x._apply_theorem(t)
+		var n := 0
+		for k in 4000:
+			if x._poll_finish() != "":
+				n += 1
+		return n
+	var f1: int = rate.call([])
+	var f2: int = rate.call(["refinement"])
+	var f4: int = rate.call(["refinement", "fine_structure"])
+	is_true(f2 > f1 * 1.6 and f4 > f2 * 1.6, "theorems refinement / fine_structure: finishes about 2× and 4× as common (%d, %d, %d in 4000)" % [f1, f2, f4])
+	# Anomaly Detector: Toolkit Packs sometimes hold Anomalies
+	var ad = Run.new_run(catalog, "OMEN")
+	var An = load("res://core/anomalies.gd")
+	var plain_ano := 0
+	for k in 200:
+		if ad._pack_choices("toolkit_p", 3).any(func(id): return An.is_ready(id) and not An.HIDDEN.has(id)):
+			plain_ano += 1
+	eq(plain_ano, 0, "anomaly detector: without it, Toolkit Packs hold no Anomalies")
+	ad._apply_theorem("anomaly_detector")
+	var hit := 0
+	for k in 200:
+		if ad._pack_choices("toolkit_p", 3).any(func(id): return An.is_ready(id) and not An.HIDDEN.has(id)):
+			hit += 1
+	is_true(hit > 60 and hit < 150, "theorem anomaly_detector: about 1 in 5 Toolkit choices is an Anomaly (%d of 200 Packs)" % hit)
+	ad.pack_open = {"id": "toolkit_p", "size": "normal", "choices": ["echo_mark"], "taken": [], "picks_left": 1}
+	ad.pick_from_pack(0)
+	eq(ad.consumables, [{"id": "echo_mark", "kind": "anomaly"}], "theorem anomaly_detector: a grid Anomaly from a Toolkit Pack is kept as an Anomaly")
+	# Celestial Mechanics: kept Upgrades give ×1.5 to their Pattern or Form
+	var cm = Run.new_run(catalog, "OBSERV")
+	cm._apply_theorem("celestial_mechanics")
+	cm.consumables = [{"id": "planet_sequence", "kind": "celestial"}, {"id": "moon_sum", "kind": "celestial"}]
+	var rc: Dictionary = cm._run_ctx(0)
+	var ln := {"tiles": [1, 2, 3], "ops": ["+", "+"]}
+	var base: Dictionary = sc.score_line(ln, {}, [], null, null, {})
+	var obs: Dictionary = sc.score_line(ln, {}, [], null, null, rc)
+	var pat: String = sc.make_ctx(ln)["pattern"]
+	var expect: float = (1.5 if pat == "sequence" else 1.0) * (1.5 if sc.make_ctx(ln)["form"] == "sum" else 1.0)
+	is_true(is_equal_approx(float(obs["mult"]), float(base["mult"]) * expect) and expect > 1.0, "theorem celestial_mechanics: ×1.5 per kept Upgrade for the line's Pattern or Form (×%s)" % expect)
+	# Tile Market / Coated Market
+	var tm = Run.new_run(catalog, "TILEMKT")
+	tm.phase = "shop"
+	var cells_seen := 0
+	var extra := 0
+	for k in 600:
+		var it: Dictionary = tm._roll_item()
+		if it["kind"] == "cell":
+			cells_seen += 1
+	eq(cells_seen, 0, "tile market: no cells in the shop without it")
+	tm._apply_theorem("tile_market")
+	tm._apply_theorem("coated_market")
+	var cell_item := {}
+	for k in 1200:
+		var it: Dictionary = tm._roll_item()
+		if it["kind"] == "cell":
+			cells_seen += 1
+			if it["cell"].has("finish") or it["cell"].has("mark"):
+				extra += 1
+			if cell_item.is_empty():
+				cell_item = it
+	is_true(cells_seen > 60 and extra > 0 and not cell_item.is_empty() and cell_item["cell"].has("coating"), "theorems tile_market / coated_market: cells with a coating in the shop, some with a finish or mark (%d, %d extra)" % [cells_seen, extra])
+	tm.money = 10
+	tm.shop["items"] = [cell_item]
+	eq([tm.buy(0)["ok"], tm.cell_specials.size()], [true, 1], "tile market: a bought cell joins your cells")
+	for id in ["refinement", "fine_structure", "anomaly_detector", "celestial_mechanics", "tile_market", "coated_market"]:
+		covered.append(id)
 	suites_done += 1
 
 

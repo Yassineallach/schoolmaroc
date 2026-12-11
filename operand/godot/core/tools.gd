@@ -41,12 +41,13 @@ const SPEC := {
 	"retarget": ["lines", 1, 1],
 	"swap_targets": ["lines", 2, 2],
 	"lift": ["locked", 1, 1],
+	"variable": ["cells", 1, 1],
 	"parenthesis": ["none", 0, 0],
 	"rounding": ["none", 0, 0],
 }
 
 const COATING := {"probability": "probable", "charge": "charged", "weight": "weighted",
-	"iron": "iron_c", "crystal": "crystal_c", "gild": "gilded", "nullify": "zero"}
+	"iron": "iron_c", "crystal": "crystal_c", "gild": "gilded", "nullify": "zero", "variable": "variable_c"}
 const FINISHES := ["etched", "prismatic", "fractal"]
 
 

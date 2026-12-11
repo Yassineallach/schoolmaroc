@@ -30,7 +30,7 @@ const RARITY_WEIGHT := {"common": 70, "uncommon": 25, "rare": 5}
 ## Finish surcharges and the chance a shop Relic has one (the reference's edition odds:
 ## Negative 0.3%, Polychrome 0.3%, Holographic 1.4%, Foil 2%).
 const FINISH_COST := {"etched": 2, "prismatic": 3, "fractal": 5, "inverse": 5}
-const SHOP_WEIGHT := {"modifier": 20, "celestial": 4, "tool": 4, "anomaly": 2}
+const SHOP_WEIGHT := {"modifier": 20, "celestial": 4, "tool": 4, "anomaly": 2, "cell": 4}
 
 var catalog: Dictionary
 var rng
@@ -50,6 +50,11 @@ var params := {
 	"shop_slots": 2, "price_mult": 1.0, "celestial_weight": 1, "extra_specials": 0,
 	"boss_rerolls": 0, "parallax": false, "tool_weight": 1,
 	"anomaly_weight": 0,   # Anomalies in the shop only with Anomalous Rules
+	"finish_rate": 1,      # Refinement ×2, Fine Structure ×4 (shop Relic finishes)
+	"cell_weight": 0,      # Tile Market: special cells in the shop
+	"cell_extras": false,  # Coated Market: shop cells may also carry a finish and a mark
+	"anomaly_in_toolkit": false,   # Anomaly Detector: 1 in 5 Toolkit Pack choices is an Anomaly
+	"kept_upgrades_mult": false,   # Celestial Mechanics
 	"brackets": 0,         # 1 one pair of parentheses (Brackets), 2 any (Nested Brackets)
 	"near_tol": 0, "near_mult": 1.0,   # Estimation ±1 at ×0.75; Error Bound ±2, no penalty
 
@@ -100,7 +105,8 @@ var skipped: Array = []         # Challenges (0 Minor, 1 Major) skipped this Ant
 var lemma_events: Array = []    # what Lemmas just did, for the screen to show (drained by the UI)
 
 ## Theorems that work today (the shop offers only these; docs/03-catalog.md has the rest).
-const THEOREMS_READY := ["brackets", "nested_brackets", "estimation", "error_bound", "tool_supply", "tool_monopoly", "pigeonhole", "pigeonhole_2", "discount", "halving", "recursion_base",
+const THEOREMS_READY := ["refinement", "fine_structure", "anomaly_detector", "celestial_mechanics",
+	"tile_market", "coated_market", "brackets", "nested_brackets", "estimation", "error_bound", "tool_supply", "tool_monopoly", "pigeonhole", "pigeonhole_2", "discount", "halving", "recursion_base",
 	"recursive_step", "extra_memory", "induction_step", "strong_induction", "scrap_paper", "recycling",
 	"star_catalog", "sky_survey", "interest_bound", "unbounded_growth", "empty_set", "power_set",
 	"regression", "deep_regression", "counterproof", "reformulation", "working_memory",
@@ -117,7 +123,7 @@ const PACK_SIZES := {
 	"tile_p": {"normal": [3, 1, 4], "jumbo": [5, 1, 6], "mega": [5, 2, 8]},
 }
 ## Coatings a Cell Pack or Anomaly can give (Variable waits on wildcard digits).
-const CELL_COATINGS := ["weighted", "charged", "iron_c", "crystal_c", "gilded", "probable", "zero"]
+const CELL_COATINGS := ["weighted", "charged", "iron_c", "crystal_c", "gilded", "probable", "zero", "variable_c"]
 const CELL_MARKS := ["gold_m", "echo_m", "orbit_m", "insight_m"]
 const PACK_SIZE_WEIGHT := {"normal": 8, "jumbo": 4, "mega": 1}
 
@@ -626,7 +632,8 @@ func _run_ctx(entered: int, li := -1) -> Dictionary:
 		"step_skip": has_relic("step_skip"), "prob": prob_mult(), "last_pattern": str(stats.get("last_pattern", "")),
 		"target": int(grid.lines[li]["target"]) if grid and li >= 0 else 0,
 		"junctions": grid.lines[li]["cells"].size() - entered if grid and li >= 0 else 0,
-		"specials": grid.specials.size() if grid else 0}
+		"specials": grid.specials.size() if grid else 0,
+		"kept_upgrades": consumables.filter(func(c): return c["kind"] == "celestial").map(func(c): return celestial_key(c["id"])) if params.get("kept_upgrades_mult", false) else []}
 
 
 ## How lines may be read: brackets (Theorems, Parenthesis) and near-miss tolerance (Theorems,
@@ -1117,7 +1124,8 @@ func _roll_item() -> Dictionary:
 	var cel_w: int = SHOP_WEIGHT["celestial"] * int(params.get("celestial_weight", 1))
 	var tool_w: int = SHOP_WEIGHT["tool"] * int(params.get("tool_weight", 1))
 	var ano_w: int = SHOP_WEIGHT["anomaly"] * int(params.get("anomaly_weight", 0))
-	var total: int = SHOP_WEIGHT["modifier"] + cel_w + tool_w + ano_w
+	var cell_w: int = SHOP_WEIGHT["cell"] * int(params.get("cell_weight", 0))
+	var total: int = SHOP_WEIGHT["modifier"] + cel_w + tool_w + ano_w + cell_w
 	if not mods.is_empty() and rng.randi_in("shop", 1, total) <= SHOP_WEIGHT["modifier"]:
 		var rar := _roll_rarity()
 		var of_rarity: Array = mods.filter(func(e): return e["rarity"] == rar)
@@ -1129,7 +1137,16 @@ func _roll_item() -> Dictionary:
 			it["base_cost"] += FINISH_COST[fin]
 			it["cost"] = price(it["base_cost"])
 		return it
-	var roll2: int = rng.randi_in("shop", 1, cel_w + tool_w + ano_w)
+	var roll2: int = rng.randi_in("shop", 1, cel_w + tool_w + ano_w + cell_w)
+	if roll2 > cel_w + tool_w + ano_w:
+		# Tile Market: a special cell with a coating (Coated Market: maybe a finish and a mark too).
+		var sp := {"coating": rng.pick("shop", CELL_COATINGS)}
+		if params.get("cell_extras", false):
+			var full := _roll_cell_special()
+			for key in ["finish", "mark"]:
+				if full.has(key):
+					sp[key] = full[key]
+		return {"kind": "cell", "id": "cell", "cell": sp, "base_cost": 2, "cost": price(2), "sold": false}
 	if roll2 > cel_w + tool_w:
 		var ids: Array = Anomalies.SPEC.keys().filter(func(a): return not Anomalies.HIDDEN.has(a))
 		ids.sort()
@@ -1143,14 +1160,16 @@ func _roll_item() -> Dictionary:
 
 
 func _poll_finish() -> String:
+	# The reference's poll_edition: thresholds scale with the edition rate (Refinement ×2, ×4).
+	var k: float = float(params.get("finish_rate", 1))
 	var roll: float = rng.randf_in("finish")
-	if roll > 0.997:
+	if roll > 1.0 - 0.003 * k:
 		return "inverse"
-	if roll > 0.994:
+	if roll > 1.0 - 0.006 * k:
 		return "fractal"
-	if roll > 0.98:
+	if roll > 1.0 - 0.02 * k:
 		return "prismatic"
-	if roll > 0.96:
+	if roll > 1.0 - 0.04 * k:
 		return "etched"
 	return ""
 
@@ -1171,7 +1190,7 @@ func buy_blocker(i: int) -> String:
 		return "not enough money"
 	if it["kind"] == "modifier" and not relic_room():
 		return "no free Modifier slot"
-	if it["kind"] != "modifier" and not cons_room():
+	if it["kind"] != "modifier" and it["kind"] != "cell" and not cons_room():
 		return "no free consumable slot"
 	return ""
 
@@ -1238,6 +1257,9 @@ func buy(i: int) -> Dictionary:
 		if trial_rule("all_constant", false):
 			bought.state["constant"] = true
 		modifiers.append(bought)
+	elif it["kind"] == "cell":
+		cell_specials.append(it["cell"].duplicate())   # joins your cells: now and every new grid
+		_place_cell_special(it["cell"])
 	else:
 		if not cons_room():
 			return _err("no free consumable slot")
@@ -1386,6 +1408,18 @@ func _apply_theorem(id: String) -> void:
 			_reprice(0.75)
 		"halving":
 			_reprice(0.5)
+		"refinement":
+			params["finish_rate"] = maxi(params["finish_rate"], 2)
+		"fine_structure":
+			params["finish_rate"] = 4
+		"anomaly_detector":
+			params["anomaly_in_toolkit"] = true
+		"celestial_mechanics":
+			params["kept_upgrades_mult"] = true
+		"tile_market":
+			params["cell_weight"] = 1
+		"coated_market":
+			params["cell_extras"] = true
 		"brackets":
 			params["brackets"] = maxi(params["brackets"], 1)
 		"nested_brackets":
@@ -1549,6 +1583,15 @@ func _pack_choices(kind: String, n: int) -> Array:
 	elif kind == "toolkit_p":
 		pool = Tools.SPEC.keys()
 		pool.sort()
+		if params.get("anomaly_in_toolkit", false):
+			# Anomaly Detector: each choice has a 1 in 5 chance to be an Anomaly instead.
+			var anos: Array = Anomalies.SPEC.keys().filter(func(a): return not Anomalies.HIDDEN.has(a))
+			anos.sort()
+			rng.shuffle("pack", pool)
+			var mixed := []
+			for t in pool.slice(0, n):
+				mixed.append(rng.pick("pack", anos) if rng.chance("omen", 5) else t)
+			pool = mixed
 	elif kind == "anomaly_p":
 		pool = Anomalies.SPEC.keys().filter(func(a): return not Anomalies.HIDDEN.has(a))
 		pool.sort()

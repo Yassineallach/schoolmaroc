@@ -39,7 +39,7 @@ const HIDDEN := ["genius", "singularity"]
 
 const MARK := {"gold_mark": "gold_m", "echo_mark": "echo_m", "orbit_mark": "orbit_m", "insight_mark": "insight_m"}
 ## Coatings an Anomaly can give (Variable waits on wildcard digits).
-const COATINGS := ["weighted", "charged", "iron_c", "crystal_c", "gilded", "probable", "zero"]   # same as Run.CELL_COATINGS
+const COATINGS := ["weighted", "charged", "iron_c", "crystal_c", "gilded", "probable", "zero", "variable_c"]   # same as Run.CELL_COATINGS
 const FINISHES := ["etched", "prismatic", "fractal"]
 
 

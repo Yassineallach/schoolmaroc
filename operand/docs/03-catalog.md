@@ -257,18 +257,18 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 22 | Money Tree | Interest cap raised to $20 | **Unbounded Growth** | Interest cap raised to $20. | Interest Bound | — | tested ✓src |
 | 23 | Blank | Does nothing | **Empty Set** | Does nothing (unlocks Power Set after 10 redeemed). | — | — | tested ✓src |
 | 24 | Antimatter | +1 Joker slot | **Power Set** | +1 Relic slot. | Empty Set | — | tested ✓src |
-| 25 | Magic Trick | Playing cards can be bought in shop | **Tile Market** | Tiles can appear in the shop. | — | — | designed ✓src |
-| 26 | Illusion | Shop playing cards may have enhancements, editions, seals | **Coated Market** | Shop cells may carry Coatings, Finishes and Marks. | Tile Market | — | designed ✓src |
+| 25 | Magic Trick | Playing cards can be bought in shop | **Tile Market** | Special cells (with a Coating) can be bought in the shop for your cells. | — | — | designed ✓src |
+| 26 | Illusion | Shop playing cards may have enhancements, editions, seals | **Coated Market** | Shop cells may also carry a Finish and a Mark. | Tile Market | — | designed ✓src |
 | 27 | Hieroglyph | −1 Ante, −1 hand per round | **Regression** | −1 Ante, −1 Play per round. | — | — | tested ✓src |
 | 28 | Petroglyph | −1 Ante, −1 discard per round | **Deep Regression** | −1 Ante, −1 Rewrite per round. | Regression | — | tested ✓src |
 | 29 | Director's Cut | Reroll Boss once per Ante for $10 | **Counterproof** | Reroll the Boss once per Ante for $10. | — | — | tested ✓src |
 | 30 | Retcon | Unlimited Boss rerolls for $10 | **Reformulation** | Unlimited Boss rerolls, $10 each. | Counterproof | — | tested ✓src |
 | 31 | Paint Brush | +1 hand size | **Working Memory** | +1 special cell in every grid. | — | — | tested ✓src |
 | 32 | Palette | +1 more hand size | **Extended Memory** | +1 more special cell in every grid. | Working Memory | — | tested ✓src |
-| 33 | *original* | — | **Brackets** | Each line may use one pair of parentheses. | — | — | designed |
-| 34 | *original* | — | **Nested Brackets** | Unlimited parentheses. | Brackets | — | designed |
-| 35 | *original* | — | **Estimation** | A line within ±1 of its target is accepted at ×0.75 score. | — | — | designed |
-| 36 | *original* | — | **Error Bound** | Near-miss tolerance becomes ±2 and the penalty is removed. | Estimation | — | designed |
+| 33 | *original* | — | **Brackets** | Each line may use one pair of parentheses. | — | — | tested |
+| 34 | *original* | — | **Nested Brackets** | Unlimited parentheses. | Brackets | — | tested |
+| 35 | *original* | — | **Estimation** | A line within ±1 of its target is accepted at ×0.75 score. | — | — | tested |
+| 36 | *original* | — | **Error Bound** | Near-miss tolerance becomes ±2 and the penalty is removed. | Estimation | — | tested |
 
 ## Tools (Tarot)
 
@@ -299,8 +299,8 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 23 | *original* | — | **Retarget** | Reroll the target of one unplayed line (keeps it solvable). |  | — | tested |
 | 24 | *original* | — | **Transpose** | Swap the targets of two unplayed lines of the same length. |  | — | tested |
 | 25 | *original* | — | **Lift** | Unlock one locked digit so it can be changed. Its scored line stays scored. |  | — | tested |
-| 26 | *original* | — | **Parenthesis** | Your next line may use one pair of parentheses. |  | — | designed |
-| 27 | *original* | — | **Rounding** | Your next line is accepted within ±2 of its target. |  | — | designed |
+| 26 | *original* | — | **Parenthesis** | Your next line may use one pair of parentheses. |  | — | tested |
+| 27 | *original* | — | **Rounding** | Your next line is accepted within ±2 of its target. |  | — | tested |
 
 ## Anomalies (Spectral)
 
@@ -543,7 +543,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 13 | Autosave run state and profile | Save/load | **Save/load** | Autosave run after every action; profile save separate. | adapted | — | designed ✓src |
 | 14 | Endless mode after Ante 8 | Endless mode | **Endless mode** | Continue past Ante 8 with steep scaling. | adapted | — | designed ✓src |
 | 15 | *original* | — | **Grid and junctions** | New: Kakuro grid, targets, crossing lines share locked digits. Players write digits straight into cells. | new | — | designed |
-| 16 | *original* | — | **Operator choice and evaluation** | New: four operators, precedence, exact division, optional brackets. | new | — | designed |
+| 16 | *original* | — | **Operator choice and evaluation** | New: four operators, precedence, exact division, optional brackets. | new | — | tested |
 | 17 | Four suits | Suits | **Not adapted as an attribute** | Digits have no suit. Suit roles moved to operators (one per suit), which every line already contains. | translated | — | designed ✓src |
 | 18 | Face cards J/Q/K | Face cards | **Prime digits** | The "special rank" group becomes primes (2, 3, 5, 7). Specific face ranks map to 7, 8, 9. | translated | — | designed ✓src |
 | 19 | Face-down cards | Hidden information | **Hidden targets** | Hidden information moves to the grid: some Bosses hide targets until a line is filled. | adapted | — | designed ✓src |

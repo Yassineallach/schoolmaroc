@@ -1361,6 +1361,7 @@ func _item_badge(it: Dictionary, e: Dictionary) -> Array:
 	match it.get("kind", ""):
 		"tool": return ["Tool", Color("3aa38f")]
 		"anomaly": return ["Anomaly", ANOMALY_COLOUR]
+		"cell": return ["Cell", Color("b08d4f")]
 		"modifier": return [e.get("rarity", "").capitalize(), K.rarity_color(e.get("rarity", ""))]
 	return [e.get("kind", ""), K.BLUE]
 
@@ -1504,7 +1505,12 @@ func _show_card_tip() -> void:
 				return
 			var it: Dictionary = run.shop["items"][i]
 			var e: Dictionary = _item_entry(it)
-			card = shop_nodes[i]
+			if it["kind"] == "cell":
+				var parts := []
+				for k in ["coating", "mark", "finish"]:
+					if it["cell"].has(k):
+						parts.append("%s: %s" % [_special_name({k: it["cell"][k]}), _special_effect({k: it["cell"][k]})])
+				e = {"name": "Special cell", "effect": " ".join(parts) + " Joins your cells: on this grid and every new one."}
 			name = e["name"]
 			effect = e["effect"]
 			var bd: Array = _item_badge(it, e)
@@ -2164,7 +2170,7 @@ func _on_rewrite() -> void:
 const SPECIAL_INFO := {
 	"weighted": ["+C", "weighted"], "charged": ["+M", "charged"], "iron_c": ["×", "iron_c"], "crystal_c": ["×2", "crystal_c"],
 	"gold_m": ["$", "gold_m"], "echo_m": ["↻", "echo_m"], "etched": ["+C", "etched"], "prismatic": ["+M", "prismatic"], "fractal": ["×", "fractal"],
-	"gilded": ["$3", "gilded"], "probable": ["%", "probable"], "zero": ["0", "zero"], "orbit_m": ["O", "orbit_m"], "insight_m": ["T", "insight_m"],
+	"gilded": ["$3", "gilded"], "probable": ["%", "probable"], "zero": ["0", "zero"], "variable_c": ["?", "variable_c"], "orbit_m": ["O", "orbit_m"], "insight_m": ["T", "insight_m"],
 }
 
 
@@ -2185,7 +2191,7 @@ func _special_short(sp: Dictionary) -> String:
 func _special_color(sp: Dictionary) -> Color:
 	return {"weighted": K.BLUE, "charged": K.RED, "iron_c": Color("8f9ba6"), "crystal_c": Color("4fc3d9"), "gold_m": K.GOLD,
 		"echo_m": K.RED.darkened(0.2), "etched": K.BLUE.darkened(0.2), "prismatic": K.PURPLE, "fractal": K.PURPLE.darkened(0.2),
-		"gilded": K.GOLD.darkened(0.15), "probable": K.GREEN, "zero": Color("6d7378"), "orbit_m": K.BLUE.lightened(0.2), "insight_m": K.PURPLE.lightened(0.2)}.get(_special_key(sp), K.GREY)
+		"gilded": K.GOLD.darkened(0.15), "probable": K.GREEN, "zero": Color("6d7378"), "variable_c": Color("4aa3a0"), "orbit_m": K.BLUE.lightened(0.2), "insight_m": K.PURPLE.lightened(0.2)}.get(_special_key(sp), K.GREY)
 
 
 func _special_name(sp: Dictionary) -> String:
@@ -2667,7 +2673,8 @@ func _shop_item(i: int, entering: bool) -> Control:
 		if it.get("finish", "") != "":
 			c.material = _finish_material(it["finish"], size, float(i * 7))
 			c.material.set_shader_parameter("origin", size / 2.0)
-	else:
+	elif it["kind"] == "cell":
+		c = _special_cell(it["cell"], 112) as Token   # Tile Market
 		c = _item_token(it, size)
 	c.selected = sel_card == "shop:%d" % i
 	c.dimmed = it["sold"]

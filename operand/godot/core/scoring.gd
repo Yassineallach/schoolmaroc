@@ -26,6 +26,36 @@ static func levelled(def: Dictionary, level: int) -> Dictionary:
 	return {"chips": int(def["chips"]) + l * int(def["lvl_chips"]), "mult": int(def["mult"]) + l * int(def["lvl_mult"])}
 
 
+## Variable cells count as every digit for Patterns: each tries 1–9 and the best Pattern wins
+## (up to two Variable cells are searched; more stay as written).
+func _detect_with_wild(tiles: Array, digits: Array, opts: Dictionary) -> Dictionary:
+	var scored: Array = tiles.filter(func(t): return t.get("coating", "") != "zero")
+	var wild := []
+	for i in scored.size():
+		if scored[i].get("coating", "") == "variable_c" and wild.size() < 2:
+			wild.append(i)
+	var best := hands.detect_pattern(digits, opts)
+	if wild.is_empty():
+		return best
+	var trial := digits.duplicate()
+	for a in range(1, 10):
+		for b in (range(1, 10) if wild.size() > 1 else [0]):
+			trial[wild[0]] = a
+			if wild.size() > 1:
+				trial[wild[1]] = b
+			var p := hands.detect_pattern(trial, opts)
+			if hands.rank_of(p["pattern"]) > hands.rank_of(best["pattern"]):
+				best = p
+	return best
+
+
+static func _with_pattern(analysis: Dictionary, pat: Dictionary) -> Dictionary:
+	if analysis["pattern"] != pat["pattern"]:
+		analysis["pattern"] = pat["pattern"]
+		analysis["contains"] = pat["contains"].filter(func(id): return id != pat["pattern"] and id != "scatter")
+	return analysis
+
+
 ## line: {"tiles": [...], "ops": [...], "held": [...]}; levels: {"pattern:<id>"|"form:<id>": int}
 ## mods: Array of Effect (left to right). boss and bag: Effect or null. run: shared run data.
 ## The context every hook receives: hand classification plus the line's tiles.
@@ -35,10 +65,10 @@ func make_ctx(line: Dictionary, run := {}, rng = null) -> Dictionary:
 	var ops: Array = line["ops"]
 	var digits: Array = tiles.filter(func(t): return t.get("coating", "") != "zero").map(func(t): return int(t["value"]))
 	var opts := {"tolerance": run.get("tolerance", false), "step_skip": run.get("step_skip", false)}
-	var pat := hands.detect_pattern(digits, opts)
+	var pat := _detect_with_wild(tiles, digits, opts)
 	return {
 		"pattern": pat["pattern"], "contains": pat["contains"], "form": hands.detect_form(ops, run.get("smear", false), opts["tolerance"]),
-		"analysis": hands.analyze(digits, ops, run.get("smear", false), opts),
+		"analysis": _with_pattern(hands.analyze(digits, ops, run.get("smear", false), opts), pat),
 		"digits": digits, "ops": ops, "tiles": tiles, "held": held, "run": run, "rng": rng,
 		"tile": -1, "tile_index": -1, "tile_data": {},
 	}
@@ -108,6 +138,10 @@ func score_line(line: Dictionary, levels := {}, mods := [], boss = null, bag = n
 			for e in effs:
 				dollars += _apply(e[0], t, events, e[1], i, true)
 
+	# Celestial Mechanics: each Upgrade kept for this Pattern or Form gives ×1.5 Mult
+	for key in run.get("kept_upgrades", []):
+		if key == "pattern:" + pat["pattern"] or key == "form:" + form:
+			dollars += _apply({"x_mult": 1.5}, t, events, "upgrade")
 	# Modifiers, left to right; a Modifier's finish wraps its own effect
 	ctx["tile"] = -1; ctx["tile_index"] = -1; ctx["tile_data"] = {}
 	for m in mods:

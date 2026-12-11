@@ -1547,13 +1547,13 @@
   {
    "id": "tile_market",
    "name": "Tile Market",
-   "effect": "Tiles can appear in the shop.",
+   "effect": "Special cells (with a Coating) can be bought in the shop for your cells.",
    "requires": "—"
   },
   {
    "id": "coated_market",
    "name": "Coated Market",
-   "effect": "Shop cells may carry Coatings, Finishes and Marks.",
+   "effect": "Shop cells may also carry a Finish and a Mark.",
    "requires": "Tile Market"
   },
   {

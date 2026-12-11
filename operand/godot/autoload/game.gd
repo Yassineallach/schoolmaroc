@@ -101,6 +101,8 @@ func _note_discoveries() -> void:
 	for l in run.lemmas + run.blind_lemmas:
 		discover("lemmas", l["id"])
 	for it in run.shop.get("items", []):
+		if it["kind"] == "cell":
+			continue
 		discover({"modifier": "modifiers", "tool": "tools", "anomaly": "anomalies"}.get(it["kind"], "celestials"), it["id"])
 	for k in run.stats:
 		if str(k).begins_with("played_"):
