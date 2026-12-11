@@ -18,7 +18,7 @@ const Tools = preload("res://core/tools.gd")
 const Lemmas = preload("res://core/lemmas.gd")
 const Anomalies = preload("res://core/anomalies.gd")
 
-const REQUIREMENTS := [600, 3000, 7000, 12000, 18000, 25000, 34000, 45000]
+const REQUIREMENTS := [300, 800, 1800, 3500, 6000, 9000, 12500, 17000]   # tuned: docs/06-balance.md
 const WIN_ANTE := 8
 const BLIND_KINDS := ["small", "big", "boss"]
 const BLIND_MULT := [1.0, 1.5]
