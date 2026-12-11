@@ -43,6 +43,7 @@ func _init() -> void:
 	test_variable_theorems(catalog)
 	test_bosses_2(catalog)
 	test_rigor(catalog)
+	test_trials_2(catalog)
 	test_kakuro(catalog)
 	test_ante_grid(catalog)
 	test_bosses_and_bags(catalog)
@@ -57,9 +58,9 @@ func _initialize() -> void:
 func _finish() -> void:
 	test_sound()
 	test_mascot()
-	if suites_done != 25:
+	if suites_done != 26:
 		failures += 1
-		printerr("FAIL: only %d of 25 suites ran to the end (script error above)" % suites_done)
+		printerr("FAIL: only %d of 26 suites ran to the end (script error above)" % suites_done)
 	print("%d checks, %d failures" % [checks, failures])
 	if failures == 0:
 		var f := FileAccess.open("res://tests/tested.json", FileAccess.WRITE)
@@ -542,7 +543,7 @@ func test_trials(catalog: Dictionary) -> void:
 	is_true(ids.all(func(id): return Trials.READY.has(id) != Trials.NEEDS.has(id)), "trials: every Trial is either ready or says what it needs")
 	eq(Trials.READY.size() + Trials.NEEDS.size(), ids.size(), "trials: no unknown Trial ids")
 	var nr = Run.new_run(catalog, "T0")
-	eq(nr.apply_trial("c_omelette")["ok"], false, "trials: a Trial that is not ready cannot start")
+	eq(nr.apply_trial("c_no_such_trial")["ok"], false, "trials: an unknown Trial cannot start")
 	var mk := func(id: String, seed: String):
 		var x = Run.new_run(catalog, seed)
 		x.apply_trial(id)
@@ -2950,6 +2951,72 @@ func test_rigor(catalog: Dictionary) -> void:
 	var sv = Run.from_dict(catalog, JSON.parse_string(JSON.stringify(r6.to_dict())))
 	eq(sv.rigor, 6, "save: the Rigor level survives")
 	for id in ["r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8", "constant_s", "transient_s", "leased_s"]:
+		covered.append(id)
+	suites_done += 1
+
+
+## The 13 Trials that waited on Relics: each one's starting kit and special rule.
+func test_trials_2(catalog: Dictionary) -> void:
+	var sc = Scoring.new(catalog)
+	var t := func(id: String):
+		var x = Run.new_run(catalog, "TR2_" + id)
+		var r: Dictionary = x.apply_trial(id)
+		is_true(r["ok"], "trial %s: starts" % id)
+		return x
+	var ids := func(x) -> Array:
+		return x.modifiers.map(func(m): return m.id)
+	var om = t.call("c_omelette")
+	eq([ids.call(om), om.reward_for(0), om.reward_for(2), om.params["no_interest"], om.theorem_available("interest_bound")], [["accrual", "accrual", "accrual", "accrual", "accrual"], 0, 0, true, false], "trial c_omelette: five Accrual, no rewards, no interest, interest Theorems banned")
+	var ci = t.call("c_city")
+	is_true(ids.call(ci) == ["composite_streak", "step_skip"] and ci.modifiers.all(func(m): return m.state.get("constant", false)) and not ci.allowed_digits.has(1) and not ci.allowed_digits.has(3), "trial c_city: Constant Composite Streak and Step Skip; 1, 2, 3 cannot be written")
+	eq(sc.score_line({"tiles": [7, 4], "ops": ["+"]}, {}, [], null, null, ci._run_ctx(0))["chips"] - sc.score_line({"tiles": [7, 4], "ops": ["+"]})["chips"], 7, "trial c_city: 7, 8 and 9 cells score twice")
+	var ri = t.call("c_rich")
+	eq([ri.money, ri.theorems], [100, ["interest_bound", "unbounded_growth"]], "trial c_rich: $100 and both interest Theorems")
+	var cap_ctx: Dictionary = ri._run_ctx(0)
+	cap_ctx["chips_cap"] = 12
+	eq(sc.score_line({"tiles": [9, 8], "ops": ["+"]}, {}, [], null, null, cap_ctx)["chips"], 12, "trial c_rich: a line's Chips never exceed your money")
+	var kn = t.call("c_knife")
+	kn.modifiers.append(mod(catalog, "unit"))
+	kn.move_modifier(1, 0)
+	eq(ids.call(kn), ["absorption", "unit"], "trial c_knife: the Constant Absorption stays in the leftmost slot")
+	var md = t.call("c_mad")
+	is_true(ids.call(md) == ["pseudoprime", "dividend"] and md.modifiers[0].state["finish"] == "inverse" and not md.allowed_digits.has(1) and md.params["money_per_play"] == 0, "trial c_mad: Inverse Constant Pseudoprime, Constant Dividend, no 1, no Play money")
+	for k in 20:
+		md.boss_used = {}
+		md.choose_boss()
+		if md.boss_id == "sieve_boss":
+			break
+	is_true(md.boss_id != "sieve_boss", "trial c_mad: The Sieve never appears")
+	var me = t.call("c_medusa")
+	me.start_blind()
+	var mc: Vector2i = me.grid.white_cells().filter(func(c): return not me.is_locked(c))[0]
+	me.entries.erase(mc)
+	for li in me.grid.lines_at(mc):
+		for o in me.grid.lines[li]["cells"]:
+			me.entries.erase(o)
+	me.set_digit(mc, 8)
+	eq(me.grid.specials.get(mc, {}).get("coating", ""), "zero", "trial c_medusa: a written 8 turns its cell into a Zero cell")
+	var inf = t.call("c_inflation")
+	var p0: int = inf.price(5)
+	inf.stats["purchased"] = 3
+	eq(inf.price(5), p0 + 3, "trial c_inflation: prices rise $1 per purchase")
+	var br = t.call("c_bram")
+	eq([ids.call(br), br.consumables.map(func(c): return c["id"]), br.params["cell_weight"], br.params["cell_extras"]], [["absorb_coating"], ["charge", "toolbox"], 1, true], "trial c_bram: Constant Absorb Coating, Charge, Toolbox, Tile and Coated Market")
+	var fr = t.call("c_fragile")
+	fr.start_blind()
+	is_true(fr.grid.specials.values().all(func(sp): return sp.get("coating", "") == "crystal_c") and not fr._pack_kinds().has("tile_p") and not fr.tool_pool().has("charge") and fr.prob_mult() == 4.0, "trial c_fragile: every special cell Crystal, no Cell Packs or coating Tools, two Loaded Dice (×4 chances)")
+	var mo = t.call("c_monolith")
+	eq(ids.call(mo), ["variance", "zero_generator"], "trial c_monolith: Constant Variance and Inverse Constant Zero Generator")
+	var bl = t.call("c_blast")
+	eq([bl.params["plays"], bl.params["rewrites"], bl.params["mod_slots"], ids.call(bl), bl.theorems], [2, 2, 4, ["astrolabe", "escape_velocity"], ["star_catalog", "sky_survey"]], "trial c_blast: 2 Plays, 2 Rewrites, 4 slots, its Relics and Theorems")
+	var fv = t.call("c_five")
+	eq([fv.params["rewrites"], fv.params["mod_slots"], ids.call(fv)], [5, 7, ["recurrence_relation", "unit"]], "trial c_five: 5 Rewrites, 7 slots, Recurrence Relation and Unit Vector")
+	var nd = t.call("c_needle")
+	nd.start_blind()
+	var m0: int = nd.money
+	nd.rewrite(nd.open_lines()[0])
+	eq([nd.params["plays"], nd.money, ids.call(nd)], [1, m0 - 1, ["negative_balance"]], "trial c_needle: 1 Play, every Rewrite costs $1, Negative Balance")
+	for id in ["c_omelette", "c_city", "c_rich", "c_knife", "c_mad", "c_medusa", "c_inflation", "c_bram", "c_fragile", "c_monolith", "c_blast", "c_five", "c_needle"]:
 		covered.append(id)
 	suites_done += 1
 

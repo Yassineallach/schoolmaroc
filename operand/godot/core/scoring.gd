@@ -106,6 +106,8 @@ func score_line(line: Dictionary, levels := {}, mods := [], boss = null, bag = n
 			events.append({"source": "debuffed", "tile": i})   # this cell scores nothing
 			continue
 		var reps := 1 + (1 if td.get("mark", "") == "echo_m" else 0)
+		if run.get("double_digits", []).has(int(td["value"])):
+			reps += 1                       # a Trial: these digits score twice
 		for m in mods:
 			reps += m.on_tile_repeat(ctx)
 		for r in reps:
@@ -157,6 +159,10 @@ func score_line(line: Dictionary, levels := {}, mods := [], boss = null, bag = n
 		if fin.has("x_mult"):
 			dollars += _apply({"x_mult": fin["x_mult"]}, t, events, m.id + ":finish")
 
+	var cap: int = int(run.get("chips_cap", -1))
+	if cap >= 0 and t["chips"] > cap:
+		events.append({"source": "cap", "chips_to": cap, "mult_to": t["mult"], "chips_from": t["chips"], "mult_from": t["mult"]})
+		t["chips"] = maxi(cap, 0)        # Bounded Above: Chips never exceed your money
 	var nm: float = float(run.get("near_mult", 1.0))
 	if nm != 1.0:
 		# A near miss (Estimation): the whole line scores less.

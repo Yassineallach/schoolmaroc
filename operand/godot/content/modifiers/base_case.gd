@@ -7,6 +7,6 @@ func on_line_played(ctx: Dictionary) -> void:
 	var res: Dictionary = ctx["result"]
 	if (res["pattern"] == "sequence" or res["contains"].has("sequence")) and res["analysis"]["numbers"].has(1):
 		if run.cons_room():
-			var pool: Array = Tools.SPEC.keys()
+			var pool: Array = run.tool_pool()
 			pool.sort()
 			run.consumables.append({"id": run.rng.pick("tool", pool), "kind": "tool"})

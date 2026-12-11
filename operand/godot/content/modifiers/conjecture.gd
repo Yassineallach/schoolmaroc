@@ -6,6 +6,6 @@ func on_pack_open(ctx: Dictionary) -> void:
 	var run = ctx["run"]
 	if run.rng.chance("conjecture", 2, run.prob_mult()):
 		if run.cons_room():
-			var pool: Array = Tools.SPEC.keys()
+			var pool: Array = run.tool_pool()
 			pool.sort()
 			run.consumables.append({"id": run.rng.pick("tool", pool), "kind": "tool"})

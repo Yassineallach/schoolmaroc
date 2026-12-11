@@ -211,6 +211,21 @@ func apply_trial(id: String) -> Dictionary:
 	for k in sp.get("params", {}):
 		params[k] = sp["params"][k]
 	money = int(sp.get("money", money))
+	for d in sp.get("banned_digits", []):
+		allowed_digits.erase(d)
+	for t in sp.get("theorems", []):
+		theorems.append(t)
+		_apply_theorem(t)
+	for rl in sp.get("relics", []):
+		var m = Registry.make("modifiers", entry("modifiers", rl["id"]))
+		for k in rl:
+			if k != "id":
+				m.state[k] = rl[k]          # constant, finish, fixed …
+		if trial_rule("all_constant", false):
+			m.state["constant"] = true
+		modifiers.append(m)
+	for c in sp.get("consumables", []):
+		consumables.append(c.duplicate())
 	if sp.has("ante"):
 		ante = int(sp["ante"])
 	boss_used = {}
@@ -437,6 +452,9 @@ func start_blind() -> Dictionary:
 		_trial_new_grid()
 		for sp in cell_specials:
 			_place_cell_special(sp)
+		if trial_rule("all_crystal", false):
+			for c in grid.specials:
+				grid.specials[c]["coating"] = "crystal_c"   # Fragile: every special cell is Crystal
 	if trial_rule("burn_scored_digits", false):
 		trial_state["burned"] = []   # spent digits come back with each Challenge
 	grid.digits = rules["digits"].duplicate()
@@ -526,6 +544,12 @@ func set_digit(c: Vector2i, d: int) -> Dictionary:
 			if o != c and digit_at(o) == d:
 				return _err("%d is already in this line" % d)
 	entries[c] = d
+	if trial_rule("zero_on_high", false) and d >= 7:
+		# Gorgon: a 7, 8 or 9 written into the grid turns its cell into a Zero cell.
+		var sp: Dictionary = grid.specials.get(c, {}).duplicate()
+		sp["coating"] = "zero"
+		grid.specials[c] = sp
+		_best_cache = {}
 	return {"ok": true}
 
 
@@ -702,6 +726,7 @@ func _run_ctx(entered: int, li := -1) -> Dictionary:
 		"target": int(grid.lines[li]["target"]) if grid and li >= 0 else 0,
 		"junctions": grid.lines[li]["cells"].size() - entered if grid and li >= 0 else 0,
 		"specials": grid.specials.size() if grid else 0, "sacrificed": boss_state.get("sacrificed", false),
+		"double_digits": trial_rule("double_score_digits", []), "chips_cap": money if trial_rule("chips_cap_money", false) else -1,
 		"kept_upgrades": consumables.filter(func(c): return c["kind"] == "celestial").map(func(c): return celestial_key(c["id"])) if params.get("kept_upgrades_mult", false) else []}
 
 
@@ -902,9 +927,14 @@ func breakdown(events: Array) -> Dictionary:
 		if src == "tile":
 			digits += int(e.get("chips", 0))
 			continue
+		if src == "debuffed":
+			continue
 		if e.has("chips_to"):
-			var kind := "bosses" if src.begins_with("boss:") else "bags"
-			bonuses.append({"label": entry(kind, src.split(":")[1]).get("name", src), "chips_from": e["chips_from"],
+			var label_to: String = "Chips capped by your money"
+			if ":" in src:
+				var kind := "bosses" if src.begins_with("boss:") else "bags"
+				label_to = entry(kind, src.split(":")[1]).get("name", src)
+			bonuses.append({"label": label_to, "chips_from": e["chips_from"],
 				"chips_to": e["chips_to"], "mult_from": e["mult_from"], "mult_to": e["mult_to"]})
 			continue
 		var key := src
@@ -914,6 +944,8 @@ func breakdown(events: Array) -> Dictionary:
 			"coating": label = "Special cells"
 			"finish": label = "Cell finishes"
 			"held": label = "Pending digits"
+			"near": label = "Near miss"
+			"upgrade": label = "Kept Upgrades"
 			_:
 				key = src.split(":")[0]
 				label = entry("modifiers", key).get("name", key)
@@ -1004,6 +1036,10 @@ func open_lines() -> Array:
 func rewrite(li: int) -> Dictionary:
 	if phase != "round" or rewrites_left <= 0:
 		return _err("no Rewrites left")
+	var cost: int = int(trial_rule("rewrite_cost", 0))
+	if cost > 0 and not can_afford(cost):
+		return _err("a Rewrite costs $%d" % cost)
+	money -= cost
 	if li < 0 or li >= grid.lines.size() or not grid.is_open(li):
 		return _err("choose an unplayed line")
 	var before: int = grid.lines[li]["target"]
@@ -1023,7 +1059,7 @@ func rewrite(li: int) -> Dictionary:
 	# Insight Mark: each marked cell of the rewritten line creates a Tool (room permitting).
 	for c in grid.lines[li]["cells"]:
 		if grid.specials.get(c, {}).get("mark", "") == "insight_m" and cons_room():
-			var pool: Array = Tools.SPEC.keys()
+			var pool: Array = tool_pool()
 			pool.sort()
 			consumables.append({"id": rng.pick("tool", pool), "kind": "tool"})
 			lemma_events.append({"id": "", "text": "Insight Mark: a Tool", "mark": "insight_m"})
@@ -1216,7 +1252,18 @@ func _shop_relic_of(rarity: String) -> Dictionary:
 
 ## A shop price after discounts (never below $1).
 func price(base: int) -> int:
-	return maxi(1, int(round(base * float(params.get("price_mult", 1.0)))))
+	var p := maxi(1, int(round(base * float(params.get("price_mult", 1.0)))))
+	if trial_rule("price_inflation", false):
+		p += int(stats.get("purchased", 0))     # Inflation: $1 more after every purchase
+	return p
+
+
+## Tools that can be offered or created (a Trial can ban some).
+func tool_pool() -> Array:
+	var banned: Array = trial_rule("banned_tools", [])
+	var pool: Array = Tools.SPEC.keys().filter(func(t): return not banned.has(t))
+	pool.sort()
+	return pool
 
 
 func _roll_item() -> Dictionary:
@@ -1257,7 +1304,7 @@ func _roll_item() -> Dictionary:
 		ids.sort()
 		return {"kind": "anomaly", "id": rng.pick("shop", ids), "base_cost": 4, "cost": price(4), "sold": false}
 	if roll2 > cel_w:
-		var tools: Array = Tools.SPEC.keys()
+		var tools: Array = tool_pool()
 		tools.sort()
 		return {"kind": "tool", "id": rng.pick("shop", tools), "base_cost": 3, "cost": price(3), "sold": false}
 	var c: Dictionary = rng.pick("shop", catalog["celestials"])
@@ -1418,6 +1465,8 @@ func sell_modifier(i: int) -> Dictionary:
 
 
 func move_modifier(from: int, to: int) -> void:
+	if modifiers.any(func(m): return m.state.get("fixed", false)) and (from == 0 or to == 0):
+		return       # a Relic fixed in the leftmost slot stays there (Knife's Edge)
 	if from >= 0 and from < modifiers.size() and to >= 0 and to < modifiers.size():
 		var m = modifiers[from]
 		modifiers.remove_at(from)
@@ -1491,7 +1540,7 @@ func _theorem_id_by_name(name: String) -> String:
 
 ## Ready, not owned, and its prerequisite (if any) already redeemed.
 func theorem_available(id: String) -> bool:
-	if not THEOREMS_READY.has(id) or theorems.has(id):
+	if not THEOREMS_READY.has(id) or theorems.has(id) or trial_rule("banned_theorems", []).has(id):
 		return false
 	var req: String = entry("theorems", id).get("requires", "—")
 	return req == "—" or req == "" or theorems.has(_theorem_id_by_name(req))
@@ -1645,6 +1694,8 @@ func _pack_kinds() -> Array:
 	var kinds: Array = PACKS_READY.keys()
 	if trial_rule("no_shop_relics", false) or params["mod_slots"] <= 0:
 		kinds.erase("modifier_p")
+	for k in trial_rule("banned_packs", []):
+		kinds.erase(k)
 	return kinds
 
 
@@ -1711,7 +1762,7 @@ func _pack_choices(kind: String, n: int) -> Array:
 	if kind == "orbit_p":
 		pool = catalog["celestials"].map(func(c): return c["id"])
 	elif kind == "toolkit_p":
-		pool = Tools.SPEC.keys()
+		pool = tool_pool()
 		pool.sort()
 		if params.get("anomaly_in_toolkit", false):
 			# Anomaly Detector: each choice has a 1 in 5 chance to be an Anomaly instead.

@@ -231,7 +231,7 @@ static func _use_plain(run, id: String) -> Dictionary:
 				if id == "star_chart":
 					c = {"id": run.rng.pick("tool", run.catalog["celestials"])["id"], "kind": "celestial"}
 				else:
-					var pool: Array = SPEC.keys().filter(func(t): return t != "toolbox")
+					var pool: Array = run.tool_pool().filter(func(t): return t != "toolbox")
 					pool.sort()
 					c = {"id": run.rng.pick("tool", pool), "kind": "tool"}
 				run.consumables.append(c)

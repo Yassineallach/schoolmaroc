@@ -63,7 +63,8 @@ static func when(id: String) -> String:
 
 ## A new Lemma for an Ante: any ready Lemma whose minimum Ante is reached.
 static func roll(run) -> Dictionary:
-	var pool: Array = SPEC.keys().filter(func(id): return run.ante >= SPEC[id][1])
+	var banned: Array = run.trial_rule("banned_lemmas", [])
+	var pool: Array = SPEC.keys().filter(func(id): return run.ante >= SPEC[id][1] and not banned.has(id))
 	pool.sort()
 	var l := {"id": run.rng.pick("lemma", pool)}
 	if l["id"] == "orbital_l":

@@ -6,6 +6,6 @@ func on_line_played(ctx: Dictionary) -> void:
 	var run = ctx["run"]
 	if int(ctx["money_before"]) <= 4:
 		if run.cons_room():
-			var pool: Array = Tools.SPEC.keys()
+			var pool: Array = run.tool_pool()
 			pool.sort()
 			run.consumables.append({"id": run.rng.pick("tool", pool), "kind": "tool"})

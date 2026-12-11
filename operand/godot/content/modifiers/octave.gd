@@ -7,6 +7,6 @@ func on_line_played(ctx: Dictionary) -> void:
 	for d in ctx["result"]["analysis"]["numbers"]:
 		if d == 8 and run.rng.chance("octave", 4, run.prob_mult()):
 			if run.cons_room():
-				var pool: Array = Tools.SPEC.keys()
+				var pool: Array = run.tool_pool()
 				pool.sort()
 				run.consumables.append({"id": run.rng.pick("tool", pool), "kind": "tool"})
