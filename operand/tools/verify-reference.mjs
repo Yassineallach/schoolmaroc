@@ -134,8 +134,19 @@ if (chal) {
       if (!n) missing.push(`${k} has no OPERAND equivalent`);
       else if (!c.effect.includes(n)) missing.push(`starting item ${n} not mentioned`);
     }
-    for (const [, k, v] of start.matchAll(/\{id\s*=\s*'(hands|discards|joker_slots|hand_size|dollars)',\s*value\s*=\s*(\d+)\}/g))
+    // Hand size has no grid equivalent; like Juggle and Ouija it maps to Rewrites one for one,
+    // from the reference's 8 to Standard Rules' 4 (so Rewrites = hand size − 4). It is only
+    // checked when the challenge does not also set discards (those map to Rewrites directly).
+    const hasDiscards = /\{id\s*=\s*'discards'/.test(start);
+    for (const [, k, v] of start.matchAll(/\{id\s*=\s*'(hands|discards|joker_slots|hand_size|dollars)',\s*value\s*=\s*(\d+)\}/g)) {
+      if (k === 'hand_size') {
+        if (hasDiscards) continue;
+        const rw = Number(v) - 4;
+        if (!new RegExp(`\\b${rw} Rewrites`).test(c.effect)) missing.push(`hand_size = ${v} (${rw} Rewrites) not reflected`);
+        continue;
+      }
       if (!new RegExp(`\\b${v}\\b`).test(c.effect)) missing.push(`${k} = ${v} not reflected`);
+    }
     missing.length ? bad(c.id, missing.join('; ')) : ok(c.id);
   }
   // Every reference challenge must be mapped.

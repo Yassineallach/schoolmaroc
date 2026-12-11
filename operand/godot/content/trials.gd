@@ -59,7 +59,7 @@ const READY := {
 	"c_blast": {"params": {"plays": 2, "rewrites": 2, "mod_slots": 4},
 		"relics": [{"id": "astrolabe", "constant": true}, {"id": "escape_velocity", "constant": true}],
 		"theorems": ["star_catalog", "sky_survey"], "banned_theorems": ["induction_step", "strong_induction"], "banned_relics": ["trade_off"]},
-	"c_five": {"params": {"rewrites": 5, "mod_slots": 7}, "relics": [{"id": "recurrence_relation"}, {"id": "unit"}],
+	"c_five": {"params": {"rewrites": 6, "mod_slots": 7}, "relics": [{"id": "recurrence_relation"}, {"id": "unit"}],
 		"banned_relics": ["capacity", "breadth", "shrinking_bound"]},
 	"c_needle": {"params": {"plays": 1, "rewrites": 6}, "money": 10, "rewrite_cost": 1, "relics": [{"id": "negative_balance"}],
 		"banned_theorems": ["induction_step", "strong_induction"], "banned_relics": ["trade_off"]},

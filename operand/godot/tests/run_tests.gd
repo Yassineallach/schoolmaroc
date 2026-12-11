@@ -3012,7 +3012,7 @@ func test_trials_2(catalog: Dictionary) -> void:
 	var bl = t.call("c_blast")
 	eq([bl.params["plays"], bl.params["rewrites"], bl.params["mod_slots"], ids.call(bl), bl.theorems], [2, 2, 4, ["astrolabe", "escape_velocity"], ["star_catalog", "sky_survey"]], "trial c_blast: 2 Plays, 2 Rewrites, 4 slots, its Relics and Theorems")
 	var fv = t.call("c_five")
-	eq([fv.params["rewrites"], fv.params["mod_slots"], ids.call(fv)], [5, 7, ["recurrence_relation", "unit"]], "trial c_five: 5 Rewrites, 7 slots, Recurrence Relation and Unit Vector")
+	eq([fv.params["rewrites"], fv.params["mod_slots"], ids.call(fv)], [6, 7, ["recurrence_relation", "unit"]], "trial c_five: 6 Rewrites, 7 slots, Recurrence Relation and Unit Vector")
 	var nd = t.call("c_needle")
 	nd.start_blind()
 	var m0: int = nd.money

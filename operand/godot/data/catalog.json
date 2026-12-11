@@ -2765,7 +2765,7 @@
   {
    "id": "c_bram",
    "name": "Absorb Everything",
-   "effect": "No Relics in the shop. Start with a Constant Absorb Coating, Charge, Toolbox, Cell Market and Coated Market.",
+   "effect": "No Relics in the shop. Start with a Constant Absorb Coating, Charge, Toolbox, Tile Market and Coated Market.",
    "extra": ""
   },
   {
@@ -2788,8 +2788,8 @@
   },
   {
    "id": "c_five",
-   "name": "Five Rewrites",
-   "effect": "5 Rewrites, 7 Relic slots. Start with Recurrence Relation and Unit Vector. Capacity, Breadth and Shrinking Bound are banned.",
+   "name": "Six Rewrites",
+   "effect": "6 Rewrites, 7 Relic slots. Start with Recurrence Relation and Unit Vector. Capacity, Breadth and Shrinking Bound are banned.",
    "extra": ""
   },
   {
