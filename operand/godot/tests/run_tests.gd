@@ -46,6 +46,7 @@ func _init() -> void:
 	test_trials_2(catalog)
 	test_achievements(catalog)
 	test_systems(catalog)
+	test_unlocks(catalog)
 	test_kakuro(catalog)
 	test_ante_grid(catalog)
 	test_bosses_and_bags(catalog)
@@ -60,9 +61,9 @@ func _initialize() -> void:
 func _finish() -> void:
 	test_sound()
 	test_mascot()
-	if suites_done != 28:
+	if suites_done != 29:
 		failures += 1
-		printerr("FAIL: only %d of 28 suites ran to the end (script error above)" % suites_done)
+		printerr("FAIL: only %d of 29 suites ran to the end (script error above)" % suites_done)
 	print("%d checks, %d failures" % [checks, failures])
 	if failures == 0:
 		var f := FileAccess.open("res://tests/tested.json", FileAccess.WRITE)
@@ -3161,6 +3162,78 @@ func test_systems(catalog: Dictionary) -> void:
 	for id in ["s_loop", "s_score", "s_handeval", "s_blinds", "s_scaling", "s_economy", "s_shop", "s_rng", "s_rarity", "s_sell",
 			"s_stats", "s_save", "s_endless", "s_grid", "s_suits", "s_faces", "s_hidden_cards", "s_art", "s_platform"]:
 		covered.append(id)
+	suites_done += 1
+
+
+func test_unlocks(catalog: Dictionary) -> void:
+	var U = load("res://core/unlocks.gd")
+	var ok_ids := true
+	for id in U.LOCKED:
+		var kind: String = U.LOCKED[id][0]
+		if not catalog[kind].any(func(e): return e["id"] == id):
+			ok_ids = false
+	is_true(ok_ids, "unlocks: every locked id is a real item")
+	eq([U.LOCKED.values().filter(func(v): return v[0] == "modifiers").size(), U.LOCKED.values().filter(func(v): return v[0] == "theorems").size(), U.LOCKED.values().filter(func(v): return v[0] == "bags").size()], [40, 16, 14], "unlocks: the reference's locked Jokers (40 of its 45; its 5 Legendaries come only from Genius), Vouchers and Decks")
+	# Locked items are never offered
+	var x = Run.new_run(catalog, "LOCK")
+	x.locked = U.LOCKED.keys()
+	x.phase = "shop"
+	var seen := {}
+	for k in 3000:
+		var it: Dictionary = x._roll_item()
+		if it["kind"] == "modifier":
+			seen[it["id"]] = true
+	is_true(not seen.keys().any(func(id): return x.locked.has(id)), "unlocks: locked Relics never appear in the shop")
+	for k in 300:
+		for id in x._pack_choices("modifier_p", 4):
+			seen[id] = true
+	is_true(not seen.keys().any(func(id): return x.locked.has(id)), "unlocks: nor in Relic Packs")
+	is_true(not x.theorem_available("halving") and x.theorem_available("discount"), "unlocks: a locked Theorem is never offered")
+	# Progress and unlocking
+	var prof := {"career": {}, "best_ante": 0}
+	var ctx := {"career": U.career(prof, null), "profile": prof, "discovered": {}, "run": null}
+	eq(U.check([], ctx), [], "unlocks: nothing opens at the start")
+	var r = Run.new_run(catalog, "LOCK2")
+	r.stats["lines"] = 150
+	r.stats["relics_sold"] = 21
+	r.stats["gilded_played"] = true
+	r.ante = 4
+	var ctx2 := {"career": U.career(prof, r), "profile": prof, "discovered": {}, "run": r}
+	eq(U.progress("last_term", ctx2), [150, 200], "unlocks: progress counts the run in progress (150/200 lines)")
+	var got: Array = U.check([], ctx2)
+	is_true(got.has("valuation") and got.has("gilt_edge") and got.has("duplicate_mod") and not got.has("last_term") and not got.has("contradiction"), "unlocks: met conditions open (%s)" % [got])
+	U.fold(prof, r)
+	U.fold(prof, r)
+	eq(prof["career"]["lines"], 150, "unlocks: a run is folded into the career only once")
+	var r2 = Run.new_run(catalog, "LOCK3")
+	r2.stats["lines"] = 60
+	var ctx3 := {"career": U.career(prof, r2), "profile": prof, "discovered": {}, "run": r2}
+	is_true(U.check(["valuation", "gilt_edge", "duplicate_mod"], ctx3).has("last_term"), "unlocks: career totals carry across runs (150 + 60 lines)")
+	# Wins: Rule Variant chain and Rigor
+	var w = Run.new_run(catalog, "LOCKWIN", "draft", 3)
+	w.won = true
+	w.stats["rounds"] = 11
+	w.stats["max_relics"] = 3
+	w.stats["played_scatter"] = 4
+	w.stats["forms_played"] = ["mixed"]
+	var p3 := {"career": {}}
+	U.fold(p3, w)
+	var c3 := {"career": U.career(p3, null), "profile": p3, "discovered": {}, "run": null}
+	var got3: Array = U.check([], c3)
+	is_true(["toolkit", "merchant", "wide", "composition", "smallest_prime", "draft_paper", "duality", "trinity", "tetrad", "order", "uniformity", "invariant"].all(func(id): return got3.has(id)) and not got3.has("stereo") and not got3.has("orbital"), "unlocks: a win at Rigor 3 with Standard Rules in 11 Challenges opens what it should (%s)" % [got3])
+	# Discoveries open Rule Variants
+	var disc := {"modifiers": {}}
+	for k in 50:
+		disc["modifiers"]["m%d" % k] = true
+	is_true(U.check([], {"career": {}, "profile": {}, "discovered": disc, "run": null}) == ["proof", "capital"], "unlocks: discovering 50 items opens Proof and Capital Rules")
+	# Every locked item has a reachable condition text and a progress pair
+	var shapes_ok := true
+	for id in U.LOCKED:
+		var pr: Array = U.progress(id, ctx3)
+		if pr.size() != 2 or int(pr[1]) < 1 or str(U.LOCKED[id][1]) == "":
+			shapes_ok = false
+	is_true(shapes_ok, "unlocks: every condition reports progress")
+	covered.append("s_unlock")
 	suites_done += 1
 
 

@@ -538,7 +538,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 8 | Seeded pseudo-random streams per purpose | Seeded randomness | **Seeded RNG** | Named RNG streams from one run seed so shops, grids, special cells and Rewrites are reproducible; seeds shareable. | adapted | — | tested ✓src |
 | 9 | Rarity weights for Jokers (common/uncommon/rare), legendary via Soul | Rarity weights | **Rarity weights** | Common 70 / Uncommon 25 / Rare 5; Legendary only via Genius. | adapted | — | tested ✓src |
 | 10 | Sell value = half cost; Jokers reorderable | Selling and ordering | **Selling and ordering** | Sell for half cost; Relic order matters (left to right). | adapted | — | tested ✓src |
-| 11 | Unlock conditions for Jokers, decks, vouchers; discovery | Unlocks and discovery | **Unlocks and Collection** | Each locked item has a condition; Collection shows discovered/undiscovered. | adapted | — | designed ✓src |
+| 11 | Unlock conditions for Jokers, decks, vouchers; discovery | Unlocks and discovery | **Unlocks and Collection** | Each locked item has a condition; Collection shows discovered/undiscovered. | adapted | — | tested ✓src |
 | 12 | Profile stats: hands played, best hand, etc. | Statistics | **Statistics** | Per-profile stats and run history. | adapted | — | tested ✓src |
 | 13 | Autosave run state and profile | Save/load | **Save/load** | Autosave run after every action; profile save separate. | adapted | — | tested ✓src |
 | 14 | Endless mode after Ante 8 | Endless mode | **Endless mode** | Continue past Ante 8 with steep scaling. | adapted | — | tested ✓src |

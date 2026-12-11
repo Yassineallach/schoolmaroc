@@ -454,6 +454,7 @@
  "s_hidden_cards",
  "s_art",
  "s_platform",
+ "s_unlock",
  "integer",
  "absolute",
  "prohibition",

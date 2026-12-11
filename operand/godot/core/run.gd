@@ -105,6 +105,7 @@ var last_consumable := {}       # the last Tool or Upgrade used (for Recall): {"
 var lemmas: Array = []          # held Lemmas: [{"id", "pattern"?}], oldest first
 var blind_lemmas: Array = []    # this Ante's Lemmas for skipping the Minor and the Major Challenge
 var cell_specials: Array = []  # special cells collected from Cell Packs: put on every new grid
+var locked: Array = []          # ids still locked for this player (Unlocks); never offered
 var rigor := 1                  # difficulty level 1–8 (the reference's Stakes), cumulative
 var next_line := {}             # one-shot rules for the next line submitted (Parenthesis, Rounding)
 var skipped: Array = []         # Challenges (0 Minor, 1 Major) skipped this Ante
@@ -294,6 +295,16 @@ func _adjacent_tiles(li: int) -> Array:
 	return out
 
 
+## Money spent and items bought, for unlocks (career totals).
+func _spent(amount: int, kind := "") -> void:
+	stats["dollars_spent"] = int(stats.get("dollars_spent", 0)) + maxi(amount, 0)
+	if kind != "":
+		var k: String = {"tool": "tools_bought", "celestial": "planets_bought", "cell": "cells_bought"}.get(kind, "")
+		if k != "":
+			stats[k] = int(stats.get(k, 0)) + 1
+	stats["max_relics"] = maxi(int(stats.get("max_relics", 0)), modifiers.size())
+
+
 ## Upgrades used: a counter and the set of Planets (Astrolabe, Survey).
 func _note_upgrade(id: String) -> void:
 	var used: Array = stats.get("upgrades_used", [])
@@ -333,6 +344,8 @@ func _sweep_destroyed() -> Array:
 ## Some Relics only exist at certain times (Isotope after Half-Life has decayed; Half-Life not
 ## after that). Used by every pool that offers Relics.
 func relic_allowed(id: String) -> bool:
+	if locked.has(id):
+		return false
 	if id == "isotope":
 		return stats.get("half_life_decayed", false)
 	if id == "half_life":
@@ -363,6 +376,9 @@ func note_erased(digits: Array, by: String) -> void:
 	if digits.is_empty():
 		return
 	stats["erased"] = stats.get("erased", 0) + digits.size()
+	if by != "unsubmitted":
+		boss_state["sevens"] = int(boss_state.get("sevens", 0)) + digits.filter(func(d): return int(d) == 7).size()
+		stats["max_sevens"] = maxi(int(stats.get("max_sevens", 0)), int(boss_state["sevens"]))
 	for m in active_relics():
 		m.on_digits_erased({"run": self, "digits": digits, "by": by})
 
@@ -919,6 +935,17 @@ func submit(li: int) -> Dictionary:
 		stats["ratio4"] = true
 	if out["numbers"] == [1, 2, 4, 8]:
 		stats["doubling_seq"] = true
+	# For unlocks: primes scored, operators used, a 7 in an All Divide line, Gilded cells played,
+	# and whether every line of this Challenge was All Plus.
+	stats["primes_scored"] = int(stats.get("primes_scored", 0)) + out["numbers"].filter(func(n): return n in [2, 3, 5, 7]).size()
+	for o in ops:
+		stats["ops_" + o] = int(stats.get("ops_" + o, 0)) + 1
+	if out["form"] == "quotient" and out["numbers"].has(7):
+		stats["seven_quotient"] = true
+	if r["tiles"].any(func(t): return t is Dictionary and t.get("coating", "") == "gilded"):
+		stats["gilded_played"] = true
+	if out["form"] != "sum":
+		boss_state["not_all_plus"] = true
 	if open_lines().is_empty() and boss_state.get("fresh_grid", false):
 		stats["grid_in_one"] = true
 	_check_round_end()
@@ -1055,6 +1082,7 @@ func rewrite(li: int) -> Dictionary:
 	if cost > 0 and not can_afford(cost):
 		return _err("a Rewrite costs $%d" % cost)
 	money -= cost
+	_spent(cost)
 	if li < 0 or li >= grid.lines.size() or not grid.is_open(li):
 		return _err("choose an unplayed line")
 	var before: int = grid.lines[li]["target"]
@@ -1066,6 +1094,8 @@ func rewrite(li: int) -> Dictionary:
 	for c in grid.lines[li]["cells"]:
 		if entries.has(c):
 			written.append(entries[c])
+	if written.size() >= 3 and scoring.hands.detect_pattern(written)["pattern"] == "geometric":
+		stats["rewrote_ratio"] = true
 	var paid := 0
 	for m in active_relics():
 		paid += int(m.on_rewrite({"run": self, "line": li, "written": written, "first": rewrites_this_round == 1,
@@ -1091,6 +1121,17 @@ func _check_round_end() -> void:
 		stats["rounds"] += 1
 		stats["unused_rewrites"] = stats.get("unused_rewrites", 0) + rewrites_left
 		_orbit_marks()
+		var used_plays: int = int(rules["plays"]) - plays_left
+		stats["single_streak"] = int(stats.get("single_streak", 0)) + 1 if used_plays == 1 else 0
+		stats["max_single_streak"] = maxi(int(stats.get("max_single_streak", 0)), int(stats["single_streak"]))
+		if blind == 2 and used_plays == 1 and rewrites_this_round == 0:
+			stats["boss_one_play"] = true
+		if blind == 2 and not round_patterns.is_empty() and round_patterns[-1] == "scatter":
+			stats["boss_scatter"] = true
+		if used_plays > 0 and not boss_state.get("not_all_plus", false):
+			stats["all_plus_challenge"] = true
+		if int(rules["rewrites"]) <= 1:
+			stats["few_rewrites_win"] = true
 		if blind == 2:
 			bag.on_boss_defeated(self)
 		if blind == 2 and ante == int(trial_rule("constant_after_ante", -1)):
@@ -1190,6 +1231,11 @@ func _compute_cash_out() -> void:
 	if not rules["no_interest"] and money >= 5:
 		var interest: int = rules["interest_per"] * min(money / 5, rules["interest_cap"] / 5)
 		rows.append({"label": "Interest", "dollars": interest})
+		if money / 5 >= rules["interest_cap"] / 5:
+			stats["interest_streak"] = int(stats.get("interest_streak", 0)) + 1
+		else:
+			stats["interest_streak"] = 0
+		stats["max_interest_streak"] = maxi(int(stats.get("max_interest_streak", 0)), int(stats["interest_streak"]))
 	var rent := 0
 	for m in modifiers:
 		if m.state.get("leased", false):
@@ -1393,6 +1439,7 @@ func buy_and_use(i: int) -> Dictionary:
 		if it["sold"]:
 			return _err("sold out")
 		money -= it["cost"]
+		_spent(it["cost"], it["kind"])
 		var tr: Dictionary = Tools.use(self, it["id"], [])
 		if not tr.get("ok", false):
 			money += it["cost"]
@@ -1412,6 +1459,7 @@ func buy_and_use(i: int) -> Dictionary:
 	if not can_afford(it["cost"]):
 		return _err("not enough money")
 	money -= it["cost"]
+	_spent(it["cost"], it["kind"])
 	it["sold"] = true
 	stats["purchased"] = stats.get("purchased", 0) + 1
 	var key := celestial_key(it["id"])
@@ -1454,6 +1502,7 @@ func buy(i: int) -> Dictionary:
 			return _err("no free consumable slot")
 		consumables.append({"id": it["id"], "kind": it["kind"]})
 	money -= it["cost"]
+	_spent(it["cost"], it["kind"])
 	it["sold"] = true
 	stats["purchased"] = stats.get("purchased", 0) + 1
 	return {"ok": true}
@@ -1471,6 +1520,7 @@ func sell_modifier(i: int) -> Dictionary:
 		return _err("a Constant Relic cannot be sold")
 	money += sell_value(m) + int(m.on_sell({"run": self}).get("dollars", 0))
 	modifiers.remove_at(i)
+	stats["relics_sold"] = int(stats.get("relics_sold", 0)) + 1
 	if phase == "round":
 		boss_state["sacrificed"] = true      # The Sacrifice: cells score again
 		_best_cache = {}
@@ -1500,6 +1550,7 @@ func reroll() -> Dictionary:
 		shop["free_rerolls"] -= 1        # Entropy: free, and the price does not go up
 	else:
 		money -= shop["reroll_cost"]
+		_spent(shop["reroll_cost"])
 		shop["rerolls"] += 1
 		shop["reroll_cost"] = (0 if shop.get("free_rerolls_base", false) else maxi(0, params["reroll_base"])) + shop["rerolls"]
 	_fill_shop()   # items only: Packs and the Theorem stay
@@ -1555,7 +1606,7 @@ func _theorem_id_by_name(name: String) -> String:
 
 ## Ready, not owned, and its prerequisite (if any) already redeemed.
 func theorem_available(id: String) -> bool:
-	if not THEOREMS_READY.has(id) or theorems.has(id) or trial_rule("banned_theorems", []).has(id):
+	if not THEOREMS_READY.has(id) or theorems.has(id) or trial_rule("banned_theorems", []).has(id) or locked.has(id):
 		return false
 	var req: String = entry("theorems", id).get("requires", "—")
 	return req == "—" or req == "" or theorems.has(_theorem_id_by_name(req))
@@ -1584,9 +1635,12 @@ func redeem_theorem(which := 0) -> Dictionary:
 	if not can_afford(t["cost"]):
 		return _err("not enough money")
 	money -= t["cost"]
+	_spent(t["cost"])
 	t["sold"] = true
 	theorems.append(t["id"])
 	stats["purchased"] = stats.get("purchased", 0) + 1
+	if t["id"] == "empty_set":
+		stats["empty_set"] = int(stats.get("empty_set", 0)) + 1
 	_apply_theorem(t["id"])
 	return {"ok": true, "id": t["id"]}
 
@@ -1695,6 +1749,7 @@ func reroll_boss() -> Dictionary:
 		return _err(why)
 	var before := boss_id
 	money -= BOSS_REROLL_COST
+	_spent(BOSS_REROLL_COST)
 	boss_rerolls_used += 1
 	for i in 8:
 		choose_boss()
@@ -1759,6 +1814,7 @@ func open_pack(i: int) -> Dictionary:
 	if choices.is_empty():
 		return _err("nothing left to find in this Pack")
 	money -= pk["cost"]
+	_spent(pk["cost"])
 	pk["sold"] = true
 	stats["purchased"] = stats.get("purchased", 0) + 1
 	pack_open = {"id": pk["id"], "size": pk["size"], "choices": choices, "taken": [], "picks_left": spec[1]}
@@ -1992,7 +2048,7 @@ func to_dict() -> Dictionary:
 		"trial_id": trial_id, "trial_state": trial_state,
 		"theorems": theorems, "pack_open": pack_open, "boss_rerolls_used": boss_rerolls_used,
 		"chaos_id": chaos_id, "last_consumable": last_consumable,
-		"lemmas": lemmas, "blind_lemmas": blind_lemmas, "next_line": next_line, "boss_state": boss_state, "rigor": rigor, "skipped": skipped, "cell_specials": cell_specials,
+		"lemmas": lemmas, "blind_lemmas": blind_lemmas, "next_line": next_line, "boss_state": boss_state, "rigor": rigor, "locked": locked, "skipped": skipped, "cell_specials": cell_specials,
 	}
 	if grid:
 		var ent := []
@@ -2043,6 +2099,7 @@ static func from_dict(cat: Dictionary, d: Dictionary):
 	r.lemmas = d.get("lemmas", [])
 	r.next_line = _deep_ints(d.get("next_line", {}))
 	r.rigor = int(d.get("rigor", 1))
+	r.locked = d.get("locked", [])
 	r.boss_state = _deep_ints(d.get("boss_state", {}))
 	r.blind_lemmas = d.get("blind_lemmas", [])
 	r.skipped = d.get("skipped", []).map(func(x): return int(x))

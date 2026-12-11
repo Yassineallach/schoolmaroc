@@ -102,6 +102,10 @@ var _seen_run = null
 
 func _ready() -> void:
 	get_tree().set_auto_accept_quit(false)
+	Game.unlocked.connect(func(id: String):
+		var kind: String = Game.Unlocks.LOCKED[id][0]
+		Sound.play("sparkle", 1.4, 0.6)
+		toast.call_deferred("Unlocked: %s" % Game.run_entry(kind, id).get("name", id)))
 	Game.achieved.connect(func(id: String):
 		var e: Dictionary = Game.run_entry("achievements", id)
 		Sound.play("sparkle", 1.2, 0.7)
@@ -960,7 +964,11 @@ func _open_run_setup() -> void:
 		iv.add_child(K.center(K.label(b["name"], 36)))
 		var eff := K.box(K.rich("[color=#343a46]%s[/color]" % K.effect_bbcode(b["effect"]), 24, true, 460), K.CARD_FACE, 10)
 		iv.add_child(eff)
-		iv.add_child(K.center(_digit_strip(Run.new_run(Game.catalog, "PREVIEW", b["id"]).allowed_digits, 34)))
+		var lock_text := _lock_text(b["id"])
+		if lock_text != "":
+			iv.add_child(K.center(K.label("Locked · " + lock_text, 20, K.ORANGE)))
+		else:
+			iv.add_child(K.center(_digit_strip(Run.new_run(Game.catalog, "PREVIEW", b["id"]).allowed_digits, 34)))
 		iv.add_child(K.center(K.label("Rule Variant %d / %d" % [_bag_index + 1, bags.size()], 18, K.GREY)))
 		row.add_child(info)
 		var nxt := K.button("›", K.RED, 46, Vector2(66, 230))
@@ -972,6 +980,7 @@ func _open_run_setup() -> void:
 		v.add_child(_rigor_row())
 		v.add_child(_seed_row())
 		var play := K.button("PLAY", K.BLUE, 34, Vector2(0, 72))
+		play.disabled = lock_text != ""
 		play.pressed.connect(func():
 			_close_overlay(false)
 			_wipe(func():
@@ -3603,7 +3612,9 @@ func _open_collection() -> void:
 	v.add_child(K.center(g))
 	if _coll_pick >= 0 and _coll_pick < all.size():
 		var e: Dictionary = all[_coll_pick]
-		if _built(kind, e["id"]) and _met(kind, e["id"]):
+		if _built(kind, e["id"]) and _lock_text(e["id"]) != "":
+			v.add_child(K.center(K.label("Locked · " + _lock_text(e["id"]), 22, K.ORANGE)))
+		elif _built(kind, e["id"]) and _met(kind, e["id"]):
 			v.add_child(K.center(_tip_box(e["name"], e.get("effect", ""), e.get("rarity", e.get("kind", "")).capitalize(), K.rarity_color(e.get("rarity", "")))))
 		elif _built(kind, e["id"]):
 			v.add_child(K.center(K.label("Not discovered yet: meet it in a run", 22, K.GREY)))
@@ -3632,6 +3643,15 @@ func _open_collection() -> void:
 
 
 ## Discovered: met in a run (owned, on sale, faced or played).
+## "" when the item is open; otherwise its unlock condition and progress, e.g. "Play 200 lines (37/200)".
+func _lock_text(id: String) -> String:
+	if not Game.Unlocks.is_locked(id, Game.profile.get("unlocked", [])):
+		return ""
+	var pr: Array = Game.Unlocks.progress(id, Game.unlock_ctx())
+	var t: String = Game.Unlocks.LOCKED[id][1]
+	return t + (" (%s/%s)" % [K.num(pr[0]), K.num(pr[1])] if int(pr[1]) > 1 else "")
+
+
 func _met(kind: String, id: String) -> bool:
 	return Game.is_discovered(kind, id)
 

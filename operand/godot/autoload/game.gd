@@ -10,6 +10,10 @@ extends Node
 const Run = preload("res://core/run.gd")
 const SaveStore = preload("res://core/save_store.gd")
 const Achievements = preload("res://core/achievements.gd")
+const Unlocks = preload("res://core/unlocks.gd")
+
+## An item was just unlocked (the screen shows a toast).
+signal unlocked(id: String)
 
 ## An Achievement was just earned (the screen shows a toast).
 signal achieved(id: String)
@@ -125,6 +129,7 @@ func new_run(bag_id: String, seed := "", rigor := 1) -> void:
 	if seed == "":
 		seed = _random_seed()
 	run = Run.new_run(catalog, seed, bag_id, clampi(rigor, 1, rigor_unlocked()))
+	run.locked = locked_ids()
 	profile["runs"] += 1
 	save()
 
@@ -139,6 +144,7 @@ func new_trial(trial_id: String, seed := "") -> bool:
 	if seed == "":
 		seed = _random_seed()
 	var r = Run.new_run(catalog, seed, "draft")
+	r.locked = locked_ids()
 	if not r.apply_trial(trial_id).get("ok", false):
 		return false
 	run = r
@@ -161,6 +167,7 @@ func load_run() -> bool:
 	if not (d is Dictionary) or int(d.get("version", 0)) != 2:
 		return false
 	run = Run.from_dict(catalog, d)
+	profile["continued"] = true      # unlocks Retrospect
 	return true
 
 
@@ -168,12 +175,41 @@ func load_run() -> bool:
 func save() -> void:
 	_note_discoveries()
 	_check_achievements()
+	_check_unlocks()
 	if run and run.phase not in ["lost", "won"]:
 		store.put(RUN_PATH, run.to_dict())
 	store.put(PROFILE_PATH, profile)
 	if _meta_dirty:
 		_meta_dirty = false
 		store.put(META_PATH, meta)
+
+
+## Items still locked for this player.
+func locked_ids() -> Array:
+	var have: Array = profile.get("unlocked", [])
+	return Unlocks.LOCKED.keys().filter(func(id): return not have.has(id))
+
+
+func unlock_ctx() -> Dictionary:
+	return {"career": Unlocks.career(profile, run), "profile": profile, "discovered": meta.get("discovered", {}), "run": run}
+
+
+## Opens every item whose condition is now met, and announces each. The run in progress keeps
+## its own locked list (what it may offer) up to date too.
+func _check_unlocks() -> void:
+	if run and run.money >= 400:
+		profile["had_400"] = true
+	var have: Array = profile.get("unlocked", [])
+	var new_ids: Array = Unlocks.check(have, unlock_ctx())
+	if new_ids.is_empty():
+		return
+	for id in new_ids:
+		have.append(id)
+	profile["unlocked"] = have
+	if run:
+		run.locked = run.locked.filter(func(id): return not have.has(id))
+	for id in new_ids:
+		unlocked.emit(id)
 
 
 ## Adds newly earned Achievements to the profile and announces each.
@@ -206,7 +242,9 @@ func finish_run() -> void:
 				profile["trials_won"] = tw
 	_note_discoveries()
 	Achievements.record(profile, run)
+	Unlocks.fold(profile, run)
 	_check_achievements()
+	_check_unlocks()
 	store.remove(RUN_PATH)      # also drops a run save still in the queue
 	store.put(PROFILE_PATH, profile)
 	store.put(META_PATH, meta)
