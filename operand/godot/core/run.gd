@@ -106,6 +106,7 @@ var lemmas: Array = []          # held Lemmas: [{"id", "pattern"?}], oldest firs
 var blind_lemmas: Array = []    # this Ante's Lemmas for skipping the Minor and the Major Challenge
 var cell_specials: Array = []  # special cells collected from Cell Packs: put on every new grid
 var locked: Array = []          # ids still locked for this player (Unlocks); never offered
+var req_table: Array = []       # balance measurements only: a requirement curve to try instead
 var rigor := 1                  # difficulty level 1–8 (the reference's Stakes), cumulative
 var next_line := {}             # one-shot rules for the next line submitted (Parenthesis, Rounding)
 var skipped: Array = []         # Challenges (0 Minor, 1 Major) skipped this Ante
@@ -397,7 +398,8 @@ func blind_kind() -> String:
 
 
 func requirement_for(a: int, b: int) -> int:
-	var base: float = REQUIREMENTS[a - 1] if a <= WIN_ANTE else REQUIREMENTS[-1] * pow(1.6, a - WIN_ANTE)
+	var table: Array = req_table if not req_table.is_empty() else REQUIREMENTS
+	var base: float = table[a - 1] if a <= WIN_ANTE else table[-1] * pow(1.6, a - WIN_ANTE)
 	# Axiom (Rigor 3) and Formalism (6): requirements grow faster with each Ante (about ×2 and
 	# ×3 by Ante 8).
 	if rigor >= 6:
