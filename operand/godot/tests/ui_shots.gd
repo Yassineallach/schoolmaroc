@@ -269,6 +269,9 @@ func _extra_screens() -> void:
 	await _shot("16_options_menu")
 	ui._open_stats()
 	await _shot("16a_stats")
+	Game.profile["achievements"] = ["a_first", "a_ante4", "a_spectrum", "a_10k", "a_debt"]
+	ui._open_achievements()
+	await _shot("16b_achievements")
 	for id in ["pigeonhole", "discount", "parallax", "power_set"]:
 		Game.discover("theorems", id)
 	for id in ["probability", "copy", "retarget", "construct", "gild"]:

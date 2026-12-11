@@ -9,6 +9,10 @@ extends Node
 
 const Run = preload("res://core/run.gd")
 const SaveStore = preload("res://core/save_store.gd")
+const Achievements = preload("res://core/achievements.gd")
+
+## An Achievement was just earned (the screen shows a toast).
+signal achieved(id: String)
 const RUN_PATH := "user://run.json"
 const PROFILE_PATH := "user://profile.json"
 const SETTINGS_PATH := "user://settings.json"
@@ -163,12 +167,26 @@ func load_run() -> bool:
 ## Queues the run, profile and (when something new was seen) discoveries for writing.
 func save() -> void:
 	_note_discoveries()
+	_check_achievements()
 	if run and run.phase not in ["lost", "won"]:
 		store.put(RUN_PATH, run.to_dict())
 	store.put(PROFILE_PATH, profile)
 	if _meta_dirty:
 		_meta_dirty = false
 		store.put(META_PATH, meta)
+
+
+## Adds newly earned Achievements to the profile and announces each.
+func _check_achievements() -> void:
+	var new_ids: Array = Achievements.check(profile, meta.get("discovered", {}), run, catalog)
+	if new_ids.is_empty():
+		return
+	var have: Array = profile.get("achievements", [])
+	for id in new_ids:
+		have.append(id)
+	profile["achievements"] = have
+	for id in new_ids:
+		achieved.emit(id)
 
 
 ## Called when a run ends: record stats and delete the run save.
@@ -187,6 +205,8 @@ func finish_run() -> void:
 					tw.append(run.trial_id)
 				profile["trials_won"] = tw
 	_note_discoveries()
+	Achievements.record(profile, run)
+	_check_achievements()
 	store.remove(RUN_PATH)      # also drops a run save still in the queue
 	store.put(PROFILE_PATH, profile)
 	store.put(META_PATH, meta)

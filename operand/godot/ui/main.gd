@@ -102,6 +102,10 @@ var _seen_run = null
 
 func _ready() -> void:
 	get_tree().set_auto_accept_quit(false)
+	Game.achieved.connect(func(id: String):
+		var e: Dictionary = Game.run_entry("achievements", id)
+		Sound.play("sparkle", 1.2, 0.7)
+		toast.call_deferred("Achievement: %s" % e.get("name", id)))
 	K.on_press = func(): _jiggle(0.5)
 	theme = K.make_theme()
 	Token.reduced_motion = _setting("reduced_motion", false)
@@ -3369,10 +3373,36 @@ func _cycle_row(label: String, options: Array, current: int, on_pick: Callable) 
 func _open_stats() -> void:
 	var p: Dictionary = Game.profile
 	var v := _overlay_box("Stats", 560)
-	for row in [["Runs", p["runs"]], ["Wins", p["wins"]], ["Best Ante", p["best_ante"]], ["Best line", K.num(p["best_line"])]]:
+	for row in [["Runs", p["runs"]], ["Wins", p["wins"]], ["Best Ante", p["best_ante"]], ["Best line", K.num(p["best_line"])],
+			["Highest Rigor", Game.rigor_unlocked()], ["Achievements", "%d / %d" % [p.get("achievements", []).size(), Game.catalog["achievements"].size()]]]:
 		v.add_child(_stat_row(str(row[0]), str(row[1]), K.WHITE))
+	var ach := K.button("Achievements", K.PURPLE, 24, Vector2(0, 52))
+	ach.pressed.connect(_open_achievements)
+	v.add_child(ach)
 	var back := K.button("Back", K.ORANGE, 26, Vector2(0, 58))
 	back.pressed.connect(_open_options)
+	v.add_child(back)
+
+
+## Every Achievement: earned ones bright with a tick, the rest dim, each with what it asks.
+func _open_achievements() -> void:
+	var have: Array = Game.profile.get("achievements", [])
+	var v := _overlay_box("Achievements", 1240)
+	var g := GridContainer.new()
+	g.columns = 3
+	g.add_theme_constant_override("h_separation", 10)
+	g.add_theme_constant_override("v_separation", 6)
+	for e in Game.catalog["achievements"]:
+		var got: bool = have.has(e["id"])
+		var row := K.vbox(0)
+		row.custom_minimum_size = Vector2(390, 0)
+		row.add_child(K.label(("✓ " if got else "") + e["name"], 18, K.GOLD if got else K.GREY))
+		row.add_child(_fitting(K.label(e["effect"], 14, K.WHITE if got else K.GREY.darkened(0.2)), 380))
+		var box := K.box(row, K.PANEL_INNER if got else K.PANEL_DARK, 4, 6)
+		g.add_child(box)
+	v.add_child(K.center(g))
+	var back := K.button("Back", K.ORANGE, 26, Vector2(0, 58))
+	back.pressed.connect(_open_stats)
 	v.add_child(back)
 
 

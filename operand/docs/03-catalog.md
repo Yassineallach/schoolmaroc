@@ -499,30 +499,30 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 
 | # | Reference | Reference effect | OPERAND | Effect | Notes | Synergies | Status |
 |---|---|---|---|---|---|---|---|
-| 1 | *original* | — | **Q.E.D.** | Win your first run. |  | — | designed |
-| 2 | *original* | — | **Lemma** | Reach Ante 4. |  | — | designed |
-| 3 | *original* | — | **Theorem** | Beat Ante 8. |  | — | designed |
-| 4 | *original* | — | **Corollary** | Reach Ante 12 in Endless mode. |  | — | designed |
-| 5 | *original* | — | **Full Spectrum** | Play a line using three different operators. |  | — | designed |
-| 6 | *original* | — | **Long Ratio** | Play a Ratio on a 4-cell line. |  | — | designed |
-| 7 | *original* | — | **Doubling Sequence** | Play 1-2-4-8. |  | — | designed |
-| 8 | *original* | — | **Completed Proof** | Fill an entire grid in one Challenge. |  | — | designed |
-| 9 | *original* | — | **Ten Thousand** | Score 10,000 in a single line. |  | — | designed |
-| 10 | *original* | — | **Large Number** | Score 1,000,000 in a single line. |  | — | designed |
-| 11 | *original* | — | **Astronomical** | Score 1,000,000,000 in a single line. |  | — | designed |
-| 12 | *original* | — | **Rich Result** | Hold $100. |  | — | designed |
-| 13 | *original* | — | **Negative Balance** | Go into debt. |  | — | designed |
-| 14 | *original* | — | **Standing on Shoulders** | Own a Legendary Relic. |  | — | designed |
-| 15 | *original* | — | **Complete Set** | Discover every Relic. |  | — | designed |
-| 16 | *original* | — | **Axiomatized** | Redeem every Theorem. |  | — | designed |
-| 17 | *original* | — | **Every Variant** | Win with every Rule Variant. |  | — | designed |
-| 18 | *original* | — | **Incompleteness** | Win on the highest Rigor. |  | — | designed |
-| 19 | *original* | — | **First Try** | Win a run without using a Rewrite. |  | — | designed |
-| 20 | *original* | — | **Kakuro Purist** | Win Classic Kakuro. |  | — | designed |
-| 21 | *original* | — | **Problem Set** | Complete every Challenge. |  | — | designed |
-| 22 | *original* | — | **Shortcut** | Skip 5 Challenges in one run. |  | — | designed |
-| 23 | *original* | — | **Mastery** | Get any Pattern or Form to level 10. |  | — | designed |
-| 24 | *original* | — | **Cartographer** | Use every Planet and Moon. |  | — | designed |
+| 1 | *original* | — | **Q.E.D.** | Win your first run. |  | — | tested |
+| 2 | *original* | — | **Lemma** | Reach Ante 4. |  | — | tested |
+| 3 | *original* | — | **Theorem** | Beat Ante 8. |  | — | tested |
+| 4 | *original* | — | **Corollary** | Reach Ante 12 in Endless mode. |  | — | tested |
+| 5 | *original* | — | **Full Spectrum** | Play a line using three different operators. |  | — | tested |
+| 6 | *original* | — | **Long Ratio** | Play a Ratio on a 4-cell line. |  | — | tested |
+| 7 | *original* | — | **Doubling Sequence** | Play 1-2-4-8. |  | — | tested |
+| 8 | *original* | — | **Completed Proof** | Fill an entire grid in one Challenge. |  | — | tested |
+| 9 | *original* | — | **Ten Thousand** | Score 10,000 in a single line. |  | — | tested |
+| 10 | *original* | — | **Large Number** | Score 1,000,000 in a single line. |  | — | tested |
+| 11 | *original* | — | **Astronomical** | Score 1,000,000,000 in a single line. |  | — | tested |
+| 12 | *original* | — | **Rich Result** | Hold $100. |  | — | tested |
+| 13 | *original* | — | **Negative Balance** | Go into debt. |  | — | tested |
+| 14 | *original* | — | **Standing on Shoulders** | Own a Legendary Relic. |  | — | tested |
+| 15 | *original* | — | **Complete Set** | Discover every Relic. |  | — | tested |
+| 16 | *original* | — | **Axiomatized** | Redeem every Theorem. |  | — | tested |
+| 17 | *original* | — | **Every Variant** | Win with every Rule Variant. |  | — | tested |
+| 18 | *original* | — | **Incompleteness** | Win on the highest Rigor. |  | — | tested |
+| 19 | *original* | — | **First Try** | Win a run without using a Rewrite. |  | — | tested |
+| 20 | *original* | — | **Kakuro Purist** | Win Classic Kakuro. |  | — | tested |
+| 21 | *original* | — | **Problem Set** | Complete every Challenge. |  | — | tested |
+| 22 | *original* | — | **Shortcut** | Skip 5 Challenges in one run. |  | — | tested |
+| 23 | *original* | — | **Mastery** | Get any Pattern or Form to level 10. |  | — | tested |
+| 24 | *original* | — | **Cartographer** | Use every Planet and Moon. |  | — | tested |
 
 ## Other systems
 

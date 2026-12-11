@@ -44,6 +44,7 @@ func _init() -> void:
 	test_bosses_2(catalog)
 	test_rigor(catalog)
 	test_trials_2(catalog)
+	test_achievements(catalog)
 	test_kakuro(catalog)
 	test_ante_grid(catalog)
 	test_bosses_and_bags(catalog)
@@ -58,9 +59,9 @@ func _initialize() -> void:
 func _finish() -> void:
 	test_sound()
 	test_mascot()
-	if suites_done != 26:
+	if suites_done != 27:
 		failures += 1
-		printerr("FAIL: only %d of 26 suites ran to the end (script error above)" % suites_done)
+		printerr("FAIL: only %d of 27 suites ran to the end (script error above)" % suites_done)
 	print("%d checks, %d failures" % [checks, failures])
 	if failures == 0:
 		var f := FileAccess.open("res://tests/tested.json", FileAccess.WRITE)
@@ -3017,6 +3018,68 @@ func test_trials_2(catalog: Dictionary) -> void:
 	nd.rewrite(nd.open_lines()[0])
 	eq([nd.params["plays"], nd.money, ids.call(nd)], [1, m0 - 1, ["negative_balance"]], "trial c_needle: 1 Play, every Rewrite costs $1, Negative Balance")
 	for id in ["c_omelette", "c_city", "c_rich", "c_knife", "c_mad", "c_medusa", "c_inflation", "c_bram", "c_fragile", "c_monolith", "c_blast", "c_five", "c_needle"]:
+		covered.append(id)
+	suites_done += 1
+
+
+func test_achievements(catalog: Dictionary) -> void:
+	var A = load("res://core/achievements.gd")
+	eq(A.ORDER.size(), catalog["achievements"].size(), "achievements: every one has a check")
+	is_true(catalog["achievements"].all(func(e): return A.ORDER.has(e["id"])), "achievements: ids match the catalog")
+	var prof := {"wins": 0, "best_ante": 0, "best_line": 0, "achievements": []}
+	var x = Run.new_run(catalog, "ACH")
+	eq(A.check(prof, {}, x, catalog), [], "achievements: none at the start")
+	x.ante = 4
+	x.money = 120
+	x.stats["best_line"] = 12000
+	x.stats["skips"] = 5
+	x.levels["pattern:parity"] = 10
+	x.modifiers.append(mod(catalog, "gauss"))
+	x.stats["max_op_types"] = 3
+	x.stats["ratio4"] = true
+	x.stats["doubling_seq"] = true
+	x.stats["grid_in_one"] = true
+	var got: Array = A.check(prof, {}, x, catalog)
+	eq(got, ["a_ante4", "a_spectrum", "a_quint", "a_geometric", "a_grid", "a_10k", "a_rich", "a_legend", "a_lemma5", "a_level10"], "achievements: run feats are earned")
+	prof["achievements"] = got
+	eq(A.check(prof, {}, x, catalog), [], "achievements: each is earned once")
+	x.money = -3
+	eq(A.check(prof, {}, x, catalog), ["a_debt"], "achievement a_debt: going into debt")
+	# Lifetime records from finished runs
+	var w = Run.new_run(catalog, "ACHWIN", "draft", 8)
+	w.won = true
+	w.theorems = ["pigeonhole"]
+	w.stats["upgrades_used"] = ["planet_parity"]
+	var p2 := {"wins": 1, "achievements": [], "trials_won": ["c_kakuro"]}
+	A.record(p2, w)
+	eq([p2["wins_by_bag"], p2["theorems_ever"], p2["upgrades_ever"], p2.get("won_rigor8", false), p2.get("won_no_rewrite", false)], [["draft"], ["pigeonhole"], ["planet_parity"], true, true], "achievements: a won run records its Rule Variant, Theorems, Upgrades, Rigor and no Rewrites")
+	var got2: Array = A.check(p2, {}, null, catalog)
+	eq(got2, ["a_first", "a_ante8", "a_rigor8", "a_no_discard", "a_pure_sum"], "achievements: wins, highest Rigor, no Rewrites, Classic Kakuro")
+	p2["wins_by_bag"] = catalog["bags"].map(func(b): return b["id"])
+	p2["theorems_ever"] = catalog["theorems"].map(func(t): return t["id"])
+	p2["upgrades_ever"] = catalog["celestials"].map(func(c): return c["id"])
+	p2["trials_won"] = catalog["challenges"].map(func(c): return c["id"])
+	p2["best_line"] = 2000000000
+	var disc := {"modifiers": {}}
+	for m in catalog["modifiers"]:
+		disc["modifiers"][m["id"]] = true
+	var got3: Array = A.check(p2, disc, null, catalog)
+	is_true(["a_all_mods", "a_all_theorems", "a_all_decks", "a_challenges", "a_planets", "a_1m", "a_1b"].all(func(id): return got3.has(id)), "achievements: collections and big lines (%s)" % [got3])
+	# Run stats really record the feats
+	var r = Run.new_run(catalog, "ACHRUN")
+	r.start_blind()
+	r.requirement = 100000000
+	r.plays_left = 99
+	var guard := 0
+	while not r.open_lines().is_empty() and guard < 80:
+		guard += 1
+		var li: int = r.open_lines()[0]
+		for c in r.grid.lines[li]["cells"]:
+			if not r.is_locked(c):
+				r.entries[c] = r.grid.solution[c]
+		r.submit(li)
+	is_true(r.stats.get("grid_in_one", false) and int(r.stats.get("max_op_types", 0)) >= 1, "achievement a_grid: playing a whole fresh grid in one Challenge is recorded")
+	for id in A.ORDER:
 		covered.append(id)
 	suites_done += 1
 

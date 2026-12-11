@@ -296,6 +296,10 @@ func _adjacent_tiles(li: int) -> Array:
 
 ## Upgrades used: a counter and the set of Planets (Astrolabe, Survey).
 func _note_upgrade(id: String) -> void:
+	var used: Array = stats.get("upgrades_used", [])
+	if not used.has(id):
+		used.append(id)
+	stats["upgrades_used"] = used
 	if id.begins_with("planet_"):
 		stats["planets_used"] = stats.get("planets_used", 0) + 1
 		var seen: Array = stats.get("planets_seen", [])
@@ -474,7 +478,7 @@ func start_blind() -> Dictionary:
 	rewrites_left = rules["rewrites"]
 	rewrites_this_round = 0
 	boss_off = false
-	boss_state = {}
+	boss_state = {"fresh_grid": open_lines().size() == grid.lines.size()} if grid else {}
 	if trial_rule("rewrite_tax", 0) > 0:
 		rewrites_left = maxi(0, rewrites_left - money / int(trial_rule("rewrite_tax")))
 	score = 0
@@ -906,6 +910,17 @@ func submit(li: int) -> Dictionary:
 	plays_left -= 1
 	stats["lines"] += 1
 	stats["best_line"] = max(stats["best_line"], out["score"])
+	# For Achievements: operator variety, a 4-cell Ratio, 1-2-4-8, a whole grid in one Challenge.
+	var kinds := {}
+	for o in ops:
+		kinds[o] = true
+	stats["max_op_types"] = maxi(int(stats.get("max_op_types", 0)), kinds.size())
+	if out["pattern"] == "geometric" and grid.lines[li]["cells"].size() == 4:
+		stats["ratio4"] = true
+	if out["numbers"] == [1, 2, 4, 8]:
+		stats["doubling_seq"] = true
+	if open_lines().is_empty() and boss_state.get("fresh_grid", false):
+		stats["grid_in_one"] = true
 	_check_round_end()
 	out["phase"] = phase
 	return out
