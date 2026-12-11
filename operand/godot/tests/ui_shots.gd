@@ -464,6 +464,27 @@ func _anomaly_screens() -> void:
 	ui._toggle_card("mod:7")
 	await _shot("24_many_relics")
 	ui._toggle_card("mod:7")
+	# Bosses you can see: The Mask (locked primes as ?), The Fixed Point (PIN), The Permutation
+	# (face-down Relics) and The Null Function (one Relic dimmed)
+	for bid in ["mask", "fixed_point", "permutation", "null_function"]:
+		Game.new_run("draft", "BOSSSHOT_" + bid)
+		var br = Game.run
+		for id in ["unit", "factor", "identity", "order"]:
+			br.modifiers.append(Reg.make("modifiers", br.entry("modifiers", id)))
+		br.boss_id = bid
+		br.boss = Reg.make("bosses", br.entry("bosses", bid))
+		br.blind = 2
+		br.start_blind()
+		var li0: int = br.open_lines()[0]
+		for c in br.grid.lines[li0]["cells"]:
+			if not br.is_locked(c):
+				br.grid.tiles[c] = {"value": br.grid.solution[c]}
+		br.grid.lines[li0]["done"] = true
+		br._best_cache = {}
+		ui._reset_round_ui()
+		ui.refresh()
+		await get_tree().create_timer(0.6).timeout
+		await _shot("25_boss_" + bid)
 
 
 ## Save a run mid-round, go back to the menu, and continue it through the real buttons.

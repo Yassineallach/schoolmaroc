@@ -88,7 +88,8 @@ func score_line(line: Dictionary, levels := {}, mods := [], boss = null, bag = n
 		_apply(m.before_line(ctx), {"chips": 0, "mult": 0}, events, m.id)
 
 	var pb := levelled(hands.pattern_def(pat["pattern"]), levels.get("pattern:" + pat["pattern"], 1))
-	var fb := levelled(hands.form_def(form), levels.get("form:" + form, 1))
+	var base_form: String = boss.swap_form(form) if boss else form
+	var fb := levelled(hands.form_def(base_form), levels.get("form:" + base_form, 1))
 	var t := {"chips": pb["chips"] + fb["chips"], "mult": pb["mult"] + fb["mult"]}
 	events.append({"source": "base", "chips": t["chips"], "mult": t["mult"]})
 	var base := {"chips": t["chips"], "mult": t["mult"], "pattern_chips": pb["chips"], "pattern_mult": pb["mult"],
@@ -101,6 +102,9 @@ func score_line(line: Dictionary, levels := {}, mods := [], boss = null, bag = n
 	for i in tiles.size():
 		var td: Dictionary = tiles[i]
 		ctx["tile"] = int(td["value"]); ctx["tile_index"] = i; ctx["tile_data"] = td
+		if boss and boss.debuff_tile(ctx):
+			events.append({"source": "debuffed", "tile": i})   # this cell scores nothing
+			continue
 		var reps := 1 + (1 if td.get("mark", "") == "echo_m" else 0)
 		for m in mods:
 			reps += m.on_tile_repeat(ctx)
@@ -128,6 +132,8 @@ func score_line(line: Dictionary, levels := {}, mods := [], boss = null, bag = n
 	for i in held.size():
 		var hd: Dictionary = held[i]
 		ctx["tile"] = int(hd["value"]); ctx["tile_index"] = i; ctx["tile_data"] = hd
+		if boss and boss.debuff_tile(ctx):
+			continue
 		var reps := 1 + (1 if hd.get("mark", "") == "echo_m" else 0)
 		for m in mods:
 			reps += m.on_held_repeat(ctx)

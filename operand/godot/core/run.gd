@@ -88,6 +88,7 @@ var round_patterns: Array = []
 var completion_paid := false
 var rewrites_this_round := 0
 var boss_off := false           # Counterexample sold: this Challenge's Boss ability is off
+var boss_state := {}            # this Challenge's Boss: hidden lines, pinned cell, switched-off Relic …
 var start_rewritten: Array = []  # lines rewritten for free when this Challenge started
 var last_cash_out := {}
 
@@ -215,7 +216,13 @@ func trial_rule(key: String, default = null):
 
 ## Blindfold Trial: a hidden line's target shows once every cell of it holds a digit.
 func target_hidden(li: int) -> bool:
-	if not trial_state.get("hidden", []).has(li) or grid == null or not grid.is_open(li):
+	if grid == null or not grid.is_open(li):
+		return false
+	if active_boss() and active_boss().id == "fog":
+		# The Fog: hidden until a digit is written in the line.
+		if not grid.lines[li]["cells"].any(func(c): return entries.has(c)):
+			return true
+	if not trial_state.get("hidden", []).has(li) and not boss_state.get("hidden", []).has(li):
 		return false
 	for c in grid.lines[li]["cells"]:
 		if digit_at(c) < 0:
@@ -363,7 +370,7 @@ func choose_boss() -> void:
 	for b in catalog["bosses"]:
 		if not Registry.is_implemented("bosses", b["id"]):
 			continue
-		if bool(b.get("showdown", false)) == showdown and int(b.get("min_ante", 1)) <= max(ante, 1):
+		if bool(b.get("showdown", false)) == showdown and (showdown or int(b.get("min_ante", 1)) <= max(ante, 1)):
 			pool.append(b["id"])
 	if pool.is_empty():  # no showdown Boss implemented yet: use the regular pool
 		for b in catalog["bosses"]:
@@ -430,6 +437,7 @@ func start_blind() -> Dictionary:
 	rewrites_left = rules["rewrites"]
 	rewrites_this_round = 0
 	boss_off = false
+	boss_state = {}
 	if trial_rule("rewrite_tax", 0) > 0:
 		rewrites_left = maxi(0, rewrites_left - money / int(trial_rule("rewrite_tax")))
 	score = 0
@@ -437,6 +445,8 @@ func start_blind() -> Dictionary:
 	round_patterns = []
 	completion_paid = false
 	phase = "round"
+	if active_boss():
+		active_boss().on_blind_start({"run": self})   # Bosses that set something up (Veil, Pin …)
 	for m in modifiers:
 		m.on_blind_start({"run": self})
 	var ev: Array = Lemmas.fire(self, "round_start")
@@ -567,8 +577,48 @@ func best_ops(li: int) -> Dictionary:
 	return best
 
 
+## Relics that take part in scoring: all of them, except one The Null Function has switched off.
+func scoring_relics() -> Array:
+	var off: int = int(boss_state.get("off_relic", -1)) if active_boss() and active_boss().id == "null_function" else -1
+	if off < 0 or off >= modifiers.size():
+		return modifiers
+	var out: Array = modifiers.duplicate()
+	out.remove_at(off)
+	return out
+
+
+## The Null Function: a different random Relic is switched off.
+func _switch_relic() -> void:
+	boss_state["off_relic"] = rng.randi_in("boss", 0, modifiers.size() - 1) if not modifiers.is_empty() else -1
+	_best_cache = {}
+
+
+## The Fixed Point: the pinned cell moves to a random empty cell of an open, playable line.
+func _move_pin() -> void:
+	var cands := []
+	for li in open_lines():
+		if not grid.line_playable(li):
+			continue
+		for c in grid.lines[li]["cells"]:
+			if not grid.tiles.has(c) and not cands.has(c):
+				cands.append(c)
+	cands.sort()
+	if cands.is_empty():
+		boss_state.erase("pin")
+	else:
+		var c: Vector2i = rng.pick("boss", cands)
+		boss_state["pin"] = [c.x, c.y]
+	_best_cache = {}
+
+
+func pinned_cell() -> Vector2i:
+	if not active_boss() or active_boss().id != "fixed_point" or not boss_state.has("pin"):
+		return Vector2i(-1, -1)
+	return Vector2i(int(boss_state["pin"][0]), int(boss_state["pin"][1]))
+
+
 func _modifier_copies() -> Array:
-	return modifiers.map(func(m):
+	return scoring_relics().map(func(m):
 		var c = Registry.make("modifiers", m.data)
 		c.state = m.state.duplicate(true)
 		return c)
@@ -632,7 +682,7 @@ func _run_ctx(entered: int, li := -1) -> Dictionary:
 		"step_skip": has_relic("step_skip"), "prob": prob_mult(), "last_pattern": str(stats.get("last_pattern", "")),
 		"target": int(grid.lines[li]["target"]) if grid and li >= 0 else 0,
 		"junctions": grid.lines[li]["cells"].size() - entered if grid and li >= 0 else 0,
-		"specials": grid.specials.size() if grid else 0,
+		"specials": grid.specials.size() if grid else 0, "sacrificed": boss_state.get("sacrificed", false),
 		"kept_upgrades": consumables.filter(func(c): return c["kind"] == "celestial").map(func(c): return celestial_key(c["id"])) if params.get("kept_upgrades_mult", false) else []}
 
 
@@ -756,9 +806,12 @@ func submit(li: int) -> Dictionary:
 	var line := {"tiles": r["tiles"], "ops": ops, "held": held.map(_cell_tile), "extra": _adjacent_tiles(li)}
 	var ctx: Dictionary = scoring.make_ctx(line, run_ctx)
 	var err: String = active_boss().validate_line(ctx) if active_boss() else ""
+	var pin := pinned_cell()
+	if err == "" and pin != Vector2i(-1, -1) and not grid.lines[li]["cells"].has(pin):
+		err = "the pinned cell must be in the line"
 	if err != "":
 		return _err(err)
-	var s: Dictionary = scoring.score_line(line, levels, modifiers, active_boss(), bag, run_ctx, rng)
+	var s: Dictionary = scoring.score_line(line, levels, scoring_relics(), active_boss(), bag, run_ctx, rng)
 	grid.commit(li, placed)
 	for c in placed:
 		entries.erase(c)
@@ -884,6 +937,25 @@ func _boss_after_play(e: Dictionary, pattern: String, out: Dictionary) -> void:
 			money += 8 * n
 			out["exploit"] = 8 * n
 	money += e.get("dollars", 0)
+	if e.get("money_zero", false):
+		out["money_zero"] = money
+		money = mini(money, 0)               # The Tax
+	if e.get("erase_pending", false) and not entries.is_empty():
+		out["erased"] = entries.keys()       # The Recurrence
+		note_erased(entries.values(), "boss")
+		entries = {}
+		_best_cache = {}
+	if e.get("hide_crossing", false) and out.has("line"):
+		var hid: Array = boss_state.get("hidden", [])
+		for c in grid.lines[out["line"]]["cells"]:
+			for li in grid.lines_at(c):
+				if grid.is_open(li) and not hid.has(li):
+					hid.append(li)            # The Murk
+		boss_state["hidden"] = hid
+	if e.get("move_pin", false):
+		_move_pin()                           # The Fixed Point
+	if e.get("switch_relic", false):
+		_switch_relic()                       # The Null Function
 	var rewritten := []
 	for i in e.get("rewrite_random", 0):
 		var open := open_lines().filter(func(x): return not rewritten.has(x))
@@ -1000,6 +1072,9 @@ func _sync_grid_rules() -> void:
 
 func line_submittable(li: int) -> bool:
 	_sync_grid_rules()
+	var pin := pinned_cell()
+	if pin != Vector2i(-1, -1) and not grid.lines[li]["cells"].has(pin):
+		return false
 	if not grid.line_playable(li):
 		return false
 	if not active_boss() or grid.lines[li]["cells"].size() > 4:
@@ -1282,6 +1357,9 @@ func sell_modifier(i: int) -> Dictionary:
 		return _err("a Constant Relic cannot be sold")
 	money += sell_value(m) + int(m.on_sell({"run": self}).get("dollars", 0))
 	modifiers.remove_at(i)
+	if phase == "round":
+		boss_state["sacrificed"] = true      # The Sacrifice: cells score again
+		_best_cache = {}
 	for o in modifiers:
 		o.on_item_sold({"run": self, "item": m.id})
 	return {"ok": true}
@@ -1796,7 +1874,7 @@ func to_dict() -> Dictionary:
 		"trial_id": trial_id, "trial_state": trial_state,
 		"theorems": theorems, "pack_open": pack_open, "boss_rerolls_used": boss_rerolls_used,
 		"chaos_id": chaos_id, "last_consumable": last_consumable,
-		"lemmas": lemmas, "blind_lemmas": blind_lemmas, "next_line": next_line, "skipped": skipped, "cell_specials": cell_specials,
+		"lemmas": lemmas, "blind_lemmas": blind_lemmas, "next_line": next_line, "boss_state": boss_state, "skipped": skipped, "cell_specials": cell_specials,
 	}
 	if grid:
 		var ent := []
@@ -1846,6 +1924,7 @@ static func from_dict(cat: Dictionary, d: Dictionary):
 	r.last_consumable = d.get("last_consumable", {})
 	r.lemmas = d.get("lemmas", [])
 	r.next_line = _deep_ints(d.get("next_line", {}))
+	r.boss_state = _deep_ints(d.get("boss_state", {}))
 	r.blind_lemmas = d.get("blind_lemmas", [])
 	r.skipped = d.get("skipped", []).map(func(x): return int(x))
 	r.cell_specials = d.get("cell_specials", [])

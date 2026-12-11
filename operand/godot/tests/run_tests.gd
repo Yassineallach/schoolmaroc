@@ -41,6 +41,7 @@ func _init() -> void:
 	test_relics_2(catalog)
 	test_brackets_nearmiss(catalog)
 	test_variable_theorems(catalog)
+	test_bosses_2(catalog)
 	test_kakuro(catalog)
 	test_ante_grid(catalog)
 	test_bosses_and_bags(catalog)
@@ -55,9 +56,9 @@ func _initialize() -> void:
 func _finish() -> void:
 	test_sound()
 	test_mascot()
-	if suites_done != 23:
+	if suites_done != 24:
 		failures += 1
-		printerr("FAIL: only %d of 23 suites ran to the end (script error above)" % suites_done)
+		printerr("FAIL: only %d of 24 suites ran to the end (script error above)" % suites_done)
 	print("%d checks, %d failures" % [checks, failures])
 	if failures == 0:
 		var f := FileAccess.open("res://tests/tested.json", FileAccess.WRITE)
@@ -2732,6 +2733,159 @@ func test_variable_theorems(catalog: Dictionary) -> void:
 	tm.shop["items"] = [cell_item]
 	eq([tm.buy(0)["ok"], tm.cell_specials.size()], [true, 1], "tile market: a bought cell joins your cells")
 	for id in ["refinement", "fine_structure", "anomaly_detector", "celestial_mechanics", "tile_market", "coated_market"]:
+		covered.append(id)
+	suites_done += 1
+
+
+## The last 14 Bosses, each through a real Boss Challenge.
+func test_bosses_2(catalog: Dictionary) -> void:
+	var sc = Scoring.new(catalog)
+	var at_boss := func(id: String, seed := "B2"):
+		var x = Run.new_run(catalog, seed + id)
+		x.boss_id = id
+		x.boss = load("res://content/registry.gd").make("bosses", x.entry("bosses", id))
+		x.blind = 2
+		x.start_blind()
+		x.requirement = 100000000
+		return x
+	var fill := func(x, li: int) -> void:
+		for c in x.grid.lines[li]["cells"]:
+			if not x.is_locked(c):
+				x.entries[c] = x.grid.solution[c]
+	# Debuffs
+	var line := {"tiles": [2, 4, 3], "ops": ["+", "+"]}
+	var plain: Dictionary = sc.score_line(line)
+	var sv: Dictionary = sc.score_line(line, {}, [], boss(catalog, "sieve_boss"))
+	eq(plain["chips"] - sv["chips"], 5, "boss sieve_boss: prime cells score nothing (2 and 3 lose their Chips)")
+	var mem: Dictionary = sc.score_line({"tiles": [{"value": 2, "junction": true}, 4], "ops": ["+"]}, {}, [], boss(catalog, "memory"))
+	eq(sc.score_line({"tiles": [2, 4], "ops": ["+"]})["chips"] - mem["chips"], 2, "boss memory: a junction cell scores nothing")
+	var sac = boss(catalog, "sacrifice")
+	eq(sc.score_line(line, {}, [], sac, null, {"sacrificed": false})["chips"], sc.score_line({"tiles": [2, 4, 3], "ops": ["+", "+"]})["chips"] - 9, "boss sacrifice: no cell scores before a Relic is sold")
+	eq(sc.score_line(line, {}, [], sac, null, {"sacrificed": true})["chips"], plain["chips"], "boss sacrifice: cells score again after a sale")
+	var sx = at_boss.call("sacrifice")
+	sx.modifiers.append(mod(catalog, "unit"))
+	sx.sell_modifier(0)
+	eq(sx._run_ctx(0)["sacrificed"], true, "boss sacrifice: selling a Relic in the Challenge lifts it")
+	# Inverter
+	var inv: Dictionary = sc.score_line({"tiles": [1, 2, 3], "ops": ["+", "+"]}, {}, [], boss(catalog, "inverter"))
+	var quot: Dictionary = sc.score_line({"tiles": [8, 2, 2], "ops": ["/", "/"]})
+	eq([inv["base"]["form_chips"], inv["base"]["form_mult"]], [quot["base"]["form_chips"], quot["base"]["form_mult"]], "boss inverter: All Plus gets All Divide's Form bonus")
+	# Tax
+	var tx = at_boss.call("tax")
+	tx.money = 40
+	var tli: int = tx.open_lines()[0]
+	fill.call(tx, tli)
+	var pat: String = sc.make_ctx({"tiles": tx.grid.lines[tli]["cells"].map(func(c): return tx.digit_at(c)), "ops": tx.best_ops(tli)["ops"]})["pattern"]
+	tx.stats["played_" + pat] = 9
+	tx.submit(tli)
+	is_true(tx.money <= 0, "boss tax: playing the most-played Pattern takes the money (left $%d)" % tx.money)
+	var tx2 = at_boss.call("tax", "B2b")
+	tx2.money = 40
+	var tli2: int = tx2.open_lines()[0]
+	fill.call(tx2, tli2)
+	tx2.stats["played_never_this"] = 99
+	tx2.submit(tli2)
+	is_true(tx2.money > 0, "boss tax: another Pattern keeps the money ($%d)" % tx2.money)
+	# Fog, Veil, Murk
+	var fg = at_boss.call("fog")
+	var fl: int = fg.open_lines()[0]
+	var shown_before: bool = not fg.target_hidden(fl)
+	fg.entries[fg.grid.lines[fl]["cells"].filter(func(c): return not fg.is_locked(c))[0]] = 1
+	is_true(not shown_before and not fg.target_hidden(fl), "boss fog: a target shows once a digit is written in its line")
+	var hid_total := 0
+	var lines_total := 0
+	for k in 40:
+		var vx = at_boss.call("veil", "V%d" % k)
+		hid_total += vx.boss_state.get("hidden", []).size()
+		lines_total += vx.open_lines().size()
+	is_true(hid_total > lines_total / 14 and hid_total < lines_total / 4, "boss veil: about 1 in 7 targets hidden (%d of %d)" % [hid_total, lines_total])
+	var mk = at_boss.call("murk")
+	var ml: int = mk.open_lines()[0]
+	fill.call(mk, ml)
+	mk.submit(ml)
+	var crossing := []
+	for c in mk.grid.lines[ml]["cells"]:
+		for li in mk.grid.lines_at(c):
+			if mk.grid.is_open(li):
+				crossing.append(li)
+	is_true(not crossing.is_empty() and crossing.all(func(li): return mk.target_hidden(li)), "boss murk: crossing lines' targets are hidden after a line")
+	# Recurrence: pending digits erased after a line
+	var rc = at_boss.call("recurrence_boss")
+	var rl: int = rc.open_lines()[0]
+	fill.call(rc, rl)
+	var other: int = rc.open_lines()[1]
+	var oc: Array = rc.grid.lines[other]["cells"].filter(func(c): return not rc.is_locked(c) and not rc.grid.lines[rl]["cells"].has(c))
+	if not oc.is_empty():
+		rc.entries[oc[0]] = rc.grid.solution[oc[0]]
+	rc.submit(rl)
+	eq(rc.entries.size(), 0, "boss recurrence_boss: every pending digit is erased after a line")
+	# Mask is display only; Infinity raises the requirement
+	var ms = at_boss.call("mask")
+	eq(ms.active_boss().id, "mask", "boss mask: active (display only: locked primes show as ?)")
+	var inf = Run.new_run(catalog, "INF")
+	inf.boss_id = "infinity"
+	var reg_boss = Run.new_run(catalog, "INFREG")
+	reg_boss.boss_id = "abstainer"
+	eq(inf.requirement_for(8, 2), reg_boss.requirement_for(8, 2) * 3, "boss infinity: three times a usual Boss's requirement")
+	# Permutation, Null Function, Fixed Point
+	var pm_x = Run.new_run(catalog, "PERM")
+	for id in ["unit", "factor", "identity", "order", "successor"]:
+		pm_x.modifiers.append(mod(catalog, id))
+	var before: Array = pm_x.modifiers.map(func(m): return m.id)
+	pm_x.boss_id = "permutation"
+	pm_x.boss = load("res://content/registry.gd").make("bosses", pm_x.entry("bosses", "permutation"))
+	pm_x.blind = 2
+	pm_x.start_blind()
+	is_true(pm_x.boss_state.get("face_down", false) and pm_x.modifiers.map(func(m): return m.id) != before, "boss permutation: Relics shuffled and face down")
+	var nf = Run.new_run(catalog, "NULLF")
+	for id in ["unit", "factor", "identity"]:
+		nf.modifiers.append(mod(catalog, id))
+	nf.boss_id = "null_function"
+	nf.boss = load("res://content/registry.gd").make("bosses", nf.entry("bosses", "null_function"))
+	nf.blind = 2
+	nf.start_blind()
+	eq(nf.scoring_relics().size(), 2, "boss null_function: one Relic is switched off")
+	var fp = at_boss.call("fixed_point")
+	var pin: Vector2i = fp.pinned_cell()
+	is_true(pin != Vector2i(-1, -1), "boss fixed_point: a cell is pinned")
+	var without := -1
+	var with := -1
+	for li in fp.open_lines():
+		if fp.grid.lines[li]["cells"].has(pin):
+			with = li
+		elif without < 0:
+			without = li
+	fill.call(fp, without)
+	eq(fp.submit(without).get("error", ""), "the pinned cell must be in the line", "boss fixed_point: a line without the pinned cell is refused")
+	fp.entries = {}
+	fill.call(fp, with)
+	var fr: Dictionary = fp.submit(with)
+	is_true(fr.get("ok", false) and fp.pinned_cell() != pin, "boss fixed_point: a line with it plays, and the pin moves")
+	# Showdown Bosses appear at Ante 8
+	var sd = Run.new_run(catalog, "SHOWD")
+	sd.ante = 8
+	var showdowns := {}
+	for k in 30:
+		sd.boss_used = {}
+		sd.choose_boss()
+		showdowns[sd.boss_id] = true
+	is_true(showdowns.keys().all(func(b): return sd.entry("bosses", b).get("showdown", false)), "bosses: Ante 8 draws from the Showdown Bosses (%s)" % [showdowns.keys()])
+	# Each new Boss as a Chaos rule and in a bot run
+	for id in ["tax", "fog", "veil", "murk", "sieve_boss", "recurrence_boss", "memory", "mask", "inverter"]:
+		var bx = Run.new_run(catalog, "CHAOS_B2_" + id, "chaos")
+		var steps := 0
+		while Bot.step(bx) and steps < 2000:
+			steps += 1
+		if id == "tax":
+			is_true(bx.phase in ["lost", "won"], "chaos rules: a bot run with the new Boss rules ends (%s, ante %d)" % [bx.phase, bx.ante])
+	for id in ["permutation", "sacrifice", "null_function", "fixed_point", "infinity"]:
+		var bx = at_boss.call(id, "BOTB2")
+		bx.requirement = 300
+		var steps := 0
+		while Bot.step(bx) and steps < 400 and bx.phase == "round":
+			steps += 1
+		is_true(bx.phase in ["cash_out", "lost"], "boss %s: a bot can play the Challenge to an end (%s)" % [id, bx.phase])
+	for id in ["tax", "fog", "veil", "murk", "sieve_boss", "recurrence_boss", "memory", "mask", "permutation", "sacrifice", "infinity", "null_function", "fixed_point", "inverter"]:
 		covered.append(id)
 	suites_done += 1
 

@@ -555,7 +555,9 @@ func line_tiles(line_idx: int, placed: Dictionary):
 	var out := []
 	for c in lines[line_idx]["cells"]:
 		if tiles.has(c):
-			out.append(tiles[c])
+			var t: Dictionary = tiles[c].duplicate()
+			t["junction"] = true          # locked by an earlier line (The Memory reads this)
+			out.append(t)
 		elif placed.has(c):
 			out.append(placed[c])
 		else:

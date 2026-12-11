@@ -951,7 +951,7 @@ func _sidebar() -> Control:
 	var run = Game.run
 	var side := K.panel(K.PANEL_DARK, 8)
 	side.custom_minimum_size = Vector2(SIDE_W, 0)
-	var v := K.vbox(6)
+	var v := K.vbox(4)   # tight: a two-line Boss rule and a long line readout must still fit 720
 	side.add_child(v)
 	v.add_child(_blind_box())
 	# Round score
@@ -1256,9 +1256,17 @@ func _top_row() -> Control:
 	var mrow := K.hbox(10)
 	mrow.alignment = BoxContainer.ALIGNMENT_CENTER
 	mrow.custom_minimum_size = Vector2(0, TOKEN.y)
+	var face_down: bool = run.phase == "round" and run.boss_state.get("face_down", false) and run.active_boss() != null
+	var off_relic: int = int(run.boss_state.get("off_relic", -1)) if run.active_boss() and run.active_boss().id == "null_function" else -1
 	for i in run.modifiers.size():
 		var m = run.modifiers[i]
 		var c := _relic_token(m.id, m.data, TOKEN)
+		if face_down:
+			c.title = "?"                  # The Permutation: shuffled and face down
+			c.glyph = "?"
+			c.accent = K.GREY
+		if i == off_relic:
+			c.modulate = Color(0.45, 0.45, 0.5, 0.8)   # The Null Function switched it off
 		if m.state.get("finish", "") != "":
 			c.material = _finish_material(m.state["finish"], TOKEN, float(i * 5))
 			c.material.set_shader_parameter("origin", TOKEN / 2.0)
@@ -1469,6 +1477,10 @@ func _show_card_tip() -> void:
 			badge_col = K.rarity_color(m.data.get("rarity", ""))
 			if m.state.get("finish", "") != "":
 				badge = str(m.state["finish"]).capitalize() + " · " + badge
+			if run.phase == "round" and run.boss_state.get("face_down", false) and run.active_boss() != null:
+				name = "?"
+				effect = "Face down: The Permutation shuffled your Relics. They show again when the Challenge ends."
+				badge = "Hidden"
 			if Run.is_constant(m):
 				badge = "Constant · " + badge   # cannot be sold or destroyed
 				badge_col = K.PURPLE
@@ -1506,11 +1518,11 @@ func _show_card_tip() -> void:
 			var it: Dictionary = run.shop["items"][i]
 			var e: Dictionary = _item_entry(it)
 			if it["kind"] == "cell":
-				var parts := []
+				var cell_parts := []
 				for k in ["coating", "mark", "finish"]:
 					if it["cell"].has(k):
-						parts.append("%s: %s" % [_special_name({k: it["cell"][k]}), _special_effect({k: it["cell"][k]})])
-				e = {"name": "Special cell", "effect": " ".join(parts) + " Joins your cells: on this grid and every new one."}
+						cell_parts.append("%s: %s" % [_special_name({k: it["cell"][k]}), _special_effect({k: it["cell"][k]})])
+				e = {"name": "Special cell", "effect": " ".join(cell_parts) + " Joins your cells: on this grid and every new one."}
 			name = e["name"]
 			effect = e["effect"]
 			var bd: Array = _item_badge(it, e)
@@ -1935,6 +1947,15 @@ func _cell_button(c: Vector2i, cell: int, on_line: bool, status: String) -> Cont
 	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		b.add_theme_color_override(k, ink)
 	b.text = str(d) if d >= 0 else ""
+	var ab = run.active_boss()
+	if ab and ab.id == "mask" and run.grid.tiles.has(c) and d in [2, 3, 5, 7]:
+		b.text = "?"                       # The Mask hides locked primes
+	if c == run.pinned_cell():
+		# The Fixed Point: every Play must include this cell.
+		var pin := K.box(K.label("PIN", max(10, int(cell * 0.18)), K.INK), K.GOLD, 1, 4)
+		pin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pin.position = Vector2(cell - 6 - cell * 0.42, cell - 6 - cell * 0.28)
+		b.add_child(pin)
 	if not sp.is_empty():
 		var badge := K.box(K.label(_special_short(sp), max(12, int(cell * 0.22))), _special_color(sp), 1, 6)
 		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -2083,9 +2104,12 @@ func _used_in_lines(d: int) -> bool:
 	var run = Game.run
 	if run.phase != "round" or sel_cell == Vector2i(-1, -1) or run.grid.is_block(sel_cell):
 		return false
+	var masked: bool = run.active_boss() != null and run.active_boss().id == "mask" and d in [2, 3, 5, 7]
 	for li in run.grid.lines_at(sel_cell):
 		for o in run.grid.lines[li]["cells"]:
 			if o != sel_cell and run.digit_at(o) == d:
+				if masked and run.grid.tiles.has(o):
+					continue      # The Mask: a hidden locked prime must not show through the keypad
 				return true
 	return false
 
@@ -2674,7 +2698,8 @@ func _shop_item(i: int, entering: bool) -> Control:
 			c.material = _finish_material(it["finish"], size, float(i * 7))
 			c.material.set_shader_parameter("origin", size / 2.0)
 	elif it["kind"] == "cell":
-		c = _special_cell(it["cell"], 112) as Token   # Tile Market
+		c = _special_cell(it["cell"], 112)   # Tile Market
+	else:
 		c = _item_token(it, size)
 	c.selected = sel_card == "shop:%d" % i
 	c.dimmed = it["sold"]
@@ -2900,7 +2925,7 @@ func _pack_skip(v: Control) -> void:
 
 
 ## A special cell on its own (Cell Pack choices): a blank tile with the grid's badge and finish.
-func _special_cell(sp: Dictionary, size: float) -> Control:
+func _special_cell(sp: Dictionary, size: float) -> Token:
 	var t := Token.new()
 	t.kind = "cell"
 	t.title = ""

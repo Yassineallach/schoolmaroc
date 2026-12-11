@@ -60,6 +60,12 @@ func on_probable_hit() -> void: pass
 ## Special cells were added to the grid by an item (Cell Packs, Anomalies, Relics). ctx: run, n.
 func on_special_added(_ctx: Dictionary) -> void: pass
 ## The effect text shown for this item; Relics whose target changes fill it in.
+## Bosses: a cell that scores nothing at all this line (The Sieve, The Memory, The Sacrifice).
+func debuff_tile(_ctx: Dictionary) -> bool: return false
+## Bosses: the Form whose base Chips and Mult the line uses (The Inverter swaps them).
+func swap_form(form: String) -> String: return form
+
+
 func effect_text() -> String:
 	var t := str(data.get("effect", ""))
 	# Relics that grow show where they stand.

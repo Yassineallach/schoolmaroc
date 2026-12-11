@@ -237,14 +237,14 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 2 | Overstock Plus | +1 more shop slot | **Generalized Pigeonhole** | +1 more item slot in the shop. | Pigeonhole Principle | — | tested ✓src |
 | 3 | Clearance Sale | Everything 25% off | **Discount Rule** | All shop items 25% off. | — | — | tested ✓src |
 | 4 | Liquidation | Everything 50% off | **Halving Lemma** | All shop items 50% off. | Discount Rule | — | tested ✓src |
-| 5 | Hone | Editions appear 2× more often | **Refinement** | Finishes appear 2× more often. | — | — | designed ✓src |
-| 6 | Glow Up | Editions appear 4× more often | **Fine Structure** | Finishes appear 4× more often. | Refinement | — | designed ✓src |
+| 5 | Hone | Editions appear 2× more often | **Refinement** | Finishes appear 2× more often. | — | — | tested ✓src |
+| 6 | Glow Up | Editions appear 4× more often | **Fine Structure** | Finishes appear 4× more often. | Refinement | — | tested ✓src |
 | 7 | Reroll Surplus | Rerolls cost $2 less | **Base Case Reroll** | Rerolls cost $2 less. | — | — | tested ✓src |
 | 8 | Reroll Glut | Rerolls cost $2 less again | **Inductive Reroll** | Rerolls cost a further $2 less. | Base Case Reroll | — | tested ✓src |
 | 9 | Crystal Ball | +1 consumable slot | **Extra Memory** | +1 consumable slot. | — | — | tested ✓src |
-| 10 | Omen Globe | Spectral cards may appear in Arcana packs | **Anomaly Detector** | Anomalies can appear in Toolkit packs. | Extra Memory | — | designed ✓src |
+| 10 | Omen Globe | Spectral cards may appear in Arcana packs | **Anomaly Detector** | Anomalies can appear in Toolkit packs. | Extra Memory | — | tested ✓src |
 | 11 | Telescope | Celestial packs always contain the planet of your most played hand | **Parallax** | Orbit packs always include the Upgrade for your most played Pattern. | — | — | tested ✓src |
-| 12 | Observatory | Held planets give ×1.5 Mult for their hand | **Celestial Mechanics** | Each unused Upgrade you keep gives ×1.5 Mult to lines of its Pattern or Form. | Parallax | — | designed ✓src |
+| 12 | Observatory | Held planets give ×1.5 Mult for their hand | **Celestial Mechanics** | Each unused Upgrade you keep gives ×1.5 Mult to lines of its Pattern or Form. | Parallax | — | tested ✓src |
 | 13 | Grabber | +1 hand per round | **Induction Step** | +1 Play per round. | — | — | tested ✓src |
 | 14 | Nacho Tong | +1 more hand per round | **Strong Induction** | +1 more Play per round. | Induction Step | — | tested ✓src |
 | 15 | Wasteful | +1 discard per round | **Scrap Paper** | +1 Rewrite per round. | — | — | tested ✓src |
@@ -257,8 +257,8 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 22 | Money Tree | Interest cap raised to $20 | **Unbounded Growth** | Interest cap raised to $20. | Interest Bound | — | tested ✓src |
 | 23 | Blank | Does nothing | **Empty Set** | Does nothing (unlocks Power Set after 10 redeemed). | — | — | tested ✓src |
 | 24 | Antimatter | +1 Joker slot | **Power Set** | +1 Relic slot. | Empty Set | — | tested ✓src |
-| 25 | Magic Trick | Playing cards can be bought in shop | **Tile Market** | Special cells (with a Coating) can be bought in the shop for your cells. | — | — | designed ✓src |
-| 26 | Illusion | Shop playing cards may have enhancements, editions, seals | **Coated Market** | Shop cells may also carry a Finish and a Mark. | Tile Market | — | designed ✓src |
+| 25 | Magic Trick | Playing cards can be bought in shop | **Tile Market** | Special cells (with a Coating) can be bought in the shop for your cells. | — | — | tested ✓src |
+| 26 | Illusion | Shop playing cards may have enhancements, editions, seals | **Coated Market** | Shop cells may also carry a Finish and a Mark. | Tile Market | — | tested ✓src |
 | 27 | Hieroglyph | −1 Ante, −1 hand per round | **Regression** | −1 Ante, −1 Play per round. | — | — | tested ✓src |
 | 28 | Petroglyph | −1 Ante, −1 discard per round | **Deep Regression** | −1 Ante, −1 Rewrite per round. | Regression | — | tested ✓src |
 | 29 | Director's Cut | Reroll Boss once per Ante for $10 | **Counterproof** | Reroll the Boss once per Ante for $10. | — | — | tested ✓src |
@@ -280,7 +280,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 4 | The Empress | Up to 2 cards become Mult cards | **Charge** | Up to 2 cells gain the Charged coating. |  | — | tested ✓src |
 | 5 | The Emperor | Create up to 2 random Tarots | **Toolbox** | Create up to 2 random Tools. |  | — | tested ✓src |
 | 6 | The Hierophant | Up to 2 cards become Bonus cards | **Weight** | Up to 2 cells gain the Weighted coating. |  | — | tested ✓src |
-| 7 | The Lovers | 1 card becomes Wild | **Variable** | 1 cell becomes Variable (its digit counts as every digit for Patterns). |  | — | designed ✓src |
+| 7 | The Lovers | 1 card becomes Wild | **Variable** | 1 cell becomes Variable (its digit counts as every digit for Patterns). |  | — | tested ✓src |
 | 8 | The Chariot | 1 card becomes Steel | **Iron** | 1 cell gains the Iron coating. |  | — | tested ✓src |
 | 9 | Justice | 1 card becomes Glass | **Crystal** | 1 cell gains the Crystal coating. |  | — | tested ✓src |
 | 10 | The Hermit | Double money (max +$20) | **Doubling Time** | Double your money (max +$20). |  | — | tested ✓src |
@@ -356,13 +356,13 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | # | Reference | Reference effect | OPERAND | Effect | Difficulty | Synergies | Status |
 |---|---|---|---|---|---|---|---|
 | 1 | The Hook | Discards 2 random cards per hand played | **The Eraser** | After each submitted line, 2 random unplayed lines get new targets. | 3 | — | tested ✓src |
-| 2 | The Ox | Playing the most played hand sets money to $0 | **The Tax** | Playing your most-played Pattern sets money to $0. | 2 | — | designed ✓src |
-| 3 | The House | First hand is drawn face down | **The Fog** | Targets stay hidden until a digit is written in their line. | 2 | — | designed ✓src |
+| 2 | The Ox | Playing the most played hand sets money to $0 | **The Tax** | Playing your most-played Pattern sets money to $0. | 2 | — | tested ✓src |
+| 3 | The House | First hand is drawn face down | **The Fog** | Targets stay hidden until a digit is written in their line. | 2 | — | tested ✓src |
 | 4 | The Wall | Extra large blind | **The Bound** | Requirement ×2 compared with other bosses. | 3 | — | tested ✓src |
-| 5 | The Wheel | 1 in 7 cards drawn face down | **The Veil** | 1 in 7 targets stay hidden until their line is full. | 2 | — | designed ✓src |
+| 5 | The Wheel | 1 in 7 cards drawn face down | **The Veil** | 1 in 7 targets stay hidden until their line is full. | 2 | — | tested ✓src |
 | 6 | The Arm | Decrease level of played hand | **The Reducer** | Each Play lowers its Pattern by one level. | 3 | — | tested ✓src |
 | 7 | The Club | All Clubs debuffed | **The Integer** | ÷ is forbidden. | 2 | — | tested ✓src |
-| 8 | The Fish | Cards drawn face down after each hand | **The Murk** | After each submitted line, the targets of the lines crossing it are hidden. | 2 | — | designed ✓src |
+| 8 | The Fish | Cards drawn face down after each hand | **The Murk** | After each submitted line, the targets of the lines crossing it are hidden. | 2 | — | tested ✓src |
 | 9 | The Psychic | Must play 5 cards | **The Long Line** | Each submitted line needs at least 3 newly written digits (locked junctions do not count). | 3 | — | tested ✓src |
 | 10 | The Goad | All Spades debuffed | **The Absolute** | − is forbidden. | 1 | — | tested ✓src |
 | 11 | The Water | Start with 0 discards | **The Drought** | No Rewrites this Challenge. | 2 | — | tested ✓src |
@@ -370,23 +370,23 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 13 | The Manacle | −1 hand size | **The Shackle** | One random allowed digit cannot be written this Challenge. | 2 | — | tested ✓src |
 | 14 | The Eye | No repeat hand types this round | **The Injective** | No Pattern may be played twice this round. | 3 | — | tested ✓src |
 | 15 | The Mouth | Only one hand type this round | **The Constant** | Only one Pattern may be played this round. | 3 | — | tested ✓src |
-| 16 | The Plant | All face cards debuffed | **The Sieve** | Prime cells score nothing. | 3 | — | designed ✓src |
-| 17 | The Serpent | Always draw 3 after play/discard | **The Recurrence** | After each submitted line, every pending digit is erased. | 2 | — | designed ✓src |
-| 18 | The Pillar | Cards played this Ante are debuffed | **The Memory** | Tiles played earlier this Ante score nothing. | 3 | — | designed ✓src |
+| 16 | The Plant | All face cards debuffed | **The Sieve** | Prime cells score nothing. | 3 | — | tested ✓src |
+| 17 | The Serpent | Always draw 3 after play/discard | **The Recurrence** | After each submitted line, every pending digit is erased. | 2 | — | tested ✓src |
+| 18 | The Pillar | Cards played this Ante are debuffed | **The Memory** | Tiles played earlier this Ante score nothing. | 3 | — | tested ✓src |
 | 19 | The Needle | Play only 1 hand | **The Singular** | Only 1 Play (requirement ×0.5). | 4 | — | tested ✓src |
 | 20 | The Head | All Hearts debuffed | **The Abstainer** | + is forbidden. | 3 | — | tested ✓src |
 | 21 | The Tooth | Lose $1 per card played | **The Toll** | Lose $1 per digit written into a submitted line. | 2 | — | tested ✓src |
 | 22 | The Flint | Base Chips and Mult halved | **The Halving** | Base Chips and Mult of every line are halved. | 3 | — | tested ✓src |
-| 23 | The Mark | Face cards drawn face down | **The Mask** | Locked prime digits are hidden as "?". | 2 | — | designed ✓src |
-| 24 | Amber Acorn | Flips and shuffles Jokers | **The Permutation** | Relics are hidden and shuffled. | 4 | — | designed ✓src |
-| 25 | Verdant Leaf | All cards debuffed until 1 Joker sold | **The Sacrifice** | Tiles score nothing until you sell a Relic. | 4 | — | designed ✓src |
-| 26 | Violet Vessel | Very large blind | **The Infinity** | Requirement ×3 compared with other bosses. | 5 | — | designed ✓src |
-| 27 | Crimson Heart | One random Joker disabled each hand | **The Null Function** | One random Relic is disabled for each Play. | 4 | — | designed ✓src |
-| 28 | Cerulean Bell | Forces 1 card to always be selected | **The Fixed Point** | One cell is pinned: every Play must place it. | 4 | — | designed ✓src |
+| 23 | The Mark | Face cards drawn face down | **The Mask** | Locked prime digits are hidden as "?". | 2 | — | tested ✓src |
+| 24 | Amber Acorn | Flips and shuffles Jokers | **The Permutation** | Relics are hidden and shuffled. | 4 | — | tested ✓src |
+| 25 | Verdant Leaf | All cards debuffed until 1 Joker sold | **The Sacrifice** | Tiles score nothing until you sell a Relic. | 4 | — | tested ✓src |
+| 26 | Violet Vessel | Very large blind | **The Infinity** | Requirement ×3 compared with other bosses. | 5 | — | tested ✓src |
+| 27 | Crimson Heart | One random Joker disabled each hand | **The Null Function** | One random Relic is disabled for each Play. | 4 | — | tested ✓src |
+| 28 | Cerulean Bell | Forces 1 card to always be selected | **The Fixed Point** | One cell is pinned: every Play must place it. | 4 | — | tested ✓src |
 | 29 | *original* | — | **The Divider** | Quotient lines ×2; lines using + score ×0.5. | 3 | — | tested |
 | 30 | *original* | — | **The Purist** | Every line must make a Pattern (no Scatter). | 3 | — | tested |
 | 31 | *original* | — | **The Repeater** | A line with the same Pattern as the line before it scores ×0.5 Mult. | 2 | — | tested |
-| 32 | *original* | — | **The Inverter** | Form bonuses swap: Sum↔Quotient, Product↔Difference. | 3 | — | designed |
+| 32 | *original* | — | **The Inverter** | Form bonuses swap: Sum↔Quotient, Product↔Difference. | 3 | — | tested |
 | 33 | *original* | — | **The Prime Master** | Every line must contain at least one prime. | 2 | — | tested |
 | 34 | *original* | — | **The Examiner** | Every line must use at least two operator types. | 3 | — | tested |
 | 35 | *original* | — | **The Obelus** | Every line must use ÷ at least once. | 4 | — | tested |
@@ -440,7 +440,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 |---|---|---|---|---|---|---|---|
 | 1 | Bonus card | +30 Chips | **Weighted (coating)** | +30 Chips when scored. |  | — | tested ✓src |
 | 2 | Mult card | +4 Mult | **Charged (coating)** | +4 Mult when scored. |  | — | tested ✓src |
-| 3 | Wild card | Counts as every suit | **Variable (coating)** | Its digit counts as every digit for Patterns. |  | — | designed ✓src |
+| 3 | Wild card | Counts as every suit | **Variable (coating)** | Its digit counts as every digit for Patterns. |  | — | tested ✓src |
 | 4 | Glass card | ×2 Mult, 1 in 4 destroyed | **Crystal (coating)** | ×2 Mult; 1 in 4 chance to shatter after scoring. |  | — | tested ✓src |
 | 5 | Steel card | ×1.5 Mult while held | **Iron (coating)** | ×1.5 Mult while it holds a pending digit outside the scored line. |  | — | tested ✓src |
 | 6 | Stone card | +50 Chips, no rank or suit, always scores | **Zero (coating)** | Value 0, +50 Chips, ignored by Patterns. Dividing by it is illegal. |  | — | tested ✓src |
