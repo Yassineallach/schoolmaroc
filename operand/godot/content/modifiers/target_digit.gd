@@ -1,5 +1,5 @@
 extends "res://core/effect.gd"
-## Target Digit: each scored [digit] gives ×2 Mult; the digit changes each Challenge.
+## Target Digit: each scored [digit] gives ×1.75 Mult; the digit changes each Challenge.
 
 func _digit() -> int:
 	return int(state.get("digit", 7))
@@ -10,8 +10,8 @@ func on_blind_start(ctx: Dictionary) -> void:
 
 
 func on_tile_scored(ctx: Dictionary) -> Dictionary:
-	return {"x_mult": 2.0} if ctx["tile"] == _digit() else {}
+	return {"x_mult": 1.75} if ctx["tile"] == _digit() else {}
 
 
 func effect_text() -> String:
-	return "Each scored %d gives ×2 Mult; the digit changes each Challenge." % _digit()
+	return "Each scored %d gives ×1.75 Mult; the digit changes each Challenge." % _digit()

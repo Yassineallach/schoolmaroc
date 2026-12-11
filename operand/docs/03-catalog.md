@@ -41,18 +41,18 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 13 | Clever Joker | +80 Chips if Two Pair | **Strider** | +80 Chips if the line contains a Step. | common | Stepper | tested ✓src |
 | 14 | Devious Joker | +100 Chips if Straight | **Induction** | +100 Chips if the line is a Sequence. | common | Successor | tested ✓src |
 | 15 | Crafty Joker | +80 Chips if Flush | **Homogeneous** | +80 Chips if the line has a pure Form. | common | Monotone | tested ✓src |
-| 16 | Half Joker | +20 Mult if hand has 3 or fewer cards | **Half-Line** | +20 Mult if the line has 3 or fewer cells. | common | short lines, Small Target | tested ✓src |
+| 16 | Half Joker | +20 Mult if hand has 3 or fewer cards | **Half-Line** | +12 Mult if the line has 3 or fewer cells. | common | short lines, Small Target | tested ✓src |
 | 17 | Credit Card | Go up to $20 in debt | **Negative Balance** | Money may go down to −$20. | common | Bootstrap (negative), Liquidity | tested ✓src |
 | 18 | Banner | +30 Chips per remaining discard | **Reserve** | +30 Chips for each Rewrite remaining. | common | Scratchpad, Standard Rules | tested ✓src |
 | 19 | Mystic Summit | +15 Mult when 0 discards remain | **Limit** | +15 Mult when 0 Rewrites remain. | common | Trade-off, Drought boss | tested ✓src |
 | 20 | 8 Ball | 1 in 4 per scored 8 to create a Tarot | **Octave** | 1 in 4 chance per scored 8 to create a Tool. | common | Eight Pending, Loaded Die | tested ✓src |
-| 21 | Misprint | +0 to +23 random Mult | **Random Variable** | +0 to +23 Mult, uniform each line. | common | Loaded Die (no effect: not a probability) | tested ✓src |
+| 21 | Misprint | +0 to +23 random Mult | **Random Variable** | +0 to +15 Mult, uniform each line. | common | Loaded Die (no effect: not a probability) | tested ✓src |
 | 22 | Raised Fist | Adds 2× rank of lowest held card to Mult | **Minimum** | Adds 2× the lowest pending digit to Mult. | common | Echo, pending 9s | tested ✓src |
 | 23 | Chaos the Clown | 1 free reroll per shop | **Entropy** | 1 free reroll per shop. | common | Iteration | tested ✓src |
 | 24 | Scary Face | +30 Chips per scored face card | **Prime Chip** | +30 Chips per scored prime digit. | common | Pseudoprime, Prime Echo | tested ✓src |
 | 25 | Abstract Joker | +3 Mult per Joker owned | **Set Theory** | +3 Mult for each Relic owned. | common | Power Set, Population | tested ✓src |
 | 26 | Delayed Gratification | $2 per discard if none used this round | **Patience** | Earn $2 per remaining Rewrite if no Rewrites were used this round. | common | Scratchpad, Reserve | tested ✓src |
-| 27 | Gros Michel | +15 Mult, 1 in 6 destroyed each round | **Half-Life** | +15 Mult; 1 in 6 chance to decay at end of round. Decaying unlocks Isotope in the pool. | common | Isotope, Loaded Die (negative) | tested ✓src |
+| 27 | Gros Michel | +15 Mult, 1 in 6 destroyed each round | **Half-Life** | +12 Mult; 1 in 6 chance to decay at end of round. Decaying unlocks Isotope in the pool. | common | Isotope, Loaded Die (negative) | tested ✓src |
 | 28 | Even Steven | +4 Mult per scored even card | **Even Function** | +4 Mult per scored even cell. | common | Chalkboard, Parity pattern | tested ✓src |
 | 29 | Odd Todd | +31 Chips per scored odd card | **Odd Function** | +31 Chips per scored odd cell. | common | Parity pattern | tested ✓src |
 | 30 | Scholar | Aces give +20 Chips and +4 Mult | **Identity** | Each scored 1 gives +20 Chips and +4 Mult. | common | Fibonacci, Unity anomaly | tested ✓src |
@@ -80,9 +80,9 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 52 | Juggler | +1 hand size | **Capacity** | +1 special cell in every grid. | common | any | tested ✓src |
 | 53 | Drunkard | +1 discard | **Scratchpad** | +1 Rewrite per round. | common | Reserve | tested ✓src |
 | 54 | Golden Joker | $4 at end of round | **Annuity** | Earn $4 at end of round. | common | Bootstrap, Capital | tested ✓src |
-| 55 | Popcorn | +20 Mult, −4 per round | **Depreciation** | +20 Mult; −4 Mult each round. | common | early game | tested ✓src |
+| 55 | Popcorn | +20 Mult, −4 per round | **Depreciation** | +15 Mult; −3 Mult each round. | common | early game | tested ✓src |
 | 56 | Walkie Talkie | 10s and 4s give +10 Chips, +4 Mult | **Squares** | Each scored 4 or 9 gives +10 Chips and +4 Mult. | common | Halve tool | tested ✓src |
-| 57 | Smiley Face | +5 Mult per scored face card | **Prime Mult** | +5 Mult per scored prime digit. | common | Prime Set pattern | tested ✓src |
+| 57 | Smiley Face | +5 Mult per scored face card | **Prime Mult** | +3 Mult per scored prime digit. | common | Prime Set pattern | tested ✓src |
 | 58 | Golden Ticket | Gold cards give $4 when scored | **Gilt Edge** | Scored Gilded cells give $4. | common | Gild tool | tested ✓src |
 | 59 | Swashbuckler | Adds sell value of other Jokers to Mult | **Valuation** | +Mult equal to the total sell value of other Relics. | common | Accrual, Appreciation | tested ✓src |
 | 60 | Hanging Chad | Retrigger first scored card twice | **Leading Digit** | Retrigger the first cell of the line (reading order) 2 times. | common | special cells | tested ✓src |
@@ -94,7 +94,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 66 | Marble Joker | Adds a Stone card to deck on blind select | **Zero Generator** | When a Challenge starts, one random cell becomes a Zero cell. | uncommon | Zero Sum | tested ✓src |
 | 67 | Loyalty Card | ×4 Mult every 6 hands | **Modulo Six** | ×4 Mult on every 6th line played. | uncommon | any | tested ✓src |
 | 68 | Dusk | Retrigger all played cards in final hand | **Final Term** | Retrigger every cell on the last Play of the round. | uncommon | Last Term | tested ✓src |
-| 69 | Fibonacci | A,2,3,5,8 give +8 Mult | **Fibonacci** | Each scored 1, 2, 3, 5 or 8 gives +8 Mult. | uncommon | Identity | tested ✓src |
+| 69 | Fibonacci | A,2,3,5,8 give +8 Mult | **Fibonacci** | Each scored 1, 2, 3, 5 or 8 gives +5 Mult. | uncommon | Identity | tested ✓src |
 | 70 | Steel Joker | ×0.2 Mult per Steel card in deck | **Alloy** | ×0.2 Mult per Iron cell in the grid. | uncommon | Iron tool | tested ✓src |
 | 71 | Hack | Retrigger 2,3,4,5 | **Small Numbers** | Retrigger each scored 1, 2, 3 or 4. | uncommon | Product form (small digits) | tested ✓src |
 | 72 | Pareidolia | All cards count as face cards | **Pseudoprime** | All cells count as prime. | uncommon | every prime effect | tested ✓src |
@@ -104,7 +104,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 76 | Sixth Sense | If first hand is a single 6, destroy it and create a Spectral | **Perfect Number** | If the first line of the round needs exactly one written digit and it is a 6, create an Anomaly. | uncommon | Anomaly synergies | tested ✓src |
 | 77 | Constellation | Gains ×0.1 Mult per Planet used | **Astrolabe** | Gains ×0.1 Mult per Planet used. | uncommon | Star Chart, Stargazer | tested ✓src |
 | 78 | Hiker | Played cards permanently gain +5 Chips | **Increment** | Gains +5 Chips per cell scored (permanent). | uncommon | long lines | tested ✓src |
-| 79 | Card Sharp | ×3 if hand type already played this round | **Recurrence Relation** | ×3 Mult if this Pattern was already played this round. | uncommon | The Constant boss | tested ✓src |
+| 79 | Card Sharp | ×3 if hand type already played this round | **Recurrence Relation** | ×2 Mult if this Pattern was already played this round. | uncommon | The Constant boss | tested ✓src |
 | 80 | Madness | Gains ×0.5 on Small/Big Blind, destroys a random Joker | **Divergence** | When a Small or Big Challenge starts, gain ×0.5 Mult and destroy a random other Relic. | uncommon | Population | tested ✓src |
 | 81 | Seance | Spectral card if Straight Flush | **Spectrum Reading** | Create an Anomaly if a Sequence is played with a pure Form. | uncommon | Order, Uniformity | tested ✓src |
 | 82 | Shortcut | Straights may have gaps of 1 | **Step Skip** | Sequences may skip single values (2-4-5). | uncommon | Successor, Monotonic | tested ✓src |
@@ -124,7 +124,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 96 | Trading Card | If first discard is 1 card, destroy it and earn $3 | **Exchange** | If the first Rewrite of the round is on a 2-cell line, earn $3. | uncommon | Deficit | tested ✓src |
 | 97 | Flash Card | Gains +2 Mult per reroll | **Iteration** | Gains +2 Mult per shop reroll. | uncommon | Entropy | tested ✓src |
 | 98 | Spare Trousers | Gains +2 Mult per Two Pair played | **Second Step** | Gains +2 Mult when a Step is played. | uncommon | Stepper | tested ✓src |
-| 99 | Ramen | ×2, loses ×0.01 per card discarded | **Diminishing Returns** | ×2 Mult; loses ×0.01 per digit erased. | uncommon | decisive play | tested ✓src |
+| 99 | Ramen | ×2, loses ×0.01 per card discarded | **Diminishing Returns** | ×1.75 Mult; loses ×0.01 per digit erased. | uncommon | decisive play | tested ✓src |
 | 100 | Seltzer | Retrigger all played cards for 10 hands | **Fizz** | Retrigger all cells for the next 10 lines, then expires. | uncommon | special cells | tested ✓src |
 | 101 | Castle | +3 Chips per discarded card of a suit; suit changes | **Residue Class** | Gains +3 Chips per Rewrite whose new target ≡ k (mod 3); k changes each round. | uncommon | Scratchpad | tested ✓src |
 | 102 | Mr. Bones | Prevents death at 25% of required score; self-destructs | **Approximation** | Prevents a loss if score is at least 25% of the requirement; then destroyed. | uncommon | safety | tested ✓src |
@@ -135,7 +135,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 107 | Smeared Joker | Hearts=Diamonds, Spades=Clubs | **Smear** | + and × count as the same operator; − and ÷ count as the same (Forms and operator effects). | uncommon | Monotone, Factor+Summand | tested ✓src |
 | 108 | Throwback | ×0.25 per blind skipped | **Retrospect** | ×0.25 Mult per Challenge skipped this run. | uncommon | Lemmas | tested ✓src |
 | 109 | Rough Gem | Scored Diamonds give $1 | **Rough Product** | Earn $1 per × in the played line. | uncommon | Factor | tested ✓src |
-| 110 | Bloodstone | Scored Hearts 1 in 2 ×1.5 Mult | **Plus Stone** | For each + in the line, 1 in 2 chance of ×1.5 Mult. | uncommon | Summand | tested ✓src |
+| 110 | Bloodstone | Scored Hearts 1 in 2 ×1.5 Mult | **Plus Stone** | For each + in the line, 1 in 2 chance of ×1.75 Mult. | uncommon | Summand | tested ✓src |
 | 111 | Arrowhead | Scored Spades +50 Chips | **Minus Arrow** | +50 Chips per − in the line. | uncommon | Subtrahend | tested ✓src |
 | 112 | Onyx Agate | Scored Clubs +7 Mult | **Obelus** | +7 Mult per ÷ in the line. | uncommon | Divisor | tested ✓src |
 | 113 | Glass Joker | Gains ×0.75 per Glass card destroyed | **Shard Count** | Gains ×0.75 Mult per Crystal cell shattered. | uncommon | Crystal tool | tested ✓src |
@@ -143,7 +143,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 115 | Flower Pot | ×3 if hand has a card of every suit | **Polynomial** | ×3 Mult if the line uses 3 or more operator types. | uncommon | Triad/Spectrum forms | tested ✓src |
 | 116 | Merry Andy | +3 discards, −1 hand size | **Draft Paper** | +3 Rewrites, −1 Relic slot. | uncommon | Reserve | tested ✓src |
 | 117 | Oops! All 6s | Doubles all probabilities | **Loaded Die** | Doubles every listed probability. | uncommon | all chance effects | tested ✓src |
-| 118 | The Idol | ×2 per scored card of a rank+suit; changes | **Target Digit** | Each scored [digit] gives ×2 Mult; digit changes each round. | uncommon | Copy tool | tested ✓src |
+| 118 | The Idol | ×2 per scored card of a rank+suit; changes | **Target Digit** | Each scored [digit] gives ×1.75 Mult; digit changes each round. | uncommon | Copy tool | tested ✓src |
 | 119 | Seeing Double | ×2 if hand has a Club and another suit | **Mixed Pair** | ×2 Mult if the line uses ÷ and at least one other operator. | uncommon | Divisor | tested ✓src |
 | 120 | Matador | $8 when the Boss ability triggers | **Exploit** | Earn $8 when the Boss ability triggers. | uncommon | bosses | tested ✓src |
 | 121 | Satellite | $1 per unique Planet used | **Survey** | Earn $1 at end of round per unique Planet used this run. | uncommon | Star Chart | tested ✓src |
@@ -163,10 +163,10 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 135 | Hit the Road | Gains ×0.5 per Jack discarded; resets | **Seventh Erasure** | Gains ×0.5 Mult per 7 erased this round; resets each round. | rare | Scratchpad | tested ✓src |
 | 136 | The Duo | ×2 if Pair | **Duality** | ×2 Mult if the line contains Evens or Odds. | rare | Doublet | tested ✓src |
 | 137 | The Trio | ×3 if Three of a Kind | **Trinity** | ×3 Mult if the line contains Primes. | rare | Primes | tested ✓src |
-| 138 | The Family | ×4 if Four of a Kind | **Tetrad** | ×4 Mult if the line contains a Ratio. | rare | Ratio | tested ✓src |
+| 138 | The Family | ×4 if Four of a Kind | **Tetrad** | ×3 Mult if the line contains a Ratio. | rare | Ratio | tested ✓src |
 | 139 | The Order | ×3 if Straight | **Order** | ×3 Mult if the line is a Sequence. | rare | Successor | tested ✓src |
 | 140 | The Tribe | ×2 if Flush | **Uniformity** | ×2 Mult if the line has a pure Form. | rare | Monotone | tested ✓src |
-| 141 | Stuntman | +250 Chips, −2 hand size | **Leverage** | +250 Chips, −2 Rewrites. | rare | Mult-heavy builds | tested ✓src |
+| 141 | Stuntman | +250 Chips, −2 hand size | **Leverage** | +150 Chips, −2 Rewrites. | rare | Mult-heavy builds | tested ✓src |
 | 142 | Invisible Joker | After 2 rounds, sell to duplicate a random Joker | **Invariant** | After 2 rounds, sell to duplicate a random Relic. | rare | Legendaries | tested ✓src |
 | 143 | Brainstorm | Copies the leftmost Joker | **Recursion** | Copies the ability of the leftmost Relic. | rare | Composition | tested ✓src |
 | 144 | Driver's License | ×3 if 16+ enhanced cards in deck | **Qualification** | ×3 Mult if the grid has 4+ special cells. | rare | Coating tools | tested ✓src |
@@ -176,7 +176,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 148 | Yorick | Gains ×1 every 23 cards discarded | **Euler** | Gains ×1 Mult every 23 digits erased by items or left unsubmitted. | legendary | Draft Paper | tested ✓src |
 | 149 | Chicot | Disables every Boss Blind | **Hilbert** | Disables every Boss ability. | legendary | Exploit (negative) | tested ✓src |
 | 150 | Perkeo | At end of shop, Negative copy of a random consumable | **Cantor** | At the end of each shop, create an Inverse copy of a random consumable held. | legendary | Singularity, Doubling Time | tested ✓src |
-| 151 | *original* | — | **The Calculator** | +40 Chips if the line is a pure Sum. | common | Summand, Addition Rules | tested |
+| 151 | *original* | — | **The Calculator** | +80 Chips if the line is a pure Sum. | common | Summand, Addition Rules | tested |
 | 152 | *original* | — | **The Multiplier** | +3 Mult per × and a further ×1.5 if the Form is pure Product. | uncommon | Factor, Multiplication Rules | tested |
 | 153 | *original* | — | **The Repeater** | +6 Mult if the line has the same Pattern as the line before it. | common | The Repeater (boss) | tested |
 | 154 | *original* | — | **The Purist** | ×2 Mult if the Form is All Plus (classic Kakuro). | uncommon | Purist Rules | tested |
@@ -185,7 +185,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 157 | *original* | — | **Cross Product** | ×1.25 Mult per junction cell in the line. | rare | grid planning, Adjacency | tested |
 | 158 | *original* | — | **Exact Change** | Earn $1 per junction cell in the line. | common | grid planning | tested |
 | 159 | *original* | — | **Large Target** | +1 Chip per point of the line target (max +200). | common | Product lines | tested |
-| 160 | *original* | — | **Small Target** | ×2 Mult if the target is 10 or less. | uncommon | Quotient lines | tested |
+| 160 | *original* | — | **Small Target** | ×1.5 Mult if the target is 10 or less. | uncommon | Quotient lines | tested |
 | 161 | *original* | — | **Ladder** | ×2 Mult if the digits rise or fall in cell order. | rare | Run, Step | tested |
 | 162 | *original* | — | **Arithmetician** | +15 Mult if the line is a Progression. | common | Progression | tested |
 | 163 | *original* | — | **Geometer** | ×2.5 Mult if the line is Geometric. | rare | Binary Rules | tested |

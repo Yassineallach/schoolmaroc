@@ -197,9 +197,9 @@ func test_scoring(catalog: Dictionary) -> void:
 	var line := {"tiles": [3, 4, 5], "ops": ["*", "+"]}
 	# Worked example, docs/02-design.md §8
 	var r: Dictionary = s.score_line(line, {}, [mod(catalog, "fibonacci"), mod(catalog, "successor"), mod(catalog, "factor")])
-	# Run (30×3) + Mixed (5×1); tiles 12 chips. Mult 4 + Fibonacci 3, 5 (+16) + Successor 12 + Factor 3 = 35
+	# Run (30×3) + Mixed (5×1); tiles 12 chips. Mult 4 + Fibonacci 3, 5 (+10) + Successor 12 + Factor 3 = 29
 	eq([r["pattern"], r["form"]], ["sequence", "mixed"], "worked example hand")
-	eq([r["chips"], r["mult"], r["score"]], [47, 35, 1645], "worked example 3×4+5 = 1,645")
+	eq([r["chips"], r["mult"], r["score"]], [47, 29, 1363], "worked example 3×4+5 = 1,363")
 	# No modifiers: base 35×4 plus tile chips
 	eq(s.score_line(line)["score"], 47 * 4, "plain line")
 	# Levels: Run level 3 adds 2×(20, 2)
@@ -1837,7 +1837,7 @@ func test_relics_1(catalog: Dictionary) -> void:
 		["bipartite", "chips", func(c, r): return 80 if c["contains"].has("progression") else 0],
 		["induction", "chips", func(c, r): return 100 if c["pattern"] == "sequence" else 0],
 		["homogeneous", "chips", func(c, r): return 80 if pure.call(c) else 0],
-		["half_line", "mult", func(c, r): return 20 if c["tiles"].size() <= 3 else 0],
+		["half_line", "mult", func(c, r): return 12 if c["tiles"].size() <= 3 else 0],
 		["reserve", "chips", func(c, r): return 30 * r["rewrites_left"]],
 		["minimum", "mult", func(c, r): return 0 if c["held"].is_empty() else 2 * c["held"].map(func(h): return int(h["value"])).min()],
 		["set_theory", "mult", func(c, r): return 3 * r["relics"].size()],
@@ -1851,17 +1851,17 @@ func test_relics_1(catalog: Dictionary) -> void:
 		["minus_arrow", "chips", func(c, r): return 50 * c["ops"].count("-")],
 		["obelus", "mult", func(c, r): return 7 * c["ops"].count("/")],
 		["practitioner", "mult", func(c, r): return 5],
-		["leverage", "chips", func(c, r): return 250],
+		["leverage", "chips", func(c, r): return 150],
 		["prime_chip", "chips", func(c, r): return 30 * c["digits"].filter(func(d): return d in PR).size()],
 		["even_function", "mult", func(c, r): return 4 * c["digits"].filter(func(d): return d % 2 == 0).size()],
 		["odd_function", "chips", func(c, r): return 31 * c["digits"].filter(func(d): return d % 2 == 1).size()],
 		["squares", "both", func(c, r): return c["digits"].filter(func(d): return d in [4, 9]).size()],
-		["prime_mult", "mult", func(c, r): return 5 * c["digits"].filter(func(d): return d in PR).size()],
+		["prime_mult", "mult", func(c, r): return 3 * c["digits"].filter(func(d): return d in PR).size()],
 		["eight_held", "mult", func(c, r): return 13 * c["held"].filter(func(h): return int(h["value"]) == 8).size()],
-		["recurrence_relation", "x", func(c, r): return 3.0 if r["round_patterns"].has(c["pattern"]) else 1.0],
+		["recurrence_relation", "x", func(c, r): return 2.0 if r["round_patterns"].has(c["pattern"]) else 1.0],
 		["duality", "x", func(c, r): return 2.0 if c["contains"].has("parity") else 1.0],
 		["trinity", "x", func(c, r): return 3.0 if c["contains"].has("prime_set") else 1.0],
-		["tetrad", "x", func(c, r): return 4.0 if c["contains"].has("geometric") else 1.0],
+		["tetrad", "x", func(c, r): return 3.0 if c["contains"].has("geometric") else 1.0],
 		["uniformity", "x", func(c, r): return 2.0 if pure.call(c) else 1.0],
 		["alloy", "x", func(c, r): return 1.4],
 		["collection", "x", func(c, r): return 1.5],
@@ -1947,7 +1947,7 @@ func test_relics_1(catalog: Dictionary) -> void:
 	var ps: int = chance_of.call("plus_stone", {"tiles": [4, 6], "ops": ["+"]}, "mult")
 	is_true(ps > 150 and ps < 250, "relic plus_stone: ×1.5 for a + half the time (%d of 400)" % ps)
 	var rv: int = chance_of.call("random_variable", {"tiles": [4, 6], "ops": ["+"]}, "mult")
-	is_true(rv > 370, "relic random_variable: adds 1–23 Mult almost every line (%d of 400)" % rv)
+	is_true(rv > 340, "relic random_variable: adds 1–15 Mult almost every line (%d of 400)" % rv)
 	for id in ["dividend", "held_primes", "plus_stone", "random_variable"]:
 		covered.append(id)
 	# Stateful Relics: several lines in a row with one instance
@@ -2110,7 +2110,7 @@ func test_relics_2(catalog: Dictionary) -> void:
 		var b: Dictionary = sc.score_line(ln, {}, [], null, null, r)
 		return [a["chips"] - b["chips"], snappedf(float(a["mult"]) / float(b["mult"]), 0.001) if a["mult"] != b["mult"] and b["mult"] != 0 and ids.any(func(i): return i in ["purist", "prime_hunter", "cross_product", "small_target", "palindromist", "geometer", "factorial", "qualification", "paradox", "astrolabe", "multiplier"]) else a["mult"] - b["mult"], a["dollars"] - b["dollars"]]
 	var sum3 := {"tiles": [1, 2, 3], "ops": ["+", "+"]}
-	eq(d.call(sum3, ["calculator"]), [40, 0, 0], "relic calculator: +40 Chips for a pure Sum")
+	eq(d.call(sum3, ["calculator"]), [80, 0, 0], "relic calculator: +80 Chips for a pure Sum")
 	eq(d.call({"tiles": [1, 2, 3], "ops": ["+", "*"]}, ["calculator"]), [0, 0, 0], "relic calculator: nothing when mixed")
 	eq(d.call({"tiles": [2, 3, 4], "ops": ["*", "*"]}, ["multiplier"]), [0, snappedf(1.5 * (sc.score_line({"tiles": [2, 3, 4], "ops": ["*", "*"]})["mult"] + 6) / sc.score_line({"tiles": [2, 3, 4], "ops": ["*", "*"]})["mult"], 0.001), 0], "relic multiplier: +3 Mult per × and ×1.5 for a pure Product")
 	eq(d.call({"tiles": [2, 4], "ops": ["+"]}, ["repeater"])[1], 6 if sc.make_ctx({"tiles": [2, 4], "ops": ["+"]})["pattern"] == "parity" else 0, "relic repeater: +6 Mult for the same Pattern as the last line")
@@ -2121,7 +2121,7 @@ func test_relics_2(catalog: Dictionary) -> void:
 	eq(d.call(sum3, ["cross_product"])[1], 1.563, "relic cross_product: ×1.25 per junction cell (2)")
 	eq(d.call(sum3, ["exact_change"])[2], 2, "relic exact_change: $1 per junction cell")
 	eq(d.call(sum3, ["large_target"])[0], 6, "relic large_target: +1 Chip per point of the target")
-	eq(d.call(sum3, ["small_target"])[1], 2.0, "relic small_target: ×2 for a target of 10 or less")
+	eq(d.call(sum3, ["small_target"])[1], 1.5, "relic small_target: ×1.5 for a target of 10 or less")
 	var big := run.duplicate()
 	big["target"] = 45
 	eq(d.call(sum3, ["small_target"], big)[1], 0, "relic small_target: nothing for a target of 45")
@@ -2139,7 +2139,7 @@ func test_relics_2(catalog: Dictionary) -> void:
 	# Rule-bending: Pseudoprime, Smear, Tolerance, Step Skip
 	var pp := run.duplicate()
 	pp["all_prime"] = true
-	eq(d.call({"tiles": [4, 6], "ops": ["+"]}, ["prime_mult"], pp)[1], 10, "relic pseudoprime: every digit counts as prime (Prime Mult +5 each)")
+	eq(d.call({"tiles": [4, 6], "ops": ["+"]}, ["prime_mult"], pp)[1], 6, "relic pseudoprime: every digit counts as prime (Prime Mult +3 each)")
 	var sm := run.duplicate()
 	sm["smear"] = true
 	eq(d.call({"tiles": [2, 3, 4], "ops": ["+", "*"]}, ["summand"], sm)[1], 6, "relic smear: × counts as + for operator effects")
@@ -2389,7 +2389,7 @@ func test_relics_2(catalog: Dictionary) -> void:
 		is_true(x.modifiers[0].state.has("digit") or x.modifiers[0].state.has("pattern") or x.modifiers[0].state.has("op"), "relic %s: picks its target when a Challenge starts (%s)" % [id, x.modifiers[0].effect_text()])
 	var tdm = mod(catalog, "target_digit")
 	tdm.state["digit"] = 3
-	eq(sc.score_line(sum3, {}, [tdm])["mult"], sc.score_line(sum3, {}, [])["mult"] * 2.0, "relic target_digit: ×2 for the listed digit")
+	eq(sc.score_line(sum3, {}, [tdm])["mult"], sc.score_line(sum3, {}, [])["mult"] * 1.75, "relic target_digit: ×1.75 for the listed digit")
 	var asg = mod(catalog, "assignment")
 	asg.state["pattern"] = sc.make_ctx(sum3)["pattern"]
 	eq(sc.score_line(sum3, {}, [asg])["dollars"], 4, "relic assignment: $4 for the listed Pattern")
@@ -2403,7 +2403,7 @@ func test_relics_2(catalog: Dictionary) -> void:
 	sv7.modifiers.append(mod(catalog, "seventh"))
 	sv7.modifiers.append(mod(catalog, "diminishing_returns"))
 	sv7.note_erased([7, 7, 3], "item")
-	eq([float(sv7.modifiers[0].state["x"]), snappedf(float(sv7.modifiers[1].state["x"]), 0.001)], [2.0, 1.97], "relic seventh / diminishing_returns: ×0.5 per 7 erased; ×0.01 less per digit erased")
+	eq([float(sv7.modifiers[0].state["x"]), snappedf(float(sv7.modifiers[1].state["x"]), 0.001)], [2.0, 1.72], "relic seventh / diminishing_returns: ×0.5 per 7 erased; ×0.01 less per digit erased")
 	sv7.start_blind()
 	eq(float(sv7.modifiers[0].state["x"]), 1.0, "relic seventh: resets when a Challenge starts")
 	covered.append("seventh")

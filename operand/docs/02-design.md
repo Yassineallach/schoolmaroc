@@ -175,12 +175,12 @@ Additive effects (+Chips, +Mult) and multiplicative effects (×Mult) apply in th
 | Step | Chips | Mult |
 |---|---|---|
 | Run L1 (30 × 3) + Mixed L1 (5 × 1) | 35 | 4 |
-| Tile 3: +3 chips, Fibonacci +8 | 38 | 12 |
-| Tile 4: +4 chips | 42 | 12 |
-| Tile 5: +5 chips, Fibonacci +8 | 47 | 20 |
-| Successor (Run): +12 | 47 | 32 |
-| Factor: one ×, +3 | 47 | 35 |
-| **Score** | | **1,645** |
+| Tile 3: +3 chips, Fibonacci +5 | 38 | 9 |
+| Tile 4: +4 chips | 42 | 9 |
+| Tile 5: +5 chips, Fibonacci +5 | 47 | 14 |
+| Successor (Run): +12 | 47 | 26 |
+| Factor: one ×, +3 | 47 | 29 |
+| **Score** | | **1,363** |
 
 The same tiles as `3 + 4 + 5 = 12` would score Run + All Plus, with no Factor bonus. The same target 17 reached as `8 + 9` would be Scatter + Simple. The grid offers the target; the player decides what kind of answer to give.
 

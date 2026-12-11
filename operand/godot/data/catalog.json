@@ -330,7 +330,7 @@
   {
    "id": "half_line",
    "name": "Half-Line",
-   "effect": "+20 Mult if the line has 3 or fewer cells.",
+   "effect": "+12 Mult if the line has 3 or fewer cells.",
    "rarity": "common",
    "cost": 5
   },
@@ -365,7 +365,7 @@
   {
    "id": "random_variable",
    "name": "Random Variable",
-   "effect": "+0 to +23 Mult, uniform each line.",
+   "effect": "+0 to +15 Mult, uniform each line.",
    "rarity": "common",
    "cost": 4
   },
@@ -407,7 +407,7 @@
   {
    "id": "half_life",
    "name": "Half-Life",
-   "effect": "+15 Mult; 1 in 6 chance to decay at end of round. Decaying unlocks Isotope in the pool.",
+   "effect": "+12 Mult; 1 in 6 chance to decay at end of round. Decaying unlocks Isotope in the pool.",
    "rarity": "common",
    "cost": 5
   },
@@ -603,7 +603,7 @@
   {
    "id": "depreciation",
    "name": "Depreciation",
-   "effect": "+20 Mult; −4 Mult each round.",
+   "effect": "+15 Mult; −3 Mult each round.",
    "rarity": "common",
    "cost": 5
   },
@@ -617,7 +617,7 @@
   {
    "id": "prime_mult",
    "name": "Prime Mult",
-   "effect": "+5 Mult per scored prime digit.",
+   "effect": "+3 Mult per scored prime digit.",
    "rarity": "common",
    "cost": 4
   },
@@ -701,7 +701,7 @@
   {
    "id": "fibonacci",
    "name": "Fibonacci",
-   "effect": "Each scored 1, 2, 3, 5 or 8 gives +8 Mult.",
+   "effect": "Each scored 1, 2, 3, 5 or 8 gives +5 Mult.",
    "rarity": "uncommon",
    "cost": 8
   },
@@ -771,7 +771,7 @@
   {
    "id": "recurrence_relation",
    "name": "Recurrence Relation",
-   "effect": "×3 Mult if this Pattern was already played this round.",
+   "effect": "×2 Mult if this Pattern was already played this round.",
    "rarity": "uncommon",
    "cost": 6
   },
@@ -911,7 +911,7 @@
   {
    "id": "diminishing_returns",
    "name": "Diminishing Returns",
-   "effect": "×2 Mult; loses ×0.01 per digit erased.",
+   "effect": "×1.75 Mult; loses ×0.01 per digit erased.",
    "rarity": "uncommon",
    "cost": 6
   },
@@ -988,7 +988,7 @@
   {
    "id": "plus_stone",
    "name": "Plus Stone",
-   "effect": "For each + in the line, 1 in 2 chance of ×1.5 Mult.",
+   "effect": "For each + in the line, 1 in 2 chance of ×1.75 Mult.",
    "rarity": "uncommon",
    "cost": 7
   },
@@ -1044,7 +1044,7 @@
   {
    "id": "target_digit",
    "name": "Target Digit",
-   "effect": "Each scored [digit] gives ×2 Mult; digit changes each round.",
+   "effect": "Each scored [digit] gives ×1.75 Mult; digit changes each round.",
    "rarity": "uncommon",
    "cost": 6
   },
@@ -1184,7 +1184,7 @@
   {
    "id": "tetrad",
    "name": "Tetrad",
-   "effect": "×4 Mult if the line contains a Ratio.",
+   "effect": "×3 Mult if the line contains a Ratio.",
    "rarity": "rare",
    "cost": 8
   },
@@ -1205,7 +1205,7 @@
   {
    "id": "leverage",
    "name": "Leverage",
-   "effect": "+250 Chips, −2 Rewrites.",
+   "effect": "+150 Chips, −2 Rewrites.",
    "rarity": "rare",
    "cost": 7
   },
@@ -1275,7 +1275,7 @@
   {
    "id": "calculator",
    "name": "The Calculator",
-   "effect": "+40 Chips if the line is a pure Sum.",
+   "effect": "+80 Chips if the line is a pure Sum.",
    "rarity": "common",
    "cost": 4
   },
@@ -1338,7 +1338,7 @@
   {
    "id": "small_target",
    "name": "Small Target",
-   "effect": "×2 Mult if the target is 10 or less.",
+   "effect": "×1.5 Mult if the target is 10 or less.",
    "rarity": "uncommon",
    "cost": 6
   },
