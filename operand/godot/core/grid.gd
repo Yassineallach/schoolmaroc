@@ -29,6 +29,8 @@ var specials := {}            # Vector2i → {coating?, finish?, mark?}: special
 var digits: Array = [1, 2, 3, 4, 5, 6, 7, 8, 9]   # digits the hidden fill may use
 var banned_ops: Array = []    # operators hidden solutions may not use
 var max_run := MAX_RUN         # longest line: MAX_RUN, or fewer when few digits are allowed
+var read_tol := 0             # near-miss tolerance in force (Estimation, Rounding): set by the run
+var read_loose := false       # brackets or Floor Function in force: exact search would under-count
 var lines: Array = []         # [{dir, cells: Array[Vector2i], clue, target, done, solution_ops}]
 
 
@@ -178,7 +180,13 @@ func line_candidates(li: int, any_target := false) -> Array:
 	if k > 4:
 		return []
 	var allowed := Reach.allowed_mask(banned_ops)
-	var src: Array = Reach.all_tuples(k) if any_target else Reach.candidates(k, lines[li]["target"])
+	var src: Array
+	if any_target:
+		src = Reach.all_tuples(k)
+	else:
+		src = []
+		for dt in range(-read_tol, read_tol + 1):
+			src += Reach.candidates(k, int(lines[li]["target"]) + dt)
 	var out := []
 	var locked := _tile_values()
 	for t in src:
@@ -193,8 +201,8 @@ func line_candidates(li: int, any_target := false) -> Array:
 func line_playable(li: int) -> bool:
 	if not is_open(li):
 		return false
-	if lines[li]["cells"].size() > 4:
-		# Long lines are not searched (too many candidates); a quick necessary check instead:
+	if lines[li]["cells"].size() > 4 or read_loose:
+		# Long lines, and lines read with brackets or rounded ÷, are not searched (too many candidates); a quick necessary check instead:
 		# enough allowed digits, unused by the line's locked digits, to fill its empty cells.
 		var locked := []
 		var empty := 0
@@ -556,7 +564,8 @@ func line_tiles(line_idx: int, placed: Dictionary):
 
 
 ## Checks a full line against its target. `placed` must not cover junction cells.
-func check(line_idx: int, placed: Dictionary, ops: Array, floor_division := false) -> Dictionary:
+## `opts` (Expr.solve): brackets 0/1/2, tol (near-miss); floor_division as before.
+func check(line_idx: int, placed: Dictionary, ops: Array, floor_division := false, opts := {}) -> Dictionary:
 	if not is_open(line_idx):
 		return {"ok": false, "error": "line already played"}
 	for c in placed:
@@ -570,10 +579,17 @@ func check(line_idx: int, placed: Dictionary, ops: Array, floor_division := fals
 	var nums := []
 	for t in ts:
 		nums.append(0 if t.get("coating", "") == "zero" else int(t["value"]))
-	var r := Expr.evaluate(nums, ops, floor_division)
-	r["hit"] = r["ok"] and r["value"] == lines[line_idx]["target"]
-	r["tiles"] = ts
-	return r
+	if opts.is_empty():
+		var r := Expr.evaluate(nums, ops, floor_division)
+		r["hit"] = r["ok"] and r["value"] == lines[line_idx]["target"]
+		r["off"] = 0
+		r["tiles"] = ts
+		return r
+	var o: Dictionary = opts.duplicate()
+	o["floor"] = floor_division
+	var sr := Expr.solve(nums, ops, int(lines[line_idx]["target"]), o)
+	sr["tiles"] = ts
+	return sr
 
 
 ## Locks a played line's tiles into the grid. Returns the indices of lines this completed

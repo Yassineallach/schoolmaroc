@@ -50,6 +50,8 @@ var params := {
 	"shop_slots": 2, "price_mult": 1.0, "celestial_weight": 1, "extra_specials": 0,
 	"boss_rerolls": 0, "parallax": false, "tool_weight": 1,
 	"anomaly_weight": 0,   # Anomalies in the shop only with Anomalous Rules
+	"brackets": 0,         # 1 one pair of parentheses (Brackets), 2 any (Nested Brackets)
+	"near_tol": 0, "near_mult": 1.0,   # Estimation ±1 at ×0.75; Error Bound ±2, no penalty
 
 }
 var allowed_digits: Array = ALL_DIGITS.duplicate()   # set by the Rule Variant
@@ -93,11 +95,12 @@ var last_consumable := {}       # the last Tool or Upgrade used (for Recall): {"
 var lemmas: Array = []          # held Lemmas: [{"id", "pattern"?}], oldest first
 var blind_lemmas: Array = []    # this Ante's Lemmas for skipping the Minor and the Major Challenge
 var cell_specials: Array = []  # special cells collected from Cell Packs: put on every new grid
+var next_line := {}             # one-shot rules for the next line submitted (Parenthesis, Rounding)
 var skipped: Array = []         # Challenges (0 Minor, 1 Major) skipped this Ante
 var lemma_events: Array = []    # what Lemmas just did, for the screen to show (drained by the UI)
 
 ## Theorems that work today (the shop offers only these; docs/03-catalog.md has the rest).
-const THEOREMS_READY := ["tool_supply", "tool_monopoly", "pigeonhole", "pigeonhole_2", "discount", "halving", "recursion_base",
+const THEOREMS_READY := ["brackets", "nested_brackets", "estimation", "error_bound", "tool_supply", "tool_monopoly", "pigeonhole", "pigeonhole_2", "discount", "halving", "recursion_base",
 	"recursive_step", "extra_memory", "induction_step", "strong_induction", "scrap_paper", "recycling",
 	"star_catalog", "sky_survey", "interest_bound", "unbounded_growth", "empty_set", "power_set",
 	"regression", "deep_regression", "counterproof", "reformulation", "working_memory",
@@ -525,7 +528,7 @@ func best_ops(li: int) -> Dictionary:
 		if digit_at(c) < 0:
 			return none
 	var key := "%d|%d|%s|%s|%s|%s|%d|%d" % [li, grid.lines[li]["target"], str(entries), str(levels),
-		str(modifiers.map(func(m): return m.data["id"])), str(rules["banned_ops"]), money, round_patterns.size()]
+		str(modifiers.map(func(m): return m.data["id"])), str(rules["banned_ops"]), money, round_patterns.size()] + str(check_opts())
 	if _best_cache.has(key):
 		return _best_cache[key]
 	var placed := _placed(li)
@@ -536,10 +539,11 @@ func best_ops(li: int) -> Dictionary:
 		if ops.any(func(o): return rules["banned_ops"].has(o)):
 			continue
 		best["tried"] += 1
-		var r: Dictionary = grid.check(li, placed, ops, has_relic("floor_function"))
+		var r: Dictionary = grid.check(li, placed, ops, has_relic("floor_function"), check_opts())
 		if not r.get("hit", false):
 			continue
 		run_ctx["rounded"] = r.get("rounded", false)
+		run_ctx["near_mult"] = near_mult(int(r.get("off", 0)))
 		var line := {"tiles": r["tiles"], "ops": ops, "held": held, "extra": _adjacent_tiles(li)}
 		if active_boss() and active_boss().validate_line(scoring.make_ctx(line, run_ctx)) != "":
 			continue
@@ -549,6 +553,10 @@ func best_ops(li: int) -> Dictionary:
 			best["found"] = true
 			best["ops"] = ops
 			best["score"] = est["score"]
+			best["value"] = r.get("value", 0)
+			best["off"] = int(r.get("off", 0))
+			best["text"] = r.get("text", "")
+			best["bracketed"] = r.get("bracketed", false)
 	_best_cache[key] = best
 	return best
 
@@ -621,6 +629,25 @@ func _run_ctx(entered: int, li := -1) -> Dictionary:
 		"specials": grid.specials.size() if grid else 0}
 
 
+## How lines may be read: brackets (Theorems, Parenthesis) and near-miss tolerance (Theorems,
+## Rounding). Empty when neither applies, so the plain exact check runs.
+func check_opts() -> Dictionary:
+	var b: int = maxi(int(params.get("brackets", 0)), int(next_line.get("brackets", 0)))
+	var t: int = maxi(int(params.get("near_tol", 0)), int(next_line.get("tol", 0)))
+	if b == 0 and t == 0:
+		return {}
+	return {"brackets": b, "tol": t}
+
+
+## Score multiplier for a line that missed its target by `off` (0 when exact).
+func near_mult(off: int) -> float:
+	if off <= 0:
+		return 1.0
+	if off <= int(next_line.get("tol", 0)):
+		return 1.0                                 # Rounding: no penalty
+	return float(params.get("near_mult", 1.0))
+
+
 ## Loaded Die doubles every listed chance (stacking).
 func prob_mult() -> float:
 	return pow(2.0, modifiers.filter(func(m): return m.id == "loaded_die").size())
@@ -652,7 +679,7 @@ func preview(li: int) -> Dictionary:
 		return {}
 	var placed := _placed(li)
 	var ops := ops_for(li)
-	var r: Dictionary = grid.check(li, placed, ops, has_relic("floor_function"))
+	var r: Dictionary = grid.check(li, placed, ops, has_relic("floor_function"), check_opts())
 	var cells: Array = grid.lines[li]["cells"]
 	r["filled"] = cells.filter(func(c): return digit_at(c) >= 0).size()
 	r["cells"] = cells.size()
@@ -661,6 +688,7 @@ func preview(li: int) -> Dictionary:
 	var line := {"tiles": r["tiles"], "ops": ops, "held": held_cells(li).map(_cell_tile), "extra": _adjacent_tiles(li)}
 	var pctx := _run_ctx(placed.size(), li)
 	pctx["rounded"] = r.get("rounded", false)
+	pctx["near_mult"] = near_mult(int(r.get("off", 0)))
 	var ctx: Dictionary = scoring.make_ctx(line, pctx)
 	r["pattern"] = ctx["pattern"]
 	r["form"] = ctx["form"]
@@ -708,14 +736,15 @@ func submit(li: int) -> Dictionary:
 		return _err("line already played")
 	var best := best_ops(li)
 	if not best["found"]:
-		var chk: Dictionary = grid.check(li, placed, ops_for(li), has_relic("floor_function"))
+		var chk: Dictionary = grid.check(li, placed, ops_for(li), has_relic("floor_function"), check_opts())
 		if not chk.has("tiles"):
 			return _err(chk["error"])
 		return _err("no operator combination reaches %d" % grid.lines[li]["target"])
 	var ops: Array = best["ops"]
-	var r: Dictionary = grid.check(li, placed, ops, has_relic("floor_function"))
+	var r: Dictionary = grid.check(li, placed, ops, has_relic("floor_function"), check_opts())
 	var run_ctx := _run_ctx(placed.size(), li)
 	run_ctx["rounded"] = r.get("rounded", false)
+	run_ctx["near_mult"] = near_mult(int(r.get("off", 0)))
 	var held: Array = held_cells(li)
 	var line := {"tiles": r["tiles"], "ops": ops, "held": held.map(_cell_tile), "extra": _adjacent_tiles(li)}
 	var ctx: Dictionary = scoring.make_ctx(line, run_ctx)
@@ -728,7 +757,9 @@ func submit(li: int) -> Dictionary:
 		entries.erase(c)
 	_best_cache = {}
 	round_patterns.append(s["pattern"])
+	next_line = {}                     # Parenthesis / Rounding are used up by this line
 	var out := {"ok": true, "hit": true, "line": li, "held_cells": held, "value": r["value"],
+		"off": int(r.get("off", 0)), "text": r.get("text", ""), "bracketed": r.get("bracketed", false),
 		"target": grid.lines[li]["target"], "numbers": ctx["analysis"]["numbers"], "ops": ops,
 		"ways": best["ways"]}
 	out.merge(s)
@@ -950,7 +981,18 @@ func _any_line_playable() -> bool:
 
 ## True when some digits could still be submitted on an open line: they hit its target around the
 ## locked digits and, in a Boss round, pass the Boss rule.
+## Tells the grid's solver which readings count right now, so it never calls a line stuck
+## that brackets, a near miss or Floor Function could still finish.
+func _sync_grid_rules() -> void:
+	if grid == null:
+		return
+	var o := check_opts()
+	grid.read_tol = int(o.get("tol", 0))
+	grid.read_loose = int(o.get("brackets", 0)) > 0 or has_relic("floor_function")
+
+
 func line_submittable(li: int) -> bool:
+	_sync_grid_rules()
 	if not grid.line_playable(li):
 		return false
 	if not active_boss() or grid.lines[li]["cells"].size() > 4:
@@ -975,6 +1017,7 @@ func line_submittable(li: int) -> bool:
 ## True when no digits can hit an open line's target around the digits locked in so far
 ## (only a Rewrite can rescue it).
 func line_stuck(li: int) -> bool:
+	_sync_grid_rules()
 	return phase == "round" and grid.is_open(li) and not grid.line_playable(li)
 
 func _compute_cash_out() -> void:
@@ -1343,6 +1386,16 @@ func _apply_theorem(id: String) -> void:
 			_reprice(0.75)
 		"halving":
 			_reprice(0.5)
+		"brackets":
+			params["brackets"] = maxi(params["brackets"], 1)
+		"nested_brackets":
+			params["brackets"] = 2
+		"estimation":
+			params["near_tol"] = maxi(params["near_tol"], 1)
+			params["near_mult"] = minf(float(params["near_mult"]), 0.75) if params["near_tol"] < 2 else params["near_mult"]
+		"error_bound":
+			params["near_tol"] = 2
+			params["near_mult"] = 1.0
 		"recursion_base", "recursive_step":
 			params["reroll_base"] -= 2
 			shop["reroll_cost"] = maxi(0, shop["reroll_cost"] - 2)
@@ -1700,7 +1753,7 @@ func to_dict() -> Dictionary:
 		"trial_id": trial_id, "trial_state": trial_state,
 		"theorems": theorems, "pack_open": pack_open, "boss_rerolls_used": boss_rerolls_used,
 		"chaos_id": chaos_id, "last_consumable": last_consumable,
-		"lemmas": lemmas, "blind_lemmas": blind_lemmas, "skipped": skipped, "cell_specials": cell_specials,
+		"lemmas": lemmas, "blind_lemmas": blind_lemmas, "next_line": next_line, "skipped": skipped, "cell_specials": cell_specials,
 	}
 	if grid:
 		var ent := []
@@ -1729,6 +1782,7 @@ static func from_dict(cat: Dictionary, d: Dictionary):
 		r.params[k] = saved_params[k]   # keys added since the save keep their defaults
 	r.params["req_mult"] = float(r.params["req_mult"])
 	r.params["price_mult"] = float(r.params["price_mult"])
+	r.params["near_mult"] = float(r.params.get("near_mult", 1.0))
 	r.levels = _ints(d["levels"])
 	r.allowed_digits = d.get("allowed_digits", ALL_DIGITS).map(func(x): return int(x))
 	for m in d["modifiers"]:
@@ -1748,6 +1802,7 @@ static func from_dict(cat: Dictionary, d: Dictionary):
 	r.chaos_id = d.get("chaos_id", "")
 	r.last_consumable = d.get("last_consumable", {})
 	r.lemmas = d.get("lemmas", [])
+	r.next_line = _deep_ints(d.get("next_line", {}))
 	r.blind_lemmas = d.get("blind_lemmas", [])
 	r.skipped = d.get("skipped", []).map(func(x): return int(x))
 	r.cell_specials = d.get("cell_specials", [])

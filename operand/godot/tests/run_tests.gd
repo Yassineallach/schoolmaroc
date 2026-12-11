@@ -39,6 +39,7 @@ func _init() -> void:
 	test_cell_packs(catalog)
 	test_relics_1(catalog)
 	test_relics_2(catalog)
+	test_brackets_nearmiss(catalog)
 	test_kakuro(catalog)
 	test_ante_grid(catalog)
 	test_bosses_and_bags(catalog)
@@ -53,9 +54,9 @@ func _initialize() -> void:
 func _finish() -> void:
 	test_sound()
 	test_mascot()
-	if suites_done != 21:
+	if suites_done != 22:
 		failures += 1
-		printerr("FAIL: only %d of 21 suites ran to the end (script error above)" % suites_done)
+		printerr("FAIL: only %d of 22 suites ran to the end (script error above)" % suites_done)
 	print("%d checks, %d failures" % [checks, failures])
 	if failures == 0:
 		var f := FileAccess.open("res://tests/tested.json", FileAccess.WRITE)
@@ -2560,6 +2561,91 @@ func test_relics_2(catalog: Dictionary) -> void:
 		while Bot.step(bx) and steps < 3000:
 			steps += 1
 		is_true(bx.phase in ["lost", "won"], "relics batch 2: a bot run with seven of them ends (%s, ante %d)" % [bx.phase, bx.ante])
+	suites_done += 1
+
+
+## Brackets and near misses: the solver, the Theorems and Tools that turn them on, the score penalty.
+func test_brackets_nearmiss(catalog: Dictionary) -> void:
+	# Solver
+	var s0: Dictionary = Expr.solve([2, 3, 4], ["+", "*"], 20, {})
+	eq([s0["hit"], s0["value"]], [false, 14], "brackets: without them 2 + 3 × 4 = 14")
+	var s1: Dictionary = Expr.solve([2, 3, 4], ["+", "*"], 20, {"brackets": 1})
+	eq([s1["hit"], s1["value"], s1["text"], s1["bracketed"]], [true, 20, "(2 + 3) × 4", true], "brackets: one pair reads (2 + 3) × 4 = 20")
+	var s1b: Dictionary = Expr.solve([2, 3, 4], ["+", "*"], 14, {"brackets": 1})
+	eq([s1b["hit"], s1b["bracketed"]], [true, false], "brackets: an exact plain reading wins over a bracketed one")
+	# 1 + 2 × 3 + 4 → (1 + 2) × (3 + 4) = 21 needs two pairs
+	eq(Expr.solve([1, 2, 3, 4], ["+", "*", "+"], 21, {"brackets": 1})["hit"], false, "brackets: one pair cannot make (1 + 2) × (3 + 4)")
+	var s2: Dictionary = Expr.solve([1, 2, 3, 4], ["+", "*", "+"], 21, {"brackets": 2})
+	eq([s2["hit"], s2["value"]], [true, 21], "nested brackets: any bracketing ((1 + 2) × (3 + 4) = 21, %s)" % s2["text"])
+	eq(Expr.solve([7, 2], ["/"], 3, {"brackets": 2})["hit"], false, "brackets: ÷ must still divide exactly")
+	var n1: Dictionary = Expr.solve([2, 3], ["+"], 6, {"tol": 1})
+	eq([n1["hit"], n1["off"]], [true, 1], "near miss: 5 is accepted for a target of 6 at ±1")
+	eq(Expr.solve([2, 3], ["+"], 7, {"tol": 1})["hit"], false, "near miss: 5 is not within ±1 of 7")
+	eq(Expr.solve([2, 3], ["+"], 7, {"tol": 2})["hit"], true, "near miss: but it is within ±2")
+	# Theorems and Tools
+	var x = Run.new_run(catalog, "BRK")
+	eq(x.check_opts(), {}, "reading rules: none by default")
+	x._apply_theorem("brackets")
+	eq(x.check_opts(), {"brackets": 1, "tol": 0}, "theorem brackets: one pair")
+	x._apply_theorem("nested_brackets")
+	eq(x.check_opts()["brackets"], 2, "theorem nested_brackets: any")
+	var y = Run.new_run(catalog, "EST")
+	y._apply_theorem("estimation")
+	eq([y.check_opts()["tol"], y.near_mult(1)], [1, 0.75], "theorem estimation: ±1 at ×0.75")
+	y._apply_theorem("error_bound")
+	eq([y.check_opts()["tol"], y.near_mult(2)], [2, 1.0], "theorem error_bound: ±2, no penalty")
+	var z = Run.new_run(catalog, "TOOLS_BR")
+	z.start_blind()
+	z.consumables = [{"id": "parenthesis", "kind": "tool"}, {"id": "rounding", "kind": "tool"}]
+	z.use_consumable(0)
+	z.use_consumable(0)
+	eq(z.check_opts(), {"brackets": 1, "tol": 2}, "tools parenthesis / rounding: the next line may use brackets and ±2")
+	eq(z.near_mult(2), 1.0, "tool rounding: no penalty")
+	# The next line uses them up; the near-miss penalty reaches the score
+	var li: int = z.open_lines()[0]
+	for c in z.grid.lines[li]["cells"]:
+		if not z.is_locked(c):
+			z.entries[c] = z.grid.solution[c]
+	z.grid.lines[li]["target"] += 1
+	z.requirement = 100000000
+	var zr: Dictionary = z.submit(li)
+	eq([zr.get("ok", false), zr.get("off", -1), z.check_opts()], [true, 1, {}], "near miss: the next line is accepted 1 off, then the one-shot rules are gone")
+	var w = Run.new_run(catalog, "EST2")
+	w._apply_theorem("estimation")
+	w.start_blind()
+	var wl: int = w.open_lines()[0]
+	for c in w.grid.lines[wl]["cells"]:
+		if not w.is_locked(c):
+			w.entries[c] = w.grid.solution[c]
+	var t0: int = w.grid.lines[wl]["target"]
+	var near := {}
+	var plain_score := 0
+	for dt in range(1, 60):
+		# A target only a near miss reaches: the best reading is 1 off.
+		w.grid.lines[wl]["target"] = t0 + dt
+		w._best_cache = {}
+		var b: Dictionary = w.best_ops(wl)
+		if b["found"] and b["off"] == 1:
+			near = b
+			w.grid.lines[wl]["target"] = b["value"]
+			w._best_cache = {}
+			var ex: Dictionary = w.best_ops(wl)
+			plain_score = ex["score"] if ex["off"] == 0 and ex["ops"] == b["ops"] else -1
+			break
+	is_true(not near.is_empty() and plain_score > 0 and near["score"] < plain_score and near["score"] >= int(plain_score * 0.7), "theorem estimation: a line 1 off scores about ×0.75 of the same line exact (%s vs %d)" % [near.get("score", "none"), plain_score])
+	# The stuck-line check knows the looser rules
+	var st = Run.new_run(catalog, "STUCK")
+	st.start_blind()
+	var sl: int = st.open_lines()[0]
+	st.grid.lines[sl]["target"] = 10000
+	is_true(st.line_stuck(sl), "stuck lines: an impossible target is stuck")
+	st._apply_theorem("nested_brackets")
+	is_true(not st.line_stuck(sl), "stuck lines: with brackets the exact search is not trusted (never calls a line stuck wrongly)")
+	var sv = Run.from_dict(catalog, JSON.parse_string(JSON.stringify(x.to_dict())))
+	eq(sv.check_opts()["brackets"], 2, "save: bracket rules survive")
+	for id in ["brackets", "nested_brackets", "estimation", "error_bound", "parenthesis", "rounding"]:
+		covered.append(id)
+	covered.append("s_ops")
 	suites_done += 1
 
 

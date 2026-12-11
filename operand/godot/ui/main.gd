@@ -1190,7 +1190,17 @@ func _line_info() -> Control:
 	if best["found"]:
 		var nums := cells.map(func(c): return run.digit_at(c))
 		var size := int(clamp(250.0 / (nums.size() * 2 + 1), 16, 26))
-		v.add_child(K.box(_expr_row(nums, best["ops"], line["target"], size), Color(0, 0, 0, 0.35), 4, 8))
+		if best.get("bracketed", false) or int(best.get("off", 0)) > 0:
+			# Brackets or a near miss: show the reading the game found, and how close it is.
+			var txt: String = "%s = %d" % [best["text"], best["value"]]
+			var lab := _fitting(K.label(txt, size, K.GOLD), 280)
+			lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			v.add_child(K.box(lab, Color(0, 0, 0, 0.35), 4, 8))
+			if int(best["off"]) > 0:
+				var pen: float = run.near_mult(int(best["off"]))
+				v.add_child(K.center(K.label("within %d of %d%s" % [best["off"], line["target"], "" if pen == 1.0 else " · ×%s score" % str(pen)], 15, K.ORANGE)))
+		else:
+			v.add_child(K.box(_expr_row(nums, best["ops"], line["target"], size), Color(0, 0, 0, 0.35), 4, 8))
 		v.add_child(K.center(K.label("best of %d way%s · scores %s" % [best["ways"], "" if best["ways"] == 1 else "s", K.num(best["score"])], 16, K.GREEN)))
 	elif filled < cells.size():
 		var left: int = cells.size() - filled
@@ -1359,6 +1369,8 @@ func _item_badge(it: Dictionary, e: Dictionary) -> Array:
 func _tool_result_text(r: Dictionary) -> String:
 	if r.get("nope", false):
 		return "Nope! Nothing this time"
+	if r.has("note"):
+		return r["note"]
 	if r.has("dollars"):
 		return "+$%d" % r["dollars"]
 	if r.has("created"):

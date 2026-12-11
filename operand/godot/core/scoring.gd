@@ -117,6 +117,10 @@ func score_line(line: Dictionary, levels := {}, mods := [], boss = null, bag = n
 		if fin.has("x_mult"):
 			dollars += _apply({"x_mult": fin["x_mult"]}, t, events, m.id + ":finish")
 
+	var nm: float = float(run.get("near_mult", 1.0))
+	if nm != 1.0:
+		# A near miss (Estimation): the whole line scores less.
+		dollars += _apply({"x_mult": nm}, t, events, "near")
 	if boss:
 		var before := t.duplicate()
 		boss.final_step(ctx, t)

@@ -50,6 +50,108 @@ static func evaluate(nums: Array, ops: Array, floor_division := false) -> Dictio
 	return {"ok": true, "value": value, "error": "", "rounded": rounded}
 
 
+## Every way a line can be read, then the best for `target`:
+##   opts.brackets 0 none, 1 one pair of parentheses (Brackets, Parenthesis), 2 any (Nested Brackets)
+##   opts.floor    inexact ÷ rounds down (Floor Function)
+##   opts.tol      a value within ±tol of the target is accepted (Estimation, Error Bound, Rounding)
+## Returns {"ok", "value", "hit", "off" (distance from the target), "text" (with any brackets),
+## "bracketed", "rounded", "error"}. An exact hit always wins over a near one, and a plain
+## reading over a bracketed one.
+static func solve(nums: Array, ops: Array, target: int, opts := {}) -> Dictionary:
+	var floor_div: bool = opts.get("floor", false)
+	var plain := evaluate(nums, ops, floor_div)
+	var cands := []
+	if plain["ok"]:
+		cands.append({"value": plain["value"], "text": to_text(nums, ops), "bracketed": false, "rounded": plain["rounded"]})
+	var level: int = opts.get("brackets", 0)
+	if level == 1:
+		for i in nums.size():
+			for j in range(i + 1, nums.size()):
+				if i == 0 and j == nums.size() - 1:
+					continue
+				var inner := evaluate(nums.slice(i, j + 1), ops.slice(i, j), floor_div)
+				if not inner["ok"]:
+					continue
+				var rest_n: Array = nums.slice(0, i) + [inner["value"]] + nums.slice(j + 1)
+				var rest_o: Array = ops.slice(0, i) + ops.slice(j)
+				var outer := evaluate(rest_n, rest_o, floor_div)
+				if outer["ok"]:
+					var txt := ""
+					for k in range(0, i):
+						txt += "%s %s " % [str(nums[k]), _glyph(ops[k])]
+					txt += "(" + to_text(nums.slice(i, j + 1), ops.slice(i, j)) + ")"
+					for k in range(j, ops.size()):
+						txt += " %s %s" % [_glyph(ops[k]), str(nums[k + 1])]
+					cands.append({"value": outer["value"], "text": txt, "bracketed": true, "rounded": inner["rounded"] or outer["rounded"]})
+	elif level >= 2:
+		for v in _trees(nums, ops, 0, nums.size() - 1, floor_div, {}):
+			cands.append(v)
+	if cands.is_empty():
+		var why := plain.duplicate()
+		why["hit"] = false
+		why["off"] = 1 << 30
+		return why
+	var tol: int = opts.get("tol", 0)
+	var best: Dictionary = {}
+	for c in cands:
+		var off: int = absi(int(c["value"]) - target)
+		var better: bool = best.is_empty() or off < best["off"] or (off == best["off"] and not c["bracketed"] and best["bracketed"])
+		if better:
+			best = c.duplicate()
+			best["off"] = off
+	best["ok"] = true
+	best["error"] = ""
+	best["hit"] = best["off"] <= tol
+	return best
+
+
+## All values of nums[a..b] over every full bracketing: [{value, text, bracketed, rounded}].
+static func _trees(nums: Array, ops: Array, a: int, b: int, floor_div: bool, memo: Dictionary) -> Array:
+	var key := "%d,%d" % [a, b]
+	if memo.has(key):
+		return memo[key]
+	var out := []
+	if a == b:
+		out = [{"value": int(nums[a]), "text": str(nums[a]), "bracketed": false, "rounded": false}]
+	else:
+		var seen := {}
+		for k in range(a, b):
+			for l in _trees(nums, ops, a, k, floor_div, memo):
+				for r in _trees(nums, ops, k + 1, b, floor_div, memo):
+					var res := _apply(int(l["value"]), ops[k], int(r["value"]), floor_div)
+					if not res["ok"]:
+						continue
+					var lt: String = l["text"] if k == a else "(" + l["text"] + ")"
+					var rt: String = r["text"] if k + 1 == b else "(" + r["text"] + ")"
+					var v: int = res["value"]
+					if seen.has(v):
+						continue
+					seen[v] = true
+					out.append({"value": v, "text": "%s %s %s" % [lt, _glyph(ops[k]), rt], "bracketed": k != a or k + 1 != b or b - a > 1, "rounded": l["rounded"] or r["rounded"] or res["rounded"]})
+	memo[key] = out
+	return out
+
+
+static func _apply(x: int, op: String, y: int, floor_div: bool) -> Dictionary:
+	match op:
+		ADD: return {"ok": true, "value": x + y, "rounded": false}
+		SUB: return {"ok": true, "value": x - y, "rounded": false}
+		MUL: return {"ok": true, "value": x * y, "rounded": false}
+		DIV:
+			if y == 0:
+				return {"ok": false}
+			if x % y != 0:
+				if not floor_div:
+					return {"ok": false}
+				return {"ok": true, "value": floori(float(x) / y), "rounded": true}
+			return {"ok": true, "value": x / y, "rounded": false}
+	return {"ok": false}
+
+
+static func _glyph(op: String) -> String:
+	return {ADD: "+", SUB: "−", MUL: "×", DIV: "÷"}.get(op, "?")
+
+
 ## Readable form for the live readout, e.g. "3 × 4 + 5".
 static func to_text(nums: Array, ops: Array) -> String:
 	var glyph := {ADD: "+", SUB: "−", MUL: "×", DIV: "÷"}

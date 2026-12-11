@@ -41,9 +41,9 @@ const SPEC := {
 	"retarget": ["lines", 1, 1],
 	"swap_targets": ["lines", 2, 2],
 	"lift": ["locked", 1, 1],
+	"parenthesis": ["none", 0, 0],
+	"rounding": ["none", 0, 0],
 }
-## The rest of the catalog's Tools wait on other systems: parenthesis and rounding (brackets
-## and near-miss lines), variable (a digit counting as every digit for Patterns).
 
 const COATING := {"probability": "probable", "charge": "charged", "weight": "weighted",
 	"iron": "iron_c", "crystal": "crystal_c", "gild": "gilded", "nullify": "zero"}
@@ -238,6 +238,12 @@ static func _use_plain(run, id: String) -> Dictionary:
 			if made.is_empty():
 				return {"ok": false, "error": "no free slot"}
 			return {"ok": true, "created": made}
+		"parenthesis":
+			run.next_line["brackets"] = maxi(1, int(run.next_line.get("brackets", 0)))
+			return {"ok": true, "note": "Your next line may use one pair of parentheses"}
+		"rounding":
+			run.next_line["tol"] = 2
+			return {"ok": true, "note": "Your next line counts within ±2 of its target"}
 		"doubling_time":
 			var gain: int = clampi(run.money, 0, 20)
 			run.money += gain
