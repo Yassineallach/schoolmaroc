@@ -397,3 +397,41 @@ def nib(text, size, dx, dy, at, dur=None, frac=False, anchor='m', colour=None):
     fn.sound = (at, dur, lambda: ((0.0, 1.0),))                           # the nib's scratch, one joined-up line
     fn.dx, fn.dy, fn.frac, fn.size, fn.text, fn.anchor = dx, dy, frac, size, text, anchor
     return fn
+
+
+class NibMark:
+    """A word written with the nib on the board itself, at a point of an earlier act's painting
+    (given as fractions of that painting's box): for a return to a scene already painted (act 5
+    goes back to the hearth for « Ape-kamuy »). Drawn like a board mark (Board(marks=...))."""
+
+    def __init__(self, text, size, code, fx, fy, at, dur=None, anchor='m', box=(1320, 880)):
+        import board as BD
+        wx, wy = BD.world(code)
+        self.x, self.y = wx + (fx - 0.5) * box[0], wy + (fy - 0.5) * box[1]
+        self.fn = nib(text, size, 0.5, 0.5, at, dur=dur, frac='box', anchor=anchor)
+        self.at = at
+        self.anchor = anchor
+
+    def draw(self, frame, t, cx, cy, z):
+        if t < self.at:
+            return
+        S = 1400
+        c = Image.new('RGBA', (S, 400), (0, 0, 0, 0))
+
+        class _E:
+            start = 0.0
+        e = _E()
+        e.d = type('D', (), {})()
+        e.d.box = (0, 0, S, 400)
+        self.fn(c, t, e)
+        bb = c.getbbox()
+        if bb is None:
+            return
+        c = c.resize((max(1, int(S * z)), max(1, int(400 * z))), Image.BILINEAR)
+        ox = (self.x - cx) * z + 960 - S / 2 * z          # the anchor point sits at the canvas centre
+        oy = (self.y - cy) * z + 540 - 200 * z
+        frame.alpha_composite(c, (int(ox), int(oy)))
+
+    def sound(self):
+        from style import sfx
+        sfx('draw', self.fn.sound[0], 960, dur=self.fn.sound[1])
