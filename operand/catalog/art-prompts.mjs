@@ -3,29 +3,43 @@
 // id; the shared style (pixel art, palette, size, transparency, frame) is added per category.
 // All ideas are original: no characters, logos or art from other games.
 
-export const STYLE = 'Pixel art game icon, crisp hard-edged pixels, no anti-aliasing, 1-pixel dark ink (#343A46) outline, ' +
-  'limited palette: slate #33444B, blue #2F8FE8, red #F0544A, gold #F2B544, green #3DBB87, orange #F5971C, purple #8B64D6, cream #F3EFE4, ink #343A46; ' +
-  'transparent background, single centred subject, soft top-left light with one shadow step, no text or letters, original design';
+// Prompts are written to be pasted into an image generator unchanged. Generators rarely give an
+// exact pixel size or a clean transparent background, so every prompt asks for a fixed pixel
+// grid on a flat magenta background, and tools/import-art.py turns the result into the game
+// file: it removes the magenta, snaps the image to the grid and scales it up to the file size.
+export const BACKGROUND = '#FF00FF';
+export const PALETTE = 'slate #33444B, blue #2F8FE8, red #F0544A, gold #F2B544, green #3DBB87, orange #F5971C, purple #8B64D6, cream #F3EFE4, ink #343A46, white #FFFFFF, odd-digit blue #2F5FC4, even-digit red #CF3F36';
 
-// Per category: folder, size and what the game draws around the picture (so the art leaves it out).
+// Per category: folder, pixel grid the art is drawn on, file size (grid scaled up by a whole
+// number), and what the game draws around the picture (so the art leaves it out).
 export const CATS = {
-  relics: { folder: 'relics', size: '128x128', frame: 'The game draws a hexagonal medallion in the rarity colour around it: keep the subject inside the central 96x96 and leave the rest transparent' },
-  patterns: { folder: 'hands', size: '128x128', frame: 'Shown in the hand readout and Run Info: a flat emblem, no frame' },
-  forms: { folder: 'hands', size: '128x128', frame: 'Shown in the hand readout and Run Info: a flat emblem, no frame' },
-  celestials: { folder: 'upgrades', size: '128x128', frame: 'The game draws the orb\'s glow; provide the round body only, filling about 100x100' },
-  theorems: { folder: 'theorems', size: '128x128', frame: 'Shown on a scroll in the shop: an emblem in the middle of a cream parchment scroll' },
-  tools: { folder: 'tools', size: '128x128', frame: 'A small square tablet-style item card with rounded corners, cream face, the picture on it' },
-  anomalies: { folder: 'anomalies', size: '128x128', frame: 'A glowing purple crystal shard item, the picture etched inside it' },
-  bags: { folder: 'variants', size: '128x128', frame: 'The game draws a small 3x3 grid emblem; provide the picture that sits on it, inside 96x96' },
-  bosses: { folder: 'bosses', size: '128x128', frame: 'The game draws a coin with a dotted rim in the Boss\'s colour; provide the face picture inside 90x90' },
-  lemmas: { folder: 'lemmas', size: '96x96', frame: 'A small tag/label shape with a punched hole, picture on its face' },
-  rigor: { folder: 'rigor', size: '96x96', frame: 'A round seal or stamp; level number implied by the design, not written' },
-  tile_mods: { folder: 'cells', size: '48x48', frame: 'A corner badge on a grid cell: very simple, readable at 24 px on screen' },
-  packs: { folder: 'packs', size: '128x160', frame: 'A sealed booster-style paper packet, front view, its theme on the wrapper' },
-  challenges: { folder: 'trials', size: '128x128', frame: 'A trial emblem: a shield-shaped badge with the picture' },
-  achievements: { folder: 'achievements', size: '128x128', frame: 'A medal: round medallion on a short ribbon, picture on the medallion' },
-  systems: { folder: 'ui', size: 'see notes', frame: 'Interface element' },
+  relics: { folder: 'relics', grid: [32, 32], size: [128, 128], frame: 'Draw only the object: the game puts its own hexagon medallion around it, so no hexagon, no badge, no frame' },
+  patterns: { folder: 'hands', grid: [32, 32], size: [128, 128], frame: 'A flat emblem with no frame' },
+  forms: { folder: 'hands', grid: [32, 32], size: [128, 128], frame: 'A flat emblem with no frame' },
+  celestials: { folder: 'upgrades', grid: [32, 32], size: [128, 128], frame: 'Only the round body of the world, no glow and no orbit ring around it' },
+  theorems: { folder: 'theorems', grid: [32, 32], size: [128, 128], frame: 'The emblem sits on a small cream parchment scroll with rolled ends, scroll fills the grid' },
+  tools: { folder: 'tools', grid: [32, 32], size: [128, 128], frame: 'The picture is printed on a small square cream tablet with rounded corners and a darker bottom edge' },
+  anomalies: { folder: 'anomalies', grid: [32, 32], size: [128, 128], frame: 'The picture is etched inside a purple crystal shard standing upright' },
+  bags: { folder: 'variants', grid: [32, 32], size: [128, 128], frame: 'Draw only the object, no frame' },
+  bosses: { folder: 'bosses', grid: [32, 32], size: [128, 128], frame: 'Draw only the face, round in outline: the game puts its own coin rim around it, so no coin and no rim' },
+  lemmas: { folder: 'lemmas', grid: [24, 24], size: [96, 96], frame: 'The picture is on a small cream tag with a punched hole at the top' },
+  rigor: { folder: 'rigor', grid: [24, 24], size: [96, 96], frame: 'A round wax seal stamp in red #F0544A with the picture pressed into it' },
+  tile_mods: { folder: 'cells', grid: [12, 12], size: [48, 48], frame: 'A tiny badge symbol, as simple as possible, readable when very small' },
+  packs: { folder: 'packs', grid: [32, 40], size: [128, 160], frame: 'A sealed paper booster packet seen from the front, crimped top and bottom edges, its theme printed on the wrapper' },
+  challenges: { folder: 'trials', grid: [32, 32], size: [128, 128], frame: 'The picture is on a slate #33444B shield-shaped badge' },
+  achievements: { folder: 'achievements', grid: [32, 32], size: [128, 128], frame: 'The picture is on a gold #F2B544 round medal hanging from a short blue ribbon' },
+  systems: { folder: 'ui', grid: [32, 32], size: [128, 128], frame: 'An interface element' },
 };
+
+// Builds the full prompt for one picture.
+export function prompt(subject, grid, frame, accent = '') {
+  return `Pixel art sprite drawn on a ${grid[0]}×${grid[1]} pixel grid, shown enlarged so every pixel is a sharp square block of the same size; ` +
+    `no detail smaller than one grid pixel, no anti-aliasing, no blur. Subject: ${subject}. ${frame}.${accent ? ' ' + accent + '.' : ''} ` +
+    `Colours: only these: ${PALETTE}. A 1-pixel ink #343A46 outline around the subject, flat shading with one darker shadow step, light from the top left. ` +
+    `Any digit shown is blue #2F5FC4 if odd and red #CF3F36 if even. ` +
+    `Background: one flat solid magenta ${BACKGROUND} filling the whole image edge to edge; no gradient, no glow, no vignette, no drop shadow, no border, no scenery. ` +
+    `The subject is centred and fills about 80% of the grid. No text, no letters, no signature, no watermark; digits or maths signs only where the subject names them.`;
+}
 
 export const MOTIFS = {
   relics: {
@@ -490,26 +504,61 @@ export const MOTIFS = {
     a_level10: 'a level gauge at maximum',
     a_planets: 'a cartographer\'s map of planets',
   },
+  // Interface systems: [file name, grid, file size, subject] per piece, or a note when the
+  // system has nothing on screen. Numbers are drawn by the game, so panels are always empty.
   systems: {
     s_loop: 'no single asset: shown through the screens (Challenge, cash out, shop)',
-    s_score: 'the Chips (blue) × Mult (red) panels: two rounded number panels and a × between them',
-    s_handeval: 'the hand readout banner: a slim ribbon that holds a Pattern name and a Form name',
-    s_blinds: 'Minor and Major Challenge coins: a blue coin with I and a gold coin with II, dotted rims',
+    s_score: [
+      ['chips_panel', [32, 16], [128, 64], 'an empty rounded rectangle panel in blue #2F8FE8, a lighter top edge, a darker 2-pixel bottom edge, flat empty centre with nothing inside it, no icon, no number'],
+      ['mult_panel', [32, 16], [128, 64], 'an empty rounded rectangle panel in red #F0544A, a lighter top edge, a darker 2-pixel bottom edge, flat empty centre with nothing inside it, no icon, no number'],
+      ['chips_icon', [16, 16], [64, 64], 'a round poker-style chip, cream #F3EFE4 face with four blue #2F8FE8 notches around the rim and a blue ring in the middle'],
+      ['mult_icon', [16, 16], [64, 64], 'a five-pointed star in gold #F2B544 with an orange #F5971C shadow step'],
+      ['times_sign', [16, 16], [64, 64], 'a chunky multiplication sign × in gold #F2B544 with an orange #F5971C shadow step'],
+    ],
+    s_handeval: [['hand_ribbon', [48, 12], [192, 48], 'an empty horizontal ribbon banner in slate #33444B with folded ends and a cream #F3EFE4 inner stripe, nothing written on it']],
+    s_blinds: [
+      ['minor_coin', [32, 32], [128, 128], 'a round coin in blue #2F8FE8 with a dotted cream rim and a single upright bar (Roman numeral one) in the middle'],
+      ['major_coin', [32, 32], [128, 128], 'a round coin in gold #F2B544 with a dotted cream rim and two upright bars (Roman numeral two) in the middle'],
+    ],
     s_scaling: 'no asset (numbers on the Challenge cards)',
-    s_economy: 'coin and money icons: a gold coin, a small stack, a sack',
-    s_shop: 'the SHOP plaque: a hanging wooden sign',
-    s_rng: 'the seed icon: a small seed sprouting a die',
-    s_rarity: 'four rarity gems: common blue, uncommon green, rare red, legendary purple',
-    s_sell: 'a Sell button coin with an outgoing arrow',
-    s_unlock: 'a padlock opening, and an undiscovered card back with a question mark',
-    s_stats: 'a small bar chart icon',
-    s_save: 'a floppy-disk style save icon',
-    s_endless: 'an infinity loop icon',
-    s_grid: 'the grid tiles: an empty cell, a written cell, a locked cell, a dark clue block, and a fog tile',
-    s_ops: 'the four operator glyphs + − × ÷ and =, white, chunky, readable at 32 px',
+    s_economy: [
+      ['coin', [16, 16], [64, 64], 'a single round gold #F2B544 coin with a simple cross-hatch engraving and a shine pixel'],
+      ['coin_stack', [16, 16], [64, 64], 'a short stack of four gold #F2B544 coins'],
+      ['money_sack', [16, 16], [64, 64], 'a tied cloth money sack, slate #33444B cloth with a gold #F2B544 coin peeking out'],
+    ],
+    s_shop: [['shop_sign', [48, 24], [192, 96], 'a hanging wooden shop sign board, orange #F5971C wood planks with a gold #F2B544 border and two short ropes at the top, blank face with nothing written on it']],
+    s_rng: [['seed_icon', [16, 16], [64, 64], 'a small seed sprouting two green #3DBB87 leaves, with a tiny white die beside it']],
+    s_rarity: [
+      ['gem_common', [12, 12], [48, 48], 'a small cut gem in blue #2F8FE8'],
+      ['gem_uncommon', [12, 12], [48, 48], 'a small cut gem in green #3DBB87'],
+      ['gem_rare', [12, 12], [48, 48], 'a small cut gem in red #F0544A'],
+      ['gem_legendary', [12, 12], [48, 48], 'a small cut gem in purple #8B64D6 with a white sparkle'],
+    ],
+    s_sell: [['sell_icon', [16, 16], [64, 64], 'a gold #F2B544 coin with a green #3DBB87 arrow curving out of it to the right']],
+    s_unlock: [
+      ['padlock_open', [16, 16], [64, 64], 'an open padlock, slate #33444B body, white shackle swung open'],
+      ['card_back', [24, 32], [96, 128], 'the back of a playing card in slate #33444B with a cream #F3EFE4 border and a large cream question mark in the middle'],
+    ],
+    s_stats: [['stats_icon', [16, 16], [64, 64], 'a small bar chart with three bars in blue #2F8FE8, red #F0544A and gold #F2B544 rising left to right']],
+    s_save: [['save_icon', [16, 16], [64, 64], 'a square floppy disk in blue #2F8FE8 with a cream label strip and a slate shutter']],
+    s_endless: [['endless_icon', [16, 16], [64, 64], 'a thick infinity loop in purple #8B64D6 with a white shine pixel']],
+    s_grid: [
+      ['cell_empty', [16, 16], [96, 96], 'an empty square grid tile with rounded corners, translucent-looking slate #33444B face with a lighter 1-pixel inner border, nothing inside'],
+      ['cell_written', [16, 16], [96, 96], 'an empty square grid tile with rounded corners, pale cream #F3EFE4 face with a gold #F2B544 darker bottom edge, nothing inside'],
+      ['cell_locked', [16, 16], [96, 96], 'an empty square grid tile with rounded corners, cream #F3EFE4 face with a grey-brown darker 2-pixel bottom edge, nothing inside'],
+      ['clue_block', [16, 16], [96, 96], 'an empty square block with rounded corners, dark ink #343A46 face, slightly lighter top edge, nothing inside'],
+      ['fog_tile', [16, 16], [96, 96], 'an empty square tile with rounded corners, barely visible: slate #33444B at low contrast with a soft lighter speckle of mist pixels, nothing inside'],
+    ],
+    s_ops: [
+      ['op_plus', [16, 16], [64, 64], 'a chunky plus sign + in white #FFFFFF'],
+      ['op_minus', [16, 16], [64, 64], 'a chunky minus sign − in white #FFFFFF'],
+      ['op_times', [16, 16], [64, 64], 'a chunky multiplication sign × in white #FFFFFF'],
+      ['op_divide', [16, 16], [64, 64], 'a chunky division sign ÷ in white #FFFFFF'],
+      ['op_equals', [16, 16], [64, 64], 'a chunky equals sign = in white #FFFFFF'],
+    ],
     s_suits: 'no asset (design note: digits have no suits)',
-    s_faces: 'a prime star marker for prime digits 2 3 5 7',
-    s_hidden_cards: 'a hidden-target cover: a clue block with a question mark',
+    s_faces: [['prime_star', [8, 8], [32, 32], 'a tiny five-pointed star in gold #F2B544']],
+    s_hidden_cards: [['hidden_target', [16, 16], [96, 96], 'an empty square block with rounded corners, dark ink #343A46 face, with a cream #F3EFE4 question mark in the middle']],
     s_art: 'no asset (design note)',
     s_platform: 'no asset (design note)',
   },
