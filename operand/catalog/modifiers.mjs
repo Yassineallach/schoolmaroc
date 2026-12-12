@@ -50,7 +50,7 @@ const rows = [
   ['assignment', 'To Do List', '$4 if hand is the listed type; changes each round', 'Assignment', 'Earn $4 when playing the listed Pattern; changes each round.', 'common', 'economy'],
   ['isotope', 'Cavendish', '×3 Mult, 1 in 1000 destroyed', 'Isotope', '×3 Mult; 1 in 1000 chance to decay. Only appears after Half-Life decays.', 'common', 'Half-Life'],
   ['abstention', 'Red Card', '+3 Mult per booster pack skipped', 'Abstention', 'Gains +3 Mult whenever a pack is skipped.', 'common', 'cheap packs'],
-  ['perfect_square', 'Square Joker', 'Gains +4 Chips if hand is exactly 4 cards', 'Perfect Square', 'Gains +4 Chips when a line of exactly 4 cells is played.', 'common', 'Distinct pattern (needs 4+)'],
+  ['perfect_square', 'Square Joker', 'Gains +4 Chips if hand is exactly 4 cards', 'Perfect Square', 'Gains +10 Chips when a line of exactly 4 cells is played.', 'common', 'Distinct pattern (needs 4+)'],
   ['population', 'Riff-raff', 'Create 2 Common Jokers on blind select', 'Population', 'Create 2 Common Relics when a Challenge starts (if room).', 'common', 'Set Theory, Absorption'],
   ['first_prime', 'Photograph', 'First scored face card ×2 Mult', 'First Prime', 'First scored prime digit gives ×2 Mult.', 'common', 'Prime Echo'],
   ['held_primes', 'Reserved Parking', 'Held face cards 1 in 2 give $1', 'Pending Primes', 'Each pending prime digit: 1 in 2 chance of $1.', 'common', 'Echo'],

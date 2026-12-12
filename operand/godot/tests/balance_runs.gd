@@ -72,7 +72,10 @@ func _init() -> void:
 			print("RUNS %s %s" % [b["id"], out[b["id"]]])
 	elif mode == "trials":
 		out["_base"] = _measure(catalog, runs, "draft", 1, "")
+		var only: String = OS.get_environment("ITEMS")
 		for c in catalog["challenges"]:
+			if only != "" and not only.split(",").has(c["id"]):
+				continue
 			out[c["id"]] = _measure(catalog, runs, "draft", 1, "trial:" + c["id"])
 			print("RUNS %s %s" % [c["id"], out[c["id"]]])
 	elif mode == "rigor":

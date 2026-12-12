@@ -1,0 +1,42 @@
+{
+ "_base": {
+  "ante": 6.88,
+  "runs": 16,
+  "wins": 3
+ },
+ "absorb_coating": {
+  "ante": 6.31,
+  "runs": 16,
+  "wins": 5
+ },
+ "breadth": {
+  "ante": 4.56,
+  "runs": 16,
+  "wins": 1
+ },
+ "echo": {
+  "ante": 5.69,
+  "runs": 16,
+  "wins": 2
+ },
+ "null_set": {
+  "ante": 5.13,
+  "runs": 16,
+  "wins": 1
+ },
+ "perfect_square": {
+  "ante": 5.81,
+  "runs": 16,
+  "wins": 1
+ },
+ "qualification": {
+  "ante": 7.19,
+  "runs": 16,
+  "wins": 6
+ },
+ "zero_generator": {
+  "ante": 5.13,
+  "runs": 16,
+  "wins": 2
+ }
+}

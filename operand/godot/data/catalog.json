@@ -533,7 +533,7 @@
   {
    "id": "perfect_square",
    "name": "Perfect Square",
-   "effect": "Gains +4 Chips when a line of exactly 4 cells is played.",
+   "effect": "Gains +10 Chips when a line of exactly 4 cells is played.",
    "rarity": "common",
    "cost": 4
   },
@@ -2711,7 +2711,7 @@
   {
    "id": "c_knife",
    "name": "Absorption Edge",
-   "effect": "Start with a Constant Absorption fixed in the leftmost slot.",
+   "effect": "3 Plays per round. Start with a Constant Absorption fixed in the leftmost slot.",
    "extra": ""
   },
   {
@@ -2777,7 +2777,7 @@
   {
    "id": "c_monolith",
    "name": "Monolith",
-   "effect": "Start with a Constant Variance and an Inverse Constant Zero Generator.",
+   "effect": "3 Plays per round. Start with a Constant Variance and an Inverse Constant Zero Generator.",
    "extra": ""
   },
   {
@@ -2789,7 +2789,7 @@
   {
    "id": "c_five",
    "name": "Six Rewrites",
-   "effect": "6 Rewrites, 7 Relic slots. Start with Recurrence Relation and Unit Vector. Capacity, Breadth and Shrinking Bound are banned.",
+   "effect": "3 Plays, 6 Rewrites, 7 Relic slots (the cost stands in for the reference's smaller hand). Start with Recurrence Relation and Unit Vector. Capacity, Breadth and Shrinking Bound are banned.",
    "extra": ""
   },
   {

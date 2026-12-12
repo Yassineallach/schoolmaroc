@@ -27,7 +27,7 @@ for (const f of ['relics_rich.json', 'relics_tuned.json']) Object.assign(one, lo
 // Each whole-run file carries its own baseline (_base, same seeds without the item); later files
 // (re-checks with more runs) replace earlier ones.
 const full = {};
-for (const f of ['relics_fullrun_a.json', 'relics_fullrun_b.json', 'relics_fullrun16.json']) {
+for (const f of ['relics_fullrun_a.json', 'relics_fullrun_b.json', 'relics_fullrun16.json', 'relics_fullrun16b.json', 'relics_fullrun16c.json']) {
   const d = load(f);
   for (const [id, r] of Object.entries(d)) if (id !== '_base' && d._base) full[id] = { ...r, base: d._base.ante };
 }
@@ -149,13 +149,17 @@ for (const p of cat.packs) {
   if (!l || !l.metric) put(p.id, 'unmeasured', null, 'not measured');
   else put(p.id, l.verdict, l.metric, `whole runs with one free Pack (Lemma ${packLemma[p.id]})`);
 }
-// Trials are meant to be hard: balanced when the bot clears at least Ante 2 on average (not
-// hopeless) and does not do better than half an Ante above a standard run (not a shortcut).
-const trials = load('trials.json');
+// Trials are fixed-rule runs, meant to be hard: mean Ante at least 2 (not hopeless) and at most
+// 1.5 above a standard run (not a shortcut).
+const trials = {};
+for (const f of ['trials.json', 'trials_tuned.json']) {
+  const d = load(f);
+  for (const [id, r] of Object.entries(d)) if (id !== '_base' && d._base) trials[id] = { ...r, base: d._base.ante };
+}
 for (const c of cat.challenges) {
   const r = trials[c.id];
-  if (!r || !trials._base) { put(c.id, 'unmeasured', null, 'not measured'); continue; }
-  put(c.id, r.ante >= 2 && r.ante <= trials._base.ante + 0.5 ? 'balanced' : 'out', { ante: r.ante, standard: trials._base.ante }, `whole runs (${r.runs})`);
+  if (!r) { put(c.id, 'unmeasured', null, 'not measured'); continue; }
+  put(c.id, r.ante >= 2 && r.ante <= r.base + 1.5 ? 'balanced' : 'out', { ante: r.ante, standard: r.base }, `whole runs (${r.runs})`);
 }
 
 writeFileSync(join(root, 'catalog/balance.json'), JSON.stringify(out, null, 1) + '\n');

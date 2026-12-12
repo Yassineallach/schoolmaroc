@@ -1974,7 +1974,7 @@ func test_relics_1(catalog: Dictionary) -> void:
 	is_true(dm.state.get("destroyed", false), "relic decay: used up at 0")
 	eq(seq.call("increment", {"tiles": [1, 2, 3], "ops": ["+", "+"]}, 3).map(func(p): return p[0]), [15, 30, 45], "relic increment: +5 Chips per cell scored, kept")
 	eq(seq.call("monotonic", {"tiles": [1, 2, 3], "ops": ["+", "+"]}, 3).map(func(p): return p[0]), [15, 30, 45], "relic monotonic: +15 Chips per Run played")
-	eq(seq.call("perfect_square", {"tiles": [1, 2, 3, 6], "ops": ["+", "+", "+"]}, 2).map(func(p): return p[0]), [4, 8], "relic perfect_square: +4 Chips per 4-cell line")
+	eq(seq.call("perfect_square", {"tiles": [1, 2, 3, 6], "ops": ["+", "+", "+"]}, 2).map(func(p): return p[0]), [10, 20], "relic perfect_square: +10 Chips per 4-cell line")
 	eq(seq.call("smallest_prime", {"tiles": [2, 5], "ops": ["+"]}, 2).map(func(p): return p[0]), [8, 16], "relic smallest_prime: +8 Chips per 2 scored")
 	var cs = mod(catalog, "composite_streak")
 	var csv := []
@@ -3025,7 +3025,7 @@ func test_trials_2(catalog: Dictionary) -> void:
 	var bl = t.call("c_blast")
 	eq([bl.params["plays"], bl.params["rewrites"], bl.params["mod_slots"], ids.call(bl), bl.theorems], [2, 2, 4, ["astrolabe", "escape_velocity"], ["star_catalog", "sky_survey"]], "trial c_blast: 2 Plays, 2 Rewrites, 4 slots, its Relics and Theorems")
 	var fv = t.call("c_five")
-	eq([fv.params["rewrites"], fv.params["mod_slots"], ids.call(fv)], [6, 7, ["recurrence_relation", "unit"]], "trial c_five: 6 Rewrites, 7 slots, Recurrence Relation and Unit Vector")
+	eq([fv.params["plays"], fv.params["rewrites"], fv.params["mod_slots"], ids.call(fv)], [3, 6, 7, ["recurrence_relation", "unit"]], "trial c_five: 3 Plays, 6 Rewrites, 7 slots, Recurrence Relation and Unit Vector")
 	var nd = t.call("c_needle")
 	nd.start_blind()
 	var m0: int = nd.money

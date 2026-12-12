@@ -70,7 +70,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 42 | To Do List | $4 if hand is the listed type; changes each round | **Assignment** | Earn $4 when playing the listed Pattern; changes each round. | common | economy | tested ✓src ⚖ |
 | 43 | Cavendish | ×3 Mult, 1 in 1000 destroyed | **Isotope** | ×3 Mult; 1 in 1000 chance to decay. Only appears after Half-Life decays. | common | Half-Life | tested ✓src |
 | 44 | Red Card | +3 Mult per booster pack skipped | **Abstention** | Gains +3 Mult whenever a pack is skipped. | common | cheap packs | tested ✓src |
-| 45 | Square Joker | Gains +4 Chips if hand is exactly 4 cards | **Perfect Square** | Gains +4 Chips when a line of exactly 4 cells is played. | common | Distinct pattern (needs 4+) | tested ✓src ⚖ |
+| 45 | Square Joker | Gains +4 Chips if hand is exactly 4 cards | **Perfect Square** | Gains +10 Chips when a line of exactly 4 cells is played. | common | Distinct pattern (needs 4+) | tested ✓src |
 | 46 | Riff-raff | Create 2 Common Jokers on blind select | **Population** | Create 2 Common Relics when a Challenge starts (if room). | common | Set Theory, Absorption | tested ✓src ⚖ |
 | 47 | Photograph | First scored face card ×2 Mult | **First Prime** | First scored prime digit gives ×2 Mult. | common | Prime Echo | tested ✓src ⚖ |
 | 48 | Reserved Parking | Held face cards 1 in 2 give $1 | **Pending Primes** | Each pending prime digit: 1 in 2 chance of $1. | common | Echo | tested ✓src ⚖ |
@@ -89,7 +89,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 61 | Shoot the Moon | +13 Mult per Queen held | **Eight Pending** | +13 Mult per pending 8. | common | Echo, Octave | tested ✓src ⚖ |
 | 62 | Joker Stencil | ×1 Mult per empty Joker slot | **Null Set** | ×1 Mult per empty Relic slot (counts itself); at least ×1.5. | uncommon | Inverse finish | tested ✓src |
 | 63 | Four Fingers | Flushes and Straights need 4 cards | **Tolerance** | Pure Forms allow one off-type operator; Sequences allow one cell out of run. | uncommon | Monotone, Order | tested ✓src ⚖ |
-| 64 | Mime | Retrigger held-in-hand abilities | **Echo** | Retrigger every pending-digit effect. | uncommon | Iron cells, Nine Pending | tested ✓src ⚖ |
+| 64 | Mime | Retrigger held-in-hand abilities | **Echo** | Retrigger every pending-digit effect. | uncommon | Iron cells, Nine Pending | tested ✓src |
 | 65 | Ceremonial Dagger | Destroys Joker to the right on blind select, gains 2× its sell value as Mult | **Absorption** | When a Challenge starts, destroy the Relic to the right and gain Mult equal to its sell value. | uncommon | Population | tested ✓src |
 | 66 | Marble Joker | Adds a Stone card to deck on blind select | **Zero Generator** | When a Challenge starts, one random cell becomes a Zero cell; earn $2 at the end of each Challenge. | uncommon | Zero Sum | tested ✓src |
 | 67 | Loyalty Card | ×4 Mult every 6 hands | **Modulo Six** | ×4 Mult on every 6th line played. | uncommon | any | tested ✓src ⚖ |
@@ -150,7 +150,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 122 | Cartomancer | Create a Tarot on blind select | **Toolsmith** | Create a Tool when a Challenge starts. | uncommon | Practitioner | tested ✓src ⚖ |
 | 123 | Astronomer | Planets and Celestial packs are free | **Stargazer** | Planets and Orbit packs in the shop are free. | uncommon | Astrolabe | tested ✓src ⚖ |
 | 124 | Bootstraps | +2 Mult per $5 | **Bootstrap** | +2 Mult per $5 held. | uncommon | Annuity, Capital | tested ✓src ⚖ |
-| 125 | Vampire | Gains ×0.1 per enhanced card played, removes enhancement | **Absorb Coating** | Gains ×0.05 Mult per Coated cell scored, then strips the coating. | uncommon | Coating tools | tested ✓src |
+| 125 | Vampire | Gains ×0.1 per enhanced card played, removes enhancement | **Absorb Coating** | Gains ×0.05 Mult per Coated cell scored, then strips the coating. | uncommon | Coating tools | tested ✓src ⚖ |
 | 126 | DNA | If first hand is 1 card, add a copy to deck | **Replicator** | If the first line of the round needs exactly 1 written digit (the rest junctions), every later grid gets an Echo Mark cell. | rare | junction-heavy grids | tested ✓src ⚖ |
 | 127 | Vagabond | Tarot if hand played with $4 or less | **Poverty Line** | Create a Tool when a line is played with $4 or less. | rare | Negative Balance | tested ✓src ⚖ |
 | 128 | Baron | Held Kings ×1.5 Mult | **Nine Pending** | Each pending 9 gives ×2.25 Mult. | rare | Echo, Monad | tested ✓src ⚖ |
@@ -169,7 +169,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 141 | Stuntman | +250 Chips, −2 hand size | **Leverage** | +150 Chips, −2 Rewrites. | rare | Mult-heavy builds | tested ✓src ⚖ |
 | 142 | Invisible Joker | After 2 rounds, sell to duplicate a random Joker | **Invariant** | After 2 rounds, sell to duplicate a random Relic. | rare | Legendaries | tested ✓src |
 | 143 | Brainstorm | Copies the leftmost Joker | **Recursion** | Copies the ability of the leftmost Relic. | rare | Composition | tested ✓src |
-| 144 | Driver's License | ×3 if 16+ enhanced cards in deck | **Qualification** | ×3 Mult if the grid has 6+ special cells. | rare | Coating tools | tested ✓src |
+| 144 | Driver's License | ×3 if 16+ enhanced cards in deck | **Qualification** | ×3 Mult if the grid has 6+ special cells. | rare | Coating tools | tested ✓src ⚖ |
 | 145 | Burnt Joker | Upgrade the hand of the first discard each round | **Proof by Contradiction** | The first Rewrite each round levels up the Pattern of the digits written in that line. | rare | Scratchpad | tested ✓src |
 | 146 | Canio | Gains ×1 per face card destroyed | **Eratosthenes** | Gains ×1 Mult each time an item erases a prime digit. | legendary | Erase tool, Prime Spawn | tested ✓src ⚖ |
 | 147 | Triboulet | Kings and Queens ×2 Mult | **Gauss** | Each scored 8 or 9 gives ×2 Mult. | legendary | Monad, Copy tool | tested ✓src ⚖ |
@@ -281,7 +281,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 5 | The Emperor | Create up to 2 random Tarots | **Toolbox** | Create up to 2 random Tools. |  | — | tested ✓src ⚖ |
 | 6 | The Hierophant | Up to 2 cards become Bonus cards | **Weight** | Up to 2 cells gain the Weighted coating. |  | — | tested ✓src ⚖ |
 | 7 | The Lovers | 1 card becomes Wild | **Variable** | 1 cell becomes Variable (its digit counts as every digit for Patterns). |  | — | tested ✓src ⚖ |
-| 8 | The Chariot | 1 card becomes Steel | **Iron** | 1 cell gains the Iron coating. |  | — | tested ✓src |
+| 8 | The Chariot | 1 card becomes Steel | **Iron** | 1 cell gains the Iron coating. |  | — | tested ✓src ⚖ |
 | 9 | Justice | 1 card becomes Glass | **Crystal** | 1 cell gains the Crystal coating. |  | — | tested ✓src ⚖ |
 | 10 | The Hermit | Double money (max +$20) | **Doubling Time** | Double your money (max +$8). |  | — | tested ✓src ⚖ |
 | 11 | The Wheel of Fortune | 1 in 4: random edition on a Joker | **Coin Flip** | 1 in 4 chance to add a random Finish to a random Relic. |  | — | tested ✓src |
@@ -289,7 +289,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 13 | The Hanged Man | Destroy up to 2 cards | **Erase** | Unlock up to 2 locked digits so they can be written again; their lines stay scored. |  | — | tested ✓src |
 | 14 | Death | Left card becomes a copy of the right | **Copy** | Choose 2 cells: the first takes the special property of the second. |  | — | tested ✓src |
 | 15 | Temperance | Gain total Joker sell value (max $50) | **Liquidate** | Gain the total sell value of your Relics (max $50). |  | — | tested ✓src ⚖ |
-| 16 | The Devil | 1 card becomes Gold | **Gild** | 1 cell gains the Gilded coating. |  | — | tested ✓src |
+| 16 | The Devil | 1 card becomes Gold | **Gild** | 1 cell gains the Gilded coating. |  | — | tested ✓src ⚖ |
 | 17 | The Tower | 1 card becomes Stone | **Nullify** | 1 cell becomes a Zero cell. |  | — | tested ✓src ⚖ |
 | 18 | The Star | Up to 3 cards become Diamonds | **Double** | Up to 2 written digits of 1–4 are doubled. |  | — | tested ✓src |
 | 19 | The Moon | Up to 3 cards become Clubs | **Halve** | Up to 2 written even digits are halved. |  | — | tested ✓src |
@@ -442,9 +442,9 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 2 | Mult card | +4 Mult | **Charged (coating)** | +4 Mult when scored. |  | — | tested ✓src ⚖ |
 | 3 | Wild card | Counts as every suit | **Variable (coating)** | Its digit counts as every digit for Patterns. |  | — | tested ✓src ⚖ |
 | 4 | Glass card | ×2 Mult, 1 in 4 destroyed | **Crystal (coating)** | ×2 Mult; 1 in 4 chance to shatter after scoring. |  | — | tested ✓src ⚖ |
-| 5 | Steel card | ×1.5 Mult while held | **Iron (coating)** | ×1.5 Mult while it holds a pending digit outside the scored line. |  | — | tested ✓src |
+| 5 | Steel card | ×1.5 Mult while held | **Iron (coating)** | ×1.5 Mult while it holds a pending digit outside the scored line. |  | — | tested ✓src ⚖ |
 | 6 | Stone card | +50 Chips, no rank or suit, always scores | **Zero (coating)** | Value 0, +50 Chips, ignored by Patterns. Dividing by it is illegal. |  | — | tested ✓src ⚖ |
-| 7 | Gold card | $3 if held at end of round | **Gilded (coating)** | $3 at a win if it holds a written digit. |  | — | tested ✓src |
+| 7 | Gold card | $3 if held at end of round | **Gilded (coating)** | $3 at a win if it holds a written digit. |  | — | tested ✓src ⚖ |
 | 8 | Lucky card | 1 in 5 +20 Mult, 1 in 15 $20 | **Probable (coating)** | 1 in 5: +20 Mult. 1 in 15: $20. |  | — | tested ✓src |
 | 9 | Foil | +50 Chips | **Etched (finish)** | +50 Chips. |  | — | tested ✓src ⚖ |
 | 10 | Holographic | +10 Mult | **Prismatic (finish)** | +10 Mult. |  | — | tested ✓src ⚖ |
@@ -472,28 +472,28 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 
 | # | Reference | Reference effect | OPERAND | Effect | Notes | Synergies | Status |
 |---|---|---|---|---|---|---|---|
-| 1 | The Omelette | Five Eggs; no blind reward, no per-hand money, no interest; money items banned | **The Accumulator** | Start with 5 Accrual. Challenges pay no reward, unused Plays pay nothing, no interest. Interest Bound, Unbounded Growth, Exponential Growth, Escape Velocity, Annuity and Survey are banned. |  | — | tested ✓src |
-| 2 | 15 Minute City | Eternal Ride the Bus and Shortcut; deck without low ranks, extra face cards | **Short Walk** | Start with Constant Composite Streak and Constant Step Skip. 1, 2 and 3 cannot be written; 7, 8 and 9 cells score twice. |  | — | tested ✓src |
-| 3 | Rich get Richer | Start with $100; Chips capped at current money; both interest Vouchers | **Bounded Above** | Start with $100, Interest Bound and Unbounded Growth. Line Chips can never exceed your current money. |  | — | tested ✓src |
-| 4 | On a Knife's Edge | Eternal, pinned Ceremonial Dagger | **Absorption Edge** | Start with a Constant Absorption fixed in the leftmost slot. |  | — | tested ✓src |
-| 5 | X-ray Vision | 1 in 4 cards drawn face down | **Blindfold** | 1 in 4 targets stay hidden until their line is full. |  | — | tested ✓src |
-| 6 | Mad World | Negative eternal Pareidolia, eternal Business Card; no per-hand money or interest; deck 2–9 only | **Prime Economy** | Start with an Inverse Constant Pseudoprime and a Constant Dividend. Unused Plays pay nothing, no interest. 1 cannot be written; The Sieve never appears. |  | — | tested ✓src |
-| 7 | Luxury Tax | Hand size 10, −1 hand size per $5 held | **Wealth Tax** | Start with 6 Rewrites; −1 Rewrite per $5 held. |  | — | tested ✓src |
-| 8 | Non-Perishable | Every Joker Eternal; expiring Jokers banned | **Constants Only** | Every Relic is Constant. Relics that expire or destroy themselves are banned. |  | — | tested ✓src |
-| 9 | Medusa | Eternal Marble Joker; all face cards are Stone | **Medusa Grid** | Start with a Constant Zero Generator. A 7, 8 or 9 written into the grid turns its cell into a Zero cell. |  | — | tested ✓src |
-| 10 | Double or Nothing | Every card has a Red Seal; scored cards are permanently debuffed | **Echo Chamber** | Every cell has an Echo Mark. A digit that scores cannot be written again this Challenge. |  | — | tested ✓src |
-| 11 | Typecast | After the Ante 4 Boss, Jokers become Eternal and Joker slots drop to 0 | **Typecast** | After the Ante 4 Boss, every owned Relic becomes Constant and no more can be added. |  | — | tested ✓src |
-| 12 | Inflation | Prices rise $1 after every purchase; start with Credit Card; discount Vouchers banned | **Inflation** | Prices rise $1 after every purchase. Start with Negative Balance. Discount Rule and Halving Lemma are banned. |  | — | tested ✓src |
-| 13 | Bram Poker | No Jokers in shop; eternal Vampire, Empress, Emperor, Magic Trick, Illusion | **Absorb Everything** | No Relics in the shop. Start with a Constant Absorb Coating, Charge, Toolbox, Tile Market and Coated Market. |  | — | tested ✓src |
-| 14 | Fragile | All Glass cards; two negative eternal Oops! All 6s; enhancement sources banned | **Fragile** | Every special cell is Crystal. Start with two Inverse Constant Loaded Die. Cell packs and coating Tools are banned. |  | — | tested ✓src |
-| 15 | Monolith | Eternal Obelisk and negative eternal Marble Joker | **Monolith** | Start with a Constant Variance and an Inverse Constant Zero Generator. |  | — | tested ✓src |
-| 16 | Blast Off | 2 hands, 2 discards, 4 Joker slots; Constellation, Rocket, both Planet Vouchers | **Escape** | 2 Plays, 2 Rewrites, 4 Relic slots. Start with Constant Astrolabe, Constant Escape Velocity, Star Catalog and Sky Survey. Induction Step, Strong Induction and Trade-off are banned. |  | — | tested ✓src |
-| 17 | Five-Card Draw | Hand size 5, 7 Joker slots, 6 discards; Card Sharp and Joker; hand-size Jokers banned | **Six Rewrites** | 6 Rewrites, 7 Relic slots. Start with Recurrence Relation and Unit Vector. Capacity, Breadth and Shrinking Bound are banned. |  | — | tested ✓src |
-| 18 | Golden Needle | 1 hand, 6 discards, $10 start, discards cost $1; Credit Card | **Golden Needle** | 1 Play, 6 Rewrites, start with $10; every Rewrite costs $1. Start with Negative Balance. Induction Step, Strong Induction and Trade-off are banned. |  | — | tested ✓src |
-| 19 | Cruelty | Small and Big Blinds pay no reward; 3 Joker slots | **Cruelty** | Minor and Major Challenges pay no reward. 3 Relic slots. |  | — | tested ✓src |
-| 20 | Jokerless | No Jokers anywhere; Joker-creating items banned | **Pure Mathematics** | 0 Relic slots and no Relics in the shop. Items that create Relics are banned. |  | — | tested ✓src |
-| 21 | *original* | — | **Sink or Swim** | Start at Ante 4 with $20 and no Theorems. |  | — | tested |
-| 22 | *original* | — | **Classic Kakuro** | Only + allowed and repeated digits forbidden all run. |  | — | tested |
+| 1 | The Omelette | Five Eggs; no blind reward, no per-hand money, no interest; money items banned | **The Accumulator** | Start with 5 Accrual. Challenges pay no reward, unused Plays pay nothing, no interest. Interest Bound, Unbounded Growth, Exponential Growth, Escape Velocity, Annuity and Survey are banned. |  | — | tested ✓src ⚖ |
+| 2 | 15 Minute City | Eternal Ride the Bus and Shortcut; deck without low ranks, extra face cards | **Short Walk** | Start with Constant Composite Streak and Constant Step Skip. 1, 2 and 3 cannot be written; 7, 8 and 9 cells score twice. |  | — | tested ✓src ⚖ |
+| 3 | Rich get Richer | Start with $100; Chips capped at current money; both interest Vouchers | **Bounded Above** | Start with $100, Interest Bound and Unbounded Growth. Line Chips can never exceed your current money. |  | — | tested ✓src ⚖ |
+| 4 | On a Knife's Edge | Eternal, pinned Ceremonial Dagger | **Absorption Edge** | 3 Plays per round. Start with a Constant Absorption fixed in the leftmost slot. |  | — | tested ✓src |
+| 5 | X-ray Vision | 1 in 4 cards drawn face down | **Blindfold** | 1 in 4 targets stay hidden until their line is full. |  | — | tested ✓src ⚖ |
+| 6 | Mad World | Negative eternal Pareidolia, eternal Business Card; no per-hand money or interest; deck 2–9 only | **Prime Economy** | Start with an Inverse Constant Pseudoprime and a Constant Dividend. Unused Plays pay nothing, no interest. 1 cannot be written; The Sieve never appears. |  | — | tested ✓src ⚖ |
+| 7 | Luxury Tax | Hand size 10, −1 hand size per $5 held | **Wealth Tax** | Start with 6 Rewrites; −1 Rewrite per $5 held. |  | — | tested ✓src ⚖ |
+| 8 | Non-Perishable | Every Joker Eternal; expiring Jokers banned | **Constants Only** | Every Relic is Constant. Relics that expire or destroy themselves are banned. |  | — | tested ✓src ⚖ |
+| 9 | Medusa | Eternal Marble Joker; all face cards are Stone | **Medusa Grid** | Start with a Constant Zero Generator. A 7, 8 or 9 written into the grid turns its cell into a Zero cell. |  | — | tested ✓src ⚖ |
+| 10 | Double or Nothing | Every card has a Red Seal; scored cards are permanently debuffed | **Echo Chamber** | Every cell has an Echo Mark. A digit that scores cannot be written again this Challenge. |  | — | tested ✓src ⚖ |
+| 11 | Typecast | After the Ante 4 Boss, Jokers become Eternal and Joker slots drop to 0 | **Typecast** | After the Ante 4 Boss, every owned Relic becomes Constant and no more can be added. |  | — | tested ✓src ⚖ |
+| 12 | Inflation | Prices rise $1 after every purchase; start with Credit Card; discount Vouchers banned | **Inflation** | Prices rise $1 after every purchase. Start with Negative Balance. Discount Rule and Halving Lemma are banned. |  | — | tested ✓src ⚖ |
+| 13 | Bram Poker | No Jokers in shop; eternal Vampire, Empress, Emperor, Magic Trick, Illusion | **Absorb Everything** | No Relics in the shop. Start with a Constant Absorb Coating, Charge, Toolbox, Tile Market and Coated Market. |  | — | tested ✓src ⚖ |
+| 14 | Fragile | All Glass cards; two negative eternal Oops! All 6s; enhancement sources banned | **Fragile** | Every special cell is Crystal. Start with two Inverse Constant Loaded Die. Cell packs and coating Tools are banned. |  | — | tested ✓src ⚖ |
+| 15 | Monolith | Eternal Obelisk and negative eternal Marble Joker | **Monolith** | 3 Plays per round. Start with a Constant Variance and an Inverse Constant Zero Generator. |  | — | tested ✓src |
+| 16 | Blast Off | 2 hands, 2 discards, 4 Joker slots; Constellation, Rocket, both Planet Vouchers | **Escape** | 2 Plays, 2 Rewrites, 4 Relic slots. Start with Constant Astrolabe, Constant Escape Velocity, Star Catalog and Sky Survey. Induction Step, Strong Induction and Trade-off are banned. |  | — | tested ✓src ⚖ |
+| 17 | Five-Card Draw | Hand size 5, 7 Joker slots, 6 discards; Card Sharp and Joker; hand-size Jokers banned | **Six Rewrites** | 3 Plays, 6 Rewrites, 7 Relic slots (the cost stands in for the reference's smaller hand). Start with Recurrence Relation and Unit Vector. Capacity, Breadth and Shrinking Bound are banned. |  | — | tested ✓src |
+| 18 | Golden Needle | 1 hand, 6 discards, $10 start, discards cost $1; Credit Card | **Golden Needle** | 1 Play, 6 Rewrites, start with $10; every Rewrite costs $1. Start with Negative Balance. Induction Step, Strong Induction and Trade-off are banned. |  | — | tested ✓src ⚖ |
+| 19 | Cruelty | Small and Big Blinds pay no reward; 3 Joker slots | **Cruelty** | Minor and Major Challenges pay no reward. 3 Relic slots. |  | — | tested ✓src ⚖ |
+| 20 | Jokerless | No Jokers anywhere; Joker-creating items banned | **Pure Mathematics** | 0 Relic slots and no Relics in the shop. Items that create Relics are banned. |  | — | tested ✓src ⚖ |
+| 21 | *original* | — | **Sink or Swim** | Start at Ante 4 with $20 and no Theorems. |  | — | tested ⚖ |
+| 22 | *original* | — | **Classic Kakuro** | Only + allowed and repeated digits forbidden all run. |  | — | tested ⚖ |
 
 ## Achievements
 

@@ -473,11 +473,11 @@
   "method": "whole runs (6)"
  },
  "perfect_square": {
-  "verdict": "balanced",
+  "verdict": "out",
   "metric": {
-   "ante_delta": -1
+   "ante_delta": -1.07
   },
-  "method": "whole runs (6)"
+  "method": "whole runs (16)"
  },
  "population": {
   "verdict": "balanced",
@@ -649,9 +649,9 @@
  "null_set": {
   "verdict": "out",
   "metric": {
-   "ante_delta": -1.33
+   "ante_delta": -1.75
   },
-  "method": "whole runs (6)"
+  "method": "whole runs (16)"
  },
  "tolerance_mod": {
   "verdict": "balanced",
@@ -661,11 +661,11 @@
   "method": "whole runs (6)"
  },
  "echo": {
-  "verdict": "balanced",
+  "verdict": "out",
   "metric": {
-   "ante_delta": -1
+   "ante_delta": -1.19
   },
-  "method": "whole runs (6)"
+  "method": "whole runs (16)"
  },
  "absorption": {
   "verdict": "out",
@@ -677,9 +677,9 @@
  "zero_generator": {
   "verdict": "out",
   "metric": {
-   "ante_delta": -1.33
+   "ante_delta": -1.75
   },
-  "method": "whole runs (6)"
+  "method": "whole runs (16)"
  },
  "modulo_six": {
   "verdict": "balanced",
@@ -1035,9 +1035,9 @@
  "breadth": {
   "verdict": "out",
   "metric": {
-   "ante_delta": -1.83
+   "ante_delta": -2.32
   },
-  "method": "whole runs (6)"
+  "method": "whole runs (16)"
  },
  "proof_certificate": {
   "verdict": "balanced",
@@ -1218,11 +1218,11 @@
   "method": "one Challenge"
  },
  "absorb_coating": {
-  "verdict": "out",
+  "verdict": "balanced",
   "metric": {
-   "ante_delta": 2
+   "ante_delta": -0.57
   },
-  "method": "whole runs (6)"
+  "method": "whole runs (16)"
  },
  "replicator": {
   "verdict": "balanced",
@@ -1396,11 +1396,11 @@
   "method": "whole runs (6): no measurable effect for the bot"
  },
  "qualification": {
-  "verdict": "out",
+  "verdict": "balanced",
   "metric": {
-   "ante_delta": 2.5
+   "ante_delta": 0.31
   },
-  "method": "whole runs (6)"
+  "method": "whole runs (16)"
  },
  "contradiction": {
   "verdict": "unmeasured",
@@ -3487,113 +3487,179 @@
   "method": "whole runs with one free Pack (Lemma modifier_l)"
  },
  "c_omelette": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante": 2.67,
+   "standard": 5.83
+  },
+  "method": "whole runs (6)"
  },
  "c_city": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante": 5.83,
+   "standard": 5.83
+  },
+  "method": "whole runs (6)"
  },
  "c_rich": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante": 7.33,
+   "standard": 5.83
+  },
+  "method": "whole runs (6)"
  },
  "c_knife": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "out",
+  "metric": {
+   "ante": 9,
+   "standard": 5.83
+  },
+  "method": "whole runs (6)"
  },
  "c_xray": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante": 4.83,
+   "standard": 5.83
+  },
+  "method": "whole runs (6)"
  },
  "c_mad": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante": 5.33,
+   "standard": 5.83
+  },
+  "method": "whole runs (6)"
  },
  "c_lux": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante": 6.5,
+   "standard": 5.83
+  },
+  "method": "whole runs (6)"
  },
  "c_nonperish": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante": 6.67,
+   "standard": 5.83
+  },
+  "method": "whole runs (6)"
  },
  "c_medusa": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante": 4.33,
+   "standard": 5.83
+  },
+  "method": "whole runs (6)"
  },
  "c_double": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante": 6.33,
+   "standard": 5.83
+  },
+  "method": "whole runs (6)"
  },
  "c_typecast": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante": 7,
+   "standard": 5.83
+  },
+  "method": "whole runs (6)"
  },
  "c_inflation": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante": 4,
+   "standard": 5.83
+  },
+  "method": "whole runs (6)"
  },
  "c_bram": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante": 6.33,
+   "standard": 5.83
+  },
+  "method": "whole runs (6)"
  },
  "c_fragile": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante": 7.17,
+   "standard": 5.83
+  },
+  "method": "whole runs (6)"
  },
  "c_monolith": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "out",
+  "metric": {
+   "ante": 8.17,
+   "standard": 5.83
+  },
+  "method": "whole runs (6)"
  },
  "c_blast": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante": 4.67,
+   "standard": 5.83
+  },
+  "method": "whole runs (6)"
  },
  "c_five": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "out",
+  "metric": {
+   "ante": 8.33,
+   "standard": 5.83
+  },
+  "method": "whole runs (6)"
  },
  "c_needle": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante": 2.5,
+   "standard": 5.83
+  },
+  "method": "whole runs (6)"
  },
  "c_cruelty": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante": 4.17,
+   "standard": 5.83
+  },
+  "method": "whole runs (6)"
  },
  "c_jokerless": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante": 4.17,
+   "standard": 5.83
+  },
+  "method": "whole runs (6)"
  },
  "c_sink": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante": 4.17,
+   "standard": 5.83
+  },
+  "method": "whole runs (6)"
  },
  "c_kakuro": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante": 5.33,
+   "standard": 5.83
+  },
+  "method": "whole runs (6)"
  }
 }
