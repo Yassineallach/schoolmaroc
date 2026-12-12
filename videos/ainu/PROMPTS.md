@@ -154,10 +154,10 @@ Draw: A still life: a pair of Aïnou boots made of dried salmon skin, the fish s
 Isolated on a plain white background.
 ```
 
-**G19 — The ceremonial robe (motif)**
+**G19 — The ceremonial robe**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
-Draw: A long Aïnou ceremonial robe hung open on a wooden pole like a cross, seen from the front, the sleeves stretched out. The cloth is plain: leave the hem, the cuffs, the collar and the back panel completely empty and white, with no pattern at all; the robe's folds and seams only. A few carved wooden inau wands with curled shavings standing beside it.
+Draw: A long Aïnou ceremonial robe hung open on a wooden pole like a cross, seen from the back, the sleeves stretched out. Bold Aïnou geometric patterns appliquéd on the hem, the cuffs, the collar and up the back panel: thick bands of interlocking spirals and thorn-like points, symmetrical, painted in the deepest blue on the pale cloth. A few carved wooden inau wands with curled shavings standing beside it.
 Isolated on a plain white background.
 ```
 
@@ -228,10 +228,10 @@ Draw: An Aïnou village: a bear cub inside a square cage of stacked logs raised 
 Isolated on a plain white background.
 ```
 
-**G29 — The iomante (motif on the posts)**
+**G29 — The iomante**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
-Draw: The iomante ceremony in an Aïnou village: a row of tall carved inau wands with curled shavings set up as an altar outdoors, men in ceremonial robes and sapanpe crowns (smooth rolled bands of willow shavings, no thorns) gathered, women singing, the grown bear cub led on a rope in the centre. Above the altar, a soft pale shape rising into the sky like a breath. No weapons drawn, no blood. Leave the robes plain, no patterns. Aïnou men have very long full beards and long hair parted in the middle, no topknot; robes are knee-length bark cloth wrapped left over right with a sash.
+Draw: The iomante ceremony in an Aïnou village: a row of tall carved inau wands with curled shavings set up as an altar outdoors, men in ceremonial robes and sapanpe crowns (smooth rolled bands of willow shavings, no thorns) gathered, women singing, the grown bear cub led on a rope in the centre. Above the altar, a soft pale shape rising into the sky like a breath. No weapons drawn, no blood. The ceremonial robes carry Aïnou geometric spiral patterns on the hems and cuffs. Aïnou men have very long full beards and long hair parted in the middle, no topknot; robes are knee-length bark cloth wrapped left over right with a sash.
 Isolated on a plain white background.
 ```
 

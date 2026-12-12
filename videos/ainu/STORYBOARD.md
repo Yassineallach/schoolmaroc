@@ -121,7 +121,7 @@ G = drawing (ChatGPT, watercolour), M = map drawn in code, 🔒 = camera held.
 |---|---|---|---|
 | 25–27 | attus… fibre d'écorce d'orme… des mois | **G17:** a woman stripping elm bark; the fibres on a backstrap loom | attus · écorce d'orme |
 | 28 | peau de cerf et de saumon… coiffe tissée de vigne | **G18:** salmon-skin boots and a woven vine crown | — |
-| 29 | vêtements de cérémonie… motifs… protéger… des esprits hostiles | **G19:** a ceremonial robe hung open; **the motif runs across it** | protéger des esprits |
+| 29 | vêtements de cérémonie… motifs… protéger… des esprits hostiles | **G19:** a ceremonial robe hung open, its geometric patterns | protéger des esprits |
 | 30–31 | tatouages autour de la bouche… rite de passage… cendre | **G20:** a young woman, her lip tattoo, an older woman holding a small knife and a bowl of ash | rite de passage |
 | 32 | les hommes portaient une longue barbe | **G21** 🔒: an old man's bearded face in profile | — |
 | 33 | petits villages au bord des rivières | **G22:** a *kotan* of a few houses on a river bend | — |
@@ -136,7 +136,7 @@ G = drawing (ChatGPT, watercolour), M = map drawn in code, 🔒 = camera held.
 | 39 | les latrines… Rukor-kamuy | **G26:** a small hut at the edge of the kotan | Rukor-kamuy |
 | 40 | Kim-un-kamuy, dieu des montagnes et des ours | **G27:** a great bear on a mountain ridge | Kim-un-kamuy |
 | 41 | iomante… un ourson… choyé pendant deux ans | **G28:** a bear cub in a log cage, children feeding it | iomante · deux ans |
-| 42 | sacrifié… son esprit regagne les cieux | **G29:** the ceremony: people and inau posts, the cub led away, a soft shape rising (implied); **motif on the posts** | — |
+| 42 | sacrifié… son esprit regagne les cieux | **G29:** the ceremony: people and inau posts, the cub led away, a soft shape rising (implied) | — |
 | 43–44 | en symbiose… harmonie avec la nature | slow pan back across G25–G29 | — |
 | 45 | on les réprimandait | **G30** 🔒: an elder scolding an inau after a capsized boat | — |
 
