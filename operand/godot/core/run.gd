@@ -90,9 +90,9 @@ var requirement := 0
 var rules := {}
 var round_patterns: Array = []
 var completion_paid := false
-## The revealed area (docs/02-design.md §4): AREA open lines when a Challenge starts, at least
+## The revealed area (docs/02-design.md §4): AREA (8) open lines when a Challenge starts, at least
 ## AREA_NEW of them new; more grow whenever open lines fall below the Plays left.
-const AREA := 6
+const AREA := 8
 const AREA_NEW := 2
 var area_new: Array = []         # lines revealed at the start of this Challenge (for the UI)
 var rewrites_this_round := 0
@@ -489,7 +489,7 @@ func start_blind() -> Dictionary:
 	# This Challenge's area: lines carried over from the last Challenge plus new ones growing
 	# from the revealed part, AREA open lines in all (at least AREA_NEW new ones).
 	var carried: int = open_lines().size()
-	area_new = _grow(maxi(AREA_NEW, AREA - carried))
+	area_new = _grow(maxi(AREA_NEW, int(params.get("area", AREA)) - carried))
 	if new_grid:
 		for sp in cell_specials:
 			_place_cell_special(sp)      # Tile Market cells, inside the first area

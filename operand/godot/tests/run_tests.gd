@@ -353,7 +353,8 @@ func test_run(catalog: Dictionary) -> void:
 	# Errors leave state unchanged
 	eq(r.submit(0)["ok"], false, "run: empty line rejected")
 	eq(r.set_digit(Vector2i(0, 0), 5)["ok"], false, "run: cannot write into a clue block")
-	var li: int = r.open_lines()[0]
+	var plain: Array = r.open_lines().filter(func(k): return not r.grid.lines[k]["cells"].any(func(c): return r.grid.specials.has(c)))
+	var li: int = plain[0] if not plain.is_empty() else r.open_lines()[0]     # no special cell: plain digit Chips
 	var cells: Array = r.grid.lines[li]["cells"]
 	eq(r.set_digit(cells[0], 0)["ok"], false, "run: 0 is not an allowed digit")
 	# Write digits, change one, read back
@@ -374,6 +375,8 @@ func test_run(catalog: Dictionary) -> void:
 			eq([r.line_status(li), r.submit(li)["ok"]], ["miss", false], "run: digits no operators can fit are a miss and cannot be submitted")
 			break
 	# Write only the hidden fill's digits: the operators are found automatically
+	for c in cells:
+		r.clear_digit(c)        # a digit appears once per line: clear the last try first
 	for i in cells.size():
 		r.set_digit(cells[i], r.grid.solution[cells[i]])
 	var best: Dictionary = r.best_ops(li)

@@ -16,6 +16,8 @@ func _run(catalog: Dictionary, seed: String, bag: String, rigor: int, relic: Str
 	var SB = load("res://tests/smart_bot.gd")
 	var Registry = load("res://content/registry.gd")
 	var x = Run.new_run(catalog, seed, bag, rigor)
+	if OS.get_environment("AREA") != "":
+		x.params["area"] = int(OS.get_environment("AREA"))     # area-size experiments
 	var late := ""
 	if relic.begins_with("theorem:"):
 		var t: String = relic.trim_prefix("theorem:")
