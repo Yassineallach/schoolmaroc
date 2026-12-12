@@ -1,9 +1,10 @@
-"""Relic art (docs/07-mechanics-and-assets.md): one 40x40 pixel sprite per Relic, drawn in code with
+"""Relic art (docs/07-mechanics-and-assets.md): one 44x44 pixel sprite per Relic, drawn in code with
 the pixelstudio library (tools/pixelstudio.py, from pixel-art-studio, MIT) and its craft rules:
 hue-shifted ramps, shifted-shape cel shading toward a top-left light, selective outlines per
 material, clusters not speckle. Designs are written on a 32-unit grid and drawn at 40 px (the
-shapes are scaled before they are rasterised, never the image), so they fill the inner face of the
-game's hexagon token without touching its rim (checked below).
+shapes are scaled before they are rasterised, never the image) inside a 44 px canvas, centred, so
+they fill the inner face of the game's hexagon token without touching its rim (checked below;
+quality limits in tools/relic-audit.py).
 
     python3 art-src/relics.py            # writes godot/art/relics/<id>.png for every design
     python3 art-src/relics.py unit factor  # only these
@@ -18,6 +19,8 @@ from pixelstudio import Sprite, ramp  # noqa: E402
 
 OUT = os.path.join(HERE, "..", "godot", "art", "relics")
 K, N = 1.25, 40
+W, XO = 44, 2      # canvas 44 x 44 (the face is ~50 px wide and ~58 px tall); designs drawn 2 px in from each side
+H, YO = 44, 2
 INK = "#343A46"
 BLUE = ramp("#2F8FE8", 5)
 NAVY = ramp("#3A64D8", 5)
@@ -38,11 +41,28 @@ class Big(Sprite):
     """A 40 px sprite addressed on a 32-unit grid."""
 
     def __init__(self):
-        super().__init__(N, N)
+        super().__init__(W, H)
+
+    # Every primitive lands XO px to the right, so a design's 40 px frame sits inside the wider canvas
+    # with room on both sides; polygons and ellipses rasterise into a scratch image and are shifted
+    # the same way when stamped.
+    def _put(self, im, x, y, c, only=None):
+        Sprite._put(self, im, x + XO, y + YO, c, only)
+
+    def _stamp(self, tmp, only):
+        im = self._img()
+        tp = tmp.load()
+        for y in range(self.h):
+            for x in range(self.w):
+                if tp[x, y][3] > 0:
+                    Sprite._put(self, im, x + XO, y + YO, tp[x, y], only)
 
     @staticmethod
     def k(v):
-        return int(round(v * K))
+        # The 32-unit grid maps onto 40 px, zoomed per design (ZOOM) about the grid centre.
+        return int(round(16 * K + (v - 16) * K * Big.zoom))
+
+    zoom = 1.0
 
     def px(self, x, y, c, only=None):
         x0, y0 = self.k(x), self.k(y)
@@ -58,7 +78,7 @@ class Big(Sprite):
         return Sprite.polygon(self, [(self.k(x), self.k(y)) for x, y in pts], c, fill=fill, only=only)
 
     def circle(self, cx, cy, r, c, fill=False, only=None):
-        return Sprite.circle(self, self.k(cx), self.k(cy), max(1, self.k(r)), c, fill=fill, only=only)
+        return Sprite.circle(self, self.k(cx), self.k(cy), max(1, int(round(r * K * Big.zoom))), c, fill=fill, only=only)
 
     def ellipse(self, x0, y0, x1, y1, c, fill=True, only=None):
         return Sprite.ellipse(self, self.k(x0), self.k(y0), self.k(x1), self.k(y1), c, fill=fill, only=only)
@@ -69,15 +89,19 @@ class Big(Sprite):
 
 def selout(s, R):
     """Outline the current layer in its darkest shade; the lit (top and left) side one step lighter."""
-    s.outline(R[0], where="inside")
+    d0, lit = R[0], R[1]
+    rgb = tuple(int(d0[i:i + 2], 16) for i in (1, 3, 5))
+    if 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2] > 120:   # a pale material: outline in ink
+        d0, lit = INK, R[0]
+    s.outline(d0, where="inside")
     im = s._img()
     p = im.load()
-    dark = tuple(int(R[0][i:i + 2], 16) for i in (1, 3, 5))
+    dark = tuple(int(d0[i:i + 2], 16) for i in (1, 3, 5))
     for y in range(s.h):
         for x in range(s.w):
             if p[x, y][3] and p[x, y][:3] == dark:
                 if (y == 0 or p[x, y - 1][3] == 0) or (x == 0 or p[x - 1, y][3] == 0):
-                    Sprite.px(s, x, y, R[1])
+                    p[x, y] = s._c(lit)
 
 
 def shade(s, draw, R, light=3):
@@ -154,10 +178,10 @@ def unit(s):
     # Unit Vector (+4 Mult): a red arrow of unit length leaving its origin dot
     part(s, "arrow")
     def arrow(dx, dy, c, only):
-        s.rect(7 + dx, 13 + dy, 18 + dx, 18 + dy, c, only=only)
-        s.polygon([(17 + dx, 6 + dy), (29 + dx, 15 + dy), (29 + dx, 16 + dy), (17 + dx, 25 + dy)], c, only=only)
+        s.rect(7 + dx, 12 + dy, 18 + dx, 19 + dy, c, only=only)
+        s.polygon([(16 + dx, 4 + dy), (29 + dx, 15 + dy), (29 + dx, 16 + dy), (16 + dx, 27 + dy)], c, only=only)
     shade(s, arrow, RED)
-    s.rect(8, 14, 17, 14, RED[4], only="opaque")
+    s.rect(8, 13, 17, 13, RED[4], only="opaque")
     selout(s, RED)
     part(s, "origin")
     s.circle(4, 15.5, 3, INK, fill=True); s.circle(4, 15.5, 2, CREAM[3], fill=True); s.px(3, 14, "#FFFFFF")
@@ -257,11 +281,13 @@ def triplet(s):
     selout(s, RED)
     part(s, "sole")
     s.rect(4, 25, 29, 27, CREAM[3]); s.rect(4, 27, 29, 27, CREAM[1])
+    s.outline(INK, where="inside")
+    part(s, "laces")
     for x in (8, 11, 14):
-        s.line(x, 16, x + 2, 15, CREAM[4])
+        s.line(x, 16, x + 2, 15, CREAM[4], only=None)
     part(s, "speed")
     for y, x0 in [(14, 0), (19, 0), (24, 1)]:
-        s.rect(x0, y, x0 + 2, y, BLUE[3])
+        s.rect(x0, y, x0 + 2, y + 0.6, BLUE[2])
 
 
 @design
@@ -300,6 +326,7 @@ def monotone(s):
         tile(s, 1 + i * 13, 13, "+", w=12, h=14, col=RED[1])
     part(s, "rail")
     Sprite.rect(s, 2, 29, 37, 30, RED[2]); Sprite.rect(s, 2, 29, 37, 29, RED[3])
+    s.outline(RED[0], where="outside")
 
 
 @design
@@ -317,7 +344,7 @@ def mirror(s):
     selout(s, GOLD)
     part(s, "glass")
     s.ellipse(9, 4, 23, 21, BLUE[3]); s.ellipse(9, 4, 21, 19, CREAM[4])
-    glyph(s, 15, 10, "8", EVEN, scale=1)
+    glyph(s, Big.k(15.5) - 2, Big.k(12) - 3, "8", EVEN, scale=1)
     Sprite.line(s, 13, 7, 14, 6, "#FFFFFF"); Sprite.line(s, 12, 9, 12, 9, "#FFFFFF")
 
 
@@ -425,19 +452,25 @@ def half_line(s):
 
 @design
 def negative_balance(s):
-    # Negative Balance: an empty purse with a red minus tag
+    # Negative Balance (money may go down to −$20): an emptied clasp purse with a red minus tag
     part(s, "purse")
     def purse(dx, dy, c, only):
-        s.polygon([(5 + dx, 12 + dy), (27 + dx, 12 + dy), (29 + dx, 26 + dy), (3 + dx, 26 + dy)], c, only=only)
+        s.polygon([(6 + dx, 12 + dy), (26 + dx, 12 + dy), (29 + dx, 20 + dy), (28 + dx, 26 + dy), (24 + dx, 29 + dy),
+                   (8 + dx, 29 + dy), (4 + dx, 26 + dy), (3 + dx, 20 + dy)], c, only=only)
     shade(s, purse, BROWN)
-    s.rect(5, 12, 27, 14, BROWN[0], only="opaque")
+    s.rect(9, 20, 23, 20, BROWN[1], only="opaque")
     selout(s, BROWN)
     part(s, "clasp")
-    s.rect(14, 8, 18, 12, GOLD[2]); s.rect(15, 8, 17, 9, GOLD[4]); s.outline(GOLD[0], where="inside")
+    s.rect(6, 10, 26, 12, GOLD[2]); s.rect(6, 10, 26, 10, GOLD[4])
+    for cx in (14, 18):
+        s.circle(cx, 8, 1.8, GOLD[3], fill=True)
+    s.outline(GOLD[0], where="outside")
     part(s, "tag")
-    s.circle(24, 22, 5, RED[2], fill=True); s.circle(23, 21, 4, RED[3], fill=True)
-    s.outline(RED[0], where="outside")
-    s.rect(21, 22, 26, 23, "#FFFFFF")
+    def tg(dx, dy, c, only):
+        s.circle(24 + dx, 23 + dy, 5.5, c, fill=True, only=only)
+    shade(s, tg, RED)
+    selout(s, RED)
+    s.rect(21, 22.5, 27, 23.8, "#FFFFFF")
 
 
 @design
@@ -494,7 +527,7 @@ def random_variable(s):
     # Random Variable: a red die tumbling, three faces showing, motion lines behind it
     part(s, "lines")
     for y, x0 in [(9, 0), (15, 1), (21, 0)]:
-        s.rect(x0, y, x0 + 4, y, CREAM[3])
+        s.rect(x0, y, x0 + 3, y + 0.6, RED[1])
     part(s, "die")
     s.polygon([(17, 3), (29, 9), (17, 15), (5, 9)], RED[4])                 # top face (lit)
     s.polygon([(5, 9), (17, 15), (17, 29), (5, 23)], RED[2])                # left face
@@ -607,13 +640,13 @@ def curve(s, f, x0, x1, R, name, step=0.05):
     s.outline(R[0], where="outside")
 
 
-def mini_grid(s, cells, x0=2, y0=2, size=11, gap=1):
+def mini_grid(s, cells, x0=4, y0=4, size=10, gap=1):
     """A 3x3 patch of grid cells. cells[(c, r)] = (kind, digit), kind 'cream', 'lit' or 'empty'."""
     for (c, r), (kind, d) in cells.items():
         x, y = x0 + c * (size + gap), y0 + r * (size + gap)
         part(s, "g%d%d" % (c, r))
         if kind == "empty":
-            Sprite.rect(s, x, y, x + size - 1, y + size - 1, BLUE[3]); Sprite.rect(s, x + 1, y + 1, x + size - 2, y + size - 2, BLUE[4])
+            Sprite.rect(s, x, y, x + size - 1, y + size - 1, BLUE[1]); Sprite.rect(s, x + 1, y + 1, x + size - 2, y + size - 2, BLUE[4])
             Sprite.rect(s, x + 3, y + 3, x + size - 4, y + size - 4, "#FFFFFF")
             continue
         R = GOLD if kind == "lit" else CREAM
@@ -671,8 +704,8 @@ def half_life(s):
     s.polygon([(7.5, 19), (23.5, 19), (28, 27), (26, 30), (5, 30), (3, 27)], GREEN[3], only="opaque")
     s.polygon([(7.5, 19), (23.5, 19), (24.5, 21), (6.5, 21)], GREEN[4], only="opaque")
     s.polygon([(20, 22), (26, 22), (28, 27), (26, 30), (18, 30)], GREEN[2], only="opaque")
-    s.outline(SLATE[0], where="inside")
     s.rect(11, 1, 20, 3, STEEL[3])
+    s.outline(SLATE[0], where="inside")
     part(s, "bubbles")
     s.circle(12, 25, 1.5, GREEN[4], fill=True)
     s.rect(15, 14, 16, 15, GREEN[3])
@@ -795,7 +828,8 @@ def accrual(s):
             s.rect(x + 1.5, y - 1.5, x + 4, y - 1.5, GOLD[4], only="opaque")
         selout(s, GOLD)
     part(s, "arrow")
-    s.polygon([(21, 4), (28, 4), (28, 11)], GREEN[3]); s.line(16, 14, 26, 6, GREEN[3]); s.line(16, 15, 26, 7, GREEN[2])
+    s.polygon([(20, 3), (29, 3), (29, 12)], GREEN[3])
+    s.polygon([(15, 14), (24, 6), (26.5, 8.5), (17.5, 16.5)], GREEN[2]); s.line(15, 14, 24, 6, GREEN[4])
     s.outline(GREEN[0], where="outside")
 
 
@@ -811,7 +845,8 @@ def monotonic(s):
         shade(s, bar, BLUE, light=2)
     selout(s, BLUE)
     part(s, "arrow")
-    s.line(6, 18, 23, 6, GOLD[3]); s.line(6, 19, 23, 7, GOLD[2]); s.polygon([(20, 3.5), (27, 3.5), (25, 9.5)], GOLD[3])
+    s.polygon([(5, 17), (21, 6), (22.5, 8.5), (6.5, 19.5)], GOLD[2]); s.line(5, 17, 21, 6, GOLD[4])
+    s.polygon([(18, 2.5), (27, 2.5), (25, 11)], GOLD[3])
     s.outline(GOLD[0], where="outside")
 
 
@@ -838,8 +873,8 @@ def adjacency(s):
     cells[(1, 1)] = ("cream", "5")
     for c, r in [(1, 0), (0, 1), (2, 1), (1, 2)]:
         cells[(c, r)] = ("lit", None)
-    mini_grid(s, cells, x0=2, y0=2, size=11, gap=1)
-    part(s, "ring"); Sprite.rect(s, 13, 13, 25, 25, RED[2], fill=False)
+    mini_grid(s, cells, x0=4, y0=4, size=10, gap=1)
+    part(s, "ring"); Sprite.rect(s, 14, 14, 25, 25, RED[2], fill=False)
 
 
 @design
@@ -849,7 +884,7 @@ def remainder(s):
     cells = {(c, r): ("cream", digits[c * 3 + r]) for c in range(3) for r in range(3)}
     for c, r in [(2, 0), (0, 2), (1, 1), (2, 2)]:
         cells[(c, r)] = ("empty", None)
-    mini_grid(s, cells, x0=2, y0=2, size=11, gap=1)
+    mini_grid(s, cells, x0=4, y0=4, size=10, gap=1)
 
 
 @design
@@ -879,7 +914,10 @@ def gradient(s):
         Sprite.rect(s, x, int(round(top)), x, yb, RED[1 + band])
     selout(s, RED)
     part(s, "arrow")
-    s.line(4, 21, 20, 8, INK); s.line(4, 22, 20, 9, INK); s.polygon([(16, 6), (23, 5), (21, 12)], INK)
+    thick(s, [(4, 20), (18, 8.5)], GOLD[3], w=(0, 1, 2))
+    s.polygon([(14, 5), (23, 4), (21, 13)], GOLD[3])
+    s.line(4, 20, 17, 9, GOLD[4])
+    s.outline(GOLD[0], where="outside")
 
 
 @design
@@ -941,11 +979,11 @@ def abstention(s):
 def perfect_square(s):
     # Perfect Square (+10 Chips per 4-cell line): four cells packed into a square, framed in blue
     part(s, "frame")
-    Sprite.rect(s, 4, 4, 35, 35, BLUE[2]); Sprite.rect(s, 6, 6, 33, 33, None)
-    Sprite.rect(s, 4, 4, 35, 4, BLUE[3]); Sprite.rect(s, 4, 4, 4, 35, BLUE[3])
+    Sprite.rect(s, 6, 6, 33, 33, BLUE[2]); Sprite.rect(s, 8, 8, 31, 31, None)
+    Sprite.rect(s, 6, 6, 33, 6, BLUE[3]); Sprite.rect(s, 6, 6, 6, 33, BLUE[3])
     s.outline(BLUE[0], where="outside")
-    for (x, y), d in zip([(7, 7), (20, 7), (7, 20), (20, 20)], "1496"):
-        tile(s, x, y, d, w=13, h=13)
+    for (x, y), d in zip([(9, 9), (20, 9), (9, 20), (20, 20)], "1496"):
+        tile(s, x, y, d, w=11, h=11)
 
 
 @design
@@ -1094,12 +1132,13 @@ def practitioner(s):
 def capacity(s):
     # Capacity (+1 special cell in every grid): a grid patch with special cells and a green plus for one more
     cells = {(c, r): ("cream", d) for (c, r), d in zip([(c, r) for r in range(3) for c in range(3)], "538129746")}
-    mini_grid(s, cells, x0=2, y0=2, size=11, gap=1)
-    cell_r(s, 14, 14, 11, 11, "", INK, R=GOLD, name="gild")
-    cell_r(s, 2, 26, 11, 11, "", INK, R=IRON, name="iron")
-    cell_r(s, 26, 2, 11, 11, "", INK, R=CYAN, name="crys")
+    cells[(1, 1)] = ("cream", None); cells[(0, 2)] = ("cream", None); cells[(2, 0)] = ("cream", None); cells[(2, 2)] = ("cream", None)
+    mini_grid(s, cells, x0=4, y0=4, size=10, gap=1)
+    cell_r(s, 15, 15, 10, 10, "", INK, R=GOLD, name="gild")
+    cell_r(s, 4, 26, 10, 10, "", INK, R=IRON, name="iron")
+    cell_r(s, 26, 4, 10, 10, "", INK, R=CYAN, name="crys")
     part(s, "plus")
-    Sprite.rect(s, 30, 24, 32, 35, GREEN[2]); Sprite.rect(s, 26, 28, 36, 30, GREEN[2]); s.outline(GREEN[0], where="outside")
+    Sprite.rect(s, 29, 25, 31, 35, GREEN[2]); Sprite.rect(s, 25, 29, 35, 31, GREEN[2]); s.outline(GREEN[0], where="outside")
 
 
 @design
@@ -1189,8 +1228,8 @@ def gilt_edge(s):
     part(s, "shine")
     for x, y in [(30, 2), (5, 10)]:
         Sprite.rect(s, x, y - 2, x, y + 2, "#FFFFFF"); Sprite.rect(s, x - 2, y, x + 2, y, "#FFFFFF")
-    coin(s, 6, 27, 4, label=None, name="c1")
-    coin(s, 26, 28, 4, label=None, name="c2")
+    coin(s, 8, 27, 4, label=None, name="c1")
+    coin(s, 24, 28, 4, label=None, name="c2")
 
 
 @design
@@ -1211,10 +1250,10 @@ def valuation(s):
 @design
 def leading_digit(s):
     # Leading Digit (retrigger the first cell twice): a line of cells, the first one ringed by a red retrigger arrow
-    for x, d in [(19, "4"), (28, "8")]:
-        tile(s, x, 22, d, w=10, h=13)
-    cell_r(s, 3, 17, 15, 18, "6", EVEN, R=GOLD, scale=2, name="first")
-    retrigger(s, 8.5, 12.5, 7.5, start=180, sweep=200)
+    for x, d in [(20, "4"), (30, "8")]:
+        tile(s, x, 24, d, w=9, h=12)
+    cell_r(s, 3, 19, 15, 18, "6", EVEN, R=GOLD, scale=2, name="first")
+    retrigger(s, 8.5, 8, 6, start=160, sweep=230)
 
 
 @design
@@ -1233,20 +1272,16 @@ def eight_held(s):
 
 @design
 def null_set(s):
-    # Null Set (×Mult per empty Relic slot): the empty-set sign ∅ over an empty slot
-    part(s, "slot")
-    pts = [(16 + 13 * math.cos(math.radians(a)), 16 + 13 * math.sin(math.radians(a))) for a in range(-90, 270, 60)]
-    s.polygon(pts, SLATE[3], fill=False)
-    for i, (x, y) in enumerate(pts):
-        if i % 2 == 0:
-            s.px(x, y, None)
+    # Null Set (×Mult per empty Relic slot): the empty-set sign ∅, cut thick in violet
     part(s, "sign")
-    for rr in (8, 8.8, 9.6):
-        s.circle(16, 16, rr, PURPLE[2])
-    s.circle(16, 16, 8, PURPLE[3])
-    for w in (-1, 0, 1):
-        s.line(7 + w, 27, 25 + w, 5, PURPLE[2])
-    s.outline(PURPLE[0], where="outside")
+    def ring(dx, dy, c, only):
+        s.circle(16 + dx, 16 + dy, 10.5, c, fill=True, only=only)
+    shade(s, ring, PURPLE)
+    s.circle(16, 16, 7, None, fill=True)
+    def bar(dx, dy, c, only):
+        s.polygon([(6 + dx, 27 + dy), (9 + dx, 29 + dy), (27 + dx, 5 + dy), (24 + dx, 3 + dy)], c, only=only)
+    shade(s, bar, PURPLE)
+    selout(s, PURPLE)
 
 
 @design
@@ -1293,9 +1328,9 @@ def zero_generator(s):
     part(s, "gear")
     for a in range(0, 360, 45):
         u = math.radians(a)
-        s.rect(21 + 9 * math.cos(u) - 1.5, 11 + 9 * math.sin(u) - 1.5, 21 + 9 * math.cos(u) + 1.5, 11 + 9 * math.sin(u) + 1.5, STEEL[2])
-    s.circle(21, 11, 7.5, STEEL[2], fill=True); s.circle(20.5, 10.5, 6, STEEL[3], fill=True)
-    s.circle(21, 11, 2.5, None, fill=True)
+        s.rect(20 + 8 * math.cos(u) - 1.5, 12 + 8 * math.sin(u) - 1.5, 20 + 8 * math.cos(u) + 1.5, 12 + 8 * math.sin(u) + 1.5, STEEL[2])
+    s.circle(20, 12, 6.5, STEEL[2], fill=True); s.circle(19.5, 11.5, 5, STEEL[3], fill=True)
+    s.circle(20, 12, 2.2, None, fill=True)
     s.outline(STEEL[0], where="outside")
     cell_r(s, 2, 15, 20, 23, "0", "#FFFFFF", R=ZERO, scale=2, name="zero")
 
@@ -1331,19 +1366,24 @@ def final_term(s):
 
 @design
 def fibonacci(s):
-    # Fibonacci (each scored 1, 2, 3, 5 or 8: +5 Mult): the golden spiral across its squares
+    # Fibonacci (each scored 1, 2, 3, 5 or 8: +5 Mult): the 8-5-3-2-1-1 square tiling, its spiral in red
+    u, ox, oy = 2.3, 1, 7                    # one Fibonacci unit in grid units, tiling origin
+    sq = [(0, 0, 8, "8"), (8, 0, 5, "5"), (10, 5, 3, "3"), (8, 6, 2, None), (8, 5, 1, None), (9, 5, 1, None)]
     part(s, "squares")
-    boxes = [(2, 6, 21, 25), (21, 6, 30, 15), (24, 15, 30, 21), (21, 18, 24, 21), (21, 21, 30, 25)]
-    for i, (x0, y0, x1, y1) in enumerate(boxes):
-        s.rect(x0, y0, x1, y1, [CREAM[4], GOLD[4], CREAM[3], GOLD[3], CREAM[4]][i]); s.rect(x0, y0, x1, y1, SLATE[1], fill=False)
+    for n, (x, y, k, d) in enumerate(sq):
+        R = [CREAM, GOLD, CREAM, GOLD, CREAM, GOLD][n]
+        s.rect(ox + x * u, oy + y * u, ox + (x + k) * u - 0.8, oy + (y + k) * u - 0.8, R[4] if R is CREAM else R[3])
+    s.outline(SLATE[0], where="outside")
+    for x, y, k, _ in sq:
+        s.rect(ox + x * u, oy + y * u, ox + (x + k) * u, oy + (y + k) * u, SLATE[1], fill=False)
+    for x, y, k, d in sq:
+        if d:
+            glyph(s, Big.k(ox + (x + k * 0.5) * u) - 2, Big.k(oy + (y + k * 0.5) * u) - 3, d, ODD if int(d) % 2 else EVEN)
     part(s, "spiral")
-    arcs = [(21, 25, 19, 180, 270), (21, 15, 9, 270, 360), (24, 15, 6, 0, 90), (24, 18, 3, 90, 180)]
-    for cx, cy, r, a0, a1 in arcs:
-        for k in range(a0, a1 + 1, 1):
-            u = math.radians(k)
-            for w in (0, 0.8):
-                Sprite.px(s, Big.k(cx + (r - w) * math.cos(u)), Big.k(cy + (r - w) * math.sin(u)), RED[2])
-    s.outline(RED[0], where="outside")
+    for cx, cy, r, a0, a1 in [(8, 8, 8, 180, 270), (8, 5, 5, 270, 360), (10, 5, 3, 0, 90), (10, 6, 2, 90, 180), (9, 6, 1, 180, 270)]:
+        for k in range(a0, a1 + 1):
+            t = math.radians(k)
+            Sprite.px(s, Big.k(ox + (cx + r * math.cos(t)) * u), Big.k(oy + (cy + r * math.sin(t)) * u), RED[1])
 
 
 @design
@@ -1357,9 +1397,7 @@ def alloy(s):
         shade(s, ing, IRON)
         s.rect(x + 1, y + 7, x + 12, y + 8, IRON[1], only="opaque")
         selout(s, IRON)
-    part(s, "x")
-    glyph(s, Big.k(15), Big.k(2.5), "x", RED[2])
-    s.outline(RED[0], where="outside")
+    times_sign(s, 12.5, 1.5, 7, RED)
 
 
 @design
@@ -1383,7 +1421,7 @@ def pseudoprime(s):
         s.ellipse(x - 2.5, 6.5, x + 2.5, 9.5, INK)
     selout(s, PURPLE)
     part(s, "ties")
-    s.line(4, 6, 2, 9, PURPLE[1]); s.line(28, 6, 30, 9, PURPLE[1])
+    s.polygon([(4, 6), (1, 9), (2, 10), (4, 8)], PURPLE[1]); s.polygon([(28, 6), (31, 9), (30, 10), (28, 8)], PURPLE[1])
 
 # ── Batch 4: shared props ───────────────────────────────────────────────────────
 
@@ -1473,9 +1511,10 @@ def chalkboard(s):
 @design
 def perfect_number(s):
     # Perfect Number (a single 6 to open the round makes an Anomaly): a 6 cell under a violet star
-    part(s, "aura")
-    s.circle(16, 19, 12.5, "#DCCDF7", fill=True); s.circle(15, 18, 10, "#EDE5FB", fill=True)
-    cell_r(s, 12, 13, 17, 21, "6", EVEN, scale=2, name="six")
+    cell_r(s, 9, 12, 20, 25, "6", EVEN, scale=2, name="six")
+    part(s, "sparks")
+    for x, y in [(4, 14), (31, 28)]:
+        Sprite.rect(s, x, y - 2, x, y + 2, PURPLE[2]); Sprite.rect(s, x - 2, y, x + 2, y, PURPLE[2]); Sprite.px(s, x, y, "#FFFFFF")
     part(s, "star")
     pts = []
     for i in range(8):
@@ -1549,10 +1588,11 @@ def divergence(s):
 def spectrum_reading(s):
     # Spectrum Reading (a Sequence in a pure Form makes an Anomaly): a prism splitting white light into colour
     part(s, "beam")
-    thick(s, [(0, 19), (11, 16)], "#FFFFFF", w=(0, 1))
+    thick(s, [(1, 19), (11, 16.5)], "#FFFFFF", w=(0, 1))
+    s.outline(SLATE[2], where="outside")
     part(s, "rays")
     for i, c in enumerate([RED[2], ORANGE[2], GOLD[3], GREEN[2], BLUE[2], PURPLE[2]]):
-        thick(s, [(18, 17), (31, 9 + i * 3)], c, w=(0,))
+        thick(s, [(18, 16 + i * 0.8), (30, 8 + i * 3.4)], c, w=(0, 1))
     part(s, "prism")
     def pr(dx, dy, c, only):
         s.polygon([(14 + dx, 5 + dy), (24 + dx, 25 + dy), (4 + dx, 25 + dy)], c, only=only)
@@ -1566,12 +1606,8 @@ def step_skip(s):
     # Step Skip (Sequences may skip one value): 2, a missing 3, then 4 5, a red hop over the gap
     tile(s, 1, 17, "2", w=11, h=13)
     part(s, "ghost")
-    Sprite.rect(s, 14, 17, 24, 29, SLATE[3], fill=False)
-    for y in range(18, 29, 2):
-        Sprite.px(s, 14, y, None); Sprite.px(s, 24, y, None)
-    for x in range(15, 24, 2):
-        Sprite.px(s, x, 17, None); Sprite.px(s, x, 29, None)
-    glyph(s, 17, 20, "3", SLATE[3])
+    Sprite.rect(s, 14, 17, 24, 29, STEEL[1]); Sprite.rect(s, 15, 18, 23, 28, STEEL[4])
+    glyph(s, 17, 20, "3", STEEL[3])
     tile(s, 27, 17, "4", w=11, h=13)
     part(s, "hop")
     for k in range(0, 181, 2):
@@ -1609,20 +1645,21 @@ def nines(s):
 
 @design
 def escape_velocity(s):
-    # Escape Velocity ($ each round, more per Boss beaten): a rocket climbing away on its flame
+    # Escape Velocity ($ each round, more per Boss beaten): a rocket lifting straight up on its flame
     part(s, "flame")
-    s.polygon([(5, 27), (9, 19), (13, 23)], ORANGE[3]); s.polygon([(6, 26), (9, 21), (11, 23)], GOLD[4])
+    s.polygon([(12, 25), (20, 25), (16, 31)], ORANGE[3]); s.polygon([(14, 25), (18, 25), (16, 29)], GOLD[4])
     s.outline(ORANGE[0], where="outside")
+    part(s, "fins")
+    s.polygon([(11, 16), (7, 24), (11, 24)], RED[2]); s.polygon([(21, 16), (25, 24), (21, 24)], RED[2])
+    s.outline(RED[0], where="outside")
     part(s, "body")
     def bd(dx, dy, c, only):
-        s.polygon([(10 + dx, 18 + dy), (24 + dx, 4 + dy), (28 + dx, 3 + dy), (27 + dx, 7 + dy), (13 + dx, 21 + dy)], c, only=only)
+        s.polygon([(16 + dx, 1 + dy), (21 + dx, 8 + dy), (21 + dx, 25 + dy), (11 + dx, 25 + dy), (11 + dx, 8 + dy)], c, only=only)
     shade(s, bd, CREAM)
-    s.polygon([(22, 6), (28, 3), (27, 7)], RED[2])
+    s.polygon([(16, 1), (21, 8), (11, 8)], RED[2], only="opaque")
+    s.rect(11, 22, 21, 25, STEEL[2], only="opaque")
     selout(s, CREAM)
-    s.circle(20.5, 10.5, 2, BLUE[3], fill=True); s.px(20, 10, "#FFFFFF")
-    part(s, "fins")
-    s.polygon([(9, 15), (14, 12), (11, 18)], RED[2]); s.polygon([(16, 22), (19, 17), (13, 20)], RED[2])
-    s.outline(RED[0], where="outside")
+    s.circle(16, 13.5, 2.6, BLUE[1], fill=True); s.circle(15.6, 13.1, 1.6, BLUE[3], fill=True); s.px(15, 12.5, "#FFFFFF")
 
 
 @design
@@ -1669,18 +1706,21 @@ def appreciation(s):
 
 @design
 def shrinking_bound(s):
-    # Shrinking Bound (+5 Rewrites, one fewer each round): five erasers, each smaller than the last
-    for i, (x, sc) in enumerate([(1, 1.0), (10, 0.8), (17.5, 0.64), (23.5, 0.5), (28, 0.38)]):
-        part(s, "e%d" % i)
-        h, w = 14 * sc, 7.5 * sc
-        y = 26 - h
+    # Shrinking Bound (+5 Rewrites, one fewer each round): five erasers in a row, each smaller than the last
+    for n, (x, k) in enumerate([(0.5, 1.0), (9.5, 0.82), (17, 0.66), (23, 0.52), (27.5, 0.4)]):
+        part(s, "e%d" % n)
+        base = 27
+        w, d, h = 8 * k, 3 * k, 9 * k          # front width, depth (to the back-right), height
 
-        def er(dx, dy, c, only, x=x, y=y, h=h, w=w):
-            s.rect(x + dx, y + dy, x + w + dx, 26 + dy, c, only=only)
+        def er(dx, dy, c, only, x=x, w=w, d=d, h=h):
+            s.polygon([(x + dx, base + dy), (x + dx, base - h + dy), (x + d + dx, base - h - d + dy), (x + w + d + dx, base - h - d + dy),
+                       (x + w + d + dx, base - d + dy), (x + w + dx, base + dy)], c, only=only)
         shade(s, er, PINK, light=2)
-        s.rect(x, y + h * 0.55, x + w, y + h * 0.75, BLUE[2], only="opaque")
+        s.polygon([(x, base - h), (x + d, base - h - d), (x + w + d, base - h - d), (x + w, base - h)], PINK[4], only="opaque")
+        s.polygon([(x + w, base), (x + w, base - h), (x + w + d, base - h - d), (x + w + d, base - d)], PINK[1], only="opaque")
+        s.rect(x, base - h * 0.62, x + w - 0.5, base - h * 0.32, BLUE[2], only="opaque")
         selout(s, PINK)
-    part(s, "floor"); s.rect(1, 27, 31, 28, SLATE[3])
+    part(s, "floor"); s.rect(0, 28, 31, 29, SLATE[3]); s.outline(SLATE[1], where="outside")
 
 
 @design
@@ -1697,14 +1737,15 @@ def deficit(s):
 
 @design
 def exponential_growth(s):
-    # Exponential Growth (extra interest): the curve y = eˣ shooting up from a stack of coins
-    for i in range(3):
+    # Exponential Growth (extra interest): the curve y = eˣ shooting up out of a coin stack
+    for i in range(4):
         part(s, "c%d" % i)
-        y = 27 - i * 3.4
-        s.ellipse(2, y - 2, 12, y + 2, GOLD[1]); s.ellipse(2, y - 2.5, 12, y + 1, GOLD[3])
+        y = 28 - i * 3.4
+        s.ellipse(2, y - 2.5, 15, y + 2.5, GOLD[1]); s.ellipse(2, y - 3, 15, y + 1.5, GOLD[3])
+        s.rect(4, y - 2, 8, y - 2, GOLD[4])
         selout(s, GOLD)
-    curve(s, lambda x: 25 - math.exp((x - 8) / 4.3), 8, 21.5, GREEN, "curve")
-    arrow_up(s, 23, 2, 3, GREEN, name="tip")
+    curve(s, lambda x: 20 - math.exp((x - 10) / 3.2), 9, 21.5, GREEN, "curve")
+    arrow_up(s, 22.5, 3, 2, GREEN, name="tip")
 
 
 @design
@@ -1759,7 +1800,6 @@ def doubling(s):
     selout(s, PURPLE)
     glyph(s, Big.k(12), Big.k(10.5), "x", "#FFFFFF", scale=2)
     glyph(s, Big.k(12) + 12, Big.k(10.5), "2", "#FFFFFF", scale=2)
-    part(s, "string"); thick(s, [(7, 16), (2, 11), (1, 5)], INK, w=(0,))
 
 
 @design
@@ -1780,6 +1820,17 @@ def exchange(s):
 
 FONT["/"] = ["00000", "00100", "00000", "11111", "00000", "00100", "00000"]   # ÷
 FONT["="] = ["00000", "00000", "11111", "00000", "11111", "00000", "00000"]
+
+
+def times_sign(s, x, y, k, R, name="times"):
+    """A solid × (Mult multiplier), top-left (x, y), k units across."""
+    part(s, name)
+    a, b = k * 0.24, k
+    def cross(dx, dy, c, only):
+        s.polygon([(x + dx, y + dy), (x + a + dx, y + dy), (x + b + dx, y + b - a + dy), (x + b + dx, y + b + dy), (x + b - a + dx, y + b + dy), (x + dx, y + a + dy)], c, only=only)
+        s.polygon([(x + b + dx, y + dy), (x + b + dx, y + a + dy), (x + a + dx, y + b + dy), (x + dx, y + b + dy), (x + dx, y + b - a + dy), (x + b - a + dx, y + dy)], c, only=only)
+    shade(s, cross, R, light=2)
+    selout(s, R)
 
 
 def puck(s, cx, cy, r, R, name):
@@ -1833,8 +1884,11 @@ def second_pair(s):
 def diminishing_returns(s):
     # Diminishing Returns (×1.75 Mult, wearing down with each digit erased): a red × above a curve flattening out
     part(s, "x")
-    glyph(s, 4, 2, "x", RED[2], scale=3)
-    s.outline(RED[0], where="outside")
+    def cross(dx, dy, c, only):
+        s.polygon([(2 + dx, 2 + dy), (5 + dx, 2 + dy), (13 + dx, 10 + dy), (13 + dx, 13 + dy), (10 + dx, 13 + dy), (2 + dx, 5 + dy)], c, only=only)
+        s.polygon([(13 + dx, 2 + dy), (13 + dx, 5 + dy), (5 + dx, 13 + dy), (2 + dx, 13 + dy), (2 + dx, 10 + dy), (10 + dx, 2 + dy)], c, only=only)
+    shade(s, cross, RED, light=2)
+    selout(s, RED)
     part(s, "axis"); s.rect(2, 29, 30, 29, SLATE[1]); s.rect(2, 13, 2, 29, SLATE[1])
     curve(s, lambda x: 28 - 13 * (1 - math.exp(-(x - 3) / 5)), 3, 29, RED, "curve")
 
@@ -1892,7 +1946,6 @@ def last_term(s):
     # Last Term (×3 Mult on the final Play): three spent Plays, then the last one, glowing red, marked ×3
     for i, x in enumerate((5, 12, 19)):
         puck(s, x, 26, 3.4, SLATE, "p%d" % i)
-    part(s, "glow"); s.ellipse(9, 5, 31, 23, RED[4])
     puck(s, 20, 13, 9, RED, "last")
     part(s, "x3")
     glyph(s, Big.k(20) - 6, Big.k(13) - 4, "x", "#FFFFFF"); glyph(s, Big.k(20), Big.k(13) - 4, "3", "#FFFFFF")
@@ -1914,10 +1967,13 @@ def prime_echo(s):
 @design
 def breadth(s):
     # Breadth (+2 Rewrites, −1 Play): two erasers gained, one Play struck out
-    eraser(s, 1, 3, name="e1")
-    eraser(s, 1, 15, name="e2")
-    puck(s, 25, 16, 5.5, RED, "play")
-    part(s, "minus"); s.rect(15, 15, 19, 17, INK)
+    eraser(s, 1, 4, name="e1")
+    eraser(s, 1, 16, name="e2")
+    part(s, "plus")
+    s.rect(20, 3, 21.6, 11, GREEN[2]); s.rect(16.8, 6.2, 24.8, 7.8, GREEN[2]); s.outline(GREEN[0], where="outside")
+    puck(s, 24, 21, 6, RED, "play")
+    part(s, "strike")
+    thick(s, [(18, 27), (30, 15)], INK, w=(0, 1))
 
 
 @design
@@ -1935,20 +1991,21 @@ def proof_certificate(s):
     s.polygon([(20, 22), (23, 22), (22, 30), (20, 28)], RED[1]); s.polygon([(24, 22), (27, 22), (27, 28), (25, 30)], RED[2])
     s.outline(RED[0], where="outside")
     part(s, "seal")
-    def sl(dx, dy, c, only):
-        s.circle(23.5 + dx, 20 + dy, 4.5, c, fill=True, only=only)
-    shade(s, sl, RED)
-    selout(s, RED)
-    s.px(23, 19, GOLD[4])
+    pts = []
+    for n in range(16):
+        a = math.radians(n * 22.5)
+        rr = 5.2 if n % 2 == 0 else 4.3
+        pts.append((23.5 + rr * math.cos(a), 20 + rr * math.sin(a)))
+    s.polygon(pts, GOLD[2]); s.circle(23.5, 20, 3, GOLD[3], fill=True); s.circle(23, 19.5, 1.5, GOLD[4], fill=True)
+    s.outline(GOLD[0], where="outside")
 
 
 @design
 def smear(s):
     # Smear (+ and × count as one operator, − and ÷ as another): a + and a × smudged into one mark
     part(s, "smudge")
-    s.ellipse(3, 9, 29, 25, PURPLE[4]); s.ellipse(7, 11, 27, 23, "#E9E0FA")
-    for y in (11, 15, 19, 23):
-        s.rect(2, y, 6, y, PURPLE[3])
+    s.ellipse(3, 9, 29, 25, PURPLE[3]); s.ellipse(6, 11, 27, 23, PURPLE[4])
+    s.outline(PURPLE[1], where="outside")
     part(s, "plus")
     s.rect(13, 6, 16, 26, RED[2]); s.rect(5, 14.5, 24, 17.5, RED[2])
     s.outline(RED[0], where="outside")
@@ -1963,9 +2020,7 @@ def retrospect(s):
     # Retrospect (×0.25 Mult per Challenge skipped): the Lemma tags from every skip, a red × for the Mult
     for i, (x, y, R) in enumerate([(4, 19, BLUE), (9, 13, GREEN), (14, 7, PURPLE)]):
         lemma_tag(s, x, y + 2, R, "t%d" % i)
-    part(s, "x")
-    glyph(s, Big.k(3), Big.k(3), "x", RED[2], scale=2)
-    s.outline(RED[0], where="outside")
+    times_sign(s, 2, 2, 9, RED)
 
 
 @design
@@ -2011,12 +2066,12 @@ def minus_arrow(s):
 
 @design
 def obelus(s):
-    # Obelus (+7 Mult per ÷): the ÷ cut into a cream stone tablet, inked red
+    # Obelus (+7 Mult per ÷): the ÷ cut into a stone tablet, inked red
     part(s, "tablet")
     def tb(dx, dy, c, only):
         s.polygon([(5 + dx, 6 + dy), (16 + dx, 2 + dy), (27 + dx, 6 + dy), (27 + dx, 30 + dy), (5 + dx, 30 + dy)], c, only=only)
-    shade(s, tb, CREAM)
-    selout(s, CREAM)
+    shade(s, tb, STONE)
+    selout(s, STONE)
     part(s, "obelus")
     s.rect(9, 16, 23, 19, RED[2]); s.rect(9, 16, 23, 16, RED[3])
     for cy in (10.5, 24.5):
@@ -2073,10 +2128,10 @@ def draft_paper(s):
         s.line(3 + t * 3.6, 4.5 - t * 0.35, 5 + t * 3.6, 28.5 - t * 0.35, BLUE[4], only="opaque")
         s.line(3.3 + t * 0.35, 5 + t * 4, 23.3 + t * 0.35, 3 + t * 4, BLUE[4], only="opaque")
     s.outline(SLATE[0], where="inside")
-    part(s, "slot")
-    pts = [(25 + 5 * math.cos(math.radians(a)), 8 + 5 * math.sin(math.radians(a))) for a in range(-90, 270, 60)]
-    s.polygon(pts, SLATE[2], fill=False)
-    s.line(21, 4, 29, 12, RED[2]); s.line(22, 4, 30, 12, RED[2])
+    hexagon(s, 25, 8, 5.5, SLATE, "slot")
+    part(s, "strike")
+    thick(s, [(20.5, 3.5), (29.5, 12.5)], RED[2], w=(0, 1))
+    s.outline(RED[0], where="outside")
     part(s, "pencil")
     def pc(dx, dy, c, only):
         s.polygon([(9 + dx, 25 + dy), (11 + dx, 28 + dy), (29 + dx, 18 + dy), (27 + dx, 15 + dy)], c, only=only)
@@ -2150,28 +2205,58 @@ def inside_face(x, y):
     return x <= r * math.cos(math.pi / 6) and y <= r - x * math.tan(math.pi / 6)
 
 
-def check(s):
-    """[pixels over the hexagon rim, isolated pixels, half-transparent pixels]"""
-    im = s.composite()
+# Designs drawn too small for the face are scaled up about the centre (32-unit shapes only;
+# native-pixel cells and glyphs keep their size). Set from tools/relic-audit.py fill readings.
+ZOOM = {"unit": 1.1, "divisor": 1.12, "half_line": 1.18, "reserve": 1.12, "entropy": 1.14, "practitioner": 1.1,
+        "null_set": 1.16,  "minus_arrow": 1.12, "exponential_growth": 1.05,
+        "chalkboard": 0.9, "target_digit": 0.82}
+
+
+def centred(im):
+    """Shift the sprite so its silhouette's bounding box sits in the middle of the 40 px frame."""
+    from PIL import Image
+    bb = im.getbbox()
+    if not bb:
+        return im
+    dx = int(round((W - (bb[0] + bb[2])) / 2))
+    dy = int(round((H - (bb[1] + bb[3])) / 2))
+    out = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    out.alpha_composite(im, (dx, dy)) if dx >= 0 and dy >= 0 else out.paste(im, (dx, dy), im)
+    return out
+
+
+def check(im, s):
+    """[pixels over the hexagon rim or on the canvas edge, isolated pixels, half-transparent pixels, colours]"""
     p = im.load()
-    rim = 0
-    for y in range(N):
-        for x in range(N):
-            if p[x, y][3] and not all(inside_face(cx - N / 2, cy - N / 2) for cx, cy in ((x, y), (x + 1, y), (x, y + 1), (x + 1, y + 1))):
+    w, h = im.size
+    rim = iso = semi = 0
+    cols = set()
+    for y in range(h):
+        for x in range(w):
+            if not p[x, y][3]:
+                continue
+            cols.add(p[x, y][:3])
+            semi += p[x, y][3] < 255
+            if not all(inside_face(cx - w / 2, cy - h / 2) for cx, cy in ((x, y), (x + 1, y), (x, y + 1), (x + 1, y + 1))):
                 rim += 1
-    st = s.stats(print_=False)
-    return rim, len(st["isolated_px"]), st["semi_alpha_px"], st["colors_used"]
+            elif x in (0, w - 1) or y in (0, h - 1):
+                rim += 1          # on the canvas edge: part of the shape may have been cut off
+            if not any(0 <= x + dx < w and 0 <= y + dy < h and p[x + dx, y + dy][3] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                iso += 1
+    return rim, iso, semi, len(cols)
 
 
 def main(names):
     os.makedirs(OUT, exist_ok=True)
     bad = []
     for name in names or DESIGNS:
+        Big.zoom = ZOOM.get(name, 1.0)
         s = Big()
         DESIGNS[name](s)
-        rim, iso, semi, cols = check(s)
-        s.composite().save(os.path.join(OUT, name + ".png"))
-        flag = "" if rim == 0 and semi == 0 else "  <-- FIX"
+        im = centred(s.composite())
+        rim, iso, semi, cols = check(im, s)
+        im.save(os.path.join(OUT, name + ".png"))
+        flag = "" if rim == 0 and semi == 0 and iso == 0 else "  <-- FIX"
         print(f"{name:22s} colours {cols:2d}  rim {rim}  isolated {iso}  semi-alpha {semi}{flag}")
         if flag:
             bad.append(name)
