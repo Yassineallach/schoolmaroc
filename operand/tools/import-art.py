@@ -84,8 +84,8 @@ def block_size(img, box, gw, gh):
     return best_b
 
 
-def clean_colours(sprite, most=16):
-    """Merges the near-identical shades a generator leaves into at most `most` colours, keeping
+def clean_colours(sprite, most=32):
+    """Merges the near-identical shades a generator leaves into at most `most` colours (32: enough for shading and dithering), keeping
     each colour's own value (highlights and shadows stay)."""
     px = sprite.load()
     counts = Counter(px[x, y][:3] for y in range(sprite.height) for x in range(sprite.width) if px[x, y][3])

@@ -6,7 +6,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import * as items from '../catalog/items.mjs';
-import { CATS, MOTIFS, prompt as makePrompt } from '../catalog/art-prompts.mjs';
+import { CATS, ILLUSTRATED, illustratedPrompt } from '../catalog/art-prompts.mjs';
+import { SCENES } from '../catalog/art-scenes.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const cat = JSON.parse(readFileSync(join(root, 'godot/data/catalog.json'), 'utf8'));
@@ -66,7 +67,8 @@ let md = `# OPERAND: every mechanic, what it does, and an asset prompt\n\n` +
   `and the picture ideas in \`catalog/art-prompts.mjs\`. Do not edit by hand: change those and run it again. ` +
   `The same rows are in \`05-asset-list.csv\` for batch generation; file names and sizes follow \`05-assets.md\`.\n\n` +
   `## How to use the prompts\n\n` +
-  `1. Paste a prompt into the image generator exactly as written. Each one is complete: subject, pixel grid, colours, what to leave out, and a flat magenta background.\n` +
+  `Only the items a player collects get illustrated art (Relics, Planets and Moons, Theorems, Tools, Anomalies, Rule Variants, Bosses, Lemmas, Packs); everything else is drawn by the game and is listed here only for what it does.\n\n` +
+  `1. Paste a prompt into the image generator exactly as written. Each one is complete: scene, pixel grid, style, what to leave out, and a flat magenta background.\n` +
   `2. Save the image under any name, then turn it into the game file:\n\n` +
   `   \`python3 tools/import-art.py <your image> <file path from the entry> <grid> <size>\`\n\n` +
   `   for example \`python3 tools/import-art.py chips.png art/ui/chips_panel.png 32x16 128x64\`. It removes the magenta background, snaps the picture to its pixel grid (so every pixel is crisp and the same size) and scales it up by a whole number to the file size. Each entry below lists its grid and size.\n` +
@@ -75,32 +77,27 @@ let md = `# OPERAND: every mechanic, what it does, and an asset prompt\n\n` +
 md += SECTIONS.map(([k, title, , list]) => `- [${title}](#${title.toLowerCase().replace(/[^a-z0-9 -]/g, '').replace(/ /g, '-')}) (${list.length})`).join('\n') + '\n\n';
 
 for (const [k, title, what, list] of SECTIONS) {
+  const ill = ILLUSTRATED[k];
   const c = CATS[k];
-  md += `## ${title}\n\n${what}\n\n` + (k === 'systems' ? '' : `**Assets:** drawn on a ${px(c.grid)} pixel grid, saved as ${px(c.size)} PNG in \`art/${c.folder}/\`.\n\n`);
+  md += `## ${title}\n\n${what}\n\n` + (ill
+    ? `**Art:** illustrated, drawn on a ${px(ill.grid)} pixel grid, saved as ${px(ill.size)} PNG in \`art/${c.folder}/\`.\n\n`
+    : `**Art:** none needed: the game draws these in code.\n\n`);
   for (const it of list) {
-    const motif = MOTIFS[k]?.[it.id];
-    if (!motif) { missing.push(`${k}:${it.id}`); continue; }
     const extra = [];
     if (it.rarity) extra.push(it.rarity[0].toUpperCase() + it.rarity.slice(1));
     if (it.cost) extra.push(`$${it.cost}`);
     if (k === 'bosses') extra.push(`difficulty ${it.difficulty}${it.showdown ? ', final Boss' : ''}`);
     md += `### ${it.name}${extra.length ? ` (${extra.join(', ')})` : ''}\n\n**What it does:** ${it.effect || '—'}\n\n`;
-    if (typeof motif === 'string' && (motif.startsWith('no asset') || motif.startsWith('no single asset'))) {
-      md += `**Asset:** ${motif}.\n\n`;
-      rows.push([title, it.id, it.name, it.effect || '', '', '', '', '']);
+    if (!ill) {
+      rows.push([title, it.id, it.name, (it.effect || '').replace(/\n/g, ' '), '', '', '', '']);
       continue;
     }
-    // One picture per item, or several pieces for an interface system.
-    const pieces = typeof motif === 'string' ? [[it.id, c.grid, c.size, motif]] : motif;
-    const accent = it.rarity ? `Accent colour: ${RARITY[it.rarity]}, its rarity colour` : '';
-    for (const [file, grid, size, subject] of pieces) {
-      const frame = k === 'systems' ? 'Draw only this one element, on its own' : c.frame;
-      const pr = makePrompt(subject, grid, frame, accent);
-      const path = `art/${c.folder}/${file}.png`;
-      if (pieces.length > 1) md += `**Piece \`${file}\`**\n\n`;
-      md += `**File:** \`${path}\` (grid ${px(grid)}, size ${px(size)}) · import: \`python3 tools/import-art.py <image> ${path} ${px(grid)} ${px(size)}\`\n\n**Prompt:**\n\n\`\`\`text\n${pr}\n\`\`\`\n\n`;
-      rows.push([title, file, it.name, (it.effect || '').replace(/\n/g, ' '), path, px(grid), px(size), pr]);
-    }
+    const scene = SCENES[k]?.[it.id];
+    if (!scene) { missing.push(`${k}:${it.id}`); continue; }
+    const pr = illustratedPrompt(scene, ill.grid, ill.frame);
+    const path = `art/${c.folder}/${it.id}.png`;
+    md += `**File:** \`${path}\` (grid ${px(ill.grid)}, size ${px(ill.size)}) · import: \`python3 tools/import-art.py <image> ${path} ${px(ill.grid)} ${px(ill.size)}\`\n\n**Prompt:**\n\n\`\`\`text\n${pr}\n\`\`\`\n\n`;
+    rows.push([title, it.id, it.name, (it.effect || '').replace(/\n/g, ' '), path, px(ill.grid), px(ill.size), pr]);
   }
 }
 if (missing.length) {
@@ -113,11 +110,11 @@ writeFileSync(join(root, 'docs/05-asset-list.csv'),
   'category,id,name,what it does,file to provide,pixel grid,file size (px),prompt\n' + rows.map(r => r.map(csv).join(',')).join('\n') + '\n');
 // Just the prompts, one after another, for copying (docs/08-all-prompts.txt).
 const withPrompt = rows.filter(r => r[7]);
-let txt = `OPERAND: all ${withPrompt.length} image prompts. Paste each prompt as written. After generating, run the import line under it (replace image.png with your saved file).\n\n`;
+let txt = `OPERAND: all ${withPrompt.length} illustrated-art prompts (everything else is drawn by the game). Paste each prompt as written. After generating, run the import line under it (replace image.png with your saved file).\n\n`;
 let lastCat = '';
 withPrompt.forEach((r, i) => {
   if (r[0] !== lastCat) { lastCat = r[0]; txt += `\n==================== ${r[0].toUpperCase()} ====================\n\n`; }
   txt += `#${i + 1}  ${r[2]}  (${r[1]})\nFile: ${r[4]}   grid ${r[5]}, size ${r[6]}\nImport: python3 tools/import-art.py image.png ${r[4]} ${r[5]} ${r[6]}\n\n${r[7]}\n\n`;
 });
 writeFileSync(join(root, 'docs/08-all-prompts.txt'), txt);
-console.log(`${SECTIONS.reduce((a, s) => a + s[3].length, 0)} mechanics written; ${rows.filter(r => r[4]).length} asset prompts`);
+console.log(`${SECTIONS.reduce((a, s) => a + s[3].length, 0)} mechanics written; ${rows.filter(r => r[4]).length} illustrated-art prompts`);
