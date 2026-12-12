@@ -1,0 +1,3338 @@
+{
+ "unit": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.257,
+   "per_dollar": 0.128,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "factor": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.254,
+   "per_dollar": 0.051,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "summand": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.209,
+   "per_dollar": 0.042,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "subtrahend": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.315,
+   "per_dollar": 0.063,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "divisor": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.191,
+   "per_dollar": 0.038,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "doublet": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.492,
+   "per_dollar": 0.164,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "triplet": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.172,
+   "per_dollar": 0.043,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "double_doublet": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.271,
+   "per_dollar": 0.068,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "successor": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.25,
+   "per_dollar": 0.063,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "monotone": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.515,
+   "per_dollar": 0.129,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "mirror": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.407,
+   "per_dollar": 0.136,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "trident": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.163,
+   "per_dollar": 0.041,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "bipartite": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.376,
+   "per_dollar": 0.094,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "induction": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.163,
+   "per_dollar": 0.041,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "homogeneous": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.589,
+   "per_dollar": 0.147,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "half_line": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.692,
+   "per_dollar": 0.138,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "negative_balance": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "reserve": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 1.034,
+   "per_dollar": 0.207,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "limit": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.743,
+   "per_dollar": 0.149,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "octave": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "random_variable": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.527,
+   "per_dollar": 0.132,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "minimum": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.161,
+   "per_dollar": 0.032,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "entropy": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "prime_chip": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.376,
+   "per_dollar": 0.094,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "set_theory": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.567,
+   "per_dollar": 0.142,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "patience": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.72,
+   "per_dollar": 0.18,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "half_life": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.758,
+   "per_dollar": 0.152,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "even_function": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.524,
+   "per_dollar": 0.131,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "odd_function": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.777,
+   "per_dollar": 0.194,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "identity": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.406,
+   "per_dollar": 0.101,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "dividend": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.653,
+   "per_dollar": 0.163,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "recurrence": {
+  "verdict": "out",
+  "metric": {
+   "value": 0.107,
+   "per_dollar": 0.021,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "composite_streak": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0.003
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "accrual": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "monotonic": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0.005
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "decay": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.79,
+   "per_dollar": 0.158,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "adjacency": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.142,
+   "per_dollar": 0.047,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "remainder": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.357,
+   "per_dollar": 0.071,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "sieve": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "gradient": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.156,
+   "per_dollar": 0.039,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "base_case": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "assignment": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "isotope": {
+  "verdict": "out",
+  "metric": {
+   "value": 2,
+   "per_dollar": 0.5,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "abstention": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "perfect_square": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0.011
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "population": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.373,
+   "per_dollar": 0.062,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "first_prime": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.652,
+   "per_dollar": 0.13,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "held_primes": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.72,
+   "per_dollar": 0.12,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "rebate": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "conjecture": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "practitioner": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "capacity": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "scratchpad": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "annuity": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.36,
+   "per_dollar": 0.06,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "depreciation": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.95,
+   "per_dollar": 0.19,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "squares": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.335,
+   "per_dollar": 0.084,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "prime_mult": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.274,
+   "per_dollar": 0.069,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "gilt_edge": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.158,
+   "per_dollar": 0.032,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "valuation": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.158,
+   "per_dollar": 0.039,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "leading_digit": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.819,
+   "per_dollar": 0.205,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "eight_held": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.199,
+   "per_dollar": 0.04,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "null_set": {
+  "verdict": "out",
+  "metric": {
+   "value": 2,
+   "per_dollar": 0.25,
+   "band": [
+    0.012,
+    0.11
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "tolerance_mod": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.152,
+   "per_dollar": 0.022,
+   "band": [
+    0.012,
+    0.11
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "echo": {
+  "verdict": "out",
+  "metric": {
+   "value": 0.037,
+   "per_dollar": 0.007,
+   "band": [
+    0.012,
+    0.11
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "absorption": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "zero_generator": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0.003
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "modulo_six": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "final_term": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.166,
+   "per_dollar": 0.033,
+   "band": [
+    0.012,
+    0.11
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "fibonacci": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.738,
+   "per_dollar": 0.092,
+   "band": [
+    0.012,
+    0.11
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "alloy": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.2,
+   "per_dollar": 0.029,
+   "band": [
+    0.012,
+    0.11
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "small_numbers": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.592,
+   "per_dollar": 0.099,
+   "band": [
+    0.012,
+    0.11
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "pseudoprime": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "orbit": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.142,
+   "per_dollar": 0.028,
+   "band": [
+    0.012,
+    0.11
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "trade_off": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.412,
+   "per_dollar": 0.069,
+   "band": [
+    0.012,
+    0.11
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "chalkboard": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.259,
+   "per_dollar": 0.043,
+   "band": [
+    0.012,
+    0.11
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "perfect_number": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "astrolabe": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "increment": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.333,
+   "per_dollar": 0.067,
+   "band": [
+    0.012,
+    0.11
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "recurrence_relation": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.51,
+   "per_dollar": 0.085,
+   "band": [
+    0.012,
+    0.11
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "divergence": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.118,
+   "per_dollar": 0.017,
+   "band": [
+    0.012,
+    0.11
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "spectrum_reading": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "step_skip": {
+  "verdict": "out",
+  "metric": {
+   "value": -0.027,
+   "per_dollar": -0.004,
+   "band": [
+    0.012,
+    0.11
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "replication": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "nines": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.18,
+   "per_dollar": 0.026,
+   "band": [
+    0.012,
+    0.11
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "escape_velocity": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.09,
+   "per_dollar": 0.015,
+   "band": [
+    0.012,
+    0.11
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "gilding": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "counterexample": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "appreciation": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "shrinking_bound": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "deficit": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "exponential_growth": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.18,
+   "per_dollar": 0.036,
+   "band": [
+    0.012,
+    0.11
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "zero_sum": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.193,
+   "per_dollar": 0.032,
+   "band": [
+    0.012,
+    0.11
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "law_large_numbers": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "capital": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "doubling": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "exchange": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "iteration": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "second_pair": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.113,
+   "per_dollar": 0.019,
+   "band": [
+    0.012,
+    0.11
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "diminishing_returns": {
+  "verdict": "out",
+  "metric": {
+   "value": 0.75,
+   "per_dollar": 0.125,
+   "band": [
+    0.012,
+    0.11
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "fizz": {
+  "verdict": "out",
+  "metric": {
+   "value": 0.808,
+   "per_dollar": 0.135,
+   "band": [
+    0.012,
+    0.11
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "residue_class": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "approximation": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "last_term": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.443,
+   "per_dollar": 0.074,
+   "band": [
+    0.012,
+    0.11
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "prime_echo": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.172,
+   "per_dollar": 0.029,
+   "band": [
+    0.012,
+    0.11
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "breadth": {
+  "verdict": "out",
+  "metric": {
+   "value": -0.222,
+   "per_dollar": -0.037,
+   "band": [
+    0.012,
+    0.11
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "proof_certificate": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0.002
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "smear": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0.016
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "retrospect": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "rough_product": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.27,
+   "per_dollar": 0.039,
+   "band": [
+    0.012,
+    0.11
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "plus_stone": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.274,
+   "per_dollar": 0.039,
+   "band": [
+    0.012,
+    0.11
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "minus_arrow": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.572,
+   "per_dollar": 0.082,
+   "band": [
+    0.012,
+    0.11
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "obelus": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.403,
+   "per_dollar": 0.058,
+   "band": [
+    0.012,
+    0.11
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "shard_count": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.111,
+   "per_dollar": 0.019,
+   "band": [
+    0.012,
+    0.11
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "duplicate_mod": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "polynomial": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.265,
+   "per_dollar": 0.044,
+   "band": [
+    0.012,
+    0.11
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "draft_paper": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "loaded_die": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "target_digit": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.228,
+   "per_dollar": 0.038,
+   "band": [
+    0.012,
+    0.11
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "mixed_pair": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.453,
+   "per_dollar": 0.076,
+   "band": [
+    0.012,
+    0.11
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "exploit": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "survey": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "toolsmith": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "stargazer": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "bootstrap": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.257,
+   "per_dollar": 0.037,
+   "band": [
+    0.012,
+    0.11
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "absorb_coating": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0.013
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "replicator": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "poverty_line": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "nine_held": {
+  "verdict": "out",
+  "metric": {
+   "value": 0.272,
+   "per_dollar": 0.034,
+   "band": [
+    0.035,
+    0.311
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "variance": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.335,
+   "per_dollar": 0.042,
+   "band": [
+    0.035,
+    0.311
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "collection": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "ancient_operator": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.584,
+   "per_dollar": 0.073,
+   "band": [
+    0.035,
+    0.311
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "liquidity": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "composition": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "smallest_prime": {
+  "verdict": "out",
+  "metric": {
+   "value": 0.109,
+   "per_dollar": 0.014,
+   "band": [
+    0.035,
+    0.311
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "seventh": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "duality": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.944,
+   "per_dollar": 0.118,
+   "band": [
+    0.035,
+    0.311
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "trinity": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.488,
+   "per_dollar": 0.061,
+   "band": [
+    0.035,
+    0.311
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "tetrad": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 1.802,
+   "per_dollar": 0.225,
+   "band": [
+    0.035,
+    0.311
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "order": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.37,
+   "per_dollar": 0.046,
+   "band": [
+    0.035,
+    0.311
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "uniformity": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.83,
+   "per_dollar": 0.104,
+   "band": [
+    0.035,
+    0.311
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "leverage": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 1.303,
+   "per_dollar": 0.186,
+   "band": [
+    0.035,
+    0.311
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "invariant": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "recursion": {
+  "verdict": "out",
+  "metric": {
+   "value": 0.212,
+   "per_dollar": 0.021,
+   "band": [
+    0.035,
+    0.311
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "qualification": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 2,
+   "per_dollar": 0.286,
+   "band": [
+    0.035,
+    0.311
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "contradiction": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "eratosthenes": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "gauss": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.514,
+   "per_dollar": 0.026,
+   "band": [
+    0.009,
+    0.077
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "euler": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "hilbert": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "cantor": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "calculator": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.153,
+   "per_dollar": 0.038,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "multiplier": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.362,
+   "per_dollar": 0.06,
+   "band": [
+    0.012,
+    0.11
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "repeater": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.161,
+   "per_dollar": 0.04,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "purist": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "mathematician": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.524,
+   "per_dollar": 0.131,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "prime_hunter": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.101,
+   "per_dollar": 0.017,
+   "band": [
+    0.012,
+    0.11
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "cross_product": {
+  "verdict": "out",
+  "metric": {
+   "value": 0.26,
+   "per_dollar": 0.033,
+   "band": [
+    0.035,
+    0.311
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "exact_change": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.18,
+   "per_dollar": 0.045,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "large_target": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.294,
+   "per_dollar": 0.074,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "small_target": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.355,
+   "per_dollar": 0.059,
+   "band": [
+    0.012,
+    0.11
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "palindromist": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.907,
+   "per_dollar": 0.113,
+   "band": [
+    0.035,
+    0.311
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "arithmetician": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.514,
+   "per_dollar": 0.129,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "geometer": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 1.349,
+   "per_dollar": 0.169,
+   "band": [
+    0.035,
+    0.311
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "parity_bit": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.267,
+   "per_dollar": 0.067,
+   "band": [
+    0.031,
+    0.282
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "factorial": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.166,
+   "per_dollar": 0.028,
+   "band": [
+    0.012,
+    0.11
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "completionist": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "floor_function": {
+  "verdict": "unmeasured",
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
+ },
+ "paradox": {
+  "verdict": "balanced",
+  "metric": {
+   "value": 1.335,
+   "per_dollar": 0.167,
+   "band": [
+    0.035,
+    0.311
+   ]
+  },
+  "method": "one Challenge"
+ },
+ "scatter": {
+  "verdict": "balanced",
+  "metric": {
+   "reach": 0.946,
+   "base": 5,
+   "inversions": []
+  },
+  "method": "reach over many grids"
+ },
+ "parity": {
+  "verdict": "balanced",
+  "metric": {
+   "reach": 0.852,
+   "base": 40,
+   "inversions": []
+  },
+  "method": "reach over many grids"
+ },
+ "sequence": {
+  "verdict": "balanced",
+  "metric": {
+   "reach": 0.787,
+   "base": 90,
+   "inversions": []
+  },
+  "method": "reach over many grids"
+ },
+ "prime_set": {
+  "verdict": "balanced",
+  "metric": {
+   "reach": 0.487,
+   "base": 160,
+   "inversions": []
+  },
+  "method": "reach over many grids"
+ },
+ "progression": {
+  "verdict": "balanced",
+  "metric": {
+   "reach": 0.503,
+   "base": 250,
+   "inversions": []
+  },
+  "method": "reach over many grids"
+ },
+ "geometric": {
+  "verdict": "balanced",
+  "metric": {
+   "reach": 0.243,
+   "base": 490,
+   "inversions": []
+  },
+  "method": "reach over many grids"
+ },
+ "simple": {
+  "verdict": "balanced",
+  "metric": {
+   "reach": 0.593,
+   "base": 20,
+   "inversions": []
+  },
+  "method": "reach over many grids"
+ },
+ "mixed": {
+  "verdict": "balanced",
+  "metric": {
+   "reach": 0.958,
+   "base": 15,
+   "inversions": []
+  },
+  "method": "reach over many grids"
+ },
+ "sum": {
+  "verdict": "balanced",
+  "metric": {
+   "reach": 0.478,
+   "base": 35,
+   "inversions": []
+  },
+  "method": "reach over many grids"
+ },
+ "product": {
+  "verdict": "balanced",
+  "metric": {
+   "reach": 0.371,
+   "base": 60,
+   "inversions": []
+  },
+  "method": "reach over many grids"
+ },
+ "difference": {
+  "verdict": "balanced",
+  "metric": {
+   "reach": 0.143,
+   "base": 65,
+   "inversions": []
+  },
+  "method": "reach over many grids"
+ },
+ "quotient": {
+  "verdict": "balanced",
+  "metric": {
+   "reach": 0.073,
+   "base": 85,
+   "inversions": []
+  },
+  "method": "reach over many grids"
+ },
+ "planet_scatter": {
+  "verdict": "balanced",
+  "metric": {
+   "hand": "scatter",
+   "level_gain": 20
+  },
+  "method": "hand balance + level gains"
+ },
+ "planet_parity": {
+  "verdict": "balanced",
+  "metric": {
+   "hand": "parity",
+   "level_gain": 25
+  },
+  "method": "hand balance + level gains"
+ },
+ "planet_sequence": {
+  "verdict": "balanced",
+  "metric": {
+   "hand": "sequence",
+   "level_gain": 40
+  },
+  "method": "hand balance + level gains"
+ },
+ "planet_prime_set": {
+  "verdict": "balanced",
+  "metric": {
+   "hand": "prime_set",
+   "level_gain": 45
+  },
+  "method": "hand balance + level gains"
+ },
+ "planet_progression": {
+  "verdict": "balanced",
+  "metric": {
+   "hand": "progression",
+   "level_gain": 60
+  },
+  "method": "hand balance + level gains"
+ },
+ "planet_geometric": {
+  "verdict": "balanced",
+  "metric": {
+   "hand": "geometric",
+   "level_gain": 65
+  },
+  "method": "hand balance + level gains"
+ },
+ "moon_simple": {
+  "verdict": "balanced",
+  "metric": {
+   "hand": "simple",
+   "level_gain": 20
+  },
+  "method": "hand balance + level gains"
+ },
+ "moon_mixed": {
+  "verdict": "balanced",
+  "metric": {
+   "hand": "mixed",
+   "level_gain": 20
+  },
+  "method": "hand balance + level gains"
+ },
+ "moon_sum": {
+  "verdict": "balanced",
+  "metric": {
+   "hand": "sum",
+   "level_gain": 25
+  },
+  "method": "hand balance + level gains"
+ },
+ "moon_product": {
+  "verdict": "balanced",
+  "metric": {
+   "hand": "product",
+   "level_gain": 40
+  },
+  "method": "hand balance + level gains"
+ },
+ "moon_difference": {
+  "verdict": "balanced",
+  "metric": {
+   "hand": "difference",
+   "level_gain": 40
+  },
+  "method": "hand balance + level gains"
+ },
+ "moon_quotient": {
+  "verdict": "balanced",
+  "metric": {
+   "hand": "quotient",
+   "level_gain": 55
+  },
+  "method": "hand balance + level gains"
+ },
+ "pigeonhole": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "pigeonhole_2": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "discount": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "halving": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "refinement": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "fine_structure": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "recursion_base": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "recursive_step": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "extra_memory": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "anomaly_detector": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "parallax": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "celestial_mechanics": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "induction_step": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "strong_induction": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "scrap_paper": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "recycling": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "tool_supply": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "tool_monopoly": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "star_catalog": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "sky_survey": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "interest_bound": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "unbounded_growth": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "empty_set": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "power_set": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "tile_market": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "coated_market": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "regression": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "deep_regression": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "counterproof": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "reformulation": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "working_memory": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "extended_memory": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "brackets": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "nested_brackets": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "estimation": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "error_bound": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "uncommon_l": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "rare_l": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "inverse_l": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "etched_l": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "prismatic_l": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "fractal_l": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "investment_l": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "theorem_l": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "boss_l": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "tile_l": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "toolkit_l": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "orbit_l": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "modifier_l": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "handy_l": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "garbage_l": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "anomaly_l": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "coupon_l": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "double_l": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "juggle_l": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "d6_l": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "topup_l": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "speed_l": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "orbital_l": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "economy_l": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "recall": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "probability": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "star_chart": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "charge": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "toolbox": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "weight": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "variable": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "iron": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "crystal": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "doubling_time": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "coin_flip": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "increment_tool": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "erase": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "copy": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "liquidate": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "gild": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "nullify": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "double": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "halve": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "complement": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "decrement": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "construct": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "retarget": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "swap_targets": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "lift": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "parenthesis": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "rounding": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "prime_spawn": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "unity": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "composites": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "gold_mark": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "finish": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "ruin": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "mirror_field": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "monad": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "negation": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "annihilate": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "clone": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "echo_mark": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "fractalize": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "orbit_mark": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "insight_mark": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "duplicate": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "genius": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "singularity": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "divide_by_zero": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "weighted": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "charged": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "variable_c": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "crystal_c": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "iron_c": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "zero": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "gilded": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "probable": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "etched": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "prismatic": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "fractal": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "inverse": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "gold_m": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "echo_m": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "orbit_m": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "insight_m": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "constant_s": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "sticker: judged with Rigor, not measured alone"
+ },
+ "transient_s": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "sticker: judged with Rigor, not measured alone"
+ },
+ "leased_s": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "sticker: judged with Rigor, not measured alone"
+ },
+ "draft": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "proof": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "efficiency": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "abstract": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "toolkit": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "orbital": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "anomalous": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "composite": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "binary": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "merchant": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "wide": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "stereo": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "equilibrium": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "random": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "addition": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "multiplication": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "chaos": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "repetition": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "eraser": {
+  "verdict": "balanced",
+  "metric": {
+   "effective": 1.09,
+   "tier": 1,
+   "rating": 1
+  },
+  "method": "Boss on vs off, same grid"
+ },
+ "tax": {
+  "verdict": "balanced",
+  "metric": {
+   "effective": 1.32,
+   "tier": 2,
+   "rating": 2
+  },
+  "method": "Boss on vs off, same grid"
+ },
+ "fog": {
+  "verdict": "unmeasured",
+  "metric": {
+   "effective": 1
+  },
+  "method": "no measurable effect for the bot (information, planning or Rewrites)"
+ },
+ "bound": {
+  "verdict": "balanced",
+  "metric": {
+   "effective": 2,
+   "tier": 3,
+   "rating": 3
+  },
+  "method": "Boss on vs off, same grid"
+ },
+ "veil": {
+  "verdict": "balanced",
+  "metric": {
+   "effective": 1.02,
+   "tier": 1,
+   "rating": 1
+  },
+  "method": "Boss on vs off, same grid"
+ },
+ "reducer": {
+  "verdict": "balanced",
+  "metric": {
+   "effective": 1.07,
+   "tier": 1,
+   "rating": 1
+  },
+  "method": "Boss on vs off, same grid"
+ },
+ "integer": {
+  "verdict": "unmeasured",
+  "metric": {
+   "effective": 1.01
+  },
+  "method": "no measurable effect for the bot (information, planning or Rewrites)"
+ },
+ "murk": {
+  "verdict": "balanced",
+  "metric": {
+   "effective": 1.06,
+   "tier": 1,
+   "rating": 1
+  },
+  "method": "Boss on vs off, same grid"
+ },
+ "long_line": {
+  "verdict": "balanced",
+  "metric": {
+   "effective": 1.02,
+   "tier": 1,
+   "rating": 1
+  },
+  "method": "Boss on vs off, same grid"
+ },
+ "absolute": {
+  "verdict": "unmeasured",
+  "metric": {
+   "effective": 1
+  },
+  "method": "no measurable effect for the bot (information, planning or Rewrites)"
+ },
+ "drought": {
+  "verdict": "unmeasured",
+  "metric": {
+   "effective": 1
+  },
+  "method": "no measurable effect for the bot (information, planning or Rewrites)"
+ },
+ "prohibition": {
+  "verdict": "balanced",
+  "metric": {
+   "effective": 1.07,
+   "tier": 1,
+   "rating": 1
+  },
+  "method": "Boss on vs off, same grid"
+ },
+ "shackle": {
+  "verdict": "unmeasured",
+  "metric": {
+   "effective": 1
+  },
+  "method": "no measurable effect for the bot (information, planning or Rewrites)"
+ },
+ "injective": {
+  "verdict": "balanced",
+  "metric": {
+   "effective": 1.12,
+   "tier": 1,
+   "rating": 1
+  },
+  "method": "Boss on vs off, same grid"
+ },
+ "constant": {
+  "verdict": "balanced",
+  "metric": {
+   "effective": 1.31,
+   "tier": 2,
+   "rating": 2
+  },
+  "method": "Boss on vs off, same grid"
+ },
+ "sieve_boss": {
+  "verdict": "balanced",
+  "metric": {
+   "effective": 1.02,
+   "tier": 1,
+   "rating": 1
+  },
+  "method": "Boss on vs off, same grid"
+ },
+ "recurrence_boss": {
+  "verdict": "unmeasured",
+  "metric": {
+   "effective": 1
+  },
+  "method": "no measurable effect for the bot (information, planning or Rewrites)"
+ },
+ "memory": {
+  "verdict": "balanced",
+  "metric": {
+   "effective": 1.03,
+   "tier": 1,
+   "rating": 1
+  },
+  "method": "Boss on vs off, same grid"
+ },
+ "singular": {
+  "verdict": "balanced",
+  "metric": {
+   "effective": 1.61,
+   "tier": 3,
+   "rating": 3
+  },
+  "method": "Boss on vs off, same grid"
+ },
+ "abstainer": {
+  "verdict": "unmeasured",
+  "metric": {
+   "effective": 1
+  },
+  "method": "no measurable effect for the bot (information, planning or Rewrites)"
+ },
+ "toll": {
+  "verdict": "balanced",
+  "metric": {
+   "effective": 1.24,
+   "tier": 2,
+   "rating": 2
+  },
+  "method": "Boss on vs off, same grid"
+ },
+ "halving_boss": {
+  "verdict": "balanced",
+  "metric": {
+   "effective": 2.18,
+   "tier": 3,
+   "rating": 3
+  },
+  "method": "Boss on vs off, same grid"
+ },
+ "mask": {
+  "verdict": "unmeasured",
+  "metric": {
+   "effective": 1
+  },
+  "method": "no measurable effect for the bot (information, planning or Rewrites)"
+ },
+ "permutation": {
+  "verdict": "unmeasured",
+  "metric": {
+   "effective": 1
+  },
+  "method": "no measurable effect for the bot (information, planning or Rewrites)"
+ },
+ "sacrifice": {
+  "verdict": "balanced",
+  "metric": {
+   "effective": 1.25,
+   "tier": 2,
+   "rating": 2
+  },
+  "method": "Boss on vs off, same grid"
+ },
+ "infinity": {
+  "verdict": "balanced",
+  "metric": {
+   "effective": 3,
+   "tier": 5,
+   "rating": 5
+  },
+  "method": "Boss on vs off, same grid"
+ },
+ "null_function": {
+  "verdict": "balanced",
+  "metric": {
+   "effective": 1.18,
+   "tier": 1,
+   "rating": 1
+  },
+  "method": "Boss on vs off, same grid"
+ },
+ "fixed_point": {
+  "verdict": "balanced",
+  "metric": {
+   "effective": 1.38,
+   "tier": 2,
+   "rating": 2
+  },
+  "method": "Boss on vs off, same grid"
+ },
+ "divider": {
+  "verdict": "balanced",
+  "metric": {
+   "effective": 1.09,
+   "tier": 1,
+   "rating": 1
+  },
+  "method": "Boss on vs off, same grid"
+ },
+ "purist_boss": {
+  "verdict": "unmeasured",
+  "metric": {
+   "effective": 1
+  },
+  "method": "no measurable effect for the bot (information, planning or Rewrites)"
+ },
+ "repeater_boss": {
+  "verdict": "unmeasured",
+  "metric": {
+   "effective": 1
+  },
+  "method": "no measurable effect for the bot (information, planning or Rewrites)"
+ },
+ "inverter": {
+  "verdict": "balanced",
+  "metric": {
+   "effective": 1.03,
+   "tier": 1,
+   "rating": 1
+  },
+  "method": "Boss on vs off, same grid"
+ },
+ "prime_master": {
+  "verdict": "unmeasured",
+  "metric": {
+   "effective": 1
+  },
+  "method": "no measurable effect for the bot (information, planning or Rewrites)"
+ },
+ "examiner": {
+  "verdict": "balanced",
+  "metric": {
+   "effective": 1.1,
+   "tier": 1,
+   "rating": 1
+  },
+  "method": "Boss on vs off, same grid"
+ },
+ "obelus_boss": {
+  "verdict": "balanced",
+  "metric": {
+   "effective": 1.48,
+   "tier": 2,
+   "rating": 2
+  },
+  "method": "Boss on vs off, same grid"
+ },
+ "ordinal": {
+  "verdict": "balanced",
+  "metric": {
+   "effective": 1.12,
+   "tier": 1,
+   "rating": 1
+  },
+  "method": "Boss on vs off, same grid"
+ },
+ "r1": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "r2": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "r3": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "r4": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "r5": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "r6": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "r7": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "r8": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured"
+ },
+ "s_loop": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question"
+ },
+ "s_score": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question"
+ },
+ "s_handeval": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question"
+ },
+ "s_blinds": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured on its own"
+ },
+ "s_scaling": {
+  "verdict": "balanced",
+  "metric": {
+   "requirements": [
+    300,
+    800,
+    1800,
+    3500,
+    6000,
+    9000,
+    12500,
+    17000
+   ],
+   "runs": 16,
+   "wins": 4,
+   "median_ante": 7,
+   "note": "losses spread over Antes 4-8; the old curve [600, 3000, 7000, 12000, 18000, 25000, 34000, 45000] gave 1 win and a median Ante of 3"
+  },
+  "method": "smart bot, 16 runs per curve"
+ },
+ "s_economy": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured on its own"
+ },
+ "s_shop": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured on its own"
+ },
+ "s_rng": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question"
+ },
+ "s_rarity": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured on its own"
+ },
+ "s_sell": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question"
+ },
+ "s_unlock": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question"
+ },
+ "s_stats": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question"
+ },
+ "s_save": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question"
+ },
+ "s_endless": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured on its own"
+ },
+ "s_grid": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question"
+ },
+ "s_ops": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question"
+ },
+ "s_suits": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question"
+ },
+ "s_faces": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question"
+ },
+ "s_hidden_cards": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question"
+ },
+ "s_art": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question"
+ },
+ "s_platform": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question"
+ },
+ "a_first": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question (attainability is tested)"
+ },
+ "a_ante4": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question (attainability is tested)"
+ },
+ "a_ante8": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question (attainability is tested)"
+ },
+ "a_ante12": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question (attainability is tested)"
+ },
+ "a_spectrum": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question (attainability is tested)"
+ },
+ "a_quint": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question (attainability is tested)"
+ },
+ "a_geometric": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question (attainability is tested)"
+ },
+ "a_grid": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question (attainability is tested)"
+ },
+ "a_10k": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question (attainability is tested)"
+ },
+ "a_1m": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question (attainability is tested)"
+ },
+ "a_1b": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question (attainability is tested)"
+ },
+ "a_rich": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question (attainability is tested)"
+ },
+ "a_debt": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question (attainability is tested)"
+ },
+ "a_legend": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question (attainability is tested)"
+ },
+ "a_all_mods": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question (attainability is tested)"
+ },
+ "a_all_theorems": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question (attainability is tested)"
+ },
+ "a_all_decks": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question (attainability is tested)"
+ },
+ "a_rigor8": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question (attainability is tested)"
+ },
+ "a_no_discard": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question (attainability is tested)"
+ },
+ "a_pure_sum": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question (attainability is tested)"
+ },
+ "a_challenges": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question (attainability is tested)"
+ },
+ "a_lemma5": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question (attainability is tested)"
+ },
+ "a_level10": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question (attainability is tested)"
+ },
+ "a_planets": {
+  "verdict": "n/a",
+  "metric": null,
+  "method": "not a balance question (attainability is tested)"
+ },
+ "toolkit_p": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured on its own"
+ },
+ "orbit_p": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured on its own"
+ },
+ "anomaly_p": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured on its own"
+ },
+ "tile_p": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured on its own"
+ },
+ "modifier_p": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "not measured on its own"
+ },
+ "c_omelette": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "Trials are fixed hard runs; not measured against a band"
+ },
+ "c_city": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "Trials are fixed hard runs; not measured against a band"
+ },
+ "c_rich": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "Trials are fixed hard runs; not measured against a band"
+ },
+ "c_knife": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "Trials are fixed hard runs; not measured against a band"
+ },
+ "c_xray": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "Trials are fixed hard runs; not measured against a band"
+ },
+ "c_mad": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "Trials are fixed hard runs; not measured against a band"
+ },
+ "c_lux": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "Trials are fixed hard runs; not measured against a band"
+ },
+ "c_nonperish": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "Trials are fixed hard runs; not measured against a band"
+ },
+ "c_medusa": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "Trials are fixed hard runs; not measured against a band"
+ },
+ "c_double": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "Trials are fixed hard runs; not measured against a band"
+ },
+ "c_typecast": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "Trials are fixed hard runs; not measured against a band"
+ },
+ "c_inflation": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "Trials are fixed hard runs; not measured against a band"
+ },
+ "c_bram": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "Trials are fixed hard runs; not measured against a band"
+ },
+ "c_fragile": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "Trials are fixed hard runs; not measured against a band"
+ },
+ "c_monolith": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "Trials are fixed hard runs; not measured against a band"
+ },
+ "c_blast": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "Trials are fixed hard runs; not measured against a band"
+ },
+ "c_five": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "Trials are fixed hard runs; not measured against a band"
+ },
+ "c_needle": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "Trials are fixed hard runs; not measured against a band"
+ },
+ "c_cruelty": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "Trials are fixed hard runs; not measured against a band"
+ },
+ "c_jokerless": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "Trials are fixed hard runs; not measured against a band"
+ },
+ "c_sink": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "Trials are fixed hard runs; not measured against a band"
+ },
+ "c_kakuro": {
+  "verdict": "unmeasured",
+  "metric": null,
+  "method": "Trials are fixed hard runs; not measured against a band"
+ }
+}

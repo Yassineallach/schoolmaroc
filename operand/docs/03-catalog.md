@@ -355,42 +355,42 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 
 | # | Reference | Reference effect | OPERAND | Effect | Difficulty | Synergies | Status |
 |---|---|---|---|---|---|---|---|
-| 1 | The Hook | Discards 2 random cards per hand played | **The Eraser** | After each submitted line, 2 random unplayed lines get new targets. | 3 | — | tested ✓src |
+| 1 | The Hook | Discards 2 random cards per hand played | **The Eraser** | After each submitted line, 2 random unplayed lines get new targets, hidden until those lines are full. | 1 | — | tested ✓src |
 | 2 | The Ox | Playing the most played hand sets money to $0 | **The Tax** | Playing your most-played Pattern sets money to $0. | 2 | — | tested ✓src |
 | 3 | The House | First hand is drawn face down | **The Fog** | Targets stay hidden until a digit is written in their line. | 2 | — | tested ✓src |
 | 4 | The Wall | Extra large blind | **The Bound** | Requirement ×2 compared with other bosses. | 3 | — | tested ✓src |
-| 5 | The Wheel | 1 in 7 cards drawn face down | **The Veil** | 1 in 7 targets stay hidden until their line is full. | 2 | — | tested ✓src |
-| 6 | The Arm | Decrease level of played hand | **The Reducer** | Each Play lowers its Pattern by one level. | 3 | — | tested ✓src |
+| 5 | The Wheel | 1 in 7 cards drawn face down | **The Veil** | 1 in 7 targets stay hidden until their line is full. | 1 | — | tested ✓src |
+| 6 | The Arm | Decrease level of played hand | **The Reducer** | Each Play lowers its Pattern by one level. | 1 | — | tested ✓src |
 | 7 | The Club | All Clubs debuffed | **The Integer** | ÷ is forbidden. | 2 | — | tested ✓src |
-| 8 | The Fish | Cards drawn face down after each hand | **The Murk** | After each submitted line, the targets of the lines crossing it are hidden. | 2 | — | tested ✓src |
-| 9 | The Psychic | Must play 5 cards | **The Long Line** | Each submitted line needs at least 3 newly written digits (locked junctions do not count). | 3 | — | tested ✓src |
+| 8 | The Fish | Cards drawn face down after each hand | **The Murk** | After each submitted line, the targets of the lines crossing it are hidden. | 1 | — | tested ✓src |
+| 9 | The Psychic | Must play 5 cards | **The Long Line** | Each submitted line needs at least 3 newly written digits (locked junctions do not count). | 1 | — | tested ✓src |
 | 10 | The Goad | All Spades debuffed | **The Absolute** | − is forbidden. | 1 | — | tested ✓src |
 | 11 | The Water | Start with 0 discards | **The Drought** | No Rewrites this Challenge. | 2 | — | tested ✓src |
-| 12 | The Window | All Diamonds debuffed | **The Prohibition** | × is forbidden. | 3 | — | tested ✓src |
+| 12 | The Window | All Diamonds debuffed | **The Prohibition** | × is forbidden. | 1 | — | tested ✓src |
 | 13 | The Manacle | −1 hand size | **The Shackle** | One random allowed digit cannot be written this Challenge. | 2 | — | tested ✓src |
-| 14 | The Eye | No repeat hand types this round | **The Injective** | No Pattern may be played twice this round. | 3 | — | tested ✓src |
-| 15 | The Mouth | Only one hand type this round | **The Constant** | Only one Pattern may be played this round. | 3 | — | tested ✓src |
-| 16 | The Plant | All face cards debuffed | **The Sieve** | Prime cells score nothing. | 3 | — | tested ✓src |
+| 14 | The Eye | No repeat hand types this round | **The Injective** | No Pattern may be played twice this round. | 1 | — | tested ✓src |
+| 15 | The Mouth | Only one hand type this round | **The Constant** | Only one Pattern may be played this round. | 2 | — | tested ✓src |
+| 16 | The Plant | All face cards debuffed | **The Sieve** | Prime cells score nothing. | 1 | — | tested ✓src |
 | 17 | The Serpent | Always draw 3 after play/discard | **The Recurrence** | After each submitted line, every pending digit is erased. | 2 | — | tested ✓src |
-| 18 | The Pillar | Cards played this Ante are debuffed | **The Memory** | Tiles played earlier this Ante score nothing. | 3 | — | tested ✓src |
-| 19 | The Needle | Play only 1 hand | **The Singular** | Only 1 Play (requirement ×0.5). | 4 | — | tested ✓src |
+| 18 | The Pillar | Cards played this Ante are debuffed | **The Memory** | Tiles played earlier this Ante score nothing. | 1 | — | tested ✓src |
+| 19 | The Needle | Play only 1 hand | **The Singular** | Only 1 Play (requirement ×0.5). | 3 | — | tested ✓src |
 | 20 | The Head | All Hearts debuffed | **The Abstainer** | + is forbidden. | 3 | — | tested ✓src |
 | 21 | The Tooth | Lose $1 per card played | **The Toll** | Lose $1 per digit written into a submitted line. | 2 | — | tested ✓src |
 | 22 | The Flint | Base Chips and Mult halved | **The Halving** | Base Chips and Mult of every line are halved. | 3 | — | tested ✓src |
 | 23 | The Mark | Face cards drawn face down | **The Mask** | Locked prime digits are hidden as "?". | 2 | — | tested ✓src |
 | 24 | Amber Acorn | Flips and shuffles Jokers | **The Permutation** | Relics are hidden and shuffled. | 4 | — | tested ✓src |
-| 25 | Verdant Leaf | All cards debuffed until 1 Joker sold | **The Sacrifice** | Tiles score nothing until you sell a Relic. | 4 | — | tested ✓src |
+| 25 | Verdant Leaf | All cards debuffed until 1 Joker sold | **The Sacrifice** | Tiles score nothing until you sell a Relic. | 2 | — | tested ✓src |
 | 26 | Violet Vessel | Very large blind | **The Infinity** | Requirement ×3 compared with other bosses. | 5 | — | tested ✓src |
-| 27 | Crimson Heart | One random Joker disabled each hand | **The Null Function** | One random Relic is disabled for each Play. | 4 | — | tested ✓src |
-| 28 | Cerulean Bell | Forces 1 card to always be selected | **The Fixed Point** | One cell is pinned: every Play must place it. | 4 | — | tested ✓src |
-| 29 | *original* | — | **The Divider** | Quotient lines ×2; lines using + score ×0.5. | 3 | — | tested |
+| 27 | Crimson Heart | One random Joker disabled each hand | **The Null Function** | One random Relic is disabled for each Play. | 1 | — | tested ✓src |
+| 28 | Cerulean Bell | Forces 1 card to always be selected | **The Fixed Point** | One cell is pinned: every Play must place it. | 2 | — | tested ✓src |
+| 29 | *original* | — | **The Divider** | Quotient lines ×2; lines using + score ×0.5. | 1 | — | tested |
 | 30 | *original* | — | **The Purist** | Every line must make a Pattern (no Scatter). | 3 | — | tested |
 | 31 | *original* | — | **The Repeater** | A line with the same Pattern as the line before it scores ×0.5 Mult. | 2 | — | tested |
-| 32 | *original* | — | **The Inverter** | Form bonuses swap: Sum↔Quotient, Product↔Difference. | 3 | — | tested |
+| 32 | *original* | — | **The Inverter** | Each pure Form scores as the next more common one: All Divide as All Minus, All Minus as All Times, All Times as All Plus, All Plus as Mixed. | 1 | — | tested |
 | 33 | *original* | — | **The Prime Master** | Every line must contain at least one prime. | 2 | — | tested |
-| 34 | *original* | — | **The Examiner** | Every line must use at least two operator types. | 3 | — | tested |
-| 35 | *original* | — | **The Obelus** | Every line must use ÷ at least once. | 4 | — | tested |
-| 36 | *original* | — | **The Ordinal** | Digits in a line must increase in reading order. | 4 | — | tested |
+| 34 | *original* | — | **The Examiner** | Every line must use at least two operator types. | 1 | — | tested |
+| 35 | *original* | — | **The Obelus** | Every line must use ÷ at least once. | 2 | — | tested |
+| 36 | *original* | — | **The Ordinal** | Digits in a line must increase in reading order. | 1 | — | tested |
 
 ## Lemmas (Tags)
 

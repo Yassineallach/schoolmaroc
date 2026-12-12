@@ -1,5 +1,6 @@
 extends "res://core/effect.gd"
-## The Inverter: Form bonuses swap: All Plus with All Divide, All Times with All Minus.
+## The Inverter: every pure Form scores as the next more common one: All Divide as All Minus,
+## All Minus as All Times, All Times as All Plus, All Plus as Mixed.
 
 func swap_form(form: String) -> String:
-	return {"sum": "quotient", "quotient": "sum", "product": "difference", "difference": "product"}.get(form, form)
+	return {"quotient": "difference", "difference": "product", "product": "sum", "sum": "mixed"}.get(form, form)

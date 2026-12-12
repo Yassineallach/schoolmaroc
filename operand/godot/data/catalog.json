@@ -2023,8 +2023,8 @@
   {
    "id": "eraser",
    "name": "The Eraser",
-   "effect": "After each submitted line, 2 random unplayed lines get new targets.",
-   "difficulty": 3,
+   "effect": "After each submitted line, 2 random unplayed lines get new targets, hidden until those lines are full.",
+   "difficulty": 1,
    "mult": 2,
    "min_ante": 1,
    "showdown": false
@@ -2060,7 +2060,7 @@
    "id": "veil",
    "name": "The Veil",
    "effect": "1 in 7 targets stay hidden until their line is full.",
-   "difficulty": 2,
+   "difficulty": 1,
    "mult": 2,
    "min_ante": 2,
    "showdown": false
@@ -2069,7 +2069,7 @@
    "id": "reducer",
    "name": "The Reducer",
    "effect": "Each Play lowers its Pattern by one level.",
-   "difficulty": 3,
+   "difficulty": 1,
    "mult": 2,
    "min_ante": 2,
    "showdown": false
@@ -2087,7 +2087,7 @@
    "id": "murk",
    "name": "The Murk",
    "effect": "After each submitted line, the targets of the lines crossing it are hidden.",
-   "difficulty": 2,
+   "difficulty": 1,
    "mult": 2,
    "min_ante": 2,
    "showdown": false
@@ -2096,7 +2096,7 @@
    "id": "long_line",
    "name": "The Long Line",
    "effect": "Each submitted line needs at least 3 newly written digits (locked junctions do not count).",
-   "difficulty": 3,
+   "difficulty": 1,
    "mult": 2,
    "min_ante": 1,
    "showdown": false
@@ -2123,7 +2123,7 @@
    "id": "prohibition",
    "name": "The Prohibition",
    "effect": "× is forbidden.",
-   "difficulty": 3,
+   "difficulty": 1,
    "mult": 2,
    "min_ante": 1,
    "showdown": false
@@ -2141,7 +2141,7 @@
    "id": "injective",
    "name": "The Injective",
    "effect": "No Pattern may be played twice this round.",
-   "difficulty": 3,
+   "difficulty": 1,
    "mult": 2,
    "min_ante": 3,
    "showdown": false
@@ -2150,7 +2150,7 @@
    "id": "constant",
    "name": "The Constant",
    "effect": "Only one Pattern may be played this round.",
-   "difficulty": 3,
+   "difficulty": 2,
    "mult": 2,
    "min_ante": 2,
    "showdown": false
@@ -2159,7 +2159,7 @@
    "id": "sieve_boss",
    "name": "The Sieve",
    "effect": "Prime cells score nothing.",
-   "difficulty": 3,
+   "difficulty": 1,
    "mult": 2,
    "min_ante": 4,
    "showdown": false
@@ -2177,7 +2177,7 @@
    "id": "memory",
    "name": "The Memory",
    "effect": "Tiles played earlier this Ante score nothing.",
-   "difficulty": 3,
+   "difficulty": 1,
    "mult": 2,
    "min_ante": 1,
    "showdown": false
@@ -2186,7 +2186,7 @@
    "id": "singular",
    "name": "The Singular",
    "effect": "Only 1 Play (requirement ×0.5).",
-   "difficulty": 4,
+   "difficulty": 3,
    "mult": 1,
    "min_ante": 2,
    "showdown": false
@@ -2240,7 +2240,7 @@
    "id": "sacrifice",
    "name": "The Sacrifice",
    "effect": "Tiles score nothing until you sell a Relic.",
-   "difficulty": 4,
+   "difficulty": 2,
    "mult": 2,
    "min_ante": 10,
    "showdown": true
@@ -2258,7 +2258,7 @@
    "id": "null_function",
    "name": "The Null Function",
    "effect": "One random Relic is disabled for each Play.",
-   "difficulty": 4,
+   "difficulty": 1,
    "mult": 2,
    "min_ante": 10,
    "showdown": true
@@ -2267,7 +2267,7 @@
    "id": "fixed_point",
    "name": "The Fixed Point",
    "effect": "One cell is pinned: every Play must place it.",
-   "difficulty": 4,
+   "difficulty": 2,
    "mult": 2,
    "min_ante": 10,
    "showdown": true
@@ -2276,7 +2276,7 @@
    "id": "divider",
    "name": "The Divider",
    "effect": "Quotient lines ×2; lines using + score ×0.5.",
-   "difficulty": 3,
+   "difficulty": 1,
    "mult": 2,
    "min_ante": 2,
    "showdown": false
@@ -2302,8 +2302,8 @@
   {
    "id": "inverter",
    "name": "The Inverter",
-   "effect": "Form bonuses swap: Sum↔Quotient, Product↔Difference.",
-   "difficulty": 3,
+   "effect": "Each pure Form scores as the next more common one: All Divide as All Minus, All Minus as All Times, All Times as All Plus, All Plus as Mixed.",
+   "difficulty": 1,
    "mult": 2,
    "min_ante": 2,
    "showdown": false
@@ -2321,7 +2321,7 @@
    "id": "examiner",
    "name": "The Examiner",
    "effect": "Every line must use at least two operator types.",
-   "difficulty": 3,
+   "difficulty": 1,
    "mult": 2,
    "min_ante": 2,
    "showdown": false
@@ -2330,7 +2330,7 @@
    "id": "obelus_boss",
    "name": "The Obelus",
    "effect": "Every line must use ÷ at least once.",
-   "difficulty": 4,
+   "difficulty": 2,
    "mult": 2,
    "min_ante": 2,
    "showdown": false
@@ -2339,7 +2339,7 @@
    "id": "ordinal",
    "name": "The Ordinal",
    "effect": "Digits in a line must increase in reading order.",
-   "difficulty": 4,
+   "difficulty": 1,
    "mult": 2,
    "min_ante": 2,
    "showdown": false

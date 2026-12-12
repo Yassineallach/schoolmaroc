@@ -1061,6 +1061,12 @@ func _boss_after_play(e: Dictionary, pattern: String, out: Dictionary) -> void:
 		rewritten.append(li)
 	if not rewritten.is_empty():
 		out["rewritten"] = rewritten
+		if e.get("hide_rewritten", false):
+			var hid2: Array = boss_state.get("hidden", [])
+			for li in rewritten:
+				if not hid2.has(li):
+					hid2.append(li)           # The Eraser: new targets stay hidden
+			boss_state["hidden"] = hid2
 	if e.get("level_down", false):
 		var k := "pattern:" + pattern
 		if levels.get(k, 1) > 1:

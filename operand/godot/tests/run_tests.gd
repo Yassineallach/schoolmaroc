@@ -2773,8 +2773,11 @@ func test_bosses_2(catalog: Dictionary) -> void:
 	eq(sx._run_ctx(0)["sacrificed"], true, "boss sacrifice: selling a Relic in the Challenge lifts it")
 	# Inverter
 	var inv: Dictionary = sc.score_line({"tiles": [1, 2, 3], "ops": ["+", "+"]}, {}, [], boss(catalog, "inverter"))
-	var quot: Dictionary = sc.score_line({"tiles": [8, 2, 2], "ops": ["/", "/"]})
-	eq([inv["base"]["form_chips"], inv["base"]["form_mult"]], [quot["base"]["form_chips"], quot["base"]["form_mult"]], "boss inverter: All Plus gets All Divide's Form bonus")
+	var mixd: Dictionary = sc.score_line({"tiles": [1, 2, 3], "ops": ["+", "*"]})
+	eq([inv["form"], inv["base"]["form_chips"], inv["base"]["form_mult"]], ["sum", mixd["base"]["form_chips"], mixd["base"]["form_mult"]], "boss inverter: All Plus scores Mixed's Form bonus")
+	var inv2: Dictionary = sc.score_line({"tiles": [8, 4, 2], "ops": ["/", "/"]}, {}, [], boss(catalog, "inverter"))
+	var minus: Dictionary = sc.score_line({"tiles": [9, 4, 2], "ops": ["-", "-"]})
+	eq(inv2["base"]["form_chips"], minus["base"]["form_chips"], "boss inverter: All Divide scores as All Minus")
 	# Tax
 	var tx = at_boss.call("tax")
 	tx.money = 40
@@ -3441,7 +3444,7 @@ func test_bosses_and_bags(catalog: Dictionary) -> void:
 	eq([s.score_line({"tiles": [2, 3], "ops": ["+"]}, {}, [], rep, null, {"entered": 2, "round_patterns": ["scatter"]})["mult"],
 		s.score_line({"tiles": [2, 3], "ops": ["+"]}, {}, [], rep, null, {"entered": 2, "round_patterns": ["parity"]})["mult"]], [1.0, 2], "repeater_boss halves a repeated Pattern")
 	eq(boss(catalog, "toll").on_play(ctx.call([1, 2, 3], ["+", "+"]))["dollars"], -3, "toll $1 per written digit")
-	eq(boss(catalog, "eraser").on_play({})["rewrite_random"], 2, "eraser")
+	eq([boss(catalog, "eraser").on_play({})["rewrite_random"], boss(catalog, "eraser").on_play({})["hide_rewritten"]], [2, true], "eraser")
 	eq(boss(catalog, "reducer").on_play({})["level_down"], true, "reducer")
 	for id in ["long_line", "purist_boss", "prime_master", "examiner", "obelus_boss", "ordinal", "injective", "constant",
 			"halving_boss", "divider", "repeater_boss", "toll", "eraser", "reducer"]:
@@ -3456,8 +3459,9 @@ func test_bosses_and_bags(catalog: Dictionary) -> void:
 	eq([r.levels["pattern:scatter"], out.get("level_down")], [2, "scatter"], "reducer lowers the played Pattern")
 	var targets: Array = r.grid.lines.map(func(l): return l["target"])
 	out = {}
-	r._boss_after_play({"rewrite_random": 2, "dollars": -2}, "pair", out)
+	r._boss_after_play({"rewrite_random": 2, "hide_rewritten": true, "dollars": -2}, "pair", out)
 	eq([out.get("rewritten", []).size(), r.money], [2, 2], "eraser rewrites 2 lines, toll costs money")
+	eq(out["rewritten"].all(func(li): return r.boss_state.get("hidden", []).has(li)), true, "eraser hides the new targets")
 	# Shackle inside a real round: one digit removed, the grid built without it
 	var sh = Run.new_run(catalog, "SHACKLE")
 	sh.boss_id = "shackle"; sh.boss = boss(catalog, "shackle"); sh.blind = 2

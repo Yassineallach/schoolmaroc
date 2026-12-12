@@ -1,0 +1,294 @@
+{
+ "absorption": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "abstention": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "accrual": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "alloy": {
+  "dollars": 0.0,
+  "lift": 1.2
+ },
+ "appreciation": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "approximation": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "astrolabe": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "base_case": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "cantor": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "capacity": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "chalkboard": {
+  "dollars": 0.0,
+  "lift": 1.259
+ },
+ "collection": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "completionist": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "composite_streak": {
+  "dollars": 0.0,
+  "lift": 1.003
+ },
+ "composition": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "conjecture": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "contradiction": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "counterexample": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "deficit": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "doubling": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "draft_paper": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "duplicate_mod": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "echo": {
+  "dollars": 0.0,
+  "lift": 1.037
+ },
+ "eight_held": {
+  "dollars": 0.0,
+  "lift": 1.199
+ },
+ "entropy": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "eratosthenes": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "euler": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "exact_change": {
+  "dollars": 0.75,
+  "lift": 1.0
+ },
+ "exchange": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "exploit": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "floor_function": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "gilding": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "gilt_edge": {
+  "dollars": 1.25,
+  "lift": 1.0
+ },
+ "held_primes": {
+  "dollars": 8.0,
+  "lift": 1.0
+ },
+ "hilbert": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "invariant": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "iteration": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "law_large_numbers": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "limit": {
+  "dollars": -0.75,
+  "lift": 1.81
+ },
+ "liquidity": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "loaded_die": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "minimum": {
+  "dollars": 0.0,
+  "lift": 1.161
+ },
+ "modulo_six": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "negative_balance": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "nine_held": {
+  "dollars": 0.0,
+  "lift": 1.153
+ },
+ "octave": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "perfect_number": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "perfect_square": {
+  "dollars": 0.0,
+  "lift": 1.011
+ },
+ "poverty_line": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "practitioner": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "proof_certificate": {
+  "dollars": 0.0,
+  "lift": 1.002
+ },
+ "pseudoprime": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "qualification": {
+  "dollars": 0.0,
+  "lift": 3.0
+ },
+ "rebate": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "recursion": {
+  "dollars": 0.0,
+  "lift": 1.212
+ },
+ "replication": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "replicator": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "residue_class": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "retrospect": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "scratchpad": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "seventh": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "shard_count": {
+  "dollars": 0.0,
+  "lift": 1.111
+ },
+ "shrinking_bound": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "sieve": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "smear": {
+  "dollars": 0.0,
+  "lift": 1.016
+ },
+ "spectrum_reading": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "stargazer": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "step_skip": {
+  "dollars": -0.75,
+  "lift": 1.041
+ },
+ "survey": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "tolerance_mod": {
+  "dollars": 0.75,
+  "lift": 1.084
+ },
+ "toolsmith": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "valuation": {
+  "dollars": 0.0,
+  "lift": 1.158
+ },
+ "zero_sum": {
+  "dollars": 0.0,
+  "lift": 1.193
+ }
+}

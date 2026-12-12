@@ -1,0 +1,4 @@
+{
+ "adopted": {"requirements": [300, 800, 1800, 3500, 6000, 9000, 12500, 17000], "runs": 16, "wins": 4, "median_ante": 7,
+  "note": "losses spread over Antes 4-8; the old curve [600, 3000, 7000, 12000, 18000, 25000, 34000, 45000] gave 1 win and a median Ante of 3"}
+}
