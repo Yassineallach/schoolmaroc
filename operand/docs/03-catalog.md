@@ -238,27 +238,27 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 3 | Clearance Sale | Everything 25% off | **Discount Rule** | All shop items 25% off. | — | — | tested ✓src ⚖ |
 | 4 | Liquidation | Everything 50% off | **Halving Lemma** | All shop items 50% off. | Discount Rule | — | tested ✓src ⚖ |
 | 5 | Hone | Editions appear 2× more often | **Refinement** | Finishes appear 2× more often. | — | — | tested ✓src ⚖ |
-| 6 | Glow Up | Editions appear 4× more often | **Fine Structure** | Finishes appear 4× more often. | Refinement | — | tested ✓src |
-| 7 | Reroll Surplus | Rerolls cost $2 less | **Base Case Reroll** | Rerolls cost $2 less. | — | — | tested ✓src |
-| 8 | Reroll Glut | Rerolls cost $2 less again | **Inductive Reroll** | Rerolls cost a further $2 less. | Base Case Reroll | — | tested ✓src |
-| 9 | Crystal Ball | +1 consumable slot | **Extra Memory** | +1 consumable slot. | — | — | tested ✓src ⚖ |
-| 10 | Omen Globe | Spectral cards may appear in Arcana packs | **Anomaly Detector** | Anomalies can appear in Toolkit packs. | Extra Memory | — | tested ✓src |
-| 11 | Telescope | Celestial packs always contain the planet of your most played hand | **Parallax** | Orbit packs always include the Upgrade for your most played Pattern. | — | — | tested ✓src ⚖ |
+| 6 | Glow Up | Editions appear 4× more often | **Fine Structure** | Finishes appear 4× more often. | Refinement | — | tested ✓src ⚖ |
+| 7 | Reroll Surplus | Rerolls cost $2 less | **Base Case Reroll** | Rerolls cost $2 less. | — | — | tested ✓src ⚖ |
+| 8 | Reroll Glut | Rerolls cost $2 less again | **Inductive Reroll** | Rerolls cost a further $2 less. | Base Case Reroll | — | tested ✓src ⚖ |
+| 9 | Crystal Ball | +1 consumable slot | **Extra Memory** | +1 consumable slot. | — | — | tested ✓src |
+| 10 | Omen Globe | Spectral cards may appear in Arcana packs | **Anomaly Detector** | Anomalies can appear in Toolkit packs. | Extra Memory | — | tested ✓src ⚖ |
+| 11 | Telescope | Celestial packs always contain the planet of your most played hand | **Parallax** | Orbit packs always include the Upgrade for your most played Pattern. | — | — | tested ✓src |
 | 12 | Observatory | Held planets give ×1.5 Mult for their hand | **Celestial Mechanics** | Each unused Upgrade you keep gives ×1.5 Mult to lines of its Pattern or Form. | Parallax | — | tested ✓src |
 | 13 | Grabber | +1 hand per round | **Induction Step** | +1 Play per round. | — | — | tested ✓src ⚖ |
 | 14 | Nacho Tong | +1 more hand per round | **Strong Induction** | +1 more Play per round. | Induction Step | — | tested ✓src ⚖ |
 | 15 | Wasteful | +1 discard per round | **Scrap Paper** | +1 Rewrite per round. | — | — | tested ✓src |
 | 16 | Recyclomancy | +1 more discard per round | **Recycling Lemma** | +1 more Rewrite per round. | Scrap Paper | — | tested ✓src |
-| 17 | Tarot Merchant | Tarots appear 2× more in shop | **Tool Supply** | Tools appear 2× more often in the shop. | — | — | tested ✓src ⚖ |
-| 18 | Tarot Tycoon | Tarots appear 4× more in shop | **Tool Monopoly** | Tools appear 2× more often and cost $1 less. | Tool Supply | — | tested ✓src ⚖ |
+| 17 | Tarot Merchant | Tarots appear 2× more in shop | **Tool Supply** | Tools appear 2× more often in the shop. | — | — | tested ✓src |
+| 18 | Tarot Tycoon | Tarots appear 4× more in shop | **Tool Monopoly** | Tools appear 2× more often and cost $1 less. | Tool Supply | — | tested ✓src |
 | 19 | Planet Merchant | Planets appear 2× more | **Star Catalog** | Planets and Moons appear 2× more often. | — | — | tested ✓src ⚖ |
 | 20 | Planet Tycoon | Planets appear 4× more | **Sky Survey** | Planets and Moons appear 4× more often. | Star Catalog | — | tested ✓src ⚖ |
 | 21 | Seed Money | Interest cap raised to $10 | **Interest Bound** | Interest cap raised to $10. | — | — | tested ✓src |
 | 22 | Money Tree | Interest cap raised to $20 | **Unbounded Growth** | Interest cap raised to $20. | Interest Bound | — | tested ✓src |
-| 23 | Blank | Does nothing | **Empty Set** | Does nothing (unlocks Power Set after 10 redeemed). | — | — | tested ✓src |
+| 23 | Blank | Does nothing | **Empty Set** | Does nothing (unlocks Power Set after 10 redeemed). | — | — | tested ✓src ⚖ |
 | 24 | Antimatter | +1 Joker slot | **Power Set** | +1 Relic slot. | Empty Set | — | tested ✓src ⚖ |
-| 25 | Magic Trick | Playing cards can be bought in shop | **Tile Market** | Special cells (with a Coating) can be bought in the shop for your cells. | — | — | tested ✓src ⚖ |
-| 26 | Illusion | Shop playing cards may have enhancements, editions, seals | **Coated Market** | Shop cells may also carry a Finish and a Mark. | Tile Market | — | tested ✓src |
+| 25 | Magic Trick | Playing cards can be bought in shop | **Tile Market** | Special cells (with a Coating) can be bought in the shop for your cells. | — | — | tested ✓src |
+| 26 | Illusion | Shop playing cards may have enhancements, editions, seals | **Coated Market** | Shop cells may also carry a Finish and a Mark. | Tile Market | — | tested ✓src ⚖ |
 | 27 | Hieroglyph | −1 Ante, −1 hand per round | **Regression** | −1 Ante, −1 Play per round. | — | — | tested ✓src ⚖ |
 | 28 | Petroglyph | −1 Ante, −1 discard per round | **Deep Regression** | −1 Ante, −1 Rewrite per round. | Regression | — | tested ✓src ⚖ |
 | 29 | Director's Cut | Reroll Boss once per Ante for $10 | **Counterproof** | Reroll the Boss once per Ante for $10. | — | — | tested ✓src |
@@ -349,7 +349,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 17 | *original* | — | **Multiplication Rules** | Product starts at level 3. ÷ is unavailable all run. |  | — | tested ⚖ |
 | 18 | *original* | — | **Chaos Rules** | Each Challenge, one random Boss rule is active alongside the normal Challenge. |  | — | tested ⚖ |
 | 19 | *original* | — | **Odd Rules** | Only odd digits (1, 3, 5, 7, 9) can be written; Step starts at level 2. |  | — | tested ⚖ |
-| 20 | *original* | — | **Purist Rules** | Lines using a single operator type score ×2 Mult. |  | — | tested ⚖ |
+| 20 | *original* | — | **Purist Rules** | Lines using a single operator type score ×1.5 Mult. |  | — | tested ⚖ |
 
 ## Bosses (Boss Blinds; Minor and Major Challenges are the Small and Big Blinds)
 
@@ -479,14 +479,14 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 5 | X-ray Vision | 1 in 4 cards drawn face down | **Blindfold** | 1 in 4 targets stay hidden until their line is full. |  | — | tested ✓src ⚖ |
 | 6 | Mad World | Negative eternal Pareidolia, eternal Business Card; no per-hand money or interest; deck 2–9 only | **Prime Economy** | Start with an Inverse Constant Pseudoprime and a Constant Dividend. Unused Plays pay nothing, no interest. 1 cannot be written; The Sieve never appears. |  | — | tested ✓src ⚖ |
 | 7 | Luxury Tax | Hand size 10, −1 hand size per $5 held | **Wealth Tax** | Start with 6 Rewrites; −1 Rewrite per $5 held. |  | — | tested ✓src ⚖ |
-| 8 | Non-Perishable | Every Joker Eternal; expiring Jokers banned | **Constants Only** | Every Relic is Constant. Relics that expire or destroy themselves are banned. |  | — | tested ✓src |
-| 9 | Medusa | Eternal Marble Joker; all face cards are Stone | **Medusa Grid** | Start with a Constant Zero Generator. A 7, 8 or 9 written into the grid turns its cell into a Zero cell. |  | — | tested ✓src |
+| 8 | Non-Perishable | Every Joker Eternal; expiring Jokers banned | **Constants Only** | Every Relic is Constant. Relics that expire or destroy themselves are banned. |  | — | tested ✓src ⚖ |
+| 9 | Medusa | Eternal Marble Joker; all face cards are Stone | **Medusa Grid** | Start with a Constant Zero Generator. A 7, 8 or 9 written into the grid turns its cell into a Zero cell. |  | — | tested ✓src ⚖ |
 | 10 | Double or Nothing | Every card has a Red Seal; scored cards are permanently debuffed | **Echo Chamber** | Every cell has an Echo Mark. A digit that scores cannot be written again this Challenge. |  | — | tested ✓src ⚖ |
 | 11 | Typecast | After the Ante 4 Boss, Jokers become Eternal and Joker slots drop to 0 | **Typecast** | After the Ante 4 Boss, every owned Relic becomes Constant and no more can be added. |  | — | tested ✓src ⚖ |
 | 12 | Inflation | Prices rise $1 after every purchase; start with Credit Card; discount Vouchers banned | **Inflation** | Prices rise $1 after every purchase. Start with Negative Balance. Discount Rule and Halving Lemma are banned. |  | — | tested ✓src ⚖ |
 | 13 | Bram Poker | No Jokers in shop; eternal Vampire, Empress, Emperor, Magic Trick, Illusion | **Absorb Everything** | No Relics in the shop. Start with a Constant Absorb Coating, Charge, Toolbox, Tile Market and Coated Market. |  | — | tested ✓src ⚖ |
-| 14 | Fragile | All Glass cards; two negative eternal Oops! All 6s; enhancement sources banned | **Fragile** | Every special cell is Crystal. Start with two Inverse Constant Loaded Die. Cell packs and coating Tools are banned. |  | — | tested ✓src |
-| 15 | Monolith | Eternal Obelisk and negative eternal Marble Joker | **Monolith** | 3 Plays per round. Start with a Constant Variance and a Constant Zero Generator (it takes a Relic slot). |  | — | tested ✓src |
+| 14 | Fragile | All Glass cards; two negative eternal Oops! All 6s; enhancement sources banned | **Fragile** | Every special cell is Crystal. Start with two Inverse Constant Loaded Die. Cell packs and coating Tools are banned. |  | — | tested ✓src ⚖ |
+| 15 | Monolith | Eternal Obelisk and negative eternal Marble Joker | **Monolith** | 3 Plays per round. Start with a Constant Variance and a Constant Zero Generator (it takes a Relic slot). |  | — | tested ✓src ⚖ |
 | 16 | Blast Off | 2 hands, 2 discards, 4 Joker slots; Constellation, Rocket, both Planet Vouchers | **Escape** | 2 Plays, 2 Rewrites, 4 Relic slots. Start with Constant Astrolabe, Constant Escape Velocity, Star Catalog and Sky Survey. Induction Step, Strong Induction and Trade-off are banned. |  | — | tested ✓src ⚖ |
 | 17 | Five-Card Draw | Hand size 5, 7 Joker slots, 6 discards; Card Sharp and Joker; hand-size Jokers banned | **Six Rewrites** | 3 Plays, 6 Rewrites, 7 Relic slots (the cost stands in for the reference's smaller hand). Start with Recurrence Relation and Unit Vector. Capacity, Breadth and Shrinking Bound are banned. |  | — | tested ✓src ⚖ |
 | 18 | Golden Needle | 1 hand, 6 discards, $10 start, discards cost $1; Credit Card | **Golden Needle** | 1 Play, 6 Rewrites, start with $10; every Rewrite costs $1. Start with Negative Balance. Induction Step, Strong Induction and Trade-off are banned. |  | — | tested ✓src ⚖ |

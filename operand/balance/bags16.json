@@ -1,0 +1,22 @@
+{
+ "addition": {
+  "ante": 7.06,
+  "runs": 16,
+  "wins": 4
+ },
+ "draft": {
+  "ante": 6.56,
+  "runs": 16,
+  "wins": 3
+ },
+ "merchant": {
+  "ante": 6.44,
+  "runs": 16,
+  "wins": 4
+ },
+ "purist": {
+  "ante": 7.19,
+  "runs": 16,
+  "wins": 5
+ }
+}

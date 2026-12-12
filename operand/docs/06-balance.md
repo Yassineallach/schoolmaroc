@@ -45,6 +45,42 @@ Copy the `user://` outputs into `balance/` and run `node tools/balance-report.mj
 
 ## Results and changes
 
+### 0.37.0: re-measured on the area grid
+
+In 0.37.0 each Ante's grid is a 9×9 grid revealed area by area (docs/02-design.md §4). That
+changes what the bot can choose from, so most measurements were taken again:
+
+- **Area size.** With 6 open lines per Challenge the bot's runs were about one Ante harder than
+  on the old whole grid (mean Ante 5.81, 1 win in 16). 8 open lines match the old difficulty
+  (6.56, 3 wins in 16), and 10 is easier (7.25, 5 wins). The area is 8 lines, and the
+  requirement curve is unchanged.
+- **Measured again on the new grid:**
+  - every Relic in one Challenge (and the rich scenario for situational ones)
+  - Bosses, Rigor, Rule Variants, Theorems, Trials, and Pattern/Form reach
+- **Still from 0.36.0 (old grid):** Lemmas, Packs (through Lemmas), Tools, Anomalies, special
+  cells, and the whole-run Relic re-checks. The area size was chosen so whole runs match the old
+  difficulty, but these numbers are older.
+- **Rigor** now gets harder at every level (mean Ante 6.13 at Rigor 1 down to 3.75 at Rigor 7–8),
+  without the old floor effect.
+- **Hands:** the ordering still holds, now with a clearer gap between Primes (52%) and Step (43%).
+- **Retuned:**
+  - Leverage: +150 → +120 Chips
+  - Subtrahend: +4 → +6 Mult per −
+  - Prime Echo: now retriggers prime digits twice
+  - Purist Rules: ×2 → ×1.5 (+1.63 Antes over 16 runs)
+  - Monolith: its Zero Generator no longer has the Inverse finish, so it takes a slot (+1.69 → +1.32)
+  - Bosses re-rated to their measured tier: Purist and Repeater 1, Obelus 3, Ordinal 2
+- **Fixed:** runs with fewer than 6 allowed digits (Binary Rules) hung while generating a 9×9 grid.
+  They now use the small layouts, and when one runs out the Ante continues in a fresh grid.
+- **Re-checked with 16 runs** because their 6-run baseline (5.33) was low:
+  - in range: Addition, Merchant, Non-Perishable, Medusa, Fragile, Deep Regression
+  - inside the noise: Eight Pending and Alloy (12 seeds)
+- Measurements from 0.36.0 are kept in `balance/v036/` for comparison.
+
+**Summary (0.37.0):** 341 of 414 applicable items meet their criterion, and 3 are measured out of
+band (Isotope, Echo, Negative Balance, unchanged from 0.36.0). 70 are unmeasured because the bot
+cannot feel them, and 39 are not balance questions.
+
 **Summary (0.36.0):** 340 of 414 applicable items meet their criterion, 3 are measured out of band
 (Isotope, Echo, Negative Balance), and 71 are unmeasured because the bot cannot feel them. 39
 (Achievements and most Systems) are not balance questions.

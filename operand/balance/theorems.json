@@ -1,73 +1,73 @@
 {
  "_base": {
-  "ante": 5.83,
+  "ante": 5.33,
   "runs": 6,
-  "wins": 1
+  "wins": 0
  },
  "theorem:anomaly_detector": {
-  "ante": 5.83,
+  "ante": 5.0,
   "runs": 6,
   "wins": 0
  },
  "theorem:brackets": {
-  "ante": 6.33,
+  "ante": 5.5,
   "runs": 6,
-  "wins": 1
+  "wins": 0
  },
  "theorem:celestial_mechanics": {
-  "ante": 5.83,
+  "ante": 5.33,
   "runs": 6,
-  "wins": 1
+  "wins": 0
  },
  "theorem:coated_market": {
-  "ante": 5.83,
+  "ante": 5.5,
   "runs": 6,
-  "wins": 1
+  "wins": 0
  },
  "theorem:counterproof": {
-  "ante": 5.83,
+  "ante": 5.33,
   "runs": 6,
-  "wins": 1
+  "wins": 0
  },
  "theorem:deep_regression": {
-  "ante": 5.83,
+  "ante": 7.0,
   "runs": 6,
   "wins": 1
  },
  "theorem:discount": {
-  "ante": 6.17,
-  "runs": 6,
-  "wins": 0
- },
- "theorem:empty_set": {
-  "ante": 5.83,
-  "runs": 6,
-  "wins": 1
- },
- "theorem:error_bound": {
   "ante": 6.67,
   "runs": 6,
   "wins": 1
  },
+ "theorem:empty_set": {
+  "ante": 5.0,
+  "runs": 6,
+  "wins": 0
+ },
+ "theorem:error_bound": {
+  "ante": 6.83,
+  "runs": 6,
+  "wins": 1
+ },
  "theorem:estimation": {
-  "ante": 6.17,
+  "ante": 5.5,
   "runs": 6,
   "wins": 0
  },
  "theorem:extended_memory": {
-  "ante": 6.17,
-  "runs": 6,
-  "wins": 1
- },
- "theorem:extra_memory": {
-  "ante": 6.0,
-  "runs": 6,
-  "wins": 1
- },
- "theorem:fine_structure": {
   "ante": 5.83,
   "runs": 6,
-  "wins": 1
+  "wins": 0
+ },
+ "theorem:extra_memory": {
+  "ante": 5.33,
+  "runs": 6,
+  "wins": 0
+ },
+ "theorem:fine_structure": {
+  "ante": 5.5,
+  "runs": 6,
+  "wins": 0
  },
  "theorem:halving": {
   "ante": 6.83,
@@ -75,113 +75,113 @@
   "wins": 2
  },
  "theorem:induction_step": {
-  "ante": 6.33,
+  "ante": 6.67,
   "runs": 6,
   "wins": 1
  },
  "theorem:interest_bound": {
-  "ante": 5.83,
+  "ante": 5.33,
   "runs": 6,
-  "wins": 1
+  "wins": 0
  },
  "theorem:nested_brackets": {
-  "ante": 6.33,
-  "runs": 6,
-  "wins": 1
- },
- "theorem:parallax": {
-  "ante": 6.83,
-  "runs": 6,
-  "wins": 1
- },
- "theorem:pigeonhole": {
-  "ante": 5.67,
-  "runs": 6,
-  "wins": 0
- },
- "theorem:pigeonhole_2": {
-  "ante": 5.67,
-  "runs": 6,
-  "wins": 0
- },
- "theorem:power_set": {
-  "ante": 7.5,
-  "runs": 6,
-  "wins": 2
- },
- "theorem:recursion_base": {
-  "ante": 5.83,
-  "runs": 6,
-  "wins": 1
- },
- "theorem:recursive_step": {
-  "ante": 5.83,
-  "runs": 6,
-  "wins": 1
- },
- "theorem:recycling": {
-  "ante": 5.83,
-  "runs": 6,
-  "wins": 1
- },
- "theorem:refinement": {
-  "ante": 5.67,
-  "runs": 6,
-  "wins": 0
- },
- "theorem:reformulation": {
-  "ante": 5.83,
-  "runs": 6,
-  "wins": 1
- },
- "theorem:regression": {
-  "ante": 4.67,
-  "runs": 6,
-  "wins": 0
- },
- "theorem:scrap_paper": {
-  "ante": 5.83,
-  "runs": 6,
-  "wins": 1
- },
- "theorem:sky_survey": {
-  "ante": 4.67,
-  "runs": 6,
-  "wins": 0
- },
- "theorem:star_catalog": {
-  "ante": 5.67,
-  "runs": 6,
-  "wins": 1
- },
- "theorem:strong_induction": {
-  "ante": 6.33,
-  "runs": 6,
-  "wins": 1
- },
- "theorem:tile_market": {
-  "ante": 5.17,
-  "runs": 6,
-  "wins": 0
- },
- "theorem:tool_monopoly": {
-  "ante": 4.0,
-  "runs": 6,
-  "wins": 0
- },
- "theorem:tool_supply": {
   "ante": 5.5,
   "runs": 6,
   "wins": 0
  },
- "theorem:unbounded_growth": {
-  "ante": 5.83,
+ "theorem:parallax": {
+  "ante": 5.33,
+  "runs": 6,
+  "wins": 0
+ },
+ "theorem:pigeonhole": {
+  "ante": 6.5,
+  "runs": 6,
+  "wins": 0
+ },
+ "theorem:pigeonhole_2": {
+  "ante": 6.5,
+  "runs": 6,
+  "wins": 0
+ },
+ "theorem:power_set": {
+  "ante": 6.0,
+  "runs": 6,
+  "wins": 0
+ },
+ "theorem:recursion_base": {
+  "ante": 5.17,
+  "runs": 6,
+  "wins": 0
+ },
+ "theorem:recursive_step": {
+  "ante": 5.17,
+  "runs": 6,
+  "wins": 0
+ },
+ "theorem:recycling": {
+  "ante": 5.33,
+  "runs": 6,
+  "wins": 0
+ },
+ "theorem:refinement": {
+  "ante": 6.0,
   "runs": 6,
   "wins": 1
  },
- "theorem:working_memory": {
+ "theorem:reformulation": {
+  "ante": 5.33,
+  "runs": 6,
+  "wins": 0
+ },
+ "theorem:regression": {
+  "ante": 5.83,
+  "runs": 6,
+  "wins": 0
+ },
+ "theorem:scrap_paper": {
+  "ante": 5.33,
+  "runs": 6,
+  "wins": 0
+ },
+ "theorem:sky_survey": {
+  "ante": 5.67,
+  "runs": 6,
+  "wins": 1
+ },
+ "theorem:star_catalog": {
   "ante": 6.17,
   "runs": 6,
   "wins": 1
+ },
+ "theorem:strong_induction": {
+  "ante": 6.67,
+  "runs": 6,
+  "wins": 1
+ },
+ "theorem:tile_market": {
+  "ante": 5.33,
+  "runs": 6,
+  "wins": 0
+ },
+ "theorem:tool_monopoly": {
+  "ante": 5.33,
+  "runs": 6,
+  "wins": 0
+ },
+ "theorem:tool_supply": {
+  "ante": 5.33,
+  "runs": 6,
+  "wins": 0
+ },
+ "theorem:unbounded_growth": {
+  "ante": 5.33,
+  "runs": 6,
+  "wins": 0
+ },
+ "theorem:working_memory": {
+  "ante": 5.83,
+  "runs": 6,
+  "wins": 0
  }
 }

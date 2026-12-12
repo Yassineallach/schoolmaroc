@@ -3539,7 +3539,7 @@ func test_bosses_and_bags(catalog: Dictionary) -> void:
 	var eqm: Dictionary = s.score_line({"tiles": [8, 9], "ops": ["+"]}, {}, [], null, bags["equilibrium"])
 	eq([eqm["chips"], eqm["mult"]], [17, 17], "equilibrium: Chips and Mult become their mean (32, 2 → 17)")
 	eq(s.score_line({"tiles": [1, 6, 9], "ops": ["+", "*"]}, {}, [], null, bags["purist"])["mult"], 2, "purist: Mixed lines unchanged")
-	eq(s.score_line({"tiles": [1, 6, 9, 4], "ops": ["+", "+", "+"]}, {}, [], null, bags["purist"])["mult"], 6.0, "purist: one operator type ×2")
+	eq(s.score_line({"tiles": [1, 6, 9, 4], "ops": ["+", "+", "+"]}, {}, [], null, bags["purist"])["mult"], 4.5, "purist: one operator type ×1.5")
 	# Every script on disk belongs to a catalog entry
 	for kind in ["bosses", "bags"]:
 		var key := "bags" if kind == "bags" else "bosses"

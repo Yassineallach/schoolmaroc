@@ -1,0 +1,12 @@
+{
+ "_base": {
+  "ante": 6.56,
+  "runs": 16,
+  "wins": 3
+ },
+ "c_monolith": {
+  "ante": 7.88,
+  "runs": 16,
+  "wins": 10
+ }
+}

@@ -2015,7 +2015,7 @@
   {
    "id": "purist",
    "name": "Purist Rules",
-   "effect": "Lines using a single operator type score ×2 Mult.",
+   "effect": "Lines using a single operator type score ×1.5 Mult.",
    "extra": ""
   }
  ],

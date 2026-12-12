@@ -122,7 +122,7 @@ export const decks = toObjs([
   ['multiplication', null, null, 'Multiplication Rules', 'Product starts at level 3. ÷ is unavailable all run.'],
   ['chaos', null, null, 'Chaos Rules', 'Each Challenge, one random Boss rule is active alongside the normal Challenge.'],
   ['repetition', null, null, 'Odd Rules', 'Only odd digits (1, 3, 5, 7, 9) can be written; Step starts at level 2.'],
-  ['purist', null, null, 'Purist Rules', 'Lines using a single operator type score ×2 Mult.'],
+  ['purist', null, null, 'Purist Rules', 'Lines using a single operator type score ×1.5 Mult.'],
 ], 'extra');
 
 // ── BOSSES: every third blind. Difficulty 1–5. Showdown bosses appear on Antes 8, 16, … ──

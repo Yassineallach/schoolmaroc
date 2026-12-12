@@ -1,102 +1,102 @@
 {
- "abstract": {
-  "ante": 5.17,
-  "runs": 6,
-  "wins": 0
- },
- "addition": {
-  "ante": 5.83,
-  "runs": 6,
-  "wins": 0
- },
- "anomalous": {
+ "draft": {
   "ante": 5.33,
-  "runs": 6,
-  "wins": 1
+  "wins": 0,
+  "runs": 6
  },
- "binary": {
-  "ante": 4.33,
-  "runs": 6,
-  "wins": 0
+ "proof": {
+  "ante": 6.5,
+  "wins": 1,
+  "runs": 6
  },
  "capital": {
-  "ante": 6.17,
-  "runs": 6,
-  "wins": 1
- },
- "chaos": {
-  "ante": 6.17,
-  "runs": 6,
-  "wins": 1
- },
- "composite": {
-  "ante": 4.67,
-  "runs": 6,
-  "wins": 0
- },
- "draft": {
-  "ante": 5.83,
-  "runs": 6,
-  "wins": 1
+  "ante": 5.5,
+  "wins": 0,
+  "runs": 6
  },
  "efficiency": {
-  "ante": 6.0,
-  "runs": 6,
-  "wins": 1
+  "ante": 6.67,
+  "wins": 1,
+  "runs": 6
+ },
+ "abstract": {
+  "ante": 5.33,
+  "wins": 0,
+  "runs": 6
+ },
+ "toolkit": {
+  "ante": 6.17,
+  "wins": 0,
+  "runs": 6
+ },
+ "orbital": {
+  "ante": 5.83,
+  "wins": 0,
+  "runs": 6
+ },
+ "anomalous": {
+  "ante": 6.17,
+  "wins": 1,
+  "runs": 6
+ },
+ "composite": {
+  "ante": 4.83,
+  "wins": 0,
+  "runs": 6
+ },
+ "binary": {
+  "ante": 4.83,
+  "wins": 0,
+  "runs": 6
+ },
+ "merchant": {
+  "ante": 7.17,
+  "wins": 2,
+  "runs": 6
+ },
+ "wide": {
+  "ante": 4.83,
+  "wins": 0,
+  "runs": 6
+ },
+ "stereo": {
+  "ante": 5.33,
+  "wins": 0,
+  "runs": 6
  },
  "equilibrium": {
   "ante": 6.17,
-  "runs": 6,
-  "wins": 1
- },
- "merchant": {
-  "ante": 6.5,
-  "runs": 6,
-  "wins": 1
- },
- "multiplication": {
-  "ante": 5.33,
-  "runs": 6,
-  "wins": 0
- },
- "orbital": {
-  "ante": 6.67,
-  "runs": 6,
-  "wins": 0
- },
- "proof": {
-  "ante": 6.33,
-  "runs": 6,
-  "wins": 1
- },
- "purist": {
-  "ante": 6.67,
-  "runs": 6,
-  "wins": 2
+  "wins": 0,
+  "runs": 6
  },
  "random": {
-  "ante": 5.33,
-  "runs": 6,
-  "wins": 1
+  "ante": 4.83,
+  "wins": 0,
+  "runs": 6
+ },
+ "addition": {
+  "ante": 7.0,
+  "wins": 1,
+  "runs": 6
+ },
+ "multiplication": {
+  "ante": 5.67,
+  "wins": 1,
+  "runs": 6
+ },
+ "chaos": {
+  "ante": 5.83,
+  "wins": 0,
+  "runs": 6
  },
  "repetition": {
-  "ante": 6.0,
-  "runs": 6,
-  "wins": 0
+  "ante": 6.67,
+  "wins": 1,
+  "runs": 6
  },
- "stereo": {
-  "ante": 5.83,
-  "runs": 6,
-  "wins": 1
- },
- "toolkit": {
-  "ante": 7.0,
-  "runs": 6,
-  "wins": 1
- },
- "wide": {
-  "ante": 6.0,
-  "runs": 6,
-  "wins": 0
+ "purist": {
+  "ante": 7.67,
+  "wins": 2,
+  "runs": 6
  }
 }

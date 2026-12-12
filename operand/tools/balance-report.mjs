@@ -107,11 +107,18 @@ for (const [file, list, floor] of [['tools.json', cat.tools, 0], ['anomalies.jso
 }
 
 // ── Rule Variants: whole runs within ±1.5 Antes of the standard Bag ────────────────────────
-const bags = load('bags.json');
+// Each file compares with its own standard-Bag runs on the same seeds; later files (16-run
+// re-checks) replace earlier ones.
+const bags = {};
+for (const f of ['bags.json', 'bags16.json']) {
+  const d = load(f);
+  for (const [id, r] of Object.entries(d)) if (id !== 'draft' && d.draft) bags[id] = { ...r, base: d.draft.ante };
+}
 for (const b of cat.bags) {
-  if (!bags[b.id] || !bags.draft) { put('bag:' + b.id, 'unmeasured', null, 'not measured'); continue; }
-  const d = r2(bags[b.id].ante - bags.draft.ante);
-  put('bag:' + b.id, Math.abs(d) <= 1.5 ? 'balanced' : 'out', { ante_delta: d }, 'whole runs vs the standard Bag');   // Bag ids can match Relic ids
+  if (b.id === 'draft') { put('bag:draft', 'balanced', { ante_delta: 0 }, 'the standard Bag (reference)'); continue; }
+  if (!bags[b.id]) { put('bag:' + b.id, 'unmeasured', null, 'not measured'); continue; }
+  const d = r2(bags[b.id].ante - bags[b.id].base);
+  put('bag:' + b.id, Math.abs(d) <= 1.5 ? 'balanced' : 'out', { ante_delta: d }, `whole runs vs the standard Bag (${bags[b.id].runs})`);   // Bag ids can match Relic ids
 }
 
 // ── Bosses ─────────────────────────────────────────────────────────────────────────────────
