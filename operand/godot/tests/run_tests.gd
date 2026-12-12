@@ -1142,7 +1142,7 @@ func test_tools(catalog: Dictionary) -> void:
 	# Plain Tools
 	var p = mk.call("TPLAIN")
 	p.money = 30
-	eq([p.use_consumable(give.call(p, "doubling_time"))["dollars"], p.money], [10, 40], "tool doubling_time: double money, at most +$10")
+	eq([p.use_consumable(give.call(p, "doubling_time"))["dollars"], p.money], [8, 38], "tool doubling_time: double money, at most +$8")
 	p.money = 5
 	eq(p.use_consumable(give.call(p, "doubling_time"))["dollars"], 5, "tool doubling_time: $5 doubles to $10")
 	p.modifiers = [Registry.make("modifiers", p.entry("modifiers", "successor")), Registry.make("modifiers", p.entry("modifiers", "factor"))]

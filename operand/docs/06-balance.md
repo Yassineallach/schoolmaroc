@@ -38,8 +38,10 @@ Copy the `user://` outputs into `balance/` and run `node tools/balance-report.mj
 | Bosses | effective = requirement factor ÷ score kept + 0.02 × $ lost. It does not help the player (≥ 0.99), is at most 3.5, has a measurable effect (≥ 1.02), and the catalog difficulty equals its measured tier (1: < 1.2, 2: < 1.5, 3: < 2.2, 4: < 3, 5: ≥ 3). |
 | Rigor | Each level is at least as hard as the one before (mean Ante not higher by more than 0.3). |
 | Requirement curve | The bot wins some runs and its losses spread over the Antes instead of piling up early. |
+| Packs | Whole runs with one free Pack of that kind (through the Lemma that opens it): as for Lemmas. |
+| Trials | Whole runs: the bot's mean Ante is at least 2 (not hopeless) and at most half an Ante above a standard run (not a shortcut). |
 | Achievements, most Systems | Not a balance question (n/a). |
-| Packs, Trials, stickers, economy, shop and rarity systems | Not measured on their own yet (unmeasured). |
+| Stickers, economy, shop and rarity systems | Not measured on their own yet (unmeasured). |
 
 ## Results and changes
 

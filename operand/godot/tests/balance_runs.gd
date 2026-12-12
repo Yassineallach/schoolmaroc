@@ -2,7 +2,7 @@ extends SceneTree
 ## Balance measurement over whole runs (docs/06-balance.md), for items whose value shows only over
 ## a run (Relics that grow, pay money, change rules or the shop; Rule Variants; Rigor). The smart
 ## bot plays full runs on the same seeds; each item is compared with the same runs without it.
-## Env: MODE=relics|bags|rigor, ITEMS=a,b (relics), RUNS=n, OUT=file.
+## Env: MODE=relics|bags|rigor|trials, ITEMS=a,b (relics), RUNS=n, OUT=file.
 ## Writes user://<OUT>: id → {"ante": mean Ante reached, "wins": wins, "runs": n}; "_base" for the
 ## baseline.
 
@@ -24,6 +24,8 @@ func _run(catalog: Dictionary, seed: String, bag: String, rigor: int, relic: Str
 		else:
 			x.theorems.append(t)
 			x._apply_theorem(t)
+	elif relic.begins_with("trial:"):
+		x.apply_trial(relic.trim_prefix("trial:"))
 	elif relic.begins_with("lemma:"):
 		load("res://core/lemmas.gd").add(x, {"id": relic.trim_prefix("lemma:"), "pattern": "parity"})
 	elif relic != "":
@@ -68,6 +70,11 @@ func _init() -> void:
 				continue
 			out[b["id"]] = _measure(catalog, runs, b["id"], 1, "")
 			print("RUNS %s %s" % [b["id"], out[b["id"]]])
+	elif mode == "trials":
+		out["_base"] = _measure(catalog, runs, "draft", 1, "")
+		for c in catalog["challenges"]:
+			out[c["id"]] = _measure(catalog, runs, "draft", 1, "trial:" + c["id"])
+			print("RUNS %s %s" % [c["id"], out[c["id"]]])
 	elif mode == "rigor":
 		for lv in range(1, 9):
 			out["r%d" % lv] = _measure(catalog, runs, "draft", lv, "")

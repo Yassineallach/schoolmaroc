@@ -1675,7 +1675,7 @@
   {
    "id": "doubling_time",
    "name": "Doubling Time",
-   "effect": "Double your money (max +$10).",
+   "effect": "Double your money (max +$8).",
    "extra": ""
   },
   {

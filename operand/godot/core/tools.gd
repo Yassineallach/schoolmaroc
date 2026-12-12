@@ -246,7 +246,7 @@ static func _use_plain(run, id: String) -> Dictionary:
 			run.next_line["tol"] = 2
 			return {"ok": true, "note": "Your next line counts within ±2 of its target"}
 		"doubling_time":
-			var gain: int = clampi(run.money, 0, 10)
+			var gain: int = clampi(run.money, 0, 8)
 			run.money += gain
 			return {"ok": true, "dollars": gain}
 		"coin_flip":

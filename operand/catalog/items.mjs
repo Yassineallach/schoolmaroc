@@ -55,7 +55,7 @@ export const tools = toObjs([
   ['variable', 'The Lovers', '1 card becomes Wild', 'Variable', '1 cell becomes Variable (its digit counts as every digit for Patterns).'],
   ['iron', 'The Chariot', '1 card becomes Steel', 'Iron', '1 cell gains the Iron coating.'],
   ['crystal', 'Justice', '1 card becomes Glass', 'Crystal', '1 cell gains the Crystal coating.'],
-  ['doubling_time', 'The Hermit', 'Double money (max +$20)', 'Doubling Time', 'Double your money (max +$10).'],
+  ['doubling_time', 'The Hermit', 'Double money (max +$20)', 'Doubling Time', 'Double your money (max +$8).'],
   ['coin_flip', 'The Wheel of Fortune', '1 in 4: random edition on a Joker', 'Coin Flip', '1 in 4 chance to add a random Finish to a random Relic.'],
   ['increment_tool', 'Strength', 'Up to 2 cards +1 rank', 'Increment', 'Up to 2 written digits gain +1 (9 wraps to 1).'],
   ['erase', 'The Hanged Man', 'Destroy up to 2 cards', 'Erase', 'Unlock up to 2 locked digits so they can be written again; their lines stay scored.'],

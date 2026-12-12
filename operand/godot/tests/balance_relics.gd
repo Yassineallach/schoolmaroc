@@ -138,7 +138,7 @@ func _smart_use(x, catalog: Dictionary) -> void:
 	var best := []
 	var best_score := -1
 	for t in options:
-		var y = Run.from_dict(catalog, x.to_dict())
+		var y = Run.from_dict(catalog, x.to_dict().duplicate(true))   # to_dict shares arrays
 		if not y.use_consumable(0, t).get("ok", false):
 			continue
 		var before: int = y.score

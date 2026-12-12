@@ -142,8 +142,21 @@ for (const s of items.systems) put(s.id, 'n/a', null, 'not a balance question');
 for (const id of ['s_economy', 's_shop', 's_rarity', 's_endless', 's_blinds']) put(id, 'unmeasured', null, 'not measured on its own');
 if (curve.adopted) put('s_scaling', 'balanced', curve.adopted, 'smart bot, 16 runs per curve');
 for (const a of cat.achievements) put(a.id, 'n/a', null, 'not a balance question (attainability is tested)');
-for (const p of cat.packs) put(p.id, 'unmeasured', null, 'not measured on its own');
-for (const c of cat.challenges) put(c.id, 'unmeasured', null, 'Trials are fixed hard runs; not measured against a band');
+// Packs: judged through the Lemma that opens one for free (same whole-run criterion).
+const packLemma = { toolkit_p: 'toolkit_l', orbit_p: 'orbit_l', anomaly_p: 'anomaly_l', tile_p: 'tile_l', modifier_p: 'modifier_l' };
+for (const p of cat.packs) {
+  const l = out[packLemma[p.id]];
+  if (!l || !l.metric) put(p.id, 'unmeasured', null, 'not measured');
+  else put(p.id, l.verdict, l.metric, `whole runs with one free Pack (Lemma ${packLemma[p.id]})`);
+}
+// Trials are meant to be hard: balanced when the bot clears at least Ante 2 on average (not
+// hopeless) and does not do better than half an Ante above a standard run (not a shortcut).
+const trials = load('trials.json');
+for (const c of cat.challenges) {
+  const r = trials[c.id];
+  if (!r || !trials._base) { put(c.id, 'unmeasured', null, 'not measured'); continue; }
+  put(c.id, r.ante >= 2 && r.ante <= trials._base.ante + 0.5 ? 'balanced' : 'out', { ante: r.ante, standard: trials._base.ante }, `whole runs (${r.runs})`);
+}
 
 writeFileSync(join(root, 'catalog/balance.json'), JSON.stringify(out, null, 1) + '\n');
 const tally = {};

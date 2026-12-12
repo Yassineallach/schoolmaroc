@@ -1239,10 +1239,10 @@
   "method": "whole runs (6)"
  },
  "nine_held": {
-  "verdict": "out",
+  "verdict": "balanced",
   "metric": {
-   "value": 0.272,
-   "per_dollar": 0.034,
+   "value": 0.349,
+   "per_dollar": 0.044,
    "band": [
     0.035,
     0.311
@@ -1517,10 +1517,10 @@
   "method": "one Challenge"
  },
  "cross_product": {
-  "verdict": "out",
+  "verdict": "balanced",
   "metric": {
-   "value": 0.26,
-   "per_dollar": 0.033,
+   "value": 0.295,
+   "per_dollar": 0.037,
    "band": [
     0.035,
     0.311
@@ -2505,59 +2505,81 @@
   "method": "not measured"
  },
  "weighted": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.108
+  },
+  "method": "one Challenge"
  },
  "charged": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.105
+  },
+  "method": "one Challenge"
  },
  "variable_c": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.164
+  },
+  "method": "one Challenge"
  },
  "crystal_c": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.225
+  },
+  "method": "one Challenge"
  },
  "iron_c": {
   "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
  },
  "zero": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.063
+  },
+  "method": "one Challenge"
  },
  "gilded": {
   "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
  },
  "probable": {
   "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
  },
  "etched": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.184
+  },
+  "method": "one Challenge"
  },
  "prismatic": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.271
+  },
+  "method": "one Challenge"
  },
  "fractal": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.121
+  },
+  "method": "one Challenge"
  },
  "inverse": {
   "verdict": "unmeasured",
@@ -2565,24 +2587,32 @@
   "method": "not measured"
  },
  "gold_m": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.293
+  },
+  "method": "one Challenge"
  },
  "echo_m": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "value": 0.118
+  },
+  "method": "one Challenge"
  },
  "orbit_m": {
   "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
  },
  "insight_m": {
   "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "metric": {
+   "value": 0
+  },
+  "method": "one Challenge: no measurable effect"
  },
  "constant_s": {
   "verdict": "unmeasured",
@@ -3330,29 +3360,39 @@
   "method": "not a balance question (attainability is tested)"
  },
  "toolkit_p": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured on its own"
+  "verdict": "balanced",
+  "metric": {
+   "ante_delta": 0.5
+  },
+  "method": "whole runs with one free Pack (Lemma toolkit_l)"
  },
  "orbit_p": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured on its own"
+  "verdict": "balanced",
+  "metric": {
+   "ante_delta": 0.34
+  },
+  "method": "whole runs with one free Pack (Lemma orbit_l)"
  },
  "anomaly_p": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured on its own"
+  "verdict": "balanced",
+  "metric": {
+   "ante_delta": -0.5
+  },
+  "method": "whole runs with one free Pack (Lemma anomaly_l)"
  },
  "tile_p": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured on its own"
+  "verdict": "balanced",
+  "metric": {
+   "ante_delta": -0.83
+  },
+  "method": "whole runs with one free Pack (Lemma tile_l)"
  },
  "modifier_p": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured on its own"
+  "verdict": "balanced",
+  "metric": {
+   "ante_delta": -0.16
+  },
+  "method": "whole runs with one free Pack (Lemma modifier_l)"
  },
  "c_omelette": {
   "verdict": "unmeasured",

@@ -1,0 +1,62 @@
+{
+ "charged": {
+  "dollars": 0.0,
+  "lift": 1.105
+ },
+ "crystal_c": {
+  "dollars": 0.0,
+  "lift": 1.225
+ },
+ "echo_m": {
+  "dollars": 0.0,
+  "lift": 1.118
+ },
+ "etched": {
+  "dollars": 0.0,
+  "lift": 1.184
+ },
+ "fractal": {
+  "dollars": 0.0,
+  "lift": 1.121
+ },
+ "gilded": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "gold_m": {
+  "dollars": 3.25,
+  "lift": 1.0
+ },
+ "insight_m": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "iron_c": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "orbit_m": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "prismatic": {
+  "dollars": 0.0,
+  "lift": 1.271
+ },
+ "probable": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "variable_c": {
+  "dollars": 0.0,
+  "lift": 1.164
+ },
+ "weighted": {
+  "dollars": 0.0,
+  "lift": 1.108
+ },
+ "zero": {
+  "dollars": 0.0,
+  "lift": 1.063
+ }
+}
