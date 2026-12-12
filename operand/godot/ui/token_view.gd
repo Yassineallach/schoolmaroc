@@ -117,7 +117,7 @@ func _gui_input(e: InputEvent) -> void:
 		accept_event()
 	elif e is InputEventMouseMotion and _pressed and draggable:
 		var d: Vector2 = e.position - _press_pos
-		if _dragging or abs(d.x) > 18:
+		if _dragging or d.length() > 18:
 			_dragging = true
 			z_index = 10
 			drag_off = d

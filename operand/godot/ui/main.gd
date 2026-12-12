@@ -97,6 +97,8 @@ var cam_tween: Tween = null
 var seen_cells := {}             # Vector2i → true: cells already drawn for this grid
 var reveal_at := {}              # Vector2i → time (s) its draw-in starts
 var mod_nodes: Array = []       # Token per Relic
+var relic_rail: Control = null   # the Relics column (rebuilt with the screen)
+var right_rail: Control = null   # Upgrades & Tools, and the keypad in a Challenge
 var cons_nodes: Array = []
 var shop_nodes: Array = []
 var pack_nodes: Array = []       # Pack tokens in the shop
@@ -326,7 +328,13 @@ func refresh() -> void:
 	var main := K.vbox(10)
 	main.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	root.add_child(main)
-	main.add_child(_top_row())
+	# Relics in a column beside the main area, and Upgrades & Tools at the top of the right
+	# column (the keypad goes under them in a Challenge), so the grid gets the full height.
+	relic_rail = _relic_rail()
+	root.add_child(relic_rail)
+	right_rail = K.vbox(12)
+	right_rail.add_child(_cons_box())
+	root.add_child(right_rail)
 	var entering: bool = run.phase != _last_phase
 	if busy and run.grid:
 		# Scoring playback keeps the grid on screen even if the line just won or lost the round.
@@ -1333,19 +1341,35 @@ func _animate_score() -> void:
 
 # ── Top row: Relics, Upgrades and Tools ─────────────────────────────────────────
 
-func _top_row() -> Control:
+## The Relics column: Relics top to bottom in scoring order, sized so the column always fits
+## the screen (two narrower columns when there are many), and held Lemmas under them.
+func _relic_rail() -> Control:
 	var run = Game.run
-	var h := K.hbox(10)
-	var mv := K.vbox(0)
-	mv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var mrow := K.hbox(10)
-	mrow.alignment = BoxContainer.ALIGNMENT_CENTER
-	mrow.custom_minimum_size = Vector2(0, TOKEN.y)
+	var v := K.vbox(6)
+	var cap := K.label("Relics %d/%d" % [run.relic_count(), run.params["mod_slots"]], 16)
+	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(cap)
+	var n: int = maxi(run.modifiers.size(), 1)
+	var lemma_h := 0.0 if run.lemmas.is_empty() else 30.0 * ceili(mini(run.lemmas.size(), 9) / 3.0) + 30.0
+	var avail: float = get_viewport_rect().size.y - 20.0 - 30.0 - 24.0 - lemma_h
+	var cols := 1
+	var th: float = minf(TOKEN.y, (avail - 8.0 * (n - 1)) / n)
+	if th < 80.0 and n > 1:
+		cols = 2
+		var rows := ceili(n / 2.0)
+		th = minf(TOKEN.y, (avail - 8.0 * (rows - 1)) / rows)
+	th = maxf(th, 40.0)
+	var tsize := Vector2(TOKEN.x * th / TOKEN.y, th)
+	var grid := GridContainer.new()
+	grid.columns = cols
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 8)
+	grid.custom_minimum_size = Vector2(TOKEN.x * (tsize.y / TOKEN.y) * cols + 6 * (cols - 1), 0)
 	var face_down: bool = run.phase == "round" and run.boss_state.get("face_down", false) and run.active_boss() != null
 	var off_relic: int = int(run.boss_state.get("off_relic", -1)) if run.active_boss() and run.active_boss().id == "null_function" else -1
 	for i in run.modifiers.size():
 		var m = run.modifiers[i]
-		var c := _relic_token(m.id, m.data, TOKEN)
+		var c := _relic_token(m.id, m.data, tsize)
 		if face_down:
 			c.title = "?"                  # The Permutation: shuffled and face down
 			c.glyph = "?"
@@ -1354,34 +1378,39 @@ func _top_row() -> Control:
 			c.modulate = Color(0.45, 0.45, 0.5, 0.8)   # switched off (Null Function, Transient ran out)
 		_sticker_badges(c, m.state)
 		if m.state.get("finish", "") != "":
-			c.material = _finish_material(m.state["finish"], TOKEN, float(i * 5))
-			c.material.set_shader_parameter("origin", TOKEN / 2.0)
+			c.material = _finish_material(m.state["finish"], tsize, float(i * 5))
+			c.material.set_shader_parameter("origin", tsize / 2.0)
 		c.selected = sel_card == "mod:%d" % i
 		c.draggable = true
 		c.tapped.connect(func(_c): _toggle_card("mod:%d" % i))
 		c.dropped.connect(_on_mod_dropped.bind(i))
 		mod_nodes.append(c)
-		mrow.add_child(c)
-	mv.add_child(K.box(mrow, Color(0, 0, 0, 0.28), 3, 12))
-	var cap := K.hbox(8)
-	cap.add_child(K.label("Relics %d/%d" % [run.relic_count(), run.params["mod_slots"]], 16))
+		grid.add_child(c)
+	var box := K.box(grid, Color(0, 0, 0, 0.28), 3, 10)
+	box.custom_minimum_size = Vector2(0, maxf(0.0, avail + 20.0))
+	v.add_child(box)
 	if not run.lemmas.is_empty():
-		# Held Lemmas: small labels beside the caption, waiting for their moment.
-		var lr := K.hbox(4)
-		lr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		lr.alignment = BoxContainer.ALIGNMENT_CENTER
-		lr.add_child(K.label("Lemmas", 14, K.GREY))
-		for i in mini(run.lemmas.size(), 8):
+		# Held Lemmas: small tokens under the Relics, waiting for their moment.
+		v.add_child(K.label("Lemmas", 14, K.GREY))
+		var lg := GridContainer.new()
+		lg.columns = 3
+		lg.add_theme_constant_override("h_separation", 4)
+		lg.add_theme_constant_override("v_separation", 4)
+		for i in mini(run.lemmas.size(), 9):
 			var lt := _lemma_token(run.lemmas[i], Vector2(30, 30))
 			lt.selected = sel_card == "lemma:%d" % i
 			lt.tapped.connect(func(_c): _toggle_card("lemma:%d" % i))
 			lemma_nodes.append(lt)
-			lr.add_child(lt)
-		if run.lemmas.size() > 8:
-			lr.add_child(K.label("+%d" % (run.lemmas.size() - 8), 14))
-		cap.add_child(lr)
-	mv.add_child(cap)
-	h.add_child(mv)
+			lg.add_child(lt)
+		v.add_child(K.center(lg))
+		if run.lemmas.size() > 9:
+			v.add_child(K.label("+%d" % (run.lemmas.size() - 9), 14))
+	return v
+
+
+## Upgrades & Tools: the top of the right column.
+func _cons_box() -> Control:
+	var run = Game.run
 	var cv := K.vbox(0)
 	var crow := K.hbox(10)
 	crow.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -1397,10 +1426,9 @@ func _top_row() -> Control:
 		crow.add_child(c)
 	cv.add_child(K.box(crow, Color(0, 0, 0, 0.28), 3, 12))
 	var cl := K.label("Upgrades & Tools %d/%d" % [run.cons_count(), run.params["consumable_slots"]], 16)
-	cl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	cl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	cv.add_child(cl)
-	h.add_child(cv)
-	return h
+	return cv
 
 
 ## A Relic (the game's Modifier) as a hexagonal medallion.
@@ -1517,10 +1545,12 @@ func _toggle_card(key: String) -> void:
 
 
 func _on_mod_dropped(card: Token, i: int) -> void:
-	var x := card.visual_center().x
+	# The column reads top to bottom (left to right within a row when there are two columns).
+	var vc := card.visual_center()
 	var to := 0
 	for k in mod_nodes.size():
-		if k != i and mod_nodes[k].get_global_rect().get_center().x < x:
+		var oc: Vector2 = mod_nodes[k].get_global_rect().get_center()
+		if k != i and (oc.y < vc.y - 20.0 or (absf(oc.y - vc.y) <= 20.0 and oc.x < vc.x)):
 			to += 1
 	if to != i:
 		Sound.play("slide", 1.1, 0.7)
@@ -1691,8 +1721,23 @@ func _show_card_tip() -> void:
 		x = clampf(x, SIDE_W + 20, vw - 10 - tip.size.x)
 		var vh := get_viewport_rect().size.y
 		tip.position = Vector2(x, clampf(r.get_center().y - tip.size.y / 2.0, 10.0, vh - 10.0 - tip.size.y))
+	var rail: bool = parts[0] in ["mod", "cons", "lemma"]
+	var bw := 0.0
+	if rail and not buttons.is_empty():
+		bw = 84.0 + 6.0
+	var rx: float = r.position.x
+	if parts[0] in ["mod", "lemma"] and is_instance_valid(relic_rail):
+		rx = relic_rail.get_global_rect().position.x    # left of the whole column (two columns)
+	if rail:
+		# The Relics and Upgrades columns are at the right: the tip opens to their left, toward
+		# the grid, with Sell / Use between the tip and the column.
+		var vh2 := get_viewport_rect().size.y
+		tip.position = Vector2(maxf(SIDE_W + 20.0, rx - 12.0 - bw - tip.size.x),
+			clampf(r.get_center().y - tip.size.y / 2.0, 10.0, vh2 - 10.0 - tip.size.y))
 	tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var bx := r.end.x + 6
+	if rail:
+		bx = rx - 6 - 84
 	for k in buttons.size():
 		var b := K.button(buttons[k][0], buttons[k][1], 20, Vector2(84, 60))
 		b.set_meta("sfx", {"Buy": "", "Sell": "coin", "Use": "tool"}.get(str(buttons[k][0]).split("\n")[0], "button"))
@@ -1730,16 +1775,27 @@ func _tip_box(name: String, effect: String, badge: String, badge_col: Color) -> 
 
 # ── Challenge select ────────────────────────────────────────────────────────────
 
+## Width left for the main area between the sidebar and the Relics and right columns.
+func _main_width() -> float:
+	var sep: int = root.get_theme_constant("separation")
+	var w: float = get_viewport_rect().size.x - 20.0 - SIDE_W - sep
+	for rail in [relic_rail, right_rail]:
+		if rail:
+			w -= rail.get_combined_minimum_size().x + sep
+	return w
+
+
 func _blind_select(main: VBoxContainer, entering: bool) -> void:
 	var run = Game.run
 	var h := K.hbox(16)
 	h.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	var card_w: float = clampf((_main_width() - 32.0) / 3.0 - 10.0, 220.0, 300.0)
 	for b in 3:
 		var current: bool = b == run.blind
 		var col := _blind_color(b)
 		var p := K.panel(K.PANEL_DARK if current else K.PANEL_DARK.lerp(Color.BLACK, 0.2), 10)
-		p.custom_minimum_size = Vector2(300, 0)
+		p.custom_minimum_size = Vector2(card_w, 0)
 		p.size_flags_vertical = Control.SIZE_SHRINK_END
 		var v := K.vbox(8)
 		p.add_child(v)
@@ -1790,7 +1846,7 @@ func _blind_select(main: VBoxContainer, entering: bool) -> void:
 		req.add_child(K.center(K.rich("Reward: [color=#%s]%s[/color]" % [K.GOLD.to_html(false), "$".repeat(run.reward_for(b))], 22, true, -1)))
 		inner.add_child(K.box(req, Color(0, 0, 0, 0.35), 6, 10))
 		if offers:
-			inner.add_child(_skip_offer(b, current))
+			inner.add_child(_skip_offer(b, current, card_w))
 		v.add_child(K.box(inner, col.darkened(0.55), 8, 10))
 		if not current:
 			p.modulate = Color(0.75, 0.75, 0.75, 0.85)
@@ -1845,8 +1901,10 @@ func _lemma_effect(l: Dictionary) -> String:
 
 
 ## On the Minor and Major Challenge: the Lemma for skipping it, and the Skip button.
-func _skip_offer(b: int, current: bool) -> Control:
+func _skip_offer(b: int, current: bool, card_w := 300.0) -> Control:
 	var run = Game.run
+	# The text takes what the card leaves after the token, the Skip button and the paddings.
+	var text_w: float = maxf(110.0, card_w - 54.0 - 8.0 - (84.0 if current else 0.0) - 70.0)
 	var l: Dictionary = run.blind_lemmas[b]
 	var row := K.hbox(8)
 	var tok := _lemma_token(l, Vector2(54, 54))
@@ -1856,9 +1914,9 @@ func _skip_offer(b: int, current: bool) -> Control:
 	row.add_child(tok)
 	var tv := K.vbox(0)
 	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tv.add_child(_fitting(K.label(Game.run_entry("lemmas", l["id"]).get("name", ""), 17), 150 if current else 220))
+	tv.add_child(_fitting(K.label(Game.run_entry("lemmas", l["id"]).get("name", ""), 17), text_w))
 	var eff := K.para(_lemma_effect(l), 14)
-	eff.custom_minimum_size = Vector2(150 if current else 220, 0)
+	eff.custom_minimum_size = Vector2(text_w, 0)
 	tv.add_child(eff)
 	row.add_child(tv)
 	if current:
@@ -1929,11 +1987,13 @@ func _round(main: VBoxContainer) -> void:
 	for c in main.get_children():
 		if c != mid:
 			used_h += c.get_combined_minimum_size().y + main.get_theme_constant("separation")
-	var used_w := 20.0 + SIDE_W + root.get_theme_constant("separation")
-	if playing:
-		var pad := _keypad()
-		mid.add_child(pad)
-		used_w += pad.get_combined_minimum_size().x + mid.get_theme_constant("separation")
+	var sep: int = root.get_theme_constant("separation")
+	if playing and right_rail:
+		right_rail.add_child(_keypad())
+	var used_w := 20.0 + SIDE_W + sep
+	for rail in [relic_rail, right_rail]:
+		if rail:
+			used_w += rail.get_combined_minimum_size().x + sep
 	var vs := get_viewport_rect().size
 	gv.add_child(_grid_view(vs.y - 20.0 - used_h, vs.x - used_w))
 
