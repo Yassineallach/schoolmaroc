@@ -1,0 +1,12 @@
+{
+ "_base": {
+  "ante": 6.69,
+  "runs": 16,
+  "wins": 2
+ },
+ "perfect_square": {
+  "ante": 6.5,
+  "runs": 16,
+  "wins": 2
+ }
+}

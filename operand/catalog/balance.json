@@ -473,9 +473,9 @@
   "method": "whole runs (6)"
  },
  "perfect_square": {
-  "verdict": "out",
+  "verdict": "balanced",
   "metric": {
-   "ante_delta": -1.07
+   "ante_delta": -0.19
   },
   "method": "whole runs (16)"
  },
@@ -668,11 +668,11 @@
   "method": "whole runs (16)"
  },
  "absorption": {
-  "verdict": "out",
+  "verdict": "balanced",
   "metric": {
-   "ante_delta": 3.17
+   "ante_delta": 0.62
   },
-  "method": "whole runs (6)"
+  "method": "whole runs (16)"
  },
  "zero_generator": {
   "verdict": "out",
@@ -844,11 +844,11 @@
   "method": "whole runs (6)"
  },
  "replication": {
-  "verdict": "out",
+  "verdict": "balanced",
   "metric": {
-   "ante_delta": 2.17
+   "ante_delta": 0.25
   },
-  "method": "whole runs (6)"
+  "method": "whole runs (16)"
  },
  "nines": {
   "verdict": "balanced",
@@ -896,11 +896,11 @@
   "method": "whole runs (6)"
  },
  "shrinking_bound": {
-  "verdict": "out",
+  "verdict": "balanced",
   "metric": {
-   "ante_delta": 1.67
+   "ante_delta": -0.75
   },
-  "method": "whole runs (6)"
+  "method": "whole runs (16)"
  },
  "deficit": {
   "verdict": "balanced",
@@ -3511,12 +3511,12 @@
   "method": "whole runs (6)"
  },
  "c_knife": {
-  "verdict": "out",
+  "verdict": "balanced",
   "metric": {
-   "ante": 9,
-   "standard": 5.83
+   "ante": 5.69,
+   "standard": 6.69
   },
-  "method": "whole runs (6)"
+  "method": "whole runs (16)"
  },
  "c_xray": {
   "verdict": "balanced",
@@ -3599,12 +3599,12 @@
   "method": "whole runs (6)"
  },
  "c_monolith": {
-  "verdict": "out",
+  "verdict": "balanced",
   "metric": {
-   "ante": 8.17,
-   "standard": 5.83
+   "ante": 7.81,
+   "standard": 6.69
   },
-  "method": "whole runs (6)"
+  "method": "whole runs (16)"
  },
  "c_blast": {
   "verdict": "balanced",
@@ -3615,12 +3615,12 @@
   "method": "whole runs (6)"
  },
  "c_five": {
-  "verdict": "out",
+  "verdict": "balanced",
   "metric": {
-   "ante": 8.33,
-   "standard": 5.83
+   "ante": 6.25,
+   "standard": 6.69
   },
-  "method": "whole runs (6)"
+  "method": "whole runs (16)"
  },
  "c_needle": {
   "verdict": "balanced",

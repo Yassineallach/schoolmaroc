@@ -1,0 +1,22 @@
+{
+ "_base": {
+  "ante": 6.69,
+  "runs": 16,
+  "wins": 2
+ },
+ "c_five": {
+  "ante": 6.25,
+  "runs": 16,
+  "wins": 4
+ },
+ "c_knife": {
+  "ante": 5.69,
+  "runs": 16,
+  "wins": 0
+ },
+ "c_monolith": {
+  "ante": 7.81,
+  "runs": 16,
+  "wins": 8
+ }
+}

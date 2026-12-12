@@ -1,0 +1,22 @@
+{
+ "_base": {
+  "ante": 6.69,
+  "wins": 2,
+  "runs": 16
+ },
+ "absorption": {
+  "ante": 7.31,
+  "wins": 2,
+  "runs": 16
+ },
+ "replication": {
+  "ante": 6.94,
+  "wins": 6,
+  "runs": 16
+ },
+ "shrinking_bound": {
+  "ante": 5.94,
+  "wins": 2,
+  "runs": 16
+ }
+}

@@ -45,4 +45,108 @@ Copy the `user://` outputs into `balance/` and run `node tools/balance-report.mj
 
 ## Results and changes
 
-RESULTS_PLACEHOLDER
+Per-item verdicts and numbers are in `catalog/balance.json`; the counts per category are in
+`docs/04-checklist.md` (Balanced column). The raw measurements are in `balance/`.
+
+### Requirement curve
+
+The old curve (600 → 45,000) gave the bot 1 win in 16 runs, with most runs over by Ante 2–3.
+Five curves were tried at 16 runs each. The adopted one, `[300, 800, 1800, 3500, 6000, 9000, 12500, 17000]`,
+gives 4 wins in 16 with a median Ante of 7 and losses spread over Antes 4–8.
+
+### Hands
+
+- **Simple** could never be scored: no grid layout has a 2-cell line. It now means "plus and
+  minus only, both used" (10 × 1, +10/+1 per level), reachable on about 59% of lines, between
+  Mixed (96%) and All Plus (48%).
+- **Step** was rarer than **Primes** but worth less. Their values and ranks swapped (Step 50 × 5,
+  Primes 40 × 4). They are now within sampling error of each other (50% vs 49%).
+
+### Relics
+
+The one-Challenge medians of V per $ are about 0.09 (common), 0.035 (uncommon) and 0.10 (rare).
+Uncommon Relics are weaker per $ than commons, mostly because many are conditional.
+
+Changes, all re-measured afterwards:
+
+| Relic | Before | After |
+|---|---|---|
+| Factor, Summand | +3 Mult per × / + | +5 |
+| Runner | +12 Mult, contains a Run | +16 |
+| Successor | +12 Mult (same rule as Runner) | +20, only when the line scores as a Run |
+| Gilt Edge | $4 per Gilded cell | $6 |
+| Nine Pending | ×1.5 per pending 9 | ×2.25 |
+| Prime Hunter | ×1.5 | ×2.5 |
+| Plus Stone | 1 in 2: ×1.75 | 1 in 2: ×2.5 |
+| Cross Product | ×1.25 per junction | ×2 |
+| Exact Change | $1 per junction | $2 |
+| Qualification | ×3 with 4+ special cells (+2.5 Antes) | needs 6+ (+0.31) |
+| Absorb Coating | ×0.1 per coated cell (+2.0 Antes) | ×0.05 (−0.57) |
+| Absorption | Mult = 2× sell value (+3.2 Antes) | 1× (+0.62) |
+| Replication | ×0.25 per special cell (+2.2 Antes) | ×0.1 (+0.25) |
+| Null Set | ×1 per empty slot (−1.75 Antes: the bot fills its slots) | at least ×1.5 |
+| Zero Generator | Zero cell each Challenge (−1.75 Antes) | also $2 per Challenge |
+| Breadth | +2 Rewrites, −1 Play (−2.3 Antes) | also $1 per unused Rewrite |
+| Perfect Square | +4 Chips per 4-cell line (−1.07 Antes) | +10 (−0.19) |
+
+Still out of band: **Isotope** (×3 for $4) is kept as it is. It only appears after Half-Life
+decays, and that gate is what balances it; the per-$ measure cannot see the gate. **Echo** (−1.19 Antes) retriggers
+pending-digit effects, which the bot rarely sets up. RELIC_TAIL
+
+### Bosses
+
+The first comparison was wrong. "Boss off" was set after the Challenge had started, so set-up
+rules (operator bans, 1 Play, no Rewrites, a banned digit) applied in both runs. Then the grid
+differed between the two runs. The final measurement uses the same grid, 10 seeds and Hands at
+level 2–3.
+
+- Most Bosses are mild for the bot: 26 of 36 measure an effective difficulty under 1.2. The
+  catalog difficulty (documentation only; the game never reads it) was set to the measured tier
+  for every measured Boss.
+- **The Eraser** helped the player (0.95): its new targets gave the bot fresh options. The new
+  targets now stay hidden until their line is full (1.09).
+- **The Inverter** helped the player (0.98): All Plus got All Divide's bonus. Each pure Form now
+  scores as the next more common one (1.03).
+- 12 Bosses have no measurable effect on the bot and stay *unmeasured*: information (Fog, Mask,
+  Permutation), operator and digit bans the bot routes around (Integer, Absolute, Abstainer,
+  Shackle), line rules it always meets (Purist, Prime Master, Repeater), and Rewrite/pending-digit
+  rules it never relies on (Drought, Recurrence). For a player who plans ahead they may matter more;
+  operator bans in particular look too weak and need human playtesting.
+
+### Theorems, Lemmas, Packs
+
+- **Tool Monopoly** (Tools 4× as common) crowded Relics out of the shop: −1.75 Antes over 16 runs.
+  It now keeps Tool Supply's 2× rate and makes Tools $1 cheaper (−1.0).
+- **Regression** was measured unfairly at the start of a run, where −1 Ante does nothing. It is
+  now redeemed when Ante 3 begins in the measurement (−0.38). Sky Survey and Power Set were
+  within the band at 16 runs.
+- Theorems and Lemmas with exactly no effect on the bot's runs stay *unmeasured*.
+- A free Pack of each kind changed the bot's runs by −0.83 to +0.5 Antes. The bot takes the first
+  choice, so this only shows that no Pack is broken.
+
+### Tools, Anomalies, special cells
+
+- **Doubling Time** (max +$20) and **Annihilate** (+$20) were worth more than a doubled Challenge.
+  They now pay at most $8 and $10.
+- The bot first used Tools on the first valid target. It now tries up to 12 targets on a copy of
+  the run and keeps the best. A held-digit scenario covers Iron, Gilded and the Tools that make them.
+- Tools that edit written digits (Double, Halve, Complement, Increment, Decrement), copy or recall
+  items, and marks that create items when held stay *unmeasured*. Stickers are not measured on
+  their own.
+
+### Rule Variants, Rigor, Trials
+
+- **Composite Rules** (only 1, 4, 6, 8, 9) cost 2.8 Antes. It now keeps 2 (no odd primes)
+  and costs 1.2. Every other Bag is within ±1.5 Antes of the standard Bag.
+- Rigor gets harder level by level up to Rigor 3. From Rigor 3 to 8 the bot reaches Ante 3.5–3.75
+  at every level, a floor effect: its runs already end before the later Rigor rules matter.
+- Trials: **Six Rewrites**, **Absorption Edge** and **Monolith** were 2.2–3.2 Antes easier than a
+  standard run. Six Rewrites had nothing standing in for the reference's smaller hand. Each now
+  has 3 Plays per round, and all three are within 1.5 Antes of a standard run. The hardest Trials
+  (Needle 2.5, Omelette 2.7) still clear Ante 2 on average.
+
+### What is left
+
+Everything marked *unmeasured* or *out* in `catalog/balance.json`. The main gaps are effects
+the bot cannot feel (information, planning, pending digits) and the systems not measured on their
+own (economy, shop, rarity, endless). Human playtesting is the next step.
