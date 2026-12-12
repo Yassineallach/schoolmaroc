@@ -8,9 +8,10 @@ The prompts ask for a pixel sprite on a flat magenta (#FF00FF) background. This:
 1. makes the magenta background (and its blurred fringe) transparent;
 2. finds the size of one drawn pixel block in the picture and samples one colour per block,
    so a picture with blurred or uneven blocks becomes clean pixels;
-3. snaps every colour to the game palette;
-4. centres the sprite on the pixel grid (shrinking it with nearest-neighbour if it was drawn
-   larger than the grid) and scales it up by a whole number to the file size.
+3. merges the near-identical shades a generator leaves into a few clean colours;
+4. centres the sprite on the pixel grid and scales it up by a whole number to the file size.
+   A sprite drawn with more pixels than its grid keeps all of them, at the largest whole-number
+   scale that fits the file size.
 Needs Pillow (pip install pillow).
 """
 import sys
@@ -37,50 +38,70 @@ def nearest(p):
 
 
 def block_size(img, box, gw, gh):
-    """The size of one drawn pixel block. The prompt draws the grid across the whole picture, so
-    it is near width / grid width; the exact size is the one whose block boundaries (starting
-    at the sprite's edge) fall on the strongest colour edges."""
+    """The size of one drawn pixel block: the largest size whose block boundaries (counted from
+    the sprite's edge) account for nearly every sharp colour edge in the sprite. A double size
+    misses half the edges; a half size explains them all but is smaller."""
     x0, y0, x1, y1 = box
     px = img.load()
     w, h = img.size
-    # colour-edge strength per column and per row inside the sprite
-    colg = [0.0] * w
-    rowg = [0.0] * h
-    step = max(1, (y1 - y0) // 60)
-    for y in range(y0, y1, step):
+
+    def diff(a, c):
+        return abs(a[0] - c[0]) + abs(a[1] - c[1]) + abs(a[2] - c[2]) + abs(a[3] - c[3])
+
+    colg = [0.0] * (w + 1)
+    rowg = [0.0] * (h + 1)
+    for y in range(y0, y1, max(1, (y1 - y0) // 80)):
         for x in range(x0 + 1, x1):
-            a, c = px[x - 1, y], px[x, y]
-            colg[x] += abs(a[0] - c[0]) + abs(a[1] - c[1]) + abs(a[2] - c[2]) + abs(a[3] - c[3])
-    step = max(1, (x1 - x0) // 60)
-    for x in range(x0, x1, step):
+            colg[x] += diff(px[x - 1, y], px[x, y])
+    for x in range(x0, x1, max(1, (x1 - x0) // 80)):
         for y in range(y0 + 1, y1):
-            a, c = px[x, y - 1], px[x, y]
-            rowg[y] += abs(a[0] - c[0]) + abs(a[1] - c[1]) + abs(a[2] - c[2]) + abs(a[3] - c[3])
+            rowg[y] += diff(px[x, y - 1], px[x, y])
+
+    def peaks(g, lo, hi):
+        top = max(g[lo:hi] or [0])
+        out = []
+        for i in range(lo + 1, hi - 1):
+            if g[i] >= top * 0.15 and g[i] >= g[i - 1] and g[i] >= g[i + 1]:
+                if not out or i - out[-1] > 2:
+                    out.append(i)
+        return out
+
+    # Gaps between neighbouring edges are whole numbers of blocks. Using gaps (not distances
+    # from the sprite's edge) ignores the slow drift of a generator's uneven blocks.
+    gaps = []
+    for ps in (peaks(colg, x0, x1 + 1), peaks(rowg, y0, y1 + 1)):
+        gaps += [b - a for a, b in zip(ps, ps[1:]) if b - a >= 3]
     guess = min(w / gw, h / gh)
-    best, best_score = guess, -1.0
-    b = guess * 0.5
-    while b <= guess * 1.6:
-        score, n = 0.0, 0
-        k = 1
-        while x0 + k * b < x1 - 1:
-            xi = int(round(x0 + k * b))
-            score += max(colg[max(0, xi - 1):xi + 2])
-            n += 1
-            k += 1
-        k = 1
-        while y0 + k * b < y1 - 1:
-            yi = int(round(y0 + k * b))
-            score += max(rowg[max(0, yi - 1):yi + 2])
-            n += 1
-            k += 1
-        # blocks must also tile the sprite's size
-        fit = abs((x1 - x0) / b - round((x1 - x0) / b)) + abs((y1 - y0) / b - round((y1 - y0) / b))
-        if n:
-            s = score / n * (1.0 - min(0.9, fit))
-            if s > best_score:
-                best, best_score = b, s
+    if not gaps:
+        return guess
+    best_b, best_err = guess, 9.0
+    b = 3.0
+    while b <= guess * 2.0:
+        err = sum(abs(g / b - max(1, round(g / b))) for g in gaps) / len(gaps)
+        if err <= best_err + 0.01:                 # near-ties go to the larger size
+            best_b, best_err = b, min(err, best_err)
         b += 0.25
-    return best
+    return best_b
+
+
+def clean_colours(sprite, most=16):
+    """Merges the near-identical shades a generator leaves into at most `most` colours, keeping
+    each colour's own value (highlights and shadows stay)."""
+    px = sprite.load()
+    counts = Counter(px[x, y][:3] for y in range(sprite.height) for x in range(sprite.width) if px[x, y][3])
+    keep = []
+    for c, _ in counts.most_common():
+        if all(sum((a - b) ** 2 for a, b in zip(c, k)) > 18 ** 2 for k in keep):
+            keep.append(c)
+        if len(keep) >= most:
+            break
+    for y in range(sprite.height):
+        for x in range(sprite.width):
+            p = px[x, y]
+            if p[3]:
+                c = min(keep, key=lambda k: sum((a - b) ** 2 for a, b in zip(p[:3], k)))
+                px[x, y] = (*c, 255)
+    return sprite
 
 
 def main():
@@ -115,17 +136,28 @@ def main():
                 for xx in range(int(box[0] + (i + 0.25) * bw), int(box[0] + (i + 0.75) * bw) + 1):
                     if 0 <= xx < img.width and 0 <= yy < img.height:
                         p = px[xx, yy]
-                        votes[nearest(p[:3]) if p[3] else None] += 1
+                        votes[(p[0] // 6 * 6, p[1] // 6 * 6, p[2] // 6 * 6) if p[3] else None] += 1
             c, _ = votes.most_common(1)[0]
             sp[i, j] = (*c, 255) if c else (0, 0, 0, 0)
-    if cols > gw or rows > gh:
-        f = min(gw / cols, gh / rows)
-        sprite = sprite.resize((max(1, int(cols * f)), max(1, int(rows * f))), Image.NEAREST)
-    grid = Image.new("RGBA", (gw, gh), (0, 0, 0, 0))
-    grid.paste(sprite, ((gw - sprite.width) // 2, (gh - sprite.height) // 2))
+    sprite = clean_colours(sprite)
     dst.parent.mkdir(parents=True, exist_ok=True)
-    grid.resize((sw, sh), Image.NEAREST).save(dst)
-    print(f"{dst}: drawn pixel ≈ {b:.2f}px, sprite {sprite.width}x{sprite.height} on a {gw}x{gh} grid, saved {sw}x{sh}")
+    out = Image.new("RGBA", (sw, sh), (0, 0, 0, 0))
+    if cols <= gw and rows <= gh:
+        grid = Image.new("RGBA", (gw, gh), (0, 0, 0, 0))
+        grid.paste(sprite, ((gw - cols) // 2, (gh - rows) // 2))
+        out = grid.resize((sw, sh), Image.NEAREST)
+        note = f"on its {gw}x{gh} grid"
+    else:
+        # Drawn with more pixels than asked: keep every one, at the largest whole-number scale
+        # that fits the file size (a smaller scale than the grid's, so it stays crisp).
+        k = max(1, min(sw // cols, sh // rows))
+        big = sprite.resize((cols * k, rows * k), Image.NEAREST)
+        if big.width > sw or big.height > sh:
+            big = big.resize((min(sw, big.width), min(sh, big.height)), Image.NEAREST)
+        out.paste(big, ((sw - big.width) // 2, (sh - big.height) // 2))
+        note = f"drawn larger than the {gw}x{gh} grid, kept at x{k}"
+    out.save(dst)
+    print(f"{dst}: drawn pixel {b:.2f}px, sprite {cols}x{rows} ({note}), saved {sw}x{sh}")
 
 
 if __name__ == "__main__":
