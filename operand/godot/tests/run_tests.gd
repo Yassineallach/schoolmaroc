@@ -348,11 +348,12 @@ func test_run(catalog: Dictionary) -> void:
 	eq(Registry.is_implemented("bosses", r.boss_id), true, "run: Boss is an implemented one")
 	r.start_blind()
 	r.requirement = 10000000  # keep the round going through the checks below
-	eq([r.phase, r.plays_left, r.rewrites_left, r.entries.size(), r.grid.specials.size()], ["round", 4, 4, 0, 1], "run: Challenge starts with an empty grid and 1 special cell")
+	eq([r.phase, r.plays_left, r.rewrites_left, r.entries.size(), r.grid.specials.size() >= 1], ["round", 4, 4, 0, true], "run: Challenge starts with an empty grid and its special cells")
+	eq([r.grid.staged, r.open_lines().size(), r.grid.lines.size() > r.open_lines().size()], [true, Run.AREA, true], "area: a Challenge opens 6 lines of a larger grid")
 	# Errors leave state unchanged
 	eq(r.submit(0)["ok"], false, "run: empty line rejected")
 	eq(r.set_digit(Vector2i(0, 0), 5)["ok"], false, "run: cannot write into a clue block")
-	var li := 0
+	var li: int = r.open_lines()[0]
 	var cells: Array = r.grid.lines[li]["cells"]
 	eq(r.set_digit(cells[0], 0)["ok"], false, "run: 0 is not an allowed digit")
 	# Write digits, change one, read back
@@ -414,10 +415,10 @@ func test_run(catalog: Dictionary) -> void:
 	# Held special cells: a digit in an Iron cell outside the line gives ×1.5
 	var h = Run.new_run(catalog, "HELD")
 	h.start_blind()
-	var sc: Vector2i = h.grid.specials.keys()[0]
+	var sc: Vector2i = h.grid.visible_cells()[0]
 	h.grid.specials[sc] = {"coating": "iron_c"}
 	var other := -1
-	for k in h.grid.lines.size():
+	for k in h.open_lines():
 		if not h.grid.lines[k]["cells"].has(sc):
 			other = k
 			break
@@ -433,7 +434,7 @@ func test_run(catalog: Dictionary) -> void:
 	bc.rules["banned_ops"] = []
 	bc.rules["digits"] = [1, 2, 3, 4, 5, 6, 7, 8, 9]
 	var b3 := -1
-	for k in bc.grid.lines.size():
+	for k in bc.open_lines():
 		if bc.grid.lines[k]["cells"].size() == 3:
 			b3 = k
 			break
@@ -637,6 +638,8 @@ func test_trials(catalog: Dictionary) -> void:
 		lines += r.grid.lines.size()
 		hidden += r.trial_state["hidden"].size()
 		for li in r.trial_state["hidden"]:
+			if not r.grid.is_open(li):
+				continue          # not revealed yet: nothing shows at all
 			if not r.target_hidden(li):
 				reveal_ok = false
 			for c in r.grid.lines[li]["cells"]:
@@ -2224,7 +2227,7 @@ func test_relics_2(catalog: Dictionary) -> void:
 	cm.modifiers.append(mod(catalog, "completionist"))
 	cm.start_blind()
 	cm.requirement = 100000000
-	cm.plays_left = 99
+	cm.plays_left = cm.open_lines().size()     # exactly enough to clear the area, so none grow
 	var guard := 0
 	while not cm.open_lines().is_empty() and guard < 80:
 		guard += 1
@@ -2233,7 +2236,7 @@ func test_relics_2(catalog: Dictionary) -> void:
 			if not cm.is_locked(c):
 				cm.entries[c] = cm.grid.solution[c]
 		cm.submit(li)
-	eq([cm.stats.get("grids_completed", 0), float(cm.modifiers[0].state.get("x", 1.0))], [1, 1.5], "relic completionist: playing every line of the grid gives ×0.5")
+	eq([cm.stats.get("grids_completed", 0), float(cm.modifiers[0].state.get("x", 1.0))], [1, 1.5], "relic completionist: clearing every open line of the area gives ×0.5")
 	for id in ["iteration", "abstention", "conjecture", "liquidity", "shard_count", "law_large_numbers", "replication", "completionist"]:
 		covered.append(id)
 	# Lines played: Tools, Anomalies, levels, cells
@@ -3337,10 +3340,15 @@ func test_ante_grid(catalog: Dictionary) -> void:
 	_play_hidden(r, r.open_lines()[0])
 	eq(r.phase, "cash_out", "ante: reaching the score ends the Challenge at once")
 	var g1 = r.grid
+	var carried: Array = r.open_lines()
+	var revealed0: int = r.grid.revealed.size()
 	r.cash_out()
 	r.leave_shop()
 	r.start_blind()
-	eq([r.grid == g1, r.open_lines().size(), r.plays_left, r.score], [true, lines0 - 2, 4, 0], "ante: the next Challenge plays on the same grid, with its lines left and fresh Plays")
+	eq([r.grid == g1, r.open_lines().size(), r.plays_left, r.score], [true, Run.AREA, 4, 0], "ante: the next Challenge plays on the same grid, with 6 open lines and fresh Plays")
+	eq([carried.all(func(li): return r.open_lines().has(li)), r.grid.revealed.size() - revealed0], [true, Run.AREA_NEW], "area: unplayed lines carry over and new ones open beside them")
+	var crosses: bool = r.area_new.all(func(li): return r.grid.lines[li]["cells"].any(func(c): return r.grid.lines_at(c).any(func(o): return o != li and r.grid.revealed.has(o))))
+	is_true(crosses, "area: new lines grow from the revealed part (they cross it)")
 	var b = Run.from_dict(catalog, JSON.parse_string(JSON.stringify(r.to_dict())))
 	eq([b.grid_ante, b.open_lines().size(), b.grid.tiles.size()], [r.grid_ante, r.open_lines().size(), r.grid.tiles.size()], "ante: the shared grid survives save and load")
 	# A new Ante makes a new grid
@@ -3355,14 +3363,25 @@ func test_ante_grid(catalog: Dictionary) -> void:
 	r.leave_shop()
 	r.start_blind()
 	eq([r.ante, r.grid != g1, r.grid.tiles.size()], [2, true, 0], "ante: a new Ante starts a new grid")
-	# Out of lines before the score: a loss
+	# More Plays than open lines: the area grows, so a Challenge never runs out of lines
 	var l = Run.new_run(catalog, "ANTE2")
 	l.start_blind()
 	l.requirement = 10000000
-	l.plays_left = 99
-	for li in l.open_lines():
-		_play_hidden(l, li)
-	eq([l.phase, l.open_lines().size()], ["lost", 0], "ante: running out of grid lines short of the score loses")
+	l.plays_left = 12
+	var grew := 0
+	for k in 10:
+		var res: Dictionary = _play_hidden(l, l.open_lines()[0])
+		grew += res.get("grown", []).size()
+	eq([l.phase, l.open_lines().size() >= l.plays_left, grew > 0], ["round", true, true], "area: more Plays than open lines grows the area")
+	var hidden_fill_ok: bool = l.open_lines().all(func(li): return l._line_consistent(li))
+	is_true(hidden_fill_ok, "area: every grown line can be hit (its hidden fill fits the locked digits)")
+	# The whole grid used up: the Ante goes on in a fresh grid
+	for i in l.grid.lines.size():
+		l.grid.revealed[i] = true
+		l.grid.lines[i]["done"] = true
+	var g_old = l.grid
+	var got: Array = l._grow(3)
+	eq([l.grid != g_old, got.size(), l.open_lines().size(), int(l.stats.get("grids_exhausted", 0))], [true, 3, 3, 1], "area: a used-up grid gives way to a fresh one")
 	# A line made impossible by locked digits shows as stuck; a Rewrite rescues it
 	var s = Run.new_run(catalog, "ANTE3")
 	s.start_blind()

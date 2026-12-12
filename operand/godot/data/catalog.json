@@ -1380,7 +1380,7 @@
   {
    "id": "completionist",
    "name": "Completionist",
-   "effect": "Gains ×0.5 Mult each time a whole grid is completed.",
+   "effect": "Gains ×0.5 Mult each time the whole open area is cleared (every open line played).",
    "rarity": "rare",
    "cost": 8
   },
@@ -2869,7 +2869,7 @@
   {
    "id": "a_grid",
    "name": "Completed Proof",
-   "effect": "Fill an entire grid in one Challenge.",
+   "effect": "Clear the whole open area in one Challenge, with no lines carried over.",
    "extra": ""
   },
   {

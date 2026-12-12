@@ -1,5 +1,5 @@
 extends "res://core/effect.gd"
-## Completionist: gains ×0.5 Mult each time a whole grid is completed.
+## Completionist: gains ×0.5 Mult each time the whole open area is cleared (every open line played).
 
 func on_line_scored(_ctx: Dictionary) -> Dictionary:
 	var x: float = float(state.get("x", 1.0))

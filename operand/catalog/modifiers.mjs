@@ -179,7 +179,7 @@ const rows = [
   ['geometer', null, null, 'Geometer', '×2.5 Mult if the line is Geometric.', 'rare', 'Binary Rules'],
   ['parity_bit', null, null, 'Parity Bit', '+12 Mult if the line is a Parity pattern.', 'common', 'Even/Odd Function'],
   ['factorial', null, null, 'Factorial', '×1.5 Mult if the target is 1, 2, 6, 24, 120 or 720.', 'uncommon', 'Product'],
-  ['completionist', null, null, 'Completionist', 'Gains ×0.5 Mult each time a whole grid is completed.', 'rare', 'many Plays'],
+  ['completionist', null, null, 'Completionist', 'Gains ×0.5 Mult each time the whole open area is cleared (every open line played).', 'rare', 'many Plays'],
   ['floor_function', null, null, 'Floor Function', 'Division need not be exact; results round down. Lines using a rounded ÷ score ×0.8.', 'uncommon', 'Quotient form'],
   ['paradox', null, null, 'Paradox', '×3 Mult, −1 Play each round (risk/reward).', 'rare', 'Trade-off'],
 ];

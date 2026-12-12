@@ -1733,6 +1733,8 @@ func _blind_select(main: VBoxContainer, entering: bool) -> void:
 		sb.pressed.connect(func():
 			_reset_round_ui()
 			_act(run.start_blind())
+			if run.area_new.size() > 0 and run.blind > 0:
+				toast("%d new line%s open up" % [run.area_new.size(), "" if run.area_new.size() == 1 else "s"])
 			if not run.start_rewritten.is_empty():
 				toast("This Challenge's rules made %d clue%s impossible: rewritten for free" % [run.start_rewritten.size(), "" if run.start_rewritten.size() == 1 else "s"]))
 		v.add_child(sb)
@@ -1948,8 +1950,9 @@ func _select_line(i: int, cell := Vector2i(-1, -1)) -> void:
 func _grid_view(height: float, width: float) -> Control:
 	var run = Game.run
 	var g = run.grid
-	var cols: int = g.width + 1
-	var rows: int = g.height + 1
+	var view: Rect2i = g.view_rect()     # the revealed area with a fog border (docs/02-design.md §4)
+	var cols: int = view.size.x
+	var rows: int = view.size.y
 	var frame_pad := 16.0       # the frame panel's margin, top and bottom
 	var avail_h := height - frame_pad
 	var avail_w := width - frame_pad
@@ -1962,11 +1965,13 @@ func _grid_view(height: float, width: float) -> Control:
 	var status: String = run.line_status(sel_line) if sel_line >= 0 else ""
 	for y in rows:
 		for x in cols:
-			var c := Vector2i(x, y)
-			if g.is_block(c):
+			var c := view.position + Vector2i(x, y)
+			if g.is_visible(c):
+				gc.add_child(_cell_button(c, cell, sel_cells.has(c), status))
+			elif g.is_block(c) and _shows_clue(g, c):
 				gc.add_child(_clue_cell(c, cell))
 			else:
-				gc.add_child(_cell_button(c, cell, sel_cells.has(c), status))
+				gc.add_child(_fog_cell(cell))
 	var frame := K.panel(Color(0, 0, 0, 0.32), 8, false)
 	frame.add_child(gc)
 	var center := K.center(frame)
@@ -2046,6 +2051,26 @@ func _cell_button(c: Vector2i, cell: int, on_line: bool, status: String) -> Cont
 	return b
 
 
+## A block shows clues only for revealed lines; everything else outside the area is fog.
+func _shows_clue(g, c: Vector2i) -> bool:
+	if not g.staged:
+		return true
+	for i in g.lines.size():
+		if g.lines[i]["clue"] == c and g.is_revealed(i):
+			return true
+	return false
+
+
+## Unrevealed grid: no hint of what lies there (cell, block or the grid's edge).
+func _fog_cell(cell: int) -> Control:
+	var p := Panel.new()
+	p.custom_minimum_size = Vector2(cell, cell)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var s := K.sb(Color(1, 1, 1, 0.04), 9, 0)
+	p.add_theme_stylebox_override("panel", s)
+	return p
+
+
 func _clue_cell(c: Vector2i, cell: int) -> Control:
 	var run = Game.run
 	var g = run.grid
@@ -2063,7 +2088,7 @@ func _clue_cell(c: Vector2i, cell: int) -> Control:
 	var mine: Array = []
 	for i in g.lines.size():
 		var l: Dictionary = g.lines[i]
-		if l["clue"] != c:
+		if l["clue"] != c or not g.is_revealed(i):
 			continue
 		mine.append(i)
 		var st: String = run.line_status(i) if run.phase == "round" else ("done" if l["done"] else "")
@@ -2453,6 +2478,8 @@ func _playback(r: Dictionary, line_cells: Array, held_cells: Array) -> void:
 	if r.has("rewritten"):
 		Sound.play("slice")
 		toast("The Eraser rewrote %d targets" % r["rewritten"].size())
+	if not r.get("grown", []).is_empty():
+		toast("The grid grows: %d new line%s" % [r["grown"].size(), "" if r["grown"].size() == 1 else "s"])
 	if r.has("level_down"):
 		Sound.play("negative", 1.0, 0.8)
 		toast("%s lost a level" % _hand_name("patterns", r["level_down"]))

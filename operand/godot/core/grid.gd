@@ -32,11 +32,21 @@ var max_run := MAX_RUN         # longest line: MAX_RUN, or fewer when few digits
 var read_tol := 0             # near-miss tolerance in force (Estimation, Rounding): set by the run
 var read_loose := false       # brackets or Floor Function in force: exact search would under-count
 var lines: Array = []         # [{dir, cells: Array[Vector2i], clue, target, done, solution_ops}]
+## Staged grids (docs/02-design.md §4): an Ante's grid is larger than what is in play and stays in
+## fog; lines are revealed area by area, each new one crossing a line already revealed. A line
+## that is not revealed is not open. Unstaged grids (tests, tools) have every line revealed.
+var staged := false
+var revealed := {}            # line index → true
 
 
-## Ante grids: 6×6 for Antes 1–2, 7×7 from Ante 3.
-static func size_for_ante(ante: int) -> int:
+## Ante grids: 6×6 for Antes 1–2, 7×7 from Ante 3. Staged grids are 9×9 (23–31 lines).
+static func size_for_ante(ante: int, staged_grid := false) -> int:
+	if staged_grid:
+		return STAGED_SIZE
 	return 6 if ante <= 2 else 7
+
+
+const STAGED_SIZE := 9
 
 
 static var _library := {}
@@ -62,12 +72,13 @@ const SPECIAL_WEIGHTS := [
 ## the allowed digits, then hidden fills and targets, rerolled until quality() is full (or the
 ## best of 30 tries). `allowed` limits the hidden fill to the run's digits and `banned` keeps
 ## forbidden operators out of hidden solutions, so every target can be hit under the rules.
-static func generate(rng, ante: int, allowed: Array = [1, 2, 3, 4, 5, 6, 7, 8, 9], banned: Array = []):
+static func generate(rng, ante: int, allowed: Array = [1, 2, 3, 4, 5, 6, 7, 8, 9], banned: Array = [], staged_grid := false):
 	var g = load("res://core/grid.gd").new()
 	g.digits = allowed.duplicate()
 	g.banned_ops = banned.duplicate()
 	g.max_run = clampi(allowed.size(), 2, MAX_RUN)
-	var n := size_for_ante(ante)
+	g.staged = staged_grid
+	var n := size_for_ante(ante, staged_grid)
 	var lib := layouts(n)
 	for attempt in 40:
 		var i: int = rng.randi_in("grid", 0, lib.size() - 1)
@@ -253,10 +264,12 @@ func _lines_through(c: Vector2i) -> Array:
 	return _at.get(c, [])
 
 
-## 1 special cell on Ante 1, one more every 2 Antes, at most 4. Stream "special".
+## 1 special cell on Ante 1, one more every 2 Antes, at most 4, per 30 white cells (so a staged
+## grid's revealed area has about as many as a small grid). Stream "special".
 func _place_specials(rng, ante: int) -> void:
 	specials.clear()
-	add_specials(rng, min(1 + (ante - 1) / 2, 4))
+	var per: int = min(1 + (ante - 1) / 2, 4)
+	add_specials(rng, maxi(per, int(round(per * white_cells().size() / 30.0))) if staged else per)
 
 
 ## Adds `count` more special cells on empty white cells (Working / Extended Memory).
@@ -546,7 +559,94 @@ func locked_in(line_idx: int) -> Dictionary:
 
 
 func is_open(line_idx: int) -> bool:
-	return not lines[line_idx]["done"]
+	return not lines[line_idx]["done"] and is_revealed(line_idx)
+
+
+func is_revealed(line_idx: int) -> bool:
+	return not staged or revealed.has(line_idx)
+
+
+## Unrevealed, unplayed lines that cross a revealed line: where the area can grow.
+func frontier() -> Array:
+	var out := []
+	for i in lines.size():
+		if revealed.has(i) or lines[i]["done"]:
+			continue
+		for c in lines[i]["cells"]:
+			if _lines_through(c).any(func(o): return revealed.has(o)):
+				out.append(i)
+				break
+	return out
+
+
+## Reveals up to n lines, one at a time so the area stays connected: each new line crosses one
+## already revealed, preferring lines that cross a played line (their junction digit is the
+## player's own answer). The first line of a fresh grid is the one nearest the centre. Returns the
+## revealed indices.
+func reveal(rng, n: int) -> Array:
+	var got := []
+	if not staged:
+		return got
+	for k in n:
+		var pick := -1
+		if revealed.is_empty():
+			var mid := Vector2((width + 1) / 2.0, (height + 1) / 2.0)
+			var best := INF
+			for i in lines.size():
+				var cs: Array = lines[i]["cells"]
+				var cen := (Vector2(cs[0]) + Vector2(cs[-1])) / 2.0
+				var dd: float = cen.distance_to(mid) + rng.randf_in("grid") * 0.5
+				if dd < best:
+					best = dd
+					pick = i
+		else:
+			var fr := frontier()
+			if fr.is_empty():
+				break
+			var played := fr.filter(func(i): return lines[i]["cells"].any(func(c): return tiles.has(c)))
+			var pool: Array = played if not played.is_empty() else fr
+			pick = pool[rng.randi_in("grid", 0, pool.size() - 1)]
+		revealed[pick] = true
+		got.append(pick)
+	return got
+
+
+## Cells of revealed lines: what the player sees (every white cell when not staged).
+func visible_cells() -> Array:
+	if not staged:
+		return white_cells()
+	var seen := {}
+	for i in revealed:
+		for c in lines[i]["cells"]:
+			seen[c] = true
+	return seen.keys()
+
+
+func is_visible(c: Vector2i) -> bool:
+	if not staged:
+		return not is_block(c)
+	for i in _lines_through(c):
+		if revealed.has(i):
+			return true
+	return false
+
+
+## The part of the grid to draw: the revealed cells and their clue cells, with one cell of fog
+## around them (it may lie past the grid's edge, so the edge never shows).
+func view_rect() -> Rect2i:
+	if not staged:
+		return Rect2i(0, 0, width + 1, height + 1)
+	var cs := visible_cells()
+	if cs.is_empty():
+		return Rect2i(0, 0, width + 1, height + 1)
+	var lo: Vector2i = cs[0]
+	var hi: Vector2i = cs[0]
+	for c in cs:
+		lo = Vector2i(mini(lo.x, c.x), mini(lo.y, c.y))
+		hi = Vector2i(maxi(hi.x, c.x), maxi(hi.y, c.y))
+	lo -= Vector2i(1, 1)          # clue cells
+	hi += Vector2i(1, 1)          # one cell of fog past the far edge
+	return Rect2i(lo, hi - lo + Vector2i(1, 1))
 
 
 ## Tiles in cell order for a line, combining junction tiles and the player's placement
@@ -685,7 +785,7 @@ static func _op_seqs(k: int) -> Array:
 
 func to_dict() -> Dictionary:
 	var enc := func(c: Vector2i): return [c.x, c.y]
-	var d := {"size": size, "width": width, "height": height, "layout": layout, "blocks": blocks.keys().map(enc), "solution": [], "tiles": [], "lines": [],
+	var d := {"staged": staged, "revealed": revealed.keys(), "size": size, "width": width, "height": height, "layout": layout, "blocks": blocks.keys().map(enc), "solution": [], "tiles": [], "lines": [],
 		"specials": [], "digits": digits, "banned_ops": banned_ops}
 	for c in specials:
 		d["specials"].append([c.x, c.y, specials[c]])
@@ -706,6 +806,9 @@ static func from_dict(d: Dictionary):
 	g.width = int(d.get("width", g.size))
 	g.height = int(d.get("height", g.size))
 	g.layout = int(d.get("layout", -1))
+	g.staged = d.get("staged", false)
+	for i in d.get("revealed", []):
+		g.revealed[int(i)] = true
 	for b in d["blocks"]:
 		g.blocks[dec.call(b)] = true
 	for s in d["solution"]:

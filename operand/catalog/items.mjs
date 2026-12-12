@@ -274,7 +274,7 @@ export const achievements = toObjs([
   ['a_spectrum', null, null, 'Full Spectrum', 'Play a line using three different operators.'],
   ['a_quint', null, null, 'Long Ratio', 'Play a Ratio on a 4-cell line.'],
   ['a_geometric', null, null, 'Doubling Sequence', 'Play 1-2-4-8.'],
-  ['a_grid', null, null, 'Completed Proof', 'Fill an entire grid in one Challenge.'],
+  ['a_grid', null, null, 'Completed Proof', 'Clear the whole open area in one Challenge, with no lines carried over.'],
   ['a_10k', null, null, 'Ten Thousand', 'Score 10,000 in a single line.'],
   ['a_1m', null, null, 'Large Number', 'Score 1,000,000 in a single line.'],
   ['a_1b', null, null, 'Astronomical', 'Score 1,000,000,000 in a single line.'],

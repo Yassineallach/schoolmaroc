@@ -90,6 +90,11 @@ var requirement := 0
 var rules := {}
 var round_patterns: Array = []
 var completion_paid := false
+## The revealed area (docs/02-design.md §4): AREA open lines when a Challenge starts, at least
+## AREA_NEW of them new; more grow whenever open lines fall below the Plays left.
+const AREA := 6
+const AREA_NEW := 2
+var area_new: Array = []         # lines revealed at the start of this Challenge (for the UI)
 var rewrites_this_round := 0
 var boss_off := false           # Counterexample sold: this Challenge's Boss ability is off
 var boss_state := {}            # this Challenge's Boss: hidden lines, pinned cell, switched-off Relic …
@@ -465,15 +470,15 @@ func start_blind() -> Dictionary:
 		rules["rewrites"] = 0       # Trade-Off: after every other change
 	if rules.get("ban_random_digit", false) and rules["digits"].size() > 3:
 		rules["digits"].erase(rng.pick("boss", rules["digits"]))
+	var new_grid := false
 	if grid == null or grid_ante != ante:
-		grid = Grid.generate(rng, ante, rules["digits"], rules["banned_ops"])
+		grid = Grid.generate(rng, ante, rules["digits"], rules["banned_ops"], true)
 		grid_ante = ante
 		var extra: int = params.get("extra_specials", 0) + active_relics().filter(func(m): return m.id == "capacity").size()
 		if extra > 0:
 			grid.add_specials(rng, extra)   # Working / Extended Memory, Capacity
 		_trial_new_grid()
-		for sp in cell_specials:
-			_place_cell_special(sp)
+		new_grid = true
 		if trial_rule("all_crystal", false):
 			for c in grid.specials:
 				grid.specials[c]["coating"] = "crystal_c"   # Fragile: every special cell is Crystal
@@ -481,6 +486,16 @@ func start_blind() -> Dictionary:
 		trial_state["burned"] = []   # spent digits come back with each Challenge
 	grid.digits = rules["digits"].duplicate()
 	grid.banned_ops = rules["banned_ops"].duplicate()
+	# This Challenge's area: lines carried over from the last Challenge plus new ones growing
+	# from the revealed part, AREA open lines in all (at least AREA_NEW new ones).
+	var carried: int = open_lines().size()
+	area_new = _grow(maxi(AREA_NEW, AREA - carried))
+	if new_grid:
+		for sp in cell_specials:
+			_place_cell_special(sp)      # Tile Market cells, inside the first area
+		if trial_rule("all_crystal", false):
+			for c in grid.specials:
+				grid.specials[c]["coating"] = "crystal_c"
 	# This Challenge's rules (a Boss's banned digit or operator) can leave a clue impossible:
 	# such clues are rewritten for free.
 	var freed := []
@@ -496,7 +511,7 @@ func start_blind() -> Dictionary:
 	rewrites_left = rules["rewrites"]
 	rewrites_this_round = 0
 	boss_off = false
-	boss_state = {"fresh_grid": open_lines().size() == grid.lines.size()} if grid else {}
+	boss_state = {"fresh_grid": carried == 0} if grid else {}     # no line carried over
 	if trial_rule("rewrite_tax", 0) > 0:
 		rewrites_left = maxi(0, rewrites_left - money / int(trial_rule("rewrite_tax")))
 	score = 0
@@ -951,6 +966,8 @@ func submit(li: int) -> Dictionary:
 		boss_state["not_all_plus"] = true
 	if open_lines().is_empty() and boss_state.get("fresh_grid", false):
 		stats["grid_in_one"] = true
+	if score < requirement and plays_left > open_lines().size():
+		out["grown"] = _grow(plays_left - open_lines().size())    # never run out of lines
 	_check_round_end()
 	out["phase"] = phase
 	return out
@@ -1073,6 +1090,43 @@ func _boss_after_play(e: Dictionary, pattern: String, out: Dictionary) -> void:
 		if levels.get(k, 1) > 1:
 			levels[k] = levels.get(k, 1) - 1
 			out["level_down"] = pattern
+
+
+## Reveals up to n more lines of the grid, crossing lines already revealed. A revealed line whose
+## hidden fill no longer fits the digits locked around it (or no longer reaches its target) gets a
+## fresh target, so it can always be played. When the whole grid is used up, the Ante goes on in a
+## fresh grid. Returns the revealed line indices.
+func _grow(n: int) -> Array:
+	if grid == null or n <= 0 or not grid.staged:
+		return []
+	var got: Array = grid.reveal(rng, n)
+	if got.size() < n and open_lines().size() + got.size() == 0:
+		grid = Grid.generate(rng, ante, rules["digits"], rules["banned_ops"], true)
+		grid_ante = ante
+		stats["grids_exhausted"] = int(stats.get("grids_exhausted", 0)) + 1
+		entries = {}
+		got = grid.reveal(rng, n)
+	for li in got:
+		if not _line_consistent(li) or not grid.line_playable(li):
+			grid.rewrite_target(rng, li)
+	_best_cache = {}
+	return got
+
+
+## The hidden fill of line li, with locked digits where the player locked them, uses each digit
+## once and reaches the target with its hidden operators.
+func _line_consistent(li: int) -> bool:
+	var ds := []
+	for c in grid.lines[li]["cells"]:
+		var d: int = int(grid.tiles[c]["value"]) if grid.tiles.has(c) else int(grid.solution.get(c, -1))
+		if d < 0 or ds.has(d):
+			return false
+		ds.append(d)
+	var ops: Array = grid.lines[li]["solution_ops"]
+	if ops.size() != ds.size() - 1:
+		return false
+	var r: Dictionary = Expr.evaluate(ds, ops)
+	return r["ok"] and int(r["value"]) == int(grid.lines[li]["target"])
 
 
 func open_lines() -> Array:
@@ -1918,7 +1972,10 @@ func _roll_cell_special() -> Dictionary:
 func _place_cell_special(sp: Dictionary) -> Vector2i:
 	if grid == null:
 		return Vector2i(-1, -1)
-	var free: Array = grid.white_cells().filter(func(c): return not grid.specials.has(c) and not grid.tiles.has(c) and not entries.has(c))
+	var ok := func(c): return not grid.specials.has(c) and not grid.tiles.has(c) and not entries.has(c)
+	var free: Array = grid.visible_cells().filter(ok)       # where the player can see it
+	if free.is_empty():
+		free = grid.white_cells().filter(ok)
 	if free.is_empty():
 		return Vector2i(-1, -1)
 	free.sort()

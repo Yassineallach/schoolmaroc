@@ -191,7 +191,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 163 | *original* | — | **Geometer** | ×2.5 Mult if the line is Geometric. | rare | Binary Rules | tested ⚖ |
 | 164 | *original* | — | **Parity Bit** | +12 Mult if the line is a Parity pattern. | common | Even/Odd Function | tested ⚖ |
 | 165 | *original* | — | **Factorial** | ×1.5 Mult if the target is 1, 2, 6, 24, 120 or 720. | uncommon | Product | tested ⚖ |
-| 166 | *original* | — | **Completionist** | Gains ×0.5 Mult each time a whole grid is completed. | rare | many Plays | tested |
+| 166 | *original* | — | **Completionist** | Gains ×0.5 Mult each time the whole open area is cleared (every open line played). | rare | many Plays | tested |
 | 167 | *original* | — | **Floor Function** | Division need not be exact; results round down. Lines using a rounded ÷ score ×0.8. | uncommon | Quotient form | tested ⚖ |
 | 168 | *original* | — | **Paradox** | ×3 Mult, −1 Play each round (risk/reward). | rare | Trade-off | tested ⚖ |
 
@@ -506,7 +506,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 5 | *original* | — | **Full Spectrum** | Play a line using three different operators. |  | — | tested |
 | 6 | *original* | — | **Long Ratio** | Play a Ratio on a 4-cell line. |  | — | tested |
 | 7 | *original* | — | **Doubling Sequence** | Play 1-2-4-8. |  | — | tested |
-| 8 | *original* | — | **Completed Proof** | Fill an entire grid in one Challenge. |  | — | tested |
+| 8 | *original* | — | **Completed Proof** | Clear the whole open area in one Challenge, with no lines carried over. |  | — | tested |
 | 9 | *original* | — | **Ten Thousand** | Score 10,000 in a single line. |  | — | tested |
 | 10 | *original* | — | **Large Number** | Score 1,000,000 in a single line. |  | — | tested |
 | 11 | *original* | — | **Astronomical** | Score 1,000,000,000 in a single line. |  | — | tested |
