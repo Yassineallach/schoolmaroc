@@ -94,6 +94,51 @@ def part(s, name):
     s.use(layer=name)
 
 
+# ── Game vocabulary: digit tiles as on the grid ────────────────────────────────
+# The grid prints odd digits blue and even digits red (ui/kit.gd ODD/EVEN), on cream cells.
+ODD, EVEN = "#2F5FC4", "#CF3F36"
+FONT = {  # 5x7, bold enough to read at 1x
+    "0": ["01110", "11011", "11011", "11011", "11011", "11011", "01110"],
+    "1": ["00110", "01110", "00110", "00110", "00110", "00110", "01111"],
+    "2": ["01110", "11011", "00011", "00110", "01100", "11000", "11111"],
+    "3": ["11110", "00011", "00011", "01110", "00011", "00011", "11110"],
+    "4": ["00110", "01110", "11010", "11010", "11111", "00010", "00010"],
+    "5": ["11111", "11000", "11110", "00011", "00011", "11011", "01110"],
+    "6": ["01110", "11000", "11000", "11110", "11011", "11011", "01110"],
+    "7": ["11111", "00011", "00110", "00110", "01100", "01100", "01100"],
+    "8": ["01110", "11011", "11011", "01110", "11011", "11011", "01110"],
+    "9": ["01110", "11011", "11011", "01111", "00011", "00011", "01110"],
+    "+": ["00000", "00100", "00100", "11111", "00100", "00100", "00000"],
+    "x": ["00000", "10001", "11011", "01110", "11011", "10001", "00000"],
+}
+
+
+def glyph(s, x, y, ch, c, scale=1):
+    """A font glyph at native pixel (x, y), top-left; integer scale only."""
+    for j, row in enumerate(FONT[ch]):
+        for i, b in enumerate(row):
+            if b == "1":
+                Sprite.rect(s, x + i * scale, y + j * scale, x + i * scale + scale - 1, y + j * scale + scale - 1, c)
+
+
+def digit_col(d):
+    return ODD if int(d) % 2 else EVEN
+
+
+def tile(s, x, y, ch, w=11, h=13, col=None, R=CREAM):
+    """A grid cell at native pixels: cream face, shaded bottom-right, dark outline, digit centred."""
+    part(s, "tile%d_%d" % (x, y))
+    Sprite.rect(s, x, y, x + w - 1, y + h - 1, R[1])
+    Sprite.rect(s, x, y, x + w - 2, y + h - 2, R[3])
+    Sprite.rect(s, x + 1, y + 1, x + w - 3, y + 1, R[4])
+    for cx, cy in [(x, y), (x + w - 1, y), (x, y + h - 1), (x + w - 1, y + h - 1)]:
+        Sprite.px(s, cx, cy, None)
+    s.outline(INK, where="outside")
+    if col is None:
+        col = digit_col(ch) if ch.isdigit() else INK
+    glyph(s, x + (w - 5) // 2, y + (h - 7) // 2, ch, col)
+
+
 DESIGNS = {}
 
 
@@ -106,12 +151,16 @@ def design(fn):
 
 @design
 def unit(s):
+    # Unit Vector (+4 Mult): a red arrow of unit length leaving its origin dot
+    part(s, "arrow")
     def arrow(dx, dy, c, only):
-        s.rect(3 + dx, 12 + dy, 17 + dx, 19 + dy, c, only=only)
-        s.polygon([(16 + dx, 5 + dy), (29 + dx, 15 + dy), (29 + dx, 16 + dy), (16 + dx, 26 + dy)], c, only=only)
-    shade(s, arrow, BLUE)
-    s.rect(4, 13, 16, 13, BLUE[4], only="opaque")
-    selout(s, BLUE)
+        s.rect(7 + dx, 13 + dy, 18 + dx, 18 + dy, c, only=only)
+        s.polygon([(17 + dx, 6 + dy), (29 + dx, 15 + dy), (29 + dx, 16 + dy), (17 + dx, 25 + dy)], c, only=only)
+    shade(s, arrow, RED)
+    s.rect(8, 14, 17, 14, RED[4], only="opaque")
+    selout(s, RED)
+    part(s, "origin")
+    s.circle(4, 15.5, 3, INK, fill=True); s.circle(4, 15.5, 2, CREAM[3], fill=True); s.px(3, 14, "#FFFFFF")
 
 
 @design
@@ -189,9 +238,12 @@ def die(s, x0, y0, size, pips, R=CREAM, pip=INK):
 
 @design
 def doublet(s):
-    # two twin dice, both even (2 and 4): Evens or Odds
-    part(s, "a"); die(s, 2, 7, 13, 2, pip=RED[1])
-    part(s, "b"); die(s, 17, 12, 13, 4, pip=RED[1])
+    # Doublet (+8 Mult for Evens or Odds): three even cells, 2-4-8, fanned like a hand, red as even digits print
+    for x, y, d in [(3, 15), (14, 11), (25, 15)] and [(3, 15, "2"), (14, 11, "4"), (25, 15, "8")]:
+        tile(s, x, y, d, w=12, h=14)
+    part(s, "spark")
+    for x, y in [(19, 4), (35, 9)]:
+        Sprite.rect(s, x, y - 2, x, y + 2, RED[3]); Sprite.rect(s, x - 2, y, x + 2, y, RED[3]); Sprite.px(s, x, y, "#FFFFFF")
 
 
 @design
@@ -214,51 +266,48 @@ def triplet(s):
 
 @design
 def double_doublet(s):
-    # Stepper: three evenly spaced stone steps
-    def steps(dx, dy, c, only):
-        s.rect(4 + dx, 22 + dy, 28 + dx, 28 + dy, c, only=only)
-        s.rect(12 + dx, 14 + dy, 28 + dx, 22 + dy, c, only=only)
-        s.rect(20 + dx, 6 + dy, 28 + dx, 14 + dy, c, only=only)
-    shade(s, steps, STONE)
-    for y, x0 in [(22, 4), (14, 12), (6, 20)]:
-        s.rect(x0 + 1, y, 27, y, STONE[4], only="opaque")
+    # Stepper (+10 Mult for a Step): cells 1-3-5 climbing stone stairs in equal steps
+    part(s, "stairs")
+    def stairs(dx, dy, c, only):
+        for i in range(3):
+            x0 = 2 + i * 12
+            Sprite.rect(s, x0 + dx, 30 - i * 7 + dy, x0 + 11 + dx, 36 + dy, c, only=only)
+    stairs(0, 0, STONE[1], None); stairs(-1, -1, STONE[2], "opaque"); stairs(-2, -2, STONE[3], "opaque")
+    for i in range(3):
+        Sprite.rect(s, 3 + i * 12, 30 - i * 7, 12 + i * 12, 30 - i * 7, STONE[4], only="opaque")
     selout(s, STONE)
+    for i, d in enumerate("135"):
+        tile(s, 2 + i * 12, 18 - i * 7, d, w=11, h=12)
 
 
 @design
 def successor(s):
-    # three numbered blocks rising like a ramp: a Run
-    for i, (h, R) in enumerate([(9, BLUE), (14, NAVY), (19, PURPLE)]):
-        part(s, "b%d" % i)
-        x0 = 4 + i * 8
-
-        def blk(dx, dy, c, only, x0=x0, h=h):
-            s.rect(x0 + dx, 28 - h + dy, x0 + 7 + dx, 28 + dy, c, only=only)
-        shade(s, blk, R)
-        selout(s, R)
+    # Successor (+20 Mult if the line scores as a Run): n becomes n + 1, a 4 then a 5 joined by a red arrow
+    tile(s, 1, 13, "4", w=12, h=14)
+    tile(s, 27, 13, "5", w=12, h=14)
+    part(s, "arrow")
+    def arrow(dx, dy, c, only):
+        Sprite.rect(s, 14 + dx, 18 + dy, 20 + dx, 21 + dy, c, only=only)
+        Sprite.polygon(s, [(20 + dx, 14 + dy), (25 + dx, 19 + dy), (25 + dx, 20 + dy), (20 + dx, 25 + dy)], c, only=only)
+    arrow(0, 0, RED[1], None); arrow(-1, -1, RED[3], "opaque")
+    selout(s, RED)
 
 
 @design
 def monotone(s):
-    # Monotone: three identical blocks in a row on a rail
-    part(s, "rail")
-    s.rect(2, 24, 30, 26, STEEL[2]); s.rect(2, 24, 30, 24, STEEL[4]); s.outline(STEEL[0], where="inside")
+    # Monotone (+10 Mult for a pure Form): one operator, three times, + + +, in red
     for i in range(3):
-        part(s, "c%d" % i)
-        x0 = 3 + i * 9
-
-        def blk(dx, dy, c, only, x0=x0):
-            s.rect(x0 + dx, 13 + dy, x0 + 7 + dx, 23 + dy, c, only=only)
-        shade(s, blk, BLUE)
-        selout(s, BLUE)
+        tile(s, 1 + i * 13, 13, "+", w=12, h=14, col=RED[1])
+    part(s, "rail")
+    Sprite.rect(s, 2, 29, 37, 30, RED[2]); Sprite.rect(s, 2, 29, 37, 29, RED[3])
 
 
 @design
 def mirror(s):
-    # Mirror: an upright oval hand mirror on its handle, a bright reflection streak
+    # Mirror (+50 Chips for Evens or Odds): a hand mirror; the glass shows an 8, the same either way round
     part(s, "handle")
     def handle(dx, dy, c, only):
-        s.rect(14 + dx, 21 + dy, 18 + dx, 30 + dy, c, only=only)
+        s.rect(14 + dx, 22 + dy, 18 + dx, 30 + dy, c, only=only)
     shade(s, handle, BROWN, light=2)
     selout(s, BROWN)
     part(s, "frame")
@@ -267,8 +316,9 @@ def mirror(s):
     shade(s, frame, GOLD)
     selout(s, GOLD)
     part(s, "glass")
-    s.ellipse(9, 4, 23, 21, BLUE[2]); s.ellipse(9, 4, 21, 19, BLUE[3]); s.ellipse(10, 5, 18, 14, BLUE[4])
-    s.line(11, 13, 16, 7, "#FFFFFF"); s.line(12, 15, 18, 8, CREAM[4])
+    s.ellipse(9, 4, 23, 21, BLUE[3]); s.ellipse(9, 4, 21, 19, CREAM[4])
+    glyph(s, 15, 10, "8", EVEN, scale=1)
+    Sprite.line(s, 13, 7, 14, 6, "#FFFFFF"); Sprite.line(s, 12, 9, 12, 9, "#FFFFFF")
 
 
 @design
@@ -291,17 +341,26 @@ def trident(s):
 
 @design
 def bipartite(s):
-    # Strider: three boot prints in a long, even stride (sole and heel, tread lines)
-    for i, (x, y) in enumerate([(3, 18), (12, 10), (21, 2)]):
-        part(s, "f%d" % i)
-
-        def boot(dx, dy, c, only, x=x, y=y):
-            s.ellipse(x + dx, y + dy, x + 7 + dx, y + 8 + dy, c, only=only)          # sole
-            s.ellipse(x + 1 + dx, y + 9 + dy, x + 6 + dx, y + 13 + dy, c, only=only)  # heel
-        shade(s, boot, BROWN, light=2)
-        for ty in (2, 4, 6):
-            s.line(x + 1.5, y + ty, x + 5.5, y + ty, BROWN[0], only="opaque")
-        selout(s, BROWN)
+    # Strider (+80 Chips for a Step): drafting dividers pacing out equal gaps along a blue line
+    part(s, "line")
+    s.rect(1, 27, 31, 28, BLUE[2]); s.rect(1, 27, 31, 27, BLUE[3])
+    for x in (4, 16, 28):
+        s.rect(x, 24, x, 30, BLUE[1])
+    s.outline(BLUE[0], where="outside")
+    part(s, "hop")
+    for cx in (10, 22):                      # the arcs of the strides already paced
+        for k in range(25):
+            a = math.radians(180 + k * 7.5)
+            Sprite.px(s, Big.k(cx + 6 * math.cos(a)), Big.k(26 + 6 * math.sin(a)), BLUE[3])
+    part(s, "legs")
+    def legs(dx, dy, c, only):
+        s.polygon([(14 + dx, 5 + dy), (18 + dx, 5 + dy), (28.5 + dx, 25 + dy), (27.5 + dx, 26 + dy), (26 + dx, 25 + dy), (14 + dx, 8 + dy)], c, only=only)
+        s.polygon([(14 + dx, 5 + dy), (18 + dx, 5 + dy), (18 + dx, 8 + dy), (6 + dx, 25 + dy), (4.5 + dx, 26 + dy), (3.5 + dx, 25 + dy)], c, only=only)
+    shade(s, legs, STEEL, light=2)
+    selout(s, STEEL)
+    part(s, "hinge")
+    s.circle(16, 5, 3.5, GOLD[2], fill=True); s.circle(15, 4, 1.5, GOLD[4], fill=True)
+    s.outline(GOLD[0], where="outside")
 
 
 @design
@@ -310,33 +369,37 @@ def induction(s):
     def rot(px_, py_, ox, oy, a):
         ca, sa = math.cos(a), math.sin(a)
         return (ox + (px_ - ox) * ca - (py_ - oy) * sa, oy + (px_ - ox) * sa + (py_ - oy) * ca)
-    for i, (x0, ang) in enumerate([(22, 0), (13, 18), (3, 34)]):
+    for i, (x0, ang) in enumerate([(23, 0), (13, 18), (2, 32)]):
         part(s, "d%d" % i)
         a = math.radians(ang)
-        ox, oy = x0 + 6, 29                      # each tips right on its bottom-right corner
-        corners = [rot(x, y, ox, oy, a) for x, y in [(x0, 10), (x0 + 6, 10), (x0 + 6, 29), (x0, 29)]]
+        ox, oy = x0 + 7, 29                      # each tips right on its bottom-right corner
+        corners = [rot(x, y, ox, oy, a) for x, y in [(x0, 7), (x0 + 7, 7), (x0 + 7, 29), (x0, 29)]]
 
         def dom(dx, dy, c, only, corners=corners):
             s.polygon([(x + dx, y + dy) for x, y in corners], c, only=only)
         shade(s, dom, SLATE)
         selout(s, SLATE)
-        lx0, ly0 = rot(x0 + 1, 19.5, ox, oy, a); lx1, ly1 = rot(x0 + 5, 19.5, ox, oy, a)
+        lx0, ly0 = rot(x0 + 1, 18, ox, oy, a); lx1, ly1 = rot(x0 + 6, 18, ox, oy, a)
         s.line(lx0, ly0, lx1, ly1, CREAM[3])
-        for yy in (14.5, 24.5):
-            px_, py_ = rot(x0 + 3, yy, ox, oy, a)
+        for yy in (12, 24):
+            px_, py_ = rot(x0 + 3.5, yy, ox, oy, a)
             s.rect(px_ - 0.5, py_ - 0.5, px_ + 0.5, py_ + 0.5, "#FFFFFF")
 
 
 @design
 def homogeneous(s):
-    # Homogeneous: three identical round stones stacked in a cairn
-    for i, (cx, cy) in enumerate([(16, 23), (16, 15), (16, 8)]):
+    # Homogeneous (+80 Chips for a pure Form): a cairn of three like stones, each cut with the same ×
+    for i, (cx, cy) in enumerate([(16, 24), (16, 16), (16, 8.5)]):
         part(s, "s%d" % i)
+        w = [9, 8, 6.5][i]
 
-        def stone(dx, dy, c, only, cx=cx, cy=cy):
-            s.ellipse(cx - 8 + dx, cy - 4 + dy, cx + 8 + dx, cy + 4 + dy, c, only=only)
+        def stone(dx, dy, c, only, cx=cx, cy=cy, w=w):
+            s.ellipse(cx - w + dx, cy - 4 + dy, cx + w + dx, cy + 4 + dy, c, only=only)
         shade(s, stone, SLATE)
         selout(s, SLATE)
+        X, Y = Big.k(cx) - 2, Big.k(cy) - 2
+        for t in range(5):
+            Sprite.px(s, X + t, Y + t, CREAM[4]); Sprite.px(s, X + 4 - t, Y + t, CREAM[4])
 
 
 @design
@@ -392,33 +455,38 @@ def reserve(s):
 
 @design
 def limit(s):
-    # Limit: a red-and-white barrier gate across the road
-    part(s, "posts")
-    for x in (4, 26):
-        s.rect(x, 10, x + 2, 28, STEEL[2]); s.rect(x, 10, x, 28, STEEL[4])
-    s.outline(STEEL[0], where="inside")
-    part(s, "bar")
-    def bar(dx, dy, c, only):
-        s.rect(2 + dx, 13 + dy, 30 + dx, 18 + dy, c, only=only)
-    shade(s, bar, CREAM, light=2)
-    for x in range(2, 30, 6):
-        s.polygon([(x, 18), (x + 3, 13), (x + 6, 13), (x + 3, 18)], RED[2], only="opaque")
-    selout(s, CREAM)
-    part(s, "lamp")
-    s.circle(16, 9, 2, ORANGE[3], fill=True); s.outline(ORANGE[0], where="outside")
+    # Limit (+15 Mult at 0 Rewrites): the eraser worn down to a stub, crumbs, and a red 0
+    part(s, "stub")
+    def stub(dx, dy, c, only):
+        s.polygon([(1 + dx, 18 + dy), (11 + dx, 13 + dy), (17 + dx, 17 + dy), (17 + dx, 23 + dy), (7 + dx, 28 + dy), (1 + dx, 24 + dy)], c, only=only)
+    shade(s, stub, PINK)
+    s.polygon([(1, 24), (7, 28), (7, 22), (1, 18)], PINK[1], only="opaque")
+    s.line(7, 22, 17, 17, PINK[0], only="opaque")
+    selout(s, PINK)
+    part(s, "crumbs")
+    for x, y in [(3, 30), (10, 31), (15, 29)]:
+        s.rect(x, y, x + 1, y + 1, PINK[2]); s.px(x, y, PINK[3])
+    tile(s, 23, 10, "0", w=13, h=15)
 
 
 @design
 def octave(s):
-    # Octave: a golden pair of eighth notes
-    def notes(dx, dy, c, only):
-        s.ellipse(4 + dx, 21 + dy, 12 + dx, 27 + dy, c, only=only)
-        s.ellipse(18 + dx, 18 + dy, 26 + dx, 24 + dy, c, only=only)
-        s.rect(10 + dx, 6 + dy, 12 + dx, 24 + dy, c, only=only)
-        s.rect(24 + dx, 3 + dy, 26 + dx, 21 + dy, c, only=only)
-        s.polygon([(10 + dx, 6 + dy), (26 + dx, 3 + dy), (26 + dx, 7 + dy), (10 + dx, 10 + dy)], c, only=only)
-    shade(s, notes, GOLD)
-    selout(s, GOLD)
+    # Octave (scored 8s may make a Tool): a big 8 cell with a steel wrench across its corner
+    part(s, "cell")
+    x, y, w, h = 4, 3, 22, 26
+    Sprite.rect(s, x, y, x + w - 1, y + h - 1, CREAM[1]); Sprite.rect(s, x, y, x + w - 2, y + h - 2, CREAM[3])
+    Sprite.rect(s, x + 1, y + 1, x + w - 3, y + 1, CREAM[4])
+    for cx, cy in [(x, y), (x + w - 1, y), (x, y + h - 1), (x + w - 1, y + h - 1)]:
+        Sprite.px(s, cx, cy, None)
+    s.outline(INK, where="outside")
+    glyph(s, x + 6, y + 6, "8", EVEN, scale=2)
+    part(s, "wrench")
+    def wrench(dx, dy, c, only):
+        s.polygon([(13 + dx, 29 + dy), (25 + dx, 17 + dy), (27 + dx, 19 + dy), (15 + dx, 31 + dy)], c, only=only)
+        s.circle(27 + dx, 17 + dy, 4, c, fill=True, only=only)
+    shade(s, wrench, STEEL)
+    s.rect(27, 13, 31, 16, None)
+    selout(s, STEEL)
 
 
 @design
@@ -442,16 +510,14 @@ def random_variable(s):
 
 @design
 def minimum(s):
-    # Minimum: a small gem resting at the very bottom of a V-shaped valley
+    # Minimum (2× the lowest pending digit to Mult): a 1 cell resting at the bottom of a green valley
     part(s, "valley")
     def v(dx, dy, c, only):
-        s.polygon([(2 + dx, 8 + dy), (8 + dx, 8 + dy), (16 + dx, 22 + dy), (24 + dx, 8 + dy), (30 + dx, 8 + dy), (30 + dx, 28 + dy), (2 + dx, 28 + dy)], c, only=only)
+        s.polygon([(1 + dx, 6 + dy), (6 + dx, 6 + dy), (16 + dx, 22 + dy), (26 + dx, 6 + dy), (31 + dx, 6 + dy), (31 + dx, 28 + dy), (1 + dx, 28 + dy)], c, only=only)
     shade(s, v, GREEN, light=2)
-    s.polygon([(16, 22), (24, 8), (30, 8), (30, 12), (17, 26)], GREEN[1], only="opaque")
+    s.polygon([(16, 22), (26, 6), (31, 6), (31, 10), (17, 27)], GREEN[1], only="opaque")
     selout(s, GREEN)
-    part(s, "gem")
-    s.polygon([(16, 14), (19, 17), (16, 21), (13, 17)], BLUE[3]); s.polygon([(16, 14), (16, 21), (13, 17)], BLUE[4])
-    s.outline(BLUE[0], where="outside")
+    tile(s, 15, 15, "1", w=11, h=13)
 
 
 @design
@@ -474,7 +540,7 @@ def entropy(s):
 
 @design
 def prime_chip(s):
-    # Prime Chip: a blue poker chip with a gold prime star in the middle
+    # Prime Chip (+30 Chips per prime digit): a blue chip with a prime 7 stamped in gold
     def chip(dx, dy, c, only):
         s.circle(16 + dx, 16 + dy, 13, c, fill=True, only=only)
     shade(s, chip, BLUE)
@@ -483,14 +549,10 @@ def prime_chip(s):
         s.rect(x - 1, y - 1, x + 1, y + 1, CREAM[4], only="opaque")
     s.circle(16, 16, 8, BLUE[1], only="opaque")
     selout(s, BLUE)
-    part(s, "star")
-    pts = []
-    for i in range(10):
-        a = math.radians(-90 + i * 36)
-        rr = 6 if i % 2 == 0 else 2.6
-        pts.append((16 + rr * math.cos(a), 16.5 + rr * math.sin(a)))
-    s.polygon(pts, GOLD[3]); s.polygon(pts[:6] + [(16, 16.5)], GOLD[4])
-    s.outline(GOLD[0], where="outside")
+    part(s, "seven")
+    glyph(s, 15, 13, "7", GOLD[4], scale=2)
+    s.rect(12, 10, 19, 10, GOLD[3], only="opaque")
+    s.outline(BLUE[0], where="outside")
 
 
 # ── Build ───────────────────────────────────────────────────────────────────────
