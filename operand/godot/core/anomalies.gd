@@ -179,7 +179,7 @@ static func use(run, id: String, targets: Array) -> Dictionary:
 			run.note_erased(run.entries.values(), "item")
 			run.entries = {}
 			run.plays_left -= 1
-			run.money += 20
+			run.money += 10
 			run._best_cache = {}
 			return {"ok": true, "dollars": 20, "erased": n}
 		"negation":

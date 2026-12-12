@@ -283,7 +283,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 7 | The Lovers | 1 card becomes Wild | **Variable** | 1 cell becomes Variable (its digit counts as every digit for Patterns). |  | — | tested ✓src |
 | 8 | The Chariot | 1 card becomes Steel | **Iron** | 1 cell gains the Iron coating. |  | — | tested ✓src |
 | 9 | Justice | 1 card becomes Glass | **Crystal** | 1 cell gains the Crystal coating. |  | — | tested ✓src |
-| 10 | The Hermit | Double money (max +$20) | **Doubling Time** | Double your money (max +$20). |  | — | tested ✓src |
+| 10 | The Hermit | Double money (max +$20) | **Doubling Time** | Double your money (max +$10). |  | — | tested ✓src |
 | 11 | The Wheel of Fortune | 1 in 4: random edition on a Joker | **Coin Flip** | 1 in 4 chance to add a random Finish to a random Relic. |  | — | tested ✓src |
 | 12 | Strength | Up to 2 cards +1 rank | **Increment** | Up to 2 written digits gain +1 (9 wraps to 1). |  | — | tested ✓src |
 | 13 | The Hanged Man | Destroy up to 2 cards | **Erase** | Unlock up to 2 locked digits so they can be written again; their lines stay scored. |  | — | tested ✓src |
@@ -315,7 +315,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 7 | Sigil | All cards in hand become one random suit | **Mirror Field** | Every pending digit becomes its complement (10 − n); 5 stays 5. |  | — | tested ✓src |
 | 8 | Ouija | All cards in hand become one random rank, −1 hand size | **Monad** | Every pending digit becomes one random digit; −1 Rewrite per round. |  | — | tested ✓src |
 | 9 | Ectoplasm | Negative on a random Joker, −1 hand size | **Negation** | Add Inverse to a random plain Relic; −1 Rewrite per round, one more each use. |  | — | tested ✓src |
-| 10 | Immolate | Destroy 5 random cards, +$20 | **Annihilate** | Erase every pending digit and lose 1 Play this round; gain $20. |  | — | tested ✓src |
+| 10 | Immolate | Destroy 5 random cards, +$20 | **Annihilate** | Erase every pending digit and lose 1 Play this round; gain $10. |  | — | tested ✓src |
 | 11 | Ankh | Copy a random Joker, destroy the others | **Clone** | Copy a random Relic; destroy all others. |  | — | tested ✓src |
 | 12 | Deja Vu | Red Seal on 1 card | **Echo Mark** | Add an Echo Mark to 1 cell. |  | — | tested ✓src |
 | 13 | Hex | Polychrome on a random Joker, destroy the others | **Fractalize** | Add Fractal to a random Relic; destroy all others. |  | — | tested ✓src |

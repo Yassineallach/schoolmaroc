@@ -52,8 +52,8 @@ func _play(catalog: Dictionary, seed: String, relic: String) -> Array:
 			var free: Array = x.grid.white_cells().filter(func(c): return not x.is_locked(c) and not x.entries.has(c))
 			for c in free.slice(0, 3):
 				x.entries[c] = x.grid.solution[c]
-		if OS.get_environment("KIND") in ["tool", "anomaly"]:
-			load("res://tests/bot.gd")._use_items(x)
+		if OS.get_environment("KIND") in ["tool", "anomaly"] and not x.consumables.is_empty():
+			_smart_use(x, catalog)
 		if not SB._best_play(x):
 			if x.rewrites_left > 0:
 				x.rewrite(x.open_lines()[0])
@@ -101,3 +101,48 @@ func _init() -> void:
 	f.close()
 	print("DONE ", out.size())
 	quit()
+
+
+## Uses the held item on the best of up to 12 target choices: each is tried on a copy of the run
+## and judged by the score of the next Play the smart bot would make.
+func _smart_use(x, catalog: Dictionary) -> void:
+	var Tools = load("res://core/tools.gd")
+	var Run = load("res://core/run.gd")
+	var SB = load("res://tests/smart_bot.gd")
+	var id: String = x.consumables[0]["id"]
+	if not Tools.needs_targets(id):
+		x.use_consumable(0, [])
+		return
+	var spec: Array = Tools.spec(id)
+	var cands := []
+	if spec[0] == "lines":
+		cands = x.open_lines()
+	elif spec[0] != "round":
+		for yy in range(1, x.grid.height + 1):
+			for xx in range(1, x.grid.width + 1):
+				if Tools.valid_target(x, id, Vector2i(xx, yy)):
+					cands.append(Vector2i(xx, yy))
+	var n: int = maxi(1, int(spec[1]))
+	var options := []
+	if spec[0] == "round" or cands.is_empty():
+		options = [[]]
+	else:
+		var stride: int = maxi(1, cands.size() / 12)
+		for k in range(0, cands.size(), stride):
+			var t := []
+			for j in n:
+				t.append(cands[(k + j * stride) % cands.size()])
+			options.append(t)
+	var best := []
+	var best_score := -1
+	for t in options:
+		var y = Run.from_dict(catalog, x.to_dict())
+		if not y.use_consumable(0, t).get("ok", false):
+			continue
+		var before: int = y.score
+		SB._best_play(y)
+		if y.score - before > best_score:
+			best_score = y.score - before
+			best = t
+	x.use_consumable(0, best)
+

@@ -1675,7 +1675,7 @@
   {
    "id": "doubling_time",
    "name": "Doubling Time",
-   "effect": "Double your money (max +$20).",
+   "effect": "Double your money (max +$10).",
    "extra": ""
   },
   {
@@ -1839,7 +1839,7 @@
   {
    "id": "annihilate",
    "name": "Annihilate",
-   "effect": "Erase every pending digit and lose 1 Play this round; gain $20.",
+   "effect": "Erase every pending digit and lose 1 Play this round; gain $10.",
    "extra": ""
   },
   {

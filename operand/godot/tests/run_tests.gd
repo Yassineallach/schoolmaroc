@@ -1142,7 +1142,7 @@ func test_tools(catalog: Dictionary) -> void:
 	# Plain Tools
 	var p = mk.call("TPLAIN")
 	p.money = 30
-	eq([p.use_consumable(give.call(p, "doubling_time"))["dollars"], p.money], [20, 50], "tool doubling_time: double money, at most +$20")
+	eq([p.use_consumable(give.call(p, "doubling_time"))["dollars"], p.money], [10, 40], "tool doubling_time: double money, at most +$10")
 	p.money = 5
 	eq(p.use_consumable(give.call(p, "doubling_time"))["dollars"], 5, "tool doubling_time: $5 doubles to $10")
 	p.modifiers = [Registry.make("modifiers", p.entry("modifiers", "successor")), Registry.make("modifiers", p.entry("modifiers", "factor"))]
@@ -1527,7 +1527,7 @@ func test_anomalies(catalog: Dictionary) -> void:
 	var am: int = ax.money
 	var ap: int = ax.plays_left
 	ax.use_consumable(give.call(ax, "annihilate"))
-	eq([ax.entries.size(), ax.plays_left, ax.money], [0, ap - 1, am + 20], "anomaly annihilate: written digits gone, −1 Play, +$20")
+	eq([ax.entries.size(), ax.plays_left, ax.money], [0, ap - 1, am + 10], "anomaly annihilate: written digits gone, −1 Play, +$10")
 	ax.plays_left = 1
 	eq(ax.use_consumable(give.call(ax, "annihilate"))["ok"], false, "anomaly annihilate: never takes the last Play")
 	var bx = Run.new_run(catalog, "AN_SING")
