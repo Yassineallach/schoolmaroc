@@ -80,6 +80,22 @@ var _coll_pick := -1
 
 # Nodes for animation, refreshed on each rebuild
 var cell_nodes := {}            # Vector2i → Control
+
+# The grid camera (docs/02-design.md §4): the grid is drawn on a "world" layer at a fixed cell
+# pitch inside a clipped frame, and the camera (a rectangle in cell units) eases to frame the
+# revealed area whenever it grows. Survives rebuilds: each rebuild applies the camera's
+# current value. Newly revealed cells draw in out of the fog, staggered along their line.
+const CELL_PX := 118.0
+const PITCH := 123.0             # cell + 5 px gap
+const CAM_MIN := 7.0             # the camera never frames fewer cells than this across
+var cam := Rect2()               # current camera, in cells
+var cam_goal := Rect2()
+var cam_grid := 0                # instance id of the grid the camera belongs to
+var cam_world: Control = null
+var cam_frame := Vector2.ZERO
+var cam_tween: Tween = null
+var seen_cells := {}             # Vector2i → true: cells already drawn for this grid
+var reveal_at := {}              # Vector2i → time (s) its draw-in starts
 var mod_nodes: Array = []       # Token per Relic
 var cons_nodes: Array = []
 var shop_nodes: Array = []
@@ -1945,39 +1961,152 @@ func _select_line(i: int, cell := Vector2i(-1, -1)) -> void:
 			return
 
 
-## The grid, with cells sized to fit `height` × `width` (the space under the top row and
-## between the sidebar and the keypad column, measured by _round).
+## The grid in the space under the top row and between the sidebar and the keypad column
+## (`height` × `width`, measured by _round): a clipped frame of fog with the revealed area drawn
+## on a world layer that the camera pans and zooms.
 func _grid_view(height: float, width: float) -> Control:
 	var run = Game.run
 	var g = run.grid
-	var view: Rect2i = g.view_rect()     # the revealed area with a fog border (docs/02-design.md §4)
-	var cols: int = view.size.x
-	var rows: int = view.size.y
-	var frame_pad := 16.0       # the frame panel's margin, top and bottom
-	var avail_h := height - frame_pad
-	var avail_w := width - frame_pad
-	var cell := int(floor(minf(118.0, minf((avail_h - 5.0 * (rows - 1)) / rows, (avail_w - 5.0 * (cols - 1)) / cols))))
-	var gc := GridContainer.new()
-	gc.columns = cols
-	gc.add_theme_constant_override("h_separation", 5)
-	gc.add_theme_constant_override("v_separation", 5)
+	var fsize := Vector2(maxf(100.0, width - 16.0), maxf(100.0, height - 16.0))
+	var goal := _cam_goal_for(g.view_rect())
+	var now := Time.get_ticks_msec() / 1000.0
+	if g.get_instance_id() != cam_grid:
+		# A new grid (a new Ante, or a loaded run): the camera starts on it; its lines draw in.
+		cam_grid = g.get_instance_id()
+		seen_cells = {}
+		reveal_at = {}
+		if cam_tween:
+			cam_tween.kill()
+		cam = goal
+		cam_goal = goal
+	elif goal != cam_goal:
+		cam_goal = goal
+		if cam_tween:
+			cam_tween.kill()
+		if Token.reduced_motion:
+			cam = goal
+		else:
+			cam_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			cam_tween.tween_method(_set_cam, cam, goal, _step(0.45))
+	_mark_reveals(g, now)
 	var sel_cells: Array = g.lines[sel_line]["cells"] if sel_line >= 0 else []
 	var status: String = run.line_status(sel_line) if sel_line >= 0 else ""
-	for y in rows:
-		for x in cols:
-			var c := view.position + Vector2i(x, y)
+	var frame := Control.new()
+	frame.custom_minimum_size = fsize
+	frame.clip_contents = true
+	var world := Control.new()
+	world.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(world)
+	# Build every cell the camera can show on its way from `cam` to `cam_goal`, plus a margin.
+	var lo := Vector2i(999, 999)
+	var hi := Vector2i(-999, -999)
+	for r in [cam, cam_goal]:
+		var half: Vector2 = fsize / (2.0 * PITCH * _cam_scale(r, fsize))
+		var ctr: Vector2 = r.position + r.size / 2.0
+		lo = Vector2i(mini(lo.x, floori(ctr.x - half.x) - 1), mini(lo.y, floori(ctr.y - half.y) - 1))
+		hi = Vector2i(maxi(hi.x, ceili(ctr.x + half.x) + 1), maxi(hi.y, ceili(ctr.y + half.y) + 1))
+	for y in range(lo.y, hi.y + 1):
+		for x in range(lo.x, hi.x + 1):
+			var c := Vector2i(x, y)
+			var node: Control
 			if g.is_visible(c):
-				gc.add_child(_cell_button(c, cell, sel_cells.has(c), status))
+				node = _cell_button(c, int(CELL_PX), sel_cells.has(c), status)
 			elif g.is_block(c) and _shows_clue(g, c):
-				gc.add_child(_clue_cell(c, cell))
+				node = _clue_cell(c, int(CELL_PX))
 			else:
-				gc.add_child(_fog_cell(cell))
-	var frame := K.panel(Color(0, 0, 0, 0.32), 8, false)
-	frame.add_child(gc)
-	var center := K.center(frame)
+				node = _fog_cell(int(CELL_PX))
+			if reveal_at.has(c) and now < float(reveal_at[c]) + _step(0.3):
+				var fog := _fog_cell(int(CELL_PX))      # the cell rises out of the fog
+				fog.position = Vector2(c) * PITCH
+				fog.size = Vector2(CELL_PX, CELL_PX)
+				world.add_child(fog)
+				_draw_in(node, float(reveal_at[c]), now)
+			node.position = Vector2(c) * PITCH
+			node.size = Vector2(CELL_PX, CELL_PX)
+			world.add_child(node)
+	cam_world = world
+	cam_frame = fsize
+	_apply_cam()
+	var panel := K.panel(Color(0, 0, 0, 0.32), 8, false)
+	panel.add_child(frame)
+	var center := K.center(panel)
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	return center
+
+
+## What the camera should frame: the revealed area with its fog border, at least CAM_MIN cells
+## across (so it does not zoom in and out with every line), centred on that area.
+func _cam_goal_for(view: Rect2i) -> Rect2:
+	var r := Rect2(view)
+	var sz := Vector2(maxf(r.size.x, CAM_MIN), maxf(r.size.y, CAM_MIN))
+	return Rect2(r.get_center() - sz / 2.0, sz)
+
+
+func _cam_scale(r: Rect2, fsize: Vector2) -> float:
+	if r.size.x <= 0 or r.size.y <= 0:
+		return 1.0
+	return minf(1.0, minf(fsize.x / (r.size.x * PITCH), fsize.y / (r.size.y * PITCH)))
+
+
+func _set_cam(r: Rect2) -> void:
+	cam = r
+	_apply_cam()
+
+
+func _apply_cam() -> void:
+	if not is_instance_valid(cam_world):
+		return
+	var s := _cam_scale(cam, cam_frame)
+	cam_world.scale = Vector2(s, s)
+	var ctr: Vector2 = (cam.position + cam.size / 2.0) * PITCH - Vector2(PITCH - CELL_PX, PITCH - CELL_PX) / 2.0
+	cam_world.position = cam_frame / 2.0 - ctr * s
+
+
+## Gives cells of newly revealed lines a draw-in start time: line by line, each line from the
+## cell where it joins what was already shown, outward. Its clue cell fades in with its first cell.
+func _mark_reveals(g, now: float) -> void:
+	var k := 0
+	for li in g.lines.size():
+		if not g.is_revealed(li):
+			continue
+		var cells: Array = g.lines[li]["cells"]
+		if cells.all(func(c): return seen_cells.has(c)) and seen_cells.has(g.lines[li]["clue"]):
+			continue
+		var order: Array = cells.duplicate()
+		var j0 := 0
+		for j in cells.size():
+			if seen_cells.has(cells[j]):
+				j0 = j
+				break
+		order.sort_custom(func(a, b): return absi(cells.find(a) - j0) < absi(cells.find(b) - j0))
+		var base: float = now + minf(0.4, k * 0.08)
+		k += 1
+		for j in order.size():
+			var c: Vector2i = order[j]
+			if not seen_cells.has(c):
+				if not Token.reduced_motion:
+					reveal_at[c] = base + j * 0.05
+				seen_cells[c] = true
+		var clue: Vector2i = g.lines[li]["clue"]
+		if not seen_cells.has(clue):
+			if not Token.reduced_motion:
+				reveal_at[clue] = base
+			seen_cells[clue] = true
+
+
+## Plays a cell's draw-in from wherever it has got to: grows from small and fades in.
+func _draw_in(node: Control, t0: float, now: float) -> void:
+	var dur := _step(0.3)
+	var p := clampf((now - t0) / dur, 0.0, 1.0)
+	node.pivot_offset = Vector2(CELL_PX, CELL_PX) / 2.0
+	node.scale = Vector2.ONE * lerpf(0.35, 1.0, p)
+	node.modulate.a = p
+	var tw := node.create_tween().set_parallel(true).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var wait := maxf(0.0, t0 - now)
+	var left := dur * (1.0 - p)
+	tw.tween_property(node, "scale", Vector2.ONE, left).set_delay(wait)
+	tw.tween_property(node, "modulate:a", 1.0, left).set_delay(wait)
 
 
 func _cell_button(c: Vector2i, cell: int, on_line: bool, status: String) -> Control:

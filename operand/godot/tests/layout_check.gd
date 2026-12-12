@@ -2,7 +2,9 @@
 ## - off screen: a visible control reaches outside the viewport;
 ## - overflow: a visible control sticks out of its parent container;
 ## - clipped: a Label that cuts its text (clip_text, or more wrapped lines than fit).
-## Controls inside a ScrollContainer are only checked against the scroll area itself, and
+## Controls inside a ScrollContainer are only checked against the scroll area itself; controls
+## inside a clipping control (clip_contents, like the grid camera's frame) are cut to it, so they
+## are only checked where they show; and
 ## nodes still fading or flying in (alpha below 0.95, or a running tween) are skipped by callers
 ## waiting long enough before the check.
 extends RefCounted
@@ -12,18 +14,18 @@ const SLACK := 1.5   # pixels of rounding allowed
 
 static func check(root: Node, vp: Rect2) -> Array:
 	var out := []
-	_walk(root, vp, out, false)
+	_walk(root, vp, out, false, false)
 	return out
 
 
-static func _walk(n: Node, vp: Rect2, out: Array, in_scroll: bool) -> void:
+static func _walk(n: Node, vp: Rect2, out: Array, in_scroll: bool, clipped := false) -> void:
 	if n is CanvasItem and not (n as CanvasItem).is_visible_in_tree():
 		return
 	if n is Control:
 		var c := n as Control
 		if c.modulate.a >= 0.95 and c.size.x > 0.5 and c.size.y > 0.5 and not c.has_meta("layout_ignore"):
 			var r := c.get_global_rect()
-			if not in_scroll and not vp.grow(SLACK).encloses(r):
+			if not in_scroll and not clipped and not vp.grow(SLACK).encloses(r):
 				out.append("off screen: %s %s (screen %s)" % [_path(c), _rect(r), _rect(vp)])
 			var p := c.get_parent()
 			if p is Container and not (p is ScrollContainer) and (p as Control).size.x > 0.5:
@@ -36,8 +38,10 @@ static func _walk(n: Node, vp: Rect2, out: Array, in_scroll: bool) -> void:
 					out.append("clipped: %s \"%s\" %s" % [_path(c), (c as Label).text.replace("\n", " "), msg])
 		if n is ScrollContainer:
 			in_scroll = true
+		if c.clip_contents and not (n is ScrollContainer):
+			clipped = true
 	for ch in n.get_children():
-		_walk(ch, vp, out, in_scroll)
+		_walk(ch, vp, out, in_scroll, clipped)
 
 
 static func _label_clipped(l: Label) -> String:
