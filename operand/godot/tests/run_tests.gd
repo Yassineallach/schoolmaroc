@@ -1832,7 +1832,7 @@ func test_relics_1(catalog: Dictionary) -> void:
 	var specs := [
 		["unit", "mult", func(c, r): return 4],
 		["summand", "mult", func(c, r): return 5 * c["ops"].count("+")],
-		["subtrahend", "mult", func(c, r): return 4 * c["ops"].count("-")],
+		["subtrahend", "mult", func(c, r): return 6 * c["ops"].count("-")],
 		["divisor", "mult", func(c, r): return 4 * c["ops"].count("/")],
 		["doublet", "mult", func(c, r): return 8 if c["contains"].has("parity") else 0],
 		["triplet", "mult", func(c, r): return 16 if c["contains"].has("sequence") else 0],
@@ -1857,7 +1857,7 @@ func test_relics_1(catalog: Dictionary) -> void:
 		["minus_arrow", "chips", func(c, r): return 50 * c["ops"].count("-")],
 		["obelus", "mult", func(c, r): return 7 * c["ops"].count("/")],
 		["practitioner", "mult", func(c, r): return 5],
-		["leverage", "chips", func(c, r): return 150],
+		["leverage", "chips", func(c, r): return 120],
 		["prime_chip", "chips", func(c, r): return 30 * c["digits"].filter(func(d): return d in PR).size()],
 		["even_function", "mult", func(c, r): return 4 * c["digits"].filter(func(d): return d % 2 == 0).size()],
 		["odd_function", "chips", func(c, r): return 31 * c["digits"].filter(func(d): return d % 2 == 1).size()],
@@ -1918,7 +1918,8 @@ func test_relics_1(catalog: Dictionary) -> void:
 	# Retriggers: Chips from the digits themselves count twice for the right cells
 	for pair in [["small_numbers", [1, 2, 3, 4]], ["prime_echo", PR]]:
 		var ln := {"tiles": [1, 3, 8, 6], "ops": ["+", "+", "+"]}
-		var extra: int = ln["tiles"].filter(func(d): return pair[1].has(d)).reduce(func(a, d): return a + d, 0)
+		var times: int = 2 if pair[0] == "prime_echo" else 1      # Prime Echo: twice more
+		var extra: int = times * ln["tiles"].filter(func(d): return pair[1].has(d)).reduce(func(a, d): return a + d, 0)
 		eq(sc.score_line(ln, {}, [mod(catalog, pair[0])], null, null, run)["chips"], sc.score_line(ln, {}, [], null, null, run)["chips"] + extra, "relic %s: those cells score twice" % pair[0])
 		covered.append(pair[0])
 	var ft := {"tiles": [1, 3, 8], "ops": ["+", "+"]}

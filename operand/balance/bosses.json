@@ -3,14 +3,14 @@
   "difficulty": 1,
   "dollars_lost": 0.0,
   "effective": 1.0,
-  "keep": 0.999,
+  "keep": 0.998,
   "req": 1.0
  },
  "abstainer": {
   "difficulty": 3,
   "dollars_lost": 0.0,
-  "effective": 1.0,
-  "keep": 0.999,
+  "effective": 1.01,
+  "keep": 0.989,
   "req": 1.0
  },
  "bound": {
@@ -21,17 +21,17 @@
   "req": 2.0
  },
  "constant": {
-  "difficulty": 3,
+  "difficulty": 2,
   "dollars_lost": 0.0,
-  "effective": 1.31,
-  "keep": 0.765,
+  "effective": 1.23,
+  "keep": 0.812,
   "req": 1.0
  },
  "divider": {
-  "difficulty": 3,
+  "difficulty": 1,
   "dollars_lost": 0.0,
-  "effective": 1.09,
-  "keep": 0.916,
+  "effective": 1.13,
+  "keep": 0.883,
   "req": 1.0
  },
  "drought": {
@@ -42,24 +42,24 @@
   "req": 1.0
  },
  "eraser": {
-  "difficulty": 3,
+  "difficulty": 1,
   "dollars_lost": 0.0,
-  "effective": 1.09,
-  "keep": 0.916,
+  "effective": 1.12,
+  "keep": 0.891,
   "req": 1.0
  },
  "examiner": {
-  "difficulty": 3,
+  "difficulty": 1,
   "dollars_lost": 0.0,
-  "effective": 1.1,
-  "keep": 0.91,
+  "effective": 1.17,
+  "keep": 0.853,
   "req": 1.0
  },
  "fixed_point": {
-  "difficulty": 4,
+  "difficulty": 2,
   "dollars_lost": 0.0,
-  "effective": 1.38,
-  "keep": 0.723,
+  "effective": 1.4,
+  "keep": 0.714,
   "req": 1.0
  },
  "fog": {
@@ -72,8 +72,8 @@
  "halving_boss": {
   "difficulty": 3,
   "dollars_lost": 0.0,
-  "effective": 2.18,
-  "keep": 0.459,
+  "effective": 2.11,
+  "keep": 0.474,
   "req": 1.0
  },
  "infinity": {
@@ -84,31 +84,31 @@
   "req": 3.0
  },
  "injective": {
-  "difficulty": 3,
+  "difficulty": 1,
   "dollars_lost": 0.0,
-  "effective": 1.12,
-  "keep": 0.891,
+  "effective": 1.1,
+  "keep": 0.908,
   "req": 1.0
  },
  "integer": {
   "difficulty": 2,
   "dollars_lost": 0.0,
-  "effective": 1.01,
-  "keep": 0.99,
+  "effective": 1.0,
+  "keep": 1.0,
   "req": 1.0
  },
  "inverter": {
-  "difficulty": 3,
+  "difficulty": 1,
   "dollars_lost": 0.0,
-  "effective": 1.03,
-  "keep": 0.974,
+  "effective": 1.06,
+  "keep": 0.947,
   "req": 1.0
  },
  "long_line": {
-  "difficulty": 3,
+  "difficulty": 1,
   "dollars_lost": 0.0,
-  "effective": 1.02,
-  "keep": 0.979,
+  "effective": 1.03,
+  "keep": 0.971,
   "req": 1.0
  },
  "mask": {
@@ -119,38 +119,38 @@
   "req": 1.0
  },
  "memory": {
-  "difficulty": 3,
+  "difficulty": 1,
   "dollars_lost": 0.0,
   "effective": 1.03,
-  "keep": 0.969,
+  "keep": 0.968,
   "req": 1.0
  },
  "murk": {
-  "difficulty": 2,
+  "difficulty": 1,
   "dollars_lost": 0.0,
-  "effective": 1.06,
-  "keep": 0.948,
+  "effective": 1.13,
+  "keep": 0.883,
   "req": 1.0
  },
  "null_function": {
-  "difficulty": 4,
+  "difficulty": 1,
   "dollars_lost": 0.0,
-  "effective": 1.18,
-  "keep": 0.846,
+  "effective": 1.16,
+  "keep": 0.861,
   "req": 1.0
  },
  "obelus_boss": {
-  "difficulty": 4,
+  "difficulty": 2,
   "dollars_lost": 0.0,
-  "effective": 1.48,
-  "keep": 0.676,
+  "effective": 1.67,
+  "keep": 0.6,
   "req": 1.0
  },
  "ordinal": {
-  "difficulty": 4,
+  "difficulty": 1,
   "dollars_lost": 0.0,
-  "effective": 1.12,
-  "keep": 0.894,
+  "effective": 1.2,
+  "keep": 0.831,
   "req": 1.0
  },
  "permutation": {
@@ -163,22 +163,22 @@
  "prime_master": {
   "difficulty": 2,
   "dollars_lost": 0.0,
-  "effective": 1.0,
-  "keep": 1.0,
+  "effective": 1.01,
+  "keep": 0.992,
   "req": 1.0
  },
  "prohibition": {
-  "difficulty": 3,
+  "difficulty": 1,
   "dollars_lost": 0.0,
-  "effective": 1.07,
+  "effective": 1.08,
   "keep": 0.93,
   "req": 1.0
  },
  "purist_boss": {
   "difficulty": 3,
   "dollars_lost": 0.0,
-  "effective": 1.0,
-  "keep": 0.998,
+  "effective": 1.02,
+  "keep": 0.978,
   "req": 1.0
  },
  "recurrence_boss": {
@@ -189,24 +189,24 @@
   "req": 1.0
  },
  "reducer": {
-  "difficulty": 3,
+  "difficulty": 1,
   "dollars_lost": 0.0,
-  "effective": 1.07,
-  "keep": 0.93,
+  "effective": 1.08,
+  "keep": 0.928,
   "req": 1.0
  },
  "repeater_boss": {
   "difficulty": 2,
   "dollars_lost": 0.0,
-  "effective": 1.0,
-  "keep": 1.003,
+  "effective": 1.02,
+  "keep": 0.978,
   "req": 1.0
  },
  "sacrifice": {
-  "difficulty": 4,
+  "difficulty": 2,
   "dollars_lost": -2.0,
-  "effective": 1.25,
-  "keep": 0.773,
+  "effective": 1.23,
+  "keep": 0.785,
   "req": 1.0
  },
  "shackle": {
@@ -217,38 +217,38 @@
   "req": 1.0
  },
  "sieve_boss": {
-  "difficulty": 3,
+  "difficulty": 1,
   "dollars_lost": 0.0,
-  "effective": 1.02,
-  "keep": 0.977,
+  "effective": 1.05,
+  "keep": 0.955,
   "req": 1.0
  },
  "singular": {
-  "difficulty": 4,
+  "difficulty": 3,
   "dollars_lost": 0.0,
-  "effective": 1.61,
-  "keep": 0.31,
+  "effective": 1.52,
+  "keep": 0.328,
   "req": 0.5
  },
  "tax": {
   "difficulty": 2,
-  "dollars_lost": 16.0,
-  "effective": 1.32,
+  "dollars_lost": 10.0,
+  "effective": 1.2,
   "keep": 1.0,
   "req": 1.0
  },
  "toll": {
   "difficulty": 2,
-  "dollars_lost": 12.2,
-  "effective": 1.24,
+  "dollars_lost": 12.3,
+  "effective": 1.25,
   "keep": 1.0,
   "req": 1.0
  },
  "veil": {
-  "difficulty": 2,
+  "difficulty": 1,
   "dollars_lost": 0.0,
-  "effective": 1.02,
-  "keep": 0.978,
+  "effective": 1.06,
+  "keep": 0.948,
   "req": 1.0
  }
 }

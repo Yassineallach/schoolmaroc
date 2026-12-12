@@ -1,7 +1,7 @@
 {
  "absorb_coating": {
   "dollars": 0.0,
-  "lift": 1.013
+  "lift": 1.014
  },
  "absorption": {
   "dollars": 0.0,
@@ -17,15 +17,15 @@
  },
  "adjacency": {
   "dollars": 0.0,
-  "lift": 1.142
+  "lift": 1.165
  },
  "alloy": {
   "dollars": 0.0,
-  "lift": 1.0
+  "lift": 1.04
  },
  "ancient_operator": {
   "dollars": 0.0,
-  "lift": 1.584
+  "lift": 1.521
  },
  "annuity": {
   "dollars": 4.0,
@@ -41,10 +41,10 @@
  },
  "arithmetician": {
   "dollars": 0.0,
-  "lift": 1.514
+  "lift": 1.392
  },
  "assignment": {
-  "dollars": 0.0,
+  "dollars": 3.25,
   "lift": 1.0
  },
  "astrolabe": {
@@ -57,31 +57,31 @@
  },
  "bipartite": {
   "dollars": 0.0,
-  "lift": 1.376
+  "lift": 1.277
  },
  "bootstrap": {
   "dollars": 0.0,
-  "lift": 1.257
+  "lift": 1.255
  },
  "breadth": {
-  "dollars": 0.0,
-  "lift": 0.778
+  "dollars": 6.0,
+  "lift": 0.821
  },
  "calculator": {
   "dollars": 0.0,
-  "lift": 1.153
+  "lift": 1.229
  },
  "cantor": {
   "dollars": 0.0,
   "lift": 1.0
  },
  "capacity": {
-  "dollars": 0.0,
-  "lift": 1.003
+  "dollars": 0.75,
+  "lift": 1.0
  },
  "capital": {
   "dollars": 0.0,
-  "lift": 1.175
+  "lift": 1.187
  },
  "chalkboard": {
   "dollars": 0.0,
@@ -117,11 +117,11 @@
  },
  "cross_product": {
   "dollars": 0.0,
-  "lift": 1.071
+  "lift": 1.431
  },
  "decay": {
   "dollars": 0.0,
-  "lift": 1.79
+  "lift": 1.872
  },
  "deficit": {
   "dollars": 0.0,
@@ -129,7 +129,7 @@
  },
  "depreciation": {
   "dollars": 0.0,
-  "lift": 1.95
+  "lift": 1.943
  },
  "diminishing_returns": {
   "dollars": 0.0,
@@ -137,23 +137,23 @@
  },
  "divergence": {
   "dollars": 0.0,
-  "lift": 1.118
+  "lift": 1.022
  },
  "dividend": {
-  "dollars": 7.25,
+  "dollars": 6.25,
   "lift": 1.0
  },
  "divisor": {
   "dollars": 0.0,
-  "lift": 1.191
+  "lift": 1.172
  },
  "double_doublet": {
   "dollars": 0.0,
-  "lift": 1.271
+  "lift": 1.253
  },
  "doublet": {
   "dollars": 0.0,
-  "lift": 1.492
+  "lift": 1.262
  },
  "doubling": {
   "dollars": 0.0,
@@ -165,7 +165,7 @@
  },
  "duality": {
   "dollars": 0.0,
-  "lift": 1.944
+  "lift": 1.488
  },
  "duplicate_mod": {
   "dollars": 0.0,
@@ -197,10 +197,10 @@
  },
  "even_function": {
   "dollars": 0.0,
-  "lift": 1.524
+  "lift": 1.421
  },
  "exact_change": {
-  "dollars": 0.75,
+  "dollars": 3.5,
   "lift": 1.0
  },
  "exchange": {
@@ -217,39 +217,39 @@
  },
  "factor": {
   "dollars": 0.0,
-  "lift": 1.122
+  "lift": 1.295
  },
  "factorial": {
   "dollars": 0.0,
-  "lift": 1.166
+  "lift": 1.019
  },
  "fibonacci": {
   "dollars": 0.0,
-  "lift": 1.738
+  "lift": 1.758
  },
  "final_term": {
   "dollars": 0.0,
-  "lift": 1.166
+  "lift": 1.145
  },
  "first_prime": {
   "dollars": 0.0,
-  "lift": 1.652
+  "lift": 1.622
  },
  "fizz": {
   "dollars": 0.0,
-  "lift": 1.808
+  "lift": 1.609
  },
  "floor_function": {
   "dollars": 0.0,
-  "lift": 1.002
+  "lift": 1.0
  },
  "gauss": {
   "dollars": 0.0,
-  "lift": 1.514
+  "lift": 1.533
  },
  "geometer": {
   "dollars": 0.0,
-  "lift": 2.349
+  "lift": 2.022
  },
  "gilding": {
   "dollars": 0.0,
@@ -261,15 +261,15 @@
  },
  "gradient": {
   "dollars": 0.0,
-  "lift": 1.156
+  "lift": 1.15
  },
  "half_life": {
   "dollars": 0.0,
-  "lift": 1.758
+  "lift": 1.753
  },
  "half_line": {
   "dollars": 0.0,
-  "lift": 1.692
+  "lift": 1.522
  },
  "held_primes": {
   "dollars": 0.0,
@@ -281,19 +281,19 @@
  },
  "homogeneous": {
   "dollars": 0.0,
-  "lift": 1.589
+  "lift": 1.597
  },
  "identity": {
   "dollars": 0.0,
-  "lift": 1.406
+  "lift": 1.487
  },
  "increment": {
   "dollars": 0.0,
-  "lift": 1.333
+  "lift": 1.369
  },
  "induction": {
   "dollars": 0.0,
-  "lift": 1.163
+  "lift": 1.221
  },
  "invariant": {
   "dollars": 0.0,
@@ -309,11 +309,11 @@
  },
  "large_target": {
   "dollars": 0.0,
-  "lift": 1.294
+  "lift": 1.174
  },
  "last_term": {
   "dollars": 0.0,
-  "lift": 1.443
+  "lift": 1.357
  },
  "law_large_numbers": {
   "dollars": 0.0,
@@ -321,11 +321,11 @@
  },
  "leading_digit": {
   "dollars": 0.0,
-  "lift": 1.819
+  "lift": 1.703
  },
  "leverage": {
   "dollars": 0.0,
-  "lift": 2.303
+  "lift": 2.393
  },
  "limit": {
   "dollars": 0.0,
@@ -341,7 +341,7 @@
  },
  "mathematician": {
   "dollars": 0.0,
-  "lift": 1.524
+  "lift": 1.491
  },
  "minimum": {
   "dollars": 0.0,
@@ -349,15 +349,15 @@
  },
  "minus_arrow": {
   "dollars": 0.0,
-  "lift": 1.572
+  "lift": 1.245
  },
  "mirror": {
   "dollars": 0.0,
-  "lift": 1.407
+  "lift": 1.242
  },
  "mixed_pair": {
   "dollars": 0.0,
-  "lift": 1.453
+  "lift": 1.542
  },
  "modulo_six": {
   "dollars": 0.0,
@@ -365,15 +365,15 @@
  },
  "monotone": {
   "dollars": 0.0,
-  "lift": 1.515
+  "lift": 1.413
  },
  "monotonic": {
   "dollars": 0.0,
-  "lift": 1.005
+  "lift": 1.022
  },
  "multiplier": {
   "dollars": 0.0,
-  "lift": 1.362
+  "lift": 1.285
  },
  "negative_balance": {
   "dollars": 0.0,
@@ -384,7 +384,7 @@
   "lift": 1.0
  },
  "nines": {
-  "dollars": 2.0,
+  "dollars": 1.0,
   "lift": 1.0
  },
  "null_set": {
@@ -393,7 +393,7 @@
  },
  "obelus": {
   "dollars": 0.0,
-  "lift": 1.403
+  "lift": 1.362
  },
  "octave": {
   "dollars": 0.0,
@@ -401,27 +401,27 @@
  },
  "odd_function": {
   "dollars": 0.0,
-  "lift": 1.777
+  "lift": 1.752
  },
  "orbit": {
   "dollars": 0.0,
-  "lift": 1.142
+  "lift": 1.09
  },
  "order": {
   "dollars": 0.0,
-  "lift": 1.37
+  "lift": 1.329
  },
  "palindromist": {
   "dollars": 0.0,
-  "lift": 1.907
+  "lift": 1.975
  },
  "paradox": {
   "dollars": 0.0,
-  "lift": 2.335
+  "lift": 2.464
  },
  "parity_bit": {
   "dollars": 0.0,
-  "lift": 1.267
+  "lift": 1.204
  },
  "patience": {
   "dollars": 8.0,
@@ -433,19 +433,19 @@
  },
  "perfect_square": {
   "dollars": 0.0,
-  "lift": 1.009
+  "lift": 1.068
  },
  "plus_stone": {
   "dollars": 0.0,
-  "lift": 1.06
+  "lift": 1.588
  },
  "polynomial": {
   "dollars": 0.0,
-  "lift": 1.265
+  "lift": 1.374
  },
  "population": {
-  "dollars": 1.75,
-  "lift": 1.216
+  "dollars": 2.75,
+  "lift": 1.235
  },
  "poverty_line": {
   "dollars": 0.0,
@@ -457,23 +457,23 @@
  },
  "prime_chip": {
   "dollars": 0.0,
-  "lift": 1.376
+  "lift": 1.37
  },
  "prime_echo": {
   "dollars": 0.0,
-  "lift": 1.172
+  "lift": 1.034
  },
  "prime_hunter": {
   "dollars": 0.0,
-  "lift": 1.036
+  "lift": 1.116
  },
  "prime_mult": {
   "dollars": 0.0,
-  "lift": 1.274
+  "lift": 1.242
  },
  "proof_certificate": {
-  "dollars": 0.0,
-  "lift": 1.003
+  "dollars": 1.75,
+  "lift": 1.002
  },
  "pseudoprime": {
   "dollars": 0.0,
@@ -481,7 +481,7 @@
  },
  "purist": {
   "dollars": 0.0,
-  "lift": 1.142
+  "lift": 1.159
  },
  "qualification": {
   "dollars": 0.0,
@@ -489,7 +489,7 @@
  },
  "random_variable": {
   "dollars": 0.0,
-  "lift": 1.527
+  "lift": 1.543
  },
  "rebate": {
   "dollars": 0.0,
@@ -497,23 +497,23 @@
  },
  "recurrence": {
   "dollars": 0.0,
-  "lift": 1.107
+  "lift": 1.099
  },
  "recurrence_relation": {
   "dollars": 0.0,
-  "lift": 1.51
+  "lift": 1.43
  },
  "recursion": {
   "dollars": 0.0,
-  "lift": 1.257
+  "lift": 1.255
  },
  "remainder": {
   "dollars": 0.0,
-  "lift": 1.357
+  "lift": 1.781
  },
  "repeater": {
   "dollars": 0.0,
-  "lift": 1.161
+  "lift": 1.109
  },
  "replication": {
   "dollars": 0.0,
@@ -525,7 +525,7 @@
  },
  "reserve": {
   "dollars": 0.0,
-  "lift": 2.034
+  "lift": 2.126
  },
  "residue_class": {
   "dollars": 0.0,
@@ -536,20 +536,20 @@
   "lift": 1.0
  },
  "rough_product": {
-  "dollars": 3.0,
+  "dollars": 3.25,
   "lift": 1.0
  },
  "scratchpad": {
-  "dollars": 0.0,
+  "dollars": 5.0,
   "lift": 1.0
  },
  "second_pair": {
   "dollars": 0.0,
-  "lift": 1.113
+  "lift": 1.107
  },
  "set_theory": {
   "dollars": 0.0,
-  "lift": 1.567
+  "lift": 1.575
  },
  "seventh": {
   "dollars": 0.0,
@@ -569,19 +569,19 @@
  },
  "small_numbers": {
   "dollars": 0.0,
-  "lift": 1.592
+  "lift": 1.525
  },
  "small_target": {
   "dollars": 0.0,
-  "lift": 1.355
+  "lift": 1.147
  },
  "smallest_prime": {
   "dollars": 0.0,
-  "lift": 1.109
+  "lift": 1.118
  },
  "smear": {
   "dollars": 0.0,
-  "lift": 1.033
+  "lift": 1.015
  },
  "spectrum_reading": {
   "dollars": 0.0,
@@ -589,7 +589,7 @@
  },
  "squares": {
   "dollars": 0.0,
-  "lift": 1.335
+  "lift": 1.387
  },
  "stargazer": {
   "dollars": 0.0,
@@ -597,19 +597,19 @@
  },
  "step_skip": {
   "dollars": 0.0,
-  "lift": 1.006
+  "lift": 1.012
  },
  "subtrahend": {
   "dollars": 0.0,
-  "lift": 1.315
+  "lift": 1.078
  },
  "successor": {
   "dollars": 0.0,
-  "lift": 1.07
+  "lift": 1.227
  },
  "summand": {
   "dollars": 0.0,
-  "lift": 1.118
+  "lift": 1.304
  },
  "survey": {
   "dollars": 0.0,
@@ -617,15 +617,15 @@
  },
  "target_digit": {
   "dollars": 0.0,
-  "lift": 1.228
+  "lift": 1.286
  },
  "tetrad": {
   "dollars": 0.0,
-  "lift": 2.802
+  "lift": 2.369
  },
  "tolerance_mod": {
   "dollars": 0.0,
-  "lift": 1.071
+  "lift": 1.139
  },
  "toolsmith": {
   "dollars": 0.0,
@@ -633,39 +633,39 @@
  },
  "trade_off": {
   "dollars": 0.0,
-  "lift": 1.412
+  "lift": 1.329
  },
  "trident": {
   "dollars": 0.0,
-  "lift": 1.163
+  "lift": 1.221
  },
  "trinity": {
   "dollars": 0.0,
-  "lift": 1.488
+  "lift": 1.235
  },
  "triplet": {
   "dollars": 0.0,
-  "lift": 1.07
+  "lift": 1.181
  },
  "uniformity": {
   "dollars": 0.0,
-  "lift": 1.83
+  "lift": 1.514
  },
  "unit": {
   "dollars": 0.0,
-  "lift": 1.257
+  "lift": 1.255
  },
  "valuation": {
   "dollars": 0.0,
-  "lift": 1.193
+  "lift": 1.192
  },
  "variance": {
   "dollars": 0.0,
-  "lift": 1.335
+  "lift": 1.234
  },
  "zero_generator": {
   "dollars": 0.0,
-  "lift": 1.003
+  "lift": 1.172
  },
  "zero_sum": {
   "dollars": 0.0,

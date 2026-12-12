@@ -246,7 +246,7 @@
   {
    "id": "subtrahend",
    "name": "Subtrahend",
-   "effect": "+4 Mult for each − in the played line (− is harder to use, so +4).",
+   "effect": "+6 Mult for each − in the played line (− is harder to use, so more).",
    "rarity": "common",
    "cost": 5
   },
@@ -946,7 +946,7 @@
   {
    "id": "prime_echo",
    "name": "Prime Echo",
-   "effect": "Retrigger each scored prime digit.",
+   "effect": "Retrigger each scored prime digit twice.",
    "rarity": "uncommon",
    "cost": 6
   },
@@ -1205,7 +1205,7 @@
   {
    "id": "leverage",
    "name": "Leverage",
-   "effect": "+150 Chips, −2 Rewrites.",
+   "effect": "+120 Chips, −2 Rewrites.",
    "rarity": "rare",
    "cost": 7
   },
@@ -2285,7 +2285,7 @@
    "id": "purist_boss",
    "name": "The Purist",
    "effect": "Every line must make a Pattern (no Scatter).",
-   "difficulty": 3,
+   "difficulty": 1,
    "mult": 2,
    "min_ante": 2,
    "showdown": false
@@ -2294,7 +2294,7 @@
    "id": "repeater_boss",
    "name": "The Repeater",
    "effect": "A line with the same Pattern as the line before it scores ×0.5 Mult.",
-   "difficulty": 2,
+   "difficulty": 1,
    "mult": 2,
    "min_ante": 2,
    "showdown": false
@@ -2330,7 +2330,7 @@
    "id": "obelus_boss",
    "name": "The Obelus",
    "effect": "Every line must use ÷ at least once.",
-   "difficulty": 2,
+   "difficulty": 3,
    "mult": 2,
    "min_ante": 2,
    "showdown": false
@@ -2339,7 +2339,7 @@
    "id": "ordinal",
    "name": "The Ordinal",
    "effect": "Digits in a line must increase in reading order.",
-   "difficulty": 1,
+   "difficulty": 2,
    "mult": 2,
    "min_ante": 2,
    "showdown": false

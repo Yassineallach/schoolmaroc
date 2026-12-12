@@ -158,13 +158,13 @@ export const bosses = toObjs([
   ['fixed_point', 'Cerulean Bell', 'Forces 1 card to always be selected', 'The Fixed Point', 'One cell is pinned: every Play must place it.', 2],
   // originals from the brief and new mechanics
   ['divider', null, null, 'The Divider', 'Quotient lines ×2; lines using + score ×0.5.', 1],
-  ['purist_boss', null, null, 'The Purist', 'Every line must make a Pattern (no Scatter).', 3],
-  ['repeater_boss', null, null, 'The Repeater', 'A line with the same Pattern as the line before it scores ×0.5 Mult.', 2],
+  ['purist_boss', null, null, 'The Purist', 'Every line must make a Pattern (no Scatter).', 1],
+  ['repeater_boss', null, null, 'The Repeater', 'A line with the same Pattern as the line before it scores ×0.5 Mult.', 1],
   ['inverter', null, null, 'The Inverter', 'Each pure Form scores as the next more common one: All Divide as All Minus, All Minus as All Times, All Times as All Plus, All Plus as Mixed.', 1],
   ['prime_master', null, null, 'The Prime Master', 'Every line must contain at least one prime.', 2],
   ['examiner', null, null, 'The Examiner', 'Every line must use at least two operator types.', 1],
-  ['obelus_boss', null, null, 'The Obelus', 'Every line must use ÷ at least once.', 2],
-  ['ordinal', null, null, 'The Ordinal', 'Digits in a line must increase in reading order.', 1],
+  ['obelus_boss', null, null, 'The Obelus', 'Every line must use ÷ at least once.', 3],
+  ['ordinal', null, null, 'The Ordinal', 'Digits in a line must increase in reading order.', 2],
 ], 'difficulty');
 
 // ── LEMMAS (Tags): rewards for skipping a Small or Big blind ──

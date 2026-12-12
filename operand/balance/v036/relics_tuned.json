@@ -1,0 +1,42 @@
+{
+ "cross_product": {
+  "dollars": 0.08,
+  "lift": 1.288
+ },
+ "exact_change": {
+  "dollars": 2.0,
+  "lift": 1.0
+ },
+ "factor": {
+  "dollars": 0.0,
+  "lift": 1.254
+ },
+ "plus_stone": {
+  "dollars": 0.0,
+  "lift": 1.274
+ },
+ "prime_hunter": {
+  "dollars": 0.0,
+  "lift": 1.101
+ },
+ "successor": {
+  "dollars": 0.0,
+  "lift": 1.25
+ },
+ "summand": {
+  "dollars": 0.0,
+  "lift": 1.209
+ },
+ "triplet": {
+  "dollars": 0.0,
+  "lift": 1.172
+ },
+ "gilt_edge": {
+  "dollars": 1.75,
+  "lift": 1.0
+ },
+ "nine_held": {
+  "dollars": 0.0,
+  "lift": 1.349
+ }
+}

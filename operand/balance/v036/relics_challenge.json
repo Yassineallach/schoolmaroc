@@ -1,0 +1,674 @@
+{
+ "absorb_coating": {
+  "dollars": 0.0,
+  "lift": 1.013
+ },
+ "absorption": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "abstention": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "accrual": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "adjacency": {
+  "dollars": 0.0,
+  "lift": 1.142
+ },
+ "alloy": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "ancient_operator": {
+  "dollars": 0.0,
+  "lift": 1.584
+ },
+ "annuity": {
+  "dollars": 4.0,
+  "lift": 1.0
+ },
+ "appreciation": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "approximation": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "arithmetician": {
+  "dollars": 0.0,
+  "lift": 1.514
+ },
+ "assignment": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "astrolabe": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "base_case": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "bipartite": {
+  "dollars": 0.0,
+  "lift": 1.376
+ },
+ "bootstrap": {
+  "dollars": 0.0,
+  "lift": 1.257
+ },
+ "breadth": {
+  "dollars": 0.0,
+  "lift": 0.778
+ },
+ "calculator": {
+  "dollars": 0.0,
+  "lift": 1.153
+ },
+ "cantor": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "capacity": {
+  "dollars": 0.0,
+  "lift": 1.003
+ },
+ "capital": {
+  "dollars": 0.0,
+  "lift": 1.175
+ },
+ "chalkboard": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "collection": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "completionist": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "composite_streak": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "composition": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "conjecture": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "contradiction": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "counterexample": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "cross_product": {
+  "dollars": 0.0,
+  "lift": 1.071
+ },
+ "decay": {
+  "dollars": 0.0,
+  "lift": 1.79
+ },
+ "deficit": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "depreciation": {
+  "dollars": 0.0,
+  "lift": 1.95
+ },
+ "diminishing_returns": {
+  "dollars": 0.0,
+  "lift": 1.75
+ },
+ "divergence": {
+  "dollars": 0.0,
+  "lift": 1.118
+ },
+ "dividend": {
+  "dollars": 7.25,
+  "lift": 1.0
+ },
+ "divisor": {
+  "dollars": 0.0,
+  "lift": 1.191
+ },
+ "double_doublet": {
+  "dollars": 0.0,
+  "lift": 1.271
+ },
+ "doublet": {
+  "dollars": 0.0,
+  "lift": 1.492
+ },
+ "doubling": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "draft_paper": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "duality": {
+  "dollars": 0.0,
+  "lift": 1.944
+ },
+ "duplicate_mod": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "echo": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "eight_held": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "entropy": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "eratosthenes": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "escape_velocity": {
+  "dollars": 1.0,
+  "lift": 1.0
+ },
+ "euler": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "even_function": {
+  "dollars": 0.0,
+  "lift": 1.524
+ },
+ "exact_change": {
+  "dollars": 0.75,
+  "lift": 1.0
+ },
+ "exchange": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "exploit": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "exponential_growth": {
+  "dollars": 2.0,
+  "lift": 1.0
+ },
+ "factor": {
+  "dollars": 0.0,
+  "lift": 1.122
+ },
+ "factorial": {
+  "dollars": 0.0,
+  "lift": 1.166
+ },
+ "fibonacci": {
+  "dollars": 0.0,
+  "lift": 1.738
+ },
+ "final_term": {
+  "dollars": 0.0,
+  "lift": 1.166
+ },
+ "first_prime": {
+  "dollars": 0.0,
+  "lift": 1.652
+ },
+ "fizz": {
+  "dollars": 0.0,
+  "lift": 1.808
+ },
+ "floor_function": {
+  "dollars": 0.0,
+  "lift": 1.002
+ },
+ "gauss": {
+  "dollars": 0.0,
+  "lift": 1.514
+ },
+ "geometer": {
+  "dollars": 0.0,
+  "lift": 2.349
+ },
+ "gilding": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "gilt_edge": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "gradient": {
+  "dollars": 0.0,
+  "lift": 1.156
+ },
+ "half_life": {
+  "dollars": 0.0,
+  "lift": 1.758
+ },
+ "half_line": {
+  "dollars": 0.0,
+  "lift": 1.692
+ },
+ "held_primes": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "hilbert": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "homogeneous": {
+  "dollars": 0.0,
+  "lift": 1.589
+ },
+ "identity": {
+  "dollars": 0.0,
+  "lift": 1.406
+ },
+ "increment": {
+  "dollars": 0.0,
+  "lift": 1.333
+ },
+ "induction": {
+  "dollars": 0.0,
+  "lift": 1.163
+ },
+ "invariant": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "isotope": {
+  "dollars": 0.0,
+  "lift": 3.0
+ },
+ "iteration": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "large_target": {
+  "dollars": 0.0,
+  "lift": 1.294
+ },
+ "last_term": {
+  "dollars": 0.0,
+  "lift": 1.443
+ },
+ "law_large_numbers": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "leading_digit": {
+  "dollars": 0.0,
+  "lift": 1.819
+ },
+ "leverage": {
+  "dollars": 0.0,
+  "lift": 2.303
+ },
+ "limit": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "liquidity": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "loaded_die": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "mathematician": {
+  "dollars": 0.0,
+  "lift": 1.524
+ },
+ "minimum": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "minus_arrow": {
+  "dollars": 0.0,
+  "lift": 1.572
+ },
+ "mirror": {
+  "dollars": 0.0,
+  "lift": 1.407
+ },
+ "mixed_pair": {
+  "dollars": 0.0,
+  "lift": 1.453
+ },
+ "modulo_six": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "monotone": {
+  "dollars": 0.0,
+  "lift": 1.515
+ },
+ "monotonic": {
+  "dollars": 0.0,
+  "lift": 1.005
+ },
+ "multiplier": {
+  "dollars": 0.0,
+  "lift": 1.362
+ },
+ "negative_balance": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "nine_held": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "nines": {
+  "dollars": 2.0,
+  "lift": 1.0
+ },
+ "null_set": {
+  "dollars": 0.0,
+  "lift": 3.0
+ },
+ "obelus": {
+  "dollars": 0.0,
+  "lift": 1.403
+ },
+ "octave": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "odd_function": {
+  "dollars": 0.0,
+  "lift": 1.777
+ },
+ "orbit": {
+  "dollars": 0.0,
+  "lift": 1.142
+ },
+ "order": {
+  "dollars": 0.0,
+  "lift": 1.37
+ },
+ "palindromist": {
+  "dollars": 0.0,
+  "lift": 1.907
+ },
+ "paradox": {
+  "dollars": 0.0,
+  "lift": 2.335
+ },
+ "parity_bit": {
+  "dollars": 0.0,
+  "lift": 1.267
+ },
+ "patience": {
+  "dollars": 8.0,
+  "lift": 1.0
+ },
+ "perfect_number": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "perfect_square": {
+  "dollars": 0.0,
+  "lift": 1.009
+ },
+ "plus_stone": {
+  "dollars": 0.0,
+  "lift": 1.06
+ },
+ "polynomial": {
+  "dollars": 0.0,
+  "lift": 1.265
+ },
+ "population": {
+  "dollars": 1.75,
+  "lift": 1.216
+ },
+ "poverty_line": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "practitioner": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "prime_chip": {
+  "dollars": 0.0,
+  "lift": 1.376
+ },
+ "prime_echo": {
+  "dollars": 0.0,
+  "lift": 1.172
+ },
+ "prime_hunter": {
+  "dollars": 0.0,
+  "lift": 1.036
+ },
+ "prime_mult": {
+  "dollars": 0.0,
+  "lift": 1.274
+ },
+ "proof_certificate": {
+  "dollars": 0.0,
+  "lift": 1.003
+ },
+ "pseudoprime": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "purist": {
+  "dollars": 0.0,
+  "lift": 1.142
+ },
+ "qualification": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "random_variable": {
+  "dollars": 0.0,
+  "lift": 1.527
+ },
+ "rebate": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "recurrence": {
+  "dollars": 0.0,
+  "lift": 1.107
+ },
+ "recurrence_relation": {
+  "dollars": 0.0,
+  "lift": 1.51
+ },
+ "recursion": {
+  "dollars": 0.0,
+  "lift": 1.257
+ },
+ "remainder": {
+  "dollars": 0.0,
+  "lift": 1.357
+ },
+ "repeater": {
+  "dollars": 0.0,
+  "lift": 1.161
+ },
+ "replication": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "replicator": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "reserve": {
+  "dollars": 0.0,
+  "lift": 2.034
+ },
+ "residue_class": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "retrospect": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "rough_product": {
+  "dollars": 3.0,
+  "lift": 1.0
+ },
+ "scratchpad": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "second_pair": {
+  "dollars": 0.0,
+  "lift": 1.113
+ },
+ "set_theory": {
+  "dollars": 0.0,
+  "lift": 1.567
+ },
+ "seventh": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "shard_count": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "shrinking_bound": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "sieve": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "small_numbers": {
+  "dollars": 0.0,
+  "lift": 1.592
+ },
+ "small_target": {
+  "dollars": 0.0,
+  "lift": 1.355
+ },
+ "smallest_prime": {
+  "dollars": 0.0,
+  "lift": 1.109
+ },
+ "smear": {
+  "dollars": 0.0,
+  "lift": 1.033
+ },
+ "spectrum_reading": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "squares": {
+  "dollars": 0.0,
+  "lift": 1.335
+ },
+ "stargazer": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "step_skip": {
+  "dollars": 0.0,
+  "lift": 1.006
+ },
+ "subtrahend": {
+  "dollars": 0.0,
+  "lift": 1.315
+ },
+ "successor": {
+  "dollars": 0.0,
+  "lift": 1.07
+ },
+ "summand": {
+  "dollars": 0.0,
+  "lift": 1.118
+ },
+ "survey": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "target_digit": {
+  "dollars": 0.0,
+  "lift": 1.228
+ },
+ "tetrad": {
+  "dollars": 0.0,
+  "lift": 2.802
+ },
+ "tolerance_mod": {
+  "dollars": 0.0,
+  "lift": 1.071
+ },
+ "toolsmith": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "trade_off": {
+  "dollars": 0.0,
+  "lift": 1.412
+ },
+ "trident": {
+  "dollars": 0.0,
+  "lift": 1.163
+ },
+ "trinity": {
+  "dollars": 0.0,
+  "lift": 1.488
+ },
+ "triplet": {
+  "dollars": 0.0,
+  "lift": 1.07
+ },
+ "uniformity": {
+  "dollars": 0.0,
+  "lift": 1.83
+ },
+ "unit": {
+  "dollars": 0.0,
+  "lift": 1.257
+ },
+ "valuation": {
+  "dollars": 0.0,
+  "lift": 1.193
+ },
+ "variance": {
+  "dollars": 0.0,
+  "lift": 1.335
+ },
+ "zero_generator": {
+  "dollars": 0.0,
+  "lift": 1.003
+ },
+ "zero_sum": {
+  "dollars": 0.0,
+  "lift": 1.0
+ }
+}

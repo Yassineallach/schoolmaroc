@@ -1,36 +1,36 @@
 {
  "r1": {
-  "ante": 6.38,
+  "ante": 6.13,
   "runs": 8,
-  "wins": 2
+  "wins": 1
  },
  "r2": {
-  "ante": 4.75,
+  "ante": 5.0,
   "runs": 8,
-  "wins": 0
+  "wins": 1
  },
  "r3": {
-  "ante": 3.75,
+  "ante": 4.5,
   "runs": 8,
   "wins": 0
  },
  "r4": {
-  "ante": 3.75,
+  "ante": 4.5,
   "runs": 8,
   "wins": 0
  },
  "r5": {
-  "ante": 3.75,
+  "ante": 4.5,
   "runs": 8,
   "wins": 0
  },
  "r6": {
-  "ante": 3.63,
+  "ante": 4.25,
   "runs": 8,
   "wins": 0
  },
  "r7": {
-  "ante": 3.5,
+  "ante": 3.75,
   "runs": 8,
   "wins": 0
  },

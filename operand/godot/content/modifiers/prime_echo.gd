@@ -1,5 +1,5 @@
 extends "res://core/effect.gd"
-## Prime Echo: each scored prime digit scores again.
+## Prime Echo: each scored prime digit scores twice more.
 
 func on_tile_repeat(ctx: Dictionary) -> int:
-	return 1 if is_prime(ctx["tile"], ctx) else 0
+	return 2 if is_prime(ctx["tile"], ctx) else 0

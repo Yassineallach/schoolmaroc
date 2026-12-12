@@ -1,8 +1,8 @@
 extends "res://core/effect.gd"
-## Leverage: +150 Chips on every line; −2 Rewrites per round.
+## Leverage: +120 Chips on every line; −2 Rewrites per round.
 
 func on_line_scored(_ctx: Dictionary) -> Dictionary:
-	return {"chips": 150}
+	return {"chips": 120}
 
 
 func modify_rules(rules: Dictionary) -> void:

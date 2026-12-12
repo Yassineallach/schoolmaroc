@@ -2,11 +2,11 @@
  "unit": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.257,
-   "per_dollar": 0.128,
+   "value": 0.255,
+   "per_dollar": 0.127,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -17,8 +17,8 @@
    "value": 0.254,
    "per_dollar": 0.051,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -29,20 +29,20 @@
    "value": 0.209,
    "per_dollar": 0.042,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
  },
  "subtrahend": {
-  "verdict": "balanced",
+  "verdict": "out",
   "metric": {
-   "value": 0.315,
-   "per_dollar": 0.063,
+   "value": 0.078,
+   "per_dollar": 0.016,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -50,11 +50,11 @@
  "divisor": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.191,
-   "per_dollar": 0.038,
+   "value": 0.172,
+   "per_dollar": 0.034,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -62,11 +62,11 @@
  "doublet": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.492,
-   "per_dollar": 0.164,
+   "value": 0.262,
+   "per_dollar": 0.087,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -77,8 +77,8 @@
    "value": 0.172,
    "per_dollar": 0.043,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -86,11 +86,11 @@
  "double_doublet": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.271,
-   "per_dollar": 0.068,
+   "value": 0.253,
+   "per_dollar": 0.063,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -101,8 +101,8 @@
    "value": 0.25,
    "per_dollar": 0.063,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -110,11 +110,11 @@
  "monotone": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.515,
-   "per_dollar": 0.129,
+   "value": 0.413,
+   "per_dollar": 0.103,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -122,11 +122,11 @@
  "mirror": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.407,
-   "per_dollar": 0.136,
+   "value": 0.242,
+   "per_dollar": 0.081,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -134,11 +134,11 @@
  "trident": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.163,
-   "per_dollar": 0.041,
+   "value": 0.221,
+   "per_dollar": 0.055,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -146,11 +146,11 @@
  "bipartite": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.376,
-   "per_dollar": 0.094,
+   "value": 0.277,
+   "per_dollar": 0.069,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -158,11 +158,11 @@
  "induction": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.163,
-   "per_dollar": 0.041,
+   "value": 0.221,
+   "per_dollar": 0.055,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -170,11 +170,11 @@
  "homogeneous": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.589,
-   "per_dollar": 0.147,
+   "value": 0.597,
+   "per_dollar": 0.149,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -182,11 +182,11 @@
  "half_line": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.692,
-   "per_dollar": 0.138,
+   "value": 0.522,
+   "per_dollar": 0.104,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -201,11 +201,11 @@
  "reserve": {
   "verdict": "balanced",
   "metric": {
-   "value": 1.034,
-   "per_dollar": 0.207,
+   "value": 1.126,
+   "per_dollar": 0.225,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -216,8 +216,8 @@
    "value": 0.743,
    "per_dollar": 0.149,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -232,11 +232,11 @@
  "random_variable": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.527,
-   "per_dollar": 0.132,
+   "value": 0.543,
+   "per_dollar": 0.136,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -247,8 +247,8 @@
    "value": 0.161,
    "per_dollar": 0.032,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -263,11 +263,11 @@
  "prime_chip": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.376,
-   "per_dollar": 0.094,
+   "value": 0.37,
+   "per_dollar": 0.093,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -275,11 +275,11 @@
  "set_theory": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.567,
-   "per_dollar": 0.142,
+   "value": 0.575,
+   "per_dollar": 0.144,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -290,8 +290,8 @@
    "value": 0.72,
    "per_dollar": 0.18,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -299,11 +299,11 @@
  "half_life": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.758,
-   "per_dollar": 0.152,
+   "value": 0.753,
+   "per_dollar": 0.151,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -311,11 +311,11 @@
  "even_function": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.524,
-   "per_dollar": 0.131,
+   "value": 0.421,
+   "per_dollar": 0.105,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -323,11 +323,11 @@
  "odd_function": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.777,
-   "per_dollar": 0.194,
+   "value": 0.752,
+   "per_dollar": 0.188,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -335,11 +335,11 @@
  "identity": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.406,
-   "per_dollar": 0.101,
+   "value": 0.487,
+   "per_dollar": 0.122,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -347,11 +347,11 @@
  "dividend": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.653,
-   "per_dollar": 0.163,
+   "value": 0.563,
+   "per_dollar": 0.141,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -387,11 +387,11 @@
  "decay": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.79,
-   "per_dollar": 0.158,
+   "value": 0.872,
+   "per_dollar": 0.174,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -399,11 +399,11 @@
  "adjacency": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.142,
-   "per_dollar": 0.047,
+   "value": 0.165,
+   "per_dollar": 0.055,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -411,11 +411,11 @@
  "remainder": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.357,
-   "per_dollar": 0.071,
+   "value": 0.781,
+   "per_dollar": 0.156,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -430,11 +430,11 @@
  "gradient": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.156,
-   "per_dollar": 0.039,
+   "value": 0.15,
+   "per_dollar": 0.037,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -459,8 +459,8 @@
    "value": 2,
    "per_dollar": 0.5,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -482,11 +482,11 @@
  "population": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.373,
-   "per_dollar": 0.062,
+   "value": 0.483,
+   "per_dollar": 0.08,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -494,11 +494,11 @@
  "first_prime": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.652,
-   "per_dollar": 0.13,
+   "value": 0.622,
+   "per_dollar": 0.124,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -509,8 +509,8 @@
    "value": 0.72,
    "per_dollar": 0.12,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -556,8 +556,8 @@
    "value": 0.36,
    "per_dollar": 0.06,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -565,11 +565,11 @@
  "depreciation": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.95,
-   "per_dollar": 0.19,
+   "value": 0.943,
+   "per_dollar": 0.189,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -577,11 +577,11 @@
  "squares": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.335,
-   "per_dollar": 0.084,
+   "value": 0.387,
+   "per_dollar": 0.097,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -589,11 +589,11 @@
  "prime_mult": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.274,
-   "per_dollar": 0.069,
+   "value": 0.242,
+   "per_dollar": 0.061,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -604,8 +604,8 @@
    "value": 0.158,
    "per_dollar": 0.032,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -616,8 +616,8 @@
    "value": 0.158,
    "per_dollar": 0.039,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -625,11 +625,11 @@
  "leading_digit": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.819,
-   "per_dollar": 0.205,
+   "value": 0.703,
+   "per_dollar": 0.176,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -640,8 +640,8 @@
    "value": 0.199,
    "per_dollar": 0.04,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -691,11 +691,11 @@
  "final_term": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.166,
-   "per_dollar": 0.033,
+   "value": 0.145,
+   "per_dollar": 0.029,
    "band": [
-    0.013,
-    0.114
+    0.012,
+    0.108
    ]
   },
   "method": "one Challenge"
@@ -703,11 +703,11 @@
  "fibonacci": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.738,
-   "per_dollar": 0.092,
+   "value": 0.758,
+   "per_dollar": 0.095,
    "band": [
-    0.013,
-    0.114
+    0.012,
+    0.108
    ]
   },
   "method": "one Challenge"
@@ -718,8 +718,8 @@
    "value": 0.2,
    "per_dollar": 0.029,
    "band": [
-    0.013,
-    0.114
+    0.012,
+    0.108
    ]
   },
   "method": "one Challenge"
@@ -727,11 +727,11 @@
  "small_numbers": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.592,
-   "per_dollar": 0.099,
+   "value": 0.525,
+   "per_dollar": 0.087,
    "band": [
-    0.013,
-    0.114
+    0.012,
+    0.108
    ]
   },
   "method": "one Challenge"
@@ -746,11 +746,11 @@
  "orbit": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.142,
-   "per_dollar": 0.028,
+   "value": 0.09,
+   "per_dollar": 0.018,
    "band": [
-    0.013,
-    0.114
+    0.012,
+    0.108
    ]
   },
   "method": "one Challenge"
@@ -758,11 +758,11 @@
  "trade_off": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.412,
-   "per_dollar": 0.069,
+   "value": 0.329,
+   "per_dollar": 0.055,
    "band": [
-    0.013,
-    0.114
+    0.012,
+    0.108
    ]
   },
   "method": "one Challenge"
@@ -773,8 +773,8 @@
    "value": 0.259,
    "per_dollar": 0.043,
    "band": [
-    0.013,
-    0.114
+    0.012,
+    0.108
    ]
   },
   "method": "one Challenge"
@@ -796,11 +796,11 @@
  "increment": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.333,
-   "per_dollar": 0.067,
+   "value": 0.369,
+   "per_dollar": 0.074,
    "band": [
-    0.013,
-    0.114
+    0.012,
+    0.108
    ]
   },
   "method": "one Challenge"
@@ -808,23 +808,23 @@
  "recurrence_relation": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.51,
-   "per_dollar": 0.085,
+   "value": 0.43,
+   "per_dollar": 0.072,
    "band": [
-    0.013,
-    0.114
+    0.012,
+    0.108
    ]
   },
   "method": "one Challenge"
  },
  "divergence": {
-  "verdict": "balanced",
+  "verdict": "out",
   "metric": {
-   "value": 0.118,
-   "per_dollar": 0.017,
+   "value": 0.022,
+   "per_dollar": 0.003,
    "band": [
-    0.013,
-    0.114
+    0.012,
+    0.108
    ]
   },
   "method": "one Challenge"
@@ -853,11 +853,11 @@
  "nines": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.18,
-   "per_dollar": 0.026,
+   "value": 0.09,
+   "per_dollar": 0.013,
    "band": [
-    0.013,
-    0.114
+    0.012,
+    0.108
    ]
   },
   "method": "one Challenge"
@@ -868,8 +868,8 @@
    "value": 0.09,
    "per_dollar": 0.015,
    "band": [
-    0.013,
-    0.114
+    0.012,
+    0.108
    ]
   },
   "method": "one Challenge"
@@ -915,8 +915,8 @@
    "value": 0.18,
    "per_dollar": 0.036,
    "band": [
-    0.013,
-    0.114
+    0.012,
+    0.108
    ]
   },
   "method": "one Challenge"
@@ -927,8 +927,8 @@
    "value": 0.193,
    "per_dollar": 0.032,
    "band": [
-    0.013,
-    0.114
+    0.012,
+    0.108
    ]
   },
   "method": "one Challenge"
@@ -943,11 +943,11 @@
  "capital": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.175,
-   "per_dollar": 0.029,
+   "value": 0.187,
+   "per_dollar": 0.031,
    "band": [
-    0.013,
-    0.114
+    0.012,
+    0.108
    ]
   },
   "method": "one Challenge"
@@ -976,11 +976,11 @@
  "second_pair": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.113,
-   "per_dollar": 0.019,
+   "value": 0.107,
+   "per_dollar": 0.018,
    "band": [
-    0.013,
-    0.114
+    0.012,
+    0.108
    ]
   },
   "method": "one Challenge"
@@ -1016,23 +1016,23 @@
  "last_term": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.443,
-   "per_dollar": 0.074,
+   "value": 0.357,
+   "per_dollar": 0.06,
    "band": [
-    0.013,
-    0.114
+    0.012,
+    0.108
    ]
   },
   "method": "one Challenge"
  },
  "prime_echo": {
-  "verdict": "balanced",
+  "verdict": "out",
   "metric": {
-   "value": 0.172,
-   "per_dollar": 0.029,
+   "value": 0.034,
+   "per_dollar": 0.006,
    "band": [
-    0.013,
-    0.114
+    0.012,
+    0.108
    ]
   },
   "method": "one Challenge"
@@ -1068,11 +1068,11 @@
  "rough_product": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.27,
-   "per_dollar": 0.039,
+   "value": 0.293,
+   "per_dollar": 0.042,
    "band": [
-    0.013,
-    0.114
+    0.012,
+    0.108
    ]
   },
   "method": "one Challenge"
@@ -1083,8 +1083,8 @@
    "value": 0.274,
    "per_dollar": 0.039,
    "band": [
-    0.013,
-    0.114
+    0.012,
+    0.108
    ]
   },
   "method": "one Challenge"
@@ -1092,11 +1092,11 @@
  "minus_arrow": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.572,
-   "per_dollar": 0.082,
+   "value": 0.245,
+   "per_dollar": 0.035,
    "band": [
-    0.013,
-    0.114
+    0.012,
+    0.108
    ]
   },
   "method": "one Challenge"
@@ -1104,11 +1104,11 @@
  "obelus": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.403,
-   "per_dollar": 0.058,
+   "value": 0.362,
+   "per_dollar": 0.052,
    "band": [
-    0.013,
-    0.114
+    0.012,
+    0.108
    ]
   },
   "method": "one Challenge"
@@ -1119,8 +1119,8 @@
    "value": 0.111,
    "per_dollar": 0.019,
    "band": [
-    0.013,
-    0.114
+    0.012,
+    0.108
    ]
   },
   "method": "one Challenge"
@@ -1135,11 +1135,11 @@
  "polynomial": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.265,
-   "per_dollar": 0.044,
+   "value": 0.374,
+   "per_dollar": 0.062,
    "band": [
-    0.013,
-    0.114
+    0.012,
+    0.108
    ]
   },
   "method": "one Challenge"
@@ -1161,11 +1161,11 @@
  "target_digit": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.228,
-   "per_dollar": 0.038,
+   "value": 0.286,
+   "per_dollar": 0.048,
    "band": [
-    0.013,
-    0.114
+    0.012,
+    0.108
    ]
   },
   "method": "one Challenge"
@@ -1173,11 +1173,11 @@
  "mixed_pair": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.453,
-   "per_dollar": 0.076,
+   "value": 0.542,
+   "per_dollar": 0.09,
    "band": [
-    0.013,
-    0.114
+    0.012,
+    0.108
    ]
   },
   "method": "one Challenge"
@@ -1213,11 +1213,11 @@
  "bootstrap": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.257,
-   "per_dollar": 0.037,
+   "value": 0.255,
+   "per_dollar": 0.036,
    "band": [
-    0.013,
-    0.114
+    0.012,
+    0.108
    ]
   },
   "method": "one Challenge"
@@ -1249,8 +1249,8 @@
    "value": 0.349,
    "per_dollar": 0.044,
    "band": [
-    0.035,
-    0.311
+    0.021,
+    0.193
    ]
   },
   "method": "one Challenge"
@@ -1258,11 +1258,11 @@
  "variance": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.335,
-   "per_dollar": 0.042,
+   "value": 0.234,
+   "per_dollar": 0.029,
    "band": [
-    0.035,
-    0.311
+    0.021,
+    0.193
    ]
   },
   "method": "one Challenge"
@@ -1277,11 +1277,11 @@
  "ancient_operator": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.584,
-   "per_dollar": 0.073,
+   "value": 0.521,
+   "per_dollar": 0.065,
    "band": [
-    0.035,
-    0.311
+    0.021,
+    0.193
    ]
   },
   "method": "one Challenge"
@@ -1317,11 +1317,11 @@
  "duality": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.944,
-   "per_dollar": 0.118,
+   "value": 0.488,
+   "per_dollar": 0.061,
    "band": [
-    0.035,
-    0.311
+    0.021,
+    0.193
    ]
   },
   "method": "one Challenge"
@@ -1329,11 +1329,11 @@
  "trinity": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.488,
-   "per_dollar": 0.061,
+   "value": 0.235,
+   "per_dollar": 0.029,
    "band": [
-    0.035,
-    0.311
+    0.021,
+    0.193
    ]
   },
   "method": "one Challenge"
@@ -1341,11 +1341,11 @@
  "tetrad": {
   "verdict": "balanced",
   "metric": {
-   "value": 1.802,
-   "per_dollar": 0.225,
+   "value": 1.369,
+   "per_dollar": 0.171,
    "band": [
-    0.035,
-    0.311
+    0.021,
+    0.193
    ]
   },
   "method": "one Challenge"
@@ -1353,11 +1353,11 @@
  "order": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.37,
-   "per_dollar": 0.046,
+   "value": 0.329,
+   "per_dollar": 0.041,
    "band": [
-    0.035,
-    0.311
+    0.021,
+    0.193
    ]
   },
   "method": "one Challenge"
@@ -1365,23 +1365,23 @@
  "uniformity": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.83,
-   "per_dollar": 0.104,
+   "value": 0.514,
+   "per_dollar": 0.064,
    "band": [
-    0.035,
-    0.311
+    0.021,
+    0.193
    ]
   },
   "method": "one Challenge"
  },
  "leverage": {
-  "verdict": "balanced",
+  "verdict": "out",
   "metric": {
-   "value": 1.303,
-   "per_dollar": 0.186,
+   "value": 1.393,
+   "per_dollar": 0.199,
    "band": [
-    0.035,
-    0.311
+    0.021,
+    0.193
    ]
   },
   "method": "one Challenge"
@@ -1424,11 +1424,11 @@
  "gauss": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.514,
-   "per_dollar": 0.026,
+   "value": 0.533,
+   "per_dollar": 0.027,
    "band": [
     0.009,
-    0.077
+    0.08
    ]
   },
   "method": "one Challenge"
@@ -1457,11 +1457,11 @@
  "calculator": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.153,
-   "per_dollar": 0.038,
+   "value": 0.229,
+   "per_dollar": 0.057,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -1469,23 +1469,23 @@
  "multiplier": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.362,
-   "per_dollar": 0.06,
+   "value": 0.285,
+   "per_dollar": 0.047,
    "band": [
-    0.013,
-    0.114
+    0.012,
+    0.108
    ]
   },
   "method": "one Challenge"
  },
  "repeater": {
-  "verdict": "balanced",
+  "verdict": "out",
   "metric": {
-   "value": 0.161,
-   "per_dollar": 0.04,
+   "value": 0.109,
+   "per_dollar": 0.027,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -1493,11 +1493,11 @@
  "purist": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.142,
-   "per_dollar": 0.024,
+   "value": 0.159,
+   "per_dollar": 0.027,
    "band": [
-    0.013,
-    0.114
+    0.012,
+    0.108
    ]
   },
   "method": "one Challenge"
@@ -1505,11 +1505,11 @@
  "mathematician": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.524,
-   "per_dollar": 0.131,
+   "value": 0.491,
+   "per_dollar": 0.123,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -1520,8 +1520,8 @@
    "value": 0.101,
    "per_dollar": 0.017,
    "band": [
-    0.013,
-    0.114
+    0.012,
+    0.108
    ]
   },
   "method": "one Challenge"
@@ -1532,8 +1532,8 @@
    "value": 0.295,
    "per_dollar": 0.037,
    "band": [
-    0.035,
-    0.311
+    0.021,
+    0.193
    ]
   },
   "method": "one Challenge"
@@ -1544,8 +1544,8 @@
    "value": 0.18,
    "per_dollar": 0.045,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -1553,11 +1553,11 @@
  "large_target": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.294,
-   "per_dollar": 0.074,
+   "value": 0.174,
+   "per_dollar": 0.043,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -1565,11 +1565,11 @@
  "small_target": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.355,
-   "per_dollar": 0.059,
+   "value": 0.147,
+   "per_dollar": 0.025,
    "band": [
-    0.013,
-    0.114
+    0.012,
+    0.108
    ]
   },
   "method": "one Challenge"
@@ -1577,11 +1577,11 @@
  "palindromist": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.907,
-   "per_dollar": 0.113,
+   "value": 0.975,
+   "per_dollar": 0.122,
    "band": [
-    0.035,
-    0.311
+    0.021,
+    0.193
    ]
   },
   "method": "one Challenge"
@@ -1589,11 +1589,11 @@
  "arithmetician": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.514,
-   "per_dollar": 0.129,
+   "value": 0.392,
+   "per_dollar": 0.098,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
@@ -1601,11 +1601,11 @@
  "geometer": {
   "verdict": "balanced",
   "metric": {
-   "value": 1.349,
-   "per_dollar": 0.169,
+   "value": 1.022,
+   "per_dollar": 0.128,
    "band": [
-    0.035,
-    0.311
+    0.021,
+    0.193
    ]
   },
   "method": "one Challenge"
@@ -1613,26 +1613,21 @@
  "parity_bit": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.267,
-   "per_dollar": 0.067,
+   "value": 0.204,
+   "per_dollar": 0.051,
    "band": [
-    0.031,
-    0.282
+    0.029,
+    0.262
    ]
   },
   "method": "one Challenge"
  },
  "factorial": {
-  "verdict": "balanced",
+  "verdict": "unmeasured",
   "metric": {
-   "value": 0.166,
-   "per_dollar": 0.028,
-   "band": [
-    0.013,
-    0.114
-   ]
+   "value": 0.019
   },
-  "method": "one Challenge"
+  "method": "one Challenge: no measurable effect"
  },
  "completionist": {
   "verdict": "unmeasured",
@@ -1651,11 +1646,11 @@
  "paradox": {
   "verdict": "balanced",
   "metric": {
-   "value": 1.335,
-   "per_dollar": 0.167,
+   "value": 1.464,
+   "per_dollar": 0.183,
    "band": [
-    0.035,
-    0.311
+    0.021,
+    0.193
    ]
   },
   "method": "one Challenge"
@@ -2874,7 +2869,7 @@
  "eraser": {
   "verdict": "balanced",
   "metric": {
-   "effective": 1.09,
+   "effective": 1.12,
    "tier": 1,
    "rating": 1
   },
@@ -2883,7 +2878,7 @@
  "tax": {
   "verdict": "balanced",
   "metric": {
-   "effective": 1.32,
+   "effective": 1.2,
    "tier": 2,
    "rating": 2
   },
@@ -2908,7 +2903,7 @@
  "veil": {
   "verdict": "balanced",
   "metric": {
-   "effective": 1.02,
+   "effective": 1.06,
    "tier": 1,
    "rating": 1
   },
@@ -2917,7 +2912,7 @@
  "reducer": {
   "verdict": "balanced",
   "metric": {
-   "effective": 1.07,
+   "effective": 1.08,
    "tier": 1,
    "rating": 1
   },
@@ -2926,14 +2921,14 @@
  "integer": {
   "verdict": "unmeasured",
   "metric": {
-   "effective": 1.01
+   "effective": 1
   },
   "method": "no measurable effect for the bot (information, planning or Rewrites)"
  },
  "murk": {
   "verdict": "balanced",
   "metric": {
-   "effective": 1.06,
+   "effective": 1.13,
    "tier": 1,
    "rating": 1
   },
@@ -2942,7 +2937,7 @@
  "long_line": {
   "verdict": "balanced",
   "metric": {
-   "effective": 1.02,
+   "effective": 1.03,
    "tier": 1,
    "rating": 1
   },
@@ -2965,7 +2960,7 @@
  "prohibition": {
   "verdict": "balanced",
   "metric": {
-   "effective": 1.07,
+   "effective": 1.08,
    "tier": 1,
    "rating": 1
   },
@@ -2981,7 +2976,7 @@
  "injective": {
   "verdict": "balanced",
   "metric": {
-   "effective": 1.12,
+   "effective": 1.1,
    "tier": 1,
    "rating": 1
   },
@@ -2990,7 +2985,7 @@
  "constant": {
   "verdict": "balanced",
   "metric": {
-   "effective": 1.31,
+   "effective": 1.23,
    "tier": 2,
    "rating": 2
   },
@@ -2999,7 +2994,7 @@
  "sieve_boss": {
   "verdict": "balanced",
   "metric": {
-   "effective": 1.02,
+   "effective": 1.05,
    "tier": 1,
    "rating": 1
   },
@@ -3024,7 +3019,7 @@
  "singular": {
   "verdict": "balanced",
   "metric": {
-   "effective": 1.61,
+   "effective": 1.52,
    "tier": 3,
    "rating": 3
   },
@@ -3033,14 +3028,14 @@
  "abstainer": {
   "verdict": "unmeasured",
   "metric": {
-   "effective": 1
+   "effective": 1.01
   },
   "method": "no measurable effect for the bot (information, planning or Rewrites)"
  },
  "toll": {
   "verdict": "balanced",
   "metric": {
-   "effective": 1.24,
+   "effective": 1.25,
    "tier": 2,
    "rating": 2
   },
@@ -3049,7 +3044,7 @@
  "halving_boss": {
   "verdict": "balanced",
   "metric": {
-   "effective": 2.18,
+   "effective": 2.11,
    "tier": 3,
    "rating": 3
   },
@@ -3072,7 +3067,7 @@
  "sacrifice": {
   "verdict": "balanced",
   "metric": {
-   "effective": 1.25,
+   "effective": 1.23,
    "tier": 2,
    "rating": 2
   },
@@ -3090,7 +3085,7 @@
  "null_function": {
   "verdict": "balanced",
   "metric": {
-   "effective": 1.18,
+   "effective": 1.16,
    "tier": 1,
    "rating": 1
   },
@@ -3099,7 +3094,7 @@
  "fixed_point": {
   "verdict": "balanced",
   "metric": {
-   "effective": 1.38,
+   "effective": 1.4,
    "tier": 2,
    "rating": 2
   },
@@ -3108,30 +3103,34 @@
  "divider": {
   "verdict": "balanced",
   "metric": {
-   "effective": 1.09,
+   "effective": 1.13,
    "tier": 1,
    "rating": 1
   },
   "method": "Boss on vs off, same grid"
  },
  "purist_boss": {
-  "verdict": "unmeasured",
+  "verdict": "out",
   "metric": {
-   "effective": 1
+   "effective": 1.02,
+   "tier": 1,
+   "rating": 3
   },
-  "method": "no measurable effect for the bot (information, planning or Rewrites)"
+  "method": "Boss on vs off, same grid"
  },
  "repeater_boss": {
-  "verdict": "unmeasured",
+  "verdict": "out",
   "metric": {
-   "effective": 1
+   "effective": 1.02,
+   "tier": 1,
+   "rating": 2
   },
-  "method": "no measurable effect for the bot (information, planning or Rewrites)"
+  "method": "Boss on vs off, same grid"
  },
  "inverter": {
   "verdict": "balanced",
   "metric": {
-   "effective": 1.03,
+   "effective": 1.06,
    "tier": 1,
    "rating": 1
   },
@@ -3140,33 +3139,33 @@
  "prime_master": {
   "verdict": "unmeasured",
   "metric": {
-   "effective": 1
+   "effective": 1.01
   },
   "method": "no measurable effect for the bot (information, planning or Rewrites)"
  },
  "examiner": {
   "verdict": "balanced",
   "metric": {
-   "effective": 1.1,
+   "effective": 1.17,
    "tier": 1,
    "rating": 1
   },
   "method": "Boss on vs off, same grid"
  },
  "obelus_boss": {
-  "verdict": "balanced",
+  "verdict": "out",
   "metric": {
-   "effective": 1.48,
-   "tier": 2,
+   "effective": 1.67,
+   "tier": 3,
    "rating": 2
   },
   "method": "Boss on vs off, same grid"
  },
  "ordinal": {
-  "verdict": "balanced",
+  "verdict": "out",
   "metric": {
-   "effective": 1.12,
-   "tier": 1,
+   "effective": 1.2,
+   "tier": 2,
    "rating": 1
   },
   "method": "Boss on vs off, same grid"
@@ -3174,7 +3173,7 @@
  "r1": {
   "verdict": "balanced",
   "metric": {
-   "ante": 6.38,
+   "ante": 6.13,
    "previous": null
   },
   "method": "whole runs, monotone"
@@ -3182,48 +3181,48 @@
  "r2": {
   "verdict": "balanced",
   "metric": {
-   "ante": 4.75,
-   "previous": 6.38
+   "ante": 5,
+   "previous": 6.13
   },
   "method": "whole runs, monotone"
  },
  "r3": {
   "verdict": "balanced",
   "metric": {
-   "ante": 3.75,
-   "previous": 4.75
+   "ante": 4.5,
+   "previous": 5
   },
   "method": "whole runs, monotone"
  },
  "r4": {
   "verdict": "balanced",
   "metric": {
-   "ante": 3.75,
-   "previous": 3.75
+   "ante": 4.5,
+   "previous": 4.5
   },
   "method": "whole runs, monotone"
  },
  "r5": {
   "verdict": "balanced",
   "metric": {
-   "ante": 3.75,
-   "previous": 3.75
+   "ante": 4.5,
+   "previous": 4.5
   },
   "method": "whole runs, monotone"
  },
  "r6": {
   "verdict": "balanced",
   "metric": {
-   "ante": 3.63,
-   "previous": 3.75
+   "ante": 4.25,
+   "previous": 4.5
   },
   "method": "whole runs, monotone"
  },
  "r7": {
   "verdict": "balanced",
   "metric": {
-   "ante": 3.5,
-   "previous": 3.63
+   "ante": 3.75,
+   "previous": 4.25
   },
   "method": "whole runs, monotone"
  },
@@ -3231,7 +3230,7 @@
   "verdict": "balanced",
   "metric": {
    "ante": 3.75,
-   "previous": 3.5
+   "previous": 3.75
   },
   "method": "whole runs, monotone"
  },

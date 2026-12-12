@@ -1,42 +1,22 @@
 {
- "cross_product": {
-  "dollars": 0.08,
-  "lift": 1.288
- },
- "exact_change": {
-  "dollars": 2.0,
-  "lift": 1.0
- },
- "factor": {
+ "divergence": {
   "dollars": 0.0,
-  "lift": 1.254
+  "lift": 1.019
  },
- "plus_stone": {
+ "leverage": {
+  "dollars": -0.25,
+  "lift": 2.182
+ },
+ "prime_echo": {
   "dollars": 0.0,
-  "lift": 1.274
+  "lift": 1.177
  },
- "prime_hunter": {
+ "repeater": {
   "dollars": 0.0,
-  "lift": 1.101
+  "lift": 1.153
  },
- "successor": {
-  "dollars": 0.0,
-  "lift": 1.25
- },
- "summand": {
-  "dollars": 0.0,
-  "lift": 1.209
- },
- "triplet": {
-  "dollars": 0.0,
-  "lift": 1.172
- },
- "gilt_edge": {
-  "dollars": 1.75,
-  "lift": 1.0
- },
- "nine_held": {
-  "dollars": 0.0,
-  "lift": 1.349
+ "subtrahend": {
+  "dollars": -0.5,
+  "lift": 1.238
  }
 }
