@@ -1375,7 +1375,8 @@ func _roll_item() -> Dictionary:
 	if roll2 > cel_w:
 		var tools: Array = tool_pool()
 		tools.sort()
-		return {"kind": "tool", "id": rng.pick("shop", tools), "base_cost": 3, "cost": price(3), "sold": false}
+		var tc: int = maxi(1, 3 - int(params.get("tool_discount", 0)))    # Tool Monopoly: $1 off
+		return {"kind": "tool", "id": rng.pick("shop", tools), "base_cost": tc, "cost": price(tc), "sold": false}
 	var c: Dictionary = rng.pick("shop", catalog["celestials"])
 	return {"kind": "celestial", "id": c["id"], "base_cost": 3, "cost": price(3), "sold": false}
 
@@ -1698,7 +1699,10 @@ func _apply_theorem(id: String) -> void:
 		"tool_supply":
 			params["tool_weight"] = 2
 		"tool_monopoly":
-			params["tool_weight"] = 4
+			# 4× Tools crowded Relics out of the shop and cost the bot 1.75 Antes
+			# (docs/06-balance.md); instead Tools keep Tool Supply's rate and cost $1 less.
+			params["tool_weight"] = 2
+			params["tool_discount"] = 1
 		"star_catalog":
 			params["celestial_weight"] = 2
 		"sky_survey":

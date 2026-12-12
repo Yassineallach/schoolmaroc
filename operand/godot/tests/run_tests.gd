@@ -1195,7 +1195,7 @@ func test_tools(catalog: Dictionary) -> void:
 	is_true(sh.money > m0 and sh.consumables.is_empty(), "toolkit pack: other Tools act at once")
 	var ts = Run.new_run(catalog, "TSUP")
 	ts._apply_theorem("tool_monopoly")
-	eq(ts.params["tool_weight"], 4, "theorem tool_monopoly: Tools 4× as common")
+	eq([ts.params["tool_weight"], ts.params["tool_discount"]], [2, 1], "theorem tool_monopoly: Tools 2× as common and $1 cheaper")
 	var sv = Run.from_dict(catalog, JSON.parse_string(JSON.stringify(p.to_dict())))
 	eq(sv.last_consumable, p.last_consumable, "save: the last item used survives (Recall)")
 	var tk = Run.new_run(catalog, "TKIT", "toolkit")
@@ -3482,7 +3482,7 @@ func test_bosses_and_bags(catalog: Dictionary) -> void:
 		"capital": func(x): return x.money == 14,
 		"abstract": func(x): return x.params["mod_slots"] == 6 and x.params["plays"] == 3,
 		"wide": func(x): return x.params["rewrites"] == 5 and x.params["mod_slots"] == 4,
-		"composite": func(x): return x.allowed_digits == [1, 4, 6, 8, 9] and _grid_uses(x, [1, 4, 6, 8, 9]),
+		"composite": func(x): return x.allowed_digits == [1, 2, 4, 6, 8, 9] and _grid_uses(x, [1, 2, 4, 6, 8, 9]),
 		"binary": func(x): return x.allowed_digits == [1, 2, 4, 8] and _grid_uses(x, [1, 2, 4, 8]),
 		"random": func(x):
 			x.start_blind()

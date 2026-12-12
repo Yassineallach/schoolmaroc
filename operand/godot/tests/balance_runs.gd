@@ -7,16 +7,23 @@ extends SceneTree
 ## baseline.
 
 
+const LATE := ["regression", "deep_regression"]
+
+
 func _run(catalog: Dictionary, seed: String, bag: String, rigor: int, relic: String) -> Array:
 	# relic may be "theorem:<id>" (redeemed at the start) or "lemma:<id>" (held from the start)
 	var Run = load("res://core/run.gd")
 	var SB = load("res://tests/smart_bot.gd")
 	var Registry = load("res://content/registry.gd")
 	var x = Run.new_run(catalog, seed, bag, rigor)
+	var late := ""
 	if relic.begins_with("theorem:"):
 		var t: String = relic.trim_prefix("theorem:")
-		x.theorems.append(t)
-		x._apply_theorem(t)
+		if t in LATE:
+			late = t        # acts once on the Ante: redeemed when Ante 3 begins
+		else:
+			x.theorems.append(t)
+			x._apply_theorem(t)
 	elif relic.begins_with("lemma:"):
 		load("res://core/lemmas.gd").add(x, {"id": relic.trim_prefix("lemma:"), "pattern": "parity"})
 	elif relic != "":
@@ -24,6 +31,10 @@ func _run(catalog: Dictionary, seed: String, bag: String, rigor: int, relic: Str
 	var steps := 0
 	while SB.step(x) and steps < 8000 and not x.won:
 		steps += 1
+		if late != "" and x.phase == "blind_select" and x.ante >= 3:
+			x.theorems.append(late)
+			x._apply_theorem(late)
+			late = ""
 	return [mini(x.ante, 9), 1 if x.won else 0]
 
 
@@ -51,7 +62,10 @@ func _init() -> void:
 			out[id] = _measure(catalog, runs, "draft", 1, id)
 			print("RUNS %s %s" % [id, out[id]])
 	elif mode == "bags":
+		var only: String = OS.get_environment("ITEMS")
 		for b in catalog["bags"]:
+			if only != "" and b["id"] != "draft" and not only.split(",").has(b["id"]):
+				continue
 			out[b["id"]] = _measure(catalog, runs, b["id"], 1, "")
 			print("RUNS %s %s" % [b["id"], out[b["id"]]])
 	elif mode == "rigor":

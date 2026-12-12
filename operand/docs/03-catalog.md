@@ -250,7 +250,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 15 | Wasteful | +1 discard per round | **Scrap Paper** | +1 Rewrite per round. | — | — | tested ✓src |
 | 16 | Recyclomancy | +1 more discard per round | **Recycling Lemma** | +1 more Rewrite per round. | Scrap Paper | — | tested ✓src |
 | 17 | Tarot Merchant | Tarots appear 2× more in shop | **Tool Supply** | Tools appear 2× more often in the shop. | — | — | tested ✓src |
-| 18 | Tarot Tycoon | Tarots appear 4× more in shop | **Tool Monopoly** | Tools appear 4× more often. | Tool Supply | — | tested ✓src |
+| 18 | Tarot Tycoon | Tarots appear 4× more in shop | **Tool Monopoly** | Tools appear 2× more often and cost $1 less. | Tool Supply | — | tested ✓src |
 | 19 | Planet Merchant | Planets appear 2× more | **Star Catalog** | Planets and Moons appear 2× more often. | — | — | tested ✓src |
 | 20 | Planet Tycoon | Planets appear 4× more | **Sky Survey** | Planets and Moons appear 4× more often. | Star Catalog | — | tested ✓src |
 | 21 | Seed Money | Interest cap raised to $10 | **Interest Bound** | Interest cap raised to $10. | — | — | tested ✓src |
@@ -338,7 +338,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 6 | Magic Deck | Starts with Crystal Ball and 2 Fools | **Toolkit Rules** | Start with Extra Memory and 2 Recall tools. |  | — | tested ✓src |
 | 7 | Nebula Deck | Starts with Telescope, −1 consumable slot | **Orbital Rules** | Start with Parallax; −1 consumable slot. |  | — | tested ✓src |
 | 8 | Ghost Deck | Spectrals in shop, start with Hex | **Anomalous Rules** | Anomalies can appear in the shop; start with Fractalize. |  | — | tested ✓src |
-| 9 | Abandoned Deck | No face cards | **Composite Rules** | No primes: only 1, 4, 6, 8 and 9 can be written. |  | — | tested ✓src |
+| 9 | Abandoned Deck | No face cards | **Composite Rules** | No odd primes: only 1, 2, 4, 6, 8 and 9 can be written. |  | — | tested ✓src |
 | 10 | Checkered Deck | Only Spades and Hearts | **Binary Rules** | Only powers of two: 1, 2, 4 and 8 can be written. |  | — | tested ✓src |
 | 11 | Zodiac Deck | Tarot Merchant, Planet Merchant, Overstock | **Merchant Rules** | Start with Tool Supply, Star Catalog and Pigeonhole Principle. |  | — | tested ✓src |
 | 12 | Painted Deck | +2 hand size, −1 Joker slot | **Wide Rules** | +2 Rewrites, −1 Relic slot. |  | — | tested ✓src |

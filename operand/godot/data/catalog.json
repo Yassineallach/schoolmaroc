@@ -1505,7 +1505,7 @@
   {
    "id": "tool_monopoly",
    "name": "Tool Monopoly",
-   "effect": "Tools appear 4× more often.",
+   "effect": "Tools appear 2× more often and cost $1 less.",
    "requires": "Tool Supply"
   },
   {
@@ -1949,7 +1949,7 @@
   {
    "id": "composite",
    "name": "Composite Rules",
-   "effect": "No primes: only 1, 4, 6, 8 and 9 can be written.",
+   "effect": "No odd primes: only 1, 2, 4, 6, 8 and 9 can be written.",
    "extra": ""
   },
   {

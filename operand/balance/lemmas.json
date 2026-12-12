@@ -1,0 +1,127 @@
+{
+ "_base": {
+  "ante": 5.83,
+  "runs": 6,
+  "wins": 1
+ },
+ "lemma:anomaly_l": {
+  "ante": 5.33,
+  "runs": 6,
+  "wins": 0
+ },
+ "lemma:boss_l": {
+  "ante": 5.67,
+  "runs": 6,
+  "wins": 1
+ },
+ "lemma:coupon_l": {
+  "ante": 7.17,
+  "runs": 6,
+  "wins": 1
+ },
+ "lemma:d6_l": {
+  "ante": 5.83,
+  "runs": 6,
+  "wins": 1
+ },
+ "lemma:double_l": {
+  "ante": 5.83,
+  "runs": 6,
+  "wins": 1
+ },
+ "lemma:economy_l": {
+  "ante": 5.0,
+  "runs": 6,
+  "wins": 0
+ },
+ "lemma:etched_l": {
+  "ante": 6.33,
+  "runs": 6,
+  "wins": 1
+ },
+ "lemma:fractal_l": {
+  "ante": 6.5,
+  "runs": 6,
+  "wins": 1
+ },
+ "lemma:garbage_l": {
+  "ante": 5.83,
+  "runs": 6,
+  "wins": 1
+ },
+ "lemma:handy_l": {
+  "ante": 5.83,
+  "runs": 6,
+  "wins": 1
+ },
+ "lemma:inverse_l": {
+  "ante": 6.33,
+  "runs": 6,
+  "wins": 2
+ },
+ "lemma:investment_l": {
+  "ante": 6.33,
+  "runs": 6,
+  "wins": 2
+ },
+ "lemma:juggle_l": {
+  "ante": 5.83,
+  "runs": 6,
+  "wins": 1
+ },
+ "lemma:modifier_l": {
+  "ante": 5.67,
+  "runs": 6,
+  "wins": 2
+ },
+ "lemma:orbit_l": {
+  "ante": 6.17,
+  "runs": 6,
+  "wins": 1
+ },
+ "lemma:orbital_l": {
+  "ante": 6.17,
+  "runs": 6,
+  "wins": 1
+ },
+ "lemma:prismatic_l": {
+  "ante": 6.17,
+  "runs": 6,
+  "wins": 1
+ },
+ "lemma:rare_l": {
+  "ante": 6.67,
+  "runs": 6,
+  "wins": 2
+ },
+ "lemma:speed_l": {
+  "ante": 5.83,
+  "runs": 6,
+  "wins": 1
+ },
+ "lemma:theorem_l": {
+  "ante": 5.83,
+  "runs": 6,
+  "wins": 1
+ },
+ "lemma:tile_l": {
+  "ante": 5.0,
+  "runs": 6,
+  "wins": 0
+ },
+ "lemma:toolkit_l": {
+  "ante": 6.33,
+  "runs": 6,
+  "wins": 2
+ },
+ "lemma:topup_l": {
+  "ante": 5.67,
+  "runs": 6,
+  "wins": 1
+ },
+ "lemma:uncommon_l": {
+  "ante": 6.0,
+  "runs": 6,
+  "wins": 1
+ }
+}
