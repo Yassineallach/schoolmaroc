@@ -1385,6 +1385,397 @@ def pseudoprime(s):
     part(s, "ties")
     s.line(4, 6, 2, 9, PURPLE[1]); s.line(28, 6, 30, 9, PURPLE[1])
 
+# ── Batch 4: shared props ───────────────────────────────────────────────────────
+
+CHALK = ramp("#2E5A45", 5, hue_shift=8)
+FONT["-"] = ["00000", "00000", "00000", "11111", "00000", "00000", "00000"]
+
+
+def arrow_up(s, x, y, h, R, name="up", w=2):
+    """A solid upward arrow, tip at (x, y), h tall, in 32 units."""
+    part(s, name)
+    s.polygon([(x - 4, y + 4), (x, y), (x + 4, y + 4)], R[2])
+    s.rect(x - w / 2, y + 4, x + w / 2, y + h, R[2])
+    s.line(x - 3, y + 3, x, y, R[4])
+    s.outline(R[0], where="outside")
+
+
+def thick(s, pts, c, w=(0, 1)):
+    """A polyline drawn 2 px thick (32-unit points)."""
+    for (a, b), (cc, d) in zip(pts, pts[1:]):
+        for o in w:
+            Sprite.line(s, Big.k(a), Big.k(b) + o, Big.k(cc), Big.k(d) + o, c)
+
+
+# ── Batch 4 designs ─────────────────────────────────────────────────────────────
+
+@design
+def orbit(s):
+    # Orbit (may level up the played Pattern): a ringed planet with a green level-up arrow
+    part(s, "back_ring")
+    s.ellipse(2, 15, 28, 23, GOLD[1], fill=False)
+    part(s, "planet")
+    def pl(dx, dy, c, only):
+        s.circle(15 + dx, 18 + dy, 9, c, fill=True, only=only)
+    shade(s, pl, ORANGE)
+    s.rect(7, 15, 23, 16, ORANGE[1], only="opaque"); s.rect(8, 21, 22, 21, ORANGE[1], only="opaque")
+    selout(s, ORANGE)
+    part(s, "ring")
+    for k in range(0, 181, 2):
+        u = math.radians(k)
+        for w in (0, 0.7):
+            Sprite.px(s, Big.k(15 + (13 - w) * math.cos(u)), Big.k(19 + (4 - w) * math.sin(u)), GOLD[3])
+    s.outline(GOLD[0], where="outside")
+    arrow_up(s, 27, 3, 10, GREEN)
+
+
+@design
+def trade_off(s):
+    # Trade-off (+3 Plays, no Rewrites): a balance tipped by three red Plays, the eraser side flung up empty
+    part(s, "post")
+    s.rect(15, 9, 16, 28, BROWN[2]); s.rect(9, 27, 22, 29, BROWN[2]); s.rect(9, 27, 22, 27, BROWN[3])
+    s.outline(BROWN[0], where="outside")
+    part(s, "beam")
+    thick(s, [(5, 18), (26, 8)], STEEL[2], w=(0, 1))
+    s.outline(STEEL[0], where="outside")
+    part(s, "pivot"); s.circle(15.5, 13, 1.8, GOLD[3], fill=True); s.outline(GOLD[0], where="outside")
+    part(s, "pans")
+    for cx, cy in [(5, 25), (26, 15)]:
+        s.line(cx - 4, cy, cx, cy - 7, STEEL[1]); s.line(cx + 4, cy, cx, cy - 7, STEEL[1])
+        s.ellipse(cx - 5, cy - 0.5, cx + 5, cy + 2, STEEL[3])
+    s.outline(STEEL[0], where="outside")
+    part(s, "plays")
+    for i in range(3):
+        y = 23.5 - i * 2.6
+        s.ellipse(1.5, y - 1.5, 8.5, y + 1.2, RED[1]); s.ellipse(1.5, y - 1.8, 8.5, y + 0.6, RED[3])
+    s.outline(RED[0], where="outside")
+    part(s, "eraser")
+    s.rect(22.5, 11, 29, 14, PINK[3]); s.rect(22.5, 13, 29, 14, PINK[1]); s.rect(25, 11, 26.5, 14, BLUE[2])
+    s.outline(PINK[0], where="outside")
+
+
+@design
+def chalkboard(s):
+    # Chalkboard (×3 Mult if every pending digit is even): a green board chalked with even digits 2 4 6 8
+    part(s, "frame")
+    def fr(dx, dy, c, only):
+        s.rect(1 + dx, 5 + dy, 31 + dx, 27 + dy, c, only=only)
+    shade(s, fr, BROWN, light=2)
+    selout(s, BROWN)
+    part(s, "board")
+    s.rect(3, 7, 29, 25, CHALK[1]); s.rect(3, 7, 29, 8, CHALK[2])
+    for (x, y), d in zip([(5, 11), (11, 13), (17, 11), (23, 13)], "2468"):
+        glyph(s, Big.k(x), Big.k(y), d, "#F3C4C0")
+    s.rect(5, 22, 9, 23, CREAM[4])
+    part(s, "tray"); s.rect(6, 27, 26, 28, BROWN[3]); s.outline(BROWN[0], where="outside")
+
+
+@design
+def perfect_number(s):
+    # Perfect Number (a single 6 to open the round makes an Anomaly): a 6 cell under a violet star
+    part(s, "aura")
+    s.circle(16, 19, 12.5, "#DCCDF7", fill=True); s.circle(15, 18, 10, "#EDE5FB", fill=True)
+    cell_r(s, 12, 13, 17, 21, "6", EVEN, scale=2, name="six")
+    part(s, "star")
+    pts = []
+    for i in range(8):
+        a = math.radians(-90 + i * 45)
+        rr = 6 if i % 2 == 0 else 2
+        pts.append((24 + rr * math.cos(a), 7 + rr * math.sin(a)))
+    s.polygon(pts, PURPLE[3]); s.outline(PURPLE[0], where="outside")
+    s.px(24, 7, "#FFFFFF")
+
+
+@design
+def astrolabe(s):
+    # Astrolabe (×0.1 Mult per Planet used): a brass astrolabe, its star-pointer rete over the plate
+    part(s, "ring")
+    s.rect(14.5, 1, 17.5, 4, GOLD[2])
+    def rg(dx, dy, c, only):
+        s.circle(16 + dx, 17 + dy, 13, c, fill=True, only=only)
+    shade(s, rg, GOLD)
+    s.circle(16, 17, 10.5, BLUE[1], fill=True, only="opaque")
+    selout(s, GOLD)
+    part(s, "rete")
+    s.circle(16, 17, 7, GOLD[3]); s.circle(18, 15, 4, GOLD[3])
+    thick(s, [(7, 26), (25, 8)], GOLD[3], w=(0,))
+    for a in range(0, 360, 30):
+        u = math.radians(a)
+        s.px(16 + 9.5 * math.cos(u), 17 + 9.5 * math.sin(u), CREAM[4])
+    s.circle(16, 17, 1.4, RED[2], fill=True)
+
+
+@design
+def increment(s):
+    # Increment (+5 Chips per cell scored, kept): a tally counter clicking up, its wheels showing 0 0 7
+    part(s, "body")
+    def bd(dx, dy, c, only):
+        s.circle(16 + dx, 18 + dy, 12, c, fill=True, only=only)
+    shade(s, bd, BLUE)
+    selout(s, BLUE)
+    part(s, "window")
+    s.rect(7, 14, 25, 21, CREAM[4]); s.outline(INK, where="outside")
+    for x, d in zip((8, 14, 20), "007"):
+        glyph(s, Big.k(x) + 1, Big.k(15), d, INK if d == "0" else ODD)
+    part(s, "button")
+    s.rect(13, 2, 19, 6, STEEL[3]); s.rect(15, 6, 17, 7, STEEL[2]); s.rect(13, 2, 19, 2, STEEL[4]); s.outline(STEEL[0], where="outside")
+
+
+@design
+def recurrence_relation(s):
+    # Recurrence Relation (×2 Mult if this Pattern was played already this round): the loop arrow round ×2
+    retrigger(s, 16, 16, 12, start=210, sweep=300)
+    part(s, "x2")
+    glyph(s, Big.k(16) - 11, Big.k(16) - 7, "x", RED[1], scale=2)
+    glyph(s, Big.k(16) + 1, Big.k(16) - 7, "2", RED[1], scale=2)
+
+
+@design
+def divergence(s):
+    # Divergence (×0.5 Mult gained, a random Relic lost): three red arrows flying apart, one Relic cracked
+    part(s, "arrows")
+    for ex, ey in [(4, 5), (16, 2), (28, 5)]:
+        thick(s, [(16, 27), (ex + (16 - ex) * 0.18, ey + (27 - ey) * 0.18)], RED[2], w=(0, 1))
+    for ex, ey in [(4, 5), (16, 2), (28, 5)]:
+        L = math.hypot(ex - 16, ey - 27); ux, uy = (ex - 16) / L, (ey - 27) / L
+        s.polygon([(ex, ey), (ex - ux * 5 - uy * 3, ey - uy * 5 + ux * 3), (ex - ux * 5 + uy * 3, ey - uy * 5 - ux * 3)], RED[2])
+    s.outline(RED[0], where="outside")
+    hexagon(s, 24, 24, 5.5, BLUE, "relic")
+    part(s, "crack")
+    s.line(22, 19, 25, 23, INK); s.line(25, 23, 23, 26, INK); s.line(23, 26, 26, 29, INK)
+
+
+@design
+def spectrum_reading(s):
+    # Spectrum Reading (a Sequence in a pure Form makes an Anomaly): a prism splitting white light into colour
+    part(s, "beam")
+    thick(s, [(0, 19), (11, 16)], "#FFFFFF", w=(0, 1))
+    part(s, "rays")
+    for i, c in enumerate([RED[2], ORANGE[2], GOLD[3], GREEN[2], BLUE[2], PURPLE[2]]):
+        thick(s, [(18, 17), (31, 9 + i * 3)], c, w=(0,))
+    part(s, "prism")
+    def pr(dx, dy, c, only):
+        s.polygon([(14 + dx, 5 + dy), (24 + dx, 25 + dy), (4 + dx, 25 + dy)], c, only=only)
+    pr(0, 0, BLUE[3], None); pr(-1, -1, BLUE[4], "opaque")
+    s.polygon([(14, 5), (24, 25), (17, 25)], BLUE[2], only="opaque")
+    selout(s, BLUE)
+
+
+@design
+def step_skip(s):
+    # Step Skip (Sequences may skip one value): 2, a missing 3, then 4 5, a red hop over the gap
+    tile(s, 1, 17, "2", w=11, h=13)
+    part(s, "ghost")
+    Sprite.rect(s, 14, 17, 24, 29, SLATE[3], fill=False)
+    for y in range(18, 29, 2):
+        Sprite.px(s, 14, y, None); Sprite.px(s, 24, y, None)
+    for x in range(15, 24, 2):
+        Sprite.px(s, x, 17, None); Sprite.px(s, x, 29, None)
+    glyph(s, 17, 20, "3", SLATE[3])
+    tile(s, 27, 17, "4", w=11, h=13)
+    part(s, "hop")
+    for k in range(0, 181, 2):
+        u = math.radians(180 + k)
+        for rr in (10, 10.8):
+            Sprite.px(s, Big.k(15.5 + rr * math.cos(u)), Big.k(12 + rr * 0.6 * math.sin(u)), RED[2])
+    s.polygon([(23, 10), (28, 10), (25.5, 14)], RED[2])
+    s.outline(RED[0], where="outside")
+
+
+@design
+def replication(s):
+    # Replication (×0.1 Mult per special cell added): a special cell copying itself, a second one budding off
+    cell_r(s, 2, 6, 17, 20, "", INK, R=CYAN, name="a")
+    cell_r(s, 20, 14, 17, 20, "", INK, R=CYAN, name="b")
+    part(s, "shine")
+    for x, y in [(6, 10), (24, 18)]:
+        Sprite.rect(s, x, y, x + 3, y, "#FFFFFF"); Sprite.rect(s, x, y, x, y + 3, "#FFFFFF")
+    part(s, "arrow")
+    thick(s, [(12, 25), (16, 28), (20, 28)], GREEN[2])
+    s.polygon([(19, 25.5), (23, 28.5), (19, 31)], GREEN[2])
+    s.outline(GREEN[0], where="outside")
+
+
+@design
+def nines(s):
+    # Nines ($1 per 9 locked in the grid): a 9 cell under a padlock, a coin beside
+    cell_r(s, 3, 11, 19, 24, "9", ODD, scale=2, name="nine")
+    part(s, "lock")
+    s.rect(17, 1, 25, 9, STEEL[2], fill=False); s.rect(18, 1, 24, 1, STEEL[3])
+    s.rect(15, 6, 27, 15, GOLD[2]); s.rect(15, 6, 27, 7, GOLD[3]); s.rect(20, 9, 22, 12, GOLD[0])
+    s.outline(GOLD[0], where="outside")
+    coin(s, 26, 25, 5)
+
+
+@design
+def escape_velocity(s):
+    # Escape Velocity ($ each round, more per Boss beaten): a rocket climbing away on its flame
+    part(s, "flame")
+    s.polygon([(5, 27), (9, 19), (13, 23)], ORANGE[3]); s.polygon([(6, 26), (9, 21), (11, 23)], GOLD[4])
+    s.outline(ORANGE[0], where="outside")
+    part(s, "body")
+    def bd(dx, dy, c, only):
+        s.polygon([(10 + dx, 18 + dy), (24 + dx, 4 + dy), (28 + dx, 3 + dy), (27 + dx, 7 + dy), (13 + dx, 21 + dy)], c, only=only)
+    shade(s, bd, CREAM)
+    s.polygon([(22, 6), (28, 3), (27, 7)], RED[2])
+    selout(s, CREAM)
+    s.circle(20.5, 10.5, 2, BLUE[3], fill=True); s.px(20, 10, "#FFFFFF")
+    part(s, "fins")
+    s.polygon([(9, 15), (14, 12), (11, 18)], RED[2]); s.polygon([(16, 22), (19, 17), (13, 20)], RED[2])
+    s.outline(RED[0], where="outside")
+
+
+@design
+def gilding(s):
+    # Gilding (scored primes turn Gilded): a brush laying gold over a 7 cell
+    cell_r(s, 3, 7, 20, 25, "7", "#6E4308", R=GOLD, scale=2, name="seven")
+    part(s, "brush")
+    def br(dx, dy, c, only):
+        s.polygon([(19 + dx, 13 + dy), (22 + dx, 16 + dy), (31 + dx, 7 + dy), (28 + dx, 4 + dy)], c, only=only)
+    shade(s, br, BROWN, light=2)
+    selout(s, BROWN)
+    s.polygon([(17, 11), (21, 15), (18, 18), (14, 14)], STEEL[3]); s.polygon([(14, 14), (18, 18), (15, 21), (12, 17)], GOLD[3])
+    s.outline(INK, where="outside")
+
+
+@design
+def counterexample(s):
+    # Counterexample (sell to disable the current Boss): one 1 cell cracking the Boss's red seal
+    part(s, "seal")
+    def sl(dx, dy, c, only):
+        s.circle(17 + dx, 14 + dy, 12, c, fill=True, only=only)
+    shade(s, sl, RED)
+    s.circle(17, 14, 9, RED[1], only="opaque")
+    selout(s, RED)
+    part(s, "crack")
+    thick(s, [(15, 2), (19, 9), (14, 14), (20, 19), (16, 26)], INK, w=(0, 1))
+    cell_r(s, 2, 21, 13, 17, "1", ODD, name="one")
+
+
+@design
+def appreciation(s):
+    # Appreciation (+$1 sell value to everything each round): price tags climbing, a green arrow
+    for i, (x, y) in enumerate([(2, 20), (11, 13), (20, 6)]):
+        part(s, "t%d" % i)
+
+        def tg(dx, dy, c, only, x=x, y=y):
+            s.polygon([(x + dx, y + 4 + dy), (x + 4 + dx, y + dy), (x + 11 + dx, y + dy), (x + 11 + dx, y + 8 + dy), (x + 4 + dx, y + 8 + dy)], c, only=only)
+        shade(s, tg, GOLD)
+        s.circle(x + 3, y + 4, 0.9, None, fill=True)
+        selout(s, GOLD)
+        glyph(s, Big.k(x + 5.5), Big.k(y + 1.5), "$", GOLD[0])
+    arrow_up(s, 6, 4, 9, GREEN)
+
+
+@design
+def shrinking_bound(s):
+    # Shrinking Bound (+5 Rewrites, one fewer each round): five erasers, each smaller than the last
+    for i, (x, sc) in enumerate([(1, 1.0), (10, 0.8), (17.5, 0.64), (23.5, 0.5), (28, 0.38)]):
+        part(s, "e%d" % i)
+        h, w = 14 * sc, 7.5 * sc
+        y = 26 - h
+
+        def er(dx, dy, c, only, x=x, y=y, h=h, w=w):
+            s.rect(x + dx, y + dy, x + w + dx, 26 + dy, c, only=only)
+        shade(s, er, PINK, light=2)
+        s.rect(x, y + h * 0.55, x + w, y + h * 0.75, BLUE[2], only="opaque")
+        selout(s, PINK)
+    part(s, "floor"); s.rect(1, 27, 31, 28, SLATE[3])
+
+
+@design
+def deficit(s):
+    # Deficit (+4 Mult per digit the Rule Variant forbids): a 7 cell behind a red no-entry ring
+    cell_r(s, 9, 6, 21, 27, "7", ODD, scale=2, name="seven")
+    part(s, "ban")
+    for rr in (11.5, 12.3, 13.1):
+        s.circle(15.5, 16, rr, RED[2])
+    for w in (-0.8, 0, 0.8):
+        s.line(7 + w, 8 - w, 24 + w, 24 - w, RED[2])
+    s.outline(RED[0], where="outside")
+
+
+@design
+def exponential_growth(s):
+    # Exponential Growth (extra interest): the curve y = eˣ shooting up from a stack of coins
+    for i in range(3):
+        part(s, "c%d" % i)
+        y = 27 - i * 3.4
+        s.ellipse(2, y - 2, 12, y + 2, GOLD[1]); s.ellipse(2, y - 2.5, 12, y + 1, GOLD[3])
+        selout(s, GOLD)
+    curve(s, lambda x: 25 - math.exp((x - 8) / 4.3), 8, 21.5, GREEN, "curve")
+    arrow_up(s, 23, 2, 3, GREEN, name="tip")
+
+
+@design
+def zero_sum(s):
+    # Zero Sum (+25 Chips per Zero cell): Zero cells stacked, glowing chip-blue
+    part(s, "glow")
+    s.ellipse(2, 23, 30, 30, BLUE[3]); s.ellipse(6, 24, 26, 29, BLUE[4])
+    for x, y in [(1, 12), (14, 8), (27, 12)]:
+        cell_r(s, x, y, 12, 17, "0", INK, R=ZERO, name="z%d" % x)
+
+
+@design
+def law_large_numbers(s):
+    # Law of Large Numbers (×0.25 Mult each Probable trigger): green bars settling into a bell curve
+    part(s, "bars")
+    hs = [3, 7, 13, 19, 13, 7, 3]
+    for i, h in enumerate(hs):
+        x = 3 + i * 3.8
+        s.rect(x, 26 - h, x + 2.8, 26, GREEN[2]); s.rect(x, 26 - h, x + 0.8, 26, GREEN[3])
+    s.outline(GREEN[0], where="outside")
+    part(s, "axis"); s.rect(1, 27, 31, 28, SLATE[1])
+    curve(s, lambda x: 26 - 20 * math.exp(-((x - 16.4) / 5.5) ** 2), 2, 30.5, GOLD, "curve")
+
+
+@design
+def capital(s):
+    # Capital Rules (+2 Chips per $1 held): a full money bag beside a stack of blue chips
+    part(s, "bag")
+    def bg(dx, dy, c, only):
+        s.ellipse(2 + dx, 10 + dy, 22 + dx, 30 + dy, c, only=only)
+        s.polygon([(8 + dx, 5 + dy), (16 + dx, 5 + dy), (14 + dx, 11 + dy), (10 + dx, 11 + dy)], c, only=only)
+    shade(s, bg, BROWN)
+    s.rect(8, 10, 16, 11, GOLD[2], only="opaque")
+    selout(s, BROWN)
+    glyph(s, Big.k(12) - 4, Big.k(19) - 6, "$", GOLD[3], scale=2)
+    part(s, "chips")
+    for i in range(4):
+        y = 28 - i * 2.8
+        s.ellipse(21, y - 2, 30, y + 1.5, BLUE[1]); s.ellipse(21, y - 2.4, 30, y + 0.8, BLUE[3])
+        s.rect(23, y - 1, 24, y - 1, CREAM[4])
+    s.outline(BLUE[0], where="outside")
+
+
+@design
+def doubling(s):
+    # Doubling (sell for a Double Lemma): a Lemma tag marked ×2
+    part(s, "tag")
+    def tg(dx, dy, c, only):
+        s.polygon([(2 + dx, 16 + dy), (10 + dx, 7 + dy), (29 + dx, 7 + dy), (29 + dx, 25 + dy), (10 + dx, 25 + dy)], c, only=only)
+    shade(s, tg, PURPLE)
+    s.circle(8, 16, 1.8, None, fill=True)
+    selout(s, PURPLE)
+    glyph(s, Big.k(12), Big.k(10.5), "x", "#FFFFFF", scale=2)
+    glyph(s, Big.k(12) + 12, Big.k(10.5), "2", "#FFFFFF", scale=2)
+    part(s, "string"); thick(s, [(7, 16), (2, 11), (1, 5)], INK, w=(0,))
+
+
+@design
+def exchange(s):
+    # Exchange ($3 if the round's first Rewrite is on a 2-cell line): a 2-cell line, arrows swapping it, a coin paid
+    tile(s, 2, 17, "3", w=13, h=15)
+    tile(s, 18, 17, "8", w=13, h=15)
+    part(s, "swap")
+    for k in range(0, 181, 3):
+        u = math.radians(180 + k)
+        for rr in (9, 9.8):
+            Sprite.px(s, Big.k(13 + rr * math.cos(u)), Big.k(12 + rr * 0.55 * math.sin(u)), BLUE[2])
+    s.polygon([(19.5, 10), (24.5, 10), (22, 14)], BLUE[2])
+    s.outline(BLUE[0], where="outside")
+    coin(s, 27, 8, 4.5)
+
 
 # ── Build ───────────────────────────────────────────────────────────────────────
 
