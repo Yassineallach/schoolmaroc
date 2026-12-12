@@ -45,6 +45,10 @@ Copy the `user://` outputs into `balance/` and run `node tools/balance-report.mj
 
 ## Results and changes
 
+**Summary (0.36.0):** 340 of 414 applicable items meet their criterion, 3 are measured out of band
+(Isotope, Echo, Negative Balance), and 71 are unmeasured because the bot cannot feel them. 39
+(Achievements and most Systems) are not balance questions.
+
 Per-item verdicts and numbers are in `catalog/balance.json`; the counts per category are in
 `docs/04-checklist.md` (Balanced column). The raw measurements are in `balance/`.
 
@@ -84,14 +88,17 @@ Changes, all re-measured afterwards:
 | Absorb Coating | ×0.1 per coated cell (+2.0 Antes) | ×0.05 (−0.57) |
 | Absorption | Mult = 2× sell value (+3.2 Antes) | 1× (+0.62) |
 | Replication | ×0.25 per special cell (+2.2 Antes) | ×0.1 (+0.25) |
-| Null Set | ×1 per empty slot (−1.75 Antes: the bot fills its slots) | at least ×1.5 |
-| Zero Generator | Zero cell each Challenge (−1.75 Antes) | also $2 per Challenge |
-| Breadth | +2 Rewrites, −1 Play (−2.3 Antes) | also $1 per unused Rewrite |
+| Null Set | ×1 per empty slot (−1.75 Antes: the bot fills its slots) | at least ×1.5 (−0.06) |
+| Zero Generator | Zero cell each Challenge (−1.75 Antes; the cells break Patterns) | also +3 Mult per Zero cell on the grid (−0.18) |
+| Breadth | +2 Rewrites, −1 Play (−2.3 Antes) | also $1 per unused Rewrite (−0.31) |
+| Scratchpad | +1 Rewrite (−1.44 Antes: the bot rarely needs Rewrites) | also $1 per unused Rewrite (−0.37) |
 | Perfect Square | +4 Chips per 4-cell line (−1.07 Antes) | +10 (−0.19) |
 
 Still out of band: **Isotope** (×3 for $4) is kept as it is. It only appears after Half-Life
 decays, and that gate is what balances it; the per-$ measure cannot see the gate. **Echo** (−1.19 Antes) retriggers
-pending-digit effects, which the bot rarely sets up. RELIC_TAIL
+pending-digit effects, which the bot rarely sets up. **Negative Balance** (−1.44 Antes over 16 runs) lets
+the bot spend into debt, which costs it interest. A player who doesn't overspend would not pay that, so it is left unchanged for playtesting. A Relic the
+bot gets nothing from costs it about 1.2–1.4 Antes, because it takes a slot the bot would fill with another Relic.
 
 ### Bosses
 

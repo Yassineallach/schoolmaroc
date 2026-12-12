@@ -1,0 +1,17 @@
+{
+ "_base": {
+  "ante": 6.81,
+  "runs": 16,
+  "wins": 2
+ },
+ "zero_generator": {
+  "ante": 6.63,
+  "runs": 16,
+  "wins": 3
+ },
+ "scratchpad": {
+  "ante": 6.44,
+  "runs": 16,
+  "wins": 3
+ }
+}

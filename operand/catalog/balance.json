@@ -194,9 +194,9 @@
  "negative_balance": {
   "verdict": "out",
   "metric": {
-   "ante_delta": -1.16
+   "ante_delta": -1.44
   },
-  "method": "whole runs (6)"
+  "method": "whole runs (16)"
  },
  "reserve": {
   "verdict": "balanced",
@@ -466,11 +466,11 @@
   "method": "one Challenge"
  },
  "abstention": {
-  "verdict": "out",
+  "verdict": "balanced",
   "metric": {
-   "ante_delta": -1.16
+   "ante_delta": -0.81
   },
-  "method": "whole runs (6)"
+  "method": "whole runs (16)"
  },
  "perfect_square": {
   "verdict": "balanced",
@@ -544,11 +544,11 @@
   "method": "whole runs (6)"
  },
  "scratchpad": {
-  "verdict": "out",
+  "verdict": "balanced",
   "metric": {
-   "ante_delta": -1.16
+   "ante_delta": -0.37
   },
-  "method": "whole runs (6)"
+  "method": "whole runs (16)"
  },
  "annuity": {
   "verdict": "balanced",
@@ -647,9 +647,9 @@
   "method": "one Challenge"
  },
  "null_set": {
-  "verdict": "out",
+  "verdict": "balanced",
   "metric": {
-   "ante_delta": -1.75
+   "ante_delta": -0.06
   },
   "method": "whole runs (16)"
  },
@@ -675,9 +675,9 @@
   "method": "whole runs (16)"
  },
  "zero_generator": {
-  "verdict": "out",
+  "verdict": "balanced",
   "metric": {
-   "ante_delta": -1.75
+   "ante_delta": -0.18
   },
   "method": "whole runs (16)"
  },
@@ -943,9 +943,14 @@
  "capital": {
   "verdict": "balanced",
   "metric": {
-   "ante_delta": 0.34
+   "value": 0.175,
+   "per_dollar": 0.029,
+   "band": [
+    0.013,
+    0.114
+   ]
   },
-  "method": "whole runs vs the standard Bag"
+  "method": "one Challenge"
  },
  "doubling": {
   "verdict": "balanced",
@@ -1033,9 +1038,9 @@
   "method": "one Challenge"
  },
  "breadth": {
-  "verdict": "out",
+  "verdict": "balanced",
   "metric": {
-   "ante_delta": -2.32
+   "ante_delta": -0.31
   },
   "method": "whole runs (16)"
  },
@@ -1488,9 +1493,14 @@
  "purist": {
   "verdict": "balanced",
   "metric": {
-   "ante_delta": 0.84
+   "value": 0.142,
+   "per_dollar": 0.024,
+   "band": [
+    0.013,
+    0.114
+   ]
   },
-  "method": "whole runs vs the standard Bag"
+  "method": "one Challenge"
  },
  "mathematician": {
   "verdict": "balanced",
@@ -2721,129 +2731,143 @@
   "metric": null,
   "method": "sticker: judged with Rigor, not measured alone"
  },
- "draft": {
+ "bag:draft": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": 0
   },
   "method": "whole runs vs the standard Bag"
  },
- "proof": {
+ "bag:proof": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": 0.5
   },
   "method": "whole runs vs the standard Bag"
  },
- "efficiency": {
+ "bag:capital": {
+  "verdict": "balanced",
+  "metric": {
+   "ante_delta": 0.34
+  },
+  "method": "whole runs vs the standard Bag"
+ },
+ "bag:efficiency": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": 0.17
   },
   "method": "whole runs vs the standard Bag"
  },
- "abstract": {
+ "bag:abstract": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": -0.66
   },
   "method": "whole runs vs the standard Bag"
  },
- "toolkit": {
+ "bag:toolkit": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": 1.17
   },
   "method": "whole runs vs the standard Bag"
  },
- "orbital": {
+ "bag:orbital": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": 0.84
   },
   "method": "whole runs vs the standard Bag"
  },
- "anomalous": {
+ "bag:anomalous": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": -0.5
   },
   "method": "whole runs vs the standard Bag"
  },
- "composite": {
+ "bag:composite": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": -1.16
   },
   "method": "whole runs vs the standard Bag"
  },
- "binary": {
+ "bag:binary": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": -1.5
   },
   "method": "whole runs vs the standard Bag"
  },
- "merchant": {
+ "bag:merchant": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": 0.67
   },
   "method": "whole runs vs the standard Bag"
  },
- "wide": {
+ "bag:wide": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": 0.17
   },
   "method": "whole runs vs the standard Bag"
  },
- "stereo": {
+ "bag:stereo": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": 0
   },
   "method": "whole runs vs the standard Bag"
  },
- "equilibrium": {
+ "bag:equilibrium": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": 0.34
   },
   "method": "whole runs vs the standard Bag"
  },
- "random": {
+ "bag:random": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": -0.5
   },
   "method": "whole runs vs the standard Bag"
  },
- "addition": {
+ "bag:addition": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": 0
   },
   "method": "whole runs vs the standard Bag"
  },
- "multiplication": {
+ "bag:multiplication": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": -0.5
   },
   "method": "whole runs vs the standard Bag"
  },
- "chaos": {
+ "bag:chaos": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": 0.34
   },
   "method": "whole runs vs the standard Bag"
  },
- "repetition": {
+ "bag:repetition": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": 0.17
+  },
+  "method": "whole runs vs the standard Bag"
+ },
+ "bag:purist": {
+  "verdict": "balanced",
+  "metric": {
+   "ante_delta": 0.84
   },
   "method": "whole runs vs the standard Bag"
  },

@@ -27,7 +27,8 @@ const bj = join(root, 'catalog/balance.json');
 const bal = existsSync(bj) ? JSON.parse(readFileSync(bj, 'utf8')) : {};
 
 const esc = s => String(s ?? '—').replace(/\|/g, '\\|');
-const status = id => (tested.has(id) ? 'tested' : implemented.has(id) ? 'implemented' : 'designed') + (verified.has(id) ? ' ✓src' : '') + (bal[id]?.verdict === 'balanced' ? ' ⚖' : '');
+const status = (id, key = id) => (tested.has(id) ? 'tested' : implemented.has(id) ? 'implemented' : 'designed') + (verified.has(id) ? ' ✓src' : '') + (bal[key]?.verdict === 'balanced' ? ' ⚖' : '');
+const balKey = (title, id) => title.startsWith('Rule Variants') ? 'bag:' + id : id;   // Bag ids can match Relic ids
 
 const hands = [
   ...patterns.map(p => ({ id: p.id, ref: p.ref, refEffect: '', name: `${p.name} (Pattern)`, effect: `${p.rule} Base ${p.chips} × ${p.mult}; +${p.lvlChips}/+${p.lvlMult} per level.`, extra: `min ${p.minLen} cells` })),
@@ -61,7 +62,7 @@ md += cats.map(([t, list]) => `- [${t}](#${t.toLowerCase().replace(/[^a-z0-9 -]/
 for (const [title, list, key, label] of cats) {
   md += `## ${title}\n\n| # | Reference | Reference effect | OPERAND | Effect | ${label || 'Notes'} | Synergies | Status |\n|---|---|---|---|---|---|---|---|\n`;
   list.forEach((r, i) => {
-    md += `| ${i + 1} | ${esc(r.ref ?? '*original*')} | ${esc(r.refEffect || '—')} | **${esc(r.name)}** | ${esc(r.effect)} | ${esc(r[key])} | ${esc(r.synergies ?? '—')} | ${status(r.id)} |\n`;
+    md += `| ${i + 1} | ${esc(r.ref ?? '*original*')} | ${esc(r.refEffect || '—')} | **${esc(r.name)}** | ${esc(r.effect)} | ${esc(r[key])} | ${esc(r.synergies ?? '—')} | ${status(r.id, balKey(title, r.id))} |\n`;
   });
   md += '\n';
 }
@@ -76,7 +77,7 @@ for (const [title, list] of cats) {
   const refN = list.filter(r => r.ref && !String(r.ref).startsWith('none')).length, orig = list.length - refN;
   const imp = list.filter(r => implemented.has(r.id)).length, tst = list.filter(r => tested.has(r.id)).length;
   const vf = list.filter(r => verified.has(r.id)).length; vfTot += vf;
-  const app = list.filter(r => bal[r.id]?.verdict !== 'n/a').length, bl = list.filter(r => bal[r.id]?.verdict === 'balanced').length;
+  const app = list.filter(r => bal[balKey(title, r.id)]?.verdict !== 'n/a').length, bl = list.filter(r => bal[balKey(title, r.id)]?.verdict === 'balanced').length;
   balTot += bl; appTot += app;
   ck += `| ${title} | ${refN} | ${orig} | ${list.length} | ${vf} / ${refN} | ${list.length} | ${imp} / ${list.length} | ${tst} / ${list.length} | ${app ? `${bl} / ${app}` : 'n/a'} |\n`;
   tot = [tot[0] + refN, tot[1] + orig, tot[2] + list.length, tot[3] + imp, tot[4] + tst, tot[5] + list.length];

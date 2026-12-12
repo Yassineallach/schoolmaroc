@@ -109,9 +109,9 @@ for (const [file, list, floor] of [['tools.json', cat.tools, 0], ['anomalies.jso
 // ── Rule Variants: whole runs within ±1.5 Antes of the standard Bag ────────────────────────
 const bags = load('bags.json');
 for (const b of cat.bags) {
-  if (!bags[b.id] || !bags.draft) { put(b.id, 'unmeasured', null, 'not measured'); continue; }
+  if (!bags[b.id] || !bags.draft) { put('bag:' + b.id, 'unmeasured', null, 'not measured'); continue; }
   const d = r2(bags[b.id].ante - bags.draft.ante);
-  put(b.id, Math.abs(d) <= 1.5 ? 'balanced' : 'out', { ante_delta: d }, 'whole runs vs the standard Bag');
+  put('bag:' + b.id, Math.abs(d) <= 1.5 ? 'balanced' : 'out', { ante_delta: d }, 'whole runs vs the standard Bag');   // Bag ids can match Relic ids
 }
 
 // ── Bosses ─────────────────────────────────────────────────────────────────────────────────
