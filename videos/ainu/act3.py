@@ -10,8 +10,8 @@ are written with the nib in cursive; paintings fill the frame's height. The act 
      meeting the fisher; « Aïnous »;
  18-19. « …divisés en tribus… chasse et cueillette »: right, level, the hunter in the snow, a slow push;
  20. « Au printemps… ours bruns sortant d'hibernation… »: up to the bear leaving its den; « au printemps »;
- 21-22. « …excellents chasseurs… poison d'aconit… ipakke-ni »: right, level, the still life, a pan to
-     the deer call; « aconit », « ipakke-ni »; then « pièges à arc »: down to the bow trap;
+ 21-22. « …excellents chasseurs… poison d'aconit… ipakke-ni »: right, level, the hunter blowing the
+     deer call, a pan to the stag answering; « aconit », « ipakke-ni »; then « pièges à arc »: down to the bow trap;
  23. « …la pêche au saumon… en automne »: right, level, the fisher and the leaping salmon; « en automne »;
  24. « …séché pour durer toute l'année »: right, level, the drying rack, a slow push.
 """
@@ -43,7 +43,7 @@ ENTRIES = [
     SK.soak(E('G10', 'le chasseur okhotsk et le pêcheur', t(17, 'Ces') + 1.0, scale=1.0), dur=2.4),
     SK.soak(E('G11', 'le chasseur dans la neige', t(18, 'Les') + 1.0, scale=1.0), dur=2.4),
     SK.soak(E('G12', "l'ours quitte sa tanière", t(20, 'Au') + 0.9, scale=1.0), dur=2.2),
-    SK.soak(E('G13', 'aconit, flèche et appeau', t(21, 'Les') + 1.0, scale=1.0), dur=2.2),
+    SK.soak(E('G13', 'l’appeau et la flèche empoisonnée', t(21, 'Les') + 1.0, scale=1.0), dur=2.2),
     SK.soak(E('G14', 'le piège à arc', t(22, 'pièges') + 0.3, scale=1.0), dur=2.0),
     SK.soak(E('G15', 'la pêche au saumon', t(23, 'L’aspect') + 1.0, scale=1.0), dur=2.2),
     SK.soak(E('G16', 'le saumon séché', t(24, 'Pêché') + 0.9, scale=1.0), dur=2.2),
@@ -68,7 +68,7 @@ KEYS = [
     # 20. up to the bear leaving its den
     (t(20, 'Au') + 1.4, 18350, -650, ZF, 'go'),
     (t(21, 'Les') - 0.1, 18330, -690, ZF * 1.06, 'drift'),
-    # 21-22. right, level, the still life, a pan from the aconite to the deer call
+    # 21-22. right, level, the hunter blowing the deer call, a pan to the stag
     (t(21, 'Les') + 1.5, 20150, -650, ZF, 'go'),
     (t(22, 'pièges') - 0.6, 20280, -650, ZF * 1.05, 'drift'),
     # 22. « pièges à arc »: down to the bow trap
@@ -92,8 +92,8 @@ chain('M04', [(lambda at: write('épi-Jômon', 64, 0.585, 0.76, at, frac='box', 
                                 at, dur=1.4, arrow=True), t(16, 'Sakhaline') - 0.6)])
 chain('G10', [(lambda at: write('Aïnous', 92, 0.50, 0.12, at, frac='box'), t(17, 'Aïnous'))])
 chain('G12', [(lambda at: write('au printemps', 72, 0.22, 0.10, at, frac='box'), t(20, 'printemps'))])
-chain('G13', [(lambda at: write('aconit', 70, 0.47, 0.10, at, frac='box'), t(22, 'poison')),
-              (lambda at: write('ipakke-ni', 66, 0.66, 0.93, at, frac='box'), t(22, 'ipak'))])
+chain('G13', [(lambda at: write('aconit', 70, 0.80, 0.90, at, frac='box'), t(22, 'poison')),
+              (lambda at: write('ipakke-ni', 70, 0.76, 0.12, at, frac='box'), t(22, 'ipak'))])
 chain('G15', [(lambda at: write('en automne', 72, 0.74, 0.10, at, frac='box'), t(23, 'automne'))])
 
 SHOTS = [(0.0, BOARD.scene)]
