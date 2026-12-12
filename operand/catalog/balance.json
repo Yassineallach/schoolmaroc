@@ -2324,11 +2324,11 @@
   "method": "one Challenge"
  },
  "iron": {
-  "verdict": "unmeasured",
+  "verdict": "balanced",
   "metric": {
-   "value": 0
+   "value": 0.398
   },
-  "method": "one Challenge: no measurable effect"
+  "method": "one Challenge"
  },
  "crystal": {
   "verdict": "balanced",
@@ -2380,11 +2380,11 @@
   "method": "one Challenge"
  },
  "gild": {
-  "verdict": "unmeasured",
+  "verdict": "balanced",
   "metric": {
-   "value": 0
+   "value": 0.135
   },
-  "method": "one Challenge: no measurable effect"
+  "method": "one Challenge"
  },
  "nullify": {
   "verdict": "balanced",
@@ -2625,11 +2625,11 @@
   "method": "one Challenge"
  },
  "iron_c": {
-  "verdict": "unmeasured",
+  "verdict": "balanced",
   "metric": {
-   "value": 0
+   "value": 0.97
   },
-  "method": "one Challenge: no measurable effect"
+  "method": "one Challenge"
  },
  "zero": {
   "verdict": "balanced",
@@ -2639,11 +2639,11 @@
   "method": "one Challenge"
  },
  "gilded": {
-  "verdict": "unmeasured",
+  "verdict": "balanced",
   "metric": {
-   "value": 0
+   "value": 0.405
   },
-  "method": "one Challenge: no measurable effect"
+  "method": "one Challenge"
  },
  "probable": {
   "verdict": "unmeasured",

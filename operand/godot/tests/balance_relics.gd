@@ -5,12 +5,14 @@ extends SceneTree
 ##   id → {"lift": score with / score without, "dollars": extra $ per Challenge (scoring + cash out)}
 ## Run: godot --headless --path . --script res://tests/balance_relics.gd
 ## Env: RELICS=a,b (only these), SCENARIO=rich (every coating and mark on the grid, pending digits
-## left in other lines, no Rewrites: the conditions situational Relics need), OUT=file name.
+## left in other lines, no Rewrites: the conditions situational Relics need), SCENARIO=held (two cells
+## keep a pending digit all Challenge; with KIND=cell the item sits on them), OUT=file name.
 ## Every run holds a baseline loadout (Unit Vector, Identity), as a player would mid-run.
 ## KIND=tool|anomaly|cell measures those instead: the item is given at the start of the Challenge
 ## (a Tool or Anomaly in a slot, used by the bot; a special cell placed on two empty cells).
 var SEEDS := 4          # env SEEDS overrides
 const ANTE := 3
+var hold_cells := []      # SCENARIO=held: cells that keep a pending digit
 
 
 func _play(catalog: Dictionary, seed: String, relic: String) -> Array:
@@ -29,10 +31,20 @@ func _play(catalog: Dictionary, seed: String, relic: String) -> Array:
 	x.start_blind()
 	if relic != "" and kind in ["tool", "anomaly"]:
 		x.consumables = [{"id": relic, "kind": kind}]
+	var held: bool = OS.get_environment("SCENARIO") == "held"
+	hold_cells = []
+	if held:
+		# two cells keep a pending digit all Challenge (with or without the item on them)
+		hold_cells = x.grid.white_cells().filter(func(c): return not x.is_locked(c))
+		x.rng.shuffle("balance", hold_cells)
+		hold_cells = hold_cells.slice(0, 2)
 	if relic != "" and kind == "cell":
 		var key: String = "mark" if relic.ends_with("_m") else ("finish" if relic in ["etched", "prismatic", "fractal", "inverse"] else "coating")
 		for k in 2:
-			x._place_cell_special({key: relic})
+			if held:
+				x.grid.specials[hold_cells[k]] = {key: relic}
+			else:
+				x._place_cell_special({key: relic})
 	var rich: bool = OS.get_environment("SCENARIO") == "rich"
 	if rich:
 		var cells: Array = x.grid.white_cells().filter(func(c): return not x.is_locked(c))
@@ -51,6 +63,9 @@ func _play(catalog: Dictionary, seed: String, relic: String) -> Array:
 			# leave a few pending digits (the hidden fill) in cells of other lines
 			var free: Array = x.grid.white_cells().filter(func(c): return not x.is_locked(c) and not x.entries.has(c))
 			for c in free.slice(0, 3):
+				x.entries[c] = x.grid.solution[c]
+		for c in hold_cells:
+			if not x.is_locked(c) and not x.entries.has(c):
 				x.entries[c] = x.grid.solution[c]
 		if OS.get_environment("KIND") in ["tool", "anomaly"] and not x.consumables.is_empty():
 			_smart_use(x, catalog)
@@ -126,6 +141,8 @@ func _smart_use(x, catalog: Dictionary) -> void:
 					cands.append(Vector2i(xx, yy))
 	var n: int = maxi(1, int(spec[1]))
 	var options := []
+	if not hold_cells.is_empty() and cands.has(hold_cells[0]):
+		options.append(hold_cells.slice(0, n))    # the held cells first
 	if spec[0] == "round" or cands.is_empty():
 		options = [[]]
 	else:

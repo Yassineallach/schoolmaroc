@@ -40,7 +40,7 @@
   "lift": 1.004
  },
  "gild": {
-  "dollars": 0.0,
+  "dollars": 1.5,
   "lift": 1.0
  },
  "halve": {
@@ -53,7 +53,7 @@
  },
  "iron": {
   "dollars": 0.0,
-  "lift": 1.0
+  "lift": 1.398
  },
  "lift": {
   "dollars": 0.0,
