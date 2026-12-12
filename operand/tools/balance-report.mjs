@@ -27,7 +27,7 @@ for (const f of ['relics_rich.json', 'relics_tuned.json']) Object.assign(one, lo
 // Each whole-run file carries its own baseline (_base, same seeds without the item); later files
 // (re-checks with more runs) replace earlier ones.
 const full = {};
-for (const f of ['relics_fullrun_a.json', 'relics_fullrun_b.json', 'relics_fullrun16.json', 'relics_fullrun16b.json', 'relics_fullrun16c.json', 'relics_fullrun16d.json']) {
+for (const f of ['relics_fullrun_a.json', 'relics_fullrun_b.json', 'relics_fullrun16.json', 'relics_fullrun16b.json', 'relics_fullrun16c.json', 'relics_fullrun16d.json', 'relics_fullrun16e.json']) {
   const d = load(f);
   for (const [id, r] of Object.entries(d)) if (id !== '_base' && d._base) full[id] = { ...r, base: d._base.ante };
 }

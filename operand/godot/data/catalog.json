@@ -589,7 +589,7 @@
   {
    "id": "scratchpad",
    "name": "Scratchpad",
-   "effect": "+1 Rewrite per round.",
+   "effect": "+1 Rewrite per round; each unused Rewrite pays $1 at the end of a Challenge.",
    "rarity": "common",
    "cost": 4
   },
@@ -680,7 +680,7 @@
   {
    "id": "zero_generator",
    "name": "Zero Generator",
-   "effect": "When a Challenge starts, one random cell becomes a Zero cell; earn $2 at the end of each Challenge.",
+   "effect": "When a Challenge starts, one random cell becomes a Zero cell; every line gains +3 Mult per Zero cell on the grid.",
    "rarity": "uncommon",
    "cost": 6
   },

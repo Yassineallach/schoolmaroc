@@ -1,0 +1,27 @@
+{
+ "_base": {
+  "ante": 6.69,
+  "runs": 16,
+  "wins": 2
+ },
+ "null_set": {
+  "ante": 6.63,
+  "runs": 16,
+  "wins": 3
+ },
+ "breadth": {
+  "ante": 6.38,
+  "runs": 16,
+  "wins": 5
+ },
+ "negative_balance": {
+  "ante": 5.25,
+  "runs": 16,
+  "wins": 0
+ },
+ "abstention": {
+  "ante": 5.88,
+  "runs": 16,
+  "wins": 2
+ }
+}

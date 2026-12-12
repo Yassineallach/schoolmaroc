@@ -747,7 +747,8 @@ func _run_ctx(entered: int, li := -1) -> Dictionary:
 		"step_skip": has_relic("step_skip"), "prob": prob_mult(), "last_pattern": str(stats.get("last_pattern", "")),
 		"target": int(grid.lines[li]["target"]) if grid and li >= 0 else 0,
 		"junctions": grid.lines[li]["cells"].size() - entered if grid and li >= 0 else 0,
-		"specials": grid.specials.size() if grid else 0, "sacrificed": boss_state.get("sacrificed", false),
+		"specials": grid.specials.size() if grid else 0,
+		"zero_cells": grid.specials.values().filter(func(sp): return sp.get("coating", "") == "zero").size() if grid else 0, "sacrificed": boss_state.get("sacrificed", false),
 		"double_digits": trial_rule("double_score_digits", []), "chips_cap": money if trial_rule("chips_cap_money", false) else -1,
 		"kept_upgrades": consumables.filter(func(c): return c["kind"] == "celestial").map(func(c): return celestial_key(c["id"])) if params.get("kept_upgrades_mult", false) else []}
 

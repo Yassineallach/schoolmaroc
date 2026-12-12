@@ -2384,11 +2384,13 @@ func test_relics_2(catalog: Dictionary) -> void:
 	is_true(dv.modifiers.size() == 2 and float(dv.modifiers[0].state["x"]) == 1.5, "relic divergence: ×0.5 and a random other Relic destroyed")
 	var ad = bs.call(["absorption", "unit", "factor"])
 	is_true(ad.modifiers.map(func(m): return m.id) == ["absorption", "factor"] and int(ad.modifiers[0].state["mult"]) == ad.sell_value(mod(catalog, "unit")), "relic absorption: destroys the Relic to its right for its sell value in Mult")
+	var sp_run = bs.call(["scratchpad"])
+	sp_run.rewrites_left = 2
+	eq(sp_run.modifiers[0].on_round_end({"run": sp_run}).get("dollars", 0), 2, "relic scratchpad: $1 per unused Rewrite at the end of a Challenge")
 	var bz = bs.call(["breadth"])
 	bz.rewrites_left = 3
 	eq(bz.modifiers[0].on_round_end({"run": bz}).get("dollars", 0), 3, "relic breadth: $1 per unused Rewrite at the end of a Challenge")
-	var zgen_b = bs.call(["zero_generator"])
-	eq(zgen_b.modifiers[0].on_round_end({"run": zgen_b}).get("dollars", 0), 2, "relic zero_generator: $2 at the end of a Challenge")
+	eq(mod(catalog, "zero_generator").on_line_scored({"run": {"zero_cells": 3}}).get("mult", 0), 9, "relic zero_generator: +3 Mult per Zero cell on the grid")
 	var full_relics := []
 	for k in 5:
 		full_relics.append({"inverse": false})

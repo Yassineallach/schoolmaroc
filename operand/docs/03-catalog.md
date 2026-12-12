@@ -78,7 +78,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 50 | Hallucination | 1 in 2 Tarot when opening a pack | **Conjecture** | 1 in 2 chance to create a Tool when a pack is opened. | common | Loaded Die | tested ✓src ⚖ |
 | 51 | Fortune Teller | +1 Mult per Tarot used this run | **Practitioner** | +1 Mult per Tool used this run. | common | Toolsmith, Toolkit Rules | tested ✓src ⚖ |
 | 52 | Juggler | +1 hand size | **Capacity** | +1 special cell in every grid. | common | any | tested ✓src ⚖ |
-| 53 | Drunkard | +1 discard | **Scratchpad** | +1 Rewrite per round. | common | Reserve | tested ✓src |
+| 53 | Drunkard | +1 discard | **Scratchpad** | +1 Rewrite per round; each unused Rewrite pays $1 at the end of a Challenge. | common | Reserve | tested ✓src |
 | 54 | Golden Joker | $4 at end of round | **Annuity** | Earn $4 at end of round. | common | Bootstrap, Capital | tested ✓src ⚖ |
 | 55 | Popcorn | +20 Mult, −4 per round | **Depreciation** | +15 Mult; −3 Mult each round. | common | early game | tested ✓src ⚖ |
 | 56 | Walkie Talkie | 10s and 4s give +10 Chips, +4 Mult | **Squares** | Each scored 4 or 9 gives +10 Chips and +4 Mult. | common | Halve tool | tested ✓src ⚖ |
@@ -91,7 +91,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 63 | Four Fingers | Flushes and Straights need 4 cards | **Tolerance** | Pure Forms allow one off-type operator; Sequences allow one cell out of run. | uncommon | Monotone, Order | tested ✓src ⚖ |
 | 64 | Mime | Retrigger held-in-hand abilities | **Echo** | Retrigger every pending-digit effect. | uncommon | Iron cells, Nine Pending | tested ✓src |
 | 65 | Ceremonial Dagger | Destroys Joker to the right on blind select, gains 2× its sell value as Mult | **Absorption** | When a Challenge starts, destroy the Relic to the right and gain Mult equal to its sell value. | uncommon | Population | tested ✓src ⚖ |
-| 66 | Marble Joker | Adds a Stone card to deck on blind select | **Zero Generator** | When a Challenge starts, one random cell becomes a Zero cell; earn $2 at the end of each Challenge. | uncommon | Zero Sum | tested ✓src |
+| 66 | Marble Joker | Adds a Stone card to deck on blind select | **Zero Generator** | When a Challenge starts, one random cell becomes a Zero cell; every line gains +3 Mult per Zero cell on the grid. | uncommon | Zero Sum | tested ✓src |
 | 67 | Loyalty Card | ×4 Mult every 6 hands | **Modulo Six** | ×4 Mult on every 6th line played. | uncommon | any | tested ✓src ⚖ |
 | 68 | Dusk | Retrigger all played cards in final hand | **Final Term** | Retrigger every cell on the last Play of the round. | uncommon | Last Term | tested ✓src ⚖ |
 | 69 | Fibonacci | A,2,3,5,8 give +8 Mult | **Fibonacci** | Each scored 1, 2, 3, 5 or 8 gives +5 Mult. | uncommon | Identity | tested ✓src ⚖ |
