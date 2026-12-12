@@ -1093,7 +1093,7 @@
   {
    "id": "absorb_coating",
    "name": "Absorb Coating",
-   "effect": "Gains ×0.1 Mult per Coated cell scored, then strips the coating.",
+   "effect": "Gains ×0.05 Mult per Coated cell scored, then strips the coating.",
    "rarity": "uncommon",
    "cost": 7
   },
@@ -1114,7 +1114,7 @@
   {
    "id": "nine_held",
    "name": "Nine Pending",
-   "effect": "Each pending 9 gives ×2 Mult.",
+   "effect": "Each pending 9 gives ×2.25 Mult.",
    "rarity": "rare",
    "cost": 8
   },
@@ -1226,7 +1226,7 @@
   {
    "id": "qualification",
    "name": "Qualification",
-   "effect": "×3 Mult if the grid has 4+ special cells.",
+   "effect": "×3 Mult if the grid has 6+ special cells.",
    "rarity": "rare",
    "cost": 7
   },

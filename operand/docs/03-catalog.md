@@ -150,10 +150,10 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 122 | Cartomancer | Create a Tarot on blind select | **Toolsmith** | Create a Tool when a Challenge starts. | uncommon | Practitioner | tested ✓src |
 | 123 | Astronomer | Planets and Celestial packs are free | **Stargazer** | Planets and Orbit packs in the shop are free. | uncommon | Astrolabe | tested ✓src |
 | 124 | Bootstraps | +2 Mult per $5 | **Bootstrap** | +2 Mult per $5 held. | uncommon | Annuity, Capital | tested ✓src |
-| 125 | Vampire | Gains ×0.1 per enhanced card played, removes enhancement | **Absorb Coating** | Gains ×0.1 Mult per Coated cell scored, then strips the coating. | uncommon | Coating tools | tested ✓src |
+| 125 | Vampire | Gains ×0.1 per enhanced card played, removes enhancement | **Absorb Coating** | Gains ×0.05 Mult per Coated cell scored, then strips the coating. | uncommon | Coating tools | tested ✓src |
 | 126 | DNA | If first hand is 1 card, add a copy to deck | **Replicator** | If the first line of the round needs exactly 1 written digit (the rest junctions), every later grid gets an Echo Mark cell. | rare | junction-heavy grids | tested ✓src |
 | 127 | Vagabond | Tarot if hand played with $4 or less | **Poverty Line** | Create a Tool when a line is played with $4 or less. | rare | Negative Balance | tested ✓src |
-| 128 | Baron | Held Kings ×1.5 Mult | **Nine Pending** | Each pending 9 gives ×2 Mult. | rare | Echo, Monad | tested ✓src |
+| 128 | Baron | Held Kings ×1.5 Mult | **Nine Pending** | Each pending 9 gives ×2.25 Mult. | rare | Echo, Monad | tested ✓src |
 | 129 | Obelisk | Gains ×0.2 per hand not of most-played type; resets | **Variance** | Gains ×0.2 per consecutive line that is not your most-played Pattern; resets otherwise. | rare | varied play | tested ✓src |
 | 130 | Baseball Card | Uncommon Jokers each ×1.5 | **Collection** | Each Uncommon Relic gives ×1.5 Mult. | rare | Uncommon-heavy builds | tested ✓src |
 | 131 | Ancient Joker | ×1.5 per card of a rotating suit | **Ancient Operator** | ×1.5 Mult per [operator] in the line; operator rotates each round. | rare | Smear | tested ✓src |
@@ -169,7 +169,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 141 | Stuntman | +250 Chips, −2 hand size | **Leverage** | +150 Chips, −2 Rewrites. | rare | Mult-heavy builds | tested ✓src |
 | 142 | Invisible Joker | After 2 rounds, sell to duplicate a random Joker | **Invariant** | After 2 rounds, sell to duplicate a random Relic. | rare | Legendaries | tested ✓src |
 | 143 | Brainstorm | Copies the leftmost Joker | **Recursion** | Copies the ability of the leftmost Relic. | rare | Composition | tested ✓src |
-| 144 | Driver's License | ×3 if 16+ enhanced cards in deck | **Qualification** | ×3 Mult if the grid has 4+ special cells. | rare | Coating tools | tested ✓src |
+| 144 | Driver's License | ×3 if 16+ enhanced cards in deck | **Qualification** | ×3 Mult if the grid has 6+ special cells. | rare | Coating tools | tested ✓src |
 | 145 | Burnt Joker | Upgrade the hand of the first discard each round | **Proof by Contradiction** | The first Rewrite each round levels up the Pattern of the digits written in that line. | rare | Scratchpad | tested ✓src |
 | 146 | Canio | Gains ×1 per face card destroyed | **Eratosthenes** | Gains ×1 Mult each time an item erases a prime digit. | legendary | Erase tool, Prime Spawn | tested ✓src |
 | 147 | Triboulet | Kings and Queens ×2 Mult | **Gauss** | Each scored 8 or 9 gives ×2 Mult. | legendary | Monad, Copy tool | tested ✓src |

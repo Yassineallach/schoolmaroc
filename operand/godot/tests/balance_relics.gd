@@ -9,7 +9,7 @@ extends SceneTree
 ## Every run holds a baseline loadout (Unit Vector, Identity), as a player would mid-run.
 ## KIND=tool|anomaly|cell measures those instead: the item is given at the start of the Challenge
 ## (a Tool or Anomaly in a slot, used by the bot; a special cell placed on two empty cells).
-const SEEDS := 4
+var SEEDS := 4          # env SEEDS overrides
 const ANTE := 3
 
 
@@ -69,6 +69,8 @@ func _play(catalog: Dictionary, seed: String, relic: String) -> Array:
 
 
 func _init() -> void:
+	if OS.get_environment("SEEDS") != "":
+		SEEDS = int(OS.get_environment("SEEDS"))
 	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/catalog.json"))
 	var Registry = load("res://content/registry.gd")
 	var only: String = OS.get_environment("RELICS")

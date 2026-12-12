@@ -24,8 +24,13 @@ const r2 = x => Math.round(x * 1000) / 1000;
 // without, inside [−1, +1.5] and not zero.
 const one = Object.assign({}, load('relics_challenge.json'));
 for (const f of ['relics_rich.json', 'relics_tuned.json']) Object.assign(one, load(f));
-const full = Object.assign({}, load('relics_fullrun_a.json'), load('relics_fullrun_b.json'));
-const fullBase = (load('relics_fullrun_a.json')._base || load('relics_fullrun_b.json')._base || {}).ante;
+// Each whole-run file carries its own baseline (_base, same seeds without the item); later files
+// (re-checks with more runs) replace earlier ones.
+const full = {};
+for (const f of ['relics_fullrun_a.json', 'relics_fullrun_b.json', 'relics_fullrun16.json']) {
+  const d = load(f);
+  for (const [id, r] of Object.entries(d)) if (id !== '_base' && d._base) full[id] = { ...r, base: d._base.ante };
+}
 const V = r => (r.lift - 1) + 0.09 * r.dollars;
 const byRarity = {};
 for (const m of cat.modifiers) {
@@ -39,7 +44,7 @@ const runDelta = (res, base, id, method) => {
   put(id, d >= -1 && d <= 1.5 ? 'balanced' : 'out', { ante_delta: d }, method);
 };
 for (const m of cat.modifiers) {
-  if (full[m.id] && fullBase !== undefined) { runDelta(full[m.id], fullBase, m.id, 'whole runs'); continue; }
+  if (full[m.id]) { runDelta(full[m.id], full[m.id].base, m.id, `whole runs (${full[m.id].runs})`); continue; }
   const r = one[m.id];
   if (!r) { put(m.id, 'unmeasured', null, 'not measured'); continue; }
   const e = V(r) / m.cost, md = med[m.rarity] ?? med.rare;
@@ -73,11 +78,16 @@ for (const c of cat.celestials) {
 }
 
 // ── Theorems and Lemmas: whole runs ────────────────────────────────────────────────────────
-for (const [file, list, prefix] of [['theorems.json', cat.theorems, 'theorem:'], ['lemmas.json', cat.lemmas, 'lemma:']]) {
-  const d = load(file);
+for (const [files, list, prefix] of [[['theorems.json', 'theorems16.json'], cat.theorems, 'theorem:'], [['lemmas.json'], cat.lemmas, 'lemma:']]) {
+  const res = {};
+  for (const f of files) {
+    const d = load(f);
+    for (const [id, r] of Object.entries(d)) if (id !== '_base' && d._base) res[id] = { ...r, base: d._base.ante };
+  }
   for (const t of list) {
-    if (!d[prefix + t.id] || !d._base) { put(t.id, 'unmeasured', null, 'not measured'); continue; }
-    runDelta(d[prefix + t.id], d._base.ante, t.id, 'whole runs');
+    const r = res[prefix + t.id];
+    if (!r) { put(t.id, 'unmeasured', null, 'not measured'); continue; }
+    runDelta(r, r.base, t.id, `whole runs (${r.runs})`);
   }
 }
 

@@ -1869,7 +1869,7 @@ func test_relics_1(catalog: Dictionary) -> void:
 		["polynomial", "x", func(c, r): return 3.0 if c["ops"].reduce(func(acc, o): return acc if acc.has(o) else acc + [o], []).size() >= 3 else 1.0],
 		["mixed_pair", "x", func(c, r): return 2.0 if c["ops"].has("/") and c["ops"].any(func(o): return o != "/") else 1.0],
 		["chalkboard", "x", func(c, r): return 3.0 if not c["held"].is_empty() and c["held"].all(func(h): return int(h["value"]) % 2 == 0) else 1.0],
-		["nine_held", "x", func(c, r): return pow(2.0, c["held"].filter(func(h): return int(h["value"]) == 9).size())],
+		["nine_held", "x", func(c, r): return pow(2.25, c["held"].filter(func(h): return int(h["value"]) == 9).size())],
 	]
 	for spec in specs:
 		var m = mod(catalog, spec[0])
@@ -2103,7 +2103,7 @@ func test_relics_1(catalog: Dictionary) -> void:
 func test_relics_2(catalog: Dictionary) -> void:
 	var sc = Scoring.new(catalog)
 	var R = load("res://core/rng.gd")
-	var run := {"rewrites_left": 2, "plays_left": 3, "money": 10, "mod_slots": 5, "played": {}, "target": 6, "junctions": 2, "specials": 4, "last_pattern": "parity", "planets_used": 3}
+	var run := {"rewrites_left": 2, "plays_left": 3, "money": 10, "mod_slots": 5, "played": {}, "target": 6, "junctions": 2, "specials": 6, "last_pattern": "parity", "planets_used": 3}
 	var d := func(ln: Dictionary, ids: Array, r := run) -> Array:
 		var mods: Array = ids.map(func(id): return mod(catalog, id))
 		var a: Dictionary = sc.score_line(ln, {}, mods, null, null, r)
@@ -2131,7 +2131,7 @@ func test_relics_2(catalog: Dictionary) -> void:
 	eq(d.call({"tiles": [1, 3, 5], "ops": ["+", "+"]}, ["arithmetician"])[1], 15 if sc.make_ctx({"tiles": [1, 3, 5], "ops": ["+", "+"]})["pattern"] == "progression" else 0, "relic arithmetician: +15 Mult for a Step")
 	eq(d.call({"tiles": [1, 2, 4], "ops": ["*", "+"]}, ["geometer"])[1], 2.5, "relic geometer: ×2.5 for a Ratio")
 	eq(d.call({"tiles": [2, 6], "ops": ["+"]}, ["parity_bit"])[1], 12 if sc.make_ctx({"tiles": [2, 6], "ops": ["+"]})["pattern"] == "parity" else 0, "relic parity_bit: +12 Mult for Evens or Odds")
-	eq(d.call(sum3, ["qualification"])[1], 3.0, "relic qualification: ×3 with 4+ special cells")
+	eq(d.call(sum3, ["qualification"])[1], 3.0, "relic qualification: ×3 with 6+ special cells")
 	eq(d.call(sum3, ["paradox"])[1], 3.0, "relic paradox: ×3 Mult")
 	eq(d.call(sum3, ["astrolabe"])[1], 1.3, "relic astrolabe: ×0.1 per Planet used (3)")
 	for id in ["calculator", "multiplier", "repeater", "purist", "mathematician", "prime_hunter", "cross_product", "exact_change", "large_target", "small_target", "factorial", "palindromist", "arithmetician", "geometer", "parity_bit", "qualification", "paradox", "astrolabe"]:

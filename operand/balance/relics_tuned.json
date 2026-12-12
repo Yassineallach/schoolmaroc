@@ -1,7 +1,7 @@
 {
  "cross_product": {
-  "dollars": 0.0,
-  "lift": 1.26
+  "dollars": 0.08,
+  "lift": 1.288
  },
  "exact_change": {
   "dollars": 2.0,
@@ -37,6 +37,6 @@
  },
  "nine_held": {
   "dollars": 0.0,
-  "lift": 1.272
+  "lift": 1.349
  }
 }

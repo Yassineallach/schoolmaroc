@@ -1,0 +1,182 @@
+{
+ "_base": {
+  "ante": 5.83,
+  "runs": 6,
+  "wins": 1
+ },
+ "absorb_coating": {
+  "ante": 7.83,
+  "runs": 6,
+  "wins": 3
+ },
+ "breadth": {
+  "ante": 4.0,
+  "runs": 6,
+  "wins": 0
+ },
+ "cantor": {
+  "ante": 6.33,
+  "runs": 6,
+  "wins": 1
+ },
+ "collection": {
+  "ante": 6.67,
+  "runs": 6,
+  "wins": 2
+ },
+ "completionist": {
+  "ante": 5.83,
+  "runs": 6,
+  "wins": 1
+ },
+ "composite_streak": {
+  "ante": 5.0,
+  "runs": 6,
+  "wins": 0
+ },
+ "composition": {
+  "ante": 6.67,
+  "runs": 6,
+  "wins": 1
+ },
+ "contradiction": {
+  "ante": 5.83,
+  "runs": 6,
+  "wins": 1
+ },
+ "diminishing_returns": {
+  "ante": 7.17,
+  "runs": 6,
+  "wins": 1
+ },
+ "echo": {
+  "ante": 4.83,
+  "runs": 6,
+  "wins": 0
+ },
+ "eratosthenes": {
+  "ante": 6.5,
+  "runs": 6,
+  "wins": 1
+ },
+ "euler": {
+  "ante": 6.17,
+  "runs": 6,
+  "wins": 0
+ },
+ "fizz": {
+  "ante": 5.83,
+  "runs": 6,
+  "wins": 0
+ },
+ "floor_function": {
+  "ante": 5.5,
+  "runs": 6,
+  "wins": 0
+ },
+ "hilbert": {
+  "ante": 6.83,
+  "runs": 6,
+  "wins": 1
+ },
+ "invariant": {
+  "ante": 5.83,
+  "runs": 6,
+  "wins": 1
+ },
+ "liquidity": {
+  "ante": 5.83,
+  "runs": 6,
+  "wins": 1
+ },
+ "monotonic": {
+  "ante": 5.67,
+  "runs": 6,
+  "wins": 1
+ },
+ "null_set": {
+  "ante": 4.5,
+  "runs": 6,
+  "wins": 0
+ },
+ "perfect_square": {
+  "ante": 4.83,
+  "runs": 6,
+  "wins": 0
+ },
+ "poverty_line": {
+  "ante": 6.5,
+  "runs": 6,
+  "wins": 2
+ },
+ "proof_certificate": {
+  "ante": 5.17,
+  "runs": 6,
+  "wins": 0
+ },
+ "qualification": {
+  "ante": 8.33,
+  "runs": 6,
+  "wins": 3
+ },
+ "recurrence": {
+  "ante": 6.67,
+  "runs": 6,
+  "wins": 2
+ },
+ "recursion": {
+  "ante": 5.83,
+  "runs": 6,
+  "wins": 1
+ },
+ "replicator": {
+  "ante": 5.5,
+  "runs": 6,
+  "wins": 0
+ },
+ "seventh": {
+  "ante": 5.83,
+  "runs": 6,
+  "wins": 1
+ },
+ "smallest_prime": {
+  "ante": 6.67,
+  "runs": 6,
+  "wins": 2
+ },
+ "smear": {
+  "ante": 5.33,
+  "runs": 6,
+  "wins": 0
+ },
+ "stargazer": {
+  "ante": 5.5,
+  "runs": 6,
+  "wins": 1
+ },
+ "step_skip": {
+  "ante": 5.67,
+  "runs": 6,
+  "wins": 1
+ },
+ "survey": {
+  "ante": 5.33,
+  "runs": 6,
+  "wins": 1
+ },
+ "tolerance_mod": {
+  "ante": 5.33,
+  "runs": 6,
+  "wins": 0
+ },
+ "toolsmith": {
+  "ante": 5.67,
+  "runs": 6,
+  "wins": 1
+ },
+ "zero_generator": {
+  "ante": 4.5,
+  "runs": 6,
+  "wins": 0
+ }
+}

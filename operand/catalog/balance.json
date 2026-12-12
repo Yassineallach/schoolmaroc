@@ -357,23 +357,18 @@
   "method": "one Challenge"
  },
  "recurrence": {
-  "verdict": "out",
+  "verdict": "balanced",
   "metric": {
-   "value": 0.107,
-   "per_dollar": 0.021,
-   "band": [
-    0.031,
-    0.282
-   ]
+   "ante_delta": 0.84
   },
-  "method": "one Challenge"
+  "method": "whole runs (6)"
  },
  "composite_streak": {
-  "verdict": "unmeasured",
+  "verdict": "balanced",
   "metric": {
-   "value": 0.003
+   "ante_delta": -0.83
   },
-  "method": "one Challenge: no measurable effect"
+  "method": "whole runs (6)"
  },
  "accrual": {
   "verdict": "unmeasured",
@@ -383,11 +378,11 @@
   "method": "one Challenge: no measurable effect"
  },
  "monotonic": {
-  "verdict": "unmeasured",
+  "verdict": "balanced",
   "metric": {
-   "value": 0.005
+   "ante_delta": -0.16
   },
-  "method": "one Challenge: no measurable effect"
+  "method": "whole runs (6)"
  },
  "decay": {
   "verdict": "balanced",
@@ -478,11 +473,11 @@
   "method": "one Challenge: no measurable effect"
  },
  "perfect_square": {
-  "verdict": "unmeasured",
+  "verdict": "balanced",
   "metric": {
-   "value": 0.011
+   "ante_delta": -1
   },
-  "method": "one Challenge: no measurable effect"
+  "method": "whole runs (6)"
  },
  "population": {
   "verdict": "balanced",
@@ -654,38 +649,23 @@
  "null_set": {
   "verdict": "out",
   "metric": {
-   "value": 2,
-   "per_dollar": 0.25,
-   "band": [
-    0.012,
-    0.11
-   ]
+   "ante_delta": -1.33
   },
-  "method": "one Challenge"
+  "method": "whole runs (6)"
  },
  "tolerance_mod": {
   "verdict": "balanced",
   "metric": {
-   "value": 0.152,
-   "per_dollar": 0.022,
-   "band": [
-    0.012,
-    0.11
-   ]
+   "ante_delta": -0.5
   },
-  "method": "one Challenge"
+  "method": "whole runs (6)"
  },
  "echo": {
-  "verdict": "out",
+  "verdict": "balanced",
   "metric": {
-   "value": 0.037,
-   "per_dollar": 0.007,
-   "band": [
-    0.012,
-    0.11
-   ]
+   "ante_delta": -1
   },
-  "method": "one Challenge"
+  "method": "whole runs (6)"
  },
  "absorption": {
   "verdict": "unmeasured",
@@ -695,11 +675,11 @@
   "method": "one Challenge: no measurable effect"
  },
  "zero_generator": {
-  "verdict": "unmeasured",
+  "verdict": "out",
   "metric": {
-   "value": 0.003
+   "ante_delta": -1.33
   },
-  "method": "one Challenge: no measurable effect"
+  "method": "whole runs (6)"
  },
  "modulo_six": {
   "verdict": "unmeasured",
@@ -714,8 +694,8 @@
    "value": 0.166,
    "per_dollar": 0.033,
    "band": [
-    0.012,
-    0.11
+    0.013,
+    0.114
    ]
   },
   "method": "one Challenge"
@@ -726,8 +706,8 @@
    "value": 0.738,
    "per_dollar": 0.092,
    "band": [
-    0.012,
-    0.11
+    0.013,
+    0.114
    ]
   },
   "method": "one Challenge"
@@ -738,8 +718,8 @@
    "value": 0.2,
    "per_dollar": 0.029,
    "band": [
-    0.012,
-    0.11
+    0.013,
+    0.114
    ]
   },
   "method": "one Challenge"
@@ -750,8 +730,8 @@
    "value": 0.592,
    "per_dollar": 0.099,
    "band": [
-    0.012,
-    0.11
+    0.013,
+    0.114
    ]
   },
   "method": "one Challenge"
@@ -769,8 +749,8 @@
    "value": 0.142,
    "per_dollar": 0.028,
    "band": [
-    0.012,
-    0.11
+    0.013,
+    0.114
    ]
   },
   "method": "one Challenge"
@@ -781,8 +761,8 @@
    "value": 0.412,
    "per_dollar": 0.069,
    "band": [
-    0.012,
-    0.11
+    0.013,
+    0.114
    ]
   },
   "method": "one Challenge"
@@ -793,8 +773,8 @@
    "value": 0.259,
    "per_dollar": 0.043,
    "band": [
-    0.012,
-    0.11
+    0.013,
+    0.114
    ]
   },
   "method": "one Challenge"
@@ -819,8 +799,8 @@
    "value": 0.333,
    "per_dollar": 0.067,
    "band": [
-    0.012,
-    0.11
+    0.013,
+    0.114
    ]
   },
   "method": "one Challenge"
@@ -831,8 +811,8 @@
    "value": 0.51,
    "per_dollar": 0.085,
    "band": [
-    0.012,
-    0.11
+    0.013,
+    0.114
    ]
   },
   "method": "one Challenge"
@@ -843,8 +823,8 @@
    "value": 0.118,
    "per_dollar": 0.017,
    "band": [
-    0.012,
-    0.11
+    0.013,
+    0.114
    ]
   },
   "method": "one Challenge"
@@ -857,16 +837,11 @@
   "method": "one Challenge: no measurable effect"
  },
  "step_skip": {
-  "verdict": "out",
+  "verdict": "balanced",
   "metric": {
-   "value": -0.027,
-   "per_dollar": -0.004,
-   "band": [
-    0.012,
-    0.11
-   ]
+   "ante_delta": -0.16
   },
-  "method": "one Challenge"
+  "method": "whole runs (6)"
  },
  "replication": {
   "verdict": "unmeasured",
@@ -881,8 +856,8 @@
    "value": 0.18,
    "per_dollar": 0.026,
    "band": [
-    0.012,
-    0.11
+    0.013,
+    0.114
    ]
   },
   "method": "one Challenge"
@@ -893,8 +868,8 @@
    "value": 0.09,
    "per_dollar": 0.015,
    "band": [
-    0.012,
-    0.11
+    0.013,
+    0.114
    ]
   },
   "method": "one Challenge"
@@ -940,8 +915,8 @@
    "value": 0.18,
    "per_dollar": 0.036,
    "band": [
-    0.012,
-    0.11
+    0.013,
+    0.114
    ]
   },
   "method": "one Challenge"
@@ -952,8 +927,8 @@
    "value": 0.193,
    "per_dollar": 0.032,
    "band": [
-    0.012,
-    0.11
+    0.013,
+    0.114
    ]
   },
   "method": "one Challenge"
@@ -966,9 +941,11 @@
   "method": "one Challenge: no measurable effect"
  },
  "capital": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante_delta": 0.34
+  },
+  "method": "whole runs vs the standard Bag"
  },
  "doubling": {
   "verdict": "unmeasured",
@@ -997,35 +974,25 @@
    "value": 0.113,
    "per_dollar": 0.019,
    "band": [
-    0.012,
-    0.11
+    0.013,
+    0.114
    ]
   },
   "method": "one Challenge"
  },
  "diminishing_returns": {
-  "verdict": "out",
+  "verdict": "balanced",
   "metric": {
-   "value": 0.75,
-   "per_dollar": 0.125,
-   "band": [
-    0.012,
-    0.11
-   ]
+   "ante_delta": 1.34
   },
-  "method": "one Challenge"
+  "method": "whole runs (6)"
  },
  "fizz": {
-  "verdict": "out",
+  "verdict": "unmeasured",
   "metric": {
-   "value": 0.808,
-   "per_dollar": 0.135,
-   "band": [
-    0.012,
-    0.11
-   ]
+   "ante_delta": 0
   },
-  "method": "one Challenge"
+  "method": "whole runs (6): no measurable effect for the bot"
  },
  "residue_class": {
   "verdict": "unmeasured",
@@ -1047,8 +1014,8 @@
    "value": 0.443,
    "per_dollar": 0.074,
    "band": [
-    0.012,
-    0.11
+    0.013,
+    0.114
    ]
   },
   "method": "one Challenge"
@@ -1059,8 +1026,8 @@
    "value": 0.172,
    "per_dollar": 0.029,
    "band": [
-    0.012,
-    0.11
+    0.013,
+    0.114
    ]
   },
   "method": "one Challenge"
@@ -1068,28 +1035,23 @@
  "breadth": {
   "verdict": "out",
   "metric": {
-   "value": -0.222,
-   "per_dollar": -0.037,
-   "band": [
-    0.012,
-    0.11
-   ]
+   "ante_delta": -1.83
   },
-  "method": "one Challenge"
+  "method": "whole runs (6)"
  },
  "proof_certificate": {
-  "verdict": "unmeasured",
+  "verdict": "balanced",
   "metric": {
-   "value": 0.002
+   "ante_delta": -0.66
   },
-  "method": "one Challenge: no measurable effect"
+  "method": "whole runs (6)"
  },
  "smear": {
-  "verdict": "unmeasured",
+  "verdict": "balanced",
   "metric": {
-   "value": 0.016
+   "ante_delta": -0.5
   },
-  "method": "one Challenge: no measurable effect"
+  "method": "whole runs (6)"
  },
  "retrospect": {
   "verdict": "unmeasured",
@@ -1104,8 +1066,8 @@
    "value": 0.27,
    "per_dollar": 0.039,
    "band": [
-    0.012,
-    0.11
+    0.013,
+    0.114
    ]
   },
   "method": "one Challenge"
@@ -1116,8 +1078,8 @@
    "value": 0.274,
    "per_dollar": 0.039,
    "band": [
-    0.012,
-    0.11
+    0.013,
+    0.114
    ]
   },
   "method": "one Challenge"
@@ -1128,8 +1090,8 @@
    "value": 0.572,
    "per_dollar": 0.082,
    "band": [
-    0.012,
-    0.11
+    0.013,
+    0.114
    ]
   },
   "method": "one Challenge"
@@ -1140,8 +1102,8 @@
    "value": 0.403,
    "per_dollar": 0.058,
    "band": [
-    0.012,
-    0.11
+    0.013,
+    0.114
    ]
   },
   "method": "one Challenge"
@@ -1152,8 +1114,8 @@
    "value": 0.111,
    "per_dollar": 0.019,
    "band": [
-    0.012,
-    0.11
+    0.013,
+    0.114
    ]
   },
   "method": "one Challenge"
@@ -1171,8 +1133,8 @@
    "value": 0.265,
    "per_dollar": 0.044,
    "band": [
-    0.012,
-    0.11
+    0.013,
+    0.114
    ]
   },
   "method": "one Challenge"
@@ -1197,8 +1159,8 @@
    "value": 0.228,
    "per_dollar": 0.038,
    "band": [
-    0.012,
-    0.11
+    0.013,
+    0.114
    ]
   },
   "method": "one Challenge"
@@ -1209,8 +1171,8 @@
    "value": 0.453,
    "per_dollar": 0.076,
    "band": [
-    0.012,
-    0.11
+    0.013,
+    0.114
    ]
   },
   "method": "one Challenge"
@@ -1223,25 +1185,25 @@
   "method": "one Challenge: no measurable effect"
  },
  "survey": {
-  "verdict": "unmeasured",
+  "verdict": "balanced",
   "metric": {
-   "value": 0
+   "ante_delta": -0.5
   },
-  "method": "one Challenge: no measurable effect"
+  "method": "whole runs (6)"
  },
  "toolsmith": {
-  "verdict": "unmeasured",
+  "verdict": "balanced",
   "metric": {
-   "value": 0
+   "ante_delta": -0.16
   },
-  "method": "one Challenge: no measurable effect"
+  "method": "whole runs (6)"
  },
  "stargazer": {
-  "verdict": "unmeasured",
+  "verdict": "balanced",
   "metric": {
-   "value": 0
+   "ante_delta": -0.33
   },
-  "method": "one Challenge: no measurable effect"
+  "method": "whole runs (6)"
  },
  "bootstrap": {
   "verdict": "balanced",
@@ -1249,32 +1211,32 @@
    "value": 0.257,
    "per_dollar": 0.037,
    "band": [
-    0.012,
-    0.11
+    0.013,
+    0.114
    ]
   },
   "method": "one Challenge"
  },
  "absorb_coating": {
-  "verdict": "unmeasured",
+  "verdict": "out",
   "metric": {
-   "value": 0.013
+   "ante_delta": 2
   },
-  "method": "one Challenge: no measurable effect"
+  "method": "whole runs (6)"
  },
  "replicator": {
-  "verdict": "unmeasured",
+  "verdict": "balanced",
   "metric": {
-   "value": 0
+   "ante_delta": -0.33
   },
-  "method": "one Challenge: no measurable effect"
+  "method": "whole runs (6)"
  },
  "poverty_line": {
-  "verdict": "unmeasured",
+  "verdict": "balanced",
   "metric": {
-   "value": 0
+   "ante_delta": 0.67
   },
-  "method": "one Challenge: no measurable effect"
+  "method": "whole runs (6)"
  },
  "nine_held": {
   "verdict": "out",
@@ -1301,11 +1263,11 @@
   "method": "one Challenge"
  },
  "collection": {
-  "verdict": "unmeasured",
+  "verdict": "balanced",
   "metric": {
-   "value": 0
+   "ante_delta": 0.84
   },
-  "method": "one Challenge: no measurable effect"
+  "method": "whole runs (6)"
  },
  "ancient_operator": {
   "verdict": "balanced",
@@ -1322,35 +1284,30 @@
  "liquidity": {
   "verdict": "unmeasured",
   "metric": {
-   "value": 0
+   "ante_delta": 0
   },
-  "method": "one Challenge: no measurable effect"
+  "method": "whole runs (6): no measurable effect for the bot"
  },
  "composition": {
-  "verdict": "unmeasured",
+  "verdict": "balanced",
   "metric": {
-   "value": 0
+   "ante_delta": 0.84
   },
-  "method": "one Challenge: no measurable effect"
+  "method": "whole runs (6)"
  },
  "smallest_prime": {
-  "verdict": "out",
+  "verdict": "balanced",
   "metric": {
-   "value": 0.109,
-   "per_dollar": 0.014,
-   "band": [
-    0.035,
-    0.311
-   ]
+   "ante_delta": 0.84
   },
-  "method": "one Challenge"
+  "method": "whole runs (6)"
  },
  "seventh": {
   "verdict": "unmeasured",
   "metric": {
-   "value": 0
+   "ante_delta": 0
   },
-  "method": "one Challenge: no measurable effect"
+  "method": "whole runs (6): no measurable effect for the bot"
  },
  "duality": {
   "verdict": "balanced",
@@ -1427,47 +1384,37 @@
  "invariant": {
   "verdict": "unmeasured",
   "metric": {
-   "value": 0
+   "ante_delta": 0
   },
-  "method": "one Challenge: no measurable effect"
+  "method": "whole runs (6): no measurable effect for the bot"
  },
  "recursion": {
-  "verdict": "out",
+  "verdict": "unmeasured",
   "metric": {
-   "value": 0.212,
-   "per_dollar": 0.021,
-   "band": [
-    0.035,
-    0.311
-   ]
+   "ante_delta": 0
   },
-  "method": "one Challenge"
+  "method": "whole runs (6): no measurable effect for the bot"
  },
  "qualification": {
-  "verdict": "balanced",
+  "verdict": "out",
   "metric": {
-   "value": 2,
-   "per_dollar": 0.286,
-   "band": [
-    0.035,
-    0.311
-   ]
+   "ante_delta": 2.5
   },
-  "method": "one Challenge"
+  "method": "whole runs (6)"
  },
  "contradiction": {
   "verdict": "unmeasured",
   "metric": {
-   "value": 0
+   "ante_delta": 0
   },
-  "method": "one Challenge: no measurable effect"
+  "method": "whole runs (6): no measurable effect for the bot"
  },
  "eratosthenes": {
-  "verdict": "unmeasured",
+  "verdict": "balanced",
   "metric": {
-   "value": 0
+   "ante_delta": 0.67
   },
-  "method": "one Challenge: no measurable effect"
+  "method": "whole runs (6)"
  },
  "gauss": {
   "verdict": "balanced",
@@ -1482,25 +1429,25 @@
   "method": "one Challenge"
  },
  "euler": {
-  "verdict": "unmeasured",
+  "verdict": "balanced",
   "metric": {
-   "value": 0
+   "ante_delta": 0.34
   },
-  "method": "one Challenge: no measurable effect"
+  "method": "whole runs (6)"
  },
  "hilbert": {
-  "verdict": "unmeasured",
+  "verdict": "balanced",
   "metric": {
-   "value": 0
+   "ante_delta": 1
   },
-  "method": "one Challenge: no measurable effect"
+  "method": "whole runs (6)"
  },
  "cantor": {
-  "verdict": "unmeasured",
+  "verdict": "balanced",
   "metric": {
-   "value": 0
+   "ante_delta": 0.5
   },
-  "method": "one Challenge: no measurable effect"
+  "method": "whole runs (6)"
  },
  "calculator": {
   "verdict": "balanced",
@@ -1520,8 +1467,8 @@
    "value": 0.362,
    "per_dollar": 0.06,
    "band": [
-    0.012,
-    0.11
+    0.013,
+    0.114
    ]
   },
   "method": "one Challenge"
@@ -1539,9 +1486,11 @@
   "method": "one Challenge"
  },
  "purist": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante_delta": 0.84
+  },
+  "method": "whole runs vs the standard Bag"
  },
  "mathematician": {
   "verdict": "balanced",
@@ -1561,8 +1510,8 @@
    "value": 0.101,
    "per_dollar": 0.017,
    "band": [
-    0.012,
-    0.11
+    0.013,
+    0.114
    ]
   },
   "method": "one Challenge"
@@ -1609,8 +1558,8 @@
    "value": 0.355,
    "per_dollar": 0.059,
    "band": [
-    0.012,
-    0.11
+    0.013,
+    0.114
    ]
   },
   "method": "one Challenge"
@@ -1669,8 +1618,8 @@
    "value": 0.166,
    "per_dollar": 0.028,
    "band": [
-    0.012,
-    0.11
+    0.013,
+    0.114
    ]
   },
   "method": "one Challenge"
@@ -1678,16 +1627,16 @@
  "completionist": {
   "verdict": "unmeasured",
   "metric": {
-   "value": 0
+   "ante_delta": 0
   },
-  "method": "one Challenge: no measurable effect"
+  "method": "whole runs (6): no measurable effect for the bot"
  },
  "floor_function": {
-  "verdict": "unmeasured",
+  "verdict": "balanced",
   "metric": {
-   "value": 0
+   "ante_delta": -0.33
   },
-  "method": "one Challenge: no measurable effect"
+  "method": "whole runs (6)"
  },
  "paradox": {
   "verdict": "balanced",
@@ -1910,420 +1859,420 @@
   "metric": {
    "ante_delta": -0.16
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "pigeonhole_2": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": -0.16
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "discount": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": 0.34
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "halving": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": 1
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "refinement": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": -0.16
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "fine_structure": {
   "verdict": "unmeasured",
   "metric": {
    "ante_delta": 0
   },
-  "method": "whole runs: no measurable effect for the bot"
+  "method": "whole runs (6): no measurable effect for the bot"
  },
  "recursion_base": {
   "verdict": "unmeasured",
   "metric": {
    "ante_delta": 0
   },
-  "method": "whole runs: no measurable effect for the bot"
+  "method": "whole runs (6): no measurable effect for the bot"
  },
  "recursive_step": {
   "verdict": "unmeasured",
   "metric": {
    "ante_delta": 0
   },
-  "method": "whole runs: no measurable effect for the bot"
+  "method": "whole runs (6): no measurable effect for the bot"
  },
  "extra_memory": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": 0.17
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "anomaly_detector": {
   "verdict": "unmeasured",
   "metric": {
    "ante_delta": 0
   },
-  "method": "whole runs: no measurable effect for the bot"
+  "method": "whole runs (6): no measurable effect for the bot"
  },
  "parallax": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": 1
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "celestial_mechanics": {
   "verdict": "unmeasured",
   "metric": {
    "ante_delta": 0
   },
-  "method": "whole runs: no measurable effect for the bot"
+  "method": "whole runs (6): no measurable effect for the bot"
  },
  "induction_step": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": 0.5
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "strong_induction": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": 0.5
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "scrap_paper": {
   "verdict": "unmeasured",
   "metric": {
    "ante_delta": 0
   },
-  "method": "whole runs: no measurable effect for the bot"
+  "method": "whole runs (6): no measurable effect for the bot"
  },
  "recycling": {
   "verdict": "unmeasured",
   "metric": {
    "ante_delta": 0
   },
-  "method": "whole runs: no measurable effect for the bot"
+  "method": "whole runs (6): no measurable effect for the bot"
  },
  "tool_supply": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": -0.33
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "tool_monopoly": {
   "verdict": "out",
   "metric": {
    "ante_delta": -1.83
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "star_catalog": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": -0.16
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "sky_survey": {
   "verdict": "out",
   "metric": {
    "ante_delta": -1.16
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "interest_bound": {
   "verdict": "unmeasured",
   "metric": {
    "ante_delta": 0
   },
-  "method": "whole runs: no measurable effect for the bot"
+  "method": "whole runs (6): no measurable effect for the bot"
  },
  "unbounded_growth": {
   "verdict": "unmeasured",
   "metric": {
    "ante_delta": 0
   },
-  "method": "whole runs: no measurable effect for the bot"
+  "method": "whole runs (6): no measurable effect for the bot"
  },
  "empty_set": {
   "verdict": "unmeasured",
   "metric": {
    "ante_delta": 0
   },
-  "method": "whole runs: no measurable effect for the bot"
+  "method": "whole runs (6): no measurable effect for the bot"
  },
  "power_set": {
   "verdict": "out",
   "metric": {
    "ante_delta": 1.67
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "tile_market": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": -0.66
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "coated_market": {
   "verdict": "unmeasured",
   "metric": {
    "ante_delta": 0
   },
-  "method": "whole runs: no measurable effect for the bot"
+  "method": "whole runs (6): no measurable effect for the bot"
  },
  "regression": {
   "verdict": "out",
   "metric": {
    "ante_delta": -1.16
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "deep_regression": {
   "verdict": "unmeasured",
   "metric": {
    "ante_delta": 0
   },
-  "method": "whole runs: no measurable effect for the bot"
+  "method": "whole runs (6): no measurable effect for the bot"
  },
  "counterproof": {
   "verdict": "unmeasured",
   "metric": {
    "ante_delta": 0
   },
-  "method": "whole runs: no measurable effect for the bot"
+  "method": "whole runs (6): no measurable effect for the bot"
  },
  "reformulation": {
   "verdict": "unmeasured",
   "metric": {
    "ante_delta": 0
   },
-  "method": "whole runs: no measurable effect for the bot"
+  "method": "whole runs (6): no measurable effect for the bot"
  },
  "working_memory": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": 0.34
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "extended_memory": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": 0.34
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "brackets": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": 0.5
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "nested_brackets": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": 0.5
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "estimation": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": 0.34
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "error_bound": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": 0.84
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "uncommon_l": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": 0.17
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "rare_l": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": 0.84
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "inverse_l": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": 0.5
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "etched_l": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": 0.5
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "prismatic_l": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": 0.34
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "fractal_l": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": 0.67
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "investment_l": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": 0.5
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "theorem_l": {
   "verdict": "unmeasured",
   "metric": {
    "ante_delta": 0
   },
-  "method": "whole runs: no measurable effect for the bot"
+  "method": "whole runs (6): no measurable effect for the bot"
  },
  "boss_l": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": -0.16
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "tile_l": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": -0.83
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "toolkit_l": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": 0.5
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "orbit_l": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": 0.34
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "modifier_l": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": -0.16
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "handy_l": {
   "verdict": "unmeasured",
   "metric": {
    "ante_delta": 0
   },
-  "method": "whole runs: no measurable effect for the bot"
+  "method": "whole runs (6): no measurable effect for the bot"
  },
  "garbage_l": {
   "verdict": "unmeasured",
   "metric": {
    "ante_delta": 0
   },
-  "method": "whole runs: no measurable effect for the bot"
+  "method": "whole runs (6): no measurable effect for the bot"
  },
  "anomaly_l": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": -0.5
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "coupon_l": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": 1.34
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "double_l": {
   "verdict": "unmeasured",
   "metric": {
    "ante_delta": 0
   },
-  "method": "whole runs: no measurable effect for the bot"
+  "method": "whole runs (6): no measurable effect for the bot"
  },
  "juggle_l": {
   "verdict": "unmeasured",
   "metric": {
    "ante_delta": 0
   },
-  "method": "whole runs: no measurable effect for the bot"
+  "method": "whole runs (6): no measurable effect for the bot"
  },
  "d6_l": {
   "verdict": "unmeasured",
   "metric": {
    "ante_delta": 0
   },
-  "method": "whole runs: no measurable effect for the bot"
+  "method": "whole runs (6): no measurable effect for the bot"
  },
  "topup_l": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": -0.16
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "speed_l": {
   "verdict": "unmeasured",
   "metric": {
    "ante_delta": 0
   },
-  "method": "whole runs: no measurable effect for the bot"
+  "method": "whole runs (6): no measurable effect for the bot"
  },
  "orbital_l": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": 0.34
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "economy_l": {
   "verdict": "balanced",
   "metric": {
    "ante_delta": -0.83
   },
-  "method": "whole runs"
+  "method": "whole runs (6)"
  },
  "recall": {
   "verdict": "unmeasured",
@@ -2651,94 +2600,130 @@
   "method": "sticker: judged with Rigor, not measured alone"
  },
  "draft": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante_delta": 0
+  },
+  "method": "whole runs vs the standard Bag"
  },
  "proof": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante_delta": 0.5
+  },
+  "method": "whole runs vs the standard Bag"
  },
  "efficiency": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante_delta": 0.17
+  },
+  "method": "whole runs vs the standard Bag"
  },
  "abstract": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante_delta": -0.66
+  },
+  "method": "whole runs vs the standard Bag"
  },
  "toolkit": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante_delta": 1.17
+  },
+  "method": "whole runs vs the standard Bag"
  },
  "orbital": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante_delta": 0.84
+  },
+  "method": "whole runs vs the standard Bag"
  },
  "anomalous": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante_delta": -0.5
+  },
+  "method": "whole runs vs the standard Bag"
  },
  "composite": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante_delta": -1.16
+  },
+  "method": "whole runs vs the standard Bag"
  },
  "binary": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante_delta": -1.5
+  },
+  "method": "whole runs vs the standard Bag"
  },
  "merchant": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante_delta": 0.67
+  },
+  "method": "whole runs vs the standard Bag"
  },
  "wide": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante_delta": 0.17
+  },
+  "method": "whole runs vs the standard Bag"
  },
  "stereo": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante_delta": 0
+  },
+  "method": "whole runs vs the standard Bag"
  },
  "equilibrium": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante_delta": 0.34
+  },
+  "method": "whole runs vs the standard Bag"
  },
  "random": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante_delta": -0.5
+  },
+  "method": "whole runs vs the standard Bag"
  },
  "addition": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante_delta": 0
+  },
+  "method": "whole runs vs the standard Bag"
  },
  "multiplication": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante_delta": -0.5
+  },
+  "method": "whole runs vs the standard Bag"
  },
  "chaos": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante_delta": 0.34
+  },
+  "method": "whole runs vs the standard Bag"
  },
  "repetition": {
-  "verdict": "unmeasured",
-  "metric": null,
-  "method": "not measured"
+  "verdict": "balanced",
+  "metric": {
+   "ante_delta": 0.17
+  },
+  "method": "whole runs vs the standard Bag"
  },
  "eraser": {
   "verdict": "balanced",
