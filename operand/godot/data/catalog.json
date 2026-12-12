@@ -652,7 +652,7 @@
   {
    "id": "null_set",
    "name": "Null Set",
-   "effect": "×1 Mult per empty Relic slot (counts itself).",
+   "effect": "×1 Mult per empty Relic slot (counts itself); at least ×1.5.",
    "rarity": "uncommon",
    "cost": 8
   },
@@ -673,14 +673,14 @@
   {
    "id": "absorption",
    "name": "Absorption",
-   "effect": "When a Challenge starts, destroy the Relic to the right and gain Mult equal to 2× its sell value.",
+   "effect": "When a Challenge starts, destroy the Relic to the right and gain Mult equal to its sell value.",
    "rarity": "uncommon",
    "cost": 6
   },
   {
    "id": "zero_generator",
    "name": "Zero Generator",
-   "effect": "When a Challenge starts, one random cell becomes a Zero cell.",
+   "effect": "When a Challenge starts, one random cell becomes a Zero cell; earn $2 at the end of each Challenge.",
    "rarity": "uncommon",
    "cost": 6
   },
@@ -799,7 +799,7 @@
   {
    "id": "replication",
    "name": "Replication",
-   "effect": "Gains ×0.25 Mult per special cell added to a grid.",
+   "effect": "Gains ×0.1 Mult per special cell added to a grid.",
    "rarity": "uncommon",
    "cost": 7
   },
@@ -953,7 +953,7 @@
   {
    "id": "breadth",
    "name": "Breadth",
-   "effect": "+2 Rewrites, −1 Play.",
+   "effect": "+2 Rewrites, −1 Play; each unused Rewrite pays $1 at the end of a Challenge.",
    "rarity": "uncommon",
    "cost": 6
   },

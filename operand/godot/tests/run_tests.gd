@@ -2219,7 +2219,7 @@ func test_relics_2(catalog: Dictionary) -> void:
 	hx._place_cell_special({"coating": "charged"})
 	hx.consumables.append({"id": "composites", "kind": "anomaly"})
 	hx.use_consumable(hx.consumables.size() - 1)
-	eq(float(hl.state["x"]), 1.0 + 0.25 * 5, "relic replication: ×0.25 per special cell items add (1 + 4)")
+	eq(float(hl.state["x"]), 1.0 + 0.1 * 5, "relic replication: ×0.1 per special cell items add (1 + 4)")
 	var cm = Run.new_run(catalog, "COMPL")
 	cm.modifiers.append(mod(catalog, "completionist"))
 	cm.start_blind()
@@ -2383,7 +2383,16 @@ func test_relics_2(catalog: Dictionary) -> void:
 	var dv = bs.call(["divergence", "unit", "factor"])
 	is_true(dv.modifiers.size() == 2 and float(dv.modifiers[0].state["x"]) == 1.5, "relic divergence: ×0.5 and a random other Relic destroyed")
 	var ad = bs.call(["absorption", "unit", "factor"])
-	is_true(ad.modifiers.map(func(m): return m.id) == ["absorption", "factor"] and int(ad.modifiers[0].state["mult"]) == 2 * ad.sell_value(mod(catalog, "unit")), "relic absorption: destroys the Relic to its right for twice its sell value in Mult")
+	is_true(ad.modifiers.map(func(m): return m.id) == ["absorption", "factor"] and int(ad.modifiers[0].state["mult"]) == ad.sell_value(mod(catalog, "unit")), "relic absorption: destroys the Relic to its right for its sell value in Mult")
+	var bz = bs.call(["breadth"])
+	bz.rewrites_left = 3
+	eq(bz.modifiers[0].on_round_end({"run": bz}).get("dollars", 0), 3, "relic breadth: $1 per unused Rewrite at the end of a Challenge")
+	var zgen_b = bs.call(["zero_generator"])
+	eq(zgen_b.modifiers[0].on_round_end({"run": zgen_b}).get("dollars", 0), 2, "relic zero_generator: $2 at the end of a Challenge")
+	var full_relics := []
+	for k in 5:
+		full_relics.append({"inverse": false})
+	eq(mod(catalog, "null_set").on_line_scored({"run": {"relics": full_relics, "mod_slots": 5}}).get("x_mult", 1.0), 1.5, "relic null_set: at least ×1.5 with every slot full")
 	for id in ["target_digit", "rebate", "assignment", "ancient_operator"]:
 		var x = bs.call([id], "TG")
 		is_true(x.modifiers[0].state.has("digit") or x.modifiers[0].state.has("pattern") or x.modifiers[0].state.has("op"), "relic %s: picks its target when a Challenge starts (%s)" % [id, x.modifiers[0].effect_text()])

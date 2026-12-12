@@ -1,0 +1,110 @@
+{
+ "charge": {
+  "dollars": 0.0,
+  "lift": 1.084
+ },
+ "coin_flip": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "complement": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "construct": {
+  "dollars": 0.0,
+  "lift": 1.267
+ },
+ "copy": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "crystal": {
+  "dollars": 0.0,
+  "lift": 1.237
+ },
+ "decrement": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "double": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "doubling_time": {
+  "dollars": 9.0,
+  "lift": 1.0
+ },
+ "erase": {
+  "dollars": 0.0,
+  "lift": 1.004
+ },
+ "gild": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "halve": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "increment_tool": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "iron": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "lift": {
+  "dollars": 0.0,
+  "lift": 1.004
+ },
+ "liquidate": {
+  "dollars": 3.0,
+  "lift": 1.0
+ },
+ "nullify": {
+  "dollars": 0.0,
+  "lift": 1.097
+ },
+ "parenthesis": {
+  "dollars": 0.0,
+  "lift": 1.048
+ },
+ "probability": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "recall": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "retarget": {
+  "dollars": 0.0,
+  "lift": 1.097
+ },
+ "rounding": {
+  "dollars": 0.0,
+  "lift": 1.062
+ },
+ "star_chart": {
+  "dollars": 0.0,
+  "lift": 1.059
+ },
+ "swap_targets": {
+  "dollars": 0.0,
+  "lift": 1.015
+ },
+ "toolbox": {
+  "dollars": 0.0,
+  "lift": 1.079
+ },
+ "variable": {
+  "dollars": 0.0,
+  "lift": 1.104
+ },
+ "weight": {
+  "dollars": 0.0,
+  "lift": 1.078
+ }
+}

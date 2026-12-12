@@ -1,0 +1,78 @@
+{
+ "annihilate": {
+  "dollars": 12.0,
+  "lift": 0.809
+ },
+ "clone": {
+  "dollars": 0.0,
+  "lift": 1.14
+ },
+ "composites": {
+  "dollars": 0.0,
+  "lift": 1.137
+ },
+ "divide_by_zero": {
+  "dollars": -5.25,
+  "lift": 1.261
+ },
+ "duplicate": {
+  "dollars": 0.0,
+  "lift": 1.037
+ },
+ "echo_mark": {
+  "dollars": 0.0,
+  "lift": 1.153
+ },
+ "finish": {
+  "dollars": 0.0,
+  "lift": 1.147
+ },
+ "fractalize": {
+  "dollars": 0.0,
+  "lift": 1.127
+ },
+ "genius": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "gold_mark": {
+  "dollars": 1.5,
+  "lift": 1.0
+ },
+ "insight_mark": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "mirror_field": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "monad": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "negation": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "orbit_mark": {
+  "dollars": 0.0,
+  "lift": 1.0
+ },
+ "prime_spawn": {
+  "dollars": 0.0,
+  "lift": 1.098
+ },
+ "ruin": {
+  "dollars": -12.0,
+  "lift": 1.646
+ },
+ "singularity": {
+  "dollars": 0.0,
+  "lift": 1.847
+ },
+ "unity": {
+  "dollars": 0.0,
+  "lift": 1.086
+ }
+}

@@ -1,0 +1,187 @@
+{
+ "_base": {
+  "ante": 5.83,
+  "runs": 6,
+  "wins": 1
+ },
+ "absorption": {
+  "ante": 9.0,
+  "runs": 6,
+  "wins": 6
+ },
+ "abstention": {
+  "ante": 4.67,
+  "runs": 6,
+  "wins": 0
+ },
+ "accrual": {
+  "ante": 4.83,
+  "runs": 6,
+  "wins": 0
+ },
+ "appreciation": {
+  "ante": 5.5,
+  "runs": 6,
+  "wins": 1
+ },
+ "approximation": {
+  "ante": 6.5,
+  "runs": 6,
+  "wins": 2
+ },
+ "assignment": {
+  "ante": 6.0,
+  "runs": 6,
+  "wins": 2
+ },
+ "astrolabe": {
+  "ante": 5.67,
+  "runs": 6,
+  "wins": 0
+ },
+ "base_case": {
+  "ante": 5.67,
+  "runs": 6,
+  "wins": 1
+ },
+ "capacity": {
+  "ante": 5.33,
+  "runs": 6,
+  "wins": 1
+ },
+ "conjecture": {
+  "ante": 5.33,
+  "runs": 6,
+  "wins": 1
+ },
+ "counterexample": {
+  "ante": 5.5,
+  "runs": 6,
+  "wins": 1
+ },
+ "deficit": {
+  "ante": 5.5,
+  "runs": 6,
+  "wins": 1
+ },
+ "doubling": {
+  "ante": 5.5,
+  "runs": 6,
+  "wins": 1
+ },
+ "draft_paper": {
+  "ante": 6.33,
+  "runs": 6,
+  "wins": 2
+ },
+ "duplicate_mod": {
+  "ante": 5.0,
+  "runs": 6,
+  "wins": 1
+ },
+ "entropy": {
+  "ante": 5.83,
+  "runs": 6,
+  "wins": 1
+ },
+ "exchange": {
+  "ante": 5.5,
+  "runs": 6,
+  "wins": 1
+ },
+ "exploit": {
+  "ante": 5.83,
+  "runs": 6,
+  "wins": 1
+ },
+ "gilding": {
+  "ante": 5.5,
+  "runs": 6,
+  "wins": 1
+ },
+ "iteration": {
+  "ante": 5.5,
+  "runs": 6,
+  "wins": 1
+ },
+ "law_large_numbers": {
+  "ante": 5.5,
+  "runs": 6,
+  "wins": 1
+ },
+ "loaded_die": {
+  "ante": 6.17,
+  "runs": 6,
+  "wins": 2
+ },
+ "modulo_six": {
+  "ante": 5.17,
+  "runs": 6,
+  "wins": 0
+ },
+ "negative_balance": {
+  "ante": 4.67,
+  "runs": 6,
+  "wins": 0
+ },
+ "octave": {
+  "ante": 5.17,
+  "runs": 6,
+  "wins": 0
+ },
+ "perfect_number": {
+  "ante": 4.83,
+  "runs": 6,
+  "wins": 0
+ },
+ "practitioner": {
+  "ante": 5.17,
+  "runs": 6,
+  "wins": 1
+ },
+ "pseudoprime": {
+  "ante": 5.0,
+  "runs": 6,
+  "wins": 0
+ },
+ "rebate": {
+  "ante": 5.0,
+  "runs": 6,
+  "wins": 0
+ },
+ "replication": {
+  "ante": 8.0,
+  "runs": 6,
+  "wins": 3
+ },
+ "residue_class": {
+  "ante": 4.83,
+  "runs": 6,
+  "wins": 0
+ },
+ "retrospect": {
+  "ante": 5.5,
+  "runs": 6,
+  "wins": 1
+ },
+ "scratchpad": {
+  "ante": 4.67,
+  "runs": 6,
+  "wins": 0
+ },
+ "shrinking_bound": {
+  "ante": 7.5,
+  "runs": 6,
+  "wins": 3
+ },
+ "sieve": {
+  "ante": 4.83,
+  "runs": 6,
+  "wins": 0
+ },
+ "spectrum_reading": {
+  "ante": 5.5,
+  "runs": 6,
+  "wins": 1
+ }
+}
