@@ -985,6 +985,406 @@ def held_primes(s):
     s.px(4, 28, INK)
     coin(s, 26, 21, 5)
 
+# ── Batch 3: shared props ───────────────────────────────────────────────────────
+
+FONT["?"] = ["01110", "11011", "00011", "00110", "01100", "00000", "01100"]
+IRON = ramp("#8F9BA6", 5, hue_shift=6)      # the grid's Iron cell colour (ui/main.gd _special_color)
+ZERO = ramp("#6D7378", 5, hue_shift=6)      # the grid's Zero cell colour
+CYAN = ramp("#4FC3D9", 5)
+
+
+def cell_r(s, x, y, w, h, ch, col, R=CREAM, scale=1, name=None):
+    """A grid cell at native pixels in any ramp (cream, gilded gold, iron...), digit centred."""
+    part(s, name or "c%d_%d" % (x, y))
+    Sprite.rect(s, x, y, x + w - 1, y + h - 1, R[1]); Sprite.rect(s, x, y, x + w - 2, y + h - 2, R[3])
+    Sprite.rect(s, x + 1, y + 1, x + w - 3, y + 1, R[4])
+    for cx, cy in [(x, y), (x + w - 1, y), (x, y + h - 1), (x + w - 1, y + h - 1)]:
+        Sprite.px(s, cx, cy, None)
+    s.outline(INK, where="outside")
+    if ch:
+        gw, gh = 5 * scale, 7 * scale
+        glyph(s, x + (w - 1 - gw) // 2, y + (h - 1 - gh) // 2, ch, col, scale=scale)
+
+
+def retrigger(s, cx, cy, r, R=RED, name="again", start=200, sweep=280):
+    """The retrigger mark: a thick circular arrow (32-unit centre and radius)."""
+    part(s, name)
+    for k in range(0, sweep, 2):
+        u = math.radians(start + k)
+        for rr in (r - 0.8, r, r + 0.8):
+            Sprite.px(s, Big.k(cx + rr * math.cos(u)), Big.k(cy + rr * math.sin(u)), R[2])
+    u = math.radians(start + sweep)
+    hx, hy = cx + r * math.cos(u), cy + r * math.sin(u)
+    tx, ty = -math.sin(u), math.cos(u)                   # direction of travel
+    nx, ny = math.cos(u), math.sin(u)
+    s.polygon([(hx + nx * 3, hy + ny * 3), (hx - nx * 3, hy - ny * 3), (hx + tx * 3.5, hy + ty * 3.5)], R[2])
+    s.outline(R[0], where="outside")
+
+
+def wrench(s, x0, y0, x1, y1, name="wrench"):
+    """A steel wrench from handle end (x0, y0) to jaw end (x1, y1), 32 units."""
+    part(s, name)
+    L = math.hypot(x1 - x0, y1 - y0); ux, uy = (x1 - x0) / L, (y1 - y0) / L; px_, py_ = -uy, ux
+    def w(dx, dy, c, only):
+        s.polygon([(x0 + px_ * 1.3 + dx, y0 + py_ * 1.3 + dy), (x1 + px_ * 1.3 + dx, y1 + py_ * 1.3 + dy),
+                   (x1 - px_ * 1.3 + dx, y1 - py_ * 1.3 + dy), (x0 - px_ * 1.3 + dx, y0 - py_ * 1.3 + dy)], c, only=only)
+        s.circle(x1 + dx, y1 + dy, 3.6, c, fill=True, only=only)
+    shade(s, w, STEEL)
+    s.circle(x1 + ux * 2.6, y1 + uy * 2.6, 1.8, None, fill=True)
+    s.rect(x1 + ux * 2.6 - 1, y1 + uy * 2.6 - 1, x1 + ux * 5, y1 + uy * 5, None)
+    selout(s, STEEL)
+
+
+def eraser(s, x, y, name="eraser", R=PINK):
+    """A small eraser block, top-left corner (x, y) in 32 units, 16 x 10."""
+    part(s, name)
+    def e(dx, dy, c, only):
+        s.polygon([(x + dx, y + 5 + dy), (x + 9 + dx, y + dy), (x + 16 + dx, y + 4 + dy), (x + 16 + dx, y + 8 + dy),
+                   (x + 7 + dx, y + 13 + dy), (x + dx, y + 9 + dy)], c, only=only)
+    shade(s, e, R)
+    s.polygon([(x, y + 9), (x + 7, y + 13), (x + 7, y + 9), (x, y + 5)], R[1], only="opaque")
+    s.line(x + 7, y + 9, x + 16, y + 4, R[0], only="opaque")
+    selout(s, R)
+
+
+# ── Batch 3 designs ─────────────────────────────────────────────────────────────
+
+@design
+def rebate(s):
+    # Rebate ($5 per Rewrite of a line holding the named digit): an eraser at work on a 7 cell, a coin paid back
+    cell_r(s, 3, 3, 15, 18, "7", ODD, scale=2)
+    eraser(s, 9, 14)
+    coin(s, 25, 9, 5.5)
+    part(s, "crumbs")
+    for x, y in [(5, 30), (10, 31)]:
+        s.rect(x, y, x + 1, y + 1, PINK[2]); s.px(x, y, PINK[3])
+
+
+@design
+def conjecture(s):
+    # Conjecture (opening a pack may make a Tool): an opened pack, a wrench and a question mark rising out
+    wrench(s, 11, 20, 18, 6)
+    part(s, "pack")
+    def pk(dx, dy, c, only):
+        s.polygon([(6 + dx, 16 + dy), (12 + dx, 19 + dy), (20 + dx, 16 + dy), (26 + dx, 19 + dy), (26 + dx, 30 + dy), (6 + dx, 30 + dy)], c, only=only)
+    shade(s, pk, PURPLE)
+    s.rect(6, 23, 26, 25, GOLD[3], only="opaque"); s.rect(6, 23, 26, 23, GOLD[4], only="opaque")
+    selout(s, PURPLE)
+    part(s, "q")
+    glyph(s, Big.k(25), Big.k(3), "?", GOLD[3], scale=2)
+    s.outline(GOLD[0], where="outside")
+
+
+@design
+def practitioner(s):
+    # Practitioner (+1 Mult per Tool used): a well-used wrench and pencil crossed, a red plus for the Mult
+    part(s, "pencil")
+    def pc(dx, dy, c, only):
+        s.polygon([(5 + dx, 25 + dy), (7 + dx, 28 + dy), (26 + dx, 9 + dy), (23 + dx, 6 + dy)], c, only=only)
+    shade(s, pc, GOLD, light=2)
+    s.polygon([(4, 26), (6, 29), (3, 29)], CREAM[3]); s.px(3, 29, INK)
+    s.polygon([(23, 6), (26, 9), (28, 7), (25, 4)], PINK[2])
+    selout(s, GOLD)
+    wrench(s, 26, 27, 9, 10)
+    part(s, "mult")
+    s.rect(26, 15, 27, 22, RED[2]); s.rect(23, 18, 30, 19, RED[2]); s.outline(RED[0], where="outside")
+
+
+@design
+def capacity(s):
+    # Capacity (+1 special cell in every grid): a grid patch with special cells and a green plus for one more
+    cells = {(c, r): ("cream", d) for (c, r), d in zip([(c, r) for r in range(3) for c in range(3)], "538129746")}
+    mini_grid(s, cells, x0=2, y0=2, size=11, gap=1)
+    cell_r(s, 14, 14, 11, 11, "", INK, R=GOLD, name="gild")
+    cell_r(s, 2, 26, 11, 11, "", INK, R=IRON, name="iron")
+    cell_r(s, 26, 2, 11, 11, "", INK, R=CYAN, name="crys")
+    part(s, "plus")
+    Sprite.rect(s, 30, 24, 32, 35, GREEN[2]); Sprite.rect(s, 26, 28, 36, 30, GREEN[2]); s.outline(GREEN[0], where="outside")
+
+
+@design
+def scratchpad(s):
+    # Scratchpad (+1 Rewrite; unused Rewrites pay $1): a spiral notepad of working, a coin at its corner
+    part(s, "pad")
+    def pd(dx, dy, c, only):
+        s.rect(5 + dx, 5 + dy, 24 + dx, 30 + dy, c, only=only)
+    pd(0, 0, CREAM[2], None); pd(-1, -1, CREAM[4], "opaque")
+    s.outline(SLATE[0], where="inside")
+    for y in (12, 16, 20, 24):
+        s.rect(8, y, 21, y, BLUE[3])
+    s.line(8, 11, 12, 9, INK); s.line(12, 9, 14, 11, INK); s.line(14, 11, 18, 9, INK)
+    s.line(9, 19, 19, 15, RED[2]); s.line(9, 15, 19, 19, RED[2])
+    part(s, "rings")
+    for x in range(8, 23, 4):
+        s.rect(x, 3, x + 1, 7, STEEL[3]); s.rect(x, 6, x + 1, 7, STEEL[1])
+    s.outline(STEEL[0], where="outside")
+    coin(s, 25.5, 25.5, 5.5)
+
+
+@design
+def annuity(s):
+    # Annuity ($4 at the end of every round): a calendar page, each day paid in gold
+    part(s, "cal")
+    def cl(dx, dy, c, only):
+        s.rect(3 + dx, 5 + dy, 27 + dx, 28 + dy, c, only=only)
+    cl(0, 0, CREAM[2], None); cl(-1, -1, CREAM[4], "opaque")
+    s.rect(3, 5, 27, 10, RED[2]); s.rect(3, 5, 27, 5, RED[3])
+    s.outline(SLATE[0], where="inside")
+    for r in range(3):
+        for c in range(4):
+            x, y = 6 + c * 5.5, 13 + r * 5
+            s.rect(x, y, x + 2, y + 2, GOLD[2] if (r, c) < (1, 3) else SLATE[3])
+    part(s, "rings")
+    for x in (8, 21):
+        s.rect(x, 3, x + 1, 7, STEEL[3])
+    s.outline(STEEL[0], where="outside")
+    coin(s, 25, 25, 6)
+
+
+@design
+def depreciation(s):
+    # Depreciation (+15 Mult, −3 each round): a red price tag, its value sliding downhill
+    part(s, "tag")
+    def tg(dx, dy, c, only):
+        s.polygon([(3 + dx, 9 + dy), (9 + dx, 3 + dy), (25 + dx, 3 + dy), (25 + dx, 15 + dy), (9 + dx, 15 + dy)], c, only=only)
+    shade(s, tg, RED)
+    s.circle(8, 9, 1.5, None, fill=True)
+    selout(s, RED)
+    glyph(s, Big.k(13), Big.k(5.5), "$", "#FFFFFF")
+    part(s, "trend")
+    pts = [(4, 19), (11, 22), (17, 21), (23, 27)]
+    for (a, b), (c, d) in zip(pts, pts[1:]):
+        for w in (0, 1):
+            Sprite.line(s, Big.k(a), Big.k(b) + w, Big.k(c), Big.k(d) + w, RED[1])
+    s.polygon([(21, 29), (28, 29), (27, 22)], RED[1])
+    s.outline(RED[0], where="outside")
+
+
+@design
+def squares(s):
+    # Squares (each scored 4 or 9: Chips and Mult): a 4 over its 2×2 of dots, a 9 over its 3×3
+    for x, d, n in [(3, "4", 2), (21, "9", 3)]:
+        cell_r(s, x, 3, 16, 17, d, digit_col(d), scale=2)
+        part(s, "dots%s" % d)
+        step = 4
+        ox = x + 8 - (n * step - 1) // 2
+        for i in range(n):
+            for j in range(n):
+                Sprite.rect(s, ox + i * step, 24 + j * step, ox + i * step + 2, 24 + j * step + 2, digit_col(d))
+
+
+@design
+def prime_mult(s):
+    # Prime Mult (+3 Mult per scored prime): the four primes 2, 3, 5, 7 fanned, glowing red underneath
+    part(s, "glow")
+    s.ellipse(3, 24, 29, 30, RED[3]); s.ellipse(7, 25, 25, 29, RED[4])
+    for (x, y), d in zip([(1, 15), (10, 9), (19, 9), (28, 15)], "2357"):
+        tile(s, x, y, d, w=11, h=13)
+
+
+@design
+def gilt_edge(s):
+    # Gilt Edge (scored Gilded cells give $6): a gilded cell, edged and shining, coins at its foot
+    cell_r(s, 7, 3, 24, 26, "$", GOLD[0], R=GOLD, scale=2, name="gilded")
+    part(s, "shine")
+    for x, y in [(30, 2), (5, 10)]:
+        Sprite.rect(s, x, y - 2, x, y + 2, "#FFFFFF"); Sprite.rect(s, x - 2, y, x + 2, y, "#FFFFFF")
+    coin(s, 6, 27, 4, label=None, name="c1")
+    coin(s, 26, 28, 4, label=None, name="c2")
+
+
+@design
+def valuation(s):
+    # Valuation (+Mult equal to the other Relics' sell value): a Relic with a price tag on a string
+    hexagon(s, 12, 18, 10, PURPLE, "relic")
+    part(s, "string")
+    s.line(19, 10, 23, 6, INK)
+    part(s, "tag")
+    def tg(dx, dy, c, only):
+        s.polygon([(20 + dx, 6 + dy), (24 + dx, 2 + dy), (30 + dx, 8 + dy), (30 + dx, 18 + dy), (20 + dx, 18 + dy)], c, only=only)
+    shade(s, tg, GOLD)
+    s.circle(25, 6.5, 1, None, fill=True)
+    selout(s, GOLD)
+    glyph(s, Big.k(25) - 2, Big.k(10), "$", GOLD[0])
+
+
+@design
+def leading_digit(s):
+    # Leading Digit (retrigger the first cell twice): a line of cells, the first one ringed by a red retrigger arrow
+    for x, d in [(19, "4"), (28, "8")]:
+        tile(s, x, 22, d, w=10, h=13)
+    cell_r(s, 3, 17, 15, 18, "6", EVEN, R=GOLD, scale=2, name="first")
+    retrigger(s, 8.5, 12.5, 7.5, start=180, sweep=200)
+
+
+@design
+def eight_held(s):
+    # Eight Pending (+13 Mult per pending 8): an 8 pencilled in and waiting, a red glow beneath
+    part(s, "glow")
+    s.ellipse(4, 25, 28, 31, RED[3]); s.ellipse(8, 26, 24, 30, RED[4])
+    cell_r(s, 6, 2, 21, 26, "8", EVEN, scale=2, name="eight")
+    part(s, "pencil")
+    def pc(dx, dy, c, only):
+        s.polygon([(19 + dx, 26 + dy), (21 + dx, 28 + dy), (31 + dx, 18 + dy), (29 + dx, 16 + dy)], c, only=only)
+    shade(s, pc, GOLD, light=2)
+    s.polygon([(19, 26), (21, 28), (17, 29)], CREAM[3]); s.px(17, 29, INK)
+    selout(s, GOLD)
+
+
+@design
+def null_set(s):
+    # Null Set (×Mult per empty Relic slot): the empty-set sign ∅ over an empty slot
+    part(s, "slot")
+    pts = [(16 + 13 * math.cos(math.radians(a)), 16 + 13 * math.sin(math.radians(a))) for a in range(-90, 270, 60)]
+    s.polygon(pts, SLATE[3], fill=False)
+    for i, (x, y) in enumerate(pts):
+        if i % 2 == 0:
+            s.px(x, y, None)
+    part(s, "sign")
+    for rr in (8, 8.8, 9.6):
+        s.circle(16, 16, rr, PURPLE[2])
+    s.circle(16, 16, 8, PURPLE[3])
+    for w in (-1, 0, 1):
+        s.line(7 + w, 27, 25 + w, 5, PURPLE[2])
+    s.outline(PURPLE[0], where="outside")
+
+
+@design
+def tolerance_mod(s):
+    # Tolerance (one off-type operator or cell allowed): + + × with the stray ×, ticked green anyway
+    for x, ch, col in [(1, "+", RED[1]), (14, "+", RED[1]), (27, "x", PURPLE[1])]:
+        tile(s, x, 7, ch, w=12, h=14, col=col)
+    part(s, "tick")
+    pts = [(9, 25), (13, 29), (23, 20)]
+    for (a, b), (c, d) in zip(pts, pts[1:]):
+        for w in (0, 1, 2):
+            Sprite.line(s, Big.k(a), Big.k(b) + w, Big.k(c), Big.k(d) + w, GREEN[2])
+    s.outline(GREEN[0], where="outside")
+
+
+@design
+def echo(s):
+    # Echo (retrigger every pending-digit effect): a cell and its fading echoes behind it
+    for i, (x, y, R) in enumerate([(19, 2, ramp("#C9D6EA", 5)), (12, 7, ramp("#DDE3EC", 5))]):
+        cell_r(s, x, y, 18, 22, "", INK, R=R, name="e%d" % i)
+    cell_r(s, 4, 12, 18, 22, "6", EVEN, scale=2, name="front")
+
+
+@design
+def absorption(s):
+    # Absorption (eats the Relic to its right for Mult): a purple vortex drawing in a small Relic
+    part(s, "vortex")
+    for k in range(0, 720, 3):
+        u = math.radians(k)
+        rr = 2 + k / 720 * 12
+        for w in (0, 0.7):
+            Sprite.px(s, Big.k(13 + (rr + w) * math.cos(u)), Big.k(16 + (rr + w) * math.sin(u)), PURPLE[2] if k < 400 else PURPLE[3])
+    s.circle(13, 16, 3, PURPLE[0], fill=True)
+    s.outline(PURPLE[0], where="outside")
+    hexagon(s, 27, 9, 4.5, BLUE, "prey")
+    part(s, "streak")
+    for x, y in [(22, 12), (20, 14)]:
+        s.rect(x, y, x + 1, y, BLUE[3])
+
+
+@design
+def zero_generator(s):
+    # Zero Generator (makes Zero cells; +3 Mult per Zero cell): a grey Zero cell turned out by a gear
+    part(s, "gear")
+    for a in range(0, 360, 45):
+        u = math.radians(a)
+        s.rect(21 + 9 * math.cos(u) - 1.5, 11 + 9 * math.sin(u) - 1.5, 21 + 9 * math.cos(u) + 1.5, 11 + 9 * math.sin(u) + 1.5, STEEL[2])
+    s.circle(21, 11, 7.5, STEEL[2], fill=True); s.circle(20.5, 10.5, 6, STEEL[3], fill=True)
+    s.circle(21, 11, 2.5, None, fill=True)
+    s.outline(STEEL[0], where="outside")
+    cell_r(s, 2, 15, 20, 23, "0", "#FFFFFF", R=ZERO, scale=2, name="zero")
+
+
+@design
+def modulo_six(s):
+    # Modulo Six (×4 Mult on every 6th line): a dial of six segments, the sixth lit red
+    part(s, "dial")
+    for i in range(6):
+        a0 = -90 + i * 60 + 4; a1 = a0 + 52
+        pts = [(16, 16)] + [(16 + 13 * math.cos(math.radians(a)), 16 + 13 * math.sin(math.radians(a))) for a in range(int(a0), int(a1) + 1, 4)]
+        s.polygon(pts, RED[2] if i == 5 else SLATE[3])
+        if i == 5:
+            s.polygon([(16, 16)] + [(16 + 11 * math.cos(math.radians(a)), 16 + 11 * math.sin(math.radians(a))) for a in range(int(a0) + 4, int(a1) - 3, 4)], RED[3])
+    s.circle(16, 16, 4.5, None, fill=True)
+    s.outline(INK, where="outside")
+    part(s, "hub")
+    glyph(s, Big.k(16) - 2, Big.k(16) - 3, "6", EVEN)
+
+
+@design
+def final_term(s):
+    # Final Term (retrigger every cell on the last Play): the chequered finish flag
+    part(s, "pole")
+    s.rect(4, 3, 5, 30, BROWN[2]); s.rect(4, 3, 4, 30, BROWN[3]); s.outline(BROWN[0], where="outside")
+    part(s, "flag")
+    for r in range(4):
+        for c in range(5):
+            x, y = 6 + c * 4.6, 4 + r * 4.6 + math.sin(c * 0.9) * 1.6
+            s.rect(x, y, x + 4.6, y + 4.6, INK if (r + c) % 2 == 0 else CREAM[4])
+    s.outline(INK, where="outside")
+
+
+@design
+def fibonacci(s):
+    # Fibonacci (each scored 1, 2, 3, 5 or 8: +5 Mult): the golden spiral across its squares
+    part(s, "squares")
+    boxes = [(2, 6, 21, 25), (21, 6, 30, 15), (24, 15, 30, 21), (21, 18, 24, 21), (21, 21, 30, 25)]
+    for i, (x0, y0, x1, y1) in enumerate(boxes):
+        s.rect(x0, y0, x1, y1, [CREAM[4], GOLD[4], CREAM[3], GOLD[3], CREAM[4]][i]); s.rect(x0, y0, x1, y1, SLATE[1], fill=False)
+    part(s, "spiral")
+    arcs = [(21, 25, 19, 180, 270), (21, 15, 9, 270, 360), (24, 15, 6, 0, 90), (24, 18, 3, 90, 180)]
+    for cx, cy, r, a0, a1 in arcs:
+        for k in range(a0, a1 + 1, 1):
+            u = math.radians(k)
+            for w in (0, 0.8):
+                Sprite.px(s, Big.k(cx + (r - w) * math.cos(u)), Big.k(cy + (r - w) * math.sin(u)), RED[2])
+    s.outline(RED[0], where="outside")
+
+
+@design
+def alloy(s):
+    # Alloy (×0.2 Mult per Iron cell): three iron ingots stacked
+    for i, (x, y) in enumerate([(3, 20), (17, 20), (10, 11)]):
+        part(s, "i%d" % i)
+
+        def ing(dx, dy, c, only, x=x, y=y):
+            s.polygon([(x + 2 + dx, y + dy), (x + 11 + dx, y + dy), (x + 13 + dx, y + 8 + dy), (x + dx, y + 8 + dy)], c, only=only)
+        shade(s, ing, IRON)
+        s.rect(x + 1, y + 7, x + 12, y + 8, IRON[1], only="opaque")
+        selout(s, IRON)
+    part(s, "x")
+    glyph(s, Big.k(15), Big.k(2.5), "x", RED[2])
+    s.outline(RED[0], where="outside")
+
+
+@design
+def small_numbers(s):
+    # Small Numbers (retrigger each scored 1, 2, 3 or 4): cells 1-4 in a row under a red retrigger arrow
+    for i, d in enumerate("1234"):
+        tile(s, 1 + i * 10, 22, d, w=9, h=12)
+    retrigger(s, 16, 15, 9.5, start=190, sweep=150)
+
+
+@design
+def pseudoprime(s):
+    # Pseudoprime (every cell counts as prime): a 9 cell wearing a disguise mask, passing as a prime
+    cell_r(s, 8, 3, 23, 33, "", INK, name="nine")
+    glyph(s, 15, 17, "9", ODD, scale=2)
+    part(s, "mask")
+    def mk(dx, dy, c, only):
+        s.polygon([(4 + dx, 5 + dy), (28 + dx, 5 + dy), (27 + dx, 11 + dy), (19 + dx, 12 + dy), (16 + dx, 10 + dy), (13 + dx, 12 + dy), (5 + dx, 11 + dy)], c, only=only)
+    shade(s, mk, PURPLE)
+    for x in (10.5, 21.5):
+        s.ellipse(x - 2.5, 6.5, x + 2.5, 9.5, INK)
+    selout(s, PURPLE)
+    part(s, "ties")
+    s.line(4, 6, 2, 9, PURPLE[1]); s.line(28, 6, 30, 9, PURPLE[1])
+
 
 # ── Build ───────────────────────────────────────────────────────────────────────
 
