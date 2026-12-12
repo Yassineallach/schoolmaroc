@@ -111,4 +111,13 @@ writeFileSync(join(root, 'docs/07-mechanics-and-assets.md'), md);
 const csv = s => `"${String(s).replace(/"/g, '""')}"`;
 writeFileSync(join(root, 'docs/05-asset-list.csv'),
   'category,id,name,what it does,file to provide,pixel grid,file size (px),prompt\n' + rows.map(r => r.map(csv).join(',')).join('\n') + '\n');
+// Just the prompts, one after another, for copying (docs/08-all-prompts.txt).
+const withPrompt = rows.filter(r => r[7]);
+let txt = `OPERAND: all ${withPrompt.length} image prompts. Paste each prompt as written. After generating, run the import line under it (replace image.png with your saved file).\n\n`;
+let lastCat = '';
+withPrompt.forEach((r, i) => {
+  if (r[0] !== lastCat) { lastCat = r[0]; txt += `\n==================== ${r[0].toUpperCase()} ====================\n\n`; }
+  txt += `#${i + 1}  ${r[2]}  (${r[1]})\nFile: ${r[4]}   grid ${r[5]}, size ${r[6]}\nImport: python3 tools/import-art.py image.png ${r[4]} ${r[5]} ${r[6]}\n\n${r[7]}\n\n`;
+});
+writeFileSync(join(root, 'docs/08-all-prompts.txt'), txt);
 console.log(`${SECTIONS.reduce((a, s) => a + s[3].length, 0)} mechanics written; ${rows.filter(r => r[4]).length} asset prompts`);
