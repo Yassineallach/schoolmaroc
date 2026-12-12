@@ -152,7 +152,7 @@ for (const p of cat.packs) {
 // Trials are fixed-rule runs, meant to be hard: mean Ante at least 2 (not hopeless) and at most
 // 1.5 above a standard run (not a shortcut).
 const trials = {};
-for (const f of ['trials.json', 'trials_tuned.json']) {
+for (const f of ['trials.json', 'trials_tuned.json', 'trials_tuned2.json']) {
   const d = load(f);
   for (const [id, r] of Object.entries(d)) if (id !== '_base' && d._base) trials[id] = { ...r, base: d._base.ante };
 }

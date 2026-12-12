@@ -3030,7 +3030,7 @@ func test_trials_2(catalog: Dictionary) -> void:
 	fr.start_blind()
 	is_true(fr.grid.specials.values().all(func(sp): return sp.get("coating", "") == "crystal_c") and not fr._pack_kinds().has("tile_p") and not fr.tool_pool().has("charge") and fr.prob_mult() == 4.0, "trial c_fragile: every special cell Crystal, no Cell Packs or coating Tools, two Loaded Dice (×4 chances)")
 	var mo = t.call("c_monolith")
-	eq(ids.call(mo), ["variance", "zero_generator"], "trial c_monolith: Constant Variance and Inverse Constant Zero Generator")
+	eq(ids.call(mo), ["variance", "zero_generator"], "trial c_monolith: Constant Variance and Constant Zero Generator")
 	var bl = t.call("c_blast")
 	eq([bl.params["plays"], bl.params["rewrites"], bl.params["mod_slots"], ids.call(bl), bl.theorems], [2, 2, 4, ["astrolabe", "escape_velocity"], ["star_catalog", "sky_survey"]], "trial c_blast: 2 Plays, 2 Rewrites, 4 slots, its Relics and Theorems")
 	var fv = t.call("c_five")

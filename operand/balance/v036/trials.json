@@ -1,0 +1,117 @@
+{
+ "_base": {
+  "ante": 5.83,
+  "runs": 6,
+  "wins": 1
+ },
+ "c_blast": {
+  "ante": 4.67,
+  "runs": 6,
+  "wins": 1
+ },
+ "c_bram": {
+  "ante": 6.33,
+  "runs": 6,
+  "wins": 2
+ },
+ "c_city": {
+  "ante": 5.83,
+  "runs": 6,
+  "wins": 1
+ },
+ "c_cruelty": {
+  "ante": 4.17,
+  "runs": 6,
+  "wins": 0
+ },
+ "c_double": {
+  "ante": 6.33,
+  "runs": 6,
+  "wins": 2
+ },
+ "c_five": {
+  "ante": 8.33,
+  "runs": 6,
+  "wins": 4
+ },
+ "c_fragile": {
+  "ante": 7.17,
+  "runs": 6,
+  "wins": 2
+ },
+ "c_inflation": {
+  "ante": 4.0,
+  "runs": 6,
+  "wins": 0
+ },
+ "c_jokerless": {
+  "ante": 4.17,
+  "runs": 6,
+  "wins": 0
+ },
+ "c_kakuro": {
+  "ante": 5.33,
+  "runs": 6,
+  "wins": 1
+ },
+ "c_knife": {
+  "ante": 9.0,
+  "runs": 6,
+  "wins": 6
+ },
+ "c_lux": {
+  "ante": 6.5,
+  "runs": 6,
+  "wins": 2
+ },
+ "c_mad": {
+  "ante": 5.33,
+  "runs": 6,
+  "wins": 1
+ },
+ "c_medusa": {
+  "ante": 4.33,
+  "runs": 6,
+  "wins": 0
+ },
+ "c_monolith": {
+  "ante": 8.17,
+  "runs": 6,
+  "wins": 4
+ },
+ "c_needle": {
+  "ante": 2.5,
+  "runs": 6,
+  "wins": 0
+ },
+ "c_nonperish": {
+  "ante": 6.67,
+  "runs": 6,
+  "wins": 3
+ },
+ "c_omelette": {
+  "ante": 2.67,
+  "runs": 6,
+  "wins": 0
+ },
+ "c_rich": {
+  "ante": 7.33,
+  "runs": 6,
+  "wins": 3
+ },
+ "c_sink": {
+  "ante": 4.17,
+  "runs": 6,
+  "wins": 0
+ },
+ "c_typecast": {
+  "ante": 7.0,
+  "runs": 6,
+  "wins": 3
+ },
+ "c_xray": {
+  "ante": 4.83,
+  "runs": 6,
+  "wins": 0
+ }
+}

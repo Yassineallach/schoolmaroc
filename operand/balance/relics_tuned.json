@@ -18,5 +18,13 @@
  "subtrahend": {
   "dollars": -0.5,
   "lift": 1.238
+ },
+ "alloy": {
+  "dollars": 0.0,
+  "lift": 1.257
+ },
+ "eight_held": {
+  "dollars": 0.08,
+  "lift": 1.385
  }
 }

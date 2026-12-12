@@ -79,6 +79,8 @@ static func generate(rng, ante: int, allowed: Array = [1, 2, 3, 4, 5, 6, 7, 8, 9
 	g.max_run = clampi(allowed.size(), 2, MAX_RUN)
 	g.staged = staged_grid
 	var n := size_for_ante(ante, staged_grid)
+	if staged_grid and allowed.size() < 6:
+		n = size_for_ante(ante)   # few digits (Binary Rules): a 9×9 fill takes far too long; a used-up grid is replaced
 	var lib := layouts(n)
 	for attempt in 40:
 		var i: int = rng.randi_in("grid", 0, lib.size() - 1)

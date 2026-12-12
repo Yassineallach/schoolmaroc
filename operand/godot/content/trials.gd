@@ -55,7 +55,7 @@ const READY := {
 		"theorems": ["tile_market", "coated_market"]},
 	"c_fragile": {"all_crystal": true, "relics": [{"id": "loaded_die", "constant": true, "finish": "inverse"}, {"id": "loaded_die", "constant": true, "finish": "inverse"}],
 		"banned_packs": ["tile_p"], "banned_lemmas": ["tile_l"], "banned_tools": ["probability", "charge", "weight", "iron", "crystal", "gild", "nullify", "variable"]},
-	"c_monolith": {"params": {"plays": 3}, "relics": [{"id": "variance", "constant": true}, {"id": "zero_generator", "constant": true, "finish": "inverse"}]},
+	"c_monolith": {"params": {"plays": 3}, "relics": [{"id": "variance", "constant": true}, {"id": "zero_generator", "constant": true}]},
 	"c_blast": {"params": {"plays": 2, "rewrites": 2, "mod_slots": 4},
 		"relics": [{"id": "astrolabe", "constant": true}, {"id": "escape_velocity", "constant": true}],
 		"theorems": ["star_catalog", "sky_survey"], "banned_theorems": ["induction_step", "strong_induction"], "banned_relics": ["trade_off"]},

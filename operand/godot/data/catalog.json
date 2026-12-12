@@ -2777,7 +2777,7 @@
   {
    "id": "c_monolith",
    "name": "Monolith",
-   "effect": "3 Plays per round. Start with a Constant Variance and an Inverse Constant Zero Generator.",
+   "effect": "3 Plays per round. Start with a Constant Variance and a Constant Zero Generator (it takes a Relic slot).",
    "extra": ""
   },
   {

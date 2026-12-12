@@ -1,22 +1,22 @@
 {
  "_base": {
+  "ante": 6.56,
+  "runs": 16,
+  "wins": 3
+ },
+ "c_fragile": {
   "ante": 6.69,
   "runs": 16,
-  "wins": 2
+  "wins": 6
  },
- "c_five": {
-  "ante": 6.25,
+ "c_medusa": {
+  "ante": 7.0,
   "runs": 16,
   "wins": 4
  },
- "c_knife": {
-  "ante": 5.69,
+ "c_nonperish": {
+  "ante": 6.81,
   "runs": 16,
-  "wins": 0
- },
- "c_monolith": {
-  "ante": 7.81,
-  "runs": 16,
-  "wins": 8
+  "wins": 5
  }
 }

@@ -1,50 +1,50 @@
 {
  "difference": {
   "base": 65,
-  "reach": 0.143
+  "reach": 0.14
  },
  "geometric": {
   "base": 490,
-  "reach": 0.243
+  "reach": 0.223
  },
  "mixed": {
   "base": 15,
-  "reach": 0.958
+  "reach": 0.985
  },
  "parity": {
   "base": 40,
-  "reach": 0.852
+  "reach": 0.856
  },
  "prime_set": {
   "base": 160,
-  "reach": 0.487
+  "reach": 0.515
  },
  "product": {
   "base": 60,
-  "reach": 0.371
+  "reach": 0.319
  },
  "progression": {
   "base": 250,
-  "reach": 0.503
+  "reach": 0.425
  },
  "quotient": {
   "base": 85,
-  "reach": 0.073
+  "reach": 0.081
  },
  "scatter": {
   "base": 5,
-  "reach": 0.946
+  "reach": 0.969
  },
  "sequence": {
   "base": 90,
-  "reach": 0.787
+  "reach": 0.792
  },
  "simple": {
   "base": 20,
-  "reach": 0.593
+  "reach": 0.617
  },
  "sum": {
   "base": 35,
-  "reach": 0.478
+  "reach": 0.479
  }
 }

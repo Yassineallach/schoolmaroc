@@ -29,7 +29,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 1 | Joker | +4 Mult | **Unit Vector** | +4 Mult. | common | any | tested ✓src ⚖ |
 | 2 | Greedy Joker | +3 Mult per scored Diamond | **Factor** | +5 Mult for each × in the played line. | common | Product form, Rough Product, Ancient Operator | tested ✓src ⚖ |
 | 3 | Lusty Joker | +3 Mult per scored Heart | **Summand** | +5 Mult for each + in the played line. | common | Sum form, Plus Stone, Calculator | tested ✓src ⚖ |
-| 4 | Wrathful Joker | +3 Mult per scored Spade | **Subtrahend** | +6 Mult for each − in the played line (− is harder to use, so more). | common | Difference form, Minus Arrow | tested ✓src |
+| 4 | Wrathful Joker | +3 Mult per scored Spade | **Subtrahend** | +6 Mult for each − in the played line (− is harder to use, so more). | common | Difference form, Minus Arrow | tested ✓src ⚖ |
 | 5 | Gluttonous Joker | +3 Mult per scored Club | **Divisor** | +4 Mult for each ÷ in the played line. | common | Quotient form, Obelus, Mixed Pair | tested ✓src ⚖ |
 | 6 | Jolly Joker | +8 Mult if hand contains a Pair | **Doublet** | +8 Mult if the line contains Evens or Odds. | common | Mirror, Duality | tested ✓src ⚖ |
 | 7 | Zany Joker | +12 Mult if Three of a Kind | **Runner** | +16 Mult if the line contains a Run. | common | Trident | tested ✓src ⚖ |
@@ -100,7 +100,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 72 | Pareidolia | All cards count as face cards | **Pseudoprime** | All cells count as prime. | uncommon | every prime effect | tested ✓src ⚖ |
 | 73 | Space Joker | 1 in 4 to upgrade played hand | **Orbit** | 1 in 4 chance to level up the played Pattern. | uncommon | Loaded Die | tested ✓src ⚖ |
 | 74 | Burglar | +3 hands, lose all discards on blind select | **Trade-off** | When a Challenge starts: +3 Plays, lose all Rewrites. | uncommon | Limit | tested ✓src ⚖ |
-| 75 | Blackboard | ×3 if all held cards are Spades/Clubs | **Chalkboard** | ×3 Mult if every pending digit is even (needs at least one). | uncommon | Even Function | tested ✓src ⚖ |
+| 75 | Blackboard | ×3 if all held cards are Spades/Clubs | **Chalkboard** | ×3 Mult if every pending digit is even (needs at least one). | uncommon | Even Function | tested ✓src |
 | 76 | Sixth Sense | If first hand is a single 6, destroy it and create a Spectral | **Perfect Number** | If the first line of the round needs exactly one written digit and it is a 6, create an Anomaly. | uncommon | Anomaly synergies | tested ✓src ⚖ |
 | 77 | Constellation | Gains ×0.1 Mult per Planet used | **Astrolabe** | Gains ×0.1 Mult per Planet used. | uncommon | Star Chart, Stargazer | tested ✓src ⚖ |
 | 78 | Hiker | Played cards permanently gain +5 Chips | **Increment** | Gains +5 Chips per cell scored (permanent). | uncommon | long lines | tested ✓src ⚖ |
@@ -129,7 +129,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 101 | Castle | +3 Chips per discarded card of a suit; suit changes | **Residue Class** | Gains +3 Chips per Rewrite whose new target ≡ k (mod 3); k changes each round. | uncommon | Scratchpad | tested ✓src ⚖ |
 | 102 | Mr. Bones | Prevents death at 25% of required score; self-destructs | **Approximation** | Prevents a loss if score is at least 25% of the requirement; then destroyed. | uncommon | safety | tested ✓src ⚖ |
 | 103 | Acrobat | ×3 Mult on final hand | **Last Term** | ×3 Mult on the final Play of the round. | uncommon | Final Term | tested ✓src ⚖ |
-| 104 | Sock and Buskin | Retrigger face cards | **Prime Echo** | Retrigger each scored prime digit twice. | uncommon | Prime Mult, Prime Chip | tested ✓src |
+| 104 | Sock and Buskin | Retrigger face cards | **Prime Echo** | Retrigger each scored prime digit twice. | uncommon | Prime Mult, Prime Chip | tested ✓src ⚖ |
 | 105 | Troubadour | +2 hand size, −1 hand | **Breadth** | +2 Rewrites, −1 Play; each unused Rewrite pays $1 at the end of a Challenge. | uncommon | pending effects | tested ✓src ⚖ |
 | 106 | Certificate | Adds a random sealed card to hand at round start | **Proof Certificate** | At round start, one random cell gains a random Mark. | uncommon | Marks | tested ✓src ⚖ |
 | 107 | Smeared Joker | Hearts=Diamonds, Spades=Clubs | **Smear** | + and × count as the same operator; − and ÷ count as the same (Forms and operator effects). | uncommon | Monotone, Factor+Summand | tested ✓src ⚖ |
@@ -166,7 +166,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 138 | The Family | ×4 if Four of a Kind | **Tetrad** | ×3 Mult if the line contains a Ratio. | rare | Ratio | tested ✓src ⚖ |
 | 139 | The Order | ×3 if Straight | **Order** | ×3 Mult if the line is a Sequence. | rare | Successor | tested ✓src ⚖ |
 | 140 | The Tribe | ×2 if Flush | **Uniformity** | ×2 Mult if the line has a pure Form. | rare | Monotone | tested ✓src ⚖ |
-| 141 | Stuntman | +250 Chips, −2 hand size | **Leverage** | +120 Chips, −2 Rewrites. | rare | Mult-heavy builds | tested ✓src |
+| 141 | Stuntman | +250 Chips, −2 hand size | **Leverage** | +120 Chips, −2 Rewrites. | rare | Mult-heavy builds | tested ✓src ⚖ |
 | 142 | Invisible Joker | After 2 rounds, sell to duplicate a random Joker | **Invariant** | After 2 rounds, sell to duplicate a random Relic. | rare | Legendaries | tested ✓src |
 | 143 | Brainstorm | Copies the leftmost Joker | **Recursion** | Copies the ability of the leftmost Relic. | rare | Composition | tested ✓src |
 | 144 | Driver's License | ×3 if 16+ enhanced cards in deck | **Qualification** | ×3 Mult if the grid has 6+ special cells. | rare | Coating tools | tested ✓src ⚖ |
@@ -178,7 +178,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 150 | Perkeo | At end of shop, Negative copy of a random consumable | **Cantor** | At the end of each shop, create an Inverse copy of a random consumable held. | legendary | Singularity, Doubling Time | tested ✓src ⚖ |
 | 151 | *original* | — | **The Calculator** | +80 Chips if the line is a pure Sum. | common | Summand, Addition Rules | tested ⚖ |
 | 152 | *original* | — | **The Multiplier** | +3 Mult per × and a further ×1.5 if the Form is pure Product. | uncommon | Factor, Multiplication Rules | tested ⚖ |
-| 153 | *original* | — | **The Repeater** | +6 Mult if the line has the same Pattern as the line before it. | common | The Repeater (boss) | tested |
+| 153 | *original* | — | **The Repeater** | +6 Mult if the line has the same Pattern as the line before it. | common | The Repeater (boss) | tested ⚖ |
 | 154 | *original* | — | **The Purist** | ×2 Mult if the Form is All Plus (classic Kakuro). | uncommon | Purist Rules | tested ⚖ |
 | 155 | *original* | — | **The Mathematician** | +5 Mult per distinct operator type used. | common | Mixed | tested ⚖ |
 | 156 | *original* | — | **Prime Hunter** | ×2.5 Mult if every cell is prime. | uncommon | Prime Set, Pseudoprime | tested ⚖ |
@@ -190,7 +190,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 162 | *original* | — | **Arithmetician** | +15 Mult if the line is a Progression. | common | Progression | tested ⚖ |
 | 163 | *original* | — | **Geometer** | ×2.5 Mult if the line is Geometric. | rare | Binary Rules | tested ⚖ |
 | 164 | *original* | — | **Parity Bit** | +12 Mult if the line is a Parity pattern. | common | Even/Odd Function | tested ⚖ |
-| 165 | *original* | — | **Factorial** | ×1.5 Mult if the target is 1, 2, 6, 24, 120 or 720. | uncommon | Product | tested |
+| 165 | *original* | — | **Factorial** | ×1.5 Mult if the target is 1, 2, 6, 24, 120 or 720. | uncommon | Product | tested ⚖ |
 | 166 | *original* | — | **Completionist** | Gains ×0.5 Mult each time the whole open area is cleared (every open line played). | rare | many Plays | tested |
 | 167 | *original* | — | **Floor Function** | Division need not be exact; results round down. Lines using a rounded ÷ score ×0.8. | uncommon | Quotient form | tested ⚖ |
 | 168 | *original* | — | **Paradox** | ×3 Mult, −1 Play each round (risk/reward). | rare | Trade-off | tested ⚖ |
@@ -384,13 +384,13 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 27 | Crimson Heart | One random Joker disabled each hand | **The Null Function** | One random Relic is disabled for each Play. | 1 | — | tested ✓src ⚖ |
 | 28 | Cerulean Bell | Forces 1 card to always be selected | **The Fixed Point** | One cell is pinned: every Play must place it. | 2 | — | tested ✓src ⚖ |
 | 29 | *original* | — | **The Divider** | Quotient lines ×2; lines using + score ×0.5. | 1 | — | tested ⚖ |
-| 30 | *original* | — | **The Purist** | Every line must make a Pattern (no Scatter). | 1 | — | tested |
-| 31 | *original* | — | **The Repeater** | A line with the same Pattern as the line before it scores ×0.5 Mult. | 1 | — | tested |
+| 30 | *original* | — | **The Purist** | Every line must make a Pattern (no Scatter). | 1 | — | tested ⚖ |
+| 31 | *original* | — | **The Repeater** | A line with the same Pattern as the line before it scores ×0.5 Mult. | 1 | — | tested ⚖ |
 | 32 | *original* | — | **The Inverter** | Each pure Form scores as the next more common one: All Divide as All Minus, All Minus as All Times, All Times as All Plus, All Plus as Mixed. | 1 | — | tested ⚖ |
 | 33 | *original* | — | **The Prime Master** | Every line must contain at least one prime. | 2 | — | tested |
 | 34 | *original* | — | **The Examiner** | Every line must use at least two operator types. | 1 | — | tested ⚖ |
-| 35 | *original* | — | **The Obelus** | Every line must use ÷ at least once. | 3 | — | tested |
-| 36 | *original* | — | **The Ordinal** | Digits in a line must increase in reading order. | 2 | — | tested |
+| 35 | *original* | — | **The Obelus** | Every line must use ÷ at least once. | 3 | — | tested ⚖ |
+| 36 | *original* | — | **The Ordinal** | Digits in a line must increase in reading order. | 2 | — | tested ⚖ |
 
 ## Lemmas (Tags)
 
@@ -479,14 +479,14 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 5 | X-ray Vision | 1 in 4 cards drawn face down | **Blindfold** | 1 in 4 targets stay hidden until their line is full. |  | — | tested ✓src ⚖ |
 | 6 | Mad World | Negative eternal Pareidolia, eternal Business Card; no per-hand money or interest; deck 2–9 only | **Prime Economy** | Start with an Inverse Constant Pseudoprime and a Constant Dividend. Unused Plays pay nothing, no interest. 1 cannot be written; The Sieve never appears. |  | — | tested ✓src ⚖ |
 | 7 | Luxury Tax | Hand size 10, −1 hand size per $5 held | **Wealth Tax** | Start with 6 Rewrites; −1 Rewrite per $5 held. |  | — | tested ✓src ⚖ |
-| 8 | Non-Perishable | Every Joker Eternal; expiring Jokers banned | **Constants Only** | Every Relic is Constant. Relics that expire or destroy themselves are banned. |  | — | tested ✓src ⚖ |
-| 9 | Medusa | Eternal Marble Joker; all face cards are Stone | **Medusa Grid** | Start with a Constant Zero Generator. A 7, 8 or 9 written into the grid turns its cell into a Zero cell. |  | — | tested ✓src ⚖ |
+| 8 | Non-Perishable | Every Joker Eternal; expiring Jokers banned | **Constants Only** | Every Relic is Constant. Relics that expire or destroy themselves are banned. |  | — | tested ✓src |
+| 9 | Medusa | Eternal Marble Joker; all face cards are Stone | **Medusa Grid** | Start with a Constant Zero Generator. A 7, 8 or 9 written into the grid turns its cell into a Zero cell. |  | — | tested ✓src |
 | 10 | Double or Nothing | Every card has a Red Seal; scored cards are permanently debuffed | **Echo Chamber** | Every cell has an Echo Mark. A digit that scores cannot be written again this Challenge. |  | — | tested ✓src ⚖ |
 | 11 | Typecast | After the Ante 4 Boss, Jokers become Eternal and Joker slots drop to 0 | **Typecast** | After the Ante 4 Boss, every owned Relic becomes Constant and no more can be added. |  | — | tested ✓src ⚖ |
 | 12 | Inflation | Prices rise $1 after every purchase; start with Credit Card; discount Vouchers banned | **Inflation** | Prices rise $1 after every purchase. Start with Negative Balance. Discount Rule and Halving Lemma are banned. |  | — | tested ✓src ⚖ |
 | 13 | Bram Poker | No Jokers in shop; eternal Vampire, Empress, Emperor, Magic Trick, Illusion | **Absorb Everything** | No Relics in the shop. Start with a Constant Absorb Coating, Charge, Toolbox, Tile Market and Coated Market. |  | — | tested ✓src ⚖ |
-| 14 | Fragile | All Glass cards; two negative eternal Oops! All 6s; enhancement sources banned | **Fragile** | Every special cell is Crystal. Start with two Inverse Constant Loaded Die. Cell packs and coating Tools are banned. |  | — | tested ✓src ⚖ |
-| 15 | Monolith | Eternal Obelisk and negative eternal Marble Joker | **Monolith** | 3 Plays per round. Start with a Constant Variance and an Inverse Constant Zero Generator. |  | — | tested ✓src ⚖ |
+| 14 | Fragile | All Glass cards; two negative eternal Oops! All 6s; enhancement sources banned | **Fragile** | Every special cell is Crystal. Start with two Inverse Constant Loaded Die. Cell packs and coating Tools are banned. |  | — | tested ✓src |
+| 15 | Monolith | Eternal Obelisk and negative eternal Marble Joker | **Monolith** | 3 Plays per round. Start with a Constant Variance and a Constant Zero Generator (it takes a Relic slot). |  | — | tested ✓src |
 | 16 | Blast Off | 2 hands, 2 discards, 4 Joker slots; Constellation, Rocket, both Planet Vouchers | **Escape** | 2 Plays, 2 Rewrites, 4 Relic slots. Start with Constant Astrolabe, Constant Escape Velocity, Star Catalog and Sky Survey. Induction Step, Strong Induction and Trade-off are banned. |  | — | tested ✓src ⚖ |
 | 17 | Five-Card Draw | Hand size 5, 7 Joker slots, 6 discards; Card Sharp and Joker; hand-size Jokers banned | **Six Rewrites** | 3 Plays, 6 Rewrites, 7 Relic slots (the cost stands in for the reference's smaller hand). Start with Recurrence Relation and Unit Vector. Capacity, Breadth and Shrinking Bound are banned. |  | — | tested ✓src ⚖ |
 | 18 | Golden Needle | 1 hand, 6 discards, $10 start, discards cost $1; Credit Card | **Golden Needle** | 1 Play, 6 Rewrites, start with $10; every Rewrite costs $1. Start with Negative Balance. Induction Step, Strong Induction and Trade-off are banned. |  | — | tested ✓src ⚖ |

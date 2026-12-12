@@ -1,91 +1,91 @@
 {
  "_base": {
-  "ante": 5.83,
+  "ante": 5.33,
   "runs": 6,
-  "wins": 1
+  "wins": 0
  },
  "c_blast": {
-  "ante": 4.67,
+  "ante": 4.17,
   "runs": 6,
-  "wins": 1
+  "wins": 0
  },
  "c_bram": {
-  "ante": 6.33,
+  "ante": 6.83,
   "runs": 6,
   "wins": 2
  },
  "c_city": {
-  "ante": 5.83,
+  "ante": 6.5,
   "runs": 6,
-  "wins": 1
+  "wins": 2
  },
  "c_cruelty": {
-  "ante": 4.17,
+  "ante": 4.0,
   "runs": 6,
   "wins": 0
  },
  "c_double": {
   "ante": 6.33,
   "runs": 6,
-  "wins": 2
- },
- "c_five": {
-  "ante": 8.33,
-  "runs": 6,
-  "wins": 4
- },
- "c_fragile": {
-  "ante": 7.17,
-  "runs": 6,
-  "wins": 2
- },
- "c_inflation": {
-  "ante": 4.0,
-  "runs": 6,
-  "wins": 0
- },
- "c_jokerless": {
-  "ante": 4.17,
-  "runs": 6,
-  "wins": 0
- },
- "c_kakuro": {
-  "ante": 5.33,
-  "runs": 6,
   "wins": 1
  },
- "c_knife": {
-  "ante": 9.0,
-  "runs": 6,
-  "wins": 6
- },
- "c_lux": {
+ "c_five": {
   "ante": 6.5,
   "runs": 6,
   "wins": 2
  },
- "c_mad": {
-  "ante": 5.33,
+ "c_fragile": {
+  "ante": 7.33,
   "runs": 6,
-  "wins": 1
+  "wins": 3
  },
- "c_medusa": {
-  "ante": 4.33,
+ "c_inflation": {
+  "ante": 3.83,
   "runs": 6,
   "wins": 0
  },
- "c_monolith": {
-  "ante": 8.17,
+ "c_jokerless": {
+  "ante": 3.67,
   "runs": 6,
-  "wins": 4
+  "wins": 0
+ },
+ "c_kakuro": {
+  "ante": 4.67,
+  "runs": 6,
+  "wins": 0
+ },
+ "c_knife": {
+  "ante": 5.83,
+  "runs": 6,
+  "wins": 0
+ },
+ "c_lux": {
+  "ante": 6.17,
+  "runs": 6,
+  "wins": 1
+ },
+ "c_mad": {
+  "ante": 5.33,
+  "runs": 6,
+  "wins": 0
+ },
+ "c_medusa": {
+  "ante": 7.0,
+  "runs": 6,
+  "wins": 1
+ },
+ "c_monolith": {
+  "ante": 8.33,
+  "runs": 6,
+  "wins": 3
  },
  "c_needle": {
-  "ante": 2.5,
+  "ante": 2.67,
   "runs": 6,
   "wins": 0
  },
  "c_nonperish": {
-  "ante": 6.67,
+  "ante": 8.0,
   "runs": 6,
   "wins": 3
  },
@@ -95,19 +95,19 @@
   "wins": 0
  },
  "c_rich": {
-  "ante": 7.33,
+  "ante": 6.67,
   "runs": 6,
-  "wins": 3
+  "wins": 2
  },
  "c_sink": {
-  "ante": 4.17,
+  "ante": 4.0,
   "runs": 6,
   "wins": 0
  },
  "c_typecast": {
-  "ante": 7.0,
+  "ante": 6.5,
   "runs": 6,
-  "wins": 3
+  "wins": 2
  },
  "c_xray": {
   "ante": 4.83,
