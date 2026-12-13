@@ -28,6 +28,14 @@ PALETTE = ["33444B", "2F8FE8", "F0544A", "F2B544", "3DBB87", "F5971C", "8B64D6",
 PAL = [tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) for h in PALETTE]
 
 
+def has_transparency(img):
+    """True when at least 5% of the picture is transparent: its background is transparency,
+    not magenta."""
+    a = img.getchannel("A")
+    h = a.histogram()
+    return sum(h[:128]) >= 0.05 * img.width * img.height
+
+
 def is_background(p):
     r, g, b = p[:3]
     # magenta and its blurred mixes: much more red and blue than green
@@ -142,9 +150,12 @@ def main():
         sys.exit("size must be the grid times a whole number")
     img = Image.open(src).convert("RGBA")
     px = img.load()
+    # A picture with a real transparent background uses its transparency alone: magenta keying
+    # would also remove strong purples such as (160, 64, 224).
+    transparent = has_transparency(img)
     for y in range(img.height):
         for x in range(img.width):
-            if is_background(px[x, y]) or px[x, y][3] < 128:
+            if px[x, y][3] < 128 or (not transparent and is_background(px[x, y])):
                 px[x, y] = (0, 0, 0, 0)
     box = img.getbbox()
     if not box:

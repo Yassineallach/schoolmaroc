@@ -37,9 +37,15 @@ _spec.loader.exec_module(_ia)
 _magenta = _ia.is_background
 
 
+TRANSPARENT = False    # set per sheet in main(): a sheet with a transparent background ignores magenta
+
+
 def is_background(p):
-    """Background: transparent (alpha under half) or the flat magenta the older prompts asked for."""
-    return (len(p) > 3 and p[3] < 128) or _magenta(p)
+    """Background: transparent (alpha under half), or flat magenta on sheets without transparency
+    (magenta keying would also remove strong purples, so it is off for transparent sheets)."""
+    if len(p) > 3 and p[3] < 128:
+        return True
+    return not TRANSPARENT and _magenta(p)
 
 
 def ink_profile(img, axis):
@@ -114,6 +120,9 @@ def main():
     if len(names) > cols * rows:
         sys.exit(f"{len(names)} names for {cols * rows} cells")
     img = Image.open(sheet).convert("RGBA")
+    global TRANSPARENT
+    TRANSPARENT = _ia.has_transparency(img)
+    print("background:", "transparent" if TRANSPARENT else "magenta")
     xs, okx = cuts(ink_profile(img, 0), cols)
     ys, oky = cuts(ink_profile(img, 1), rows)
     if not (okx and oky):
