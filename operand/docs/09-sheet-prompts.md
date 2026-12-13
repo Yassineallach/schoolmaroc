@@ -316,7 +316,106 @@ Cut it:
 python3 tools/slice-sheet.py theorems_c.png godot/art/theorems 4x3 64x64 128x128 tile_market coated_market regression deep_regression counterproof reformulation working_memory extended_memory brackets nested_brackets estimation error_bound
 ```
 
+## Bosses, sheet A (12)
+
+```
+Create a square image: a pixel art sprite sheet with 12 separate villain portraits in a grid of 4 columns and 3 rows. All cells are the same size. Each portrait sits alone in the middle of its cell, filling about 75% of it, with wide empty gaps between portraits so nothing touches or overlaps.
+
+Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps between the portraits. No shadows, no glow, no grid lines, no frames, no coins, no rims, no borders, no labels.
+
+Each portrait is the round face of a cartoon villain whose whole silhouette fits inside a circle (the game puts its own coin rim around it), shown from the front, mischievous rather than scary, and its look acts out the rule it imposes on the player.
+
+Style, identical for all 12: crisp retro pixel art, each portrait drawn on a 64×64 pixel grid and shown enlarged so every pixel is a sharp square block; no anti-aliasing, no blur. Dark ink (#343A46) outline around every shape, 3–4 shading tones per colour, light from the top left. Palette: blue #2F8FE8, red #F0544A, gold #F2B544, green #3DBB87, purple #8B64D6, cream #F3EFE4, ink #343A46 and their lighter/darker shades.
+A "cell" means a cream square tile with a dark outline; odd digits on cells are blue, even digits are red. A "clue cell" is a dark slate (#33444B) square split by a diagonal line with a white number in its top-right half. A "Play" is a red round game token. A "Rewrite" is a pink eraser. A "badge" means a FLAT six-sided purple medal seen from the front, never a cube. A "no-entry slash" is a red circle with a diagonal red bar across it. No text and no letters anywhere; digits and maths signs only where a description asks for them. Do not number the portraits.
+
+The 12 portraits, in reading order (left to right, top row first):
+1. A grumpy pink eraser monster with angry eyebrows, rubbing the numbers off two small clue cells beside its cheeks, a question mark left where each number was.
+2. A greedy round taxman with a top hat and a monocle, hugging a sack of gold coins to its chest, one empty purse dangling from its hand.
+3. A sleepy round grey cloud monster breathing fog over two small clue cells, their numbers hidden as question marks.
+4. A stern round iron ball with a heavy chain wrapped around it and a scowling face, a big red ×2 painted on its forehead.
+5. A round pale ghost face peeking from behind a purple veil, one small clue cell half behind the veil showing a question mark.
+6. A grumpy round face with a red down-arrow on its forehead, pressing a small ringed planet down with one hand.
+7. A stern round judge's face in a powdered grey wig, holding up a ÷ sign crossed by a red no-entry slash.
+8. A round dark swamp-mud blob with goggly eyes, splashing murk over two crossing clue cells and hiding their numbers.
+9. A long green caterpillar curled into a circle, its body segments are cells, three of them freshly lit with new digits 2, 5 and 8.
+10. A round grey stone statue head with blank eyes and a stern mouth, a − sign crossed by a red no-entry slash carved on its forehead.
+11. A round cracked-earth sun face, hot and dry, a pink eraser crumbling to dust in front of it.
+12. A round police officer's face with a peaked cap and a whistle, holding up a × sign crossed by a red no-entry slash.
+```
+
+Cut it:
+
+```
+python3 tools/slice-sheet.py bosses_a.png godot/art/bosses 4x3 64x64 128x128 eraser tax fog bound veil reducer integer murk long_line absolute drought prohibition
+```
+
+## Bosses, sheet B (12)
+
+```
+Create a square image: a pixel art sprite sheet with 12 separate villain portraits in a grid of 4 columns and 3 rows. All cells are the same size. Each portrait sits alone in the middle of its cell, filling about 75% of it, with wide empty gaps between portraits so nothing touches or overlaps.
+
+Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps between the portraits. No shadows, no glow, no grid lines, no frames, no coins, no rims, no borders, no labels.
+
+Each portrait is the round face of a cartoon villain whose whole silhouette fits inside a circle (the game puts its own coin rim around it), shown from the front, mischievous rather than scary, and its look acts out the rule it imposes on the player.
+
+Style, identical for all 12: crisp retro pixel art, each portrait drawn on a 64×64 pixel grid and shown enlarged so every pixel is a sharp square block; no anti-aliasing, no blur. Dark ink (#343A46) outline around every shape, 3–4 shading tones per colour, light from the top left. Palette: blue #2F8FE8, red #F0544A, gold #F2B544, green #3DBB87, purple #8B64D6, cream #F3EFE4, ink #343A46 and their lighter/darker shades.
+A "cell" means a cream square tile with a dark outline; odd digits on cells are blue, even digits are red. A "clue cell" is a dark slate (#33444B) square split by a diagonal line with a white number in its top-right half. A "Play" is a red round game token. A "Rewrite" is a pink eraser. A "badge" means a FLAT six-sided purple medal seen from the front, never a cube. A "no-entry slash" is a red circle with a diagonal red bar across it. No text and no letters anywhere; digits and maths signs only where a description asks for them. Do not number the portraits.
+
+The 12 portraits, in reading order (left to right, top row first):
+1. A round padlock-faced monster with chains for arms, holding a cell with a blue 7 locked behind a red no-entry slash.
+2. A round bouncer face with dark sunglasses, holding out a hand to stop a second row of cells 3, 4, 5 that copies the row 3, 4, 5 behind it.
+3. A round robot face whose chest screen shows only one pattern, cells 2, 4, 6, with a small padlock on the screen.
+4. A round face that is a metal kitchen sieve, mesh for a face and two eyes, prime cells 2, 3, 5 and 7 dropping through its holes, greyed out.
+5. A round whirlwind face spinning, sucking pencilled digits off a row of cells and leaving them blank.
+6. A round wise grey elephant face with a knot in its trunk, a row of cells behind it greyed out as already seen.
+7. A round one-eyed cyclops face, its single big eye staring, holding up exactly one red Play token.
+8. A round calm monk's face with closed eyes and a shaved head, a + sign crossed by a red no-entry slash floating above.
+9. A round toll-booth guard face with a striped barrier arm across its chin, a gold coin sliding off each of two cells into its booth.
+10. A round face split down the middle, the left half bright and the right half faded and transparent-looking, a small blue chip and a small red plus also cut in half beside it.
+11. A round face in an ornate purple masquerade mask, holding two cells whose digits are covered by question marks.
+12. A round shell-game hustler face with a thin moustache, three cups in front of it with two flat purple badges being swapped between them.
+```
+
+Cut it:
+
+```
+python3 tools/slice-sheet.py bosses_b.png godot/art/bosses 4x3 64x64 128x128 shackle injective constant sieve_boss recurrence_boss memory singular abstainer toll halving_boss mask permutation
+```
+
+## Bosses, sheet C (12)
+
+```
+Create a square image: a pixel art sprite sheet with 12 separate villain portraits in a grid of 4 columns and 3 rows. All cells are the same size. Each portrait sits alone in the middle of its cell, filling about 75% of it, with wide empty gaps between portraits so nothing touches or overlaps.
+
+Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps between the portraits. No shadows, no glow, no grid lines, no frames, no coins, no rims, no borders, no labels.
+
+Each portrait is the round face of a cartoon villain whose whole silhouette fits inside a circle (the game puts its own coin rim around it), shown from the front, mischievous rather than scary, and its look acts out the rule it imposes on the player.
+
+Style, identical for all 12: crisp retro pixel art, each portrait drawn on a 64×64 pixel grid and shown enlarged so every pixel is a sharp square block; no anti-aliasing, no blur. Dark ink (#343A46) outline around every shape, 3–4 shading tones per colour, light from the top left. Palette: blue #2F8FE8, red #F0544A, gold #F2B544, green #3DBB87, purple #8B64D6, cream #F3EFE4, ink #343A46 and their lighter/darker shades.
+A "cell" means a cream square tile with a dark outline; odd digits on cells are blue, even digits are red. A "clue cell" is a dark slate (#33444B) square split by a diagonal line with a white number in its top-right half. A "Play" is a red round game token. A "Rewrite" is a pink eraser. A "badge" means a FLAT six-sided purple medal seen from the front, never a cube. A "no-entry slash" is a red circle with a diagonal red bar across it. No text and no letters anywhere; digits and maths signs only where a description asks for them. Do not number the portraits.
+
+The 12 portraits, in reading order (left to right, top row first):
+1. A round hooded face lit from below, holding a flat purple badge out over a small stone altar, cells beside it greyed out.
+2. A round grinning face whose two eyes are joined into a sideways figure eight (infinity), a big red ×3 on its forehead.
+3. A round face holding an unplugged power cord, a flat purple badge beside it greyed out with a red no-entry slash.
+4. A round face with a big red pushpin stuck in its hat, the pin pinning one cell with a red 4 in place.
+5. A round samurai face with a topknot, holding a katana shaped like a ÷ sign, a cell marked + sliced in half beside it.
+6. A round strict schoolteacher face with glasses and a tight bun, pointing a ruler at a messy jumble of cells it rejects.
+7. A round green parrot face squawking, a speech bubble that copies a small row of cells 1, 2, 3, a red ×0.5 beside it.
+8. A round face drawn upside down, curved arrows around it turning a row of + + + cells into a mixed row + × −.
+9. A round old wizard face with a long grey beard and a pointed hat, holding a staff topped with a glowing cell showing a blue 7.
+10. A round examiner face with half-moon glasses and a clipboard, two ticked boxes on the clipboard, one with a + and one with a ×.
+11. A round face shaped like the ÷ sign itself: its two dots are the eyes and the bar is a stern flat mouth.
+12. A round drill sergeant face with a flat cap shouting, cells 1, 2, 3, 4 lined up in rising order below it like soldiers.
+```
+
+Cut it:
+
+```
+python3 tools/slice-sheet.py bosses_c.png godot/art/bosses 4x3 64x64 128x128 sacrifice infinity null_function fixed_point divider purist_boss repeater_boss inverter prime_master examiner obelus_boss ordinal
+```
+
 ---
 
-The other categories (Bosses 36, Lemmas 24, Upgrades 12, Packs 5, Rule Variants 20) follow the
+The other categories (Lemmas 24, Upgrades 12, Packs 5, Rule Variants 20) follow the
 same template, in sheets of up to 16, with a transparent background.
