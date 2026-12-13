@@ -66,7 +66,10 @@ BODY_DC = [(PX_TOP, 0.0), (500, -4), (850, -14), (1140, -10)]
 # eyes: centres and half sizes in the front image
 EYE_X, EYE_Y, EYE_HW, EYE_HH = 98.0, 376.5, 59.0, 80.5
 # arms: centre line from the buried shoulder to the rounded tip, radius along it
-ARM_PATH = [(-300, 642, 0), (-424, 698, 30), (-452, 786, 104), (-394, 842, 170)]
+ARM_PATH = [(-300, 646, 0), (-414, 706, 30), (-450, 788, 104), (-394, 842, 170)]
+# shoulder web: a soft wedge (hidden, fused into the skin) carrying the long curve from head to arm
+WEB_PATH = [(-300, 500, -12), (-372, 568, -6), (-440, 640, 0)]
+WEB_R = [(0.0, 48), (1.0, 64)]
 ARM_R = [(0.0, 96), (0.35, 110), (0.72, 109), (1.0, 101)]
 # feet: centre, half width, half length, upper / lower half height
 FOOT_C = (203.0, 1168.0, 16.0)
@@ -218,17 +221,18 @@ class Spine:
                 return p, t, n
 
 
-def make_arm(side, coll):
-    pts = [P(x * side, y, d) for x, y, d in ARM_PATH]
+def make_arm(side, coll, path=None, radii=None, name="Arm", track=True):
+    path, radii = path or ARM_PATH, radii or ARM_R
+    pts = [P(x * side, y, d) for x, y, d in path]
     sp = Spine(catmull(pts))
-    r0, r1 = interp(ARM_R, 0.0) * S, interp(ARM_R, 1.0) * S
+    r0, r1 = interp(radii, 0.0) * S, interp(radii, 1.0) * S
     samples = []
     for i in range(24):                                   # rounded root cap
         th = math.pi / 2 * i / 24
         samples.append((-r0 * math.cos(th), r0 * math.sin(th), r0 * math.sin(th), 0.0))
     for i in range(61):
         u = i / 60
-        r = interp(ARM_R, u) * S
+        r = interp(radii, u) * S
         samples.append((u * sp.L, r, r, 0.0))
     for i in range(1, 25):                                # rounded tip cap
         ph = math.pi / 2 * i / 24
@@ -240,8 +244,120 @@ def make_arm(side, coll):
         b = t.cross(n)
         return p + n * y + b * x
 
-    ob = revolve("Arm." + ("L" if side > 0 else "R"), prof, place, 16, coll)
+    ob = revolve(name + "." + ("L" if side > 0 else "R"), prof, place, 16, coll)
+    if track:
+        SPINES[ob.name] = [p.copy() for p in sp.p]
     return ob
+
+
+SPINES = {}
+FILLET_TOP_PX = 175.0     # long sweep from the head down into the top of the arm (reference silhouette)
+FILLET_LOW_PX = 60.0      # tighter blend under the arm; both fade to a crease at the hand
+
+
+def _smoothstep(e0, e1, x):
+    t = min(1.0, max(0.0, (x - e0) / (e1 - e0)))
+    return t * t * (3 - 2 * t)
+
+
+def fuse(body, arms, coll, voxel=0.0040, extra=()):
+    """One continuous skin for torso + arms: voxel union, then a weighted smooth that rounds the
+    shoulder junction into a soft fillet. The fillet fades out along the arm, so the hand keeps a
+    crisp crease where it rests on the belly, as in the reference."""
+    import numpy as np
+    dg = bpy.context.evaluated_depsgraph_get()
+    bm = bmesh.new()
+    for ob in [body] + arms + list(extra):
+        me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
+        me.transform(ob.matrix_world)
+        bm.from_mesh(me)
+        bpy.data.meshes.remove(me)
+    union = bpy.data.meshes.new("Union")
+    bm.to_mesh(union)
+    bm.free()
+    tmp = bpy.data.objects.new("Union", union)
+    coll.objects.link(tmp)
+    rm = tmp.modifiers.new("Remesh", "REMESH")
+    rm.mode = "VOXEL"
+    rm.voxel_size = voxel
+    rm.adaptivity = 0.0
+    bpy.context.view_layer.update()
+    me = bpy.data.meshes.new_from_object(tmp.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    bpy.data.objects.remove(tmp, do_unlink=True)
+    bpy.data.meshes.remove(union)
+    me.name = "Body"
+
+    nv = len(me.vertices)
+    V = np.empty(nv * 3)
+    me.vertices.foreach_get("co", V)
+    V = V.reshape(-1, 3)
+    E = np.empty(len(me.edges) * 2, dtype=np.int64)
+    me.edges.foreach_get("vertices", E)
+    E = E.reshape(-1, 2)
+    deg = np.bincount(E.ravel(), minlength=nv).astype(float)
+
+    dg = bpy.context.evaluated_depsgraph_get()
+    bvh_b = BVHTree.FromObject(body, dg)
+    bvh_a = [BVHTree.FromObject(a, dg) for a in arms]
+    spines = [np.array([p[:] for p in SPINES[a.name]]) for a in arms]
+    R0 = FILLET_TOP_PX * S
+    W = np.zeros(nv)
+    for i in range(nv):
+        p = Vector(V[i])
+        db = (bvh_b.find_nearest(p)[0] - p).length
+        best, k = 1e9, 0
+        for j, b in enumerate(bvh_a):
+            d = (b.find_nearest(p)[0] - p).length
+            if d < best:
+                best, k = d, j
+        seam = max(db, best)
+        if seam >= R0:
+            continue
+        sp = spines[k]
+        jn = int(np.argmin(((sp - V[i]) ** 2).sum(1)))
+        u = jn / (len(sp) - 1)
+        off = V[i] - sp[jn]
+        up = off[2] / (np.linalg.norm(off) + 1e-9)          # +1 above the arm, -1 underneath
+        r_dir = FILLET_LOW_PX + (FILLET_TOP_PX - FILLET_LOW_PX) * _smoothstep(-0.2, 0.6, up)
+        R = r_dir * S * (1.0 - _smoothstep(0.30, 0.66, u))
+        if R > 1e-6:
+            W[i] = 1.0 - _smoothstep(0.0, R, seam)
+
+    def laplace(V, lam, w):
+        acc = np.zeros_like(V)
+        np.add.at(acc, E[:, 0], V[E[:, 1]])
+        np.add.at(acc, E[:, 1], V[E[:, 0]])
+        avg = acc / deg[:, None]
+        return V + (lam * w)[:, None] * (avg - V)
+
+    for _ in range(int(os.environ.get("FILLET_ITERS", "700"))):   # fillet
+        V = laplace(V, 0.6, W)
+    ones = np.ones(nv)
+    for _ in range(4):                         # remove voxel stair-stepping everywhere (Taubin, no shrink)
+        V = laplace(V, 0.5, ones)
+        V = laplace(V, -0.53, ones)
+    me.vertices.foreach_set("co", V.ravel())
+    me.update()
+    carve_eye_grooves(me)
+    me.shade_smooth()
+    ob = bpy.data.objects.new("Body", me)
+    coll.objects.link(ob)
+    return ob
+
+
+def carve_eye_grooves(me, depth_px=3.5, width=0.055):
+    """A soft groove round each eye socket (the thin shadowed line in the reference)."""
+    import numpy as np
+    nv = len(me.vertices)
+    V = np.empty(nv * 3); me.vertices.foreach_get("co", V); V = V.reshape(-1, 3)
+    N = np.empty(nv * 3); me.vertices.foreach_get("normal", N); N = N.reshape(-1, 3)
+    for side in (1, -1):
+        ex, ez = EYE_X * side * S, (PX_GROUND - EYE_Y) * S
+        rho = np.sqrt(((V[:, 0] - ex) / (EYE_HW * S)) ** 2 + ((V[:, 2] - ez) / (EYE_HH * S)) ** 2)
+        g = depth_px * S * np.exp(-((rho - 1.0) / width) ** 2) * (V[:, 1] < 0)
+        V -= N * g[:, None]
+    me.vertices.foreach_set("co", V.ravel())
+    me.update()
 
 
 def make_foot(side, coll):
@@ -264,25 +380,54 @@ def make_foot(side, coll):
                    lambda ax, x, y, off: c + Vector((x, y, ax)), 14, coll)
 
 
-def make_eye(side, body, coll):
+def make_eye(side, body, coll, n=24, bulge_px=14.0):
+    """Eye shaped exactly like the reference from the front: an upright oval projected onto the
+    face, domed outward, its rim dipping under the skin into the groove."""
     dg = bpy.context.evaluated_depsgraph_get()
     bvh = BVHTree.FromObject(body, dg)
-    tgt = P(EYE_X * side, EYE_Y)
-    loc, nrm, _, _ = bvh.ray_cast(Vector((tgt.x, -3.0, tgt.z)), Vector((0, 1, 0)))
-    n = (nrm.normalized() + Vector((0, -1, 0))).normalized()   # face mostly forward, like the reference
-    x = Vector((0, 0, 1)).cross(n).normalized()
-    y = n.cross(x)
-    depth = 26.0
-    rot = Matrix((x, y, n)).transposed()
-    centre = loc - n * (depth - 13.0) * S                       # 13 px of glossy bulge above the skin
-    samples = []
-    N = 40
-    for i in range(N + 1):
-        th = -math.pi / 2 + math.pi * i / N
-        samples.append((depth * math.sin(th) * S, EYE_HW * math.cos(th) * S, EYE_HH * math.cos(th) * S, 0.0))
-    prof = Profile(samples)
-    return revolve("Eye." + ("L" if side > 0 else "R"), prof,
-                   lambda ax, px, py, off: centre + rot @ Vector((px, py, ax)), 10, coll)
+    ex, ez = EYE_X * side * S, (PX_GROUND - EYE_Y) * S
+    hw, hh = EYE_HW * S, EYE_HH * S
+
+    def onface(u, v, h_px):
+        x, z = ex + u * hw, ez + v * hh
+        loc, nrm, _, _ = bvh.ray_cast(Vector((x, -3.0, z)), Vector((0, 1, 0)))
+        return loc + nrm * h_px * S
+
+    verts, faces = [], []
+    row = n + 1
+    for j in range(row):
+        b = -1 + 2 * j / n
+        for i in range(row):
+            a = -1 + 2 * i / n
+            u, v = a * math.sqrt(1 - b * b / 2), b * math.sqrt(1 - a * a / 2)   # square -> disc
+            r = min(1.0, math.hypot(u, v))
+            verts.append(onface(u, v, bulge_px * (1 - r ** 2.4) ** 0.5 - 1.5))
+    for j in range(n):
+        for i in range(n):
+            q = j * row + i
+            faces.append((q, q + 1, q + row + 1, q + row))
+    # skirt: the boundary loop continued down into the body so no edge is ever visible
+    loop = [(i, 0) for i in range(n)] + [(n, j) for j in range(n)] + \
+           [(i, n) for i in range(n, 0, -1)] + [(0, j) for j in range(n, 0, -1)]
+    base = len(verts)
+    for (i, j) in loop:
+        a, b = -1 + 2 * i / n, -1 + 2 * j / n
+        u, v = a * math.sqrt(1 - b * b / 2), b * math.sqrt(1 - a * a / 2)
+        verts.append(onface(u * 0.995, v * 0.995, -14.0))
+    L = len(loop)
+    for k in range(L):
+        a0, a1 = loop[k], loop[(k + 1) % L]
+        b0, b1 = a0[1] * row + a0[0], a1[1] * row + a1[0]
+        faces.append((b1, b0, base + k, base + (k + 1) % L))
+    me = bpy.data.meshes.new("Eye")
+    me.from_pydata(verts, [], faces)
+    me.update()
+    if me.polygons[n // 2 * n + n // 2].normal.y > 0:          # make the dome face the viewer
+        me.flip_normals()
+    me.shade_smooth()
+    ob = bpy.data.objects.new("Eye." + ("L" if side > 0 else "R"), me)
+    coll.objects.link(ob)
+    return ob
 
 
 # ------------------------------------------------------------------ materials
@@ -308,10 +453,10 @@ def material_eye():
     m.use_nodes = True
     b = m.node_tree.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = (*EYE_BLACK, 1)
-    b.inputs["Roughness"].default_value = 0.32
-    b.inputs["Specular IOR Level"].default_value = 0.4
-    b.inputs["Coat Weight"].default_value = 0.35
-    b.inputs["Coat Roughness"].default_value = 0.28
+    b.inputs["Roughness"].default_value = 0.28
+    b.inputs["Specular IOR Level"].default_value = 0.22
+    b.inputs["Coat Weight"].default_value = 0.18
+    b.inputs["Coat Roughness"].default_value = 0.2
     m.diffuse_color = (*EYE_BLACK, 1)
     return m
 
@@ -453,12 +598,18 @@ def build():
         colls[name] = c
 
     orange, eye_mat = material_orange(), material_eye()
-    body = make_body(colls["BODY"])
-    parts = [body]
-    for side in (1, -1):
-        parts.append(make_arm(side, colls["ARMS"]))
-        parts.append(make_foot(side, colls["FEET"]))
-    for ob in parts:
+    src = make_body(colls["BODY"])
+    src.name = "Body_Source"
+    arms = [make_arm(side, colls["ARMS"]) for side in (1, -1)]
+    webs = [make_arm(side, colls["ARMS"], WEB_PATH, WEB_R, "ShoulderWeb", track=False) for side in (1, -1)]
+    feet = [make_foot(side, colls["FEET"]) for side in (1, -1)]
+    bpy.context.view_layer.update()
+    body = fuse(src, arms, colls["BODY"], extra=webs)
+    # the procedural source shapes stay in the file for editing; the fused skin is what renders
+    for ob in [src] + arms + webs:
+        ob.hide_render = True
+        ob.hide_set(True)
+    for ob in [src, body] + arms + feet:
         ob.data.materials.append(orange)
     bpy.context.view_layer.update()
     for side in (1, -1):
