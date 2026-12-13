@@ -210,7 +210,7 @@ func _draw_art(r: Rect2, tex: Texture2D) -> void:
 			draw_colored_polygon(hex.call(1.0, c), accent.darkened(0.25))
 			draw_colored_polygon(hex.call(0.9, c), accent)
 			draw_colored_polygon(hex.call(0.82, c), Color("1d2747"))
-			var side := rad * 1.78
+			var side := rad * 2.1
 			draw_texture_rect(tex, Rect2(c - Vector2(side, side) / 2.0, Vector2(side, side)), false)
 			if selected:
 				var ring: PackedVector2Array = hex.call(1.08, c)
