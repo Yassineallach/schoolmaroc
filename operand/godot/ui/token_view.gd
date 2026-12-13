@@ -190,7 +190,7 @@ static func art_texture(path: String) -> Texture2D:
 	return t
 
 
-## A token with a picture. Relics keep their hexagon (its rim shows rarity) and Boss coins
+## A token with a picture. Relics get a rectangular frame (its rim shows rarity) and Boss coins
 ## their coin, with the picture on the face; every other kind is the picture itself.
 func _draw_art(r: Rect2, tex: Texture2D) -> void:
 	var bh := _band_h(r) + 4 if show_title and title != "" else 0.0
@@ -199,23 +199,25 @@ func _draw_art(r: Rect2, tex: Texture2D) -> void:
 	var ts := tex.get_size()
 	match kind:
 		"relic":
-			var rad: float = min(avail.x, avail.y) * 0.5
-			var hex := func(scale: float, at: Vector2) -> PackedVector2Array:
-				var pts := PackedVector2Array()
-				for i in 6:
-					var a := TAU * i / 6.0 + PI / 6.0
-					pts.append(at + Vector2(cos(a), sin(a)) * rad * scale)
-				return pts
-			draw_colored_polygon(hex.call(_shadow_scale, c + _shadow), Color(0, 0, 0, 0.32))
-			draw_colored_polygon(hex.call(1.0, c), accent.darkened(0.25))
-			draw_colored_polygon(hex.call(0.9, c), accent)
-			draw_colored_polygon(hex.call(0.82, c), Color("1d2747"))
-			var side := rad * 2.1
-			draw_texture_rect(tex, Rect2(c - Vector2(side, side) / 2.0, Vector2(side, side)), false)
+			# A framed portrait: rarity-coloured rim, dark face, the picture fully inside.
+			var h: float = minf(avail.y, avail.x * 1.15)
+			var w: float = minf(avail.x, h * 0.88)
+			var frame := Rect2(c - Vector2(w, h) / 2.0, Vector2(w, h))
+			var rad := int(w * 0.12)
+			draw_style_box(K.sb(Color(0, 0, 0, 0.32), rad, 0), Rect2(c + (frame.position - c) * _shadow_scale + _shadow, frame.size * _shadow_scale))
+			var body := K.sb(Color("1d2747"), rad, 0)
+			body.set_border_width_all(maxi(3, int(w * 0.05)))
+			body.border_color = accent
+			draw_style_box(body, frame)
+			var inner := frame.grow(-maxf(3.0, w * 0.05) - 2.0)
+			var side: float = minf(inner.size.x, inner.size.y)
+			draw_texture_rect(tex, Rect2(inner.get_center() - Vector2(side, side) / 2.0, Vector2(side, side)), false)
 			if selected:
-				var ring: PackedVector2Array = hex.call(1.08, c)
-				ring.append(ring[0])
-				draw_polyline(ring, K.GOLD, 4.0)
+				var ring := K.sb(Color(0, 0, 0, 0), rad + 3, 0)
+				ring.set_border_width_all(4)
+				ring.border_color = K.GOLD
+				ring.draw_center = false
+				draw_style_box(ring, frame.grow(4))
 		"chip":
 			var rr: float = min(avail.x, avail.y) * 0.5
 			draw_circle(c + _shadow + Vector2(1, 1), rr * _shadow_scale, Color(0, 0, 0, 0.32))
