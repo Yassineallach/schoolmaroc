@@ -1,8 +1,8 @@
-# Relic prompts: the four mascots in many guises (19 sheets of 9)
+# Relic prompts: the four mascots as magic users (19 sheets of 9)
 
 Every Relic is one of the game's four mascots, PLUS, MINUS, DIVIDE and TIMES
-(`docs/art-reference/sign-folk.png`), in a different costume or theme suggested by its name, the way
-a joker deck shows the same jester in many guises. The pictures don't show effects.
+(`docs/art-reference/sign-folk.png`), as a different kind of magic user suggested by its name:
+wizards, sorcerers, alchemists, seers, enchanters. The pictures don't show effects.
 
 **Attach `docs/art-reference/sign-folk.png` to every prompt** so ChatGPT keeps the mascots exactly as
 drawn. Paste the sheet prompt unchanged, then cut the image with the command under it. The cut
@@ -11,24 +11,24 @@ files go to `godot/art/relic_scenes/`.
 ## Sheet 1 of 19: Unit Vector, Factor, Summand, Subtrahend, Divisor, Doublet, Runner, Stepper, Successor
 
 ```
-Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷, whose top dot is its head) and TIMES (the red ×). Every illustration below is one of them (sometimes two), drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. Like a deck of collectible cards that always shows the same character in a different guise, each illustration dresses the mascot in a new costume and theme; its shape and colour never change.
+Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷, whose top dot is its head) and TIMES (the red ×). Every illustration below is one of them (sometimes two), drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. The whole set has a MAGIC theme: each illustration shows the mascot as a different kind of magic user or magical guise (wizards, sorcerers, alchemists, seers, enchanters), with robes, hats, wands, staffs, potions, runes and glowing sparkles; its shape and colour never change.
 
 Create a square image: a pixel art sprite sheet with 9 separate character illustrations in a grid of 3 columns and 3 rows. All cells are the same size. Each illustration sits alone in the middle of its cell, filling about 80% of it, with wide empty gaps between illustrations so nothing touches or overlaps.
 
-Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no glow, no grid lines, no frames, no cards, no borders, no labels.
+Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no grid lines, no frames, no cards, no borders, no labels; magic sparkles and glows stay close around each character.
 
-Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. Items marked LEGENDARY are grander: gold trim, a regal pose, a radiant presence. No text and no letters anywhere. Do not number the illustrations.
+Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. Items marked LEGENDARY are grander: gold trim, a regal pose, a radiant magical presence. No text and no letters anywhere. Do not number the illustrations.
 
 The 9 illustrations, in reading order (left to right, top row first):
-1. PLUS as a superhero in a tiny cape with an arrow emblem, striking a heroic pose.
-2. TIMES as a burly blacksmith in a leather apron, hammer over its shoulder.
-3. PLUS as a construction worker in a yellow hard hat, holding a trowel.
-4. MINUS as a sneaky cat burglar in a black eye mask, tiptoeing with a sack.
-5. DIVIDE as a samurai in armour with a headband, katana drawn.
-6. PLUS as a circus juggler in a striped vest, juggling two balls.
-7. PLUS as a marathon runner in a sweatband and running vest, mid-stride.
-8. PLUS as a mountain hiker with a backpack and walking stick.
-9. PLUS as a royal heir in a small crown and velvet robe, waving.
+1. PLUS as an apprentice wizard in a tiny pointed hat, waving a wand with a single spark.
+2. TIMES as a forge-mage in a rune-etched apron, hammering a glowing enchanted anvil.
+3. PLUS as a summoner in a hooded robe, a small magic circle glowing at its feet.
+4. MINUS as a shadow thief-mage in a dark cloak, vanishing in a puff of smoke.
+5. DIVIDE as a spellblade warrior-mage with a glowing rune sword.
+6. PLUS as a mirror-mage conjuring a ghostly twin of itself beside it.
+7. PLUS as a swift wind-mage with a flowing scarf, trailing magic sparkles.
+8. PLUS as a mage climbing a floating staircase of glowing rune stones.
+9. PLUS as a young sorcerer prince in a starry cloak and small crown.
 ```
 
 Cut it:
@@ -40,24 +40,24 @@ python3 tools/slice-sheet.py relics_01.png godot/art/relic_scenes 3x3 64x64 128x
 ## Sheet 2 of 19: Monotone, Mirror, Sprinter, Strider, Induction, Homogeneous, Half-Line, Negative Balance, Reserve
 
 ```
-Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷, whose top dot is its head) and TIMES (the red ×). Every illustration below is one of them (sometimes two), drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. Like a deck of collectible cards that always shows the same character in a different guise, each illustration dresses the mascot in a new costume and theme; its shape and colour never change.
+Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷, whose top dot is its head) and TIMES (the red ×). Every illustration below is one of them (sometimes two), drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. The whole set has a MAGIC theme: each illustration shows the mascot as a different kind of magic user or magical guise (wizards, sorcerers, alchemists, seers, enchanters), with robes, hats, wands, staffs, potions, runes and glowing sparkles; its shape and colour never change.
 
 Create a square image: a pixel art sprite sheet with 9 separate character illustrations in a grid of 3 columns and 3 rows. All cells are the same size. Each illustration sits alone in the middle of its cell, filling about 80% of it, with wide empty gaps between illustrations so nothing touches or overlaps.
 
-Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no glow, no grid lines, no frames, no cards, no borders, no labels.
+Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no grid lines, no frames, no cards, no borders, no labels; magic sparkles and glows stay close around each character.
 
-Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. Items marked LEGENDARY are grander: gold trim, a regal pose, a radiant presence. No text and no letters anywhere. Do not number the illustrations.
+Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. Items marked LEGENDARY are grander: gold trim, a regal pose, a radiant magical presence. No text and no letters anywhere. Do not number the illustrations.
 
 The 9 illustrations, in reading order (left to right, top row first):
-1. PLUS as a bored opera singer in a tuxedo, singing one long note.
-2. MINUS as a vain movie star in sunglasses, admiring itself in a hand mirror.
-3. MINUS as a sea king with a crown and a three-pronged trident.
-4. DIVIDE as a stilt-walking street performer in a striped costume.
-5. MINUS as an electrician with a tool belt and a coil of wire.
-6. TIMES as a milkman with a crate of identical milk bottles.
-7. DIVIDE as a carpenter with a pencil behind its ear and a folding ruler.
-8. MINUS as a broke gambler with empty pockets turned out and a patched hat.
-9. PLUS as a park ranger in a wide-brimmed hat with binoculars.
+1. PLUS as a chanting mage in plain grey robes, a single rune hovering above it.
+2. MINUS as an illusionist gazing into an enchanted hand mirror that glows.
+3. MINUS as a sea sorcerer in a coral crown holding a glowing trident.
+4. DIVIDE as a mage stepping through two glowing portals at once.
+5. MINUS as a lightning mage with crackling electricity between its gloves.
+6. TIMES as an alchemist lining up identical bubbling potion bottles.
+7. DIVIDE as a mage holding a staff that is broken in half, sparks at the break.
+8. MINUS as a cursed wizard with empty pockets and a gloomy rain cloud above it.
+9. PLUS as a hoarding wizard guarding a treasure chest of glowing scrolls.
 ```
 
 Cut it:
@@ -69,24 +69,24 @@ python3 tools/slice-sheet.py relics_02.png godot/art/relic_scenes 3x3 64x64 128x
 ## Sheet 3 of 19: Limit, Octave, Random Variable, Minimum, Entropy, Prime Chip, Set Theory, Patience, Half-Life
 
 ```
-Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷, whose top dot is its head) and TIMES (the red ×). Every illustration below is one of them (sometimes two), drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. Like a deck of collectible cards that always shows the same character in a different guise, each illustration dresses the mascot in a new costume and theme; its shape and colour never change.
+Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷, whose top dot is its head) and TIMES (the red ×). Every illustration below is one of them (sometimes two), drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. The whole set has a MAGIC theme: each illustration shows the mascot as a different kind of magic user or magical guise (wizards, sorcerers, alchemists, seers, enchanters), with robes, hats, wands, staffs, potions, runes and glowing sparkles; its shape and colour never change.
 
 Create a square image: a pixel art sprite sheet with 9 separate character illustrations in a grid of 3 columns and 3 rows. All cells are the same size. Each illustration sits alone in the middle of its cell, filling about 80% of it, with wide empty gaps between illustrations so nothing touches or overlaps.
 
-Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no glow, no grid lines, no frames, no cards, no borders, no labels.
+Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no grid lines, no frames, no cards, no borders, no labels; magic sparkles and glows stay close around each character.
 
-Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. Items marked LEGENDARY are grander: gold trim, a regal pose, a radiant presence. No text and no letters anywhere. Do not number the illustrations.
+Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. Items marked LEGENDARY are grander: gold trim, a regal pose, a radiant magical presence. No text and no letters anywhere. Do not number the illustrations.
 
 The 9 illustrations, in reading order (left to right, top row first):
-1. MINUS as a traffic police officer holding up a stop paddle.
-2. TIMES as a concert pianist in tails, playing a tiny piano.
-3. DIVIDE as a fortune-wheel game show host in a sparkly jacket.
-4. MINUS as a coal miner with a headlamp helmet and a pickaxe.
-5. DIVIDE as a mad scientist with wild white hair and a bubbling flask.
-6. PLUS as a casino dealer in a waistcoat and visor, flipping a poker chip.
-7. PLUS as a ringmaster in a red coat and top hat, cracking a whip.
-8. MINUS as a meditating monk in orange robes, sitting cross-legged.
-9. DIVIDE as a scientist in a hazmat suit with a glowing green vial.
+1. MINUS as a weary wizard with a burnt-out wand, its last spark fizzling.
+2. TIMES as a bard-mage playing an enchanted lute, music notes glowing.
+3. DIVIDE as a chaos mage juggling glowing dice in the air.
+4. MINUS as a gnome-sized earth mage in a mushroom hat.
+5. DIVIDE as a wild chaos sorcerer with swirling purple magic around its gloves.
+6. PLUS as a fortune mage flipping a glowing enchanted coin.
+7. PLUS as a circle mage drawing a glowing ring of runes in the air.
+8. MINUS as a sage meditating in mid-air, a glowing hourglass floating beside it.
+9. DIVIDE as an alchemist holding a half-empty potion glowing green.
 ```
 
 Cut it:
@@ -98,24 +98,24 @@ python3 tools/slice-sheet.py relics_03.png godot/art/relic_scenes 3x3 64x64 128x
 ## Sheet 4 of 19: Even Function, Odd Function, Identity, Dividend, Recurrence, Composite Streak, Accrual, Monotonic, Decay
 
 ```
-Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷, whose top dot is its head) and TIMES (the red ×). Every illustration below is one of them (sometimes two), drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. Like a deck of collectible cards that always shows the same character in a different guise, each illustration dresses the mascot in a new costume and theme; its shape and colour never change.
+Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷, whose top dot is its head) and TIMES (the red ×). Every illustration below is one of them (sometimes two), drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. The whole set has a MAGIC theme: each illustration shows the mascot as a different kind of magic user or magical guise (wizards, sorcerers, alchemists, seers, enchanters), with robes, hats, wands, staffs, potions, runes and glowing sparkles; its shape and colour never change.
 
 Create a square image: a pixel art sprite sheet with 9 separate character illustrations in a grid of 3 columns and 3 rows. All cells are the same size. Each illustration sits alone in the middle of its cell, filling about 80% of it, with wide empty gaps between illustrations so nothing touches or overlaps.
 
-Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no glow, no grid lines, no frames, no cards, no borders, no labels.
+Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no grid lines, no frames, no cards, no borders, no labels; magic sparkles and glows stay close around each character.
 
-Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. Items marked LEGENDARY are grander: gold trim, a regal pose, a radiant presence. No text and no letters anywhere. Do not number the illustrations.
+Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. Items marked LEGENDARY are grander: gold trim, a regal pose, a radiant magical presence. No text and no letters anywhere. Do not number the illustrations.
 
 The 9 illustrations, in reading order (left to right, top row first):
-1. PLUS as a ballet dancer in a tutu, perfectly balanced on one foot.
-2. MINUS as a mime with a painted face and striped shirt, trapped in an invisible box.
-3. PLUS as a secret agent in a trench coat flashing an ID badge.
-4. DIVIDE as a rich tycoon in a top hat and monocle, holding a money bag.
-5. TIMES as a hamster-wheel runner in a tracksuit, endlessly jogging.
-6. TIMES as a skateboarder in a cap, doing a kickflip with a flame trail.
-7. PLUS as a farmer in overalls and a straw hat, holding a watering can.
-8. PLUS as a mountain climber with ropes and a flag, reaching a summit.
-9. MINUS as a spooky zombie with ragged clothes and arms out.
+1. PLUS as a balance mage holding two glowing orbs in perfect symmetry.
+2. MINUS as a snake charmer mage with a glowing serpent curling around it.
+3. PLUS as a mage looking at its own glowing reflection in a magic pool.
+4. DIVIDE as a treasure wizard splitting a glowing gold coin with a spell.
+5. TIMES as a time mage spinning inside a glowing clock-face circle.
+6. TIMES as a fire mage with a trail of flames streaking behind it.
+7. PLUS as a garden druid growing a glowing coin tree.
+8. PLUS as a levitating mage rising higher on a column of light.
+9. MINUS as a necromancer in a tattered cloak, a candle melting in its hand.
 ```
 
 Cut it:
@@ -127,24 +127,24 @@ python3 tools/slice-sheet.py relics_04.png godot/art/relic_scenes 3x3 64x64 128x
 ## Sheet 5 of 19: Adjacency, Remainder, Sieve, Gradient, Base Case, Assignment, Isotope, Abstention, Perfect Square
 
 ```
-Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷, whose top dot is its head) and TIMES (the red ×). Every illustration below is one of them (sometimes two), drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. Like a deck of collectible cards that always shows the same character in a different guise, each illustration dresses the mascot in a new costume and theme; its shape and colour never change.
+Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷, whose top dot is its head) and TIMES (the red ×). Every illustration below is one of them (sometimes two), drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. The whole set has a MAGIC theme: each illustration shows the mascot as a different kind of magic user or magical guise (wizards, sorcerers, alchemists, seers, enchanters), with robes, hats, wands, staffs, potions, runes and glowing sparkles; its shape and colour never change.
 
 Create a square image: a pixel art sprite sheet with 9 separate character illustrations in a grid of 3 columns and 3 rows. All cells are the same size. Each illustration sits alone in the middle of its cell, filling about 80% of it, with wide empty gaps between illustrations so nothing touches or overlaps.
 
-Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no glow, no grid lines, no frames, no cards, no borders, no labels.
+Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no grid lines, no frames, no cards, no borders, no labels; magic sparkles and glows stay close around each character.
 
-Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. Items marked LEGENDARY are grander: gold trim, a regal pose, a radiant presence. No text and no letters anywhere. Do not number the illustrations.
+Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. Items marked LEGENDARY are grander: gold trim, a regal pose, a radiant magical presence. No text and no letters anywhere. Do not number the illustrations.
 
 The 9 illustrations, in reading order (left to right, top row first):
-1. PLUS as a friendly neighbour in a cardigan, waving over a picket fence.
-2. DIVIDE as a leftovers chef in a white hat, holding a doggy bag.
-3. DIVIDE as a gold prospector with a beard, panning in a river.
-4. PLUS as a skier in goggles and a bobble hat, zooming downhill.
-5. PLUS as a sumo wrestler in a belt, stomping firmly.
-6. DIVIDE as a strict teacher with glasses and a pointer stick.
-7. TIMES as a glowing radioactive superhero in a green suit.
-8. MINUS as a polite butler in white gloves, bowing and declining.
-9. TIMES as a square dancer in a cowboy hat and checked shirt.
+1. PLUS as a friendly hedge witch holding hands with glowing spirit wisps.
+2. DIVIDE as a potion brewer scraping the last drops from a cauldron.
+3. DIVIDE as an alchemist sifting glowing gemstones through an enchanted sieve.
+4. PLUS as a sky mage riding a flying broom up into the clouds.
+5. PLUS as an earth golem-mage holding up a floating stone pillar.
+6. DIVIDE as a magic-school headmaster with a long beard and a scroll of tasks.
+7. TIMES as a glowing arcane being crackling with radioactive green magic.
+8. MINUS as a hermit mage refusing a glowing scroll with a raised glove.
+9. TIMES as a rune mage standing on a glowing square magic seal.
 ```
 
 Cut it:
@@ -156,24 +156,24 @@ python3 tools/slice-sheet.py relics_05.png godot/art/relic_scenes 3x3 64x64 128x
 ## Sheet 6 of 19: Population, First Prime, Pending Primes, Rebate, Conjecture, Practitioner, Capacity, Scratchpad, Annuity
 
 ```
-Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷, whose top dot is its head) and TIMES (the red ×). Every illustration below is one of them (sometimes two), drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. Like a deck of collectible cards that always shows the same character in a different guise, each illustration dresses the mascot in a new costume and theme; its shape and colour never change.
+Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷, whose top dot is its head) and TIMES (the red ×). Every illustration below is one of them (sometimes two), drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. The whole set has a MAGIC theme: each illustration shows the mascot as a different kind of magic user or magical guise (wizards, sorcerers, alchemists, seers, enchanters), with robes, hats, wands, staffs, potions, runes and glowing sparkles; its shape and colour never change.
 
 Create a square image: a pixel art sprite sheet with 9 separate character illustrations in a grid of 3 columns and 3 rows. All cells are the same size. Each illustration sits alone in the middle of its cell, filling about 80% of it, with wide empty gaps between illustrations so nothing touches or overlaps.
 
-Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no glow, no grid lines, no frames, no cards, no borders, no labels.
+Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no grid lines, no frames, no cards, no borders, no labels; magic sparkles and glows stay close around each character.
 
-Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. Items marked LEGENDARY are grander: gold trim, a regal pose, a radiant presence. No text and no letters anywhere. Do not number the illustrations.
+Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. Items marked LEGENDARY are grander: gold trim, a regal pose, a radiant magical presence. No text and no letters anywhere. Do not number the illustrations.
 
 The 9 illustrations, in reading order (left to right, top row first):
-1. PLUS as a mayor with a sash, cutting a ribbon with big scissors.
-2. TIMES as a gold-medal champion on a podium, arms raised.
-3. DIVIDE as a stage magician in a cape, a rabbit peeking from its hat.
-4. MINUS as a shop cashier with a name tag, handing back change.
-5. DIVIDE as a philosopher in a toga, chin on its glove, thinking.
-6. PLUS as a mechanic in greasy overalls with a wrench.
-7. PLUS as a delivery driver in a cap, carrying a stack of boxes.
-8. PLUS as a student with a backpack and a pencil behind its ear.
-9. PLUS as a postman in a blue uniform with a mail bag.
+1. PLUS as a summoner surrounded by tiny friendly familiar spirits.
+2. TIMES as an archmage wearing a golden laurel crown, holding a trophy staff.
+3. DIVIDE as a sleight-of-hand mage hiding glowing cards up its sleeve.
+4. MINUS as a potion shopkeeper handing back a glowing coin over the counter.
+5. DIVIDE as a dreaming oracle mage, a glowing question mark above its head.
+6. PLUS as a busy apprentice surrounded by wands, spellbooks and tools.
+7. PLUS as a mage with an enchanted bottomless bag spilling scrolls.
+8. PLUS as a student wizard scribbling spells in a notebook with a quill.
+9. PLUS as an owl-post mage delivering a glowing letter.
 ```
 
 Cut it:
@@ -185,24 +185,24 @@ python3 tools/slice-sheet.py relics_06.png godot/art/relic_scenes 3x3 64x64 128x
 ## Sheet 7 of 19: Depreciation, Squares, Prime Mult, Gilt Edge, Valuation, Leading Digit, Eight Pending, Null Set, Tolerance
 
 ```
-Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷, whose top dot is its head) and TIMES (the red ×). Every illustration below is one of them (sometimes two), drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. Like a deck of collectible cards that always shows the same character in a different guise, each illustration dresses the mascot in a new costume and theme; its shape and colour never change.
+Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷, whose top dot is its head) and TIMES (the red ×). Every illustration below is one of them (sometimes two), drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. The whole set has a MAGIC theme: each illustration shows the mascot as a different kind of magic user or magical guise (wizards, sorcerers, alchemists, seers, enchanters), with robes, hats, wands, staffs, potions, runes and glowing sparkles; its shape and colour never change.
 
 Create a square image: a pixel art sprite sheet with 9 separate character illustrations in a grid of 3 columns and 3 rows. All cells are the same size. Each illustration sits alone in the middle of its cell, filling about 80% of it, with wide empty gaps between illustrations so nothing touches or overlaps.
 
-Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no glow, no grid lines, no frames, no cards, no borders, no labels.
+Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no grid lines, no frames, no cards, no borders, no labels; magic sparkles and glows stay close around each character.
 
-Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. Items marked LEGENDARY are grander: gold trim, a regal pose, a radiant presence. No text and no letters anywhere. Do not number the illustrations.
+Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. Items marked LEGENDARY are grander: gold trim, a regal pose, a radiant magical presence. No text and no letters anywhere. Do not number the illustrations.
 
 The 9 illustrations, in reading order (left to right, top row first):
-1. MINUS as a used-car salesman in a loud checked suit.
-2. TIMES as a chess player in a sweater vest, moving a knight.
-3. PLUS as a jeweller with a loupe, holding up a sparkling gem.
-4. PLUS as a librarian in a cardigan holding a gold-edged book.
-5. DIVIDE as an art auctioneer with a gavel at a podium.
-6. TIMES as an orchestra conductor in tails, baton raised.
-7. PLUS as a fortune teller in a headscarf with a crystal ball.
-8. TIMES as a ghost under a white bedsheet, only its sneakers showing.
-9. DIVIDE as a relaxed beach lifeguard in shades with a whistle.
+1. MINUS as a wizard whose robes and hat are slowly fading to grey.
+2. TIMES as a chess-board battle mage moving enchanted pieces with its wand.
+3. PLUS as a gem mage with glowing crystals orbiting it.
+4. PLUS as a spellbook keeper holding a gold-edged grimoire.
+5. DIVIDE as an enchanted-artifact appraiser with a glowing monocle.
+6. TIMES as an expedition mage planting a glowing rune banner.
+7. PLUS as a seer gazing into a glowing crystal ball.
+8. TIMES as a void mage, a dark empty swirl in its open glove.
+9. DIVIDE as a laid-back druid lounging on a floating leaf.
 ```
 
 Cut it:
@@ -214,24 +214,24 @@ python3 tools/slice-sheet.py relics_07.png godot/art/relic_scenes 3x3 64x64 128x
 ## Sheet 8 of 19: Echo, Absorption, Zero Generator, Modulo Six, Final Term, Fibonacci, Alloy, Small Numbers, Pseudoprime
 
 ```
-Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷, whose top dot is its head) and TIMES (the red ×). Every illustration below is one of them (sometimes two), drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. Like a deck of collectible cards that always shows the same character in a different guise, each illustration dresses the mascot in a new costume and theme; its shape and colour never change.
+Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷, whose top dot is its head) and TIMES (the red ×). Every illustration below is one of them (sometimes two), drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. The whole set has a MAGIC theme: each illustration shows the mascot as a different kind of magic user or magical guise (wizards, sorcerers, alchemists, seers, enchanters), with robes, hats, wands, staffs, potions, runes and glowing sparkles; its shape and colour never change.
 
 Create a square image: a pixel art sprite sheet with 9 separate character illustrations in a grid of 3 columns and 3 rows. All cells are the same size. Each illustration sits alone in the middle of its cell, filling about 80% of it, with wide empty gaps between illustrations so nothing touches or overlaps.
 
-Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no glow, no grid lines, no frames, no cards, no borders, no labels.
+Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no grid lines, no frames, no cards, no borders, no labels; magic sparkles and glows stay close around each character.
 
-Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. Items marked LEGENDARY are grander: gold trim, a regal pose, a radiant presence. No text and no letters anywhere. Do not number the illustrations.
+Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. Items marked LEGENDARY are grander: gold trim, a regal pose, a radiant magical presence. No text and no letters anywhere. Do not number the illustrations.
 
 The 9 illustrations, in reading order (left to right, top row first):
-1. TIMES as a yodeller in lederhosen, shouting from a mountain.
-2. MINUS as a sponge-costumed cleaner with a mop and bucket.
-3. MINUS as a factory worker in a hard hat pulling a big lever.
-4. TIMES as a clockmaker with magnifying spectacles holding a pocket watch.
-5. TIMES as a race car driver in a helmet waving a chequered flag.
-6. PLUS as an Italian renaissance scholar in a velvet cap with a scroll.
-7. TIMES as a welder in a welding mask, sparks flying.
-8. TIMES as a kindergarten teacher holding a box of crayons.
-9. DIVIDE as a spy in a fake moustache and glasses.
+1. TIMES as a sound mage whose shout ripples out in glowing rings.
+2. MINUS as a dark mage pulling glowing energy into a swirling vortex.
+3. MINUS as a mage-engineer cranking a glowing arcane machine.
+4. TIMES as a dice-rolling oracle with a glowing six-sided die.
+5. TIMES as a battle mage raising its staff in a final victory pose.
+6. PLUS as a nature mage with a glowing spiral seashell staff.
+7. TIMES as an alchemist fusing glowing metals in a crucible.
+8. TIMES as a pixie mage with tiny glittering wings.
+9. DIVIDE as a shapeshifter mage in the middle of a disguise spell.
 ```
 
 Cut it:
@@ -243,24 +243,24 @@ python3 tools/slice-sheet.py relics_08.png godot/art/relic_scenes 3x3 64x64 128x
 ## Sheet 9 of 19: Orbit, Trade-off, Chalkboard, Perfect Number, Astrolabe, Increment, Recurrence Relation, Divergence, Spectrum Reading
 
 ```
-Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷, whose top dot is its head) and TIMES (the red ×). Every illustration below is one of them (sometimes two), drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. Like a deck of collectible cards that always shows the same character in a different guise, each illustration dresses the mascot in a new costume and theme; its shape and colour never change.
+Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷, whose top dot is its head) and TIMES (the red ×). Every illustration below is one of them (sometimes two), drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. The whole set has a MAGIC theme: each illustration shows the mascot as a different kind of magic user or magical guise (wizards, sorcerers, alchemists, seers, enchanters), with robes, hats, wands, staffs, potions, runes and glowing sparkles; its shape and colour never change.
 
 Create a square image: a pixel art sprite sheet with 9 separate character illustrations in a grid of 3 columns and 3 rows. All cells are the same size. Each illustration sits alone in the middle of its cell, filling about 80% of it, with wide empty gaps between illustrations so nothing touches or overlaps.
 
-Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no glow, no grid lines, no frames, no cards, no borders, no labels.
+Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no grid lines, no frames, no cards, no borders, no labels; magic sparkles and glows stay close around each character.
 
-Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. Items marked LEGENDARY are grander: gold trim, a regal pose, a radiant presence. No text and no letters anywhere. Do not number the illustrations.
+Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. Items marked LEGENDARY are grander: gold trim, a regal pose, a radiant magical presence. No text and no letters anywhere. Do not number the illustrations.
 
 The 9 illustrations, in reading order (left to right, top row first):
-1. PLUS as an astronaut in a space suit with a fishbowl helmet.
-2. MINUS as a market trader at a fruit stall with a scale.
-3. TIMES as a professor in a tweed jacket with chalk dust on its gloves.
-4. PLUS as a pageant winner with a tiara and sash.
-5. TIMES as an old sea navigator in a tricorn hat with a brass sextant.
-6. PLUS as a gym bodybuilder lifting a small dumbbell.
-7. TIMES as a DJ with headphones spinning a record on loop.
-8. DIVIDE as a hiker at a crossroads signpost, scratching its head.
-9. DIVIDE as a painter with a beret and a rainbow palette.
+1. PLUS as a star mage with a small planet orbiting its pointed hat.
+2. MINUS as a mystic merchant weighing glowing orbs on a magic scale.
+3. TIMES as a magic professor chalking glowing runes on a blackboard.
+4. PLUS as a crowned enchantress with a sparkling sceptre.
+5. TIMES as an astrologer mage holding a glowing brass astrolabe.
+6. PLUS as a growth mage making a glowing sprout grow taller.
+7. TIMES as a loop mage spinning a glowing ouroboros ring.
+8. DIVIDE as a mage splitting a beam of light into three paths.
+9. DIVIDE as a light mage holding a glowing prism casting a rainbow.
 ```
 
 Cut it:
@@ -272,24 +272,24 @@ python3 tools/slice-sheet.py relics_09.png godot/art/relic_scenes 3x3 64x64 128x
 ## Sheet 10 of 19: Step Skip, Replication, Nines, Escape Velocity, Gilding, Counterexample, Appreciation, Shrinking Bound, Deficit
 
 ```
-Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷, whose top dot is its head) and TIMES (the red ×). Every illustration below is one of them (sometimes two), drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. Like a deck of collectible cards that always shows the same character in a different guise, each illustration dresses the mascot in a new costume and theme; its shape and colour never change.
+Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷, whose top dot is its head) and TIMES (the red ×). Every illustration below is one of them (sometimes two), drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. The whole set has a MAGIC theme: each illustration shows the mascot as a different kind of magic user or magical guise (wizards, sorcerers, alchemists, seers, enchanters), with robes, hats, wands, staffs, potions, runes and glowing sparkles; its shape and colour never change.
 
 Create a square image: a pixel art sprite sheet with 9 separate character illustrations in a grid of 3 columns and 3 rows. All cells are the same size. Each illustration sits alone in the middle of its cell, filling about 80% of it, with wide empty gaps between illustrations so nothing touches or overlaps.
 
-Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no glow, no grid lines, no frames, no cards, no borders, no labels.
+Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no grid lines, no frames, no cards, no borders, no labels; magic sparkles and glows stay close around each character.
 
-Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. Items marked LEGENDARY are grander: gold trim, a regal pose, a radiant presence. No text and no letters anywhere. Do not number the illustrations.
+Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. Items marked LEGENDARY are grander: gold trim, a regal pose, a radiant magical presence. No text and no letters anywhere. Do not number the illustrations.
 
 The 9 illustrations, in reading order (left to right, top row first):
-1. MINUS as a hopscotch kid in a cap, mid-hop.
-2. TIMES as a scientist cloning itself in a glass tube.
-3. MINUS as a prison guard in a peaked cap with a ring of keys.
-4. PLUS as a rocket pilot in goggles and a scarf, riding a small rocket.
-5. PLUS as a royal painter in a smock with a gold paint brush.
-6. MINUS as a defence lawyer in a suit, pointing an objecting finger.
-7. PLUS as an art lover in a museum, admiring a painting with a monocle.
-8. MINUS as a nervous inventor holding a shrink-ray gun.
-9. MINUS as a worried accountant with a calculator and a red ledger.
+1. MINUS as a blink mage teleporting mid-jump, a sparkle where it was.
+2. TIMES as a clone mage beside a shimmering copy of itself.
+3. MINUS as a dungeon-keeper mage with a ring of glowing keys.
+4. PLUS as a sky mage blasting off on a rocket-powered broomstick.
+5. PLUS as a gold-enchanter touching a stone that turns to gold.
+6. MINUS as a spell-breaker mage shattering a glowing magic seal.
+7. PLUS as a collector mage admiring a glowing artifact on a pedestal.
+8. MINUS as a mage casting a shrinking spell on its own hat.
+9. MINUS as a mage with a cracked, empty mana flask.
 ```
 
 Cut it:
@@ -301,24 +301,24 @@ python3 tools/slice-sheet.py relics_10.png godot/art/relic_scenes 3x3 64x64 128x
 ## Sheet 11 of 19: Exponential Growth, Zero Sum, Law of Large Numbers, Capital Rules, Doubling, Exchange, Iteration, Second Step, Diminishing Returns
 
 ```
-Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷, whose top dot is its head) and TIMES (the red ×). Every illustration below is one of them (sometimes two), drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. Like a deck of collectible cards that always shows the same character in a different guise, each illustration dresses the mascot in a new costume and theme; its shape and colour never change.
+Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷, whose top dot is its head) and TIMES (the red ×). Every illustration below is one of them (sometimes two), drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. The whole set has a MAGIC theme: each illustration shows the mascot as a different kind of magic user or magical guise (wizards, sorcerers, alchemists, seers, enchanters), with robes, hats, wands, staffs, potions, runes and glowing sparkles; its shape and colour never change.
 
 Create a square image: a pixel art sprite sheet with 9 separate character illustrations in a grid of 3 columns and 3 rows. All cells are the same size. Each illustration sits alone in the middle of its cell, filling about 80% of it, with wide empty gaps between illustrations so nothing touches or overlaps.
 
-Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no glow, no grid lines, no frames, no cards, no borders, no labels.
+Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no grid lines, no frames, no cards, no borders, no labels; magic sparkles and glows stay close around each character.
 
-Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. Items marked LEGENDARY are grander: gold trim, a regal pose, a radiant presence. No text and no letters anywhere. Do not number the illustrations.
+Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. Items marked LEGENDARY are grander: gold trim, a regal pose, a radiant magical presence. No text and no letters anywhere. Do not number the illustrations.
 
 The 9 illustrations, in reading order (left to right, top row first):
-1. TIMES as a gardener beside a giant beanstalk, watering can in hand.
-2. MINUS as a tightrope walker holding a balancing pole.
-3. DIVIDE as a crowd surveyor with a clipboard and a megaphone.
-4. PLUS as a banker in a pinstripe suit standing by a vault door.
-5. TIMES as a stage magician pulling a twin out of a hat.
-6. DIVIDE as a currency trader in a green visor with two phones.
-7. PLUS as a looping roller-skater in knee pads and a helmet.
-8. PLUS as a cobbler holding up a second pair of shoes.
-9. TIMES as a tired office worker slumped over a coffee mug.
+1. TIMES as a druid beside a magic beanstalk shooting up.
+2. MINUS as a balance mage holding a glowing yin-yang orb.
+3. DIVIDE as a crowd of tiny summoned spirits forming a hill, DIVIDE on top conducting them.
+4. PLUS as a treasure-vault wizard beside a heap of glowing gold.
+5. TIMES as a duplication mage splitting into two with a flash.
+6. DIVIDE as a trader mage swapping two glowing orbs between its gloves.
+7. PLUS as a mage spinning a glowing spell wheel round and round.
+8. PLUS as a cobbler mage enchanting a pair of flying boots.
+9. TIMES as a sleepy mage whose wand drips weak, fading sparks.
 ```
 
 Cut it:
@@ -330,24 +330,24 @@ python3 tools/slice-sheet.py relics_11.png godot/art/relic_scenes 3x3 64x64 128x
 ## Sheet 12 of 19: Fizz, Residue Class, Approximation, Last Term, Prime Echo, Breadth, Proof Certificate, Smear, Retrospect
 
 ```
-Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷, whose top dot is its head) and TIMES (the red ×). Every illustration below is one of them (sometimes two), drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. Like a deck of collectible cards that always shows the same character in a different guise, each illustration dresses the mascot in a new costume and theme; its shape and colour never change.
+Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷, whose top dot is its head) and TIMES (the red ×). Every illustration below is one of them (sometimes two), drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. The whole set has a MAGIC theme: each illustration shows the mascot as a different kind of magic user or magical guise (wizards, sorcerers, alchemists, seers, enchanters), with robes, hats, wands, staffs, potions, runes and glowing sparkles; its shape and colour never change.
 
 Create a square image: a pixel art sprite sheet with 9 separate character illustrations in a grid of 3 columns and 3 rows. All cells are the same size. Each illustration sits alone in the middle of its cell, filling about 80% of it, with wide empty gaps between illustrations so nothing touches or overlaps.
 
-Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no glow, no grid lines, no frames, no cards, no borders, no labels.
+Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no grid lines, no frames, no cards, no borders, no labels; magic sparkles and glows stay close around each character.
 
-Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. Items marked LEGENDARY are grander: gold trim, a regal pose, a radiant presence. No text and no letters anywhere. Do not number the illustrations.
+Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. Items marked LEGENDARY are grander: gold trim, a regal pose, a radiant magical presence. No text and no letters anywhere. Do not number the illustrations.
 
 The 9 illustrations, in reading order (left to right, top row first):
-1. TIMES as a soda jerk in a paper hat, serving a fizzing drink.
-2. DIVIDE as a recycling worker sorting bins in a high-vis vest.
-3. MINUS as a lifeguard throwing a life ring.
-4. TIMES as a graduate in a cap and gown, holding a diploma.
-5. TIMES as a cave explorer with a lantern, shouting into the dark.
-6. MINUS as a scarecrow in a straw hat with arms stretched wide.
-7. DIVIDE as a notary in a robe, pressing a wax seal stamp.
-8. PLUS and TIMES as two messy finger painters covered in paint.
-9. MINUS as an old historian with a magnifying glass and a dusty book.
+1. TIMES as a potion brewer whose bubbling flask fizzes over.
+2. DIVIDE as a sorting-hat-style mage sorting glowing orbs into three bowls.
+3. MINUS as a mage caught mid-fall by a floating magic cushion.
+4. TIMES as a mage graduating from magic school in a cap and gown.
+5. TIMES as a cave mage whose spell echoes as glowing rings.
+6. MINUS as a scarecrow mage with arms wide, crows made of shadow around it.
+7. DIVIDE as a scribe mage stamping a glowing wax seal on a scroll.
+8. PLUS and TIMES as two mages whose spells collide in a colourful splash.
+9. MINUS as an old chronomancer looking back through a glowing time portal.
 ```
 
 Cut it:
@@ -359,24 +359,24 @@ python3 tools/slice-sheet.py relics_12.png godot/art/relic_scenes 3x3 64x64 128x
 ## Sheet 13 of 19: Rough Product, Plus Stone, Minus Arrow, Obelus, Shard Count, Duplicate, Polynomial, Draft Paper, Loaded Die
 
 ```
-Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷, whose top dot is its head) and TIMES (the red ×). Every illustration below is one of them (sometimes two), drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. Like a deck of collectible cards that always shows the same character in a different guise, each illustration dresses the mascot in a new costume and theme; its shape and colour never change.
+Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷, whose top dot is its head) and TIMES (the red ×). Every illustration below is one of them (sometimes two), drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. The whole set has a MAGIC theme: each illustration shows the mascot as a different kind of magic user or magical guise (wizards, sorcerers, alchemists, seers, enchanters), with robes, hats, wands, staffs, potions, runes and glowing sparkles; its shape and colour never change.
 
 Create a square image: a pixel art sprite sheet with 9 separate character illustrations in a grid of 3 columns and 3 rows. All cells are the same size. Each illustration sits alone in the middle of its cell, filling about 80% of it, with wide empty gaps between illustrations so nothing touches or overlaps.
 
-Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no glow, no grid lines, no frames, no cards, no borders, no labels.
+Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no grid lines, no frames, no cards, no borders, no labels; magic sparkles and glows stay close around each character.
 
-Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. Items marked LEGENDARY are grander: gold trim, a regal pose, a radiant presence. No text and no letters anywhere. Do not number the illustrations.
+Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. Items marked LEGENDARY are grander: gold trim, a regal pose, a radiant magical presence. No text and no letters anywhere. Do not number the illustrations.
 
 The 9 illustrations, in reading order (left to right, top row first):
-1. TIMES as a caveman in a fur tunic holding a stone club.
-2. PLUS as a temple idol carved from red stone, sitting on a pedestal.
-3. MINUS as an archer in a green hood, drawing a bow.
-4. DIVIDE as an ancient Egyptian pharaoh with a striped headdress.
-5. TIMES as a crystal miner covered in glittering shards.
-6. DIVIDE as a twin detective in matching trench coats with its double.
-7. PLUS, MINUS and TIMES as a trio of rock musicians with a guitar, a drum and a mic.
-8. MINUS as a frustrated novelist at a typewriter, crumpled paper around it.
-9. DIVIDE as a cheeky riverboat gambler in a striped waistcoat.
+1. TIMES as a stone golem mage with glowing runes in its cracks.
+2. PLUS as a ruby idol glowing on an ancient altar.
+3. MINUS as a ranger mage drawing a bow with a glowing magic arrow.
+4. DIVIDE as an ancient pyramid sorcerer with a glowing ankh staff.
+5. TIMES as a crystal mage covered in glittering shards.
+6. DIVIDE as a mirror twin mage facing its identical double.
+7. PLUS, MINUS and TIMES as a trio of wizards casting a spell together.
+8. MINUS as a spell-writer surrounded by crumpled scrolls.
+9. DIVIDE as a trickster mage secretly enchanting a die.
 ```
 
 Cut it:
@@ -388,24 +388,24 @@ python3 tools/slice-sheet.py relics_13.png godot/art/relic_scenes 3x3 64x64 128x
 ## Sheet 14 of 19: Target Digit, Mixed Pair, Exploit, Survey, Toolsmith, Stargazer, Bootstrap, Absorb Coating, Replicator
 
 ```
-Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷, whose top dot is its head) and TIMES (the red ×). Every illustration below is one of them (sometimes two), drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. Like a deck of collectible cards that always shows the same character in a different guise, each illustration dresses the mascot in a new costume and theme; its shape and colour never change.
+Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷, whose top dot is its head) and TIMES (the red ×). Every illustration below is one of them (sometimes two), drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. The whole set has a MAGIC theme: each illustration shows the mascot as a different kind of magic user or magical guise (wizards, sorcerers, alchemists, seers, enchanters), with robes, hats, wands, staffs, potions, runes and glowing sparkles; its shape and colour never change.
 
 Create a square image: a pixel art sprite sheet with 9 separate character illustrations in a grid of 3 columns and 3 rows. All cells are the same size. Each illustration sits alone in the middle of its cell, filling about 80% of it, with wide empty gaps between illustrations so nothing touches or overlaps.
 
-Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no glow, no grid lines, no frames, no cards, no borders, no labels.
+Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no grid lines, no frames, no cards, no borders, no labels; magic sparkles and glows stay close around each character.
 
-Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. Items marked LEGENDARY are grander: gold trim, a regal pose, a radiant presence. No text and no letters anywhere. Do not number the illustrations.
+Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. Items marked LEGENDARY are grander: gold trim, a regal pose, a radiant magical presence. No text and no letters anywhere. Do not number the illustrations.
 
 The 9 illustrations, in reading order (left to right, top row first):
-1. TIMES as an archer in a feathered cap aiming at a target.
-2. DIVIDE and PLUS as a dancing couple in ballroom outfits.
-3. MINUS as a pirate with an eye patch and a crowbar.
-4. DIVIDE as a surveyor with a tripod theodolite and a hard hat.
-5. PLUS as a toolmaker at an anvil with sparks flying.
-6. PLUS as a dreamy stargazer in pyjamas with a small telescope.
-7. PLUS as a cowboy pulling on tall boots.
-8. MINUS as a sponge-diver in an old brass diving helmet.
-9. TIMES as a robot with a copy-machine body and blinking lights.
+1. TIMES as an arcane archer aiming a glowing arrow.
+2. DIVIDE and PLUS as two mages dancing in a swirl of sparkles.
+3. MINUS as a rogue mage picking a glowing magic lock.
+4. DIVIDE as a star-mapping mage with a glowing telescope.
+5. PLUS as an enchanted-tool smith forging a glowing wrench.
+6. PLUS as a dreamy stargazing mage in a starry nightcap.
+7. PLUS as a mage pulling on magic seven-league boots.
+8. MINUS as a mage absorbing glowing paint from the air into its gloves.
+9. TIMES as an arcane automaton with a glowing core.
 ```
 
 Cut it:
@@ -417,24 +417,24 @@ python3 tools/slice-sheet.py relics_14.png godot/art/relic_scenes 3x3 64x64 128x
 ## Sheet 15 of 19: Poverty Line, Nine Pending, Variance, Collection, Ancient Operator, Liquidity, Composition (f∘g), Smallest Prime, Seventh Erasure
 
 ```
-Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷, whose top dot is its head) and TIMES (the red ×). Every illustration below is one of them (sometimes two), drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. Like a deck of collectible cards that always shows the same character in a different guise, each illustration dresses the mascot in a new costume and theme; its shape and colour never change.
+Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷, whose top dot is its head) and TIMES (the red ×). Every illustration below is one of them (sometimes two), drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. The whole set has a MAGIC theme: each illustration shows the mascot as a different kind of magic user or magical guise (wizards, sorcerers, alchemists, seers, enchanters), with robes, hats, wands, staffs, potions, runes and glowing sparkles; its shape and colour never change.
 
 Create a square image: a pixel art sprite sheet with 9 separate character illustrations in a grid of 3 columns and 3 rows. All cells are the same size. Each illustration sits alone in the middle of its cell, filling about 80% of it, with wide empty gaps between illustrations so nothing touches or overlaps.
 
-Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no glow, no grid lines, no frames, no cards, no borders, no labels.
+Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no grid lines, no frames, no cards, no borders, no labels; magic sparkles and glows stay close around each character.
 
-Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. Items marked LEGENDARY are grander: gold trim, a regal pose, a radiant presence. No text and no letters anywhere. Do not number the illustrations.
+Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. Items marked LEGENDARY are grander: gold trim, a regal pose, a radiant magical presence. No text and no letters anywhere. Do not number the illustrations.
 
 The 9 illustrations, in reading order (left to right, top row first):
-1. MINUS as a cheerful hobo with a bindle stick and patched clothes.
-2. TIMES as a king on a throne with a crown and sceptre.
-3. DIVIDE as a surfer on a big wave in board shorts.
-4. TIMES as a stamp collector with a magnifying glass and an album.
-5. TIMES as an archaeologist in a pith helmet with a brush.
-6. MINUS as a bartender in a waistcoat shaking a cocktail.
-7. DIVIDE as a composer in a powdered wig writing music.
-8. PLUS as a tiny knight in oversized armour with a toothpick sword.
-9. MINUS as a gloomy street sweeper in a flat cap, leaning on a broom.
+1. MINUS as a wandering hedge mage with a patched robe and a single glowing coin.
+2. TIMES as a sorcerer king on a floating throne with a crystal sceptre.
+3. DIVIDE as a storm mage surfing a wild magical wave.
+4. TIMES as a curator mage beside a shelf of glowing magic relics.
+5. TIMES as a rune archaeologist uncovering a glowing stone tablet.
+6. MINUS as a water mage pouring a stream of glowing liquid from its gloves.
+7. DIVIDE as a composer mage conducting floating glowing notes.
+8. PLUS as a tiny brave knight-mage with a glowing toothpick sword.
+9. MINUS as a mage erasing a glowing rune with a sponge.
 ```
 
 Cut it:
@@ -446,24 +446,24 @@ python3 tools/slice-sheet.py relics_15.png godot/art/relic_scenes 3x3 64x64 128x
 ## Sheet 16 of 19: Duality, Trinity, Tetrad, Order, Uniformity, Leverage, Invariant, Recursion, Qualification
 
 ```
-Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷, whose top dot is its head) and TIMES (the red ×). Every illustration below is one of them (sometimes two), drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. Like a deck of collectible cards that always shows the same character in a different guise, each illustration dresses the mascot in a new costume and theme; its shape and colour never change.
+Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷, whose top dot is its head) and TIMES (the red ×). Every illustration below is one of them (sometimes two), drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. The whole set has a MAGIC theme: each illustration shows the mascot as a different kind of magic user or magical guise (wizards, sorcerers, alchemists, seers, enchanters), with robes, hats, wands, staffs, potions, runes and glowing sparkles; its shape and colour never change.
 
 Create a square image: a pixel art sprite sheet with 9 separate character illustrations in a grid of 3 columns and 3 rows. All cells are the same size. Each illustration sits alone in the middle of its cell, filling about 80% of it, with wide empty gaps between illustrations so nothing touches or overlaps.
 
-Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no glow, no grid lines, no frames, no cards, no borders, no labels.
+Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no grid lines, no frames, no cards, no borders, no labels; magic sparkles and glows stay close around each character.
 
-Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. Items marked LEGENDARY are grander: gold trim, a regal pose, a radiant presence. No text and no letters anywhere. Do not number the illustrations.
+Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. Items marked LEGENDARY are grander: gold trim, a regal pose, a radiant magical presence. No text and no letters anywhere. Do not number the illustrations.
 
 The 9 illustrations, in reading order (left to right, top row first):
-1. DIVIDE as a two-faced theatre mask actor, half smiling half frowning.
-2. TIMES as a three-headed guardian knight with a shield.
-3. TIMES as a stack of four nesting dolls painted like itself.
-4. TIMES as a drill sergeant in a campaign hat with a whistle.
-5. MINUS as a marching soldier in a tall bearskin hat.
-6. MINUS as a weightlifter straining under a huge barbell.
-7. DIVIDE as a statue on a plinth, perfectly still, a pigeon on its head.
-8. DIVIDE as a painter painting a portrait of itself painting.
-9. TIMES as a driving examiner with a clipboard and a stopwatch.
+1. DIVIDE as a light-and-shadow mage, half glowing and half dark.
+2. TIMES as a mage with three glowing orbs circling its head.
+3. TIMES as four nested magic boxes, the smallest holding TIMES.
+4. TIMES as a commanding battle mage leading glowing spirit soldiers.
+5. MINUS as a mage in a uniform robe marching with an identical staff.
+6. MINUS as a mage levitating a huge boulder with one glove.
+7. DIVIDE as a meditating stone-statue mage, unmoving, a bird on its head.
+8. DIVIDE as a mage holding a magic mirror that shows itself holding a mirror.
+9. TIMES as a magic-school examiner with a glowing seal and a scroll.
 ```
 
 Cut it:
@@ -475,24 +475,24 @@ python3 tools/slice-sheet.py relics_16.png godot/art/relic_scenes 3x3 64x64 128x
 ## Sheet 17 of 19: Proof by Contradiction, Eratosthenes, Gauss, Euler, Hilbert, Cantor, The Calculator, The Multiplier, The Repeater
 
 ```
-Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷, whose top dot is its head) and TIMES (the red ×). Every illustration below is one of them (sometimes two), drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. Like a deck of collectible cards that always shows the same character in a different guise, each illustration dresses the mascot in a new costume and theme; its shape and colour never change.
+Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷, whose top dot is its head) and TIMES (the red ×). Every illustration below is one of them (sometimes two), drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. The whole set has a MAGIC theme: each illustration shows the mascot as a different kind of magic user or magical guise (wizards, sorcerers, alchemists, seers, enchanters), with robes, hats, wands, staffs, potions, runes and glowing sparkles; its shape and colour never change.
 
 Create a square image: a pixel art sprite sheet with 9 separate character illustrations in a grid of 3 columns and 3 rows. All cells are the same size. Each illustration sits alone in the middle of its cell, filling about 80% of it, with wide empty gaps between illustrations so nothing touches or overlaps.
 
-Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no glow, no grid lines, no frames, no cards, no borders, no labels.
+Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no grid lines, no frames, no cards, no borders, no labels; magic sparkles and glows stay close around each character.
 
-Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. Items marked LEGENDARY are grander: gold trim, a regal pose, a radiant presence. No text and no letters anywhere. Do not number the illustrations.
+Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. Items marked LEGENDARY are grander: gold trim, a regal pose, a radiant magical presence. No text and no letters anywhere. Do not number the illustrations.
 
 The 9 illustrations, in reading order (left to right, top row first):
-1. MINUS as a debate champion at a podium, finger raised.
-2. LEGENDARY: DIVIDE as an ancient Greek sage in a gold-trimmed toga and laurel wreath, holding a scroll.
-3. LEGENDARY: TIMES as a regal prince of mathematics in a gold-trimmed velvet coat and crown.
-4. LEGENDARY: MINUS as a grand candlelit scholar in a gold-trimmed robe and wig, quill in hand.
-5. LEGENDARY: MINUS as a grand hotel owner in a gold-trimmed tailcoat with a golden key ring.
-6. LEGENDARY: DIVIDE as a grand professor in a gold-trimmed gown, a glowing infinity sign above it.
-7. PLUS as a 1980s office worker with a big calculator watch.
-8. TIMES as a factory foreman with a clipboard and a hard hat.
-9. TIMES as a pirate with a parrot on its shoulder.
+1. MINUS as a lightning mage casting a bolt that splits a glowing rune.
+2. LEGENDARY: DIVIDE as an ancient archmage in a gold-trimmed toga and laurel crown, holding a glowing sieve of stars.
+3. LEGENDARY: TIMES as a regal archmage prince in a gold-trimmed robe and crown, a golden curve of light above it.
+4. LEGENDARY: MINUS as a grand candlelit archmage in a gold-trimmed robe, a glowing spiral rune in its gloves.
+5. LEGENDARY: MINUS as a grand gatekeeper archmage in a gold-trimmed coat, an endless row of glowing doors behind it.
+6. LEGENDARY: DIVIDE as a grand archmage in a gold-trimmed gown, a glowing infinity sigil above it.
+7. PLUS as an artificer mage with a glowing clockwork counting device.
+8. TIMES as a mage multiplying glowing orbs from one to many.
+9. TIMES as a parrot-familiar mage, a glowing parrot on its shoulder.
 ```
 
 Cut it:
@@ -504,24 +504,24 @@ python3 tools/slice-sheet.py relics_17.png godot/art/relic_scenes 3x3 64x64 128x
 ## Sheet 18 of 19: The Purist, The Mathematician, Prime Hunter, Cross Product, Exact Change, Large Target, Small Target, Ladder, Arithmetician
 
 ```
-Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷, whose top dot is its head) and TIMES (the red ×). Every illustration below is one of them (sometimes two), drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. Like a deck of collectible cards that always shows the same character in a different guise, each illustration dresses the mascot in a new costume and theme; its shape and colour never change.
+Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷, whose top dot is its head) and TIMES (the red ×). Every illustration below is one of them (sometimes two), drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. The whole set has a MAGIC theme: each illustration shows the mascot as a different kind of magic user or magical guise (wizards, sorcerers, alchemists, seers, enchanters), with robes, hats, wands, staffs, potions, runes and glowing sparkles; its shape and colour never change.
 
 Create a square image: a pixel art sprite sheet with 9 separate character illustrations in a grid of 3 columns and 3 rows. All cells are the same size. Each illustration sits alone in the middle of its cell, filling about 80% of it, with wide empty gaps between illustrations so nothing touches or overlaps.
 
-Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no glow, no grid lines, no frames, no cards, no borders, no labels.
+Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no grid lines, no frames, no cards, no borders, no labels; magic sparkles and glows stay close around each character.
 
-Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. Items marked LEGENDARY are grander: gold trim, a regal pose, a radiant presence. No text and no letters anywhere. Do not number the illustrations.
+Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. Items marked LEGENDARY are grander: gold trim, a regal pose, a radiant magical presence. No text and no letters anywhere. Do not number the illustrations.
 
 The 9 illustrations, in reading order (left to right, top row first):
-1. PLUS as a monk in white robes holding a candle.
-2. DIVIDE as a professor with a mortarboard and a pointer.
-3. DIVIDE as a big-game hunter in a safari hat with a net.
-4. TIMES as a crossing guard in a high-vis vest with a stop sign.
-5. PLUS as a bus conductor with a coin changer belt.
-6. PLUS as a medieval archer in a big helmet with a longbow.
-7. TIMES as a darts player in a polo shirt, squinting.
-8. PLUS as a window cleaner climbing a ladder with a bucket.
-9. PLUS as an abacus-wielding merchant in a market robe.
+1. PLUS as a white-robed high priest with a glowing holy staff.
+2. DIVIDE as a scholar mage with a glowing abacus.
+3. DIVIDE as a monster-hunter mage with a glowing lantern and net.
+4. TIMES as a crossroads mage at a glowing X-shaped rune.
+5. PLUS as a coin-counting mage stacking glowing coins.
+6. PLUS as a giant-slayer mage aiming at a huge glowing target.
+7. TIMES as a sharpshooter mage squinting through a magic monocle.
+8. PLUS as a mage climbing a glowing ladder of light.
+9. PLUS as a merchant mage counting on a glowing abacus.
 ```
 
 Cut it:
@@ -533,21 +533,21 @@ python3 tools/slice-sheet.py relics_18.png godot/art/relic_scenes 3x3 64x64 128x
 ## Sheet 19 of 19: Geometer, Parity Bit, Factorial, Completionist, Floor Function, Paradox
 
 ```
-Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷, whose top dot is its head) and TIMES (the red ×). Every illustration below is one of them (sometimes two), drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. Like a deck of collectible cards that always shows the same character in a different guise, each illustration dresses the mascot in a new costume and theme; its shape and colour never change.
+Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷, whose top dot is its head) and TIMES (the red ×). Every illustration below is one of them (sometimes two), drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. The whole set has a MAGIC theme: each illustration shows the mascot as a different kind of magic user or magical guise (wizards, sorcerers, alchemists, seers, enchanters), with robes, hats, wands, staffs, potions, runes and glowing sparkles; its shape and colour never change.
 
 Create a square image: a pixel art sprite sheet with 6 separate character illustrations in a grid of 3 columns and 3 rows; the last 3 cells stay empty and transparent. All cells are the same size. Each illustration sits alone in the middle of its cell, filling about 80% of it, with wide empty gaps between illustrations so nothing touches or overlaps.
 
-Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no glow, no grid lines, no frames, no cards, no borders, no labels.
+Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no grid lines, no frames, no cards, no borders, no labels; magic sparkles and glows stay close around each character.
 
-Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. Items marked LEGENDARY are grander: gold trim, a regal pose, a radiant presence. No text and no letters anywhere. Do not number the illustrations.
+Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. Items marked LEGENDARY are grander: gold trim, a regal pose, a radiant magical presence. No text and no letters anywhere. Do not number the illustrations.
 
 The 6 illustrations, in reading order (left to right, top row first):
-1. TIMES as an architect with a drafting compass and blueprints.
-2. PLUS as a retro computer engineer with a punch card.
-3. TIMES as an excited cheerleader with pom-poms, mid-jump.
-4. PLUS as a jigsaw puzzler placing the last piece.
-5. DIVIDE as a clumsy janitor slipping on a wet floor with a mop.
-6. TIMES as a time traveller in goggles with a pocket watch and a top hat.
+1. TIMES as an architect mage drawing glowing circles with a compass.
+2. PLUS as an artificer flipping a glowing rune switch.
+3. TIMES as an excited mage casting a burst of exploding sparks.
+4. PLUS as a mage placing the last glowing gem into a crown.
+5. DIVIDE as a clumsy mage slipping on a puddle of spilled potion.
+6. TIMES as a time wizard tangled in glowing clock hands.
 ```
 
 Cut it:
