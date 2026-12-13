@@ -66,11 +66,11 @@ BODY_DC = [(PX_TOP, 0.0), (500, -4), (850, -14), (1140, -10)]
 # eyes: centres and half sizes in the front image
 EYE_X, EYE_Y, EYE_HW, EYE_HH = 98.0, 376.5, 59.0, 80.5
 # arms: centre line from the buried shoulder to the rounded tip, radius along it
-ARM_PATH = [(-300, 646, 0), (-414, 706, 30), (-450, 788, 104), (-394, 842, 170)]
+ARM_PATH = [(-292, 505, -14), (-366, 590, -4), (-418, 696, 34), (-452, 788, 104), (-394, 842, 170)]
 # shoulder web: a soft wedge (hidden, fused into the skin) carrying the long curve from head to arm
 WEB_PATH = [(-300, 500, -12), (-372, 568, -6), (-440, 640, 0)]
 WEB_R = [(0.0, 48), (1.0, 64)]
-ARM_R = [(0.0, 96), (0.35, 110), (0.72, 109), (1.0, 101)]
+ARM_R = [(0.0, 44), (0.22, 74), (0.45, 98), (0.62, 108), (0.82, 109), (1.0, 101)]
 # feet: centre, half width, half length, upper / lower half height
 FOOT_C = (203.0, 1168.0, 16.0)
 FOOT_HW, FOOT_HL, FOOT_UP, FOOT_LO = 131.0, 185.0, 62.0, 52.0
@@ -319,7 +319,7 @@ def fuse(body, arms, coll, voxel=0.0040, extra=()):
         off = V[i] - sp[jn]
         up = off[2] / (np.linalg.norm(off) + 1e-9)          # +1 above the arm, -1 underneath
         r_dir = FILLET_LOW_PX + (FILLET_TOP_PX - FILLET_LOW_PX) * _smoothstep(-0.2, 0.6, up)
-        R = r_dir * S * (1.0 - _smoothstep(0.30, 0.66, u))
+        R = r_dir * S * (1.0 - _smoothstep(0.50, 0.78, u))
         if R > 1e-6:
             W[i] = 1.0 - _smoothstep(0.0, R, seam)
 
@@ -330,8 +330,22 @@ def fuse(body, arms, coll, voxel=0.0040, extra=()):
         avg = acc / deg[:, None]
         return V + (lam * w)[:, None] * (avg - V)
 
-    for _ in range(int(os.environ.get("FILLET_ITERS", "700"))):   # fillet
-        V = laplace(V, 0.6, W)
+    # fillet: grow the skin outward only, straight along the surface normal. Concave creases fill in,
+    # convex surfaces (the round arms) never shrink or slide, so nothing gets stretched.
+    N0 = np.empty(nv * 3)
+    me.vertices.foreach_get("normal", N0)
+    N0 = N0.reshape(-1, 3)
+    act = W > 0
+    for _ in range(int(os.environ.get("FILLET_ITERS", "700"))):
+        acc = np.zeros_like(V)
+        np.add.at(acc, E[:, 0], V[E[:, 1]])
+        np.add.at(acc, E[:, 1], V[E[:, 0]])
+        d = acc / deg[:, None] - V
+        out = np.maximum((d * N0).sum(1), 0.0) * act
+        V = V + N0 * (0.6 * W * out)[:, None]
+    for _ in range(12):                        # even out the blended band without shrinking it
+        V = laplace(V, 0.5, W)
+        V = laplace(V, -0.53, W)
     ones = np.ones(nv)
     for _ in range(4):                         # remove voxel stair-stepping everywhere (Taubin, no shrink)
         V = laplace(V, 0.5, ones)
@@ -601,7 +615,7 @@ def build():
     src = make_body(colls["BODY"])
     src.name = "Body_Source"
     arms = [make_arm(side, colls["ARMS"]) for side in (1, -1)]
-    webs = [make_arm(side, colls["ARMS"], WEB_PATH, WEB_R, "ShoulderWeb", track=False) for side in (1, -1)]
+    webs = []
     feet = [make_foot(side, colls["FEET"]) for side in (1, -1)]
     bpy.context.view_layer.update()
     body = fuse(src, arms, colls["BODY"], extra=webs)
