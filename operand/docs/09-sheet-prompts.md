@@ -220,8 +220,104 @@ python3 tools/slice-sheet.py anomalies_b.png godot/art/anomalies 2x2 64x64 128x1
 ChatGPT tends to draw the flat Relic badge as a cube; when it does, that part is redrawn by hand
 in the picture's own colours (as for Construct).
 
+## Theorems, sheet A (12)
+
+```
+Create a square image: a pixel art sprite sheet with 12 separate item illustrations in a grid of 4 columns and 3 rows. All cells are the same size. Each illustration sits alone in the middle of its cell, filling about 75% of it, with wide empty gaps between illustrations so nothing touches or overlaps.
+
+Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps between the illustrations. No shadows, no glow, no grid lines, no frames, no cards, no borders, no labels.
+
+Style, identical for all 12: crisp retro pixel art, each illustration drawn on a 64×64 pixel grid and shown enlarged so every pixel is a sharp square block; no anti-aliasing, no blur. Dark ink (#343A46) outline around every shape, 3–4 shading tones per colour, light from the top left. Palette: blue #2F8FE8, red #F0544A, gold #F2B544, green #3DBB87, purple #8B64D6, cream #F3EFE4, ink #343A46 and their lighter/darker shades.
+These are permanent upgrades that come in pairs: the illustrations are in pairs side by side, and the second of each pair is the stronger version of the first, so it shows the same idea bigger or doubled and has a small gold five-point star badge in its top-right corner.
+A "cell" means a cream square tile with a dark outline; odd digits on cells are blue, even digits are red. A "Play" is a red round game token. A "Rewrite" is a pink eraser. A "Tool" is a small cream card printed with a wrench. A "planet" is a small ringed ball. A "Boss" is a round red wax seal. A "badge" means a FLAT six-sided purple medal seen straight from the front, pointy at top and bottom, never a cube. No text and no letters anywhere; digits only where a description asks for them. Do not number the cells.
+
+The 12 illustrations, in reading order (left to right, top row first):
+1. A small wooden shop shelf with three cubbyholes, each holding a little item, and a pigeon flying in carrying a fourth empty cubbyhole to add on, a small green plus beside it.
+2. The same wooden shop shelf now with five cubbyholes, two pigeons each carrying a new empty cubbyhole, a small green plus.
+3. A cream price tag with a gold coin on it, a pair of scissors snipping one corner (a quarter) off the tag.
+4. The same cream price tag with a gold coin, cut cleanly in half by scissors, the two halves drifting apart.
+5. A cream cell with a rainbow shine across its face, and a second rainbow-shiny cell appearing beside it, a small red ×2 above them.
+6. Four cells in a 2×2 square, every one with a rainbow shine, a jeweller's loupe held over them.
+7. Two curved arrows chasing each other in a circle around a gold coin, a small red minus sign and the digit 2 below the coin.
+8. The same circle of two arrows around a smaller gold coin, a small red minus sign and the digit 4 below it.
+9. A short row of two small slots each holding a cream card, and a third empty slot being added at the end, a small green plus.
+10. An opened paper packet printed with a wrench, a glowing violet four-point star crystal peeking out of it, a small radar dish beside it.
+11. An opened paper packet printed with a ringed planet, a ringed planet rising out of it above a row of three cells showing 3, 4 and 5.
+12. A ringed planet kept in a circular orbit around a row of three cells showing 3, 4 and 5, a small red × beside the orbit.
+```
+
+Cut it:
+
+```
+python3 tools/slice-sheet.py theorems_a.png godot/art/theorems 4x3 64x64 128x128 pigeonhole pigeonhole_2 discount halving refinement fine_structure recursion_base recursive_step extra_memory anomaly_detector parallax celestial_mechanics
+```
+
+## Theorems, sheet B (12)
+
+```
+Create a square image: a pixel art sprite sheet with 12 separate item illustrations in a grid of 4 columns and 3 rows. All cells are the same size. Each illustration sits alone in the middle of its cell, filling about 75% of it, with wide empty gaps between illustrations so nothing touches or overlaps.
+
+Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps between the illustrations. No shadows, no glow, no grid lines, no frames, no cards, no borders, no labels.
+
+Style, identical for all 12: crisp retro pixel art, each illustration drawn on a 64×64 pixel grid and shown enlarged so every pixel is a sharp square block; no anti-aliasing, no blur. Dark ink (#343A46) outline around every shape, 3–4 shading tones per colour, light from the top left. Palette: blue #2F8FE8, red #F0544A, gold #F2B544, green #3DBB87, purple #8B64D6, cream #F3EFE4, ink #343A46 and their lighter/darker shades.
+These are permanent upgrades that come in pairs: the illustrations are in pairs side by side, and the second of each pair is the stronger version of the first, so it shows the same idea bigger or doubled and has a small gold five-point star badge in its top-right corner.
+A "cell" means a cream square tile with a dark outline; odd digits on cells are blue, even digits are red. A "Play" is a red round game token. A "Rewrite" is a pink eraser. A "Tool" is a small cream card printed with a wrench. A "planet" is a small ringed ball. A "Boss" is a round red wax seal. A "badge" means a FLAT six-sided purple medal seen straight from the front, pointy at top and bottom, never a cube. No text and no letters anywhere; digits only where a description asks for them. Do not number the cells.
+
+The 12 illustrations, in reading order (left to right, top row first):
+1. Two red round Play tokens in a row and a third one being added at the end, a small green plus.
+2. Four red round Play tokens in a row, the last one being added, a small green plus.
+3. A crumpled sheet of scrap paper with a pink eraser on it and a second pink eraser being added, a small green plus.
+4. A green recycling bin with two pink erasers coming out of it on curved arrows, a small green plus.
+5. A small shop shelf stacked with Tool cards, a small red ×2 above it.
+6. A shop shelf overflowing with Tool cards, a cream price tag hanging from it with a small red minus sign.
+7. An open star atlas book with two ringed planets and a crescent moon popping out of the pages.
+8. A big brass telescope aimed at a starry patch of sky full of ringed planets and moons.
+9. A stack of gold coins growing up to a gold bar ceiling marked with the number 10.
+10. A tall stack of gold coins smashing through a broken gold bar ceiling marked with the number 20.
+11. An empty glass jar with the empty-set sign (a circle with a slash) on its label, a row of tally marks beside it.
+12. A row of flat purple badge outlines, one of them a new extra slot, with a small green plus.
+```
+
+Cut it:
+
+```
+python3 tools/slice-sheet.py theorems_b.png godot/art/theorems 4x3 64x64 128x128 induction_step strong_induction scrap_paper recycling tool_supply tool_monopoly star_catalog sky_survey interest_bound unbounded_growth empty_set power_set
+```
+
+## Theorems, sheet C (12)
+
+```
+Create a square image: a pixel art sprite sheet with 12 separate item illustrations in a grid of 4 columns and 3 rows. All cells are the same size. Each illustration sits alone in the middle of its cell, filling about 75% of it, with wide empty gaps between illustrations so nothing touches or overlaps.
+
+Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps between the illustrations. No shadows, no glow, no grid lines, no frames, no cards, no borders, no labels.
+
+Style, identical for all 12: crisp retro pixel art, each illustration drawn on a 64×64 pixel grid and shown enlarged so every pixel is a sharp square block; no anti-aliasing, no blur. Dark ink (#343A46) outline around every shape, 3–4 shading tones per colour, light from the top left. Palette: blue #2F8FE8, red #F0544A, gold #F2B544, green #3DBB87, purple #8B64D6, cream #F3EFE4, ink #343A46 and their lighter/darker shades.
+These are permanent upgrades that come in pairs: the illustrations are in pairs side by side, and the second of each pair is the stronger version of the first, so it shows the same idea bigger or doubled and has a small gold five-point star badge in its top-right corner.
+A "cell" means a cream square tile with a dark outline; odd digits on cells are blue, even digits are red. A "Play" is a red round game token. A "Rewrite" is a pink eraser. A "Tool" is a small cream card printed with a wrench. A "planet" is a small ringed ball. A "Boss" is a round red wax seal. A "badge" means a FLAT six-sided purple medal seen straight from the front, pointy at top and bottom, never a cube. No text and no letters anywhere; digits only where a description asks for them. Do not number the cells.
+
+The 12 illustrations, in reading order (left to right, top row first):
+1. A small market stall with a striped awning selling cells with coloured coats (gold, cyan and steel grey), each with a small cream price tag.
+2. The same market stall now selling coated cells that also have rainbow shines and small stamped marks in their corners.
+3. A short staircase of three steps with a little flag stepping down one step, a red round Play token with a dark slash across it.
+4. The same staircase with the little flag stepping down two steps, a pink eraser with a dark slash across it.
+5. A round red wax seal flipping over in mid-air with one curved reroll arrow around it, a small stack of gold coins below.
+6. A round red wax seal spinning inside a ring of many curved reroll arrows, a bigger pile of gold coins below.
+7. A small 3×3 grid of cream cells with one gold-coated special cell in it, a small green plus.
+8. A small 3×3 grid of cream cells with two special cells in it, one gold and one cyan, a small green plus.
+9. A row of cells showing 2 + 3 × 4, with one pair of blue round brackets around the 2 + 3.
+10. A row of cells showing 2 + 3 × 4 − 1 with blue round brackets inside bigger blue round brackets.
+11. A dartboard target with a dart landing just beside the bullseye, inside a thin green ring, a small green ± sign and the digit 1.
+12. The same dartboard with a dart landing further from the bullseye but inside a wide green ring, a small green ± sign and the digit 2.
+```
+
+Cut it:
+
+```
+python3 tools/slice-sheet.py theorems_c.png godot/art/theorems 4x3 64x64 128x128 tile_market coated_market regression deep_regression counterproof reformulation working_memory extended_memory brackets nested_brackets estimation error_bound
+```
+
 ---
 
-The other categories (Theorems 36, Bosses 36, Lemmas 24, Upgrades 12, Packs 5,
+The other categories ( Bosses 36, Lemmas 24, Upgrades 12, Packs 5,
 Rule Variants 20) follow the same template, in sheets of up to 16. They will be added here once
 the Tools sheets have been tried.
