@@ -36,7 +36,7 @@ def chaikin(pts, n=3):
     return pts
 
 
-def paint(path_code, box, shade, Wd=1500, Hd=1000, pad=50, places=None, seed=7, shelf=0):
+def paint(path_code, box, shade, Wd=1500, Hd=1000, pad=50, places=None, seed=7, shelf=0, deep_north=None):
     """Coasts of every country inside box (lon0, lon1, lat0, lat1); land in a pale wash, the rings
     chosen by shade(iso, index, ring) in a deeper one; places {name: (lon, lat)} saved as fractions."""
     lon0, lon1, lat0, lat1 = box
@@ -61,6 +61,10 @@ def paint(path_code, box, shade, Wd=1500, Hd=1000, pad=50, places=None, seed=7, 
                     dd.polygon(pts, fill=255)
     L = np.asarray(land) > 0
     D = np.asarray(deep) > 0
+    if deep_north is not None:                   # only the part of the shaded land north of this latitude
+        xs_ = np.arange(Wd)[None, :]
+        cut = P(lon0, deep_north)[1] + 14 * np.sin(xs_ / 23.0) + 9 * np.sin(xs_ / 7.0 + 1.3)   # a wash edge, not a ruler
+        D = D & (np.arange(Hd)[:, None] < cut)
     rng = np.random.default_rng(seed)
     S_ = np.zeros_like(L)
     if shelf:                                    # the Ice Age: the shallow seas were land (bridges)
@@ -136,8 +140,40 @@ def m04():
                   'SakhalinS': (142.2, 46.4), 'Soya': (141.9, 45.5), 'Amur': (140.5, 52.9)})
 
 
+def m05():
+    """M05, act 7: Sakhalin, its north half in the deeper blue (the Nivkhs, who called on the Yuan in
+    1263); the lower Amur, where the Yuan held their post, and Hokkaido to the south."""
+    def sak(iso, i, ring):
+        xs, ys = [x for x, _ in ring], [y for _, y in ring]
+        return iso == 'RUS' and 141 < sum(xs) / len(xs) < 145.5 and 45.5 < sum(ys) / len(ys) < 54.8
+    paint('M05', (131.5, 154.5, 41.0, 56.0), sak, seed=19, deep_north=50.6,
+          places={'Hokkaido': (142.8, 43.3), 'SakhalinN': (142.9, 52.6), 'SakhalinS': (142.4, 47.2),
+                  'Amur': (139.2, 52.6), 'Tyr': (140.2, 52.9)})
+
+
+def m08():
+    """M08, act 6: the archipelago, the north of Honshu (the Emishi's land, Tōhoku) in the deeper
+    blue; the ink trickle north to Hokkaido is drawn on the board."""
+    def honshu(iso, i, ring):
+        xs, ys = [x for x, _ in ring], [y for _, y in ring]
+        return iso == 'JPN' and 34.5 < sum(ys) / len(ys) < 40 and 134 < sum(xs) / len(xs) < 141
+    paint('M08', (128.5, 147.5, 31.0, 45.8), honshu, seed=23, deep_north=38.0,
+          places={'Tohoku': (140.6, 39.6), 'Kyoto': (135.8, 35.0), 'Hokkaido': (143.0, 43.4),
+                  'Taga': (141.0, 38.3), 'Tsugaru': (140.5, 40.9), 'Hakodate': (140.7, 41.8)})
+
+
+def m09():
+    """M09, act 6: north Honshu and Hokkaido, Tōhoku in the deeper blue; the ink trickle of the
+    Emishi who fled north to Hokkaido is drawn on the board."""
+    def honshu(iso, i, ring):
+        xs, ys = [x for x, _ in ring], [y for _, y in ring]
+        return iso == 'JPN' and 34.5 < sum(ys) / len(ys) < 40 and 134 < sum(xs) / len(xs) < 141
+    paint('M09', (135.5, 147.0, 36.6, 45.8), honshu, seed=29, deep_north=38.0,
+          places={'Tohoku': (140.7, 39.3), 'Tsugaru': (140.6, 40.7), 'Hakodate': (140.7, 41.9),
+                  'Hokkaido': (142.8, 43.4), 'Ishikari': (141.6, 43.2)})
+
+
 if __name__ == '__main__':
-    m01()
-    m02()
-    m03()
-    m04()
+    import sys
+    for f in (sys.argv[1:] or ['m01', 'm02', 'm03', 'm04', 'm05', 'm08', 'm09']):
+        globals()[f]()
