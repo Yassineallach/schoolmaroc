@@ -145,8 +145,68 @@ Cut it:
 python3 tools/slice-sheet.py tools_redo.png godot/art/tools 2x2 64x64 128x128 variable construct liquidate complement
 ```
 
+## Anomalies, sheet A (16)
+
+```
+Create a square image: a pixel art sprite sheet with 16 separate item illustrations in a grid of 4 columns and 4 rows. All cells are the same size. Each illustration sits alone in the middle of its cell, filling about 75% of it, with wide empty gaps between illustrations so nothing touches or overlaps.
+
+Background: flat solid magenta (#FF00FF) everywhere outside the illustrations, including all gaps. No gradient, no texture, no shadows, no glow, no grid lines, no frames, no cards, no borders, no labels. Never use magenta or hot pink inside an illustration.
+
+Style, identical for all 16: crisp retro pixel art, each illustration drawn on a 64×64 pixel grid and shown enlarged so every pixel is a sharp square block; no anti-aliasing, no blur. Dark ink (#343A46) outline around every shape, 3–4 shading tones per colour, light from the top left. Palette: blue #2F8FE8, red #F0544A, gold #F2B544, green #3DBB87, purple #8B64D6, cream #F3EFE4, ink #343A46 and their lighter/darker shades. These are mysterious, magic items: add a few small violet (#8B64D6) four-point sparkles around each one, but no glow or haze.
+A "cell" means a cream square tile with a dark outline; odd digits on cells are blue, even digits are red. A "badge" means a FLAT six-sided purple medal seen straight from the front like a coin, pointy at top and bottom, with a lighter six-sided face in its centre: never a cube or a 3D block. No text and no letters anywhere; digits only where a description asks for them. Do not number the cells.
+
+The 16 illustrations, in reading order (left to right, top row first):
+1. A cell whose digit is dissolving into violet sparkles, and beside it three empty cells lighting up with three different coats: gold, cyan and green.
+2. A cell whose digit is dissolving into violet sparkles, and beside it two empty cells turning gold, each with a small red circular loop-arrow stamped in its corner.
+3. A cell whose digit is dissolving into violet sparkles, and beside it four empty cells in a 2×2 square, each lighting up with a different coat: gold, cyan, steel grey and green.
+4. A gold stamp pressing a small gold dollar-coin mark into the corner of a cream cell.
+5. A cream cell being polished with a cloth, a rainbow shine sweeping across its face.
+6. An empty open coin purse turned upside down with nothing falling out, and a red badge rising out of it in a burst of violet sparkles.
+7. A vertical silver mirror line down the middle: on the left two cells showing 2 and 7, on the right their reflections as cells showing 8 and 3.
+8. Three cells all showing the same digit 4, pulled together by a purple swirl, a small pink eraser with a crack in it beside them.
+9. A badge in inverted negative colours (dark face, light outline, like a photo negative), a small pink eraser with a crack in it beside it.
+10. A purple shockwave wiping a row of three cells blank, a red round game token with a dark slash across it, and a stack of gold coins appearing beside them.
+11. One badge splitting into two identical badges side by side, while two other small badges behind them crumble into dust.
+12. A cream cell with a small red circular loop-arrow mark stamped in its corner, a faint second copy of the cell echoing behind it.
+13. A badge covered in a dark purple fractal snowflake pattern, two other small badges behind it crumbling into dust.
+14. A cream cell with a small light-blue ringed planet mark in its corner, a tiny planet floating up out of it.
+15. A cream cell with a small purple mark of a wrench in its corner, a pink eraser touching the cell and a small cream card with a wrench popping out.
+16. A gold-coated cell sending its gold coat along two sparkly arrows onto two plain cream cells, which start turning gold.
+```
+
+Cut it:
+
+```
+python3 tools/slice-sheet.py anomalies_a.png godot/art/anomalies 4x4 64x64 128x128 prime_spawn unity composites gold_mark finish ruin mirror_field monad negation annihilate clone echo_mark fractalize orbit_mark insight_mark duplicate
+```
+
+## Anomalies, sheet B (3)
+
+```
+Create a square image: a pixel art sprite sheet with 3 separate item illustrations in a grid of 2 columns and 2 rows; the bottom-right cell stays empty magenta. All cells are the same size. Each illustration sits alone in the middle of its cell, filling about 75% of it, with wide empty gaps between illustrations so nothing touches or overlaps.
+
+Background: flat solid magenta (#FF00FF) everywhere outside the illustrations, including all gaps. No gradient, no texture, no shadows, no glow, no grid lines, no frames, no cards, no borders, no labels. Never use magenta or hot pink inside an illustration.
+
+Style, identical for all 3: crisp retro pixel art, each illustration drawn on a 64×64 pixel grid and shown enlarged so every pixel is a sharp square block; no anti-aliasing, no blur. Dark ink (#343A46) outline around every shape, 3–4 shading tones per colour, light from the top left. Palette: blue #2F8FE8, red #F0544A, gold #F2B544, green #3DBB87, purple #8B64D6, cream #F3EFE4, ink #343A46 and their lighter/darker shades. These are mysterious, magic items: add a few small violet (#8B64D6) four-point sparkles around each one, but no glow or haze.
+A "cell" means a cream square tile with a dark outline; odd digits on cells are blue, even digits are red. A "badge" means a FLAT six-sided purple medal seen straight from the front like a coin, pointy at top and bottom, with a lighter six-sided face in its centre: never a cube or a 3D block. No text and no letters anywhere; digits only where a description asks for them. Do not number the cells.
+
+The 3 illustrations, in reading order (left to right, top row first):
+1. A shining purple badge with a gold rim rising out of a burst of violet crystals, a small gold crown floating above it.
+2. A swirling dark purple vortex in the centre with a ring of small green up-arrows around it, every arrow pointing outward and up.
+3. A big ÷ sign with a 0 under it cracking a small 3×3 grid of cells apart, a fresh clean grid appearing behind it, a green plus sign on one side and a gold coin flying away on the other.
+```
+
+Cut it:
+
+```
+python3 tools/slice-sheet.py anomalies_b.png godot/art/anomalies 2x2 64x64 128x128 genius singularity divide_by_zero
+```
+
+ChatGPT tends to draw the flat Relic badge as a cube; when it does, that part is redrawn by hand
+in the picture's own colours (as for Construct).
+
 ---
 
-The other categories (Anomalies 19, Theorems 36, Bosses 36, Lemmas 24, Upgrades 12, Packs 5,
+The other categories (Theorems 36, Bosses 36, Lemmas 24, Upgrades 12, Packs 5,
 Rule Variants 20) follow the same template, in sheets of up to 16. They will be added here once
 the Tools sheets have been tried.
