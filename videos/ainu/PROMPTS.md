@@ -323,7 +323,7 @@ Isolated on a plain white background.
 **G41 — The tribute of furs**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
-Draw: Sakhalin, 1308: Aïnou chiefs kneeling and presenting bundles of sable furs to a seated Yuan officer in a fur-trimmed robe and hat, soldiers behind him, a wooden post of the Yuan in the background. Aïnou men have very long full beards and long hair parted in the middle, no topknot; robes are knee-length bark cloth wrapped left over right with a sash.
+Draw: The lower Amur river, 1308: Aïnou chiefs kneeling and presenting bundles of sable furs to a seated Yuan officer in a fur-trimmed robe and hat, Mongol soldiers behind him, the log stockade of a Yuan outpost and a wide frozen river in the background. Aïnou men have very long full beards and long hair parted in the middle, no topknot; robes are knee-length bark cloth wrapped left over right with a sash.
 Isolated on a plain white background.
 ```
 
