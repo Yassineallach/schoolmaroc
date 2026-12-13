@@ -66,7 +66,7 @@ BODY_DC = [(PX_TOP, 0.0), (500, -4), (850, -14), (1140, -10)]
 # eyes: centres and half sizes in the front image
 EYE_X, EYE_Y, EYE_HW, EYE_HH = 98.0, 376.5, 59.0, 80.5
 # arms: centre line from the buried shoulder to the rounded tip, radius along it
-ARM_PATH = [(-300, 652, 0), (-414, 704, 30), (-452, 784, 104), (-372, 830, 172)]
+ARM_PATH = [(-300, 652, 0), (-414, 704, 34), (-452, 784, 114), (-372, 830, 192)]
 # shoulder web: a soft wedge (hidden, fused into the skin) carrying the long curve from head to arm
 WEB_PATH = [(-300, 500, -12), (-372, 568, -6), (-440, 640, 0)]
 WEB_R = [(0.0, 48), (1.0, 64)]
@@ -335,7 +335,7 @@ def fuse(body, arms, coll, voxel=0.0040, extra=()):
         off = V[i] - sp[jn]
         up = off[2] / (np.linalg.norm(off) + 1e-9)
         r_dir = FILLET_ROUND_PX + (FILLET_TOP_PX - FILLET_ROUND_PX) * _smoothstep(0.0, 0.8, up)
-        K[i] = r_dir * S * (1.0 - _smoothstep(0.42, 0.92, u))
+        K[i] = r_dir * S * (1.0 - _smoothstep(0.28, 0.52, u))
         ARM[i] = k
     # diffuse the blend radius over the surface so it never jumps between neighbouring vertices
     # (a jump shows up as a pinch where the arm meets the chest)
