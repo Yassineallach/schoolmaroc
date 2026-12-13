@@ -55,7 +55,11 @@ class Big(Sprite):
     # Every primitive lands XO px to the right, so a design's 40 px frame sits inside the wider canvas
     # with room on both sides; polygons and ellipses rasterise into a scratch image and are shifted
     # the same way when stamped.
+    lost = 0       # pixels a design tried to draw off the canvas (cut off): counted as a failure
+
     def _put(self, im, x, y, c, only=None):
+        if not (0 <= x + XO < self.w and 0 <= y + YO < self.h) and c[3]:
+            self.lost += 1
         Sprite._put(self, im, x + XO, y + YO, c, only)
 
     def _stamp(self, tmp, only):
@@ -64,6 +68,8 @@ class Big(Sprite):
         for y in range(self.h):
             for x in range(self.w):
                 if tp[x, y][3] > 0:
+                    if not (0 <= x + XO < self.w and 0 <= y + YO < self.h):
+                        self.lost += 1
                     Sprite._put(self, im, x + XO, y + YO, tp[x, y], only)
 
     @staticmethod
@@ -169,7 +175,8 @@ def tile(s, x, y, ch, w=11, h=13, col=None, R=CREAM):
     s.outline(INK, where="outside")
     if col is None:
         col = digit_col(ch) if ch.isdigit() else INK
-    glyph(s, x + (w - 5) // 2, y + (h - 7) // 2, ch, col)
+    if ch:
+        glyph(s, x + (w - 5) // 2, y + (h - 7) // 2, ch, col)
 
 
 DESIGNS = {}
@@ -441,15 +448,15 @@ def homogeneous(s):
 def half_line(s):
     # Half-Line (+12 Mult if the line has 3 or fewer cells): a line of three cells, cut off, the rest left behind
     for i, d in enumerate("251"):
-        tile(s, 1 + i * 10, 12, d, w=9, h=12)
+        tile(s, 0 + i * 10, 12, d, w=9, h=12)
     part(s, "rest")
-    for x in (34,):
-        Sprite.rect(s, x, 12, x + 8, 23, STEEL[1]); Sprite.rect(s, x + 1, 13, x + 7, 22, STEEL[4])
+    for x in (32,):
+        Sprite.rect(s, x, 12, x + 7, 23, STEEL[1]); Sprite.rect(s, x + 1, 13, x + 6, 22, STEEL[4])
     part(s, "cut")
     for y in range(8, 29, 3):
-        Sprite.rect(s, 31, y, 31, y + 1, RED[1])
+        Sprite.rect(s, 30, y, 30, y + 1, RED[1])
     part(s, "bar")
-    Sprite.rect(s, 1, 28, 29, 30, RED[2]); Sprite.rect(s, 1, 28, 29, 28, RED[3]); s.outline(RED[0], where="outside")
+    Sprite.rect(s, 0, 28, 28, 30, RED[2]); Sprite.rect(s, 0, 28, 28, 28, RED[3]); s.outline(RED[0], where="outside")
 
 
 # ── Money and Rewrites ──────────────────────────────────────────────────────────
@@ -1071,7 +1078,7 @@ def retrigger(s, cx, cy, r, R=RED, name="again", start=200, sweep=280):
     s.outline(R[0], where="outside")
 
 
-def wrench(s, x0, y0, x1, y1, name="wrench"):
+def wrench(s, x0, y0, x1, y1, name="wrench", R=None):
     """A steel wrench from handle end (x0, y0) to jaw end (x1, y1), 32 units."""
     part(s, name)
     L = math.hypot(x1 - x0, y1 - y0); ux, uy = (x1 - x0) / L, (y1 - y0) / L; px_, py_ = -uy, ux
@@ -1079,10 +1086,11 @@ def wrench(s, x0, y0, x1, y1, name="wrench"):
         s.polygon([(x0 + px_ * 1.3 + dx, y0 + py_ * 1.3 + dy), (x1 + px_ * 1.3 + dx, y1 + py_ * 1.3 + dy),
                    (x1 - px_ * 1.3 + dx, y1 - py_ * 1.3 + dy), (x0 - px_ * 1.3 + dx, y0 - py_ * 1.3 + dy)], c, only=only)
         s.circle(x1 + dx, y1 + dy, 3.6, c, fill=True, only=only)
-    shade(s, w, STEEL)
+    R = R or STEEL
+    shade(s, w, R)
     s.circle(x1 + ux * 2.6, y1 + uy * 2.6, 1.8, None, fill=True)
     s.rect(x1 + ux * 2.6 - 1, y1 + uy * 2.6 - 1, x1 + ux * 5, y1 + uy * 5, None)
-    selout(s, STEEL)
+    selout(s, R)
 
 
 def eraser(s, x, y, name="eraser", R=PINK):
@@ -1772,8 +1780,8 @@ def exponential_growth(s):
         s.ellipse(2, y - 2.5, 15, y + 2.5, GOLD[1]); s.ellipse(2, y - 3, 15, y + 1.5, GOLD[3])
         s.rect(4, y - 2, 8, y - 2, GOLD[4])
         selout(s, GOLD)
-    curve(s, lambda x: 20 - math.exp((x - 10) / 3.2), 9, 21.5, GREEN, "curve")
-    arrow_up(s, 22.5, 3, 2, GREEN, name="tip")
+    curve(s, lambda x: 20 - math.exp((x - 10) / 3.2), 9, 19.1, GREEN, "curve")
+    arrow_up(s, 19.6, 0.5, 1.5, GREEN, name="tip")
 
 
 @design
@@ -2559,6 +2567,298 @@ def qualification(s):
         cell_r(s, 6 + c * 10, 3 + r * 10, 9, 9, "", INK, R=R, name="sp%d%d" % (c, r))
     mult_label(s, 15, 35, "x3")
 
+# ── Batch 7: shared props ───────────────────────────────────────────────────────
+
+FONT["!"] = ["00110", "00110", "00110", "00110", "00110", "00000", "00110"]
+
+
+def clue(s, x, y, w, h, top, name="clue"):
+    """A Kakuro clue cell at native pixels: dark cell, diagonal split, the target in the top-right half."""
+    part(s, name)
+    Sprite.rect(s, x, y, x + w - 1, y + h - 1, SLATE[1]); Sprite.rect(s, x, y, x + w - 2, y + h - 2, SLATE[2])
+    for t in range(min(w, h)):
+        Sprite.px(s, x + t, y + t, SLATE[0])
+    s.outline(INK, where="outside")
+    for n, ch in enumerate(top):
+        glyph(s, x + w - 2 - 6 * (len(top) - n), y + 2, ch, "#FFFFFF")
+
+
+def seal(s, cx, cy, r, R, name="seal"):
+    part(s, name)
+    def sl(dx, dy, c, only):
+        s.circle(cx + dx, cy + dy, r, c, fill=True, only=only)
+    shade(s, sl, R)
+    s.circle(cx, cy, r - 2.5, R[1], only="opaque")
+    selout(s, R)
+
+
+# ── Batch 7 designs ─────────────────────────────────────────────────────────────
+
+@design
+def contradiction(s):
+    # Proof by Contradiction (the round's first Rewrite levels up that line's Pattern): an eraser at work, a green level-up arrow rising
+    tile(s, 3, 18, "3", w=11, h=13); tile(s, 15, 18, "4", w=11, h=13)
+    eraser(s, 6, 3, name="rewrite")
+    arrow_up(s, 27, 4, 18, GREEN, w=3)
+
+
+@design
+def eratosthenes(s):
+    # Eratosthenes (×1 Mult gained each time an item erases a prime): the sieve 1–9, primes lit gold, an eraser rubbing out the prime 7, ×
+    cells = {(c, r): ("lit" if "123456789"[r * 3 + c] in "2357" else "cream", "123456789"[r * 3 + c]) for c in range(3) for r in range(3)}
+    mini_grid(s, cells, x0=12, y0=4, size=9, gap=1)
+    eraser(s, 2.5, 18, name="eraser")
+    times_sign(s, 3, 4.5, 6, RED)
+
+
+@design
+def gauss(s):
+    # Gauss (each scored 8 or 9 gives ×2 Mult): the bell curve over an 8 and a 9, ×2
+    curve(s, lambda x: 15 - 12 * math.exp(-((x - 16) / 5.2) ** 2), 2.5, 29.5, GOLD, "bell")
+    tile(s, 7, 21, "8", w=12, h=14); tile(s, 21, 21, "9", w=12, h=14)
+    mult_label(s, 29, 2, "x2")
+
+
+@design
+def euler(s):
+    # Euler (×1 Mult gained every 23 digits erased or left unsubmitted): a slate counting 23 erasures, the eraser, ×
+    part(s, "slate")
+    s.rect(2, 2, 25, 17, BROWN[2]); s.rect(3.5, 3.5, 23.5, 15.5, CHALK[1]); s.outline(BROWN[0], where="outside")
+    glyph(s, Big.k(5.5), Big.k(5.5), "2", "#F3C4C0", scale=2); glyph(s, Big.k(5.5) + 12, Big.k(5.5), "3", "#F3C4C0", scale=2)
+    eraser(s, 2, 18, name="eraser")
+    times_sign(s, 21, 20, 8, RED)
+
+
+@design
+def hilbert(s):
+    # Hilbert (disables every Boss ability): the Boss's seal gone grey, chained shut with a gold padlock
+    seal(s, 16, 15, 12, STEEL, "boss")
+    part(s, "chain")
+    thick(s, [(4, 6), (28, 24)], STEEL[1], w=(0, 1)); thick(s, [(4, 24), (28, 6)], STEEL[1], w=(0, 1))
+    s.outline(STEEL[0], where="outside")
+    part(s, "lock")
+    s.rect(12.5, 15, 19.5, 17, GOLD[1], fill=False); s.rect(13, 13.5, 19, 15, GOLD[2], fill=False)
+    s.rect(11, 17, 21, 26, GOLD[2]); s.rect(11, 17, 21, 18, GOLD[4]); s.rect(15.5, 20, 16.5, 23, GOLD[0])
+    s.outline(GOLD[0], where="outside")
+
+
+@design
+def cantor(s):
+    # Cantor (after each shop, an Inverse copy of a held consumable): a Tool and its mirror-image copy in inverted colours, Cantor's set beneath
+    wrench(s, 2, 21, 11, 5, name="tool")
+    wrench(s, 30, 21, 21, 5, name="inverse", R=PURPLE)
+    part(s, "set")
+    for row, segs in enumerate([[(5, 27)], [(5, 12.3), (19.7, 27)], [(5, 7.4), (9.9, 12.3), (19.7, 22.1), (24.6, 27)]]):
+        for a, b in segs:
+            s.rect(a, 22.5 + row * 3, b, 23.6 + row * 3, INK)
+
+
+@design
+def calculator(s):
+    # The Calculator (+80 Chips for a pure Sum): a blue calculator, its screen reading + + +, the + key lit
+    part(s, "body")
+    def bd(dx, dy, c, only):
+        s.rect(6 + dx, 2 + dy, 26 + dx, 30 + dy, c, only=only)
+    shade(s, bd, BLUE)
+    selout(s, BLUE)
+    part(s, "screen")
+    s.rect(8.5, 4.5, 23.5, 10.5, CREAM[4]); s.outline(INK, where="outside")
+    for n in range(3):
+        glyph(s, Big.k(9.5) + n * 6, Big.k(5.5), "+", ODD)
+    part(s, "keys")
+    for r in range(3):
+        for c in range(3):
+            x, y = 9 + c * 5, 14 + r * 5
+            s.rect(x, y, x + 3.5, y + 3.5, GOLD[3] if (r, c) == (2, 2) else CREAM[3])
+    s.outline(BLUE[0], where="outside")
+
+
+@design
+def multiplier(s):
+    # The Multiplier (+3 Mult per ×, then ×1.5 for a pure Product): × × × cells, a red × over them
+    for i in range(3):
+        tile(s, 3 + i * 12, 16, "x", w=11, h=14, col=RED[1])
+    times_sign(s, 11, 0.5, 10, RED)
+
+
+@design
+def repeater(s):
+    # The Repeater (+6 Mult if the Pattern repeats the line before): the Run 1-2-3, then the Run 6-7-8 below, the red loop joining them
+    for i, d in enumerate("123"):
+        tile(s, 11 + i * 10, 3, d, w=9, h=12)
+    for i, d in enumerate("678"):
+        tile(s, 11 + i * 10, 24, d, w=9, h=12)
+    retrigger(s, 6, 16, 5.5, start=80, sweep=190)
+
+
+@design
+def purist(s):
+    # The Purist (×2 Mult for All Plus, classic Kakuro): a Kakuro clue cell, its line all plus, ×2
+    clue(s, 2, 4, 15, 15, "12")
+    for i in range(2):
+        tile(s, 18 + i * 11, 4, "+", w=10, h=15, col=RED[1])
+    tile(s, 2, 20, "+", w=15, h=12, col=RED[1])
+    mult_label(s, 22, 26, "x2")
+
+
+@design
+def mathematician(s):
+    # The Mathematician (+5 Mult per different operator used): all four operators, + − × ÷, each a different cell, a red plus
+    for (x, y), ch in zip([(1, 4), (15, 4), (1, 20), (15, 20)], "+-x/"):
+        tile(s, x, y, ch, w=13, h=14, col=INK)
+    part(s, "mult")
+    s.rect(26.4, 14.5, 27.8, 22.5, RED[2]); s.rect(23, 17.8, 31.2, 19.2, RED[2]); s.outline(RED[0], where="outside")
+
+
+@design
+def prime_hunter(s):
+    # Prime Hunter (×2.5 Mult if every cell is prime): a magnifier checking a line of primes, ×
+    for i, d in enumerate("2357"):
+        tile(s, 1 + i * 10, 24, d, w=9, h=12)
+    part(s, "glass")
+    for k in range(0, 360, 2):
+        u = math.radians(k)
+        for rr in (7, 7.8):
+            Sprite.px(s, Big.k(13 + rr * math.cos(u)), Big.k(10 + rr * math.sin(u)), BROWN[2])
+    s.circle(13, 10, 6, BLUE[4], fill=True)
+    s.outline(BROWN[0], where="outside")
+    thick(s, [(18.5, 15.5), (23, 20)], BROWN[2], w=(0, 1))
+    glyph(s, Big.k(13) - 2, Big.k(10) - 3, "7", ODD)
+    times_sign(s, 24, 4, 6.5, RED)
+
+
+@design
+def cross_product(s):
+    # Cross Product (×2 Mult per junction cell in the line): two lines crossing, the gold junction cell, ×2
+    for x, y in [(15, 2), (15, 26), (3, 14), (27, 14)]:
+        tile(s, x, y, "", w=11, h=11)
+    cell_r(s, 15, 14, 11, 11, "", INK, R=GOLD, name="junction")
+    mult_label(s, 29, 2, "x2")
+
+
+@design
+def exact_change(s):
+    # Exact Change ($2 per junction cell in the line): two lines crossing, a coin on the junction
+    for x, y in [(15, 2), (15, 26), (3, 14), (27, 14)]:
+        tile(s, x, y, "", w=11, h=11)
+    cell_r(s, 15, 14, 11, 11, "", INK, R=CREAM, name="junction")
+    coin(s, 16, 15.5, 4.5, name="pay")
+
+
+@design
+def large_target(s):
+    # Large Target (+1 Chip per point of the line's target): a clue cell asking for 45, a tall stack of blue chips
+    clue(s, 3, 5, 21, 21, "45")
+    part(s, "chips")
+    for i in range(7):
+        y = 29 - i * 2.8
+        s.ellipse(20, y - 2, 30, y + 1.5, BLUE[1]); s.ellipse(20, y - 2.4, 30, y + 0.8, BLUE[3])
+    s.outline(BLUE[0], where="outside")
+
+
+@design
+def small_target(s):
+    # Small Target (×1.5 Mult if the target is 10 or less): a clue cell asking for just 7, ×
+    clue(s, 7, 7, 22, 22, "7")
+    times_sign(s, 20, 19, 9, RED)
+
+
+@design
+def palindromist(s):
+    # Ladder (×2 Mult if the digits rise or fall in cell order): a ladder whose rungs are cells 1, 2, 4, climbing, ×2
+    part(s, "rails")
+    s.rect(3.5, 3, 5, 28.5, BROWN[2]); s.rect(19, 3, 20.5, 28.5, BROWN[2])
+    s.outline(BROWN[0], where="outside")
+    for n, d in enumerate("421"):
+        tile(s, 8, 5 + n * 11, d, w=15, h=9)
+    mult_label(s, 29, 17, "x2")
+
+
+@design
+def arithmetician(s):
+    # Arithmetician (+15 Mult for a Progression): 2, 5, 8, each three more, the red +3 hops between them
+    for i, d in enumerate("258"):
+        tile(s, 1 + i * 13, 20, d, w=11, h=13)
+    part(s, "hops")
+    for cx in (8.5, 19):
+        for k in range(200, 341, 3):
+            u = math.radians(k)
+            for rr in (4, 4.7):
+                Sprite.px(s, Big.k(cx + rr * math.cos(u)), Big.k(17 + rr * math.sin(u)), RED[2])
+    s.outline(RED[0], where="outside")
+    part(s, "plus3")
+    glyph(s, 14, 4, "+", RED[1]); glyph(s, 20, 4, "3", RED[1])
+
+
+@design
+def geometer(s):
+    # Geometer (×2.5 Mult for a Geometric line): 1, 3, 9, each three times the last, a drafting compass above, ×
+    for i, d in enumerate("139"):
+        tile(s, 1 + i * 13, 23, d, w=11, h=13)
+    part(s, "compass")
+    thick(s, [(15, 4), (8, 18)], STEEL[2], w=(0, 1)); thick(s, [(16, 4), (23, 18)], STEEL[2], w=(0, 1))
+    s.outline(STEEL[0], where="outside")
+    part(s, "hinge"); s.circle(15.5, 3.5, 2, GOLD[3], fill=True); s.outline(GOLD[0], where="outside")
+    times_sign(s, 25, 3, 7, RED)
+
+
+@design
+def parity_bit(s):
+    # Parity Bit (+12 Mult for a Parity line): a switch flipped to EVEN over the even cells 2 4 6, a red plus
+    part(s, "switch")
+    s.rect(3, 4, 22, 11, SLATE[3]); s.rect(4, 5, 21, 10, SLATE[1]); s.rect(13, 5, 21, 10, RED[2]); s.rect(13, 5, 21, 6, RED[3])
+    s.outline(INK, where="outside")
+    for i, d in enumerate("246"):
+        tile(s, 3 + i * 12, 18, d, w=11, h=13)
+    part(s, "mult")
+    s.rect(28.2, 4, 29.8, 11, RED[2]); s.rect(25.5, 6.7, 32.5, 8.3, RED[2]); s.outline(RED[0], where="outside")
+
+
+@design
+def factorial(s):
+    # Factorial (×1.5 Mult if the target is 1, 2, 6, 24, 120 or 720): 3! = 6, a clue cell asking for 6, ×
+    tile(s, 2, 3, "3", w=12, h=14); tile(s, 15, 3, "!", w=8, h=14, col=RED[1])
+    clue(s, 13, 20, 17, 17, "6")
+    times_sign(s, 24, 4, 7, RED)
+
+
+@design
+def completionist(s):
+    # Completionist (×0.5 Mult each time the whole open area is cleared): a grid patch filled to the last cell, ticked, ×
+    digits = "295718463"
+    cells = {(c, r): ("cream", digits[r * 3 + c]) for c in range(3) for r in range(3)}
+    mini_grid(s, cells, x0=3, y0=5, size=9, gap=1)
+    part(s, "tick")
+    thick(s, [(16, 25), (20, 29), (29, 19)], GREEN[2], w=(0, 1, 2))
+    s.outline(GREEN[0], where="outside")
+    times_sign(s, 25.6, 7, 5.5, RED)
+
+
+@design
+def floor_function(s):
+    # Floor Function (÷ need not be exact; results round down): the floor brackets ⌊ ⌋ round a ÷, rounding arrow down
+    part(s, "brackets")
+    for x0, x1 in [(3, 7), (25, 29)]:
+        edge = x0 if x0 < 16 else x1
+        s.rect(edge, 4, edge + 1.6, 26, RED[2])
+        s.rect(min(x0, x1), 24.4, max(x0, x1), 26, RED[2])
+    s.outline(RED[0], where="outside")
+    tile(s, 14, 6, "/", w=14, h=16, col=PURPLE[1])
+    part(s, "down")
+    s.polygon([(13, 26), (19, 26), (16, 30)], INK); s.rect(15.2, 21, 16.8, 26, INK)
+
+
+@design
+def paradox(s):
+    # Paradox (×3 Mult, but one Play fewer each round): the big ×3, paid for with a Play struck out
+    times_sign(s, 4, 4, 13, RED)
+    part(s, "three")
+    glyph(s, Big.k(19), Big.k(4), "3", RED[2], scale=3)
+    s.outline(RED[0], where="outside")
+    puck(s, 17, 25, 6.5, RED, "play")
+    part(s, "minus"); s.rect(4, 24, 9, 26, INK)
+    struck(s, 11, 30, 23, 20)
+
 
 # ── Build ───────────────────────────────────────────────────────────────────────
 
@@ -2573,9 +2873,9 @@ def inside_face(x, y):
 
 # Designs drawn too small for the face are scaled up about the centre (32-unit shapes only;
 # native-pixel cells and glyphs keep their size). Set from tools/relic-audit.py fill readings.
-ZOOM = {"unit": 1.1, "divisor": 1.12, "half_line": 1.18, "reserve": 1.12, "entropy": 1.14, "practitioner": 1.1,
-        "null_set": 1.16,  "minus_arrow": 1.12, "exponential_growth": 1.05,
-        "chalkboard": 0.9, "target_digit": 0.82, "poverty_line": 1.12, "variance": 1.14}
+ZOOM = {"unit": 1.1, "divisor": 1.04, "half_line": 1.18, "reserve": 1.12, "entropy": 1.14, "practitioner": 1.1,
+        "null_set": 1.16,  "minus_arrow": 1.12, "exponential_growth": 1.07,
+        "chalkboard": 0.9, "target_digit": 0.82, "poverty_line": 1.12, "variance": 1.14, "cantor": 1.05}
 
 
 def centred(im):
@@ -2621,6 +2921,7 @@ def main(names):
         DESIGNS[name](s)
         im = centred(s.composite())
         rim, iso, semi, cols = check(im, s)
+        rim += s.lost
         im.save(os.path.join(OUT, name + ".png"))
         flag = "" if rim == 0 and semi == 0 and iso == 0 else "  <-- FIX"
         print(f"{name:22s} colours {cols:2d}  rim {rim}  isolated {iso}  semi-alpha {semi}{flag}")
