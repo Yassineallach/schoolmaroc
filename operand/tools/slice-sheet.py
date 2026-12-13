@@ -74,6 +74,36 @@ def cuts(profile, n):
     return chosen, True
 
 
+def drop_strays(cell):
+    """Remove pieces of a neighbouring picture that cross into this cell: blobs that touch the
+    cell's edge and hold under 6% of the cell's drawing. A picture's own loose pieces (sparks,
+    coins) stay, since they don't touch the edge."""
+    w, h = cell.size
+    px = cell.load()
+    ink = [[not is_background(px[x, y]) for x in range(w)] for y in range(h)]
+    total = sum(map(sum, ink)) or 1
+    seen = [[False] * w for _ in range(h)]
+    for y0 in range(h):
+        for x0 in range(w):
+            if not ink[y0][x0] or seen[y0][x0]:
+                continue
+            blob, todo, edge = [], [(x0, y0)], False
+            seen[y0][x0] = True
+            while todo:
+                x, y = todo.pop()
+                blob.append((x, y))
+                edge = edge or x in (0, w - 1) or y in (0, h - 1)
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    X, Y = x + dx, y + dy
+                    if 0 <= X < w and 0 <= Y < h and ink[Y][X] and not seen[Y][X]:
+                        seen[Y][X] = True
+                        todo.append((X, Y))
+            if edge and len(blob) < 0.06 * total:
+                for x, y in blob:
+                    px[x, y] = (0, 0, 0, 0)
+    return cell
+
+
 def main():
     if len(sys.argv) < 7:
         sys.exit(__doc__)
@@ -87,7 +117,7 @@ def main():
     xs, okx = cuts(ink_profile(img, 0), cols)
     ys, oky = cuts(ink_profile(img, 1), rows)
     if not (okx and oky):
-        print("warning: the magenta gaps between cells were not clear; cut the sheet evenly instead. Check _contact.png.")
+        print("warning: the empty gaps between cells were not clear; cut the sheet evenly instead. Check _contact.png.")
     xe = [0] + xs + [img.width]
     ye = [0] + ys + [img.height]
     os.makedirs(out, exist_ok=True)
@@ -97,7 +127,7 @@ def main():
         if name == "-":
             continue
         c, r = n % cols, n // cols
-        cell = img.crop((xe[c], ye[r], xe[c + 1], ye[r + 1]))
+        cell = drop_strays(img.crop((xe[c], ye[r], xe[c + 1], ye[r + 1])))
         px = cell.load()
         mask = Image.new("L", cell.size, 0)
         mp = mask.load()
@@ -116,7 +146,7 @@ def main():
             if name == "-":
                 continue
             c, r = n % cols, n // cols
-            cell = img.crop((xe[c], ye[r], xe[c + 1], ye[r + 1]))
+            cell = drop_strays(img.crop((xe[c], ye[r], xe[c + 1], ye[r + 1])))
             src = os.path.join(tmp, f"{n}.png")
             cell.save(src)
             dst = os.path.join(out, name + ".png")
