@@ -16,7 +16,9 @@ The AdMob API only answers apps you've registered in your own Google Cloud proje
 2. **APIs & Services → Library**: search for **AdMob API** and click **Enable**.
 3. **APIs & Services → OAuth consent screen**: choose *External*, fill in the app name and your email.
    Under **Test users**, add the Google account that owns your AdMob account.
-   (Leaving it in *Testing* is fine for personal use.)
+   Then click **Publish app** to move it to *In production*. You don't need Google's verification
+   for personal use: you'll just see an "unverified app" warning once when connecting. If you leave it
+   in *Testing*, Google cancels the app's access every 7 days and you have to reconnect.
 4. **APIs & Services → Credentials → Create credentials → OAuth client ID**:
    - Application type: **Android**
    - Package name: `app.admobtoday`

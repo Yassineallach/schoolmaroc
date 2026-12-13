@@ -84,7 +84,7 @@ object AdmobApi {
                 conn.outputStream.use { it.write(postBody.toByteArray()) }
             }
             val code = conn.responseCode
-            if (code == 401) throw AuthException("Google sign-in expired")
+            if (code == 401) throw AuthException("Google rejected the access token (401)")
             if (code !in 200..299) {
                 val err = conn.errorStream?.bufferedReader()?.use { it.readText() }.orEmpty()
                 val msg = runCatching { JSONObject(err).getJSONObject("error").getString("message") }

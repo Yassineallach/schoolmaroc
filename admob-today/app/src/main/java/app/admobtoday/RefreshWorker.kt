@@ -26,16 +26,11 @@ class RefreshWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ct
             return Result.success()
         }
         return try {
-            val auth = Auth.authorize(ctx)
-            val token = auth.accessToken
-            if (auth.hasResolution() || token == null) {
+            val earnings = fetchToday(ctx)
+            if (earnings == null) {
                 prefs.lastError = "Open the app and connect your AdMob account again."
                 Notifier.showMessage(ctx, "AdMob Today", "Tap to reconnect your AdMob account")
                 return Result.success()
-            }
-            val earnings = withContext(Dispatchers.IO) {
-                val account = AdmobApi.firstAccount(token)
-                AdmobApi.today(token, account)
             }
             prefs.lastEarnings = earnings
             prefs.lastError = null
@@ -56,6 +51,27 @@ class RefreshWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ct
             }
             if (e is IOException && runAttemptCount < 3) Result.retry() else Result.success()
         }
+    }
+
+    /**
+     * Returns today's earnings, or null if the user has to grant access again in the app.
+     * If the API rejects the cached token (expired), clears it and retries once with a fresh one.
+     */
+    private suspend fun fetchToday(ctx: Context): AdmobApi.Earnings? {
+        repeat(2) { attempt ->
+            val auth = Auth.authorize(ctx)
+            val token = auth.accessToken
+            if (auth.hasResolution() || token == null) return null
+            try {
+                return withContext(Dispatchers.IO) {
+                    AdmobApi.today(token, AdmobApi.firstAccount(token))
+                }
+            } catch (e: AdmobApi.AuthException) {
+                if (attempt == 1) throw e
+                Auth.clearToken(ctx, token)
+            }
+        }
+        return null
     }
 
     companion object {
