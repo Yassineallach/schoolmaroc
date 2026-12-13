@@ -66,11 +66,11 @@ BODY_DC = [(PX_TOP, 0.0), (500, -4), (850, -14), (1140, -10)]
 # eyes: centres and half sizes in the front image
 EYE_X, EYE_Y, EYE_HW, EYE_HH = 98.0, 376.5, 59.0, 80.5
 # arms: centre line from the buried shoulder to the rounded tip, radius along it
-ARM_PATH = [(-292, 505, -14), (-366, 590, -4), (-418, 696, 34), (-452, 788, 104), (-394, 842, 170)]
+ARM_PATH = [(-300, 652, 0), (-414, 708, 30), (-450, 788, 104), (-394, 842, 170)]
 # shoulder web: a soft wedge (hidden, fused into the skin) carrying the long curve from head to arm
 WEB_PATH = [(-300, 500, -12), (-372, 568, -6), (-440, 640, 0)]
 WEB_R = [(0.0, 48), (1.0, 64)]
-ARM_R = [(0.0, 44), (0.22, 74), (0.45, 98), (0.62, 108), (0.82, 109), (1.0, 101)]
+ARM_R = [(0.0, 92), (0.35, 108), (0.72, 108), (1.0, 101)]
 # feet: centre, half width, half length, upper / lower half height
 FOOT_C = (203.0, 1168.0, 16.0)
 FOOT_HW, FOOT_HL, FOOT_UP, FOOT_LO = 131.0, 185.0, 62.0, 52.0
@@ -251,8 +251,8 @@ def make_arm(side, coll, path=None, radii=None, name="Arm", track=True):
 
 
 SPINES = {}
-FILLET_TOP_PX = 175.0     # long sweep from the head down into the top of the arm (reference silhouette)
-FILLET_LOW_PX = 60.0      # tighter blend under the arm; both fade to a crease at the hand
+FILLET_TOP_PX = 120.0     # long sweep from the head down into the top of the arm (reference silhouette)
+FILLET_ROUND_PX = 110.0   # blend all round the shoulder; fades to a crease at the hand
 
 
 def _smoothstep(e0, e1, x):
@@ -300,28 +300,12 @@ def fuse(body, arms, coll, voxel=0.0040, extra=()):
     bvh_b = BVHTree.FromObject(body, dg)
     bvh_a = [BVHTree.FromObject(a, dg) for a in arms]
     spines = [np.array([p[:] for p in SPINES[a.name]]) for a in arms]
-    R0 = FILLET_TOP_PX * S
-    W = np.zeros(nv)
-    for i in range(nv):
-        p = Vector(V[i])
-        db = (bvh_b.find_nearest(p)[0] - p).length
-        best, k = 1e9, 0
-        for j, b in enumerate(bvh_a):
-            d = (b.find_nearest(p)[0] - p).length
-            if d < best:
-                best, k = d, j
-        seam = max(db, best)
-        if seam >= R0:
-            continue
-        sp = spines[k]
-        jn = int(np.argmin(((sp - V[i]) ** 2).sum(1)))
-        u = jn / (len(sp) - 1)
-        off = V[i] - sp[jn]
-        up = off[2] / (np.linalg.norm(off) + 1e-9)          # +1 above the arm, -1 underneath
-        r_dir = FILLET_LOW_PX + (FILLET_TOP_PX - FILLET_LOW_PX) * _smoothstep(-0.2, 0.6, up)
-        R = r_dir * S * (1.0 - _smoothstep(0.50, 0.78, u))
-        if R > 1e-6:
-            W[i] = 1.0 - _smoothstep(0.0, R, seam)
+    def sdist(bvh, p):
+        loc, nrm, _, dist = bvh.find_nearest(p)
+        v = p - loc
+        sgn = 1.0 if v.dot(nrm) >= 0 else -1.0
+        g = v / dist * sgn if dist > 1e-7 else nrm.normalized()
+        return sgn * dist, g
 
     def laplace(V, lam, w):
         acc = np.zeros_like(V)
@@ -330,22 +314,56 @@ def fuse(body, arms, coll, voxel=0.0040, extra=()):
         avg = acc / deg[:, None]
         return V + (lam * w)[:, None] * (avg - V)
 
-    # fillet: grow the skin outward only, straight along the surface normal. Concave creases fill in,
-    # convex surfaces (the round arms) never shrink or slide, so nothing gets stretched.
-    N0 = np.empty(nv * 3)
-    me.vertices.foreach_get("normal", N0)
-    N0 = N0.reshape(-1, 3)
-    act = W > 0
-    for _ in range(int(os.environ.get("FILLET_ITERS", "700"))):
-        acc = np.zeros_like(V)
-        np.add.at(acc, E[:, 0], V[E[:, 1]])
-        np.add.at(acc, E[:, 1], V[E[:, 0]])
-        d = acc / deg[:, None] - V
-        out = np.maximum((d * N0).sum(1), 0.0) * act
-        V = V + N0 * (0.6 * W * out)[:, None]
-    for _ in range(12):                        # even out the blended band without shrinking it
-        V = laplace(V, 0.5, W)
-        V = laplace(V, -0.53, W)
+    # Blend radius per vertex: wide everywhere round the shoulder (a little wider on top), fading to
+    # zero towards the hand so the hand keeps its crease against the belly.
+    K0 = FILLET_TOP_PX * S
+    K = np.zeros(nv)
+    ARM = np.zeros(nv, dtype=np.int64)
+    for i in range(nv):
+        p = Vector(V[i])
+        db = abs(sdist(bvh_b, p)[0])
+        best, k = 1e9, 0
+        for j, bv in enumerate(bvh_a):
+            d = abs(sdist(bv, p)[0])
+            if d < best:
+                best, k = d, j
+        if abs(db - best) >= K0:
+            continue
+        sp = spines[k]
+        jn = int(np.argmin(((sp - V[i]) ** 2).sum(1)))
+        u = jn / (len(sp) - 1)
+        off = V[i] - sp[jn]
+        up = off[2] / (np.linalg.norm(off) + 1e-9)
+        r_dir = FILLET_ROUND_PX + (FILLET_TOP_PX - FILLET_ROUND_PX) * _smoothstep(0.0, 0.8, up)
+        K[i] = r_dir * S * (1.0 - _smoothstep(0.42, 0.92, u))
+        ARM[i] = k
+    # diffuse the blend radius over the surface so it never jumps between neighbouring vertices
+    # (a jump shows up as a pinch where the arm meets the chest)
+    for _ in range(40):
+        acc = np.zeros(nv)
+        np.add.at(acc, E[:, 0], K[E[:, 1]])
+        np.add.at(acc, E[:, 1], K[E[:, 0]])
+        K = np.maximum(0.5 * K + 0.5 * acc / deg, 0.0) * (K > 0)
+    band = np.where(K > 1e-5)[0]
+    W = (K > 1e-5).astype(float)
+
+    def project():
+        for i in band:
+            p = Vector(V[i])
+            a, ga = sdist(bvh_b, p)
+            b, gb = sdist(bvh_a[ARM[i]], p)
+            k = K[i]
+            h = max(k - abs(a - b), 0.0) / k
+            f = min(a, b) - h * h * k / 4.0                  # polynomial smooth union
+            t = min(1.0, max(0.0, 0.5 + 0.5 * (b - a) / k))  # gradient blend
+            g = (ga * t + gb * (1.0 - t))
+            if g.length > 1e-9:
+                V[i] = p - g.normalized() * f
+
+    for it in range(int(os.environ.get("FILLET_ITERS", "6"))):
+        project()
+        V[:] = laplace(V, 0.5, W)                           # even out spacing on the new surface
+    project()
     ones = np.ones(nv)
     for _ in range(4):                         # remove voxel stair-stepping everywhere (Taubin, no shrink)
         V = laplace(V, 0.5, ones)
