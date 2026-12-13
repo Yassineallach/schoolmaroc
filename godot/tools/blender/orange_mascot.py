@@ -66,11 +66,11 @@ BODY_DC = [(PX_TOP, 0.0), (500, -4), (850, -14), (1140, -10)]
 # eyes: centres and half sizes in the front image
 EYE_X, EYE_Y, EYE_HW, EYE_HH = 98.0, 376.5, 59.0, 80.5
 # arms: centre line from the buried shoulder to the rounded tip, radius along it
-ARM_PATH = [(-300, 652, 0), (-414, 704, 34), (-452, 784, 114), (-372, 830, 192)]
+ARM_PATH = [(-300, 652, 0), (-416, 704, 40), (-452, 784, 135), (-392, 826, 230)]
 # shoulder web: a soft wedge (hidden, fused into the skin) carrying the long curve from head to arm
 WEB_PATH = [(-300, 500, -12), (-372, 568, -6), (-440, 640, 0)]
 WEB_R = [(0.0, 48), (1.0, 64)]
-ARM_R = [(0.0, 92), (0.35, 108), (0.72, 110), (1.0, 101)]
+ARM_R = [(0.0, 92), (0.35, 108), (0.72, 108), (1.0, 96)]
 # feet: centre, half width, half length, upper / lower half height
 FOOT_C = (203.0, 1168.0, 16.0)
 FOOT_HW, FOOT_HL, FOOT_UP, FOOT_LO = 131.0, 185.0, 62.0, 52.0
@@ -252,6 +252,7 @@ def make_arm(side, coll, path=None, radii=None, name="Arm", track=True):
 
 SPINES = {}
 FILLET_TOP_PX = 120.0     # long sweep from the head down into the top of the arm (reference silhouette)
+CREASE_PX = 34.0          # radius of the groove between hand and belly
 FILLET_ROUND_PX = 110.0   # blend all round the shoulder; fades to a crease at the hand
 
 
@@ -260,7 +261,7 @@ def _smoothstep(e0, e1, x):
     return t * t * (3 - 2 * t)
 
 
-def fuse(body, arms, coll, voxel=0.0040, extra=()):
+def fuse(body, arms, coll, voxel=0.0032, extra=()):
     """One continuous skin for torso + arms: voxel union, then a weighted smooth that rounds the
     shoulder junction into a soft fillet. The fillet fades out along the arm, so the hand keeps a
     crisp crease where it rests on the belly, as in the reference."""
@@ -316,7 +317,7 @@ def fuse(body, arms, coll, voxel=0.0040, extra=()):
 
     # Blend radius per vertex: wide everywhere round the shoulder (a little wider on top), fading to
     # zero towards the hand so the hand keeps its crease against the belly.
-    K0 = FILLET_TOP_PX * S
+    K0 = (FILLET_TOP_PX + CREASE_PX) * S * 1.1      # select every vertex the blend can reach (no seam at the band edge)
     K = np.zeros(nv)
     ARM = np.zeros(nv, dtype=np.int64)
     for i in range(nv):
@@ -335,11 +336,12 @@ def fuse(body, arms, coll, voxel=0.0040, extra=()):
         off = V[i] - sp[jn]
         up = off[2] / (np.linalg.norm(off) + 1e-9)
         r_dir = FILLET_ROUND_PX + (FILLET_TOP_PX - FILLET_ROUND_PX) * _smoothstep(0.0, 0.8, up)
-        K[i] = r_dir * S * (1.0 - _smoothstep(0.28, 0.52, u))
+        # wide blend at the shoulder; a tight rounded groove (no sharp cut) where the hand meets the belly
+        K[i] = r_dir * S * (1.0 - _smoothstep(0.25, 0.62, u)) + CREASE_PX * S
         ARM[i] = k
     # diffuse the blend radius over the surface so it never jumps between neighbouring vertices
     # (a jump shows up as a pinch where the arm meets the chest)
-    for _ in range(40):
+    for _ in range(int(os.environ.get("K_DIFFUSE", "160"))):
         acc = np.zeros(nv)
         np.add.at(acc, E[:, 0], K[E[:, 1]])
         np.add.at(acc, E[:, 1], K[E[:, 0]])
@@ -360,7 +362,7 @@ def fuse(body, arms, coll, voxel=0.0040, extra=()):
             if g.length > 1e-9:
                 V[i] = p - g.normalized() * f
 
-    for it in range(int(os.environ.get("FILLET_ITERS", "6"))):
+    for it in range(int(os.environ.get("FILLET_ITERS", "10"))):
         project()
         V[:] = laplace(V, 0.5, W)                           # even out spacing on the new surface
     project()
@@ -516,7 +518,7 @@ def build_studio(colls):
     world.use_nodes = True
     bg = world.node_tree.nodes["Background"]
     bg.inputs[0].default_value = (*BACKDROP, 1)
-    bg.inputs[1].default_value = 0.55
+    bg.inputs[1].default_value = 0.38
 
     # seamless backdrop: floor curving up into a wall behind the mascot
     verts, faces = [], []
@@ -548,8 +550,8 @@ def build_studio(colls):
     me.materials.append(mat)
 
     L = colls["LIGHTING"]
-    area("Light_Key", L, (-1.6, -2.4, 2.6), 150, 2.4, (0, 0, 0.55), (1.0, 0.97, 0.94))
-    area("Light_Fill", L, (2.4, -2.0, 1.2), 60, 3.0, (0, 0, 0.45), (0.95, 0.97, 1.0))
+    area("Light_Key", L, (-1.6, -2.4, 2.6), 150, 1.3, (0, 0, 0.55), (1.0, 0.97, 0.94))
+    area("Light_Fill", L, (2.4, -2.0, 1.2), 28, 3.0, (0, 0, 0.45), (0.95, 0.97, 1.0))
     area("Light_Top", L, (0.0, -0.3, 3.2), 80, 2.0, (0, 0, 0.5))
     area("Light_Rim", L, (0.9, 2.2, 1.9), 70, 1.6, (0, 0, 0.6))
 
