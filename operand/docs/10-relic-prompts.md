@@ -27,7 +27,7 @@ The 9 illustrations, in reading order (left to right, top row first):
 1. A small cell-folk with a blue 1 on its belly flexing proudly, a red +4 floating above its head.
 2. A burly × sign-folk blacksmith hammering two cell-folk together on an anvil, red sparks flying.
 3. A cheerful + sign-folk bricklayer building a wall of red plus-shaped bricks, mortar on its cheek.
-4. A sneaky − sign-folk in a striped shirt tiptoeing away with a heavy red minus bar over its shoulder.
+4. A sneaky red − sign-folk with a robber's eye mask tiptoeing away, carrying a second heavy red minus bar over its shoulder like loot.
 5. A calm ÷ sign-folk samurai slicing a cell-folk's shadow neatly in two, its two dots flying like shuriken.
 6. Twin cell-folk with red 2 and red 4 on their bellies, arm in arm, a red plus above them.
 7. Three cell-folk 3, 4 and 5 running a relay in a row, passing a baton, a red plus trailing behind.
