@@ -21,7 +21,7 @@ import soak as SK
 import act1
 import act2
 import act3
-from ta import chainer
+from ta import chainer, fit
 from soak import nib as write             # words written with a dip pen, in cursive (the user)
 
 CLIPS = tuple(range(25, 37))
@@ -77,6 +77,7 @@ KEYS = [
     (t(35, 'A') + 1.5, 31050, -600, ZF, 'go'),
     (END, 31050, -560, ZF * 1.10, 'drift'),
 ]
+KEYS = fit(KEYS)                          # each painting stays in the frame while the camera rests on it
 BOARD = BD.Board(ENTRIES, before=act1.ENTRIES + act2.ENTRIES + act3.ENTRIES, end=END, cam=BD.Camera(KEYS))
 G, chain = chainer(ENTRIES)
 

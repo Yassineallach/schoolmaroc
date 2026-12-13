@@ -95,3 +95,21 @@ def mark(kind, geom, at, dur=0.6):
 
 
 write = BD.write
+
+
+def fit(keys, skip=2, pw=1320, ph=880):
+    """Keep each painting in the frame while the camera rests on it (the user: « some scenes that move
+    slowly go too much out of the frame »): every key after the opening ones is held so the painting it
+    rests on stays whole across the frame and covers it top to bottom. Pushes and pans keep their
+    direction, only their reach is cut."""
+    import board as BD
+    out = list(keys[:skip])
+    for k in keys[skip:]:
+        t, x, y, z = k[:4]
+        code, (cx, cy) = min(BD.LAYOUT.items(), key=lambda kv: (kv[1][0] - x) ** 2 + (kv[1][1] - y) ** 2)
+        ax = max(0.0, (1920 / z - pw) / 2)
+        ay = abs(ph - 1080 / z) / 2
+        x = min(max(x, cx - ax), cx + ax)
+        y = min(max(y, cy - ay), cy + ay)
+        out.append((t, x, y, z) + tuple(k[4:]))
+    return out

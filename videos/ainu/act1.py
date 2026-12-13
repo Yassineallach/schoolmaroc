@@ -15,7 +15,7 @@ from vox import *  # noqa: F401,F403
 import style as st
 import board as BD
 import soak as SK
-from ta import chainer
+from ta import chainer, fit
 from soak import trickle as route
 from soak import nib as write             # words written with a dip pen (the user)
 
@@ -54,6 +54,7 @@ KEYS = [
     (t(5, 'Durant') + 1.5, 3750, 0, ZF, 'go'),
     (END, 3800, -20, ZF * 1.06, 'drift'),
 ]
+KEYS = fit(KEYS)                          # each painting stays in the frame while the camera rests on it
 BOARD = BD.Board(ENTRIES, end=END, cam=BD.Camera(KEYS))
 G, chain = chainer(ENTRIES)
 

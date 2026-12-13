@@ -25,7 +25,7 @@ import act2
 import act3
 import act4
 import act5
-from ta import chainer
+from ta import chainer, fit
 from soak import nib as write             # words written with a dip pen, in cursive (the user)
 from soak import trickle as route         # routes on maps: an ink trickle (the user)
 
@@ -88,6 +88,7 @@ KEYS = [
     (t(58, 'D') - 0.1, 47400, -630, ZF * 1.04, 'drift'),
     (END, 47450, -640, ZF * 1.07, 'drift'),
 ]
+KEYS = fit(KEYS)                          # each painting stays in the frame while the camera rests on it
 BOARD = BD.Board(ENTRIES, before=act1.ENTRIES + act2.ENTRIES + act3.ENTRIES + act4.ENTRIES + act5.ENTRIES,
                  end=END, cam=BD.Camera(KEYS))
 G, chain = chainer(ENTRIES)
@@ -104,7 +105,7 @@ chain('G35', [(lambda at: write('794', 90, 0.17, 0.14, at, frac='box'), t(54, 's
 chain('M09', [(lambda at: route([(M9['Tohoku'][0] - 0.01, M9['Tohoku'][1] + 0.06), (M9['Tsugaru'][0], M9['Tsugaru'][1]),
                                  (M9['Hakodate'][0] + 0.01, M9['Hakodate'][1]), (M9['Ishikari'][0], M9['Ishikari'][1] + 0.03)],
                                 at, dur=1.6, arrow=True), t(55, 'Hokkaido,') - 0.4)])
-chain('G36', [(lambda at: write('le fantôme des Emishi', 58, 0.80, 0.07, at, frac='box'), t(58, 'fantôme'))])
+chain('G36', [(lambda at: write('le fantôme des Emishi', 58, 0.80, 0.09, at, frac='box'), t(58, 'fantôme'))])
 
 SHOTS = [(0.0, BOARD.scene)]
 

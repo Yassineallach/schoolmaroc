@@ -21,7 +21,7 @@ import style as st
 import board as BD
 import soak as SK
 import act1
-from ta import chainer
+from ta import chainer, fit
 from soak import trickle as route
 from soak import nib as write             # words written with a dip pen (the user)
 
@@ -80,6 +80,7 @@ KEYS = [
     (t(14, 'Vers') + 1.5, 14750, 600, ZF, 'go'),
     (END, 14800, 560, ZF * 1.06, 'drift'),
 ]
+KEYS = fit(KEYS)                          # each painting stays in the frame while the camera rests on it
 BOARD = BD.Board(ENTRIES, before=act1.ENTRIES, end=END, cam=BD.Camera(KEYS))
 G, chain = chainer(ENTRIES)
 

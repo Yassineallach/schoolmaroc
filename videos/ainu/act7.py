@@ -24,7 +24,7 @@ import act3
 import act4
 import act5
 import act6
-from ta import chainer
+from ta import chainer, fit
 from soak import nib as write
 from soak import trickle as route
 
@@ -76,6 +76,7 @@ KEYS = [
     (t(68, 'C’est') + 1.4, 52780, 680, ZF, 'go'),
     (END, 52900, 690, ZF * 1.04, 'drift'),
 ]
+KEYS = fit(KEYS)                          # each painting stays in the frame while the camera rests on it
 BOARD = BD.Board(ENTRIES, before=act1.ENTRIES + act2.ENTRIES + act3.ENTRIES + act4.ENTRIES + act5.ENTRIES + act6.ENTRIES,
                  end=END, cam=BD.Camera(KEYS))
 G, chain = chainer(ENTRIES)
@@ -89,8 +90,8 @@ chain('M05', [(lambda at: route([(M5['SakhalinS'][0] + 0.004, M5['SakhalinS'][1]
                                  (M5['SakhalinN'][0], M5['SakhalinN'][1] + 0.06)], at, dur=1.4, arrow=True), t(64, 's’avancer')),
               (lambda at: write('Nivkhes', 70, M5['SakhalinN'][0] + 0.06, M5['SakhalinN'][1] - 0.02, at, frac='box', anchor='l'), t(64, 'Nivkhes,')),
               (lambda at: write('Yuan · 1263', 60, M5['SakhalinN'][0] + 0.06, M5['SakhalinN'][1] + 0.08, at, frac='box', anchor='l'), t(64, 'Yuan'))])
-chain('G40', [(lambda at: write('Kubilai Khan', 70, 0.70, 0.07, at, frac='box'), t(65, 'Kubilai')),
-              (lambda at: write('plus de 40 ans', 62, 0.70, 0.16, at, frac='box'), t(66, 'quarante'))])
+chain('G40', [(lambda at: write('Kubilai Khan', 70, 0.70, 0.10, at, frac='box'), t(65, 'Kubilai')),
+              (lambda at: write('plus de 40 ans', 62, 0.70, 0.19, at, frac='box'), t(66, 'quarante'))])
 chain('G41', [(lambda at: write('1308', 96, 0.24, 0.11, at, frac='box'), t(68, 'mille'))])
 
 SHOTS = [(0.0, BOARD.scene)]

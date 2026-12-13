@@ -23,7 +23,7 @@ import act1
 import act2
 import act3
 import act4
-from ta import chainer
+from ta import chainer, fit
 from soak import nib as write             # words written with a dip pen, in cursive (the user)
 
 CLIPS = tuple(range(37, 46))
@@ -80,6 +80,7 @@ KEYS = [
     (END, 40250, 710, ZF * 1.05, 'drift'),
 ]
 MARKS = [SK.NibMark('Ape-kamuy', 70, 'G24', 0.50, 0.88, t(38, 'd’Ape'))]
+KEYS = fit(KEYS)                          # each painting stays in the frame while the camera rests on it
 BOARD = BD.Board(ENTRIES, before=act1.ENTRIES + act2.ENTRIES + act3.ENTRIES + act4.ENTRIES,
                  end=END, cam=BD.Camera(KEYS), marks=MARKS)
 G, chain = chainer(ENTRIES)
