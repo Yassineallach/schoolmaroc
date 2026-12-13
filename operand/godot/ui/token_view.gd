@@ -182,6 +182,10 @@ static func art_texture(path: String) -> Texture2D:
 			if img != null:
 				if img.is_compressed():
 					img.decompress()
+				# Trim the empty margin so every picture fills its frame the same way.
+				var used := img.get_used_rect()
+				if used.size.x > 0 and used.size.y > 0 and used.size != img.get_size():
+					img = img.get_region(used.grow(1).intersection(Rect2i(Vector2i.ZERO, img.get_size())))
 				img.generate_mipmaps()
 				t = ImageTexture.create_from_image(img)
 			else:
@@ -209,9 +213,9 @@ func _draw_art(r: Rect2, tex: Texture2D) -> void:
 			body.set_border_width_all(maxi(3, int(w * 0.05)))
 			body.border_color = accent
 			draw_style_box(body, frame)
-			var inner := frame.grow(-maxf(3.0, w * 0.05) - 2.0)
-			var side: float = minf(inner.size.x, inner.size.y)
-			draw_texture_rect(tex, Rect2(inner.get_center() - Vector2(side, side) / 2.0, Vector2(side, side)), false)
+			var inner := frame.grow(-maxf(3.0, w * 0.05) - 3.0)
+			var k: float = minf(inner.size.x / ts.x, inner.size.y / ts.y)
+			draw_texture_rect(tex, Rect2(inner.get_center() - ts * k / 2.0, ts * k), false)
 			if selected:
 				var ring := K.sb(Color(0, 0, 0, 0), rad + 3, 0)
 				ring.set_border_width_all(4)
