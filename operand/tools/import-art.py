@@ -9,7 +9,8 @@ The prompts ask for a pixel sprite on a flat magenta (#FF00FF) background. This:
 2. finds the size of one drawn pixel block in the picture and samples one colour per block,
    so a picture with blurred or uneven blocks becomes clean pixels;
 3. merges the near-identical shades a generator leaves into a few clean colours;
-4. centres the sprite on the pixel grid and scales it up by a whole number to the file size.
+4. removes stray specks of one or two pixels (broken sparkles, dust);
+5. centres the sprite on the pixel grid and scales it up by a whole number to the file size.
    A sprite drawn with more pixels than its grid keeps all of them, at the largest whole-number
    scale that fits the file size.
 Needs Pillow (pip install pillow).
@@ -104,6 +105,33 @@ def clean_colours(sprite, most=32):
     return sprite
 
 
+def despeckle(sprite, most=2):
+    """Remove stray specks: groups of at most <most> touching pixels (side or corner) that a
+    generator's tiny sparkles and dust turn into when snapped to the grid."""
+    w, h = sprite.size
+    p = sprite.load()
+    seen = set()
+    for y in range(h):
+        for x in range(w):
+            if (x, y) in seen or not p[x, y][3]:
+                continue
+            group, todo = [], [(x, y)]
+            seen.add((x, y))
+            while todo:
+                cx, cy = todo.pop()
+                group.append((cx, cy))
+                for dx in (-1, 0, 1):
+                    for dy in (-1, 0, 1):
+                        q = (cx + dx, cy + dy)
+                        if 0 <= q[0] < w and 0 <= q[1] < h and q not in seen and p[q][3]:
+                            seen.add(q)
+                            todo.append(q)
+            if len(group) <= most:
+                for q in group:
+                    p[q] = (0, 0, 0, 0)
+    return sprite
+
+
 def main():
     if len(sys.argv) not in (5, 6):
         sys.exit(__doc__)
@@ -141,6 +169,7 @@ def main():
             c, _ = votes.most_common(1)[0]
             sp[i, j] = (*c, 255) if c else (0, 0, 0, 0)
     sprite = clean_colours(sprite)
+    sprite = despeckle(sprite)
     dst.parent.mkdir(parents=True, exist_ok=True)
     out = Image.new("RGBA", (sw, sh), (0, 0, 0, 0))
     if cols <= gw and rows <= gh:
