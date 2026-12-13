@@ -261,6 +261,7 @@ func _dissolve_ghost(src: Control, rim := Color(1.0, 0.85, 0.45), scorch := Colo
 	g.title = t.title
 	g.glyph = t.glyph
 	g.accent = t.accent
+	g.art = t.art
 	g.tile = t.tile
 	g.show_title = t.show_title
 	g.size = t.size
@@ -976,6 +977,7 @@ func _open_run_setup() -> void:
 		back.kind = "rule"
 		back.accent = _bag_color(b["id"])
 		back.glyph = b["name"].substr(0, 1)
+		back.art = "variants/" + b["id"]
 		back.custom_minimum_size = Vector2(170, 170)
 		back.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		back.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1216,6 +1218,9 @@ func _chip(b: int, size: int) -> Control:
 	c.float_motion = true
 	c.accent = _blind_color(b)
 	c.glyph = ["I", "II", Game.run_entry("bosses", Game.run.boss_id).get("name", "?").replace("The ", "").substr(0, 1)][b]
+	if b == 2:
+		c.accent = K.boss_color(Game.run.boss_id)
+		c.art = "bosses/" + Game.run.boss_id
 	c.custom_minimum_size = Vector2(size, size)
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -1439,6 +1444,7 @@ func _relic_token(id: String, data: Dictionary, size: Vector2) -> Token:
 	c.title = data.get("name", id)
 	c.glyph = MOD_GLYPH.get(id, _initials(c.title))
 	c.accent = K.rarity_color(data.get("rarity", "common"))
+	c.art = "relic_scenes/" + id
 	c.custom_minimum_size = size
 	return c
 
@@ -1454,6 +1460,7 @@ func _item_token(it: Dictionary, size: Vector2) -> Token:
 		a.title = ae.get("name", it["id"])
 		a.glyph = _initials(a.title)
 		a.accent = ANOMALY_COLOUR
+		a.art = "anomalies/" + it["id"]
 		a.custom_minimum_size = size
 		return a
 	if it.get("kind", "") != "tool":
@@ -1465,6 +1472,7 @@ func _item_token(it: Dictionary, size: Vector2) -> Token:
 	c.title = e.get("name", it["id"])
 	c.glyph = _initials(c.title)
 	c.accent = Color("3aa38f")
+	c.art = "tools/" + it["id"]
 	c.custom_minimum_size = size
 	return c
 
@@ -1525,6 +1533,7 @@ func _upgrade_token(id: String, size: Vector2) -> Token:
 	c.title = e.get("name", id)
 	c.glyph = "moon" if id.begins_with("moon_") else "planet"
 	c.accent = Color("6fb4ff") if id.begins_with("planet_") else Color("cfd6e6")
+	c.art = "upgrades/" + id
 	c.custom_minimum_size = size
 	return c
 
@@ -1887,6 +1896,7 @@ func _lemma_token(l: Dictionary, size: Vector2) -> Token:
 	t.title = e.get("name", l["id"])
 	t.glyph = _initials(t.title.trim_suffix(" Lemma"))
 	t.accent = _lemma_colour(l["id"])
+	t.art = "lemmas/" + l["id"]
 	t.show_title = size.y >= 80
 	t.custom_minimum_size = size
 	return t
@@ -3067,6 +3077,7 @@ func _shop_theorem_one(t: Dictionary, which: int, entering: bool) -> Control:
 	tok.kind = "theorem"
 	tok.title = e.get("name", t["id"])
 	tok.glyph = _initials(tok.title)
+	tok.art = "theorems/" + t["id"]
 	tok.custom_minimum_size = Vector2(104, 124)
 	tok.float_motion = true
 	tok.dimmed = t["sold"]
@@ -3105,6 +3116,7 @@ func _pack_token(id: String, size_word: String, size: Vector2) -> Token:
 	tok.title = Game.run_entry("packs", id).get("name", id)
 	tok.glyph = {"modifier_p": "hex", "toolkit_p": "tool", "anomaly_p": "shard", "tile_p": "cell"}.get(id, "orb")
 	tok.accent = PACK_COLOUR.get(id, K.PURPLE)
+	tok.art = "packs/" + id
 	tok.tile = {"size": size_word}
 	tok.custom_minimum_size = size
 	tok.float_motion = true
@@ -3801,6 +3813,7 @@ func _open_collection() -> void:
 			c.kind = "theorem"
 			c.title = e["name"]
 			c.glyph = _initials(e["name"])
+			c.art = "theorems/" + e["id"]
 			c.custom_minimum_size = size
 		elif kind == "packs":
 			c = _pack_token(e["id"], "", size)
@@ -3813,12 +3826,14 @@ func _open_collection() -> void:
 			c.kind = "chip"
 			c.accent = K.boss_color(e["id"])
 			c.glyph = e["name"].replace("The ", "").substr(0, 1)
+			c.art = "bosses/" + e["id"]
 			c.custom_minimum_size = Vector2(100, 100)
 		else:
 			c = Token.new()
 			c.kind = "rule"
 			c.accent = _bag_color(e["id"])
 			c.glyph = e["name"].substr(0, 1)
+			c.art = "variants/" + e["id"]
 			c.custom_minimum_size = Vector2(100, 100)
 		c.selected = k == _coll_pick
 		c.tapped.connect(func(_c):

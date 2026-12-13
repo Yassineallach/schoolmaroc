@@ -29,6 +29,13 @@ var kind := "relic"
 var title := ""             # cell: the digit; others: the name
 var glyph := ""             # centre symbol
 var accent := K.BLUE
+## Picture under res://art/ without ".png" (e.g. "relic_scenes/echo"). When it loads, the token
+## draws the picture in its frame instead of the drawn symbol; when it does not, the symbol stays.
+var art := "":
+	set(v):
+		art = v
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if v != "" else CanvasItem.TEXTURE_FILTER_PARENT_NODE
+static var _art_cache := {}
 var tile := {}              # cell: special properties (coating, finish, mark)
 var selected := false
 var dimmed := false
@@ -150,6 +157,94 @@ func _draw() -> void:
 	var skew := -0.5 * _tilt.x * _tilt.y
 	draw_set_transform_matrix(Transform2D(rot + 0.06 * _tilt.x, sc, skew, size / 2.0 + base_off + fly + lift + bob + drag_off))
 	var r := Rect2(-size / 2.0, size)
+	var tex := art_texture(art)
+	if tex != null and kind != "locked":
+		_draw_art(r, tex)
+	else:
+		_draw_kind(r)
+	if dimmed:
+		draw_circle(Vector2.ZERO, min(r.size.x, r.size.y) * 0.5, Color(0, 0, 0, 0.45))
+
+
+## The picture for `path`, loaded once. Mipmaps keep it smooth at any token size; null when the
+## file is missing, so the caller falls back to the drawn symbol.
+static func art_texture(path: String) -> Texture2D:
+	if path == "":
+		return null
+	if _art_cache.has(path):
+		return _art_cache[path]
+	var full := "res://art/%s.png" % path
+	var t: Texture2D = null
+	if ResourceLoader.exists(full):
+		var src := load(full) as Texture2D
+		if src != null:
+			var img := src.get_image()
+			if img != null:
+				if img.is_compressed():
+					img.decompress()
+				img.generate_mipmaps()
+				t = ImageTexture.create_from_image(img)
+			else:
+				t = src
+	_art_cache[path] = t
+	return t
+
+
+## A token with a picture. Relics keep their hexagon (its rim shows rarity) and Boss coins
+## their coin, with the picture on the face; every other kind is the picture itself.
+func _draw_art(r: Rect2, tex: Texture2D) -> void:
+	var bh := _band_h(r) + 4 if show_title and title != "" else 0.0
+	var avail := Vector2(r.size.x, r.size.y - bh)
+	var c := Vector2(0, -bh / 2.0)
+	var ts := tex.get_size()
+	match kind:
+		"relic":
+			var rad: float = min(avail.x, avail.y) * 0.5
+			var hex := func(scale: float, at: Vector2) -> PackedVector2Array:
+				var pts := PackedVector2Array()
+				for i in 6:
+					var a := TAU * i / 6.0 + PI / 6.0
+					pts.append(at + Vector2(cos(a), sin(a)) * rad * scale)
+				return pts
+			draw_colored_polygon(hex.call(_shadow_scale, c + _shadow), Color(0, 0, 0, 0.32))
+			draw_colored_polygon(hex.call(1.0, c), accent.darkened(0.25))
+			draw_colored_polygon(hex.call(0.9, c), accent)
+			draw_colored_polygon(hex.call(0.82, c), Color("1d2747"))
+			var side := rad * 1.78
+			draw_texture_rect(tex, Rect2(c - Vector2(side, side) / 2.0, Vector2(side, side)), false)
+			if selected:
+				var ring: PackedVector2Array = hex.call(1.08, c)
+				ring.append(ring[0])
+				draw_polyline(ring, K.GOLD, 4.0)
+		"chip":
+			var rr: float = min(avail.x, avail.y) * 0.5
+			draw_circle(c + _shadow + Vector2(1, 1), rr * _shadow_scale, Color(0, 0, 0, 0.32))
+			draw_circle(c, rr, accent.darkened(0.3))
+			draw_circle(c, rr * 0.9, accent.darkened(0.55))
+			var side := rr * 1.72
+			draw_texture_rect(tex, Rect2(c - Vector2(side, side) / 2.0, Vector2(side, side)), false)
+			if selected:
+				draw_arc(c, rr * 1.06, 0, TAU, 48, K.GOLD, 4.0)
+		_:
+			var k: float = min(avail.x / ts.x, avail.y / ts.y) * 0.96
+			var dst := Rect2(c - ts * k / 2.0, ts * k)
+			var sh := Rect2(c + (dst.position - c) * _shadow_scale + _shadow, dst.size * _shadow_scale)
+			draw_texture_rect(tex, sh, false, Color(0, 0, 0, 0.3))
+			draw_texture_rect(tex, dst, false)
+			if selected and kind == "upgrade":
+				draw_arc(c, dst.size.x * 0.56, 0, TAU, 48, K.GOLD, 4.0)
+			if kind == "pack":
+				var size_word: String = str(tile.get("size", "")).capitalize()
+				if size_word != "":
+					var fs := int(clamp(dst.size.y * 0.12, 12.0, 20.0))
+					var band := Rect2(Vector2(dst.position.x + dst.size.x * 0.12, dst.end.y - fs * 1.9), Vector2(dst.size.x * 0.76, fs * 1.4))
+					draw_style_box(K.sb(Color(0, 0, 0, 0.6), 6, 0), band)
+					_fit_text(band.get_center(), size_word, fs, Color.WHITE, band.size.x - 6)
+	if kind != "chip":
+		_name_band(r, r.end.y - _band_h(r))
+
+
+func _draw_kind(r: Rect2) -> void:
 	match kind:
 		"cell": _draw_cell(r)
 		"relic": _draw_relic(r)
@@ -162,8 +257,6 @@ func _draw() -> void:
 		"lemma": _draw_lemma(r)
 		"anomaly": _draw_anomaly(r)
 		_: _draw_locked(r)
-	if dimmed:
-		draw_circle(Vector2.ZERO, min(r.size.x, r.size.y) * 0.5, Color(0, 0, 0, 0.45))
 
 
 func _text(pos: Vector2, text: String, size: int, color: Color, width := -1.0) -> void:
