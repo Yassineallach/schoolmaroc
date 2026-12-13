@@ -137,7 +137,7 @@ G = drawing (ChatGPT, watercolour), M = map drawn in code, 🔒 = camera held.
 | 40 | Kim-un-kamuy, dieu des montagnes et des ours | **G27:** a great bear on a mountain ridge | Kim-un-kamuy |
 | 41 | iomante… un ourson… choyé pendant deux ans | **G28:** a bear cub in a log cage, children feeding it | iomante · deux ans |
 | 42 | sacrifié… son esprit regagne les cieux | **G29:** the ceremony: people and inau posts, the cub led away, a soft shape rising (implied) | — |
-| 43–44 | en symbiose… harmonie avec la nature | slow pan back across G25–G29 | — |
+| 43–44 | en symbiose… harmonie avec la nature | G29, the slow push continues (no pull-back) | — |
 | 45 | on les réprimandait | **G30** 🔒: an elder scolding an inau after a capsized boat | — |
 
 ## Act 6 — Les Emishi, fantômes des samouraïs (clips 46–58)
@@ -221,7 +221,7 @@ G = drawing (ChatGPT, watercolour), M = map drawn in code, 🔒 = camera held.
 | 117 | apprendre le japonais… noms japonais | **G71:** Aïnou children in a classroom | — |
 | 118 | tatouage… iomante… interdits | G20 and G28 again, **the motif stops half-drawn** | interdits |
 | 119 | pêche au saumon… pirogues… illégales | **G72:** a dugout canoe left on a riverbank, a fishing ban post | illégal |
-| 120 | « aïnou »… perversité et arriération | slow pull back over the act | — |
+| 120 | « aïnou »… perversité et arriération | the last painting held, a slow push (no pull-back) | — |
 
 ## Act 13 — Renaître de ses cendres (clips 121–127)
 | Clip | Line | Drawing | ✎ |

@@ -10,7 +10,7 @@ written with the nib in cursive. The act opens at rest on act 4's last painting 
  41. « iomante… un ourson… choyé pendant deux ans »: down to the cub in its log cage;
      « iomante », then « deux ans »;
  42. « …sacrifié… son esprit regagne les cieux »: left, level, the ceremony among the inau posts;
- 43-44. « en symbiose… en harmonie avec la nature »: a slow pull back over the five paintings;
+ 43-44. « en symbiose… en harmonie avec la nature »: the camera stays on the ceremony, still pushing in;
  45. « …on les réprimandait »: down left to the elder scolding the inau beside the capsized boat.
 """
 import sys
@@ -47,7 +47,6 @@ ENTRIES = [
 END = cue.total + 1.2
 
 G24 = act4.POS['G24']
-WIDE = (34650, 50)
 KEYS = [
     # opens at rest on the hearth, where act 4 ended
     (0.0, G24[0], G24[1] + 40, ZF * 1.10),
@@ -67,12 +66,9 @@ KEYS = [
     # 41. down to the cub in its cage
     (t(41, 'Les') + 1.5, 36450, 700, ZF, 'go'),
     (t(42, 'Au') - 0.1, 36500, 700, ZF * 1.05, 'drift'),
-    # 42. left, level, the ceremony
+    # 42-44. left, level, the ceremony; one slow push across the three sentences (no pull-back: the user)
     (t(42, 'Au') + 1.5, 34650, 700, ZF, 'go'),
-    (t(43, 'Les') - 0.1, 34650, 680, ZF * 1.06, 'drift'),
-    # 43-44. a slow pull back over the five paintings
-    (t(44, 'A') + 1.0, WIDE[0], WIDE[1], 0.40, 'go'),
-    (t(45, 'Lorsque') - 0.1, WIDE[0], WIDE[1], 0.38, 'drift'),
+    (t(45, 'Lorsque') - 0.1, 34700, 680, ZF * 1.08, 'drift'),
     # 45. down left to the elder and the inau, a slow push
     (t(45, 'Lorsque') + 1.5, 32850, 700, ZF, 'go'),
     (END, 32900, 690, ZF * 1.06, 'drift'),
