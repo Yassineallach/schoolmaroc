@@ -434,7 +434,7 @@ The 9 illustrations, in reading order (left to right, top row first):
 6. MINUS as a bartender in a waistcoat shaking a cocktail.
 7. DIVIDE as a composer in a powdered wig writing music.
 8. PLUS as a tiny knight in oversized armour with a toothpick sword.
-9. MINUS as a sad clown-free street sweeper with a broom.
+9. MINUS as a gloomy street sweeper in a flat cap, leaning on a broom.
 ```
 
 Cut it:
