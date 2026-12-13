@@ -415,7 +415,73 @@ Cut it:
 python3 tools/slice-sheet.py bosses_c.png godot/art/bosses 4x3 64x64 128x128 sacrifice infinity null_function fixed_point divider purist_boss repeater_boss inverter prime_master examiner obelus_boss ordinal
 ```
 
+## Lemmas, sheet A (12)
+
+Lemmas are small icons on a 32×32 grid (the game draws its tag around them).
+
+```
+Create a square image: a pixel art sprite sheet with 12 separate small icons in a grid of 4 columns and 3 rows. All cells are the same size. Each icon sits alone in the middle of its cell, filling about 75% of it, with wide empty gaps between icons so nothing touches or overlaps.
+
+Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps between the icons. No shadows, no glow, no grid lines, no frames, no tags around the icons, no borders, no labels.
+
+Style, identical for all 12: bold, simple retro pixel art icons, each drawn on a small 32×32 pixel grid and shown enlarged so every pixel is a sharp square block; no anti-aliasing, no blur, few details, readable when tiny. Thick dark ink (#343A46) outline around every shape, 2–3 shading tones per colour, light from the top left. Palette: blue #2F8FE8, red #F0544A, gold #F2B544, green #3DBB87, purple #8B64D6, cream #F3EFE4, ink #343A46 and their lighter/darker shades.
+A "badge" means a FLAT six-sided medal seen straight from the front, pointy at top and bottom, with a lighter six-sided face in its centre, never a cube. A "free tag" means a small cream price tag showing the digit 0. A "packet" means a sealed paper booster packet seen from the front with crimped top and bottom edges, its contents printed on the front. A "cell" means a cream square tile with a dark outline. A "Boss" is a round red wax seal. A "Rewrite" is a pink eraser. No text and no letters anywhere; digits only where a description asks for them. Do not number the icons.
+
+The 12 icons, in reading order (left to right, top row first):
+1. A green badge with a free tag hanging from it.
+2. A red badge with a free tag hanging from it.
+3. A badge in inverted negative colours (dark face, light outline), with a free tag.
+4. A purple badge with blue lines engraved into its face, with a free tag.
+5. A purple badge with a rainbow shine across its face, with a free tag.
+6. A purple badge covered in a dark purple snowflake fractal pattern, with a free tag.
+7. A round red wax seal with a stack of gold coins rising behind it, the top coin showing the number 25.
+8. A rolled cream parchment scroll tied with a ribbon, a small gold star on it.
+9. A round red wax seal with a curved blue reroll arrow circling it.
+10. A big packet printed with a cream cell, a free tag hanging from it.
+11. A big packet printed with a wrench, a free tag hanging from it.
+12. A big packet printed with a ringed planet, a free tag hanging from it.
+```
+
+Cut it:
+
+```
+python3 tools/slice-sheet.py lemmas_a.png godot/art/lemmas 4x3 32x32 96x96 uncommon_l rare_l inverse_l etched_l prismatic_l fractal_l investment_l theorem_l boss_l tile_l toolkit_l orbit_l
+```
+
+## Lemmas, sheet B (12)
+
+Lemmas are small icons on a 32×32 grid (the game draws its tag around them).
+
+```
+Create a square image: a pixel art sprite sheet with 12 separate small icons in a grid of 4 columns and 3 rows. All cells are the same size. Each icon sits alone in the middle of its cell, filling about 75% of it, with wide empty gaps between icons so nothing touches or overlaps.
+
+Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps between the icons. No shadows, no glow, no grid lines, no frames, no tags around the icons, no borders, no labels.
+
+Style, identical for all 12: bold, simple retro pixel art icons, each drawn on a small 32×32 pixel grid and shown enlarged so every pixel is a sharp square block; no anti-aliasing, no blur, few details, readable when tiny. Thick dark ink (#343A46) outline around every shape, 2–3 shading tones per colour, light from the top left. Palette: blue #2F8FE8, red #F0544A, gold #F2B544, green #3DBB87, purple #8B64D6, cream #F3EFE4, ink #343A46 and their lighter/darker shades.
+A "badge" means a FLAT six-sided medal seen straight from the front, pointy at top and bottom, with a lighter six-sided face in its centre, never a cube. A "free tag" means a small cream price tag showing the digit 0. A "packet" means a sealed paper booster packet seen from the front with crimped top and bottom edges, its contents printed on the front. A "cell" means a cream square tile with a dark outline. A "Boss" is a round red wax seal. A "Rewrite" is a pink eraser. No text and no letters anywhere; digits only where a description asks for them. Do not number the icons.
+
+The 12 icons, in reading order (left to right, top row first):
+1. A big packet printed with a purple badge, a free tag hanging from it.
+2. A short row of three cells with a gold coin floating above each one.
+3. Two pink erasers, each with a gold coin floating above it.
+4. A packet printed with a violet four-point star, a free tag hanging from it.
+5. A cream coupon ticket with a dashed scissor-cut edge, the digit 0 printed on it.
+6. Two identical small cream tags overlapping, a small red ×2 beside them.
+7. Three pink erasers tossed in an arc as if juggled, a small green plus and the digit 3.
+8. Two curved blue arrows chasing each other around a gold coin showing the digit 0.
+9. Two blue badges popping up side by side, a small green plus.
+10. A red running shoe leaping over a dark slate square, gold coins trailing behind it.
+11. A ringed planet with three small green up-arrows rising beside it.
+12. One pile of gold coins splitting into two equal piles, a small red ×2 above them.
+```
+
+Cut it:
+
+```
+python3 tools/slice-sheet.py lemmas_b.png godot/art/lemmas 4x3 32x32 96x96 modifier_l handy_l garbage_l anomaly_l coupon_l double_l juggle_l d6_l topup_l speed_l orbital_l economy_l
+```
+
 ---
 
-The other categories (Lemmas 24, Upgrades 12, Packs 5, Rule Variants 20) follow the
+The other categories (Upgrades 12, Packs 5, Rule Variants 20) follow the
 same template, in sheets of up to 16, with a transparent background.
