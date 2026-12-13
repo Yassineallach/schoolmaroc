@@ -1,0 +1,602 @@
+extends Node3D
+## Game orchestrator: menu stage, show flow, rounds, camera, spectating, rewards.
+
+var stage: Stage
+var fx: Fx
+var cam: FollowCam
+var ui: GameUI
+var player: Contestant
+var menu_stage: Node3D
+var menu_bean: BeanModel
+var menu_bots: Array = []
+var stage_mode := "menu"
+var stage_yaw := 0.0
+var clock := 0.0
+
+var state := "boot"
+var show: Dictionary = {}
+var rnd: Round
+var intro_t := 0.0
+var last_count := -1
+var spec: Contestant
+var fast := false
+var hud_t := 0.0
+var fps_t := 0.0
+var fps_frames := 0
+var slow_secs := 0
+var quality := "high"
+var victory_t := 0.0
+var autoplay := false
+var cust_drag := false
+
+func _ready() -> void:
+	autoplay = OS.get_cmdline_user_args().has("--autoplay")
+	stage = Stage.new()
+	add_child(stage)
+	fx = Fx.new()
+	add_child(fx)
+	cam = FollowCam.new()
+	add_child(cam)
+	cam.current = true
+	ui = GameUI.new(self)
+	add_child(ui)
+	ui.show_screen("loading")
+	ui.set_loading(0.1, "Inflating contestants...")
+	await get_tree().process_frame
+	player = Contestant.new()
+	player.setup(0, G.data.name, G.data.look.duplicate(), true)
+	player.persona = G.make_persona("hard")
+	ui.set_loading(0.45, "Building the stage...")
+	await get_tree().process_frame
+	_build_menu_stage()
+	_apply_settings()
+	G.settings_changed.connect(_apply_settings)
+	ui.set_loading(0.8, "Warming up the slime...")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	ui.set_loading(1.0, "Ready!")
+	await get_tree().create_timer(0.35).timeout
+	to_menu()
+	if OS.get_cmdline_user_args().has("--autoshow"):
+		start_show("classic")
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		if state == "round" or state == "intro":
+			pause()
+		G.write_save()
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		_back()
+
+func _back() -> void:
+	if ui.current == "pause":
+		resume()
+	elif state == "round" or state == "intro":
+		pause()
+	elif ui.current in ["shows", "practice", "settings"]:
+		ui.show_screen("menu")
+	elif ui.current == "customize":
+		close_customize()
+
+# ------------------------------------------------------------------ menu stage
+
+func _build_menu_stage() -> void:
+	menu_stage = Node3D.new()
+	add_child(menu_stage)
+	var floor := MeshInstance3D.new()
+	var fm := CylinderMesh.new()
+	fm.top_radius = 16
+	fm.bottom_radius = 15
+	fm.height = 1
+	fm.radial_segments = 48
+	floor.mesh = fm
+	floor.material_override = Mats.tex_mat(Mats.stripe_tex(Color("ffd9ec"), Color.WHITE, 12, true), 0.5)
+	floor.position.y = -0.5
+	menu_stage.add_child(floor)
+	var rim := MeshInstance3D.new()
+	var rm := TorusMesh.new()
+	rm.inner_radius = 15.6
+	rm.outer_radius = 16.6
+	rm.rings = 64
+	rim.mesh = rm
+	rim.material_override = Mats.mat(Mats.EDGE)
+	menu_stage.add_child(rim)
+	var pod := MeshInstance3D.new()
+	var pm := CylinderMesh.new()
+	pm.top_radius = 1.6
+	pm.bottom_radius = 1.8
+	pm.height = 0.7
+	pm.radial_segments = 32
+	pod.mesh = pm
+	pod.material_override = Mats.tex_mat(Mats.stripe_tex(Mats.YELLOW, Color.WHITE, 6), 0.4)
+	pod.position.y = 0.35
+	menu_stage.add_child(pod)
+	menu_bean = BeanModel.new(G.data.look)
+	menu_bean.position = Vector3(0, 1.55, 0)
+	menu_stage.add_child(menu_bean)
+	for i in 7:
+		var m := BeanModel.new(G.random_look())
+		var a := -0.4 + i / 6.0 * (PI + 0.8) + PI
+		var r := 4.2 + (i % 2) * 1.6
+		m.position = Vector3(cos(a) * r, 0.85, sin(a) * r - 1.5)
+		m.rotation.y = atan2(-m.position.x, -m.position.z + 3)
+		m.set_meta("hop", randf() * 6)
+		m.set_meta("dance", i % 3)
+		menu_stage.add_child(m)
+		menu_bots.append(m)
+	# a few balloons and bunting for the plaza
+	for i in 5:
+		var b := MeshInstance3D.new()
+		var s := SphereMesh.new()
+		s.radius = 0.9
+		s.height = 2.2
+		b.mesh = s
+		b.material_override = Mats.mat([Color("ff6fae"), Color("ffd23f"), Color("4cc9f0"), Color("3ccf7a"), Color("8b5cf6")][i], 0.2)
+		var a := PI + 0.3 + i * 0.6
+		b.position = Vector3(cos(a) * 11, 5 + (i % 2), sin(a) * 11 - 2)
+		b.set_meta("ph", randf() * 6)
+		menu_stage.add_child(b)
+		menu_bots.append(b)
+
+func _show_menu_stage(on: bool) -> void:
+	menu_stage.visible = on
+	if on:
+		stage.set_sea(-14)
+		stage.follow(Vector3.ZERO)
+
+func preview_look() -> void:
+	menu_bean.set_look(G.data.look)
+
+func open_customize() -> void:
+	stage_mode = "custom"
+	stage_yaw = 0.0
+	ui.show_screen("customize")
+
+func close_customize() -> void:
+	stage_mode = "menu"
+	player.setup(0, G.data.name, G.data.look.duplicate(), true)
+	G.write_save()
+	ui.show_screen("menu")
+
+func _update_menu_stage(dt: float) -> void:
+	var t := clock
+	menu_bean.rotation.y = stage_yaw if stage_mode == "custom" else sin(t * 0.6) * 0.35
+	menu_bean.animate(dt, {"speed": 0.0, "grounded": true, "state": "normal", "celebrate": stage_mode == "menu" and sin(t * 0.5) > 0.7})
+	for m in menu_bots:
+		if m is BeanModel:
+			var ph: float = m.get_meta("hop") + dt
+			m.set_meta("hop", ph)
+			match m.get_meta("dance"):
+				0:
+					var h := maxf(0.0, sin(ph * 4)) * 0.6
+					m.position.y = 0.85 + h
+					m.animate(dt, {"speed": 0.0, "grounded": h < 0.05, "state": "normal"})
+				1:
+					m.animate(dt, {"speed": 0.0, "grounded": true, "state": "normal", "celebrate": true})
+				_:
+					m.rotation.y += dt * 1.2
+					m.animate(dt, {"speed": 4.0, "grounded": true, "state": "normal"})
+		else:
+			m.position.y = 5.5 + sin(t + m.get_meta("ph")) * 0.4
+	var vp := get_viewport().get_visible_rect().size
+	if stage_mode == "custom":
+		var tx := -1.6 * clampf(vp.x / vp.y / 1.78, 0.8, 1.4)
+		cam.global_position = cam.global_position.lerp(Vector3(tx, 2.1, 5.2), minf(1.0, dt * 4))
+		cam.look_at(Vector3(tx, 1.45, 0))
+	else:
+		var a := sin(t * 0.15) * 0.3
+		cam.global_position = cam.global_position.lerp(Vector3(sin(a) * 10 - 1.5, 3.6, cos(a) * 10), minf(1.0, dt * 2))
+		cam.look_at(Vector3(-1.5, 1.6, 0))
+		if randf() < dt * 0.4:
+			Fx.confetti(Vector3(randf_range(-4, 4), 4, -3), 18, 3.0)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if stage_mode == "custom" and ui.current == "customize":
+		if event is InputEventScreenDrag:
+			stage_yaw += event.relative.x * 0.01
+
+# ------------------------------------------------------------------ flow
+
+func to_menu() -> void:
+	_end_round()
+	show = {}
+	state = "menu"
+	stage_mode = "menu"
+	_set_fast(false)
+	_show_menu_stage(true)
+	ui.set_hud(false)
+	ui.set_spectate(false)
+	ui.show_eliminated(false)
+	Sfx.play_music("menu")
+	ui.show_screen("menu")
+
+func _end_round() -> void:
+	get_tree().paused = false
+	if rnd:
+		rnd.release()
+		rnd.queue_free()
+		rnd = null
+	fx.clear()
+	spec = null
+
+func _make_bots(n: int) -> Array:
+	var names := G.random_names(n + 1).filter(func(x): return x != G.data.name)
+	var out := []
+	for i in n:
+		var c := Contestant.new()
+		c.setup(i + 1, names[i], G.random_look())
+		c.persona = G.make_persona()
+		out.append(c)
+	return out
+
+func _free_bots() -> void:
+	if show.is_empty():
+		return
+	for c in show.all:
+		if not c.is_player and is_instance_valid(c):
+			if c.get_parent():
+				c.get_parent().remove_child(c)
+			c.queue_free()
+
+func start_show(kind: String) -> void:
+	_start({"kind": kind, "practice": false, "plan": G.plan_show(kind)})
+
+func start_practice(id: String) -> void:
+	var t: String = Courses.info(id).type
+	var target := 1 if t == "final" else (16 if t == "survival" else 20)
+	_start({"kind": "practice", "practice": true, "practice_id": id, "plan": [{"id": id, "target": target, "final": t == "final"}]})
+
+func _start(s: Dictionary) -> void:
+	_end_round()
+	_free_bots()
+	player.setup(0, G.data.name, G.data.look.duplicate(), true)
+	player.display_name = G.data.name
+	var bots := _make_bots(31)
+	var all := [player] + bots
+	s.merge({"idx": 0, "alive": all.duplicate(), "all": all, "qualified_rounds": 0, "won": false, "reached_final": false, "out": false})
+	show = s
+	_next_round()
+
+func _next_round() -> void:
+	var r: Dictionary = show.plan[show.idx]
+	_end_round()
+	_show_menu_stage(false)
+	state = "intro"
+	for c in show.alive:
+		c.celebrate = false
+		c.sad = false
+	rnd = Round.new()
+	rnd.setup(r.id, show.alive, r.target, r.final, stage, autoplay)
+	add_child(rnd)
+	rnd.build()
+	rnd.watch = player
+	rnd.went.connect(_on_go)
+	rnd.player_qualified.connect(_on_player_qualified)
+	rnd.player_eliminated.connect(_on_player_eliminated)
+	rnd.over.connect(_on_round_over)
+	rnd.ended.connect(_on_round_end)
+	if r.final:
+		show.reached_final = true
+	cam.shake_amt = 0.0
+	cam.start_flyover(rnd.course.flyover, 4.6)
+	var info := Courses.info(r.id)
+	Sfx.play_music("final" if r.final else ("survival" if info.type == "survival" else "race"))
+	Sfx.play("whoosh")
+	ui.set_hud(false)
+	ui.set_spectate(false)
+	ui.show_eliminated(false)
+	ui.show_intro(rnd, show.idx, show.plan.size(), show.practice)
+	intro_t = 4.8
+	last_count = -1
+	rnd.phase = "intro"
+
+func _begin_play() -> void:
+	state = "round"
+	cam.mode = "follow"
+	cam.dist = 9.5
+	cam.snap(player.global_position, 0.0)
+	rnd.start_countdown()
+	ui.show_screen("")
+	ui.set_hud(true)
+	ui.update_hud(rnd, show.idx, show.plan.size(), show.practice)
+
+func _on_go() -> void:
+	ui.big("GO!", UIKit.YELLOW, 0.6)
+	Sfx.play("go")
+
+func _on_player_qualified(_c) -> void:
+	if rnd.mode == "race":
+		ui.big("WINNER!" if rnd.is_final else "QUALIFIED!", UIKit.GREEN, 1.4, 100)
+		Sfx.play("qualify")
+		Fx.confetti(player.global_position + Vector3(0, 1, 0), 50, 4.0)
+		player.celebrate = true
+		if not rnd.is_final:
+			var r := rnd
+			get_tree().create_timer(2.2).timeout.connect(func() -> void:
+				if rnd == r and r.phase == "play":
+					ui.set_spectate(true, player.display_name)
+					ui.toast("Watch the others or press >> to fast-forward"))
+
+func _on_player_eliminated(_c, at_end: bool) -> void:
+	player.sad = true
+	if not at_end:
+		Sfx.play("eliminated")
+		ui.big("ELIMINATED", UIKit.RED, 1.2, 100)
+		var r := rnd
+		get_tree().create_timer(1.7).timeout.connect(func() -> void:
+			if rnd == r and r.phase == "play":
+				ui.controls.enabled = false
+				ui.show_eliminated(true))
+
+func _on_round_over() -> void:
+	ui.big("ROUND OVER!", Color.WHITE, 1.8, 96)
+	Sfx.play("whistle")
+	ui.controls.enabled = false
+	ui.controls.reset()
+	ui.show_eliminated(false)
+
+func _on_round_end() -> void:
+	if show.is_empty():
+		return
+	_set_fast(false)
+	var player_q := player.status == "qualified"
+	if rnd.is_final and player_q:
+		_start_victory()
+		return
+	if player_q:
+		show.qualified_rounds += 1
+	else:
+		show.out = true
+	state = "results"
+	Sfx.play_music("results")
+	ui.set_hud(false)
+	var next := "CONTINUE"
+	if show.practice or show.out or rnd.is_final:
+		next = "SEE REWARDS"
+	elif show.idx + 1 < show.plan.size():
+		next = "FINAL ROUND" if show.plan[show.idx + 1].final else "NEXT ROUND"
+	ui.show_results(rnd, player_q, next)
+
+func results_continue() -> void:
+	if show.is_empty():
+		to_menu()
+		return
+	if show.practice or show.out or rnd.is_final:
+		to_rewards()
+		return
+	show.alive = rnd.qualified.duplicate()
+	# eliminated contestants are no longer needed
+	for c in rnd.contestants:
+		if not show.alive.has(c):
+			c.hide_out()
+	show.idx += 1
+	_next_round()
+
+func _start_victory() -> void:
+	show.won = true
+	state = "victory"
+	Sfx.stop_music()
+	Sfx.play("victory")
+	get_tree().create_timer(3.2).timeout.connect(func() -> void:
+		if state == "victory":
+			Sfx.play_music("results"))
+	cam.mode = "orbit"
+	cam.dist = 6.5
+	cam.pitch = 0.25
+	player.celebrate = true
+	victory_t = 0.0
+	ui.set_hud(false)
+	ui.show_screen("victory")
+
+func to_rewards() -> void:
+	var lines := []
+	var xp := 0
+	var unlocked := []
+	var levels := 0
+	var p: Dictionary = G.data.progress
+	if not show.is_empty() and not show.practice:
+		lines.append(["Show played", 40])
+		if show.qualified_rounds > 0:
+			lines.append(["Rounds qualified x%d" % show.qualified_rounds, show.qualified_rounds * 60])
+		if show.reached_final:
+			lines.append(["Reached the final", 100])
+		if show.won:
+			lines.append(["Show winner!", 500])
+		for l in lines:
+			xp += l[1]
+		var before := {"level": p.level, "wins": p.wins}
+		p.shows += 1
+		p.rounds_qualified += show.qualified_rounds
+		if show.won:
+			p.wins += 1
+		levels = G.add_xp(xp)
+		for it in G.all_items():
+			if not G.is_unlocked(it, before.level, before.wins) and G.is_unlocked(it):
+				unlocked.append(it.name)
+		if levels > 0 or not unlocked.is_empty():
+			Sfx.play("unlock")
+	else:
+		lines.append(["Practice run (no XP)", 0])
+	G.write_save()
+	_set_fast(false)
+	state = "rewards"
+	if rnd:
+		_end_round()
+	_show_menu_stage(true)
+	stage_mode = "menu"
+	ui.set_hud(false)
+	ui.set_spectate(false)
+	ui.show_eliminated(false)
+	Sfx.play_music("menu")
+	ui.show_rewards({"lines": lines, "xp": xp, "level": p.level, "xp_now": p.xp, "levels": levels, "unlocked": unlocked, "won": show.get("won", false), "practice": show.get("practice", false)})
+
+func play_again() -> void:
+	if show.get("practice", false):
+		start_practice(show.practice_id)
+	else:
+		start_show(show.get("kind", "classic"))
+
+# ------------------------------------------------------------------ pause / spectate
+
+func pause() -> void:
+	if state != "round" and state != "intro":
+		return
+	get_tree().paused = true
+	ui.controls.reset()
+	ui.show_screen("pause")
+
+func resume() -> void:
+	get_tree().paused = false
+	ui.show_screen("" if state == "round" else "intro")
+
+func quit_show() -> void:
+	get_tree().paused = false
+	if show.is_empty() or show.practice:
+		to_menu()
+		return
+	show.out = true
+	to_rewards()
+
+func spec_cycle(dir: int) -> void:
+	if rnd == null:
+		return
+	var list: Array = rnd.contestants.filter(func(c): return not c.hidden_out and c.status != "eliminated")
+	if list.is_empty():
+		return
+	var cur: Contestant = spec if spec else player
+	var i := list.find(cur)
+	i = posmod(i + dir, list.size())
+	spec = null if list[i] == player else list[i]
+	rnd.watch = spec if spec else player
+	ui.set_spectate(true, (spec if spec else player).display_name)
+
+func spectate_on() -> void:
+	ui.show_eliminated(false)
+	ui.set_spectate(true)
+	spec_cycle(1)
+
+func toggle_fast() -> void:
+	_set_fast(not fast)
+
+func _set_fast(on: bool) -> void:
+	fast = on
+	Engine.time_scale = 3.0 if on else 1.0
+	Engine.physics_ticks_per_second = 180 if on else 60
+	Engine.max_physics_steps_per_frame = 12 if on else 4
+	ui.set_fast(on)
+
+func leave_show() -> void:
+	if show.is_empty():
+		to_menu()
+		return
+	if player.status == "qualified" and rnd and rnd.phase != "over":
+		# qualified players can skip ahead: finish the round now
+		rnd.end()
+		return
+	show.out = true
+	ui.show_eliminated(false)
+	to_rewards()
+
+func shake(a: float) -> void:
+	cam.shake(a)
+
+func _apply_settings() -> void:
+	cam.sensitivity = float(G.setting("sensitivity"))
+	cam.auto_align = bool(G.setting("auto_cam"))
+	var q: String = G.setting("quality")
+	if q == "auto":
+		q = "medium" if OS.has_feature("mobile") else "high"
+		if quality != "high" and quality != q:
+			q = quality
+	_set_quality(q)
+
+func _set_quality(q: String) -> void:
+	quality = q
+	stage.apply_quality(q)
+	var vp := get_viewport()
+	vp.scaling_3d_scale = 0.7 if q == "low" else (0.85 if q == "medium" else 1.0)
+	vp.msaa_3d = Viewport.MSAA_DISABLED if q != "high" else Viewport.MSAA_2X
+	for c in (show.get("all", []) if not show.is_empty() else [player]):
+		if is_instance_valid(c) and c.model:
+			c.model.set_shadows(q == "high")
+
+# ------------------------------------------------------------------ main loop
+
+func _process(dt: float) -> void:
+	var real_dt := dt / Engine.time_scale
+	clock += real_dt
+	_track_fps(real_dt)
+	if get_tree().paused:
+		return
+	if rnd == null or state in ["menu", "rewards", "boot"]:
+		if menu_stage and menu_stage.visible:
+			_update_menu_stage(real_dt)
+		return
+	if state == "intro":
+		intro_t -= real_dt
+		if intro_t <= 0.0:
+			_begin_play()
+	# player input
+	if state == "round" and ui.controls.enabled and not autoplay and player.status == "active":
+		var m := ui.controls.sample()
+		var f := cam.forward()
+		var r := cam.right()
+		var w := r * m.x + f * m.y
+		player.input.x = w.x
+		player.input.z = w.y
+		if ui.controls.jump:
+			player.input.jump = true
+			ui.controls.jump = false
+		if ui.controls.dive:
+			player.input.dive = true
+			ui.controls.dive = false
+		player.input.grab = ui.controls.grab
+		var jc := ui.controls.joy_camera()
+		if jc != Vector2.ZERO:
+			cam.rotate_by(jc.x * 900 * real_dt, jc.y * 600 * real_dt)
+	elif not autoplay:
+		player.input.x = 0.0
+		player.input.z = 0.0
+		player.input.grab = false
+	# countdown
+	if state == "round" and rnd.phase == "countdown":
+		var n := int(ceil(rnd.countdown))
+		if n != last_count and n > 0 and n <= 3:
+			last_count = n
+			ui.big(str(n), Color.WHITE, 0.45)
+			Sfx.play("beep")
+	# camera
+	var tg: Contestant = player if state == "victory" or spec == null or not is_instance_valid(spec) or spec.hidden_out else spec
+	if tg.hidden_out:
+		# the watched contestant left: pick someone else
+		spec_cycle(1)
+		tg = spec if spec else player
+	var v := tg.linear_velocity
+	cam.follow(real_dt, tg.global_position, false, Vector2(v.x, v.z).length() > 2.0 and tg.status == "active")
+	stage.follow(cam.smooth)
+	Sfx.listener = tg.global_position
+	if state == "victory":
+		victory_t += real_dt
+		if victory_t > 0.6:
+			victory_t = 0.0
+			Fx.confetti(player.global_position + Vector3(0, 3, 0), 30, 5.0)
+	hud_t -= real_dt
+	if hud_t <= 0.0 and state == "round":
+		hud_t = 0.2
+		ui.update_hud(rnd, show.idx, show.plan.size(), show.practice)
+
+func _track_fps(dt: float) -> void:
+	fps_frames += 1
+	fps_t += dt
+	if fps_t >= 1.0:
+		var fps := int(round(fps_frames / fps_t))
+		fps_t = 0.0
+		fps_frames = 0
+		ui.set_fps(fps)
+		# auto quality: step down when a round runs slowly for several seconds
+		if G.setting("quality") == "auto" and state == "round" and not get_tree().paused and not fast:
+			slow_secs = slow_secs + 1 if fps < 40 else 0
+			if slow_secs >= 4 and quality != "low":
+				_set_quality("medium" if quality == "high" else "low")
+				slow_secs = 0
+				ui.toast("Graphics lowered for smoother play")

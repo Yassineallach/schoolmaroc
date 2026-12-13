@@ -1,0 +1,95 @@
+class_name Course
+extends RefCounted
+## Base class for every round. Subclasses build geometry, rules and AI navigation data.
+
+var id := ""
+var mode := "race"
+var kill_y := -8.0
+var sea_y := -12.0
+var time_limit := 150.0
+var duration := 90.0
+var finish_z := -100.0
+var finish_min_y := -2.0
+## [{ "test": Callable(p: Vector3) -> bool, "spawn": { "x": [a, b], "y": h, "z": [a, b] } }]
+var checkpoints: Array = []
+## Navigation nodes for race bots (see BotBrain).
+var nav: Array = []
+var flyover: Array[Vector3] = []
+var finish_area := {"x": [-4.0, 4.0], "z": [-4.0, 4.0]}
+var kit: Kit
+var custom_ai := false
+## Obstacles stay still until GO (arenas where they would hit waiting players).
+var freeze_until_go := false
+
+func build(_kit: Kit, _round) -> void:
+	pass
+
+func spawns(n: int) -> Array:
+	return Course.spawn_grid(n)
+
+func update(_t: float, _dt: float, _round) -> void:
+	pass
+
+func finish_test(p: Vector3) -> bool:
+	return p.z < finish_z and p.y > finish_min_y
+
+func on_tile(_tile, _c) -> void:
+	pass
+
+## Survival rounds override this: return a move vector (x, z) for the bot.
+func bot_think(_brain, _dt: float, _t: float, _think: bool) -> Vector2:
+	return Vector2.ZERO
+
+# ---------------------------------------------------------------- shared helpers
+
+static func spawn_grid(n: int, z0 := 6.0, width := 19.0, row_gap := 2.6, y := 1.2, per_row := 8) -> Array:
+	var out := []
+	for i in n:
+		var row := i / per_row
+		var col := i % per_row
+		var cols := mini(per_row, n - row * per_row)
+		var span := width / (per_row - 1) if cols > 1 else 0.0
+		var x := (col - (cols - 1) / 2.0) * span + (0.6 if row % 2 else -0.6)
+		out.append({"pos": Vector3(x, y, z0 - row * row_gap), "yaw": PI})
+	out.shuffle()
+	return out
+
+static func ring_spawns(n: int, y: float, radius: float) -> Array:
+	var out := []
+	for i in n:
+		var ring := 0 if i < 12 else 1
+		var k := mini(n, 12) if ring == 0 else n - 12
+		var idx := i if ring == 0 else i - 12
+		var a := float(idx) / k * TAU + ring * 0.2
+		var r := radius * 0.55 if ring == 0 else radius
+		out.append({"pos": Vector3(cos(a) * r, y, sin(a) * r), "yaw": atan2(-cos(a), -sin(a))})
+	return out
+
+static func in_region(r: Dictionary) -> Dictionary:
+	return {"pos": Vector3(randf_range(r.x[0], r.x[1]), r.y, randf_range(r.z[0], r.z[1])), "yaw": PI}
+
+func start_area(k: Kit, w := 24.0, d := 18.0, z := 0.0, y := 0.0) -> void:
+	k.plat(Vector3(0, y - 0.5, z), Vector3(w, 1, d), Color("ffe3f1"), Color("ffc9e3"))
+	k.arch(Vector3(0, y, z - d / 2 + 0.6), w - 3, Mats.BLUE, "GO!")
+	k.bleachers(Vector3(-w / 2 - 3, y - 1, z), PI / 2, d - 2)
+	k.bleachers(Vector3(w / 2 + 3, y - 1, z), -PI / 2, d - 2)
+	k.balloon(Vector3(-w / 2 + 1, y + 6, z + d / 2 - 1), Color("ffd23f"))
+	k.balloon(Vector3(w / 2 - 1, y + 6.5, z + d / 2 - 1), Color("4cc9f0"))
+	k.pillar(Vector3(-w / 2 + 3, 0, z), 1.2, y - 1, -22, Mats.EDGE)
+	k.pillar(Vector3(w / 2 - 3, 0, z), 1.2, y - 1, -22, Mats.EDGE)
+
+func finish_zone(k: Kit, z: float, y: float, w: float, length: float, line_z: float) -> void:
+	k.plat(Vector3(0, y - 0.6, z - length / 2), Vector3(w, 1.2, length), Color("fff5c9"), Color("ffe48a"), Mats.ORANGE)
+	k.arch(Vector3(0, y, line_z), w - 4, Mats.RED, "FINISH", true)
+	k.finish_strip(Vector3(0, y, line_z), w - 2)
+	k.balloon(Vector3(-w / 2 + 1.5, y + 7, line_z - 3), Color("ff6fae"))
+	k.balloon(Vector3(w / 2 - 1.5, y + 7.5, line_z - 3), Color("3ccf7a"))
+	k.balloon(Vector3(-w / 2 + 4, y + 8, z - length + 2), Color("8b5cf6"))
+	k.balloon(Vector3(w / 2 - 4, y + 6, z - length + 2), Color("ffd23f"))
+	k.pillar(Vector3(-w / 2 + 3, 0, z - length / 2), 1.2, y - 1.2, -22, Mats.ORANGE)
+	k.pillar(Vector3(w / 2 - 3, 0, z - length / 2), 1.2, y - 1.2, -22, Mats.ORANGE)
+	finish_area = {"x": [-w / 2 + 3, w / 2 - 3], "z": [line_z - 4, z - length + 3], "y": y + 1.2}
+
+## How far along a contestant is (used to pick a winner on timeout).
+func progress(c) -> float:
+	return -c.global_position.z
