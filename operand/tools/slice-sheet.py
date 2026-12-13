@@ -10,10 +10,13 @@ picture alone in its cell, with clear magenta gaps between cells. This:
    along the widest ones into <cols> x <rows> cells, so a picture drawn as several separate
    pieces (sparks, coins, motion lines) stays in one cell. If the gaps can't be found it falls
    back to an even split and says so;
-2. passes each cell through tools/import-art.py (magenta removed, pixels snapped to the grid,
+2. picks ONE drawn-pixel size for the whole sheet, so every picture keeps the scale it has on
+   the sheet (generators rarely keep a true pixel grid, and per-picture detection would make some
+   pictures big and others small): the size at which the largest picture just fits the grid;
+3. passes each cell through tools/import-art.py with that size (magenta removed, pixels snapped,
    colours cleaned, scaled up to the file size) and names it, in reading order, from <names>;
    "-" skips a cell;
-3. writes <out dir>/_contact.png, every result with its name, to check each picture landed
+4. writes <out dir>/_contact.png, every result with its name, to check each picture landed
    under the right name before using them.
 Needs Pillow.
 """
@@ -83,6 +86,25 @@ def main():
     xe = [0] + xs + [img.width]
     ye = [0] + ys + [img.height]
     os.makedirs(out, exist_ok=True)
+    gw, gh = (int(v) for v in grid.lower().split("x"))
+    largest = 0
+    for n, name in enumerate(names):
+        if name == "-":
+            continue
+        c, r = n % cols, n // cols
+        cell = img.crop((xe[c], ye[r], xe[c + 1], ye[r + 1]))
+        px = cell.load()
+        mask = Image.new("L", cell.size, 0)
+        mp = mask.load()
+        for y in range(0, cell.height):
+            for x in range(0, cell.width):
+                if not is_background(px[x, y]):
+                    mp[x, y] = 255
+        bb = mask.getbbox()
+        if bb:
+            largest = max(largest, (bb[2] - bb[0]) / gw, (bb[3] - bb[1]) / gh)
+    block = f"{largest / 0.94:.3f}"            # the largest picture fills 94% of its grid
+    print(f"one drawn-pixel size for the sheet: {float(block):.2f}px")
     done = []
     with tempfile.TemporaryDirectory() as tmp:
         for n, name in enumerate(names):
@@ -93,7 +115,7 @@ def main():
             src = os.path.join(tmp, f"{n}.png")
             cell.save(src)
             dst = os.path.join(out, name + ".png")
-            res = subprocess.run([sys.executable, os.path.join(HERE, "import-art.py"), src, dst, grid, size],
+            res = subprocess.run([sys.executable, os.path.join(HERE, "import-art.py"), src, dst, grid, size, block],
                                  capture_output=True, text=True)
             msg = (res.stdout or res.stderr).strip().splitlines()[-1] if (res.stdout or res.stderr) else ""
             print(f"cell {n + 1:2d} ({c + 1},{r + 1}) -> {name}: {msg}")

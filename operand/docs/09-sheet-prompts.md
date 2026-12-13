@@ -22,8 +22,12 @@ one game file per asset with `tools/slice-sheet.py`.
    regenerate only that asset with a one-picture prompt, or regenerate the sheet.
 
 What the cutter does: it finds the magenta gaps between the cells and cuts along them, so a
-picture made of separate pieces (sparks, coins) stays together. It then removes the magenta,
-snaps each picture to clean pixels and scales it up by a whole number. Tested on a sheet with
+picture made of separate pieces (sparks, coins) stays together. It uses one drawn-pixel size for
+the whole sheet (the size at which the largest picture fills its grid), so every picture keeps
+the scale it has on the sheet: generators such as ChatGPT don't keep a true pixel grid, and
+measuring each picture separately made some come out large and others small. It then removes the
+magenta, snaps each picture to clean pixels and scales it up by a whole number. `_contact.png`
+is for checking only and is not committed. Tested on a sheet with
 uneven gaps, misaligned cells, blur and colour noise: every cell landed under the right name,
 99.96% of pixel shapes matched, and colours were within about 2%.
 
@@ -114,6 +118,31 @@ Cut it:
 
 ```
 python3 tools/slice-sheet.py tools_b.png godot/art/tools 4x3 64x64 128x128 nullify double halve complement decrement construct retarget swap_targets lift parenthesis rounding
+```
+
+### Redo: the four weak Tools from the first run
+
+The first ChatGPT run gave 23 good Tools. Variable read as the number 159, Construct built
+cubes instead of a Relic, Liquidate poured a gem instead of a Relic, and Complement lost its 10.
+
+```
+Create a square image: a pixel art sprite sheet with 4 separate item illustrations in a grid of 2 columns and 2 rows. All cells are the same size. Each illustration sits alone in the middle of its cell, filling about 75% of it, with wide empty gaps between illustrations so nothing touches or overlaps.
+
+Background: flat solid magenta (#FF00FF) everywhere outside the illustrations, including all gaps. No gradient, no texture, no shadows, no glow, no grid lines, no frames, no cards, no borders, no labels. Never use magenta or hot pink inside an illustration.
+
+Style, identical for all 4: crisp retro pixel art, each illustration drawn on a 64×64 pixel grid and shown enlarged so every pixel is a sharp square block; no anti-aliasing, no blur. Dark ink (#343A46) outline around every shape, 3–4 shading tones per colour, light from the top left. Palette: blue #2F8FE8, red #F0544A, gold #F2B544, green #3DBB87, purple #8B64D6, cream #F3EFE4, ink #343A46 and their lighter/darker shades. A "cell" means a cream square tile with a dark outline; odd digits on cells are blue, even digits are red. A "Relic" is a small flat hexagon token, pointy top and bottom, with a lighter hexagon face in its middle, like a medal. No text and no letters anywhere; digits only where a description asks for them. Do not number the cells.
+
+The 4 illustrations, in reading order (left to right, top row first):
+1. One teal (#4AA3A0) coated cell holding a single question mark, and fanned out behind it like playing cards three small faded cells showing 1, 5 and 9: this one cell can be any digit.
+2. A builder's hammer striking a small purple Relic hexagon token that is being assembled from three loose hexagon pieces, sparks flying.
+3. A small blue Relic hexagon token tipped on its side, pouring a stream of gold coins into a pile, a blank price tag hanging from it.
+4. Two cells, a blue 3 and a blue 7, joined like puzzle pieces, with a small gold badge above the join showing the number 10.
+```
+
+Cut it:
+
+```
+python3 tools/slice-sheet.py tools_redo.png godot/art/tools 2x2 64x64 128x128 variable construct liquidate complement
 ```
 
 ---

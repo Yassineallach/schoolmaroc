@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Turns a generated picture into a game art file (docs/07-mechanics-and-assets.md).
 
-    python3 tools/import-art.py <image> <output .png> <grid WxH> <size WxH>
+    python3 tools/import-art.py <image> <output .png> <grid WxH> <size WxH> [block px]
     e.g. python3 tools/import-art.py chips.png art/ui/chips_panel.png 32x16 128x64
 
 The prompts ask for a pixel sprite on a flat magenta (#FF00FF) background. This:
@@ -105,7 +105,7 @@ def clean_colours(sprite, most=32):
 
 
 def main():
-    if len(sys.argv) != 5:
+    if len(sys.argv) not in (5, 6):
         sys.exit(__doc__)
     src, dst = sys.argv[1], Path(sys.argv[2])
     gw, gh = (int(v) for v in sys.argv[3].lower().split("x"))
@@ -121,7 +121,8 @@ def main():
     box = img.getbbox()
     if not box:
         sys.exit("nothing found: the whole picture looks like background")
-    b = block_size(img, box, gw, gh)
+    # a given block size (one for a whole sheet, so its pictures keep one scale) or a detected one
+    b = float(sys.argv[5]) if len(sys.argv) == 6 else block_size(img, box, gw, gh)
     cols = max(1, round((box[2] - box[0]) / b))
     rows = max(1, round((box[3] - box[1]) / b))
     sprite = Image.new("RGBA", (cols, rows), (0, 0, 0, 0))
