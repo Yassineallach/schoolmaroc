@@ -318,6 +318,5 @@ python3 tools/slice-sheet.py theorems_c.png godot/art/theorems 4x3 64x64 128x128
 
 ---
 
-The other categories ( Bosses 36, Lemmas 24, Upgrades 12, Packs 5,
-Rule Variants 20) follow the same template, in sheets of up to 16. They will be added here once
-the Tools sheets have been tried.
+The other categories (Bosses 36, Lemmas 24, Upgrades 12, Packs 5, Rule Variants 20) follow the
+same template, in sheets of up to 16, with a transparent background.
