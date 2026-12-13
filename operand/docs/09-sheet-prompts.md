@@ -542,7 +542,63 @@ Cut it:
 python3 tools/slice-sheet.py variants_b.png godot/art/variants 3x3 64x64 128x128 stereo equilibrium random addition multiplication chaos repetition purist
 ```
 
+## Upgrades (12): Planets and Moons
+
+```
+Create a square image: a pixel art sprite sheet with 12 separate round worlds in a grid of 4 columns and 3 rows. All cells are the same size. Each world sits alone in the middle of its cell, filling about 75% of it, with wide empty gaps between worlds so nothing touches or overlaps.
+
+Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No stars, no space backdrop, no shadows, no glow, no halo, no orbit rings, no grid lines, no frames, no borders, no labels.
+
+Style, identical for all 12: crisp retro pixel art, each world drawn on a 64×64 pixel grid and shown enlarged so every pixel is a sharp square block; no anti-aliasing, no blur. Each world is a perfect round ball filling a circle, a dark ink (#343A46) outline around it, 3–4 shading tones, lit from the top left with a darker crescent shadow on the lower right. Palette: blue #2F8FE8, red #F0544A, gold #F2B544, green #3DBB87, purple #8B64D6, orange #F5971C, cream #F3EFE4, ink #343A46 and their lighter/darker shades.
+The first 6 are PLANETS: colourful striped gas giants, each a different colour, with digits drawn on their surface like continents or bands; odd digits are blue and even digits are red, on cream patches. The last 6 are MOONS: pale grey rocky moons, each with craters shaped like maths operator signs. No text and no letters anywhere; digits and maths signs only where a description asks for them. Do not number the worlds.
+
+The 12 worlds, in reading order (left to right, top row first):
+1. A dusty orange planet with a few random digits (7, 2, 9) scattered unevenly across its surface like stray rocks.
+2. A red planet whose bands carry only even digits 2, 4, 6 and 8.
+3. A blue planet with a band of digits 3, 4, 5, 6 running in order around its middle like a road.
+4. A gold planet with the prime digits 2, 3, 5 and 7 set into its surface like gems.
+5. A green planet carved into rising terraces like stairs, each terrace showing a digit 1, 3, 5, 7 (equal steps).
+6. A purple planet with digits 1, 2, 4 and 8 on its surface, each one twice the size of the one before.
+7. A grey moon with two craters, one shaped like a + and one shaped like a −.
+8. A grey moon with three different craters, shaped like +, × and ÷.
+9. A grey moon covered in craters all shaped like + signs.
+10. A grey moon covered in craters all shaped like × signs.
+11. A grey moon covered in craters all shaped like − signs.
+12. A grey moon covered in craters all shaped like ÷ signs.
+```
+
+Cut it:
+
+```
+python3 tools/slice-sheet.py upgrades.png godot/art/upgrades 4x3 64x64 128x128 planet_scatter planet_parity planet_sequence planet_prime_set planet_progression planet_geometric moon_simple moon_mixed moon_sum moon_product moon_difference moon_quotient
+```
+
+## Packs (5)
+
+Packs are taller than wide (64×80 grid, saved 128×160).
+
+```
+Create a wide landscape image (3:2): a pixel art sprite sheet with 5 separate tall booster packets in one row of 5 columns. All cells are the same size. Each packet stands alone in the middle of its cell, filling about 80% of its height, with wide empty gaps between packets so nothing touches or overlaps.
+
+Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No shadows, no glow, no grid lines, no frames, no borders, no labels.
+
+Style, identical for all 5: crisp retro pixel art, each packet drawn on a 64×80 pixel grid (taller than wide) and shown enlarged so every pixel is a sharp square block; no anti-aliasing, no blur. Each is a sealed paper booster packet seen straight from the front, slightly puffy, with crimped zig-zag top and bottom edges and a tear notch at the top, its contents printed big on the front. Dark ink (#343A46) outline, 3–4 shading tones, light from the top left, a soft paper sheen. Palette: blue #2F8FE8, red #F0544A, gold #F2B544, green #3DBB87, purple #8B64D6, cream #F3EFE4, ink #343A46 and their lighter/darker shades.
+A "cell" means a cream square tile with a dark outline; odd digits on cells are blue, even digits are red. A "badge" means a FLAT six-sided medal seen from the front, pointy at top and bottom, never a cube. No text and no letters anywhere; digits only where a description asks for them. Do not number the packets.
+
+The 5 packets, in order from left to right:
+1. An orange packet printed with a fan of three small cream cards, each showing a wrench.
+2. A dark blue packet printed with a ringed planet and a small grey moon beside it.
+3. A deep purple packet printed with a glowing violet four-point star and small violet sparkles.
+4. A cream-and-green packet printed with three cells showing 3, 5 and 8, one of them gold-coated and one cyan-coated.
+5. A red packet printed with a big flat purple badge.
+```
+
+Cut it:
+
+```
+python3 tools/slice-sheet.py packs.png godot/art/packs 5x1 64x80 128x160 toolkit_p orbit_p anomaly_p tile_p modifier_p
+```
+
 ---
 
-The other categories (Upgrades 12, Packs 5) follow the
-same template, in sheets of up to 16, with a transparent background.
+Every category now has a sheet prompt.
