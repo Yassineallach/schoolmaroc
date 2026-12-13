@@ -1,7 +1,7 @@
 # Relic prompts: the puzzle's own characters (19 sheets of 9)
 
 Relics are the game's collectible cards, and like jokers belong to playing cards, every Relic
-belongs to the world of the puzzle: cell folk, clue elders, operator imps, the pencil and the
+belongs to the world of the puzzle: cell folk, clue elders, sign folk, the pencil and the
 eraser, on the grid. Each scene shows the Relic's effect. Paste a sheet prompt into ChatGPT
 unchanged, then cut the image with the command under it. The cut files go to
 `godot/art/relic_scenes/` (the code-drawn Relics in `godot/art/relics/` stay as the fallback).
@@ -16,7 +16,7 @@ Background: fully transparent (a PNG with a transparent background, no backgroun
 These are the collectible cards of a Kakuro number-puzzle game, and every character comes from the world of the puzzle itself, the way joker cards belong to playing cards:
 - CELL FOLK: cream square puzzle cells come alive, with a dark outline, a face, stubby arms and legs, and their digit printed large on their belly (odd digits blue, even digits red).
 - CLUE ELDERS: dark slate puzzle clue cells split by a diagonal line, a white target number in the top-right half, with a face; they are the wise elders, teachers and judges.
-- OPERATOR IMPS: little living + − × ÷ signs with faces, arms and legs.
+- SIGN FOLK: the + − × ÷ signs themselves come alive. The sign's own thick shape IS the whole body, with a face in its centre and small arms and legs at its ends; never devils or imps, no horns, no tails, and no clothes that hide the shape. They are red when the item gives Mult and blue when it gives Chips.
 - The PENCIL that writes digits and the pink ERASER that rubs them out are characters too; the puzzle GRID is the ground they live on.
 No animals, no humans and no objects from outside the puzzle unless a description names them. Each scene is full of personality and humour (expressive faces, clear poses) and shows what the item does. Keep each scene compact enough to fit inside a circle, because the game frames it in its own hexagon medallion.
 
@@ -25,10 +25,10 @@ Game shorthand: red means Mult and blue means Chips: a red plus or a red ×N lab
 
 The 9 illustrations, in reading order (left to right, top row first):
 1. A small cell-folk with a blue 1 on its belly flexing proudly, a red +4 floating above its head.
-2. A burly × imp blacksmith hammering two cell-folk together on an anvil, red sparks flying.
-3. A cheerful + imp bricklayer building a wall of red plus-shaped bricks, mortar on its cheek.
-4. A sneaky − imp in a striped shirt tiptoeing away with a heavy red minus bar over its shoulder.
-5. A calm ÷ imp samurai slicing a cell-folk's shadow neatly in two, its two dots flying like shuriken.
+2. A burly × sign-folk blacksmith hammering two cell-folk together on an anvil, red sparks flying.
+3. A cheerful + sign-folk bricklayer building a wall of red plus-shaped bricks, mortar on its cheek.
+4. A sneaky − sign-folk in a striped shirt tiptoeing away with a heavy red minus bar over its shoulder.
+5. A calm ÷ sign-folk samurai slicing a cell-folk's shadow neatly in two, its two dots flying like shuriken.
 6. Twin cell-folk with red 2 and red 4 on their bellies, arm in arm, a red plus above them.
 7. Three cell-folk 3, 4 and 5 running a relay in a row, passing a baton, a red plus trailing behind.
 8. Cell-folk 1, 3 and 5 climbing evenly spaced steps of grid, each one step higher, a red plus on top.
@@ -51,7 +51,7 @@ Background: fully transparent (a PNG with a transparent background, no backgroun
 These are the collectible cards of a Kakuro number-puzzle game, and every character comes from the world of the puzzle itself, the way joker cards belong to playing cards:
 - CELL FOLK: cream square puzzle cells come alive, with a dark outline, a face, stubby arms and legs, and their digit printed large on their belly (odd digits blue, even digits red).
 - CLUE ELDERS: dark slate puzzle clue cells split by a diagonal line, a white target number in the top-right half, with a face; they are the wise elders, teachers and judges.
-- OPERATOR IMPS: little living + − × ÷ signs with faces, arms and legs.
+- SIGN FOLK: the + − × ÷ signs themselves come alive. The sign's own thick shape IS the whole body, with a face in its centre and small arms and legs at its ends; never devils or imps, no horns, no tails, and no clothes that hide the shape. They are red when the item gives Mult and blue when it gives Chips.
 - The PENCIL that writes digits and the pink ERASER that rubs them out are characters too; the puzzle GRID is the ground they live on.
 No animals, no humans and no objects from outside the puzzle unless a description names them. Each scene is full of personality and humour (expressive faces, clear poses) and shows what the item does. Keep each scene compact enough to fit inside a circle, because the game frames it in its own hexagon medallion.
 
@@ -59,12 +59,12 @@ Style, identical for all 9: rich, detailed retro pixel art, each illustration dr
 Game shorthand: red means Mult and blue means Chips: a red plus or a red ×N label shows Mult, blue chips show Chips, gold coins show money. A "badge" is a FLAT six-sided medal seen from the front, pointy at top and bottom, never a cube. A "Play token" is a red round token. A "Tool card" is a small cream card printed with a wrench. A "Boss seal" is a round red wax seal. No text and no letters anywhere; digits and maths signs only where a description asks for them. Do not number the illustrations.
 
 The 9 illustrations, in reading order (left to right, top row first):
-1. Three identical + imps marching in step, matching red hats, a red plus banner above them.
+1. Three identical + sign-folk marching in step, matching red hats, a red plus banner above them.
 2. A cell-folk with a red 8 admiring itself in a blue-framed hand mirror, its reflection identical, a blue chip glinting.
 3. Cell-folk 3, 4 and 5 sprinting in a row past a finish line, a blue stopwatch above them.
 4. Cell-folk 1, 3 and 5 hopping along a blue line in equal strides, blue chips bouncing behind them.
 5. A row of blue cell-folk 1, 2 and 3 falling over one after another like dominoes, the first one pushed by a pencil.
-6. Three identical × imps stacked on each other's shoulders in a tower, blue chips at their feet.
+6. Three identical × sign-folk stacked on each other's shoulders in a tower, blue chips at their feet.
 7. A row of exactly three cell-folk holding hands, the row cut short by a pencil line behind them, a red plus above.
 8. A sad cell-folk turning out its empty pockets, a moth flying out, a red minus tag on its head.
 9. A clue elder guarding two spare pink erasers in a little treasure chest, a stack of blue chips beside it.
@@ -86,7 +86,7 @@ Background: fully transparent (a PNG with a transparent background, no backgroun
 These are the collectible cards of a Kakuro number-puzzle game, and every character comes from the world of the puzzle itself, the way joker cards belong to playing cards:
 - CELL FOLK: cream square puzzle cells come alive, with a dark outline, a face, stubby arms and legs, and their digit printed large on their belly (odd digits blue, even digits red).
 - CLUE ELDERS: dark slate puzzle clue cells split by a diagonal line, a white target number in the top-right half, with a face; they are the wise elders, teachers and judges.
-- OPERATOR IMPS: little living + − × ÷ signs with faces, arms and legs.
+- SIGN FOLK: the + − × ÷ signs themselves come alive. The sign's own thick shape IS the whole body, with a face in its centre and small arms and legs at its ends; never devils or imps, no horns, no tails, and no clothes that hide the shape. They are red when the item gives Mult and blue when it gives Chips.
 - The PENCIL that writes digits and the pink ERASER that rubs them out are characters too; the puzzle GRID is the ground they live on.
 No animals, no humans and no objects from outside the puzzle unless a description names them. Each scene is full of personality and humour (expressive faces, clear poses) and shows what the item does. Keep each scene compact enough to fit inside a circle, because the game frames it in its own hexagon medallion.
 
@@ -98,7 +98,7 @@ The 9 illustrations, in reading order (left to right, top row first):
 2. A cell-folk with a red 8 pulling a small Tool card with a wrench out of a top hat.
 3. A cell-folk with a question mark on its belly rolling a big red die, a red plus above.
 4. The smallest cell-folk, a blue 1, standing at the bottom of a valley of taller cell-folk, holding a red ×2 trophy.
-5. A + imp and a × imp swapping places in a shuffle, a gold price coin with a red slash rolling away.
+5. A + sign-folk and a × sign-folk swapping places in a shuffle, a gold price coin with a red slash rolling away.
 6. A cell-folk with a blue 7 balancing a big blue chip stamped with a gold 7 on its head.
 7. A ring of red curly braces { } hugging three small flat badges, a cell-folk peeking in.
 8. A calm clue elder meditating beside a full, untouched pink eraser and an hourglass, a gold coin on its lap.
@@ -121,7 +121,7 @@ Background: fully transparent (a PNG with a transparent background, no backgroun
 These are the collectible cards of a Kakuro number-puzzle game, and every character comes from the world of the puzzle itself, the way joker cards belong to playing cards:
 - CELL FOLK: cream square puzzle cells come alive, with a dark outline, a face, stubby arms and legs, and their digit printed large on their belly (odd digits blue, even digits red).
 - CLUE ELDERS: dark slate puzzle clue cells split by a diagonal line, a white target number in the top-right half, with a face; they are the wise elders, teachers and judges.
-- OPERATOR IMPS: little living + − × ÷ signs with faces, arms and legs.
+- SIGN FOLK: the + − × ÷ signs themselves come alive. The sign's own thick shape IS the whole body, with a face in its centre and small arms and legs at its ends; never devils or imps, no horns, no tails, and no clothes that hide the shape. They are red when the item gives Mult and blue when it gives Chips.
 - The PENCIL that writes digits and the pink ERASER that rubs them out are characters too; the puzzle GRID is the ground they live on.
 No animals, no humans and no objects from outside the puzzle unless a description names them. Each scene is full of personality and humour (expressive faces, clear poses) and shows what the item does. Keep each scene compact enough to fit inside a circle, because the game frames it in its own hexagon medallion.
 
@@ -156,7 +156,7 @@ Background: fully transparent (a PNG with a transparent background, no backgroun
 These are the collectible cards of a Kakuro number-puzzle game, and every character comes from the world of the puzzle itself, the way joker cards belong to playing cards:
 - CELL FOLK: cream square puzzle cells come alive, with a dark outline, a face, stubby arms and legs, and their digit printed large on their belly (odd digits blue, even digits red).
 - CLUE ELDERS: dark slate puzzle clue cells split by a diagonal line, a white target number in the top-right half, with a face; they are the wise elders, teachers and judges.
-- OPERATOR IMPS: little living + − × ÷ signs with faces, arms and legs.
+- SIGN FOLK: the + − × ÷ signs themselves come alive. The sign's own thick shape IS the whole body, with a face in its centre and small arms and legs at its ends; never devils or imps, no horns, no tails, and no clothes that hide the shape. They are red when the item gives Mult and blue when it gives Chips.
 - The PENCIL that writes digits and the pink ERASER that rubs them out are characters too; the puzzle GRID is the ground they live on.
 No animals, no humans and no objects from outside the puzzle unless a description names them. Each scene is full of personality and humour (expressive faces, clear poses) and shows what the item does. Keep each scene compact enough to fit inside a circle, because the game frames it in its own hexagon medallion.
 
@@ -191,7 +191,7 @@ Background: fully transparent (a PNG with a transparent background, no backgroun
 These are the collectible cards of a Kakuro number-puzzle game, and every character comes from the world of the puzzle itself, the way joker cards belong to playing cards:
 - CELL FOLK: cream square puzzle cells come alive, with a dark outline, a face, stubby arms and legs, and their digit printed large on their belly (odd digits blue, even digits red).
 - CLUE ELDERS: dark slate puzzle clue cells split by a diagonal line, a white target number in the top-right half, with a face; they are the wise elders, teachers and judges.
-- OPERATOR IMPS: little living + − × ÷ signs with faces, arms and legs.
+- SIGN FOLK: the + − × ÷ signs themselves come alive. The sign's own thick shape IS the whole body, with a face in its centre and small arms and legs at its ends; never devils or imps, no horns, no tails, and no clothes that hide the shape. They are red when the item gives Mult and blue when it gives Chips.
 - The PENCIL that writes digits and the pink ERASER that rubs them out are characters too; the puzzle GRID is the ground they live on.
 No animals, no humans and no objects from outside the puzzle unless a description names them. Each scene is full of personality and humour (expressive faces, clear poses) and shows what the item does. Keep each scene compact enough to fit inside a circle, because the game frames it in its own hexagon medallion.
 
@@ -226,7 +226,7 @@ Background: fully transparent (a PNG with a transparent background, no backgroun
 These are the collectible cards of a Kakuro number-puzzle game, and every character comes from the world of the puzzle itself, the way joker cards belong to playing cards:
 - CELL FOLK: cream square puzzle cells come alive, with a dark outline, a face, stubby arms and legs, and their digit printed large on their belly (odd digits blue, even digits red).
 - CLUE ELDERS: dark slate puzzle clue cells split by a diagonal line, a white target number in the top-right half, with a face; they are the wise elders, teachers and judges.
-- OPERATOR IMPS: little living + − × ÷ signs with faces, arms and legs.
+- SIGN FOLK: the + − × ÷ signs themselves come alive. The sign's own thick shape IS the whole body, with a face in its centre and small arms and legs at its ends; never devils or imps, no horns, no tails, and no clothes that hide the shape. They are red when the item gives Mult and blue when it gives Chips.
 - The PENCIL that writes digits and the pink ERASER that rubs them out are characters too; the puzzle GRID is the ground they live on.
 No animals, no humans and no objects from outside the puzzle unless a description names them. Each scene is full of personality and humour (expressive faces, clear poses) and shows what the item does. Keep each scene compact enough to fit inside a circle, because the game frames it in its own hexagon medallion.
 
@@ -242,7 +242,7 @@ The 9 illustrations, in reading order (left to right, top row first):
 6. The first cell-folk of a row, a gold cell with a red 6, planting a flag, a red loop arrow circling it.
 7. A pencil-drawn cell-folk with a red 8 waiting in line, a red glow beneath it.
 8. An empty badge slot shaped like a flat hexagon with a red empty-set sign ∅ inside, a cell-folk peering in.
-9. A row of + + × imps, the odd × imp let through by a relaxed clue elder with a green tick.
+9. A row of + + × sign-folk, the odd × sign-folk let through by a relaxed clue elder with a green tick.
 ```
 
 Cut it:
@@ -261,7 +261,7 @@ Background: fully transparent (a PNG with a transparent background, no backgroun
 These are the collectible cards of a Kakuro number-puzzle game, and every character comes from the world of the puzzle itself, the way joker cards belong to playing cards:
 - CELL FOLK: cream square puzzle cells come alive, with a dark outline, a face, stubby arms and legs, and their digit printed large on their belly (odd digits blue, even digits red).
 - CLUE ELDERS: dark slate puzzle clue cells split by a diagonal line, a white target number in the top-right half, with a face; they are the wise elders, teachers and judges.
-- OPERATOR IMPS: little living + − × ÷ signs with faces, arms and legs.
+- SIGN FOLK: the + − × ÷ signs themselves come alive. The sign's own thick shape IS the whole body, with a face in its centre and small arms and legs at its ends; never devils or imps, no horns, no tails, and no clothes that hide the shape. They are red when the item gives Mult and blue when it gives Chips.
 - The PENCIL that writes digits and the pink ERASER that rubs them out are characters too; the puzzle GRID is the ground they live on.
 No animals, no humans and no objects from outside the puzzle unless a description names them. Each scene is full of personality and humour (expressive faces, clear poses) and shows what the item does. Keep each scene compact enough to fit inside a circle, because the game frames it in its own hexagon medallion.
 
@@ -296,7 +296,7 @@ Background: fully transparent (a PNG with a transparent background, no backgroun
 These are the collectible cards of a Kakuro number-puzzle game, and every character comes from the world of the puzzle itself, the way joker cards belong to playing cards:
 - CELL FOLK: cream square puzzle cells come alive, with a dark outline, a face, stubby arms and legs, and their digit printed large on their belly (odd digits blue, even digits red).
 - CLUE ELDERS: dark slate puzzle clue cells split by a diagonal line, a white target number in the top-right half, with a face; they are the wise elders, teachers and judges.
-- OPERATOR IMPS: little living + − × ÷ signs with faces, arms and legs.
+- SIGN FOLK: the + − × ÷ signs themselves come alive. The sign's own thick shape IS the whole body, with a face in its centre and small arms and legs at its ends; never devils or imps, no horns, no tails, and no clothes that hide the shape. They are red when the item gives Mult and blue when it gives Chips.
 - The PENCIL that writes digits and the pink ERASER that rubs them out are characters too; the puzzle GRID is the ground they live on.
 No animals, no humans and no objects from outside the puzzle unless a description names them. Each scene is full of personality and humour (expressive faces, clear poses) and shows what the item does. Keep each scene compact enough to fit inside a circle, because the game frames it in its own hexagon medallion.
 
@@ -311,8 +311,8 @@ The 9 illustrations, in reading order (left to right, top row first):
 5. A clue elder navigator sighting a small ringed planet through a brass astrolabe, a red ×.
 6. A cell-folk turning the handle of a blue tally counter that shows 007, blue chips popping out.
 7. Two red loop arrows chasing each other around a cell-folk, a red ×2 above.
-8. Three operator imps running apart in three directions, a cracked badge left behind, a red ×.
-9. A prism splitting a beam into a rainbow over a row of + + + imps, the colours meeting in a violet star.
+8. Three sign folk running apart in three directions, a cracked badge left behind, a red ×.
+9. A prism splitting a beam into a rainbow over a row of + + + sign-folk, the colours meeting in a violet star.
 ```
 
 Cut it:
@@ -331,7 +331,7 @@ Background: fully transparent (a PNG with a transparent background, no backgroun
 These are the collectible cards of a Kakuro number-puzzle game, and every character comes from the world of the puzzle itself, the way joker cards belong to playing cards:
 - CELL FOLK: cream square puzzle cells come alive, with a dark outline, a face, stubby arms and legs, and their digit printed large on their belly (odd digits blue, even digits red).
 - CLUE ELDERS: dark slate puzzle clue cells split by a diagonal line, a white target number in the top-right half, with a face; they are the wise elders, teachers and judges.
-- OPERATOR IMPS: little living + − × ÷ signs with faces, arms and legs.
+- SIGN FOLK: the + − × ÷ signs themselves come alive. The sign's own thick shape IS the whole body, with a face in its centre and small arms and legs at its ends; never devils or imps, no horns, no tails, and no clothes that hide the shape. They are red when the item gives Mult and blue when it gives Chips.
 - The PENCIL that writes digits and the pink ERASER that rubs them out are characters too; the puzzle GRID is the ground they live on.
 No animals, no humans and no objects from outside the puzzle unless a description names them. Each scene is full of personality and humour (expressive faces, clear poses) and shows what the item does. Keep each scene compact enough to fit inside a circle, because the game frames it in its own hexagon medallion.
 
@@ -366,7 +366,7 @@ Background: fully transparent (a PNG with a transparent background, no backgroun
 These are the collectible cards of a Kakuro number-puzzle game, and every character comes from the world of the puzzle itself, the way joker cards belong to playing cards:
 - CELL FOLK: cream square puzzle cells come alive, with a dark outline, a face, stubby arms and legs, and their digit printed large on their belly (odd digits blue, even digits red).
 - CLUE ELDERS: dark slate puzzle clue cells split by a diagonal line, a white target number in the top-right half, with a face; they are the wise elders, teachers and judges.
-- OPERATOR IMPS: little living + − × ÷ signs with faces, arms and legs.
+- SIGN FOLK: the + − × ÷ signs themselves come alive. The sign's own thick shape IS the whole body, with a face in its centre and small arms and legs at its ends; never devils or imps, no horns, no tails, and no clothes that hide the shape. They are red when the item gives Mult and blue when it gives Chips.
 - The PENCIL that writes digits and the pink ERASER that rubs them out are characters too; the puzzle GRID is the ground they live on.
 No animals, no humans and no objects from outside the puzzle unless a description names them. Each scene is full of personality and humour (expressive faces, clear poses) and shows what the item does. Keep each scene compact enough to fit inside a circle, because the game frames it in its own hexagon medallion.
 
@@ -378,11 +378,11 @@ The 9 illustrations, in reading order (left to right, top row first):
 2. Three grey cell-folk with white 0s on a balanced seesaw, blue chips glowing under them.
 3. Green cell-folk piling up into a bell-shaped curve, a red × above.
 4. A cell-folk banker in front of an open vault of gold coins, a stack of blue chips beside it.
-5. A × imp splitting one cream tag into two identical tags, a red ×2.
+5. A × sign-folk splitting one cream tag into two identical tags, a red ×2.
 6. Two cell-folk 3 and 8 swapping places, a gold coin between them.
 7. A cell-folk running inside a wheel of two curved reroll arrows, a red plus ticking up.
 8. Cell-folk 1, 3 and 5 on stairs, the second step glowing red, a red plus.
-9. A tired × imp running out of steam, its red glow fading, a pink eraser beside it.
+9. A tired × sign-folk running out of steam, its red glow fading, a pink eraser beside it.
 ```
 
 Cut it:
@@ -401,7 +401,7 @@ Background: fully transparent (a PNG with a transparent background, no backgroun
 These are the collectible cards of a Kakuro number-puzzle game, and every character comes from the world of the puzzle itself, the way joker cards belong to playing cards:
 - CELL FOLK: cream square puzzle cells come alive, with a dark outline, a face, stubby arms and legs, and their digit printed large on their belly (odd digits blue, even digits red).
 - CLUE ELDERS: dark slate puzzle clue cells split by a diagonal line, a white target number in the top-right half, with a face; they are the wise elders, teachers and judges.
-- OPERATOR IMPS: little living + − × ÷ signs with faces, arms and legs.
+- SIGN FOLK: the + − × ÷ signs themselves come alive. The sign's own thick shape IS the whole body, with a face in its centre and small arms and legs at its ends; never devils or imps, no horns, no tails, and no clothes that hide the shape. They are red when the item gives Mult and blue when it gives Chips.
 - The PENCIL that writes digits and the pink ERASER that rubs them out are characters too; the puzzle GRID is the ground they live on.
 No animals, no humans and no objects from outside the puzzle unless a description names them. Each scene is full of personality and humour (expressive faces, clear poses) and shows what the item does. Keep each scene compact enough to fit inside a circle, because the game frames it in its own hexagon medallion.
 
@@ -416,7 +416,7 @@ The 9 illustrations, in reading order (left to right, top row first):
 5. A cell-folk with a blue 7 shouting, two red echo rings rolling out.
 6. A cell-folk holding a pink eraser in each hand, a red Play token at its feet crossed out.
 7. A clue elder stamping a gold seal onto a cell-folk with a red 4.
-8. A + imp and a × imp smudged together into one blurry sign, a pencil smudging them.
+8. A + sign-folk and a × sign-folk smudged together into one blurry sign, a pencil smudging them.
 9. A clue elder looking back over its shoulder at a trail of cream tags it skipped, a red ×.
 ```
 
@@ -436,7 +436,7 @@ Background: fully transparent (a PNG with a transparent background, no backgroun
 These are the collectible cards of a Kakuro number-puzzle game, and every character comes from the world of the puzzle itself, the way joker cards belong to playing cards:
 - CELL FOLK: cream square puzzle cells come alive, with a dark outline, a face, stubby arms and legs, and their digit printed large on their belly (odd digits blue, even digits red).
 - CLUE ELDERS: dark slate puzzle clue cells split by a diagonal line, a white target number in the top-right half, with a face; they are the wise elders, teachers and judges.
-- OPERATOR IMPS: little living + − × ÷ signs with faces, arms and legs.
+- SIGN FOLK: the + − × ÷ signs themselves come alive. The sign's own thick shape IS the whole body, with a face in its centre and small arms and legs at its ends; never devils or imps, no horns, no tails, and no clothes that hide the shape. They are red when the item gives Mult and blue when it gives Chips.
 - The PENCIL that writes digits and the pink ERASER that rubs them out are characters too; the puzzle GRID is the ground they live on.
 No animals, no humans and no objects from outside the puzzle unless a description names them. Each scene is full of personality and humour (expressive faces, clear poses) and shows what the item does. Keep each scene compact enough to fit inside a circle, because the game frames it in its own hexagon medallion.
 
@@ -444,13 +444,13 @@ Style, identical for all 9: rich, detailed retro pixel art, each illustration dr
 Game shorthand: red means Mult and blue means Chips: a red plus or a red ×N label shows Mult, blue chips show Chips, gold coins show money. A "badge" is a FLAT six-sided medal seen from the front, pointy at top and bottom, never a cube. A "Play token" is a red round token. A "Tool card" is a small cream card printed with a wrench. A "Boss seal" is a round red wax seal. No text and no letters anywhere; digits and maths signs only where a description asks for them. Do not number the illustrations.
 
 The 9 illustrations, in reading order (left to right, top row first):
-1. A rough stone × imp with a gold coin falling out of a crack in it.
-2. A + imp carved from glowing ruby on a small altar, a red × hovering above.
-3. A − imp shot from a bow as a blue arrow, blue chips scattering where it lands.
-4. An ancient stone ÷ imp carved into a tablet, moss on its corners, inked red.
+1. A rough stone × sign-folk with a gold coin falling out of a crack in it.
+2. A + sign-folk carved from glowing ruby on a small altar, a red × hovering above.
+3. A − sign-folk shot from a bow as a blue arrow, blue chips scattering where it lands.
+4. An ancient stone ÷ sign-folk carved into a tablet, moss on its corners, inked red.
 5. A cyan crystal cell-folk shattering into shards, counting them on its fingers, a red ×.
 6. Two identical flat badges looking at each other in confusion.
-7. A + imp, a × imp and a − imp riding a roller coaster that dips and rises, a red ×3.
+7. A + sign-folk, a × sign-folk and a − sign-folk riding a roller coaster that dips and rises, a red ×3.
 8. A pencil buried in squared draft paper, three pink erasers in a jar, a badge slot on the wall crossed off.
 9. A cheeky green die with a lead weight inside, tilting itself, a red ×2.
 ```
@@ -471,7 +471,7 @@ Background: fully transparent (a PNG with a transparent background, no backgroun
 These are the collectible cards of a Kakuro number-puzzle game, and every character comes from the world of the puzzle itself, the way joker cards belong to playing cards:
 - CELL FOLK: cream square puzzle cells come alive, with a dark outline, a face, stubby arms and legs, and their digit printed large on their belly (odd digits blue, even digits red).
 - CLUE ELDERS: dark slate puzzle clue cells split by a diagonal line, a white target number in the top-right half, with a face; they are the wise elders, teachers and judges.
-- OPERATOR IMPS: little living + − × ÷ signs with faces, arms and legs.
+- SIGN FOLK: the + − × ÷ signs themselves come alive. The sign's own thick shape IS the whole body, with a face in its centre and small arms and legs at its ends; never devils or imps, no horns, no tails, and no clothes that hide the shape. They are red when the item gives Mult and blue when it gives Chips.
 - The PENCIL that writes digits and the pink ERASER that rubs them out are characters too; the puzzle GRID is the ground they live on.
 No animals, no humans and no objects from outside the puzzle unless a description names them. Each scene is full of personality and humour (expressive faces, clear poses) and shows what the item does. Keep each scene compact enough to fit inside a circle, because the game frames it in its own hexagon medallion.
 
@@ -480,8 +480,8 @@ Game shorthand: red means Mult and blue means Chips: a red plus or a red ×N lab
 
 The 9 illustrations, in reading order (left to right, top row first):
 1. A cell-folk with a question mark standing in the bullseye of a target, a red ×.
-2. A ÷ imp and a + imp holding hands on a date, a red ×2 heart above them.
-3. A − imp prying open a round red Boss seal with a crowbar, a gold coin popping out.
+2. A ÷ sign-folk and a + sign-folk holding hands on a date, a red ×2 heart above them.
+3. A − sign-folk prying open a round red Boss seal with a crowbar, a gold coin popping out.
 4. A clue elder surveyor with a telescope charting three different planets, a gold coin for each.
 5. A cell-folk smith hammering a fresh wrench on an anvil, sparks flying.
 6. A cell-folk lying on the grid pointing at a ringed planet, a price coin with a red slash beside it.
@@ -506,7 +506,7 @@ Background: fully transparent (a PNG with a transparent background, no backgroun
 These are the collectible cards of a Kakuro number-puzzle game, and every character comes from the world of the puzzle itself, the way joker cards belong to playing cards:
 - CELL FOLK: cream square puzzle cells come alive, with a dark outline, a face, stubby arms and legs, and their digit printed large on their belly (odd digits blue, even digits red).
 - CLUE ELDERS: dark slate puzzle clue cells split by a diagonal line, a white target number in the top-right half, with a face; they are the wise elders, teachers and judges.
-- OPERATOR IMPS: little living + − × ÷ signs with faces, arms and legs.
+- SIGN FOLK: the + − × ÷ signs themselves come alive. The sign's own thick shape IS the whole body, with a face in its centre and small arms and legs at its ends; never devils or imps, no horns, no tails, and no clothes that hide the shape. They are red when the item gives Mult and blue when it gives Chips.
 - The PENCIL that writes digits and the pink ERASER that rubs them out are characters too; the puzzle GRID is the ground they live on.
 No animals, no humans and no objects from outside the puzzle unless a description names them. Each scene is full of personality and humour (expressive faces, clear poses) and shows what the item does. Keep each scene compact enough to fit inside a circle, because the game frames it in its own hexagon medallion.
 
@@ -518,7 +518,7 @@ The 9 illustrations, in reading order (left to right, top row first):
 2. A pencil-drawn cell-folk with a blue 9 on a throne holding a sceptre, a red ×.
 3. Cell-folk surfing a wildly jagged blue wave, a red ×.
 4. A display case of green flat badges with little labels, a clue elder admiring them, a red ×.
-5. A stone dial carved with + − × ÷ turning, the + imp glowing red at the top, a red ×.
+5. A stone dial carved with + − × ÷ turning, the + sign-folk glowing red at the top, a red ×.
 6. A flat badge melting into a puddle of gold coins, a red ×.
 7. Two flat badges linked by gears, the right one passing its glow to a pale copy on the left, a ∘ between them.
 8. A tiny cell-folk with a red 2 standing proud on a tall stack of blue chips.
@@ -541,7 +541,7 @@ Background: fully transparent (a PNG with a transparent background, no backgroun
 These are the collectible cards of a Kakuro number-puzzle game, and every character comes from the world of the puzzle itself, the way joker cards belong to playing cards:
 - CELL FOLK: cream square puzzle cells come alive, with a dark outline, a face, stubby arms and legs, and their digit printed large on their belly (odd digits blue, even digits red).
 - CLUE ELDERS: dark slate puzzle clue cells split by a diagonal line, a white target number in the top-right half, with a face; they are the wise elders, teachers and judges.
-- OPERATOR IMPS: little living + − × ÷ signs with faces, arms and legs.
+- SIGN FOLK: the + − × ÷ signs themselves come alive. The sign's own thick shape IS the whole body, with a face in its centre and small arms and legs at its ends; never devils or imps, no horns, no tails, and no clothes that hide the shape. They are red when the item gives Mult and blue when it gives Chips.
 - The PENCIL that writes digits and the pink ERASER that rubs them out are characters too; the puzzle GRID is the ground they live on.
 No animals, no humans and no objects from outside the puzzle unless a description names them. Each scene is full of personality and humour (expressive faces, clear poses) and shows what the item does. Keep each scene compact enough to fit inside a circle, because the game frames it in its own hexagon medallion.
 
@@ -553,7 +553,7 @@ The 9 illustrations, in reading order (left to right, top row first):
 2. Prime cell-folk 2, 3 and 5 posing in a triangle like heroes, capes flowing, a red ×3.
 3. Cell-folk 1, 2, 4 and 8 standing in a row, each twice the size of the last, a red ×3.
 4. Cell-folk 5, 6 and 7 lined up in order like soldiers on parade, a red ×3 banner.
-5. Three identical − imps marching in a row, a red ×2 banner.
+5. Three identical − sign-folk marching in a row, a red ×2 banner.
 6. A cell-folk using a long pencil as a lever to lift a tall stack of blue chips, two pink erasers as the weight.
 7. A flat badge spinning like a top, a copy of it splitting off, two tally marks and a gold coin beside it.
 8. A flat badge inside a badge inside a badge, an arrow pointing left.
@@ -576,7 +576,7 @@ Background: fully transparent (a PNG with a transparent background, no backgroun
 These are the collectible cards of a Kakuro number-puzzle game, and every character comes from the world of the puzzle itself, the way joker cards belong to playing cards:
 - CELL FOLK: cream square puzzle cells come alive, with a dark outline, a face, stubby arms and legs, and their digit printed large on their belly (odd digits blue, even digits red).
 - CLUE ELDERS: dark slate puzzle clue cells split by a diagonal line, a white target number in the top-right half, with a face; they are the wise elders, teachers and judges.
-- OPERATOR IMPS: little living + − × ÷ signs with faces, arms and legs.
+- SIGN FOLK: the + − × ÷ signs themselves come alive. The sign's own thick shape IS the whole body, with a face in its centre and small arms and legs at its ends; never devils or imps, no horns, no tails, and no clothes that hide the shape. They are red when the item gives Mult and blue when it gives Chips.
 - The PENCIL that writes digits and the pink ERASER that rubs them out are characters too; the puzzle GRID is the ground they live on.
 No animals, no humans and no objects from outside the puzzle unless a description names them. Each scene is full of personality and humour (expressive faces, clear poses) and shows what the item does. Keep each scene compact enough to fit inside a circle, because the game frames it in its own hexagon medallion.
 
@@ -590,8 +590,8 @@ The 9 illustrations, in reading order (left to right, top row first):
 4. LEGENDARY: a grand clue elder scholar by candlelight at a slate counting 23 erasures, a pink eraser in hand, gold trim, a radiant red ×.
 5. LEGENDARY: a grand clue elder in a gold-trimmed coat locking a grey Boss seal shut with a golden padlock and chains, an endless row of doors behind.
 6. LEGENDARY: a grand clue elder at a blackboard drawing a diagonal line through a grid of digits, a Tool card and its inverted-colour mirror copy beside it, gold trim.
-7. A pocket calculator with a smiling screen showing + + +, + imps hopping out of it with blue chips.
-8. A × imp rubber stamp stamping × marks onto three cell-folk, a red ×.
+7. A pocket calculator with a smiling screen showing + + +, + sign-folk hopping out of it with blue chips.
+8. A × sign-folk rubber stamp stamping × marks onto three cell-folk, a red ×.
 9. Cell-folk 1, 2, 3 in a row and a second row 6, 7, 8 copying their pose exactly, a red plus.
 ```
 
@@ -611,7 +611,7 @@ Background: fully transparent (a PNG with a transparent background, no backgroun
 These are the collectible cards of a Kakuro number-puzzle game, and every character comes from the world of the puzzle itself, the way joker cards belong to playing cards:
 - CELL FOLK: cream square puzzle cells come alive, with a dark outline, a face, stubby arms and legs, and their digit printed large on their belly (odd digits blue, even digits red).
 - CLUE ELDERS: dark slate puzzle clue cells split by a diagonal line, a white target number in the top-right half, with a face; they are the wise elders, teachers and judges.
-- OPERATOR IMPS: little living + − × ÷ signs with faces, arms and legs.
+- SIGN FOLK: the + − × ÷ signs themselves come alive. The sign's own thick shape IS the whole body, with a face in its centre and small arms and legs at its ends; never devils or imps, no horns, no tails, and no clothes that hide the shape. They are red when the item gives Mult and blue when it gives Chips.
 - The PENCIL that writes digits and the pink ERASER that rubs them out are characters too; the puzzle GRID is the ground they live on.
 No animals, no humans and no objects from outside the puzzle unless a description names them. Each scene is full of personality and humour (expressive faces, clear poses) and shows what the item does. Keep each scene compact enough to fit inside a circle, because the game frames it in its own hexagon medallion.
 
@@ -619,7 +619,7 @@ Style, identical for all 9: rich, detailed retro pixel art, each illustration dr
 Game shorthand: red means Mult and blue means Chips: a red plus or a red ×N label shows Mult, blue chips show Chips, gold coins show money. A "badge" is a FLAT six-sided medal seen from the front, pointy at top and bottom, never a cube. A "Play token" is a red round token. A "Tool card" is a small cream card printed with a wrench. A "Boss seal" is a round red wax seal. No text and no letters anywhere; digits and maths signs only where a description asks for them. Do not number the illustrations.
 
 The 9 illustrations, in reading order (left to right, top row first):
-1. A clue elder with a white beard holding a single + imp like a sacred relic, a red ×2.
+1. A clue elder with a white beard holding a single + sign-folk like a sacred relic, a red ×2.
 2. A cell-folk professor with four operator pins + − × ÷ on its cap, a red plus.
 3. A cell-folk detective with a magnifying glass inspecting a line of prime cell-folk 2, 3, 5, 7, a red ×.
 4. Two lines of cell-folk crossing, the gold cell-folk at the junction flexing, a red ×2.
@@ -646,7 +646,7 @@ Background: fully transparent (a PNG with a transparent background, no backgroun
 These are the collectible cards of a Kakuro number-puzzle game, and every character comes from the world of the puzzle itself, the way joker cards belong to playing cards:
 - CELL FOLK: cream square puzzle cells come alive, with a dark outline, a face, stubby arms and legs, and their digit printed large on their belly (odd digits blue, even digits red).
 - CLUE ELDERS: dark slate puzzle clue cells split by a diagonal line, a white target number in the top-right half, with a face; they are the wise elders, teachers and judges.
-- OPERATOR IMPS: little living + − × ÷ signs with faces, arms and legs.
+- SIGN FOLK: the + − × ÷ signs themselves come alive. The sign's own thick shape IS the whole body, with a face in its centre and small arms and legs at its ends; never devils or imps, no horns, no tails, and no clothes that hide the shape. They are red when the item gives Mult and blue when it gives Chips.
 - The PENCIL that writes digits and the pink ERASER that rubs them out are characters too; the puzzle GRID is the ground they live on.
 No animals, no humans and no objects from outside the puzzle unless a description names them. Each scene is full of personality and humour (expressive faces, clear poses) and shows what the item does. Keep each scene compact enough to fit inside a circle, because the game frames it in its own hexagon medallion.
 
@@ -658,7 +658,7 @@ The 6 illustrations, in reading order (left to right, top row first):
 2. A cell-folk flipping a switch to the even side above cell-folk 2, 4, 6, a red plus.
 3. A cell-folk with a blue 3 shouting a red exclamation mark, a clue elder with 6 bursting out, a red ×.
 4. A clue elder admiring a grid patch filled to the very last cell, a green tick, a red ×.
-5. A ÷ imp falling down a step and landing between red floor brackets ⌊ ⌋.
+5. A ÷ sign-folk falling down a step and landing between red floor brackets ⌊ ⌋.
 6. A confused clue elder with an impossible triangle above its head, a big red ×3, a red Play token crossed out at its feet.
 ```
 
