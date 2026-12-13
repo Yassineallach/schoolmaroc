@@ -1,17 +1,18 @@
 """Acte 5 : Les kamuy et la fête de l'ours. Narration clips 37-45. Paintings soak in, words are
-written with the nib in cursive. The act opens at rest on act 4's last painting (the hearth).
+written with the nib in cursive. The act opens at rest on act 4's last painting (the hearth). The
+camera keys follow the Anunnaki act 1: the camera moves right through the act, up or down only on a
+word that gives it a reason, each sentence an eased travel then one slow pan or push; no pull-back.
 
- 37. « animistes… les kamuy… arbres, rivières, animaux, outils »: right, level, the forest river
-     with the owl, the fox, the boat and the inau; « kamuy »;
- 38. « Le foyer… Ape-kamuy, l'esprit du feu »: back left to the hearth, a push to the fire;
-     « Ape-kamuy » written on the board over the hearth painting;
- 39. « …les latrines… Rukor-kamuy »: right past the river to the small hut; « Rukor-kamuy »;
- 40. « Kim-un-kamuy, le dieu des montagnes et des ours »: right, level, the bear on the ridge;
- 41. « iomante… un ourson… choyé pendant deux ans »: down to the cub in its log cage;
+ 37. « animistes… la nature habitée… les kamuy »: straight up to the forest river (owl, fox, boat,
+     inau), a pan from the owl to the inau; « kamuy »;
+ 38. « Le foyer… Ape-kamuy »: straight back down into the house, a push to the fire; « Ape-kamuy »;
+ 39. « …les latrines… Rukor-kamuy »: down and right, the small hut; « Rukor-kamuy »;
+ 40. « Kim-un-kamuy… des montagnes et des ours »: up and right to the bear on the ridge;
+ 41. « iomante… un ourson… deux ans »: down and right, the cub in its log cage;
      « iomante », then « deux ans »;
- 42. « …sacrifié… son esprit regagne les cieux »: left, level, the ceremony among the inau posts;
- 43-44. « en symbiose… en harmonie avec la nature »: the camera stays on the ceremony, still pushing in;
- 45. « …on les réprimandait »: down left to the elder scolding the inau beside the capsized boat.
+ 42. « …sacrifié… son esprit regagne les cieux »: up and right, the ceremony among the inau posts;
+ 43-44. « en symbiose… en harmonie avec la nature »: a slow pan across the ceremony;
+ 45. « …on les réprimandait »: down and right to the elder scolding the inau beside the capsized boat.
 """
 import sys
 from vox import *  # noqa: F401,F403
@@ -30,8 +31,10 @@ cue = make_cue(CLIPS)
 BD.CW, BD.CH = 2800, 1700
 ZF = act1.ZF
 
-POS = {'G25': (32850, -600), 'G26': (34650, -600), 'G27': (36450, -600), 'G28': (36450, 700),
-       'G29': (34650, 700), 'G30': (32850, 700)}
+# One spread composed by hand, as in the Anunnaki act 1: the camera moves right through the act and
+# goes up or down only on a word that gives it a reason (the user: « use the camera keys you used in Anunnaki »).
+POS = {'G25': (31150, -1900), 'G26': (32950, 700), 'G27': (34750, -600), 'G28': (36550, 700),
+       'G29': (38350, -600), 'G30': (40150, 700)}
 BD.LAYOUT.update(POS)
 
 t = lambda c, w, n=1: cue(c, w, n)
@@ -48,30 +51,33 @@ END = cue.total + 1.2
 
 G24 = act4.POS['G24']
 KEYS = [
+    # Each sentence: an eased travel on its first word, then one slow pan or push while it is spoken.
     # opens at rest on the hearth, where act 4 ended
     (0.0, G24[0], G24[1] + 40, ZF * 1.10),
     (0.6, G24[0], G24[1] + 40, ZF * 1.10, 'drift'),
-    # 37. right, level, the forest river; a slow pan toward the owl
-    (t(37, 'Les') + 2.3, 32850, -600, ZF, 'go'),
-    (t(38, 'La') - 0.1, 32800, -620, ZF * 1.05, 'drift'),
-    # 38. back to the hearth, a push to the fire
-    (t(38, 'La') + 1.5, G24[0], G24[1], ZF, 'go'),
-    (t(39, 'Même') - 0.1, G24[0], G24[1] + 50, ZF * 1.12, 'drift'),
-    # 39. right past the river to the hut
-    (t(39, 'Même') + 1.6, 34650, -600, ZF, 'go'),
-    (t(40, 'L’esprit') - 0.1, 34660, -610, ZF * 1.04, 'drift'),
-    # 40. right, level, the bear on the ridge, a push up to it
-    (t(40, 'L’esprit') + 1.4, 36450, -600, ZF, 'go'),
-    (t(41, 'Les') - 0.1, 36380, -660, ZF * 1.08, 'drift'),
-    # 41. down to the cub in its cage
-    (t(41, 'Les') + 1.5, 36450, 700, ZF, 'go'),
-    (t(42, 'Au') - 0.1, 36500, 700, ZF * 1.05, 'drift'),
-    # 42-44. left, level, the ceremony; one slow push across the three sentences (no pull-back: the user)
-    (t(42, 'Au') + 1.5, 34650, 700, ZF, 'go'),
-    (t(45, 'Lorsque') - 0.1, 34700, 680, ZF * 1.08, 'drift'),
-    # 45. down left to the elder and the inau, a slow push
-    (t(45, 'Lorsque') + 1.5, 32850, 700, ZF, 'go'),
-    (END, 32900, 690, ZF * 1.06, 'drift'),
+    # 37. « la nature habitée… »: straight up out of the house to the forest river, a pan from the owl to the inau
+    (t(37, 'Les') + 2.3, 31000, -1940, ZF, 'go'),
+    (t(38, 'La') - 0.2, 31300, -1920, ZF * 1.04, 'drift'),
+    # 38. « Le foyer… Ape-kamuy »: straight back down into the house, a push to the fire
+    (t(38, 'La') + 1.4, G24[0], G24[1] - 40, ZF, 'go'),
+    (t(39, 'Même') - 0.2, G24[0], G24[1] + 40, ZF * 1.06, 'drift'),
+    # 39. « Même les latrines »: down and right to the hut at the kotan's edge, a pan toward its post
+    (t(39, 'Même') + 1.4, 32850, 660, ZF, 'go'),
+    (t(40, 'L’esprit') - 0.2, 33100, 670, ZF * 1.04, 'drift'),
+    # 40. « des montagnes »: up and right to the bear on the ridge, a push toward it
+    (t(40, 'L’esprit') + 1.4, 34800, -640, ZF, 'go'),
+    (t(41, 'Les') - 0.2, 34610, -680, ZF * 1.06, 'drift'),
+    # 41. « on capturait un ourson »: down and right to the cub in its cage; a pan from the elders to the cage
+    (t(41, 'Les') + 1.5, 36400, 660, ZF, 'go'),
+    (t(42, 'Au') - 0.2, 36730, 660, ZF * 1.04, 'drift'),
+    # 42. « …regagner les cieux »: up and right to the ceremony among the inau posts, a push to the cub on its rope
+    (t(42, 'Au') + 1.4, 38300, -640, ZF, 'go'),
+    (t(43, 'Les') - 0.2, 38300, -600, ZF * 1.04, 'drift'),
+    # 43-44. « en symbiose… en harmonie »: a slow pan right across the ceremony to the women, no pull-back
+    (t(45, 'Lorsque') - 0.2, 38570, -610, ZF * 1.07, 'drift'),
+    # 45. « un accident »: down and right to the capsized boat, a pan to the elder scolding the inau
+    (t(45, 'Lorsque') + 1.5, 40000, 720, ZF, 'go'),
+    (END, 40250, 710, ZF * 1.05, 'drift'),
 ]
 MARKS = [SK.NibMark('Ape-kamuy', 70, 'G24', 0.50, 0.88, t(38, 'd’Ape'))]
 BOARD = BD.Board(ENTRIES, before=act1.ENTRIES + act2.ENTRIES + act3.ENTRIES + act4.ENTRIES,
