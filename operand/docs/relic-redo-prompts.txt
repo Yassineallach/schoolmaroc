@@ -1,0 +1,68 @@
+RELIC REDO — the 23 Relics that came out wrong or duplicated. Attach docs/art-reference/sign-folk.png to every prompt.
+
+=== REDO SHEET A (9) ===
+Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷: exactly two dots, one above its bar as its head and one below it, never three) and TIMES (the red ×). Every illustration below is one of them, drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. Never mix two mascots into one body. The whole set has a MAGIC theme: each illustration shows the mascot as a different kind of magic user, with robes, hats, wands, staffs, potions, runes and glowing sparkles; its shape and colour never change.
+
+Create a square image: a pixel art sprite sheet with 9 separate character illustrations in a grid of 3 columns and 3 rows. All cells are the same size. Each illustration sits alone in the middle of its cell, filling about 80% of it, with wide empty gaps between illustrations so nothing touches or overlaps.
+
+Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no grid lines, no frames, no cards, no borders, no labels; magic sparkles and glows stay close around each character.
+
+Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. No text and no letters anywhere. Do not number the illustrations.
+
+Follow the list exactly: each cell must show exactly the mascot, outfit, props and action written for it, in this order. Do not replace any of them with a generic wizard, and do not draw any crowns, thrones, graduation caps or playing cards.
+
+The 9 illustrations, in reading order (left to right, top row first):
+1. The orange PLUS as a friendly hedge witch in a mossy green pointed hat, holding hands with two small glowing blue spirit wisps, one on each side.
+2. The purple DIVIDE as a potion brewer tipping a big black cauldron on its side and catching the very last green drop in a tiny glass vial.
+3. The purple DIVIDE as an alchemist shaking a large round enchanted sieve: big glowing gems stay inside it while tiny sparkles fall through underneath.
+4. The orange PLUS riding a flying broomstick steeply upward to the right, scarf flapping, a trail of sparkles behind it.
+5. The orange PLUS as an earth mage in brown robes, legs braced, lifting a big floating grey stone block above its head with both gloves.
+6. The purple DIVIDE as an old headmaster wizard with a long white beard hanging under its lower dot, unrolling a very long scroll that spills down to its sneakers.
+7. The red TIMES wearing brass goggles and a lab robe, glowing with a crackling radioactive green aura, holding up a bubbling green flask.
+8. The blue MINUS as a hooded hermit with its head turned away, pushing a floating glowing scroll away with one raised glove.
+9. The red TIMES standing in the centre of a glowing square rune seal under its sneakers, both arms raised, the square's four corners shining.
+
+=== REDO SHEET B (9) ===
+Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷: exactly two dots, one above its bar as its head and one below it, never three) and TIMES (the red ×). Every illustration below is one of them, drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. Never mix two mascots into one body. The whole set has a MAGIC theme: each illustration shows the mascot as a different kind of magic user, with robes, hats, wands, staffs, potions, runes and glowing sparkles; its shape and colour never change.
+
+Create a square image: a pixel art sprite sheet with 9 separate character illustrations in a grid of 3 columns and 3 rows. All cells are the same size. Each illustration sits alone in the middle of its cell, filling about 80% of it, with wide empty gaps between illustrations so nothing touches or overlaps.
+
+Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no grid lines, no frames, no cards, no borders, no labels; magic sparkles and glows stay close around each character.
+
+Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. No text and no letters anywhere. Do not number the illustrations.
+
+Follow the list exactly: each cell must show exactly the mascot, outfit, props and action written for it, in this order. Do not replace any of them with a generic wizard, and do not draw any crowns, thrones, graduation caps, hourglasses or playing cards.
+
+The 9 illustrations, in reading order (left to right, top row first):
+1. The red TIMES as a battle mage standing behind a small floating chessboard, lifting a glowing chess knight piece with the tip of its wand.
+2. The orange PLUS as a crystal mage holding a crystal-tipped staff, with three glowing gems (red, green, blue) orbiting around its body in a ring.
+3. The purple DIVIDE as an appraiser wizard with a big glowing monocle over one eye, closely inspecting a sparkling magic ring held up in its glove.
+4. The blue MINUS pointing its wand at its own wizard hat, which has shrunk to a tiny size on its head; a big ghostly outline of the hat's old size floats above, and MINUS looks shocked.
+5. The purple DIVIDE split exactly down the middle: its left side wears white-and-gold robes of light with a small sun beside it, its right side wears black-and-violet robes of shadow with a small moon beside it; the body itself stays purple.
+6. The red TIMES as a calm mystic seer with eyes closed and gloves pressed together, three glowing orbs (red, blue, gold) circling its head.
+7. The red TIMES (a plain red ×, nothing on top of it, no dots, no ball) as a general mage in a red cape, wand raised forward, with three small ghostly blue spirit soldiers holding spears marching behind it.
+8. The red TIMES as a stern examiner in a dark robe and little spectacles, slamming a big glowing gold wax-seal stamp onto a floating scroll.
+9. The red TIMES as an architect mage drawing a glowing circle in the air with a huge golden compass.
+
+=== REDO SHEET C (5, one row) ===
+Use the attached reference image: it shows the game's four mascots, PLUS (the orange +), MINUS (the blue −), DIVIDE (the purple ÷: exactly two dots, one above its bar as its head and one below it, never three) and TIMES (the red ×). Every illustration below is one of them, drawn EXACTLY like the reference: the same sign-shaped body, the same colour, the same face style, white gloves and sneakers, the same pixel art style. Never mix two mascots into one body. The whole set has a MAGIC theme: each illustration shows the mascot as a different kind of magic user, with robes, hats, wands, staffs, potions, runes and glowing sparkles; its shape and colour never change.
+
+Create a wide image: a pixel art sprite sheet with 5 separate character illustrations in a single row of 5 columns. All cells are the same size and square. Each illustration sits alone in the middle of its cell, filling about 80% of it, with wide empty gaps between illustrations so nothing touches or overlaps.
+
+Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps. No scenery behind the characters, no shadows on the ground, no grid lines, no frames, no cards, no borders, no labels; magic sparkles and glows stay close around each character.
+
+Each one full of personality and humour (expressive face, clear pose), compact enough to fit inside a circle. No text and no letters anywhere. Do not number the illustrations.
+
+Follow the list exactly: each cell must show exactly the mascot, outfit, props and action written for it, in this order. Do not replace any of them with a generic wizard, and do not draw any crowns, thrones, graduation caps or playing cards.
+
+The 5 illustrations, from left to right:
+1. The orange PLUS as an artificer in brass goggles, pulling a big lever on a small floating rune panel: one rune lights up bright while the one beside it goes dark.
+2. The red TIMES as an overexcited mage with both arms flung up as a huge firework burst explodes from its wand, setting off a chain of smaller bursts around it.
+3. The orange PLUS as a jeweller mage pressing the last glowing gem into the final empty slot of a large golden amulet ringed with gems.
+4. The purple DIVIDE slipping on a puddle of spilled blue potion, falling backwards, its wizard hat flying off and a broken potion bottle beside it.
+5. The red TIMES as a time wizard tangled up in giant glowing golden clock hands, a big clock-face rune behind it, with a dizzy face.
+
+=== CUT COMMANDS (from operand/) ===
+python3 tools/slice-sheet.py redo_A.png godot/art/relic_scenes 3x3 64x64 128x128 adjacency remainder sieve gradient base_case assignment isotope abstention perfect_square
+python3 tools/slice-sheet.py redo_B.png godot/art/relic_scenes 3x3 64x64 128x128 squares prime_mult valuation shrinking_bound duality trinity order qualification geometer
+python3 tools/slice-sheet.py redo_C.png godot/art/relic_scenes 5x1 64x64 128x128 parity_bit factorial completionist floor_function paradox

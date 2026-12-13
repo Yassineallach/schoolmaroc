@@ -555,3 +555,7 @@ Cut it:
 ```
 python3 tools/slice-sheet.py relics_19.png godot/art/relic_scenes 3x3 64x64 128x128 geometer parity_bit factorial completionist floor_function paradox
 ```
+
+## Redo sheets
+
+The 23 Relics that came out wrong or duplicated are regenerated with the full prompts in `docs/relic-redo-prompts.txt` (sheets A and B are 3×3, sheet C is one row of 5).
