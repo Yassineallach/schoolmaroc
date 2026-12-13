@@ -143,14 +143,14 @@ G = drawing (ChatGPT, watercolour), M = map drawn in code, 🔒 = camera held.
 ## Act 6 — Les Emishi, fantômes des samouraïs (clips 46–58)
 | Clip | Line | Drawing | ✎ |
 |---|---|---|---|
-| 46–47 | VIIIe siècle… nord de Honshu… les Emishi | **M04:** Honshu, the north shaded | Emishi · VIIIe siècle |
+| 46–47 | VIIIe siècle… nord de Honshu… les Emishi | **M08:** Honshu, the north shaded | Emishi · VIIIe siècle |
 | 48 | très velus… apparentés aux Aïnous | **G31:** an Emishi mounted archer | — |
 | 49 | à partir de 709… des forts | **G32:** imperial workers raising a stockade | 709 |
 | 50 | razzier… guerre ouverte en 773 | **G33:** Emishi riders galloping past a burning stockade (implied) | 773 |
 | 51 | au moins dix armées | **G34:** a column of heavy infantry with long shields | au moins 10 armées |
 | 52 | maîtres de l'archerie à cheval | G31 (second use), the camera pushes to the bow | — |
 | 53–54 | tribus désunies… 794… jusqu'en 811 | **G35:** an Emishi chief laying his bow at an imperial general's feet | 794 · 811 |
-| 55–56 | fui vers le nord… assimilés | M04: dashed arrows to Hokkaido | — |
+| 55–56 | fui vers le nord… assimilés | M08: an ink trickle north to Hokkaido | — |
 | 57–58 | proto-samouraïs… « fantôme des Emishi » | **G36:** an early mounted samurai archer in great armour | « le fantôme des Emishi » |
 
 ## Act 7 — Ezo, et une guerre contre les Mongols (clips 59–68)

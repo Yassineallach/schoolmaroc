@@ -8,7 +8,7 @@ Rules:
 1. One drawing per message. Fix with short follow-ups, one change per message (« Same picture. Fewer people on the left. Change nothing else. »).
 2. **Landscape 3:2** (1536 × 1024). If ChatGPT returns a square image, ask « Same picture, landscape 3:2 ».
 3. One blue only, no black, **no red**, no letters, numbers or kanji. Plain white background.
-4. Where a prompt says to leave a robe plain or empty, keep it white: the pen adds the pattern later in red.
+4. Patterns on robes are painted in the same blue (no motif is added later).
 5. Name each file by its code (`G01.png`…) and send them here (a zip per act is fine).
 6. Maps (M01–M07) are drawn in code: no prompt.
 
