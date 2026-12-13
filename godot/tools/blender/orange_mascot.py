@@ -66,11 +66,11 @@ BODY_DC = [(PX_TOP, 0.0), (500, -4), (850, -14), (1140, -10)]
 # eyes: centres and half sizes in the front image
 EYE_X, EYE_Y, EYE_HW, EYE_HH = 98.0, 376.5, 59.0, 80.5
 # arms: centre line from the buried shoulder to the rounded tip, radius along it
-ARM_PATH = [(-300, 652, 0), (-414, 708, 30), (-450, 788, 104), (-394, 842, 170)]
+ARM_PATH = [(-300, 652, 0), (-414, 704, 30), (-452, 784, 104), (-372, 830, 172)]
 # shoulder web: a soft wedge (hidden, fused into the skin) carrying the long curve from head to arm
 WEB_PATH = [(-300, 500, -12), (-372, 568, -6), (-440, 640, 0)]
 WEB_R = [(0.0, 48), (1.0, 64)]
-ARM_R = [(0.0, 92), (0.35, 108), (0.72, 108), (1.0, 101)]
+ARM_R = [(0.0, 92), (0.35, 108), (0.72, 110), (1.0, 101)]
 # feet: centre, half width, half length, upper / lower half height
 FOOT_C = (203.0, 1168.0, 16.0)
 FOOT_HW, FOOT_HL, FOOT_UP, FOOT_LO = 131.0, 185.0, 62.0, 52.0
