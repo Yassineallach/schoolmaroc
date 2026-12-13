@@ -481,7 +481,68 @@ Cut it:
 python3 tools/slice-sheet.py lemmas_b.png godot/art/lemmas 4x3 32x32 96x96 modifier_l handy_l garbage_l anomaly_l coupon_l double_l juggle_l d6_l topup_l speed_l orbital_l economy_l
 ```
 
+## Rule Variants, sheet A (12)
+
+```
+Create a square image: a pixel art sprite sheet with 12 separate item illustrations in a grid of 4 columns and 3 rows. All cells are the same size. Each illustration sits alone in the middle of its cell, filling about 75% of it, with wide empty gaps between illustrations so nothing touches or overlaps.
+
+Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps between the illustrations. No shadows, no glow, no grid lines, no frames, no cards, no borders, no labels.
+
+Style, identical for all 12: crisp retro pixel art, each illustration drawn on a 64×64 pixel grid and shown enlarged so every pixel is a sharp square block; no anti-aliasing, no blur. Dark ink (#343A46) outline around every shape, 3–4 shading tones per colour, light from the top left. Palette: blue #2F8FE8, red #F0544A, gold #F2B544, green #3DBB87, purple #8B64D6, cream #F3EFE4, ink #343A46 and their lighter/darker shades.
+Every illustration is built around the same object: a plump cloth drawstring bag (the bag the player's digits come from), seen from the front, a little smaller than the cell; its colour, stitching and what sits around it show the rule it sets for a whole run.
+A "cell" means a cream square tile with a dark outline; odd digits on cells are blue, even digits are red. A "Play" is a red round game token. A "Rewrite" is a pink eraser. A "Tool" is a small cream card printed with a wrench. A "badge" means a FLAT six-sided purple medal seen from the front, never a cube. A "Boss" is a round red wax seal. A "slot" is a small empty rounded frame. A "no-entry slash" is a red circle with a diagonal red bar. No text and no letters anywhere; digits and maths signs only where a description asks for them. Do not number the illustrations.
+
+The 12 illustrations, in reading order (left to right, top row first):
+1. A plain cream bag with a pink eraser tucked into its drawstring, a small green plus beside it.
+2. A blue bag with a red Play token pinned to its front, a small green plus beside it.
+3. A gold-coloured bag tipped over, spilling gold coins, the top coin showing the number 10.
+4. A green bag with a red Play token and a pink eraser in front of it, a gold coin above each, and a percent sign crossed by a red no-entry slash.
+5. A purple bag with an extra empty badge slot beside it and a small green plus, and a red Play token with a dark slash across it.
+6. A brown leather bag with two Tool cards sticking out of its opening and an extra card slot beside it.
+7. A dark blue bag with a small ringed planet orbiting it, a card slot beside it crossed by a dark slash.
+8. A dark purple bag with a glowing crack in its side, violet four-point sparkles and one violet star coming out of the crack.
+9. A grey bag spilling cells showing 1, 2, 4, 6, 8 and 9, and three cells showing 3, 5 and 7 crossed out with a red slash.
+10. A black-and-white checked bag with four cells beside it showing 1, 2, 4 and 8, each cell twice the size of the one before.
+11. A merchant's satchel with three cream price tags hanging from it, a Tool card and a small ringed planet peeking out.
+12. A very wide flat bag with two pink erasers on top and a small green plus, a badge slot beside it crossed by a dark slash.
+```
+
+Cut it:
+
+```
+python3 tools/slice-sheet.py variants_a.png godot/art/variants 4x3 64x64 128x128 draft proof capital efficiency abstract toolkit orbital anomalous composite binary merchant wide
+```
+
+## Rule Variants, sheet B (8)
+
+```
+Create a square image: a pixel art sprite sheet with 8 separate item illustrations in a grid of 3 columns and 3 rows; the bottom-right cell stays empty. All cells are the same size. Each illustration sits alone in the middle of its cell, filling about 75% of it, with wide empty gaps between illustrations so nothing touches or overlaps.
+
+Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps between the illustrations. No shadows, no glow, no grid lines, no frames, no cards, no borders, no labels.
+
+Style, identical for all 8: crisp retro pixel art, each illustration drawn on a 64×64 pixel grid and shown enlarged so every pixel is a sharp square block; no anti-aliasing, no blur. Dark ink (#343A46) outline around every shape, 3–4 shading tones per colour, light from the top left. Palette: blue #2F8FE8, red #F0544A, gold #F2B544, green #3DBB87, purple #8B64D6, cream #F3EFE4, ink #343A46 and their lighter/darker shades.
+Every illustration is built around the same object: a plump cloth drawstring bag (the bag the player's digits come from), seen from the front, a little smaller than the cell; its colour, stitching and what sits around it show the rule it sets for a whole run.
+A "cell" means a cream square tile with a dark outline; odd digits on cells are blue, even digits are red. A "Play" is a red round game token. A "Rewrite" is a pink eraser. A "Tool" is a small cream card printed with a wrench. A "badge" means a FLAT six-sided purple medal seen from the front, never a cube. A "Boss" is a round red wax seal. A "slot" is a small empty rounded frame. A "no-entry slash" is a red circle with a diagonal red bar. No text and no letters anywhere; digits and maths signs only where a description asks for them. Do not number the illustrations.
+
+The 8 illustrations, in reading order (left to right, top row first):
+1. A bag with two identical cream tags hanging from either side, a round red wax seal sitting in front of it.
+2. A bag balanced on top of a level scale, a blue chip on one pan and a red plus sign on the other, a small red ×2 above it.
+3. A bag with a white die rolling out of its opening, three cells with different digits tumbling around it.
+4. A bag stitched all over with plus signs, three small green up-arrows rising beside it.
+5. A bag stitched all over with × signs, three small green up-arrows beside it, a ÷ sign crossed by a red no-entry slash.
+6. A bag spinning in a whirlwind of digits, a small round red wax seal caught in the swirl.
+7. A blue bag spilling only odd cells showing 1, 3, 5, 7 and 9 in blue, a small stair step beside them.
+8. A spotless white bag with a single + sign embroidered on its front, a small red ×1.5 above it.
+9. (empty: leave this cell fully transparent)
+```
+
+Cut it:
+
+```
+python3 tools/slice-sheet.py variants_b.png godot/art/variants 3x3 64x64 128x128 stereo equilibrium random addition multiplication chaos repetition purist
+```
+
 ---
 
-The other categories (Upgrades 12, Packs 5, Rule Variants 20) follow the
+The other categories (Upgrades 12, Packs 5) follow the
 same template, in sheets of up to 16, with a transparent background.
