@@ -4,8 +4,8 @@
     python3 tools/slice-sheet.py <sheet image> <out dir> <cols>x<rows> <grid WxH> <size WxH> <names...>
     e.g. python3 tools/slice-sheet.py tools_a.png godot/art/tools 4x4 64x64 128x128 recall probability ...
 
-The sheet prompts ask for a grid of pictures on one flat magenta (#FF00FF) background, each
-picture alone in its cell, with clear magenta gaps between cells. This:
+The sheet prompts ask for a grid of pictures on a transparent background (or, in older prompts,
+flat magenta #FF00FF), each picture alone in its cell, with clear empty gaps between cells. This:
 1. finds the gaps: the column and row bands that are (almost) all magenta, and cuts the sheet
    along the widest ones into <cols> x <rows> cells, so a picture drawn as several separate
    pieces (sparks, coins, motion lines) stays in one cell. If the gaps can't be found it falls
@@ -34,7 +34,12 @@ import importlib.util  # noqa: E402
 _spec = importlib.util.spec_from_file_location("import_art", os.path.join(HERE, "import-art.py"))
 _ia = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_ia)
-is_background = _ia.is_background
+_magenta = _ia.is_background
+
+
+def is_background(p):
+    """Background: transparent (alpha under half) or the flat magenta the older prompts asked for."""
+    return (len(p) > 3 and p[3] < 128) or _magenta(p)
 
 
 def ink_profile(img, axis):

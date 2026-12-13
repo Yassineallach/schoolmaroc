@@ -36,11 +36,26 @@ uneven gaps, misaligned cells, blur and colour noise: every cell landed under th
 - **One category per sheet, at most 16 pictures** (4 × 4). Generators lose count past about 16.
 - **Number the cells in the prompt but forbid drawing numbers**, so the order is clear and the
   art stays clean.
-- **Flat magenta everywhere outside the pictures**, with wide gaps. The cutter relies on it, and
-  no game art uses magenta.
+- **A transparent background** (or flat magenta in the older prompts), with wide gaps between
+  pictures. The cutter cuts along the empty gaps.
 - **No frames, cards or borders**: the game draws its own frame (card, hexagon, coin) around each
   picture.
 - **Every picture shows its effect**, not just its name, in the game's own visual language (below).
+
+## Background: transparent (from Theorems on)
+
+Ask for a **transparent background** (a PNG with no background at all) instead of magenta.
+ChatGPT can do this, or the background can be removed afterwards with any background-removal
+tool. The Anomalies proved it is better: magenta keying ate purple details (Monad's and
+Annihilate's swirls are close to magenta) and left a pink fringe, while the transparent versions
+keep every detail and clean edges. The cutter accepts both: transparent (anything under half
+opacity is background) or flat magenta. Prompts from Theorems on use this background line:
+
+```
+Background: fully transparent (a PNG with a transparent background, no background colour at all), including all gaps between the illustrations. No shadows, no glow, no grid lines, no frames, no cards, no borders, no labels.
+```
+
+The Tools and Anomalies prompts below still say magenta; both work with the cutter.
 
 ## The game's visual language (used in every prompt)
 
