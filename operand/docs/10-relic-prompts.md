@@ -32,7 +32,7 @@ The 9 illustrations, in reading order (left to right, top row first):
 6. Twin cell-folk with red 2 and red 4 on their bellies, arm in arm, a red plus above them.
 7. Three cell-folk 3, 4 and 5 running a relay in a row, passing a baton, a red plus trailing behind.
 8. Cell-folk 1, 3 and 5 climbing evenly spaced steps of grid, each one step higher, a red plus on top.
-9. A cell-folk 4 proudly holding the hand of a smaller cell-folk 5 that walks right after it, a red arrow from 4 to 5.
+9. A cell-folk 4 proudly leading the way, a cell-folk 5 walking right behind it holding its hand, a red arrow from 4 to 5.
 ```
 
 Cut it:
