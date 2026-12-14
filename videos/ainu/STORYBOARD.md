@@ -165,7 +165,7 @@ G = drawing (ChatGPT, watercolour), M = map drawn in code, 🔒 = camera held.
 | 68 | en 1308… tributaires du Grand Khan | **G41:** Aïnou chiefs bringing furs to a Yuan officer | 1308 |
 
 ## Act 8 — Le commerce, puis les forts (clips 69–77)
-One painting per sentence, none held longer than about 9 s, each showing what its sentence says (the user).
+Every painting matches the narration it sits under, and none is held for a long stretch (the user); not necessarily one per sentence.
 | Clip | Line | Drawing | ✎ |
 |---|---|---|---|
 | 69 | Sakhaline sous domination Yuan… ne pouvaient plus migrer vers le nord | **M10:** Hokkaido and Sakhalin, Sakhalin shaded; the ink trickle north stops at the strait | Yuan |

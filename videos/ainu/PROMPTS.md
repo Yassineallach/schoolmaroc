@@ -11,7 +11,7 @@ Rules:
 4. Patterns on robes are painted in the same blue (no motif is added later).
 5. Name each file by its code (`G01.png`…) and send them here (a zip per act is fine).
 6. Maps (M01–M10) are drawn in code: no prompt.
-7. **One painting per sentence, none on screen longer than about 9 s, and every prompt shows what its own sentence says** (the user, after act 7).
+7. **Every painting shows what the narration says while it is on screen, and none stays on screen for a long stretch** (the user, after act 7). Not necessarily one painting per sentence.
 
 ---
 
@@ -332,7 +332,7 @@ Isolated on a plain white background.
 
 ## Act 8 — Le commerce, puis les forts (clips 69–77)
 
-One painting per sentence, none held longer than about 9 s (the user). M10 is drawn in code.
+Every painting matches the narration it sits under, and none is held for a long stretch (the user). M10 is drawn in code.
 
 **G42 — Trade turns south**
 ```
