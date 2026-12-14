@@ -173,7 +173,18 @@ def m09():
                   'Hokkaido': (142.8, 43.4), 'Ishikari': (141.6, 43.2)})
 
 
+def m10():
+    """M10, act 8: Hokkaido and Sakhalin, all of Sakhalin in the deeper blue (under the Yuan); the
+    ink trickle north from Hokkaido stops at the strait."""
+    def sak(iso, i, ring):
+        xs, ys = [x for x, _ in ring], [y for _, y in ring]
+        return iso == 'RUS' and 141 < sum(xs) / len(xs) < 145.5 and 45.5 < sum(ys) / len(ys) < 54.8
+    paint('M10', (133.0, 152.0, 40.8, 54.0), sak, seed=31,
+          places={'Hokkaido': (142.6, 43.3), 'Soya': (141.9, 45.3), 'Sakhalin': (142.7, 49.5),
+                  'Strait': (142.0, 45.8), 'Ishikari': (141.6, 43.4)})
+
+
 if __name__ == '__main__':
     import sys
-    for f in (sys.argv[1:] or ['m01', 'm02', 'm03', 'm04', 'm05', 'm08', 'm09']):
+    for f in (sys.argv[1:] or ['m01', 'm02', 'm03', 'm04', 'm05', 'm08', 'm09', 'm10']):
         globals()[f]()

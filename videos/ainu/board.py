@@ -15,6 +15,7 @@ by the same pen (`write`), stroke by stroke.
 """
 import math
 import os
+import re
 from functools import lru_cache
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -206,7 +207,19 @@ def _text_ink(text, size, colour=None):
     l, t, r, b = d0.textbbox((0, 0), text, font=f)
     pad = 20
     m = Image.new('L', (r - l + 2 * pad, b - t + 2 * pad), 0)
-    ImageDraw.Draw(m).text((pad - l, pad - t), text, font=f, fill=255)
+    if TEXT_FONT and re.search(r"['’]", text):    # the cursive sets a wide gap after an apostrophe (« d’ égalité »): close it
+        import re as _re
+        x = pad - l
+        for part in _re.split(r"(['’])", text):
+            if not part:
+                continue
+            ImageDraw.Draw(m).text((x, pad - t), part, font=f, fill=255)
+            x += f.getlength(part) * (0.70 if part in "'’" else 1.0)
+        bb = m.getbbox()
+        if bb:
+            m = m.crop((max(0, bb[0] - pad), 0, min(m.width, bb[2] + pad), m.height))
+    else:
+        ImageDraw.Draw(m).text((pad - l, pad - t), text, font=f, fill=255)
     a = np.asarray(m)
     rgba = np.zeros(a.shape + (4,), np.uint8)
     rgba[..., :3] = colour or TEXT_INK or S.PAL.ink
