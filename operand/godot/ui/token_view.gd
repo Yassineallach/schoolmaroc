@@ -194,7 +194,82 @@ static func art_texture(path: String) -> Texture2D:
 	return t
 
 
-## A token with a picture. Relics get a rectangular frame (its rim shows rarity) and Boss coins
+## Relic cards are this wide for their height (playing-card proportions).
+const CARD_ASPECT := 0.75
+const BACKDROP_SIZE := Vector2i(36, 48)
+## Soft backdrop colours: [base, pattern ink].
+const BACKDROP_PALETTES := [
+	["f3ead7", "e0cfad"], ["cfe3f7", "a6c6ea"], ["d4f0df", "a3d9b8"], ["f8dcc4", "eeb98f"],
+	["e4d9f6", "c4b1ea"], ["f6d3dc", "e8a6b8"], ["f7edb5", "ecd476"], ["dbe5cf", "b6c9a2"],
+	["cfd6e2", "a8b3c7"], ["c9ecea", "94d2ce"]]
+static var _backdrop_cache := {}
+
+
+## Each Relic's own card backdrop: a small pixel pattern picked from its id, so it never
+## changes between runs. Drawn with nearest filtering so the pixels stay crisp.
+static func relic_backdrop(id: String) -> Texture2D:
+	if _backdrop_cache.has(id):
+		return _backdrop_cache[id]
+	var hv: int = absi(hash(id))
+	var pattern: int = hv % 14
+	var pal: Array = BACKDROP_PALETTES[(hv / 14) % BACKDROP_PALETTES.size()]
+	var base := Color(pal[0])
+	var ink := Color(pal[1])
+	if pattern == 7:            # night sky
+		base = Color("223056")
+		ink = Color("2e3f6e")
+	var W := BACKDROP_SIZE.x
+	var H := BACKDROP_SIZE.y
+	var img := Image.create(W, H, false, Image.FORMAT_RGBA8)
+	for y in H:
+		for x in W:
+			img.set_pixel(x, y, _backdrop_pixel(pattern, x, y, W, H, base, ink))
+	var ct := CanvasTexture.new()
+	ct.diffuse_texture = ImageTexture.create_from_image(img)
+	ct.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_backdrop_cache[id] = ct
+	return ct
+
+
+static func _backdrop_pixel(pattern: int, x: int, y: int, W: int, H: int, base: Color, ink: Color) -> Color:
+	var cx := x - W / 2.0 + 0.5
+	var cy := y - H / 2.0 + 0.5
+	var on := false
+	match pattern:
+		0, 12, 13:              # plain card
+			on = false
+		1:                      # graph paper
+			on = x % 6 == 0 or y % 6 == 0
+		2:                      # dots, every other row shifted
+			on = (x + (3 if (y / 6) % 2 == 1 else 0)) % 6 in [2, 3] and y % 6 in [2, 3]
+		3:                      # diagonal stripes
+			on = posmod(x + y, 8) < 4
+		4:                      # sunburst
+			on = int(floor((atan2(cy, cx) + PI) / (TAU / 18.0))) % 2 == 0
+		5:                      # rings
+			on = int(sqrt(cx * cx + cy * cy) / 3.0) % 2 == 0
+		6:                      # wavy contour lines
+			on = posmod(y + 3.0 * sin(x * 0.35), 6.0) < 1.5
+		7:                      # night sky with stars
+			var n: int = absi(hash(Vector2i(x, y))) % 61
+			if n == 0:
+				return Color("fff6c8")
+			if n == 1:
+				return Color("9fb6ff")
+			on = y > H * 0.8 and posmod(x + y, 2) == 0
+		8:                      # soft checker
+			on = (x / 6 + y / 6) % 2 == 0
+		9:                      # chevrons
+			on = posmod(y + absf(cx), 8.0) < 3.0
+		10:                     # banded sky, darker towards the top
+			var band := int(y / (H / 6.0))
+			return ink.lerp(base, band / 5.0)
+		11:                     # swirl
+			on = int(floor((atan2(cy, cx) + PI) / TAU * 8.0 + sqrt(cx * cx + cy * cy) / 4.0)) % 2 == 0
+	return ink if on else base
+
+
+## A token with a picture. Relics are cards with a patterned backdrop (a thin line shows rarity) and Boss coins
 ## their coin, with the picture on the face; every other kind is the picture itself.
 func _draw_art(r: Rect2, tex: Texture2D) -> void:
 	var bh := _band_h(r) + 4 if show_title and title != "" else 0.0
@@ -203,17 +278,25 @@ func _draw_art(r: Rect2, tex: Texture2D) -> void:
 	var ts := tex.get_size()
 	match kind:
 		"relic":
-			# A framed portrait: rarity-coloured rim, dark face, the picture fully inside.
-			var h: float = minf(avail.y, avail.x * 1.15)
-			var w: float = minf(avail.x, h * 0.88)
-			var frame := Rect2(c - Vector2(w, h) / 2.0, Vector2(w, h))
-			var rad := int(w * 0.12)
-			draw_style_box(K.sb(Color(0, 0, 0, 0.32), rad, 0), Rect2(c + (frame.position - c) * _shadow_scale + _shadow, frame.size * _shadow_scale))
-			var body := K.sb(Color("1d2747"), rad, 0)
-			body.set_border_width_all(maxi(3, int(w * 0.05)))
-			body.border_color = accent
-			draw_style_box(body, frame)
-			var inner := frame.grow(-maxf(3.0, w * 0.05) - 3.0)
+			# A card in playing-card proportions: light card stock, a patterned backdrop of the
+			# Relic's own, a thin rarity-coloured line around it, the mascot on top.
+			var h: float = minf(avail.y, avail.x / CARD_ASPECT)
+			var w: float = h * CARD_ASPECT
+			var card := Rect2(c - Vector2(w, h) / 2.0, Vector2(w, h))
+			var rad := int(w * 0.07)
+			draw_style_box(K.sb(Color(0, 0, 0, 0.32), rad, 0), Rect2(c + (card.position - c) * _shadow_scale + _shadow, card.size * _shadow_scale))
+			var stock := K.sb(Color("eceff4"), rad, 0)
+			stock.set_border_width_all(maxi(1, int(w * 0.018)))
+			stock.border_color = Color("9aa3b5")
+			draw_style_box(stock, card)
+			var panel := card.grow(-maxf(3.0, w * 0.06))
+			draw_texture_rect(relic_backdrop(art.get_file()), panel, false)
+			var line := K.sb(Color(0, 0, 0, 0), maxi(2, int(w * 0.03)), 0)
+			line.draw_center = false
+			line.set_border_width_all(maxi(2, int(w * 0.025)))
+			line.border_color = accent
+			draw_style_box(line, panel)
+			var inner := panel.grow(-maxf(2.0, w * 0.05))
 			var k: float = minf(inner.size.x / ts.x, inner.size.y / ts.y)
 			draw_texture_rect(tex, Rect2(inner.get_center() - ts * k / 2.0, ts * k), false)
 			if selected:
@@ -221,7 +304,7 @@ func _draw_art(r: Rect2, tex: Texture2D) -> void:
 				ring.set_border_width_all(4)
 				ring.border_color = K.GOLD
 				ring.draw_center = false
-				draw_style_box(ring, frame.grow(4))
+				draw_style_box(ring, card.grow(4))
 		"chip":
 			var rr: float = min(avail.x, avail.y) * 0.5
 			draw_circle(c + _shadow + Vector2(1, 1), rr * _shadow_scale, Color(0, 0, 0, 0.32))

@@ -28,6 +28,7 @@ const OP_TEXT := {"+": "+", "-": "−", "*": "×", "/": "÷"}
 const OPS := ["+", "-", "*", "/"]
 const SIDE_W := 330
 const TOKEN := Vector2(92, 104)   # Relic / Upgrade size in the top row
+const RELIC_CARD := Vector2(120, 190)   # a Relic card with its name band, in the shop and packs
 # What x says (docs/02-design.md §13, Mascot). Original lines.
 const INTRO := [
 	"Hi! I'm x, the unknown. Let's solve a grid together.",
@@ -1358,18 +1359,19 @@ func _relic_rail() -> Control:
 	var lemma_h := 0.0 if run.lemmas.is_empty() else 30.0 * ceili(mini(run.lemmas.size(), 9) / 3.0) + 30.0
 	var avail: float = get_viewport_rect().size.y - 20.0 - 30.0 - 24.0 - lemma_h
 	var cols := 1
-	var th: float = minf(TOKEN.y, (avail - 8.0 * (n - 1)) / n)
-	if th < 80.0 and n > 1:
+	var RAIL := Vector2(TOKEN.x, 150)    # a Relic card with its name band, in the column
+	var th: float = minf(RAIL.y, (avail - 8.0 * (n - 1)) / n)
+	if th < 100.0 and n > 1:
 		cols = 2
 		var rows := ceili(n / 2.0)
-		th = minf(TOKEN.y, (avail - 8.0 * (rows - 1)) / rows)
+		th = minf(RAIL.y, (avail - 8.0 * (rows - 1)) / rows)
 	th = maxf(th, 40.0)
-	var tsize := Vector2(TOKEN.x * th / TOKEN.y, th)
+	var tsize := Vector2(minf(RAIL.x, (th - 30.0) * 0.75 + 8.0), th)
 	var grid := GridContainer.new()
 	grid.columns = cols
 	grid.add_theme_constant_override("h_separation", 6)
 	grid.add_theme_constant_override("v_separation", 8)
-	grid.custom_minimum_size = Vector2(TOKEN.x * (tsize.y / TOKEN.y) * cols + 6 * (cols - 1), 0)
+	grid.custom_minimum_size = Vector2(tsize.x * cols + 6 * (cols - 1), 0)
 	var face_down: bool = run.phase == "round" and run.boss_state.get("face_down", false) and run.active_boss() != null
 	var off_relic: int = int(run.boss_state.get("off_relic", -1)) if run.active_boss() and run.active_boss().id == "null_function" else -1
 	for i in run.modifiers.size():
@@ -2997,6 +2999,7 @@ func _shop_item(i: int, entering: bool) -> Control:
 	var size := Vector2(120, 136)
 	var c: Token
 	if it["kind"] == "modifier":
+		size = RELIC_CARD
 		c = _relic_token(it["id"], Game.run_entry("modifiers", it["id"]), size)
 		if it.get("finish", "") != "":
 			c.material = _finish_material(it["finish"], size, float(i * 7))
@@ -3182,7 +3185,7 @@ func _open_pack_screen() -> void:
 		elif toolkit:
 			tok = _item_token({"id": id, "kind": ckind}, Vector2(120, 136))
 		else:
-			tok = _relic_token(id, e, Vector2(120, 136))
+			tok = _relic_token(id, e, RELIC_CARD)
 		var taken: bool = po["taken"].has(j)
 		tok.dimmed = taken
 		col.add_child(K.center(tok))
@@ -3803,7 +3806,7 @@ func _open_collection() -> void:
 			c.custom_minimum_size = size
 			c.dimmed = not _built(kind, e["id"])   # dark: not in the game yet; plain "?": not met yet
 		elif kind == "modifiers":
-			c = _relic_token(e["id"], e, size)
+			c = _relic_token(e["id"], e, Vector2(104, 150))
 		elif kind == "celestials":
 			c = _upgrade_token(e["id"], size)
 		elif kind == "tools":
