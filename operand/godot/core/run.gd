@@ -1281,9 +1281,9 @@ func _compute_cash_out() -> void:
 	if reward_for(blind) > 0:   # a Trial can take the reward away
 		rows.append({"label": "Challenge reward", "dollars": reward_for(blind)})
 	if plays_left > 0 and rules["money_per_play"] > 0:
-		rows.append({"label": "%d unused Plays" % plays_left, "dollars": plays_left * rules["money_per_play"]})
+		rows.append({"label": "%d unused Plays" % plays_left, "dollars": plays_left * rules["money_per_play"], "kind": "plays", "count": plays_left, "each": rules["money_per_play"]})
 	if rewrites_left > 0 and rules["money_per_rewrite"] > 0:
-		rows.append({"label": "%d unused Rewrites" % rewrites_left, "dollars": rewrites_left * rules["money_per_rewrite"]})
+		rows.append({"label": "%d unused Rewrites" % rewrites_left, "dollars": rewrites_left * rules["money_per_rewrite"], "kind": "rewrites", "count": rewrites_left, "each": rules["money_per_rewrite"]})
 	var gilded := 0
 	if grid:
 		for c in grid.specials:
@@ -1293,7 +1293,7 @@ func _compute_cash_out() -> void:
 		rows.append({"label": "%d Gilded cell%s" % [gilded, "" if gilded == 1 else "s"], "dollars": 3 * gilded})
 	if not rules["no_interest"] and money >= 5:
 		var interest: int = rules["interest_per"] * min(money / 5, rules["interest_cap"] / 5)
-		rows.append({"label": "Interest", "dollars": interest})
+		rows.append({"label": "Interest", "dollars": interest, "kind": "interest", "per": rules["interest_per"], "cap": rules["interest_per"] * rules["interest_cap"] / 5})
 		if money / 5 >= rules["interest_cap"] / 5:
 			stats["interest_streak"] = int(stats.get("interest_streak", 0)) + 1
 		else:
@@ -1312,7 +1312,7 @@ func _compute_cash_out() -> void:
 	for m in active_relics():
 		var d: int = m.on_round_end({"run": self}).get("dollars", 0)
 		if d != 0:
-			rows.append({"label": m.data.get("name", m.id), "dollars": d})
+			rows.append({"label": m.data.get("name", m.id), "dollars": d, "kind": "relic"})
 	var gone := _sweep_destroyed()
 	if not gone.is_empty():
 		lemma_events.append({"id": "", "text": "%s used up" % ", ".join(gone.map(func(g): return entry("modifiers", g).get("name", g)))})

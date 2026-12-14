@@ -2832,7 +2832,7 @@ func _cash_out(main: VBoxContainer, entering: bool) -> void:
 			lv.add_child(K.label(K.num(run.requirement), 30, K.RED))
 			h.add_child(K.grow(lv))
 		else:
-			h.add_child(K.grow(K.label(row["label"], 24)))
+			h.add_child(K.grow(_cash_row_text(row)))
 		var d := K.label(_dollar_text(row["dollars"], row["dollars"]), 30 if row["dollars"] <= 9 else 22, K.GOLD)
 		h.add_child(d)
 		dollar_labels.append(d)
@@ -2855,6 +2855,30 @@ func _cash_out(main: VBoxContainer, entering: bool) -> void:
 		cash.disabled = true
 		_rise(p, 0.0, 600)
 		_reveal_cash_out(v, rows, dollar_labels, cash, total)
+
+
+## A cash-out row's left side, worded and coloured as the reference's rows: the count of
+## Plays (blue) or Rewrites (red) left with the pay for each, the interest (gold) with its
+## rate and cap, a Relic's name in orange, a Lemma with its picture.
+func _cash_row_text(row: Dictionary) -> Control:
+	var h := K.hbox(8)
+	match row.get("kind", ""):
+		"plays", "rewrites":
+			h.add_child(K.label(str(row["count"]), 30, K.BLUE if row["kind"] == "plays" else K.RED))
+			h.add_child(K.label("Remaining %s ($%d each)" % ["Plays" if row["kind"] == "plays" else "Rewrites", int(row["each"])], 20))
+		"interest":
+			h.add_child(K.label(str(row["dollars"]), 30, K.GOLD))
+			h.add_child(K.label("interest per $5 ($%d max)" % int(row["cap"]), 20))
+		"relic":
+			h.add_child(K.label(row["label"], 24, K.ORANGE))
+		_:
+			if row.has("lemma"):
+				h.add_child(_lemma_token({"id": row["lemma"]}, Vector2(40, 40)))
+			h.add_child(K.label(row["label"], 22))
+	for c in h.get_children():
+		if c is Label:
+			c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return h
 
 
 ## "$$$" for a row: one symbol per dollar up to 12, then the amount in brackets.
@@ -3158,6 +3182,7 @@ func _shop_pack(i: int, entering: bool) -> Control:
 		btn.set_meta("sfx", "")
 		btn.disabled = not run.can_afford(pk["cost"])
 		btn.pressed.connect(func():
+			_pack_pick = -1
 			var r: Dictionary = run.open_pack(i)
 			if r.get("ok", false):
 				Sound.play("buy")
@@ -3167,86 +3192,110 @@ func _shop_pack(i: int, entering: bool) -> Control:
 	return _shop_column(pk["cost"], tok, btn)
 
 
-## An opened Pack: its choices side by side, each with Take; Skip leaves the rest.
+## An opened Pack, laid out as the reference's pack screens: the choices in a row; under them
+## the Pack's name and "Choose N" with a grey Skip beside it. Tap a choice to see what it
+## does and its button (Select for a Relic, Use for an item used at once, Keep for a grid
+## Tool), as the reference shows the button only on the selected card.
+var _pack_pick := -1
+
+
 func _open_pack_screen() -> void:
 	var run = Game.run
 	if run == null or run.pack_open.is_empty():
 		return
 	var po: Dictionary = run.pack_open
 	var pname: String = Game.run_entry("packs", po["id"]).get("name", po["id"])
-	var v := _overlay_box("%s · %s" % [pname, str(po["size"]).capitalize()], 1200, [], 0, Callable(), false)
-	v.add_child(K.center(K.label("Choose %d" % po["picks_left"], 24, K.GOLD)))
+	var v := _overlay_box("", 1200, [], 0, Callable(), false)
 	var row := K.hbox(18)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	var orbit: bool = po["id"] == "orbit_p"
 	if po["id"] == "tile_p":
 		_cell_pack_row(row, po)
-		v.add_child(row)
-		_pack_skip(v)
-		return
-	for j in po["choices"].size():
-		var id: String = po["choices"][j]
-		var hidden_card: bool = Anomalies.HIDDEN.has(id) and po["id"] != "anomaly_p"   # Genius / Singularity
-		var is_orb: bool = orbit and not hidden_card
-		var toolkit: bool = po["id"] == "toolkit_p" or po["id"] == "anomaly_p" or hidden_card
-		var ckind := "anomaly" if Anomalies.is_ready(id) else "tool"
-		var kind := "celestials" if is_orb else (("anomalies" if ckind == "anomaly" else "tools") if toolkit else "modifiers")
-		var e: Dictionary = Game.run_entry(kind, id)
-		var col := K.vbox(6)
-		col.custom_minimum_size = Vector2(200, 0)
-		var tok: Token
-		if is_orb:
-			tok = _upgrade_token(id, RELIC_CARD)
-		elif toolkit:
-			tok = _item_token({"id": id, "kind": ckind}, RELIC_CARD)
-		else:
-			tok = _relic_token(id, e, RELIC_CARD)
-		var taken: bool = po["taken"].has(j)
-		tok.dimmed = taken
-		col.add_child(K.center(tok))
-		var eff := K.rich(K.effect_bbcode(e.get("effect", "")), 17, true, 200)
-		col.add_child(eff)
-		var take := K.button("Taken" if taken else "Take", K.GREEN, 22, Vector2(140, 52))
-		take.one_press = true
-		take.set_meta("sfx", "")
-		var no_slot: bool = (not is_orb and not toolkit and not run.relic_room()) \
-			or (toolkit and Tools.needs_targets(id) and not run.cons_room())
-		take.disabled = taken or no_slot
-		if no_slot and not taken:
-			take.tooltip_text = "no free slot"
-		if toolkit and Tools.needs_targets(id):
-			take.text = "Keep" if not taken else "Kept"   # grid Tools wait for a Challenge
-		take.pressed.connect(func():
-			var r: Dictionary = run.pick_from_pack(j)
-			if r.get("ok", false):
-				if is_orb:
-					Sound.play("tool", 1.0, 0.8)
-					toast("%s levelled up" % _level_name(r["levelled"]))
-				elif toolkit:
-					Sound.play("tool", 1.0, 0.8)
-					toast("Kept for a Challenge" if r.get("kept", false) else _tool_result_text(r))
-				else:
-					Sound.play("card", 1.0, 0.9)
-			else:
-				Sound.play("refuse")
-				toast(r.get("error", ""))
-			_close_overlay(false)
-			Game.save()
-			refresh())
-		col.add_child(K.center(take))
-		row.add_child(col)
+	else:
+		for j in po["choices"].size():
+			row.add_child(_pack_choice(po, j, orbit))
 	v.add_child(row)
-	_pack_skip(v)
-
-
-func _pack_skip(v: Control) -> void:
-	var skip := K.button("Skip", K.ORANGE, 24, Vector2(0, 56))
+	var bottom := K.hbox(16)
+	bottom.alignment = BoxContainer.ALIGNMENT_CENTER
+	bottom.add_child(K.spacer(130, 0))
+	var title := K.vbox(2)
+	title.add_child(K.center(K.label("%s · %s" % [pname, str(po["size"]).capitalize()], 34)))
+	title.add_child(K.center(K.label("Choose %d" % po["picks_left"], 24)))
+	var tb := K.box(title, K.PANEL_DARK, 8, 14)
+	tb.custom_minimum_size = Vector2(420, 0)
+	bottom.add_child(tb)
+	var skip := K.button("Skip", K.GREY.darkened(0.35), 26, Vector2(130, 84))
+	skip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	skip.pressed.connect(func():
+		_pack_pick = -1
 		Game.run.skip_pack()
 		_close_overlay(false)
 		Game.save()
 		refresh())
-	v.add_child(skip)
+	bottom.add_child(skip)
+	v.add_child(bottom)
+
+
+func _pack_choice(po: Dictionary, j: int, orbit: bool) -> Control:
+	var run = Game.run
+	var id: String = po["choices"][j]
+	var hidden_card: bool = Anomalies.HIDDEN.has(id) and po["id"] != "anomaly_p"   # Genius / Singularity
+	var is_orb: bool = orbit and not hidden_card
+	var toolkit: bool = po["id"] == "toolkit_p" or po["id"] == "anomaly_p" or hidden_card
+	var ckind := "anomaly" if Anomalies.is_ready(id) else "tool"
+	var kind := "celestials" if is_orb else (("anomalies" if ckind == "anomaly" else "tools") if toolkit else "modifiers")
+	var e: Dictionary = Game.run_entry(kind, id)
+	var col := K.vbox(6)
+	col.custom_minimum_size = Vector2(200, 0)
+	var tok: Token
+	if is_orb:
+		tok = _upgrade_token(id, RELIC_CARD)
+	elif toolkit:
+		tok = _item_token({"id": id, "kind": ckind}, RELIC_CARD)
+	else:
+		tok = _relic_token(id, e, RELIC_CARD)
+	var taken: bool = po["taken"].has(j)
+	tok.dimmed = taken
+	var picked: bool = _pack_pick == j and not taken
+	tok.selected = picked
+	if not taken:
+		tok.tapped.connect(func(_c):
+			_pack_pick = -1 if _pack_pick == j else j
+			_open_pack_screen())
+	col.add_child(K.center(tok))
+	if not picked:
+		col.add_child(K.spacer(0, 120))   # room for the description and button, so nothing shifts
+		return col
+	col.add_child(K.box(K.rich("[color=#343a46]%s[/color]" % K.effect_bbcode(e.get("effect", "")), 17, true, 190), K.CARD_FACE, 6))
+	var keep: bool = toolkit and Tools.needs_targets(id)
+	var label := "Keep" if keep else ("Use" if is_orb or toolkit else "Select")
+	var take := K.button(label, K.RED if label == "Use" else K.GREEN, 22, Vector2(140, 52))
+	take.one_press = true
+	take.set_meta("sfx", "")
+	var no_slot: bool = (not is_orb and not toolkit and not run.relic_room()) or (keep and not run.cons_room())
+	take.disabled = no_slot
+	if no_slot:
+		take.tooltip_text = "no free slot"
+	take.pressed.connect(func():
+		_pack_pick = -1
+		var r: Dictionary = run.pick_from_pack(j)
+		if r.get("ok", false):
+			if is_orb:
+				Sound.play("tool", 1.0, 0.8)
+				toast("%s levelled up" % _level_name(r["levelled"]))
+			elif toolkit:
+				Sound.play("tool", 1.0, 0.8)
+				toast("Kept for a Challenge" if r.get("kept", false) else _tool_result_text(r))
+			else:
+				Sound.play("card", 1.0, 0.9)
+		else:
+			Sound.play("refuse")
+			toast(r.get("error", ""))
+		_close_overlay(false)
+		Game.save()
+		refresh())
+	col.add_child(K.center(take))
+	return col
 
 
 ## A special cell on its own (Cell Pack choices): a blank tile with the grid's badge and finish.
@@ -3277,7 +3326,7 @@ func _special_lines(sp: Dictionary) -> String:
 	return "\n".join(out)
 
 
-## Cell Pack choices: each a special cell with what it does and Take.
+## Cell Pack choices: each a special cell; tap one for what it does and Select.
 func _cell_pack_row(row: HBoxContainer, po: Dictionary) -> void:
 	var run = Game.run
 	for j in po["choices"].size():
@@ -3285,15 +3334,25 @@ func _cell_pack_row(row: HBoxContainer, po: Dictionary) -> void:
 		var col := K.vbox(6)
 		col.custom_minimum_size = Vector2(200, 0)
 		var taken: bool = po["taken"].has(j)
+		var picked: bool = _pack_pick == j and not taken
 		var cell := _special_cell(sp, 104)
 		cell.modulate.a = 0.45 if taken else 1.0
+		cell.selected = picked
+		if not taken:
+			cell.tapped.connect(func(_c):
+				_pack_pick = -1 if _pack_pick == j else j
+				_open_pack_screen())
 		col.add_child(K.center(cell))
+		if not picked:
+			col.add_child(K.spacer(0, 120))
+			row.add_child(col)
+			continue
 		col.add_child(K.rich(_special_lines(sp), 15, true, 200))
-		var take := K.button("Taken" if taken else "Take", K.GREEN, 22, Vector2(140, 52))
+		var take := K.button("Select", K.GREEN, 22, Vector2(140, 52))
 		take.one_press = true
 		take.set_meta("sfx", "")
-		take.disabled = taken
 		take.pressed.connect(func():
+			_pack_pick = -1
 			var r: Dictionary = run.pick_from_pack(j)
 			if r.get("ok", false):
 				Sound.play("card", 1.0, 0.9)
