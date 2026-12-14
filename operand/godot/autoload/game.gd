@@ -88,6 +88,8 @@ func discover(kind: String, id: String) -> bool:
 	list.append(id)
 	meta["discovered"][kind] = list
 	_meta_dirty = true
+	if run != null:
+		run.stats["new_collection"] = int(run.stats.get("new_collection", 0)) + 1   # end screen row
 	return true
 
 
@@ -126,9 +128,11 @@ func _note_discoveries() -> void:
 
 
 func new_run(bag_id: String, seed := "", rigor := 1) -> void:
+	var chosen := seed != ""
 	if seed == "":
 		seed = _random_seed()
 	run = Run.new_run(catalog, seed, bag_id, clampi(rigor, 1, rigor_unlocked()))
+	run.seeded = chosen        # the player typed the seed (Options then shows it, as the reference does)
 	run.locked = locked_ids()
 	profile["runs"] += 1
 	save()

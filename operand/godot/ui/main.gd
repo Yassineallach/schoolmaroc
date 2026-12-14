@@ -76,7 +76,7 @@ var _audio_phase := ""          # phase the music and transition sounds last rea
 var _setup_tab := 0
 var _seed_text := ""            # run setup: a seed to replay ("" = random)
 var _info_tab := 0
-var _coll_tab := 0
+var _coll_tab := -1   # -1: the Collection menu; otherwise the kind shown
 var _coll_page := 0
 var _coll_pick := -1
 
@@ -826,14 +826,10 @@ func _main_menu(entering: bool) -> void:
 	var quit := K.button("QUIT", K.RED, 30, Vector2(160, 100))
 	quit.pressed.connect(func(): get_tree().quit())
 	h.add_child(quit)
-	var side := K.vbox(4)
-	var coll := K.button("COLLECTION", K.GREEN, 22, Vector2(180, 48))
-	coll.pressed.connect(_open_collection)
-	side.add_child(coll)
-	var trials := K.button("TRIALS", K.PURPLE, 22, Vector2(180, 48))
-	trials.pressed.connect(_open_trials)
-	side.add_child(trials)
-	h.add_child(side)
+	# As in the reference: Play, Options, Quit and Collection; Trials are a tab of Play.
+	var coll := K.button("COLLECTION", K.GREEN, 24, Vector2(180, 100))
+	coll.pressed.connect(_open_collection_menu)
+	h.add_child(coll)
 	bar.position = Vector2(vs.x / 2.0 - 405, vs.y - 150)
 	bar.size = Vector2(810, 0)
 	stack.add_child(bar)
@@ -957,11 +953,22 @@ func _copy_seed_button() -> Button:
 	return b
 
 
-func _open_run_setup() -> void:
+## The Play screen's tabs, as the reference's run setup: New Run, Continue (with a saved run)
+## and Trials (the reference's Challenges).
+func _setup_tabs() -> Array:
 	var tabs: Array = ["New Run"]
 	if Game.has_saved_run():
 		tabs.append("Continue")
+	tabs.append("Trials")
+	return tabs
+
+
+func _open_run_setup() -> void:
+	var tabs: Array = _setup_tabs()
 	_setup_tab = clampi(_setup_tab, 0, tabs.size() - 1)
+	if tabs[_setup_tab] == "Trials":
+		_open_trials()
+		return
 	var v := _overlay_box("", 980, tabs, _setup_tab, func(i):
 		_setup_tab = i
 		_open_run_setup())
@@ -1075,9 +1082,14 @@ func _sidebar() -> Control:
 	r1.add_child(_counter("Grid lines", grid_left, K.ORANGE))
 	v.add_child(r1)
 	var r2 := K.hbox(8)
+	# Ante and Round, as the reference's HUD shows them (Round counts Challenges played).
+	var ar := K.vbox(0)
 	var ante_lbl := K.label("Ante %d/%d" % [run.ante, run.WIN_ANTE], 26)
 	counter_nodes["ante"] = ante_lbl
-	r2.add_child(K.grow(ante_lbl))
+	ar.add_child(ante_lbl)
+	var round_no: int = int(run.stats.get("rounds", 0)) + (1 if run.phase in ["round", "lost"] else 0)
+	ar.add_child(K.label("Round %d" % round_no, 20, Color("ffb05c")))
+	r2.add_child(K.grow(ar))
 	var money := _fitting(K.label("$%d" % (run.money - pending_money), 40, K.GOLD), 165)
 	counter_nodes["money"] = money
 	money.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -1632,7 +1644,6 @@ func _show_card_tip() -> void:
 				badge = "Leased −$3/round · " + badge
 			if Run.is_constant(m):
 				badge = "Constant · " + badge   # cannot be sold or destroyed
-				badge_col = K.PURPLE
 			else:
 				buttons.append(["Sell\n$%d" % run.sell_value(m), K.GREEN, func(): _sell(i)])
 		"cons":
@@ -1782,16 +1793,60 @@ func _show_card_tip() -> void:
 	fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
+## A tip laid out as the reference's card popup: a light frame around a dark panel with the
+## name, the effect on a white box, and one badge per property (rarity or type last); a
+## finish or sticker also gets an info box beside it saying what it does.
 func _tip_box(name: String, effect: String, badge: String, badge_col: Color) -> Control:
+	var frame := K.panel(Color("b8c4cc"), 4)
 	var p := K.panel(K.PANEL_DARK, 8)
+	frame.add_child(p)
 	var v := K.vbox(6)
 	p.add_child(v)
 	v.add_child(K.center(K.label(name, 26)))
 	var eff := K.box(K.rich("[color=#343a46]%s[/color]" % K.effect_bbcode(effect), 20, true, 270), K.CARD_FACE, 8)
 	v.add_child(eff)
+	var infos := []
 	if badge != "":
-		v.add_child(K.center(K.box(K.label(badge, 17), badge_col, 3, 12)))
-	return p
+		var parts := badge.split(" · ")
+		var row := K.hbox(6)
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		for k in parts.size():
+			var part: String = parts[k]
+			var key := _badge_key(part)
+			var col: Color = badge_col if k == parts.size() - 1 else BADGE_COLOUR.get(key, K.PANEL_INNER)
+			row.add_child(K.box(K.label(part, 17), col, 3, 12))
+			if key != "":
+				var tm: Dictionary = Game.run_entry("tile_mods", key)
+				if not tm.is_empty():
+					infos.append([str(tm.get("name", part)).get_slice(" (", 0), tm.get("effect", "")])
+		v.add_child(row)
+	if infos.is_empty():
+		return frame
+	var h := K.hbox(8)
+	h.add_child(frame)
+	var iv := K.vbox(6)
+	for inf in infos:
+		var ib := K.vbox(2)
+		ib.add_child(K.center(K.label(inf[0], 20, K.PANEL_DARK)))
+		ib.add_child(K.rich("[color=#343a46]%s[/color]" % K.effect_bbcode(inf[1]), 17, true, 200))
+		iv.add_child(K.box(ib, Color("d4dde3"), 6, 8))
+	h.add_child(iv)
+	return h
+
+
+const BADGE_COLOUR := {"etched": Color("4f86c6"), "prismatic": Color("d0504a"), "fractal": Color("8d5cd6"),
+	"inverse": Color("3c3456"), "constant_s": Color("8d5cd6"), "transient_s": Color("e08a3c"), "leased_s": Color("c9a23a")}
+
+
+## The catalog key for a badge word (finishes and stickers), or "" for others.
+func _badge_key(part: String) -> String:
+	var w := part.get_slice(" ", 0).to_lower()
+	match w:
+		"etched", "prismatic", "fractal", "inverse": return w
+		"constant": return "constant_s"
+		"transient", "switched": return "transient_s"
+		"leased": return "leased_s"
+	return ""
 
 
 # ── Challenge select ────────────────────────────────────────────────────────────
@@ -3390,6 +3445,7 @@ func _open_end(victory: bool) -> void:
 	left.add_child(_stat_row("Rewrites used", str(run.stats.get("rewrites_used", 0)), K.RED))
 	left.add_child(_stat_row("Items purchased", str(run.stats.get("purchased", 0)), K.GOLD))
 	left.add_child(_stat_row("Times rerolled", str(run.stats.get("rerolls", 0)), K.GREEN))
+	left.add_child(_stat_row("New discoveries", str(run.stats.get("new_collection", 0)), K.WHITE))
 	var seed_row := K.hbox(8)
 	seed_row.add_child(K.grow(_stat_row("Seed", run.seed_text, K.WHITE)))
 	var cs := _copy_seed_button()
@@ -3413,20 +3469,20 @@ func _open_end(victory: bool) -> void:
 	v.add_child(cols)
 	var h := K.hbox(12)
 	if victory:
-		var endless := K.button("Endless Mode", K.GREEN, 26, Vector2(0, 60))
+		var endless := K.button("Endless Mode", K.BLUE, 26, Vector2(0, 60))
 		endless.pressed.connect(func():
 			run.continue_endless()
 			_close_overlay(false)
 			_act({"ok": true}))
 		h.add_child(K.grow(endless))
-	var nr := K.button("New Run", K.BLUE, 26, Vector2(0, 60))
+	var nr := K.button("Start New Run", K.RED, 26, Vector2(0, 60))
 	nr.pressed.connect(func():
 		_close_overlay(false)
 		Game.run = null
 		refresh()
 		_open_run_setup())
 	h.add_child(K.grow(nr))
-	var mm := K.button("Main Menu", K.ORANGE, 26, Vector2(0, 60))
+	var mm := K.button("Main Menu", K.RED, 26, Vector2(0, 60))
 	for b in h.get_children() + [mm]:
 		if b is Button:
 			(b as Button).arm(1.2)
@@ -3551,11 +3607,24 @@ func _close_overlay(do_refresh := true) -> void:
 		refresh()
 
 
+## Options, as the reference lists them: Settings, the seed (only for a seed the player
+## chose, with Copy), Start new run, Main menu, Stats, Collection; red buttons, orange Back.
 func _open_options() -> void:
-	var v := _overlay_box("Options", 540)
-	var st := K.button("Settings", K.ORANGE, 26, Vector2(0, 60))
+	var v := _overlay_box("", 540)
+	var st := K.button("Settings", K.RED, 26, Vector2(0, 60))
 	st.pressed.connect(_open_settings)
 	v.add_child(st)
+	if Game.run and Game.run.seeded:
+		var sr := K.hbox(10)
+		sr.alignment = BoxContainer.ALIGNMENT_CENTER
+		sr.add_child(K.label("Seed:", 20))
+		sr.add_child(K.box(K.label(Game.run.seed_text, 20), K.RED, 4, 10))
+		var cp := K.button("Copy", K.BLUE, 18, Vector2(90, 40))
+		cp.pressed.connect(func():
+			DisplayServer.clipboard_set(Game.run.seed_text)
+			toast("Seed copied"))
+		sr.add_child(cp)
+		v.add_child(sr)
 	if Game.run:
 		var nr := K.button("Start new run", K.RED, 26, Vector2(0, 60))
 		nr.pressed.connect(func():
@@ -3565,7 +3634,7 @@ func _open_options() -> void:
 			refresh()
 			_open_run_setup())
 		v.add_child(nr)
-		var mm := K.button("Main menu", K.ORANGE, 26, Vector2(0, 60))
+		var mm := K.button("Main menu", K.RED, 26, Vector2(0, 60))
 		mm.pressed.connect(func():
 			Game.save()
 			_close_overlay(false)
@@ -3573,15 +3642,12 @@ func _open_options() -> void:
 				Game.run = null
 				refresh()))
 		v.add_child(mm)
-	else:
-		var sts := K.button("Stats", K.BLUE, 26, Vector2(0, 60))
-		sts.pressed.connect(_open_stats)
-		v.add_child(sts)
-	var coll := K.button("Collection", K.GREEN, 26, Vector2(0, 60))
-	coll.pressed.connect(_open_collection)
+	var sts := K.button("Stats", K.RED, 26, Vector2(0, 60))
+	sts.pressed.connect(_open_stats)
+	v.add_child(sts)
+	var coll := K.button("Collection", K.RED, 26, Vector2(0, 60))
+	coll.pressed.connect(_open_collection_menu)
 	v.add_child(coll)
-	if Game.run:
-		v.add_child(K.center(K.label("Seed: " + Game.run.seed_text, 20, K.GREY)))
 	_overlay_back(v)
 
 
@@ -3723,7 +3789,13 @@ func _open_achievements() -> void:
 ## Run info: tabs for hands (every Pattern and Form with level, Chips, Mult, times played) and Challenges.
 func _open_run_info() -> void:
 	var run = Game.run
-	var v := _overlay_box("", 1300, ["Combinations", "Challenges"], _info_tab, func(i):
+	# Tabs as the reference's Run Info: hands (our Combinations), Blinds, Vouchers, and Stake
+	# when it is above the first.
+	var tabs := ["Combinations", "Challenges", "Theorems"]
+	if run.rigor > 1:
+		tabs.append("Rigor")
+	_info_tab = clampi(_info_tab, 0, tabs.size() - 1)
+	var v := _overlay_box("", 1300, tabs, _info_tab, func(i):
 		_info_tab = i
 		_open_run_info())
 	var sh := K.hbox(10)
@@ -3731,9 +3803,6 @@ func _open_run_info() -> void:
 	sh.add_child(K.label("Seed %s · Rigor %d" % [run.seed_text, run.rigor], 20, K.GREY))
 	sh.add_child(_copy_seed_button())
 	v.add_child(sh)
-	if not run.theorems.is_empty():
-		var names: Array = run.theorems.map(func(id): return Game.run_entry("theorems", id).get("name", id))
-		v.add_child(K.box(K.para("Theorems: " + ", ".join(names), 17, K.WHITE), K.PURPLE.darkened(0.55), 6, 10))
 	if not run.cell_specials.is_empty():
 		# Cells from Cell Packs: placed again on every new grid.
 		var cells: Array = run.cell_specials.map(func(sp):
@@ -3772,10 +3841,19 @@ func _open_run_info() -> void:
 				col.add_child(K.box(r, K.PANEL_DARK, 2, 6))
 			h.add_child(col)
 		v.add_child(h)
+	elif _info_tab == 2:
+		_run_info_theorems(v)
+	elif _info_tab == 3:
+		_run_info_rigor(v)
 	else:
 		var h := K.hbox(14)
 		for b in 3:
 			var bv := K.vbox(6)
+			# The state on top, coloured as the reference's Run Info: Defeated grey, Skipped
+			# blue, Current red, Upcoming orange.
+			var state := "Skipped" if run.skipped.has(b) else ("Defeated" if b < run.blind or (b == run.blind and run.phase in ["cash_out", "shop"]) else ("Current" if b == run.blind else "Upcoming"))
+			var scol: Color = {"Defeated": K.PANEL_INNER, "Skipped": K.BLUE, "Current": K.RED, "Upcoming": K.ORANGE}[state]
+			bv.add_child(K.box(K.center(K.label(state, 22)), scol, 4, 8))
 			bv.add_child(K.box(K.center(K.label(_blind_name(b), 24)), _blind_color(b), 4, 10))
 			bv.add_child(K.center(_chip(b, 90)))
 			bv.add_child(K.center(K.label("Score at least", 18)))
@@ -3788,6 +3866,46 @@ func _open_run_info() -> void:
 			h.add_child(p)
 		v.add_child(h)
 	_overlay_back(v)
+
+
+## Run Info, Theorems tab: every redeemed Theorem as a card with what it does.
+func _run_info_theorems(v: VBoxContainer) -> void:
+	var run = Game.run
+	if run.theorems.is_empty():
+		v.add_child(K.center(K.label("No Theorems redeemed yet", 24, K.GREY)))
+		return
+	var g := GridContainer.new()
+	g.columns = 6
+	g.add_theme_constant_override("h_separation", 14)
+	g.add_theme_constant_override("v_separation", 10)
+	for id in run.theorems:
+		var e: Dictionary = Game.run_entry("theorems", id)
+		var col := K.vbox(4)
+		col.custom_minimum_size = Vector2(190, 0)
+		var tok := Token.new()
+		tok.kind = "theorem"
+		tok.title = e.get("name", id)
+		tok.glyph = _initials(tok.title)
+		tok.art = "theorems/" + id
+		tok.custom_minimum_size = Vector2(110, 130)
+		tok.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		col.add_child(K.center(tok))
+		col.add_child(K.rich(K.effect_bbcode(e.get("effect", "")), 15, true, 190))
+		g.add_child(col)
+	v.add_child(K.center(g))
+
+
+## Run Info, Rigor tab: the chosen level and every lower one, since they add up.
+func _run_info_rigor(v: VBoxContainer) -> void:
+	var run = Game.run
+	var levels: Array = Game.catalog.get("rigor", [])
+	for k in mini(run.rigor, levels.size()):
+		var e: Dictionary = levels[k]
+		var r := K.hbox(10)
+		r.add_child(K.box(K.label("%d" % (k + 1), 22), K.PURPLE if k + 1 == run.rigor else K.PANEL_INNER, 2, 10))
+		r.add_child(K.label(e.get("name", ""), 22))
+		r.add_child(K.grow(K.para(e.get("effect", ""), 18, K.WHITE)))
+		v.add_child(K.box(r, K.PANEL_DARK, 4, 10))
 
 
 ## A row of small digit tiles (the digits a Rule Variant allows).
@@ -3809,7 +3927,11 @@ func _digit_strip(digits: Array, size: int) -> Control:
 ## Collection: every catalog item; ones not built yet show as locked "?" cards.
 ## Trials: fixed-rule runs. Ready ones start a run; the others say what they still need.
 func _open_trials() -> void:
-	var v := _overlay_box("Trials", 1100)
+	var tabs: Array = _setup_tabs()
+	_setup_tab = tabs.size() - 1
+	var v := _overlay_box("", 1100, tabs, _setup_tab, func(i):
+		_setup_tab = i
+		_open_run_setup())
 	v.add_child(K.para("Fixed-rule runs. Beat Ante 8 to complete one.", 18, K.GREY))
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -3846,16 +3968,56 @@ func _open_trials() -> void:
 	_overlay_back(v)
 
 
-func _open_collection() -> void:
-	var kinds := [["Relics", "modifiers"], ["Upgrades", "celestials"], ["Tools", "tools"], ["Theorems", "theorems"], ["Anomalies", "anomalies"], ["Packs", "packs"], ["Lemmas", "lemmas"], ["Bosses", "bosses"], ["Rule Variants", "bags"]]
-	var v := _overlay_box("", 1100, kinds.map(func(k): return k[0]), _coll_tab, func(i):
-		_coll_tab = i
-		_coll_page = 0
-		_coll_pick = -1
-		_open_collection())
-	var kind: String = kinds[_coll_tab][1]
+const COLL_KINDS := [["Relics", "modifiers"], ["Upgrades", "celestials"], ["Tools", "tools"], ["Theorems", "theorems"], ["Anomalies", "anomalies"], ["Packs", "packs"], ["Lemmas", "lemmas"], ["Bosses", "bosses"], ["Rule Variants", "bags"]]
+
+
+## The Collection opens on a menu, as the reference's: one button per kind with how many are
+## discovered; Relics first and larger, the consumables grouped.
+func _open_collection_menu() -> void:
+	_coll_tab = -1
+	_open_collection()
+
+
+func _coll_count(kind: String) -> String:
 	var all: Array = Game.catalog[kind]
-	var per := 12
+	var found := 0
+	for e in all:
+		if _built(kind, e["id"]) and _met(kind, e["id"]):
+			found += 1
+	return "%d/%d" % [found, all.size()]
+
+
+func _open_collection() -> void:
+	if _coll_tab < 0:
+		var mv := _overlay_box("", 640)
+		var make := func(i: int, col: Color, h: float) -> Button:
+			var b := K.button("%s   %s" % [COLL_KINDS[i][0], _coll_count(COLL_KINDS[i][1])], col, 24, Vector2(0, h))
+			b.pressed.connect(func():
+				_coll_tab = i
+				_coll_page = 0
+				_coll_pick = -1
+				_open_collection())
+			return b
+		mv.add_child(make.call(0, K.RED, 84))
+		var cons := K.vbox(6)
+		for i in [1, 2, 4]:
+			cons.add_child(make.call(i, [K.BLUE, Color("3aa38f"), ANOMALY_COLOUR][[1, 2, 4].find(i)], 54))
+		var ch := K.hbox(10)
+		ch.add_child(_vertical_label("Consumables", 18, K.GREY))
+		cons.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ch.add_child(cons)
+		mv.add_child(K.box(ch, Color(0, 0, 0, 0.3), 8, 10))
+		for i in [3, 5, 6, 8]:
+			mv.add_child(make.call(i, K.RED, 54))
+		mv.add_child(make.call(7, K.RED, 70))
+		var mb := K.button("Back", K.ORANGE, 26, Vector2(0, 58))
+		mb.pressed.connect(func(): _close_overlay(Game.run != null))
+		mv.add_child(mb)
+		return
+	var v := _overlay_box(COLL_KINDS[_coll_tab][0], 1100)
+	var kind: String = COLL_KINDS[_coll_tab][1]
+	var all: Array = Game.catalog[kind]
+	var per := 15 if kind == "modifiers" else 12   # Relics: 3 rows of 5, as the reference's Jokers
 	var pages := int(ceil(all.size() / float(per)))
 	_coll_page = clampi(_coll_page, 0, max(pages - 1, 0))
 	var built := 0
@@ -3867,7 +4029,7 @@ func _open_collection() -> void:
 				found += 1
 	v.add_child(K.center(K.label("%d of %d discovered · %d of %d in the game so far" % [found, built, built, all.size()], 20, K.GREY)))
 	var g := GridContainer.new()
-	g.columns = 6
+	g.columns = 5 if kind == "modifiers" else 6
 	g.add_theme_constant_override("h_separation", 18)
 	g.add_theme_constant_override("v_separation", 10)
 	for k in range(_coll_page * per, min(all.size(), (_coll_page + 1) * per)):
@@ -3945,8 +4107,7 @@ func _open_collection() -> void:
 	nav.add_child(nx)
 	v.add_child(nav)
 	var back := K.button("Back", K.ORANGE, 26, Vector2(0, 58))
-	back.pressed.connect(func():
-		_close_overlay(Game.run != null))
+	back.pressed.connect(_open_collection_menu)   # back to the Collection menu
 	v.add_child(back)
 
 

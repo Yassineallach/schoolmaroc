@@ -40,6 +40,7 @@ var catalog: Dictionary
 var rng
 var scoring
 var seed_text := ""
+var seeded := false   # the player chose the seed
 var bag_id := "draft"
 var bag                         # Effect
 var phase := "blind_select"
@@ -2110,7 +2111,7 @@ func _err(msg: String) -> Dictionary:
 
 func to_dict() -> Dictionary:
 	var d := {
-		"version": 2, "seed": seed_text, "bag_id": bag_id, "phase": phase, "ante": ante, "blind": blind,
+		"version": 2, "seed": seed_text, "seeded": seeded, "bag_id": bag_id, "phase": phase, "ante": ante, "blind": blind,
 		"money": money, "params": params, "levels": levels, "allowed_digits": allowed_digits,
 		"modifiers": modifiers.map(func(m): return {"id": m.id, "state": m.state}),
 		"consumables": consumables, "boss_used": boss_used, "boss_id": boss_id, "stats": stats, "won": won,
@@ -2135,6 +2136,7 @@ static func from_dict(cat: Dictionary, d: Dictionary):
 	r.catalog = cat
 	r.scoring = Scoring.new(cat)
 	r.seed_text = d["seed"]
+	r.seeded = bool(d.get("seeded", false))
 	r.rng = Rng.load_from(d["rng"])
 	r.bag_id = d["bag_id"]
 	r.bag = Registry.make("bags", r.entry("bags", r.bag_id))
