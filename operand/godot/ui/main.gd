@@ -28,7 +28,8 @@ const OP_TEXT := {"+": "+", "-": "−", "*": "×", "/": "÷"}
 const OPS := ["+", "-", "*", "/"]
 const SIDE_W := 330
 const TOKEN := Vector2(92, 104)   # Relic / Upgrade size in the top row
-const RELIC_CARD := Vector2(120, 190)   # a Relic card with its name band, in the shop and packs
+const RELIC_CARD := Vector2(120, 190)   # a card with its name band: every shop item and Pack choice
+const PACK_CARD := Vector2(152, 190)    # Packs are 1.27 cards wide, as in the reference
 # What x says (docs/02-design.md §13, Mascot). Original lines.
 const INTRO := [
 	"Hi! I'm x, the unknown. Let's solve a grid together.",
@@ -1665,7 +1666,7 @@ func _show_card_tip() -> void:
 				badge = {"constant": "Constant", "transient": "Transient (5 rounds)"}[it["sticker"]] + " · " + badge
 			if it.get("leased", false):
 				badge = "Leased −$3/round · " + badge
-			# Buying is the gold Buy button under the item (and Buy & Use beside an Upgrade).
+			# Buying is the gold Buy button that shows under the selected item (and Buy & Use beside it).
 		"lemma", "offer":
 			var l: Dictionary
 			if parts[0] == "lemma":
@@ -1717,21 +1718,13 @@ func _show_card_tip() -> void:
 	var vw := get_viewport_rect().size.x
 	tip.position = Vector2(clamp(r.get_center().x - tip.size.x / 2.0, SIDE_W + 20, vw - 20 - tip.size.x),
 		r.end.y + 10 if below else r.position.y - tip.size.y - 28)
-	if parts[0] == "shop":
-		# Top row: above the item, over the Relics row (the tip is only there while selected).
-		tip.position.y = maxf(10.0, r.position.y - tip.size.y - 10.0)
-	elif parts[0] in ["thm", "pack"]:
-		# Lower row: the Theorem's tip to the left of its box, a Pack's to the right of the Pack
-		# box, so neither covers the other items (and back inside the screen if needed).
-		var group: Control = card
-		for k in 4:   # token → centre → column → row → its box
-			if group.get_parent() is Control:
-				group = group.get_parent()
-		var gr := group.get_global_rect()
-		var x := gr.position.x - 12 - tip.size.x if parts[0] == "thm" else gr.end.x + 12
-		x = clampf(x, SIDE_W + 20, vw - 10 - tip.size.x)
+	if parts[0] in ["shop", "thm", "pack"]:
+		# As in the reference, a shop item's tip opens to its left, level with it.
 		var vh := get_viewport_rect().size.y
-		tip.position = Vector2(x, clampf(r.get_center().y - tip.size.y / 2.0, 10.0, vh - 10.0 - tip.size.y))
+		var x := r.position.x - 12.0 - tip.size.x
+		if x < SIDE_W + 20.0:
+			x = r.end.x + 12.0   # no room on the left: to its right instead
+		tip.position = Vector2(clampf(x, SIDE_W + 20.0, vw - 10.0 - tip.size.x), clampf(r.get_center().y - tip.size.y / 2.0, 10.0, vh - 10.0 - tip.size.y))
 	var rail: bool = parts[0] in ["mod", "cons", "lemma"]
 	var bw := 0.0
 	if rail and not buttons.is_empty():
@@ -2996,10 +2989,9 @@ func _pop_late(b: Control, entering: bool) -> void:
 func _shop_item(i: int, entering: bool) -> Control:
 	var run = Game.run
 	var it: Dictionary = run.shop["items"][i]
-	var size := Vector2(120, 136)
+	var size := RELIC_CARD
 	var c: Token
 	if it["kind"] == "modifier":
-		size = RELIC_CARD
 		c = _relic_token(it["id"], Game.run_entry("modifiers", it["id"]), size)
 		if it.get("finish", "") != "":
 			c.material = _finish_material(it["finish"], size, float(i * 7))
@@ -3015,9 +3007,10 @@ func _shop_item(i: int, entering: bool) -> Control:
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	c.tapped.connect(func(_c): _toggle_card("shop:%d" % i))
 	shop_nodes.append(c)
+	var shown: bool = c.selected   # as in the reference, Buy shows only on the selected item
 	var buy: Button = null
-	if not it["sold"]:
-		# Buy sits under the item at all times, greyed when it cannot work (money, slots).
+	if not it["sold"] and shown:
+		# Buy sits under the selected item, greyed when it cannot work (money, slots).
 		buy = K.button("Buy", K.GOLD, 22, Vector2(130, 50))
 		buy.one_press = true
 		buy.set_meta("sfx", "")
@@ -3030,15 +3023,19 @@ func _shop_item(i: int, entering: bool) -> Control:
 				Sound.play("buy")
 			_act(r))
 		_pop_late(buy, entering)
-	var bu: Button = null
-	if not it["sold"] and (it["kind"] == "celestial" or (it["kind"] in ["tool", "anomaly"] and not Tools.needs_targets(it["id"]))):
+	var bu: Control = null
+	var usable: bool = it["kind"] == "celestial" or (it["kind"] in ["tool", "anomaly"] and not Tools.needs_targets(it["id"]))
+	if not it["sold"] and usable and not shown:
+		bu = K.spacer(80, 0)   # keeps the row from shifting when Buy & Use appears
+	if not it["sold"] and shown and (it["kind"] == "celestial" or (it["kind"] in ["tool", "anomaly"] and not Tools.needs_targets(it["id"]))):
 		# Upgrades, and Tools that need no grid, can be bought and used at once: no slot needed.
-		bu = K.button("Buy\n& Use", K.RED, 18, Vector2(80, 84))
-		bu.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		bu.one_press = true
-		bu.set_meta("sfx", "")
-		bu.disabled = not run.can_afford(it["cost"])
-		bu.pressed.connect(func():
+		var bub := K.button("Buy\n& Use", K.RED, 18, Vector2(80, 84))
+		bu = bub
+		bub.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		bub.one_press = true
+		bub.set_meta("sfx", "")
+		bub.disabled = not run.can_afford(it["cost"])
+		bub.pressed.connect(func():
 			var r: Dictionary = run.buy_and_use(i)
 			if r.get("ok", false):
 				Sound.play("buy")
@@ -3054,14 +3051,25 @@ func _level_name(key: String) -> String:
 	return _hand_name(parts[0] + "s", parts[1])
 
 
+## Text that reads bottom to top, as the reference labels its voucher slot.
+func _vertical_label(text: String, size: int, col: Color) -> Control:
+	var lab := K.label(text, size, col)
+	var ts: Vector2 = lab.get_combined_minimum_size()
+	var holder := Control.new()
+	holder.custom_minimum_size = Vector2(ts.y, ts.x)
+	holder.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lab.rotation = -PI / 2.0
+	lab.position = Vector2(0, ts.x)
+	holder.add_child(lab)
+	return holder
+
+
 ## This Ante's Theorem: one per Ante, it stays until redeemed.
 func _shop_theorem(entering: bool) -> Control:
 	var run = Game.run
 	var box := K.hbox(10)
-	var lab := K.label("Ante %d\nTheorem" % run.ante, 18, K.GREY)
-	lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lab.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	box.add_child(lab)
+	box.add_child(_vertical_label("Ante %d Theorem" % run.ante, 22, K.GREY))
 	var t0: Dictionary = run.shop.get("theorem", {})
 	if t0.is_empty():
 		box.add_child(K.label("Every Theorem\nfound", 20, K.GREY))
@@ -3081,7 +3089,7 @@ func _shop_theorem_one(t: Dictionary, which: int, entering: bool) -> Control:
 	tok.title = e.get("name", t["id"])
 	tok.glyph = _initials(tok.title)
 	tok.art = "theorems/" + t["id"]
-	tok.custom_minimum_size = Vector2(104, 124)
+	tok.custom_minimum_size = RELIC_CARD
 	tok.float_motion = true
 	tok.dimmed = t["sold"]
 	tok.selected = sel_card == "thm:%d" % which
@@ -3094,7 +3102,7 @@ func _shop_theorem_one(t: Dictionary, which: int, entering: bool) -> Control:
 		theorem_nodes.append(null)
 	theorem_nodes[which] = tok
 	var btn: Button = null
-	if not t["sold"]:
+	if not t["sold"] and tok.selected:
 		btn = K.button("Redeem", K.GREEN, 20, Vector2(120, 50))
 		btn.one_press = true
 		btn.set_meta("sfx", "")
@@ -3129,7 +3137,7 @@ func _pack_token(id: String, size_word: String, size: Vector2) -> Token:
 func _shop_pack(i: int, entering: bool) -> Control:
 	var run = Game.run
 	var pk: Dictionary = run.shop["packs"][i]
-	var tok := _pack_token(pk["id"], pk["size"], Vector2(104, 124))
+	var tok := _pack_token(pk["id"], pk["size"], PACK_CARD)
 	tok.dimmed = pk["sold"]
 	tok.selected = sel_card == "pack:%d" % i
 	if pk["sold"]:
@@ -3137,7 +3145,7 @@ func _shop_pack(i: int, entering: bool) -> Control:
 	tok.tapped.connect(func(_c): _toggle_card("pack:%d" % i))
 	pack_nodes.append(tok)
 	var btn: Button = null
-	if not pk["sold"]:
+	if not pk["sold"] and tok.selected:
 		btn = K.button("Open", K.GREEN, 20, Vector2(120, 50))
 		btn.one_press = true
 		btn.set_meta("sfx", "")
@@ -3181,9 +3189,9 @@ func _open_pack_screen() -> void:
 		col.custom_minimum_size = Vector2(200, 0)
 		var tok: Token
 		if is_orb:
-			tok = _upgrade_token(id, Vector2(120, 136))
+			tok = _upgrade_token(id, RELIC_CARD)
 		elif toolkit:
-			tok = _item_token({"id": id, "kind": ckind}, Vector2(120, 136))
+			tok = _item_token({"id": id, "kind": ckind}, RELIC_CARD)
 		else:
 			tok = _relic_token(id, e, RELIC_CARD)
 		var taken: bool = po["taken"].has(j)
