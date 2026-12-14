@@ -2,7 +2,7 @@
 import sys, importlib
 import board as BD
 
-PW, PH = 1320, 880
+MOD = None
 
 
 def nearest(x, y):
@@ -12,6 +12,8 @@ def nearest(x, y):
 def overshoot(k):
     t, x, y, z = k[:4]
     code, (cx, cy) = nearest(x, y)
+    sc = getattr(MOD, 'SCALE', {}).get(code, 1.0)
+    PW, PH = 1320 * sc, 880 * sc
     ax = max(0.0, (1920 / z - PW) / 2)        # the painting stays whole across the frame
     ay = max(0.0, (PH - 1080 / z) / 2)        # and covers it top to bottom
     if 1080 / z > PH:
@@ -21,7 +23,7 @@ def overshoot(k):
 
 if __name__ == '__main__':
     for n in sys.argv[1:]:
-        m = importlib.import_module(f'act{n}')
+        m = MOD = importlib.import_module(f'act{n}')
         bad = [(round(k[0], 1),) + overshoot(k) for k in m.KEYS[2:]]
         bad = [b for b in bad if b[2] > 15 or b[3] > 15]
         print(f'act{n}', len(bad), [(b[0], b[1], int(b[2]), int(b[3])) for b in bad])
