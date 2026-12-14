@@ -201,6 +201,11 @@ Every painting matches the narration it sits under, none held for a long stretch
 | 90 | le dernier grand sursaut de l’indépendance aïnoue | **G66:** the last great uprising | — |
 
 ## Act 10 — La guerre de Shakushain (clips 91–98)
+
+**Camera from act 10 on (the user): « keep the camera keys similar to the Himiko ».** One spread per act
+composed by hand like Himiko's act 1: paintings in varied sizes (scale 0.9–1.25), neighbours about 1 500
+apart; the camera travels right and goes up or down only on a word that motivates it, a slow push or a
+pan on each sentence; no pull-back, no menu of camera options. Act 10 plan: `tools/plan_act10.py`.
 | Clip | Line | Drawing | ✎ |
 |---|---|---|---|
 | 91 (to « Shakushain ») | Onibishi… la tribu des Hae | **G67:** Onibishi before his village | Onibishi |
