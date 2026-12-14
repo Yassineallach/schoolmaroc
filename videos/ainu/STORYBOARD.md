@@ -224,37 +224,42 @@ pan on each sentence; no pull-back, no menu of camera options. Act 10 plan: `too
 ## Act 11 — Un festin pour une trahison (clips 99–108)
 | Clip | Line | Drawing | ✎ |
 |---|---|---|---|
-| 99 | un petit clan… la chance | **G79:** a small band of Matsumae samurai with matchlocks | — |
-| 100 | pluies torrentielles… crues… mousquets | **G80:** warriors crossing a swollen river in the rain, musket smoke on the far bank | — |
-| 101–102 | sept cents soldats… du nord de Honshu | **G81:** boats landing troops | 700 soldats |
-| 103 | flèches empoisonnées… armures… mousquets à mèche | **G82** 🔒: an arrow snapped against lacquered armour, a matchlock beside it | — |
-| 104 | fin 1669… s'est rendu | **G83:** Shakushain laying down his bow | fin 1669 |
-| 105 | présents… libations… saké | **G84:** the feast: lacquer sake cups, Shakushain drinking | — |
-| 106–107 | un masque… la traîtrise… massacrer | G84, the camera pushes to a hand on a sword behind a screen; **G85:** an overturned cup on an empty mat | traîtrise |
-| 108 | en 1672… réduits à la soumission | the camera holds on G85 | 1672 |
+| 99 | 80 samouraïs… la chance | **G79:** the small band of samurai | 80 samouraïs |
+| 100 (to « ce ») | vers le sud… pluies, crues | **G80:** the flood stops the march | — |
+| 100 (rest) | battre en retraite… mousquets | **G81:** the volley, the retreat | — |
+| 101 | infériorité… appelé à l'aide | **G82:** the lord sends messengers | — |
+| 102 | 700 soldats du nord de Honshu | **G83:** the troops land | 700 soldats |
+| 103 (to « flèches ») | résistance acharnée… supérieurs en nombre | **G84:** the charge | — |
+| 103 (rest) | flèches… armures… mousquets à mèche | **G85:** arrows against armour, muskets | — |
+| 104 | fin 1669… s'est rendu | **G86:** the surrender | fin 1669 |
+| 105 (to « au ») | présents… une fête | **G87:** gifts and the feast | — |
+| 105 (rest) | enivrés de saké | **G88:** drunk on sake | — |
+| 106–107 (to « ils ») | un masque… la traîtrise | **G89:** the host, the shadows behind the screen | traîtrise |
+| 107 (rest)–108 (to « les ») | massacrer… rallumé la guerre | **G90:** the overturned cup, smoke far off | — |
+| 108 (rest) | 1672… réduits à la soumission | **G91:** the elders submit | 1672 |
 
 ## Act 12 — Devenir japonais (clips 109–120)
 | Clip | Line | Drawing | ✎ |
 |---|---|---|---|
 | 109 | soixante avant-postes fortifiés | **M06:** Hokkaido, the pen sets the outposts around the coast | 60 avant-postes |
-| 110 | autonomie sur le papier… peu à peu échappé | **G86:** a kotan by the sea with a Japanese post behind it | — |
-| 111 | l'Empire russe… contrôle direct… assimilation forcée | **G87:** a Russian ship off the coast, a shogunate official on the shore | assimilation forcée |
-| 112 | serviteurs sous contrat… mariées de force | **G88:** Aïnou men hauling nets at a fishery under an overseer | — |
-| 113 | la population est tombée… | **G89** 🔒: an abandoned kotan (no number until clip 113 is settled) | — |
-| 114 | 1868… restauration de Meiji | **G90:** Meiji officials in Western uniforms | 1868 · Meiji |
-| 115–116 | migration massive… minorité sur leur propre terre | **G91:** settlers clearing forest for farms | une minorité |
-| 117 | apprendre le japonais… noms japonais | **G92:** Aïnou children in a classroom | — |
+| 110 | autonomie sur le papier… peu à peu échappé | **G92:** a kotan by the sea with a Japanese post behind it | — |
+| 111 | l'Empire russe… contrôle direct… assimilation forcée | **G93:** a Russian ship off the coast, a shogunate official on the shore | assimilation forcée |
+| 112 | serviteurs sous contrat… mariées de force | **G94:** Aïnou men hauling nets at a fishery under an overseer | — |
+| 113 | la population est tombée… | **G95** 🔒: an abandoned kotan (no number until clip 113 is settled) | — |
+| 114 | 1868… restauration de Meiji | **G96:** Meiji officials in Western uniforms | 1868 · Meiji |
+| 115–116 | migration massive… minorité sur leur propre terre | **G97:** settlers clearing forest for farms | une minorité |
+| 117 | apprendre le japonais… noms japonais | **G98:** Aïnou children in a classroom | — |
 | 118 | tatouage… iomante… interdits | G20 and G28 again, **the motif stops half-drawn** | interdits |
-| 119 | pêche au saumon… pirogues… illégales | **G93:** a dugout canoe left on a riverbank, a fishing ban post | illégal |
+| 119 | pêche au saumon… pirogues… illégales | **G99:** a dugout canoe left on a riverbank, a fishing ban post | illégal |
 | 120 | « aïnou »… perversité et arriération | the last painting held, a slow push (no pull-back) | — |
 
 ## Act 13 — Renaître de ses cendres (clips 121–127)
 | Clip | Line | Drawing | ✎ |
 |---|---|---|---|
-| 121 | Ils ont pourtant survécu. | **G94:** an Aïnou family today | — |
+| 121 | Ils ont pourtant survécu. | **G100:** an Aïnou family today | — |
 | 122 | moins de mille… Sakhaline et Kouriles… gouvernement russe | **M07:** Sakhalin and the Kurils | moins de 1 000 |
-| 123 | 25 000… cinq millions | **G95:** a small group in a large crowd (answers the hook) | 25 000 · 5 millions |
-| 124–125 | juin 2008… peuple autochtone distinct | **G96:** a ceremony today with inau and a dancing circle | juin 2008 · peuple autochtone |
-| 126–127 | faire renaître leur culture… l'avenir de la nation | **G97 (last drawing):** a young woman's hands embroidering a robe; **the pen finishes the motif**, held 1.5 s | — |
+| 123 | 25 000… cinq millions | **G101:** a small group in a large crowd (answers the hook) | 25 000 · 5 millions |
+| 124–125 | juin 2008… peuple autochtone distinct | **G102:** a ceremony today with inau and a dancing circle | juin 2008 · peuple autochtone |
+| 126–127 | faire renaître leur culture… l'avenir de la nation | **G103 (last drawing):** a young woman's hands embroidering a robe; **the pen finishes the motif**, held 1.5 s | — |
 
 ## Act 14 — AX Lab outro (your recording, ≈ 30 s), then the end screen

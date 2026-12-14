@@ -16,7 +16,7 @@ W, H = 2000, 760
 im = Image.new('RGB', (W, H * 2), 'white'); d = ImageDraw.Draw(im)
 for k, (title, boxes, path, notes) in enumerate([
         ('Himiko, act 1 (the model)', HIM, HIM_PATH, None),
-        ('Aïnous, act 10 (planned): G67–G78', PLAN, PLAN_PATH, p.PLAN)]):
+        (getattr(p, 'TITLE', 'planned act'), PLAN, PLAN_PATH, p.PLAN)]):
     xs = [b[1] for b in boxes]; ys = [b[2] for b in boxes]
     x0, x1, y0, y1 = min(xs) - 900, max(xs) + 900, min(ys) - 650, max(ys) + 650
     S = min((W - 60) / (x1 - x0), (H - 110) / (y1 - y0)); ox, oy = 30, k * H + 90

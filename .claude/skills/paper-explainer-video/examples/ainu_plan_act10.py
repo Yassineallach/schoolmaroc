@@ -1,3 +1,4 @@
+TITLE = 'Aïnous, act 10 (planned): G67–G78'
 PLAN = {
  'G67': (79600, 450, 1.0, 'Onibishi'),
  'G68': (81100, 300, 1.05, 'level: the two chiefs'),
