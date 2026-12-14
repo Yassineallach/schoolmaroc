@@ -165,71 +165,74 @@ G = drawing (ChatGPT, watercolour), M = map drawn in code, 🔒 = camera held.
 | 68 | en 1308… tributaires du Grand Khan | **G41:** Aïnou chiefs bringing furs to a Yuan officer | 1308 |
 
 ## Act 8 — Le commerce, puis les forts (clips 69–77)
+One painting per sentence, none held longer than about 9 s, each showing what its sentence says (the user).
 | Clip | Line | Drawing | ✎ |
 |---|---|---|---|
-| 69–70 | ne pouvaient plus migrer vers le nord… vers le sud | M05: the arrow turns south | — |
-| 71 | métal, armes, bols laqués, riz | **G42:** lacquer bowls, an iron pot, a sword and rice bales | — |
-| 72 | plumes de faucon, foie d'ours, poisson séché | **G43:** hawk feathers, dried salmon and a bear-gall pouch (set beside G42: a compared pair) | — |
-| 73 | comptoirs fortifiés… Ainu Mosir… colonisée | **G44:** a Japanese trading post behind a palisade | Ainu Mosir |
-| 74–75 | entre 1456 et 1536… au moins neuf fois | **G45:** Aïnou warriors at the palisade gate | 1456–1536 · 9 conflits |
-| 76 | sur un pied d'égalité | **G46** 🔒: an Aïnou chief and a samurai seated face to face, goods between them | sur un pied d'égalité |
-| 77 | Cela ne devait cependant pas durer. | the camera holds on G46 | — |
+| 69 | Sakhaline sous domination Yuan… ne pouvaient plus migrer vers le nord | **M10:** Hokkaido and Sakhalin, Sakhalin shaded; the ink trickle north stops at the strait | Yuan |
+| 70 | intérêts tournés… échanges avec le Yamato, au sud | **G42:** Aïnou boats loaded with furs heading south | — |
+| 71 | dépendants des objets en métal, armes, bols laqués, riz | **G43:** an Aïnou home with an iron pot, lacquer bowls, a rice bale and a sword | — |
+| 72 | les Andō s'enrichissaient… plumes de faucon, foie d'ours, poisson séché | **G44:** an Andō lord in his storehouse with those goods | — |
+| 73 | comptoirs fortifiés… Ainu Mosir colonisé | **G45:** a fortified trading post above the sea | Ainu Mosir |
+| 74 | voyaient d'un mauvais œil ces étrangers | **G46:** Aïnou men watching the fort from the forest | — |
+| 75 | entre 1456 et 1536… au moins neuf fois | **G47:** Aïnou warriors attacking the gate | 1456–1536 · au moins 9 conflits |
+| 76 (to « exploités ») | pas réussi à chasser… vaillante résistance | **G48:** Aïnou warriors holding a river against samurai | — |
+| 76–77 | sur un pied d'égalité… Cela ne devait pas durer. | **G49:** chief and samurai face to face | sur un pied d'égalité |
 
 ## Act 9 — Le monopole des Matsumae (clips 78–90)
 | Clip | Line | Drawing | ✎ |
 |---|---|---|---|
-| 78–79 | 150 ans de guerre civile… 1600… Tokugawa Ieyasu | **G47:** Tokugawa Ieyasu seated (after his period portraits) | Tokugawa Ieyasu · 1600 |
-| 80 | 1606… un château… le clan Matsumae | **G48:** Matsumae castle on its cape | 1606 · Matsumae |
-| 81–83 | monopole du commerce… choisir librement… privés | G48, the camera pushes to the gate | monopole |
-| 84–85 | forts… dépouillaient… tarifs exorbitants | **G49:** a Matsumae official weighing a heap of salmon; an Aïnou man given one small sack of rice | — |
-| 86–87 | environnement… pas pu capturer un seul ourson | **G50** 🔒: a chief beside an empty cub cage in a bare forest | — |
-| 88 | années 1630… de l'or… mineurs | **G51:** Japanese miners panning gold in a forest river | de l'or · 1630 |
-| 89–90 | dressé les chefferies… dernier grand sursaut | slow pan across G49–G51 | — |
+| 78–79 | 150 ans de guerre civile… 1600… Tokugawa Ieyasu | **G50:** Tokugawa Ieyasu seated (after his period portraits) | Tokugawa Ieyasu · 1600 |
+| 80 | 1606… un château… le clan Matsumae | **G51:** Matsumae castle on its cape | 1606 · Matsumae |
+| 81–83 | monopole du commerce… choisir librement… privés | G51, the camera pushes to the gate | monopole |
+| 84–85 | forts… dépouillaient… tarifs exorbitants | **G52:** a Matsumae official weighing a heap of salmon; an Aïnou man given one small sack of rice | — |
+| 86–87 | environnement… pas pu capturer un seul ourson | **G53** 🔒: a chief beside an empty cub cage in a bare forest | — |
+| 88 | années 1630… de l'or… mineurs | **G54:** Japanese miners panning gold in a forest river | de l'or · 1630 |
+| 89–90 | dressé les chefferies… dernier grand sursaut | slow pan across G52–G54 | — |
 
 ## Act 10 — La guerre de Shakushain (clips 91–98)
 | Clip | Line | Drawing | ✎ |
 |---|---|---|---|
-| 91 | Onibishi… Shakushain | **G52:** two chiefs facing each other across a river | Onibishi · Shakushain |
-| 92 | 1666… un ourson… une grue | **G53:** a hunter holding a red-crowned crane | 1666 |
-| 93 | raid… camp minier… incendié… Onibishi | **G54:** a mining camp burning at night (implied) | — |
-| 94–96 | moment décisif… déclaré la guerre au Yamato | **G55 (key drawing):** Shakushain, old, bow in hand; **motif on his robe** | — |
-| 97 | juin 1669… dix-neuf tribus… trois mille guerriers | **G56:** a gathering of warriors on a shore | juin 1669 · 19 tribus · 3 000 guerriers |
-| 98 | forts, camps miniers, navires marchands | **G57:** a Japanese merchant ship burning off the coast | — |
+| 91 | Onibishi… Shakushain | **G55:** two chiefs facing each other across a river | Onibishi · Shakushain |
+| 92 | 1666… un ourson… une grue | **G56:** a hunter holding a red-crowned crane | 1666 |
+| 93 | raid… camp minier… incendié… Onibishi | **G57:** a mining camp burning at night (implied) | — |
+| 94–96 | moment décisif… déclaré la guerre au Yamato | **G58 (key drawing):** Shakushain, old, bow in hand; **motif on his robe** | — |
+| 97 | juin 1669… dix-neuf tribus… trois mille guerriers | **G59:** a gathering of warriors on a shore | juin 1669 · 19 tribus · 3 000 guerriers |
+| 98 | forts, camps miniers, navires marchands | **G60:** a Japanese merchant ship burning off the coast | — |
 
 ## Act 11 — Un festin pour une trahison (clips 99–108)
 | Clip | Line | Drawing | ✎ |
 |---|---|---|---|
-| 99 | un petit clan… la chance | **G58:** a small band of Matsumae samurai with matchlocks | — |
-| 100 | pluies torrentielles… crues… mousquets | **G59:** warriors crossing a swollen river in the rain, musket smoke on the far bank | — |
-| 101–102 | sept cents soldats… du nord de Honshu | **G60:** boats landing troops | 700 soldats |
-| 103 | flèches empoisonnées… armures… mousquets à mèche | **G61** 🔒: an arrow snapped against lacquered armour, a matchlock beside it | — |
-| 104 | fin 1669… s'est rendu | **G62:** Shakushain laying down his bow | fin 1669 |
-| 105 | présents… libations… saké | **G63:** the feast: lacquer sake cups, Shakushain drinking | — |
-| 106–107 | un masque… la traîtrise… massacrer | G63, the camera pushes to a hand on a sword behind a screen; **G64:** an overturned cup on an empty mat | traîtrise |
-| 108 | en 1672… réduits à la soumission | the camera holds on G64 | 1672 |
+| 99 | un petit clan… la chance | **G61:** a small band of Matsumae samurai with matchlocks | — |
+| 100 | pluies torrentielles… crues… mousquets | **G62:** warriors crossing a swollen river in the rain, musket smoke on the far bank | — |
+| 101–102 | sept cents soldats… du nord de Honshu | **G63:** boats landing troops | 700 soldats |
+| 103 | flèches empoisonnées… armures… mousquets à mèche | **G64** 🔒: an arrow snapped against lacquered armour, a matchlock beside it | — |
+| 104 | fin 1669… s'est rendu | **G65:** Shakushain laying down his bow | fin 1669 |
+| 105 | présents… libations… saké | **G66:** the feast: lacquer sake cups, Shakushain drinking | — |
+| 106–107 | un masque… la traîtrise… massacrer | G66, the camera pushes to a hand on a sword behind a screen; **G67:** an overturned cup on an empty mat | traîtrise |
+| 108 | en 1672… réduits à la soumission | the camera holds on G67 | 1672 |
 
 ## Act 12 — Devenir japonais (clips 109–120)
 | Clip | Line | Drawing | ✎ |
 |---|---|---|---|
 | 109 | soixante avant-postes fortifiés | **M06:** Hokkaido, the pen sets the outposts around the coast | 60 avant-postes |
-| 110 | autonomie sur le papier… peu à peu échappé | **G65:** a kotan by the sea with a Japanese post behind it | — |
-| 111 | l'Empire russe… contrôle direct… assimilation forcée | **G66:** a Russian ship off the coast, a shogunate official on the shore | assimilation forcée |
-| 112 | serviteurs sous contrat… mariées de force | **G67:** Aïnou men hauling nets at a fishery under an overseer | — |
-| 113 | la population est tombée… | **G68** 🔒: an abandoned kotan (no number until clip 113 is settled) | — |
-| 114 | 1868… restauration de Meiji | **G69:** Meiji officials in Western uniforms | 1868 · Meiji |
-| 115–116 | migration massive… minorité sur leur propre terre | **G70:** settlers clearing forest for farms | une minorité |
-| 117 | apprendre le japonais… noms japonais | **G71:** Aïnou children in a classroom | — |
+| 110 | autonomie sur le papier… peu à peu échappé | **G68:** a kotan by the sea with a Japanese post behind it | — |
+| 111 | l'Empire russe… contrôle direct… assimilation forcée | **G69:** a Russian ship off the coast, a shogunate official on the shore | assimilation forcée |
+| 112 | serviteurs sous contrat… mariées de force | **G70:** Aïnou men hauling nets at a fishery under an overseer | — |
+| 113 | la population est tombée… | **G71** 🔒: an abandoned kotan (no number until clip 113 is settled) | — |
+| 114 | 1868… restauration de Meiji | **G72:** Meiji officials in Western uniforms | 1868 · Meiji |
+| 115–116 | migration massive… minorité sur leur propre terre | **G73:** settlers clearing forest for farms | une minorité |
+| 117 | apprendre le japonais… noms japonais | **G74:** Aïnou children in a classroom | — |
 | 118 | tatouage… iomante… interdits | G20 and G28 again, **the motif stops half-drawn** | interdits |
-| 119 | pêche au saumon… pirogues… illégales | **G72:** a dugout canoe left on a riverbank, a fishing ban post | illégal |
+| 119 | pêche au saumon… pirogues… illégales | **G75:** a dugout canoe left on a riverbank, a fishing ban post | illégal |
 | 120 | « aïnou »… perversité et arriération | the last painting held, a slow push (no pull-back) | — |
 
 ## Act 13 — Renaître de ses cendres (clips 121–127)
 | Clip | Line | Drawing | ✎ |
 |---|---|---|---|
-| 121 | Ils ont pourtant survécu. | **G73:** an Aïnou family today | — |
+| 121 | Ils ont pourtant survécu. | **G76:** an Aïnou family today | — |
 | 122 | moins de mille… Sakhaline et Kouriles… gouvernement russe | **M07:** Sakhalin and the Kurils | moins de 1 000 |
-| 123 | 25 000… cinq millions | **G74:** a small group in a large crowd (answers the hook) | 25 000 · 5 millions |
-| 124–125 | juin 2008… peuple autochtone distinct | **G75:** a ceremony today with inau and a dancing circle | juin 2008 · peuple autochtone |
-| 126–127 | faire renaître leur culture… l'avenir de la nation | **G76 (last drawing):** a young woman's hands embroidering a robe; **the pen finishes the motif**, held 1.5 s | — |
+| 123 | 25 000… cinq millions | **G77:** a small group in a large crowd (answers the hook) | 25 000 · 5 millions |
+| 124–125 | juin 2008… peuple autochtone distinct | **G78:** a ceremony today with inau and a dancing circle | juin 2008 · peuple autochtone |
+| 126–127 | faire renaître leur culture… l'avenir de la nation | **G79 (last drawing):** a young woman's hands embroidering a robe; **the pen finishes the motif**, held 1.5 s | — |
 
 ## Act 14 — AX Lab outro (your recording, ≈ 30 s), then the end screen
