@@ -1183,7 +1183,24 @@ func _blind_box() -> Control:
 		var t := K.label(msg, 30)
 		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		var p := K.box(t, K.PANEL, 8, 10)
+		var pv := K.vbox(8)
+		pv.alignment = BoxContainer.ALIGNMENT_CENTER
+		pv.add_child(t)
+		if run.phase == "blind_select" and run.blind <= 2 and int(run.params.get("boss_rerolls", 0)) != 0:
+			# Counterproof / Reformulation: under the prompt, as the reference places Reroll Boss.
+			var rb := K.button("Reroll Boss  $%d" % Run.BOSS_REROLL_COST, K.RED, 20, Vector2(0, 48))
+			var why: String = run.can_reroll_boss()
+			rb.disabled = why != ""
+			rb.tooltip_text = why
+			rb.set_meta("sfx", "")
+			rb.pressed.connect(func():
+				var r: Dictionary = run.reroll_boss()
+				if r.get("ok", false):
+					Sound.play("boss", 1.1, 0.7)
+					toast("New Boss: %s" % Game.run_entry("bosses", run.boss_id).get("name", ""))
+				_act(r))
+			pv.add_child(rb)
+		var p := K.box(pv, K.PANEL, 8, 10)
 		p.custom_minimum_size = Vector2(0, 150)
 		return p
 	var col := _blind_color(run.blind)
@@ -1830,27 +1847,20 @@ func _blind_select(main: VBoxContainer, entering: bool) -> void:
 			var e := K.para(effect, 18)
 			e.custom_minimum_size = Vector2(0, 46)
 			inner.add_child(e)
-		if b == 2 and b >= run.blind and int(run.params.get("boss_rerolls", 0)) != 0:
-			# Counterproof / Reformulation: a different Boss for $10, before it is played.
-			var rb := K.button("Reroll Boss $%d" % Run.BOSS_REROLL_COST, K.PURPLE, 20, Vector2(0, 48))
-			var why: String = run.can_reroll_boss()
-			rb.disabled = why != ""
-			rb.tooltip_text = why
-			rb.set_meta("sfx", "")
-			rb.pressed.connect(func():
-				var r: Dictionary = run.reroll_boss()
-				if r.get("ok", false):
-					Sound.play("boss", 1.1, 0.7)
-					toast("New Boss: %s" % Game.run_entry("bosses", run.boss_id).get("name", ""))
-				_act(r))
-			inner.add_child(rb)
 		var req := K.vbox(0)
 		req.add_child(K.center(K.label("Score at least", 18)))
 		req.add_child(K.center(K.label(K.num(run.requirement_for(run.ante, b)), 40, K.RED)))
-		req.add_child(K.center(K.rich("Reward: [color=#%s]%s[/color]" % [K.GOLD.to_html(false), "$".repeat(run.reward_for(b))], 22, true, -1)))
+		req.add_child(K.center(K.rich("Reward: [color=#%s]%s+[/color]" % [K.GOLD.to_html(false), "$".repeat(run.reward_for(b))], 22, true, -1)))
 		inner.add_child(K.box(req, Color(0, 0, 0, 0.35), 6, 10))
 		if offers:
 			inner.add_child(_skip_offer(b, current, card_w))
+		elif b == 2 and run.blind <= 2:
+			# Under the Boss, as in the reference: beating it raises the Ante.
+			var up := K.vbox(0)
+			up.add_child(K.center(K.label("Up the Ante", 22, K.ORANGE)))
+			up.add_child(K.center(K.label("Raise all Challenges", 15, K.WHITE)))
+			up.add_child(K.center(K.label("Refresh Challenges", 15, K.WHITE)))
+			inner.add_child(K.box(up, Color(0, 0, 0, 0.12), 6, 8))
 		v.add_child(K.box(inner, col.darkened(0.55), 8, 10))
 		if not current:
 			p.modulate = Color(0.75, 0.75, 0.75, 0.85)
@@ -1905,36 +1915,33 @@ func _lemma_effect(l: Dictionary) -> String:
 	return eff
 
 
-## On the Minor and Major Challenge: the Lemma for skipping it, and the Skip button.
-func _skip_offer(b: int, current: bool, card_w := 300.0) -> Control:
+## On the Minor and Major Challenge, as in the reference: "or", the Lemma for skipping it
+## (tap it for what it does), and a grey Skip button.
+func _skip_offer(b: int, current: bool, _card_w := 300.0) -> Control:
 	var run = Game.run
-	# The text takes what the card leaves after the token, the Skip button and the paddings.
-	var text_w: float = maxf(110.0, card_w - 54.0 - 8.0 - (84.0 if current else 0.0) - 70.0)
 	var l: Dictionary = run.blind_lemmas[b]
-	var row := K.hbox(8)
-	var tok := _lemma_token(l, Vector2(54, 54))
+	var v := K.vbox(2)
+	v.add_child(K.center(K.label("or", 20, K.WHITE)))
+	var row := K.hbox(12)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	var tok := _lemma_token(l, Vector2(60, 60))
 	tok.selected = sel_card == "offer:%d" % b
 	tok.tapped.connect(func(_c): _toggle_card("offer:%d" % b))
 	offer_nodes[b] = tok
 	row.add_child(tok)
-	var tv := K.vbox(0)
-	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tv.add_child(_fitting(K.label(Game.run_entry("lemmas", l["id"]).get("name", ""), 17), text_w))
-	var eff := K.para(_lemma_effect(l), 14)
-	eff.custom_minimum_size = Vector2(text_w, 0)
-	tv.add_child(eff)
-	row.add_child(tv)
-	if current:
-		var sk := K.button("Skip", K.PANEL_INNER.lerp(K.ORANGE, 0.35), 20, Vector2(76, 54))
-		sk.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		sk.one_press = true
-		sk.set_meta("sfx", "")
-		sk.pressed.connect(func():
-			Sound.play("button", 0.9, 0.8)
-			Sound.play("slide", 1.0, 0.7)
-			_act(run.skip_blind()))
-		row.add_child(sk)
-	return K.box(row, Color(0, 0, 0, 0.3), 6, 8)
+	var sk := K.button("Skip", K.PANEL_INNER, 20, Vector2(140, 48))
+	sk.add_theme_color_override("font_color", K.GREY)
+	sk.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	sk.one_press = true
+	sk.disabled = not current
+	sk.set_meta("sfx", "")
+	sk.pressed.connect(func():
+		Sound.play("button", 0.9, 0.8)
+		Sound.play("slide", 1.0, 0.7)
+		_act(run.skip_blind()))
+	row.add_child(sk)
+	v.add_child(row)
+	return K.box(v, Color(0, 0, 0, 0.3), 6, 8)
 
 
 ## What Lemmas just did: one toast, a sound for money, a dull one for "Nope".
