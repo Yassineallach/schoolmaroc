@@ -1,17 +1,18 @@
 TITLE = 'Aïnous, act 11 (planned): G79–G91'
-# code: (x, y, scale, why the camera goes there)
+# Himiko's pattern: every move a diagonal between two rows (1000 and 2000), about 1 950 to the right,
+# then a slow push on the painting. code: (x, y, scale, note)
 PLAN = {
- 'G79': (95000, 500, 0.95, 'few: 80 samurai'),
- 'G80': (96600, 650, 1.05, 'the flood stops the march'),
- 'G81': (98200, 800, 1.0, 'the volley, retreat'),
- 'G82': (98100, 1950, 0.95, 'down: « infériorité »'),
- 'G83': (99700, 2050, 1.1, '700 soldiers land'),
- 'G84': (101300, 1900, 1.1, 'the fierce fight'),
- 'G85': (102900, 2000, 1.0, 'arrows vs armour'),
- 'G86': (104450, 2150, 1.0, 'lowest: surrender'),
- 'G87': (104350, 850, 1.1, 'up: « une fête »'),
- 'G88': (105950, 800, 1.0, 'drunk on sake'),
- 'G89': (107550, 850, 1.05, '« un masque »'),
- 'G90': (107450, 2000, 1.0, 'down: « massacrer »'),
- 'G91': (109050, 2100, 1.1, '1672: submission'),
+ 'G79': (95400, 2000, 1.0, '80 samouraïs'),
+ 'G80': (97350, 1000, 1.05, 'the flood'),
+ 'G81': (99300, 2000, 1.0, 'the volley'),
+ 'G82': (101250, 1000, 1.0, 'call for help'),
+ 'G83': (103200, 2000, 1.1, '700 soldats'),
+ 'G84': (105150, 1000, 1.1, 'the charge'),
+ 'G85': (107100, 2000, 1.05, 'arrows vs armour'),
+ 'G86': (109100, 1000, 1.2, 'the surrender'),
+ 'G87': (111100, 2000, 1.05, 'gifts, feast'),
+ 'G88': (113050, 1000, 1.0, 'sake'),
+ 'G89': (115050, 2000, 1.15, 'traîtrise'),
+ 'G90': (117000, 1000, 1.0, 'the cup'),
+ 'G91': (119000, 2000, 1.2, '1672'),
 }

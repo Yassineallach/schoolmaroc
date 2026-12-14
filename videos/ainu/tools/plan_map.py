@@ -3,11 +3,11 @@ the camera's path through the landing points. Usage: plan_map.py out.png"""
 import sys
 from PIL import Image, ImageDraw, ImageFont
 F = lambda s: ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', s)
-HIM = [('G01', 0, 0, 1.35), ('M01', 1950, -300, 1.0), ('G02', 1350, 1150, 1.0), ('G03', 3250, 1050, .95),
-       ('G04', 4600, -20, 1.3), ('G05', 4720, 930, .7), ('G06', 6250, 180, 1.2), ('G07', 7750, 420, 1.1),
-       ('G08', 7450, 1700, 1.0), ('G09', 9250, 1600, 1.0)]
-HIM_PATH = [(0, -30), (1950, -260), (1250, 1120), (3250, 1000), (4720, -40), (4720, 560), (6330, 160),
-            (7450, 640), (7450, 1840), (9250, 1760)]
+# Himiko act 5 (the pattern of its acts 2-6): every move a diagonal between two rows, a slow push on each
+HIM = [('M02', 50400, 1700, 1.05), ('G32', 52500, 2750, 1.05), ('G33', 54300, 1700, 1.05), ('G34', 56200, 2700, 1.0),
+       ('G35', 58400, 1700, 1.3), ('G36', 60700, 2750, 1.05), ('G37', 62450, 1650, 1.0), ('G38', 64200, 2650, 1.05),
+       ('G39', 66200, 1650, 1.05), ('G40', 68200, 2600, 1.15), ('G41', 70400, 1600, 1.15), ('G42', 72600, 2600, 1.15)]
+HIM_PATH = [(x, y) for c, x, y, s in HIM]
 import importlib.util
 spec = importlib.util.spec_from_file_location('p', sys.argv[2]); p = importlib.util.module_from_spec(spec); spec.loader.exec_module(p)
 PLAN = [(c, x, y, s) for c, (x, y, s, _) in p.PLAN.items()]
@@ -15,7 +15,7 @@ PLAN_PATH = [(x, y) for c, (x, y, s, _) in p.PLAN.items()]
 W, H = 2000, 760
 im = Image.new('RGB', (W, H * 2), 'white'); d = ImageDraw.Draw(im)
 for k, (title, boxes, path, notes) in enumerate([
-        ('Himiko, act 1 (the model)', HIM, HIM_PATH, None),
+        ('Himiko, act 5 (the model)', HIM, HIM_PATH, None),
         (getattr(p, 'TITLE', 'planned act'), PLAN, PLAN_PATH, p.PLAN)]):
     xs = [b[1] for b in boxes]; ys = [b[2] for b in boxes]
     x0, x1, y0, y1 = min(xs) - 900, max(xs) + 900, min(ys) - 650, max(ys) + 650
