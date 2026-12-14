@@ -11,14 +11,18 @@ import importlib.util
 spec = importlib.util.spec_from_file_location('p', sys.argv[2]); p = importlib.util.module_from_spec(spec); spec.loader.exec_module(p)
 PLAN = [(c, x, y, s) for c, (x, y, s, _) in p.PLAN.items()]
 PLAN_PATH = [(x, y) for c, (x, y, s, _) in p.PLAN.items()]
-W, H = 2000, 760
+H = 760
+_ext = [(max(b[1] for b in bx) - min(b[1] for b in bx) + 1800, max(b[2] for b in bx) - min(b[2] for b in bx) + 1300)
+        for bx in (HIM, PLAN)]
+S = min((H - 110) / e[1] for e in _ext)          # one board scale for both: sizes compare 1:1
+W = int(max(e[0] for e in _ext) * S) + 60
 im = Image.new('RGB', (W, H * 2), 'white'); d = ImageDraw.Draw(im)
 for k, (title, boxes, path, notes) in enumerate([
         ('Himiko, act 1 (the model)', HIM, HIM_PATH, None),
         (getattr(p, 'TITLE', 'planned act'), PLAN, PLAN_PATH, p.PLAN)]):
     xs = [b[1] for b in boxes]; ys = [b[2] for b in boxes]
     x0, x1, y0, y1 = min(xs) - 900, max(xs) + 900, min(ys) - 650, max(ys) + 650
-    S = min((W - 60) / (x1 - x0), (H - 110) / (y1 - y0)); ox, oy = 30, k * H + 90
+    ox, oy = 30, k * H + 90
     P = lambda x, y: (ox + (x - x0) * S, oy + (y - y0) * S)
     d.text((30, k * H + 25), title, fill='#1d3f8a', font=F(38))
     for c, x, y, s in boxes:
