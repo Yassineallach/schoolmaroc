@@ -400,38 +400,134 @@ Isolated on a plain white background.
 
 ## Act 9 — Le monopole des Matsumae (clips 78–90)
 
-**G50 — Tokugawa Ieyasu**
+Every painting matches the narration it sits under, none held for a long stretch (the user): the long sentences are split. The monopoly was granted in 1604, not 1644 as narrated: no date is written for it.
+
+**G50 — A century and a half of civil war**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
-Draw: Tokugawa Ieyasu, after his period portraits: an older heavy-set man seated formally on a raised mat, in a wide-shouldered formal robe and a tall stiff court hat, a fan in his hand, calm and stern. Seen from the front.
+Draw: Japan, 16th century, the age of civil war: two samurai armies clashing on a hillside, banners on poles without writing, a castle burning on the ridge behind, smoke rising. Wide view, no blood.
 Isolated on a plain white background.
 ```
 
-**G51 — Matsumae castle**
+**G51 — 1600: the last rivals submit**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
-Draw: Southern tip of Hokkaido, early 17th century: a Japanese castle on a cape above the sea: stone walls, a white three-storey keep with curved tiled roofs, a wooden gate, a small town and boats in the harbour below.
+Draw: Japan, 1600: Tokugawa Ieyasu, an older heavy-set general in full armour, seated on a camp stool under a curtained war camp on a misty battlefield, rival samurai lords kneeling before him and laying down their swords, his banners behind him.
 Isolated on a plain white background.
 ```
 
-**G52 — The unfair scale**
+**G52 — The shogun**
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: Tokugawa Ieyasu as shogun, after his period portraits: an older heavy-set man seated formally on a raised mat, in a wide-shouldered formal robe and a tall stiff court hat, a fan in his hand, calm and stern; a painted folding screen behind him. Seen from the front.
+Isolated on a plain white background.
+```
+
+**G53 — A castle at the tip of Hokkaido**
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: Southern tip of Hokkaido, 1606: workers building a Japanese fortified residence on a cape above the sea: a stone base, wooden walls, a tiled-roof gatehouse, scaffolding, boats bringing timber to the shore below.
+Isolated on a plain white background.
+```
+
+**G54 — Guarding the northern frontier**
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: Early 17th century: the Matsumae lord in armour standing on the wooden wall of his castle with two samurai, looking north across a grey strait toward a wild forested coast.
+Isolated on a plain white background.
+```
+
+**G55 — The monopoly**
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: Early 17th century, a castle hall: a shogunate envoy kneeling and handing a rolled scroll with a large seal to the Matsumae lord, who receives it with both hands; retainers kneeling in rows on both sides.
+Isolated on a plain white background.
+```
+
+**G56 — Choosing whom to trade with**
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: A beach in Hokkaido, 16th century: several Japanese trading ships from different lords moored side by side, each with its own plain banner; an Aïnou chief on the sand pointing to the ship he chooses, his men carrying bundles of furs toward it. Aïnou men have very long full beards and long hair parted in the middle, no topknot; robes are knee-length bark cloth wrapped left over right with a sash.
+Isolated on a plain white background.
+Isolated on a plain white background.
+```
+
+**G57 — Only one buyer**
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: The same kind of beach, 17th century: a single Matsumae ship moored, a Matsumae official seated under an awning with guards, the other ships turned away out at sea; Aïnou men waiting in a line with their furs, heads lowered. Aïnou men have very long full beards and long hair parted in the middle, no topknot; robes are knee-length bark cloth wrapped left over right with a sash.
+Isolated on a plain white background.
+Isolated on a plain white background.
+```
+
+**G58 — The coastal posts**
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: East coast of Hokkaido, 17th century: a Matsumae trading post with a palisade by the shore; samurai taking bundles of furs and salmon from Aïnou men, one samurai pushing an Aïnou man back, a guard pointing a spear. Aïnou men have very long full beards and long hair parted in the middle, no topknot; robes are knee-length bark cloth wrapped left over right with a sash.
+Isolated on a plain white background.
+Isolated on a plain white background.
+```
+
+**G59 — The unfair scale**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
 Draw: A Matsumae trading post: a Japanese official seated at a large balance scale, a huge pile of salmon and furs heaped on one side; in front of him an Aïnou man receiving a single small sack of rice. Two guards watching. Aïnou men have very long full beards and long hair parted in the middle, no topknot; robes are knee-length bark cloth wrapped left over right with a sash.
 Isolated on a plain white background.
-```
-
-**G53 — The empty cage**
-```
-Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
-Draw: A thin, bare forest of tree stumps in Hokkaido: an old Aïnou chief standing beside an empty log cage for a bear cub, its door open, his hands empty. Melancholy, a lot of white space. Aïnou men have very long full beards and long hair parted in the middle, no topknot; robes are knee-length bark cloth wrapped left over right with a sash.
 Isolated on a plain white background.
 ```
 
-**G54 — The gold miners**
+**G60 — Hunting to sell**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
-Draw: Deep in the Hokkaido forest, 1630s: Japanese miners in short coats and straw hats panning for gold in a river and digging the bank, wooden sluices, a camp of huts behind them.
+Draw: Hokkaido, 17th century: Aïnou men stacking huge piles of salmon and deer hides on a riverbank for Japanese merchants waiting by their boat, more than they could ever eat. Aïnou men have very long full beards and long hair parted in the middle, no topknot; robes are knee-length bark cloth wrapped left over right with a sash.
+Isolated on a plain white background.
+Isolated on a plain white background.
+```
+
+**G61 — An emptied land**
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: Hokkaido, 17th century: a river with no fish, a hillside of tree stumps, a few empty drying racks and a half-abandoned Aïnou village of thatched houses; an Aïnou woman with a child looking at the empty river. Aïnou men have very long full beards and long hair parted in the middle, no topknot; robes are knee-length bark cloth wrapped left over right with a sash.
+Isolated on a plain white background.
+Isolated on a plain white background.
+```
+
+**G62 — The empty cage**
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: A thin, bare forest in Hokkaido: an old Aïnou chief standing beside an empty log cage for a bear cub, its door open, his hands empty. Melancholy, a lot of white space. Aïnou men have very long full beards and long hair parted in the middle, no topknot; robes are knee-length bark cloth wrapped left over right with a sash.
+Isolated on a plain white background.
+Isolated on a plain white background.
+```
+
+**G63 — Gold**
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: Deep in the Hokkaido forest, 1630s: Japanese miners in short coats and straw hats panning for gold in a river and digging the bank, wooden sluices, a small camp of huts behind them.
+Isolated on a plain white background.
+```
+
+**G64 — Further than any stranger**
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: Hokkaido, 1630s: a long line of Japanese miners carrying picks, pans and loads on their backs walking deep into a dense forest along a river; an Aïnou hunter half-hidden behind a tree watching them pass. Aïnou men have very long full beards and long hair parted in the middle, no topknot; robes are knee-length bark cloth wrapped left over right with a sash.
+Isolated on a plain white background.
+Isolated on a plain white background.
+```
+
+**G65 — Chief against chief**
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: Hokkaido, 17th century: two groups of Aïnou warriors facing each other across a small river, bows and swords in hand, their chiefs in front shouting; hunting grounds and a forest behind. Tense, no one hit. Aïnou men have very long full beards and long hair parted in the middle, no topknot; robes are knee-length bark cloth wrapped left over right with a sash.
+Isolated on a plain white background.
+Isolated on a plain white background.
+```
+
+**G66 — The last great uprising**
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: Hokkaido, 17th century, dusk: an Aïnou war chief standing on a rock raising a sword before a great crowd of Aïnou warriors with bows and spears, all turned toward him. Aïnou men have very long full beards and long hair parted in the middle, no topknot; robes are knee-length bark cloth wrapped left over right with a sash.
+Isolated on a plain white background.
 Isolated on a plain white background.
 ```
 
@@ -439,42 +535,42 @@ Isolated on a plain white background.
 
 ## Act 10 — La guerre de Shakushain (clips 91–98)
 
-**G55 — Onibishi and Shakushain**
+**G67 — Onibishi and Shakushain**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
 Draw: Two Aïnou chiefs standing face to face on either side of a narrow river, each with a group of warriors behind him: on the left Onibishi, on the right Shakushain, older, white-bearded. Tense, bows lowered. Aïnou men have very long full beards and long hair parted in the middle, no topknot; robes are knee-length bark cloth wrapped left over right with a sash.
 Isolated on a plain white background.
 ```
 
-**G56 — The crane**
+**G68 — The crane**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
 Draw: A Hokkaido marsh: an Aïnou hunter holding a large Japanese crane (tancho) he has just caught, its long neck and wings hanging; another hunter on the far bank pointing at him angrily. Aïnou men have very long full beards and long hair parted in the middle, no topknot; robes are knee-length bark cloth wrapped left over right with a sash.
 Isolated on a plain white background.
 ```
 
-**G57 — The mining camp burns**
+**G69 — The mining camp burns**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
 Draw: Night in the forest: a Japanese mining camp of wooden huts on fire, flames and smoke high, Aïnou warriors running away into the trees. No bodies.
 Isolated on a plain white background.
 ```
 
-**G58 — Shakushain (key drawing, motif on his robe)**
+**G70 — Shakushain (key drawing, motif on his robe)**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
 Draw: Shakushain, the old Aïnou chief, standing on a rise facing the viewer, very long white beard, long hair, a sapanpe crown (a smooth rolled band of willow shavings with a small, roughly carved, realistic bear head, no thorns), a bow in his left hand, a sword at his sash, a calm determined look; his warriors small behind him. His robe plain: leave the hem, cuffs and front panels completely empty and white, no pattern. Aïnou men have very long full beards and long hair parted in the middle, no topknot; robes are knee-length bark cloth wrapped left over right with a sash.
 Isolated on a plain white background.
 ```
 
-**G59 — The nineteen tribes**
+**G71 — The nineteen tribes**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
 Draw: A wide shore in Hokkaido, June 1669: many Aïnou warriors gathered with bows and spears, dugout canoes pulled up on the beach, chiefs at the front raising their bows, more arriving over the hills. Aïnou men have very long full beards and long hair parted in the middle, no topknot; robes are knee-length bark cloth wrapped left over right with a sash.
 Isolated on a plain white background.
 ```
 
-**G60 — The burning ship**
+**G72 — The burning ship**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
 Draw: Off the coast of Hokkaido: a Japanese merchant ship with a single large square sail burning, smoke rising, Aïnou canoes rowing away toward the shore. No bodies.
@@ -485,49 +581,49 @@ Isolated on a plain white background.
 
 ## Act 11 — Un festin pour une trahison (clips 99–108)
 
-**G61 — The small band of samurai**
+**G73 — The small band of samurai**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
 Draw: Southern Hokkaido, 1669: a small group of Matsumae samurai in lacquered armour and kabuto helmets holding matchlock guns, their slow matches smoking, standing in a line on a road. Few men, determined.
 Isolated on a plain white background.
 ```
 
-**G62 — The flood**
+**G74 — The flood**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
 Draw: Torrential rain: Aïnou warriors wading across a swollen, flooding river, the water up to their chests, holding bows above their heads; on the far bank a line of musket smoke. Aïnou men have very long full beards and long hair parted in the middle, no topknot; robes are knee-length bark cloth wrapped left over right with a sash.
 Isolated on a plain white background.
 ```
 
-**G63 — The reinforcements land**
+**G75 — The reinforcements land**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
 Draw: A Hokkaido beach: several Japanese ships anchored, boats bringing armoured soldiers with matchlocks ashore, banners without writing, crates being unloaded.
 Isolated on a plain white background.
 ```
 
-**G64 — Arrow against armour**
+**G76 — Arrow against armour**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
 Draw: A close-up: a short Aïnou arrow snapped in two, lying against the lacquered iron plates of a samurai breastplate on the ground, a matchlock gun lying beside it. Still life, no person.
 Isolated on a plain white background.
 ```
 
-**G65 — The surrender**
+**G77 — The surrender**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
 Draw: Late 1669: Shakushain, old, white-bearded, kneeling and laying his bow on the ground before Matsumae samurai officers standing in armour; his warriors kneeling behind him. Grave. Aïnou men have very long full beards and long hair parted in the middle, no topknot; robes are knee-length bark cloth wrapped left over right with a sash.
 Isolated on a plain white background.
 ```
 
-**G66 — The peace feast**
+**G78 — The peace feast**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
 Draw: Inside a hall, a feast: Aïnou chiefs in ceremonial robes and sapanpe crowns (smooth rolled bands of willow shavings, no thorns) seated on mats with Matsumae samurai, lacquered trays and sake cups, Shakushain lifting a large cup to drink; at the right edge, behind a paper screen, the shadow of a samurai with his hand on his sword. Aïnou men have very long full beards and long hair parted in the middle, no topknot; robes are knee-length bark cloth wrapped left over right with a sash.
 Isolated on a plain white background.
 ```
 
-**G67 — The overturned cup**
+**G79 — The overturned cup**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
 Draw: The same hall after the feast, empty: a lacquered sake cup overturned on an empty mat, sake spilled, a sapanpe crown (a smooth rolled band, no thorns) fallen beside it, a paper screen torn. No people, no blood.
@@ -538,56 +634,56 @@ Isolated on a plain white background.
 
 ## Act 12 — Devenir japonais (clips 109–120)
 
-**G68 — Kotan and outpost**
+**G80 — Kotan and outpost**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
 Draw: A Hokkaido coast in the 18th century: a small Aïnou village of thatched houses by the sea in the foreground, and right behind it on a low hill a Japanese trading outpost with a palisade and tiled roofs, overlooking it.
 Isolated on a plain white background.
 ```
 
-**G69 — The Russian ship**
+**G81 — The Russian ship**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
 Draw: Early 19th century: a Russian sailing ship with three masts anchored off the Hokkaido coast; on the beach in the foreground, a Japanese shogunate official with two samurai watching it through a telescope.
 Isolated on a plain white background.
 ```
 
-**G70 — Forced labour at the fishery**
+**G82 — Forced labour at the fishery**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
 Draw: A herring fishery on a Hokkaido beach, early 19th century: Aïnou men hauling a heavy net out of the sea, Japanese overseers in short coats standing over them with sticks, piles of fish and wooden buildings behind. Hard, weary. Aïnou men have very long full beards and long hair parted in the middle, no topknot; robes are knee-length bark cloth wrapped left over right with a sash.
 Isolated on a plain white background.
 ```
 
-**G71 — The empty kotan**
+**G83 — The empty kotan**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
 Draw: An abandoned Aïnou village: thatched houses with collapsing roofs, an empty drying rack, a canoe half buried in grass, no people. Lonely, much white space.
 Isolated on a plain white background.
 ```
 
-**G72 — Meiji officials**
+**G84 — Meiji officials**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
 Draw: Japan, 1870s: three Meiji government officials in Western-style uniforms with peaked caps and long coats standing on a quay, one holding a rolled map, a steamship behind them.
 Isolated on a plain white background.
 ```
 
-**G73 — The settlers**
+**G85 — The settlers**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
 Draw: Hokkaido, late 19th century: Japanese settler families clearing the forest: men cutting trees and pulling stumps with a horse, a new wooden farmhouse with a tiled roof, women working a ploughed field.
 Isolated on a plain white background.
 ```
 
-**G74 — The classroom**
+**G86 — The classroom**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
 Draw: Late 19th century: a small country classroom: Aïnou children in Japanese school clothes seated at wooden desks writing with brushes, a Japanese teacher in a Western suit at the front pointing at a blank blackboard. The blackboard left empty.
 Isolated on a plain white background.
 ```
 
-**G75 — The forbidden canoe**
+**G87 — The forbidden canoe**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
 Draw: A riverbank in Hokkaido: a dugout canoe pulled up and left to rot, a salmon fishing spear lying beside it; a wooden post stuck in the ground with a blank board nailed on it (a notice, left empty, no writing).
@@ -598,28 +694,28 @@ Isolated on a plain white background.
 
 ## Act 13 — Renaître de ses cendres (clips 121–127)
 
-**G76 — An Aïnou family today**
+**G88 — An Aïnou family today**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
 Draw: Present-day Hokkaido: an Aïnou family of three generations standing together outside a modern house: a grandmother, parents in everyday modern clothes and two children; the grandmother wears a traditional robe. Warm, smiling.
 Isolated on a plain white background.
 ```
 
-**G77 — Few among many**
+**G89 — Few among many**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
 Draw: A wide crowd of present-day Japanese people in a city square seen from above, and in the middle a small group of a few Aïnou people in traditional robes and sapanpe crowns (smooth rolled bands of willow shavings, no thorns) standing together. Same viewpoint as a crowd scene, the small group drawn more firmly.
 Isolated on a plain white background.
 ```
 
-**G78 — The ceremony today**
+**G90 — The ceremony today**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
 Draw: Present-day Hokkaido, outdoors: an Aïnou ceremony: carved inau wands set up as an altar, elders in ceremonial robes and sapanpe crowns (smooth rolled bands of willow shavings, no thorns), a circle of women dancing and singing, visitors watching. Bright, open.
 Isolated on a plain white background.
 ```
 
-**G79 — The last drawing: the embroidery (motif)**
+**G91 — The last drawing: the embroidery (motif)**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
 Draw: A close-up of a young Aïnou woman's hands embroidering a robe laid across her knees, a needle and thread in her fingers; her face partly visible at the top, calm. The robe's back panel and hem in front of her left completely empty and white: the pattern will be added later.

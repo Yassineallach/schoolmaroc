@@ -179,60 +179,71 @@ Every painting matches the narration it sits under, and none is held for a long 
 | 76–77 | sur un pied d'égalité… Cela ne devait pas durer. | **G49:** chief and samurai face to face | sur un pied d'égalité |
 
 ## Act 9 — Le monopole des Matsumae (clips 78–90)
+Every painting matches the narration it sits under, none held for a long stretch (the user). The narrated « 1644 » for the monopoly is wrong (1604): not written on screen.
 | Clip | Line | Drawing | ✎ |
 |---|---|---|---|
-| 78–79 | 150 ans de guerre civile… 1600… Tokugawa Ieyasu | **G50:** Tokugawa Ieyasu seated (after his period portraits) | Tokugawa Ieyasu · 1600 |
-| 80 | 1606… un château… le clan Matsumae | **G51:** Matsumae castle on its cape | 1606 · Matsumae |
-| 81–83 | monopole du commerce… choisir librement… privés | G51, the camera pushes to the gate | monopole |
-| 84–85 | forts… dépouillaient… tarifs exorbitants | **G52:** a Matsumae official weighing a heap of salmon; an Aïnou man given one small sack of rice | — |
-| 86–87 | environnement… pas pu capturer un seul ourson | **G53** 🔒: a chief beside an empty cub cage in a bare forest | — |
-| 88 | années 1630… de l'or… mineurs | **G54:** Japanese miners panning gold in a forest river | de l'or · 1630 |
-| 89–90 | dressé les chefferies… dernier grand sursaut | slow pan across G52–G54 | — |
+| 78 | …près de cent cinquante ans de guerre civile | **G50:** a century and a half of civil war | — |
+| 79 (to « Empire ») | En 1600… Tokugawa Ieyasu… les derniers seigneurs rivaux | **G51:** 1600: the last rivals submit | 1600 |
+| 79 (« établissant… ») | un shogunat… un Japon unifié… 250 ans | **G52:** the shogun | Tokugawa Ieyasu |
+| 80 (to « Hokkaido ») | En 1606… un château à la pointe sud d’Hokkaido | **G53:** a castle at the tip of hokkaido | 1606 |
+| 80 (« …confié… ») | confié au clan Matsumae… défendre la frontière | **G54:** guarding the northern frontier | Matsumae |
+| 81–82 | le monopole du commerce avec Ezo… mauvaise nouvelle | **G55:** the monopoly | monopole |
+| 83 (to « traiter ») | choisir librement avec quels daimyōs | **G56:** choosing whom to trade with | — |
+| 83–84 (to « inique ») | privés… un monopole commercial inique | **G57:** only one buyer | — |
+| 84 (« Les Matsumae… ») | des forts sur la côte orientale… dépouillaient | **G58:** the coastal posts | — |
+| 85 | dépendants du riz et du fer… tarifs exorbitants | **G59:** the unfair scale | — |
+| 86 (to « Japonais ») | des quantités croissantes de poissons et d’animaux | **G60:** hunting to sell | — |
+| 86 (« mis à rude épreuve… ») | l’environnement… le mode de vie bouleversé | **G61:** an emptied land | — |
+| 87 | pas un seul ourson pour l’iomante | **G62:** the empty cage | — |
+| 88 (to « Hokkaido ») | dans les années 1630… de l’or | **G63:** gold | de l’or · années 1630 |
+| 88 (« attirant… ») | des mineurs japonais plus loin qu’aucun étranger | **G64:** further than any stranger | — |
+| 89 | la raréfaction… les chefferies les unes contre les autres | **G65:** chief against chief | — |
+| 90 | le dernier grand sursaut de l’indépendance aïnoue | **G66:** the last great uprising | — |
 
 ## Act 10 — La guerre de Shakushain (clips 91–98)
 | Clip | Line | Drawing | ✎ |
 |---|---|---|---|
-| 91 | Onibishi… Shakushain | **G55:** two chiefs facing each other across a river | Onibishi · Shakushain |
-| 92 | 1666… un ourson… une grue | **G56:** a hunter holding a red-crowned crane | 1666 |
-| 93 | raid… camp minier… incendié… Onibishi | **G57:** a mining camp burning at night (implied) | — |
-| 94–96 | moment décisif… déclaré la guerre au Yamato | **G58 (key drawing):** Shakushain, old, bow in hand; **motif on his robe** | — |
-| 97 | juin 1669… dix-neuf tribus… trois mille guerriers | **G59:** a gathering of warriors on a shore | juin 1669 · 19 tribus · 3 000 guerriers |
-| 98 | forts, camps miniers, navires marchands | **G60:** a Japanese merchant ship burning off the coast | — |
+| 91 | Onibishi… Shakushain | **G67:** two chiefs facing each other across a river | Onibishi · Shakushain |
+| 92 | 1666… un ourson… une grue | **G68:** a hunter holding a red-crowned crane | 1666 |
+| 93 | raid… camp minier… incendié… Onibishi | **G69:** a mining camp burning at night (implied) | — |
+| 94–96 | moment décisif… déclaré la guerre au Yamato | **G70 (key drawing):** Shakushain, old, bow in hand; **motif on his robe** | — |
+| 97 | juin 1669… dix-neuf tribus… trois mille guerriers | **G71:** a gathering of warriors on a shore | juin 1669 · 19 tribus · 3 000 guerriers |
+| 98 | forts, camps miniers, navires marchands | **G72:** a Japanese merchant ship burning off the coast | — |
 
 ## Act 11 — Un festin pour une trahison (clips 99–108)
 | Clip | Line | Drawing | ✎ |
 |---|---|---|---|
-| 99 | un petit clan… la chance | **G61:** a small band of Matsumae samurai with matchlocks | — |
-| 100 | pluies torrentielles… crues… mousquets | **G62:** warriors crossing a swollen river in the rain, musket smoke on the far bank | — |
-| 101–102 | sept cents soldats… du nord de Honshu | **G63:** boats landing troops | 700 soldats |
-| 103 | flèches empoisonnées… armures… mousquets à mèche | **G64** 🔒: an arrow snapped against lacquered armour, a matchlock beside it | — |
-| 104 | fin 1669… s'est rendu | **G65:** Shakushain laying down his bow | fin 1669 |
-| 105 | présents… libations… saké | **G66:** the feast: lacquer sake cups, Shakushain drinking | — |
-| 106–107 | un masque… la traîtrise… massacrer | G66, the camera pushes to a hand on a sword behind a screen; **G67:** an overturned cup on an empty mat | traîtrise |
-| 108 | en 1672… réduits à la soumission | the camera holds on G67 | 1672 |
+| 99 | un petit clan… la chance | **G73:** a small band of Matsumae samurai with matchlocks | — |
+| 100 | pluies torrentielles… crues… mousquets | **G74:** warriors crossing a swollen river in the rain, musket smoke on the far bank | — |
+| 101–102 | sept cents soldats… du nord de Honshu | **G75:** boats landing troops | 700 soldats |
+| 103 | flèches empoisonnées… armures… mousquets à mèche | **G76** 🔒: an arrow snapped against lacquered armour, a matchlock beside it | — |
+| 104 | fin 1669… s'est rendu | **G77:** Shakushain laying down his bow | fin 1669 |
+| 105 | présents… libations… saké | **G78:** the feast: lacquer sake cups, Shakushain drinking | — |
+| 106–107 | un masque… la traîtrise… massacrer | G78, the camera pushes to a hand on a sword behind a screen; **G79:** an overturned cup on an empty mat | traîtrise |
+| 108 | en 1672… réduits à la soumission | the camera holds on G79 | 1672 |
 
 ## Act 12 — Devenir japonais (clips 109–120)
 | Clip | Line | Drawing | ✎ |
 |---|---|---|---|
 | 109 | soixante avant-postes fortifiés | **M06:** Hokkaido, the pen sets the outposts around the coast | 60 avant-postes |
-| 110 | autonomie sur le papier… peu à peu échappé | **G68:** a kotan by the sea with a Japanese post behind it | — |
-| 111 | l'Empire russe… contrôle direct… assimilation forcée | **G69:** a Russian ship off the coast, a shogunate official on the shore | assimilation forcée |
-| 112 | serviteurs sous contrat… mariées de force | **G70:** Aïnou men hauling nets at a fishery under an overseer | — |
-| 113 | la population est tombée… | **G71** 🔒: an abandoned kotan (no number until clip 113 is settled) | — |
-| 114 | 1868… restauration de Meiji | **G72:** Meiji officials in Western uniforms | 1868 · Meiji |
-| 115–116 | migration massive… minorité sur leur propre terre | **G73:** settlers clearing forest for farms | une minorité |
-| 117 | apprendre le japonais… noms japonais | **G74:** Aïnou children in a classroom | — |
+| 110 | autonomie sur le papier… peu à peu échappé | **G80:** a kotan by the sea with a Japanese post behind it | — |
+| 111 | l'Empire russe… contrôle direct… assimilation forcée | **G81:** a Russian ship off the coast, a shogunate official on the shore | assimilation forcée |
+| 112 | serviteurs sous contrat… mariées de force | **G82:** Aïnou men hauling nets at a fishery under an overseer | — |
+| 113 | la population est tombée… | **G83** 🔒: an abandoned kotan (no number until clip 113 is settled) | — |
+| 114 | 1868… restauration de Meiji | **G84:** Meiji officials in Western uniforms | 1868 · Meiji |
+| 115–116 | migration massive… minorité sur leur propre terre | **G85:** settlers clearing forest for farms | une minorité |
+| 117 | apprendre le japonais… noms japonais | **G86:** Aïnou children in a classroom | — |
 | 118 | tatouage… iomante… interdits | G20 and G28 again, **the motif stops half-drawn** | interdits |
-| 119 | pêche au saumon… pirogues… illégales | **G75:** a dugout canoe left on a riverbank, a fishing ban post | illégal |
+| 119 | pêche au saumon… pirogues… illégales | **G87:** a dugout canoe left on a riverbank, a fishing ban post | illégal |
 | 120 | « aïnou »… perversité et arriération | the last painting held, a slow push (no pull-back) | — |
 
 ## Act 13 — Renaître de ses cendres (clips 121–127)
 | Clip | Line | Drawing | ✎ |
 |---|---|---|---|
-| 121 | Ils ont pourtant survécu. | **G76:** an Aïnou family today | — |
+| 121 | Ils ont pourtant survécu. | **G88:** an Aïnou family today | — |
 | 122 | moins de mille… Sakhaline et Kouriles… gouvernement russe | **M07:** Sakhalin and the Kurils | moins de 1 000 |
-| 123 | 25 000… cinq millions | **G77:** a small group in a large crowd (answers the hook) | 25 000 · 5 millions |
-| 124–125 | juin 2008… peuple autochtone distinct | **G78:** a ceremony today with inau and a dancing circle | juin 2008 · peuple autochtone |
-| 126–127 | faire renaître leur culture… l'avenir de la nation | **G79 (last drawing):** a young woman's hands embroidering a robe; **the pen finishes the motif**, held 1.5 s | — |
+| 123 | 25 000… cinq millions | **G89:** a small group in a large crowd (answers the hook) | 25 000 · 5 millions |
+| 124–125 | juin 2008… peuple autochtone distinct | **G90:** a ceremony today with inau and a dancing circle | juin 2008 · peuple autochtone |
+| 126–127 | faire renaître leur culture… l'avenir de la nation | **G91 (last drawing):** a young woman's hands embroidering a robe; **the pen finishes the motif**, held 1.5 s | — |
 
 ## Act 14 — AX Lab outro (your recording, ≈ 30 s), then the end screen
