@@ -820,7 +820,7 @@ Isolated on a plain white background.
 **G109 — Assimilated**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
-Draw: Hokkaido, 1930s: an Aïnou family dressed in plain Japanese clothes, the men with short hair and no beard, walking in a Japanese town street among Japanese passers-by, hard to tell apart; only the grandmother still has a tattoo around her lips.
+Draw: Hokkaido, 1930s: an Aïnou family walking in a Japanese town street among Japanese passers-by, dressed exactly like them: plain Japanese kimono and trousers with no pattern at all, no embroidery, no spirals, no borders; the father with short cropped hair and a clean-shaven face, the mother with her hair in a Japanese bun. They blend into the crowd and are hard to tell apart. Only the grandmother, also in a plain kimono, still has a tattoo around her lips.
 Isolated on a plain white background.
 ```
 
