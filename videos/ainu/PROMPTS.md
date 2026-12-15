@@ -895,30 +895,37 @@ Draw: A young Aïnou woman in an embroidered robe with a patterned headband stan
 Isolated on a plain white background.
 ```
 
-**O02 — Sharing with those who love to learn**
+**O02 — Share to others**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
-Draw: A cosy living room: a young woman showing a video on her tablet to her grandfather and two curious children gathered close around her on a sofa, all leaning in to look, smiling. The tablet screen seen from behind, no picture on it.
+Draw: A simple flat icon, drawn like the other paintings but clean and bold, centred, nothing else around it, no scenery, no people unless asked: a computer screen on a small stand with a big play triangle in the middle of the screen; from its right side three curved arrows fan out to three small simple people icons (round head, rounded shoulders), one above the other.
 Isolated on a plain white background.
 ```
 
-**O03 — Subscribe, comment, share**
+**O03 — The subscribe bell**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
-Draw: A close-up of two hands holding a smartphone, a thumb pressing a round button on the screen; floating around the phone, three simple symbols drawn in ink: a bell, a speech bubble and a curved share arrow. No letters on the screen.
+Draw: A simple flat icon, drawn like the other paintings but clean and bold, centred, nothing else around it, no scenery, no people unless asked: a wide rounded pill-shaped button with a ringing bell inside it, small curved lines on each side of the bell to show it ringing. The button filled with a deep blue wash, the bell left white.
 Isolated on a plain white background.
 ```
 
-**O04 — Making new videos**
+**O04 — The comment bubble**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
-Draw: A small creator’s desk by a window: blue watercolour paintings of an Aïnou village and a salmon river spread out to dry, brushes in a jar of water, a microphone on a stand and an open laptop. Warm, quiet, a work in progress.
+Draw: A simple flat icon, drawn like the other paintings but clean and bold, centred, nothing else around it, no scenery, no people unless asked: a large rounded speech bubble with a pointed tail at its lower left, three round dots in a row in the middle.
 Isolated on a plain white background.
 ```
 
-**O05 — Thank you for watching**
+**O05 — The share arrow**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
-Draw: An open-air evening screening seen from behind: a large audience of all ages seated on the grass, many heads and shoulders, facing a big white screen showing a blue watercolour painting of Aïnou elders by the sea. Friendly, grateful. The top of the picture left empty white sky.
+Draw: A simple flat icon, drawn like the other paintings but clean and bold, centred, nothing else around it, no scenery, no people unless asked: a thick curved arrow sweeping up from the lower left and pointing to the right, like a share symbol.
+Isolated on a plain white background.
+```
+
+**O06 — So many of you**
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: A simple flat icon, drawn like the other paintings but clean and bold, centred, nothing else around it, no scenery, no people unless asked: three neat rows of many small simple people icons (round head, rounded shoulders) side by side, like an audience; some washes darker, some lighter. The top third of the picture left empty white.
 Isolated on a plain white background.
 ```

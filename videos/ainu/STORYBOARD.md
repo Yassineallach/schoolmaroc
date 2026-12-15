@@ -276,7 +276,8 @@ pan on each sentence; no pull-back, no menu of camera options. Act 10 plan: `too
 | Clip | Line | Drawing | ✎ |
 |---|---|---|---|
 | 11 (to « partager ») | continuer à explorer ce monde fascinant… le meilleur moyen de nous aider | **O01:** an Aïnou woman looks over Hokkaido | — |
-| 11 (rest) | partager nos vidéos avec ceux qui… aiment apprendre | **O02:** sharing with those who love to learn | — |
-| 12 (to « et à continuer ») | chaque abonnement, commentaire et partage… faire grandir cette chaîne | **O03:** subscribe, comment, share | — |
-| 12 (rest) | créer de nouvelles vidéos… soutenir cette chaîne | **O04:** making new videos | — |
-| 13–14 (last) | reconnaissants de vous voir si nombreux… Merci d’avoir regardé | **O05:** thank you for watching | Merci d’avoir regardé |
+| 11 (« partager » to the end) | partager nos vidéos avec ceux qui… aiment apprendre | **O02:** share to others (icon) | — |
+| 12 (to « commentaire ») | Chaque abonnement | **O03:** the subscribe bell (icon) | — |
+| 12 (« commentaire ») | commentaire | **O04:** the comment bubble (icon) | — |
+| 12 (« partage ») | et partage | **O05:** the share arrow (icon) | — |
+| 13–14 (last) | reconnaissants de vous voir si nombreux… Merci d’avoir regardé | **O06:** so many of you (icon) | Merci d’avoir regardé |
