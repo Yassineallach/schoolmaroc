@@ -891,7 +891,7 @@ Isolated on a plain white background.
 **O01 — Explore this world**
 ```
 Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
-Draw: A young traveller with a backpack standing on a grassy hilltop in Hokkaido, seen from behind, looking out over a vast landscape: forests, a winding river, a volcano and the sea far away. Wonder, a lot of open white sky.
+Draw: A young Aïnou woman in an embroidered robe with a patterned headband standing on a grassy hilltop, seen from behind, looking out over Hokkaido: below her a small kotan of thatched houses with a salmon drying rack beside a winding river, carved inau wands at the edge of the village, forests, a volcano and the sea far away. Wonder, a lot of open white sky.
 Isolated on a plain white background.
 ```
 

@@ -275,7 +275,7 @@ pan on each sentence; no pull-back, no menu of camera options. Act 10 plan: `too
 ## Act 14 — AX Lab outro (your recording, clips 11–14), then the end screen
 | Clip | Line | Drawing | ✎ |
 |---|---|---|---|
-| 11 (to « partager ») | continuer à explorer ce monde fascinant… le meilleur moyen de nous aider | **O01:** explore this world | — |
+| 11 (to « partager ») | continuer à explorer ce monde fascinant… le meilleur moyen de nous aider | **O01:** an Aïnou woman looks over Hokkaido | — |
 | 11 (rest) | partager nos vidéos avec ceux qui… aiment apprendre | **O02:** sharing with those who love to learn | — |
 | 12 (to « et à continuer ») | chaque abonnement, commentaire et partage… faire grandir cette chaîne | **O03:** subscribe, comment, share | — |
 | 12 (rest) | créer de nouvelles vidéos… soutenir cette chaîne | **O04:** making new videos | — |
