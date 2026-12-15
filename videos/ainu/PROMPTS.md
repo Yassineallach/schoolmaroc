@@ -883,3 +883,42 @@ Use ONLY the drawing and painting style of the attached image, ignore its subjec
 Draw: Present-day Hokkaido: Aïnou children in embroidered robes and Japanese children in school uniforms dancing together in a circle, holding hands, on a grassy field by the sea, smiling. Bright, hopeful, lots of white sky.
 Isolated on a plain white background.
 ```
+
+---
+
+## Outro — AX Lab (your recording, clips 11–14 of every film)
+
+**O01 — Explore this world**
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: A young traveller with a backpack standing on a grassy hilltop in Hokkaido, seen from behind, looking out over a vast landscape: forests, a winding river, a volcano and the sea far away. Wonder, a lot of open white sky.
+Isolated on a plain white background.
+```
+
+**O02 — Sharing with those who love to learn**
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: A cosy living room: a young woman showing a video on her tablet to her grandfather and two curious children gathered close around her on a sofa, all leaning in to look, smiling. The tablet screen seen from behind, no picture on it.
+Isolated on a plain white background.
+```
+
+**O03 — Subscribe, comment, share**
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: A close-up of two hands holding a smartphone, a thumb pressing a round button on the screen; floating around the phone, three simple symbols drawn in ink: a bell, a speech bubble and a curved share arrow. No letters on the screen.
+Isolated on a plain white background.
+```
+
+**O04 — Making new videos**
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: A small creator’s desk by a window: blue watercolour paintings of an Aïnou village and a salmon river spread out to dry, brushes in a jar of water, a microphone on a stand and an open laptop. Warm, quiet, a work in progress.
+Isolated on a plain white background.
+```
+
+**O05 — Thank you for watching**
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: An open-air evening screening seen from behind: a large audience of all ages seated on the grass, many heads and shoulders, facing a big white screen showing a blue watercolour painting of Aïnou elders by the sea. Friendly, grateful. The top of the picture left empty white sky.
+Isolated on a plain white background.
+```

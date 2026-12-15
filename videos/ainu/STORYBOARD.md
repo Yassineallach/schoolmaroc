@@ -272,4 +272,11 @@ pan on each sentence; no pull-back, no menu of camera options. Act 10 plan: `too
 | 126 (rest) | faire renaître leur culture de ses cendres | **G116:** the embroidery | — |
 | 127 (last painting) | l’esprit multiculturel de l’avenir | **G117:** a shared future | — |
 
-## Act 14 — AX Lab outro (your recording, ≈ 30 s), then the end screen
+## Act 14 — AX Lab outro (your recording, clips 11–14), then the end screen
+| Clip | Line | Drawing | ✎ |
+|---|---|---|---|
+| 11 (to « partager ») | continuer à explorer ce monde fascinant… le meilleur moyen de nous aider | **O01:** explore this world | — |
+| 11 (rest) | partager nos vidéos avec ceux qui… aiment apprendre | **O02:** sharing with those who love to learn | — |
+| 12 (to « et à continuer ») | chaque abonnement, commentaire et partage… faire grandir cette chaîne | **O03:** subscribe, comment, share | — |
+| 12 (rest) | créer de nouvelles vidéos… soutenir cette chaîne | **O04:** making new videos | — |
+| 13–14 (last) | reconnaissants de vous voir si nombreux… Merci d’avoir regardé | **O05:** thank you for watching | Merci d’avoir regardé |
