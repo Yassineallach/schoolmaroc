@@ -10,8 +10,8 @@ Two moods only, the change at the film's turn:
   A  acts 1-8    the land and the people: D major pentatonic (D E G A B), open fifths, airy.
   B  acts 9-12   the Matsumae monopoly, the wars, the assimilation: D minor pentatonic (D F G A C),
                  lower and darker, a slow frame-drum heartbeat, a low bowed line, the zither rarer.
-  A  act 13      « Renaître de ses cendres »: the first mood returns and ends on an open D fifth held
-                 after the last word, leading into the channel sting (D major).
+  A  acts 13-14  « Renaître de ses cendres » and the channel outro: the first mood returns and ends on an
+                 open D fifth held after « Merci d’avoir regardé », leading into the end-screen sting (D major).
 Times are narration time (music.py starts the bed after the intro).
 """
 import sys
@@ -22,12 +22,13 @@ SR = 44100
 BPM = 64
 BEAT = 60 / BPM
 BAR = 4 * BEAT
-# acts 1-13 (clips + 1.2 s each): acts 1-2 as rendered, the rest from the narration until rendered
-ACTS = [54.77, 77.6, 75.26, 87.4, 67.86, 110.92, 95.34, 75.04, 118.32, 81.17, 88.77, 124.17, 49.28]
+# acts 1-14 as rendered (act 14 is the AX Lab outro: 31.7 s of voice, then the 10 s end screen)
+ACTS = [54.77, 77.6, 75.27, 87.4, 67.87, 110.93, 95.33, 75.03, 118.33, 81.17, 88.77, 124.17, 49.27, 41.7]
+OUTRO_SCREEN = 10.0
 START = np.concatenate([[0], np.cumsum(ACTS)])
 TURN = START[8]                   # act 9: the Matsumae monopoly
 BACK = START[12]                  # act 13: the revival
-END = START[13]
+END = START[14] - OUTRO_SCREEN    # the bed runs under the outro's voice; the D fifth is held into the end screen
 rng = np.random.default_rng(1869)
 
 
