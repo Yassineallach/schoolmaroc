@@ -241,25 +241,35 @@ pan on each sentence; no pull-back, no menu of camera options. Act 10 plan: `too
 ## Act 12 — Devenir japonais (clips 109–120)
 | Clip | Line | Drawing | ✎ |
 |---|---|---|---|
-| 109 | soixante avant-postes fortifiés | **M06:** Hokkaido, the pen sets the outposts around the coast | 60 avant-postes |
-| 110 | autonomie sur le papier… peu à peu échappé | **G92:** a kotan by the sea with a Japanese post behind it | — |
-| 111 | l'Empire russe… contrôle direct… assimilation forcée | **G93:** a Russian ship off the coast, a shogunate official on the shore | assimilation forcée |
-| 112 | serviteurs sous contrat… mariées de force | **G94:** Aïnou men hauling nets at a fishery under an overseer | — |
-| 113 | la population est tombée… | **G95** 🔒: an abandoned kotan (no number until clip 113 is settled) | — |
-| 114 | 1868… restauration de Meiji | **G96:** Meiji officials in Western uniforms | 1868 · Meiji |
-| 115–116 | migration massive… minorité sur leur propre terre | **G97:** settlers clearing forest for farms | une minorité |
-| 117 | apprendre le japonais… noms japonais | **G98:** Aïnou children in a classroom | — |
-| 118 | tatouage… iomante… interdits | G20 and G28 again, **the motif stops half-drawn** | interdits |
-| 119 | pêche au saumon… pirogues… illégales | **G99:** a dugout canoe left on a riverbank, a fishing ban post | illégal |
-| 120 | « aïnou »… perversité et arriération | the last painting held, a slow push (no pull-back) | — |
+| 109 (to « en ») | le clan Matsumae… hégémonie commerciale sur tout Ezo | **G92:** matsumae trade restored | — |
+| 109 (rest)–110 (to « mais ») | soixante avant-postes… autonomie sur le papier | **G93:** outposts along the coast | — |
+| 110 (« mais » to « au ») | dépendaient entièrement de l’Empire | **G94:** dependence | — |
+| 110 (rest) | deux siècles… leurs terres… leur ont échappé | **G95:** slipping away | — |
+| 111 (to « et ») | l’Empire russe… le shogunat a pris le contrôle | **G96:** the russian ship | — |
+| 111 (rest) | assimilation forcée… la nation japonaise | **G97:** forced assimilation | — |
+| 112 (to « tandis ») | serviteurs sous contrat… renoncer à leur langue | **G98:** forced labour at the fishery | — |
+| 112 (rest) | les femmes mariées de force | **G99:** forced marriage | — |
+| 113 | la population est tombée… | **G100:** the empty kotan | — (numbers wrong, kept off screen) |
+| 114 (to « au ») | 1868… la restauration de Meiji | **G101:** the meiji restoration | 1868 |
+| 114 (rest) | renversé le pouvoir des samouraïs… moderniser | **G102:** the end of the samurai | — |
+| 115 | identité nationale… assimilation intensifiée | **G103:** the decree | — |
+| 116 | migration massive… une minorité sur leur propre terre | **G104:** the settlers | une minorité |
+| 117 | apprendre le japonais… des noms japonais | **G105:** the classroom | — |
+| 118 | le tatouage… le iomante… interdites | **G106:** customs forbidden | — |
+| 119 (to « la construction ») | éradiqué… la pêche au saumon, l’abattage des arbres | **G107:** no more salmon | — |
+| 119 (rest) | maisons traditionnelles… pirogues… illégales | **G108:** the forbidden canoe | — |
+| 120 (to « le mot ») | presque entièrement assimilés | **G109:** assimilated | — |
+| 120 (rest) | « aïnou »… perversité et arriération | **G110:** the word as an insult | — |
 
 ## Act 13 — Renaître de ses cendres (clips 121–127)
 | Clip | Line | Drawing | ✎ |
 |---|---|---|---|
-| 121 | Ils ont pourtant survécu. | **G100:** an Aïnou family today | — |
-| 122 | moins de mille… Sakhaline et Kouriles… gouvernement russe | **M07:** Sakhalin and the Kurils | moins de 1 000 |
-| 123 | 25 000… cinq millions | **G101:** a small group in a large crowd (answers the hook) | 25 000 · 5 millions |
-| 124–125 | juin 2008… peuple autochtone distinct | **G102:** a ceremony today with inau and a dancing circle | juin 2008 · peuple autochtone |
-| 126–127 | faire renaître leur culture… l'avenir de la nation | **G103 (last drawing):** a young woman's hands embroidering a robe; **the pen finishes the motif**, held 1.5 s | — |
+| 121–122 (to « où ») | survécu… moins de mille… Sakhaline et Kouriles | **G111:** the survivors of sakhalin | — |
+| 122 (rest) | la reconnaissance du gouvernement russe | **G112:** asking russia | — |
+| 123 | 25 000… cinq millions de Japonais | **G113:** few among many | 25 000 · 5 millions |
+| 124–125 (to « et affirmé ») | de l’espoir… juin 2008… peuple autochtone | **G114:** june 2008 | juin 2008 |
+| 125 (rest)–126 (to « mais ») | leur mode de vie traditionnel… un long chemin | **G115:** the salmon ceremony today | — |
+| 126 (rest) | faire renaître leur culture de ses cendres | **G116:** the embroidery | — |
+| 127 (last painting) | l’esprit multiculturel de l’avenir | **G117:** a shared future | — |
 
 ## Act 14 — AX Lab outro (your recording, ≈ 30 s), then the end screen
