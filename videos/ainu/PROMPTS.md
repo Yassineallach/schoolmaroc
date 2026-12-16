@@ -929,3 +929,14 @@ Use ONLY the drawing and painting style of the attached image, ignore its subjec
 Draw: A simple flat icon, drawn like the other paintings but clean and bold, centred, nothing else around it, no scenery, no people unless asked: three neat rows of many small simple people icons (round head, rounded shoulders) side by side, like an audience; some washes darker, some lighter. The top third of the picture left empty white.
 Isolated on a plain white background.
 ```
+
+---
+
+## Thumbnail
+
+**T01 — YouTube thumbnail (attach the approved G01)**
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Widescreen format, 16:9.
+Draw: A YouTube thumbnail, bold and readable even when very small. A close-up portrait of one old Aïnou man, from the chest up, in the left half of the picture, turned three-quarters toward the viewer and looking straight into the camera with a calm, grave, piercing gaze. Very long full white beard, long hair parted in the middle, a sapanpe crown on his head (a thick, smooth, rolled band of wrapped willow shavings with a small, roughly carved, realistic wooden bear head at the front (not cute, no teddy-bear face); no thorns, no spikes, no twigs), a bark-cloth robe wrapped left over right. His face and beard drawn firmly with the deepest indigo and strong contrast, the most detailed part of the picture. Behind him on the right, small, pale and fading into the white paper, the faint silhouettes of a modern Japanese city crowd and tall buildings, as if he stands alone at the edge of a world that forgot him. The upper right third of the picture left as calm, nearly empty pale wash, for a title to be added later.
+Fill the whole frame, no border.
+```
