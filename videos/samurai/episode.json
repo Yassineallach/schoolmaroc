@@ -1,0 +1,29 @@
+{
+  "subject": "The samurai of feudal Japan: origins as servants and tax collectors, the Kamakura shogunate, the Sengoku Jidai, armour and swords, bushido, ronin, the Meiji abolition; the ninja (shinobi), their weapons, Iga and Koga, Hattori Hanzo, the Oniwaban; famous samurai (Yoshitsune, Kusunoki, Tomoe, Date Masamune, Honda Tadakatsu, Sanada Yukimura, Oda Nobunaga, Miyamoto Musashi); the 47 ronin; the sohei warrior monks; firearms and the tanegashima; Takeda Shingen against Uesugi Kenshin",
+  "lang": "fr",
+  "style": "board",
+  "drawings": "chatgpt",
+  "palette": "history_archive",
+  "title": "[TITLE]",
+  "brand": {
+    "watermark": {
+      "hide_env": []
+    },
+    "cta": {
+      "comment": {
+        "enabled": false
+      }
+    },
+    "outro": {
+      "comment_card": false
+    }
+  },
+  "look": "aquarelle",
+  "delivery": "google_drive",
+  "story_clips": [
+    1,
+    311
+  ],
+  "dropped_clips": [],
+  "music": "original: music_score.py"
+}
