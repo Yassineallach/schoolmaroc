@@ -40,11 +40,11 @@ Period: the act's clips 3–9 describe the origins (late Heian, 12th century): e
 ## Act 2 — Le premier chogoun (clips 10–18, about 62 s): 11 paintings
 | Code | On screen while | Painting | Words |
 |---|---|---|---|
-| G11 | clip 10 « En 1180… sont entrés en guerre » | the Genpei war: Minamoto (white banners) against Taira (dark banners), mounted archers | *1180* |
+| G11 | clip 10 « En 1180… sont entrés en guerre » | the two camps face each other across the Fuji River (1180), white banners against dark | *1180* |
 | G12 | clip 10 « …Yoritomo l'a emporté, en 1185 » | the sea battle of Dan-no-ura, the Taira losing | *1185* |
 | G13 | clip 11 « le titre de chogoun… jurer fidélité » | Yoritomo receives the edict, rows of lords bowing | *1192* · *chogoun* |
 | G14 | clip 12 « le chogounat de Kamakoura » | Kamakura from the hills: the shrine, the straight avenue to the sea | *Kamakoura* |
-| G15 | clip 13 « des fonctions militaires… » | the warrior of act 1, now in great armour, leads a column down the avenue | — |
+| G15 | clip 13 « des fonctions militaires… » | the warrior of act 1, now in great armour, rides back into his village at the head of his men | — |
 | G16 | clip 14 « à l'époque d'Édo… la vie d'un paysan » | an Edo samurai, mud on his robe, a peasant prostrate (threat only) | *Édo* |
 | G17 | clip 15 « épousaient des femmes de familles nobles » | the court noble of G09 presents his daughter, hidden behind a blind | — |
 | G18 | clips 15–16 « formés dès l'enfance… puissantes familles » | the warrior teaches his son the bow, his wife watching | — |
