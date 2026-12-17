@@ -28,7 +28,7 @@ painting then a slow push, no pull-back, never back to an earlier painting. Colo
 | G03 | clip 3 « …"celui qui sert"… servir un seigneur » | the warrior bowing before his lord, his sword laid down | *celui qui sert* |
 | G04 | clip 4, first half « collectaient les impôts auprès des paysans » | the warrior at the storehouse, peasants bringing rice bales, a scribe tallying | *impôts* |
 | G05 | clip 4, second half « porter des armes… arts martiaux » | the warrior at mounted archery, others with naginata and bows | — |
-| G06 | clip 5 « le droit d'exécuter… » (see note) | threat only: a peasant kneels by an empty basket, the warrior's hand on his sheathed sword | — |
+| G06 | clip 5 « user de la force contre les paysans » | threat only: a peasant kneels by an empty basket, the warrior's hand on his sheathed sword | — |
 | G07 | clip 6 « protéger les biens… rester loyaux » | the warrior guarding the manor gate at dusk, rice bales behind | *loyaux* |
 | G08 | clip 7 « crainte et haïe par certains » | the warrior walks a village street: some bow low, a young man glares | — |
 | G09 | clip 8 « la noblesse… classe inférieure » | a Kyoto court noble on the palace veranda, the warrior kneeling on the gravel below | — |
@@ -37,27 +37,7 @@ painting then a slow push, no pull-back, never back to an earlier painting. Colo
 Recurring cast of act 1 (described in full in each prompt): **the warrior** (one late-Heian samurai we follow through the act), **the lord**, **the lord's hall**, **the village** and its peasants.
 Period: the act's clips 3–9 describe the origins (late Heian, 12th century): eboshi caps, hitatare, tachi worn edge-down, bows; no Edo topknots or katana worn edge-up until the later acts.
 
-## Claims in the narration that sources contradict (kept off screen; tell me if you re-record any)
-| Clip | Narration | Sources say |
-|---|---|---|
-| 5 | samurai could execute commoners who refused to pay tax | *kiri-sute gomen* is an Edo-period right, for insolence, not tax refusal. Shown as a threat only, no words |
-| 9 | the daimyô « n'obéissaient qu'à l'empereur » | they answered to the shogunate (and « daimyô » is a later term). The word *daïmyô* is shown, not the claim |
-| 10 | « en 1185, de nombreux seigneurs sont entrés en guerre » | the Genpei war began in 1180; 1185 is its end (Dan-no-ura). « 1185 » not shown as the start |
-| 14 | looking a samurai in the eye could cost a peasant's life, under Kamakura | that is the Edo-period rule, not Kamakura |
-| 17 | karate grew from the samurai's arts | karate comes from Okinawa (Ryûkyû), not from samurai arts |
-| 19 | « quatre cents ans de paix relative » before the Sengoku | 1185–1467 is about 280 years, with the Mongol invasions and the 1336–1392 civil war |
-| 31 | armour of « bois laqué » | lacquered leather and iron plates, laced with silk; not wood |
-| 33 | the helmet was the heaviest part | the cuirass is usually the heaviest |
-| 37 | bushido was created during the Sengoku | the word and its codification are Edo-period (17th c.), made famous by Nitobe in 1900 |
-| 54 | samurai forced to hand in their swords | the 1876 edict banned wearing swords in public, not owning them |
-| 102 | kunoichi passing as geisha (Sengoku) | geisha appear in the 18th century |
-| 108 | Iga and Kôga waged a secret war | no evidence; they often worked together |
-| 110 | Hanzô born in Iga | born in Mikawa; his father came from Iga |
-| 137–139 | the emperor fled to Mount Hiei, then Kusunoki marched to Minatogawa | the order is reversed: Go-Daigo fled to Hiei after Minatogawa (1336) |
-| 152 | Date's embassy was Japan's first to Europe | the Tenshô embassy (1582–90) came first |
-| 162 | Yukimura commanded the defence of Ueda in 1600 | his father Sanada Masayuki did; Yukimura served under him |
-| 177 / 181 | Musashi's father served the Tokugawa; Musashi fought for the West | his father served the Shinmen; the two claims also contradict each other |
-| 243 | Tokugawa's military victory in 1603 | Sekigahara was 1600; 1603 is the shogunate |
-| 267 | Japan made more firearms than all of Europe | a popular claim without a reliable source |
-| 294 | in 1561 Kenshin « vaincu » Takeda | the fourth Kawanakajima was indecisive |
-| 297 | the *tessen* was a wooden fan | *tessen* means iron fan |
+## Claims the narration got wrong: fixed by re-recording (Dec 2026)
+Clips 5, 9, 10, 14, 17, 19, 24, 31, 33, 37, 54, 102, 108, 110, 137, 138, 139, 152, 162, 163, 177, 181, 243, 267, 294 and 297
+were re-recorded with the corrected text in `RERECORD.md` and gain-matched to the clips they replace (originals kept outside git).
+Nothing is dropped. Clip 135's range « 1324–1339 » and the legends the narration marks as such (« on raconte », « aurait ») stay as recorded.
