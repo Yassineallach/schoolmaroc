@@ -37,6 +37,22 @@ painting then a slow push, no pull-back, never back to an earlier painting. Colo
 Recurring cast of act 1 (described in full in each prompt): **the warrior** (one late-Heian samurai we follow through the act), **the lord**, **the lord's hall**, **the village** and its peasants.
 Period: the act's clips 3–9 describe the origins (late Heian, 12th century): eboshi caps, hitatare, tachi worn edge-down, bows; no Edo topknots or katana worn edge-up until the later acts.
 
+## Act 2 — Le premier chogoun (clips 10–18, about 62 s): 11 paintings
+| Code | On screen while | Painting | Words |
+|---|---|---|---|
+| G11 | clip 10 « En 1180… sont entrés en guerre » | the Genpei war: Minamoto (white banners) against Taira (dark banners), mounted archers | *1180* |
+| G12 | clip 10 « …Yoritomo l'a emporté, en 1185 » | the sea battle of Dan-no-ura, the Taira losing | *1185* |
+| G13 | clip 11 « le titre de chogoun… jurer fidélité » | Yoritomo receives the edict, rows of lords bowing | *1192* · *chogoun* |
+| G14 | clip 12 « le chogounat de Kamakoura » | Kamakura from the hills: the shrine, the straight avenue to the sea | *Kamakoura* |
+| G15 | clip 13 « des fonctions militaires… » | the warrior of act 1, now in great armour, leads a column down the avenue | — |
+| G16 | clip 14 « à l'époque d'Édo… la vie d'un paysan » | an Edo samurai, mud on his robe, a peasant prostrate (threat only) | *Édo* |
+| G17 | clip 15 « épousaient des femmes de familles nobles » | the court noble of G09 presents his daughter, hidden behind a blind | — |
+| G18 | clips 15–16 « formés dès l'enfance… puissantes familles » | the warrior teaches his son the bow, his wife watching | — |
+| G19 | clip 17 « armés ou à mains nues » | the warrior throws a man bare-handed, others spar with wooden swords | — |
+| G20 | clip 17 « le djoudo, l'aïkido » | a present-day dojo: a judo throw, aikido behind | *djoudo* |
+| G21 | clip 18 « versée en sacs de riz » | the Edo samurai receives his rice bales at a canal warehouse | *riz* |
+
+
 ## Claims the narration got wrong: fixed by re-recording (Dec 2026)
 Clips 5, 9, 10, 14, 17, 19, 24, 31, 33, 37, 54, 102, 108, 110, 137, 138, 139, 152, 162, 163, 177, 181, 243, 267, 294 and 297
 were re-recorded with the corrected text in `RERECORD.md` and gain-matched to the clips they replace (originals kept outside git).
