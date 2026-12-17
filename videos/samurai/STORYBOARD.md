@@ -21,18 +21,18 @@ painting then a slow push, no pull-back, never back to an earlier painting. Colo
 | Outro | your recording | | 30 (act14 of the Aïnous film, adapted) |
 
 ## Act 1 — Ceux qui servent (clips 1–9, about 68 s): 10 paintings, none longer than 9 s
-| Code | On screen while | Painting | Words (Great Vibes) |
+| Code | On screen while | Painting | Words (Great Vibes: places, dates and names only) |
 |---|---|---|---|
-| G01 | clip 1 « …la terre des légendaires guerriers samouraïs » | a samurai in late-16th-century armour on a pine ridge above rice terraces, a castle, Fuji far away | *samouraïs* |
+| G01 | clip 1 « …la terre des légendaires guerriers samouraïs » | a samurai in late-16th-century armour on a pine ridge above rice terraces, a castle, Fuji far away | — |
 | G02 | clip 2 « figure récurrente de la culture actuelle… » | today: a boy with a toy sword under a samurai film poster (no writing) | — |
-| G03 | clip 3 « …"celui qui sert"… servir un seigneur » | the warrior bowing before his lord, his sword laid down | *celui qui sert* |
-| G04 | clip 4, first half « collectaient les impôts auprès des paysans » | the warrior at the storehouse, peasants bringing rice bales, a scribe tallying | *impôts* |
+| G03 | clip 3 « …"celui qui sert"… servir un seigneur » | the warrior bowing before his lord, his sword laid down | — |
+| G04 | clip 4, first half « collectaient les impôts auprès des paysans » | the warrior at the storehouse, peasants bringing rice bales, a scribe tallying | — |
 | G05 | clip 4, second half « porter des armes… arts martiaux » | the warrior at mounted archery, others with naginata and bows | — |
 | G06 | clip 5 « user de la force contre les paysans » | threat only: a peasant kneels by an empty basket, the warrior's hand on his sheathed sword | — |
-| G07 | clip 6 « protéger les biens… rester loyaux » | the warrior guarding the manor gate at dusk, rice bales behind | *loyaux* |
+| G07 | clip 6 « protéger les biens… rester loyaux » | the warrior guarding the manor gate at dusk, rice bales behind | — |
 | G08 | clip 7 « crainte et haïe par certains » | the warrior walks a village street: some bow low, a young man glares | — |
 | G09 | clip 8 « la noblesse… classe inférieure » | a Kyoto court noble on the palace veranda, the warrior kneeling on the gravel below | — |
-| G10 | clip 9 « …appelés daïmyô » | the lord receives five new warriors, the warrior standing at his side | *daïmyô* |
+| G10 | clip 9 « …appelés daïmyô » | the lord receives five new warriors, the warrior standing at his side | — |
 
 Recurring cast of act 1 (described in full in each prompt): **the warrior** (one late-Heian samurai we follow through the act), **the lord**, **the lord's hall**, **the village** and its peasants.
 Period: the act's clips 3–9 describe the origins (late Heian, 12th century): eboshi caps, hitatare, tachi worn edge-down, bows; no Edo topknots or katana worn edge-up until the later acts.
@@ -42,15 +42,15 @@ Period: the act's clips 3–9 describe the origins (late Heian, 12th century): e
 |---|---|---|---|
 | G11 | clip 10 « En 1180… sont entrés en guerre » | the two camps face each other across the Fuji River (1180), white banners against dark | *1180* |
 | G12 | clip 10 « …Yoritomo l'a emporté, en 1185 » | the sea battle of Dan-no-ura, the Taira losing | *1185* |
-| G13 | clip 11 « le titre de chogoun… jurer fidélité » | Yoritomo receives the edict, rows of lords bowing | *1192* · *chogoun* |
+| G13 | clip 11 « le titre de chogoun… jurer fidélité » | Yoritomo receives the edict, rows of lords bowing | *1192* |
 | G14 | clip 12 « le chogounat de Kamakoura » | Kamakura from the hills: the shrine, the straight avenue to the sea | *Kamakoura* |
 | G15 | clip 13 « des fonctions militaires… » | the warrior of act 1, now in great armour, rides back into his village at the head of his men | — |
 | G16 | clip 14 « à l'époque d'Édo… la vie d'un paysan » | an Edo samurai, mud on his robe, a peasant prostrate (threat only) | *Édo* |
 | G17 | clip 15 « épousaient des femmes de familles nobles » | the court noble of G09 presents his daughter, hidden behind a blind | — |
 | G18 | clips 15–16 « formés dès l'enfance… puissantes familles » | the warrior teaches his son the bow, his wife watching | — |
 | G19 | clip 17 « armés ou à mains nues » | the warrior throws a man bare-handed, others spar with wooden swords | — |
-| G20 | clip 17 « le djoudo, l'aïkido » | a present-day dojo: a judo throw, aikido behind | *djoudo* |
-| G21 | clip 18 « versée en sacs de riz » | the Edo samurai receives his rice bales at a canal warehouse | *riz* |
+| G20 | clip 17 « le djoudo, l'aïkido » | a present-day dojo: a judo throw, aikido behind | — |
+| G21 | clip 18 « versée en sacs de riz » | the Edo samurai receives his rice bales at a canal warehouse | — |
 
 
 ## Claims the narration got wrong: fixed by re-recording (Dec 2026)

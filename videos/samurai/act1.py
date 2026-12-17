@@ -19,7 +19,7 @@ import style as st
 import board as BD
 import soak as SK
 from ta import chainer, fit
-from soak import nib as write
+from soak import nib as write             # only places, dates and names (the user: « use minimum text »)
 
 CLIPS = tuple(range(1, 10))
 cue = make_cue(CLIPS)
@@ -65,13 +65,8 @@ for i, (code, label, at, dx, dy, zm) in enumerate(SEGS):
     KEYS.append((nxt, x + dx // 2, y + dy // 2, ZF / s * zm, 'drift'))
 KEYS = fit(KEYS, scales=SCALE)
 BOARD = BD.Board(ENTRIES, end=END, cam=BD.Camera(KEYS))
-G, chain = chainer(ENTRIES)
+G, chain = chainer(ENTRIES)            # no words in act 1: nothing here is a place, a date or a name
 
-chain('G01', [(lambda at: write('samouraïs', 84, 0.72, 0.12, at, frac='box'), t(1, 'guerriers'))])
-chain('G03', [(lambda at: write('celui qui sert', 70, 0.74, 0.90, at, frac='box'), t(3, 'celui'))])
-chain('G04', [(lambda at: write('impôts', 80, 0.62, 0.07, at, frac='box'), t(4, 'impôts'))])
-chain('G07', [(lambda at: write('loyaux', 80, 0.14, 0.12, at, frac='box'), t(6, 'loyaux'))])
-chain('G10', [(lambda at: write('daïmyô', 72, 0.45, 0.20, at, frac='box'), t(9, 'daïmyô.'))])
 
 SHOTS = [(0.0, BOARD.scene)]
 
