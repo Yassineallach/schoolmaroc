@@ -34,3 +34,27 @@ C’est@0.00 ainsi@0.64 que@0.82 sont@0.98 nées@1.10 de@1.26 riches@1.36 et@1.6
 Ils@0.00 étaient@0.32 entraînés@0.52 à@0.94 combattre,@1.02 armés@1.80 ou@2.18 à@2.34 mains@2.42 nues.@2.52 Ces@3.26 anciens@3.44 arts@3.82 martiaux@3.98 ont@4.46 inspiré@4.56 le@5.04 djoudo,@5.12 l@5.92 'aïkido@6.02 et@6.46 bien@6.70 d@6.86 'autres@7.02 arts@7.12 martiaux@7.44 modernes.@7.78
 == 18
 Une@0.00 partie@0.30 de@0.54 la@0.72 solde@0.84 des@1.22 samouraïs@1.32 était@1.90 versée@2.04 en@2.46 sacs@2.60 de@3.04 riz,@3.12 car@3.70 c’était@3.94 alors@4.22 l’aliment@4.42 le@4.94 plus@5.10 important.@5.30
+== 19
+Au@0.00 quinzième@0.58 siècle,@0.90 le@1.34 pouvoir@1.38 du@1.60 chogounat@1.82 s@2.30 'est@2.40 affaibli,@2.48 et@3.38 le@3.58 Japon@3.70 est@4.00 entré@4.32 dans@4.64 une@4.72 nouvelle@4.90 période@5.16 troublée.@5.46
+== 20
+De@0.00 nombreux@0.30 seigneurs@0.56 féodaux@0.96 se@1.48 sont@1.62 de@1.80 nouveau@1.92 lancés@2.18 dans@2.52 la@2.60 guerre,@2.72 cherchant@3.44 à@3.86 prendre@4.02 le@4.32 contrôle@4.54 militaire@4.82 de@5.50 tout@5.66 le@6.04 Japon.@6.16
+== 21
+Cette@0.00 phase@0.50 du@0.70 conflit@0.82 est@1.22 connue@1.36 sous@1.66 le@1.80 nom@1.90 de@2.06 Sengoku@2.20 Jidai,@2.68 la@3.60 période@3.86 des@4.20 États@4.46 en@4.72 guerre,@4.90 ou@5.58 période@5.62 de@5.96 la@6.18 guerre@6.30 civile.@6.44 Ce@7.36 fut@7.44 la@7.58 guerre@7.70 civile@7.86 la@8.22 plus@8.32 agitée@8.48 de@9.00 l@9.10 'histoire@9.20 du@9.44 Japon.@9.60
+== 22
+C’est@0.44 à@0.74 cette@0.80 époque@0.90 que@1.36 les@1.50 samouraïs@1.62 ont@2.24 été@2.32 les@2.50 plus@2.66 en@2.80 vue.@2.96
+== 23
+De@0.00 nombreux@0.28 hommes@0.60 de@0.94 toutes@1.10 conditions@1.34 sociales@1.76 se@2.26 battaient@2.98 avec@3.40 acharnement@3.62 sur@4.44 les@4.62 champs@4.74 de@5.02 bataille,@5.02 dans@5.78 l’espoir@6.02 d’être@6.36 remarqués@6.58 et@7.32 d’obtenir@7.74 le@8.20 titre@8.32 de@8.62 samouraï.@8.72
+== 24
+Le@0.00 célèbre@0.28 Miyamoto@0.72 Moussachi@1.22 aurait@1.80 été@2.06 l@2.30 'un@2.44 d@2.54 'eux.@2.62 Il@3.16 aurait@3.28 pris@3.42 part@3.66 à@3.88 la@4.04 bataille@4.10 de@4.48 Sékigahara.@4.58
+== 25
+En@0.00 tant@0.28 que@0.40 guerrier@0.50 issu@0.82 de@1.10 la@1.16 noblesse,@1.26 les@2.10 samouraïs@2.22 combattaient@2.80 surtout@3.18 à@3.42 cheval.@3.68 Leurs@4.48 armes@4.70 principales@4.96 étaient@5.46 l@5.64 'arc@5.82 et@5.98 la@6.30 flèche.@6.40 Plus@7.04 tard,@7.12 ils@7.66 ont@7.80 utilisé@7.92 la@8.38 lance.@8.50
+== 26
+Le@0.00 sabre@0.24 n@0.70 'était@0.92 employé@1.02 que@1.52 lorsqu@1.64 'il@1.76 ne@1.98 restait@2.10 plus@2.46 d@2.66 'autres@2.80 options.@2.90
+== 27
+Seuls@0.00 les@0.80 samouraïs@0.94 et@1.56 les@1.62 nobles@1.72 avaient@2.06 le@2.38 droit@2.54 de@2.74 porter@2.88 deux@3.10 sabres@3.36 à@3.68 la@3.74 ceinture.@3.80
+== 28
+Le@0.00 long@0.24 sabre,@0.40 le@1.00 célèbre@1.06 katana,@1.46 avait@2.36 une@2.62 grande@2.78 valeur@2.98 financière@3.22 et@3.84 symbolique.@3.92 Il@4.78 était@5.00 considéré@5.16 comme@5.70 l’âme@5.90 du@6.18 samouraï.@6.30
+== 29
+Le@0.00 sabre@0.30 court,@0.60 le@1.24 wakizachi,@1.30 était@2.28 manié@2.42 lorsque@2.80 le@2.96 samouraï@3.24 entrait@3.82 dans@4.12 des@4.24 lieux@4.38 clos.@4.58 Il@5.28 était@5.42 idéal@5.58 dans@6.02 les@6.12 endroits@6.22 étroits@6.62 ou@7.06 exigus,@7.16 où@7.76 il@7.92 se@8.02 révélait@8.16 plus@8.50 avantageux@8.78 que@9.36 le@9.46 katana.@9.54
+== 30
+Portez@0.00 ces@0.42 deux@0.54 sabres@0.68 à@1.08 la@1.16 ceinture@1.20 était@1.72 un@1.94 grand@2.16 symbole@2.36 de@2.88 statut.@3.00
