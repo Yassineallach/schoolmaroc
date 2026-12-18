@@ -120,3 +120,5 @@ Period: the act's clips 3–9 describe the origins (late Heian, 12th century): e
 Clips 5, 9, 10, 14, 17, 19, 24, 31, 33, 37, 54, 102, 108, 110, 137, 138, 139, 152, 162, 163, 177, 181, 243, 267, 294 and 297
 were re-recorded with the corrected text in `RERECORD.md` and gain-matched to the clips they replace (originals kept outside git).
 Nothing is dropped. Clip 135's range « 1324–1339 » and the legends the narration marks as such (« on raconte », « aurait ») stay as recorded.
+Clips 23, 62 and 185 had their last word cut off in the recording (« samouraï », « pénétrer », « Gann-ryou-djima »);
+re-recorded in full (samurai_edit_2) and gain-matched to the clips they replace (Dec 2026).
