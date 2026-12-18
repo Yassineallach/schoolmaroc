@@ -185,3 +185,418 @@ Use ONLY the drawing and painting style of the attached image, ignore its subjec
 Draw: « Une partie de la solde des samouraïs était versée en sacs de riz, car c'était alors l'aliment le plus important ». A rice storehouse of a 17th-century Japanese town on a canal: long storehouses with thick white plaster walls and dark tiled roofs, a stone landing, a flat river boat loaded with straw rice bales (tawara: woven straw cylinders tied with rope). THE EDO SAMURAI (the same man every time): a Japanese man of about forty, a square clean-shaven face, heavy brows, a stern mouth; the crown of his head shaved, the side and back hair oiled into a small folded topknot laid forward on the shaved crown (chonmage); a dark haori jacket with three small round crests (no writing) over a kimono, pleated striped hakama, white split-toe socks, straw sandals; a katana and a shorter wakizashi thrust through his sash on the left, edges up. Composition: CENTRE, the focal point: the samurai stands beside a two-wheeled handcart while his young servant loads it with rice bales, the samurai's allowance; he watches with a satisfied nod. LEFT, under the eaves: a clerk kneels at a low desk with an abacus (soroban) and an open ledger (nothing readable), counting. RIGHT, BACKGROUND: labourers in short robes and headbands carry more bales from the boat into the storehouse.
 Isolated on a plain white background.
 ```
+
+---
+
+## Act 3 — Les États en guerre (clips 19–30)
+
+**G22 — Kyoto burns**
+*Idea:* Clip 19: the shogunate weakened and Japan entered a troubled time. That weakness has one picture: the Ōnin war (1467–1477) burned the shogun's own capital, Kyoto. Refugees in front, the burning city behind.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Au quinzième siècle, le pouvoir du chogounat s'est affaibli, et le Japon est entré dans une nouvelle période troublée ». Kyoto in 1467, seen from a wooded hillside at dusk. FOREGROUND, left: a family of townspeople fleeing up the hill path with bundles on their backs, an old man leaning on a staff, looking back over his shoulder. MIDDLE GROUND, the focal point: the city below on its grid of straight streets, rows of low wooden houses with shingled roofs; columns of smoke rise from several quarters and flames run along the roof of a large temple hall; a tall five-storey wooden pagoda still stands against the smoke. Tiny armed men with long curved-blade poles (naginata) run in the streets. BACKGROUND: low hills, the sky heavy with smoke. No castles with white towers (they do not exist yet).
+Isolated on a plain white background.
+```
+
+**G23 — The lords go back to war**
+*Idea:* Clip 20: many lords went to war again, each wanting all of Japan. One lord sends his army out; across the plain, a rival's castle and banners: the rivalry in one picture.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « De nombreux seigneurs féodaux se sont de nouveau lancés dans la guerre, cherchant à prendre le contrôle militaire de tout le Japon ». THE LORD (the same man every time): a heavy-set Japanese warlord of about fifty, a broad face, heavy-lidded eyes, a grey moustache and a short grey chin beard; late-16th-century armour (a cuirass of horizontal lacquered iron plates laced with silk cords, square shoulder guards) under a sleeveless dark surcoat (jinbaori) bearing a large pale crest of three leaves in a circle (no writing); an iron war fan in his hand. Composition: LEFT THIRD, the focal point: the lord on a dark horse on a grassy hilltop, pointing his war fan to the right, toward the plain; beside him a standard-bearer holds a tall narrow vertical banner (nobori) with the same three-leaf crest (no writing). MIDDLE GROUND: his army marching out along the road below in long columns: foot soldiers (ashigaru) in light armour — a simple plated cuirass, a flat conical iron hat (jingasa), bare shins, straw sandals — carrying very long spears, mounted samurai among them, banners on their backs. FAR RIGHT, BACKGROUND: across the plain, a wooden hill fort with an earth wall and a watchtower, under banners with a different crest (a single plain ring); between the two, smoke rising from a village.
+Isolated on a plain white background.
+```
+
+**G24 — Sengoku: the warring states**
+*Idea:* Clip 21, first sentence: « Sengoku jidai », the period of the warring states. The image is that war: two armies colliding on an open plain, the typical battle of the time, walls of long spears and a flag on every back.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Cette phase du conflit est connue sous le nom de Sèngokou Djidaï, la « période des États en guerre » ». A wide open plain between low hills. LEFT: the ranks of one army: foot soldiers (ashigaru) in light armour — a simple plated cuirass, a flat conical iron hat (jingasa), bare shins, straw sandals — carrying very long spears, spears lowered, each man with a small flag on his back. RIGHT: the enemy's ranks, the same, their back flags a darker blue. CENTRE, the focal point: where the two lines meet, the spears crossing and clattering, one mounted samurai in full armour rearing his horse above the press. BACKGROUND: dust; on each low hill a commander's camp enclosed by cloth curtains, with tall banners. No blood.
+Isolated on a plain white background.
+```
+
+**G25 — The most turbulent civil war**
+*Idea:* Clip 21, second sentence: the most turbulent civil war in Japan's history. It struck everyone, not only soldiers: a besieged castle burns while peasants watch from their ruined fields.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Ce fut la guerre civile la plus agitée de l'histoire du Japon ». Night. MIDDLE GROUND, the focal point: a 16th-century mountain castle (earth ramparts, wooden palisades, a wooden watchtower; no white stone keep) on fire, its tower in flames; attackers climb bamboo ladders up the earth slope while defenders push them back with spears from the palisade. FOREGROUND, right: in a trampled rice field, a peasant family watches: a woman holding a child, a man beside a broken handcart. Smoke and sparks drift across the sky.
+Isolated on a plain white background.
+```
+
+**G26 — The samurai at their height**
+*Idea:* Clip 22: this was the time the samurai were most prominent. One samurai, large and proud at the head of his men, seen from low so he towers.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « C'est à cette époque que les samouraïs ont été les plus en vue ». THE SAMURAI (the same man every time): a Japanese man of about thirty-five, a lean hard face, high cheekbones, a short black beard along the jaw and a thin moustache; late-16th-century armour: a cuirass of horizontal lacquered iron plates laced with silk cords, large square shoulder guards, a skirt of laced plates, armoured sleeves and shin guards, a helmet with a flaring neck guard and two tall flat horn-shaped crests (kuwagata); a small rectangular flag on a pole fixed to his back (sashimono) with one pale circle on it (no writing); a katana and a shorter wakizashi thrust through his sash, edges up. Composition: CENTRE, the focal point, low viewpoint: the samurai on a powerful horse walking toward the viewer, a long straight spear (yari) held upright, his face calm and proud. BEHIND HIM: his foot soldiers in conical iron hats with long spears and small back flags, banners above them. A simple field and open sky.
+Isolated on a plain white background.
+```
+
+**G27 — Fighting to be noticed**
+*Idea:* Clip 23: men of every condition fought hard hoping to be noticed and become samurai. A peasant foot soldier presents the enemy helmet he took; the lord notices him; a scribe writes the deed down.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « De nombreux hommes de toutes conditions sociales se battaient avec acharnement… dans l'espoir d'être remarqués et d'obtenir le titre de samouraï ». A field camp after the battle, enclosed by cloth curtains with the three-leaf crest (no writing). THE LORD (the same man every time): a heavy-set Japanese warlord of about fifty, a broad face, heavy-lidded eyes, a grey moustache and a short grey chin beard; late-16th-century armour (a cuirass of horizontal lacquered iron plates laced with silk cords, square shoulder guards) under a sleeveless dark surcoat (jinbaori) bearing a large pale crest of three leaves in a circle (no writing); an iron war fan in his hand. Composition: RIGHT: the lord seated on a folding camp stool, war fan on his knee, looking down with interest. CENTRE-LEFT, the focal point: a young foot soldier with a peasant's lean, sunburnt face, mud on his cheeks, a battered conical iron hat (jingasa), a simple plated cuirass, bare shins and straw sandals, kneels and holds up in both hands a captured helmet with a crescent-moon crest. Beside the lord, a scribe kneels with a brush and a sheet of paper (nothing readable). Behind the young soldier, other foot soldiers wait their turn.
+Isolated on a plain white background.
+```
+
+**G28 — Musashi at Sekigahara (legend)**
+*Idea:* Clip 24 says « aurait »: legend has the young Musashi fighting at Sekigahara (1600). Show him as he would have been there: an unknown teenage foot soldier among many, in the fog of that morning, not yet a hero.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Le célèbre Miyamoto Moussachi aurait été l'un d'eux : il aurait pris part à la bataille de Sékigahara ». A battlefield between hills on a foggy autumn morning. CENTRE, the focal point: MIYAMOTO MUSASHI at sixteen: tall and rangy for his age, a long bony face, deep-set intense eyes, thick unruly black hair tied back roughly (no shaved crown); he wears borrowed foot-soldier armour too big for him (a plain plated cuirass, a conical iron hat pushed back on his head), a spear in his hands, staring ahead fiercely. AROUND AND BEHIND HIM: other foot soldiers in the same armour, spears upright, fading into the fog. FAR BACKGROUND: the faint shapes of banners on the hills. Empty pale fog in the upper left.
+Isolated on a plain white background.
+```
+
+**G29 — Archers on horseback**
+*Idea:* Clip 25, first sentences: as noble warriors, samurai fought mostly on horseback, and their main weapon was the bow. The early mounted archer, in the boxy great armour of the 12th–14th centuries.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « …les samouraïs combattaient surtout à cheval. Leur arme principale était l'arc et la flèche ». An open field. FOREGROUND, the focal point: a mounted archer at full gallop from left to right, in great armour (ō-yoroi: box-like laced plates, broad flat shoulder boards, a helmet with a wide flaring neck guard and two flat horn crests), a billowing cloth cape-bag (horo) puffed out by the wind on his back; he draws a very long asymmetric bow (yumi, the grip one third from the bottom), a quiver of arrows at his right hip. MIDDLE GROUND: a second archer behind him. FAR RIGHT: enemy horsemen, arrows in the air between them.
+Isolated on a plain white background.
+```
+
+**G30 — The spear, then the sword**
+*Idea:* Clip 25, last sentence, and clip 26: later the spear; the sword only when there was no other option. His spear has just broken: he draws the sword.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Plus tard, ils ont utilisé la lance. Le sabre n'était employé que lorsqu'il ne restait plus d'autre option ». THE SAMURAI (the same man every time): a Japanese man of about thirty-five, a lean hard face, high cheekbones, a short black beard along the jaw and a thin moustache; late-16th-century armour: a cuirass of horizontal lacquered iron plates laced with silk cords, large square shoulder guards, a skirt of laced plates, armoured sleeves and shin guards, a helmet with a flaring neck guard and two tall flat horn-shaped crests (kuwagata); a small rectangular flag on a pole fixed to his back (sashimono) with one pale circle on it (no writing); a katana and a shorter wakizashi thrust through his sash, edges up. Composition: CENTRE, the focal point: the samurai on foot in the dust of a battle, his long spear snapped in two at his feet, drawing his katana from its scabbard with his right hand (the blade half out), facing an enemy foot soldier who levels a spear at him from the right. BACKGROUND: dust, running foot soldiers, his riderless horse.
+Isolated on a plain white background.
+```
+
+**G31 — Two swords at the belt**
+*Idea:* Clip 27: only samurai (and nobles) could wear two swords. Make the two swords the subject, and set them against a townsman who has none.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Seuls les samouraïs et les nobles avaient le droit de porter deux sabres à la ceinture ». A street in a 17th-century Japanese town. THE EDO SAMURAI (the same man every time): a Japanese man of about forty, a square clean-shaven face, heavy brows, a stern mouth; the crown of his head shaved, the side and back hair oiled into a small folded topknot laid forward on the shaved crown (chonmage); a dark haori jacket with three small round crests (no writing) over a kimono, pleated striped hakama, white split-toe socks, straw sandals; a katana and a shorter wakizashi thrust through his sash on the left, edges up. Composition: LEFT HALF, large, the focal point: the samurai seen from the side, framed from his shoulders to his knees, the katana and the shorter wakizashi thrust through his sash on the left, edges up, their hilts wrapped in diamond-patterned cord, his right hand resting on the katana's hilt. RIGHT, MIDDLE GROUND: a merchant in a plain kimono and apron, no sword at all, bowing slightly as he steps aside; behind him a farmer with a carrying pole. Shophouses behind.
+Isolated on a plain white background.
+```
+
+**G32 — The katana, soul of the samurai**
+*Idea:* Clip 28: the long sword had great value, money and meaning; it was the samurai's soul. He kneels before his own blade as before something sacred.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Le long sabre, le célèbre katana… Il était considéré comme l'âme du samouraï ». A quiet room with tatami mats, a sliding paper door half open on a garden. THE EDO SAMURAI (the same man every time): a Japanese man of about forty, a square clean-shaven face, heavy brows, a stern mouth; the crown of his head shaved, the side and back hair oiled into a small folded topknot laid forward on the shaved crown (chonmage); a dark haori jacket with three small round crests (no writing) over a kimono, pleated striped hakama, white split-toe socks, straw sandals; a katana and a shorter wakizashi thrust through his sash on the left, edges up. Composition: CENTRE, the focal point: the samurai kneeling formally (seiza), holding his bare katana horizontally at eye level on a folded silk cloth, studying the wavy temper line along the edge, his face calm and intent. Before him, on a silk cloth, the empty lacquered scabbard. Behind him, a lacquered sword stand holding the wakizashi. Soft light from the garden.
+Isolated on a plain white background.
+```
+
+**G33 — The long sword stays at the door**
+*Idea:* Clip 29, first sentence: the short sword was the one used indoors. Entering a house, the samurai hands over his long sword and keeps the short one.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Le sabre court, le wakizachi, était manié lorsque le samouraï entrait dans des lieux clos ». The entrance of a samurai house (genkan): a raised polished wooden step, sliding paper doors, a sword rack on the wall. THE EDO SAMURAI (the same man every time): a Japanese man of about forty, a square clean-shaven face, heavy brows, a stern mouth; the crown of his head shaved, the side and back hair oiled into a small folded topknot laid forward on the shaved crown (chonmage); a dark haori jacket with three small round crests (no writing) over a kimono, pleated striped hakama, white split-toe socks, straw sandals; a katana and a shorter wakizashi thrust through his sash on the left, edges up. Composition: CENTRE, the focal point: the samurai stepping up into the house hands his katana, in its scabbard, to a young servant kneeling on the step who receives it on a cloth; the wakizashi stays clearly in the samurai's sash. His sandals left on the stone floor below.
+Isolated on a plain white background.
+```
+
+**G34 — In narrow places**
+*Idea:* Clip 29, second sentence: in cramped places the short sword beat the katana. In a low corridor the attacker's long blade hits a ceiling beam; the short sword is free.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Il était idéal dans les endroits étroits ou exigus, où il se révélait plus avantageux que le katana ». A narrow corridor inside a house: a low ceiling beam, sliding paper walls on both sides. THE EDO SAMURAI (the same man every time): a Japanese man of about forty, a square clean-shaven face, heavy brows, a stern mouth; the crown of his head shaved, the side and back hair oiled into a small folded topknot laid forward on the shaved crown (chonmage); a dark haori jacket with three small round crests (no writing) over a kimono, pleated striped hakama, white split-toe socks, straw sandals; a katana and a shorter wakizashi thrust through his sash on the left, edges up. Composition: LEFT: an intruder in dark clothes whose raised katana has struck the low ceiling beam and is stuck there, his face startled. RIGHT, the focal point: the samurai crouched low, lunging forward with his short wakizashi held close to his body. A paper wall torn. No blood.
+Isolated on a plain white background.
+```
+
+**G35 — A symbol of rank**
+*Idea:* Clip 30: wearing both swords was a great symbol of status. The moment a boy receives them, in his coming-of-age ceremony, shows what they meant.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Porter ces deux sabres à la ceinture était un grand symbole de statut ». A formal tatami room, a painted folding screen with pines behind. THE EDO SAMURAI (the same man every time): a Japanese man of about forty, a square clean-shaven face, heavy brows, a stern mouth; the crown of his head shaved, the side and back hair oiled into a small folded topknot laid forward on the shaved crown (chonmage); a dark haori jacket with three small round crests (no writing) over a kimono, pleated striped hakama, white split-toe socks, straw sandals; a katana and a shorter wakizashi thrust through his sash on the left, edges up. Composition: CENTRE, the focal point: the samurai, seated, presents with both hands a pair of swords (a katana and a wakizashi in matching scabbards) to his son of about fifteen, who kneels and bows low to receive them, his forelock just cut in the adult style. Along the side, the mother and relatives sit and watch.
+Isolated on a plain white background.
+```
+
+
+---
+
+## Act 4 — L'armure et le bouchidô (clips 31–44)
+
+**G36 — Armour, plate by plate**
+*Idea:* Clip 31: the armour was made of small iron and lacquered-leather plates tied with silk cords. Show the making: the armourer lacing the little plates, rows of them on the floor, a finished armour behind.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « L'armure des samouraïs était faite de petites plaques de fer et de cuir laqué, assemblées par des cordons de soie ». An armourer's workshop with an open front. CENTRE, the focal point: an old armourer kneeling at a low bench, threading a silk cord through rows of small overlapping lacquered plates (kozane), the rows lying like fish scales across his knees. On the floor around him: trays of loose plates and coils of cord. BEHIND HIM, right: a finished suit of armour sitting on a wooden stand, its laced rows clearly visible. LEFT: an apprentice lacquering plates with a brush.
+Isolated on a plain white background.
+```
+
+**G37 — Light and free**
+*Idea:* Clip 32: the armour was light enough to move freely. Show him moving: leaping, running uphill, in full armour.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Ces armures étaient relativement légères et permettaient une grande liberté de mouvement… ». THE SAMURAI (the same man every time): a Japanese man of about thirty-five, a lean hard face, high cheekbones, a short black beard along the jaw and a thin moustache; late-16th-century armour: a cuirass of horizontal lacquered iron plates laced with silk cords, large square shoulder guards, a skirt of laced plates, armoured sleeves and shin guards, a helmet with a flaring neck guard and two tall flat horn-shaped crests (kuwagata); a small rectangular flag on a pole fixed to his back (sashimono) with one pale circle on it (no writing); a katana and a shorter wakizashi thrust through his sash, edges up. Composition: CENTRE, the focal point: the samurai in mid-leap across a stream, sword in hand, legs stretched in a full stride, the laced plates of his skirt flying out. BACKGROUND: his comrades running up a steep grassy slope behind him. Movement everywhere.
+Isolated on a plain white background.
+```
+
+**G38 — The helmets**
+*Idea:* Clip 33: the iron helmets bore the most varied ornaments. A row of real types of crest, side by side, so the variety is the subject.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Les casques, entièrement en métal, arboraient les ornements les plus variés ». A wooden shelf in an armoury, five helmets (kabuto) on wooden stands in a row, each with a flaring neck guard, each with a different crest: tall branching deer antlers; a large thin crescent moon; a pair of very long upright rabbit ears; a big curling wave; a round sun disc with rays. CENTRE, the focal point: the antlered helmet, slightly larger and closer. Plain wall behind.
+Isolated on a plain white background.
+```
+
+**G39 — To terrify the enemy**
+*Idea:* Clip 34: some armour was made to frighten; meeting a samurai in battle must have been terrifying. Put the viewer in the enemy's place: the mask rushing at us out of the smoke.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Certaines armures étaient conçues pour intimider l'ennemi… une expérience terrifiante ». THE SAMURAI (the same man every time): a Japanese man of about thirty-five, a lean hard face, high cheekbones, a short black beard along the jaw and a thin moustache; late-16th-century armour: a cuirass of horizontal lacquered iron plates laced with silk cords, large square shoulder guards, a skirt of laced plates, armoured sleeves and shin guards, a helmet with a flaring neck guard and two tall flat horn-shaped crests (kuwagata); a small rectangular flag on a pole fixed to his back (sashimono) with one pale circle on it (no writing); a katana and a shorter wakizashi thrust through his sash, edges up. His face is covered by a lacquered iron face mask (menpō) with a snarling open mouth, deep wrinkles and a bristling moustache. Composition: very low angle, the samurai charging straight at the viewer out of battle smoke, sword raised over his head, the mask large in the upper centre, the focal point. Behind him, the shapes of other charging warriors in the smoke.
+Isolated on a plain white background.
+```
+
+**G40 — Hunger, sickness and fire**
+*Idea:* Clip 35: hunger, disease and fires struck the population. The war's victims, not its warriors.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « …la faim, la maladie et les incendies frappaient la population ». A ruined village. FOREGROUND, the focal point: a thin mother kneeling in the dirt, holding a feverish child wrapped in a cloth, an empty rice bowl before her. BESIDE HER: an old man coughing under a straw rain cape. BACKGROUND: the charred frames of burned houses, smoke still rising, bare fields.
+Isolated on a plain white background.
+```
+
+**G41 — The lord fears his own warriors**
+*Idea:* Clip 36: many lords feared their warriors had become too aggressive and ambitious. Two gazes: the wary lord, and one warrior who looks back at him too boldly.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « De nombreux seigneurs féodaux craignaient que leurs guerriers ne soient devenus trop agressifs et trop ambitieux ». A castle hall at night, oil lamps on stands. THE LORD (the same man every time): a heavy-set Japanese warlord of about fifty, a broad face, heavy-lidded eyes, a grey moustache and a short grey chin beard; late-16th-century armour (a cuirass of horizontal lacquered iron plates laced with silk cords, square shoulder guards) under a sleeveless dark surcoat (jinbaori) bearing a large pale crest of three leaves in a circle (no writing); an iron war fan in his hand. Composition: RIGHT, on a raised dais, the lord seated, eyes narrowed, his closed fan clenched in his fist. LEFT AND CENTRE: his retainers in armour drink and argue loudly on the floor below; one young captain, the focal point, sits apart, a cup in his hand, staring up at the lord with a cold half-smile.
+Isolated on a plain white background.
+```
+
+**G42 — The code written down**
+*Idea:* Clip 37: the code of honour was set down in writing mostly in the Edo period. A samurai scholar writing at night: the code becoming a book.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « …un code d'honneur, mis par écrit surtout à l'époque d'Édo… le bouchidô : la voie du guerrier ». A study in an Edo-period house at night. CENTRE, the focal point: a samurai scholar of about sixty, thin, his grey hair in a topknot on a shaved crown, a plain dark kimono, kneeling at a low desk and writing with a brush by the light of a paper lantern; open books and a stack of bound volumes beside him, their pages covered with soft grey brush marks (nothing readable). Behind him, his two swords on a lacquered stand.
+Isolated on a plain white background.
+```
+
+**G43 — Buddhism and Shinto**
+*Idea:* Clip 38: the code blended Eastern philosophies from Buddhism and Shinto. The samurai stands between the two, a temple on one side, a shrine on the other.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « …issues de religions comme le bouddhisme et le shintoïsme ». THE EDO SAMURAI (the same man every time): a Japanese man of about forty, a square clean-shaven face, heavy brows, a stern mouth; the crown of his head shaved, the side and back hair oiled into a small folded topknot laid forward on the shaved crown (chonmage); a dark haori jacket with three small round crests (no writing) over a kimono, pleated striped hakama, white split-toe socks, straw sandals; a katana and a shorter wakizashi thrust through his sash on the left, edges up. Composition: CENTRE, the focal point: the samurai on a gravel path, hands joined, bowing. LEFT: a Buddhist temple hall with sweeping tiled roofs, a shaven monk in robes before it, incense smoke rising from a bronze burner. RIGHT: a Shinto shrine of plain wood behind a torii gate, a priest in a white robe and tall black cap holding a wand with white paper streamers.
+Isolated on a plain white background.
+```
+
+**G44 — Courage and compassion**
+*Idea:* Clip 39: justice, courage, compassion, respect, honesty, honour, duty. One act shows several at once: after the battle, the samurai gives water to a wounded enemy.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Le bouchidô valorisait la justice, le courage, la compassion, le respect… ». A battlefield after the fight, quiet, banners lying on the ground. THE SAMURAI (the same man every time): a Japanese man of about thirty-five, a lean hard face, high cheekbones, a short black beard along the jaw and a thin moustache; late-16th-century armour: a cuirass of horizontal lacquered iron plates laced with silk cords, large square shoulder guards, a skirt of laced plates, armoured sleeves and shin guards, a helmet with a flaring neck guard and two tall flat horn-shaped crests (kuwagata); a small rectangular flag on a pole fixed to his back (sashimono) with one pale circle on it (no writing); a katana and a shorter wakizashi thrust through his sash, edges up. Composition: CENTRE, the focal point: the samurai kneels, his helmet off on the ground beside him, and holds his water gourd to the lips of a wounded enemy samurai sitting against a rock, whose back flag bears a different crest. No blood.
+Isolated on a plain white background.
+```
+
+**G45 — Brush and ink**
+*Idea:* Clip 40: the samurai also learned calligraphy and painting, for self-mastery. He paints bamboo, calm and concentrated.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Le samouraï devait aussi apprendre la calligraphie, la peinture… ». A tatami room, a sliding door open on a garden with a stone lantern. THE EDO SAMURAI (the same man every time): a Japanese man of about forty, a square clean-shaven face, heavy brows, a stern mouth; the crown of his head shaved, the side and back hair oiled into a small folded topknot laid forward on the shaved crown (chonmage); a dark haori jacket with three small round crests (no writing) over a kimono, pleated striped hakama, white split-toe socks, straw sandals; a katana and a shorter wakizashi thrust through his sash on the left, edges up. Composition: CENTRE, the focal point: the samurai kneels at a low table painting a stalk of bamboo in ink on a long sheet of paper, brush held upright, sleeve tied back; an ink stone and brushes beside him; his swords laid aside on a stand behind him.
+Isolated on a plain white background.
+```
+
+**G46 — The name remains**
+*Idea:* Clip 41: life ends, but the name and reputation last for generations. Three generations bow before one grave.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « La vie s'achève, mais le nom et la réputation restent dans les mémoires pendant des générations ». A family cemetery on a hillside under tall cedars. CENTRE, the focal point: a tall stone grave marker on a stepped base (no characters on it), a thin line of incense smoke before it, a small bunch of flowers. BEFORE IT: three generations of a samurai family bowing together: an old man, his son, and his grandson of about eight, all in dark formal kimono with crests.
+Isolated on a plain white background.
+```
+
+**G47 — The cherry blossom**
+*Idea:* Clip 42: the cherry blossom became the samurai's symbol: great beauty that lasts only days. The warrior and the blossom in one frame, petals falling on his armour.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Le symbole du samouraï est devenu la fleur de cerisier… qui ne dure que quelques jours ». THE SAMURAI (the same man every time): a Japanese man of about thirty-five, a lean hard face, high cheekbones, a short black beard along the jaw and a thin moustache; late-16th-century armour: a cuirass of horizontal lacquered iron plates laced with silk cords, large square shoulder guards, a skirt of laced plates, armoured sleeves and shin guards, a helmet with a flaring neck guard and two tall flat horn-shaped crests (kuwagata); a small rectangular flag on a pole fixed to his back (sashimono) with one pale circle on it (no writing); a katana and a shorter wakizashi thrust through his sash, edges up. Composition: the samurai stands under a cherry tree in full bloom, his helmet held in his hands, looking up; petals falling all around him, one resting on the helmet's crest. The tree's flowering branches fill the upper half, the focal point. Open sky.
+Isolated on a plain white background.
+```
+
+**G48 — To serve, and to fall at the peak**
+*Idea:* Clip 43: live the present, serve one's lord, leave the world at one's height. The farewell cup before battle, under the blossoms.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Ainsi devait être la vie d'un samouraï : vivre le présent, servir son daïmyô et quitter ce monde à son apogée ». A castle courtyard under blossoming cherry trees, petals falling. THE LORD (the same man every time): a heavy-set Japanese warlord of about fifty, a broad face, heavy-lidded eyes, a grey moustache and a short grey chin beard; late-16th-century armour (a cuirass of horizontal lacquered iron plates laced with silk cords, square shoulder guards) under a sleeveless dark surcoat (jinbaori) bearing a large pale crest of three leaves in a circle (no writing); an iron war fan in his hand. THE SAMURAI (the same man every time): a Japanese man of about thirty-five, a lean hard face, high cheekbones, a short black beard along the jaw and a thin moustache; late-16th-century armour: a cuirass of horizontal lacquered iron plates laced with silk cords, large square shoulder guards, a skirt of laced plates, armoured sleeves and shin guards, a helmet with a flaring neck guard and two tall flat horn-shaped crests (kuwagata); a small rectangular flag on a pole fixed to his back (sashimono) with one pale circle on it (no writing); a katana and a shorter wakizashi thrust through his sash, edges up. Composition: CENTRE, the focal point: the lord, standing, offers a shallow cup of sake with both hands to the samurai, who kneels on one knee before him in full armour to receive it. BACKGROUND: the army waiting at the open gate, banners raised.
+Isolated on a plain white background.
+```
+
+**G49 — Betrayal**
+*Idea:* Clip 44: glory, power, and frequent betrayals. The most famous betrayal of the age (Sekigahara, 1600): an army on a hill turns its spears against its own allies.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Bien sûr, certains ne cherchaient que la gloire et le pouvoir, et les trahisons étaient assez fréquentes ». A wooded hill above a battlefield. LEFT, on the hilltop, the focal point: a young general, slim, pale, in armour and a surcoat, on horseback, pointing his war fan down the slope. MIDDLE: his army pours down the hill, spears lowered. RIGHT, BELOW: the army he was supposed to support turns in shock as the charge strikes its flank, its banners tilting.
+Isolated on a plain white background.
+```
+
+
+---
+
+## Act 5 — La fin des samouraïs (clips 45–60)
+
+**G50 — Sekigahara, 1600**
+*Idea:* Clip 45, first sentence: Tokugawa Ieyasu won Sekigahara, beginning the Tokugawa shogunate. The winner in his command post, the battle below in the morning fog.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Tokougawa Iéyassou a remporté la bataille de Sékigahara, ce qui a marqué le début du chogounat des Tokougawa ». A command post on a hill, enclosed by cloth curtains bearing a crest of three hollyhock leaves in a circle (no writing). LEFT, the focal point: TOKUGAWA IEYASU, aged fifty-seven, after his portraits: a stout man with a round full face, heavy jowls, a thin moustache and a small chin beard; in armour with a dark surcoat, seated on a folding camp stool, a war fan in his hand, gazing calmly out. RIGHT AND BACKGROUND: the valley below in morning fog, two armies locked in battle, masses of banners. Pale open sky in the upper right.
+Isolated on a plain white background.
+```
+
+**G51 — Peace in Edo**
+*Idea:* Clip 45, second sentence: a new era of peace that lasted nearly three hundred years. Peace is a crowded, busy city: Edo at its great bridge, the castle and Fuji beyond.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Ce fut une nouvelle ère de paix, qui a duré près de trois cents ans au Japon ». Edo in the 17th century. FOREGROUND AND CENTRE, the focal point: a great arched wooden bridge over a canal (Nihonbashi), crowded with merchants, porters with loads on poles, a woman under a paper parasol, a samurai walking unhurried; flat boats on the canal below. BACKGROUND: rows of tiled roofs and white storehouses, the walls and towers of Edo Castle, and the snowy cone of Mount Fuji far beyond.
+Isolated on a plain white background.
+```
+
+**G52 — Dismissed**
+*Idea:* Clip 46: with the wars over, the samurai class declined; many lost their master or were simply dismissed. Our Edo samurai walks out of his lord's gate for the last time.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Avec la fin des guerres, la caste des samouraïs a décliné. Beaucoup ont perdu leur maître ou ont tout simplement été congédiés ». THE EDO SAMURAI (the same man every time): a Japanese man of about forty, a square clean-shaven face, heavy brows, a stern mouth; the crown of his head shaved, the side and back hair oiled into a small folded topknot laid forward on the shaved crown (chonmage); a dark haori jacket with three small round crests (no writing) over a kimono, pleated striped hakama, white split-toe socks, straw sandals; a katana and a shorter wakizashi thrust through his sash on the left, edges up. Composition: CENTRE, the focal point: the samurai walks away from the viewer's side of a great castle gate, a small cloth bundle on his shoulder, head lowered; behind him, the heavy gate doors are being pushed shut by two guards, one of whom looks away. The gate's massive timber frame and tiled roof fill the background. A long empty road ahead of him.
+Isolated on a plain white background.
+```
+
+**G53 — Seppuku**
+*Idea:* Clip 47, first sentence: some took their own lives in the seppuku ceremony, humiliated by their lost status. Show the solemn moment before, with dignity: no wound, no blood.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Certains se sont donné la mort lors de la cérémonie du seppoukou, humiliés par la perte de leur statut social ». A garden enclosure hung with white curtains. CENTRE, the focal point: a samurai of about fifty, grey at the temples, in a plain white kimono, kneeling on a white cloth laid over tatami mats, his face calm and still; before him, on a small plain wooden stand, a short blade wrapped in white paper. BEHIND HIM, standing: his second, in formal dress, a sword held lowered at his side. Two witnesses seated at the edge.
+Isolated on a plain white background.
+```
+
+**G54 — Merchant or policeman**
+*Idea:* Clip 47, second sentence: others became merchants or policemen. Two new lives side by side.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « D'autres ont choisi de devenir marchands ou policiers ». A town street, the picture divided in two by a shop post. LEFT, the first focal point: a former samurai, his topknot still neat, now in a merchant's apron behind a shop counter, weighing goods on a hand scale for a customer. RIGHT: a town constable (dōshin) in a short haori jacket, an iron truncheon with a side hook (jitte) at his belt, walking the street with a watchful look.
+Isolated on a plain white background.
+```
+
+**G55 — Rônin**
+*Idea:* Clip 48: many became rōnin, masterless samurai wandering Japan without aim. Our Edo samurai, after years on the road.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Beaucoup sont devenus rônine, des « errants »… qui parcouraient le Japon sans but précis ». THE EDO SAMURAI, now a rōnin (the same man, a few years later): the same square face, heavy brows and stern mouth, but unshaven, the crown of his head no longer shaved, his hair grown out and tied back untidily; a faded patched kimono and worn hakama; still his katana and wakizashi through his sash, edges up; a wide straw hat. Composition: the focal point: he walks alone along a windy mountain road, leaning into the wind, autumn leaves blowing past; the road winds away behind him into empty hills.
+Isolated on a plain white background.
+```
+
+**G56 — Hired swords**
+*Idea:* Clip 49: they sought work as mercenaries or bodyguards; some formed criminal gangs. One rōnin guards a rich merchant; in the alley, a gang.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Ils cherchaient du travail comme mercenaires, comme gardes du corps, et certains ont même formé des bandes criminelles ». A busy town street. THE RŌNIN (the same man every time): a Japanese man of about forty, a square unshaven face, heavy brows, a stern mouth, his hair grown out and tied back untidily, a faded patched kimono and worn hakama, a katana and a wakizashi through his sash, edges up. Composition: CENTRE, the focal point: the rōnin walking a step behind a plump rich merchant in fine silk, his eyes on the crowd. LEFT, in a dark side alley: a gang of rough rōnin squatting around a mat, throwing dice, one glancing at the merchant's purse.
+Isolated on a plain white background.
+```
+
+**G57 — Japan closed**
+*Idea:* Clip 50: Japan spent much of its history closed to foreigners, with only limited trade. The one door left open: Dejima, the small fan-shaped island in Nagasaki bay where only the Dutch could trade.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Le Japon a passé une grande partie de son histoire fermé aux pays étrangers, n'entretenant que des relations commerciales restreintes ». Nagasaki bay, 18th century, seen from the hills above the town. CENTRE, the focal point: Dejima, a small artificial island shaped like an open fan, walled, crowded with warehouses, joined to the town by one short stone bridge with a guarded gate. ON THE WATER: one Dutch three-masted sailing ship at anchor, Japanese guard boats around it. FOREGROUND: the tiled roofs of Nagasaki; green hills around the bay.
+Isolated on a plain white background.
+```
+
+**G58 — The black ships, 1854**
+*Idea:* Clip 51, first part: in 1854, under foreign pressure, above all American, things began to change. Commodore Perry's black steam warships in Edo Bay, samurai watching from the shore.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Mais en mille huit cent cinquante-quatre, cela a commencé à changer : sous la pression des puissances étrangères, notamment des États-Unis… ». Edo Bay. MIDDLE GROUND, the focal point: three large American warships at anchor, dark hulls, tall masts, smoke pouring from their funnels, big paddle wheels on their sides, rows of cannon ports. FOREGROUND: on the shore, samurai in haori with spears and old matchlock guns stand watching in a line, a few townspeople behind them; small Japanese rowing boats on the water. Pale sky in the upper left.
+Isolated on a plain white background.
+```
+
+**G59 — The ports open**
+*Idea:* Clip 51, last part: Japan had to open its ports to foreign trade. A Japanese harbour full of foreign ships and foreign merchants.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « …le Japon a dû ouvrir ses ports au commerce avec les nations étrangères ». The harbour of Yokohama in the 1860s. CENTRE, the focal point: on a stone quay, two Western merchants in frock coats and top hats supervise Japanese porters unloading wooden crates and bales from a boat. BACKGROUND: foreign sailing ships and a steamship in the harbour; on the shore, a Western two-storey building with a veranda beside Japanese tiled warehouses. A few samurai watch from a distance.
+Isolated on a plain white background.
+```
+
+**G60 — New things**
+*Idea:* Clip 52, first sentence: the opening brought many novelties and improvements. The most striking: the railway (1872), with telegraph poles beside it.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Cela a apporté au pays de nombreuses nouveautés et améliorations ». Early Meiji, 1870s. CENTRE, the focal point: a small steam locomotive with a tall funnel pulling three carriages along an embankment by the sea, smoke streaming back. Beside the track, telegraph poles with wires. FOREGROUND: onlookers, a man pulling a rickshaw who has stopped to stare, a woman in kimono holding a Western umbrella.
+Isolated on a plain white background.
+```
+
+**G61 — The old way and the new**
+*Idea:* Clip 52, second sentence: many citizens, above all from samurai families, resented the upheaval of traditional life. One family shows it: the father in the old dress, the son in a Western suit.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Cependant, de nombreux citoyens, surtout issus de familles de samouraïs, étaient mécontents de ces bouleversements… ». A tatami room in a samurai house. LEFT, the focal point: an old samurai father of about sixty, grey topknot on a shaved crown, a formal kimono and hakama, his two swords on a stand beside him, kneeling stiffly and glaring. RIGHT: his son of about twenty standing in a Western suit with short-cut hair, a bowler hat in his hand, looking down awkwardly. BETWEEN THEM, the mother kneels, her eyes lowered.
+Isolated on a plain white background.
+```
+
+**G62 — Meiji: the samurai resist**
+*Idea:* Clip 53: the changes led to the Meiji restoration, marked by samurai resistance to the new government. The clearest image of it: samurai with swords against the new army's rifles (the Satsuma rebellion, 1877).
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Tous ces changements ont conduit à la restauration de Méïdji, une période marquée par la résistance des samouraïs au nouveau modèle de gouvernement ». A hillside battlefield. LEFT, the focal point: samurai in kimono and hakama, a few in old armour, charging uphill with swords drawn, their hair in topknots. RIGHT: behind an earth bank, a line of government soldiers in dark Western uniforms and peaked caps firing rifles, smoke rolling from the muzzles. Pale sky in the upper centre.
+Isolated on a plain white background.
+```
+
+**G63 — 1876: the swords put down**
+*Idea:* Clip 54: the samurai caste was abolished; in 1876 they were forbidden to carry swords in public. A samurai lays his two swords on a police counter.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Pendant la restauration de Méïdji, la caste des samouraïs a été officiellement abolie. En mille huit cent soixante-seize, il leur a même été interdit de porter le sabre en public ». A small police office of the 1870s, wooden walls, a high counter. CENTRE, the focal point: an old samurai in a dark kimono and hakama lays his katana and wakizashi on the counter with both hands, his face hard. BEHIND THE COUNTER: a policeman in a dark Western uniform with brass buttons and a peaked cap, writing in a register (nothing readable). In the corner, other swords already stacked.
+Isolated on a plain white background.
+```
+
+**G64 — The end of an era**
+*Idea:* Clip 55: the era of the samurai was over. An empty armour, left in the dark: the man is gone.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « L'ère des samouraïs était terminée ». A dim storeroom, light falling from one small high window. CENTRE, the focal point: an empty suit of samurai armour seated on its wooden stand, the helmet with two tall flat horn crests on top, the face empty; dust on the plates, a cobweb between the horns. The rest of the room in shadow, an old chest beside it.
+Isolated on a plain white background.
+```
+
+**G65 — The samurai spirit as propaganda**
+*Idea:* Clip 56, first part: in the Second World War the government used propaganda glorifying the samurai spirit. A 1940s classroom where children face a heroic painting of a samurai.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Pendant la Seconde Guerre mondiale, le gouvernement japonais a mené une propagande exaltant l'esprit des samouraïs… ». A Japanese schoolroom of the early 1940s: wooden desks in rows, boys with shaved heads in school uniforms sitting straight. FRONT, the focal point: on the wall, a large heroic painting of an armoured samurai on a rearing horse (no writing); the teacher in a plain suit points to it with a long stick. Windows on the left.
+Isolated on a plain white background.
+```
+
+**G66 — The front line**
+*Idea:* Clip 56, last part: to keep up the morale of the soldiers on the front line. Soldiers resting in a jungle trench, one looking at a small picture of a samurai.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « …afin d'encourager la population et de maintenir le moral des soldats en première ligne ». A trench in a tropical jungle, 1940s. CENTRE, the focal point: a young Japanese soldier in a field cap with a neck flap, cloth puttees and a rifle leaning beside him, looking at a small printed picture of a samurai in his hands. AROUND HIM: tired soldiers resting against the trench wall. Thick leaves and vines above.
+Isolated on a plain white background.
+```
+
+**G67 — Officers' swords**
+*Idea:* Clip 57: to revive that spirit, officers were given swords like the old samurai swords. An officer receives his sword.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « …les officiers japonais ont reçu des sabres semblables à ceux des anciens guerriers samouraïs ». A parade ground, 1940s. CENTRE, the focal point: a young Japanese army officer in a high-collared uniform and peaked cap receives with both hands a sword in a metal-fitted army scabbard (shin-guntō) from an older officer. BEHIND: ranks of soldiers standing at attention.
+Isolated on a plain white background.
+```
+
+**G68 — Made in series, made by hand**
+*Idea:* Clip 58: those swords were mass-produced, nothing like true katanas, which are works of art. Two halves: the factory row and the swordsmith's forge.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Mais ils étaient produits en série, et leur qualité n'avait rien de comparable à celle des katanas, qui sont de véritables œuvres d'art ». Two scenes side by side, divided by a wooden post. LEFT: a 1940s factory, workers in caps at a row of machine grinding wheels, identical blades stacked on racks. RIGHT, the focal point: an old swordsmith in white robes and a tall black cap hammering a glowing blade on an anvil, his apprentice raising a big hammer, sparks flying, the charcoal forge glowing.
+Isolated on a plain white background.
+```
+
+**G69 — Samurai families today**
+*Idea:* Clip 59, first sentence: many samurai families still exist. A grandfather shows his granddaughter the family's sword.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Dans le Japon moderne, de nombreuses familles de samouraïs existent toujours ». A modern Japanese living room with tatami and a low table. CENTRE, the focal point: a grandfather in a cardigan opening a long wooden box on the table to show his granddaughter of about ten an old katana in its scabbard; she leans in, fascinated. BEHIND THEM: a family armour on a display stand, and on the wall framed old black-and-white photographs of ancestors in kimono.
+Isolated on a plain white background.
+```
+
+**G70 — Practised around the world**
+*Idea:* Clip 59, second sentence: their code of honour and martial arts are practised by people all over the world. A kendo hall with practitioners of many origins.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Leur code d'honneur et leurs arts martiaux continuent d'être pratiqués par des gens du monde entier ». A modern kendo hall, wooden floor, a small shrine shelf on the far wall. CENTRE, the focal point: two practitioners in kendo armour (padded helmets with face grilles, chest protectors) bowing to each other, bamboo swords (shinai) held at their sides. ALONG THE WALL: a line of practitioners kneeling, men and women of different origins (Japanese, European, African, South Asian), helmets off on the floor before them.
+Isolated on a plain white background.
+```
+
+**G71 — Eternal glory**
+*Idea:* Clip 60, the last line: the glory of the warriors of the Rising Sun is eternal. The film ends where it began (G01): the samurai on the ridge, now at sunrise.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « La gloire des guerriers du Soleil-Levant est donc éternelle ». The same place as the film's first image (the attached image): FOREGROUND, left third: the samurai in late-16th-century armour seen three-quarters from behind on the ridge between twisted pines, looking out to the right (horizontal laced iron plates, square shoulder guards, helmet with two tall flat horn crests, katana and wakizashi through his sash). BACKGROUND, the focal point: the sun rising just beside the snowy cone of Mount Fuji, its rays fanning across the sky; the valley below in mist. A few cherry petals drifting past.
+Isolated on a plain white background.
+```
+

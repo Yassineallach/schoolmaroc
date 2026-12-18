@@ -53,6 +53,69 @@ Period: the act's clips 3–9 describe the origins (late Heian, 12th century): e
 | G21 | clip 18 « versée en sacs de riz » | the Edo samurai receives his rice bales at a canal warehouse | — |
 
 
+
+## Act 3 — Les États en guerre (clips 19–30): 14 paintings
+| Code | Clip | Painting | Words (places, dates and names only) |
+|---|---|---|---|
+| G22 | 19 | Kyoto burns | — |
+| G23 | 20 | The lords go back to war | — |
+| G24 | 21 (1st) | Sengoku: the warring states | — |
+| G25 | 21 (2nd) | The most turbulent civil war | — |
+| G26 | 22 | The samurai at their height | — |
+| G27 | 23 | Fighting to be noticed | — |
+| G28 | 24 | Musashi at Sekigahara (legend) | *Musashi* |
+| G29 | 25 (start) | Archers on horseback | — |
+| G30 | 25 (end) – 26 | The spear, then the sword | — |
+| G31 | 27 | Two swords at the belt | — |
+| G32 | 28 | The katana, soul of the samurai | — |
+| G33 | 29 (1st) | The long sword stays at the door | — |
+| G34 | 29 (2nd) | In narrow places | — |
+| G35 | 30 | A symbol of rank | — |
+
+## Act 4 — L'armure et le bouchidô (clips 31–44): 14 paintings
+| Code | Clip | Painting | Words (places, dates and names only) |
+|---|---|---|---|
+| G36 | 31 | Armour, plate by plate | — |
+| G37 | 32 | Light and free | — |
+| G38 | 33 | The helmets | — |
+| G39 | 34 | To terrify the enemy | — |
+| G40 | 35 | Hunger, sickness and fire | — |
+| G41 | 36 | The lord fears his own warriors | — |
+| G42 | 37 | The code written down | — |
+| G43 | 38 | Buddhism and Shinto | — |
+| G44 | 39 | Courage and compassion | — |
+| G45 | 40 | Brush and ink | — |
+| G46 | 41 | The name remains | — |
+| G47 | 42 | The cherry blossom | — |
+| G48 | 43 | To serve, and to fall at the peak | — |
+| G49 | 44 | Betrayal | — |
+
+## Act 5 — La fin des samouraïs (clips 45–60): 22 paintings
+| Code | Clip | Painting | Words (places, dates and names only) |
+|---|---|---|---|
+| G50 | 45 (1st) | Sekigahara, 1600 | *Sékigahara* · *1600* |
+| G51 | 45 (2nd) | Peace in Edo | — |
+| G52 | 46 | Dismissed | — |
+| G53 | 47 (1st) | Seppuku | — |
+| G54 | 47 (2nd) | Merchant or policeman | — |
+| G55 | 48 | Rônin | — |
+| G56 | 49 | Hired swords | — |
+| G57 | 50 | Japan closed | — |
+| G58 | 51 (start) | The black ships, 1854 | *1854* |
+| G59 | 51 (end) | The ports open | — |
+| G60 | 52 (1st) | New things | — |
+| G61 | 52 (2nd) | The old way and the new | — |
+| G62 | 53 | Meiji: the samurai resist | *Méïdji* |
+| G63 | 54 | 1876: the swords put down | *1876* |
+| G64 | 55 | The end of an era | — |
+| G65 | 56 (start) | The samurai spirit as propaganda | — |
+| G66 | 56 (end) | The front line | — |
+| G67 | 57 | Officers' swords | — |
+| G68 | 58 | Made in series, made by hand | — |
+| G69 | 59 (1st) | Samurai families today | — |
+| G70 | 59 (2nd) | Practised around the world | — |
+| G71 | 60 | Eternal glory | — |
+
 ## Claims the narration got wrong: fixed by re-recording (Dec 2026)
 Clips 5, 9, 10, 14, 17, 19, 24, 31, 33, 37, 54, 102, 108, 110, 137, 138, 139, 152, 162, 163, 177, 181, 243, 267, 294 and 297
 were re-recorded with the corrected text in `RERECORD.md` and gain-matched to the clips they replace (originals kept outside git).
