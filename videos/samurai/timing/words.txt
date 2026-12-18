@@ -58,3 +58,31 @@ Le@0.00 long@0.24 sabre,@0.40 le@1.00 célèbre@1.06 katana,@1.46 avait@2.36 une
 Le@0.00 sabre@0.30 court,@0.60 le@1.24 wakizachi,@1.30 était@2.28 manié@2.42 lorsque@2.80 le@2.96 samouraï@3.24 entrait@3.82 dans@4.12 des@4.24 lieux@4.38 clos.@4.58 Il@5.28 était@5.42 idéal@5.58 dans@6.02 les@6.12 endroits@6.22 étroits@6.62 ou@7.06 exigus,@7.16 où@7.76 il@7.92 se@8.02 révélait@8.16 plus@8.50 avantageux@8.78 que@9.36 le@9.46 katana.@9.54
 == 30
 Portez@0.00 ces@0.42 deux@0.54 sabres@0.68 à@1.08 la@1.16 ceinture@1.20 était@1.72 un@1.94 grand@2.16 symbole@2.36 de@2.88 statut.@3.00
+== 31
+L@0.00 'armure@0.30 des@0.54 samouraïs@0.66 était@1.46 faite@1.60 de@1.88 petites@2.00 plaques@2.28 de@2.72 fer@2.84 et@3.04 de@3.18 cuir@3.30 laqué,@3.52 assemblées@4.30 par@4.74 des@4.90 cordons@5.04 de@5.38 soie.@5.48
+== 32
+Les@0.00 armures@0.62 étaient@0.96 relativement@1.18 légères@1.82 et@2.34 permettaient@2.80 une@3.20 grande@3.36 liberté@3.58 de@3.94 mouvement@4.22 sans@4.62 compromettre@5.32 la@5.86 protection.@5.96
+== 33
+Les@0.00 casques,@0.60 entièrement@1.04 en@1.42 métal,@1.68 arboraient@2.36 les@2.78 ornements@2.90 les@3.26 plus@3.40 variés.@3.54
+== 34
+Certaines@0.00 armures@0.82 étaient@1.12 conçues@1.26 pour@1.68 intimider@1.86 l@2.44 'ennemi.@2.52 Rencontrer@3.44 un@3.94 samouraï@4.04 sur@4.60 le@4.76 champ@4.86 de@5.04 bataille@5.14 devait@5.64 être@6.16 une@6.34 expérience@6.46 terrifiante.@6.94
+== 35
+Durant@0.00 le@0.48 Sèngokou@0.56 Djidaï,@1.02 la@1.92 situation@2.04 du@2.32 Japon@2.62 s’est@2.86 compliquée.@3.08 La@3.82 faim,@3.90 la@4.38 maladie@4.44 et@4.84 les@4.88 incendies@5.00 frappaient@5.44 la@5.84 population.@5.92
+== 36
+De@0.00 nombreux@0.30 seigneurs@0.56 féodaux@1.04 craignaient@1.46 que@1.86 leurs@1.92 guerriers@2.06 ne@2.52 soient@2.92 devenus@3.08 trop@3.52 agressifs@3.70 et@4.44 trop@4.62 ambitieux.@4.78
+== 37
+Au@0.00 fil@0.28 des@0.40 siècles,@0.56 les@1.08 samouraïs@1.24 ont@1.72 suivi@1.78 un@2.12 code@2.22 d@2.40 'honneur,@2.52 mis@3.14 par@3.32 écrit@3.50 surtout@3.70 à@3.94 l@4.14 'époque@4.18 d@4.36 'Édo,@4.54 que@5.10 l@5.18 'on@5.26 a@5.30 appelé@5.44 le@5.72 bouchidô,@5.82 la@6.74 voie@6.92 du@7.16 guerrier.@7.24
+== 38
+Ce@0.00 code@0.54 de@0.76 conduite@0.86 reposait@1.26 sur@1.72 la@1.86 fusion@2.00 de@2.22 plusieurs@2.46 philosophies@2.74 orientales@3.38 issues@4.02 de@4.66 religions@4.86 comme@5.26 le@5.66 bouddhisme@5.80 et@6.32 le@6.60 shintoïsme.@6.70
+== 39
+Le@0.00 bouchidô@0.24 valorisait@0.66 la@1.12 justice,@1.20 le@1.84 courage,@1.88 la@2.46 compassion,@2.48 le@3.18 respect,@3.20 l’honnêteté,@3.78 l’honneur@4.46 et@4.92 le@5.00 devoir.@5.08
+== 40
+Le@0.00 samouraï@0.30 devait@0.76 aussi@1.00 apprendre@1.22 la@1.48 calligraphie,@1.74 la@2.74 peinture@2.82 et@3.32 diverses@3.42 activités@3.78 liées@4.36 à@4.66 la@4.74 maîtrise@4.82 de@5.22 soi@5.34 et@5.60 au@6.10 perfectionnement@6.18 personnel.@6.96
+== 41
+Pour@0.00 la@0.28 plupart@0.38 des@0.58 samouraïs,@0.80 l’honneur@1.64 comptait@2.04 plus@2.40 que@2.58 la@2.76 vie@2.88 elle@3.04 -même.@3.16 La@3.76 vie@3.90 s’achève,@4.00 mais@4.92 le@5.04 nom@5.16 et@5.40 la@5.60 réputation@5.70 restent@6.28 dans@6.94 les@7.04 mémoires@7.16 pendant@7.66 des@7.90 générations.@8.10
+== 42
+Le@0.00 symbole@0.24 du@0.62 samouraï@0.72 est@1.26 devenu@1.42 la@1.74 fleur@1.82 de@2.18 cerisier,@2.26 une@3.14 fleur@3.32 d’une@3.74 grande@3.92 beauté,@4.24 qui@5.04 n’apparaît@5.28 qu’une@5.82 fois@6.04 par@6.20 an@6.44 et@6.60 ne@6.80 dure@6.90 que@7.14 quelques@7.28 jours.@7.48
+== 43
+Ainsi@0.00 devait@0.42 être@0.70 la@0.88 vie@1.06 d’un@1.20 samouraï.@1.34 Vivre@2.14 le@2.54 présent,@2.64 servir@3.28 son@3.50 daïmyô@3.76 et@4.24 quitter@4.44 ce@4.74 monde@4.94 à@5.14 son@5.24 apogée.@5.36
+== 44
+Bien@0.00 sûr,@0.36 certains@0.92 ne@1.30 cherchaient@1.52 que@1.94 la@2.04 gloire@2.16 et@2.52 le@2.58 pouvoir,@2.66 et@3.50 les@3.56 trahisons@3.66 étaient@4.06 assez@4.28 fréquentes.@4.66
