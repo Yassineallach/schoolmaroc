@@ -86,3 +86,35 @@ Le@0.00 symbole@0.24 du@0.62 samouraï@0.72 est@1.26 devenu@1.42 la@1.74 fleur@1
 Ainsi@0.00 devait@0.42 être@0.70 la@0.88 vie@1.06 d’un@1.20 samouraï.@1.34 Vivre@2.14 le@2.54 présent,@2.64 servir@3.28 son@3.50 daïmyô@3.76 et@4.24 quitter@4.44 ce@4.74 monde@4.94 à@5.14 son@5.24 apogée.@5.36
 == 44
 Bien@0.00 sûr,@0.36 certains@0.92 ne@1.30 cherchaient@1.52 que@1.94 la@2.04 gloire@2.16 et@2.52 le@2.58 pouvoir,@2.66 et@3.50 les@3.56 trahisons@3.66 étaient@4.06 assez@4.28 fréquentes.@4.66
+== 45
+Tokougawa@0.00 Iéyassou@0.74 a@1.26 remporté@1.44 la@1.86 bataille@1.96 de@2.28 Sékigahara,@2.38 ce@3.44 qui@3.52 a@3.66 marqué@3.74 le@4.00 début@4.10 du@4.38 chogounat@4.54 des@5.00 Tokougawa.@5.10 Ce@5.96 fut@6.28 une@6.46 nouvelle@6.66 ère@6.90 de@7.22 paix,@7.36 qui@7.88 a@8.02 duré@8.12 près@8.42 de@8.60 trois@8.74 cents@9.04 ans@9.14 au@9.32 Japon.@9.42
+== 46
+Avec@0.00 la@0.26 fin@0.42 des@0.56 guerres,@0.68 la@1.36 caste@1.46 des@1.70 samourailles@1.92 a@2.48 décliné.@2.62 Beaucoup@3.78 ont@4.08 perdu@4.16 leur@4.34 maître@4.54 où@4.92 ont@5.18 tout@5.28 simplement@5.38 été@5.64 congédiés.@5.84
+== 47
+Certains@0.44 se@0.80 sont@0.88 donné@1.04 la@1.22 mort@1.38 lors@1.60 de@1.80 la@1.94 cérémonie@2.02 du@2.58 seppoukou,@2.66 humiliés@3.44 par@4.10 la@4.24 perte@4.40 de@4.72 leur@4.84 statut@4.92 social.@5.20 D’autres@6.12 ont@6.48 choisi@6.56 de@6.86 devenir@6.96 marchands@7.24 ou@7.78 policiers.@7.94
+== 48
+Beaucoup@0.00 sont@0.50 devenus@0.70 ronines,@1.02 des@1.66 «@1.92 errants@2.08 ».@2.34 Ce@2.98 terme@3.14 désignait@3.42 les@3.98 samouraïs@4.04 sans@4.52 maître,@4.62 qui@5.14 parcourait@5.22 le@5.66 Japon@5.76 sans@6.04 but@6.26 précis.@6.40
+== 49
+Ils@0.00 cherchaient@0.28 du@0.68 travail@0.76 comme@1.10 mercenaires,@1.36 comme@2.22 gardes@2.30 du@2.66 corps,@2.74 et@3.52 certains@3.58 ont@3.90 même@4.12 formé@4.32 des@4.82 bandes@4.98 criminelles.@5.34
+== 50
+Le@0.00 Japon@0.30 a@0.56 passé@0.74 une@0.94 grande@1.12 partie@1.36 de@1.64 son@1.80 histoire@1.92 fermé@2.24 aux@2.72 pays@2.88 étrangers,@3.10 n’entretenant@3.82 que@4.90 des@5.00 relations@5.12 commerciales@5.36 restreintes.@6.00
+== 51
+Mais@0.00 en@0.60 mille@0.72 huit@0.94 cent@1.10 cinquante@1.24 -quatre,@1.58 cela@2.36 a@2.48 commencé@2.72 à@3.10 changer.@3.26 Sous@4.32 la@4.50 pression@4.60 des@4.96 puissances@5.08 étrangères,@5.52 notamment@6.28 des@6.44 États@6.68 -Unis,@6.86 le@7.56 Japon@7.62 a@7.92 dû@8.08 ouvrir@8.18 ses@8.58 ports@8.76 au@9.00 commerce@9.14 avec@9.50 les@9.86 nations@10.06 étrangères.@10.26
+== 52
+Cela@0.00 a@0.52 apporté@0.68 au@1.04 pays@1.16 de@1.40 nombreuses@1.58 nouveautés@2.16 et@2.68 améliorations.@2.92 Cependant,@4.56 de@5.08 nombreux@5.16 citoyens,@5.40 surtout@6.34 issus@6.52 de@6.88 familles@6.98 de@7.26 samouraïes,@7.34 étaient@8.40 mécontents@8.56 de@9.16 ces@9.28 bouleversements@9.42 du@10.10 mode@10.26 de@10.46 vie@10.64 japonais@10.74 traditionnel.@11.16
+== 53
+Tous@0.00 ces@0.28 changements@0.46 ont@0.92 conduit@1.16 à@1.52 la@1.58 restauration@1.66 de@2.26 Meiji,@2.40 une@3.16 période@3.32 marquée@3.56 par@4.02 la@4.14 résistance@4.24 des@4.72 samouraïs@4.90 aux@5.88 nouveaux@5.94 modèles@6.16 de@6.58 gouvernement.@6.70
+== 54
+La@0.00 caste@0.46 des@2.28 samouraïs@2.48 a@3.04 été@3.06 officiellement@3.22 abolie.@3.94 En@4.70 mille@5.18 huit@5.46 cent@5.56 soixante@5.70 -seize,@6.08 il@6.84 leur@6.92 a@7.06 même@7.18 été@7.30 interdit@7.54 de@8.02 porter@8.12 le@8.36 sabre@8.52 en@8.84 public.@8.88
+== 55
+L@0.00 'ère@0.28 des@0.42 samouraïs@0.56 était@1.16 terminée.@1.30
+== 56
+Le@0.00 gouvernement@0.46 japonais@2.10 a@2.76 mené@2.92 une@3.16 propagande@3.26 exaltant@3.90 l’esprit@4.58 des@4.98 samouraïs,@5.08 afin@6.24 d’encourager@6.48 la@7.20 population@7.32 et@7.88 de@8.48 maintenir@8.58 le@9.10 moral@9.18 des@9.42 soldats@9.58 en@9.98 première@10.12 ligne.@10.40
+== 57
+Pour@0.00 contribuer@0.28 à@0.76 raviver@0.86 cet@1.18 esprit,@1.34 les@2.18 officiers@2.34 japonais@2.72 ont@3.14 reçu@3.30 des@3.68 sabres@3.82 semblables@4.14 à@4.68 ceux@5.08 des@5.24 anciens@5.38 guerriers@5.80 samouraïs.@6.14
+== 58
+Mais@0.00 ils@0.28 étaient@0.36 produits@0.54 en@0.82 série@0.98 et@1.26 leurs@1.96 qualités@2.08 n@2.50 'avaient@2.60 rien@2.76 de@2.96 comparable@3.08 à@3.42 celles@3.72 des@3.94 katanas,@4.02 qui@4.80 sont@5.08 de@5.24 véritables@5.36 œuvres@5.90 d@6.24 'art.@6.36
+== 59
+Dans@0.00 le@0.70 Japon@0.80 moderne,@1.02 de@1.94 nombreuses@1.98 familles@2.32 de@2.60 samouraïs@2.68 existent@3.28 toujours.@3.74 Leur@4.64 code@4.94 d’honneur@5.12 et@5.70 leurs@5.82 arts@5.94 martiaux@6.14 continuent@6.66 d’être@7.22 pratiqués@7.40 par@7.94 des@8.10 gens@8.28 du@8.48 monde@8.64 entier.@8.82
+== 60
+La@0.00 gloire@0.36 des@0.66 guerriers@0.78 du@1.10 Soleil@1.24 -Levant@1.60 est@1.92 donc@2.16 éternelle.@2.28
