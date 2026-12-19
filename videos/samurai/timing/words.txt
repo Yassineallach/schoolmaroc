@@ -154,3 +154,27 @@ Les@0.00 ninndjas@0.46 se@0.82 sont@1.02 spécialisés@1.14 dans@1.80 le@1.92 ma
 L’une@0.00 de@0.40 ces@0.50 armes@0.66 était@1.00 le@1.12 redoutable@1.26 makibichi,@1.88 de@3.00 petites@3.24 pointes@3.50 de@3.90 fer,@3.98 que@4.56 le@4.62 ninndja@4.72 jetait@5.18 sur@5.50 le@5.62 sol@5.76 lorsqu’il@6.04 était@6.54 poursuivi.@6.68
 == 78
 Très@0.00 difficiles@0.42 à@0.82 voir@0.90 dans@1.06 l’obscurité,@1.18 elles@2.34 causaient@2.58 de@2.94 graves@3.04 blessures@3.30 quand@3.94 on@4.08 marchait@4.24 dessus.@4.56 Elles@5.38 étaient@5.68 très@5.84 efficaces@6.08 contre@6.68 les@6.90 poursuivants@7.06 à@7.62 cheval.@7.72
+== 79
+Les@0.00 ninndjas@0.32 pouvaient@0.70 aussi@1.12 porter@1.22 une@1.58 arme@1.84 appelée@2.14 kousarigama,@2.44 composée@3.62 d’une@4.18 petite@4.36 faucille@4.62 attachée@5.10 à@5.64 une@5.76 chaîne@5.90 lestée@6.16 d’un@6.68 poids@6.80 métallique@7.02 à@7.54 l’autre@7.90 extrémité.@8.18
+== 80
+Le@0.00 kousarigama@0.32 était@0.96 une@1.28 arme@1.50 difficile@1.72 à@2.16 manier,@2.30 et@2.84 plus@2.88 difficile@3.08 encore@3.48 à@3.70 affronter.@3.86 Sa@4.62 portée@4.76 était@5.12 énorme.@5.30
+== 81
+On@0.00 pouvait@0.28 faire@0.48 beaucoup@0.68 de@0.98 dégâts@1.14 avec@1.48 la@1.60 chaîne@1.82 et,@2.10 si@2.54 celle@2.70 -ci@2.88 échouait,@3.04 on@3.78 utilisait@3.84 la@4.34 faucille.@4.42
+== 82
+Les@0.00 tèkko@0.30 -kagui@0.62 étaient@0.94 des@1.18 armes@1.38 portées@1.82 aux@2.18 poignets,@2.26 particulièrement@2.88 efficaces@3.70 au@4.42 corps@4.58 à@4.78 corps.@4.88
+== 83
+Les@0.00 classiques@0.28 chourikèn@0.62 et@1.16 kounaï@1.34 n’étaient@1.80 pas@2.08 lancés@2.28 pour@2.62 tuer@2.76 l’ennemi,@3.08 mais@4.02 pour@4.14 le@4.32 blesser@4.42 et@4.94 le@5.06 mettre@5.14 hors@5.28 de@5.70 combat.@5.86 On@6.70 les@6.84 lançait@6.94 en@7.24 série,@7.36 en@7.94 visant@8.02 les@8.28 points@8.38 vitaux@8.54 du@8.90 corps.@9.00
+== 84
+Contrairement@0.00 à@0.60 l@0.72 'idée@0.74 répandue,@0.88 les@1.72 sabres@1.80 utilisés@2.14 par@2.66 les@2.78 ninjas@2.92 n@3.34 'avaient@3.52 pas@3.72 de@3.86 lames@3.98 droites.@4.20 Beaucoup@5.00 portaient@5.36 de@5.72 simples@5.80 Wakizashi,@6.14 voire@7.32 des@7.64 katanas.@7.74
+== 85
+Nombre@0.00 de@0.60 ninjas@0.72 portaient@1.12 aussi@1.60 une@1.80 cotte@2.00 de@2.28 mailles@2.42 sous@2.74 leur@2.96 kimono@3.10 pour@3.52 se@3.76 protéger.@3.88
+== 86
+En@0.00 dernier@0.50 recours,@0.72 ils@1.32 pouvaient@1.40 lancer@1.68 une@1.94 bombe@2.08 fumigène@2.30 pour@2.78 aveugler@3.00 l@3.44 'ennemi@3.60 et@3.92 s@4.20 'enfuir,@4.34 assurant@5.26 ainsi@5.70 leur@5.94 sécurité@6.18 dans@6.64 l@6.88 'ombre.@7.02
+== 87
+L’entraînement@0.00 des@0.98 ninndjas@1.10 commençait@1.46 dès@2.04 l’enfance.@2.36 Outre@3.72 les@4.16 techniques@4.28 de@4.52 combat,@4.70 ils@5.54 devaient@5.64 apprendre@5.88 à@6.16 dissimuler@6.42 leur@6.98 présence@7.12 dans@7.68 les@7.88 environnements@8.00 les@8.56 plus@8.66 divers.@8.78
+== 88
+Il@0.00 devait@0.64 aussi@0.92 maîtriser@1.12 les@1.60 techniques@1.68 de@1.98 survie@2.14 en@2.50 forêt,@2.56 apprendre@3.46 à@3.84 escalader@4.10 falaises@4.56 et@5.20 murs,@5.32 et@6.10 résister@6.16 à@6.56 la@6.70 faim@6.78 et@7.14 au@7.28 manque@7.40 de@7.52 sommeil.@7.68
+== 89
+Pour@0.00 devenir@0.22 maître@0.56 dans@1.02 leur@1.20 art,@1.34 les@2.12 ninjas@2.26 devaient@2.72 apprendre@3.16 les@3.54 différents@3.88 accents@4.24 des@4.82 régions@5.22 du@5.60 Japon.@5.70
+== 90
+L’usage@0.00 et@0.66 la@0.82 manipulation@0.92 de@1.24 la@1.52 poudre@1.64 et@1.96 des@2.04 poisons@2.16 constituent@2.50 eux@3.18 aussi@3.36 une@3.80 pratique@4.06 délicate@4.34 et@5.10 mortelle.@5.28
