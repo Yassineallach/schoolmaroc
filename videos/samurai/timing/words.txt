@@ -118,3 +118,39 @@ Mais@0.00 ils@0.28 étaient@0.36 produits@0.54 en@0.82 série@0.98 et@1.26 leurs
 Dans@0.00 le@0.70 Japon@0.80 moderne,@1.02 de@1.94 nombreuses@1.98 familles@2.32 de@2.60 samouraïs@2.68 existent@3.28 toujours.@3.74 Leur@4.64 code@4.94 d’honneur@5.12 et@5.70 leurs@5.82 arts@5.94 martiaux@6.14 continuent@6.66 d’être@7.22 pratiqués@7.40 par@7.94 des@8.10 gens@8.28 du@8.48 monde@8.64 entier.@8.82
 == 60
 La@0.00 gloire@0.36 des@0.66 guerriers@0.78 du@1.10 Soleil@1.24 -Levant@1.60 est@1.92 donc@2.16 éternelle.@2.28
+== 61
+Dans@0.00 le@0.44 Japon@0.52 ancien,@0.72 de@1.66 nombreuses@1.74 guerres@2.12 ont@2.62 opposé@2.72 de@3.30 puissants@3.48 et@4.08 ambitieux@4.18 seigneurs@4.70 féodaux.@5.12 Ces@6.10 guerres@6.30 se@6.62 déroulaient@6.70 surtout@7.10 sur@7.30 les@7.62 champs@7.74 de@7.98 bataille.@7.98
+== 62
+Mais@0.00 il@0.56 existait@0.70 aussi@1.12 un@1.32 monde@1.54 d’ombres@1.76 et@2.22 de@2.34 furtivité,@2.42 où@3.42 seuls@3.64 des@3.98 hommes@4.12 et@4.38 des@4.48 femmes@4.64 hautement@4.84 entraînés@5.36 pouvaient@5.82 pénétrer.@6.42
+== 63
+Ces@0.00 redoutables@0.32 guerriers@0.78 de@1.16 l@1.26 'ombre@1.38 étaient@1.58 appelés@1.76 Ninjas.@2.26
+== 64
+L’origine@0.00 des@0.64 ninjas@0.78 est@1.26 aussi@1.58 obscure@1.78 que@2.24 leur@2.46 existence@2.58 même.@2.92 Ils@3.78 seraient@4.00 apparus@4.32 vers@4.66 le@4.84 douzième@4.98 siècle,@5.40 au@6.06 début@6.32 du@6.52 chogounat@6.68 de@7.26 Kamakoura.@7.38
+== 65
+Le@0.00 mot@0.28 «@0.42 ninja@0.50 »@0.74 n’a@1.12 pas@1.30 toujours@1.40 servi@1.70 à@2.02 désigner@2.14 ces@2.52 agents@2.68 secrets.@2.88 Le@3.80 terme@3.90 le@4.12 plus@4.26 courant@4.42 était@4.78 «@5.00 chinobi@5.18 »,@5.50 qui@5.76 signifie@5.86 «@6.40 celui@6.64 qui@6.76 se@6.96 cache@7.10 ».@7.32
+== 66
+Au@0.00 début,@0.28 les@0.76 ninjas@0.92 n’étaient@1.40 que@1.88 des@2.00 espions.@2.18 Ils@3.04 se@3.18 faisaient@3.34 passer@3.62 pour@3.86 des@4.12 gens@4.26 ordinaires,@4.40 se@5.52 promenaient@5.74 dans@6.16 les@6.22 rues@6.36 et@6.74 conversaient@7.04 naturellement@7.48 avec@8.14 les@8.38 citoyens@8.56 afin@9.36 d’obtenir@9.64 de@10.22 précieuses@10.34 informations.@10.80
+== 67
+Beaucoup@0.00 de@0.36 ces@0.44 agents@0.52 se@0.80 faisaient@0.98 passer@1.28 pour@1.60 des@1.86 marchands,@2.02 des@2.78 forgerons,@2.98 des@3.92 artisans,@3.96 voire@4.76 des@4.94 moines.@5.06
+== 68
+Ils@0.00 usaient@0.64 de@0.94 nombreux@1.06 déguisements@1.36 pour@1.88 atteindre@2.10 leurs@2.42 objectifs.@2.60 Après@3.76 tout,@4.08 rien@4.62 n’attirait@4.80 davantage@5.20 l’attention@5.62 qu’une@6.08 personne@6.42 vêtue@6.72 de@7.20 noir@7.34 et@7.68 masquée.@8.02
+== 69
+Certains@0.00 sont@0.76 devenus@0.84 si@1.18 doués@1.32 pour@1.56 se@1.72 faire@1.84 passer@2.00 pour@2.36 des@2.66 gens@2.84 ordinaires@2.98 qu’ils@3.60 ont@3.76 passé@3.88 des@4.10 années,@4.30 voire@5.18 toute@5.54 leur@5.86 vie,@6.08 comme@6.72 espions@6.92 sans@7.38 éveiller@7.64 le@8.08 moindre@8.22 soupçon.@8.50
+== 70
+Avec@0.00 la@0.72 multiplication@0.88 des@1.34 intrigues@1.80 politiques@2.26 dans@2.68 le@2.88 Japon@2.98 féodal,@3.24 les@4.36 ninjas@4.48 sont@4.86 devenus@5.04 de@5.44 plus@5.54 en@5.78 plus@5.90 recherchés.@6.08
+== 71
+Les@0.00 châteaux@1.00 et@2.76 des@2.92 autres@3.06 lieux@3.26 importants@3.60 s’est@4.34 renforcée.@4.50 Beaucoup@5.36 de@5.82 ces@5.94 endroits@6.06 étaient@6.42 gardés@6.54 par@6.94 des@7.06 samouraïs@7.18 très@7.72 aguerris.@7.90
+== 72
+L’art@0.00 de@0.42 l’espionnage@0.54 est@1.02 devenu@1.10 extrêmement@1.48 risqué,@1.82 et@2.70 de@2.88 nombreux@2.98 ninndjas@3.22 ont@3.74 été@3.86 exécutés@4.02 après@4.82 avoir@5.06 été@5.34 capturés.@5.56
+== 73
+Les@0.00 ninjas@0.58 sont@0.96 devenus@1.20 des@1.54 spécialistes@1.64 de@2.24 nombreux@2.42 arts@2.76 martiaux.@2.94 Ces@3.66 arts,@3.92 que@4.24 l’on@4.28 appelle@4.38 taïdjoutsou,@4.62 s’apparentent@5.72 au@6.38 djoudo,@6.50 au@7.06 djoudjitsou,@7.10 à@8.08 l’aïkido,@8.16 au@8.88 karaté@8.92 et@9.42 au@9.50 kung@9.58 -fu.@9.78
+== 74
+Tout@0.00 s@0.48 'est@0.60 adapté@0.68 pour@1.14 infliger@1.30 de@1.72 graves@1.84 blessures@2.10 et@2.76 mettre@3.16 l@3.34 'adversaire@3.50 hors@4.02 de@4.24 combat@4.36 le@4.70 plus@4.98 vite@5.16 possible.@5.30
+== 75
+Mais@0.00 cela@0.30 ne@0.42 suffisait@0.56 pas@0.94 à@1.06 garantir@1.14 la@1.54 sécurité@1.64 des@1.96 Ninjas,@2.22 et@3.10 l@3.18 'entraînement@3.24 aux@3.60 armes@3.78 s@4.10 'y@4.20 est@4.26 donc@4.34 ajouté.@4.44
+== 76
+Les@0.00 ninndjas@0.46 se@0.82 sont@1.02 spécialisés@1.14 dans@1.80 le@1.92 maniement@2.02 de@2.52 nombreuses@2.68 armes@3.28 différentes,@3.60 souvent@4.74 sournoises@5.08 et@5.78 conçues@5.94 pour@6.34 les@6.46 espaces@6.58 clos,@6.90 comme@7.54 les@7.66 pièces@7.80 ou@8.20 les@8.38 couloirs.@8.48
+== 77
+L’une@0.00 de@0.40 ces@0.50 armes@0.66 était@1.00 le@1.12 redoutable@1.26 makibichi,@1.88 de@3.00 petites@3.24 pointes@3.50 de@3.90 fer,@3.98 que@4.56 le@4.62 ninndja@4.72 jetait@5.18 sur@5.50 le@5.62 sol@5.76 lorsqu’il@6.04 était@6.54 poursuivi.@6.68
+== 78
+Très@0.00 difficiles@0.42 à@0.82 voir@0.90 dans@1.06 l’obscurité,@1.18 elles@2.34 causaient@2.58 de@2.94 graves@3.04 blessures@3.30 quand@3.94 on@4.08 marchait@4.24 dessus.@4.56 Elles@5.38 étaient@5.68 très@5.84 efficaces@6.08 contre@6.68 les@6.90 poursuivants@7.06 à@7.62 cheval.@7.72
