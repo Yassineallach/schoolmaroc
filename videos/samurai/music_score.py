@@ -1,0 +1,185 @@
+"""Original music for « Samouraïs », synthesised in code (no samples, no rights).
+
+    python music_score.py card2 out/card2_music.wav      # the cue for chapter card II alone
+
+Colours drawn from Japanese instruments without copying any melody: a breathy end-blown bamboo flute
+(shakuhachi-like, notes bent up into place), a plucked thirteen-string zither (koto-like), a deep
+barrel drum (ôdaiko-like), a low drone and night wind. Scale: the « in » scale on D (D Eb G A Bb),
+the hushed, unresolved sound of the night.
+
+Chapter cards have no voice, so each has its own cue, timed to its seconds:
+  card II « Les ninjas »  (end of act 5): the war bed falls away; one deep drum stroke as the painting
+                          soaks in, the flute alone while the title is written, the zither stepping
+                          down at the end and ringing into act 6. Hushed, tense, unresolved.
+"""
+import sys
+import numpy as np
+from scipy.signal import fftconvolve, lfilter
+
+SR = 44100
+rng = np.random.default_rng(1600)
+IN_D = [62, 63, 67, 69, 70, 74]          # D Eb G A Bb D
+
+
+def midi(n):
+    return 440.0 * 2 ** ((n - 69) / 12)
+
+
+def env(n, a, r):
+    e = np.ones(n)
+    na, nr = min(n, int(a * SR)), min(n, int(r * SR))
+    if na:
+        e[:na] = np.linspace(0, 1, na) ** 2
+    if nr:
+        e[-nr:] *= np.linspace(1, 0, nr) ** 1.5
+    return e
+
+
+def lp(x, fc):
+    k = np.exp(-2 * np.pi * fc / SR)
+    return lfilter([1 - k], [1, -k], x)
+
+
+def bp(x, fc, q=4.0):
+    w = 2 * np.pi * fc / SR
+    a = np.sin(w) / (2 * q)
+    b0, b2, a0, a1, a2 = a, -a, 1 + a, -2 * np.cos(w), 1 - a
+    return lfilter([b0 / a0, 0, b2 / a0], [1, a1 / a0, a2 / a0], x)
+
+
+# ------------------------------------------------------------------ instruments
+def flute(note, dur, vel, bend=1.0, fall=0.0):
+    """End-blown bamboo flute: a soft hollow tone (weak upper partials) with a lot of breath; the note
+    is reached from below (bend semitones, as the player lifts the chin), the vibrato comes late, the
+    breath swells at the attack; `fall` bends the end of the note down."""
+    n = int((dur + 0.4) * SR)
+    t = np.arange(n) / SR
+    rise = np.clip(t / 0.28, 0, 1) ** 0.6
+    drop = np.clip((t - dur * 0.75) / (dur * 0.25), 0, 1) ** 2 * fall
+    vib = 0.18 * np.sin(2 * np.pi * 5.0 * t) * np.clip((t - dur * 0.45) / 0.6, 0, 1)
+    semis = -bend * (1 - rise) + vib * 0.1 - drop
+    f = midi(note) * 2 ** (semis / 12)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    tone = np.sin(ph) + 0.22 * np.sin(2 * ph) + 0.08 * np.sin(3 * ph) + 0.03 * np.sin(4 * ph)
+    breath = bp(rng.normal(0, 1, n), midi(note) * 2, 2.5) * 0.9 + bp(rng.normal(0, 1, n), 2500, 0.8) * 0.25
+    puff = np.exp(-t / 0.12) * 1.8 + 0.35                       # the breath is loudest as the note starts
+    swell = 0.55 + 0.45 * np.sin(np.pi * np.clip(t / dur, 0, 1)) ** 0.7
+    out = (tone * 0.8 + breath * puff * 0.35) * swell
+    return lp(out, 3200) * env(n, 0.06, 0.35) * vel
+
+
+def koto(note, vel, decay=1.6, bend=0.0):
+    """Plucked silk-string zither: bright pluck, long ring; `bend` presses the string a little sharp
+    just after the pluck and lets it fall back, as koto players do."""
+    n = int(decay * 3 * SR)
+    t = np.arange(n) / SR
+    f0 = midi(note) * 2 ** ((bend * np.exp(-((t - 0.35) / 0.25) ** 2)) / 12)
+    out = np.zeros(n)
+    for k in range(1, 14):
+        fk = f0 * k * (1 + 0.0004 * k * k)
+        if fk.max() > 9000:
+            break
+        amp = (1 / k) * (0.4 + 0.6 * abs(np.sin(k * 0.9)))
+        out += amp * np.sin(2 * np.pi * np.cumsum(fk) / SR + rng.uniform(0, 6.28)) * np.exp(-t * (0.6 + k * 0.9) / decay)
+    pick = lp(rng.normal(0, 1, n) * np.exp(-t / 0.004), 3000) * 0.3
+    return lp(out + pick, 5000) * env(n, 0.001, 0.5) * vel
+
+
+def odaiko(vel):
+    """Deep barrel drum struck once: a very low thud with a pitch drop, a long dark body and the skin's
+    slap on top."""
+    n = int(3.0 * SR)
+    t = np.arange(n) / SR
+    f = 46 + 38 * np.exp(-t / 0.05)
+    body = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.9)
+    over = np.sin(2 * np.pi * np.cumsum(f * 2.3) / SR) * np.exp(-t / 0.18) * 0.25
+    slap = lp(rng.normal(0, 1, n) * np.exp(-t / 0.012), 1500) * 0.35
+    return (body + over + slap) * vel
+
+
+def drone(notes, dur, a=2.0, r=2.5):
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    out = np.zeros(n)
+    for note in notes:
+        f = midi(note)
+        for det in (-0.06, 0.0, 0.07):
+            ff = f * 2 ** (det / 12)
+            out += np.sin(2 * np.pi * ff * t) + 0.25 * np.sin(2 * np.pi * 2 * ff * t)
+    out *= (0.85 + 0.15 * np.sin(2 * np.pi * t / 5.3)) / (len(notes) * 3)
+    return out * env(n, a, r)
+
+
+def wind(dur):
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    x = lp(lp(rng.normal(0, 1, n), 700), 700)
+    return x * (0.6 + 0.4 * np.sin(2 * np.pi * t / 7.1) ** 2) * env(n, 1.5, 2.0)
+
+
+class Track:
+    def __init__(self, dur):
+        self.n = int(dur * SR)
+        self.L, self.R = np.zeros(self.n), np.zeros(self.n)
+
+    def add(self, sig, at, pan=0.0, g=1.0):
+        s = int(at * SR)
+        e = min(self.n, s + len(sig))
+        if e <= s or s < 0:
+            return
+        self.L[s:e] += sig[:e - s] * g * np.sqrt(0.5 - pan / 2)
+        self.R[s:e] += sig[:e - s] * g * np.sqrt(0.5 + pan / 2)
+
+    def finish(self, room=2.6, wet=0.45):
+        m = int(room * SR)
+        tt = np.arange(m) / SR
+        out = []
+        for ch, d in ((self.L, 0.013), (self.R, 0.019)):
+            ir = rng.normal(0, 1, m) * np.exp(-tt / (room / 3))
+            ir[:int(d * SR)] = 0
+            ir /= np.sqrt((ir ** 2).sum())
+            out.append(lp((1 - wet) * ch + wet * fftconvolve(ch, ir)[:self.n], 6000))
+        a = np.stack(out, 1)
+        return a / (np.abs(a).max() / 0.8)
+
+
+# ------------------------------------------------------------------ chapter card II: « Les ninjas »
+CARD2_LEN = 11.0      # from the end of act 5's narration (t=0) through the card, ringing into act 6
+
+
+def card2():
+    """t = 0 is the end of act 5's narration (act5.cue.total); the card's painting soaks in at 1.6 s,
+    the title is written from about 3.0 s, the camera leaves for act 6 at 7.6 s."""
+    tr = Track(CARD2_LEN + 2)
+    tr.add(wind(CARD2_LEN), 0, -0.3, 0.10)
+    tr.add(wind(CARD2_LEN), 0, 0.3, 0.10)
+    tr.add(drone([38, 45], CARD2_LEN - 0.5, a=1.2, r=3.0), 0, 0, 0.30)          # D and A, very low: no third
+    tr.add(odaiko(0.9), 1.55, 0)                                                # the painting lands
+    # the flute alone: up from A to Bb and back, settling on G, then the fall onto Eb
+    tr.add(flute(69, 1.5, 0.26, bend=1.0), 2.25, 0.15)
+    tr.add(flute(70, 0.55, 0.22, bend=0.6), 3.85, 0.15)
+    tr.add(flute(67, 1.5, 0.25, bend=1.0), 4.45, 0.15)
+    tr.add(flute(63, 1.4, 0.20, bend=1.0, fall=0.5), 6.05, 0.15)
+    # the zither steps down the scale, softly, as the card ends, and its last D rings into act 6
+    for j, (note, at) in enumerate([(74, 5.3), (70, 5.75), (69, 6.2), (63, 6.65)]):
+        tr.add(koto(note, 0.13 - 0.012 * j, 1.5, bend=0.5 if note == 63 else 0.0), at, -0.25)
+    tr.add(koto(62, 0.13, 2.4), 7.45, -0.15)
+    tr.add(odaiko(0.35), 7.45, 0)                                               # a soft second stroke: on to act 6
+    a = tr.finish()
+    fade = int(2.5 * SR)
+    a[-fade:] *= np.linspace(1, 0, fade)[:, None]
+    return a
+
+
+def write(path, a):
+    import wave
+    with wave.open(path, 'wb') as w:
+        w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
+        w.writeframes((np.clip(a, -1, 1) * 32767).astype('<i2').tobytes())
+
+
+if __name__ == '__main__':
+    if sys.argv[1] == 'card2':
+        a = card2()
+        write(sys.argv[2], a)
+        print(sys.argv[2], f'{len(a) / SR:.1f} s')
