@@ -173,3 +173,72 @@ were re-recorded with the corrected text in `RERECORD.md` and gain-matched to th
 Nothing is dropped. Clip 135's range « 1324–1339 » and the legends the narration marks as such (« on raconte », « aurait ») stay as recorded.
 Clips 23, 62 and 185 had their last word cut off in the recording (« samouraï », « pénétrer », « Gann-ryou-djima »);
 re-recorded in full (samurai_edit_2) and gain-matched to the clips they replace (Dec 2026).
+
+## Act 9 — Le code et les missions (clips 91–100): 12 paintings
+| Code | Clip | Painting | Words (places, dates and names only) |
+|---|---|---|---|
+| G105 | 91 | Their own code | — |
+| G106 | 92 | The Bansenshūkai | — |
+| G107 | 93 | Meditation and breathing | — |
+| G108 | 94 | The hand signs | — |
+| G109 | 95 | Focus, and distraction | — |
+| G110 | 96 | Assassination and sabotage | — |
+| G111 | 97 (1st) | Dishonourable work | — |
+| G112 | 97 (2nd) | Despised, but indispensable | — |
+| G113 | 98 (1st) | A serious threat | — |
+| G114 | 98 (2nd) | Generals killed | — |
+| G115 | 99 | Fire and poison | — |
+| G116 | 100 | Bombs at the gate | — |
+
+## Act 10 — Kunoichi, Iga et Kôga (clips 101–108): 12 paintings
+| Code | Clip | Painting | Words (places, dates and names only) |
+|---|---|---|---|
+| G117 | 101 (1st) | The kunoichi | — |
+| G118 | 101 (2nd) | Cooks and housekeepers | — |
+| G119 | 102 | Musicians and dancers | — |
+| G120 | 103 (1st) | Ninjutsu | — |
+| G121 | 103 (2nd) | Terror on the battlefield | — |
+| G122 | 104 (1st) | Families of secret arts | — |
+| G123 | 104 (2nd) | Two great clans | — |
+| G124 | 105 | Iga | *Iga* |
+| G125 | 106 | Kōga, in Ōmi | *Ômi* |
+| G126 | 107 | Two terrains, two tactics | — |
+| G127 | 108 (1st) | The legend of a secret war | — |
+| G128 | 108 (2nd) | Working together | — |
+
+## Act 11 — Hattori Hanzô (clips 109–118): 12 paintings
+| Code | Clip | Painting | Words (places, dates and names only) |
+|---|---|---|---|
+| G129 | 109 | Hattori Hanzō | *Hattori Hannzô* |
+| G130 | 110 (1st) | Born in Mikawa, of an Iga family | — |
+| G131 | 110 (2nd) | Trained as a child | — |
+| G132 | 111 | In the service of Ieyasu | — |
+| G133 | 112 | Hanzō the demon | — |
+| G134 | 113 | The hostages saved | — |
+| G135 | 114 | The crossing of Iga | — |
+| G136 | 115 | A worry in peacetime | — |
+| G137 | 116 | What the clans knew | — |
+| G138 | 117 | Yoshimune creates the Oniwaban | — |
+| G139 | 118 (1st) | A secret organisation | — |
+| G140 | 118 (2nd) | Spying on the lords | — |
+
+## Act 12 — La légende (clips 119–126), ending on chapter card III: 10 paintings
+| Code | Clip | Painting | Words (places, dates and names only) |
+|---|---|---|---|
+| G141 | 119 (1st) | Until the Meiji restoration | — |
+| G142 | 119 (2nd) | Spies in America? | — |
+| G143 | 120 (1st) | No more weapons | — |
+| G144 | 120 (2nd) | Hard times | — |
+| G145 | 121 | Fled, under new names | — |
+| G146 | 122 | The magic ninja image | — |
+| G147 | 123 | Flying, walking on water | — |
+| G148 | 124 | Manchuria, 1931 | *Mandchourie*, *1931* |
+| G149 | 125 | The old names kept | — |
+| G150 | 126 | Still among us? | — |
+| C03 | card | Chapter card III: Les grands samouraïs | *Les grands samouraïs* |
+
+## Claims in clips 91–126 that are doubtful or wrong (kept off screen, no words on them)
+- Clip 118: the Oniwaban was not made of Iga and Kôga men; Yoshimune staffed it with retainers from his own Kii domain (the Iga-mono and Kôga-mono were separate guard corps). Clip 117's aim « mettre fin à leurs querelles » is not documented either.
+- Clip 120: the Meiji government did not tax samurai or ninja families to make them disappear; their hereditary stipends were converted into bonds (1876) and many were ruined. G144 shows only the poverty.
+- Clip 110: that Hanzô Masanari was trained in ninjutsu as a child is tradition, not record; he was a samurai commander.
+- Clip 114: Hanzô died in 1596; Ieyasu became shogun in 1603. G135 shows the 1582 crossing of Iga, where his help is documented.
