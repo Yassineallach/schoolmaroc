@@ -2,6 +2,7 @@
 words only for places, dates and names (Sékigahara, 1600, 1854, Méïdji, 1876), written with the nib.
 Camera: Himiko act 1's spread copied literally (tools/plan_act5.py), no pull-back; fit keeps
 every painting whole in the frame.
+The act ends on chapter card II (C02, « Les ninjas »), with no narration.
 """
 import sys
 import importlib.util
@@ -26,7 +27,8 @@ BD.LAYOUT.update(POS)
 
 t = lambda c, w, n=1: cue(c, w, n)
 E = BD.Entry
-END = cue.total + 1.2
+CARD = cue.total + 0.6                  # chapter card II after the narration (no voice)
+END = CARD + 7.0
 
 # (code, label, when said, drift dx, dy, push)
 SEGS = [
@@ -52,6 +54,7 @@ SEGS = [
     ('G69', "les familles", t(59, 'Dans'), 0, 0, 1.05),
     ('G70', "le dojo", t(59, 'Leur'), 150, 0, 1.03),
     ('G71', "la gloire éternelle", t(60, 'La'), 0, 0, 1.05),
+    ('C02', 'Les ninjas', CARD, 0, 0, 1.04),
 ]
 
 ENTRIES = []
@@ -75,6 +78,8 @@ chain('G50', [(lambda at: write('Sékigahara', 84, 0.62, 0.10, at, frac='box'), 
 chain('G58', [(lambda at: write('1854', 84, 0.16, 0.10, at, frac='box'), t(51, 'mille'))])
 chain('G62', [(lambda at: write('Méïdji', 84, 0.48, 0.10, at, frac='box'), t(53, 'Meiji,'))])
 chain('G63', [(lambda at: write('1876', 84, 0.62, 0.08, at, frac='box'), t(54, 'mille'))])
+
+chain('C02', [(lambda at: write('Les ninjas', 120, 0.25, 0.22, at, frac='box'), CARD + 2.4)])
 
 SHOTS = [(0.0, BOARD.scene)]
 
