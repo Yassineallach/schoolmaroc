@@ -1,5 +1,5 @@
 """Acte 6 : Le monde des ombres. Narration clips 61-69, paintings G72-G81. Paintings soak in;
-words only for places, dates and names (XIIe siècle), written with the nib.
+words only for places, dates and names (12e siècle), written with the nib.
 Camera: Himiko act 1's spread copied literally (tools/plan_act6.py), no pull-back; fit keeps
 every painting whole in the frame.
 """
@@ -57,7 +57,7 @@ KEYS = fit(KEYS, scales=SCALE)
 BOARD = BD.Board(ENTRIES, before=act1.ENTRIES + act2.ENTRIES + act3.ENTRIES + act4.ENTRIES + act5.ENTRIES, end=END, cam=BD.Camera(KEYS))
 G, chain = chainer(ENTRIES)
 
-chain('G75', [(lambda at: write('XIIe siècle', 84, 0.06, 0.08, at, frac='box'), t(64, 'douzième'))])
+chain('G75', [(lambda at: write('12e siècle', 84, 0.06, 0.08, at, frac='box'), t(64, 'douzième'))])
 
 SHOTS = [(0.0, BOARD.scene)]
 

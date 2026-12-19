@@ -128,7 +128,7 @@ chapters III–VII.
 | G72 | 61 | Wars on the battlefield | — |
 | G73 | 62 | A world of shadows | — |
 | G74 | 63 | The shadow warriors | — |
-| G75 | 64 | An obscure origin | *XIIᵉ siècle* |
+| G75 | 64 | An obscure origin | *12e siècle* |
 | G76 | 65 | Shinobi: the one who hides | — |
 | G77 | 66 (1st) | Only spies, at first | — |
 | G78 | 66 (2nd) | Passing as ordinary people | — |
