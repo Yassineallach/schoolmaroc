@@ -57,7 +57,7 @@ KEYS = fit(KEYS, scales=SCALE)
 BOARD = BD.Board(ENTRIES, before=act1.ENTRIES + act2.ENTRIES + act3.ENTRIES + act4.ENTRIES + act5.ENTRIES, end=END, cam=BD.Camera(KEYS))
 G, chain = chainer(ENTRIES)
 
-chain('G75', [(lambda at: write('12e siècle', 84, 0.06, 0.08, at, frac='box'), t(64, 'douzième'))])
+chain('G75', [(lambda at: write('12e siècle', 84, 0.22, 0.12, at, frac='box'), t(64, 'douzième'))])
 
 SHOTS = [(0.0, BOARD.scene)]
 
