@@ -122,6 +122,51 @@ C02 soaks in as the next step of Himiko act 1's spread; « Les ninjas » is writ
 a 2 s hold, then the camera goes on to act 6. Music only (the mood turns from war to hushed tension). The same card opens
 chapters III–VII.
 
+## Act 6 — Ceux qui se cachent (clips 61–69): 10 paintings
+| Code | Clip | Painting | Words (places, dates and names only) |
+|---|---|---|---|
+| G72 | 61 | Wars on the battlefield | — |
+| G73 | 62 | A world of shadows | — |
+| G74 | 63 | The shadow warriors | — |
+| G75 | 64 | An obscure origin | *XIIᵉ siècle* |
+| G76 | 65 | Shinobi: the one who hides | — |
+| G77 | 66 (1st) | Only spies, at first | — |
+| G78 | 66 (2nd) | Passing as ordinary people | — |
+| G79 | 67 | Merchants, smiths, craftsmen, monks | — |
+| G80 | 68 | Black and masked, in broad daylight | — |
+| G81 | 69 | A whole life undiscovered | — |
+
+## Act 7 — L'art de tuer (clips 70–78): 10 paintings
+| Code | Clip | Painting | Words (places, dates and names only) |
+|---|---|---|---|
+| G82 | 70 | More and more in demand | — |
+| G83 | 71 | Castles guarded more closely | — |
+| G84 | 72 | Captured | — |
+| G85 | 73 (1st) | Masters of martial arts | — |
+| G86 | 73 (2nd) | Taijutsu | — |
+| G87 | 74 | Out of the fight, at once | — |
+| G88 | 75 | Weapons training | — |
+| G89 | 76 | Made for rooms and corridors | — |
+| G90 | 77 | Makibishi | — |
+| G91 | 78 | Against horsemen | — |
+
+## Act 8 — Les armes de l'ombre (clips 79–90): 13 paintings
+| Code | Clip | Painting | Words (places, dates and names only) |
+|---|---|---|---|
+| G92 | 79 | The kusarigama | — |
+| G93 | 80 | An enormous reach | — |
+| G94 | 81 | The chain, then the sickle | — |
+| G95 | 82 | Tekkō-kagi | — |
+| G96 | 83 (1st) | Shuriken and kunai | — |
+| G97 | 83 (2nd) | Thrown one after another | — |
+| G98 | 84 | Not a straight blade | — |
+| G99 | 85 | Mail under the kimono | — |
+| G100 | 86 | The smoke bomb | — |
+| G101 | 87 | Trained from childhood | — |
+| G102 | 88 | Survival, cliffs and walls | — |
+| G103 | 89 | The accents of every province | — |
+| G104 | 90 | Powder and poisons | — |
+
 ## Claims the narration got wrong: fixed by re-recording (Dec 2026)
 Clips 5, 9, 10, 14, 17, 19, 24, 31, 33, 37, 54, 102, 108, 110, 137, 138, 139, 152, 162, 163, 177, 181, 243, 267, 294 and 297
 were re-recorded with the corrected text in `RERECORD.md` and gain-matched to the clips they replace (originals kept outside git).
