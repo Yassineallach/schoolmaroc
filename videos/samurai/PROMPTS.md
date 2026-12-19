@@ -600,3 +600,14 @@ Draw: « La gloire des guerriers du Soleil-Levant est donc éternelle ». The sa
 Isolated on a plain white background.
 ```
 
+---
+
+## Chapter card II — Les ninjas (between act 5 and act 6; no narration)
+
+**C02 — Chapter II: Les ninjas**
+*Idea:* the chapter opens on war on the battlefield against « un monde d'ombres et de furtivité ». The card shows that other world: one figure, at night, above a castle that does not see it. The moon and the empty sky give the title its space (« Les ninjas », written by the nib in the upper left).
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « un monde d'ombres et de furtivité ». Japan, late 16th century, a clear night with a full moon. RIGHT half, the focal point: one ninja crouching low on the ridge of a castle roof, seen from the side and slightly behind, perfectly still, looking down to the right: a lean figure in close-fitting dark indigo clothes — a hood and a cloth wrapped over the lower face so that only the eyes show, a short jacket tied with a sash, narrow trousers bound at the shins, split-toe tabi socks; one hand resting on the roof tiles, a short straight sword with a square guard across his back. He is the darkest, most detailed part of the picture, a silhouette against the moon. Under him, the curved tiled roofs of the castle step down to the right, and far below, small and soft, a courtyard where two guards with spears stand beside a glowing paper lantern, unaware of him. The full moon is a large disc of bare white paper, low behind his shoulder. LEFT half: open, calm night sky in very pale, smooth washes, with nothing in it except a few faint thin clouds near the bottom — keep the whole upper-left quarter empty and pale.
+Isolated on a plain white background.
+```

@@ -116,6 +116,12 @@ Period: the act's clips 3–9 describe the origins (late Heian, 12th century): e
 | G70 | 59 (2nd) | Practised around the world | — |
 | G71 | 60 | Eternal glory | — |
 
+
+## Chapter card II — Les ninjas (between acts 5 and 6, no narration, about 7 s)
+C02 soaks in as the next step of Himiko act 1's spread; « Les ninjas » is written by the nib in the empty upper-left sky;
+a 2 s hold, then the camera goes on to act 6. Music only (the mood turns from war to hushed tension). The same card opens
+chapters III–VII.
+
 ## Claims the narration got wrong: fixed by re-recording (Dec 2026)
 Clips 5, 9, 10, 14, 17, 19, 24, 31, 33, 37, 54, 102, 108, 110, 137, 138, 139, 152, 162, 163, 177, 181, 243, 267, 294 and 297
 were re-recorded with the corrected text in `RERECORD.md` and gain-matched to the clips they replace (originals kept outside git).
