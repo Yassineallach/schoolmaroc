@@ -242,3 +242,57 @@ re-recorded in full (samurai_edit_2) and gain-matched to the clips they replace 
 - Clip 120: the Meiji government did not tax samurai or ninja families to make them disappear; their hereditary stipends were converted into bonds (1876) and many were ruined. G144 shows only the poverty.
 - Clip 110: that Hanzô Masanari was trained in ninjutsu as a child is tradition, not record; he was a samurai commander.
 - Clip 114: Hanzô died in 1596; Ieyasu became shogun in 1603. G135 shows the 1582 crossing of Iga, where his help is documented.
+
+## Act 13 — Yoshitsune (clips 127–133): 10 paintings
+| Code | Clip | Painting | Words (places, dates and names only) |
+|---|---|---|---|
+| G151 | 127 | The warrior elite | — |
+| G152 | 128 | Some stood out | — |
+| G153 | 129 (1st) | Minamoto no Yoshitsune | *Minamoto no Yochitsoune* |
+| G154 | 129 (2nd, « la lignée ») | Minamoto against Taira | — |
+| G155 | 130 | The failed rebellion | — |
+| G156 | 131 | Sent to Kurama-dera | *Kourama-déra* |
+| G157 | 132 (1st) | Escaping the monks | — |
+| G158 | 132 (2nd, « où ») | The tengu teaches the sword | — |
+| G159 | 133 (1st) | Dan-no-ura | — |
+| G160 | 133 (2nd, « ouvrant ») | Kamakura | *Kamakoura* |
+
+## Act 14 — Kusunoki et Tomoe (clips 134–143): 14 paintings
+| Code | Clip | Painting | Words (places, dates and names only) |
+|---|---|---|---|
+| G161 | 134 | Kusunoki Masashige | *Kousounoki Masachigué* |
+| G162 | 135 | The civil war | — |
+| G163 | 136 | Defending the emperor | — |
+| G164 | 137 (1st) | Takauji marches on Kyoto | *1336*, *Kyôto* |
+| G165 | 137 (2nd, « Kousounoki ») | The advice refused | — |
+| G166 | 138 | Seven hundred to Minatogawa | *Minatogawa* |
+| G167 | 139 (1st) | The last moment | — |
+| G168 | 139 (2nd, « Fidèle ») | The symbol of loyalty | — |
+| G169 | 140 (1st) | Tomoe | *Tomoé* |
+| G170 | 140 (2nd, « Dès ») | Trained as a child | — |
+| G171 | 141 | Beauty and danger | — |
+| G172 | 142 | Where the fighting was worst | — |
+| G173 | 143 (1st) | At her husband's side? | — |
+| G174 | 143 (2nd, « D'autres ») | Or a nun? | — |
+
+## Act 15 — Le Dragon borgne (clips 144–153): 12 paintings
+| Code | Clip | Painting | Words (places, dates and names only) |
+|---|---|---|---|
+| G175 | 144 (1st) | Date Masamune | *Daté Masamoune* |
+| G176 | 144 (2nd, « Dans ») | Smallpox | — |
+| G177 | 145 | Active and ambitious | — |
+| G178 | 146 | First battle at fourteen | — |
+| G179 | 147 | The crescent moon | — |
+| G180 | 148 (1st) | The poisoned meal | — |
+| G181 | 148 (2nd, « Elle ») | The favoured brother | — |
+| G182 | 149 | The One-Eyed Dragon | — |
+| G183 | 150 | Castles and lands | — |
+| G184 | 151 | Europeans welcome | — |
+| G185 | 152 | The embassy sails | *Hasékoura Tsounénaga* |
+| G186 | 153 | Rome | *Rome* |
+
+## Claims in clips 127–153 that are doubtful (kept off screen, no words on them)
+- Clip 131: Yoshitsune was not sent to Kurama-dera as a baby but as a boy (about 7 to 11); G156 shows a small boy.
+- Clip 135: the dates 1324–1339 are loose (the war proper ran 1331–1336, Go-Daigo died in 1339); no date written on G162.
+- Clip 140: Tomoe's birth year (about 1157) is a guess, and she may be partly legendary; only her name is written.
+- Clip 148: the poisoning by his mother is a tradition that historians dispute; no words on G180–G181.
