@@ -33,8 +33,8 @@ END = CARD + 7.0
 SEGS = [
     ('G141', "Meiji", t(119, 'Cette'), 150, 0, 1.03),
     ('G142', "en Amérique", t(119, 'On'), 150, 0, 1.03),
-    ('G143', "plus d’armes", t(120, 'Pendant'), 150, 0, 1.03),
-    ('G144', "des temps durs", t(120, 'Pour'), 150, 0, 1.03),
+    ('G143', "plus d’armes", t(120, 'Les') - 1.84, 150, 0, 1.03),
+    ('G144', "des temps durs", t(120, 'En'), 150, 0, 1.03),
     ('G145', "nouveaux noms", t(121, 'Beaucoup'), 150, 0, 1.03),
     ('G146', "la magie", t(122, 'C'), 150, 0, 1.03),
     ('G147', "voler, courir sur l’eau", t(123, 'Les'), 150, 0, 1.03),

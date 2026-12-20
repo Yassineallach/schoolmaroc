@@ -32,15 +32,14 @@ END = cue.total + 1.2
 SEGS = [
     ('G129', "Hattori Hannzô", t(109, 'Avec'), 0, 0, 1.05),
     ('G130', "Mikawa", t(110, 'Hattori'), 150, 0, 1.03),
-    ('G131', "enfant", t(110, 'comme'), 150, 0, 1.03),
     ('G132', "au service d’Ieyasu", t(111, 'À'), 150, 0, 1.03),
     ('G133', "le démon", t(112, 'sa'), 150, 0, 1.03),
     ('G134', "les otages", t(113, 'L’une'), 150, 0, 1.03),
-    ('G135', "la traversée d’Iga", t(114, 'Grâce'), 150, 0, 1.03),
+    ('G135', "la traversée d’Iga", t(114, 'En'), 150, 0, 1.03),
     ('G136', "la paix", t(115, 'Avec'), 150, 0, 1.03),
     ('G137', "les secrets", t(116, 'Ces'), 150, 0, 1.03),
     ('G138', "Yoshimune", t(117, 'Pour'), 150, 0, 1.03),
-    ('G139', "une organisation secrète", t(118, 'L’Oniwabannchou'), 150, 0, 1.03),
+    ('G139', "une organisation secrète", t(118, 'L'), 150, 0, 1.03),
     ('G140', "espionner", t(118, 'Son'), 150, 0, 1.03),
 ]
 
@@ -59,6 +58,7 @@ KEYS = fit(KEYS, scales=SCALE)
 BOARD = BD.Board(ENTRIES, before=act1.ENTRIES + act2.ENTRIES + act3.ENTRIES + act4.ENTRIES + act5.ENTRIES + act6.ENTRIES + act7.ENTRIES + act8.ENTRIES + act9.ENTRIES + act10.ENTRIES, end=END, cam=BD.Camera(KEYS))
 G, chain = chainer(ENTRIES)
 
+chain('G135', [(lambda at: write('1582', 84, 0.40, 0.04, at, frac='box'), t(114, 'En') + 3.3)])
 chain('G129', [(lambda at: write('Hattori Hannzô', 84, 0.05, 0.14, at, frac='box'), t(109, 'Hattori'))])
 
 SHOTS = [(0.0, BOARD.scene)]

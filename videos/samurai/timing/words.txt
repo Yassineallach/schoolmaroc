@@ -217,7 +217,7 @@ Selon@0.00 la@0.84 légende,@0.98 les@1.78 deux@1.84 écoles@2.02 se@2.46 seraie
 == 109
 Avec@0.00 cet@0.30 essor@0.54 des@0.82 activités@0.92 des@1.46 ninjas,@1.58 beaucoup@2.46 sont@2.62 devenus@2.84 des@3.20 guerriers@3.30 légendaires.@3.58 Le@4.62 plus@4.70 célèbre@4.86 fut@5.28 Hattori@5.50 Hannzô,@6.02 de@6.90 son@7.06 vrai@7.22 nom@7.44 Hattori@7.64 Masanari.@8.08
 == 110
-Hattori@0.00 Hannzô@0.66 est@1.02 né@1.22 dans@1.32 la@1.48 province@1.58 de@1.88 Mikawa,@2.06 dans@2.88 une@2.96 famille@3.12 originaire@3.40 d@3.94 'Iga,@4.12 et,@4.88 comme@5.12 le@5.26 voulait@5.42 la@5.70 tradition@5.82 de@6.20 son@6.38 clan,@6.52 a@7.16 été@7.28 initié@7.46 enfant@7.96 aux@8.22 arts@8.50 du@8.68 ninndjoutsou.@8.82
+Hattori@0.00 Hannzô@0.52 est@0.92 né@1.22 dans@1.30 la@1.44 province@1.54 de@1.80 Mikawa,@1.98 dans@2.78 une@3.02 famille@3.18 originaire@3.50 d@4.08 'Iga.@4.18
 == 111
 À@0.00 l’âge@0.28 de@0.44 seize@0.52 ans,@0.70 il@1.08 a@1.14 été@1.24 engagé@1.34 comme@1.74 samouraï@1.88 au@2.38 service@2.46 de@2.72 Tokougawa@2.94 Iéyassou.@3.62 Hannzô@5.00 maniait@5.36 la@5.72 lance@5.78 en@5.96 maître.@6.08
 == 112
@@ -225,19 +225,19 @@ sa@0.00 bravoure@0.24 et@0.72 sa@0.82 férocité@0.94 sur@1.44 le@1.64 champ@1.7
 == 113
 L’une@0.00 de@0.42 ses@0.52 plus@0.66 grandes@0.80 contributions@1.02 fut@1.58 le@2.32 sauvetage@2.42 de@2.94 l’épouse@3.04 et@3.50 du@3.64 fils@3.78 de@3.98 Tokougawa,@4.10 qui@5.16 étaient@5.30 retenus@5.44 en@5.88 otages.@5.98
 == 114
-Grâce@0.00 à@0.46 Hattori@0.56 Hannzô,@0.90 Tokougawa@1.58 a@2.14 pu@2.28 survivre@2.34 au@2.88 Sengoku@2.90 Djidaï@3.30 et@3.90 obtenir@4.00 le@4.40 titre@4.48 de@4.74 chogoun.@4.82
+En@0.00 1582,@0.32 Hattori@1.54 Hannzô@1.94 a@2.28 guidé@2.34 Tokougawa@2.58 à@3.06 travers@3.28 les@3.54 montagnes@3.66 d@4.02 'Iga,@4.10 et@4.76 lui@4.84 a@4.92 sans@5.06 doute@5.18 sauvé@5.34 la@5.70 vie.@5.78
 == 115
 Avec@0.00 la@0.46 fin@0.64 des@0.76 guerres,@0.90 les@1.58 clans@1.66 de@1.90 ninja@1.98 sont@2.30 devenus@2.64 une@3.02 source@3.12 d@3.40 'inquiétude@3.66 sérieuse@4.06 pour@4.68 les@5.12 seigneurs@5.24 féodots.@5.70
 == 116
 Ces@0.00 clans@0.34 avaient@0.62 accumulé@0.78 beaucoup@1.36 d’informations@1.70 sur@2.44 les@2.62 membres@2.76 de@3.04 la@3.14 noblesse,@3.22 les@4.04 routes@4.46 commerciales@4.66 et@5.42 les@5.48 fraudes@5.58 du@5.96 gouvernement.@6.06
 == 117
-Pour@0.00 contrôler@0.26 ces@0.66 clans@0.76 et@1.06 mettre@1.20 fin@1.36 à@1.72 leurs@1.82 querelles,@1.92 le@2.58 chogoun@2.64 Tokougawa@2.98 Yochimoune,@3.50 huitième@4.62 chogoun@5.04 de@5.44 la@5.56 lignée@5.68 des@5.96 Tokougawa,@6.02 a@7.02 créé@7.16 l’Oniwabannchou.@7.56
+Pour@0.00 surveiller@0.26 le@0.68 pays,@0.78 le@1.56 chogoun@1.64 Tokougawa@1.96 Yochimoune,@2.48 huitième@3.28 chogoun@3.64 de@4.02 la@4.12 lignée@4.22 des@4.48 Tokougawa,@4.56 a@5.44 créé@5.52 l@5.84 'Oniwabannchou.@5.92
 == 118
-L’Oniwabannchou@0.56 était@1.12 une@1.28 organisation@1.52 secrète,@2.02 composée@2.84 de@3.50 membres@3.62 des@4.00 clans@4.22 Iga@4.48 et@4.86 Kôga@5.06 au@5.38 service@5.52 du@5.80 chogounat.@5.96 Son@6.80 rôle@6.98 principal@7.18 était@7.66 d’espionner@8.06 les@8.62 seigneurs@8.74 féodaux@9.14 afin@9.74 de@9.94 prévenir@10.10 les@10.48 rébellions@10.66 ou@11.22 la@11.38 corruption.@11.48
+L@0.00 'Oniwabannchou@0.32 était@1.00 une@1.28 organisation@1.52 secrète,@2.00 composée@2.96 de@3.34 fidèles@3.44 venus@3.78 de@4.14 son@4.24 propre@4.40 domaine@4.72 de@5.14 Kii.@5.26 Son@6.20 rôle@6.56 principal@6.72 était@7.16 d@7.58 'espionner@7.74 les@8.06 seigneurs@8.16 féodaux@8.50 afin@9.06 de@9.50 prévenir@9.64 les@9.96 rébellions@10.10 ou@10.62 la@10.76 corruption.@10.88
 == 119
 Cette@0.00 organisation@0.34 a@0.86 existé@1.36 officiellement@1.82 jusqu@2.46 'au@2.62 début@2.82 de@3.14 la@3.62 restauration@3.70 de@4.36 Meiji.@4.54 On@5.64 croit@5.70 que@5.90 certains@6.00 de@6.34 ces@6.56 membres@6.72 auraient@7.24 été@7.54 envoyés@7.68 aux@8.18 États@8.28 -Unis@8.50 pour@8.84 espionner@9.06 le@9.64 gouvernement@9.74 américain.@10.04
 == 120
-Pendant@0.00 la@0.34 restauration@0.42 de@0.92 Meiji,@1.02 les@1.94 membres@2.00 des@2.34 familles@2.44 de@2.76 Samurai@2.88 et@3.42 de@3.78 Ninja@3.92 ont@4.26 été@4.90 interdits@5.06 de@5.52 port@5.62 d@5.86 'armes.@6.04 Pour@6.74 tenter@6.92 de@7.24 faire@7.34 disparaître@7.46 ces@8.02 familles,@8.22 le@9.12 gouvernement@9.20 japonais@9.52 leur@10.16 a@10.32 imposé@10.46 de@11.06 lourds@11.16 de@11.44 taxe.@11.54
+Les@1.84 samouraïs@2.30 ont@2.76 perdu@2.82 le@3.06 droit@3.26 de@3.46 porter@3.58 les@3.80 armes.@4.00 En@4.68 1876,@4.82 le@6.02 gouvernement@6.10 a@6.42 supprimé@6.66 leurs@7.18 pensions,@7.30 et@8.10 beaucoup@8.30 de@8.56 familles@8.70 ont@9.10 été@9.30 ruinées.@9.46
 == 121
 Beaucoup@0.00 entent@0.70 alors@0.96 fuits@1.04 vers@1.48 d@1.68 'autres@1.86 régions@1.98 du@2.40 Japon@2.50 en@2.80 changeant@3.02 de@3.38 nom@3.50 de@3.64 famille.@3.72
 == 122
