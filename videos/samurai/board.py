@@ -28,6 +28,8 @@ CW, CH = 2600, 1500            # each drawing's own canvas: room around it for i
 SCALE = 1.00                  # drawings are drawn smaller than the frame, so the board shows around them
 ZOOM = 0.90                   # camera framing at rest (the user: the framing in each view; drawings were too small)
 PUSH = float(os.environ.get('VOX_PUSH', 0.08))   # a very slow zoom in on every view (the user), from the moment the camera lands
+NEIGHBOURS = os.environ.get('VOX_NEIGHBOURS', '0') == '1'  # 1: keep the neighbouring paintings while resting
+REST_FADE = 0.7   # seconds for the neighbours to fade out after the camera lands, and back in before it leaves
 NOLOCK = os.environ.get('VOX_NOLOCK', '1') == '1'  # every view zooms, none locked off (the user)
 DIP = 1 / 5200                # on a travel the camera pulls back with the distance (an infinite canvas)
 PAN = 1.5                     # seconds for a travel to the neighbouring drawing; longer travels take longer
@@ -500,8 +502,15 @@ class Board:
             z *= math.cos(a) + math.sin(a) * W / H
         frame = ground(cx, cy, z)
         items = [(None, b_) for b_ in self.before] + [(e, e.code) for e in self.entries if not e.look]
+        rest = self.rest(t)
+        focus = None
+        if rest > 0:
+            focus = min((e if e is not None else b_ for e, b_ in items),
+                        key=lambda q: (world(q.code)[0] + q.offset[0] - cx) ** 2 + (world(q.code)[1] + q.offset[1] - cy) ** 2).code
         for e, b_ in items:
             src = e if e is not None else b_
+            if rest >= 0.999 and src.code != focus:
+                continue
             wx, wy = world(src.code)
             wx, wy = wx + src.offset[0], wy + src.offset[1]
             dz = z * getattr(src, 'depth', 1.0)   # parallax: depth > 1 sits nearer the camera, moves faster
@@ -516,6 +525,8 @@ class Board:
                 last = max([e.start + PL.draw_time(e)] + [fn.sound[0] + fn.sound[1] for fn in e.extras if hasattr(fn, 'sound')])
                 c = self.cell(e, t, final=t > last + 0.3)
             c = c.resize((max(1, int(CW * dz)), max(1, int(CH * dz))), Image.BILINEAR)
+            if rest > 0 and src.code != focus:
+                c.putalpha(c.getchannel('A').point(lambda v, f=1 - rest: int(v * f)))
             frame.alpha_composite(c, (int(round(sx - c.width / 2)), int(round(sy - c.height / 2))))
         for m in self.before_marks:
             m.draw(frame, 1e6, cx, cy, z)
@@ -543,6 +554,22 @@ class Board:
                     at, dur, sp = fn.sound
                     sfx('draw', at, W / 2, dur=dur, gate=PL.gate(sp(), dur))
         return s
+
+    def rest(self, t):
+        """How far the neighbours have faded away (0 shown, 1 gone) while the camera rests on one
+        painting (the user: « too much interference between scenes, the previous scene appears in
+        another scene »): they fade out as a drift begins and back in before the next travel."""
+        if self.cam is None or NEIGHBOURS:
+            return 0.0
+        ks = self.cam.keys
+        for a, b in zip(ks, ks[1:]):
+            if a[0] <= t < b[0]:
+                if (b[4] if len(b) > 4 else 'go') != 'drift':
+                    return 0.0
+                u = min(t - a[0], b[0] - t) / REST_FADE
+                u = min(1.0, max(0.0, u))
+                return u * u * (3 - 2 * u)
+        return 0.0
 
     def mood_at(self, t):
         ks = self.mood
