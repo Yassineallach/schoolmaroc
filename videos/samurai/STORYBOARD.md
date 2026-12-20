@@ -296,3 +296,71 @@ re-recorded in full (samurai_edit_2) and gain-matched to the clips they replace 
 - Clip 135: the dates 1324–1339 are loose (the war proper ran 1331–1336, Go-Daigo died in 1339); no date written on G162.
 - Clip 140: Tomoe's birth year (about 1157) is a guess, and she may be partly legendary; only her name is written.
 - Clip 148: the poisoning by his mother is a tradition that historians dispute; no words on G180–G181.
+
+## Act 16 — Tadakatsu et Yukimura (clips 154–168): 21 paintings
+| Code | Clip | Painting | Words (places, dates and names only) |
+|---|---|---|---|
+| G187 | 154 (1st) | Honda Tadakatsu | *Tadakatsou* |
+| G188 | 154 (2nd, « Au cours ») | Fifty-five campaigns | — |
+| G189 | 155 | In the front line | — |
+| G190 | 156 | Serving Ieyasu | *Tokougawa Iéyassou* |
+| G191 | 157 (1st) | A giant | — |
+| G192 | 157 (2nd, « ce qui ») | Tonbo-giri | — |
+| G193 | 158 | The antlered helmet | — |
+| G194 | 159 | Samurai among samurai | — |
+| G195 | 160 (1st) | Sanada Yukimura | *Sanada Youkimoura* |
+| G196 | 160 (2nd, « Il était ») | The demon of war | — |
+| G197 | 161 | The Sanada and the Tokugawa | — |
+| G198 | 162 (1st) | Hidetada on the Nakasendō | *1600* |
+| G199 | 162 (2nd, « Youkimoura et ») | Ueda, 1600 | *Ouéda* |
+| G200 | 163 (1st) | The siege held | — |
+| G201 | 163 (2nd, « si bien ») | Too late for Sekigahara | *Sékigahara* |
+| G202 | 164 | The oath | — |
+| G203 | 165 | Osaka | *Ôsaka* |
+| G204 | 166 | Almost reaching Ieyasu | — |
+| G205 | 167 (1st) | The fall | — |
+| G206 | 167 (2nd, « Ses adversaires ») | The greatest warrior of Japan | — |
+| G207 | 168 | Ieyasu, 1616 | *1616* |
+
+## Act 17 — Nobunaga (clips 169–176): 11 paintings
+| Code | Clip | Painting | Words |
+|---|---|---|---|
+| G208 | 169 | Oda Nobunaga, 1534 | *Oda Nobounaga*, *1534* |
+| G209 | 170 (1st) | The fool of Owari | — |
+| G210 | 170 (2nd, « parce qu'il ») | With the village boys | — |
+| G211 | 171 | The dancer | — |
+| G212 | 172 | The guns | — |
+| G213 | 173 (1st) | Conquest | — |
+| G214 | 173 (2nd, « en battant ») | Lords defeated | — |
+| G215 | 174 | Akechi Mitsuhide | *Akétchi Mitsouhidé* |
+| G216 | 175 (1st) | Honnō-ji surrounded | *Honnô-dji* |
+| G217 | 175 (2nd, « Sans issue ») | No way out | — |
+| G218 | 176 | The temple burns | — |
+
+## Act 18 — Musashi (clips 177–190): 16 paintings, ending on chapter card IV
+| Code | Clip | Painting | Words |
+|---|---|---|---|
+| G219 | 177 | Miyamoto village | *Miyamoto* |
+| G220 | 178 | A violent child | — |
+| G221 | 179 | Arima Kihei | *Arima Kihéï* |
+| G222 | 180 | The wooden staff | — |
+| G223 | 181 | Sekigahara | — |
+| G224 | 182 (1st) | The journey | — |
+| G225 | 182 (2nd, « en défiant ») | Challenging the schools | — |
+| G226 | 183 | A famous name | *Miyamoto Moussachi* |
+| G227 | 184 | Refusing the lords | — |
+| G228 | 185 | Ganryū-jima, 1612 | *1612*, *Gann-ryou-djima* |
+| G229 | 186 | The oar | — |
+| G230 | 187 | Never defeated | — |
+| G231 | 188 (1st) | The cave | — |
+| G232 | 188 (2nd, « et a écrit ») | The Book of Five Rings | — |
+| G233 | 189 | Two swords | — |
+| G234 | 190 | The greatest swordsman | — |
+| C04 | card | Chapter card IV: Les rônine | *Les rônine* |
+
+## Claims in clips 154–190 that are doubtful (kept off screen, no words on them)
+- Clips 154–155: « never wounded in fifty-five campaigns » is the traditional account of Tadakatsu, not a documented fact.
+- Clip 160: « le démon rouge de la guerre » is a nickname more usually given to Ii Naomasa (his « red devils »); Yukimura's troops did wear red at Osaka, and he was praised as « the best warrior in Japan ». No words on G196.
+- Clip 162: the Sanada had a little more than two thousand men (about 2,500 is often given); « environ » keeps it acceptable.
+- Clip 172: most of Nobunaga's guns were made in Japan (Sakai, Kunitomo) after the Portuguese brought the first ones; he did buy from Portuguese traders too.
+- Clip 177: Musashi's birthplace (Miyamoto in Mimasaka or in Harima) and his father's identity are debated.
