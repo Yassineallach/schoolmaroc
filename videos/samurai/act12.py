@@ -59,10 +59,10 @@ KEYS = fit(KEYS, scales=SCALE)
 BOARD = BD.Board(ENTRIES, before=act1.ENTRIES + act2.ENTRIES + act3.ENTRIES + act4.ENTRIES + act5.ENTRIES + act6.ENTRIES + act7.ENTRIES + act8.ENTRIES + act9.ENTRIES + act10.ENTRIES + act11.ENTRIES, end=END, cam=BD.Camera(KEYS))
 G, chain = chainer(ENTRIES)
 
-chain('G148', [(lambda at: write('Mandchourie', 84, 0.06, 0.06, at, frac='box'), t(124, 'Lors') + 3.3),
-              (lambda at: write('1931', 84, 0.50, 0.06, at, frac='box'), t(124, 'Lors') + 4.0)])
+chain('G148', [(lambda at: write('Mandchourie', 84, 0.16, 0.12, at, frac='box'), t(124, 'Lors') + 3.3),
+              (lambda at: write('1931', 84, 0.56, 0.12, at, frac='box'), t(124, 'Lors') + 4.0)])
 
-chain('C03', [(lambda at: write('Les grands samouraïs', 120, 0.05, 0.10, at, frac='box'), CARD + 2.4)])
+chain('C03', [(lambda at: write('Les grands samouraïs', 120, 0.24, 0.14, at, frac='box'), CARD + 2.4)])
 
 SHOTS = [(0.0, BOARD.scene)]
 
