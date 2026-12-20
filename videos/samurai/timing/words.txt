@@ -250,3 +250,57 @@ Lors@0.00 de@0.38 l’invasion@0.50 japonaise@0.88 de@1.40 la@1.46 Mandchourie,@
 Les@0.00 ninjas@0.70 n’ont@1.10 jamais@1.34 été@1.54 officiellement@1.82 supprimés,@2.40 et@3.34 certaines@3.52 familles@3.76 ont@4.34 conservé@4.48 les@5.02 anciens@5.14 noms@5.52 de@5.72 leurs@5.86 ancêtres.@6.00
 == 126
 Il@0.00 n’est@0.50 pas@0.68 exclu@0.78 que@1.28 des@1.42 ninjas@1.56 se@1.98 trouvent@2.24 encore@2.56 parmi@2.82 nous@3.26 aujourd’hui,@3.40 observant@4.42 notre@4.94 monde@5.08 en@5.38 guerriers@5.52 cachés.@5.82
+== 127
+Les@0.00 samouraïs@0.54 formaient@1.16 la@1.50 caste@1.60 de@1.98 guerriers@2.24 la@2.58 plus@2.70 importante@2.86 du@3.34 Japon@3.54 féodal.@3.74 La@4.64 bravoure@4.86 et@5.38 la@5.54 loyauté@5.64 de@6.12 ces@6.22 guerriers@6.36 d’élite@6.68 étaient@7.06 légendaires.@7.34
+== 128
+Mais,@0.00 même@0.62 parmi@0.84 eux,@1.20 certains@1.80 se@2.06 sont@2.26 distingués@2.42 par@3.00 leurs@3.14 exploits@3.30 martiaux@3.74 ou@4.70 par@4.82 leur@4.96 talent@5.10 de@5.40 chefs@5.50 de@5.66 troupes@5.82 sur@6.14 les@6.24 champs@6.36 de@6.58 bataille.@6.58
+== 129
+Minamoto@0.00 no@0.62 Yochitsoune@0.82 fut@1.52 un@1.74 grand@1.92 samouraï,@2.10 membre@2.92 du@3.32 clan@3.44 Minamoto.@3.62 Il@4.48 était@4.56 le@4.72 neuvième@4.86 fils@5.22 de@5.48 la@5.64 lignée@5.74 Minamoto,@6.00 qui@6.80 a@7.02 mené@7.12 une@7.36 guerre@7.48 contre@7.72 le@7.98 clan@8.14 Taïra@8.32 pour@8.74 le@8.94 contrôle@9.06 du@9.38 Japon.@9.58
+== 130
+Après@0.00 une@0.64 rébellion@0.84 manquée@1.30 contre@1.64 les@1.84 Taïra,@2.04 dont@2.68 la@2.84 puissance@2.96 militaire@3.30 était@3.72 supérieure,@3.90 les@5.06 deux@5.14 frères@5.30 aînés@5.68 de@6.00 Yochitsoune@6.12 ont@6.98 été@7.20 éliminés.@7.40
+== 131
+L@0.00 'Ochitsoune,@0.28 alors@1.18 tout@1.32 bébé,@1.62 a@2.30 été@2.38 envoyé@2.52 grandir@2.88 dans@3.24 un@3.36 temple,@3.54 le@3.90 Kourama@3.96 -déra,@4.28 près@4.82 de@4.94 la@5.06 ville@5.14 de@5.28 Kyôto.@5.40
+== 132
+Selon@0.00 la@0.48 légende,@0.62 dans@1.42 sa@1.42 jeunesse,@1.60 Yochitsoune@2.10 a@2.60 échappé@2.66 à@3.04 la@3.10 surveillance@3.18 des@3.56 moines@3.80 du@4.00 temple@4.12 pour@4.44 se@4.80 réfugier@4.96 dans@5.38 la@5.48 montagne,@5.58 où@6.42 il@6.64 a@6.74 appris@6.84 l’art@7.10 du@7.36 sabre@7.50 auprès@7.90 d’une@8.14 créature@8.30 surnaturelle,@8.64 un@9.84 tèngou.@9.92
+== 133
+Devenue@0.00 adulte,@0.62 Yoshitsun@1.24 est@1.86 devenu@2.06 un@2.40 grand@2.50 général.@2.66 Sous@3.64 son@3.74 commandement,@3.86 les@4.60 Minamoto@4.70 ont@5.18 détruit@5.52 le@5.88 clan@6.00 Taira,@6.22 ouvrant@7.14 la@7.48 voix@7.60 au@7.78 premier@7.94 Shobuna@8.28 de@8.70 l@8.82 'histoire@8.90 japonaise,@9.10 celui@9.82 de@9.96 Kamakura.@10.12
+== 134
+Kousounoki@0.00 Masachigué@0.68 est@1.42 l’un@1.72 des@1.86 principaux@1.94 symboles@2.46 de@2.88 loyauté@2.92 dans@3.48 l’histoire@3.62 des@3.94 samouraïs.@4.08 Il@5.18 a@5.30 vécu@5.40 sous@5.70 le@5.82 chogounat@5.92 de@6.38 Kamakoura@6.48 et@7.12 a@7.54 servi@7.62 l’empereur@7.88 Go@8.30 -Daïgo.@8.44
+== 135
+Entre@0.00 mille@0.40 trois@0.76 cent@0.96 vingt@1.10 -quatre@1.28 et@1.64 mille@1.82 trois@2.02 cent@2.20 trente@2.30 -neuf,@2.48 une@3.30 guerre@3.44 civile@3.64 a@4.16 opposé@4.32 le@4.84 gouvernement@4.94 impérial@5.32 aux@5.98 forces@6.24 du@6.58 chogounat.@6.80
+== 136
+Kousounoki@0.00 a@1.08 livré@1.22 de@1.50 nombreuses@1.64 batailles@2.18 pour@2.60 défendre@2.76 la@3.22 famille@3.34 impériale,@3.66 mais@4.70 les@5.00 ennemis@5.16 étaient@5.48 nombreux@5.64 et@6.12 déterminés.@6.44
+== 137
+En@0.00 mille@0.26 trois@0.54 cent@0.72 trente@0.84 -six,@1.06 Achikaga@1.72 Takaoudji@2.14 a@2.32 marché@2.38 sur@2.56 Kyôto@2.80 avec@3.12 une@3.28 immense@3.48 armée.@3.70 Kousounoki@4.58 a@5.00 conseillé@5.36 à@5.92 l@6.10 'empereur@6.20 de@6.54 se@6.60 réfugier@6.74 sur@7.22 le@7.36 mont@7.50 Hiéï,@7.64 mais@8.58 la@8.78 cour@8.90 a@9.10 refusé.@9.24
+== 138
+Cousounoki@0.00 a@0.70 obéi.@0.82 Avec@1.84 environ@2.06 700@2.42 guerriers@2.72 fidèles@3.26 à@3.66 l@3.70 'empereur,@3.76 il@4.58 a@4.66 marché@4.74 à@4.96 la@5.12 rencontre@5.16 d@5.62 'un@5.72 ennemi@5.78 bien@6.04 plus@6.24 nombreux,@6.42 à@7.06 Minatogawa.@7.12
+== 139
+Kousounoki@0.00 Masachigué@0.70 est@1.42 mort@1.60 lors@1.84 de@2.04 cette@2.20 bataille@2.36 avec@2.88 son@3.00 frère.@3.16 Peu@3.98 après,@4.06 l@4.76 'empereur@4.94 a@5.26 dû@5.32 fuir@5.42 sur@5.68 le@5.80 mont@5.94 Hiéï.@6.10 Fidèle@6.90 jusqu@7.28 'au@7.40 bout,@7.60 Kousounoki@7.92 est@8.40 devenu@8.54 le@8.82 symbole@8.90 même@9.32 de@9.52 la@9.68 loyauté.@9.78
+== 140
+Tomoé@0.00 est@0.60 née@0.84 vers@1.00 mille@1.16 cent@1.50 cinquante@1.62 -sept@1.96 dans@2.24 une@2.44 famille@2.62 de@2.94 samouraïs.@3.08 Dès@4.00 l’enfance,@4.20 elle@4.82 a@4.88 été@4.98 entraînée@5.12 au@5.56 maniement@5.66 de@6.10 l’arc@6.20 et@6.58 de@6.92 la@7.04 naguinata,@7.12 une@8.24 lourde@8.40 hallebarde@8.90 capable@9.40 de@9.68 faire@10.00 tomber@10.14 un@10.46 cheval.@10.56
+== 141
+Outre@0.00 sa@0.70 redoutable@0.84 valeur@1.32 guerrière,@1.52 Tomoe@2.42 avait@2.76 la@2.96 réputation@3.10 d@3.66 'être@3.80 une@3.92 très@4.10 belle@4.36 femme,@4.56 parfaite@5.30 alliance@5.66 de@5.86 beauté@6.06 et@6.44 de@6.54 danger.@6.64
+== 142
+Elle@0.00 combattait@0.30 en@0.78 armure@0.92 lourde@1.32 et@1.78 se@1.92 trouvait@2.04 toujours@2.36 aux@2.68 points@3.00 les@3.28 plus@3.72 dangereux@3.86 de@4.50 la@4.66 bataille.@4.76
+== 143
+Sa@0.00 fin@0.28 demeure@0.50 incertaine.@0.86 Certains@1.78 disent@2.22 qu@2.40 'elle@2.54 est@2.60 morte@2.70 au@3.04 côté@3.34 de@3.56 son@3.68 mari@3.84 lors@4.20 d@4.64 'une@4.78 bataille.@4.86 D@5.68 'autres@5.92 affirment@6.12 qu@6.80 'elle@7.06 a@7.14 fini@7.20 ses@7.48 jours@7.70 en@8.00 vivant@8.24 comme@8.58 non@8.76 -bouddhiste.@9.00
+== 144
+Date@0.00 Masamune@0.34 fut@0.98 l@1.24 'un@1.34 des@1.40 samouraïs@1.50 les@2.12 plus@2.18 emblématiques@2.32 de@2.90 l@3.12 'époque@3.22 des@3.42 dos.@3.62 Dans@4.36 son@4.54 enfance,@4.70 il@5.52 a@5.60 contracté@5.70 la@6.16 variole,@6.26 une@6.94 maladie@7.04 infectieuse@7.46 qui@8.18 lui@8.40 a@8.54 fait@8.64 perdre@8.78 l@9.04 'œil@9.20 droit.@9.30
+== 145
+Bien@0.00 que@0.38 la@0.56 perte@0.66 d@1.06 'un@1.16 œil@1.24 fut@1.46 un@1.62 grave@1.78 handicap@2.02 pour@2.36 un@2.62 guerrier,@2.76 cela@3.60 n@3.70 'a@3.84 pas@3.90 suffi@4.06 à@4.40 arrêter@4.52 Masamune.@4.70 Il@5.56 est@5.72 devenu@5.82 un@6.22 jeune@6.34 homme@6.50 actif@6.70 et@7.20 ambitieux.@7.28
+== 146
+À@0.00 quatorze@0.38 ans,@0.80 il@1.18 a@1.42 participé@1.50 à@2.00 sa@2.06 première@2.14 bataille,@2.42 aidant@3.14 son@3.52 père@3.64 à@3.86 mener@4.00 l’attaque@4.26 contre@4.68 un@4.96 clan@5.10 rival.@5.24
+== 147
+A@0.00 dix@0.54 -huit@0.74 ans,@0.90 il@1.22 était@1.28 déjà@1.46 un@1.74 samouraï@1.82 craint@2.32 et@2.66 respecté.@2.76 On@3.94 le@4.04 reconnaissait@4.16 sur@4.66 les@4.80 champs@4.90 de@5.12 bataille,@5.12 il@6.08 portait@6.14 un@6.46 casque@6.54 orné@6.86 d’un@7.08 croissant@7.24 de@7.50 lune.@7.64
+== 148
+Masamoune@0.00 a@0.76 été@0.82 victime@0.96 d’une@1.40 tentative@1.58 d’empoisonnement@2.12 de@3.00 la@3.28 part@3.40 de@3.60 sa@3.74 propre@3.86 mère.@4.12 Elle@4.92 jugeait@5.16 le@5.46 comportement@5.54 de@6.04 son@6.14 fils@6.28 trop@6.52 turbulent@6.98 et@7.50 voulait@7.78 que@8.02 son@8.12 frère@8.26 cadet@8.54 soit@8.92 l’héritier.@9.16
+== 149
+Masamoune@0.00 a@0.64 survécu@0.76 à@1.18 cette@1.24 terrible@1.36 attaque@1.72 et@2.18 a@2.38 fait@2.44 tuer@2.56 son@2.78 frère,@2.90 assurant@3.60 ainsi@4.08 sa@4.36 position@4.56 de@4.94 daïmyô.@5.14 On@5.76 l’a@5.92 surnommé@6.06 Dokougannryou,@6.48 le@7.54 «@7.70 Dragon@7.74 borgne@7.94 ».@8.40
+== 150
+Daté@0.00 Mazamoun@0.42 a@0.98 passé@1.20 toute@1.48 sa@1.74 vie@1.98 à@2.12 se@2.28 battre.@2.40 Il@3.30 a@3.44 accumulé@3.54 de@4.02 grandes@4.10 richesses@4.34 en@4.88 s@5.08 'emparant@5.20 de@5.50 châteaux@5.58 et@6.04 de@6.18 terre@6.30 fertile.@6.46
+== 151
+Il@0.00 est@0.30 devenu@0.40 célèbre@0.74 pour@1.24 avoir@1.50 autorisé@1.66 des@2.40 étrangers@2.56 européens@3.04 à@3.78 entrer@3.94 sur@4.26 ses@4.38 territoires,@4.52 en@5.40 créant@5.66 ses@6.06 propres@6.16 routes@6.54 commerciales.@6.70
+== 152
+Son@0.00 admiration@0.66 pour@0.98 les@1.34 technologies@1.44 occidentales@1.76 l@2.54 'a@2.64 conduit@2.66 à@3.02 envoyer@3.08 une@3.46 ambassade@3.60 en@4.06 Europe,@4.14 dirigée@4.74 par@5.30 Hasékoura@5.44 Tsounénaga.@6.12
+== 153
+Au@0.00 cours@0.60 de@0.72 cette@0.82 expédition,@0.94 on@1.54 a@1.64 visité@1.74 les@2.08 Philippines,@2.16 le@2.92 Mexique,@3.00 l’Espagne@3.74 et@4.20 Rome.@4.38

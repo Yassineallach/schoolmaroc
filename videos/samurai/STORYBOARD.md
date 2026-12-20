@@ -248,7 +248,7 @@ re-recorded in full (samurai_edit_2) and gain-matched to the clips they replace 
 |---|---|---|---|
 | G151 | 127 | The warrior elite | — |
 | G152 | 128 | Some stood out | — |
-| G153 | 129 (1st) | Minamoto no Yoshitsune | *Minamoto no Yochitsoune* |
+| G153 | 129 (1st) | Minamoto no Yoshitsune | *Yochitsoune* |
 | G154 | 129 (2nd, « la lignée ») | Minamoto against Taira | — |
 | G155 | 130 | The failed rebellion | — |
 | G156 | 131 | Sent to Kurama-dera | *Kourama-déra* |
