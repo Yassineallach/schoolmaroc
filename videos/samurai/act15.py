@@ -59,7 +59,7 @@ KEYS = fit(KEYS, scales=SCALE)
 BOARD = BD.Board(ENTRIES, before=act1.ENTRIES + act2.ENTRIES + act3.ENTRIES + act4.ENTRIES + act5.ENTRIES + act6.ENTRIES + act7.ENTRIES + act8.ENTRIES + act9.ENTRIES + act10.ENTRIES + act11.ENTRIES + act12.ENTRIES + act13.ENTRIES + act14.ENTRIES, end=END, cam=BD.Camera(KEYS))
 G, chain = chainer(ENTRIES)
 
-chain('G183', [(lambda at: write('Daté Masamoune', 64, 0.55, 0.05, at, frac='box'), t(150, 'Daté') + 3.3)])
+chain('G183', [(lambda at: write('Daté Masamoune', 64, 0.58, 0.10, at, frac='box'), t(150, 'Daté') + 3.3)])
 chain('G185', [(lambda at: write('Hasékoura Tsounénaga', 72, 0.22, 0.10, at, frac='box'), t(152, 'Son') + 3.3)])
 chain('G186', [(lambda at: write('Rome', 84, 0.18, 0.10, at, frac='box'), t(153, 'Rome.'))])
 
