@@ -20,7 +20,9 @@ ZF = act1.ZF
 
 _spec = importlib.util.spec_from_file_location('plan_act12', asset('../tools/plan_act12.py'))
 _p = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(_p)
-POS = {c: (x, y) for c, (x, y, s, _) in _p.PLAN.items()}
+_sp = importlib.util.spec_from_file_location('separate', asset('../tools/separate.py'))
+_sep = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(_sep)
+POS = {c: _sep.POS[c] for c in _p.PLAN}        # Himiko's spread, steps lengthened so no neighbour shows at rest
 SCALE = {c: s for c, (x, y, s, _) in _p.PLAN.items()}
 BD.LAYOUT.update(POS)
 

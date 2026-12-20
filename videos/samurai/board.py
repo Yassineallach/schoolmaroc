@@ -28,7 +28,7 @@ CW, CH = 2600, 1500            # each drawing's own canvas: room around it for i
 SCALE = 1.00                  # drawings are drawn smaller than the frame, so the board shows around them
 ZOOM = 0.90                   # camera framing at rest (the user: the framing in each view; drawings were too small)
 PUSH = float(os.environ.get('VOX_PUSH', 0.08))   # a very slow zoom in on every view (the user), from the moment the camera lands
-NEIGHBOURS = os.environ.get('VOX_NEIGHBOURS', '0') == '1'  # 1: keep the neighbouring paintings while resting
+NEIGHBOURS = os.environ.get('VOX_NEIGHBOURS', '1') == '1'  # 0: fade the neighbours while resting (off: the paintings are spaced apart instead, tools/separate.py)
 REST_FADE = 0.7   # seconds for the neighbours to fade out after the camera lands, and back in before it leaves
 NOLOCK = os.environ.get('VOX_NOLOCK', '1') == '1'  # every view zooms, none locked off (the user)
 DIP = 1 / 5200                # on a travel the camera pulls back with the distance (an infinite canvas)
