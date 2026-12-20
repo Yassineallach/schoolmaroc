@@ -178,3 +178,75 @@ Il@0.00 devait@0.64 aussi@0.92 maîtriser@1.12 les@1.60 techniques@1.68 de@1.98 
 Pour@0.00 devenir@0.22 maître@0.56 dans@1.02 leur@1.20 art,@1.34 les@2.12 ninjas@2.26 devaient@2.72 apprendre@3.16 les@3.54 différents@3.88 accents@4.24 des@4.82 régions@5.22 du@5.60 Japon.@5.70
 == 90
 L’usage@0.00 et@0.66 la@0.82 manipulation@0.92 de@1.24 la@1.52 poudre@1.64 et@1.96 des@2.04 poisons@2.16 constituent@2.50 eux@3.18 aussi@3.36 une@3.80 pratique@4.06 délicate@4.34 et@5.10 mortelle.@5.28
+== 91
+Les@0.00 ninjas@0.32 ne@0.76 suivaient@0.96 pas@1.30 le@1.46 bouchidô.@1.60 Ils@2.60 avaient@2.76 leur@2.96 propre@3.12 code@3.44 de@3.78 conduite@3.92 et@4.42 leur@4.58 propre@4.70 façon@5.04 d’affronter@5.38 la@6.00 vie@6.14 et@6.32 la@6.48 mort.@6.58
+== 92
+Les@0.00 informations@0.54 sur@0.90 ce@1.24 code@1.40 ne@1.72 sont@2.10 pas@2.22 très@2.40 précises,@2.58 ils@3.56 figurent@3.66 dans@4.08 un@4.14 document@4.30 connu@4.56 sous@4.98 le@5.12 nom@5.24 de@5.40 Bannsènchoukaï.@5.54
+== 93
+L’entraînement@0.00 comprenait@0.64 aussi@1.26 des@1.44 techniques@1.62 de@2.08 méditation@2.20 et@2.82 de@2.94 respiration,@3.02 ainsi@3.98 qu’une@4.30 pratique@4.54 appelée@4.86 koudji@5.42 -kiri.@5.82
+== 94
+Elle@0.00 consistait@0.28 à@0.74 former@0.82 avec@1.12 les@1.34 mains@1.56 des@1.76 signes@1.90 symbolisant@2.34 des@2.88 éléments@2.98 tels@3.32 que@3.62 le@3.78 feu,@3.90 le@4.34 vent,@4.46 l’eau,@4.98 la@5.36 terre,@5.46 la@6.00 foudre,@6.06 entre@6.64 autres.@6.80
+== 95
+Le@0.00 koudji@0.28 -kiri@0.66 permettait@0.94 au@1.42 ninja@1.50 de@1.78 concentrer@2.00 son@2.56 esprit,@2.68 et@3.60 même@3.62 de@3.80 distraire@3.96 ses@4.40 ennemis.@4.54
+== 96
+Ces@0.00 nouvelles@0.34 compétences@0.58 ont@1.34 conduit@1.48 à@1.82 choisir@1.86 les@2.24 ninjas@2.34 pour@2.80 des@3.10 missions@3.26 d’assassinat@3.58 et@4.48 de@4.76 sabotage.@4.86
+== 97
+Ce@0.00 travail@0.32 était@0.64 jugé@0.76 déshonorant@1.10 et@1.74 sale@2.14 par@2.44 la@2.64 plupart@2.76 des@3.00 samouraïs@3.24 et@3.94 par@4.00 la@4.14 population.@4.22 Les@5.06 ninjas@5.44 étaient@5.88 méprisés@6.16 par@6.64 la@6.78 société,@6.88 mais@7.88 c’étaient@8.06 des@8.42 agents@8.44 indispensables.@8.70
+== 98
+Durant@0.00 le@0.74 Sèngokou@0.82 Djidaï,@1.28 les@2.12 ninndjas@2.34 sont@2.74 devenus@2.90 une@3.18 menace@3.28 sérieuse.@3.58 Engagés@4.56 comme@5.06 mercenaires,@5.20 ils@6.18 ont@6.24 tué@6.38 de@6.62 nombreux@6.72 généraux,@7.00 samouraïs@7.86 et@8.36 nobles@8.46 pendant@8.74 la@8.92 guerre.@9.12
+== 99
+Ils@0.00 s’infiltraient@0.32 aussi@0.88 dans@1.04 les@1.20 châteaux.@1.32 À@2.18 l’intérieur,@2.36 ils@2.94 provoquaient@3.02 des@3.46 incendies@3.56 et@4.52 empoisonnaient@4.64 l’eau@5.38 ou@5.66 les@5.78 réserves@5.88 de@6.24 nourriture.@6.36
+== 100
+Ils@0.00 ont@0.34 même@0.48 posé@0.62 des@1.00 bombes@1.08 pour@1.52 détruire@1.70 les@2.22 portes@2.34 du@2.68 château@2.76 et@3.56 permettre@3.68 aux@4.00 soldats@4.20 d’entrer.@4.54
+== 101
+Il@0.00 y@0.30 avait@0.36 aussi@0.48 des@0.72 femmes@0.88 ninjas,@1.06 les@1.98 kounoïtchi.@2.06 Leur@3.44 rôle@3.68 principal@3.80 était@4.20 de@4.62 s’infiltrer@4.82 en@5.48 se@5.70 faisant@5.84 passer@6.26 pour@6.64 des@6.82 cuisinières@6.96 ou@7.62 des@7.78 gouvernantes,@7.88 afin@8.74 d’entrer@8.98 dans@9.40 les@9.52 châteaux@9.66 et@10.08 les@10.22 forteresses.@10.32
+== 102
+D@0.00 'après@0.26 les@0.38 récits,@0.56 les@1.26 plus@1.38 habiles@1.54 se@1.94 faisaient@2.12 passer@2.38 pour@2.66 des@2.90 musiciennes@3.04 ou@3.64 des@3.68 danseuses,@3.78 ce@4.52 qui@4.92 leur@5.04 permettait@5.16 de@5.68 s@5.78 'approcher@5.96 encore@6.42 davantage@6.76 de@7.42 leurs@7.58 cibles.@7.72
+== 103
+Les@0.00 arts@0.34 ninndjas@0.60 sont@1.12 devenus@1.40 connus@1.78 sous@2.18 le@2.42 nom@2.54 de@2.70 ninjusou.@2.82 Beaucoup@4.04 de@4.38 ninndjas@4.48 ont@5.00 même@5.30 combattu@5.48 ouvertement@6.00 sur@6.52 les@6.72 champs@6.84 de@7.08 bataille,@7.08 semant@8.06 la@8.34 terreur@8.42 et@8.90 la@9.00 confusion@9.08 avec@9.40 leurs@9.80 actiques@9.98 inhabituelles.@10.58
+== 104
+Pendant@0.00 le@0.68 Sengoku@0.76 Jidaï,@1.24 plusieurs@2.42 familles@2.70 de@3.22 ninja@3.34 sont@3.68 apparues,@4.06 spécialisées@4.86 dans@5.60 différents@5.70 arts@6.02 secrets.@6.32 Deux@7.16 d@7.34 'entre@7.40 elles@7.50 ont@7.72 acquis@7.96 une@8.22 grande@8.42 renommée@8.70 en@9.28 formant@9.48 de@9.86 puissants@9.96 clans.@10.34
+== 105
+Le@0.00 clan@0.24 Igariu,@0.44 l@1.24 'école@1.36 ou@1.60 la@1.74 tradition@1.84 d@2.20 'Iga,@2.38 résidait@2.88 dans@3.48 la@3.58 province@3.68 d@3.94 'Iga@4.16 une@4.38 zone@4.94 montagneuse@5.14 difficile@5.66 d@6.00 'accès@6.22 à@6.44 l@6.50 'époque.@6.54
+== 106
+Le@0.00 clan@0.26 Kôga@0.44 Ryou,@0.76 l’école@1.46 ou@1.96 la@2.14 tradition@2.26 de@2.60 Kôga,@2.68 se@3.36 trouvait@3.54 dans@3.80 la@3.88 province@3.98 d’Ômi,@4.22 une@4.92 région@5.04 humide,@5.30 sillonnée@5.88 de@6.26 rivières.@6.36
+== 107
+Ces@0.00 différences@0.30 de@0.80 relief@0.92 et@1.20 d’environnement@1.62 ont@2.24 permis@2.72 aux@3.04 deux@3.18 clans@3.36 de@3.58 créer@3.68 leurs@3.90 propres@4.04 tactiques@4.44 d’espionnage.@4.98
+== 108
+Selon@0.00 la@0.84 légende,@0.98 les@1.78 deux@1.84 écoles@2.02 se@2.46 seraient@2.72 livrées@3.00 une@3.26 guerre@3.36 secrète.@3.54 En@4.58 réalité,@4.68 leurs@5.12 membres@5.24 ont@5.60 souvent@5.72 travaillé@5.96 ensemble,@6.44 au@7.16 service@7.36 des@7.66 mêmes@7.84 seigneurs.@8.00
+== 109
+Avec@0.00 cet@0.30 essor@0.54 des@0.82 activités@0.92 des@1.46 ninjas,@1.58 beaucoup@2.46 sont@2.62 devenus@2.84 des@3.20 guerriers@3.30 légendaires.@3.58 Le@4.62 plus@4.70 célèbre@4.86 fut@5.28 Hattori@5.50 Hannzô,@6.02 de@6.90 son@7.06 vrai@7.22 nom@7.44 Hattori@7.64 Masanari.@8.08
+== 110
+Hattori@0.00 Hannzô@0.66 est@1.02 né@1.22 dans@1.32 la@1.48 province@1.58 de@1.88 Mikawa,@2.06 dans@2.88 une@2.96 famille@3.12 originaire@3.40 d@3.94 'Iga,@4.12 et,@4.88 comme@5.12 le@5.26 voulait@5.42 la@5.70 tradition@5.82 de@6.20 son@6.38 clan,@6.52 a@7.16 été@7.28 initié@7.46 enfant@7.96 aux@8.22 arts@8.50 du@8.68 ninndjoutsou.@8.82
+== 111
+À@0.00 l’âge@0.28 de@0.44 seize@0.52 ans,@0.70 il@1.08 a@1.14 été@1.24 engagé@1.34 comme@1.74 samouraï@1.88 au@2.38 service@2.46 de@2.72 Tokougawa@2.94 Iéyassou.@3.62 Hannzô@5.00 maniait@5.36 la@5.72 lance@5.78 en@5.96 maître.@6.08
+== 112
+sa@0.00 bravoure@0.24 et@0.72 sa@0.82 férocité@0.94 sur@1.44 le@1.64 champ@1.74 de@1.86 bataille,@1.96 lui@2.66 envalue@2.88 le@3.20 surnom@3.28 Donino@3.64 Anzo,@4.14 Anzo@4.70 le@5.06 Démon.@5.16
+== 113
+L’une@0.00 de@0.42 ses@0.52 plus@0.66 grandes@0.80 contributions@1.02 fut@1.58 le@2.32 sauvetage@2.42 de@2.94 l’épouse@3.04 et@3.50 du@3.64 fils@3.78 de@3.98 Tokougawa,@4.10 qui@5.16 étaient@5.30 retenus@5.44 en@5.88 otages.@5.98
+== 114
+Grâce@0.00 à@0.46 Hattori@0.56 Hannzô,@0.90 Tokougawa@1.58 a@2.14 pu@2.28 survivre@2.34 au@2.88 Sengoku@2.90 Djidaï@3.30 et@3.90 obtenir@4.00 le@4.40 titre@4.48 de@4.74 chogoun.@4.82
+== 115
+Avec@0.00 la@0.46 fin@0.64 des@0.76 guerres,@0.90 les@1.58 clans@1.66 de@1.90 ninja@1.98 sont@2.30 devenus@2.64 une@3.02 source@3.12 d@3.40 'inquiétude@3.66 sérieuse@4.06 pour@4.68 les@5.12 seigneurs@5.24 féodots.@5.70
+== 116
+Ces@0.00 clans@0.34 avaient@0.62 accumulé@0.78 beaucoup@1.36 d’informations@1.70 sur@2.44 les@2.62 membres@2.76 de@3.04 la@3.14 noblesse,@3.22 les@4.04 routes@4.46 commerciales@4.66 et@5.42 les@5.48 fraudes@5.58 du@5.96 gouvernement.@6.06
+== 117
+Pour@0.00 contrôler@0.26 ces@0.66 clans@0.76 et@1.06 mettre@1.20 fin@1.36 à@1.72 leurs@1.82 querelles,@1.92 le@2.58 chogoun@2.64 Tokougawa@2.98 Yochimoune,@3.50 huitième@4.62 chogoun@5.04 de@5.44 la@5.56 lignée@5.68 des@5.96 Tokougawa,@6.02 a@7.02 créé@7.16 l’Oniwabannchou.@7.56
+== 118
+L’Oniwabannchou@0.56 était@1.12 une@1.28 organisation@1.52 secrète,@2.02 composée@2.84 de@3.50 membres@3.62 des@4.00 clans@4.22 Iga@4.48 et@4.86 Kôga@5.06 au@5.38 service@5.52 du@5.80 chogounat.@5.96 Son@6.80 rôle@6.98 principal@7.18 était@7.66 d’espionner@8.06 les@8.62 seigneurs@8.74 féodaux@9.14 afin@9.74 de@9.94 prévenir@10.10 les@10.48 rébellions@10.66 ou@11.22 la@11.38 corruption.@11.48
+== 119
+Cette@0.00 organisation@0.34 a@0.86 existé@1.36 officiellement@1.82 jusqu@2.46 'au@2.62 début@2.82 de@3.14 la@3.62 restauration@3.70 de@4.36 Meiji.@4.54 On@5.64 croit@5.70 que@5.90 certains@6.00 de@6.34 ces@6.56 membres@6.72 auraient@7.24 été@7.54 envoyés@7.68 aux@8.18 États@8.28 -Unis@8.50 pour@8.84 espionner@9.06 le@9.64 gouvernement@9.74 américain.@10.04
+== 120
+Pendant@0.00 la@0.34 restauration@0.42 de@0.92 Meiji,@1.02 les@1.94 membres@2.00 des@2.34 familles@2.44 de@2.76 Samurai@2.88 et@3.42 de@3.78 Ninja@3.92 ont@4.26 été@4.90 interdits@5.06 de@5.52 port@5.62 d@5.86 'armes.@6.04 Pour@6.74 tenter@6.92 de@7.24 faire@7.34 disparaître@7.46 ces@8.02 familles,@8.22 le@9.12 gouvernement@9.20 japonais@9.52 leur@10.16 a@10.32 imposé@10.46 de@11.06 lourds@11.16 de@11.44 taxe.@11.54
+== 121
+Beaucoup@0.00 entent@0.70 alors@0.96 fuits@1.04 vers@1.48 d@1.68 'autres@1.86 régions@1.98 du@2.40 Japon@2.50 en@2.80 changeant@3.02 de@3.38 nom@3.50 de@3.64 famille.@3.72
+== 122
+C@0.00 'est@0.28 à@0.38 cette@0.44 époque@0.54 que@0.94 l@1.04 'image@1.12 des@1.34 ninjas,@1.58 comme@2.22 guerrier@2.48 pratiquant@2.86 la@3.36 magie,@3.44 s@4.14 'est@4.22 répandue@4.26 au@4.72 Japon@4.88 et@5.10 en@5.28 Occident.@5.38
+== 123
+Les@0.00 histoires@0.30 de@0.66 ninjas@0.78 capables@1.26 de@1.86 voler,@2.00 de@2.80 courir@2.86 sur@3.18 l’eau@3.36 ou@3.62 de@4.10 lancer@4.20 du@4.52 feu@4.66 avec@4.94 leurs@5.12 mains@5.34 ont@5.60 nourri@6.02 l’imaginaire@6.32 de@6.78 beaucoup@6.90 de@7.10 gens.@7.24
+== 124
+Lors@0.00 de@0.38 l’invasion@0.50 japonaise@0.88 de@1.40 la@1.46 Mandchourie,@1.56 en@2.50 mille@2.54 neuf@2.78 cent@2.94 trente@3.06 et@3.32 un,@3.50 certains@4.14 ninndjas@4.40 auraient@4.92 de@5.28 nouveau@5.34 été@5.60 recrutés@5.80 pour@6.38 espionner@6.78 le@7.26 gouvernement@7.36 chinois.@7.74
+== 125
+Les@0.00 ninjas@0.70 n’ont@1.10 jamais@1.34 été@1.54 officiellement@1.82 supprimés,@2.40 et@3.34 certaines@3.52 familles@3.76 ont@4.34 conservé@4.48 les@5.02 anciens@5.14 noms@5.52 de@5.72 leurs@5.86 ancêtres.@6.00
+== 126
+Il@0.00 n’est@0.50 pas@0.68 exclu@0.78 que@1.28 des@1.42 ninjas@1.56 se@1.98 trouvent@2.24 encore@2.56 parmi@2.82 nous@3.26 aujourd’hui,@3.40 observant@4.42 notre@4.94 monde@5.08 en@5.38 guerriers@5.52 cachés.@5.82

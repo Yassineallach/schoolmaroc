@@ -1,6 +1,7 @@
 """Original music for « Samouraïs », synthesised in code (no samples, no rights).
 
     python music_score.py card2 out/card2_music.wav      # the cue for chapter card II alone
+    python music_score.py card3 out/card3_music.wav      # the cue for chapter card III alone
 
 Colours drawn from Japanese instruments without copying any melody: a breathy end-blown bamboo flute
 (shakuhachi-like, notes bent up into place), a plucked thirteen-string zither (koto-like), a deep
@@ -11,6 +12,9 @@ Chapter cards have no voice, so each has its own cue, timed to its seconds:
   card II « Les ninjas »  (end of act 5): the war bed falls away; one deep drum stroke as the painting
                           soaks in, the flute alone while the title is written, the zither stepping
                           down at the end and ringing into act 6. Hushed, tense, unresolved.
+  card III « Les grands samouraïs » (end of act 12): out of the shadows into daylight; a drum roll
+                          lands with the helmets, the flute climbs the bright yo scale like a banner
+                          being raised, the zither answers in fifths. Proud, open, resolved.
 """
 import sys
 import numpy as np
@@ -171,6 +175,37 @@ def card2():
     return a
 
 
+# ------------------------------------------------------------------ chapter card III: « Les grands samouraïs »
+CARD3_LEN = 11.0      # from the end of act 12's narration (t=0) through the card, ringing into act 13
+
+
+def card3():
+    """t = 0 is the end of act 12's narration (act12.cue.total); the four helmets soak in at 1.6 s,
+    the title is written from about 3.0 s, the camera leaves for act 13 at 7.6 s.
+    After the shadows of the ninja chapter, the warlords: the in scale lifts to the bright yo scale
+    on D (D E G A B), open fifths, a gathering drum roll and a flute rising like a war banner."""
+    tr = Track(CARD3_LEN + 2)
+    tr.add(wind(CARD3_LEN), 0, -0.3, 0.06)
+    tr.add(drone([38, 45, 50], CARD3_LEN - 0.5, a=1.0, r=3.0), 0, 0, 0.32)      # D A D: open, proud
+    for k, at in enumerate([0.55, 0.85, 1.1, 1.3]):                            # the roll gathers...
+        tr.add(odaiko(0.25 + 0.12 * k), at, 0)
+    tr.add(odaiko(1.0), 1.55, 0)                                                # ...and lands with the helmets
+    # the flute climbs the yo scale and holds high: D E G A, then up to D and B, settling on A
+    for note, dur, at in [(62, 0.5, 2.2), (64, 0.5, 2.7), (67, 0.5, 3.2), (69, 1.3, 3.7),
+                          (74, 1.0, 5.0), (71, 0.5, 6.0), (69, 1.6, 6.5)]:
+        tr.add(flute(note, dur, 0.25, bend=0.5), at, 0.15)
+    # the zither answers in rising pairs of fifths
+    for j, (note, at) in enumerate([(50, 3.0), (57, 3.2), (55, 4.6), (62, 4.8), (57, 6.0), (64, 6.2)]):
+        tr.add(koto(note, 0.12, 1.6), at, -0.25)
+    tr.add(koto(62, 0.14, 2.6), 7.45, -0.15)
+    tr.add(odaiko(0.6), 7.45, 0)                                                # on to act 13
+    tr.add(odaiko(0.35), 7.8, 0)
+    a = tr.finish()
+    fade = int(2.5 * SR)
+    a[-fade:] *= np.linspace(1, 0, fade)[:, None]
+    return a
+
+
 def write(path, a):
     import wave
     with wave.open(path, 'wb') as w:
@@ -181,5 +216,9 @@ def write(path, a):
 if __name__ == '__main__':
     if sys.argv[1] == 'card2':
         a = card2()
+        write(sys.argv[2], a)
+        print(sys.argv[2], f'{len(a) / SR:.1f} s')
+    if sys.argv[1] == 'card3':
+        a = card3()
         write(sys.argv[2], a)
         print(sys.argv[2], f'{len(a) / SR:.1f} s')
