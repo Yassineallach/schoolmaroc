@@ -352,6 +352,9 @@ func refresh() -> void:
 	relic_rail = _relic_rail()
 	root.add_child(relic_rail)
 	right_rail = K.vbox(12)
+	# One width on every screen (the keypad's), so the columns never shift between the
+	# Challenge, the shop and the Challenge choice.
+	right_rail.custom_minimum_size.x = 252
 	right_rail.add_child(_cons_box())
 	root.add_child(right_rail)
 	var entering: bool = run.phase != _last_phase
@@ -1260,9 +1263,12 @@ func _with_rigor(amount: Control, d: int) -> Control:
 var _dyn_seen := {}
 
 
-func _dyn(text: String, size: int, col: Color, key: String, delay := 0.0, amp := 2.0) -> Control:
+func _dyn(text: String, size: int, col: Color, key: String, delay := 0.0, amp := 2.0, max_w := 0.0) -> Control:
 	var d := DynaText.new()
 	d.text = text
+	if max_w > 0.0:
+		while size > 12 and K.font().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > max_w:
+			size -= 1
 	d.font_size = size
 	d.colour = col
 	d.float_amp = amp
@@ -1956,7 +1962,7 @@ func _blind_select(main: VBoxContainer, entering: bool) -> void:
 	var h := K.hbox(16)
 	h.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
-	var card_w: float = clampf((_main_width() - 32.0) / 3.0 - 10.0, 220.0, 300.0)
+	var card_w: float = clampf((_main_width() - 32.0) / 3.0 - 10.0, 180.0, 300.0)
 	for b in 3:
 		var current: bool = b == run.blind
 		var col := _blind_color(b)
@@ -1977,7 +1983,7 @@ func _blind_select(main: VBoxContainer, entering: bool) -> void:
 				toast("This Challenge's rules made %d clue%s impossible: rewritten for free" % [run.start_rewritten.size(), "" if run.start_rewritten.size() == 1 else "s"]))
 		v.add_child(sb)
 		var inner := K.vbox(8)
-		inner.add_child(K.box(K.center(_dyn(_blind_name(b), 28, K.WHITE if current else K.GREY, "bname:%d:%d:%s" % [run.ante, b, run.boss_id], 0.2 + b * 0.1, 1.5 if current else 0.0)), col, 4, 10))
+		inner.add_child(K.box(K.center(_dyn(_blind_name(b), 28, K.WHITE if current else K.GREY, "bname:%d:%d:%s" % [run.ante, b, run.boss_id], 0.2 + b * 0.1, 1.5 if current else 0.0, card_w - 60.0)), col, 4, 10))
 		var offers: bool = b < 2 and b >= run.blind and b < run.blind_lemmas.size()
 		inner.add_child(K.center(_chip(b, 84 if offers else 100)))
 		var effect: String = "" if b < 2 else Game.run_entry("bosses", run.boss_id)["effect"]
@@ -2072,7 +2078,7 @@ func _skip_offer(b: int, current: bool, _card_w := 300.0) -> Control:
 	tok.tapped.connect(func(_c): _toggle_card("offer:%d" % b))
 	offer_nodes[b] = tok
 	row.add_child(tok)
-	var sk := K.button("Skip", K.PANEL_INNER, 20, Vector2(140, 48))
+	var sk := K.button("Skip", K.PANEL_INNER, 20, Vector2(100, 48))
 	sk.add_theme_color_override("font_color", K.GREY)
 	sk.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	sk.one_press = true
@@ -3648,6 +3654,8 @@ func _open_intro() -> void:
 
 
 func _overlay_box(title: String, width: int, tabs: Array = [], active := 0, on_tab := Callable(), closable := true) -> VBoxContainer:
+	# A tap inside an open overlay rebuilds it: then it must not zoom in again.
+	var rebuilding := overlay != null
 	_close_overlay(false)
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.62)
@@ -3676,9 +3684,10 @@ func _overlay_box(title: String, width: int, tabs: Array = [], active := 0, on_t
 		v.add_child(K.center(K.label(title, 38)))
 	overlay.set_meta("closable", closable)
 	add_child(overlay)
-	p.pivot_offset = Vector2(width / 2.0, 150)
-	p.scale = Vector2(0.85, 0.85)
-	p.create_tween().tween_property(p, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if not rebuilding:
+		p.pivot_offset = Vector2(width / 2.0, 150)
+		p.scale = Vector2(0.85, 0.85)
+		p.create_tween().tween_property(p, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	return v
 
 
@@ -4315,16 +4324,21 @@ func _open_collection() -> void:
 			_open_collection())
 		g.add_child(c)
 	v.add_child(K.center(g))
+	# The picked item's description sits in a fixed-height area, so the panel keeps its size
+	# (and stays centred) whatever is tapped.
+	var info := CenterContainer.new()
+	info.custom_minimum_size = Vector2(0, 170)
+	v.add_child(info)
 	if _coll_pick >= 0 and _coll_pick < all.size():
 		var e: Dictionary = all[_coll_pick]
 		if _built(kind, e["id"]) and _lock_text(e["id"]) != "":
-			v.add_child(K.center(K.label("Locked · " + _lock_text(e["id"]), 22, K.ORANGE)))
+			info.add_child(K.label("Locked · " + _lock_text(e["id"]), 22, K.ORANGE))
 		elif _built(kind, e["id"]) and _met(kind, e["id"]):
-			v.add_child(K.center(_tip_box(e["name"], e.get("effect", ""), e.get("rarity", e.get("kind", "")).capitalize(), K.rarity_color(e.get("rarity", "")))))
+			info.add_child(_tip_box(e["name"], e.get("effect", ""), e.get("rarity", e.get("kind", "")).capitalize(), K.rarity_color(e.get("rarity", ""))))
 		elif _built(kind, e["id"]):
-			v.add_child(K.center(K.label("Not discovered yet: meet it in a run", 22, K.GREY)))
+			info.add_child(K.label("Not discovered yet: meet it in a run", 22, K.GREY))
 		else:
-			v.add_child(K.center(K.label("Not in the game yet", 22, K.GREY)))
+			info.add_child(K.label("Not in the game yet", 22, K.GREY))
 	var nav := K.hbox(12)
 	nav.alignment = BoxContainer.ALIGNMENT_CENTER
 	var pv := K.button("‹", K.RED, 32, Vector2(72, 52))
