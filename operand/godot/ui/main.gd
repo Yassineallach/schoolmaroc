@@ -1486,7 +1486,7 @@ func _relic_rail() -> Control:
 		var rows := ceili(n / 2.0)
 		th = minf(RAIL.y, (avail - 8.0 * (rows - 1)) / rows)
 	th = maxf(th, 40.0)
-	var tsize := Vector2(minf(RAIL.x, (th - 30.0) * 0.75 + 8.0), th)
+	var tsize := Vector2(minf(RAIL.x if cols == 1 else 80.0, (th - 30.0) * 0.75 + 8.0), th)   # two columns stay narrow enough for 1600 px
 	var grid := GridContainer.new()
 	grid.columns = cols
 	grid.add_theme_constant_override("h_separation", 6)
@@ -3752,7 +3752,7 @@ func _open_credits() -> void:
 	for row in [["Game", "Original design, rules, content and code made for OPERAND."],
 			["Art", "Item, mascot and Boss pictures made for OPERAND; drawn effects and shaders in code."],
 			["Sound and music", "Every sound effect and the five music tracks are generated for OPERAND (tools/make-sounds.py)."],
-			["Font", "Pixelify Sans, © 2021 The Pixelify Sans Project Authors, SIL Open Font License 1.1."],
+			["Font", "Pixelify Sans, (c) 2021 The Pixelify Sans Project Authors, SIL Open Font License 1.1."],
 			["Engine", "Made with the Godot Engine (godotengine.org), MIT licence; its notice is below."]]:
 		var r := K.hbox(14)
 		var l := K.label(row[0], 22, K.GOLD)
@@ -3913,8 +3913,8 @@ func _open_stats() -> void:
 			top_n = int(plays[id])
 			top = id
 	var top_name: String = "None" if top == "" else "%s (%d)" % [_hand_name("patterns", top), top_n]
-	for row in [["Best line", K.num(p["best_line"]), K.WHITE], ["Furthest round", str(p.get("furthest_round", 0)), K.ORANGE],
-			["Furthest Ante", str(p["best_ante"]), K.ORANGE], ["Most played Pattern", top_name, K.WHITE],
+	for row in [["Best line", K.num(int(p["best_line"])), K.WHITE], ["Furthest round", str(p.get("furthest_round", 0)), K.ORANGE],
+			["Furthest Ante", str(int(p["best_ante"])), K.ORANGE], ["Most played Pattern", top_name, K.WHITE],
 			["Most money", "$%s" % K.num(p.get("most_money", 0)), K.GOLD],
 			["Win streak", "%d (best %d)" % [int(p.get("win_streak", 0)), int(p.get("best_streak", 0))], K.WHITE]]:
 		v.add_child(_stat_row(str(row[0]), str(row[1]), row[2]))
