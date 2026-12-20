@@ -18,6 +18,9 @@ signal tapped(token)
 signal dropped(token)
 
 static var reduced_motion := false
+## Settings → Graphics: shadows under tokens (0 hides them) and smooth or crisp pictures.
+static var shadow_alpha := 1.0
+static var smooth_art := true
 
 ## Frame animation runs on one shared real-time clock at a fixed rate, so every animated token
 ## steps together and the frame never depends on how fast the screen redraws.
@@ -34,7 +37,10 @@ var accent := K.BLUE
 var art := "":
 	set(v):
 		art = v
-		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if v != "" else CanvasItem.TEXTURE_FILTER_PARENT_NODE
+		if v == "":
+			texture_filter = CanvasItem.TEXTURE_FILTER_PARENT_NODE
+		else:
+			texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if smooth_art else CanvasItem.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
 static var _art_cache := {}
 var tile := {}              # cell: special properties (coating, finish, mark)
 var selected := false
@@ -284,7 +290,7 @@ func _draw_art(r: Rect2, tex: Texture2D) -> void:
 			var w: float = h * CARD_ASPECT
 			var card := Rect2(c - Vector2(w, h) / 2.0, Vector2(w, h))
 			var rad := int(w * 0.07)
-			draw_style_box(K.sb(Color(0, 0, 0, 0.32), rad, 0), Rect2(c + (card.position - c) * _shadow_scale + _shadow, card.size * _shadow_scale))
+			draw_style_box(K.sb(Color(0, 0, 0, shadow_alpha * 0.32), rad, 0), Rect2(c + (card.position - c) * _shadow_scale + _shadow, card.size * _shadow_scale))
 			var stock := K.sb(Color("eceff4"), rad, 0)
 			stock.set_border_width_all(maxi(1, int(w * 0.018)))
 			stock.border_color = Color("9aa3b5")
@@ -307,7 +313,7 @@ func _draw_art(r: Rect2, tex: Texture2D) -> void:
 				draw_style_box(ring, card.grow(4))
 		"chip":
 			var rr: float = min(avail.x, avail.y) * 0.5
-			draw_circle(c + _shadow + Vector2(1, 1), rr * _shadow_scale, Color(0, 0, 0, 0.32))
+			draw_circle(c + _shadow + Vector2(1, 1), rr * _shadow_scale, Color(0, 0, 0, shadow_alpha * 0.32))
 			draw_circle(c, rr, accent.darkened(0.3))
 			draw_circle(c, rr * 0.9, accent.darkened(0.55))
 			var side := rr * 1.72
@@ -318,7 +324,7 @@ func _draw_art(r: Rect2, tex: Texture2D) -> void:
 			var k: float = min(avail.x / ts.x, avail.y / ts.y) * 0.96
 			var dst := Rect2(c - ts * k / 2.0, ts * k)
 			var sh := Rect2(c + (dst.position - c) * _shadow_scale + _shadow, dst.size * _shadow_scale)
-			draw_texture_rect(tex, sh, false, Color(0, 0, 0, 0.3))
+			draw_texture_rect(tex, sh, false, Color(0, 0, 0, shadow_alpha * 0.3))
 			draw_texture_rect(tex, dst, false)
 			if selected and kind == "upgrade":
 				draw_arc(c, dst.size.x * 0.56, 0, TAU, 48, K.GOLD, 4.0)
@@ -378,7 +384,7 @@ func _band_h(r: Rect2) -> float:
 
 func _draw_cell(r: Rect2) -> void:
 	var rad := int(r.size.x * 0.14)
-	draw_style_box(K.sb(Color(0, 0, 0, 0.3), rad, 0), Rect2(r.position * _shadow_scale + _shadow, r.size * _shadow_scale))
+	draw_style_box(K.sb(Color(0, 0, 0, shadow_alpha * 0.3), rad, 0), Rect2(r.position * _shadow_scale + _shadow, r.size * _shadow_scale))
 	var body := K.sb(K.CARD_FACE, rad, 0)
 	body.border_width_bottom = int(r.size.y * 0.06)
 	body.border_color = Color("b9ad95")
@@ -425,7 +431,7 @@ func _draw_relic(r: Rect2) -> void:
 	var shadow: PackedVector2Array = hex.call(1.0)
 	for i in shadow.size():
 		shadow[i] = c + (shadow[i] - c) * _shadow_scale + _shadow
-	draw_colored_polygon(shadow, Color(0, 0, 0, 0.32))
+	draw_colored_polygon(shadow, Color(0, 0, 0, shadow_alpha * 0.32))
 	draw_colored_polygon(hex.call(1.0), accent.darkened(0.25))
 	draw_colored_polygon(hex.call(0.9), accent)
 	draw_colored_polygon(hex.call(0.74), accent.lerp(Color.WHITE, 0.7))
@@ -442,7 +448,7 @@ func _draw_upgrade(r: Rect2) -> void:
 	var bh := _band_h(r) + 4 if show_title and title != "" else 0.0
 	var rad: float = min(r.size.x, r.size.y - bh) * 0.4
 	var c := Vector2(0, -bh / 2.0)
-	draw_circle(c + _shadow, rad * _shadow_scale, Color(0, 0, 0, 0.32))
+	draw_circle(c + _shadow, rad * _shadow_scale, Color(0, 0, 0, shadow_alpha * 0.32))
 	draw_circle(c, rad * 1.12, Color("1d2747"))
 	draw_circle(c, rad, accent)
 	draw_circle(c + Vector2(-rad * 0.3, -rad * 0.3), rad * 0.35, accent.lightened(0.35))
@@ -458,7 +464,7 @@ func _draw_upgrade(r: Rect2) -> void:
 ## Rule Variant emblem: a rounded plate with a 3×3 mini grid; the glyph sits in the centre cell.
 func _draw_rule(r: Rect2) -> void:
 	var rad := int(r.size.x * 0.12)
-	draw_style_box(K.sb(Color(0, 0, 0, 0.3), rad, 0), Rect2(r.position + Vector2(4, 8), r.size))
+	draw_style_box(K.sb(Color(0, 0, 0, shadow_alpha * 0.3), rad, 0), Rect2(r.position + Vector2(4, 8), r.size))
 	var body := K.sb(accent, rad, 0)
 	body.set_border_width_all(5)
 	body.border_color = accent.darkened(0.35)
@@ -477,7 +483,7 @@ func _draw_rule(r: Rect2) -> void:
 func _draw_chip(r: Rect2) -> void:
 	var rr: float = min(r.size.x, r.size.y) * 0.5
 	var now := offset_seconds if reduced_motion else real_time()
-	draw_circle(_shadow + Vector2(1, 1), rr * _shadow_scale, Color(0, 0, 0, 0.32))
+	draw_circle(_shadow + Vector2(1, 1), rr * _shadow_scale, Color(0, 0, 0, shadow_alpha * 0.32))
 	draw_circle(Vector2.ZERO, rr, accent.darkened(0.3))
 	draw_circle(Vector2.ZERO, rr * 0.9, accent)
 	# The rim of dots turns in steps, one dot spacing per loop.
@@ -505,7 +511,7 @@ func _draw_chip(r: Rect2) -> void:
 func _draw_theorem(r: Rect2) -> void:
 	var bh := _band_h(r) + 4 if show_title and title != "" else 0.0
 	var body := Rect2(r.position + Vector2(r.size.x * 0.12, r.size.y * 0.08), Vector2(r.size.x * 0.76, r.size.y - bh - r.size.y * 0.16))
-	draw_style_box(K.sb(Color(0, 0, 0, 0.3), 6, 0), Rect2(body.position * _shadow_scale + _shadow, body.size * _shadow_scale))
+	draw_style_box(K.sb(Color(0, 0, 0, shadow_alpha * 0.3), 6, 0), Rect2(body.position * _shadow_scale + _shadow, body.size * _shadow_scale))
 	draw_style_box(K.sb(K.CARD_FACE, 4, 0), body)
 	var roll_h := body.size.y * 0.1
 	for y in [body.position.y - roll_h * 0.5, body.end.y - roll_h * 0.5]:
@@ -533,7 +539,7 @@ func _draw_pack(r: Rect2) -> void:
 	var sh := PackedVector2Array()
 	for q in pts:
 		sh.append(body.get_center() + (q - body.get_center()) * _shadow_scale + _shadow)
-	draw_colored_polygon(sh, Color(0, 0, 0, 0.32))
+	draw_colored_polygon(sh, Color(0, 0, 0, shadow_alpha * 0.32))
 	draw_colored_polygon(pts, accent)
 	var win := Rect2(body.position + body.size * Vector2(0.15, 0.16), body.size * Vector2(0.7, 0.5))
 	draw_style_box(K.sb(accent.lightened(0.6), 8, 0), win)
@@ -569,7 +575,7 @@ func _draw_pack(r: Rect2) -> void:
 func _draw_tool(r: Rect2) -> void:
 	var bh := _band_h(r) + 4 if show_title and title != "" else 0.0
 	var body := Rect2(r.position + Vector2(r.size.x * 0.12, r.size.y * 0.06), Vector2(r.size.x * 0.76, r.size.y - bh - r.size.y * 0.1))
-	draw_style_box(K.sb(Color(0, 0, 0, 0.3), 10, 0), Rect2(body.position * _shadow_scale + _shadow, body.size * _shadow_scale))
+	draw_style_box(K.sb(Color(0, 0, 0, shadow_alpha * 0.3), 10, 0), Rect2(body.position * _shadow_scale + _shadow, body.size * _shadow_scale))
 	var plate := K.sb(accent.darkened(0.35), 10, 0)
 	plate.border_width_bottom = int(body.size.y * 0.07)
 	plate.border_color = accent.darkened(0.6)
@@ -598,7 +604,7 @@ func _shard(c: Vector2, rad: float, col: Color) -> void:
 func _draw_anomaly(r: Rect2) -> void:
 	var bh := _band_h(r) + 4 if show_title and title != "" else 0.0
 	var body := Rect2(r.position + Vector2(r.size.x * 0.13, r.size.y * 0.05), Vector2(r.size.x * 0.74, r.size.y - bh - r.size.y * 0.09))
-	draw_style_box(K.sb(Color(0, 0, 0, 0.32), 12, 0), Rect2(body.position * _shadow_scale + _shadow, body.size * _shadow_scale))
+	draw_style_box(K.sb(Color(0, 0, 0, shadow_alpha * 0.32), 12, 0), Rect2(body.position * _shadow_scale + _shadow, body.size * _shadow_scale))
 	var plate := K.sb(Color("2a2440"), 12, 0)
 	plate.border_width_left = 3
 	plate.border_width_right = 3
@@ -625,7 +631,7 @@ func _draw_lemma(r: Rect2) -> void:
 	var sh := PackedVector2Array()
 	for p in pts:
 		sh.append(p * _shadow_scale + _shadow)
-	draw_colored_polygon(sh, Color(0, 0, 0, 0.3))
+	draw_colored_polygon(sh, Color(0, 0, 0, shadow_alpha * 0.3))
 	draw_colored_polygon(pts, accent.darkened(0.15))
 	var inner := PackedVector2Array()
 	var c := body.get_center() + Vector2(0, side * 0.06)

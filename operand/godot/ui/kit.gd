@@ -17,8 +17,15 @@ const PANEL_DARK := Color("1f2b30")
 const PANEL_INNER := Color("455a62")
 const INK := Color("343a46")
 const CARD_FACE := Color("f3efe4")
-const ODD := Color("2f5fc4")          # odd digits print blue, even digits red (Parity at a glance)
-const EVEN := Color("cf3f36")
+static var ODD := Color("2f5fc4")     # odd digits print blue, even digits red (Parity at a glance)
+static var EVEN := Color("cf3f36")
+
+
+## High contrast digits (Settings → Game), as the reference's high-contrast cards: a deeper
+## blue and an orange that stay apart for colour-blind players.
+static func set_high_contrast(on: bool) -> void:
+	ODD = Color("1446c8") if on else Color("2f5fc4")
+	EVEN = Color("e8730c") if on else Color("cf3f36")
 
 static var _font: Font
 

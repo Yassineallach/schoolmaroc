@@ -234,6 +234,26 @@ func finish_run() -> void:
 	if run:
 		profile["best_ante"] = max(profile["best_ante"], run.ante)
 		profile["best_line"] = max(profile["best_line"], run.stats["best_line"])
+		# Stats screen rows, as the reference's high scores: furthest round, most money, win
+		# streak, Pattern plays and item usage across runs.
+		profile["furthest_round"] = maxi(int(profile.get("furthest_round", 0)), int(run.stats.get("rounds", 0)))
+		profile["most_money"] = maxi(int(profile.get("most_money", 0)), maxi(int(run.stats.get("max_money", 0)), run.money))
+		if run.won:
+			profile["win_streak"] = int(profile.get("win_streak", 0)) + 1
+		else:
+			profile["win_streak"] = 0
+		profile["best_streak"] = maxi(int(profile.get("best_streak", 0)), int(profile["win_streak"]))
+		var plays: Dictionary = profile.get("pattern_plays", {})
+		for e in catalog["patterns"]:
+			var n := int(run.stats.get("played_" + e["id"], 0))
+			if n > 0:
+				plays[e["id"]] = int(plays.get(e["id"], 0)) + n
+		profile["pattern_plays"] = plays
+		var usage: Dictionary = profile.get("usage", {})
+		var used: Dictionary = run.stats.get("used", {})
+		for id in used:
+			usage[id] = int(usage.get(id, 0)) + int(used[id])
+		profile["usage"] = usage
 		if run.won:
 			profile["wins"] += 1
 			# Winning at your highest Rigor unlocks the next one.

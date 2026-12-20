@@ -12,6 +12,7 @@ extends Control
 const K = preload("res://ui/kit.gd")
 const Token = preload("res://ui/token_view.gd")
 const DragSlider = preload("res://ui/slider.gd")
+const DynaText = preload("res://ui/dyna_text.gd")
 const Character = preload("res://ui/character.gd")
 const FINISH_SHADER = preload("res://ui/fx/finish.gdshader")
 const DISSOLVE_SHADER = preload("res://ui/fx/dissolve.gdshader")
@@ -75,6 +76,7 @@ var _last_phase := ""
 var _audio_phase := ""          # phase the music and transition sounds last reacted to
 var _setup_tab := 0
 var _seed_text := ""            # run setup: a seed to replay ("" = random)
+var _seeded_on := false          # run setup: the "Seeded run" toggle (the seed box shows when on)
 var _info_tab := 0
 var _coll_tab := -1   # -1: the Collection menu; otherwise the kind shown
 var _coll_page := 0
@@ -133,6 +135,9 @@ func _ready() -> void:
 	K.on_press = func(): _jiggle(0.5)
 	theme = K.make_theme()
 	Token.reduced_motion = _setting("reduced_motion", false)
+	Token.shadow_alpha = 1.0 if _setting("shadows", true) else 0.0
+	Token.smooth_art = _setting("smooth_art", true)
+	K.set_high_contrast(_setting("high_contrast", false))
 	var bg := ColorRect.new()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg_mat = ShaderMaterial.new()
@@ -171,7 +176,7 @@ func _ready() -> void:
 	screen_fx.set_meta("layout_ignore", true)
 	top.add_child(screen_fx)
 	_apply_screen_fx()
-	if _setting("fullscreen", false):
+	if _setting("fullscreen", false) or _setting("window_mode", "Windowed") != "Windowed" or not _setting("vsync", true):
 		_apply_fullscreen()
 	refresh()
 
@@ -233,14 +238,25 @@ func _wipe(between: Callable) -> void:
 func _apply_fullscreen() -> void:
 	if not OS.has_feature("pc") or DisplayServer.get_name() == "headless":
 		return
-	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if _setting("fullscreen", false) else DisplayServer.WINDOW_MODE_MAXIMIZED)
+	# Window mode (Settings → Video): Windowed, Fullscreen or Borderless; "fullscreen" is the
+	# older on/off setting, still read when no mode was chosen.
+	var mode: String = _setting("window_mode", "Fullscreen" if _setting("fullscreen", false) else "Windowed")
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, mode == "Borderless")
+	match mode:
+		"Fullscreen": DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
+		"Borderless": DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+		_: DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED)
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if _setting("vsync", true) else DisplayServer.VSYNC_DISABLED)
 
 
 ## Strength of the whole-screen effect from the settings (0 hides it, saving a full-screen pass).
 func _apply_screen_fx() -> void:
 	var a := float(_setting("screen_fx", 30)) / 100.0
 	screen_fx.visible = a > 0.0
+	var bloom := float(_setting("bloom", 0)) / 100.0
 	(screen_fx.material as ShaderMaterial).set_shader_parameter("amount", a)
+	(screen_fx.material as ShaderMaterial).set_shader_parameter("bloom", bloom)
+	screen_fx.visible = a > 0.0 or bloom > 0.0
 
 
 ## A finish's shimmer on a cell or Relic (anything drawn by the node itself).
@@ -1013,13 +1029,18 @@ func _open_run_setup() -> void:
 		row.add_child(nxt)
 		v.add_child(row)
 		v.add_child(_rigor_row())
-		v.add_child(_seed_row())
+		# As in the reference: a "Seeded run" toggle; the seed box shows only when it is on.
+		v.add_child(_toggle_row("Seeded run", _seeded_on, func(on: bool):
+			_seeded_on = on
+			_open_run_setup()))
+		if _seeded_on:
+			v.add_child(_seed_row())
 		var play := K.button("PLAY", K.BLUE, 34, Vector2(0, 72))
 		play.disabled = lock_text != ""
 		play.pressed.connect(func():
 			_close_overlay(false)
 			_wipe(func():
-				Game.new_run(b["id"], Game.normalize_seed(_seed_text), _rigor_choice)
+				Game.new_run(b["id"], Game.normalize_seed(_seed_text) if _seeded_on else "", _rigor_choice)
 				_reset_round_ui()
 				_last_phase = ""
 				refresh()))
@@ -1027,15 +1048,34 @@ func _open_run_setup() -> void:
 	else:
 		var saved = Game.store.read(Game.RUN_PATH)
 		if saved is Dictionary:
+			# As the reference's Continue: the Rule Variant's picture beside Round, Ante,
+			# Money, Best line, Rigor and Seed.
+			var row := K.hbox(30)
+			row.alignment = BoxContainer.ALIGNMENT_CENTER
+			var bag: String = str(saved.get("bag_id", ""))
+			var bt := Token.new()
+			bt.kind = "rule"
+			bt.accent = _bag_color(bag)
+			bt.glyph = Game.run_entry("bags", bag).get("name", "?").substr(0, 1)
+			bt.art = "variants/" + bag
+			bt.custom_minimum_size = Vector2(150, 150)
+			bt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var bv := K.vbox(4)
+			bv.add_child(K.center(bt))
+			bv.add_child(K.center(K.label(Game.run_entry("bags", bag).get("name", ""), 22)))
+			row.add_child(bv)
+			var st: Dictionary = saved.get("stats", {})
 			var g := GridContainer.new()
 			g.columns = 2
 			g.add_theme_constant_override("h_separation", 40)
-			for row in [["Ante", str(int(saved.get("ante", 1)))], ["Money", "$%d" % int(saved.get("money", 0))],
-					["Rules", Game.run_entry("bags", saved.get("bag_id", "")).get("name", "")], ["Seed", str(saved.get("seed", ""))]]:
-				g.add_child(K.label(row[0], 26, K.GREY))
-				g.add_child(K.label(row[1], 26, K.GOLD if row[0] == "Money" else K.WHITE))
-			v.add_child(K.center(g))
-		var cont := K.button("CONTINUE", K.GREEN, 34, Vector2(0, 72))
+			for r in [["Round", str(int(st.get("rounds", 0)) + 1), K.ORANGE], ["Ante", str(int(saved.get("ante", 1))), K.ORANGE],
+					["Money", "$%d" % int(saved.get("money", 0)), K.GOLD], ["Best line", K.num(int(st.get("best_line", 0))), K.WHITE],
+					["Rigor", str(int(saved.get("rigor", 1))), K.PURPLE.lightened(0.3)], ["Seed", str(saved.get("seed", "")), K.WHITE]]:
+				g.add_child(K.label(r[0], 26, K.GREY))
+				g.add_child(K.label(r[1], 26, r[2]))
+			row.add_child(g)
+			v.add_child(row)
+		var cont := K.button("PLAY", K.BLUE, 34, Vector2(0, 72))
 		cont.pressed.connect(func():
 			_close_overlay(false)
 			_wipe(func():
@@ -1186,18 +1226,68 @@ func _rule_text(text: String, col: Color) -> Label:
 	return K.para(text, size, col)
 
 
+## The run's Rigor as a small numbered chip in its level's colour, placed before a
+## requirement as the reference places the stake chip.
+const RIGOR_COLOURS := [Color("e8e8e8"), Color("d9473f"), Color("3aa36a"), Color("2b2b33"), Color("3a74d9"), Color("8d5cd6"), Color("e08a3c"), Color("d8b13a")]
+
+
+func _rigor_chip(d: int) -> Control:
+	var lvl: int = clampi(Game.run.rigor if Game.run else 1, 1, RIGOR_COLOURS.size())
+	var col: Color = RIGOR_COLOURS[lvl - 1]
+	var l := K.label(str(lvl), int(d * 0.6), Color("2b2b33") if col.get_luminance() > 0.6 else Color.WHITE)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var p := PanelContainer.new()
+	var sb := K.sb(col, d, 0)
+	sb.border_color = col.darkened(0.4)
+	sb.set_border_width_all(2)
+	p.add_theme_stylebox_override("panel", sb)
+	p.custom_minimum_size = Vector2(d, d)
+	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	p.tooltip_text = "Rigor %d" % lvl
+	p.add_child(l)
+	return p
+
+
+func _with_rigor(amount: Control, d: int) -> Control:
+	var h := K.hbox(6)
+	h.add_child(_rigor_chip(d))
+	h.add_child(amount)
+	return h
+
+
+## Animated headline text (letters pop in once per key, then float), as the reference's.
+var _dyn_seen := {}
+
+
+func _dyn(text: String, size: int, col: Color, key: String, delay := 0.0, amp := 2.0) -> Control:
+	var d := DynaText.new()
+	d.text = text
+	d.font_size = size
+	d.colour = col
+	d.float_amp = amp
+	d.pop_in = -1.0 if _dyn_seen.has(key) else delay
+	_dyn_seen[key] = true
+	return d
+
+
 func _blind_box() -> Control:
 	var run = Game.run
 	if run.phase not in ["round", "cash_out", "lost"] or run.grid == null:
 		if run.phase == "shop":
 			return _shop_sign()
 		var msg: String = {"blind_select": "Choose your\nnext Challenge", "won": "Q.E.D."}.get(run.phase, "")
-		var t := K.label(msg, 30)
-		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		var pv := K.vbox(8)
+		var pv := K.vbox(4)
 		pv.alignment = BoxContainer.ALIGNMENT_CENTER
-		pv.add_child(t)
+		if run.phase == "blind_select":
+			var key := "prompt:%d:%d" % [run.ante, run.blind]
+			pv.add_child(K.center(_dyn("Choose your", 28, K.WHITE, key + "a", 0.3)))
+			pv.add_child(K.center(_dyn("next Challenge", 32, K.WHITE, key + "b", 0.5)))
+		else:
+			var t := K.label(msg, 30)
+			t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			pv.add_child(t)
 		if run.phase == "blind_select" and run.blind <= 2 and int(run.params.get("boss_rerolls", 0)) != 0:
 			# Counterproof / Reformulation: under the prompt, as the reference places Reroll Boss.
 			var rb := K.button("Reroll Boss  $%d" % Run.BOSS_REROLL_COST, K.RED, 20, Vector2(0, 48))
@@ -1233,8 +1323,8 @@ func _blind_box() -> Control:
 	row.add_child(chip)
 	var req := K.vbox(0)
 	req.add_child(K.center(K.label("Score at least", 17)))
-	var rq := _fitting(K.label(K.num(run.requirement), 36, K.RED), 200)
-	req.add_child(K.center(rq))
+	var rq := _fitting(K.label(K.num(run.requirement), 36, K.RED), 170)
+	req.add_child(K.center(_with_rigor(rq, 24)))
 	req.add_child(K.center(K.rich("Reward: [color=#%s]%s[/color]" % [K.GOLD.to_html(false), "$".repeat(run.reward_for(run.blind))], 18, true, -1)))
 	row.add_child(K.grow(K.box(req, K.PANEL_DARK, 4)))
 	body.add_child(row)
@@ -1887,9 +1977,7 @@ func _blind_select(main: VBoxContainer, entering: bool) -> void:
 				toast("This Challenge's rules made %d clue%s impossible: rewritten for free" % [run.start_rewritten.size(), "" if run.start_rewritten.size() == 1 else "s"]))
 		v.add_child(sb)
 		var inner := K.vbox(8)
-		var name := K.label(_blind_name(b), 28)
-		name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		inner.add_child(K.box(name, col, 4, 10))
+		inner.add_child(K.box(K.center(_dyn(_blind_name(b), 28, K.WHITE if current else K.GREY, "bname:%d:%d:%s" % [run.ante, b, run.boss_id], 0.2 + b * 0.1, 1.5 if current else 0.0)), col, 4, 10))
 		var offers: bool = b < 2 and b >= run.blind and b < run.blind_lemmas.size()
 		inner.add_child(K.center(_chip(b, 84 if offers else 100)))
 		var effect: String = "" if b < 2 else Game.run_entry("bosses", run.boss_id)["effect"]
@@ -1904,7 +1992,7 @@ func _blind_select(main: VBoxContainer, entering: bool) -> void:
 			inner.add_child(e)
 		var req := K.vbox(0)
 		req.add_child(K.center(K.label("Score at least", 18)))
-		req.add_child(K.center(K.label(K.num(run.requirement_for(run.ante, b)), 40, K.RED)))
+		req.add_child(K.center(_with_rigor(K.label(K.num(run.requirement_for(run.ante, b)), 40, K.RED), 28)))
 		req.add_child(K.center(K.rich("Reward: [color=#%s]%s+[/color]" % [K.GOLD.to_html(false), "$".repeat(run.reward_for(b))], 22, true, -1)))
 		inner.add_child(K.box(req, Color(0, 0, 0, 0.35), 6, 10))
 		if offers:
@@ -1912,7 +2000,7 @@ func _blind_select(main: VBoxContainer, entering: bool) -> void:
 		elif b == 2 and run.blind <= 2:
 			# Under the Boss, as in the reference: beating it raises the Ante.
 			var up := K.vbox(0)
-			up.add_child(K.center(K.label("Up the Ante", 22, K.ORANGE)))
+			up.add_child(K.center(_dyn("Up the Ante", 22, K.ORANGE, "upante:%d" % run.ante, 1.2)))
 			up.add_child(K.center(K.label("Raise all Challenges", 15, K.WHITE)))
 			up.add_child(K.center(K.label("Refresh Challenges", 15, K.WHITE)))
 			inner.add_child(K.box(up, Color(0, 0, 0, 0.12), 6, 8))
@@ -2884,7 +2972,7 @@ func _cash_out(main: VBoxContainer, entering: bool) -> void:
 			h.add_child(_chip(run.blind, 54))
 			var lv := K.vbox(0)
 			lv.add_child(K.label("Score at least", 18))
-			lv.add_child(K.label(K.num(run.requirement), 30, K.RED))
+			lv.add_child(_with_rigor(K.label(K.num(run.requirement), 30, K.RED), 24))
 			h.add_child(K.grow(lv))
 		else:
 			h.add_child(K.grow(_cash_row_text(row)))
@@ -3274,8 +3362,9 @@ func _open_pack_screen() -> void:
 	bottom.alignment = BoxContainer.ALIGNMENT_CENTER
 	bottom.add_child(K.spacer(130, 0))
 	var title := K.vbox(2)
-	title.add_child(K.center(K.label("%s · %s" % [pname, str(po["size"]).capitalize()], 34)))
-	title.add_child(K.center(K.label("Choose %d" % po["picks_left"], 24)))
+	var pk := "pack:%s:%d:%d" % [po["id"], po["choices"].size(), Game.run.stats.get("purchased", 0)]
+	title.add_child(K.center(_dyn("%s · %s" % [pname, str(po["size"]).capitalize()], 34, K.WHITE, pk + "a", 0.5)))
+	title.add_child(K.center(_dyn("Choose %d" % po["picks_left"], 24, K.WHITE, pk + "b:%d" % po["picks_left"], 0.7)))
 	var tb := K.box(title, K.PANEL_DARK, 8, 14)
 	tb.custom_minimum_size = Vector2(420, 0)
 	bottom.add_child(tb)
@@ -3648,53 +3737,113 @@ func _open_options() -> void:
 	var coll := K.button("Collection", K.RED, 26, Vector2(0, 60))
 	coll.pressed.connect(_open_collection_menu)
 	v.add_child(coll)
+	if Game.run == null:
+		# On the main menu only, as in the reference.
+		var cr := K.button("Credits", K.RED, 26, Vector2(0, 60))
+		cr.pressed.connect(_open_credits)
+		v.add_child(cr)
 	_overlay_back(v)
 
 
+## Who and what made OPERAND, and the licences the game must show.
+func _open_credits() -> void:
+	var v := _overlay_box("", 900)
+	v.add_child(K.center(_dyn("OPERAND", 48, K.WHITE, "credits", 0.2)))
+	for row in [["Game", "Original design, rules, content and code made for OPERAND."],
+			["Art", "Item, mascot and Boss pictures made for OPERAND; drawn effects and shaders in code."],
+			["Sound and music", "Every sound effect and the five music tracks are generated for OPERAND (tools/make-sounds.py)."],
+			["Font", "Pixelify Sans, © 2021 The Pixelify Sans Project Authors, SIL Open Font License 1.1."],
+			["Engine", "Made with the Godot Engine (godotengine.org), MIT licence; its notice is below."]]:
+		var r := K.hbox(14)
+		var l := K.label(row[0], 22, K.GOLD)
+		l.custom_minimum_size = Vector2(190, 0)
+		r.add_child(l)
+		r.add_child(K.grow(K.para(row[1], 18, K.WHITE)))
+		v.add_child(K.box(r, K.PANEL_DARK, 4, 10))
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size = Vector2(0, 200)
+	var lic := K.para(Engine.get_license_text(), 14, K.GREY)
+	lic.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(lic)
+	v.add_child(K.box(scroll, Color(0, 0, 0, 0.3), 6, 10))
+	var back := K.button("Back", K.ORANGE, 26, Vector2(0, 58))
+	back.pressed.connect(_open_options)
+	v.add_child(back)
+
+
+## Settings, with the reference's tabs: Game, Video (computers only), Graphics and Audio.
+func _settings_tabs() -> Array:
+	return ["Game", "Video", "Graphics", "Audio"] if OS.has_feature("pc") else ["Game", "Graphics", "Audio"]
+
+
 func _open_settings(tab := 0) -> void:
-	if tab == 1:
-		_open_audio_settings()
-		return
-	var v := _overlay_box("Settings", 620, ["Game", "Audio"], 0, _open_settings)
-	var speeds := [0.5, 1.0, 2.0, 4.0]
-	var cur := speeds.find(float(_setting("speed", 1.0)))
-	v.add_child(_cycle_row("Game speed", speeds.map(func(x): return ("%s×" % str(x)).replace(".0×", "×")), maxi(cur, 0), func(i: int):
-		_set_setting("speed", speeds[i])
-		_open_settings()))
-	v.add_child(_slider_row("Screen shake", int(_setting("screenshake", 100)), K.RED, Callable(), func(x: int):
-		_set_setting("screenshake", x)
-		_shake(8.0)))
-	v.add_child(_slider_row("Screen effect", int(_setting("screen_fx", 30)), K.BLUE, func(x: int):
-		(screen_fx.material as ShaderMaterial).set_shader_parameter("amount", x / 100.0)
-		screen_fx.visible = x > 0, func(x: int):
-		_set_setting("screen_fx", x)
-		_apply_screen_fx()))
-	if OS.has_feature("pc"):
-		v.add_child(_toggle_row("Full screen", _setting("fullscreen", false), func(on: bool):
-			_set_setting("fullscreen", on)
-			_apply_fullscreen()))
-	v.add_child(_toggle_row("Reduced motion", _setting("reduced_motion", false), func(on: bool):
-		_set_setting("reduced_motion", on)
-		Token.reduced_motion = on))
+	var tabs := _settings_tabs()
+	tab = clampi(tab, 0, tabs.size() - 1)
+	var v := _overlay_box("", 620, tabs, tab, _open_settings)
+	match tabs[tab]:
+		"Game":
+			var speeds := [0.5, 1.0, 2.0, 4.0]
+			var cur := speeds.find(float(_setting("speed", 1.0)))
+			v.add_child(_cycle_row("Game speed", speeds.map(func(x): return ("%s×" % str(x)).replace(".0×", "×")), maxi(cur, 0), func(i: int):
+				_set_setting("speed", speeds[i])
+				_open_settings(tab)))
+			v.add_child(_slider_row("Screen shake", int(_setting("screenshake", 100)), K.RED, Callable(), func(x: int):
+				_set_setting("screenshake", x)
+				_shake(8.0)))
+			v.add_child(_toggle_row("High contrast digits", _setting("high_contrast", false), func(on: bool):
+				_set_setting("high_contrast", on)
+				K.set_high_contrast(on)))
+			v.add_child(_toggle_row("Reduced motion", _setting("reduced_motion", false), func(on: bool):
+				_set_setting("reduced_motion", on)
+				Token.reduced_motion = on))
+		"Video":
+			var modes := ["Windowed", "Fullscreen", "Borderless"]
+			var cur_mode: String = _setting("window_mode", "Fullscreen" if _setting("fullscreen", false) else "Windowed")
+			v.add_child(_cycle_row("Window mode", modes, maxi(modes.find(cur_mode), 0), func(i: int):
+				_set_setting("window_mode", modes[i])
+				_set_setting("fullscreen", modes[i] != "Windowed")
+				_apply_fullscreen()
+				_open_settings(tab)))
+			v.add_child(_toggle_row("VSync", _setting("vsync", true), func(on: bool):
+				_set_setting("vsync", on)
+				_apply_fullscreen()))
+		"Graphics":
+			v.add_child(_toggle_row("Shadows", _setting("shadows", true), func(on: bool):
+				_set_setting("shadows", on)
+				Token.shadow_alpha = 1.0 if on else 0.0))
+			var smooth := ["Smooth", "Crisp"]
+			v.add_child(_cycle_row("Pixel smoothing", smooth, 0 if _setting("smooth_art", true) else 1, func(i: int):
+				_set_setting("smooth_art", i == 0)
+				Token.smooth_art = i == 0
+				_open_settings(tab)))
+			v.add_child(_slider_row("Screen effect", int(_setting("screen_fx", 30)), K.BLUE, func(x: int):
+				(screen_fx.material as ShaderMaterial).set_shader_parameter("amount", x / 100.0)
+				screen_fx.visible = x > 0 or float(_setting("bloom", 0)) > 0.0, func(x: int):
+				_set_setting("screen_fx", x)
+				_apply_screen_fx()))
+			var blooms := ["Off", "Low", "High"]
+			var bcur: int = {0: 0, 40: 1, 100: 2}.get(int(_setting("bloom", 0)), 0)
+			v.add_child(_cycle_row("Bloom", blooms, bcur, func(i: int):
+				_set_setting("bloom", [0, 40, 100][i])
+				_apply_screen_fx()
+				_open_settings(tab)))
+		"Audio":
+			for row in [["master", "Main volume"], ["music", "Music volume"], ["sfx", "Sound effects volume"]]:
+				var key: String = row[0]
+				v.add_child(_slider_row(row[1], int(Sound.volume(key)), K.RED,
+					func(x: int): Sound.set_volume(key, x),
+					func(x: int):
+						_set_setting("vol_" + key, x)
+						Sound.play("chip", 1.0, 0.6)))
 	var back := K.button("Back", K.ORANGE, 26, Vector2(0, 58))
 	back.pressed.connect(_open_options)
 	v.add_child(back)
 
 
-## Main, music and effects volume as sliders: the sound follows the finger, the value is
-## saved when it lifts.
+## Audio tab (kept for callers that open it directly).
 func _open_audio_settings() -> void:
-	var v := _overlay_box("Settings", 620, ["Game", "Audio"], 1, _open_settings)
-	for row in [["master", "Main volume"], ["music", "Music volume"], ["sfx", "Sound effects volume"]]:
-		var key: String = row[0]
-		v.add_child(_slider_row(row[1], int(Sound.volume(key)), K.RED,
-			func(x: int): Sound.set_volume(key, x),
-			func(x: int):
-				_set_setting("vol_" + key, x)
-				Sound.play("chip", 1.0, 0.6)))
-	var back := K.button("Back", K.ORANGE, 26, Vector2(0, 58))
-	back.pressed.connect(_open_options)
-	v.add_child(back)
+	_open_settings(_settings_tabs().find("Audio"))
 
 
 ## A labelled 0–100 slider. on_change runs while dragging, on_release when the finger lifts.
@@ -3750,17 +3899,103 @@ func _cycle_row(label: String, options: Array, current: int, on_pick: Callable) 
 	return v
 
 
+## Stats, as the reference's high scores: best line, furthest round and Ante, most played
+## Pattern, most money, win streak; then a progress box and Item stats (the reference's card
+## stats).
 func _open_stats() -> void:
 	var p: Dictionary = Game.profile
-	var v := _overlay_box("Stats", 560)
-	for row in [["Runs", p["runs"]], ["Wins", p["wins"]], ["Best Ante", p["best_ante"]], ["Best line", K.num(p["best_line"])],
-			["Highest Rigor", Game.rigor_unlocked()], ["Achievements", "%d / %d" % [p.get("achievements", []).size(), Game.catalog["achievements"].size()]]]:
-		v.add_child(_stat_row(str(row[0]), str(row[1]), K.WHITE))
-	var ach := K.button("Achievements", K.PURPLE, 24, Vector2(0, 52))
+	var v := _overlay_box("", 760)
+	var plays: Dictionary = p.get("pattern_plays", {})
+	var top := ""
+	var top_n := 0
+	for id in plays:
+		if int(plays[id]) > top_n:
+			top_n = int(plays[id])
+			top = id
+	var top_name: String = "None" if top == "" else "%s (%d)" % [_hand_name("patterns", top), top_n]
+	for row in [["Best line", K.num(p["best_line"]), K.WHITE], ["Furthest round", str(p.get("furthest_round", 0)), K.ORANGE],
+			["Furthest Ante", str(p["best_ante"]), K.ORANGE], ["Most played Pattern", top_name, K.WHITE],
+			["Most money", "$%s" % K.num(p.get("most_money", 0)), K.GOLD],
+			["Win streak", "%d (best %d)" % [int(p.get("win_streak", 0)), int(p.get("best_streak", 0))], K.WHITE]]:
+		v.add_child(_stat_row(str(row[0]), str(row[1]), row[2]))
+	# Progress
+	var found := 0
+	var total := 0
+	for k in COLL_KINDS:
+		for e in Game.catalog[k[1]]:
+			total += 1
+			if _built(k[1], e["id"]) and _met(k[1], e["id"]):
+				found += 1
+	var pr := K.vbox(4)
+	pr.add_child(K.center(K.label("Progress", 24)))
+	for row in [["Collection", found, total], ["Trials", p.get("trials_won", []).size(), Game.catalog["challenges"].size()],
+			["Rigor", Game.rigor_unlocked(), Run.MAX_RIGOR], ["Achievements", p.get("achievements", []).size(), Game.catalog["achievements"].size()]]:
+		var r := K.hbox(10)
+		var l := K.label(row[0], 20)
+		l.custom_minimum_size = Vector2(170, 0)
+		r.add_child(l)
+		var bar := ProgressBar.new()
+		bar.show_percentage = false
+		bar.max_value = maxi(int(row[2]), 1)
+		bar.value = int(row[1])
+		bar.custom_minimum_size = Vector2(330, 22)
+		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		var fill := StyleBoxFlat.new()
+		fill.bg_color = K.BLUE
+		fill.set_corner_radius_all(6)
+		var bgs := StyleBoxFlat.new()
+		bgs.bg_color = Color(0, 0, 0, 0.45)
+		bgs.set_corner_radius_all(6)
+		bar.add_theme_stylebox_override("fill", fill)
+		bar.add_theme_stylebox_override("background", bgs)
+		r.add_child(bar)
+		r.add_child(K.label("%d%%" % int(100.0 * int(row[1]) / maxi(int(row[2]), 1)), 20))
+		pr.add_child(r)
+	v.add_child(K.box(pr, K.PANEL_DARK, 8, 12))
+	var hb := K.hbox(10)
+	var us := K.button("Item stats", K.RED, 24, Vector2(0, 56))
+	us.pressed.connect(func(): _open_usage(0))
+	hb.add_child(K.grow(us))
+	var ach := K.button("Achievements", K.RED, 24, Vector2(0, 56))
 	ach.pressed.connect(_open_achievements)
-	v.add_child(ach)
+	hb.add_child(K.grow(ach))
+	v.add_child(hb)
 	var back := K.button("Back", K.ORANGE, 26, Vector2(0, 58))
 	back.pressed.connect(_open_options)
+	v.add_child(back)
+
+
+## Item stats, as the reference's card stats: tabs per kind, the most used first, each with
+## a bar for how often it was used (Relics: Challenges won while held).
+func _open_usage(tab: int) -> void:
+	var kinds := [["Relics", ["modifiers"]], ["Consumables", ["tools", "anomalies"]], ["Upgrades", ["celestials"]], ["Theorems", ["theorems"]]]
+	var v := _overlay_box("", 900, kinds.map(func(k): return k[0]), tab, _open_usage)
+	var usage: Dictionary = Game.profile.get("usage", {})
+	var rows := []
+	for kind in kinds[tab][1]:
+		for e in Game.catalog[kind]:
+			if int(usage.get(e["id"], 0)) > 0:
+				rows.append([e["name"], int(usage[e["id"]])])
+	rows.sort_custom(func(a, b): return a[1] > b[1])
+	if rows.is_empty():
+		v.add_child(K.center(K.label("Nothing used yet", 24, K.GREY)))
+	var most: int = rows[0][1] if not rows.is_empty() else 1
+	var list := K.vbox(4)
+	for row in rows.slice(0, 10):
+		var r := K.hbox(10)
+		var l := K.label(row[0], 20)
+		l.custom_minimum_size = Vector2(260, 0)
+		r.add_child(l)
+		var bar := ColorRect.new()
+		bar.color = K.BLUE if tab != 0 else K.RED
+		bar.custom_minimum_size = Vector2(maxf(6.0, 460.0 * row[1] / most), 22)
+		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		r.add_child(bar)
+		r.add_child(K.label(str(row[1]), 20, K.GOLD))
+		list.add_child(r)
+	v.add_child(list)
+	var back := K.button("Back", K.ORANGE, 26, Vector2(0, 58))
+	back.pressed.connect(_open_stats)
 	v.add_child(back)
 
 
@@ -3857,7 +4092,7 @@ func _open_run_info() -> void:
 			bv.add_child(K.box(K.center(K.label(_blind_name(b), 24)), _blind_color(b), 4, 10))
 			bv.add_child(K.center(_chip(b, 90)))
 			bv.add_child(K.center(K.label("Score at least", 18)))
-			bv.add_child(K.center(K.label(K.num(run.requirement_for(run.ante, b)), 34, K.RED)))
+			bv.add_child(K.center(_with_rigor(K.label(K.num(run.requirement_for(run.ante, b)), 34, K.RED), 26)))
 			bv.add_child(K.center(K.label("$".repeat(run.reward_for(b)), 22, K.GOLD)))
 			if b == 2:
 				bv.add_child(K.para(Game.run_entry("bosses", run.boss_id)["effect"], 17))

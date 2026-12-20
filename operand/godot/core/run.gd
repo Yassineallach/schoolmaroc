@@ -312,8 +312,17 @@ func _spent(amount: int, kind := "") -> void:
 	stats["max_relics"] = maxi(int(stats.get("max_relics", 0)), modifiers.size())
 
 
+## Item usage for the Stats screen's item stats (the reference's card stats): Tools,
+## Anomalies and Upgrades used, Theorems redeemed, Relics held through a won Challenge.
+func note_use(id: String) -> void:
+	var used: Dictionary = stats.get("used", {})
+	used[id] = int(used.get(id, 0)) + 1
+	stats["used"] = used
+
+
 ## Upgrades used: a counter and the set of Planets (Astrolabe, Survey).
 func _note_upgrade(id: String) -> void:
+	note_use(id)
 	var used: Array = stats.get("upgrades_used", [])
 	if not used.has(id):
 		used.append(id)
@@ -1183,6 +1192,8 @@ func _check_round_end() -> void:
 	if score >= requirement:
 		phase = "cash_out"
 		stats["rounds"] += 1
+		for m in modifiers:
+			note_use(m.id)
 		stats["unused_rewrites"] = stats.get("unused_rewrites", 0) + rewrites_left
 		_orbit_marks()
 		var used_plays: int = int(rules["plays"]) - plays_left
@@ -1329,6 +1340,7 @@ func cash_out() -> Dictionary:
 	if phase != "cash_out":
 		return _err("round not won")
 	money += last_cash_out["total"]
+	stats["max_money"] = maxi(int(stats.get("max_money", 0)), money)
 	phase = "shop"
 	shop["rerolls"] = 0
 	shop["free_rerolls_base"] = false
@@ -1511,6 +1523,8 @@ func buy_and_use(i: int) -> Dictionary:
 			return tr
 		it["sold"] = true
 		stats["purchased"] = stats.get("purchased", 0) + 1
+		if it["kind"] in ["tool", "anomaly"]:
+			note_use(it["id"])
 		if it["kind"] == "tool":
 			stats["tools_used"] = stats.get("tools_used", 0) + 1
 		if it["kind"] == "tool" and it["id"] != "recall":
@@ -1639,6 +1653,8 @@ func use_consumable(i: int, targets: Array = []) -> Dictionary:
 		if not r.get("ok", false):
 			consumables.insert(i, c)
 			return r
+		if c["kind"] in ["tool", "anomaly"]:
+			note_use(c["id"])
 		if c["kind"] == "tool":
 			stats["tools_used"] = stats.get("tools_used", 0) + 1
 		if c["kind"] == "tool" and c["id"] != "recall":
@@ -1703,6 +1719,7 @@ func redeem_theorem(which := 0) -> Dictionary:
 	_spent(t["cost"])
 	t["sold"] = true
 	theorems.append(t["id"])
+	note_use(t["id"])
 	stats["purchased"] = stats.get("purchased", 0) + 1
 	if t["id"] == "empty_set":
 		stats["empty_set"] = int(stats.get("empty_set", 0)) + 1
@@ -2038,6 +2055,7 @@ func pick_from_pack(j: int) -> Dictionary:
 			pack_open = saved_pack
 			if not tr.get("ok", false):
 				return tr
+			note_use(id)
 			if ckind == "tool":
 				stats["tools_used"] = stats.get("tools_used", 0) + 1
 			if ckind == "tool" and id != "recall":
@@ -2161,6 +2179,8 @@ static func from_dict(cat: Dictionary, d: Dictionary):
 	r.boss_id = d["boss_id"]
 	r.boss = Registry.make("bosses", r.entry("bosses", r.boss_id))
 	r.stats = _ints(d["stats"])
+	if r.stats.get("used") is Dictionary:
+		r.stats["used"] = _ints(r.stats["used"])   # item usage counts (Stats screen)
 	r.won = d["won"]
 	r.trial_id = d.get("trial_id", "")
 	r.theorems = d.get("theorems", [])

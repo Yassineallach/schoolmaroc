@@ -151,6 +151,19 @@ func _ready() -> void:
 	await _shot("9a_settings")
 	ui._open_audio_settings()
 	await _shot("9b_audio_settings")
+	ui._open_settings(ui._settings_tabs().find("Graphics"))
+	await _shot("9c_graphics_settings")
+	ui._open_credits()
+	await _shot("9d_credits")
+	ui._open_stats()
+	await _shot("9e_stats")
+	ui._open_usage(0)
+	await _shot("9f_item_stats")
+	ui._seeded_on = true
+	ui._setup_tab = 0
+	ui._open_run_setup()
+	await _shot("9g_run_setup_seeded")
+	ui._seeded_on = false
 	print("music: ", Sound.desired_track, " players: ", Sound.music.size())
 	await _extra_screens()
 	var f := FileAccess.open(out_dir.path_join("layout.txt"), FileAccess.WRITE)
@@ -533,10 +546,10 @@ func _continue_check() -> void:
 	await _shot("1c_continue")
 	var cont: Button = null
 	for b in _buttons(ui.overlay):
-		if b.text == "CONTINUE":
+		if b.text == "PLAY":
 			cont = b
 	if cont == null:
-		faults.append("continue: no CONTINUE button on the Continue tab")
+		faults.append("continue: no PLAY button on the Continue tab")
 		return
 	cont.pressed.emit()
 	await get_tree().create_timer(0.8).timeout   # the screen wipe changes the screen half way
