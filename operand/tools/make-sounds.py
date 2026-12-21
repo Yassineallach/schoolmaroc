@@ -285,11 +285,12 @@ def make_voices():
 
 
 # ── Music ─────────────────────────────────────────────────────────────────────
-# 96 BPM, 32 bars of 4/4 = 80 s, in stereo. Two sections of eight chords, two bars each (an
+# 80 BPM, 32 bars of 4/4 = 96 s, in stereo (slow and laid back; every track is warmed and
+# put through a worn-tape wobble at the end, see `finish`). Two sections of eight chords, two bars each (an
 # original progression in A minor; section B leans toward C major before turning back).
 # Five tracks share tempo, chords and length so the game can crossfade between them.
 
-BPM = 96
+BPM = 80
 BEAT = 60 / BPM
 BARS = 32
 LOOP = int(round(BARS * 4 * BEAT * SR))
@@ -412,37 +413,103 @@ def kicks(beats, gain=1.0):
     return pan(buf * gain, 0.0)
 
 
+def loop_sine(n, cycles_per_loop, phase=0.0):
+    """A sine with a whole number of cycles over n samples, so a loop joins without a jump."""
+    return np.sin(2 * np.pi * (cycles_per_loop * np.arange(n) / n + phase))
+
+
+def organ(shift=0, cutoff=2400, gain=1.0, speed=5.6, bars=(16, 8, 4, 2, 2, 1)):
+    """Drawbar-style organ chords: sine partials 1, 2, 3, 4, 6, 8 per note, through a rotating
+    speaker (amplitude swirl, left and right a quarter turn apart, with a little vibrato)."""
+    left, right = np.zeros(LOOP), np.zeros(LOOP)
+    harm = (1, 2, 3, 4, 6, 8)
+    w = np.array(bars, float) / sum(bars)
+    for i, ch in enumerate(CHORDS):
+        dur = 8 * BEAT + 0.6
+        t = t_axis(dur)
+        x = np.zeros_like(t)
+        for n in ch:
+            f = hz(n + shift)
+            for k, g in zip(harm, w):
+                if f * k < SR / 2.2:
+                    x += g * np.sin(2 * np.pi * f * k * t + k)
+        e = env(len(t), 0.08, 0.3, 0.9, 0.5, dur=8 * BEAT)
+        place(left, x * e, beat_at(i * 8))
+        place(right, x * e, beat_at(i * 8))
+    cyc = round(speed * LOOP / SR)            # whole swirl cycles over the loop
+    left *= 0.78 + 0.22 * loop_sine(LOOP, cyc)
+    right *= 0.78 + 0.22 * loop_sine(LOOP, cyc, 0.25)
+    st = np.stack([lowpass(left, cutoff, circular=True), lowpass(right, cutoff, circular=True)], axis=1)
+    return st * gain
+
+
+def sub_bass(pattern, gain=1.0, drive=1.6):
+    """A deep sine an octave under the bass, gently overdriven for warmth."""
+    buf = np.zeros(LOOP)
+    for bar in range(BARS):
+        for b, ln in pattern:
+            beat = bar * 4 + b
+            t = t_axis(ln * BEAT)
+            x = np.sin(2 * np.pi * hz(chord_of(beat)[0] - 24) * t) * env(len(t), 0.02, ln * BEAT * 0.6, 0.7, 0.08)
+            place(buf, x, beat_at(beat))
+    return pan(np.tanh(buf * drive) / np.tanh(drive) * gain, 0.0)
+
+
+def finish(st, wow_cents=9.0, flutter_cents=2.5, drive=1.35, top=7500):
+    """Worn tape: a slow pitch drift (wow) and a faster fine wobble (flutter), both looping
+    exactly, then soft saturation and a rolled-off top end."""
+    n = len(st)
+    secs = n / SR
+    out = np.zeros_like(st)
+    idx = np.arange(n, dtype=float)
+    # Time offset whose rate of change gives the pitch deviation; whole cycles over the loop.
+    wow_c, flut_c = round(0.45 * secs), round(6.3 * secs)
+    dev = (2 ** (wow_cents / 1200) - 1) * loop_sine(n, wow_c) + (2 ** (flutter_cents / 1200) - 1) * loop_sine(n, flut_c, 0.3)
+    offset = np.cumsum(dev)
+    offset -= np.linspace(0, offset[-1], n)   # stays periodic
+    for c in range(st.shape[1]):
+        x = st[:, c]
+        ext = np.concatenate([x, x[:2]])
+        pos = (idx + offset) % n
+        out[:, c] = np.interp(pos, np.arange(n + 2), ext)
+    out = np.tanh(out / np.max(np.abs(out)) * drive) / np.tanh(drive)
+    return np.stack([lowpass(out[:, 0], top, circular=True), lowpass(out[:, 1], top, circular=True)], axis=1)
+
+
 def make_music():
     # The game plays its tracks as the reference does: the round track on the menu, the
     # Challenge choice, Challenges and cash out; the shop and Boss tracks; and two tracks while
     # a Pack is open (an Orbit Pack has its own).
-    # Pack: the round's harmony without drums, a plucked arpeggio and high bell sparkles
-    pack = (pad(cutoff=1600, gain=0.4, width=0.5) + bass([(0, 2), (2, 2)], gain=0.6, cutoff=400)
-            + arp(0.5, (0, 2, 1, 3, 2, 1), 12, 0.42, 3200)
-            + arp(1, (3, 2), 24, 0.18, 5200, skip=(1,), spread=0.6))
-    write_ogg("music_pack", pack, 0.5)
-    # Orbit Pack: airy and slow, pads an octave up, a shimmering high arpeggio, no bass line
-    orbit = (pad(12, cutoff=2600, gain=0.35, kind="tri", width=0.7) + pad(cutoff=800, gain=0.3)
-             + arp(0.25, (0, 1, 2, 3, 2, 1), 24, 0.16, 6000, spread=0.7)
-             + bass([(0, 4)], gain=0.35, cutoff=200))
-    write_ogg("music_orbit", orbit, 0.5)
-    # Challenge: pad, walking roots, eighth-note arpeggio, light offbeat hats
-    rnd = (pad(cutoff=1200, gain=0.4) + bass([(0, 1.5), (1.5, 0.5), (2, 2)], gain=0.9)
-           + arp(0.5, (0, 1, 2, 3, 2, 1, 3, 2), 12, 0.5, 2800) + hats(1, 0.5, 0.18))
-    write_ogg("music_round", rnd, 0.5)
-    # Shop: brighter, bell melody and a shaker
+    # Pack: the round's harmony without drums, organ, a plucked arpeggio and high sparkles
+    pack = (organ(cutoff=2000, gain=0.5) + bass([(0, 2), (2, 2)], gain=0.5, cutoff=400)
+            + sub_bass([(0, 4)], 0.45) + arp(0.5, (0, 2, 1, 3, 2, 1), 12, 0.4, 3000)
+            + arp(1, (3, 2), 24, 0.16, 5000, skip=(1,), spread=0.6))
+    write_ogg("music_pack", finish(pack), 0.5)
+    # Orbit Pack: airy and slow, soft pads high up, a shimmering arpeggio, a low hum
+    orbit = (pad(12, cutoff=2600, gain=0.32, kind="tri", width=0.7) + organ(cutoff=1200, gain=0.35, speed=1.2)
+             + arp(0.25, (0, 1, 2, 3, 2, 1), 24, 0.14, 5600, spread=0.7) + sub_bass([(0, 4)], 0.4))
+    write_ogg("music_orbit", finish(orbit, wow_cents=12.0), 0.5)
+    # Challenge: swirling organ, a deep walking bass, a lazy arpeggio and light offbeat hats
+    rnd = (organ(cutoff=2400, gain=0.55) + bass([(0, 1.5), (1.5, 0.5), (2, 2)], gain=0.8, kind="tri", cutoff=500)
+           + sub_bass([(0, 1.5), (2, 2)], 0.6) + arp(0.5, (0, 1, 2, 3, 2, 1, 3, 2), 12, 0.38, 2600)
+           + hats(1, 0.5, 0.14))
+    write_ogg("music_round", finish(rnd), 0.5)
+    # Shop: brighter and bouncier, organ with a bell melody over it and a shaker
     tune = [(0, 4, 1), (1, 6, 1), (2, 7, 2), (4, 6, 1), (5, 4, 1), (6, 2, 2),
             (8, 4, 1.5), (10, 5, 1), (11, 7, 1), (12, 9, 3), (16, 7, 1), (17, 6, 1), (18, 4, 2),
             (20, 3, 1), (21, 4, 1), (22, 5, 2), (24, 4, 2), (26, 2, 1), (27, 1, 1), (28, 0, 4)]
-    shop = (pad(12, cutoff=2200, gain=0.25, kind="tri") + bass([(0, 1), (1, 1), (2, 1), (3, 1)], gain=0.7)
-            + melody(tune, 0.45) + hats(0.25, 0, 0.1, 0.015) + arp(1, (1, 2), 24, 0.2, 4000))
-    write_ogg("music_shop", shop, 0.5)
-    # Boss: an octave lower, darker, pulsing bass and a kick
-    boss = (pad(-12, cutoff=700, gain=0.55) + bass([(i * 0.5, 0.45) for i in range(8)], gain=0.8, kind="saw", cutoff=500)
-            + kicks((0, 2, 2.5), 0.9) + arp(0.25, (0, 3, 1, 3), 0, 0.22, 1600, skip=(2,)) + hats(1, 0.5, 0.12))
-    write_ogg("music_boss", boss, 0.55)
+    shop = (organ(12, cutoff=3200, gain=0.3, speed=6.5) + bass([(0, 1), (1, 1), (2, 1), (3, 1)], gain=0.65)
+            + sub_bass([(0, 2), (2, 2)], 0.45) + melody(tune, 0.42) + hats(0.25, 0, 0.08, 0.015)
+            + arp(1, (1, 2), 24, 0.16, 4000))
+    write_ogg("music_shop", finish(shop), 0.5)
+    # Boss: an octave lower and darker, a growling bass pulse, a kick and a fast low arpeggio
+    boss = (organ(-12, cutoff=900, gain=0.6, speed=7.5, bars=(16, 12, 6, 4, 2, 0))
+            + bass([(i * 0.5, 0.45) for i in range(8)], gain=0.7, kind="saw", cutoff=450)
+            + sub_bass([(i, 0.9) for i in range(4)], 0.7, drive=2.2)
+            + kicks((0, 2, 2.5), 0.85) + arp(0.25, (0, 3, 1, 3), 0, 0.2, 1500, skip=(2,)) + hats(1, 0.5, 0.1))
+    write_ogg("music_boss", finish(boss, wow_cents=7.0, drive=1.6), 0.55)
     # Ambient tension: a slow beating drone on A with a tritone shimmer
-    amb = LOOP // 2   # ambient loops stay 40 s
+    amb = 1764000     # ambient loops stay 40 s (independent of the music tempo)
     t = np.arange(amb + SEAM) / SR
     lfo = 0.5 + 0.5 * np.sin(2 * np.pi * t / (amb / SR) * 4)
     drone = (osc("saw", hz(33), t, -0.003) + osc("saw", hz(33), t, 0.003)) * 0.6 + 0.25 * osc("sine", hz(63), t) * lfo

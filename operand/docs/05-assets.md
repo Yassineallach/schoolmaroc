@@ -76,7 +76,7 @@ variant groups (`sfx_coin1`–`4`, for example).
 - **Music:** five `.ogg` stereo tracks (`music_round`, `music_pack`, `music_orbit`,
   `music_shop`, `music_boss`). They **must all have the same tempo and length and loop
   seamlessly**, because they play together and crossfade on the beat. Today they are
-  96 BPM and 80 s.
+  80 BPM and 96 s, each finished with a worn-tape wobble and warm saturation.
 - **Ambient loops:** `.ogg`, seamless: `ambient_tension`, `ambient_organ`, `ambient_organ2`,
   `ambient_fire1`–`3` (fire layers that build as a score climbs).
 
