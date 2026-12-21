@@ -304,3 +304,33 @@ Il@0.00 est@0.30 devenu@0.40 célèbre@0.74 pour@1.24 avoir@1.50 autorisé@1.66 
 Son@0.00 admiration@0.66 pour@0.98 les@1.34 technologies@1.44 occidentales@1.76 l@2.54 'a@2.64 conduit@2.66 à@3.02 envoyer@3.08 une@3.46 ambassade@3.60 en@4.06 Europe,@4.14 dirigée@4.74 par@5.30 Hasékoura@5.44 Tsounénaga.@6.12
 == 153
 Au@0.00 cours@0.60 de@0.72 cette@0.82 expédition,@0.94 on@1.54 a@1.64 visité@1.74 les@2.08 Philippines,@2.16 le@2.92 Mexique,@3.00 l’Espagne@3.74 et@4.20 Rome.@4.38
+== 154
+Tadakatsou@0.60 est@1.04 connu@1.24 comme@1.54 le@1.72 guerrier@1.86 qui@2.28 a@2.46 défié@2.58 sa@2.94 propre@3.04 mort.@3.26 Au@4.22 cours@4.34 des@4.50 cinquante@4.62 -cinq@4.96 campagnes@5.22 militaires@5.64 auxquelles@6.12 il@6.44 a@6.56 participé,@6.66 il@7.42 n’a@7.52 jamais@7.68 été@7.92 blessé.@8.18
+== 155
+On@0.00 dit@0.28 qu@0.44 'il@0.58 n@0.64 'a@0.74 même@0.78 pas@0.88 été@1.08 touché@1.26 une@1.72 seule@1.94 fois@2.14 alors@2.46 qu@3.04 'il@3.20 se@3.28 battait@3.42 activement@3.70 en@4.22 première@4.38 ligne.@4.66
+== 156
+Il@0.00 a@0.56 servi@0.66 sous@0.92 les@1.10 ordres@1.24 du@1.52 puissant@1.62 Tokougawa@2.04 Iéassou@2.82 et@3.38 a@3.74 contribué@3.82 à@4.30 ouvrir@4.38 la@4.64 voie@4.78 à@5.02 la@5.10 création@5.14 du@5.60 chogounat@5.76 des@6.22 Tokougawa.@6.28
+== 157
+Tadakatsou@0.52 était@1.00 un@1.12 samouraï@1.32 de@1.88 grande@1.98 taille,@2.22 doté@2.90 d’une@3.14 force@3.28 effrayante,@3.54 ce@4.84 qui@4.92 le@5.04 rendait@5.14 encore@5.50 plus@5.74 dangereux@5.96 lorsqu’il@6.44 maniait@6.80 sa@7.20 lance@7.30 appelée@7.44 Tonnbo@7.94 -guiri.@8.56
+== 158
+Il@0.00 portait@0.30 un@0.58 casque@0.70 orné@1.06 d@1.38 'un@1.50 grand@1.58 bois@1.74 de@1.96 cerf.@2.08 Son@2.88 nom@3.10 était@3.24 connu@3.38 et@3.78 respecté@3.88 de@4.34 tous@4.46 les@4.64 daïmyô,@4.74 même@5.44 de@5.60 ceux@5.78 des@5.92 clans@6.08 ennemis.@6.32
+== 159
+Le@0.00 célèbre@0.32 Oda@0.66 Nobounaga@0.92 l’aurait@1.40 qualifié@2.24 de@2.72 «@2.82 samouraï@3.00 parmi@3.40 les@3.72 samouraïs@3.82 ».@4.34
+== 160
+Sanada@0.00 Saémon@0.56 no@0.96 Souké@1.36 Youkimoura@1.72 est@2.40 l’un@2.90 des@3.06 samouraïs@3.14 les@3.72 plus@3.78 célèbres@3.92 du@4.40 Sengoku@4.54 Djidaï.@5.04 Il@6.00 était@6.14 connu@6.30 comme@6.62 le@6.78 «@6.90 démon@7.06 rouge@7.24 de@7.46 la@7.58 guerre@7.70 »@7.92 et@8.40 comptait@8.50 parmi@8.80 les@9.04 guerriers@9.16 les@9.52 plus@9.66 habiles@9.84 du@10.26 Japon.@10.42
+== 161
+Le@0.00 clan@0.24 Sanada@0.44 a@0.92 servi@1.10 différents@1.34 daïmyô@1.80 pendant@2.28 la@2.46 guerre,@2.66 mais@3.34 il@3.52 avait@3.62 un@3.76 conflit@3.90 avec@4.32 le@4.50 puissant@4.70 clan@4.98 Tokougawa.@5.22
+== 162
+Lors@0.00 de@0.40 la@0.50 défense@0.60 du@0.90 château@1.02 d@1.34 'Ouéda,@1.40 en@2.06 mille@2.12 six@2.38 cent,@2.52 alors@3.22 que@3.30 les@3.46 troupes@3.56 de@3.86 Tokougawa@3.94 Hidétada@4.40 avançaient@5.04 sur@5.88 la@5.96 route@6.08 du@6.22 Nakasèndô,@6.34 Youkimoura@7.34 et@8.00 son@8.10 père,@8.22 Sanada@9.00 Masayouki,@9.34 n@10.28 'avaient@10.36 qu@10.52 'environ@10.56 deux@10.80 mille@11.08 hommes.@11.32
+== 163
+Ils@0.00 sont@0.30 pourtant@0.42 parvenus@0.70 à@1.18 retenir@1.26 une@1.64 armée@1.76 de@2.02 près@2.10 de@2.28 quarante@2.40 mille@2.76 soldats,@3.04 si@3.76 bien@3.94 que@4.08 Tokougawa@4.22 Hidétada@4.84 est@5.46 arrivé@5.88 trop@6.12 tard@6.36 à@6.72 la@6.86 bataille@6.94 de@7.30 Sékigahara.@7.40
+== 164
+On@0.00 raconte@0.26 que,@0.62 lors@1.26 d’une@1.54 réunion@1.78 militaire@2.10 entre@2.60 des@2.78 membres@2.98 du@3.30 clan@3.42 Sanada@3.60 et@4.12 du@4.26 clan@4.38 Tokougawa,@4.54 Youkimoura@5.88 a@6.38 juré@6.52 qu’il@6.84 arracherait@7.04 la@7.44 tête@7.52 de@7.74 Tokougawa@7.86 Iéyassou.@8.34
+== 165
+Au@0.00 cours@0.48 d@0.60 'une@0.70 bataille@0.78 durant@1.20 le@1.36 siège@1.50 d@1.84 'Osaka,@1.96 Yukimura@2.80 s@3.34 'est@3.60 avancé@3.64 vers@4.12 l@4.28 'armée@4.44 ennemi,@4.70 accompagné@5.40 d@5.88 'un@5.94 petit@6.04 groupe@6.22 de@6.50 samouraïs@6.62 à@7.14 cheval.@7.24
+== 166
+Après@0.00 avoir@0.36 combattu@0.62 à@1.06 chaque@1.14 pas,@1.24 il@2.00 est@2.02 arrivé@2.12 à@2.40 l’endroit@2.54 où@2.82 se@2.90 trouvait@3.02 Tokougawa@3.36 Ieyassou@4.10 et,@4.90 dans@5.42 un@5.50 acte@5.68 de@6.04 bravoure,@6.10 a@6.76 failli@6.82 l’atteindre.@7.08
+== 167
+Yukimura,@0.00 grièvement@1.06 blessé@1.46 et@1.94 épuisé,@2.06 a@2.70 perdu@2.74 ses@2.96 forces@3.16 et@3.48 est@3.74 tombé@3.82 mort.@4.14 Ses@4.86 adversaires@5.04 eux@5.64 -mêmes@5.80 l’ont@6.12 reconnu@6.48 comme@6.90 le@7.08 plus@7.22 grand@7.38 guerrier@7.66 du@8.00 Japon.@8.12
+== 168
+Tokougawa@0.00 Iéyassou@0.58 est@1.18 mort@1.38 en@1.54 mille@1.68 six@2.04 cent@2.22 seize,@2.44 plus@3.28 probablement@3.38 de@3.96 maladie.@4.08
