@@ -1974,3 +1974,284 @@ Use ONLY the drawing and painting style of the attached image, ignore its subjec
 Draw: « les rônine », the samurai without a master. Japan, early 17th century, dusk, steady rain. RIGHT HALF, the focal point, seen from behind and slightly to the side, walking away along a muddy road: a lone masterless samurai — a lean Japanese man, his shaved crown grown out into rough stubble, a wide, worn straw hat, a faded and frayed kimono and hakama, straw sandals, a katana and a wakizashi in his sash, a small cloth bundle tied on his shoulder. Beside the road, a weathered blank stone marker and a bare tree. The road disappears into rain and distant hills. LEFT HALF: calm, very pale sky with fine slanting rain lines only near the bottom — keep the whole upper-left quarter empty and pale.
 Isolated on a plain white background.
 ```
+
+---
+
+## Act 19 — Les hommes-vagues (clips 191–203): 17 paintings, no words on screen
+
+**G235 — A life of service**
+*Idea:* Clip 191: We follow one samurai through this act. Here he walks one step behind his lord, hand on the hilt, ready to protect him.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « La vie d'un samouraï était faite d'obligations et de codes de conduite. Elle était mise au service d'un seigneur féodal, que le samouraï devait obéir et protéger à tout prix ». Japan, about 1590, the stone-paved courtyard of a castle, white walls and curved tiled roofs behind. CENTRE-RIGHT: a daimyo walking slowly, a man of about fifty in rich formal clothes with wide stiff shoulder pieces, a closed fan in his hand. ONE STEP BEHIND HIM, the focal point: THE SAMURAI (the same man every time): a lean Japanese man of about thirty-five, a long narrow face, high cheekbones, a thin moustache, deep-set tired eyes; his crown neatly shaved and an oiled topknot; a dark kimono with one small crest on the chest — a plain ring — and hakama trousers, a katana and a wakizashi in his sash; his left hand on the hilt of his katana, his eyes scanning the courtyard, ready to step in front of his lord. LEFT: three other retainers kneeling on the stones, heads bowed as the lord passes. UPPER LEFT: pale sky above the walls, kept empty.
+Isolated on a plain white background.
+```
+
+**G236 — Making the difference**
+*Idea:* Clip 192: The same samurai, in armour, breaks an enemy line: warriors decided battles.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « En temps de troubles, les samouraïs étaient des guerriers essentiels et faisaient la différence sur les champs de bataille ». Japan, about 1600, a battlefield of trampled grass, dust and smoke. CENTRE, the focal point: THE SAMURAI (the same man every time): a lean Japanese man of about thirty-five, a long narrow face, high cheekbones, a thin moustache, deep-set tired eyes; his crown neatly shaved and an oiled topknot; a dark kimono with one small crest on the chest — a plain ring — and hakama trousers, a katana and a wakizashi in his sash; here in full armour of small laced lacquered plates, a helmet with a plain flat crest and a neck guard, a small plain banner on a pole on his back; charging forward with his katana raised and breaking through a line of enemy foot soldiers, who fall back in disorder with their long spears. BEHIND HIM: his own foot soldiers pouring through the gap. No blood.
+Isolated on a plain white background.
+```
+
+**G237 — Peace**
+*Idea:* Clip 193: The wars are over: his armour gathers dust and he sits idle before it. What use is a warrior now?
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Mais les guerres finissent aussi par s'achever. Et, après tout, à quoi servent des guerriers lorsqu'on ne se bat plus ? » Japan, about 1616, peace. A plain room of a samurai house, its sliding door open onto green rice fields. LEFT: his armour of small laced plates and the helmet with the plain flat crest, set on a wooden stand, dusty, a cobweb between the helmet and the stand. CENTRE-RIGHT, the focal point: THE SAMURAI (the same man every time): a lean Japanese man of about thirty-five, a long narrow face, high cheekbones, a thin moustache, deep-set tired eyes; his crown neatly shaved and an oiled topknot; a dark kimono with one small crest on the chest — a plain ring — and hakama trousers, a katana and a wakizashi in his sash; sitting idle on the floor, his chin on his fist, staring at the armour. Through the open door: peasants calmly planting rice under a quiet sky.
+Isolated on a plain white background.
+```
+
+**G238 — Back to the fields**
+*Idea:* Clip 194 (1st): A foot soldier back in the rice paddy, his old spear left leaning against the farmhouse.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Les soldats de rang modeste retournaient à leur vie dans les plantations et à d'autres tâches quotidiennes ». Japan, about 1616, a flooded rice paddy in spring, a thatched farmhouse at its edge. CENTRE, the focal point: a former foot soldier, a sturdy Japanese peasant of about twenty-five, his kimono tucked up, knee-deep in the water, planting rice seedlings in a neat row. LEFT, at the edge of the field: his old long spear leaning against the farmhouse wall, his flat conical iron soldier's hat hanging from it. RIGHT: his wife and an old man planting beside him.
+Isolated on a plain white background.
+```
+
+**G239 — Dismissed**
+*Idea:* Clip 194 (2nd, « Mais, pour les samouraïs congédiés »): Our samurai is dismissed: the castle gate closes behind him, a thin purse in his hand.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Mais, pour les samouraïs congédiés, il y avait peu de moyens de gagner leur vie ». Japan, about 1616, outside the gate of a castle. CENTRE, the focal point: THE SAMURAI (the same man every time): a lean Japanese man of about thirty-five, a long narrow face, high cheekbones, a thin moustache, deep-set tired eyes; his crown neatly shaved and an oiled topknot; a dark kimono with one small crest on the chest — a plain ring — and hakama trousers, a katana and a wakizashi in his sash; standing outside the heavy gate, a small cloth bundle in one hand and a thin purse in the other, looking down at the light purse, his face blank. BEHIND HIM: two guards pushing the great wooden doors shut. RIGHT: an empty road leading down the hill.
+Isolated on a plain white background.
+```
+
+**G240 — Dignity**
+*Idea:* Clip 195: Another, older samurai who cannot bear the shame: white kimono, kneeling before the family altar, his wife weeping at the door. Nothing violent is shown.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Beaucoup ne supportaient pas la honte de voir leur statut amoindri. Ils préféraient se donner la mort pour préserver leur dignité ». Japan, about 1616, night, a bare room. CENTRE, the focal point: an older dismissed samurai, a grey-haired Japanese man of about fifty-five, a gaunt, dignified face, his crown shaved and a grey topknot; in a plain white kimono, kneeling very straight before a small family altar lit by a single candle, his eyes closed; his two swords rest on a stand beside him, in their scabbards. RIGHT, in the half-open sliding door, in shadow: his wife kneeling, her face hidden in her sleeve. No blade drawn, no blood.
+Isolated on a plain white background.
+```
+
+**G241 — Trade**
+*Idea:* Clip 196 (1st): Some adapted: a former samurai sells paper umbrellas, his swords put away on a rack.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « D'autres se sont adaptés aux temps nouveaux. Ils ont trouvé leurs moyens de subsistance dans le commerce… » Japan, about 1620, a small shop open onto a town street. CENTRE, the focal point: a former samurai of about forty, a broad friendly face, his crown still shaved and a topknot, a plain kimono with a merchant's apron over it; kneeling behind his counter and handing an open oiled-paper umbrella to a woman customer. Umbrellas, open and closed, hang and dry all around the shop. On the back wall: his two swords resting on a small rack, put aside.
+Isolated on a plain white background.
+```
+
+**G242 — Teaching the sword**
+*Idea:* Clip 196 (2nd, « ou ont ouvert »): Others opened schools: a former samurai guides a boy's hands on a wooden sword.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « …ou ont ouvert des académies pour enseigner l'art du sabre ». Japan, about 1620, the sandy courtyard of a modest house turned into a training ground. LEFT, the focal point: a former samurai of about forty-five, a square jaw, a short beard, his crown shaved and a topknot, kimono and hakama, his sleeves tied back with a cord; standing behind a boy of about twelve and guiding the boy's hands on a wooden sword. RIGHT: a row of boys and young men in kimono and hakama swinging wooden swords together.
+Isolated on a plain white background.
+```
+
+**G243 — The fork in the road**
+*Idea:* Clip 197: Our man, now a rōnin, stops where the road splits into paths lost in fog: an uncertain fate.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Mais, pour ceux qui ne savaient faire autre chose que combattre, il ne restait qu'un destin plein d'incertitudes ». Japan, about 1617, grey morning. CENTRE, the focal point: THE RŌNIN, the same man as the samurai before (the same man every time): a lean Japanese man of about thirty-seven, a long narrow face, high cheekbones, a thin moustache, deep-set tired eyes; his shaved crown grown out into rough stubble, his topknot loose and untidy; the same dark kimono with one small crest on the chest — a plain ring — now faded and frayed at the hems, hakama trousers, straw sandals, a katana and a wakizashi in his sash; a wide, worn straw hat; standing still at a fork where the road splits into three paths, seen from three-quarters behind, his face turned in profile, hesitating. A weathered, blank stone marker stands at the fork. The three paths fade into white mist, with nothing visible beyond.
+Isolated on a plain white background.
+```
+
+**G244 — The bodyguard**
+*Idea:* Clip 198: A job that needs an intimidating presence: he escorts a rich merchant, and people step aside.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Les anciens samouraïs erraient à travers le Japon, à la recherche de travaux exigeant de la force ou une présence intimidante ». Japan, about 1620, a busy town street of wooden shops. CENTRE, the focal point: THE RŌNIN, the same man as the samurai before (the same man every time): a lean Japanese man of about thirty-seven, a long narrow face, high cheekbones, a thin moustache, deep-set tired eyes; his shaved crown grown out into rough stubble, his topknot loose and untidy; the same dark kimono with one small crest on the chest — a plain ring — now faded and frayed at the hems, hakama trousers, straw sandals, a katana and a wakizashi in his sash; a wide, worn straw hat, the hat pushed back; walking as a hired bodyguard one step behind a plump rich merchant in a fine kimono, his arms folded inside his sleeves, glaring at the passers-by. AROUND THEM: townspeople stepping aside nervously to let them pass.
+Isolated on a plain white background.
+```
+
+**G245 — Men of the waves**
+*Idea:* Clip 199: « Hommes-vagues »: rōnin scattering along a shore in every direction, like the foam of the waves.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « On les a appelés rônine, ou « hommes-vagues », parce qu'ils ne restaient jamais longtemps au même endroit, se dispersant comme les vagues de la mer ». Japan, about 1620, a long sandy coast, big waves rolling in and breaking. FOREGROUND RIGHT, the focal point, walking along the shore: THE RŌNIN, the same man as the samurai before (the same man every time): a lean Japanese man of about thirty-seven, a long narrow face, high cheekbones, a thin moustache, deep-set tired eyes; his shaved crown grown out into rough stubble, his topknot loose and untidy; the same dark kimono with one small crest on the chest — a plain ring — now faded and frayed at the hems, hakama trousers, straw sandals, a katana and a wakizashi in his sash; a wide, worn straw hat. FURTHER AWAY: four other rōnin in straw hats with two swords, each walking off in a different direction along the beach and up the dunes, small and scattered like spreading foam. LEFT: the open sea and the curling waves, filling the left of the picture.
+Isolated on a plain white background.
+```
+
+**G246 — Two swords, no respect**
+*Idea:* Clip 200: The townspeople bow to a serving samurai passing by; nobody bows to the rōnin, though he still wears two swords.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Les rônine gardaient la coutume de porter deux sabres à la ceinture, mais avec moins d'autorité qu'à l'époque où ils portaient le titre de samouraï ». Japan, about 1620, a town street. RIGHT: a serving samurai in a fine kimono and hakama, his crown neatly shaved, walking proudly with two servants behind him; the townspeople bow deeply to him. LEFT, the focal point, standing back against a wall to let him pass: THE RŌNIN, the same man as the samurai before (the same man every time): a lean Japanese man of about thirty-seven, a long narrow face, high cheekbones, a thin moustache, deep-set tired eyes; his shaved crown grown out into rough stubble, his topknot loose and untidy; the same dark kimono with one small crest on the chest — a plain ring — now faded and frayed at the hems, hakama trousers, straw sandals, a katana and a wakizashi in his sash; a wide, worn straw hat; his two swords still in his sash, but nobody bows to him; a townsman brushes past him without a glance.
+Isolated on a plain white background.
+```
+
+**G247 — Despised**
+*Idea:* Clip 201 (1st): The innkeeper blocks the door; women whisper and point.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « En réalité, beaucoup de rônine étaient méprisés dans la société japonaise ». Japan, about 1621, the entrance of an inn. CENTRE, the focal point: THE RŌNIN, the same man as the samurai before (the same man every time): a lean Japanese man of about thirty-seven, a long narrow face, high cheekbones, a thin moustache, deep-set tired eyes; his shaved crown grown out into rough stubble, his topknot loose and untidy; the same dark kimono with one small crest on the chest — a plain ring — now faded and frayed at the hems, hakama trousers, straw sandals, a katana and a wakizashi in his sash; a wide, worn straw hat; at the doorway, where the innkeeper, a stout man, blocks his way with his arms spread, shaking his head, refusing him a room. LEFT: two women behind a lattice window, whispering and pointing at him.
+Isolated on a plain white background.
+```
+
+**G248 — Mud**
+*Idea:* Clip 201 (2nd, « La plupart »): Ordinary people take out their anger on him: a peasant throws mud, he keeps his hands away from his swords.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « La plupart des gens ordinaires n'aimaient pas les samouraïs et déversaient leurs frustrations sur ceux qui avaient perdu leurs titres de noblesse ». Japan, about 1621, a muddy village street. CENTRE, the focal point: THE RŌNIN, the same man as the samurai before (the same man every time): a lean Japanese man of about thirty-seven, a long narrow face, high cheekbones, a thin moustache, deep-set tired eyes; his shaved crown grown out into rough stubble, his topknot loose and untidy; the same dark kimono with one small crest on the chest — a plain ring — now faded and frayed at the hems, hakama trousers, straw sandals, a katana and a wakizashi in his sash; a wide, worn straw hat; standing still, his face hard, his hands held away from his swords, mud splashed across his kimono. RIGHT: an angry peasant who has just thrown a clod of mud at him, a second clod ready in his hand; behind him, villagers laughing and jeering.
+Isolated on a plain white background.
+```
+
+**G249 — No honest work**
+*Idea:* Clip 202 (1st): He bows to ask for work at a warehouse; the foreman waves him away.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Pour cette raison, un rônine pouvait difficilement trouver un travail honnête ». Japan, about 1622, the yard of a rice warehouse, labourers carrying straw rice bales on their backs. LEFT, the focal point: THE RŌNIN, the same man as the samurai before (the same man every time): a lean Japanese man of about thirty-seven, a long narrow face, high cheekbones, a thin moustache, deep-set tired eyes; his shaved crown grown out into rough stubble, his topknot loose and untidy; the same dark kimono with one small crest on the chest — a plain ring — now faded and frayed at the hems, hakama trousers, straw sandals, a katana and a wakizashi in his sash; a wide, worn straw hat, the straw hat in his hands; bowing to ask for work. RIGHT: the foreman, a burly man with a towel tied round his head, waving him away with a scowl; a labourer with a rice bale on his back eyeing the rōnin suspiciously.
+Isolated on a plain white background.
+```
+
+**G250 — The pawnshop**
+*Idea:* Clip 202 (2nd, « Beaucoup, pour survivre »): He gives up his long sword at a pawnshop; his own helmet is already on the shelf.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Beaucoup, pour survivre, devaient vendre leurs biens, y compris des pièces d'armure et même l'un de leurs sabres ». Japan, about 1622, inside a pawnshop. CENTRE, the focal point: THE RŌNIN, the same man as the samurai before (the same man every time): a lean Japanese man of about thirty-seven, a long narrow face, high cheekbones, a thin moustache, deep-set tired eyes; his shaved crown grown out into rough stubble, his topknot loose and untidy; the same dark kimono with one small crest on the chest — a plain ring — now faded and frayed at the hems, hakama trousers, straw sandals, a katana and a wakizashi in his sash; a wide, worn straw hat; kneeling at a low counter and sliding his katana, in its scabbard, across to the pawnbroker, his hand still resting on it, reluctant. RIGHT: the pawnbroker, a thin old man, counting out a few small coins. BACK WALL: shelves of pawned goods: a helmet with a plain flat crest (his own), a few armour plates, an iron kettle, folded kimono.
+Isolated on a plain white background.
+```
+
+**G251 — Not a choice**
+*Idea:* Clip 203: Alone under a bridge at night by a small fire, only the short sword left in his sash.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Être rônine n'était pas un mode de vie que l'on choisissait ». Japan, about 1622, night, under a wooden bridge by a river. CENTRE, the focal point: THE RŌNIN, the same man as the samurai before (the same man every time): a lean Japanese man of about thirty-seven, a long narrow face, high cheekbones, a thin moustache, deep-set tired eyes; his shaved crown grown out into rough stubble, his topknot loose and untidy; the same dark kimono with one small crest on the chest — a plain ring — now faded and frayed at the hems, hakama trousers, straw sandals, a katana and a wakizashi in his sash; a wide, worn straw hat; but now with only the short wakizashi in his sash, the long katana gone; sitting alone by a small fire, staring into the flames, his straw hat beside him. Above: the dark arch of the bridge. Beside him: the river flowing by. No moon in the sky.
+Isolated on a plain white background.
+```
+
+
+---
+
+## Act 20 — Les 47 rônine (clips 204–214): 17 paintings
+
+**G252 — The challenge**
+*Idea:* Clip 204: A young rōnin challenges a famous master at the gate of his school, hoping to win back a samurai title.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Pour tenter de retrouver le titre de samouraï, de nombreux rônine ont commencé à défier des escrimeurs célèbres, dans l'espoir de sortir vainqueurs ». Japan, about 1630, the wooden gate of a famous fencing school; the board on the gatepost is left blank. LEFT, the focal point: THE YOUNG RŌNIN (the same man every time): a wiry Japanese man of about twenty-five, an eager, hungry face, a strong jaw, his shaved crown grown out into short stubble, a frayed kimono and hakama, two swords in his sash; a wooden sword in his hand, bowing slightly and pointing the wooden sword at the gate in challenge. RIGHT, in the gateway: the famous swordsman, a lean grey-haired master of about sixty in a neat kimono and hakama, calm, stepping out to accept; his students crowd behind him.
+Isolated on a plain white background.
+```
+
+**G253 — Noticed by a lord**
+*Idea:* Clip 205: He wins, and a lord on the veranda leans forward: fame means a chance to be hired.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « De cette façon, ils pouvaient devenir célèbres et augmenter leurs chances d'être engagés par un seigneur féodal ». Japan, about 1630, a castle garden of raked sand. CENTRE-LEFT, the focal point: THE YOUNG RŌNIN (the same man every time): a wiry Japanese man of about twenty-five, an eager, hungry face, a strong jaw, his shaved crown grown out into short stubble, a frayed kimono and hakama, two swords in his sash; standing victorious, his wooden sword lowered, his opponent kneeling and bowing in defeat. RIGHT, on a raised veranda: a daimyo in rich formal clothes leaning forward with interest, and a steward pointing at the young rōnin.
+Isolated on a plain white background.
+```
+
+**G254 — Tax collector**
+*Idea:* Clip 206: Hired muscle: a rōnin counts a farmer's rice bales for an official, two more rōnin guarding.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Les rônine acceptaient de travailler comme assassins à gages, mercenaires et collecteurs d'impôts ». Japan, about 1630, a village yard at harvest time. CENTRE, the focal point: THE SCARRED RŌNIN (the same man every time): a hard-faced Japanese man of about forty, a long scar across his left cheek, his shaved crown grown out into stubble, a frayed dark kimono and hakama, two swords in his sash; one foot on a stack of straw rice bales, counting them, while a farmer kneels with his forehead to the ground. LEFT: a tax official seated on a stool with a writing brush and an open ledger (blank pages). BEHIND: two more armed rōnin hired as guards. RIGHT: the farmer's family watching from their thatched house.
+Isolated on a plain white background.
+```
+
+**G255 — The ambush**
+*Idea:* Clip 207 (1st): Masked rōnin rush down onto a convoy carrying chests; the porters flee.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Dans certains cas, ils s'organisaient en groupes pour attaquer les convois du gouvernement et voler l'argent et d'autres objets de valeur ». Japan, about 1640, a narrow forest road in the mountains. CENTRE, the focal point: a band of five rōnin, cloth masks over the lower half of their faces, swords drawn, rushing down the slope onto a convoy; porters drop the heavy wooden chests hanging from their carrying poles and flee; two escort guards raise their staffs. No blood.
+Isolated on a plain white background.
+```
+
+**G256 — Revenge on the lords**
+*Idea:* Clip 207 (2nd, « C'était aussi »): The scarred rōnin breaks open a chest with a lord's crest; the lord's castle stands on a far hill.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « C'était aussi une manière de se venger des seigneurs féodaux ». Japan, about 1640, the same evening, a clearing in the forest. CENTRE, the focal point: THE SCARRED RŌNIN (the same man every time): a hard-faced Japanese man of about forty, a long scar across his left cheek, his shaved crown grown out into stubble, a frayed dark kimono and hakama, two swords in his sash; kneeling beside a broken-open wooden chest that bears a lord's crest, three small diamonds stacked one above the other; oval gold coins and rolls of silk spill out; he grins grimly, looking up to the right. FAR RIGHT, on a distant hill: the lord's castle, small, against the evening sky. AROUND HIM: other rōnin sharing out the loot.
+Isolated on a plain white background.
+```
+
+**G257 — The forty-seven**
+*Idea:* Clip 208: The famous image: the forty-seven in their firemen's coats on a snowy night, their leader with his drum.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « L'histoire des quarante-sept rônine est l'une des plus fascinantes ». Japan, winter 1703, night, snow falling on a street of Edo. CENTRE: a dense group of rōnin standing in the snow, in deep-indigo short coats with a white zigzag band at the cuffs, like Edo firemen's coats, white headbands, some with iron-ribbed helmets, carrying spears and swords, their breath steaming (it need not be exactly forty-seven figures). IN FRONT, the focal point: their leader, ŌISHI KURANOSUKE (the same man every time): a stocky Japanese man of about forty-three, a round calm face, heavy eyelids, a thin moustache, his crown shaved and a topknot; in the same coat, holding a small hand drum and its stick. UPPER LEFT: dark, snowy sky, kept empty.
+Isolated on a plain white background.
+```
+
+**G258 — The order**
+*Idea:* Clip 209 (1st): Asano in white, kneeling in a garden, hears the order to commit seppuku; cherry petals fall. Space for his name.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Dans ce récit, le daïmyô Asano a reçu l'ordre de commettre le seppoukou… » Japan, spring 1701, the walled garden of a lord's residence in Edo. CENTRE-RIGHT, the focal point: ASANO NAGANORI (the same man every time): a slender Japanese man of about thirty-four, a pale, sensitive face, thin eyebrows, his crown shaved and a topknot; in a plain white kimono, kneeling very straight on a white mat, his head slightly bowed. LEFT: a shogunate official in formal clothes with stiff shoulder pieces, standing and reading the order from an unrolled sheet of paper (nothing readable on it). Cherry petals drift down from a tree. UPPER RIGHT: pale sky above the wall, kept empty. No blade, no blood.
+Isolated on a plain white background.
+```
+
+**G259 — The attack in the castle**
+*Idea:* Clip 209 (2nd, « après avoir agressé »): The cause: inside the shogun's castle, Asano draws his short sword on Kira; an official grabs him. Space for Kira's name.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « …après avoir agressé le seigneur Kira Yochinaka lors d'une cérémonie au palais du chogoun ». Japan, 1701, Edo Castle: a long wooden corridor lined with sliding doors painted with pine trees. CENTRE-LEFT, the focal point: ASANO NAGANORI (the same man every time): a slender Japanese man of about thirty-four, a pale, sensitive face, thin eyebrows, his crown shaved and a topknot; here in formal court robes with very long trailing trousers and a tall lacquered court cap, lunging forward with a short sword raised. RIGHT: KIRA YOSHINAKA (the same man every time): an old Japanese man of about sixty, thin, a long pinched face, narrow eyes; in rich formal court robes with long trailing trousers and a tall lacquered court cap, stumbling away, one hand at his forehead, his cap knocked askew. BEHIND ASANO: another official seizing him round the waist. UPPER RIGHT: the pine-painted doors, light and calm, kept clear. No blood.
+Isolated on a plain white background.
+```
+
+**G260 — Forbidden to follow**
+*Idea:* Clip 210 (1st): In Akō castle, a retainer grips his short sword to follow his lord in death; Ōishi lays a hand on his arm and stops him.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Les quarante-sept samouraïs au service d'Asano se sont vu interdire de suivre leur seigneur dans la mort, comme le voulait la coutume de l'époque… » Japan, 1701, the great hall of Akō castle. CENTRE, the focal point, kneeling at the front: ŌISHI KURANOSUKE (the same man every time): a stocky Japanese man of about forty-three, a round calm face, heavy eyelids, a thin moustache, his crown shaved and a topknot; in a plain dark kimono and hakama; he lays his hand firmly on the arm of the retainer beside him, a young man who grips his short sword in grief. BEHIND THEM: rows of retainers in plain kimono kneeling with their heads bowed, some with fists clenched on their knees. FRONT OF THE HALL: their lord's raised seat, empty.
+Isolated on a plain white background.
+```
+
+**G261 — Leaving the castle**
+*Idea:* Clip 210 (2nd, « et ont été relevés »): The retainers leave Akō with their bundles, now rōnin; Ōishi, the last, looks back.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « …et ont été relevés de leurs fonctions, devenant ainsi rônine ». Japan, 1701, the main gate of Akō castle, a castle on flat land by the sea. CENTRE, the focal point: ŌISHI KURANOSUKE (the same man every time): a stocky Japanese man of about forty-three, a round calm face, heavy eyelids, a thin moustache, his crown shaved and a topknot; in a plain dark kimono and hakama, carrying a small bundle, the last to leave, turning to look back at the castle. AHEAD OF HIM: a line of former retainers walking away down the road, bundles on their shoulders. AT THE GATE: shogunate officials taking possession, a guard closing the doors.
+Isolated on a plain white background.
+```
+
+**G262 — The plan**
+*Idea:* Clip 211: In hiding, Ōishi and a few men study a drawn plan of Kira's mansion by lamplight.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Refusant d'accepter une aussi énorme injustice, ils ont passé près de deux ans dans la clandestinité et ont élaboré un plan pour se venger du seigneur Kira ». Japan, 1702, night, the back room of a modest house in Edo, the shutters closed. CENTRE, the focal point: ŌISHI KURANOSUKE (the same man every time): a stocky Japanese man of about forty-three, a round calm face, heavy eyelids, a thin moustache, his crown shaved and a topknot; now in plain townsman's clothes, kneeling over a large sheet of paper spread on the floor, a plan of a walled mansion drawn in simple lines with no writing, pointing at it with a closed fan. AROUND HIM: five rōnin in plain clothes leaning in, intent; one watches the door. A single oil lamp.
+Isolated on a plain white background.
+```
+
+**G263 — Over the wall**
+*Idea:* Clip 212 (1st): Snowy night: ladders against the wall of Kira's mansion, a mallet at the gate, Ōishi beating the drum.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Lorsqu'ils ont enfin lancé l'attaque, les rônine ont envahi le manoir du seigneur Kira ». Japan, winter 1703, night, deep snow, the high wall and gate of Kira's mansion. CENTRE, the focal point: rōnin climbing ladders over the wall, in deep-indigo short coats with a white zigzag band at the cuffs, like Edo firemen's coats, white headbands, with swords and spears; others breaking in the gate with a big wooden mallet. LEFT: ŌISHI KURANOSUKE (the same man every time): a stocky Japanese man of about forty-three, a round calm face, heavy eyelids, a thin moustache, his crown shaved and a topknot; in the same coat, beating a small hand drum to give the signal. Snow falling.
+Isolated on a plain white background.
+```
+
+**G264 — No chance**
+*Idea:* Clip 212 (2nd, « Les gardes »): In the courtyard, half-dressed guards woken from sleep fall back before the rōnin.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Les gardes n'avaient aucune chance face à ce groupe assoiffé de vengeance ». Japan, winter 1703, night, the snowy inner courtyard of the mansion, lit by lanterns. LEFT, the focal point: three rōnin in deep-indigo short coats with a white zigzag band at the cuffs, like Edo firemen's coats, white headbands, pressing forward with spears and swords. RIGHT: Kira's guards, just woken, in sleeping robes, falling back; one drops his sword, one flees up onto the veranda. No blood.
+Isolated on a plain white background.
+```
+
+**G265 — At their lord's grave**
+*Idea:* Clip 213 (1st): At dawn, at Sengaku-ji, they kneel before Asano's grave; a white-wrapped bundle lies before it.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Après avoir tué le seigneur Kira, les rônine ont pu suivre leur maître dans la mort… » Japan, winter 1703, dawn, the small graveyard of the temple of Sengaku-ji in Edo, snow on the roofs. CENTRE, the focal point: the grave of their lord Asano, a plain upright stone with no writing, incense smoke rising before it; on a small wooden stand in front of it, a round bundle wrapped in white cloth. KNEELING IN ROWS before the grave, bowing low: the rōnin in deep-indigo short coats with a white zigzag band at the cuffs, like Edo firemen's coats, white headbands; at their front, ŌISHI KURANOSUKE (the same man every time): a stocky Japanese man of about forty-three, a round calm face, heavy eyelids, a thin moustache, his crown shaved and a topknot, palms pressed together.
+Isolated on a plain white background.
+```
+
+**G266 — Honour regained**
+*Idea:* Clip 213 (2nd, « tous ont commis »): Ōishi in white, serene, kneeling in a garden; the short sword lies untouched before him. Nothing violent is shown.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « …tous ont commis le seppoukou, retrouvant ainsi leur honneur ». Japan, spring 1703, the garden of a lord's residence in Edo, white curtains stretched around a square of raked sand. CENTRE, the focal point: ŌISHI KURANOSUKE (the same man every time): a stocky Japanese man of about forty-three, a round calm face, heavy eyelids, a thin moustache, his crown shaved and a topknot; in a plain white kimono, kneeling very straight on a white mat, eyes closed, serene; before him, a small plain wooden stand with a short sword wrapped in white paper, untouched. BEHIND: officials seated in a row on a veranda, watching gravely. A branch of plum blossom. LEFT: calm white space. No blade drawn, no blood.
+Isolated on a plain white background.
+```
+
+**G267 — Famous in all Japan**
+*Idea:* Clip 214 (1st): Fifty years later the story fills the theatres: actors in the firemen's coats, a packed audience.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « L'histoire des quarante-sept rônine est célèbre dans tout le Japon ». Japan, about 1750, a crowded theatre in Edo, paper lanterns along the walls. RIGHT, the focal point, on the stage: kabuki actors in deep-indigo short coats with a white zigzag band at the cuffs, like Edo firemen's coats, white headbands, striking dramatic poses, the one in front holding a small hand drum. FOREGROUND LEFT and CENTRE: the packed audience seen from behind, men, women and children leaning forward, absorbed.
+Isolated on a plain white background.
+```
+
+**G268 — The example**
+*Idea:* Clip 214 (2nd, « On y voit »): At the forty-seven graves, a samurai father and his son burn incense: the example passed on.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « On y voit un exemple montrant que l'honneur est au-dessus des titres et des injustices ». Japan, about 1750, the graveyard of Sengaku-ji in Edo: rows of small plain gravestones with no writing, incense smoke curling from each. CENTRE, the focal point: a samurai father in kimono and hakama and his son of about eight, both bowing, the boy placing a stick of incense before a grave. BEHIND: a few other visitors, an old woman and a townsman, bowing. A tall pine above the graves.
+Isolated on a plain white background.
+```
