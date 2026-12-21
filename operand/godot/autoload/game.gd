@@ -238,23 +238,32 @@ func finish_run() -> void:
 		# streak, Pattern plays and item usage across runs.
 		profile["furthest_round"] = maxi(int(profile.get("furthest_round", 0)), int(run.stats.get("rounds", 0)))
 		profile["most_money"] = maxi(int(profile.get("most_money", 0)), maxi(int(run.stats.get("max_money", 0)), run.money))
-		if run.won:
+		# A won run can go on in Endless mode and end a second time: its win counts once, and
+		# only the plays and uses since the win are added.
+		var won_now: bool = run.won and not run.stats.get("win_counted", false)
+		if won_now:
+			run.stats["win_counted"] = true
 			profile["win_streak"] = int(profile.get("win_streak", 0)) + 1
-		else:
+		elif not run.won:
 			profile["win_streak"] = 0
 		profile["best_streak"] = maxi(int(profile.get("best_streak", 0)), int(profile["win_streak"]))
 		var plays: Dictionary = profile.get("pattern_plays", {})
+		var banked: Dictionary = run.stats.get("banked", {})
 		for e in catalog["patterns"]:
-			var n := int(run.stats.get("played_" + e["id"], 0))
+			var key: String = "played_" + e["id"]
+			var n := int(run.stats.get(key, 0)) - int(banked.get(key, 0))
+			banked[key] = int(run.stats.get(key, 0))
 			if n > 0:
 				plays[e["id"]] = int(plays.get(e["id"], 0)) + n
 		profile["pattern_plays"] = plays
 		var usage: Dictionary = profile.get("usage", {})
 		var used: Dictionary = run.stats.get("used", {})
 		for id in used:
-			usage[id] = int(usage.get(id, 0)) + int(used[id])
+			usage[id] = int(usage.get(id, 0)) + int(used[id]) - int(banked.get("used_" + id, 0))
+			banked["used_" + id] = int(used[id])
+		run.stats["banked"] = banked
 		profile["usage"] = usage
-		if run.won:
+		if won_now:
 			profile["wins"] += 1
 			# Winning at your highest Rigor unlocks the next one.
 			if run.trial_id == "" and run.rigor >= rigor_unlocked():

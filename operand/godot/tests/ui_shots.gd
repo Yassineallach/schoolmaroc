@@ -300,6 +300,12 @@ func _extra_screens() -> void:
 		ui._coll_page = 0
 		ui._open_collection()
 		await _shot("17_collection_tab%d" % t)
+		if t in [0, 7]:
+			Game.discover("modifiers", "composition")
+			ui._coll_pick = 0
+			ui._open_collection()
+			await _shot("17_collection_tab%d_picked" % t)
+			ui._coll_pick = -1
 	# Trials: the list, then a Blindfold round (hidden targets show "?") and a Constant Relic
 	ui._close_overlay(false)
 	Game.run = null

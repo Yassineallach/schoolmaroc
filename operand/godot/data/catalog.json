@@ -316,7 +316,7 @@
   {
    "id": "induction",
    "name": "Induction",
-   "effect": "+100 Chips if the line is a Sequence.",
+   "effect": "+100 Chips if the line is a Run.",
    "rarity": "common",
    "cost": 4
   },
@@ -463,7 +463,7 @@
   {
    "id": "monotonic",
    "name": "Monotonic",
-   "effect": "Gains +15 Chips each time a Sequence is played.",
+   "effect": "Gains +15 Chips each time a Run is played.",
    "rarity": "common",
    "cost": 5
   },
@@ -505,7 +505,7 @@
   {
    "id": "base_case",
    "name": "Base Case",
-   "effect": "Create a Tool when a Sequence containing a 1 is played.",
+   "effect": "Create a Tool when a Run containing a 1 is played.",
    "rarity": "common",
    "cost": 4
   },
@@ -659,7 +659,7 @@
   {
    "id": "tolerance_mod",
    "name": "Tolerance",
-   "effect": "Pure Forms allow one off-type operator; Sequences allow one cell out of run.",
+   "effect": "Pure Forms allow one off-type operator; a Run allows one cell out of order.",
    "rarity": "uncommon",
    "cost": 7
   },
@@ -785,14 +785,14 @@
   {
    "id": "spectrum_reading",
    "name": "Spectrum Reading",
-   "effect": "Create an Anomaly if a Sequence is played with a pure Form.",
+   "effect": "Create an Anomaly if a Run is played with a pure Form.",
    "rarity": "uncommon",
    "cost": 6
   },
   {
    "id": "step_skip",
    "name": "Step Skip",
-   "effect": "Sequences may skip single values (2-4-5).",
+   "effect": "A Run may skip single values (2-4-5).",
    "rarity": "uncommon",
    "cost": 7
   },
@@ -1191,7 +1191,7 @@
   {
    "id": "order",
    "name": "Order",
-   "effect": "×3 Mult if the line is a Sequence.",
+   "effect": "×3 Mult if the line is a Run.",
    "rarity": "rare",
    "cost": 8
   },
@@ -1275,14 +1275,14 @@
   {
    "id": "calculator",
    "name": "The Calculator",
-   "effect": "+80 Chips if the line is a pure Sum.",
+   "effect": "+80 Chips if the line is All Plus.",
    "rarity": "common",
    "cost": 4
   },
   {
    "id": "multiplier",
    "name": "The Multiplier",
-   "effect": "+3 Mult per × and a further ×1.5 if the Form is pure Product.",
+   "effect": "+3 Mult per × and a further ×1.5 if the line is All Times.",
    "rarity": "uncommon",
    "cost": 6
   },
@@ -1352,21 +1352,21 @@
   {
    "id": "arithmetician",
    "name": "Arithmetician",
-   "effect": "+15 Mult if the line is a Progression.",
+   "effect": "+15 Mult if the line is a Step.",
    "rarity": "common",
    "cost": 4
   },
   {
    "id": "geometer",
    "name": "Geometer",
-   "effect": "×2.5 Mult if the line is Geometric.",
+   "effect": "×2.5 Mult if the line is a Ratio.",
    "rarity": "rare",
    "cost": 8
   },
   {
    "id": "parity_bit",
    "name": "Parity Bit",
-   "effect": "+12 Mult if the line is a Parity pattern.",
+   "effect": "+12 Mult if the line is Evens or Odds.",
    "rarity": "common",
    "cost": 4
   },
@@ -1991,13 +1991,13 @@
   {
    "id": "addition",
    "name": "Addition Rules",
-   "effect": "Sum starts at level 3. + operators give +1 Mult each.",
+   "effect": "All Plus starts at level 3. + operators give +1 Mult each.",
    "extra": ""
   },
   {
    "id": "multiplication",
    "name": "Multiplication Rules",
-   "effect": "Product starts at level 3. ÷ is unavailable all run.",
+   "effect": "All Times starts at level 3. ÷ is unavailable all run.",
    "extra": ""
   },
   {
@@ -2275,7 +2275,7 @@
   {
    "id": "divider",
    "name": "The Divider",
-   "effect": "Quotient lines ×2; lines using + score ×0.5.",
+   "effect": "All Divide lines ×2; lines using + score ×0.5.",
    "difficulty": 1,
    "mult": 2,
    "min_ante": 2,
@@ -2789,7 +2789,7 @@
   {
    "id": "c_five",
    "name": "Six Rewrites",
-   "effect": "3 Plays, 6 Rewrites, 7 Relic slots (the cost stands in for the reference's smaller hand). Start with Recurrence Relation and Unit Vector. Capacity, Breadth and Shrinking Bound are banned.",
+   "effect": "3 Plays, 6 Rewrites, 7 Relic slots. Start with Recurrence Relation and Unit Vector. Capacity, Breadth and Shrinking Bound are banned.",
    "extra": ""
   },
   {

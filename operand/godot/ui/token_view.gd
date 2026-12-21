@@ -92,6 +92,8 @@ static func anim_frame(frames: int, start: float, now: float) -> int:
 
 func _process(delta: float) -> void:
 	_t += delta
+	# A sold or taken item with a picture darkens as a whole, whatever its shape.
+	self_modulate = Color(0.42, 0.42, 0.42) if dimmed and art != "" else Color.WHITE
 	# On a touchscreen the last tapped token keeps "hover" after the finger lifts, so there only
 	# a finger that is down counts.
 	var near := _pressed or (_hover and not _touch)
@@ -171,7 +173,7 @@ func _draw() -> void:
 		_draw_art(r, tex)
 	else:
 		_draw_kind(r)
-	if dimmed:
+	if dimmed and tex == null:
 		draw_circle(Vector2.ZERO, min(r.size.x, r.size.y) * 0.5, Color(0, 0, 0, 0.45))
 
 

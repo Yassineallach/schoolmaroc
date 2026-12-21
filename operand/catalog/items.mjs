@@ -118,8 +118,8 @@ export const decks = toObjs([
   ['equilibrium', 'Plasma Deck', 'Balance Chips and Mult; 2× blind size', 'Equilibrium Rules', 'Before the final multiply, Chips and Mult both become their mean; requirements ×2.'],
   ['random', 'Erratic Deck', 'Random ranks and suits', 'Random Rules', 'Each Challenge allows 6 random digits.'],
   // originals requested in the brief
-  ['addition', null, null, 'Addition Rules', 'Sum starts at level 3. + operators give +1 Mult each.'],
-  ['multiplication', null, null, 'Multiplication Rules', 'Product starts at level 3. ÷ is unavailable all run.'],
+  ['addition', null, null, 'Addition Rules', 'All Plus starts at level 3. + operators give +1 Mult each.'],
+  ['multiplication', null, null, 'Multiplication Rules', 'All Times starts at level 3. ÷ is unavailable all run.'],
   ['chaos', null, null, 'Chaos Rules', 'Each Challenge, one random Boss rule is active alongside the normal Challenge.'],
   ['repetition', null, null, 'Odd Rules', 'Only odd digits (1, 3, 5, 7, 9) can be written; Step starts at level 2.'],
   ['purist', null, null, 'Purist Rules', 'Lines using a single operator type score ×1.5 Mult.'],
@@ -157,7 +157,7 @@ export const bosses = toObjs([
   ['null_function', 'Crimson Heart', 'One random Joker disabled each hand', 'The Null Function', 'One random Relic is disabled for each Play.', 1],
   ['fixed_point', 'Cerulean Bell', 'Forces 1 card to always be selected', 'The Fixed Point', 'One cell is pinned: every Play must place it.', 2],
   // originals from the brief and new mechanics
-  ['divider', null, null, 'The Divider', 'Quotient lines ×2; lines using + score ×0.5.', 1],
+  ['divider', null, null, 'The Divider', 'All Divide lines ×2; lines using + score ×0.5.', 1],
   ['purist_boss', null, null, 'The Purist', 'Every line must make a Pattern (no Scatter).', 1],
   ['repeater_boss', null, null, 'The Repeater', 'A line with the same Pattern as the line before it scores ×0.5 Mult.', 1],
   ['inverter', null, null, 'The Inverter', 'Each pure Form scores as the next more common one: All Divide as All Minus, All Minus as All Times, All Times as All Plus, All Plus as Mixed.', 1],
@@ -257,7 +257,7 @@ export const challenges = toObjs([
   ['c_fragile', 'Fragile', 'All Glass cards; two negative eternal Oops! All 6s; enhancement sources banned', 'Fragile', 'Every special cell is Crystal. Start with two Inverse Constant Loaded Die. Cell packs and coating Tools are banned.'],
   ['c_monolith', 'Monolith', 'Eternal Obelisk and negative eternal Marble Joker', 'Monolith', '3 Plays per round. Start with a Constant Variance and a Constant Zero Generator (it takes a Relic slot).'],
   ['c_blast', 'Blast Off', '2 hands, 2 discards, 4 Joker slots; Constellation, Rocket, both Planet Vouchers', 'Escape', '2 Plays, 2 Rewrites, 4 Relic slots. Start with Constant Astrolabe, Constant Escape Velocity, Star Catalog and Sky Survey. Induction Step, Strong Induction and Trade-off are banned.'],
-  ['c_five', 'Five-Card Draw', 'Hand size 5, 7 Joker slots, 6 discards; Card Sharp and Joker; hand-size Jokers banned', 'Six Rewrites', '3 Plays, 6 Rewrites, 7 Relic slots (the cost stands in for the reference\'s smaller hand). Start with Recurrence Relation and Unit Vector. Capacity, Breadth and Shrinking Bound are banned.'],
+  ['c_five', 'Five-Card Draw', 'Hand size 5, 7 Joker slots, 6 discards; Card Sharp and Joker; hand-size Jokers banned', 'Six Rewrites', '3 Plays, 6 Rewrites, 7 Relic slots. Start with Recurrence Relation and Unit Vector. Capacity, Breadth and Shrinking Bound are banned.'],
   ['c_needle', 'Golden Needle', '1 hand, 6 discards, $10 start, discards cost $1; Credit Card', 'Golden Needle', '1 Play, 6 Rewrites, start with $10; every Rewrite costs $1. Start with Negative Balance. Induction Step, Strong Induction and Trade-off are banned.'],
   ['c_cruelty', 'Cruelty', 'Small and Big Blinds pay no reward; 3 Joker slots', 'Cruelty', 'Minor and Major Challenges pay no reward. 3 Relic slots.'],
   ['c_jokerless', 'Jokerless', 'No Jokers anywhere; Joker-creating items banned', 'Pure Mathematics', '0 Relic slots and no Relics in the shop. Items that create Relics are banned.'],

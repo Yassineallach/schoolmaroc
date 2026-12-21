@@ -1284,6 +1284,26 @@ func line_submittable(li: int) -> bool:
 
 ## True when no digits can hit an open line's target around the digits locked in so far
 ## (only a Rewrite can rescue it).
+## The lines no digits can solve any more (li → true). The search is slow, so the answer is
+## kept until the grid itself changes: writing a digit does not change it, locking one does.
+var _stuck_key := 0
+var _stuck := {}
+
+
+func stuck_lines() -> Dictionary:
+	if phase != "round" or grid == null:
+		return {}
+	_sync_grid_rules()
+	var key := hash([grid.to_dict(), grid.read_tol, grid.read_loose, grid.digits, grid.get_instance_id()])
+	if key != _stuck_key:
+		_stuck_key = key
+		_stuck = {}
+		for li in grid.lines.size():
+			if line_stuck(li):
+				_stuck[li] = true
+	return _stuck
+
+
 func line_stuck(li: int) -> bool:
 	_sync_grid_rules()
 	return phase == "round" and grid.is_open(li) and not grid.line_playable(li)

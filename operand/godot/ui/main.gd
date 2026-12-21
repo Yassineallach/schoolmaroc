@@ -191,6 +191,11 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST or what == NOTIFICATION_WM_CLOSE_REQUEST:
 		if Game.run and Game.run.phase not in ["lost", "won"]:
 			Game.save()
+		if what == NOTIFICATION_WM_CLOSE_REQUEST:
+			get_tree().quit()     # the window's X: the run is saved, so just leave
+			return
+		if busy or _wiping:
+			return                # a line is scoring or the screen is changing: not now
 		if overlay != null and Game.run and Game.run.phase in ["lost", "won"]:
 			return
 		if not targeting.is_empty():
@@ -198,10 +203,7 @@ func _notification(what: int) -> void:
 			return
 		if overlay != null:
 			_close_overlay()
-		elif Game.run == null:
-			if what == NOTIFICATION_WM_CLOSE_REQUEST:
-				get_tree().quit()
-		else:
+		elif Game.run != null:
 			_open_options()
 
 
@@ -210,10 +212,14 @@ func _notification(what: int) -> void:
 ## A screen wipe between the menu and a run: a panel sweeps in from the left, the screen
 ## changes behind it, and it sweeps out to the right. Taps are held while it runs. With
 ## reduced motion the change is immediate.
+var _wiping := false
+
+
 func _wipe(between: Callable) -> void:
 	if Token.reduced_motion or not is_inside_tree():
 		between.call()
 		return
+	_wiping = true
 	var vs := get_viewport_rect().size
 	var layer := CanvasLayer.new()
 	layer.layer = 45
@@ -231,7 +237,9 @@ func _wipe(between: Callable) -> void:
 	tw.tween_callback(between)
 	tw.tween_interval(0.08)
 	tw.tween_property(panel, "position:x", vs.x + 40, 0.25).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	tw.tween_callback(layer.queue_free)
+	tw.tween_callback(func():
+		_wiping = false
+		layer.queue_free())
 
 
 ## Desktop only: full screen, or a maximized window.
@@ -336,6 +344,7 @@ func refresh() -> void:
 	_update_background()
 	_update_audio()
 	if run == null:
+		_dyn_seen = {}     # the next run's titles animate afresh
 		var was := _last_phase
 		_last_phase = "menu"
 		_main_menu(was != "menu")
@@ -2187,7 +2196,11 @@ func _select_line(i: int, cell := Vector2i(-1, -1)) -> void:
 ## The grid in the space under the top row and between the sidebar and the keypad column
 ## (`height` × `width`, measured by _round): a clipped frame of fog with the revealed area drawn
 ## on a world layer that the camera pans and zooms.
+var stuck := {}                 # lines no digits can solve any more (li → true)
+
+
 func _grid_view(height: float, width: float) -> Control:
+	stuck = Game.run.stuck_lines()   # once per drawing, not once per clue
 	var run = Game.run
 	var g = run.grid
 	var fsize := Vector2(maxf(100.0, width - 16.0), maxf(100.0, height - 16.0))
@@ -2456,11 +2469,11 @@ func _clue_cell(c: Vector2i, cell: int) -> Control:
 				mark = "!"
 			"miss":
 				col = K.RED
-		if run.line_stuck(i):
+		if stuck.has(i):
 			# Locked digits leave no way to hit this clue: only a Rewrite can rescue the line.
 			col = K.RED
 			mark = "✕"
-		if i == sel_line and st not in ["done"] and not run.line_stuck(i):
+		if i == sel_line and st not in ["done"] and not stuck.has(i):
 			col = K.GOLD if st not in ["hit", "miss"] else col
 		var shown: String = "?" if run.target_hidden(i) else str(l["target"])   # Blindfold Trial
 		var lb := K.label("%s%s%s" % [arrow, shown, mark], int(cell * (0.25 if l["target"] >= 100 else 0.3)), col)
@@ -3774,7 +3787,7 @@ func _open_credits() -> void:
 		v.add_child(K.box(r, K.PANEL_DARK, 4, 10))
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.custom_minimum_size = Vector2(0, 200)
+	scroll.custom_minimum_size = Vector2(0, clampf(get_viewport_rect().size.y - 560.0, 100.0, 260.0))
 	var lic := K.para(Engine.get_license_text(), 14, K.GREY)
 	lic.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(lic)
@@ -4234,6 +4247,12 @@ func _coll_count(kind: String) -> String:
 	return "%d/%d" % [found, all.size()]
 
 
+func _info_text(text: String, col: Color) -> Control:
+	var l := K.para(text, 20, col)
+	l.custom_minimum_size = Vector2(300, 0)
+	return l
+
+
 func _open_collection() -> void:
 	if _coll_tab < 0:
 		var mv := _overlay_box("", 640)
@@ -4261,7 +4280,7 @@ func _open_collection() -> void:
 		mb.pressed.connect(func(): _close_overlay(Game.run != null))
 		mv.add_child(mb)
 		return
-	var v := _overlay_box(COLL_KINDS[_coll_tab][0], 1100)
+	var v := _overlay_box("", 1100)
 	var kind: String = COLL_KINDS[_coll_tab][1]
 	var all: Array = Game.catalog[kind]
 	var per := 15 if kind == "modifiers" else 12   # Relics: 3 rows of 5, as the reference's Jokers
@@ -4274,7 +4293,11 @@ func _open_collection() -> void:
 			built += 1
 			if _met(kind, e["id"]):
 				found += 1
-	v.add_child(K.center(K.label("%d of %d discovered · %d of %d in the game so far" % [found, built, built, all.size()], 20, K.GREY)))
+	var head := K.hbox(16)
+	head.alignment = BoxContainer.ALIGNMENT_CENTER
+	head.add_child(K.label(COLL_KINDS[_coll_tab][0], 34))
+	head.add_child(K.label("%d of %d discovered" % [found, all.size()], 20, K.GREY))
+	v.add_child(head)
 	var g := GridContainer.new()
 	g.columns = 5 if kind == "modifiers" else 6
 	g.add_theme_constant_override("h_separation", 18)
@@ -4282,14 +4305,14 @@ func _open_collection() -> void:
 	for k in range(_coll_page * per, min(all.size(), (_coll_page + 1) * per)):
 		var e: Dictionary = all[k]
 		var c: Token
-		var size := Vector2(104, 114)
+		var size := Vector2(104, 146 if kind == "modifiers" else 114)
 		if not _built(kind, e["id"]) or not _met(kind, e["id"]):
 			c = Token.new()
 			c.kind = "locked"
 			c.custom_minimum_size = size
 			c.dimmed = not _built(kind, e["id"])   # dark: not in the game yet; plain "?": not met yet
 		elif kind == "modifiers":
-			c = _relic_token(e["id"], e, Vector2(104, 150))
+			c = _relic_token(e["id"], e, size)
 		elif kind == "celestials":
 			c = _upgrade_token(e["id"], size)
 		elif kind == "tools":
@@ -4326,20 +4349,25 @@ func _open_collection() -> void:
 			_coll_pick = -1 if _coll_pick == k else k
 			_open_collection())
 		g.add_child(c)
-	v.add_child(K.center(g))
-	# The picked item's description sits in a fixed-height area, so the panel keeps its size
-	# (and stays centred) whatever is tapped.
+	# The picked item's description has its own place beside the grid, so the panel keeps its
+	# size whatever is tapped and still fits a phone's height.
+	var body := K.hbox(16)
+	body.alignment = BoxContainer.ALIGNMENT_CENTER
+	body.add_child(g)
 	var info := CenterContainer.new()
-	info.custom_minimum_size = Vector2(0, 170)
-	v.add_child(info)
+	info.custom_minimum_size = Vector2(330, 0)
+	body.add_child(info)
+	v.add_child(body)
+	if _coll_pick < 0:
+		info.add_child(K.label("Tap one to see\nwhat it does", 20, K.GREY))
 	if _coll_pick >= 0 and _coll_pick < all.size():
 		var e: Dictionary = all[_coll_pick]
 		if _built(kind, e["id"]) and _lock_text(e["id"]) != "":
-			info.add_child(K.label("Locked · " + _lock_text(e["id"]), 22, K.ORANGE))
+			info.add_child(_info_text("Locked · " + _lock_text(e["id"]), K.ORANGE))
 		elif _built(kind, e["id"]) and _met(kind, e["id"]):
 			info.add_child(_tip_box(e["name"], e.get("effect", ""), e.get("rarity", e.get("kind", "")).capitalize(), K.rarity_color(e.get("rarity", ""))))
 		elif _built(kind, e["id"]):
-			info.add_child(K.label("Not discovered yet: meet it in a run", 22, K.GREY))
+			info.add_child(_info_text("Not discovered yet: meet it in a run", K.GREY))
 		else:
 			info.add_child(K.label("Not in the game yet", 22, K.GREY))
 	var nav := K.hbox(12)
