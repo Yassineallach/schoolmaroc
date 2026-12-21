@@ -1,4 +1,4 @@
-"""Acte 20 : Les quarante-sept rônine. Narration clips 204-214, paintings G252-G268 (G261 comes before G260). Paintings soak in;
+"""Acte 20 : Les quarante-sept rônine. Narration clips 204-214, paintings G252-G268 (G261 comes before G260), ending on chapter card V (C05). Paintings soak in;
 words only for names and dates, written with the nib.
 Camera: Himiko act 1's spread copied literally (tools/plan_act20.py), no pull-back; fit keeps
 every painting whole in the frame.
@@ -28,7 +28,8 @@ BD.LAYOUT.update(POS)
 
 t = lambda c, w, n=1: cue(c, w, n)
 E = BD.Entry
-END = cue.total + 1.2
+CARD = cue.total + 0.6                  # chapter card V after the narration (no voice)
+END = CARD + 7.0
 
 # (code, label, when said, drift dx, dy, push)
 SEGS = [
@@ -49,6 +50,7 @@ SEGS = [
     ('G266', "l'honneur", t(213, 'Le', 2), 150, 0, 1.03),
     ('G267', "le théâtre", t(214, 'L’histoire'), 150, 0, 1.03),
     ('G268', "l'exemple", t(214, 'On'), 0, 0, 1.05),
+    ('C05', "Les moines-guerriers", CARD, 0, 0, 1.05),
 ]
 
 ENTRIES = []
@@ -70,6 +72,7 @@ G, chain = chainer(ENTRIES)
 chain('G258', [(lambda at: write('Asano', 92, 0.80, 0.10, at, frac='box'), t(209, 'Dans') + 2.5)])
 chain('G259', [(lambda at: write('Kira', 58, 0.660, 0.175, at, frac='box'), t(209, 'après') + 2.5)])
 chain('G266', [(lambda at: write('1703', 92, 0.20, 0.14, at, frac='box'), t(213, 'Le', 2) + 3.3)])
+chain('C05', [(lambda at: write('Les moines-guerriers', 88, 0.265, 0.17, at, frac='box'), CARD + 2.4)])
 
 SHOTS = [(0.0, BOARD.scene)]
 

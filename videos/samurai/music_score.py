@@ -3,6 +3,7 @@
     python music_score.py card2 out/card2_music.wav      # the cue for chapter card II alone
     python music_score.py card3 out/card3_music.wav      # the cue for chapter card III alone
     python music_score.py card4 out/card4_music.wav      # the cue for chapter card IV alone
+    python music_score.py card5 out/card5_music.wav      # the cue for chapter card V alone
 
 Colours drawn from Japanese instruments without copying any melody: a breathy end-blown bamboo flute
 (shakuhachi-like, notes bent up into place), a plucked thirteen-string zither (koto-like), a deep
@@ -236,6 +237,64 @@ def card4():
     return a
 
 
+def bell(note, vel, dur=9.0):
+    """Great hanging temple bell (bonshô-like), struck with a log: a dull knock, a deep hum and slightly
+    mistuned pairs of partials that beat slowly against each other as it dies away."""
+    n = int(dur * SR); t = np.arange(n) / SR; f = midi(note); x = np.zeros(n)
+    for r, a, tau in [(0.5, 0.55, 6.0), (1.0, 1.0, 5.0), (1.19, 0.35, 3.2), (1.71, 0.35, 2.2), (2.0, 0.3, 1.9),
+                      (2.74, 0.2, 1.1), (3.76, 0.12, 0.6), (5.1, 0.07, 0.35)]:
+        for d in (-0.35, 0.35):
+            x += 0.5 * a * np.sin(2 * np.pi * (f * r + d) * t + rng.uniform(0, 6.28)) * np.exp(-t / tau)
+    x += 0.5 * lp(rng.normal(0, 1, n), 300) * np.exp(-t / 0.05)                 # the log's knock
+    return vel * x * env(n, 0.006, 1.5)
+
+
+def chant(note, dur, vel, beat=0.72):
+    """A few monks reciting on one low note: buzzing voices, each a little off, shaped by the vowels
+    « o » and « a », one syllable per beat, no words."""
+    n = int(dur * SR); t = np.arange(n) / SR; out = np.zeros(n)
+    k = (t / beat).astype(int); ph = (t % beat) / beat
+    syl = np.clip(ph / 0.12, 0, 1) * np.clip((1 - ph) / 0.18, 0, 1) * 0.7 + 0.3
+    vow = lp((k % 4 == 2).astype(float), 6)                                     # every third syllable opens
+    for v in range(5):
+        f = midi(note) * 2 ** (rng.uniform(-9, 9) / 1200)
+        vib = 1 + 0.004 * np.sin(2 * np.pi * rng.uniform(3.8, 5.0) * t + rng.uniform(0, 6.28))
+        p = 2 * np.pi * np.cumsum(f * vib) / SR + rng.uniform(0, 6.28)
+        src = sum(np.sin(h * p) / h for h in range(1, 26))
+        o = bp(src, 400, 4) + 0.5 * bp(src, 780, 6) + 0.08 * bp(src, 2500, 6)
+        a = bp(src, 650, 4) + 0.6 * bp(src, 1080, 6) + 0.10 * bp(src, 2500, 6)
+        out += ((1 - vow) * o + vow * a) * syl
+    out /= np.max(np.abs(out)) + 1e-9
+    return vel * out * env(n, 1.2, 1.8)
+
+
+# ------------------------------------------------------- chapter card V: « Les moines-guerriers »
+CARD5_LEN = 11.0      # from the end of act 20's narration (t=0) through the card, ringing into act 21
+
+
+def card5():
+    """t = 0 is the end of act 20's narration (act20.cue.total); the warrior monk soaks in at 1.6 s, the
+    title is written from about 3.0 s, the camera leaves for act 21 at 7.6 s.
+    A mountain temple at dawn: the great bell as the painting lands, monks reciting low on D and A, then
+    the war drum entering under the prayer, slow and heavier: holy men, armed."""
+    tr = Track(CARD5_LEN + 2)
+    tr.add(wind(CARD5_LEN), 0, -0.3, 0.07)                                      # mountain air
+    tr.add(drone([38, 45], CARD5_LEN - 0.5, a=1.5, r=3.0), 0, 0, 0.20)
+    tr.add(bell(50, 0.42), 1.5, 0.1)                                            # the temple bell
+    tr.add(chant(38, 7.4, 0.32), 2.3, -0.3)                                     # monks on D...
+    tr.add(chant(45, 6.0, 0.22), 3.75, 0.3)                                     # ...others join on A
+    for at, v in [(3.75, 0.35), (5.2, 0.5), (6.62, 0.65), (6.98, 0.4)]:         # the war drum, on the syllables
+        tr.add(odaiko(v), at, 0)
+    tr.add(flute(69, 1.0, 0.08, bend=0.8), 4.6, 0.2)                            # far off: A, then D
+    tr.add(flute(74, 1.4, 0.08, bend=0.8), 5.8, 0.2)
+    tr.add(odaiko(0.85), 7.45, 0)                                               # on to act 21
+    tr.add(bell(50, 0.22, 5.4), 7.45, 0.1)
+    a = tr.finish()
+    fade = int(2.5 * SR)
+    a[-fade:] *= np.linspace(1, 0, fade)[:, None]
+    return a
+
+
 def write(path, a):
     import wave
     with wave.open(path, 'wb') as w:
@@ -254,5 +313,9 @@ if __name__ == '__main__':
         print(sys.argv[2], f'{len(a) / SR:.1f} s')
     if sys.argv[1] == 'card4':
         a = card4()
+        write(sys.argv[2], a)
+        print(sys.argv[2], f'{len(a) / SR:.1f} s')
+    if sys.argv[1] == 'card5':
+        a = card5()
         write(sys.argv[2], a)
         print(sys.argv[2], f'{len(a) / SR:.1f} s')

@@ -386,7 +386,7 @@ re-recorded in full (samurai_edit_2) and gain-matched to the clips they replace 
 | G250 | 202 (2nd, « Beaucoup, pour survivre ») | The pawnshop | — |
 | G251 | 203 | Not a choice | — |
 
-## Act 20 — Les 47 rônine (clips 204–214): 17 paintings
+## Act 20 — Les 47 rônine (clips 204–214): 17 paintings, ending on chapter card V
 | Code | Clip | Painting | Words |
 |---|---|---|---|
 | G252 | 204 | The challenge | — |
@@ -406,6 +406,7 @@ re-recorded in full (samurai_edit_2) and gain-matched to the clips they replace 
 | G266 | 213 (2nd, « Le chogounat ») | Honour regained | *1703* |
 | G267 | 214 (1st) | Famous in all Japan | — |
 | G268 | 214 (2nd, « On y voit ») | The example | — |
+| C05 | card | Chapter card V: Les moines-guerriers | *Les moines-guerriers* |
 
 ## Claims in clips 191–214 that are doubtful or wrong (kept off screen, no words on them)
 - Clip 195: « many » dismissed samurai killing themselves out of shame is a generalisation; some did, most did not. G240 shows no act.
