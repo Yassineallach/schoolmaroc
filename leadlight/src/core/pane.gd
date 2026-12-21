@@ -14,6 +14,7 @@ var id := ""
 var title := ""
 var island := 0
 var hidden := false
+var difficulty := 0  # 1 to 7, or 0 for a home-made pane
 var rows: PackedStringArray
 var rules: Array = []
 var clues: Array = []
@@ -234,6 +235,25 @@ func palisade_possible(cell: int, mark: int, cuts: PackedByteArray, core: Packed
 
 
 const _SHARE_PREFIX := "LEAD1."
+
+
+## Five digits that name this pane. They come from its outline, rules and clues, so two
+## people with the same number are looking at the same pane.
+func number() -> String:
+	var text := "/".join(rows) + _plain(rules) + _plain(clues)
+	return str(10000 + text.md5_text().left(8).hex_to_int() % 90000)
+
+
+static func _plain(v: Variant) -> String:
+	if v is Array:
+		var parts := PackedStringArray(v.map(_plain))
+		parts.sort()
+		return "[%s]" % ",".join(parts)
+	if v is Dictionary:
+		var keys: Array = v.keys()
+		keys.sort()
+		return "{%s}" % ",".join(keys.map(func(k: String) -> String: return k + ":" + _plain(v[k])))
+	return str(int(v)) if v is float else str(v)
 
 
 func to_code() -> String:

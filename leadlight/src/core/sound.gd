@@ -6,6 +6,8 @@ const NAMES: Array[String] = ["cut", "join", "paint", "note", "tap", "deny", "so
 var _streams := {}
 var _voices: Array[AudioStreamPlayer] = []
 var _music: AudioStreamPlayer
+var _air: AudioStreamPlayer
+var _outside := true
 var _next := 0
 var _last := {}
 
@@ -20,20 +22,31 @@ func _ready() -> void:
 		var v := AudioStreamPlayer.new()
 		add_child(v)
 		_voices.append(v)
-	_music = AudioStreamPlayer.new()
-	add_child(_music)
-	if ResourceLoader.exists("res://assets/audio/music.ogg"):
-		_music.stream = load("res://assets/audio/music.ogg")
-		_music.stream.loop = true
-		_music.play()
+	_music = _loop("music")
+	_air = _loop("air")
 	Save.settings_changed.connect(_apply)
 	_apply()
 
 
+func _loop(file: String) -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new()
+	add_child(p)
+	p.stream = load("res://assets/audio/%s.ogg" % file)
+	p.stream.loop = true
+	p.play()
+	return p
+
+
 func _apply() -> void:
-	var level: float = Save.settings.music
-	_music.volume_db = linear_to_db(maxf(level * 0.7, 0.0001))
-	_music.stream_paused = level < 0.01
+	for pair: Array in [[_music, Save.settings.music * 0.7], [_air, Save.settings.ambience if _outside else 0.0]]:
+		pair[0].volume_db = linear_to_db(maxf(pair[1], 0.0001))
+		pair[0].stream_paused = pair[1] < 0.01
+
+
+## The wind belongs to the islands and stops indoors.
+func outside(on: bool) -> void:
+	_outside = on
+	_apply()
 
 
 ## Repeats of one sound within 40 ms are dropped, so a fast stroke stays quiet.
@@ -61,9 +74,10 @@ func buzz(ms := 12) -> void:
 
 
 func _notification(what: int) -> void:
-	if _music == null:
+	if _air == null:
 		return
 	if what == NOTIFICATION_APPLICATION_PAUSED:
 		_music.stream_paused = true
+		_air.stream_paused = true
 	elif what == NOTIFICATION_APPLICATION_RESUMED:
 		_apply()

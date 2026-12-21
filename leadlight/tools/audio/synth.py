@@ -166,3 +166,19 @@ music = music / np.max(np.abs(music)) * .7
 raw = (music.T * 32767).astype("<i2").tobytes()
 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", str(SR), "-ac", "2", "-i", "-",
                 "-c:a", "libvorbis", "-q:a", "3", "-map_metadata", "-1", str(out / "music.ogg")], input=raw, check=True)
+
+# High air over the islands: a loop of slow gusts, with its end folded into its start.
+sec, fold = 24, 4
+air = np.zeros(int((sec + fold) * SR))
+x = np.arange(len(air)) / SR
+for hz_top, period, level in ((260, 11, 1.0), (620, 7, .5), (1500, 5, .16)):
+    gust = .62 + .38 * np.sin(2 * np.pi * x / period + rng.uniform(0, 6))
+    air += lowpass(rng.standard_normal(len(air)), hz_top) * gust * level * (hz_top / 260) ** -.5
+air = highpass(air, 70)
+n, m = sec * SR, fold * SR
+k = np.sin(np.linspace(0, np.pi / 2, m))
+air[:m] = air[:m] * k + air[n:n + m] * k[::-1]
+air = air[:n] / np.max(np.abs(air[:n])) * .5
+subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", str(SR), "-ac", "1", "-i", "-",
+                "-c:a", "libvorbis", "-q:a", "2", "-map_metadata", "-1", str(out / "air.ogg")],
+               input=(air * 32767).astype("<i2").tobytes(), check=True)

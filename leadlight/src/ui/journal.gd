@@ -3,6 +3,7 @@ extends Screen
 ## Every window and pane found so far, so nothing has to be searched for twice.
 
 signal pane_wanted(id: String)
+signal window_wanted(island: int)
 
 const STATE_TEXT := {"unvisited": "Not started", "in progress": "In progress", "restored": "Restored",
 	"silver": "Silver: every pane in sight", "gold": "Gold: hidden panes included"}
@@ -10,6 +11,12 @@ const STATE_TEXT := {"unvisited": "Not started", "in progress": "In progress", "
 
 func _init() -> void:
 	build("Journal", "Back to the island")
+	var next := Levels.next_id()
+	if next:
+		var b := Kit.button("Next unsolved", "main")
+		b.pressed.connect(func() -> void: pane_wanted.emit(next))
+		top.add_child(b)
+	body.add_child(_key())
 	var open := Levels.open_count()
 	for i in open:
 		body.add_child(_island(i))
@@ -27,27 +34,55 @@ func _init() -> void:
 			body.add_child(Kit.paragraph("%d more %s beyond it." % [beyond, "island lies" if beyond == 1 else "islands lie"], 28, Kit.PALE))
 
 
+## What the shapes mean: one badge per tier.
+func _key() -> Control:
+	var flow := Kit.flow(28)
+	for pair: Array in [[1, "Clear, 1 and 2"], [4, "Amber, 3 to 5"], [7, "Ruby, 6 and 7"]]:
+		var item := HBoxContainer.new()
+		item.add_child(Badge.make(pair[0]))
+		item.add_child(Kit.label(pair[1], 27, Kit.PALE))
+		flow.add_child(item)
+	return flow
+
+
 func _island(i: int) -> Control:
 	var panel := PanelContainer.new()
 	panel.mouse_filter = Control.MOUSE_FILTER_PASS
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 24)
 	panel.add_child(row)
+	var see := Button.new()
+	see.flat = true
+	see.mouse_filter = Control.MOUSE_FILTER_PASS
+	see.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	see.accessibility_name = "See the window of " + Levels.ISLANDS[i].name
+	see.tooltip_text = "See the window"
+	see.custom_minimum_size = Vector2(150, 150 * WindowArt.shape(i))
+	see.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	see.pressed.connect(func() -> void:
+		Sound.play("tap")
+		window_wanted.emit(i))
 	var art := WindowArt.new()
 	art.island = i
-	var shape := IslandBuilder.window_size(i)
-	art.custom_minimum_size = Vector2(150, 150 * (shape.y + 0.3) / (shape.x * 2 + 0.3))
-	art.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	row.add_child(art)
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art.set_anchors_preset(Control.PRESET_FULL_RECT)
+	see.add_child(art)
+	var lens := Control.new()
+	lens.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lens.set_anchors_preset(Control.PRESET_FULL_RECT)
+	lens.draw.connect(func() -> void:
+		var at := lens.size - Vector2(24, 24)
+		lens.draw_circle(at, 26, Kit.INK, true, -1, true)
+		Icons.draw(lens, "whole", at, 28, Kit.IVORY))
+	see.add_child(lens)
+	row.add_child(see)
 	var col := VBoxContainer.new()
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.add_theme_constant_override("separation", 8)
 	row.add_child(col)
 	col.add_child(Kit.label(Levels.ISLANDS[i].name, 44, Kit.INK, Kit.display()))
 	col.add_child(Kit.paragraph("%s. %s." % [Levels.ISLANDS[i].intro, STATE_TEXT[Levels.window_state(i)]], 27, Kit.INK_SOFT))
-	var tiles := HFlowContainer.new()
-	tiles.add_theme_constant_override("h_separation", 10)
-	tiles.add_theme_constant_override("v_separation", 10)
+	var tiles := Kit.flow(10)
 	col.add_child(tiles)
 	var ids := Levels.visible_ids(i)
 	for k in ids.size():
@@ -66,76 +101,66 @@ func _island(i: int) -> Control:
 func _tile(id: String, text: String, k: int) -> Button:
 	var t := PaneTile.new()
 	t.text_mark = text
-	t.solved = Save.is_solved(id)
+	t.state = Levels.pane_state(id)
 	t.is_next = id == Levels.next_id()
 	t.glass = Kit.GLASS[k % Kit.GLASS.size()]
-	t.accessibility_name = "%s, %s" % [Levels.panes[id].title, "restored" if t.solved else "not restored"]
+	t.pane = Levels.panes[id]
+	t.accessibility_name = Levels.pane_text(id)
 	t.tooltip_text = t.accessibility_name
 	t.pressed.connect(func() -> void: pane_wanted.emit(id))
 	return t
 
 
+## A chip of glass with the pane's place on the island, its difficulty and its number.
+## The glass is whole when restored, half when started and blank before that.
 class PaneTile:
 	extends Button
 	var text_mark := ""
-	var solved := false
+	var state := ""
 	var is_next := false
 	var glass := Color.WHITE
+	var pane: Pane
+	var _chip := 72.0
+	var _code := ""
 
 	func _init() -> void:
-		custom_minimum_size = Vector2(88, 88)
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		for state in ["normal", "hover", "pressed"]:
-			add_theme_stylebox_override(state, StyleBoxEmpty.new())
+		for s in ["normal", "hover", "pressed"]:
+			add_theme_stylebox_override(s, StyleBoxEmpty.new())
 		mouse_filter = Control.MOUSE_FILTER_PASS
 		pressed.connect(func() -> void: Sound.play("tap"))
 
+	func _ready() -> void:
+		_code = pane.number()
+		_chip = maxf(72, Kit.fs(34) * 1.7)
+		custom_minimum_size = Vector2(_chip + 36 + _width(_code, 24), maxf(96, _chip + 24))
+
+	func _width(text: String, s: int) -> float:
+		return Kit.bold.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, Kit.fs(s)).x
+
 	func _draw() -> void:
 		var r := Rect2(Vector2.ZERO, size)
-		draw_style_box(Kit.box(Kit.LEAD, Vector2.ZERO), r)
-		var fill := glass if solved else (Kit.AMBER if is_next else Kit.IVORY_DOWN)
+		var fill := Kit.AMBER if is_next else Kit.IVORY_DOWN
 		if get_draw_mode() == DRAW_PRESSED:
 			fill = fill.darkened(0.15)
-		draw_rect(r.grow(-6 if solved else -3), fill)
-		var c := Kit.INK
-		var at := Vector2(size.x / 2, size.y / 2 + 13)
-		if solved:
+		draw_style_box(Kit.box(fill, Vector2.ZERO, Kit.INK, 3 if Save.settings.high_contrast else 0), r)
+		var chip := Rect2(Vector2(12, (size.y - _chip) / 2), Vector2(_chip, _chip))
+		draw_rect(chip, Kit.LEAD)
+		var pane_in := chip.grow(-5)
+		draw_rect(pane_in, glass if state == "restored" else Kit.IVORY)
+		if state == "started":
+			draw_colored_polygon(PackedVector2Array([pane_in.position + Vector2(0, pane_in.size.y), pane_in.position + Vector2(pane_in.size.x, 0), pane_in.end]), glass)
+		var mid := chip.get_center()
+		var s := Kit.fs(34)
+		if state != "open":
 			# Numbers sit on an ivory stud so they read on every colour.
-			draw_circle(size / 2, 25, Kit.LEAD, true, -1, true)
-			draw_circle(size / 2, 22, Kit.IVORY, true, -1, true)
-		var s := 32 if solved else 38
+			draw_circle(mid, _chip * 0.36, Kit.LEAD, true, -1, true)
+			draw_circle(mid, _chip * 0.32, Kit.IVORY, true, -1, true)
+			s = int(s * 0.86)
 		var w := Kit.bold.get_string_size(text_mark, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x
-		draw_string(Kit.bold, at - Vector2(w / 2, 2 if solved else 0), text_mark, HORIZONTAL_ALIGNMENT_LEFT, -1, s, c)
-
-
-class WindowArt:
-	extends Control
-	var island := 0
-
-	func _draw() -> void:
-		var s := IslandBuilder.window_size(island)
-		var k := minf(size.x / (s.x * 2 + 0.3), size.y / (s.y + 0.3))
-		var base := Vector2(size.x / 2, minf(size.y, (s.y + 0.3) * k) - 0.1 * k)
-		var frame := PackedVector2Array()
-		for side in [-1, 1]:
-			for t in 13:
-				var v := t / 12.0 if side == -1 else 1.0 - t / 12.0
-				frame.append(base + Vector2(side * (IslandBuilder.arch(v) * s.x + 0.12), -v * (s.y + 0.12) + (0.1 if v == 0 else 0.0)) * k)
-		draw_colored_polygon(frame, Kit.LEAD)
-		var ids := Levels.visible_ids(island)
-		var shards := IslandBuilder.shards(island)
-		for n in shards.size():
-			var pts := PackedVector2Array()
-			var mid := Vector2.ZERO
-			for q: Vector2 in shards[n]:
-				mid += q / shards[n].size()
-			for q: Vector2 in shards[n]:
-				var p := q + (mid - q).normalized() * 0.07
-				pts.append(base + Vector2(p.x, -(p.y - 0.35)) * k)
-			var c := Kit.GLASS[(n * 3 + island) % Kit.GLASS.size()] if Save.is_solved(ids[n]) else Color("4a5660")
-			for j in pts.size() / 2 - 1:
-				var m := pts.size()
-				var quad := PackedVector2Array([pts[j], pts[m - 1 - j], pts[m - 2 - j], pts[j + 1]])
-				if quad[2].distance_to(quad[3]) < 0.5:
-					quad.remove_at(3)
-				draw_colored_polygon(quad, c)
+		draw_string(Kit.bold, mid + Vector2(-w / 2, s * 0.34), text_mark, HORIZONTAL_ALIGNMENT_LEFT, -1, s, Kit.INK)
+		var x := chip.end.x + 12 + _width(_code, 24) / 2
+		var line := Kit.fs(24)
+		var radius := minf((size.y - line - 14) / 2, line * 0.95)
+		Badge.paint(self, Vector2(x, 6 + radius), radius, pane.difficulty)
+		draw_string(Kit.bold, Vector2(chip.end.x + 12, size.y - 10), _code, HORIZONTAL_ALIGNMENT_LEFT, -1, line, Kit.INK)

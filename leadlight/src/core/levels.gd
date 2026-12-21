@@ -11,6 +11,9 @@ const ISLANDS := [
 ]
 ## Share of an island's visible panes that opens the next bridge.
 const GATE := 0.7
+## The solver's score below which a pane is rated 1, 2, 3 and so on. The rest are 7.
+const STEPS: Array[float] = [6.0, 9.0, 12.0, 15.5, 18.5, 21.5]
+const TIERS: Array[String] = ["Clear", "Amber", "Ruby"]
 
 var panes := {}  # id -> Pane
 var by_island: Array = []  # per island: ids, hidden ones last
@@ -23,10 +26,38 @@ func _ready() -> void:
 	for d: Dictionary in data:
 		var pane := Pane.from_dict(d)
 		pane.island = int(d.island) - 1
+		pane.difficulty = rate(float(d.score))
 		var place := by_island[pane.island] as Array[String]
 		pane.title = "Hidden pane" if pane.hidden else "Pane %d" % (place.size() + 1)
 		panes[pane.id] = pane
 		place.append(pane.id)
+
+
+static func rate(score: float) -> int:
+	return 1 + STEPS.filter(func(s: float) -> bool: return score >= s).size()
+
+
+## 0 clear, 1 amber, 2 ruby.
+static func tier(difficulty: int) -> int:
+	return 0 if difficulty < 3 else (1 if difficulty < 6 else 2)
+
+
+static func rating_text(difficulty: int) -> String:
+	return "%s %d" % [TIERS[tier(difficulty)], difficulty]
+
+
+## "restored", "started" or "open".
+func pane_state(id: String) -> String:
+	if Save.is_solved(id):
+		return "restored"
+	var b: Dictionary = Save.boards.get(id, {})
+	var laid: bool = str(b.get("cuts", "")).count("1") > panes[id].locked.size()
+	return "started" if laid or not b.get("brushed", []).is_empty() else "open"
+
+
+func pane_text(id: String) -> String:
+	return "%s, %s, number %s, %s" % [panes[id].title, rating_text(panes[id].difficulty), panes[id].number(),
+			{"restored": "restored", "started": "started", "open": "not started"}[pane_state(id)]]
 
 
 func visible_ids(island: int) -> Array[String]:

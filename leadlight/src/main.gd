@@ -6,6 +6,7 @@ var hud: Hud
 var _title: TitleScreen
 var _page: Control  # whatever covers the world, or null
 var _last_pane := ""
+var _window_back := Callable()  # where the window view returns to
 
 
 func _ready() -> void:
@@ -13,22 +14,79 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	world = World.new()
 	add_child(world)
-	hud = Hud.new(world)
-	add_child(hud)
 	world.pane_wanted.connect(open_pane)
+	world.window_wanted.connect(func(i: int) -> void: _open_window(i, _show_world))
+	world.active = false
+	_make_hud()
+	_make_title()
+	Save.settings_changed.connect(_apply_quality)
+	Save.look_changed.connect(_change_look, CONNECT_DEFERRED)
+	_apply_quality()
+	Reader.enter.call_deferred(_title)
+
+
+func _make_hud() -> void:
+	hud = Hud.new(world)
+	hud.visible = false
+	add_child(hud)
 	hud.next_wanted.connect(func() -> void: world.go_to(Levels.next_id()))
 	hud.journal_wanted.connect(_open_journal)
 	hud.workshop_wanted.connect(_open_workshop)
-	hud.visible = false
-	world.active = false
+
+
+func _make_title() -> void:
 	_title = TitleScreen.new()
 	add_child(_title)
 	_title.begun.connect(_begin)
+	_title.workshop_wanted.connect(func() -> void:
+		_drop_title()
+		_open_workshop())
+
+
+func _drop_title() -> void:
+	_title.queue_free()
+	_title = null
+
+
+func _apply_quality() -> void:
+	world.set_quality(Save.settings.quality)
+	Engine.max_fps = int(Save.settings.frame_rate)
+
+
+## Builds what is on screen again with the new text size, hand or contrast. A pane keeps
+## its undo history, and the settings stay open where they were.
+func _change_look() -> void:
+	theme = Kit.theme()
+	var at := -1
+	for s: Sheet in get_tree().get_nodes_in_group("sheets"):
+		if s.has_meta("settings"):
+			at = s.scrolled()
+		s.remove_from_group("sheets")
+		s.queue_free()
+	var shown := hud.visible
+	remove_child(hud)
+	hud.queue_free()
+	_make_hud()
+	hud.visible = shown
+	if _title:
+		remove_child(_title)
+		_title.queue_free()
+		_make_title()
+	elif _page is PuzzleScreen:
+		var old := _page as PuzzleScreen
+		_open_puzzle(old.pane, old.heading, old.place, old.custom, old.state)
+	if at >= 0:
+		SettingsSheet.open(self, at)
+
+
+## After progress was replaced or cleared.
+func start_again() -> void:
+	get_viewport().disable_3d = false
+	get_tree().reload_current_scene()
 
 
 func _begin() -> void:
-	_title.queue_free()
-	_title = null
+	_drop_title()
 	if Save.solved.is_empty() and Save.boards.is_empty():
 		_last_pane = Levels.next_id()
 		world.stand_by(_last_pane)
@@ -46,7 +104,10 @@ func _cover(page: Control) -> void:
 	world.visible = false
 	world.active = false
 	get_viewport().disable_3d = true
+	Sound.outside(page is WindowView)
 	add_child(page)
+	if not page is PuzzleScreen:
+		Reader.enter(page)
 
 
 func _show_world() -> void:
@@ -60,6 +121,8 @@ func _show_world() -> void:
 	world.active = true
 	hud.visible = true
 	hud.refresh()
+	Sound.outside(true)
+	Reader.enter(hud, "%s. %s" % [hud._place.text, hud._count.text])
 	_remember_place()
 	var open := Levels.open_count()
 	if open > Save.opened:
@@ -77,12 +140,15 @@ func open_pane(id: String) -> void:
 	_open_puzzle(p, Levels.ISLANDS[p.island].name, p.title, false)
 
 
-func _open_puzzle(p: Pane, title: String, place: String, custom: bool) -> void:
+func _open_puzzle(p: Pane, title: String, place: String, custom: bool, kept: BoardState = null) -> void:
 	var s := PuzzleScreen.new()
 	_cover(s)
 	s.next_wanted.connect(open_pane)
 	s.left.connect(func() -> void: _leave_page())
-	s.open(p, title, place, custom)
+	s.open(p, title, place, custom, kept)
+	if kept == null:
+		var rules := p.active_types().map(func(t: String) -> String: return RuleBook.describe(t, p.rule(t)))
+		Reader.enter(s, "%s. %s. %s" % [title, Levels.pane_text(p.id) if not custom else "Number " + p.number(), " ".join(rules)])
 
 
 func _open_journal() -> void:
@@ -90,6 +156,14 @@ func _open_journal() -> void:
 	_cover(j)
 	j.left.connect(_leave_page)
 	j.pane_wanted.connect(open_pane)
+	j.window_wanted.connect(func(i: int) -> void: _open_window(i, _open_journal))
+
+
+func _open_window(i: int, back: Callable) -> void:
+	_window_back = back
+	var w := WindowView.new(i)
+	_cover(w)
+	w.left.connect(_leave_page)
 
 
 func _open_workshop() -> void:
@@ -113,7 +187,9 @@ func _play_custom(d: Dictionary) -> void:
 
 
 func _leave_page() -> void:
-	if _page is Editor:
+	if _page is WindowView:
+		_window_back.call()
+	elif _page is Editor:
 		if (_page as Editor).has_work():
 			(_page as Editor).save_now()
 		_open_workshop()

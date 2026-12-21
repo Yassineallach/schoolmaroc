@@ -3,11 +3,15 @@ extends Button
 ## One rule on the ivory strip: its stud, its sentence, and shapes when it has a bank.
 
 var type := ""
+var tall := 58.0:  # least height, set by the list so that it fills its room
+	set(v):
+		tall = v
+		_fit()
 var rule := {}
 var _clue := {}
 var _text: Label
 var _shapes: Array = []
-var _broken := false
+var _state := ""  # "", "held" or "broken"
 
 
 static func make(t: String, pane: Pane) -> RuleRow:
@@ -27,6 +31,7 @@ static func make(t: String, pane: Pane) -> RuleRow:
 	r.add_theme_stylebox_override("pressed", Kit.box(Color(Kit.INK, 0.14), Vector2.ZERO))
 	r._text = Kit.paragraph(RuleBook.describe(t, r.rule), 28)
 	r._text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r._text.clip_text = true
 	r._text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	r.add_child(r._text)
 	r.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -35,12 +40,17 @@ static func make(t: String, pane: Pane) -> RuleRow:
 	return r
 
 
-func set_broken(on: bool) -> void:
-	if on == _broken:
+## "held" while the board obeys the rule as it stands, "broken" for a mistake, else "".
+func set_state(to: String) -> void:
+	if to == _state:
 		return
-	_broken = on
-	accessibility_description = "Broken" if on else ""
+	_state = to
+	accessibility_description = {"held": "Holds so far", "broken": "Broken"}.get(to, "")
 	queue_redraw()
+
+
+func is_broken() -> bool:
+	return _state == "broken"
 
 
 func _fit() -> void:
@@ -50,7 +60,7 @@ func _fit() -> void:
 		right = 8.0
 	_text.position = Vector2(left, 0)
 	_text.size = Vector2(size.x - left - right, 0)
-	var high := maxf(58, _text.get_line_count() * 33.0 + 12)
+	var high := maxf(tall, Kit.text_height(_text) + 12)
 	if _shapes.size() > 3:
 		high += 56
 	custom_minimum_size.y = high
@@ -65,9 +75,13 @@ func _draw() -> void:
 		Tokens.draw(self, _clue, at, 72 if type == "compass" else (66 if big else 96))
 	else:
 		_draw_mark(at)
-	if _broken:
+	var badge := Vector2(16, at.y - 19)
+	if _state == "held":
+		draw_circle(badge, 15, Kit.INK, true, -1, true)
+		draw_circle(badge, 12.5, Kit.IVORY, true, -1, true)
+		Icons.draw(self, "check", badge, 19, Kit.INK)
+	elif _state == "broken":
 		draw_style_box(Kit.box(Color.TRANSPARENT, Vector2.ZERO, Kit.INK, 4), Rect2(Vector2.ZERO, size))
-		var badge := Vector2(16, at.y - 19)
 		draw_circle(badge, 15, Kit.INK, true, -1, true)
 		draw_line(badge + Vector2(0, -8), badge + Vector2(0, 2), Kit.IVORY, 4)
 		draw_circle(badge + Vector2(0, 8), 2.4, Kit.IVORY, true, -1, true)

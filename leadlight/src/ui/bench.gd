@@ -4,8 +4,8 @@ extends Control
 
 signal left
 
-const TOOLS_WIDE := 216.0
-const WORDS_WIDE := Vector2(388, 540)  # narrowest and widest right column
+const TOOLS_WIDE := 216.0  # grows by 80 as text doubles
+const WORDS_WIDE := Vector2(404, 540)  # narrowest and widest right column
 const GAP := 14
 
 var tools: VBoxContainer
@@ -31,9 +31,8 @@ func build(back_text: String) -> void:
 	_margins.add_child(row)
 
 	tools = VBoxContainer.new()
-	tools.custom_minimum_size.x = TOOLS_WIDE
+	tools.custom_minimum_size.x = _tools_wide()
 	tools.add_theme_constant_override("separation", 10)
-	row.add_child(tools)
 	corner = HBoxContainer.new()
 	tools.add_child(corner)
 	var back := IconButton.make("back", back_text, false)
@@ -44,16 +43,23 @@ func build(back_text: String) -> void:
 	board = BoardView.new()
 	board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	board.resized.connect(_light_wall)
-	row.add_child(board)
 
 	words = VBoxContainer.new()
 	words.add_theme_constant_override("separation", 10)
-	row.add_child(words)
+	var columns: Array[Control] = [tools, board, words]
+	if Save.settings.left_handed:
+		columns.reverse()
+	for c in columns:
+		row.add_child(c)
 
 
 func _ready() -> void:
 	resized.connect(fit)
 	fit()
+
+
+func _tools_wide() -> float:
+	return TOOLS_WIDE + 80 * (Save.settings.text_size - 1)
 
 
 ## The words get whatever width the pane cannot use at full height.
@@ -64,7 +70,8 @@ func fit() -> void:
 	var share := 1.0
 	if board.pane:
 		share = (board.pane.width + board.margin * 2) / (board.pane.height + board.margin * 2)
-	words.custom_minimum_size.x = clampf(room.x - TOOLS_WIDE - GAP * 2 - room.y * share, WORDS_WIDE.x, WORDS_WIDE.y)
+	var extra: float = 160 * (Save.settings.text_size - 1)
+	words.custom_minimum_size.x = clampf(room.x - _tools_wide() - GAP * 2 - room.y * share, WORDS_WIDE.x + extra, WORDS_WIDE.y + extra)
 	_light_wall()
 
 
@@ -72,6 +79,18 @@ func _light_wall() -> void:
 	var m: ShaderMaterial = _wall.material
 	m.set_shader_parameter("extent", size)
 	m.set_shader_parameter("light_at", board.get_global_rect().get_center() - global_position)
+
+
+## Text in the tools column that scrolls when it is too long for it.
+static func scrolled(l: Label) -> ScrollContainer:
+	var s := ScrollContainer.new()
+	s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	s.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	s.set_anchors_preset(Control.PRESET_FULL_RECT)
+	s.offset_left = 8
+	s.offset_top = 8
+	s.add_child(l)
+	return s
 
 
 func glow(v: float, secs := 0.0) -> void:

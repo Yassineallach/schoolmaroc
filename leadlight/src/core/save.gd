@@ -5,11 +5,18 @@ extends Node
 ## halfway through a write cannot lose earlier progress.
 
 signal settings_changed
+signal look_changed  # text size, hand or contrast: every screen has to be built again
 
 const DEFAULTS := {
-	"music": 0.6, "sounds": 0.8, "auto_colour": true, "live_check": true,
-	"reduced_motion": false, "vibration": true, "mark_mistakes": true, "tool": "both",
+	"music": 0.6, "sounds": 0.8, "ambience": 0.5, "vibration": true,
+	"live_check": true, "errors": "both", "show_check": true, "count": true, "auto_colour": true,
+	"text_size": 1.0, "left_handed": false, "reduced_motion": false, "high_contrast": false,
+	"read_aloud": false, "reader_offered": false, "quality": "balanced", "frame_rate": 60.0, "tool": "both",
 }
+const CHOICES := {"errors": ["both", "cards", "off"], "text_size": [1.0, 1.25, 1.5, 2.0],
+	"quality": ["battery", "balanced", "best"], "frame_rate": [30.0, 60.0, 0.0]}
+const LOOKS: Array[String] = ["text_size", "left_handed", "high_contrast"]
+const BACKUP := "LEADSAVE1."
 
 var path := "user://save.json"
 var solved := {}
@@ -30,24 +37,45 @@ func load_file() -> void:
 	var data := _read(path)
 	if data.is_empty():
 		data = _read(path + ".tmp")
+	_take(data)
+	settings = DEFAULTS.duplicate()
+	var kept := _dict(data, "settings")
+	if kept.get("mark_mistakes") == false:  # the name of "errors" up to 0.3
+		settings.errors = "off"
+	for k in DEFAULTS:
+		if typeof(kept.get(k)) == typeof(DEFAULTS[k]) and (not CHOICES.has(k) or CHOICES[k].has(kept[k])):
+			settings[k] = kept[k]
+
+
+func _take(data: Dictionary) -> void:
 	solved = _dict(data, "solved")
-	boards = _dict(data, "boards")
 	found = _dict(data, "found")
 	rules_seen = _dict(data, "rules_seen")
 	player = _dict(data, "player")
-	opened = int(data.get("opened", 1))
+	opened = int(data.opened) if data.get("opened") is float else 1
+	boards = {}
+	var kept := _dict(data, "boards")
+	for id: String in kept:
+		if _is_board(kept[id]):
+			boards[id] = kept[id]
 	custom = []
-	for d in data.get("custom", []):
+	var own: Array = data.custom if data.get("custom") is Array else []
+	for d in own:
 		var clean := PaneCheck.clean(d)
 		if not clean.is_empty():
 			clean["id"] = str(d.get("id", new_custom_id()))
 			clean["verified"] = bool(d.get("verified", false))
 			custom.append(clean)
-	settings = DEFAULTS.duplicate()
-	var kept := _dict(data, "settings")
-	for k in DEFAULTS:
-		if typeof(kept.get(k)) == typeof(DEFAULTS[k]):
-			settings[k] = kept[k]
+
+
+static func _is_board(d: Variant) -> bool:
+	if not d is Dictionary or not d.get("cell_notes", {}) is Dictionary:
+		return false
+	for k: String in ["colours", "joined", "edge_notes", "brushed", "auto"]:
+		var list: Variant = d.get(k, [])
+		if not list is Array or not list.all(func(v: Variant) -> bool: return v is float or v is int):
+			return false
+	return true
 
 
 func _read(file: String) -> Dictionary:
@@ -63,14 +91,50 @@ func _dict(data: Dictionary, key: String) -> Dictionary:
 	return data[key] if data.get(key) is Dictionary else {}
 
 
+func _progress() -> Dictionary:
+	return {"version": 1, "solved": solved, "boards": boards, "found": found, "rules_seen": rules_seen,
+			"custom": custom, "player": player, "opened": opened}
+
+
+## Progress as text to keep somewhere safe. Settings stay out, because they belong to the phone.
+func backup() -> String:
+	var raw := JSON.stringify(_progress()).to_utf8_buffer()
+	return BACKUP + Marshalls.raw_to_base64(raw.compress(FileAccess.COMPRESSION_DEFLATE))
+
+
+## What a backup holds, or an empty dictionary when the text is not a whole one.
+func read_backup(code: String) -> Dictionary:
+	code = code.strip_edges()
+	if not code.begins_with(BACKUP) or code.length() > 2_000_000:
+		return {}
+	var raw := Marshalls.base64_to_raw(code.substr(BACKUP.length()))
+	if raw.is_empty():
+		return {}
+	var json := JSON.new()
+	if json.parse(raw.decompress_dynamic(8_000_000, FileAccess.COMPRESSION_DEFLATE).get_string_from_utf8()) != OK:
+		return {}
+	return json.data if json.data is Dictionary and json.data.get("solved") is Dictionary else {}
+
+
+func restore(data: Dictionary) -> void:
+	_take(data)
+	write()
+
+
+## Forgets every pane that was played. Home-made panes and settings stay.
+func clear_progress() -> void:
+	_take({"custom": custom})
+	write()
+
+
 func write() -> void:
 	var file := FileAccess.open(path + ".tmp", FileAccess.WRITE)
 	if file == null:
 		push_warning("Could not save progress: %s" % error_string(FileAccess.get_open_error()))
 		return
-	file.store_string(JSON.stringify({"version": 1, "solved": solved, "boards": boards, "found": found,
-			"rules_seen": rules_seen, "custom": custom, "settings": settings, "player": player,
-			"opened": opened}))
+	var all := _progress()
+	all["settings"] = settings
+	file.store_string(JSON.stringify(all))
 	file.close()
 	DirAccess.rename_absolute(path + ".tmp", path)
 
@@ -83,6 +147,8 @@ func set_setting(key: String, value: Variant) -> void:
 	settings[key] = value
 	settings_changed.emit()
 	write()
+	if LOOKS.has(key):
+		look_changed.emit()
 
 
 func new_custom_id() -> String:

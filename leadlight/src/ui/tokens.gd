@@ -123,3 +123,38 @@ static func shape(ci: CanvasItem, cells: Array[Vector2i], at: Vector2, extent: f
 	var origin := at - Vector2(hi + Vector2i.ONE) * u / 2
 	for p in cells:
 		ci.draw_rect(Rect2(origin + Vector2(p) * u + Vector2.ONE * u * 0.05, Vector2.ONE * u * 0.9), c)
+
+
+## A clue in words, for the reader. "side" is where its line lies, seen from the cell.
+static func words(clue: Dictionary, side := "") -> String:
+	var n := int(clue.get("n", 0))
+	match clue.t:
+		"area":
+			return "Number %d" % n
+		"symbol":
+			return "Symbol: " + SYMBOL_NAMES[n].to_lower()
+		"poly":
+			var lines := PackedStringArray()
+			for row: String in str(clue.shape).split("/"):
+				lines.append(", ".join(Array(row.split("")).map(func(ch: String) -> String: return "cell" if ch == "X" else "gap")))
+			return "Small shape: " + "; then ".join(lines)
+		"palisade":
+			return "Lead mark, %d" % n
+		"compass":
+			var parts := PackedStringArray()
+			for d in 4:
+				if int(clue.reach[d]) >= 0:
+					parts.append("%s %d" % [["right", "down", "left", "up"][d], int(clue.reach[d])])
+			return "Compass: " + ", ".join(parts)
+		"watch":
+			return "Corner number %d" % n
+		"gemini":
+			return "Same-shape sign %s" % side
+		"delta":
+			return "Different-shape sign %s" % side
+		"ineq":
+			var here := (n == 1) == (side in ["right", "below"])
+			return "Size sign %s: the bigger piece is %s" % [side, "on this side" if here else "across it"]
+		"diff":
+			return "Size difference %d %s" % [n, side]
+	return ""

@@ -13,9 +13,15 @@ const PATIENCE := 0.45  # seconds without a touch before mistakes show
 var pane: Pane
 var state: BoardState
 var custom := false
+var heading := ""
+var place := ""
 
 var _title: Label
 var _place: Label
+var _badge: Badge
+var _top: Control
+var _strip: Control
+var _scroll_part: Control  # hidden with the rules once the pane is done
 var _rules: VBoxContainer
 var _rule_scroll: ScrollContainer
 var _status: Label
@@ -26,7 +32,7 @@ var _tools := {}
 var _undo: IconButton
 var _redo: IconButton
 var _view: IconButton
-var _acts: HBoxContainer
+var _acts: HFlowContainer
 var _done: PanelContainer
 var _was_solved := false
 var _pause: Timer
@@ -70,10 +76,11 @@ func _init() -> void:
 	board.touched.connect(func() -> void:
 		_pause.stop()
 		_calm_rules())
+	Save.settings_changed.connect(_apply_settings)
 	board.lifted.connect(func() -> void: _pause.start())
 
 	var top := HBoxContainer.new()
-	words.add_child(top)
+	_top = top
 	var names := VBoxContainer.new()
 	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	names.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -83,8 +90,13 @@ func _init() -> void:
 	_title.clip_text = true
 	_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	names.add_child(_title)
-	_place = Kit.label("", 27, Kit.PALE)
-	names.add_child(_place)
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", 8)
+	names.add_child(line)
+	_badge = Badge.make(1)
+	line.add_child(_badge)
+	_place = Kit.paragraph("", 27, Kit.PALE)
+	line.add_child(_place)
 	var more := IconButton.make("more", "More", false)
 	more.pressed.connect(_open_more)
 	top.add_child(more)
@@ -93,26 +105,23 @@ func _init() -> void:
 	_rule_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_rule_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_rule_scroll.follow_focus = true
-	words.add_child(_rule_scroll)
+	_rule_scroll.resized.connect(_share_height)
 	var strip := PanelContainer.new()
 	strip.add_theme_stylebox_override("panel", Kit.box(Kit.IVORY, Vector2(10, 6)))
 	strip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	strip.mouse_filter = Control.MOUSE_FILTER_PASS
-	_rule_scroll.add_child(strip)
+	_strip = strip
 	_rules = VBoxContainer.new()
 	_rules.add_theme_constant_override("separation", 0)
 	strip.add_child(_rules)
 
 	_status = Kit.paragraph("", 28, Kit.IVORY)
-	words.add_child(_status)
-	_acts = HBoxContainer.new()
-	_acts.add_theme_constant_override("separation", 6)
-	words.add_child(_acts)
+	_acts = Kit.flow(6)
 	_undo = IconButton.make("undo", "Undo")
 	_redo = IconButton.make("redo", "Redo")
 	for b: IconButton in [_undo, _redo]:
 		b._fill = Kit.STONE_UP
-		b.custom_minimum_size.x = 104
+		b.widen(104)
 		_acts.add_child(b)
 	_undo.pressed.connect(_step.bind(false))
 	_redo.pressed.connect(_step.bind(true))
@@ -124,25 +133,59 @@ func _init() -> void:
 	_done = PanelContainer.new()
 	_done.add_theme_stylebox_override("panel", Kit.box(Kit.IVORY, Vector2(24, 20)))
 	_done.visible = false
-	words.add_child(_done)
+	_arrange()
 
 
-func open(p: Pane, title: String, place := "", is_custom := false) -> void:
+## Large text leaves no room for fixed rows, so all but the buttons scrolls together.
+func _arrange() -> void:
+	if Kit.big():
+		var all := VBoxContainer.new()
+		all.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		all.add_theme_constant_override("separation", 10)
+		for part: Control in [_top, _strip, _status, _done]:
+			all.add_child(part)
+		_rule_scroll.add_child(all)
+		words.add_child(_rule_scroll)
+		words.add_child(_acts)
+		_scroll_part = _strip
+		return
+	_rule_scroll.add_child(_strip)
+	for part: Control in [_top, _rule_scroll, _status, _acts, _done]:
+		words.add_child(part)
+	_scroll_part = _rule_scroll
+
+
+## Rules get full-size rows while they all fit, and closer ones before the list has to scroll.
+func _share_height() -> void:
+	var n := _rules.get_child_count()
+	if n:
+		for r: RuleRow in _rules.get_children():
+			r.tall = clampf((_rule_scroll.size.y - 14) / n, 58, 96)
+
+
+## "kept" carries the undo history over when the screen is built again.
+func open(p: Pane, title: String, where := "", is_custom := false, kept: BoardState = null) -> void:
 	pane = p
 	custom = is_custom
-	state = BoardState.new(p)
+	state = kept if kept else BoardState.new(p)
 	state.auto_colour = Save.settings.auto_colour
-	if Save.boards.has(p.id):
+	if kept == null and Save.boards.has(p.id):
 		state.load_dict(Save.boards[p.id])
+	heading = title
+	place = where
 	_title.text = title
-	_place.text = place
-	_place.visible = place != ""
+	_place.text = ("%s, no. %s" if place else "%sNo. %s") % [place, p.number()]
+	_badge.visible = p.difficulty > 0
+	_badge.difficulty = p.difficulty
+	_badge.accessibility_name = "Difficulty: " + Levels.rating_text(maxi(1, p.difficulty))
+	_check.visible = Save.settings.show_check
 	Kit.clear(_rules)
 	for t in p.active_types():
 		var r := RuleRow.make(t, p)
 		r.pressed.connect(func() -> void: RuleCard.open(self, t, p.rule(t)))
 		_rules.add_child(r)
-	_rules.get_parent().visible = _rules.get_child_count() > 0
+	_strip.visible = _rules.get_child_count() > 0
+	_share_height()
 	board.live = Save.settings.live_check
 	board.show_pane(p, state)
 	fit()
@@ -181,11 +224,7 @@ func _pick_tool(t: String) -> void:
 	Save.settings.tool = t
 	Kit.clear(_shelf)
 	if t == "cut":
-		var h := Kit.paragraph(HELP, 27, Kit.PALE)
-		h.set_anchors_preset(Control.PRESET_FULL_RECT)
-		h.offset_left = 8
-		h.offset_top = 8
-		_shelf.add_child(h)
+		_shelf.add_child(scrolled(Kit.paragraph(HELP, 27, Kit.PALE)))
 		return
 	var grid := GridContainer.new()
 	grid.columns = 2
@@ -256,16 +295,28 @@ func _refresh_status() -> void:
 	else:
 		_status.text = ""
 	_status.visible = _status.text != "" and not _was_solved
+	_calm_rules()
 
 
 func _say(text: String) -> void:
 	_status.text = text
 	_status.visible = true
+	if get_tree().get_nodes_in_group("sheets").is_empty():
+		Reader.say(text)
+	if Kit.big():
+		await get_tree().process_frame
+		_rule_scroll.ensure_control_visible(_status)
 
 
+## Takes the mistakes off the rules. Those the board obeys as it stands keep a tick.
 func _calm_rules() -> void:
+	var broken := {}
+	var begun := state.cuts.count(1) > pane.locked.size()
+	if Save.settings.live_check and begun:
+		for p in Checker.problems(pane, state.cuts, state.joined):
+			broken[p.rule] = true
 	for r: RuleRow in _rules.get_children():
-		r.set_broken(false)
+		r.set_state("held" if Save.settings.live_check and begun and not broken.has(r.type) else "")
 
 
 ## Runs once the player has paused. Lead that ends nowhere is left out, because the
@@ -276,17 +327,19 @@ func _show_marks() -> void:
 	if _hunt == 2:
 		board.mark_edges(_wrong.edges)
 		return
-	if not Save.settings.mark_mistakes:
+	if Save.settings.errors == "off":
 		return
 	var wrong := Checker.problems(pane, state.cuts, state.joined).filter(func(p: Dictionary) -> bool:
 		return p.final and p.rule != "loose")
 	if wrong.is_empty():
 		return
-	board.mark_problems(wrong)
+	if Save.settings.errors == "both":
+		board.mark_problems(wrong)
 	var order := pane.active_types()
 	wrong.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return order.find(a.rule) < order.find(b.rule))
 	for r: RuleRow in _rules.get_children():
-		r.set_broken(wrong.any(func(p: Dictionary) -> bool: return p.rule == r.type))
+		if wrong.any(func(p: Dictionary) -> bool: return p.rule == r.type):
+			r.set_state("broken")
 	if _hunt == 0:
 		_say("%s: %s" % [RuleBook.NAMES[wrong[0].rule], RuleBook.explain(wrong[0])])
 
@@ -363,6 +416,7 @@ func _find_answer() -> bool:
 
 
 func _exit_tree() -> void:
+	Save.settings_changed.disconnect(_apply_settings)
 	if _thread:
 		_solver.cancelled = true
 		_thread.wait_to_finish()
@@ -378,6 +432,7 @@ func _finish() -> void:
 	board.celebrate()
 	Sound.play("solve")
 	Sound.buzz(40)
+	Reader.say("Pane restored. " + _progress_note())
 	var first := not Save.is_solved(pane.id)
 	Save.solved[pane.id] = true
 	glow(1.0, 0.6)
@@ -388,27 +443,29 @@ func _finish() -> void:
 
 func _show_done(on: bool) -> void:
 	_done.visible = on
-	for part: Control in [_plate, _shelf, _acts, _rule_scroll]:
+	for part: Control in [_plate, _shelf, _acts, _scroll_part]:
 		part.visible = not on
+	_strip.visible = not on and _rules.get_child_count() > 0
 	_done.size_flags_vertical = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
 	if not on:
 		_take_tool()
 		return
 	board.tool = ""
+	_status.visible = false
 	Kit.clear(_done)
 	var col := VBoxContainer.new()
 	_done.add_child(col)
-	col.add_child(Kit.label("Pane restored", 48, Kit.INK, Kit.display()))
+	col.add_child(Kit.wrapped_label("Pane restored", 48, Kit.INK, Kit.display()))
 	var next := "" if custom else Levels.after(pane.id)
 	var note := _progress_note()
 	if note:
 		col.add_child(Kit.paragraph(note, 28))
 	if next:
-		var b := Kit.button("Next pane", "main")
+		var b := Kit.wrapped(Kit.button("Next pane", "main"))
 		b.pressed.connect(func() -> void: next_wanted.emit(next))
 		col.add_child(b)
 		b.grab_focus.call_deferred(true)
-	var back := Kit.button("Back to the workshop" if custom else "Back to the island", "plain" if next else "main")
+	var back := Kit.wrapped(Kit.button("Back to the workshop" if custom else "Back to the island", "plain" if next else "main"))
 	back.pressed.connect(func() -> void: left.emit())
 	col.add_child(back)
 
@@ -431,7 +488,8 @@ func _progress_note() -> String:
 
 
 func _open_more() -> void:
-	var s := Sheet.open(self, "%s, %s" % [_title.text, _place.text.to_lower()] if _place.text else _title.text)
+	var s := Sheet.open(self, _title.text if custom else "%s, %s" % [_title.text, pane.title.to_lower()])
+	s.body.add_child(Kit.paragraph("Its number is %s. Anyone with the same number has the same pane." % pane.number(), 28, Kit.INK_SOFT))
 	var again := Kit.button("Start this pane over")
 	again.pressed.connect(func() -> void:
 		s.close()
@@ -447,18 +505,21 @@ func _open_more() -> void:
 	var prefs := Kit.button("Settings")
 	prefs.pressed.connect(func() -> void:
 		s.close()
-		SettingsSheet.open(self).closed.connect(_apply_settings))
+		SettingsSheet.open(self))
 	s.body.add_child(prefs)
 
 
 func _apply_settings() -> void:
+	if state == null:
+		return
+	_check.visible = Save.settings.show_check
 	state.auto_colour = Save.settings.auto_colour
 	board.live = Save.settings.live_check
 	board.clear_marks()
-	_calm_rules()
 	board.refresh()
 	_refresh_status()
-	_pause.start()
+	if not _was_solved:
+		_pause.start()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

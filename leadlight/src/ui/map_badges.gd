@@ -1,0 +1,56 @@
+class_name MapBadges
+extends Control
+## How hard each unrestored pane is, floating above its altar. The closest altar also shows
+## which pane it holds.
+
+var world: World
+var _seen := Transform3D()
+var _near := ""
+
+
+func _init(w: World) -> void:
+	world = w
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	resized.connect(queue_redraw)
+
+
+func _process(_dt: float) -> void:
+	if not is_visible_in_tree():
+		return
+	var now := world.view()
+	var near := world.nearest_altar()
+	if not now.is_equal_approx(_seen) or near != _near:
+		_seen = now
+		_near = near
+		queue_redraw()
+
+
+func _draw() -> void:
+	var spots: Array[Dictionary] = world.altars_in_view()
+	spots.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.far > b.far)
+	for s in spots:
+		if Save.is_solved(s.id) or s.id == _near:
+			continue
+		Badge.paint(self, s.at, clampf(Kit.fs(24) * 21.0 / s.far, 13, 60), Levels.panes[s.id].difficulty)
+	for s in spots:
+		if s.id == _near:
+			_sign(s)
+
+
+func _sign(s: Dictionary) -> void:
+	var pane: Pane = Levels.panes[s.id]
+	var big := Kit.fs(30)
+	var small := Kit.fs(25)
+	var note := "Number " + pane.number()
+	if Save.is_solved(s.id):
+		note = "Restored, number " + pane.number()
+	var wide := maxf(Kit.bold.get_string_size(pane.title, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x, Kit.body.get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, small).x)
+	var r := big * 0.85
+	var box := Vector2(wide + r * 2 + 48, big + small + 34)
+	var at: Vector2 = (s.at - Vector2(box.x / 2, box.y)).clamp(Vector2(8, 8), size - box - Vector2(8, 8))
+	draw_style_box(Kit.box(Kit.IVORY, Vector2.ZERO, Kit.LEAD, 4), Rect2(at, box))
+	Badge.paint(self, at + Vector2(16 + r, box.y / 2), r, pane.difficulty)
+	var x := at.x + r * 2 + 30
+	draw_string(Kit.bold, Vector2(x, at.y + 10 + big * 0.86), pane.title, HORIZONTAL_ALIGNMENT_LEFT, -1, big, Kit.INK)
+	draw_string(Kit.body, Vector2(x, at.y + 16 + big + small * 0.86), note, HORIZONTAL_ALIGNMENT_LEFT, -1, small, Kit.INK_SOFT)

@@ -75,6 +75,9 @@ var _tapped := -1  # cell and time of the last brush tap
 var _tapped_ms := 0
 var _hover := -1
 var _cursor := -1  # keyboard position
+var _read_edge := -1  # the line or point the reader spoke of last
+var _read_spot := Vector2.ZERO
+var _read_cell := -1  # the piece being painted by double taps holds this cell
 
 
 func _init() -> void:
@@ -196,7 +199,7 @@ func _place_whole_button() -> void:
 		_whole.pressed.connect(show_whole)
 		add_child(_whole)
 	_whole.visible = _zoom > 1.0
-	_whole.position = Vector2(6, size.y - 102)
+	_whole.position = Vector2(size.x - 102 if Save.settings.left_handed else 6.0, size.y - 102)
 	_whole.size = Vector2(96, 96)
 
 
@@ -382,6 +385,10 @@ func _draw_leads() -> void:
 	if pane == null:
 		return
 	var w := maxf(5.0, _cell * 0.105)
+	var bold_lines: bool = Save.settings.high_contrast
+	var dash := Color(Kit.IVORY, 0.95 if bold_lines else 0.42)
+	var shine := Color.WHITE if bold_lines else Kit.LEAD_SHINE
+	var core := 0.34 if bold_lines else 0.16
 	var joints := {}
 	for e in pane.edges.size():
 		var ends := _edge_ends(e)
@@ -395,9 +402,9 @@ func _draw_leads() -> void:
 				_paper.draw_line(mid - half, mid + half, Kit.LEAD, _cell * 0.075, true)
 				_paper.draw_line(mid - half * 0.94, mid + half * 0.94, Kit.IVORY, _cell * 0.04, true)
 			for k in [[ends[0], stub], [ends[1], -stub]]:
-				_paper.draw_line(k[0], k[0] + k[1], Color(Kit.IVORY, 0.42), maxf(1.5, _cell * 0.018))
+				_paper.draw_line(k[0], k[0] + k[1], dash, maxf(1.5, _cell * 0.018))
 		elif state.cuts[e] == 0 or _edge_grow[e] < 1.0:
-			_paper.draw_dashed_line(ends[0], ends[1], Color(Kit.IVORY, 0.42), maxf(1.5, _cell * 0.018), _cell * 0.1)
+			_paper.draw_dashed_line(ends[0], ends[1], dash, maxf(1.5, _cell * 0.018), _cell * 0.1)
 	for pass_no in 2:
 		for e in pane.edges.size():
 			if state.cuts[e] == 0:
@@ -413,7 +420,7 @@ func _draw_leads() -> void:
 				for q in [a, b]:
 					joints[q] = true
 			else:
-				_paper.draw_line(a, b, Kit.LEAD_SHINE, maxf(1.0, w * 0.16))
+				_paper.draw_line(a, b, shine, maxf(1.0, w * core))
 	for i in pane.cells.size():
 		var c := pane.cells[i]
 		var tl := _corner(c)
@@ -424,7 +431,7 @@ func _draw_leads() -> void:
 			if pane.cell_edges[i][d] < 0:
 				var out: Vector2 = [Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT, Vector2.UP][d] * w * 0.5
 				_paper.draw_line(sides[d][0] + out, sides[d][1] + out, Kit.LEAD, w * 1.7)
-				_paper.draw_line(sides[d][0] + out, sides[d][1] + out, Kit.LEAD_SHINE, maxf(1.0, w * 0.16))
+				_paper.draw_line(sides[d][0] + out, sides[d][1] + out, shine, maxf(1.0, w * core))
 				for q in sides[d]:
 					_paper.draw_circle(q + out, w * 0.85, Kit.LEAD)
 	for q: Vector2 in joints:
@@ -463,17 +470,18 @@ func _draw_notes() -> void:
 
 ## The size of the piece being painted, clear of the fingertip.
 func _draw_bubble() -> void:
-	if not _down or _mode != "brush" or colour == ERASER or _last_cell < 0:
+	if not _down or _mode != "brush" or colour == ERASER or _last_cell < 0 or not Save.settings.count:
 		return
 	var text := str(state.group_size(_last_cell))
-	var half := Vector2(46, 34)
-	var at := _at + Vector2(0, -132)
+	var s := Kit.fs(46)
+	var half := Vector2(s, s * 0.74)
+	var at := _at + Vector2(0, -98 - half.y)
 	if at.y < half.y + 6:
 		at = _at + Vector2(-132 if _at.x > 190 else 132, 0)
 	at = at.clamp(half + Vector2.ONE * 6, size - half - Vector2.ONE * 6)
 	_bubble.draw_style_box(Kit.box(Kit.IVORY, Vector2.ZERO, Kit.LEAD, 4), Rect2(at - half, half * 2))
-	var w := Kit.bold.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 46).x
-	_bubble.draw_string(Kit.bold, at + Vector2(-w / 2, 15), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 46, Kit.INK)
+	var w := Kit.bold.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x
+	_bubble.draw_string(Kit.bold, at + Vector2(-w / 2, s * 0.33), text, HORIZONTAL_ALIGNMENT_LEFT, -1, s, Kit.INK)
 
 
 func _draw_pointer(w: float) -> void:
@@ -913,6 +921,7 @@ func _key(event: InputEventKey) -> void:
 		else:
 			var step: Vector2i = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP][d]
 			_cursor = pane.index.get(pane.cells[_cursor] + step, _cursor)
+			Reader.say(cell_text(_cursor))
 		_paper.queue_redraw()
 	elif event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE] and _cursor >= 0 and not event.echo:
 		accept_event()
@@ -958,3 +967,107 @@ func _key_line(e: int) -> void:
 			_deny(e)
 	_commit()
 	lifted.emit()
+
+
+## A cell in words: place, paint, lead, clues, note and mistake.
+func cell_text(c: int) -> String:
+	const SIDES: Array[String] = ["right", "below", "left", "above"]
+	var out := PackedStringArray(["Row %d, column %d" % [pane.cells[c].y + 1, pane.cells[c].x + 1]])
+	if state.colours[c] >= 0:
+		var n := state.group_size(c)
+		out.append("%s, piece of %d %s" % [Kit.GLASS_NAMES[state.colours[c]], n, "cell" if n == 1 else "cells"])
+	else:
+		out.append("Blank")
+	var lead := PackedStringArray()
+	for d in 4:
+		var e: int = pane.cell_edges[c][d]
+		if e < 0 or state.cuts[e]:
+			lead.append(SIDES[d])
+	if not lead.is_empty():
+		out.append("Lead " + ", ".join(lead))
+	if pane.cell_clue.has(c):
+		out.append(Tokens.words(pane.cell_clue[c]))
+	for d in 4:
+		if pane.edge_clue.has(pane.cell_edges[c][d]):
+			out.append(Tokens.words(pane.edge_clue[pane.cell_edges[c][d]], SIDES[d]))
+	for k: Array in [[Vector2i(0, 0), "top left"], [Vector2i(1, 0), "top right"], [Vector2i(0, 1), "bottom left"], [Vector2i(1, 1), "bottom right"]]:
+		if pane.corner_clue.has(pane.cells[c] + k[0]):
+			out.append("%s at the %s" % [Tokens.words(pane.corner_clue[pane.cells[c] + k[0]]), k[1]])
+	if state.cell_notes.has(c):
+		out.append("Note " + state.cell_notes[c])
+	if _broken.get(c, 0.0) == 1.0:
+		out.append("Marked as a mistake")
+	return ". ".join(out)
+
+
+func _edge_text(e: int) -> String:
+	var p := pane.edge_pos[e]
+	return "Line %s row %d, column %d. %s" % ["right of" if p.z == 0 else "below", p.y + 1, p.x + 1,
+			"Fixed lead" if pane.locked.has(e) else ("Lead" if state.cuts[e] else "No lead")]
+
+
+## What the reader says about a point on the screen, which read_act() then acts on.
+func read_at(at: Vector2) -> String:
+	_read_spot = at - global_position
+	_read_edge = _nearest_edge(_read_spot) if tool == "cut" or (tool == "pick" and pick_kind == "edge") else -1
+	var c := _cell_at(_read_spot)
+	if c >= 0:
+		_cursor = c
+	_point_at(_read_edge)
+	_paper.queue_redraw()
+	if _read_edge >= 0:
+		return _edge_text(_read_edge)
+	return cell_text(c) if c >= 0 else "Outside the pane"
+
+
+## Does what a finger would do there, and says how it went. Cells painted one after another
+## join into one piece until the piece is used again.
+func read_act() -> String:
+	if tool == "pick":
+		_pick(_read_spot)
+		return ""
+	if _read_edge >= 0:
+		_key_begin("cut")
+		var was := state.cuts[_read_edge]
+		_change(_read_edge, not was)
+		var stuck := state.cuts[_read_edge] == was
+		_commit()
+		lifted.emit()
+		return "This lead is fixed" if stuck else _edge_text(_read_edge)
+	var c := _cell_at(_read_spot)
+	if c < 0 or tool in ["", "cut"]:
+		return ""
+	if tool == "note":
+		_key_begin("note")
+		_note(_read_spot)
+		_commit()
+		return cell_text(c)
+	var g := state.groups()
+	var on := _read_cell >= 0 and state.brushed.has(_read_cell) and colour != ERASER
+	if on and g[_read_cell] == g[c]:
+		_read_cell = -1
+		return "Piece finished with %d cells" % state.group_size(c)
+	_key_begin("brush")
+	if colour == ERASER:
+		_wipe(c)
+	else:
+		var from := -1
+		var barred := false
+		for d in 4:
+			var j: int = pane.index.get(pane.cells[c] + [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP][d], -1)
+			if on and j >= 0 and g[j] == g[_read_cell]:
+				barred = barred or pane.locked.has(pane.cell_edges[c][d])
+				from = j if not pane.locked.has(pane.cell_edges[c][d]) else from
+		if from >= 0:
+			state.extend(from, c)
+		else:
+			state.paint(c, colour)
+		_painted()
+		_read_cell = c
+		if barred and from < 0:
+			_commit()
+			lifted.emit()
+			return "Fixed lead is in between, so this is a new piece. " + cell_text(c)
+	_commit()
+	lifted.emit()
+	return cell_text(c)

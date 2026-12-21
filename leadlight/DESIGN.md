@@ -28,11 +28,23 @@ tools under the left thumb, the pane in the middle at full height, and the rules
 Redo and Check under the right thumb. The right column takes the width the pane cannot use.
 If a small screen cannot fit every rule, the rule list scrolls. Lists stop growing at 1240
 units and stay centred. Every page keeps clear of the camera cutout.
+From 150% text, everything in the right column except Undo, Redo and Check scrolls as one, and
+settings and rule cards use one column. Left-handed swaps the sides of every screen with thumb controls.
+
+## States without colour
+
+| What | How it differs |
+|---|---|
+| Rule | Plain, a tick when the board obeys it, a frame and an exclamation mark when broken |
+| Difficulty | Clear is a disc, amber a diamond, ruby a hexagon, each with its number |
+| Pane in the journal | Blank when open, half filled when started, full glass when restored |
+| Mistake on the pane | Hatching and a ring |
 
 ## Touch rules
 
-- Buttons are at least 48 dp (96 units). The note keys are smaller, about 52 x 36 dp, so
-  that all ten fit without scrolling.
+- Buttons are at least 48 dp (96 units). Three things are smaller so that they fit without
+  scrolling: note keys (about 52 x 36 dp), glass swatches (at least 28 dp high) and rule rows on
+  panes with many rules (at least 29 dp high).
 - Both, the first tool, decides by where the touch starts. The middle half of a cell paints.
   Beside a line, a drag along it lays lead and a drag across it paints.
 - Cells painted in one stroke become one piece and lose the dashes between them. Painting over
@@ -53,4 +65,6 @@ units and stay centred. Every page keeps clear of the camera cutout.
   going beyond, but also notes that late panes have around 60 cells.
 - Rules the document marks as unclear were given one exact meaning, listed in `README.md`.
 - Sharing uses a text code in place of Steam Workshop, which does not exist on Android.
+- Palettes and glass patterns wait for the final glass. There is no language setting while English
+  is the only language.
 - A journal lists every pane found so far. The document names missing navigation as a weakness.

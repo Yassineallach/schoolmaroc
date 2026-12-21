@@ -5,6 +5,7 @@ extends Node3D
 signal pane_wanted(id: String)
 signal island_changed(island: int)
 signal pane_found(id: String)
+signal window_wanted(island: int)
 
 const SPEED := 5.2
 const FIND_RANGE := 3.4
@@ -22,6 +23,7 @@ var _figure: Node3D
 var _camera: Camera3D
 var _marker: MeshInstance3D
 var _clouds: MultiMeshInstance3D
+var _sun: DirectionalLight3D
 var _path := PackedVector2Array()
 var _goal := ""
 var _yaw := 0.0
@@ -107,6 +109,7 @@ func _sky() -> void:
 	sun.directional_shadow_max_distance = 42
 	sun.shadow_opacity = 0.72
 	add_child(sun)
+	_sun = sun
 
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
@@ -145,6 +148,13 @@ func _make_marker() -> MeshInstance3D:
 	m.material_override = IslandBuilder.beam_material()
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return m
+
+
+func set_quality(q: String) -> void:
+	var port := get_viewport()
+	port.scaling_3d_scale = 0.6 if q == "battery" else 1.0
+	port.msaa_3d = {"battery": Viewport.MSAA_DISABLED, "balanced": Viewport.MSAA_2X, "best": Viewport.MSAA_4X}[q]
+	_sun.shadow_enabled = q != "battery"
 
 
 ## Rebuilds everything that depends on progress.
@@ -392,21 +402,65 @@ func _zoom(k: float) -> void:
 	_distance = clampf(_distance * k, 9, 30)
 
 
-func _tap(at: Vector2) -> void:
+func view() -> Transform3D:
+	return _camera.global_transform
+
+
+## Altars on screen, hidden ones only once found: id, the point above it, and how far it is.
+func altars_in_view() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for i in Levels.open_count():
+		for id: String in Levels.by_island[i]:
+			if Levels.panes[id].hidden and not Save.found.has(id):
+				continue
+			var p: Vector2 = atlas.altars[id]
+			var spot := Vector3(p.x, Atlas.SPOTS[i].h + 2.1, p.y)
+			var far := _camera.position.distance_to(spot)
+			if far < 40 and not _camera.is_position_behind(spot):
+				out.append({"id": id, "at": _camera.unproject_position(spot), "far": far})
+	return out
+
+
+## The altar a finger points at, by its glass or by the badge above it.
+func altar_at(at: Vector2) -> String:
 	var best := ""
 	var near := 62.0
 	for i in Levels.open_count():
 		for id: String in Levels.by_island[i]:
 			var p: Vector2 = atlas.altars[id]
-			var spot := Vector3(p.x, Atlas.SPOTS[i].h + 0.8, p.y)
-			if _camera.is_position_behind(spot) or _camera.position.distance_to(spot) > 45:
-				continue
-			var d := _camera.unproject_position(spot).distance_to(at)
-			if d < near:
-				near = d
-				best = id
+			for high: float in [0.8, 2.1]:
+				var spot := Vector3(p.x, Atlas.SPOTS[i].h + high, p.y)
+				if _camera.is_position_behind(spot) or _camera.position.distance_to(spot) > 45:
+					continue
+				var d := _camera.unproject_position(spot).distance_to(at)
+				if d < near and (high < 1 or not Levels.panes[id].hidden or Save.found.has(id)):
+					near = d
+					best = id
+	return best
+
+
+## The island whose great window a finger points at, or -1.
+func window_at(at: Vector2) -> int:
+	for i in Levels.open_count():
+		var s := IslandBuilder.window_size(i)
+		var foot := Vector3(atlas.windows[i].x, Atlas.SPOTS[i].h + 0.35, atlas.windows[i].y)
+		var lo := foot - Vector3(s.x, 0, 0)
+		var hi := foot + Vector3(s.x, s.y, 0)
+		if _camera.is_position_behind(lo) or _camera.is_position_behind(hi) or _camera.position.distance_to(foot) > 45:
+			continue
+		if Rect2(_camera.unproject_position(lo), Vector2.ZERO).expand(_camera.unproject_position(hi)).has_point(at):
+			return i
+	return -1
+
+
+func _tap(at: Vector2) -> void:
+	var best := altar_at(at)
 	if best:
 		go_to(best)
+		return
+	var window := window_at(at)
+	if window >= 0:
+		window_wanted.emit(window)
 		return
 	var from := _camera.project_ray_origin(at)
 	var dir := _camera.project_ray_normal(at)

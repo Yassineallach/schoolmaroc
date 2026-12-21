@@ -4,7 +4,8 @@ class_name RuleCard
 
 static func open(host: Control, type: String, rule: Dictionary, fresh := false) -> Sheet:
 	var s := Sheet.open(host, RuleBook.NAMES[type], 1120)
-	var halves := HBoxContainer.new()
+	var halves := BoxContainer.new()
+	halves.vertical = Kit.big()
 	halves.add_theme_constant_override("separation", 40)
 	s.body.add_child(halves)
 	var text := VBoxContainer.new()

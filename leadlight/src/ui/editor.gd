@@ -44,7 +44,7 @@ func _init(d: Dictionary) -> void:
 	_name.max_length = 32
 	_name.accessibility_name = "Pane name"
 	_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_name.custom_minimum_size.y = 84
+	_name.custom_minimum_size.y = 96
 	_name.text_changed.connect(func(t: String) -> void: data.title = t)
 	_name.text_submitted.connect(func(_t: String) -> void: _name.release_focus())
 	words.add_child(_name)
@@ -67,15 +67,29 @@ func _init(d: Dictionary) -> void:
 	rules.pressed.connect(_open_rules)
 	grid.add_child(rules)
 	_help = Kit.paragraph("", 27, Kit.PALE)
-	tools.add_child(_help)
+	var help_box := Control.new()
+	help_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	help_box.add_child(scrolled(_help))
+	tools.add_child(help_box)
 
 	_shelf = VBoxContainer.new()
-	words.add_child(_shelf)
+	_shelf.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_status = Kit.paragraph("", 28, Kit.IVORY)
-	_status.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_status.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	words.add_child(_status)
-	var ends := HBoxContainer.new()
+	var shelf_box := ScrollContainer.new()
+	shelf_box.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	shelf_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	shelf_box.follow_focus = true
+	words.add_child(shelf_box)
+	if Kit.big():
+		var all := VBoxContainer.new()
+		all.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		all.add_child(_status)
+		all.add_child(_shelf)
+		shelf_box.add_child(all)
+	else:
+		shelf_box.add_child(_shelf)
+		words.add_child(_status)
+	var ends := Kit.flow()
 	words.add_child(ends)
 	_test = Kit.button("Test it", "stone")
 	_test.custom_minimum_size.x = 140
@@ -135,7 +149,7 @@ func _mode(m: String) -> void:
 			plate.add_theme_stylebox_override("panel", Kit.box(Kit.STONE_UP, Vector2(4, 4)))
 			_shelf.add_child(plate)
 			var row := GridContainer.new()
-			row.columns = 4
+			row.columns = maxi(1, int((words.custom_minimum_size.x - 6) / (ClueButton.widest() + 2)))
 			row.add_theme_constant_override("h_separation", 2)
 			row.add_theme_constant_override("v_separation", 2)
 			plate.add_child(row)
@@ -490,16 +504,20 @@ func _exit_tree() -> void:
 
 class ClueButton:
 	extends Button
+	const TARGET := 96.0
 	var type := ""
 	var caption := ""
 
 	func _init() -> void:
 		toggle_mode = true
-		custom_minimum_size = Vector2(88, 96)
+		custom_minimum_size = Vector2(widest(), 73 + Kit.fs(23))
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		for state in ["normal", "hover", "pressed", "hover_pressed"]:
 			add_theme_stylebox_override(state, StyleBoxEmpty.new())
 		pressed.connect(func() -> void: Sound.play("tap"))
+
+	static func widest() -> float:
+		return maxf(TARGET, Kit.bold.get_string_size("Compass", HORIZONTAL_ALIGNMENT_LEFT, -1, Kit.fs(23)).x + 4)
 
 	func _draw() -> void:
 		if button_pressed:
@@ -512,8 +530,8 @@ class ClueButton:
 		elif type == "ineq":
 			clue.n = 1
 		Tokens.draw(self, clue, Vector2(size.x / 2, 36), 76 if type in ["area", "poly", "palisade", "compass"] or type.begins_with("symbol") else 104)
-		var w := Kit.bold.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 23).x
-		draw_string(Kit.bold, Vector2((size.x - w) / 2, size.y - 8), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 23, Kit.INK if button_pressed else Kit.IVORY)
+		var w := Kit.bold.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, Kit.fs(23)).x
+		draw_string(Kit.bold, Vector2((size.x - w) / 2, size.y - 8), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, Kit.fs(23), Kit.INK if button_pressed else Kit.IVORY)
 
 
 class ShapeButton:

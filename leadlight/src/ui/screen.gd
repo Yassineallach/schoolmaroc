@@ -32,6 +32,8 @@ func build(title: String, back_text: String) -> void:
 	if title:
 		var l := Kit.label(title, 52, Kit.IVORY, Kit.display())
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.clip_text = true
+		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		top.add_child(l)
 	scroll = ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

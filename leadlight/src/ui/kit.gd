@@ -32,6 +32,27 @@ static func display() -> Font:
 	return title_font
 
 
+## A type size at the player's text setting. Titles are large already, so they grow less.
+static func fs(size: int) -> int:
+	return maxi(size, int(minf(size, 30) * Save.settings.text_size + maxf(0, size - 30) * 0.25))
+
+
+## Text so large that side-by-side layouts have to stack.
+static func big() -> bool:
+	return Save.settings.text_size >= 1.5
+
+
+static func text_height(l: Label) -> float:
+	return l.get_line_count() * l.get_line_height() + maxi(0, l.get_line_count() - 1) * l.get_theme_constant("line_spacing")
+
+
+static func flow(gap := 12) -> HFlowContainer:
+	var f := HFlowContainer.new()
+	f.add_theme_constant_override("h_separation", gap)
+	f.add_theme_constant_override("v_separation", gap)
+	return f
+
+
 static func box(fill: Color, pad := Vector2(24, 16), border := Color.TRANSPARENT, width := 0) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = fill
@@ -48,10 +69,11 @@ static func box(fill: Color, pad := Vector2(24, 16), border := Color.TRANSPARENT
 static func theme() -> Theme:
 	var t := Theme.new()
 	t.default_font = body
-	t.default_font_size = 30
+	t.default_font_size = fs(30)
 	t.set_color("font_color", "Label", IVORY)
 	t.set_font("font", "Button", bold)
-	t.set_font_size("font_size", "Button", 30)
+	t.set_font_size("font_size", "Button", fs(30))
+	t.set_font_size("font_size", "LineEdit", fs(30))
 	var focus := box(Color.TRANSPARENT, Vector2(24, 16), Color.WHITE, 4)
 	focus.draw_center = false
 	focus.set_expand_margin_all(4)
@@ -71,7 +93,7 @@ static func theme() -> Theme:
 static func label(text: String, size := 30, colour := IVORY, font: Font = null) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_font_size_override("font_size", fs(size))
 	l.add_theme_color_override("font_color", colour)
 	if font:
 		l.add_theme_font_override("font", font)
@@ -80,7 +102,11 @@ static func label(text: String, size := 30, colour := IVORY, font: Font = null) 
 
 ## A label that wraps inside its container.
 static func paragraph(text: String, size := 30, colour := INK) -> Label:
-	var l := label(text, size, colour)
+	return wrapped_label(text, size, colour)
+
+
+static func wrapped_label(text: String, size := 30, colour := INK, font: Font = null) -> Label:
+	var l := label(text, size, colour, font)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.custom_minimum_size.x = 10
@@ -96,17 +122,21 @@ static func button(text: String, kind := "plain") -> Button:
 	var fills := {"main": [AMBER, AMBER_DOWN, INK], "plain": [IVORY_DOWN, IVORY_DOWN.darkened(0.14), INK],
 			"stone": [STONE_UP, STONE_UP.lightened(0.12), IVORY]}
 	var f: Array = fills[kind]
-	b.add_theme_stylebox_override("normal", box(f[0]))
-	b.add_theme_stylebox_override("hover", box((f[0] as Color).lightened(0.06)))
-	b.add_theme_stylebox_override("pressed", box(f[1]))
-	b.add_theme_stylebox_override("hover_pressed", box(f[1]))
-	var off := box(Color(f[0], 0.35))
-	b.add_theme_stylebox_override("disabled", off)
+	var rim := 3 if Save.settings.high_contrast else 0
+	var looks := {"normal": f[0], "hover": (f[0] as Color).lightened(0.06), "pressed": f[1], "hover_pressed": f[1], "disabled": Color(f[0], 0.35)}
+	for state: String in looks:
+		b.add_theme_stylebox_override(state, box(looks[state], Vector2(24, 16), f[2], rim))
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 		b.add_theme_color_override(state, f[2])
 	b.add_theme_color_override("font_disabled_color", Color(f[2], 0.55))
 	b.mouse_filter = Control.MOUSE_FILTER_PASS  # a drag that starts here still scrolls the page
 	b.pressed.connect(func() -> void: Sound.play("tap"))
+	return b
+
+
+## Lets a button in a column break its text over several lines.
+static func wrapped(b: Button) -> Button:
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return b
 
 

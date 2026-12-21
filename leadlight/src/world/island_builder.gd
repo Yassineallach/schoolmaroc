@@ -234,9 +234,14 @@ func _window_frame(kit: MeshKit, i: int) -> void:
 		kit.blob(at + Vector3(0, 1.5, -5.2), Vector3(1.65, 1.5, 1.65), Color("6f8792"), rng, 0.0)
 
 
+## Steps get closer towards the top, where the arch turns fastest.
+static func _rise(t: int, steps: int) -> float:
+	return float(t) / steps if steps < 8 else sin(PI / 2 * t / steps)
+
+
 ## Outlines of the shards in a great window, one per visible pane, as [low, high]
 ## pairs of (x, y) corners in window space.
-static func shards(i: int) -> Array:
+static func shards(i: int, steps := 5) -> Array:
 	var rows: Array = {5: [2, 2, 1], 10: [3, 3, 3, 1], 15: [4, 4, 4, 2, 1]}[Levels.visible_ids(i).size()]
 	var s := window_size(i)
 	var out: Array = []
@@ -245,12 +250,11 @@ static func shards(i: int) -> Array:
 		var v1 := float(r + 1) / rows.size()
 		for k in rows[r]:
 			var shard := PackedVector2Array()
-			var steps := 5
 			for t in steps + 1:
-				var v := lerpf(v0, v1, float(t) / steps)
+				var v := lerpf(v0, v1, _rise(t, steps))
 				shard.append(Vector2((lerpf(-1, 1, float(k) / rows[r])) * arch(v) * s.x, 0.35 + v * s.y))
 			for t in range(steps, -1, -1):
-				var v := lerpf(v0, v1, float(t) / steps)
+				var v := lerpf(v0, v1, _rise(t, steps))
 				shard.append(Vector2((lerpf(-1, 1, float(k + 1) / rows[r])) * arch(v) * s.x, 0.35 + v * s.y))
 			out.append(shard)
 	return out

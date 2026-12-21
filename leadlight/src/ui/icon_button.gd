@@ -2,6 +2,8 @@ class_name IconButton
 extends Button
 ## A button with a drawn icon and, below it, its name.
 
+const CAPTION := 24
+
 var icon_name := ""
 var caption := ""
 var ink := Kit.IVORY
@@ -16,13 +18,23 @@ static func make(icon_id: String, text: String, show_text := true, toggles := fa
 	b.tooltip_text = text
 	b.accessibility_name = text
 	b.toggle_mode = toggles
-	b.custom_minimum_size = Vector2(96, 112 if show_text else 96)
+	b.custom_minimum_size = Vector2(96, 96)
+	if show_text:
+		b.custom_minimum_size = Vector2(maxf(96, b._caption_width() + 12), 88 + Kit.fs(CAPTION))
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	for state in ["normal", "hover", "pressed", "disabled", "hover_pressed"]:
 		b.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	b.mouse_filter = Control.MOUSE_FILTER_PASS
 	b.pressed.connect(func() -> void: Sound.play("tap"))
 	return b
+
+
+func widen(to: float) -> void:
+	custom_minimum_size.x = maxf(custom_minimum_size.x, to)
+
+
+func _caption_width() -> float:
+	return Kit.bold.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, Kit.fs(CAPTION)).x
 
 
 func _draw() -> void:
@@ -39,10 +51,11 @@ func _draw() -> void:
 		fill = Color(ink, 0.1)
 	elif mode == DRAW_DISABLED:
 		line = Color(ink, 0.35)
-	if fill.a > 0:
-		draw_style_box(Kit.box(fill), Rect2(Vector2.ZERO, size))
-	var centre := Vector2(size.x / 2, size.y / 2 - (16 if caption else 0))
+	var rim := 3 if Save.settings.high_contrast else 0
+	if fill.a > 0 or rim:
+		draw_style_box(Kit.box(fill, Vector2.ZERO, line, rim), Rect2(Vector2.ZERO, size))
+	var s := Kit.fs(CAPTION)
+	var centre := Vector2(size.x / 2, (size.y - (s + 8 if caption else 0)) / 2)
 	Icons.draw(self, icon_name + ("_off" if quiet and not button_pressed else ""), centre, 44, line)
 	if caption:
-		var w := Kit.bold.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
-		draw_string(Kit.bold, Vector2((size.x - w) / 2, size.y - 14), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, line)
+		draw_string(Kit.bold, Vector2((size.x - _caption_width()) / 2, size.y - 8 - s * 0.25), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, s, line)

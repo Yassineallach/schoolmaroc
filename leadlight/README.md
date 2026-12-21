@@ -8,7 +8,12 @@ pane into pieces that obey its rules, and restore the windows of six floating is
   Non-Boxy, Loopy, Compass, Minimum and Maximum have no pane on the islands yet. They work in
   the workshop.
 - A workshop to draw, test, play and share your own panes as text codes.
-- No accounts, ads or network access. Progress stays on the phone.
+- Every pane has a difficulty from 1 to 7 and a five-digit number. The number comes from the
+  pane's outline, rules and clues, so two phones showing the same number have the same pane.
+- Each great window opens full screen, from the island or the journal.
+- Text up to 200%, a left-handed layout, high contrast, and a voice that reads the screen aloud.
+- No accounts, ads or network access. Progress stays on the phone, and can be copied out and
+  restored as text.
 
 `DESIGN.md` records the look, the layout and where the game differs from the analysis document.
 
@@ -57,15 +62,35 @@ Signs on an edge (the last four) sit on fixed lead. Lead that does not separate 
 always a mistake. The document's "Order / Between / Min-Max" rule is left out because its
 description was too unclear to give it one meaning.
 
+## Read aloud
+
+Godot 4.7 leaves its screen reader support out of Android builds, so TalkBack finds nothing in
+the game. Read aloud (Settings, Comfort) replaces it with the phone's own text to speech. It is
+meant to turn itself on the first time the game starts with TalkBack running.
+
+| Touch | Result |
+|---|---|
+| Hold or slide one finger | Reads what is under it: a button, or a cell with its place, colour, piece size, lead, clues and mistakes |
+| Two quick taps anywhere | Uses the last thing read |
+| Flick right or left | Goes to the next or previous thing |
+| Two fingers up or down | Scroll |
+
+With Both or the Brush, two taps paint the cell. The next cell beside it joins the same piece, and two
+taps on the piece itself finish it. With Lead, the finger reads lines and two taps lay or lift one.
+
 ## Build the Android app
 
 1. Install the Godot 4.7 Android export templates, a JDK 17 or later and the Android SDK.
 2. Set their paths and a debug keystore in Editor Settings, under Export > Android.
-3. `mkdir -p build && godot --headless --export-debug Android build/leadlight.apk`
+3. `mkdir -p build && godot --headless --install-android-build-template --export-debug Android build/leadlight.apk`
+
+The build uses Gradle, which downloads its parts the first time. Godot's ready-made package cannot
+be used, because `addons/read_aloud` adds a manifest entry without which Android 11 and later hide
+the speech engine from the game.
 
 Before a store release, choose the final package name in `export_presets.cfg` (it is
 `org.leadlight.game` for now, and cannot change after publishing), create a release keystore
-and keep it out of this repository, and export an AAB with a Gradle build.
+and keep it out of this repository, and set the export format to AAB.
 
 ## Tests
 
@@ -74,6 +99,10 @@ and keep it out of this repository, and export an AAB with a Gradle build.
   to 10 x 10 from the C++ generator, made from `tests/panes.txt`.
 - `tests/import_check.sh`: script and shader errors. It prints nothing when all is well.
 - `tests/touch.gd`: strokes, taps, pinches and keys on the board. `run_all.sh` includes it.
+- `tests/layout.gd`: opens every screen at four text sizes, for both hands and in four screen
+  shapes, and looks for anything cut off, overlapping or too small. `run_all.sh` includes it.
+- `tests/play.gd`: plays the real game by touch with Read aloud, changes settings in the middle of a
+  pane, and tries good and damaged backups. `run_all.sh` includes it.
 - `tests/drive.sh steps.jsonl 1560x720`: plays the real game with scripted touches and saves
   screenshots. Needs `xvfb-run`. `tests/driver.gd` lists the steps.
 

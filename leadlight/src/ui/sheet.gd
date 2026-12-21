@@ -49,6 +49,8 @@ func _build(title: String) -> void:
 	x.ink = Kit.INK
 	x.pressed.connect(close)
 	head.add_child(x)
+	if Save.settings.left_handed:
+		head.move_child(x, 0)
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.follow_focus = true
@@ -61,11 +63,23 @@ func _build(title: String) -> void:
 	resized.connect(_fit)
 
 
+func scroll_to(at: int) -> void:
+	for _i in 3:  # the page has no height before it is laid out
+		await get_tree().process_frame
+	_scroll.scroll_vertical = at
+
+
+func scrolled() -> int:
+	return _scroll.scroll_vertical
+
+
 func _enter() -> void:
 	_fit()
+	Reader.enter(self)
 	for b in find_children("*", "Button", true, false):
 		if b.has_meta("first"):
 			b.grab_focus(true)
+			scroll_to(0)  # focus scrolls to the button, past the text above it
 	var secs := Kit.motion(0.18)
 	if secs > 0:
 		_panel.modulate.a = 0
@@ -102,6 +116,7 @@ func _panel_box(bottom: float) -> StyleBoxFlat:
 func close() -> void:
 	if _closing:
 		return
+	Reader.forget()
 	_closing = true
 	remove_from_group("sheets")
 	closed.emit()

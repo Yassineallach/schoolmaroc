@@ -14,12 +14,15 @@ var _toast_text: Label
 var _margins: MarginContainer
 var _next: Button
 var _toast_tween: Tween
+var _read_spot := Vector2.ZERO
 
 
 func _init(w: World) -> void:
 	world = w
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_to_group("map")
 	gui_input.connect(world.touch)
+	add_child(MapBadges.new(world))
 	_margins = MarginContainer.new()
 	_margins.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_margins.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -52,7 +55,7 @@ func _init(w: World) -> void:
 	_toast.add_theme_stylebox_override("panel", Kit.box(Kit.IVORY, Vector2(24, 14)))
 	_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_toast.visible = false
-	_toast.custom_minimum_size.x = 620
+	_toast.custom_minimum_size.x = 620 + 400 * (Save.settings.text_size - 1)
 	_toast.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_toast_text = Kit.paragraph("", 30)
 	_toast_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -73,6 +76,10 @@ func _init(w: World) -> void:
 	_next.mouse_filter = Control.MOUSE_FILTER_STOP
 	_next.pressed.connect(func() -> void: next_wanted.emit())
 	bottom.add_child(_next)
+	if Save.settings.left_handed:
+		for row: HBoxContainer in [top, bottom]:
+			for c in row.get_children():
+				row.move_child(c, 0)
 	world.island_changed.connect(func(_i: int) -> void: refresh())
 	world.pane_found.connect(func(_id: String) -> void:
 		refresh()
@@ -84,7 +91,7 @@ func _stone_icon(id: String, text: String, named: bool) -> IconButton:
 	var b := IconButton.make(id, text, named)
 	b._fill = Kit.STONE
 	b.mouse_filter = Control.MOUSE_FILTER_STOP  # or the island behind takes the tap too
-	b.custom_minimum_size.x = 132 if named else 96
+	b.widen(132 if named else 96)
 	return b
 
 
@@ -105,7 +112,23 @@ func refresh() -> void:
 	_next.visible = Levels.next_id() != ""
 
 
+## For the reader: what lies under a finger on the open map.
+func read_at(at: Vector2) -> String:
+	_read_spot = at
+	var id := world.altar_at(at)
+	if id:
+		return Levels.pane_text(id)
+	var i := world.window_at(at)
+	return "The great window of " + Levels.ISLANDS[i].name if i >= 0 else "Island"
+
+
+func read_act() -> void:
+	if world.altar_at(_read_spot) or world.window_at(_read_spot) >= 0:
+		world._tap(_read_spot)
+
+
 func say(text: String, secs := 3.5) -> void:
+	Reader.say(text)
 	_toast_text.text = text
 	_toast.visible = true
 	if _toast_tween:
