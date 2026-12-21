@@ -17,6 +17,8 @@ const LINE_ZONE := 0.25  # this close to a line, in cells, a touch means the lin
 const CELL_ZONE := 0.4  # a stroke enters a cell this close to its middle
 const AUTO := -1  # brush colours below zero
 const ERASER := -2
+const PAD := 0.3  # room round the pane for its frame and shadow, in cells
+const SHADES := 5  # neighbouring pieces never share one of these
 const PALM_MS := 300  # a second finger later than this into a stroke is a resting palm
 
 var pane: Pane
@@ -45,6 +47,8 @@ var _lit: PackedFloat32Array
 var _flash: PackedFloat32Array
 var _target: PackedColorArray
 var _target_lit: PackedFloat32Array
+var _tone: PackedFloat32Array  # shade of the piece each cell is in, 0 to 1
+var _done := false
 var _broken := {}  # cell -> how strongly it is hatched
 var _broken_edges := {}
 var _broken_clues := {}
@@ -87,6 +91,8 @@ func _init() -> void:
 	_glass.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_shader = ShaderMaterial.new()
 	_shader.shader = preload("res://assets/shaders/glass.gdshader")
+	_shader.set_shader_parameter("grain", Kit.GRAIN)
+	_shader.set_shader_parameter("pad", PAD)
 	_glass.material = _shader
 	add_child(_glass)
 	_paper = Control.new()
@@ -140,9 +146,13 @@ func _layout() -> void:
 	_origin = (size - full) / 2 + _pan
 	clip_contents = _zoom > 1.0
 	_place_whole_button()
-	_glass.position = _origin
-	_glass.size = Vector2(pane.width, pane.height) * _cell
+	_glass.position = _origin - Vector2.ONE * PAD * _cell
+	_glass.size = (Vector2(pane.width, pane.height) + Vector2.ONE * PAD * 2) * _cell
+	var pixels := _cell * (get_viewport_transform().get_scale().x if is_inside_tree() else 1.0)
 	_shader.set_shader_parameter("grid", Vector2(pane.width, pane.height))
+	_shader.set_shader_parameter("cell", pixels)
+	_shader.set_shader_parameter("level", Kit.grain_level(pixels))
+	_shader.set_shader_parameter("dashes", 8.0 if _cell >= 75 else 6.0)
 	_paper.queue_redraw()
 
 
@@ -217,9 +227,10 @@ func refresh(instantly := false) -> void:
 	_target_lit.resize(n)
 	for i in n:
 		var c := state.colours[i]
-		_target[i] = Kit.GLASS[c] if c >= 0 else Kit.CLEAR
+		_target[i] = Kit.glass(c) if c >= 0 else Kit.CLEAR
 		var fits := not live or not dull.has(owner[i])
 		_target_lit[i] = 0.0 if c < 0 else (1.0 if fits else (0.4 if state.brushed.has(i) else 0.0))
+	_tone = _shades(owner)
 	for e in _seen_cuts.size():
 		if state.cuts[e] and not _seen_cuts[e]:
 			_edge_grow[e] = 0.0
@@ -239,6 +250,37 @@ func refresh(instantly := false) -> void:
 	_moving = true
 	_upload()
 	_paper.queue_redraw()
+
+
+## A shade for each piece, kept while its first cell stays the same.
+func _shades(owner: PackedInt32Array) -> PackedFloat32Array:
+	var beside := {}
+	for e in pane.edges.size():
+		var a := owner[pane.edges[e].x]
+		var b := owner[pane.edges[e].y]
+		if a != b:
+			beside.get_or_add(a, {})[b] = true
+			beside.get_or_add(b, {})[a] = true
+	var picked := {}
+	var out := PackedFloat32Array()
+	for i in owner.size():
+		var r := owner[i]
+		if not picked.has(r):
+			var level := (i * 7 + 2) % SHADES
+			var taken: Array = beside.get(r, {}).keys().map(func(n: int) -> int: return picked.get(n, -1))
+			for _k in SHADES:
+				if not taken.has(level):
+					break
+				level = (level + 2) % SHADES
+			picked[r] = level
+		out.append((picked[r] + 0.5) / SHADES)
+	return out
+
+
+## Finished lead turns to brass.
+func set_done(on: bool) -> void:
+	_done = on
+	_shader.set_shader_parameter("solved", 1.0 if on else 0.0)
 
 
 ## How many pieces obey their rules, how many there are, and whether one never can.
@@ -303,6 +345,7 @@ func clear_marks() -> void:
 
 ## A band of light crosses the finished pane.
 func celebrate() -> void:
+	set_done(true)
 	refresh()
 	show_whole()
 	if Save.settings.reduced_motion:
@@ -318,7 +361,7 @@ func celebrate() -> void:
 func _process(dt: float) -> void:
 	if _shake > 0:
 		_shake = maxf(0, _shake - dt * 6)
-		_paper.queue_redraw()
+		_shader.set_shader_parameter("shake_by", sin(_shake * 18) * _shake)
 	if not _moving:
 		return
 	_moving = false
@@ -342,26 +385,27 @@ func _process(dt: float) -> void:
 
 
 func _upload() -> void:
-	var glass := Image.create_empty(pane.width, pane.height, false, Image.FORMAT_RGBA8)
-	var status := Image.create_empty(pane.width, pane.height, false, Image.FORMAT_RGBA8)
-	var leads := Image.create_empty(pane.width, pane.height, false, Image.FORMAT_RGBA8)
+	var images := {}
+	for part: String in ["cells", "state", "across", "down"]:
+		images[part] = Image.create_empty(pane.width, pane.height, false, Image.FORMAT_RGBA8)
 	for i in pane.cells.size():
 		var at := pane.cells[i]
-		glass.set_pixelv(at, Color(_shown[i], 1.0))
-		status.set_pixelv(at, Color(_lit[i], _flash[i], _broken.get(i, 0.0) * _mark_fade))
-		var s := Color(1, 1, 1, 1)
-		for d in 4:
-			var e: int = pane.cell_edges[i][d]
-			s[d] = 1.0 if e < 0 or state.cuts[e] else 0.0
-		leads.set_pixelv(at, s)
-	for pair: Array in [["cells", glass], ["state", status], ["leads", leads]]:
-		var t: ImageTexture = _tex.get(pair[0])
+		images.cells.set_pixelv(at, Color(_shown[i], (state.colours[i] + 2) / 16.0))
+		images.state.set_pixelv(at, Color(_lit[i], _flash[i], _broken.get(i, 0.0) * _mark_fade, _tone[i]))
+	for e in pane.edges.size():
+		var p := pane.edge_pos[e]
+		var line := Color(_edge_grow[e] if state.cuts[e] else 0.0, _mark_fade if _broken_edges.has(e) else 0.0, 1.0 if state.joined.has(e) else 0.0, 1.0)
+		(images.across if p.z == 0 else images.down).set_pixel(p.x, p.y, line)
+	for part: String in images:
+		var t: ImageTexture = _tex.get(part)
 		if t == null or t.get_size() != Vector2(pane.width, pane.height):
-			_tex[pair[0]] = ImageTexture.create_from_image(pair[1])
-			_shader.set_shader_parameter(pair[0], _tex[pair[0]])
+			_tex[part] = ImageTexture.create_from_image(images[part])
+			_shader.set_shader_parameter(part, _tex[part])
 		else:
-			t.update(pair[1])
+			t.update(images[part])
 	_shader.set_shader_parameter("shade", 1.0 if show_shade else 0.0)
+	_shader.set_shader_parameter("patterns", Save.settings.patterns)
+	_shader.set_shader_parameter("strong", 1.0 if Save.settings.high_contrast else 0.0)
 
 
 func set_shade(on: bool) -> void:
@@ -385,60 +429,14 @@ func _draw_leads() -> void:
 	if pane == null:
 		return
 	var w := maxf(5.0, _cell * 0.105)
-	var bold_lines: bool = Save.settings.high_contrast
-	var dash := Color(Kit.IVORY, 0.95 if bold_lines else 0.42)
-	var shine := Color.WHITE if bold_lines else Kit.LEAD_SHINE
-	var core := 0.34 if bold_lines else 0.16
-	var joints := {}
-	for e in pane.edges.size():
-		var ends := _edge_ends(e)
-		if state.joined.has(e):
-			# Only the ends of a joined line stay, so cells can still be counted. Without
-			# colours a link crosses the gap.
-			var stub := (ends[1] - ends[0]) * 0.13
-			if not show_shade:
-				var mid := (ends[0] + ends[1]) / 2
-				var half := (ends[1] - ends[0]).orthogonal() * 0.15
-				_paper.draw_line(mid - half, mid + half, Kit.LEAD, _cell * 0.075, true)
-				_paper.draw_line(mid - half * 0.94, mid + half * 0.94, Kit.IVORY, _cell * 0.04, true)
-			for k in [[ends[0], stub], [ends[1], -stub]]:
-				_paper.draw_line(k[0], k[0] + k[1], dash, maxf(1.5, _cell * 0.018))
-		elif state.cuts[e] == 0 or _edge_grow[e] < 1.0:
-			_paper.draw_dashed_line(ends[0], ends[1], dash, maxf(1.5, _cell * 0.018), _cell * 0.1)
-	for pass_no in 2:
-		for e in pane.edges.size():
-			if state.cuts[e] == 0:
-				continue
+	if not show_shade:
+		# Without colours a link crosses the gap between joined cells.
+		for e: int in state.joined:
 			var ends := _edge_ends(e)
-			var off := Vector2.ZERO
-			if e == _shake_edge:
-				off = Vector2(sin(_shake * 18) * _shake * _cell * 0.08, 0)
-			var a := ends[0] + off
-			var b := ends[0].lerp(ends[1], _edge_grow[e]) + off
-			if pass_no == 0:
-				_paper.draw_line(a, b, Kit.LEAD, w)
-				for q in [a, b]:
-					joints[q] = true
-			else:
-				_paper.draw_line(a, b, shine, maxf(1.0, w * core))
-	for i in pane.cells.size():
-		var c := pane.cells[i]
-		var tl := _corner(c)
-		var s := _cell
-		var sides := [[tl + Vector2(s, 0), tl + Vector2(s, s)], [tl + Vector2(0, s), tl + Vector2(s, s)],
-				[tl, tl + Vector2(0, s)], [tl, tl + Vector2(s, 0)]]
-		for d in 4:
-			if pane.cell_edges[i][d] < 0:
-				var out: Vector2 = [Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT, Vector2.UP][d] * w * 0.5
-				_paper.draw_line(sides[d][0] + out, sides[d][1] + out, Kit.LEAD, w * 1.7)
-				_paper.draw_line(sides[d][0] + out, sides[d][1] + out, shine, maxf(1.0, w * core))
-				for q in sides[d]:
-					_paper.draw_circle(q + out, w * 0.85, Kit.LEAD)
-	for q: Vector2 in joints:
-		_paper.draw_circle(q, w * 0.72, Kit.LEAD, true, -1, true)
-	for e: int in _broken_edges:
-		var ends := _edge_ends(e)
-		_paper.draw_line(ends[0], ends[1], Color(Color.WHITE, _mark_fade), w * 0.55)
+			var mid := (ends[0] + ends[1]) / 2
+			var half := (ends[1] - ends[0]).orthogonal() * 0.15
+			_paper.draw_line(mid - half, mid + half, Kit.LEAD, _cell * 0.075, true)
+			_paper.draw_line(mid - half * 0.94, mid + half * 0.94, Kit.IVORY, _cell * 0.04, true)
 	_draw_notes()
 	for i: int in pane.cell_clue:
 		var crowded := false
@@ -490,6 +488,11 @@ func _draw_pointer(w: float) -> void:
 	elif _hover >= 0:
 		var ends := _edge_ends(_hover)
 		_paper.draw_line(ends[0], ends[1], Color(Kit.AMBER, 0.85), w * 0.6)
+	if _down and _mode == "brush" and _last_cell >= 0:
+		# The cell under the finger, drawn from the lead inwards and fading out.
+		var held := Rect2(_corner(pane.cells[_last_cell]), Vector2(_cell, _cell)).grow(-w * 0.5)
+		for k in 5:
+			_paper.draw_rect(held.grow(-_cell * 0.022 * (k + 0.5)), Color(1, 0.97, 0.88, 0.5 * (1.0 - k / 5.0)), false, _cell * 0.024)
 	if has_focus() and _cursor >= 0:
 		var at := _corner(pane.cells[_cursor])
 		_paper.draw_rect(Rect2(at, Vector2(_cell, _cell)).grow(-w), Kit.LEAD, false, 9)
@@ -816,6 +819,7 @@ func _change(e: int, on: bool) -> void:
 func _deny(e: int) -> void:
 	_shake_edge = e
 	_shake = 0.0 if Save.settings.reduced_motion else 1.0
+	_shader.set_shader_parameter("shake", Vector3(pane.edge_pos[e]))
 	Sound.play("deny")
 	Sound.buzz(30)
 	_paper.queue_redraw()
@@ -975,7 +979,7 @@ func cell_text(c: int) -> String:
 	var out := PackedStringArray(["Row %d, column %d" % [pane.cells[c].y + 1, pane.cells[c].x + 1]])
 	if state.colours[c] >= 0:
 		var n := state.group_size(c)
-		out.append("%s, piece of %d %s" % [Kit.GLASS_NAMES[state.colours[c]], n, "cell" if n == 1 else "cells"])
+		out.append("%s, piece of %d %s" % [Kit.glass_name(state.colours[c]), n, "cell" if n == 1 else "cells"])
 	else:
 		out.append("Blank")
 	var lead := PackedStringArray()

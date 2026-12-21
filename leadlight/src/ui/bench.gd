@@ -12,17 +12,15 @@ var tools: VBoxContainer
 var words: VBoxContainer
 var board: BoardView
 var corner: HBoxContainer  # beside the back button
-var _wall: ColorRect
+var _bench: BenchTop
+var _untidy := false
 var _margins: MarginContainer
 
 
 func build(back_text: String) -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	_wall = ColorRect.new()
-	_wall.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_wall.material = ShaderMaterial.new()
-	_wall.material.shader = preload("res://assets/shaders/wall.gdshader")
-	add_child(_wall)
+	_bench = BenchTop.new()
+	add_child(_bench)
 	_margins = MarginContainer.new()
 	_margins.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_margins)
@@ -42,7 +40,7 @@ func build(back_text: String) -> void:
 
 	board = BoardView.new()
 	board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	board.resized.connect(_light_wall)
+	board.resized.connect(_light)
 
 	words = VBoxContainer.new()
 	words.add_theme_constant_override("separation", 10)
@@ -72,13 +70,49 @@ func fit() -> void:
 		share = (board.pane.width + board.margin * 2) / (board.pane.height + board.margin * 2)
 	var extra: float = 160 * (Save.settings.text_size - 1)
 	words.custom_minimum_size.x = clampf(room.x - _tools_wide() - GAP * 2 - room.y * share, WORDS_WIDE.x + extra, WORDS_WIDE.y + extra)
-	_light_wall()
+	_light()
 
 
-func _light_wall() -> void:
-	var m: ShaderMaterial = _wall.material
-	m.set_shader_parameter("extent", size)
-	m.set_shader_parameter("light_at", board.get_global_rect().get_center() - global_position)
+func _light() -> void:
+	if board.pane == null or board.size.x <= 0:
+		return
+	var r := board.board_rect()
+	r.position += board.global_position - global_position
+	_bench.light_from(r)
+	if not _untidy:
+		_untidy = true
+		_tidy.call_deferred()
+
+
+## Lays the props where nothing is read or touched.
+func _tidy() -> void:
+	await get_tree().process_frame  # the columns are laid out by then
+	_untidy = false
+	var taken: Array[Rect2] = [_reserved()]
+	var covers: Array[Rect2] = []
+	var u := board.cell_size()
+	for c in board.pane.cells:
+		taken.append(Rect2(board.global_position + board.board_rect().position + Vector2(c) * u, Vector2(u, u)).grow(u * 0.16))
+	for column: Control in [tools, words]:
+		_gather(column, taken, covers)
+	_bench.arrange(taken, covers)
+
+
+func _gather(node: Control, taken: Array[Rect2], covers: Array[Rect2]) -> void:
+	for c in node.get_children():
+		if not c is Control or not c.visible:
+			continue
+		if c is PanelContainer:
+			covers.append(c.get_global_rect())
+		elif c is BaseButton or c is LineEdit or (c is Label and c.text):
+			taken.append(c.get_global_rect())
+		else:
+			_gather(c, taken, covers)
+
+
+## Room for words that come and go.
+func _reserved() -> Rect2:
+	return Rect2()
 
 
 ## Text in the tools column that scrolls when it is too long for it.
@@ -95,11 +129,10 @@ static func scrolled(l: Label) -> ScrollContainer:
 
 func glow(v: float, secs := 0.0) -> void:
 	secs = Kit.motion(secs)
-	var m: ShaderMaterial = _wall.material
 	if secs == 0:
-		m.set_shader_parameter("glow", v)
+		_bench.set_uniform("glow", v)
 		return
-	create_tween().tween_method(func(k: float) -> void: m.set_shader_parameter("glow", k), 0.0, v, secs)
+	create_tween().tween_method(func(k: float) -> void: _bench.set_uniform("glow", k), 0.0, v, secs)
 
 
 ## Two by two buttons on a raised plate. Returns the grid.

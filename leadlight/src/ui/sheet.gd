@@ -104,11 +104,10 @@ func _fit() -> void:
 	_panel.position = Vector2((size.x - width) / 2, size.y - tall - keyboard + _drop)
 
 
-func _panel_box(bottom: float) -> StyleBoxFlat:
-	var s := Kit.box(Kit.IVORY, Vector2(32, 24), Kit.LEAD, 0)
-	s.border_width_top = 8
-	s.corner_radius_bottom_left = 0
-	s.corner_radius_bottom_right = 0
+func _panel_box(bottom: float) -> StyleBox:
+	var s := Kit.box(Kit.IVORY, Vector2(32, 24))
+	s.lifted = true
+	s.runs_off = true
 	s.content_margin_bottom = 24 + bottom
 	return s
 

@@ -16,6 +16,9 @@ static func open(from: Node, at := 0) -> Sheet:
 		_switch("Check button", "Tells you if you are still on track.", "show_check"),
 		_switch("Count cells", "The size of a piece floats above your finger.", "count"),
 		_switch("Colour new pieces", "Each piece you cut gets its own glass.", "auto_colour")])
+	_group(s, "Glass", [
+		_choice("Colours", "Clear suits colour-blind eyes.", "palette", Kit.PALETTES.keys().map(func(k: String) -> Array: return [k, Kit.PALETTES[k].name])),
+		_switch("Patterns on glass", "Each colour gets a mark of its own.", "patterns")])
 	_group(s, "Comfort", [
 		_choice("Text size", "", "text_size", [[1.0, "100%"], [1.25, "125%"], [1.5, "150%"], [2.0, "200%"]]),
 		_switch("Left-handed", "Swaps the two sides of every screen.", "left_handed"),

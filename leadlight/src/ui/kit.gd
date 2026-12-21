@@ -13,14 +13,77 @@ const AMBER := Color("f2a93b")
 const AMBER_DOWN := Color("d68f22")
 const PALE := Color("cfd6da")  # secondary text on stone
 
-const GLASS: Array[Color] = [Color("c23545"), Color("2f63bd"), Color("e59b2b"), Color("2f9460"),
-	Color("7f4fb0"), Color("2aa5ab"), Color("dc7d9e"), Color("a3b53c")]
-const GLASS_NAMES: Array[String] = ["Ruby", "Sapphire", "Amber", "Emerald", "Amethyst", "Teal", "Rose", "Moss"]
+## Measured by tools/bench/palettes.py. "Clear" keeps its colours apart for every kind of
+## colour blindness.
+const PALETTES := {
+	"jewel": {"name": "Jewel", "glass": [Color("c23545"), Color("2f63bd"), Color("e59b2b"), Color("2f9460"),
+			Color("7f4fb0"), Color("2aa5ab"), Color("dc7d9e"), Color("a3b53c")],
+		"names": ["Ruby", "Sapphire", "Amber", "Emerald", "Amethyst", "Teal", "Rose", "Moss"]},
+	"dusk": {"name": "Dusk", "glass": [Color("a5402f"), Color("34507f"), Color("d6a04c"), Color("4a7a55"),
+			Color("64426f"), Color("4b98a6"), Color("cd8f8a"), Color("b3b57c")],
+		"names": ["Rust", "Slate", "Honey", "Fern", "Plum", "Lagoon", "Clay", "Lichen"]},
+	"meadow": {"name": "Meadow", "glass": [Color("dd6350"), Color("5688d8"), Color("f3c046"), Color("51a566"),
+			Color("a57bd0"), Color("52c2c0"), Color("f2a4ba"), Color("bcd35c")],
+		"names": ["Poppy", "Cornflower", "Buttercup", "Clover", "Lilac", "Mint", "Blossom", "Lime"]},
+	"clear": {"name": "Clear", "glass": [Color("8d2519"), Color("3b3ca1"), Color("c97d00"), Color("397c72"),
+			Color("382348"), Color("2fd2ff"), Color("f29eab"), Color("e5df53")],
+		"names": ["Brick", "Cobalt", "Copper", "Pine", "Aubergine", "Sky", "Pink", "Lemon"]},
+}
+const GLASSES := 8  # colours in every palette
 const CLEAR := Color("8fa3ab")
+const GRAIN: Texture2D = preload("res://assets/glass/glass.png")
 
 static var body: Font = preload("res://assets/fonts/AlegreyaSans-Medium.ttf")
 static var bold: Font = preload("res://assets/fonts/AlegreyaSans-Bold.ttf")
 static var title_font: Font
+static var _sheet_glass: ShaderMaterial
+
+
+static func glass(i: int) -> Color:
+	return PALETTES[Save.settings.palette].glass[i]
+
+
+static func glass_name(i: int) -> String:
+	return PALETTES[Save.settings.palette].names[i]
+
+
+## Colour i as the window shader wants it: the alpha carries its number.
+static func glass_code(i: int) -> Color:
+	return Color(glass(i), 1.0 - 0.05 * i)
+
+
+## Mip level of the glass texture when a cell is this many pixels wide.
+static func grain_level(cell: float) -> float:
+	return maxf(0.0, log(512 * 0.155 / maxf(cell, 1.0)) / log(2))
+
+
+## The material shared by glass that is drawn as plain shapes.
+static func glass_material() -> ShaderMaterial:
+	if _sheet_glass == null:
+		_sheet_glass = new_glass_material(56)
+	_sheet_glass.set_shader_parameter("patterns", Save.settings.patterns)
+	return _sheet_glass
+
+
+static func new_glass_material(cell: float) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://assets/shaders/window.gdshader")
+	m.set_shader_parameter("grain", GRAIN)
+	m.set_shader_parameter("unit", cell)
+	m.set_shader_parameter("level", grain_level(cell))
+	m.set_shader_parameter("patterns", Save.settings.patterns)
+	return m
+
+
+## A control that draws glass with that material, on top of what its parent draws.
+static func glass_layer(parent: Control, draw: Callable) -> Control:
+	var c := Control.new()
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	c.material = glass_material()
+	c.draw.connect(draw)
+	parent.add_child(c)
+	return c
 
 
 static func display() -> Font:
@@ -53,16 +116,16 @@ static func flow(gap := 12) -> HFlowContainer:
 	return f
 
 
-static func box(fill: Color, pad := Vector2(24, 16), border := Color.TRANSPARENT, width := 0) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = fill
-	s.set_corner_radius_all(6)
+## A piece of paper, wax or slate, by its colour. See CutBox.
+static func box(fill: Color, pad := Vector2(24, 16), border := Color.TRANSPARENT, width := 0) -> CutBox:
+	var s := CutBox.new()
+	s.fill = fill
 	s.content_margin_left = pad.x
 	s.content_margin_right = pad.x
 	s.content_margin_top = pad.y
 	s.content_margin_bottom = pad.y
-	s.border_color = border
-	s.set_border_width_all(width)
+	s.rim = border
+	s.rim_width = width
 	return s
 
 
@@ -74,12 +137,15 @@ static func theme() -> Theme:
 	t.set_font("font", "Button", bold)
 	t.set_font_size("font_size", "Button", fs(30))
 	t.set_font_size("font_size", "LineEdit", fs(30))
-	var focus := box(Color.TRANSPARENT, Vector2(24, 16), Color.WHITE, 4)
+	var focus := StyleBoxFlat.new()
+	focus.border_color = Color.WHITE
+	focus.set_border_width_all(4)
+	focus.set_corner_radius_all(6)
 	focus.draw_center = false
 	focus.set_expand_margin_all(4)
 	t.set_stylebox("focus", "Button", focus)
 	t.set_stylebox("panel", "PanelContainer", box(IVORY, Vector2(28, 24)))
-	t.set_stylebox("normal", "LineEdit", box(Color.WHITE, Vector2(18, 14), INK_SOFT, 2))
+	t.set_stylebox("normal", "LineEdit", box(Color("faf5ea"), Vector2(18, 14), INK_SOFT, 2))
 	t.set_stylebox("read_only", "LineEdit", box(IVORY_DOWN, Vector2(18, 14), INK_SOFT, 2))
 	t.set_stylebox("focus", "LineEdit", box(Color.TRANSPARENT, Vector2(18, 14), AMBER_DOWN, 4))
 	t.set_color("font_color", "LineEdit", INK)

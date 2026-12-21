@@ -1,6 +1,6 @@
 extends Node
 ## Test driver, added to the main scene by tests/drive.sh: runs a script of touches and saves screenshots.
-## Steps come from the file named after "--script=" (see drive.sh): one JSON array per line: wait, shot, tap, at, drag, hold, pinch, swipe, solve, key, type, focus, back, eval.
+## Steps come from the file named after "--script=" (see drive.sh): one JSON array per line: wait, shot, tap, at, drag, hold, pinch, swipe, solve, part, key, type, focus, back, eval.
 
 var _steps: Array = []
 var _held_at := Vector2.ZERO
@@ -175,6 +175,33 @@ func _run() -> void:
 					_touch(at, false)
 					await get_tree().process_frame
 				await _wait(0.2)
+			"part":  # lays and paints the upper share of a pane, as if the player stopped there
+				var v := _board()
+				var want := v.pane.solution_cuts()
+				var owner := v.pane.regions(want)
+				var seen := {}
+				v.state.begin()
+				for i in owner.size():
+					if v.pane.cells[i].y >= v.pane.height * float(s[1]):
+						continue
+					if seen.has(owner[i]):
+						continue
+					seen[owner[i]] = true
+					v.state.paint(i, -1)
+					var reach: Array[int] = [i]
+					while not reach.is_empty():
+						var c: int = reach.pop_back()
+						for e: int in v.pane.cell_edges[c]:
+							if e < 0 or want[e] or v.state.joined.has(e):
+								continue
+							var to := v.pane.edges[e].y if v.pane.edges[e].x == c else v.pane.edges[e].x
+							if v.state.extend(c, to):
+								reach.append(to)
+				v.state.commit()
+				v.refresh()
+				v.changed.emit()
+				v.lifted.emit()
+				await _wait(1.4)
 			"key":
 				var e := InputEventKey.new()
 				e.keycode = OS.find_keycode_from_string(s[1])

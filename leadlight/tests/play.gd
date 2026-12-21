@@ -47,6 +47,8 @@ func _run() -> void:
 	ratings()
 	await reading()
 	await looks()
+	await glass()
+	await benches()
 	await data()
 	DirAccess.remove_absolute(Save.path)
 	print("play: %d passed, %d failed" % [passed, failed])
@@ -195,6 +197,99 @@ func looks() -> void:
 	Save.set_setting("show_check", true)
 	Save.set_setting("text_size", 1.0)
 	await _frames()
+
+
+## Linear RGB as an eye without one kind of cone sees it (Machado and others, 2009).
+const SIGHT := {
+	"full": [1, 0, 0, 0, 1, 0, 0, 0, 1],
+	"no red": [0.152286, 1.052583, -0.204868, 0.114503, 0.786281, 0.099216, -0.003882, -0.048116, 1.051998],
+	"no green": [0.367322, 0.860646, -0.227968, 0.280085, 0.672501, 0.047413, -0.011820, 0.042940, 0.968881],
+	"no blue": [1.255528, -0.076749, -0.178779, -0.078411, 0.930809, 0.147602, 0.004733, 0.691367, 0.303900],
+}
+
+
+## The colour in OKLab, where distance follows the eye.
+func _seen(c: Color, eye: Array) -> Vector3:
+	var l := c.srgb_to_linear()
+	var k: Array = []
+	for r in 3:
+		k.append(clampf(l.r * eye[r * 3] + l.g * eye[r * 3 + 1] + l.b * eye[r * 3 + 2], 0, 1))
+	var a := pow(0.4122214708 * k[0] + 0.5363325363 * k[1] + 0.0514459929 * k[2], 1 / 3.0)
+	var b := pow(0.2119034982 * k[0] + 0.6806995451 * k[1] + 0.1073969566 * k[2], 1 / 3.0)
+	var d := pow(0.0883024619 * k[0] + 0.2817188376 * k[1] + 0.6299787005 * k[2], 1 / 3.0)
+	return Vector3(0.2104542553 * a + 0.7936177850 * b - 0.0040720468 * d,
+			1.9779984951 * a - 2.4285922050 * b + 0.4505937099 * d,
+			0.0259040371 * a + 0.7827717662 * b - 0.8086757660 * d)
+
+
+func _closest(palette: String, eye: Array) -> float:
+	var least := INF
+	for i in Kit.GLASSES:
+		for j in i:
+			least = minf(least, _seen(Kit.PALETTES[palette].glass[i], eye).distance_to(_seen(Kit.PALETTES[palette].glass[j], eye)))
+	return least
+
+
+func glass() -> void:
+	check(Save.CHOICES.palette == Kit.PALETTES.keys(), "every palette can be chosen")
+	for id: String in Kit.PALETTES:
+		var p: Dictionary = Kit.PALETTES[id]
+		check(p.glass.size() == Kit.GLASSES and p.names.size() == Kit.GLASSES, id + " has all its colours")
+		check(_closest(id, SIGHT.full) > 0.06, id + " has no two colours alike")
+	for eye: String in SIGHT:
+		check(_closest("clear", SIGHT[eye]) > 0.12, "the clear palette stays apart: " + eye)
+	_main().open_pane("3-9")
+	await _frames()
+	var board := _puzzle().board
+	board.state.begin()
+	board.state.paint(0, 0)
+	board.state.commit()
+	board.refresh()
+	var jewel := board._shown[0]
+	Save.set_setting("palette", "clear")
+	await _frames()
+	board = _puzzle().board
+	check(board._shown[0] == Kit.PALETTES.clear.glass[0] and board._shown[0] != jewel, "a new palette recolours the open pane")
+	check(_puzzle().state.can_undo(), "and keeps its undo history")
+	check(board.cell_text(0).contains("Brick"), "the reader uses the names of the palette")
+	Save.set_setting("patterns", true)
+	await _frames()
+	check(_puzzle().board._shader.get_shader_parameter("patterns") == true, "patterns reach the glass")
+	Save.set_setting("patterns", false)
+	Save.set_setting("palette", "jewel")
+	await _frames()
+	for id: String in Levels.panes:
+		var pane: Pane = Levels.panes[id]
+		var view := BoardView.new()
+		view.show_pane(pane)
+		var owner := pane.regions(view.state.cuts)
+		var alike := 0
+		for e in pane.edges.size():
+			if owner[pane.edges[e].x] != owner[pane.edges[e].y] and view._tone[pane.edges[e].x] == view._tone[pane.edges[e].y]:
+				alike += 1
+		check(alike == 0, id + ": neighbouring pieces differ in shade")
+		view.free()
+
+
+## What lies on the bench keeps off cells, buttons and words.
+func benches() -> void:
+	var laid := 0
+	for id: String in ["1-1", "2-5", "3-12", "4-1", "5-1", "6-1"]:
+		_main().open_pane(id)
+		await _frames(6)
+		var page := _puzzle()
+		check(page._bench.scene == Levels.panes[id].island + 1, id + " has the bench of its island")
+		var taken: Array[Rect2] = []
+		page._gather(page.tools, taken, [] as Array[Rect2])
+		page._gather(page.words, taken, [] as Array[Rect2])
+		var u := page.board.cell_size()
+		for c in page.board.pane.cells:
+			taken.append(Rect2(page.board.global_position + page.board.board_rect().position + Vector2(c) * u, Vector2(u, u)))
+		for prop: String in page._bench._spots:
+			laid += 1
+			var body := page._bench._body(prop, page._bench._spots[prop])
+			check(not taken.any(func(r: Rect2) -> bool: return r.intersects(body)), "%s: the %s lies clear" % [id, prop])
+	check(laid >= 6, "the benches are not bare")
 
 
 func data() -> void:

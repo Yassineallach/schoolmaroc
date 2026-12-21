@@ -5,17 +5,18 @@ extends Node
 ## halfway through a write cannot lose earlier progress.
 
 signal settings_changed
-signal look_changed  # text size, hand or contrast: every screen has to be built again
+signal look_changed  # text size, hand, contrast or glass: every screen has to be built again
 
 const DEFAULTS := {
 	"music": 0.6, "sounds": 0.8, "ambience": 0.5, "vibration": true,
 	"live_check": true, "errors": "both", "show_check": true, "count": true, "auto_colour": true,
 	"text_size": 1.0, "left_handed": false, "reduced_motion": false, "high_contrast": false,
-	"read_aloud": false, "reader_offered": false, "quality": "balanced", "frame_rate": 60.0, "tool": "both",
+	"read_aloud": false, "reader_offered": false, "palette": "jewel", "patterns": false,
+	"quality": "balanced", "frame_rate": 60.0, "tool": "both",
 }
 const CHOICES := {"errors": ["both", "cards", "off"], "text_size": [1.0, 1.25, 1.5, 2.0],
-	"quality": ["battery", "balanced", "best"], "frame_rate": [30.0, 60.0, 0.0]}
-const LOOKS: Array[String] = ["text_size", "left_handed", "high_contrast"]
+	"palette": ["jewel", "dusk", "meadow", "clear"], "quality": ["battery", "balanced", "best"], "frame_rate": [30.0, 60.0, 0.0]}
+const LOOKS: Array[String] = ["text_size", "left_handed", "high_contrast", "palette", "patterns"]
 const BACKUP := "LEADSAVE1."
 
 var path := "user://save.json"

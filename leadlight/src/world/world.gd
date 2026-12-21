@@ -186,7 +186,7 @@ func _build_glass(i: int) -> void:
 		var p: Vector2 = atlas.altars[id]
 		var c := Color("39454f")
 		if done:
-			c = Color("ffcf6b") if hidden else Kit.GLASS[ids.find(id) % Kit.GLASS.size()].lightened(0.12)
+			c = Color("ffcf6b") if hidden else Kit.glass(ids.find(id) % Kit.GLASSES).lightened(0.12)
 		_tile(kit, Vector3(p.x, h + 0.9, p.y), c, done)
 	var at := Vector3(atlas.windows[i].x, h, atlas.windows[i].y)
 	var shards := IslandBuilder.shards(i)
@@ -195,7 +195,7 @@ func _build_glass(i: int) -> void:
 	for k in shards.size():
 		var shard: PackedVector2Array = shards[k]
 		var done := Save.is_solved(ids[k])
-		var c := Kit.GLASS[(k * 3 + i) % Kit.GLASS.size()].lightened(0.1) if done else Color("2f3a43").lightened(0.03 * (k % 3))
+		var c := Kit.glass((k * 3 + i) % Kit.GLASSES).lightened(0.1) if done else Color("2f3a43").lightened(0.03 * (k % 3))
 		var mid := Vector2.ZERO
 		for q in shard:
 			mid += q / shard.size()

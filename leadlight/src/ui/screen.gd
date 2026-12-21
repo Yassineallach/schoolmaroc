@@ -1,6 +1,6 @@
 class_name Screen
 extends Control
-## A full page on the stone wall with a back button and a scrolling body.
+## A full page on the bench with a back button and a scrolling body.
 
 signal left
 
@@ -8,17 +8,12 @@ var body: VBoxContainer
 var top: HBoxContainer
 var scroll: ScrollContainer
 var widest := 1240.0
-var _wall: ColorRect
 var _margins: MarginContainer
 
 
 func build(title: String, back_text: String) -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	_wall = ColorRect.new()
-	_wall.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_wall.material = ShaderMaterial.new()
-	_wall.material.shader = preload("res://assets/shaders/wall.gdshader")
-	add_child(_wall)
+	add_child(BenchTop.new())
 	_margins = MarginContainer.new()
 	_margins.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_margins)
@@ -53,5 +48,3 @@ func _ready() -> void:
 
 func _fit() -> void:
 	Kit.fit_margins(_margins, self, widest)
-	(_wall.material as ShaderMaterial).set_shader_parameter("extent", size)
-	(_wall.material as ShaderMaterial).set_shader_parameter("light_at", size * Vector2(0.5, 0.2))

@@ -2,6 +2,8 @@ class_name Tokens
 ## Draws clue studs: ivory enamel with a dark rim, readable on any glass.
 
 const SYMBOL_COLOURS: Array[Color] = [Color("a81f30"), Color("1f4f9e"), Color("8a5200"), Color("1c6b41")]
+const SHADE := Color(0.45, 0.33, 0.18, 0.42)  # the lower right lip of a stud
+const SHINE := Color(1, 1, 1, 0.85)
 const SYMBOL_NAMES: Array[String] = ["Circle", "Square", "Triangle", "Diamond"]
 
 
@@ -53,14 +55,21 @@ static func draw(ci: CanvasItem, clue: Dictionary, at: Vector2, cell: float) -> 
 
 
 static func _stud(ci: CanvasItem, at: Vector2, r: float) -> void:
+	ci.draw_circle(at + Vector2(r, r * 1.3) * 0.1, r * 1.17, Color(0, 0, 0, 0.28), true, -1, true)
 	ci.draw_circle(at, r * 1.14, Kit.LEAD, true, -1, true)
 	ci.draw_circle(at, r, Kit.IVORY, true, -1, true)
+	ci.draw_arc(at, r * 0.93, -0.3, PI * 0.85, 24, SHADE, r * 0.12, true)
+	ci.draw_arc(at, r * 0.93, PI * 0.95, PI * 1.8, 24, SHINE, r * 0.1, true)
 
 
 static func _plate(ci: CanvasItem, at: Vector2, r: float) -> void:
 	var v := Vector2(r, r)
+	ci.draw_rect(Rect2(at - v * 1.16 + Vector2(r, r * 1.3) * 0.1, v * 2.34), Color(0, 0, 0, 0.28))
 	ci.draw_rect(Rect2(at - v * 1.16, v * 2.32), Kit.LEAD)
 	ci.draw_rect(Rect2(at - v, v * 2), Kit.IVORY)
+	var e := r * 0.94
+	ci.draw_polyline([at + Vector2(-e, r), at + Vector2(e, e), at + Vector2(e, -r)], SHADE, r * 0.12)
+	ci.draw_polyline([at + Vector2(-e, e), at + Vector2(-e, -e), at + Vector2(e, -e)], SHINE, r * 0.1)
 
 
 static func _number(ci: CanvasItem, text: String, at: Vector2, size: float) -> void:

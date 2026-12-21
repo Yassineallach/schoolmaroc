@@ -87,7 +87,7 @@ func _tap(x: float, y: float) -> void:
 func brush_and_lead() -> void:
 	var s := _open("both")
 	_touch(0, 0.5, 0.5, true)
-	check(s.colours[0] >= 0 and view._shown[0] == load("res://src/ui/kit.gd").GLASS[s.colours[0]], "paint lands with the touch")
+	check(s.colours[0] >= 0 and view._shown[0] == load("res://src/ui/kit.gd").glass(s.colours[0]), "paint lands with the touch")
 	_touch(0, 0.5, 0.5, false)
 	s = _open("both")
 	_stroke([0.5, 0.5, 2.5, 0.5, 2.5, 1.5])

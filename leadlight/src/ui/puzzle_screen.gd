@@ -187,6 +187,7 @@ func open(p: Pane, title: String, where := "", is_custom := false, kept: BoardSt
 	_strip.visible = _rules.get_child_count() > 0
 	_share_height()
 	board.live = Save.settings.live_check
+	_bench.dress(-1 if custom else p.island)
 	board.show_pane(p, state)
 	fit()
 	_take_tool()
@@ -238,11 +239,11 @@ func _pick_tool(t: String) -> void:
 			var b := _swatch(grid, group, "Mark " + text, text == board.stamp, func() -> void: board.stamp = text)
 			b.text_mark = text
 		return
-	for c: int in [BoardView.AUTO, BoardView.ERASER] + range(Kit.GLASS.size()):
+	for c: int in [BoardView.AUTO, BoardView.ERASER] + range(Kit.GLASSES):
 		var text: String = {BoardView.AUTO: "New colour for each piece", BoardView.ERASER: "Eraser"}.get(c, "")
-		var b := _swatch(grid, group, text if text else Kit.GLASS_NAMES[c], c == board.colour, func() -> void: board.colour = c)
+		var b := _swatch(grid, group, text if text else Kit.glass_name(c), c == board.colour, func() -> void: board.colour = c)
 		if c >= 0:
-			b.colour = Kit.GLASS[c]
+			b.colour = c
 		else:
 			b.icon_name = "auto" if c == BoardView.AUTO else "eraser"
 
@@ -441,12 +442,20 @@ func _finish() -> void:
 		solved.emit(pane.id)
 
 
+func _reserved() -> Rect2:
+	if _acts.visible and not Kit.big():
+		return Rect2(_acts.global_position - Vector2(0, 130), Vector2(words.size.x, 130))
+	return Rect2()
+
+
 func _show_done(on: bool) -> void:
 	_done.visible = on
+	board.set_done(on)
 	for part: Control in [_plate, _shelf, _acts, _scroll_part]:
 		part.visible = not on
 	_strip.visible = not on and _rules.get_child_count() > 0
 	_done.size_flags_vertical = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
+	_light()
 	if not on:
 		_take_tool()
 		return

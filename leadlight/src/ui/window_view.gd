@@ -38,8 +38,8 @@ func _init(i: int) -> void:
 	back.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	back.pressed.connect(func() -> void: left.emit())
 	_art = WindowArt.new()
-	_art.glass_material = ShaderMaterial.new()
-	_art.glass_material.shader = preload("res://assets/shaders/window.gdshader")
+	_art.glass_material = Kit.new_glass_material(84)
+	_art.glass_material.set_shader_parameter("drift", 1.0)
 	_art.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_art.resized.connect(_fit)
 	_words = VBoxContainer.new()
@@ -55,7 +55,7 @@ func _init(i: int) -> void:
 
 func _show(i: int) -> void:
 	island = i
-	_art.island = i
+	_art.show_island(i)
 	Kit.clear(_words)
 	var ids := Levels.visible_ids(i)
 	_words.add_child(Kit.wrapped_label(Levels.ISLANDS[i].name, 52, Kit.IVORY, Kit.display()))
@@ -65,9 +65,6 @@ func _show(i: int) -> void:
 		var b := Kit.wrapped(Kit.button("Next window", "stone"))
 		b.pressed.connect(func() -> void: _show((island + 1) % open))
 		_words.add_child(b)
-	_art.queue_redraw()
-	if _art._glass:
-		_art._glass.queue_redraw()
 	_pool.queue_redraw()
 
 

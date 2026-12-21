@@ -103,7 +103,7 @@ func _tile(id: String, text: String, k: int) -> Button:
 	t.text_mark = text
 	t.state = Levels.pane_state(id)
 	t.is_next = id == Levels.next_id()
-	t.glass = Kit.GLASS[k % Kit.GLASS.size()]
+	t.glass = k % Kit.GLASSES
 	t.pane = Levels.panes[id]
 	t.accessibility_name = Levels.pane_text(id)
 	t.tooltip_text = t.accessibility_name
@@ -118,10 +118,12 @@ class PaneTile:
 	var text_mark := ""
 	var state := ""
 	var is_next := false
-	var glass := Color.WHITE
+	var glass := 0  # number in the palette
 	var pane: Pane
 	var _chip := 72.0
 	var _code := ""
+	var _glass: Control
+	var _over: Control
 
 	func _init() -> void:
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -129,6 +131,12 @@ class PaneTile:
 			add_theme_stylebox_override(s, StyleBoxEmpty.new())
 		mouse_filter = Control.MOUSE_FILTER_PASS
 		pressed.connect(func() -> void: Sound.play("tap"))
+		_glass = Kit.glass_layer(self, _draw_glass)
+		_over = Control.new()
+		_over.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_over.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_over.draw.connect(_draw_words)
+		add_child(_over)
 
 	func _ready() -> void:
 		_code = pane.number()
@@ -144,23 +152,33 @@ class PaneTile:
 		if get_draw_mode() == DRAW_PRESSED:
 			fill = fill.darkened(0.15)
 		draw_style_box(Kit.box(fill, Vector2.ZERO, Kit.INK, 3 if Save.settings.high_contrast else 0), r)
-		var chip := Rect2(Vector2(12, (size.y - _chip) / 2), Vector2(_chip, _chip))
-		draw_rect(chip, Kit.LEAD)
-		var pane_in := chip.grow(-5)
-		draw_rect(pane_in, glass if state == "restored" else Kit.IVORY)
-		if state == "started":
-			draw_colored_polygon(PackedVector2Array([pane_in.position + Vector2(0, pane_in.size.y), pane_in.position + Vector2(pane_in.size.x, 0), pane_in.end]), glass)
+		var chip := _chip_rect()
+		Swatch.lead_frame(self, chip)
+		draw_rect(chip.grow(-5), Kit.IVORY)
+
+	func _chip_rect() -> Rect2:
+		return Rect2(Vector2(12, (size.y - _chip) / 2), Vector2(_chip, _chip))
+
+	func _draw_glass() -> void:
+		var r := _chip_rect().grow(-5)
+		if state == "restored":
+			_glass.draw_rect(r, Kit.glass_code(glass))
+		elif state == "started":
+			_glass.draw_colored_polygon(PackedVector2Array([r.position + Vector2(0, r.size.y), r.position + Vector2(r.size.x, 0), r.end]), Kit.glass_code(glass))
+
+	func _draw_words() -> void:
+		var chip := _chip_rect()
 		var mid := chip.get_center()
 		var s := Kit.fs(34)
 		if state != "open":
 			# Numbers sit on an ivory stud so they read on every colour.
-			draw_circle(mid, _chip * 0.36, Kit.LEAD, true, -1, true)
-			draw_circle(mid, _chip * 0.32, Kit.IVORY, true, -1, true)
+			_over.draw_circle(mid, _chip * 0.36, Kit.LEAD, true, -1, true)
+			_over.draw_circle(mid, _chip * 0.32, Kit.IVORY, true, -1, true)
 			s = int(s * 0.86)
 		var w := Kit.bold.get_string_size(text_mark, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x
-		draw_string(Kit.bold, mid + Vector2(-w / 2, s * 0.34), text_mark, HORIZONTAL_ALIGNMENT_LEFT, -1, s, Kit.INK)
+		_over.draw_string(Kit.bold, mid + Vector2(-w / 2, s * 0.34), text_mark, HORIZONTAL_ALIGNMENT_LEFT, -1, s, Kit.INK)
 		var x := chip.end.x + 12 + _width(_code, 24) / 2
 		var line := Kit.fs(24)
 		var radius := minf((size.y - line - 14) / 2, line * 0.95)
-		Badge.paint(self, Vector2(x, 6 + radius), radius, pane.difficulty)
-		draw_string(Kit.bold, Vector2(chip.end.x + 12, size.y - 10), _code, HORIZONTAL_ALIGNMENT_LEFT, -1, line, Kit.INK)
+		Badge.paint(_over, Vector2(x, 6 + radius), radius, pane.difficulty)
+		_over.draw_string(Kit.bold, Vector2(chip.end.x + 12, size.y - 10), _code, HORIZONTAL_ALIGNMENT_LEFT, -1, line, Kit.INK)
