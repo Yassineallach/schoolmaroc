@@ -1,0 +1,530 @@
+{
+ "ambientFire1": {
+  "dur": 37.918,
+  "attack": 10.331,
+  "decay": 0.054,
+  "cent": 419,
+  "flat": 0.006,
+  "pitch": 82
+ },
+ "ambientFire2": {
+  "dur": 37.919,
+  "attack": 9.347,
+  "decay": 0.054,
+  "cent": 1383,
+  "flat": 0.023,
+  "pitch": 84
+ },
+ "ambientFire3": {
+  "dur": 37.919,
+  "attack": 9.348,
+  "decay": 0.054,
+  "cent": 785,
+  "flat": 0.014,
+  "pitch": 84
+ },
+ "ambientOrgan1": {
+  "dur": 22.815,
+  "attack": 16.912,
+  "decay": 5.903,
+  "cent": 1520,
+  "flat": 0.004,
+  "pitch": 415
+ },
+ "button": {
+  "dur": 0.039,
+  "attack": 0.005,
+  "decay": 0.019,
+  "cent": 3473,
+  "flat": 0.114,
+  "pitch": 76
+ },
+ "cancel": {
+  "dur": 0.191,
+  "attack": 0.009,
+  "decay": 0.046,
+  "cent": 1514,
+  "flat": 0.043,
+  "pitch": 297
+ },
+ "card1": {
+  "dur": 0.088,
+  "attack": 0.018,
+  "decay": 0.006,
+  "cent": 3270,
+  "flat": 0.125,
+  "pitch": 67
+ },
+ "card3": {
+  "dur": 0.457,
+  "attack": 0.07,
+  "decay": 0.02,
+  "cent": 4893,
+  "flat": 0.181,
+  "pitch": 126
+ },
+ "cardFan2": {
+  "dur": 0.742,
+  "attack": 0.153,
+  "decay": 0.025,
+  "cent": 5989,
+  "flat": 0.228,
+  "pitch": 3390
+ },
+ "cardSlide1": {
+  "dur": 0.065,
+  "attack": 0.005,
+  "decay": 0.022,
+  "cent": 2518,
+  "flat": 0.075,
+  "pitch": 61
+ },
+ "cardSlide2": {
+  "dur": 0.351,
+  "attack": 0.004,
+  "decay": 0.033,
+  "cent": 5660,
+  "flat": 0.205,
+  "pitch": 139
+ },
+ "chips1": {
+  "dur": 0.176,
+  "attack": 0.003,
+  "decay": 0.027,
+  "cent": 8648,
+  "flat": 0.281,
+  "pitch": 3681
+ },
+ "chips2": {
+  "dur": 0.33,
+  "attack": 0.234,
+  "decay": 0.031,
+  "cent": 8516,
+  "flat": 0.277,
+  "pitch": 182
+ },
+ "coin1": {
+  "dur": 0.377,
+  "attack": 0.035,
+  "decay": 0.078,
+  "cent": 11952,
+  "flat": 0.179,
+  "pitch": 3370
+ },
+ "coin2": {
+  "dur": 0.295,
+  "attack": 0.014,
+  "decay": 0.047,
+  "cent": 11558,
+  "flat": 0.175,
+  "pitch": 3605
+ },
+ "coin3": {
+  "dur": 0.297,
+  "attack": 0.024,
+  "decay": 0.092,
+  "cent": 12328,
+  "flat": 0.228,
+  "pitch": 1442
+ },
+ "coin4": {
+  "dur": 0.242,
+  "attack": 0.081,
+  "decay": 0.105,
+  "cent": 12603,
+  "flat": 0.259,
+  "pitch": 61
+ },
+ "coin5": {
+  "dur": 0.29,
+  "attack": 0.026,
+  "decay": 0.177,
+  "cent": 12102,
+  "flat": 0.219,
+  "pitch": 1527
+ },
+ "coin6": {
+  "dur": 0.534,
+  "attack": 0.016,
+  "decay": 0.227,
+  "cent": 11462,
+  "flat": 0.26,
+  "pitch": 1581
+ },
+ "coin7": {
+  "dur": 0.351,
+  "attack": 0.021,
+  "decay": 0.093,
+  "cent": 10996,
+  "flat": 0.23,
+  "pitch": 3607
+ },
+ "crumpleLong1": {
+  "dur": 3.905,
+  "attack": 0.479,
+  "decay": 0.043,
+  "cent": 4753,
+  "flat": 0.059,
+  "pitch": 354
+ },
+ "crumpleLong2": {
+  "dur": 3.917,
+  "attack": 2.266,
+  "decay": 0.069,
+  "cent": 4597,
+  "flat": 0.079,
+  "pitch": 89
+ },
+ "explosion1": {
+  "dur": 2.461,
+  "attack": 0.973,
+  "decay": 0.067,
+  "cent": 2957,
+  "flat": 0.052,
+  "pitch": 371
+ },
+ "foil1": {
+  "dur": 0.578,
+  "attack": 0.37,
+  "decay": 0.167,
+  "cent": 671,
+  "flat": 0.0,
+  "pitch": 943
+ },
+ "foil2": {
+  "dur": 0.369,
+  "attack": 0.159,
+  "decay": 0.167,
+  "cent": 771,
+  "flat": 0.0,
+  "pitch": 944
+ },
+ "generic1": {
+  "dur": 0.138,
+  "attack": 0.008,
+  "decay": 0.014,
+  "cent": 3881,
+  "flat": 0.147,
+  "pitch": 246
+ },
+ "glass1": {
+  "dur": 0.639,
+  "attack": 0.02,
+  "decay": 0.271,
+  "cent": 8075,
+  "flat": 0.224,
+  "pitch": 2058
+ },
+ "glass2": {
+  "dur": 0.7,
+  "attack": 0.016,
+  "decay": 0.15,
+  "cent": 10419,
+  "flat": 0.34,
+  "pitch": 2592
+ },
+ "glass3": {
+  "dur": 0.637,
+  "attack": 0.017,
+  "decay": 0.193,
+  "cent": 8204,
+  "flat": 0.23,
+  "pitch": 2514
+ },
+ "glass4": {
+  "dur": 0.692,
+  "attack": 0.014,
+  "decay": 0.268,
+  "cent": 10485,
+  "flat": 0.344,
+  "pitch": 2590
+ },
+ "glass5": {
+  "dur": 0.579,
+  "attack": 0.01,
+  "decay": 0.218,
+  "cent": 10371,
+  "flat": 0.235,
+  "pitch": 3275
+ },
+ "glass6": {
+  "dur": 0.687,
+  "attack": 0.032,
+  "decay": 0.234,
+  "cent": 10527,
+  "flat": 0.305,
+  "pitch": 3274
+ },
+ "gold_seal": {
+  "dur": 0.406,
+  "attack": 0.005,
+  "decay": 0.057,
+  "cent": 5061,
+  "flat": 0.152,
+  "pitch": 191
+ },
+ "gong": {
+  "dur": 1.077,
+  "attack": 0.078,
+  "decay": 0.645,
+  "cent": 534,
+  "flat": 0.001,
+  "pitch": 173
+ },
+ "highlight1": {
+  "dur": 0.246,
+  "attack": 0.08,
+  "decay": 0.009,
+  "cent": 1479,
+  "flat": 0.026,
+  "pitch": 219
+ },
+ "highlight2": {
+  "dur": 0.484,
+  "attack": 0.021,
+  "decay": 0.344,
+  "cent": 3909,
+  "flat": 0.015,
+  "pitch": 312
+ },
+ "holo1": {
+  "dur": 0.844,
+  "attack": 0.005,
+  "decay": 0.098,
+  "cent": 492,
+  "flat": 0.0,
+  "pitch": 130
+ },
+ "introPad1": {
+  "dur": 13.86,
+  "attack": 1.745,
+  "decay": 4.618,
+  "cent": 1859,
+  "flat": 0.006,
+  "pitch": 1047
+ },
+ "magic_crumple": {
+  "dur": 6.239,
+  "attack": 3.723,
+  "decay": 0.107,
+  "cent": 2408,
+  "flat": 0.012,
+  "pitch": 1978
+ },
+ "magic_crumple2": {
+  "dur": 2.103,
+  "attack": 0.896,
+  "decay": 0.896,
+  "cent": 912,
+  "flat": 0.001,
+  "pitch": 668
+ },
+ "magic_crumple3": {
+  "dur": 1.265,
+  "attack": 0.512,
+  "decay": 0.447,
+  "cent": 925,
+  "flat": 0.001,
+  "pitch": 841
+ },
+ "multhit1": {
+  "dur": 0.477,
+  "attack": 0.027,
+  "decay": 0.195,
+  "cent": 3782,
+  "flat": 0.041,
+  "pitch": 321
+ },
+ "multhit2": {
+  "dur": 0.68,
+  "attack": 0.079,
+  "decay": 0.161,
+  "cent": 4263,
+  "flat": 0.109,
+  "pitch": 349
+ },
+ "negative": {
+  "dur": 1.017,
+  "attack": 0.667,
+  "decay": 0.347,
+  "cent": 563,
+  "flat": 0.001,
+  "pitch": 1052
+ },
+ "paper1": {
+  "dur": 0.062,
+  "attack": 0.007,
+  "decay": 0.024,
+  "cent": 2913,
+  "flat": 0.019,
+  "pitch": 858
+ },
+ "polychrome1": {
+  "dur": 1.512,
+  "attack": 0.357,
+  "decay": 0.972,
+  "cent": 4752,
+  "flat": 0.021,
+  "pitch": 753
+ },
+ "slice1": {
+  "dur": 0.244,
+  "attack": 0.087,
+  "decay": 0.104,
+  "cent": 10062,
+  "flat": 0.098,
+  "pitch": 2414
+ },
+ "tarot1": {
+  "dur": 0.205,
+  "attack": 0.004,
+  "decay": 0.025,
+  "cent": 1865,
+  "flat": 0.012,
+  "pitch": 1020
+ },
+ "tarot2": {
+  "dur": 0.181,
+  "attack": 0.006,
+  "decay": 0.035,
+  "cent": 1211,
+  "flat": 0.008,
+  "pitch": 705
+ },
+ "timpani": {
+  "dur": 0.548,
+  "attack": 0.014,
+  "decay": 0.179,
+  "cent": 913,
+  "flat": 0.006,
+  "pitch": 284
+ },
+ "voice1": {
+  "dur": 0.156,
+  "attack": 0.017,
+  "decay": 0.128,
+  "cent": 1250,
+  "flat": 0.004,
+  "pitch": 443
+ },
+ "voice10": {
+  "dur": 0.157,
+  "attack": 0.068,
+  "decay": 0.084,
+  "cent": 1070,
+  "flat": 0.004,
+  "pitch": 1320
+ },
+ "voice11": {
+  "dur": 0.161,
+  "attack": 0.011,
+  "decay": 0.139,
+  "cent": 1106,
+  "flat": 0.008,
+  "pitch": 514
+ },
+ "voice2": {
+  "dur": 0.165,
+  "attack": 0.026,
+  "decay": 0.126,
+  "cent": 1482,
+  "flat": 0.006,
+  "pitch": 483
+ },
+ "voice3": {
+  "dur": 0.159,
+  "attack": 0.01,
+  "decay": 0.146,
+  "cent": 1833,
+  "flat": 0.006,
+  "pitch": 427
+ },
+ "voice4": {
+  "dur": 0.159,
+  "attack": 0.035,
+  "decay": 0.113,
+  "cent": 1452,
+  "flat": 0.007,
+  "pitch": 1191
+ },
+ "voice5": {
+  "dur": 0.158,
+  "attack": 0.024,
+  "decay": 0.132,
+  "cent": 1648,
+  "flat": 0.006,
+  "pitch": 411
+ },
+ "voice6": {
+  "dur": 0.163,
+  "attack": 0.008,
+  "decay": 0.146,
+  "cent": 1126,
+  "flat": 0.006,
+  "pitch": 1238
+ },
+ "voice7": {
+  "dur": 0.171,
+  "attack": 0.135,
+  "decay": 0.023,
+  "cent": 1072,
+  "flat": 0.014,
+  "pitch": 409
+ },
+ "voice8": {
+  "dur": 0.166,
+  "attack": 0.032,
+  "decay": 0.12,
+  "cent": 1585,
+  "flat": 0.004,
+  "pitch": 409
+ },
+ "voice9": {
+  "dur": 0.166,
+  "attack": 0.044,
+  "decay": 0.11,
+  "cent": 1345,
+  "flat": 0.016,
+  "pitch": 480
+ },
+ "whoosh": {
+  "dur": 0.346,
+  "attack": 0.047,
+  "decay": 0.037,
+  "cent": 1594,
+  "flat": 0.028,
+  "pitch": 387
+ },
+ "whoosh1": {
+  "dur": 0.562,
+  "attack": 0.028,
+  "decay": 0.172,
+  "cent": 1028,
+  "flat": 0.014,
+  "pitch": 190
+ },
+ "whoosh2": {
+  "dur": 0.582,
+  "attack": 0.543,
+  "decay": 0.028,
+  "cent": 1065,
+  "flat": 0.013,
+  "pitch": 190
+ },
+ "whoosh_long": {
+  "dur": 6.817,
+  "attack": 0.742,
+  "decay": 0.329,
+  "cent": 1866,
+  "flat": 0.034,
+  "pitch": 373
+ },
+ "win": {
+  "dur": 2.971,
+  "attack": 1.629,
+  "decay": 0.906,
+  "cent": 514,
+  "flat": 0.0,
+  "pitch": 542
+ }
+}

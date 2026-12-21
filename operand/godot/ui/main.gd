@@ -225,7 +225,7 @@ func _wipe(between: Callable) -> void:
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	panel.set_meta("layout_ignore", true)
 	layer.add_child(panel)
-	Sound.play("whoosh", 1.1, 0.5)
+	Sound.play("whoosh_long", 0.9, 0.7)
 	var tw := panel.create_tween()
 	tw.tween_property(panel, "position:x", 0.0, 0.25).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tw.tween_callback(between)
@@ -796,7 +796,15 @@ func dev_print(text: String, hold := 5.7) -> void:
 
 # ── Main menu ───────────────────────────────────────────────────────────────────
 
+var _intro_played := false
+
+
 func _main_menu(entering: bool) -> void:
+	if not _intro_played:
+		# The title's first appearance: a soft pad and a breath of air, as the reference opens.
+		_intro_played = true
+		Sound.play("intro", 0.704, 0.6)
+		Sound.play("whoosh", 0.7, 0.2)
 	var stack := Control.new()
 	stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -2778,6 +2786,7 @@ func _playback(r: Dictionary, line_cells: Array, held_cells: Array) -> void:
 		if e.has("dollars"):
 			popup("+$%d" % e["dollars"], K.GOLD, at + Vector2(0, 36))
 			Sound.play("coin", pitch)
+			Sound.play("gold", 1.2, 0.4)   # a cell paying out rings like the reference's gold seal
 		if e.has("x_mult"):
 			mult *= e["x_mult"]
 			_pop(mult_lbl, 1.4)

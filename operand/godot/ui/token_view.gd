@@ -125,7 +125,10 @@ func _gui_input(e: InputEvent) -> void:
 				dropped.emit(self)
 				drag_off = Vector2.ZERO
 			elif Rect2(Vector2.ZERO, size).grow(10).has_point(e.position):
-				Sound.play("card", randf_range(0.92, 1.08), 0.8)
+				if kind == "lemma":
+					Sound.play("paper", randf_range(0.55, 0.65), 0.42)   # a Lemma is a paper tag
+				else:
+					Sound.play("card", randf_range(0.92, 1.08), 0.8)
 				tapped.emit(self)
 		accept_event()
 	elif e is InputEventMouseMotion and _pressed and draggable:
