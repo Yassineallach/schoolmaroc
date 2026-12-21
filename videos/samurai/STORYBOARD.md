@@ -442,3 +442,47 @@ re-recorded in full (samurai_edit_2) and gain-matched to the clips they replace 
 ## Claims in clips 215–227 that are doubtful
 - Clip 221: the armed monks do appear in the tenth century, but the word « sôhéï » itself is only recorded much later (Edo period). Acceptable.
 - Clip 225: the yamabouchi are followers of Chouguèndô (mountain asceticism mixing Buddhism and older beliefs), not strictly Buddhist monks. Acceptable.
+
+## Act 22 — Saints ou ennemis (clips 228–237): 17 paintings
+| Code | Clip | Painting | Words |
+|---|---|---|---|
+| G290 | 228 (1st) | Loved by the poor | — |
+| G291 | 228 (2nd, « La plupart ») | Hated masters | — |
+| G292 | 229 | Rebels | — |
+| G293 | 230 (1st) | Holy men | — |
+| G294 | 230 (2nd, « tandis que ») | Dangerous enemies | — |
+| G295 | 231 (1st) | Temple against temple | *XIIe siècle* |
+| G296 | 231 (2nd, « lorsque ») | A lord comes to ask | — |
+| G297 | 232 (1st) | Gold for the temple | — |
+| G298 | 232 (2nd, « ce qui a conduit ») | Monk against monk | — |
+| G299 | 233 (1st) | Easy to recognise | — |
+| G300 | 233 (2nd, « Son équipement ») | Armour and beads | — |
+| G301 | 234 | The white cowl | — |
+| G302 | 235 (1st) | Many weapons | — |
+| G303 | 235 (2nd, « mais ») | The naginata | *Naguinata* |
+| G304 | 236 (1st) | Carried by faith | — |
+| G305 | 236 (2nd, « commettant ») | To the death | — |
+| G306 | 237 | Monks and knights | — |
+
+## Act 23 — Le temple en feu (clips 238–244): 13 paintings
+| Code | Clip | Painting | Words |
+|---|---|---|---|
+| G307 | 238 (1st) | Admired and feared | — |
+| G308 | 238 (2nd, « Les seigneurs ») | The lords worry | — |
+| G309 | 239 (1st) | A threat to the samurai | — |
+| G310 | 239 (2nd, « Le célèbre ») | Nobunaga decides | *Oda Nobounaga* |
+| G311 | 240 (1st) | Thirty thousand men | *1571*, *Ènryakou-dji* |
+| G312 | 240 (2nd, « et vaincu ») | The monks defeated | — |
+| G313 | 241 | The temple in flames | — |
+| G314 | 242 (1st) | Hunted | *Toyotomi Hidéyochi* |
+| G315 | 242 (2nd, « Leurs temples ») | Into the mountains | — |
+| G316 | 243 (1st) | Ieyasu wins | *Sékigahara*, *1600* |
+| G317 | 243 (2nd, « les moines ») | Weapons forbidden | — |
+| G318 | 244 (1st) | The end of an age | — |
+| G319 | 244 (2nd, « leurs techniques ») | Inspiration | — |
+
+## Claims in clips 228–244 that are doubtful (kept off screen)
+- Clip 231: « daïmyô » for the twelfth century is early; the lords who sought the monks' help then were warrior clans (Taira, Minamoto). The word is not written on screen.
+- Clip 240: many sources give 30 September 1571, not the 29th. Only *1571* is written.
+- Clip 241: « des milliers » of dead is the traditional figure; excavations found fewer burnt remains than the chronicles suggest.
+- Clip 241/244: the Ènryakou-dji was rebuilt afterwards and still stands.
