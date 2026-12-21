@@ -16,7 +16,8 @@ art, sound and wording here are original.
 | Alegreya Sans for text | Drawn for long reading, warm, and clear at small sizes. |
 | Lead line as the motif | Dark came with a thin highlight frames the board, panels and window art. |
 | 6 px corners | Cut material, not plastic. Clue tokens are round because they are enamel studs. |
-| Check separates a mistake from unfinished work | A mistake is hatched strongly and named. An unfinished piece is hatched faintly, with "No mistakes so far". |
+| Mistakes wait 0.45 s and leave with the next touch | A half-done stroke is never scolded. Only work that no further lead can repair is marked. |
+| Check answers in steps | First yes or no, then the earliest wrong step, then an offer to go back to before it. The player chooses how much help to take. |
 | Glass lights up when a piece fits | Feedback without a scolding red mark. Dull glass also carries a scratch texture, so it never relies on colour. |
 | Motion 0.1 to 0.3 s | Each one shows the result of a touch. "Reduce motion" turns them off. |
 
@@ -32,8 +33,15 @@ units and stay centred. Every page keeps clear of the camera cutout.
 
 - Buttons are at least 48 dp (96 units). The note keys are smaller, about 52 x 36 dp, so
   that all ten fit without scrolling.
-- Board edges snap to the nearest line, so the target is about half a cell, not the line itself.
-- Join marks lines as joined: the dashes go and a small link crosses the gap. Tap frees a line.
+- Both, the first tool, decides by where the touch starts. The middle half of a cell paints.
+  Beside a line, a drag along it lays lead and a drag across it paints.
+- Cells painted in one stroke become one piece and lose the dashes between them. Painting over
+  a cell of another piece takes that cell. Lead appears where two painted pieces meet, and
+  lifting it makes them one.
+- A tap paints or clears one cell. Two quick taps fill whatever the lead encloses.
+- The number above the finger is the size of the piece being painted.
+- Two fingers move and zoom. A second finger that lands early takes the stroke back. One that
+  lands 0.3 s into a stroke is a resting palm and is ignored.
 - One stroke is one undo step.
 - A drag that starts on a button still scrolls the list it sits in.
 
@@ -41,9 +49,8 @@ units and stay centred. Every page keeps clear of the camera cutout.
 
 - The tools, pane and rules sit where the document puts them. Undo and Redo moved to the
   right, so each thumb has its own set.
-- Boards hold at most 64 cells. The document suggests up to 10 x 10 and beyond, but also
-  notes that late panes have around 60 cells. The cap keeps cells finger-sized. The solver
-  handles 128 cells, so the cap can rise once the board zooms.
+- Boards hold at most 10 x 10 cells, and the island panes at most 64. The document suggests
+  going beyond, but also notes that late panes have around 60 cells.
 - Rules the document marks as unclear were given one exact meaning, listed in `README.md`.
 - Sharing uses a text code in place of Steam Workshop, which does not exist on Android.
 - A journal lists every pane found so far. The document names missing navigation as a weakness.

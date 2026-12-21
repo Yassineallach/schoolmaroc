@@ -415,7 +415,7 @@ func _first_problem() -> String:
 	var problems := Checker.problems(_pane, _state.cuts)
 	if problems.is_empty():
 		return ""
-	board.mark_problem(problems[0])
+	board.mark_problems([problems[0]])
 	return "Your lead breaks a rule. %s: %s" % [RuleBook.NAMES[problems[0].rule], RuleBook.explain(problems[0])]
 
 

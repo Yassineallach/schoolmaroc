@@ -27,11 +27,17 @@ static func draw(ci: CanvasItem, id: String, centre: Vector2, size: float, c: Co
 			line.call([3, 4, 9, 4, 9, 20, 3, 20, 3, 4])
 			line.call([15, 4, 21, 4, 21, 20, 15, 20, 15, 4])
 			line.call([12, 1.5, 12, 22.5])
-		"join":  # two panes with the line between them gone
-			line.call([10, 4, 3, 4, 3, 20, 10, 20])
-			line.call([14, 4, 21, 4, 21, 20, 14, 20])
-			line.call([7, 12, 17, 12])
-		"paint":
+		"both":  # a lead line beside the brush
+			line.call([4, 2.5, 4, 21.5])
+			line.call([21.5, 3.5, 14.5, 12])
+			fill.call([14.5, 10.8, 16.8, 13.2, 14.5, 18, 8, 20, 9.7, 13.6])
+		"eraser":
+			line.call([9, 20, 3.5, 14.5, 13.5, 4.5, 20.5, 11.5, 12, 20, 9, 20])
+			line.call([8.5, 9.5, 15.5, 16.5])
+		"whole":  # four corners of a frame
+			for k in [[4, 9, 4, 4, 9, 4], [15, 4, 20, 4, 20, 9], [20, 15, 20, 20, 15, 20], [9, 20, 4, 20, 4, 15]]:
+				line.call(k)
+		"brush":
 			line.call([20, 3, 11, 13])
 			fill.call([11, 11.5, 13.5, 14, 11, 19, 4, 21, 6, 14.5])
 		"note":

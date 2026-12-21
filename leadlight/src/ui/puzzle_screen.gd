@@ -6,10 +6,9 @@ signal next_wanted(id: String)
 signal solved(id: String)
 
 const STAMPS: Array[String] = ["×", "?", "1", "2", "3", "4", "5", "6", "7", "8"]
-const HELP := {
-	"cut": "Drag along the grid to lay lead. Tap a line to add or lift one.",
-	"join": "Drag across cells that belong together. Tap a line to join or free it.",
-}
+const HELP := "Drag along the grid to lay lead. Tap a line to add or lift one."
+const START := "Drag across cells to paint a piece, or along a line to lay lead."
+const PATIENCE := 0.45  # seconds without a touch before mistakes show
 
 var pane: Pane
 var state: BoardState
@@ -30,6 +29,12 @@ var _view: IconButton
 var _acts: HBoxContainer
 var _done: PanelContainer
 var _was_solved := false
+var _pause: Timer
+var _hunt := 0  # Check: 0 not asked, 1 said that something is wrong, 2 marked it
+var _wrong := {}
+var _answer: PackedInt32Array
+var _solver: Solver
+var _thread: Thread
 
 
 func _init() -> void:
@@ -42,7 +47,7 @@ func _init() -> void:
 	var grid := tool_plate()
 	_plate = grid.get_parent()
 	var group := ButtonGroup.new()
-	for t: Array in [["cut", "Cut"], ["join", "Join"], ["paint", "Paint"], ["note", "Note"]]:
+	for t: Array in [["both", "Both"], ["cut", "Lead"], ["brush", "Brush"], ["note", "Note"]]:
 		var b := IconButton.make(t[0], t[1], true, true)
 		b.button_group = group
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -53,7 +58,19 @@ func _init() -> void:
 	_shelf.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tools.add_child(_shelf)
 
+	_pause = Timer.new()
+	_pause.one_shot = true
+	_pause.wait_time = PATIENCE
+	_pause.timeout.connect(_show_marks)
+	add_child(_pause)
 	board.changed.connect(_on_changed)
+	board.resized.connect(func() -> void:
+		if pane and not state.can_undo():
+			_refresh_status())
+	board.touched.connect(func() -> void:
+		_pause.stop()
+		_calm_rules())
+	board.lifted.connect(func() -> void: _pause.start())
 
 	var top := HBoxContainer.new()
 	words.add_child(top)
@@ -129,12 +146,12 @@ func open(p: Pane, title: String, place := "", is_custom := false) -> void:
 	board.live = Save.settings.live_check
 	board.show_pane(p, state)
 	fit()
-	_tools["cut"].button_pressed = true
-	_pick_tool("cut")
+	_take_tool()
 	_was_solved = Save.is_solved(p.id) and _is_solved()
 	_show_done(_was_solved)
 	_refresh_status()
 	glow(1.0 if _was_solved else 0.0)
+	_pause.start.call_deferred()
 	_teach.call_deferred()
 
 
@@ -153,11 +170,18 @@ func _is_solved() -> bool:
 	return Checker.problems(pane, state.cuts).is_empty()
 
 
+func _take_tool() -> void:
+	var t: String = Save.settings.tool if _tools.has(Save.settings.tool) else "both"
+	_tools[t].button_pressed = true
+	_pick_tool(t)
+
+
 func _pick_tool(t: String) -> void:
 	board.tool = t
+	Save.settings.tool = t
 	Kit.clear(_shelf)
-	if HELP.has(t):
-		var h := Kit.paragraph(HELP[t], 27, Kit.PALE)
+	if t == "cut":
+		var h := Kit.paragraph(HELP, 27, Kit.PALE)
 		h.set_anchors_preset(Control.PRESET_FULL_RECT)
 		h.offset_left = 8
 		h.offset_top = 8
@@ -170,24 +194,34 @@ func _pick_tool(t: String) -> void:
 	grid.add_theme_constant_override("v_separation", 0)
 	_shelf.add_child(grid)
 	var group := ButtonGroup.new()
-	for i in (Kit.GLASS.size() if t == "paint" else STAMPS.size()):
-		var b := Swatch.new()
-		b.button_group = group
-		if t == "paint":
-			b.colour = Kit.GLASS[i]
-			b.tooltip_text = Kit.GLASS_NAMES[i]
-			b.button_pressed = i == board.colour
-			b.pressed.connect(func() -> void: board.colour = i)
+	if t == "note":
+		for text in STAMPS:
+			var b := _swatch(grid, group, "Mark " + text, text == board.stamp, func() -> void: board.stamp = text)
+			b.text_mark = text
+		return
+	for c: int in [BoardView.AUTO, BoardView.ERASER] + range(Kit.GLASS.size()):
+		var text: String = {BoardView.AUTO: "New colour for each piece", BoardView.ERASER: "Eraser"}.get(c, "")
+		var b := _swatch(grid, group, text if text else Kit.GLASS_NAMES[c], c == board.colour, func() -> void: board.colour = c)
+		if c >= 0:
+			b.colour = Kit.GLASS[c]
 		else:
-			b.text_mark = STAMPS[i]
-			b.tooltip_text = "Mark " + STAMPS[i]
-			b.button_pressed = STAMPS[i] == board.stamp
-			b.pressed.connect(func() -> void: board.stamp = STAMPS[i])
-		b.accessibility_name = b.tooltip_text
-		grid.add_child(b)
+			b.icon_name = "auto" if c == BoardView.AUTO else "eraser"
+
+
+func _swatch(grid: GridContainer, group: ButtonGroup, text: String, on: bool, chosen: Callable) -> Swatch:
+	var b := Swatch.new()
+	b.button_group = group
+	b.tooltip_text = text
+	b.accessibility_name = text
+	b.button_pressed = on
+	b.pressed.connect(chosen)
+	grid.add_child(b)
+	return b
 
 
 func _step(forward: bool) -> void:
+	if board.is_drawing():
+		return
 	if forward:
 		state.redo()
 	else:
@@ -195,9 +229,11 @@ func _step(forward: bool) -> void:
 	board.clear_marks()
 	board.refresh()
 	_on_changed()
+	_pause.start()
 
 
 func _on_changed() -> void:
+	_drop_hunt()
 	Save.boards[pane.id] = state.to_dict()
 	var now := _is_solved()
 	if now and not _was_solved:
@@ -213,9 +249,8 @@ func _refresh_status() -> void:
 	_undo.queue_redraw()
 	_redo.queue_redraw()
 	var now := board.tally()
-	if Save.settings.live_check and now.stuck:
-		var fit := "%d of %d pieces fit. " % [now.fit, now.all] if now.all > 1 else ""
-		_status.text = fit + "There is a mistake, and Check shows it."
+	if not state.can_undo() and not state.cuts.has(1) and state.brushed.is_empty():
+		_status.text = START + (" Pinch to zoom." if board.cell_size() < 80 else "")
 	elif Save.settings.live_check and now.all > 1:
 		_status.text = "%d of %d pieces fit so far." % [now.fit, now.all]
 	else:
@@ -228,30 +263,117 @@ func _say(text: String) -> void:
 	_status.visible = true
 
 
-## Mistakes come first. Without one, Check points at the piece closest to being done.
+func _calm_rules() -> void:
+	for r: RuleRow in _rules.get_children():
+		r.set_broken(false)
+
+
+## Runs once the player has paused. Lead that ends nowhere is left out, because the
+## player may still be drawing it.
+func _show_marks() -> void:
+	if _was_solved:
+		return
+	if _hunt == 2:
+		board.mark_edges(_wrong.edges)
+		return
+	if not Save.settings.mark_mistakes:
+		return
+	var wrong := Checker.problems(pane, state.cuts, state.joined).filter(func(p: Dictionary) -> bool:
+		return p.final and p.rule != "loose")
+	if wrong.is_empty():
+		return
+	board.mark_problems(wrong)
+	var order := pane.active_types()
+	wrong.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return order.find(a.rule) < order.find(b.rule))
+	for r: RuleRow in _rules.get_children():
+		r.set_broken(wrong.any(func(p: Dictionary) -> bool: return p.rule == r.type))
+	if _hunt == 0:
+		_say("%s: %s" % [RuleBook.NAMES[wrong[0].rule], RuleBook.explain(wrong[0])])
+
+
+func _drop_hunt() -> void:
+	_hunt = 0
+	_wrong = {}
+	_check.text = "Check"
+
+
+## The first press answers yes or no, the second marks the earliest mistake, and the
+## third goes back to just before it.
 func _on_check() -> void:
-	var problems := Checker.problems(pane, state.cuts, state.joined)
-	if problems.is_empty():
-		return
-	var wrong := problems.filter(func(p: Dictionary) -> bool: return p.final)
-	if wrong.is_empty() and board.tally().all == 1:
-		_say("The pane is still one piece. Lay lead to divide it.")
-		return
-	var order := ["loose"] + pane.active_types()
-	var show: Array = problems if wrong.is_empty() else wrong
-	show.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		if wrong.is_empty() and a.cells.size() != b.cells.size():
-			return a.cells.size() < b.cells.size()
-		return order.find(a.rule) < order.find(b.rule))
-	board.mark_problem(show[0])
-	var why := "%s: %s" % [RuleBook.NAMES[show[0].rule], RuleBook.explain(show[0])]
-	_say("No mistakes so far. Not finished yet:\n%s" % why if wrong.is_empty() else why)
-	Sound.play("tap" if wrong.is_empty() else "deny")
+	match _hunt:
+		0:
+			if not state.cuts.has(1) and state.joined.is_empty():
+				_say("Nothing to check yet.")
+				return
+			if _answer.is_empty() and not await _find_answer():
+				_say("This pane is too open to check. Mistakes against its rules still show.")
+				return
+			_wrong = state.first_wrong(_answer)
+			if _wrong.is_empty():
+				_say("Everything so far is right.")
+				Sound.play("tap")
+				return
+			_hunt = 1
+			_check.text = "Show me"
+			_say("Something is not right.")
+			Sound.play("deny")
+		1:
+			_hunt = 2
+			_check.text = "Go back" if _wrong.step > 0 else "Check"
+			_calm_rules()
+			board.mark_edges(_wrong.edges)
+			var what := "This lead does not belong here." if _wrong.edges.size() == 1 else "These leads do not belong here."
+			if _wrong.joined:
+				what = "These cells belong to different pieces."
+			_say(what + (" Go back undoes it and all that followed." if _wrong.step > 0 else ""))
+		2:
+			var step: int = _wrong.step
+			_drop_hunt()
+			if step == 0:
+				_on_check()
+				return
+			state.go_back(step)
+			board.clear_marks()
+			board.refresh()
+			_on_changed()
+			_say("Back to before the mistake. Redo brings it all back.")
+
+
+## A pane from the islands knows its answer. A home-made one may have several, so it is
+## solved first.
+func _find_answer() -> bool:
+	if not custom and pane.solution.size() == pane.height:
+		_answer = pane.regions(pane.solution_cuts())
+		return true
+	if _thread:
+		return false
+	_say("Working out the answer.")
+	_check.disabled = true
+	_solver = Solver.new(pane, 6000)
+	_thread = Thread.new()
+	_thread.start(_solver.run)
+	while _thread.is_alive():
+		await get_tree().process_frame
+	var result: Solver.Result = _thread.wait_to_finish()
+	_thread = null
+	_check.disabled = false
+	if result == Solver.Result.UNIQUE:
+		_answer = _solver.solution
+	return not _answer.is_empty()
+
+
+func _exit_tree() -> void:
+	if _thread:
+		_solver.cancelled = true
+		_thread.wait_to_finish()
+		_thread = null
 
 
 func _finish() -> void:
 	state.fill_blanks()
 	Save.boards[pane.id] = state.to_dict()
+	_pause.stop()
+	_calm_rules()
 	board.clear_marks()
 	board.celebrate()
 	Sound.play("solve")
@@ -269,11 +391,10 @@ func _show_done(on: bool) -> void:
 	for part: Control in [_plate, _shelf, _acts, _rule_scroll]:
 		part.visible = not on
 	_done.size_flags_vertical = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
-	board.tool = "" if on else "cut"
 	if not on:
-		_tools["cut"].button_pressed = true
-		_pick_tool("cut")
+		_take_tool()
 		return
+	board.tool = ""
 	Kit.clear(_done)
 	var col := VBoxContainer.new()
 	_done.add_child(col)
@@ -333,8 +454,11 @@ func _open_more() -> void:
 func _apply_settings() -> void:
 	state.auto_colour = Save.settings.auto_colour
 	board.live = Save.settings.live_check
+	board.clear_marks()
+	_calm_rules()
 	board.refresh()
 	_refresh_status()
+	_pause.start()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

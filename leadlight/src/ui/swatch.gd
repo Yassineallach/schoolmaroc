@@ -4,6 +4,7 @@ extends Button
 
 var colour := Color.TRANSPARENT
 var text_mark := ""
+var icon_name := ""  # "auto" shows every colour, others are drawn by Icons
 
 
 func _init() -> void:
@@ -25,7 +26,17 @@ func _draw() -> void:
 		var w := Kit.bold.get_string_size(text_mark, HORIZONTAL_ALIGNMENT_LEFT, -1, 36).x
 		draw_string(Kit.bold, Vector2((size.x - w) / 2, size.y / 2 + 12), text_mark, HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Kit.INK if on else Kit.IVORY)
 		return
+	if icon_name and icon_name != "auto":
+		draw_style_box(Kit.box(Kit.AMBER if on else Kit.STONE_UP), r)
+		Icons.draw(self, icon_name, size / 2, 38, Kit.INK if on else Kit.IVORY)
+		return
 	draw_rect(r, Kit.IVORY if on else Kit.LEAD)
 	if on:
 		draw_rect(r.grow(-6), Kit.LEAD)
-	draw_rect(r.grow(-10 if on else -4), colour)
+	var glass := r.grow(-10 if on else -4)
+	if icon_name == "auto":
+		var wide := glass.size.x / Kit.GLASS.size()
+		for i in Kit.GLASS.size():
+			draw_rect(Rect2(glass.position + Vector2(i * wide, 0), Vector2(wide, glass.size.y)), Kit.GLASS[i])
+		return
+	draw_rect(glass, colour)

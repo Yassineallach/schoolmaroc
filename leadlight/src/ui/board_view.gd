@@ -2,19 +2,28 @@ class_name BoardView
 extends Control
 ## Draws a pane and turns touches into strokes.
 ##
-## Tools: "cut", "join", "paint", "note" change the board. "pick" reports
-## touches through [signal picked] for the editor. "" makes the view read-only.
+## Tools: "both", "cut", "brush" and "note" change the board. "both" lays lead when the
+## touch starts on a line and paints when it starts inside a cell. "pick" reports touches
+## through [signal picked] for the editor. "" makes the view read-only.
+## One finger draws. Two fingers move and zoom.
 
 signal changed
+signal touched  # a finger landed
+signal lifted  # the last finger left, after any "changed"
 signal picked(kind: String, at: Vector3i)  # "cell", "edge" (with direction) or "corner"
 
 const SNAP := 0.6  # share of a cell the finger travels before the lead follows
+const LINE_ZONE := 0.25  # this close to a line, in cells, a touch means the line
+const CELL_ZONE := 0.4  # a stroke enters a cell this close to its middle
+const AUTO := -1  # brush colours below zero
+const ERASER := -2
+const PALM_MS := 300  # a second finger later than this into a stroke is a resting palm
 
 var pane: Pane
 var state: BoardState
 var tool := ""
 var pick_kind := "cell"
-var colour := 0
+var colour := AUTO
 var stamp := "×"
 var show_shade := true
 var live := true
@@ -22,6 +31,11 @@ var margin := 0.32  # empty border in cells
 
 var _cell := 64.0
 var _origin := Vector2.ZERO
+var _base := 64.0  # cell size when the whole pane shows
+var _zoom := 1.0
+var _pan := Vector2.ZERO
+var _whole: IconButton
+var _bubble: Control
 var _glass: ColorRect
 var _paper: Control
 var _shader: ShaderMaterial
@@ -33,7 +47,9 @@ var _target: PackedColorArray
 var _target_lit: PackedFloat32Array
 var _broken := {}  # cell -> how strongly it is hatched
 var _broken_edges := {}
-var _broken_clue := -1
+var _broken_clues := {}
+var _broken_corners := {}
+var _mark_fade := 1.0
 var _edge_grow: PackedFloat32Array
 var _seen_cuts: PackedByteArray
 var _shake := 0.0
@@ -41,12 +57,22 @@ var _shake_edge := -1
 var _moving := false
 var _sweep := -1.0
 
+var _fingers := {}  # touch index -> position, -1 for the mouse
+var _pinching := false
 var _down := false
+var _mode := ""  # what the stroke does: cut, brush, note, pick, or "" while undecided
+var _press_ms := 0
+var _at := Vector2.ZERO
 var _dragged := false
 var _press := Vector2.ZERO
 var _tip := Vector2i.ZERO  # corner the lead stroke has reached
 var _laying := -1  # 1 laying lead, 0 lifting it, -1 not decided
 var _last_cell := -1
+var _was_painted := false  # the pressed cell already had this paint
+var _denied := -1
+var _stale := false  # painted since the last refresh
+var _tapped := -1  # cell and time of the last brush tap
+var _tapped_ms := 0
 var _hover := -1
 var _cursor := -1  # keyboard position
 
@@ -65,12 +91,21 @@ func _init() -> void:
 	_paper.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_paper.draw.connect(_draw_leads)
 	add_child(_paper)
+	_bubble = Control.new()
+	_bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bubble.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_bubble.draw.connect(_draw_bubble)
+	add_child(_bubble)
 	resized.connect(_layout)
 	focus_entered.connect(_paper.queue_redraw)
 	focus_exited.connect(_paper.queue_redraw)
 
 
 func show_pane(p: Pane, s: BoardState = null) -> void:
+	# The editor shows the pane anew after every clue, and must not lose its place.
+	if pane == null or pane.width != p.width or pane.height != p.height:
+		_zoom = 1.0
+		_pan = Vector2.ZERO
 	pane = p
 	state = s if s else BoardState.new(p)
 	if s == null and p.solution.size() == p.height:
@@ -79,9 +114,10 @@ func show_pane(p: Pane, s: BoardState = null) -> void:
 	_seen_cuts = state.cuts.duplicate()
 	_edge_grow.resize(p.edges.size())
 	_edge_grow.fill(1.0)
-	_broken.clear()
-	_broken_edges.clear()
-	_broken_clue = -1
+	_forget_marks()
+	_fingers.clear()
+	_pinching = false
+	_down = false
 	_cursor = -1
 	_sweep = -1.0
 	_layout()
@@ -91,8 +127,16 @@ func show_pane(p: Pane, s: BoardState = null) -> void:
 func _layout() -> void:
 	if pane == null or size.x <= 0:
 		return
-	_cell = minf(size.x / (pane.width + margin * 2), size.y / (pane.height + margin * 2))
-	_origin = (size - Vector2(pane.width, pane.height) * _cell) / 2
+	_base = minf(size.x / (pane.width + margin * 2), size.y / (pane.height + margin * 2))
+	_zoom = clampf(_zoom, 1.0, _most_zoom())
+	_cell = _base * _zoom
+	var full := Vector2(pane.width, pane.height) * _cell
+	# Room to push the pane past the edge, so no cell stays under the button.
+	var spare := ((full - size) / 2 + Vector2.ONE * 110).max(Vector2.ZERO) if _zoom > 1.0 else Vector2.ZERO
+	_pan = _pan.clamp(-spare, spare)
+	_origin = (size - full) / 2 + _pan
+	clip_contents = _zoom > 1.0
+	_place_whole_button()
 	_glass.position = _origin
 	_glass.size = Vector2(pane.width, pane.height) * _cell
 	_shader.set_shader_parameter("grid", Vector2(pane.width, pane.height))
@@ -103,8 +147,62 @@ func board_rect() -> Rect2:
 	return Rect2(_origin, Vector2(pane.width, pane.height) * _cell)
 
 
+func is_drawing() -> bool:
+	return _down
+
+
+func cell_size() -> float:
+	return _cell
+
+
+func _most_zoom() -> float:
+	return clampf(200.0 / _base, 1.0, 3.0)
+
+
+## Moves what is at "from" to "to" and scales the pane around it.
+func zoom_about(from: Vector2, to: Vector2, factor: float) -> void:
+	var held := (from - _origin) / _cell
+	_zoom = clampf(_zoom * factor, 1.0, _most_zoom())
+	if _zoom < 1.02:
+		_zoom = 1.0
+	_cell = _base * _zoom
+	_pan = to - held * _cell - (size - Vector2(pane.width, pane.height) * _cell) / 2
+	_layout()
+
+
+func show_whole(secs := 0.2) -> void:
+	secs = Kit.motion(secs)
+	if _zoom == 1.0:
+		return
+	if secs == 0:
+		_zoom = 1.0
+		_layout()
+		return
+	var from := _zoom
+	var start := _pan
+	create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC).tween_method(func(k: float) -> void:
+		_zoom = lerpf(from, 1.0, k)
+		_pan = start * (1.0 - k)
+		_layout(), 0.0, 1.0, secs)
+
+
+func _place_whole_button() -> void:
+	if _whole == null:
+		if _zoom == 1.0:
+			return
+		_whole = IconButton.make("whole", "Show the whole pane", false)
+		_whole._fill = Kit.STONE_UP
+		_whole.mouse_filter = Control.MOUSE_FILTER_STOP  # or the board draws under it
+		_whole.pressed.connect(show_whole)
+		add_child(_whole)
+	_whole.visible = _zoom > 1.0
+	_whole.position = Vector2(6, size.y - 102)
+	_whole.size = Vector2(96, 96)
+
+
 ## Recomputes what the glass should look like and eases towards it.
 func refresh(instantly := false) -> void:
+	_stale = false
 	var n := pane.cells.size()
 	var owner := pane.regions(state.cuts)
 	var dull := {}
@@ -117,11 +215,18 @@ func refresh(instantly := false) -> void:
 	for i in n:
 		var c := state.colours[i]
 		_target[i] = Kit.GLASS[c] if c >= 0 else Kit.CLEAR
-		_target_lit[i] = 1.0 if c >= 0 and (not live or not dull.has(owner[i])) else 0.0
+		var fits := not live or not dull.has(owner[i])
+		_target_lit[i] = 0.0 if c < 0 else (1.0 if fits else (0.4 if state.brushed.has(i) else 0.0))
 	for e in _seen_cuts.size():
 		if state.cuts[e] and not _seen_cuts[e]:
 			_edge_grow[e] = 0.0
 	_seen_cuts = state.cuts.duplicate()
+	# Colour lands in the same frame as the touch. New glass is bright for a moment.
+	if _shown.size() == n:
+		for i in n:
+			if state.colours[i] >= 0 and not _shown[i].is_equal_approx(_target[i]):
+				_flash[i] = 0.3
+			_shown[i] = _target[i]
 	if instantly or Save.settings.reduced_motion or _shown.size() != n:
 		_shown = _target.duplicate()
 		_lit = _target_lit.duplicate()
@@ -146,24 +251,49 @@ func tally() -> Dictionary:
 	return {"fit": total - bad.size(), "all": total, "stuck": stuck}
 
 
-## A mistake is hatched strongly, an unfinished piece faintly.
-func mark_problem(problem: Dictionary) -> void:
-	clear_marks()
-	_broken_clue = problem.get("clue", -1)
-	for i: int in problem.get("cells", []):
-		_broken[i] = 1.0 if problem.final else 0.35
-	for e: int in problem.get("edges", []):
+## Hatches the cells of every problem, strongly for a mistake and faintly for unfinished work.
+func mark_problems(problems: Array) -> void:
+	_forget_marks()
+	for problem: Dictionary in problems:
+		for i: int in problem.get("cells", []):
+			_broken[i] = maxf(_broken.get(i, 0.0), 1.0 if problem.final else 0.35)
+		for e: int in problem.get("edges", []):
+			_broken_edges[e] = true
+		if problem.has("clue"):
+			_broken_clues[problem.clue] = true
+		if problem.has("corner"):
+			_broken_corners[problem.corner] = true
+	_show_marks()
+
+
+## Hatches the cells beside some lines, and whitens the lines.
+func mark_edges(edges: Array) -> void:
+	_forget_marks()
+	for e: int in edges:
 		_broken_edges[e] = true
+		_broken[pane.edges[e].x] = 1.0
+		_broken[pane.edges[e].y] = 1.0
+	_show_marks()
+
+
+func _show_marks() -> void:
+	_mark_fade = 1.0 if Kit.motion(1) == 0 else 0.0
+	_moving = true
 	_upload()
 	_paper.queue_redraw()
 
 
-func clear_marks() -> void:
-	if _broken.is_empty() and _broken_edges.is_empty():
-		return
+func _forget_marks() -> void:
 	_broken.clear()
 	_broken_edges.clear()
-	_broken_clue = -1
+	_broken_clues.clear()
+	_broken_corners.clear()
+
+
+func clear_marks() -> void:
+	if _broken.is_empty() and _broken_edges.is_empty() and _broken_corners.is_empty():
+		return
+	_forget_marks()
 	_upload()
 	_paper.queue_redraw()
 
@@ -171,6 +301,7 @@ func clear_marks() -> void:
 ## A band of light crosses the finished pane.
 func celebrate() -> void:
 	refresh()
+	show_whole()
 	if Save.settings.reduced_motion:
 		return
 	for i in _flash.size():
@@ -189,11 +320,15 @@ func _process(dt: float) -> void:
 		return
 	_moving = false
 	var k := minf(1.0, dt * 14)
+	var fade := k * 0.4 if _sweep >= 0 else minf(1.0, dt * 20)
+	if _mark_fade < 1.0:
+		_mark_fade = minf(1.0, _mark_fade + dt * 4)
+		_moving = true
+		_paper.queue_redraw()
 	for i in _shown.size():
-		if not _shown[i].is_equal_approx(_target[i]) or absf(_lit[i] - _target_lit[i]) > 0.004 or _flash[i] > 0.004:
-			_shown[i] = _shown[i].lerp(_target[i], k)
+		if absf(_lit[i] - _target_lit[i]) > 0.004 or _flash[i] > 0.004:
 			_lit[i] = lerpf(_lit[i], _target_lit[i], k * 0.6)
-			_flash[i] = lerpf(_flash[i], 0.0, k * 0.4)
+			_flash[i] = lerpf(_flash[i], 0.0, fade)
 			_moving = true
 	for e in _edge_grow.size():
 		if _edge_grow[e] < 1.0:
@@ -210,7 +345,7 @@ func _upload() -> void:
 	for i in pane.cells.size():
 		var at := pane.cells[i]
 		glass.set_pixelv(at, Color(_shown[i], 1.0))
-		status.set_pixelv(at, Color(_lit[i], _flash[i], _broken.get(i, 0.0)))
+		status.set_pixelv(at, Color(_lit[i], _flash[i], _broken.get(i, 0.0) * _mark_fade))
 		var s := Color(1, 1, 1, 1)
 		for d in 4:
 			var e: int = pane.cell_edges[i][d]
@@ -229,6 +364,7 @@ func _upload() -> void:
 func set_shade(on: bool) -> void:
 	show_shade = on
 	_upload()
+	_paper.queue_redraw()
 
 
 func _corner(v: Vector2i) -> Vector2:
@@ -250,10 +386,10 @@ func _draw_leads() -> void:
 	for e in pane.edges.size():
 		var ends := _edge_ends(e)
 		if state.joined.has(e):
-			# Only the ends of a joined line stay, so cells can still be counted. The link
-			# across it goes once the pane is done.
+			# Only the ends of a joined line stay, so cells can still be counted. Without
+			# colours a link crosses the gap.
 			var stub := (ends[1] - ends[0]) * 0.13
-			if tool != "":
+			if not show_shade:
 				var mid := (ends[0] + ends[1]) / 2
 				var half := (ends[1] - ends[0]).orthogonal() * 0.15
 				_paper.draw_line(mid - half, mid + half, Kit.LEAD, _cell * 0.075, true)
@@ -295,20 +431,22 @@ func _draw_leads() -> void:
 		_paper.draw_circle(q, w * 0.72, Kit.LEAD, true, -1, true)
 	for e: int in _broken_edges:
 		var ends := _edge_ends(e)
-		_paper.draw_line(ends[0], ends[1], Color.WHITE, w * 0.55)
+		_paper.draw_line(ends[0], ends[1], Color(Color.WHITE, _mark_fade), w * 0.55)
 	_draw_notes()
 	for i: int in pane.cell_clue:
 		var crowded := false
 		for e: int in pane.cell_edges[i]:
 			crowded = crowded or pane.edge_clue.has(e)
 		Tokens.draw(_paper, pane.cell_clue[i], _corner(pane.cells[i]) + Vector2(_cell, _cell) / 2, _cell * (0.72 if crowded else 1.0))
-	if _broken_clue >= 0:
-		_paper.draw_arc(_corner(pane.cells[_broken_clue]) + Vector2(_cell, _cell) / 2, _cell * 0.43, 0, TAU, 48, Color.WHITE, w * 0.5, true)
+	for i: int in _broken_clues:
+		_paper.draw_arc(_corner(pane.cells[i]) + Vector2(_cell, _cell) / 2, _cell * 0.43, 0, TAU, 48, Color(Color.WHITE, _mark_fade), w * 0.5, true)
 	for e: int in pane.edge_clue:
 		var ends := _edge_ends(e)
 		Tokens.draw(_paper, pane.edge_clue[e], (ends[0] + ends[1]) / 2, _cell)
 	for v: Vector2i in pane.corner_clue:
 		Tokens.draw(_paper, pane.corner_clue[v], _corner(v), _cell)
+	for v: Vector2i in _broken_corners:
+		_paper.draw_arc(_corner(v), _cell * 0.27, 0, TAU, 40, Color(Color.WHITE, _mark_fade), w * 0.5, true)
 	_draw_pointer(w)
 
 
@@ -323,8 +461,23 @@ func _draw_notes() -> void:
 		_paper.draw_string(Kit.bold, at - Vector2(tw / 2, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, s, Kit.IVORY)
 
 
+## The size of the piece being painted, clear of the fingertip.
+func _draw_bubble() -> void:
+	if not _down or _mode != "brush" or colour == ERASER or _last_cell < 0:
+		return
+	var text := str(state.group_size(_last_cell))
+	var half := Vector2(46, 34)
+	var at := _at + Vector2(0, -132)
+	if at.y < half.y + 6:
+		at = _at + Vector2(-132 if _at.x > 190 else 132, 0)
+	at = at.clamp(half + Vector2.ONE * 6, size - half - Vector2.ONE * 6)
+	_bubble.draw_style_box(Kit.box(Kit.IVORY, Vector2.ZERO, Kit.LEAD, 4), Rect2(at - half, half * 2))
+	var w := Kit.bold.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 46).x
+	_bubble.draw_string(Kit.bold, at + Vector2(-w / 2, 15), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 46, Kit.INK)
+
+
 func _draw_pointer(w: float) -> void:
-	if _down and tool == "cut" and _dragged:
+	if _down and _mode == "cut" and _dragged:
 		_paper.draw_arc(_corner(_tip), _cell * 0.3, 0, TAU, 40, Kit.AMBER, w * 0.5, true)
 	elif _hover >= 0:
 		var ends := _edge_ends(_hover)
@@ -375,62 +528,241 @@ func _edge_between(a: Vector2i, b: Vector2i) -> int:
 func _gui_input(event: InputEvent) -> void:
 	if pane == null or tool == "":
 		return
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		if event.pressed:
-			_begin(event.position)
-		elif _down:
-			_finish(event.position)
+	if event is InputEventScreenTouch:
+		if event.canceled:
+			_let_go()
+		else:
+			_finger(event.index, event.position, event.pressed)
+		accept_event()
+	elif event is InputEventScreenDrag:
+		_finger_moved(event.index, event.position)
+		accept_event()
+	elif event is InputEventMouse and event.device == InputEvent.DEVICE_ID_EMULATION:
+		accept_event()  # the same finger, already seen as a touch
+	elif event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			_finger(-1, event.position, event.pressed)
+		elif event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and not _down:
+			zoom_about(event.position, event.position, 1.15 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1 / 1.15)
 		accept_event()
 	elif event is InputEventMouseMotion:
-		if _down:
-			_drag(event.position)
-		elif not DisplayServer.is_touchscreen_available():
-			var h := _nearest_edge(event.position) if tool in ["cut", "join"] else -1
-			if h != _hover:
-				_hover = h
-				_paper.queue_redraw()
+		if _fingers.has(-1):
+			_finger_moved(-1, event.position)
+		else:
+			_point_at(_nearest_edge(event.position) if tool == "cut" or (tool == "both" and _on_line(event.position)) else -1)
 	elif event is InputEventKey and event.pressed:
 		_key(event)
+
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT] and not _fingers.is_empty():
+		_let_go()
+
+
+func _point_at(e: int) -> void:
+	if e != _hover:
+		_hover = e
+		_paper.queue_redraw()
+
+
+func _finger(id: int, at: Vector2, down: bool) -> void:
+	if down:
+		if _fingers.is_empty():
+			_fingers[id] = at
+			_begin(at)
+		elif _fingers.size() == 1:
+			if not _pinching and _dragged and Time.get_ticks_msec() - _press_ms > PALM_MS:
+				return
+			_fingers[id] = at
+			_drop_stroke()
+			_pinching = true
+		return
+	if not _fingers.erase(id):
+		return
+	if not _pinching:
+		_finish(at)
+	if _fingers.is_empty():
+		_pinching = false
+		lifted.emit()
+
+
+func _finger_moved(id: int, at: Vector2) -> void:
+	if not _fingers.has(id):
+		return
+	var was: Vector2 = _fingers[id]
+	_fingers[id] = at
+	if not _pinching:
+		_drag(at)
+	elif _fingers.size() == 2:
+		for other: int in _fingers:
+			if other != id:
+				var still: Vector2 = _fingers[other]
+				zoom_about((was + still) / 2, (at + still) / 2, at.distance_to(still) / maxf(was.distance_to(still), 1.0))
+
+
+func _let_go() -> void:
+	_drop_stroke()
+	_fingers.clear()
+	_pinching = false
+	lifted.emit()
+
+
+## Takes back what the finger did since it landed.
+func _drop_stroke() -> void:
+	if not _down:
+		return
+	_down = false
+	_hover = -1
+	state.cancel()
+	_seen_cuts = state.cuts.duplicate()
+	refresh()
+	_bubble.queue_redraw()
 
 
 func _begin(at: Vector2) -> void:
 	_down = true
 	_dragged = false
 	_press = at
+	_at = at
+	_press_ms = Time.get_ticks_msec()
 	_tip = _nearest_corner(at)
 	_laying = -1
-	_last_cell = _cell_at(at)
+	_denied = -1
+	_last_cell = -1
 	_cursor = -1
+	_mode = tool
 	clear_marks()
+	touched.emit()
 	if tool == "pick":
 		return
 	state.begin()
-	if tool == "cut":
+	if tool == "both":
+		_mode = "" if _on_line(at) or _cell_at(at) < 0 else "brush"
+	if _mode == "brush":
+		_brush_down(at)
+	elif _mode != "note":
 		_hover = _nearest_edge(at)
-	elif tool == "paint" and _last_cell >= 0:
-		_paint(_last_cell)
 	_paper.queue_redraw()
 
 
+## Shares of a cell between a point and the nearest upright and level line.
+func _line_gaps(at: Vector2) -> Vector2:
+	var p := (at - _origin) / _cell
+	return (p - p.round()).abs()
+
+
+func _on_line(at: Vector2) -> bool:
+	var gaps := _line_gaps(at)
+	return minf(gaps.x, gaps.y) < LINE_ZONE
+
+
 func _drag(at: Vector2) -> void:
-	if not _dragged and at.distance_to(_press) < _cell * 0.35:
-		return
+	var from := _at
+	_at = at
+	if not _dragged:
+		if at.distance_to(_press) < _cell * 0.35:
+			return
+		if _mode == "":
+			_mode = _guess(at - _press)
+			if _mode == "brush":
+				_brush_down(_press)
+		from = _press
 	_dragged = true
 	_hover = -1
-	match tool:
-		"cut":
-			_follow(at)
-		"join", "paint", "note":
-			var c := _cell_at(at)
-			if c < 0 or c == _last_cell:
-				return
-			if tool == "paint":
-				_paint(c)
-			elif tool == "join" and _last_cell >= 0:
-				for e: int in pane.cell_edges[_last_cell]:
-					if e >= 0 and (pane.edges[e].x == c or pane.edges[e].y == c):
-						_join(e, true)
-			_last_cell = c
+	if _mode == "cut":
+		_follow(at)
+	elif _mode == "brush":
+		var steps := ceili(from.distance_to(at) / (_cell * 0.15))
+		for k in steps:
+			_brush_to(from.lerp(at, (k + 1.0) / steps))
+		if _stale:
+			refresh()
+		_bubble.queue_redraw()
+
+
+## A drag along the line it started on means lead. A drag across it means the brush.
+func _guess(way: Vector2) -> String:
+	var gaps := _line_gaps(_press)
+	var along_level := absf(way.x) >= absf(way.y)
+	if _cell_at(_press) < 0 or (gaps.y if along_level else gaps.x) < LINE_ZONE:
+		return "cut"
+	return "brush"
+
+
+func _brush_down(at: Vector2) -> void:
+	_last_cell = _cell_at(at)
+	if _last_cell < 0:
+		return
+	if colour == ERASER:
+		_was_painted = false
+		_wipe(_last_cell)
+		refresh()
+		return
+	_was_painted = state.brushed.has(_last_cell) and colour in [AUTO, state.colours[_last_cell]]
+	if not _was_painted:
+		state.paint(_last_cell, colour)
+		_painted()
+		refresh()
+	_bubble.queue_redraw()
+
+
+func _brush_to(at: Vector2) -> void:
+	var c := _cell_at(at)
+	if c < 0 or c == _last_cell:
+		return
+	var off := (at - _origin) / _cell - Vector2(pane.cells[c]) - Vector2(0.5, 0.5)
+	if maxf(absf(off.x), absf(off.y)) > CELL_ZONE:
+		return
+	if colour == ERASER:
+		_last_cell = c
+		_wipe(c)
+		return
+	if _last_cell < 0:
+		_brush_down(at)
+		return
+	for _guard in 24:
+		var next := _step_towards(c)
+		if next < 0 or _last_cell == c:
+			return
+		if not state.extend(_last_cell, next):
+			var e := state.edge_between(_last_cell, next)
+			if e != _denied:
+				_deny(e)
+			_denied = e
+			return
+		_last_cell = next
+		_denied = -1
+		_painted()
+
+
+## The next cell from the last painted one towards another. A slanted stroke prefers a
+## cell it has already painted, then the longer way.
+func _step_towards(goal: int) -> int:
+	var gap := pane.cells[goal] - pane.cells[_last_cell]
+	var ways: Array[Vector2i] = [Vector2i(signi(gap.x), 0), Vector2i(0, signi(gap.y))]
+	if absi(gap.y) > absi(gap.x):
+		ways.reverse()
+	var g := state.groups()
+	var best := -1
+	for way in ways:
+		var c: int = pane.index.get(pane.cells[_last_cell] + way, -1)
+		if way != Vector2i.ZERO and c >= 0 and (best < 0 or (g[c] == g[_last_cell] and g[best] != g[c])):
+			best = c
+	return best
+
+
+func _painted() -> void:
+	Sound.play("paint")
+	Sound.buzz(8)
+	_stale = true
+
+
+func _wipe(c: int) -> void:
+	if state.colours[c] < 0 and not state.brushed.has(c):
+		return
+	state.wipe(c)
+	Sound.play("note")
+	_stale = true
 
 
 ## Walks the lead corner by corner after the finger.
@@ -466,20 +798,11 @@ func _change(e: int, on: bool) -> void:
 		_moving = true
 	Sound.play("cut" if on else "join")
 	Sound.buzz(8)
-	_upload()
-	_paper.queue_redraw()
-
-
-func _join(e: int, on: bool) -> void:
-	if state.joined.has(e) == on:
-		return
-	if not state.set_joined(e, on):
-		_deny(e)
-		return
-	Sound.play("join")
-	Sound.buzz(8)
-	_upload()
-	_paper.queue_redraw()
+	if on:
+		_upload()
+		_paper.queue_redraw()
+	else:
+		refresh()
 
 
 func _deny(e: int) -> void:
@@ -490,40 +813,63 @@ func _deny(e: int) -> void:
 	_paper.queue_redraw()
 
 
-func _paint(c: int) -> void:
-	if state.colours[c] != colour:
-		state.paint(c, colour)
-		Sound.play("paint")
-		refresh()
-
-
 func _finish(at: Vector2) -> void:
 	_down = false
 	_hover = -1
+	_bubble.queue_redraw()
 	if not _dragged:
 		_tap(at)
 	if tool == "pick":
 		return
-	if state.commit():
-		refresh()
-		changed.emit()
+	_commit()
 	_paper.queue_redraw()
 
 
+func _commit() -> void:
+	if _mode == "brush" and colour == AUTO and _last_cell >= 0 and state.brushed.has(_last_cell):
+		state.part_colours(_last_cell)
+	if state.commit():
+		refresh()
+		changed.emit()
+
+
 func _tap(at: Vector2) -> void:
-	match tool:
+	match _mode:
+		"":
+			var e := _nearest_edge(at)
+			if e >= 0:
+				_change(e, not state.cuts[e])
+			elif _cell_at(at) >= 0:
+				_mode = "brush"
+				_brush_down(at)
+				_brush_tap()
 		"cut":
 			var e := _nearest_edge(at)
 			if e >= 0:
 				_change(e, not state.cuts[e])
-		"join":
-			var e := _nearest_edge(at)
-			if e >= 0:
-				_join(e, not state.joined.has(e))
+		"brush":
+			_brush_tap()
 		"note":
 			_note(at)
 		"pick":
 			_pick(at)
+
+
+## A tap paints a cell, or clears it when it had that paint. Two quick taps paint
+## everything the lead encloses.
+func _brush_tap() -> void:
+	if _last_cell < 0 or colour == ERASER:
+		return
+	var now := Time.get_ticks_msec()
+	var twice := _tapped == _last_cell and now - _tapped_ms < 350
+	_tapped = -1 if twice else _last_cell
+	_tapped_ms = now
+	var owner := pane.regions(state.cuts)
+	if twice and owner.count(owner[_last_cell]) < owner.size():
+		state.fill(_last_cell, colour)
+		_painted()
+	elif _was_painted:
+		_wipe(_last_cell)
 
 
 func _note(at: Vector2) -> void:
@@ -551,9 +897,8 @@ func _pick(at: Vector2) -> void:
 			picked.emit("corner", Vector3i(v.x, v.y, 0))
 
 
-## Arrows move between cells. Shift and an arrow toggles the lead on that side, or the
-## joined mark when Join is the tool.
-## Enter or Space paints the piece.
+## Arrows move between cells. Shift and an arrow toggles the lead on that side, or paints
+## across it with the brush. Enter or Space works like a tap. Plus and minus zoom.
 func _key(event: InputEventKey) -> void:
 	var dirs := {KEY_RIGHT: 0, KEY_DOWN: 1, KEY_LEFT: 2, KEY_UP: 3}
 	if dirs.has(event.keycode):
@@ -564,17 +909,7 @@ func _key(event: InputEventKey) -> void:
 			return
 		var d: int = dirs[event.keycode]
 		if event.shift_pressed and tool != "pick":
-			var e: int = pane.cell_edges[_cursor][d]
-			if e >= 0:
-				clear_marks()
-				state.begin()
-				if tool == "join":
-					_join(e, not state.joined.has(e))
-				else:
-					_change(e, not state.cuts[e])
-				if state.commit():
-					refresh()
-					changed.emit()
+			_key_line(pane.cell_edges[_cursor][d])
 		else:
 			var step: Vector2i = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP][d]
 			_cursor = pane.index.get(pane.cells[_cursor] + step, _cursor)
@@ -585,11 +920,41 @@ func _key(event: InputEventKey) -> void:
 		if tool == "pick":
 			_pick(centre)
 			return
-		state.begin()
-		if tool == "note":
-			_note(centre)
+		_key_begin("note" if tool == "note" else "brush")
+		if _mode == "brush":
+			_brush_down(centre)
+		_tap(centre)
+		_commit()
+		lifted.emit()
+	elif event.keycode in [KEY_EQUAL, KEY_PLUS, KEY_KP_ADD, KEY_MINUS, KEY_KP_SUBTRACT]:
+		accept_event()
+		var at := size / 2 if _cursor < 0 else _corner(pane.cells[_cursor]) + Vector2(_cell, _cell) / 2
+		zoom_about(at, size / 2, 1 / 1.25 if event.keycode in [KEY_MINUS, KEY_KP_SUBTRACT] else 1.25)
+
+
+func _key_begin(mode: String) -> void:
+	clear_marks()
+	touched.emit()
+	_mode = mode
+	_last_cell = -1
+	state.begin()
+
+
+func _key_line(e: int) -> void:
+	if e < 0:
+		return
+	_key_begin("brush" if tool == "brush" else "cut")
+	if _mode == "cut" or colour == ERASER:
+		_change(e, _mode == "cut" and not state.cuts[e])
+	else:
+		_last_cell = _cursor
+		var to := pane.edges[e].y if pane.edges[e].x == _cursor else pane.edges[e].x
+		if not state.brushed.has(_cursor) or colour >= 0:
+			state.paint(_cursor, colour)
+		if state.extend(_cursor, to):
+			_cursor = to
+			_painted()
 		else:
-			_paint(_cursor)
-		if state.commit():
-			refresh()
-			changed.emit()
+			_deny(e)
+	_commit()
+	lifted.emit()

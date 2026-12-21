@@ -47,9 +47,11 @@ at its smallest.
 | Inequality | The wide end faces the piece with more cells. |
 | Difference | How many cells the two pieces differ by. Zero means equal. |
 
-A line between two cells is undecided, lead or joined. Joined is the player's own mark that two
-cells belong together. It never changes what counts as solved. Check uses it, with the size
-rules, to tell a mistake (no further lead can repair it) from a piece that is only unfinished.
+A line between two cells is undecided, lead or joined. Cells painted in one stroke are joined,
+which is the player's own mark that they belong together. It never changes what counts as
+solved. The game uses it, with the size rules, to tell a mistake (no further lead can repair it)
+from a piece that is only unfinished. Mistakes show 0.45 s after the last touch. Check compares
+the board with the pane's one answer and finds the earliest step that disagrees with it.
 
 Signs on an edge (the last four) sit on fixed lead. Lead that does not separate two pieces is
 always a mistake. The document's "Order / Between / Min-Max" rule is left out because its
@@ -71,6 +73,7 @@ and keep it out of this repository, and export an AAB with a Gradle build.
   Small panes are also tried with every possible set of leads. `tests/panes.json` holds panes up
   to 10 x 10 from the C++ generator, made from `tests/panes.txt`.
 - `tests/import_check.sh`: script and shader errors. It prints nothing when all is well.
+- `tests/touch.gd`: strokes, taps, pinches and keys on the board. `run_all.sh` includes it.
 - `tests/drive.sh steps.jsonl 1560x720`: plays the real game with scripted touches and saves
   screenshots. Needs `xvfb-run`. `tests/driver.gd` lists the steps.
 

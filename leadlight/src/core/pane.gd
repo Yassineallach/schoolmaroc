@@ -5,7 +5,7 @@ class_name Pane
 ## cells: direction 0 is the right side of cell (x, y), direction 1 the bottom.
 ## A corner (x, y) is the top-left corner of cell (x, y).
 
-const MAX_CELLS := 64  # keeps cells finger-sized until the board can zoom
+const MAX_CELLS := 100  # the solver takes up to 128
 const MAX_SIDE := 10
 const EDGE_CLUES: Array[String] = ["gemini", "delta", "ineq", "diff"]
 const CELL_CLUES: Array[String] = ["area", "poly", "palisade", "symbol", "compass"]

@@ -1,8 +1,9 @@
 extends Node
 ## Test driver, added to the main scene by tests/drive.sh: runs a script of touches and saves screenshots.
-## Steps come from the file named after "--script=" (see drive.sh): one JSON array per line: wait, shot, tap, at, drag, swipe, solve, key, type, focus, back, eval.
+## Steps come from the file named after "--script=" (see drive.sh): one JSON array per line: wait, shot, tap, at, drag, hold, pinch, swipe, solve, key, type, focus, back, eval.
 
 var _steps: Array = []
+var _held_at := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -38,6 +39,27 @@ func _move(at: Vector2, by := Vector2.ZERO) -> void:
 	e.relative = by
 	e.button_mask = MOUSE_BUTTON_MASK_LEFT
 	get_viewport().push_input(e, true)
+
+
+func _spot(x: float, y: float) -> Vector2:
+	var v := _board()
+	return v.global_position + v.board_rect().position + Vector2(x, y) * v.cell_size()
+
+
+## Goes in where Android's touches do, so the emulated mouse comes along too.
+func _finger(id: int, at: Vector2, down: bool) -> void:
+	var e := InputEventScreenTouch.new()
+	e.index = id
+	e.position = get_viewport().get_final_transform() * at
+	e.pressed = down
+	Input.parse_input_event(e)
+
+
+func _finger_to(id: int, at: Vector2) -> void:
+	var e := InputEventScreenDrag.new()
+	e.index = id
+	e.position = get_viewport().get_final_transform() * at
+	Input.parse_input_event(e)
 
 
 func _button(text: String) -> Button:
@@ -104,6 +126,30 @@ func _run() -> void:
 					at = to
 				_touch(at, false)
 				await _wait(0.15)
+			"hold", "let":  # a real finger: hold x1 y1 x2 y2 ... in cells, until "let"
+				if s[0] == "let":
+					_finger(0, _held_at, false)
+					await _wait(0.15)
+					continue
+				_held_at = _spot(s[1], s[2])
+				_finger(0, _held_at, true)
+				for i in range(3, s.size(), 2):
+					var from := _held_at
+					for k in 12:
+						_held_at = from.lerp(_spot(s[i], s[i + 1]), (k + 1) / 12.0)
+						_finger_to(0, _held_at)
+						await get_tree().process_frame
+			"pinch":  # two real fingers round a board point: x y, gap before, gap after, in canvas units
+				var mid := _spot(s[1], s[2])
+				for id in 2:
+					_finger(id, mid + Vector2(s[3] / 2 * (id * 2 - 1), 0), true)
+				for k in 15:
+					for id in 2:
+						_finger_to(id, mid + Vector2(lerpf(s[3], s[4], (k + 1) / 15.0) / 2 * (id * 2 - 1), 0))
+					await get_tree().process_frame
+				for id in 2:
+					_finger(id, mid + Vector2(s[4] / 2 * (id * 2 - 1), 0), false)
+				await _wait(0.2)
 			"swipe":  # a finger dragged from x1 y1 to x2 y2, in canvas units
 				Input.emulate_touch_from_mouse = true
 				var a := Vector2(s[1], s[2])

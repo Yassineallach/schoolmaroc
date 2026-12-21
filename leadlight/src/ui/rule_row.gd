@@ -7,6 +7,7 @@ var rule := {}
 var _clue := {}
 var _text: Label
 var _shapes: Array = []
+var _broken := false
 
 
 static func make(t: String, pane: Pane) -> RuleRow:
@@ -34,6 +35,14 @@ static func make(t: String, pane: Pane) -> RuleRow:
 	return r
 
 
+func set_broken(on: bool) -> void:
+	if on == _broken:
+		return
+	_broken = on
+	accessibility_description = "Broken" if on else ""
+	queue_redraw()
+
+
 func _fit() -> void:
 	var left := 66.0
 	var right := 8.0 + _shapes.size() * 58.0
@@ -56,6 +65,12 @@ func _draw() -> void:
 		Tokens.draw(self, _clue, at, 72 if type == "compass" else (66 if big else 96))
 	else:
 		_draw_mark(at)
+	if _broken:
+		draw_style_box(Kit.box(Color.TRANSPARENT, Vector2.ZERO, Kit.INK, 4), Rect2(Vector2.ZERO, size))
+		var badge := Vector2(16, at.y - 19)
+		draw_circle(badge, 15, Kit.INK, true, -1, true)
+		draw_line(badge + Vector2(0, -8), badge + Vector2(0, 2), Kit.IVORY, 4)
+		draw_circle(badge + Vector2(0, 8), 2.4, Kit.IVORY, true, -1, true)
 	for i in _shapes.size():
 		var x := size.x - 8 - (_shapes.size() - i) * 58 + 29
 		var y := size.y / 2

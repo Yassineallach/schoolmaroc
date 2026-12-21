@@ -129,11 +129,15 @@ const TIPS := {
 
 
 static func describe(type: String, rule: Dictionary) -> String:
-	return TEXT[type].format(_ints(rule))
+	return _one(TEXT[type].format(_ints(rule)))
 
 
 static func explain(problem: Dictionary) -> String:
-	return BROKEN[problem.rule].format(_ints(problem.get("data", {})))
+	return _one(BROKEN[problem.rule].format(_ints(problem.get("data", {}))))
+
+
+static func _one(text: String) -> String:
+	return text.replace(" 1 cells", " 1 cell")
 
 
 static func _ints(d: Dictionary) -> Dictionary:

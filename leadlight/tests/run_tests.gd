@@ -79,7 +79,8 @@ func board() -> void:
 	check(c.to_dict() == after, "misfit save is ignored")
 	c.fill_blanks()
 	check(not c.colours.has(-1), "blanks are filled")
-	joining(p)
+	painting()
+	hunting()
 	var loose := Pane.from_dict({"rows": ["...", "..."], "rules": [], "clues": []})
 	var cut := PackedByteArray()
 	cut.resize(loose.edges.size())
@@ -87,36 +88,143 @@ func board() -> void:
 	check(Checker.problems(loose, cut)[0].rule == "loose", "a lead to nowhere is a problem")
 
 
-func joining(p: Pane) -> void:
+func painting() -> void:
+	# 0 1 2 3
+	# 4 5 6 7
+	var p := Pane.from_dict({"rows": ["....", "...."], "rules": [], "clues": [{"t": "gemini", "x": 2, "y": 0, "d": 0}]})
 	var b := BoardState.new(p)
-	var e: int = p.edge_index[Vector3i(0, 0, 1)]
-	check(not b.set_joined(p.edge_index[Vector3i(0, 1, 0)], true), "clue lead cannot be marked as joined")
-	b.begin()
-	b.set_cut(e, true)
-	b.commit()
-	b.begin()
-	b.set_joined(e, true)
-	check(b.cuts[e] == 0 and b.commit(), "joining lifts the lead")
+	var paint := func(cells: Array, colour: int) -> void:
+		b.begin()
+		b.paint(cells[0], colour)
+		for k in range(1, cells.size()):
+			b.extend(cells[k - 1], cells[k])
+		b.commit()
+	check(not b.extend(2, 3), "the brush cannot cross lead that a clue holds")
+	b.restart()
+	paint.call([0, 1, 5, 4], -1)
+	check(b.joined.size() == 4 and b.group_size(0) == 4, "a stroke round a square joins all four sides")
+	check(b.colours[0] >= 0 and b.colours[2] == -1, "only painted cells take the colour")
+	check(not b.cuts.has(1) or b.cuts.count(1) == 1, "no lead beside unpainted glass")
+	paint.call([6, 7], -1)
+	var seam := b.edge_between(5, 6)
+	check(b.cuts[seam] == 1 and b.auto.has(seam), "lead appears where two painted pieces meet")
+	check(b.colours[6] != b.colours[5], "a new piece gets another colour")
 	var after := b.to_dict()
-	b.undo()
-	check(b.cuts[e] == 1 and b.joined.is_empty(), "undo brings the lead back")
-	b.redo()
-	check(b.to_dict() == after and b.joined.has(e), "redo joins again")
 	var c := BoardState.new(p)
 	c.load_dict(JSON.parse_string(JSON.stringify(after)))
-	check(c.to_dict() == after, "joined lines survive saving")
-	var old: Dictionary = JSON.parse_string(JSON.stringify(after))
-	old.erase("joined")
-	old["edge_notes"] = [e]
-	c = BoardState.new(p)
-	c.load_dict(old)
-	check(c.joined.has(e), "crosses from 0.1 saves load as joined")
+	check(c.to_dict() == after, "painted pieces survive saving")
+	b.undo()
+	check(b.cuts[seam] == 0, "undo takes the brush's lead away")
+	b.redo()
+	check(b.to_dict() == after, "redo brings it back")
+	paint.call([6, 5], -1)
+	check(b.group_size(6) == 3 and b.group_size(0) == 3 and b.colours[5] == b.colours[6], "a stroke takes a cell from its neighbour")
+	check(b.cuts[seam] == 0 and b.cuts[b.edge_between(1, 5)] == 1, "the lead moves with the border")
 	b.begin()
-	b.set_cut(e, true)
+	b.wipe(5)
 	b.commit()
-	check(not b.joined.has(e), "lead replaces a joined line")
+	check(b.colours[5] == -1 and b.cuts.count(1) == 1, "the eraser lifts the brush's lead but not a clue's")
+	paint.call([5], 3)
+	b.begin()
+	b.set_cut(b.edge_between(4, 5), false)
+	b.commit()
+	check(b.group_size(5) == 4 and b.cuts[b.edge_between(1, 5)] == 0, "lifting lead between two pieces makes them one")
+	b.begin()
+	b.set_cut(b.edge_between(0, 1), true)
+	b.set_cut(b.edge_between(4, 5), true)
+	b.commit()
+	check(b.group_size(0) == 2 and b.colours[0] != b.colours[1], "cutting a painted piece in two gives two colours")
+	var before := b.to_dict()
+	b.begin()
+	b.paint(2, 0)
+	b.cancel()
+	check(b.to_dict() == before and not b.commit(), "a cancelled stroke leaves nothing")
 	b.restart()
-	check(b.joined.is_empty(), "restart clears joined lines")
+	check(b.joined.is_empty() and b.brushed.is_empty() and b.auto.is_empty(), "restart clears the paint")
+	b.begin()
+	for y: int in [0, 4]:
+		b.set_cut(b.edge_between(y + 1, y + 2), true)
+	b.fill(0, 5)
+	b.commit()
+	check(b.group_size(0) == 4 and b.colours[5] == 5 and not b.brushed.has(2), "filling stops at the lead")
+	c = BoardState.new(p)
+	c.load_dict({"cuts": "0".repeat(p.edges.size()), "colours": [-1, -1, -1, -1, -1, -1, -1, -1], "edge_notes": [0]})
+	check(c.joined.has(0) and c.brushed.size() == 2 and c.colours[0] >= 0 and c.colours[0] == c.colours[1], "crosses from 0.1 saves load as a painted piece")
+
+
+	c = BoardState.new(p)
+	c.begin()
+	for k in [[0, 1], [1, 2]]:
+		c.extend(k[0], k[1])
+	c.commit()
+	c.begin()
+	c.set_cut(c.edge_between(0, 1), true)
+	c.commit()
+	check(c.colours[0] != c.colours[1] and c.colours[1] == c.colours[2], "a cut group changes colour before the lead closes")
+	c = BoardState.new(p)
+	c.paint(0, 0)
+	c.extend(0, 1)
+	c.set_cut(c.edge_between(0, 1), true)
+	c.set_cut(c.edge_between(4, 5), true)
+	c.fill_blanks()
+	check(c.colours[0] != c.colours[1] and c.colours[0] == c.colours[4] and c.colours[1] == c.colours[2], "touching pieces end in different colours")
+
+
+func hunting() -> void:
+	var p := Pane.from_dict({"rows": ["....", "...."], "rules": [], "clues": []})
+	var answer := PackedInt32Array([0, 0, 1, 1, 0, 0, 1, 1])
+	var b := BoardState.new(p)
+	var lay := func(x: int, y: int, on: bool) -> void:
+		b.begin()
+		b.set_cut(b.edge_between(x, y), on)
+		b.commit()
+	lay.call(1, 2, true)
+	check(b.first_wrong(answer).is_empty(), "right lead is not a mistake")
+	lay.call(0, 1, true)
+	lay.call(6, 7, true)
+	lay.call(0, 1, false)
+	var wrong := b.first_wrong(answer)
+	check(wrong.step == 3 and wrong.edges == [b.edge_between(6, 7)], "a mistake that was lifted again does not count")
+	lay.call(0, 1, true)
+	check(b.first_wrong(answer).edges == [b.edge_between(6, 7)], "the earliest mistake comes first")
+	b.go_back(b.first_wrong(answer).step)
+	check(b.cuts[b.edge_between(6, 7)] == 0 and b.cuts[b.edge_between(0, 1)] == 1, "going back stops just before it")
+	check(b.first_wrong(answer).step == 2, "then the next mistake is found")
+	b.go_back(2)
+	check(b.first_wrong(answer).is_empty() and b.cuts[b.edge_between(1, 2)] == 1, "good work stays")
+	b.begin()
+	b.paint(1, -1)
+	b.extend(1, 2)
+	b.commit()
+	wrong = b.first_wrong(answer)
+	check(wrong.joined and wrong.edges == [b.edge_between(1, 2)], "painting across two pieces is a mistake")
+	var c := BoardState.new(p)
+	c.load_dict(b.to_dict())
+	check(c.first_wrong(answer).step == 0, "a mistake from an earlier visit has no step to go back to")
+
+
+## Paints the answer piece by piece, the way a player with only the brush would.
+func paint_answer(p: Pane) -> bool:
+	var b := BoardState.new(p)
+	var owner := p.regions(p.solution_cuts())
+	for start in owner.size():
+		if b.brushed.has(start):
+			continue
+		b.begin()
+		b.paint(start, -1)
+		var trail: Array[int] = [start]
+		while not trail.is_empty():
+			var i: int = trail.pop_back()
+			for e: int in p.cell_edges[i]:
+				if e < 0:
+					continue
+				var j := p.edges[e].x + p.edges[e].y - i
+				if owner[j] == owner[i] and not b.brushed.has(j):
+					b.extend(i, j)
+					trail.append(j)
+		b.part_colours(start)
+		b.commit()
+	return b.cuts == p.solution_cuts() and Checker.problems(p, b.cuts, b.joined).is_empty()
 
 
 ## Boundary cases of the newer rules, and of the frame at inner corners.
@@ -199,7 +307,8 @@ func levels(part: int, parts: int) -> void:
 			continue
 		var p := Pane.from_dict(data[n])
 		var cuts := p.solution_cuts()
-		check(p.cells.size() <= Pane.MAX_CELLS, p.id + " fits in 64 cells")
+		check(p.cells.size() <= Pane.MAX_CELLS, p.id + " fits the size limit")
+		check(paint_answer(p), p.id + " can be solved with the brush alone")
 		check(Checker.problems(p, cuts).is_empty(), p.id + " solution obeys its rules")
 		check(PaneCheck.clean(data[n]).get("clues", []).size() == p.clues.size(), p.id + " survives cleaning")
 		var slack := 0
@@ -319,7 +428,7 @@ func brute(part: int, parts: int) -> void:
 					if from[e]:
 						b.set_cut(e, true)
 					else:
-						b.set_joined(e, true)
+						b.joined[e] = true
 			for f in Checker.problems(p, b.cuts, b.joined):
 				if not f.final:
 					continue

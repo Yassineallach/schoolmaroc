@@ -12,8 +12,9 @@ static func open(host: Control) -> Sheet:
 	_volume(grid, "Music", "music")
 	_volume(grid, "Sounds", "sounds")
 	_switch(grid, "Light pieces that fit", "Good pieces glow while you work.", "live_check")
+	_switch(grid, "Mark mistakes", "They show after a short pause.", "mark_mistakes")
 	_switch(grid, "Colour new pieces", "Each piece you cut gets its own glass.", "auto_colour")
-	_switch(grid, "Vibration", "A short tick when lead goes down.", "vibration")
+	_switch(grid, "Vibration", "A short tick as you draw.", "vibration")
 	_switch(grid, "Reduce motion", "Stops sliding, shimmer and drift.", "reduced_motion")
 	return s
 

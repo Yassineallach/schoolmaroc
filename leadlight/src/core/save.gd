@@ -8,7 +8,7 @@ signal settings_changed
 
 const DEFAULTS := {
 	"music": 0.6, "sounds": 0.8, "auto_colour": true, "live_check": true,
-	"reduced_motion": false, "vibration": true,
+	"reduced_motion": false, "vibration": true, "mark_mistakes": true, "tool": "both",
 }
 
 var path := "user://save.json"

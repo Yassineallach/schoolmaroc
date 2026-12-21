@@ -4,6 +4,7 @@ class_name Shapes
 
 static var _keys := {}
 static var _joined := {}
+static var _gate := Mutex.new()  # the solver runs on its own thread
 
 
 static func parse(text: String) -> Array[Vector2i]:
@@ -35,14 +36,18 @@ static func to_text(cells: Array[Vector2i]) -> String:
 ## Canonical text of the shape, equal for every turn and flip of it.
 static func key(cells: Array[Vector2i]) -> String:
 	var plain := to_text(cells)
-	if _keys.has(plain):
-		return _keys[plain]
-	var best := ""
+	_gate.lock()
+	var best: String = _keys.get(plain, "")
+	_gate.unlock()
+	if best != "":
+		return best
 	for t in 8:
 		var text := to_text(turned(cells, t))
 		if best == "" or text < best:
 			best = text
+	_gate.lock()
 	_keys[plain] = best
+	_gate.unlock()
 	return best
 
 
@@ -81,9 +86,15 @@ static func _normalise(cells: Array[Vector2i]) -> Array[Vector2i]:
 ## Kept between calls, because it is slow and the board asks after every stroke.
 static func joined_pairs(texts: Array) -> Dictionary:
 	var name := ",".join(texts)
-	if not _joined.has(name):
-		_joined[name] = _join_all(texts)
-	return _joined[name].duplicate()
+	_gate.lock()
+	var kept: Dictionary = _joined.get(name, {})
+	_gate.unlock()
+	if kept.is_empty():
+		kept = _join_all(texts)
+		_gate.lock()
+		_joined[name] = kept
+		_gate.unlock()
+	return kept.duplicate()
 
 
 static func _join_all(texts: Array) -> Dictionary:

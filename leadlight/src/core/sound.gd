@@ -50,7 +50,12 @@ func play(sound: String, pitch := 1.0) -> void:
 	v.play()
 
 
+## A light tick comes at most once every 40 ms, so a fast stroke does not rattle.
 func buzz(ms := 12) -> void:
+	var now := Time.get_ticks_msec()
+	if ms < 20 and now - _last.get("buzz", -100) < 40:
+		return
+	_last["buzz"] = now
 	if Save.settings.vibration:
 		Input.vibrate_handheld(ms)
 
