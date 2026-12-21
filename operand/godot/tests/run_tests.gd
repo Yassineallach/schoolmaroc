@@ -3560,7 +3560,7 @@ func test_sound() -> void:
 		if code.begins_with("music_"):
 			music_codes.append(code)
 	music_codes.sort()
-	eq(music_codes, ["music_boss", "music_menu", "music_round", "music_select", "music_shop"], "sound: five music tracks")
+	eq(music_codes, ["music_boss", "music_orbit", "music_pack", "music_round", "music_shop"], "sound: five music tracks")
 	is_true(music_codes.all(func(c): return snd.streams[c].get_length() > 79.0), "sound: music loops run 80 s")
 	for code in ["sfx_click", "sfx_tile", "sfx_chip1", "sfx_chip2", "sfx_mult1", "sfx_mult2", "sfx_etched", "sfx_prismatic", "sfx_fractal", "sfx_negative", "sfx_gong", "sfx_burst", "sfx_slice", "sfx_xmult", "sfx_coin1", "sfx_coin2", "sfx_score", "sfx_error", "ambient_tension"]:
 		is_true(snd.streams.has(code), "sound: %s loaded" % code)

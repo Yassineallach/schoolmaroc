@@ -632,30 +632,24 @@ func _say(l: Label, text: String) -> void:
 # ── Audio ───────────────────────────────────────────────────────────────────────
 
 ## Music track, ambient tension and the one-shot sound for a change of screen.
-## Tracks: menu (no run, or the run is over), round (blind select, Challenges, cash out),
-## boss (a Boss Challenge), shop. A lost run slows the music down.
+## Tracks as the reference picks them: an open Pack plays the pack track (an Orbit Pack its
+## own), the shop the shop track, a Boss Challenge the Boss track, and everything else (menu,
+## Challenge choice, Challenges, cash out) the round track. A lost run slows the music down.
 func _update_audio() -> void:
 	var run = Game.run
 	var phase: String = "menu" if run == null else run.phase
-	var track := "music_menu"
+	var track := "music_round"
 	var pitch := 1.0
-	var tension := 0.0
 	if run:
-		match phase:
-			"blind_select", "cash_out":
-				track = "music_select"
-			"round":
-				track = "music_boss" if run.blind == 2 else "music_round"
-				if run.blind == 2:
-					tension = 0.35
-				if run.plays_left == 1:
-					tension = 0.6
-			"shop":
-				track = "music_shop"
-			"lost":
-				pitch = 0.5
+		if not run.pack_open.is_empty():
+			track = "music_orbit" if run.pack_open.get("id", "") == "orbit_p" else "music_pack"
+		elif phase == "shop":
+			track = "music_shop"
+		elif phase in ["round", "lost"] and run.blind == 2:
+			track = "music_boss"   # lost to a Boss: its track keeps playing, slowed
+		if phase == "lost":
+			pitch = 0.5
 	Sound.set_music(track, pitch)
-	Sound.set_ambient("ambient_tension", tension, 1.0)
 	if phase == _audio_phase:
 		return
 	var was := _audio_phase

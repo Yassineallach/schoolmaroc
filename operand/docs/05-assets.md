@@ -73,7 +73,7 @@ variant groups (`sfx_coin1`–`4`, for example).
   crumple (2), scrunch (2), slide (3), fan (2), refuse (2), voice (11, the mascot's babble),
   etched, prismatic, fractal, gong, burst, slice, negative, timpani, whoosh, boss.
   Run `ls godot/sounds` for the exact list.
-- **Music:** five `.ogg` stereo tracks (`music_menu`, `music_select`, `music_round`,
+- **Music:** five `.ogg` stereo tracks (`music_round`, `music_pack`, `music_orbit`,
   `music_shop`, `music_boss`). They **must all have the same tempo and length and loop
   seamlessly**, because they play together and crossfade on the beat. Today they are
   96 BPM and 80 s.

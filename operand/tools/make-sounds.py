@@ -5,7 +5,7 @@ Usage: python3 tools/make-sounds.py   (from operand/; needs numpy and ffmpeg wit
 
 Writes godot/sounds/:
   sfx_*.wav     short effects, 16-bit mono 44.1 kHz
-  music_*.ogg   five music tracks (80 s, stereo) with the same tempo, chords and length, so the game can play
+  music_*.ogg   five music tracks (round, shop, boss, pack, orbit pack; 80 s, stereo) with the same tempo, chords and length, so the game can play
                 them all at once and crossfade between them without losing the beat
   ambient_*.ogg a looping background layer
 Output is deterministic (fixed random seed), so re-running gives the same files.
@@ -413,15 +413,19 @@ def kicks(beats, gain=1.0):
 
 
 def make_music():
-    # Menu: soft pad and a slow arpeggio
-    menu = (pad(cutoff=900, gain=0.5) + arp(1, (0, 2, 1, 3), 12, 0.45, 2000)
-            + bass([(0, 3.5)], gain=0.55, cutoff=300))
-    write_ogg("music_menu", menu, 0.5)
-    # Between rounds (choosing a Challenge, cashing out): the round's harmony without drums,
-    # slow arpeggio and long roots, so the beat arrives with the round itself
-    select = (pad(cutoff=1000, gain=0.45, width=0.5) + bass([(0, 2), (2, 2)], gain=0.7, cutoff=400)
-              + arp(0.5, (0, 2, 3, 2), 12, 0.3, 1800, skip=(1, 3)))
-    write_ogg("music_select", select, 0.5)
+    # The game plays its tracks as the reference does: the round track on the menu, the
+    # Challenge choice, Challenges and cash out; the shop and Boss tracks; and two tracks while
+    # a Pack is open (an Orbit Pack has its own).
+    # Pack: the round's harmony without drums, a plucked arpeggio and high bell sparkles
+    pack = (pad(cutoff=1600, gain=0.4, width=0.5) + bass([(0, 2), (2, 2)], gain=0.6, cutoff=400)
+            + arp(0.5, (0, 2, 1, 3, 2, 1), 12, 0.42, 3200)
+            + arp(1, (3, 2), 24, 0.18, 5200, skip=(1,), spread=0.6))
+    write_ogg("music_pack", pack, 0.5)
+    # Orbit Pack: airy and slow, pads an octave up, a shimmering high arpeggio, no bass line
+    orbit = (pad(12, cutoff=2600, gain=0.35, kind="tri", width=0.7) + pad(cutoff=800, gain=0.3)
+             + arp(0.25, (0, 1, 2, 3, 2, 1), 24, 0.16, 6000, spread=0.7)
+             + bass([(0, 4)], gain=0.35, cutoff=200))
+    write_ogg("music_orbit", orbit, 0.5)
     # Challenge: pad, walking roots, eighth-note arpeggio, light offbeat hats
     rnd = (pad(cutoff=1200, gain=0.4) + bass([(0, 1.5), (1.5, 0.5), (2, 2)], gain=0.9)
            + arp(0.5, (0, 1, 2, 3, 2, 1, 3, 2), 12, 0.5, 2800) + hats(1, 0.5, 0.18))
