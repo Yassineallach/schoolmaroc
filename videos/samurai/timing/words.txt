@@ -350,3 +350,31 @@ A@0.00 l’apogée@0.22 de@0.56 sa@0.62 puissance,@0.76 Oda@1.42 Nobounaga@1.54 
 Il@0.00 a@0.28 été@0.38 encerclé@0.50 dans@0.96 le@1.04 temple@1.16 du@1.38 Honnô@1.62 -dji@1.98 lors@2.18 d’un@2.36 coup@2.56 d’État.@2.70 Sans@3.50 issue@3.72 et@4.00 craignant@4.22 le@4.48 déshonneur@4.62 d’être@5.16 capturé@5.38 par@5.92 son@6.02 ancien@6.18 général,@6.40 Nobounaga@7.26 a@7.80 commis@8.20 le@8.48 seppoukou.@8.58
 == 176
 Avant@0.00 de@0.30 mourir,@0.48 il@1.06 a@1.12 ordonné@1.22 de@1.60 brûler@1.68 le@2.08 temple.@2.20 Sa@3.02 dépouille@3.20 n@3.62 'a@3.68 jamais@3.74 été@3.96 retrouvée.@4.18
+== 177
+Né@0.00 dans@0.34 le@0.46 village@0.52 de@0.72 Miyamoto@0.92 et@1.38 prénommé@1.54 Chinmèn@1.92 Takézô,@2.34 Moussachi@3.20 était@3.66 le@3.96 fils@4.12 d@4.36 'un@4.50 samouraï@4.56 de@5.08 rang@5.18 modeste,@5.34 maître@6.12 dans@6.52 l@6.82 'art@6.94 du@7.02 combat.@7.16
+== 178
+C’était@0.00 un@0.64 enfant@0.82 violent,@1.04 au@1.72 caractère@1.82 bien@2.38 trempé.@2.64 Beaucoup@3.56 de@4.00 gens@4.12 l’évitaient@4.26 dans@4.66 son@4.74 village.@4.88
+== 179
+Lorsqu@0.00 'il@0.40 n@0.48 'avait@0.58 que@0.66 treize@0.82 ans,@1.20 un@1.80 samouraï@1.88 nommé@2.42 Arima@2.68 Kihéï@3.06 est@3.60 venu@3.84 dans@4.12 son@4.22 village@4.36 chercher@4.62 un@4.94 adversaire@5.22 pour@5.74 un@5.92 duel.@6.04 Moussachi@6.80 a@7.32 accepté@7.50 le@7.94 défi.@8.02
+== 180
+Armé@0.00 d’un@0.62 simple@0.76 bâton@1.12 de@1.44 bois,@1.52 il@2.20 est@2.20 parvenu@2.32 à@2.72 vaincre@2.80 son@3.12 adversaire,@3.28 qui@4.16 maniait@4.24 un@4.56 vrai@4.62 sabre.@4.76
+== 181
+A@0.00 dix@0.30 -sept@0.50 ans,@0.70 Moussachi@1.22 aurait@1.70 pris@1.90 part@2.12 à@2.32 la@2.46 célèbre@2.54 bataille@2.90 de@3.34 Sékigahara,@3.46 mais@4.62 on@4.82 ne@4.92 sait@5.04 pas@5.16 avec@5.34 certitude@5.50 dans@6.12 quel@6.36 camp.@6.52
+== 182
+Quelques@0.40 années@0.76 plus@0.94 tard,@1.12 il@1.80 a@1.96 entamé@2.06 un@2.46 voyage@2.64 à@3.04 travers@3.20 le@3.44 Japon.@3.60 Il@4.44 cherchait@4.56 à@5.04 se@5.22 perfectionner@5.32 dans@6.02 les@6.12 arts@6.24 martiaux@6.42 en@7.22 défiant@7.34 des@7.68 écoles@7.78 de@8.06 Kenjutsu@8.16 et@8.76 même@9.12 des@9.24 samourailles@9.40 réputées@10.02 pour@10.46 leur@10.60 habilité.@10.74
+== 183
+Le@0.00 nom@0.26 de@0.40 Miyamoto@0.50 Moussachi@0.94 est@1.48 devenu@1.76 célèbre@2.06 dans@2.50 tout@2.64 le@2.80 Japon.@2.90 Il@3.64 a@3.86 reçu@3.98 de@4.22 nombreuses@4.36 invitations@4.88 à@5.36 servir@5.64 de@5.90 puissants@6.12 daïmyô.@6.50
+== 184
+Moussachi@0.00 a@0.64 refusé@0.80 la@1.20 plupart@1.28 d’entre@1.50 elles,@1.86 préférant@2.48 se@2.90 consacrer@3.00 à@3.50 son@3.56 cheminement@3.68 personnel.@4.04
+== 185
+En@0.00 mille@0.26 six@0.52 cent@0.62 douze,@0.78 il@1.24 a@1.32 livré@1.38 son@1.68 célèbre@1.78 duel@2.18 contre@2.50 Sasaki@2.86 Kodjirô@3.46 sur@4.04 les@4.24 sables@4.38 de@4.66 l’île@4.82 de@5.08 Gann@5.20 -ryou@5.46 -djima.@5.66
+== 186
+Moussachi,@0.00 armé@0.80 d’un@1.04 simple@1.18 aviron,@1.40 a@2.14 vaincu@2.28 Kodjirô,@2.62 qui@3.26 maniait@3.30 un@3.62 long@3.70 sabre,@3.84 en@4.56 lui@4.64 assénant@4.78 un@5.16 violent@5.26 coup@5.54 à@5.80 la@5.90 tête.@5.96
+== 187
+Moussachi@0.00 n’a@0.60 jamais@0.84 été@1.06 vaincu@1.28 et@1.74 a@1.92 remporté@2.00 plus@2.46 de@2.66 cinquante@2.82 duels.@3.22
+== 188
+Dans@0.00 les@0.28 dernières@0.40 années@0.74 de@0.90 sa@1.04 vie,@1.18 Moussachi@1.84 a@2.22 vécu@2.42 seul@2.68 dans@2.94 une@3.14 grotte,@3.30 où@4.02 il@4.24 s’est@4.34 consacré@4.50 à@4.98 la@5.06 méditation@5.14 et@5.72 a@6.22 écrit@6.30 le@6.48 célèbre@6.64 ouvrage@7.02 Gorinn@7.34 no@7.76 Chô,@7.94 le@8.60 Livre@8.74 des@9.04 cinq@9.16 anneaux.@9.36
+== 189
+Dans@0.00 ce@0.34 livre,@0.50 il@0.72 raconte@0.76 ses@1.10 expériences@1.24 de@1.78 duels.@1.90 Il@2.68 y@2.92 enseigne@3.02 les@3.32 techniques@3.44 de@3.84 son@3.94 style@4.08 Nitèn@4.40 Itchi@5.14 Ryou,@5.58 qui@6.40 impliquait@6.40 l’usage@6.86 de@7.28 deux@7.38 sabres.@7.56
+== 190
+Niyamoto@0.64 Moussachi@1.06 a@1.48 immortalisé@1.80 son@2.46 nom.@2.64 Il@3.36 est@3.48 considéré@3.56 comme@4.06 le@4.20 plus@4.36 grand@4.52 escrimeur@4.80 de@5.34 tous@5.44 les@5.56 temps@5.70 et@5.86 comme@6.36 un@6.54 authentique@6.62 représentant@7.16 de@7.78 l’esprit@7.88 des@8.28 samouraïs.@8.40
