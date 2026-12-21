@@ -68,7 +68,7 @@ BOARD = BD.Board(ENTRIES, before=act1.ENTRIES + act2.ENTRIES + act3.ENTRIES + ac
 G, chain = chainer(ENTRIES)
 
 chain('G258', [(lambda at: write('Asano', 92, 0.80, 0.10, at, frac='box'), t(209, 'Dans') + 2.5)])
-chain('G259', [(lambda at: write('Kira Yochinaka', 54, 0.80, 0.94, at, frac='box'), t(209, 'après') + 2.5)])
+chain('G259', [(lambda at: write('Kira', 58, 0.660, 0.175, at, frac='box'), t(209, 'après') + 2.5)])
 chain('G266', [(lambda at: write('1703', 92, 0.20, 0.14, at, frac='box'), t(213, 'Le', 2) + 3.3)])
 
 SHOTS = [(0.0, BOARD.scene)]

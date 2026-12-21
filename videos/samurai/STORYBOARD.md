@@ -396,7 +396,7 @@ re-recorded in full (samurai_edit_2) and gain-matched to the clips they replace 
 | G256 | 207 (2nd, from « voler ») | Revenge on the lords | — |
 | G257 | 208 | The forty-seven | — |
 | G258 | 209 (1st) | The order | *Asano* |
-| G259 | 209 (2nd, « après avoir agressé ») | The attack in the castle | *Kira Yochinaka* |
+| G259 | 209 (2nd, « après avoir agressé ») | The attack in the castle | *Kira* |
 | G261 | 210 (1st) | Leaving the castle | — |
 | G260 | 210 (2nd, from « devenant ») | The oath | — |
 | G262 | 211 | The plan | — |
