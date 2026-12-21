@@ -334,3 +334,19 @@ Après@0.00 avoir@0.36 combattu@0.62 à@1.06 chaque@1.14 pas,@1.24 il@2.00 est@2
 Yukimura,@0.00 grièvement@1.06 blessé@1.46 et@1.94 épuisé,@2.06 a@2.70 perdu@2.74 ses@2.96 forces@3.16 et@3.48 est@3.74 tombé@3.82 mort.@4.14 Ses@4.86 adversaires@5.04 eux@5.64 -mêmes@5.80 l’ont@6.12 reconnu@6.48 comme@6.90 le@7.08 plus@7.22 grand@7.38 guerrier@7.66 du@8.00 Japon.@8.12
 == 168
 Tokougawa@0.00 Iéyassou@0.58 est@1.18 mort@1.38 en@1.54 mille@1.68 six@2.04 cent@2.22 seize,@2.44 plus@3.28 probablement@3.38 de@3.96 maladie.@4.08
+== 169
+Né@0.00 en@0.40 mille@0.52 cinq@0.74 cent@0.86 trente@1.02 -quatre,@1.20 Oda@2.02 Nobounaga@2.22 est@2.78 l’un@3.20 des@3.44 noms@3.46 les@3.62 plus@3.74 connus@3.88 de@4.22 l’histoire@4.30 du@4.56 Japon.@4.70
+== 170
+Dans@0.00 son@0.52 enfance,@0.66 Nobounaga@1.44 passait@1.86 pour@2.22 un@2.36 enfant@2.48 distrait@2.70 et@3.20 on@3.70 le@3.78 traitait@3.90 même@4.24 d’idiot,@4.46 parce@5.28 qu’il@5.54 jouait@5.74 avec@6.14 d’autres@6.30 enfants@6.64 de@6.94 classes@7.10 sociales@7.32 inférieures.@7.90
+== 171
+C’était@0.00 un@0.34 homme@0.48 excentrique.@0.66 Il@1.62 appréciait@1.72 plusieurs@2.12 arts,@2.30 comme@2.92 la@3.14 peinture@3.26 et@3.78 une@3.94 pratique@4.04 théâtrale@4.28 mêlant@5.00 chant,@5.54 musique@6.04 et@6.42 poésie.@6.74
+== 172
+Il@0.00 était@0.58 un@0.74 fervent@0.92 partisan@1.32 des@1.78 armes@2.00 à@2.38 feu@2.38 au@2.52 Japon,@2.64 qu’il@2.90 achetait@3.62 à@3.90 des@3.98 vendeurs@4.08 européens,@4.44 comme@5.14 les@5.42 Portugais.@5.56
+== 173
+Chef@0.00 militaire@0.38 exceptionnel,@0.82 Nobunaga@1.66 est@2.16 parvenu@2.38 à@2.80 conquérir@2.88 une@3.38 grande@3.48 partie@3.70 du@3.98 territoire@4.20 japonais@4.64 pendant@5.16 le@5.76 Sengoku@5.94 Jidae,@6.32 en@7.00 battant@7.44 d@7.74 'autres@7.88 puissants@8.00 seigneurs@8.46 feodos.@8.82
+== 174
+A@0.00 l’apogée@0.22 de@0.56 sa@0.62 puissance,@0.76 Oda@1.42 Nobounaga@1.54 a@2.02 été@2.52 trahi@2.66 par@3.02 Akétchi@3.22 Mitsouhidé,@3.76 l’un@4.66 de@4.84 ses@4.94 principaux@5.08 généraux.@5.56
+== 175
+Il@0.00 a@0.28 été@0.38 encerclé@0.50 dans@0.96 le@1.04 temple@1.16 du@1.38 Honnô@1.62 -dji@1.98 lors@2.18 d’un@2.36 coup@2.56 d’État.@2.70 Sans@3.50 issue@3.72 et@4.00 craignant@4.22 le@4.48 déshonneur@4.62 d’être@5.16 capturé@5.38 par@5.92 son@6.02 ancien@6.18 général,@6.40 Nobounaga@7.26 a@7.80 commis@8.20 le@8.48 seppoukou.@8.58
+== 176
+Avant@0.00 de@0.30 mourir,@0.48 il@1.06 a@1.12 ordonné@1.22 de@1.60 brûler@1.68 le@2.08 temple.@2.20 Sa@3.02 dépouille@3.20 n@3.62 'a@3.68 jamais@3.74 été@3.96 retrouvée.@4.18
