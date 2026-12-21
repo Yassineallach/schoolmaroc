@@ -42,7 +42,7 @@ SEGS = [
     ('G137', "les secrets", t(116, 'Ces'), 150, 0, 1.03),
     ('G138', "Yoshimune", t(117, 'Pour'), 150, 0, 1.03),
     ('G139', "une organisation secrète", t(118, 'L'), 150, 0, 1.03),
-    ('G140', "espionner", t(118, 'Son'), 150, 0, 1.03),
+    ('G140', "espionner", t(118, 'Son', 2), 150, 0, 1.03),
 ]
 
 ENTRIES = []

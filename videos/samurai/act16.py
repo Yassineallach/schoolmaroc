@@ -51,7 +51,7 @@ SEGS = [
     ('G203', "Osaka", t(165, 'Au'), 150, 0, 1.03),
     ('G204', "presque jusqu'à Ieyasu", t(166, 'Après'), 150, 0, 1.03),
     ('G205', "la chute", t(167, 'Yukimura,'), 150, 0, 1.03),
-    ('G206', "le plus grand guerrier", t(167, 'Ses'), 150, 0, 1.03),
+    ('G206', "le plus grand guerrier", t(167, 'Ses', 2), 150, 0, 1.03),
     ('G207', "Ieyasu, 1616", t(168, 'Tokougawa'), 0, 0, 1.05),
 ]
 

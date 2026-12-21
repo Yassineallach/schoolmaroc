@@ -44,7 +44,7 @@ SEGS = [
     ('G245', "les hommes-vagues", t(199, 'On'), 150, 0, 1.03),
     ('G246', "deux sabres", t(200, 'Les'), 150, 0, 1.03),
     ('G247', "méprisé", t(201, 'En'), 150, 0, 1.03),
-    ('G248', "la boue", t(201, 'La'), 150, 0, 1.03),
+    ('G248', "la boue", t(201, 'La', 2), 150, 0, 1.03),
     ('G249', "pas de travail", t(202, 'Pour'), 150, 0, 1.03),
     ('G250', "le prêteur sur gages", t(202, 'Beaucoup,'), 150, 0, 1.03),
     ('G251', "sous le pont", t(203, 'Être'), 0, 0, 1.05),

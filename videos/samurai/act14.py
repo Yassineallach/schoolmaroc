@@ -45,7 +45,7 @@ SEGS = [
     ('G171', "beauté et danger", t(141, 'Outre'), 150, 0, 1.03),
     ('G172', "au plus dangereux", t(142, 'Elle'), 150, 0, 1.03),
     ('G173', "au côté de son mari", t(143, 'Sa'), 150, 0, 1.03),
-    ('G174', "nonne", t(143, 'D'), 0, 0, 1.05),
+    ('G174', "nonne", t(143, 'D', 2), 0, 0, 1.05),
 ]
 
 ENTRIES = []

@@ -393,12 +393,12 @@ re-recorded in full (samurai_edit_2) and gain-matched to the clips they replace 
 | G253 | 205 | Noticed by a lord | — |
 | G254 | 206 | Tax collector | — |
 | G255 | 207 (1st) | The ambush | — |
-| G256 | 207 (2nd, « C'était aussi ») | Revenge on the lords | — |
+| G256 | 207 (2nd, from « voler ») | Revenge on the lords | — |
 | G257 | 208 | The forty-seven | — |
 | G258 | 209 (1st) | The order | *Asano* |
-| G259 | 209 (2nd, « après avoir agressé ») | The attack in the castle | *Kira Yochinaka*, *1701* |
+| G259 | 209 (2nd, « après avoir agressé ») | The attack in the castle | *Kira Yochinaka* |
 | G261 | 210 (1st) | Leaving the castle | — |
-| G260 | 210 (2nd, « Quarante ») | The oath | — |
+| G260 | 210 (2nd, from « devenant ») | The oath | — |
 | G262 | 211 | The plan | — |
 | G263 | 212 (1st) | Over the wall | — |
 | G264 | 212 (2nd, « Les gardes ») | No chance | — |
