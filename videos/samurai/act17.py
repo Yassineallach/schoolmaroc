@@ -60,10 +60,10 @@ KEYS = fit(KEYS, scales=SCALE)
 BOARD = BD.Board(ENTRIES, before=act1.ENTRIES + act2.ENTRIES + act3.ENTRIES + act4.ENTRIES + act5.ENTRIES + act6.ENTRIES + act7.ENTRIES + act8.ENTRIES + act9.ENTRIES + act10.ENTRIES + act11.ENTRIES + act12.ENTRIES + act13.ENTRIES + act14.ENTRIES + act15.ENTRIES + act16.ENTRIES, end=END, cam=BD.Camera(KEYS))
 G, chain = chainer(ENTRIES)
 
-chain('G208', [(lambda at: write('Oda Nobounaga', 80, 0.26, 0.14, at, frac='box'), t(169, 'Né') + 3.0)])
+chain('G208', [(lambda at: write('Oda Nobounaga', 80, 0.26, 0.14, at, frac='box'), t(169, 'Né') + 2.7)])
 chain('G209', [(lambda at: write('1534', 84, 0.76, 0.14, at, frac='box'), t(170, 'Dans') + 3.3)])
 chain('G215', [(lambda at: write('Akétchi Mitsouhidé', 72, 0.64, 0.14, at, frac='box'), t(174, 'A') + 3.0)])
-chain('G217', [(lambda at: write('Honnô-dji', 80, 0.30, 0.07, at, frac='box'), t(175, 'Sans') + 3.3)])
+chain('G218', [(lambda at: write('Honnô-dji', 80, 0.34, 0.08, at, frac='box'), t(176, 'Avant') + 3.3)])
 
 SHOTS = [(0.0, BOARD.scene)]
 

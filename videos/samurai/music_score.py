@@ -2,6 +2,7 @@
 
     python music_score.py card2 out/card2_music.wav      # the cue for chapter card II alone
     python music_score.py card3 out/card3_music.wav      # the cue for chapter card III alone
+    python music_score.py card4 out/card4_music.wav      # the cue for chapter card IV alone
 
 Colours drawn from Japanese instruments without copying any melody: a breathy end-blown bamboo flute
 (shakuhachi-like, notes bent up into place), a plucked thirteen-string zither (koto-like), a deep
@@ -206,6 +207,35 @@ def card3():
     return a
 
 
+# ------------------------------------------------------------------ chapter card IV: « Les rônine »
+CARD4_LEN = 11.0      # from the end of act 18's narration (t=0) through the card, ringing into act 19
+
+
+def card4():
+    """t = 0 is the end of act 18's narration (act18.cue.total); the lone walker in the rain soaks in at
+    1.6 s, the title is written from about 3.0 s, the camera leaves for act 19 at 7.6 s.
+    After the bright warlords, the masterless men: back to the in scale on E (E F A B C), a thin drone
+    with no fifth, rain-like wind on both sides, one soft drum stroke and a flute that wanders down."""
+    tr = Track(CARD4_LEN + 2)
+    tr.add(wind(CARD4_LEN), 0, -0.35, 0.12)                                     # rain on the road
+    tr.add(wind(CARD4_LEN), 0, 0.35, 0.12)
+    tr.add(drone([40, 52], CARD4_LEN - 0.5, a=1.5, r=3.0), 0, 0, 0.26)          # E and E: alone
+    tr.add(odaiko(0.55), 1.55, 0)                                               # the painting lands, softly
+    # the flute wanders: B, C (a sigh), A, then down to F and a long E that falls away
+    for note, dur, at, fall in [(71, 1.2, 2.2, 0.0), (72, 0.5, 3.5, 0.0), (69, 1.2, 4.1, 0.0),
+                                (65, 0.6, 5.4, 0.0), (64, 1.8, 6.1, 0.6)]:
+        tr.add(flute(note, dur, 0.23, bend=0.8, fall=fall), at, 0.15)
+    # the zither: single plucks, far apart, like footsteps
+    for j, (note, at) in enumerate([(52, 2.9), (57, 4.4), (53, 5.9)]):
+        tr.add(koto(note, 0.11, 1.8, bend=0.4 if note == 53 else 0.0), at, -0.25)
+    tr.add(koto(52, 0.13, 2.6), 7.45, -0.15)
+    tr.add(odaiko(0.3), 7.45, 0)                                                # on to act 19
+    a = tr.finish()
+    fade = int(2.5 * SR)
+    a[-fade:] *= np.linspace(1, 0, fade)[:, None]
+    return a
+
+
 def write(path, a):
     import wave
     with wave.open(path, 'wb') as w:
@@ -220,5 +250,9 @@ if __name__ == '__main__':
         print(sys.argv[2], f'{len(a) / SR:.1f} s')
     if sys.argv[1] == 'card3':
         a = card3()
+        write(sys.argv[2], a)
+        print(sys.argv[2], f'{len(a) / SR:.1f} s')
+    if sys.argv[1] == 'card4':
+        a = card4()
         write(sys.argv[2], a)
         print(sys.argv[2], f'{len(a) / SR:.1f} s')
