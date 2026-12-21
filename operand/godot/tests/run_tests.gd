@@ -3651,7 +3651,7 @@ func test_sound() -> void:
 	eq(snd.variants.get("sfx_coin", []).size(), 4, "sound: four single coins grouped")
 	eq(snd.variants.get("sfx_coins", []), ["sfx_coins1", "sfx_coins2"], "sound: handfuls are their own group, apart from single coins")
 	eq(snd.variants.get("sfx_crumple", []).size(), 2, "sound: two long crumples grouped")
-	eq(snd.variants.get("sfx_shatter", []).size(), 3, "sound: three glass shatters grouped")
+	eq(snd.variants.get("sfx_shatter", []).size(), 6, "sound: six glass shatters grouped, as the reference has")
 	eq(snd.variants.get("sfx_tool", []).size(), 2, "sound: two Tool chimes grouped")
 	eq(snd.variants.get("sfx_dissolve", []).size(), 3, "sound: three dissolves grouped")
 	eq(snd.variants.get("sfx_mult", []).size(), 2, "sound: two Mult hits grouped")
