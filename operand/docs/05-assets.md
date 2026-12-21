@@ -83,7 +83,7 @@ variant groups (`sfx_coin1`–`4`, for example).
 
 ## 6. Font
 
-Pixelify Sans (SIL Open Font License, `godot/fonts/OFL.txt`). It's fine to keep. A replacement
+The digits 0–9 are OPERAND's own (`godot/fonts/operand-digits.ttf`, built by `tools/make-digits.py`), because Pixelify's 2, 5, 6, 8 and 9 look alike; its joined "fi" is switched off because it reads as an A. Everything else is Pixelify Sans (SIL Open Font License, `godot/fonts/OFL.txt`). It's fine to keep. A replacement
 needs a licence that allows embedding in a commercial game, and digits that stay readable at
 small sizes.
 

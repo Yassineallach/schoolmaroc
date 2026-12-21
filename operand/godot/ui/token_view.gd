@@ -374,17 +374,46 @@ func _fit_text(c: Vector2, text: String, size: int, color: Color, width: float) 
 	_text(c, text, sz, color, width)
 
 
+const NAME_MIN := 14            # a name smaller than this goes on two lines instead
+var _split_for := ""            # the title and width the split below was worked out for
+var _split: PackedStringArray = []
+
+
+## The name's lines: one, or two when it would have to shrink below NAME_MIN on one.
+func _name_lines(r: Rect2) -> PackedStringArray:
+	var key := "%s|%d" % [title, int(r.size.x)]
+	if key == _split_for:
+		return _split
+	_split_for = key
+	_split = PackedStringArray([title])
+	var f := K.font()
+	if title.contains(" ") and f.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_MIN).x > r.size.x - 10:
+		var best := INF
+		var words := title.split(" ")
+		for i in range(1, words.size()):
+			var a := " ".join(words.slice(0, i))
+			var b := " ".join(words.slice(i))
+			var w := maxf(f.get_string_size(a, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_MIN).x, f.get_string_size(b, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_MIN).x)
+			if w < best:
+				best = w
+				_split = PackedStringArray([a, b])
+	return _split
+
+
 func _name_band(r: Rect2, y: float) -> void:
 	if not show_title or title == "":
 		return
 	var band := Rect2(Vector2(r.position.x + 2, y), Vector2(r.size.x - 4, _band_h(r)))
 	draw_style_box(K.sb(Color(0, 0, 0, 0.55), 6, 0), band)
-	_fit_text(band.get_center(), title, int(_band_h(r) * 0.66), Color.WHITE, band.size.x - 6)
+	var lines := _name_lines(r)
+	var lh := band.size.y / lines.size()
+	for i in lines.size():
+		_fit_text(Vector2(band.get_center().x, band.position.y + lh * (i + 0.5)), lines[i], int(lh * (0.66 if lines.size() == 1 else 0.85)), Color.WHITE, band.size.x - 6)
 
 
 ## Name band height: a fifth of the token, between 20 and 30.
 func _band_h(r: Rect2) -> float:
-	return clamp(r.size.y * 0.2, 20.0, 30.0)
+	return clamp(r.size.y * 0.2, 20.0, 30.0) if _name_lines(r).size() == 1 else 38.0
 
 
 func _draw_cell(r: Rect2) -> void:

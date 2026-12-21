@@ -17,6 +17,8 @@ func _ready() -> void:
 	# The intro is shot on its own below; keep it from opening by itself.
 	Game.settings["intro_done"] = true
 	ui = load("res://ui/main.tscn").instantiate()
+	if args.size() > 1:
+		ui.test_edges = Vector2(float(args[1]), 0)     # pretend camera cutout on the left
 	add_child(ui)
 	await get_tree().create_timer(0.8).timeout
 	await _shot("1_menu")

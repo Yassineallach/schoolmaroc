@@ -10,6 +10,18 @@ func wait(t: float) -> void:
 	await get_tree().create_timer(t).timeout
 
 
+func _has(text: String) -> bool:
+	return ui.overlay != null and ui.overlay.find_children("*", "Button", true, false).any(func(b): return b.text == text)
+
+
+func _press(text: String) -> void:
+	for b in ui.overlay.find_children("*", "Button", true, false):
+		if b.text == text:
+			b.pressed.emit()
+			return
+	check(false, "a button called " + text)
+
+
 func check(ok: bool, what: String) -> void:
 	print("ok   " if ok else "FAIL ", what)
 	bad += 0 if ok else 1
@@ -22,6 +34,11 @@ func _ready() -> void:
 	ui = load("res://ui/main.tscn").instantiate()
 	add_child(ui)
 	await wait(0.3)
+	# "fi" must stay two letters, and digits must come from OPERAND's own font.
+	var f: Font = ui.K.font()
+	var fi := f.get_string_size("fi", HORIZONTAL_ALIGNMENT_LEFT, -1, 100).x
+	check(absf(fi - f.get_string_size("f", HORIZONTAL_ALIGNMENT_LEFT, -1, 100).x - f.get_string_size("i", HORIZONTAL_ALIGNMENT_LEFT, -1, 100).x) < 3.0, "fi is two letters")
+	check(f.get_font_name() == "Operand Digits" and f.has_char("5".unicode_at(0)), "digits use the clear font")
 	# A win counts once, even when Endless mode is lost later.
 	var p0: Dictionary = Game.profile.duplicate(true)
 	Game.new_run("draft", "CHECK1")
@@ -93,5 +110,37 @@ func _ready() -> void:
 	for i in 10:
 		ui.refresh()
 	print("redraw in a Challenge: %.1f ms" % ((Time.get_ticks_usec() - t) / 10000.0))
+	# Starting over asks first; "Keep playing" changes nothing.
+	Game.run.phase = "blind_select"
+	ui.refresh()
+	run = Game.run
+	ui._open_options()
+	_press("Start new run")
+	check(Game.run == run and _has("End it"), "Start new run asks first")
+	_press("Keep playing")
+	check(Game.run == run and _has("Settings"), "Keep playing goes back to Options")
+	_press("Start new run")
+	_press("End it")
+	check(Game.run == null, "End it ends the run")
+	Game.new_run("draft", "KEEPME")
+	Game.run = null
+	ui.refresh()
+	ui._setup_tab = 0
+	ui._open_run_setup()
+	_press("PLAY")
+	check(Game.run == null and _has("Keep it"), "PLAY asks before replacing a saved run")
+	_press("Keep it")
+	_press("PLAY")
+	_press("End it")
+	await wait(1.0)
+	check(Game.run != null and Game.run.seed_text != "KEEPME", "then a new run starts")
+	# A cutout moves the whole interface over, and both columns stay on screen.
+	ui.test_edges = Vector2(70, 40)
+	ui._fit_notch()
+	ui.refresh()
+	await wait(0.2)
+	var side: Control = ui.root.get_child(0)
+	check(side.global_position.x >= 80.0, "the sidebar clears a cutout")
+	check(ui.right_rail.get_global_rect().end.x <= ui.get_viewport_rect().size.x - 49.0, "the right column clears a cutout")
 	print("%d failures" % bad)
 	get_tree().quit(1 if bad else 0)

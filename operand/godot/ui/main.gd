@@ -145,11 +145,19 @@ func _ready() -> void:
 	bg.material = bg_mat
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
-	var margin := MarginContainer.new()
+	margin = MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	for side in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 10)
 	add_child(margin)
+	_fit_notch()
+	var watch := Timer.new()         # turning the phone round moves the notch to the other side
+	watch.wait_time = 0.5
+	watch.autostart = true
+	watch.timeout.connect(func():
+		if _fit_notch() and not busy and overlay == null:
+			refresh())
+	add_child(watch)
 	root = HBoxContainer.new()
 	root.add_theme_constant_override("separation", 10)
 	margin.add_child(root)
@@ -159,8 +167,8 @@ func _ready() -> void:
 	add_child(fx)
 	toast_label = K.label("", 32)
 	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	toast_label.position = Vector2(SIDE_W + 30, 320)
-	toast_label.size = Vector2(1600 - SIDE_W - 60, 50)
+	toast_label.position = Vector2(edge_l + SIDE_W + 30, 320)
+	toast_label.size = Vector2(1600 - edge_l - SIDE_W - 60, 50)
 	toast_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	toast_label.add_theme_constant_override("outline_size", 10)
 	toast_label.modulate.a = 0.0
@@ -205,6 +213,35 @@ func _notification(what: int) -> void:
 			_close_overlay()
 		elif Game.run != null:
 			_open_options()
+
+
+## Keeps the interface out from under a camera cutout: extra space on the left and right, in
+## interface units, from the screen's safe area. Returns true when it changed.
+var margin: MarginContainer
+var edge_l := 0.0
+var edge_r := 0.0
+var test_edges := Vector2(-1, -1)    # tests: pretend the screen has these cutouts
+
+
+func _fit_notch() -> bool:
+	var e := Vector2.ZERO
+	if test_edges.x >= 0.0:
+		e = test_edges
+	elif OS.has_feature("mobile"):
+		var win := Vector2(DisplayServer.window_get_size())
+		var safe := Rect2(DisplayServer.get_display_safe_area())
+		if win.x > 0.0 and safe.size.x > 0.0:
+			var k := get_viewport_rect().size.x / win.x
+			# Never more than an eighth of the width, whatever the phone reports.
+			var most := get_viewport_rect().size.x / 8.0
+			e = Vector2(clampf(safe.position.x * k, 0.0, most), clampf((win.x - safe.end.x) * k, 0.0, most))
+	if absf(e.x - edge_l) < 1.0 and absf(e.y - edge_r) < 1.0:
+		return false
+	edge_l = e.x
+	edge_r = e.y
+	margin.add_theme_constant_override("margin_left", 10 + int(edge_l))
+	margin.add_theme_constant_override("margin_right", 10 + int(edge_r))
+	return true
 
 
 # ── Settings ────────────────────────────────────────────────────────────────────
@@ -502,7 +539,7 @@ func _targeting_banner() -> void:
 	for n in cons_nodes:
 		if is_instance_valid(n) and n.is_inside_tree():
 			right = minf(right, n.get_global_rect().position.x - 30.0)
-	var room: float = right - (SIDE_W + 20) - 24 - 2 * 140 - 24 - 24
+	var room: float = right - (edge_l + SIDE_W + 20) - 24 - 2 * 140 - 24 - 24
 	var lab := _fitting(K.label("%s: %s  (%d chosen)" % [name, hint, targeting["picked"].size()], 24), maxf(room, 240.0))
 	lab.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(lab)
@@ -528,7 +565,7 @@ func _targeting_banner() -> void:
 	box.set_meta("tip", true)
 	fx.add_child(box)
 	box.reset_size()
-	box.position = Vector2(SIDE_W + 20 + maxf(0.0, (right - SIDE_W - 20 - box.size.x) / 2.0), 12)
+	box.position = Vector2(edge_l + SIDE_W + 20 + maxf(0.0, (right - edge_l - SIDE_W - 20 - box.size.x) / 2.0), 12)
 
 
 ## A line above the best ever scored: saved at once, and announced (not on the very first line
@@ -571,8 +608,8 @@ func _act(result: Dictionary) -> void:
 
 func toast(text: String) -> void:
 	var vs := get_viewport_rect().size
-	toast_label.size = Vector2(vs.x - SIDE_W - 60, 50)
-	toast_label.position = Vector2(SIDE_W + 30, vs.y * 0.45)
+	toast_label.size = Vector2(vs.x - edge_l - edge_r - SIDE_W - 60, 50)
+	toast_label.position = Vector2(edge_l + SIDE_W + 30, vs.y * 0.45)
 	toast_label.text = text
 	toast_label.pivot_offset = toast_label.size / 2.0
 	toast_label.modulate.a = 1.0
@@ -820,7 +857,7 @@ func _main_menu(entering: bool) -> void:
 	root.add_child(stack)
 	# A floating equation of grid tiles: 6 × 7 = 42
 	var parts := [["6", "cell"], ["×", "op"], ["7", "cell"], ["=", "op"], ["4", "cell"], ["2", "cell"]]
-	var vs := get_viewport_rect().size - Vector2(20, 20)
+	var vs := get_viewport_rect().size - Vector2(20 + edge_l + edge_r, 20)
 	var x0 := vs.x / 2.0 - 3.0 * 92
 	for k in parts.size():
 		var t := Token.new()
@@ -1051,13 +1088,13 @@ func _open_run_setup() -> void:
 			v.add_child(_seed_row())
 		var play := K.button("PLAY", K.BLUE, 34, Vector2(0, 72))
 		play.disabled = lock_text != ""
-		play.pressed.connect(func():
+		play.pressed.connect(func(): _replace_saved(func():
 			_close_overlay(false)
 			_wipe(func():
 				Game.new_run(b["id"], Game.normalize_seed(_seed_text) if _seeded_on else "", _rigor_choice)
 				_reset_round_ui()
 				_last_phase = ""
-				refresh()))
+				refresh())))
 		v.add_child(play)
 	else:
 		var saved = Game.store.read(Game.RUN_PATH)
@@ -1496,14 +1533,15 @@ func _relic_rail() -> Control:
 	var lemma_h := 0.0 if run.lemmas.is_empty() else 30.0 * ceili(mini(run.lemmas.size(), 9) / 3.0) + 30.0
 	var avail: float = get_viewport_rect().size.y - 20.0 - 30.0 - 24.0 - lemma_h
 	var cols := 1
-	var RAIL := Vector2(TOKEN.x, 150)    # a Relic card with its name band, in the column
+	# Only the card, as in the reference: names were too small to read here; a tap shows them.
+	var RAIL := Vector2(TOKEN.x, 124)
 	var th: float = minf(RAIL.y, (avail - 8.0 * (n - 1)) / n)
-	if th < 100.0 and n > 1:
+	if th < 92.0 and n > 1:
 		cols = 2
 		var rows := ceili(n / 2.0)
 		th = minf(RAIL.y, (avail - 8.0 * (rows - 1)) / rows)
 	th = maxf(th, 40.0)
-	var tsize := Vector2(minf(RAIL.x if cols == 1 else 80.0, (th - 30.0) * 0.75 + 8.0), th)   # two columns stay narrow enough for 1600 px
+	var tsize := Vector2(minf(RAIL.x if cols == 1 else 80.0, th * 0.75 + 2.0), th)   # two columns stay narrow enough for 1600 px
 	var grid := GridContainer.new()
 	grid.columns = cols
 	grid.add_theme_constant_override("h_separation", 6)
@@ -1514,8 +1552,10 @@ func _relic_rail() -> Control:
 	for i in run.modifiers.size():
 		var m = run.modifiers[i]
 		var c := _relic_token(m.id, m.data, tsize)
+		c.show_title = false
 		if face_down:
 			c.title = "?"                  # The Permutation: shuffled and face down
+			c.art = ""                     # and no picture to give it away
 			c.glyph = "?"
 			c.accent = K.GREY
 		if i == off_relic or m.state.get("disabled", false):
@@ -1851,15 +1891,15 @@ func _show_card_tip() -> void:
 		r = (card.get_parent().get_parent() as Control).get_global_rect()   # include the price tag above it
 	var below := r.position.y < 260
 	var vw := get_viewport_rect().size.x
-	tip.position = Vector2(clamp(r.get_center().x - tip.size.x / 2.0, SIDE_W + 20, vw - 20 - tip.size.x),
+	tip.position = Vector2(clamp(r.get_center().x - tip.size.x / 2.0, edge_l + SIDE_W + 20, vw - 20 - tip.size.x),
 		r.end.y + 10 if below else r.position.y - tip.size.y - 28)
 	if parts[0] in ["shop", "thm", "pack"]:
 		# As in the reference, a shop item's tip opens to its left, level with it.
 		var vh := get_viewport_rect().size.y
 		var x := r.position.x - 12.0 - tip.size.x
-		if x < SIDE_W + 20.0:
+		if x < edge_l + SIDE_W + 20.0:
 			x = r.end.x + 12.0   # no room on the left: to its right instead
-		tip.position = Vector2(clampf(x, SIDE_W + 20.0, vw - 10.0 - tip.size.x), clampf(r.get_center().y - tip.size.y / 2.0, 10.0, vh - 10.0 - tip.size.y))
+		tip.position = Vector2(clampf(x, edge_l + SIDE_W + 20.0, vw - 10.0 - tip.size.x), clampf(r.get_center().y - tip.size.y / 2.0, 10.0, vh - 10.0 - tip.size.y))
 	var rail: bool = parts[0] in ["mod", "cons", "lemma"]
 	var bw := 0.0
 	if rail and not buttons.is_empty():
@@ -1871,7 +1911,7 @@ func _show_card_tip() -> void:
 		# The Relics and Upgrades columns are at the right: the tip opens to their left, toward
 		# the grid, with Sell / Use between the tip and the column.
 		var vh2 := get_viewport_rect().size.y
-		tip.position = Vector2(maxf(SIDE_W + 20.0, rx - 12.0 - bw - tip.size.x),
+		tip.position = Vector2(maxf(edge_l + SIDE_W + 20.0, rx - 12.0 - bw - tip.size.x),
 			clampf(r.get_center().y - tip.size.y / 2.0, 10.0, vh2 - 10.0 - tip.size.y))
 	tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var bx := r.end.x + 6
@@ -1961,7 +2001,7 @@ func _badge_key(part: String) -> String:
 ## Width left for the main area between the sidebar and the Relics and right columns.
 func _main_width() -> float:
 	var sep: int = root.get_theme_constant("separation")
-	var w: float = get_viewport_rect().size.x - 20.0 - SIDE_W - sep
+	var w: float = get_viewport_rect().size.x - 20.0 - edge_l - edge_r - SIDE_W - sep
 	for rail in [relic_rail, right_rail]:
 		if rail:
 			w -= rail.get_combined_minimum_size().x + sep
@@ -2018,8 +2058,8 @@ func _blind_select(main: VBoxContainer, entering: bool) -> void:
 			# Under the Boss, as in the reference: beating it raises the Ante.
 			var up := K.vbox(0)
 			up.add_child(K.center(_dyn("Up the Ante", 22, K.ORANGE, "upante:%d" % run.ante, 1.2)))
-			up.add_child(K.center(K.label("Raise all Challenges", 15, K.WHITE)))
-			up.add_child(K.center(K.label("Refresh Challenges", 15, K.WHITE)))
+			up.add_child(K.center(K.label("Raise all Challenges", 17, K.WHITE)))
+			up.add_child(K.center(K.label("Refresh Challenges", 17, K.WHITE)))
 			inner.add_child(K.box(up, Color(0, 0, 0, 0.12), 6, 8))
 		v.add_child(K.box(inner, col.darkened(0.55), 8, 10))
 		if not current:
@@ -2089,8 +2129,8 @@ func _skip_offer(b: int, current: bool, _card_w := 300.0) -> Control:
 	tok.tapped.connect(func(_c): _toggle_card("offer:%d" % b))
 	offer_nodes[b] = tok
 	row.add_child(tok)
-	var sk := K.button("Skip", K.PANEL_INNER, 20, Vector2(100, 48))
-	sk.add_theme_color_override("font_color", K.GREY)
+	# Blue while it works: in grey, as the reference has it, it looked switched off.
+	var sk := K.button("Skip", K.BLUE if current else K.PANEL_INNER, 20, Vector2(100, 48))
 	sk.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	sk.one_press = true
 	sk.disabled = not current
@@ -2162,7 +2202,7 @@ func _round(main: VBoxContainer) -> void:
 	var sep: int = root.get_theme_constant("separation")
 	if playing and right_rail:
 		right_rail.add_child(_keypad())
-	var used_w := 20.0 + SIDE_W + sep
+	var used_w := 20.0 + edge_l + edge_r + SIDE_W + sep
 	for rail in [relic_rail, right_rail]:
 		if rail:
 			used_w += rail.get_combined_minimum_size().x + sep
@@ -2775,7 +2815,7 @@ func _playback(r: Dictionary, line_cells: Array, held_cells: Array) -> void:
 			await get_tree().create_timer(_step(0.81)).timeout
 			continue
 		var n := _node_for(e, line_cells, held_cells)
-		var at := Vector2(SIDE_W + 420, 330)
+		var at := Vector2(edge_l + SIDE_W + 420, 330)
 		if n and is_instance_valid(n):
 			var rect := n.get_global_rect()
 			at = Vector2(rect.get_center().x, rect.position.y - 16)
@@ -3390,7 +3430,7 @@ func _open_pack_screen() -> void:
 	var tb := K.box(title, K.PANEL_DARK, 8, 14)
 	tb.custom_minimum_size = Vector2(420, 0)
 	bottom.add_child(tb)
-	var skip := K.button("Skip", K.GREY.darkened(0.35), 26, Vector2(130, 84))
+	var skip := K.button("Skip", K.BLUE, 26, Vector2(130, 84))
 	skip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	skip.pressed.connect(func():
 		_pack_pick = -1
@@ -3513,7 +3553,7 @@ func _cell_pack_row(row: HBoxContainer, po: Dictionary) -> void:
 			col.add_child(K.spacer(0, 120))
 			row.add_child(col)
 			continue
-		col.add_child(K.rich(_special_lines(sp), 15, true, 200))
+		col.add_child(K.rich(_special_lines(sp), 17, true, 200))
 		var take := K.button("Select", K.GREEN, 22, Vector2(140, 52))
 		take.one_press = true
 		take.set_meta("sfx", "")
@@ -3616,12 +3656,12 @@ func _end_quip(victory: bool) -> void:
 	overlay.add_child(x)
 	var vs := get_viewport_rect().size
 	var side := (vs.x - 1040.0) / 2.0          # free width left of the panel
-	x.add_speech_bubble(text, "top", minf(side - 32.0, 300.0))
+	x.add_speech_bubble(text, "top", minf(side - edge_l - 32.0, 300.0))
 	await get_tree().process_frame
 	if not is_instance_valid(x):
 		return
 	var w := maxf(x.size.x, x.bubble.size.x)
-	x.position = Vector2(16.0 + (w - x.size.x) / 2.0, vs.y - x.size.y - 24.0)
+	x.position = Vector2(edge_l + 16.0 + (w - x.size.x) / 2.0, vs.y - x.size.y - 24.0)
 	x.say_stuff(10)
 
 
@@ -3650,7 +3690,7 @@ func _open_intro() -> void:
 	x.set_meta("mascot", true)
 	overlay.add_child(x)
 	var vs := get_viewport_rect().size
-	x.position = Vector2(SIDE_W + 70.0, vs.y / 2.0 - x.size.y / 2.0 - 40.0)
+	x.position = Vector2(edge_l + SIDE_W + 70.0, vs.y / 2.0 - x.size.y / 2.0 - 40.0)
 	dim.gui_input.connect(func(e):
 		if e is InputEventMouseButton and e.pressed and is_instance_valid(x):
 			x.finish_talking())
@@ -3741,12 +3781,12 @@ func _open_options() -> void:
 		v.add_child(sr)
 	if Game.run:
 		var nr := K.button("Start new run", K.RED, 26, Vector2(0, 60))
-		nr.pressed.connect(func():
+		nr.pressed.connect(func(): _confirm_give_up(func():
 			Game.finish_run()
 			Game.run = null
 			_close_overlay(false)
 			refresh()
-			_open_run_setup())
+			_open_run_setup(), _open_options))
 		v.add_child(nr)
 		var mm := K.button("Main menu", K.RED, 26, Vector2(0, 60))
 		mm.pressed.connect(func():
@@ -3770,6 +3810,34 @@ func _open_options() -> void:
 	_overlay_back(v)
 
 
+## A new run takes the saved run's place, so that is asked first.
+func _replace_saved(start: Callable) -> void:
+	var saved = Game.store.read(Game.RUN_PATH) if Game.has_saved_run() else null
+	if saved is Dictionary:
+		_confirm_give_up(start, _open_run_setup, saved)
+	else:
+		start.call()
+
+
+## Asks before a run is lost: `yes` ends it, `no` goes back to where the player was.
+func _confirm_give_up(yes: Callable, no: Callable, saved := {}) -> void:
+	var ante: int = int(saved.get("ante", 1)) if not saved.is_empty() else Game.run.ante
+	var v := _overlay_box("End this run?", 620)
+	var streak := int(Game.profile.get("win_streak", 0))
+	var text := "Your run at Ante %d will be over for good." % ante
+	if saved.is_empty() and streak > 0 and not Game.run.won:
+		text += " Your win streak of %d ends too." % streak
+	v.add_child(K.para(text, 22, K.WHITE))
+	var h := K.hbox(12)
+	var n := K.button("Keep playing" if saved.is_empty() else "Keep it", K.BLUE, 26, Vector2(0, 64))
+	n.pressed.connect(no)
+	h.add_child(K.grow(n))
+	var y := K.button("End it", K.RED, 26, Vector2(0, 64))
+	y.pressed.connect(yes)
+	h.add_child(K.grow(y))
+	v.add_child(h)
+
+
 ## Who and what made OPERAND, and the licences the game must show.
 func _open_credits() -> void:
 	var v := _overlay_box("", 900)
@@ -3777,7 +3845,7 @@ func _open_credits() -> void:
 	for row in [["Game", "Original design, rules, content and code made for OPERAND."],
 			["Art", "Item, mascot and Boss pictures made for OPERAND; drawn effects and shaders in code."],
 			["Sound and music", "Every sound effect and the five music tracks are generated for OPERAND (tools/make-sounds.py)."],
-			["Font", "Pixelify Sans, (c) 2021 The Pixelify Sans Project Authors, SIL Open Font License 1.1."],
+			["Font", "Digits made for OPERAND. Letters: Pixelify Sans, (c) 2021 The Pixelify Sans Project Authors, SIL Open Font License 1.1."],
 			["Engine", "Made with the Godot Engine (godotengine.org), MIT licence; its notice is below."]]:
 		var r := K.hbox(14)
 		var l := K.label(row[0], 22, K.GOLD)
@@ -4076,7 +4144,7 @@ func _open_run_info() -> void:
 		var te: Dictionary = Game.run_entry("challenges", run.trial_id)
 		v.add_child(K.box(K.para("Trial: %s. %s" % [te.get("name", ""), te.get("effect", "")], 17, K.WHITE), K.PURPLE.darkened(0.45), 6, 10))
 	if _info_tab == 0:
-		v.add_child(K.para("One grid serves the whole Ante: a Challenge ends as soon as you reach its score, and the lines you leave (and the digits you locked in) carry over to the next Challenge. Run out of lines or Plays first and you lose. A ✕ on a clue means the locked digits leave no way to hit it: Rewrite it. As in Kakuro, a digit can appear only once in each line (keys for digits already in the line are greyed out). Detected automatically: you write only digits; the game tries every operator combination that hits the target and keeps the best-scoring one. The highest-ranked matching Pattern scores (bottom of the list is highest); others still count as \"contains\" for Relics. One Form always applies.", 16, K.GREY))
+		v.add_child(K.para("Write digits only: the game finds the operators that hit the target and keeps the best-scoring way. No digit repeats in a line.\nThe grid lasts the whole Ante, so save lines for later. A ✕ on a clue means no digits fit any more: Rewrite it.\nA line scores its highest Pattern (the lowest in this list that fits) and one Form.", 19, K.WHITE))
 		var h := K.hbox(16)
 		for kind in ["patterns", "forms"]:
 			var col := K.vbox(3)
@@ -4089,13 +4157,13 @@ func _open_run_info() -> void:
 					continue
 				var b: Dictionary = run.scoring.levelled(e, lv)
 				var r := K.hbox(6)
-				r.add_child(K.box(K.label("lvl.%d" % lv, 15, K.INK), K.CARD_FACE if lv == 1 else K.GOLD, 1, 6))
-				r.add_child(K.grow(K.label(e["name"], 17)))
-				r.add_child(K.box(K.label(str(b["chips"]), 15), K.BLUE, 1, 5))
+				r.add_child(K.box(K.label("lvl.%d" % lv, 17, K.INK), K.CARD_FACE if lv == 1 else K.GOLD, 1, 6))
+				r.add_child(K.grow(K.label(e["name"], 20)))
+				r.add_child(K.box(K.label(str(b["chips"]), 18), K.BLUE, 1, 5))
 				r.add_child(K.label("×", 15, K.RED))
-				r.add_child(K.box(K.label(str(b["mult"]), 15), K.RED, 1, 5))
+				r.add_child(K.box(K.label(str(b["mult"]), 18), K.RED, 1, 5))
 				if kind == "patterns":
-					var played := K.label("#%d" % int(run.stats.get("played_" + e["id"], 0)), 15, K.GOLD)
+					var played := K.label("#%d" % int(run.stats.get("played_" + e["id"], 0)), 17, K.GOLD)
 					played.custom_minimum_size = Vector2(32, 0)
 					r.add_child(played)
 				col.add_child(K.box(r, K.PANEL_DARK, 2, 6))
@@ -4150,7 +4218,7 @@ func _run_info_theorems(v: VBoxContainer) -> void:
 		tok.custom_minimum_size = Vector2(110, 130)
 		tok.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		col.add_child(K.center(tok))
-		col.add_child(K.rich(K.effect_bbcode(e.get("effect", "")), 15, true, 190))
+		col.add_child(K.rich(K.effect_bbcode(e.get("effect", "")), 17, true, 190))
 		g.add_child(col)
 	v.add_child(K.center(g))
 
@@ -4209,20 +4277,20 @@ func _open_trials() -> void:
 		txt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var name_l := K.label(t["name"] + ("  ✓" if Game.trial_won(id) else ""), 22, K.GREEN if Game.trial_won(id) else K.WHITE)
 		txt.add_child(name_l)
-		txt.add_child(K.para(t["effect"], 16, K.GREY, HORIZONTAL_ALIGNMENT_LEFT))
+		txt.add_child(K.para(t["effect"], 18, K.GREY, HORIZONTAL_ALIGNMENT_LEFT))
 		if not Trials.is_ready(id):
 			txt.add_child(K.para("Not ready yet: needs %s." % Trials.NEEDS.get(id, "more of the game"), 15, K.ORANGE, HORIZONTAL_ALIGNMENT_LEFT))
 		row.add_child(txt)
 		if Trials.is_ready(id):
 			var go := K.button("Play", K.BLUE, 22, Vector2(120, 56))
 			go.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			go.pressed.connect(func():
+			go.pressed.connect(func(): _replace_saved(func():
 				_close_overlay(false)
 				_wipe(func():
 					if Game.new_trial(id):
 						_reset_round_ui()
 						refresh()
-						toast("Trial: " + t["name"])))
+						toast("Trial: " + t["name"]))))
 			row.add_child(go)
 		list.add_child(K.box(row, K.PANEL_INNER if Trials.is_ready(id) else K.PANEL_DARK, 8, 10))
 	_overlay_back(v)

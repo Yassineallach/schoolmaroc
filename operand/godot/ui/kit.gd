@@ -34,7 +34,16 @@ static func font() -> Font:
 	if _font == null:
 		var f: FontFile = load("res://fonts/pixelify-sans-700.woff")
 		f.fallbacks = [ThemeDB.fallback_font]
-		_font = f
+		# No joined letters: Pixelify's single "fi" shape reads as an A ("finds" → "Ands").
+		var off := {}
+		for tag in ["liga", "clig", "dlig"]:
+			off[TextServerManager.get_primary_interface().name_to_tag(tag)] = 0
+		f.opentype_feature_overrides = off
+		# OPERAND's own digits first (tools/make-digits.py): Pixelify's 2, 5, 6, 8 and 9 look
+		# too much alike for a number puzzle. Every other character falls through to it.
+		var digits: FontFile = load("res://fonts/operand-digits.ttf")
+		digits.fallbacks = [f]
+		_font = digits
 	return _font
 
 
