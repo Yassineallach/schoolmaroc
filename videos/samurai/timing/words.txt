@@ -417,13 +417,13 @@ L@0.00 'histoire@0.26 des@0.50 47@0.64 Ronin@1.12 est@1.64 l@1.94 'une@2.06 des@
 == 209
 Dans@0.00 ce@0.30 récit,@0.48 le@1.24 daïmyô@1.34 Asano@1.76 a@2.10 reçu@2.30 l’ordre@2.54 de@2.82 commettre@2.96 le@3.32 seppoukou@3.48 après@4.04 avoir@4.30 agressé@4.52 le@5.00 seigneur@5.10 Kira@5.54 Yochinaka@5.86 lors@6.50 d’une@6.98 cérémonie@7.18 au@7.76 palais@7.86 du@8.10 chogoun.@8.18
 == 210
-Les@0.00 quarante@0.32 -sept@0.60 samouraïs@0.76 au@1.32 service@1.42 d’Asano@1.74 se@2.18 sont@2.82 vu@3.00 interdire@3.12 de@3.68 suivre@3.82 leur@4.04 seigneur@4.26 dans@4.70 la@4.78 mort,@4.90 comme@5.62 le@5.78 voulait@5.90 la@6.20 coutume@6.32 de@6.82 l’époque,@6.96 et@7.88 ont@7.96 été@8.08 relevés@8.24 de@8.70 leurs@8.76 fonctions,@8.88 devenant@9.68 ainsi@10.02 rônine.@10.36
+Les@0.00 quelque@0.44 trois@0.66 cents@1.08 samouraïs@1.20 au@1.84 service@1.92 d@2.16 'Asano@2.36 ont@2.68 été@3.20 relevés@3.38 de@3.84 leurs@3.90 fonctions,@4.02 devenant@4.72 ainsi@5.02 rônine.@5.22 Quarante@6.50 -sept@6.90 d@7.08 'entre@7.18 eux@7.28 ont@7.42 juré@7.52 de@7.82 le@7.88 venger.@7.98
 == 211
 Refusant@0.00 d@0.58 'accepter@0.68 une@1.08 aussi@1.22 énorme@1.42 injustice,@1.86 ils@2.82 ont@2.88 passé@3.00 près@3.18 de@3.40 deux@3.52 ans@3.76 dans@3.90 la@4.00 clandestinité@4.10 et@4.88 ont@5.42 élaboré@5.56 un@6.08 plan@6.24 pour@6.52 se@6.82 venger@7.00 du@7.28 Seigneur@7.40 Kira.@7.78
 == 212
 Lorsqu’ils@0.00 ont@0.62 enfin@0.82 lancé@1.10 l’attaque,@1.54 les@2.38 rônine@2.48 ont@2.84 envahi@2.98 le@3.28 manoir@3.36 du@3.70 seigneur@3.86 Kira.@4.24 Les@5.04 gardes@5.20 n’avaient@5.56 aucune@5.86 chance@6.14 face@6.56 à@6.86 ce@7.00 groupe@7.12 assoiffé@7.42 de@8.08 vengeance.@8.16
 == 213
-Après@0.00 avoir@0.40 tué@0.62 le@0.90 seigneur@0.98 Kira,@1.32 les@2.12 rônine@2.18 ont@2.54 pu@2.66 suivre@2.82 leur@3.10 maître@3.34 dans@3.66 la@3.78 mort.@3.90 tous@4.52 ont@4.82 commis@5.04 le@5.30 seppoukou,@5.40 retrouvant@6.10 ainsi@6.56 leur@6.82 honneur.@7.02
+Après@0.00 avoir@0.36 tué@0.58 le@0.84 seigneur@0.94 Kira,@1.28 les@2.00 ronine@2.08 se@2.38 sont@2.54 rendus.@2.72 Le@3.46 chogounat@3.54 les@4.00 a@4.10 condamnés@4.26 au@4.64 seppoukou,@4.72 quarante@5.44 -six@6.08 d@6.42 'entre@6.60 eux@6.72 ont@6.86 suivi@6.96 leur@7.26 maître@7.38 dans@7.68 la@7.82 mort,@7.92 retrouvant@8.66 ainsi@9.10 leur@9.36 honneur.@9.54
 == 214
 L’histoire@0.00 des@0.50 quarante@0.64 -sept@1.00 rônine@1.20 est@1.70 célèbre@1.86 dans@2.38 tout@2.62 le@2.88 Japon.@2.98 On@3.80 y@3.96 voit@4.08 un@4.18 exemple@4.32 montrant@4.62 que@5.08 l’honneur@5.58 est@5.94 au@6.02 -dessus@6.14 des@6.40 titres@6.54 et@6.90 des@6.98 injustices.@7.12
 == 215

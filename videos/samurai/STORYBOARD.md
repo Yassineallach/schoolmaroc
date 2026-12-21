@@ -397,18 +397,18 @@ re-recorded in full (samurai_edit_2) and gain-matched to the clips they replace 
 | G257 | 208 | The forty-seven | — |
 | G258 | 209 (1st) | The order | *Asano* |
 | G259 | 209 (2nd, « après avoir agressé ») | The attack in the castle | *Kira Yochinaka*, *1701* |
-| G260 | 210 (1st) | Forbidden to follow | — |
-| G261 | 210 (2nd, « et ont été relevés ») | Leaving the castle | — |
+| G261 | 210 (1st) | Leaving the castle | — |
+| G260 | 210 (2nd, « Quarante ») | The oath | — |
 | G262 | 211 | The plan | — |
 | G263 | 212 (1st) | Over the wall | — |
 | G264 | 212 (2nd, « Les gardes ») | No chance | — |
 | G265 | 213 (1st) | At their lord's grave | — |
-| G266 | 213 (2nd, « tous ont commis ») | Honour regained | *1703* |
+| G266 | 213 (2nd, « Le chogounat ») | Honour regained | *1703* |
 | G267 | 214 (1st) | Famous in all Japan | — |
 | G268 | 214 (2nd, « On y voit ») | The example | — |
 
 ## Claims in clips 191–214 that are doubtful or wrong (kept off screen, no words on them)
 - Clip 195: « many » dismissed samurai killing themselves out of shame is a generalisation; some did, most did not. G240 shows no act.
 - Clip 201: « most ordinary people disliked the samurai » is a generalisation.
-- Clip 210: following one's lord in death (junshi) had been banned by the shogunate since 1663, so it was no longer « la coutume de l'époque ». Asano had about three hundred retainers; the forty-seven were those who took part in the revenge, not all of « the samurai in Asano's service ».
-- Clip 213: the rōnin did not simply « get to follow » their master: they gave themselves up and the shogunate ordered them to commit seppuku (March 1703); forty-six did, as the forty-seventh, Terasaka Kichiemon, had been sent away and was spared. « tous » is not exact.
+- Clip 210: FIXED by re-recording (21 Dec 2026): about three hundred retainers dismissed, forty-seven swore revenge.
+- Clip 213: FIXED by re-recording (21 Dec 2026): they gave themselves up, the shogunate condemned them, forty-six died.

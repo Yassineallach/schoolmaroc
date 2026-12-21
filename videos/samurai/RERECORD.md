@@ -26,3 +26,5 @@
 267 | La demande d'armes à feu était si forte que le Japon s'est mis à en fabriquer en très grand nombre, dans des ateliers comme ceux de Kounitomo et de Sakaï.
 294 | Pourtant, en mille cinq cent soixante et un, lors de la quatrième bataille de Kawanakadjima, Kènchine a surpris les forces de Takéda et a failli l'abattre au combat.
 297 | Kènchine a porté quelques coups de sabre à Takéda. Celui-ci est parvenu à se défendre in extremis à l'aide de son éventail de guerre en fer, le tèssèn.
+
+**Status (21 Dec 2026):** everything above has been re-recorded and installed; clips 210 and 213 too. Nothing is outstanding.
