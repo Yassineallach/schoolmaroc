@@ -5,10 +5,10 @@ extends Bench
 
 signal play_wanted(d: Dictionary)
 
-const CLUES := [["area", "Number"], ["palisade", "Palisade"], ["poly", "Shape"], ["watch", "Corner"],
-	["gemini", "Gemini"], ["delta", "Delta"], ["ineq", "Bigger"], ["diff", "Gap"],
+const CLUES := [["area", "Number"], ["palisade", "Palisade"], ["poly", "Shape"], ["compass", "Compass"],
+	["watch", "Corner"], ["gemini", "Gemini"], ["delta", "Delta"], ["ineq", "Bigger"], ["diff", "Gap"],
 	["symbol0", "Circle"], ["symbol1", "Square"], ["symbol2", "Triangle"], ["symbol3", "Diamond"]]
-const FLAGS := ["boxy", "rose", "solitude", "match", "mismatch", "sizesep", "bricky"]
+const FLAGS := ["boxy", "nonboxy", "rose", "solitude", "match", "mismatch", "sizesep", "bricky", "loopy"]
 const SHAPES := ["X", "XX", "XXX", "XX/X.", "XXXX", "XXX/X..", "XXX/.X.", "XX/XX", "XX./.XX",
 	"XXXXX", "XXXX/X...", "XXX/XX.", "XXX/X.X", "XXX/X../X..", "XXX/.X./.X.", ".X./XXX/.X."]
 const VERDICT := {
@@ -231,6 +231,9 @@ func _follow_lead() -> void:
 		if now.is_empty():
 			lost += 1
 		else:
+			for d in c.get("reach", []).size():  # a shared pane can leave sides blank
+				if int(c.reach[d]) < 0:
+					now.reach[d] = -1
 			kept.append(now)
 	data.clues = kept
 	_load_pane()
@@ -277,6 +280,8 @@ func _read_clue(type: String, at: Vector3i, kind := 0) -> Dictionary:
 			if piece.size() > 8:
 				return {}
 			out["shape"] = Shapes.key(piece)
+		"compass":
+			out["reach"] = Shapes.reach(piece, _pane.cells[i])
 		"palisade":
 			out["n"] = _pane.palisade_at(i, owner)
 		"symbol":
@@ -360,8 +365,8 @@ func _open_rules() -> void:
 
 func _fill_rules(s: Sheet) -> void:
 	Kit.clear(s.body)
-	for t: String in ["precision", "range", "bank", "mingle"] + FLAGS:
-		var start: Dictionary = {"precision": {"n": 4}, "range": {"lo": 2, "hi": 5}, "bank": {"shapes": []}, "mingle": {"shapes": []}}.get(t, {})
+	for t: String in ["precision", "range", "minimum", "maximum", "bank", "mingle"] + FLAGS:
+		var start: Dictionary = {"precision": {"n": 4}, "range": {"lo": 2, "hi": 5}, "minimum": {"n": 3}, "maximum": {"n": 5}, "bank": {"shapes": []}, "mingle": {"shapes": []}}.get(t, {})
 		var now := _rule(t)
 		var words := RuleBook.describe(t, now if now else start)
 		s.body.add_child(Toggle.make(RuleBook.NAMES[t], words, not now.is_empty(), func(on: bool) -> void:
@@ -405,7 +410,7 @@ func _shape_picker(rule: Dictionary) -> Control:
 
 
 func _first_problem() -> String:
-	if board.fits_count().y < 2:
+	if board.tally().all < 2:
 		return "Draw lead first, so the pane has at least two pieces."
 	var problems := Checker.problems(_pane, _state.cuts)
 	if problems.is_empty():
@@ -490,7 +495,7 @@ class ClueButton:
 
 	func _init() -> void:
 		toggle_mode = true
-		custom_minimum_size = Vector2(88, 112)
+		custom_minimum_size = Vector2(88, 96)
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		for state in ["normal", "hover", "pressed", "hover_pressed"]:
 			add_theme_stylebox_override(state, StyleBoxEmpty.new())
@@ -499,16 +504,16 @@ class ClueButton:
 	func _draw() -> void:
 		if button_pressed:
 			draw_style_box(Kit.box(Kit.AMBER), Rect2(Vector2.ZERO, size))
-		var clue := {"t": type, "n": 3, "shape": "XX/X.", "d": 0}
+		var clue := {"t": type, "n": 3, "shape": "XX/X.", "d": 0, "reach": [2, 0, 1, 3]}
 		if type.begins_with("symbol"):
 			clue = {"t": "symbol", "n": int(type.right(1))}
 		elif type in ["palisade", "diff"]:
 			clue.n = 2
 		elif type == "ineq":
 			clue.n = 1
-		Tokens.draw(self, clue, Vector2(size.x / 2, 42), 84 if type in ["area", "poly", "palisade"] or type.begins_with("symbol") else 116)
+		Tokens.draw(self, clue, Vector2(size.x / 2, 36), 76 if type in ["area", "poly", "palisade", "compass"] or type.begins_with("symbol") else 104)
 		var w := Kit.bold.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 23).x
-		draw_string(Kit.bold, Vector2((size.x - w) / 2, size.y - 12), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 23, Kit.INK if button_pressed else Kit.IVORY)
+		draw_string(Kit.bold, Vector2((size.x - w) / 2, size.y - 8), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 23, Kit.INK if button_pressed else Kit.IVORY)
 
 
 class ShapeButton:

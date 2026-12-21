@@ -19,6 +19,8 @@ static func draw(ci: CanvasItem, clue: Dictionary, at: Vector2, cell: float) -> 
 			shape(ci, Shapes.parse(clue.shape), at, cell * 0.5, Kit.INK)
 		"palisade":
 			_palisade(ci, n, at, cell)
+		"compass":
+			_compass(ci, clue.reach, at, cell)
 		"watch":
 			var r := cell * 0.24
 			var p := PackedVector2Array([at + Vector2(0, -r), at + Vector2(r, 0), at + Vector2(0, r), at + Vector2(-r, 0)])
@@ -83,6 +85,17 @@ static func symbol(ci: CanvasItem, kind: int, at: Vector2, r: float) -> void:
 		3:
 			var d := r * 1.2
 			ci.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -d), at + Vector2(d, 0), at + Vector2(0, d), at + Vector2(-d, 0)]), c)
+
+
+## Four counts around a small cross. A blank side shows only its arm.
+static func _compass(ci: CanvasItem, reach: Array, at: Vector2, cell: float) -> void:
+	_plate(ci, at, cell * 0.35)
+	for d in 4:
+		var way: Vector2 = [Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT, Vector2.UP][d]
+		var shown := int(reach[d]) >= 0
+		ci.draw_line(at, at + way * cell * (0.09 if shown else 0.24), Color(Kit.INK, 1.0 if shown else 0.4), maxf(1.5, cell * 0.035))
+		if shown:
+			_number(ci, str(int(reach[d])), at + way * cell * 0.22, cell * 0.29)
 
 
 ## Closed sides are thick, open sides a thin line.

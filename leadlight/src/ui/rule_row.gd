@@ -16,7 +16,8 @@ static func make(t: String, pane: Pane) -> RuleRow:
 	r._shapes = r.rule.get("shapes", [])
 	r._clue = {"palisade": {"t": "palisade", "n": 2}, "poly": {"t": "poly", "shape": "XX/X."},
 			"area": {"t": "area", "n": 4}, "watch": {"t": "watch", "n": 3}, "gemini": {"t": "gemini"},
-			"delta": {"t": "delta"}, "ineq": {"t": "ineq", "n": 1, "d": 0}, "diff": {"t": "diff", "n": 2}}.get(t, {})
+			"delta": {"t": "delta"}, "ineq": {"t": "ineq", "n": 1, "d": 0}, "diff": {"t": "diff", "n": 2},
+			"compass": {"t": "compass", "reach": [2, 0, 1, 3]}}.get(t, {})
 	r.accessibility_name = "%s. %s" % [RuleBook.NAMES[t], RuleBook.describe(t, r.rule)]
 	r.tooltip_text = "Show an example"
 	r.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -52,7 +53,7 @@ func _draw() -> void:
 	var at := Vector2(33, _text.size.y / 2)
 	if _clue:
 		var big: bool = type in ["area", "poly", "palisade"]
-		Tokens.draw(self, _clue, at, 66 if big else 96)
+		Tokens.draw(self, _clue, at, 72 if type == "compass" else (66 if big else 96))
 	else:
 		_draw_mark(at)
 	for i in _shapes.size():
@@ -73,6 +74,20 @@ func _draw_mark(at: Vector2) -> void:
 			var w := Kit.bold.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x
 			draw_rect(Rect2(at - Vector2(23, 19), Vector2(46, 38)), c, false, 3)
 			draw_string(Kit.bold, at + Vector2(-w / 2, s * 0.32), text, HORIZONTAL_ALIGNMENT_LEFT, -1, s, c)
+		"minimum", "maximum":
+			# The number stands on its limit: a floor under it or a ceiling above it.
+			var text := str(int(rule.n))
+			var up := 1 if type == "minimum" else -1
+			var w := Kit.bold.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
+			draw_line(at + Vector2(-22, up * 19), at + Vector2(22, up * 19), c, 5)
+			draw_string(Kit.bold, at + Vector2(-w / 2, 11 - up * 4), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, c)
+		"nonboxy":
+			draw_colored_polygon(PackedVector2Array([at + Vector2(-20, -18), at + Vector2(2, -18), at + Vector2(2, -1),
+					at + Vector2(20, -1), at + Vector2(20, 18), at + Vector2(-20, 18)]), c)
+		"loopy":
+			draw_polyline(PackedVector2Array([at + Vector2(-20, -18), at + Vector2(20, -18), at + Vector2(20, 18),
+					at + Vector2(-20, 18), at + Vector2(-20, -20)]), c, 4)
+			draw_rect(Rect2(at - Vector2(9, 8), Vector2(18, 16)), c, false, 4)
 		"boxy":
 			draw_rect(Rect2(at - Vector2(21, 13), Vector2(42, 26)), c)
 		"bank":

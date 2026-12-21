@@ -1,7 +1,7 @@
 class_name PaneCheck
 ## Rebuilds an untrusted pane dictionary from known fields only.
 
-const FLAGS: Array[String] = ["boxy", "rose", "solitude", "match", "mismatch", "sizesep", "bricky"]
+const FLAGS: Array[String] = ["boxy", "nonboxy", "rose", "solitude", "match", "mismatch", "sizesep", "bricky", "loopy"]
 
 
 static func clean(data: Variant) -> Dictionary:
@@ -66,7 +66,7 @@ static func _rule(r: Variant) -> Dictionary:
 	var t: String = r.t
 	if FLAGS.has(t):
 		return {"t": t}
-	if t == "precision":
+	if t in ["precision", "minimum", "maximum"]:
 		var n := _int(r, "n", 1, Pane.MAX_CELLS)
 		return {} if n < 0 else {"t": t, "n": n}
 	if t == "range":
@@ -108,6 +108,12 @@ static func _clue(c: Variant, pane: Pane) -> Dictionary:
 	if t == "poly":
 		out["shape"] = _shape(c.get("shape"))
 		return out if out.shape != "" else {}
+	if t == "compass":
+		var reach: Array[int] = []
+		for n in _list(c.get("reach")).slice(0, 4):
+			reach.append(maxi(-1, _int({"n": n}, "n", 0, Pane.MAX_CELLS)))
+		out["reach"] = reach
+		return out if reach.size() == 4 and reach.max() >= 0 else {}
 	var top: int = {"area": Pane.MAX_CELLS, "palisade": 5, "symbol": 3}[t]
 	out["n"] = _int(c, "n", 1 if t == "area" else 0, top)
 	return out if out.n >= 0 else {}

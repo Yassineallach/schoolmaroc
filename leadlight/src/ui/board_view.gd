@@ -31,8 +31,9 @@ var _lit: PackedFloat32Array
 var _flash: PackedFloat32Array
 var _target: PackedColorArray
 var _target_lit: PackedFloat32Array
-var _broken := {}
+var _broken := {}  # cell -> how strongly it is hatched
 var _broken_edges := {}
+var _broken_clue := -1
 var _edge_grow: PackedFloat32Array
 var _seen_cuts: PackedByteArray
 var _shake := 0.0
@@ -80,6 +81,7 @@ func show_pane(p: Pane, s: BoardState = null) -> void:
 	_edge_grow.fill(1.0)
 	_broken.clear()
 	_broken_edges.clear()
+	_broken_clue = -1
 	_cursor = -1
 	_sweep = -1.0
 	_layout()
@@ -107,7 +109,7 @@ func refresh(instantly := false) -> void:
 	var owner := pane.regions(state.cuts)
 	var dull := {}
 	if live:
-		for problem in Checker.problems(pane, state.cuts):
+		for problem in Checker.problems(pane, state.cuts, state.joined):
 			for i: int in problem.cells:
 				dull[owner[i]] = true
 	_target.resize(n)
@@ -131,20 +133,25 @@ func refresh(instantly := false) -> void:
 	_paper.queue_redraw()
 
 
-func fits_count() -> Vector2i:
+## How many pieces obey their rules, how many there are, and whether one never can.
+func tally() -> Dictionary:
 	var owner := pane.regions(state.cuts)
 	var total: int = Array(owner).max() + 1
 	var bad := {}
-	for problem in Checker.problems(pane, state.cuts):
+	var stuck := false
+	for problem in Checker.problems(pane, state.cuts, state.joined):
+		stuck = stuck or problem.final
 		for i: int in problem.cells:
 			bad[owner[i]] = true
-	return Vector2i(total - bad.size(), total)
+	return {"fit": total - bad.size(), "all": total, "stuck": stuck}
 
 
+## A mistake is hatched strongly, an unfinished piece faintly.
 func mark_problem(problem: Dictionary) -> void:
 	clear_marks()
+	_broken_clue = problem.get("clue", -1)
 	for i: int in problem.get("cells", []):
-		_broken[i] = true
+		_broken[i] = 1.0 if problem.final else 0.35
 	for e: int in problem.get("edges", []):
 		_broken_edges[e] = true
 	_upload()
@@ -156,6 +163,7 @@ func clear_marks() -> void:
 		return
 	_broken.clear()
 	_broken_edges.clear()
+	_broken_clue = -1
 	_upload()
 	_paper.queue_redraw()
 
@@ -202,7 +210,7 @@ func _upload() -> void:
 	for i in pane.cells.size():
 		var at := pane.cells[i]
 		glass.set_pixelv(at, Color(_shown[i], 1.0))
-		status.set_pixelv(at, Color(_lit[i], _flash[i], 1.0 if _broken.has(i) else 0.0))
+		status.set_pixelv(at, Color(_lit[i], _flash[i], _broken.get(i, 0.0)))
 		var s := Color(1, 1, 1, 1)
 		for d in 4:
 			var e: int = pane.cell_edges[i][d]
@@ -241,7 +249,18 @@ func _draw_leads() -> void:
 	var joints := {}
 	for e in pane.edges.size():
 		var ends := _edge_ends(e)
-		if state.cuts[e] == 0 or _edge_grow[e] < 1.0:
+		if state.joined.has(e):
+			# Only the ends of a joined line stay, so cells can still be counted. The link
+			# across it goes once the pane is done.
+			var stub := (ends[1] - ends[0]) * 0.13
+			if tool != "":
+				var mid := (ends[0] + ends[1]) / 2
+				var half := (ends[1] - ends[0]).orthogonal() * 0.15
+				_paper.draw_line(mid - half, mid + half, Kit.LEAD, _cell * 0.075, true)
+				_paper.draw_line(mid - half * 0.94, mid + half * 0.94, Kit.IVORY, _cell * 0.04, true)
+			for k in [[ends[0], stub], [ends[1], -stub]]:
+				_paper.draw_line(k[0], k[0] + k[1], Color(Kit.IVORY, 0.42), maxf(1.5, _cell * 0.018))
+		elif state.cuts[e] == 0 or _edge_grow[e] < 1.0:
 			_paper.draw_dashed_line(ends[0], ends[1], Color(Kit.IVORY, 0.42), maxf(1.5, _cell * 0.018), _cell * 0.1)
 	for pass_no in 2:
 		for e in pane.edges.size():
@@ -283,6 +302,8 @@ func _draw_leads() -> void:
 		for e: int in pane.cell_edges[i]:
 			crowded = crowded or pane.edge_clue.has(e)
 		Tokens.draw(_paper, pane.cell_clue[i], _corner(pane.cells[i]) + Vector2(_cell, _cell) / 2, _cell * (0.72 if crowded else 1.0))
+	if _broken_clue >= 0:
+		_paper.draw_arc(_corner(pane.cells[_broken_clue]) + Vector2(_cell, _cell) / 2, _cell * 0.43, 0, TAU, 48, Color.WHITE, w * 0.5, true)
 	for e: int in pane.edge_clue:
 		var ends := _edge_ends(e)
 		Tokens.draw(_paper, pane.edge_clue[e], (ends[0] + ends[1]) / 2, _cell)
@@ -300,14 +321,6 @@ func _draw_notes() -> void:
 		at += Vector2(_cell * 0.2, _cell * 0.3) if pane.cell_clue.has(i) else Vector2(_cell * 0.5, _cell * 0.62)
 		_paper.draw_string_outline(Kit.bold, at - Vector2(tw / 2, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, s, maxi(4, s / 5), Kit.LEAD)
 		_paper.draw_string(Kit.bold, at - Vector2(tw / 2, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, s, Kit.IVORY)
-	for e: int in state.edge_notes:
-		var ends := _edge_ends(e)
-		var mid := (ends[0] + ends[1]) / 2
-		var r := _cell * 0.09
-		for k in [Vector2(1, 1), Vector2(1, -1)]:
-			_paper.draw_line(mid - k * r, mid + k * r, Kit.LEAD, _cell * 0.09, true)
-		for k in [Vector2(1, 1), Vector2(1, -1)]:
-			_paper.draw_line(mid - k * r, mid + k * r, Kit.IVORY, _cell * 0.045, true)
 
 
 func _draw_pointer(w: float) -> void:
@@ -416,7 +429,7 @@ func _drag(at: Vector2) -> void:
 			elif tool == "join" and _last_cell >= 0:
 				for e: int in pane.cell_edges[_last_cell]:
 					if e >= 0 and (pane.edges[e].x == c or pane.edges[e].y == c):
-						_change(e, false)
+						_join(e, true)
 			_last_cell = c
 
 
@@ -452,6 +465,18 @@ func _change(e: int, on: bool) -> void:
 		_seen_cuts[e] = 1
 		_moving = true
 	Sound.play("cut" if on else "join")
+	Sound.buzz(8)
+	_upload()
+	_paper.queue_redraw()
+
+
+func _join(e: int, on: bool) -> void:
+	if state.joined.has(e) == on:
+		return
+	if not state.set_joined(e, on):
+		_deny(e)
+		return
+	Sound.play("join")
 	Sound.buzz(8)
 	_upload()
 	_paper.queue_redraw()
@@ -493,8 +518,8 @@ func _tap(at: Vector2) -> void:
 				_change(e, not state.cuts[e])
 		"join":
 			var e := _nearest_edge(at)
-			if e >= 0 and state.cuts[e]:
-				_change(e, false)
+			if e >= 0:
+				_join(e, not state.joined.has(e))
 		"note":
 			_note(at)
 		"pick":
@@ -503,23 +528,12 @@ func _tap(at: Vector2) -> void:
 
 func _note(at: Vector2) -> void:
 	var c := _cell_at(at)
-	var e := _nearest_edge(at)
-	if stamp == "×" and e >= 0 and _edge_distance(at, e) < 0.24:
-		if state.edge_notes.has(e):
-			state.edge_notes.erase(e)
-		elif state.cuts[e] == 0:
-			state.edge_notes[e] = true
-	elif c >= 0:
+	if c >= 0:
 		if state.cell_notes.get(c, "") == stamp:
 			state.cell_notes.erase(c)
 		else:
 			state.cell_notes[c] = stamp
 	Sound.play("note")
-
-
-func _edge_distance(at: Vector2, e: int) -> float:
-	var ends := _edge_ends(e)
-	return at.distance_to(Geometry2D.get_closest_point_to_segment(at, ends[0], ends[1])) / _cell
 
 
 func _pick(at: Vector2) -> void:
@@ -537,7 +551,8 @@ func _pick(at: Vector2) -> void:
 			picked.emit("corner", Vector3i(v.x, v.y, 0))
 
 
-## Arrows move between cells. Shift and an arrow toggles the lead on that side.
+## Arrows move between cells. Shift and an arrow toggles the lead on that side, or the
+## joined mark when Join is the tool.
 ## Enter or Space paints the piece.
 func _key(event: InputEventKey) -> void:
 	var dirs := {KEY_RIGHT: 0, KEY_DOWN: 1, KEY_LEFT: 2, KEY_UP: 3}
@@ -553,7 +568,10 @@ func _key(event: InputEventKey) -> void:
 			if e >= 0:
 				clear_marks()
 				state.begin()
-				_change(e, not state.cuts[e])
+				if tool == "join":
+					_join(e, not state.joined.has(e))
+				else:
+					_change(e, not state.cuts[e])
 				if state.commit():
 					refresh()
 					changed.emit()

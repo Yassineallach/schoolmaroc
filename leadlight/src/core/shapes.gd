@@ -3,6 +3,7 @@ class_name Shapes
 ## or flipped into the other.
 
 static var _keys := {}
+static var _joined := {}
 
 
 static func parse(text: String) -> Array[Vector2i]:
@@ -55,6 +56,17 @@ static func turned(cells: Array[Vector2i], t: int) -> Array[Vector2i]:
 	return out
 
 
+## Cells lying further right, down, left and up than the given one.
+static func reach(cells: Array[Vector2i], from: Vector2i) -> Array[int]:
+	var out: Array[int] = [0, 0, 0, 0]
+	for p in cells:
+		out[0] += int(p.x > from.x)
+		out[1] += int(p.y > from.y)
+		out[2] += int(p.x < from.x)
+		out[3] += int(p.y < from.y)
+	return out
+
+
 static func _normalise(cells: Array[Vector2i]) -> Array[Vector2i]:
 	var lo := Vector2i(999, 999)
 	for p in cells:
@@ -66,7 +78,15 @@ static func _normalise(cells: Array[Vector2i]) -> Array[Vector2i]:
 
 
 ## Keys of every outline made by joining two shapes from the list edge to edge.
+## Kept between calls, because it is slow and the board asks after every stroke.
 static func joined_pairs(texts: Array) -> Dictionary:
+	var name := ",".join(texts)
+	if not _joined.has(name):
+		_joined[name] = _join_all(texts)
+	return _joined[name].duplicate()
+
+
+static func _join_all(texts: Array) -> Dictionary:
 	var found := {}
 	for a_text in texts:
 		var a := parse(a_text)

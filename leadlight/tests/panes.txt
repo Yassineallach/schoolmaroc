@@ -1,0 +1,15 @@
+# Specs for tests/panes.json, in the format of tools/puzzlegen/specs.txt.
+# The generator is separate code from the game's solver, so each checks the other.
+minimum 1 size=5x5 minimum=3 sample=3-6 palisade=4-12 area=2-6 tier=2 target=12
+maximum 1 size=5x5 maximum=4 palisade=4-14 area=0-5 tier=2 target=12
+nonboxy 1 size=5x5 nonboxy sample=3-6 palisade=3-14 area=2-6 tier=2 target=12
+nonboxy-holes 1 mask=##.##/...../...../...../##.## nonboxy range=3-6 palisade=1-9 tier=2 target=10
+loopy 1 size=5x4 loopy palisade=1-14 area=0-6 tier=2 target=12
+loopy-holes 1 mask=#....#/....../..##../..##../....../#....# loopy maximum=9 palisade=2-14 area=0-6 tier=2 target=12
+bricky-holes 1 mask=##...##/#.....#/......./...#.../......./#.....#/##...## bricky range=3-5 palisade=2-14 tier=2 target=16
+compass 1 size=5x5 range=2-6 compass=3-9 tier=2 target=12
+compass-many 1 size=6x6 precision=6 compass=3-10 tier=2 target=16
+wide 1 size=10x10 boxy range=2-12 area=5-30 palisade=5-40 tier=2 target=30
+wide-bank 1 size=10x10 bank=XXX/X..,XX/XX,XXXX precision=4 palisade=8-60 gemini=0-12 tier=2 target=30
+wide-bricky 1 size=10x10 bricky range=3-5 palisade=8-60 area=0-20 tier=2 target=30
+wide-compass 1 size=10x10 maximum=5 minimum=3 compass=5-30 palisade=5-40 tier=2 target=30

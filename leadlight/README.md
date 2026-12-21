@@ -4,7 +4,9 @@ A calm stained-glass logic puzzle game for Android, made in Godot 4.7. Lay lead 
 pane into pieces that obey its rules, and restore the windows of six floating islands.
 
 - 68 panes: 60 on the paths and 8 hidden. Each has exactly one solution.
-- 19 rules, each taught by a card with one example that obeys it and one that breaks it.
+- 24 rules, each taught by a card with one example that obeys it and one that breaks it.
+  Non-Boxy, Loopy, Compass, Minimum and Maximum have no pane on the islands yet. They work in
+  the workshop.
 - A workshop to draw, test, play and share your own panes as text codes.
 - No accounts, ads or network access. Progress stays on the phone.
 
@@ -23,7 +25,9 @@ at its smallest.
 |---|---|
 | Precision | Every piece has exactly this many cells. |
 | Range | Every piece has a number of cells inside the range, ends included. |
+| Minimum, Maximum | Range with one end. The number itself is allowed. |
 | Boxy | Every piece is a filled rectangle. Squares count. |
+| Non-Boxy | No piece is a filled rectangle. One cell and a straight bar are rectangles. |
 | Shape Bank | Every piece has one of the shapes shown. A shape may be used many times or never. |
 | Mingle | Every piece is exactly two bank shapes joined along an edge. They may be the same shape. |
 | Rose Window | Every piece holds exactly one of each symbol used in the pane. |
@@ -31,15 +35,21 @@ at its smallest.
 | Match | All pieces have the same shape. |
 | Mismatch | No two pieces have the same shape. |
 | Size Separation | Pieces that share an edge have different sizes. |
-| Bricky | Four leads never meet at one corner. |
+| Bricky | Four leads never meet at one point. The frame counts, so at an inner corner of the window only one more lead can arrive. |
+| Loopy | Two or four leads meet at a point, never three. The frame counts, so lead never stops against it. On a plain rectangle the cells along the frame are therefore all one piece. |
 | Area Number | The number is the size of its piece. |
 | Polyomino | The small shape is the shape of its piece. |
+| Compass | Each number counts the cells of its piece in columns further right or left, or in rows further down or up. A side with no number can hold any count. |
 | Palisade | The mark shows which sides of its cell are closed, up to a turn. The frame counts as closed. |
 | Watchtower | The number of different pieces that meet at that corner. |
 | Gemini | The pieces on both sides of the sign have the same shape. |
 | Delta | The pieces on both sides of the sign have different shapes. |
 | Inequality | The wide end faces the piece with more cells. |
 | Difference | How many cells the two pieces differ by. Zero means equal. |
+
+A line between two cells is undecided, lead or joined. Joined is the player's own mark that two
+cells belong together. It never changes what counts as solved. Check uses it, with the size
+rules, to tell a mistake (no further lead can repair it) from a piece that is only unfinished.
 
 Signs on an edge (the last four) sit on fixed lead. Lead that does not separate two pieces is
 always a mistake. The document's "Order / Between / Min-Max" rule is left out because its
@@ -58,6 +68,8 @@ and keep it out of this repository, and export an AAB with a Gradle build.
 ## Tests
 
 - `tests/run_all.sh`: rules, solver, saving, share codes, and proof that every pane has one solution.
+  Small panes are also tried with every possible set of leads. `tests/panes.json` holds panes up
+  to 10 x 10 from the C++ generator, made from `tests/panes.txt`.
 - `tests/import_check.sh`: script and shader errors. It prints nothing when all is well.
 - `tests/drive.sh steps.jsonl 1560x720`: plays the real game with scripted touches and saves
   screenshots. Needs `xvfb-run`. `tests/driver.gd` lists the steps.

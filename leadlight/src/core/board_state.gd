@@ -1,5 +1,7 @@
 class_name BoardState
-## The player's work on a pane: leads, colours and notes, with undo.
+## The player's work on a pane: leads, joined cells, colours and notes, with undo.
+##
+## A line between two cells is lead, joined, or undecided. Undecided counts as open glass.
 
 const COLOURS := 8
 
@@ -7,7 +9,7 @@ var pane: Pane
 var cuts: PackedByteArray
 var colours: PackedInt32Array  # per cell, -1 for clear glass
 var cell_notes: Dictionary = {}  # cell number -> stamp text
-var edge_notes: Dictionary = {}  # edge number -> true
+var joined: Dictionary = {}  # edge number -> true where the player says two cells belong together
 var auto_colour := true
 
 var _past: Array = []
@@ -32,14 +34,14 @@ func _blank_cuts() -> PackedByteArray:
 
 func _snapshot() -> Dictionary:
 	return {"cuts": cuts.duplicate(), "colours": colours.duplicate(),
-			"cell_notes": cell_notes.duplicate(), "edge_notes": edge_notes.duplicate()}
+			"cell_notes": cell_notes.duplicate(), "joined": joined.duplicate()}
 
 
 func _restore(s: Dictionary) -> void:
 	cuts = s.cuts.duplicate()
 	colours = s.colours.duplicate()
 	cell_notes = s.cell_notes.duplicate()
-	edge_notes = s.edge_notes.duplicate()
+	joined = s.joined.duplicate()
 
 
 ## One finger stroke is one undo step: begin before it, commit after it.
@@ -86,7 +88,7 @@ func restart() -> void:
 	cuts = _blank_cuts()
 	colours.fill(-1)
 	cell_notes = {}
-	edge_notes = {}
+	joined = {}
 	var before := _held
 	_held = {}
 	if before != _snapshot():
@@ -100,7 +102,19 @@ func set_cut(e: int, on: bool) -> bool:
 		return false
 	cuts[e] = int(on)
 	if on:
-		edge_notes.erase(e)
+		joined.erase(e)
+	return true
+
+
+## Marking a line as joined lifts any lead on it.
+func set_joined(e: int, on: bool) -> bool:
+	if pane.locked.has(e):
+		return false
+	if on:
+		cuts[e] = 0
+		joined[e] = true
+	else:
+		joined.erase(e)
 	return true
 
 
@@ -182,7 +196,7 @@ func to_dict() -> Dictionary:
 	for k in cell_notes:
 		notes[str(k)] = cell_notes[k]
 	return {"cuts": "".join(Array(cuts).map(func(c: int) -> String: return str(c))),
-			"colours": Array(colours), "cell_notes": notes, "edge_notes": edge_notes.keys()}
+			"colours": Array(colours), "cell_notes": notes, "joined": joined.keys()}
 
 
 ## Ignores a saved board that does not fit the pane, for example after a level changed.
@@ -198,6 +212,7 @@ func load_dict(d: Dictionary) -> void:
 	for k in d.get("cell_notes", {}):
 		if int(k) >= 0 and int(k) < colours.size():
 			cell_notes[int(k)] = str(d.cell_notes[k]).left(1)
-	for e in d.get("edge_notes", []):
-		if int(e) >= 0 and int(e) < cuts.size():
-			edge_notes[int(e)] = true
+	# Saves from 0.1 kept a cross on the line, which meant the same thing.
+	for e in d.get("joined", d.get("edge_notes", [])):
+		if int(e) >= 0 and int(e) < cuts.size() and cuts[int(e)] == 0:
+			joined[int(e)] = true

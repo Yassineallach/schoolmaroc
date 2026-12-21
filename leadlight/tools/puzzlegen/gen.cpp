@@ -5,7 +5,7 @@
 // Method: sample a random partition that obeys the global rules, derive clues
 // that are true of it, then strip clues while the puzzle stays solvable by the
 // deduction grader (which implies exactly one solution). Boards hold at most
-// 64 cells so that a region fits in one machine word, here and in the game.
+// 128 cells, the width of a region mask.
 #include <algorithm>
 #include <array>
 #include <chrono>
@@ -23,12 +23,13 @@
 #include <vector>
 using namespace std;
 typedef uint64_t u64;
+typedef unsigned __int128 Mask;
 typedef vector<pair<int, int>> Cells;
 
 static mt19937_64 rng;
 static int rnd(int n) { return (int)(rng() % (u64)n); }
-static int pop(u64 v) { return __builtin_popcountll(v); }
-static int low(u64 v) { return __builtin_ctzll(v); }
+static int pop(Mask v) { return __builtin_popcountll((u64)v) + __builtin_popcountll((u64)(v >> 64)); }
+static int low(Mask v) { return (u64)v ? __builtin_ctzll((u64)v) : 64 + __builtin_ctzll((u64)(v >> 64)); }
 static double now() {
     return chrono::duration<double>(chrono::steady_clock::now().time_since_epoch()).count();
 }
@@ -96,8 +97,8 @@ struct Spec {
     vector<string> mask;
     int holes = 0;
     bool symmetric = true;
-    int precision = 0, rlo = 0, rhi = 0;
-    bool boxy = false, bricky = false, match = false, mismatch = false, sizesep = false;
+    int precision = 0, rlo = 0, rhi = 0, minimum = 0, maximum = 0;
+    bool boxy = false, nonboxy = false, bricky = false, loopy = false, match = false, mismatch = false, sizesep = false;
     vector<int> bank, mingle;
     set<int> mingleSet;
     int rose = 0, solitude = 0;
@@ -108,9 +109,11 @@ struct Spec {
     bool hidden = false;
     int maxSame = 99;
 };
-enum { AREA, POLY, PALI, WATCH, GEM, DELTA, INEQ, DIFF, ROSE, NTYPES };
-static const char *TN[] = {"area", "poly", "palisade", "watch", "gemini", "delta", "ineq", "diff", "symbol"};
+enum { AREA, POLY, PALI, WATCH, GEM, DELTA, INEQ, DIFF, ROSE, COMPASS, NTYPES };
+static const char *TN[] = {"area", "poly", "palisade", "watch", "gemini", "delta", "ineq", "diff", "symbol", "compass"};
 struct Clue { int type, a, b, n; };
+// A compass packs four counts into n, one byte each: right, down, left, up. 255 is blank.
+static int compassAt(int n, int d) { return n >> (8 * d) & 255; }
 
 static vector<string> split(const string &s, char d) {
     vector<string> o; string t; stringstream ss(s);
@@ -129,7 +132,11 @@ static Spec parseSpec(const string &line) {
         else if (k == "asym") s.symmetric = false;
         else if (k == "precision") s.precision = stoi(v);
         else if (k == "range") sscanf(v.c_str(), "%d-%d", &s.rlo, &s.rhi);
+        else if (k == "minimum") s.minimum = stoi(v);
+        else if (k == "maximum") s.maximum = stoi(v);
         else if (k == "boxy") s.boxy = true;
+        else if (k == "nonboxy") s.nonboxy = true;
+        else if (k == "loopy") s.loopy = true;
         else if (k == "bricky") s.bricky = true;
         else if (k == "match") s.match = true;
         else if (k == "mismatch") s.mismatch = true;
@@ -183,15 +190,19 @@ struct Board {
     vector<int> at;            // (y*w+x) -> cell or -1
     vector<int> cx, cy;
     vector<array<int, 4>> nb;  // right, down, left, up
-    vector<u64> nbm;
+    vector<Mask> nbm;
     vector<array<int, 2>> edges;                 // cell pairs
     vector<array<int, 3>> epos;                  // x, y, d
     vector<array<int, 4>> verts;                 // tl tr bl br, all present
     vector<array<int, 2>> vpos;
+    // Every point where lead can meet, with its share of the outline. For Bricky and Loopy.
+    struct Point { int frame; Mask cells; vector<array<int, 2>> lines; };
+    vector<Point> points;
+    vector<array<Mask, 4>> side;  // cells further right, down, left, up
     int get(int x, int y) const { return x < 0 || y < 0 || x >= w || y >= h ? -1 : at[y * w + x]; }
     void build(int W, int H, const vector<string> &m) {
         w = W; h = H; n = 0; at.assign(w * h, -1);
-        cx.clear(); cy.clear(); nb.clear(); nbm.clear(); edges.clear(); epos.clear(); verts.clear(); vpos.clear();
+        cx.clear(); cy.clear(); nb.clear(); nbm.clear(); edges.clear(); epos.clear(); verts.clear(); vpos.clear(); points.clear(); side.clear();
         for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) if (m[y][x] != '#') {
             at[y * w + x] = n++; cx.push_back(x); cy.push_back(y);
         }
@@ -199,7 +210,7 @@ struct Board {
             int x = cx[i], y = cy[i];
             array<int, 4> a = {get(x + 1, y), get(x, y + 1), get(x - 1, y), get(x, y - 1)};
             nb.push_back(a);
-            u64 b = 0; for (int j : a) if (j >= 0) b |= 1ull << j;
+            Mask b = 0; for (int j : a) if (j >= 0) b |= Mask(1) << j;
             nbm.push_back(b);
             if (a[0] >= 0) edges.push_back({i, a[0]}), epos.push_back({x, y, 0});
             if (a[1] >= 0) edges.push_back({i, a[1]}), epos.push_back({x, y, 1});
@@ -208,18 +219,39 @@ struct Board {
             array<int, 4> v = {get(x - 1, y - 1), get(x, y - 1), get(x - 1, y), get(x, y)};
             if (v[0] >= 0 && v[1] >= 0 && v[2] >= 0 && v[3] >= 0) verts.push_back(v), vpos.push_back({x, y});
         }
+        for (int y = 0; y <= h; y++) for (int x = 0; x <= w; x++) {
+            int q[4] = {get(x - 1, y - 1), get(x, y - 1), get(x - 1, y), get(x, y)};
+            Point p{0, 0, {}};
+            for (auto &k : {make_pair(0, 1), make_pair(2, 3), make_pair(0, 2), make_pair(1, 3)}) {
+                int i = q[k.first], j = q[k.second];
+                if (i >= 0 && j >= 0) p.lines.push_back({i, j});
+                else if (i >= 0 || j >= 0) p.frame++;
+            }
+            for (int i : q) if (i >= 0) p.cells |= Mask(1) << i;
+            if (!p.lines.empty()) points.push_back(p);
+        }
+        for (int i = 0; i < n; i++) {
+            array<Mask, 4> a = {0, 0, 0, 0};
+            for (int j = 0; j < n; j++) {
+                if (cx[j] > cx[i]) a[0] |= Mask(1) << j;
+                if (cy[j] > cy[i]) a[1] |= Mask(1) << j;
+                if (cx[j] < cx[i]) a[2] |= Mask(1) << j;
+                if (cy[j] < cy[i]) a[3] |= Mask(1) << j;
+            }
+            side.push_back(a);
+        }
     }
-    u64 full() const { return n == 64 ? ~0ull : (1ull << n) - 1; }
-    bool connected(u64 m) const {
+    Mask full() const { return n == 128 ? ~Mask(0) : (Mask(1) << n) - 1; }
+    bool connected(Mask m) const {
         if (!m) return false;
-        u64 s = 1ull << low(m), f = s;
-        while (f) { u64 g = 0; while (f) { int i = low(f); f &= f - 1; g |= nbm[i]; } f = g & m & ~s; s |= f; }
+        Mask s = Mask(1) << low(m), f = s;
+        while (f) { Mask g = 0; while (f) { int i = low(f); f &= f - 1; g |= nbm[i]; } f = g & m & ~s; s |= f; }
         return s == m;
     }
-    u64 dilate(u64 m) const { u64 o = 0, t = m; while (t) { int i = low(t); t &= t - 1; o |= nbm[i]; } return o & ~m; }
-    Cells cells(u64 m) const { Cells c; while (m) { int i = low(m); m &= m - 1; c.push_back({cx[i], cy[i]}); } return c; }
+    Mask dilate(Mask m) const { Mask o = 0, t = m; while (t) { int i = low(t); t &= t - 1; o |= nbm[i]; } return o & ~m; }
+    Cells cells(Mask m) const { Cells c; while (m) { int i = low(m); m &= m - 1; c.push_back({cx[i], cy[i]}); } return c; }
 };
-static int sidePattern(const Board &b, int cell, u64 region) {
+static int sidePattern(const Board &b, int cell, Mask region) {
     int s = 0;
     for (int d = 0; d < 4; d++) { int j = b.nb[cell][d]; if (j < 0 || !(region >> j & 1)) s |= 1 << d; }
     int c = __builtin_popcount(s);
@@ -227,14 +259,15 @@ static int sidePattern(const Board &b, int cell, u64 region) {
     return c < 2 ? c : c + 1;                         // 4 three sides, 5 all sides
 }
 
-struct Cand { u64 m, adj; int size, shape; };
+struct Cand { Mask m, adj; int size, shape; };
 
 struct Problem {
     const Spec &s; const Board &b;
     bool needShape = false;
     vector<Clue> clues;
     vector<int> area, poly, pali, sym;
-    int symTypes = 0; u64 symAny = 0; vector<u64> symMask;
+    vector<Clue> compass;
+    int symTypes = 0; Mask symAny = 0; vector<Mask> symMask;
     vector<Clue> edgeClues, watch;
     int lo, hi; bool sampling;
     size_t cap = 400000;
@@ -248,15 +281,18 @@ struct Problem {
             else if (k.type == POLY) poly[k.a] = k.n;
             else if (k.type == PALI) pali[k.a] = k.n;
             else if (k.type == ROSE) sym[k.a] = k.n;
+            else if (k.type == COMPASS) compass.push_back(k);
             else if (k.type == WATCH) watch.push_back(k);
             else edgeClues.push_back(k);
         }
-        for (int i = 0; i < b.n; i++) if (sym[i] >= 0) { symAny |= 1ull << i; symTypes = max(symTypes, sym[i] + 1); }
+        for (int i = 0; i < b.n; i++) if (sym[i] >= 0) { symAny |= Mask(1) << i; symTypes = max(symTypes, sym[i] + 1); }
         symMask.assign(symTypes, 0);
-        for (int i = 0; i < b.n; i++) if (sym[i] >= 0) symMask[sym[i]] |= 1ull << i;
+        for (int i = 0; i < b.n; i++) if (sym[i] >= 0) symMask[sym[i]] |= Mask(1) << i;
         lo = 1; hi = b.n;
         if (s.precision) lo = hi = s.precision;
         if (s.rhi) lo = s.rlo, hi = s.rhi;
+        if (s.minimum) lo = max(lo, s.minimum);
+        if (s.maximum) hi = min(hi, s.maximum);
         if (sampling && s.hi) lo = max(lo, s.lo), hi = min(hi, s.hi);
         needShape = s.match || s.mismatch || !s.bank.empty() || !s.mingleSet.empty() || sampling;
         for (auto &k : c) if (k.type == POLY || k.type == GEM || k.type == DELTA) needShape = true;
@@ -265,10 +301,10 @@ struct Problem {
         if (!s.mingleSet.empty()) bound(s.mingleSet);
     }
     // Conditions that stay broken when the region grows.
-    bool growable(u64 m) const {
+    bool growable(Mask m) const {
         if (s.solitude && pop(m & symAny) > 1) return false;
-        if (s.rose) for (u64 k : symMask) if (pop(m & k) > 1) return false;
-        int a = 0, sz = pop(m); u64 t = m;
+        if (s.rose) for (Mask k : symMask) if (pop(m & k) > 1) return false;
+        int a = 0, sz = pop(m); Mask t = m;
         while (t) {
             int i = low(t); t &= t - 1;
             int v = area[i]; if (!v && poly[i] >= 0) v = shapes[poly[i]].size();
@@ -276,14 +312,36 @@ struct Problem {
         }
         if (a && sz > a) return false;
         for (auto &k : edgeClues) if ((m >> k.a & 1) && (m >> k.b & 1)) return false;
+        for (auto &k : compass) if (m >> k.a & 1) for (int d = 0; d < 4; d++)
+            if (compassAt(k.n, d) != 255 && pop(m & b.side[k.a][d]) > compassAt(k.n, d)) return false;
         return true;
     }
-    bool accept(u64 m, Cand &c) const {
+    // A line with both sides unknown makes its point undecided. With one known side it is lead,
+    // because a placed region is complete.
+    template <class F> bool pointOk(const Board::Point &p, F owner) const {
+        int lines = p.frame;
+        for (auto &e : p.lines) {
+            int x = owner(e[0]), y = owner(e[1]);
+            if (x < 0 && y < 0) return true;
+            lines += x != y;
+        }
+        return !(s.bricky && lines == 4) && !(s.loopy && lines % 2);
+    }
+    bool accept(Mask m, Cand &c) const {
         int sz = pop(m);
         if (sz < lo || sz > hi) return false;
-        if (s.rose && symTypes) for (u64 k : symMask) if (pop(m & k) != 1) return false;
+        if (s.rose && symTypes) for (Mask k : symMask) if (pop(m & k) != 1) return false;
         if (s.match && b.n % sz) return false;
-        u64 t = m;
+        if (s.nonboxy) {
+            int x0 = 99, y0 = 99, x1 = 0, y1 = 0;
+            for (Mask t = m; t; t &= t - 1) { int i = low(t); x0 = min(x0, b.cx[i]); x1 = max(x1, b.cx[i]); y0 = min(y0, b.cy[i]); y1 = max(y1, b.cy[i]); }
+            if ((x1 - x0 + 1) * (y1 - y0 + 1) == sz) return false;
+        }
+        for (auto &k : compass) if (m >> k.a & 1) for (int d = 0; d < 4; d++)
+            if (compassAt(k.n, d) != 255 && pop(m & b.side[k.a][d]) != compassAt(k.n, d)) return false;
+        if (s.bricky || s.loopy) for (auto &p : b.points)
+            if ((p.cells & m) && !pointOk(p, [&](int i) { return m >> i & 1 ? 0 : -1; })) return false;
+        Mask t = m;
         while (t) {
             int i = low(t); t &= t - 1;
             if (area[i] && area[i] != sz) return false;
@@ -300,15 +358,15 @@ struct Problem {
         c.adj = b.dilate(m);
         return true;
     }
-    void grow(u64 m, u64 frontier, u64 banned, int size) {
+    void grow(Mask m, Mask frontier, Mask banned, int size) {
         if (overflow) return;
         Cand c;
         if (accept(m, c)) { cands.push_back(c); if (cands.size() > cap) { overflow = true; return; } }
         if (++steps > 6000000) { overflow = true; return; }
         if (size >= hi) return;
         while (frontier) {
-            int i = low(frontier); u64 bit = 1ull << i; frontier &= ~bit;
-            u64 m2 = m | bit;
+            int i = low(frontier); Mask bit = Mask(1) << i; frontier &= ~bit;
+            Mask m2 = m | bit;
             banned |= bit;
             if (growable(m2)) grow(m2, (frontier | b.nbm[i]) & ~banned & ~m2, banned, size + 1);
         }
@@ -320,17 +378,17 @@ struct Problem {
             for (int y = 0; y < b.h; y++) for (int x = 0; x < b.w; x++)
                 for (int hh = 1; y + hh <= b.h; hh++) for (int ww = 1; x + ww <= b.w; ww++) {
                     if (ww * hh > hi) break;
-                    u64 m = 0; bool ok = true;
-                    for (int j = y; j < y + hh && ok; j++) for (int i = x; i < x + ww; i++) { int k = b.get(i, j); if (k < 0) { ok = false; break; } m |= 1ull << k; }
+                    Mask m = 0; bool ok = true;
+                    for (int j = y; j < y + hh && ok; j++) for (int i = x; i < x + ww; i++) { int k = b.get(i, j); if (k < 0) { ok = false; break; } m |= Mask(1) << k; }
                     if (!ok) break;
                     Cand c;
                     if (growable(m) && accept(m, c)) cands.push_back(c);
                 }
             return;
         }
-        u64 banned = 0;
+        Mask banned = 0;
         for (int i = 0; i < b.n; i++) {
-            u64 bit = 1ull << i; banned |= bit;
+            Mask bit = Mask(1) << i; banned |= bit;
             if (growable(bit)) grow(bit, b.nbm[i] & ~banned, banned, 1);
         }
     }
@@ -366,11 +424,7 @@ struct Problem {
             }
             if (c > k.n || c + blanks < k.n) return false;
         }
-        if (s.bricky) for (auto &v : b.verts) {
-            int a = owner[v[0]], c = owner[v[1]], d = owner[v[2]], e = owner[v[3]];
-            if (a < 0 || c < 0 || d < 0 || e < 0) continue;
-            if (a != c && d != e && a != d && c != e) return false;
-        }
+        if (s.bricky || s.loopy) for (auto &p : b.points) if (!pointOk(p, [&](int i) { return owner[i]; })) return false;
         return true;
     }
     // search
@@ -378,13 +432,13 @@ struct Problem {
     int found = 0, want = 2;
     bool aborted = false, shuffleOrder = false;
     vector<int> owner; vector<Cand> chosen, solution;
-    void rec(const vector<Cand> &live, u64 left) {
+    void rec(const vector<Cand> &live, Mask left) {
         if (found >= want || aborted) return;
         if (++nodes > nodeCap) { aborted = true; return; }
         if (!left) { found++; if (found == 1) solution = chosen; return; }
         vector<int> cnt(b.n, 0);
-        for (auto &c : live) { u64 t = c.m; while (t) { cnt[low(t)]++; t &= t - 1; } }
-        int best = -1; u64 t = left;
+        for (auto &c : live) { Mask t = c.m; while (t) { cnt[low(t)]++; t &= t - 1; } }
+        int best = -1; Mask t = left;
         while (t) { int i = low(t); t &= t - 1; if (best < 0 || cnt[i] < cnt[best]) best = i; }
         if (!cnt[best]) return;
         vector<Cand> opts;
@@ -398,7 +452,7 @@ struct Problem {
             opts.swap(o2);
         }
         for (auto &c : opts) {
-            int id = chosen.size(); u64 q = c.m;
+            int id = chosen.size(); Mask q = c.m;
             while (q) { owner[low(q)] = id; q &= q - 1; }
             if (cornersOk(owner)) {
                 vector<Cand> nx; nx.reserve(live.size() / 2);
@@ -420,21 +474,21 @@ struct Problem {
     // Tier 2: a piece whose placement leaves some cell uncoverable is discarded.
     // Returns the tier needed, or 9 when a deeper case split would be required.
     int grade(int maxTier, double &score) {
-        vector<Cand> live = cands; u64 left = b.full();
+        vector<Cand> live = cands; Mask left = b.full();
         owner.assign(b.n, -1);
         int tier = 1, placed = 0; double work = 0;
         while (left) {
             bool moved = false;
-            vector<int> cnt(b.n, 0); vector<u64> both(b.n, ~0ull);
-            for (auto &c : live) { u64 t = c.m; while (t) { int i = low(t); t &= t - 1; cnt[i]++; both[i] &= c.m; } }
-            u64 t = left;
+            vector<int> cnt(b.n, 0); vector<Mask> both(b.n, ~Mask(0));
+            for (auto &c : live) { Mask t = c.m; while (t) { int i = low(t); t &= t - 1; cnt[i]++; both[i] &= c.m; } }
+            Mask t = left;
             while (t) { int i = low(t); t &= t - 1; if (!cnt[i]) return 9; }
             t = left;
             while (t) {
                 int i = low(t); t &= t - 1;
                 if (cnt[i] != 1) continue;
                 Cand c; for (auto &k : live) if (k.m >> i & 1) c = k;
-                u64 q = c.m; while (q) { owner[low(q)] = placed; q &= q - 1; }
+                Mask q = c.m; while (q) { owner[low(q)] = placed; q &= q - 1; }
                 placed++; left &= ~c.m;
                 vector<Cand> nx; for (auto &k : live) if (pairOk(c, k)) nx.push_back(k);
                 live.swap(nx); moved = true; work += 0.3; break;
@@ -443,17 +497,17 @@ struct Problem {
             size_t before = live.size();
             vector<Cand> nx;
             for (auto &k : live) {
-                bool ok = true; u64 q = k.m;
+                bool ok = true; Mask q = k.m;
                 while (q) { int i = low(q); q &= q - 1; if (both[i] & ~k.m) { ok = false; break; } }
                 // A cell outside k that always travels with a cell inside k rules k out.
-                if (ok) { u64 r = k.adj & left; while (r) { int i = low(r); r &= r - 1; if (both[i] & k.m) { ok = false; break; } } }
+                if (ok) { Mask r = k.adj & left; while (r) { int i = low(r); r &= r - 1; if (both[i] & k.m) { ok = false; break; } } }
                 if (ok) nx.push_back(k);
             }
             if (nx.size() < before) { live.swap(nx); work += 0.6; continue; }
             if (maxTier < 2 || live.size() > 2500) return 9;
             tier = 2; nx.clear();
             for (auto &c : live) {
-                u64 cover = c.m, q = c.m;
+                Mask cover = c.m, q = c.m;
                 while (q) { owner[low(q)] = 1000; q &= q - 1; }
                 bool ok = cornersOk(owner);
                 q = c.m; while (q) { owner[low(q)] = -1; q &= q - 1; }
@@ -501,7 +555,7 @@ int main(int argc, char **argv) {
         tries++;
         vector<string> mask = makeMask(s);
         Board b; b.build(s.w, s.h, mask);
-        if (b.n > 64) { fprintf(stderr, "%s: %d cells\n", id.c_str(), b.n); return 2; }
+        if (b.n > 128) { fprintf(stderr, "%s: %d cells\n", id.c_str(), b.n); return 2; }
         Problem gen(s, b, {}, true);
         gen.cap = 300000;
         // Rose and solitude are decided after sampling, so sample without them.
@@ -521,22 +575,28 @@ int main(int argc, char **argv) {
             for (size_t r = 0; r < sol.size(); r++) for (int i = 0; i < b.n; i++) if (sol[r].m >> i & 1) own[i] = r;
 
             vector<Clue> fixed, opt;
-            auto pick = [&](u64 m) { int k = rnd(pop(m)); while (k--) m &= m - 1; return low(m); };
+            auto pick = [&](Mask m) { int k = rnd(pop(m)); while (k--) m &= m - 1; return low(m); };
             if (s.rose) {
                 bool fits = true;
                 for (auto &c : sol) {
                     if (c.size < s.rose) { fits = false; break; }
-                    u64 m = c.m; for (int k = 0; k < s.rose; k++) { int i = pick(m); m &= ~(1ull << i); fixed.push_back({ROSE, i, 0, k}); }
+                    Mask m = c.m; for (int k = 0; k < s.rose; k++) { int i = pick(m); m &= ~(Mask(1) << i); fixed.push_back({ROSE, i, 0, k}); }
                 }
                 if (!fits) continue;
             }
             if (s.solitude) for (auto &c : sol) if (rnd(100) < s.solitude) fixed.push_back({ROSE, pick(c.m), 0, 0});
             auto want = [&](const char *t) { return s.clue.count(t) && s.clue[t].second > 0; };
-            u64 symbols = 0; for (auto &k : fixed) symbols |= 1ull << k.a;
-            u64 used = symbols;
-            if (want("area")) for (auto &c : sol) { u64 m = c.m & ~used; if (m) { int i = pick(m); used |= 1ull << i; opt.push_back({AREA, i, 0, c.size}); } }
-            if (want("poly")) for (auto &c : sol) { u64 m = c.m & ~used; if (m && c.size >= 2) { int i = pick(m); used |= 1ull << i; opt.push_back({POLY, i, 0, c.shape}); } }
+            Mask symbols = 0; for (auto &k : fixed) symbols |= Mask(1) << k.a;
+            Mask used = symbols;
+            if (want("area")) for (auto &c : sol) { Mask m = c.m & ~used; if (m) { int i = pick(m); used |= Mask(1) << i; opt.push_back({AREA, i, 0, c.size}); } }
+            if (want("poly")) for (auto &c : sol) { Mask m = c.m & ~used; if (m && c.size >= 2) { int i = pick(m); used |= Mask(1) << i; opt.push_back({POLY, i, 0, c.shape}); } }
             if (want("palisade")) for (int i = 0; i < b.n; i++) if (!(used >> i & 1)) opt.push_back({PALI, i, 0, sidePattern(b, i, sol[own[i]].m)});
+            if (want("compass")) for (int i = 0; i < b.n; i++) if (!(used >> i & 1) && rnd(3) == 0) {
+                int packed = 0, shown = 1 + rnd(4), order[4] = {0, 1, 2, 3};
+                shuffle(order, order + 4, rng);
+                for (int k = 0; k < 4; k++) packed |= (k < shown ? pop(sol[own[i]].m & b.side[i][order[k]]) : 255) << (8 * order[k]);
+                used |= Mask(1) << i; opt.push_back({COMPASS, i, 0, packed});
+            }
             if (want("watch")) for (size_t v = 0; v < b.verts.size(); v++) { set<int> o; for (int j : b.verts[v]) o.insert(own[j]); opt.push_back({WATCH, (int)v, 0, (int)o.size()}); }
             for (size_t e = 0; e < b.edges.size(); e++) {
                 int p = b.edges[e][0], q = b.edges[e][1]; if (own[p] == own[q]) continue;
@@ -595,7 +655,10 @@ int main(int argc, char **argv) {
             auto list = [&](const vector<int> &v) { string r; for (size_t i = 0; i < v.size(); i++) r += string(i ? "," : "") + "\"" + shapeStr(shapes[v[i]]) + "\""; return r; };
             if (s.precision) rule("{\"t\":\"precision\",\"n\":" + to_string(s.precision) + "}");
             if (s.rhi) rule("{\"t\":\"range\",\"lo\":" + to_string(s.rlo) + ",\"hi\":" + to_string(s.rhi) + "}");
+            if (s.minimum) rule("{\"t\":\"minimum\",\"n\":" + to_string(s.minimum) + "}");
+            if (s.maximum) rule("{\"t\":\"maximum\",\"n\":" + to_string(s.maximum) + "}");
             if (s.boxy) rule("{\"t\":\"boxy\"}");
+            if (s.nonboxy) rule("{\"t\":\"nonboxy\"}");
             if (!s.bank.empty()) rule("{\"t\":\"bank\",\"shapes\":[" + list(s.bank) + "]}");
             if (!s.mingle.empty()) rule("{\"t\":\"mingle\",\"shapes\":[" + list(s.mingle) + "]}");
             if (s.rose) rule("{\"t\":\"rose\"}");
@@ -604,13 +667,20 @@ int main(int argc, char **argv) {
             if (s.mismatch) rule("{\"t\":\"mismatch\"}");
             if (s.sizesep) rule("{\"t\":\"sizesep\"}");
             if (s.bricky) rule("{\"t\":\"bricky\"}");
+            if (s.loopy) rule("{\"t\":\"loopy\"}");
             o << "],\"clues\":["; first = true;
             vector<Clue> all = fixed; all.insert(all.end(), opt.begin(), opt.end());
             for (auto &k : all) {
                 string t = string("{\"t\":\"") + TN[k.type] + "\"";
                 if (k.type == WATCH) t += ",\"x\":" + to_string(b.vpos[k.a][0]) + ",\"y\":" + to_string(b.vpos[k.a][1]) + ",\"n\":" + to_string(k.n);
-                else if (k.type <= PALI || k.type == ROSE) {
+                else if (k.type <= PALI || k.type == ROSE || k.type == COMPASS) {
                     t += ",\"x\":" + to_string(b.cx[k.a]) + ",\"y\":" + to_string(b.cy[k.a]);
+                    if (k.type == COMPASS) {
+                        t += ",\"reach\":[";
+                        for (int d = 0; d < 4; d++) t += (d ? "," : "") + to_string(compassAt(k.n, d) == 255 ? -1 : compassAt(k.n, d));
+                        rule(t + "]}");
+                        continue;
+                    }
                     t += k.type == POLY ? ",\"shape\":\"" + shapeStr(shapes[k.n]) + "\"" : ",\"n\":" + to_string(k.n);
                 } else {
                     int p = min(k.a, k.b), q = max(k.a, k.b), d = b.cx[p] == b.cx[q] ? 1 : 0;

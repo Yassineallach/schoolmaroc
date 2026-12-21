@@ -8,7 +8,7 @@ signal solved(id: String)
 const STAMPS: Array[String] = ["×", "?", "1", "2", "3", "4", "5", "6", "7", "8"]
 const HELP := {
 	"cut": "Drag along the grid to lay lead. Tap a line to add or lift one.",
-	"join": "Drag across cells to melt the lead between them.",
+	"join": "Drag across cells that belong together. Tap a line to join or free it.",
 }
 
 var pane: Pane
@@ -212,9 +212,12 @@ func _refresh_status() -> void:
 	_redo.disabled = not state.can_redo()
 	_undo.queue_redraw()
 	_redo.queue_redraw()
-	var fits := board.fits_count()
-	if Save.settings.live_check and fits.y > 1:
-		_status.text = "%d of %d pieces fit so far." % [fits.x, fits.y]
+	var now := board.tally()
+	if Save.settings.live_check and now.stuck:
+		var fit := "%d of %d pieces fit. " % [now.fit, now.all] if now.all > 1 else ""
+		_status.text = fit + "There is a mistake, and Check shows it."
+	elif Save.settings.live_check and now.all > 1:
+		_status.text = "%d of %d pieces fit so far." % [now.fit, now.all]
 	else:
 		_status.text = ""
 	_status.visible = _status.text != "" and not _was_solved
@@ -225,18 +228,25 @@ func _say(text: String) -> void:
 	_status.visible = true
 
 
+## Mistakes come first. Without one, Check points at the piece closest to being done.
 func _on_check() -> void:
-	var problems := Checker.problems(pane, state.cuts)
+	var problems := Checker.problems(pane, state.cuts, state.joined)
 	if problems.is_empty():
 		return
-	if board.fits_count().y == 1:
+	var wrong := problems.filter(func(p: Dictionary) -> bool: return p.final)
+	if wrong.is_empty() and board.tally().all == 1:
 		_say("The pane is still one piece. Lay lead to divide it.")
 		return
 	var order := ["loose"] + pane.active_types()
-	problems.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return order.find(a.rule) < order.find(b.rule))
-	board.mark_problem(problems[0])
-	_say("%s: %s" % [RuleBook.NAMES[problems[0].rule], RuleBook.explain(problems[0])])
-	Sound.play("deny")
+	var show: Array = problems if wrong.is_empty() else wrong
+	show.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if wrong.is_empty() and a.cells.size() != b.cells.size():
+			return a.cells.size() < b.cells.size()
+		return order.find(a.rule) < order.find(b.rule))
+	board.mark_problem(show[0])
+	var why := "%s: %s" % [RuleBook.NAMES[show[0].rule], RuleBook.explain(show[0])]
+	_say("No mistakes so far. Not finished yet:\n%s" % why if wrong.is_empty() else why)
+	Sound.play("tap" if wrong.is_empty() else "deny")
 
 
 func _finish() -> void:
