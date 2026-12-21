@@ -1,0 +1,635 @@
+// Offline puzzle generator for Leadlight.
+//
+// Usage: gen <specs.txt> <level-id> <seconds> <seed>   prints one level as JSON.
+//
+// Method: sample a random partition that obeys the global rules, derive clues
+// that are true of it, then strip clues while the puzzle stays solvable by the
+// deduction grader (which implies exactly one solution). Boards hold at most
+// 64 cells so that a region fits in one machine word, here and in the game.
+#include <algorithm>
+#include <array>
+#include <chrono>
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <fstream>
+#include <iostream>
+#include <map>
+#include <random>
+#include <set>
+#include <sstream>
+#include <string>
+#include <unordered_map>
+#include <vector>
+using namespace std;
+typedef uint64_t u64;
+typedef vector<pair<int, int>> Cells;
+
+static mt19937_64 rng;
+static int rnd(int n) { return (int)(rng() % (u64)n); }
+static int pop(u64 v) { return __builtin_popcountll(v); }
+static int low(u64 v) { return __builtin_ctzll(v); }
+static double now() {
+    return chrono::duration<double>(chrono::steady_clock::now().time_since_epoch()).count();
+}
+
+// shapes
+static Cells normalise(Cells c) {
+    int mx = 99, my = 99;
+    for (auto &p : c) mx = min(mx, p.first), my = min(my, p.second);
+    for (auto &p : c) p.first -= mx, p.second -= my;
+    sort(c.begin(), c.end(), [](pair<int, int> a, pair<int, int> b) {
+        return a.second != b.second ? a.second < b.second : a.first < b.first;
+    });
+    return c;
+}
+static Cells canon(const Cells &c) {
+    Cells best;
+    for (int t = 0; t < 8; t++) {
+        Cells d = c;
+        for (auto &p : d) {
+            int x = p.first, y = p.second;
+            if (t & 4) x = -x;
+            for (int r = 0; r < (t & 3); r++) { int o = x; x = -y; y = o; }
+            p = {x, y};
+        }
+        d = normalise(d);
+        if (best.empty() || d < best) best = d;
+    }
+    return best;
+}
+static map<Cells, int> shapeIds;
+static vector<Cells> shapes;
+static int shapeId(const Cells &c) {
+    Cells k = canon(c);
+    auto it = shapeIds.find(k);
+    if (it != shapeIds.end()) return it->second;
+    int id = shapes.size();
+    shapeIds[k] = id;
+    shapes.push_back(k);
+    return id;
+}
+static Cells parseShape(const string &s) {  // rows split by '/', X = filled
+    Cells c;
+    int x = 0, y = 0;
+    for (char ch : s) {
+        if (ch == '/') { y++; x = 0; continue; }
+        if (ch == 'X') c.push_back({x, y});
+        x++;
+    }
+    return c;
+}
+static string shapeStr(const Cells &c) {
+    int w = 0, h = 0;
+    for (auto &p : c) w = max(w, p.first + 1), h = max(h, p.second + 1);
+    vector<string> g(h, string(w, '.'));
+    for (auto &p : c) g[p.second][p.first] = 'X';
+    string out;
+    for (int i = 0; i < h; i++) out += (i ? "/" : "") + g[i];
+    return out;
+}
+
+// spec
+struct Spec {
+    string id, island;
+    int w = 5, h = 5;
+    vector<string> mask;
+    int holes = 0;
+    bool symmetric = true;
+    int precision = 0, rlo = 0, rhi = 0;
+    bool boxy = false, bricky = false, match = false, mismatch = false, sizesep = false;
+    vector<int> bank, mingle;
+    set<int> mingleSet;
+    int rose = 0, solitude = 0;
+    int lo = 0, hi = 0;             // sampling bounds; never shown to the player
+    map<string, pair<int, int>> clue;  // type -> min, max kept
+    int tier = 2;
+    double target = 10;
+    bool hidden = false;
+    int maxSame = 99;
+};
+enum { AREA, POLY, PALI, WATCH, GEM, DELTA, INEQ, DIFF, ROSE, NTYPES };
+static const char *TN[] = {"area", "poly", "palisade", "watch", "gemini", "delta", "ineq", "diff", "symbol"};
+struct Clue { int type, a, b, n; };
+
+static vector<string> split(const string &s, char d) {
+    vector<string> o; string t; stringstream ss(s);
+    while (getline(ss, t, d)) o.push_back(t);
+    return o;
+}
+static Spec parseSpec(const string &line) {
+    Spec s; stringstream ss(line); string tok;
+    ss >> s.id >> s.island;
+    while (ss >> tok) {
+        auto eq = tok.find('=');
+        string k = tok.substr(0, eq), v = eq == string::npos ? "" : tok.substr(eq + 1);
+        if (k == "size") sscanf(v.c_str(), "%dx%d", &s.w, &s.h);
+        else if (k == "mask") { s.mask = split(v, '/'); s.h = s.mask.size(); s.w = s.mask[0].size(); }
+        else if (k == "holes") s.holes = stoi(v);
+        else if (k == "asym") s.symmetric = false;
+        else if (k == "precision") s.precision = stoi(v);
+        else if (k == "range") sscanf(v.c_str(), "%d-%d", &s.rlo, &s.rhi);
+        else if (k == "boxy") s.boxy = true;
+        else if (k == "bricky") s.bricky = true;
+        else if (k == "match") s.match = true;
+        else if (k == "mismatch") s.mismatch = true;
+        else if (k == "sizesep") s.sizesep = true;
+        else if (k == "bank") for (auto &t : split(v, ',')) s.bank.push_back(shapeId(parseShape(t)));
+        else if (k == "mingle") for (auto &t : split(v, ',')) s.mingle.push_back(shapeId(parseShape(t)));
+        else if (k == "rose") s.rose = stoi(v);
+        else if (k == "solitude") s.solitude = stoi(v);
+        else if (k == "sample") sscanf(v.c_str(), "%d-%d", &s.lo, &s.hi);
+        else if (k == "tier") s.tier = stoi(v);
+        else if (k == "target") s.target = stod(v);
+        else if (k == "maxsame") s.maxSame = stoi(v);
+        else if (k == "hidden") s.hidden = true;
+        else { int a = 0, b = 99; sscanf(v.c_str(), "%d-%d", &a, &b); s.clue[k] = {a, b}; }
+    }
+    return s;
+}
+// Every outline made by joining two bank pieces edge to edge.
+static void buildMingle(Spec &s) {
+    for (int a : s.mingle) for (int b : s.mingle) {
+        for (int t = 0; t < 8; t++) {
+            Cells B = shapes[b];
+            for (auto &p : B) {
+                int x = p.first, y = p.second;
+                if (t & 4) x = -x;
+                for (int r = 0; r < (t & 3); r++) { int o = x; x = -y; y = o; }
+                p = {x, y};
+            }
+            B = normalise(B);
+            for (int dx = -6; dx <= 6; dx++) for (int dy = -6; dy <= 6; dy++) {
+                set<pair<int, int>> A(shapes[a].begin(), shapes[a].end());
+                bool hit = false, touch = false;
+                for (auto p : B) {
+                    p.first += dx; p.second += dy;
+                    if (A.count(p)) { hit = true; break; }
+                    for (auto d : {make_pair(1, 0), make_pair(-1, 0), make_pair(0, 1), make_pair(0, -1)})
+                        if (A.count({p.first + d.first, p.second + d.second})) touch = true;
+                }
+                if (hit || !touch) continue;
+                Cells u = shapes[a];
+                for (auto p : B) u.push_back({p.first + dx, p.second + dy});
+                s.mingleSet.insert(shapeId(u));
+            }
+        }
+    }
+}
+
+// board
+struct Board {
+    int w, h, n = 0;
+    vector<int> at;            // (y*w+x) -> cell or -1
+    vector<int> cx, cy;
+    vector<array<int, 4>> nb;  // right, down, left, up
+    vector<u64> nbm;
+    vector<array<int, 2>> edges;                 // cell pairs
+    vector<array<int, 3>> epos;                  // x, y, d
+    vector<array<int, 4>> verts;                 // tl tr bl br, all present
+    vector<array<int, 2>> vpos;
+    int get(int x, int y) const { return x < 0 || y < 0 || x >= w || y >= h ? -1 : at[y * w + x]; }
+    void build(int W, int H, const vector<string> &m) {
+        w = W; h = H; n = 0; at.assign(w * h, -1);
+        cx.clear(); cy.clear(); nb.clear(); nbm.clear(); edges.clear(); epos.clear(); verts.clear(); vpos.clear();
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) if (m[y][x] != '#') {
+            at[y * w + x] = n++; cx.push_back(x); cy.push_back(y);
+        }
+        for (int i = 0; i < n; i++) {
+            int x = cx[i], y = cy[i];
+            array<int, 4> a = {get(x + 1, y), get(x, y + 1), get(x - 1, y), get(x, y - 1)};
+            nb.push_back(a);
+            u64 b = 0; for (int j : a) if (j >= 0) b |= 1ull << j;
+            nbm.push_back(b);
+            if (a[0] >= 0) edges.push_back({i, a[0]}), epos.push_back({x, y, 0});
+            if (a[1] >= 0) edges.push_back({i, a[1]}), epos.push_back({x, y, 1});
+        }
+        for (int y = 1; y < h; y++) for (int x = 1; x < w; x++) {
+            array<int, 4> v = {get(x - 1, y - 1), get(x, y - 1), get(x - 1, y), get(x, y)};
+            if (v[0] >= 0 && v[1] >= 0 && v[2] >= 0 && v[3] >= 0) verts.push_back(v), vpos.push_back({x, y});
+        }
+    }
+    u64 full() const { return n == 64 ? ~0ull : (1ull << n) - 1; }
+    bool connected(u64 m) const {
+        if (!m) return false;
+        u64 s = 1ull << low(m), f = s;
+        while (f) { u64 g = 0; while (f) { int i = low(f); f &= f - 1; g |= nbm[i]; } f = g & m & ~s; s |= f; }
+        return s == m;
+    }
+    u64 dilate(u64 m) const { u64 o = 0, t = m; while (t) { int i = low(t); t &= t - 1; o |= nbm[i]; } return o & ~m; }
+    Cells cells(u64 m) const { Cells c; while (m) { int i = low(m); m &= m - 1; c.push_back({cx[i], cy[i]}); } return c; }
+};
+static int sidePattern(const Board &b, int cell, u64 region) {
+    int s = 0;
+    for (int d = 0; d < 4; d++) { int j = b.nb[cell][d]; if (j < 0 || !(region >> j & 1)) s |= 1 << d; }
+    int c = __builtin_popcount(s);
+    if (c == 2) return (s == 5 || s == 10) ? 3 : 2;  // 2 corner, 3 straight
+    return c < 2 ? c : c + 1;                         // 4 three sides, 5 all sides
+}
+
+struct Cand { u64 m, adj; int size, shape; };
+
+struct Problem {
+    const Spec &s; const Board &b;
+    bool needShape = false;
+    vector<Clue> clues;
+    vector<int> area, poly, pali, sym;
+    int symTypes = 0; u64 symAny = 0; vector<u64> symMask;
+    vector<Clue> edgeClues, watch;
+    int lo, hi; bool sampling;
+    size_t cap = 400000;
+    bool overflow = false;
+    vector<Cand> cands;
+
+    Problem(const Spec &s_, const Board &b_, const vector<Clue> &c, bool samp) : s(s_), b(b_), clues(c), sampling(samp) {
+        area.assign(b.n, 0); poly.assign(b.n, -1); pali.assign(b.n, -1); sym.assign(b.n, -1);
+        for (auto &k : c) {
+            if (k.type == AREA) area[k.a] = k.n;
+            else if (k.type == POLY) poly[k.a] = k.n;
+            else if (k.type == PALI) pali[k.a] = k.n;
+            else if (k.type == ROSE) sym[k.a] = k.n;
+            else if (k.type == WATCH) watch.push_back(k);
+            else edgeClues.push_back(k);
+        }
+        for (int i = 0; i < b.n; i++) if (sym[i] >= 0) { symAny |= 1ull << i; symTypes = max(symTypes, sym[i] + 1); }
+        symMask.assign(symTypes, 0);
+        for (int i = 0; i < b.n; i++) if (sym[i] >= 0) symMask[sym[i]] |= 1ull << i;
+        lo = 1; hi = b.n;
+        if (s.precision) lo = hi = s.precision;
+        if (s.rhi) lo = s.rlo, hi = s.rhi;
+        if (sampling && s.hi) lo = max(lo, s.lo), hi = min(hi, s.hi);
+        needShape = s.match || s.mismatch || !s.bank.empty() || !s.mingleSet.empty() || sampling;
+        for (auto &k : c) if (k.type == POLY || k.type == GEM || k.type == DELTA) needShape = true;
+        auto bound = [&](auto &list) { int a = 99, z = 0; for (int i : list) a = min(a, (int)shapes[i].size()), z = max(z, (int)shapes[i].size()); lo = max(lo, a); hi = min(hi, z); };
+        if (!s.bank.empty()) bound(s.bank);
+        if (!s.mingleSet.empty()) bound(s.mingleSet);
+    }
+    // Conditions that stay broken when the region grows.
+    bool growable(u64 m) const {
+        if (s.solitude && pop(m & symAny) > 1) return false;
+        if (s.rose) for (u64 k : symMask) if (pop(m & k) > 1) return false;
+        int a = 0, sz = pop(m); u64 t = m;
+        while (t) {
+            int i = low(t); t &= t - 1;
+            int v = area[i]; if (!v && poly[i] >= 0) v = shapes[poly[i]].size();
+            if (v) { if (a && a != v) return false; a = v; }
+        }
+        if (a && sz > a) return false;
+        for (auto &k : edgeClues) if ((m >> k.a & 1) && (m >> k.b & 1)) return false;
+        return true;
+    }
+    bool accept(u64 m, Cand &c) const {
+        int sz = pop(m);
+        if (sz < lo || sz > hi) return false;
+        if (s.rose && symTypes) for (u64 k : symMask) if (pop(m & k) != 1) return false;
+        if (s.match && b.n % sz) return false;
+        u64 t = m;
+        while (t) {
+            int i = low(t); t &= t - 1;
+            if (area[i] && area[i] != sz) return false;
+            if (pali[i] >= 0 && sidePattern(b, i, m) != pali[i]) return false;
+        }
+        c.m = m; c.size = sz; c.shape = -1;
+        if (needShape) {
+            c.shape = shapeId(b.cells(m));
+            if (!s.bank.empty() && find(s.bank.begin(), s.bank.end(), c.shape) == s.bank.end()) return false;
+            if (!s.mingleSet.empty() && !s.mingleSet.count(c.shape)) return false;
+            t = m;
+            while (t) { int i = low(t); t &= t - 1; if (poly[i] >= 0 && poly[i] != c.shape) return false; }
+        }
+        c.adj = b.dilate(m);
+        return true;
+    }
+    void grow(u64 m, u64 frontier, u64 banned, int size) {
+        if (overflow) return;
+        Cand c;
+        if (accept(m, c)) { cands.push_back(c); if (cands.size() > cap) { overflow = true; return; } }
+        if (++steps > 6000000) { overflow = true; return; }
+        if (size >= hi) return;
+        while (frontier) {
+            int i = low(frontier); u64 bit = 1ull << i; frontier &= ~bit;
+            u64 m2 = m | bit;
+            banned |= bit;
+            if (growable(m2)) grow(m2, (frontier | b.nbm[i]) & ~banned & ~m2, banned, size + 1);
+        }
+    }
+    long steps = 0;
+    void enumerate() {
+        cands.clear(); overflow = false; steps = 0;
+        if (s.boxy) {
+            for (int y = 0; y < b.h; y++) for (int x = 0; x < b.w; x++)
+                for (int hh = 1; y + hh <= b.h; hh++) for (int ww = 1; x + ww <= b.w; ww++) {
+                    if (ww * hh > hi) break;
+                    u64 m = 0; bool ok = true;
+                    for (int j = y; j < y + hh && ok; j++) for (int i = x; i < x + ww; i++) { int k = b.get(i, j); if (k < 0) { ok = false; break; } m |= 1ull << k; }
+                    if (!ok) break;
+                    Cand c;
+                    if (growable(m) && accept(m, c)) cands.push_back(c);
+                }
+            return;
+        }
+        u64 banned = 0;
+        for (int i = 0; i < b.n; i++) {
+            u64 bit = 1ull << i; banned |= bit;
+            if (growable(bit)) grow(bit, b.nbm[i] & ~banned, banned, 1);
+        }
+    }
+    void refilter(const vector<Cand> &base) {
+        cands.clear(); overflow = false;
+        for (auto &k : base) { Cand c; if (growable(k.m) && accept(k.m, c)) cands.push_back(c); }
+    }
+    bool pairOk(const Cand &p, const Cand &c) const {
+        if (p.m & c.m) return false;
+        if (s.match && p.shape != c.shape) return false;
+        if (s.mismatch && p.shape == c.shape) return false;
+        if (s.sizesep && p.size == c.size && (p.adj & c.m)) return false;
+        for (auto &k : edgeClues) {
+            const Cand *A, *B;
+            if ((p.m >> k.a & 1) && (c.m >> k.b & 1)) A = &p, B = &c;
+            else if ((p.m >> k.b & 1) && (c.m >> k.a & 1)) A = &c, B = &p;
+            else continue;
+            if (k.type == GEM && A->shape != B->shape) return false;
+            if (k.type == DELTA && A->shape == B->shape) return false;
+            if (k.type == INEQ && A->size <= B->size) return false;     // clue is stored larger side first
+            if (k.type == DIFF && abs(A->size - B->size) != k.n) return false;
+        }
+        return true;
+    }
+    bool cornersOk(const vector<int> &owner) const {
+        for (auto &k : watch) {
+            int o[4], c = 0, blanks = 0;
+            for (int j = 0; j < 4; j++) {
+                o[j] = owner[b.verts[k.a][j]];
+                if (o[j] < 0) { blanks++; continue; }
+                bool dup = false; for (int i = 0; i < j; i++) if (o[i] == o[j]) dup = true;
+                if (!dup) c++;
+            }
+            if (c > k.n || c + blanks < k.n) return false;
+        }
+        if (s.bricky) for (auto &v : b.verts) {
+            int a = owner[v[0]], c = owner[v[1]], d = owner[v[2]], e = owner[v[3]];
+            if (a < 0 || c < 0 || d < 0 || e < 0) continue;
+            if (a != c && d != e && a != d && c != e) return false;
+        }
+        return true;
+    }
+    // search
+    long nodes = 0, nodeCap = 200000;
+    int found = 0, want = 2;
+    bool aborted = false, shuffleOrder = false;
+    vector<int> owner; vector<Cand> chosen, solution;
+    void rec(const vector<Cand> &live, u64 left) {
+        if (found >= want || aborted) return;
+        if (++nodes > nodeCap) { aborted = true; return; }
+        if (!left) { found++; if (found == 1) solution = chosen; return; }
+        vector<int> cnt(b.n, 0);
+        for (auto &c : live) { u64 t = c.m; while (t) { cnt[low(t)]++; t &= t - 1; } }
+        int best = -1; u64 t = left;
+        while (t) { int i = low(t); t &= t - 1; if (best < 0 || cnt[i] < cnt[best]) best = i; }
+        if (!cnt[best]) return;
+        vector<Cand> opts;
+        for (auto &c : live) if (c.m >> best & 1) opts.push_back(c);
+        if (shuffleOrder) {
+            map<int, int> bySize; for (auto &c : opts) bySize[c.size]++;
+            vector<pair<double, int>> key;
+            for (size_t i = 0; i < opts.size(); i++) key.push_back({-log((rng() % 1000000 + 1) / 1000001.0) * bySize[opts[i].size], (int)i});
+            sort(key.begin(), key.end());
+            vector<Cand> o2; for (auto &k : key) o2.push_back(opts[k.second]);
+            opts.swap(o2);
+        }
+        for (auto &c : opts) {
+            int id = chosen.size(); u64 q = c.m;
+            while (q) { owner[low(q)] = id; q &= q - 1; }
+            if (cornersOk(owner)) {
+                vector<Cand> nx; nx.reserve(live.size() / 2);
+                for (auto &k : live) if (pairOk(c, k)) nx.push_back(k);
+                chosen.push_back(c); rec(nx, left & ~c.m); chosen.pop_back();
+            }
+            q = c.m; while (q) { owner[low(q)] = -1; q &= q - 1; }
+            if (found >= want || aborted) return;
+        }
+    }
+    int count(int limit, long capNodes) {
+        found = 0; want = limit; nodes = 0; nodeCap = capNodes; aborted = false;
+        owner.assign(b.n, -1); chosen.clear();
+        rec(cands, b.full());
+        return aborted ? -1 : found;
+    }
+    // deduction grader
+    // Tier 1: a cell with one possible piece; cells that always share a piece.
+    // Tier 2: a piece whose placement leaves some cell uncoverable is discarded.
+    // Returns the tier needed, or 9 when a deeper case split would be required.
+    int grade(int maxTier, double &score) {
+        vector<Cand> live = cands; u64 left = b.full();
+        owner.assign(b.n, -1);
+        int tier = 1, placed = 0; double work = 0;
+        while (left) {
+            bool moved = false;
+            vector<int> cnt(b.n, 0); vector<u64> both(b.n, ~0ull);
+            for (auto &c : live) { u64 t = c.m; while (t) { int i = low(t); t &= t - 1; cnt[i]++; both[i] &= c.m; } }
+            u64 t = left;
+            while (t) { int i = low(t); t &= t - 1; if (!cnt[i]) return 9; }
+            t = left;
+            while (t) {
+                int i = low(t); t &= t - 1;
+                if (cnt[i] != 1) continue;
+                Cand c; for (auto &k : live) if (k.m >> i & 1) c = k;
+                u64 q = c.m; while (q) { owner[low(q)] = placed; q &= q - 1; }
+                placed++; left &= ~c.m;
+                vector<Cand> nx; for (auto &k : live) if (pairOk(c, k)) nx.push_back(k);
+                live.swap(nx); moved = true; work += 0.3; break;
+            }
+            if (moved) { if (!cornersOk(owner)) return 9; continue; }
+            size_t before = live.size();
+            vector<Cand> nx;
+            for (auto &k : live) {
+                bool ok = true; u64 q = k.m;
+                while (q) { int i = low(q); q &= q - 1; if (both[i] & ~k.m) { ok = false; break; } }
+                // A cell outside k that always travels with a cell inside k rules k out.
+                if (ok) { u64 r = k.adj & left; while (r) { int i = low(r); r &= r - 1; if (both[i] & k.m) { ok = false; break; } } }
+                if (ok) nx.push_back(k);
+            }
+            if (nx.size() < before) { live.swap(nx); work += 0.6; continue; }
+            if (maxTier < 2 || live.size() > 2500) return 9;
+            tier = 2; nx.clear();
+            for (auto &c : live) {
+                u64 cover = c.m, q = c.m;
+                while (q) { owner[low(q)] = 1000; q &= q - 1; }
+                bool ok = cornersOk(owner);
+                q = c.m; while (q) { owner[low(q)] = -1; q &= q - 1; }
+                if (ok) { for (auto &k : live) if ((k.m & ~cover) && pairOk(c, k)) cover |= k.m; ok = (left & ~cover) == 0; }
+                if (ok) nx.push_back(c);
+            }
+            if (nx.size() == before) return 9;
+            work += 1.5 + 1.5 * log2(1.0 + before) / 8; live.swap(nx);
+        }
+        score = work + log2(1.0 + cands.size()) * 0.5 + b.n * 0.06;
+        return tier;
+    }
+};
+
+static vector<string> makeMask(const Spec &s) {
+    if (!s.mask.empty()) return s.mask;
+    for (;;) {
+        vector<string> m(s.h, string(s.w, '.'));
+        int k = s.holes, guard = 0;
+        while (k > 0 && guard++ < 200) {
+            int x = rnd(s.w), y = rnd(s.h);
+            if (m[y][x] == '#') continue;
+            int x2 = s.symmetric ? s.w - 1 - x : x;
+            if (x2 != x && k < 2) continue;
+            // Prefer edges: holes read as the silhouette of the window.
+            if (x > 0 && y > 0 && x < s.w - 1 && y < s.h - 1 && rnd(4)) continue;
+            m[y][x] = m[y][x2] = '#'; k -= x2 == x ? 1 : 2;
+        }
+        Board b; b.build(s.w, s.h, m);
+        if (k == 0 && b.connected(b.full())) return m;
+    }
+}
+
+int main(int argc, char **argv) {
+    if (argc < 5) { fprintf(stderr, "gen specs id seconds seed\n"); return 2; }
+    ifstream f(argv[1]); string line, id = argv[2]; Spec s; bool ok = false;
+    while (getline(f, line)) if (line.size() && line[0] != '#') { stringstream ss(line); string t; ss >> t; if (t == id) { s = parseSpec(line); ok = true; } }
+    if (!ok) { fprintf(stderr, "no spec %s\n", id.c_str()); return 2; }
+    buildMingle(s);
+    double limit = atof(argv[3]), t0 = now();
+    rng.seed(hash<string>()(id) ^ (u64)atoll(argv[4]) * 0x9E3779B97F4A7C15ull);
+
+    double bestCost = 1e9; string bestJson; int tries = 0, uniq = 0;
+    while (now() - t0 < limit) {
+        tries++;
+        vector<string> mask = makeMask(s);
+        Board b; b.build(s.w, s.h, mask);
+        if (b.n > 64) { fprintf(stderr, "%s: %d cells\n", id.c_str(), b.n); return 2; }
+        Problem gen(s, b, {}, true);
+        gen.cap = 300000;
+        // Rose and solitude are decided after sampling, so sample without them.
+        gen.enumerate();
+        if (gen.overflow || gen.cands.empty()) continue;
+        Problem probe(s, b, {}, false);
+        bool bounded = probe.hi <= 8 || s.boxy;
+        vector<Cand> base;
+        for (int rep = 0; rep < (s.holes ? 2 : 12) && now() - t0 < limit; rep++) {
+            gen.shuffleOrder = true;
+            if (gen.count(1, 3000) != 1) continue;
+            vector<Cand> sol = gen.solution;
+            if (sol.size() < 2) continue;
+            map<int, int> same; int most = 0; for (auto &c : sol) most = max(most, ++same[c.shape]);
+            if (most > s.maxSame) continue;
+            vector<int> own(b.n);
+            for (size_t r = 0; r < sol.size(); r++) for (int i = 0; i < b.n; i++) if (sol[r].m >> i & 1) own[i] = r;
+
+            vector<Clue> fixed, opt;
+            auto pick = [&](u64 m) { int k = rnd(pop(m)); while (k--) m &= m - 1; return low(m); };
+            if (s.rose) {
+                bool fits = true;
+                for (auto &c : sol) {
+                    if (c.size < s.rose) { fits = false; break; }
+                    u64 m = c.m; for (int k = 0; k < s.rose; k++) { int i = pick(m); m &= ~(1ull << i); fixed.push_back({ROSE, i, 0, k}); }
+                }
+                if (!fits) continue;
+            }
+            if (s.solitude) for (auto &c : sol) if (rnd(100) < s.solitude) fixed.push_back({ROSE, pick(c.m), 0, 0});
+            auto want = [&](const char *t) { return s.clue.count(t) && s.clue[t].second > 0; };
+            u64 symbols = 0; for (auto &k : fixed) symbols |= 1ull << k.a;
+            u64 used = symbols;
+            if (want("area")) for (auto &c : sol) { u64 m = c.m & ~used; if (m) { int i = pick(m); used |= 1ull << i; opt.push_back({AREA, i, 0, c.size}); } }
+            if (want("poly")) for (auto &c : sol) { u64 m = c.m & ~used; if (m && c.size >= 2) { int i = pick(m); used |= 1ull << i; opt.push_back({POLY, i, 0, c.shape}); } }
+            if (want("palisade")) for (int i = 0; i < b.n; i++) if (!(used >> i & 1)) opt.push_back({PALI, i, 0, sidePattern(b, i, sol[own[i]].m)});
+            if (want("watch")) for (size_t v = 0; v < b.verts.size(); v++) { set<int> o; for (int j : b.verts[v]) o.insert(own[j]); opt.push_back({WATCH, (int)v, 0, (int)o.size()}); }
+            for (size_t e = 0; e < b.edges.size(); e++) {
+                int p = b.edges[e][0], q = b.edges[e][1]; if (own[p] == own[q]) continue;
+                Cand &A = sol[own[p]], &B = sol[own[q]];
+                vector<Clue> c;
+                if (want("gemini") && A.shape == B.shape) c.push_back({GEM, p, q, 0});
+                if (want("delta") && A.shape != B.shape) c.push_back({DELTA, p, q, 0});
+                if (want("ineq") && A.size != B.size) c.push_back(A.size > B.size ? Clue{INEQ, p, q, 0} : Clue{INEQ, q, p, 0});
+                if (want("diff") && (A.size != B.size || rnd(3) == 0)) c.push_back({DIFF, p, q, abs(A.size - B.size)});
+                if (!c.empty()) opt.push_back(c[rnd(c.size())]);
+            }
+            shuffle(opt.begin(), opt.end(), rng);
+            { // At most the allowed number of each type, plus a margin the stripping pass removes.
+                map<int, int> cnt; vector<Clue> o2;
+                for (auto &k : opt) { int mx = s.clue[TN[k.type]].second; if (cnt[k.type] < mx + mx / 2 + 1) { cnt[k.type]++; o2.push_back(k); } }
+                opt.swap(o2);
+            }
+            if (bounded && base.empty()) {
+                Spec s2 = s; s2.rose = 0; s2.solitude = 0; Problem q(s2, b, {}, false); q.enumerate(); base = q.cands; if (base.empty()) break; }
+            double sc = 0; int tr = 9;
+            auto solvable = [&](const vector<Clue> &o) {
+                vector<Clue> all = fixed; all.insert(all.end(), o.begin(), o.end());
+                Problem p(s, b, all, false);
+                if (bounded) p.refilter(base); else p.enumerate();
+                if (p.overflow) return false;
+                if (p.count(2, 4000) != 1) return false;
+                double z = 0; int g = p.grade(min(s.tier, 2), z);
+                if (s.tier >= 3 && g == 9) { g = 3; z = 8 + log2(1.0 + p.nodes) * 2 + log2(1.0 + p.cands.size()) * 0.5 + b.n * 0.06; }
+                if (g > s.tier) return false;
+                sc = z; tr = g; return true;
+            };
+            if (!solvable(opt)) continue;
+            uniq++;
+            map<int, int> cnt; for (auto &k : opt) cnt[k.type]++;
+            for (int chunk = max(1, (int)opt.size() / 4); chunk >= 1; chunk /= 2) {
+                for (int i = 0; i < (int)opt.size() && now() - t0 < limit * 1.3;) {
+                    vector<Clue> o2; map<int, int> c2 = cnt;
+                    for (int j = 0; j < (int)opt.size(); j++) if (j < i || j >= i + chunk) o2.push_back(opt[j]); else c2[opt[j].type]--;
+                    bool okMin = true; for (auto &k : s.clue) for (int t = 0; t < NTYPES; t++) if (k.first == TN[t] && c2[t] < min(k.second.first, cnt[t])) okMin = false;
+                    if (okMin && solvable(o2)) { opt = o2; cnt = c2; } else i += chunk;
+                }
+            }
+            bool within = true;
+            for (auto &k : s.clue) for (int t = 0; t < NTYPES; t++) if (k.first == TN[t] && (cnt[t] < k.second.first || cnt[t] > k.second.second)) within = false;
+            if (!within) continue;
+            if (!solvable(opt)) continue;
+            double cost = fabs(sc - s.target) + 0.12 * opt.size();
+            if (cost >= bestCost) continue;
+            bestCost = cost;
+            ostringstream o;
+            o << "{\"id\":\"" << s.id << "\",\"island\":\"" << s.island << "\",\"hidden\":" << (s.hidden ? "true" : "false")
+              << ",\"tier\":" << tr << ",\"score\":" << round(sc * 10) / 10 << ",\"rows\":[";
+            for (int y = 0; y < b.h; y++) o << (y ? "," : "") << "\"" << mask[y] << "\"";
+            o << "],\"rules\":["; bool first = true;
+            auto rule = [&](const string &t) { o << (first ? "" : ",") << t; first = false; };
+            auto list = [&](const vector<int> &v) { string r; for (size_t i = 0; i < v.size(); i++) r += string(i ? "," : "") + "\"" + shapeStr(shapes[v[i]]) + "\""; return r; };
+            if (s.precision) rule("{\"t\":\"precision\",\"n\":" + to_string(s.precision) + "}");
+            if (s.rhi) rule("{\"t\":\"range\",\"lo\":" + to_string(s.rlo) + ",\"hi\":" + to_string(s.rhi) + "}");
+            if (s.boxy) rule("{\"t\":\"boxy\"}");
+            if (!s.bank.empty()) rule("{\"t\":\"bank\",\"shapes\":[" + list(s.bank) + "]}");
+            if (!s.mingle.empty()) rule("{\"t\":\"mingle\",\"shapes\":[" + list(s.mingle) + "]}");
+            if (s.rose) rule("{\"t\":\"rose\"}");
+            if (s.solitude) rule("{\"t\":\"solitude\"}");
+            if (s.match) rule("{\"t\":\"match\"}");
+            if (s.mismatch) rule("{\"t\":\"mismatch\"}");
+            if (s.sizesep) rule("{\"t\":\"sizesep\"}");
+            if (s.bricky) rule("{\"t\":\"bricky\"}");
+            o << "],\"clues\":["; first = true;
+            vector<Clue> all = fixed; all.insert(all.end(), opt.begin(), opt.end());
+            for (auto &k : all) {
+                string t = string("{\"t\":\"") + TN[k.type] + "\"";
+                if (k.type == WATCH) t += ",\"x\":" + to_string(b.vpos[k.a][0]) + ",\"y\":" + to_string(b.vpos[k.a][1]) + ",\"n\":" + to_string(k.n);
+                else if (k.type <= PALI || k.type == ROSE) {
+                    t += ",\"x\":" + to_string(b.cx[k.a]) + ",\"y\":" + to_string(b.cy[k.a]);
+                    t += k.type == POLY ? ",\"shape\":\"" + shapeStr(shapes[k.n]) + "\"" : ",\"n\":" + to_string(k.n);
+                } else {
+                    int p = min(k.a, k.b), q = max(k.a, k.b), d = b.cx[p] == b.cx[q] ? 1 : 0;
+                    t += ",\"x\":" + to_string(b.cx[p]) + ",\"y\":" + to_string(b.cy[p]) + ",\"d\":" + to_string(d);
+                    if (k.type == INEQ) t += ",\"n\":" + to_string(k.a == p ? 1 : -1);  // 1: right/lower side is smaller
+                    if (k.type == DIFF) t += ",\"n\":" + to_string(k.n);
+                }
+                rule(t + "}");
+            }
+            o << "],\"solution\":[";
+            for (int y = 0; y < b.h; y++) { o << (y ? ",\"" : "\""); for (int x = 0; x < b.w; x++) { int i = b.get(x, y); o << (i < 0 ? '#' : (char)(own[i] < 26 ? 'a' + own[i] : 'A' + own[i] - 26)); } o << "\""; }
+            o << "]}";
+            bestJson = o.str();
+            if (cost < 0.8) goto done;
+        }
+    }
+done:
+    fprintf(stderr, "%-6s tries=%d solvable=%d cost=%.2f %.0fs %s\n", id.c_str(), tries, uniq, bestCost, now() - t0, bestJson.empty() ? "NONE" : "ok");
+    if (bestJson.empty()) return 1;
+    puts(bestJson.c_str());
+    return 0;
+}

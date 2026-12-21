@@ -1,0 +1,115 @@
+class_name Hud
+extends Control
+## Overlay on the islands: where you are, and the ways out.
+
+signal journal_wanted
+signal workshop_wanted
+signal next_wanted
+
+var world: World
+var _place: Label
+var _count: Label
+var _toast: PanelContainer
+var _toast_text: Label
+var _margins: MarginContainer
+var _next: Button
+var _toast_tween: Tween
+
+
+func _init(w: World) -> void:
+	world = w
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	gui_input.connect(world.touch)
+	_margins = MarginContainer.new()
+	_margins.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_margins.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_margins)
+	var column := VBoxContainer.new()
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_margins.add_child(column)
+
+	var top := HBoxContainer.new()
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(top)
+	var sign_box := PanelContainer.new()
+	sign_box.add_theme_stylebox_override("panel", Kit.box(Kit.STONE, Vector2(24, 10)))
+	sign_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_child(sign_box)
+	var words := VBoxContainer.new()
+	words.add_theme_constant_override("separation", 0)
+	sign_box.add_child(words)
+	_place = Kit.label("", 42, Kit.IVORY, Kit.display())
+	_count = Kit.label("", 27, Kit.PALE)
+	words.add_child(_place)
+	words.add_child(_count)
+	top.add_child(Kit.spacer())
+	var prefs := _stone_icon("settings", "Settings", false)
+	prefs.pressed.connect(func() -> void: SettingsSheet.open(get_parent()))
+	top.add_child(prefs)
+
+	column.add_child(Kit.spacer())
+	_toast = PanelContainer.new()
+	_toast.add_theme_stylebox_override("panel", Kit.box(Kit.IVORY, Vector2(24, 14)))
+	_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_toast.visible = false
+	_toast.custom_minimum_size.x = 620
+	_toast.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_toast_text = Kit.paragraph("", 30)
+	_toast_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_toast.add_child(_toast_text)
+	column.add_child(_toast)
+	var bottom := HBoxContainer.new()
+	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(bottom)
+	var journal := _stone_icon("journal", "Journal", true)
+	journal.pressed.connect(func() -> void: journal_wanted.emit())
+	bottom.add_child(journal)
+	var bench := _stone_icon("bench", "Workshop", true)
+	bench.pressed.connect(func() -> void: workshop_wanted.emit())
+	bottom.add_child(bench)
+	bottom.add_child(Kit.spacer())
+	_next = Kit.button("Walk to next pane", "main")
+	_next.custom_minimum_size.y = 112
+	_next.mouse_filter = Control.MOUSE_FILTER_STOP
+	_next.pressed.connect(func() -> void: next_wanted.emit())
+	bottom.add_child(_next)
+	world.island_changed.connect(func(_i: int) -> void: refresh())
+	world.pane_found.connect(func(_id: String) -> void:
+		refresh()
+		say("You found a hidden pane."))
+	resized.connect(_fit)
+
+
+func _stone_icon(id: String, text: String, named: bool) -> IconButton:
+	var b := IconButton.make(id, text, named)
+	b._fill = Kit.STONE
+	b.mouse_filter = Control.MOUSE_FILTER_STOP  # or the island behind takes the tap too
+	b.custom_minimum_size.x = 132 if named else 96
+	return b
+
+
+func _ready() -> void:
+	_fit()
+	refresh()
+
+
+func _fit() -> void:
+	Kit.fit_margins(_margins, self)
+
+
+func refresh() -> void:
+	var i := world.island
+	var ids := Levels.visible_ids(i)
+	_place.text = Levels.ISLANDS[i].name
+	_count.text = "%d of %d panes" % [Levels.solved_count(ids), ids.size()]
+	_next.visible = Levels.next_id() != ""
+
+
+func say(text: String, secs := 3.5) -> void:
+	_toast_text.text = text
+	_toast.visible = true
+	if _toast_tween:
+		_toast_tween.kill()
+	_toast_tween = create_tween()
+	_toast_tween.tween_interval(secs)
+	_toast_tween.tween_callback(_toast.hide)

@@ -1,0 +1,112 @@
+class_name Tokens
+## Draws clue studs: ivory enamel with a dark rim, readable on any glass.
+
+const SYMBOL_COLOURS: Array[Color] = [Color("a81f30"), Color("1f4f9e"), Color("8a5200"), Color("1c6b41")]
+const SYMBOL_NAMES: Array[String] = ["Circle", "Square", "Triangle", "Diamond"]
+
+
+static func draw(ci: CanvasItem, clue: Dictionary, at: Vector2, cell: float) -> void:
+	var n := int(clue.get("n", 0))
+	match clue.t:
+		"area":
+			_stud(ci, at, cell * 0.32)
+			_number(ci, str(n), at, cell * 0.46)
+		"symbol":
+			_stud(ci, at, cell * 0.32)
+			symbol(ci, n, at, cell * 0.19)
+		"poly":
+			_plate(ci, at, cell * 0.33)
+			shape(ci, Shapes.parse(clue.shape), at, cell * 0.5, Kit.INK)
+		"palisade":
+			_palisade(ci, n, at, cell)
+		"watch":
+			var r := cell * 0.24
+			var p := PackedVector2Array([at + Vector2(0, -r), at + Vector2(r, 0), at + Vector2(0, r), at + Vector2(-r, 0)])
+			var o := PackedVector2Array()
+			for q in p:
+				o.append(at + (q - at) * 1.28)
+			ci.draw_colored_polygon(o, Kit.LEAD)
+			ci.draw_colored_polygon(p, Kit.IVORY)
+			_number(ci, str(n), at, cell * 0.32)
+		"gemini":
+			_stud(ci, at, cell * 0.2)
+			for x in [-1, 1]:
+				ci.draw_line(at + Vector2(x * cell * 0.055, -cell * 0.09), at + Vector2(x * cell * 0.055, cell * 0.09), Kit.INK, cell * 0.05)
+			for y in [-1, 1]:
+				ci.draw_line(at + Vector2(-cell * 0.11, y * cell * 0.1), at + Vector2(cell * 0.11, y * cell * 0.1), Kit.INK, cell * 0.03)
+		"delta":
+			_stud(ci, at, cell * 0.2)
+			_triangle(ci, at + Vector2(0, cell * 0.015), cell * 0.12, Kit.INK)
+			_triangle(ci, at + Vector2(0, cell * 0.02), cell * 0.05, Kit.IVORY)
+		"ineq":
+			_stud(ci, at, cell * 0.2)
+			var turn := (0.0 if n == 1 else PI) + (0.0 if int(clue.get("d", 0)) == 0 else PI / 2)
+			var pts := PackedVector2Array()
+			for q: Vector2 in [Vector2(-0.07, -0.1), Vector2(0.09, 0), Vector2(-0.07, 0.1)]:
+				pts.append(at + (q * cell).rotated(turn))
+			ci.draw_polyline(pts, Kit.INK, cell * 0.055, true)
+		"diff":
+			_plate(ci, at, cell * 0.18)
+			_number(ci, str(n), at, cell * 0.32)
+
+
+static func _stud(ci: CanvasItem, at: Vector2, r: float) -> void:
+	ci.draw_circle(at, r * 1.14, Kit.LEAD, true, -1, true)
+	ci.draw_circle(at, r, Kit.IVORY, true, -1, true)
+
+
+static func _plate(ci: CanvasItem, at: Vector2, r: float) -> void:
+	var v := Vector2(r, r)
+	ci.draw_rect(Rect2(at - v * 1.16, v * 2.32), Kit.LEAD)
+	ci.draw_rect(Rect2(at - v, v * 2), Kit.IVORY)
+
+
+static func _number(ci: CanvasItem, text: String, at: Vector2, size: float) -> void:
+	var s := maxi(8, int(size * (1.0 if text.length() < 2 else 0.85)))
+	var w := Kit.bold.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x
+	ci.draw_string(Kit.bold, at + Vector2(-w / 2, s * 0.32), text, HORIZONTAL_ALIGNMENT_LEFT, -1, s, Kit.INK)
+
+
+static func _triangle(ci: CanvasItem, at: Vector2, r: float, c: Color) -> void:
+	ci.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -r), at + Vector2(r * 1.05, r * 0.8), at + Vector2(-r * 1.05, r * 0.8)]), c)
+
+
+static func symbol(ci: CanvasItem, kind: int, at: Vector2, r: float) -> void:
+	var c := SYMBOL_COLOURS[kind]
+	match kind:
+		0:
+			ci.draw_circle(at, r, c, true, -1, true)
+		1:
+			ci.draw_rect(Rect2(at - Vector2(r, r) * 0.88, Vector2(r, r) * 1.76), c)
+		2:
+			_triangle(ci, at, r * 1.12, c)
+		3:
+			var d := r * 1.2
+			ci.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -d), at + Vector2(d, 0), at + Vector2(0, d), at + Vector2(-d, 0)]), c)
+
+
+## Closed sides are thick, open sides a thin line.
+static func _palisade(ci: CanvasItem, n: int, at: Vector2, cell: float) -> void:
+	_plate(ci, at, cell * 0.3)
+	var closed: Array = [[], [3], [0, 3], [1, 3], [0, 2, 3], [0, 1, 2, 3]][n]
+	var r := cell * 0.18
+	var corner: Array[Vector2] = [Vector2(r, -r), Vector2(r, r), Vector2(-r, r), Vector2(-r, -r)]
+	for side in 4:
+		var a := at + corner[side]
+		var b := at + corner[(side + 1) % 4]
+		ci.draw_line(a, b, Color(Kit.INK, 0.4), maxf(1.5, cell * 0.018))
+	for side: int in closed:
+		var a := at + corner[side]
+		var b := at + corner[(side + 1) % 4]
+		var ext := (b - a).normalized() * cell * 0.035
+		ci.draw_line(a - ext, b + ext, Kit.INK, cell * 0.07)
+
+
+static func shape(ci: CanvasItem, cells: Array[Vector2i], at: Vector2, extent: float, c: Color) -> void:
+	var hi := Vector2i.ZERO
+	for p in cells:
+		hi = hi.max(p)
+	var u := extent / maxf(2.6, maxi(hi.x, hi.y) + 1)
+	var origin := at - Vector2(hi + Vector2i.ONE) * u / 2
+	for p in cells:
+		ci.draw_rect(Rect2(origin + Vector2(p) * u + Vector2.ONE * u * 0.05, Vector2.ONE * u * 0.9), c)

@@ -1,0 +1,159 @@
+extends Node
+## Test driver, added to the main scene by tests/drive.sh: runs a script of touches and saves screenshots.
+## Steps come from the file named after "--script=" (see drive.sh): one JSON array per line: wait, shot, tap, at, drag, swipe, solve, key, type, focus, back, eval.
+
+var _steps: Array = []
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--script="):
+			for line in FileAccess.get_file_as_string(a.substr(9)).split("\n", false):
+				_steps.append(JSON.parse_string(line))
+	_run.call_deferred()
+	# A script error ends _run without quitting.
+	get_tree().create_timer(70).timeout.connect(func() -> void:
+		print("STOPPED before the last step")
+		get_tree().quit())
+
+
+func _wait(sec: float) -> void:
+	await get_tree().create_timer(sec).timeout
+
+
+func _touch(at: Vector2, down: bool) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = down
+	e.position = at
+	e.global_position = at
+	get_viewport().push_input(e, true)
+
+
+func _move(at: Vector2, by := Vector2.ZERO) -> void:
+	var e := InputEventMouseMotion.new()
+	e.position = at
+	e.global_position = at
+	e.relative = by
+	e.button_mask = MOUSE_BUTTON_MASK_LEFT
+	get_viewport().push_input(e, true)
+
+
+func _button(text: String) -> Button:
+	var found: Button = null
+	for b: Button in get_tree().root.find_children("*", "Button", true, false):
+		var labels := [b.text, b.tooltip_text, b.accessibility_name, b.get("caption")]
+		if b.is_visible_in_tree() and not b.is_queued_for_deletion() and labels.has(text):
+			found = b
+	return found
+
+
+func _board() -> BoardView:
+	var out: BoardView = null
+	for b: BoardView in get_tree().root.find_children("*", "BoardView", true, false):
+		if b.is_visible_in_tree() and b.mouse_filter == Control.MOUSE_FILTER_STOP and not b.is_queued_for_deletion():
+			out = b
+	return out
+
+
+func _run() -> void:
+	await _wait(0.6)
+	for s: Array in _steps:
+		match s[0]:
+			"wait":
+				await _wait(s[1])
+			"shot":
+				await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_png(s[1])
+			"tap":
+				var b := _button(s[1])
+				if b == null:
+					print("MISSING button ", s[1])
+					continue
+				var up: Node = b
+				while up:
+					up = up.get_parent()
+					if up is ScrollContainer:
+						up.ensure_control_visible(b)
+						await _wait(0.05)
+				var c := b.get_global_rect().get_center()
+				if b.disabled or not get_viewport().get_visible_rect().has_point(c):
+					print("UNREACHABLE button %s at %s" % [s[1], c])
+				_touch(c, true)
+				await _wait(0.05)
+				_touch(c, false)
+				await _wait(0.3)
+				print("tapped ", s[1])
+			"at":
+				_touch(Vector2(s[1], s[2]), true)
+				await _wait(0.05)
+				_touch(Vector2(s[1], s[2]), false)
+				await _wait(0.3)
+			"drag":  # board coordinates in cells: x1 y1 x2 y2 ...
+				var v := _board()
+				var o := v.global_position + v.board_rect().position
+				var u := v.board_rect().size.x / v.pane.width
+				var at := o + Vector2(s[1], s[2]) * u
+				_touch(at, true)
+				for i in range(3, s.size(), 2):
+					var to := o + Vector2(s[i], s[i + 1]) * u
+					for k in 12:
+						_move(at.lerp(to, (k + 1) / 12.0))
+						await get_tree().process_frame
+					at = to
+				_touch(at, false)
+				await _wait(0.15)
+			"swipe":  # a finger dragged from x1 y1 to x2 y2, in canvas units
+				Input.emulate_touch_from_mouse = true
+				var a := Vector2(s[1], s[2])
+				var b := Vector2(s[3], s[4])
+				_touch(a, true)
+				for k in 15:
+					_move(a.lerp(b, (k + 1) / 15.0), (b - a) / 15.0)
+					await get_tree().process_frame
+				_touch(b, false)
+				Input.emulate_touch_from_mouse = false
+				await _wait(0.4)
+			"solve":  # lays every missing lead with taps
+				var v := _board()
+				var want := v.pane.solution_cuts()
+				var u := v.board_rect().size.x / v.pane.width
+				for e in want.size():
+					if v.state.cuts[e] == want[e]:
+						continue
+					var p := v.pane.edge_pos[e]
+					var mid := Vector2(p.x + 1, p.y + 0.5) if p.z == 0 else Vector2(p.x + 0.5, p.y + 1)
+					var at := v.global_position + v.board_rect().position + mid * u
+					_touch(at, true)
+					_touch(at, false)
+					await get_tree().process_frame
+				await _wait(0.2)
+			"key":
+				var e := InputEventKey.new()
+				e.keycode = OS.find_keycode_from_string(s[1])
+				e.physical_keycode = e.keycode
+				e.shift_pressed = s.size() > 2
+				e.pressed = true
+				get_viewport().push_input(e, true)
+				await _wait(0.1)
+				var r: InputEventKey = e.duplicate()
+				r.pressed = false
+				get_viewport().push_input(r, true)
+			"type":  # into the first visible text field
+				for f: LineEdit in get_tree().root.find_children("*", "LineEdit", true, false):
+					if f.is_visible_in_tree() and f.editable:
+						f.grab_focus()
+						f.text = s[1]
+						f.text_changed.emit(s[1])
+			"focus":
+				var f := get_viewport().gui_get_focus_owner()
+				print("focus ", f.accessibility_name if f is Button and f.accessibility_name else (f.text if f is Button else str(f)))
+			"back":
+				get_tree().root.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+				await _wait(0.3)
+			"eval":
+				var ex := Expression.new()
+				ex.parse(s[1], ["main", "Save", "Levels", "board"])
+				print(s[1], " = ", ex.execute([get_tree().root.get_node("Main"), get_node("/root/Save"), get_node("/root/Levels"), _board()], self))
+	get_tree().quit()
