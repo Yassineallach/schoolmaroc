@@ -2263,3 +2263,175 @@ Use ONLY the drawing and painting style of the attached image, ignore its subjec
 Draw: « les moines-guerriers », the warrior monks of Japan. Japan, 12th century, dawn, a mountain covered in tall cedars and mist. RIGHT HALF, the focal point, standing guard at the top of worn stone steps: A WARRIOR MONK, a broad, powerful Japanese man of about forty, a stern weathered face, his head wrapped in a white cloth cowl that leaves only his face showing; a dark monk's robe over armour of small laced plates, the edge of the armour visible at the chest and hips, a string of large Buddhist prayer beads around his neck, high wooden clogs; he holds upright a naginata: a long wooden pole ending in a curved blade. BEHIND HIM, far right: the great wooden gate of a Buddhist temple with a sweeping tiled roof, half hidden by the cedars. LEFT HALF: misty mountain ridges fading into calm, very pale sky — keep the whole upper-left quarter empty and pale. No moon, no sun.
 Isolated on a plain white background.
 ```
+
+---
+
+## Act 21 — Les sôhei (clips 215–227): 21 paintings
+
+**G269 — A land at war**
+*Idea:* Clip 215 (1st): the restless history of feudal Japan: one great battle seen from above.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Au cours de l'histoire tourmentée du Japon féodal, de nombreuses guerres ont été livrées… » Japan, 12th century, a wide river plain seen from a hillside. CENTRE, the focal point: two armies of mounted samurai and foot soldiers clashing in the shallow river, water spraying, plain banners flying, bows and long spears. FOREGROUND LEFT, small, on the hill: a peasant couple with a child, seen from behind, watching in fear. BACKGROUND: smoke rising from a far village. No blood.
+Isolated on a plain white background.
+```
+
+**G270 — Life changed by war**
+*Idea:* Clip 215 (2nd, « qui ont influencé »): war shapes everyday life: peasants build a wall under a warrior's orders beside their own fields.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « …qui ont influencé l'organisation sociale, la culture et bien des aspects de la vie des anciens Japonais ». Japan, 12th century, a village of thatched houses. CENTRE, the focal point: peasants, men and women, hauling logs and raising a wooden palisade around their village. RIGHT: a mounted samurai in armour pointing, giving orders. LEFT: an old man teaching a boy to string a bow, a hoe lying forgotten beside them. BACKGROUND: rice fields, half abandoned.
+Isolated on a plain white background.
+```
+
+**G271 — The warrior class**
+*Idea:* Clip 216 (1st): a place apart: a samurai rides by and the whole street bows.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « La classe guerrière occupait une place particulière dans la société japonaise ». Japan, late 12th century, a town street. CENTRE, the focal point: a proud samurai of about forty on a tall horse, in fine armour of laced plates with large square shoulder guards, a long bow in his hand, his helmet carried by a servant walking beside him. ON BOTH SIDES: townspeople and peasants kneeling and bowing low as he passes. No crescent on the helmet.
+Isolated on a plain white background.
+```
+
+**G272 — Just below the throne**
+*Idea:* Clip 216 (2nd, « Les célèbres »): the hierarchy in one picture: samurai kneeling below, court nobles above them, the emperor hidden behind his blind at the top.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Les célèbres samouraïs détenaient la position la plus prestigieuse, juste après la noblesse ou la famille impériale ». Japan, late 12th century, the imperial palace in Kyoto, a hall open onto a courtyard, arranged like three steps. TOP, at the back: a hanging bamboo blind, and behind it only the faint seated silhouette of the emperor. MIDDLE, on the raised wooden floor: four court nobles in wide silk robes and tall black-lacquered caps, seated in two facing rows. BOTTOM, in the courtyard, the focal point: three samurai in formal robes, swords at their sides, kneeling upright, just below the nobles.
+Isolated on a plain white background.
+```
+
+**G273 — The rivals**
+*Idea:* Clip 217: the samurai were not the only elite warriors: a samurai and a warrior monk face each other.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Mais les samouraïs n'étaient pas les seuls guerriers d'élite à se battre sur les champs de bataille, et ils avaient eux aussi des rivaux tout aussi redoutables ». Japan, 12th century, a misty battlefield of tall grass. The two men are the same size and stand face to face. LEFT: a samurai in armour of laced plates with large square shoulder guards and a plain helmet, his sword drawn. RIGHT, the focal point: THE WARRIOR MONK (the same man every time): a broad, powerful Japanese man of about forty, a stern weathered face, his head wrapped in a white cloth cowl that leaves only his face showing; a dark monk's robe over armour of small laced plates, a string of large Buddhist prayer beads around his neck, high wooden clogs; a naginata: a long wooden pole ending in a curved blade, levelled at the samurai. BEHIND EACH, faint in the mist: their companions, samurai on the left, white-cowled monks on the right. No crescent on the helmet.
+Isolated on a plain white background.
+```
+
+**G274 — The people suffer**
+*Idea:* Clip 218 (1st): the misfortunes of war: a family flees its burnt village.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Les guerres ont causé de nombreux malheurs à la population japonaise ». Japan, 12th century, evening. CENTRE, the focal point: a peasant family walking away along a road: a father bent under a bundle, a mother carrying a baby on her back, a small girl holding her hand and looking back. BEHIND THEM: the charred beams of burnt thatched houses, thin smoke rising. No bodies, no blood.
+Isolated on a plain white background.
+```
+
+**G275 — Bandits at the temple**
+*Idea:* Clip 218 (2nd, « Les groupes »): in the chaos, bandits attack even a sacred temple.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Les groupes criminels se multipliaient sans cesse, profitant du chaos et de l'instabilité des gouvernements pour attaquer les villages et même les temples sacrés ». Japan, 12th century, night, the courtyard of a Buddhist temple. LEFT, the focal point: a gang of ragged bandits with torches, clubs and rusty swords bursting through the broken wooden gate; one already carries off a gilded candlestick and a rolled painting. RIGHT, on the steps of the hall: two unarmed monks with shaved heads and plain robes, arms spread to protect the door. No crest, no symbol on the temple. No blood.
+Isolated on a plain white background.
+```
+
+**G276 — Learning to fight**
+*Idea:* Clip 219: to defend their sanctuary, peaceful monks take up arms training.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « La nécessité de défendre leurs sanctuaires a poussé les moines bouddhistes à pratiquer les arts martiaux ». Japan, 12th century, morning, a temple courtyard. CENTRE, the focal point: a dozen monks with shaved heads and plain robes, sleeves tied back, in rows, practising the same lunge with long wooden training poles. RIGHT: an older monk correcting the grip of a clumsy young one. BACKGROUND: the temple hall, its broken gate being repaired. No crest, no symbol on the temple.
+Isolated on a plain white background.
+```
+
+**G277 — A violent past**
+*Idea:* Clip 220 (1st): some monks had been thieves and mercenaries: under the robe, the scars.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Cela était possible parce que certains moines avaient un passé violent de voleurs, de mercenaires… » Japan, 12th century, a monk's bare cell at dusk. CENTRE, the focal point: a big, tough monk of about forty-five, shaved head, a broken nose, a scar through one eyebrow, his robe slipped off one shoulder to show old sword scars on his back and arm; kneeling, he looks down at a worn dagger and a bandit's cloth mask lying in an open wooden box. BESIDE HIM: his prayer beads and a small oil lamp.
+Isolated on a plain white background.
+```
+
+**G278 — From sword to prayer**
+*Idea:* Clip 220 (2nd, « ou même »): a former samurai becomes a monk: his hair is shaved, his swords laid down.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « …ou même d'anciens samouraïs qui avaient ensuite décidé de chercher une vie de paix et d'harmonie ». Japan, 12th century, a quiet temple veranda opening onto a garden. CENTRE, the focal point: a samurai of about forty, a calm, tired face, kneeling with eyes closed while an old monk shaves his head with a razor; half of his long hair is already gone. IN FRONT OF HIM: his sword and his helmet laid on the floor beside a folded monk's robe. No crest, no symbol on the temple.
+Isolated on a plain white background.
+```
+
+**G279 — The sōhei**
+*Idea:* Clip 221 (1st): in the tenth century the sōhei appear: a column of armed monks comes down from the mountain temple. Space for the date.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Vers le dixième siècle sont apparus des groupes armés de moines bouddhistes appelés sôhéï, ce qui signifie « moines-guerriers » ». Japan, about 970, a long stone stairway down a forested mountain. RIGHT, leading, the focal point: THE WARRIOR MONK (the same man every time): a broad, powerful Japanese man of about forty, a stern weathered face, his head wrapped in a white cloth cowl that leaves only his face showing; a dark monk's robe over armour of small laced plates, a string of large Buddhist prayer beads around his neck, high wooden clogs; a naginata: a long wooden pole ending in a curved blade. BEHIND HIM: a long column of warrior monks in white cloth cowls and dark robes over light armour, holding naginata, coming down the steps out of the mist from a temple roof high above. UPPER LEFT: open pale sky, kept empty. No crest, no symbol on the temple.
+Isolated on a plain white background.
+```
+
+**G280 — Feared**
+*Idea:* Clip 221 (2nd, « Ils se sont »): their military skill is soon feared: mounted samurai recoil before a wall of monks.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Ils se sont vite fait reconnaître et redouter pour leur expertise militaire ». Japan, 11th century, a road at the edge of a forest. LEFT, the focal point: a tight line of warrior monks in white cloth cowls and dark robes over light armour, holding naginata, blades lowered together like a hedge, advancing in step. RIGHT: three mounted samurai in armour, their horses rearing and turning back, one rider losing his bow. No crescent on the helmets, no blood.
+Isolated on a plain white background.
+```
+
+**G281 — Divided**
+*Idea:* Clip 222 (1st): no central command: monks of two rival branches block each other's way on a bridge.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Les divisions religieuses entre les branches du bouddhisme faisaient que les sôhéï n'avaient pas de direction centralisée ». Japan, 11th century, a wooden bridge over a mountain torrent. The two groups are clearly different. LEFT HALF: warrior monks in white cowls and dark robes. RIGHT HALF: warrior monks in dark cowls and pale robes. CENTRE, the focal point: the two leaders face to face in the middle of the bridge, naginata crossed, shouting at each other. ABOVE, on two opposite hills: two different temples, one on each side. No crest, no symbol.
+Isolated on a plain white background.
+```
+
+**G282 — A regional chief**
+*Idea:* Clip 222 (2nd, « Ils étaient »): each region has its chief with his own interests: the warrior monk receives tribute and gives orders.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Ils étaient commandés par des chefs régionaux, qui avaient leurs propres intérêts ». Japan, 12th century, inside a temple hall. CENTRE, the focal point, seated on a low platform like a lord: THE WARRIOR MONK (the same man every time): a broad, powerful Japanese man of about forty, a stern weathered face, his head wrapped in a white cloth cowl that leaves only his face showing; a dark monk's robe over armour of small laced plates, a string of large Buddhist prayer beads around his neck, high wooden clogs; a naginata: a long wooden pole ending in a curved blade lying beside him; he points with one hand, giving an order. LEFT: two armed monks kneeling, listening. RIGHT: peasants setting down rice bales, a chest and rolls of cloth as dues to the temple. No crest, no symbol on the temple.
+Isolated on a plain white background.
+```
+
+**G283 — A temple army**
+*Idea:* Clip 223 (1st): some temples keep a regular army: ranks of monks in the great courtyard.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Certains temples ont commencé à entretenir une armée régulière de moines-guerriers ». Japan, 12th century, the vast courtyard of a great Buddhist temple, seen from slightly above. CENTRE, the focal point: hundreds of warrior monks in white cloth cowls and dark robes over light armour, holding naginata, standing in perfectly straight ranks. RIGHT: racks of spare naginata and bows, and a monk handing out weapons. BACKGROUND: a large temple hall and a five-storey pagoda. No crest, no symbol on the temple.
+Isolated on a plain white background.
+```
+
+**G284 — The three great temples**
+*Idea:* Clip 223 (2nd, « Les principaux »): a painted map: the three temples where they really are. I write each name beside its temple as it is said.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Les principaux étaient l'Ènryakou-dji, près de Kyôto ; le Tôdaï-dji, dans la ville de Nara ; et le Mii-déra, bâti près du mont Hiéï ». An old-style illustrated bird's-eye map of the region of Kyoto, north at the top, pale land with a few soft hills and small trees. RIGHT: a long lake running from the top edge down to the middle of the picture, narrowing to a river at its southern end (Lake Biwa). LEFT OF THE LAKE, in the upper part: one tall forested mountain (Mount Hiei). LEFT OF THE MOUNTAIN, at its foot: a small walled city with streets in a grid (Kyoto). Three temples, drawn large and clearly, are the focal points: FIRST TEMPLE, on top of the mountain: a cluster of temple halls among cedars. SECOND TEMPLE, on the south-western shore of the lake, just below and to the right of the mountain: a temple hall with a hanging bell. THIRD TEMPLE, at the bottom centre, far to the south, with wide empty land between it and the others: one huge temple hall with a two-tiered roof (Nara). Keep an empty pale space beside each of the three temples. No labels, no writing, no compass, no crest or symbol.
+Isolated on a plain white background.
+```
+
+**G285 — Temple fortress**
+*Idea:* Clip 224: a fortified temple pushes back its attackers.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Beaucoup de ces temples étaient fortifiés et devenaient de véritables forteresses pour repousser les envahisseurs ». Japan, 12th century, a temple on a steep hill surrounded by a stone base, a thick wall and a wooden watchtower. CENTRE, the focal point: warrior monks in white cloth cowls and dark robes over light armour, holding naginata and bows, lined up along the top of the wall, defending it; one shoots an arrow. BELOW, LEFT: attacking soldiers with ladders and wooden shields sliding back down the slope. BEHIND THE WALL: the curved roofs of the temple and a pagoda. No crest, no symbol on the temple. No blood.
+Isolated on a plain white background.
+```
+
+**G286 — The yamabushi**
+*Idea:* Clip 225: another group, feared as supernatural: a mountain hermit appears in the mist and soldiers freeze.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Il existait aussi un autre groupe de moines qui inspirait une peur surnaturelle à leurs ennemis : les yamabouchi, les « moines des montagnes » ». Japan, 12th century, a mountain pass in thick mist, dusk. RIGHT, on a high rock above the path, the focal point: THE YAMABUSHI (the same man every time): a gaunt Japanese mountain hermit of about fifty, long wild grey hair and a long grey beard, piercing eyes; a tiny round black-lacquered cap tied on his forehead, a loose pale robe with a sash of six round pompoms on the chest, wide trousers tied at the shins, straw sandals; blowing into a large conch shell, a ringed metal staff in his other hand, the mist swirling around him. LEFT, below on the path: four soldiers with spears, frozen in fear, one stepping back. No moon.
+Isolated on a plain white background.
+```
+
+**G287 — Hermits**
+*Idea:* Clip 226: they live alone on wild, hard-to-reach mountains among animals.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « Les yamabouchi vivaient en ermites dans des montagnes difficiles d'accès et pleines d'animaux sauvages ». Japan, 12th century, a narrow ledge high on a sheer mountainside, a waterfall behind. CENTRE, the focal point, seated calmly before a small cave: THE YAMABUSHI (the same man every time): a gaunt Japanese mountain hermit of about fifty, long wild grey hair and a long grey beard, piercing eyes; a tiny round black-lacquered cap tied on his forehead, a loose pale robe with a sash of six round pompoms on the chest, wide trousers tied at the shins, straw sandals; his ringed staff leaning on the rock, a small fire beside him. LEFT, on the rocks, watching him: a bear with a pale mark on its chest. RIGHT, above: a wolf on a ridge and two monkeys in a twisted pine. FAR BELOW: the valley lost in clouds.
+Isolated on a plain white background.
+```
+
+**G288 — The fire ritual**
+*Idea:* Clip 227 (1st): their mysteries: a secret fire ceremony at night in the forest.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « De nombreux mystères entourent les yamabouchi, car leurs pratiques religieuses impliquaient des concepts ésotériques… » Japan, 12th century, night, a forest clearing in front of a great rock tied with a thick straw rope. CENTRE, the focal point, behind a tall crackling bonfire of stacked logs: THE YAMABUSHI (the same man every time): a gaunt Japanese mountain hermit of about fifty, long wild grey hair and a long grey beard, piercing eyes; a tiny round black-lacquered cap tied on his forehead, a loose pale robe with a sash of six round pompoms on the chest, wide trousers tied at the shins, straw sandals; arms raised, throwing small wooden sticks into the flames. LEFT AND RIGHT: four other mountain hermits in the same clothes, seated in a half circle, hands joined, faces lit by the fire. Smoke rises in strange curls between the black trees. No moon, no writing on the sticks.
+Isolated on a plain white background.
+```
+
+**G289 — The exorcism**
+*Idea:* Clip 227 (2nd, « ésotériques »): exorcism, divination, magic: the hermit drives a spirit out of a sick man.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « …dont l'exorcisme, la divination et la magie ». Japan, 12th century, night, inside a poor farmhouse lit by one oil lamp. LEFT, standing, the focal point: THE YAMABUSHI (the same man every time): a gaunt Japanese mountain hermit of about fifty, long wild grey hair and a long grey beard, piercing eyes; a tiny round black-lacquered cap tied on his forehead, a loose pale robe with a sash of six round pompoms on the chest, wide trousers tied at the shins, straw sandals; prayer beads stretched between his hands, chanting fiercely. RIGHT: a sick man half raised on his straw mat, his mouth open, while a pale shape of smoke like a snarling fox slips out of him and flees toward the open door. BEHIND HIM: his wife and an old woman, holding each other.
+Isolated on a plain white background.
+```

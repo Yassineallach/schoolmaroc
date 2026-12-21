@@ -413,3 +413,32 @@ re-recorded in full (samurai_edit_2) and gain-matched to the clips they replace 
 - Clip 201: « most ordinary people disliked the samurai » is a generalisation.
 - Clip 210: FIXED by re-recording (21 Dec 2026): about three hundred retainers dismissed, forty-seven swore revenge.
 - Clip 213: FIXED by re-recording (21 Dec 2026): they gave themselves up, the shogunate condemned them, forty-six died.
+
+## Act 21 — Les sôhei (clips 215–227): 21 paintings
+| Code | Clip | Painting | Words |
+|---|---|---|---|
+| G269 | 215 (1st) | A land at war | — |
+| G270 | 215 (2nd, « qui ont influencé ») | Life changed by war | — |
+| G271 | 216 (1st) | The warrior class | — |
+| G272 | 216 (2nd, « Les célèbres ») | Just below the throne | — |
+| G273 | 217 | The rivals | — |
+| G274 | 218 (1st) | The people suffer | — |
+| G275 | 218 (2nd, « Les groupes ») | Bandits at the temple | — |
+| G276 | 219 | Learning to fight | — |
+| G277 | 220 (1st) | A violent past | — |
+| G278 | 220 (2nd, « ou même ») | From sword to prayer | — |
+| G279 | 221 (1st) | The sōhei | *Xe siècle* |
+| G280 | 221 (2nd, « Ils se sont ») | Feared | — |
+| G281 | 222 (1st) | Divided | — |
+| G282 | 222 (2nd, « Ils étaient ») | A regional chief | — |
+| G283 | 223 (1st) | A temple army | — |
+| G284 | 223 (2nd, « Les principaux ») | The three great temples | *Ènryakou-dji*, *Tôdaï-dji*, *Mii-déra* |
+| G285 | 224 | Temple fortress | — |
+| G286 | 225 | The yamabushi | — |
+| G287 | 226 | Hermits | — |
+| G288 | 227 (1st) | The fire ritual | — |
+| G289 | 227 (2nd, « ésotériques ») | The exorcism | — |
+
+## Claims in clips 215–227 that are doubtful
+- Clip 221: the armed monks do appear in the tenth century, but the word « sôhéï » itself is only recorded much later (Edo period). Acceptable.
+- Clip 225: the yamabouchi are followers of Chouguèndô (mountain asceticism mixing Buddhism and older beliefs), not strictly Buddhist monks. Acceptable.
