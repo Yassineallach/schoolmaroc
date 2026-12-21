@@ -8,12 +8,13 @@ here is synthesized from scratch with OPERAND's own voices (struck partials, fil
 crackles), and a small search tunes each voice's decay, tilt, filter and noise mix until its
 measured numbers land close to the target's.
 
-Usage (from operand/): python3 tools/tune-sounds.py    (needs numpy; ffmpeg for the loops)
+Usage (from operand/): python3 tools/tune-sounds.py [names]   (needs numpy; ffmpeg for the loops)
 Run after tools/make-sounds.py: it overwrites the effects listed in RECIPES below.
 """
 import json
 import os
 import subprocess
+import sys
 import wave
 
 import numpy as np
@@ -66,6 +67,14 @@ def highpass(x, cutoff):
     return x - lowpass(x, cutoff)
 
 
+def steep(x, lo, hi, order=10):
+    """Band filter with sharp edges: bright without spilling hiss above `hi`."""
+    y = np.concatenate([x, np.zeros(min(len(x), SR // 8))])
+    f = np.fft.rfftfreq(len(y), 1 / SR) + 1e-6
+    g = 1 / np.sqrt((1 + (f / hi) ** (2 * order)) * (1 + (lo / f) ** 4))
+    return np.fft.irfft(np.fft.rfft(y) * g, len(y))[:len(x)]
+
+
 def struck(f0, ratios, tilt, tau, length, attack=0.002, rng=None, jitter=0.0):
     """Struck partials: f0 × each ratio, amplitude 1/k^tilt, each decaying (higher ones
     faster). A little random detune per partial keeps repeats from sounding identical."""
@@ -99,6 +108,34 @@ def voice(p, rng):
     if p.get("cut"):
         x = lowpass(x, p["cut"])
     return fade_tail(x)
+
+
+def tailed(p, rng):
+    """A quick hit with a faint, slower tail under it: drops fast, then lingers."""
+    hit = voice(p, rng)
+    n = len(hit)
+    t = np.arange(n) / SR
+    ring = struck(p["f0"], p["ratios"], p["tilt"], 1e3, (n + 0.5) / SR, p.get("attack", 0.002), rng)
+    ring = ring / (np.max(np.abs(ring)) + 1e-9) * p["tail"] * np.exp(-t / p["tail_tau"])
+    x = hit / (np.max(np.abs(hit)) + 1e-9) + (lowpass(ring, p["cut"]) if p.get("cut") else ring)
+    return fade_tail(x)
+
+
+def crackles(p, rng):
+    """Many tiny noise pops with uneven strength (paper, a card dragged, spilled chips), in one
+    sharply bounded band."""
+    n = int(p["length"] * SR)
+    buf = np.zeros(n)
+    times = np.sort(rng.uniform(0, max(0.005, p["length"] - 4 * p["tau"]), int(p["count"])))
+    times[0] = 0.0
+    for t0 in times:
+        a = int(t0 * SR)
+        m = min(n - a, int(p["tau"] * 7 * SR))
+        if m > 8:
+            pop = rng.uniform(-1, 1, m) * np.exp(-np.arange(m) / SR / p["tau"])
+            buf[a:a + m] += pop * rng.uniform(0.15, 1.0) ** p["uneven"]
+    buf *= np.exp(-np.arange(n) / SR / p["fall"])
+    return fade_tail(steep(buf, p["lo"], p["hi"]))
 
 
 def swell(p, rng):
@@ -214,6 +251,23 @@ def single(f0_ratio=1.0, ratios=WOOD, tilt=1.0, mix=0.2, lo=800, hi=9000, cut=No
     return make
 
 
+def click(tail=0.05, **kw):
+    base = single(**kw)
+    def make(target):
+        p, _, keys = base(target)
+        p["tail"], p["tail_tau"] = tail, target["dur"] / 2.0
+        return p, tailed, keys + ["tail", "tail_tau"]
+    return make
+
+
+def rustle(count, uneven=2.0):
+    def make(target):
+        p = {"count": count, "uneven": uneven, "tau": max(0.004, target["decay"] / 3), "length": target["dur"],
+             "lo": 500.0, "hi": target["cent"] * 1.8, "fall": target["dur"]}
+        return p, crackles, ["tau", "hi", "lo", "uneven", "length", "fall"]
+    return make
+
+
 def rush(f0_ratio=1.0, tilt=1.5, mix=0.1, lo=300, hi=3000):
     def make(target):
         p = {"f0": max(60, target["pitch"] * f0_ratio), "tilt": tilt, "mix": mix, "lo": lo, "hi": hi,
@@ -250,36 +304,36 @@ RECIPES = {
     "sfx_button2": ("button", single(f0_ratio=1.06, ratios=WOOD, mix=0.08)),
     "sfx_button3": ("button", single(f0_ratio=0.94, ratios=WOOD, mix=0.08)),
     "sfx_cancel": ("cancel", single(ratios=HARM, tilt=1.4, mix=0.03)),
-    "sfx_card1": ("card1", single(ratios=WOOD, mix=0.18, lo=1500)),
-    "sfx_card2": ("card1", single(f0_ratio=1.1, ratios=WOOD, mix=0.18, lo=1500)),
+    "sfx_card1": ("card1", click(ratios=WOOD, mix=0.18, lo=1500)),
+    "sfx_card2": ("card1", click(f0_ratio=1.1, ratios=WOOD, mix=0.18, lo=1500)),
     "sfx_card3": ("card3", multi(3, 0.5, ratios=WOOD, mix=0.2, lo=2000)),
     "sfx_paper1": ("paper1", single(ratios=WOOD, mix=0.03, lo=1000)),
     "sfx_fan1": ("cardFan2", multi(9, 0.85, ratios=WOOD, mix=0.3, lo=3000)),
     "sfx_fan2": ("cardFan2", multi(8, 0.8, f0_ratio=1.08, ratios=WOOD, mix=0.3, lo=3000)),
     "sfx_slide1": ("cardSlide1", single(ratios=WOOD, mix=0.1, lo=1200)),
-    "sfx_slide2": ("cardSlide2", multi(4, 0.7, ratios=WOOD, mix=0.25, lo=2500)),
+    "sfx_slide2": ("cardSlide2", rustle(14)),
     "sfx_slide3": ("cardSlide2", multi(3, 0.6, f0_ratio=0.9, ratios=WOOD, mix=0.25, lo=2500)),
     "sfx_select": ("highlight1", rush(tilt=1.2, mix=0.02)),
     # chips and money
     "sfx_chip1": ("chips1", multi(2, 0.4, ratios=METAL, mix=0.3, lo=4000, hi=14000)),
-    "sfx_chip2": ("chips2", multi(4, 0.6, ratios=METAL, mix=0.3, lo=4000, hi=14000)),
+    "sfx_chip2": ("chips2", multi(4, 0.6, f0_ratio=1.8, ratios=METAL, tilt=0.3, mix=0.3, lo=4000, hi=14000)),
     "sfx_coin1": ("coin1", single(ratios=METAL, tilt=0.8, mix=0.18, lo=5000, hi=16000)),
-    "sfx_coin2": ("coin2", single(ratios=METAL, tilt=0.8, mix=0.17, lo=5000, hi=16000)),
+    "sfx_coin2": ("coin2", click(ratios=METAL, tilt=0.8, mix=0.17, lo=5000, hi=16000)),
     "sfx_coin3": ("coin3", single(ratios=METAL, tilt=0.8, mix=0.22, lo=5000, hi=16000)),
     "sfx_coin4": ("coin4", single(ratios=METAL, tilt=0.8, mix=0.25, lo=5000, hi=16000)),
     "sfx_coins1": ("coin5", multi(4, 0.5, ratios=METAL, tilt=0.8, mix=0.2, lo=5000, hi=16000)),
     "sfx_coins2": ("coin6", multi(7, 0.6, ratios=METAL, tilt=0.8, mix=0.25, lo=5000, hi=16000)),
-    "sfx_gold": ("gold_seal", single(ratios=METAL, tilt=1.1, mix=0.12)),
+    "sfx_gold": ("gold_seal", click(ratios=METAL, tilt=1.1, mix=0.12)),
     # paper crumples
-    "sfx_crumple1": ("crumpleLong1", multi(70, 0.95, ratios=WOOD, mix=0.05, lo=1500)),
-    "sfx_crumple2": ("crumpleLong2", multi(75, 0.95, f0_ratio=1.1, ratios=WOOD, mix=0.06, lo=1500)),
+    "sfx_crumple1": ("crumpleLong1", rustle(140)),
+    "sfx_crumple2": ("crumpleLong2", rustle(150)),
     # scoring hits and finishes
     "sfx_mult1": ("multhit1", single(ratios=METAL, tilt=0.7, mix=0.03)),
     "sfx_mult2": ("multhit2", single(f0_ratio=1.0, ratios=METAL, tilt=0.7, mix=0.1)),
     "sfx_etched": ("foil1", single(ratios=HARM, tilt=1.0, mix=0.0)),
-    "sfx_prismatic": ("holo1", single(ratios=HARM, tilt=1.2, mix=0.0)),
+    "sfx_prismatic": ("holo1", click(ratios=HARM, tilt=1.2, mix=0.0)),
     "sfx_fractal": ("polychrome1", multi(6, 0.5, ratios=GLASS, tilt=1.0, mix=0.01)),
-    "sfx_sparkle": ("generic1", single(ratios=GLASS, tilt=1.0, mix=0.1)),
+    "sfx_sparkle": ("generic1", click(ratios=GLASS, tilt=1.0, mix=0.1)),
     "sfx_slice": ("slice1", single(ratios=METAL, tilt=0.6, mix=0.1, lo=5000, hi=16000)),
     "sfx_timpani": ("timpani", single(ratios=SKIN, tilt=1.0, mix=0.02)),
     "sfx_gong": ("gong", single(ratios=METAL, tilt=1.2, mix=0.0)),
@@ -292,7 +346,7 @@ RECIPES = {
     "sfx_shatter5": ("glass5", multi(6, 0.45, ratios=GLASS, mix=0.25, lo=4000, hi=16000)),
     "sfx_shatter6": ("glass6", multi(5, 0.4, f0_ratio=1.05, ratios=GLASS, mix=0.22, lo=4000, hi=16000)),
     # items
-    "sfx_tool1": ("tarot1", single(ratios=HARM, tilt=1.1, mix=0.0)),
+    "sfx_tool1": ("tarot1", click(ratios=HARM, tilt=1.1, mix=0.0)),
     "sfx_tool2": ("tarot2", single(ratios=HARM, tilt=1.3, mix=0.0)),
     "sfx_dissolve1": ("magic_crumple", multi(40, 0.85, ratios=GLASS, tilt=1.2, mix=0.01)),
     "sfx_dissolve2": ("magic_crumple2", multi(14, 0.6, ratios=GLASS, tilt=1.4, mix=0.0)),
@@ -307,7 +361,7 @@ RECIPES = {
     "sfx_intro": ("introPad1", single(ratios=HARM, tilt=1.6, mix=0.0, attack=0.4)),
 }
 for i in range(1, 12):
-    RECIPES["sfx_voice%d" % i] = ("voice%d" % i, single(ratios=HARM, tilt=1.1, mix=0.0, jitter=0.0, attack=0.01))
+    RECIPES["sfx_voice%d" % i] = ("voice%d" % i, (click if i == 7 else single)(ratios=HARM, tilt=1.1, mix=0.0, jitter=0.0, attack=0.01))
 
 
 def tune_loops():
@@ -344,9 +398,20 @@ def tune_loops():
     return report
 
 
+def misses(g, w):
+    """Which measurements are outside tolerance (0.6-1.6x, brightness 0.65-1.5x, noise 0.12)."""
+    out = [k for k, lo, hi in (("dur", 0.6, 1.6), ("decay", 0.6, 1.6), ("cent", 0.65, 1.5))
+           if not lo <= g[k] / max(w[k], 1e-3) <= hi]
+    return out + (["flat"] if abs(g["flat"] - w["flat"]) > 0.12 else [])
+
+
 def main():
+    """With names given, rebuilds only those effects and leaves the loops alone."""
+    only = sys.argv[1:]
     rows = []
     for name, (ref, recipe) in RECIPES.items():
+        if only and name not in only:
+            continue
         want = TARGETS[ref]
         params, build, keys = recipe(want)
         seed = sum(map(ord, name))
@@ -356,8 +421,12 @@ def main():
         got = features(x)
         rows.append((name, ref, got, want, e))
     print("%-16s %-14s %-14s %-12s %-14s %-11s" % ("ours", "matches", "length s", "decay s", "brightness Hz", "noisiness"))
+    off = [(name, misses(g, w)) for name, ref, g, w, e in rows if misses(g, w)]
     for name, ref, g, w, e in rows:
         print("%-16s %-14s %5.2f / %5.2f  %4.2f / %4.2f  %5d / %5d  %.2f / %.2f" % (name, ref, g["dur"], w["dur"], g["decay"], w["decay"], g["cent"], w["cent"], g["flat"], w["flat"]))
+    print("outside tolerance: %d of %d %s" % (len(off), len(rows), off or ""))
+    if only:
+        return
     for ours, ref, c, w in tune_loops():
         print("%-16s %-14s brightness %5d / %5d" % (ours, ref, c, w))
 
