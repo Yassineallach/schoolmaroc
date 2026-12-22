@@ -533,7 +533,7 @@ func data() -> void:
 	check(Save.boards.is_empty() and Save.custom.is_empty(), "broken parts of a backup are dropped")
 	var board := {"cuts": "", "colours": [], "brushed": [1]}
 	var own := {"id": "my-1", "rows": ["....", "...."], "rules": [{"t": "mingle", "shapes": ["XX"]}], "clues": [], "verified": true}
-	for version in [1, 2, 3, 4]:
+	for version: int in range(1, Save.VERSION + 1):
 		Save.restore({"version": version, "solved": {"5-8": true, "3-14": true}, "boards": {"1-3": board, "5-8": board, "3-14": board, "7-12": board}, "custom": [own]})
 		check(Save.boards.has("1-3"), "a board of a pane that stayed is kept")
 		check(Save.boards.has("5-8") == (version >= 2) and Save.boards.has("3-14") == (version >= 3), "a board of a remade pane goes only with an old save")
