@@ -3,23 +3,32 @@ shader_type canvas_item;
 // Light falls from the top left everywhere on the bench.
 #include "res://assets/shaders/glass.gdshaderinc"
 // cells: colour, and in alpha 0 for no glass, else (colour number + 2) / 16.
-// state: r lit, g flash, b marked as broken, a shade of the piece.
+// state: r lit, g extra light (1 is half as bright again), b marked as broken, a shade of the piece.
 // across, down: lines to the right of and below each cell. r how far the lead has grown,
-//   g whitened as a mistake, b joined, a 1 where two cells meet.
+//   g whitened as a mistake, b how far its cells have joined, a where two cells meet: 1 when the
+//   lead grows from the upper or left end, 0.7 when from the other.
+// seams: seconds until the running solder reaches each corner.
 uniform sampler2D cells : filter_nearest, repeat_disable;
 uniform sampler2D state : filter_nearest, repeat_disable;
 uniform sampler2D across : filter_nearest, repeat_disable;
 uniform sampler2D down : filter_nearest, repeat_disable;
+uniform sampler2D seams : filter_nearest, repeat_disable;
 uniform vec2 grid = vec2(4.0);
 uniform float pad = 0.3;
 uniform float cell = 100.0;  // pixels
 uniform float shade = 1.0;
-uniform float sweep = -1.0;
 uniform float solved = 0.0;
 uniform float dashes = 8.0;  // to a cell
 uniform float strong = 0.0;  // high contrast
-uniform vec3 shake = vec3(-1.0, -1.0, 0.0);  // line that refused a touch, z 0 across or 1 down
-uniform float shake_by = 0.0;
+uniform vec3 refused = vec3(-9.0, -9.0, 0.0);  // fixed line that was touched, z 0 across or 1 down
+uniform float glint = 0.0;
+uniform float clock = -1.0;  // seconds since the pane was solved, below 0 for no glow
+uniform float swell = 0.0;  // light of all seams together
+uniform float per_cell = 0.1;  // seconds the solder takes for the side of a cell
+uniform float running = 1.0;  // 0 for the still version
+uniform float mark_drawn = 1.0;
+uniform float mark_ink = 1.0;
+uniform vec2 mark_span = vec2(-10.0, 10.0);  // where the hatching begins and ends, along its lines
 
 const float LEAD = 0.054;
 const float FRAME = 0.088;
@@ -35,6 +44,10 @@ bool inside(ivec2 c) { return c.x >= 0 && c.y >= 0 && c.x < int(grid.x) && c.y <
 float glass_at(ivec2 c) { return inside(c) ? step(0.02, texelFetch(cells, c, 0).a) : 0.0; }
 vec4 line_v(ivec2 c) { return inside(c) ? texelFetch(across, c, 0) : vec4(0.0); }
 vec4 line_h(ivec2 c) { return inside(c) ? texelFetch(down, c, 0) : vec4(0.0); }
+// Place on a line, counted from the end its lead grows from.
+float from_root(vec4 l, float t) { return l.a > 0.85 ? t : 1.0 - t; }
+// Whether the lead reaches the end of its line that lies at t, 0 or 1.
+float reaches(vec4 l, float t) { return step(from_root(l, t) < 0.5 ? 0.01 : 0.99, l.r); }
 
 // Lays a rounded strip over what is there. best: height, then the slope; gap: distance to
 // the nearest strip, longer on the side where its shadow falls.
@@ -65,18 +78,17 @@ void fragment() {
 
 	vec4 lv = line_v(ivec2(iv.x - 1, iq.y));
 	vec4 lh = line_h(ivec2(iq.x, iv.y - 1));
-	float sway = shake_by * 0.08;
 	float wide = LEAD * fat * (1.0 - 0.14 * solved);
 	if (lv.r > 0.0) {
-		float x = r.x - (shake.z == 0.0 && shake.xy == vec2(v.x - 1.0, floor(q.y)) ? sway : 0.0);
-		float past = max(0.0, fract(q.y) - lv.r);
+		float x = r.x;
+		float past = max(0.0, from_root(lv, fract(q.y)) - lv.r);
 		vec2 w = vec2(x, past);
 		strip(best, cover, gap, length(w), wide, w / max(length(w), 0.0001));
 		white = max(white, lv.g * (1.0 - smoothstep(0.02, 0.03, abs(x))));
 	}
 	if (lh.r > 0.0) {
-		float y = r.y - (shake.z == 1.0 && shake.xy == vec2(floor(q.x), v.y - 1.0) ? sway : 0.0);
-		float past = max(0.0, fract(q.x) - lh.r);
+		float y = r.y;
+		float past = max(0.0, from_root(lh, fract(q.x)) - lh.r);
 		vec2 w = vec2(past, y);
 		strip(best, cover, gap, length(w), wide, w / max(length(w), 0.0001));
 		white = max(white, lh.g * (1.0 - smoothstep(0.02, 0.03, abs(y))));
@@ -100,9 +112,8 @@ void fragment() {
 	strip(best, cover, gap, abs(off), FRAME * (0.5 + 0.5 * fat) * (1.0 - 0.22 * solved), rim_way * sign(off));
 
 	// Solder covers every point where strips meet at an angle or end.
-	float up = line_v(iv - ivec2(1, 1)).r, low = line_v(iv - ivec2(1, 0)).r;
-	float lft = line_h(iv - ivec2(1, 1)).r, rgt = line_h(iv - ivec2(0, 1)).r;
-	float vert = step(0.99, up) + step(0.01, low), hori = step(0.99, lft) + step(0.01, rgt);
+	float vert = reaches(line_v(iv - ivec2(1, 1)), 1.0) + reaches(line_v(iv - ivec2(1, 0)), 0.0);
+	float hori = reaches(line_h(iv - ivec2(1, 1)), 1.0) + reaches(line_h(iv - ivec2(0, 1)), 0.0);
 	float round_v = own + gx + gy + gd;
 	bool bend = round_v == 1.0 || round_v == 3.0 || (round_v == 2.0 && gd == own);
 	bool meet = vert + hori > 0.0 && !(vert == 2.0 && hori == 0.0) && !(hori == 2.0 && vert == 0.0);
@@ -112,6 +123,20 @@ void fragment() {
 		float size = (round_v < 4.0 ? 0.108 : 0.086) * (0.93 + 0.16 * h1);
 		w *= vec2(0.95 + 0.1 * h2, 1.05 - 0.1 * h2);
 		strip(best, cover, gap, length(w), size, w / max(length(w), 0.0001));
+	}
+
+	// White-hot solder runs along the seams, and all of them glow for a moment.
+	float heat = 0.0;
+	if (clock >= 0.0) {
+		ivec2 here = clamp(iv, ivec2(0), ivec2(grid));
+		ivec2 next = here + (abs(r.y) > abs(r.x) ? ivec2(0, side.y) : ivec2(side.x, 0));
+		float along = max(abs(r.x), abs(r.y));
+		float due = texelFetch(seams, here, 0).r + along * per_cell;
+		if (along > 0.12 && next == clamp(next, ivec2(0), ivec2(grid))) {
+			due = min(due, texelFetch(seams, next, 0).r + (1.0 - along) * per_cell);
+		}
+		float since = clock - due;
+		heat = max(0.6 * swell, running * smoothstep(0.0, 0.12, since) * exp(-max(since, 0.0) * 4.2));
 	}
 
 	vec4 g = inside(c) ? texelFetch(cells, c, 0) : vec4(0.0);
@@ -149,7 +174,9 @@ void fragment() {
 			float along = k == 0 ? p.y : p.x;
 			if (l.a < 0.5) continue;
 			float t = fract(along);
-			float on = l.b > 0.5 ? step(min(t, 1.0 - t), 0.075) : step(abs(fract(t * dashes) - 0.5), 0.27) * step(l.r, t);
+			float tip = min(t, 1.0 - t);
+			float on = step(abs(fract(t * dashes) - 0.5), 0.27) * step(l.r, from_root(l, t)) * step(tip, 0.5 * (1.0 - l.b));
+			on = max(on, step(tip, 0.075) * step(0.01, l.b));
 			float px = 1.0 / cell;
 			cut_in.x = max(cut_in.x, on * (1.0 - smoothstep(half_w, half_w + px, abs(d))));
 			cut_in.y = max(cut_in.y, on * (1.0 - smoothstep(half_w, half_w + px, abs(d - half_w * 1.5))));
@@ -160,11 +187,19 @@ void fragment() {
 
 		// Shadow of the lead on the glass.
 		col *= mix(0.42, 1.0, smoothstep(-0.055, 0.085, gap));
-		col += s.g * vec3(0.35, 0.32, 0.24);
-		float hatch = step(0.62, fract((p.x + p.y) * 3.0));
-		col = mix(col, mix(col * 0.35, vec3(0.94, 0.90, 0.82), hatch * 0.55), s.b);
-		float band = 1.0 - smoothstep(0.0, 0.22, abs((p.x / grid.x + p.y / grid.y) * 0.5 - sweep));
-		col += band * vec3(0.5, 0.45, 0.34);
+		col *= 1.0 + 0.5 * s.g + 0.05 * solved;
+		if (s.b > 0.0) {
+			// Each line of the hatching is one stroke of the pen, a little later than its neighbour.
+			float turn = (p.x + p.y) * 3.0 + 0.10 * sin((p.x - p.y) * 2.3);
+			float late = 0.35 * hash(vec2(floor(turn), 5.0));
+			float place = (p.x - p.y - mark_span.x) / (mark_span.y - mark_span.x);
+			float drawn = 1.0 - smoothstep(-0.02, 0.02, place - (mark_drawn * 1.4 - late));
+			float line = abs(fract(turn) - 0.5) * 2.0;
+			float hatch = 1.0 - smoothstep(0.30, 0.30 + 9.0 / cell, line);
+			col = mix(col, mix(col * 0.42, vec3(0.94, 0.90, 0.82), hatch * 0.62 * drawn), s.b * mark_ink * min(1.0, mark_drawn * 3.0));
+		}
+		float halo = heat * exp(-max(gap, 0.0) * 8.0);
+		col = mix(col, col * vec3(1.35, 0.95, 0.6), min(1.0, halo * 1.3)) + halo * vec3(0.85, 0.42, 0.11);
 	} else {
 		// The shadow on the bench is the outline of the pane, moved along the light.
 		vec2 from = p - FALL * 0.1;
@@ -177,6 +212,9 @@ void fragment() {
 			}
 		}
 		alpha = 0.62 * (1.0 - smoothstep(0.03, 0.24, near));
+		float halo = heat * exp(-max(gap, 0.0) * 9.0) * smoothstep(pad, pad * 0.4, near);
+		col = vec3(1.0, 0.52, 0.16) * halo;
+		alpha = max(alpha, halo * 0.8);
 	}
 
 	if (cover > 0.0) {
@@ -190,9 +228,12 @@ void fragment() {
 		float rim = length(best.yz);
 		metal = mix(metal, vec3(0.03, 0.035, 0.045) + 0.06 * solved * vec3(1.0, 0.5, 0.1), smoothstep(0.80, 0.93, rim));
 		metal = mix(metal, vec3(1.0), strong * (1.0 - smoothstep(0.30, 0.42, rim)));
-		metal = mix(metal, vec3(1.0), white);
+		metal = mix(metal, vec3(1.0), white * mark_ink * mark_drawn);
+		vec2 off = refused.z == 0.0 ? vec2(p.x - refused.x - 1.0, p.y - refused.y - 0.5) : vec2(p.y - refused.y - 1.0, p.x - refused.x - 0.5);
+		metal += glint * 0.55 * step(abs(off.x), 0.1) * (1.0 - smoothstep(0.35, 0.5, abs(off.y)));
+		metal = mix(metal, mix(vec3(1.0, 0.60, 0.20), vec3(1.0, 0.95, 0.80), heat * (1.0 - 0.6 * rim)), min(1.0, heat * 1.25));
 		col = mix(col, metal, cover);
 		alpha = max(alpha, cover);
 	}
-	COLOR = vec4(col, alpha);
+	COLOR = vec4(col, alpha * COLOR.a);
 }

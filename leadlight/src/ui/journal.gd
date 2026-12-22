@@ -131,6 +131,7 @@ class PaneTile:
 			add_theme_stylebox_override(s, StyleBoxEmpty.new())
 		mouse_filter = Control.MOUSE_FILTER_PASS
 		pressed.connect(func() -> void: Sound.play("tap"))
+		Motion.answer(self)
 		_glass = Kit.glass_layer(self, _draw_glass)
 		_over = Control.new()
 		_over.mouse_filter = Control.MOUSE_FILTER_IGNORE

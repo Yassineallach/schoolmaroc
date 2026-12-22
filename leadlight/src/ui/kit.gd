@@ -185,6 +185,14 @@ static func button(text: String, kind := "plain") -> Button:
 	b.text = text
 	b.custom_minimum_size = Vector2(96, 96)
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	paint(b, kind)
+	b.mouse_filter = Control.MOUSE_FILTER_PASS  # a drag that starts here still scrolls the page
+	b.pressed.connect(func() -> void: Sound.play("tap"))
+	Motion.answer(b)
+	return b
+
+
+static func paint(b: Button, kind: String) -> void:
 	var fills := {"main": [AMBER, AMBER_DOWN, INK], "plain": [IVORY_DOWN, IVORY_DOWN.darkened(0.14), INK],
 			"stone": [STONE_UP, STONE_UP.lightened(0.12), IVORY]}
 	var f: Array = fills[kind]
@@ -195,9 +203,6 @@ static func button(text: String, kind := "plain") -> Button:
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 		b.add_theme_color_override(state, f[2])
 	b.add_theme_color_override("font_disabled_color", Color(f[2], 0.55))
-	b.mouse_filter = Control.MOUSE_FILTER_PASS  # a drag that starts here still scrolls the page
-	b.pressed.connect(func() -> void: Sound.play("tap"))
-	return b
 
 
 ## Lets a button in a column break its text over several lines.
@@ -214,11 +219,6 @@ static func spacer(height := 0) -> Control:
 		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		c.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	return c
-
-
-## Seconds for an animation, or nothing when the player asked for less motion.
-static func motion(seconds: float) -> float:
-	return 0.0 if Save.settings.reduced_motion else seconds
 
 
 ## Space taken by the camera cutout and system bars, in canvas units. Sides are

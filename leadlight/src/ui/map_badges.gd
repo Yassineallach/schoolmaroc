@@ -20,6 +20,8 @@ func _process(_dt: float) -> void:
 		return
 	var now := world.view()
 	var near := world.nearest_altar()
+	if world.show_.busy():
+		near = ""  # its sign would cover the window
 	if not now.is_equal_approx(_seen) or near != _near:
 		_seen = now
 		_near = near

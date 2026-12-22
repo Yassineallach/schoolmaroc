@@ -3,10 +3,11 @@ class_name SettingsSheet
 ## page behind it.
 
 
-static func open(from: Node, at := 0) -> Sheet:
+static func open(from: Node, at := 0, at_once := false) -> Sheet:
 	var main := from.get_tree().root.get_node("Main") as Control
 	var s := Sheet.open(main, "Settings", 1160)
 	s.set_meta("settings", true)
+	s.at_once = at_once
 	_group(s, "Sound", [
 		_volume("Music", "music"), _volume("Sounds", "sounds"), _volume("Wind", "ambience"),
 		_switch("Vibration", "A short tick as you draw.", "vibration")])

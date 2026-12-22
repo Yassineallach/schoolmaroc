@@ -67,6 +67,13 @@ func dress(island: int) -> void:
 
 func light_from(r: Rect2) -> void:
 	set_uniform("light_at", r.get_center())
+	set_uniform("pane", Vector4(r.position.x, r.position.y, r.size.x, r.size.y))
+
+
+## The colours that the pane throws on the bench, one pixel per cell.
+func cast(colours: Image) -> void:
+	if colours:
+		set_uniform("stain", ImageTexture.create_from_image(colours))
 
 
 ## Finds places for the props. They stay off everything in "taken", such as cells and bare

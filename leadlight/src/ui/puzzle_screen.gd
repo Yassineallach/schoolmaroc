@@ -35,6 +35,7 @@ var _view: IconButton
 var _acts: HFlowContainer
 var _done: PanelContainer
 var _was_solved := false
+var _new_stage := false  # this pane took its great window one stage further
 var _pause: Timer
 var _hunt := 0  # Check: 0 not asked, 1 said that something is wrong, 2 marked it
 var _wrong := {}
@@ -56,6 +57,7 @@ func _init() -> void:
 	for t: Array in [["both", "Both"], ["cut", "Lead"], ["brush", "Brush"], ["note", "Note"]]:
 		var b := IconButton.make(t[0], t[1], true, true)
 		b.button_group = group
+		b.grows = true
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(_pick_tool.bind(t[0]))
 		_tools[t[0]] = b
@@ -133,6 +135,10 @@ func _init() -> void:
 	_done = PanelContainer.new()
 	_done.add_theme_stylebox_override("panel", Kit.box(Kit.IVORY, Vector2(24, 20)))
 	_done.visible = false
+	_done.offset_transform_enabled = true
+	_done.offset_transform_visual_only = true
+	_strip.offset_transform_enabled = true
+	_strip.offset_transform_visual_only = true
 	_arrange()
 
 
@@ -195,8 +201,22 @@ func open(p: Pane, title: String, where := "", is_custom := false, kept: BoardSt
 	_show_done(_was_solved)
 	_refresh_status()
 	glow(1.0 if _was_solved else 0.0)
-	_pause.start.call_deferred()
+	if _pause.is_inside_tree():
+		_pause.start()
+	else:
+		_pause.autostart = true
 	_teach.call_deferred()
+	if kept == null:
+		_lay_out()
+
+
+## The rules unroll beside a pane that has just been opened. Both can be used at once.
+func _lay_out() -> void:
+	Sound.play("unroll")
+	Motion.play(self, "unroll", func(k: float) -> void:
+		_strip.modulate.a = k
+		if not Motion.still():
+			_strip.offset_transform_scale = Vector2(1, maxf(0.02, k)))
 
 
 ## New rules get their card the first time they appear.
@@ -223,7 +243,13 @@ func _take_tool() -> void:
 func _pick_tool(t: String) -> void:
 	board.tool = t
 	Save.settings.tool = t
+	var on_shelf := "glass" if t in ["both", "brush"] else t
+	if _shelf.get_child_count() > 0 and _shelf.get_meta("holds", "") == on_shelf:
+		_dip()
+		return
+	_shelf.set_meta("holds", on_shelf)
 	Kit.clear(_shelf)
+	Motion.play(self, "shelf", func(k: float) -> void: _shelf.modulate.a = k)
 	if t == "cut":
 		_shelf.add_child(scrolled(Kit.paragraph(HELP, 27, Kit.PALE)))
 		return
@@ -241,11 +267,20 @@ func _pick_tool(t: String) -> void:
 		return
 	for c: int in [BoardView.AUTO, BoardView.ERASER] + range(Kit.GLASSES):
 		var text: String = {BoardView.AUTO: "New colour for each piece", BoardView.ERASER: "Eraser"}.get(c, "")
-		var b := _swatch(grid, group, text if text else Kit.glass_name(c), c == board.colour, func() -> void: board.colour = c)
+		var b := _swatch(grid, group, text if text else Kit.glass_name(c), c == board.colour, func() -> void:
+			board.colour = c
+			_dip())
 		if c >= 0:
 			b.colour = c
 		else:
 			b.icon_name = "auto" if c == BoardView.AUTO else "eraser"
+	_dip()
+
+
+## The brush in hand carries the chosen colour.
+func _dip() -> void:
+	for t in ["both", "brush"]:
+		_tools[t].dip = Kit.glass(board.colour) if board.colour >= 0 else Color.TRANSPARENT
 
 
 func _swatch(grid: GridContainer, group: ButtonGroup, text: String, on: bool, chosen: Callable) -> Swatch:
@@ -273,6 +308,11 @@ func _step(forward: bool) -> void:
 
 
 func _on_changed() -> void:
+	if board.tool == "tint":
+		Save.boards[pane.id] = state.to_dict()
+		glow(1.0)
+		Save.write()
+		return
 	_drop_hunt()
 	Save.boards[pane.id] = state.to_dict()
 	var now := _is_solved()
@@ -334,6 +374,7 @@ func _show_marks() -> void:
 		return p.final and p.rule != "loose")
 	if wrong.is_empty():
 		return
+	Sound.play("wrong")
 	if Save.settings.errors == "both":
 		board.mark_problems(wrong)
 	var order := pane.active_types()
@@ -370,7 +411,7 @@ func _on_check() -> void:
 			_hunt = 1
 			_check.text = "Show me"
 			_say("Something is not right.")
-			Sound.play("deny")
+			Sound.play("wrong")
 		1:
 			_hunt = 2
 			_check.text = "Go back" if _wrong.step > 0 else "Check"
@@ -431,13 +472,17 @@ func _finish() -> void:
 	_calm_rules()
 	board.clear_marks()
 	board.celebrate()
+	Sound.hush()
 	Sound.play("solve")
-	Sound.buzz(40)
-	Reader.say("Pane restored. " + _progress_note())
 	var first := not Save.is_solved(pane.id)
 	Save.solved[pane.id] = true
-	glow(1.0, 0.6)
+	_new_stage = first and not custom and Levels.stage(pane.island) > Levels.stage(pane.island, [pane.id])
+	Reader.say("Pane restored. " + _progress_note())
+	glow(1.0, true)
 	_show_done(true)
+	Motion.play(self, "rise", func(k: float) -> void:
+		_done.modulate.a = k
+		_done.offset_transform_position.y = 0.0 if Motion.still() else 8 * (1 - k))
 	if first:
 		solved.emit(pane.id)
 
@@ -459,7 +504,7 @@ func _show_done(on: bool) -> void:
 	if not on:
 		_take_tool()
 		return
-	board.tool = ""
+	board.tool = "tint"
 	_status.visible = false
 	Kit.clear(_done)
 	var col := VBoxContainer.new()
@@ -469,14 +514,21 @@ func _show_done(on: bool) -> void:
 	var note := _progress_note()
 	if note:
 		col.add_child(Kit.paragraph(note, 28))
-	if next:
-		var b := Kit.wrapped(Kit.button("Next pane", "main"))
-		b.pressed.connect(func() -> void: next_wanted.emit(next))
-		col.add_child(b)
-		b.grab_focus.call_deferred(true)
-	var back := Kit.wrapped(Kit.button("Back to the workshop" if custom else "Back to the island", "plain" if next else "main"))
+	col.add_child(Kit.paragraph("Tap a piece to change its glass.", 28, Kit.INK_SOFT))
+	var onward := Kit.wrapped(Kit.button("Next pane"))
+	onward.pressed.connect(func() -> void: next_wanted.emit(next))
+	var back := Kit.wrapped(Kit.button("Back to the workshop" if custom else "Back to the island"))
 	back.pressed.connect(func() -> void: left.emit())
-	col.add_child(back)
+	# A window that has just reached a new stage is worth the walk.
+	var order: Array[Button] = [back]
+	if next:
+		order.insert(1 if _new_stage else 0, onward)
+	else:
+		onward.free()
+	order[0].ready.connect(order[0].grab_focus.bind(true), CONNECT_ONE_SHOT)
+	for b in order:
+		col.add_child(b)
+	Kit.paint(order[0], "main")
 
 
 func _progress_note() -> String:
@@ -493,7 +545,7 @@ func _progress_note() -> String:
 		return "The whole window is lit, hidden panes included."
 	if have < need and i + 1 < Levels.ISLANDS.size():
 		return "%d of %d panes. %d more open the bridge to %s." % [have, ids.size(), need - have, Levels.ISLANDS[i + 1].name]
-	return "%d of %d panes on this island." % [have, ids.size()]
+	return ("%d of %d panes. The great window is restored." if _new_stage else "%d of %d panes on this island.") % [have, ids.size()]
 
 
 func _open_more() -> void:

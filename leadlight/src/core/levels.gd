@@ -68,8 +68,9 @@ func hidden_ids(island: int) -> Array[String]:
 	return by_island[island].filter(func(id: String) -> bool: return panes[id].hidden)
 
 
-func solved_count(ids: Array[String]) -> int:
-	return ids.filter(func(id: String) -> bool: return Save.is_solved(id)).size()
+## "without" leaves out panes, to tell how things stood before them.
+func solved_count(ids: Array[String], without: Array = []) -> int:
+	return ids.filter(func(id: String) -> bool: return Save.is_solved(id) and not without.has(id)).size()
 
 
 func gate_need(island: int) -> int:
@@ -88,14 +89,19 @@ func open_count() -> int:
 
 
 ## State of an island's great window.
-func window_state(island: int) -> String:
+func window_state(island: int, without: Array = []) -> String:
 	var seen := visible_ids(island)
-	var solved := solved_count(seen)
+	var solved := solved_count(seen, without)
 	if solved == seen.size():
-		return "gold" if solved_count(hidden_ids(island)) == hidden_ids(island).size() else "silver"
+		return "gold" if solved_count(hidden_ids(island), without) == hidden_ids(island).size() else "silver"
 	if solved >= gate_need(island):
 		return "restored"
 	return "unvisited" if solved == 0 else "in progress"
+
+
+## 0 until the window is restored, then 1, 2 for silver and 3 for gold.
+func stage(island: int, without: Array = []) -> int:
+	return maxi(0, ["restored", "silver", "gold"].find(window_state(island, without)) + 1)
 
 
 ## The pane to try next: the first unsolved visible one on an open island.

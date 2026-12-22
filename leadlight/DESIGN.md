@@ -22,7 +22,7 @@ art, sound and wording here are original.
 | Mistakes wait 0.45 s and leave with the next touch | A half-done stroke is never scolded. Only work that no further lead can repair is marked. |
 | Check answers in steps | First yes or no, then the earliest wrong step, then an offer to go back to before it. The player chooses how much help to take. |
 | Glass lights up when a piece fits | Feedback without a scolding red mark. Dull glass also carries a scratch texture, so it never relies on colour. |
-| Motion 0.1 to 0.3 s | Each one shows the result of a touch. "Reduce motion" turns them off. |
+| One table for every duration and curve | `src/ui/motion.gd`. What happens often is short and small, and solving is the brightest moment. See Motion below. |
 
 ## Layout
 
@@ -38,12 +38,28 @@ settings and rule cards use one column. Left-handed swaps the sides of every scr
 
 | What | How it differs |
 |---|---|
-| Rule | Plain, a tick when the board obeys it, a frame and an exclamation mark when broken |
+| Rule | Plain, a tick when the board obeys it, a red pen frame and an exclamation mark when broken |
 | Difficulty | Clear is a disc, amber a diamond, ruby a hexagon, each with its number |
 | Pane in the journal | Blank when open, half filled when started, full glass when restored |
-| Mistake on the pane | Hatching and a ring |
+| Mistake on the pane | Hatching, and a small cross beside the clue |
 | Colour of glass | With patterns on: bars, stripes, dots, slants, a grid, rings, zigzags or crosses |
 | Neighbouring pieces | Lead between them, and never the same shade |
+
+## Motion
+
+- No effect holds up a touch. What a touch changes is changed in the same frame, and the picture
+  follows. A touch during a celebration ends it at once, tells all its news and still does what it
+  would have done. On the way down to an altar there is nothing to touch yet, so a touch opens the
+  pane straight away and lays nothing.
+- Marks are strokes of a pen: a frame round the broken rule, hatching on the piece, a cross beside
+  the clue. Nothing shakes or buzzes. Fixed lead that is touched only glints.
+- Solving: the lead turns to brass in one frame. White-hot solder runs along the seams from the last
+  touch, the pieces light up from top to bottom, and each rings a bell, the largest the lowest.
+  The colours of the pane fall on the wood to its lower right, away from the light.
+- Back on the island the pane flies into its window and the count goes up as it lands. A window
+  that reaches a new stage sends a wave of its colours over the island.
+- With "Reduce motion" nothing travels or grows. Marks and panels fade, the seams swell once
+  together, and the news of the islands comes in words.
 
 ## On the bench
 

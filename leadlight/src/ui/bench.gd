@@ -86,7 +86,11 @@ func _light() -> void:
 
 ## Lays the props where nothing is read or touched.
 func _tidy() -> void:
+	if not is_inside_tree():  # the page was left in the same frame
+		return
 	await get_tree().process_frame  # the columns are laid out by then
+	if not is_inside_tree():
+		return
 	_untidy = false
 	var taken: Array[Rect2] = [_reserved()]
 	var covers: Array[Rect2] = []
@@ -127,12 +131,13 @@ static func scrolled(l: Label) -> ScrollContainer:
 	return s
 
 
-func glow(v: float, secs := 0.0) -> void:
-	secs = Kit.motion(secs)
-	if secs == 0:
+## Light that falls through a finished pane onto the wood.
+func glow(v: float, slowly := false) -> void:
+	_bench.cast(board.colours_image() if v > 0 else null)
+	if slowly:
+		Motion.play(self, "bench_light", func(k: float) -> void: _bench.set_uniform("glow", v * k))
+	else:
 		_bench.set_uniform("glow", v)
-		return
-	create_tween().tween_method(func(k: float) -> void: _bench.set_uniform("glow", k), 0.0, v, secs)
 
 
 ## Two by two buttons on a raised plate. Returns the grid.

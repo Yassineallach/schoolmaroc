@@ -2,7 +2,7 @@ class_name Icons
 ## Line icons drawn for this game, on a 24 x 24 grid centred on the given point.
 
 
-static func draw(ci: CanvasItem, id: String, centre: Vector2, size: float, c: Color) -> void:
+static func draw(ci: CanvasItem, id: String, centre: Vector2, size: float, c: Color, dip := Color.TRANSPARENT) -> void:
 	var u := size / 24.0
 	var w := 2.4 * u
 	var at := func(x: float, y: float) -> Vector2: return centre + Vector2(x - 12, y - 12) * u
@@ -23,6 +23,20 @@ static func draw(ci: CanvasItem, id: String, centre: Vector2, size: float, c: Co
 	var dot := func(x: float, y: float, r: float) -> void:
 		ci.draw_circle(at.call(x, y), r * u, c, true, -1, true)
 	match id:
+		"brush", "both" when dip.a > 0:  # the tip has taken up the colour
+			var tip: Array = [11, 11.5, 13.5, 14, 11, 19, 4, 21, 6, 14.5, 11, 11.5]
+			if id == "brush":
+				line.call([20, 3, 11, 13])
+			else:
+				tip = [14.5, 10.8, 16.8, 13.2, 14.5, 18, 8, 20, 9.7, 13.6, 14.5, 10.8]
+				line.call([4, 2.5, 4, 21.5])
+				line.call([21.5, 3.5, 14.5, 12])
+			var shape := PackedVector2Array()
+			for i in range(0, tip.size() - 2, 2):
+				shape.append(at.call(tip[i], tip[i + 1]))
+			ci.draw_colored_polygon(shape, dip)
+			w *= 0.62
+			line.call(tip)
 		"cut":  # a pane parted by a lead line
 			line.call([3, 4, 9, 4, 9, 20, 3, 20, 3, 4])
 			line.call([15, 4, 21, 4, 21, 20, 15, 20, 15, 4])

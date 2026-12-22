@@ -1,0 +1,233 @@
+class_name Show
+extends Node3D
+## What the islands do after a pane is solved: it flies into its great window, the window
+## may reach a new stage, and the mist may lift from the next island. Everything runs in
+## one tween, so that any touch can take it to its end at once.
+
+signal landed(id: String)
+signal told(text: String)
+
+const STAGES: Array[String] = ["", "The great window of %s is restored.", "Every pane in sight is set. The window of %s turns silver.",
+	"The hidden panes are in. The window of %s turns gold."]
+
+var world: World
+var _run: Tween
+var _hurried := false
+var _news := PackedStringArray()
+var _wave: ShaderMaterial
+var _halo: MeshInstance3D
+
+
+func _init(w: World) -> void:
+	world = w
+
+
+func _ready() -> void:
+	_wave = ShaderMaterial.new()
+	_wave.shader = preload("res://assets/shaders/wave.gdshader")
+	var kit := MeshKit.new()
+	var ring := MeshKit.ring(24)
+	for i in ring.size():
+		var a := ring[i]
+		var b := ring[(i + 1) % ring.size()]
+		for v: Array in [[Vector3.ZERO, 0.75], [Vector3(a.x, a.y, 0), 0.0], [Vector3(b.x, b.y, 0), 0.0]]:
+			kit._verts.append(v[0])
+			kit._normals.append(Vector3.BACK)
+			kit._colours.append(Color(1.0, 0.82, 0.5, v[1]))
+	_halo = kit.node()
+	_halo.material_override = IslandBuilder.beam_material()
+	_halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_halo.visible = false
+	add_child(_halo)
+
+
+func busy() -> bool:
+	return _run != null and _run.is_running()
+
+
+## Everything ends as it would have, in the same frame.
+func skip() -> void:
+	if not busy():
+		return
+	_hurried = true
+	_run.custom_step(120.0)
+	_hurried = false
+
+
+## "won" flies to the window of its island, "stage" is the one just reached or 0, "opening"
+## an island to uncover or -1.
+func play(island: int, won: Array[String], stage: int, opening: int, finale: bool) -> void:
+	skip()
+	if won.is_empty() and opening < 0:
+		return
+	_news.clear()
+	_run = create_tween()
+	_run.tween_interval(Motion.secs("watch") * 0.7)
+	if not won.is_empty():
+		world.watch(world.window_middle(island), 3.0)
+		_fly(won)
+	if stage > 0:
+		_window(island, stage)
+	if opening >= 0:
+		_uncover(opening)
+	if finale:
+		_finale()
+	_run.tween_callback(_rest)
+
+
+func _rest() -> void:
+	_halo.visible = false
+	world.unwatch()
+
+
+func _tell(text: String) -> void:
+	# News that comes all at once is read as one message.
+	if not (_hurried or Motion.still()):
+		_news.clear()
+	_news.append(text)
+	told.emit(" ".join(_news))
+
+
+func _fly(won: Array[String]) -> void:
+	var secs := Motion.secs("flight")
+	for n in won.size():
+		var id := won[n]
+		var wait := n * Motion.FLIGHT_GAP if secs > 0 else 0.0
+		var from: Transform3D = world.altar_glass(id)
+		var to: Transform3D = world.shard_place(id)
+		var pane := world.loose_pane(id)
+		pane.visible = false
+		add_child(pane)
+		var move := func(k: float) -> void:
+			pane.visible = k > 0 and k < 1
+			pane.transform = from.interpolate_with(to, k)
+			pane.position.y += sin(PI * k) * 1.3
+		if n > 0:
+			_run.parallel()
+		Motion.add(_run, "flight", move).set_delay(wait)
+		_run.parallel().tween_callback(func() -> void:
+			pane.queue_free()
+			world.set_shard(id)
+			landed.emit(id)
+			if not _hurried:
+				Sound.play("set")
+				Sound.buzz(20)
+				_sparkle(to.origin, 14, 0.5)).set_delay(wait + secs)
+	_run.tween_interval(Motion.secs("watch") * 0.5)
+
+
+func _window(island: int, stage: int) -> void:
+	_run.tween_callback(func() -> void:
+		_tell(STAGES[stage] % Levels.ISLANDS[island].name)
+		if _hurried:
+			return
+		Sound.chord("window%d" % stage)
+		Sound.buzz(40)
+		_shine_at(island)
+		_sparkle(world.window_middle(island), 50 + 35 * stage, 2.4)
+		_wave.set_shader_parameter("tints", PackedColorArray(range(Kit.GLASSES).map(Kit.glass)))
+		_wave.set_shader_parameter("from", world.window_middle(island)))
+	Motion.add(_run, "window", _light_up.bind(island, stage == 1))
+	_run.tween_callback(func() -> void: world.lay_wave(island, null))
+
+
+func _light_up(k: float, island: int, dawn: bool) -> void:
+	if dawn:
+		world.set_daylight(island, k)
+	if k >= 1:
+		_halo.visible = false
+		return
+	world.lay_wave(island, _wave)
+	_wave.set_shader_parameter("reach", k * Atlas.SPOTS[island].r * 2.6)
+	_wave.set_shader_parameter("strength", 0.75 * (1.0 - k * k))
+	_glow_halo(minf(1.0, k * 8) * (1.0 - k))
+
+
+func _shine_at(island: int) -> void:
+	var s := IslandBuilder.window_size(island)
+	_halo.position = world.window_middle(island) + Vector3(0, 0, 0.35)
+	_halo.scale = Vector3(s.x * 2.6, s.y * 1.05, 1)
+	_halo.visible = true
+
+
+func _glow_halo(v: float) -> void:
+	(_halo.material_override as StandardMaterial3D).albedo_color = Color(v, v, v)
+
+
+func _uncover(island: int) -> void:
+	_run.tween_callback(func() -> void:
+		_tell("The bridge to %s is open." % Levels.ISLANDS[island].name)
+		if _hurried:
+			return
+		Sound.play("mist")
+		Sound.play("bridge")
+		world.watch(world.over_bridge(island - 1), 5.0))
+	Motion.add(_run, "mist", world.lift_mist.bind(island))
+
+
+func _finale() -> void:
+	for i in Levels.ISLANDS.size():
+		_run.tween_callback(func() -> void:
+			if _hurried:
+				return
+			world.watch(world.window_middle(i), 2.0)
+			_shine_at(i)
+			_sparkle(world.window_middle(i), 40, 2.0)
+			Sound.ring([0, 4, 7, 9, 12, 16][i]))
+		if i == 0:
+			_run.tween_interval(Motion.secs("watch"))  # a long way back to the first island
+		Motion.add(_run, "visit", func(k: float) -> void: _glow_halo(sin(PI * k)))
+	_run.tween_callback(func() -> void:
+		_tell("Every great window is lit. Thank you for your work, glazier.")
+		if not _hurried:
+			Sound.chord("window3"))
+
+
+static func _spark() -> GradientTexture2D:
+	var t := GradientTexture2D.new()
+	t.gradient = Gradient.new()
+	t.gradient.offsets = PackedFloat32Array([0.0, 0.18, 0.4, 1.0])
+	t.gradient.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.9), Color(1, 1, 1, 0.22), Color(1, 1, 1, 0)])
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.5)
+	t.fill_to = Vector2(1.0, 0.5)
+	t.width = 32
+	t.height = 32
+	return t
+
+
+## Small lights that rise from the window and go out.
+func _sparkle(at: Vector3, count: int, spread: float) -> void:
+	if Motion.still():
+		return
+	var p := CPUParticles3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.34, 0.34)
+	var m := IslandBuilder.beam_material()
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.vertex_color_use_as_albedo = true
+	m.albedo_texture = _spark()
+	quad.material = m
+	p.mesh = quad
+	p.amount = count
+	p.lifetime = 1.6
+	p.one_shot = true
+	p.explosiveness = 0.75
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = spread
+	p.direction = Vector3(0, 1, 0.4)
+	p.spread = 60
+	p.initial_velocity_min = 0.4
+	p.initial_velocity_max = 1.8
+	p.gravity = Vector3(0, -0.5, 0)
+	p.angle_max = 90
+	p.color = Color("ffb84a")
+	var fade := Curve.new()
+	fade.add_point(Vector2(0, 0.3))
+	fade.add_point(Vector2(0.25, 1))
+	fade.add_point(Vector2(1, 0))
+	p.scale_amount_curve = fade
+	p.position = at
+	p.finished.connect(p.queue_free)
+	add_child(p)
+	p.emitting = true

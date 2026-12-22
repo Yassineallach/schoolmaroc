@@ -15,6 +15,7 @@ var _margins: MarginContainer
 var _next: Button
 var _toast_tween: Tween
 var _read_spot := Vector2.ZERO
+var in_flight: Array[String] = []  # panes that do not count until they are in the window
 
 
 func _init(w: World) -> void:
@@ -108,7 +109,7 @@ func refresh() -> void:
 	var i := world.island
 	var ids := Levels.visible_ids(i)
 	_place.text = Levels.ISLANDS[i].name
-	_count.text = "%d of %d panes" % [Levels.solved_count(ids), ids.size()]
+	_count.text = "%d of %d panes" % [Levels.solved_count(ids, in_flight), ids.size()]
 	_next.visible = Levels.next_id() != ""
 
 

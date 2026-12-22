@@ -17,6 +17,7 @@ func _init() -> void:
 	for state in ["normal", "hover", "pressed", "hover_pressed"]:
 		add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	pressed.connect(func() -> void: Sound.play("tap"))
+	Motion.answer(self)
 	_glass = Kit.glass_layer(self, _draw_glass)
 	toggled.connect(func(_on: bool) -> void: _glass.queue_redraw())
 

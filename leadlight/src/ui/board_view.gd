@@ -4,7 +4,8 @@ extends Control
 ##
 ## Tools: "both", "cut", "brush" and "note" change the board. "both" lays lead when the
 ## touch starts on a line and paints when it starts inside a cell. "pick" reports touches
-## through [signal picked] for the editor. "" makes the view read-only.
+## through [signal picked] for the editor. "tint" recolours pieces of a finished pane. ""
+## makes the view read-only.
 ## One finger draws. Two fingers move and zoom.
 
 signal changed
@@ -17,6 +18,7 @@ const LINE_ZONE := 0.25  # this close to a line, in cells, a touch means the lin
 const CELL_ZONE := 0.4  # a stroke enters a cell this close to its middle
 const AUTO := -1  # brush colours below zero
 const ERASER := -2
+const BELLS: Array[int] = [-12, -8, -5, -3, 0, 2, 4, 7, 9, 12, 16]  # notes of the pieces, the largest lowest
 const PAD := 0.3  # room round the pane for its frame and shadow, in cells
 const SHADES := 5  # neighbouring pieces never share one of these
 const PALM_MS := 300  # a second finger later than this into a stroke is a resting palm
@@ -40,12 +42,15 @@ var _whole: IconButton
 var _bubble: Control
 var _glass: ColorRect
 var _paper: Control
+var _ink: Control  # marks of the pen
 var _shader: ShaderMaterial
 var _tex := {}
-var _shown: PackedColorArray  # what is on screen now, eased towards the target
+var _shown: PackedColorArray
+var _shown_kind: PackedInt32Array  # palette numbers on screen, -1 for clear
+var _old: PackedColorArray  # glass that was taken away, while its ghost fades
+var _gone: PackedFloat32Array  # seconds since then
+var _fresh: PackedFloat32Array  # seconds since the glass was laid
 var _lit: PackedFloat32Array
-var _flash: PackedFloat32Array
-var _target: PackedColorArray
 var _target_lit: PackedFloat32Array
 var _tone: PackedFloat32Array  # shade of the piece each cell is in, 0 to 1
 var _done := false
@@ -53,13 +58,18 @@ var _broken := {}  # cell -> how strongly it is hatched
 var _broken_edges := {}
 var _broken_clues := {}
 var _broken_corners := {}
-var _mark_fade := 1.0
-var _edge_grow: PackedFloat32Array
-var _seen_cuts: PackedByteArray
-var _shake := 0.0
-var _shake_edge := -1
+var _marked := false  # false while old marks fade out
+var _mark_for := 0.0  # seconds since the marks came or began to go
+var _lead: PackedFloat32Array  # length of each lead on screen, before easing
+var _tie: PackedFloat32Array  # the same for the dashes of joined cells
+var _backwards: PackedByteArray  # lead that grows from the lower or right end
+var _refused := INF  # seconds since fixed lead was touched
 var _moving := false
-var _sweep := -1.0
+var _since := -1.0  # seconds since the pane was solved, or -1
+var _wave := {}  # piece -> second at which the shimmer reaches it
+var _rung := {}
+var _owner: PackedInt32Array
+var _spot := Vector2.ZERO  # the last change, in cells: the solder starts here
 
 var _fingers := {}  # touch index -> position, -1 for the mouse
 var _pinching := false
@@ -100,6 +110,11 @@ func _init() -> void:
 	_paper.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_paper.draw.connect(_draw_leads)
 	add_child(_paper)
+	_ink = Control.new()
+	_ink.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ink.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_ink.draw.connect(_draw_marks)
+	add_child(_ink)
 	_bubble = Control.new()
 	_bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bubble.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -120,15 +135,15 @@ func show_pane(p: Pane, s: BoardState = null) -> void:
 	if s == null and p.solution.size() == p.height:
 		state.cuts = p.solution_cuts()
 	_shown.clear()
-	_seen_cuts = state.cuts.duplicate()
-	_edge_grow.resize(p.edges.size())
-	_edge_grow.fill(1.0)
+	_backwards.resize(p.edges.size())
+	_backwards.fill(0)
+	_spot = Vector2(p.width, p.height) / 2
 	_forget_marks()
 	_fingers.clear()
 	_pinching = false
 	_down = false
 	_cursor = -1
-	_sweep = -1.0
+	_end_glow()
 	_layout()
 	refresh(true)
 
@@ -154,6 +169,7 @@ func _layout() -> void:
 	_shader.set_shader_parameter("level", Kit.grain_level(pixels))
 	_shader.set_shader_parameter("dashes", 8.0 if _cell >= 75 else 6.0)
 	_paper.queue_redraw()
+	_ink.queue_redraw()
 
 
 func board_rect() -> Rect2:
@@ -183,20 +199,15 @@ func zoom_about(from: Vector2, to: Vector2, factor: float) -> void:
 	_layout()
 
 
-func show_whole(secs := 0.2) -> void:
-	secs = Kit.motion(secs)
+func show_whole() -> void:
 	if _zoom == 1.0:
-		return
-	if secs == 0:
-		_zoom = 1.0
-		_layout()
 		return
 	var from := _zoom
 	var start := _pan
-	create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC).tween_method(func(k: float) -> void:
+	Motion.play(self, "whole", func(k: float) -> void:
 		_zoom = lerpf(from, 1.0, k)
 		_pan = start * (1.0 - k)
-		_layout(), 0.0, 1.0, secs)
+		_layout())
 
 
 func _place_whole_button() -> void:
@@ -223,30 +234,42 @@ func refresh(instantly := false) -> void:
 		for problem in Checker.problems(pane, state.cuts, state.joined):
 			for i: int in problem.cells:
 				dull[owner[i]] = true
-	_target.resize(n)
+	_owner = owner
 	_target_lit.resize(n)
+	if _shown.size() != n:
+		instantly = true
+		for list: PackedFloat32Array in [_gone, _fresh, _lit]:
+			list.resize(n)
+		_shown.resize(n)
+		_old.resize(n)
+		_shown_kind.resize(n)
+		_lead.resize(pane.edges.size())
+		_tie.resize(pane.edges.size())
 	for i in n:
 		var c := state.colours[i]
-		_target[i] = Kit.glass(c) if c >= 0 else Kit.CLEAR
+		# Colour lands in the same frame as the touch.
+		var next := Kit.glass(c) if c >= 0 else Kit.CLEAR
+		if not next.is_equal_approx(_shown[i]):
+			if c >= 0:
+				_fresh[i] = 0.0
+				_gone[i] = INF
+			else:
+				_old[i] = _shown[i]
+				_gone[i] = 0.0
+		if c >= 0:
+			_shown_kind[i] = c
+		_shown[i] = next
 		var fits := not live or not dull.has(owner[i])
 		_target_lit[i] = 0.0 if c < 0 else (1.0 if fits else (0.4 if state.brushed.has(i) else 0.0))
 	_tone = _shades(owner)
-	for e in _seen_cuts.size():
-		if state.cuts[e] and not _seen_cuts[e]:
-			_edge_grow[e] = 0.0
-	_seen_cuts = state.cuts.duplicate()
-	# Colour lands in the same frame as the touch. New glass is bright for a moment.
-	if _shown.size() == n:
-		for i in n:
-			if state.colours[i] >= 0 and not _shown[i].is_equal_approx(_target[i]):
-				_flash[i] = 0.3
-			_shown[i] = _target[i]
-	if instantly or Save.settings.reduced_motion or _shown.size() != n:
-		_shown = _target.duplicate()
+	if instantly:
+		_gone.fill(INF)
+		_fresh.fill(INF)
 		_lit = _target_lit.duplicate()
-		_flash.resize(n)
-		_flash.fill(0.0)
-		_edge_grow.fill(1.0)
+		for e in _lead.size():
+			_lead[e] = state.cuts[e]
+			_tie[e] = 1.0 if state.joined.has(e) else 0.0
+	_advance(0.0)
 	_moving = true
 	_upload()
 	_paper.queue_redraw()
@@ -278,9 +301,27 @@ func _shades(owner: PackedInt32Array) -> PackedFloat32Array:
 
 
 ## Finished lead turns to brass.
+## The light that falls through the pane, a pixel per cell and two cells wider on each
+## side. It spreads on its way down, so every cell also colours its neighbours.
+func colours_image() -> Image:
+	var out := Image.create_empty(pane.width + 4, pane.height + 4, false, Image.FORMAT_RGB8)
+	for y in out.get_height():
+		for x in out.get_width():
+			var sum := Color.BLACK
+			for dy in range(-1, 2):
+				for dx in range(-1, 2):
+					var i: int = pane.index.get(Vector2i(x + dx - 2, y + dy - 2), -1)
+					if i >= 0:
+						sum += Kit.glass(state.colours[i]) if state.colours[i] >= 0 else Kit.CLEAR
+			out.set_pixel(x, y, Color(sum.r / 9, sum.g / 9, sum.b / 9))
+	return out
+
+
 func set_done(on: bool) -> void:
 	_done = on
 	_shader.set_shader_parameter("solved", 1.0 if on else 0.0)
+	if not on:
+		_end_glow()
 
 
 ## How many pieces obey their rules, how many there are, and whether one never can.
@@ -322,66 +363,204 @@ func mark_edges(edges: Array) -> void:
 
 
 func _show_marks() -> void:
-	_mark_fade = 1.0 if Kit.motion(1) == 0 else 0.0
+	_marked = true
+	_mark_for = 0.0
+	var span := Vector2(INF, -INF)
+	for i: int in _broken:
+		var across := pane.cells[i].x - pane.cells[i].y
+		span = Vector2(minf(span.x, across - 1.0), maxf(span.y, across + 1.0))
+	if not _broken.is_empty():
+		_shader.set_shader_parameter("mark_span", span)
 	_moving = true
+	_ink_marks()
 	_upload()
-	_paper.queue_redraw()
+
+
+## How much of the marks is drawn, and how strongly they show.
+func _mark_look() -> Vector2:
+	if not _marked:
+		return Vector2(1.0, 1.0 - Motion.at("rub_out", _mark_for))
+	var k := Motion.at("pen", _mark_for)
+	return Vector2(1.0, k) if Motion.still() else Vector2(k, 1.0)
+
+
+func _ink_marks() -> void:
+	var look := _mark_look()
+	_shader.set_shader_parameter("mark_drawn", look.x)
+	_shader.set_shader_parameter("mark_ink", look.y)
+	_ink.queue_redraw()
 
 
 func _forget_marks() -> void:
+	_marked = false
 	_broken.clear()
 	_broken_edges.clear()
 	_broken_clues.clear()
 	_broken_corners.clear()
 
 
+## The marks leave with the next touch.
 func clear_marks() -> void:
-	if _broken.is_empty() and _broken_edges.is_empty() and _broken_corners.is_empty():
+	if not _marked:
 		return
-	_forget_marks()
-	_upload()
-	_paper.queue_redraw()
+	_marked = false
+	_mark_for = 0.0
+	_moving = true
 
 
-## A band of light crosses the finished pane.
+## The lead turns to brass at once. White-hot solder runs along the seams from the last
+## touch, and the pieces light up one after another from top to bottom, each with its bell.
 func celebrate() -> void:
 	set_done(true)
 	refresh()
 	show_whole()
-	if Save.settings.reduced_motion:
-		return
-	for i in _flash.size():
-		_flash[i] = 0.8
-	var t := create_tween()
-	t.tween_method(func(v: float) -> void:
-		_sweep = v
-		_shader.set_shader_parameter("sweep", v), -0.2, 1.3, 0.9)
+	_since = 0.0
+	_moving = true
+	var top := {}  # piece -> its highest cell, then the one farthest left
+	for i in _owner.size():
+		var rank := pane.cells[i].y * 100 + pane.cells[i].x
+		top[_owner[i]] = mini(top.get(_owner[i], rank), rank)
+	var order := top.keys()
+	order.sort_custom(func(a: int, b: int) -> bool: return top[a] < top[b])
+	_wave = {}
+	_rung = {}
+	var gap := minf(Motion.WAVE_GAP, Motion.WAVE_ALL / maxi(1, order.size() - 1))
+	for k in order.size():
+		_wave[order[k]] = 0.07 + k * gap
+	_run_solder()
+
+
+## Seconds until the solder reaches each corner, by the shortest way along the seams.
+func _run_solder() -> void:
+	var wide := pane.width + 1
+	var far := PackedFloat32Array()
+	far.resize(wide * (pane.height + 1))
+	far.fill(-1.0)
+	var ways := {}  # corner -> corners it shares a seam with
+	for y in pane.height + 1:
+		for x in wide:
+			for step: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN]:
+				var a := Vector2i(x, y)
+				var b := a + step
+				if b.x > pane.width or b.y > pane.height:
+					continue
+				var one: int = pane.index.get(a, -1)
+				var two: int = pane.index.get(a - Vector2i(step.y, step.x), -1)
+				var e := _edge_between(a, b)
+				if (one >= 0) != (two >= 0) or (e >= 0 and state.cuts[e]):
+					ways.get_or_add(a, []).append(b)
+					ways.get_or_add(b, []).append(a)
+	var longest := 1.0
+	while not ways.is_empty():
+		# Seams that hang together with nothing reached yet start by their distance.
+		var start: Vector2i = ways.keys()[0]
+		for v: Vector2i in ways:
+			if _spot.distance_squared_to(v) < _spot.distance_squared_to(start):
+				start = v
+		far[start.y * wide + start.x] = 0.0 if longest == 1.0 else _spot.distance_to(start)
+		var line: Array[Vector2i] = [start]
+		while not line.is_empty():
+			var v: Vector2i = line.pop_front()
+			for w: Vector2i in ways[v]:
+				if far[w.y * wide + w.x] < 0:
+					far[w.y * wide + w.x] = far[v.y * wide + v.x] + 1.0
+					longest = maxf(longest, far[w.y * wide + w.x])
+					line.append(w)
+		for v: Vector2i in ways.keys():
+			if far[v.y * wide + v.x] >= 0:
+				ways.erase(v)
+	var per := minf(Motion.secs("solder") / longest, 0.12)
+	for i in far.size():
+		far[i] = far[i] * per if far[i] >= 0 else 99.0
+	var map := Image.create_from_data(wide, pane.height + 1, false, Image.FORMAT_RF, far.to_byte_array())
+	_shader.set_shader_parameter("seams", ImageTexture.create_from_image(map))
+	_shader.set_shader_parameter("per_cell", per)
+	_shader.set_shader_parameter("running", 0.0 if Motion.still() else 1.0)
+
+
+func _end_glow() -> void:
+	_since = -1.0
+	_wave = {}
+	_shader.set_shader_parameter("clock", -1.0)
+
+
+func _glow(dt: float) -> void:
+	var up := Motion.secs("glow_up")
+	if _since < up and _since + dt >= up:
+		Sound.buzz(40)
+	_since += dt
+	_shader.set_shader_parameter("clock", _since)
+	_shader.set_shader_parameter("swell", Motion.at("glow_up", _since) if _since < up else 1.0 - Motion.at("glow_down", _since - up))
+	var big := _wave.keys()  # the largest piece first, and the later one of two alike
+	big.sort_custom(func(a: int, b: int) -> bool:
+		var by := _owner.count(a) - _owner.count(b)
+		return by > 0 or (by == 0 and _wave[a] < _wave[b]))
+	var last := 0.0
+	for k in big.size():
+		last = maxf(last, _wave[big[k]])
+		if _since >= _wave[big[k]] and not _rung.has(big[k]):
+			_rung[big[k]] = true
+			var most := mini(big.size(), BELLS.size()) - 1
+			var skip := (BELLS.size() - 1 - most) / 2
+			Sound.ring(BELLS[skip + roundi(float(k) / maxi(1, big.size() - 1) * most)])
+	if _since > maxf(last + Motion.secs("shimmer"), up + Motion.secs("glow_down")) + 0.3:
+		_end_glow()
+
+
+## Extra light on a cell: new glass settling, or the shimmer passing.
+func _shine(i: int) -> float:
+	var out := 0.24 * (1.0 - Motion.at("settle", _fresh[i]))
+	if _since >= 0 and not Motion.still():
+		var t: float = (_since - _wave.get(_owner[i], INF)) / Motion.secs("shimmer")
+		if t > 0 and t < 1:
+			out = maxf(out, 0.7 * sin(PI * t))
+	return out
 
 
 func _process(dt: float) -> void:
-	if _shake > 0:
-		_shake = maxf(0, _shake - dt * 6)
-		_shader.set_shader_parameter("shake_by", sin(_shake * 18) * _shake)
+	if _refused < Motion.secs("refuse"):
+		_refused += dt
+		_shader.set_shader_parameter("glint", 1.0 - Motion.at("refuse", _refused))
 	if not _moving:
 		return
 	_moving = false
-	var k := minf(1.0, dt * 14)
-	var fade := k * 0.4 if _sweep >= 0 else minf(1.0, dt * 20)
-	if _mark_fade < 1.0:
-		_mark_fade = minf(1.0, _mark_fade + dt * 4)
+	if _since >= 0:
+		_glow(dt)
 		_moving = true
-		_paper.queue_redraw()
-	for i in _shown.size():
-		if absf(_lit[i] - _target_lit[i]) > 0.004 or _flash[i] > 0.004:
-			_lit[i] = lerpf(_lit[i], _target_lit[i], k * 0.6)
-			_flash[i] = lerpf(_flash[i], 0.0, fade)
+	if not _broken.is_empty() or not _broken_edges.is_empty() or not _broken_corners.is_empty():
+		_mark_for += dt
+		_ink_marks()
+		if _mark_for < Motion.secs("pen" if _marked else "rub_out"):
 			_moving = true
-	for e in _edge_grow.size():
-		if _edge_grow[e] < 1.0:
-			_edge_grow[e] = minf(1.0, _edge_grow[e] + dt * 10)
-			_moving = true
-			_paper.queue_redraw()
+		elif not _marked:
+			_forget_marks()
+	if _advance(dt):
+		_moving = true
 	_upload()
+
+
+## Moves everything on the pane on by some seconds. True while something is still moving.
+func _advance(dt: float) -> bool:
+	var busy := false
+	var fits := Motion.secs("fits")
+	for i in _shown.size():
+		_fresh[i] += dt
+		_gone[i] += dt
+		_lit[i] = move_toward(_lit[i], _target_lit[i], dt / fits) if fits > 0 else _target_lit[i]
+		busy = busy or _lit[i] != _target_lit[i] or _fresh[i] < Motion.secs("settle") or _gone[i] < Motion.secs("ghost")
+	for part: Array in [[_lead, "lead"], [_tie, "join"]]:
+		var whole := Motion.secs(part[1])
+		var length: PackedFloat32Array = part[0]
+		for e in length.size():
+			var goal := 1.0 if (state.cuts[e] if part[1] == "lead" else state.joined.has(e)) else 0.0
+			if length[e] != goal:
+				length[e] = move_toward(length[e], goal, dt / whole) if whole > 0 else goal
+				busy = busy or length[e] != goal
+		if part[1] == "lead":
+			_lead = length
+		else:
+			_tie = length
+	return busy
 
 
 func _upload() -> void:
@@ -390,11 +569,13 @@ func _upload() -> void:
 		images[part] = Image.create_empty(pane.width, pane.height, false, Image.FORMAT_RGBA8)
 	for i in pane.cells.size():
 		var at := pane.cells[i]
-		images.cells.set_pixelv(at, Color(_shown[i], (state.colours[i] + 2) / 16.0))
-		images.state.set_pixelv(at, Color(_lit[i], _flash[i], _broken.get(i, 0.0) * _mark_fade, _tone[i]))
+		var ghost := 1.0 - Motion.at("ghost", _gone[i])
+		var kind := _shown_kind[i] if ghost > 0 else state.colours[i]
+		images.cells.set_pixelv(at, Color(_shown[i].lerp(_old[i], ghost), (kind + 2) / 16.0))
+		images.state.set_pixelv(at, Color(_lit[i], _shine(i), _broken.get(i, 0.0), _tone[i]))
 	for e in pane.edges.size():
 		var p := pane.edge_pos[e]
-		var line := Color(_edge_grow[e] if state.cuts[e] else 0.0, _mark_fade if _broken_edges.has(e) else 0.0, 1.0 if state.joined.has(e) else 0.0, 1.0)
+		var line := Color(_eased(_lead[e]), 1.0 if _broken_edges.has(e) else 0.0, _eased(_tie[e]), 0.7 if _backwards[e] else 1.0)
 		(images.across if p.z == 0 else images.down).set_pixel(p.x, p.y, line)
 	for part: String in images:
 		var t: ImageTexture = _tex.get(part)
@@ -412,6 +593,10 @@ func set_shade(on: bool) -> void:
 	show_shade = on
 	_upload()
 	_paper.queue_redraw()
+
+
+static func _eased(k: float) -> float:
+	return 1.0 - pow(1.0 - k, 3)
 
 
 func _corner(v: Vector2i) -> Vector2:
@@ -443,16 +628,24 @@ func _draw_leads() -> void:
 		for e: int in pane.cell_edges[i]:
 			crowded = crowded or pane.edge_clue.has(e)
 		Tokens.draw(_paper, pane.cell_clue[i], _corner(pane.cells[i]) + Vector2(_cell, _cell) / 2, _cell * (0.72 if crowded else 1.0))
-	for i: int in _broken_clues:
-		_paper.draw_arc(_corner(pane.cells[i]) + Vector2(_cell, _cell) / 2, _cell * 0.43, 0, TAU, 48, Color(Color.WHITE, _mark_fade), w * 0.5, true)
 	for e: int in pane.edge_clue:
 		var ends := _edge_ends(e)
 		Tokens.draw(_paper, pane.edge_clue[e], (ends[0] + ends[1]) / 2, _cell)
 	for v: Vector2i in pane.corner_clue:
 		Tokens.draw(_paper, pane.corner_clue[v], _corner(v), _cell)
-	for v: Vector2i in _broken_corners:
-		_paper.draw_arc(_corner(v), _cell * 0.27, 0, TAU, 40, Color(Color.WHITE, _mark_fade), w * 0.5, true)
 	_draw_pointer(w)
+
+
+## A small cross beside each clue that is broken, never on it.
+func _draw_marks() -> void:
+	if pane == null:
+		return
+	var look := _mark_look()
+	var r := maxf(7.0, _cell * 0.095)
+	for i: int in _broken_clues:
+		Pen.cross(_ink, _corner(pane.cells[i]) + Vector2(0.83, 0.18) * _cell, r, look.x, look.y)
+	for v: Vector2i in _broken_corners:
+		Pen.cross(_ink, _corner(v) + Vector2(0.33 if v.x < pane.width else -0.33, -0.33 if v.y > 0 else 0.33) * _cell, r, look.x, look.y)
 
 
 func _draw_notes() -> void:
@@ -625,7 +818,6 @@ func _drop_stroke() -> void:
 	_down = false
 	_hover = -1
 	state.cancel()
-	_seen_cuts = state.cuts.duplicate()
 	refresh()
 	_bubble.queue_redraw()
 
@@ -644,7 +836,7 @@ func _begin(at: Vector2) -> void:
 	_mode = tool
 	clear_marks()
 	touched.emit()
-	if tool == "pick":
+	if tool in ["pick", "tint"]:
 		return
 	state.begin()
 	if tool == "both":
@@ -766,6 +958,8 @@ func _painted() -> void:
 	Sound.play("paint")
 	Sound.buzz(8)
 	_stale = true
+	if _last_cell >= 0:
+		_spot = Vector2(pane.cells[_last_cell]) + Vector2(0.5, 0.5)
 
 
 func _wipe(c: int) -> void:
@@ -793,23 +987,24 @@ func _follow(at: Vector2) -> void:
 		if e >= 0:
 			if _laying < 0:
 				_laying = 0 if state.cuts[e] and not pane.locked.has(e) else 1
-			_change(e, _laying == 1)
+			_change(e, _laying == 1, step.x + step.y < 0)
 	_paper.queue_redraw()
 
 
-func _change(e: int, on: bool) -> void:
+## Lead grows the way the finger goes. Lifted lead shrinks after the finger.
+func _change(e: int, on: bool, backwards := false) -> void:
 	if bool(state.cuts[e]) == on:
 		return
+	_backwards[e] = 1 if backwards == on else 0
+	_spot = Vector2(pane.edge_pos[e].x, pane.edge_pos[e].y) + (Vector2(1, 0.5) if pane.edge_pos[e].z == 0 else Vector2(0.5, 1))
 	if not state.set_cut(e, on):
 		_deny(e)
 		return
-	if on:
-		_edge_grow[e] = 1.0 if Save.settings.reduced_motion else 0.0
-		_seen_cuts[e] = 1
-		_moving = true
 	Sound.play("cut" if on else "join")
 	Sound.buzz(8)
 	if on:
+		_advance(0.0)
+		_moving = true
 		_upload()
 		_paper.queue_redraw()
 	else:
@@ -817,9 +1012,8 @@ func _change(e: int, on: bool) -> void:
 
 
 func _deny(e: int) -> void:
-	_shake_edge = e
-	_shake = 0.0 if Save.settings.reduced_motion else 1.0
-	_shader.set_shader_parameter("shake", Vector3(pane.edge_pos[e]))
+	_refused = 0.0
+	_shader.set_shader_parameter("refused", Vector3(pane.edge_pos[e]))
 	Sound.play("deny")
 	Sound.buzz(30)
 	_paper.queue_redraw()
@@ -831,7 +1025,7 @@ func _finish(at: Vector2) -> void:
 	_bubble.queue_redraw()
 	if not _dragged:
 		_tap(at)
-	if tool == "pick":
+	if tool in ["pick", "tint"]:
 		return
 	_commit()
 	_paper.queue_redraw()
@@ -865,6 +1059,27 @@ func _tap(at: Vector2) -> void:
 			_note(at)
 		"pick":
 			_pick(at)
+		"tint":
+			_tint(_cell_at(at))
+
+
+## Gives a piece of a finished pane the next colour that none of its neighbours has.
+func _tint(c: int) -> void:
+	if c < 0:
+		return
+	var near := state.neighbours_colours(_owner, _owner[c])
+	for k in range(1, Kit.GLASSES):
+		var next := (state.colours[c] + k) % Kit.GLASSES
+		if near.has(next):
+			continue
+		for i in _owner.size():
+			if _owner[i] == _owner[c]:
+				state.colours[i] = next
+		Sound.play("paint")
+		Sound.buzz(8)
+		refresh()
+		changed.emit()
+		return
 
 
 ## A tap paints a cell, or clears it when it had that paint. Two quick taps paint
@@ -920,7 +1135,7 @@ func _key(event: InputEventKey) -> void:
 			_paper.queue_redraw()
 			return
 		var d: int = dirs[event.keycode]
-		if event.shift_pressed and tool != "pick":
+		if event.shift_pressed and not tool in ["pick", "tint"]:
 			_key_line(pane.cell_edges[_cursor][d])
 		else:
 			var step: Vector2i = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP][d]
@@ -932,6 +1147,9 @@ func _key(event: InputEventKey) -> void:
 		var centre := _corner(pane.cells[_cursor]) + Vector2(_cell, _cell) / 2
 		if tool == "pick":
 			_pick(centre)
+			return
+		if tool == "tint":
+			_tint(_cursor)
 			return
 		_key_begin("note" if tool == "note" else "brush")
 		if _mode == "brush":
@@ -999,7 +1217,7 @@ func cell_text(c: int) -> String:
 			out.append("%s at the %s" % [Tokens.words(pane.corner_clue[pane.cells[c] + k[0]]), k[1]])
 	if state.cell_notes.has(c):
 		out.append("Note " + state.cell_notes[c])
-	if _broken.get(c, 0.0) == 1.0:
+	if _marked and _broken.get(c, 0.0) == 1.0:
 		out.append("Marked as a mistake")
 	return ". ".join(out)
 
@@ -1041,6 +1259,9 @@ func read_act() -> String:
 	var c := _cell_at(_read_spot)
 	if c < 0 or tool in ["", "cut"]:
 		return ""
+	if tool == "tint":
+		_tint(c)
+		return cell_text(c)
 	if tool == "note":
 		_key_begin("note")
 		_note(_read_spot)

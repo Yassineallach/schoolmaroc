@@ -1,6 +1,6 @@
 extends Node
 ## Test driver, added to the main scene by tests/drive.sh: runs a script of touches and saves screenshots.
-## Steps come from the file named after "--script=" (see drive.sh): one JSON array per line: wait, shot, tap, at, drag, hold, pinch, swipe, solve, part, key, type, focus, back, eval.
+## Steps come from the file named after "--script=" (see drive.sh): one JSON array per line: wait, shot, tap, at, drag, hold, pinch, swipe, solve, part, key, type, focus, fence, speed, uncap, fps, back, eval.
 
 var _steps: Array = []
 var _held_at := Vector2.ZERO
@@ -161,20 +161,43 @@ func _run() -> void:
 				_touch(b, false)
 				Input.emulate_touch_from_mouse = false
 				await _wait(0.4)
-			"solve":  # lays every missing lead with taps
+			"solve":  # lays every missing lead with taps, but for the last ones when a number is given
 				var v := _board()
+				var left := int(s[1]) if s.size() > 1 else 0
 				var want := v.pane.solution_cuts()
 				var u := v.board_rect().size.x / v.pane.width
 				for e in want.size():
 					if v.state.cuts[e] == want[e]:
 						continue
+					if left > 0 and want.slice(e).count(1) - v.state.cuts.slice(e).count(1) <= left:
+						break
 					var p := v.pane.edge_pos[e]
 					var mid := Vector2(p.x + 1, p.y + 0.5) if p.z == 0 else Vector2(p.x + 0.5, p.y + 1)
 					var at := v.global_position + v.board_rect().position + mid * u
 					_touch(at, true)
 					_touch(at, false)
 					await get_tree().process_frame
-				await _wait(0.2)
+				if left == 0:
+					await _wait(s[2] if s.size() > 2 else 0.2)
+			"uncap":
+				Engine.max_fps = 0
+				DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+			"fps":  # mean frame time over so many seconds
+				var frames := Engine.get_process_frames()
+				var begun := Time.get_ticks_usec()
+				await _wait(s[1])
+				print("frame time %.1f ms" % ((Time.get_ticks_usec() - begun) / 1000.0 / (Engine.get_process_frames() - frames)))
+			"speed":  # 0.1 is ten times slower
+				Engine.time_scale = s[1]
+			"fence":  # lays lead round one cell: x y
+				var v := _board()
+				for e: int in v.pane.cell_edges[v.pane.index[Vector2i(int(s[1]), int(s[2]))]]:
+					if e >= 0 and not v.state.cuts[e]:
+						var ends: Array[Vector2] = v._edge_ends(e)
+						var at := v.global_position + (ends[0] + ends[1]) / 2
+						_touch(at, true)
+						_touch(at, false)
+						await get_tree().process_frame
 			"part":  # lays and paints the upper share of a pane, as if the player stopped there
 				var v := _board()
 				var want := v.pane.solution_cuts()

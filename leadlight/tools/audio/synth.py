@@ -76,14 +76,15 @@ x = t(.1)
 save("step", lowpass(noise(.1), 700) * np.exp(-x * 45), .16)
 
 solve = np.zeros(int(3.0 * SR))
-for i, f in enumerate([523.25, 659.25, 783.99, 1046.5, 1318.5]):
-    place(solve, glass(f, 2.4) * (.9 - .1 * i), i * .085)
-save("solve", solve, .6)
+# One warm chord in the key of the music. A bell for each piece follows it in the game.
+for i, f in enumerate([293.66, 440, 587.33, 739.99, 880]):
+    place(solve, glass(f, 2.6, .5) * (.95 - .14 * i), i * .012)
+save("solve", solve, .5)
 bridge = np.zeros(int(3.2 * SR))
 for i in range(9):
     x = t(.3)
     place(bridge, (lowpass(noise(.3), 420) * np.exp(-x * 22) * 3 + np.sin(2 * np.pi * (110 + 9 * i) * x) * np.exp(-x * 16)), i * .15)
-for i, f in enumerate([392, 523.25, 659.25]):
+for i, f in enumerate([440, 587.33, 739.99]):
     place(bridge, glass(f, 1.5) * .5, 1.4 + i * .12)
 save("bridge", bridge, .5)
 
@@ -182,3 +183,66 @@ air = air[:n] / np.max(np.abs(air[:n])) * .5
 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", str(SR), "-ac", "1", "-i", "-",
                 "-c:a", "libvorbis", "-q:a", "2", "-map_metadata", "-1", str(out / "air.ogg")],
                input=(air * 32767).astype("<i2").tobytes(), check=True)
+
+
+# Sounds of the animations, with a generator of their own so that the ones above stay as they are.
+rng = np.random.default_rng(11)
+
+
+def ogg(name, y, peak):
+    y = y / np.max(np.abs(y)) * peak
+    fade = int(.3 * SR)
+    y[-fade:] *= np.linspace(1, 0, fade)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", str(SR), "-ac", "1", "-i", "-",
+                    "-c:a", "libvorbis", "-q:a", "4", "-map_metadata", "-1", str(out / f"{name}.ogg")],
+                   input=(y * 32767).astype("<i2").tobytes(), check=True)
+
+
+# D5. The game shifts it to the note of each piece.
+save("bell", lowpass(glass(587.33, 1.5, .35), 5000), .34)
+
+x = t(.18)
+save("wrong", lowpass(np.sin(2 * np.pi * 147 * x * (1 - .1 * x)) * np.exp(-x * 24) + .25 * np.sin(2 * np.pi * 392 * x) * np.exp(-x * 60), 900), .26)
+
+
+def paper(sec, up):
+    """Paper sliding over itself: crackle on a breath of noise that opens or closes."""
+    x = t(sec)
+    k = x / sec if up else 1 - x / sec
+    crackle = np.zeros_like(x)
+    for at in rng.uniform(0, sec * .9, 34):
+        n = int(rng.uniform(.002, .007) * SR)
+        i = int(at * SR)
+        crackle[i:i + n] += (rng.standard_normal(n) * np.linspace(1, 0, n) * rng.uniform(.3, 1))[:len(x) - i]
+    breath = highpass(lowpass(noise(sec)[:len(x)], 5200), 900) * (.35 + .65 * k)
+    return (breath * .5 + highpass(crackle, 1400) * .7) * np.sin(np.pi * np.minimum(1, x / sec)) ** .6
+
+
+save("unroll", paper(.25, True), .22)
+save("roll_up", paper(.18, False), .2)
+
+land = np.zeros(int(.5 * SR))
+x = t(.08)
+place(land, lowpass(noise(.08), 900) * np.exp(-x * 60) * 1.6, 0)
+place(land, glass(1174.66, .45, .6) * .6, .012)
+place(land, glass(880, .42, .4) * .5, .05)
+save("set", land, .36)
+
+# One chord for each stage of a great window: glass over strings, with sparkles that grow in number.
+for name, low, high, sparks in (("window1", [50, 57, 62, 66], [74, 78, 81], 5),
+                                ("window2", [43, 55, 62, 66, 71], [74, 78, 83, 86], 9),
+                                ("window3", [38, 50, 57, 62, 66, 69], [74, 78, 81, 86, 90], 14)):
+    y = np.zeros(int(5.0 * SR))
+    for m in low:
+        s = strings(m, 4.8)
+        place(y, s / np.max(np.abs(s)) * .22, 0)
+    for i, m in enumerate(high):
+        place(y, glass(hz(m), 3.2, .5) * .34, .1 + i * .13)
+    for i in range(sparks):
+        place(y, glass(hz(rng.choice([86, 90, 93, 98])), .8, .3) * .09, .6 + i * 1.9 / sparks + rng.uniform(0, .06))
+    ogg(name, lowpass(y, 7000), .6)
+
+wind = lowpass(noise(3.0), 420) * np.sin(np.pi * t(3.0) / 3.0) ** 1.5 * 6
+for i, m in enumerate([62, 69, 74, 78]):
+    place(wind, lowpass(glass(hz(m), 1.8, .2), 1800) * .5, .7 + i * .3)
+ogg("mist", wind, .42)

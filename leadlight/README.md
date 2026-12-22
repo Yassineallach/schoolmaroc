@@ -12,6 +12,8 @@ pane into pieces that obey its rules, and restore the windows of six floating is
   pane's outline, rules and clues, so two phones showing the same number have the same pane.
 - Each great window opens full screen, from the island or the journal.
 - Four palettes of glass, one of them made for colour-blind eyes, and a pattern for each colour.
+- A solved pane glows along its seams, then flies to its great window. A finished window lights
+  its island, and mist lifts from the next one. Any touch cuts these short and still counts.
 - Text up to 200%, a left-handed layout, high contrast, and a voice that reads the screen aloud.
 - No accounts, ads or network access. Progress stays on the phone, and can be copied out and
   restored as text.
@@ -103,7 +105,8 @@ and keep it out of this repository, and set the export format to AAB.
 - `tests/layout.gd`: opens every screen at four text sizes, for both hands and in four screen
   shapes, and looks for anything cut off, overlapping or too small. `run_all.sh` includes it.
 - `tests/play.gd`: plays the real game by touch with Read aloud, changes settings in the middle of a
-  pane, checks the palettes and what lies on the bench, and tries good and damaged backups. `run_all.sh` includes it.
+  pane, checks the palettes and what lies on the bench, touches
+  the game in the middle of its animations, and tries good and damaged backups. `run_all.sh` includes it.
 - `tests/drive.sh steps.jsonl 1560x720`: plays the real game with scripted touches and saves
   screenshots. Needs `xvfb-run`. `tests/driver.gd` lists the steps.
 

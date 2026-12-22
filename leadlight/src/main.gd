@@ -7,6 +7,10 @@ var _title: TitleScreen
 var _page: Control  # whatever covers the world, or null
 var _last_pane := ""
 var _window_back := Callable()  # where the window view returns to
+var _won: Array[String] = []  # solved since the islands were last seen
+var _diving := ""  # the pane that the camera is on its way to
+var _entry: Tween
+var _swallow := false  # the finger that cut the dive short does not also paint
 
 
 func _ready() -> void:
@@ -14,7 +18,9 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	world = World.new()
 	add_child(world)
-	world.pane_wanted.connect(open_pane)
+	world.pane_wanted.connect(_dive_to)
+	world.show_.landed.connect(_on_landed)
+	world.show_.told.connect(func(text: String) -> void: hud.say(text, 5.0))
 	world.window_wanted.connect(func(i: int) -> void: _open_window(i, _show_world))
 	world.active = false
 	_make_hud()
@@ -44,6 +50,7 @@ func _make_title() -> void:
 
 
 func _drop_title() -> void:
+	world.beside = false
 	_title.queue_free()
 	_title = null
 
@@ -76,7 +83,7 @@ func _change_look() -> void:
 		var old := _page as PuzzleScreen
 		_open_puzzle(old.pane, old.heading, old.place, old.custom, old.state)
 	if at >= 0:
-		SettingsSheet.open(self, at)
+		SettingsSheet.open(self, at, true)
 
 
 ## After progress was replaced or cleared.
@@ -95,54 +102,136 @@ func _begin() -> void:
 		_show_world()
 
 
-func _cover(page: Control) -> void:
+## "over" leaves the islands in sight while the page fades in.
+func _cover(page: Control, over := false) -> void:
+	world.show_.skip()
+	world.steady = false
+	_stop_entry()
 	if _page:
 		remove_child(_page)
 		_page.queue_free()
 	_page = page
 	hud.visible = false
-	world.visible = false
 	world.active = false
-	get_viewport().disable_3d = true
 	Sound.outside(page is WindowView)
 	add_child(page)
+	if over:
+		_entry = Motion.play(page, "page", func(k: float) -> void: page.modulate.a = k)
+	if _entry:
+		_entry.tween_callback(_rest_world)
+	else:
+		_rest_world()
 	if not page is PuzzleScreen:
 		Reader.enter(page)
 
 
+func _rest_world() -> void:
+	world.visible = false
+	world.end_dive()
+	get_viewport().disable_3d = true
+
+
+func _stop_entry() -> void:
+	_diving = ""
+	if _entry:
+		_entry.kill()
+		_entry = null
+
+
+## The camera goes down to the altar and the pane fades in over the end of the way.
+func _dive_to(id: String) -> void:
+	if _diving:
+		return
+	_stop_entry()
+	if Motion.still():
+		open_pane(id)
+		return
+	_diving = id
+	world.active = false
+	hud.visible = false
+	world.dive(id, true)
+	_entry = create_tween()
+	_entry.tween_interval(Motion.secs("dive") - Motion.secs("page"))
+	_entry.tween_callback(func() -> void: open_pane(id, true))
+
+
+func _on_landed(id: String) -> void:
+	hud.in_flight.erase(id)
+	hud.refresh()
+
+
+## Any touch or key ends what is only there to be watched, and still counts. On the way
+## down to a pane there is nothing to touch yet, so it opens the pane at once.
+func _input(event: InputEvent) -> void:
+	var pointer := event is InputEventMouse or event is InputEventScreenTouch or event is InputEventScreenDrag
+	if _swallow and pointer:
+		get_viewport().set_input_as_handled()
+		if event is InputEventMouseButton and not event.pressed:
+			_let_go.call_deferred()
+		return
+	if event is InputEventMouseButton and not event.pressed:
+		world.let_go.call_deferred()
+	if not event.is_pressed() or event.is_echo():
+		return
+	if _diving:
+		_swallow = pointer
+		get_viewport().set_input_as_handled()
+		open_pane(_diving)
+	elif pointer:
+		world.hurry()
+	else:
+		world.show_.skip()
+
+
+func _let_go() -> void:
+	_swallow = false
+
+
 func _show_world() -> void:
+	_stop_entry()
 	if _page:
 		remove_child(_page)
 		_page.queue_free()
 		_page = null
 	get_viewport().disable_3d = false
-	world.refresh()
+	var here := world.island
+	var won: Array[String] = _won.filter(func(id: String) -> bool: return Levels.panes[id].island == here)
+	_won.clear()
+	var stage := Levels.stage(here)
+	if stage == Levels.stage(here, won):
+		stage = 0
+	var open := Levels.open_count()
+	var opening := open - 1 if open > Save.opened else -1
+	var finale := Levels.next_id() == "" and won.any(func(id: String) -> bool: return not Levels.panes[id].hidden)
+	world.refresh(won, here if stage == 1 else -1, opening)
 	world.visible = true
 	world.active = true
+	hud.in_flight = won.duplicate()
 	hud.visible = true
 	hud.refresh()
 	Sound.outside(true)
 	Reader.enter(hud, "%s. %s" % [hud._place.text, hud._count.text])
 	_remember_place()
-	var open := Levels.open_count()
-	if open > Save.opened:
+	if opening >= 0:
 		Save.opened = open
 		Save.write()
-		world.reveal_bridge(open - 2)
-		hud.say("The bridge to %s is open." % Levels.ISLANDS[open - 1].name, 5.0)
+	world.show_.play(here, won, stage, opening, finale)
 
 
-func open_pane(id: String) -> void:
+func open_pane(id: String, over := false) -> void:
 	var p: Pane = Levels.panes[id]
 	_last_pane = id
 	if p.hidden:
 		Save.found[id] = true
-	_open_puzzle(p, Levels.ISLANDS[p.island].name, p.title, false)
+	_open_puzzle(p, Levels.ISLANDS[p.island].name, p.title, false, null, over)
 
 
-func _open_puzzle(p: Pane, title: String, place: String, custom: bool, kept: BoardState = null) -> void:
+func _open_puzzle(p: Pane, title: String, place: String, custom: bool, kept: BoardState = null, over := false) -> void:
 	var s := PuzzleScreen.new()
-	_cover(s)
+	_cover(s, over)
+	s.solved.connect(func(id: String) -> void:
+		if not custom:
+			_won.append(id))
 	s.next_wanted.connect(open_pane)
 	s.left.connect(func() -> void: _leave_page())
 	s.open(p, title, place, custom, kept)
@@ -196,9 +285,12 @@ func _leave_page() -> void:
 	elif _page is PuzzleScreen and (_page as PuzzleScreen).custom:
 		_open_workshop()
 	else:
-		if _page is PuzzleScreen:
+		var from_pane := _page is PuzzleScreen
+		if from_pane:
 			world.stand_by(_last_pane)
 		_show_world()
+		if from_pane:
+			world.dive(_last_pane, false)
 
 
 func _remember_place() -> void:
@@ -225,7 +317,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	elif event.keycode in [KEY_ENTER, KEY_KP_ENTER] and world.active:
 		var id := world.nearest_altar()
 		if id:
-			open_pane(id)
+			_dive_to(id)
 
 
 func _notification(what: int) -> void:

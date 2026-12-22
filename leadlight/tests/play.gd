@@ -1,6 +1,6 @@
 extends Node
 ## Plays the real game beside the main scene: reading aloud by touch, new looks in the middle
-## of a pane, backups and clearing.
+## of a pane, animations that never hold up a touch, backups and clearing.
 ## Run: godot --headless -s tests/drive_main.gd -- node=play
 
 var passed := 0
@@ -49,6 +49,10 @@ func _run() -> void:
 	await looks()
 	await glass()
 	await benches()
+	table()
+	await quick_hands()
+	await islands()
+	await still()
 	await data()
 	DirAccess.remove_absolute(Save.path)
 	print("play: %d passed, %d failed" % [passed, failed])
@@ -290,6 +294,202 @@ func benches() -> void:
 			var body := page._bench._body(prop, page._bench._spots[prop])
 			check(not taken.any(func(r: Rect2) -> bool: return r.intersects(body)), "%s: the %s lies clear" % [id, prop])
 	check(laid >= 6, "the benches are not bare")
+
+
+## Every duration lives in one file and has a still version.
+func table() -> void:
+	for id: String in Motion.TABLE:
+		var row: Array = Motion.TABLE[id]
+		check(row.size() == 4 and row[0] > 0 and row[3] <= maxf(row[0], Motion.FADE), id + " has a still version no longer than the moving one")
+	var dirs: Array[String] = ["res://src", "res://src/ui", "res://src/core", "res://src/world"]
+	for dir in dirs:
+		for file in DirAccess.get_files_at(dir):
+			if not file.ends_with(".gd") or file == "motion.gd":
+				continue
+			var text := FileAccess.get_file_as_string(dir + "/" + file)
+			for word: String in ["set_trans(", "set_ease(", "tween_property"]:
+				check(not word in text, "%s leaves %s to the motion table" % [file, word])
+
+
+func _press(at: Vector2, down: bool) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = down
+	e.position = at
+	e.global_position = at
+	get_viewport().push_input(e, true)
+
+
+func _click(at: Vector2) -> void:
+	_press(at, true)
+	_press(at, false)
+
+
+func _middle(c: Control) -> Vector2:
+	return c.get_global_rect().get_center()
+
+
+func _lay_all_leads() -> void:
+	var b := _puzzle().board
+	var want := b.pane.solution_cuts()
+	for e in want.size():
+		if want[e] and not b.state.cuts[e]:
+			var ends: Array[Vector2] = b._edge_ends(e)
+			_click(b.global_position + (ends[0] + ends[1]) / 2)
+
+
+## On a pane: whatever moves, the next touch counts in the same frame.
+func quick_hands() -> void:
+	Save.settings.merge({"reduced_motion": false, "tool": "both"}, true)
+	Save.solved = {}
+	Save.boards = {}
+	_main().open_pane("1-1")
+	await _frames(3)
+	var page := _puzzle()
+	var b := page.board
+	check(page._strip.offset_transform_scale.y < 1.0, "the rules are still unrolling")
+	_click(_spot(1, .5))
+	_click(_spot(2, .5))
+	check(b.state.cuts.count(1) == 2, "two quick taps lay two leads meanwhile")
+	check(b._lead.count(1.0) < 2, "and the leads are still growing")
+	_click(_spot(1, .5))
+	check(b.state.cuts.count(1) == 1, "lead that is growing can be lifted")
+	await _secs(0.3)
+	check(b._lead.count(1.0) == 1 and b._lead.count(0.0) == b._lead.size() - 1, "in the end the picture is what the board holds")
+
+	for e: int in b.pane.cell_edges[0]:
+		if e >= 0 and not b.state.cuts[e]:
+			b.state.begin()
+			b.state.set_cut(e, true)
+			b.state.commit()
+	b.refresh()
+	b.changed.emit()
+	page._show_marks()
+	var red := page._rules.get_children().filter(func(r: RuleRow) -> bool: return r.is_broken())
+	check(red.size() > 0 and b._marked, "a finished piece of the wrong size is marked")
+	check(red[0]._drawn < 1.0, "the pen is still drawing")
+	_press(_spot(.5, 1.5), true)
+	check(not b._marked and not red[0].is_broken(), "the next touch takes the marks away at once")
+	_press(_spot(.5, 1.5), false)
+	await _secs(0.3)
+	check(b._broken.is_empty() and red[0]._frame == 0.0, "and their ink fades out")
+
+	page.state.restart()
+	b.refresh()
+	page._on_changed()
+	_lay_all_leads()
+	check(page._was_solved and b._since >= 0, "the last lead solves the pane and the seams glow")
+	check(not page.state.colours.has(-1), "every piece has glass at once")
+	var next := _button("Next pane")
+	check(next != null and not next.disabled, "the way on is there in the same frame")
+	var was := page.state.colours[0]
+	_click(_spot(.5, .5))
+	check(page.state.colours[0] != was, "a tap recolours a piece while the glow runs")
+	var last := 0.0
+	for i in b._wave.values():
+		last = maxf(last, i)
+	check(last <= 0.9 and b._wave.size() == _pieces(b), "the shimmer reaches every piece within a second")
+	await _frames(2)
+	_click(_middle(next))
+	check(_puzzle() != page, "the next pane opens during the glow")
+
+	await _frames(3)
+	_puzzle()._open_more()
+	await _secs(0.4)
+	var paper: Sheet = get_tree().get_nodes_in_group("sheets")[0]
+	check(paper._open == 1.0 and not paper._roll.visible, "a sheet unrolls to the end")
+	paper.close()
+	_click(_middle(_puzzle()._tools["note"]))
+	check(_puzzle().board.tool == "note", "a button under a sheet that rolls up works at once")
+	_puzzle()._tools["both"].button_pressed = true
+	_puzzle()._pick_tool("both")
+
+
+func _pieces(b: BoardView) -> int:
+	var seen := {}
+	for r in b._owner:
+		seen[r] = true
+	return seen.size()
+
+
+## On the islands: celebrations run by themselves and end with any touch, which still counts.
+func islands() -> void:
+	Save.solved = {"1-1": true, "1-2": true, "1-3": true}
+	Save.boards = {}
+	Save.opened = 1
+	_main()._won.clear()
+	_main().open_pane("1-4")
+	await _frames(3)
+	_lay_all_leads()
+	check(_puzzle()._new_stage, "the fourth pane restores the first window")
+	check(Levels.stage(0) == 1 and Levels.stage(0, ["1-4"]) == 0, "and it was not restored before")
+	_main()._leave_page()
+	var world: World = _main().world
+	var hud: Hud = _main().hud
+	check(world.show_.busy() and world.active, "the pane flies and the islands can be used")
+	check(hud._count.text == "3 of 5 panes", "the count waits for the pane")
+	check(world._mist[1].visible and not world._bridges[0].visible, "the next island is still under mist")
+	check(not world.altars_in_view().any(func(a: Dictionary) -> bool: return a.id.begins_with("2")), "and shows no badges")
+	await _secs(0.1)
+	_press(Vector2(640, 60), true)
+	check(not world.show_.busy() and hud._count.text == "4 of 5 panes", "a touch ends the show and the pane counts")
+	check(not world._mist[1].visible and world._bridges[0].visible and world._bridges[0].scale.y == 1.0, "the bridge stands")
+	check(world._held.is_empty() and world._lands[0].material_override.albedo_color == Color.WHITE, "the window is lit and daylight is back")
+	check(world._lands[0].material_override.next_pass == null and not world.show_._halo.visible, "no light is left behind")
+	check("restored" in hud._toast_text.text and "Rose Garden" in hud._toast_text.text, "all the news is told")
+	check(world.steady, "the picture holds still under the finger")
+	_press(Vector2(640, 60), false)
+	await _frames(2)
+	check(not world.steady, "and moves on once it lifts")
+
+	_click(_middle(_button("Journal")))
+	await _frames(2)
+	check(_main()._page is Journal, "buttons work right after")
+	_main()._leave_page()
+	check(not world.show_.busy(), "nothing is celebrated twice")
+
+	_main()._dive_to("1-5")
+	check(_main()._page == null, "the camera goes down first")
+	await _frames(2)
+	_press(Vector2(640, 360), true)
+	check(_puzzle() != null and _puzzle().pane.id == "1-5", "a touch on the way opens the pane at once")
+	_press(Vector2(640, 360), false)
+	check(_puzzle().state.brushed.is_empty() and not _puzzle().state.cuts.has(1), "and does not paint")
+	await _frames(2)
+	var first: Vector2i = _puzzle().pane.cells[0]
+	_click(_spot(first.x + .5, first.y + .5))
+	check(not _puzzle().state.brushed.is_empty() or _puzzle().state.cuts.has(1), "the one after it does")
+	_main()._leave_page()
+	_main()._dive_to("1-5")
+	await _secs(0.36)
+	check(_puzzle() != null, "without a touch the pane opens before the camera is down")
+	_click(_spot(first.x + .5, first.y + .5))
+	check(_puzzle().state.can_undo(), "it takes touches while it fades in")
+	await _secs(0.3)
+	check(get_viewport().disable_3d and _puzzle().modulate.a == 1.0, "then the islands rest")
+
+
+## With "Reduce motion" every effect is over at once or only fades.
+func still() -> void:
+	Save.settings.reduced_motion = true
+	Save.solved = {}
+	for id: String in Levels.panes:
+		Save.solved[id] = true
+	Save.solved.erase("6-3")
+	Save.boards = {}
+	Save.opened = 6
+	_main().open_pane("6-3")
+	await _frames(3)
+	_lay_all_leads()
+	var b := _puzzle().board
+	check(b._since >= 0 and b._shine(0) == 0.0, "the glow swells once and no shimmer runs")
+	check(b._lead == PackedFloat32Array(Array(b.state.cuts).map(func(c: int) -> float: return float(c))), "leads are whole at once")
+	_main()._leave_page()
+	await _frames(3)
+	var world: World = _main().world
+	check(not world.show_.busy() and world._held.is_empty() and world._dive == 0.0, "nothing flies and the window is lit")
+	check("gold" in _main().hud._toast_text.text and "Every great window" in _main().hud._toast_text.text, "the news comes in words")
+	check(Levels.window_state(5) == "gold", "the last window is gold")
 
 
 func data() -> void:

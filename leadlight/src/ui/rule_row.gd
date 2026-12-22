@@ -12,6 +12,8 @@ var _clue := {}
 var _text: Label
 var _shapes: Array = []
 var _state := ""  # "", "held" or "broken"
+var _drawn := 1.0  # how much of the mark the pen has drawn
+var _frame := 0.0  # ink left in the frame of a broken rule
 
 
 static func make(t: String, pane: Pane) -> RuleRow:
@@ -37,6 +39,7 @@ static func make(t: String, pane: Pane) -> RuleRow:
 	r.mouse_filter = Control.MOUSE_FILTER_PASS
 	r.resized.connect(r._fit)
 	r.pressed.connect(func() -> void: Sound.play("tap"))
+	Motion.answer(r)
 	return r
 
 
@@ -44,9 +47,26 @@ static func make(t: String, pane: Pane) -> RuleRow:
 func set_state(to: String) -> void:
 	if to == _state:
 		return
+	var was := _state
 	_state = to
+	if to:
+		_frame = 1.0 if to == "broken" else 0.0
+		Motion.play(self, "pen" if to == "broken" else "tick", _draw_on)
+	if was == "broken":
+		Motion.play(self, "rub_out", _rub_out)
 	accessibility_description = {"held": "Holds so far", "broken": "Broken"}.get(to, "")
 	queue_redraw()
+
+
+func _draw_on(k: float) -> void:
+	_drawn = k
+	queue_redraw()
+
+
+func _rub_out(k: float) -> void:
+	if _state != "broken":
+		_frame = 1.0 - k
+		queue_redraw()
 
 
 func is_broken() -> bool:
@@ -79,12 +99,13 @@ func _draw() -> void:
 	if _state == "held":
 		draw_circle(badge, 15, Kit.INK, true, -1, true)
 		draw_circle(badge, 12.5, Kit.IVORY, true, -1, true)
-		Icons.draw(self, "check", badge, 19, Kit.INK)
-	elif _state == "broken":
-		draw_style_box(Kit.box(Color.TRANSPARENT, Vector2.ZERO, Kit.INK, 4), Rect2(Vector2.ZERO, size))
-		draw_circle(badge, 15, Kit.INK, true, -1, true)
-		draw_line(badge + Vector2(0, -8), badge + Vector2(0, 2), Kit.IVORY, 4)
-		draw_circle(badge + Vector2(0, 8), 2.4, Kit.IVORY, true, -1, true)
+		_mark(func(share: float, c: Color) -> void: Pen.tick(self, badge, 21, share, c), Kit.INK, 1.0)
+	if _frame > 0:
+		var red := Color(Pen.RED, _frame)
+		_mark(func(share: float, c: Color) -> void: Pen.frame(self, Rect2(Vector2.ZERO, size).grow(-3), share, c, 4), Pen.RED, _frame)
+		draw_circle(badge, 15, red, true, -1, true)
+		draw_line(badge + Vector2(0, -8), badge + Vector2(0, 2), Color(Kit.IVORY, _frame), 4)
+		draw_circle(badge + Vector2(0, 8), 2.4, Color(Kit.IVORY, _frame), true, -1, true)
 	for i in _shapes.size():
 		var x := size.x - 8 - (_shapes.size() - i) * 58 + 29
 		var y := size.y / 2
@@ -92,6 +113,14 @@ func _draw() -> void:
 			x = 66 + 29 + i * 66
 			y = size.y - 32
 		Tokens.shape(self, Shapes.parse(_shapes[i]), Vector2(x, y), 46, Kit.INK)
+
+
+## A stroke that grows, or fades in whole with "Reduce motion".
+func _mark(pen: Callable, c: Color, ink: float) -> void:
+	if Motion.still():
+		pen.call(1.0, Color(c, ink * _drawn))
+	else:
+		pen.call(_drawn, Color(c, ink))
 
 
 func _draw_mark(at: Vector2) -> void:

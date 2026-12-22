@@ -1,7 +1,10 @@
 extends Node
 ## Plays short sounds and the music loop at the volumes chosen in settings.
 
-const NAMES: Array[String] = ["cut", "join", "paint", "note", "tap", "deny", "solve", "bridge", "step"]
+const NAMES: Array[String] = ["cut", "join", "paint", "note", "tap", "deny", "solve", "bridge", "step",
+	"bell", "wrong", "unroll", "roll_up", "set", "window1", "window2", "window3", "mist"]
+const VOICES := 14  # a pane of many pieces rings a bell for each
+const BREATH := 0.3  # seconds the music holds back as a pane is solved
 
 var _streams := {}
 var _voices: Array[AudioStreamPlayer] = []
@@ -10,15 +13,17 @@ var _air: AudioStreamPlayer
 var _outside := true
 var _next := 0
 var _last := {}
+var _breath: Tween
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for n in NAMES:
-		var file := "res://assets/audio/%s.wav" % n
-		if ResourceLoader.exists(file):
-			_streams[n] = load(file)
-	for i in 6:
+		for ending in ["wav", "ogg"]:
+			var file := "res://assets/audio/%s.%s" % [n, ending]
+			if ResourceLoader.exists(file):
+				_streams[n] = load(file)
+	for i in VOICES:
 		var v := AudioStreamPlayer.new()
 		add_child(v)
 		_voices.append(v)
@@ -55,12 +60,43 @@ func play(sound: String, pitch := 1.0) -> void:
 	if not _streams.has(sound) or Save.settings.sounds < 0.01 or now - _last.get(sound, -100) < 40:
 		return
 	_last[sound] = now
+	_voice(sound, pitch * randf_range(0.97, 1.03))
+
+
+## A bell so many semitones above D, in tune and never dropped.
+func ring(semitones: int) -> void:
+	if Save.settings.sounds >= 0.01:
+		_voice("bell", pow(2.0, semitones / 12.0))
+
+
+## A chord in tune with the music, which steps back for as long as it sounds.
+func chord(sound: String) -> void:
+	if Save.settings.sounds >= 0.01:
+		_voice(sound, 1.0)
+		hush(3.0)
+
+
+func _voice(sound: String, pitch: float) -> void:
 	var v := _voices[_next]
 	_next = (_next + 1) % _voices.size()
 	v.stream = _streams[sound]
 	v.volume_db = linear_to_db(Save.settings.sounds)
-	v.pitch_scale = pitch * randf_range(0.97, 1.03)
+	v.pitch_scale = pitch
 	v.play()
+
+
+## The music drops by half for a moment.
+func hush(secs := BREATH) -> void:
+	if _breath:
+		_breath.kill()
+	_music.volume_db = _music_db() - 6
+	_breath = create_tween()
+	_breath.tween_interval(secs)
+	_breath.tween_method(func(k: float) -> void: _music.volume_db = _music_db() - 6 * (1 - k), 0.0, 1.0, 0.4)
+
+
+func _music_db() -> float:
+	return linear_to_db(maxf(Save.settings.music * 0.7, 0.0001))
 
 
 ## A light tick comes at most once every 40 ms, so a fast stroke does not rattle.
