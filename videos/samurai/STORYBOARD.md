@@ -480,6 +480,7 @@ re-recorded in full (samurai_edit_2) and gain-matched to the clips they replace 
 | G317 | 243 (2nd, « les moines ») | Weapons forbidden | — |
 | G318 | 244 (1st) | The end of an age | — |
 | G319 | 244 (2nd, « leurs techniques ») | Inspiration | — |
+| C06 | card | Chapter card VI: Les armes à feu | *Les armes à feu* |
 
 ## Claims in clips 228–244 that are doubtful (kept off screen)
 - Clip 231: « daïmyô » for the twelfth century is early; the lords who sought the monks' help then were warrior clans (Taira, Minamoto). The word is not written on screen.
