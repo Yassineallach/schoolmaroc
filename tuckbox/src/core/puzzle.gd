@@ -107,6 +107,11 @@ func player() -> int:
 	return who[0]
 
 
+## True after an endless loop has thrown the player out of the world.
+func in_void() -> bool:
+	return rooms[player_room()].hidden
+
+
 func player_room() -> int:
 	return pos[who[0]].x
 

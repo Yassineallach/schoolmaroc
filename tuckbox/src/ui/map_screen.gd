@@ -253,6 +253,6 @@ func leave_world() -> void:
 ## The player has come into a world, or out of one.
 func _arrive() -> void:
 	_back.visible = world_here() >= 0
-	Sound.set_mood(Catalog.WORLDS[world_here()].mood if world_here() >= 0 else "calm")
+	Sound.set_tune(Catalog.tune(world_here()) if world_here() >= 0 else "map")
 	_describe()
 	_place_doors()

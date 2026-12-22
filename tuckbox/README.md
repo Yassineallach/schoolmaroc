@@ -9,7 +9,8 @@ A puzzle game about boxes that are also rooms, for Android. Godot 4.7, GDScript,
 | `src/ui/` | Screens, menu, buttons |
 | `levels/` | The puzzles, as text. Format in `docs/LEVELS.md` |
 | `tools/levelsmith/` | C++ solver and level search |
-| `tools/audio/make_audio.py` | Synthesises every sound and music loop |
+| `tools/audio/make_audio.py` | Synthesises the sound effects |
+| `tools/audio/score.py`, `music.py` | The tunes, and the instruments that play them into loops |
 | `tests/` | Rules tests, click-through of every control, screenshot driver, icon painter |
 | `docs/` | `RULES.md`, `DESIGN.md`, `LEVELS.md`, `GATE.md` (what was checked) |
 

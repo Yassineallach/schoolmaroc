@@ -12,7 +12,7 @@ func _ready() -> void:
 	theme = Kit.theme()
 	get_window().size_changed.connect(_fit_tablets)
 	_fit_tablets()
-	Sound.set_mood("calm")
+	Sound.set_tune("map")
 	var held := Progress.held_level()
 	for w in Catalog.WORLDS.size():
 		for i in Catalog.levels(w).size():
@@ -83,6 +83,7 @@ func _open_game(world: int, index: int, from: Rect2) -> void:
 func _open_menu() -> void:
 	if _menu or _moving:
 		return
+	Sound.set_aside("pause")
 	_menu = MenuOverlay.new()
 	_menu.in_level = _screen is GameScreen
 	_menu.closed.connect(_close_menu)
@@ -101,6 +102,7 @@ func _open_menu() -> void:
 func _close_menu() -> void:
 	_menu.queue_free()
 	_menu = null
+	Sound.set_aside("")
 	_screen.paused = false
 	_screen.refresh()
 

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Works every control with real touch, mouse and key events and checks what happened.
-##   xvfb-run godot --path . --script tests/clicks.gd -- menus|map|play
+##   xvfb-run godot --path . --script tests/clicks.gd -- menus|map|play|sound
 
 var _main: Control
 var _progress: Node
@@ -29,6 +29,7 @@ func _run() -> void:
 	# Parts that can run side by side.
 	match OS.get_cmdline_user_args()[0]:
 		"play": await _play()
+		"sound": await _sound()
 		"map":
 			await _walk()
 			await _way_through()
@@ -67,6 +68,49 @@ func _menus() -> void:
 	await _tap(_named(_main, "Settings"))
 	await _key(KEY_ESCAPE)
 	_check("Escape shuts settings", _main._menu == null)
+
+
+## Every place has its own music, and it picks up where it left off.
+func _sound() -> void:
+	print("Music")
+	var sound: Node = root.get_node("Sound")
+	var catalog: GDScript = load("res://src/core/catalog.gd")
+	var heard := {}
+	_check("the map has its tune", sound.now_playing() == "map")
+	for w in catalog.WORLDS.size():
+		_main._open_game(w, 0, Rect2())
+		await _wait(0.45)
+		_check("%s plays %s" % [catalog.WORLDS[w].name, catalog.tune(w)], sound.now_playing() == catalog.tune(w) and not heard.has(catalog.tune(w)))
+		heard[catalog.tune(w)] = true
+	var player: AudioStreamPlayer = _music_player(sound)
+	await _wait(1.0)
+	var at := player.get_playback_position()
+	await _tap(_named(_main._screen, "Menu"))
+	_check("settings bring the pause tune", sound.now_playing() == "pause")
+	await _tap(_named(_main._menu, "Music"))
+	await _wait(0.9)
+	_check("Music off is silence", sound._music.all(func(p: AudioStreamPlayer) -> bool: return not p.playing))
+	await _tap(_named(_main._menu, "Music"))
+	_check("Music on brings it back", sound.now_playing() == "pause")
+	await _tap(_named(_main._menu, "Back to the puzzle"))
+	player = _music_player(sound)
+	_check("the world's tune goes on from where it was", sound.now_playing() == catalog.tune(catalog.WORLDS.size() - 1) and player.get_playback_position() >= at)
+	await _wait(1.0)
+	_check("one tune at a time once the fade is over", sound._music.filter(func(p: AudioStreamPlayer) -> bool: return p.playing).size() == 1)
+
+	var game: Control = _main._screen
+	game.puzzle = load("res://src/core/level_file.gd").build(load("res://src/core/level_file.gd").parse("level x-1\nroom A\n#####\n#@..#\n#.p.A\n#...#\n#####\n")[0])
+	game.board.show_puzzle(game.puzzle)
+	for i in 3:
+		await _step(game, 1)
+	await _wait(0.3)
+	_check("falling out of the world brings the void", game.puzzle.in_void() and sound.now_playing() == "void")
+	await _tap(_named(game, "Undo"))
+	_check("undo brings the world back", not game.puzzle.in_void() and sound.now_playing() == catalog.tune(game.world))
+
+
+func _music_player(sound: Node) -> AudioStreamPlayer:
+	return sound._music[sound._playing.find(sound.now_playing())]
 
 
 ## The longest names at several screen shapes, with and without the arrows.

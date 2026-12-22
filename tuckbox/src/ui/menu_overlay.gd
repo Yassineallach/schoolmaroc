@@ -64,7 +64,7 @@ func _fill() -> void:
 		if OS.is_debug_build():
 			list.add_child(_switch("Open all (test build)", "open_all", func() -> void: progress_cleared.emit()))
 		var switches := _column(halves)
-		switches.add_child(_switch("Music", "music", func() -> void: Sound.refresh_music()))
+		switches.add_child(_switch("Music", "music", func() -> void: Sound.refresh_music(Sound.QUICK_FADE)))
 		switches.add_child(_switch("Sounds", "sounds"))
 		switches.add_child(_switch("Vibration", "vibration"))
 		switches.add_child(_switch("Marks on boxes", "shapes"))

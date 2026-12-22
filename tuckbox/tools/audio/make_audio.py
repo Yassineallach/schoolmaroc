@@ -1,7 +1,6 @@
-"""Synthesises every sound in Tuckbox. Run: python3 tools/audio/make_audio.py
-Needs numpy and ffmpeg. Output goes to assets/audio."""
+"""Synthesises the sound effects of Tuckbox (the music is in music.py). Run: python3 tools/audio/make_audio.py
+Needs numpy. Output goes to assets/audio."""
 import pathlib
-import subprocess
 import wave
 
 import numpy as np
@@ -109,54 +108,6 @@ def effects():
     save("endless", mix(2.6, (0, 0.5, whoosh(1.3, 300, 4200)), *shimmer), 0.75)
 
 
-# (bars of chords, melody pool, seconds a chord, brightness)
-MOODS = {
-    "calm": ([[43, 55, 59, 62, 69], [40, 52, 59, 62, 66], [48, 55, 60, 64, 71], [50, 57, 62, 66, 69]] * 2, [67, 69, 71, 74, 76, 78, 81], 8.0, 900),
-    "warm": ([[41, 53, 57, 60, 67], [46, 53, 58, 62, 69], [38, 50, 57, 60, 65], [48, 55, 58, 64, 67]] * 2, [65, 67, 69, 72, 74, 77, 79], 7.0, 1100),
-    "strange": ([[40, 52, 59, 64, 66], [41, 53, 60, 64, 71], [43, 50, 59, 62, 69], [37, 52, 56, 64, 71]] * 2, [64, 66, 71, 72, 76, 78, 83], 9.0, 700),
-}
-
-
-def music(name):
-    chords, pool, bar, cut = MOODS[name]
-    n = int(SR * bar * len(chords))
-    dry = np.zeros((2, n))
-
-    def add(at, y, pan):
-        idx = (int(at * SR) + np.arange(len(y))) % n  # tails wrap, so the loop has no seam
-        dry[0, idx] += y * np.cos(pan * np.pi / 2)
-        dry[1, idx] += y * np.sin(pan * np.pi / 2)
-
-    for i, chord in enumerate(chords):
-        x = t(bar * 1.6)
-        swell = np.sin(np.pi * np.clip(x / (bar * 1.6), 0, 1)) ** 1.4
-        for j, m in enumerate(chord):
-            pad = sum(np.sin(2 * np.pi * hz(m) * (1 + d) * x + rng.uniform(0, 6)) + 0.3 * np.sin(4 * np.pi * hz(m) * (1 + d) * x) for d in (-0.0016, 0.0013))
-            add(i * bar - bar * 0.3, lowpass(pad * swell, cut) * (0.055 if j else 0.09), 0.25 + 0.5 * j / 4)
-        last = None
-        for beat in np.arange(0, 8):
-            if rng.random() < (0.62 if beat % 2 == 0 else 0.3):
-                m = int(rng.choice([p for p in pool if p != last and min(abs((p - c) % 12) for c in chord) in (0, 2, 5)] or pool))
-                last = m
-                add(i * bar + beat * bar / 8 + rng.uniform(0, 0.03), felt(m, 4.5, rng.uniform(0.35, 0.7)) * 0.16, rng.uniform(0.3, 0.7))
-        if name == "strange":
-            add(i * bar + bar * 0.5, mallet(int(rng.choice(pool)) + 12, 1.5, 0.3) * 0.05, rng.uniform(0.1, 0.9))
-
-    tail = t(3.2)
-    wet = []
-    for ch in range(2):
-        ir = lowpass(rng.standard_normal(len(tail)), 3200) * np.exp(-tail * 1.9)
-        ir /= np.sqrt((ir ** 2).sum())
-        wet.append(np.fft.irfft(np.fft.rfft(dry[ch]) * np.fft.rfft(ir, n), n))
-    y = dry + 0.55 * np.array(wet)
-    y = y / np.abs(y).max() * 0.7
-    raw = (y.T * 32767).astype("<i2").tobytes()
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", str(SR), "-ac", "2", "-i", "-",
-                    "-c:a", "libvorbis", "-q:a", "3", str(OUT / f"music_{name}.ogg")], input=raw, check=True)
-
-
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     effects()
-    for mood in MOODS:
-        music(mood)

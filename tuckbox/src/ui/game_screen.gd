@@ -56,8 +56,13 @@ func open_level() -> void:
 	board.show_puzzle(puzzle)
 	_title.text = "%s %s" % [Catalog.WORLDS[world].name, Catalog.level_name(world, index)]
 	_solved_box.hide()
-	Sound.set_mood(Catalog.WORLDS[world].mood)
+	_pick_tune()
 	refresh()
+
+
+## Falling out of the world takes its tune away too.
+func _pick_tune() -> void:
+	Sound.set_tune("void" if puzzle.in_void() else Catalog.tune(world))
 
 
 ## Read the settings again.
@@ -149,6 +154,7 @@ func _on_settled() -> void:
 	if covered > _covered and not puzzle.is_solved():
 		Sound.play("cover", -6.0)
 	_covered = covered
+	_pick_tune()
 	_refresh()
 	if puzzle.is_solved() and not done:
 		_finish()
@@ -180,6 +186,7 @@ func _travel_back(change: Callable) -> void:
 		return
 	Sound.play("undo", -9.0)
 	board.play_from(before)
+	_pick_tune()
 	_refresh()
 
 
