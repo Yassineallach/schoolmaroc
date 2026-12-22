@@ -332,10 +332,10 @@ def card6():
     tr.add(fuse(6.9), 0.4, 0.25, 0.10)                                          # the match cord
     tr.add(odaiko(0.6), 1.55, 0)                                                # the painting lands
     for j in range(8):                                                          # the march: left, right...
-        tr.add(odaiko(0.22 + 0.05 * j), 2.75 + j * 0.5, -0.3 if j % 2 else 0.3)
-    for j, note in enumerate([50, 51, 55, 57, 50, 51, 55, 57, 62]):             # ...and the zither climbs
+        tr.add(odaiko(0.15 + 0.025 * j), 2.75 + j * 0.5, -0.3 if j % 2 else 0.3)
+    for j, note in enumerate([50, 51, 55, 57, 50, 51, 55, 57]):             # ...and the zither climbs
         tr.add(koto(note, 0.12 + 0.012 * j, 1.2), 2.75 + j * 0.5, -0.2)
-    for at, v, pan in [(7.42, 0.55, 0.1), (7.50, 0.35, 0.45), (7.58, 0.35, -0.3), (7.71, 0.25, 0.6)]:
+    for at, v, pan in [(7.42, 1.0, 0.1), (7.50, 0.65, 0.45), (7.58, 0.65, -0.3), (7.71, 0.45, 0.6)]:
         tr.add(musket(v), at, pan)                                              # the volley, on to act 24
     tr.add(odaiko(0.8), 7.45, 0)
     a = tr.finish()
