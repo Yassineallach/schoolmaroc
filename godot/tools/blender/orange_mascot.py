@@ -1,466 +1,478 @@
-"""Orange blob mascot: procedural Blender model, materials, studio, cameras and preview renders.
+"""Orange blob mascot: procedural Blender model, materials, studio, cameras, rig and preview renders.
 
 Run (headless):
     blender -b --factory-startup --python orange_mascot.py -- [--out file.blend] [--render out_dir]
-Or open Blender, paste into the Text Editor and press Run Script (it builds into a fresh scene).
+Or open Blender, load this file in the Text Editor and press Run Script.
 
-Every shape is driven by silhouette measurements taken from the front and side reference images
-(pixel coordinates of the front reference: x from the body centre line, y down from the image top,
-d = depth, positive towards the viewer). Units are metres; the mascot is 1 m tall, faces -Y.
+Every shape is driven by measurements of the reference images, in the pixel space of the front
+image: x from the body centre line, y down from the image top, d = depth towards the viewer.
+Units are metres; the mascot is 1 m tall, stands on z = 0 and faces -Y (its left side is +X).
 
-Construction: each part is a cube-sphere (all quads, no poles) whose latitude is mapped onto a
-measured profile curve, so the topology stays clean and every part keeps a live Subdivision
-Surface modifier for editing.
+Construction
+  * Body + arms are ONE all-quad cage. The torso is a cube-sphere mapped onto the measured
+    profile; each arm is extruded from a 6 x 5 patch at the shoulder, so the arm touches the torso
+    at the shoulder only. Forearm and mitten are free and keep a real gap to the belly.
+  * The shoulder is a thin-plate (biharmonic) patch between torso and arm: a smooth curve all round.
+  * The cage is corrected so its Subdivision Surface limit lies exactly on the measured shape.
 """
 import math
 import os
 import sys
 
-import bmesh
 import bpy
+import numpy as np
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd())
+
 # ------------------------------------------------------------------ reference space -> metres
-HEIGHT = 1.0
 PX_TOP, PX_GROUND = 45.0, 1220.0           # top of the head / bottom of the feet in the front image
-S = HEIGHT / (PX_GROUND - PX_TOP)
+S = 1.0 / (PX_GROUND - PX_TOP)
+
+
+def to_world(q):
+    """(x, y, d) reference pixels -> world metres. Works on any (..., 3) array."""
+    q = np.asarray(q, float)
+    return np.stack([q[..., 0] * S, -q[..., 2] * S, (PX_GROUND - q[..., 1]) * S], -1)
 
 
 def P(x, y, d=0.0):
-    """Front-reference pixel coordinates -> world (x lateral, y down the image, d towards the viewer)."""
-    return Vector((x * S, -d * S, (PX_GROUND - y) * S))
+    return Vector(to_world((x, y, d)))
 
 
 def interp(table, y):
-    if y <= table[0][0]:
-        return table[0][1]
-    for (y0, v0), (y1, v1) in zip(table, table[1:]):
-        if y <= y1:
-            t = (y - y0) / (y1 - y0)
-            return v0 + (v1 - v0) * t
-    return table[-1][1]
+    return np.interp(y, [a for a, _ in table], [b for _, b in table])
 
 
-# ------------------------------------------------------------------ measured body profile
+# ------------------------------------------------------------------ measurements
 def _dome(y, r):                    # crown: hw^2 = 2 R (y - top)
     return math.sqrt(max(0.0, 2 * r * (y - PX_TOP)))
 
 
-# half width seen from the front (arms masked out where they overlap the silhouette)
+# half width from the front; from y = 425 to 880 the outline belongs to the shoulder curve and the arms,
+# so the torso underneath sits a little further in
 BODY_HW = ([(PX_TOP, 0.0)] + [(y, _dome(y, 335)) for y in (45.5, 46.5, 48, 51, 55, 60)] + [
-    (65, 117), (75, 141), (85, 161), (105, 193), (125, 219), (145, 240), (165, 258), (185, 274),
-    (205, 288), (225, 300), (245, 310), (265, 320), (285, 328), (305, 336), (345, 349), (385, 361),
-    (425, 373), (465, 384), (505, 398), (545, 409), (600, 416), (700, 420), (800, 420), (900, 417),
-    (965, 414), (1005, 406), (1045, 387), (1085, 349), (1105, 318), (1120, 278), (1130, 222),
-    (1136, 160), (1139.2, 95), (1140, 0)])
-# half depth seen from the side (side image rescaled to the front image's height)
+    (65, 117), (75, 141), (85, 161), (105, 196), (125, 223), (145, 245), (165, 263), (185, 279),
+    (205, 292), (225, 303), (245, 313), (265, 322), (285, 330), (305, 336), (345, 349), (385, 361),
+    (425, 368), (465, 371), (505, 377), (560, 383), (620, 389), (700, 396), (800, 404), (880, 414),
+    (930, 421), (965, 421), (1005, 413), (1045, 392), (1085, 351), (1105, 318), (1120, 278),
+    (1130, 222), (1136, 160), (1139.2, 95), (1140, 0)])
+# half depth from the side (side image rescaled to the front image's height)
 BODY_HD = ([(PX_TOP, 0.0)] + [(y, _dome(y, 265)) for y in (45.5, 46.5, 48, 51, 55, 60)] + [
     (65, 103), (82, 140), (120, 188), (157, 222), (194, 245), (231, 265), (269, 279), (343, 295),
     (418, 317), (492, 331), (567, 345), (641, 360), (716, 374), (790, 382), (828, 382), (902, 371),
     (977, 345), (1014, 326), (1051, 295), (1088, 254), (1105, 232), (1120, 200), (1130, 160),
     (1136, 114), (1139.2, 66), (1140, 0)])
-# the back bulges a little more than the front low down (centre of depth moves back)
-BODY_DC = [(PX_TOP, 0.0), (500, -4), (850, -14), (1140, -10)]
+BODY_DC = [(PX_TOP, 0.0), (500, -4), (850, -14), (1140, -10)]   # the back bulges more low down
 
-# eyes: centres and half sizes in the front image
-EYE_X, EYE_Y, EYE_HW, EYE_HH = 98.0, 376.5, 59.0, 80.5
-# arms: centre line from the buried shoulder to the rounded tip, radius along it
-ARM_PATH = [(-300, 652, 0), (-416, 704, 40), (-452, 784, 135), (-392, 826, 230)]
-# shoulder web: a soft wedge (hidden, fused into the skin) carrying the long curve from head to arm
-WEB_PATH = [(-300, 500, -12), (-372, 568, -6), (-440, 640, 0)]
-WEB_R = [(0.0, 48), (1.0, 64)]
-ARM_R = [(0.0, 92), (0.35, 108), (0.72, 108), (1.0, 96)]
-# feet: centre, half width, half length, upper / lower half height
-FOOT_C = (203.0, 1168.0, 16.0)
-FOOT_HW, FOOT_HL, FOOT_UP, FOOT_LO = 131.0, 185.0, 62.0, 52.0
+# Arm: an egg-shaped mitten wrapped round the belly, fitted to the front AND side outlines.
+# Centre line in unwrapped belly space (arc px from the side towards the front, height px).
+BELLY_R = 391.0
+ARM_LINE = [(-10.0, 560.0), (49.8, 715.8), (156.1, 802.3), (294.0, 876.4)]
+ARM_TILT = (-43.1, -46.8)                  # direction of the ring's width axis, root -> tip (degrees)
+ARM_W = (103.4, 123.6, 124.7, 130.0)        # half width along the line
+ARM_H = (88.7, 84.5, 76.0, 76.0)           # half thickness (away from the belly)
+ARM_GAP = (-205.3, 8.0)                    # clearance to the belly: buried root -> free hand
+ARM_CAP, ARM_CAP_EXP = 0.44, 2.15     # rounded end
 
-ORANGE = (0.930, 0.190, 0.0005)     # linear; reference sRGB (252, 121, 4)
-EYE_BLACK = (0.010, 0.010, 0.011)
-BACKDROP = (0.58, 0.58, 0.60)       # reference background sRGB ~ (203, 203, 205)
+EYE_X, EYE_Y, EYE_HW, EYE_HH, EYE_TILT = 98.0, 376.5, 62.5, 85.0, 3.0
+# feet: centre, half width / length, dome / sole height
+FOOT_C = (203.0, 1165.0, 30.0)
+FOOT_HW, FOOT_HL, FOOT_UP, FOOT_LO, FOOT_YAW = 130.0, 172.0, 74.0, 55.0, 6.0
+
+ORANGE = (0.960, 0.190, 0.001)      # linear
+EYE_BLACK = (0.006, 0.006, 0.006)
+AMBIENT, KEY, TOP, FILL = 0.50, 100.0, 95.0, 20.0
+BACKDROP = (0.597, 0.597, 0.611)    # reference background, sRGB (203, 203, 205)
+
+N_BODY = 16                         # cube-sphere resolution of the torso cage
+PATCH_W, PATCH_H = 6, 5             # the arm is extruded from this block of faces
+SHOULDER_ROW = 8                    # row (of N_BODY, from the bottom) the shoulder patch is centred on
+SHOULDER_FWD = 1                    # ... and columns it sits forward of the side line
+ARM_RINGS = 13
+ARM_START = 0.18                    # where along the arm its first ring sits
+FAIR_ARM = 1                        # rings of arm vertices, and
+FAIR_BODY = 0                       # rings of torso vertices relaxed into the shoulder curve
+FAIR_C, FAIR_R = (405.0, 620.0, 40.0), 125.0   # ... inside this ball round the shoulder (px)
+FAIR_SOFT = 120.0                   # and fade out over this distance
+HOLD_MIN = 0.20
+FAIR_DEPTH, FAIR_U = 90.0, 0.50     # arm vertices still inside the torso relax as well
 
 
-# ------------------------------------------------------------------ geometry core
+# ------------------------------------------------------------------ quad grids
 def cube_sphere(n):
-    """Unit sphere made of 6 * n * n quads (no poles), outward normals."""
-    bm = bmesh.new()
-    bmesh.ops.create_cube(bm, size=2.0)
-    bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=n - 1, use_grid_fill=True)
-    for v in bm.verts:
-        x, y, z = v.co
-        # equal-area style spherify: much more even quads than plain normalisation
-        v.co = Vector((x * math.sqrt(max(0, 1 - y * y / 2 - z * z / 2 + y * y * z * z / 3)),
-                       y * math.sqrt(max(0, 1 - z * z / 2 - x * x / 2 + z * z * x * x / 3)),
-                       z * math.sqrt(max(0, 1 - x * x / 2 - y * y / 2 + x * x * y * y / 3))))
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    return bm
+    """Unit cube-sphere: (points, quads, {(i, j, k): index}) with outward faces and no poles."""
+    ids, pts, quads = {}, [], []
+
+    def vid(c):
+        if c not in ids:
+            x, y, z = (2 * t / n - 1 for t in c)
+            p = (x * math.sqrt(max(0, 1 - y * y / 2 - z * z / 2 + y * y * z * z / 3)),
+                 y * math.sqrt(max(0, 1 - z * z / 2 - x * x / 2 + z * z * x * x / 3)),
+                 z * math.sqrt(max(0, 1 - x * x / 2 - y * y / 2 + x * x * y * y / 3)))
+            ids[c] = len(pts)
+            pts.append(p)
+        return ids[c]
+
+    for ax in range(3):
+        a, b = (ax + 1) % 3, (ax + 2) % 3
+        for end in (0, n):
+            for i in range(n):
+                for j in range(n):
+                    q = []
+                    for di, dj in ((0, 0), (1, 0), (1, 1), (0, 1)):
+                        c = [0, 0, 0]
+                        c[ax], c[a], c[b] = end, i + di, j + dj
+                        q.append(vid(tuple(c)))
+                    quads.append(q if end else q[::-1])
+    return np.array(pts), quads, ids
 
 
-class Profile:
-    """A half-profile from pole to pole: samples (axial, rx, ry, offset) with arc-length lookup."""
-
-    def __init__(self, samples):
-        self.s = samples
-        self.arc = [0.0]
-        for a, b in zip(samples, samples[1:]):
-            self.arc.append(self.arc[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
-
-    def at(self, f):
-        L = f * self.arc[-1]
-        for i in range(1, len(self.arc)):
-            if L <= self.arc[i] or i == len(self.arc) - 1:
-                a0, a1 = self.arc[i - 1], self.arc[i]
-                t = 0.0 if a1 == a0 else min(1.0, max(0.0, (L - a0) / (a1 - a0)))
-                p, q = self.s[i - 1], self.s[i]
-                return tuple(p[k] + (q[k] - p[k]) * t for k in range(4))
+def latitude(pts):
+    p = pts / np.linalg.norm(pts, axis=1)[:, None]
+    f = np.arcsin(np.clip(p[:, 2], -1, 1)) / math.pi + 0.5
+    rho = np.hypot(p[:, 0], p[:, 1])
+    ok = rho > 1e-9
+    cx = np.where(ok, p[:, 0] / np.where(ok, rho, 1), 1.0)
+    cy = np.where(ok, p[:, 1] / np.where(ok, rho, 1), 0.0)
+    return f, cx, cy
 
 
-def revolve(name, profile, place, n, coll, subsurf=2):
-    """Map a cube-sphere onto `profile`; place(axial, rx*cos, ry*sin, offset) -> world point."""
-    bm = cube_sphere(n)
-    for v in bm.verts:
-        x, y, z = v.co.normalized()
-        f = (math.asin(max(-1.0, min(1.0, z))) + math.pi / 2) / math.pi
-        rho = math.hypot(x, y)
-        cx, cy = (x / rho, y / rho) if rho > 1e-9 else (1.0, 0.0)
-        ax, rx, ry, off = profile.at(f)
-        v.co = place(ax, rx * cx, ry * cy, off)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+def mesh_object(name, verts, faces, coll, subsurf=2):
     me = bpy.data.meshes.new(name)
-    bm.to_mesh(me)
-    bm.free()
+    me.from_pydata([tuple(v) for v in verts], [], faces)
+    me.update()
     me.shade_smooth()
     ob = bpy.data.objects.new(name, me)
     coll.objects.link(ob)
     if subsurf:
         m = ob.modifiers.new("Subdivision", "SUBSURF")
-        m.levels = subsurf
-        m.render_levels = subsurf + 1
-        m.quality = 3
+        m.levels, m.render_levels = subsurf, subsurf + 1
+        m.boundary_smooth = "PRESERVE_CORNERS"
     return ob
 
 
-def dense(table_y, step=2.0):
-    ys, y = [], PX_TOP
-    while y < 1140:
-        ys.append(y)
-        y += step if y > 70 else 0.5
-    ys.append(1140.0)
-    return ys
+def fit_limit(ob, target, fixed, steps=8):
+    """Move the cage so the Catmull-Clark limit of the `fixed` vertices lands on `target`."""
+    me = ob.data
+    n = len(me.vertices)
+    m = ob.modifiers["Subdivision"]
+    keep = (m.levels, m.use_limit_surface)
+    m.levels, m.use_limit_surface = 1, True
+    co = target.copy()
+    for _ in range(steps):
+        me.vertices.foreach_set("co", co.ravel())
+        me.update()
+        ev = ob.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        lim = np.empty(len(ev.data.vertices) * 3)
+        ev.data.vertices.foreach_get("co", lim)
+        err = target - lim.reshape(-1, 3)[:n]
+        co = co + np.where(fixed[:, None], err, 0.0)
+        yield co, err
+    m.levels, m.use_limit_surface = keep
+    me.vertices.foreach_set("co", co.ravel())
+    me.update()
 
 
-def smooth(vals, k=2):
-    out = []
-    for i in range(len(vals)):
-        lo, hi = max(0, i - k), min(len(vals), i + k + 1)
-        out.append(sum(vals[lo:hi]) / (hi - lo))
-    out[0], out[-1] = vals[0], vals[-1]
-    return out
+# ------------------------------------------------------------------ torso
+def body_points(pts):
+    """Cube-sphere points -> measured torso, reference pixels."""
+    ys = np.r_[np.arange(PX_TOP, 70, 0.5), np.arange(70, 1100, 2.0), np.arange(1100, 1140, 0.25), 1140.0]
+    k = np.ones(5) / 5
+
+    def sm(v):
+        out = np.convolve(np.pad(v, 2, mode="edge"), k, "valid")
+        out[0], out[-1] = v[0], v[-1]
+        return out
+
+    def even(table):                              # Gaussian over the flanks; crown and base stay exact
+        v = interp(table, ys)
+        g = np.arange(90, 1060, 2.0)
+        p = np.interp(g, ys, v)
+        w = np.exp(-0.5 * (np.arange(-60, 61) / 20.0) ** 2)
+        q = np.convolve(np.pad(p, 60, mode="reflect", reflect_type="odd"), w / w.sum(), "valid")
+        t = np.clip(np.minimum(ys - 100, 1050 - ys) / 60, 0, 1)
+        return sm(v + (np.interp(ys, g, q) - v) * t)
+    hw, hd = even(BODY_HW), even(BODY_HD)
+    arc = np.r_[0, np.cumsum(np.hypot(np.diff(ys), np.diff(hw)))]
+    f, cx, cy = latitude(pts)
+    a = (1 - f) * arc[-1]                       # latitude runs bottom -> top, the table top -> bottom
+    y = np.interp(a, arc, ys)
+    return np.stack([cx * np.interp(a, arc, hw), y,
+                     -cy * np.interp(a, arc, hd) + interp(BODY_DC, y)], 1)
 
 
-# ------------------------------------------------------------------ parts
+def torso_spread(co):
+    """How far outside the torso a point (reference px) is, measured horizontally."""
+    r = np.hypot(co[:, 0] / np.maximum(interp(BODY_HW, co[:, 1]), 1),
+                 (co[:, 2] - interp(BODY_DC, co[:, 1])) / np.maximum(interp(BODY_HD, co[:, 1]), 1))
+    return (r - 1) * BELLY_R
+
+
+# ------------------------------------------------------------------ arm
+def natural_spline(t, v):
+    """Natural cubic spline through 4 evenly spaced values; returns f(u)."""
+    v = np.asarray(v, float)
+    h = t[1] - t[0]
+    A = np.array([[4.0, 1.0], [1.0, 4.0]])
+    rhs = 6 / h ** 2 * (v[2:] - 2 * v[1:-1] + v[:-2])
+    M = np.zeros_like(v)
+    M[1:-1] = np.linalg.solve(A, rhs)
+
+    def f(u):
+        u = np.asarray(u, float)
+        i = np.clip((u / h).astype(int), 0, 2)
+        x = u - t[i]
+        s = lambda q: q.reshape(q.shape + (1,) * (v.ndim - 1))  # noqa: E731
+        x, w = s(x), s(h - x)
+        return (M[i] * w ** 3 + M[i + 1] * x ** 3) / (6 * h) + \
+            (v[i] / h - M[i] * h / 6) * w + (v[i + 1] / h - M[i + 1] * h / 6) * x
+    return f
+
+
+_T = np.linspace(0, 1, 4)
+_line, _w, _h = (natural_spline(_T, v) for v in (ARM_LINE, ARM_W, ARM_H))
+
+
+def belly_space(arc, y, n):
+    """Unwrapped belly coordinates (arc, height, distance off the skin) -> (x, y, d)."""
+    th = arc / BELLY_R
+    a, b = interp(BODY_HW, y), interp(BODY_HD, y)
+    c, s = np.cos(th), np.sin(th)
+    nx, nd = c / a, s / b
+    ln = np.hypot(nx, nd)
+    return np.stack([a * c + n * nx / ln, y, b * s + interp(BODY_DC, y) + n * nd / ln], -1)
+
+
+def arm_surface(u, rho, ang):
+    """Point on the arm: u along it (0 root .. 1 tip), rho the ring's scale, ang round the ring
+    (0 = towards the face, 90 deg = away from the belly)."""
+    u, rho, ang = np.broadcast_arrays(u, rho, ang)
+    f = np.radians(ARM_TILT[0] + (ARM_TILT[1] - ARM_TILT[0]) * u)
+    x = np.clip(u / 0.5, 0, 1)                  # the root is buried in the torso, the hand is clear of it
+    gap = ARM_GAP[0] + (ARM_GAP[1] - ARM_GAP[0]) * x * (2 - x)
+    c, w, h = _line(u), _w(u) * rho, _h(u)
+    return belly_space(c[..., 0] + np.cos(f) * w * np.cos(ang), c[..., 1] + np.sin(f) * w * np.cos(ang),
+                       gap + h + h * rho * np.sin(ang))
+
+
+def arm_axis(u, side=1):
+    """World position of the arm's centre line, for placing bones."""
+    q = arm_surface(np.float64(u), 0.0, 0.0)
+    return Vector(to_world(q * [side, 1, 1]))
+
+
+def cap_u(rho):
+    return 1 - ARM_CAP + ARM_CAP * np.maximum(0.0, 1 - rho ** ARM_CAP_EXP) ** (1 / ARM_CAP_EXP)
+
+
+def cap_rho(u):
+    s = np.clip((u - (1 - ARM_CAP)) / ARM_CAP, 0, 1)
+    return np.maximum(0.0, 1 - s ** ARM_CAP_EXP) ** (1 / ARM_CAP_EXP)
+
+
+# ------------------------------------------------------------------ one cage: torso + arms
 def make_body(coll):
-    ys = dense(BODY_HW)
-    hw = smooth([interp(BODY_HW, y) for y in ys])
-    hd = smooth([interp(BODY_HD, y) for y in ys])
-    dc = [interp(BODY_DC, y) for y in ys]
-    # bottom pole first (sphere latitude runs bottom -> top); profile in (height, radius) space
-    samples = [((PX_GROUND - y) * S, w * S, d * S, c * S) for y, w, d, c in zip(ys, hw, hd, dc)][::-1]
-    prof = Profile(samples)
-    return revolve("Body", prof, lambda ax, x, y, off: Vector((x, y - off, ax)), 28, coll)
+    n, kw, kh = N_BODY, PATCH_W, PATCH_H
+    pts, quads, ids = cube_sphere(n)
+    co = [tuple(p) for p in body_points(pts)]
+    arm_u = [-1.0] * len(co)                      # position along the arm, -1 on the torso
+    arm_side = [0] * len(co)
+    free = set()
+    ring_of = {}                                  # vertex -> arm ring number
+    c0, r0 = n // 2 - SHOULDER_FWD, SHOULDER_ROW
+    # patch grid coordinates (front, up), counter-clockwise from the front edge
+    loop = ([(kw, j) for j in range(kh // 2, kh)] + [(i, kh) for i in range(kw, 0, -1)]
+            + [(0, j) for j in range(kh, 0, -1)] + [(i, 0) for i in range(kw)]
+            + [(kw, j) for j in range(kh // 2)])
+    m = len(loop)
+    ang = (np.arange(m) - 0.5 * (kh % 2)) * 2 * math.pi / m
+    # ring stations: dense where the arm leaves the shoulder and round the cap
+    us = np.r_[np.linspace(ARM_START, 0.70, ARM_RINGS - 4), cap_u(np.array([0.93, 0.84, 0.72, 0.55]))]
+    for side in (1, -1):
+        end = n if side > 0 else 0
+
+        def body_id(i, j):
+            return ids[(end, c0 + kw // 2 - i, r0 - kh // 2 + j)]          # i towards the front (-Y), j up
+        hole = {body_id(i, j) for i in range(1, kw) for j in range(1, kh)}
+        quads = [q for q in quads if not hole & set(q)]
+        prev = [body_id(i, j) for i, j in loop]
+        root = list(prev)
+
+        def add(q, u):
+            co.append((q[0] * side, q[1], q[2]))
+            arm_u.append(float(u))
+            arm_side.append(side)
+            return len(co) - 1
+
+        def face(*q):
+            quads.append(list(q)[::-1] if side > 0 else list(q))
+        for r, u in enumerate(us):
+            ring = [add(q, u) for q in arm_surface(u, cap_rho(u), ang)]
+            for v in ring:
+                ring_of[v] = r
+            for i in range(m):
+                j = (i + 1) % m
+                face(prev[i], prev[j], ring[j], ring[i])
+            prev = ring
+        # tip: the patch's own grid closes the end without a pole
+        rho_e = float(cap_rho(us[-1]))
+        grid = {}
+        for v, (i, j) in zip(prev, loop):
+            grid[(i, j)] = v
+        for i in range(1, kw):
+            for j in range(1, kh):
+                a, b = 2 * i / kw - 1, 2 * j / kh - 1
+                x, y = a * math.sqrt(1 - b * b / 2), b * math.sqrt(1 - a * a / 2)
+                rho = rho_e * math.hypot(x, y)
+                grid[(i, j)] = add(arm_surface(cap_u(np.float64(rho)), rho, math.atan2(y, x)), cap_u(rho))
+                ring_of[grid[(i, j)]] = len(us)
+        for i in range(kw):
+            for j in range(kh):
+                face(grid[(i, j)], grid[(i + 1, j)], grid[(i + 1, j + 1)], grid[(i, j + 1)])
+        free |= set(root)
+
+    away = torso_spread(np.array(co))
+    ball = np.linalg.norm(np.abs(np.array(co)) * [1, 1, 0] + np.array(co) * [0, 0, 1] - FAIR_C, axis=1)
+    free |= {v for v in range(len(co)) if ball[v] < FAIR_R
+             or (v in ring_of and (ring_of[v] < FAIR_ARM or (arm_u[v] < FAIR_U and away[v] < FAIR_DEPTH)))}
+
+    used = sorted({v for q in quads for v in q})
+    new = {v: i for i, v in enumerate(used)}
+    quads = [[new[v] for v in q] for q in quads]
+    co = to_world(np.array(co)[used])
+    arm_u, arm_side = np.array(arm_u)[used], np.array(arm_side)[used]
+    nv = len(used)
+    nbr = [set() for _ in range(nv)]
+    for q in quads:
+        for a, b in zip(q, q[1:] + q[:1]):
+            nbr[a].add(b)
+            nbr[b].add(a)
+    fr = {new[v] for v in free if v in new}
+    for _ in range(FAIR_BODY):                    # let the torso round the shoulder flow as well
+        fr |= {b for a in fr if arm_u[a] < 0 for b in nbr[a] if arm_u[b] < 0}
+    fixed = np.ones(nv, bool)
+    fixed[list(fr)] = False
+    # a band of torso round the ball follows softly, less and less with distance
+    bd = ball[used]
+    hold = np.zeros(nv)
+    soft = fixed & (arm_u < 0) & (bd < FAIR_R + FAIR_SOFT)
+    hold[soft] = HOLD_MIN + 0.9 * ((bd[soft] - FAIR_R).clip(0) / FAIR_SOFT) ** 2
+    fixed &= ~soft
+
+    ob = mesh_object("Body", co, quads, coll)
+    target = fair(co, nbr, fixed, hold)
+    for cage, err in fit_limit(ob, target, fixed):
+        cage[:] = fair(cage, nbr, fixed, hold)
+    print("BODY verts %d quads %d, limit error max %.4f px" % (nv, len(quads), np.abs(err[fixed]).max() / S))
+    for name, val in (("arm_u", arm_u), ("arm_side", arm_side.astype(float))):
+        at = ob.data.attributes.new(name, "FLOAT", "POINT")
+        at.data.foreach_set("value", val.astype(np.float32))
+    return ob
 
 
-def catmull(pts, n=200):
-    """Dense samples of a centripetal Catmull-Rom curve through pts (end tangents extrapolated)."""
-    pts = [Vector(p) for p in pts]
-    ext = [pts[0] * 2 - pts[1]] + pts + [pts[-1] * 2 - pts[-2]]
-    out = []
-    segs = len(pts) - 1
-    for i in range(segs):
-        p0, p1, p2, p3 = ext[i], ext[i + 1], ext[i + 2], ext[i + 3]
-        for k in range(n // segs + (1 if i == segs - 1 else 0)):
-            t = k / (n // segs)
-            t2, t3 = t * t, t * t * t
-            out.append(0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2
-                              + (-p0 + 3 * p1 - 3 * p2 + p3) * t3))
+def fair(co, nbr, fixed, hold):
+    """Thin-plate patch: free vertices minimise the squared Laplacian given the fixed ones. `hold` in
+    0..1 pulls a vertex back to where it was, so the patch fades out instead of ending at a line."""
+    fr = np.where(~fixed)[0]
+    band = sorted(set(fr) | {b for a in fr for b in nbr[a]})
+    near = sorted(set(band) | {b for a in band for b in nbr[a]})
+    ix = {v: i for i, v in enumerate(near)}
+    L = np.zeros((len(band), len(near)))
+    for r, a in enumerate(band):
+        L[r, ix[a]] = -1.0
+        for b in nbr[a]:
+            L[r, ix[b]] += 1.0 / len(nbr[a])
+    fi = np.array([ix[v] for v in fr])
+    fx = np.setdiff1d(np.arange(len(near)), fi)
+    out = co.copy()
+    keep = np.diag(hold[fr])
+    out[fr] = np.linalg.lstsq(np.r_[L[:, fi], keep], np.r_[-L[:, fx] @ co[np.array(near)[fx]], keep @ co[fr]],
+                              rcond=None)[0]
     return out
 
 
-class Spine:
-    """Arc-length parametrised centre line with a parallel-transport frame (extrapolates linearly)."""
-
-    def __init__(self, pts):
-        self.p = pts
-        self.l = [0.0]
-        for a, b in zip(pts, pts[1:]):
-            self.l.append(self.l[-1] + (b - a).length)
-        self.L = self.l[-1]
-        self.t = []
-        for i in range(len(pts)):
-            a, b = pts[max(0, i - 1)], pts[min(len(pts) - 1, i + 1)]
-            self.t.append((b - a).normalized())
-        ref = Vector((0, -1, 0))                      # start the frame pointing forward
-        n = (ref - self.t[0] * ref.dot(self.t[0])).normalized()
-        self.n = [n]
-        for i in range(1, len(pts)):
-            n = self.n[-1] - self.t[i] * self.n[-1].dot(self.t[i])
-            self.n.append(n.normalized())
-
-    def frame(self, s):
-        if s <= 0:
-            return self.p[0] + self.t[0] * s, self.t[0], self.n[0]
-        if s >= self.L:
-            return self.p[-1] + self.t[-1] * (s - self.L), self.t[-1], self.n[-1]
-        for i in range(1, len(self.l)):
-            if s <= self.l[i]:
-                u = (s - self.l[i - 1]) / (self.l[i] - self.l[i - 1])
-                p = self.p[i - 1].lerp(self.p[i], u)
-                t = self.t[i - 1].lerp(self.t[i], u).normalized()
-                n = self.n[i - 1].lerp(self.n[i], u)
-                n = (n - t * n.dot(t)).normalized()
-                return p, t, n
-
-
-def make_arm(side, coll, path=None, radii=None, name="Arm", track=True):
-    path, radii = path or ARM_PATH, radii or ARM_R
-    pts = [P(x * side, y, d) for x, y, d in path]
-    sp = Spine(catmull(pts))
-    r0, r1 = interp(radii, 0.0) * S, interp(radii, 1.0) * S
-    samples = []
-    for i in range(24):                                   # rounded root cap
-        th = math.pi / 2 * i / 24
-        samples.append((-r0 * math.cos(th), r0 * math.sin(th), r0 * math.sin(th), 0.0))
-    for i in range(61):
-        u = i / 60
-        r = interp(radii, u) * S
-        samples.append((u * sp.L, r, r, 0.0))
-    for i in range(1, 25):                                # rounded tip cap
-        ph = math.pi / 2 * i / 24
-        samples.append((sp.L + r1 * math.sin(ph), r1 * math.cos(ph), r1 * math.cos(ph), 0.0))
-    prof = Profile(samples)
-
-    def place(ax, x, y, off):
-        p, t, n = sp.frame(ax)
-        b = t.cross(n)
-        return p + n * y + b * x
-
-    ob = revolve(name + "." + ("L" if side > 0 else "R"), prof, place, 16, coll)
-    if track:
-        SPINES[ob.name] = [p.copy() for p in sp.p]
-    return ob
-
-
-SPINES = {}
-FILLET_TOP_PX = 120.0     # long sweep from the head down into the top of the arm (reference silhouette)
-CREASE_PX = 34.0          # radius of the groove between hand and belly
-FILLET_ROUND_PX = 110.0   # blend all round the shoulder; fades to a crease at the hand
-
-
-def _smoothstep(e0, e1, x):
-    t = min(1.0, max(0.0, (x - e0) / (e1 - e0)))
-    return t * t * (3 - 2 * t)
-
-
-def fuse(body, arms, coll, voxel=0.0032, extra=()):
-    """One continuous skin for torso + arms: voxel union, then a weighted smooth that rounds the
-    shoulder junction into a soft fillet. The fillet fades out along the arm, so the hand keeps a
-    crisp crease where it rests on the belly, as in the reference."""
-    import numpy as np
-    dg = bpy.context.evaluated_depsgraph_get()
-    bm = bmesh.new()
-    for ob in [body] + arms + list(extra):
-        me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
-        me.transform(ob.matrix_world)
-        bm.from_mesh(me)
-        bpy.data.meshes.remove(me)
-    union = bpy.data.meshes.new("Union")
-    bm.to_mesh(union)
-    bm.free()
-    tmp = bpy.data.objects.new("Union", union)
-    coll.objects.link(tmp)
-    rm = tmp.modifiers.new("Remesh", "REMESH")
-    rm.mode = "VOXEL"
-    rm.voxel_size = voxel
-    rm.adaptivity = 0.0
-    bpy.context.view_layer.update()
-    me = bpy.data.meshes.new_from_object(tmp.evaluated_get(bpy.context.evaluated_depsgraph_get()))
-    bpy.data.objects.remove(tmp, do_unlink=True)
-    bpy.data.meshes.remove(union)
-    me.name = "Body"
-
-    nv = len(me.vertices)
-    V = np.empty(nv * 3)
-    me.vertices.foreach_get("co", V)
-    V = V.reshape(-1, 3)
-    E = np.empty(len(me.edges) * 2, dtype=np.int64)
-    me.edges.foreach_get("vertices", E)
-    E = E.reshape(-1, 2)
-    deg = np.bincount(E.ravel(), minlength=nv).astype(float)
-
-    dg = bpy.context.evaluated_depsgraph_get()
-    bvh_b = BVHTree.FromObject(body, dg)
-    bvh_a = [BVHTree.FromObject(a, dg) for a in arms]
-    spines = [np.array([p[:] for p in SPINES[a.name]]) for a in arms]
-    def sdist(bvh, p):
-        loc, nrm, _, dist = bvh.find_nearest(p)
-        v = p - loc
-        sgn = 1.0 if v.dot(nrm) >= 0 else -1.0
-        g = v / dist * sgn if dist > 1e-7 else nrm.normalized()
-        return sgn * dist, g
-
-    def laplace(V, lam, w):
-        acc = np.zeros_like(V)
-        np.add.at(acc, E[:, 0], V[E[:, 1]])
-        np.add.at(acc, E[:, 1], V[E[:, 0]])
-        avg = acc / deg[:, None]
-        return V + (lam * w)[:, None] * (avg - V)
-
-    # Blend radius per vertex: wide everywhere round the shoulder (a little wider on top), fading to
-    # zero towards the hand so the hand keeps its crease against the belly.
-    K0 = (FILLET_TOP_PX + CREASE_PX) * S * 1.1      # select every vertex the blend can reach (no seam at the band edge)
-    K = np.zeros(nv)
-    ARM = np.zeros(nv, dtype=np.int64)
-    for i in range(nv):
-        p = Vector(V[i])
-        db = abs(sdist(bvh_b, p)[0])
-        best, k = 1e9, 0
-        for j, bv in enumerate(bvh_a):
-            d = abs(sdist(bv, p)[0])
-            if d < best:
-                best, k = d, j
-        if abs(db - best) >= K0:
-            continue
-        sp = spines[k]
-        jn = int(np.argmin(((sp - V[i]) ** 2).sum(1)))
-        u = jn / (len(sp) - 1)
-        off = V[i] - sp[jn]
-        up = off[2] / (np.linalg.norm(off) + 1e-9)
-        r_dir = FILLET_ROUND_PX + (FILLET_TOP_PX - FILLET_ROUND_PX) * _smoothstep(0.0, 0.8, up)
-        # wide blend at the shoulder; a tight rounded groove (no sharp cut) where the hand meets the belly
-        K[i] = r_dir * S * (1.0 - _smoothstep(0.25, 0.62, u)) + CREASE_PX * S
-        ARM[i] = k
-    # diffuse the blend radius over the surface so it never jumps between neighbouring vertices
-    # (a jump shows up as a pinch where the arm meets the chest)
-    for _ in range(int(os.environ.get("K_DIFFUSE", "160"))):
-        acc = np.zeros(nv)
-        np.add.at(acc, E[:, 0], K[E[:, 1]])
-        np.add.at(acc, E[:, 1], K[E[:, 0]])
-        K = np.maximum(0.5 * K + 0.5 * acc / deg, 0.0) * (K > 0)
-    band = np.where(K > 1e-5)[0]
-    W = (K > 1e-5).astype(float)
-
-    def project():
-        for i in band:
-            p = Vector(V[i])
-            a, ga = sdist(bvh_b, p)
-            b, gb = sdist(bvh_a[ARM[i]], p)
-            k = K[i]
-            h = max(k - abs(a - b), 0.0) / k
-            f = min(a, b) - h * h * k / 4.0                  # polynomial smooth union
-            t = min(1.0, max(0.0, 0.5 + 0.5 * (b - a) / k))  # gradient blend
-            g = (ga * t + gb * (1.0 - t))
-            if g.length > 1e-9:
-                V[i] = p - g.normalized() * f
-
-    for it in range(int(os.environ.get("FILLET_ITERS", "10"))):
-        project()
-        V[:] = laplace(V, 0.5, W)                           # even out spacing on the new surface
-    project()
-    ones = np.ones(nv)
-    for _ in range(4):                         # remove voxel stair-stepping everywhere (Taubin, no shrink)
-        V = laplace(V, 0.5, ones)
-        V = laplace(V, -0.53, ones)
-    me.vertices.foreach_set("co", V.ravel())
-    me.update()
-    carve_eye_grooves(me)
-    me.shade_smooth()
-    ob = bpy.data.objects.new("Body", me)
-    coll.objects.link(ob)
-    return ob
-
-
-def carve_eye_grooves(me, depth_px=3.5, width=0.055):
-    """A soft groove round each eye socket (the thin shadowed line in the reference)."""
-    import numpy as np
-    nv = len(me.vertices)
-    V = np.empty(nv * 3); me.vertices.foreach_get("co", V); V = V.reshape(-1, 3)
-    N = np.empty(nv * 3); me.vertices.foreach_get("normal", N); N = N.reshape(-1, 3)
-    for side in (1, -1):
-        ex, ez = EYE_X * side * S, (PX_GROUND - EYE_Y) * S
-        rho = np.sqrt(((V[:, 0] - ex) / (EYE_HW * S)) ** 2 + ((V[:, 2] - ez) / (EYE_HH * S)) ** 2)
-        g = depth_px * S * np.exp(-((rho - 1.0) / width) ** 2) * (V[:, 1] < 0)
-        V -= N * g[:, None]
-    me.vertices.foreach_set("co", V.ravel())
-    me.update()
-
-
+# ------------------------------------------------------------------ feet, eyes
 def make_foot(side, coll):
-    cx, cy, cd = FOOT_C
-    c = P(cx * side, cy, cd)
-    samples = []
-    N = 48
-    for i in range(N + 1):                          # bottom pole -> top pole, flatter sole
-        th = -math.pi / 2 + math.pi * i / N
-        if th < 0:
-            k = math.sin(-th)
-            z = -FOOT_LO * (k ** 1.0)
-            w = math.cos(th) ** 0.72                # squarer lower half: a flat, soft sole
-        else:
-            z = FOOT_UP * math.sin(th)
-            w = math.cos(th)
-        samples.append((z * S, FOOT_HW * w * S, FOOT_HL * w * S, 0.0))
-    prof = Profile(samples)
-    return revolve("Foot." + ("L" if side > 0 else "R"), prof,
-                   lambda ax, x, y, off: c + Vector((x, y, ax)), 14, coll)
+    """A plump rounded pad with a soft flat sole."""
+    pts, quads, _ = cube_sphere(6)
+    p = pts / np.linalg.norm(pts, axis=1)[:, None]
+
+    def sup(v, e):                                  # superellipsoid: fuller than an ellipsoid
+        return np.sign(v) * np.abs(v) ** e
+    f, cx, cy = latitude(pts)
+    lat = (f - 0.5) * math.pi
+    up = lat >= 0
+    rad = np.where(up, np.cos(lat) ** 0.84, np.cos(lat) ** 0.62)
+    z = np.where(up, FOOT_UP * sup(np.sin(lat), 0.95), FOOT_LO * sup(np.sin(lat), 0.80))
+    r = (np.abs(cx) ** 2.2 + np.abs(cy) ** 2.2) ** (-1 / 2.2)
+    x, d = FOOT_HW * rad * r * cx, -FOOT_HL * rad * r * cy
+    z = z + 6.0 * (d / FOOT_HL) * (z > 0) * -1.0      # the top slopes gently down to the toe
+    yaw = math.radians(FOOT_YAW) * side
+    X = x * math.cos(yaw) + d * math.sin(yaw)
+    D = -x * math.sin(yaw) + d * math.cos(yaw)
+    co = to_world(np.stack([FOOT_C[0] * side + X, FOOT_C[1] - z, FOOT_C[2] + D], 1))
+    ob = mesh_object("Foot." + ("L" if side > 0 else "R"), co, quads, coll)
+    for _ in fit_limit(ob, co, np.ones(len(co), bool)):
+        pass
+    return ob
 
 
-def make_eye(side, body, coll, n=24, bulge_px=14.0):
-    """Eye shaped exactly like the reference from the front: an upright oval projected onto the
-    face, domed outward, its rim dipping under the skin into the groove."""
-    dg = bpy.context.evaluated_depsgraph_get()
-    bvh = BVHTree.FromObject(body, dg)
+def make_eye(side, body, coll, n=8, bulge=21.0):
+    """Upright glossy oval seated on the face: the outline from the front is the measured ellipse."""
+    m = body.modifiers["Subdivision"]
+    keep = m.levels
+    m.levels = 3
+    bvh = BVHTree.FromObject(body, bpy.context.evaluated_depsgraph_get())
     ex, ez = EYE_X * side * S, (PX_GROUND - EYE_Y) * S
-    hw, hh = EYE_HW * S, EYE_HH * S
+    tl = math.radians(EYE_TILT) * side
+    centre = bvh.ray_cast(Vector((ex, -3, ez)), Vector((0, 1, 0)))
+    normal = centre[1]
 
-    def onface(u, v, h_px):
-        x, z = ex + u * hw, ez + v * hh
-        loc, nrm, _, _ = bvh.ray_cast(Vector((x, -3.0, z)), Vector((0, 1, 0)))
-        return loc + nrm * h_px * S
-
+    def on_face(u, v, h):
+        a, b = u * EYE_HW, v * EYE_HH
+        x = ex + (a * math.cos(tl) - b * math.sin(tl)) * S
+        z = ez + (a * math.sin(tl) + b * math.cos(tl)) * S
+        loc = bvh.ray_cast(Vector((x, -3, z)), Vector((0, 1, 0)))[0]
+        return loc + normal * h * S
     verts, faces = [], []
-    row = n + 1
-    for j in range(row):
-        b = -1 + 2 * j / n
-        for i in range(row):
-            a = -1 + 2 * i / n
-            u, v = a * math.sqrt(1 - b * b / 2), b * math.sqrt(1 - a * a / 2)   # square -> disc
+    ids = {}
+
+    def disc(i, j):
+        a, b = 2 * i / n - 1, 2 * j / n - 1
+        return a * math.sqrt(1 - b * b / 2), b * math.sqrt(1 - a * a / 2)
+    for j in range(n + 1):
+        for i in range(n + 1):
+            u, v = disc(i, j)
             r = min(1.0, math.hypot(u, v))
-            verts.append(onface(u, v, bulge_px * (1 - r ** 2.4) ** 0.5 - 1.5))
+            ids[(i, j)] = len(verts)
+            verts.append(on_face(u, v, bulge * (1 - r * r) ** 0.62 + 1.0))
     for j in range(n):
         for i in range(n):
-            q = j * row + i
-            faces.append((q, q + 1, q + row + 1, q + row))
-    # skirt: the boundary loop continued down into the body so no edge is ever visible
-    loop = [(i, 0) for i in range(n)] + [(n, j) for j in range(n)] + \
-           [(i, n) for i in range(n, 0, -1)] + [(0, j) for j in range(n, 0, -1)]
-    base = len(verts)
-    for (i, j) in loop:
-        a, b = -1 + 2 * i / n, -1 + 2 * j / n
-        u, v = a * math.sqrt(1 - b * b / 2), b * math.sqrt(1 - a * a / 2)
-        verts.append(onface(u * 0.995, v * 0.995, -14.0))
-    L = len(loop)
-    for k in range(L):
-        a0, a1 = loop[k], loop[(k + 1) % L]
-        b0, b1 = a0[1] * row + a0[0], a1[1] * row + a1[0]
-        faces.append((b1, b0, base + k, base + (k + 1) % L))
-    me = bpy.data.meshes.new("Eye")
-    me.from_pydata(verts, [], faces)
-    me.update()
-    if me.polygons[n // 2 * n + n // 2].normal.y > 0:          # make the dome face the viewer
-        me.flip_normals()
-    me.shade_smooth()
-    ob = bpy.data.objects.new("Eye." + ("L" if side > 0 else "R"), me)
-    coll.objects.link(ob)
+            faces.append([ids[(i, j)], ids[(i + 1, j)], ids[(i + 1, j + 1)], ids[(i, j + 1)]])
+    rim = [(i, 0) for i in range(n)] + [(n, j) for j in range(n)] + \
+          [(i, n) for i in range(n, 0, -1)] + [(0, j) for j in range(n, 0, -1)]
+    prev = [ids[c] for c in rim]
+    for scale, h in ((1.0, -5.0), (0.97, -16.0)):       # wall continuing under the skin
+        ring = []
+        for c in rim:
+            u, v = disc(*c)
+            ring.append(len(verts))
+            verts.append(on_face(u * scale, v * scale, h))
+        for a in range(len(rim)):
+            b = (a + 1) % len(rim)
+            faces.append([prev[b], prev[a], ring[a], ring[b]])
+        prev = ring
+    m.levels = keep
+    co = np.array([v[:] for v in verts])
+    ob = mesh_object("Eye." + ("L" if side > 0 else "R"), co, faces, coll)
+    face_n = (n + 1) ** 2
+    fixed = np.arange(len(co)) < face_n
+    for _ in fit_limit(ob, co, fixed):
+        pass
+    ob["centre"] = centre[0][:]
+    ob["normal"] = normal[:]
     return ob
 
 
@@ -469,15 +481,10 @@ def material_orange():
     m = bpy.data.materials.new("MAT_Orange")
     m.use_nodes = True
     b = m.node_tree.nodes["Principled BSDF"]
-    b.inputs["Base Color"].default_value = (*ORANGE, 1)
-    b.inputs["Roughness"].default_value = 0.58
-    b.inputs["Specular IOR Level"].default_value = 0.32
-    b.inputs["Subsurface Weight"].default_value = 0.05
-    b.inputs["Subsurface Radius"].default_value = (1.0, 0.35, 0.12)
-    b.inputs["Subsurface Scale"].default_value = 0.03
-    b.inputs["Sheen Weight"].default_value = 0.06
-    b.inputs["Sheen Roughness"].default_value = 0.6
-    b.inputs["Sheen Tint"].default_value = (1.0, 0.35, 0.05, 1)
+    for k, v in {"Base Color": (*ORANGE, 1), "Roughness": 0.60, "Specular IOR Level": 0.10,
+                 "Subsurface Weight": 0.08, "Subsurface Radius": (1.0, 0.35, 0.10), "Subsurface Scale": 0.02,
+                 "Sheen Weight": 0.0, "Sheen Roughness": 0.6, "Sheen Tint": (1.0, 0.45, 0.1, 1)}.items():
+        b.inputs[k].default_value = v
     m.diffuse_color = (*ORANGE, 1)
     return m
 
@@ -486,24 +493,16 @@ def material_eye():
     m = bpy.data.materials.new("MAT_EyeBlack")
     m.use_nodes = True
     b = m.node_tree.nodes["Principled BSDF"]
-    b.inputs["Base Color"].default_value = (*EYE_BLACK, 1)
-    b.inputs["Roughness"].default_value = 0.28
-    b.inputs["Specular IOR Level"].default_value = 0.22
-    b.inputs["Coat Weight"].default_value = 0.18
-    b.inputs["Coat Roughness"].default_value = 0.2
+    for k, v in {"Base Color": (*EYE_BLACK, 1), "Roughness": 0.50, "Specular IOR Level": 0.36}.items():
+        b.inputs[k].default_value = v
     m.diffuse_color = (*EYE_BLACK, 1)
     return m
 
 
 # ------------------------------------------------------------------ studio
-def area(name, coll, loc, energy, size, target=(0, 0, 0.5), color=(1, 1, 1), size_y=None):
+def area(name, coll, loc, energy, size, target=(0, 0, 0.5), color=(1, 1, 1)):
     ld = bpy.data.lights.new(name, "AREA")
-    ld.energy = energy
-    ld.color = color
-    ld.shape = "RECTANGLE" if size_y else "DISK"
-    ld.size = size
-    if size_y:
-        ld.size_y = size_y
+    ld.energy, ld.color, ld.shape, ld.size = energy, color, "DISK", size
     ob = bpy.data.objects.new(name, ld)
     coll.objects.link(ob)
     ob.location = loc
@@ -512,109 +511,123 @@ def area(name, coll, loc, energy, size, target=(0, 0, 0.5), color=(1, 1, 1), siz
 
 
 def build_studio(colls):
+    """Seamless light-grey studio: soft ambient light, big soft boxes, and a shadow-catching floor
+    composited over a flat backdrop so there is no horizon line in any view."""
     sc = bpy.context.scene
     world = bpy.data.worlds.new("World_Studio")
     sc.world = world
     world.use_nodes = True
-    bg = world.node_tree.nodes["Background"]
-    bg.inputs[0].default_value = (*BACKDROP, 1)
-    bg.inputs[1].default_value = 0.38
+    wt = world.node_tree
+    bg = wt.nodes["Background"]
+    # soft ambient for shading, but only a faint reflection of it: keeps the orange saturated and the eyes black
+    lp, mr = wt.nodes.new("ShaderNodeLightPath"), wt.nodes.new("ShaderNodeMapRange")
+    mr.inputs["To Min"].default_value, mr.inputs["To Max"].default_value = AMBIENT, AMBIENT * 0.02
+    wt.links.new(lp.outputs["Is Glossy Ray"], mr.inputs["Value"])
+    wt.links.new(mr.outputs["Result"], bg.inputs["Strength"])
+    bg.inputs["Color"].default_value = (1.0, 0.98, 0.96, 1)
 
-    # seamless backdrop: floor curving up into a wall behind the mascot
-    verts, faces = [], []
-    prof = []
-    for i in range(41):
-        t = i / 40
-        if t < 0.55:
-            prof.append((-6 + 8.5 * t / 0.55, 0.0))
-        else:
-            a = (t - 0.55) / 0.45 * math.pi / 2
-            prof.append((2.5 + 2.5 * math.sin(a), 2.5 - 2.5 * math.cos(a)))
-    prof.append((5.0, 9.0))
-    for yv, zv in prof:
-        verts += [(-8, yv, zv), (8, yv, zv)]
-    for i in range(len(prof) - 1):
-        a = 2 * i
-        faces.append((a, a + 1, a + 3, a + 2))
-    me = bpy.data.meshes.new("Backdrop")
-    me.from_pydata(verts, [], faces)
-    me.shade_smooth()
-    bd = bpy.data.objects.new("Backdrop", me)
-    colls["LIGHTING"].objects.link(bd)
+    L = colls["LIGHTING"]
+    me = bpy.data.meshes.new("Floor_ShadowCatcher")
+    me.from_pydata([(-6, -6, 0), (6, -6, 0), (6, 6, 0), (-6, 6, 0)], [], [(0, 1, 2, 3)])
+    fl = bpy.data.objects.new("Floor_ShadowCatcher", me)
+    L.objects.link(fl)
+    fl.is_shadow_catcher = True
     mat = bpy.data.materials.new("MAT_Backdrop")
     mat.use_nodes = True
     b = mat.node_tree.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = (*BACKDROP, 1)
     b.inputs["Roughness"].default_value = 0.9
-    b.inputs["Specular IOR Level"].default_value = 0.2
     me.materials.append(mat)
 
-    L = colls["LIGHTING"]
-    area("Light_Key", L, (-1.6, -2.4, 2.6), 150, 1.3, (0, 0, 0.55), (1.0, 0.97, 0.94))
-    area("Light_Fill", L, (2.4, -2.0, 1.2), 28, 3.0, (0, 0, 0.45), (0.95, 0.97, 1.0))
-    area("Light_Top", L, (0.0, -0.3, 3.2), 80, 2.0, (0, 0, 0.5))
-    area("Light_Rim", L, (0.9, 2.2, 1.9), 70, 1.6, (0, 0, 0.6))
+    area("Light_Key", L, (0.35, -2.3, 3.3), KEY, 2.2, (0, 0, 0.65))
+    area("Light_Top", L, (0.1, 0.4, 3.6), TOP, 2.8, (0, 0, 0.5))
+    area("Light_Fill", L, (-2.8, -1.8, 1.2), FILL, 2.6, (0, 0, 0.4))
+
+    sc.render.film_transparent = True
+    sc.use_nodes = True
+    nt = sc.node_tree
+    nt.nodes.clear()
+    rl = nt.nodes.new("CompositorNodeRLayers")
+    ov = nt.nodes.new("CompositorNodeAlphaOver")
+    out = nt.nodes.new("CompositorNodeComposite")
+    ov.inputs[1].default_value = (*BACKDROP, 1)
+    nt.links.new(rl.outputs["Image"], ov.inputs[2])
+    nt.links.new(ov.outputs["Image"], out.inputs["Image"])
+    sc.view_settings.view_transform = "Standard"
+    sc.view_settings.look = "None"
 
     C = colls["CAMERAS"]
-    cd = bpy.data.cameras.new("CAM_Front_Ortho")
-    cd.type = "ORTHO"
-    cd.ortho_scale = 1.22
-    cam_o = bpy.data.objects.new("CAM_Front_Ortho", cd)
-    C.objects.link(cam_o)
-    cam_o.location = (0, -6, 0.6)
-    cam_o.rotation_euler = (math.radians(90), 0, 0)
-    cp = bpy.data.cameras.new("CAM_Presentation")
-    cp.lens = 85
-    cam_p = bpy.data.objects.new("CAM_Presentation", cp)
-    C.objects.link(cam_p)
-    aim(cam_p, "threequarter")
-    sc.camera = cam_p
-    return cam_o, cam_p
+    cams = []
+    for name, ortho in (("CAM_Front_Ortho", True), ("CAM_Presentation", False)):
+        cd = bpy.data.cameras.new(name)
+        if ortho:
+            cd.type, cd.ortho_scale = "ORTHO", 1.16
+        else:
+            cd.lens = 135
+        cam = bpy.data.objects.new(name, cd)
+        C.objects.link(cam)
+        cams.append(cam)
+    cams[0].location = (0, -6, 0.5)
+    cams[0].rotation_euler = (math.radians(90), 0, 0)
+    aim(cams[1], "threequarter")
+    sc.camera = cams[1]
+    return cams
 
 
-VIEWS = {   # direction from the target to the camera
-    "front": (0.0, -1.0, 0.10),
-    "threequarter": (0.80, -1.0, 0.22),
-    "side": (1.0, 0.0, 0.10),
-    "back": (0.0, 1.0, 0.10),
+VIEWS = {   # direction from the target to the camera, in the order of the reference sheet
+    "front": (0.0, -1.0, 0.06),
+    "threequarter": (-0.42, -1.0, 0.06),
+    "side": (1.0, 0.0, 0.06),
+    "side_right": (-1.0, 0.0, 0.06),
+    "back": (0.0, 1.0, 0.06),
+    "back_threequarter": (-0.80, 0.62, 0.06),
+    "top": (0.0, -0.001, 1.0),
 }
 
 
-def aim(cam, view, dist=3.3, target=(0, 0, 0.5)):
-    d = Vector(VIEWS[view]).normalized()
+def aim(cam, view, dist=5.4, target=(0, 0, 0.5)):
+    d = Vector(VIEWS[view] if isinstance(view, str) else view).normalized()
     cam.location = Vector(target) + d * dist
     cam.rotation_euler = (Vector(target) - cam.location).to_track_quat("-Z", "Y").to_euler()
 
 
-def render_views(out_dir, cam_o, cam_p, res=1100, samples=128):
+def render_setup(res, samples):
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
     sc.cycles.device = "CPU"
     sc.cycles.samples = samples
     sc.cycles.use_denoising = True
-    sc.render.resolution_x = res
-    sc.render.resolution_y = res
-    sc.view_settings.view_transform = "Standard"
-    sc.view_settings.look = "None"
-    sc.view_settings.exposure = float(os.environ.get("EXPOSURE", "-0.7"))   # keep the orange below clipping
+    sc.cycles.max_bounces = 6
+    sc.render.resolution_x = sc.render.resolution_y = res
+    sc.render.image_settings.file_format = "PNG"
+    sc.render.image_settings.color_mode = "RGB"
+    return sc
+
+
+def orient_studio(view):
+    """Turn the lights with the camera, as if the mascot stood on a turntable."""
+    d = Vector(VIEWS[view] if isinstance(view, str) else view)
+    ang = 0.0 if math.hypot(d.x, d.y) < 0.01 else math.atan2(d.x, -d.y)
+    rz = Matrix.Rotation(ang, 4, "Z")
+    bpy.context.view_layer.update()
+    for o in bpy.data.collections["LIGHTING"].objects:
+        if "base" not in o:
+            o["base"] = [x for r in o.matrix_world for x in r]
+        b = list(o["base"])
+        o.matrix_world = rz @ Matrix([b[i:i + 4] for i in range(0, 16, 4)])
+
+
+def render_views(out_dir, cam_o, cam_p, res=1100, samples=128, views=None):
+    sc = render_setup(res, samples)
     os.makedirs(out_dir, exist_ok=True)
-    sc.camera = cam_o
-    sc.render.filepath = os.path.join(out_dir, "ortho_front.png")
-    bpy.ops.render.render(write_still=True)
-    rig = [o for o in bpy.data.collections["LIGHTING"].objects]
-    base = {o: (o.matrix_world.copy()) for o in rig}
-    for v in ("front", "threequarter", "side", "back"):
-        d = Vector(VIEWS[v])
-        ang = math.atan2(d.x, -d.y)              # yaw from the front view
-        rz = Matrix.Rotation(ang, 4, "Z")
-        for o in rig:
-            o.matrix_world = rz @ base[o]
-        aim(cam_p, v)
-        sc.camera = cam_p
+    for v in views or ["ortho_front"] + list(VIEWS):
+        orient_studio("front" if v == "ortho_front" else v)
+        if v != "ortho_front":
+            aim(cam_p, v)
+        sc.camera = cam_o if v == "ortho_front" else cam_p
         sc.render.filepath = os.path.join(out_dir, v + ".png")
         bpy.ops.render.render(write_still=True)
-    for o in rig:
-        o.matrix_world = base[o]
+    orient_studio("front")
     aim(cam_p, "threequarter")
 
 
@@ -626,47 +639,31 @@ def build():
         bpy.data.collections.remove(c)
     root = bpy.context.scene.collection
     colls = {}
-    for name in ("BODY", "ARMS", "FEET", "EYES", "MATERIALS", "CAMERAS", "LIGHTING"):
-        c = bpy.data.collections.new(name)
-        root.children.link(c)
-        colls[name] = c
+    for name in ("BODY", "ARMS", "FEET", "EYES", "RIG", "MATERIALS", "CAMERAS", "LIGHTING"):
+        colls[name] = bpy.data.collections.new(name)
+        root.children.link(colls[name])
 
     orange, eye_mat = material_orange(), material_eye()
-    src = make_body(colls["BODY"])
-    src.name = "Body_Source"
-    arms = [make_arm(side, colls["ARMS"]) for side in (1, -1)]
-    webs = []
+    body = make_body(colls["BODY"])
     feet = [make_foot(side, colls["FEET"]) for side in (1, -1)]
     bpy.context.view_layer.update()
-    body = fuse(src, arms, colls["BODY"], extra=webs)
-    # the procedural source shapes stay in the file for editing; the fused skin is what renders
-    for ob in [src] + arms + webs:
-        ob.hide_render = True
-        ob.hide_set(True)
-    for ob in [src, body] + arms + feet:
+    eyes = [make_eye(side, body, colls["EYES"]) for side in (1, -1)]
+    for ob in [body] + feet:
         ob.data.materials.append(orange)
-    bpy.context.view_layer.update()
-    for side in (1, -1):
-        e = make_eye(side, body, colls["EYES"])
-        e.data.materials.append(eye_mat)
+    for ob in eyes:
+        ob.data.materials.append(eye_mat)
 
-    # material swatches so the MATERIALS collection holds the shared materials (hidden from render)
-    for i, m in enumerate((orange, eye_mat)):
-        me = bpy.data.meshes.new("Swatch_" + m.name)
-        bm = cube_sphere(4)
-        bm.to_mesh(me)
-        bm.free()
-        me.materials.append(m)
-        sw = bpy.data.objects.new("Swatch_" + m.name, me)
-        colls["MATERIALS"].objects.link(sw)
-        sw.location = (1.2 + 0.25 * i, 0.8, 0.1)
-        sw.scale = (0.08, 0.08, 0.08)
-        sw.hide_render = True
-    colls["MATERIALS"].hide_viewport = False
+    for i, m in enumerate((orange, eye_mat)):       # material swatches, hidden from render
+        pts, quads, _ = cube_sphere(4)
+        sw = mesh_object("Swatch_" + m.name, pts * 0.08 + np.array([1.2 + 0.25 * i, 0.8, 0.1]), quads,
+                         colls["MATERIALS"])
+        sw.data.materials.append(m)
     colls["MATERIALS"].hide_render = True
+    cams = build_studio(colls)
 
-    cam_o, cam_p = build_studio(colls)
-    return cam_o, cam_p
+    import mascot_rig                               # skeleton, skin weights and the animation set
+    mascot_rig.setup(body, feet, eyes, colls["RIG"], arm_axis)
+    return cams
 
 
 if __name__ == "__main__":
@@ -675,7 +672,9 @@ if __name__ == "__main__":
     rdir = argv[argv.index("--render") + 1] if "--render" in argv else None
     cams = build()
     if rdir:
-        render_views(rdir, *cams, res=int(os.environ.get("RES", "1100")), samples=int(os.environ.get("SAMPLES", "128")))
+        render_views(rdir, *cams, res=int(os.environ.get("RES", "1100")),
+                     samples=int(os.environ.get("SAMPLES", "128")),
+                     views=os.environ.get("VIEWS", "").split() or None)
     if out:
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(out))
         print("SAVED", out)
