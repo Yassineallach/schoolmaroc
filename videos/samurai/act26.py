@@ -69,7 +69,7 @@ chain('G355', [(lambda at: write('Kounitomo', 62, 0.25, 0.1, at, frac='box'), t(
                (lambda at: write('Sakaï', 62, 0.27, 0.19, at, frac='box'), t(267, 'Sakaï.') - 0.4)])
 chain('G356', [(lambda at: write('Édo', 110, 0.4, 0.14, at, frac='box'), t(268, 'Avec') + 2.4)])
 chain('G360', [(lambda at: write('1868', 100, 0.32, 0.13, at, frac='box'), t(270, 'mille') + 0.2)])
-chain('C07', [(lambda at: write('Le Tigre et le Dragon', 96, 0.27, 0.14, at, frac='box'), CARD + 2.4)])
+chain('C07', [(lambda at: write('Le Tigre et le Dragon', 112, 0.465, 0.2, at, frac='box'), CARD + 2.4)])
 
 SHOTS = [(0.0, BOARD.scene)]
 
