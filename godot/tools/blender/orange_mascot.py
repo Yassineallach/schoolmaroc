@@ -54,7 +54,7 @@ def _dome(c, end):                  # head: hw^2 is one cubic in the distance fr
 # half width from the front; from y = 425 to 880 the outline belongs to the shoulder curve and the arms,
 # so the torso underneath sits a little further in
 BODY_HW = (_dome((280172, -214140, 76911), 380) + [
-    (425, 365), (465, 362), (505, 365), (560, 378), (620, 397), (700, 403), (800, 404), (880, 414),
+    (425, 368), (465, 372), (505, 377), (560, 386), (620, 397), (700, 403), (800, 404), (880, 414),
     (930, 421), (965, 421), (1005, 413), (1045, 392), (1085, 351), (1105, 318), (1120, 278),
     (1130, 222), (1136, 160), (1139.2, 95), (1140, 0)])
 # half depth from the side (side image rescaled to the front image's height)
@@ -67,7 +67,7 @@ BODY_DC = [(PX_TOP, 0.0), (500, -4), (850, -14), (1140, -10)]   # the back bulge
 # Arm: an egg-shaped mitten wrapped round the belly, fitted to the front AND side outlines.
 # Centre line in unwrapped belly space (arc px from the side towards the front, height px).
 BELLY_R = 391.0
-ARM_LINE = [(-10.0, 560.0), (49.8, 715.8), (156.1, 802.3), (294.0, 876.4)]
+ARM_LINE = [(-10.0, 560.0), (49.8, 715.8), (160.0, 802.3), (308.0, 876.4)]
 ARM_TILT = (-43.1, -46.8)                  # direction of the ring's width axis, root -> tip (degrees)
 ARM_W = (103.4, 123.6, 124.7, 130.0)        # half width along the line
 ARM_H = (88.7, 84.5, 76.0, 76.0)           # half thickness (away from the belly)
@@ -93,8 +93,8 @@ ARM_START = 0.18                    # where along the arm its first ring sits
 FAIR_ARM = 1                        # rings of arm vertices, and
 FAIR_BODY = 0                       # rings of torso vertices relaxed into the shoulder curve
 FAIR_C, FAIR_R = (405.0, 620.0, 40.0), 125.0   # ... inside this ball round the shoulder (px)
-FAIR_SOFT = 95.0                    # and fade out over this distance
-HOLD_MIN = 0.20
+FAIR_SOFT = 150.0                   # and fade out over this distance
+HOLD_MIN = 0.45
 FAIR_DEPTH, FAIR_U = 90.0, 0.50     # arm vertices still inside the torso relax as well
 
 
