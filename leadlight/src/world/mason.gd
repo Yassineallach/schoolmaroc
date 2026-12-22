@@ -5,11 +5,14 @@ const K := Plot.HOUSE
 const STONE := IslandBuilder.STONE
 const WOOD := IslandBuilder.WOOD
 const SLATE := IslandBuilder.SLATE
+const ICE := Color("a4dcf2")
+const SNOW := Color("f4f9ff")
 
 var _b: IslandBuilder
 var _plot: Plot
 var _h: float
 var _kits: Dictionary
+var _root: Node3D
 var _places: Dictionary
 var _town: Dictionary
 var _rng: RandomNumberGenerator
@@ -25,6 +28,7 @@ func _init(b: IslandBuilder, plot: Plot) -> void:
 
 func build(root: Node3D, kits: Dictionary, places: Dictionary, town: Dictionary, rng: RandomNumberGenerator) -> void:
 	_kits = kits
+	_root = root
 	_places = places
 	_town = town
 	_rng = rng
@@ -42,6 +46,8 @@ func build(root: Node3D, kits: Dictionary, places: Dictionary, town: Dictionary,
 		root.add_child(_banks())
 		_stream()
 		await _b._breathe()
+	for shore in _plot.rinks:
+		_lake(shore, true)
 	for shore in _plot.lakes:
 		_lake(shore)
 		await _b._breathe()
@@ -49,12 +55,13 @@ func build(root: Node3D, kits: Dictionary, places: Dictionary, town: Dictionary,
 			"fountains": _fountain, "arbours": _arbour, "orreries": _orrery, "lookouts": _lookout, "naves": _nave, "marks": _mark,
 			"moats": _moat, "basins": _basin, "piers": _pier, "boats": _boat, "toadhouses": _toadhouse, "henges": _henge, "compasses": _compass,
 			"wheels": _wheel, "halls": _hall, "forges": _forge, "cranes": _crane, "scaffolds": _scaffold, "garlands": _garland, "tents": _tent, "carousels": _carousel, "ferris": _ferris,
-			"mounds": _mound, "huts": _hut, "turrets": _turret, "arches": _arch, "aqueducts": _aqueduct, "ferries": _ferry, "sluices": _sluice, "waders": _wader}
+			"mounds": _mound, "huts": _hut, "turrets": _turret, "arches": _arch, "aqueducts": _aqueduct, "ferries": _ferry, "sluices": _sluice, "waders": _wader,
+			"icefalls": _icefall, "igloos": _igloo, "auroras": _aurora, "ships": _ship, "castles": _castle}
 	for kind: String in one:
 		for each: Dictionary in _plot.part(kind):
 			one[kind].call(each)
 			await _b._breathe()
-	var along := {"walls": _wall, "fences": _fence, "hedges": _hedge, "pales": _pales, "cloisters": _cloister, "rails": _rail, "ramparts": _rampart}
+	var along := {"walls": _wall, "fences": _fence, "hedges": _hedge, "pales": _pales, "cloisters": _cloister, "rails": _rail, "ramparts": _rampart, "drifts": _drift}
 	for kind: String in along:
 		for line: Array in _plot.part(kind):
 			along[kind].call(line)
@@ -233,7 +240,7 @@ func _ribbon(rows: Array) -> void:
 		for side: int in [-1, 1]:
 			_water.set_uv(Vector2(side * 0.5 + 0.5, far))
 			_water.set_uv2(Vector2(r[1].length() * 2, 0))
-			_water.set_color(Color(r[2], r[3], r[4] if r.size() > 4 else 0.0))
+			_water.set_color(Color(r[2], r[3], r[4] if r.size() > 4 else 0.0, r[5] if r.size() > 5 else 1.0))
 			_water.add_vertex(r[0] + r[1] * side)
 		if k:
 			var v := _drops + k * 2
@@ -319,7 +326,11 @@ func _pool(p: Dictionary) -> void:
 		_kits.dressed.box(at + Vector3(cos(a), 0, sin(a)) * p.r - Vector3(0, 0.05, 0), Vector3(0.36, 0.24, TAU * p.r / n - 0.03), _grey().lightened(0.1), a)
 	_disc(at + Vector3(0, 0.07, 0), p.r - 0.12)
 	for k in 4:
-		_lily(at + Vector3(cos(k * 1.9), 0, sin(k * 1.9)) * p.r * (0.35 + 0.1 * k))
+		if not p.has("hot"):
+			_lily(at + Vector3(cos(k * 1.9), 0, sin(k * 1.9)) * p.r * (0.35 + 0.1 * k))
+	if p.has("hot"):
+		for k in 2:
+			_b.steam(_kits.steam, at + Vector3(cos(k * 2.8), 0.1, sin(k * 2.8)) * p.r * 0.45, p.r * 0.42)
 
 
 func _lily(at: Vector3) -> void:
@@ -712,12 +723,13 @@ func _lookout(l: Dictionary) -> void:
 
 
 ## Still water with an uneven shore of mud and stones.
-func _lake(shore: PackedVector2Array) -> void:
+func _lake(shore: PackedVector2Array, frozen := false) -> void:
 	var low := INF
 	var high := -INF
 	for p in shore:
 		low = minf(low, p.y)
 		high = maxf(high, p.y)
+	var bank := SNOW if Isles.look(_plot.island).get("snow", false) else Color("a08a66")
 	var rows: Array = []
 	for k in 25:
 		var z := lerpf(low + 0.02, high - 0.02, 0.5 - 0.5 * cos(PI * k / 24))
@@ -730,7 +742,7 @@ func _lake(shore: PackedVector2Array) -> void:
 				var x := lerpf(a.x, b.x, (z - a.y) / (b.y - a.y))
 				from = minf(from, x)
 				to = maxf(to, x)
-		rows.append([Vector3((from + to) / 2, _h + 0.05, z), Vector3(-(to - from) / 2 - 0.02, 0, 0), 0.0, 0.0, 1.0])
+		rows.append([Vector3((from + to) / 2, _h + 0.05, z), Vector3(-(to - from) / 2 - 0.02, 0, 0), 0.0, 0.0, 1.0, 0.0 if frozen else 1.0])
 	_ribbon(rows)
 	var way := -1.0 if Geometry2D.is_polygon_clockwise(shore) else 1.0
 	var n := shore.size()
@@ -743,14 +755,14 @@ func _lake(shore: PackedVector2Array) -> void:
 			var q: Array[Vector3] = [_v(a + out_a * strip[0], _h + strip[1]), _v(b + out_b * strip[0], _h + strip[1]), _v(b + out_b * strip[2], _h + strip[3]), _v(a + out_a * strip[2], _h + strip[3])]
 			if (q[2] - q[0]).cross(q[1] - q[0]).y < 0:
 				q.reverse()
-			_kits.dressed.quad(q[0], q[1], q[2], q[3], Color("a08a66"))
+			_kits.dressed.quad(q[0], q[1], q[2], q[3], bank)
 		if _rng.randf() < 0.4 and not _plot._on_steps(a, 0.0):
 			var size := _rng.randf_range(0.1, 0.2)
 			_b._put(_places, "Rock_Medium_2", _v(a + out_a * 0.12, _h - size * 0.5), size, _rng.randf() * TAU)
 	var mid := Vector2.ZERO
 	for p in shore:
 		mid += p / n
-	for k in n / 7:
+	for k in 0 if frozen else n / 7:
 		_lily(_v(mid.lerp(shore[_rng.randi() % n], _rng.randf_range(0.35, 0.88)), _h - 0.02))
 
 
@@ -932,6 +944,172 @@ func _sluice(s: Dictionary) -> void:
 		var out := (t.basis.x * cos(PI * k / 3) + Vector3.UP * sin(PI * k / 3)) * 0.34
 		_kits.dressed.rod(t * Vector3(0, 1.9, 0.12) - out, t * Vector3(0, 1.9, 0.12) + out, 0.03, Color("59626c"), 5)
 	_kits.dressed.rod(t * Vector3(0, 1.4, 0.05), t * Vector3(0, 1.9, 0.05), 0.05, Color("59626c"))
+
+
+## A wall of snow blocks to hide behind.
+func _drift(line: Array) -> void:
+	for k in line.size() - 1:
+		var way: Vector2 = line[k + 1] - line[k]
+		var n := maxi(1, roundi(way.length() / 0.62))
+		for j in n:
+			var foot := _at(line[k] + way * (j + 0.5) / n)
+			var wide := way.length() / n - 0.03
+			for row in 3 if j % 2 else 2:
+				_kits.cloth.box(foot + Vector3(0, row * 0.38 - 0.05, 0), Vector3(wide, 0.38, 0.55 - row * 0.05), SNOW.darkened(0.05 * ((j + row) % 2)), way.angle())
+
+
+## A waterfall that froze on a cliff. "way" points out of the rock.
+func _icefall(f: Dictionary) -> void:
+	var at: Vector2 = _plot.centre + f.at
+	var way: Vector2 = f.way.normalized()
+	var side := way.orthogonal()
+	var kit: MeshKit = _kits.cloth
+	var foot := _b.atlas.height(at + way * 0.8)
+	var top: float = _h + f.high
+	var n := roundi(f.wide / 0.34)
+	for k in n:
+		var on: Vector2 = at + side * ((k + 0.5) / n - 0.5) * f.wide
+		var r := _rng.randf_range(0.2, 0.3)
+		var short := k % 3 == 1
+		var low := lerpf(foot, top, _rng.randf_range(0.25, 0.5)) if short else foot - 0.1
+		var out := _rng.randf_range(0.3, 0.5)
+		kit.tube([_v(on - way * 0.7, top + 0.02), _v(on - way * 0.1, top + 0.1), _v(on + way * out * 0.6, top - 0.25), _v(on + way * out * 0.8, lerpf(low, top, 0.45)), _v(on + way * out, low)],
+				[r * 0.5, r, r * 0.9, r * 0.7, 0.0 if short else r * 1.4], [ICE, ICE.lightened(0.35), ICE.darkened(0.12)][k % 3], 7)
+		if not short:
+			kit.lathe(_v(on + way * (out + 0.15), foot), [Vector2(r * 1.9, -0.05), Vector2(r * 1.5, r * 0.8), Vector2(0.0, r * 1.2)], ICE.lightened(0.5), 8)
+
+
+## A round house of snow blocks. Its door looks along "turn".
+func _igloo(g: Dictionary) -> void:
+	var t := Transform3D(Basis(Vector3.UP, g.turn), _at(g.at))
+	var r: float = g.r
+	var kit: MeshKit = _kits.cloth
+	var n := 14
+	for row in 5:
+		var a := PI / 2 * row / 5
+		var b := PI / 2 * (row + 1) / 5
+		for k in n:
+			var from := TAU * (k + 0.5 * (row % 2)) / n
+			var to := from + TAU / n
+			var spot := func(turn: float, up: float) -> Vector3: return t * Vector3(cos(turn) * cos(up) * r, sin(up) * r * 0.92, sin(turn) * cos(up) * r)
+			kit.quad(spot.call(from, a), spot.call(to, a), spot.call(to, b), spot.call(from, b), SNOW.darkened([0.0, 0.07, 0.13][(k * 2 + row) % 3]))
+	kit.rod(t * Vector3(0, 0.05, 0), t * Vector3(0, 0.05, r + 0.62), 0.74, SNOW.darkened(0.06), 12)
+	kit.torus(t * Vector3(0, 0.05, r + 0.62), t.basis.x * 0.66, Vector3.UP * 0.66, 0.15, SNOW, 16, 6)
+	_round(_kits.light, t * Vector3(0, 0.05, r + 0.64), t.basis.z, 0.6, Color.WHITE)
+
+
+## Northern lights: a curtain that hangs in the sky.
+func _aurora(a: Dictionary) -> void:
+	var veil := SurfaceTool.new()
+	veil.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var way: Vector2 = a.to - a.from
+	var side := way.normalized().orthogonal()
+	var n := 40
+	for k in n + 1:
+		var f := float(k) / n
+		var p: Vector2 = _plot.centre + a.from + way * f + side * (sin(f * 9.0) * 1.3 + sin(f * 17.0 + 1.0) * 0.5)
+		var fade := sin(PI * f) * (0.75 + 0.25 * sin(k * 1.7))
+		var high: float = _h + a.high + sin(f * 6.0) * 0.6
+		for step: Array in [[0.0, Color(0.35, 1.0, 0.65, 0.0)], [0.35, Color(0.35, 1.0, 0.65, 0.8)], [1.8, Color(0.3, 0.8, 0.95, 0.5)], [4.2, Color(0.75, 0.4, 1.0, 0.0)]]:
+			var c: Color = step[1]
+			c.a *= fade
+			veil.set_color(c)
+			veil.add_vertex(_v(p, high + step[0]))
+		if k:
+			for row in 3:
+				var v := k * 4 + row
+				for j: int in [v - 4, v, v + 1, v - 4, v + 1, v - 3]:
+					veil.add_index(j)
+	var skin := StandardMaterial3D.new()
+	skin.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	skin.vertex_color_use_as_albedo = true
+	skin.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	skin.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	skin.cull_mode = BaseMaterial3D.CULL_DISABLED
+	skin.disable_fog = true
+	var m := MeshInstance3D.new()
+	m.mesh = veil.commit()
+	m.material_override = skin
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_root.add_child(m)
+
+
+## A ship with two masts, stuck in the ice.
+func _ship(s: Dictionary) -> void:
+	var t := Transform3D(Basis(Vector3.UP, s.turn) * Basis(Vector3.BACK, 0.09), _v(_plot.centre + s.at, _h - 0.1))
+	var hull: MeshKit = _kits.cloth
+	var wood: MeshKit = _kits.plank
+	var paint := Color(s.get("paint", "8e4632"))
+	var ribs: Array = []
+	for k in 11:
+		var f := k / 5.0 - 1.0
+		var wide := 1.3 * pow(maxf(0.0, 1.0 - pow(maxf(f, 0.0), 2.2)), 0.7) * (1.0 - 0.3 * maxf(-f, 0.0))
+		var rail := 1.55 + 0.75 * f * f
+		ribs.append([Vector3(wide * 0.45, 0, f * 3.3), Vector3(wide * 0.95, 0.75, f * 3.5), Vector3(wide, rail - 0.35, f * 3.65), Vector3(wide * 1.02, rail, f * 3.7)])
+	for k in 10:
+		for side: int in [-1, 1]:
+			var m := Vector3(side, 1, 1)
+			for row in 3:
+				var q: Array[Vector3] = [t * (ribs[k][row] * m), t * (ribs[k + 1][row] * m), t * (ribs[k + 1][row + 1] * m), t * (ribs[k][row + 1] * m)]
+				if side < 0:
+					q.reverse()
+				hull.quad(q[0], q[1], q[2], q[3], [paint.darkened(0.25), paint, Color("f0dcae")][row])
+				if row == 2:
+					var gap := t.basis.x * -0.09 * side
+					wood.quad(q[3] + gap, q[2] + gap, q[1] + gap, q[0] + gap, WOOD.darkened(0.2))
+			wood.rod(t * (ribs[k][3] * m), t * (ribs[k + 1][3] * m), 0.07, WOOD.darkened(0.25), 6)
+		var y := Vector3(1, 0, 1)
+		var deck: Array[Vector3] = []
+		for spot: Vector3 in [ribs[k][2] * y, ribs[k + 1][2] * y, ribs[k + 1][2] * Vector3(-1, 0, 1), ribs[k][2] * Vector3(-1, 0, 1)]:
+			deck.append(t * (spot + Vector3(0, 1.22, 0)))
+		wood.quad(deck[0], deck[1], deck[2], deck[3], WOOD.lightened(0.1 * (k % 2)))
+	var back: Array[Vector3] = []
+	for spot: Vector3 in [Vector3(-0.42, 0, -3.32), Vector3(0.42, 0, -3.32), Vector3(0.92, 2.3, -3.7), Vector3(-0.92, 2.3, -3.7)]:
+		back.append(t * spot)
+	hull.quad(back[0], back[1], back[2], back[3], paint)
+	for x: float in [-0.4, 0.4]:
+		_kits.light.box(t * Vector3(x, 1.25, -3.62), Vector3(0.42, 0.5, 0.3), Color.WHITE, -s.turn)
+	wood.box(t * Vector3(0, 1.2, -2.5), Vector3(1.5, 0.95, 1.5), WOOD, -s.turn)
+	wood.rod(t * Vector3(0, 2.0, 3.3), t * Vector3(0, 2.9, 5.0), 0.08, WOOD.darkened(0.2))
+	for mast: Array in [[1.1, 6.6], [-1.2, 5.6]]:
+		var z: float = mast[0]
+		var tall: float = mast[1]
+		wood.rod(t * Vector3(0, 1.1, z), t * Vector3(0, tall, z), 0.11, WOOD.darkened(0.25), 8)
+		for yard: Array in [[0.55, 1.7], [0.82, 1.15]]:
+			var on := Vector3(0, tall * yard[0] + 0.4, z + 0.13)
+			var half: float = yard[1]
+			wood.rod(t * (on - Vector3(half, 0, 0)), t * (on + Vector3(half, 0, 0)), 0.06, WOOD.darkened(0.25))
+			var furled: Array = []
+			for k in 7:
+				furled.append(t * (on + Vector3(half * (k - 3) / 3.2, -0.12 - 0.05 * (k % 2), 0.04)))
+			hull.tube(furled, [0.03, 0.13, 0.19, 0.15, 0.19, 0.13, 0.03], Color("fff4da"), 8)
+		for x: int in [-1, 1]:
+			for lean: float in [-0.5, 0.5]:
+				wood.rod(t * Vector3(x * 1.25, 1.6, z + lean), t * Vector3(0, tall * 0.8, z), 0.025, Color("4a3a30"), 4)
+		_flag(t * Vector3(0, tall - 0.1, z), 0.5, Color("d9483c"))
+	for k in 9:
+		var f := TAU * k / 9 + 0.2
+		hull.tube([t * Vector3(cos(f) * 1.1, -0.2, sin(f) * 3.3), t * Vector3(cos(f) * 1.6, 0.45 + 0.2 * (k % 3), sin(f) * 4.1)], [0.42, 0.0], ICE.lightened(0.2 * (k % 2)), 5)
+
+
+## A castle cut from ice, with its gate towards "turn".
+func _castle(c: Dictionary) -> void:
+	var t := Transform3D(Basis(Vector3.UP, c.turn), _at(c.at))
+	var kit: MeshKit = _kits.cloth
+	for tower: Array in [[-2.2, 0.35, 0.6, 2.5], [2.2, 0.35, 0.6, 2.9], [-1.15, -0.25, 0.62, 4.0], [1.15, -0.25, 0.62, 3.6], [0.0, -0.55, 0.85, 5.0]]:
+		var foot := t * Vector3(tower[0], -0.05, tower[1])
+		var r: float = tower[2]
+		var tall: float = tower[3]
+		kit.lathe(foot, [Vector2(r, 0.0), Vector2(r * 0.88, tall), Vector2(r * 1.14, tall + 0.16), Vector2(r * 1.14, tall + 0.36)], ICE.lightened(0.15), 6, false, c.turn)
+		kit.lathe(foot, [Vector2(r * 1.2, tall + 0.34), Vector2(0.0, tall + 0.36 + r * 2.4)], Color("6fbfe4"), 6, false, c.turn)
+		kit.lathe(foot, [Vector2(r * 0.62, tall + 0.42 + r * 1.12), Vector2(0.0, tall + 0.44 + r * 2.4)], SNOW, 6, false, c.turn)
+		_kits.light.box(foot + t.basis.z * r * 0.74 + Vector3(0, tall * 0.68, 0), Vector3(0.22, 0.5, 0.16), Color.WHITE, -c.turn)
+	for x: int in [-1, 1]:
+		for k in 3:
+			kit.box(t * Vector3(x * (0.78 + k * 0.36), -0.05, 0.42), Vector3(0.38, 1.55 if k % 2 else 1.8, 0.45), ICE.lightened(0.3 if k % 2 else 0.05), -c.turn)
+	kit.box(t * Vector3(0, 1.5, 0.42), Vector3(1.5, 0.5, 0.5), ICE.lightened(0.3), -c.turn)
+	kit.torus(t * Vector3(0, 0.75, 0.62), t.basis.x * 0.6, Vector3.UP * 0.7, 0.13, SNOW, 16, 6, 0.5)
+	_kits.light.box(t * Vector3(0, 0.0, 0.42), Vector3(1.0, 1.3, 0.3), Color.WHITE, -c.turn, 0.8)
 
 
 ## A board from "a" to "b". "side" is half its width as a vector.

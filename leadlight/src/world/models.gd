@@ -95,11 +95,16 @@ func set_for(island: int) -> Dictionary:
 	out.tinted = material("prop", {"skin": picture("plaster"), "tint": Color(1.42, 1.44, 1.55), "steps": 5.0, "painted": 1.0})
 	out.cloth = out.tinted
 	out.tiled = material("prop", {"skin": picture("tiles"), "steps": 5.0, "painted": 1.0})
+	out.steam = material("prop", {"skin": picture("plaster"), "tint": Color(1.6, 1.62, 1.7), "glow": 0.25, "painted": 1.0})
 	out.water = material("water", {"noise": picture("noise")})
 	out.ink = material("ink")
 	for id: String in out:
-		if out[id].shader == _shaders.prop and id not in ["PathRocks", "MI_WindowGlass"]:
+		if out[id].shader == _shaders.prop and id not in ["PathRocks", "MI_WindowGlass", "steam"]:
 			out[id].next_pass = out.ink
+	if season.get("snow", false):
+		for id: String in out:
+			if out[id].shader == _shaders.prop and id not in ["PathRocks", "MI_WindowGlass", "light", "plank", "tinted", "cloth", "steam"]:
+				out[id].set_shader_parameter("snow", 0.4 if id in ["tiled", "slate"] else 0.72)
 	return out
 
 

@@ -134,7 +134,7 @@ and keep it out of this repository, and set the export format to AAB.
   model's triangles.
   `tools/models/figure.py` makes the glazier, `tools/models/cobble.py` the paving of the squares.
 - Islands: `src/world/atlas.gd` lays them out from a seed. An island with a drawing in `src/world/drawings.gd`
-  (so far the first twenty-seven) gets terraces, water, houses and gardens where the drawing puts them. `plot.gd` says where one
+  (so far the first thirty-three) gets terraces, water, houses and gardens where the drawing puts them. `plot.gd` says where one
   can walk on it and `mason.gd` builds it. `tests/world.gd` finds things that overlap or hang over the edge.
 
 The island models are CC0 kits by Quaternius, listed in `assets/models/CREDITS.md`.

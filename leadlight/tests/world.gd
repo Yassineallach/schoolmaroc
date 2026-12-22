@@ -109,6 +109,11 @@ func _drawn() -> void:
 					var cell := ((plot.centre / Atlas.CELL).floor() + Vector2(x + 0.5, y + 0.5)) * Atlas.CELL
 					if Geometry2D.is_point_in_polygon(cell, shore):
 						check(plot._on_steps(cell, 0.0) or not a.can_stand(cell), "%s: nobody walks on its lake at %s" % [who, cell - plot.centre])
+		for shore in plot.rinks:
+			for p in shore:
+				check(a.island_at(p) == i, "%s: its ice keeps off the rim at %s" % [who, p - plot.centre])
+		for g: Dictionary in plot.part("igloos"):
+			check(not a.can_stand(plot.centre + g.at), who + ": nobody walks through an igloo")
 		for g: Dictionary in plot.part("arches"):
 			check(a.can_stand(plot.centre + g.at), who + ": one can walk through its arch")
 		for m: Dictionary in plot.part("moats"):
@@ -121,7 +126,7 @@ func _drawn() -> void:
 			check(not a.can_stand(plot.centre + t.at), who + ": nobody walks through a toadstool")
 			check(a.island_at(plot.centre + t.at + t.at.normalized() * t.r) == i, "%s: the toadstool at %s stands on it" % [who, t.at])
 		for p: Dictionary in plot.part("piers"):
-			check(plot.wet(plot.centre + p.to, 0.0), "%s: the pier at %s ends over water" % [who, p.to])
+			check(plot.wet(plot.centre + p.to) or plot.iced(plot.centre + p.to), "%s: the pier at %s ends over water or ice" % [who, p.to])
 			for k in 8:  # the last half metre stays closed
 				check(a.can_stand(plot.centre + p.from.lerp(p.to, k / 10.0)), "%s: one can walk out on the pier at %s" % [who, p.from])
 		for kind: Array in [["stairs", "foot", "top"], ["crossings", "from", "to"]]:

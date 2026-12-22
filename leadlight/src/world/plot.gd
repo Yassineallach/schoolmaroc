@@ -3,7 +3,7 @@ class_name Plot
 ## Islands without a drawing are laid out by Atlas from a seed.
 
 const HOUSE := 0.46  # metres to a unit of the village kit
-const BUILT: Array[String] = ["houses", "halls", "forges", "ferris", "huts"]  # what stands on a rectangle
+const BUILT: Array[String] = ["houses", "halls", "forges", "ferris", "huts", "ships", "castles"]  # what stands on a rectangle
 const DECK := 0.06  # how far a pier lies above the grass
 const SUNK := 0.16  # how far the water lies below the grass
 
@@ -14,6 +14,7 @@ var terraces: Array = []  # {rise, edge} in world space, cut off at the rim
 var stream: Array[Vector3] = []  # x, z and half width, closely spaced, up to the rim
 var water := PackedVector2Array()
 var lakes: Array[PackedVector2Array] = []  # shores in world space
+var rinks: Array[PackedVector2Array] = []  # the same for ice that one can walk on
 
 
 static func of(i: int) -> Plot:
@@ -34,11 +35,18 @@ func _init(i: int) -> void:
 	if drawn.has("stream"):
 		_lay_stream(drawn.stream)
 	for lake: Array in part("lakes"):
-		var shore := PackedVector2Array()
-		for k in lake.size():
-			for t in 4:
-				shore.append(centre + (lake[k] as Vector2).cubic_interpolate(lake[(k + 1) % lake.size()], lake[k - 1], lake[(k + 2) % lake.size()], t / 4.0))
-		lakes.append(shore)
+		lakes.append(_shore(lake))
+	for rink: Array in part("rinks"):
+		rinks.append(_shore(rink))
+
+
+## A smooth outline through a few points.
+func _shore(marks: Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for k in marks.size():
+		for t in 4:
+			out.append(centre + (marks[k] as Vector2).cubic_interpolate(marks[(k + 1) % marks.size()], marks[k - 1], marks[(k + 2) % marks.size()], t / 4.0))
+	return out
 
 
 func part(kind: String) -> Array:
@@ -132,6 +140,11 @@ func wet(p: Vector2, more := 0.0) -> bool:
 	return Geometry2D.is_point_in_polygon(p, water) or (more > 0 and _by(p, water, more, true))
 
 
+## On ice, or closer to it than "more".
+func iced(p: Vector2, more := 0.0) -> bool:
+	return rinks.any(func(shore: PackedVector2Array) -> bool: return Geometry2D.is_point_in_polygon(p, shore) or (more > 0 and _by(p, shore, more, true)))
+
+
 func _by(p: Vector2, line: PackedVector2Array, gap: float, closed: bool) -> bool:
 	for k in line.size() if closed else line.size() - 1:
 		if p.distance_to(Geometry2D.get_closest_point_to_segment(p, line[k], line[(k + 1) % line.size()])) < gap:
@@ -184,7 +197,7 @@ func walkable(p: Vector2) -> bool:
 	for t: Dictionary in terraces:
 		if _by(p, t.edge, 0.45, true):
 			return false
-	for kind: Array in [["walls", 0.4], ["fences", 0.3], ["hedges", 0.45], ["pales", 0.35], ["cloisters", 0.45], ["rails", 0.35], ["ramparts", 0.5]]:
+	for kind: Array in [["walls", 0.4], ["fences", 0.3], ["hedges", 0.45], ["pales", 0.35], ["cloisters", 0.45], ["rails", 0.35], ["ramparts", 0.5], ["drifts", 0.55]]:
 		for line: Array in part(kind[0]):
 			for k in line.size() - 1:
 				if p.distance_to(centre + Geometry2D.get_closest_point_to_segment(p - centre, line[k], line[k + 1])) < kind[1]:
@@ -194,7 +207,7 @@ func walkable(p: Vector2) -> bool:
 
 ## Whether grass and flowers may grow here.
 func grows(p: Vector2) -> bool:
-	if _on_steps(p, -0.2) or wet(p, 0.12) or in_house(p) or in_nave(p, 0.1):
+	if _on_steps(p, -0.2) or wet(p, 0.12) or iced(p, 0.2) or in_house(p) or in_nave(p, 0.1):
 		return false
 	for t: Dictionary in terraces:
 		if _by(p, t.edge, 0.22, true):
@@ -240,9 +253,12 @@ func blocks() -> Array[Vector3]:
 			out.append(Vector3(centre.x + each.at.x, centre.y + each.at.y, kind[1]))
 	for s: Vector3 in part("solid"):
 		out.append(Vector3(centre.x + s.x, centre.y + s.y, s.z))
-	for kind: Array in [["tents", 0.15], ["scaffolds", 0.75], ["mounds", 0.1], ["turrets", 0.3]]:
+	for kind: Array in [["tents", 0.15], ["scaffolds", 0.75], ["mounds", 0.1], ["turrets", 0.3], ["igloos", 0.15]]:
 		for each: Dictionary in part(kind[0]):
 			out.append(Vector3(centre.x + each.at.x, centre.y + each.at.y, each.r + kind[1]))
+	for g: Dictionary in part("igloos"):
+		var door: Vector2 = centre + g.at + Vector2(0, g.r + 0.3).rotated(-g.turn)
+		out.append(Vector3(door.x, door.y, 0.75))
 	for g: Dictionary in part("arches"):
 		for side: int in [-1, 1]:
 			var foot: Vector2 = centre + g.at + Vector2(side * 2.1, 0).rotated(-g.turn)

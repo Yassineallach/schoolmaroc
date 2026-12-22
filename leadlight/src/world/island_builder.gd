@@ -65,7 +65,7 @@ func land(i: int) -> Node3D:
 	root.add_child(await _cliff(i))
 	await _breathe()
 	# Brick, dressed stone and slate are built here, the rest comes from the model kits.
-	var kits := {"brick": MeshKit.new(), "dressed": MeshKit.new(), "slate": MeshKit.new(), "plank": MeshKit.new(), "light": MeshKit.new(), "cloth": MeshKit.new()}
+	var kits := {"brick": MeshKit.new(), "dressed": MeshKit.new(), "slate": MeshKit.new(), "plank": MeshKit.new(), "light": MeshKit.new(), "cloth": MeshKit.new(), "steam": MeshKit.new()}
 	var places := {}  # model -> transforms
 	for id: String in Levels.by_island[i]:
 		_altar(kits, places, _on(atlas.altar(id)), rng)
@@ -598,6 +598,72 @@ func _prop(kits: Dictionary, places: Dictionary, p: Dictionary, i: int, rng: Ran
 				dressed.lathe(t * Vector3(x * 0.12, 0.44, 0.2), [Vector2(0.0, 0.0), Vector2(0.03, 0.03), Vector2(0.0, 0.06)].map(func(q: Vector2) -> Vector2: return q * s), Color("20262e"), 6)
 				kits.cloth.tube([t * Vector3(x * 0.16, 0.14, -0.16), t * Vector3(x * 0.32, 0.22, -0.02), t * Vector3(x * 0.28, 0.02, -0.16), t * Vector3(x * 0.36, 0.02, 0.08)], [0.07, 0.07, 0.04, 0.04].map(func(r: float) -> float: return r * s), green.darkened(0.12), 6)
 				kits.cloth.tube([t * Vector3(x * 0.14, 0.2, 0.14), t * Vector3(x * 0.2, 0.02, 0.24), t * Vector3(x * 0.22, 0.02, 0.34)], [0.05, 0.035, 0.03].map(func(r: float) -> float: return r * s), green.darkened(0.12), 6)
+		"snowman":
+			var t := Transform3D(Basis(Vector3.UP, p.turn).scaled(Vector3.ONE * s), at)
+			var snow := Color("f4f9ff")
+			_lump(kits.cloth, t * Vector3(0, 0.34, 0), 0.42 * s, snow)
+			_lump(kits.cloth, t * Vector3(0, 0.86, 0), 0.3 * s, snow)
+			_lump(kits.cloth, t * Vector3(0, 1.27, 0), 0.22 * s, snow)
+			var scarf := Color(p.get("scarf", ["d9483c", "3f7fb8", "e0a030", "4a9a6a"][rng.randi() % 4]))
+			kits.cloth.torus(t * Vector3(0, 1.08, 0), t.basis.x * 0.17, t.basis.z * 0.17, 0.07 * s, scarf, 10, 5)
+			kits.cloth.box(t * Vector3(0.12, 0.72, 0.27), Vector3(0.12, 0.36, 0.05) * s, scarf, -p.turn)
+			kits.cloth.tube([t * Vector3(0, 1.27, 0.2), t * Vector3(0, 1.25, 0.46)], [0.05 * s, 0.0], Color("f0862c"), 6)
+			for x: int in [-1, 1]:
+				_lump(dressed, t * Vector3(x * 0.08, 1.35, 0.18), 0.032 * s, Color("20262e"))
+				kits.plank.rod(t * Vector3(x * 0.26, 0.92, 0), t * Vector3(x * 0.66, 1.18, 0.12), 0.025 * s, WOOD.darkened(0.3), 5)
+			for y: float in [0.74, 0.9]:
+				_lump(dressed, t * Vector3(0, y, 0.29), 0.035 * s, Color("20262e"))
+			if rng.randf() < 0.6:
+				kits.cloth.lathe(t * Vector3(0, 1.42, 0), [Vector2(0.27, 0.0), Vector2(0.27, 0.04), Vector2(0.17, 0.05), Vector2(0.16, 0.3), Vector2(0.0, 0.3)].map(func(q: Vector2) -> Vector2: return q * s), Color("33404e"), 10)
+			else:
+				kits.cloth.lathe(t * Vector3(0, 1.4, 0), [Vector2(0.23, 0.0), Vector2(0.2, 0.12), Vector2(0.0, 0.32)].map(func(q: Vector2) -> Vector2: return q * s), scarf, 10)
+		"snowballs":
+			for row: Array in [[0.0, 0.32, 5], [0.24, 0.17, 3], [0.46, 0.0, 1]]:
+				for k: int in row[2]:
+					_lump(kits.cloth, at + Vector3(cos(TAU * k / row[2]) * row[1], 0.13 + row[0], sin(TAU * k / row[2]) * row[1]) * s, 0.17 * s, Color("f4f9ff").darkened(0.05 * (k % 2)), 8)
+		"crystal":
+			for k in 6:
+				var out := Vector3(cos(k * 1.257 + p.turn), 0, sin(k * 1.257 + p.turn)) * (0.0 if k == 0 else 1.0) * s
+				var tall := (1.9 if k == 0 else rng.randf_range(0.7, 1.35)) * s
+				var r := (0.24 if k == 0 else 0.16) * s
+				var tip := at + out * 0.62 + Vector3(0, tall, 0)
+				var foot := at + out * 0.22 - Vector3(0, 0.1, 0)
+				kits.cloth.tube([foot, foot.lerp(tip, 0.72), tip], [r, r * 1.15, 0.0], Color("a4dcf2").lightened([0.0, 0.3, 0.15][k % 3]), 5)
+		"iceheron":
+			dressed.lathe(at, [Vector2(0.5, -0.05), Vector2(0.44, 0.3), Vector2(0.0, 0.32)].map(func(q: Vector2) -> Vector2: return q * s), Color("f4f9ff"), 8)
+			heron(kits.cloth, kits.cloth, Transform3D(Basis(Vector3.UP, p.turn).scaled(Vector3.ONE * s * 1.35), at + Vector3(0, 0.28 * s, 0)), Color("b4e4f6"))
+		"kettle":
+			for k in 3:
+				var out := Vector3(cos(TAU * k / 3 + 0.5), 0, sin(TAU * k / 3 + 0.5)) * 0.42 * s
+				kits.plank.rod(at + out, at + out * 0.75 + Vector3(0, 0.42, 0) * s, 0.045 * s, Color("4a525c"), 5)
+			_flames(kits, at, 0.3 * s)
+			_kettle(kits, Transform3D(Basis(Vector3.UP, p.turn).scaled(Vector3.ONE * s * 0.3), at + Vector3(0, 0.4, 0) * s), Color(p.get("paint", "d69a68")))
+		"fire":
+			for k in 8:
+				_put(places, "Rock_Medium_2", at + Vector3(cos(TAU * k / 8), -0.06, sin(TAU * k / 8)) * 0.5 * s, 0.13 * s, k)
+			for k in 4:
+				var out := Vector3(cos(PI / 2 * k + 0.4), 0, sin(PI / 2 * k + 0.4)) * 0.36 * s
+				kits.plank.rod(at + out + Vector3(0, 0.05, 0), at + Vector3(0, 0.42, 0) * s - out * 0.2, 0.06 * s, WOOD.darkened(0.3))
+			_flames(kits, at + Vector3(0, 0.1, 0), 0.5 * s)
+		"sled":
+			var t := Transform3D(Basis(Vector3.UP, p.turn).scaled(Vector3.ONE * s), at)
+			for x: int in [-1, 1]:
+				kits.plank.tube([t * Vector3(x * 0.28, 0.04, -0.6), t * Vector3(x * 0.28, 0.04, 0.45), t * Vector3(x * 0.28, 0.14, 0.7), t * Vector3(x * 0.28, 0.36, 0.78)], [0.04, 0.04, 0.04, 0.03].map(func(r: float) -> float: return r * s), Color("c8463c"), 6)
+				for z: float in [-0.4, 0.3]:
+					kits.plank.rod(t * Vector3(x * 0.28, 0.04, z), t * Vector3(x * 0.26, 0.3, z), 0.03 * s, WOOD.darkened(0.2), 5)
+			for k in 4:
+				kits.plank.box(t * Vector3((k - 1.5) * 0.16, 0.28, -0.05), Vector3(0.14, 0.05, 1.15) * s, WOOD.lightened(0.1 * (k % 2)), -p.turn)
+		"seal":
+			var t := Transform3D(Basis(Vector3.UP, p.turn).scaled(Vector3.ONE * s), at)
+			var grey := Color("93a4b4")
+			var fat := func(path: Array, radii: Array, c: Color) -> void:
+				kits.cloth.tube(path.map(func(q: Vector3) -> Vector3: return t * q), radii.map(func(r: float) -> float: return r * s), c, 9)
+			fat.call([Vector3(0, 0.1, -0.85), Vector3(0, 0.16, -0.5), Vector3(0, 0.26, 0.0), Vector3(0, 0.34, 0.35), Vector3(0, 0.55, 0.5), Vector3(0, 0.66, 0.62), Vector3(0, 0.64, 0.82)], [0.04, 0.16, 0.28, 0.25, 0.18, 0.17, 0.05], grey)
+			for x: int in [-1, 1]:
+				fat.call([Vector3(x * 0.2, 0.18, 0.25), Vector3(x * 0.42, 0.06, 0.2), Vector3(x * 0.56, 0.04, 0.05)], [0.08, 0.06, 0.02], grey.darkened(0.15))
+				fat.call([Vector3(x * 0.04, 0.12, -0.8), Vector3(x * 0.24, 0.08, -1.05)], [0.06, 0.02], grey.darkened(0.15))
+				_lump(dressed, t * Vector3(x * 0.09, 0.74, 0.74), 0.03 * s, Color("20262e"))
+			_lump(dressed, t * Vector3(0, 0.67, 0.85), 0.035 * s, Color("20262e"))
 		"bell":
 			var t := Transform3D(Basis(Vector3.UP, p.turn), at)
 			for x: int in [-1, 1]:
@@ -637,6 +703,65 @@ func _tower(kits: Dictionary, at: Vector3, r: float, tall: float) -> void:
 		var out := lerpf(r, r * 0.86, y / tall) - 0.02
 		kits.dressed.box(at + Vector3(0, y - 0.1, out), Vector3(0.44, 0.98, 0.1), STONE)
 		kits.dressed.box(at + Vector3(0, y, out + 0.035), Vector3(0.24, 0.72, 0.08), Color("20262e"))
+
+
+func _lump(kit: MeshKit, at: Vector3, r: float, c: Color, sides := 10) -> void:
+	var rows := sides / 2
+	kit.lathe(at, range(rows + 1).map(func(k: int) -> Vector2: return Vector2(sin(PI * k / rows), -cos(PI * k / rows)) * r), c, sides)
+
+
+## Puffs that rise and grow.
+func steam(kit: MeshKit, at: Vector3, r: float) -> void:
+	for k in 4:
+		_lump(kit, at + Vector3(sin(k * 1.9 + at.x) * r * 0.5, r * (0.3 + k * 1.05), cos(k * 1.4 + at.z) * r * 0.3), r * [0.34, 0.5, 0.66, 0.42][k], Color("ffffff"), 14)
+
+
+func _flames(kits: Dictionary, at: Vector3, s: float) -> void:
+	for k in 5:
+		var foot := at + Vector3(cos(k * 1.257), 0, sin(k * 1.257)) * 0.45 * s * mini(k, 1)
+		var tall := (1.7 if k == 0 else 1.05) * s
+		kits.light.lathe(foot, [Vector2(0.0, 0.0), Vector2(0.34 * s, tall * 0.25), Vector2(0.2 * s, tall * 0.6), Vector2(0.0, tall)], Color.WHITE if k % 2 else Color("ffb070"), 7)
+
+
+## A round kettle with a spout, about two metres wide at size 1.
+func _kettle(kits: Dictionary, t: Transform3D, paint: Color) -> void:
+	var kit: MeshKit = kits.cloth
+	var s := t.basis.y.length()
+	var scaled := func(outline: Array) -> Array: return outline.map(func(q: Vector2) -> Vector2: return q * s)
+	kit.lathe(t.origin, scaled.call([Vector2(0.0, -0.02), Vector2(0.7, 0.0), Vector2(1.02, 0.35), Vector2(1.05, 0.7), Vector2(0.8, 1.15), Vector2(0.52, 1.3)]), paint, 18)
+	kit.lathe(t.origin, scaled.call([Vector2(1.06, 0.62), Vector2(1.09, 0.7), Vector2(1.03, 0.8)]), paint.darkened(0.25), 18)
+	kit.lathe(t.origin, scaled.call([Vector2(0.6, 1.26), Vector2(0.58, 1.34), Vector2(0.3, 1.48), Vector2(0.0, 1.52)]), paint.lightened(0.2), 16)
+	_lump(kits.dressed, t * Vector3(0, 1.62, 0), 0.13 * s, Color("33404e"))
+	kit.tube([t * Vector3(0.85, 0.5, 0), t * Vector3(1.3, 0.75, 0), t * Vector3(1.5, 1.15, 0), t * Vector3(1.75, 1.35, 0)], [0.24 * s, 0.18 * s, 0.13 * s, 0.14 * s], paint.darkened(0.08), 9)
+	kits.dressed.torus(t * Vector3(0, 1.15, 0), t.basis.x * 0.72, t.basis.y * 1.0, 0.07 * s, Color("33404e"), 14, 6, 0.5)
+	steam(kits.steam, t * Vector3(1.85, 1.5, 0), 0.5 * s)
+
+
+## A great fir in tiers, with snow on every one.
+func _fir(kits: Dictionary, at: Vector3, tall: float, r: float) -> void:
+	kits.plank.lathe(at, [Vector2(r * 0.3, -0.05), Vector2(r * 0.2, tall * 0.2)], WOOD.darkened(0.3), 9)
+	for k in 5:
+		var wide := r * (1.0 - k * 0.185)
+		var foot := at + Vector3(0, tall * (0.12 + k * 0.165), 0)
+		var up := tall * 0.27
+		var green := Color("5aa58a").lightened(0.05 * k)
+		var n := 13
+		for j in n:
+			var a := TAU * j / n + k * 0.4
+			var b := TAU * (j + 1) / n + k * 0.4
+			var mid := (a + b) / 2
+			var low := foot + Vector3(cos(mid) * wide * 1.1, -tall * 0.03, sin(mid) * wide * 1.1)
+			var from := foot + Vector3(cos(b), 0, sin(b)) * wide * 0.9
+			var to := foot + Vector3(cos(a), 0, sin(a)) * wide * 0.9
+			var top := foot + Vector3(0, up, 0)
+			kits.cloth.tri(from, top, low, green)
+			kits.cloth.tri(low, top, to, green.darkened(0.12))
+			kits.cloth.tri(low, foot, from, green.darkened(0.5))
+			kits.cloth.tri(to, foot, low, green.darkened(0.5))
+			var out := Vector3(cos(mid), 1.0, sin(mid)) * 0.035
+			var drip := 0.62 if j % 2 else 0.45
+			kits.cloth.tri(top.lerp(from, 0.42) + out, top + out, top.lerp(low, drip) + out, Color("f4f9ff"))
+			kits.cloth.tri(top.lerp(low, drip) + out, top + out, top.lerp(to, 0.42) + out, Color("e4eef8"))
 
 
 ## A tower with teeth in place of a roof.
@@ -846,6 +971,67 @@ func _mark(kits: Dictionary, places: Dictionary, at: Vector3, kind: String, rng:
 			# A lit hollow at its foot.
 			stone.box(at + Vector3(0, -0.05, 1.02), Vector3(0.95, 1.6, 0.5), Color("2a2420"), 0.0, 0.5)
 			kits.light.box(at + Vector3(0, 0.1, 1.16), Vector3(0.6, 1.15, 0.28), Color.WHITE, 0.0, 0.45)
+		"scowler":
+			var facing := 1.0 if at.x < Atlas.SPOTS[atlas.island_at(Vector2(at.x, at.z))].at.x else -1.0
+			var t := Transform3D(Basis(Vector3.UP, facing * 0.75), at)
+			_fir(kits, at, 6.4, 1.7)
+			for x: int in [-1, 1]:
+				var eye := t * Vector3(x * 0.42, 2.72, 1.02)
+				_lump(kits.cloth, eye, 0.3, Color("fff8ea"))
+				_lump(stone, eye + t * Vector3(-x * 0.06, -0.03, 0.24) - at, 0.12, Color("20262e"))
+				stone.rod(t * Vector3(x * 0.82, 3.16, 1.05), t * Vector3(x * 0.1, 2.86, 1.34), 0.11, Color("2c2420"), 6)
+				kits.plank.tube([t * Vector3(x * 0.9, 1.75, 0.5), t * Vector3(x * 1.75, 2.0, 0.85), t * Vector3(x * 2.1, 2.7, 0.8)], [0.15, 0.12, 0.05], WOOD.darkened(0.3), 6)
+				for k: int in [-1, 1]:
+					kits.plank.rod(t * Vector3(x * 1.98, 2.4, 0.82), t * Vector3(x * (2.1 + k * 0.25), 2.75, 1.0), 0.045, WOOD.darkened(0.3), 5)
+			stone.tube([t * Vector3(-0.5, 1.72, 1.42), t * Vector3(-0.2, 1.94, 1.5), t * Vector3(0.2, 1.94, 1.5), t * Vector3(0.5, 1.72, 1.42)], [0.05, 0.1, 0.1, 0.05], Color("2c2420"), 6)
+			kits.cloth.tube([t * Vector3(0, 2.42, 1.15), t * Vector3(0, 2.3, 1.7)], [0.17, 0.05], Color("b9784a"), 7)
+		"fir":
+			_fir(kits, at, 7.2, 1.9)
+			for k in 34:
+				var f := k / 34.0
+				var a := k * 2.4
+				var r := lerpf(1.85, 0.3, f)
+				var on := at + Vector3(cos(a) * r, lerpf(1.15, 6.4, f), sin(a) * r)
+				if k % 2:
+					_lump(kits.light, on, 0.13, Color.WHITE, 7)
+				else:
+					_lump(kits.cloth, on, 0.17, [Color("e0483c"), Color("4a86d8"), Color("f0b93a"), Color("b05ac0")][(k / 2) % 4], 8)
+			var star := at + Vector3(0, 7.45, 0)
+			for k in 5:
+				var a := TAU * k / 5 + PI / 2
+				var tip := star + Vector3(cos(a), sin(a), 0) * 0.62
+				for side: int in [-1, 1]:
+					var dent := star + Vector3(cos(a + side * PI / 5), sin(a + side * PI / 5), 0) * 0.26
+					for z: int in [-1, 1]:
+						var mid := star + Vector3(0, 0, z * 0.2)
+						if side * z > 0:
+							kits.light.tri(mid, dent, tip, Color("fff0b0"))
+						else:
+							kits.light.tri(mid, tip, dent, Color("fff0b0"))
+		"kettle":
+			for k in 11:
+				_put(places, "Rock_Medium_1", at + Vector3(cos(TAU * k / 11) * 1.45, -0.1, sin(TAU * k / 11) * 1.45), 0.42, k * 1.7)
+			_flames(kits, at + Vector3(0, 0.1, 0), 1.1)
+			for k in 3:
+				var out := Vector3(cos(TAU * k / 3 + 0.5), 0, sin(TAU * k / 3 + 0.5))
+				kits.plank.rod(at + out * 1.35, at + out * 0.95 + Vector3(0, 1.4, 0), 0.13, Color("4a525c"), 7)
+			_kettle(kits, Transform3D(Basis(Vector3.UP, 0.35).scaled(Vector3.ONE * 1.3), at + Vector3(0, 1.3, 0)), Color("d69a68"))
+		"moon":
+			stone.lathe(at, [Vector2(1.1, -0.05), Vector2(1.1, 0.25), Vector2(0.9, 0.32), Vector2(0.5, 0.9), Vector2(0.42, 1.5), Vector2(0.7, 1.75), Vector2(0.0, 1.8)], STONE.darkened(0.05), 8, false, PI / 8)
+			var t := Transform3D(Basis(Vector3.UP, 0.2) * Basis(Vector3.BACK, 0.35), at + Vector3(0, 3.5, 0))
+			var spots: Array = []
+			for k in 19:
+				var a := lerpf(deg_to_rad(50), deg_to_rad(310), k / 18.0)
+				var b := lerpf(deg_to_rad(89), deg_to_rad(271), k / 18.0)
+				spots.append([Vector3(cos(a), sin(a), 0) * 1.7, Vector3(1.08 + cos(b) * 1.3, sin(b) * 1.3, 0)])
+			var thick := Vector3(0, 0, 0.22)
+			for k in 18:
+				var a: Vector3 = spots[k][0]
+				var b: Vector3 = spots[k + 1][0]
+				var c: Vector3 = spots[k + 1][1]
+				var d: Vector3 = spots[k][1]
+				for q: Array in [[a + thick, b + thick, c + thick, d + thick], [d - thick, c - thick, b - thick, a - thick], [a - thick, b - thick, b + thick, a + thick], [d + thick, c + thick, c - thick, d - thick]]:
+					kits.steam.quad(t * q[3], t * q[2], t * q[1], t * q[0], Color("ffe9a0"))
 		"tun":
 			var t := Transform3D(Basis(Vector3.UP, 0.35) * Basis(Vector3.RIGHT, PI / 2), at + Vector3(-0.42, 1.6, -1.15))
 			cask(kits, t, 1.3, 2.6)

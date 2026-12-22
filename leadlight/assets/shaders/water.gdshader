@@ -1,6 +1,6 @@
 shader_type spatial;
 // A stream seen from above, and the falls at both of its ends.
-// UV is (across from 0 to 1, metres downstream), UV2.x the width, and COLOR (falling, gone, still).
+// UV is (across from 0 to 1, metres downstream), UV2.x the width, and COLOR (falling, gone, still, not frozen).
 render_mode specular_disabled, cull_disabled;
 #include "cel.gdshaderinc"
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
@@ -30,6 +30,14 @@ void fragment() {
 		float glint = texture(noise, spot * vec2(0.07, 0.42) + vec2(-slow, slow * 1.5)).b;
 		c = mix(deep, shallow, smoothstep(0.5, 0.52, patches) * 0.7);
 		c = mix(c, foam, smoothstep(0.0, 0.02, glint - 0.86));
+	}
+	if (COLOR.a < 0.5) {
+		float cloudy = texture(noise, spot * 0.06).r;
+		float crack = min(abs(texture(noise, spot * 0.045 + 0.3).r - 0.5), abs(texture(noise, spot.yx * 0.07).b - 0.47));
+		float shine = texture(noise, vec2(spot.x + spot.y, (spot.x - spot.y) * 0.12) * 0.16).g;
+		c = mix(vec3(0.42, 0.72, 0.86), vec3(0.6, 0.85, 0.94), smoothstep(0.48, 0.5, cloudy));
+		c = mix(c, vec3(0.8, 0.94, 0.98), smoothstep(0.66, 0.68, shine));
+		c = mix(c, vec3(0.94, 0.98, 1.0), 1.0 - smoothstep(0.006, 0.01, crack));
 	}
 	if (COLOR.g > 0.01 && streak + ripple * 0.5 < COLOR.g * 1.3) {
 		discard;
