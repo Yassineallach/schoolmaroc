@@ -44,7 +44,7 @@ SEGS = [
     ('G347', 'tous ensemble', t(263, 'Malgré'), 150, 0, 1.03),
     ('G348', 'la passion de Nobounaga', t(264, 'Oda'), 150, 0, 1.03),
     ('G349', 'Nagachino', t(264, 'Il'), 150, 0, 1.03),
-    ('G350', 'Takéda Katsouyori', t(264, 'où'), 150, 0, 1.03),
+    ('G350', 'Takéda Katsouyori', t(264, 'où') + 0.5, 150, 0, 1.03),
     ('G351', 'la cavalerie des Takéda', t(265, 'La'), 150, 0, 1.03),
     ('G352', 'les tireurs de Nobounaga', t(265, 'Pourtant,'), 150, 0, 1.03),
     ('G353', 'la défaite', t(266, 'Cette'), 0, 0, 1.05),
@@ -66,8 +66,8 @@ KEYS = fit(KEYS, scales=SCALE)
 BOARD = BD.Board(ENTRIES, before=act1.ENTRIES + act2.ENTRIES + act3.ENTRIES + act4.ENTRIES + act5.ENTRIES + act6.ENTRIES + act7.ENTRIES + act8.ENTRIES + act9.ENTRIES + act10.ENTRIES + act11.ENTRIES + act12.ENTRIES + act13.ENTRIES + act14.ENTRIES + act15.ENTRIES + act16.ENTRIES + act17.ENTRIES + act18.ENTRIES + act19.ENTRIES + act20.ENTRIES + act21.ENTRIES + act22.ENTRIES + act23.ENTRIES + act24.ENTRIES, end=END, cam=BD.Camera(KEYS))
 G, chain = chainer(ENTRIES)
 
-chain('G349', [(lambda at: write('Nagachino', 92, 0.2, 0.13, at, frac='box'), t(264, 'Nagachino,') - 0.6),
-               (lambda at: write('1575', 84, 0.2, 0.25, at, frac='box'), t(264, 'mille') + 0.6)])
+chain('G349', [(lambda at: write('Nagachino', 92, 0.2, 0.13, at, frac='box'), t(264, 'Nagachino,') - 1.0),
+               (lambda at: write('1575', 84, 0.2, 0.25, at, frac='box'), t(264, 'mille') - 0.5)])
 chain('G350', [(lambda at: write('Takéda Katsouyori', 76, 0.26, 0.15, at, frac='box'), t(264, 'Takéda', 2) - 0.4)])
 
 SHOTS = [(0.0, BOARD.scene)]

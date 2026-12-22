@@ -532,7 +532,7 @@ Built in December 2026 (act24.py). Repaired in the paintings: G322 a rider's sec
 | G352 | 265 (2nd, « Pourtant ») | Three thousand guns | — |
 | G353 | 266 | The defeat of the Takeda | — |
 
-December 2026: act25.py and its plan are written; G349 not received yet, G339 to be redrawn (the guns must point up). G352: the Takeda diamonds on a banner of Nobunaga's side removed.
+Built in December 2026 (act25.py); G339 was redrawn so that the guns point up. G352: the Takeda diamonds on a banner of Nobunaga's side removed.
 
 ## Act 26 — Le retour au monde (clips 267–274): 13 paintings, ending on chapter card VII
 | Code | Clip | Painting | Words |
