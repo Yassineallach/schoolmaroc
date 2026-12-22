@@ -185,7 +185,18 @@ func spawns(n: int) -> Array:
 	out.shuffle()
 	return out
 
+## The claws move fast, and the physics would pass all of that on to whoever touches them. The knock is enough.
+func _soften(rnd) -> void:
+	for c in rnd.contestants:
+		if c.hidden_out or c.global_position.y < 0.2:
+			continue
+		var v: Vector3 = c.linear_velocity
+		var flat := Vector2(v.x, v.z).limit_length(15.0)
+		if v.y > 11.5 or flat.length() > 14.9:
+			c.linear_velocity = Vector3(flat.x, minf(v.y, 11.5), flat.y)
+
 func update(t: float, dt: float, rnd) -> void:
+	_soften(rnd)
 	now = t
 	var racers: Array = rnd.contestants.filter(func(c): return not c.hidden_out and c.status == "active")
 	var live: bool = rnd.phase == "play"
