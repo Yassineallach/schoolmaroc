@@ -311,7 +311,7 @@ func bounce_pad(p: Vector3, s := Vector2(4, 4), power := 17.0, push := Vector2.Z
 
 func conveyor(p: Vector3, s: Vector3, dir := Vector2(0, 1), speed := 4.0, color := Mats.BLUE) -> void:
 	var tex := Mats.arrow_tex(color, color.lightened(0.25))
-	var m := StandardMaterial3D.new()
+	var m := Mats.toy()
 	m.albedo_texture = tex
 	m.roughness = 0.6
 	m.uv1_scale = Vector3(1, 1, 1)
@@ -616,7 +616,7 @@ func bleachers(p: Vector3, rot_y := 0.0, width := 16.0) -> void:
 			k += 1
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
-	var cm := StandardMaterial3D.new()
+	var cm := Mats.toy()
 	cm.vertex_color_use_as_albedo = true
 	cm.vertex_color_is_srgb = true
 	cm.roughness = 0.35

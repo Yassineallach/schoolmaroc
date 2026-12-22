@@ -118,13 +118,13 @@ func setup(id: int, nm: String, lk: Dictionary, player := false) -> void:
 			model.add_marker()
 		blob = MeshInstance3D.new()
 		var q := QuadMesh.new()
-		q.size = Vector2(1.1, 1.1)
+		q.size = Vector2(1.5, 1.5)
 		q.orientation = PlaneMesh.FACE_Y
 		blob.mesh = q
-		var m := StandardMaterial3D.new()
+		var m := Mats.toy()
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.albedo_texture = Mats.radial_tex(Color(0.16, 0.08, 0.24, 0.55), Color(0.16, 0.08, 0.24, 0.0))
+		m.albedo_texture = Mats.radial_tex(Color(0.24, 0.13, 0.42, 0.72), Color(0.24, 0.13, 0.42, 0.0))
 		m.no_depth_test = false
 		m.render_priority = 1
 		blob.material_override = m

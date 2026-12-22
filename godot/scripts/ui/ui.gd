@@ -461,6 +461,7 @@ func _skin_picture(owner_node: Control, id: String) -> Texture2D:
 	vp.add_child(m)
 	var light := DirectionalLight3D.new()
 	light.rotation = Vector3(-0.8, -0.4, 0)
+	light.light_energy = 0.65
 	vp.add_child(light)
 	var we := WorldEnvironment.new()
 	we.environment = Environment.new()
@@ -468,7 +469,7 @@ func _skin_picture(owner_node: Control, id: String) -> Texture2D:
 	we.environment.background_color = Color(0, 0, 0, 0)
 	we.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	we.environment.ambient_light_color = Color.WHITE
-	we.environment.ambient_light_energy = 0.5
+	we.environment.ambient_light_energy = 0.68
 	vp.add_child(we)
 	var cam := Camera3D.new()
 	cam.fov = 30

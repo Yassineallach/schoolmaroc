@@ -18,11 +18,18 @@ static var _mats := {}
 static var _texs := {}
 static var _meshes := {}
 
+## Every material starts here. Godot's default diffuse shading (Burley) goes dark on the phone renderer
+## as soon as the sun casts shadows; Lambert stays bright and is cheaper.
+static func toy() -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT
+	return m
+
 static func mat(c: Color, rough := 0.42, metal := 0.0, emission := Color.BLACK, emission_e := 0.0) -> StandardMaterial3D:
 	var key := "%s|%s|%s|%s|%s" % [c.to_html(), rough, metal, emission.to_html(), emission_e]
 	if _mats.has(key):
 		return _mats[key]
-	var m := StandardMaterial3D.new()
+	var m := toy()
 	m.albedo_color = c
 	m.roughness = rough
 	m.metallic = metal
@@ -40,7 +47,7 @@ static func tex_mat(t: Texture2D, rough := 0.5, tint := Color.WHITE, soft := fal
 	var key := "t%d|%s|%s|%s" % [t.get_instance_id(), rough, tint.to_html(), soft]
 	if _mats.has(key):
 		return _mats[key]
-	var m := StandardMaterial3D.new()
+	var m := toy()
 	m.albedo_texture = t
 	m.albedo_color = tint
 	m.roughness = rough
@@ -152,9 +159,9 @@ static func rbox(size: Vector3, radius := 0.3, uv_scale := 4.0) -> ArrayMesh:
 	var coords := func(half: float) -> PackedFloat32Array:
 		var out := PackedFloat32Array()
 		for i in seg + 1:
-			out.append(-half + r - r * cos(PI * 0.5 * (1.0 - float(i) / seg)))
-		for i in range(1, seg + 1):
-			out.append(half - r + r * sin(PI * 0.5 * float(i) / seg))
+			out.append(-half + r - r * tan(PI * 0.25 * (1.0 - float(i) / seg)))
+		for i in seg + 1:
+			out.append(half - r + r * tan(PI * 0.25 * float(i) / seg))
 		return out
 	var cx: PackedFloat32Array = coords.call(h.x)
 	var cy: PackedFloat32Array = coords.call(h.y)

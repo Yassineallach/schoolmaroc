@@ -33,7 +33,7 @@ func _batch(kind: String, mesh: Mesh, glow: float) -> void:
 	mm.mesh = mesh
 	mm.instance_count = MAX[kind]
 	mm.visible_instance_count = 0
-	var mat := StandardMaterial3D.new()
+	var mat := Mats.toy()
 	mat.vertex_color_use_as_albedo = true
 	mat.vertex_color_is_srgb = true
 	mat.roughness = 0.6

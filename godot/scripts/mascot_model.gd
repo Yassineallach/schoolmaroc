@@ -31,7 +31,9 @@ void fragment() {
 	vec2 uv = vec2(atan(rest.x, rest.z) / TAU, 1.0 - clamp(rest.y, 0.0, 1.0));
 	ALBEDO = mix(textureLod(paint, uv, 0.0).rgb, arm_color, smoothstep(0.4, 0.6, arm));
 	ROUGHNESS = 0.6;
-	SPECULAR = 0.2;
+	SPECULAR = 0.25;
+	float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.6);
+	EMISSION = (ALBEDO * 0.7 + 0.12) * edge * 0.34;
 }
 """
 ## Repaints the green parts of a costume and leaves cream, orange, white and black alone.
@@ -45,7 +47,9 @@ void fragment() {
 	float shade = c.g / 0.46;
 	ALBEDO = mix(c, suit * shade, green);
 	ROUGHNESS = 0.6;
-	SPECULAR = 0.5;
+	SPECULAR = 0.4;
+	float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.6);
+	EMISSION = (ALBEDO * 0.7 + 0.12) * edge * 0.34;
 }
 """
 
@@ -333,6 +337,7 @@ func _paint_material() -> ShaderMaterial:
 	return _mats[key]
 
 func _suit_material(original: BaseMaterial3D) -> Material:
+	original.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT
 	var suit: String = team if team != null else look.get("suit", "suit_green")
 	if suit == "suit_green":
 		return original                    # exactly the colours of the artwork

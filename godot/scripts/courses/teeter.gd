@@ -113,7 +113,7 @@ func build(k: Kit, _round) -> void:
 		for ci in 5:
 			var x := -8.0 + ci * 4
 			var z := -142.0 - r * 4
-			var m := StandardMaterial3D.new()
+			var m := Mats.toy()
 			m.albedo_color = Color("ffd23f") if (r + ci) % 2 else Color("ffb347")
 			m.roughness = 0.45
 			var tile := {"x": x, "z": z, "y": -0.5, "state": "idle", "t": 0.0, "base": m.albedo_color, "mat": m}

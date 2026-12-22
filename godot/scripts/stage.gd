@@ -3,17 +3,19 @@ extends Node3D
 ## Persistent environment: sky, sun, lagoon, clouds and a floating fairground of giant inflatables.
 ## Every round picks a mood (time of day); set_mood() recolours sky, light, fog and water.
 
+## amb = light in the shade, bounce = light thrown up by the water, shade = how dark the sun's shadows get.
 const MOODS := {
-	"day": {"top": "4d8fe8", "horizon": "ffe2bd", "fog": "ffe6cb", "sun": "fff3e3", "sun_e": 0.95, "angle": -52.0, "ambient": "e6ecff", "amb_e": 0.5, "deep": "085c8f", "shallow": "1ab8bd", "foam": "ccfaf0", "cloud": "ffffff"},
-	"candy": {"top": "7f8df5", "horizon": "ffc9dd", "fog": "ffd6e4", "sun": "fff0ee", "sun_e": 0.95, "angle": -58.0, "ambient": "f3e8ff", "amb_e": 0.52, "deep": "4a57c4", "shallow": "4fb4e6", "foam": "ffe6f4", "cloud": "fff0f8"},
-	"sunset": {"top": "6a55c9", "horizon": "ffb173", "fog": "ffbe8e", "sun": "ffdfb4", "sun_e": 1.0, "angle": -34.0, "ambient": "efe0ff", "amb_e": 0.5, "deep": "33479e", "shallow": "3f8fc0", "foam": "ffd7a6", "cloud": "ffd9c9"},
-	"night": {"top": "231c63", "horizon": "8a5fd0", "fog": "7a5cc4", "sun": "f3ecff", "sun_e": 0.86, "angle": -60.0, "ambient": "d6cfff", "amb_e": 0.6, "deep": "1c1f66", "shallow": "2f74c9", "foam": "a9f0ff", "cloud": "a99be8"},
+	"day": {"top": "3f97f5", "horizon": "d3f3ff", "fog": "d9f4ff", "sun": "fff1d6", "sun_e": 0.78, "angle": -54.0, "ambient": "e4e4ff", "amb_e": 0.56, "bounce": "a5f0ee", "bounce_e": 0.24, "shade": 0.95, "deep": "0a78b4", "shallow": "20cdd0", "foam": "e2fff8", "cloud": "ffffff"},
+	"candy": {"top": "8a8cff", "horizon": "ffd3e8", "fog": "ffdcec", "sun": "fff0e4", "sun_e": 0.74, "angle": -58.0, "ambient": "f1e2ff", "amb_e": 0.58, "bounce": "ffc4e6", "bounce_e": 0.24, "shade": 0.92, "deep": "5566dc", "shallow": "5cc4f5", "foam": "ffeef8", "cloud": "fff4fa"},
+	"sunset": {"top": "7a5fe0", "horizon": "ffc08a", "fog": "ffc9a0", "sun": "ffdca8", "sun_e": 0.92, "angle": -38.0, "ambient": "ecdcff", "amb_e": 0.56, "bounce": "ffb79a", "bounce_e": 0.28, "shade": 0.92, "deep": "3f56b8", "shallow": "4aa3d6", "foam": "ffe2b8", "cloud": "ffe2d4"},
+	"night": {"top": "2b2278", "horizon": "9a6ce6", "fog": "8668d6", "sun": "efeaff", "sun_e": 0.66, "angle": -60.0, "ambient": "d2caff", "amb_e": 0.58, "bounce": "8fb4ff", "bounce_e": 0.3, "shade": 0.92, "deep": "242a80", "shallow": "3585e0", "foam": "b8f4ff", "cloud": "b8a8f5"},
 }
 const TOY := [Color("ffd23f"), Color("4cc9f0"), Color("3ccf7a"), Color("ff8c42"), Color("8b5cf6"), Color("ff6fae")]
 
 var env: Environment
 var sky_mat: ProceduralSkyMaterial
 var sun: DirectionalLight3D
+var bounce: DirectionalLight3D
 var sea: MeshInstance3D
 var sea_mat: ShaderMaterial
 var cloud_mat: StandardMaterial3D
@@ -77,7 +79,13 @@ func _ready() -> void:
 	env.fog_depth_end = 330.0
 	env.fog_sky_affect = 0.0
 	env.adjustment_enabled = true
-	env.adjustment_saturation = 1.1
+	env.adjustment_saturation = 1.08
+	# only the brightest spots bloom: shiny vinyl, stars, foam in the sun
+	env.glow_intensity = 0.35
+	env.glow_strength = 1.0
+	env.glow_bloom = 0.0
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
+	env.glow_hdr_threshold = 1.05
 	we.environment = env
 	add_child(we)
 
@@ -85,8 +93,15 @@ func _ready() -> void:
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance = 60.0
-	sun.shadow_blur = 1.5
+	sun.shadow_blur = 1.6
 	add_child(sun)
+	# the lagoon throws light back up: undersides and shaded sides stay colourful instead of grey
+	bounce = DirectionalLight3D.new()
+	bounce.shadow_enabled = false
+	bounce.light_specular = 0.0
+	bounce.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
+	bounce.rotation = Vector3(deg_to_rad(28), deg_to_rad(25), 0)
+	add_child(bounce)
 
 	sea = MeshInstance3D.new()
 	var pm := PlaneMesh.new()
@@ -124,6 +139,9 @@ func set_mood(m: String) -> void:
 	env.ambient_light_energy = d.amb_e
 	sun.light_color = Color(d.sun)
 	sun.light_energy = d.sun_e
+	sun.shadow_opacity = d.shade
+	bounce.light_color = Color(d.bounce)
+	bounce.light_energy = d.bounce_e
 	sun.rotation = Vector3(deg_to_rad(d.angle), deg_to_rad(-35), 0)
 	for k in ["deep", "shallow", "foam"]:
 		sea_mat.set_shader_parameter(k, Color(d[k]))
@@ -145,7 +163,10 @@ func apply_quality(q: String) -> void:
 	# The OpenGL fallback blends shadowed light in a separate pass that washes every colour out.
 	var compat := RenderingServer.get_current_rendering_method() == "gl_compatibility"
 	sun.shadow_enabled = q != "low" and not compat
-	sun.directional_shadow_max_distance = 45.0 if q == "medium" else 70.0
+	sun.directional_shadow_max_distance = 45.0 if q == "medium" else 62.0
+	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM if q == "high" else RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW)
+	RenderingServer.directional_shadow_atlas_set_size(2048 if q == "high" else 1024, true)
+	env.glow_enabled = q == "high" and not compat
 	env.fog_enabled = q != "low"
 	env.adjustment_enabled = q == "high"
 	beams.visible = mood == "night" and q != "low"
@@ -361,7 +382,7 @@ func _build_fair() -> void:
 	# searchlights, only at night
 	beams = Node3D.new()
 	decor.add_child(beams)
-	beam_mat = StandardMaterial3D.new()
+	beam_mat = Mats.toy()
 	beam_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	beam_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	beam_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD

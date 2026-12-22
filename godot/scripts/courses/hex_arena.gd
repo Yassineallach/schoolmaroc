@@ -70,7 +70,7 @@ func _init(k: Kit, layer_ys: Array, rings := 6, colors: Array = [], shake_time :
 					tile.neighbors.append(map[key])
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
-		var mat := StandardMaterial3D.new()
+		var mat := Mats.toy()
 		mat.vertex_color_use_as_albedo = true
 		mat.roughness = 0.35
 		mmi.material_override = mat

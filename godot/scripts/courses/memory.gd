@@ -53,7 +53,7 @@ func build(k: Kit, _round) -> void:
 		k._mesh(Mats.rbox(Vector3(6.8, 4.8, 0.3), 0.2), Mats.mat(Color("2a1f4d")), Transform3D(Basis(), Vector3(0, 0, 0.25)), g)
 		var pic_mesh := QuadMesh.new()
 		pic_mesh.size = Vector2(4.2, 4.2)
-		var pic_mat := StandardMaterial3D.new()
+		var pic_mat := Mats.toy()
 		pic_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		var pic := k._mesh(pic_mesh, pic_mat, Transform3D(Basis(), Vector3(0, 0, 0.52)), g)
 		pic.visible = false

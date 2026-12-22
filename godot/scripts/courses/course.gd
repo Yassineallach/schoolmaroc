@@ -79,8 +79,8 @@ func start_area(k: Kit, w := 24.0, d := 18.0, z := 0.0, y := 0.0) -> void:
 	k.arch(Vector3(0, y, z - d / 2 + 0.6), w - 3, Mats.BLUE, "GO!")
 	k.bleachers(Vector3(-w / 2 - 3, y - 1, z), PI / 2, d - 2)
 	k.bleachers(Vector3(w / 2 + 3, y - 1, z), -PI / 2, d - 2)
-	k.balloon(Vector3(-w / 2 + 1, y + 6, z + d / 2 - 1), Color("ffd23f"))
-	k.balloon(Vector3(w / 2 - 1, y + 6.5, z + d / 2 - 1), Color("4cc9f0"))
+	k.balloon(Vector3(-w / 2 - 2, y + 8, z - d / 2 - 2), Color("ffd23f"))      # ahead of the camera, never in front of it
+	k.balloon(Vector3(w / 2 + 2, y + 8.5, z - d / 2 - 2), Color("4cc9f0"))
 	k.pillar(Vector3(-w / 2 + 3, 0, z), 1.2, y - 1, -22, Mats.EDGE)
 	k.pillar(Vector3(w / 2 - 3, 0, z), 1.2, y - 1, -22, Mats.EDGE)
 
