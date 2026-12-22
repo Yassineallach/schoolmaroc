@@ -48,6 +48,9 @@ const RULES := {
 ## Waiting before asking AdMob again after a load found no ad (seconds).
 const RETRY_FIRST := 30.0
 const RETRY_LONGEST := 600.0
+## Where Google serves no ads at all (Russia, for one) every load fails: with
+## no ad seen since launch, stop asking after this many tries per ad unit.
+const EMPTY_TRIES := 6
 ## How often each reward can be taken: per run, per shop, per ante.
 const REWARD_LIMITS := {
 	"second_chance": {"run": 1},
@@ -75,6 +78,7 @@ var _ante := -1
 var _earned := {}
 var _start_called := false
 var _load_fails := {}  # ad unit -> failed loads in a row
+var _any_loaded := false  # some ad has loaded since launch
 var _retry_waiting := {}  # ad unit -> a retry is scheduled
 var _paused_at := -1.0
 
@@ -99,7 +103,9 @@ func attach(p: Object) -> void:
 		else:
 			_done(unit))
 	if plugin.has_signal("ad_loaded"):
-		plugin.ad_loaded.connect(func(unit: String): _load_fails.erase(unit))
+		plugin.ad_loaded.connect(func(unit: String):
+			_any_loaded = true
+			_load_fails.erase(unit))
 	plugin.reward_earned.connect(func(unit: String): _earned[unit] = true)
 	plugin.owned.connect(func(csv: String): _set_removed(remove_sku in csv.split(",")))
 	plugin.price.connect(func(sku: String, p: String):
@@ -215,6 +221,8 @@ func _loaded(slot: String) -> bool:
 func _load_failed(unit: String) -> void:
 	var n: int = _load_fails.get(unit, 0) + 1
 	_load_fails[unit] = n
+	if n >= EMPTY_TRIES and not _any_loaded:
+		return  # no ads here: leave it until the next launch
 	if _retry_waiting.has(unit) or not is_inside_tree():
 		return
 	_retry_waiting[unit] = true
