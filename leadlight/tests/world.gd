@@ -95,6 +95,19 @@ func _drawn() -> void:
 		for s in plot.stream:
 			var p := Vector2(s.x, s.y)
 			check(plot._on_steps(p, 0.0) or not a.can_stand(p), who + ": nobody walks on water")
+		for m: Dictionary in plot.part("moats"):
+			for k in 24:
+				var p: Vector2 = plot.centre + m.at + Vector2.from_angle(TAU * k / 24) * m.r
+				check(plot._on_steps(p, 0.0) or not a.can_stand(p), who + ": nobody walks on its moat")
+		for b: Dictionary in plot.part("basins"):
+			check(not a.can_stand(plot.centre + b.at), who + ": nobody walks on its pool")
+		for t: Dictionary in plot.part("toadhouses"):
+			check(not a.can_stand(plot.centre + t.at), who + ": nobody walks through a toadstool")
+			check(a.island_at(plot.centre + t.at + t.at.normalized() * t.r) == i, "%s: the toadstool at %s stands on it" % [who, t.at])
+		for p: Dictionary in plot.part("piers"):
+			check(plot.wet(plot.centre + p.to, 0.0), "%s: the pier at %s ends over water" % [who, p.to])
+			for k in 8:  # the last half metre stays closed
+				check(a.can_stand(plot.centre + p.from.lerp(p.to, k / 10.0)), "%s: one can walk out on the pier at %s" % [who, p.from])
 		for kind: Array in [["stairs", "foot", "top"], ["crossings", "from", "to"]]:
 			for s: Dictionary in plot.part(kind[0]):
 				var from: Vector2 = plot.centre + s[kind[1]]
@@ -114,6 +127,10 @@ func _drawn() -> void:
 			var wide: float = Atlas.GIRTH[t.kind] * t.size
 			var what := "%s: the %s at %s" % [who, t.kind, t.at]
 			check(a.island_at(p) == i, what + " stands on it")
+			if t.kind in ["tree", "pine", "twisted", "blossom", "apple", "spire", "crag"]:
+				for id: String in Levels.visible_ids(i):
+					var off := a.altar(id) - p
+					check(absf(off.x) > 1.1 * t.size or off.y > 0 or off.y < -2.4 * t.size, "%s hides pane %s" % [what, id])
 			check(not plot.in_house(p, 0.1) and not plot.in_nave(p, 0.1) and not plot.wet(p, 0.1) and not plot._on_steps(p, 0.0), what + " stands on free ground")
 			for b: Vector3 in taken:
 				check(p.distance_to(Vector2(b.x, b.y)) > (wide + b.z) * 0.8, what + " keeps clear of what is at %s" % (Vector2(b.x, b.y) - plot.centre))

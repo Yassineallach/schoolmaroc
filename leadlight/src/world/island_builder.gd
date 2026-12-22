@@ -139,6 +139,14 @@ func _put(places: Dictionary, id: String, at: Vector3, size: float, turn := 0.0,
 	places.get_or_add(id, []).append(Transform3D(Basis(Vector3.UP, turn).scaled_local(stretch * size), at))
 
 
+## Points among the leaves of a tree where fruit can hang.
+func _twigs(id: String) -> PackedVector3Array:
+	for part: Dictionary in models.parts(id):
+		if String(part.kind).begins_with("Leaves"):
+			return part.verts
+	return PackedVector3Array([Vector3.UP * 5])
+
+
 ## Ways between the bridges, the middle and the great window, as [from, to].
 func _ways(i: int) -> Array:
 	if atlas.plots.has(i):
@@ -308,8 +316,14 @@ func _prop(kits: Dictionary, places: Dictionary, p: Dictionary, i: int, rng: Ran
 			_put(places, "TwistedTree_%d" % [1, 3][rng.randi() % 2], at, s * 0.17, p.turn, Vector3(1.15, 1, 1.15))
 			_put(places, "Flower_4_Group", at + Vector3(0.5, 0, 0.3).rotated(Vector3.UP, p.turn), s * 0.3, p.turn)
 		"toadstool":
-			_put(places, "Mushroom_Common", at, s * rng.randf_range(2.0, 3.4), p.turn)
-			_put(places, "Mushroom_Common", at + Vector3(0.7, 0, 0.4).rotated(Vector3.UP, p.turn), s * 1.3, p.turn + 2)
+			for k in 3:
+				var foot := at + Vector3(0.42 * mini(k, 1), 0, 0).rotated(Vector3.UP, p.turn + k * 2.2)
+				var h: float = s * [0.62, 0.4, 0.28][k]
+				kits.cloth.lathe(foot, [Vector2(0.2, -0.04) * h, Vector2(0.13, 0.35) * h, Vector2(0.15, 0.7) * h], Color("fff0d6"), 8)
+				kits.cloth.lathe(foot, [Vector2(0.12, 0.68) * h, Vector2(0.6, 0.6) * h, Vector2(0.56, 0.78) * h, Vector2(0.34, 0.98) * h, Vector2(0.0, 1.06) * h], Color("d8432f") if rng.randf() < 0.7 else Color("e08a3c"), 10)
+				for j in 5:
+					var way := Vector3(cos(j * 1.257 + k), 0, sin(j * 1.257 + k))
+					kits.cloth.box(foot + (way * 0.43 + Vector3(0, 0.84, 0)) * h, Vector3(0.13, 0.09, 0.13) * h, Color("fff8ea"), -j * 1.257 - k, 0.7)
 		"reeds":
 			for k in 5:
 				var off := Vector3(rng.randf_range(-0.6, 0.6), 0, rng.randf_range(-0.45, 0.45))
@@ -382,6 +396,104 @@ func _prop(kits: Dictionary, places: Dictionary, p: Dictionary, i: int, rng: Ran
 			var up := Vector3(0.62, 0.45, 0).rotated(Vector3.UP, p.turn)
 			dressed.rod(at + Vector3(0, 1.1, 0) - up * 0.6, at + Vector3(0, 1.1, 0) + up * 0.3, 0.09, BRASS, 10)
 			dressed.rod(at + Vector3(0, 1.1, 0) + up * 0.25, at + Vector3(0, 1.1, 0) + up * 1.15, 0.13, BRASS.darkened(0.12), 10)
+		"sheep":
+			var t := Transform3D(Basis(Vector3.UP, p.turn).scaled(Vector3.ONE * s), at)
+			var fleece := Color("fff6e2")
+			for ball: Array in [[Vector3(0, 0.5, 0.18), 0.3], [Vector3(0, 0.52, -0.16), 0.31], [Vector3(0, 0.68, 0.42), 0.17]]:
+				dressed.lathe(t * ball[0], range(6).map(func(k: int) -> Vector2: return Vector2(sin(PI * k / 5), -cos(PI * k / 5)) * ball[1] * s), fleece, 9)
+			dressed.rod(t * Vector3(0, 0.68, 0.45), t * Vector3(0, 0.6, 0.7), 0.09 * s, Color("4a4048"), 7)
+			for x: int in [-1, 1]:
+				dressed.rod(t * Vector3(x * 0.08, 0.76, 0.5), t * Vector3(x * 0.22, 0.72, 0.48), 0.035 * s, Color("4a4048"), 5)
+				for z: float in [-0.24, 0.26]:
+					dressed.rod(t * Vector3(x * 0.14, -0.02, z), t * Vector3(x * 0.14, 0.35, z), 0.045 * s, Color("4a4048"), 5)
+		"rack":
+			var t := Transform3D(Basis(Vector3.UP, p.turn), at)
+			for x: int in [-1, 1]:
+				for z: int in [-1, 1]:
+					kits.plank.rod(t * Vector3(x * 0.8, 0, z * 0.32), t * Vector3(x * 0.8, 1.6, -z * 0.06), 0.045, WOOD.darkened(0.25))
+			kits.plank.rod(t * Vector3(-1.0, 1.5, 0), t * Vector3(1.0, 1.5, 0), 0.04, WOOD.darkened(0.15))
+			for k in 6:
+				var hook := t * Vector3(-0.6 + k * 0.24, 1.46, 0)
+				kits.cloth.lathe(hook - Vector3(0, 0.5, 0), [Vector2(0.09, -0.06), Vector2(0.025, 0.06), Vector2(0.08, 0.26), Vector2(0.05, 0.42), Vector2(0.0, 0.5)], Color("b9d4de") if k % 2 else Color("f0a88a"), 6)
+		"anchor":
+			var t := Transform3D(Basis(Vector3.UP, p.turn) * Basis(Vector3.BACK, 0.35), at)
+			var iron := Color("6d7680")
+			dressed.rod(t * Vector3(0, 0.05, 0), t * Vector3(0, 1.35, 0), 0.06, iron, 8)
+			dressed.rod(t * Vector3(-0.36, 1.1, 0), t * Vector3(0.36, 1.1, 0), 0.05, iron, 6)
+			var last := t * Vector3(-0.55, 0.42, 0)
+			for k in 8:
+				var a := PI + PI * (k + 1) / 8
+				var next := t * Vector3(cos(a) * 0.55, 0.42 + sin(a) * 0.37, 0)
+				dressed.rod(last, next, 0.065, iron, 6)
+				last = next
+		"vane":
+			dressed.lathe(at, [Vector2(0.4, -0.05), Vector2(0.4, 0.15), Vector2(0.26, 0.2), Vector2(0.2, 0.85), Vector2(0.28, 0.92), Vector2(0.0, 1.0)], STONE, 8, false)
+			dressed.rod(at + Vector3(0, 0.9, 0), at + Vector3(0, 3.1, 0) * s, 0.045, Color("5d666f"), 6)
+			var top := at + Vector3(0, 3.1, 0) * s
+			for k in 4:
+				var out := Vector3(0, 0, -0.42 if k == 0 else -0.32).rotated(Vector3.UP, PI / 2 * k)
+				dressed.rod(top - Vector3(0, 0.55, 0), top - Vector3(0, 0.55, 0) + out, 0.03, Color("5d666f"), 5)
+				dressed.lathe(top - Vector3(0, 0.62, 0) + out, [Vector2(0.0, 0), Vector2(0.07, 0.07), Vector2(0.0, 0.14)], BRASS if k == 0 else Color("5d666f"), 6)
+			var way := Vector3(1, 0, 0).rotated(Vector3.UP, p.turn)
+			dressed.rod(top - way * 0.75, top + way * 0.7, 0.035, BRASS, 5)
+			dressed.box(top + way * 0.78 - Vector3(0, 0.1, 0), Vector3(0.2, 0.2, 0.05), BRASS, -p.turn)
+			dressed.box(top - way * 0.72 - Vector3(0, 0.15, 0), Vector3(0.3, 0.3, 0.05), BRASS.darkened(0.1), -p.turn)
+			# The cock above the arrow.
+			dressed.box(top + Vector3(0, 0.08, 0), Vector3(0.4, 0.24, 0.06), Color("d9694a"), -p.turn, 0.7)
+			dressed.box(top + way * 0.16 + Vector3(0, 0.26, 0), Vector3(0.14, 0.26, 0.06), Color("d9694a"), -p.turn)
+			dressed.box(top - way * 0.24 + Vector3(0, 0.2, 0), Vector3(0.2, 0.3, 0.06), Color("d9694a").darkened(0.15), -p.turn, 1.3)
+		"apple":
+			var id: String = "CommonTree_%d" % [3, 5][rng.randi() % 2]
+			_put(places, id, at, s * 0.36, p.turn)
+			var twigs := _twigs(id)
+			for k in 11:
+				var fruit := at + (twigs[rng.randi() % twigs.size()] * 0.36 * s).rotated(Vector3.UP, p.turn)
+				kits.cloth.lathe(fruit, [Vector2(0.0, -0.09), Vector2(0.085, -0.04), Vector2(0.09, 0.04), Vector2(0.0, 0.09)], Color("e8412e"), 7)
+		"basket":
+			dressed.lathe(at, [Vector2(0.2, -0.02), Vector2(0.3, 0.3), Vector2(0.33, 0.32), Vector2(0.33, 0.38), Vector2(0.26, 0.38), Vector2(0.24, 0.28)], Color("e6b877"), 10)
+			for k in 7:
+				var spot := at + Vector3(cos(k * 1.05), 0, sin(k * 1.05)) * (0.17 if k else 0.0) + Vector3(0, 0.38 if k else 0.45, 0)
+				kits.cloth.lathe(spot, [Vector2(0.0, -0.09), Vector2(0.09, -0.03), Vector2(0.09, 0.03), Vector2(0.0, 0.09)], Color("e8412e") if k % 3 else Color("f0b43c"), 6)
+		"stump":
+			kits.plank.lathe(at, [Vector2(0.5, -0.05), Vector2(0.38, 0.15), Vector2(0.34, 0.46), Vector2(0.3, 0.5)], WOOD.darkened(0.3), 9)
+			dressed.lathe(at, [Vector2(0.31, 0.49), Vector2(0.0, 0.5)], Color("f0d29a"), 9)
+			_put(places, "Mushroom_Common", at + Vector3(0.42, 0, 0.2).rotated(Vector3.UP, p.turn), 0.9, p.turn)
+		"log":
+			var way := Vector3(0.8, 0, 0).rotated(Vector3.UP, p.turn) * s
+			var lift := Vector3(0, 0.22, 0)
+			kits.plank.rod(at - way + lift, at + way + lift, 0.27, WOOD.darkened(0.3), 9)
+			for end: int in [-1, 1]:
+				dressed.rod(at + way * end + lift, at + way * end * 1.015 + lift, 0.27, Color("f0d29a"), 9)
+				for k in 9:
+					var a := way.cross(Vector3.UP).normalized() * cos(TAU * k / 9) + Vector3.UP * sin(TAU * k / 9)
+					var b := way.cross(Vector3.UP).normalized() * cos(TAU * (k + 1) / 9) + Vector3.UP * sin(TAU * (k + 1) / 9)
+					var tip := at + way * end * 1.015 + lift
+					if end > 0:
+						dressed.tri(tip, tip + a * 0.27, tip + b * 0.27, Color("f0d29a"))
+					else:
+						dressed.tri(tip, tip + b * 0.27, tip + a * 0.27, Color("f0d29a"))
+			_put(places, "Fern_1", at + Vector3(0.2, 0, 0.45).rotated(Vector3.UP, p.turn), 0.1, p.turn)
+		"sign":
+			kits.plank.rod(at - Vector3(0, 0.05, 0), at + Vector3(0, 1.75, 0), 0.06, WOOD.darkened(0.3))
+			for k in 2:
+				var turn: float = p.turn + k * 2.5
+				kits.plank.box(at + Vector3(0.28, 1.2 + k * 0.3, 0.04).rotated(Vector3.UP, turn), Vector3(0.8, 0.22, 0.06), WOOD.lightened(0.1 * k), -turn)
+		"scarecrow":
+			kits.plank.rod(at, at + Vector3(0, 1.6, 0), 0.045, WOOD.darkened(0.3))
+			kits.plank.rod(at + Vector3(-0.6, 1.2, 0), at + Vector3(0.6, 1.2, 0), 0.04, WOOD.darkened(0.3))
+			kits.cloth.box(at + Vector3(0, 0.62, 0), Vector3(0.5, 0.66, 0.2), Color("4f7fb8"), 0.0, 0.8)
+			kits.cloth.box(at + Vector3(0, 1.1, 0), Vector3(1.05, 0.2, 0.17), Color("4f7fb8"))
+			dressed.lathe(at + Vector3(0, 1.5, 0), [Vector2(0.0, -0.16), Vector2(0.16, -0.05), Vector2(0.16, 0.07), Vector2(0.0, 0.17)], Color("f2cf6a"), 9)
+			dressed.lathe(at + Vector3(0, 1.6, 0), [Vector2(0.36, 0.0), Vector2(0.16, 0.04), Vector2(0.12, 0.26), Vector2(0.0, 0.3)], Color("c89a4e"), 9)
+		"topiary":
+			dressed.lathe(at, [Vector2(0.22, -0.02), Vector2(0.32, 0.32), Vector2(0.36, 0.34), Vector2(0.36, 0.42), Vector2(0.28, 0.42)], Color("d98a62"), 10)
+			_put(places, "Bush_Common_Flowers", at + Vector3(0, 0.38, 0), 0.36 * s, p.turn)
+			_put(places, "Bush_Common_Flowers", at + Vector3(0, 0.95, 0), 0.24 * s, p.turn + 1)
+		"birdbath":
+			dressed.lathe(at, [Vector2(0.32, -0.05), Vector2(0.32, 0.1), Vector2(0.14, 0.18), Vector2(0.11, 0.7), Vector2(0.45, 0.86), Vector2(0.47, 0.94), Vector2(0.38, 0.93), Vector2(0.36, 0.88)], STONE.lightened(0.08), 12)
+			dressed.lathe(at, [Vector2(0.38, 0.89), Vector2(0.0, 0.895)], Color("6cc4e0"), 12)
+			dressed.lathe(at + Vector3(0.4, 1.02, 0), [Vector2(0.0, -0.09), Vector2(0.09, 0.0), Vector2(0.05, 0.1), Vector2(0.0, 0.16)], Color("b98a5e"), 7)
+			dressed.rod(at + Vector3(0.36, 1.04, 0), at + Vector3(0.22, 1.14, 0), 0.02, Color("8a6340"), 5)
 		"bench":
 			_put(places, "Bench", at, 0.62, p.turn)
 
@@ -495,6 +607,20 @@ func _mark(kits: Dictionary, places: Dictionary, at: Vector3, kind: String, rng:
 				var a := PI * k / 6
 				stone.box(at + Vector3(cos(a) * 0.85, 1.9 + sin(a) * 0.95, 0), Vector3(0.44, 0.44, 0.8), STONE.lightened(0.08 * (k % 2)))
 			kits.brick.box(at + Vector3(0, 3.0, 0), Vector3(1.7, 0.55, 0.7), BRICK)
+		"dovecote":
+			stone.lathe(at, [Vector2(1.1, -0.05), Vector2(1.1, 0.25), Vector2(0.95, 0.35)], STONE.darkened(0.1), 14)
+			kits.brick.lathe(at, [Vector2(0.92, 0.3), Vector2(0.86, 2.9)], Color("fff2e0"), 14)
+			for row in 2:
+				stone.lathe(at, [Vector2(0.86, 1.55 + row * 0.62), Vector2(1.04, 1.6 + row * 0.62), Vector2(1.04, 1.68 + row * 0.62), Vector2(0.86, 1.7 + row * 0.62)], STONE.lightened(0.1), 14)
+				for k in 9:
+					var a := TAU * (k + 0.5 * row) / 9
+					stone.box(at + Vector3(cos(a) * 0.87, 1.74 + row * 0.62, sin(a) * 0.87), Vector3(0.2, 0.26, 0.08), Color("20262e"), a + PI / 2)
+			kits.slate.lathe(at, [Vector2(1.18, 2.8), Vector2(0.62, 3.5), Vector2(0.3, 4.0)], Color("e08a6a"), 14)
+			stone.lathe(at, [Vector2(0.28, 3.95), Vector2(0.28, 4.3)], STONE.lightened(0.1), 8)
+			kits.slate.lathe(at, [Vector2(0.44, 4.25), Vector2(0.04, 4.8)], Color("e08a6a"), 8)
+			for k in 4:  # doves on the ledge
+				var a := 0.7 + k * 0.6
+				stone.lathe(at + Vector3(cos(a) * 1.0, 1.7 + 0.62 * (k % 2), sin(a) * 1.0), [Vector2(0.0, 0.0), Vector2(0.09, 0.06), Vector2(0.06, 0.16), Vector2(0.0, 0.24)], Color.WHITE, 6)
 		"observatory":
 			stone.lathe(at, [Vector2(1.95, -0.05), Vector2(1.95, 0.25), Vector2(1.8, 0.35)], STONE.darkened(0.1), 20)
 			kits.brick.lathe(at, [Vector2(1.75, 0.3), Vector2(1.7, 2.5)], BRICK, 20)

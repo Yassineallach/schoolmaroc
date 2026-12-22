@@ -3,6 +3,7 @@ class_name Plot
 ## Islands without a drawing are laid out by Atlas from a seed.
 
 const HOUSE := 0.46  # metres to a unit of the village kit
+const DECK := 0.06  # how far a pier lies above the grass
 const SUNK := 0.16  # how far the water lies below the grass
 
 var island := 0
@@ -85,6 +86,10 @@ func rise(p: Vector2) -> float:
 		var on := _on(p, s.foot, s.top)
 		if on.x > 0 and on.x <= 1.01 and on.y < s.wide / 2:
 			return lerpf(s.get("low", 0.0), s.high, minf(on.x, 1.0))
+	for c: Dictionary in part("piers"):
+		var on := _on(p, c.from, c.to)
+		if on.x > 0 and on.x < 1 and on.y < c.wide / 2:
+			return DECK
 	for c: Dictionary in part("crossings"):
 		var on := _on(p, c.from, c.to)
 		if on.x > 0 and on.x < 1 and on.y < c.wide / 2:
@@ -103,6 +108,13 @@ static func arch(t: float) -> float:
 func wet(p: Vector2, more := 0.0) -> bool:
 	for q: Dictionary in part("pools"):
 		if p.distance_to(centre + q.at) < q.r + more:
+			return true
+	for m: Dictionary in part("moats"):
+		if absf(p.distance_to(centre + m.at) - m.r) < m.wide / 2 + more:
+			return true
+	for b: Dictionary in part("basins"):
+		var d: Vector2 = (p - centre - b.at).abs() - b.size / 2
+		if maxf(d.x, d.y) < more:
 			return true
 	if water.is_empty():
 		return false
@@ -132,11 +144,11 @@ func in_house(p: Vector2, more := 0.0) -> bool:
 
 ## On a stair or a footbridge, a little beyond both ends of it.
 func _on_steps(p: Vector2, narrower: float) -> bool:
-	for kind: Array in [["stairs", "foot", "top"], ["crossings", "from", "to"]]:
+	for kind: Array in [["stairs", "foot", "top"], ["crossings", "from", "to"], ["piers", "from", "to"]]:
 		for s: Dictionary in part(kind[0]):
 			var on := _on(p, s[kind[1]], s[kind[2]])
-			var past: float = 0.45 / (s[kind[2]] as Vector2).distance_to(s[kind[1]])
-			if on.x > -past and on.x < 1 + past and on.y < s.wide / 2 - narrower:
+			var past: float = 0.6 / (s[kind[2]] as Vector2).distance_to(s[kind[1]])
+			if on.x > -past and on.x < (1 - past if kind[0] == "piers" else 1 + past) and on.y < s.wide / 2 - narrower:
 				return true
 	return false
 
@@ -205,6 +217,12 @@ func blocks() -> Array[Vector3]:
 			out.append(Vector3(centre.x + each.at.x, centre.y + each.at.y, kind[1]))
 	for s: Vector3 in part("solid"):
 		out.append(Vector3(centre.x + s.x, centre.y + s.y, s.z))
+	for t: Dictionary in part("toadhouses"):
+		out.append(Vector3(centre.x + t.at.x, centre.y + t.at.y, t.r * 1.05))
+	for g: Dictionary in part("henges"):
+		for k: int in g.n:
+			var foot: Vector2 = centre + g.at + Vector2.from_angle(TAU * (k + 0.5) / g.n) * g.r
+			out.append(Vector3(foot.x, foot.y, 0.5))
 	for m: Dictionary in part("marks"):
 		out.append(Vector3(centre.x + m.at.x, centre.y + m.at.y, Atlas.MARKS[m.kind]))
 	return out
