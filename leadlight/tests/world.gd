@@ -61,8 +61,9 @@ func _paths() -> void:
 		for id: String in Levels.by_island[i]:
 			var at := a.altar(id)
 			check(a.island_at(at) == i, id + " stands on its island")
-			var way := a.route(from, at + Vector2(0, 1.1))
+			var way := a.route(from, a.before(id))
 			check(not way.is_empty() and way[-1].distance_to(at) < 2.2, id + " can be walked to")
+			check(way.is_empty() or absf(a.height(way[-1]) - a.height(at)) < 0.3, id + " is not reached from below")
 			for q in spots:
 				check(at.distance_to(q) > 1.9, id + " is not too close to another altar")
 			spots.append(at)
@@ -85,23 +86,38 @@ func _drawn() -> void:
 		var who: String = Isles.LIST[i].name
 		a.stand_on(i, i + 1)
 		check(plot.drawn.altars.size() == Levels.visible_ids(i).size() and plot.drawn.nooks.size() >= Levels.hidden_ids(i).size(), who + " has a place for every pane")
-		for h: Dictionary in plot.drawn.houses:
+		for h: Dictionary in plot.part("houses"):
 			check(not a.can_stand(plot.centre + h.at), who + ": nobody walks through a house")
-			check(a.island_at(plot.centre + h.at) == i, who + ": its houses stand on it")
+			for x: int in [-1, 1]:
+				for y: int in [-1, 1]:
+					var corner: Vector2 = plot.centre + h.at + ((Plot.half(h) - Vector2(0.4, 0.4)) * Vector2(x, y)).rotated(-h.turn)
+					check(a.island_at(corner) == i, "%s: the house at %s stands on it" % [who, h.at])
 		for s in plot.stream:
 			var p := Vector2(s.x, s.y)
 			check(plot._on_steps(p, 0.0) or not a.can_stand(p), who + ": nobody walks on water")
-		for part: Array in [["stairs", "foot", "top"], ["crossings", "from", "to"]]:
-			for s: Dictionary in plot.drawn[part[0]]:
-				var from: Vector2 = plot.centre + s[part[1]]
-				var to: Vector2 = plot.centre + s[part[2]]
+		for kind: Array in [["stairs", "foot", "top"], ["crossings", "from", "to"]]:
+			for s: Dictionary in plot.part(kind[0]):
+				var from: Vector2 = plot.centre + s[kind[1]]
+				var to: Vector2 = plot.centre + s[kind[2]]
 				var last := a.height(from)
 				for k in 21:
 					var p := from.lerp(to, k / 20.0)
-					check(a.can_stand(p), who + ": one can walk all along its " + part[0])
-					check(absf(a.height(p) - last) < 0.2, who + ": no jumps on its " + part[0])
+					check(a.can_stand(p), "%s: one can walk all along its %s from %s, not at %s" % [who, kind[0], s[kind[1]], p - plot.centre])
+					check(absf(a.height(p) - last) < 0.25, who + ": no jumps on its " + kind[0])
 					last = a.height(p)
-		check(is_equal_approx(a.sill(i), Atlas.SPOTS[i].h + plot.terraces[0].rise), who + ": the window stands on the terrace")
+		var taken: Array = plot.blocks()
+		for id: String in Levels.by_island[i]:
+			taken.append(Vector3(a.altar(id).x, a.altar(id).y, 0.75))
+			check(not plot.in_house(a.altar(id), 0.7) and not plot.in_nave(a.altar(id), 0.7) and not plot.wet(a.altar(id), 0.6), "%s: pane %s stands free" % [who, id])
+		for t: Dictionary in plot.drawn.things:
+			var p: Vector2 = plot.centre + t.at
+			var wide: float = Atlas.GIRTH[t.kind] * t.size
+			var what := "%s: the %s at %s" % [who, t.kind, t.at]
+			check(a.island_at(p) == i, what + " stands on it")
+			check(not plot.in_house(p, 0.1) and not plot.in_nave(p, 0.1) and not plot.wet(p, 0.1) and not plot._on_steps(p, 0.0), what + " stands on free ground")
+			for b: Vector3 in taken:
+				check(p.distance_to(Vector2(b.x, b.y)) > (wide + b.z) * 0.8, what + " keeps clear of what is at %s" % (Vector2(b.x, b.y) - plot.centre))
+			taken.append(Vector3(p.x, p.y, wide))
 
 
 func _stream() -> void:

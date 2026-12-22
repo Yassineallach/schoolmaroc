@@ -828,7 +828,7 @@ func go_to(id: String) -> void:
 	if where != atlas.island_at(me):
 		visit(where)
 	_goal = id
-	_path = atlas.route(me, target + Vector2(0, 1.1))
+	_path = atlas.route(me, atlas.before(id))
 
 
 ## Puts the player down where the bridge to an island ends.
@@ -846,7 +846,7 @@ func stand_by(id: String) -> void:
 		_aside = 0.0
 	visit(Levels.panes[id].island)
 	var target: Vector2 = atlas.altar(id)
-	var path := atlas.route(me, target + Vector2(0, 1.1))
+	var path := atlas.route(me, atlas.before(id))
 	if not path.is_empty():
 		me = path[-1]
 	_path.clear()

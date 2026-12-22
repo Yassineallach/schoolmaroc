@@ -93,6 +93,7 @@ func set_for(island: int) -> Dictionary:
 	for own: Array in [["brick", "brick", 0.55, 4.0], ["dressed", "dressed", 0.5, 4.0], ["slate", "slate", 0.9, 5.0], ["plank", "plank", 0.5, 5.0]]:
 		out[own[0]] = material("prop", {"skin": picture(own[1]), "size": own[2], "steps": own[3], "painted": 1.0})
 	out.tinted = material("prop", {"skin": picture("plaster"), "tint": Color(1.42, 1.44, 1.55), "steps": 5.0, "painted": 1.0})
+	out.cloth = out.tinted
 	out.tiled = material("prop", {"skin": picture("tiles"), "steps": 5.0, "painted": 1.0})
 	out.water = material("water", {"noise": picture("noise")})
 	out.ink = material("ink")

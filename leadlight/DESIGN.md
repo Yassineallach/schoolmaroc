@@ -13,7 +13,7 @@ sound, wording and the art of the bench are original. The island models are CC0 
 | Cel-shaded everywhere: flat steps of light, a few tones per picture, ink lines, hard shadows | It is drawn like the lead and flat glass of a window, and stays clear on a small screen. Bench and islands are one world. |
 | Slanted glints on all glass, facets only on finished panes | Glints say glass at any size. They lean the other way from the hatching of a mistake. |
 | Each island keeps its own season of ground, leaves and blossom | You can tell where you are before reading the name. |
-| The first island is drawn by hand: a raised window, a stream, a square with houses | It is what everybody sees first, and the pattern for making the others richer. |
+| The first six islands are drawn by hand, each around one idea: a village, a rose garden, a fort on a cliff, a harvest between two towers, an observatory, a cathedral | They are what everybody sees first, and one idea to an island is easy to remember. |
 | Every island from the seventh on has one landmark, and every chapter a sky | With forty islands, a tower or a windmill is remembered better than a name. |
 | Light from the upper left, everywhere | Lead, solder, studs, paper and props share one light, so they lie on one bench. |
 | Lead turns to brass when a pane is solved, and a whole window to silver, then gold | The reward is a change of material, seen at once and without words. |

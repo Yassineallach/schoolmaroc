@@ -3,9 +3,11 @@
 
 The game gives every surface its own material by name, so textures stay outside.
 TEXCOORD_1 gets normals that are smooth across hard edges, for the ink outlines.
-Usage: pack.py out.glb folder/with/gltf Name [Name ...]
+Usage: pack.py out.glb folder/with/gltf Name[:share] [Name ...]
+A share such as 0.4 keeps about that part of a model's triangles.
 """
 import base64
+import heapq
 import json
 import struct
 import sys
@@ -77,12 +79,103 @@ def thin(at, tris):
     return out, [k for t in range(0, len(tris), 3) if tris[t] in kept for k in tris[t:t + 3]], len(cards)
 
 
+def simplify(at, uv, tris, share):
+    """Collapses the edges that matter least. Every corner left is one of the old ones, so nothing else changes."""
+    group, places = {}, []
+    of = [group.setdefault(tuple(round(c, 4) for c in p), len(group)) for p in at]
+    places = list(group)
+    faces = {f: list(tris[f * 3:f * 3 + 3]) for f in range(len(tris) // 3)}
+    faces = {f: t for f, t in faces.items() if len({of[k] for k in t}) == 3}
+    around, quad = {}, {g: [0.0] * 10 for g in range(len(places))}
+
+    def sub(a, b):
+        return a[0] - b[0], a[1] - b[1], a[2] - b[2]
+
+    def cross(a, b):
+        return a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]
+
+    def normal(a, b, c):
+        n = cross(sub(b, a), sub(c, a))
+        size = sum(k * k for k in n) ** 0.5
+        return tuple(k / size for k in n) if size > 1e-12 else (0.0, 0.0, 0.0), size
+
+    def plane(g, n, p, weight):
+        v = (*n, -sum(a * b for a, b in zip(n, p)))
+        k = 0
+        for i in range(4):
+            for j in range(i, 4):
+                quad[g][k] += v[i] * v[j] * weight
+                k += 1
+
+    sides = {}
+    for f, t in faces.items():
+        gs = [of[k] for k in t]
+        n, size = normal(*(places[g] for g in gs))
+        for g in gs:
+            around.setdefault(g, set()).add(f)
+            plane(g, n, places[g], size)
+        for i in range(3):
+            sides.setdefault(frozenset((gs[i], gs[i - 1])), []).append((n, size))
+    for side, of_faces in sides.items():
+        if len(of_faces) == 1:  # an open edge keeps its place
+            a, b = side
+            m, size = normal((0, 0, 0), sub(places[b], places[a]), of_faces[0][0])
+            for g in side:
+                plane(g, m, places[g], size * 2 + of_faces[0][1])
+
+    def cost(u, v):
+        q = [a + b for a, b in zip(quad[u], quad[v])]
+        x, y, z = places[v]
+        e = q[0] * x * x + q[4] * y * y + q[7] * z * z + q[9] + 2 * (q[1] * x * y + q[2] * x * z + q[3] * x + q[5] * y * z + q[6] * y + q[8] * z)
+        return max(e, 0.0) + 1e-7 * sum(c * c for c in sub(places[u], places[v]))
+
+    heap = [(cost(u, v), u, v) for side in sides for u, v in (tuple(side), tuple(side)[::-1])]
+    heapq.heapify(heap)
+    want = max(4, int(len(faces) * share))
+    gone = set()
+    while heap and len(faces) > want:
+        e, u, v = heapq.heappop(heap)
+        if u in gone or v in gone or not any(v in (of[k] for k in faces[f]) for f in around[u]):
+            continue
+        now = cost(u, v)
+        if now > e * 1.0001 + 1e-12:
+            heapq.heappush(heap, (now, u, v))
+            continue
+        shared = [f for f in around[u] if v in (of[k] for k in faces[f])]
+        new, ok = {}, True
+        corners = [k for k in {k for f in around[v] for k in faces[f]} if of[k] == v]
+        for f in around[u]:
+            if f in shared:
+                continue
+            t = [min(corners, key=lambda c: sum((a - b) ** 2 for a, b in zip(uv[c], uv[k]))) if of[k] == u else k for k in faces[f]]
+            before, _ = normal(*(places[of[k]] for k in faces[f]))
+            after, size = normal(*(places[of[k]] for k in t))
+            if size < 1e-12 or sum(a * b for a, b in zip(before, after)) < 0.35:
+                ok = False
+                break
+            new[f] = t
+        if not ok:
+            continue
+        for f in shared:
+            for k in faces.pop(f):
+                around[of[k]].discard(f)
+        faces.update(new)
+        around[v] |= set(new)
+        quad[v] = [a + b for a, b in zip(quad[u], quad[v])]
+        gone.add(u)
+        for w in {of[k] for f in around[v] for k in faces[f]} - {v}:
+            heapq.heappush(heap, (cost(v, w), v, w))
+            heapq.heappush(heap, (cost(w, v), w, v))
+    return [k for t in faces.values() for k in t]
+
+
 def pack(out, folder, names):
     blob = bytearray()
     g = {"asset": {"version": "2.0"}, "scene": 0, "scenes": [{"nodes": []}], "nodes": [], "meshes": [],
          "accessors": [], "bufferViews": [], "materials": []}
     materials = {}
     for name in names:
+        name, _, share = name.partition(":")
         d = json.loads((folder / f"{name}.gltf").read_text())
         data = list(buffers(d, folder))
         views, moved = {}, {}
@@ -132,6 +225,16 @@ def pack(out, folder, names):
                         g["accessors"].append({"bufferView": len(g["bufferViews"]), **note})
                         g["bufferViews"].append({"buffer": 0, "byteOffset": len(blob), "byteLength": len(flat) * 4})
                         blob.extend(struct.pack(f"<{len(flat)}{form}", *flat))
+                elif share:
+                    old = [i[0] for i in read(d, data, p["indices"])]
+                    tris = simplify(read(d, data, p["attributes"]["POSITION"]), read(d, data, p["attributes"]["TEXCOORD_0"]), old, float(share))
+                    print(name, kind, len(old) // 3, "->", len(tris) // 3)
+                    while len(blob) % 4:
+                        blob.append(0)
+                    indices = len(g["accessors"])
+                    g["accessors"].append({"bufferView": len(g["bufferViews"]), "componentType": 5125, "count": len(tris), "type": "SCALAR"})
+                    g["bufferViews"].append({"buffer": 0, "byteOffset": len(blob), "byteLength": len(tris) * 4})
+                    blob.extend(struct.pack(f"<{len(tris)}I", *tris))
                 shape["TEXCOORD_1"] = len(g["accessors"])
                 g["accessors"].append({"bufferView": soft_view, "componentType": 5126, "count": len(soft), "type": "VEC2"})
                 parts.append({"attributes": shape,

@@ -7,17 +7,18 @@ const BRIDGE_WIDTH := 2.2
 const CELL := 0.5
 const HALF := 52  # the floor map reaches this many cells to both sides
 const FIRST := [
-	{"at": Vector2(0, 0), "r": 9.8, "h": 0.0}, {"at": Vector2(7, -24), "r": 10.0, "h": 1.0},
-	{"at": Vector2(-7, -52), "r": 12.5, "h": 2.2}, {"at": Vector2(8, -81), "r": 10.5, "h": 3.4},
-	{"at": Vector2(-7, -107), "r": 10.5, "h": 4.6}, {"at": Vector2(4, -136), "r": 12.0, "h": 6.0},
+	{"at": Vector2(0, 0), "r": 9.8, "h": 0.0}, {"at": Vector2(7, -24), "r": 10.8, "h": 1.0},
+	{"at": Vector2(-7, -52), "r": 13.5, "h": 2.2}, {"at": Vector2(8, -81), "r": 11.6, "h": 3.4},
+	{"at": Vector2(-7, -107), "r": 11.6, "h": 4.6}, {"at": Vector2(4, -136), "r": 12.0, "h": 6.0},
 ]
 
 const NOWHERE := Vector2i(1 << 20, 0)
 const TALL: Array[String] = ["tree", "pine", "spire", "crag", "column", "twisted", "blossom", "house", "stone", "lamp"]
 ## How much ground each thing takes up, and each landmark.
 const GIRTH := {"tree": 0.45, "pine": 0.45, "rock": 0.6, "crag": 0.9, "spire": 1.4, "column": 0.5, "bush": 0.6, "rose": 0.6,
-	"twisted": 0.5, "blossom": 0.45, "house": 1.35, "goods": 0.75, "stone": 0.5, "lamp": 0.3, "toadstool": 0.45, "reeds": 0.4, "wagon": 0.7}
-const MARKS := {"lighthouse": 1.5, "windmill": 1.6, "well": 1.0, "circle": 2.0, "pavilion": 1.9, "tower": 1.4, "gate": 1.6, "kiln": 1.7, "barrow": 2.0}
+	"twisted": 0.5, "blossom": 0.45, "house": 1.35, "goods": 0.75, "stone": 0.5, "lamp": 0.3, "toadstool": 0.45, "reeds": 0.4, "wagon": 0.7,
+	"hay": 0.75, "gourds": 0.6, "banner": 0.3, "telescope": 0.5, "bench": 0.55}
+const MARKS := {"lighthouse": 1.5, "windmill": 1.6, "well": 1.0, "circle": 2.0, "pavilion": 1.9, "tower": 1.4, "gate": 1.6, "kiln": 1.7, "barrow": 2.0, "observatory": 1.95}
 
 static var SPOTS: Array = _spots()
 
@@ -79,6 +80,24 @@ static func _side(i: int) -> float:
 func altar(id: String) -> Vector2:
 	lay(Levels.panes[id].island)
 	return _altars[id]
+
+
+## Where one stands to work on a pane: in front of it if there is room, and never below the terrace it is on.
+func before(id: String) -> Vector2:
+	var at := altar(id)
+	var i: int = Levels.panes[id].island
+	var level := height(at)
+	for turn: float in [0.0, 0.5, -0.5, 1.0, -1.0, 1.6, -1.6, 2.3, -2.3, PI]:
+		var p := at + Vector2(0, 1.1).rotated(turn)
+		if _is_floor(i, p) and absf(height(p) - level) < 0.2:
+			return p
+	return at + Vector2(0, 1.1)
+
+
+func _is_floor(i: int, p: Vector2) -> bool:
+	var rows := _rows(i)
+	var c := Vector2i((p / CELL).floor())
+	return c.y >= rows.x and c.y < rows.y and absi(c.x) < HALF and _floors[i][(c.y - rows.x) * HALF * 2 + c.x + HALF] == 1
 
 
 func scenery(i: int) -> Array:

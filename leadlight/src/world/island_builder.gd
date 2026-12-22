@@ -5,6 +5,7 @@ const STONE := Color("d6cab4")
 const BRICK := Color("eadcc8")
 const WOOD := Color("d6bd9c")
 const SLATE := Color("d5dde2")
+const BRASS := Color("f0c25c")
 ## Too flat, too small or too low down for a shadow that anyone would miss.
 const NO_SHADOW: Array[String] = ["Pebble", "RockPath", "Fern", "Plant", "Flower", "Prop_Vine", "Window", "Door", "Bucket"]
 const RIM := 96  # steps around the edge of an island
@@ -64,7 +65,7 @@ func land(i: int) -> Node3D:
 	root.add_child(await _cliff(i))
 	await _breathe()
 	# Brick, dressed stone and slate are built here, the rest comes from the model kits.
-	var kits := {"brick": MeshKit.new(), "dressed": MeshKit.new(), "slate": MeshKit.new(), "plank": MeshKit.new(), "light": MeshKit.new()}
+	var kits := {"brick": MeshKit.new(), "dressed": MeshKit.new(), "slate": MeshKit.new(), "plank": MeshKit.new(), "light": MeshKit.new(), "cloth": MeshKit.new()}
 	var places := {}  # model -> transforms
 	for id: String in Levels.by_island[i]:
 		_altar(kits, places, _on(atlas.altar(id)), rng)
@@ -355,6 +356,34 @@ func _prop(kits: Dictionary, places: Dictionary, p: Dictionary, i: int, rng: Ran
 			dressed.lathe(at, shaft, STONE, 14)
 		"spire":
 			_tower(kits, at, 1.0, 5.4)
+		"hay":
+			for k in 3:  # two bales with a third across them
+				var bale := at + Vector3(0, 0.5, 0.05) if k == 2 else at + Vector3(0, -0.02, k * 0.6 - 0.3).rotated(Vector3.UP, p.turn)
+				var turn: float = p.turn + (1.4 if k == 2 else 0.08 * k)
+				dressed.box(bale, Vector3(1.15, 0.52, 0.56), Color("ffdc7a").darkened(0.07 * k), -turn)
+				for x: float in [-0.3, 0.3]:
+					kits.plank.box(bale + Vector3(x, -0.01, 0).rotated(Vector3.UP, turn), Vector3(0.05, 0.545, 0.585), WOOD.darkened(0.2), -turn)
+		"gourds":
+			for k in 5:
+				var wide := s * rng.randf_range(0.16, 0.28)
+				var spot := at + Vector3(0.42 if k else 0.0, 0, 0).rotated(Vector3.UP, p.turn + k * 1.6)
+				dressed.lathe(spot, [Vector2(wide * 0.5, -0.02), Vector2(wide, wide * 0.5), Vector2(wide * 0.95, wide * 1.0), Vector2(wide * 0.45, wide * 1.4), Vector2(0.0, wide * 1.3)], Color("ff9a3c").darkened(rng.randf() * 0.2), 9)
+				kits.plank.rod(spot + Vector3(0, wide * 1.25, 0), spot + Vector3(0.04, wide * 1.75, 0), 0.03, Color("8ba05a"), 5)
+		"banner":
+			dressed.lathe(at, [Vector2(0.24, -0.05), Vector2(0.24, 0.14), Vector2(0.08, 0.22)], STONE.darkened(0.2), 8)
+			kits.plank.rod(at, at + Vector3(0, 3.3, 0), 0.05, WOOD.darkened(0.3))
+			kits.plank.rod(at + Vector3(-0.42, 3.05, 0.06), at + Vector3(0.42, 3.05, 0.06), 0.035, WOOD.darkened(0.3))
+			var cloth := Color(p.get("cloth", "c8463c"))
+			for strip: Array in [[-0.27, 1.45], [0.0, 1.15], [0.27, 1.45]]:
+				kits.cloth.box(at + Vector3(strip[0], 3.03 - strip[1], 0.11), Vector3(0.262, strip[1], 0.05), cloth if strip[0] else Color("ffe9b8"))
+		"telescope":
+			for k in 3:
+				kits.plank.rod(at + Vector3(0.42, 0, 0).rotated(Vector3.UP, p.turn + TAU * k / 3), at + Vector3(0, 1.05, 0), 0.04, WOOD.darkened(0.25))
+			var up := Vector3(0.62, 0.45, 0).rotated(Vector3.UP, p.turn)
+			dressed.rod(at + Vector3(0, 1.1, 0) - up * 0.6, at + Vector3(0, 1.1, 0) + up * 0.3, 0.09, BRASS, 10)
+			dressed.rod(at + Vector3(0, 1.1, 0) + up * 0.25, at + Vector3(0, 1.1, 0) + up * 1.15, 0.13, BRASS.darkened(0.12), 10)
+		"bench":
+			_put(places, "Bench", at, 0.62, p.turn)
 
 
 ## A round tower with a slate roof.
@@ -466,6 +495,26 @@ func _mark(kits: Dictionary, places: Dictionary, at: Vector3, kind: String, rng:
 				var a := PI * k / 6
 				stone.box(at + Vector3(cos(a) * 0.85, 1.9 + sin(a) * 0.95, 0), Vector3(0.44, 0.44, 0.8), STONE.lightened(0.08 * (k % 2)))
 			kits.brick.box(at + Vector3(0, 3.0, 0), Vector3(1.7, 0.55, 0.7), BRICK)
+		"observatory":
+			stone.lathe(at, [Vector2(1.95, -0.05), Vector2(1.95, 0.25), Vector2(1.8, 0.35)], STONE.darkened(0.1), 20)
+			kits.brick.lathe(at, [Vector2(1.75, 0.3), Vector2(1.7, 2.5)], BRICK, 20)
+			stone.lathe(at, [Vector2(1.7, 2.42), Vector2(1.9, 2.52), Vector2(1.9, 2.7), Vector2(1.6, 2.7)], STONE.lightened(0.08), 20)
+			for k in 7:
+				var a := PI * k / 6
+				var out := Vector3(cos(a), 0, sin(a))
+				stone.box(at + out * 1.68 + Vector3(0, 0.95, 0), Vector3(0.6, 1.1, 0.2), STONE, a - PI / 2)
+				kits.light.box(at + out * 1.76 + Vector3(0, 1.05, 0), Vector3(0.36, 0.85, 0.1), Color.WHITE, a - PI / 2)
+			var dome: Array = []
+			for k in 8:
+				dome.append(Vector2(cos(PI / 2 * k / 7) * 1.7, 2.7 + sin(PI / 2 * k / 7) * 1.6))
+			kits.slate.lathe(at, dome, Color("a9d8d0"), 20)
+			# The open slit, and the telescope that looks out of it.
+			for k in 6:
+				var a := 0.15 + k * 0.22
+				stone.rod(at + Vector3(-0.3, 2.7 + sin(a) * 1.62, cos(a) * 1.72), at + Vector3(0.3, 2.7 + sin(a) * 1.62, cos(a) * 1.72), 0.15, Color("20262e"), 5)
+			stone.rod(at + Vector3(0, 3.1, 0.6), at + Vector3(0, 4.35, 2.1), 0.2, BRASS, 12)
+			stone.rod(at + Vector3(0, 4.2, 1.92), at + Vector3(0, 4.45, 2.22), 0.27, BRASS.darkened(0.12), 12)
+			stone.lathe(at, [Vector2(0.14, 4.25), Vector2(0.18, 4.4), Vector2(0.04, 4.8), Vector2(0.0, 4.85)], BRASS, 8)
 		"kiln":
 			stone.lathe(at, [Vector2(1.75, -0.05), Vector2(1.7, 0.3)], STONE.darkened(0.15), 16)
 			var dome: Array = [Vector2(1.6, 0.28)]
@@ -544,7 +593,7 @@ func _window_frame(kits: Dictionary, places: Dictionary, i: int) -> void:
 			kits.brick.box(at + Vector3(x * (s.x + 1.1), 0, -0.4), Vector3(1.2, 3.6, 0.5), BRICK)
 			for k in 2:
 				kit.box(at + Vector3(x * (s.x + 0.85 + k * 0.55), 3.6, -0.4), Vector3(0.32, 0.34, 0.6), STONE)
-	elif Isles.LIST[i].mark == "dome":
+	elif Isles.LIST[i].mark == "dome" and not atlas.plots.has(i):
 		var base := at + Vector3(0, 0, -5.2)
 		kits.brick.lathe(base, [Vector2(1.75, -0.05), Vector2(1.7, 1.5)], BRICK, 24)
 		kit.lathe(base, [Vector2(1.7, 1.42), Vector2(1.86, 1.52), Vector2(1.86, 1.66), Vector2(1.6, 1.66)], STONE.lightened(0.08), 24)

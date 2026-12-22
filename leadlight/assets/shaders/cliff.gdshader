@@ -8,6 +8,7 @@ uniform vec3 light_rock : source_color = vec3(0.68, 0.57, 0.48);
 uniform vec3 dark_rock : source_color = vec3(0.36, 0.33, 0.5);
 uniform float top;
 uniform float depth;
+uniform float grown = 1.0; // how far the grass hangs down
 varying vec3 place;
 varying float turn;
 
@@ -23,6 +24,7 @@ void fragment() {
 	vec3 c = mix(light_rock, dark_rock, clamp(ledge * 1.25, 0.0, 1.0));
 	c *= n.r > 0.66 ? 1.1 : (n.r < 0.3 ? 0.86 : 1.0);
 	float hang = below - 0.25 - n.g * n.g * 1.9;
+	hang = below - (below - hang) * grown;
 	c = mix(c, c * 0.55, step(hang, 0.12));
 	c = mix(c, grass, step(hang, 0.0));
 	ALBEDO = dim(c);

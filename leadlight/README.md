@@ -130,10 +130,12 @@ and keep it out of this repository, and set the export format to AAB.
   and without colour blindness.
 
 - Island models: `python3 -I tools/models/pack.py out.glb folder Name ...` packs chosen glTF models into
-  one file, with fewer and larger leaves and the smooth normals that the ink lines need.
+  one file, with fewer and larger leaves and the smooth normals that the ink lines need. `Name:0.4` keeps 40% of a
+  model's triangles.
   `tools/models/figure.py` makes the glazier, `tools/models/cobble.py` the paving of the squares.
-- Islands: `src/world/atlas.gd` lays them out from a seed. An island with a drawing in `src/world/plot.gd` gets
-  terraces, water, houses and squares where the drawing puts them, built by `src/world/mason.gd`.
+- Islands: `src/world/atlas.gd` lays them out from a seed. An island with a drawing in `src/world/drawings.gd`
+  (so far the first six) gets terraces, water, houses and gardens where the drawing puts them. `plot.gd` says where one
+  can walk on it and `mason.gd` builds it. `tests/world.gd` finds things that overlap or hang over the edge.
 
 The island models are CC0 kits by Quaternius, listed in `assets/models/CREDITS.md`.
 Fonts are Alegreya Sans and Grenze Gotisch, under the SIL Open Font License in `assets/fonts`.
