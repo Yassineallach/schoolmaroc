@@ -43,8 +43,8 @@ func build(k: Kit, _round) -> void:
 	k.pendulum(Vector3(0, 16.2, -30), 11.0, 1.7, 0.95, 1.75, 2.0, "z", Mats.ORANGE, 11.0)
 	k.plat(Vector3(0, 5.5, -42), Vector3(16, 1, 6), Color("d8ecff"), Color("bcdcff"), Mats.BLUE)
 	k.conveyor(Vector3(0, 5.5, -53), Vector3(14, 1, 16), Vector2(0, 1), 3.2, Mats.BLUE)
-	k.hammer(Vector3(-3.5, 12.2, -49), 5.2, 1.8, 0.0, "z", Mats.RED, 11.0)
-	k.hammer(Vector3(3.5, 12.2, -56), 5.2, -1.9, 1.4, "z", Mats.ORANGE, 11.0)
+	k.hammer(Vector3(-3.5, 12.2, -49), 5.2, 1.8, 0.0, "z", Mats.RED, 11.0, Vector2(-4.4, 11.4))
+	k.hammer(Vector3(3.5, 12.2, -56), 5.2, -1.9, 1.4, "z", Mats.ORANGE, 11.0, Vector2(-11.4, 4.4))
 	k.plat(Vector3(0, 5.5, -62.25), Vector3(14, 1, 2.5), Color("fff0c4"), Color("ffe08a"), Mats.ORANGE)
 	for kk in ROWS.size():
 		for side in [-1, 1]:

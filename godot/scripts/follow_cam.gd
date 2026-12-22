@@ -17,6 +17,9 @@ var dip := 0.0
 var dip_v := 0.0
 var speed_fov := 0.0
 var ahead := Vector3.ZERO
+## Stay above the floor when the racer falls off, and look down after them.
+var hold_height := false
+var ground_y := 0.0
 var noise := FastNoiseLite.new()
 const FOV := 62.0
 var mode := "follow"
@@ -46,6 +49,7 @@ func snap(p: Vector3, y := 0.0) -> void:
 	pitch = 0.32
 	mode = "follow"
 	smooth = p
+	ground_y = p.y
 	follow(0.0, p, true)
 
 ## Ground-plane basis for movement relative to the camera.
@@ -118,6 +122,9 @@ func follow(dt: float, target: Vector3, instant := false, moving := false, vel :
 		yaw += dt * 0.35
 	if auto_align and moving and mode == "follow" and clock - last_manual > 2.5:
 		yaw += wrapf(0.0 - yaw, -PI, PI) * minf(1.0, dt * 0.6)
+	var real_y := target.y
+	if hold_height and mode == "follow":
+		target.y = maxf(target.y, ground_y - 1.2)
 	if instant:
 		smooth = target
 	else:
@@ -137,7 +144,7 @@ func follow(dt: float, target: Vector3, instant := false, moving := false, vel :
 	if shake_amt > 0.0:
 		shake_amt = maxf(0.0, shake_amt - dt * 1.7)
 	global_position = pos + Vector3(0, dip, 0)
-	look_at(smooth + ahead + Vector3(0, 1.4 + dip * 0.6, 0))
+	look_at(smooth + ahead + Vector3(0, 1.4 + dip * 0.6 + clampf(real_y - target.y, -7.0, 0.0) * 0.7, 0))
 	if shake_amt > 0.0:
 		# smooth noise, squared: small knocks stay small, big ones really rattle
 		var s := shake_amt * shake_amt

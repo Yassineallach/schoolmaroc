@@ -206,9 +206,63 @@ func _build_clouds() -> void:
 		for k in 5:
 			var s := randf_range(5, 11)
 			_m(puff, cloud_mat, Transform3D(Basis.from_scale(Vector3(s, s * 0.6, s)), Vector3(k * 7 - 14 + randf_range(-2, 2), randf_range(-2, 2), randf_range(-3, 3))), g)
+		_bake_cloud(g)
 		g.set_meta("speed", randf_range(0.5, 1.6))
 		add_child(g)
 		clouds.append(g)
+
+## A cloud is one mesh too, but keeps its own material because the mood recolours it.
+func _bake_cloud(g: Node3D) -> void:
+	var st := SurfaceTool.new()
+	for mi in g.get_children():
+		st.append_from(mi.mesh, 0, mi.transform)
+		mi.free()
+	_m(st.commit(), cloud_mat, Transform3D.IDENTITY, g)
+
+static var _paint: StandardMaterial3D
+
+## Joins the plain-coloured pieces of a prop into one mesh (colour per vertex), so a phone draws it in one go.
+## Striped pieces and labels stay as they are.
+func _bake(g: Node3D) -> void:
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+	for mi in g.get_children():
+		if not mi is MeshInstance3D or not mi.material_override is StandardMaterial3D or mi.material_override.albedo_texture:
+			continue
+		var arr: Array = mi.mesh.surface_get_arrays(0)
+		var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var nrm: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+		var turn: Basis = mi.transform.basis.inverse().transposed()
+		var base := verts.size()
+		var c: Color = mi.material_override.albedo_color
+		for i in v.size():
+			verts.append(mi.transform * v[i])
+			norms.append((turn * nrm[i]).normalized())
+			cols.append(c)
+		if arr[Mesh.ARRAY_INDEX] == null or arr[Mesh.ARRAY_INDEX].is_empty():
+			for i in v.size():
+				idx.append(base + i)
+		else:
+			for i in arr[Mesh.ARRAY_INDEX]:
+				idx.append(base + i)
+		mi.free()
+	if verts.is_empty():
+		return
+	if not _paint:
+		_paint = Mats.mat(Color.WHITE, 0.32).duplicate()
+		_paint.vertex_color_use_as_albedo = true
+		_paint.vertex_color_is_srgb = true
+	var out := []
+	out.resize(Mesh.ARRAY_MAX)
+	out[Mesh.ARRAY_VERTEX] = verts
+	out[Mesh.ARRAY_NORMAL] = norms
+	out[Mesh.ARRAY_COLOR] = cols
+	out[Mesh.ARRAY_INDEX] = idx
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out)
+	_m(mesh, _paint, Transform3D.IDENTITY, g)
 
 func _float(n: Node3D, y := 0.0, size := 0.5, turn := 0.0) -> void:
 	if n.get_parent() == null:
@@ -235,6 +289,7 @@ func _build_fair() -> void:
 		for k in 6:
 			var b := Basis(Vector3.UP, TAU * k / 6.0) * Basis(Vector3.BACK, -0.45)
 			_m(_ball(1.0, 2.0, 14), Mats.mat(Color("3ccf7a") if k % 2 else Color("2fb86a"), 0.3), Transform3D(b * Basis.from_scale(Vector3(3.6, 0.55, 1.25)), top + Vector3(0, 1.0, 0) + b * Vector3(3.0, 0, 0)), g)
+		_bake(g)
 		_float(g, 0.0, 0.5, 0.0)
 	# spinning pinwheels on striped masts
 	for i in 6:
@@ -250,6 +305,7 @@ func _build_fair() -> void:
 			var b := Basis(Vector3.BACK, TAU * k / 6.0)
 			_m(_ball(1.0, 2.0, 12), Mats.mat(TOY[(i + k) % 6], 0.3), Transform3D(b * Basis(Vector3.UP, 0.35) * Basis.from_scale(Vector3(1.5, 3.4, 0.6)), b * Vector3(0, 3.9, 0)), w)
 		_m(_ball(1.5), Mats.mat(Color("ffd23f"), 0.3), Transform3D.IDENTITY, w)
+		_bake(w)
 		decor.add_child(g)
 		wheels.append([w, randf_range(0.5, 1.1) * side])
 	# big striped hoops standing in the water
@@ -265,8 +321,9 @@ func _build_fair() -> void:
 		_m(Mats.rbox(Vector3(2.6, 2.2, 2.6), 0.5), Mats.mat(Color("c98a55"), 0.7), Transform3D(Basis(), Vector3(0, -12.2, 0)), g)
 		for s in 4:
 			_m(_tube(0.07, 0.07, 3.0), Mats.mat(Color.WHITE), Transform3D(Basis(), Vector3(1.1 if s % 2 else -1.1, -9.9, 1.1 if s > 1 else -1.1)), g)
+		_bake(g)
 		add_child(g)
-		flyers.append([g, Vector3((-1 if i % 2 else 1) * randf_range(48, 85), randf_range(20, 38), 0 - i * 48), 9.0, randf_range(0.04, 0.08), randf() * TAU])
+		flyers.append([g, Vector3((-1 if i % 2 else 1) * randf_range(80, 120), randf_range(24, 46), 0 - i * 48), 9.0, randf_range(0.04, 0.08), randf() * TAU])
 	# the blimp with the game's name flies a slow circle
 	var bl := Node3D.new()
 	_m(_ball(6.0, 26.0, 24), _stripes(Color("ff6fae"), 6, Vector3(2, 1, 1)), Transform3D(Basis(Vector3.BACK, PI / 2), Vector3.ZERO), bl)
@@ -286,6 +343,7 @@ func _build_fair() -> void:
 		l.position = Vector3(0, 0.6, 6.15 * s)
 		l.rotation.y = 0.0 if s > 0 else PI
 		bl.add_child(l)
+	_bake(bl)
 	add_child(bl)
 	flyers.append([bl, Vector3(0, 40, -120), 95.0, 0.035, 0.0])
 	# the orange hero as a giant parade balloon, waving from the lagoon

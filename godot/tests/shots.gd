@@ -87,6 +87,23 @@ func _ready() -> void:
 			main.ui.controls.show_touch = false
 			print("clip starts at frame ", Engine.get_process_frames())
 			await get_tree().create_timer(float(args[3])).timeout
+		"fall":
+			# walking off the edge: the camera stays up and looks down
+			main.start_practice("hammer")
+			main.intro_t = 0.05
+			await _wait(0.4)
+			main.rnd.countdown = 0.1
+			main.player.pending_tp = Vector3(0, 0.9, -22)
+			await _wait(0.8)
+			await _shot("fall_bridge")
+			main.player.pending_tp = Vector3(3.6, 0.6, -24)
+			await _wait(0.45)
+			await _shot("fall_1")
+			await _wait(0.3)
+			await _shot("fall_2")
+			main.ui.open_settings("menu")
+			await _wait(0.4)
+			await _shot("settings")
 		"impact":
 			# a real hit without autopilot: stars, hit-pause, camera, and time runs normally again afterwards
 			main.start_practice("whirly")

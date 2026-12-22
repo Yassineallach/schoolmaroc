@@ -13,6 +13,8 @@ const AIR_ACC := 15.0
 const FALL_G := 9.0
 const HOP_G := 26.0
 const CLIMB_T := 0.42
+## No collision may throw anybody faster than this (sideways, up).
+const MAX_THROW := Vector2(20.0, 26.0)
 const PROBE_OFFS := [Vector3.ZERO, Vector3(0.28, 0, 0), Vector3(-0.28, 0, 0), Vector3(0, 0, 0.28), Vector3(0, 0, -0.28)]
 
 var cid := 0
@@ -331,6 +333,11 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 		physics_material_override.bounce = 0.35
 
 	var v := st.linear_velocity
+	var fast := Vector2(v.x, v.z).length()
+	if fast > MAX_THROW.x:
+		v.x *= MAX_THROW.x / fast
+		v.z *= MAX_THROW.x / fast
+	v.y = minf(v.y, MAX_THROW.y)
 	if pending_dv != Vector3.ZERO:
 		v = Vector3(v.x * 0.25, maxf(v.y * 0.3, 0.0), v.z * 0.25) + pending_dv
 		pending_dv = Vector3.ZERO

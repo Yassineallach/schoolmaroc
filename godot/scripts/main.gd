@@ -286,6 +286,8 @@ func _next_round() -> void:
 	# the camera only turns back to "forward" where there is a forward
 	cam.auto_align = bool(G.setting("auto_cam")) and rnd.mode == "race"
 	cam.avoid_walls = rnd.course.id == "starfall"
+	# falling between floors is part of these two rounds, elsewhere it means you are out of the course
+	cam.hold_height = not rnd.course.id in ["honeycomb", "finalfall"]
 	rnd.player_qualified.connect(_on_player_qualified)
 	rnd.player_eliminated.connect(_on_player_eliminated)
 	rnd.over.connect(_on_round_over)
@@ -618,6 +620,9 @@ func _process(dt: float) -> void:
 	if hold_t > 0.0 and not fast:
 		hold_t -= real_dt
 		Engine.time_scale = hold_scale if hold_t > 0.0 and not get_tree().paused else 1.0
+		# Slowing time makes physics steps shorter. In a hit-pause they would last under a millisecond, and
+		# bodies that touch get thrown away at crazy speeds. Fewer steps of the usual length are safe.
+		Engine.physics_ticks_per_second = maxi(1, roundi(60.0 * Engine.time_scale))
 	_track_fps(real_dt)
 	if get_tree().paused:
 		return
@@ -678,6 +683,8 @@ func _process(dt: float) -> void:
 		spec_cycle(1)
 		tg = spec if spec else player
 	var v := tg.linear_velocity
+	if tg.grounded or cam.mode != "follow":
+		cam.ground_y = tg.global_position.y
 	cam.follow(real_dt, tg.global_position, false, Vector2(v.x, v.z).length() > 2.0 and tg.status == "active", v)
 	stage.follow(cam.smooth)
 	Sfx.listener = tg.global_position

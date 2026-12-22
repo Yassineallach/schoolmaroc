@@ -244,7 +244,7 @@ func pendulum(pivot: Vector3, length := 10.0, ball_r := 1.6, amp := 0.9, speed :
 	return m
 
 ## Hammer spinning windmill-style around a horizontal axis.
-func hammer(pivot: Vector3, arm := 5.0, speed := 2.0, phase := 0.0, axis := "z", color := Mats.ORANGE, power := 15.0) -> Mover:
+func hammer(pivot: Vector3, arm := 5.0, speed := 2.0, phase := 0.0, axis := "z", color := Mats.ORANGE, power := 15.0, legs := Vector2(-2.7, 2.7)) -> Mover:
 	var g := Node3D.new()
 	var a := CylinderMesh.new()
 	a.top_radius = 0.22
@@ -275,9 +275,22 @@ func hammer(pivot: Vector3, arm := 5.0, speed := 2.0, phase := 0.0, axis := "z",
 	post.top_radius = 0.3
 	post.bottom_radius = 0.4
 	post.height = pivot.y + 3
-	var pp := pivot + (Vector3(0, 0, -1.6) if axis == "z" else Vector3(-1.6, 0, 0))
-	pp.y = pivot.y / 2 - 1.5
-	_mesh(post, Mats.mat(Mats.BLUE), Transform3D(Basis(), pp))
+	# the frame stands beside the path, so nothing hides the racer
+	var back := Vector3(0, 0, -1.6) if axis == "z" else Vector3(-1.6, 0, 0)
+	var across := Vector3.RIGHT if axis == "z" else Vector3.BACK
+	for x in [legs.x, legs.y]:
+		var pp: Vector3 = pivot + back + across * x
+		pp.y = pivot.y / 2 - 1.5
+		_mesh(post, Mats.mat(Mats.BLUE), Transform3D(Basis(), pp))
+	var beam := CapsuleMesh.new()
+	beam.radius = 0.32
+	beam.height = legs.y - legs.x + 0.64
+	_mesh(beam, Mats.mat(Mats.BLUE), Transform3D(Basis(Vector3.FORWARD, PI / 2) if axis == "z" else Basis(Vector3.RIGHT, PI / 2), pivot + back + across * (legs.x + legs.y) / 2))
+	var axle := CylinderMesh.new()
+	axle.top_radius = 0.2
+	axle.bottom_radius = 0.2
+	axle.height = 1.6
+	_mesh(axle, Mats.mat(Mats.YELLOW), Transform3D(hb, pivot + back / 2))
 	return m
 
 func bounce_pad(p: Vector3, s := Vector2(4, 4), power := 17.0, push := Vector2.ZERO, color := Mats.MINT) -> void:
