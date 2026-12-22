@@ -18,6 +18,8 @@ ignored.
 
 - `room X` starts a square grid. The room named `O` is the outside. A room `A` to `D` is the
   inside of the box drawn as `A`. If there is no `O`, the first room must contain itself.
+- `=` is padding around a room that is not square, such as 7 by 3. The room starts inside it, and its
+  doorways are in the middle of its own sides. Both sides of the room are odd.
 - `#` wall, `.` floor, `p` player, `y` yellow crate, `A` to `D` room boxes.
 - Goals: `@` player, `*` crate, `a` to `d` that room box.
 - `over ROOM X Y GOAL` puts a goal under something that starts on it.

@@ -16,6 +16,7 @@ const DEGREES := 3  # endless loops inside endless loops, at most
 class Room:
 	var name: String
 	var size: int
+	var area: Rect2i  # the part that is the room. A long box is padded out to a square
 	var walls: PackedByteArray
 	var hidden := false
 	var goals: Array[Goal] = []
@@ -327,9 +328,9 @@ func _leave(e: int, trip: _Trip) -> bool:
 	var climbed := PackedInt32Array()
 	var degree := 0
 	while true:
-		var size := rooms[at.x].size
+		var area := rooms[at.x].area
 		var to := at + Vector3i(0, DIRS[trip.d].x, DIRS[trip.d].y)
-		if to.y >= 0 and to.z >= 0 and to.y < size and to.z < size:
+		if area.has_point(Vector2i(to.y, to.z)):
 			trip.to = to
 			_outcome.exited = _outcome.exited or trip.changed
 			return true
@@ -363,10 +364,10 @@ func _leave(e: int, trip: _Trip) -> bool:
 			b = _box_of[at.x]
 			if b < 0 or pos[b].x < 0:
 				return false
-			trip.along_a += (at.z if trip.d & 1 else at.y) * trip.along_b
-			trip.along_b *= size
-			trip.rect = _outward(trip.rect, b, size)
-			trip.frame = _outward(trip.frame, b, size)
+			trip.along_a += (at.z - area.position.y if trip.d & 1 else at.y - area.position.x) * trip.along_b
+			trip.along_b *= area.size.y if trip.d & 1 else area.size.x
+			trip.rect = _outward(trip.rect, b, rooms[at.x].size)
+			trip.frame = _outward(trip.frame, b, rooms[at.x].size)
 			if is_flipped(b):
 				trip.turn()
 			trip.outer = b
@@ -456,9 +457,12 @@ func _enter(e: int, o: int, at: Vector3, trip: _Trip) -> int:
 		return STUCK
 	trip.visited.push_back(Vector4i(inner, trip.d, trip.along_a, trip.along_b))
 	var size := rooms[inner].size
-	var i := mini(trip.along_a * size / trip.along_b, size - 1)
-	trip.along_a = trip.along_a * size - i * trip.along_b
-	var cell: Vector2i = [Vector2i(i, size - 1), Vector2i(0, i), Vector2i(i, 0), Vector2i(size - 1, i)][trip.d]
+	var area := rooms[inner].area
+	var side := area.size.y if trip.d & 1 else area.size.x
+	var i := mini(trip.along_a * side / trip.along_b, side - 1)
+	trip.along_a = trip.along_a * side - i * trip.along_b
+	var far := area.size - Vector2i.ONE
+	var cell: Vector2i = area.position + ([Vector2i(i, far.y), Vector2i(0, i), Vector2i(i, 0), Vector2i(far.x, i)][trip.d] as Vector2i)
 	if trip.jumped:
 		trip.rect = Vector3(cell.x - DIRS[trip.d].x, cell.y - DIRS[trip.d].y, 1.0)
 		trip.frame = Vector3(-size, -size, size * 3.0)
@@ -561,6 +565,7 @@ func add_room(room_name: String, size: int, is_hidden := false) -> int:
 	var room := Room.new()
 	room.name = room_name
 	room.size = size
+	room.area = Rect2i(0, 0, size, size)
 	room.walls.resize(size * size)
 	room.hidden = is_hidden
 	rooms.push_back(room)

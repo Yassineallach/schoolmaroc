@@ -5,9 +5,13 @@ for n in range(N):
     names=['A','B','C'][:random.choice([1,2,2,3])]
     L=['level soup-%s-%d'%(sys.argv[1],n)]; tail=[]
     outer=random.random()<.75
-    rooms={}
+    rooms={}; cut={}
     sz={'O':7} if outer else {}
     for r in names: sz[r]=random.choice([3,4,5,5]) if outer or r!='A' else 7
+    for r in names:
+        if sz[r]!=4 and random.random()<.35:
+            k=random.randrange(1,sz[r],2) if sz[r]>3 else 1
+            cut[r]=random.choice([(sz[r],k),(k,sz[r])])
     items=[]
     for i,r in enumerate(names): items.append(r)
     twins=[]
@@ -39,6 +43,7 @@ for n in range(N):
         for y in range(s):
             for x in range(s):
                 e=x in(0,s-1) or y in(0,s-1)
+                if r in cut and (abs(2*x-s+1)>cut[r][0] or abs(2*y-s+1)>cut[r][1]): g.append('='); continue
                 if r=='O': c='#' if e or random.random()<.15 else '.'
                 else: c='#' if random.random()<(.45 if e else .12) else '.'
                 g.append(c)

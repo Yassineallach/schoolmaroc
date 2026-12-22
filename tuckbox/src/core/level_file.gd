@@ -53,13 +53,14 @@ static func build(level: Dictionary) -> Puzzle:
 	var players := 0
 	for r in level.rooms.size():
 		var rows: Array = level.rooms[r].rows
+		p.rooms[r].area = _area(rows)
 		for y in rows.size():
 			for x in rows.size():
 				var c: String = rows[y][x]
 				var at := Vector3i(r, x, y)
 				match c:
 					".": pass
-					"#": p.rooms[r].walls[y * rows.size() + x] = 1
+					"#", "=": p.rooms[r].walls[y * rows.size() + x] = 1
 					"p":
 						found.insert(players, [Puzzle.Kind.PLAYER, c, at, -1, -1])
 						players += 1
@@ -96,6 +97,17 @@ static func build(level: Dictionary) -> Puzzle:
 			minds += 1
 	p.finish_setup()
 	return p
+
+
+## The room without the padding that makes a long one square.
+static func _area(rows: Array) -> Rect2i:
+	var out := Rect2i()
+	for y in rows.size():
+		for x in rows.size():
+			if rows[y][x] != "=":
+				var cell := Rect2i(x, y, 1, 1)
+				out = out.merge(cell) if out.has_area() else cell
+	return out
 
 
 static func _add_goal(p: Puzzle, r: int, x: int, y: int, type: String) -> void:

@@ -531,3 +531,42 @@ goals yB
 need enter exit
 walls 0.2
 len 8 32
+; Long boxes
+recipe long-a
+outer 7
+room A 5x3 O
+crates 1
+need enter
+innergoal
+len 5 16
+recipe long-b
+outer 7
+room A 7x3 O
+crates 2 OA
+need enter exit
+innergoal
+len 10 30
+recipe long-c
+outer 7
+room A 3x7 O
+room B 5x3 O
+crates 1 OAB
+goals yA
+need boxexit
+len 12 32
+recipe long-d
+outer 7
+room A 7x3 O
+room B 3x5 OA
+crates 1 OA
+goals yB
+need boxenter
+len 12 34
+recipe long-e
+outer 7
+wide
+room A 7x3 O
+room B 3x7 O
+crates 1 OAB
+need cross
+len 8 30

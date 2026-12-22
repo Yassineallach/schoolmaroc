@@ -120,7 +120,7 @@ static int trace(int n, char** f) {
 struct Recipe {
   string name;
   int outer = 7;
-  struct R { char name; int n; string in; };
+  struct R { char name; int n; string in; int wd = 0, ht = 0; };
   vector<R> rooms;
   struct D { char g; char kind; char ref; string in; int degree; };
   vector<D> decls;
@@ -147,7 +147,8 @@ static vector<Recipe> readRecipes(const char* f) {
     if (k == "recipe") { out.emplace_back(); ss >> out.back().name; continue; }
     Recipe& r = out.back();
     if (k == "outer") ss >> r.outer;
-    else if (k == "room") { Recipe::R x; ss >> x.name >> x.n >> x.in; r.rooms.push_back(x); }
+    else if (k == "room") { Recipe::R x; string by; ss >> x.name >> by >> x.in;  // 5, or 7x3 for a long one
+      sscanf(by.c_str(), "%dx%d", &x.wd, &x.ht); if (!x.ht) x.ht = x.wd; x.n = max(x.wd, x.ht); r.rooms.push_back(x); }
     else if (k == "twin" || k == "inf" || k == "eps") { Recipe::D d; d.kind = k[0]; ss >> d.g >> d.ref >> d.in; if (!(ss >> d.degree)) d.degree = 1; r.decls.push_back(d); }
     else if (k == "crates") ss >> r.crates >> r.cratesIn;
     else if (k == "heavy") ss >> r.heavy;
@@ -194,7 +195,7 @@ struct Proto {
   }
 };
 
-static bool isFrame(const Room& r, int x, int y) { return x == 0 || y == 0 || x == r.n - 1 || y == r.n - 1; }
+static bool isFrame(const Room& r, int x, int y) { return !r.has(x, y) || r.edge(x, y); }
 
 static Pos freeCell(Proto& p, const string& in, Rng& g) {
   for (int t = 0; t < 400; t++) {
@@ -212,19 +213,20 @@ static Pos freeCell(Proto& p, const string& in, Rng& g) {
 
 static Proto sprout(const Recipe& rc, Rng& g) {
   Proto p;
-  auto add = [&](char name, int n, int doors) {
+  auto add = [&](char name, int n, int doors, int wd = 0, int ht = 0) {
     Room r; r.name = name; r.n = n; r.wall.assign(n * n, 0);
+    Level::narrow(r, wd ? wd : n, ht ? ht : n);
     Level::frame(r, doors);
     if (rc.wide && name != 'O') {
       for (int i = 0; i < n * n; i++) if (isFrame(r, i % n, i / n)) r.wall[i] = pick(g, 100) < 55;
       if (n % 2) for (int c : {0, n - 1, n * n - n, n * n - 1}) r.wall[c] = 1;
       else shutMiddle(r);
     }
-    for (int y = 1; y < n - 1; y++) for (int x = 1; x < n - 1; x++) if ((g() % 1000) < rc.walls * 1000) r.wall[y * n + x] = 1;
+    for (int y = 1; y < n - 1; y++) for (int x = 1; x < n - 1; x++) if (!isFrame(r, x, y) && (g() % 1000) < rc.walls * 1000) r.wall[y * n + x] = 1;
     p.rooms.push_back(r);
   };
   if (rc.outer) add('O', rc.outer, 0);
-  for (auto& r : rc.rooms) add(r.name, r.n, 1 + pick(g, 15));
+  for (auto& r : rc.rooms) add(r.name, r.n, 1 + pick(g, 15), r.wd, r.ht);
   for (auto& d : rc.decls) if (d.kind == 'e') add(d.g, 5, 1 + pick(g, 15));
   auto idx = [&](char c) { for (size_t i = 0; i < p.rooms.size(); i++) if (p.rooms[i].name == c) return (int)i; return -1; };
   auto put = [&](Box b, const string& in) { p.boxes.push_back(b); p.in.push_back(in); Pos q = freeCell(p, in, g); p.pos.push_back(q); };
@@ -268,7 +270,7 @@ static void mutate(Proto& p, const Recipe& rc, Rng& g) {
       int r = pick(g, (int)p.rooms.size()); Room& R = p.rooms[r];
       int x = pick(g, R.n), y = pick(g, R.n);
       if (isFrame(R, x, y)) {
-        if (R.name == 'O') continue;
+        if (R.name == 'O' || !R.has(x, y)) continue;
         int m = R.n / 2;
         if (R.n % 2 == 0 ? x == m || x == m - 1 || y == m || y == m - 1 : rc.wide ? (x == 0 || x == R.n - 1) && (y == 0 || y == R.n - 1) : x != m && y != m) continue;
       }
@@ -462,7 +464,7 @@ static string emit(const Proto& p, const string& id, const string& sol, const st
   for (size_t r = 0; r < p.rooms.size(); r++) {
     int n = p.rooms[r].n;
     vector<string> g(n, string(n, '.'));
-    for (int i = 0; i < n * n; i++) if (p.rooms[r].wall[i]) g[i / n][i % n] = '#';
+    for (int i = 0; i < n * n; i++) if (p.rooms[r].wall[i]) g[i / n][i % n] = p.rooms[r].has(i % n, i / n) ? '#' : '=';
     for (size_t b = 0; b < p.boxes.size(); b++) if (p.pos[b].r == (int)r) g[p.pos[b].y][p.pos[b].x] = p.boxes[b].name;
     for (auto& q : p.goals) if (q.p.r == (int)r) {
       char c = q.type >= 'A' && q.type <= 'F' ? (char)(q.type + 32) : q.type;

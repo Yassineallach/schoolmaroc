@@ -27,9 +27,12 @@ struct Pos {
 struct Room {
   char name = '?';
   int n = 0;
+  int ox = 0, oy = 0, wd = 0, ht = 0;  // the part that is the room; a long box is padded to a square
   std::vector<uint8_t> wall;
   bool hidden = false;  // built on demand by a paradox
   bool w(int x, int y) const { return wall[y * n + x]; }
+  bool has(int x, int y) const { return x >= ox && y >= oy && x < ox + wd && y < oy + ht; }
+  bool edge(int x, int y) const { return has(x, y) && (x == ox || y == oy || x == ox + wd - 1 || y == oy + ht - 1); }
 };
 
 struct Goal {
@@ -86,7 +89,7 @@ struct Level {
 
   int addRoom(char name, int n) {
     Room r;
-    r.name = name; r.n = n; r.wall.assign(n * n, 0);
+    r.name = name; r.n = r.wd = r.ht = n; r.wall.assign(n * n, 0);
     rooms.push_back(r);
     return (int)rooms.size() - 1;
   }
@@ -146,14 +149,19 @@ struct Level {
     boxOf.resize(rooms.size(), -1); infOf.resize(rooms.size(), none); epsOf.resize(rooms.size(), none);
     return i;
   }
+  // Pad a room so that only wd by ht cells in its middle are left.
+  static void narrow(Room& r, int wd, int ht) {
+    r.wd = wd; r.ht = ht; r.ox = (r.n - wd) / 2; r.oy = (r.n - ht) / 2;
+    for (int y = 0; y < r.n; y++) for (int x = 0; x < r.n; x++) if (!r.has(x, y)) r.wall[y * r.n + x] = 1;
+  }
   // Wall frame with doorways; bit d opens the side facing direction d.
   static void frame(Room& r, int doors) {
-    int n = r.n, m = n / 2;
-    for (int i = 0; i < n; i++) r.wall[i] = r.wall[(n - 1) * n + i] = r.wall[i * n] = r.wall[i * n + n - 1] = 1;
-    if (doors & 1) r.wall[m] = 0;
-    if (doors & 2) r.wall[m * n + n - 1] = 0;
-    if (doors & 4) r.wall[(n - 1) * n + m] = 0;
-    if (doors & 8) r.wall[m * n] = 0;
+    int n = r.n, x1 = r.ox + r.wd - 1, y1 = r.oy + r.ht - 1, mx = r.ox + r.wd / 2, my = r.oy + r.ht / 2;
+    for (int y = r.oy; y <= y1; y++) for (int x = r.ox; x <= x1; x++) if (r.edge(x, y)) r.wall[y * n + x] = 1;
+    if (doors & 1) r.wall[r.oy * n + mx] = 0;
+    if (doors & 2) r.wall[my * n + x1] = 0;
+    if (doors & 4) r.wall[y1 * n + mx] = 0;
+    if (doors & 8) r.wall[my * n + r.ox] = 0;
   }
 };
 
@@ -251,9 +259,9 @@ class Sim {
     Pos t = s.p[e];
     int seen[MAXR], n = 0, degree = 0;
     while (true) {
-      int sz = L.rooms[t.r].n;
+      auto& R = L.rooms[t.r];
       Pos to{t.r, (int8_t)(t.x + DX[tr.d]), (int8_t)(t.y + DY[tr.d])};
-      if (to.x >= 0 && to.y >= 0 && to.x < sz && to.y < sz) { tr.to = to; return true; }
+      if (R.has(to.x, to.y)) { tr.to = to; return true; }
       if (!L.rules.on[e == s.who[active] ? EXIT : BOXEXIT]) return false;
       int hit = -1;
       for (int i = 0; i < n; i++) if (seen[i] == t.r) { hit = i; break; }
@@ -273,7 +281,7 @@ class Sim {
         seen[n++] = t.r;
         int b = L.boxOf[t.r];
         if (b < 0 || s.p[b].r < 0) return false;
-        tr.f = {(tr.d & 1 ? t.y : t.x) * tr.f.b + tr.f.a, tr.f.b * sz};
+        tr.f = {(tr.d & 1 ? t.y - R.oy : t.x - R.ox) * tr.f.b + tr.f.a, tr.f.b * (tr.d & 1 ? R.ht : R.wd)};
         if (s.flipped(b) && !turn(tr)) return false;
         ev[EXIT]++;
         if (chainN > 1) ev[BOXEXIT]++;
@@ -369,10 +377,11 @@ class Sim {
     if (tr.n >= 24) return STUCK;
     if (!(tr.f == Along{})) { if (!L.rules.on[ASIDE]) return STUCK; ev[ASIDE]++; }
     tr.seen[tr.n++] = {(int8_t)in, (int8_t)tr.d, tr.f};
-    int n = L.rooms[in].n;
+    auto& R = L.rooms[in];
+    int n = tr.d & 1 ? R.ht : R.wd;
     int i = (int)std::min<int64_t>(tr.f.a * n / tr.f.b, n - 1);
     tr.f.a = tr.f.a * n - i * tr.f.b;
-    tr.to = Pos{(int8_t)in, (int8_t)(tr.d == 1 ? 0 : tr.d == 3 ? n - 1 : i), (int8_t)(tr.d == 2 ? 0 : tr.d == 0 ? n - 1 : i)};
+    tr.to = Pos{(int8_t)in, (int8_t)(R.ox + (tr.d == 1 ? 0 : tr.d == 3 ? R.wd - 1 : i)), (int8_t)(R.oy + (tr.d == 2 ? 0 : tr.d == 0 ? R.ht - 1 : i))};
     return into(e, tr);
   }
 
@@ -462,7 +471,12 @@ inline Level build(const RawLevel& raw) {
   for (auto& [c, rows] : raw.rooms) {
     int r = L.addRoom(c, (int)rows.size());
     for (int y = 0; y < (int)rows.size(); y++) for (int x = 0; x < (int)rows.size(); x++)
-      L.rooms[r].wall[y * rows.size() + x] = rows[y][x] == '#';
+      L.rooms[r].wall[y * rows.size() + x] = rows[y][x] == '#' || rows[y][x] == '=';
+    int x0 = 99, y0 = 99, x1 = -1, y1 = -1;
+    for (int y = 0; y < (int)rows.size(); y++) for (int x = 0; x < (int)rows.size(); x++) if (rows[y][x] != '=')
+      x0 = std::min(x0, x), y0 = std::min(y0, y), x1 = std::max(x1, x), y1 = std::max(y1, y);
+    auto& R = L.rooms[r];
+    R.ox = x0; R.oy = y0; R.wd = x1 - x0 + 1; R.ht = y1 - y0 + 1;
   }
   auto decl = [&](char g) -> const std::array<char, 4>* { for (auto& d : raw.decls) if (d[0] == g) return &d; return nullptr; };
   std::vector<std::pair<Box, Pos>> bs;
@@ -472,7 +486,7 @@ inline Level build(const RawLevel& raw) {
     for (int y = 0; y < (int)rows.size(); y++) for (int x = 0; x < (int)rows.size(); x++) {
       char c = rows[y][x];
       Pos p{(int8_t)r, (int8_t)x, (int8_t)y};
-      if (c == '#' || c == '.') continue;
+      if (c == '#' || c == '.' || c == '=') continue;
       if (c == 'p') bs.insert(bs.begin() + players++, {Box{PLAYER, 'p'}, p});
       else if (c == 'z') bs.push_back({Box{CRATE, 'z'}, p});
       else if (c == 'w') bs.push_back({Box{WALL, 'w'}, p});

@@ -42,6 +42,7 @@ var _was_in := 0  # room the player was in before the current move
 var _climb_turned := false  # whether the last _climb or _frame_between went through a mirror
 var _crops := {}
 var _mirrors := {}  # room -> the same room seen in a mirror
+var _dug := {}  # long room -> itself with passages through the padding
 var _solids := {}  # room -> which of its cells are drawn as wall
 var _busy_rooms := {}  # rooms that contain something moving
 var _t := 1.0
@@ -71,6 +72,7 @@ func show_puzzle(p: Puzzle) -> void:
 	scheme = Catalog.scheme_of(p.id)
 	_crops.clear()
 	_mirrors.clear()
+	_dug.clear()
 	_solids.clear()
 	_was_in = p.player_room()
 	_from.clear()
@@ -412,13 +414,35 @@ func _box_rect(b: int, mirror: bool) -> Vector3:
 	return _mirrored(rect, puzzle.rooms[at.x].size) if mirror else rect
 
 
-## Walls and goals of a room as they look from the other side.
-func _mirror_of(r: int) -> Puzzle.Room:
-	if not _mirrors.has(r):
-		var room := puzzle.rooms[r]
+## A long box has thick sides. Its doorways are drawn reaching right through them.
+func _dug_out(r: int) -> Puzzle.Room:
+	var room := puzzle.rooms[r]
+	if room.area.size == Vector2i.ONE * room.size:
+		return room
+	if not _dug.has(r):
 		var out := Puzzle.Room.new()
 		out.name = room.name
 		out.size = room.size
+		out.area = room.area
+		out.goals = room.goals
+		out.walls = room.walls.duplicate()
+		for y in room.size:
+			for x in room.size:
+				var door := Vector2i(x, y).clamp(room.area.position, room.area.end - Vector2i.ONE)
+				if (door.x == x) != (door.y == y) and not room.is_wall(door.x, door.y):
+					out.walls[y * room.size + x] = 0
+		_dug[r] = out
+	return _dug[r]
+
+
+## Walls and goals of a room as they look from the other side.
+func _mirror_of(r: int) -> Puzzle.Room:
+	if not _mirrors.has(r):
+		var room := _dug_out(r)
+		var out := Puzzle.Room.new()
+		out.name = room.name
+		out.size = room.size
+		out.area = room.area
 		out.hidden = room.hidden
 		out.walls = room.walls.duplicate()
 		for i in out.walls.size():
@@ -433,7 +457,7 @@ func _mirror_of(r: int) -> Puzzle.Room:
 
 
 func _draw_room(r: int, origin: Vector2, cell: float, depth: int, mirror: bool) -> void:
-	var room := _mirror_of(r) if mirror else puzzle.rooms[r]
+	var room := _mirror_of(r) if mirror else _dug_out(r)
 	var n := room.size
 	var full := Rect2(origin, Vector2(n, n) * cell)
 	if not full.intersects(Rect2(Vector2.ZERO, size)):
@@ -524,8 +548,11 @@ func _draw_floor(room: Puzzle.Room, light: Color, origin: Vector2, cell: float, 
 	var dark := light.darkened(0.13)
 	for y in n:
 		for x in n:
-			if (x + y) % 2 == 1 and not room.is_wall(x, y):
-				draw_rect(Rect2(origin + Vector2(x, y) * cell, Vector2(cell, cell)), dark)
+			if room.is_wall(x, y):
+				continue
+			var passage := room.area.has_area() and not room.area.has_point(Vector2i(x, y))
+			if passage or (x + y) % 2 == 1:
+				draw_rect(Rect2(origin + Vector2(x, y) * cell, Vector2(cell, cell)), light.darkened(0.45) if passage else dark)
 
 
 ## Walls are one carved block: corners round off only where the block ends.

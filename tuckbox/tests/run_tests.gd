@@ -85,7 +85,9 @@ func _check_shape(level: Dictionary) -> void:
 			continue
 		var boxed := p.box_of(r) >= 0
 		# Doorways away from the middle are for crossing from box to box, in their own worlds.
-		var wide: bool = level.id.get_slice("-", 0) in ["next", "mirror", "deep"]
+		var wide: bool = level.id.get_slice("-", 0) in ["next", "mirror", "deep", "side", "open"]
+		if room.area.size != Vector2i.ONE * room.size:
+			continue  # long boxes are looked at in _check_long
 		if boxed:
 			check(room.size % 2 == 1 or wide, "%s: room %s needs a middle" % [level.id, room.name])
 		for i in room.size:
@@ -225,6 +227,8 @@ func _check_new_rules() -> void:
 			"r", "p!O2,2 B~O3,2 C~B4,2"],
 		["crossing down into a mirror swaps the sides", "flip B\nroom O\n#####\n#####\n##A##\n##B##\n#####\nroom A\n#####\n#...#\n#...#\n#p..#\n#.###\nroom B\n###.#\n#...#\n#...#\n#...#\n#####",
 			"dd", "p!~B3,0 AO2,2 B~O2,3"],
+		["a long box is entered past its thick sides", "room O\n#####\n#...#\n#.p.#\n#.B.#\n#####\nroom B\n=====\n##.##\n.....\n#####\n=====",
+			"d", "p!B2,1 BO2,3"],
 		["two players move together", "room O\n#####\n#p..#\n#...#\n#.p.#\n#####", "r", "p!O2,1 p!O3,3"],
 		["one may be stuck", "room O\n#####\n#p..#\n#...#\n#..p#\n#####", "r", "p!O2,1 p!O3,3"],
 		["one pushed by the other does not move twice", "room O\n#####\n#pp.#\n#...#\n#...#\n#####", "r", "p!O2,1 p!O3,1"],
