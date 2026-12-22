@@ -1,0 +1,154 @@
+; Walking into boxes, and using a box as a passage.
+
+level enter-1
+room O
+#######
+#######
+#.....#
+#p...A#
+#.....#
+#######
+#######
+room A
+#####
+#...#
+..@.#
+#...#
+#####
+solution rrrrrr
+
+level enter-2
+room O
+#######
+#######
+#######
+#@py.A#
+#######
+#######
+#######
+room A
+#####
+#...#
+..*.#
+#...#
+#####
+solution rrrrlllll
+
+level enter-3
+room O
+#######
+#p..#.#
+#....A#
+#...#.#
+#####.#
+#@....#
+#######
+room A
+#####
+#...#
+....#
+#...#
+##.##
+solution rrdrrrrdddddllll
+
+level enter-4
+room O
+#######
+#...p.#
+#..#y*#
+#...A.#
+#.....#
+#...#.#
+#######
+room A
+##@##
+#...#
+.....
+#...#
+##.##
+solution ddldrrruruudd
+
+level enter-5
+room O
+#######
+#..y..#
+#...A*#
+#.....#
+#...y.#
+#...p.#
+#######
+room A
+##.##
+#...#
+...*.
+#...#
+##@##
+solution uuullurrrrrdd
+
+level enter-6
+room O
+#######
+#.....#
+#.pyA##
+#..#..#
+#.....#
+#.....#
+#######
+room A
+#####
+#...#
+....#
+#.*.#
+##@##
+solution rrrurddddrddluuuu
+
+level enter-7
+room O
+#######
+#...p.#
+#.y...#
+#.A##.#
+#.....#
+#.#...#
+#######
+room A
+##.##
+#...#
+...*@
+#...#
+#####
+solution llddddldrrrrdrrullll
+
+level enter-8
+room O
+#######
+#.....#
+#...#y#
+#.pyA.#
+#...@.#
+#.*..##
+#######
+room A
+##.##
+#...#
+*...#
+#...#
+##.##
+solution rrluurrddddrdllllulldrr
+
+level enter-9
+room O
+#######
+#.....#
+#....y#
+#py.A.#
+#...#@#
+#..#*.#
+#######
+room A
+##*##
+#...#
+....#
+#...#
+#####
+solution rrruurdddddldlrdruuuuuluurddd

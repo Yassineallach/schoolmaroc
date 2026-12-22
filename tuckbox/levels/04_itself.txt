@@ -1,0 +1,117 @@
+; Rooms that contain themselves. Level 3 introduces the twin.
+
+level itself-1
+room A
+#######
+#..#@.#
+#..#..#
+..p#.A#
+#..#..#
+#..#..#
+#######
+solution llluu
+
+level itself-2
+room A
+#######
+#@.#..#
+#..#..#
+...#pA#
+#..#..#
+#..#..#
+#######
+solution rruu
+
+level itself-3
+twin T A
+room O
+#######
+#..#..#
+#..#..#
+#pT#A.#
+#..#..#
+#..#.@#
+#######
+room A
+#####
+#...#
+....#
+#...#
+##.##
+solution rrrdddrd
+
+level itself-4
+room A
+###.###
+#.....#
+#...###
+@.##..#
+##pyA.#
+#..*..#
+#######
+solution rrurddddlldllr
+
+level itself-5
+room A
+###y###
+##.p..#
+#.#...#
+@.#*..#
+#..A#.#
+#....##
+#######
+solution uuduuuuuldrr
+
+level itself-6
+room A
+###*###
+#..y..#
+###...#
+#*.p#.#
+#.@y.##
+##aA..#
+#######
+solution drdluuuuudddld
+
+level itself-7
+room A
+###@###
+#....p#
+#..#.y#
+#.*#A..
+#..#..#
+##....#
+#######
+solution dldrdllulddrdllruuuuluud
+
+level itself-8
+room A
+###.###
+#*#...#
+#.y.#.#
+.py..#.
+#@A.###
+#a#####
+###.###
+over A 1 3 *
+solution urdruuuddldrdlulduurruuu
+
+level itself-9
+twin T A
+room O
+#######
+#.....#
+#....A#
+#..py.#
+#.....#
+#.....#
+#######
+room A
+#######
+#.....#
+#.....#
+#..#..*
+#.@...#
+#.....#
+###T###
+solution rdruuuuruldddlddruuuurull

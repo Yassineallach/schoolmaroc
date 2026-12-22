@@ -1,0 +1,199 @@
+; The long ones. Nothing new, no mercy.
+
+level app-1
+twin T A
+inf I A
+eps E A
+room O
+#######
+#.....#
+#....T#
+#..#E.#
+#...AI#
+#..p.##
+#######
+room A
+##.##
+#.#.#
+..a..
+#..##
+##.##
+room E
+##@##
+#.#.#
+.....
+#...#
+#####
+solution rulluurrdurlruuurdddudllrrrd
+
+level app-2
+twin T A
+inf I A
+eps E A
+room O
+#######
+####..#
+##.AIE#
+#...#.#
+#.g..##
+#..p..#
+#######
+room A
+#####
+#...#
+.T%##
+##..#
+##.##
+room E
+#####
+#####
+..##.
+#####
+#####
+over A 1 2 @
+solution lulururrrrrurdlllllddrulurrrrr
+
+level app-3
+inf I A
+room A
+###.###
+#.#A..#
+#..p..#
+.y....#
+###I#*#
+#@...##
+#######
+solution uuuldllrrurdduuuuddrurddllllll
+
+level app-4
+room O
+#########
+#...p#..#
+#.##.#.##
+#...##..#
+##..AB..#
+#..#.g.b#
+#.#...###
+#.##.#..#
+#########
+room A
+##.##
+#.@##
+.#.y.
+#..##
+##.##
+room B
+##y##
+#.#.#
+*#..#
+#...#
+#####
+over B 2 0 a
+solution lllddrrdrddruuuurrrurdldllurrurddd
+
+level app-5
+twin T A
+inf I A
+eps E A
+room O
+#######
+#.....#
+#.#yA.#
+##.ITp#
+#...E##
+#..#..#
+#######
+room A
+#####
+#...#
+#.#..
+#...#
+##.##
+room E
+#####
+#...#
+#....
+#...#
+##a##
+over O 3 2 @
+solution lruuldrdlllldldduuuruldddlluururrdluu
+
+level app-6
+twin T A
+inf I A
+eps E A
+room O
+#######
+#IATE.#
+##..#.#
+##....#
+#..#..#
+#.....#
+#######
+room A
+#####
+#...#
+.#..y
+#.p.#
+##g##
+room E
+#####
+#...#
+%#...
+#...#
+##.##
+over O 4 1 @
+solution ddrdrruulrddlluluuurrrlrddrddlluuururrlrrr
+
+level app-7
+room O
+#########
+#.......#
+#......p#
+#.......#
+#A#.....#
+#y.#....#
+#a..#...#
+#bB.....#
+#########
+room A
+##.##
+#...#
+.....
+#.#.#
+##.##
+room B
+##@##
+#.y##
+##...
+###.#
+#####
+solution dddddlllllrrruuuulllldddrdllludrrruuldrdllluu
+
+level app-8
+twin T A
+inf I A
+eps E A
+room O
+#######
+#.E.I.#
+#.##..#
+#..Ay##
+#.....#
+#....##
+#######
+room A
+#####
+#...#
+@p..#
+#.#.#
+##T##
+room E
+#####
+#...#
+.#..#
+#...#
+##.##
+over O 4 1 a
+over O 2 1 *
+solution llluurrrrldrruurudullrlluurrrddlddruuuudllrdrudl

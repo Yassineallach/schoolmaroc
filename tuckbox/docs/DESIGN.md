@@ -1,0 +1,26 @@
+# Design direction
+
+Reading this as: a phone puzzle game for people who like to think slowly, in a painted wooden toy
+style. Dial: ENERGY 2 / RHYTHM 2 / MOTION 2.
+
+| Decision | Reason |
+|---|---|
+| Warm paper background | Boards read as toys on a table, and it is easier on the eyes than white in long sessions |
+| Flat paint with a darker front edge on every block and button | Says "solid, pushable" with one trick, used for boxes, walls and buttons alike |
+| Red player, yellow crate, green eater, blue first room | The document's primary colours, spaced far apart in hue and lightness |
+| Plum, teal and rust for further rooms | Only used when a level has more than one room |
+| Night purple only for the infinite | The one dark surface in the game, so the void feels like somewhere else |
+| Planks, teeth, eyes and doorways on boxes and goals | Shape carries the meaning, colour repeats it |
+| Bagel Fat One for titles | Heavy rounded letters that look cut from the same wood |
+| Gabarito for everything else | Drawn for a maths learning platform: plain, friendly, clear at small sizes |
+| Worlds and levels are boxes with the real puzzle visible inside | The menu teaches the idea of the game: places are inside boxes |
+| Screens zoom into the box you tap and shrink back out | Same movement as entering and leaving a box in play |
+| The surroundings stay visible, dimmed, around the current room | You always know where each doorway leads |
+| No motion that loops, apart from an occasional blink | Nothing competes with thinking. "Less movement" removes zooms and flashes too |
+
+Text sits on paper or bone in ink, or on a paint colour in whichever of ink and bone has more
+contrast (`Palette.text_on`). Touch targets are at least 48 dp.
+
+The game is landscape only, either way up. The board sits in the middle, the arrows under the right
+thumb, and undo, redo and restart under the left. Menus are built to fit without scrolling down;
+the shelf of worlds slides sideways.

@@ -1,0 +1,203 @@
+; The endless way in, and the epsilon box it leads to.
+
+level in-1
+twin T A
+eps E A
+room O
+#######
+#..#..#
+#..#..#
+#pA#.E#
+#..#..#
+#..#..#
+#######
+room A
+#####
+##..#
+T#..#
+##..#
+#####
+room E
+#####
+#...#
+..@.#
+#...#
+#####
+solution rrr
+
+level in-2
+twin T A
+eps E A
+room O
+#######
+#..#..#
+#.#...#
+#...p.#
+#.#.A.#
+##.E..#
+#######
+room A
+##.##
+#...#
+.#..T
+#..##
+#####
+room E
+##.##
+#...#
+@#...
+#...#
+##.##
+solution dddrdrrlrr
+
+level in-3
+twin T A
+eps E A
+room O
+#######
+#E....#
+#A....#
+#..p..#
+#.y...#
+#.....#
+#######
+room A
+##.##
+#####
+#####
+#####
+##T##
+room E
+##.##
+#.#.#
+#...#
+#...#
+##@##
+over O 1 2 *
+solution dldluuuuud
+
+level in-4
+twin T A
+eps E A
+room O
+#######
+#...#.#
+##.#..#
+#.A#..#
+##E...#
+#.p...#
+#######
+room A
+#####
+#...#
+.#.T.
+#...#
+##.##
+room E
+##.##
+#...#
+@...#
+#...#
+#####
+solution uuuuuurrrlrr
+
+level in-5
+twin T A
+eps E A
+room O
+#######
+#...A.#
+#..E..#
+#py...#
+#.....#
+#.....#
+#######
+room A
+##.##
+#####
+#####
+#####
+##T##
+room E
+##.##
+#.###
+#..#.
+#.@.#
+##*##
+solution rurldrdruuuu
+
+level in-6
+twin T A
+eps E A
+room O
+#######
+#.....#
+##.pA##
+#E....#
+#.....#
+#..#..#
+#######
+room A
+##.##
+#.#.#
+.T..#
+#...#
+#####
+room E
+##@##
+#...#
+#...#
+#.#.#
+##.##
+solution rrdrrullllurddrdlluuuldddd
+
+level in-7
+twin T A
+eps E A
+room O
+#######
+#..#..#
+#.....#
+#.py..#
+#.#A.##
+##.E..#
+#######
+room A
+#####
+#...#
+...#T
+#...#
+##.##
+room E
+##.##
+##..#
+#...@
+#..##
+#####
+over O 3 5 *
+solution urrdlrddluruullldrurddruurul
+
+level in-8
+twin T A
+eps E A
+room O
+#######
+##....#
+#A.E.p#
+#.y...#
+#.....#
+##....#
+#######
+room A
+#####
+#####
+.####
+#####
+##T##
+room E
+#####
+#.@.#
+.#..#
+#..##
+##*##
+solution lluldrdlrddluludrruldluuuurul

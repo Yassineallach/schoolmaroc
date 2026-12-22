@@ -1,0 +1,147 @@
+extends SceneTree
+## Rules tests. Run with tests/run.sh, which also builds the C++ trace.
+##   godot --headless --path . --script tests/run_tests.gd -- [TRACE_FILE]
+
+const PuzzleScript := preload("res://src/core/puzzle.gd")
+const Reader := preload("res://src/core/level_file.gd")
+
+var _checks := 0
+var _failed := 0
+
+
+func _initialize() -> void:
+	var by_id := {}
+	for file in DirAccess.get_files_at("res://levels"):
+		if not file.ends_with(".txt"):
+			continue
+		var levels: Array[Dictionary] = Reader.load_all("res://levels/" + file)
+		for level in levels:
+			check(not by_id.has(level.id), "level id %s is used twice" % level.id)
+			by_id[level.id] = level
+			_check_shape(level)
+			_check_solution(level)
+	_check_undo(by_id)
+	_check_eating()
+	_check_resume(by_id)
+	var args := OS.get_cmdline_user_args()
+	if args.size() > 0:
+		_check_trace(args[0], by_id)
+	print("%d levels, %d checks, %d failed" % [by_id.size(), _checks, _failed])
+	quit(1 if _failed > 0 or by_id.is_empty() else 0)
+
+
+func check(ok: bool, what: String) -> void:
+	_checks += 1
+	if not ok:
+		_failed += 1
+		printerr("FAIL: ", what)
+
+
+## Boxes may only open at the middle of a side, because that is where you come in.
+func _check_shape(level: Dictionary) -> void:
+	var p: Puzzle = Reader.build(level)
+	check(p.boxes[0].kind == PuzzleScript.Kind.PLAYER, level.id + ": has a player")
+	var player_goals := 0
+	for r in p.rooms.size():
+		var room := p.rooms[r]
+		for goal in room.goals:
+			player_goals += 1 if goal.type == "@" else 0
+			check(not room.is_wall(goal.cell.x, goal.cell.y), level.id + ": a goal is inside a wall")
+			check(not room.hidden, level.id + ": a goal cannot be seen")
+		if room.hidden:
+			continue
+		var boxed := p.box_of(r) >= 0
+		if boxed:
+			check(room.size % 2 == 1, "%s: room %s needs a middle" % [level.id, room.name])
+		for i in room.size:
+			for edge: Vector2i in [Vector2i(i, 0), Vector2i(i, room.size - 1), Vector2i(0, i), Vector2i(room.size - 1, i)]:
+				if not room.is_wall(edge.x, edge.y):
+					check(boxed and i == room.size / 2, "%s: room %s is open at %s" % [level.id, room.name, edge])
+	check(player_goals == 1, level.id + ": needs exactly one player goal")
+	check(not p.is_solved(), level.id + ": starts solved")
+
+
+func _check_solution(level: Dictionary) -> void:
+	var p: Puzzle = Reader.build(level)
+	for i in level.solution.length():
+		check(not p.is_solved(), "%s: solved before move %d" % [level.id, i])
+		check(p.step(PuzzleScript.DIR_NAMES.find(level.solution[i])) != null, "%s: move %d is blocked" % [level.id, i])
+	check(p.is_solved(), level.id + ": stored solution does not solve it")
+
+
+func _check_undo(by_id: Dictionary) -> void:
+	for id in by_id:
+		var p: Puzzle = Reader.build(by_id[id])
+		var seen := [p.pos.duplicate()]
+		for c in by_id[id].solution:
+			p.step(PuzzleScript.DIR_NAMES.find(c))
+			seen.push_back(p.pos.duplicate())
+		var end := p.pos.duplicate()
+		for i in range(seen.size() - 2, -1, -1):
+			p.undo()
+			check(p.pos == seen[i], "%s: undo to move %d" % [id, i])
+		check(not p.undo(), id + ": undo stops at the start")
+		while p.redo():
+			pass
+		check(p.pos == end, id + ": redo returns to the end")
+		p.restart()
+		check(p.pos == seen[0], id + ": restart")
+		p.undo()
+		check(p.pos == end, id + ": a restart can be undone")
+
+
+## Which colour is left after `pushed` lands on `waiting` in a doorway.
+func _check_eating() -> void:
+	for case in [["g", "y", "g"], ["B", "y", "B"], ["B", "g", "g"], ["g", "B", "g"], ["B", "C", "B"], ["y", "y", "blocked"], ["y", "g", "blocked"]]:
+		var text := "level t\nroom O\n#######\n#######\n#######\n#@p%sA.#\n#######\n#######\n#######\n" % case[0]
+		text = text.replace("A.#", "A##")
+		text += "room A\n#####\n##..#\n%s#..#\n##..#\n#####\n" % case[1]
+		text += "room B\n###\n#.#\n###\nroom C\n###\n#.#\n###\n"
+		var level: Dictionary = Reader.parse(text)[0]
+		var p: Puzzle = Reader.build(level)
+		var moved := p.step(1) != null
+		var left := "blocked"
+		if moved:
+			left = p.boxes[p.box_at(1, 0, 2)].name
+		check(left == case[2], "%s pushed onto %s leaves %s, expected %s" % [case[0], case[1], left, case[2]])
+
+
+func _check_resume(by_id: Dictionary) -> void:
+	for id in by_id:
+		var p: Puzzle = Reader.build(by_id[id])
+		var half: int = by_id[id].solution.length() / 2
+		for c in by_id[id].solution.substr(0, half):
+			p.step(PuzzleScript.DIR_NAMES.find(c))
+		var q: Puzzle = Reader.build(by_id[id])
+		q.resume(p.pos)
+		for c in by_id[id].solution.substr(half):
+			q.step(PuzzleScript.DIR_NAMES.find(c))
+		check(q.is_solved(), id + ": can be finished after resuming")
+
+
+## Replay random play from the C++ rules and compare every position.
+func _check_trace(path: String, by_id: Dictionary) -> void:
+	var file := FileAccess.open(path, FileAccess.READ)
+	var steps := 0
+	while not file.eof_reached():
+		var part := file.get_line().split(" ", false)
+		if part.size() < 4:
+			continue
+		var p: Puzzle = Reader.build(by_id[part[0]])
+		var marks := part[2].split(",", false)
+		for i in part[1].length():
+			p.step(PuzzleScript.DIR_NAMES.find(part[1][i]))
+			steps += 1
+			if _digest(p) != marks[i].hex_to_int():
+				check(false, "%s: the two rule engines differ after %s" % [part[0], part[1].substr(0, i + 1)])
+				break
+		check(p.is_solved() == (part[3] == "1"), part[0] + ": engines agree on solved")
+	check(steps > 0, "trace file has content")
+	print("compared %d random steps with the C++ rules" % steps)
+
+
+func _digest(p: Puzzle) -> int:
+	var h := 7
+	for at in p.pos:
+		h = (h * 31 + (at.x + 1) * 961 + at.y * 31 + at.z) & 0xFFFFFFFF
+	return h

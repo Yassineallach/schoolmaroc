@@ -1,0 +1,177 @@
+; Eating: green eats a crate, a room eats a crate, green eats a room.
+
+level eat-1
+room O
+#######
+#######
+#######
+#@pg.A#
+#######
+#######
+#######
+room A
+#####
+##..#
+y#..#
+##..#
+#####
+over A 0 2 %
+solution rrlll
+
+level eat-2
+room O
+#######
+#######
+#######
+#@pA.B#
+#######
+#######
+#######
+room A
+#####
+#...#
+....#
+#...#
+#####
+room B
+#####
+##..#
+y#..#
+##..#
+#####
+over B 0 2 a
+solution rrlll
+
+level eat-3
+room O
+#######
+#######
+#######
+#pA.@B#
+#######
+#######
+#######
+room A
+#####
+#...#
+#...#
+#...#
+##.##
+room B
+#####
+##..#
+g#..#
+##..#
+#####
+solution rrr
+
+level eat-4
+room O
+#######
+#.....#
+#.....#
+#.....#
+#p....#
+#A....#
+#######
+room A
+##.##
+#..##
+.#%yg
+###.#
+##.##
+over A 3 2 @
+solution dddrluuurrdlll
+
+level eat-5
+room O
+#######
+#.#.y.#
+#..A..#
+#...###
+#..g..#
+#.p...#
+#######
+room A
+##.##
+##.##
+..#*.
+#.%.#
+##y##
+over O 4 1 @
+solution ruuuudrrullr
+
+level eat-6
+room O
+#######
+#..#..#
+#.pgA##
+#..y.##
+#.....#
+#...#.#
+#######
+room A
+##.##
+#...#
+y.@%#
+#*.##
+#####
+solution rrruruudlldrrlurdddldr
+
+level eat-7
+room O
+#######
+#...#.#
+#.###.#
+#....@#
+#...A.#
+#...p%#
+#######
+room A
+#####
+#...#
+gy.##
+##..#
+##.##
+solution uuuulrdddllurrrrurddddu
+
+level eat-8
+room O
+#######
+#..#..#
+#..#..#
+#.p.A.#
+#..#.@#
+#...#.#
+#######
+room A
+##g##
+#.y.#
+.y..*
+#%#.#
+#####
+solution rrrrrudrlllluurdddddrdlulduruu
+
+level eat-9
+room O
+#######
+#.....#
+#.A##.#
+#p.B@.#
+###..##
+#.....#
+#######
+room A
+##.##
+#.#.#
+..g..
+#..##
+##y##
+room B
+#####
+#...#
+..#.#
+#...#
+##.##
+over O 3 3 a
+solution urrrdduullldrluurdldrrdruuurrrl

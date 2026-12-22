@@ -1,0 +1,53 @@
+# Tuckbox
+
+A puzzle game about boxes that are also rooms, for Android. Godot 4.7, GDScript, no plugins.
+
+| Where | What |
+|---|---|
+| `src/core/` | Rules (`puzzle.gd`), level reader, world list, saving, sound |
+| `src/game/` | Board drawing and colours |
+| `src/ui/` | Screens, menu, buttons |
+| `levels/` | The puzzles, as text. Format in `docs/LEVELS.md` |
+| `tools/levelsmith/` | C++ solver and level search |
+| `tools/audio/make_audio.py` | Synthesises every sound and music loop |
+| `tests/` | Rules tests, click-through of every control, screenshot driver, icon painter |
+| `docs/` | `RULES.md`, `DESIGN.md`, `LEVELS.md` |
+
+## Run it
+
+Open the folder in Godot 4.7 and press Play. Keys: arrows or WASD to move, Z undo, Y redo,
+R restart, Esc menu. With a mouse, press the arrows or drag on the board.
+
+## Test it
+
+    tests/run.sh
+
+Needs `g++` and `godot` on the path (or `GODOT=/path/to/godot`). It proves every stored solution
+solves its level, checks undo, eating and resuming, and replays random play through both the C++
+and the GDScript rules, comparing every position.
+
+    xvfb-run godot --path . --script tests/clicks.gd -- menus
+    xvfb-run godot --path . --script tests/clicks.gd -- play
+
+These press every control with real touch and key events and check what happened. They keep their
+own save file, so your progress is safe.
+
+## Build for Android
+
+One-time setup: install the Android SDK (build-tools 35 or newer) and the Godot 4.7 export
+templates, then set the SDK and Java paths in Editor Settings > Export > Android.
+
+    godot --headless --path . --export-debug "Android" build/tuckbox-debug.apk
+    adb install -r build/tuckbox-debug.apk
+
+Debug builds have an "Open all" switch in the menu. Release builds do not.
+
+### Before Google Play
+
+- `package/unique_name` is `com.tuckbox.game`. Change it in `export_presets.cfg` if you want
+  your own domain in it. It can never change after the first upload.
+- Create your own release keystore, keep it out of git, and set it in the export dialog.
+- Play takes an `.aab`: install the Android build template (Project menu), turn on "Use Gradle
+  Build" and pick AAB as the format.
+- Check the name "Tuckbox" for trademarks in the countries you plan to sell in.
+- The icon in `assets/icon/` is a draft.

@@ -1,0 +1,102 @@
+; Pushing crates, one and several at a time.
+
+level push-1
+room O
+#######
+#######
+#######
+#.@py*#
+#######
+#######
+#######
+solution rll
+
+level push-2
+room O
+#######
+#######
+#######
+#@pyy.#
+#######
+#######
+#######
+over O 4 3 *
+over O 5 3 *
+solution rll
+
+level push-3
+room O
+#######
+#..*###
+#...###
+#.y...#
+#..p.@#
+#######
+#######
+solution luulurdrdrrd
+
+level push-4
+room O
+#######
+#.....#
+#.....#
+#..y..#
+#py..*#
+#.*@..#
+#######
+solution uurrdldrrdl
+
+level push-5
+room O
+#######
+#..@*.#
+#*....#
+#..yyp#
+#*.y..#
+#.....#
+#######
+solution ldludlurulur
+
+level push-6
+room O
+#######
+#...@*#
+#.*...#
+#py.y.#
+#..y..#
+#....*#
+#######
+solution rdrudrurdululur
+
+level push-7
+room O
+#######
+#.#...#
+#..y..#
+#py*..#
+#.#.#.#
+#...@*#
+#######
+solution rururrdlulddllddrrudr
+
+level push-8
+room O
+#######
+#.#..*#
+#.....#
+#....@#
+#.yy#*#
+#.p...#
+#######
+solution udrulurllurrdrulurdrd
+
+level push-9
+room O
+#######
+#*#...#
+#...y.#
+#..y..#
+#@.p#.#
+#*....#
+#######
+solution urrululdrdluldrdluludd

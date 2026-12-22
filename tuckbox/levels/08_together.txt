@@ -1,0 +1,231 @@
+; Every rule so far, mixed.
+
+level tog-1
+twin T A
+inf I A
+eps E A
+room O
+#######
+#.....#
+#.....#
+#.#...#
+##.AE.#
+#...TI#
+#######
+room A
+##.##
+###.#
+.#p..
+#...#
+#####
+room E
+##.##
+#...#
+a...#
+#...#
+#####
+over O 4 5 @
+solution rrruldldrr
+
+level tog-2
+room O
+#######
+#.....#
+#.....#
+#.....#
+#..pBA#
+#.#b@.#
+#######
+room A
+##y##
+#...#
+....#
+#...#
+##.##
+room B
+##.##
+#...#
+#...*
+#...#
+#####
+solution rurdddrdllll
+
+level tog-3
+twin T A
+room O
+#######
+#.....#
+#.....#
+#b.A..#
+#.....#
+#.....#
+#######
+room A
+#####
+#...#
+..B.#
+##.##
+##.##
+room B
+#####
+#.#.#
+#py.T
+#..##
+##.##
+over O 3 3 @
+over B 4 2 *
+solution rrrrrlrrlllr
+
+level tog-4
+twin T A
+inf I A
+eps E A
+room O
+#######
+#E....#
+#.....#
+#..pg.#
+#....A#
+#....I#
+#######
+room A
+##.##
+#.%.#
+#...#
+#...#
+##T##
+room E
+##.##
+#####
+.####
+#####
+#####
+over O 5 4 @
+solution rurdddudduuddddud
+
+level tog-5
+twin T A
+inf I A
+eps E A
+room O
+#######
+#.@...#
+#..E..#
+#p....#
+#..y#.#
+#.T.AI#
+#######
+room A
+#####
+#...#
+a#..*
+#...#
+##.##
+room E
+##.##
+#...#
+....#
+#...#
+##.##
+solution ddrrrluuuuurullll
+
+level tog-6
+twin T A
+inf I A
+eps E A
+room O
+#######
+#.....#
+#Eg..##
+#p..A.#
+#..#@.#
+#...I##
+#######
+room A
+##T##
+#.%.#
+.#.#.
+#...#
+##.##
+room E
+#####
+#...#
+#....
+#...#
+##.##
+solution urrurddddudduuddddud
+
+level tog-7
+twin T A
+room O
+#######
+#b....#
+#A....#
+#.....#
+#.....#
+#.....#
+#######
+room A
+##.##
+#...#
+.yB.@
+#.p*#
+##.##
+room B
+#####
+#...#
+#.#.#
+#...#
+##T##
+solution uuuuuduuuuulurrrrdddr
+
+level tog-8
+room O
+#########
+#.......#
+##......#
+#aABp.#.#
+#..#..b.#
+#.#.....#
+##......#
+#.......#
+#########
+room A
+#####
+#.###
+#..gy
+#.y.#
+##.##
+room B
+#####
+#...#
+#....
+#...#
+#####
+over A 4 2 @
+solution lldluulurrrrurrrdldrullll
+
+level tog-9
+room O
+#########
+#.......#
+#a.....##
+#@B..##.#
+#..A.ygp#
+#b###...#
+#....#..#
+##....#.#
+#########
+room A
+#####
+#...#
+#*..y
+#..##
+##.##
+room B
+##.##
+#...#
+...#.
+#...#
+##.##
+solution llllllluldddduururdrdlluldu

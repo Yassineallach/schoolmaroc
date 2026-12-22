@@ -1,0 +1,194 @@
+; World 1, pushing only
+recipe push-a
+outer 7
+crates 2
+walls 0.2
+len 8 22
+recipe push-b
+outer 7
+crates 3
+walls 0.2
+len 14 34
+; World 2, the player walks into boxes
+recipe enter-a
+outer 7
+room A 5 O
+crates 1
+need enter
+innergoal
+len 6 20
+recipe enter-b
+outer 7
+room A 5 O
+crates 2
+need enter boxenter
+innergoal
+len 10 30
+; World 3, bringing things back out, two rooms
+recipe exit-a
+outer 7
+room A 5 O
+crates 1 OA
+goals yA
+need exit boxexit
+len 10 28
+recipe exit-b
+outer 7
+room A 5 O
+room B 5 O
+crates 1 OAB
+goals y
+need boxenter boxexit
+len 14 36
+recipe exit-c
+outer 7
+room A 5 O
+room B 5 OA
+crates 1 OA
+goals yB
+need boxexit exit
+len 14 40
+; World 4, rooms that contain themselves
+recipe self-a
+ban inf eat
+outer 0
+room A 7 A
+crates 1 A
+player A
+goals y
+need exit
+walls 0.26
+len 8 26
+recipe self-b
+ban inf eat
+outer 0
+room A 7 A
+crates 2 A
+player A
+goals yA
+need boxenter
+walls 0.26
+len 12 34
+recipe self-c
+walls 0.24
+ban inf eat
+outer 7
+room A 7 O
+twin T A A
+crates 1 OA
+player OA
+goals y
+need enter
+len 12 36
+; World 5, the endless way in
+recipe within-a
+ban inf eat
+outer 7
+room A 5 O
+twin T A A
+eps E A O
+crates 0
+player O
+need eps
+innergoal
+len 5 30
+recipe within-b
+ban inf eat
+outer 7
+room A 5 O
+twin T A A
+eps E A O
+crates 1 OA
+player O
+need eps
+innergoal
+len 10 36
+; World 6, the endless way out
+recipe beyond-a
+outer 0
+room A 7 A
+inf I A A
+crates 1 A
+player A
+need inf
+walls 0.26
+len 6 30
+recipe beyond-b
+outer 7
+room A 5 O
+twin T A O
+inf I A O
+crates 1 OA
+player O
+need inf
+len 10 36
+; World 7, eating
+recipe eat-a
+outer 7
+room A 5 O
+crates 1 A
+greens 1
+need eat
+goals g
+len 8 24
+recipe eat-b
+outer 7
+room A 5 O
+crates 2 OA
+greens 1
+goals yg
+need eat
+len 10 32
+recipe eat-c
+outer 7
+room A 5 O
+room B 5 O
+crates 1 OA
+greens 1
+goals yA
+need eat
+len 10 36
+; World 8, everything together
+recipe mix-a
+outer 9
+room A 5 O
+room B 5 O
+crates 2 OAB
+greens 1
+goals yAB
+need eat boxexit
+len 20 50
+recipe mix-b
+ban inf eat
+outer 7
+room A 5 O
+room B 5 A
+twin T A B
+crates 1 OAB
+goals yB
+need boxenter exit
+player OAB
+len 16 50
+recipe mix-c
+outer 7
+room A 5 O
+twin T A OA
+inf I A O
+eps E A O
+crates 1 OA
+greens 1
+goals yg
+player OA
+need inf
+len 14 50
+recipe mix-d
+outer 7
+room A 5 O
+twin T A OA
+inf I A O
+eps E A O
+crates 1 OA
+goals yA
+player OA
+need eps
+len 14 50

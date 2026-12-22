@@ -1,0 +1,155 @@
+; Bringing things out of boxes, then through two boxes.
+
+level carry-1
+room O
+#######
+#..p..#
+#.....#
+#*.A..#
+#@.####
+#######
+#######
+room A
+##.##
+#...#
+.y..#
+#...#
+#####
+solution ddddllldl
+
+level carry-2
+room O
+#######
+###*###
+###.###
+#p.A..#
+###.@.#
+#######
+#######
+room A
+##.##
+#.#.#
+..y.#
+#...#
+##.##
+solution rrrrrdrrulllldluudrd
+
+level carry-3
+room O
+#######
+#..p..#
+#..y###
+#.....#
+#.#A..#
+##a..*#
+#######
+room A
+##.##
+#...#
+....@
+#...#
+#####
+solution dddddldrrrrll
+
+level carry-4
+room O
+#######
+#.p..##
+#.B.#.#
+#..#..#
+#.A#@.#
+#....##
+#######
+room A
+##.##
+#.y.#
+...#.
+#...#
+#####
+room B
+##.##
+#...#
+.....
+#.#.#
+##*##
+solution dddldrrrrruuu
+
+level carry-5
+room O
+#######
+#.p#..#
+#..yA.#
+##...a#
+#.#..##
+#...###
+#######
+room A
+##@##
+#.*.#
+....#
+#.#.#
+#####
+solution drrurddddllldlulurrurdd
+
+level carry-6
+room O
+#######
+##....#
+#.#...#
+#@A.yp#
+#B##..#
+#.###.#
+#######
+room A
+#####
+#...#
+#....
+#...#
+##*##
+room B
+##.##
+#...#
+....#
+#...#
+#####
+solution lllllulddddddrddluuuuu
+
+level carry-7
+room O
+#######
+#a....#
+##....#
+#...A.#
+#...p.#
+#.#...#
+#######
+room A
+##.##
+#.#.#
+#..*@
+##..#
+##y##
+solution urulllldlddudldrrdruuurullll
+
+level carry-8
+room O
+#######
+#.....#
+#..#p.#
+##y.B.#
+#.A..@#
+#..#.*#
+#######
+room A
+#####
+#...#
+...#.
+#...#
+##.##
+room B
+#####
+#...#
+#....
+#...#
+#####
+solution drdlllurruullddrdlllulldrrrrrrurd

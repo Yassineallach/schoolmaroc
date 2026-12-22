@@ -1,0 +1,107 @@
+class_name Kit
+extends RefCounted
+## Shared look for buttons and text: painted blocks with a darker front edge.
+
+const DISPLAY := preload("res://assets/fonts/BagelFatOne.ttf")
+const BODY := preload("res://assets/fonts/Gabarito.ttf")
+const TOUCH := 96.0  # 48 dp: two units to the dp
+
+static var _theme: Theme
+
+
+static func theme() -> Theme:
+	if _theme:
+		return _theme
+	_theme = Theme.new()
+	var text := FontVariation.new()
+	text.base_font = BODY
+	text.variation_opentype = {"wght": 600}
+	_theme.default_font = text
+	_theme.default_font_size = 32
+	_theme.set_font("font", "Primary", DISPLAY)
+	_theme.set_font_size("font_size", "Primary", 36)
+	_theme.set_color("font_color", "Label", Palette.INK)
+	paint(_theme, "Button", Palette.BONE, Palette.INK)
+	_theme.set_type_variation("Primary", "Button")
+	paint(_theme, "Primary", Palette.PLAYER, Palette.BONE)
+	_theme.set_stylebox("panel", "PanelContainer", panel())
+	return _theme
+
+
+static func paint(t: Theme, type: String, color: Color, text: Color) -> void:
+	t.set_stylebox("normal", type, block(color, false))
+	t.set_stylebox("hover", type, block(color.lightened(0.08), false))
+	t.set_stylebox("pressed", type, block(color.darkened(0.06), true))
+	t.set_stylebox("disabled", type, block(Palette.PAPER_DEEP, true))
+	t.set_stylebox("focus", type, focus_ring())
+	for state in ["font_color", "font_hover_color", "font_focus_color", "font_hover_pressed_color", "font_pressed_color"]:
+		t.set_color(state, type, text)
+	t.set_color("font_disabled_color", type, Palette.INK_SOFT)
+
+
+static func block(color: Color, down: bool) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = color
+	s.set_corner_radius_all(18)
+	s.border_color = color.darkened(0.26)
+	s.border_width_bottom = 3 if down else 10
+	s.expand_margin_top = -7.0 if down else 0.0
+	s.content_margin_left = 28
+	s.content_margin_right = 28
+	s.content_margin_top = 18 if down else 11
+	s.content_margin_bottom = 14 if down else 21
+	return s
+
+
+static func focus_ring() -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.draw_center = false
+	s.border_color = Palette.INK
+	s.set_border_width_all(5)
+	s.set_corner_radius_all(22)
+	s.set_expand_margin_all(6)
+	return s
+
+
+static func panel() -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = Palette.PAPER
+	s.set_corner_radius_all(26)
+	s.border_color = Palette.INK
+	s.set_border_width_all(5)
+	s.set_content_margin_all(32)
+	return s
+
+
+static func label(text: String, font_size: int, display := false) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", font_size)
+	if display:
+		l.add_theme_font_override("font", DISPLAY)
+	return l
+
+
+static func button(text: String, action: Callable, primary := false) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(0, TOUCH)
+	if primary:
+		b.theme_type_variation = "Primary"
+	b.pressed.connect(func() -> void:
+		Sound.play("tap", -4.0)
+		action.call())
+	return b
+
+
+## Screen area clear of notches and rounded corners, in canvas units.
+static func safe_rect(node: Control) -> Rect2:
+	var full := node.get_viewport_rect()
+	if not OS.has_feature("mobile"):
+		return full
+	var window := Vector2(DisplayServer.window_get_size())
+	var safe := Rect2(DisplayServer.get_display_safe_area())
+	if window.x <= 0 or safe.size.x <= 0:
+		return full
+	var k := full.size / window
+	return Rect2(safe.position * k, safe.size * k).intersection(full)
