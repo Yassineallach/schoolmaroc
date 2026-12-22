@@ -3,7 +3,7 @@ class_name Plot
 ## Islands without a drawing are laid out by Atlas from a seed.
 
 const HOUSE := 0.46  # metres to a unit of the village kit
-const BUILT: Array[String] = ["houses", "halls", "forges", "ferris", "huts", "ships", "castles"]  # what stands on a rectangle
+const BUILT: Array[String] = ["houses", "halls", "forges", "ferris", "huts", "ships", "castles", "screens", "rosettes", "easels"]  # what stands on a rectangle
 const DECK := 0.06  # how far a pier lies above the grass
 const SUNK := 0.16  # how far the water lies below the grass
 
@@ -253,12 +253,20 @@ func blocks() -> Array[Vector3]:
 			out.append(Vector3(centre.x + each.at.x, centre.y + each.at.y, kind[1]))
 	for s: Vector3 in part("solid"):
 		out.append(Vector3(centre.x + s.x, centre.y + s.y, s.z))
-	for kind: Array in [["tents", 0.15], ["scaffolds", 0.75], ["mounds", 0.1], ["turrets", 0.3], ["igloos", 0.15]]:
+	for kind: Array in [["tents", 0.15], ["scaffolds", 0.75], ["mounds", 0.1], ["turrets", 0.3], ["igloos", 0.15], ["dunes", -0.1]]:
 		for each: Dictionary in part(kind[0]):
 			out.append(Vector3(centre.x + each.at.x, centre.y + each.at.y, each.r + kind[1]))
 	for g: Dictionary in part("igloos"):
 		var door: Vector2 = centre + g.at + Vector2(0, g.r + 0.3).rotated(-g.turn)
 		out.append(Vector3(door.x, door.y, 0.75))
+	for c: Dictionary in part("crucibles"):
+		for foot: Vector3 in [Vector3(0, 0, 1.2), Vector3(0, 1.55, 1.2)]:
+			var on: Vector2 = centre + c.at + Vector2(foot.x, foot.y).rotated(-c.turn)
+			out.append(Vector3(on.x, on.y, foot.z))
+	for g: Dictionary in part("ribs"):
+		for side: int in [-1, 1]:
+			var foot: Vector2 = centre + g.at + Vector2(side * g.half, 0).rotated(-g.turn)
+			out.append(Vector3(foot.x, foot.y, 0.55))
 	for g: Dictionary in part("arches"):
 		for side: int in [-1, 1]:
 			var foot: Vector2 = centre + g.at + Vector2(side * 2.1, 0).rotated(-g.turn)

@@ -80,7 +80,7 @@ const LOOKS := {
 	"night": {"snow": true, "ground": ["33526c", "7298a4"], "leaf": ["2c5a7a", "78b2c0"], "pine": ["1f485e", "4e8c92"], "bloom": ["7c5cb0", "d8c2f6"]},
 	"sand": {"ground": ["b08648", "ecce8a"], "leaf": ["56803c", "b4cc66"], "pine": ["3a6640", "8aa85c"], "bloom": ["b8472c", "ffb066"]},
 	"glass": {"ground": ["9c6a4a", "dcae7c"], "leaf": ["2a7472", "8ccfb6"], "pine": ["1f5a5a", "66a894"], "bloom": ["c43a58", "ffa69c"]},
-	"ember": {"ground": ["6c4034", "b47860"], "leaf": ["b43c1c", "ffb03e"], "pine": ["4a4a2c", "93894a"], "bloom": ["9c1f2c", "ff8050"]},
+	"ember": {"molten": true, "ground": ["6c4034", "b47860"], "leaf": ["b43c1c", "ffb03e"], "pine": ["4a4a2c", "93894a"], "bloom": ["9c1f2c", "ff8050"]},
 	"ruby": {"ground": ["67506a", "b494a8"], "leaf": ["862848", "ea7e8e"], "pine": ["3a4a62", "7c94a8"], "bloom": ["a02a5c", "ffb0c8"]},
 }
 ## Sky overhead and at the horizon, haze, and the two lights with their strength.

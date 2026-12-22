@@ -93,7 +93,7 @@ func _drawn() -> void:
 					for y: int in [-1, 1]:
 						var corner: Vector2 = plot.centre + h.at + ((Plot.half(h) - Vector2(0.4, 0.4)) * Vector2(x, y)).rotated(-h.turn)
 						check(a.island_at(corner) == i, "%s: the one of its %s at %s stands on it" % [who, kind, h.at])
-		for kind: Array in [["tents", 0.0], ["scaffolds", 0.5], ["carousels", 2.2], ["cranes", 1.1], ["mounds", 0.0], ["turrets", 0.0]]:
+		for kind: Array in [["tents", 0.0], ["scaffolds", 0.5], ["carousels", 2.2], ["cranes", 1.1], ["mounds", 0.0], ["turrets", 0.0], ["dunes", 0.0], ["crucibles", 1.2]]:
 			for e: Dictionary in plot.part(kind[0]):
 				check(not a.can_stand(plot.centre + e.at), "%s: nobody walks through its %s" % [who, kind[0]])
 				for k in 8:
@@ -114,8 +114,13 @@ func _drawn() -> void:
 				check(a.island_at(p) == i, "%s: its ice keeps off the rim at %s" % [who, p - plot.centre])
 		for g: Dictionary in plot.part("igloos"):
 			check(not a.can_stand(plot.centre + g.at), who + ": nobody walks through an igloo")
-		for g: Dictionary in plot.part("arches"):
+		for g: Dictionary in plot.part("arches") + plot.part("ribs"):
 			check(a.can_stand(plot.centre + g.at), who + ": one can walk through its arch")
+		for g: Dictionary in plot.part("ribs"):
+			for side: int in [-1, 1]:
+				check(not a.can_stand(plot.centre + g.at + Vector2(side * g.half, 0).rotated(-g.turn)), who + ": nobody walks through the foot of a rib")
+		for m: Dictionary in plot.part("mosaics"):
+			check(a.can_stand(plot.centre + m.at), who + ": one can walk on its glass floor")
 		for m: Dictionary in plot.part("moats"):
 			for k in 24:
 				var p: Vector2 = plot.centre + m.at + Vector2.from_angle(TAU * k / 24) * m.r

@@ -13,7 +13,7 @@ const FIRST := [
 ]
 
 const NOWHERE := Vector2i(1 << 20, 0)
-const TALL: Array[String] = ["tree", "pine", "spire", "crag", "column", "twisted", "blossom", "house", "stone", "lamp"]
+const TALL: Array[String] = ["tree", "pine", "spire", "crag", "column", "twisted", "blossom", "house", "stone", "lamp", "palm", "glasstree", "pencil"]
 ## How much ground each thing takes up, and each landmark.
 const GIRTH := {"tree": 0.45, "pine": 0.45, "rock": 0.6, "crag": 0.9, "spire": 1.4, "column": 0.5, "bush": 0.6, "rose": 0.6,
 	"twisted": 0.5, "blossom": 0.45, "house": 1.35, "goods": 0.75, "stone": 0.5, "lamp": 0.3, "toadstool": 0.45, "reeds": 0.4, "wagon": 0.7,
@@ -21,9 +21,11 @@ const GIRTH := {"tree": 0.45, "pine": 0.45, "rock": 0.6, "crag": 0.9, "spire": 1
 	"sheep": 0.5, "rack": 0.7, "anchor": 0.4, "vane": 0.45, "apple": 0.45, "basket": 0.35, "stump": 0.45, "log": 0.7, "sign": 0.3, "scarecrow": 0.35, "topiary": 0.45, "birdbath": 0.45,
 	"casks": 0.8, "staves": 0.7, "ashlar": 0.75, "statue": 0.5, "candles": 0.5, "mirror": 0.5, "anvil": 0.45, "balloons": 0.4,
 	"heron": 0.35, "cattails": 0.45, "cairn": 0.6, "face": 0.6, "frog": 0.35, "bell": 0.5, "tally": 0.7,
-	"snowman": 0.45, "snowballs": 0.45, "crystal": 0.55, "kettle": 0.5, "fire": 0.6, "sled": 0.6, "seal": 0.6, "iceheron": 0.5}
+	"snowman": 0.45, "snowballs": 0.45, "crystal": 0.55, "kettle": 0.5, "fire": 0.6, "sled": 0.6, "seal": 0.6, "iceheron": 0.5,
+	"palm": 0.45, "cactus": 0.4, "bottle": 0.45, "panes": 0.75, "ingots": 0.65, "pencil": 0.3, "scroll": 0.6, "inkpot": 0.5, "ruby": 0.55, "glasstree": 0.5}
 const MARKS := {"lighthouse": 1.5, "windmill": 1.6, "well": 1.0, "circle": 2.0, "pavilion": 1.9, "tower": 1.4, "gate": 1.6, "kiln": 1.7, "barrow": 2.0, "observatory": 1.95, "dovecote": 1.1, "tun": 1.7, "key": 1.0, "candle": 1.4, "heron": 1.2, "scales": 2.5, "beacon": 1.5, "oldtree": 1.9,
-	"scowler": 1.5, "kettle": 1.8, "moon": 1.1, "fir": 1.6}
+	"scowler": 1.5, "kettle": 1.8, "moon": 1.1, "fir": 1.6,
+	"hourglass": 1.5, "plume": 1.5, "dividers": 1.7, "cone": 2.4, "lantern": 1.0}
 
 static var SPOTS: Array = _spots()
 
@@ -45,7 +47,7 @@ static func _spots() -> Array:
 	var out: Array = FIRST.duplicate()
 	for i in range(out.size(), Isles.LIST.size()):
 		var last: Dictionary = out[-1]
-		var r := 15.4 if i == Isles.LIST.size() - 1 else (16.0 if i < 33 else 14.4) + 0.5 * sin(i * 2.3)
+		var r := 15.4 if i == Isles.LIST.size() - 1 else 16.0 + 0.5 * sin(i * 2.3)
 		var x := (6.0 if i % 2 else -6.0) + 1.5 * sin(i * 1.7)
 		var far: float = last.r + r + 8.0
 		out.append({"at": Vector2(x, last.at.y - sqrt(far * far - pow(x - last.at.x, 2))), "r": r, "h": 3.4 + 2.6 * cos((i - 5) * 0.62)})
@@ -324,7 +326,9 @@ func _plan_drawn(i: int) -> Dictionary:
 	var props: Array = []
 	for t: Dictionary in plot.drawn.things:
 		var p: Vector2 = plot.centre + t.at
-		props.append({"kind": t.kind, "at": p, "size": t.size, "turn": t.get("turn", fposmod(p.x * 2.7 + p.y, TAU))})
+		var prop := t.merged({"turn": fposmod(p.x * 2.7 + p.y, TAU)})
+		prop.at = p
+		props.append(prop)
 		blocks.append(Vector3(p.x, p.y, GIRTH[t.kind] * t.size))
 	return {"altars": altars, "scenery": props, "floor": _floor(i, blocks)}
 

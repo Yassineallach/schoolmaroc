@@ -1,6 +1,7 @@
 shader_type spatial;
 // A stream seen from above, and the falls at both of its ends.
-// UV is (across from 0 to 1, metres downstream), UV2.x the width, and COLOR (falling, gone, still, not frozen).
+// UV is (across from 0 to 1, metres downstream), UV2.x the width, and COLOR (falling, gone, still, kind).
+// The kind is 1 for water, 0 for ice and 0.75 for molten glass.
 render_mode specular_disabled, cull_disabled;
 #include "cel.gdshaderinc"
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
@@ -16,20 +17,24 @@ void vertex() {
 
 void fragment() {
 	float falling = COLOR.r;
-	float down = UV.y - TIME * mix(0.55, 2.2, falling) * drift;
+	bool hot = abs(COLOR.a - 0.75) < 0.1;
+	vec3 low = hot ? vec3(0.78, 0.13, 0.02) : deep;
+	vec3 high = hot ? vec3(1.0, 0.36, 0.05) : shallow;
+	vec3 crest = hot ? vec3(1.0, 0.8, 0.3) : foam;
+	float down = UV.y - TIME * mix(0.55, 2.2, falling) * drift * (hot ? 0.4 : 1.0);
 	float across = UV.x * UV2.x;
 	float bank = min(UV.x, 1.0 - UV.x) * UV2.x;
 	float ripple = texture(noise, vec2(across * 0.16, down * 0.07)).r;
 	float streak = texture(noise, vec2(across * mix(0.3, 0.55, falling) + 0.4, down * mix(0.06, 0.035, falling))).b;
-	vec3 c = mix(deep, shallow, smoothstep(0.5, 0.52, ripple + 0.12 * falling) * 0.7);
-	c = mix(c, foam, smoothstep(0.0, 0.02, streak - mix(0.76, 0.52, falling)));
-	c = mix(c, foam, 1.0 - smoothstep(0.075, 0.09, bank + (ripple - 0.5) * 0.16));
+	vec3 c = mix(low, high, smoothstep(0.5, 0.52, ripple + 0.12 * falling) * 0.7);
+	c = mix(c, crest, smoothstep(0.0, 0.02, streak - mix(0.76, 0.52, falling)));
+	c = mix(c, crest, 1.0 - smoothstep(0.075, 0.09, bank + (ripple - 0.5) * 0.16));
 	if (COLOR.b > 0.5) {
 		float slow = TIME * 0.012 * drift;
 		float patches = texture(noise, spot * vec2(0.05, 0.09) + slow).r;
 		float glint = texture(noise, spot * vec2(0.07, 0.42) + vec2(-slow, slow * 1.5)).b;
-		c = mix(deep, shallow, smoothstep(0.5, 0.52, patches) * 0.7);
-		c = mix(c, foam, smoothstep(0.0, 0.02, glint - 0.86));
+		c = mix(low, high, smoothstep(0.5, 0.52, patches) * 0.7);
+		c = mix(c, crest, smoothstep(0.0, 0.02, glint - 0.86));
 	}
 	if (COLOR.a < 0.5) {
 		float cloudy = texture(noise, spot * 0.06).r;
@@ -43,7 +48,7 @@ void fragment() {
 		discard;
 	}
 	ALBEDO = dim(c);
-	EMISSION = dim(c) * 0.12;
+	EMISSION = dim(c) * (hot ? 0.75 : 0.12);
 	ROUGHNESS = 1.0;
 }
 

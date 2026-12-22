@@ -7,6 +7,7 @@ const WOOD := IslandBuilder.WOOD
 const SLATE := IslandBuilder.SLATE
 const ICE := Color("a4dcf2")
 const SNOW := Color("f4f9ff")
+const LEAD := Color("5e6875")
 
 var _b: IslandBuilder
 var _plot: Plot
@@ -18,6 +19,7 @@ var _town: Dictionary
 var _rng: RandomNumberGenerator
 var _water := SurfaceTool.new()
 var _drops := 0  # corners of the water so far
+var _kind := 1.0  # of water: 0.75 is molten glass
 
 
 func _init(b: IslandBuilder, plot: Plot) -> void:
@@ -33,6 +35,7 @@ func build(root: Node3D, kits: Dictionary, places: Dictionary, town: Dictionary,
 	_town = town
 	_rng = rng
 	_water.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_kind = 0.75 if Isles.look(_plot.island).has("molten") else 1.0
 	for t: Dictionary in _plot.terraces:
 		root.add_child(_top(t))
 		if t.face == "rock":
@@ -56,7 +59,8 @@ func build(root: Node3D, kits: Dictionary, places: Dictionary, town: Dictionary,
 			"moats": _moat, "basins": _basin, "piers": _pier, "boats": _boat, "toadhouses": _toadhouse, "henges": _henge, "compasses": _compass,
 			"wheels": _wheel, "halls": _hall, "forges": _forge, "cranes": _crane, "scaffolds": _scaffold, "garlands": _garland, "tents": _tent, "carousels": _carousel, "ferris": _ferris,
 			"mounds": _mound, "huts": _hut, "turrets": _turret, "arches": _arch, "aqueducts": _aqueduct, "ferries": _ferry, "sluices": _sluice, "waders": _wader,
-			"icefalls": _icefall, "igloos": _igloo, "auroras": _aurora, "ships": _ship, "castles": _castle}
+			"icefalls": _icefall, "igloos": _igloo, "auroras": _aurora, "ships": _ship, "castles": _castle,
+			"mosaics": _mosaic, "dunes": _dune, "crucibles": _crucible, "ribs": _rib, "screens": _screen, "rosettes": _rosette, "easels": _easel}
 	for kind: String in one:
 		for each: Dictionary in _plot.part(kind):
 			one[kind].call(each)
@@ -240,7 +244,7 @@ func _ribbon(rows: Array) -> void:
 		for side: int in [-1, 1]:
 			_water.set_uv(Vector2(side * 0.5 + 0.5, far))
 			_water.set_uv2(Vector2(r[1].length() * 2, 0))
-			_water.set_color(Color(r[2], r[3], r[4] if r.size() > 4 else 0.0, r[5] if r.size() > 5 else 1.0))
+			_water.set_color(Color(r[2], r[3], r[4] if r.size() > 4 else 0.0, r[5] if r.size() > 5 else _kind))
 			_water.add_vertex(r[0] + r[1] * side)
 		if k:
 			var v := _drops + k * 2
@@ -326,7 +330,7 @@ func _pool(p: Dictionary) -> void:
 		_kits.dressed.box(at + Vector3(cos(a), 0, sin(a)) * p.r - Vector3(0, 0.05, 0), Vector3(0.36, 0.24, TAU * p.r / n - 0.03), _grey().lightened(0.1), a)
 	_disc(at + Vector3(0, 0.07, 0), p.r - 0.12)
 	for k in 4:
-		if not p.has("hot"):
+		if not p.has("hot") and _kind == 1.0:
 			_lily(at + Vector3(cos(k * 1.9), 0, sin(k * 1.9)) * p.r * (0.35 + 0.1 * k))
 	if p.has("hot"):
 		for k in 2:
@@ -1110,6 +1114,221 @@ func _castle(c: Dictionary) -> void:
 	kit.box(t * Vector3(0, 1.5, 0.42), Vector3(1.5, 0.5, 0.5), ICE.lightened(0.3), -c.turn)
 	kit.torus(t * Vector3(0, 0.75, 0.62), t.basis.x * 0.6, Vector3.UP * 0.7, 0.13, SNOW, 16, 6, 0.5)
 	_kits.light.box(t * Vector3(0, 0.0, 0.42), Vector3(1.0, 1.3, 0.3), Color.WHITE, -c.turn, 0.8)
+
+
+## A flat piece with any number of corners that looks towards "out".
+func _face(kit: MeshKit, corners: Array, out: Vector3, c: Color) -> void:
+	var q := corners.duplicate()
+	if (q[2] - q[0]).cross(q[1] - q[0]).dot(out) < 0:
+		q.reverse()
+	for k in range(1, q.size() - 1):
+		kit.tri(q[0], q[k], q[k + 1], c)
+
+
+## A round floor of coloured glass between leads.
+func _mosaic(m: Dictionary) -> void:
+	var at := _at(m.at)
+	var r: float = m.r
+	_kits.dressed.lathe(at, [Vector2(r + 0.3, -0.05), Vector2(r + 0.3, 0.05), Vector2(r + 0.04, 0.05)], STONE.lightened(0.05), 32)
+	_kits.dressed.lathe(at, [Vector2(r + 0.05, 0.02), Vector2(0.0, 0.02)], LEAD, 32)
+	var turn: float = m.get("turn", 0.0)
+	for ring: Array in [[0.0, 0.17, 8, 1], [0.2, 0.5, 8, 0], [0.53, 0.76, 16, 2], [0.79, 0.99, 24, 4]]:
+		var n: int = ring[2]
+		for k in n:
+			var a: float = TAU * k / n + turn
+			var b: float = TAU * (k + 1) / n + turn
+			var gap: float = 0.03 / maxf(0.15, ring[1])
+			var corners: Array = []
+			var far: float = ring[1] * r
+			for spot: Array in [[a + gap * 1.4, ring[0] * r], [a + gap, far], [(a + b) / 2, far * (1.03 if ring[2] < 16 else 1.0)], [b - gap, far], [b - gap * 1.4, ring[0] * r]]:
+				corners.append(at + Vector3(cos(spot[0]) * spot[1], 0.045, sin(spot[0]) * spot[1]))
+			_face(_kits.steam, corners, Vector3.UP, _b.glass(ring[3] + (k % 2 if n > 8 else k % 4 * 2)).lightened(0.12))
+
+
+## Drifted sand with its crest off the middle.
+func _dune(d: Dictionary) -> void:
+	var at := _at(d.at) - Vector3(0, 0.04, 0)
+	var r: float = d.r
+	var lean := Vector3(cos(d.turn), 0, sin(d.turn)) * r * 0.36
+	var sand := Color(Isles.look(_plot.island).ground[1])
+	var kit: MeshKit = _kits.cloth
+	const RINGS := 8
+	const N := 24
+	var rows: Array = []
+	for j in RINGS + 1:
+		var f := 1.0 - float(j) / RINGS
+		var slope: float = d.high * 0.5 * PI * sin(PI * minf(f * 1.1, 1.0)) / r
+		var row: Array = []
+		for k in N:
+			var a := TAU * k / N
+			var out := Vector3(cos(a), 0, sin(a))
+			var tall: float = d.high * (0.5 + 0.5 * cos(PI * f))
+			row.append([at + out * r * f * (1.0 + 0.09 * sin(a * 2 + d.turn)) + lean * (1.0 - f) + Vector3(0, tall, 0), (out * slope + Vector3.UP).normalized()])
+		rows.append(row)
+	for j in RINGS:
+		for k in N:
+			for c: Array in [[j, k], [j, k + 1], [j + 1, k + 1], [j, k], [j + 1, k + 1], [j + 1, k]]:
+				var v: Array = rows[c[0]][c[1] % N]
+				kit.point(v[0], v[1], sand.lightened(0.05), Vector2(v[0].x, v[0].z))
+
+
+## An iron pot that hangs between two posts and pours molten glass into a basin in front of it.
+func _crucible(c: Dictionary) -> void:
+	var t := Transform3D(Basis(Vector3.UP, c.turn), _at(c.at))
+	var kit: MeshKit = _kits.dressed
+	kit.box(t.origin - Vector3(0, 0.05, 0), Vector3(2.5, 0.2, 1.5), STONE.darkened(0.15), -c.turn)
+	for x: int in [-1, 1]:
+		for z: int in [-1, 1]:
+			_kits.plank.rod(t * Vector3(x * 1.05, 0.1, z * 0.6), t * Vector3(x * 1.05, 2.5, 0), 0.1, WOOD.darkened(0.3))
+	kit.rod(t * Vector3(-1.3, 2.4, 0), t * Vector3(1.3, 2.4, 0), 0.09, LEAD, 8)
+	var way := Vector3(0, cos(1.05), sin(1.05))
+	var pot: Array = []
+	for f: float in [-0.95, -0.9, -0.55, 0.1, 0.62, 0.66]:
+		pot.append(t * (Vector3(0, 2.3, 0) + way * f))
+	kit.tube(pot, [0.0, 0.42, 0.68, 0.78, 0.8, 0.62], LEAD, 14)
+	_round(_kits.light, pot[5] + t.basis * way * -0.02, t.basis * way, 0.64, Color.WHITE)
+	var was := _kind
+	_kind = 0.75
+	var rows: Array = []
+	for drop: Array in [[0.42, 2.42], [0.86, 2.3], [1.2, 1.85], [1.4, 1.1], [1.5, 0.2]]:
+		rows.append([t * Vector3(0, drop[1], drop[0]), t.basis.x * -0.24, 1.0, 0.0])
+	_ribbon(rows)
+	var middle: Vector2 = c.at + Vector2(0, 1.55).rotated(-c.turn)
+	_pool({"at": middle, "r": 1.0})
+	_kind = was
+
+
+## A bare stone rib over the way, with a disc of glass under its point.
+func _rib(g: Dictionary) -> void:
+	var t := Transform3D(Basis(Vector3.UP, g.turn), _at(g.at))
+	var kit: MeshKit = _kits.dressed
+	var half: float = g.half
+	var spring: float = g.high * 0.42
+	for x: int in [-1, 1]:
+		var path: Array = [t * Vector3(x * half, 0.5, 0), t * Vector3(x * half, spring, 0)]
+		for k in range(1, 9):
+			var a := deg_to_rad(60.0) * k / 8
+			path.append(t * Vector3(x * half * (2.0 * cos(a) - 1.0), spring + (g.high - spring) * sin(a) / sin(deg_to_rad(60.0)), 0))
+		kit.tube(path, [0.26, 0.24, 0.23, 0.22, 0.21, 0.2, 0.2, 0.2, 0.2, 0.2], STONE.lightened(0.08), 8)
+		kit.box(t * Vector3(x * half, -0.05, 0), Vector3(0.95, 0.3, 0.95), STONE.darkened(0.08), -g.turn)
+		kit.box(t * Vector3(x * half, 0.25, 0), Vector3(0.72, 0.4, 0.72), STONE, -g.turn, 0.85)
+		kit.box(t * Vector3(x * half, spring - 0.1, 0), Vector3(0.66, 0.24, 0.66), STONE.lightened(0.14), -g.turn)
+		kit.lathe(t * Vector3(x * (half + 0.12), spring + 0.12, 0), [Vector2(0.2, 0), Vector2(0.17, 0.9), Vector2(0.27, 0.95), Vector2(0.0, 1.7)], STONE.lightened(0.05), 4, false, PI / 4 - g.turn)
+	var hub := t * Vector3(0, g.high - 1.05, 0)
+	kit.torus(hub, t.basis.x * 0.52, Vector3.UP * 0.52, 0.09, STONE.lightened(0.14), 18, 6)
+	for z: int in [-1, 1]:
+		for k in 6:
+			var a := TAU * k / 6
+			var b := TAU * (k + 1) / 6
+			_face(_kits.steam, [hub + t.basis.z * z * 0.03, hub + (t.basis.x * cos(a) + Vector3.UP * sin(a)) * 0.5, hub + (t.basis.x * cos(b) + Vector3.UP * sin(b)) * 0.5], t.basis.z * z, _b.glass(k + int(g.get("shade", 0))))
+
+
+## Leaded panes in a frame, seen from both sides. "x" is half its width, and it stands on "foot".
+func _leaded(foot: Vector3, x: Vector3, tall: float, cols: int, rows: int, shade: int) -> void:
+	var out := x.cross(Vector3.UP).normalized()
+	var up := Vector3(0, tall, 0)
+	for edge: Array in [[-x, -x + up], [x, x + up], [-x, x], [-x + up, x + up]]:
+		_kits.dressed.rod(foot + edge[0], foot + edge[1], 0.055, LEAD, 6)
+	for c in cols:
+		for r in rows:
+			var a := x * (2.0 * (c + 0.06) / cols - 1.0)
+			var b := x * (2.0 * (c + 0.94) / cols - 1.0)
+			var low := up * ((r + 0.04) / rows)
+			var high := up * ((r + 0.96) / rows)
+			var tone: Color = _b.glass(shade + c * 3 + r * 2 + (c * r) % 2)
+			for side: int in [-1, 1]:
+				var gap := out * side * 0.02
+				_face(_kits.steam, [foot + a + low + gap, foot + b + low + gap, foot + b + high + gap, foot + a + high + gap], out * side, tone)
+	for c in range(1, cols):
+		var on := foot + x * (2.0 * c / cols - 1.0)
+		_kits.dressed.rod(on, on + up, 0.03, LEAD, 5)
+	for r in range(1, rows):
+		_kits.dressed.rod(foot - x + up * r / rows, foot + x + up * r / rows, 0.03, LEAD, 5)
+
+
+## A folding screen of leaded glass.
+func _screen(s: Dictionary) -> void:
+	var t := Transform3D(Basis(Vector3.UP, s.turn), _at(s.at))
+	var n: int = s.get("n", 5)
+	for k in n:
+		var a := t * Vector3(s.span.x * (float(k) / n - 0.5), 0.12, s.span.y * (0.35 if k % 2 else -0.35))
+		var b := t * Vector3(s.span.x * (float(k + 1) / n - 0.5), 0.12, s.span.y * (-0.35 if k % 2 else 0.35))
+		_leaded((a + b) / 2, (b - a) / 2 * 0.97, 2.3 + 0.3 * (1 - absi(k * 2 - n + 1) / float(n)), 2, 4, k * 2 + int(s.get("shade", 0)))
+
+
+## A great round window that is still being glazed, in a cage of poles.
+func _rosette(w: Dictionary) -> void:
+	var t := Transform3D(Basis(Vector3.UP, w.turn), _at(w.at))
+	var kit: MeshKit = _kits.dressed
+	var r: float = w.r
+	var hub := t * Vector3(0, r + 0.75, 0)
+	var x := t.basis.x
+	var out := t.basis.z
+	kit.box(t.origin - Vector3(0, 0.05, 0), Vector3(r * 1.5, 0.5, 1.0), STONE.darkened(0.08), -w.turn)
+	kit.box(t.origin + Vector3(0, 0.45, 0), Vector3(r * 1.0, 0.45, 0.7), STONE, -w.turn)
+	kit.torus(hub, x * r, Vector3.UP * r, 0.24, STONE.lightened(0.1), 36, 8)
+	kit.torus(hub, x * r * 0.3, Vector3.UP * r * 0.3, 0.12, STONE.lightened(0.14), 18, 6)
+	for k in 12:
+		var a := TAU * k / 12
+		var b := TAU * (k + 1) / 12
+		var ray := x * cos(a) + Vector3.UP * sin(a)
+		kit.rod(hub + ray * r * 0.3, hub + ray * r, 0.085, STONE.lightened(0.06), 6)
+		for ring: Array in [[0.33, 0.62, 0], [0.65, 0.97, 3]]:
+			if k in w.gone and ring[2]:
+				continue
+			for z: int in [-1, 1]:
+				var corners: Array = []
+				for spot: Array in [[a, ring[0]], [a, ring[1]], [(a + b) / 2, ring[1]], [b, ring[1]], [b, ring[0]]]:
+					corners.append(hub + (x * cos(spot[0]) + Vector3.UP * sin(spot[0])) * r * spot[1] + out * z * 0.03)
+				_face(_kits.steam, corners, out * z, _b.glass(ring[2] + k % 3 * 2 + ring[2] * (k % 2)))
+		kit.rod(hub + ray * r * 0.635, hub + (x * cos(b) + Vector3.UP * sin(b)) * r * 0.635, 0.04, LEAD, 5)
+	for z: int in [-1, 1]:
+		_round(_kits.light, hub + out * z * 0.03, out * z, r * 0.29, Color.WHITE)
+	var wood: MeshKit = _kits.plank
+	var tall := r * 2 + 1.5
+	for side: int in [-1, 1]:
+		for z: float in [-0.75, 0.75]:
+			wood.rod(t * Vector3(side * (r + 0.55), -0.05, z), t * Vector3(side * (r + 0.55), tall, z), 0.07, WOOD.darkened(0.2))
+		for level: float in [0.36, 0.72]:
+			_slab(wood, t * Vector3(side * (r + 1.0), tall * level, 0), t * Vector3(side * (r * 0.9 if level > 0.5 else r + 0.2), tall * level, 0), out * 0.75, 0.08, WOOD.lightened(0.08))
+			wood.rod(t * Vector3(side * (r + 0.55), tall * level + 0.55, 0.75), t * Vector3(side * (r + 0.55), tall * level + 0.55, -0.75), 0.04, WOOD)
+	for z: float in [-0.75, 0.75]:
+		wood.rod(t * Vector3(-r - 0.75, tall - 0.15, z), t * Vector3(r + 0.75, tall - 0.15, z), 0.07, WOOD.darkened(0.1))
+	for step in 9:
+		wood.rod(t * Vector3(r + 0.8, step * 0.33 + 0.2, 0.95 - step * 0.02), t * Vector3(r + 1.25, step * 0.33 + 0.2, 0.95 - step * 0.02), 0.035, WOOD.lightened(0.1))
+	for side: float in [0.8, 1.25]:
+		wood.rod(t * Vector3(r + side, -0.05, 1.0), t * Vector3(r + side, 3.3, 0.76), 0.045, WOOD.lightened(0.1))
+
+
+## A drawing board on legs, with the plan of a window pinned to it.
+func _easel(e: Dictionary) -> void:
+	var t := Transform3D(Basis(Vector3.UP, e.turn), _at(e.at))
+	var wood: MeshKit = _kits.plank
+	var half: float = e.span.x / 2 - 0.15
+	var tall := half * 1.5
+	for x: int in [-1, 1]:
+		wood.rod(t * Vector3(x * half * 0.8, -0.05, 0.62), t * Vector3(x * half * 0.55, tall + 1.2, -0.35), 0.09, WOOD.darkened(0.25))
+	wood.rod(t * Vector3(0, -0.05, -0.75), t * Vector3(0, tall + 1.0, -0.4), 0.09, WOOD.darkened(0.35))
+	var board := t * Transform3D(Basis(Vector3.RIGHT, -0.28), Vector3(0, 0.75, 0.48))
+	var up := board.basis.y
+	_slab(wood, board * Vector3(-half, tall / 2, 0), board * Vector3(half, tall / 2, 0), up * tall / 2, 0.12, WOOD.lightened(0.1))
+	wood.rod(board * Vector3(-half, -0.02, 0.14), board * Vector3(half, -0.02, 0.14), 0.08, WOOD.darkened(0.2))
+	var sheet := func(x: float, y: float, z := 0.075) -> Vector3: return board * Vector3(x * half, y * tall, z)
+	_face(_kits.steam, [sheet.call(-0.92, 0.07), sheet.call(0.92, 0.07), sheet.call(0.92, 0.94), sheet.call(-0.92, 0.94)], board.basis.z, Color("efe2c4"))
+	var last: Vector3
+	for k in 15:
+		var v := 1.0 - absf(k / 7.0 - 1.0)
+		var on: Vector3 = sheet.call(-0.12 + IslandBuilder.arch(v) * (-0.42 if k < 7 else 0.42), 0.14 + v * 0.72, 0.09)
+		if k:
+			_kits.dressed.rod(last, on, 0.022, Color("38445a"), 4)
+		last = on
+	_kits.dressed.rod(sheet.call(-0.54, 0.14, 0.09), sheet.call(0.3, 0.14, 0.09), 0.022, Color("38445a"), 4)
+	for k in 9:
+		var x := -0.46 + 0.24 * (k % 3)
+		var y := 0.18 + 0.155 * (k / 3)
+		_face(_kits.steam, [sheet.call(x, y, 0.085), sheet.call(x + 0.2, y, 0.085), sheet.call(x + 0.2, y + 0.13, 0.085), sheet.call(x, y + 0.13, 0.085)], board.basis.z, _b.glass(k * 2 + k / 3) if k != 5 else Color("efe2c4"))
+	for k in 4:
+		_kits.dressed.rod(sheet.call(0.42, 0.3 + k * 0.13, 0.09), sheet.call(0.8 - 0.1 * (k % 2), 0.3 + k * 0.13, 0.09), 0.018, Color("38445a"), 4)
 
 
 ## A board from "a" to "b". "side" is half its width as a vector.

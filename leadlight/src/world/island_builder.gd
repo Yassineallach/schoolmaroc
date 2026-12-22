@@ -8,6 +8,7 @@ const SLATE := Color("d5dde2")
 const BRASS := Color("f0c25c")
 ## Too flat, too small or too low down for a shadow that anyone would miss.
 const NO_SHADOW: Array[String] = ["Pebble", "RockPath", "Fern", "Plant", "Flower", "Prop_Vine", "Window", "Door", "Bucket"]
+const GLASS: Array[Color] = [Color("ee6a56"), Color("ffc452"), Color("66aeee"), Color("7ccf92"), Color("b98ae6"), Color("ffa2c0"), Color("66d0cc")]
 const RIM := 96  # steps around the edge of an island
 
 var atlas: Atlas
@@ -621,14 +622,142 @@ func _prop(kits: Dictionary, places: Dictionary, p: Dictionary, i: int, rng: Ran
 			for row: Array in [[0.0, 0.32, 5], [0.24, 0.17, 3], [0.46, 0.0, 1]]:
 				for k: int in row[2]:
 					_lump(kits.cloth, at + Vector3(cos(TAU * k / row[2]) * row[1], 0.13 + row[0], sin(TAU * k / row[2]) * row[1]) * s, 0.17 * s, Color("f4f9ff").darkened(0.05 * (k % 2)), 8)
-		"crystal":
+		"palm":
+			var t := Transform3D(Basis(Vector3.UP, p.turn).scaled(Vector3.ONE * s), at)
+			var trunk: Array = []
+			for k in 8:
+				trunk.append(t * Vector3(0.012 * k * k, k * 0.46 - 0.05, 0))
+			kits.plank.tube(trunk, [0.22, 0.17, 0.16, 0.15, 0.14, 0.13, 0.13, 0.1], WOOD.darkened(0.12), 8)
+			var crown := Vector3(0.6, 3.2, 0)
+			for k in 9:
+				var out := Vector3(cos(TAU * k / 9), 0, sin(TAU * k / 9))
+				var side := Vector3(-out.z, 0, out.x)
+				var tone := Color(Isles.look(i).leaf[1]).darkened(0.08 + 0.12 * (k % 2))
+				var last: Array = []
+				for j in 6:
+					var f := j / 5.0
+					var on := crown + out * f * 1.75 + Vector3(0, 0.75 * sin(f * 2.5) - 0.95 * f * f, 0)
+					var wide := 0.34 * sin(PI * minf(f * 0.85 + 0.12, 1.0))
+					var row: Array = [on - side * wide - Vector3(0, wide * 0.5, 0), on, on + side * wide - Vector3(0, wide * 0.5, 0)]
+					if j:
+						for half in 2:
+							kits.steam.quad(t * last[half], t * row[half], t * row[half + 1], t * last[half + 1], tone.lightened(0.1 * half))
+							kits.steam.quad(t * last[half + 1], t * row[half + 1], t * row[half], t * last[half], tone)
+					last = row
+			for k in 3:
+				_lump(kits.plank, t * (crown + Vector3(cos(k * 2.1), -0.7, sin(k * 2.1)) * 0.2), 0.14 * s, Color("a86a3c"), 8)
+		"cactus":
+			var t := Transform3D(Basis(Vector3.UP, p.turn).scaled(Vector3.ONE * s), at)
+			var green := Color("6fae62")
+			kits.cloth.tube([t * Vector3(0, -0.05, 0), t * Vector3(0, 1.5, 0), t * Vector3(0, 1.75, 0), t * Vector3(0, 1.85, 0)], [0.24 * s, 0.24 * s, 0.17 * s, 0.0], green, 9)
+			for arm: Array in [[1, 0.55, 1.25], [-1, 0.8, 1.4]]:
+				var x: int = arm[0]
+				kits.cloth.tube([t * Vector3(x * 0.15, arm[1], 0), t * Vector3(x * 0.45, arm[1] + 0.05, 0), t * Vector3(x * 0.55, arm[1] + 0.22, 0), t * Vector3(x * 0.55, arm[2], 0), t * Vector3(x * 0.55, arm[2] + 0.12, 0)], [0.14 * s, 0.14 * s, 0.14 * s, 0.13 * s, 0.0], green.lightened(0.08), 8)
+			_lump(kits.cloth, t * Vector3(0, 1.88, 0), 0.11 * s, Color("e57c9c"), 8)
+		"bottle":
+			var tone: Color = Color(p.paint) if p.has("paint") else glass(int(absf(p.at.x * 5.3 + p.at.y * 3.1)))
+			var shape: Array = [
+				[Vector2(0.24, 0.0), Vector2(0.34, 0.08), Vector2(0.36, 0.6), Vector2(0.28, 0.82), Vector2(0.1, 0.98), Vector2(0.09, 1.3), Vector2(0.14, 1.34), Vector2(0.13, 1.42), Vector2(0.0, 1.4)],
+				[Vector2(0.2, 0.0), Vector2(0.24, 0.05), Vector2(0.4, 0.42), Vector2(0.36, 0.68), Vector2(0.13, 0.86), Vector2(0.12, 1.02), Vector2(0.27, 1.2), Vector2(0.24, 1.2), Vector2(0.0, 1.06)],
+				[Vector2(0.18, 0.0), Vector2(0.18, 0.05), Vector2(0.36, 0.24), Vector2(0.42, 0.45), Vector2(0.33, 0.68), Vector2(0.08, 0.8), Vector2(0.07, 1.45), Vector2(0.11, 1.5), Vector2(0.0, 1.5)],
+			][int(absf(p.at.x * 2.9 + p.at.y * 1.7)) % 3]
+			kits.cloth.lathe(at - Vector3(0, 0.03, 0), shape.map(func(q: Vector2) -> Vector2: return q * s), tone, 14)
+			var shine := Vector3(-0.45, 0, 0.89) * s
+			kits.steam.tube([at + shine * 0.33 + Vector3(0, 0.22 * s, 0), at + shine * 0.39 + Vector3(0, 0.38 * s, 0), at + shine * 0.36 + Vector3(0, 0.56 * s, 0)], [0.0, 0.045 * s, 0.0], tone.lightened(0.65), 6)
+		"panes":
+			var t := Transform3D(Basis(Vector3.UP, p.turn).scaled(Vector3.ONE * s), at)
+			for x: float in [-0.7, 0.7]:
+				kits.plank.box(t * Vector3(x, -0.05, 0), Vector3(0.12, 0.16, 1.1) * s, WOOD.darkened(0.25), -p.turn)
+				kits.plank.rod(t * Vector3(x, 0.05, -0.4), t * Vector3(x, 1.25, -0.5), 0.05 * s, WOOD.darkened(0.2))
+			kits.plank.rod(t * Vector3(-0.75, 1.15, -0.49), t * Vector3(0.75, 1.15, -0.49), 0.05 * s, WOOD)
+			for k in 4:
+				var tone := glass(k * 2 + int(absf(p.at.x + p.at.y) * 3))
+				var x := (k - 1.5) * 0.14
+				var foot := Vector3(x, 0.12, 0.38 - k * 0.2)
+				var half := Vector3(0.52, 0, 0)
+				var tip := Vector3(0, 1.25 - 0.12 * ((k * 3) % 4), -0.26)
+				var q: Array[Vector3] = [t * (foot - half + tip), t * (foot + half + tip), t * (foot + half), t * (foot - half)]
+				kits.cloth.quad(q[0], q[1], q[2], q[3], tone)
+				kits.cloth.quad(q[3], q[2], q[1], q[0], tone.darkened(0.2))
+				var a := foot - half * 0.5 + tip * 0.9 + Vector3(0, 0, 0.02)
+				var b := foot - half * 0.85 + tip * 0.25 + Vector3(0, 0, 0.02)
+				kits.steam.quad(t * a, t * (a + half * 0.28), t * (b + half * 0.28), t * b, tone.lightened(0.55))
+		"ingots":
+			var t := Transform3D(Basis(Vector3.UP, p.turn), at)
+			for k in 9:
+				var row := 0 if k < 4 else (1 if k < 7 else 2)
+				var x: float = [-0.42, -0.14, 0.14, 0.42, -0.28, 0.0, 0.28, -0.14, 0.14][k]
+				dressed.box(t * (Vector3(x, row * 0.19 - 0.02, 0) * s), Vector3(0.27, 0.19, 0.95) * s, Color("a9b4c2").lightened(0.12 * ((k * 5) % 3)), -p.turn, 0.8)
+		"pencil":
+			var tone: Color = Color(p.paint) if p.has("paint") else glass(int(absf(p.at.x * 3.7 + p.at.y * 2.3)))
+			var lean := Vector3(cos(p.turn), 0, sin(p.turn)) * 0.14
+			var up := (Vector3.UP + lean).normalized() * s
+			dressed.tube([at + up * 0.02, at + up * 0.3], [0.03 * s, 0.09 * s], Color("38445a"), 6)
+			kits.plank.tube([at + up * 0.25, at + up * 0.7], [0.075 * s, 0.22 * s], Color("f0d0a0"), 6)
+			kits.cloth.tube([at + up * 0.68, at + up * 2.5], [0.22 * s, 0.22 * s], tone, 6)
+			dressed.tube([at + up * 2.48, at + up * 2.72], [0.235 * s, 0.235 * s], BRASS, 8)
+			kits.cloth.tube([at + up * 2.7, at + up * 2.95, at + up * 3.05], [0.21 * s, 0.2 * s, 0.0], Color("e57c9c"), 8)
+		"scroll":
+			var t := Transform3D(Basis(Vector3.UP, p.turn).scaled(Vector3.ONE * s), at)
+			var paper := Color("f2e6c8")
+			for k in 3:
+				var on := Vector3(0, 0.17 if k < 2 else 0.47, (k - 0.5) * 0.36 if k < 2 else 0.0)
+				kits.cloth.tube([t * (on - Vector3(0.7, 0, 0)), t * (on + Vector3(0.7, 0, 0))], [0.18 * s, 0.18 * s], paper.darkened(0.05 * k), 10)
+				kits.cloth.tube([t * (on - Vector3(0.05, 0, 0)), t * (on + Vector3(0.05, 0, 0))], [0.195 * s, 0.195 * s], glass(k * 2), 10)
+				for x: int in [-1, 1]:
+					var rim: Array = []
+					for j in 9:
+						rim.append(t * (on + Vector3(x * 0.705, cos(TAU * j / 8) * 0.17, sin(TAU * j / 8) * 0.17)))
+					for j in 8:
+						if x > 0:
+							kits.cloth.tri(t * (on + Vector3(0.705, 0, 0)), rim[j + 1], rim[j], paper.darkened(0.22))
+						else:
+							kits.cloth.tri(t * (on - Vector3(0.705, 0, 0)), rim[j], rim[j + 1], paper.darkened(0.22))
+		"inkpot":
+			kits.cloth.lathe(at - Vector3(0, 0.03, 0), [Vector2(0.4, 0), Vector2(0.46, 0.08), Vector2(0.46, 0.4), Vector2(0.24, 0.58), Vector2(0.22, 0.7), Vector2(0.28, 0.73), Vector2(0.28, 0.8), Vector2(0.18, 0.8)].map(func(q: Vector2) -> Vector2: return q * s), Color("4c6fb0"), 12)
+			dressed.lathe(at, [Vector2(0.19, 0.79) * s, Vector2(0.0, 0.77) * s], Color("20262e"), 12)
+			var t := Transform3D(Basis(Vector3.UP, p.turn).scaled(Vector3.ONE * s), at)
+			kits.plank.rod(t * Vector3(0, 0.7, 0), t * Vector3(0.75, 2.2, 0), 0.03 * s, Color("fff4de"), 5)
+			for side: int in [-1, 1]:
+				var last: Array = []
+				for j in 6:
+					var f := j / 5.0
+					var on := Vector3(0.25 + 0.55 * f, 1.2 + 1.1 * f, 0)
+					var edge := on + Vector3(-0.55, 0.2, 0) * side * 0.42 * sin(PI * (0.18 + 0.8 * f))
+					if j:
+						for flip in 2:
+							var q: Array[Vector3] = [t * last[0], t * on, t * edge, t * last[1]]
+							if flip:
+								q.reverse()
+							kits.cloth.quad(q[0], q[1], q[2], q[3], Color("fff8ea").darkened(0.08 * ((side + 1) / 2)))
+					last = [on, edge]
+		"glasstree":
+			var t := Transform3D(Basis(Vector3.UP, p.turn).scaled(Vector3.ONE * s), at)
+			var lead := Color("a08c7c")
+			dressed.tube([t * Vector3(0, -0.05, 0), t * Vector3(0.05, 0.9, 0), t * Vector3(-0.04, 1.8, 0), t * Vector3(0, 2.9, 0)], [0.2 * s, 0.13 * s, 0.1 * s, 0.04 * s], lead, 8)
+			var tone := int(absf(p.at.x * 1.9 + p.at.y * 1.3)) if not p.has("shade") else int(p.shade)
+			for k in 34:
+				var f := (k + 0.5) / 34.0
+				var a := k * 2.4
+				var high := 1.45 + 2.3 * f
+				var out := Vector3(cos(a), 0, sin(a))
+				var on := out * (1.18 * sin(PI * (0.14 + 0.8 * f))) + Vector3(0, high, 0)
+				if k % 4 == 0:
+					dressed.rod(t * Vector3(0, high - 0.55, 0), t * on, 0.035 * s, lead, 5)
+				var along := Vector3(-out.z, 0, out.x) * 0.3
+				var up := (Vector3(0, 0.42, 0) - out * 0.16)
+				var q: Array[Vector3] = [t * (on + up), t * (on + along), t * (on - up), t * (on - along)]
+				var paint := glass(tone + [0, 0, 1, 0, 4][k % 5]).lightened(0.12 * (k % 3))
+				kits.steam.quad(q[0], q[1], q[2], q[3], paint)
+				kits.steam.quad(q[3], q[2], q[1], q[0], paint.darkened(0.08))
+		"crystal", "ruby":
 			for k in 6:
 				var out := Vector3(cos(k * 1.257 + p.turn), 0, sin(k * 1.257 + p.turn)) * (0.0 if k == 0 else 1.0) * s
 				var tall := (1.9 if k == 0 else rng.randf_range(0.7, 1.35)) * s
 				var r := (0.24 if k == 0 else 0.16) * s
 				var tip := at + out * 0.62 + Vector3(0, tall, 0)
 				var foot := at + out * 0.22 - Vector3(0, 0.1, 0)
-				kits.cloth.tube([foot, foot.lerp(tip, 0.72), tip], [r, r * 1.15, 0.0], Color("a4dcf2").lightened([0.0, 0.3, 0.15][k % 3]), 5)
+				kits.cloth.tube([foot, foot.lerp(tip, 0.72), tip], [r, r * 1.15, 0.0], (Color("d8344a") if p.kind == "ruby" else Color("a4dcf2")).lightened([0.0, 0.3, 0.15][k % 3]), 5)
 		"iceheron":
 			dressed.lathe(at, [Vector2(0.5, -0.05), Vector2(0.44, 0.3), Vector2(0.0, 0.32)].map(func(q: Vector2) -> Vector2: return q * s), Color("f4f9ff"), 8)
 			heron(kits.cloth, kits.cloth, Transform3D(Basis(Vector3.UP, p.turn).scaled(Vector3.ONE * s * 1.35), at + Vector3(0, 0.28 * s, 0)), Color("b4e4f6"))
@@ -692,6 +821,10 @@ func _prop(kits: Dictionary, places: Dictionary, p: Dictionary, i: int, rng: Ran
 
 
 ## A round tower with a slate roof.
+static func glass(k: int) -> Color:
+	return GLASS[posmod(k, GLASS.size())]
+
+
 func _tower(kits: Dictionary, at: Vector3, r: float, tall: float) -> void:
 	kits.dressed.lathe(at, [Vector2(r * 1.25, -0.05), Vector2(r * 1.25, 0.25), Vector2(r * 1.05, 0.4)], STONE.darkened(0.1), 16)
 	kits.brick.lathe(at, [Vector2(r, 0.3), Vector2(r * 0.86, tall)], BRICK, 16)
@@ -1032,6 +1165,85 @@ func _mark(kits: Dictionary, places: Dictionary, at: Vector3, kind: String, rng:
 				var d: Vector3 = spots[k][1]
 				for q: Array in [[a + thick, b + thick, c + thick, d + thick], [d - thick, c - thick, b - thick, a - thick], [a - thick, b - thick, b + thick, a + thick], [d + thick, c + thick, c - thick, d - thick]]:
 					kits.steam.quad(t * q[3], t * q[2], t * q[1], t * q[0], Color("ffe9a0"))
+		"hourglass":
+			var pale := Color("cfe8ee")
+			var sand := Color("f0b85a")
+			for y: float in [0.0, 5.7]:
+				kits.plank.lathe(at + Vector3(0, y - 0.05, 0), [Vector2(1.45, 0), Vector2(1.45, 0.3), Vector2(1.25, 0.42), Vector2(0.0, 0.42)] if y == 0.0 else [Vector2(0.0, -0.12), Vector2(1.25, -0.12), Vector2(1.45, 0), Vector2(1.45, 0.3), Vector2(0.0, 0.36)], WOOD.darkened(0.15), 16)
+			for k in 4:
+				var foot := at + Vector3(cos(PI / 2 * k + PI / 4), 0, sin(PI / 2 * k + PI / 4)) * 1.24
+				stone.rod(foot + Vector3(0, 0.2, 0), foot + Vector3(0, 5.75, 0), 0.09, BRASS, 8)
+				_lump(stone, foot + Vector3(0, 3.0, 0), 0.17, BRASS.lightened(0.15), 8)
+			kits.cloth.lathe(at, [Vector2(0.7, 0.35), Vector2(0.98, 0.7), Vector2(1.05, 1.15)], sand, 18)
+			kits.cloth.lathe(at, [Vector2(1.05, 1.15), Vector2(1.0, 1.6), Vector2(0.72, 2.2), Vector2(0.28, 2.75), Vector2(0.13, 3.0)], pale, 18)
+			kits.cloth.lathe(at, [Vector2(0.13, 3.0), Vector2(0.28, 3.25), Vector2(0.72, 3.8), Vector2(0.88, 4.1)], sand, 18)
+			kits.cloth.lathe(at, [Vector2(0.88, 4.1), Vector2(1.03, 4.6), Vector2(1.0, 5.1), Vector2(0.7, 5.6)], pale, 18)
+			stone.lathe(at, [Vector2(0.14, 2.9), Vector2(0.24, 2.93), Vector2(0.24, 3.07), Vector2(0.14, 3.1)], BRASS, 12)
+			var glint := Vector3(-0.5, 0, 0.87)
+			for y: float in [1.35, 4.3]:
+				kits.steam.tube([at + glint * 0.97 + Vector3(0, y, 0), at + glint * 1.03 + Vector3(0, y + 0.3, 0), at + glint * 0.95 + Vector3(0, y + 0.7, 0)], [0.0, 0.07, 0.0], Color.WHITE, 6)
+		"plume":
+			stone.lathe(at, [Vector2(1.5, -0.05), Vector2(1.5, 0.25), Vector2(1.3, 0.32), Vector2(1.2, 0.8), Vector2(1.35, 0.9), Vector2(1.35, 1.05), Vector2(0.0, 1.1)], STONE.darkened(0.04), 8, false, PI / 8)
+			for k in 44:
+				var f := k / 43.0
+				var a := k * 2.4
+				var out := Vector3(cos(a), 0, sin(a))
+				var side := Vector3(-out.z, 0, out.x)
+				var foot := at + out * 0.3 + Vector3(0, 1.0 + 3.4 * f, 0)
+				var long := lerpf(1.55, 0.75, f)
+				var path: Array = []
+				for j in 6:
+					var g := j / 5.0
+					var curl := 2.6 * g * g
+					path.append(foot + out * long * (g - 0.3 * g * g) + Vector3(0, long * (0.95 * g - 0.55 * g * g), 0) + side * 0.35 * long * sin(curl))
+				kits.cloth.tube(path, [0.1, 0.13, 0.12, 0.1, 0.07, 0.0], glass([0, 1, 5, 1, 2, 6, 2, 4][int(f * 7.99)] if k % 3 else 1).lightened(0.12 * (k % 2)), 6)
+			kits.cloth.tube([at + Vector3(0, 4.0, 0), at + Vector3(0.1, 5.0, 0), at + Vector3(-0.08, 5.8, 0), at + Vector3(0.12, 6.5, 0)], [0.24, 0.2, 0.12, 0.0], Color("eaa62e"), 8)
+		"dividers":
+			var hinge := at + Vector3(0, 5.6, 0)
+			for x: int in [-1, 1]:
+				var tip := at + Vector3(x * 1.45, 0.0, x * 0.25)
+				var knee := hinge.lerp(tip, 0.55)
+				stone.tube([hinge, knee, tip.lerp(knee, 0.42)], [0.19, 0.24, 0.13], BRASS, 8)
+				stone.lathe(knee - Vector3(0, 0.12, 0), [Vector2(0.24, 0.0), Vector2(0.32, 0.08), Vector2(0.32, 0.2), Vector2(0.22, 0.26)], BRASS.lightened(0.15), 10)
+				stone.tube([tip.lerp(knee, 0.44), tip - Vector3(0, 0.05, 0)], [0.1, 0.02], Color("8b97a6") if x < 0 else Color("38445a"), 7)
+			stone.torus(at + Vector3(0, 2.0, 0), Vector3(1.0, 0, 0.17), Vector3(0, 0.9, 0), 0.06, BRASS.darkened(0.12), 18, 6, 0.5)
+			stone.rod(hinge - Vector3(0, 0, 0.32), hinge + Vector3(0, 0, 0.32), 0.42, BRASS.lightened(0.08), 14)
+			for z: int in [-1, 1]:
+				_lump(stone, hinge + Vector3(0, 0, z * 0.32), 0.24, BRASS.darkened(0.15), 10)
+			stone.lathe(hinge, [Vector2(0.14, 0.35), Vector2(0.12, 0.9), Vector2(0.22, 1.0), Vector2(0.2, 1.2), Vector2(0.0, 1.32)], BRASS, 10)
+		"cone":
+			stone.lathe(at, [Vector2(2.4, -0.05), Vector2(2.4, 0.3), Vector2(2.2, 0.4)], STONE.darkened(0.15), 20)
+			var wall: Array = [[2.2, 0.35], [2.12, 1.4], [1.78, 3.0], [1.28, 4.8], [0.86, 6.6], [0.72, 7.6]]
+			for k in 5:
+				kits.brick.lathe(at, [Vector2(wall[k][0], wall[k][1]), Vector2(wall[k + 1][0], wall[k + 1][1])], Color("ffd2ba").darkened(0.12 * (k % 2)), 20)
+				stone.lathe(at, [Vector2(wall[k + 1][0], wall[k + 1][1] - 0.08), Vector2(wall[k + 1][0] + 0.08, wall[k + 1][1] - 0.06), Vector2(wall[k + 1][0] + 0.08, wall[k + 1][1] + 0.06), Vector2(wall[k + 1][0], wall[k + 1][1] + 0.08)], STONE.darkened(0.1), 20)
+			stone.lathe(at, [Vector2(0.72, 7.55), Vector2(0.92, 7.65), Vector2(0.92, 7.9), Vector2(0.6, 7.9)], STONE, 16)
+			kits.light.lathe(at, [Vector2(0.62, 7.86), Vector2(0.0, 7.95)], Color.WHITE, 12)
+			for k in 7:
+				var a := PI / 6 * k
+				var out := Vector3(cos(a), 0, sin(a))
+				stone.box(at + out * 2.02 + Vector3(0, 0.3, 0), Vector3(0.95, 1.35, 0.5), STONE.darkened(0.05), a - PI / 2, 0.8)
+				kits.light.box(at + out * 2.2 + Vector3(0, 0.34, 0), Vector3(0.58, 0.98, 0.2), Color.WHITE, a - PI / 2, 0.75)
+				if k % 2:
+					kits.light.box(at + out * 1.55 + Vector3(0, 3.5, 0), Vector3(0.26, 0.5, 0.2), Color.WHITE, a - PI / 2)
+			steam(kits.steam, at + Vector3(0, 8.0, 0), 0.5)
+		"lantern":
+			stone.lathe(at, [Vector2(1.0, -0.05), Vector2(1.0, 0.25), Vector2(0.75, 0.35), Vector2(0.4, 0.8), Vector2(0.2, 1.1), Vector2(0.16, 3.0), Vector2(0.34, 3.2)], Color("a9b4c2"), 12)
+			stone.lathe(at, [Vector2(0.4, 3.15), Vector2(0.72, 3.3), Vector2(0.72, 3.42), Vector2(0.0, 3.42)], Color("97a3b2"), 6, false)
+			for k in 6:
+				for row in 3:
+					var spots: Array[Vector3] = []
+					for c: Array in [[0, 1], [1, 1], [1, 0], [0, 0]]:
+						var a: float = TAU * (k + 0.05 + 0.9 * c[0]) / 6
+						var y: float = row + 0.05 + 0.9 * c[1]
+						spots.append(at + Vector3(cos(a), 0, sin(a)) * (0.66 + 0.1 * y) + Vector3(0, 3.42 + y * 0.52, 0))
+					kits.steam.quad(spots[1], spots[0], spots[3], spots[2], glass(k * 2 + row * 3).lightened(0.15))
+				var post := Vector3(cos(TAU * k / 6), 0, sin(TAU * k / 6))
+				stone.rod(at + post * 0.68 + Vector3(0, 3.4, 0), at + post * 1.0 + Vector3(0, 5.0, 0), 0.05, Color("4a525c"), 6)
+				for row in range(1, 3):
+					var next := Vector3(cos(TAU * (k + 1) / 6), 0, sin(TAU * (k + 1) / 6))
+					stone.rod(at + post * (0.67 + 0.1 * row) + Vector3(0, 3.42 + row * 0.52, 0), at + next * (0.67 + 0.1 * row) + Vector3(0, 3.42 + row * 0.52, 0), 0.035, Color("4a525c"), 5)
+			stone.lathe(at, [Vector2(1.08, 4.96), Vector2(1.08, 5.1), Vector2(0.5, 5.7), Vector2(0.24, 5.85), Vector2(0.26, 6.1), Vector2(0.0, 6.55)], Color("a9b4c2"), 6, false)
 		"tun":
 			var t := Transform3D(Basis(Vector3.UP, 0.35) * Basis(Vector3.RIGHT, PI / 2), at + Vector3(-0.42, 1.6, -1.15))
 			cask(kits, t, 1.3, 2.6)
