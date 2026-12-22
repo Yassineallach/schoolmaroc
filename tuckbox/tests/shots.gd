@@ -1,7 +1,7 @@
 extends SceneTree
 ## Takes screenshots for a visual check, at phone sizes, by driving the real game.
 ##   xvfb-run godot --path . --script tests/shots.gd -- OUT_DIR WIDTH HEIGHT STEP...
-## Steps: home, level:W:I, moves:urdl, wait:SECONDS, menu, levels:W, open_all, shot:NAME
+## Steps: calm, home, level:W:I, moves:urdl, frames:NAME:DIRECTION, wait:SECONDS, menu, levels:W[:I], open_all, shot:NAME
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -26,12 +26,13 @@ func _run() -> void:
 	for step in args.slice(3):
 		var s := step.split(":")
 		match s[0]:
+			"calm": progress.calm = true
 			"open_all": progress.open_all = true
 			"solved":
-				for i in int(s[2]):
+				for i in mini(int(s[2]), catalog.levels(int(s[1])).size()):
 					progress._solved[catalog.levels(int(s[1]))[i].id] = 9
-			"home": main._open_home(true)
-			"levels": main._open_levels(int(s[1]), Rect2(), false)
+			"home": main._open_map(Vector2i(-1, -1), true)
+			"levels": main._open_map(Vector2i(int(s[1]), int(s[2]) if s.size() > 2 else -1), false)
 			"level": main._open_game(int(s[1]), int(s[2]), Rect2())
 			"menu": main._open_menu()
 			"moves":
@@ -40,6 +41,16 @@ func _run() -> void:
 					while main._screen.board.is_animating():
 						await process_frame
 			"press": main._screen._press("urdl".find(s[1]))
+			"frames":  # frames:NAME:DIRECTION, five pictures of one step
+				main._screen._press("urdl".find(s[2]))
+				var board: Control = main._screen.board
+				board.set_process(false)
+				for i in 5:
+					board._process(0.05)
+					await process_frame
+					await RenderingServer.frame_post_draw
+					root.get_texture().get_image().save_png(args[0] + "/%s%d.png" % [s[1], i])
+				board.set_process(true)
 			"wait": await _wait(float(s[1]))
 			"shot":
 				await process_frame

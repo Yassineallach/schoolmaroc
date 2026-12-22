@@ -3,7 +3,7 @@ extends Control
 
 const ZOOM_TIME := 0.34
 
-var _screen: Control
+var _screen: WalkScreen
 var _menu: MenuOverlay
 var _moving := false
 
@@ -19,7 +19,7 @@ func _ready() -> void:
 			if not held.is_empty() and Catalog.levels(w)[i].id == held:
 				_open_game(w, i, Rect2())
 				return
-	_open_home(false)
+	_open_map(Vector2i(-1, -1), false)
 
 
 ## Keep controls thumb-sized on tablets instead of growing with the screen.
@@ -53,30 +53,21 @@ func _go_back() -> void:
 	if _menu:
 		_close_menu()
 	elif _screen is GameScreen:
-		_open_levels(_screen.world, Rect2(), true)
-	elif _screen is LevelScreen:
-		_open_home(true)
+		_open_map(Vector2i(_screen.world, _screen.index), true)
+	elif _screen is MapScreen and _screen.world_here() >= 0:
+		_screen.leave_world()
 	elif OS.has_feature("mobile"):
 		get_tree().quit()
 
 
-func _open_home(outward: bool) -> void:
-	var home := HomeScreen.new()
-	home.world_chosen.connect(func(w: int, from: Rect2) -> void: _open_levels(w, from, false))
-	home.level_chosen.connect(_open_game)
-	home.menu_wanted.connect(_open_menu)
-	Sound.set_mood("calm")
-	_show(home, Rect2(), outward)
-
-
-func _open_levels(world: int, from: Rect2, outward: bool) -> void:
+func _open_map(start: Vector2i, outward: bool) -> void:
 	if _screen is GameScreen:
 		_screen.hold_place()
-	var levels := LevelScreen.new()
-	levels.world = world
-	levels.level_chosen.connect(_open_game)
-	levels.back_wanted.connect(func() -> void: _open_home(true))
-	_show(levels, from, outward)
+	var map := MapScreen.new()
+	map.start = start
+	map.level_chosen.connect(_open_game)
+	map.menu_wanted.connect(_open_menu)
+	_show(map, Rect2(), outward)
 
 
 func _open_game(world: int, index: int, from: Rect2) -> void:
@@ -84,7 +75,7 @@ func _open_game(world: int, index: int, from: Rect2) -> void:
 	game.world = world
 	game.index = index
 	game.menu_wanted.connect(_open_menu)
-	game.levels_wanted.connect(func() -> void: _open_levels(game.world, Rect2(), true))
+	game.levels_wanted.connect(func() -> void: _open_map(Vector2i(game.world, game.index), true))
 	game.next_wanted.connect(func(w: int, i: int) -> void: _open_game(w, i, Rect2()))
 	_show(game, from, false)
 
@@ -97,13 +88,12 @@ func _open_menu() -> void:
 	_menu.closed.connect(_close_menu)
 	_menu.levels_wanted.connect(func() -> void:
 		_close_menu()
-		_open_levels(_screen.world, Rect2(), true))
+		_open_map(Vector2i(_screen.world, _screen.index), true))
 	_menu.progress_cleared.connect(func() -> void:
-		if _screen is HomeScreen:
-			_screen._rebuild.call_deferred())
-	if _screen is GameScreen:
-		_screen.release_all()
-		_screen.paused = true
+		if _screen is MapScreen:
+			_screen.refresh.call_deferred())
+	_screen.release_all()
+	_screen.paused = true
 	_menu.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(_menu)
 
@@ -111,14 +101,13 @@ func _open_menu() -> void:
 func _close_menu() -> void:
 	_menu.queue_free()
 	_menu = null
-	if _screen is GameScreen:
-		_screen.paused = false
-		_screen.apply_settings()
+	_screen.paused = false
+	_screen.refresh()
 
 
 ## Swap screens. Going inward the tapped box grows to fill the view; going
 ## outward the old screen shrinks away.
-func _show(next: Control, from: Rect2, outward: bool) -> void:
+func _show(next: WalkScreen, from: Rect2, outward: bool) -> void:
 	if _moving:
 		next.free()
 		return

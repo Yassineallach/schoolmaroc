@@ -28,6 +28,7 @@ through both the C++ and the GDScript rules, comparing every position. The rando
 game's levels and 250 made-up ones that mix every rule. `SEED=2 tests/run.sh` makes up others.
 
     xvfb-run godot --path . --script tests/clicks.gd -- menus
+    xvfb-run godot --path . --script tests/clicks.gd -- map
     xvfb-run godot --path . --script tests/clicks.gd -- play
 
 These press every control with real touch and key events and check what happened. They keep their

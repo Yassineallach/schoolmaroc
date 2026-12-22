@@ -16,18 +16,22 @@ style. Dial: ENERGY 2 / RHYTHM 2 / MOTION 2.
 | Round empty eyes on anything the player can take over, a face on whoever they are now | Awake or waiting can be told apart by shape, without colour |
 | A wall with eyes looks like any other wall | It is one, until someone is in it |
 | The bent rule written beside the board in House rules | Those levels contradict something learned earlier. Players of similar games ask for this |
-| Bars for main levels, dots for extras under each world | The path and the optional part can be told apart at a glance |
+| A thick path for main levels, a thin one for extras, faint where the way is still shut | The path, the optional part and how far it is open can be told apart at a glance |
 | World names from the toy shelf | They describe the toy, not the rule, so each rule is still found by playing |
 | Bagel Fat One for titles | Heavy rounded letters that look cut from the same wood |
 | Gabarito for everything else | Drawn for a maths learning platform: plain, friendly, clear at small sizes |
-| Worlds and levels are boxes with the real puzzle visible inside | The menu teaches the idea of the game: places are inside boxes |
-| Screens zoom into the box you tap and shrink back out | Same movement as entering and leaving a box in play |
-| The surroundings stay visible, dimmed, around the current room | You always know where each doorway leads |
-| No motion that loops, apart from an occasional blink | Nothing competes with thinking. "Less movement" removes zooms and flashes too, and starts out as the phone's own setting |
+| Choosing a level is a map you walk, made of boxes with the real puzzles inside | The menu teaches the idea of the game: places are inside boxes, and you get in by pushing |
+| Boxes on the map can also be tapped, and Play goes straight to the next puzzle | Walking is for looking around. Nobody has to walk to carry on |
+| Holding an arrow never starts a level | A long walk would otherwise end in a puzzle by accident |
+| Screens zoom into the level you choose and shrink back out | Same movement as entering and leaving a box in play |
+| The surroundings fill the screen behind the buttons, slightly dimmed | You always know where each doorway leads, and the current room stays the focal point |
+| Words beside the board sit on a paper plate | They stay readable whatever is drawn behind them |
+| A few paint chips stay behind a moving box for half a second | Shows what moved and from where when several boxes move at once. Off with "Less movement" |
+| No motion that loops, apart from an occasional blink | Nothing competes with thinking. "Less movement" removes zooms, flashes and chips too, and starts out as the phone's own setting |
 
 Text sits on paper or bone in ink, or on a paint colour in whichever of ink and bone has more
 contrast (`Palette.text_on`). Touch targets are at least 48 dp.
 
-The game is landscape only, either way up. The board sits in the middle, the arrows under the right
-thumb, and undo, redo and restart under the left. Menus are built to fit without scrolling down;
-the shelf of worlds slides sideways.
+The game is landscape only, either way up. The board fills the screen and the current room is fitted
+between the buttons: the arrows under the right thumb, and undo, redo and restart under the left. The
+map uses the same layout, and its view walks along with the player.

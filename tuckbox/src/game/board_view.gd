@@ -12,11 +12,25 @@ const REWIND_TIME := 0.09
 const MIN_ROOM_PX := 5.0
 const MAX_DEPTH := 14
 const MAX_CLIMB := 4  # each level is 5 to 7 times bigger, and floats run out
+const CHIP_TIME := 0.5
+
+
+## A splinter of paint left where a box has just been.
+class Chip:
+	var room: int
+	var at: Vector2  # in the room's cells
+	var drift: Vector2
+	var side: float
+	var color: Color
+	var age := 0.0
+
 
 ## Fraction of a cell left visible around the room, so the outside stays in sight.
 @export var margin_cells := 0.55
 ## Previews skip surroundings, blinking and the starry flash.
 @export var preview := false
+## The part of the view the current room is fitted into. The surroundings fill the rest.
+var focus := Rect2()
 
 var puzzle: Puzzle
 var shapes := true
@@ -27,6 +41,7 @@ var _was_in := 0  # room the player was in before the current move
 var _climb_turned := false  # whether the last _climb or _frame_between went through a mirror
 var _crops := {}
 var _mirrors := {}  # room -> the same room seen in a mirror
+var _solids := {}  # room -> which of its cells are drawn as wall
 var _busy_rooms := {}  # rooms that contain something moving
 var _t := 1.0
 var _duration := STEP_TIME
@@ -39,6 +54,7 @@ var _look := Vector2.ZERO
 var _blink := 0.0
 var _blink_wait := 3.0
 var _happy := 0.0
+var _chips: Array[Chip] = []
 var _style := StyleBoxFlat.new()
 
 
@@ -53,6 +69,7 @@ func show_puzzle(p: Puzzle) -> void:
 	puzzle = p
 	_crops.clear()
 	_mirrors.clear()
+	_solids.clear()
 	_was_in = p.player_room()
 	_from.clear()
 	_busy_rooms.clear()
@@ -60,6 +77,7 @@ func show_puzzle(p: Puzzle) -> void:
 	_happy = 0.0
 	_flash = 0.0
 	_look = Vector2.ZERO
+	_chips.clear()
 	queue_redraw()
 
 
@@ -79,7 +97,8 @@ func play(outcome: Puzzle.Outcome, d: int) -> void:
 	var changed := false
 	var jumped := false
 	for travel in outcome.travels:
-		_from[travel.box] = travel.from_rect
+		if not (calm and travel.changed_room):  # nothing swells or shrinks across the view
+			_from[travel.box] = travel.from_rect
 		changed = changed or travel.changed_room
 		jumped = jumped or travel.jumped
 		if travel.box == puzzle.player():
@@ -96,11 +115,32 @@ func play(outcome: Puzzle.Outcome, d: int) -> void:
 		_flash_color = Palette.NIGHT if outcome.infinite_exit else Palette.BONE
 		frame = _full_frame()
 	_start_animation(JUMP_TIME if jumped else ROOM_TIME if changed else STEP_TIME, frame)
+	if not calm:
+		for travel in outcome.travels:
+			if not travel.jumped:
+				_shed_chips(travel)
+
+
+## A few chips stay behind each moving box, so it is easy to see what moved and from where.
+func _shed_chips(travel: Puzzle.Travel) -> void:
+	var now := puzzle.pos[travel.box]
+	var unit := travel.from_rect.z
+	var from := Vector2(travel.from_rect.x, travel.from_rect.y) + Vector2.ONE * unit * 0.5
+	var way := (Vector2(now.y, now.z) + Vector2.ONE * 0.5 - from).normalized()
+	for i in 5:
+		var chip := Chip.new()
+		chip.room = now.x
+		chip.at = from + (way * randf_range(-0.42, 0.3) + way.orthogonal() * randf_range(-0.45, 0.45)) * unit
+		chip.drift = (way.orthogonal() * randf_range(-0.35, 0.35) - way * randf_range(0.1, 0.5)) * unit
+		chip.side = randf_range(0.09, 0.2) * unit
+		chip.color = _box_color(travel.box).darkened(0.24 * (i % 2))
+		_chips.push_back(chip)
 
 
 ## Slide everything from an earlier snapshot to the present positions.
-func play_from(before: Array[Vector3i]) -> void:
+func play_from(before: Array[Vector3i], time := REWIND_TIME) -> void:
 	_from.clear()
+	_chips.clear()
 	for b in puzzle.boxes.size():
 		var was := before[b]
 		var now := puzzle.pos[b]
@@ -116,7 +156,7 @@ func play_from(before: Array[Vector3i]) -> void:
 	if cam.z > 0.0:
 		cam = _to_view(_crop_in(cam, room_before, _climb_turned))
 	_happy = 0.0
-	_start_animation(REWIND_TIME, cam if cam.z > 0.0 else _full_frame())
+	_start_animation(time, cam if cam.z > 0.0 else _full_frame())
 
 
 func bump(d: int) -> void:
@@ -257,6 +297,11 @@ func _process(delta: float) -> void:
 	if _happy > 0.0 and _happy < 1.0:
 		_happy = minf(1.0, _happy + delta / 0.6)
 		queue_redraw()
+	if not _chips.is_empty():
+		for chip in _chips:
+			chip.age += delta
+		_chips = _chips.filter(func(chip: Chip) -> bool: return chip.age < CHIP_TIME)
+		queue_redraw()
 	_blink_wait -= delta
 	if _blink_wait <= 0.0:
 		_blink = 0.13
@@ -270,9 +315,14 @@ func _process(delta: float) -> void:
 
 # ---- drawing --------------------------------------------------------------------
 
+func _focus() -> Rect2:
+	return focus if focus.has_area() else Rect2(Vector2.ZERO, size)
+
+
 func _draw() -> void:
 	if puzzle == null:
 		return
+	var stage := _focus()
 	var room := puzzle.player_room()
 	var rest := _full_frame()
 	var n := rest.z
@@ -283,9 +333,9 @@ func _draw() -> void:
 		var along := k if is_equal_approx(n, _cam_from.z) else (side - _cam_from.z) / (n - _cam_from.z)
 		cam = Vector3(lerpf(_cam_from.x, rest.x, along), lerpf(_cam_from.y, rest.y, along), side)
 	var pad := 0.0 if preview else margin_cells * cam.z / n
-	var cell := minf(size.x, size.y) / (cam.z + pad * 2.0)
+	var cell := minf(stage.size.x, stage.size.y) / (cam.z + pad * 2.0)
 	var center := Vector2(cam.x + cam.z * 0.5, cam.y + cam.z * 0.5)
-	var origin := size * 0.5 - center * cell
+	var origin := stage.get_center() - center * cell
 
 	# Climb outwards until the view is covered or nothing is outside.
 	var mirror := puzzle.is_flipped(puzzle.player())
@@ -327,7 +377,7 @@ func _draw() -> void:
 
 ## Everything beyond the current room steps back a little.
 func _dim_outside(inside: Rect2) -> void:
-	var shade := Color(Palette.INK, 0.3 * (_ease(_t) if _t < 1.0 else 1.0))
+	var shade := Color(Palette.INK, 0.18 * (_ease(_t) if _t < 1.0 else 1.0))
 	var a := inside.position.clamp(Vector2.ZERO, size)
 	var b := inside.end.clamp(Vector2.ZERO, size)
 	draw_rect(Rect2(0, 0, size.x, a.y), shade)
@@ -375,7 +425,7 @@ func _draw_room(r: int, origin: Vector2, cell: float, depth: int, mirror: bool) 
 	var full := Rect2(origin, Vector2(n, n) * cell)
 	if not full.intersects(Rect2(Vector2.ZERO, size)):
 		return
-	var color := Palette.room(room.name)
+	var color := _room_color(r)
 	if n * cell < MIN_ROOM_PX or depth > MAX_DEPTH:
 		draw_rect(full, color)
 		return
@@ -383,12 +433,15 @@ func _draw_room(r: int, origin: Vector2, cell: float, depth: int, mirror: bool) 
 	var night := room.name in ["v", "w"]
 	var tray := _is_outermost(r)
 	if not night:
-		_draw_floor(room, origin, cell, tray)
+		_draw_floor(room, _floor_color(r), origin, cell, tray)
+		_draw_markings(r, origin, cell)
 	for goal in room.goals:
 		_draw_goal(goal, origin + Vector2(goal.cell) * cell, cell)
 	if not night:
 		_draw_walls(room, color, origin, cell, tray)
 
+	if cell > 8.0:
+		_draw_chips(r, origin, cell, mirror)
 	var moving: Array[int] = []
 	for b in puzzle.boxes.size():
 		if puzzle.pos[b].x != r:
@@ -404,8 +457,37 @@ func _draw_room(r: int, origin: Vector2, cell: float, depth: int, mirror: bool) 
 			_draw_covered(origin + Vector2(room.goals[i].cell) * cell, cell)
 
 
-func _draw_floor(room: Puzzle.Room, origin: Vector2, cell: float, tray: bool) -> void:
-	var light := Palette.floor_of(room.name)
+## What a map paints on its floors. Levels have nothing there.
+func _draw_markings(_r: int, _origin: Vector2, _cell: float) -> void:
+	pass
+
+
+func _room_color(r: int) -> Color:
+	return Palette.room(puzzle.rooms[r].name)
+
+
+func _floor_color(r: int) -> Color:
+	return Palette.floor_of(puzzle.rooms[r].name)
+
+
+func _box_color(b: int) -> Color:
+	var box := puzzle.boxes[b]
+	return Palette.box(box.kind, box.name, puzzle.rooms[box.inner].name if box.inner >= 0 else "")
+
+
+func _draw_chips(r: int, origin: Vector2, cell: float, mirror: bool) -> void:
+	for chip in _chips:
+		if chip.room != r:
+			continue
+		var left := 1.0 - chip.age / CHIP_TIME
+		var at := chip.at + chip.drift * (1.0 - left * left)
+		if mirror:
+			at.x = puzzle.rooms[r].size - at.x
+		var side := chip.side * cell * left
+		draw_rect(Rect2(origin + at * cell - Vector2.ONE * side * 0.5, Vector2(side, side)), chip.color)
+
+
+func _draw_floor(room: Puzzle.Room, light: Color, origin: Vector2, cell: float, tray: bool) -> void:
 	var n := room.size
 	if tray:
 		for y in n:
@@ -428,28 +510,30 @@ func _draw_walls(room: Puzzle.Room, color: Color, origin: Vector2, cell: float, 
 	var n := room.size
 	var lip := color.darkened(0.24)
 	var shade := Color(Palette.INK, 0.13)
-	var solid := func(x: int, y: int) -> bool:
-		if x < 0 or y < 0 or x >= n or y >= n:
-			return not tray
-		return room.is_wall(x, y) and (not tray or _touches_floor(room, x, y))
+	var solid := _solid_cells(room, tray)
+	var wide := n + 2  # solid has a ring around the room
+	var seen := Rect2i(((-origin) / cell).floor(), (size / cell).ceil() + Vector2.ONE * 2.0).intersection(Rect2i(0, 0, n, n))
+	var columns := range(seen.position.x, seen.end.x)
+	var rows := range(seen.position.y, seen.end.y)
 	if cell > 7.0:
-		for y in n:
-			for x in n:
-				if solid.call(x, y) and y + 1 < n and not room.is_wall(x, y + 1):
+		for y: int in rows:
+			for x: int in columns:
+				if solid[(y + 1) * wide + x + 1] and y + 1 < n and not room.is_wall(x, y + 1):
 					draw_rect(Rect2(origin + Vector2(x, y + 1) * cell, Vector2(cell, cell * 0.1)), shade)
 	var radius := cell * 0.2
 	# Every front edge first, then every face, so an edge never marks the piece beside it.
 	for layer in [0, 1]:
-		for y in n:
-			for x in n:
-				if not solid.call(x, y):
+		for y: int in rows:
+			for x: int in columns:
+				var at := (y + 1) * wide + x + 1
+				if not solid[at]:
 					continue
-				var up: bool = solid.call(x, y - 1)
-				var down: bool = solid.call(x, y + 1)
+				var up := solid[at - wide] != 0
+				var down := solid[at + wide] != 0
 				if layer == 0 and (down or cell < 7.0):
 					continue
-				var left: bool = solid.call(x - 1, y)
-				var right: bool = solid.call(x + 1, y)
+				var left := solid[at - 1] != 0
+				var right := solid[at + 1] != 0
 				# A little overlap hides the seams between neighbours.
 				var rect := Rect2(origin + Vector2(x, y) * cell, Vector2(cell, cell)).grow_individual(1.0 if left else 0.0, 1.0 if up else 0.0, 1.0 if right else 0.0, 1.0 if down else 0.0)
 				if cell < 7.0:
@@ -462,6 +546,21 @@ func _draw_walls(room: Puzzle.Room, color: Color, origin: Vector2, cell: float, 
 				else:
 					var face := rect if down else rect.grow_individual(0, 0, 0, -cell * 0.17)
 					_block(face, color, 0.0 if up or left else radius, 0.0 if up or right else radius, br, bl)
+
+
+## Which cells to draw as wall, with one extra ring around the room. Worked out once.
+func _solid_cells(room: Puzzle.Room, tray: bool) -> PackedByteArray:
+	if not _solids.has(room):
+		var n := room.size
+		var cells := PackedByteArray()
+		cells.resize((n + 2) * (n + 2))
+		for y in range(-1, n + 1):
+			for x in range(-1, n + 1):
+				var inside := x >= 0 and y >= 0 and x < n and y < n
+				var solid := room.is_wall(x, y) and (not tray or _touches_floor(room, x, y)) if inside else not tray
+				cells[(y + 1) * (n + 2) + x + 1] = 1 if solid else 0
+		_solids[room] = cells
+	return _solids[room]
 
 
 static func _touches_floor(room: Puzzle.Room, x: int, y: int) -> bool:
@@ -497,8 +596,7 @@ func _draw_box(b: int, at: Vector3, origin: Vector2, cell: float, depth: int, mi
 		rect.position += _shake_dir * side * 0.09 * sin(_shake * PI)
 	if not rect.grow(side).intersects(Rect2(Vector2.ZERO, size)) or side < 0.75:
 		return
-	var inner_name := puzzle.rooms[box.inner].name if box.inner >= 0 else ""
-	var color := Palette.box(box.kind, box.name, inner_name)
+	var color := _box_color(b)
 	if side < 4.0:
 		draw_rect(rect, color)
 		return
@@ -511,8 +609,7 @@ func _draw_box(b: int, at: Vector3, origin: Vector2, cell: float, depth: int, mi
 			_solid(rect, color)
 			_draw_planks(rect, color.darkened(0.24))
 		Puzzle.Kind.WALL:
-			_block(rect, color.darkened(0.24), side * 0.08, side * 0.08, side * 0.08, side * 0.08)
-			_block(rect.grow_individual(0, 0, 0, -side * 0.14), color, side * 0.08, side * 0.08, side * 0.08, side * 0.08)
+			_draw_wall_block(b, rect, color)
 		Puzzle.Kind.INF:
 			_solid(rect, color)
 			_draw_infinity(rect, box.degree)
@@ -527,9 +624,15 @@ func _draw_box(b: int, at: Vector3, origin: Vector2, cell: float, depth: int, mi
 		_draw_empty_eyes(rect)
 
 
+func _draw_wall_block(_b: int, rect: Rect2, color: Color) -> void:
+	var s := rect.size.x
+	_round(rect, color.darkened(0.24), s * 0.08)
+	_round(rect.grow_individual(0, 0, 0, -s * 0.14), color, s * 0.08)
+
+
 ## False when the view is inside this box, where marks on its lid would be huge.
 func _seen_from_outside(side: float) -> bool:
-	return side < minf(size.x, size.y) * 0.6
+	return side < minf(_focus().size.x, _focus().size.y) * 0.6
 
 
 ## A painted block: a darker front edge below a flat top.
@@ -557,13 +660,18 @@ func _draw_container(b: int, rect: Rect2, color: Color, depth: int, mirror: bool
 		if _seen_from_outside(s):
 			_draw_epsilon(rect, box.degree)
 	else:
-		draw_rect(rect.grow(-s * 0.012), color.darkened(0.3), false, maxf(1.0, s * 0.024))
+		_draw_rim(rect, color)
 		if box.heavy:
 			_draw_iron(rect, n, puzzle.is_full(b))
 	if puzzle.is_controlled(b):
 		draw_rect(rect.grow(-s * 0.02), Palette.PLAYER, false, maxf(1.5, s * 0.045))
 	if puzzle.is_flipped(b) and _seen_from_outside(s):
 		_draw_mirror_mark(rect)
+
+
+func _draw_rim(rect: Rect2, color: Color) -> void:
+	var s := rect.size.x
+	draw_rect(rect.grow(-s * 0.012), color.darkened(0.3), false, maxf(1.0, s * 0.024))
 
 
 ## Two arrowheads pointing apart, in a corner where there is always wall.

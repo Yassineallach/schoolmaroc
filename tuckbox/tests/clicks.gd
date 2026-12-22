@@ -1,6 +1,6 @@
 extends SceneTree
 ## Works every control with real touch, mouse and key events and checks what happened.
-##   xvfb-run godot --path . --script tests/clicks.gd -- menus|play
+##   xvfb-run godot --path . --script tests/clicks.gd -- menus|map|play
 
 var _main: Control
 var _progress: Node
@@ -12,7 +12,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	create_timer(50.0).timeout.connect(func() -> void:
+	create_timer(58.0).timeout.connect(func() -> void:
 		print("timed out")
 		quit(1))
 	OS.low_processor_usage_mode = false
@@ -25,18 +25,20 @@ func _run() -> void:
 	root.add_child(_main)
 	await _wait(0.4)
 
-	# Two halves that can run side by side.
-	if "play" in OS.get_cmdline_user_args():
-		await _play()
-	else:
-		await _menus()
+	# Parts that can run side by side.
+	match OS.get_cmdline_user_args()[0]:
+		"play": await _play()
+		"map":
+			await _walk()
+			await _way_through()
+		"menus": await _menus()
 	print("%d failed" % _failed)
 	quit(1 if _failed else 0)
 
 
 func _menus() -> void:
 	print("Home")
-	_check("a locked world is shut", _named(_main, "Odds and ends, locked").disabled)
+	_check("a locked world is shut", _named(_main, "Toy box, locked").disabled)
 	await _tap(_named(_main, "Settings"))
 	_check("menu button opens settings", _main._menu != null)
 	for key in ["Music", "Sounds", "Vibration", "Marks on boxes", "Less movement", "Open all (test build)"]:
@@ -62,16 +64,69 @@ func _menus() -> void:
 	await _tap(_named(_main, "Settings"))
 	await _key(KEY_ESCAPE)
 	_check("Escape shuts settings", _main._menu == null)
-	await _tap(_starts(_main, "Blocks,"))
-	await _wait(0.5)
-	_check("a world opens its levels", _main._screen.has_signal("level_chosen") and "world" in _main._screen)
-	_check("extras start locked", _named(_main, "Extra 4, locked").disabled)
-	await _tap(_named(_main, "Back to the worlds"))
-	await _wait(0.5)
-	_check("Back returns to the worlds", _main._screen.has_signal("world_chosen"))
 
+
+func _walk() -> void:
+	print("Walking the map")
+	var map: Control = _main._screen
+	var home: Vector3i = map.board.puzzle.pos[0]
+	var first := _starts(_main, "Blocks,")
+	await _tap(first)
+	await _wait(0.4)
+	_check("tapping a world goes in", map.world_here() == 0)
+	_check("extras start locked", _named(_main, "Extra 4, locked").disabled)
+	await _touch(_named(_main, "Extra 4, locked").get_global_rect().get_center())
+	_check("a locked level does not open", _main._screen == map)
+	await _tap(_named(_main, "Back to the worlds"))
+	await _wait(0.4)
+	_check("Back returns to the worlds", map.world_here() < 0 and map.board.puzzle.pos[0] == home)
+	_check("the back button is only shown inside a world", _named(_main, "Back to the worlds") == null)
+	await _tap(map._pad[1])
+	await _wait(0.4)
+	_check("walking against a world goes in", map.world_here() == 0)
+	await _tap(map._pad[3])
+	await _wait(0.4)
+	_check("walking out of its doorway comes back", map.world_here() < 0 and map.board.puzzle.pos[0] == home)
+	await _tap(map._pad[1])
+	await _wait(0.4)
+	await _key(KEY_ESCAPE)
+	await _wait(0.4)
+	_check("Escape comes back out too", map.world_here() < 0)
+	var middle: Vector2 = _starts(_main, "Blocks,").get_global_rect().get_center()
+	await _swipe(middle, middle + Vector2(-8, 90))
+	_check("a swipe that starts on a box walks", map.board.puzzle.pos[0] == home + Vector3i(0, 0, 1) and map.world_here() < 0)
+	await _swipe(middle, middle + Vector2(60, 0))
+	_check("and does not also tap it", map.world_here() < 0)
+	for d in [1, 1, 0]:  # along the floor, then up against the second world
+		await _tap(map._pad[d])
+	_check("walls and shut boxes stop the player", map.world_here() < 0)
+	_main._open_map(Vector2i(0, 1), false)
+	await _wait(0.5)
+	map = _main._screen
+	_check("coming back lands beside the level", map.world_here() == 0 and map._title.text == "Blocks 2")
+	_check("no preview or button strays outside the open world", _named(_main, "Toy box, locked") == null)
+	map._press(0, false)
+	await _wait(0.4)
+	_check("holding an arrow does not start a level", _main._screen == map)
+	await _tap(map._pad[0])
+	await _wait(0.5)
+	_check("pushing into a level starts it", _main._screen.has_signal("next_wanted") and _main._screen.index == 1)
+	_main._go_back()
+	await _wait(0.5)
+	await _tap(_named(_main, "Level 1, open"))
+	await _wait(0.5)
+	_check("tapping a level starts it", _main._screen.has_signal("next_wanted") and _main._screen.index == 0)
+	_main._open_map(Vector2i(-1, -1), true)
+	await _wait(0.5)
+	map = _main._screen
+	for w in 16:
+		_check_reach(map, w)
+
+
+func _way_through() -> void:
 	print("Main path and extras")
 	_progress._solved = {"push-1": 3, "push-2": 3, "push-3": 12, "push-4": 11, "push-5": 12}
+	_main._screen.refresh()
 	await _tap(_starts(_main, "Blocks,"))
 	await _wait(0.5)
 	_check("the main path opens the extras", _named(_main, "Extra 4, open") != null)
@@ -145,7 +200,7 @@ func _play() -> void:
 	await _tap(game._menu)
 	await _tap(_named(_main._menu, "Choose another level"))
 	await _wait(0.5)
-	_check("Choose another level leaves", _main._screen.has_signal("level_chosen") and "world" in _main._screen)
+	_check("Choose another level leaves", _main._screen.has_signal("level_chosen") and _main._screen.world_here() == 0)
 	await _tap(_named(_main, "Level 1, open"))
 	await _wait(0.5)
 	game = _main._screen
@@ -160,11 +215,11 @@ func _play() -> void:
 	await _solve(_main._screen)
 	await _tap(_named(_main._screen, "Choose a level"))
 	await _wait(0.5)
-	_check("Choose a level goes to the list", _main._screen.has_signal("level_chosen") and "world" in _main._screen)
+	_check("Choose a level goes to the map", _main._screen.has_signal("level_chosen") and _main._screen.world_here() == 0)
 	_check("solved levels are marked", _named(_main, "Level 2, solved") != null)
 	_main.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 	await _wait(0.5)
-	_check("the Android back button goes up", _main._screen.has_signal("world_chosen"))
+	_check("the Android back button goes up", _main._screen.world_here() < 0)
 	await _tap(_named(_main, "Play Blocks 3"))
 	await _wait(0.5)
 	_check("Play goes to the next puzzle", _main._screen.has_signal("next_wanted") and _main._screen.index == 2)
@@ -172,7 +227,7 @@ func _play() -> void:
 	print("Keys only")
 	_main._go_back()
 	await _wait(0.5)
-	_check("the first open level has focus", root.gui_get_focus_owner() == _named(_main, "Level 3, open"))
+	_check("Play has focus", root.gui_get_focus_owner() == _named(_main, "Play Blocks 3"))
 	await _key(KEY_ENTER)
 	await _wait(0.5)
 	_check("Enter opens it", _main._screen.has_signal("next_wanted"))
@@ -204,9 +259,26 @@ func _play() -> void:
 					_main._open_game(w, i, Rect2())
 		await _wait(0.5)
 		var rule: Label = _main._screen._house_rule
-		_check("%s says when a rule is bent" % id, (rule.text != "") == id.begins_with("house") and rule.visible)
+		_check("%s says when a rule is bent" % id, rule.is_visible_in_tree() == id.begins_with("house") and (rule.text != "") == rule.visible)
 		await _solve(_main._screen)
 		_check("%s is solved by touch" % id, _main._screen._solved_box.visible)
+
+
+## Every level of a world has floor in front of it that can be walked to from the doorway.
+func _check_reach(map: Control, w: int) -> void:
+	var puzzle: RefCounted = map.board.puzzle
+	var catalog: GDScript = load("res://src/core/catalog.gd")
+	var view: GDScript = load("res://src/game/map_view.gd")
+	var seen := {}
+	var ok := true
+	for i in catalog.levels(w).size():
+		var at: Vector2i = view.cell_of_level(w, i)
+		var stand: Vector2i = view.cell_before(w, i)
+		ok = ok and not seen.has(at) and at.distance_squared_to(stand) == 1 and not puzzle.rooms[w + 1].is_wall(stand.x, stand.y)
+		seen[at] = true
+	var before: Vector2i = view.cell_of_world(w) + Vector2i.LEFT
+	ok = ok and puzzle.box_at(0, before.x, before.y) < 1 and not puzzle.rooms[0].is_wall(before.x, before.y)
+	_check("%s and its %d levels can all be walked to" % [catalog.WORLDS[w].name, seen.size()], ok)
 
 
 func _check(what: String, ok: bool) -> void:
@@ -245,6 +317,8 @@ func _tap(control: Control) -> void:
 	if control == null:
 		_check("control is on screen", false)
 		return
+	if not root.get_visible_rect().encloses(control.get_global_rect()):
+		_check("%s is fully on screen" % control.accessibility_name, false)
 	await _touch(control.get_global_rect().get_center())
 
 

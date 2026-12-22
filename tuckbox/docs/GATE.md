@@ -1,7 +1,7 @@
-# Delivery gate, version 0.4.0
+# Delivery gate, version 0.5.0
 
-Checked on 22 December 2026. Versions 0.3.0 and 0.4.0 changed the rules and levels, and were checked on the
-desktop build at 1784x824. Version 0.2.0 was checked on an Android 10 emulator (2280x1080) and on the desktop at
+Checked on 22 December 2026. Versions 0.3.0 to 0.5.0 were checked on the desktop build only, 0.5.0 at
+1784x824, 1280x720 and 1366x1024. Version 0.2.0 was checked on an Android 10 emulator (2280x1080) and on the desktop at
 892x412 and 1600x1200. Not checked on a physical phone.
 
 ## Hard gate
@@ -13,7 +13,7 @@ desktop build at 1784x824. Version 0.2.0 was checked on an Android 10 emulator (
 | R-17, R-18, R-36, R-38 honesty | PASS | The only numbers shown are the player's own moves and solved counts |
 | R-23 assets | PASS | Name and look were chosen by the owner. The icon is marked as a draft |
 | R-24, R-26 no dead controls | PASS | `tests/clicks.gd` presses every control |
-| R-25 contrast | PASS | Lowest measured pair is 4.3:1, on large titles. Body text is 10:1 or more |
+| R-25 contrast | PASS | Lowest measured pair is 4.3:1, on large titles. Names of locked worlds are 5.2:1, words on plates 10.4:1 |
 | R-27 states | PASS | Locked, open and solved are drawn differently. Nothing is fetched, so there is no loading state. A failed save is only written to the log |
 | R-28, R-34, R-40 | n/a | No FAQ, one theme, not a web page |
 | R-32 keyboard | PASS | Level opened, solved and continued with keys only. Focus ring is visible |
@@ -31,8 +31,8 @@ desktop build at 1784x824. Version 0.2.0 was checked on an Android 10 emulator (
 | R-06 type | PASS | Reasons in `docs/DESIGN.md` |
 | R-09, R-22 | PASS | No badges on headings, no stock illustration. Menu pictures are the real puzzles |
 | R-12 shadow | PASS | The dark front edge marks things that can be pushed or pressed |
-| R-14 cards | PASS | The current world is large, the others small |
-| R-19 motion | PASS | Zooms follow going in and out. Only an occasional blink repeats |
+| R-14 cards | PASS | Worlds are places on a map. The next one is ringed in red, shut ones are faded |
+| R-19 motion | PASS | Zooms follow going in and out, chips follow what moved. Only an occasional blink repeats |
 
 ## Liveliness and craft
 
@@ -41,7 +41,7 @@ desktop build at 1784x824. Version 0.2.0 was checked on an Android 10 emulator (
 | Design read and dials | PASS | ENERGY 2, RHYTHM 2, MOTION 2, declared before building |
 | Focal point and accent | PASS | One red action per screen, matching the red player |
 | Identity motif | PASS | Boxes with the real inside visible, in play and in every menu |
-| R-05, R-20, R-30, R-31 | PASS | Layout follows the shelf of boxes. Reasons are written down |
+| R-05, R-20, R-30, R-31 | PASS | The menu is a map in the game's own rules, drawn in its own wooden style. Reasons are written down |
 | R-11 radius | PASS | One block radius, scaled with size. No pills |
 | R-15, R-16 wording | PASS | "Play Blocks 2", "Next puzzle", "Keep my progress" |
 | R-21 theme | PASS | One light theme, reason in `docs/DESIGN.md` |
@@ -49,9 +49,12 @@ desktop build at 1784x824. Version 0.2.0 was checked on an Android 10 emulator (
 
 ## Click-through
 
-Automated, with real touch and key events (89 checks, 0 failed): locked world, settings, the five
+Automated, with real touch and key events (118 checks, 0 failed): locked world, settings, the five
 switches and the test switch on and off, forget progress (keep, and forget), close by button, by
-tapping outside and by Escape, world tile, locked level, Back, level tile, four arrows, undo, redo,
+tapping outside and by Escape. On the map: tap a world, tap a locked level, Back, walk into a world and
+out of it, Escape, swipe from on top of a box, bump into walls and shut boxes, push into a level, tap a
+level, hold an arrow against a level, and every level of all 16 worlds has free floor in front of it. In a
+level: four arrows, undo, redo,
 restart, undo of a restart, swipe, keyboard, menu in a level, back to the puzzle, choose another
 level, half-played level kept, solved panel, next puzzle, choose a level, solved mark, Android back,
 Play button, keys-only run, extras locked and open, end of a world with the next world and the extras

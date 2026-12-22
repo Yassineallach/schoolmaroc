@@ -73,6 +73,26 @@ static func panel() -> StyleBoxFlat:
 	return s
 
 
+## A paper plate that keeps words readable on top of the board.
+static func plate(words: Array, gap := 2) -> PanelContainer:
+	var box := PanelContainer.new()
+	var s := StyleBoxFlat.new()
+	s.bg_color = Palette.PAPER
+	s.set_corner_radius_all(18)
+	s.set_content_margin_all(14)
+	s.content_margin_top = 8
+	box.add_theme_stylebox_override("panel", s)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", gap)
+	box.add_child(column)
+	for word: Control in words:
+		column.add_child(word)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Wrapped text only knows its height once it has its width.
+	box.minimum_size_changed.connect(func() -> void: box.size.y = 0.0)
+	return box
+
+
 static func label(text: String, font_size: int, display := false) -> Label:
 	var l := Label.new()
 	l.text = text
@@ -80,6 +100,14 @@ static func label(text: String, font_size: int, display := false) -> Label:
 	if display:
 		l.add_theme_font_override("font", DISPLAY)
 	return l
+
+
+## Shrink one line of text until it fits.
+static func fit(control: Control, font_size: int, width: float) -> void:
+	var font := control.get_theme_font("font")
+	while font_size > 20 and font.get_string_size(control.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width:
+		font_size -= 1
+	control.add_theme_font_size_override("font_size", font_size)
 
 
 static func button(text: String, action: Callable, primary := false) -> Button:
