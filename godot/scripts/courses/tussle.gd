@@ -64,9 +64,10 @@ func build(k: Kit, _round) -> void:
 		dome.is_hemisphere = true
 		var bell := k._mesh(dome, Mats.mat(Mats.YELLOW, 0.25, 0.3), Transform3D(Basis(), Vector3(0, 1.5, 0)), g)
 		var cyl := CylinderShape3D.new()
-		cyl.radius = 0.35
-		cyl.height = 2.0
-		k._add_shape(k.statics, cyl, Transform3D(Basis(), p + Vector3(0, 1.0, 0)))
+		cyl.radius = 0.28
+		cyl.height = 1.5
+		k._add_shape(k.statics, cyl, Transform3D(Basis(), p + Vector3(0, 0.75, 0)))
+		k.solid([[dome, Transform3D(Basis(), Vector3(0, 1.5, 0))]], Transform3D(Basis(), p))
 		bells.append({"pos": p, "node": bell, "cool": 0.0})
 
 func _tiles(k: Kit, m: Material, mesh: Mesh, n: int) -> MultiMesh:
@@ -100,7 +101,7 @@ static func _sign_tex(team: int) -> ImageTexture:
 func _redraw(i: int) -> void:
 	for team in 2:
 		var s := 0.0001 if owner_of[i] != team else 1.0 + pop[i] * 0.25
-		signs[team].set_instance_transform(i, Transform3D(Basis().scaled(Vector3(s, 1, s)), tile_pos(i) + Vector3(0, 0.02 + pop[i] * 0.2, 0)))
+		signs[team].set_instance_transform(i, Transform3D(Basis().scaled(Vector3(s, 1, s)), tile_pos(i) + Vector3(0, 0.02 + pop[i] * 0.05, 0)))
 
 func _redraw_all() -> void:
 	for i in owner_of.size():

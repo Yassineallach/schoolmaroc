@@ -106,9 +106,9 @@ func _king(k: Kit) -> void:
 		# the heavy lid does not turn with the eye
 		k._mesh(Mats.toy_mesh([[Mats.ball(1.24, 18), Transform3D(Basis(Vector3.BACK, -s * 0.32) * Basis.from_scale(Vector3(1, 0.62, 1)), Vector3.ZERO), dark]]), Mats.paint(), Transform3D(Basis(), Vector3(s * 1.95, 10.05, 1.55)), g)
 		eyes.append(e)
-	var ball := SphereShape3D.new()
-	ball.radius = 4.7
-	body = k.mover(g, [{"shape": ball, "xf": Transform3D(Basis(), Vector3(0, 3.0, 0))}], func(t: float) -> Transform3D: return _king_at(t))
+	body = k.mover(g, k.fit(parts, Transform3D.IDENTITY, 1.4), func(t: float) -> Transform3D: return _king_at(t))
+	body.set_meta("fence", true)          # nobody walks on the King
+	k.soft(g)
 	stars = Node3D.new()
 	k.root.add_child(stars)
 	for i in 5:
@@ -121,6 +121,9 @@ func _king_at(t: float) -> Transform3D:
 	return Transform3D(Basis.from_euler(Vector3(0.62 * lean, sin(t * 0.8) * 0.06, sin(t * 6.0) * 0.05 * lean + sin(t * 1.1) * 0.025)), p)
 
 static func _claw_mesh() -> ArrayMesh:
+	return Mats.toy_mesh(_claw_parts())
+
+static func _claw_parts() -> Array:
 	var red := Color("ff5648")
 	var lite := Color("ff8a6b")
 	var parts := [[Mats.ball(1.5, 22), Transform3D(Basis.from_scale(Vector3(1.15, 0.72, 1.1)), Vector3(0, 0.9, -1.4)), red], [Mats.ball(0.8, 14), Transform3D(Basis(), Vector3(0, 0.9, -2.9)), Color("e23a45")]]
@@ -133,19 +136,24 @@ static func _claw_mesh() -> ArrayMesh:
 			parts.append([Mats.ball(r, 16), Transform3D(Basis.from_scale(Vector3(1, 0.8, 1.15)), Vector3(x, 0.85, -0.7 + u * 3.2 * lerpf(1.0, f[1], 0.5))), red if i % 2 == 0 else lite])
 			if i > 0 and i < 5:
 				parts.append([Mats.ball(0.2, 8), Transform3D(Basis(), Vector3(x - f[0] * r * 0.86, 0.95, -0.7 + u * 3.2 * lerpf(1.0, f[1], 0.5))), Color.WHITE])
-	return Mats.toy_mesh(parts)
+	return parts
 
 func _claw(k: Kit, s: float) -> void:
 	var c := {"side": s, "state": "idle", "t": randf(), "p": _idle_at(s, 0.0), "from": Vector3.ZERO, "goal": Vector3.ZERO, "yaw": 0.0, "arm": [], "bopped": {}, "who": null, "shake": 0.0}
 	var g := Node3D.new()
 	c.node = k._mesh(_claw_mesh(), Mats.paint(), Transform3D.IDENTITY, g)
-	var cap := CapsuleShape3D.new()
-	cap.radius = 1.05
-	cap.height = 4.6
-	c.body = k.mover(g, [{"shape": cap, "xf": Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3(0, 0.75, 0))}], func(_t: float) -> Transform3D: return Transform3D(Basis(Vector3.UP, c.yaw), c.p))
+	c.body = k.mover(g, k.fit(_claw_parts()), func(_t: float) -> Transform3D: return Transform3D(Basis(Vector3.UP, c.yaw), c.p))
 	c.body.collision_layer = 0
 	for i in 6:
-		c.arm.append(k._mesh(Mats.ball(0.86 - i * 0.05, 14), Mats.mat(Color("e23a45") if i % 2 else Color("ff5648"), 0.34)))
+		var joint := k._mesh(Mats.ball(0.86 - i * 0.05, 14), Mats.mat(Color("e23a45") if i % 2 else Color("ff5648"), 0.34))
+		var bone := StaticBody3D.new()
+		bone.collision_layer = 0
+		bone.collision_mask = 0
+		joint.add_child(bone)
+		var bs := SphereShape3D.new()
+		bs.radius = 0.86 - i * 0.05
+		k._add_shape(bone, bs, Transform3D.IDENTITY)
+		c.arm.append(joint)
 	claws.append(c)
 
 ## The long arm that sweeps over the beach.
@@ -162,6 +170,8 @@ func _boom(k: Kit) -> void:
 	cap.height = ARM - 5.0
 	var motion := func(t: float) -> Transform3D: return _boom_at(t)
 	boom.node = k.mover(g, [{"shape": cap, "xf": Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3(0, 0.55, (ARM + 5.0) / 2))}], motion, {"power": 8.0, "up": 0.6})
+	for f in k.fit(_claw_parts(), Transform3D(Basis.from_scale(Vector3(0.62, 0.62, 0.62)), Vector3(0, 0, ARM - 0.5))):
+		k._add_shape(boom.node, f.shape, f.xf)
 	k.add_hazard(motion, [{"c": Vector3(0, 0.55, (ARM + 5.0) / 2), "h": Vector3(0.5, 0.5, (ARM - 5.0) / 2)}], Vector3.ZERO, R + 4, true)
 
 func _boom_at(t: float) -> Transform3D:
@@ -330,6 +340,7 @@ func _move_claw(c: Dictionary, i: int, dt: float, racers: Array, rnd) -> void:
 	for j in c.arm.size():
 		var u: float = (j + 0.4) / c.arm.size()
 		c.arm[j].position = base.lerp(up, u).lerp(up.lerp(hand, u), u)
+		c.arm[j].get_child(0).collision_layer = c.body.collision_layer          # solid while the claw is
 	c.node.scale = Vector3.ONE * (1.0 + 0.12 * c.shake)
 
 func _stuck_time() -> float:

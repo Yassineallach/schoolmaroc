@@ -89,16 +89,16 @@ func build(k: Kit, _round) -> void:
 		var motion := func(t: float) -> Transform3D:
 			var e := piston_ext(t, ph)
 			return Transform3D(Basis(), Vector3(retracted + (extended - retracted) * e, 1.1, z))
-		k.mover(g, [{"shape": k._box(Vector3(6, 2.2, 3))}], motion, {"power": 11.0, "up": 0.45})
+		k.mover(g, k.fit([[Mats.rbox(Vector3(6, 2.2, 3), 0.4), Transform3D()], [face, Transform3D(Basis(Vector3.BACK, PI / 2), Vector3(-pz.s * 3.05, 0, 0))]]), motion, {"power": 11.0, "up": 0.45})
 		k.add_hazard(motion, [{"c": Vector3.ZERO, "h": Vector3(3, 1.1, 1.5)}], Vector3(pz.s * 6, 1, z), 10.0)
 	for s in [-1, 1]:
-		k.wall(Vector3(s * 9.2, 1.4, -106), Vector3(2.4, 2.8, 32), Mats.PURPLE, true, 0.4)
+		k.wall(Vector3(s * 9.2, 1.4, -106), Vector3(2.4, 2.8, 32), Mats.PURPLE, true, 0.2)
 
 	# bounce tiers
 	k.plat(Vector3(0, -0.5, -125), Vector3(16, 1, 6), Color("e9e1ff"), Color("d4c6ff"), Mats.PURPLE)
 	for x in [-4.0, 4.0]:
 		k.bounce_pad(Vector3(x, 0, -127), Vector2(3.6, 3), 16.5, Vector2(0, -2.5))
-	k.plat(Vector3(0, 1.5, -134), Vector3(16, 5, 10), Color("d8ffef"), Color("b5f5dc"), Mats.MINT)
+	k.plat(Vector3(0, 1.5, -134.4), Vector3(16, 5, 10.8), Color("d8ffef"), Color("b5f5dc"), Mats.MINT)
 	k.sweeper(Vector3(0, 4, -133.5), 7.5, 0.6, Callable(), 1.4, 0.0, 1, 0.38, Mats.HOT, 8.0)
 	for x in [-4.0, 4.0]:
 		k.bounce_pad(Vector3(x, 4, -137.5), Vector2(3.6, 2.6), 16.5, Vector2(0, -2.5))

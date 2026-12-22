@@ -54,10 +54,7 @@ func build(k: Kit, _round) -> void:
 	var floor_s := CylinderShape3D.new()
 	floor_s.radius = R
 	floor_s.height = 1.0
-	var mast := CylinderShape3D.new()
-	mast.radius = 0.7
-	mast.height = 7.0
-	k.mover(g, [{"shape": floor_s, "xf": Transform3D(Basis(), Vector3(0, -0.5, 0))}, {"shape": mast, "xf": Transform3D(Basis(), Vector3(0, 3.5, 0))}],
+	k.mover(g, [{"shape": floor_s, "xf": Transform3D(Basis(), Vector3(0, -0.5, 0))}] + k.fit(parts.slice(0, 3)),
 		func(_t: float) -> Transform3D: return Transform3D(basis(), Vector3.ZERO), {}, deck)
 	k._mesh(Mats.ball(5.0, 28), Mats.tex_mat(Mats.stripe_tex(Mats.BLUE, Color.WHITE, 6), 0.35), Transform3D(Basis(), Vector3(0, -6.2, 0)))
 	for i in 5:

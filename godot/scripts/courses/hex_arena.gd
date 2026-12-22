@@ -3,7 +3,7 @@ extends RefCounted
 ## Hexagon floors that crumble a moment after being stepped on. One MultiMesh per layer.
 
 const SIZE := 1.62 # layout circumradius (includes a hairline gap)
-const TILE_R := 1.56
+const TILE_R := 1.59
 
 var layers: Array = []
 var tiles: Array = []

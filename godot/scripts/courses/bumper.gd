@@ -36,7 +36,7 @@ func build(k: Kit, rnd) -> void:
 	k.root.add_child(g)
 	var length := END - TOP
 	var mid := (END + TOP) / 2.0
-	k._mesh(Mats.rbox(Vector3(W * 2, 0.5, length), 0.3, 6.0), Mats.tex_mat(Mats.pad_tex(Color("8f7bff"), Color("a996ff"))), Transform3D(Basis(), Vector3(0, -0.25, mid)), g).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	k._mesh(Mats.rbox(Vector3(W * 2, 0.5, length), 0.3), Mats.relief("studs", Color("9c86ff")), Transform3D(Basis(), Vector3(0, -0.25, mid)), g).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	k._mesh(Mats.rbox(Vector3(W * 2 - 0.4, 1.4, length - 0.4), 0.5), Mats.mat(Mats.HOT), Transform3D(Basis(), Vector3(0, -1.1, mid)), g)
 	var deck := k._surface_body({"slip": 0.42, "conveyor": Vector3(0, 0, 1.5)})
 	k._add_shape(deck, k._box(Vector3(W * 2, 1.0, length)), Transform3D(Basis(), Vector3(0, -0.5, mid)))
@@ -71,6 +71,7 @@ func build(k: Kit, rnd) -> void:
 	var meshes := cols.map(func(c): return _float_mesh(c[0], c[1]))
 	for c in rnd.contestants:
 		var n := k._mesh(meshes[0] if c.is_player else meshes[1 + c.cid % 4], Mats.paint())
+		k.soft(n)
 		floats[c] = n
 
 static func _float_mesh(a: Color, b: Color) -> ArrayMesh:
@@ -94,10 +95,8 @@ func _bumper(k: Kit, i: int) -> void:
 		parts.append([Mats.ball(0.15, 8), Transform3D(Basis(), Vector3(cos(a) * r * 0.98, 1.2, sin(a) * r * 0.98)), Color.WHITE])
 	k._mesh(Mats.toy_mesh(parts), Mats.paint(), Transform3D.IDENTITY, g)
 	var cap := k._mesh(Mats.ball(r * 0.58, 20), lamp_off, Transform3D(Basis.from_scale(Vector3(1, 0.42, 1)), Vector3(0, 1.2 + r * 0.34, 0)), g)
-	var cyl := CylinderShape3D.new()
-	cyl.radius = r * 0.92
-	cyl.height = 4.0
-	k._add_shape(k.statics, cyl, Transform3D(Basis(), p + Vector3(0, 2.0, 0)))
+	parts.append([Mats.ball(r * 0.58, 20), Transform3D(Basis.from_scale(Vector3(1, 0.42, 1)), Vector3(0, 1.2 + r * 0.34, 0)), col])
+	k.solid(parts, Transform3D(Basis(), p), true, 0.25)
 	pads.append({"p": Vector2(p.x, p.z), "r": r, "node": g, "pulse": 0.0, "cap": cap, "col": col})
 
 func _flipper(k: Kit, s: float) -> void:
@@ -109,10 +108,7 @@ func _flipper(k: Kit, s: float) -> void:
 		parts.append([Mats.ball(lerpf(0.95, 0.5, u), 14), Transform3D(Basis.from_scale(Vector3(1, 0.75, 1)), Vector3(-s * u * 6.4, 0.5, 0)), Mats.YELLOW if i % 2 == 0 else Color.WHITE])
 	parts.append([Mats.ball(0.5, 12), Transform3D(Basis(), Vector3(0, 1.15, 0)), Mats.RED])
 	k._mesh(Mats.toy_mesh(parts), Mats.paint(), Transform3D.IDENTITY, g)
-	var cap := CapsuleShape3D.new()
-	cap.radius = 0.6
-	cap.height = 7.4
-	k.mover(g, [{"shape": cap, "xf": Transform3D(Basis(Vector3.BACK, PI / 2), Vector3(-s * 3.1, 0.5, 0))}], func(_t: float) -> Transform3D: return Transform3D(Basis(Vector3.UP, s * _flip_angle(f)), Vector3(s * 9.0, 0, 13.4)))
+	k.mover(g, k.fit(parts), func(_t: float) -> Transform3D: return Transform3D(Basis(Vector3.UP, s * _flip_angle(f)), Vector3(s * 9.0, 0, 13.4)))
 	flips.append(f)
 
 ## Rests pointing a little downhill, snaps up, and sinks back.
@@ -144,7 +140,7 @@ func update(t: float, dt: float, rnd) -> void:
 			pads[i].cap.material_override = lamp_on if i == lit else lamp_off
 	for p in pads:
 		p.pulse = move_toward(p.pulse, 0.0, dt * 4.5)
-		var s: float = 1.0 + 0.22 * p.pulse
+		var s: float = 1.0 + 0.12 * p.pulse
 		p.node.scale = Vector3(s, 1.0 - 0.18 * p.pulse, s)
 	var live: bool = rnd.phase == "play"
 	var racers: Array = rnd.contestants.filter(func(c): return not c.hidden_out)

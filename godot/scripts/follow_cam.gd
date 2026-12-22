@@ -29,9 +29,13 @@ var fly_dur := 1.0
 var clock := 0.0
 ## Arena flights keep looking at this point; null looks ahead along the course.
 var fly_focus = null
-## Rounds with tall solid pieces: slide in front of whatever stands between camera and racer.
-var avoid_walls := false
+## Whatever solid stands between camera and racer: rise above it, or slide in front of it if that is not enough.
+## Unseen fences, and frames that drop out of the picture by themselves, do not count.
+var ignore: Array[RID] = []
+var dodge := true
 var reach := 1.0
+var lift := 0.0
+var behind_t := 0.0
 
 func _ready() -> void:
 	fov = FOV
@@ -101,6 +105,23 @@ func kick(wide: float, down := 0.0) -> void:
 		fov_v += wide
 		dip_v -= down
 
+func _place(more: float) -> Vector3:
+	var a := minf(pitch + more, maxf(pitch, 1.2))
+	return smooth + Vector3(sin(yaw) * cos(a), sin(a), cos(yaw) * cos(a)) * dist + Vector3(0, 1.2, 0)
+
+## How much of the way from the racer to the camera is free, 0 to 1.
+func _seen(head: Vector3, pos: Vector3) -> float:
+	var q := PhysicsRayQueryParameters3D.create(head, pos, Kit.L_WORLD, ignore)
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	return 1.0 if hit.is_empty() else clampf(head.distance_to(hit.position) / head.distance_to(pos) - 0.06, 0.0, 0.99)
+
+func _in_solid(p: Vector3) -> bool:
+	var q := PhysicsPointQueryParameters3D.new()
+	q.position = p
+	q.collision_mask = Kit.L_WORLD
+	q.exclude = ignore
+	return not get_world_3d().direct_space_state.intersect_point(q, 1).is_empty()
+
 func follow(dt: float, target: Vector3, instant := false, moving := false, vel := Vector3.ZERO) -> void:
 	clock += dt
 	if mode == "fly" and fly_curve:
@@ -131,16 +152,35 @@ func follow(dt: float, target: Vector3, instant := false, moving := false, vel :
 		var k := 1.0 - exp(-dt * 10.0)
 		smooth.x += (target.x - smooth.x) * k
 		smooth.z += (target.z - smooth.z) * k
-		smooth.y += (target.y - smooth.y) * (1.0 - exp(-dt * 5.0))
-	var cp := cos(pitch)
-	var off := Vector3(sin(yaw) * cp, sin(pitch), cos(yaw) * cp) * dist
-	var pos := smooth + off + Vector3(0, 1.2, 0)
-	if avoid_walls:
-		var eye := smooth + Vector3(0, 1.4, 0)
-		var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye, pos, Kit.L_WORLD))
-		var want := 1.0 if hit.is_empty() else clampf(eye.distance_to(hit.position) / eye.distance_to(pos) - 0.06, 0.2, 1.0)
-		reach = want if want < reach else move_toward(reach, want, dt * 1.2)
-		pos = eye.lerp(pos, reach)
+		smooth.y += (target.y - smooth.y) * (1.0 - exp(-dt * (5.0 if dodge or not _in_solid(global_position) else 22.0)))        # quickly through a floor
+	if instant:
+		reach = 1.0
+		lift = 0.0
+		behind_t = 0.0
+	var pos := _place(lift)
+	var head := smooth + Vector3(0, 0.6, 0)
+	var up := 0.0
+	var want := 1.0
+	var buried := false
+	if dodge and _seen(head, _place(0.0)) < 1.0:
+		# a post that rushes by is no reason to move
+		behind_t += dt
+		want = 0.0
+		for l in [0.22, 0.44, 0.66, 0.9]:
+			var part := _seen(head, _place(l))
+			if part > want + 0.05:
+				want = part
+				up = l
+	else:
+		behind_t = 0.0
+	if behind_t > 0.0:
+		# never look out from inside a wall
+		buried = _in_solid(head.lerp(pos, reach))
+	if behind_t > 0.12 or behind_t == 0.0 or buried:
+		lift = move_toward(lift, up, dt * (7.0 if buried else 2.8 if up > lift else 0.7))
+		reach = move_toward(reach, clampf(want, 0.12, 1.0), dt * (14.0 if buried else 3.5 if want < reach else 0.9))
+	if reach < 1.0:
+		pos = head.lerp(pos, reach)
 	if shake_amt > 0.0:
 		shake_amt = maxf(0.0, shake_amt - dt * 1.7)
 	global_position = pos + Vector3(0, dip, 0)

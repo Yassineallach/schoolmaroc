@@ -51,7 +51,8 @@ func build(k: Kit, _round) -> void:
 	var disc := CylinderShape3D.new()
 	disc.radius = WHEEL
 	disc.height = 0.5
-	k.mover(g, [{"shape": disc, "xf": Transform3D(Basis(), Vector3(0, 0.02, 0))}], func(_t: float) -> Transform3D: return Transform3D(Basis(Vector3.UP, spin), Vector3.ZERO), {}, {"soft": true})
+	var knob := k.fit([parts[-1]])
+	k.mover(g, [{"shape": disc, "xf": Transform3D(Basis(), Vector3(0, 0.02, 0))}] + knob, func(_t: float) -> Transform3D: return Transform3D(Basis(Vector3.UP, spin), Vector3.ZERO), {}, {"soft": true})
 	for i in 4:
 		k.bounce_pad(Vector3([0, 0, -5.8, 5.8][i], 0.05, [-11.5, 11.5, 0, 0][i]), Vector2(2.6, 2.6), 15.0, Vector2.ZERO, [Mats.MINT, Mats.MINT, Mats.YELLOW, Mats.YELLOW][i])
 	for i in 4:
@@ -69,13 +70,7 @@ func _castle(k: Kit, p: Vector3, r: float) -> void:
 		parts.append([Mats.rbox(Vector3(0.55, 0.55, 0.55), 0.12), Transform3D(Basis(Vector3.UP, -a), p + Vector3(cos(a) * r * 0.78, 1.62, sin(a) * r * 0.78)), Color("ffdca3")])
 	parts.append([Mats.ball(0.24, 10), Transform3D(Basis(), p + Vector3(0, 1.5 + r * 0.42, 0)), Mats.YELLOW])
 	k._mesh(Mats.toy_mesh(parts), Mats.paint())
-	var cyl := CylinderShape3D.new()
-	cyl.radius = r * 0.96
-	cyl.height = 1.9
-	k._add_shape(k.statics, cyl, Transform3D(Basis(), p + Vector3(0, 0.95, 0)))
-	var dome := SphereShape3D.new()
-	dome.radius = r * 0.98
-	k._add_shape(k.statics, dome, Transform3D(Basis(), p + Vector3(0, 1.9, 0)))
+	k.solid(parts, Transform3D.IDENTITY, true)
 
 func _clam(k: Kit) -> void:
 	var n := Node3D.new()
@@ -114,6 +109,8 @@ func _clam(k: Kit) -> void:
 	mark.visible = false
 	mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	marks.append(mark)
+	k.soft(mark)
+	k.soft(n)
 	clams.append({"who": null, "giver": null, "lock": 0.0, "node": n, "lid": hinge, "hop": 1.0, "from": Vector3.ZERO})
 
 func spawns(n: int) -> Array:

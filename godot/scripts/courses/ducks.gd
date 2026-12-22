@@ -41,6 +41,7 @@ func build(k: Kit, _round) -> void:
 		[Mats.rbox(Vector3(0.62, 0.22, 0.09), 0.09), Transform3D(Basis(), Vector3(0, 0, -0.3)), Mats.RED]])
 	for i in FLOCK:
 		var node := k._mesh(meshes[0], Mats.paint())
+		k.soft(node)
 		var kn := k._mesh(key, Mats.paint(), Transform3D(Basis(), Vector3(0, 0.72, -0.6)), node)
 		ducks.append({"p": Vector2.ZERO, "dir": Vector2.from_angle(randf() * TAU), "gold": false, "wind": 1.0, "away": 0.0, "wander": randf() * TAU, "node": node, "key": kn, "bob": randf() * 9.0, "fast": 0.0})
 		_place(ducks[i], [])
@@ -54,10 +55,7 @@ func _bush(k: Kit, p: Vector3, r: float) -> void:
 		parts.append([Mats.ball(r * 0.44, 14), Transform3D(Basis(), p + Vector3(cos(a) * r * 0.66, 0.45, sin(a) * r * 0.66)), green[1 + i % 2]])
 		parts.append([Mats.ball(0.2, 10), Transform3D(Basis(), p + Vector3(cos(a + 0.5) * r * 0.62, r * 0.52 + 0.25, sin(a + 0.5) * r * 0.62)), [Mats.EDGE, Mats.YELLOW, Color.WHITE][i % 3]])
 	k._mesh(Mats.toy_mesh(parts), Mats.paint())
-	var cyl := CylinderShape3D.new()
-	cyl.radius = r * 0.98
-	cyl.height = 2.6
-	k._add_shape(k.statics, cyl, Transform3D(Basis(), p + Vector3(0, 1.0, 0)))
+	k.solid(parts)
 
 static func _duck(gold: bool) -> ArrayMesh:
 	var body := Color("ffb300") if gold else Color("ffe14d")

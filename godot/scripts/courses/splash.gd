@@ -57,10 +57,12 @@ func build(k: Kit, rnd) -> void:
 	for c in rnd.contestants:
 		ammo[c] = 0
 		var n := k._mesh(meshes[c.cid % 5], Mats.paint())
+		k.soft(n)
 		n.visible = false
 		hands[c] = n
 	for i in 40:
 		var n := k._mesh(meshes[i % 5], Mats.paint())
+		k.soft(n)
 		n.visible = false
 		shots.append({"on": false, "p": Vector3.ZERO, "v": Vector3.ZERO, "by": null, "node": n, "t": 0.0})
 	# shows the watched racer whom a throw would go for
@@ -92,7 +94,7 @@ func _wall(k: Kit, w: Array) -> void:
 		for s in [-1.0, 1.0]:
 			parts.append([Mats.ball(0.2, 10), Transform3D(Basis(), p + (Vector3(off, 0.1, s * 0.62) if w[3] else Vector3(s * 0.62, 0.1, off))), [Mats.EDGE, Color.WHITE, Mats.BLUE][i]])
 	k._mesh(Mats.toy_mesh(parts), Mats.paint())
-	k._add_shape(k.statics, k._box(size + Vector3(0, 0.3, 0)), Transform3D(Basis(), p + Vector3(0, 0.15, 0)))
+	k.solid(parts)
 
 func _tub(k: Kit, p: Vector3) -> void:
 	var parts := [[Mats.tube(1.5, 1.75, 0.9, 26), Transform3D(Basis(), p + Vector3(0, 0.45, 0)), Mats.BLUE], [Mats.tube(1.55, 1.55, 0.05, 26), Transform3D(Basis(), p + Vector3(0, 0.91, 0)), Color("bdf0ff")]]
@@ -106,10 +108,7 @@ func _tub(k: Kit, p: Vector3) -> void:
 		parts.append([Mats.ball(0.42, 12), Transform3D(Basis.from_scale(Vector3(1, 1.1, 1)), p + Vector3(cos(a) * r, 1.32 - r * 0.32, sin(a) * r)), cols[i % 5]])
 	k._mesh(Mats.toy_mesh(parts), Mats.paint())
 	k.floor_ring(p + Vector3(0, 0.02, 0), 2.9, 0.3, Color("8fdcff"))
-	var cyl := CylinderShape3D.new()
-	cyl.radius = 1.7
-	cyl.height = 1.6
-	k._add_shape(k.statics, cyl, Transform3D(Basis(), p + Vector3(0, 0.8, 0)))
+	k.solid(parts, Transform3D.IDENTITY, false, 0.4)
 
 func spawns(n: int) -> Array:
 	var out := []

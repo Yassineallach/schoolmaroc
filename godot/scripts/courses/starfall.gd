@@ -85,6 +85,7 @@ func _drop_star(gold: bool) -> void:
 	tm.inner_radius = 0.75
 	tm.outer_radius = 0.95
 	tm.rings = 28
+	kit.soft(node)
 	var ring := kit._mesh(tm, Mats.mat(col, 0.6, 0.0, col, 0.5), Transform3D(Basis(), p + Vector3(0, 0.08, 0)))
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	stars.append({"pos": p, "gold": gold, "t": 0.0, "node": node, "ring": ring})

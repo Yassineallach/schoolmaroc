@@ -84,7 +84,7 @@ func build(k: Kit, _round) -> void:
 			var z: float = ROWS[r][0]
 			var rr := r
 			var ii: int = i
-			var m := k.mover(g, [{"shape": k._box(Vector3(HW * 2 - 0.5, 3.0, 0.8)), "xf": Transform3D(Basis(), Vector3(0, 1.5, 0))}],
+			var m := k.mover(g, k.fit(_shell_parts(Color.WHITE, Color.WHITE)),
 				func(t: float) -> Transform3D: return Transform3D(Basis(), Vector3(shell_x(rr, ii, t), 0, z)))
 			m.set_meta("no_climb", true)
 	finish_zone(k, -150, 0, 24, 20, finish_z)
@@ -92,6 +92,9 @@ func build(k: Kit, _round) -> void:
 
 ## A scallop shell standing on its edge.
 static func _shell(col: Color, light: Color) -> ArrayMesh:
+	return Mats.toy_mesh(_shell_parts(col, light))
+
+static func _shell_parts(col: Color, light: Color) -> Array:
 	var parts := [[Mats.rbox(Vector3(3.0, 0.8, 1.2), 0.3), Transform3D(Basis(), Vector3(0, 0.35, 0)), col]]
 	for i in 7:
 		var a := (i - 3) * 0.36
@@ -103,7 +106,7 @@ static func _shell(col: Color, light: Color) -> ArrayMesh:
 		cap.radial_segments = 12
 		cap.rings = 3
 		parts.append([cap, Transform3D(up * Basis.from_scale(Vector3(1.0, 1.0, 0.85)), up * Vector3(0, long / 2, 0) + Vector3(0, 0.25, 0)), col if i % 2 else light])
-	return Mats.toy_mesh(parts)
+	return parts
 
 func _lighthouse(k: Kit) -> void:
 	k.cyl_plat(Vector3(tower.x, -4, tower.z), 11, 6, Color("d8ffef"), Color("b5f5dc"), Mats.MINT)
@@ -115,6 +118,7 @@ func _lighthouse(k: Kit) -> void:
 	parts.append([Mats.tube(3.4, 0.2, 3.0, 28), Transform3D(Basis(), Vector3(0, 30.6, 0)), Mats.RED])
 	parts.append([Mats.ball(0.6), Transform3D(Basis(), Vector3(0, 32.3, 0)), Mats.YELLOW])
 	k._mesh(Mats.toy_mesh(parts), Mats.paint(), Transform3D(Basis(), Vector3(tower.x, 0, tower.z)))
+	k.solid(parts, Transform3D(Basis(), Vector3(tower.x, 0, tower.z)))
 	k._mesh(Mats.tube(2.3, 2.3, 4.2, 24), Mats.mat(Color("fff6c8"), 0.3, 0.0, Color("ffe98a"), 1.3), Transform3D(Basis(), tower))
 	var wall := Mats.rbox(Vector3(22, 3.4, 0.5), 0.2)
 	var tri := ArrayMesh.new()

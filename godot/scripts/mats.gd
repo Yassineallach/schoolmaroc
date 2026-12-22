@@ -42,6 +42,34 @@ static func mat(c: Color, rough := 0.42, metal := 0.0, emission := Color.BLACK, 
 	_mats[key] = m
 	return m
 
+## Surfaces with a relief you can almost feel, baked by tools/make_textures.py. One picture covers 4 x 4 m.
+## grip = course floors, studs = islands and small pads, quilt = sewn foam, waves = sand and snow,
+## rolls = blown-up sides, vinyl = smooth skin, belt = ribbed conveyor.
+static func relief(pattern: String, c: Color, rough := 0.5, soft := false) -> StandardMaterial3D:
+	var key := "relief|%s|%s|%s|%s" % [pattern, c.to_html(), rough, soft]
+	if _mats.has(key):
+		return _mats[key]
+	var m := toy()
+	m.albedo_color = c
+	m.albedo_texture = load("res://assets/textures/%s_a.png" % pattern)
+	m.normal_enabled = true
+	m.normal_texture = load("res://assets/textures/%s_n.png" % pattern)
+	m.roughness = rough
+	m.metallic_specular = 0.6
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	if soft:
+		_vinyl(m)
+	_mats[key] = m
+	return m
+
+## A pastel turned into full candy colour. Greys and whites stay what they are.
+static func rich(c: Color) -> Color:
+	if c.s < 0.05 or c.v < 0.6:
+		return c
+	# yellow needs more of it than pink or blue before it stops looking like sand
+	var most := lerpf(0.74, 0.52, clampf(absf(c.h - 0.14) / 0.12, 0.0, 1.0))
+	return Color.from_hsv(c.h + (0.022 if absf(c.h - 0.11) < 0.05 else 0.0), clampf(c.s * 1.75 + 0.03, c.s, maxf(c.s, most)), minf(c.v * 1.04, 1.0), c.a)
+
 ## soft: round inflatable pieces get the vinyl edge light; floors do not, it would bleach them.
 static func tex_mat(t: Texture2D, rough := 0.5, tint := Color.WHITE, soft := false) -> StandardMaterial3D:
 	var key := "t%d|%s|%s|%s" % [t.get_instance_id(), rough, tint.to_html(), soft]
@@ -54,6 +82,8 @@ static func tex_mat(t: Texture2D, rough := 0.5, tint := Color.WHITE, soft := fal
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	if soft:
 		_vinyl(m)
+		m.normal_enabled = true
+		m.normal_texture = load("res://assets/textures/vinyl_n.png")
 	_mats[key] = m
 	return m
 
@@ -67,22 +97,33 @@ static func _tex(img: Image) -> ImageTexture:
 	img.generate_mipmaps()
 	return ImageTexture.create_from_image(img)
 
+## Stripes with clean edges. Every row is the row above moved by one pixel, so this is quick on a phone too.
 static func stripe_tex(a: Color, b: Color, stripes := 4, diagonal := false) -> ImageTexture:
 	var key := "s%s%s%d%s" % [a.to_html(), b.to_html(), stripes, diagonal]
 	if _texs.has(key):
 		return _texs[key]
-	var img := Image.create(128, 128, false, Image.FORMAT_RGBA8)
-	img.fill(a)
-	var s := 128 / stripes
+	const N := 256
+	var s := float(N) / stripes
+	# two rounds of the pattern along one line, blended over a pixel at every edge
+	var line := PackedByteArray()
+	for x in N * 2:
+		var p := fposmod(x + 0.5, s * 2.0)
+		var k := clampf(p - s + 0.5, 0.0, 1.0) if p < s * 1.5 else clampf(s * 2.0 - p + 0.5, 0.0, 1.0)
+		if p < 0.5:
+			k = 0.5 - p
+		var c := (a if diagonal else b).lerp(b if diagonal else a, k)
+		line.append_array(PackedByteArray([c.r8, c.g8, c.b8]))
+	var data := PackedByteArray()
 	if diagonal:
-		for y in 128:
-			for x in 128:
-				if int(floor((x + y) / float(s))) % 2 == 1:
-					img.set_pixel(x, y, b)
+		for y in N:
+			data.append_array(line.slice(y * 3, (y + N) * 3))
 	else:
-		for i in range(0, stripes, 2):
-			img.fill_rect(Rect2i(0, i * s, 128, s), b)
-	var t := _tex(img)
+		for y in N:
+			var row := line.slice(y * 3, y * 3 + 3)
+			while row.size() < N * 3:
+				row.append_array(row)
+			data.append_array(row)
+	var t := _tex(Image.create_from_data(N, N, false, Image.FORMAT_RGB8, data))
 	_texs[key] = t
 	return t
 
@@ -90,44 +131,12 @@ static func checker_tex(a: Color, b: Color, n := 4) -> ImageTexture:
 	var key := "c%s%s%d" % [a.to_html(), b.to_html(), n]
 	if _texs.has(key):
 		return _texs[key]
-	var img := Image.create(128, 128, false, Image.FORMAT_RGBA8)
-	var s := 128 / n
+	var img := Image.create(256, 256, false, Image.FORMAT_RGBA8)
+	var s := 256.0 / n
 	for y in n:
 		for x in n:
-			img.fill_rect(Rect2i(x * s, y * s, s, s), a if (x + y) % 2 else b)
-	var t := _tex(img)
-	_texs[key] = t
-	return t
-
-## Padded tile: lighter rounded inset on a base colour.
-static func pad_tex(a: Color, b: Color) -> ImageTexture:
-	var key := "p%s%s" % [a.to_html(), b.to_html()]
-	if _texs.has(key):
-		return _texs[key]
-	var img := Image.create(128, 128, false, Image.FORMAT_RGBA8)
-	img.fill(a)
-	var r := 22.0
-	for y in range(8, 120):
-		for x in range(8, 120):
-			var cx := clampf(x, 8 + r, 119 - r)
-			var cy := clampf(y, 8 + r, 119 - r)
-			if Vector2(x - cx, y - cy).length() <= r:
-				img.set_pixel(x, y, b)
-	var t := _tex(img)
-	_texs[key] = t
-	return t
-
-static func arrow_tex(a: Color, b: Color) -> ImageTexture:
-	var key := "a%s%s" % [a.to_html(), b.to_html()]
-	if _texs.has(key):
-		return _texs[key]
-	var img := Image.create(128, 128, false, Image.FORMAT_RGBA8)
-	img.fill(a)
-	# arrow pointing to -v (forward on conveyor top faces)
-	for y in range(14, 64):
-		var half := int((y - 14) * 48.0 / 50.0)
-		img.fill_rect(Rect2i(64 - half, y, half * 2, 1), b)
-	img.fill_rect(Rect2i(44, 64, 40, 50), b)
+			var from := Vector2i(roundi(x * s), roundi(y * s))
+			img.fill_rect(Rect2i(from, Vector2i(roundi((x + 1) * s), roundi((y + 1) * s)) - from), a if (x + y) % 2 else b)
 	var t := _tex(img)
 	_texs[key] = t
 	return t
@@ -296,7 +305,8 @@ static func rbox(size: Vector3, radius := 0.3, uv_scale := 4.0) -> ArrayMesh:
 					var v = quad[k]
 					var pos: Vector3 = v[0]
 					st.set_normal(v[1])
-					st.set_uv(Vector2(pos[ua], pos[va]) / uv_scale)
+					# seen from above the picture lies along x and z; on the sides "up" in the picture is up
+					st.set_uv((Vector2(pos.x, pos.z) if ax == 1 else Vector2(pos.z if ax == 0 else pos.x, -pos.y)) / uv_scale)
 					st.add_vertex(pos)
 	st.generate_tangents()
 	var m := st.commit()

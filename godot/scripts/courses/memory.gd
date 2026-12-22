@@ -4,7 +4,7 @@ extends Course
 const COLS := 5
 const ROWS := 4
 const PITCH := 5.4
-const TILE := 5.1
+const TILE := 5.3
 
 var tiles: Array = []        # { "x", "z", "kind", "node", "card", "shape", "drop" }
 var boards: Array = []       # [picture material, label]

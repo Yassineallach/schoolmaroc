@@ -173,6 +173,7 @@ func ferry_at(i: int, t: float) -> Vector3:
 
 func _gun(k: Kit, p: Vector3, amp: float, speed: float, phase: float, reach: float, to: float, col: Color, rise := RISE, size := 1.0) -> void:
 	var g := Node3D.new()
+	k.soft(g)                          # whoever touches it is inside
 	g.position = p
 	g.scale = Vector3(size, size, size)
 	k.root.add_child(g)

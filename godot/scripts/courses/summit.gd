@@ -49,7 +49,7 @@ func build(k: Kit, _round) -> void:
 	for kk in ROWS.size():
 		for side in [-1, 1]:
 			var g := Node3D.new()
-			k._mesh(Mats.rbox(Vector3(5, 1, 5), 0.3), Mats.tex_mat(Mats.pad_tex(Mats.MINT if side > 0 else Mats.PURPLE, Color.WHITE), 0.45), Transform3D.IDENTITY, g)
+			k._mesh(Mats.rbox(Vector3(5, 1, 5), 0.3), Mats.relief("studs", Mats.MINT if side > 0 else Mats.PURPLE, 0.45), Transform3D.IDENTITY, g)
 			var z: float = ROWS[kk]
 			var k2: int = kk
 			var sd: int = side
@@ -64,11 +64,12 @@ func build(k: Kit, _round) -> void:
 	var ring := TorusMesh.new()
 	ring.inner_radius = 2.3
 	ring.outer_radius = 2.6
-	k._mesh(ring, Mats.mat(Color("ffd23f"), 0.25, 0.6, Color("ff9d00"), 0.6), Transform3D(Basis(), GOAL + Vector3(0, 0.42, 0)))
+	k.soft(k._mesh(ring, Mats.mat(Color("ffd23f"), 0.25, 0.6, Color("ff9d00"), 0.6), Transform3D(Basis(), GOAL + Vector3(0, 0.42, 0))))
 	var star := PrismMesh.new()
 	star.size = Vector3(1.4, 1.6, 0.5)
 	var crown := Node3D.new()
 	k.root.add_child(crown)
+	k.soft(crown)
 	var a := k._mesh(star, Mats.mat(Color("ffd23f"), 0.2, 0.7, Color("ff9d00"), 0.8), Transform3D.IDENTITY, crown)
 	var b := k._mesh(star, a.material_override, Transform3D(Basis(Vector3.BACK, PI), Vector3(0, -0.5, 0)), crown)
 	b.position.y = -0.55

@@ -60,6 +60,7 @@ func build(k: Kit, _round) -> void:
 		parts.append([Mats.ball(0.92, 18), Transform3D(Basis(), Vector3(s * 3.1, 2.4, -13.3)), Color("2a1f4d")])
 		parts.append([Mats.ball(0.28, 8), Transform3D(Basis(), Vector3(s * 3.1 + 0.32, 2.85, -12.55)), Color.WHITE])
 		parts.append([Mats.ball(3.4, 20), Transform3D(Basis(Vector3.BACK, s * 0.4) * Basis.from_scale(Vector3(1.5, 0.22, 0.8)), Vector3(s * 16.0, -5.2, -4.0)), skin.lightened(0.12)])
+	var eyes := parts.filter(func(q): return q[0] is SphereMesh and (q[1].origin.y > 1.5 or (q[0].radius > 6.5 and q[1].origin.z < -12.0)))
 	# barnacles and freckles
 	for i in 16:
 		var a := i * 2.4
@@ -74,6 +75,7 @@ func build(k: Kit, _round) -> void:
 	for s in [-1.0, 1.0]:
 		var lid := k._mesh(Mats.toy_mesh([[Mats.rbox(Vector3(3.4, 0.7, 1.4), 0.3), Transform3D(), Color("2f58c4")]]), Mats.paint(), Transform3D(Basis(Vector3.BACK, -s * 0.35), Vector3(s * 3.3, 3.75, -13.6)), g)
 		lids.append(lid)
+		k.soft(lid)
 	flukes = Node3D.new()
 	flukes.position = Vector3(0, -4.5, 15.5)
 	g.add_child(flukes)
@@ -84,7 +86,7 @@ func build(k: Kit, _round) -> void:
 	var floor_s := CylinderShape3D.new()
 	floor_s.radius = R
 	floor_s.height = 1.0
-	k.mover(g, [{"shape": floor_s, "xf": Transform3D(Basis(), Vector3(0, -0.5, 0))}], func(_t: float) -> Transform3D: return Transform3D(basis(), Vector3(0, bump, 0)), {}, deck)
+	k.mover(g, [{"shape": floor_s, "xf": Transform3D(Basis(), Vector3(0, -0.5, 0))}] + k.fit(eyes), func(_t: float) -> Transform3D: return Transform3D(basis(), Vector3(0, bump, 0)), {}, deck)
 	jet = k._mesh(Mats.tube(1.3, 2.3, 9.0, 24), Mats.glow(Color(0.65, 0.92, 1.0, 0.65)))
 	jet.visible = false
 	jet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -92,6 +94,7 @@ func build(k: Kit, _round) -> void:
 	for i in 21:
 		wave.append([Mats.ball(0.62, 12), Transform3D(Basis.from_scale(Vector3(1.3, 1.15, 0.8)), Vector3((i - 10) * 1.24, 0.25 + 0.12 * (i % 2), 0)), Color("e8fbff") if i % 2 else Color("8fe0ff")])
 	ripple = k._mesh(Mats.toy_mesh(wave), Mats.paint())
+	k.soft(ripple)
 	ripple.visible = false
 	for i in 8:
 		var a := TAU * i / 8.0

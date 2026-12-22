@@ -84,7 +84,7 @@ func build(k: Kit, _round) -> void:
 		for side in [-1, 1]:
 			var g := Node3D.new()
 			var col := Mats.BLUE if side > 0 else Mats.PURPLE
-			k._mesh(Mats.rbox(Vector3(5, 1, 5), 0.3), Mats.tex_mat(Mats.pad_tex(col, Color.WHITE), 0.45), Transform3D.IDENTITY, g)
+			k._mesh(Mats.rbox(Vector3(5, 1, 5), 0.3), Mats.relief("studs", col, 0.45), Transform3D.IDENTITY, g)
 			var cone := CylinderMesh.new()
 			cone.top_radius = 1.8
 			cone.bottom_radius = 0.0
@@ -114,7 +114,7 @@ func build(k: Kit, _round) -> void:
 		k.wall(Vector3(s * 10.4, 1.5, -120), Vector3(0.8, 3, 40), Mats.PURPLE, true, 0.35)
 
 	# crumbling tiles
-	var tile_mesh := Mats.rbox(Vector3(3.6, 1, 3.6), 0.25)
+	var tile_mesh := Mats.rbox(Vector3(3.9, 1, 3.9), 0.25)
 	k.plat(Vector3(0, -0.5, -154.5), Vector3(20, 1, 5), Color("d8ffef"), Color("b5f5dc"), Mats.MINT)
 	k.pillar(Vector3(0, 0, -154.5), 1.0, -1, -22, Mats.MINT)
 	for r in TILE_Z.size():
@@ -127,7 +127,7 @@ func build(k: Kit, _round) -> void:
 			var tile := {"x": x, "z": z, "y": -0.5, "state": "idle", "t": 0.0, "base": m.albedo_color, "mat": m}
 			var g := Node3D.new()
 			k._mesh(tile_mesh, m, Transform3D.IDENTITY, g)
-			var mv := k.mover(g, [{"shape": k._box(Vector3(3.6, 1, 3.6))}], func(_t: float) -> Transform3D: return Transform3D(Basis(), tile_pos(tile)))
+			var mv := k.mover(g, [{"shape": k._box(Vector3(3.9, 1, 3.9))}], func(_t: float) -> Transform3D: return Transform3D(Basis(), tile_pos(tile)))
 			mv.set_meta("tile", tile)
 			tile.node = mv
 			tiles.append(tile)

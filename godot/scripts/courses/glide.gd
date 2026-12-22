@@ -82,8 +82,8 @@ func build(k: Kit, rnd) -> void:
 func _island(k: Kit, p: Vector3, r: float, color: Color) -> void:
 	k.cyl_plat(p + Vector3(0, -0.5, 0), r, 1.0, Color("fff0d2"), Color("ffe3b0"), color, 30)
 	# hangs from a balloon of its own
-	var parts := [[Mats.ball(r * 0.62, 20), Transform3D(Basis.from_scale(Vector3(1.25, 0.9, 1.25)), p + Vector3(0, -1.5, 0)), color], [Mats.ball(r * 0.36, 16), Transform3D(Basis(), p + Vector3(0, -1.6 - r * 0.6, 0)), color.lightened(0.25)],
-		[Mats.ball(r * 0.18, 12), Transform3D(Basis(), p + Vector3(0, -1.7 - r * 0.98, 0)), Color.WHITE]]
+	var parts := [[Mats.ball(r * 0.62, 20), Transform3D(Basis.from_scale(Vector3(1.25, 0.9, 1.25)), p + Vector3(0, -0.65 - r * 0.558, 0)), color], [Mats.ball(r * 0.36, 16), Transform3D(Basis(), p + Vector3(0, -1.0 - r * 1.1, 0)), color.lightened(0.25)],
+		[Mats.ball(r * 0.18, 12), Transform3D(Basis(), p + Vector3(0, -1.1 - r * 1.48, 0)), Color.WHITE]]
 	k._mesh(Mats.toy_mesh(parts), Mats.paint())
 
 func _float(k: Kit, p: Vector3) -> void:
@@ -110,25 +110,24 @@ func _deck(k: Kit, y: float, z: float, length: float, color: Color) -> void:
 
 func _windmill(k: Kit, hub: Vector3, sail: float, speed: float, phase: float, color: Color) -> void:
 	var parts := [[Mats.ball(1.15, 18), Transform3D(Basis(), Vector3.ZERO), Mats.YELLOW]]
-	var cols := []
 	var boxes := []
 	for i in 4:
 		var turn := Basis(Vector3.BACK, TAU * i / 4.0)
 		parts.append([Mats.rbox(Vector3(0.4, sail, 0.4), 0.15), Transform3D(turn, turn * Vector3(0, sail / 2, 0)), Color("fffaf0")])
 		for j in 4:
 			parts.append([Mats.rbox(Vector3(2.2, sail * 0.17, 0.36), 0.12), Transform3D(turn, turn * Vector3(0.75, sail * (0.36 + j * 0.18), 0.05)), color if j % 2 == 0 else Color.WHITE])
-		cols.append({"shape": k._box(Vector3(2.3, sail - 0.8, 0.7)), "xf": Transform3D(turn, turn * Vector3(0.6, sail / 2 + 0.4, 0))})
 	for i in 2:
 		boxes.append({"c": Vector3.ZERO, "h": Vector3(1.4, sail, 0.6) if i == 0 else Vector3(sail, 1.4, 0.6)})
 	var g := Node3D.new()
 	k._mesh(Mats.toy_mesh(parts), Mats.paint(), Transform3D.IDENTITY, g)
 	var motion := func(t: float) -> Transform3D: return Transform3D(Basis(Vector3.BACK, speed * t + phase), hub)
-	k.mover(g, cols, motion, {"power": 9.0, "up": 0.3})
+	k.mover(g, k.fit(parts), motion, {"power": 9.0, "up": 0.3})
 	k.add_hazard(motion, boxes, hub, sail + 2.0)
 	var tower := [[Mats.tube(2.6, 1.1, hub.y + 14.0, 24), Transform3D(Basis(), Vector3(hub.x, (hub.y - 14.0) / 2.0, hub.z - 2.2)), Color("fff3e2")], [Mats.ball(1.7, 20), Transform3D(Basis.from_scale(Vector3(1, 0.9, 1)), hub + Vector3(0, 0.1, -2.2)), color]]
 	for i in 3:
 		tower.append([Mats.tube(2.35 - i * 0.3, 2.3 - i * 0.3, 1.2, 24), Transform3D(Basis(), Vector3(hub.x, hub.y - 13.0 + i * 4.0, hub.z - 2.2)), color])
 	k._mesh(Mats.toy_mesh(tower), Mats.paint())
+	k.solid(tower)
 
 func _draft(k: Kit, d: Array) -> void:
 	var tall: float = d[4] - d[3]
@@ -162,6 +161,7 @@ func _hoop(k: Kit, p: Vector3) -> void:
 	var n := k._mesh(Mats.toy_mesh(parts), Mats.paint(), Transform3D(Basis(), p))
 	var disc := k._mesh(Mats.tube(HOOP_R - 0.2, HOOP_R - 0.2, 0.05, 28), Mats.glow(Color(1.0, 0.85, 0.3, 0.16)), Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3.ZERO), n)
 	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	k.soft(n)
 	hoops.append({"p": p, "node": n, "pulse": 0.0})
 
 func _cloud(k: Kit, c: Array) -> void:
@@ -179,6 +179,7 @@ func _cloud(k: Kit, c: Array) -> void:
 		drops.append([Mats.ball(0.09, 6), Transform3D(Basis.from_scale(Vector3(1, 3.2, 1)), Vector3(cos(a) * (0.4 + i * 0.12), -1.6 - fmod(i * 0.77, 2.2), sin(a) * (0.4 + i * 0.08))), Color("8fd4ff")])
 	var n := k._mesh(Mats.toy_mesh(parts), Mats.paint())
 	var rain := k._mesh(Mats.toy_mesh(drops), Mats.paint(), Transform3D.IDENTITY, n)
+	k.soft(n)
 	clouds.append({"c": c, "p": Vector3(c[0], c[1], c[2]), "node": n, "rain": rain})
 
 func _umbrellas(k: Kit, rnd) -> void:
@@ -188,6 +189,7 @@ func _umbrellas(k: Kit, rnd) -> void:
 		var c: Contestant = rnd.contestants[i]
 		# the player always gets the red and white one
 		var n := k._mesh(meshes[5] if c.is_player else meshes[i % 5], Mats.paint())
+		k.soft(n)
 		n.visible = false
 		brollies[c] = n
 		opened[c] = 0.0

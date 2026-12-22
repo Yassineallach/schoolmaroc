@@ -74,18 +74,11 @@ func build(k: Kit, _round) -> void:
 	var tower := [[Mats.tube(HUB - 0.1, HUB - 0.6, 1.3, 36), Transform3D(Basis(), Vector3(0, 0.65, 0)), Mats.PURPLE], [Mats.tube(HUB, HUB - 0.05, 0.4, 36), Transform3D(Basis(), Vector3(0, 0.2, 0)), Mats.YELLOW],
 		[Mats.tube(HUB - 0.5, HUB - 0.5, 0.25, 36), Transform3D(Basis(), Vector3(0, 1.35, 0)), Mats.YELLOW], [Mats.ball(1.5, 24), Transform3D(Basis.from_scale(Vector3(1, 0.5, 1)), Vector3(0, 1.45, 0)), Mats.EDGE], [Mats.ball(0.36), Transform3D(Basis(), Vector3(0, 2.4, 0)), Mats.YELLOW]]
 	k._mesh(Mats.toy_mesh(tower), Mats.paint())
-	var cyl := CylinderShape3D.new()
-	cyl.radius = HUB - 0.15
-	cyl.height = 9.0
-	var core := StaticBody3D.new()
-	core.collision_layer = Kit.L_OBST          # much taller than it looks: nobody can sit out the round on top
-	core.collision_mask = 0
-	core.set_meta("no_climb", true)
-	k.root.add_child(core)
-	k._add_shape(core, cyl, Transform3D(Basis(), Vector3(0, 0.2, 0)))
+	k.solid(tower, Transform3D.IDENTITY, true)          # springy: nobody can sit out the round on top
 	hand = Node3D.new()
 	hand.position.y = 2.05
 	k.root.add_child(hand)
+	k.soft(hand)
 	var tip := PrismMesh.new()
 	tip.size = Vector3(2.4, 2.4, 0.3)
 	k._mesh(Mats.toy_mesh([[Mats.rbox(Vector3(0.8, 0.3, 7.6), 0.14), Transform3D(Basis(), Vector3(0, 0, -5.0)), Color("6a3fd0")], [tip, Transform3D(Basis(Vector3.RIGHT, -PI / 2), Vector3(0, 0, -9.7)), Color("6a3fd0")]]), Mats.paint(), Transform3D.IDENTITY, hand)

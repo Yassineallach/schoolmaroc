@@ -33,7 +33,7 @@ func _init() -> void:
 
 func build(k: Kit, _round) -> void:
 	var g := Node3D.new()
-	k._mesh(Mats.rbox(DECK, 0.35), Mats.tex_mat(Mats.pad_tex(Color("bfe9ff"), Color("dff5ff")), 0.5), Transform3D.IDENTITY, g)
+	k._mesh(Mats.rbox(DECK, 0.35), Mats.relief("quilt", Color("8fdcff"), 0.5), Transform3D.IDENTITY, g)
 	k._mesh(Mats.rbox(Vector3(DECK.x - 2.0, 1.4, DECK.z - 2.0), 0.5), Mats.mat(Mats.BLUE), Transform3D(Basis(), Vector3(0, -1.0, 0)), g)
 	k.mover(g, [{"shape": k._box(DECK)}], func(_t: float) -> Transform3D: return Transform3D(Basis(), Vector3(0, -0.5 + deck_y, DECK_Z)))
 	var gem := Mats.ball(0.95, 22)
@@ -42,6 +42,7 @@ func build(k: Kit, _round) -> void:
 		var n := Node3D.new()
 		k._mesh(_dish(i), Mats.paint(), Transform3D.IDENTITY, n)
 		s.lid = k._mesh(_lid(i), Mats.paint(), Transform3D.IDENTITY, n)
+		k.soft(s.lid)
 		s.gem = k._mesh(gem, Mats.mat(Color("ffe08a"), 0.15, 0.15, Color("ffb84d"), 0.12), Transform3D(Basis(), Vector3(0, 1.0, 0)), n)
 		var cyl := CylinderShape3D.new()
 		cyl.radius = SHELL_R

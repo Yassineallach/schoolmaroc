@@ -55,13 +55,14 @@ func build(k: Kit, _round) -> void:
 		for i in 5:
 			parts.append([Mats.ball(0.72, 12), Transform3D(Basis(), Vector3(d[0] + (i - 2) * 0.86, 0.5, d[1])), Color("35b873") if i % 2 else Color("4ccf88")])
 		k._mesh(Mats.toy_mesh(parts), Mats.paint())
-		k._add_shape(k.statics, k._box(Vector3(d[2] + 0.4, 1.5, 1.2)), Transform3D(Basis(), Vector3(d[0], 0.75, d[1])))
+		k.solid(parts)
 	for i in 4:
 		_house(k, i)
 	for i in 5:
 		meshes.append(_box_mesh(i))
 	for i in COUNT:
 		var n := k._mesh(meshes[0], Mats.paint())
+		k.soft(n)
 		n.visible = false
 		parcels.append({"kind": 0, "gold": false, "state": "gone", "p": Vector3.ZERO, "v": Vector3.ZERO, "by": null, "node": n, "t": 0.0, "no": null})
 	arrow = k._mesh(Mats.toy_mesh([[Mats.tube(0.0, 0.62, 0.9, 4), Transform3D(Basis(), Vector3(0, 0.0, 0)), Mats.YELLOW], [Mats.tube(0.26, 0.26, 0.7, 10), Transform3D(Basis(), Vector3(0, 0.7, 0)), Mats.YELLOW]]), Mats.paint())
@@ -109,10 +110,7 @@ func _machine(k: Kit) -> void:
 		for s in [-1.0, 1.0]:
 			parts.append([Mats.ball(0.2, 10), Transform3D(Basis(), d * 1.48 + Basis(Vector3.UP, a) * Vector3(s * 0.42, 0, 0) + Vector3(0, 3.3, 0)), Color("2a1f4d")])
 	k._mesh(Mats.toy_mesh(parts), Mats.paint(), Transform3D.IDENTITY, machine)
-	var cyl := CylinderShape3D.new()
-	cyl.radius = 1.9
-	cyl.height = 6.0
-	k._add_shape(k.statics, cyl, Transform3D(Basis(), Vector3(0, 3.0, 0)))
+	k.solid(parts)
 
 func _house(k: Kit, i: int) -> void:
 	var c := Color(COLORS[i])
@@ -134,7 +132,9 @@ func _house(k: Kit, i: int) -> void:
 	rim.rings = 36
 	rim.ring_segments = 6
 	k._mesh(rim, Mats.mat(c), Transform3D(Basis(), Vector3(0, 0.04, 0)), ring).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	k._add_shape(k.statics, k._box(Vector3(4.2, 7.0, 3.6)), Transform3D(Basis(), Vector3(SLOTS[i][0] * 1.13, 3.5, SLOTS[i][1] * 1.17)))
+	# the houses trade places but have the same walls and roof, so the solid part can stay where it is
+	var at := Vector3(SLOTS[i][0] * 1.13, 0, SLOTS[i][1] * 1.17)
+	k.solid(parts, Transform3D(Basis(Vector3.UP, atan2(-at.x, -at.z * 1.6)), at))
 	houses.append({"slot": i, "from": i, "hop": 1.0, "node": g, "ring": ring})
 
 ## Where parcels for this house are handed in.

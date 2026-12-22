@@ -448,6 +448,12 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 	if grounded and surf.has("bounce") and bounce_cd <= 0.0 and state != "tumble":
 		v.y = surf.bounce
 		var push: Vector2 = surf.get("push", Vector2.ZERO)
+		if surf.has("off"):
+			# a springy top throws you off, away from its middle
+			var away := Vector2(st.transform.origin.x - surf.off.x, st.transform.origin.z - surf.off.z)
+			push = (away.normalized() if away.length() > 0.2 else Vector2.from_angle(randf() * TAU)) * 7.0
+			v.x = 0.0
+			v.z = 0.0
 		v.x += push.x
 		v.z += push.y
 		bounce_cd = 0.35

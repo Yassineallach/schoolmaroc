@@ -38,7 +38,7 @@ func build(k: Kit, rnd) -> void:
 	for i in 40:
 		var a := TAU * i / 40.0
 		var s := 0.75 + 0.22 * sin(i * 2.7)
-		parts.append([Mats.ball(s, 12), Transform3D(Basis.from_scale(Vector3(1.15, 0.62, 1.15)), Vector3(cos(a), 0, sin(a)) * (R - 0.25) + Vector3(0, 0.05, 0)), Color("f7fbff")])
+		parts.append([Mats.ball(s, 12), Transform3D(Basis.from_scale(Vector3(1.15, 0.62, 1.15)), Vector3(cos(a), 0, sin(a)) * (R + 0.4) + Vector3(0, -0.4, 0)), Color("f7fbff")])
 	# cracks and swirls in the ice
 	for i in 26:
 		var a := i * 2.4
@@ -96,13 +96,11 @@ static func _warm() -> StandardMaterial3D:
 
 func _snowman(k: Kit, p: Vector3) -> void:
 	var w := Color("f7fbff")
-	k._mesh(Mats.toy_mesh([[Mats.ball(1.05, 20), Transform3D(Basis(), p + Vector3(0, 0.75, 0)), w], [Mats.ball(0.72, 18), Transform3D(Basis(), p + Vector3(0, 2.0, 0)), w], [Mats.tube(0.76, 0.76, 0.26, 18), Transform3D(Basis(), p + Vector3(0, 1.55, 0)), Mats.HOT],
+	var parts := [[Mats.ball(1.05, 20), Transform3D(Basis(), p + Vector3(0, 0.75, 0)), w], [Mats.ball(0.72, 18), Transform3D(Basis(), p + Vector3(0, 2.0, 0)), w], [Mats.tube(0.76, 0.76, 0.26, 18), Transform3D(Basis(), p + Vector3(0, 1.55, 0)), Mats.HOT],
 		[Mats.tube(0.14, 0.01, 0.6, 8), Transform3D(Basis(Vector3.RIGHT, PI / 2), p + Vector3(0, 2.0, 0.92)), Mats.ORANGE], [Mats.ball(0.11, 8), Transform3D(Basis(), p + Vector3(-0.25, 2.2, 0.64)), Color("2a1f4d")], [Mats.ball(0.11, 8), Transform3D(Basis(), p + Vector3(0.25, 2.2, 0.64)), Color("2a1f4d")],
-		[Mats.tube(0.62, 0.62, 0.1, 18), Transform3D(Basis(), p + Vector3(0, 2.58, 0)), Mats.PURPLE], [Mats.tube(0.42, 0.4, 0.55, 18), Transform3D(Basis(), p + Vector3(0, 2.86, 0)), Mats.PURPLE]]), Mats.paint())
-	var cyl := CylinderShape3D.new()
-	cyl.radius = 1.0
-	cyl.height = 4.0
-	k._add_shape(k.statics, cyl, Transform3D(Basis(), p + Vector3(0, 2.0, 0)))
+		[Mats.tube(0.62, 0.62, 0.1, 18), Transform3D(Basis(), p + Vector3(0, 2.58, 0)), Mats.PURPLE], [Mats.tube(0.42, 0.4, 0.55, 18), Transform3D(Basis(), p + Vector3(0, 2.86, 0)), Mats.PURPLE]]
+	k._mesh(Mats.toy_mesh(parts), Mats.paint())
+	k.solid(parts)
 
 func _beam(k: Kit, i: int) -> void:
 	var g := Node3D.new()

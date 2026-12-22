@@ -38,6 +38,8 @@ render_mode cull_disabled;
 uniform vec4 deep : source_color = vec4(0.03, 0.36, 0.56, 1.0);
 uniform vec4 shallow : source_color = vec4(0.10, 0.72, 0.74, 1.0);
 uniform vec4 foam : source_color = vec4(0.80, 0.98, 0.94, 1.0);
+// red = wave strokes, blue = soft patches of light (tools/make_textures.py)
+uniform sampler2D marks : repeat_enable, filter_linear_mipmap_anisotropic;
 varying vec3 wpos;
 void vertex() {
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -45,12 +47,12 @@ void vertex() {
 	wpos = w;
 }
 void fragment() {
-	float n = sin(wpos.x * 0.35 + TIME * 0.9) * cos(wpos.z * 0.3 - TIME * 0.7);
-	n += 0.5 * sin((wpos.x + wpos.z) * 0.8 + TIME * 1.7);
-	float bands = smoothstep(0.75, 0.95, fract(n * 0.8 + 0.5));
+	vec2 sway = vec2(sin(TIME * 0.5 + wpos.z * 0.05), cos(TIME * 0.4 + wpos.x * 0.05)) * 0.02;
+	float light = texture(marks, wpos.xz / 95.0 + vec2(TIME * 0.006, 0.0)).b;
+	float strokes = texture(marks, wpos.xz / 46.0 + sway).r;
 	float dist = clamp(length(wpos.xz - vec2(0.0, -80.0)) / 260.0, 0.0, 1.0);
-	vec3 col = mix(shallow.rgb, deep.rgb, dist * 0.9 + 0.1 * n);
-	col = mix(col, foam.rgb, bands * 0.55);
+	vec3 col = mix(shallow.rgb, deep.rgb, clamp(dist * 0.85 + (0.5 - light) * 0.55, 0.0, 1.0));
+	col = mix(col, foam.rgb, strokes * 0.5 * (1.0 - dist * 0.7));
 	ALBEDO = col;
 	ROUGHNESS = 0.18;
 	SPECULAR = 0.6;
@@ -114,6 +116,7 @@ func _ready() -> void:
 	sh.code = SEA_SHADER
 	sea_mat = ShaderMaterial.new()
 	sea_mat.shader = sh
+	sea_mat.set_shader_parameter("marks", load("res://assets/textures/sea.png"))
 	sea.material_override = sea_mat
 	sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(sea)

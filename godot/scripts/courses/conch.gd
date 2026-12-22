@@ -64,6 +64,7 @@ func build(k: Kit, _round) -> void:
 		k.bleachers(Vector3(0, -2, s * (R + 9)), 0.0 if s < 0 else PI, 26)
 	shell = Node3D.new()
 	k.root.add_child(shell)
+	k.soft(shell)
 	var parts := []
 	var gold := Color("ffc21f")
 	for i in 15:

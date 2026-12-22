@@ -224,6 +224,7 @@ func _end_round() -> void:
 	get_tree().paused = false
 	if rnd:
 		rnd.release()
+		rnd.set_physics_process(false)
 		rnd.queue_free()
 		rnd = null
 	fx.clear()
@@ -289,7 +290,8 @@ func _next_round() -> void:
 	rnd.announce.connect(func(text: String, color: Color) -> void: ui.big(text.trim_prefix("+ "), color, 0.35 if text.begins_with("+") else 1.0, 60 if text.begins_with("+") else 96))
 	# the camera only turns back to "forward" where there is a forward
 	cam.auto_align = bool(G.setting("auto_cam")) and rnd.mode == "race"
-	cam.avoid_walls = rnd.course.id == "starfall"
+	cam.ignore = rnd.kit.unseen()
+	cam.dodge = not rnd.course.id in ["honeycomb", "finalfall"]          # floors above floors: rising would go through them
 	# falling between floors is part of these two rounds, elsewhere it means you are out of the course
 	cam.hold_height = not rnd.course.id in ["honeycomb", "finalfall", "glide", "flume"]
 	ui.controls.set_action(rnd.course.action)
@@ -699,6 +701,7 @@ func _process(dt: float) -> void:
 	if tg.grounded or cam.mode != "follow":
 		cam.ground_y = tg.global_position.y
 	cam.follow(real_dt, tg.global_position, false, Vector2(v.x, v.z).length() > 2.0 and tg.status == "active", v)
+	rnd.kit.clear_view(cam.global_position, tg.global_position)
 	stage.follow(cam.smooth)
 	Sfx.listener = tg.global_position
 	if state == "victory":

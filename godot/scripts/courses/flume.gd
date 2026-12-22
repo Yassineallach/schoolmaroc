@@ -84,16 +84,15 @@ func build(k: Kit, _round) -> void:
 		k.wall(Vector3(s * 11.6, TOP + 0.6, -4.0), Vector3(0.9, 1.2, 9.6), Mats.YELLOW)
 	water = Mats.tex_mat(Mats.ripple_tex(Color("46bdf5"), Color("a8e8ff")), 0.22).duplicate()
 	k.updaters.append(func(_t: float, dt: float) -> void: water.uv1_offset.y -= FLOW / 6.0 * dt)
-	var u := 0.0
 	var from := 0.0
 	# the slide in one long piece between the gaps, but every few metres push in their own direction
 	for g in GAPS + [[LEN, LEN]]:
 		_skin(k, from, g[0])
+		# the solid floor starts and ends exactly where the visible one does
+		var pieces := ceili((g[0] - from) / 4.0)
+		for i in pieces:
+			_floor(k, lerpf(from, g[0], float(i) / pieces), lerpf(from, g[0], float(i + 1) / pieces))
 		from = g[1]
-	while u < LEN:
-		if solid(u + 2.0):
-			_floor(k, u, u + 4.0)
-		u += 4.0
 	for p in range(24, int(LEN), 44):
 		if solid(p):
 			var q := at(p)
@@ -187,13 +186,12 @@ func _hoop(k: Kit, u: float, col: Color) -> void:
 		var a := PI * i / 18.0
 		parts.append([Mats.ball(0.75, 12), Transform3D(Basis(), q + side(u) * cos(a) * 8.0 + Vector3(0, sin(a) * 8.0 + 0.6, 0)), col if i % 2 else Color.WHITE])
 	k._mesh(Mats.toy_mesh(parts), Mats.paint())
+	k.solid(parts)
 
 func _rock(k: Kit, p: Vector3) -> void:
-	k._mesh(Mats.toy_mesh([[Mats.ball(1.5, 22), Transform3D(Basis.from_scale(Vector3(1, 1.0, 1)), p + Vector3(0, 0.9, 0)), Mats.PURPLE], [Mats.tube(1.55, 1.55, 0.3, 24), Transform3D(Basis(), p + Vector3(0, 0.95, 0)), Color.WHITE], [Mats.tube(1.8, 1.4, 0.5, 24), Transform3D(Basis(), p + Vector3(0, 0.2, 0)), Mats.YELLOW]]), Mats.paint())
-	var cyl := CylinderShape3D.new()
-	cyl.radius = 1.55
-	cyl.height = 5.0
-	k._add_shape(k.statics, cyl, Transform3D(Basis(), p + Vector3(0, 2.5, 0)))
+	var parts := [[Mats.ball(1.5, 22), Transform3D(Basis.from_scale(Vector3(1, 1.0, 1)), p + Vector3(0, 0.9, 0)), Mats.PURPLE], [Mats.tube(1.55, 1.55, 0.3, 24), Transform3D(Basis(), p + Vector3(0, 0.95, 0)), Color.WHITE], [Mats.tube(1.8, 1.4, 0.5, 24), Transform3D(Basis(), p + Vector3(0, 0.2, 0)), Mats.YELLOW]]
+	k._mesh(Mats.toy_mesh(parts), Mats.paint())
+	k.solid(parts)
 
 func _buoy(k: Kit, i: int) -> void:
 	var u: float = BUOYS[i][0]

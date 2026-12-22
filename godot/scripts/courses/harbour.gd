@@ -48,9 +48,11 @@ func build(k: Kit, _round) -> void:
 		post.radius = 0.4
 		post.height = 7.0
 		k._add_shape(k.statics, post, Transform3D(Basis(), at + Vector3(0, 3.5, 0)))
+		k.solid([[Mats.ball(0.42), Transform3D(Basis(), at + Vector3(0, 7.2, 0))]])
 		var flag := Node3D.new()
 		flag.position = at + Vector3(0, 1.8, 0)
 		k.root.add_child(flag)
+		k.soft(flag)
 		var cloth := BoxMesh.new()
 		cloth.size = Vector3(2.2, 2.2, 0.08)
 		# the picture has to fill each side of the cloth, a plain box would show only a part of it

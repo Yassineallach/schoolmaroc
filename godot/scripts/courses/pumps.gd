@@ -56,13 +56,13 @@ func build(k: Kit, rnd) -> void:
 		for i in 8:
 			parts.append([Mats.ball(0.66, 14), Transform3D(Basis(), Vector3(0, 0.5, s * (3.4 + i * 1.18))), Mats.YELLOW if i % 2 else Color.WHITE])
 		k._mesh(Mats.toy_mesh(parts), Mats.paint())
-		k._add_shape(k.statics, k._box(Vector3(0.9, 1.1, 9.4)), Transform3D(Basis(), Vector3(0, 0.55, s * 7.5)))
+		k.solid(parts)
 	_pump(k, Vector3.ZERO, -1, Mats.YELLOW)
 
 func _pump(k: Kit, p: Vector3, team: int, col: Color) -> void:
 	var gold := team < 0
 	var q := {"p": p, "team": team, "lift": 1.0, "rate": 0.32 if gold else 1.05, "by": -1}
-	k._mesh(Mats.toy_mesh([[Mats.tube(2.0, 1.85, 0.16, 30), Transform3D(Basis(), p + Vector3(0, 0.08, 0)), Color("fffaf0")]]), Mats.paint())
+	k._mesh(Mats.toy_mesh([[Mats.tube(2.0, 1.95, 0.06, 30), Transform3D(Basis(), p + Vector3(0, 0.0, 0)), Color("fffaf0")]]), Mats.paint())
 	var folds := Node3D.new()
 	folds.position = p
 	k.root.add_child(folds)
@@ -82,7 +82,9 @@ func _pump(k: Kit, p: Vector3, team: int, col: Color) -> void:
 
 func _valve(k: Kit, p: Vector3, col: Color) -> void:
 	k.floor_ring(p + Vector3(0, 0.03, 0), VALVE_R, 0.35, Mats.RED)
-	k._mesh(Mats.toy_mesh([[Mats.tube(0.5, 0.36, 0.5, 18), Transform3D(Basis(), p + Vector3(0, 0.2, 0)), Mats.YELLOW], [Mats.tube(0.62, 0.62, 0.16, 18), Transform3D(Basis(), p + Vector3(0, 0.48, 0)), Mats.RED], [Mats.tube(VALVE_R - 0.4, VALVE_R - 0.4, 0.02, 30), Transform3D(Basis(), p + Vector3(0, 0.012, 0)), col.lightened(0.2)]]), Mats.paint())
+	var parts := [[Mats.tube(0.5, 0.36, 0.5, 18), Transform3D(Basis(), p + Vector3(0, 0.2, 0)), Mats.YELLOW], [Mats.tube(0.62, 0.62, 0.16, 18), Transform3D(Basis(), p + Vector3(0, 0.48, 0)), Mats.RED], [Mats.tube(VALVE_R - 0.4, VALVE_R - 0.4, 0.02, 30), Transform3D(Basis(), p + Vector3(0, 0.012, 0)), col.lightened(0.2)]]
+	k._mesh(Mats.toy_mesh(parts), Mats.paint())
+	k.solid(parts)
 	valves.append({"p": p, "n": 0})
 
 func _fish(k: Kit, team: int, s: float, col: Color) -> void:

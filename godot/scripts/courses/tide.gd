@@ -19,6 +19,8 @@ var level := LOW
 var clock := 0.0
 var sea: MeshInstance3D
 var rafts: Array = []
+var passing := {}                 # [racer, raft] -> the racer is below it
+var floats: Array[Mover] = []
 var warned := false
 var wet := {}
 
@@ -38,10 +40,11 @@ func _init() -> void:
 
 func build(k: Kit, _round) -> void:
 	start_area(k, 24, 18, 0, ROCK_Y)
+	k.wall(Vector3(0, 0.9, 0), Vector3(23.7, 1.96, 17.7), Mats.ORANGE)          # closed underneath: nobody gets lost there
 	var length := 9.0 - END
 	var mid := (END - 9.0) / 2.0
 	k.plat(Vector3(0, -0.6, mid), Vector3(HALF * 2, 1.2, length), Color("ffe9bd"), Color("ffdca0"), Mats.ORANGE)
-	k.plat(Vector3(0, 1.1, -11.5), Vector3(20, 0.5, 6.6), Color("fff0c4"), Color("ffe08a"), Mats.ORANGE, "stripe", Vector3(-0.45, 0, 0))
+	k.plat(Vector3(0, 1.1, -11.5), Vector3(23.6, 0.5, 6.6), Color("fff0c4"), Color("ffe08a"), Mats.ORANGE, "stripe", Vector3(-0.45, 0, 0))
 	for s in [-1.0, 1.0]:
 		_bank(k, s)
 		k.pillar(Vector3(s * 8, 0, -60), 1.8, -1.2, -22, Mats.ORANGE)
@@ -62,8 +65,9 @@ func build(k: Kit, _round) -> void:
 		k.sweeper(Vector3(x, 0, -161), 3.3, 0.55, Callable(), 1.9 if x == 0.0 else -1.7, x, 1, 0.34, Mats.ORANGE, 8.0, true, false, false)
 	_kelp(k)
 	# up to the finish
-	k.plat(Vector3(0, 1.15, END + 4.2), Vector3(20, 0.5, 6.6), Color("fff0c4"), Color("ffe08a"), Mats.ORANGE, "stripe", Vector3(0.45, 0, 0))
+	k.plat(Vector3(0, 1.15, END + 4.2), Vector3(23.6, 0.5, 6.6), Color("fff0c4"), Color("ffe08a"), Mats.ORANGE, "stripe", Vector3(0.45, 0, 0))
 	finish_zone(k, END + 1.4, ROCK_Y, 26, 22, END - 9.0)
+	k.wall(Vector3(0, 0.8, END - 9.6), Vector3(25.7, 1.76, 21.7), Mats.ORANGE)
 	var box := BoxMesh.new()
 	box.size = Vector3(HALF * 2 - 0.2, 0.1, length - 14.0)
 	var m := Mats.toy()
@@ -85,7 +89,9 @@ func _bank(k: Kit, s: float) -> void:
 			for j in 3:
 				parts.append([Mats.tube(0.24, 0.14, 1.5 - j * 0.3, 8), Transform3D(Basis(Vector3.BACK, (j - 1) * 0.5), Vector3(s * (HALF + 1.4) + (j - 1) * 0.5, 3.3 * big, z)), [Mats.EDGE, Mats.PURPLE, Mats.YELLOW][(i / 3) % 3]])
 	k._mesh(Mats.toy_mesh(parts), Mats.paint())
-	k._add_shape(k.statics, k._box(Vector3(1.0, 14.0, 190.0)), Transform3D(Basis(), Vector3(s * (HALF + 0.2), 7.0, -92.0)))
+	k.solid(parts)
+	# above the rocks an unseen fence keeps the race in the channel
+	k.fence(Vector3(s * (HALF + 1.2), 7.0, -92.0), Vector3(1.0, 14.0, 190.0))
 
 func _rock(k: Kit, p: Vector3) -> void:
 	k.cyl_plat(p + Vector3(0, ROCK_Y / 2.0, 0), ROCK_R, ROCK_Y, Color("d8ffef"), Color("b5f5dc"), Color("ff9f80"), 36)
@@ -104,8 +110,8 @@ func _rafts(k: Kit, a: float, b: float) -> void:
 			for j in 5:
 				parts.append([Mats.rbox(Vector3(0.66, 0.42, 3.4), 0.2), Transform3D(Basis(), Vector3((j - 2) * 0.68, -0.21, 0)), Mats.YELLOW if j % 2 else Color("fffaf0")])
 			k._mesh(Mats.toy_mesh(parts), Mats.paint(), Transform3D.IDENTITY, g)
-			k.mover(g, [{"shape": k._box(Vector3(3.4, 0.42, 3.4)), "xf": Transform3D(Basis(), Vector3(0, -0.21, 0))}], func(t: float) -> Transform3D:
-				return Transform3D(Basis(Vector3.BACK, sin(t * 1.6 + i) * 0.04), at + Vector3(0, maxf(-0.25, level + 0.42 + 0.06 * sin(t * 2.2 + i * 2.0)), 0)))
+			floats.append(k.mover(g, [{"shape": k._box(Vector3(3.4, 0.42, 3.4)), "xf": Transform3D(Basis(), Vector3(0, -0.21, 0))}], func(t: float) -> Transform3D:
+				return Transform3D(Basis(Vector3.BACK, sin(t * 1.6 + i) * 0.04), at + Vector3(0, maxf(-0.25, level + 0.42 + 0.06 * sin(t * 2.2 + i * 2.0)), 0))))
 			rafts.append(at)
 
 func _kelp(k: Kit) -> void:
@@ -116,7 +122,7 @@ func _kelp(k: Kit) -> void:
 			var r: float = d[2] * sqrt(i / 22.0)
 			var h := 0.9 + 0.5 * sin(i * 3.1)
 			parts.append([Mats.tube(0.2, 0.05, h, 6), Transform3D(Basis(Vector3.BACK, sin(i * 1.9) * 0.3), Vector3(d[0] + cos(a) * r, h / 2.0, d[1] + sin(a) * r)), [Color("2fbf71"), Color("57d68d"), Color("1fa37a")][i % 3]])
-	k._mesh(Mats.toy_mesh(parts), Mats.paint())
+	k.soft(k._mesh(Mats.toy_mesh(parts), Mats.paint()))
 
 func spawns(n: int) -> Array:
 	return Course.spawn_grid(n, 6.0, 19.0, 2.6, ROCK_Y + 1.2)
@@ -161,6 +167,22 @@ func update(_t: float, dt: float, rnd) -> void:
 			for d in KELP:
 				if Vector2(p.x - d[0], p.z - d[1]).length() < d[2]:
 					c.speed_mul = 0.62
+		# rafts only carry from above: one that comes down never presses a swimmer into the sea floor
+		for f in floats:
+			var at := f.global_position
+			if absf(p.z - at.z) > 6.0:
+				continue
+			var was: bool = passing.get([c, f], false)
+			var feet := p.y - 0.85
+			var under: bool = absf(p.x - at.x) < 2.3 and absf(p.z - at.z) < 2.3 and (feet < at.y - 0.05 if was else feet < 0.35 and at.y > 0.3 and at.y - 0.42 < p.y + 0.95)
+			if under:
+				c.linear_velocity.x = move_toward(c.linear_velocity.x, 8.0 if p.x > at.x else -8.0, dt * 80.0)
+			if under != was:
+				passing[[c, f]] = under
+				if under:
+					c.add_collision_exception_with(f)
+				else:
+					c.remove_collision_exception_with(f)
 		var deep: float = level - (p.y - 0.85)
 		if level > 0.1 and deep > 0.35 and absf(p.x) < HALF and p.z < -9.0 and p.z > END:
 			if not wet.get(c, false):
