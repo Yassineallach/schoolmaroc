@@ -71,6 +71,21 @@ func _ready() -> void:
 			Engine.time_scale = 1.0
 			await _wait(2.0)
 			await _shot("end_results_race")
+		"clip":
+			# short gameplay clip: use with --write-movie; third argument is the round, fourth the seconds
+			# recording is slower than real time, so automatic quality would step down
+			G.data.settings.quality = "high"
+			main._apply_settings()
+			main.autoplay = true
+			main.start_practice(args[2])
+			main.player.persona = {"type": "speedy", "speed": 1.0, "skill": 1.0, "caution": 0.6, "aggression": 0.0, "mistake": 0.0, "wobble": 0.1, "dive": 0.3}
+			main.rnd.player.brain = BotBrain.new(main.player, main.rnd, main.player.persona)
+			main.intro_t = 0.05
+			await get_tree().create_timer(0.3).timeout
+			main.rnd.countdown = 0.8
+			main.ui.controls.show_touch = false
+			print("clip starts at frame ", Engine.get_process_frames())
+			await get_tree().create_timer(float(args[3])).timeout
 		"pause":
 			main.start_practice("honeycomb")
 			await _wait(9.0)
