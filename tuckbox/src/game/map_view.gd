@@ -139,7 +139,11 @@ func _crop(r: int) -> Vector3:
 	if r > 0:
 		return Vector3(0, 0, INSIDE)
 	if puzzle.player_room() == 0:
-		_middle = clampf(puzzle.pos[0].y + 0.5, 5.0, ACROSS - 5.0)
+		# Near either end the view stops, so a wide screen is not half empty. The buttons
+		# on the edge take about a cell and a half.
+		var cell := minf(_focus().size.x, _focus().size.y) / (NEAR * 2.0 + margin_cells * 2.0)
+		var end := clampf(size.x * 0.5 / maxf(cell, 1.0) - 1.6, 5.0, ACROSS * 0.5)
+		_middle = clampf(puzzle.pos[0].y + 0.5, end, ACROSS - end)
 	return Vector3(_middle - NEAR, 0, NEAR * 2.0)
 
 

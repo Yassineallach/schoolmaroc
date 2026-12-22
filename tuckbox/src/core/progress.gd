@@ -7,6 +7,7 @@ var music := true
 var sounds := true
 var vibration := true
 var shapes := true
+var arrows := false  # arrow buttons on the screen, for those who would rather not swipe
 var calm := false  # follows the phone until the player changes it
 var open_all := false  # debug builds only
 
@@ -25,6 +26,7 @@ func _ready() -> void:
 	sounds = file.get_value("settings", "sounds", true)
 	vibration = file.get_value("settings", "vibration", true)
 	shapes = file.get_value("settings", "shapes", true)
+	arrows = file.get_value("settings", "arrows", false)
 	calm = file.get_value("settings", "calm", _phone_calm)
 	open_all = OS.is_debug_build() and file.get_value("settings", "open_all", false)
 	_solved = file.get_value("progress", "solved", {})
@@ -51,7 +53,7 @@ func _phone_wants_calm() -> bool:
 
 func save() -> void:
 	var file := ConfigFile.new()
-	for key in ["music", "sounds", "vibration", "shapes", "open_all"]:
+	for key in ["music", "sounds", "vibration", "shapes", "arrows", "open_all"]:
 		file.set_value("settings", key, get(key))
 	if calm != _phone_calm:
 		file.set_value("settings", "calm", calm)
@@ -66,6 +68,10 @@ func save() -> void:
 
 func is_solved(id: String) -> bool:
 	return _solved.has(id)
+
+
+func has_solved_any() -> bool:
+	return not _solved.is_empty()
 
 
 func best(id: String) -> int:

@@ -1,10 +1,12 @@
 class_name WalkScreen
 extends Control
-## A board you walk on: four arrows, swipes and keys, with a second thumb always welcome.
+## A board you walk on, by swiping anywhere, with keys, or with arrow buttons if they are
+## switched on in the settings.
 ## The levels and the map are both this.
 
 const SWIPE := 56.0  # 28 dp of finger travel per step
 const FIRST_REPEAT := 0.25
+const SWIPE_REPEAT := 0.4  # longer, so a finger left resting after a stroke does nothing
 const NEXT_REPEAT := 0.13
 const SMALL := 104.0
 const GAP := 12.0
@@ -45,20 +47,22 @@ func add_pad() -> void:
 		_pad.push_back(button)
 
 
-## Puts the arrows under the right thumb and the current room in the space that is left.
-## Returns the whole right-hand column.
-func lay_out_pad() -> Rect2:
+## Fits the current room in the middle of the screen, with the round-the-edge buttons in
+## the space left over at the sides. Returns the right-hand column, for words and arrows.
+func lay_out_board() -> Rect2:
 	var safe := Kit.safe_rect(self).grow(-20.0)
-	var key := clampf((safe.size.y - 220.0) / 3.0, Kit.TOUCH, 136.0)
+	var key := Kit.TOUCH
 	var pad := Vector2.ONE * (key * 3 + GAP * 2)
-	var side := Rect2(safe.end.x - pad.x, safe.position.y, pad.x, safe.size.y)
+	var wide := clampf(safe.end.x - (size.x + size.y) * 0.5, pad.x if Progress.arrows else 270.0, 444.0)
+	var side := Rect2(safe.end.x - wide, safe.position.y, wide, safe.size.y)
 	var cells := [Vector2(1, 0), Vector2(2, 1), Vector2(1, 2), Vector2(0, 1)]
 	for d in 4:
 		put(_pad[d], Rect2(side.end - pad + cells[d] * (key + GAP), Vector2(key, key)))
+		_pad[d].visible = Progress.arrows and not done
 	board.position = Vector2.ZERO
 	board.size = size
-	var left := safe.position.x + SMALL + 24.0
-	board.focus = Rect2(left, 0, side.position.x - 24.0 - left, size.y)
+	var half := minf(size.x * 0.5 - safe.position.x - SMALL, side.position.x - size.x * 0.5) - GAP
+	board.focus = Rect2(size.x * 0.5 - half, 0, half * 2.0, size.y)
 	board.queue_redraw()
 	return side
 
@@ -88,7 +92,8 @@ func _input(event: InputEvent) -> void:
 			elif not _on_button(event.position):
 				_swipes[event.index] = event.position
 		else:
-			_swipes.erase(event.index)
+			if _swipes.erase(event.index) and _thumbs.is_empty():
+				_held_dir = -1
 			_release(event.index)
 	elif event is InputEventScreenDrag:
 		if _swipes.has(event.index):
@@ -96,7 +101,9 @@ func _input(event: InputEvent) -> void:
 			if maxf(absf(travel.x), absf(travel.y)) >= SWIPE:
 				_swipes[event.index] = event.position
 				_swiped = true
-				_press((1 if travel.x > 0 else 3) if absf(travel.x) > absf(travel.y) else (2 if travel.y > 0 else 0))
+				var d := (1 if travel.x > 0 else 3) if absf(travel.x) > absf(travel.y) else (2 if travel.y > 0 else 0)
+				_hold(d, SWIPE_REPEAT)
+				_press(d)
 		elif _thumbs.has(event.index):
 			# A thumb may slide from one arrow to another without lifting.
 			var d := _pad_at(event.position)
@@ -133,7 +140,7 @@ func _on_key(event: InputEventKey) -> void:
 
 
 func _pad_at(point: Vector2) -> int:
-	if done:
+	if not _pad[0].visible:
 		return -1
 	for d in 4:
 		if _pad[d].get_rect().grow(6.0).has_point(point):
@@ -169,9 +176,9 @@ func release_all() -> void:
 	_queued = -1
 
 
-func _hold(d: int) -> void:
+func _hold(d: int, wait := FIRST_REPEAT) -> void:
 	_held_dir = d
-	_held_for = -FIRST_REPEAT
+	_held_for = -wait
 
 
 func _process(delta: float) -> void:

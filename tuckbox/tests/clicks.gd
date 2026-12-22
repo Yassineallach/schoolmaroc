@@ -21,6 +21,7 @@ func _run() -> void:
 	_progress._solved = {}
 	_progress._resume = {}
 	_progress.open_all = false
+	_progress.arrows = false
 	_main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(_main)
 	await _wait(0.4)
@@ -41,8 +42,8 @@ func _menus() -> void:
 	_check("a locked world is shut", _named(_main, "Toy box, locked").disabled)
 	await _tap(_named(_main, "Settings"))
 	_check("menu button opens settings", _main._menu != null)
-	for key in ["Music", "Sounds", "Vibration", "Marks on boxes", "Less movement", "Open all (test build)"]:
-		var field: String = {"Music": "music", "Sounds": "sounds", "Vibration": "vibration", "Marks on boxes": "shapes", "Less movement": "calm"}.get(key, "open_all")
+	for key in ["Music", "Sounds", "Vibration", "Marks on boxes", "Arrow buttons", "Less movement", "Open all (test build)"]:
+		var field: String = {"Music": "music", "Sounds": "sounds", "Vibration": "vibration", "Marks on boxes": "shapes", "Arrow buttons": "arrows", "Less movement": "calm"}.get(key, "open_all")
 		var was: bool = _progress.get(field)
 		await _tap(_named(_main._menu, key))
 		_check("%s switches" % key, _progress.get(field) != was)
@@ -81,13 +82,13 @@ func _walk() -> void:
 	await _wait(0.4)
 	_check("Back returns to the worlds", map.world_here() < 0 and map.board.puzzle.pos[0] == home)
 	_check("the back button is only shown inside a world", _named(_main, "Back to the worlds") == null)
-	await _tap(map._pad[1])
+	await _step(map, 1)
 	await _wait(0.4)
 	_check("walking against a world goes in", map.world_here() == 0)
-	await _tap(map._pad[3])
+	await _step(map, 3)
 	await _wait(0.4)
 	_check("walking out of its doorway comes back", map.world_here() < 0 and map.board.puzzle.pos[0] == home)
-	await _tap(map._pad[1])
+	await _step(map, 1)
 	await _wait(0.4)
 	await _key(KEY_ESCAPE)
 	await _wait(0.4)
@@ -98,7 +99,7 @@ func _walk() -> void:
 	await _swipe(middle, middle + Vector2(60, 0))
 	_check("and does not also tap it", map.world_here() < 0)
 	for d in [1, 1, 0]:  # along the floor, then up against the second world
-		await _tap(map._pad[d])
+		await _step(map, d)
 	_check("walls and shut boxes stop the player", map.world_here() < 0)
 	_main._open_map(Vector2i(0, 1), false)
 	await _wait(0.5)
@@ -108,7 +109,7 @@ func _walk() -> void:
 	map._press(0, false)
 	await _wait(0.4)
 	_check("holding an arrow does not start a level", _main._screen == map)
-	await _tap(map._pad[0])
+	await _step(map, 0)
 	await _wait(0.5)
 	_check("pushing into a level starts it", _main._screen.has_signal("next_wanted") and _main._screen.index == 1)
 	_main._go_back()
@@ -166,14 +167,40 @@ func _play() -> void:
 
 	print("Play")
 	var game: Control = _main._screen
+	_check("no arrows until asked for", not game._pad.any(func(b: Control) -> bool: return b.visible))
+	_check("the first level says how to move", game._house_rule.is_visible_in_tree() and game._house_rule.text.begins_with("Swipe"))
+	var room: Rect2 = game.board.focus
+	_check("the room is in the middle of the screen", is_equal_approx(room.get_center().x, game.size.x * 0.5))
+	var from: Vector2 = game.size * Vector2(0.9, 0.7)  # where the arrows used to be
+	_finger(from, true)
+	await _wait(0.03)
+	_drag(from + Vector2(-90, 0))
+	await _wait(0.2)
+	_check("one stroke is one step", game.puzzle.move_count() == 1)
+	await _wait(0.6)
+	_check("a finger left down keeps going", game.puzzle.move_count() > 1)
+	_finger(from + Vector2(-90, 0), false)
+	await _wait(0.2)
+	var after: int = game.puzzle.move_count()
+	await _wait(0.4)
+	_check("lifting it stops", game.puzzle.move_count() == after)
+	await _tap(game._restart)
+	await _tap(game._menu)
+	await _tap(_named(_main._menu, "Arrow buttons"))
+	await _tap(_named(_main._menu, "Back to the puzzle"))
+	_check("switching the arrows on shows them at once", game._pad.all(func(b: Control) -> bool: return b.visible))
+	_check("the hint makes way for them", not game._house_rule.visible)
+	game.puzzle._history.clear()
+	game.puzzle._future.clear()
+	game._refresh()
 	var start: Array = game.puzzle.pos.duplicate()
-	await _tap(game._pad[1])
+	await _step(game, 1)
 	_check("right arrow moves", game.puzzle.move_count() == 1)
 	await _tap(game._undo)
 	_check("undo takes it back", game.puzzle.pos == start)
 	await _tap(game._redo)
 	_check("redo does it again", game.puzzle.pos != start)
-	await _tap(game._pad[3])
+	await _step(game, 3)
 	_check("left arrow moves", game.puzzle.move_count() == 2)
 	await _tap(game._restart)
 	_check("restart goes to the beginning", game.puzzle.pos == start)
@@ -188,10 +215,10 @@ func _play() -> void:
 	_check("the right key moves", game.puzzle.pos != start)
 	await _key(KEY_Z)
 	_check("Z undoes", game.puzzle.pos == start)
-	await _tap(game._pad[0])
-	await _tap(game._pad[2])
+	await _step(game, 0)
+	await _step(game, 2)
 	_check("up and down arrows bump the walls without counting", game.puzzle.pos == start)
-	await _tap(game._pad[3])
+	await _step(game, 3)
 	var held: Array = game.puzzle.pos.duplicate()
 	await _tap(game._menu)
 	_check("menu opens in a level", _main._menu != null)
@@ -224,6 +251,7 @@ func _play() -> void:
 	await _wait(0.5)
 	_check("Play goes to the next puzzle", _main._screen.has_signal("next_wanted") and _main._screen.index == 2)
 
+	_progress.arrows = false
 	print("Keys only")
 	_main._go_back()
 	await _wait(0.5)
@@ -289,7 +317,7 @@ func _check(what: String, ok: bool) -> void:
 
 func _solve(game: Control) -> void:
 	for c: String in _solution(game):
-		await _tap(game._pad["urdl".find(c)])
+		await _step(game, "urdl".find(c))
 	await _wait(0.5)
 
 
@@ -322,6 +350,15 @@ func _tap(control: Control) -> void:
 	await _touch(control.get_global_rect().get_center())
 
 
+## One step, by arrow button when they are shown and by swiping when not.
+func _step(screen: Control, d: int) -> void:
+	if screen._pad[d].visible:
+		await _tap(screen._pad[d])
+	else:
+		var middle: Vector2 = root.get_visible_rect().get_center()
+		await _swipe(middle, middle + [Vector2.UP, Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT][d] * 90.0)
+
+
 func _touch(at: Vector2) -> void:
 	_finger(at, true)
 	await _wait(0.03)
@@ -332,12 +369,16 @@ func _touch(at: Vector2) -> void:
 func _swipe(from: Vector2, to: Vector2) -> void:
 	_finger(from, true)
 	await _wait(0.03)
-	var drag := InputEventScreenDrag.new()
-	drag.position = root.get_final_transform() * to
-	Input.parse_input_event(drag)
+	_drag(to)
 	await _wait(0.03)
 	_finger(to, false)
 	await _wait(0.25)
+
+
+func _drag(to: Vector2) -> void:
+	var drag := InputEventScreenDrag.new()
+	drag.position = root.get_final_transform() * to
+	Input.parse_input_event(drag)
 
 
 func _finger(at: Vector2, down: bool) -> void:

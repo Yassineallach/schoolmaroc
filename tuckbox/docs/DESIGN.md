@@ -32,6 +32,10 @@ style. Dial: ENERGY 2 / RHYTHM 2 / MOTION 2.
 Text sits on paper or bone in ink, or on a paint colour in whichever of ink and bone has more
 contrast (`Palette.text_on`). Touch targets are at least 48 dp.
 
-The game is landscape only, either way up. The board fills the screen and the current room is fitted
-between the buttons: the arrows under the right thumb, and undo, redo and restart under the left. The
-map uses the same layout, and its view walks along with the player.
+The game is landscape only, either way up. The board fills the screen and the current room sits in the
+middle of it at full height. A swipe anywhere moves, and a finger left down keeps moving. Undo, redo and
+restart are under the left thumb. The map uses the same layout, and its view walks along with the player.
+
+Arrow buttons are a switch in the settings, off to begin with: they cover the board, and the owner found
+they made the game look worse. They stay available for anyone who cannot or would rather not swipe. When
+on they are 48 dp each, in the bottom right corner, and on a wide phone the room keeps its size.

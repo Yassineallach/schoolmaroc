@@ -107,7 +107,7 @@ func _count(w: int) -> String:
 func _describe() -> void:
 	var here := world_here()
 	var title := "Tuckbox"
-	var line := "Walk into a box, or tap it."
+	var line := "Walk into a box, or tap it." if Progress.arrows else "Swipe to walk into a box, or tap it."
 	var spot := _ahead()
 	if spot.x >= 0:
 		var level := Catalog.level_name(spot.x, spot.y) if spot.y >= 0 else ""
@@ -140,13 +140,14 @@ func _ahead() -> Vector2i:
 # ---- layout ---------------------------------------------------------------------
 
 func _layout() -> void:
-	var side := lay_out_pad()
+	var side := lay_out_board()
 	var safe := Kit.safe_rect(self).grow(-20.0)
 	_plate.position = side.position
 	_plate.size = Vector2(side.size.x, 0)
 	put(_menu, Rect2(safe.position, Vector2(SMALL, SMALL)))
 	put(_back, Rect2(safe.position.x, safe.end.y - SMALL, SMALL, SMALL))
-	put(_play, Rect2(side.position.x, _pad[0].position.y - Kit.TOUCH - 10.0, side.size.x, Kit.TOUCH))
+	var low := _pad[0].position.y - 10.0 if Progress.arrows else side.end.y
+	put(_play, Rect2(side.position.x, low - Kit.TOUCH, side.size.x, Kit.TOUCH))
 	Kit.fit(_play, 36, side.size.x - 56.0)
 
 

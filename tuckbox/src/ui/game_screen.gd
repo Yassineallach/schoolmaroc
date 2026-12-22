@@ -53,22 +53,19 @@ func open_level() -> void:
 	done = false
 	_queued = -1
 	_covered = puzzle.covered_count()
-	refresh()
 	board.show_puzzle(puzzle)
 	_title.text = "%s %s" % [Catalog.WORLDS[world].name, Catalog.level_name(world, index)]
-	_house_rule.text = "\n".join(level.rules.map(func(rule: String) -> String: return Catalog.HOUSE_RULES[rule]))
-	_house_rule.visible = _house_rule.text != ""
 	_solved_box.hide()
 	Sound.set_mood(Catalog.WORLDS[world].mood)
-	_layout()
-	_refresh()
+	refresh()
 
 
 ## Read the settings again.
 func refresh() -> void:
 	board.shapes = Progress.shapes
 	board.calm = Progress.calm
-	board.queue_redraw()
+	_layout()
+	_refresh()
 
 
 func hold_place() -> void:
@@ -80,10 +77,10 @@ func hold_place() -> void:
 
 # ---- layout ---------------------------------------------------------------------
 
-## The board fills the screen. The arrows sit under the right thumb, the other actions
-## under the left, and the room being played fits between them.
+## The board fills the screen, with the room being played in the middle. Undo, redo and
+## restart sit under the left thumb.
 func _layout() -> void:
-	var side := lay_out_pad()
+	var side := lay_out_board()
 	var safe := Kit.safe_rect(self).grow(-20.0)
 	_plate.position = side.position
 	_plate.size = Vector2(side.size.x, 0)
@@ -92,6 +89,9 @@ func _layout() -> void:
 	var low := [_undo, _redo, _restart]
 	for i in low.size():
 		put(low[i], Rect2(safe.position.x, safe.end.y - SMALL - i * (SMALL + GAP), SMALL, SMALL))
+	for line: Control in _solved_box.get_child(0).get_children():
+		if line is Button:
+			Kit.fit(line, 36 if line.theme_type_variation == "Primary" else 32, side.size.x - 84.0)
 	_solved_box.position.x = side.position.x
 	_solved_box.size = Vector2(side.size.x, 0)
 	_center_solved()
@@ -184,13 +184,18 @@ func _travel_back(change: Callable) -> void:
 
 
 func _refresh() -> void:
+	var words := "\n".join(Catalog.levels(world)[index].rules.map(func(rule: String) -> String: return Catalog.HOUSE_RULES[rule]))
+	if words == "" and not Progress.arrows and not Progress.has_solved_any():
+		words = "Swipe anywhere to move. Leave your finger down to keep going."
+	_house_rule.text = words
+	_house_rule.visible = words != ""
 	_undo.disabled = not puzzle.can_undo()
 	_redo.disabled = not puzzle.can_redo()
 	_restart.disabled = not puzzle.can_undo()
 	for button in [_undo, _redo, _restart, _menu]:
 		button.visible = not done
 	for button in _pad:
-		button.visible = not done
+		button.visible = Progress.arrows and not done
 	_plate.visible = not done
 
 
@@ -228,6 +233,7 @@ func _finish() -> void:
 	var levels := Kit.button("Choose a level", func() -> void: levels_wanted.emit(), forward == null)
 	column.add_child(levels)
 	_solved_box.show()
+	_layout()
 	(forward if forward else levels).grab_focus.call_deferred(true)
 
 

@@ -1,7 +1,7 @@
 extends SceneTree
 ## Takes screenshots for a visual check, at phone sizes, by driving the real game.
 ##   xvfb-run godot --path . --script tests/shots.gd -- OUT_DIR WIDTH HEIGHT STEP...
-## Steps: calm, home, level:W:I, moves:urdl, frames:NAME:DIRECTION, wait:SECONDS, menu, levels:W[:I], open_all, shot:NAME
+## Steps: arrows, calm, home, level:W:I, moves:urdl, frames:NAME:DIRECTION, wait:SECONDS, menu, levels:W[:I], open_all, shot:NAME
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -18,6 +18,7 @@ func _run() -> void:
 	progress._solved = {}
 	progress._resume = {}
 	progress.open_all = false
+	progress.arrows = false
 	DisplayServer.window_set_size(Vector2i(int(args[1]), int(args[2])))
 	await _wait(0.2)
 	var main: Control = load("res://scenes/main.tscn").instantiate()
@@ -26,6 +27,7 @@ func _run() -> void:
 	for step in args.slice(3):
 		var s := step.split(":")
 		match s[0]:
+			"arrows": progress.arrows = true
 			"calm": progress.calm = true
 			"open_all": progress.open_all = true
 			"solved":

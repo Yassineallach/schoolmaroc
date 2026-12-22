@@ -60,6 +60,7 @@ func _fill() -> void:
 			list.add_child(Kit.button("Choose another level", func() -> void: levels_wanted.emit()))
 		if not in_level:
 			list.add_child(Kit.button("Forget my progress", func() -> void: _ask(true)))
+		list.add_child(_switch("Arrow buttons", "arrows"))
 		if OS.is_debug_build():
 			list.add_child(_switch("Open all (test build)", "open_all", func() -> void: progress_cleared.emit()))
 		var switches := _column(halves)

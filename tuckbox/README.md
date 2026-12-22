@@ -16,7 +16,7 @@ A puzzle game about boxes that are also rooms, for Android. Godot 4.7, GDScript,
 ## Run it
 
 Open the folder in Godot 4.7 and press Play. Keys: arrows or WASD to move, Z undo, Y redo,
-R restart, Esc menu. With a mouse, press the arrows or drag on the board.
+R restart, Esc menu. With a mouse, drag anywhere on the board.
 
 ## Test it
 
