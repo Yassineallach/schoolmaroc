@@ -1,14 +1,14 @@
-# Delivery gate, version 0.1.0
+# Delivery gate, version 0.2.0
 
-Checked on 22 December 2026 on an Android 10 emulator, and on the desktop build at 892x412,
-1140x540, 960x540 and 1024x768. Not checked on a physical phone.
+Checked on 22 December 2026 on an Android 10 emulator (2280x1080), and on the desktop build at 892x412
+and 1600x1200. Not checked on a physical phone.
 
 ## Hard gate
 
 | Rule | Result | Evidence |
 |---|---|---|
 | R-02 copy | PASS | Search for the long dash in source, docs and levels finds none |
-| R-03 mobile layout | PASS | No clipped text at the four sizes above. Touch targets 48 dp or more |
+| R-03 mobile layout | PASS | No clipped text at the sizes above. Touch targets 48 dp or more |
 | R-17, R-18, R-36, R-38 honesty | PASS | The only numbers shown are the player's own moves and solved counts |
 | R-23 assets | PASS | Name and look were chosen by the owner. The icon is marked as a draft |
 | R-24, R-26 no dead controls | PASS | `tests/clicks.gd` presses every control |
@@ -19,7 +19,7 @@ Checked on 22 December 2026 on an Android 10 emulator, and on the desktop build 
 | R-33 no patch scripts | PASS | All behaviour is in `src/` |
 | R-35 run and clicked | PASS | List below |
 | R-37 direction | PASS | `docs/DESIGN.md`, look chosen by the owner |
-| R-39 semantics | PASS | Every icon button has a spoken name. Not tried with TalkBack. "Less movement" is a setting in the game and does not follow the phone's own setting |
+| R-39 semantics | PASS | Every icon button has a spoken name. Not tried with TalkBack. "Less movement" follows the phone's "remove animations" setting until the player changes it. Seen working on the emulator, both ways |
 
 ## Purpose gate
 
@@ -42,18 +42,20 @@ Checked on 22 December 2026 on an Android 10 emulator, and on the desktop build 
 | Identity motif | PASS | Boxes with the real inside visible, in play and in every menu |
 | R-05, R-20, R-30, R-31 | PASS | Layout follows the shelf of boxes. Reasons are written down |
 | R-11 radius | PASS | One block radius, scaled with size. No pills |
-| R-15, R-16 wording | PASS | "Play Push 2", "Next puzzle", "Keep my progress" |
+| R-15, R-16 wording | PASS | "Play Blocks 2", "Next puzzle", "Keep my progress" |
 | R-21 theme | PASS | One light theme, reason in `docs/DESIGN.md` |
 | R-29 palette | PASS | More than four colours, by system: each one names a kind of box or a world |
 
 ## Click-through
 
-Automated, with real touch and key events (47 checks, 0 failed): locked world, settings, the five
+Automated, with real touch and key events (67 checks, 0 failed): locked world, settings, the five
 switches and the test switch on and off, forget progress (keep, and forget), close by button, by
 tapping outside and by Escape, world tile, locked level, Back, level tile, four arrows, undo, redo,
 restart, undo of a restart, swipe, keyboard, menu in a level, back to the puzzle, choose another
 level, half-played level kept, solved panel, next puzzle, choose a level, solved mark, Android back,
-Play button, keys-only run.
+Play button, keys-only run, extras locked and open, end of a world with the next world and the extras
+on offer, a heavy box entered and solved.
 
-By hand on the emulator: Play, solve level 1 with the arrows, back twice, slide the shelf, close the
-app in the middle of level 2 and reopen it at the same position.
+By hand on the emulator, this version: settings, "Open all", the Full box world, and Full box 2 solved
+with the arrows. Version 0.1.0: back twice, slide the shelf, close the app in the middle of a level and
+reopen it at the same position.

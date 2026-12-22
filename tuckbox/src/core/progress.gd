@@ -41,6 +41,11 @@ func _notification(what: int) -> void:
 
 
 func _phone_wants_calm() -> bool:
+	if Engine.has_singleton("AndroidRuntime"):
+		# Godot's own call does not report this on Android, so read the setting itself.
+		var resolver: JavaObject = Engine.get_singleton("AndroidRuntime").getApplicationContext().getContentResolver()
+		var settings: JavaClass = JavaClassWrapper.wrap("android.provider.Settings$Global")
+		return settings.getFloat(resolver, "animator_duration_scale", 1.0) == 0.0
 	return DisplayServer.accessibility_should_reduce_animation() == 1
 
 

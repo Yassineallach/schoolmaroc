@@ -155,7 +155,7 @@ Easy to read as a toy, but it adds a state to remember and more ways to get stuc
 | 4 | **Rework the levels by hand**: write each level's idea in one sentence, and replace any level without one. Smooth the two spikes | A generator proves a level works, not that it teaches something | Large | Takes several playtest rounds |
 | 5 | **Main path and side levels**: around five needed per world, the rest visibly optional | Praised in Parabox. Lets us keep hard levels without blocking anyone | Small | None |
 | 6 | **Quiet "stuck" signal**: the undo button nudges once when a crate can no longer be saved | Lost positions are common and invisible today | Medium | Some players want to find out for themselves, so make it a setting. It must never claim to catch everything |
-| 7 | **Follow the phone's "remove animations" setting** on first launch | Zoom sickness is a repeated Parabox complaint. Godot 4.7 has a call for it | Small | Needs checking on a real phone |
+| 7 | **Follow the phone's "remove animations" setting** on first launch | Zoom sickness is a repeated Parabox complaint. Godot 4.7 has a call for it, but on the emulator it never reported the setting, so the game reads Android's own value | Small | Needs checking on a real phone |
 | 8 | **Rename the worlds** in toy language, and move Eat before the endless worlds | Removes the closest resemblance to Parabox | Small. Save data uses level ids, so progress is safe | None |
 | 9 | **Music thins out while you think** | Works well in A Monster's Expedition | Small | None |
 
