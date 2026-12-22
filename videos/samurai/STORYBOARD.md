@@ -563,3 +563,76 @@ December 2026: act26.py, its plan and the card VII music (music_score.py card7) 
 - Clip 266 (re-recorded: disappeared seven years later): the clan was badly weakened in 1575 but fell only in 1582.
 - Clip 269 (re-recorded: « fortement limité »): trade went on with the Dutch and the Chinese at Nagasaki.
 - Clip 270: the ports were opened from 1854–1859, before the Meiji era.
+
+## Act 27 — Le Tigre et le Dragon (clips 275–290): 24 paintings
+| Code | Clip | Painting | Words |
+|---|---|---|---|
+| G367 | 275 | The sound of sabres | — |
+| G368 | 276 | Names for history | — |
+| G369 | 277 | Takeda Shingen | *Takéda Chinnguèn* |
+| G370 | 278 (1st) | The province of Kai | *Kaï* |
+| G371 | 278 (2nd, « Il était le fils ») | Raised to rule | — |
+| G372 | 279 (1st) | The young strategist | — |
+| G373 | 279 (2nd, « À quinze ans ») | The first campaign | — |
+| G374 | 280 (1st) | Against his father | — |
+| G375 | 280 (2nd, « Il estimait ») | Beyond the mountains | — |
+| G376 | 281 | Lord of the clan | — |
+| G377 | 282 (1st) | At the head of the charge | — |
+| G378 | 282 (2nd, « c’était aussi ») | Music and poetry | — |
+| G379 | 283 | The white mane | — |
+| G380 | 284 (1st) | Forty-nine years old | — |
+| G381 | 284 (2nd, « qui avait déjà ») | Nobunaga’s campaign | — |
+| G382 | 285 | Uesugi Kenshin | *Ouésougui Kènchine*, *Étchigo* |
+| G383 | 286 | The riderless horse | — |
+| G384 | 287 (1st) | The temple | — |
+| G385 | 287 (2nd, « À quatorze ans ») | The return | — |
+| G386 | 288 (1st) | The elder brother steps down | — |
+| G387 | 288 (2nd, « Dans les années ») | Trade in Echigo | — |
+| G388 | 288 (3rd, « et en faisant bâtir ») | New buildings | — |
+| G389 | 289 | The god of war | — |
+| G390 | 290 | The Dragon of Echigo | — |
+
+## Act 28 — Le duel (clips 291–302): 18 paintings
+| Code | Clip | Painting | Words |
+|---|---|---|---|
+| G391 | 291 (1st) | A short peace | — |
+| G392 | 291 (2nd, « L’ambition ») | The Tiger advances | — |
+| G393 | 292 (1st) | The great rivalry | — |
+| G394 | 292 (2nd, « Ou, comme ») | Tiger and Dragon | — |
+| G395 | 293 | No winner | — |
+| G396 | 294 (1st) | Kawanakajima, 1561 | *Kawanakadjima*, *1561* |
+| G397 | 294 (2nd, « et a failli ») | The camp is breached | — |
+| G398 | 295 | The gap | — |
+| G399 | 296 | Past the guards | — |
+| G400 | 297 | Sword against fan | — |
+| G401 | 298 | The guards return | — |
+| G402 | 299 (1st) | Respect | — |
+| G403 | 299 (2nd, « Après plusieurs ») | Knowing the enemy | — |
+| G404 | 300 (1st) | No more salt | — |
+| G405 | 300 (2nd, « et, comme il était ») | Worth its weight | — |
+| G406 | 301 (1st) | A gift from the enemy | — |
+| G407 | 301 (2nd, « Bien que ») | The Tiger is moved | — |
+| G408 | 302 | A truce | — |
+
+## Act 29 — La fin des deux rivaux (clips 303–311): 12 paintings
+| Code | Clip | Painting | Words |
+|---|---|---|---|
+| G409 | 303 (1st) | The last victory | — |
+| G410 | 303 (2nd, « il s’est retiré ») | Back to the camp | — |
+| G411 | 303 (3rd, « où il a trouvé ») | The empty seat | — |
+| G412 | 304 (1st) | The illness | — |
+| G413 | 304 (2nd, « mais d’autres ») | The marksman | — |
+| G414 | 305 | The rival weeps | — |
+| G415 | 306 | Nothing stops Nobunaga | — |
+| G416 | 307 | The Tedori river | *Tédori* |
+| G417 | 308 | Victory at the river | — |
+| G418 | 309 | The last snow, 1578 | *1578* |
+| G419 | 310 | Heroic and tragic | — |
+| G420 | 311 | In another life | — |
+
+## Claims in clips 275–311 that are doubtful (kept off screen)
+- Clip 280: Shingen's father Nobutora was himself a conqueror (he united Kai and attacked neighbouring provinces); « se contentait de protéger ses frontières » is wrong. He was driven out in 1541, probably for his harshness and because he preferred a younger son.
+- Clip 286: how and when Kenshin's father died is disputed; some sources say illness.
+- Clip 287: seven to fourteen is seven years, not eight.
+- Clips 295–298: the duel is told in a later chronicle; historians are not sure it happened.
+- Clip 307: the numbers are traditional; Nobunaga's army was led by his general Shibata Katsuie.
