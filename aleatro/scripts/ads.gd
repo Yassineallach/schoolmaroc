@@ -219,7 +219,8 @@ func _load_failed(unit: String) -> void:
 		return
 	_retry_waiting[unit] = true
 	var wait: float = minf(RETRY_FIRST * pow(2.0, n - 1), RETRY_LONGEST)
-	get_tree().create_timer(wait).timeout.connect(func():
+	# real seconds: the Speed setting runs the game clock up to 3x faster
+	get_tree().create_timer(wait, true, false, true).timeout.connect(func():
 		_retry_waiting.erase(unit)
 		for slot in SLOTS:
 			if units[slot] == unit:
