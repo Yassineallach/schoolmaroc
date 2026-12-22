@@ -484,7 +484,7 @@ re-recorded in full (samurai_edit_2) and gain-matched to the clips they replace 
 
 ## Claims in clips 228–244 that are doubtful (kept off screen)
 - Clip 231: « daïmyô » for the twelfth century is early; the lords who sought the monks' help then were warrior clans (Taira, Minamoto). The word is not written on screen.
-- Clip 240: many sources give 30 September 1571, not the 29th. Only *1571* is written.
+- Clip 240: re-recorded in December 2026 with 30 September 1571 (the old clip said the 29th).
 - Clip 241: « des milliers » of dead is the traditional figure; excavations found fewer burnt remains than the chronicles suggest.
 - Clip 241/244: the Ènryakou-dji was rebuilt afterwards and still stands.
 
@@ -550,10 +550,10 @@ re-recorded in full (samurai_edit_2) and gain-matched to the clips they replace 
 
 ## Claims in clips 245–274 that are doubtful (kept off screen)
 - Clip 249: the Portuguese of 1543 landed on Tanegashima from a junk, not from their own ship (painted that way).
-- Clip 250: not « the thickest » armours: Japanese smiths soon made bulletproof breastplates.
-- Clip 254: the five hundred guns of 1549 are a tradition; Nobunaga was fifteen. The year is not written.
+- Clip 250 (re-recorded: « la plupart des armures »): not « the thickest » armours: Japanese smiths soon made bulletproof breastplates.
+- Clip 254 (re-recorded: « selon la tradition »): the five hundred guns of 1549 are a tradition; Nobunaga was fifteen. The year is not written.
 - Clip 258: firing high for range lowered accuracy; the « rain of bullets » is a simplification.
-- Clip 265: the three thousand guns come from a later source; some historians say about a thousand. The number is not written.
-- Clip 266: the clan was badly weakened in 1575 but fell only in 1582.
-- Clip 269: trade went on with the Dutch and the Chinese at Nagasaki.
+- Clip 265 (re-recorded: « jusqu'à trois mille »): the three thousand guns come from a later source; some historians say about a thousand. The number is not written.
+- Clip 266 (re-recorded: disappeared seven years later): the clan was badly weakened in 1575 but fell only in 1582.
+- Clip 269 (re-recorded: « fortement limité »): trade went on with the Dutch and the Chinese at Nagasaki.
 - Clip 270: the ports were opened from 1854–1859, before the Meiji era.

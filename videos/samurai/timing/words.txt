@@ -285,7 +285,7 @@ Elle@0.00 combattait@0.30 en@0.78 armure@0.92 lourde@1.32 et@1.78 se@1.92 trouva
 == 143
 Sa@0.00 fin@0.28 demeure@0.50 incertaine.@0.86 Certains@1.78 disent@2.22 qu@2.40 'elle@2.54 est@2.60 morte@2.70 au@3.04 côté@3.34 de@3.56 son@3.68 mari@3.84 lors@4.20 d@4.64 'une@4.78 bataille.@4.86 D@5.68 'autres@5.92 affirment@6.12 qu@6.80 'elle@7.06 a@7.14 fini@7.20 ses@7.48 jours@7.70 en@8.00 vivant@8.24 comme@8.58 non@8.76 -bouddhiste.@9.00
 == 144
-Dater@0.00 Mazamoun@0.42 fut@0.96 l@1.46 'un@1.58 des@1.64 samouraïs@1.74 les@2.40 plus@2.50 emblématiques@2.66 de@3.34 l@3.62 'époque@3.70 des@3.90 dos.@4.08 Dans@4.74 son@4.88 enfance,@5.04 il@5.60 a@5.66 contracté@5.76 la@6.20 variole,@6.30 une@7.16 maladie@7.42 infectieuse@7.82 qui@8.38 lui@8.50 a@8.64 fait@8.76 perdre@8.88 l@9.16 'œil@9.36 droit.@9.44
+Date@0.00 Masamune@0.42 fut@0.96 l@1.46 'un@1.58 des@1.64 samouraïs@1.74 les@2.40 plus@2.50 emblématiques@2.66 de@3.34 l@3.62 'époque@3.70 d'@3.90 Édo.@4.08 Dans@4.74 son@4.88 enfance,@5.04 il@5.60 a@5.66 contracté@5.76 la@6.20 variole,@6.30 une@7.16 maladie@7.42 infectieuse@7.82 qui@8.38 lui@8.50 a@8.64 fait@8.76 perdre@8.88 l@9.16 'œil@9.36 droit.@9.44
 == 145
 Bien@0.00 que@0.38 la@0.56 perte@0.66 d@1.06 'un@1.16 œil@1.24 fut@1.46 un@1.62 grave@1.78 handicap@2.02 pour@2.36 un@2.62 guerrier,@2.76 cela@3.60 n@3.70 'a@3.84 pas@3.90 suffi@4.06 à@4.40 arrêter@4.52 Masamune.@4.70 Il@5.56 est@5.72 devenu@5.82 un@6.22 jeune@6.34 homme@6.50 actif@6.70 et@7.20 ambitieux.@7.28
 == 146
@@ -477,7 +477,7 @@ Cette@0.00 ferveur@0.36 religieuse@0.74 intimidait@1.28 les@1.94 troupes@2.02 en
 == 239
 Il@0.00 s@0.76 'agit@1.58 d@1.58 'une@1.76 série@1.88 de@2.62 sôhéïs@3.34 pour@3.34 la@3.52 classe@3.66 des@3.88 samouraïs@4.04 et@5.00 même@5.10 pour@5.34 le@5.62 système@5.72 féodal.@6.02 Le@6.96 célèbre@7.10 Oda@7.52 Nobounaga@7.80 a@8.30 décidé@8.70 de@9.00 combattre@9.24 les@9.74 groupes@9.86 de@10.18 moines@10.26 -guerriers.@10.54
 == 240
-Le@0.00 vingt@0.30 -neuf@0.52 septembre@0.72 mille@1.20 cinq@1.56 cent@1.66 soixante@1.84 et@2.24 onze,@2.34 Oda@2.94 Nobounaga@3.14 et@3.68 son@3.84 armée@3.94 de@4.28 trente@4.38 mille@4.60 hommes@5.06 ont@5.06 assiégé@5.56 le@6.02 temple@6.10 Ènryakou@6.38 -dji@7.14 et@7.42 vaincu@7.80 un@8.20 grand@8.40 nombre@8.62 de@8.92 moines@9.08 rassemblés@9.34 pour@9.92 combattre@10.08 Oda.@10.70
+Le@0.00 trente@0.28 septembre@0.52 mille@0.98 cinq@1.22 cent@1.32 soixante@1.48 et@1.96 onze,@2.14 Oda@3.04 Nobounaga@3.22 et@3.78 son@4.00 armée@4.14 de@4.52 trente@4.62 mille@4.88 hommes@5.38 ont@5.38 assiégé@5.84 le@6.30 temple@6.40 Ènryakou@6.66 -dji@7.48 et@7.72 vaincu@7.98 un@8.40 grand@8.64 nombre@8.84 de@9.14 moines@9.28 rassemblés@9.54 pour@10.02 combattre@10.16 Oda.@10.62
 == 241
 Des@0.00 milliers@0.34 de@0.64 personnes@0.72 ont@1.14 perdu@1.42 la@1.70 vie@1.90 pendant@2.08 les@2.28 combats,@2.48 et@3.38 le@3.42 temple@3.52 a@3.84 été@3.92 entièrement@4.12 détruit.@4.64
 == 242
@@ -497,7 +497,7 @@ Mais@0.00 l@0.22 'écoulement@0.28 du@0.58 temps@0.72 est@0.92 inévitable,@1.18
 == 249
 En@0.00 mille@0.48 cinq@0.78 cent@0.88 quarante@1.06 -trois,@1.40 des@2.06 marchands@2.26 portugais@2.56 ont@3.04 apporté@3.22 au@3.58 Japon@3.64 une@3.90 arme@4.24 connue@4.60 en@4.94 Occident@5.02 sous@5.50 le@5.84 nom@5.96 d’arquebuse.@6.10
 == 250
-Les@0.00 Japonais@0.30 ont@0.70 été@0.80 impressionnés@0.96 par@1.64 la@1.80 puissance@1.92 destructrice@2.32 de@2.92 cette@3.02 arme,@3.20 capable@3.76 de@4.10 percer@4.44 même@4.80 les@5.02 armures@5.32 les@5.74 plus@5.86 épaisses.@6.04 Ils@7.02 ont@7.18 rapidement@7.34 créé@7.60 leur@8.24 propre@8.40 version,@8.74 le@9.64 tanégachima.@9.70
+Les@0.00 Japonais@0.30 ont@0.68 été@0.76 impressionnés@0.90 par@1.64 la@1.78 puissance@1.90 destructrice@2.36 de@3.04 cette@3.16 arme,@3.34 capable@3.98 de@4.30 percer@4.58 la@4.80 plupart@4.90 des@5.04 armures.@5.30 Ils@6.10 ont@6.32 rapidement@6.46 créé@6.74 leur@7.24 propre@7.36 version,@7.66 le@8.52 tanégachima.@8.60
 == 251
 Le@0.00 tanégachima@0.28 était@0.94 utilisé@1.22 par@1.82 des@2.00 unités@2.16 spéciales@2.52 d’achigarou,@3.14 des@4.18 soldats@4.30 d’infanterie@4.70 légère,@5.16 qui@6.10 représentaient@6.16 une@6.78 grande@6.88 partie@7.14 des@7.42 armées@7.66 féodales@7.94 japonaises.@8.38
 == 252
@@ -505,7 +505,7 @@ Quelques@0.50 années@0.94 après@1.10 son@1.32 introduction,@1.52 cette@2.68 no
 == 253
 Les@0.00 armes@0.34 à@0.66 feu@0.66 ont@0.88 été@1.16 employées@1.32 surtout@1.82 pendant@2.06 la@2.38 période@2.54 Sengoku,@2.92 lorsque@3.90 le@4.26 Japon@4.48 a@4.78 sombré@5.02 dans@5.46 une@5.56 terrible@5.76 guerre@6.08 civile,@6.36 où@7.10 de@7.30 nombreux@7.42 seigneurs@7.68 féodaux@8.14 se@8.70 disputaient@8.88 la@9.36 suprématie@9.48 militaire@10.06 du@10.54 pays.@10.66
 == 254
-En@0.00 mille@0.44 cinq@0.70 cent@0.78 quarante@0.96 -neuf,@1.30 le@1.86 célèbre@1.92 Oda@2.40 Nobounaga@2.76 a@3.32 commandé@3.92 cinq@4.30 cents@4.48 armes@4.68 pour@5.10 son@5.22 armée.@5.38 L’efficacité@6.32 du@6.90 tanégachima@7.02 était@7.68 incontestable@7.94 par@8.82 rapport@9.06 aux@9.28 autres@9.48 armes@9.64 traditionnelles.@10.02
+En@0.00 mille@0.28 cinq@0.52 cent@0.60 quarante@0.76 -neuf,@1.10 selon@1.76 la@1.90 tradition,@2.04 le@2.96 jeune@3.04 Oda@3.22 Nobounaga@3.62 aurait@4.18 commandé@4.64 cinq@5.12 cents@5.34 armes@5.56 pour@6.00 son@6.12 armée.@6.28 L@7.08 'efficacité@7.26 du@7.78 tanégachima@7.88 était@8.54 incontestable@8.76 par@9.70 rapport@9.90 aux@10.10 autres@10.36 armes@10.62 traditionnelles.@11.08
 == 255
 On@0.00 estime@0.30 qu@0.70 'un@0.82 archer@0.90 professionnel@1.20 pouvait@1.86 tirer@2.08 15@2.50 flèches@2.76 pendant@3.26 qu@3.46 'un@3.64 soldat@3.72 armé@4.18 d@4.58 'un@4.64 fusil,@4.72 qui@5.56 devait@5.72 charger@5.98 son@6.22 arme,@6.46 ne@6.94 pouvait@7.06 tirer@7.24 qu@7.64 'une@7.74 fois.@7.84
 == 256
@@ -527,15 +527,15 @@ Malgré@0.00 sa@0.50 faible@0.62 précision,@0.88 ce@1.88 canon@1.98 pouvait@2.1
 == 264
 Oda@0.00 Nobounaga@0.64 était@1.12 un@1.44 grand@1.64 passionné@1.84 d’armes@2.28 à@2.62 feu.@2.62 Il@3.44 en@3.56 a@3.66 employé@3.74 en@4.16 grand@4.26 nombre@4.46 lors@4.74 de@4.92 la@5.06 bataille@5.14 de@5.56 Nagachino,@5.64 en@6.56 mille@6.72 cinq@6.98 cent@7.08 soixante@7.26 -quinze,@7.62 où@8.16 il@8.20 a@8.30 affronté@8.36 l’armée@8.76 du@9.02 clan@9.12 Takéda,@9.28 alors@10.18 menée@10.28 par@10.62 Takéda@10.74 Katsouyori,@11.16 fils@12.26 de@12.42 Takéda@12.58 Chinnguèn.@12.94
 == 265
-La@0.00 cavalerie@0.54 des@0.98 Takéda@1.06 était@1.52 la@2.02 plus@2.16 forte@2.32 et@2.58 la@2.72 plus@2.80 redoutée@2.96 de@3.48 tout@3.60 le@3.82 Japon@3.92 à@4.18 l’époque.@4.30 Pourtant,@5.16 elle@5.68 n’est@5.78 pas@5.94 parvenue@6.08 à@6.48 vaincre@6.64 les@6.98 trois@7.14 mille@7.48 hommes@7.86 armés@7.86 de@8.50 tanégachima@8.64 placés@9.40 sous@9.86 le@10.02 commandement@10.14 de@10.64 Nobounaga.@10.74
+La@0.00 cavalerie@0.32 des@0.84 Takéda@0.92 était@1.42 la@1.70 plus@1.84 forte@2.02 et@2.40 la@2.64 plus@2.72 redoutée@2.86 de@3.40 tout@3.50 le@3.72 Japon@3.82 à@4.06 l@4.20 'époque.@4.24 Pourtant,@4.82 elle@5.50 n@5.70 'est@5.80 pas@5.84 parvenue@5.94 à@6.34 vaincre@6.48 les@6.76 tireurs@6.90 de@7.22 Nobounaga,@7.32 armés@8.24 de@8.62 tanégachima.@8.76 Ils@10.20 auraient@10.36 été@10.60 jusqu@10.70 'à@10.84 trois@10.98 mille.@11.20
 == 266
-Cette@0.00 bataille@0.28 a@0.78 marqué@0.84 définitivement@1.10 la@1.82 défaite@1.92 du@2.38 clan@2.50 Takéda.@2.70
+Cette@0.00 bataille@0.26 a@0.78 porté@0.90 un@1.20 coup@1.28 terrible@1.44 au@1.94 clan@2.30 Takéda,@2.46 qui@3.26 a@3.40 fini@3.48 par@3.66 disparaître@3.88 sept@4.46 ans@4.82 plus@4.96 tard.@5.08
 == 267
 La@0.00 demande@0.30 d@0.58 'armes@0.72 à@0.94 feu@0.94 était@1.12 si@1.28 forte@1.50 que@1.90 le@2.30 Japon@2.40 s@2.66 'est@2.84 mis@2.90 à@3.04 en@3.18 fabriquer@3.26 en@3.70 très@3.80 grand@4.08 nombre,@4.22 dans@4.76 des@5.18 ateliers@5.34 comme@5.74 ceux@5.90 de@6.06 Kounitomo@6.20 et@6.80 de@7.10 Sakaï.@7.18
 == 268
 Avec@0.00 la@0.72 fin@0.90 des@1.06 guerres@1.18 et@1.68 le@1.78 début@1.88 de@2.08 l@2.22 'époque@2.30 Dedo,@2.50 qui@3.28 a@3.38 instauré@3.46 250@3.82 ans@4.24 de@4.74 paix@4.86 au@5.14 Japon,@5.30 les@6.28 armes@6.36 à@6.70 feu@6.70 ont@6.90 perdu@7.10 de@7.34 leur@7.52 importance.@7.64 Elles@8.92 se@9.16 sont@9.24 limitées@9.38 à@9.78 des@9.86 activités@9.98 comme@10.48 la@10.64 défense@10.76 des@11.22 châteaux,@11.36 la@12.02 chasse@12.08 et@12.48 l@12.70 'entraînement.@12.76
 == 269
-Pendant@0.00 presque@0.68 toute@0.88 l@1.10 'époque@1.24 des@1.42 dos,@1.56 le@2.10 Japon@2.18 a@2.42 interrompu@2.58 ses@3.00 échanges@3.16 avec@3.58 les@3.76 étrangers@3.94 et@4.46 la@4.82 technologie@4.92 du@5.48 Tanegashima@5.60 a@6.28 stagné.@6.64
+Pendant@0.00 presque@0.40 toute@0.62 l@0.86 'époque@1.02 des@1.24 dos,@1.40 le@1.90 Japon@2.08 a@2.32 fortement@2.48 limité@2.84 ses@3.26 échanges@3.38 avec@3.88 les@4.16 étrangers@4.36 et@4.88 la@5.10 technologie@5.22 du@5.78 Tanegashima@5.90 à@6.66 Stagné.@6.84
 == 270
 L’ère@0.00 Méïdji,@0.60 à@1.48 partir@1.60 de@1.80 mille@2.00 huit@2.24 cent@2.32 soixante@2.46 -huit,@2.80 le@3.44 Japon@3.68 s’est@3.98 de@4.32 nouveau@4.38 ouvert@4.60 pleinement@5.10 au@5.74 monde@5.88 extérieur.@6.02
 == 271
