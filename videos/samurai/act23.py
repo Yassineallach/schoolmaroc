@@ -1,4 +1,4 @@
-"""Acte 23 : La fin des sôhei. Narration clips 238-244, paintings G307-G319. Paintings soak in;
+"""Acte 23 : La fin des sôhei. Narration clips 238-244, paintings G307-G319, ending on chapter card VI (C06). Paintings soak in;
 words only for names and dates, written with the nib.
 Camera: Himiko act 1's spread copied literally (tools/plan_act23.py), no pull-back; fit keeps
 every painting whole in the frame.
@@ -28,7 +28,8 @@ BD.LAYOUT.update(POS)
 
 t = lambda c, w, n=1: cue(c, w, n)
 E = BD.Entry
-END = cue.total + 1.2
+CARD = cue.total + 0.6                  # chapter card VI after the narration (no voice)
+END = CARD + 7.0
 
 # (code, label, when said, drift dx, dy, push)
 SEGS = [
@@ -44,7 +45,8 @@ SEGS = [
     ('G316', 'la victoire de Iéyassou', t(243, 'Avec'), 150, 0, 1.03),
     ('G317', 'les armes interdites', t(243, 'les'), 150, 0, 1.03),
     ('G318', "la fin d'une ère", t(244, 'L’ère'), 150, 0, 1.03),
-    ('G319', 'une inspiration', t(244, 'leurs', 2), 0, 0, 1.05),
+    ('G319', 'une inspiration', t(244, 'leurs', 2), 150, 0, 1.03),
+    ('C06', 'Les armes à feu', CARD, 0, 0, 1.05),
 ]
 
 ENTRIES = []
@@ -69,6 +71,8 @@ chain('G311', [(lambda at: write('1571', 92, 0.13, 0.15, at, frac='box'), t(240,
 chain('G314', [(lambda at: write('Toyotomi Hidéyochi', 64, 0.32, 0.11, at, frac='box'), t(242, 'Toyotomi') - 1.0)])
 chain('G316', [(lambda at: write('Sékigahara', 88, 0.2, 0.14, at, frac='box'), t(243, 'Sékigahara,')),
                (lambda at: write('1600', 80, 0.2, 0.25, at, frac='box'), t(243, 'mille') + 0.5)])
+
+chain('C06', [(lambda at: write('Les armes à feu', 96, 0.27, 0.16, at, frac='box'), CARD + 2.4)])
 
 SHOTS = [(0.0, BOARD.scene)]
 

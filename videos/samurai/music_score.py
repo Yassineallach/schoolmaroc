@@ -295,6 +295,55 @@ def card5():
     return a
 
 
+CARD6_LEN = 10.0
+
+
+def fuse(dur):
+    """A slow match burning: a thin hiss with tiny random crackles."""
+    n = int(dur * SR); t = np.arange(n) / SR
+    x = rng.normal(0, 1, n); x = x - lp(x, 4500)
+    out = 0.25 * x * (0.7 + 0.3 * np.sin(2 * np.pi * 0.7 * t))
+    for at in rng.uniform(0.1, dur - 0.1, int(dur * 9)):
+        i = int(at * SR); m = min(n - i, int(0.02 * SR))
+        out[i:i + m] += rng.uniform(0.4, 1.3) * x[i:i + m] * np.exp(-np.arange(m) / (0.003 * SR))
+    return out * env(n, 0.6, 0.8)
+
+
+def musket(vel, dur=3.0):
+    """One matchlock heard across a plain: a soft crack, a low boom, and the echo rolling off the hills."""
+    n = int(dur * SR); t = np.arange(n) / SR
+    x = lp(rng.normal(0, 1, n), 2600) * np.exp(-t / 0.035) * 1.6
+    x += lp(rng.normal(0, 1, n), 420) * np.exp(-t / 0.22) * 3.0
+    x += np.sin(2 * np.pi * np.cumsum(48 + 50 * np.exp(-t / 0.05)) / SR) * np.exp(-t / 0.25)
+    dry = x.copy()
+    for d, g in [(0.31, 0.30), (0.58, 0.2), (0.97, 0.13), (1.4, 0.08)]:
+        k = int(d * SR); x[k:] += g * lp(dry[:n - k], 700)
+    return vel * x * env(n, 0.002, 0.8)
+
+
+def card6():
+    """t = 0 is the end of act 23's narration (act23.cue.total); the kneeling gunner soaks in at 1.6 s, the
+    title is written from about 3.0 s, the camera leaves for act 24 at 7.6 s.
+    A match cord hisses in the silence of dawn; under it foot soldiers march on small drum strokes and a
+    low zither figure climbs (D Eb G A); everything holds its breath, then a volley rolls across the plain."""
+    tr = Track(CARD6_LEN + 2)
+    tr.add(wind(CARD6_LEN), 0, 0, 0.07)
+    tr.add(drone([38, 45], CARD6_LEN - 0.5, a=1.5, r=3.0), 0, 0, 0.24)
+    tr.add(fuse(6.9), 0.4, 0.25, 0.10)                                          # the match cord
+    tr.add(odaiko(0.6), 1.55, 0)                                                # the painting lands
+    for j in range(8):                                                          # the march: left, right...
+        tr.add(odaiko(0.22 + 0.05 * j), 2.75 + j * 0.5, -0.3 if j % 2 else 0.3)
+    for j, note in enumerate([50, 51, 55, 57, 50, 51, 55, 57, 62]):             # ...and the zither climbs
+        tr.add(koto(note, 0.12 + 0.012 * j, 1.2), 2.75 + j * 0.5, -0.2)
+    for at, v, pan in [(7.42, 0.55, 0.1), (7.50, 0.35, 0.45), (7.58, 0.35, -0.3), (7.71, 0.25, 0.6)]:
+        tr.add(musket(v), at, pan)                                              # the volley, on to act 24
+    tr.add(odaiko(0.8), 7.45, 0)
+    a = tr.finish()
+    fade = int(2.5 * SR)
+    a[-fade:] *= np.linspace(1, 0, fade)[:, None]
+    return a
+
+
 def write(path, a):
     import wave
     with wave.open(path, 'wb') as w:
@@ -317,5 +366,9 @@ if __name__ == '__main__':
         print(sys.argv[2], f'{len(a) / SR:.1f} s')
     if sys.argv[1] == 'card5':
         a = card5()
+        write(sys.argv[2], a)
+        print(sys.argv[2], f'{len(a) / SR:.1f} s')
+    if sys.argv[1] == 'card6':
+        a = card6()
         write(sys.argv[2], a)
         print(sys.argv[2], f'{len(a) / SR:.1f} s')
