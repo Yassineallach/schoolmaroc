@@ -381,6 +381,54 @@ def card6():
     return level(a)
 
 
+# ------------------------------------------------------------------ chapter card VII: « Le Tigre et le Dragon »
+CARD7_LEN = 10.5      # from the end of act 26's narration (t=0) through the card, ringing into act 27
+
+
+def blade(vel, dur=3.5):
+    """A sword blow caught on an iron war fan: a hard click, then a high inharmonic ring."""
+    n = int(dur * SR); t = np.arange(n) / SR
+    out = np.zeros(n)
+    for f, a, d in [(1180, 0.5, 0.9), (1870, 0.8, 0.7), (2760, 0.7, 0.5), (3910, 0.5, 0.32), (5230, 0.3, 0.2)]:
+        out += a * np.sin(2 * np.pi * f * t + rng.uniform(0, 6)) * np.exp(-t / d) * (1 + 0.3 * np.sin(2 * np.pi * 6.5 * t))
+    x = rng.normal(0, 1, n)
+    out += 2.2 * (x - lp(x, 2500)) * np.exp(-t / 0.012)
+    return vel * 0.3 * out
+
+
+def card7():
+    """t = 0 is the end of act 26's narration (act26.cue.total); the two lords soak in at 1.6 s, the title is
+    written from about 3.0 s, the camera leaves for act 27 at 7.6 s.
+    Two rivals, two voices. Left, the Dragon (Kenshin): a high clear flute. Right, the Tiger (Shingen): a deep
+    drum and a low growling zither. They answer each other, closer and closer, and meet: the sword on the fan."""
+    tr = Track(CARD7_LEN + 2)
+    tr.add(wind(CARD7_LEN), 0, 0, 0.08)
+    tr.add(drone([38, 45], CARD7_LEN - 0.5, a=1.2, r=3.0), 0, 0, 0.24)
+    tr.add(odaiko(0.6), 1.55, 0)                                                # the painting lands
+    # the Tiger: two heavy steps and a low bent note
+    for at, notes in [(2.15, (38, 45)), (4.25, (38, 46)), (5.75, (38, 45))]:
+        tr.add(odaiko(0.42), at, 0.45); tr.add(odaiko(0.3), at + 0.28, 0.45)
+        for k, note in enumerate(notes):
+            tr.add(koto(note + 12, 0.34, 1.1, bend=1.0), at + 0.28 * k, 0.5)
+            tr.add(koto(note, 0.24, 1.3, bend=1.0), at + 0.28 * k, 0.5)
+    # the Dragon: it rises and turns above him
+    for note, dur, at in [(74, 0.35, 2.95), (75, 0.95, 3.25), (79, 0.35, 4.9), (81, 0.75, 5.2)]:
+        tr.add(flute(note, dur, 0.40, bend=0.6), at, -0.5)
+    # face to face: drum and flute together, faster and faster
+    at, step = 6.3, 0.26
+    for j in range(6):
+        tr.add(odaiko(0.16 + 0.05 * j), at, 0.45 if j % 2 else -0.45)
+        at += step; step *= 0.82
+    tr.add(flute(82, 0.95, 0.32, bend=0.5), 6.42, -0.4)
+    tr.add(odaiko(0.95), 7.42, 0)                                               # the blow
+    tr.add(blade(2.4), 7.43, -0.05)
+    tr.add(koto(50, 0.2, 2.6), 7.46, 0.2)
+    a = tr.finish()
+    fade = int(2.5 * SR)
+    a[-fade:] *= np.linspace(1, 0, fade)[:, None]
+    return level(a)
+
+
 def write(path, a):
     import wave
     with wave.open(path, 'wb') as w:
@@ -407,5 +455,9 @@ if __name__ == '__main__':
         print(sys.argv[2], f'{len(a) / SR:.1f} s')
     if sys.argv[1] == 'card6':
         a = card6()
+        write(sys.argv[2], a)
+        print(sys.argv[2], f'{len(a) / SR:.1f} s')
+    if sys.argv[1] == 'card7':
+        a = card7()
         write(sys.argv[2], a)
         print(sys.argv[2], f'{len(a) / SR:.1f} s')

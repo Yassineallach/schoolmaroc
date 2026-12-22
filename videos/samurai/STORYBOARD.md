@@ -552,6 +552,8 @@ Built in December 2026 (act25.py); G339 was redrawn so that the guns point up. G
 | G366 | 274 (2nd, « mais ils ») | A weapon that changed the world | — |
 | C07 | card | Chapter card VII: Le Tigre et le Dragon | *Le Tigre et le Dragon* |
 
+December 2026: act26.py, its plan and the card VII music (music_score.py card7) are ready; C07 not received yet. G364: the broken sword tip redrawn.
+
 ## Claims in clips 245–274 that are doubtful (kept off screen)
 - Clip 249: the Portuguese of 1543 landed on Tanegashima from a junk, not from their own ship (painted that way).
 - Clip 250 (re-recorded: « la plupart des armures »): not « the thickest » armours: Japanese smiths soon made bulletproof breastplates.
