@@ -1,6 +1,7 @@
 class_name World
 extends Node3D
-## The floating islands: walking, looking around, finding altars.
+## The floating islands: walking, looking around, finding altars. Only the islands around
+## the player exist. The others are built when they come near and dropped again behind.
 
 signal pane_wanted(id: String)
 signal island_changed(island: int)
@@ -9,6 +10,9 @@ signal window_wanted(island: int)
 
 const SPEED := 5.2
 const FIND_RANGE := 3.4
+const CLOUDS := 183.0  # how far the field of clouds reaches
+const SIGHT := 2  # islands to be seen before and behind the player
+const SLICE := 5000  # microseconds in a frame for building what comes near
 
 var atlas := Atlas.new()
 var me := Vector2.ZERO
@@ -19,13 +23,19 @@ var steady := false  # the picture holds still under a finger that ended a celeb
 var show_: Show
 
 var _builder: IslandBuilder
-var _lands: Array[Node3D] = []
-var _glass: Array[Node3D] = []
-var _bridges: Array[Node3D] = []
+var _lands := {}  # island -> its ground and all that stands on it
+var _glass := {}  # island -> its panes
+var _bridges := {}  # island -> the bridge that leads on from it
+var _mist := {}  # island -> the cloud over it while it is closed
+var _daylight := {}
+var _open := 1
+var _building := -1
+var _dim := -1  # see refresh()
+var _misty := -1
 var _figure: Node3D
 var _moves: AnimationPlayer
-var _daylight: Array[float] = [0, 0, 0, 0, 0, 0]
 var _sea: ShaderMaterial
+var _water: MeshInstance3D
 var _cloud: ShaderMaterial
 var _pane: ShaderMaterial
 var _spent := 0.0
@@ -33,7 +43,10 @@ var _frames := 0
 var _camera: Camera3D
 var _marker: MeshInstance3D
 var _clouds: MultiMeshInstance3D
-var _mist: Array[MultiMeshInstance3D] = []
+var _puff_places: Array[Transform3D] = []
+var _heaven: ProceduralSkyMaterial
+var _air: Environment
+var _weather := {}
 var _held: Array[String] = []  # panes still on their way to the window
 var _watch := Vector3.ZERO  # something else than the player to look at
 var _watching := false
@@ -63,17 +76,6 @@ func _ready() -> void:
 	_builder = IslandBuilder.new(atlas)
 	_pane = _builder.models.material("pane")
 	_sky()
-	for i in Atlas.SPOTS.size():
-		var l := _builder.land(i)
-		add_child(l)
-		_lands.append(l)
-		var g := Node3D.new()
-		add_child(g)
-		_glass.append(g)
-	for b in atlas.bridges.size():
-		var m := _builder.bridge(b)
-		add_child(m)
-		_bridges.append(m)
 	_figure = _builder.glazier()
 	add_child(_figure)
 	_moves = _figure.find_child("AnimationPlayer", true, false)
@@ -90,11 +92,15 @@ func _ready() -> void:
 	_camera.far = 160
 	add_child(_camera)
 	me = atlas.entry(0)
-	if Save.player.has("x") and Save.player.has("y"):
-		var p := Vector2(float(Save.player.x), float(Save.player.y))
+	if Save.player.get("x") is float and Save.player.get("y") is float:
+		var p := Vector2(Save.player.x, Save.player.y)
 		if atlas.island_at(p) >= 0 and atlas.island_at(p) < Levels.open_count():
 			me = p
+	island = atlas.island_at(me)
+	need(island)
+	need(mini(island + 1, Atlas.SPOTS.size() - 1))
 	refresh()
+	_arrive(false)
 	_place()
 	_focus = _figure.position
 	_look(1.0)
@@ -105,10 +111,8 @@ func _sky() -> void:
 	env.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
 	var m := ProceduralSkyMaterial.new()
-	m.sky_top_color = Color("35566b")
-	m.sky_horizon_color = Color("e6c9a0")
-	m.ground_horizon_color = Color("e6c9a0")
-	m.ground_bottom_color = Color("7f97a3")
+	_heaven = m
+	_air = env
 	m.sky_curve = 0.2
 	m.ground_curve = 0.12
 	m.sun_angle_max = 1.0
@@ -116,11 +120,9 @@ func _sky() -> void:
 	sky.radiance_size = Sky.RADIANCE_SIZE_32
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("a7b4e0")
-	env.ambient_light_energy = 0.52
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_DEPTH
-	env.fog_light_color = Color("a6cbe6")
 	env.fog_depth_begin = 24
 	env.fog_depth_end = 95
 	env.fog_sky_affect = 0.0
@@ -129,8 +131,6 @@ func _sky() -> void:
 	add_child(holder)
 	var sun := DirectionalLight3D.new()
 	sun.rotation = Vector3(-0.78, 0.75, 0)
-	sun.light_color = Color("fff0d2")
-	sun.light_energy = 0.57
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance = 42
@@ -144,21 +144,108 @@ func _sky() -> void:
 	plane.size = Vector2(420, 420)
 	sea.mesh = plane
 	sea.material_override = _sea
-	sea.position = Vector3(0, -24, -70)
 	add_child(sea)
+	_water = sea
 
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
 	_cloud = _builder.models.material("cloud", {"skin": _builder.models.picture("cloud")})
-	var places: Array[Transform3D] = []
 	for k in 90:
 		var wide := rng.randf_range(7, 17)
-		places.append(Transform3D(Basis.from_scale(Vector3(wide, wide * 0.55, 1)), Vector3(rng.randf_range(-70, 70), rng.randf_range(-19, -10), rng.randf_range(-165, 18))))
-	_clouds = _puffs(places, _cloud)
+		_puff_places.append(Transform3D(Basis.from_scale(Vector3(wide, wide * 0.55, 1)), Vector3(rng.randf_range(-70, 70), rng.randf_range(-19, -10), rng.randf_range(-CLOUDS, 0))))
+	_clouds = _puffs(_puff_places, _cloud)
 	add_child(_clouds)
-	for i in Atlas.SPOTS.size():
-		_mist.append(_make_mist(i))
-		add_child(_mist[i])
+
+
+## The same clouds lie around every island, moved along by whole fields of them.
+func _spread_clouds() -> void:
+	var near := me.y + 18
+	var places: Array[Transform3D] = []
+	for t in _puff_places:
+		t.origin.z = near - fposmod(near - t.origin.z, CLOUDS)
+		places.append(t)
+	places.sort_custom(func(a: Transform3D, b: Transform3D) -> bool: return a.origin.z < b.origin.z)
+	for k in places.size():
+		_clouds.multimesh.set_instance_transform(k, places[k])
+
+
+## Another chapter has another sky.
+func _change_weather(slowly: bool) -> void:
+	var from := _weather
+	var to := Isles.sky(island)
+	if from == to:
+		return
+	_weather = to
+	if from.is_empty():
+		from = to
+	var blend := func(k: float) -> void:
+		var tint := func(key: String) -> Color: return Color(from[key]).lerp(Color(to[key]), k)
+		_heaven.sky_top_color = tint.call("top")
+		_heaven.sky_horizon_color = tint.call("low")
+		_heaven.ground_horizon_color = tint.call("low")
+		_heaven.ground_bottom_color = tint.call("under")
+		_air.fog_light_color = tint.call("haze")
+		_air.ambient_light_color = tint.call("fill")
+		_air.ambient_light_energy = lerpf(from.soft, to.soft, k)
+		_sun.light_color = tint.call("sun")
+		_sun.light_energy = lerpf(from.bright, to.bright, k)
+	if slowly:
+		Motion.play(self, "weather", blend)
+	else:
+		blend.call(1.0)
+
+
+## Builds an island at once, for when the player is about to see it.
+func need(i: int) -> void:
+	while not _lands.has(i):
+		_builder.hurry()
+		if _building < 0:
+			_build(i)
+
+
+func _build(i: int) -> void:
+	_building = i
+	var l: Node3D = await _builder.land(i)
+	_building = -1
+	add_child(l)
+	_lands[i] = l
+	_glass[i] = Node3D.new()
+	add_child(_glass[i])
+	_mist[i] = _make_mist(i)
+	add_child(_mist[i])
+	if i < atlas.bridges.size():
+		_bridges[i] = _builder.bridge(i)
+		add_child(_bridges[i])
+	_thin_out(l)
+	_dress(i)
+
+
+## Goes on building the closest island that is missing, and drops one that is out of sight.
+func _keep_up() -> void:
+	_builder.work(SLICE)
+	if _building >= 0:
+		return
+	for i: int in _lands.keys():
+		if absi(i - island) > SIGHT + 1:
+			for part: Dictionary in [_lands, _glass, _mist, _bridges]:
+				if part.has(i):
+					part[i].queue_free()
+					part.erase(i)
+			_builder.forget(i)
+			return
+	for d: int in [0, 1, -1, 2, -2]:
+		var i := island + d
+		if i >= 0 and i < Atlas.SPOTS.size() and not _lands.has(i):
+			_build(i)
+			return
+
+
+## What changes when the player sets foot on another island.
+func _arrive(slowly := true) -> void:
+	atlas.stand_on(island, _open)
+	_water.position = Vector3(0, -24, me.y - 70)
+	_spread_clouds()
+	_change_weather(slowly)
 
 
 ## Painted clouds, the farthest first so that nearer ones cover them.
@@ -215,8 +302,15 @@ func set_quality(q: String) -> void:
 	port.scaling_3d_scale = 0.6 if q == "battery" else 1.0
 	port.msaa_3d = {"battery": Viewport.MSAA_DISABLED, "balanced": Viewport.MSAA_2X, "best": Viewport.MSAA_4X}[q]
 	_sun.shadow_enabled = q != "battery"
-	for m: MultiMeshInstance3D in get_tree().get_nodes_in_group("scatter"):
-		m.multimesh.visible_instance_count = m.multimesh.instance_count / 3 if q == "battery" else -1
+	for i: int in _lands:
+		_thin_out(_lands[i])
+
+
+## Less grass to save the battery.
+func _thin_out(l: Node3D) -> void:
+	for m: Node in l.get_children():
+		if m.is_in_group("scatter"):
+			m.multimesh.visible_instance_count = m.multimesh.instance_count / 3 if Save.settings.quality == "battery" else -1
 
 
 ## Rebuilds everything that depends on progress. What a celebration is about to show stays
@@ -224,13 +318,21 @@ func set_quality(q: String) -> void:
 ## is still covered.
 func refresh(held: Array[String] = [], dim := -1, misty := -1) -> void:
 	_held = held.duplicate()
-	var open := Levels.open_count()
-	atlas.set_open(open)
-	for i in _lands.size():
-		set_daylight(i, 1.0 if Levels.stage(i) > 0 and i != dim else 0.0)
-		_build_glass(i)
-		lift_mist(1.0 if i < open and i != misty else 0.0, i)
+	_dim = dim
+	_misty = misty
+	_open = Levels.open_count()
+	atlas.stand_on(island, _open)
+	for i: int in _lands:
+		_dress(i)
 	_move_beam(held[-1] if not held.is_empty() else "")
+
+
+func _dress(i: int) -> void:
+	set_daylight(i, 1.0 if Levels.stage(i) > 0 and i != _dim else 0.0)
+	_build_glass(i)
+	lift_mist(1.0 if i < _open and i != _misty else 0.0, i)
+	if _bridges.has(i):
+		_show_bridge(1.0 if i + 1 < _open and i + 1 != _misty else 0.0, i)
 
 
 ## The beam sinks into the altar of a pane that is done and rises over the next one.
@@ -255,33 +357,45 @@ func _move_beam(from: String) -> void:
 
 func _beam_over(id: String) -> void:
 	if id:
-		var p: Vector2 = atlas.altars[id]
+		var p: Vector2 = atlas.altar(id)
 		_marker.position = Vector3(p.x, atlas.height(p) + 1.35, p.y)
 
 
-## Colours are grey until the great window of an island is restored.
+## Colours are grey until the great window of an island shines.
 func set_daylight(i: int, k: float) -> void:
+	if not _builder.mats.has(i):
+		return
 	_daylight[i] = k
 	for m: ShaderMaterial in _builder.mats[i].values():
 		m.set_shader_parameter("day", k)
 
 
 func lay_wave(i: int, m: ShaderMaterial) -> void:
-	var own := _builder.mats[i]
+	var own: Dictionary = _builder.mats[i]
 	for each: ShaderMaterial in [own.ground, own.ink, own.cliff.next_pass]:
 		each.next_pass = m
 
 
 ## Uncovers an island, and builds the bridge that leads to it.
 func lift_mist(k: float, i: int) -> void:
-	_mist[i].visible = k < 1
-	(_mist[i].material_override as ShaderMaterial).set_shader_parameter("show", 1.0 - k)
-	_mist[i].position = Vector3(Atlas.SPOTS[i].at.x, Atlas.SPOTS[i].h + k * 3.0, Atlas.SPOTS[i].at.y)
-	_mist[i].scale = Vector3(1 + 0.35 * k, 1, 1 + 0.35 * k)
-	if i > 0:
-		_bridges[i - 1].visible = k > 0
-		_bridges[i - 1].scale.y = maxf(0.02, k)
-		_bridges[i - 1].position.y = -3 * (1 - k)
+	if _mist.has(i):
+		_mist[i].visible = k < 1
+		(_mist[i].material_override as ShaderMaterial).set_shader_parameter("show", 1.0 - k)
+		_mist[i].position = Vector3(Atlas.SPOTS[i].at.x, Atlas.SPOTS[i].h + k * 3.0, Atlas.SPOTS[i].at.y)
+		_mist[i].scale = Vector3(1 + 0.35 * k, 1, 1 + 0.35 * k)
+	if _bridges.has(i - 1):
+		_show_bridge(k, i - 1)
+
+
+func _show_bridge(k: float, b: int) -> void:
+	_bridges[b].visible = k > 0
+	_bridges[b].scale.y = maxf(0.02, k)
+	_bridges[b].position.y = -3 * (1 - k)
+
+
+## Whether an island stands close enough to look at.
+func near(i: int) -> bool:
+	return _lands.has(i) and absi(i - island) <= 1
 
 
 func window_middle(i: int) -> Vector3:
@@ -294,7 +408,7 @@ func over_bridge(b: int) -> Vector3:
 
 
 func altar_glass(id: String) -> Transform3D:
-	var p: Vector2 = atlas.altars[id]
+	var p: Vector2 = atlas.altar(id)
 	return Transform3D(Basis.IDENTITY, Vector3(p.x, atlas.height(p) + 1.1, p.y))
 
 
@@ -326,7 +440,8 @@ func loose_pane(id: String) -> MeshInstance3D:
 
 func set_shard(id: String) -> void:
 	_held.erase(id)
-	_build_glass(Levels.panes[id].island)
+	if _glass.has(Levels.panes[id].island):
+		_build_glass(Levels.panes[id].island)
 
 
 func _pane_colour(id: String) -> Color:
@@ -342,7 +457,7 @@ func _build_glass(i: int) -> void:
 	var ids := Levels.visible_ids(i)
 	for id: String in Levels.by_island[i]:
 		var done := Save.is_solved(id)
-		var p: Vector2 = atlas.altars[id]
+		var p: Vector2 = atlas.altar(id)
 		var c := Color("39454f")
 		if done:
 			c = _pane_colour(id)
@@ -416,6 +531,7 @@ func _tile(kit: MeshKit, at: Vector3, c: Color, done: bool) -> void:
 
 
 func _process(dt: float) -> void:
+	_keep_up()
 	if not visible:
 		return
 	if not Motion.still():
@@ -428,7 +544,7 @@ func _process(dt: float) -> void:
 
 ## On balanced quality a phone that falls behind gets a coarser picture, then loses the shadows.
 func _keep_pace(dt: float) -> void:
-	if Save.settings.quality != "balanced" or dt > 0.8:
+	if Save.settings.quality != "balanced" or dt > 0.8 or _building >= 0:
 		return
 	_spent += dt
 	_frames += 1
@@ -471,10 +587,10 @@ func _steer(dt: float) -> void:
 			else:
 				me = me.move_toward(_path[0], left)
 				left = 0
-		if _path.is_empty() and _goal != "" and me.distance_to(atlas.altars[_goal]) < 2.2:
+		if _path.is_empty() and _goal != "" and me.distance_to(atlas.altar(_goal)) < 2.2:
 			var id := _goal
 			_goal = ""
-			_turn_to(atlas.altars[id] - me)
+			_turn_to(atlas.altar(id) - me)
 			pane_wanted.emit(id)
 	if me != before:
 		_turn_to(me - before)
@@ -503,12 +619,13 @@ func _place() -> void:
 	var now := atlas.island_at(me)
 	if now >= 0 and now != island:
 		island = now
+		_arrive()
 		island_changed.emit(island)
 
 
 func _notice() -> void:
 	for id: String in Levels.hidden_ids(island):
-		if not Save.found.has(id) and me.distance_to(atlas.altars[id]) < FIND_RANGE:
+		if not Save.found.has(id) and me.distance_to(atlas.altar(id)) < FIND_RANGE:
 			Save.found[id] = true
 			pane_found.emit(id)
 
@@ -626,10 +743,13 @@ func view() -> Transform3D:
 	return _camera.global_transform
 
 
-## Open islands, without one that the mist has not left yet.
-func _in_the_open() -> int:
-	var n := Levels.open_count()
-	return n - 1 if _mist[n - 1].visible else n
+## The open islands around, without one that the mist has not left yet.
+func _in_the_open() -> Array[int]:
+	var out: Array[int] = []
+	for i in range(maxi(0, island - 1), mini(_open, island + 2)):
+		if _lands.has(i) and not _mist[i].visible:
+			out.append(i)
+	return out
 
 
 ## Altars on screen, hidden ones only once found: id, the point above it, and how far it is.
@@ -639,7 +759,7 @@ func altars_in_view() -> Array[Dictionary]:
 		for id: String in Levels.by_island[i]:
 			if Levels.panes[id].hidden and not Save.found.has(id):
 				continue
-			var p: Vector2 = atlas.altars[id]
+			var p: Vector2 = atlas.altar(id)
 			var spot := Vector3(p.x, Atlas.SPOTS[i].h + 2.1, p.y)
 			var far := _camera.position.distance_to(spot)
 			if far < 40 and not _camera.is_position_behind(spot):
@@ -653,7 +773,7 @@ func altar_at(at: Vector2) -> String:
 	var near := 62.0
 	for i in _in_the_open():
 		for id: String in Levels.by_island[i]:
-			var p: Vector2 = atlas.altars[id]
+			var p: Vector2 = atlas.altar(id)
 			for high: float in [0.8, 2.1]:
 				var spot := Vector3(p.x, Atlas.SPOTS[i].h + high, p.y)
 				if _camera.is_position_behind(spot) or _camera.position.distance_to(spot) > 45:
@@ -667,7 +787,7 @@ func altar_at(at: Vector2) -> String:
 
 ## The island whose great window a finger points at, or -1.
 func window_at(at: Vector2) -> int:
-	for i in Levels.open_count():
+	for i in _in_the_open():
 		var s := IslandBuilder.window_size(i)
 		var foot := Vector3(atlas.windows[i].x, Atlas.SPOTS[i].h + 0.35, atlas.windows[i].y)
 		var lo := foot - Vector3(s.x, 0, 0)
@@ -701,21 +821,30 @@ func _tap(at: Vector2) -> void:
 
 ## Walks to an altar and opens it on arrival. Long trips start closer by.
 func go_to(id: String) -> void:
-	var target: Vector2 = atlas.altars[id]
+	var target: Vector2 = atlas.altar(id)
 	var where: int = Levels.panes[id].island
 	if where != atlas.island_at(me):
-		me = atlas.entry(where)
-		_place()
-		_focus = _figure.position
+		visit(where)
 	_goal = id
 	_path = atlas.route(me, target + Vector2(0, 1.1))
+
+
+## Puts the player down where the bridge to an island ends.
+func visit(i: int) -> void:
+	need(i)
+	_path.clear()
+	_goal = ""
+	me = atlas.entry(i)
+	_place()
+	_focus = _figure.position
 
 
 func stand_by(id: String) -> void:
 	if not beside:
 		_aside = 0.0
-	var target: Vector2 = atlas.altars[id]
-	var path := atlas.route(atlas.entry(Levels.panes[id].island), target + Vector2(0, 1.1))
+	visit(Levels.panes[id].island)
+	var target: Vector2 = atlas.altar(id)
+	var path := atlas.route(me, target + Vector2(0, 1.1))
 	if not path.is_empty():
 		me = path[-1]
 	_path.clear()
@@ -731,7 +860,7 @@ func nearest_altar() -> String:
 	var best := ""
 	var near := 2.4
 	for id: String in Levels.by_island[island]:
-		var d := me.distance_to(atlas.altars[id])
+		var d := me.distance_to(atlas.altar(id))
 		if d < near:
 			near = d
 			best = id

@@ -1,6 +1,6 @@
 class_name BenchTop
 extends Control
-## The wood under a page and the things lying on it. Every island has a bench of its own.
+## The wood under a page and the things lying on it. A bench tells islands apart.
 
 const WOOD := preload("res://assets/bench/wood.png")
 const PROPS := {
@@ -23,6 +23,9 @@ const SCENES: Array[Dictionary] = [
 	{"dark": Color("0e131a"), "pale": Color("38465a"), "props": ["candle", "pencil", "dividers"]},
 	{"dark": Color("160c10"), "pale": Color("4d2a2f"), "props": ["candle", "iron", "key"]},
 ]
+
+## The bench of each island. The first six have their own, later ones go back to them.
+const SCENE_OF: Array[int] = [1, 2, 3, 4, 5, 6, 1, 2, 4, 5, 3, 1, 2, 4, 3, 5, 3, 6, 5, 2, 1, 3, 5, 4, 1, 5, 3, 4, 5, 1, 6, 3, 2, 5, 4, 3, 5, 6, 4, 6]
 
 const GRID := 20.0  # the bench is searched for free places in squares of this size
 const TURNS: Array[float] = [0.18, -0.24, 0.1]
@@ -57,7 +60,7 @@ func set_uniform(key: String, value: Variant) -> void:
 
 
 func dress(island: int) -> void:
-	scene = island + 1
+	scene = SCENE_OF[island] if island >= 0 else 0
 	for tone in ["dark", "pale"]:
 		var c: Color = SCENES[scene][tone]
 		set_uniform(tone, Vector3(c.r, c.g, c.b))

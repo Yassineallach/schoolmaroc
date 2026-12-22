@@ -12,6 +12,7 @@ const CELL_CLUES: Array[String] = ["area", "poly", "palisade", "symbol", "compas
 
 var id := ""
 var title := ""
+var nick := ""  # what its outline shows
 var island := 0
 var hidden := false
 var difficulty := 0  # 1 to 7, or 0 for a home-made pane
@@ -35,18 +36,24 @@ var corner_clue := {}  # Vector2i -> clue
 var corners: Array[Dictionary] = []  # every point where lead can meet: at, cells, edges, frame
 
 
-static func from_dict(d: Dictionary) -> Pane:
+static func from_dict(d: Dictionary, now := true) -> Pane:
 	var p := Pane.new()
 	p.id = str(d.get("id", ""))
 	p.title = str(d.get("title", ""))
+	p.nick = str(d.get("name", ""))
 	p.island = int(d.get("island", 0))
 	p.hidden = bool(d.get("hidden", false))
 	p.rows = PackedStringArray(d.get("rows", []))
 	p.rules = d.get("rules", [])
 	p.clues = d.get("clues", [])
 	p.solution = PackedStringArray(d.get("solution", []))
-	p.rebuild()
-	return p
+	return p.ready() if now else p
+
+
+func ready() -> Pane:
+	if cells.is_empty():
+		rebuild()
+	return self
 
 
 func to_dict() -> Dictionary:

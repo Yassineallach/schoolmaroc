@@ -47,12 +47,15 @@ func _sign(s: Dictionary) -> void:
 	var note := "Number " + pane.number()
 	if Save.is_solved(s.id):
 		note = "Restored, number " + pane.number()
-	var wide := maxf(Kit.bold.get_string_size(pane.title, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x, Kit.body.get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, small).x)
+	var big_text := pane.title
+	if pane.nick:
+		big_text = "%s, %s" % [pane.title, pane.nick]
+	var wide := maxf(Kit.bold.get_string_size(big_text, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x, Kit.body.get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, small).x)
 	var r := big * 0.85
 	var box := Vector2(wide + r * 2 + 48, big + small + 34)
 	var at: Vector2 = (s.at - Vector2(box.x / 2, box.y)).clamp(Vector2(8, 8), size - box - Vector2(8, 8))
 	draw_style_box(Kit.box(Kit.IVORY, Vector2.ZERO, Kit.LEAD, 4), Rect2(at, box))
 	Badge.paint(self, at + Vector2(16 + r, box.y / 2), r, pane.difficulty)
 	var x := at.x + r * 2 + 30
-	draw_string(Kit.bold, Vector2(x, at.y + 10 + big * 0.86), pane.title, HORIZONTAL_ALIGNMENT_LEFT, -1, big, Kit.INK)
+	draw_string(Kit.bold, Vector2(x, at.y + 10 + big * 0.86), big_text, HORIZONTAL_ALIGNMENT_LEFT, -1, big, Kit.INK)
 	draw_string(Kit.body, Vector2(x, at.y + 16 + big + small * 0.86), note, HORIZONTAL_ALIGNMENT_LEFT, -1, small, Kit.INK_SOFT)

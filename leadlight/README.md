@@ -1,12 +1,12 @@
 # Leadlight
 
 A calm stained-glass logic puzzle game for Android, made in Godot 4.7. Lay lead to cut each
-pane into pieces that obey its rules, and restore the windows of six floating islands.
+pane into pieces that obey its rules, and restore the windows of forty floating islands.
 
-- 68 panes: 60 on the paths and 8 hidden. Each has exactly one solution.
+- 1,020 panes: 944 on the paths and 76 hidden. Each has exactly one solution.
+- Six chapters with a sky of their own. The first teaches the rules, the next four go deep into
+  one rule on each island, and the last mixes them.
 - 24 rules, each taught by a card with one example that obeys it and one that breaks it.
-  Non-Boxy, Loopy, Compass, Minimum and Maximum have no pane on the islands yet. They work in
-  the workshop.
 - A workshop to draw, test, play and share your own panes as text codes.
 - Every pane has a difficulty from 1 to 7 and a five-digit number. The number comes from the
   pane's outline, rules and clues, so two phones showing the same number have the same pane.
@@ -100,6 +100,9 @@ and keep it out of this repository, and set the export format to AAB.
 - `tests/run_all.sh`: rules, solver, saving, share codes, and proof that every pane has one solution.
   Small panes are also tried with every possible set of leads. `tests/panes.json` holds panes up
   to 10 x 10 from the C++ generator, made from `tests/panes.txt`.
+  Only some of the panes on islands 7 to 40 are proven there. `tests/check_panes.gd` proves all of them.
+- `tests/world.gd`: walks to every altar and over every bridge, and lets the world build and drop
+  islands. `run_all.sh` includes it.
 - `tests/import_check.sh`: script and shader errors. It prints nothing when all is well.
 - `tests/touch.gd`: strokes, taps, pinches and keys on the board. `run_all.sh` includes it.
 - `tests/layout.gd`: opens every screen at four text sizes, for both hands and in four screen
@@ -112,8 +115,13 @@ and keep it out of this repository, and set the export format to AAB.
 
 ## Remake the content
 
-- Panes: `tools/puzzlegen/build.sh 60 1` builds the C++ generator and rewrites
-  `data/levels.json` from `specs.txt`. Add ids to remake only those panes.
+- Panes of the first six islands: `tools/puzzlegen/build.sh 60 1` builds the C++ generator and
+  rewrites `data/levels.json` from `specs.txt`. Add ids to remake only those panes.
+- Panes of islands 7 to 40: `tools/puzzlegen/plan.py gen out 12` makes island 12 in the folder
+  `out`, from the outlines drawn in `outlines.txt` and the plan at its top. Run it again with
+  another seed to fill places where nothing was good enough. `collect.py out` then sorts and
+  numbers the panes in `data/isles`. An island takes 10 to 30 minutes.
+- Islands: names, looks, scenery and landmarks are listed in `src/core/isles.gd`.
 - Sound and music: `python3 tools/audio/synth.py assets/audio` (needs numpy and ffmpeg).
 - Icon: `python3 tools/icon/draw.py` (needs Pillow).
 - Glass texture, wood and the props on the bench: `python3 tools/bench/draw.py`, or with the

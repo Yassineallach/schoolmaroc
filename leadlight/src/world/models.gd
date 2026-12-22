@@ -17,15 +17,6 @@ const LEAVES := {  # surface name -> picture, takes the season's colour, sway, h
 	"Leaves_TwistedTree": ["leaf_small", true, 0.3, 16.0], "Leaves": ["plants", false, 0.07, 2.0],
 	"Flowers": ["flowers", false, 0.07, 2.0], "Grass": ["grass_blade", false, 0.12, 1.3], "MI_Vine": ["vine", true, 0.0, 1.0],
 }
-## Ground, leaves and blossom of each island, dark to light.
-const SEASONS: Array[Dictionary] = [
-	{"ground": ["4f7a2a", "9abf4a"], "leaf": ["3f6b1f", "a3c545"], "pine": ["2c5a35", "6d9c4c"], "bloom": ["b8546c", "f6b9c0"]},
-	{"ground": ["52803a", "a3c65c"], "leaf": ["477326", "b0cc55"], "pine": ["2c5a35", "6d9c4c"], "bloom": ["b9486a", "f9b6c4"]},
-	{"ground": ["566f38", "93a852"], "leaf": ["4b6a27", "a9b84a"], "pine": ["1f4a35", "5a8a4d"], "bloom": ["a63d24", "e98a3c"]},
-	{"ground": ["7a7030", "c2a24a"], "leaf": ["a8481c", "f0b03c"], "pine": ["35572f", "86934a"], "bloom": ["8f2f1d", "e4722e"]},
-	{"ground": ["3f6f4a", "86ac66"], "leaf": ["2d6450", "82b877"], "pine": ["1d4c48", "4f8f78"], "bloom": ["5f5a9c", "b9b2e6"]},
-	{"ground": ["74803a", "bfc063"], "leaf": ["8c7a20", "e8cf58"], "pine": ["35572f", "86934a"], "bloom": ["d29a86", "fff0de"]},
-]
 
 var _meshes := {}
 var _pictures := {}
@@ -61,7 +52,7 @@ func material(shader: String, values := {}) -> ShaderMaterial:
 
 ## The materials of one island by surface name.
 func set_for(island: int) -> Dictionary:
-	var season := SEASONS[island]
+	var season := Isles.look(island)
 	var out := {}
 	for id: String in SOLID:
 		var s: Array = SOLID[id]
@@ -81,6 +72,7 @@ func set_for(island: int) -> Dictionary:
 	for id: String in ["Rocks", "PathRocks"]:
 		out[id].set_shader_parameter("tint", Color(1.35, 1.24, 1.16))
 	out.MI_WindowGlass = material("prop", {"skin": picture("plaster"), "tint": Color("ffb84e"), "glow": 0.9})
+	out.light = material("prop", {"skin": picture("plaster"), "tint": Color("ffc460"), "glow": 0.9, "size": 0.5, "painted": 1.0})
 	for own: Array in [["brick", "brick", 0.55, 4.0], ["dressed", "dressed", 0.5, 4.0], ["slate", "slate", 0.9, 5.0], ["plank", "plank", 0.5, 5.0]]:
 		out[own[0]] = material("prop", {"skin": picture(own[1]), "size": own[2], "steps": own[3], "painted": 1.0})
 	out.ink = material("ink")

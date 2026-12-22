@@ -180,7 +180,7 @@ func open(p: Pane, title: String, where := "", is_custom := false, kept: BoardSt
 	heading = title
 	place = where
 	_title.text = title
-	_place.text = ("%s, no. %s" if place else "%sNo. %s") % [place, p.number()]
+	_place.text = ("%s, no. %s" if place else "%sNo. %s") % [p.nick if p.nick else place, p.number()]
 	_badge.visible = p.difficulty > 0
 	_badge.difficulty = p.difficulty
 	_badge.accessibility_name = "Difficulty: " + Levels.rating_text(maxi(1, p.difficulty))
@@ -309,9 +309,9 @@ func _step(forward: bool) -> void:
 
 func _on_changed() -> void:
 	if board.tool == "tint":
-		Save.boards[pane.id] = state.to_dict()
+		_keep()
 		glow(1.0)
-		Save.write()
+		Save.write_soon()
 		return
 	_drop_hunt()
 	Save.boards[pane.id] = state.to_dict()
@@ -320,7 +320,7 @@ func _on_changed() -> void:
 		_finish()
 	_was_solved = now
 	_refresh_status()
-	Save.write()
+	Save.write_soon()
 
 
 func _refresh_status() -> void:
@@ -465,9 +465,13 @@ func _exit_tree() -> void:
 		_thread = null
 
 
+func _keep() -> void:
+	Save.boards[pane.id] = state.to_dict() if custom else state.to_glass()
+
+
 func _finish() -> void:
 	state.fill_blanks()
-	Save.boards[pane.id] = state.to_dict()
+	_keep()
 	_pause.stop()
 	_calm_rules()
 	board.clear_marks()
@@ -483,6 +487,7 @@ func _finish() -> void:
 	Motion.play(self, "rise", func(k: float) -> void:
 		_done.modulate.a = k
 		_done.offset_transform_position.y = 0.0 if Motion.still() else 8 * (1 - k))
+	Save.write()
 	if first:
 		solved.emit(pane.id)
 
@@ -545,7 +550,7 @@ func _progress_note() -> String:
 		return "The whole window is lit, hidden panes included."
 	if have < need and i + 1 < Levels.ISLANDS.size():
 		return "%d of %d panes. %d more open the bridge to %s." % [have, ids.size(), need - have, Levels.ISLANDS[i + 1].name]
-	return ("%d of %d panes. The great window is restored." if _new_stage else "%d of %d panes on this island.") % [have, ids.size()]
+	return ("%d of %d panes. The great window shines again." if _new_stage else "%d of %d panes on this island.") % [have, ids.size()]
 
 
 func _open_more() -> void:

@@ -48,6 +48,7 @@ const TABLE := {
 	"flight": [0.80, _CUB, _BOTH, 0.0],
 	"window": [2.50, _CUB, _OUT, 0.0],
 	"mist": [1.80, _SIN, _BOTH, 0.0],
+	"weather": [2.50, _SIN, _BOTH, 0.0],  # the sky of another chapter
 	"watch": [0.50, _SIN, _BOTH, 0.0],
 	"visit": [0.90, _SIN, _BOTH, 0.0],  # each window of the finale
 }

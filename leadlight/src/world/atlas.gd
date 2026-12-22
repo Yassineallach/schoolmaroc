@@ -1,24 +1,49 @@
 class_name Atlas
 ## Where everything stands: islands, bridges, altars, windows and scenery.
-## Laid out from fixed seeds, so the world is the same on every phone.
+## Laid out from fixed seeds, so the world is the same on every phone. Altars, scenery and
+## the floor of an island are worked out when it comes near.
 
-const SPOTS := [
+const HUT := Vector2(-4.2, 0.6)  # the workshop, on the first island
+const BRIDGE_WIDTH := 2.2
+const CELL := 0.5
+const HALF := 52  # the floor map reaches this many cells to both sides
+const FIRST := [
 	{"at": Vector2(0, 0), "r": 8.0, "h": 0.0}, {"at": Vector2(7, -24), "r": 10.0, "h": 1.0},
 	{"at": Vector2(-7, -52), "r": 12.5, "h": 2.2}, {"at": Vector2(8, -81), "r": 10.5, "h": 3.4},
 	{"at": Vector2(-7, -107), "r": 10.5, "h": 4.6}, {"at": Vector2(4, -136), "r": 12.0, "h": 6.0},
 ]
-const HUT := Vector2(-4.2, 0.6)  # the workshop, on the first island
-const BRIDGE_WIDTH := 2.2
-const CELL := 0.5
-const BOUNDS := Rect2(-24, -154, 48, 168)
 
-var altars := {}  # pane id -> Vector2
+const NOWHERE := Vector2i(1 << 20, 0)
+const TALL: Array[String] = ["tree", "pine", "spire", "crag", "column", "twisted", "blossom", "house", "stone", "lamp"]
+## How much ground each thing takes up, and each landmark.
+const GIRTH := {"tree": 0.45, "pine": 0.45, "rock": 0.6, "crag": 0.9, "spire": 1.4, "column": 0.5, "bush": 0.6, "rose": 0.6,
+	"twisted": 0.5, "blossom": 0.45, "house": 1.35, "goods": 0.75, "stone": 0.5, "lamp": 0.3, "toadstool": 0.45, "reeds": 0.4}
+const MARKS := {"lighthouse": 1.5, "windmill": 1.6, "well": 1.0, "circle": 2.0, "pavilion": 1.9, "tower": 1.4, "gate": 1.6, "kiln": 1.7, "barrow": 2.0}
+
+static var SPOTS: Array = _spots()
+
 var windows: Array[Vector2] = []
 var bridges: Array = []  # [from, to] in the ground plane
-var scenery: Array = []  # per island: [{kind, at, size, turn}]
 
-var _blocks: Array[Vector3] = []  # x, z, radius
+var _altars := {}  # pane id -> Vector2
+var _scenery := {}  # island -> [{kind, at, size, turn}]
+var _marks := {}  # island -> where its landmark stands
+var _floors := {}  # island -> a byte per cell, 1 where one can walk
+var _edges: Array[float] = []  # z halfway over each bridge
+var _here := -1  # an island close to the last point asked for
 var _grid := AStarGrid2D.new()
+
+
+## The first six stand where they always stood. The rest wind on behind them.
+static func _spots() -> Array:
+	var out: Array = FIRST.duplicate()
+	for i in range(out.size(), Isles.LIST.size()):
+		var last: Dictionary = out[-1]
+		var r := 15.4 if i == Isles.LIST.size() - 1 else 14.4 + 0.5 * sin(i * 2.3)
+		var x := (6.0 if i % 2 else -6.0) + 1.5 * sin(i * 1.7)
+		var far: float = last.r + r + 8.0
+		out.append({"at": Vector2(x, last.at.y - sqrt(far * far - pow(x - last.at.x, 2))), "r": r, "h": 3.4 + 2.6 * cos((i - 5) * 0.62)})
+	return out
 
 
 func _init() -> void:
@@ -27,9 +52,61 @@ func _init() -> void:
 		var b: Vector2 = SPOTS[i + 1].at
 		var dir := (b - a).normalized()
 		bridges.append([a + dir * (rim(i, dir.angle()) - 0.9), b - dir * (rim(i + 1, (-dir).angle()) - 0.9)])
+		_edges.append((bridges[i][0].y + bridges[i][1].y) / 2)
 	for i in SPOTS.size():
-		_lay_out(i)
-	_build_grid()
+		var centre: Vector2 = SPOTS[i].at
+		var r: float = SPOTS[i].r
+		var place := Vector2(_side(i) * 0.42, -0.46)
+		if Isles.LIST[i].mark == "cathedral":
+			place = Vector2(0.33 * _side(i) if i < bridges.size() else 0.0, -0.55)
+		windows.append(centre + place * r)
+	_grid.cell_size = Vector2(CELL, CELL)
+	_grid.offset = Vector2(CELL, CELL) / 2
+	_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+
+
+## Which half of an island holds its window: the one the next bridge does not start from.
+static func _side(i: int) -> float:
+	var side := -1.0 if i % 2 == 0 else 1.0
+	if i < SPOTS.size() - 1 and signf(SPOTS[i + 1].at.x - SPOTS[i].at.x) == side:
+		side = -side
+	return side
+
+
+func altar(id: String) -> Vector2:
+	lay(Levels.panes[id].island)
+	return _altars[id]
+
+
+func scenery(i: int) -> Array:
+	lay(i)
+	return _scenery[i]
+
+
+## Where the landmark stands, or null.
+func mark(i: int) -> Variant:
+	lay(i)
+	return _marks.get(i)
+
+
+func laid(i: int) -> bool:
+	return _scenery.has(i)
+
+
+func lay(i: int) -> void:
+	if not laid(i):
+		keep(i, plan(i))
+
+
+## Takes over what "plan" worked out on another thread.
+func keep(i: int, made: Dictionary) -> void:
+	if laid(i):
+		return
+	_altars.merge(made.altars)
+	_scenery[i] = made.scenery
+	_floors[i] = made.floor
+	if made.has("mark"):
+		_marks[i] = made.mark
 
 
 static func rim(island: int, angle: float) -> float:
@@ -37,19 +114,29 @@ static func rim(island: int, angle: float) -> float:
 	return SPOTS[island].r * (1.0 + 0.07 * sin(3 * angle + s) + 0.05 * sin(5 * angle + 2.1 * s) + 0.03 * sin(9 * angle - s))
 
 
+## The only island whose ground can lie this far along the journey.
+func _near(z: float) -> int:
+	var i := maxi(0, _here)
+	while i > 0 and z > _edges[i - 1]:
+		i -= 1
+	while i < _edges.size() and z <= _edges[i]:
+		i += 1
+	_here = i
+	return i
+
+
 func island_at(p: Vector2) -> int:
-	for i in SPOTS.size():
-		var d: Vector2 = p - SPOTS[i].at
-		if d.length() < rim(i, d.angle()):
-			return i
-	return -1
+	var i := _near(p.y)
+	var d: Vector2 = p - SPOTS[i].at
+	return i if d.length() < rim(i, d.angle()) else -1
 
 
 func bridge_at(p: Vector2, width := BRIDGE_WIDTH) -> int:
-	for i in bridges.size():
-		var q := Geometry2D.get_closest_point_to_segment(p, bridges[i][0], bridges[i][1])
+	var i := _near(p.y)
+	for b in range(maxi(0, i - 1), mini(bridges.size(), i + 1)):
+		var q := Geometry2D.get_closest_point_to_segment(p, bridges[b][0], bridges[b][1])
 		if p.distance_to(q) < width / 2:
-			return i
+			return b
 	return -1
 
 
@@ -78,12 +165,8 @@ func entry(island: int) -> Vector2:
 	return bridges[island - 1][1] + dir * 1.4
 
 
-func _clear_of_bridges(p: Vector2, gap: float) -> bool:
-	for b: Array in bridges:
-		for end: Vector2 in b:
-			if p.distance_to(end) < gap:
-				return false
-	return true
+func _clear_of_bridges(i: int, p: Vector2, gap: float) -> bool:
+	return (i == 0 or p.distance_to(bridges[i - 1][1]) >= gap) and (i == bridges.size() or p.distance_to(bridges[i][0]) >= gap)
 
 
 func _clear_of(points: Array, p: Vector2, gap: float) -> bool:
@@ -93,31 +176,49 @@ func _clear_of(points: Array, p: Vector2, gap: float) -> bool:
 	return true
 
 
-func _lay_out(i: int) -> void:
+## Finds a place for everything on an island. Changes nothing, so any thread may call it.
+func plan(i: int) -> Dictionary:
+	var altars := {}
+	var out := {"altars": altars}
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4100 + i * 77
 	var centre: Vector2 = SPOTS[i].at
 	var r: float = SPOTS[i].r
 	# The window faces the camera's resting side and leaves room behind it for a secret.
-	var side := -1.0 if i % 2 == 0 else 1.0
-	if i < SPOTS.size() - 1 and signf(SPOTS[i + 1].at.x - centre.x) == side:
-		side = -side
-	var window := centre + (Vector2(0, -r * 0.55) if i == SPOTS.size() - 1 else Vector2(side * r * 0.42, -r * 0.46))
-	windows.append(window)
+	var side := _side(i)
+	var window := windows[i]
+	var blocks: Array[Vector3] = []
 	for k in range(-2, 3):
-		_blocks.append(Vector3(window.x + k * 0.8, window.y, 0.7))
+		blocks.append(Vector3(window.x + k * 0.8, window.y, 0.7))
 
 	var hidden := Levels.hidden_ids(i)
 	var taken: Array[Vector2] = []
 	if i == 0:
 		taken.append(centre + HUT)
-		_blocks.append(Vector3(centre.x + HUT.x, centre.y + HUT.y, 1.35))
+		blocks.append(Vector3(centre.x + HUT.x, centre.y + HUT.y, 1.35))
 	var nooks: Array[Vector2] = [window + Vector2(0.4, -2.3)]
 	var back := centre + Vector2(-side * r * 0.72, r * 0.2)
 	nooks.append(back)
 	for k in hidden.size():
 		altars[hidden[k]] = nooks[k]
 		taken.append(nooks[k])
+
+	var landmark: String = Isles.LIST[i].mark
+	if MARKS.has(landmark):
+		# Behind the middle, on the side away from the window.
+		var spot := centre + Vector2(-side * r * 0.5, -r * 0.5)
+		out.mark = spot
+		taken.append(spot)
+		blocks.append(Vector3(spot.x, spot.y, MARKS[landmark]))
+
+	var props: Array = []
+	if "house" in Isles.LIST[i].sights:
+		# Houses need more room than the altars would leave them.
+		for t: float in [PI + 0.35, -0.35, -PI / 2 + side * 0.25, PI + 0.95]:
+			var p := centre + Vector2.from_angle(t) * (rim(i, t) - 2.5)
+			if _clear_of_bridges(i, p, 4.2) and _clear_of(taken, p, 3.6) and p.distance_to(window) > 4.4:
+				props.append({"kind": "house", "at": p, "size": 1.0, "turn": 0.0})
+				taken.append(p)
 
 	var ids := Levels.visible_ids(i)
 	var spots: Array[Vector2] = []
@@ -128,7 +229,7 @@ func _lay_out(i: int) -> void:
 			var a := rng.randf() * TAU
 			var p := centre + Vector2.from_angle(a) * sqrt(rng.randf()) * (rim(i, a) - 1.6)
 			var before_window := absf(p.x - window.x) < 2.6 and p.y > window.y - 3.6 and p.y < window.y + 2.6
-			if before_window or not _clear_of_bridges(p, 2.4) or not _clear_of(spots, p, gap) or not _clear_of(taken, p, 3.0):
+			if before_window or not _clear_of_bridges(i, p, 2.4) or not _clear_of(spots, p, gap) or not _clear_of(taken, p, 3.0):
 				continue
 			spots.append(p)
 			if spots.size() == ids.size():
@@ -141,25 +242,22 @@ func _lay_out(i: int) -> void:
 		taken.append(spots[k])
 	for id: String in Levels.by_island[i]:
 		var p: Vector2 = altars[id]
-		_blocks.append(Vector3(p.x, p.y, 0.55))
+		blocks.append(Vector3(p.x, p.y, 0.55))
 
-	var props: Array = []
 	if hidden.size() > 1:
 		# A stand of trees on the camera side covers the second secret.
 		for o in [Vector2(-1.0, 1.7), Vector2(0.5, 2.0), Vector2(1.7, 1.2)]:
 			props.append({"kind": "tree", "at": back + o, "size": 1.25, "turn": rng.randf() * TAU})
-	var kinds: Array = [["tree", "tree", "bush", "rock"], ["rose", "rose", "bush", "tree", "column"],
-			["pine", "pine", "rock", "crag"], ["pine", "rock", "tree", "spire"],
-			["pine", "bush", "rock", "column"], ["column", "tree", "rose", "rock"]][i]
+	var kinds: Array = Isles.LIST[i].sights.filter(func(k: String) -> bool: return k != "house")
 	var spires := 0
 	for _try in 420:
 		var a := rng.randf() * TAU
 		var p := centre + Vector2.from_angle(a) * sqrt(rng.randf()) * (rim(i, a) - 0.9)
 		var kind: String = kinds[rng.randi() % kinds.size()]
-		var tall := kind in ["tree", "pine", "spire", "crag", "column"]
-		var ok := _clear_of_bridges(p, 2.6) and _clear_of(taken, p, 1.7) and p.distance_to(window) > 2.8 and p.distance_to(from) > 2.2
+		var tall := kind in TALL
+		var ok := _clear_of_bridges(i, p, 2.6) and _clear_of(taken, p, 1.7) and p.distance_to(window) > 2.8 and p.distance_to(from) > 2.2
 		for q: Dictionary in props:
-			ok = ok and p.distance_to(q.at) > (1.9 if tall else 1.2)
+			ok = ok and p.distance_to(q.at) > (2.9 if q.kind == "house" else 1.9 if tall else 1.2)
 		if tall:
 			# Nothing tall may stand between the resting camera and an altar or a window.
 			for q in taken:
@@ -173,47 +271,81 @@ func _lay_out(i: int) -> void:
 		props.append({"kind": kind, "at": p, "size": rng.randf_range(0.8, 1.25), "turn": rng.randf() * TAU})
 		if props.size() > r * 2.6:
 			break
-	scenery.append(props)
-	var girth := {"tree": 0.45, "pine": 0.45, "rock": 0.6, "crag": 0.9, "spire": 1.4, "column": 0.5, "bush": 0.6, "rose": 0.6}
+	out.scenery = props
 	for q: Dictionary in props:
-		_blocks.append(Vector3(q.at.x, q.at.y, girth[q.kind] * q.size))
+		blocks.append(Vector3(q.at.x, q.at.y, GIRTH[q.kind] * q.size))
+	out.floor = _floor(i, blocks)
+	return out
 
 
-func _build_grid() -> void:
-	_grid.region = Rect2i(Vector2i.ZERO, Vector2i(BOUNDS.size / CELL))
-	_grid.cell_size = Vector2(CELL, CELL)
-	_grid.offset = BOUNDS.position + Vector2(CELL, CELL) / 2
-	_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+## Rows of floor cells that belong to an island, up to the middle of its bridges.
+func _rows(i: int) -> Vector2i:
+	var r: float = SPOTS[i].r * 1.2
+	var back: float = _edges[i - 1] if i > 0 else SPOTS[i].at.y + r
+	var ahead: float = _edges[i] if i < _edges.size() else SPOTS[i].at.y - r
+	return Vector2i(floori(ahead / CELL), floori(back / CELL))
+
+
+func _floor(i: int, blocks: Array[Vector3]) -> PackedByteArray:
+	var rows := _rows(i)
+	var out := PackedByteArray()
+	out.resize((rows.y - rows.x) * HALF * 2)
+	var centre: Vector2 = SPOTS[i].at
+	var r: float = SPOTS[i].r
+	var span := ceili(r * 1.16 / CELL)
+	var mid := Vector2i((centre / CELL).floor())
+	for y in range(maxi(rows.x, mid.y - span), mini(rows.y, mid.y + span + 1)):
+		for x in range(maxi(-HALF, mid.x - span), mini(HALF, mid.x + span + 1)):
+			var d := (Vector2(x, y) + Vector2(0.5, 0.5)) * CELL - centre
+			var far := d.length()
+			if far < r * 0.85 - 0.5 or (far < r * 1.15 and far <= rim(i, d.angle()) - 0.5):
+				out[(y - rows.x) * HALF * 2 + x + HALF] = 1
+	for b in blocks:
+		var at := Vector2(b.x, b.y)
+		var lo := Vector2i(((at - Vector2(b.z, b.z)) / CELL).floor())
+		var hi := Vector2i(((at + Vector2(b.z, b.z)) / CELL).floor())
+		for y in range(maxi(rows.x, lo.y), mini(rows.y, hi.y + 1)):
+			for x in range(maxi(-HALF, lo.x), mini(HALF, hi.x + 1)):
+				if ((Vector2(x, y) + Vector2(0.5, 0.5)) * CELL).distance_to(at) < b.z:
+					out[(y - rows.x) * HALF * 2 + x + HALF] = 0
+	return out
+
+
+## Joins the floors of an island and its open neighbours into one map to walk on.
+func stand_on(i: int, open: int) -> void:
+	var first := maxi(0, i - 1)
+	var last := maxi(i, mini(open - 1, i + 1))
+	var rows := Vector2i(_rows(last).x, _rows(first).y)
+	_grid.region = Rect2i(-HALF, rows.x, HALF * 2, rows.y - rows.x)
 	_grid.update()
-	for y in _grid.region.size.y:
-		for x in _grid.region.size.x:
-			var c := Vector2i(x, y)
-			_grid.set_point_solid(c, not _walkable(_grid.get_point_position(c)))
-
-
-func _walkable(p: Vector2) -> bool:
-	if bridge_at(p, BRIDGE_WIDTH - 0.6) >= 0:
-		return true
-	var i := island_at(p)
-	if i < 0:
-		return false
-	var d: Vector2 = p - SPOTS[i].at
-	if d.length() > rim(i, d.angle()) - 0.5:
-		return false
-	for b in _blocks:
-		if p.distance_to(Vector2(b.x, b.y)) < b.z:
-			return false
-	return true
+	_grid.fill_solid_region(_grid.region)
+	for k in range(first, last + 1):
+		lay(k)
+		var floor_: PackedByteArray = _floors[k]
+		var top := _rows(k).x
+		var at := floor_.find(1)
+		while at >= 0:
+			_grid.set_point_solid(Vector2i(at % (HALF * 2) - HALF, top + at / (HALF * 2)), false)
+			at = floor_.find(1, at + 1)
+	for b in range(first, last):
+		var box := Rect2(bridges[b][0], Vector2.ZERO).expand(bridges[b][1]).grow(1.5)
+		var lo := Vector2i((box.position / CELL).floor())
+		var hi := Vector2i((box.end / CELL).floor())
+		for y in range(lo.y, hi.y + 1):
+			for x in range(lo.x, hi.x + 1):
+				var p := (Vector2(x, y) + Vector2(0.5, 0.5)) * CELL
+				if p.distance_to(Geometry2D.get_closest_point_to_segment(p, bridges[b][0], bridges[b][1])) < BRIDGE_WIDTH / 2 - 0.3:
+					_grid.set_point_solid(Vector2i(x, y), false)
 
 
 func _to_cell(p: Vector2) -> Vector2i:
-	return Vector2i(((p - BOUNDS.position) / CELL).floor()).clamp(Vector2i.ZERO, _grid.region.size - Vector2i.ONE)
+	return Vector2i((p / CELL).floor()).clamp(_grid.region.position, _grid.region.end - Vector2i.ONE)
 
 
 func _nearest_free(p: Vector2) -> Vector2i:
 	var c := _to_cell(p)
 	for ring in 9:
-		var best := Vector2i(-1, -1)
+		var best := NOWHERE
 		var near := INF
 		for y in range(-ring, ring + 1):
 			for x in range(-ring, ring + 1):
@@ -224,29 +356,15 @@ func _nearest_free(p: Vector2) -> Vector2i:
 				if d < near:
 					near = d
 					best = q
-		if best.x >= 0:
+		if best != NOWHERE:
 			return best
-	return Vector2i(-1, -1)
-
-
-## Marks the bridges beyond the last open island as impassable.
-func set_open(islands: int) -> void:
-	for i in bridges.size():
-		var span := Rect2(bridges[i][0], Vector2.ZERO).expand(bridges[i][1]).grow(2)
-		var lo := _to_cell(span.position)
-		var hi := _to_cell(span.end)
-		for y in range(lo.y, hi.y + 1):
-			for x in range(lo.x, hi.x + 1):
-				var c := Vector2i(x, y)
-				var p := _grid.get_point_position(c)
-				if island_at(p) < 0 and bridge_at(p) == i:
-					_grid.set_point_solid(c, i + 1 >= islands or not _walkable(p))
+	return NOWHERE
 
 
 func route(from: Vector2, to: Vector2) -> PackedVector2Array:
 	var a := _nearest_free(from)
 	var b := _nearest_free(to)
-	if a.x < 0 or b.x < 0:
+	if a == NOWHERE or b == NOWHERE:
 		return PackedVector2Array()
 	return _straighten(_grid.get_point_path(a, b, true))
 
@@ -274,4 +392,5 @@ func _clear_line(a: Vector2, b: Vector2) -> bool:
 
 
 func can_stand(p: Vector2) -> bool:
-	return BOUNDS.has_point(p) and not _grid.is_point_solid(_to_cell(p))
+	var c := Vector2i((p / CELL).floor())
+	return _grid.region.has_point(c) and not _grid.is_point_solid(c)

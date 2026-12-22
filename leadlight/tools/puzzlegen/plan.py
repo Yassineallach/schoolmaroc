@@ -231,7 +231,15 @@ def main():
     used, sets, made = {}, {}, []
     spec = os.path.join(folder, "%d.spec" % island)
     done = os.path.join(folder, "%d.json" % island)
+    # What an earlier run made is kept, and only the missing slots are filled.
+    if os.path.exists(done):
+        for line in open(done):
+            pane = json.loads(line)
+            made.append(pane)
+            used[pane.get("name", "")] = used.get(pane.get("name", ""), 0) + 1
+    have = {int(p["id"].split("-")[1]) for p in made}
     for slot, (score, hidden) in enumerate(slots):
+        if slot in have: continue
         best, start = None, time.time()
         for tries in range(60):
             rules = pick_rules(rng, main_rule, mates, score, slot)
@@ -265,8 +273,8 @@ def main():
         made.append(pane)
         print("%d-%d %s score %.1f of %.1f, rank %.2f, %d cells" % (island, slot, key, pane["score"], score, best[0], sum(r.count(".") for r in pane["rows"])), flush=True)
         with open(done + ".new", "w") as f:
-            f.write("\n".join(json.dumps(p, separators=(",", ":")) for p in made))
-    os.replace(done + ".new", done)
+            f.write("\n".join(json.dumps(p, separators=(",", ":")) for p in made) + "\n")
+    if os.path.exists(done + ".new"): os.replace(done + ".new", done)
 
 
 if __name__ == "__main__":

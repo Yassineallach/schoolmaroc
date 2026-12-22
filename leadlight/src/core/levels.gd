@@ -1,36 +1,51 @@
 extends Node
 ## Loads the shipped panes and answers questions about progress.
 
-const ISLANDS := [
-	{"name": "The Landing", "intro": "Size and rectangles"},
-	{"name": "Rose Garden", "intro": "Symbols"},
-	{"name": "Palisade Cliffs", "intro": "Outlines and shapes"},
-	{"name": "Twin Spires", "intro": "Same and different"},
-	{"name": "The Observatory", "intro": "Comparing pieces"},
-	{"name": "Crown Cathedral", "intro": "Everything together"},
-]
+const ISLANDS := Isles.LIST
 ## Share of an island's visible panes that opens the next bridge.
 const GATE := 0.7
+const GATE_MOST := 12  # and never more than this many
 ## The solver's score below which a pane is rated 1, 2, 3 and so on. The rest are 7.
 const STEPS: Array[float] = [6.0, 9.0, 12.0, 15.5, 18.5, 21.5]
 const TIERS: Array[String] = ["Clear", "Amber", "Ruby"]
 
-var panes := {}  # id -> Pane
+var panes := {}  # id -> Pane, not ready to play until asked for with pane()
 var by_island: Array = []  # per island: ids, hidden ones last
+var _seen: Array = []  # per island: the ids in plain sight
+var _secret: Array = []
 
 
 func _ready() -> void:
 	for i in ISLANDS.size():
 		by_island.append([] as Array[String])
-	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/levels.json"))
-	for d: Dictionary in data:
-		var pane := Pane.from_dict(d)
-		pane.island = int(d.island) - 1
-		pane.difficulty = rate(float(d.score))
-		var place := by_island[pane.island] as Array[String]
-		pane.title = "Hidden pane" if pane.hidden else "Pane %d" % (place.size() + 1)
-		panes[pane.id] = pane
-		place.append(pane.id)
+		_seen.append([] as Array[String])
+		_secret.append([] as Array[String])
+	for d: Dictionary in all_data():
+		var p := Pane.from_dict(d, false)
+		p.island = int(d.island) - 1
+		p.difficulty = rate(float(d.score))
+		var group := (_secret if p.hidden else _seen)[p.island] as Array[String]
+		p.title = "Hidden pane" if p.hidden else "Pane %d" % (group.size() + 1)
+		panes[p.id] = p
+		group.append(p.id)
+	for i in ISLANDS.size():
+		by_island[i].append_array(_seen[i])
+		by_island[i].append_array(_secret[i])
+
+
+## The first six islands share a file, every later one has its own.
+static func all_data() -> Array:
+	var out: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/levels.json"))
+	for i in range(7, ISLANDS.size() + 1):
+		var path := "res://data/isles/%d.json" % i
+		if FileAccess.file_exists(path):
+			out.append_array(JSON.parse_string(FileAccess.get_file_as_string(path)))
+	return out
+
+
+## A pane with its cells and lines worked out.
+func pane(id: String) -> Pane:
+	return (panes[id] as Pane).ready()
 
 
 static func rate(score: float) -> int:
@@ -51,21 +66,21 @@ func pane_state(id: String) -> String:
 	if Save.is_solved(id):
 		return "restored"
 	var b: Dictionary = Save.boards.get(id, {})
-	var laid: bool = str(b.get("cuts", "")).count("1") > panes[id].locked.size()
+	var laid: bool = str(b.get("cuts", "")).count("1") > pane(id).locked.size()
 	return "started" if laid or not b.get("brushed", []).is_empty() else "open"
 
 
 func pane_text(id: String) -> String:
-	return "%s, %s, number %s, %s" % [panes[id].title, rating_text(panes[id].difficulty), panes[id].number(),
+	return "%s, %s, number %s, %s" % [", ".join([panes[id].title, panes[id].nick].filter(func(t: String) -> bool: return t != "")), rating_text(panes[id].difficulty), panes[id].number(),
 			{"restored": "restored", "started": "started", "open": "not started"}[pane_state(id)]]
 
 
 func visible_ids(island: int) -> Array[String]:
-	return by_island[island].filter(func(id: String) -> bool: return not panes[id].hidden)
+	return _seen[island]
 
 
 func hidden_ids(island: int) -> Array[String]:
-	return by_island[island].filter(func(id: String) -> bool: return panes[id].hidden)
+	return _secret[island]
 
 
 ## "without" leaves out panes, to tell how things stood before them.
@@ -74,7 +89,7 @@ func solved_count(ids: Array[String], without: Array = []) -> int:
 
 
 func gate_need(island: int) -> int:
-	return ceili(visible_ids(island).size() * GATE)
+	return mini(GATE_MOST, ceili(visible_ids(island).size() * GATE))
 
 
 func is_open(island: int) -> bool:
@@ -86,6 +101,14 @@ func open_count() -> int:
 	while n < ISLANDS.size() and is_open(n):
 		n += 1
 	return n
+
+
+## Restored panes and all panes on a run of islands, hidden ones included.
+func tally(first := 0, last := -1) -> Vector2i:
+	var out := Vector2i.ZERO
+	for i in range(first, ISLANDS.size() if last < 0 else last):
+		out += Vector2i(solved_count(by_island[i]), by_island[i].size())
+	return out
 
 
 ## State of an island's great window.

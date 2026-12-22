@@ -13,6 +13,7 @@ sound, wording and the art of the bench are original. The island models are CC0 
 | Cel-shaded everywhere: flat steps of light, a few tones per picture, ink lines, hard shadows | It is drawn like the lead and flat glass of a window, and stays clear on a small screen. Bench and islands are one world. |
 | Slanted glints on all glass, facets only on finished panes | Glints say glass at any size. They lean the other way from the hatching of a mistake. |
 | Each island keeps its own season of ground, leaves and blossom | You can tell where you are before reading the name. |
+| Every island from the seventh on has one landmark, and every chapter a sky | With forty islands, a tower or a windmill is remembered better than a name. |
 | Light from the upper left, everywhere | Lead, solder, studs, paper and props share one light, so they lie on one bench. |
 | Lead turns to brass when a pane is solved, and a whole window to silver, then gold | The reward is a change of material, seen at once and without words. |
 | Paper, wax and slate for every panel and button | Paper holds words, wax is the main action or the active tool, slate holds tools. Edges wander by a unit or two, as if cut by hand. |
@@ -92,7 +93,7 @@ room. A square pane on a 16:9 screen can leave the bench empty.
 
 - The tools, pane and rules sit where the document puts them. Undo and Redo moved to the
   right, so each thumb has its own set.
-- Boards hold at most 10 x 10 cells, and the island panes at most 64. The document suggests
+- Boards hold at most 10 x 10 cells, and the island panes at most 90. The document suggests
   going beyond, but also notes that late panes have around 60 cells.
 - Rules the document marks as unclear were given one exact meaning, listed in `README.md`.
 - Solitude and Mingle follow the rule cards of the game the document describes, not the document,

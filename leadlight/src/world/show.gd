@@ -7,7 +7,7 @@ extends Node3D
 signal landed(id: String)
 signal told(text: String)
 
-const STAGES: Array[String] = ["", "The great window of %s is restored.", "Every pane in sight is set. The window of %s turns silver.",
+const STAGES: Array[String] = ["", "The great window of %s shines again.", "Every pane in sight is set. The window of %s turns silver.",
 	"The hidden panes are in. The window of %s turns gold."]
 
 var world: World
@@ -154,7 +154,8 @@ func _glow_halo(v: float) -> void:
 
 func _uncover(island: int) -> void:
 	_run.tween_callback(func() -> void:
-		_tell("The bridge to %s is open." % Levels.ISLANDS[island].name)
+		var chapter := Isles.chapter(island)
+		_tell(("The bridge to %s is open." if Isles.CHAPTERS[chapter].from != island else "The bridge to %s is open. A new chapter begins: " + Isles.CHAPTERS[chapter].name + ".") % Levels.ISLANDS[island].name)
 		if _hurried:
 			return
 		Sound.play("mist")
@@ -164,16 +165,17 @@ func _uncover(island: int) -> void:
 
 
 func _finale() -> void:
-	for i in Levels.ISLANDS.size():
+	# The last few windows shine in turn. The rest lie beyond the haze.
+	for i in range(maxi(0, world.island - 1), mini(Levels.ISLANDS.size(), world.island + 2)):
+		if not world.near(i):
+			continue
 		_run.tween_callback(func() -> void:
 			if _hurried:
 				return
 			world.watch(world.window_middle(i), 2.0)
 			_shine_at(i)
 			_sparkle(world.window_middle(i), 40, 2.0)
-			Sound.ring([0, 4, 7, 9, 12, 16][i]))
-		if i == 0:
-			_run.tween_interval(Motion.secs("watch"))  # a long way back to the first island
+			Sound.ring([0, 4, 7, 9, 12, 16][i % 6]))
 		Motion.add(_run, "visit", func(k: float) -> void: _glow_halo(sin(PI * k)))
 	_run.tween_callback(func() -> void:
 		_tell("Every great window is lit. Thank you for your work, glazier.")

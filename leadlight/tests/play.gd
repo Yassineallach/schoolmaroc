@@ -44,6 +44,7 @@ func _run() -> void:
 	for t in RuleBook.ORDER:
 		Save.rules_seen[t] = true
 	Reader.spoke.connect(func(text: String) -> void: heard.append(text))
+	full()
 	ratings()
 	await reading()
 	await looks()
@@ -109,6 +110,32 @@ func _button(text: String) -> Control:
 func _spot(x: float, y: float) -> Vector2:
 	var b := _puzzle().board
 	return b.global_position + b.board_rect().position + Vector2(x, y) * b.cell_size()
+
+
+## A thousand restored panes must not make saving slow, and a kept pane must come back whole.
+func full() -> void:
+	Save.boards = {}
+	Save.solved = {}
+	for id: String in Levels.panes:
+		var p := Levels.pane(id)
+		var s := BoardState.new(p)
+		s.cuts = p.solution_cuts()
+		s.fill_blanks()
+		Save.solved[id] = true
+		Save.boards[id] = s.to_glass()
+		var again := BoardState.new(p)
+		again.load_dict(JSON.parse_string(JSON.stringify(Save.boards[id])))
+		check(again.cuts == s.cuts and again.colours == s.colours, id + " comes back as it was left")
+	var t := Time.get_ticks_usec()
+	Save.write()
+	var spent := (Time.get_ticks_usec() - t) / 1000.0
+	var size := FileAccess.get_file_as_bytes(Save.path).size()
+	check(size < 160_000 and spent < 60, "a full save stays small: %d bytes, %.1f ms" % [size, spent])
+	print("play: a full save takes %d kB and %.1f ms" % [size / 1024, spent])
+	check(Save.read_backup(Save.backup()).boards.size() == Levels.panes.size(), "a full backup reads back")
+	var seen := Save.rules_seen
+	Save.clear_progress()
+	Save.rules_seen = seen
 
 
 func ratings() -> void:
@@ -282,7 +309,7 @@ func benches() -> void:
 		_main().open_pane(id)
 		await _frames(6)
 		var page := _puzzle()
-		check(page._bench.scene == Levels.panes[id].island + 1, id + " has the bench of its island")
+		check(page._bench.scene == BenchTop.SCENE_OF[Levels.panes[id].island], id + " has the bench of its island")
 		var taken: Array[Rect2] = []
 		page._gather(page.tools, taken, [] as Array[Rect2])
 		page._gather(page.words, taken, [] as Array[Rect2])
@@ -436,7 +463,7 @@ func islands() -> void:
 	check(not world._mist[1].visible and world._bridges[0].visible and world._bridges[0].scale.y == 1.0, "the bridge stands")
 	check(world._held.is_empty() and world._daylight[0] == 1.0, "the window is lit and daylight is back")
 	check(world._builder.mats[0].ground.next_pass == null and not world.show_._halo.visible, "no light is left behind")
-	check("restored" in hud._toast_text.text and "Rose Garden" in hud._toast_text.text, "all the news is told")
+	check("shines again" in hud._toast_text.text and "Rose Garden" in hud._toast_text.text, "all the news is told")
 	check(world.steady, "the picture holds still under the finger")
 	_press(Vector2(640, 60), false)
 	await _frames(2)
@@ -475,10 +502,10 @@ func still() -> void:
 	Save.solved = {}
 	for id: String in Levels.panes:
 		Save.solved[id] = true
-	Save.solved.erase("6-3")
+	Save.solved.erase("40-3")
 	Save.boards = {}
-	Save.opened = 6
-	_main().open_pane("6-3")
+	Save.opened = Isles.LIST.size()
+	_main().open_pane("40-3")
 	await _frames(3)
 	_lay_all_leads()
 	var b := _puzzle().board
@@ -489,7 +516,7 @@ func still() -> void:
 	var world: World = _main().world
 	check(not world.show_.busy() and world._held.is_empty() and world._dive == 0.0, "nothing flies and the window is lit")
 	check("gold" in _main().hud._toast_text.text and "Every great window" in _main().hud._toast_text.text, "the news comes in words")
-	check(Levels.window_state(5) == "gold", "the last window is gold")
+	check(Levels.window_state(39) == "gold", "the last window is gold")
 
 
 func data() -> void:

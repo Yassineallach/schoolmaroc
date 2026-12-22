@@ -445,8 +445,25 @@ func to_dict() -> Dictionary:
 			"brushed": brushed.keys(), "auto": auto.keys()}
 
 
+## A restored pane needs only its colours, a letter for each cell. The leads are the answer.
+func to_glass() -> Dictionary:
+	return {"glass": "".join(Array(colours).map(func(c: int) -> String: return char(97 + c)))}
+
+
+func _load_glass(text: String) -> void:
+	if text.length() != colours.size() or pane.solution.size() != pane.height:
+		return
+	cuts = pane.solution_cuts()
+	for i in colours.size():
+		colours[i] = clampi(text.unicode_at(i) - 97, 0, COLOURS - 1)
+		brushed[i] = true
+
+
 ## Ignores a saved board that does not fit the pane, for example after a level changed.
 func load_dict(d: Dictionary) -> void:
+	if d.get("glass") is String:
+		_load_glass(d.glass)
+		return
 	var text := str(d.get("cuts", ""))
 	var saved: Array = d.get("colours", [])
 	if text.length() != cuts.size() or saved.size() != colours.size():

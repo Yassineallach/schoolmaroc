@@ -202,8 +202,13 @@ func _show_world() -> void:
 		stage = 0
 	var open := Levels.open_count()
 	var opening := open - 1 if open > Save.opened else -1
+	world.need(here)
+	if opening >= 0:
+		Save.opened = open
+		if opening == here + 1:
+			world.need(opening)
 	var finale := Levels.next_id() == "" and won.any(func(id: String) -> bool: return not Levels.panes[id].hidden)
-	world.refresh(won, here if stage == 1 else -1, opening)
+	world.refresh(won, here if stage == 1 else -1, opening if opening == here + 1 else -1)
 	world.visible = true
 	world.active = true
 	hud.in_flight = won.duplicate()
@@ -213,13 +218,14 @@ func _show_world() -> void:
 	Reader.enter(hud, "%s. %s" % [hud._place.text, hud._count.text])
 	_remember_place()
 	if opening >= 0:
-		Save.opened = open
 		Save.write()
-	world.show_.play(here, won, stage, opening, finale)
+	world.show_.play(here, won, stage, opening if opening == here + 1 else -1, finale)
+	if opening >= 0 and opening != here + 1:
+		hud.say("The bridge to %s is open." % Levels.ISLANDS[opening].name, 5.0)
 
 
 func open_pane(id: String, over := false) -> void:
-	var p: Pane = Levels.panes[id]
+	var p := Levels.pane(id)
 	_last_pane = id
 	if p.hidden:
 		Save.found[id] = true
@@ -241,8 +247,11 @@ func _open_puzzle(p: Pane, title: String, place: String, custom: bool, kept: Boa
 
 
 func _open_journal() -> void:
-	var j := Journal.new()
+	var j := Journal.new(world.island)
 	_cover(j)
+	j.visit_wanted.connect(func(i: int) -> void:
+		world.visit(i)
+		_show_world())
 	j.left.connect(_leave_page)
 	j.pane_wanted.connect(open_pane)
 	j.window_wanted.connect(func(i: int) -> void: _open_window(i, _open_journal))

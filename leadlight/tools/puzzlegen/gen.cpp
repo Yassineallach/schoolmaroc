@@ -772,6 +772,9 @@ int main(int argc, char **argv) {
                 if (g > s.tier) { why[3]++; return false; }
                 sc = z; tr = g; return true;
             };
+            // Symbols move, so a mark for a cell can only be laid while no symbol is there, and the other way round.
+            auto onCell = [](const Clue &k) { return k.type <= PALI || k.type == COMPASS; };
+            auto room = [&](const Clue &k) { return !onCell(k) || none_of(fixed.begin(), fixed.end(), [&](const Clue &f) { return f.a == k.a; }); };
             // Each second answer is ruled out by a clue it breaks, or by moving a symbol inside its piece.
             for (int k = 0; k < 90 && now() - t0 < limit; k++) {
                 vector<Clue> all = fixed; all.insert(all.end(), opt.begin(), opt.end());
@@ -783,18 +786,18 @@ int main(int argc, char **argv) {
                 if (c == 1) {
                     double z = 0;
                     if (s.tier >= 3 || p.grade(2, z) <= s.tier) break;
-                    for (size_t i = 0; i < pool.size(); i++) if (held[pool[i].type] < s.clue[TN[pool[i].type]].second + 2) fit.push_back(i);
+                    for (size_t i = 0; i < pool.size(); i++) if (held[pool[i].type] < s.clue[TN[pool[i].type]].second + 2 && room(pool[i])) fit.push_back(i);
                 } else if (c != 2 && p.found < 1) {
-                    for (size_t i = 0; i < pool.size(); i++) if (held[pool[i].type] < s.clue[TN[pool[i].type]].second + 2) fit.push_back(i);
+                    for (size_t i = 0; i < pool.size(); i++) if (held[pool[i].type] < s.clue[TN[pool[i].type]].second + 2 && room(pool[i])) fit.push_back(i);
                 } else {
                     auto same = [&](const vector<Cand> &v) { for (auto &c : v) { bool in = false; for (auto &d : sol) in |= d.m == c.m; if (!in) return false; } return true; };
                     const vector<Cand> &wrong = !same(p.solution) ? p.solution : p.second;
                     if (wrong.empty()) break;
                     vector<pair<int, int>> moves;
-                    for (size_t f = 0; f < fixed.size(); f++) if (fixed[f].type == ROSE) for (int i = 0; i < b.n; i++) if (own[i] == own[fixed[f].a] && !(used >> i & 1)) {
+                    for (size_t f = 0; f < fixed.size(); f++) if (fixed[f].type == ROSE) for (int i = 0; i < b.n; i++) if (own[i] == own[fixed[f].a] && !(used >> i & 1) && none_of(opt.begin(), opt.end(), [&](const Clue &k) { return onCell(k) && k.a == i; })) {
                         for (auto &c : wrong) if ((c.m >> i & 1) != (c.m >> fixed[f].a & 1)) { moves.push_back({(int)f, i}); break; }
                     }
-                    for (size_t i = 0; i < pool.size(); i++) if (held[pool[i].type] < s.clue[TN[pool[i].type]].second + 2 && !holds(b, wrong, pool[i])) fit.push_back(i);
+                    for (size_t i = 0; i < pool.size(); i++) if (held[pool[i].type] < s.clue[TN[pool[i].type]].second + 2 && room(pool[i]) && !holds(b, wrong, pool[i])) fit.push_back(i);
                     if (!moves.empty() && (fit.empty() || rnd(3))) {
                         auto mv = moves[rnd(moves.size())];
                         used &= ~(Mask(1) << fixed[mv.first].a); used |= Mask(1) << mv.second;

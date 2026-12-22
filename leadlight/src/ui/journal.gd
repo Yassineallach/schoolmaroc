@@ -1,37 +1,124 @@
 class_name Journal
 extends Screen
-## Every window and pane found so far, so nothing has to be searched for twice.
+## Every window and pane found so far, so nothing has to be searched for twice. One chapter
+## is shown at a time, and one island in it with all its panes.
 
 signal pane_wanted(id: String)
 signal window_wanted(island: int)
+signal visit_wanted(island: int)
 
-const STATE_TEXT := {"unvisited": "Not started", "in progress": "In progress", "restored": "Restored",
+const STATE_TEXT := {"unvisited": "Not started", "in progress": "In progress", "restored": "Shining again",
 	"silver": "Silver: every pane in sight", "gold": "Gold: hidden panes included"}
 
+static var _at := -1  # the island that was unfolded last
 
-func _init() -> void:
+var _open := Levels.open_count()
+var _next := Levels.next_id()
+var _here := 0
+
+
+func _init(here := 0) -> void:
+	_here = mini(here, _open - 1)
+	if _at < 0 or _at >= _open or Isles.chapter(_at) != Isles.chapter(_here):
+		_at = _here
 	build("Journal", "Back to the island")
-	var next := Levels.next_id()
-	if next:
+	if _next:
 		var b := Kit.button("Next unsolved", "main")
-		b.pressed.connect(func() -> void: pane_wanted.emit(next))
+		b.pressed.connect(func() -> void: pane_wanted.emit(_next))
 		top.add_child(b)
+	_fill()
+
+
+func _ready() -> void:
+	super()
+	if _at > Isles.span(Isles.chapter(_at)).x:
+		_unfold(_at)
+
+
+func _fill() -> void:
+	Kit.clear(body)
+	var c := Isles.chapter(_at)
+	if _open > Isles.span(0).y:
+		body.add_child(_chapters(c))
+	var span := Isles.span(c)
+	var have := Levels.tally(span.x, span.y)
+	var all := Levels.tally()
+	var sums := "%s: %d of %d panes restored" % [Isles.CHAPTERS[c].name, have.x, have.y]
+	body.add_child(Kit.paragraph("%s. %d of %d in all." % [sums, all.x, all.y] if _open > span.y or c > 0 else sums + ".", 28, Kit.PALE))
 	body.add_child(_key())
-	var open := Levels.open_count()
-	for i in open:
-		body.add_child(_island(i))
-	if open < Levels.ISLANDS.size():
-		var need := Levels.gate_need(open - 1) - Levels.solved_count(Levels.visible_ids(open - 1))
-		var shut := PanelContainer.new()
-		shut.add_theme_stylebox_override("panel", Kit.box(Kit.STONE_UP, Vector2(28, 22)))
-		var col := VBoxContainer.new()
-		shut.add_child(col)
-		col.add_child(Kit.label(Levels.ISLANDS[open].name, 42, Kit.IVORY, Kit.display()))
-		col.add_child(Kit.paragraph("Restore %d more %s in %s to open its bridge." % [need, "pane" if need == 1 else "panes", Levels.ISLANDS[open - 1].name], 28, Kit.PALE))
-		body.add_child(shut)
-		var beyond := Levels.ISLANDS.size() - open - 1
+	for i in range(span.x, mini(span.y, _open)):
+		body.add_child(_island(i) if i == _at else _folded(i))
+	if _open < span.y:
+		body.add_child(_shut())
+		var beyond := span.y - _open - 1
 		if beyond > 0:
-			body.add_child(Kit.paragraph("%d more %s beyond it." % [beyond, "island lies" if beyond == 1 else "islands lie"], 28, Kit.PALE))
+			body.add_child(Kit.paragraph("%d more %s beyond it in this chapter." % [beyond, "island lies" if beyond == 1 else "islands lie"], 28, Kit.PALE))
+
+
+func _unfold(i: int) -> void:
+	_at = i
+	_fill()
+	for _wait in 2:
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+	for n in body.get_children():
+		if n.has_meta("unfolded"):
+			scroll.scroll_vertical = int(n.position.y) - 12
+
+
+## One button for each chapter that has been reached.
+func _chapters(now: int) -> Control:
+	var flow := Kit.flow(8)
+	var group := ButtonGroup.new()
+	for c in Isles.chapter(_open - 1) + 1:
+		var b := Kit.button(Isles.CHAPTERS[c].name)
+		b.toggle_mode = true
+		b.button_group = group
+		b.button_pressed = c == now
+		for state in ["pressed", "hover_pressed"]:
+			b.add_theme_stylebox_override(state, Kit.box(Kit.AMBER, Vector2(20, 16), Kit.INK, 5))
+		b.pressed.connect(func() -> void:
+			var span := Isles.span(c)
+			_unfold(_here if Isles.chapter(_here) == c else mini(span.y, _open) - 1))
+		flow.add_child(b)
+	return flow
+
+
+## The island whose bridge is not open yet, and what it takes.
+func _shut() -> Control:
+	var need := Levels.gate_need(_open - 1) - Levels.solved_count(Levels.visible_ids(_open - 1))
+	var shut := PanelContainer.new()
+	shut.add_theme_stylebox_override("panel", Kit.box(Kit.STONE_UP, Vector2(28, 22)))
+	var col := VBoxContainer.new()
+	shut.add_child(col)
+	col.add_child(Kit.label(Levels.ISLANDS[_open].name, 42, Kit.IVORY, Kit.display()))
+	col.add_child(Kit.paragraph("Restore %d more %s in %s to open its bridge." % [need, "pane" if need == 1 else "panes", Levels.ISLANDS[_open - 1].name], 28, Kit.PALE))
+	return shut
+
+
+## An island in short. A tap unfolds it.
+func _folded(i: int) -> Control:
+	var panel := PanelContainer.new()
+	panel.mouse_filter = Control.MOUSE_FILTER_PASS
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 24)
+	panel.add_child(row)
+	row.add_child(_window(i, 96))
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(col)
+	col.add_child(Kit.wrapped_label(Levels.ISLANDS[i].name, 40, Kit.INK, Kit.display()))
+	var ids := Levels.visible_ids(i)
+	col.add_child(Kit.paragraph("%s. %d of %d panes." % [STATE_TEXT[Levels.window_state(i)].get_slice(":", 0), Levels.solved_count(ids), ids.size()], 27, Kit.INK_SOFT))
+	var b := Kit.wrapped(Kit.button("Show panes"))
+	b.custom_minimum_size.x = 220
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.accessibility_name = "Show the panes of " + Levels.ISLANDS[i].name
+	b.pressed.connect(_unfold.bind(i))
+	row.add_child(b)
+	return panel
 
 
 ## What the shapes mean: one badge per tier.
@@ -51,31 +138,8 @@ func _island(i: int) -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 24)
 	panel.add_child(row)
-	var see := Button.new()
-	see.flat = true
-	see.mouse_filter = Control.MOUSE_FILTER_PASS
-	see.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	see.accessibility_name = "See the window of " + Levels.ISLANDS[i].name
-	see.tooltip_text = "See the window"
-	see.custom_minimum_size = Vector2(150, 150 * WindowArt.shape(i))
-	see.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	see.pressed.connect(func() -> void:
-		Sound.play("tap")
-		window_wanted.emit(i))
-	var art := WindowArt.new()
-	art.island = i
-	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	art.set_anchors_preset(Control.PRESET_FULL_RECT)
-	see.add_child(art)
-	var lens := Control.new()
-	lens.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	lens.set_anchors_preset(Control.PRESET_FULL_RECT)
-	lens.draw.connect(func() -> void:
-		var at := lens.size - Vector2(24, 24)
-		lens.draw_circle(at, 26, Kit.INK, true, -1, true)
-		Icons.draw(lens, "whole", at, 28, Kit.IVORY))
-	see.add_child(lens)
-	row.add_child(see)
+	panel.set_meta("unfolded", true)
+	row.add_child(_window(i, 150))
 	var col := VBoxContainer.new()
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.add_theme_constant_override("separation", 8)
@@ -95,14 +159,51 @@ func _island(i: int) -> Control:
 			missing += 1
 	if missing:
 		col.add_child(Kit.paragraph("%d hidden %s not found yet." % [missing, "pane" if missing == 1 else "panes"], 27, Kit.INK_SOFT))
+	if i != _here:
+		var go := Kit.wrapped(Kit.button("Go here"))
+		go.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		go.custom_minimum_size.x = 240
+		go.accessibility_name = "Go to " + Levels.ISLANDS[i].name
+		go.pressed.connect(func() -> void: visit_wanted.emit(i))
+		col.add_child(go)
 	return panel
+
+
+## A small picture of the great window that opens the large one.
+func _window(i: int, wide: float) -> Button:
+	var see := Button.new()
+	see.flat = true
+	see.mouse_filter = Control.MOUSE_FILTER_PASS
+	see.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	see.accessibility_name = "See the window of " + Levels.ISLANDS[i].name
+	see.tooltip_text = "See the window"
+	see.custom_minimum_size = Vector2(wide, maxf(96, wide * WindowArt.shape(i)))
+	see.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	see.pressed.connect(func() -> void:
+		Sound.play("tap")
+		window_wanted.emit(i))
+	var art := WindowArt.new()
+	art.island = i
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art.set_anchors_preset(Control.PRESET_FULL_RECT)
+	see.add_child(art)
+	var lens := Control.new()
+	lens.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lens.set_anchors_preset(Control.PRESET_FULL_RECT)
+	lens.draw.connect(func() -> void:
+		var r := 26.0 if wide > 100 else 17.0
+		var at := lens.size - Vector2(r, r) + Vector2(2, 2)
+		lens.draw_circle(at, r, Kit.INK, true, -1, true)
+		Icons.draw(lens, "whole", at, r * 1.08, Kit.IVORY))
+	see.add_child(lens)
+	return see
 
 
 func _tile(id: String, text: String, k: int) -> Button:
 	var t := PaneTile.new()
 	t.text_mark = text
 	t.state = Levels.pane_state(id)
-	t.is_next = id == Levels.next_id()
+	t.is_next = id == _next
 	t.glass = k % Kit.GLASSES
 	t.pane = Levels.panes[id]
 	t.accessibility_name = Levels.pane_text(id)

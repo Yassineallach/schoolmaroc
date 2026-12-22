@@ -31,9 +31,16 @@ var custom: Array = []
 var settings := DEFAULTS.duplicate()
 var player := {}
 var opened := 1  # islands whose bridge has already been shown opening
+var _soon := Timer.new()
 
 
 func _ready() -> void:
+	_soon.one_shot = true
+	_soon.wait_time = 0.6
+	_soon.ignore_time_scale = true
+	_soon.process_mode = Node.PROCESS_MODE_ALWAYS
+	_soon.timeout.connect(write)
+	add_child(_soon)
 	load_file()
 
 
@@ -134,7 +141,14 @@ func clear_progress() -> void:
 	write()
 
 
+## For every stroke on a pane: a nearly finished game takes too long to write each time.
+## Leaving the app writes at once (see main.gd).
+func write_soon() -> void:
+	_soon.start()
+
+
 func write() -> void:
+	_soon.stop()
 	var file := FileAccess.open(path + ".tmp", FileAccess.WRITE)
 	if file == null:
 		push_warning("Could not save progress: %s" % error_string(FileAccess.get_open_error()))

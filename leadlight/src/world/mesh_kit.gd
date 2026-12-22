@@ -5,6 +5,7 @@ var _verts := PackedVector3Array()
 var _normals := PackedVector3Array()
 var _colours := PackedColorArray()
 var _uvs := PackedVector2Array()
+var _folded := PackedVector2Array()
 
 
 func is_empty() -> bool:
@@ -111,15 +112,15 @@ static func ring(sides: int, wobble := 0.0, rng: RandomNumberGenerator = null) -
 
 ## A lumpy ball for bushes and rocks.
 ## Normals that are smooth across hard edges, folded into two numbers. The ink outlines need them.
-func _round_normals() -> PackedVector2Array:
+## Slow for a large mesh, so another thread may do this before "build".
+func fold() -> void:
 	var met := {}
 	for k in _verts.size():
 		var at := _verts[k].snappedf(0.005)
 		met[at] = met.get(at, Vector3.ZERO) + _normals[k]
-	var out := PackedVector2Array()
+	_folded.clear()
 	for v in _verts:
-		out.append((met[v.snappedf(0.005)] as Vector3).normalized().octahedron_encode())
-	return out
+		_folded.append((met[v.snappedf(0.005)] as Vector3).normalized().octahedron_encode())
 
 
 func build() -> ArrayMesh:
@@ -129,7 +130,9 @@ func build() -> ArrayMesh:
 	arrays[Mesh.ARRAY_NORMAL] = _normals
 	arrays[Mesh.ARRAY_COLOR] = _colours
 	arrays[Mesh.ARRAY_TEX_UV] = _uvs
-	arrays[Mesh.ARRAY_TEX_UV2] = _round_normals()
+	if _folded.size() != _verts.size():
+		fold()
+	arrays[Mesh.ARRAY_TEX_UV2] = _folded
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
