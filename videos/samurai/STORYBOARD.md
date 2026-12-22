@@ -427,7 +427,7 @@ re-recorded in full (samurai_edit_2) and gain-matched to the clips they replace 
 | G276 | 219 | Learning to fight | — |
 | G277 | 220 (1st) | A violent past | — |
 | G278 | 220 (2nd, « ou même ») | From sword to prayer | — |
-| G279 | 221 (1st) | The sōhei | *Xe siècle* |
+| G279 | 221 (1st) | The sōhei | *10e siècle* |
 | G280 | 221 (2nd, « Ils se sont ») | Feared | — |
 | G281 | 222 (1st) | Divided | — |
 | G282 | 222 (2nd, « Ils étaient ») | A regional chief | — |
@@ -451,7 +451,7 @@ re-recorded in full (samurai_edit_2) and gain-matched to the clips they replace 
 | G292 | 229 | Rebels | — |
 | G293 | 230 (1st) | Holy men | — |
 | G294 | 230 (2nd, « tandis que ») | Dangerous enemies | — |
-| G295 | 231 (1st) | Temple against temple | *XIIe siècle* |
+| G295 | 231 (1st) | Temple against temple | *12e siècle* |
 | G296 | 231 (2nd, « lorsque ») | A lord comes to ask | — |
 | G297 | 232 (1st) | Gold for the temple | — |
 | G298 | 232 (2nd, « ce qui a conduit ») | Monk against monk | — |
