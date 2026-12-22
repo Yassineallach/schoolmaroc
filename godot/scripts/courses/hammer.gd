@@ -4,12 +4,13 @@ extends Course
 static func piston_ext(t: float, ph: float) -> float:
 	# quick punch out, slow retract
 	var c := fposmod(t * 0.55 + ph, 1.0)
-	if c < 0.12:
-		return c / 0.12
-	if c < 0.35:
+	# never faster than a racer can be thrown, or it would run right over them
+	if c < 0.24:
+		return c / 0.24
+	if c < 0.42:
 		return 1.0
-	if c < 0.75:
-		return 1.0 - (c - 0.35) / 0.4
+	if c < 0.8:
+		return 1.0 - (c - 0.42) / 0.38
 	return 0.0
 
 func _init() -> void:

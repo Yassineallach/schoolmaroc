@@ -111,7 +111,7 @@ func _place(more: float) -> Vector3:
 
 ## How much of the way from the racer to the camera is free, 0 to 1.
 func _seen(head: Vector3, pos: Vector3) -> float:
-	var q := PhysicsRayQueryParameters3D.create(head, pos, Kit.L_WORLD, ignore)
+	var q := PhysicsRayQueryParameters3D.create(head, pos, Kit.L_WORLD | Kit.L_OBST, ignore)
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	return 1.0 if hit.is_empty() else clampf(head.distance_to(hit.position) / head.distance_to(pos) - 0.06, 0.0, 0.99)
 
@@ -162,7 +162,8 @@ func follow(dt: float, target: Vector3, instant := false, moving := false, vel :
 	var up := 0.0
 	var want := 1.0
 	var buried := false
-	if dodge and _seen(head, _place(0.0)) < 1.0:
+	# whoever falls off is behind the floor anyway: then the camera stays where it is
+	if dodge and real_y > ground_y - 1.5 and _seen(head, _place(0.0)) < 1.0:
 		# a post that rushes by is no reason to move
 		behind_t += dt
 		want = 0.0
@@ -181,6 +182,11 @@ func follow(dt: float, target: Vector3, instant := false, moving := false, vel :
 		reach = move_toward(reach, clampf(want, 0.12, 1.0), dt * (14.0 if buried else 3.5 if want < reach else 0.9))
 	if reach < 1.0:
 		pos = head.lerp(pos, reach)
+	if not dodge:
+		# floors above floors: stay below the one overhead
+		var top := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(pos - Vector3(0, 1.6, 0), pos + Vector3(0, 0.3, 0), Kit.L_WORLD, ignore))
+		if not top.is_empty() and smooth.y < top.position.y:
+			pos.y = top.position.y - 0.3
 	if shake_amt > 0.0:
 		shake_amt = maxf(0.0, shake_amt - dt * 1.7)
 	global_position = pos + Vector3(0, dip, 0)

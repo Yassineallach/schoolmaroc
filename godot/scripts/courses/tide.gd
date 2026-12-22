@@ -43,7 +43,7 @@ func build(k: Kit, _round) -> void:
 	k.wall(Vector3(0, 0.9, 0), Vector3(23.7, 1.96, 17.7), Mats.ORANGE)          # closed underneath: nobody gets lost there
 	var length := 9.0 - END
 	var mid := (END - 9.0) / 2.0
-	k.plat(Vector3(0, -0.6, mid), Vector3(HALF * 2, 1.2, length), Color("ffe9bd"), Color("ffdca0"), Mats.ORANGE)
+	k.plat(Vector3(0, -0.6, mid), Vector3(HALF * 2, 1.2, length), Color("ffe9bd"), Color("ffdca0"), Mats.ORANGE, "waves")
 	k.plat(Vector3(0, 1.1, -11.5), Vector3(23.6, 0.5, 6.6), Color("fff0c4"), Color("ffe08a"), Mats.ORANGE, "stripe", Vector3(-0.45, 0, 0))
 	for s in [-1.0, 1.0]:
 		_bank(k, s)

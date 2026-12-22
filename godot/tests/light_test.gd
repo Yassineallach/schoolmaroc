@@ -24,7 +24,7 @@ func _ready() -> void:
 	var sm := ShaderMaterial.new()
 	sm.shader = Shader.new()
 	sm.shader.code = "shader_type spatial;\nvoid fragment(){ALBEDO=vec3(1.0);ROUGHNESS=0.6;}"
-	var white := Mats.pad_tex(Color.WHITE, Color.WHITE)
+	var white: Texture2D = Mats.checker_tex(Color.WHITE, Color.WHITE, 2)
 	var list := {"shader": sm, "toy": Mats.toy(), "mat": Mats.mat(Color.WHITE), "tex_mat": Mats.tex_mat(white), "tex_mat soft": Mats.tex_mat(white, 0.5, Color.WHITE, true)}
 	var ok := true
 	var i := 0

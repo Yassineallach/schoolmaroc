@@ -251,6 +251,7 @@ func on_seat_jump(c) -> void:
 	c.linear_velocity = Vector3(sin(a) * flat, g.rise, -cos(a) * flat)
 	c.launched = true
 	c.ballistic = true
+	c.shot_t = 0.2
 	c.state = "normal"
 	c.yaw = PI - a
 	c.model.kick(6.0)

@@ -124,11 +124,11 @@ func fence(p: Vector3, s: Vector3) -> void:
 	root.add_child(b)
 	_add_shape(b, _box(s), Transform3D(Basis(), p))
 
-## Solid things the camera need not avoid: fences nobody sees, and frames that clear_view hides.
+## Solid things the camera need not avoid: fences nobody sees, frames that clear_view hides, and obstacles that swing past.
 func unseen() -> Array[RID]:
 	var out: Array[RID] = [frames.get_rid()]
 	for n in root.find_children("*", "StaticBody3D", true, false):
-		if n.has_meta("fence"):
+		if n.has_meta("fence") or n is Mover and n.hit_power > 0.0:
 			out.append(n.get_rid())
 	return out
 
@@ -140,7 +140,7 @@ func clear_view(eye: Vector3, racer: Vector3) -> void:
 		var box := m.global_transform * m.get_aabb()
 		var hidden := m.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 		var more := 0.4 if hidden else 0.0
-		var blocks := box.grow(2.0 + more).has_point(eye) or box.grow(0.35 + more).intersects_segment(eye, racer) != null
+		var blocks := box.grow(3.2 + more).has_point(eye) or box.grow(0.35 + more).intersects_segment(eye, racer) != null
 		if blocks != hidden:
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if blocks else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 

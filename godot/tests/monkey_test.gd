@@ -2,6 +2,7 @@ extends Node3D
 ## Twelve racers run, jump, dive and grab at random against everything while bots race around them.
 ## Watches every physics step for things that must never happen.
 ##   godot --headless --fixed-fps 60 --path . res://tests/monkey_test.tscn -- [seconds] [round ...]
+## SEED=5 in front of the command gives another run.
 ## INSIDE   squeezed into something solid     STUCK  tries every direction and gets nowhere
 ## THROUGH  passed through a floor or a wall   THROWN faster than any obstacle should throw
 ## SHAKE    trembles while standing still      AIR HIT  knocked over with nothing near
@@ -35,7 +36,7 @@ func note(what: String, c: Contestant, more := "") -> void:
 		examples[what].append("%s %s%s" % [str(c.global_position.snappedf(0.1)), c.state, " " + more if more else ""])
 
 func play(id: String, secs: float) -> void:
-	seed(11)
+	seed(int(OS.get_environment("SEED")) if OS.has_environment("SEED") else 11)
 	got = {}
 	examples = {}
 	var l := []
@@ -141,7 +142,7 @@ func play(id: String, secs: float) -> void:
 				q.transform = Transform3D(Basis(), m.at)
 				q.collision_mask = Kit.L_OBST | Kit.L_CHAR | Kit.L_WORLD
 				q.exclude = [c.get_rid()]
-				if c.ground_collider is CollisionObject3D and not c.ground_collider is Mover:
+				if c.ground_collider is StaticBody3D and not c.ground_collider is Mover:
 					q.exclude = [c.get_rid(), c.ground_collider.get_rid()]
 				if not AREA.has(id) and space.intersect_shape(q, 1).is_empty():
 					note("AIR HIT", c)

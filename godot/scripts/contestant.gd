@@ -87,6 +87,10 @@ var trail_t := 0.0
 var last_hv := Vector2.ZERO
 var gliding := false           # hanging under an open umbrella
 var seat = null               # a place that carries this racer (inside a cannon), or null
+var pressed_by: Mover = null  # lets go of us for a moment
+var pressed_t := 0.0
+var squeeze_t := 0.0
+var shot_t := 0.0             # just fired, cannot land yet
 var ballistic := false        # shot from a cannon: the stick only nudges the flight
 var soaked := 0.0             # the umbrella stays shut this long
 var acted := false            # the action button is still held down
@@ -97,7 +101,7 @@ func _init() -> void:
 	lock_rotation = true
 	continuous_cd = true
 	contact_monitor = true
-	max_contacts_reported = 4
+	max_contacts_reported = 6
 	can_sleep = false
 	collision_layer = Kit.L_CHAR
 	collision_mask = Kit.L_WORLD | Kit.L_CHAR | Kit.L_OBST
@@ -179,6 +183,9 @@ func reset_state() -> void:
 	gliding = false
 	seat = null
 	ballistic = false
+	shot_t = 0.0
+	pressed_by = null
+	pressed_t = 0.0
 	soaked = 0.0
 	acted = false
 	speed_mul = 1.0
@@ -292,6 +299,43 @@ static func _move_towards(v: Vector2, target: Vector2, max_delta: float) -> Vect
 		return target
 	return v + d / l * max_delta
 
+## An obstacle that presses a racer against the floor, a wall or another obstacle lets go for a moment,
+## and nobody is ever left deeper in the floor than they can lie on it.
+func _unsquash(st: PhysicsDirectBodyState3D) -> void:
+	if pressed_t > 0.0:
+		pressed_t -= st.step
+		if pressed_t <= 0.0:
+			if is_instance_valid(pressed_by):
+				remove_collision_exception_with(pressed_by)
+			pressed_by = null
+	var o := st.transform.origin
+	var low := {}
+	if state == "tumble" or pressed_t > 0.0:
+		low = st.get_space_state().intersect_ray(PhysicsRayQueryParameters3D.create(o + Vector3(0, 0.7, 0), o - Vector3(0, 0.3, 0), Kit.L_WORLD, [get_rid()]))
+		if not low.is_empty() and low.normal.y < 0.6:
+			low = {}
+	var presser: Mover = null
+	var n := st.get_contact_count()
+	for i in n:
+		var m := st.get_contact_collider_object(i) as Mover
+		if m == null or m.hit_power <= 0.0:
+			continue
+		if not low.is_empty():
+			presser = m
+		for j in n:
+			var other := st.get_contact_collider_object(j)
+			if other != m and not other is Contestant and st.get_contact_local_normal(i).dot(st.get_contact_local_normal(j)) < -0.85:
+				presser = m
+	squeeze_t = squeeze_t + st.step if presser else 0.0
+	if presser and pressed_t <= 0.0 and (squeeze_t > 0.08 or not low.is_empty()):
+		pressed_by = presser
+		pressed_t = 0.4
+		add_collision_exception_with(presser)
+	if not low.is_empty():
+		st.transform.origin.y = low.position.y + 0.46
+		if st.linear_velocity.y < 0.0:
+			st.linear_velocity.y = 0.0
+
 func _probe(st: PhysicsDirectBodyState3D) -> bool:
 	var space := st.get_space_state()
 	var o := st.transform.origin
@@ -397,7 +441,12 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 		recover_t -= dt
 
 	was_grounded = grounded
+	_unsquash(st)
 	grounded = _probe(st)
+	# just shot off: the muzzle, or somebody standing under it, is no landing place
+	if shot_t > 0.0:
+		shot_t -= st.step
+		grounded = false
 	if grounded:
 		ground_vel += wind
 	if grounded:

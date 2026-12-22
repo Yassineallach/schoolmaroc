@@ -79,7 +79,7 @@ func note(found: Dictionary, key: String, p: Vector3) -> void:
 
 ## A copy of every solid-looking mesh, for the physics engine to feel.
 func seen_bodies(n: Node, holder: Node3D, skip: Dictionary) -> void:
-	if n is Contestant or n is Label3D or n is GPUParticles3D or n is CPUParticles3D or n.has_meta("soft"):
+	if n is Contestant or n is Label3D or n is GPUParticles3D or n is CPUParticles3D or n.has_meta("soft") or n is Mover and (n.collision_layer == 0 or n.prev_xf.origin.distance_to(n.global_position) > 0.5):          # a claw in the air is switched off on purpose, a slamming one is between two places
 		return
 	if n is Node3D and not n.visible:
 		return

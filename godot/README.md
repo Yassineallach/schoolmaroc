@@ -133,10 +133,22 @@ It leaves out the `tests/` and `tools/` folders, the Blender files, the preview 
 | `godot --headless --fixed-fps 60 --path godot res://tests/launch_test.tscn -- hammer 28 3` | Forces a hit-pause every second and reports racers thrown at impossible speeds. |
 | `godot --path godot --rendering-method mobile res://tests/light_test.tscn` | Checks that every shared material keeps its sunlight when shadows are on. New materials should start from `Mats.toy()`; toys made of many parts should use `Mats.toy_mesh()`, which costs one draw call. |
 | `godot --path godot --rendering-method mobile res://tests/draw_test.tscn -- whirly` | Counts draw calls with and without the scenery. |
+| `xvfb-run -a godot --fixed-fps 60 --path godot --rendering-method gl_compatibility res://tests/solid_test.tscn -- hammer` | Compares what you see with what is solid: things you can walk through, unseen walls, floors at the wrong height, cracks. All rounds without a name. Needs a renderer. |
+| `godot --headless --fixed-fps 60 --path godot res://tests/monkey_test.tscn -- 25 hammer` | Twelve racers move at random among the bots; reports anybody stuck, squeezed into something, pushed through a wall, thrown too fast or knocked over by nothing. |
+| `godot --headless --fixed-fps 60 --path godot res://tests/camera_test.tscn -- 18 tide` | Follows a racer with the game camera and measures how long something hides them, and whether the camera ends up inside a wall. |
 | `godot --headless --path godot res://tests/settings_test.tscn` | Checks keys, reduced motion and the show planner. |
 | `python3 godot/tools/make_audio.py` | Regenerates every music track and sound effect into `assets/audio/`. Needs numpy, scipy and ffmpeg. Pass names (`menu sfx`) for only some of them. |
 
 Set `WOB_DEBUG=1` to print every hazard hit and fall.
+
+## Surfaces and solid shapes
+
+`tools/make_textures.py` bakes the vinyl patterns in `assets/textures/` (a grey picture that the game tints, and a relief). Run
+`godot --headless --path godot --import` afterwards. `Mats.relief("grip", colour)` puts one on an object.
+
+Everything a racer can touch must be as solid as it looks. In a course, build the visible parts as a list and use the same list for the
+solid shape: `kit.solid(parts)` for things that stand still, `kit.fit(parts)` for the shapes of a `kit.mover`. Mark decoration that is
+meant to be walked through with `kit.soft(node)`, and barriers nobody sees with `kit.fence`. `solid_test` finds what was forgotten.
 
 ## Layout
 
@@ -150,7 +162,8 @@ scripts/
   kit.gd, mover.gd obstacle building blocks (platforms, sweepers, hammers, bouncers...)
   courses/         one script per course, plus a shared hex-floor arena
   stage.gd         sky, sun, lagoon, giant inflatables, the mood of each round
-  follow_cam.gd    follow, flyover and orbit camera
+  mats.gd          colours, vinyl surfaces, rounded shapes
+  follow_cam.gd    follow, flyover and orbit camera; rises over whatever hides the racer
   fx.gd, audio.gd  particles, music and sound
   g.gd             save data, cosmetics catalogue, progression, show director
   ui/              theme kit, touch controls, every screen and the HUD
