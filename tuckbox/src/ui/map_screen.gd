@@ -18,6 +18,7 @@ var _menu: IconButton
 var _back: IconButton
 var _doors := {}  # box -> the button lying over it
 var _facing := 2
+var _wide := 0.0  # of the right-hand column
 
 
 func _ready() -> void:
@@ -123,8 +124,8 @@ func _describe() -> void:
 		title = Catalog.WORLDS[here].name
 		line = _count(here)
 	_title.text = title
-	Kit.fit(_title, 44, _plate.size.x - 28.0)
 	_line.text = line
+	_fit_plate()
 
 
 ## The box the player faces, or failing that any box beside them.
@@ -143,12 +144,18 @@ func _layout() -> void:
 	var side := lay_out_board()
 	var safe := Kit.safe_rect(self).grow(-20.0)
 	_plate.position = side.position
-	_plate.size = Vector2(side.size.x, 0)
+	_wide = side.size.x
+	_fit_plate()
 	put(_menu, Rect2(safe.position, Vector2(SMALL, SMALL)))
 	put(_back, Rect2(safe.position.x, safe.end.y - SMALL, SMALL, SMALL))
+	Kit.fit(_play, 36, _wide - 56.0)  # first, or the longer text would hold the button wide
 	var low := _pad[0].position.y - 10.0 if Progress.arrows else side.end.y
 	put(_play, Rect2(side.position.x, low - Kit.TOUCH, side.size.x, Kit.TOUCH))
-	Kit.fit(_play, 36, side.size.x - 56.0)
+
+
+func _fit_plate() -> void:
+	Kit.fit(_title, 44, _wide - 28.0)
+	Kit.set_wide(_plate, _wide)
 
 
 ## An unseen button over every box, for tapping and for screen readers.

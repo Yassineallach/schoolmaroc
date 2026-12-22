@@ -83,8 +83,8 @@ func _layout() -> void:
 	var side := lay_out_board()
 	var safe := Kit.safe_rect(self).grow(-20.0)
 	_plate.position = side.position
-	_plate.size = Vector2(side.size.x, 0)
 	Kit.fit(_title, 40, side.size.x - 28.0)
+	Kit.set_wide(_plate, side.size.x)
 	put(_menu, Rect2(safe.position, Vector2(SMALL, SMALL)))
 	var low := [_undo, _redo, _restart]
 	for i in low.size():
@@ -93,7 +93,7 @@ func _layout() -> void:
 		if line is Button:
 			Kit.fit(line, 36 if line.theme_type_variation == "Primary" else 32, side.size.x - 84.0)
 	_solved_box.position.x = side.position.x
-	_solved_box.size = Vector2(side.size.x, 0)
+	Kit.set_wide(_solved_box, side.size.x)
 	_center_solved()
 
 

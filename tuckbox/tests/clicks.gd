@@ -32,7 +32,9 @@ func _run() -> void:
 		"map":
 			await _walk()
 			await _way_through()
-		"menus": await _menus()
+		"menus":
+			await _menus()
+			await _check_shapes()
 	print("%d failed" % _failed)
 	quit(1 if _failed else 0)
 
@@ -65,6 +67,40 @@ func _menus() -> void:
 	await _tap(_named(_main, "Settings"))
 	await _key(KEY_ESCAPE)
 	_check("Escape shuts settings", _main._menu == null)
+
+
+## The longest names at several screen shapes, with and without the arrows.
+func _check_shapes() -> void:
+	print("Screen shapes")
+	var catalog: GDScript = load("res://src/core/catalog.gd")
+	_progress._solved = {}
+	for w in catalog.WORLDS.size():
+		for level in catalog.levels(w):
+			if w < 11 or w == 11 and level.id != catalog.levels(11).back().id:
+				_progress._solved[level.id] = 9
+	for shape in [Vector2i(1280, 720), Vector2i(1366, 1024), Vector2i(1784, 824)]:
+		root.size = shape
+		for arrows in [false, true]:
+			_progress.arrows = arrows
+			for screen in ["map", "level"]:
+				if screen == "map":
+					_main._open_map(Vector2i(11, catalog.levels(11).size() - 1), false)
+				else:
+					_main._open_game(11, catalog.levels(11).size() - 1, Rect2())
+				await _wait(0.45)
+				var out := _strays(_main._screen)
+				_check("%s at %dx%d, arrows %s%s" % [screen, shape.x, shape.y, "on" if arrows else "off", "" if out == "" else ": " + out], out == "")
+	_progress.arrows = false
+
+
+## Names the words and buttons that are not fully on the screen.
+func _strays(screen: Control) -> String:
+	var out := PackedStringArray()
+	for child in screen.get_children():
+		var seen: bool = child is PanelContainer or child is Button and child.mouse_filter != Control.MOUSE_FILTER_PASS
+		if seen and child.visible and not root.get_visible_rect().encloses(child.get_global_rect()):
+			out.push_back(child.text if child is Button and child.text else str(child.name))
+	return ", ".join(out)
 
 
 func _walk() -> void:

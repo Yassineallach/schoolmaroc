@@ -88,9 +88,14 @@ static func plate(words: Array, gap := 2) -> PanelContainer:
 	for word: Control in words:
 		column.add_child(word)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# Wrapped text only knows its height once it has its width.
-	box.minimum_size_changed.connect(func() -> void: box.size.y = 0.0)
+	# Wrapped text only knows its height once it has its width, and shrunk text settles late.
+	box.minimum_size_changed.connect(func() -> void: box.size = Vector2(box.get_meta("wide", 0.0), 0.0))
 	return box
+
+
+static func set_wide(box: PanelContainer, wide: float) -> void:
+	box.set_meta("wide", wide)
+	box.size = Vector2(wide, 0.0)
 
 
 static func label(text: String, font_size: int, display := false) -> Label:
