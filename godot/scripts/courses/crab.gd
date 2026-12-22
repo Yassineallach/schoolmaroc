@@ -221,7 +221,7 @@ func _direct(dt: float, racers: Array, rnd) -> void:
 			c.body.collision_layer = 0
 		Sfx.play("ooh", null, 0.9)
 		Sfx.play("star", null, 0.9, 0.0, 0.6)
-		rnd.announce.emit("HE IS DIZZY! BOP HIS FACE!", Mats.YELLOW)
+		rnd.announce.emit("HE IS DIZZY!\nBOP HIS FACE!", Mats.YELLOW)
 		return
 	next_t -= dt
 	if next_t > 0.0 or racers.is_empty() or boom.on:

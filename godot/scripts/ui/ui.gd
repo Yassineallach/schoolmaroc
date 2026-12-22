@@ -933,7 +933,9 @@ func update_hud(rnd: Round, idx: int, total: int, practice: bool) -> void:
 func big(text: String, color := UIKit.YELLOW, dur := 1.0, size := 120) -> void:
 	big_label.text = text
 	big_label.add_theme_color_override("font_color", color)
-	big_label.add_theme_font_size_override("font_size", size)
+	# long lines get smaller, so nothing runs off a narrow screen
+	var wide := UIKit.title_font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, size).x + 44.0
+	big_label.add_theme_font_size_override("font_size", mini(size, int(size * hud.size.x * 0.86 / wide)))
 	big_label.visible = true
 	big_label.pivot_offset = big_label.size / 2
 	if big_tween:

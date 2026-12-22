@@ -29,6 +29,11 @@ func _ready() -> void:
 	main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 	await get_tree().create_timer(0.6).timeout
+	var fits := true
+	for line in ["GO!", "YOU HAVE A CLAM!", "TRIANGLE TEAM WINS!", "NOW HE IS ANGRY!", "HE IS DIZZY!\nBOP HIS FACE!", "AN ANNOUNCEMENT LONGER THAN ANY ROUND HAS"]:
+		main.ui.big(line, Color.WHITE, 0.1, 96)
+		fits = fits and main.ui.big_label.get_minimum_size().x <= main.ui.hud.size.x * 0.9
+	check("big announcements fit the screen", fits)
 	var plan := [{"id": "whirly", "target": 20, "final": false}, {"id": "spinzone", "target": 12, "final": false}, {"id": "summit", "target": 1, "final": true}]
 
 	# wriggle out of a grab

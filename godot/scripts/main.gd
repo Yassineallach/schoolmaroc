@@ -286,7 +286,7 @@ func _next_round() -> void:
 	rnd.watch = player
 	rnd.went.connect(_on_go)
 	rnd.jolted.connect(_on_jolt)
-	rnd.announce.connect(func(text: String, color: Color) -> void: ui.big(text, color, 0.35 if text.begins_with("+") else 1.0, 60 if text.begins_with("+") else 96))
+	rnd.announce.connect(func(text: String, color: Color) -> void: ui.big(text.trim_prefix("+ "), color, 0.35 if text.begins_with("+") else 1.0, 60 if text.begins_with("+") else 96))
 	# the camera only turns back to "forward" where there is a forward
 	cam.auto_align = bool(G.setting("auto_cam")) and rnd.mode == "race"
 	cam.avoid_walls = rnd.course.id == "starfall"
