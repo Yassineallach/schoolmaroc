@@ -92,7 +92,9 @@ static string shapeStr(const Cells &c) {
 
 // spec
 struct Spec {
-    string id, island;
+    string id, island, name;
+    char mirror = 'x';              // how random holes repeat: x mirrored, r turned, q both ways
+    bool even = false;              // clues lie in mirrored pairs
     int w = 5, h = 5;
     vector<string> mask;
     int holes = 0;
@@ -130,6 +132,10 @@ static Spec parseSpec(const string &line) {
         else if (k == "mask") { s.mask = split(v, '/'); s.h = s.mask.size(); s.w = s.mask[0].size(); }
         else if (k == "holes") s.holes = stoi(v);
         else if (k == "asym") s.symmetric = false;
+        else if (k == "turn") s.mirror = 'r';
+        else if (k == "four") s.mirror = 'q';
+        else if (k == "even") s.even = true;
+        else if (k == "name") { s.name = v; replace(s.name.begin(), s.name.end(), '_', ' '); }
         else if (k == "precision") s.precision = stoi(v);
         else if (k == "range") sscanf(v.c_str(), "%d-%d", &s.rlo, &s.rhi);
         else if (k == "minimum") s.minimum = stoi(v);
@@ -329,21 +335,61 @@ struct Problem {
         c.adj = b.dilate(m);
         return true;
     }
+    Mask reach(Mask m) const { Mask o = 0; for (; m; m &= m - 1) o |= b.nbm[low(m)]; return o; }
     void grow(Mask m, Mask frontier, Mask banned, int size) {
         if (overflow) return;
         Cand c;
         if (accept(m, c)) { cands.push_back(c); if (cands.size() > cap) { overflow = true; return; } }
-        if (++steps > 6000000) { overflow = true; return; }
+        if (++steps > stepCap) { overflow = true; return; }
         if (size >= hi) return;
         while (frontier) {
-            int i = low(frontier); Mask bit = Mask(1) << i; frontier &= ~bit;
-            Mask m2 = m | bit;
+            int i = low(frontier); Mask bit = tied[i]; frontier &= ~bit;
+            bool free = !(bit & banned);
             banned |= bit;
-            if (growable(m2)) grow(m2, (frontier | b.nbm[i]) & ~banned & ~m2, banned, size + 1);
+            if (!free) continue;
+            Mask m2 = m | bit;
+            if (growable(m2)) grow(m2, (frontier | reach(bit)) & ~banned & ~m2, banned, pop(m2));
         }
     }
-    long steps = 0;
+    // Loopy: a single line that starts on the frame can hold no lead, so its two cells stay together.
+    vector<Mask> tied;
+    void tie() {
+        tied.clear();
+        for (int i = 0; i < b.n; i++) tied.push_back(Mask(1) << i);
+        if (s.loopy) for (bool more = true; more;) {
+            more = false;
+            for (auto &p : b.points) if (p.lines.size() == 1 && p.frame % 2 == 0) {
+                Mask both = tied[p.lines[0][0]] | tied[p.lines[0][1]];
+                for (int i = 0; i < b.n; i++) if ((tied[i] & both) && (tied[i] | both) != tied[i]) tied[i] |= both, more = true;
+            }
+        }
+    }
+    long steps = 0, stepCap = 6000000;
+    // Looks for a second answer inside "within" while the rest of the board stays as it is.
+    Mask within = 0; vector<Cand> rest;
+    bool other() {
+        Mask banned = b.full() & ~within;
+        tie();
+        cands.clear(); steps = 0; stepCap = 60000;
+        needShape = true;
+        for (int i = 0; i < b.n; i++) if (within >> i & 1) {
+            Mask bit = tied[i];
+            if (bit & banned) continue;
+            banned |= bit;
+            if (growable(bit)) grow(bit, reach(bit) & ~banned, banned, pop(bit));
+        }
+        if (overflow) return false;
+        vector<Cand> live, old;
+        for (auto &k : rest) { Cand c; if (!accept(k.m, c)) return false; old.push_back(c); }
+        for (auto &c : cands) { bool ok = true; for (auto &r : old) if (!pairOk(r, c)) { ok = false; break; } if (ok) live.push_back(c); }
+        found = 0; want = 2; nodes = 0; nodeCap = 20000; aborted = false;
+        owner.assign(b.n, -1); chosen.clear();
+        for (size_t k = 0; k < old.size(); k++) { Mask q = old[k].m; while (q) { owner[low(q)] = k + 500; q &= q - 1; } }
+        rec(live, within);
+        return found > 1;
+    }
     void enumerate() {
+        tie();
         cands.clear(); overflow = false; steps = 0;
         if (s.boxy) {
             for (int y = 0; y < b.h; y++) for (int x = 0; x < b.w; x++)
@@ -359,8 +405,10 @@ struct Problem {
         }
         Mask banned = 0;
         for (int i = 0; i < b.n; i++) {
-            Mask bit = Mask(1) << i; banned |= bit;
-            if (growable(bit)) grow(bit, b.nbm[i] & ~banned, banned, 1);
+            Mask bit = tied[i];
+            if (bit & banned) continue;
+            banned |= bit;
+            if (growable(bit)) grow(bit, reach(bit) & ~banned, banned, pop(bit));
         }
     }
     void refilter(const vector<Cand> &base) {
@@ -403,11 +451,11 @@ struct Problem {
     long nodes = 0, nodeCap = 200000;
     int found = 0, want = 2;
     bool aborted = false, shuffleOrder = false;
-    vector<int> owner; vector<Cand> chosen, solution;
+    vector<int> owner; vector<Cand> chosen, solution, second;
     void rec(const vector<Cand> &live, Mask left) {
         if (found >= want || aborted) return;
         if (++nodes > nodeCap) { aborted = true; return; }
-        if (!left) { found++; if (found == 1) solution = chosen; return; }
+        if (!left) { found++; if (found == 1) solution = chosen; else if (found == 2) second = chosen; return; }
         vector<int> cnt(b.n, 0);
         for (auto &c : live) { Mask t = c.m; while (t) { cnt[low(t)]++; t &= t - 1; } }
         int best = -1; Mask t = left;
@@ -459,7 +507,7 @@ struct Problem {
             while (t) {
                 int i = low(t); t &= t - 1;
                 if (cnt[i] != 1) continue;
-                Cand c; for (auto &k : live) if (k.m >> i & 1) c = k;
+                Cand c{}; for (auto &k : live) if (k.m >> i & 1) c = k;
                 Mask q = c.m; while (q) { owner[low(q)] = placed; q &= q - 1; }
                 placed++; left &= ~c.m;
                 vector<Cand> nx; for (auto &k : live) if (pairOk(c, k)) nx.push_back(k);
@@ -476,7 +524,7 @@ struct Problem {
                 if (ok) nx.push_back(k);
             }
             if (nx.size() < before) { live.swap(nx); work += 0.6; continue; }
-            if (maxTier < 2 || live.size() > 2500) return 9;
+            if (maxTier < 2 || live.size() > 4000) return 9;
             tier = 2; nx.clear();
             for (auto &c : live) {
                 Mask cover = c.m, q = c.m;
@@ -496,21 +544,135 @@ struct Problem {
 
 static vector<string> makeMask(const Spec &s) {
     if (!s.mask.empty()) return s.mask;
-    for (;;) {
+    for (int go = 0; go < 5000; go++) {
         vector<string> m(s.h, string(s.w, '.'));
         int k = s.holes, guard = 0;
         while (k > 0 && guard++ < 200) {
             int x = rnd(s.w), y = rnd(s.h);
             if (m[y][x] == '#') continue;
-            int x2 = s.symmetric ? s.w - 1 - x : x;
-            if (x2 != x && k < 2) continue;
+            set<pair<int, int>> all = {{x, y}};
+            if (s.symmetric) {
+                int u = s.w - 1 - x, v = s.h - 1 - y;
+                if (s.mirror == 'x') all.insert({u, y});
+                else all.insert({u, v});
+                if (s.mirror == 'q') all.insert({u, y}), all.insert({x, v});
+            }
+            if ((int)all.size() > k) continue;
             // Prefer edges: holes read as the silhouette of the window.
             if (x > 0 && y > 0 && x < s.w - 1 && y < s.h - 1 && rnd(4)) continue;
-            m[y][x] = m[y][x2] = '#'; k -= x2 == x ? 1 : 2;
+            for (auto &q : all) m[q.second][q.first] = '#';
+            k -= all.size();
         }
         Board b; b.build(s.w, s.h, m);
         if (k == 0 && b.connected(b.full())) return m;
     }
+    fprintf(stderr, "%s: no such holes\n", s.id.c_str());
+    exit(2);
+}
+
+// Whether a clue is true of a finished board.
+static bool holds(const Board &b, const vector<Cand> &sol, const Clue &k) {
+    auto at = [&](int i) -> const Cand & { for (auto &c : sol) if (c.m >> i & 1) return c; return sol[0]; };
+    if (k.type == WATCH) { set<const Cand *> o; for (int j : b.verts[k.a]) o.insert(&at(j)); return (int)o.size() == k.n; }
+    const Cand &A = at(k.a);
+    if (k.type == AREA) return A.size == k.n;
+    if (k.type == POLY) return shapeId(b.cells(A.m)) == k.n;
+    if (k.type == PALI) return sidePattern(b, k.a, A.m) == k.n;
+    if (k.type == COMPASS) {
+        for (int d = 0; d < 4; d++) if (compassAt(k.n, d) != 255 && pop(A.m & b.side[k.a][d]) != compassAt(k.n, d)) return false;
+        return true;
+    }
+    const Cand &B = at(k.b);
+    if (&A == &B) return false;
+    int p = shapeId(b.cells(A.m)), q = shapeId(b.cells(B.m));
+    return k.type == GEM ? p == q : k.type == DELTA ? p != q : k.type == INEQ ? A.size > B.size : abs(A.size - B.size) == k.n;
+}
+
+// How alike the pieces of an answer are, and how uneven the clues lie. 0 is best.
+static double dullness(const Spec &s, const Board &b, const vector<Cand> &sol, const vector<Clue> &all) {
+    int n = sol.size(), single = 0, bars = 0, twins = 0;
+    map<int, int> same, sizes;
+    for (auto &c : sol) {
+        single += c.size == 1; same[c.shape]++; sizes[c.size]++;
+        int x0 = 99, y0 = 99, x1 = 0, y1 = 0;
+        for (auto &p : b.cells(c.m)) x0 = min(x0, p.first), x1 = max(x1, p.first), y0 = min(y0, p.second), y1 = max(y1, p.second);
+        bars += c.size > 2 && (x0 == x1 || y0 == y1);
+    }
+    for (int i = 0; i < n; i++) for (int j = 0; j < i; j++) twins += sol[i].shape == sol[j].shape && (sol[i].adj & sol[j].m);
+    double out = s.loopy ? 0.8 * max(0, 3 - n) + 0.4 * max(0, b.n / 9 - n) : 0;
+    out += 4.0 * max(0.0, double(single) / n - 0.12);
+    if (!s.match && s.bank.empty()) {
+        double kinds = double(same.size()) / n, fair = s.boxy || s.precision == 3 ? 0.35 : 0.6;
+        out += 3.0 * max(0.0, fair - kinds) + 2.0 * max(0.0, double(bars) / n - 0.3) + (s.precision ? 0 : 1.5 * max(0.0, double(twins) / n - 0.35));
+        if (!s.precision) for (auto &z : sizes) out += 2.0 * max(0.0, double(z.second) / n - 0.5);
+    } else if (!s.bank.empty()) for (int k : s.bank) out += same.count(k) ? 0 : 1.5;
+    if (s.even) {
+        set<array<int, 2>> at; int odd = 0, seen = 0;
+        for (auto &k : all) if (k.type != WATCH && (k.type < GEM || k.type > DIFF)) at.insert({b.cx[k.a], b.cy[k.a]});
+        for (auto &p : at) seen++, odd += !at.count({b.w - 1 - p[0], p[1]}) && !at.count({b.w - 1 - p[0], b.h - 1 - p[1]});
+        if (seen) out += 1.2 * odd / seen;
+    }
+    return out;
+}
+
+// True when some rule of the pane can be left out and the answer stays the only one.
+static bool idleRule(const Spec &s, const Board &b, const vector<Clue> &all, const vector<Cand> &sol) {
+    vector<Spec> less;
+    auto drop = [&](bool on, auto change) { if (on) { Spec t = s; change(t); less.push_back(t); } };
+    drop(s.precision, [](Spec &t) { t.precision = 0; });
+    drop(s.rhi, [](Spec &t) { t.rlo = t.rhi = 0; });
+    drop(s.minimum, [](Spec &t) { t.minimum = 0; });
+    drop(s.maximum, [](Spec &t) { t.maximum = 0; });
+    drop(s.boxy, [](Spec &t) { t.boxy = false; });
+    drop(s.nonboxy, [](Spec &t) { t.nonboxy = false; });
+    drop(!s.bank.empty(), [](Spec &t) { t.bank.clear(); });
+    drop(s.solitude >= 0, [](Spec &t) { t.solitude = -1; });
+    drop(s.match, [](Spec &t) { t.match = false; });
+    drop(s.mismatch, [](Spec &t) { t.mismatch = false; });
+    drop(s.mingle, [](Spec &t) { t.mingle = false; });
+    drop(s.sizesep, [](Spec &t) { t.sizesep = false; });
+    drop(s.bricky, [](Spec &t) { t.bricky = false; });
+    drop(s.loopy, [](Spec &t) { t.loopy = false; });
+    for (auto &t : less) {
+        // Two neighbours cut another way, or joined, are the quickest second answer.
+        bool second = false;
+        for (size_t i = 0; i < sol.size() && !second; i++) for (size_t j = 0; j < i && !second; j++) if (sol[i].adj & sol[j].m) {
+            if (sol[i].size + sol[j].size > 18) continue;
+            Problem p(t, b, all, false);
+            p.within = sol[i].m | sol[j].m;
+            for (size_t k = 0; k < sol.size(); k++) if (k != i && k != j) p.rest.push_back(sol[k]);
+            second = p.other();
+        }
+        if (second) continue;
+        Problem p(t, b, all, false);
+        p.stepCap = 600000; p.enumerate();
+        if (!p.overflow && p.count(2, 100000) == 1) return true;
+    }
+    return false;
+}
+
+// Lead that never ends or forks parts the board into two colours, with one colour along the frame.
+static vector<Cand> loops(Problem &g) {
+    const Board &b = g.b;
+    vector<int> rim(b.n, 0), dark(b.n, 0);
+    for (auto &p : b.points) if (p.frame) for (int i = 0; i < b.n; i++) if (p.cells >> i & 1) rim[i] = 1;
+    for (int i = 0; i < b.n; i++) dark[i] = !rim[i] && rnd(100) < 45;
+    for (int k = 0; k < b.n / 2; k++) {
+        int i = rnd(b.n), c = 0, d = 0;
+        for (int j : b.nb[i]) if (j >= 0) c++, d += dark[j];
+        if (!rim[i] && c) dark[i] = d * 2 > c ? 1 : d * 2 < c ? 0 : dark[i];
+        if (!rim[i] && rnd(4) == 0) dark[i] ^= 1;
+    }
+    vector<Cand> out; Mask left = b.full();
+    while (left) {
+        Mask m = Mask(1) << low(left), f = m;
+        while (f) { int i = low(f); f &= f - 1; for (int j : b.nb[i]) if (j >= 0 && dark[j] == dark[i] && !(m >> j & 1)) m |= Mask(1) << j, f |= Mask(1) << j; }
+        Cand c{};
+        if (!g.growable(m) || !g.accept(m, c)) return {};
+        for (auto &k : out) if (!g.pairOk(k, c)) return {};
+        out.push_back(c); left &= ~m;
+    }
+    return out;
 }
 
 int main(int argc, char **argv) {
@@ -521,7 +683,7 @@ int main(int argc, char **argv) {
     double limit = atof(argv[3]), t0 = now();
     rng.seed(hash<string>()(id) ^ (u64)atoll(argv[4]) * 0x9E3779B97F4A7C15ull);
 
-    double bestCost = 1e9; string bestJson; int tries = 0, uniq = 0;
+    double bestCost = 1e9, bestScore = 0; string bestJson; int tries = 0, uniq = 0; long why[8] = {0};
     while (now() - t0 < limit) {
         tries++;
         vector<string> mask = makeMask(s);
@@ -530,15 +692,15 @@ int main(int argc, char **argv) {
         Problem gen(s, b, {}, true);
         gen.cap = 300000;
         // Rose and solitude are decided after sampling, so sample without them.
-        gen.enumerate();
-        if (gen.overflow || gen.cands.empty()) continue;
+        if (!s.loopy) { gen.enumerate(); if (gen.overflow || gen.cands.empty()) continue; }
         Problem probe(s, b, {}, false);
-        bool bounded = probe.hi <= 8 || s.boxy;
+        bool bounded = probe.hi <= 8 || s.boxy || s.loopy;
         vector<Cand> base;
-        for (int rep = 0; rep < (s.holes ? 2 : 12) && now() - t0 < limit; rep++) {
+        for (int rep = 0; rep < (s.holes && !s.loopy ? 2 : 12) && now() - t0 < limit; rep++) {
             gen.shuffleOrder = true;
-            if (gen.count(1, 3000) != 1) continue;
-            vector<Cand> sol = gen.solution;
+            vector<Cand> sol;
+            if (s.loopy) { sol = loops(gen); if (sol.empty()) continue; }
+            else { if (gen.count(1, 3000) != 1) continue; sol = gen.solution; }
             if (sol.size() < 2) continue;
             map<int, int> same; int most = 0; for (auto &c : sol) most = max(most, ++same[c.shape]);
             if (most > s.maxSame) continue;
@@ -589,10 +751,12 @@ int main(int argc, char **argv) {
                 if (!c.empty()) opt.push_back(c[rnd(c.size())]);
             }
             shuffle(opt.begin(), opt.end(), rng);
-            { // At most the allowed number of each type, plus a margin the stripping pass removes.
-                map<int, int> cnt; vector<Clue> o2;
-                for (auto &k : opt) { int mx = s.clue[TN[k.type]].second; if (cnt[k.type] < mx + mx / 2 + 1) { cnt[k.type]++; o2.push_back(k); } }
-                opt.swap(o2);
+            vector<Clue> pool = opt;
+            map<int, int> held;
+            opt.clear();
+            for (size_t i = 0; i < pool.size();) {
+                int t = pool[i].type;
+                if (held[t] < s.clue[TN[t]].first) { held[t]++; opt.push_back(pool[i]); pool.erase(pool.begin() + i); } else i++;
             }
             if (bounded && base.empty()) {
                 Spec s2 = s; s2.rose = 0; s2.solitude = -1; Problem q(s2, b, {}, false); q.enumerate(); base = q.cands; if (base.empty()) break; }
@@ -601,13 +765,48 @@ int main(int argc, char **argv) {
                 vector<Clue> all = fixed; all.insert(all.end(), o.begin(), o.end());
                 Problem p(s, b, all, false);
                 if (bounded) p.refilter(base); else p.enumerate();
-                if (p.overflow) return false;
-                if (p.count(2, 4000) != 1) return false;
+                if (p.overflow) { why[0]++; return false; }
+                if (p.count(2, 4000) != 1) { why[p.aborted ? 1 : 2]++; return false; }
                 double z = 0; int g = p.grade(min(s.tier, 2), z);
                 if (s.tier >= 3 && g == 9) { g = 3; z = 8 + log2(1.0 + p.nodes) * 2 + log2(1.0 + p.cands.size()) * 0.5 + b.n * 0.06; }
-                if (g > s.tier) return false;
+                if (g > s.tier) { why[3]++; return false; }
                 sc = z; tr = g; return true;
             };
+            // Each second answer is ruled out by a clue it breaks, or by moving a symbol inside its piece.
+            for (int k = 0; k < 90 && now() - t0 < limit; k++) {
+                vector<Clue> all = fixed; all.insert(all.end(), opt.begin(), opt.end());
+                Problem p(s, b, all, false);
+                if (bounded) p.refilter(base); else p.enumerate();
+                if (p.overflow) break;
+                int c = p.count(2, 6000);
+                vector<int> fit;
+                if (c == 1) {
+                    double z = 0;
+                    if (s.tier >= 3 || p.grade(2, z) <= s.tier) break;
+                    for (size_t i = 0; i < pool.size(); i++) if (held[pool[i].type] < s.clue[TN[pool[i].type]].second + 2) fit.push_back(i);
+                } else if (c != 2 && p.found < 1) {
+                    for (size_t i = 0; i < pool.size(); i++) if (held[pool[i].type] < s.clue[TN[pool[i].type]].second + 2) fit.push_back(i);
+                } else {
+                    auto same = [&](const vector<Cand> &v) { for (auto &c : v) { bool in = false; for (auto &d : sol) in |= d.m == c.m; if (!in) return false; } return true; };
+                    const vector<Cand> &wrong = !same(p.solution) ? p.solution : p.second;
+                    if (wrong.empty()) break;
+                    vector<pair<int, int>> moves;
+                    for (size_t f = 0; f < fixed.size(); f++) if (fixed[f].type == ROSE) for (int i = 0; i < b.n; i++) if (own[i] == own[fixed[f].a] && !(used >> i & 1)) {
+                        for (auto &c : wrong) if ((c.m >> i & 1) != (c.m >> fixed[f].a & 1)) { moves.push_back({(int)f, i}); break; }
+                    }
+                    for (size_t i = 0; i < pool.size(); i++) if (held[pool[i].type] < s.clue[TN[pool[i].type]].second + 2 && !holds(b, wrong, pool[i])) fit.push_back(i);
+                    if (!moves.empty() && (fit.empty() || rnd(3))) {
+                        auto mv = moves[rnd(moves.size())];
+                        used &= ~(Mask(1) << fixed[mv.first].a); used |= Mask(1) << mv.second;
+                        fixed[mv.first].a = mv.second;
+                        for (size_t i = 0; i < pool.size();) if (pool[i].type != WATCH && (pool[i].type < GEM || pool[i].type > DIFF) && pool[i].a == mv.second) pool.erase(pool.begin() + i); else i++;
+                        continue;
+                    }
+                }
+                if (fit.empty()) break;
+                int i = fit[rnd(fit.size())];
+                held[pool[i].type]++; opt.push_back(pool[i]); pool.erase(pool.begin() + i);
+            }
             if (!solvable(opt)) continue;
             uniq++;
             map<int, int> cnt; for (auto &k : opt) cnt[k.type]++;
@@ -622,21 +821,20 @@ int main(int argc, char **argv) {
             }
             bool within = true;
             for (auto &k : s.clue) for (int t = 0; t < NTYPES; t++) if (k.first == TN[t] && (cnt[t] < k.second.first || cnt[t] > k.second.second)) within = false;
-            if (!within) continue;
+            if (!within) { why[4]++; continue; }
             if (!solvable(opt)) continue;
-            if (single || s.mingle) {  // skip panes that have one answer without the rule
-                Spec s3 = s; s3.solitude = -1; s3.mingle = false;
-                vector<Clue> all = fixed; all.insert(all.end(), opt.begin(), opt.end());
-                Problem p(s3, b, all, false);
-                p.enumerate();
-                if (!p.overflow && p.count(2, 100000) == 1) continue;
-            }
-            double cost = fabs(sc - s.target) + 0.12 * opt.size();
+            vector<Clue> all = fixed; all.insert(all.end(), opt.begin(), opt.end());
+            double cost = fabs(sc - s.target) + 0.05 * opt.size() + dullness(s, b, sol, all);
             if (cost >= bestCost) continue;
+            int spare = 0;  // clues that only their minimum keeps
+            for (size_t i = 0; i < opt.size(); i++) { vector<Clue> o2 = opt; o2.erase(o2.begin() + i); spare += solvable(o2); }
+            cost += 0.6 * spare;
+            if (!solvable(opt) || cost >= bestCost ) continue;
+            if (idleRule(s, b, all, sol)) { why[5]++; continue; }
             bestCost = cost;
             ostringstream o;
             o << "{\"id\":\"" << s.id << "\",\"island\":\"" << s.island << "\",\"hidden\":" << (s.hidden ? "true" : "false")
-              << ",\"tier\":" << tr << ",\"score\":" << round(sc * 10) / 10 << ",\"rows\":[";
+              << (s.name.empty() ? "" : ",\"name\":\"" + s.name + "\"") << ",\"tier\":" << tr << ",\"score\":" << round(sc * 10) / 10 << ",\"rows\":[";
             for (int y = 0; y < b.h; y++) o << (y ? "," : "") << "\"" << mask[y] << "\"";
             o << "],\"rules\":["; bool first = true;
             auto rule = [&](const string &t) { o << (first ? "" : ",") << t; first = false; };
@@ -657,7 +855,6 @@ int main(int argc, char **argv) {
             if (s.bricky) rule("{\"t\":\"bricky\"}");
             if (s.loopy) rule("{\"t\":\"loopy\"}");
             o << "],\"clues\":["; first = true;
-            vector<Clue> all = fixed; all.insert(all.end(), opt.begin(), opt.end());
             for (auto &k : all) {
                 string t = string("{\"t\":\"") + TN[k.type] + "\"";
                 if (k.type == WATCH) t += ",\"x\":" + to_string(b.vpos[k.a][0]) + ",\"y\":" + to_string(b.vpos[k.a][1]) + ",\"n\":" + to_string(k.n);
@@ -682,11 +879,12 @@ int main(int argc, char **argv) {
             for (int y = 0; y < b.h; y++) { o << (y ? ",\"" : "\""); for (int x = 0; x < b.w; x++) { int i = b.get(x, y); o << (i < 0 ? '#' : (char)(own[i] < 26 ? 'a' + own[i] : 'A' + own[i] - 26)); } o << "\""; }
             o << "]}";
             bestJson = o.str();
-            if (cost < 0.8) goto done;
+            bestScore = sc;
+            if (cost - 0.05 * opt.size() < 0.6) goto done;
         }
     }
 done:
-    fprintf(stderr, "%-6s tries=%d solvable=%d cost=%.2f %.0fs %s\n", id.c_str(), tries, uniq, bestCost, now() - t0, bestJson.empty() ? "NONE" : "ok");
+    fprintf(stderr, "%-6s tries=%d solvable=%d cost=%.2f score=%.1f %.0fs (big %ld deep %ld many %ld hard %ld count %ld idle %ld) %s\n", id.c_str(), tries, uniq, min(bestCost, 99.0), bestScore, now() - t0, why[0], why[1], why[2], why[3], why[4], why[5], bestJson.empty() ? "NONE" : "ok");
     if (bestJson.empty()) return 1;
     puts(bestJson.c_str());
     return 0;

@@ -22,6 +22,7 @@ var _near_lo: PackedInt64Array
 var _near_hi: PackedInt64Array
 var _lo := 1
 var _hi := 128
+var _tied: Array = []  # per cell: the cells that always go with it, as [lo, hi, cells, neighbours lo, neighbours hi]
 var _area: PackedInt32Array
 var _shape: Array[String] = []
 var _symbol: PackedInt32Array  # symbol kind per cell, or -1
@@ -161,18 +162,50 @@ func _list_pieces() -> void:
 	if pane.rule("boxy"):
 		_list_rectangles()
 		return
+	_tie()
 	var ban_lo := 0
 	var ban_hi := 0
 	for i in _n:
-		var lo := 1 << i if i < 64 else 0
-		var hi := 1 << (i - 64) if i >= 64 else 0
+		if _tied[i][2][0] != i:
+			continue
+		var lo: int = _tied[i][0]
+		var hi: int = _tied[i][1]
 		ban_lo |= lo
 		ban_hi |= hi
-		var first: Array[int] = [i]
+		var first: Array[int] = []
+		first.assign(_tied[i][2])
 		if _can_grow(lo, hi, first):
-			_grow(lo, hi, first, _near_lo[i] & ~ban_lo, _near_hi[i] & ~ban_hi, ban_lo, ban_hi)
+			_grow(lo, hi, first, _tied[i][3] & ~ban_lo, _tied[i][4] & ~ban_hi, ban_lo, ban_hi)
 		if _out_of_time:
 			return
+
+
+## Under Loopy no lead can end at a straight stretch of the frame, so the two cells there
+## always share a piece. Growing such groups whole keeps the list of pieces short.
+func _tie() -> void:
+	var group := range(_n)
+	if pane.rule("loopy"):
+		for p in pane.corners:
+			if p.frame != 2 or p.edges.size() != 1:
+				continue
+			var a: int = group[pane.edges[p.edges[0]].x]
+			var b: int = group[pane.edges[p.edges[0]].y]
+			for i in _n:
+				if group[i] == maxi(a, b):
+					group[i] = mini(a, b)
+	_tied.resize(_n)
+	for i in _n:
+		if group[i] != i:
+			_tied[i] = _tied[group[i]]
+			continue
+		var t := [0, 0, [] as Array[int], 0, 0]
+		for j in range(i, _n):
+			if group[j] == i:
+				t[j >> 6] |= 1 << (j & 63)
+				t[2].append(j)
+				t[3] |= _near_lo[j]
+				t[4] |= _near_hi[j]
+		_tied[i] = t
 
 
 func _list_rectangles() -> void:
@@ -210,20 +243,22 @@ func _grow(lo: int, hi: int, cells: Array[int], next_lo: int, next_hi: int, ban_
 		var to_hi := hi
 		if next_lo != 0:
 			var bit := next_lo & -next_lo
-			next_lo &= ~bit
-			ban_lo |= bit
-			to_lo |= bit
 			i = _bit_lo[bit]
 		else:
 			var bit := next_hi & -next_hi
-			next_hi &= ~bit
-			ban_hi |= bit
-			to_hi |= bit
 			i = _bit_hi[bit]
-		cells.append(i)
+		var t: Array = _tied[i]
+		ban_lo |= t[0]
+		ban_hi |= t[1]
+		next_lo &= ~ban_lo
+		next_hi &= ~ban_hi
+		to_lo |= t[0]
+		to_hi |= t[1]
+		var had := cells.size()
+		cells.append_array(t[2])
 		if _can_grow(to_lo, to_hi, cells):
-			_grow(to_lo, to_hi, cells, (next_lo | _near_lo[i]) & ~ban_lo, (next_hi | _near_hi[i]) & ~ban_hi, ban_lo, ban_hi)
-		cells.pop_back()
+			_grow(to_lo, to_hi, cells, (next_lo | t[3]) & ~ban_lo, (next_hi | t[4]) & ~ban_hi, ban_lo, ban_hi)
+		cells.resize(had)
 
 
 static func _has(lo: int, hi: int, cell: int) -> bool:
