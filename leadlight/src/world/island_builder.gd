@@ -494,6 +494,69 @@ func _prop(kits: Dictionary, places: Dictionary, p: Dictionary, i: int, rng: Ran
 			dressed.lathe(at, [Vector2(0.38, 0.89), Vector2(0.0, 0.895)], Color("6cc4e0"), 12)
 			dressed.lathe(at + Vector3(0.4, 1.02, 0), [Vector2(0.0, -0.09), Vector2(0.09, 0.0), Vector2(0.05, 0.1), Vector2(0.0, 0.16)], Color("b98a5e"), 7)
 			dressed.rod(at + Vector3(0.36, 1.04, 0), at + Vector3(0.22, 1.14, 0), 0.02, Color("8a6340"), 5)
+		"casks":
+			for k in 3:
+				var on := Vector3((k - 0.5) * 0.74 if k < 2 else 0.0, 0.36 if k < 2 else 0.98, -0.5)
+				cask(kits, Transform3D(Basis(Vector3.UP, p.turn) * Basis(Vector3.RIGHT, PI / 2), at + on.rotated(Vector3.UP, p.turn) * s), 0.36 * s, 1.0 * s)
+		"staves":
+			var t := Transform3D(Basis(Vector3.UP, p.turn), at)
+			for k in 11:
+				var row: int = [0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2][k]
+				var x: float = [-0.44, -0.22, 0.0, 0.22, 0.44, -0.33, -0.11, 0.11, 0.33, -0.12, 0.12][k]
+				kits.plank.box(t * Vector3(x, row * 0.13, rng.randf_range(-0.06, 0.06)), Vector3(0.2, 0.12, 1.25), WOOD.lightened(rng.randf() * 0.25), -p.turn)
+		"ashlar":
+			for k in 5:
+				var on := Vector3([-0.42, 0.42, 0.0, -0.3, 0.35][k], 0.46 if k > 2 else -0.04, [0.3, 0.26, -0.36, 0.05, 0.1][k]) * s
+				dressed.box(at + on.rotated(Vector3.UP, p.turn), Vector3(0.74, 0.48, 0.52) * s, STONE.lightened(rng.randf_range(0.0, 0.16)), -p.turn + rng.randf_range(-0.15, 0.15))
+		"statue":
+			dressed.box(at - Vector3(0, 0.05, 0), Vector3(0.95, 0.3, 0.95), STONE.darkened(0.08), -p.turn)
+			dressed.box(at + Vector3(0, 0.22, 0), Vector3(0.7, 0.75, 0.7), STONE, -p.turn)
+			dressed.box(at + Vector3(0, 0.95, 0), Vector3(0.86, 0.12, 0.86), STONE.lightened(0.1), -p.turn)
+			var t := Transform3D(Basis(Vector3.UP, p.turn), at + Vector3(0, 1.05, 0))
+			var pale := STONE.lightened(0.18)
+			dressed.lathe(t.origin, [Vector2(0.3, 0), Vector2(0.24, 0.5), Vector2(0.17, 0.8), Vector2(0.24, 1.1), Vector2(0.1, 1.24)], pale, 10)
+			dressed.lathe(t.origin, [Vector2(0.0, 1.18), Vector2(0.13, 1.28), Vector2(0.13, 1.42), Vector2(0.0, 1.54)], pale, 9)
+			dressed.rod(t * Vector3(0.2, 1.08, 0), t * Vector3(0.36, 0.78, 0.2), 0.065, pale)
+			dressed.rod(t * Vector3(-0.2, 1.08, 0), t * Vector3(-0.42, 1.42, 0.1), 0.065, pale)
+			dressed.rod(t * Vector3(-0.42, 0.9, 0.1), t * Vector3(-0.42, 1.95, 0.1), 0.035, BRASS, 6)
+		"candles":
+			dressed.lathe(at, [Vector2(0.5, -0.05), Vector2(0.5, 0.12), Vector2(0.4, 0.2), Vector2(0.0, 0.2)], STONE.darkened(0.1), 10)
+			for k in 3:
+				var foot := at + Vector3(0.0 if k == 0 else 0.24, 0.18, 0).rotated(Vector3.UP, p.turn + k * 2.3)
+				_candle(kits, foot, [0.15, 0.1, 0.09][k] * s, [1.25, 0.7, 0.45][k] * s, Color("fff0cf") if k != 1 else Color("f3b8a0"))
+		"mirror":
+			var t := Transform3D(Basis(Vector3.UP, p.turn) * Basis(Vector3.RIGHT, -0.12), at)
+			for x: int in [-1, 1]:
+				dressed.rod(t * Vector3(x * 0.55, -0.05, 0), t * Vector3(x * 0.55, 2.0, 0), 0.07, BRASS, 7)
+				dressed.rod(t * Vector3(x * 0.55, 0.5, 0), t * Vector3(x * 0.55, 0.03, -0.42), 0.05, BRASS.darkened(0.2), 6)
+			var last := t * Vector3(0.55, 2.0, 0)
+			for k in 8:
+				var next := t * Vector3(cos(PI * (k + 1) / 8) * 0.55, 2.0 + sin(PI * (k + 1) / 8) * 0.5, 0)
+				kits.cloth.tri(t * Vector3(0, 2.0, 0.03), next + t.basis.z * 0.03, last + t.basis.z * 0.03, Color("a9d8ea"))
+				dressed.tri(t * Vector3(0, 2.0, -0.03), last - t.basis.z * 0.03, next - t.basis.z * 0.03, BRASS.darkened(0.35))
+				last = next
+			dressed.torus(t * Vector3(0, 2.0, 0), t.basis.x * 0.55, t.basis.y * 0.5, 0.07, BRASS, 10, 7, 0.5)
+			dressed.rod(t * Vector3(-0.55, 0.3, 0), t * Vector3(0.55, 0.3, 0), 0.07, BRASS, 7)
+			# Two bright bands run across the glass.
+			for band: Array in [[-0.52, 0.52, 0.3, 2.0, Color("a9d8ea"), 0.03], [-0.36, -0.1, 0.5, 1.9, Color("e6f7ff"), 0.045], [0.06, 0.16, 0.5, 1.9, Color("e6f7ff"), 0.045]]:
+				kits.cloth.quad(t * Vector3(band[0], band[3], band[5]), t * Vector3(band[1], band[3], band[5]), t * Vector3(band[1], band[2], band[5]), t * Vector3(band[0], band[2], band[5]), band[4])
+			dressed.quad(t * Vector3(0.52, 2.0, -0.03), t * Vector3(-0.52, 2.0, -0.03), t * Vector3(-0.52, 0.3, -0.03), t * Vector3(0.52, 0.3, -0.03), BRASS.darkened(0.35))
+		"anvil":
+			var iron := Color("5d666f")
+			kits.plank.lathe(at, [Vector2(0.34, -0.05), Vector2(0.3, 0.42), Vector2(0.0, 0.43)], WOOD.darkened(0.3), 9)
+			dressed.box(at + Vector3(0, 0.42, 0), Vector3(0.42, 0.12, 0.28), iron, -p.turn)
+			dressed.box(at + Vector3(0, 0.52, 0), Vector3(0.24, 0.16, 0.18), iron.darkened(0.1), -p.turn)
+			dressed.box(at + Vector3(0, 0.66, 0), Vector3(0.62, 0.16, 0.27), iron.lightened(0.1), -p.turn)
+			dressed.box(at + Vector3(0.42, 0.7, 0).rotated(Vector3.UP, p.turn), Vector3(0.3, 0.1, 0.14), iron.lightened(0.1), -p.turn)
+		"balloons":
+			kits.plank.rod(at, at + Vector3(0, 1.0, 0), 0.06, WOOD.darkened(0.2))
+			kits.plank.lathe(at, [Vector2(0.32, -0.05), Vector2(0.26, 0.2), Vector2(0.0, 0.22)], WOOD, 8)
+			for k in 7:
+				var on := at + Vector3(cos(k * 1.05) * 0.42, 2.3, sin(k * 1.05) * 0.42) + Vector3(0, 0.24 * (k % 3), 0)
+				if k == 6:
+					on = at + Vector3(0, 3.0, 0)
+				dressed.rod(at + Vector3(0, 1.0, 0), on, 0.012, Color("fff4de"), 4)
+				kits.cloth.lathe(on, [Vector2(0.0, -0.02), Vector2(0.14, 0.12), Vector2(0.22, 0.32), Vector2(0.17, 0.5), Vector2(0.0, 0.58)], [Color("e8583c"), Color("f2bf45"), Color("4aa39a"), Color("d76a9c"), Color("5f7fd0")][k % 5], 9)
 		"bench":
 			_put(places, "Bench", at, 0.62, p.turn)
 
@@ -510,6 +573,40 @@ func _tower(kits: Dictionary, at: Vector3, r: float, tall: float) -> void:
 		var out := lerpf(r, r * 0.86, y / tall) - 0.02
 		kits.dressed.box(at + Vector3(0, y - 0.1, out), Vector3(0.44, 0.98, 0.1), STONE)
 		kits.dressed.box(at + Vector3(0, y, out + 0.035), Vector3(0.24, 0.72, 0.08), Color("20262e"))
+
+
+## A barrel with its foot at the origin of "t", standing along the y of it.
+func cask(kits: Dictionary, t: Transform3D, r: float, tall: float) -> void:
+	var kit: MeshKit = kits.plank
+	var rings := [[0.0, 0.82], [0.25, 0.97], [0.5, 1.02], [0.75, 0.97], [1.0, 0.82]]
+	for k in 12:
+		var a := Vector3(cos(TAU * k / 12), 0, sin(TAU * k / 12)) * r
+		var b := Vector3(cos(TAU * (k + 1) / 12), 0, sin(TAU * (k + 1) / 12)) * r
+		for j in 4:
+			var low := Vector3(0, rings[j][0] * tall, 0)
+			var high := Vector3(0, rings[j + 1][0] * tall, 0)
+			kit.quad(t * (a * rings[j][1] + low), t * (b * rings[j][1] + low), t * (b * rings[j + 1][1] + high), t * (a * rings[j + 1][1] + high), WOOD.lightened(0.1 * (k % 2)))
+		for end: float in [0.03, 0.97]:
+			var mid := t * Vector3(0, end * tall, 0)
+			var on: Array[Vector3] = [mid + t.basis * a * 0.82, mid + t.basis * b * 0.82]
+			if end < 0.5:
+				on.reverse()
+			kit.tri(mid, on[0], on[1], WOOD.lightened(0.05 + 0.12 * (k % 2)))
+		for hoop: Array in [[0.13, 0.955], [0.87, 0.955], [0.38, 1.03], [0.62, 1.03]]:
+			var low := Vector3(0, (hoop[0] - 0.035) * tall, 0)
+			var high := Vector3(0, (hoop[0] + 0.035) * tall, 0)
+			kits.dressed.quad(t * (a * hoop[1] + low), t * (b * hoop[1] + low), t * (b * hoop[1] + high), t * (a * hoop[1] + high), Color("59626c"))
+
+
+## Wax that has run down, and a flame.
+func _candle(kits: Dictionary, foot: Vector3, r: float, tall: float, wax: Color) -> void:
+	kits.cloth.lathe(foot, [Vector2(r * 1.5, -0.03), Vector2(r * 1.35, r * 0.4), Vector2(r, r * 0.8), Vector2(r * 0.96, tall), Vector2(r * 0.6, tall - r * 0.12), Vector2(0.0, tall - r * 0.2)], wax, 10 if tall < 3 else 18)
+	for k in 5:
+		var out := Vector3(cos(k * 1.35), 0, sin(k * 1.35)) * r * 0.95
+		var low: float = tall * [0.45, 0.72, 0.58, 0.8, 0.35][k]
+		kits.cloth.rod(foot + out + Vector3(0, low, 0), foot + out + Vector3(0, tall, 0), r * 0.2, wax.lightened(0.3), 6 if tall < 3 else 9)
+	kits.dressed.rod(foot + Vector3(0, tall - r * 0.2, 0), foot + Vector3(0, tall + r * 0.35, 0), r * 0.07 + 0.01, Color("3a3238"), 5)
+	kits.light.lathe(foot + Vector3(0, tall + r * 0.2, 0), [Vector2(0.0, 0.0), Vector2(r * 0.42, r * 0.5), Vector2(r * 0.36, r * 0.95), Vector2(0.0, r * 2.0)], Color.WHITE, 8)
 
 
 ## A cottage, sometimes with a storey more.
@@ -607,6 +704,33 @@ func _mark(kits: Dictionary, places: Dictionary, at: Vector3, kind: String, rng:
 				var a := PI * k / 6
 				stone.box(at + Vector3(cos(a) * 0.85, 1.9 + sin(a) * 0.95, 0), Vector3(0.44, 0.44, 0.8), STONE.lightened(0.08 * (k % 2)))
 			kits.brick.box(at + Vector3(0, 3.0, 0), Vector3(1.7, 0.55, 0.7), BRICK)
+		"tun":
+			var t := Transform3D(Basis(Vector3.UP, 0.35) * Basis(Vector3.RIGHT, PI / 2), at + Vector3(-0.42, 1.6, -1.15))
+			cask(kits, t, 1.3, 2.6)
+			for z: float in [-0.75, 0.75]:
+				kits.plank.box(at + Vector3(0, -0.05, z).rotated(Vector3.UP, 0.35), Vector3(2.2, 0.5, 0.3), WOOD.darkened(0.35), -0.35)
+				for x: int in [-1, 1]:
+					kits.plank.box(at + Vector3(x * 0.95, 0.4, z).rotated(Vector3.UP, 0.35), Vector3(0.35, 0.5, 0.3), WOOD.darkened(0.35), -0.35)
+			var tap := at + Vector3(0, 0.85, 1.3).rotated(Vector3.UP, 0.35)
+			stone.rod(tap - Vector3(0, 0, 0.2).rotated(Vector3.UP, 0.35), tap + Vector3(0, 0, 0.3).rotated(Vector3.UP, 0.35), 0.08, BRASS, 8)
+			stone.rod(tap + Vector3(0, 0, 0.26).rotated(Vector3.UP, 0.35), tap + Vector3(0, -0.22, 0.26).rotated(Vector3.UP, 0.35), 0.06, BRASS, 8)
+			stone.rod(tap + Vector3(-0.14, 0.18, 0.1).rotated(Vector3.UP, 0.35), tap + Vector3(0.14, 0.18, 0.1).rotated(Vector3.UP, 0.35), 0.04, BRASS, 6)
+			_put(places, "Bucket_Wooden_1", tap + Vector3(0.1, -0.85, 0.32), 1.0)
+		"key":
+			stone.lathe(at, [Vector2(1.0, -0.05), Vector2(1.0, 0.2), Vector2(0.8, 0.26), Vector2(0.72, 0.85), Vector2(0.86, 0.95), Vector2(0.86, 1.08), Vector2(0.0, 1.08)], STONE.darkened(0.04), 8, false, PI / 8)
+			stone.rod(at + Vector3(0, 1.0, 0), at + Vector3(0, 4.0, 0), 0.17, BRASS, 10)
+			for y: float in [1.35, 3.5, 3.85]:
+				stone.lathe(at + Vector3(0, y, 0), [Vector2(0.17, 0), Vector2(0.28, 0.06), Vector2(0.28, 0.16), Vector2(0.17, 0.22)], BRASS.lightened(0.15), 10)
+			for tooth: Array in [[1.75, 0.85], [2.2, 0.6], [2.62, 0.85]]:
+				stone.box(at + Vector3(tooth[1] / 2, tooth[0], 0), Vector3(tooth[1], 0.3, 0.2), BRASS)
+			stone.box(at + Vector3(0.3, 1.75, 0), Vector3(0.42, 1.17, 0.2), BRASS.darkened(0.05))
+			for loop: Array in [[Vector3(0, 5.2, 0), 0.48], [Vector3(-0.56, 4.5, 0), 0.4], [Vector3(0.56, 4.5, 0), 0.4]]:
+				stone.torus(at + loop[0], Vector3.RIGHT * loop[1], Vector3.UP * loop[1], 0.13, BRASS, 18, 8)
+			stone.lathe(at + Vector3(0, 3.95, 0), [Vector2(0.24, 0.0), Vector2(0.34, 0.2), Vector2(0.3, 0.42), Vector2(0.0, 0.6)], BRASS, 10)
+		"candle":
+			for k in 3:
+				stone.lathe(at, [Vector2(1.4 - k * 0.3, k * 0.22 - 0.05), Vector2(1.4 - k * 0.3, k * 0.22 + 0.2), Vector2(1.0 - k * 0.3, k * 0.22 + 0.2)], STONE.darkened(0.1 - k * 0.05), 12, false)
+			_candle(kits, at + Vector3(0, 0.6, 0), 0.62, 4.6, Color("fff0cf"))
 		"dovecote":
 			stone.lathe(at, [Vector2(1.1, -0.05), Vector2(1.1, 0.25), Vector2(0.95, 0.35)], STONE.darkened(0.1), 14)
 			kits.brick.lathe(at, [Vector2(0.92, 0.3), Vector2(0.86, 2.9)], Color("fff2e0"), 14)

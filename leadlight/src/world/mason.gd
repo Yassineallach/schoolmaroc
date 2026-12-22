@@ -44,12 +44,13 @@ func build(root: Node3D, kits: Dictionary, places: Dictionary, town: Dictionary,
 		await _b._breathe()
 	var one := {"spouts": _spout, "falls": _fall, "pools": _pool, "crossings": _footbridge, "houses": _house, "gates": _gate, "beds": _bed, "stalls": _stall,
 			"fountains": _fountain, "arbours": _arbour, "orreries": _orrery, "lookouts": _lookout, "naves": _nave, "marks": _mark,
-			"moats": _moat, "basins": _basin, "piers": _pier, "boats": _boat, "toadhouses": _toadhouse, "henges": _henge, "compasses": _compass}
+			"moats": _moat, "basins": _basin, "piers": _pier, "boats": _boat, "toadhouses": _toadhouse, "henges": _henge, "compasses": _compass,
+			"wheels": _wheel, "halls": _hall, "forges": _forge, "cranes": _crane, "scaffolds": _scaffold, "garlands": _garland, "tents": _tent, "carousels": _carousel, "ferris": _ferris}
 	for kind: String in one:
 		for each: Dictionary in _plot.part(kind):
 			one[kind].call(each)
 			await _b._breathe()
-	var along := {"walls": _wall, "fences": _fence, "hedges": _hedge, "pales": _pales, "cloisters": _cloister}
+	var along := {"walls": _wall, "fences": _fence, "hedges": _hedge, "pales": _pales, "cloisters": _cloister, "rails": _rail, "ramparts": _rampart}
 	for kind: String in along:
 		for line: Array in _plot.part(kind):
 			along[kind].call(line)
@@ -703,6 +704,322 @@ func _lookout(l: Dictionary) -> void:
 	_kits.slate.lathe(t.origin, [Vector2(1.5, 4.5), Vector2(0.8, 5.15), Vector2(0.04, 5.9)], Color("d98a6a"), 4, false, PI / 4 - l.turn)
 
 
+## A board from "a" to "b". "side" is half its width as a vector.
+func _slab(kit: MeshKit, a: Vector3, b: Vector3, side: Vector3, thick: float, c: Color) -> void:
+	var up := (b - a).cross(side).normalized() * thick / 2
+	var along := b - a
+	var mid := (a + b) / 2
+	for face: Array in [[up, side, along / 2], [side, along / 2, up], [along / 2, up, side]]:
+		for way: int in [-1, 1]:
+			var at: Vector3 = mid + face[0] * way
+			var q: Array[Vector3] = [at - face[1] - face[2], at + face[1] - face[2], at + face[1] + face[2], at - face[1] + face[2]]
+			if (q[2] - q[0]).cross(q[1] - q[0]).dot(face[0] * way) < 0:
+				q.reverse()
+			kit.quad(q[0], q[1], q[2], q[3], c)
+
+
+## Turned like a lathe, but every segment has the other colour.
+func _striped(at: Vector3, outline: Array, n: int, a: Color, b: Color) -> void:
+	for k in n:
+		var from := Vector3(cos(TAU * k / n), 0, sin(TAU * k / n))
+		var to := Vector3(cos(TAU * (k + 1) / n), 0, sin(TAU * (k + 1) / n))
+		for j in outline.size() - 1:
+			var low: Vector2 = outline[j]
+			var high: Vector2 = outline[j + 1]
+			_kits.cloth.quad(at + from * low.x + Vector3(0, low.y, 0), at + to * low.x + Vector3(0, low.y, 0), at + to * high.x + Vector3(0, high.y, 0), at + from * high.x + Vector3(0, high.y, 0), a if k % 2 else b)
+
+
+func _flag(at: Vector3, tall: float, c: Color) -> void:
+	_kits.plank.rod(at, at + Vector3(0, tall, 0), 0.035, WOOD.darkened(0.2), 5)
+	_slab(_kits.cloth, at + Vector3(0.03, tall - 0.17, 0), at + Vector3(0.55, tall - 0.22, 0.08), Vector3(0, 0.13, 0), 0.04, c)
+
+
+## A wooden wheel that turns about the x of "t", with boards between its two rims.
+func _drum(t: Transform3D, r: float, wide: float, boards: int) -> void:
+	var kit: MeshKit = _kits.plank
+	for x: int in [-1, 1]:
+		var hub := t * Vector3(x * wide / 2, 0, 0)
+		kit.torus(hub, t.basis.y * r, t.basis.z * r, 0.07, WOOD.darkened(0.15), 16, 5)
+		for k in 4:
+			var out := (t.basis.y * cos(PI * k / 4) + t.basis.z * sin(PI * k / 4)) * r
+			kit.rod(hub - out, hub + out, 0.05, WOOD.darkened(0.25))
+	kit.rod(t * Vector3(-wide / 2 - 0.35, 0, 0), t * Vector3(wide / 2 + 0.35, 0, 0), 0.11, WOOD.darkened(0.4), 8)
+	for k in boards:
+		var out := t.basis.y * cos(TAU * k / boards) + t.basis.z * sin(TAU * k / boards)
+		_slab(kit, t * Vector3(-wide / 2, 0, 0) + out * r, t * Vector3(wide / 2, 0, 0) + out * r, out * 0.2, 0.05, WOOD.lightened(0.05 * (k % 2)))
+
+
+## A mill wheel in the stream. Its axle rests on two trestles.
+func _wheel(w: Dictionary) -> void:
+	var t := Transform3D(Basis(Vector3.UP, w.turn), _v(_plot.centre + w.at, _h + w.r * 0.78))
+	_drum(t, w.r, 0.7, 12)
+	for x: int in [-1, 1]:
+		for z: int in [-1, 1]:
+			_kits.plank.rod(t * Vector3(x * 0.62, 0, 0), t * Vector3(x * 0.66, -w.r * 0.78 - 0.3, z * 0.5), 0.08, WOOD.darkened(0.35))
+
+
+## A market hall: a slate roof on pillars, with tables of goods below and a clock on top.
+func _hall(h: Dictionary) -> void:
+	var t := Transform3D(Basis(Vector3.UP, h.turn), _at(h.at))
+	var kit: MeshKit = _kits.dressed
+	var turn: float = -h.turn
+	var half: Vector2 = h.span / 2
+	kit.box(t.origin - Vector3(0, 0.05, 0), Vector3(half.x * 2, 0.22, half.y * 2), STONE.darkened(0.05), turn)
+	var n := roundi(half.x * 2 / 1.5)
+	for z: int in [-1, 1]:
+		for k in n + 1:
+			var foot := t * Vector3(lerpf(-half.x + 0.3, half.x - 0.3, float(k) / n), 0.15, z * (half.y - 0.3))
+			kit.lathe(foot, [Vector2(0.24, 0), Vector2(0.24, 0.2), Vector2(0.15, 0.3), Vector2(0.14, 1.8), Vector2(0.26, 2.0)], STONE.lightened(0.08), 8)
+		_kits.plank.box(t * Vector3(0, 2.12, z * (half.y - 0.3)), Vector3(half.x * 2, 0.24, 0.3), WOOD.darkened(0.2), turn)
+	for x: int in [-1, 1]:
+		_kits.plank.box(t * Vector3(x * (half.x - 0.3), 2.12, 0), Vector3(0.3, 0.24, half.y * 2 - 0.4), WOOD.darkened(0.2), turn)
+	var front := t * Vector3(-half.x - 0.08, 2.3, 0)
+	var back := t * Vector3(half.x + 0.08, 2.3, 0)
+	_ridge(front, back, half.y + 0.3, 1.35)
+	for end: Array in [[-1, half.x - 0.05], [1, half.x - 0.05]]:
+		var x: float = end[0] * end[1]
+		var q: Array[Vector3] = [t * Vector3(x, 2.3, -half.y * end[0]), t * Vector3(x, 3.6, 0), t * Vector3(x, 2.3, half.y * end[0])]
+		_kits.brick.tri(q[2], q[1], q[0], IslandBuilder.BRICK)
+	for k in n:
+		var at := t * Vector3(lerpf(-half.x + 0.3, half.x - 0.3, (k + 0.5) / n), 0.17, half.y * 0.35)
+		_kits.plank.box(at, Vector3(1.05, 0.55, 0.6), WOOD.darkened(0.1 * (k % 2)), turn)
+		for j in 5:
+			_kits.cloth.lathe(at + Vector3((j - 2) * 0.19, 0.6, 0.12 * (j % 2)).rotated(Vector3.UP, h.turn), [Vector2(0.0, -0.07), Vector2(0.1, 0.0), Vector2(0.08, 0.1), Vector2(0.0, 0.14)], [Color("e8412e"), Color("f0b43c"), Color("7fb84a"), Color("b8479a")][(j + k) % 4], 6)
+	var top := t * Vector3(0, 3.3, 0)
+	_kits.brick.box(top, Vector3(0.95, 1.5, 0.95), IslandBuilder.BRICK, turn)
+	kit.box(top + Vector3(0, 1.46, 0), Vector3(1.12, 0.12, 1.12), STONE.lightened(0.1), turn)
+	_kits.slate.lathe(top + Vector3(0, 1.56, 0), [Vector2(0.86, 0), Vector2(0.4, 0.7), Vector2(0.03, 1.5)], SLATE, 4, false, PI / 4 + turn)
+	var face := t * Vector3(0, 4.25, 0.49)
+	var out := t.basis.z
+	kit.rod(face - out * 0.05, face + out * 0.03, 0.4, IslandBuilder.BRASS, 14)
+	_round(_kits.cloth, face + out * 0.035, out, 0.34, Color("fff8ea"))
+	_slab(_kits.dressed, face + out * 0.06, face + out * 0.06 + Vector3(0, 0.26, 0), t.basis.x * 0.02, 0.02, Color("20262e"))
+	_slab(_kits.dressed, face + out * 0.06, face + out * 0.06 + t.basis.x * 0.18, Vector3(0, 0.02, 0), 0.02, Color("20262e"))
+
+
+## A flat disc that faces "out".
+func _round(kit: MeshKit, at: Vector3, out: Vector3, r: float, c: Color, n := 14) -> void:
+	var u := out.cross(Vector3.UP if absf(out.y) < 0.9 else Vector3.RIGHT).normalized()
+	var v := u.cross(out)
+	for k in n:
+		kit.tri(at, at + (u * cos(TAU * k / n) + v * sin(TAU * k / n)) * r, at + (u * cos(TAU * (k + 1) / n) + v * sin(TAU * (k + 1) / n)) * r, c)
+
+
+## An open smithy with a fire under a wide chimney.
+func _forge(f: Dictionary) -> void:
+	var t := Transform3D(Basis(Vector3.UP, f.turn), _at(f.at))
+	var turn: float = -f.turn
+	var half: Vector2 = f.span / 2
+	_kits.dressed.box(t.origin - Vector3(0, 0.05, 0), Vector3(half.x * 2, 0.14, half.y * 2), STONE.darkened(0.15), turn)
+	_kits.brick.box(t * Vector3(0, 0, -half.y + 0.15), Vector3(half.x * 2, 2.1, 0.3), IslandBuilder.BRICK, turn)
+	for x: int in [-1, 1]:
+		_kits.brick.box(t * Vector3(x * (half.x - 0.15), 0, -half.y * 0.45), Vector3(0.3, 2.1, half.y * 1.1), IslandBuilder.BRICK, turn)
+		_kits.plank.rod(t * Vector3(x * (half.x - 0.15), 0, half.y - 0.15), t * Vector3(x * (half.x - 0.15), 2.05, half.y - 0.15), 0.1, WOOD.darkened(0.3))
+	_ridge(t * Vector3(-half.x - 0.08, 2.05, 0), t * Vector3(half.x + 0.08, 2.05, 0), half.y + 0.25, 1.0)
+	_kits.dressed.box(t * Vector3(-0.5, 0, -half.y + 0.75), Vector3(1.25, 0.75, 0.9), STONE.darkened(0.2), turn)
+	_kits.light.box(t * Vector3(-0.5, 0.74, -half.y + 0.75), Vector3(0.85, 0.16, 0.6), Color.WHITE, turn, 0.7)
+	_kits.light.box(t * Vector3(-0.5, 0.86, -half.y + 0.75), Vector3(0.4, 0.4, 0.3), Color.WHITE, turn + 0.5, 0.3)
+	_kits.brick.box(t * Vector3(-0.5, 1.6, -half.y + 0.45), Vector3(0.9, 2.9, 0.8), IslandBuilder.BRICK, turn, 0.8)
+	_kits.dressed.box(t * Vector3(-0.5, 4.45, -half.y + 0.45), Vector3(0.92, 0.16, 0.84), STONE.lightened(0.05), turn)
+	_kits.light.box(t * Vector3(-0.5, 4.56, -half.y + 0.45), Vector3(0.4, 0.1, 0.35), Color.WHITE, turn)
+	_b._prop(_kits, _places, {"kind": "anvil", "at": _plot.centre + f.at + Vector2(0.6, 0.35).rotated(turn), "size": 0.9, "turn": f.turn + 0.3}, _plot.island, _rng)
+
+
+## A crane of beams with a wheel to walk in. A block of stone hangs from it.
+func _crane(c: Dictionary) -> void:
+	var t := Transform3D(Basis(Vector3.UP, c.turn), _at(c.at))
+	var kit: MeshKit = _kits.plank
+	var dark := WOOD.darkened(0.25)
+	kit.rod(t * Vector3(0, -0.05, 0), t * Vector3(0, 4.6, 0), 0.17, dark, 8)
+	for k in 4:
+		var out := Vector3(cos(PI / 2 * k + PI / 4), 0, sin(PI / 2 * k + PI / 4)) * 1.15
+		kit.rod(t * out, t * Vector3(0, 1.7, 0), 0.09, dark)
+		kit.rod(t * out, t * -out, 0.09, dark)
+	kit.rod(t * Vector3(-1.1, 3.4, 0), t * Vector3(3.0, 5.6, 0), 0.13, WOOD, 8)
+	kit.rod(t * Vector3(0, 2.6, 0), t * Vector3(1.5, 4.75, 0), 0.08, dark)
+	_drum(Transform3D(t.basis.rotated(Vector3.UP, PI / 2), t * Vector3(-0.75, 1.2, 0)), 1.0, 0.6, 10)
+	var tip := t * Vector3(3.0, 5.55, 0)
+	var hook := t * Vector3(3.0, 2.5, 0)
+	kit.rod(tip, hook, 0.03, Color("d8c398"), 5)
+	kit.rod(t * Vector3(-0.75, 2.2, 0), t * Vector3(-1.0, 3.45, 0), 0.03, Color("d8c398"), 5)
+	kit.rod(t * Vector3(-1.0, 3.5, 0), tip, 0.03, Color("d8c398"), 5)
+	_kits.dressed.box(hook - Vector3(0, 0.85, 0), Vector3(0.75, 0.5, 0.55), STONE.lightened(0.1), 0.4)
+	for x: int in [-1, 1]:
+		kit.rod(hook, hook + Vector3(x * 0.33, -0.36, 0).rotated(Vector3.UP, -0.4), 0.025, Color("d8c398"), 5)
+
+
+## A round tower that is still being built, in a cage of poles and planks.
+func _scaffold(s: Dictionary) -> void:
+	var at := _at(s.at)
+	var r: float = s.r
+	var tall: float = s.tall
+	_kits.dressed.lathe(at, [Vector2(r * 1.15, -0.05), Vector2(r * 1.15, 0.3), Vector2(r, 0.4)], STONE.darkened(0.1), 14)
+	_kits.brick.lathe(at, [Vector2(r, 0.3), Vector2(r * 0.96, tall)], IslandBuilder.BRICK, 14)
+	_kits.brick.lathe(at, [Vector2(r * 0.96, tall), Vector2(r * 0.7, tall)], IslandBuilder.BRICK.darkened(0.2), 14)
+	_kits.dressed.lathe(at, [Vector2(r * 0.7, tall), Vector2(r * 0.7, tall - 0.6), Vector2(0.0, tall - 0.6)], Color("3a3f48"), 14)
+	for k in 9:
+		var a := TAU * k / 14
+		for row in [2, 2, 3, 3, 2, 1, 1, 0, 1][k]:
+			_kits.dressed.box(at + Vector3(cos(a) * r * 0.83, tall + row * 0.26, sin(a) * r * 0.83), Vector3(r * 0.27, 0.25, r * 0.4), _grey().lightened(0.1), a)
+	var kit: MeshKit = _kits.plank
+	var far := r + 0.65
+	for k in 8:
+		var a := Vector3(cos(TAU * k / 8), 0, sin(TAU * k / 8)) * far
+		var b := Vector3(cos(TAU * (k + 1) / 8), 0, sin(TAU * (k + 1) / 8)) * far
+		kit.rod(at + a, at + a + Vector3(0, tall + 0.9, 0), 0.06, WOOD.darkened(0.2))
+		for level in 2:
+			var y := tall * (0.45 if level == 0 else 0.85)
+			_slab(kit, at + a * 0.86 + Vector3(0, y, 0), at + b * 0.86 + Vector3(0, y, 0), a.lerp(b, 0.5).normalized() * 0.24, 0.07, WOOD.lightened(0.05 * ((k + level) % 2)))
+			kit.rod(at + a + Vector3(0, y + 0.5, 0), at + b + Vector3(0, y + 0.5, 0), 0.04, WOOD)
+		if k % 2 == 0:
+			kit.rod(at + a, at + b + Vector3(0, tall * 0.45, 0), 0.04, WOOD.darkened(0.1))
+
+
+## A line between two poles, with lanterns or little flags on it.
+func _garland(g: Dictionary) -> void:
+	var from := _at(g.from)
+	var to := _at(g.to)
+	var tall: float = g.get("high", 3.2)
+	var colours := [Color("e8583c"), Color("f2bf45"), Color("4aa39a"), Color("d76a9c"), Color("5f7fd0")]
+	for foot: Vector3 in [from, to]:
+		_kits.plank.lathe(foot, [Vector2(0.12, -0.05), Vector2(0.07, 0.3), Vector2(0.045, tall + 0.1)], WOOD.darkened(0.1), 7)
+		_kits.dressed.lathe(foot + Vector3(0, tall + 0.08, 0), [Vector2(0.05, 0), Vector2(0.11, 0.1), Vector2(0.0, 0.24)], IslandBuilder.BRASS, 7)
+	var n := roundi(from.distance_to(to) / (0.95 if g.kind == "lamps" else 0.42))
+	var line := func(f: float) -> Vector3: return from.lerp(to, f) + Vector3(0, tall - sin(PI * f) * from.distance_to(to) * 0.09, 0)
+	for k in n:
+		_kits.dressed.rod(line.call(float(k) / n), line.call((k + 1.0) / n), 0.018, Color("4a4038"), 4)
+		var on: Vector3 = line.call((k + 0.5) / n)
+		if g.kind == "lamps":
+			var c: Color = [Color("e8583c"), Color("ffd27a"), Color("f2923c"), Color("fff0d0")][k % 4]
+			_kits.light.lathe(on - Vector3(0, 0.42, 0), [Vector2(0.09, 0.0), Vector2(0.19, 0.12), Vector2(0.19, 0.24), Vector2(0.09, 0.36)], c.lightened(0.45), 8)
+			for y: float in [-0.46, -0.08]:
+				_kits.dressed.lathe(on + Vector3(0, y, 0), [Vector2(0.0, 0.0), Vector2(0.11, 0.0), Vector2(0.11, 0.06), Vector2(0.0, 0.07)], c.darkened(0.45), 8)
+		else:
+			var way := (to - from).normalized() * 0.15
+			var out := way.cross(Vector3.UP).normalized() * 0.025
+			_kits.cloth.tri(on - way + out, on + way + out, on - Vector3(0, 0.38, 0) + out, colours[k % 5])
+			_kits.cloth.tri(on + way - out, on - way - out, on - Vector3(0, 0.38, 0) - out, colours[k % 5])
+
+
+## A round striped tent. Its door looks along "turn".
+func _tent(e: Dictionary) -> void:
+	var at := _at(e.at)
+	var r: float = e.r
+	var a := Color(e.cloth)
+	var b := Color("fff4de")
+	var wall := r * 0.35 + 0.95
+	_striped(at, [Vector2(r, -0.05), Vector2(r * 0.95, wall)], 14, a, b)
+	_striped(at, [Vector2(r * 1.14, wall - 0.3), Vector2(r * 1.12, wall), Vector2(r * 0.5, wall + r * 0.62), Vector2(0.05, wall + r * 1.25)], 14, b, a)
+	_kits.cloth.lathe(at, [Vector2(r * 0.95, wall - 0.1), Vector2(r * 1.13, wall - 0.29)], a.darkened(0.35), 14)
+	var t := Transform3D(Basis(Vector3.UP, e.turn), at)
+	_kits.dressed.box(t * Vector3(0, -0.02, r * 0.9), Vector3(0.75, wall * 0.78, 0.3), Color("2a2530"), -e.turn, 0.6)
+	for x: int in [-1, 1]:
+		_kits.cloth.box(t * Vector3(x * 0.42, 0, r * 0.94), Vector3(0.2, wall * 0.8, 0.26), a.lightened(0.15), -e.turn + x * 0.2, 0.6)
+	_flag(at + Vector3(0, wall + r * 1.22, 0), 0.8, a)
+
+
+## Horses on poles under a striped roof.
+func _carousel(c: Dictionary) -> void:
+	var at := _at(c.at)
+	var stone: MeshKit = _kits.dressed
+	stone.lathe(at, [Vector2(2.25, -0.05), Vector2(2.25, 0.22), Vector2(2.1, 0.3), Vector2(0.0, 0.3)], Color("d76a5c"), 16)
+	_striped(at, [Vector2(0.6, 0.3), Vector2(0.5, 2.7)], 8, Color("f2cf6a"), Color("fff4de"))
+	_striped(at, [Vector2(2.45, 2.45), Vector2(2.42, 2.85), Vector2(1.2, 3.55), Vector2(0.05, 4.3)], 16, Color("4aa39a"), Color("fff4de"))
+	_kits.cloth.lathe(at, [Vector2(0.5, 2.7), Vector2(2.43, 2.46)], Color("b8893c"), 16)
+	_flag(at + Vector3(0, 4.25, 0), 0.8, Color("e8583c"))
+	for k in 6:
+		var a := TAU * k / 6 + 0.2
+		var t := Transform3D(Basis(Vector3.UP, -a), at + Vector3(cos(a), 0, sin(a)) * 1.6 + Vector3(0, 1.0 + 0.22 * (k % 2), 0))
+		stone.rod(Vector3(t.origin.x, at.y + 0.3, t.origin.z), Vector3(t.origin.x, at.y + 2.6, t.origin.z), 0.035, IslandBuilder.BRASS, 6)
+		var coat: Color = [Color("fff8ea"), Color("8a6a52"), Color("3f4a5a")][k % 3]
+		var kit: MeshKit = _kits.cloth
+		kit.rod(t * Vector3(0, 0, -0.34), t * Vector3(0, 0.02, 0.3), 0.16, coat, 8)
+		_round(kit, t * Vector3(0, 0, -0.34), -t.basis.z, 0.16, coat, 8)
+		kit.rod(t * Vector3(0, 0.02, 0.26), t * Vector3(0, 0.42, 0.44), 0.1, coat, 7)
+		_slab(kit, t * Vector3(0, 0.42, 0.38), t * Vector3(0, 0.3, 0.68), t.basis.x * 0.07, 0.15, coat)
+		_slab(kit, t * Vector3(0, 0.12, 0.2), t * Vector3(0, 0.52, 0.34), t.basis.x * 0.04, 0.12, coat.darkened(0.4))
+		_slab(kit, t * Vector3(0, 0.05, -0.38), t * Vector3(0, -0.25, -0.5), t.basis.x * 0.05, 0.09, coat.darkened(0.4))
+		_slab(kit, t * Vector3(0, 0.16, -0.12), t * Vector3(0, 0.16, 0.12), t.basis.x * 0.15, 0.08, [Color("e8583c"), Color("5f7fd0"), Color("f2bf45")][k % 3])
+		for x: int in [-1, 1]:
+			for z: int in [-1, 1]:
+				kit.rod(t * Vector3(x * 0.09, -0.05, z * 0.24), t * Vector3(x * 0.09, -0.42, z * 0.38), 0.04, coat, 5)
+
+
+## A big wheel with eight cabins. It faces "turn".
+func _ferris(f: Dictionary) -> void:
+	var r: float = f.r
+	var mid := r + 1.15
+	var t := Transform3D(Basis(Vector3.UP, f.turn), _at(f.at))
+	var kit: MeshKit = _kits.plank
+	var paint := Color("fff4de")
+	for z: int in [-1, 1]:
+		for x: int in [-1, 1]:
+			_kits.cloth.rod(t * Vector3(x * r * 0.62, -0.05, z * 0.75), t * Vector3(0, mid, z * 0.55), 0.1, Color("d95f4a"), 8)
+		_kits.cloth.rod(t * Vector3(-r * 0.36, mid * 0.42, z * 0.67), t * Vector3(r * 0.36, mid * 0.42, z * 0.67), 0.06, Color("d95f4a"))
+		_kits.cloth.torus(t * Vector3(0, mid, z * 0.36), t.basis.x * r, t.basis.y * r, 0.06, paint, 24, 5)
+		_kits.cloth.torus(t * Vector3(0, mid, z * 0.36), t.basis.x * r * 0.6, t.basis.y * r * 0.6, 0.04, paint, 16, 5)
+	kit.rod(t * Vector3(0, mid, -0.7), t * Vector3(0, mid, 0.7), 0.16, WOOD.darkened(0.3), 8)
+	_round(_kits.dressed, t * Vector3(0, mid, 0.71), t.basis.z, 0.32, IslandBuilder.BRASS)
+	for k in 8:
+		var out := (t.basis.x * cos(TAU * k / 8 + 0.2) + t.basis.y * sin(TAU * k / 8 + 0.2)) * r
+		var pin := t * Vector3(0, mid, 0) + out
+		for z: int in [-1, 1]:
+			_kits.cloth.rod(t * Vector3(0, mid, z * 0.36), pin + t.basis.z * z * 0.36, 0.045, paint, 5)
+		kit.rod(pin - t.basis.z * 0.4, pin + t.basis.z * 0.4, 0.05, WOOD.darkened(0.2))
+		var c: Color = [Color("e8583c"), Color("f2bf45"), Color("4aa39a"), Color("5f7fd0")][k % 4]
+		_kits.cloth.lathe(pin - Vector3(0, 0.92, 0), [Vector2(0.0, 0.0), Vector2(0.24, 0.02), Vector2(0.36, 0.2), Vector2(0.36, 0.4)], c, 8)
+		_kits.cloth.lathe(pin - Vector3(0, 0.12, 0), [Vector2(0.42, 0.0), Vector2(0.2, 0.16), Vector2(0.0, 0.22)], c.lightened(0.2), 8)
+		for j in 4:
+			var post := Vector3(cos(PI / 2 * j + PI / 4), 0, sin(PI / 2 * j + PI / 4)) * 0.32
+			_kits.cloth.rod(pin + post - Vector3(0, 0.55, 0), pin + post - Vector3(0, 0.1, 0), 0.025, paint, 4)
+	kit.box(t.origin - Vector3(0, 0.05, 0), Vector3(r * 1.5, 0.22, 1.7), WOOD.darkened(0.15), -f.turn)
+
+
+## Iron railings with pointed bars between square posts.
+func _rail(line: Array) -> void:
+	var iron := Color("46505c")
+	var kit: MeshKit = _kits.dressed
+	for k in line.size() - 1:
+		var a: Vector2 = line[k]
+		var way: Vector2 = line[k + 1] - a
+		var n := maxi(1, roundi(way.length() / 1.6))
+		for j in n + 1:
+			if j < n or k == line.size() - 2:
+				var foot := _at(a + way * j / n)
+				kit.box(foot - Vector3(0, 0.05, 0), Vector3(0.24, 1.5, 0.24), iron, way.angle())
+				kit.lathe(foot + Vector3(0, 1.43, 0), [Vector2(0.06, 0), Vector2(0.13, 0.1), Vector2(0.0, 0.25)], IslandBuilder.BRASS, 7)
+			if j == n:
+				break
+			var from := _at(a + way * j / n)
+			var to := _at(a + way * (j + 1.0) / n)
+			for y: float in [0.2, 1.08]:
+				kit.rod(from + Vector3(0, y, 0), to + Vector3(0, y, 0), 0.035, iron, 5)
+			for b in 5:
+				var at := from.lerp(to, (b + 1.0) / 6)
+				kit.rod(at + Vector3(0, 0.05, 0), at + Vector3(0, 1.25, 0), 0.025, iron, 4)
+				kit.lathe(at + Vector3(0, 1.22, 0), [Vector2(0.055, 0), Vector2(0.0, 0.17)], iron.lightened(0.15), 4)
+
+
+## A town wall as tall as a man, with teeth.
+func _rampart(line: Array) -> void:
+	var kit: MeshKit = _kits.dressed
+	for k in line.size() - 1:
+		var a: Vector2 = _plot.centre + line[k]
+		var way: Vector2 = line[k + 1] - line[k]
+		var n := maxi(1, roundi(way.length() / 0.8))
+		var turn := way.angle()
+		for row in 4:
+			for j in n + row % 2:
+				var along := clampf((j + 0.5 - 0.5 * (row % 2)) / n, 0.0, 1.0)
+				var p := a + way * along
+				kit.box(_v(p, _b.atlas.height(p) + row * 0.42 - 0.05), Vector3(way.length() / n * (0.55 if row % 2 and j in [0, n] else 1.0) - 0.03, 0.4, 0.5), _grey(), turn)
+		for j in n:
+			var p := a + way * (j + 0.5) / n
+			kit.box(_v(p, _b.atlas.height(p) + 1.62), Vector3(way.length() / n + 0.01, 0.14, 0.64), STONE.lightened(0.08), turn)
+			if j % 2 == 0:
+				kit.box(_v(p, _b.atlas.height(p) + 1.75), Vector3(way.length() / n * 0.8, 0.42, 0.42), _grey(), turn)
+
+
 ## The other side of a thin quad, a little apart: the ink outline cannot tell corners that coincide.
 func _under(kit: MeshKit, q: Array[Vector3], gap: float, c: Color) -> void:
 	var low := Vector3(0, gap, 0)
@@ -825,7 +1142,7 @@ func _stall(s: Dictionary) -> void:
 			kit.rod(foot, foot + Vector3(0, 1.72 if z < 0 else 1.42, 0), 0.04, WOOD.darkened(0.3))
 	for k in 6:
 		var x0 := -0.84 + k * 0.28
-		var c := Color("c8463c") if k % 2 else Color("fff4de")
+		var c := Color(s.get("cloth", "c8463c")) if k % 2 else Color("fff4de")
 		var top: Array[Vector3] = [t * Vector3(x0, 1.76, -0.5), t * Vector3(x0 + 0.28, 1.76, -0.5), t * Vector3(x0 + 0.28, 1.42, 0.62), t * Vector3(x0, 1.42, 0.62)]
 		_kits.cloth.quad(top[0], top[1], top[2], top[3], c)
 		_under(_kits.cloth, top, 0.04, c.darkened(0.2))

@@ -102,6 +102,24 @@ func rod(a: Vector3, b: Vector3, r: float, colour: Color, sides := 6) -> void:
 			point(c[0] + c[1] * r, c[1], colour, Vector2(c[2], float(i) * r))
 
 
+## A closed ring of round section in the plane of "u" and "v", whose lengths are its radii.
+## "part" less than 1 leaves an arch that starts at "u".
+func torus(at: Vector3, u: Vector3, v: Vector3, thick: float, colour: Color, n := 16, sides := 7, part := 1.0) -> void:
+	var up := u.cross(v).normalized() * thick
+	for k in n:
+		var a := u * cos(TAU * part * k / n) + v * sin(TAU * part * k / n)
+		var b := u * cos(TAU * part * (k + 1) / n) + v * sin(TAU * part * (k + 1) / n)
+		for i in sides:
+			var t0 := TAU * i / sides
+			var t1 := TAU * (i + 1) / sides
+			var a0 := a.normalized() * cos(t0) * thick + up * sin(t0)
+			var a1 := a.normalized() * cos(t1) * thick + up * sin(t1)
+			var b0 := b.normalized() * cos(t0) * thick + up * sin(t0)
+			var b1 := b.normalized() * cos(t1) * thick + up * sin(t1)
+			for c: Array in [[a, a0, 0.0], [b, b1, 1.0], [b, b0, 1.0], [a, a0, 0.0], [a, a1, 0.0], [b, b1, 1.0]]:
+				point(at + c[0] + c[1], c[1] / thick, colour, Vector2((k + c[2]) * u.length() * TAU * part / n, i * thick))
+
+
 static func ring(sides: int, wobble := 0.0, rng: RandomNumberGenerator = null) -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	for i in sides:

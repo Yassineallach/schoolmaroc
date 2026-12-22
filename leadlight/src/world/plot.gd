@@ -3,6 +3,7 @@ class_name Plot
 ## Islands without a drawing are laid out by Atlas from a seed.
 
 const HOUSE := 0.46  # metres to a unit of the village kit
+const BUILT: Array[String] = ["houses", "halls", "forges", "ferris"]  # what stands on a rectangle
 const DECK := 0.06  # how far a pier lies above the grass
 const SUNK := 0.16  # how far the water lies below the grass
 
@@ -128,17 +129,20 @@ func _by(p: Vector2, line: PackedVector2Array, gap: float, closed: bool) -> bool
 	return false
 
 
-## Half the ground a house takes up, in metres.
+## Half the ground a building takes up, in metres.
 static func half(h: Dictionary) -> Vector2:
+	if h.has("span"):
+		return h.span / 2
 	return Vector2(h.size) * HOUSE + Vector2(0.12, 0.12)
 
 
 func in_house(p: Vector2, more := 0.0) -> bool:
-	for h: Dictionary in part("houses"):
-		var d: Vector2 = (p - centre - h.at).rotated(h.turn).abs()
-		var most := half(h) + Vector2(more, more)
-		if d.x < most.x and d.y < most.y:
-			return true
+	for kind in BUILT:
+		for h: Dictionary in part(kind):
+			var d: Vector2 = (p - centre - h.at).rotated(h.turn).abs()
+			var most := half(h) + Vector2(more, more)
+			if d.x < most.x and d.y < most.y:
+				return true
 	return false
 
 
@@ -170,7 +174,7 @@ func walkable(p: Vector2) -> bool:
 	for t: Dictionary in terraces:
 		if _by(p, t.edge, 0.45, true):
 			return false
-	for kind: Array in [["walls", 0.4], ["fences", 0.3], ["hedges", 0.45], ["pales", 0.35], ["cloisters", 0.45]]:
+	for kind: Array in [["walls", 0.4], ["fences", 0.3], ["hedges", 0.45], ["pales", 0.35], ["cloisters", 0.45], ["rails", 0.35], ["ramparts", 0.5]]:
 		for line: Array in part(kind[0]):
 			for k in line.size() - 1:
 				if p.distance_to(centre + Geometry2D.get_closest_point_to_segment(p - centre, line[k], line[k + 1])) < kind[1]:
@@ -188,11 +192,11 @@ func grows(p: Vector2) -> bool:
 	return paved(p) > 0.05
 
 
-## Metres to the closest square, less than 0 on it.
+## Metres to the closest square or street, less than 0 on it. A street has a second end, "to".
 func paved(p: Vector2) -> float:
 	var near := 2.0
 	for c: Dictionary in part("paved"):
-		near = minf(near, p.distance_to(centre + c.at) - c.r)
+		near = minf(near, (p - centre).distance_to(Geometry2D.get_closest_point_to_segment(p - centre, c.at, c.get("to", c.at))) - c.r)
 	return near
 
 
@@ -212,11 +216,17 @@ func blocks() -> Array[Vector3]:
 		for side: int in [-1, 1]:
 			var foot: Vector2 = centre + g.at + Vector2(side * 0.95, 0).rotated(-g.turn)
 			out.append(Vector3(foot.x, foot.y, 0.4))
-	for kind: Array in [["stalls", 0.8], ["beds", 0.5], ["fountains", 1.3], ["orreries", 0.9], ["lookouts", 1.0]]:
+	for kind: Array in [["stalls", 0.8], ["beds", 0.5], ["fountains", 1.3], ["orreries", 0.9], ["lookouts", 1.0], ["carousels", 2.3], ["cranes", 1.2]]:
 		for each: Dictionary in part(kind[0]):
 			out.append(Vector3(centre.x + each.at.x, centre.y + each.at.y, kind[1]))
 	for s: Vector3 in part("solid"):
 		out.append(Vector3(centre.x + s.x, centre.y + s.y, s.z))
+	for kind: Array in [["tents", 0.15], ["scaffolds", 0.75]]:
+		for each: Dictionary in part(kind[0]):
+			out.append(Vector3(centre.x + each.at.x, centre.y + each.at.y, each.r + kind[1]))
+	for g: Dictionary in part("garlands"):
+		for foot: Vector2 in [g.from, g.to]:
+			out.append(Vector3(centre.x + foot.x, centre.y + foot.y, 0.2))
 	for t: Dictionary in part("toadhouses"):
 		out.append(Vector3(centre.x + t.at.x, centre.y + t.at.y, t.r * 1.05))
 	for g: Dictionary in part("henges"):

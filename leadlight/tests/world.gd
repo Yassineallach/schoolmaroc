@@ -86,12 +86,18 @@ func _drawn() -> void:
 		var who: String = Isles.LIST[i].name
 		a.stand_on(i, i + 1)
 		check(plot.drawn.altars.size() == Levels.visible_ids(i).size() and plot.drawn.nooks.size() >= Levels.hidden_ids(i).size(), who + " has a place for every pane")
-		for h: Dictionary in plot.part("houses"):
-			check(not a.can_stand(plot.centre + h.at), who + ": nobody walks through a house")
-			for x: int in [-1, 1]:
-				for y: int in [-1, 1]:
-					var corner: Vector2 = plot.centre + h.at + ((Plot.half(h) - Vector2(0.4, 0.4)) * Vector2(x, y)).rotated(-h.turn)
-					check(a.island_at(corner) == i, "%s: the house at %s stands on it" % [who, h.at])
+		for kind in Plot.BUILT:
+			for h: Dictionary in plot.part(kind):
+				check(not a.can_stand(plot.centre + h.at), "%s: nobody walks through its %s" % [who, kind])
+				for x: int in [-1, 1]:
+					for y: int in [-1, 1]:
+						var corner: Vector2 = plot.centre + h.at + ((Plot.half(h) - Vector2(0.4, 0.4)) * Vector2(x, y)).rotated(-h.turn)
+						check(a.island_at(corner) == i, "%s: the one of its %s at %s stands on it" % [who, kind, h.at])
+		for kind: Array in [["tents", 0.0], ["scaffolds", 0.5], ["carousels", 2.2], ["cranes", 1.1]]:
+			for e: Dictionary in plot.part(kind[0]):
+				check(not a.can_stand(plot.centre + e.at), "%s: nobody walks through its %s" % [who, kind[0]])
+				for k in 8:
+					check(a.island_at(plot.centre + e.at + Vector2.from_angle(TAU * k / 8) * (e.get("r", 0.0) + kind[1])) == i, "%s: the one of its %s at %s stands on it" % [who, kind[0], e.at])
 		for s in plot.stream:
 			var p := Vector2(s.x, s.y)
 			check(plot._on_steps(p, 0.0) or not a.can_stand(p), who + ": nobody walks on water")
