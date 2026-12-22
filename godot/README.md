@@ -75,6 +75,9 @@ godot --path godot -- --autoplay --autoshow     # watch a full show with your ch
 
 ## Building the Android APK
 
+The launcher icons in `assets/icon/` are rendered from the orange hero by `tools/make_icon.tscn`.
+Keep the signing key safe: Android only installs an update over an older version when both were signed with the same key.
+
 1. Install the **Godot 4.7 export templates** (Editor > Manage Export Templates > Download).
 2. Install **JDK 17** and the **Android SDK** (platform-tools, build-tools 35, platform 35). Set their paths in Editor Settings > Export > Android.
 3. Godot creates a debug keystore automatically. For a release build, create your own:
