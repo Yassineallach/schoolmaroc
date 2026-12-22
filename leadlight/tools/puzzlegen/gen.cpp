@@ -751,12 +751,18 @@ int main(int argc, char **argv) {
                 if (!c.empty()) opt.push_back(c[rnd(c.size())]);
             }
             shuffle(opt.begin(), opt.end(), rng);
+            // One clue to a cell. Symbols move, so this has to be asked again each time.
+            auto onCell = [](const Clue &k) { return k.type <= PALI || k.type == COMPASS; };
+            auto room = [&](const Clue &k) {
+                auto there = [&](const Clue &f) { return (onCell(f) || f.type == ROSE) && f.a == k.a; };
+                return !onCell(k) || (none_of(fixed.begin(), fixed.end(), there) && none_of(opt.begin(), opt.end(), there));
+            };
             vector<Clue> pool = opt;
             map<int, int> held;
             opt.clear();
             for (size_t i = 0; i < pool.size();) {
                 int t = pool[i].type;
-                if (held[t] < s.clue[TN[t]].first) { held[t]++; opt.push_back(pool[i]); pool.erase(pool.begin() + i); } else i++;
+                if (held[t] < s.clue[TN[t]].first && room(pool[i])) { held[t]++; opt.push_back(pool[i]); pool.erase(pool.begin() + i); } else i++;
             }
             if (bounded && base.empty()) {
                 Spec s2 = s; s2.rose = 0; s2.solitude = -1; Problem q(s2, b, {}, false); q.enumerate(); base = q.cands; if (base.empty()) break; }
@@ -772,9 +778,6 @@ int main(int argc, char **argv) {
                 if (g > s.tier) { why[3]++; return false; }
                 sc = z; tr = g; return true;
             };
-            // Symbols move, so a mark for a cell can only be laid while no symbol is there, and the other way round.
-            auto onCell = [](const Clue &k) { return k.type <= PALI || k.type == COMPASS; };
-            auto room = [&](const Clue &k) { return !onCell(k) || none_of(fixed.begin(), fixed.end(), [&](const Clue &f) { return f.a == k.a; }); };
             // Each second answer is ruled out by a clue it breaks, or by moving a symbol inside its piece.
             for (int k = 0; k < 90 && now() - t0 < limit; k++) {
                 vector<Clue> all = fixed; all.insert(all.end(), opt.begin(), opt.end());
