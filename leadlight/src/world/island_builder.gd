@@ -16,9 +16,11 @@ var models := Models.new()
 var mats := {}  # island -> its materials by name
 
 signal _go_on
+const AIRY := ["puff", "flame", "flag"]  # these cast no shadow
 const HURRY := 1 << 50
 var _until := 0  # when the work has to pause, in microseconds
 var _wind := 1.0
+var _loose: Array = []  # moving parts of the island being built, as [place, how it moves, kits, places]
 
 
 func _init(a: Atlas) -> void:
@@ -66,7 +68,8 @@ func land(i: int) -> Node3D:
 	root.add_child(await _cliff(i))
 	await _breathe()
 	# Brick, dressed stone and slate are built here, the rest comes from the model kits.
-	var kits := {"brick": MeshKit.new(), "dressed": MeshKit.new(), "slate": MeshKit.new(), "plank": MeshKit.new(), "light": MeshKit.new(), "cloth": MeshKit.new(), "steam": MeshKit.new()}
+	var kits := _fresh_kits()
+	_loose = []
 	var places := {}  # model -> transforms
 	for id: String in Levels.by_island[i]:
 		_altar(kits, places, _on(atlas.altar(id)), rng)
@@ -89,7 +92,10 @@ func land(i: int) -> Node3D:
 		if not kits[id].is_empty():
 			await _aside(kits[id].fold)
 			await _breathe()
-			root.add_child(kits[id].node(mats[i][id]))
+			var m: MeshInstance3D = kits[id].node(mats[i][id])
+			if id in AIRY:
+				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			root.add_child(m)
 			await _breathe()
 	for id: String in places:
 		var list: Array[Transform3D] = []
@@ -98,8 +104,48 @@ func land(i: int) -> Node3D:
 		await _breathe()
 	if not town.is_empty():
 		await _settle(root, i, town)
+	await _hang(root, i)
 	await _scatter(root, i, rng)
 	return root
+
+
+static func _fresh_kits() -> Dictionary:
+	var kits := {}
+	for id: String in ["brick", "dressed", "slate", "plank", "light", "cloth", "steam", "puff", "flame", "flag"]:
+		kits[id] = MeshKit.new()
+	return kits
+
+
+## Keeps what "make" builds out of the big meshes, so that it can move about "pivot". Coordinates stay those of the world.
+func apart(pivot: Transform3D, how: Dictionary, make: Callable) -> void:
+	var kits := _fresh_kits()
+	var places := {}
+	make.call(kits, places)
+	_loose.append([pivot, how, kits, places])
+
+
+func _hang(root: Node3D, i: int) -> void:
+	for part: Array in _loose:
+		var back: Transform3D = part[0].affine_inverse()
+		var node := Moving.new(part[0], part[1])
+		for id: String in part[2]:
+			var kit: MeshKit = part[2][id]
+			if not kit.is_empty():
+				kit.shift(back)
+				await _aside(kit.fold)
+				await _breathe()
+				var m := kit.node(mats[i][id])
+				if not part[1].get("shade", true):
+					m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				node.add_child(m)
+		for id: String in part[3]:
+			var list: Array[Transform3D] = []
+			for place: Transform3D in part[3][id]:
+				list.append(back * place)
+			node.add_child(models.many(id, list, mats[i]))
+		root.add_child(node)
+		await _breathe()
+	_loose = []
 
 
 ## Joins the pieces of all houses and hangs them up.
@@ -435,14 +481,16 @@ func _prop(kits: Dictionary, places: Dictionary, p: Dictionary, i: int, rng: Ran
 				var out := Vector3(0, 0, -0.42 if k == 0 else -0.32).rotated(Vector3.UP, PI / 2 * k)
 				dressed.rod(top - Vector3(0, 0.55, 0), top - Vector3(0, 0.55, 0) + out, 0.03, Color("5d666f"), 5)
 				dressed.lathe(top - Vector3(0, 0.62, 0) + out, [Vector2(0.0, 0), Vector2(0.07, 0.07), Vector2(0.0, 0.14)], BRASS if k == 0 else Color("5d666f"), 6)
-			var way := Vector3(1, 0, 0).rotated(Vector3.UP, p.turn)
-			dressed.rod(top - way * 0.75, top + way * 0.7, 0.035, BRASS, 5)
-			dressed.box(top + way * 0.78 - Vector3(0, 0.1, 0), Vector3(0.2, 0.2, 0.05), BRASS, -p.turn)
-			dressed.box(top - way * 0.72 - Vector3(0, 0.15, 0), Vector3(0.3, 0.3, 0.05), BRASS.darkened(0.1), -p.turn)
-			# The cock above the arrow.
-			dressed.box(top + Vector3(0, 0.08, 0), Vector3(0.4, 0.24, 0.06), Color("d9694a"), -p.turn, 0.7)
-			dressed.box(top + way * 0.16 + Vector3(0, 0.26, 0), Vector3(0.14, 0.26, 0.06), Color("d9694a"), -p.turn)
-			dressed.box(top - way * 0.24 + Vector3(0, 0.2, 0), Vector3(0.2, 0.3, 0.06), Color("d9694a").darkened(0.15), -p.turn, 1.3)
+			apart(Transform3D(Basis.IDENTITY, top), {"kind": "veer", "shade": false, "phase": at.x}, func(own: Dictionary, _places: Dictionary) -> void:
+				var way := Vector3(1, 0, 0).rotated(Vector3.UP, p.turn)
+				own.dressed.rod(top - way * 0.75, top + way * 0.7, 0.035, BRASS, 5)
+				own.dressed.box(top + way * 0.78 - Vector3(0, 0.1, 0), Vector3(0.2, 0.2, 0.05), BRASS, -p.turn)
+				own.dressed.box(top - way * 0.72 - Vector3(0, 0.15, 0), Vector3(0.3, 0.3, 0.05), BRASS.darkened(0.1), -p.turn)
+				# The cock above the arrow.
+				own.dressed.box(top + Vector3(0, 0.08, 0), Vector3(0.4, 0.24, 0.06), Color("d9694a"), -p.turn, 0.7)
+				own.dressed.box(top + way * 0.16 + Vector3(0, 0.26, 0), Vector3(0.14, 0.26, 0.06), Color("d9694a"), -p.turn)
+				own.dressed.box(top - way * 0.24 + Vector3(0, 0.2, 0), Vector3(0.2, 0.3, 0.06), Color("d9694a").darkened(0.15), -p.turn, 1.3)
+			)
 		"apple":
 			var id: String = "CommonTree_%d" % [3, 5][rng.randi() % 2]
 			_put(places, id, at, s * 0.36, p.turn)
@@ -552,14 +600,16 @@ func _prop(kits: Dictionary, places: Dictionary, p: Dictionary, i: int, rng: Ran
 		"balloons":
 			kits.plank.rod(at, at + Vector3(0, 1.0, 0), 0.06, WOOD.darkened(0.2))
 			kits.plank.lathe(at, [Vector2(0.32, -0.05), Vector2(0.26, 0.2), Vector2(0.0, 0.22)], WOOD, 8)
-			for k in 7:
-				var on := at + Vector3(cos(k * 1.05) * 0.42, 2.3, sin(k * 1.05) * 0.42) + Vector3(0, 0.24 * (k % 3), 0)
-				if k == 6:
-					on = at + Vector3(0, 3.0, 0)
-				dressed.rod(at + Vector3(0, 1.0, 0), on, 0.012, Color("fff4de"), 4)
-				kits.cloth.lathe(on, [Vector2(0.0, -0.02), Vector2(0.14, 0.12), Vector2(0.22, 0.32), Vector2(0.17, 0.5), Vector2(0.0, 0.58)], [Color("e8583c"), Color("f2bf45"), Color("4aa39a"), Color("d76a9c"), Color("5f7fd0")][k % 5], 9)
+			apart(Transform3D(Basis.IDENTITY, at + Vector3(0, 1.0, 0)), {"kind": "rock", "size": 0.07, "shade": false, "phase": at.x * 3.0}, func(own: Dictionary, _places: Dictionary) -> void:
+				for k in 7:
+					var on := at + Vector3(cos(k * 1.05) * 0.42, 2.3, sin(k * 1.05) * 0.42) + Vector3(0, 0.24 * (k % 3), 0)
+					if k == 6:
+						on = at + Vector3(0, 3.0, 0)
+					own.cloth.rod(at + Vector3(0, 1.0, 0), on, 0.012, Color("fff4de"), 4)
+					own.cloth.lathe(on, [Vector2(0.0, -0.02), Vector2(0.14, 0.12), Vector2(0.22, 0.32), Vector2(0.17, 0.5), Vector2(0.0, 0.58)], [Color("e8583c"), Color("f2bf45"), Color("4aa39a"), Color("d76a9c"), Color("5f7fd0")][k % 5], 9)
+			)
 		"heron":
-			heron(kits.cloth, dressed, Transform3D(Basis(Vector3.UP, p.turn).scaled(Vector3.ONE * s), at), Color("e9eef0"))
+			live_heron(kits, Transform3D(Basis(Vector3.UP, p.turn).scaled(Vector3.ONE * s), at))
 		"cattails":
 			for k in 8:
 				var foot := at + Vector3(cos(k * 2.4), 0, sin(k * 2.4)) * 0.13 * sqrt(k) * s
@@ -844,16 +894,27 @@ func _lump(kit: MeshKit, at: Vector3, r: float, c: Color, sides := 10) -> void:
 
 
 ## Puffs that rise and grow.
+## Balls of steam that rise from "at", see the sway shader.
 func steam(kit: MeshKit, at: Vector3, r: float) -> void:
-	for k in 4:
-		_lump(kit, at + Vector3(sin(k * 1.9 + at.x) * r * 0.5, r * (0.3 + k * 1.05), cos(k * 1.4 + at.z) * r * 0.3), r * [0.34, 0.5, 0.66, 0.42][k], Color("ffffff"), 14)
+	const N := 10
+	const ROWS := 6
+	for k in 5:
+		var data := Vector2(k / 5.0 + fposmod(at.x, 1.0) * 0.2, r * 4.6)
+		var size: float = r * [0.62, 0.5, 0.68, 0.46, 0.56][k]
+		for row in ROWS:
+			for j in N:
+				for c: Array in [[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]]:
+					var a: float = PI * (row + c[0]) / ROWS
+					var b: float = TAU * (j + c[1]) / N
+					var out := Vector3(sin(a) * cos(b), -cos(a), sin(a) * sin(b))
+					kit.point(at + out * size, out, Color(1, 1, 1, size), data)
 
 
 func _flames(kits: Dictionary, at: Vector3, s: float) -> void:
 	for k in 5:
 		var foot := at + Vector3(cos(k * 1.257), 0, sin(k * 1.257)) * 0.45 * s * mini(k, 1)
 		var tall := (1.7 if k == 0 else 1.05) * s
-		kits.light.lathe(foot, [Vector2(0.0, 0.0), Vector2(0.34 * s, tall * 0.25), Vector2(0.2 * s, tall * 0.6), Vector2(0.0, tall)], Color.WHITE if k % 2 else Color("ffb070"), 7)
+		kits.flame.lathe(foot, [Vector2(0.0, 0.0), Vector2(0.34 * s, tall * 0.25), Vector2(0.2 * s, tall * 0.6), Vector2(0.0, tall)], Color.WHITE if k % 2 else Color("ffb070"), 7)
 
 
 ## A round kettle with a spout, about two metres wide at size 1.
@@ -867,7 +928,7 @@ func _kettle(kits: Dictionary, t: Transform3D, paint: Color) -> void:
 	_lump(kits.dressed, t * Vector3(0, 1.62, 0), 0.13 * s, Color("33404e"))
 	kit.tube([t * Vector3(0.85, 0.5, 0), t * Vector3(1.3, 0.75, 0), t * Vector3(1.5, 1.15, 0), t * Vector3(1.75, 1.35, 0)], [0.24 * s, 0.18 * s, 0.13 * s, 0.14 * s], paint.darkened(0.08), 9)
 	kits.dressed.torus(t * Vector3(0, 1.15, 0), t.basis.x * 0.72, t.basis.y * 1.0, 0.07 * s, Color("33404e"), 14, 6, 0.5)
-	steam(kits.steam, t * Vector3(1.85, 1.5, 0), 0.5 * s)
+	steam(kits.puff, t * Vector3(1.85, 1.5, 0), 0.5 * s)
 
 
 ## A great fir in tiers, with snow on every one.
@@ -911,20 +972,33 @@ func _keep(kits: Dictionary, at: Vector3, r: float, tall: float) -> void:
 
 
 ## A wading bird of about man's height that looks along the z of "t".
-func heron(kit: MeshKit, legs: MeshKit, t: Transform3D, white: Color) -> void:
+func heron(kit: MeshKit, legs: MeshKit, t: Transform3D, white: Color, body := true, head := true) -> void:
 	var s := t.basis.y.length()
 	var tube := func(on: MeshKit, path: Array, radii: Array, c: Color) -> void:
 		on.tube(path.map(func(p: Vector3) -> Vector3: return t * p), radii.map(func(r: float) -> float: return r * s), c, 8)
-	var stony := kit == legs
+	var stony := kit == legs and body  # the live heron is never of stone
 	var dark := white.darkened(0.2) if stony else Color("4d5f74")
 	var gold := white.darkened(0.1) if stony else Color("f0a23c")
-	for x: int in [-1, 1]:
+	for x: int in [-1, 1] if body else []:
 		tube.call(legs, [Vector3(x * 0.07, 0, 0.02), Vector3(x * 0.07, 0.3, 0.0), Vector3(x * 0.06, 0.64, 0.0)], [0.028, 0.022, 0.035] if stony else [0.018, 0.016, 0.025], gold)
 		tube.call(kit, [Vector3(x * 0.12, 0.74, 0.16), Vector3(x * 0.15, 0.7, -0.08), Vector3(x * 0.07, 0.6, -0.5)], [0.05, 0.1, 0.01], dark)
-	tube.call(kit, [Vector3(0, 0.6, -0.46), Vector3(0, 0.66, -0.24), Vector3(0, 0.72, 0.02), Vector3(0, 0.82, 0.2), Vector3(0, 0.9, 0.26)], [0.02, 0.13, 0.17, 0.11, 0.06], white)
+	if body:
+		tube.call(kit, [Vector3(0, 0.6, -0.46), Vector3(0, 0.66, -0.24), Vector3(0, 0.72, 0.02), Vector3(0, 0.82, 0.2), Vector3(0, 0.9, 0.26)], [0.02, 0.13, 0.17, 0.11, 0.06], white)
+	if not head:
+		return
 	tube.call(kit, [Vector3(0, 0.86, 0.24), Vector3(0, 1.0, 0.31), Vector3(0, 1.13, 0.24), Vector3(0, 1.27, 0.24), Vector3(0, 1.35, 0.32), Vector3(0, 1.35, 0.42)], [0.07, 0.055, 0.045, 0.05, 0.065, 0.03], white)
 	tube.call(legs, [Vector3(0, 1.35, 0.38), Vector3(0, 1.33, 0.52), Vector3(0, 1.28, 0.74)], [0.04, 0.026, 0.004], gold)
 	tube.call(kit, [Vector3(0, 1.4, 0.34), Vector3(0, 1.42, 0.2), Vector3(0, 1.36, 0.02)], [0.03, 0.028, 0.004], dark)
+
+
+## A heron whose neck moves.
+func live_heron(kits: Dictionary, t: Transform3D) -> void:
+	var white := Color("e9eef0")
+	heron(kits.cloth, kits.dressed, t, white, true, false)
+	apart(Transform3D(t.basis.orthonormalized(), t * Vector3(0, 0.86, 0.24)), {"kind": "fish", "shade": false, "phase": fposmod(t.origin.x * 0.37 + t.origin.z * 0.61, 1.0)},
+		func(own: Dictionary, _places: Dictionary) -> void:
+			# Beak and feathers share one material here, which saves a mesh.
+			heron(own.cloth, own.cloth, t, white, false))
 
 
 ## A barrel with its foot at the origin of "t", standing along the y of it.
@@ -958,7 +1032,7 @@ func _candle(kits: Dictionary, foot: Vector3, r: float, tall: float, wax: Color)
 		var low: float = tall * [0.45, 0.72, 0.58, 0.8, 0.35][k]
 		kits.cloth.rod(foot + out + Vector3(0, low, 0), foot + out + Vector3(0, tall, 0), r * 0.2, wax.lightened(0.3), 6 if tall < 3 else 9)
 	kits.dressed.rod(foot + Vector3(0, tall - r * 0.2, 0), foot + Vector3(0, tall + r * 0.35, 0), r * 0.07 + 0.01, Color("3a3238"), 5)
-	kits.light.lathe(foot + Vector3(0, tall + r * 0.2, 0), [Vector2(0.0, 0.0), Vector2(r * 0.42, r * 0.5), Vector2(r * 0.36, r * 0.95), Vector2(0.0, r * 2.0)], Color.WHITE, 8)
+	kits.flame.lathe(foot + Vector3(0, tall + r * 0.2, 0), [Vector2(0.0, 0.0), Vector2(r * 0.42, r * 0.5), Vector2(r * 0.36, r * 0.95), Vector2(0.0, r * 2.0)], Color.WHITE, 8)
 
 
 ## A cottage, sometimes with a storey more.
@@ -1019,15 +1093,17 @@ func _mark(kits: Dictionary, places: Dictionary, at: Vector3, kind: String, rng:
 			stone.lathe(at, [Vector2(0.95, 4.5), Vector2(1.12, 4.62), Vector2(1.12, 4.8), Vector2(0.9, 4.8)], STONE, 12)
 			kits.slate.lathe(at, [Vector2(1.15, 4.75), Vector2(0.75, 5.5), Vector2(0.05, 6.2)], SLATE, 12)
 			var hub := at + Vector3(0, 4.7, 1.35)
-			kits.plank.rod(hub - Vector3(0, 0, 0.7), hub + Vector3(0, 0, 0.12), 0.13, WOOD.darkened(0.3), 8)
-			for k in 4:
-				var out := Vector3.RIGHT.rotated(Vector3.BACK, PI / 2 * k + 0.4)
-				var side := out.rotated(Vector3.BACK, PI / 2)
-				kits.plank.rod(hub, hub + out * 3.0, 0.055, WOOD.darkened(0.3), 6)
-				var a := hub + out * 0.7
-				var b := hub + out * 2.95
-				for face: Array in [[a, b, b + side * 0.62, a + side * 0.62], [a + side * 0.62, b + side * 0.62, b, a]]:
-					kits.plank.quad(face[0], face[1], face[2], face[3], Color("fff4de"))
+			apart(Transform3D(Basis.IDENTITY, hub), {"kind": "turn", "axis": Vector3.BACK, "speed": -0.55}, func(own: Dictionary, _places: Dictionary) -> void:
+				own.plank.rod(hub - Vector3(0, 0, 0.7), hub + Vector3(0, 0, 0.12), 0.13, WOOD.darkened(0.3), 8)
+				for k in 4:
+					var out := Vector3.RIGHT.rotated(Vector3.BACK, PI / 2 * k + 0.4)
+					var side := out.rotated(Vector3.BACK, PI / 2)
+					own.plank.rod(hub, hub + out * 3.0, 0.055, WOOD.darkened(0.3), 6)
+					var a := hub + out * 0.7
+					var b := hub + out * 2.95
+					for face: Array in [[a, b, b + side * 0.62, a + side * 0.62], [a + side * 0.62, b + side * 0.62, b, a]]:
+						own.plank.quad(face[0], face[1], face[2], face[3], Color("fff4de"))
+			)
 		"well":
 			stone.lathe(at, [Vector2(0.95, -0.05), Vector2(0.9, 0.75), Vector2(0.98, 0.78), Vector2(0.98, 0.92), Vector2(0.68, 0.92), Vector2(0.66, 0.4)], STONE, 14)
 			for x: int in [-1, 1]:
@@ -1087,7 +1163,7 @@ func _mark(kits: Dictionary, places: Dictionary, at: Vector3, kind: String, rng:
 			for k in 5:
 				var foot := at + Vector3(cos(k * 1.5) * 0.3 * mini(k, 1), 5.7, sin(k * 1.5) * 0.3 * mini(k, 1))
 				var tall := 1.7 if k == 0 else 0.95
-				kits.light.lathe(foot, [Vector2(0.0, 0.0), Vector2(0.32, tall * 0.25), Vector2(0.2, tall * 0.6), Vector2(0.0, tall)], Color.WHITE if k % 2 else Color("ffb070"), 7)
+				kits.flame.lathe(foot, [Vector2(0.0, 0.0), Vector2(0.32, tall * 0.25), Vector2(0.2, tall * 0.6), Vector2(0.0, tall)], Color.WHITE if k % 2 else Color("ffb070"), 7)
 		"oldtree":
 			var bark := WOOD.darkened(0.08)
 			kits.plank.lathe(at, [Vector2(1.9, -0.1), Vector2(1.45, 0.35), Vector2(1.2, 1.1), Vector2(1.08, 2.3), Vector2(1.18, 3.3), Vector2(1.0, 3.5), Vector2(0.7, 3.2)], bark, 13)
@@ -1226,7 +1302,7 @@ func _mark(kits: Dictionary, places: Dictionary, at: Vector3, kind: String, rng:
 				kits.light.box(at + out * 2.2 + Vector3(0, 0.34, 0), Vector3(0.58, 0.98, 0.2), Color.WHITE, a - PI / 2, 0.75)
 				if k % 2:
 					kits.light.box(at + out * 1.55 + Vector3(0, 3.5, 0), Vector3(0.26, 0.5, 0.2), Color.WHITE, a - PI / 2)
-			steam(kits.steam, at + Vector3(0, 8.0, 0), 0.5)
+			steam(kits.puff, at + Vector3(0, 7.9, 0), 0.75)
 		"lantern":
 			stone.lathe(at, [Vector2(1.0, -0.05), Vector2(1.0, 0.25), Vector2(0.75, 0.35), Vector2(0.4, 0.8), Vector2(0.2, 1.1), Vector2(0.16, 3.0), Vector2(0.34, 3.2)], Color("a9b4c2"), 12)
 			stone.lathe(at, [Vector2(0.4, 3.15), Vector2(0.72, 3.3), Vector2(0.72, 3.42), Vector2(0.0, 3.42)], Color("97a3b2"), 6, false)
@@ -1518,6 +1594,11 @@ func set_wind(k: float) -> void:
 
 func _blow(i: int) -> void:
 	mats[i].water.set_shader_parameter("drift", _wind)
+	mats[i].aurora.set_shader_parameter("wind", _wind)
+	for id: String in ["puff", "flame", "flag"]:
+		mats[i][id].set_shader_parameter("wind", _wind)
+		if mats[i][id].next_pass:
+			mats[i][id].next_pass.set_shader_parameter("wind", _wind)
 	for id: String in Models.LEAVES:
 		var m: ShaderMaterial = mats[i][id]
 		m.set_shader_parameter("wind", _wind)

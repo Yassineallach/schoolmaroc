@@ -135,7 +135,8 @@ and keep it out of this repository, and set the export format to AAB.
   `tools/models/figure.py` makes the glazier, `tools/models/cobble.py` the paving of the squares.
 - Islands: `src/world/atlas.gd` lays them out from a seed. An island with a drawing in `src/world/drawings.gd`
   (all forty) gets terraces, water, houses and gardens where the drawing puts them. `plot.gd` says where one
-  can walk on it and `mason.gd` builds it. `tests/world.gd` finds things that overlap or hang over the edge.
+  can walk on it and `mason.gd` builds it. Parts that turn, rock or travel are kept apart by `apart` and moved by
+  `moving.gd`; steam, flames and flags move in `sway.gdshaderinc`. `tests/world.gd` finds things that overlap or hang over the edge.
 
 The island models are CC0 kits by Quaternius, listed in `assets/models/CREDITS.md`.
 Fonts are Alegreya Sans and Grenze Gotisch, under the SIL Open Font License in `assets/fonts`.

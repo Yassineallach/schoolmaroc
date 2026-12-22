@@ -533,6 +533,7 @@ func _tile(kit: MeshKit, at: Vector3, c: Color, done: bool) -> void:
 
 
 func _process(dt: float) -> void:
+	Moving.clock += dt
 	_keep_up()
 	if not visible:
 		return

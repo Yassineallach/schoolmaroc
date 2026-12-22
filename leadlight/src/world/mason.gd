@@ -74,6 +74,17 @@ func build(root: Node3D, kits: Dictionary, places: Dictionary, town: Dictionary,
 		root.add_child(_pour())
 
 
+## What "make" builds becomes a part of its own that moves about "pivot".
+func _apart(pivot: Transform3D, how: Dictionary, make: Callable) -> void:
+	_b.apart(pivot, how, func(kits: Dictionary, places: Dictionary) -> void:
+		var was := [_kits, _places]
+		_kits = kits
+		_places = places
+		make.call()
+		_kits = was[0]
+		_places = was[1])
+
+
 func _mark(m: Dictionary) -> void:
 	_b._mark(_kits, _places, _at(m.at), m.kind, _rng)
 
@@ -334,7 +345,7 @@ func _pool(p: Dictionary) -> void:
 			_lily(at + Vector3(cos(k * 1.9), 0, sin(k * 1.9)) * p.r * (0.35 + 0.1 * k))
 	if p.has("hot"):
 		for k in 2:
-			_b.steam(_kits.steam, at + Vector3(cos(k * 2.8), 0.1, sin(k * 2.8)) * p.r * 0.45, p.r * 0.42)
+			_b.steam(_kits.puff, at + Vector3(cos(k * 2.8), 0.1, sin(k * 2.8)) * p.r * 0.45, p.r * 0.42)
 
 
 func _lily(at: Vector3) -> void:
@@ -400,6 +411,10 @@ func _pier(p: Dictionary) -> void:
 ## A rowing boat, or a small sailing boat if it has a "sail" colour. It floats where it is put.
 func _boat(b: Dictionary) -> void:
 	var t := Transform3D(Basis(Vector3.UP, b.turn), _v(_plot.centre + b.at, _h - Plot.SUNK))
+	_apart(t, {"kind": "rock", "size": 0.05, "bob": 0.025, "phase": t.origin.x + t.origin.z}, _hull.bind(b, t))
+
+
+func _hull(b: Dictionary, t: Transform3D) -> void:
 	var kit: MeshKit = _kits.plank
 	var paint := Color(b.get("paint", "d9694a"))
 	var ribs: Array = []
@@ -695,9 +710,10 @@ func _orrery(o: Dictionary) -> void:
 	_kits.light.lathe(sun, _ball(0.3), Color.WHITE, 12)
 	for ring: Array in [[1.35, 0.25, 0.0, "7fc4e8"], [1.12, 1.25, 0.9, "e8764a"], [0.9, 0.75, 2.4, "9fd07a"], [0.62, 0.35, 1.6, "f0e0b8"]]:
 		var tilt := Basis(Vector3.UP, ring[2]) * Basis(Vector3.RIGHT, ring[1])
-		for k in 24:
-			kit.rod(sun + tilt * Vector3(cos(TAU * k / 24), 0, sin(TAU * k / 24)) * ring[0], sun + tilt * Vector3(cos(TAU * (k + 1) / 24), 0, sin(TAU * (k + 1) / 24)) * ring[0], 0.045, gold, 5)
-		kit.lathe(sun + tilt * Vector3(cos(ring[2] + 1.0), 0, sin(ring[2] + 1.0)) * ring[0], _ball(0.15), Color(ring[3]), 9)
+		_apart(Transform3D(tilt, sun), {"kind": "turn", "axis": Vector3.UP, "speed": 0.75 / ring[0]}, func() -> void:
+			for k in 24:
+				_kits.dressed.rod(sun + tilt * Vector3(cos(TAU * k / 24), 0, sin(TAU * k / 24)) * ring[0], sun + tilt * Vector3(cos(TAU * (k + 1) / 24), 0, sin(TAU * (k + 1) / 24)) * ring[0], 0.045, gold, 5)
+			_kits.dressed.lathe(sun + tilt * Vector3(cos(ring[2] + 1.0), 0, sin(ring[2] + 1.0)) * ring[0], _ball(0.15), Color(ring[3]), 9))
 
 
 func _ball(r: float) -> Array:
@@ -771,7 +787,7 @@ func _lake(shore: PackedVector2Array, frozen := false) -> void:
 
 
 func _wader(w: Dictionary) -> void:
-	_b.heron(_kits.cloth, _kits.dressed, Transform3D(Basis(Vector3.UP, w.turn).scaled(Vector3.ONE * w.size), _v(_plot.centre + w.at, _h - 0.05)), Color("e9eef0"))
+	_b.live_heron(_kits, Transform3D(Basis(Vector3.UP, w.turn).scaled(Vector3.ONE * w.size), _v(_plot.centre + w.at, _h - 0.05)))
 
 
 func _turret(t: Dictionary) -> void:
@@ -918,8 +934,19 @@ func _ferry(f: Dictionary) -> void:
 		kit.rod(a, b, 0.035, rope, 5)
 	var way := (to - from).normalized()
 	var side := way.cross(Vector3.UP).normalized()
-	var mid := from.lerp(to, f.get("way", 0.5))
+	# The raft goes as far as the water lets it.
+	var ends: Array[float] = []
+	for k in 101:
+		var on := from.lerp(to, k / 100.0)
+		if [-1.25, 1.25].all(func(d: float) -> bool: return _plot.wet(Vector2(on.x + way.x * d, on.z + way.z * d))):
+			ends.append(k / 100.0)
+	var mid := from.lerp(to, (ends[0] + ends[-1]) / 2)
 	mid.y = _h - Plot.SUNK + 0.06
+	_apart(Transform3D(Basis.IDENTITY, mid), {"kind": "travel", "speed": 0.35, "way": way * from.distance_to(to) * (ends[-1] - ends[0])}, _raft.bind(mid, way, side))
+
+
+func _raft(mid: Vector3, way: Vector3, side: Vector3) -> void:
+	var kit: MeshKit = _kits.plank
 	for k in 7:
 		var on := mid + way * (k - 3) * 0.32
 		_slab(kit, on - side * 0.95, on + side * 0.95, way * 0.15, 0.16, WOOD.lightened(0.1 * (k % 2)))
@@ -1018,22 +1045,16 @@ func _aurora(a: Dictionary) -> void:
 			var c: Color = step[1]
 			c.a *= fade
 			veil.set_color(c)
+			veil.set_uv(Vector2(f, step[0]))
 			veil.add_vertex(_v(p, high + step[0]))
 		if k:
 			for row in 3:
 				var v := k * 4 + row
 				for j: int in [v - 4, v, v + 1, v - 4, v + 1, v - 3]:
 					veil.add_index(j)
-	var skin := StandardMaterial3D.new()
-	skin.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	skin.vertex_color_use_as_albedo = true
-	skin.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	skin.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	skin.cull_mode = BaseMaterial3D.CULL_DISABLED
-	skin.disable_fog = true
 	var m := MeshInstance3D.new()
 	m.mesh = veil.commit()
-	m.material_override = skin
+	m.material_override = _b.mats[_plot.island].aurora
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_root.add_child(m)
 
@@ -1358,7 +1379,15 @@ func _striped(at: Vector3, outline: Array, n: int, a: Color, b: Color) -> void:
 
 func _flag(at: Vector3, tall: float, c: Color) -> void:
 	_kits.plank.rod(at, at + Vector3(0, tall, 0), 0.035, WOOD.darkened(0.2), 5)
-	_slab(_kits.cloth, at + Vector3(0.03, tall - 0.17, 0), at + Vector3(0.55, tall - 0.22, 0.08), Vector3(0, 0.13, 0), 0.04, c)
+	var top := at + Vector3(0.03, tall - 0.03, 0)
+	for k in 6:
+		for z: int in [-1, 1]:
+			var gap := Vector3(0, 0, 0.012 * z)
+			var q: Array = []
+			for c1: Vector2 in [Vector2(k, 0), Vector2(k + 1, 0), Vector2(k + 1, 1), Vector2(k, 1)]:
+				q.append([top + gap + Vector3(c1.x * 0.11, -0.3 * c1.y - 0.05 * c1.x * (0.2 - c1.y * 0.2), 0), c1.x * 0.11])
+			for j: int in [0, 1, 2, 0, 2, 3] if z > 0 else [2, 1, 0, 3, 2, 0]:
+				_kits.flag.point(q[j][0], Vector3(0, 0, z), c, Vector2(q[j][1], at.x * 3.0))
 
 
 ## A wooden wheel that turns about the x of "t", with boards between its two rims.
@@ -1379,7 +1408,16 @@ func _drum(t: Transform3D, r: float, wide: float, boards: int) -> void:
 ## A mill wheel in the stream. Its axle rests on two trestles.
 func _wheel(w: Dictionary) -> void:
 	var t := Transform3D(Basis(Vector3.UP, w.turn), _v(_plot.centre + w.at, _h + w.r * 0.78))
-	_drum(t, w.r, 0.7, 12)
+	# It turns the way the stream runs.
+	var speed := 0.7
+	if not _plot.stream.is_empty():
+		var near := 0
+		for k in _plot.stream.size():
+			var on := Vector2(_plot.stream[k].x, _plot.stream[k].y)
+			if on.distance_to(_plot.centre + w.at) < Vector2(_plot.stream[near].x, _plot.stream[near].y).distance_to(_plot.centre + w.at):
+				near = k
+		speed *= signf(_v(_plot.across(near).orthogonal(), 0).dot(t.basis.z))
+	_apart(t, {"kind": "turn", "axis": Vector3.RIGHT, "speed": speed}, _drum.bind(t, w.r, 0.7, 12))
 	for x: int in [-1, 1]:
 		for z: int in [-1, 1]:
 			_kits.plank.rod(t * Vector3(x * 0.62, 0, 0), t * Vector3(x * 0.66, -w.r * 0.78 - 0.3, z * 0.5), 0.08, WOOD.darkened(0.35))
@@ -1467,12 +1505,13 @@ func _crane(c: Dictionary) -> void:
 	_drum(Transform3D(t.basis.rotated(Vector3.UP, PI / 2), t * Vector3(-0.75, 1.2, 0)), 1.0, 0.6, 10)
 	var tip := t * Vector3(3.0, 5.55, 0)
 	var hook := t * Vector3(3.0, 2.5, 0)
-	kit.rod(tip, hook, 0.03, Color("d8c398"), 5)
 	kit.rod(t * Vector3(-0.75, 2.2, 0), t * Vector3(-1.0, 3.45, 0), 0.03, Color("d8c398"), 5)
 	kit.rod(t * Vector3(-1.0, 3.5, 0), tip, 0.03, Color("d8c398"), 5)
-	_kits.dressed.box(hook - Vector3(0, 0.85, 0), Vector3(0.75, 0.5, 0.55), STONE.lightened(0.1), 0.4)
-	for x: int in [-1, 1]:
-		kit.rod(hook, hook + Vector3(x * 0.33, -0.36, 0).rotated(Vector3.UP, -0.4), 0.025, Color("d8c398"), 5)
+	_apart(Transform3D(t.basis, tip), {"kind": "rock", "size": 0.045, "phase": t.origin.x}, func() -> void:
+		_kits.plank.rod(tip, hook, 0.03, Color("d8c398"), 5)
+		_kits.dressed.box(hook - Vector3(0, 0.85, 0), Vector3(0.75, 0.5, 0.55), STONE.lightened(0.1), 0.4)
+		for x: int in [-1, 1]:
+			_kits.plank.rod(hook, hook + Vector3(x * 0.33, -0.36, 0).rotated(Vector3.UP, -0.4), 0.025, Color("d8c398"), 5))
 
 
 ## A round tower that is still being built, in a cage of poles and planks.
@@ -1524,8 +1563,11 @@ func _garland(g: Dictionary) -> void:
 		else:
 			var way := (to - from).normalized() * 0.15
 			var out := way.cross(Vector3.UP).normalized() * 0.025
-			_kits.cloth.tri(on - way + out, on + way + out, on - Vector3(0, 0.38, 0) + out, colours[k % 5])
-			_kits.cloth.tri(on + way - out, on - way - out, on - Vector3(0, 0.38, 0) - out, colours[k % 5])
+			var tip := on - Vector3(0, 0.38, 0)
+			for side: int in [-1, 1]:
+				# Only the tip is away from the line and flutters.
+				for c: Array in [[on - way, 0.0], [on + way, 0.0], [tip, 0.5]] if side > 0 else [[on + way, 0.0], [on - way, 0.0], [tip, 0.5]]:
+					_kits.flag.point(c[0] + out * side, out.normalized() * side, colours[k % 5], Vector2(c[1], k * 0.9))
 
 
 ## A round striped tent. Its door looks along "turn".
@@ -1550,14 +1592,21 @@ func _carousel(c: Dictionary) -> void:
 	var at := _at(c.at)
 	var stone: MeshKit = _kits.dressed
 	stone.lathe(at, [Vector2(2.25, -0.05), Vector2(2.25, 0.22), Vector2(2.1, 0.3), Vector2(0.0, 0.3)], Color("d76a5c"), 16)
-	_striped(at, [Vector2(0.6, 0.3), Vector2(0.5, 2.7)], 8, Color("f2cf6a"), Color("fff4de"))
-	_striped(at, [Vector2(2.45, 2.45), Vector2(2.42, 2.85), Vector2(1.2, 3.55), Vector2(0.05, 4.3)], 16, Color("4aa39a"), Color("fff4de"))
-	_kits.cloth.lathe(at, [Vector2(0.5, 2.7), Vector2(2.43, 2.46)], Color("b8893c"), 16)
-	_flag(at + Vector3(0, 4.25, 0), 0.8, Color("e8583c"))
-	for k in 6:
+	var turning := {"kind": "turn", "axis": Vector3.UP, "speed": -0.45}
+	_apart(Transform3D(Basis.IDENTITY, at), turning, func() -> void:
+		_striped(at, [Vector2(0.6, 0.3), Vector2(0.5, 2.7)], 8, Color("f2cf6a"), Color("fff4de"))
+		_striped(at, [Vector2(2.45, 2.45), Vector2(2.42, 2.85), Vector2(1.2, 3.55), Vector2(0.05, 4.3)], 16, Color("4aa39a"), Color("fff4de"))
+		_kits.cloth.lathe(at, [Vector2(0.5, 2.7), Vector2(2.43, 2.46)], Color("b8893c"), 16)
+		_flag(at + Vector3(0, 4.25, 0), 0.8, Color("e8583c")))
+	for first in 2:  # every other horse goes up while the rest go down
+		_apart(Transform3D(Basis.IDENTITY, at), turning.merged({"bob": 0.16, "beat": PI * first}), _horses.bind(at, first))
+
+
+func _horses(at: Vector3, first: int) -> void:
+	for k: int in [first, first + 2, first + 4]:
 		var a := TAU * k / 6 + 0.2
 		var t := Transform3D(Basis(Vector3.UP, -a), at + Vector3(cos(a), 0, sin(a)) * 1.6 + Vector3(0, 1.0 + 0.22 * (k % 2), 0))
-		stone.rod(Vector3(t.origin.x, at.y + 0.3, t.origin.z), Vector3(t.origin.x, at.y + 2.6, t.origin.z), 0.035, IslandBuilder.BRASS, 6)
+		_kits.cloth.rod(Vector3(t.origin.x, at.y + 0.3, t.origin.z), Vector3(t.origin.x, at.y + 2.6, t.origin.z), 0.035, IslandBuilder.BRASS, 6)
 		var coat: Color = [Color("fff8ea"), Color("8a6a52"), Color("3f4a5a")][k % 3]
 		var kit: MeshKit = _kits.cloth
 		kit.rod(t * Vector3(0, 0, -0.34), t * Vector3(0, 0.02, 0.3), 0.16, coat, 8)
@@ -1583,22 +1632,27 @@ func _ferris(f: Dictionary) -> void:
 		for x: int in [-1, 1]:
 			_kits.cloth.rod(t * Vector3(x * r * 0.62, -0.05, z * 0.75), t * Vector3(0, mid, z * 0.55), 0.1, Color("d95f4a"), 8)
 		_kits.cloth.rod(t * Vector3(-r * 0.36, mid * 0.42, z * 0.67), t * Vector3(r * 0.36, mid * 0.42, z * 0.67), 0.06, Color("d95f4a"))
-		_kits.cloth.torus(t * Vector3(0, mid, z * 0.36), t.basis.x * r, t.basis.y * r, 0.06, paint, 24, 5)
-		_kits.cloth.torus(t * Vector3(0, mid, z * 0.36), t.basis.x * r * 0.6, t.basis.y * r * 0.6, 0.04, paint, 16, 5)
 	kit.rod(t * Vector3(0, mid, -0.7), t * Vector3(0, mid, 0.7), 0.16, WOOD.darkened(0.3), 8)
 	_round(_kits.dressed, t * Vector3(0, mid, 0.71), t.basis.z, 0.32, IslandBuilder.BRASS)
-	for k in 8:
-		var out := (t.basis.x * cos(TAU * k / 8 + 0.2) + t.basis.y * sin(TAU * k / 8 + 0.2)) * r
-		var pin := t * Vector3(0, mid, 0) + out
+	var hub := Transform3D(t.basis, t * Vector3(0, mid, 0))
+	const SPEED := 0.16
+	_apart(hub, {"kind": "turn", "axis": Vector3.BACK, "speed": SPEED}, func() -> void:
 		for z: int in [-1, 1]:
-			_kits.cloth.rod(t * Vector3(0, mid, z * 0.36), pin + t.basis.z * z * 0.36, 0.045, paint, 5)
-		kit.rod(pin - t.basis.z * 0.4, pin + t.basis.z * 0.4, 0.05, WOOD.darkened(0.2))
+			_kits.cloth.torus(hub * Vector3(0, 0, z * 0.36), t.basis.x * r, t.basis.y * r, 0.06, paint, 24, 5)
+			_kits.cloth.torus(hub * Vector3(0, 0, z * 0.36), t.basis.x * r * 0.6, t.basis.y * r * 0.6, 0.04, paint, 16, 5)
+			for k in 8:
+				_kits.cloth.rod(hub * Vector3(0, 0, z * 0.36), hub * Vector3(cos(TAU * k / 8 + 0.2) * r, sin(TAU * k / 8 + 0.2) * r, z * 0.36), 0.045, paint, 5))
+	for k in 8:
 		var c: Color = [Color("e8583c"), Color("f2bf45"), Color("4aa39a"), Color("5f7fd0")][k % 4]
-		_kits.cloth.lathe(pin - Vector3(0, 0.92, 0), [Vector2(0.0, 0.0), Vector2(0.24, 0.02), Vector2(0.36, 0.2), Vector2(0.36, 0.4)], c, 8)
-		_kits.cloth.lathe(pin - Vector3(0, 0.12, 0), [Vector2(0.42, 0.0), Vector2(0.2, 0.16), Vector2(0.0, 0.22)], c.lightened(0.2), 8)
-		for j in 4:
-			var post := Vector3(cos(PI / 2 * j + PI / 4), 0, sin(PI / 2 * j + PI / 4)) * 0.32
-			_kits.cloth.rod(pin + post - Vector3(0, 0.55, 0), pin + post - Vector3(0, 0.1, 0), 0.025, paint, 4)
+		# A cabin stays upright on its way round.
+		_apart(hub, {"kind": "orbit", "speed": SPEED, "phase": TAU * k / 8 + 0.2, "shade": false, "u": t.basis.x * r, "v": t.basis.y * r}, func() -> void:
+			var pin := hub.origin
+			_kits.cloth.rod(pin - t.basis.z * 0.4, pin + t.basis.z * 0.4, 0.05, WOOD.darkened(0.2))
+			_kits.cloth.lathe(pin - Vector3(0, 0.92, 0), [Vector2(0.0, 0.0), Vector2(0.24, 0.02), Vector2(0.36, 0.2), Vector2(0.36, 0.4)], c, 8)
+			_kits.cloth.lathe(pin - Vector3(0, 0.12, 0), [Vector2(0.42, 0.0), Vector2(0.2, 0.16), Vector2(0.0, 0.22)], c.lightened(0.2), 8)
+			for j in 4:
+				var post := Vector3(cos(PI / 2 * j + PI / 4), 0, sin(PI / 2 * j + PI / 4)) * 0.32
+				_kits.cloth.rod(pin + post - Vector3(0, 0.55, 0), pin + post - Vector3(0, 0.1, 0), 0.025, paint, 4))
 	kit.box(t.origin - Vector3(0, 0.05, 0), Vector3(r * 1.5, 0.22, 1.7), WOOD.darkened(0.15), -f.turn)
 
 

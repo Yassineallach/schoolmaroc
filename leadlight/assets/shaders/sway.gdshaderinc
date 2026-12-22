@@ -1,0 +1,22 @@
+// What moves by itself on an island. The line around it has to move along, so both shaders use this.
+uniform int moves = 0;  // 1 steam, 2 flames, 3 flags
+uniform float wind = 1.0;
+
+vec3 sway(vec3 v, vec3 n, vec2 uv, vec4 c, float now) {
+	if (moves == 1) {
+		// A ball of steam rises, swells and is gone. UV is (start, way up), COLOR.a its radius.
+		float t = fract(uv.x + now * 0.17 * wind);
+		float size = smoothstep(0.0, 0.3, t) * (1.0 - smoothstep(0.55, 1.0, t)) * 1.2;
+		v += n * c.a * (size - 1.0);
+		v += vec3(sin(t * 5.0 + uv.x * 21.0) * 0.13, t, cos(t * 4.0 + uv.x * 17.0) * 0.09) * uv.y;
+	} else if (moves == 2) {
+		float high = sqrt(max(0.0, -uv.y));  // so that a candle flickers too
+		float beat = v.x * 2.0 + v.z * 1.4;
+		v.xz += vec2(sin(now * 6.1 + beat), cos(now * 5.3 + beat * 1.3)) * 0.075 * high * wind;
+		v.y += high * 0.13 * sin(now * 8.7 + beat * 1.7) * wind;
+	} else if (moves == 3) {
+		// UV is (metres from the pole, start).
+		v += vec3(0.35, 0.12, 0.94) * sin(now * 5.0 - uv.x * 8.0 + uv.y) * 0.24 * uv.x * wind;
+	}
+	return v;
+}

@@ -2,6 +2,7 @@ shader_type spatial;
 // Solid things on the islands: stone, wood, bark, rock.
 render_mode specular_disabled;
 #include "cel.gdshaderinc"
+#include "sway.gdshaderinc"
 uniform sampler2D skin : source_color, filter_linear_mipmap, repeat_enable;
 uniform vec3 tint = vec3(1.0);
 uniform float size = 1.0;  // repeats of the picture per unit
@@ -10,6 +11,10 @@ uniform float steps = 5.0;
 uniform float soft = 1.2;  // drops the finest detail of the picture
 uniform float glow = 0.0;
 uniform float snow = 2.0;  // snow lies where a surface points up more than this
+
+void vertex() {
+	VERTEX = sway(VERTEX, NORMAL, UV, COLOR, TIME);
+}
 
 void fragment() {
 	vec3 c = flat_tones(texture(skin, UV * size, soft).rgb * tint, steps);

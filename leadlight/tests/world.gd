@@ -28,6 +28,7 @@ func _run() -> void:
 	_paths()
 	_drawn()
 	await _stream()
+	await _moves()
 	print("world: %d passed, %d failed" % [passed, failed])
 	DirAccess.remove_absolute(Save.path)
 	get_tree().quit(1 if failed else 0)
@@ -178,3 +179,31 @@ func _stream() -> void:
 		check(want.all(func(k: int) -> bool: return w._lands.has(k)), "all islands around %d get built" % (i + 1))
 		check(w._lands.size() <= 7 and w._builder.mats.size() == w._lands.size(), "those out of sight of %d are dropped" % (i + 1))
 	check(w._bridges.size() < w._lands.size() + 1, "bridges go with their islands")
+
+
+## Parts that move do so, stay where they belong, and rest with reduced motion.
+func _moves() -> void:
+	var w: World = get_tree().root.get_node("Main").world
+	for each: Array in [[13, ["turn"]], [19, ["turn", "orbit", "rock"]], [20, ["fish", "rock"]], [25, ["travel", "fish", "rock"]], [9, ["turn", "veer"]]]:
+		var i: int = each[0]
+		w.visit(i)
+		w.need(i)
+		var parts: Array = w._lands[i].get_children().filter(func(n: Node) -> bool: return n is Moving)
+		for kind: String in each[1]:
+			check(parts.any(func(m: Moving) -> bool: return m.how.kind == kind), "island %d has a part that can %s" % [i + 1, kind])
+		var place := func() -> Array: return parts.map(func(m: Moving) -> Transform3D: return m.transform)
+		await get_tree().process_frame
+		var was: Array = place.call()
+		await get_tree().create_timer(0.1).timeout
+		check(place.call() == was, "island %d rests with reduced motion" % (i + 1))
+		Save.settings.reduced_motion = false
+		await get_tree().create_timer(0.1).timeout
+		check(place.call() != was, "island %d moves" % (i + 1))
+		Save.settings.reduced_motion = true
+		var plot: Plot = w.atlas.plots[i]
+		for m: Moving in parts:
+			for k in 60:
+				var at := m.pose(k * 0.5).origin
+				check(at.is_finite() and at.distance_to(m.rest.origin) < 4.0, "island %d: a part stays near its place" % (i + 1))
+				if m.how.kind == "travel":
+					check(plot.wet(Vector2(at.x, at.z)), "the raft stays on the water")

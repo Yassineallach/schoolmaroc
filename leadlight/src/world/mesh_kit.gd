@@ -151,6 +151,14 @@ static func ring(sides: int, wobble := 0.0, rng: RandomNumberGenerator = null) -
 
 
 ## A lumpy ball for bushes and rocks.
+## Moves everything so far.
+func shift(by: Transform3D) -> void:
+	_verts = by * _verts
+	var turned := by.basis.orthonormalized()
+	for k in _normals.size():
+		_normals[k] = turned * _normals[k]
+
+
 ## Normals that are smooth across hard edges, folded into two numbers. The ink outlines need them.
 ## Slow for a large mesh, so another thread may do this before "build".
 func fold() -> void:
