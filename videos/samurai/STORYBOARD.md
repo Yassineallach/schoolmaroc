@@ -487,3 +487,73 @@ re-recorded in full (samurai_edit_2) and gain-matched to the clips they replace 
 - Clip 240: many sources give 30 September 1571, not the 29th. Only *1571* is written.
 - Clip 241: « des milliers » of dead is the traditional figure; excavations found fewer burnt remains than the chronicles suggest.
 - Clip 241/244: the Ènryakou-dji was rebuilt afterwards and still stands.
+
+## Act 24 — Le tanégashima (clips 245–256): 18 paintings
+| Code | Clip | Painting | Words |
+|---|---|---|---|
+| G320 | 245 (1st) | The virtues | — |
+| G321 | 245 (2nd, « le code ») | A life of discipline | — |
+| G322 | 246 | Masters of the battlefield | — |
+| G323 | 247 | Trained for every weapon | — |
+| G324 | 248 | Something on the horizon | — |
+| G325 | 249 | The strangers’ weapon, 1543 | *1543* |
+| G326 | 250 (1st) | Through the armour | — |
+| G327 | 250 (2nd, « Ils ont ») | The Japanese copy | — |
+| G328 | 251 (1st) | The gun units | — |
+| G329 | 251 (2nd, « des soldats ») | The mass of the armies | — |
+| G330 | 252 | War is no longer the same | — |
+| G331 | 253 (1st) | Fire from the castle | — |
+| G332 | 253 (2nd, « lorsque ») | A country torn apart | — |
+| G333 | 254 (1st) | Five hundred guns | — |
+| G334 | 254 (2nd, « L’efficacité ») | Arrow and bullet | — |
+| G335 | 255 | Fifteen arrows for one shot | — |
+| G336 | 256 (1st) | Bullets that stray | — |
+| G337 | 256 (2nd, « Il y avait ») | The rain | — |
+
+## Act 25 — Nagashino (clips 257–266): 16 paintings
+| Code | Clip | Painting | Words |
+|---|---|---|---|
+| G338 | 257 | A gun for all weathers | — |
+| G339 | 258 | A rain of bullets | — |
+| G340 | 259 | Every morning, the gun | — |
+| G341 | 260 (1st) | No refusal | — |
+| G342 | 260 (2nd, « Pour eux ») | One more tool | — |
+| G343 | 261 (1st) | The greatest honour | — |
+| G344 | 261 (2nd, « Pour cela ») | Sword or gun | — |
+| G345 | 262 (1st) | The great barrel | — |
+| G346 | 262 (2nd, « un lourd ») | The hand cannon | — |
+| G347 | 263 | All together | — |
+| G348 | 264 (1st) | Nobunaga’s passion | — |
+| G349 | 264 (2nd, « Il en a ») | Nagashino | *Nagachino*, *1575* |
+| G350 | 264 (3rd, « où il ») | Takeda Katsuyori | *Takéda Katsouyori* |
+| G351 | 265 (1st) | The Takeda cavalry | — |
+| G352 | 265 (2nd, « Pourtant ») | Three thousand guns | — |
+| G353 | 266 | The defeat of the Takeda | — |
+
+## Act 26 — Le retour au monde (clips 267–274): 13 paintings, ending on chapter card VII
+| Code | Clip | Painting | Words |
+|---|---|---|---|
+| G354 | 267 (1st) | Everyone wants guns | — |
+| G355 | 267 (2nd, « dans des ») | Kunitomo and Sakai | *Kounitomo*, *Sakaï* |
+| G356 | 268 (1st) | Two hundred and fifty years of peace | *Édo* |
+| G357 | 268 (2nd, « les armes ») | Guns under the dust | — |
+| G358 | 268 (3rd, « Elles ») | The hunt | — |
+| G359 | 269 | The closed country | — |
+| G360 | 270 | 1868 | *1868* |
+| G361 | 271 | Two centuries behind | — |
+| G362 | 272 (1st) | The end of the samurai | — |
+| G363 | 272 (2nd, « et adopté ») | The imperial army | — |
+| G364 | 273 | The legend on the screen | — |
+| G365 | 274 (1st) | What history shows | — |
+| G366 | 274 (2nd, « mais ils ») | A weapon that changed the world | — |
+| C07 | card | Chapter card VII: Le Tigre et le Dragon | *Le Tigre et le Dragon* |
+
+## Claims in clips 245–274 that are doubtful (kept off screen)
+- Clip 249: the Portuguese of 1543 landed on Tanegashima from a junk, not from their own ship (painted that way).
+- Clip 250: not « the thickest » armours: Japanese smiths soon made bulletproof breastplates.
+- Clip 254: the five hundred guns of 1549 are a tradition; Nobunaga was fifteen. The year is not written.
+- Clip 258: firing high for range lowered accuracy; the « rain of bullets » is a simplification.
+- Clip 265: the three thousand guns come from a later source; some historians say about a thousand. The number is not written.
+- Clip 266: the clan was badly weakened in 1575 but fell only in 1582.
+- Clip 269: trade went on with the Dutch and the Chinese at Nagasaki.
+- Clip 270: the ports were opened from 1854–1859, before the Meiji era.
