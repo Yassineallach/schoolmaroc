@@ -132,7 +132,7 @@ static Spec parseSpec(const string &line) {
         auto eq = tok.find('=');
         string k = tok.substr(0, eq), v = eq == string::npos ? "" : tok.substr(eq + 1);
         if (k == "size") sscanf(v.c_str(), "%dx%d", &s.w, &s.h);
-        else if (k == "mask") { s.mask = split(v, '/'); s.h = s.mask.size(); s.w = s.mask[0].size(); }
+        else if (k == "mask") { s.mask = split(v, '/'); s.h = s.mask.size(); s.w = s.mask[0].size(); for (auto &row : s.mask) if ((int)row.size() != s.w) { fprintf(stderr, "%s: uneven outline\n", s.id.c_str()); exit(2); } }
         else if (k == "holes") s.holes = stoi(v);
         else if (k == "asym") s.symmetric = false;
         else if (k == "turn") s.mirror = 'r';
@@ -736,9 +736,13 @@ static int compose(const Spec &s, double limit) {
     double t0 = now();
     vector<string> mask = makeMask(s);
     Board b; b.build(s.w, s.h, mask);
-    vector<vector<int>> turns;
+    vector<vector<int>> turns, facing;  // where each cell goes, and where right, down, left and up go
     auto add = [&](auto f) {
-        vector<int> p;
+        vector<int> p, way;
+        const int dx[] = {1, 0, -1, 0}, dy[] = {0, 1, 0, -1};
+        auto from = f(9, 9);
+        for (int d = 0; d < 4; d++) { auto to = f(9 + dx[d], 9 + dy[d]); for (int e = 0; e < 4; e++) if (to.first - from.first == dx[e] && to.second - from.second == dy[e]) way.push_back(e); }
+        facing.push_back(way);
         for (int i = 0; i < b.n; i++) { auto q = f(b.cx[i], b.cy[i]); p.push_back(b.get(q.first, q.second)); }
         if (find(p.begin(), p.end(), -1) != p.end()) { fprintf(stderr, "%s: outline does not repeat\n", s.id.c_str()); exit(2); }
         turns.push_back(p);
@@ -751,8 +755,9 @@ static int compose(const Spec &s, double limit) {
     if (s.fold == "flip") add([&](int x, int y) { return make_pair(x, H - y); });
     auto image = [&](Mask m, const vector<int> &p) { Mask o = 0; for (; m; m &= m - 1) o |= Mask(1) << p[low(m)]; return o; };
 
-    Problem gen(s, b, {}, true); gen.cap = 300000; gen.enumerate();
-    if (gen.overflow || gen.cands.empty()) { fprintf(stderr, "%s: too many pieces\n", s.id.c_str()); return 1; }
+    Problem gen(s, b, {}, true); gen.cap = 300000;
+    if (!s.loopy) gen.enumerate();
+    if (gen.overflow || (gen.cands.empty() && !s.loopy)) { fprintf(stderr, "%s: too many pieces\n", s.id.c_str()); return 1; }
     vector<vector<int>> by(b.n);
     vector<vector<Mask>> images;
     for (size_t k = 0; k < gen.cands.size(); k++) {
@@ -764,9 +769,35 @@ static int compose(const Spec &s, double limit) {
     map<string, pair<double, string>> best;
     Spec plain = s; plain.rose = 0; plain.solitude = -1;
     Problem probe(s, b, {}, false);
-    bool bounded = probe.hi <= 8 || s.boxy;
+    bool bounded = probe.hi <= 8 || s.boxy || s.loopy;
     vector<Cand> base;
     if (bounded) { Problem q(plain, b, {}, false); q.enumerate(); base = q.cands; }
+    // Lead in loops can be coloured like a chessboard: across every lead, and the frame, the colour changes.
+    vector<int> open(s.w * s.h, 0);
+    for (bool more = true; more;) {
+        more = false;
+        for (int y = 0; y < s.h; y++) for (int x = 0; x < s.w; x++) if (b.get(x, y) < 0 && !open[y * s.w + x]) {
+            bool out = !x || !y || x == W || y == H;
+            for (auto [i, j] : {pair{x + 1, y}, {x - 1, y}, {x, y + 1}, {x, y - 1}}) if (!out && b.get(i, j) < 0 && open[j * s.w + i]) out = true;
+            if (out) open[y * s.w + x] = 1, more = true;
+        }
+    }
+    auto loops = [&](vector<Mask> &parts) {
+        int hole = rnd(2); vector<int> tone(b.n, -1);
+        for (int i = 0; i < b.n; i++) for (auto [x, y] : {pair{b.cx[i] + 1, b.cy[i]}, {b.cx[i] - 1, b.cy[i]}, {b.cx[i], b.cy[i] + 1}, {b.cx[i], b.cy[i] - 1}}) {
+            if (b.get(x, y) >= 0) continue;
+            int t = x < 0 || y < 0 || x > W || y > H || open[y * s.w + x] ? 1 : 1 - hole;
+            if (tone[i] == 1 - t) return false;
+            tone[i] = t;
+        }
+        for (int i = 0; i < b.n; i++) if (tone[i] < 0) { int t = rnd(2); for (auto &p : turns) tone[p[i]] = t; }
+        for (Mask left = b.full(); left;) {
+            Mask m = left & -left;
+            for (bool more = true; more;) { more = false; for (int i = 0; i < b.n; i++) if (m >> i & 1) for (int j : b.nb[i]) if (j >= 0 && !(m >> j & 1) && tone[j] == tone[i]) m |= Mask(1) << j, more = true; }
+            parts.push_back(m); left &= ~m;
+        }
+        return true;
+    };
     long made = 0, sound = 0, one = 0;
     while (now() - t0 < limit) {
         vector<Mask> parts; Mask left = b.full(); int steps = 0;
@@ -788,9 +819,11 @@ static int compose(const Spec &s, double limit) {
             }
             return false;
         };
-        if (!fill() || parts.size() < 2) continue;
+        if (!(s.loopy ? loops(parts) : fill()) || parts.size() < 2) continue;
         made++;
-        vector<Cand> sol; for (Mask m : parts) for (auto &c : gen.cands) if (c.m == m) { sol.push_back(c); break; }
+        vector<Cand> sol;
+        if (s.loopy) { Cand c; for (Mask m : parts) if (gen.accept(m, c)) sol.push_back(c); if (sol.size() != parts.size()) continue; }
+        else for (Mask m : parts) for (auto &c : gen.cands) if (c.m == m) { sol.push_back(c); break; }
         { Problem r(plain, b, {}, false); r.refilter(sol); if (r.cands.size() != sol.size() || r.count(2, 1000) != 1) continue; }
         map<int, int> same; int most = 0, single = 0; for (auto &c : sol) most = max(most, ++same[c.shape]), single += c.size == 1;
         if (most > s.maxSame || single * 5 > (int)sol.size()) continue;
@@ -812,10 +845,16 @@ static int compose(const Spec &s, double limit) {
                     }
                     if (spots.empty()) { fits = false; break; }
                     int i = spots[rnd(spots.size())], t = ROSE;
-                    vector<int> ts; for (int q : {AREA, POLY, PALI}) if (solo && want(q)) ts.push_back(q);
+                    vector<int> ts; for (int q : {AREA, POLY, PALI, COMPASS}) if (solo && want(q)) ts.push_back(q);
                     if (!ts.empty() && rnd(100) >= s.solitude) t = ts[rnd(ts.size())];
-                    for (auto &p : turns) if (!has[own[p[i]]]) {
-                        int j = p[i], o = own[j]; has[o] = 1; used |= Mask(1) << j;
+                    int shown = 1 + rnd(15);
+                    for (size_t q = 0; q < turns.size(); q++) if (!has[own[turns[q][i]]]) {
+                        int j = turns[q][i], o = own[j]; has[o] = 1; used |= Mask(1) << j;
+                        if (t == COMPASS) {
+                            int n = 0; for (int d = 0; d < 4; d++) n |= 255 << (8 * d);
+                            for (int d = 0; d < 4; d++) if (shown >> d & 1) { int e = facing[q][d]; n = (n & ~(255 << (8 * e))) | pop(sol[o].m & b.side[j][e]) << (8 * e); }
+                            fixed.push_back({t, j, 0, n}); continue;
+                        }
                         fixed.push_back({t, j, 0, t == AREA ? sol[o].size : t == POLY ? sol[o].shape : t == PALI ? sidePattern(b, j, sol[o].m) : k});
                     }
                 }
@@ -838,11 +877,36 @@ static int compose(const Spec &s, double limit) {
             if (want(AREA)) say[AREA] = sol[rnd(sol.size())].size;
             if (want(POLY)) say[POLY] = sol[rnd(sol.size())].shape;
             if (want(WATCH)) say[WATCH] = 1 + rnd(4);
+            if (want(COMPASS)) {
+                int i = rnd(b.n), shown = 1 + rnd(15); vector<int> v;
+                for (int d = 0; d < 4; d++) v.push_back(shown >> d & 1 ? pop(sol[own[i]].m & b.side[i][d]) : 255);
+                sort(v.begin(), v.end()); say[COMPASS] = 0; for (int x : v) say[COMPASS] = say[COMPASS] * 256 + x;
+            }
             if (want(DIFF)) { vector<int> d; for (auto &e : b.edges) if (own[e[0]] != own[e[1]]) d.push_back(abs(sol[own[e[0]]].size - sol[own[e[1]]].size)); say[DIFF] = d[rnd(d.size())]; }
         }
         if (s.solitude < 0) for (int i = 0; i < b.n; i++) if (!(used >> i & 1)) for (int t : {AREA, POLY, PALI}) if (want(t)) {
             auto value = [&](int j) { return t == AREA ? sol[own[j]].size : t == POLY ? sol[own[j]].shape : sidePattern(b, j, sol[own[j]].m); };
             group({t, i, 0, value(i)}, [&](const vector<int> &p) { return Clue{t, p[i], 0, value(p[i])}; });
+        }
+        auto compassOf = [&](int i, int shown) {
+            int n = 0;
+            for (int d = 0; d < 4; d++) n |= (shown >> d & 1 ? pop(sol[own[i]].m & b.side[i][d]) : 255) << (8 * d);
+            return n;
+        };
+        auto turned = [&](int shown, int k) { int o = 0; for (int d = 0; d < 4; d++) if (shown >> d & 1) o |= 1 << facing[k][d]; return o; };
+        auto counts = [&](int n) { vector<int> v; for (int d = 0; d < 4; d++) v.push_back(compassAt(n, d)); sort(v.begin(), v.end()); int o = 0; for (int x : v) o = o * 256 + x; return o; };
+        if (s.solitude < 0 && want(COMPASS)) for (int i = 0; i < b.n; i++) if (!(used >> i & 1)) for (int go = 0; go < 2; go++) {
+            int shown = go ? 15 : 1 + rnd(15); bool stays = true;
+            for (size_t k = 0; k < turns.size(); k++) if (turns[k][i] == i && turned(shown, k) != shown) stays = false;
+            if (!stays) continue;
+            if (s.alike && say.count(COMPASS) && counts(compassOf(i, shown)) != say[COMPASS]) continue;
+            size_t k = 0; vector<Clue> g; bool first = true;
+            for (; k < turns.size(); k++) {
+                Clue c{COMPASS, turns[k][i], 0, compassOf(turns[k][i], turned(shown, k))};
+                if (c.a < i) first = false;
+                if (none_of(g.begin(), g.end(), [&](const Clue &d) { return d.a == c.a; })) g.push_back(c);
+            }
+            if (first) groups.push_back(g);
         }
         if (want(WATCH)) {
             map<vector<int>, int> spot;

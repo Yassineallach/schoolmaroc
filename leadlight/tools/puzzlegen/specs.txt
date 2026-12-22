@@ -74,3 +74,58 @@
 6-10 6 mask=##....##/#......#/......../......../......../......../#......#/##....## boxy rose=2 sample=3-9 palisade=2-9 watch=0-6 tier=2 target=19.5
 6-h1 6 size=7x7 range=3-5 gemini=1-4 delta=2-6 palisade=2-9 hidden tier=3 target=27
 6-h2 6 size=8x7 holes=8 boxy mismatch sample=2-12 palisade=3-10 diff=1-8 hidden tier=3 target=26
+# Islands 7 to 13: only the panes that plan.py did not make.
+7-2 7 name=Old_light fold=mirror mask=##.##/#...#/##.##/##.##/#...#/#...#/..... minimum=4 sample=4-8 palisade=1-6 tier=2 target=9
+7-12 7 name=Starfish fold=turn mask=##...##/##...##/......./......./......./##...##/##...## minimum=4 boxy sample=4-9 watch=1-8 palisade=0-8 alike tier=2 target=11
+7-17 7 name=Breakwater fold=mirror size=7x5 minimum=4 boxy sample=4-12 ineq=2-8 tier=2 target=11
+7-19 7 name=Pier fold=half size=8x4 minimum=4 boxy sample=4-9 compass=1-6 alike tier=2 target=11
+7-21 7 size=7x6 minimum=4 boxy mismatch sample=4-12 palisade=2-8 tier=2 target=16.5
+7-22 7 name=Full_nets fold=half size=6x6 minimum=6 boxy sample=6-12 watch=1-4 tier=2 target=11
+7-23 7 mask=##...##/......./......./......./......./......./##...## minimum=3 boxy sample=3-9 ineq=2-6 palisade=1-6 tier=2 target=16.5
+7-25 7 name=Lifebuoy fold=turn mask=#.....#/......./..###../..###../..###../......./#.....# minimum=4 sample=4-7 solitude=0 compass=1-20 tier=2 target=12
+8-11 8 name=Four_buttons fold=turn mask=#....#/....../....../....../....../#....# maximum=4 rose=2 tier=2 target=9 sample=2-4
+8-13 8 name=Bow_tie fold=mirror mask=..###../......./......./..###.. maximum=4 nonboxy compass=1-6 sample=2-4 tier=2 target=9
+8-16 8 name=Four_pockets fold=turn size=6x6 maximum=9 sample=2-9 boxy area=0-4 palisade=1-8 bricky tier=2 target=11
+8-19 8 name=Hem fold=half size=8x4 maximum=4 rose=2 mingle sample=2-4 tier=2 target=11
+8-21 8 size=6x7 holes=2 maximum=5 nonboxy sample=3-5 area=2-8 palisade=2-9 tier=2 target=16.5
+8-22 8 name=Cotton_reel fold=mirror mask=......./#.....#/##...##/##...##/#.....#/....... maximum=5 rose=2 bricky sample=2-5 tier=2 target=12
+8-23 8 size=7x6 holes=4 four maximum=5 rose=2 mingle sample=3-5 palisade=0-3 tier=2 target=16.5
+8-25 8 name=Lace fold=turn mask=#..#..#/......./......./#..#..#/......./......./#..#..# maximum=5 rose=2 sample=3-5 tier=2 target=12
+9-11 9 name=Bent_twigs fold=half size=6x5 nonboxy precision=3 palisade=1-6 alike tier=2 target=9
+9-14 9 name=Brambles fold=turn mask=#....#/....../....../....../....../#....# nonboxy precision=4 rose=2 tier=2 target=10
+9-19 9 name=Barn_owl fold=mirror mask=.#...#./......./......./......./#.....#/##...## nonboxy range=3-5 area=1-6 tier=2 target=11
+9-21 9 size=6x6 nonboxy precision=4 delta=2-7 palisade=0-5 tier=2 target=16.5
+9-22 9 name=Root_and_branch fold=flip size=5x6 nonboxy range=3-5 delta=1-6 palisade=0-4 alike tier=2 target=12
+9-23 9 size=7x6 holes=2 nonboxy range=3-5 rose=2 watch=1-5 tier=2 target=16.5
+9-25 9 name=Whirlpool fold=turn size=6x6 nonboxy range=4-6 palisade=1-8 alike tier=2 target=12
+10-8 10 name=One_needle fold=once mask=#...#/...../...../#...# precision=4 compass=1-1 tier=2 target=9
+10-12 10 name=Two_needles fold=half size=6x4 precision=4 compass=2-2 tier=2 target=10
+10-16 10 name=Turnstile fold=turn size=6x6 precision=4 compass=1-8 alike tier=2 target=11
+10-19 10 name=Weathercock fold=mirror mask=###.###/#.....#/......./#.....#/##...##/#.....# range=3-5 compass=1-6 tier=2 target=11
+10-21 10 size=7x6 holes=2 range=3-5 mingle solitude=40 compass=1-40 tier=2 target=16.5
+10-22 10 name=Compass_box fold=turn size=6x6 boxy range=2-9 compass=1-8 alike tier=2 target=11
+10-23 10 size=7x6 holes=2 nonboxy range=3-6 compass=2-8 palisade=1-5 tier=2 target=16.5
+10-25 10 name=North_and_south fold=flip size=5x6 range=3-6 compass=1-6 alike tier=2 target=11
+11-9 11 name=Bullseye fold=turn size=5x5 loopy compass=1-8 tier=2 target=8
+11-13 11 name=Chain fold=half size=7x5 loopy area=1-6 tier=2 target=10
+11-19 11 name=Archway fold=mirror size=7x5 loopy palisade=1-8 alike area=0-4 tier=2 target=11
+11-21 11 size=6x5 loopy compass=1-5 diff=1-5 tier=2 target=16
+11-22 11 name=Stepping_stones fold=half size=7x5 loopy diff=1-8 alike tier=2 target=12
+11-23 11 size=6x6 holes=4 loopy area=1-5 ineq=1-5 tier=2 target=16
+11-25 11 name=Ripples fold=turn size=6x6 loopy palisade=1-8 alike tier=2 target=11
+12-2 12 name=Staircase fold=half mask=...###/....##/....../....../##..../###... range=2-6 area=1-6 tier=2 target=9
+12-13 12 name=Windfall fold=mirror size=7x5 boxy sample=2-9 area=1-7 watch=0-3 tier=2 target=11
+12-16 12 name=Beehive fold=mirror mask=##.##/#...#/...../...../...../#...# range=2-6 area=1-6 compass=0-4 tier=2 target=11
+12-19 12 name=Cider_press fold=mirror mask=......./.#...#./......./#.....#/##...## range=2-6 area=1-6 tier=2 target=11
+12-21 12 size=7x6 boxy sample=2-9 area=3-9 watch=1-6 tier=2 target=16.5
+12-22 12 name=Seed_tray fold=half size=6x5 boxy sample=2-9 area=1-6 sizesep tier=2 target=11
+12-23 12 size=7x6 holes=2 range=3-6 area=3-9 compass=1-6 tier=2 target=16.5
+12-25 12 name=Orchard_gate fold=mirror mask=..#.#../......./......./......./.#...#. range=2-6 area=1-6 tier=2 target=11
+13-9 13 name=Sundial fold=turn mask=##..##/#....#/....../....../#....#/##..## rose=2 range=3-6 compass=0-4 alike tier=2 target=10
+13-13 13 name=Paired_beds fold=half size=6x4 rose=2 precision=4 mingle tier=2 target=10
+13-16 13 name=Garden_gate fold=mirror mask=##.##/#...#/...../...../...../.#.#. rose=2 range=2-5 tier=2 target=9
+13-19 13 name=Bird_bath fold=mirror mask=......./......./##...##/###.###/###.###/##...##/#.....# rose=2 range=3-5 palisade=0-4 alike tier=2 target=11
+13-21 13 size=7x6 holes=2 maximum=5 nonboxy sample=3-5 rose=2 compass=0-4 tier=2 target=16.5
+13-22 13 name=Nesting_box fold=mirror mask=###.###/##...##/#.....#/#.....#/#.....#/#.....# rose=2 range=3-5 mingle tier=2 target=11
+13-23 13 size=7x6 holes=2 precision=5 rose=2 nonboxy palisade=1-6 tier=2 target=16.5
+13-25 13 name=Wreath fold=turn mask=#.....#/......./..###../..###../..###../......./#.....# rose=2 range=3-6 tier=2 target=11
