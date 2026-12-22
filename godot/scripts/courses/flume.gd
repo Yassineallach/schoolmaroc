@@ -25,7 +25,7 @@ func _init() -> void:
 	custom_ai = true
 	finish_z = Z0 - LEN - 9.0
 	finish_min_y = -3.0
-	flyover = [at(560.0) + Vector3(18, 20, 0), at(430.0) + Vector3(-16, 18, 0), at(260.0) + Vector3(18, 18, 0), at(90.0) + Vector3(-12, 16, 0), Vector3(0, TOP + 9, 16)]
+	flyover = [at(520.0) + Vector3(0, 15, 0), at(430.0) + Vector3(0, 11, 0), at(340.0) + Vector3(0, 10, 0), at(250.0) + Vector3(0, 10, 0), at(160.0) + Vector3(0, 10, 0), at(70.0) + Vector3(0, 10, 0), Vector3(0, TOP + 9, 16)]
 	for i in 6:
 		var u := 96.0 + 92.0 * i
 		if i == 1:

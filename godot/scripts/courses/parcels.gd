@@ -22,7 +22,7 @@ var meshes: Array = []
 
 func _init() -> void:
 	mode = "points"
-	points_goal = 5
+	points_goal = 4
 	points_name = "PARCELS"
 	kill_y = -6.0
 	sea_y = -9.0

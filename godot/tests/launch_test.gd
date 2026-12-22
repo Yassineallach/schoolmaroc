@@ -33,7 +33,8 @@ func _ready() -> void:
 			pauses += 1
 			main.slow_motion(0.35 if beat % 4 == 0 else 0.05, 0.4 if beat % 4 == 0 else 0.1)
 		for c in main.rnd.contestants if main.rnd else []:
-			if c.hidden_out:
+			# a shot from a cannon is meant to be fast
+			if c.hidden_out or c.ballistic or c.seat != null:
 				continue
 			var v: Vector3 = c.linear_velocity
 			# falling into the water is fast too, only sideways and upwards count

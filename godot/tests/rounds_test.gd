@@ -620,5 +620,9 @@ func _conch() -> void:
 	l[3].global_position = Vector3(0, 40, 60)
 	l[4].global_position = Vector3(12, 0.85, 0)
 	c.take(l[4], rnd)
-	run(c.points_goal + 0.5)
+	run(c.GRIP + 0.1)
+	check("conch: it slips away by itself, so nobody wins with one grab", c.who == null and l[4].score == int(c.GRIP) and c.GRIP * 2.0 < c.points_goal, str(l[4].score))
+	for i in 4:
+		c.take(l[4], rnd)
+		run(c.GRIP - 0.05)
 	check("conch: the first to fill the bar wins the round", rnd.qualified.size() == 1 and rnd.qualified[0] == l[4], str(rnd.qualified.size()))

@@ -10,7 +10,7 @@ font Fredoka, under the SIL Open Font License (see `assets/fonts/OFL.txt`).
 
 ## What's in the game
 
-- **24 rounds of 13 kinds:** 6 races, 3 survival, 2 logic, 2 team rounds, 3 finals, and one each of points, chase, glide, boss, rhythm, bumper, tag and splash.
+- **32 rounds of 14 kinds:** 9 races, 4 survival, 2 logic, 3 team rounds, 5 finals, and one each of points, chase, glide, boss, rhythm, bumper, tag, splash and delivery.
 - **Four shows**, all described as data in `G.SHOWS` (`scripts/g.gd`):
 
   | Show | Rounds |
@@ -29,10 +29,14 @@ font Fredoka, under the SIL Open Font License (see `assets/fonts/OFL.txt`).
   - *Rattle Doors*: five walls of doors (the real ones rattle now and then), a bridge with side winds and a climb against rolling balls.
   - *Lighthouse Dash*: walls of light roll towards you; run from shell to shell and hide behind them.
   - *Puffer Hop*: hop across puffer fish that go flat and dive under the weight.
+  - *Cannon Cove*: climb into a swinging cannon and fire yourself from island to island. A dotted line shows the flight and turns green when it ends on solid ground. The last one is a giant cannon aimed at a bullseye in front of the finish.
+  - *Flume Frenzy*: a 640 m water slide with bends, boost arrows, buoys and two gaps to fly over.
+  - *Tide Rush*: run across the sea floor while the water is out, and climb a rock before it comes back.
 - **Survival:**
   - *Honeycomb Havoc*: 3 floors of crumbling hex tiles.
   - *Spin Zone*: a low bar to jump and a high bar to stay under, both speeding up.
   - *Tippy Raft*: a round raft that tips towards the crowd, in growing waves, with beach balls rolling about.
+  - *Sunbeam Squeeze*: keep warm in sunbeams that wander over the ice. A crowded beam warms nobody; without warmth you freeze.
 - **Logic:**
   - *Picture Panic*: remember the pictures on the tiles, then stand on the one that is called, or keep off it when the red bar shows.
   - *Shell Shuffle*: pearls hide under shells that change places; stand on one with a pearl before the rest drops.
@@ -41,6 +45,7 @@ font Fredoka, under the SIL Open Font License (see `assets/fonts/OFL.txt`).
 - **Team:**
   - *Tile Tussle*: every tile you step on takes your team's sign, and bells flip a whole patch.
   - *Harbour Hold*: three flags; the side with more racers in a ring raises its flag and earns points. The middle counts double.
+  - *Pump Party*: jump on pumps to blow up your balloon fish. Standing on the other side's valve lets their air out.
   - The whole winning team qualifies.
 - **Glide:** *Brolly Drop*: jump off and float down under an umbrella. Rising air lifts you, hoops give speed, and rain clouds shut the umbrella for a moment.
 - **Boss:** *King Crab*: everybody against the King. Bop a claw while it is stuck in the sand; when he is dizzy, his face counts double. He gets angrier every time. First to 20 bops.
@@ -48,10 +53,13 @@ font Fredoka, under the SIL Open Font License (see `assets/fonts/OFL.txt`).
 - **Bumper:** *Pinball Reef*: everybody wears a rubber ring on a giant pinball table. Bumpers give points, and knocking somebody off gives five. First to 50.
 - **Tag:** *Clam Jam*: pass on the ticking clam by touching somebody before it snaps shut.
 - **Splash:** *Balloon Bash*: a water balloon fight. The GRAB button becomes THROW, tubs hand out balloons, sand walls give cover. First to soak 14.
+- **Delivery:** *Parcel Post*: carry parcels to the house with the same colour and shape. A hit makes you drop yours, and the houses change places. First to 4.
 - **Finals:**
   - *Summit Scramble*: first to the golden pad wins.
   - *Final Fall*: last one standing on collapsing floors.
   - *Clock Out*: last one standing on a giant clock face whose hours drop out.
+  - *Whale Rodeo*: last one on the back of a whale that rolls, spouts, slaps its tail and gets the hiccups.
+  - *Golden Conch*: hold the conch to earn points, double on the hilltop. It slips away after 6 seconds, and a dive steals it.
 - **Movement:** run, jump, dive, grab and pull. Hits cause knockback, tumbling and get-ups. Riding moving platforms, conveyors and bouncers all work.
   - Hold jump to go higher, tap it for a short hop. Falling is a little heavier than rising.
   - Hold grab at a ledge that is too high to jump onto, and you climb it.

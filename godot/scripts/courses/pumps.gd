@@ -114,7 +114,7 @@ func spawns(n: int) -> Array:
 	return out
 
 func gain(team: int) -> float:
-	return 0.5 * pow(16.0 / maxf(1.0, sizes[team]), 0.75)
+	return 0.46 * pow(16.0 / maxf(1.0, sizes[team]), 0.75)
 
 func press(q: Dictionary, c: Contestant, rnd) -> void:
 	var team: int = c.team

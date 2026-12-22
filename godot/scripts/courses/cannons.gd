@@ -125,6 +125,9 @@ func build(k: Kit, _round) -> void:
 	dots.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	dots.visible = false
 	k.root.add_child(dots)
+	# the course is 300 m long: what is lost in the haze anyway need not be drawn
+	for n in k.root.find_children("*", "GeometryInstance3D", true, false):
+		n.visibility_range_end = 165.0
 
 static func _flat(c: Color) -> StandardMaterial3D:
 	var m := Mats.toy()

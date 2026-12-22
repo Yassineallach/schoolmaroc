@@ -6,12 +6,14 @@ const R := 17.0
 const MID := 9.0
 const TOP := 3.7
 const BLAST := 4.6
+const GRIP := 6.0                 # so many seconds, then it slips away by itself
 
 var state := "rest"               # rest (lying or hovering), fly, held
 var who: Contestant
 var p := Vector3(0, 4.0, 0)
 var v := Vector3.ZERO
 var lock := 0.0
+var grip := 0.0
 var no: Contestant
 var no_t := 0.0
 var held := {}
@@ -24,11 +26,11 @@ var lost := 0.0
 
 func _init() -> void:
 	mode = "points"
-	points_goal = 16
+	points_goal = 18
 	points_name = "SECONDS"
 	kill_y = -6.0
 	sea_y = -9.0
-	duration = 110.0
+	duration = 90.0
 	custom_ai = true
 	flyover = [Vector3(0, 25, 35), Vector3(27, 13, 4), Vector3(0, 10, -27), Vector3(-24, 9, 0), Vector3(0, 11, 26)]
 	finish_area = {"x": [-3.0, 3.0], "z": [-3.0, 3.0]}
@@ -101,6 +103,7 @@ func take(c: Contestant, rnd) -> void:
 	who = c
 	state = "held"
 	lock = 1.25
+	grip = GRIP
 	c.speed_mul = 0.95
 	if c.state == "dive":
 		c.state = "normal"
@@ -122,14 +125,18 @@ func take(c: Contestant, rnd) -> void:
 	elif old and old == rnd.watch and old.is_player:
 		rnd.announce.emit("STOLEN!", Mats.RED)
 
-func drop() -> void:
+func drop(far := false) -> void:
 	if who == null:
 		return
 	who.speed_mul = 1.0
 	no = who
-	no_t = 0.9
+	no_t = 2.5 if far else 0.9
 	p = who.global_position + Vector3(0, 1.4, 0)
 	v = Vector3(randf_range(-4, 4), 8.0, randf_range(-4, 4))
+	if far:
+		# out of the hands and off to another part of the hill
+		var to := Vector2.from_angle(randf() * TAU) * randf_range(4.5, 13.0)
+		v = Vector3((to.x - p.x) / 1.15, 13.5, (to.y - p.z) / 1.15)
 	who = null
 	state = "fly"
 	Sfx.play("ooh", null, 0.6)
@@ -167,6 +174,13 @@ func update(t: float, dt: float, rnd) -> void:
 			p = who.global_position + Vector3(0, 1.75 if who.look.get("hat", "none") == "none" else 2.1, 0)
 			if live:
 				_score(dt, rnd)
+				grip -= dt
+				if grip <= 0.0:
+					if who == rnd.watch:
+						rnd.announce.emit("IT SLIPPED AWAY!", Mats.ORANGE)
+					Fx.puff(p, 8)
+					Sfx.play("conch", p, 0.7, 0.0, 1.5)
+					drop(true)
 	if live and state != "held":
 		for c in rnd.contestants:
 			if c.hidden_out or c.status != "active" or c.state == "tumble" or (c == no and no_t > 0.0):
@@ -182,7 +196,9 @@ func update(t: float, dt: float, rnd) -> void:
 				take(c, rnd)
 				break
 	shell.position = p + Vector3(0, 0.18 * sin(t * 3.0) if state == "rest" else 0.0, 0)
-	shell.rotation = Vector3(0.25, who.yaw if who else t * 1.8, 0)
+	# it wriggles more and more before it slips away
+	var wriggle := 0.35 * (1.0 - grip / GRIP) if who else 0.0
+	shell.rotation = Vector3(0.25 + wriggle * sin(t * 31.0), who.yaw if who else t * 1.8, wriggle * sin(t * 23.0))
 	shell.scale = Vector3.ONE * (1.15 + 0.06 * sin(t * 6.0))
 	beam.position = p + Vector3(0, 8.6, 0)
 	beam.visible = who == null or who != rnd.watch
@@ -195,7 +211,7 @@ func update(t: float, dt: float, rnd) -> void:
 		var lead: Contestant = rnd.contestants.reduce(func(a, b): return a if held.get(a, 0.0) >= held.get(b, 0.0) else b)
 		var what := "DIVE INTO THE HOLDER!" if state == "held" else "GET THE CONCH!"
 		if who == rnd.watch:
-			what = "TOP OF THE HILL: x2" if on_top(who) else "RUN!"
+			what = "%s   SLIPS IN %d" % ["HILLTOP x2" if on_top(who) else "RUN!", ceili(grip)]
 		hud_text = "%s   ·   YOU  %d / %d   ·   BEST  %d" % [what, rnd.watch.score, points_goal, int(held.get(lead, 0.0))]
 
 func _home() -> void:

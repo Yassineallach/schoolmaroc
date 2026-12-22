@@ -166,7 +166,7 @@ func update(t: float, dt: float, rnd) -> void:
 	tilt = (tilt + tilt_v * dt).limit_length(0.46)
 	bump_v += (-bump * 90.0 - bump_v * 9.0) * dt
 	bump += bump_v * dt
-	deck.conveyor = Vector3(tilt.x, 0, tilt.y).normalized() * maxf(0.0, tilt.length() - 0.07) * lerpf(16.0, 27.0, fury())
+	deck.conveyor = Vector3(tilt.x, 0, tilt.y).normalized() * maxf(0.0, tilt.length() - 0.07) * (lerpf(16.0, 27.0, fury()) + maxf(0.0, play - 50.0) * 0.45)
 	_show(t, dt, rnd)
 	if front < 90.0:
 		_wash(dt, rnd)
