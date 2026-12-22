@@ -156,6 +156,7 @@ room E
 solution urrurddddudduuddddud
 
 level tog-7
+side
 twin T A
 room O
 #######
@@ -180,6 +181,7 @@ room B
 solution uuuuuduuuuulurrrrdddr
 
 level tog-8
+side
 room O
 #########
 #.......#
@@ -206,6 +208,7 @@ over A 4 2 @
 solution lldluulurrrrurrrdldrullll
 
 level tog-9
+side
 room O
 #########
 #.......#

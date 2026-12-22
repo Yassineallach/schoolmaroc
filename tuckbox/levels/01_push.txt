@@ -58,6 +58,7 @@ room O
 solution ldludlurulur
 
 level push-6
+side
 room O
 #######
 #...@*#
@@ -69,6 +70,7 @@ room O
 solution rdrudrurdululur
 
 level push-7
+side
 room O
 #######
 #.#...#
@@ -80,6 +82,7 @@ room O
 solution rururrdlulddllddrrudr
 
 level push-8
+side
 room O
 #######
 #.#..*#
@@ -91,6 +94,7 @@ room O
 solution udrulurllurrdrulurdrd
 
 level push-9
+side
 room O
 #######
 #*#...#

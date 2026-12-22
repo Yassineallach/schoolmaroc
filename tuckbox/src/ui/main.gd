@@ -85,9 +85,7 @@ func _open_game(world: int, index: int, from: Rect2) -> void:
 	game.index = index
 	game.menu_wanted.connect(_open_menu)
 	game.levels_wanted.connect(func() -> void: _open_levels(game.world, Rect2(), true))
-	game.next_wanted.connect(func() -> void:
-		var last := game.index == Catalog.levels(game.world).size() - 1
-		_open_game(game.world + 1 if last else game.world, 0 if last else game.index + 1, Rect2()))
+	game.next_wanted.connect(func(w: int, i: int) -> void: _open_game(w, i, Rect2()))
 	_show(game, from, false)
 
 

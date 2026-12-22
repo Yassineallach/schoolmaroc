@@ -21,12 +21,16 @@ static func parse(text: String) -> Array[Dictionary]:
 		var word := line.split(" ", false)
 		match word[0]:
 			"level":
-				level = {"id": word[1], "rooms": [], "decls": {}, "over": [], "solution": ""}
+				level = {"id": word[1], "rooms": [], "decls": {}, "heavy": [], "over": [], "side": false, "solution": ""}
 				out.push_back(level)
 			"room":
 				level.rooms.push_back({"name": word[1], "rows": []})
 			"twin", "inf", "eps":
 				level.decls[word[1]] = [word[0], word[2]]
+			"heavy":
+				level.heavy.push_back(word[1])
+			"side":
+				level.side = true
 			"over":
 				level.over.push_back([word[1], int(word[2]), int(word[3]), word[4]])
 			"solution":
@@ -69,7 +73,8 @@ static func build(level: Dictionary) -> Puzzle:
 	for over in level.over:
 		_add_goal(p, index[over[0]], over[1], over[2], over[3])
 	for f in found:
-		p.add_box(f[0], f[1], f[2], f[3], f[4])
+		var b := p.add_box(f[0], f[1], f[2], f[3], f[4])
+		p.boxes[b].heavy = f[0] == Puzzle.Kind.ROOM and level.heavy.has(f[1])
 	p.finish_setup()
 	return p
 

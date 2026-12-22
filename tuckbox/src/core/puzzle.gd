@@ -33,6 +33,7 @@ class Box:
 	var name: String
 	var inner := -1  # room you land in when entering
 	var ref := -1  # room whose paradox this box resolves
+	var heavy := false  # cannot be pushed while something is inside
 
 
 ## One box's journey during a move. from_rect is where the box started, written
@@ -100,6 +101,15 @@ func matches(b: int, type: String) -> bool:
 func is_covered(r: int, goal: Goal) -> bool:
 	var b := box_at(r, goal.cell.x, goal.cell.y)
 	return b >= 0 and matches(b, goal.type)
+
+
+## True when box b has anything in it. The player does not count.
+func is_full(b: int) -> bool:
+	var inner := boxes[b].inner
+	for i in range(1, pos.size()):
+		if pos[i].x == inner:
+			return true
+	return false
 
 
 func covered_count() -> int:
@@ -184,6 +194,8 @@ class _Trip:
 
 
 func _move(e: int, d: int) -> bool:
+	if boxes[e].heavy and is_full(e):
+		return false
 	_chain.push_back(e)
 	var trip := _Trip.new()
 	trip.rect = Vector3(pos[e].y, pos[e].z, 1.0)

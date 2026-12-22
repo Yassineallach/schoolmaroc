@@ -11,12 +11,15 @@ style. Dial: ENERGY 2 / RHYTHM 2 / MOTION 2.
 | Plum, teal and rust for further rooms | Only used when a level has more than one room |
 | Night purple only for the infinite | The one dark surface in the game, so the void feels like somewhere else |
 | Planks, teeth, eyes and doorways on boxes and goals | Shape carries the meaning, colour repeats it |
+| Iron corners on heavy boxes, reaching the doorways while full | Metal reads as weight on a wooden toy, and the shape shows full or empty without colour |
+| Bars for main levels, dots for extras under each world | The path and the optional part can be told apart at a glance |
+| World names from the toy shelf | They describe the toy, not the rule, so each rule is still found by playing |
 | Bagel Fat One for titles | Heavy rounded letters that look cut from the same wood |
 | Gabarito for everything else | Drawn for a maths learning platform: plain, friendly, clear at small sizes |
 | Worlds and levels are boxes with the real puzzle visible inside | The menu teaches the idea of the game: places are inside boxes |
 | Screens zoom into the box you tap and shrink back out | Same movement as entering and leaving a box in play |
 | The surroundings stay visible, dimmed, around the current room | You always know where each doorway leads |
-| No motion that loops, apart from an occasional blink | Nothing competes with thinking. "Less movement" removes zooms and flashes too |
+| No motion that loops, apart from an occasional blink | Nothing competes with thinking. "Less movement" removes zooms and flashes too, and starts out as the phone's own setting |
 
 Text sits on paper or bone in ink, or on a paint colour in whichever of ink and bone has more
 contrast (`Palette.text_on`). Touch targets are at least 48 dp.

@@ -524,6 +524,23 @@ func _draw_container(b: int, rect: Rect2, color: Color, depth: int) -> void:
 			_draw_epsilon(rect)
 	else:
 		draw_rect(rect.grow(-s * 0.012), color.darkened(0.3), false, maxf(1.0, s * 0.024))
+		if box.heavy:
+			_draw_iron(rect, n, puzzle.is_full(b))
+
+
+## Iron corners on a heavy box. While it is full they reach right to the doorways.
+func _draw_iron(rect: Rect2, n: int, full: bool) -> void:
+	var s := rect.size.x
+	var thick := s * 0.075
+	var arm := s * (n / 2) / n if full else s * 0.2
+	for x in [0.0, 1.0]:
+		for y in [0.0, 1.0]:
+			var corner := rect.position + Vector2(x, y) * s
+			var inward := Vector2(1.0 - 2.0 * x, 1.0 - 2.0 * y)
+			draw_rect(Rect2(corner, Vector2(arm, thick) * inward).abs(), Palette.IRON)
+			draw_rect(Rect2(corner, Vector2(thick, arm) * inward).abs(), Palette.IRON)
+			if s > 40.0:
+				draw_circle(corner + inward * thick * 0.5, thick * 0.24, Palette.BONE, true, -1.0, true)
 
 
 func _draw_face(rect: Rect2) -> void:

@@ -1,0 +1,121 @@
+; Heavy boxes: iron corners mean the box cannot be pushed while anything is in it.
+
+level full-1
+; A full box does not budge, so you walk in even on open floor.
+heavy A
+room O
+#######
+#######
+#######
+#.pA..#
+#######
+#######
+#######
+room A
+#####
+#.y.#
+...@.
+#...#
+#####
+solution rrrr
+
+level full-2
+; Take the crate out, and the box moves again.
+heavy A
+room O
+#######
+#######
+#######
+#.pAa*#
+#######
+#######
+#######
+room A
+#####
+#...#
+..y..
+#...#
+#####
+over O 3 3 @
+solution rrrrrlllllr
+
+level full-3
+; Fill it to pin it, then walk in and send the crate out of another side.
+heavy A
+room O
+######
+#.p..#
+#.y#.#
+#.A###
+#a@.*#
+######
+room A
+##.##
+##..#
+.....
+#..##
+#####
+solution dddduuldrrrrrrl
+
+level full-4
+; Take the crate out through one side and put it back through another.
+heavy A
+room O
+######
+#....#
+#..#.#
+#.@#.#
+#.Ap.#
+######
+room A
+##.##
+#.*.#
+#...y
+#...#
+##.##
+over O 2 4 a
+solution lldluuuuluurdddu
+
+level full-5
+; A box can be cargo too: carry one through the heavy box.
+heavy A
+room O
+######
+#....#
+#ABp.#
+#@#..#
+#b.#.#
+######
+room A
+##.##
+##.##
+#....
+#...#
+##.##
+room B
+#a#
+..#
+###
+solution lllrrulddddduuuuudd
+
+level full-6
+; Two crates. The box moves only when both are out.
+side
+heavy A
+room O
+######
+#..###
+#.#p##
+#..y.#
+#*.Aa#
+######
+room A
+##.##
+#.y.#
+.....
+#...#
+#####
+over O 3 3 @
+over O 3 2 *
+solution ddurdllluuddlllru
+

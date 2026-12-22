@@ -17,7 +17,7 @@ using namespace std;
 using Rng = mt19937;
 static int pick(Rng& g, int n) { return (int)(g() % (uint32_t)n); }
 
-static const char* NEEDS[] = {"enter", "boxenter", "exit", "boxexit", "eat", "inf", "eps"};
+static const char* NEEDS[] = {"enter", "boxenter", "exit", "boxexit", "eat", "inf", "eps", "heavy"};
 static Rules without(const string& k) {
   Rules r;
   if (k == "enter") r.playerEnter = false;
@@ -27,6 +27,7 @@ static Rules without(const string& k) {
   if (k == "eat") r.eat = false;
   if (k == "inf") r.inf = false;
   if (k == "eps") r.eps = false;
+  if (k == "heavy") r.heavy = false;
   return r;
 }
 // 1 needed, 0 avoidable, -1 search ran out of room
@@ -51,7 +52,7 @@ static int check(int n, char** f) {
       bool ok = false;
       if (!raw.solution.empty()) replay(L, raw.solution, &ok);
       cout << left << setw(14) << raw.id << " len " << setw(4) << sol.size() << " push " << setw(3) << e.push << " in " << e.enter << "/" << e.boxenter
-           << " out " << e.exit << "/" << e.boxexit << " eat " << e.eat << " inf " << e.inf << " eps " << e.eps << " states " << setw(7) << s.st.size() << " needs";
+           << " out " << e.exit << "/" << e.boxexit << " eat " << e.eat << " inf " << e.inf << " eps " << e.eps << " heavy " << e.heavy << " states " << setw(7) << s.st.size() << " needs";
       for (auto k : NEEDS) { int r = needed(L, k, 6000000); if (r) cout << " " << k << (r < 0 ? "?" : ""); }
       if (!ok) { cout << "  STORED SOLUTION MISSING OR WRONG"; bad++; }
       cout << "\n";
@@ -108,11 +109,11 @@ static int trace(int n, char** f) {
         cout << raw.id << " " << moves << " ";
         for (char c : moves) { sim.step((int)(strchr(DN, c) - DN)); cout << hex << digest(L, sim.s) << dec << ","; }
         cout << (sim.solved() ? " 1" : " 0") << "\n";
-        total.enter += sim.ev.enter; total.exit += sim.ev.exit; total.eat += sim.ev.eat; total.inf += sim.ev.inf; total.eps += sim.ev.eps;
+        total.enter += sim.ev.enter; total.exit += sim.ev.exit; total.eat += sim.ev.eat; total.inf += sim.ev.inf; total.eps += sim.ev.eps; total.heavy += sim.ev.heavy;
       }
     }
   }
-  cerr << "trace covers enter " << total.enter << " exit " << total.exit << " eat " << total.eat << " inf " << total.inf << " eps " << total.eps << "\n";
+  cerr << "trace covers enter " << total.enter << " exit " << total.exit << " eat " << total.eat << " inf " << total.inf << " eps " << total.eps << " heavy " << total.heavy << "\n";
   return 0;
 }
 
@@ -126,6 +127,7 @@ struct Recipe {
   struct D { char g; char kind; char ref; string in; };
   vector<D> decls;
   int crates = 1, greens = 0, minLen = 6, maxLen = 30;
+  string heavy;  // rooms that cannot be pushed while full
   string goals = "y";  // y, g, and room letters that carry goals
   string cratesIn = "O", player = "O";
   vector<string> need, ban;  // rules a solution must use, and rules it must not
@@ -145,6 +147,7 @@ static vector<Recipe> readRecipes(const char* f) {
     else if (k == "twin" || k == "inf" || k == "eps") { Recipe::D d; d.kind = k[0]; ss >> d.g >> d.ref >> d.in; r.decls.push_back(d); }
     else if (k == "crates") ss >> r.crates >> r.cratesIn;
     else if (k == "greens") ss >> r.greens;
+    else if (k == "heavy") ss >> r.heavy;
     else if (k == "goals") ss >> r.goals;
     else if (k == "player") ss >> r.player;
     else if (k == "need") { string x; while (ss >> x) r.need.push_back(x); }
@@ -198,7 +201,7 @@ static Proto sprout(const Recipe& rc, Rng& g) {
   auto idx = [&](char c) { for (size_t i = 0; i < p.rooms.size(); i++) if (p.rooms[i].name == c) return (int)i; return -1; };
   auto put = [&](Box b, const string& in) { p.boxes.push_back(b); p.in.push_back(in); Pos q = freeCell(p, in, g); p.pos.push_back(q); };
   put({PLAYER, 'p', -1, -1}, rc.player);
-  for (auto& r : rc.rooms) put({ROOM, r.name, idx(r.name), -1}, r.in);
+  for (auto& r : rc.rooms) put({ROOM, r.name, idx(r.name), -1, rc.heavy.find(r.name) != string::npos}, r.in);
   for (auto& d : rc.decls) {
     int ref = idx(d.ref);
     if (d.kind == 't') put({TWIN, d.g, ref, -1}, d.in);
@@ -245,16 +248,17 @@ static void mutate(Proto& p, const Recipe& rc, Rng& g) {
   }
 }
 
-struct Tally { uint8_t turns = 0, enter = 0, exit = 0, bin = 0, bout = 0, eat = 0, inf = 0, eps = 0; int16_t last = -1; };
+struct Tally { uint8_t turns = 0, enter = 0, exit = 0, bin = 0, bout = 0, eat = 0, inf = 0, eps = 0, heavy = 0; int16_t last = -1; };
 
 static double worth(const Tally& t, int depth, const Recipe& rc) {
   double s = 2.5 * min<int>(t.turns, 9) + 1.5 * min<int>(t.enter + t.exit, 6) + 3.0 * min<int>(t.bin + t.bout, 5);
   s += 8.0 * min<int>(t.eat, 2) + 10.0 * min<int>(t.inf, 1) + 10.0 * min<int>(t.eps, 1);
+  s += 8.0 * min<int>(t.heavy, 2);
   s -= 0.25 * depth;  // ideas, not walking
   if (depth < rc.minLen) s -= 5.0 * (rc.minLen - depth);
   if (depth > rc.maxLen) s -= 4.0 * (depth - rc.maxLen);
   for (auto& k : rc.need) {
-    int v = k == "enter" ? t.enter - t.bin : k == "boxenter" ? t.bin : k == "exit" ? t.exit - t.bout : k == "boxexit" ? t.bout : k == "eat" ? t.eat : k == "inf" ? t.inf : t.eps;
+    int v = k == "enter" ? t.enter - t.bin : k == "boxenter" ? t.bin : k == "exit" ? t.exit - t.bout : k == "boxexit" ? t.bout : k == "eat" ? t.eat : k == "inf" ? t.inf : k == "heavy" ? t.heavy : t.eps;
     if (v <= 0) s -= 60;
   }
   for (auto& k : rc.ban) if ((k == "inf" && t.inf) || (k == "eps" && t.eps) || (k == "eat" && t.eat)) s -= 60;
@@ -298,7 +302,7 @@ static Found evaluate(Proto p, const Recipe& rc, size_t cap) {
       if (!seen.emplace(keyOf(L, sim.s), (int)q.size()).second) continue;
       Tally t = q[h].t;
       t.enter += sim.ev.enter; t.exit += sim.ev.exit; t.bin += sim.ev.boxenter; t.bout += sim.ev.boxexit;
-      t.eat += sim.ev.eat; t.inf += sim.ev.inf; t.eps += sim.ev.eps;
+      t.eat += sim.ev.eat; t.inf += sim.ev.inf; t.eps += sim.ev.eps; t.heavy += sim.ev.heavy;
       if (sim.ev.push) {
         int which = -1;
         for (int i = 1; i < nb; i++) if (!(sim.s.p[i] == q[h].s.p[i])) { which = i * 4 + d; break; }
@@ -388,6 +392,7 @@ static string emit(const Proto& p, const string& id, const string& sol, const st
   o << "level " << id << "\n; " << note << "\n";
   for (size_t b = 0; b < p.boxes.size(); b++) {
     auto& B = p.boxes[b];
+    if (B.heavy) o << "heavy " << B.name << "\n";
     if (B.kind == TWIN) o << "twin " << B.name << " " << p.rooms[B.inner].name << "\n";
     if (B.kind == INF) o << "inf " << B.name << " " << p.rooms[B.ref].name << "\n";
     if (B.kind == EPS) o << "eps " << B.name << " " << p.rooms[B.ref].name << "\n";

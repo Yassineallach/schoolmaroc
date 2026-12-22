@@ -1,6 +1,8 @@
 # What to learn from Patrick's Parabox and its relatives
 
-Research done 22 December 2026. Nothing here has been built. It ends with a ranked list to choose from.
+Research done 22 December 2026, before any of it was built. It ends with a ranked list to choose from.
+Since then numbers 2 (as a six-level world), 5, 7 and 8 of that list have been built. The world names and
+measurements below are from before.
 
 **How to read the claims.** *Verified* means I read the page or ran the measurement. *Summary only*
 means it came from a search result or an automatic review digest, and I did not open the source.

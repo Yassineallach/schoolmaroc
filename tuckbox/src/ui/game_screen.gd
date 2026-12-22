@@ -4,7 +4,7 @@ extends Control
 
 signal menu_wanted
 signal levels_wanted
-signal next_wanted
+signal next_wanted(world: int, index: int)
 
 const SWIPE := 56.0  # 28 dp of finger travel per step
 const FIRST_REPEAT := 0.25
@@ -68,7 +68,7 @@ func open_level() -> void:
 	_covered = puzzle.covered_count()
 	apply_settings()
 	board.show_puzzle(puzzle)
-	_title.text = "%s %d/%d" % [Catalog.WORLDS[world].name, index + 1, Catalog.levels(world).size()]
+	_title.text = "%s %s" % [Catalog.WORLDS[world].name, Catalog.level_name(world, index)]
 	_solved_box.hide()
 	Sound.set_mood(Catalog.WORLDS[world].mood)
 	_layout()
@@ -321,7 +321,6 @@ func _finish() -> void:
 	_refresh()
 	for child in _solved_box.get_children():
 		child.queue_free()
-	var last := index == Catalog.levels(world).size() - 1
 	var whole := Catalog.is_complete(world)
 	var words := "Solved in %d moves" % puzzle.move_count()
 	if whole:
@@ -330,14 +329,24 @@ func _finish() -> void:
 	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_solved_box.add_child(line)
+	# On along the path. The last main level leads to the next world, with the extras on offer.
+	var here := index + 1 < Catalog.levels(world).size() and Catalog.is_level_open(world, index + 1)
+	var onward := world + 1 < Catalog.WORLDS.size() and Catalog.is_world_open(world + 1)
+	var path_ends := here and Catalog.is_side(world, index + 1) and not Catalog.is_side(world, index)
 	var forward: Button
-	if not last:
-		forward = Kit.button("Next puzzle", func() -> void: next_wanted.emit(), true)
-	elif world + 1 < Catalog.WORLDS.size() and Catalog.is_world_open(world + 1):
-		forward = Kit.button("On to %s" % Catalog.WORLDS[world + 1].name, func() -> void: next_wanted.emit(), true)
-	if forward:
-		_solved_box.add_child(forward)
+	if here and not (path_ends and onward):
+		forward = _way_on("Next puzzle", world, index + 1, true)
+	elif onward:
+		forward = _way_on("On to %s" % Catalog.WORLDS[world + 1].name, world + 1, 0, true)
+		if path_ends:
+			_way_on("Try the extras", world, index + 1, false)
 	var levels := Kit.button("Choose a level", func() -> void: levels_wanted.emit(), forward == null)
 	_solved_box.add_child(levels)
 	_solved_box.show()
 	(forward if forward else levels).grab_focus.call_deferred(true)
+
+
+func _way_on(text: String, to_world: int, to_index: int, main: bool) -> Button:
+	var button := Kit.button(text, func() -> void: next_wanted.emit(to_world, to_index), main)
+	_solved_box.add_child(button)
+	return button

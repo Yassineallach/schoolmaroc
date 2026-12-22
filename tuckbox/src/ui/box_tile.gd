@@ -5,8 +5,10 @@ extends Button
 
 var color := Palette.BONE
 var caption := ""
-var pips := -1  # total pips, or -1 for none
+var pips := 0  # one bar per main level
 var pips_done := 0
+var dots := 0  # one dot per extra level
+var dots_done := 0
 var solved := false
 var caption_size := 30
 var _view: BoardView
@@ -42,7 +44,7 @@ func _ready() -> void:
 
 
 func _foot() -> float:
-	return caption_size * 1.45 + (22.0 if pips > 0 else 0.0)
+	return caption_size * 1.45 + (22.0 if pips + dots > 0 else 0.0)
 
 
 func _place_view() -> void:
@@ -75,14 +77,17 @@ func _draw() -> void:
 		var c := Vector2(size.x - pad - caption_size * 0.45, foot + caption_size * 0.68)
 		var s := caption_size * 0.42
 		draw_polyline(PackedVector2Array([c + Vector2(-0.8, 0.0) * s, c + Vector2(-0.2, 0.6) * s, c + Vector2(0.9, -0.7) * s]), ink, s * 0.42, true)
-	if pips > 0:
+	if pips + dots > 0:
 		var gap := 5.0
-		var w := minf(24.0, (size.x - pad * 2.0 - gap * (pips - 1)) / pips)
+		var dot := 11.0
+		var w := minf(24.0, (size.x - pad * 2.0 - (dot + gap) * dots) / maxi(pips, 1) - gap)
+		var at := Vector2(pad, foot + caption_size * 1.45)
 		for i in pips:
-			var r := Rect2(pad + i * (w + gap), foot + caption_size * 1.45, w, 11.0)
-			draw_rect(r, Color(ink, 0.24))
-			if i < pips_done:
-				draw_rect(r, ink)
+			draw_rect(Rect2(at, Vector2(w, dot)), ink if i < pips_done else Color(ink, 0.24))
+			at.x += w + gap
+		for i in dots:
+			draw_circle(at + Vector2.ONE * dot * 0.5, dot * 0.5, ink if i < dots_done else Color(ink, 0.24), true, -1.0, true)
+			at.x += dot + gap
 
 
 func _draw_lid(area: Rect2, line: Color) -> void:

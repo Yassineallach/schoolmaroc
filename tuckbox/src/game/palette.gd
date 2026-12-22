@@ -15,6 +15,7 @@ const GREEN := Color("3f8236")
 const NIGHT := Color("2b2447")
 const STAR := Color("f6e7b8")
 const ASH := Color("5a493d")
+const IRON := Color("454c57")
 
 const ROOMS := {
 	"O": WOOD,

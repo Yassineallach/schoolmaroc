@@ -7,14 +7,17 @@ var music := true
 var sounds := true
 var vibration := true
 var shapes := true
-var calm := false
+var calm := false  # follows the phone until the player changes it
 var open_all := false  # debug builds only
 
+var _phone_calm := false
 var _solved := {}  # level id -> fewest moves
 var _resume := {}  # level id, positions
 
 
 func _ready() -> void:
+	_phone_calm = _phone_wants_calm()
+	calm = _phone_calm
 	var file := ConfigFile.new()
 	if file.load(path) != OK:
 		return
@@ -22,16 +25,31 @@ func _ready() -> void:
 	sounds = file.get_value("settings", "sounds", true)
 	vibration = file.get_value("settings", "vibration", true)
 	shapes = file.get_value("settings", "shapes", true)
-	calm = file.get_value("settings", "calm", false)
+	calm = file.get_value("settings", "calm", _phone_calm)
 	open_all = OS.is_debug_build() and file.get_value("settings", "open_all", false)
 	_solved = file.get_value("progress", "solved", {})
 	_resume = file.get_value("progress", "resume", {})
 
 
+## The phone's "remove animations" setting may change while the game is in the background.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_RESUMED:
+		var now := _phone_wants_calm()
+		if calm == _phone_calm:
+			calm = now
+		_phone_calm = now
+
+
+func _phone_wants_calm() -> bool:
+	return DisplayServer.accessibility_should_reduce_animation() == 1
+
+
 func save() -> void:
 	var file := ConfigFile.new()
-	for key in ["music", "sounds", "vibration", "shapes", "calm", "open_all"]:
+	for key in ["music", "sounds", "vibration", "shapes", "open_all"]:
 		file.set_value("settings", key, get(key))
+	if calm != _phone_calm:
+		file.set_value("settings", "calm", calm)
 	file.set_value("progress", "solved", _solved)
 	file.set_value("progress", "resume", _resume)
 	# Write beside the old file first, so a crash never leaves half a save.

@@ -22,6 +22,8 @@ func _initialize() -> void:
 			_check_solution(level)
 	_check_undo(by_id)
 	_check_eating()
+	_check_heavy()
+	_check_extras_last()
 	_check_resume(by_id)
 	var args := OS.get_cmdline_user_args()
 	if args.size() > 0:
@@ -104,6 +106,39 @@ func _check_eating() -> void:
 		if moved:
 			left = p.boxes[p.box_at(1, 0, 2)].name
 		check(left == case[2], "%s pushed onto %s leaves %s, expected %s" % [case[0], case[1], left, case[2]])
+
+
+## Pushing right into box A on open floor: does it slide away, or do you walk in?
+func _check_heavy() -> void:
+	for case in [["heavy A", "y", "enters"], ["heavy A", ".", "pushes"], ["", "y", "pushes"], ["heavy A", "g", "enters"], ["heavy A", "B", "enters"]]:
+		var text := "level t\n%s\nroom O\n#######\n#######\n#######\n#.pA.@#\n#######\n#######\n#######\n" % case[0]
+		text += "room A\n#####\n#.%s.#\n....#\n#...#\n#####\nroom B\n###\n#.#\n###\n" % case[1]
+		var p: Puzzle = Reader.build(Reader.parse(text)[0])
+		p.step(1)
+		var did := "enters" if p.player_room() == 1 else "pushes"
+		check(did == case[2], "[%s] with %s inside: %s, expected %s" % [case[0], case[1], did, case[2]])
+		if did == "enters":
+			var box := p.box_at(0, 3, 3)
+			check(p.is_full(box), "the box reads as full")
+	# Emptied, it moves again. The player inside does not count.
+	var emptied: Puzzle = Reader.build(Reader.parse("level t\nheavy A\nroom O\n#######\n#######\n#######\n#.pA.@#\n#######\n#######\n#######\nroom A\n#####\n#...#\n....y\n#...#\n#####\n")[0])
+	for i in 5:
+		emptied.step(1)
+	check(emptied.player_room() == 1 and not emptied.is_full(emptied.box_at(0, 3, 3)), "pushing the crate out empties the box")
+	for i in 5:
+		emptied.step(3)
+	emptied.step(1)
+	check(emptied.box_at(0, 3, 3) == 0, "the emptied box can be pushed")
+
+
+## The menus number extras after the main path, so files must list them last.
+func _check_extras_last() -> void:
+	for file in DirAccess.get_files_at("res://levels"):
+		if file.ends_with(".txt"):
+			var extras := false
+			for level in Reader.load_all("res://levels/" + file):
+				check(level.side or not extras, level.id + ": a main level comes after an extra")
+				extras = extras or level.side
 
 
 func _check_resume(by_id: Dictionary) -> void:

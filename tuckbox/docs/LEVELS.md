@@ -24,6 +24,8 @@ ignored.
 - `twin T A` makes `T` a second door into room A. `inf I A` makes `I` the infinity box of A.
   `eps E A` makes `E` the epsilon box of A, with its own `room E`.
 - Rooms inside boxes have odd sizes and open only in the middle of a side.
+- `heavy A` makes room box `A` impossible to push while anything is in it.
+- `side` marks an extra: optional, numbered apart, and listed after the main levels of its file.
 - `solution` is a shortest solution in `u r d l`. Never type it: `levelsmith stamp FILE` writes it.
 - Level ids are save keys. Reorder freely, but do not rename a published level.
 

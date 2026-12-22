@@ -102,6 +102,7 @@ over O 4 1 @
 solution ruuuudrrullr
 
 level eat-6
+side
 room O
 #######
 #..#..#
@@ -119,6 +120,7 @@ y.@%#
 solution rrruruudlldrrlurdddldr
 
 level eat-7
+side
 room O
 #######
 #...#.#
@@ -136,6 +138,7 @@ gy.##
 solution uuuulrdddllurrrrurddddu
 
 level eat-8
+side
 room O
 #######
 #..#..#
@@ -153,6 +156,7 @@ room A
 solution rrrrrudrlllluurdddddrdlulduruu
 
 level eat-9
+side
 room O
 #######
 #.....#

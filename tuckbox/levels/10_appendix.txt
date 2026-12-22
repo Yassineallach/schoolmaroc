@@ -1,6 +1,7 @@
 ; The long ones. Nothing new, no mercy.
 
 level app-1
+side
 twin T A
 inf I A
 eps E A
@@ -27,6 +28,7 @@ room E
 solution rulluurrdurlruuurdddudllrrrd
 
 level app-2
+side
 twin T A
 inf I A
 eps E A
@@ -54,6 +56,7 @@ over A 1 2 @
 solution lulururrrrrurdlllllddrulurrrrr
 
 level app-3
+side
 inf I A
 room A
 ###.###
@@ -66,6 +69,7 @@ room A
 solution uuuldllrrurdduuuuddrurddllllll
 
 level app-4
+side
 room O
 #########
 #...p#..#
@@ -92,6 +96,7 @@ over B 2 0 a
 solution lllddrrdrddruuuurrrurdldllurrurddd
 
 level app-5
+side
 twin T A
 inf I A
 eps E A
@@ -119,6 +124,7 @@ over O 3 2 @
 solution lruuldrdlllldldduuuruldddlluururrdluu
 
 level app-6
+side
 twin T A
 inf I A
 eps E A
@@ -146,6 +152,7 @@ over O 4 1 @
 solution ddrdrruulrddlluluuurrrlrddrddlluuururrlrrr
 
 level app-7
+side
 room O
 #########
 #.......#
@@ -171,6 +178,7 @@ room B
 solution dddddlllllrrruuuulllldddrdllludrrruuldrdllluu
 
 level app-8
+side
 twin T A
 inf I A
 eps E A

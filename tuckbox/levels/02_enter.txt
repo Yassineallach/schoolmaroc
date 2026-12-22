@@ -103,6 +103,7 @@ room A
 solution rrrurddddrddluuuu
 
 level enter-7
+side
 room O
 #######
 #...p.#
@@ -120,6 +121,7 @@ room A
 solution llddddldrrrrdrrullll
 
 level enter-8
+side
 room O
 #######
 #.....#
@@ -137,6 +139,7 @@ room A
 solution rrluurrddddrdllllulldrr
 
 level enter-9
+side
 room O
 #######
 #.....#

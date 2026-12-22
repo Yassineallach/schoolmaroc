@@ -79,6 +79,7 @@ over O 4 5 @
 solution ddddrdllllrr
 
 level out-6
+side
 twin T A
 inf I A
 room O
@@ -98,6 +99,7 @@ room A
 solution ruuulurrrrdrduruluuud
 
 level out-7
+side
 inf I A
 room A
 ###.###
@@ -111,6 +113,7 @@ over A 6 3 @
 solution lurrrldllllrldluudrrr
 
 level out-8
+side
 inf I A
 room A
 ###A###
@@ -123,6 +126,7 @@ room A
 solution uuudrdrddduldrurddldrr
 
 level out-9
+side
 twin T A
 inf I A
 room O

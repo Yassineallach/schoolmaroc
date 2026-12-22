@@ -192,3 +192,32 @@ goals yA
 player OA
 need eps
 len 14 50
+; Heavy boxes, on small boards
+recipe full-a
+outer 6
+room A 5 O
+heavy A
+crates 1 OA
+goals yA
+need heavy
+walls 0.35
+len 7 16
+recipe full-b
+outer 6
+room A 5 O
+heavy A
+crates 2 OA
+goals yA
+need heavy boxexit
+walls 0.35
+len 9 20
+recipe full-d
+outer 6
+room A 5 O
+room B 3 O
+heavy A
+crates 1 OA
+goals AB
+need heavy boxenter
+walls 0.3
+len 8 22

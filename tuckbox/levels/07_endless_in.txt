@@ -127,6 +127,7 @@ room E
 solution rurldrdruuuu
 
 level in-6
+side
 twin T A
 eps E A
 room O
@@ -152,6 +153,7 @@ room E
 solution rrdrrullllurddrdlluuuldddd
 
 level in-7
+side
 twin T A
 eps E A
 room O
@@ -178,6 +180,7 @@ over O 3 5 *
 solution urrdlrddluruullldrurddruurul
 
 level in-8
+side
 twin T A
 eps E A
 room O

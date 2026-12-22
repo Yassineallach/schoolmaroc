@@ -36,7 +36,7 @@ func _run() -> void:
 
 func _menus() -> void:
 	print("Home")
-	_check("a locked world is shut", _named(_main, "Appendix, locked").disabled)
+	_check("a locked world is shut", _named(_main, "Odds and ends, locked").disabled)
 	await _tap(_named(_main, "Settings"))
 	_check("menu button opens settings", _main._menu != null)
 	for key in ["Music", "Sounds", "Vibration", "Marks on boxes", "Less movement", "Open all (test build)"]:
@@ -62,16 +62,50 @@ func _menus() -> void:
 	await _tap(_named(_main, "Settings"))
 	await _key(KEY_ESCAPE)
 	_check("Escape shuts settings", _main._menu == null)
-	await _tap(_starts(_main, "Push,"))
+	await _tap(_starts(_main, "Blocks,"))
 	await _wait(0.5)
 	_check("a world opens its levels", _main._screen.has_signal("level_chosen") and "world" in _main._screen)
-	_check("level 9 starts locked", _named(_main, "Level 9, locked").disabled)
+	_check("extras start locked", _named(_main, "Extra 4, locked").disabled)
 	await _tap(_named(_main, "Back to the worlds"))
 	await _wait(0.5)
 	_check("Back returns to the worlds", _main._screen.has_signal("world_chosen"))
 
+	print("Main path and extras")
+	_progress._solved = {"push-1": 3, "push-2": 3, "push-3": 12, "push-4": 11, "push-5": 12}
+	await _tap(_starts(_main, "Blocks,"))
+	await _wait(0.5)
+	_check("the main path opens the extras", _named(_main, "Extra 4, open") != null)
+	await _tap(_named(_main, "Back to the worlds"))
+	await _wait(0.5)
+	_check("Play leaves the extras for later", _named(_main, "Play Toy box 1") != null)
+	_check("a world counts its extras apart", _named(_main, "Blocks, 5 of 5 solved, 0 of 4 extras") != null)
+	_progress._solved = {"itself-1": 5}
+	var catalog: GDScript = load("res://src/core/catalog.gd")
+	_check("a world with solved levels stays open", catalog.is_world_open(4) and not catalog.is_world_open(3))
+	for w in catalog.WORLDS.size():
+		for level in catalog.levels(w):
+			if not level.side:
+				_progress._solved[level.id] = 9
+	_check("after the path, Play offers the extras", catalog.next_unsolved() == Vector2i(0, 5))
+	for w in catalog.WORLDS.size():
+		_check("%s is open after the main path" % catalog.WORLDS[w].name, catalog.is_world_open(w))
+
+	print("Following the phone")
+	_progress._phone_calm = true
+	_progress.calm = true
+	_progress.save()
+	var file := ConfigFile.new()
+	file.load(_progress.path)
+	_check("the phone's own setting is not stored", not file.has_section_key("settings", "calm"))
+	_progress.calm = false
+	_progress.save()
+	file.load(_progress.path)
+	_check("the player's choice is", file.get_value("settings", "calm") == false)
+	_progress._phone_calm = false
+	_progress.save()
+
 func _play() -> void:
-	await _tap(_named(_main, "Play Push 1"))
+	await _tap(_named(_main, "Play Blocks 1"))
 	await _wait(0.5)
 	_check("a level opens", _main._screen.has_signal("next_wanted"))
 
@@ -131,7 +165,7 @@ func _play() -> void:
 	_main.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 	await _wait(0.5)
 	_check("the Android back button goes up", _main._screen.has_signal("world_chosen"))
-	await _tap(_named(_main, "Play Push 3"))
+	await _tap(_named(_main, "Play Blocks 3"))
 	await _wait(0.5)
 	_check("Play goes to the next puzzle", _main._screen.has_signal("next_wanted") and _main._screen.index == 2)
 
@@ -146,6 +180,20 @@ func _play() -> void:
 	await _key(KEY_ENTER)
 	await _wait(0.5)
 	_check("Enter goes on to the next", _main._screen.has_signal("next_wanted") and _main._screen.index == 3)
+
+	print("End of a world")
+	_progress._solved = {"push-1": 3, "push-2": 3, "push-3": 12, "push-4": 11}
+	_main._open_game(0, 4, Rect2())
+	await _wait(0.5)
+	await _solve(_main._screen)
+	_check("the last main level offers the next world", _named(_main, "On to Toy box") != null)
+	await _tap(_named(_main, "Try the extras"))
+	await _wait(0.5)
+	_check("Try the extras opens the first one", _main._screen.world == 0 and _main._screen.index == 5)
+	_main._open_game(3, 0, Rect2())
+	await _wait(0.5)
+	await _solve(_main._screen)
+	_check("a full heavy box is entered and solved", _main._screen._solved_box.visible)
 
 
 func _check(what: String, ok: bool) -> void:

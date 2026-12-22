@@ -41,6 +41,7 @@ struct Box {
   char name;
   int inner = -1;  // room you land in when entering
   int ref = -1;    // room whose paradox this resolves (INF, EPS)
+  bool heavy = false;  // cannot be pushed while something is inside
 };
 
 struct State {
@@ -48,11 +49,11 @@ struct State {
 };
 
 struct Events {
-  int push = 0, enter = 0, exit = 0, eat = 0, inf = 0, eps = 0, boxenter = 0, boxexit = 0;
+  int push = 0, enter = 0, exit = 0, eat = 0, inf = 0, eps = 0, boxenter = 0, boxexit = 0, heavy = 0;
 };
 
 struct Rules {
-  bool playerEnter = true, boxEnter = true, playerExit = true, boxExit = true, eat = true, inf = true, eps = true;
+  bool playerEnter = true, boxEnter = true, playerExit = true, boxExit = true, eat = true, inf = true, eps = true, heavy = true;
 };
 
 struct Level {
@@ -164,7 +165,15 @@ class Sim {
 
   struct Visit { int v[MAXR]; int n = 0; bool eps = false; };
 
+  // Contents only: the player inside does not weigh the box down.
+  bool stuckByWeight(int e) const {
+    if (!L.boxes[e].heavy || !L.rules.heavy) return false;
+    for (size_t i = 1; i < L.boxes.size(); i++) if (s.p[i].r == L.boxes[e].inner) return true;
+    return false;
+  }
+
   bool move(int e, int d) {
+    if (stuckByWeight(e)) return false;
     chain[chainN++] = e;
     Pos t; int exits = 0, infs = 0;
     bool ok = target(e, d, t, exits, infs);
@@ -248,6 +257,7 @@ class Sim {
         return true;
       }
     }
+    bool weighed = stuckByWeight(o);
     if (move(o, d)) { s.p[e] = t; return true; }
 
     int in = L.boxes[o].inner;
@@ -271,6 +281,7 @@ class Sim {
     Pos c{(int8_t)in, (int8_t)(d == 1 ? 0 : d == 3 ? n - 1 : m), (int8_t)(d == 2 ? 0 : d == 0 ? n - 1 : m)};
     if (!into(e, c, d, true, vis)) return false;
     ev.enter++; if (e) ev.boxenter++;
+    if (weighed) ev.heavy++;
     if (usedEps) ev.eps++;
     return true;
   }
@@ -282,6 +293,7 @@ struct RawLevel {
   std::string id;
   std::vector<std::pair<char, std::vector<std::string>>> rooms;
   std::vector<std::array<char, 3>> decls;            // glyph, kind(t,i,e), room
+  std::string heavy;  // names of the heavy boxes
   std::vector<std::tuple<char, int, int, char>> over;  // room, x, y, goal
   std::string solution;
 };
@@ -297,7 +309,9 @@ inline std::vector<RawLevel> readRaw(std::istream& in) {
     if (k == "level") { out.emplace_back(); ss >> out.back().id; }
     else if (k == "room") { char c; ss >> c; out.back().rooms.push_back({c, {}}); }
     else if (k == "twin" || k == "inf" || k == "eps") { char g, r; ss >> g >> r; out.back().decls.push_back({g, k[0], r}); }
+    else if (k == "heavy") { char c; ss >> c; out.back().heavy += c; }
     else if (k == "over") { char r, g; int x, y; ss >> r >> x >> y >> g; out.back().over.push_back({r, x, y, g}); }
+    else if (k == "side") {}  // only the menus care
     else if (k == "solution") ss >> out.back().solution;
     else out.back().rooms.back().second.push_back(line);
   }
@@ -330,7 +344,7 @@ inline Level build(const RawLevel& raw) {
         if ((*d)[1] == 't') bs.push_back({Box{TWIN, c, ref, -1}, p});
         if ((*d)[1] == 'i') bs.push_back({Box{INF, c, ref, ref}, p});
         if ((*d)[1] == 'e') bs.push_back({Box{EPS, c, L.find(c), ref}, p});
-      } else bs.push_back({Box{ROOM, c, L.find(c), -1}, p});
+      } else bs.push_back({Box{ROOM, c, L.find(c), -1, raw.heavy.find(c) != std::string::npos}, p});
     }
   }
   for (auto& [r, x, y, g] : raw.over) L.goals.push_back({Pos{(int8_t)L.find(r), (int8_t)x, (int8_t)y}, (g >= 'a' && g <= 'f') ? (char)(g - 32) : g});

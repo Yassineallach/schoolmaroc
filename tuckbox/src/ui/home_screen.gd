@@ -32,7 +32,7 @@ func _rebuild() -> void:
 	var hero := _world_tile(current, 58)
 	var go: Button
 	if next.x >= 0:
-		var text := "Play %s %d" % [Catalog.WORLDS[next.x].name, next.y + 1]
+		var text := "Play %s %s" % [Catalog.WORLDS[next.x].name, Catalog.level_name(next.x, next.y)]
 		go = Kit.button(text, func() -> void: level_chosen.emit(next.x, next.y, hero.get_global_rect()), true)
 	else:
 		go = Kit.button("Every puzzle is solved", func() -> void: world_chosen.emit(current, hero.get_global_rect()), true)
@@ -96,13 +96,20 @@ func _world_tile(world: int, font_size: int) -> BoxTile:
 				if not Progress.is_solved(levels[i].id):
 					break
 		puzzle = LevelFile.build(levels[show])
-	var done := Catalog.solved_count(world)
+	var done := Catalog.solved_count(world, false)
+	var main := Catalog.main_count(world)
+	var extras := levels.size() - main
+	var extras_done := Catalog.solved_count(world, true)
 	var world_name: String = Catalog.WORLDS[world].name
-	var spoken := "%s, %d of %d solved" % [world_name, done, levels.size()] if open else "%s, locked" % world_name
+	var spoken := "%s, locked" % world_name
+	if open:
+		spoken = "%s, %d of %d solved, %d of %d extras" % [world_name, done, main, extras_done, extras]
 	var tile := BoxTile.make(Catalog.color(world), world_name, spoken, puzzle)
 	tile.caption_size = font_size
-	tile.pips = levels.size()
+	tile.pips = main
 	tile.pips_done = done
+	tile.dots = extras
+	tile.dots_done = extras_done
 	tile.pressed.connect(func() -> void:
 		Sound.play("tap", -4.0)
 		world_chosen.emit(world, tile.get_global_rect()))
