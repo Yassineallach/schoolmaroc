@@ -12,7 +12,7 @@
 2-3 2 size=5x5 rose=2 boxy sample=2-8 tier=2 target=8
 2-4 2 size=5x5 rose=3 precision=5 tier=2 target=11
 2-5 2 size=5x5 holes=5 solitude=100 precision=4 tier=2 target=9
-2-6 2 size=5x5 solitude=80 boxy sample=2-6 area=2-6 tier=2 target=9
+2-6 2 size=5x5 solitude=50 boxy sample=2-6 area=2-6 tier=2 target=9
 2-7 2 size=5x5 rose=2 sample=3-7 area=2-5 tier=2 target=12
 2-8 2 mask=##..##/#....#/....../....../....../#....# solitude=70 precision=4 tier=2 target=12
 2-9 2 mask=#....#/....../....../....../....../#....# rose=3 boxy sample=3-8 tier=2 target=12
@@ -30,10 +30,10 @@
 3-9 3 size=6x5 range=3-5 poly=2-5 palisade=2-6 tier=2 target=14 maxsame=2
 3-10 3 size=6x6 boxy range=3-6 palisade=3-9 tier=2 target=14
 3-11 3 size=6x5 bricky precision=5 palisade=3-8 tier=2 target=15
-3-12 3 mask=#....#/....../....../....../....../#....# precision=4 palisade=3-9 solitude=60 tier=2 target=15
+3-12 3 mask=#....#/....../....../....../....../#....# precision=4 palisade=3-7 solitude=40 tier=2 target=15
 3-13 3 size=6x6 bank=XX/X.,XXX/X..,XX/XX rose=2 sample=3-4 palisade=0-6 tier=2 target=16
 3-14 3 size=6x6 bricky range=3-5 palisade=3-9 area=0-5 tier=2 target=17
-3-15 3 mask=##...##/#.....#/......./......./......./#.....#/##...## boxy bricky range=2-6 palisade=2-9 solitude=50 tier=2 target=18
+3-15 3 mask=##...##/#.....#/......./......./......./#.....#/##...## boxy bricky range=2-6 palisade=3-9 solitude=40 tier=2 target=18
 3-h1 3 size=7x5 bank=XXX/X.X,XXX/XX.,XXX/X../X.. sample=5-5 palisade=0-9 poly=0-2 hidden tier=3 target=20
 3-h2 3 size=7x5 precision=5 palisade=2-7 poly=1-3 hidden tier=3 target=20
 # Island 4: Twin Spires. Gemini, delta, match, mismatch.
@@ -44,7 +44,7 @@
 4-5 4 size=5x4 match precision=5 palisade=0-3 tier=2 target=12
 4-6 4 mask=#....#/....../....../....../....../#....# match precision=4 rose=2 tier=2 target=15
 4-7 4 size=6x5 mismatch range=3-5 palisade=2-7 tier=2 target=16
-4-8 4 size=6x6 mismatch boxy sample=2-9 area=0-3 palisade=0-4 solitude=60 tier=2 target=16
+4-8 4 size=6x6 mismatch boxy sample=2-9 area=1-4 palisade=1-5 solitude=30 tier=2 target=16
 4-9 4 mask=##..##/#....#/....../....../....../#....#/##..## range=2-4 gemini=2-6 delta=2-6 area=1-4 tier=2 target=17
 4-10 4 mask=##...##/#.....#/......./......./......./#.....#/##...## bank=XX/X.,XXX/X..,XXX/.X.,XX/XX,XXXX sample=3-4 gemini=1-7 delta=2-8 palisade=0-4 tier=2 target=18
 4-h 4 size=7x5 match precision=5 bricky palisade=0-5 hidden tier=3 target=21
@@ -56,17 +56,17 @@
 5-5 5 size=6x6 boxy range=2-6 watch=3-14 palisade=0-4 tier=2 target=14
 5-6 5 size=5x5 range=1-4 sizesep area=2-6 tier=2 target=13
 5-7 5 size=6x6 boxy sizesep sample=1-8 palisade=0-4 area=2-6 tier=2 target=15
-5-8 5 size=5x5 mingle=XX,XX/X. sample=4-6 palisade=0-6 tier=2 target=14
+5-8 5 size=5x5 holes=1 mingle precision=4 palisade=0-6 tier=2 target=14
 5-9 5 mask=##...##/#.....#/......./......./......./#.....#/##...## range=2-5 ineq=2-7 diff=2-6 palisade=0-5 tier=2 target=18
-5-10 5 size=6x6 mingle=XX,XXX rose=2 sample=4-6 watch=0-5 tier=2 target=19
+5-10 5 size=6x6 mingle range=3-5 rose=2 watch=0-5 tier=2 target=19
 5-h 5 size=6x6 sizesep range=2-5 watch=2-9 diff=0-5 palisade=0-4 hidden tier=2 target=22
 # Island 6: Crown Cathedral. Combinations on the largest panes.
 6-1 6 size=7x7 boxy mismatch sample=2-12 palisade=2-9 tier=2 target=18
 6-2 6 size=6x6 rose=3 range=4-6 gemini=1-4 delta=0-3 tier=2 target=19
 6-3 6 mask=##...##/#.....#/......./......./......./#.....#/##...## bank=XXX/X..,XX/X.,XX,XXX/.X. sample=2-4 delta=2-8 watch=3-10 palisade=0-5 tier=2 target=20
-6-4 6 size=7x7 boxy sizesep solitude=60 sample=2-9 area=0-4 diff=1-5 tier=2 target=20
-6-5 6 size=6x6 mingle=XX,XX/XX palisade=3-9 sample=4-8 delta=0-4 tier=2 target=20
-6-6 6 mask=....../#....#/#....#/....../....../...... match precision=4 bricky solitude=70 palisade=0-7 tier=2 target=20
+6-4 6 size=7x7 boxy sizesep solitude=40 sample=2-9 area=2-7 diff=1-5 tier=2 target=20
+6-5 6 size=6x6 mingle bank=XX/X.,XXX/X..,XXX/.X.,XX/XX sample=3-4 palisade=0-7 diff=1-6 tier=2 target=20
+6-6 6 mask=....../#....#/#....#/....../....../...... match precision=4 bricky solitude=50 palisade=1-7 tier=2 target=20
 6-7 6 size=7x7 boxy mismatch sample=2-12 ineq=2-7 diff=2-6 tier=2 target=21
 6-8 6 mask=#.....#/......./......./......./......./......./#..#..# precision=4 gemini=1-5 delta=1-5 palisade=2-8 tier=2 target=22
 6-9 6 size=6x7 boxy bricky sample=2-9 watch=3-12 ineq=2-8 palisade=0-4 tier=2 target=22

@@ -1,8 +1,8 @@
 class_name RuleBook
 ## Names, wording and examples for every rule.
 
-const ORDER: Array[String] = ["precision", "range", "minimum", "maximum", "boxy", "nonboxy", "bank", "mingle", "rose", "solitude",
-	"match", "mismatch", "sizesep", "bricky", "loopy", "area", "poly", "compass", "palisade", "watch",
+const ORDER: Array[String] = ["precision", "range", "minimum", "maximum", "boxy", "nonboxy", "bank", "rose", "solitude",
+	"match", "mismatch", "mingle", "sizesep", "bricky", "loopy", "area", "poly", "compass", "palisade", "watch",
 	"gemini", "delta", "ineq", "diff"]
 
 const NAMES := {
@@ -23,9 +23,9 @@ const TEXT := {
 	"boxy": "Every piece is a rectangle.",
 	"nonboxy": "No piece is a rectangle.",
 	"bank": "Every piece is one of these shapes, turned or flipped.",
-	"mingle": "Every piece is two of these shapes joined.",
+	"mingle": "Touching pieces have different shapes.",
 	"rose": "Every piece holds one of each symbol.",
-	"solitude": "No piece holds two symbols.",
+	"solitude": "Every piece holds just one symbol, number or mark.",
 	"match": "All pieces have the same shape.",
 	"mismatch": "No two pieces have the same shape.",
 	"sizesep": "Touching pieces differ in size.",
@@ -52,9 +52,9 @@ const BROKEN := {
 	"boxy": "This piece is not a rectangle.",
 	"nonboxy": "This piece is a rectangle.",
 	"bank": "This shape is not in the bank.",
-	"mingle": "This piece is not two bank shapes joined.",
+	"mingle": "These two touch and have the same shape.",
 	"rose": "This piece needs exactly one of each symbol.",
-	"solitude": "This piece holds more than one symbol.",
+	"solitude": "This piece holds {have} symbols or marks and needs one.",
 	"match": "These two pieces have different shapes.",
 	"mismatch": "These two pieces have the same shape.",
 	"sizesep": "These two touch and have the same size.",
@@ -80,12 +80,13 @@ const EXAMPLES := {
 	"boxy": {"good": ["aab", "aab"], "bad": ["aab", "abb"]},
 	"nonboxy": {"good": ["aab", "abb"], "bad": ["aab", "aab"]},
 	"bank": {"rule": {"shapes": ["XX/X."]}, "good": ["aab", "abb"], "bad": ["aaa", "bbb"]},
-	"mingle": {"rule": {"shapes": ["XX"]}, "good": ["aaaa", "bbcc", "bbcc"], "bad": ["aaab", "bbbb", "cccc"]},
+	"mingle": {"good": ["abbc", "abbc"], "bad": ["aabb", "aabb"]},
 	"rose": {"good": ["aab", "abb"], "bad": ["abb", "abb"],
 		"clues": [{"t": "symbol", "x": 0, "y": 0, "n": 0}, {"t": "symbol", "x": 1, "y": 0, "n": 1},
 			{"t": "symbol", "x": 2, "y": 0, "n": 0}, {"t": "symbol", "x": 1, "y": 1, "n": 1}]},
-	"solitude": {"good": ["aab", "aab"], "bad": ["aaa", "bbb"],
-		"clues": [{"t": "symbol", "x": 0, "y": 0, "n": 0}, {"t": "symbol", "x": 2, "y": 0, "n": 0}]},
+	"solitude": {"good": ["aab", "aab"], "bad": ["aab", "aab"],
+		"good_clues": [{"t": "symbol", "x": 0, "y": 0, "n": 0}, {"t": "area", "x": 2, "y": 0, "n": 2}],
+		"bad_clues": [{"t": "symbol", "x": 0, "y": 0, "n": 0}, {"t": "area", "x": 1, "y": 1, "n": 4}]},
 	"match": {"good": ["aab", "abb"], "bad": ["aab", "aab"]},
 	"mismatch": {"good": ["aab", "aab"], "bad": ["aab", "abb"]},
 	"sizesep": {"good": ["aab", "aab"], "bad": ["aab", "abb"]},
@@ -112,9 +113,9 @@ const EXAMPLES := {
 ## Extra line on the rule card for rules that are easy to misread.
 const TIPS := {
 	"rose": "Count one kind of symbol and you know how many pieces the pane has.",
-	"solitude": "A piece with no symbol is allowed.",
+	"solitude": "Everything drawn inside a cell counts, so you know how many pieces the pane has. Signs on the lead and at corners do not count.",
 	"palisade": "Count the frame as lead. The mark tells you how many sides are closed and whether two closed sides touch or face each other. It never tells you which way it is turned.",
-	"mingle": "The two shapes can be the same one twice.",
+	"mingle": "Turned and flipped copies count as the same shape. Pieces that do not touch along an edge may repeat.",
 	"gemini": "The lead under the sign is fixed. Turned and flipped copies count as the same shape.",
 	"delta": "The lead under the sign is fixed. The pieces may still have the same size.",
 	"ineq": "The lead under the sign is fixed.",

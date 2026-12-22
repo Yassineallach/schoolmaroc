@@ -18,6 +18,9 @@ const CHOICES := {"errors": ["both", "cards", "off"], "text_size": [1.0, 1.25, 1
 	"palette": ["jewel", "dusk", "meadow", "clear"], "quality": ["battery", "balanced", "best"], "frame_rate": [30.0, 60.0, 0.0]}
 const LOOKS: Array[String] = ["text_size", "left_handed", "high_contrast", "palette", "patterns"]
 const BACKUP := "LEADSAVE1."
+const VERSION := 2
+## Panes remade when Solitude and Mingle changed. A half-finished board of the old one cannot be used.
+const REMADE: Array[String] = ["2-6", "3-12", "3-15", "4-8", "5-8", "5-10", "6-4", "6-5", "6-6"]
 
 var path := "user://save.json"
 var solved := {}
@@ -55,9 +58,10 @@ func _take(data: Dictionary) -> void:
 	player = _dict(data, "player")
 	opened = int(data.opened) if data.get("opened") is float else 1
 	boards = {}
+	var old := not data.is_empty() and int(data.get("version", 1)) < VERSION
 	var kept := _dict(data, "boards")
 	for id: String in kept:
-		if _is_board(kept[id]):
+		if _is_board(kept[id]) and not (old and REMADE.has(id)):
 			boards[id] = kept[id]
 	custom = []
 	var own: Array = data.custom if data.get("custom") is Array else []
@@ -66,6 +70,8 @@ func _take(data: Dictionary) -> void:
 		if not clean.is_empty():
 			clean["id"] = str(d.get("id", new_custom_id()))
 			clean["verified"] = bool(d.get("verified", false))
+			if old and clean.rules.any(func(r: Dictionary) -> bool: return r.t in ["solitude", "mingle"]):
+				clean.verified = false
 			custom.append(clean)
 
 
@@ -93,7 +99,7 @@ func _dict(data: Dictionary, key: String) -> Dictionary:
 
 
 func _progress() -> Dictionary:
-	return {"version": 1, "solved": solved, "boards": boards, "found": found, "rules_seen": rules_seen,
+	return {"version": VERSION, "solved": solved, "boards": boards, "found": found, "rules_seen": rules_seen,
 			"custom": custom, "player": player, "opened": opened}
 
 
@@ -124,7 +130,7 @@ func restore(data: Dictionary) -> void:
 
 ## Forgets every pane that was played. Home-made panes and settings stay.
 func clear_progress() -> void:
-	_take({"custom": custom})
+	_take({"version": VERSION, "custom": custom})
 	write()
 
 

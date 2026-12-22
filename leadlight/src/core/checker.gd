@@ -83,9 +83,7 @@ func _least_size() -> int:
 	if not pane.rule("rose").is_empty():
 		least = maxi(least, _kinds().size())
 	if not pane.rule("bank").is_empty():
-		least = maxi(least, _size_span(_bank("bank")).x)
-	if not pane.rule("mingle").is_empty():
-		least = maxi(least, _size_span(_bank("mingle")).x)
+		least = maxi(least, _size_span(_bank()).x)
 	return least
 
 
@@ -104,12 +102,9 @@ func _kinds() -> Dictionary:
 	return out
 
 
-func _bank(type: String) -> Dictionary:
-	var shapes: Array = pane.rule(type).get("shapes", [])
-	if type == "mingle":
-		return Shapes.joined_pairs(shapes)
+func _bank() -> Dictionary:
 	var out := {}
-	for s in shapes:
+	for s in pane.rule("bank").get("shapes", []):
 		out[Shapes.key(Shapes.parse(s))] = true
 	return out
 
@@ -132,7 +127,7 @@ func _check_loose() -> void:
 func _check_rules() -> void:
 	var kinds := _kinds()
 	for r: Dictionary in pane.rules:
-		var bank := _bank(r.t) if r.t in ["bank", "mingle"] else {}
+		var bank := _bank() if r.t == "bank" else {}
 		var span := _size_span(bank)
 		for n in _pieces.size():
 			var size: int = _pieces[n].size()
@@ -140,6 +135,7 @@ func _check_rules() -> void:
 			var most := 999  # the largest size this rule allows
 			var bad := false
 			var never := _settled[n]
+			var count := 0
 			match r.t:
 				"precision":
 					bad = size != int(r.n)
@@ -161,21 +157,22 @@ func _check_rules() -> void:
 				"nonboxy":
 					bad = not _keys[n].contains(".")
 					never = never or not _keys[n].contains("/") or not _keys[n].contains("XX")
-				"bank", "mingle":
+				"bank":
 					bad = not bank.has(_keys[n])
 					most = span.y
 					never = never or size < span.x
 				"solitude":
-					var held := _symbols(_pieces[n])
-					bad = held.all > 1
-					never = never or held.crowded
+					var held := _symbols(_pieces[n], true)
+					count = held.all
+					bad = count != 1
+					never = never or count == 0 or held.crowded
 				"rose":
 					var held := _symbols(_pieces[n])
 					bad = held.kinds.size() != kinds.size() or held.all != kinds.size()
 					never = never or held.kinds.size() < kinds.size() or held.twice
 			if bad:
 				var data: Dictionary = r.duplicate()
-				data["have"] = size
+				data["have"] = count if r.t == "solitude" else size
 				var cells: Array[int] = _pieces[n]
 				if top > most and not never:
 					cells = _group(n, _core_top[n])
@@ -194,19 +191,21 @@ func _group(n: int, core: int) -> Array[int]:
 
 
 ## "crowded": joined cells already hold two symbols. "twice": two of one kind.
-func _symbols(piece: Array[int]) -> Dictionary:
+## With "every", numbers, marks and small shapes count as symbols too.
+func _symbols(piece: Array[int], every := false) -> Dictionary:
 	var out := {"all": 0, "kinds": {}, "crowded": false, "twice": false}
 	var groups := {}
 	for i in piece:
 		var c: Dictionary = pane.cell_clue.get(i, {})
-		if c.is_empty() or c.t != "symbol":
+		if c.is_empty() or (c.t != "symbol" and not every):
 			continue
+		var kind := int(c.get("n", 0))
 		out.all += 1
-		out.kinds[int(c.n)] = true
+		out.kinds[kind] = true
 		var group: Dictionary = groups.get_or_add(_core[i], {})
 		out.crowded = out.crowded or not group.is_empty()
-		out.twice = out.twice or group.has(int(c.n))
-		group[int(c.n)] = true
+		out.twice = out.twice or group.has(kind)
+		group[kind] = true
 	return out
 
 
@@ -286,14 +285,17 @@ func _check_pairs() -> void:
 			for b in range(a + 1, count):
 				if _keys[a] == _keys[b]:
 					_add("mismatch", _pieces[a] + _pieces[b], _settled[a] and _settled[b])
-	if not pane.rule("sizesep").is_empty():
+	for rule: String in ["sizesep", "mingle"]:
+		if pane.rule(rule).is_empty():
+			continue
 		var seen := {}
 		for e in pane.edges:
 			var a := mini(_owner[e.x], _owner[e.y])
 			var b := maxi(_owner[e.x], _owner[e.y])
-			if a != b and _pieces[a].size() == _pieces[b].size() and not seen.has(Vector2i(a, b)):
+			var alike: bool = _keys[a] == _keys[b] if rule == "mingle" else _pieces[a].size() == _pieces[b].size()
+			if a != b and alike and not seen.has(Vector2i(a, b)):
 				seen[Vector2i(a, b)] = true
-				_add("sizesep", _pieces[a] + _pieces[b], _settled[a] and _settled[b])
+				_add(rule, _pieces[a] + _pieces[b], _settled[a] and _settled[b])
 
 
 ## The four signs that sit on fixed lead.

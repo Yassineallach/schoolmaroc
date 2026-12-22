@@ -1,7 +1,7 @@
 class_name PaneCheck
 ## Rebuilds an untrusted pane dictionary from known fields only.
 
-const FLAGS: Array[String] = ["boxy", "nonboxy", "rose", "solitude", "match", "mismatch", "sizesep", "bricky", "loopy"]
+const FLAGS: Array[String] = ["boxy", "nonboxy", "rose", "solitude", "match", "mismatch", "mingle", "sizesep", "bricky", "loopy"]
 
 
 static func clean(data: Variant) -> Dictionary:
@@ -73,7 +73,7 @@ static func _rule(r: Variant) -> Dictionary:
 		var lo := _int(r, "lo", 1, Pane.MAX_CELLS)
 		var hi := _int(r, "hi", 1, Pane.MAX_CELLS)
 		return {} if lo < 0 or hi < lo else {"t": t, "lo": lo, "hi": hi}
-	if t == "bank" or t == "mingle":
+	if t == "bank":
 		var shapes: Array[String] = []
 		for s in _list(r.get("shapes")).slice(0, 8):
 			var text := _shape(s)

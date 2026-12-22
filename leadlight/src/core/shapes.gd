@@ -3,7 +3,6 @@ class_name Shapes
 ## or flipped into the other.
 
 static var _keys := {}
-static var _joined := {}
 static var _gate := Mutex.new()  # the solver runs on its own thread
 
 
@@ -79,50 +78,4 @@ static func _normalise(cells: Array[Vector2i]) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	for p in cells:
 		out.append(p - lo)
-	return out
-
-
-## Keys of every outline made by joining two shapes from the list edge to edge.
-## Kept between calls, because it is slow and the board asks after every stroke.
-static func joined_pairs(texts: Array) -> Dictionary:
-	var name := ",".join(texts)
-	_gate.lock()
-	var kept: Dictionary = _joined.get(name, {})
-	_gate.unlock()
-	if kept.is_empty():
-		kept = _join_all(texts)
-		_gate.lock()
-		_joined[name] = kept
-		_gate.unlock()
-	return kept.duplicate()
-
-
-static func _join_all(texts: Array) -> Dictionary:
-	var found := {}
-	for a_text in texts:
-		var a := parse(a_text)
-		for b_text in texts:
-			for t in 8:
-				var b := _normalise(turned(parse(b_text), t))
-				for dx in range(-6, 7):
-					for dy in range(-6, 7):
-						var shape := _join(a, b, Vector2i(dx, dy))
-						if not shape.is_empty():
-							found[key(shape)] = true
-	return found
-
-
-static func _join(a: Array[Vector2i], b: Array[Vector2i], off: Vector2i) -> Array[Vector2i]:
-	var touching := false
-	var out: Array[Vector2i] = a.duplicate()
-	for p in b:
-		var q := p + off
-		if a.has(q):
-			return []
-		for d in [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]:
-			if a.has(q + d):
-				touching = true
-		out.append(q)
-	if not touching:
-		return []
 	return out

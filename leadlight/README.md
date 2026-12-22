@@ -37,11 +37,11 @@ at its smallest.
 | Boxy | Every piece is a filled rectangle. Squares count. |
 | Non-Boxy | No piece is a filled rectangle. One cell and a straight bar are rectangles. |
 | Shape Bank | Every piece has one of the shapes shown. A shape may be used many times or never. |
-| Mingle | Every piece is exactly two bank shapes joined along an edge. They may be the same shape. |
 | Rose Window | Every piece holds exactly one of each symbol used in the pane. |
-| Solitude | A piece holds one symbol at most. None is allowed. |
+| Solitude | Every piece holds exactly one clue inside its cells: a symbol, a number, a small shape, a compass or a palisade mark. Signs on lead and at corners do not count. |
 | Match | All pieces have the same shape. |
 | Mismatch | No two pieces have the same shape. |
+| Mingle | Pieces that share an edge have different shapes. Others may repeat. |
 | Size Separation | Pieces that share an edge have different sizes. |
 | Bricky | Four leads never meet at one point. The frame counts, so at an inner corner of the window only one more lead can arrive. |
 | Loopy | Two or four leads meet at a point, never three. The frame counts, so lead never stops against it. On a plain rectangle the cells along the frame are therefore all one piece. |

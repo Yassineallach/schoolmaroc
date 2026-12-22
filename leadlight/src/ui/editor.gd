@@ -8,7 +8,7 @@ signal play_wanted(d: Dictionary)
 const CLUES := [["area", "Number"], ["palisade", "Palisade"], ["poly", "Shape"], ["compass", "Compass"],
 	["watch", "Corner"], ["gemini", "Gemini"], ["delta", "Delta"], ["ineq", "Bigger"], ["diff", "Gap"],
 	["symbol0", "Circle"], ["symbol1", "Square"], ["symbol2", "Triangle"], ["symbol3", "Diamond"]]
-const FLAGS := ["boxy", "nonboxy", "rose", "solitude", "match", "mismatch", "sizesep", "bricky", "loopy"]
+const FLAGS := ["boxy", "nonboxy", "rose", "solitude", "match", "mismatch", "mingle", "sizesep", "bricky", "loopy"]
 const SHAPES := ["X", "XX", "XXX", "XX/X.", "XXXX", "XXX/X..", "XXX/.X.", "XX/XX", "XX./.XX",
 	"XXXXX", "XXXX/X...", "XXX/XX.", "XXX/X.X", "XXX/X../X..", "XXX/.X./.X.", ".X./XXX/.X."]
 const VERDICT := {
@@ -367,9 +367,8 @@ func _open_rules() -> void:
 	var s := Sheet.open(self, "Rules", 900)
 	_fill_rules(s)
 	s.closed.connect(func() -> void:
-		for t in ["bank", "mingle"]:
-			if _rule(t) and _rule(t).shapes.is_empty():
-				_set_rule(t, false)
+		if _rule("bank") and _rule("bank").shapes.is_empty():
+			_set_rule("bank", false)
 		_load_pane()
 		var names := PackedStringArray()
 		for r: Dictionary in data.rules:
@@ -379,8 +378,8 @@ func _open_rules() -> void:
 
 func _fill_rules(s: Sheet) -> void:
 	Kit.clear(s.body)
-	for t: String in ["precision", "range", "minimum", "maximum", "bank", "mingle"] + FLAGS:
-		var start: Dictionary = {"precision": {"n": 4}, "range": {"lo": 2, "hi": 5}, "minimum": {"n": 3}, "maximum": {"n": 5}, "bank": {"shapes": []}, "mingle": {"shapes": []}}.get(t, {})
+	for t: String in ["precision", "range", "minimum", "maximum", "bank"] + FLAGS:
+		var start: Dictionary = {"precision": {"n": 4}, "range": {"lo": 2, "hi": 5}, "minimum": {"n": 3}, "maximum": {"n": 5}, "bank": {"shapes": []}}.get(t, {})
 		var now := _rule(t)
 		var words := RuleBook.describe(t, now if now else start)
 		s.body.add_child(Toggle.make(RuleBook.NAMES[t], words, not now.is_empty(), func(on: bool) -> void:

@@ -504,6 +504,13 @@ func data() -> void:
 	check(Save.solved.size() == 2, "a backup brings them back")
 	Save.restore({"solved": {}, "boards": {"1-1": {"colours": "x"}, "1-2": 4}, "player": {"x": "a"}, "custom": [3, {}]})
 	check(Save.boards.is_empty() and Save.custom.is_empty(), "broken parts of a backup are dropped")
+	var board := {"cuts": "", "colours": [], "brushed": [1]}
+	var own := {"id": "my-1", "rows": ["....", "...."], "rules": [{"t": "mingle", "shapes": ["XX"]}], "clues": [], "verified": true}
+	for old: bool in [true, false]:
+		Save.restore({"version": 1 if old else Save.VERSION, "solved": {"5-8": true}, "boards": {"1-3": board, "5-8": board}, "custom": [own]})
+		check(Save.boards.has("1-3") and Save.boards.has("5-8") != old, "a board of a remade pane goes only with an old save")
+		check(Save.is_solved("5-8") and Save.custom.size() == 1 and Save.custom[0].rules == [{"t": "mingle"}], "what was restored stays")
+		check(Save.custom[0].verified != old, "an old Mingle pane has to be tested again")
 	_main().start_again()
 	await _frames(6)
 	check(_main()._title != null and not get_viewport().disable_3d, "the islands show again after starting over")

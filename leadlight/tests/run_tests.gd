@@ -39,7 +39,6 @@ func shapes() -> void:
 	check(Shapes.key(Shapes.parse("XX/X.")) == Shapes.key(Shapes.parse(".X/XX")), "turned L matches")
 	check(Shapes.key(Shapes.parse("XXX/X..")) == Shapes.key(Shapes.parse("XXX/..X")), "flipped L matches")
 	check(Shapes.key(Shapes.parse("XXXX")) != Shapes.key(Shapes.parse("XX/XX")), "bar is not a square")
-	check(Shapes.joined_pairs(["XX"]).size() == 4, "two dominoes make I, L, S and O")
 
 
 func examples() -> void:
@@ -241,6 +240,18 @@ func edges_of_rules() -> void:
 	check(flag.call(["...", ".#.", "..."], ["aab", "a#b", "aab"], {"t": "bricky"}).is_empty(), "leads at a hole can stay apart")
 	check(flag.call(["...", "...", "..."], ["aaa", "aba", "aaa"], {"t": "loopy"}).is_empty(), "a ring is a loop")
 	check(flag.call(["..", ".."], ["aa", "bb"], {"t": "loopy"}).size() == 2, "lead that meets the frame is no loop")
+	var told := func(rows: Array, solution: Array, rule: String, clues: Array) -> Array:
+		var p := Pane.from_dict({"rows": rows, "solution": solution, "rules": [{"t": rule}], "clues": clues})
+		return Checker.problems(p, p.solution_cuts()).map(func(b: Dictionary) -> Array: return [b.rule, b.cells, int(b.data.get("have", 0)) if b.has("data") else 0, b.final])
+	var circle := {"t": "symbol", "x": 0, "y": 0, "n": 0}
+	check(told.call(["...."], ["aabb"], "solitude", [circle]) == [["solitude", [2, 3], 0, true]], "a piece with no symbol breaks Solitude")
+	check(told.call(["...."], ["aabb"], "solitude", [circle, {"t": "symbol", "x": 1, "y": 0, "n": 1}, {"t": "area", "x": 2, "y": 0, "n": 2}])
+			== [["solitude", [0, 1], 2, false]], "two symbols can still be parted")
+	check(told.call(["...."], ["aabb"], "solitude", [circle, {"t": "palisade", "x": 3, "y": 0, "n": 4}]).is_empty(), "a mark counts as the one symbol")
+	check(told.call(["...."], ["aabb"], "solitude", [circle, {"t": "gemini", "x": 1, "y": 0, "d": 0}]).size() == 1, "a sign on the lead does not count")
+	check(told.call(["......"], ["aabbcc"], "mingle", []).size() == 2, "touching bars of one length break Mingle twice")
+	check(told.call(["....", "...."], ["abbc", "abbc"], "mingle", []).is_empty(), "equal shapes apart are fine")
+	check(told.call(["....", "...."], ["aaab", "abbb"], "mingle", []).size() == 1, "a turned copy is the same shape")
 	var compass := func(reach: Array, solution: Array) -> Array[Dictionary]:
 		var p := Pane.from_dict({"rows": ["...", "...", "..."], "solution": solution, "rules": [],
 				"clues": [{"t": "compass", "x": 1, "y": 1, "reach": reach}]})
@@ -356,7 +367,7 @@ func brute(part: int, parts: int) -> void:
 	var outlines := [["...", "...", "..."], ["...", ".#.", "..."], ["..#", "...", "#.."], [".#", "..", "..", "#."], ["....", "...."]]
 	var rules := [{"t": "precision", "n": 3}, {"t": "range", "lo": 2, "hi": 4}, {"t": "minimum", "n": 2},
 			{"t": "maximum", "n": 4}, {"t": "boxy"}, {"t": "nonboxy"}, {"t": "bank", "shapes": ["XX", "XX/X."]},
-			{"t": "mingle", "shapes": ["X", "XX"]}, {"t": "rose"}, {"t": "solitude"}, {"t": "match"}, {"t": "mismatch"},
+			{"t": "mingle"}, {"t": "rose"}, {"t": "solitude"}, {"t": "match"}, {"t": "mismatch"},
 			{"t": "sizesep"}, {"t": "bricky"}, {"t": "loopy"}]
 	var signs := ["area", "poly", "compass", "palisade", "watch", "gemini", "delta", "ineq", "diff"]
 	var made := 0
@@ -383,17 +394,26 @@ func brute(part: int, parts: int) -> void:
 			owner = bare.regions(truth)
 			for e in bare.edges.size():
 				truth[e] = int(owner[bare.edges[e].x] != owner[bare.edges[e].y])
-			if Checker.problems(bare, truth).is_empty():
+			# The clues that Solitude counts are laid afterwards.
+			if Checker.problems(bare, truth).all(func(f: Dictionary) -> bool: return f.rule == "solitude"):
 				break
+		var single: bool = d.rules.any(func(r: Dictionary) -> bool: return r.t == "solitude")
+		var full := {}
 		for k in 3:
 			var c := _true_clue(bare, owner, signs[(n + k * 4) % signs.size()], dice)
-			if not c.is_empty():
-				d.clues.append(c)
+			if c.is_empty():
+				continue
+			if single and Pane.CELL_CLUES.has(c.t):
+				var home := owner[bare.index[Vector2i(c.x, c.y)]]
+				if full.has(home) and n % 5:
+					continue
+				full[home] = 1
+			d.clues.append(c)
 		if d.rules.any(func(r: Dictionary) -> bool: return r.t in ["rose", "solitude"]):
-			var full := {}
+			var most := 1 if single else 1 + n % 2
 			for i in bare.cells.size():
 				var at := bare.cells[i]
-				if full.get(owner[i], 0) < 1 + n % 2 and not d.clues.any(func(c: Dictionary) -> bool: return c.x == at.x and c.y == at.y):
+				if full.get(owner[i], 0) < most and not d.clues.any(func(c: Dictionary) -> bool: return c.x == at.x and c.y == at.y):
 					d.clues.append({"t": "symbol", "x": at.x, "y": at.y, "n": full.get(owner[i], 0)})
 					full[owner[i]] = full.get(owner[i], 0) + 1
 		var p := Pane.from_dict(d)

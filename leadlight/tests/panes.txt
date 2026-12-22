@@ -13,3 +13,7 @@ wide 1 size=10x10 boxy range=2-12 area=5-30 palisade=5-40 tier=2 target=30
 wide-bank 1 size=10x10 bank=XXX/X..,XX/XX,XXXX precision=4 palisade=8-60 gemini=0-12 tier=2 target=30
 wide-bricky 1 size=10x10 bricky range=3-5 palisade=8-60 area=0-20 tier=2 target=30
 wide-compass 1 size=10x10 maximum=5 minimum=3 compass=5-30 palisade=5-40 tier=2 target=30
+solitude 1 size=5x5 solitude=30 range=2-6 area=1-4 palisade=1-4 tier=2 target=12
+solitude-compass 1 size=6x6 solitude=20 range=3-6 compass=1-4 poly=1-4 tier=2 target=16
+mingle 1 size=5x5 mingle range=2-5 palisade=2-9 tier=2 target=12
+mingle-boxy 1 size=6x6 mingle boxy sample=2-6 area=3-9 tier=2 target=14

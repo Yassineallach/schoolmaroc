@@ -95,6 +95,8 @@ room. A square pane on a 16:9 screen can leave the bench empty.
 - Boards hold at most 10 x 10 cells, and the island panes at most 64. The document suggests
   going beyond, but also notes that late panes have around 60 cells.
 - Rules the document marks as unclear were given one exact meaning, listed in `README.md`.
+- Solitude and Mingle follow the rule cards of the game the document describes, not the document,
+  which allows an empty piece in the first and joins two bank shapes in the second.
 - Sharing uses a text code in place of Steam Workshop, which does not exist on Android.
 - There is no language setting while English is the only language.
 - A journal lists every pane found so far. The document names missing navigation as a weakness.

@@ -26,6 +26,7 @@ var _area: PackedInt32Array
 var _shape: Array[String] = []
 var _symbol: PackedInt32Array  # symbol kind per cell, or -1
 var _kinds := 0  # how many kinds the pane uses
+var _single := false  # Solitude: one clue in every piece
 var _compasses := false
 var _signs: Array = []  # per sign on a lead: [clue, cell, cell, both as lo, both as hi]
 var _points: Array = []  # per cell: the corners it touches, for Bricky and Loopy
@@ -36,6 +37,7 @@ var _found := 0
 var _match := false
 var _mismatch := false
 var _sizesep := false
+var _mingle := false
 var _owner: PackedInt32Array
 
 
@@ -119,6 +121,8 @@ func _prepare() -> void:
 	_match = not pane.rule("match").is_empty()
 	_mismatch = not pane.rule("mismatch").is_empty()
 	_sizesep = not pane.rule("sizesep").is_empty()
+	_mingle = not pane.rule("mingle").is_empty()
+	_single = not pane.rule("solitude").is_empty()
 	if pane.rule("precision"):
 		_lo = int(pane.rule("precision").n)
 		_hi = _lo
@@ -138,16 +142,6 @@ func _prepare() -> void:
 	if pane.rule("bank"):
 		for s in pane.rule("bank").shapes:
 			_bank[Shapes.key(Shapes.parse(s))] = true
-	if pane.rule("mingle"):
-		var pairs := Shapes.joined_pairs(pane.rule("mingle").shapes)
-		if _bank.is_empty():
-			_bank = pairs
-		else:
-			for k in _bank.keys():
-				if not pairs.has(k):
-					_bank.erase(k)
-			if _bank.is_empty():
-				_hi = 0
 	if not _bank.is_empty():
 		var small := 99
 		var large := 0
@@ -157,7 +151,7 @@ func _prepare() -> void:
 		_lo = maxi(_lo, small)
 		_hi = mini(_hi, large)
 		_need_key = true
-	for t in ["match", "mismatch"]:
+	for t in ["match", "mismatch", "mingle"]:
 		_need_key = _need_key or not pane.rule(t).is_empty()
 	for e: int in pane.edge_clue:
 		_need_key = _need_key or pane.edge_clue[e].t in ["gemini", "delta"]
@@ -238,18 +232,16 @@ static func _has(lo: int, hi: int, cell: int) -> bool:
 
 ## False when the piece breaks something that adding cells cannot repair.
 func _can_grow(lo: int, hi: int, cells: Array[int]) -> bool:
-	if _kinds > 0 and (pane.rule("solitude") or pane.rule("rose")):
-		var all := 0
+	if _single and _clues_in(cells) > 1:
+		return false
+	if _kinds > 0 and pane.rule("rose"):
 		var seen := 0
 		for i in cells:
 			if _symbol[i] < 0:
 				continue
-			all += 1
-			if seen & (1 << _symbol[i]) and pane.rule("rose"):
+			if seen & (1 << _symbol[i]):
 				return false
 			seen |= 1 << _symbol[i]
-		if all > 1 and pane.rule("solitude"):
-			return false
 	var want := 0
 	for i in cells:
 		if _area[i] == 0:
@@ -261,6 +253,13 @@ func _can_grow(lo: int, hi: int, cells: Array[int]) -> bool:
 		if lo & s[3] == s[3] and hi & s[4] == s[4]:
 			return false
 	return not _compasses or _compass_ok(cells, false)
+
+
+func _clues_in(cells: Array[int]) -> int:
+	var n := 0
+	for i in cells:
+		n += int(pane.cell_clue.has(i))
+	return n
 
 
 func _compass_ok(cells: Array[int], finished: bool) -> bool:
@@ -283,6 +282,8 @@ func _compass_ok(cells: Array[int], finished: bool) -> bool:
 func _keep(lo: int, hi: int, cells: Array[int]) -> void:
 	var size := cells.size()
 	if size < _lo or size > _hi or (pane.rule("match") and _n % size != 0):
+		return
+	if _single and _clues_in(cells) != 1:
 		return
 	if pane.rule("rose"):
 		var seen := {}
@@ -416,7 +417,7 @@ func _fits_beside(p: Array, q: Array, signs: Array) -> bool:
 		return false
 	if _mismatch and p[4] == q[4]:
 		return false
-	if _sizesep and p[3] == q[3] and (p[5] & q[0] != 0 or p[6] & q[1] != 0):
+	if ((_sizesep and p[3] == q[3]) or (_mingle and p[4] == q[4])) and (p[5] & q[0] != 0 or p[6] & q[1] != 0):
 		return false
 	for s: Array in signs:
 		if q[0] & s[1] == 0 and q[1] & s[2] == 0:
