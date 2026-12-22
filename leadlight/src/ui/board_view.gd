@@ -295,9 +295,29 @@ func _shades(owner: PackedInt32Array) -> PackedFloat32Array:
 				if not taken.has(level):
 					break
 				level = (level + 2) % SHADES
+			if taken.has(level):
+				level = _make_way(r, beside, picked)
 			picked[r] = level
+	for r in owner:
 		out.append((picked[r] + 0.5) / SHADES)
 	return out
+
+
+## Frees a shade for a piece whose neighbours have them all, by giving some of those another one.
+func _make_way(r: int, beside: Dictionary, picked: Dictionary) -> int:
+	for level in SHADES:
+		var moved := picked.duplicate()
+		for n: int in beside[r]:
+			if picked.get(n, -1) != level:
+				continue
+			for other in SHADES:
+				if other != level and not beside[n].keys().any(func(m: int) -> bool: return moved.get(m, -1) == other):
+					moved[n] = other
+					break
+		if not beside[r].keys().any(func(n: int) -> bool: return moved.get(n, -1) == level):
+			picked.merge(moved, true)
+			return level
+	return 0
 
 
 ## Finished lead turns to brass.
