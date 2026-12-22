@@ -46,22 +46,20 @@ def interp(table, y):
 
 
 # ------------------------------------------------------------------ measurements
-def _dome(y, r):                    # crown: hw^2 = 2 R (y - top)
-    return math.sqrt(max(0.0, 2 * r * (y - PX_TOP)))
+def _dome(c, end):                  # head: hw^2 is one cubic in the distance from the top, so its curvature
+    ys = [PX_TOP, 45.5, 46.5, 48, 51, 55, 60] + list(range(65, end + 1, 5))     # changes evenly: no flat spots
+    return [(y, math.sqrt(sum(k * ((y - PX_TOP) / 400) ** (i + 1) for i, k in enumerate(c)))) for y in ys]
 
 
 # half width from the front; from y = 425 to 880 the outline belongs to the shoulder curve and the arms,
 # so the torso underneath sits a little further in
-BODY_HW = ([(PX_TOP, 0.0)] + [(y, _dome(y, 335)) for y in (45.5, 46.5, 48, 51, 55, 60)] + [
-    (65, 117), (75, 141), (85, 161), (105, 196), (125, 223), (145, 245), (165, 263), (185, 279),
-    (205, 292), (225, 303), (245, 313), (265, 322), (285, 330), (305, 336), (345, 349), (385, 361),
-    (425, 368), (465, 371), (505, 377), (560, 383), (620, 389), (700, 396), (800, 404), (880, 414),
+BODY_HW = (_dome((280172, -214140, 76911), 380) + [
+    (425, 365), (465, 362), (505, 365), (560, 378), (620, 397), (700, 403), (800, 404), (880, 414),
     (930, 421), (965, 421), (1005, 413), (1045, 392), (1085, 351), (1105, 318), (1120, 278),
     (1130, 222), (1136, 160), (1139.2, 95), (1140, 0)])
 # half depth from the side (side image rescaled to the front image's height)
-BODY_HD = ([(PX_TOP, 0.0)] + [(y, _dome(y, 265)) for y in (45.5, 46.5, 48, 51, 55, 60)] + [
-    (65, 103), (82, 140), (120, 188), (157, 222), (194, 245), (231, 265), (269, 279), (343, 295),
-    (418, 317), (492, 331), (567, 345), (641, 360), (716, 374), (790, 382), (828, 382), (902, 371),
+BODY_HD = (_dome((222272, -186280, 66225), 420) + [
+    (492, 331), (567, 345), (641, 360), (716, 374), (790, 382), (828, 382), (902, 371),
     (977, 345), (1014, 326), (1051, 295), (1088, 254), (1105, 232), (1120, 200), (1130, 160),
     (1136, 114), (1139.2, 66), (1140, 0)])
 BODY_DC = [(PX_TOP, 0.0), (500, -4), (850, -14), (1140, -10)]   # the back bulges more low down
@@ -82,7 +80,7 @@ FOOT_C = (203.0, 1165.0, 30.0)
 FOOT_HW, FOOT_HL, FOOT_UP, FOOT_LO, FOOT_YAW = 130.0, 172.0, 74.0, 55.0, 6.0
 
 ORANGE = (0.960, 0.190, 0.001)      # linear
-EYE_BLACK = (0.006, 0.006, 0.006)
+EYE_BLACK = (0.004, 0.004, 0.0035)
 AMBIENT, KEY, TOP, FILL = 0.50, 100.0, 95.0, 20.0
 BACKDROP = (0.597, 0.597, 0.611)    # reference background, sRGB (203, 203, 205)
 
@@ -95,7 +93,7 @@ ARM_START = 0.18                    # where along the arm its first ring sits
 FAIR_ARM = 1                        # rings of arm vertices, and
 FAIR_BODY = 0                       # rings of torso vertices relaxed into the shoulder curve
 FAIR_C, FAIR_R = (405.0, 620.0, 40.0), 125.0   # ... inside this ball round the shoulder (px)
-FAIR_SOFT = 120.0                   # and fade out over this distance
+FAIR_SOFT = 95.0                    # and fade out over this distance
 HOLD_MIN = 0.20
 FAIR_DEPTH, FAIR_U = 90.0, 0.50     # arm vertices still inside the torso relax as well
 
@@ -186,13 +184,13 @@ def body_points(pts):
         out[0], out[-1] = v[0], v[-1]
         return out
 
-    def even(table):                              # Gaussian over the flanks; crown and base stay exact
+    def even(table):                              # Gaussian over the flanks; head and base stay exact
         v = interp(table, ys)
         g = np.arange(90, 1060, 2.0)
         p = np.interp(g, ys, v)
         w = np.exp(-0.5 * (np.arange(-60, 61) / 20.0) ** 2)
         q = np.convolve(np.pad(p, 60, mode="reflect", reflect_type="odd"), w / w.sum(), "valid")
-        t = np.clip(np.minimum(ys - 100, 1050 - ys) / 60, 0, 1)
+        t = np.clip(np.minimum((ys - 330) / 100, (1050 - ys) / 60), 0, 1)
         return sm(v + (np.interp(ys, g, q) - v) * t)
     hw, hd = even(BODY_HW), even(BODY_HD)
     arc = np.r_[0, np.cumsum(np.hypot(np.diff(ys), np.diff(hw)))]
@@ -493,7 +491,7 @@ def material_eye():
     m = bpy.data.materials.new("MAT_EyeBlack")
     m.use_nodes = True
     b = m.node_tree.nodes["Principled BSDF"]
-    for k, v in {"Base Color": (*EYE_BLACK, 1), "Roughness": 0.50, "Specular IOR Level": 0.36}.items():
+    for k, v in {"Base Color": (*EYE_BLACK, 1), "Roughness": 0.42, "Specular IOR Level": 0.34}.items():
         b.inputs[k].default_value = v
     m.diffuse_color = (*EYE_BLACK, 1)
     return m
@@ -541,7 +539,8 @@ def build_studio(colls):
 
     area("Light_Key", L, (0.35, -2.3, 3.3), KEY, 2.2, (0, 0, 0.65))
     area("Light_Top", L, (0.1, 0.4, 3.6), TOP, 2.8, (0, 0, 0.5))
-    area("Light_Fill", L, (-2.8, -1.8, 1.2), FILL, 2.6, (0, 0, 0.4))
+    fill = area("Light_Fill", L, (-2.8, -1.8, 1.2), FILL, 2.6, (0, 0, 0.4))
+    fill.visible_glossy = fl.visible_glossy = False     # one soft highlight on the eyes, no grey haze
 
     sc.render.film_transparent = True
     sc.use_nodes = True
