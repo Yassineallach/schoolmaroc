@@ -8,6 +8,8 @@ signal solved(id: String)
 const STAMPS: Array[String] = ["×", "?", "1", "2", "3", "4", "5", "6", "7", "8"]
 const HELP := "Drag along the grid to lay lead. Tap a line to add or lift one."
 const START := "Drag across cells to paint a piece, or along a line to lay lead."
+const TITLE_SIZE := 42
+const TITLE_LEAST := 28
 const PATIENCE := 0.45  # seconds without a touch before mistakes show
 
 var pane: Pane
@@ -88,9 +90,10 @@ func _init() -> void:
 	names.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	names.add_theme_constant_override("separation", -2)
 	top.add_child(names)
-	_title = Kit.label("", 42, Kit.IVORY, Kit.display())
+	_title = Kit.label("", TITLE_SIZE, Kit.IVORY, Kit.display())
 	_title.clip_text = true
 	_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_title.resized.connect(_fit_title)
 	names.add_child(_title)
 	var line := HBoxContainer.new()
 	line.add_theme_constant_override("separation", 8)
@@ -169,6 +172,16 @@ func _share_height() -> void:
 			r.tall = clampf((_rule_scroll.size.y - 14) / n, 58, 96)
 
 
+## A long name gets smaller letters before it is cut.
+func _fit_title() -> void:
+	var s := Kit.fs(TITLE_SIZE)
+	var least := Kit.fs(TITLE_LEAST)
+	while s > least and Kit.display().get_string_size(_title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x > _title.size.x - 2.0:
+		s -= 1
+	if s != _title.get_theme_font_size("font_size"):
+		_title.add_theme_font_size_override("font_size", s)
+
+
 ## "kept" carries the undo history over when the screen is built again.
 func open(p: Pane, title: String, where := "", is_custom := false, kept: BoardState = null) -> void:
 	pane = p
@@ -180,6 +193,7 @@ func open(p: Pane, title: String, where := "", is_custom := false, kept: BoardSt
 	heading = title
 	place = where
 	_title.text = title
+	_fit_title()
 	_place.text = ("%s, no.\u00a0%s" if place else "%sNo.\u00a0%s") % [p.nick if p.nick else place, p.number()]
 	_badge.visible = p.difficulty > 0
 	_badge.difficulty = p.difficulty
