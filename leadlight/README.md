@@ -121,4 +121,9 @@ and keep it out of this repository, and set the export format to AAB.
 - Palettes: `python3 tools/bench/palettes.py` measures how far apart the colours stay for people with
   and without colour blindness.
 
+- Island models: `python3 -I tools/models/pack.py out.glb folder Name ...` packs chosen glTF models into
+  one file, with fewer and larger leaves and the smooth normals that the ink lines need.
+  `tools/models/figure.py` makes the glazier.
+
+The island models are CC0 kits by Quaternius, listed in `assets/models/CREDITS.md`.
 Fonts are Alegreya Sans and Grenze Gotisch, under the SIL Open Font License in `assets/fonts`.

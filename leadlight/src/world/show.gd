@@ -31,9 +31,7 @@ func _ready() -> void:
 		var a := ring[i]
 		var b := ring[(i + 1) % ring.size()]
 		for v: Array in [[Vector3.ZERO, 0.75], [Vector3(a.x, a.y, 0), 0.0], [Vector3(b.x, b.y, 0), 0.0]]:
-			kit._verts.append(v[0])
-			kit._normals.append(Vector3.BACK)
-			kit._colours.append(Color(1.0, 0.82, 0.5, v[1]))
+			kit.point(v[0], Vector3.BACK, Color(1.0, 0.82, 0.5, v[1]))
 	_halo = kit.node()
 	_halo.material_override = IslandBuilder.beam_material()
 	_halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

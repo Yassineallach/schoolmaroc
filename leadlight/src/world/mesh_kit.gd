@@ -1,9 +1,14 @@
 class_name MeshKit
-## Collects flat-shaded, vertex-coloured triangles into one mesh.
+## Collects vertex-coloured triangles into one mesh. Pictures run in units along each face.
 
 var _verts := PackedVector3Array()
 var _normals := PackedVector3Array()
 var _colours := PackedColorArray()
+var _uvs := PackedVector2Array()
+
+
+func is_empty() -> bool:
+	return _verts.is_empty()
 
 
 static func material() -> StandardMaterial3D:
@@ -17,15 +22,23 @@ static func material() -> StandardMaterial3D:
 
 func tri(a: Vector3, b: Vector3, c: Vector3, colour: Color) -> void:
 	var n := (c - a).cross(b - a).normalized()
+	var along := (b - a).normalized()
 	for v: Vector3 in [a, b, c]:
-		_verts.append(v)
-		_normals.append(n)
-		_colours.append(colour)
+		point(v, n, colour, Vector2((v - a).dot(along), (v - a).dot(along.cross(n))))
+
+
+func point(at: Vector3, normal: Vector3, colour: Color, uv := Vector2.ZERO) -> void:
+	_verts.append(at)
+	_normals.append(normal)
+	_colours.append(colour)
+	_uvs.append(uv)
 
 
 func quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, colour: Color) -> void:
-	tri(a, b, c, colour)
-	tri(a, c, d, colour)
+	var n := (c - a).cross(b - a).normalized()
+	var along := (b - a).normalized()
+	for v: Vector3 in [a, b, c, a, c, d]:
+		point(v, n, colour, Vector2((v - a).dot(along), (v - a).dot(along.cross(n))))
 
 
 ## A box from its centre of base, turned about the vertical.
@@ -45,8 +58,47 @@ func prism(base: Vector3, outline: Array, size: Vector3, colour: Color, turn := 
 	for i in n:
 		var j := (i + 1) % n
 		quad(low[i], low[j], high[j], high[i], colour.darkened(0.06 * (i % 2)))
+	# The grain of a plank runs along its longer side.
+	var along := high[1] - high[0]
+	if high[2].distance_to(high[1]) > along.length():
+		along = high[2] - high[1]
+	along = along.normalized()
 	for i in range(1, n - 1):
-		tri(high[0], high[i], high[i + 1], colour.lightened(0.05))
+		for v: Vector3 in [high[0], high[i], high[i + 1]]:
+			point(v, Vector3.UP, colour.lightened(0.05), Vector2((v - base).dot(along), (v - base).dot(along.cross(Vector3.UP))))
+
+
+## Turns an outline of (radius, height) pairs, from the bottom up, about the vertical.
+func lathe(base: Vector3, outline: Array, colour: Color, sides := 16, smooth := true, turn := 0.0) -> void:
+	for k in outline.size() - 1:
+		var a: Vector2 = outline[k]
+		var b: Vector2 = outline[k + 1]
+		var slope := Vector2(b.y - a.y, a.x - b.x).normalized()
+		var wide := maxf(a.x, b.x)
+		var length := a.distance_to(b)
+		for i in sides:
+			var t0 := TAU * i / sides + turn
+			var t1 := TAU * (i + 1) / sides + turn
+			var mid := (t0 + t1) / 2
+			var put := func(t: float, p: Vector2, v: float) -> void:
+				var face := t if smooth else mid
+				point(base + Vector3(cos(t) * p.x, p.y, sin(t) * p.x), Vector3(cos(face) * slope.x, slope.y, sin(face) * slope.x),
+						colour, Vector2((t - turn) * wide, -a.y - v))
+			for c: Array in [[t0, a, 0.0], [t1, a, 0.0], [t1, b, length], [t0, a, 0.0], [t1, b, length], [t0, b, length]]:
+				put.call(c[0], c[1], c[2])
+
+
+## A round stick between two points.
+func rod(a: Vector3, b: Vector3, r: float, colour: Color, sides := 6) -> void:
+	var way := (b - a).normalized()
+	var x := way.cross(Vector3.UP if absf(way.y) < 0.9 else Vector3.RIGHT).normalized()
+	var y := way.cross(x)
+	for i in sides:
+		var p := x * cos(TAU * i / sides) + y * sin(TAU * i / sides)
+		var q := x * cos(TAU * (i + 1) / sides) + y * sin(TAU * (i + 1) / sides)
+		var long := a.distance_to(b)
+		for c: Array in [[a, p, 0.0], [b, p, long], [b, q, long], [a, p, 0.0], [b, q, long], [a, q, 0.0]]:
+			point(c[0] + c[1] * r, c[1], colour, Vector2(c[2], float(i) * r))
 
 
 static func ring(sides: int, wobble := 0.0, rng: RandomNumberGenerator = null) -> Array[Vector2]:
@@ -57,42 +109,17 @@ static func ring(sides: int, wobble := 0.0, rng: RandomNumberGenerator = null) -
 	return out
 
 
-func cylinder(base: Vector3, r: float, h: float, colour: Color, sides := 8, taper := 1.0) -> void:
-	prism(base, ring(sides), Vector3(r * 2, h, r * 2), colour, 0.0, taper)
-
-
-func cone(base: Vector3, r: float, h: float, colour: Color, sides := 7, turn := 0.0) -> void:
-	var tip := base + Vector3(0, h, 0)
-	for i in sides:
-		var a := Vector2.from_angle(TAU * i / sides + turn) * r
-		var b := Vector2.from_angle(TAU * (i + 1) / sides + turn) * r
-		tri(base + Vector3(a.x, 0, a.y), base + Vector3(b.x, 0, b.y), tip, colour.darkened(0.09 * (i % 2)))
-		tri(base + Vector3(b.x, 0, b.y), base + Vector3(a.x, 0, a.y), base, colour.darkened(0.3))
-
-
 ## A lumpy ball for bushes and rocks.
-func blob(at: Vector3, size: Vector3, colour: Color, rng: RandomNumberGenerator, lump := 0.14) -> void:
-	var rows := 4
-	var sides := 7
-	var grid: Array = []
-	for r in rows + 1:
-		var line: Array[Vector3] = []
-		var lat := PI * r / rows - PI / 2
-		for s in sides:
-			var a := TAU * (s + 0.5 * (r % 2)) / sides
-			var k := 1.0 if r in [0, rows] else 1.0 + rng.randf_range(-lump, lump)
-			line.append(at + Vector3(cos(a) * cos(lat), sin(lat), sin(a) * cos(lat)) * k * size)
-		grid.append(line)
-	for r in rows:
-		for s in sides:
-			var t := (s + 1) % sides
-			var c := colour.lerp(colour.lightened(0.16), float(r) / rows)
-			if r % 2 == 0:
-				tri(grid[r][s], grid[r][t], grid[r + 1][s], c)
-				tri(grid[r][t], grid[r + 1][t], grid[r + 1][s], c)
-			else:
-				tri(grid[r][s], grid[r][t], grid[r + 1][t], c)
-				tri(grid[r][s], grid[r + 1][t], grid[r + 1][s], c)
+## Normals that are smooth across hard edges, folded into two numbers. The ink outlines need them.
+func _round_normals() -> PackedVector2Array:
+	var met := {}
+	for k in _verts.size():
+		var at := _verts[k].snappedf(0.005)
+		met[at] = met.get(at, Vector3.ZERO) + _normals[k]
+	var out := PackedVector2Array()
+	for v in _verts:
+		out.append((met[v.snappedf(0.005)] as Vector3).normalized().octahedron_encode())
+	return out
 
 
 func build() -> ArrayMesh:
@@ -101,13 +128,15 @@ func build() -> ArrayMesh:
 	arrays[Mesh.ARRAY_VERTEX] = _verts
 	arrays[Mesh.ARRAY_NORMAL] = _normals
 	arrays[Mesh.ARRAY_COLOR] = _colours
+	arrays[Mesh.ARRAY_TEX_UV] = _uvs
+	arrays[Mesh.ARRAY_TEX_UV2] = _round_normals()
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
 
 
-func node() -> MeshInstance3D:
+func node(own: Material = null) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
 	m.mesh = build()
-	m.material_override = material()
+	m.material_override = own if own else material()
 	return m

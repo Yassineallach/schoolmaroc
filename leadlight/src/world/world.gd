@@ -19,10 +19,17 @@ var steady := false  # the picture holds still under a finger that ended a celeb
 var show_: Show
 
 var _builder: IslandBuilder
-var _lands: Array[MeshInstance3D] = []
+var _lands: Array[Node3D] = []
 var _glass: Array[Node3D] = []
-var _bridges: Array[MeshInstance3D] = []
+var _bridges: Array[Node3D] = []
 var _figure: Node3D
+var _moves: AnimationPlayer
+var _daylight: Array[float] = [0, 0, 0, 0, 0, 0]
+var _sea: ShaderMaterial
+var _cloud: ShaderMaterial
+var _pane: ShaderMaterial
+var _spent := 0.0
+var _frames := 0
 var _camera: Camera3D
 var _marker: MeshInstance3D
 var _clouds: MultiMeshInstance3D
@@ -54,6 +61,7 @@ var _pinch := 0.0
 
 func _ready() -> void:
 	_builder = IslandBuilder.new(atlas)
+	_pane = _builder.models.material("pane")
 	_sky()
 	for i in Atlas.SPOTS.size():
 		var l := _builder.land(i)
@@ -66,8 +74,12 @@ func _ready() -> void:
 		var m := _builder.bridge(b)
 		add_child(m)
 		_bridges.append(m)
-	_figure = IslandBuilder.glazier()
+	_figure = _builder.glazier()
 	add_child(_figure)
+	_moves = _figure.find_child("AnimationPlayer", true, false)
+	for id in _moves.get_animation_list():
+		_moves.get_animation(id).loop_mode = Animation.LOOP_LINEAR
+	_moves.play("Idle")
 	_marker = _make_marker()
 	add_child(_marker)
 	show_ = Show.new(self)
@@ -104,11 +116,11 @@ func _sky() -> void:
 	sky.radiance_size = Sky.RADIANCE_SIZE_32
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("a9bccb")
-	env.ambient_light_energy = 0.5
+	env.ambient_light_color = Color("a7b4e0")
+	env.ambient_light_energy = 0.52
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_DEPTH
-	env.fog_light_color = Color("b9bfb6")
+	env.fog_light_color = Color("a6cbe6")
 	env.fog_depth_begin = 24
 	env.fog_depth_end = 95
 	env.fog_sky_affect = 0.0
@@ -117,55 +129,67 @@ func _sky() -> void:
 	add_child(holder)
 	var sun := DirectionalLight3D.new()
 	sun.rotation = Vector3(-0.78, 0.75, 0)
-	sun.light_color = Color("ffdcae")
-	sun.light_energy = 0.92
+	sun.light_color = Color("fff0d2")
+	sun.light_energy = 0.57
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance = 42
-	sun.shadow_opacity = 0.72
+	sun.shadow_opacity = 1.0
 	add_child(sun)
 	_sun = sun
 
+	_sea = _builder.models.material("sea", {"noise": _builder.models.picture("noise")})
+	var sea := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(420, 420)
+	sea.mesh = plane
+	sea.material_override = _sea
+	sea.position = Vector3(0, -24, -70)
+	add_child(sea)
+
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	var kit := MeshKit.new()
-	for k in 4:
-		kit.blob(Vector3(k * 1.3 - 2, rng.randf_range(-0.1, 0.2), rng.randf_range(-0.4, 0.4)), Vector3(1.3, 0.42, 0.9), Color("b3b8b6"), rng, 0.1)
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = kit.build()
-	mm.instance_count = 170
-	for k in mm.instance_count:
-		var size := rng.randf_range(1.2, 3.6)
-		var at := Vector3(rng.randf_range(-80, 80), rng.randf_range(-19, -8), rng.randf_range(-165, 22))
-		mm.set_instance_transform(k, Transform3D(Basis(Vector3.UP, rng.randf_range(-0.4, 0.4)).scaled(Vector3.ONE * size), at))
-	_clouds = MultiMeshInstance3D.new()
-	_clouds.multimesh = mm
-	_clouds.material_override = IslandBuilder.glow_material()
-	_clouds.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_cloud = _builder.models.material("cloud", {"skin": _builder.models.picture("cloud")})
+	var places: Array[Transform3D] = []
+	for k in 90:
+		var wide := rng.randf_range(7, 17)
+		places.append(Transform3D(Basis.from_scale(Vector3(wide, wide * 0.55, 1)), Vector3(rng.randf_range(-70, 70), rng.randf_range(-19, -10), rng.randf_range(-165, 18))))
+	_clouds = _puffs(places, _cloud)
 	add_child(_clouds)
 	for i in Atlas.SPOTS.size():
-		_mist.append(_make_mist(i, mm.mesh))
+		_mist.append(_make_mist(i))
 		add_child(_mist[i])
 
 
-## Low cloud over an island that cannot be reached yet.
-func _make_mist(i: int, puff: Mesh) -> MultiMeshInstance3D:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 60 + i
+## Painted clouds, the farthest first so that nearer ones cover them.
+func _puffs(places: Array[Transform3D], m: ShaderMaterial) -> MultiMeshInstance3D:
+	places.sort_custom(func(a: Transform3D, b: Transform3D) -> bool: return a.origin.z < b.origin.z)
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = puff
-	mm.instance_count = int(Atlas.SPOTS[i].r * 4.2)
-	for k in mm.instance_count:
-		var way := Vector2.from_angle(k * 2.4) * sqrt(float(k) / mm.instance_count) * float(Atlas.SPOTS[i].r) * 1.02
-		var at := Vector3(way.x, rng.randf_range(0.2, 2.6), way.y)
-		mm.set_instance_transform(k, Transform3D(Basis(Vector3.UP, rng.randf_range(-0.6, 0.6)).scaled(Vector3(1.0, 1.7, 1.2) * rng.randf_range(0.9, 1.6)), at))
-	var m := MultiMeshInstance3D.new()
-	m.multimesh = mm
-	m.material_override = IslandBuilder.glow_material()
-	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	return m
+	mm.use_custom_data = true
+	mm.mesh = QuadMesh.new()
+	mm.instance_count = places.size()
+	for k in places.size():
+		mm.set_instance_transform(k, places[k])
+		mm.set_instance_custom_data(k, Color(fposmod(k * 0.37, 1.0), 0, 0))
+	var out := MultiMeshInstance3D.new()
+	out.multimesh = mm
+	out.material_override = m
+	out.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return out
+
+
+## Low cloud over an island that cannot be reached yet.
+func _make_mist(i: int) -> MultiMeshInstance3D:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 60 + i
+	var places: Array[Transform3D] = []
+	var count := int(Atlas.SPOTS[i].r * 4.2)
+	for k in count:
+		var way := Vector2.from_angle(k * 2.4) * sqrt(float(k) / count) * float(Atlas.SPOTS[i].r) * 1.02
+		var wide := rng.randf_range(6.0, 10.0)
+		places.append(Transform3D(Basis.from_scale(Vector3(wide, wide * 0.6, 1)), Vector3(way.x, rng.randf_range(0.6, 3.2), way.y)))
+	return _puffs(places, _builder.models.material("cloud", {"skin": _builder.models.picture("cloud")}))
 
 
 func _make_marker() -> MeshInstance3D:
@@ -174,24 +198,25 @@ func _make_marker() -> MeshInstance3D:
 	for i in ring.size():
 		var a := ring[i]
 		var b := ring[(i + 1) % ring.size()]
-		var lo := Color(1.0, 0.68, 0.25, 0.6)
+		var lo := Color(1, 1, 1, 0.95)
 		var hi := Color(lo, 0.0)
 		var pts: Array = [[Vector3(a.x, 0, a.y), lo], [Vector3(b.x, 0, b.y), lo], [Vector3(b.x, 2.6, b.y), hi], [Vector3(a.x, 2.6, a.y), hi]]
 		for k: int in [0, 1, 2, 0, 2, 3]:
-			kit._verts.append(pts[k][0])
-			kit._normals.append(Vector3.UP)
-			kit._colours.append(pts[k][1])
-	var m := kit.node()
-	m.material_override = IslandBuilder.beam_material()
+			kit.point(pts[k][0], Vector3(pts[k][0].x, 0, pts[k][0].z).normalized(), pts[k][1])
+	var m := kit.node(_builder.models.material("beam"))
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return m
 
 
 func set_quality(q: String) -> void:
+	_builder.set_wind(0.0 if Motion.still() else 1.0)
+	_sea.set_shader_parameter("drift", 0.0 if Motion.still() else 1.0)
 	var port := get_viewport()
 	port.scaling_3d_scale = 0.6 if q == "battery" else 1.0
 	port.msaa_3d = {"battery": Viewport.MSAA_DISABLED, "balanced": Viewport.MSAA_2X, "best": Viewport.MSAA_4X}[q]
 	_sun.shadow_enabled = q != "battery"
+	for m: MultiMeshInstance3D in get_tree().get_nodes_in_group("scatter"):
+		m.multimesh.visible_instance_count = m.multimesh.instance_count / 3 if q == "battery" else -1
 
 
 ## Rebuilds everything that depends on progress. What a celebration is about to show stays
@@ -236,19 +261,21 @@ func _beam_over(id: String) -> void:
 
 ## Colours are grey until the great window of an island is restored.
 func set_daylight(i: int, k: float) -> void:
-	(_lands[i].material_override as StandardMaterial3D).albedo_color = Color(0.74, 0.79, 0.85).lerp(Color.WHITE, k)
+	_daylight[i] = k
+	for m: ShaderMaterial in _builder.mats[i].values():
+		m.set_shader_parameter("day", k)
 
 
 func lay_wave(i: int, m: ShaderMaterial) -> void:
-	_lands[i].material_override.next_pass = m
+	var own := _builder.mats[i]
+	for each: ShaderMaterial in [own.ground, own.ink, own.cliff.next_pass]:
+		each.next_pass = m
 
 
 ## Uncovers an island, and builds the bridge that leads to it.
 func lift_mist(k: float, i: int) -> void:
-	var m: StandardMaterial3D = _mist[i].material_override
 	_mist[i].visible = k < 1
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if k > 0 and k < 1 else BaseMaterial3D.TRANSPARENCY_DISABLED
-	m.albedo_color.a = 1.0 - k
+	(_mist[i].material_override as ShaderMaterial).set_shader_parameter("show", 1.0 - k)
 	_mist[i].position = Vector3(Atlas.SPOTS[i].at.x, Atlas.SPOTS[i].h + k * 3.0, Atlas.SPOTS[i].at.y)
 	_mist[i].scale = Vector3(1 + 0.35 * k, 1, 1 + 0.35 * k)
 	if i > 0:
@@ -292,7 +319,7 @@ func loose_pane(id: String) -> MeshInstance3D:
 	var kit := MeshKit.new()
 	_tile(kit, Vector3(0, -0.2, 0), _pane_colour(id), true)
 	var m := kit.node()
-	m.material_override = IslandBuilder.glow_material()
+	m.material_override = _pane
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return m
 
@@ -357,7 +384,7 @@ func _build_glass(i: int) -> void:
 		var y0 := 0.35 + v0 * s.y
 		var y1 := 0.35 + v1 * s.y
 		lead.quad(at + Vector3(-a, y0, 0), at + Vector3(a, y0, 0), at + Vector3(b, y1, 0), at + Vector3(-b, y1, 0), metal)
-	for part: Array in [[kit, IslandBuilder.glow_material()], [lead, IslandBuilder.glow_material()]]:
+	for part: Array in [[kit, _pane], [lead, IslandBuilder.glow_material()]]:
 		var m: MeshInstance3D = part[0].node()
 		m.material_override = part[1]
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -395,7 +422,29 @@ func _process(dt: float) -> void:
 		_clouds.position.x = sin(Time.get_ticks_msec() * 0.00004) * 6
 	if active:
 		_steer(dt)
+		_keep_pace(dt)
 	_look(1.0 - exp(-dt * 5))
+
+
+## On balanced quality a phone that falls behind gets a coarser picture, then loses the shadows.
+func _keep_pace(dt: float) -> void:
+	if Save.settings.quality != "balanced" or dt > 0.8:
+		return
+	_spent += dt
+	_frames += 1
+	if _spent < 1.5:
+		return
+	var goal := 1.0 / clampf(float(Engine.max_fps) if Engine.max_fps else 60.0, 30, 60)
+	var slow := _spent / _frames > goal * 1.3
+	_spent = 0.0
+	_frames = 0
+	if not slow:
+		return
+	var port := get_viewport()
+	if port.scaling_3d_scale > 0.65:
+		port.scaling_3d_scale -= 0.12
+	else:
+		_sun.shadow_enabled = false
 
 
 func _steer(dt: float) -> void:
@@ -435,8 +484,11 @@ func _steer(dt: float) -> void:
 			Sound.play("step")
 		_notice()
 	_place()
-	var lean := 0.0 if me == before or Motion.still() else absf(sin(_stride / 0.75 * PI)) * 0.09
-	_figure.position.y += lean
+	var move := "Walk" if me != before else "Idle"
+	if Motion.still() and move == "Idle":
+		_moves.pause()
+	elif _moves.current_animation != move or not _moves.is_playing():
+		_moves.play(move, 0.15, 2.0 if move == "Walk" else 1.0)
 	_figure.rotation.y = lerp_angle(_figure.rotation.y, _facing, minf(1, dt * 12))
 
 
@@ -509,7 +561,7 @@ func end_dive() -> void:
 func _sink(k: float) -> void:
 	_dive = k
 	var lit := maxf(0.0, 1.0 - k * 1.6)
-	(_marker.material_override as StandardMaterial3D).albedo_color = Color(lit, lit, lit)
+	(_marker.material_override as ShaderMaterial).set_shader_parameter("lit", lit)
 
 
 ## A touch ends any celebration and still does what it would have done.

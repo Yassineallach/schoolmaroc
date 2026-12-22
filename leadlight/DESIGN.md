@@ -4,11 +4,14 @@ Reading this as: a landscape phone puzzle game for people who like calm logic, i
 visual language of a leaded-glass workshop, dial ENERGY 2 / RHYTHM 2 / MOTION 2.
 
 The mood and rules come from the design analysis supplied for the project. Names, panes,
-art, sound and wording here are original.
+sound, wording and the art of the bench are original. The island models are CC0 kits, listed in
+`assets/models/CREDITS.md`, drawn with this game's own materials.
 
 | Decision | Reason |
 |---|---|
 | A dark wooden bench under the pane, another for each island | Glass only looks lit when what surrounds it is darker. The wood and the things on it say where you are. |
+| Cel-shaded islands: two flat steps of light, a few tones per picture, ink lines | It is drawn like the lead and flat glass of a window, and stays clear on a small screen. |
+| Each island keeps its own season of ground, leaves and blossom | You can tell where you are before reading the name. |
 | Light from the upper left, everywhere | Lead, solder, studs, paper and props share one light, so they lie on one bench. |
 | Lead turns to brass when a pane is solved, and a whole window to silver, then gold | The reward is a change of material, seen at once and without words. |
 | Paper, wax and slate for every panel and button | Paper holds words, wax is the main action or the active tool, slate holds tools. Edges wander by a unit or two, as if cut by hand. |
