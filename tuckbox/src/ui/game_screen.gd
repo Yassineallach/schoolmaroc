@@ -17,6 +17,7 @@ var paused := false
 var puzzle: Puzzle
 var board: BoardView
 var _title: Label
+var _house_rule: Label
 var _pad: Array[IconButton] = []
 var _undo: IconButton
 var _redo: IconButton
@@ -38,6 +39,9 @@ func _ready() -> void:
 	board.settled.connect(_on_settled)
 	_title = Kit.label("", 40, true)
 	add_child(_title)
+	_house_rule = Kit.label("", 28)
+	_house_rule.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	add_child(_house_rule)
 	for d in 4:
 		var button := IconButton.make(["up", "right", "down", "left"][d], ["Move up", "Move right", "Move down", "Move left"][d], _press.bind(d))
 		button.mouse_filter = Control.MOUSE_FILTER_IGNORE  # touches are read in _input
@@ -61,7 +65,7 @@ func open_level() -> void:
 	var level: Dictionary = Catalog.levels(world)[index]
 	puzzle = LevelFile.build(level)
 	var held := Progress.held_place(level.id)
-	if held.size() == puzzle.pos.size():
+	if puzzle.can_resume(held):
 		puzzle.resume(held)
 	_done = false
 	_queued = -1
@@ -69,6 +73,7 @@ func open_level() -> void:
 	apply_settings()
 	board.show_puzzle(puzzle)
 	_title.text = "%s %s" % [Catalog.WORLDS[world].name, Catalog.level_name(world, index)]
+	_house_rule.text = "\n".join(level.rules.map(func(rule: String) -> String: return Catalog.HOUSE_RULES[rule]))
 	_solved_box.hide()
 	Sound.set_mood(Catalog.WORLDS[world].mood)
 	_layout()
@@ -85,7 +90,7 @@ func hold_place() -> void:
 	if _done or puzzle.move_count() == 0:
 		Progress.drop_place()
 	else:
-		Progress.hold_place(puzzle.id, puzzle.pos)
+		Progress.hold_place(puzzle.id, puzzle.snapshot())
 
 
 # ---- layout ---------------------------------------------------------------------
@@ -99,6 +104,8 @@ func _layout() -> void:
 	var side := Rect2(safe.end.x - pad.x, safe.position.y, pad.x, safe.size.y)
 	_title.position = side.position
 	_title.size = Vector2(side.size.x, 50)
+	_house_rule.position = side.position + Vector2(0, 62)
+	_house_rule.size = Vector2(side.size.x, 120)
 	_put_pad(side.end - pad, key, gap)
 	var small := 104.0
 	_put(_menu, Rect2(safe.position, Vector2(small, small)))
@@ -251,6 +258,9 @@ func _press(d: int) -> void:
 	elif outcome.swallowed:
 		Sound.play("eat")
 		Progress.buzz(35)
+	elif outcome.possessed:
+		Sound.play("cover", -4.0)
+		Progress.buzz(20)
 	elif outcome.entered:
 		Sound.play("enter", -3.0)
 	elif outcome.exited:
@@ -293,7 +303,7 @@ func _travel_back(change: Callable) -> void:
 		return
 	board.finish_now()
 	_queued = -1
-	var before := puzzle.pos.duplicate()
+	var before := puzzle.snapshot()
 	if not change.call():
 		return
 	Sound.play("undo", -9.0)
@@ -309,6 +319,7 @@ func _refresh() -> void:
 		button.visible = not _done
 	for button in _pad:
 		button.visible = not _done
+	_house_rule.visible = not _done
 
 
 func _finish() -> void:

@@ -1,0 +1,182 @@
+; Two players, and players that are boxes with a room inside.
+
+level company-1
+room O
+#######
+#######
+#p..@##
+#######
+#p.@###
+#######
+#######
+solution rrr
+
+level company-2
+player A
+room O
+#######
+#######
+#######
+#A.y.@#
+#######
+#######
+#######
+room A
+#####
+#...#
+#...*
+#...#
+#####
+solution rrrr
+
+level company-3
+room O
+#######
+#.....#
+#.p.#.#
+#.#A..#
+#.#y..#
+##.p..#
+#######
+room A
+##.##
+#...#
+*...@
+#.#.#
+##@##
+solution rdldrdll
+
+level company-4
+player A
+room O
+#######
+##A...#
+#.y...#
+##.#..#
+#.B.#.#
+#..@#.#
+#######
+room A
+#####
+#####
+..##b
+#####
+##*##
+room B
+##.##
+#####
+#####
+#####
+#####
+solution dddduldrr
+
+level company-5
+room O
+#######
+#.....#
+#.....#
+#.p..p#
+#..A..#
+#.y.#.#
+#######
+room A
+#####
+#...#
+@@...
+#...#
+##*##
+solution dldrulldldrr
+
+level company-6
+player A
+player B
+room O
+#######
+#@....#
+#.....#
+#..A..#
+#..By.#
+#..#..#
+#######
+room A
+#####
+#####
+#####
+#####
+#####
+room B
+##*##
+##@.#
+..##.
+#...#
+#####
+solution rddruuuullll
+
+level company-7
+side
+room O
+#######
+#.....#
+#..#p##
+#.#.A.#
+#.#@y.#
+#.p@#.#
+#######
+room A
+##.##
+#...#
+.##..
+#..*#
+##.##
+solution drdlrurululddllurdd
+
+level company-8
+side
+player A
+player B
+room O
+#######
+#@..#.#
+##..#.#
+#..#.A#
+#...#y#
+##...B#
+#######
+room A
+##@##
+#...#
+*...#
+#...#
+#####
+room B
+##.##
+#..##
+.....
+#.#.#
+#####
+solution dldllllluulddrururrurull
+
+level company-9
+side
+player A
+room O
+#######
+#.....#
+#.#...#
+#.y..b#
+##B..@#
+#.A##.#
+#######
+room A
+##.##
+#####
+..##.
+#####
+##*##
+room B
+##.##
+#...#
+....#
+#...#
+##.##
+solution uuuulllrrurddddlllrrrrdddu

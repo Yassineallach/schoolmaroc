@@ -1,4 +1,4 @@
-; Rules in pairs: rooms in rooms, swallowing with weight, swallowing with the endless ways.
+; Rules in pairs: rooms in rooms, swallowing with weight, swallowing with the endless ways, two rooms inside each other.
 
 level tog-2
 room O
@@ -48,6 +48,25 @@ room B
 over O 3 3 @
 over B 4 2 *
 solution rrrrrlrrlllr
+
+level tog-16
+room A
+###.###
+#.....#
+#.....#
+*...ypB
+#.....#
+#.....#
+#######
+room B
+#####
+#####
+.A.##
+#...#
+#####
+over A 6 3 b
+over B 1 2 @
+solution ulldrrrrr
 
 level tog-10
 room A
@@ -197,3 +216,21 @@ over O 1 2 @
 over O 1 4 *
 solution uurrdrrruuuuduulurrrruudddddu
 
+level tog-17
+side
+room A
+###.###
+#.....#
+#.....#
+.*#...B
+#.py..#
+#.....#
+###.###
+room B
+##.##
+#...#
+A.#.#
+#.b##
+#####
+over B 0 2 @
+solution rrdrulurrrrlluulluudllrr

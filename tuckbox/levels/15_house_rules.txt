@@ -1,0 +1,195 @@
+; One rule is bent per level, and the game says which: going in first, stepping out against a wall, pushing from inside.
+
+level house-1
+rule enterfirst
+over O 3 3 a
+room O
+#######
+#######
+#..#..#
+#.pA..#
+#..#..#
+#######
+#######
+room A
+#####
+#...#
+...@#
+#...#
+#####
+solution rrrr
+
+level house-2
+rule enterfirst
+room O
+#######
+#.....#
+#...p.#
+#...A.#
+#*.y..#
+#.....#
+#######
+room A
+#####
+#...#
+@...#
+#...#
+##.##
+over O 3 4 a
+solution rdldlluurdldr
+
+level house-3
+rule extrude
+room O
+#######
+#######
+#######
+#..aA##
+#######
+#######
+#######
+room A
+#####
+#...#
+#p...
+#...#
+#####
+over O 4 3 @
+solution rrrr
+
+level house-4
+rule extrude
+room O
+#######
+#.#y*##
+#..A@.#
+#..pa.#
+#.....#
+#.....#
+#######
+room A
+##.##
+#...#
+....#
+#...#
+##.##
+solution uuuulllrruruu
+
+level house-5
+rule innerpush
+room O
+#######
+#######
+#######
+#A...a#
+#######
+#######
+#######
+room A
+#####
+#...#
+#p.@#
+#...#
+#####
+solution rrrrrr
+
+level house-6
+rule innerpush
+room O
+#######
+#.....#
+#.....#
+#.....#
+#Ap...#
+#ya#..#
+#######
+room A
+##.##
+#...#
+#...*
+#..@#
+##.##
+solution lduldrldlurdr
+
+level house-7
+rule innerpush
+room A
+#######
+#p###.#
+#..#..#
+*..#y.#
+#...#A#
+#..#..#
+###@###
+solution ulurddldlulu
+
+level house-8
+side
+rule innerpush
+room O
+#######
+#.....#
+#..#Ay#
+#...p@#
+#....##
+#...*.#
+#######
+room A
+#####
+#...#
+#....
+#...#
+##.##
+over O 5 2 a
+solution uurulddlrdduuuurrdldd
+
+level house-9
+side
+rule innerpush
+room A
+###.###
+##...##
+#.#.#*#
+@p.#..#
+#..#..#
+#..#yA#
+#######
+solution ulurdldlulddruurdluulur
+
+level house-10
+side
+rule enterfirst
+room O
+#######
+#.#p#.#
+#..A..#
+#..y..#
+#.....#
+#@a...#
+#######
+room A
+#####
+#...#
+.*..#
+##.##
+##.##
+solution dldrrrdddrdluruulddrdlulldrl
+
+level house-11
+side
+rule extrude
+room O
+#######
+#....##
+#...#a#
+#.#..@#
+#.....#
+#.pAy##
+#######
+room A
+##*##
+#.#.#
+.....
+#...#
+##.##
+solution rrrrddduuuurrrdrulllllllrdru

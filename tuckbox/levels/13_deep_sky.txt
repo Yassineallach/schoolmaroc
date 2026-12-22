@@ -1,0 +1,211 @@
+; Endless ways out and in that are themselves endless.
+
+level deep-1
+inf I A
+inf J A 2
+room A
+#.#.#.#
+#.....#
+#A.I..#
+#....p#
+#######
+#..@..#
+###J###
+solution lluuddlluurrrruu
+
+level deep-2
+twin T A
+eps E A
+twin U A
+eps F A 2
+room O
+#######
+#FEAp.#
+#.....#
+#.....#
+#.....#
+#.....#
+#######
+room A
+#####
+#...#
+T#...
+#...#
+#####
+room E
+#####
+#...#
+U#..#
+#...#
+##.##
+room F
+##.##
+#...#
+.#@..
+#...#
+#####
+solution lllluld
+
+level deep-3
+twin T A
+eps E A
+twin U A
+eps F A 2
+room O
+#######
+#...#.#
+#.p.EF#
+#....A#
+#....##
+#.....#
+#######
+room A
+##T##
+#.#.#
+....#
+#...#
+##.##
+room E
+##.##
+#.#.#
+.....
+#.U.#
+##.##
+room F
+##@##
+#...#
+#....
+#...#
+#####
+solution rrrrrddd
+
+level deep-4
+twin T A
+eps E A
+twin U A
+eps F A 2
+room O
+#######
+#A.Tp.#
+#.Ey#.#
+#.F.###
+#.#...#
+#...#.#
+#######
+room A
+#####
+#...#
+...#.
+#...#
+#####
+room E
+##.##
+#...#
+...#U
+#...#
+##.##
+room F
+#####
+#...#
+...*@
+#...#
+#####
+solution lduldldruul
+
+level deep-5
+inf I A
+inf J A 2
+room A
+#.#y#I#
+...p#.#
+#...#.#
+#..#*..
+#...#AJ
+....#..
+##..#.#
+over A 3 0 @
+solution uudrlddduuulrdd
+
+level deep-6
+side
+twin T A
+eps E A
+twin U A
+eps F A 2
+room O
+#######
+#p#...#
+#A.#E.#
+#..#F##
+#.#...#
+#...@##
+#######
+room A
+##.##
+#...#
+#..#T
+#...#
+#####
+room E
+#####
+#...#
+#..#U
+#...#
+##.##
+room F
+##.##
+#...#
+#....
+#...#
+#####
+solution drdlluluudurullrld
+
+level deep-7
+side
+twin T A
+eps E A
+twin U A
+eps F A 2
+room O
+#######
+#.....#
+##..E.#
+#.##A.#
+#..pUy#
+#...TF#
+#######
+room A
+##.##
+#...#
+.#.#*
+#####
+##.##
+room E
+#####
+#...#
+.#..#
+#...#
+##.##
+room F
+#####
+#...#
+@#...
+#...#
+##.##
+solution rurdlldrrlrdddldrr
+
+level deep-8
+side
+inf I A
+inf J A 2
+room A
+#..py.#
+##.#J.#
+###.I##
+.#.A.#.
+#...#.#
+###....
+#...#.#
+over A 4 2 @
+over A 4 0 *
+solution rudruudlddddduruuud

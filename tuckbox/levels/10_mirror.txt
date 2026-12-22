@@ -1,0 +1,158 @@
+; Boxes that swap left and right. From level 3 on, one room has a plain door and a mirrored one.
+
+level mirror-1
+flip A
+room O
+#######
+#######
+#######
+#py.A##
+#######
+#######
+#######
+room A
+#####
+#...#
+#..*@
+#...#
+#####
+solution rrr
+
+level mirror-2
+flip A
+room O
+#######
+#*....#
+#.....#
+#.A.yp#
+#.#.#.#
+##..#.#
+#######
+room A
+##@##
+#...#
+....#
+#...#
+##.##
+solution llllldluuuudd
+
+level mirror-3
+flip T
+twin T A
+room O
+#######
+#.....#
+#.....#
+#..#..#
+#...Tp#
+#.#Ay.#
+#######
+room A
+##..#
+#....
+..#..
+.*#..
+#@.##
+solution lrdlldluuuu
+
+level mirror-4
+flip T
+twin T A
+room O
+#######
+#.T...#
+#yAp..#
+#.#...#
+#.#...#
+##....#
+#######
+room A
+#...#
+....#
+...#.
+..#*#
+#.#.#
+over O 1 2 @
+solution lrulldluuuudu
+
+level mirror-5
+flip T
+twin T A
+room A
+###.###
+#..p#.#
+#.##..#
+@#....#
+##Ay..#
+#...#.#
+###T###
+over A 3 1 *
+solution uurddddudldrr
+
+level mirror-6
+flip A
+room A
+###@###
+#.#...#
+#..#..#
+yA.#.p.
+##..*.#
+#..#..#
+###.###
+solution rrluldrrrllldd
+
+level mirror-7
+side
+flip T
+twin T A
+room A
+###*###
+####..#
+###...#
+##A....
+#..##@#
+#..yp.#
+###T###
+solution lddldrrddldrrrrlulldd
+
+level mirror-8
+side
+flip T
+twin T A
+room O
+#######
+#....T#
+#.p..A#
+#.y...#
+#.....#
+#.....#
+#######
+room A
+#...#
+#....
+.#...
+#*#.#
+#.#.#
+over O 5 2 @
+solution rddluulurrrrururruuuuuudu
+
+level mirror-9
+side
+flip T
+twin T A
+room O
+#######
+#.....#
+#...#A#
+#....y#
+#...pT#
+#.....#
+#######
+room A
+###.#
+#...#
+#.#..
+#*...
+#...#
+over O 5 4 @
+solution rruuuddrddldldlulddddldrrdrdud

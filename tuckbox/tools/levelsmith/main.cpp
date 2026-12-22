@@ -17,22 +17,14 @@ using namespace std;
 using Rng = mt19937;
 static int pick(Rng& g, int n) { return (int)(g() % (uint32_t)n); }
 
-static const char* NEEDS[] = {"enter", "boxenter", "exit", "boxexit", "eat", "inf", "eps", "heavy"};
-static Rules without(const string& k) {
-  Rules r;
-  if (k == "enter") r.playerEnter = false;
-  if (k == "boxenter") r.boxEnter = false;
-  if (k == "exit") r.playerExit = false;
-  if (k == "boxexit") r.boxExit = false;
-  if (k == "eat") r.eat = false;
-  if (k == "inf") r.inf = false;
-  if (k == "eps") r.eps = false;
-  if (k == "heavy") r.heavy = false;
-  return r;
+// The rules worth asking about: switch one off and see whether the level still gives way.
+static int eventOf(const string& k) {
+  for (int e = 0; e < EVENTS; e++) if (k == EVENT_NAMES[e]) return e;
+  cerr << "no rule called " << k << "\n"; exit(2);
 }
 // 1 needed, 0 avoidable, -1 search ran out of room
 static int needed(Level L, const string& k, size_t cap) {
-  L.rules = without(k);
+  L.rules.on[eventOf(k)] = false;
   Search s = bfs(L, cap, true);
   if (s.goal >= 0) return 0;
   return s.capped ? -1 : 1;
@@ -51,9 +43,12 @@ static int check(int n, char** f) {
       Events e = replay(L, sol);
       bool ok = false;
       if (!raw.solution.empty()) replay(L, raw.solution, &ok);
-      cout << left << setw(14) << raw.id << " len " << setw(4) << sol.size() << " push " << setw(3) << e.push << " in " << e.enter << "/" << e.boxenter
-           << " out " << e.exit << "/" << e.boxexit << " eat " << e.eat << " inf " << e.inf << " eps " << e.eps << " heavy " << e.heavy << " states " << setw(7) << s.st.size() << " needs";
-      for (auto k : NEEDS) { int r = needed(L, k, 6000000); if (r) cout << " " << k << (r < 0 ? "?" : ""); }
+      cout << left << setw(14) << raw.id << " len " << setw(4) << sol.size() << " push " << setw(3) << e[PUSH] << " states " << setw(7) << s.st.size() << " needs";
+      for (int k = ENTER; k < EVENTS; k++) {
+        if (!e[k]) continue;  // this solution already does without it
+        int r = needed(L, EVENT_NAMES[k], 6000000);
+        if (r) cout << " " << EVENT_NAMES[k] << (r < 0 ? "?" : "");
+      }
       if (!ok) { cout << "  STORED SOLUTION MISSING OR WRONG"; bad++; }
       cout << "\n";
     }
@@ -91,6 +86,7 @@ static int stamp(const char* f) {
 static uint32_t digest(const Level& L, const State& s) {
   uint32_t h = 7;
   for (size_t i = 0; i < L.boxes.size(); i++) h = h * 31 + (uint32_t)((s.p[i].r + 1) * 961 + s.p[i].x * 31 + s.p[i].y);
+  h = h * 31 + s.flip; h = h * 31 + (uint32_t)(s.who[0] + 1); h = h * 31 + (uint32_t)(s.who[1] + 1);
   return h;
 }
 
@@ -109,11 +105,13 @@ static int trace(int n, char** f) {
         cout << raw.id << " " << moves << " ";
         for (char c : moves) { sim.step((int)(strchr(DN, c) - DN)); cout << hex << digest(L, sim.s) << dec << ","; }
         cout << (sim.solved() ? " 1" : " 0") << "\n";
-        total.enter += sim.ev.enter; total.exit += sim.ev.exit; total.eat += sim.ev.eat; total.inf += sim.ev.inf; total.eps += sim.ev.eps; total.heavy += sim.ev.heavy;
+        for (int e = 0; e < EVENTS; e++) total[e] += sim.ev[e];
       }
     }
   }
-  cerr << "trace covers enter " << total.enter << " exit " << total.exit << " eat " << total.eat << " inf " << total.inf << " eps " << total.eps << " heavy " << total.heavy << "\n";
+  cerr << "trace covers";
+  for (int e = 0; e < EVENTS; e++) cerr << " " << EVENT_NAMES[e] << " " << total[e];
+  cerr << "\n";
   return 0;
 }
 
@@ -124,11 +122,17 @@ struct Recipe {
   int outer = 7;
   struct R { char name; int n; string in; };
   vector<R> rooms;
-  struct D { char g; char kind; char ref; string in; };
+  struct D { char g; char kind; char ref; string in; int degree; };
   vector<D> decls;
   int crates = 1, minLen = 6, maxLen = 30;
   string heavy;  // rooms that cannot be pushed while full
-  string goals = "y";  // y, and room letters that carry goals
+  string flip, eyes, body;  // rooms that are mirrored, can be taken over, or are the player
+  int players = 1;
+  int spares = 0, posts = 0;  // crates and walls with eyes
+  bool wide = false;          // doorways anywhere along a side
+  bool truly = false;         // without its mirrors the level must play out differently
+  vector<string> rules;       // appendix rules
+  string goals = "y";  // y, z, and room letters that carry goals
   string cratesIn = "O", player = "O";
   vector<string> need, ban;  // rules a solution must use, and rules it must not
   double walls = 0.18;
@@ -144,9 +148,18 @@ static vector<Recipe> readRecipes(const char* f) {
     Recipe& r = out.back();
     if (k == "outer") ss >> r.outer;
     else if (k == "room") { Recipe::R x; ss >> x.name >> x.n >> x.in; r.rooms.push_back(x); }
-    else if (k == "twin" || k == "inf" || k == "eps") { Recipe::D d; d.kind = k[0]; ss >> d.g >> d.ref >> d.in; r.decls.push_back(d); }
+    else if (k == "twin" || k == "inf" || k == "eps") { Recipe::D d; d.kind = k[0]; ss >> d.g >> d.ref >> d.in; if (!(ss >> d.degree)) d.degree = 1; r.decls.push_back(d); }
     else if (k == "crates") ss >> r.crates >> r.cratesIn;
     else if (k == "heavy") ss >> r.heavy;
+    else if (k == "flip") ss >> r.flip;
+    else if (k == "eyes") ss >> r.eyes;
+    else if (k == "body") ss >> r.body;
+    else if (k == "players") ss >> r.players;
+    else if (k == "spares") ss >> r.spares;
+    else if (k == "posts") ss >> r.posts;
+    else if (k == "wide") r.wide = true;
+    else if (k == "truly") r.truly = true;
+    else if (k == "rule") { string x; ss >> x; r.rules.push_back(x); }
     else if (k == "goals") ss >> r.goals;
     else if (k == "player") ss >> r.player;
     else if (k == "need") { string x; while (ss >> x) r.need.push_back(x); }
@@ -158,13 +171,24 @@ static vector<Recipe> readRecipes(const char* f) {
   return out;
 }
 
+// An even side has no middle cell, so levels keep the two beside it shut.
+static void shutMiddle(Room& r) {
+  int n = r.n;
+  for (int m : {n / 2 - 1, n / 2}) r.wall[m] = r.wall[(n - 1) * n + m] = r.wall[m * n] = r.wall[m * n + n - 1] = 1;
+}
+
 struct Proto {
   vector<Room> rooms;
   vector<Box> boxes; vector<Pos> pos; vector<string> in;
   vector<Goal> goals;
+  uint32_t flip = 0;
+  int8_t who[2] = {0, -1};
+  vector<string> rules;
   Level level() const {
     Level L; L.rooms = rooms; L.boxes = boxes; L.goals = goals;
     for (size_t i = 0; i < boxes.size(); i++) L.start.p[i] = pos[i];
+    L.start.flip = flip; L.start.who[0] = who[0]; L.start.who[1] = who[1];
+    for (auto& k : rules) { L.enterFirst |= k == "enterfirst"; L.extrude |= k == "extrude"; L.innerPush |= k == "innerpush"; }
     L.finish();
     return L;
   }
@@ -191,6 +215,11 @@ static Proto sprout(const Recipe& rc, Rng& g) {
   auto add = [&](char name, int n, int doors) {
     Room r; r.name = name; r.n = n; r.wall.assign(n * n, 0);
     Level::frame(r, doors);
+    if (rc.wide && name != 'O') {
+      for (int i = 0; i < n * n; i++) if (isFrame(r, i % n, i / n)) r.wall[i] = pick(g, 100) < 55;
+      if (n % 2) for (int c : {0, n - 1, n * n - n, n * n - 1}) r.wall[c] = 1;
+      else shutMiddle(r);
+    }
     for (int y = 1; y < n - 1; y++) for (int x = 1; x < n - 1; x++) if ((g() % 1000) < rc.walls * 1000) r.wall[y * n + x] = 1;
     p.rooms.push_back(r);
   };
@@ -199,15 +228,27 @@ static Proto sprout(const Recipe& rc, Rng& g) {
   for (auto& d : rc.decls) if (d.kind == 'e') add(d.g, 5, 1 + pick(g, 15));
   auto idx = [&](char c) { for (size_t i = 0; i < p.rooms.size(); i++) if (p.rooms[i].name == c) return (int)i; return -1; };
   auto put = [&](Box b, const string& in) { p.boxes.push_back(b); p.in.push_back(in); Pos q = freeCell(p, in, g); p.pos.push_back(q); };
-  put({PLAYER, 'p', -1, -1}, rc.player);
-  for (auto& r : rc.rooms) put({ROOM, r.name, idx(r.name), -1, rc.heavy.find(r.name) != string::npos}, r.in);
+  int minds = 0;
+  p.rules = rc.rules;
+  if (rc.body.empty()) for (int i = 0; i < rc.players; i++) { put({PLAYER, 'p'}, rc.player); p.boxes.back().eyes = true; p.who[minds++] = (int8_t)i; }
+  auto has = [](const string& s, char c) { return s.find(c) != string::npos; };
+  for (auto& r : rc.rooms) {
+    put({ROOM, r.name, idx(r.name), -1, has(rc.heavy, r.name), has(rc.eyes, r.name) || has(rc.body, r.name)}, r.in);
+    int i = (int)p.boxes.size() - 1;
+    if (has(rc.flip, r.name)) p.flip |= 1u << i;
+    if (has(rc.body, r.name)) p.who[minds++] = (int8_t)i;
+  }
   for (auto& d : rc.decls) {
     int ref = idx(d.ref);
-    if (d.kind == 't') put({TWIN, d.g, ref, -1}, d.in);
+    if (d.kind == 't') put({TWIN, d.g, ref}, d.in);
     if (d.kind == 'i') put({INF, d.g, -1, ref}, d.in);
     if (d.kind == 'e') put({EPS, d.g, idx(d.g), ref}, d.in);
+    p.boxes.back().degree = d.degree;
+    if (has(rc.flip, d.g)) p.flip |= 1u << (p.boxes.size() - 1);
   }
-  for (int i = 0; i < rc.crates; i++) put({CRATE, 'y', -1, -1}, rc.cratesIn);
+  for (int i = 0; i < rc.spares; i++) { put({CRATE, 'z'}, rc.cratesIn); p.boxes.back().eyes = true; }
+  for (int i = 0; i < rc.posts; i++) { put({WALL, 'w'}, "O"); p.boxes.back().eyes = true; }
+  for (int i = 0; i < rc.crates; i++) put({CRATE, 'y'}, rc.cratesIn);
   return p;
 }
 
@@ -229,7 +270,7 @@ static void mutate(Proto& p, const Recipe& rc, Rng& g) {
       if (isFrame(R, x, y)) {
         if (R.name == 'O') continue;
         int m = R.n / 2;
-        if (x != m && y != m) continue;
+        if (R.n % 2 == 0 ? x == m || x == m - 1 || y == m || y == m - 1 : rc.wide ? (x == 0 || x == R.n - 1) && (y == 0 || y == R.n - 1) : x != m && y != m) continue;
       }
       R.wall[y * R.n + x] ^= 1;
     } else if (k < 9) {
@@ -246,20 +287,24 @@ static void mutate(Proto& p, const Recipe& rc, Rng& g) {
   }
 }
 
-struct Tally { uint8_t turns = 0, enter = 0, exit = 0, bin = 0, bout = 0, eat = 0, inf = 0, eps = 0, heavy = 0; int16_t last = -1; };
+struct Tally { uint8_t turns = 0; array<uint8_t, EVENTS> n{}; int16_t last = -1; };
 
 static double worth(const Tally& t, int depth, const Recipe& rc) {
-  double s = 2.5 * min<int>(t.turns, 9) + 1.5 * min<int>(t.enter + t.exit, 6) + 3.0 * min<int>(t.bin + t.bout, 5);
-  s += 8.0 * min<int>(t.eat, 2) + 10.0 * min<int>(t.inf, 1) + 10.0 * min<int>(t.eps, 1);
-  s += 8.0 * min<int>(t.heavy, 2);
+  auto upTo = [&](int e, int most) { return min<int>(t.n[e], most); };
+  double s = 2.5 * min<int>(t.turns, 9) + 1.5 * min<int>(t.n[ENTER] + t.n[EXIT], 6) + 3.0 * min<int>(t.n[BOXENTER] + t.n[BOXEXIT], 5);
+  s += 8.0 * upTo(EAT, 2) + 10.0 * upTo(INFOUT, 1) + 10.0 * upTo(EPSIN, 1) + 8.0 * upTo(HEAVY, 2);
+  s += 6.0 * upTo(CROSS, 3) + 5.0 * upTo(ASIDE, 2) + 4.0 * upTo(FLIP, 4) + 8.0 * upTo(POSSESS, 4);
+  s += 12.0 * upTo(INFOUT2, 1) + 12.0 * upTo(EPSIN2, 1) + 8.0 * upTo(EXTRUDE, 3) + 5.0 * upTo(INNER, 4);
   s -= 0.25 * depth;  // ideas, not walking
   if (depth < rc.minLen) s -= 5.0 * (rc.minLen - depth);
   if (depth > rc.maxLen) s -= 4.0 * (depth - rc.maxLen);
   for (auto& k : rc.need) {
-    int v = k == "enter" ? t.enter - t.bin : k == "boxenter" ? t.bin : k == "exit" ? t.exit - t.bout : k == "boxexit" ? t.bout : k == "eat" ? t.eat : k == "inf" ? t.inf : k == "heavy" ? t.heavy : t.eps;
+    int e = eventOf(k), v = t.n[e];
+    if (e == ENTER) v -= t.n[BOXENTER];
+    if (e == EXIT) v -= t.n[BOXEXIT];
     if (v <= 0) s -= 60;
   }
-  for (auto& k : rc.ban) if ((k == "inf" && t.inf) || (k == "eps" && t.eps) || (k == "eat" && t.eat)) s -= 60;
+  for (auto& k : rc.ban) if (t.n[eventOf(k)]) s -= 60;
   return s;
 }
 
@@ -276,13 +321,15 @@ static Found evaluate(Proto p, const Recipe& rc, size_t cap) {
   unordered_map<Key, int, KeyHash> proj;
   int nb = (int)p.boxes.size();
   vector<int> goalBoxes;
-  for (int i = 1; i < nb; i++) {
-    char c = L.boxes[i].kind == CRATE ? 'y' : L.boxes[i].kind == ROOM ? L.boxes[i].name : '?';
+  for (int i = 0; i < nb; i++) {
+    char c = L.boxes[i].kind == CRATE ? L.boxes[i].name : L.boxes[i].kind == ROOM ? L.boxes[i].name : '?';
     if (rc.goals.find(c) != string::npos) goalBoxes.push_back(i);
   }
   auto project = [&](const State& s, Key& k) {
     State t = s;
-    vector<char> keep(MAXB, 0); keep[0] = 1;
+    vector<char> keep(MAXB, 0);
+    for (int w : s.who) if (w >= 0) keep[w] = 1;
+    t.flip = 0;
     for (int b : goalBoxes) keep[b] = 1;
     for (int i = 0; i < (int)L.boxes.size(); i++) if (!keep[i]) t.p[i] = Pos{};
     k = keyOf(L, t);
@@ -299,20 +346,23 @@ static Found evaluate(Proto p, const Recipe& rc, size_t cap) {
       if (!sim.step(d)) continue;
       if (!seen.emplace(keyOf(L, sim.s), (int)q.size()).second) continue;
       Tally t = q[h].t;
-      t.enter += sim.ev.enter; t.exit += sim.ev.exit; t.bin += sim.ev.boxenter; t.bout += sim.ev.boxexit;
-      t.eat += sim.ev.eat; t.inf += sim.ev.inf; t.eps += sim.ev.eps; t.heavy += sim.ev.heavy;
-      if (sim.ev.push) {
+      for (int e = 0; e < EVENTS; e++) t.n[e] = (uint8_t)min(250, t.n[e] + sim.ev[e]);
+      if (sim.ev[PUSH]) {
         int which = -1;
-        for (int i = 1; i < nb; i++) if (!(sim.s.p[i] == q[h].s.p[i])) { which = i * 4 + d; break; }
+        for (int i = 0; i < nb; i++) if (!sim.s.controlled(i) && !(sim.s.p[i] == q[h].s.p[i])) { which = i * 4 + d; break; }
         if (which != t.last) { t.turns++; t.last = (int16_t)which; }
       }
       q.push_back({sim.s, (int)h, (uint8_t)d, (uint16_t)(q[h].depth + 1), t});
       Key k; project(sim.s, k);
       if (!proj.emplace(k, 1).second) continue;
       bool ok = true;
-      bool deep = !L.rooms[sim.s.p[0].r].name || L.rooms[sim.s.p[0].r].name != 'O';
-      if (L.rooms[sim.s.p[0].r].hidden) ok = false;
+      bool deep = false;
+      for (int w : sim.s.who) if (w >= 0) {
+        if (L.rooms[sim.s.p[w].r].hidden || L.boxes[w].kind == WALL) ok = false;
+        if (L.rooms[sim.s.p[w].r].name != 'O') deep = true;
+      }
       for (int b : goalBoxes) {
+        if (sim.s.controlled(b)) continue;  // its goal is a face goal then
         if (L.rooms[sim.s.p[b].r].hidden) ok = false;
         if (L.rooms[sim.s.p[b].r].name != 'O') deep = true;
       }
@@ -324,8 +374,9 @@ static Found evaluate(Proto p, const Recipe& rc, size_t cap) {
   }
   if (bestNode < 0) return best;
   const State& e = q[bestNode].s;
-  p.goals.push_back({e.p[0], '@'});
+  for (int w : e.who) if (w >= 0) p.goals.push_back({e.p[w], '@'});
   for (int b : goalBoxes) {
+    if (e.controlled(b)) continue;
     char t = L.boxes[b].kind == CRATE ? '*' : L.boxes[b].name;
     p.goals.push_back({e.p[b], t});
   }
@@ -347,6 +398,13 @@ static string solveLen(const Proto& p, size_t cap) {
 static bool essential(const Proto& p, const Recipe& rc, size_t cap) {
   Level L = p.level();
   for (auto& k : rc.need) if (needed(L, k, cap) != 1) return false;
+  if (rc.truly) {
+    // One mirrored box alone is the same as a box with its contents swapped round.
+    int len = (int)solveLen(p, cap).size();
+    Proto q = p; q.flip = 0;
+    int plain = (int)solveLen(q, cap).size();
+    if (plain && abs(plain - len) < 3) return false;
+  }
   return true;
 }
 
@@ -356,7 +414,7 @@ static Proto tidy(Proto p, const Recipe& rc, size_t cap) {
   for (bool again = true; again;) {
     again = false;
     for (size_t b = 1; b < p.boxes.size(); b++) {
-      if (p.boxes[b].kind != CRATE) continue;
+      if (p.boxes[b].name != 'y') continue;  // they come last, so nothing else shifts
       Proto q = p;
       q.boxes.erase(q.boxes.begin() + b); q.pos.erase(q.pos.begin() + b); q.in.erase(q.in.begin() + b);
       if (solveLen(q, cap).size() == len && essential(q, rc, cap)) { p = q; again = true; break; }
@@ -387,12 +445,18 @@ static Proto tidy(Proto p, const Recipe& rc, size_t cap) {
 static string emit(const Proto& p, const string& id, const string& sol, const string& note) {
   ostringstream o;
   o << "level " << id << "\n; " << note << "\n";
+  for (auto& k : p.rules) o << "rule " << k << "\n";
   for (size_t b = 0; b < p.boxes.size(); b++) {
     auto& B = p.boxes[b];
     if (B.heavy) o << "heavy " << B.name << "\n";
+    bool mine = p.who[0] == (int)b || p.who[1] == (int)b;
+    if (B.kind == ROOM && mine) o << "player " << B.name << "\n";
+    if (B.kind == ROOM && B.eyes && !mine) o << "eyes " << B.name << "\n";
+    if (p.flip >> b & 1) o << "flip " << B.name << "\n";
+    string deg = B.degree > 1 ? " " + to_string(B.degree) : "";
     if (B.kind == TWIN) o << "twin " << B.name << " " << p.rooms[B.inner].name << "\n";
-    if (B.kind == INF) o << "inf " << B.name << " " << p.rooms[B.ref].name << "\n";
-    if (B.kind == EPS) o << "eps " << B.name << " " << p.rooms[B.ref].name << "\n";
+    if (B.kind == INF) o << "inf " << B.name << " " << p.rooms[B.ref].name << deg << "\n";
+    if (B.kind == EPS) o << "eps " << B.name << " " << p.rooms[B.ref].name << deg << "\n";
   }
   string over;
   for (size_t r = 0; r < p.rooms.size(); r++) {
@@ -444,8 +508,8 @@ static int make(const char* file, const string& name, int count, double seconds,
       Level L = done.level(); Events e = replay(L, sol);
       Search all = bfs(L, 200000, false);
       ostringstream note;
-      note << name << " score " << (int)top.score << " len " << sol.size() << " in " << e.enter << "/" << e.boxenter << " out " << e.exit << "/" << e.boxexit << " eat " << e.eat
-           << " inf " << e.inf << " eps " << e.eps << " states " << all.st.size();
+      note << name << " score " << (int)top.score << " len " << sol.size() << " states " << all.st.size();
+      for (int k = ENTER; k < EVENTS; k++) if (e[k]) note << " " << EVENT_NAMES[k] << " " << e[k];
       lock_guard<mutex> lk(mu);
       results.push_back({top.score, emit(done, name + "-" + to_string(id) + "-" + to_string(results.size()), sol, note.str())});
     }

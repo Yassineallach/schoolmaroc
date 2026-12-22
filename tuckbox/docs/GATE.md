@@ -1,7 +1,7 @@
-# Delivery gate, version 0.3.0
+# Delivery gate, version 0.4.0
 
-Checked on 22 December 2026. Version 0.3.0 changed the rules and levels, and was checked on the desktop
-build at 1784x824. Version 0.2.0 was checked on an Android 10 emulator (2280x1080) and on the desktop at
+Checked on 22 December 2026. Versions 0.3.0 and 0.4.0 changed the rules and levels, and were checked on the
+desktop build at 1784x824. Version 0.2.0 was checked on an Android 10 emulator (2280x1080) and on the desktop at
 892x412 and 1600x1200. Not checked on a physical phone.
 
 ## Hard gate
@@ -49,13 +49,14 @@ build at 1784x824. Version 0.2.0 was checked on an Android 10 emulator (2280x108
 
 ## Click-through
 
-Automated, with real touch and key events (67 checks, 0 failed): locked world, settings, the five
+Automated, with real touch and key events (89 checks, 0 failed): locked world, settings, the five
 switches and the test switch on and off, forget progress (keep, and forget), close by button, by
 tapping outside and by Escape, world tile, locked level, Back, level tile, four arrows, undo, redo,
 restart, undo of a restart, swipe, keyboard, menu in a level, back to the puzzle, choose another
 level, half-played level kept, solved panel, next puzzle, choose a level, solved mark, Android back,
 Play button, keys-only run, extras locked and open, end of a world with the next world and the extras
-on offer, a heavy box entered and solved.
+on offer, a heavy box entered and solved, the first level of each new rule solved, and the bent rule
+shown beside the board in House rules and nowhere else.
 
 By hand on the emulator, version 0.2.0: settings, "Open all", the Full box world, and Full box 2 solved
 with the arrows. Version 0.1.0: back twice, slide the shelf, close the app in the middle of a level and

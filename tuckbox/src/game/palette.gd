@@ -45,6 +45,7 @@ static func box(kind: Puzzle.Kind, box_name: String, room_name: String) -> Color
 		Puzzle.Kind.CRATE: return CRATE
 		Puzzle.Kind.INF: return NIGHT
 		Puzzle.Kind.EPS: return ASH
+		Puzzle.Kind.WALL: return WOOD
 		Puzzle.Kind.TWIN: return room(room_name)
 	return room(box_name)
 

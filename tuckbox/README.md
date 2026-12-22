@@ -22,9 +22,10 @@ R restart, Esc menu. With a mouse, press the arrows or drag on the board.
 
     tests/run.sh
 
-Needs `g++` and `godot` on the path (or `GODOT=/path/to/godot`). It proves every stored solution
-solves its level, checks undo, swallowing and resuming, and replays random play through both the C++
-and the GDScript rules, comparing every position.
+Needs `g++`, `python3` and `godot` on the path (or `GODOT=/path/to/godot`). It proves every stored solution
+solves its level, checks undo, resuming and a hand-worked case for every rule, and replays random play
+through both the C++ and the GDScript rules, comparing every position. The random play covers the
+game's levels and 250 made-up ones that mix every rule. `SEED=2 tests/run.sh` makes up others.
 
     xvfb-run godot --path . --script tests/clicks.gd -- menus
     xvfb-run godot --path . --script tests/clicks.gd -- play

@@ -11,9 +11,10 @@ analysis document this project began with describes eating differently, and was 
 2. A wall blocks. An empty cell is taken.
 3. If a box is there, try in this order, and stop at the first that works:
    1. **Push** it, with these same rules, so whole lines move together. A full heavy box never moves.
-   2. **Enter** it, if it has a doorway on this side. You arrive in the middle of that side. If
-      something is standing there, these three tries start again with that.
+   2. **Enter** it, if it has a doorway on this side. From open floor you arrive in the middle of
+      that side. If something is standing there, these tries start again with that.
    3. **Swallow** it, if the mover is a box with a room inside and a doorway on the side that touches.
+   4. **Take it over**, if the mover is the player and it has empty eyes.
 4. If nothing worked, nothing moves.
 
 The player and boxes follow the same rules, so boxes can be pushed into rooms and out of them.
@@ -24,7 +25,7 @@ before the ones behind it.
 
 A room box pushed against something stuck, which it cannot enter, takes that thing in. The thing goes
 in through the side that touches it, moving the opposite way to the push, and the box takes its cell.
-Anything already in the doorway has to make room by the same three tries.
+Anything already in the doorway has to make room by the same tries.
 
 - Nothing is ever destroyed. What went in can be brought out again if there is a way.
 - Any box with a room inside can swallow, whatever its colour: room boxes, twins and epsilon boxes.
@@ -41,10 +42,43 @@ moves again.
 - Things pushed against a full heavy box go inside it, if the doorway cell is free or can be pushed clear.
 - A heavy box that contains itself is never empty, so it never moves.
 - While the box is full, its iron corners reach all the way to the doorways.
-
 - Swallowing something makes a heavy box full. A full one can itself be swallowed, since it is not pushed.
 
 This rule is Tuckbox's own.
+
+## Crossing from box to box
+
+Leaving a box into a cell that holds another box can take you straight in, if that box cannot be
+pushed. You keep your place along the side: out at the top quarter of one side means in at the top
+quarter of the next. This is the only way in through a doorway that is not in the middle. The same goes
+for boxes inside boxes, since the place along the side is kept exactly.
+
+A side with an even number of cells has no middle cell. Coming in there from open floor would land just
+past the middle. No level lets it happen: the two cells beside the middle are always wall.
+
+## Mirrored boxes
+
+A box marked with two arrowheads holds its room the wrong way round, left for right. Whatever goes
+through its side is mirrored too, and mirrored back on the way out. The view turns with the player, so
+right is always right on the screen. A twin has a mirror of its own, so one room can have a plain door
+and a mirrored one.
+
+## Players
+
+- A player can be a box with a room inside. It can then swallow things, and be entered.
+- Two players move on the same press, one after the other. If the first carries the second along, the
+  second does not move again. The step counts if either of them can move.
+- The view follows the first player.
+
+## Empty eyes
+
+When the player is stuck against something with empty eyes, they take it over. Nothing moves. The old
+body stays where it was with empty eyes of its own, so there is always a way back.
+
+- Only the player does this, never a box the player pushes.
+- A wall with eyes cannot be pushed, entered or swallowed. Once taken over it moves like any player.
+- A box the player is in charge of does not count for a box goal, and a wall does not count for the
+  face goal.
 
 ## Endless loops
 
@@ -54,11 +88,22 @@ This rule is Tuckbox's own.
 - **Endless way in.** If a doorway leads to a box that leads to the same doorway for ever, the
   mover lands inside that room's epsilon box. If the level has none, one appears in the void.
 
-A second endless loop inside the same step is blocked.
+The way out of an infinity box can itself be endless. Then the mover comes out beside the double
+infinity box, and so on up to three. Epsilon boxes work the same way.
+
+## House rules
+
+Three rules hold only in the levels that say so beside the board.
+
+- **Going in comes first.** The order becomes enter, swallow, push, take over.
+- **Stepping out against a wall.** If there is no room outside the doorway, the box moves back one cell
+  and the mover ends up in the cell the box left. This is swallowing in reverse.
+- **Pushing from inside.** Pushing a wall from inside a box moves the box, also through a crate. The
+  player keeps their place in the room.
 
 ## Winning
 
-Every goal holds its matching box and the player stands on the face goal. Room goals want one
+Every goal holds its matching box and every player stands on a face goal. Room goals want one
 particular box. There is no way to lose: undo is unlimited, and restart can itself be undone.
 
 ## Where each rule comes from
@@ -68,15 +113,24 @@ particular box. There is no way to lose: undo is unlimited, and restart can itse
 | Order: push, enter, swallow ("eat") | [Official level format][fmt], `attempt_order push,enter,eat,possess` | Sure of the order. The page does not define the words |
 | Enter only at the middle of a side | [The developer, interviewed][gd] | Sure |
 | Swallowing puts the blocked thing inside the pushed box | [Player thread][eat], [player guide][guide], fan wiki | Several players agree |
-| The three tries are finished for one cell before looking deeper inside | Our reading of the guide and of the order above | Likely. The guide's wording can be read another way |
+| The tries are finished for one cell before looking deeper inside | Our reading of the guide and of the order above | Likely. The guide's wording can be read another way |
 | Colour has no effect | The official format has only colour palettes | Sure enough |
 | Endless way out and in, and the void | [Player thread][inf], fan wiki | Likely |
 | The infinity box cannot be entered | The same player thread | One player's word |
 | Twin boxes lead into the same room, and leaving comes out of the real box | Fan wiki on clones | Entering is likely. Leaving is our choice |
-| Two things of ours: a second endless loop in one step is blocked, and endless loops land beside or inside one box only | Our choice | The real game goes further, in its Multi Infinite world |
-
-Not in Tuckbox: flipped boxes, several players, possessing, and crossing from box to box without
-snapping to the middle of the side.
+| Crossing keeps the place along the side, and only happens when the next box cannot be pushed | Two fan wikis | Likely |
+| Exact places along the side, also through boxes inside boxes | Our reading of the same | Likely for one box to the next, a guess for deeper ones |
+| Even sides: where you land from open floor | Nobody says | No level depends on it |
+| What passes through a mirrored box is mirrored | Fan wiki | Likely |
+| The view turns with the player | Our choice | It changes what the buttons mean, not which moves exist |
+| A player can be a box, there can be several, and they move in a set order | [Official level format][fmt] (`player`, `playerorder`, `fillwithwalls`) | Sure |
+| A player carried along by another does not move twice | Our choice | Nobody says |
+| Taking over comes last, and leaves the old body with empty eyes | Official order, fan wiki | Likely. [One player][poss] says the old body moves back a cell, which nothing else supports |
+| A taken-over wall can move, and cannot win | Fan wiki | One source |
+| Double infinity and double epsilon | Fan wiki, and `infexitnum` in the official format | Likely |
+| Going in first | Official format: `enter,eat,push,possess` in the Priority area | Sure |
+| Stepping out against a wall, and pushing from inside | Official format names them (`shed`, `inner_push`), [a player][app] and a fan wiki explain them | Likely |
+| Three endless loops in one step at most | Our choice | A limit, not a rule anyone will meet |
 
 ## Other choices
 
@@ -89,4 +143,6 @@ snapping to the middle of the side.
 [gd]: https://www.gamedeveloper.com/design/patrick-s-parabox-
 [eat]: https://steamcommunity.com/app/1260520/discussions/0/3789254716319374596/
 [guide]: https://steamcommunity.com/sharedfiles/filedetails/?id=2799535865
+[poss]: https://steamcommunity.com/app/1260520/discussions/5/3267931984813600809/
+[app]: https://steamcommunity.com/app/1260520/discussions/0/3267931984805385737/
 [inf]: https://steamcommunity.com/app/1260520/discussions/0/595134572710075033/

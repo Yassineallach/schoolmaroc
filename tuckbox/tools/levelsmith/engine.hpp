@@ -13,10 +13,11 @@
 #include <unordered_map>
 #include <vector>
 
-enum Kind : uint8_t { PLAYER, CRATE, ROOM, TWIN, INF, EPS };
-constexpr int MAXB = 18, MAXR = 22;
+enum Kind : uint8_t { PLAYER, CRATE, ROOM, TWIN, INF, EPS, WALL };
+constexpr int MAXB = 22, MAXR = 34, DEGREES = 3;
 constexpr int DX[4] = {0, 1, 0, -1}, DY[4] = {-1, 0, 1, 0};
 constexpr char DN[5] = "urdl";
+constexpr int mirrored(int d) { return d & 1 ? 4 - d : d; }
 
 struct Pos {
   int8_t r = -1, x = 0, y = 0;
@@ -42,18 +43,31 @@ struct Box {
   int inner = -1;  // room you land in when entering, -1 when it has none
   int ref = -1;    // room whose paradox this resolves (INF, EPS)
   bool heavy = false;  // cannot be pushed while something is inside
+  bool eyes = false;   // a player stuck against it takes it over
+  int degree = 1;      // INF, EPS: how many endless loops deep
+  bool turns() const { return kind != CRATE && kind != INF && kind != WALL; }  // mirroring shows
 };
 
 struct State {
   std::array<Pos, MAXB> p;
+  uint32_t flip = 0;            // one bit per box: mirrored left to right
+  int8_t who[2] = {0, -1};      // the boxes the player is in charge of
+  bool flipped(int b) const { return flip >> b & 1; }
+  bool controlled(int b) const { return who[0] == b || who[1] == b; }
 };
 
+enum Event { PUSH, ENTER, BOXENTER, EXIT, BOXEXIT, EAT, INFOUT, EPSIN, HEAVY, CROSS, ASIDE, FLIP, POSSESS, INFOUT2, EPSIN2, EXTRUDE, INNER, EVENTS };
+constexpr const char* EVENT_NAMES[EVENTS] = {"push", "enter", "boxenter", "exit", "boxexit", "eat", "inf", "eps", "heavy", "cross", "aside", "flip", "possess", "inf2", "eps2", "extrude", "innerpush"};
 struct Events {
-  int push = 0, enter = 0, exit = 0, eat = 0, inf = 0, eps = 0, boxenter = 0, boxexit = 0, heavy = 0;
+  std::array<int, EVENTS> n{};
+  int& operator[](int e) { return n[e]; }
+  int operator[](int e) const { return n[e]; }
 };
 
+// Every rule can be switched off, to find out what a level cannot do without.
 struct Rules {
-  bool playerEnter = true, boxEnter = true, playerExit = true, boxExit = true, eat = true, inf = true, eps = true, heavy = true;
+  std::array<bool, EVENTS> on;
+  Rules() { on.fill(true); }
 };
 
 struct Level {
@@ -62,11 +76,13 @@ struct Level {
   std::vector<Box> boxes;
   std::vector<Goal> goals;
   std::vector<int> boxOf;           // room -> its real box, or -1
-  std::vector<int> infOf, epsOf;    // room -> paradox box index, or -1
-  std::vector<Pos> infSpawn, epsSpawn;
+  using ByDegree = std::array<int, DEGREES + 1>;
+  std::vector<ByDegree> infOf, epsOf;  // room, degree -> paradox box index, or -1
+  std::vector<Pos> spawn;              // box -> where a paradox makes it appear
   State start;
   std::string solution;
   Rules rules;
+  bool enterFirst = false, extrude = false, innerPush = false;  // appendix rules
 
   int addRoom(char name, int n) {
     Room r;
@@ -79,42 +95,56 @@ struct Level {
     return -1;
   }
 
-  // Index lookups, plus hidden paradox boxes for rooms that have none in the level.
+  // Index lookups, plus hidden paradox boxes for the first degree each room lacks.
   void finish() {
-    size_t nr = rooms.size();
-    boxOf.assign(nr, -1); infOf.assign(nr, -1); epsOf.assign(nr, -1);
-    infSpawn.assign(nr, Pos{}); epsSpawn.assign(nr, Pos{});
+    ByDegree none; none.fill(-1);
+    boxOf.assign(rooms.size(), -1); infOf.assign(rooms.size(), none); epsOf.assign(rooms.size(), none);
+    std::vector<int> roomBoxes;
+    bool loops = false;
     for (size_t i = 0; i < boxes.size(); i++) {
       auto& b = boxes[i];
       if (b.kind == ROOM || b.kind == EPS) boxOf[b.inner] = (int)i;
-      if (b.kind == INF) infOf[b.ref] = (int)i;
-      if (b.kind == EPS) epsOf[b.ref] = (int)i;
+      if (b.kind == INF) infOf[b.ref][b.degree] = (int)i;
+      if (b.kind == EPS) epsOf[b.ref][b.degree] = (int)i;
+      if (b.kind == ROOM) roomBoxes.push_back(b.inner);
+      if (b.kind == TWIN) loops = true;
     }
-    std::vector<int> roomBoxes;
-    bool twins = false;
-    for (auto& b : boxes) { if (b.kind == ROOM) roomBoxes.push_back(b.inner); if (b.kind == TWIN) twins = true; }
-    for (int r : roomBoxes) {
-      if (infOf[r] < 0 && boxes.size() < MAXB) {
-        int v = addRoom('v', 7); rooms[v].hidden = true;
-        boxes.push_back({INF, 'v', -1, r});
-        start.p[boxes.size() - 1] = Pos{};
-        grow(); infOf[r] = (int)boxes.size() - 1; infSpawn[r] = Pos{(int8_t)v, 3, 3};
+    for (int r : roomBoxes) {  // a room somewhere inside itself
+      int at = r;
+      for (size_t i = 0; i < rooms.size() && at >= 0; i++) {
+        at = boxOf[at] < 0 ? -1 : start.p[boxOf[at]].r;
+        if (at == r) loops = true;
       }
-      if (epsOf[r] < 0 && twins && boxes.size() < MAXB) {
+    }
+    for (int r : roomBoxes) {
+      int deg = 1;
+      while (deg <= DEGREES && infOf[r][deg] >= 0) deg++;
+      if (deg <= DEGREES && boxes.size() < MAXB) {
+        int v = addRoom('v', 7); rooms[v].hidden = true;
+        infOf[r][deg] = appear({INF, 'v', -1, r}, deg, v);
+      }
+      deg = 1;
+      while (deg <= DEGREES && epsOf[r][deg] >= 0) deg++;
+      if (deg <= DEGREES && loops && boxes.size() < MAXB) {
         int v = addRoom('w', 7); rooms[v].hidden = true;
         int e = addRoom('e', 5); rooms[e].hidden = true;
         frame(rooms[e], 15);
-        boxes.push_back({EPS, 'e', e, r});
-        start.p[boxes.size() - 1] = Pos{};
-        grow(); epsOf[r] = (int)boxes.size() - 1; boxOf[e] = (int)boxes.size() - 1;
-        epsSpawn[r] = Pos{(int8_t)v, 3, 3};
+        int b = appear({EPS, 'e', e, r}, deg, v);
+        epsOf[r][deg] = b; boxOf[e] = b;
       }
     }
+    spawn.resize(boxes.size());
   }
-  void grow() {
-    size_t nr = rooms.size();
-    boxOf.resize(nr, -1); infOf.resize(nr, -1); epsOf.resize(nr, -1);
-    infSpawn.resize(nr, Pos{}); epsSpawn.resize(nr, Pos{});
+  int appear(Box b, int degree, int v) {
+    b.degree = degree;
+    boxes.push_back(b);
+    int i = (int)boxes.size() - 1;
+    start.p[i] = Pos{};
+    spawn.resize(boxes.size());
+    spawn[i] = Pos{(int8_t)v, 3, 3};
+    ByDegree none; none.fill(-1);
+    boxOf.resize(rooms.size(), -1); infOf.resize(rooms.size(), none); epsOf.resize(rooms.size(), none);
+    return i;
   }
   // Wall frame with doorways; bit d opens the side facing direction d.
   static void frame(Room& r, int doors) {
@@ -127,6 +157,12 @@ struct Level {
   }
 };
 
+// How far along a side something is, from 0 to 1, kept exact.
+struct Along {
+  int64_t a = 1, b = 2;
+  bool operator==(const Along& o) const { return a * o.b == o.a * b; }
+};
+
 class Sim {
  public:
   const Level& L;
@@ -134,27 +170,35 @@ class Sim {
   Events ev;
   explicit Sim(const Level& l) : L(l), s(l.start) {}
 
+  // Players move in turn. One that an earlier player already carried along stays put.
   bool step(int d) {
-    chainN = 0;
-    const State before = s;
-    if (move(0, d)) return true;
-    s = before;
-    return false;
+    bool any = false;
+    moved = 0;
+    for (int c = 0; c < 2; c++) {
+      int e = s.who[c];
+      if (e < 0 || moved >> e & 1) continue;
+      active = c; chainN = 0; pinned = false;
+      const State before = s;
+      const Events evb = ev;
+      if (move(e, s.flipped(e) ? mirrored(d) : d)) any = true;
+      else { s = before; ev = evb; }
+    }
+    return any;
   }
 
   bool solved() const {
     for (auto& g : L.goals) {
       int b = at(g.p.r, g.p.x, g.p.y);
-      if (b < 0 || !matches(L.boxes[b], g.type)) return false;
+      if (b < 0 || !matches(b, g.type)) return false;
     }
     return true;
   }
-  static bool matches(const Box& b, char t) {
-    switch (t) {
-      case '@': return b.kind == PLAYER;
-      case '*': return b.kind == CRATE;
-      default: return b.name == t && b.kind == ROOM;
-    }
+  // Face goals want a box the player is in charge of. The others want one left alone.
+  bool matches(int b, char t) const {
+    auto& box = L.boxes[b];
+    if (t == '@') return s.controlled(b) && box.kind != WALL;
+    if (s.controlled(b)) return false;
+    return t == '*' ? box.kind == CRATE : box.name == t && box.kind == ROOM;
   }
   int at(int r, int x, int y) const {
     for (size_t i = 0; i < L.boxes.size(); i++)
@@ -163,121 +207,216 @@ class Sim {
   }
 
  private:
-  int chain[MAXB]; int chainN = 0;
+  enum Result { STUCK, MOVED, SHOVED };  // SHOVED: the room gave way, the movers stay where they are
+  int chain[MAXB + 4]; int chainN = 0;
+  int active = 0;
+  uint32_t moved = 0;
+  bool pinned = false;  // the first pusher is not leaving its cell
 
-  struct Visit { int v[MAXR]; int n = 0; bool eps = false; };
+  struct Trip {
+    Pos to; int d = 0;
+    Along f;
+    bool flip = false, looped = false;
+    int outer = -1;  // the last box climbed out of
+    int eps = 0;
+    struct Seen { int8_t room; int8_t d; Along f; } seen[24];
+    int n = 0;
+  };
 
-  // Contents only: the player inside does not weigh the box down.
+  // Contents only: a player inside does not weigh the box down.
   bool stuckByWeight(int e) const {
-    if (!L.boxes[e].heavy || !L.rules.heavy) return false;
-    for (size_t i = 1; i < L.boxes.size(); i++) if (s.p[i].r == L.boxes[e].inner) return true;
+    if (!L.boxes[e].heavy || !L.rules.on[HEAVY]) return false;
+    for (size_t i = 0; i < L.boxes.size(); i++) if (s.p[i].r == L.boxes[e].inner && !s.controlled((int)i)) return true;
+    return false;
+  }
+  bool inChain(int b) const {
+    for (int i = 0; i < chainN; i++) if (chain[i] == b) return true;
     return false;
   }
 
-  bool move(int e, int d) {
-    if (stuckByWeight(e)) return false;
+  Result move(int e, int d) {
+    if (stuckByWeight(e) || (L.boxes[e].kind == WALL && chainN)) return STUCK;
+    const State before = s;
     chain[chainN++] = e;
-    Pos t; int exits = 0, infs = 0;
-    bool ok = target(e, d, t, exits, infs);
-    if (ok) {
-      Visit vis;
-      ok = into(e, t, d, vis);
-    }
+    Trip tr; tr.d = d;
+    Result r = leave(e, tr) ? into(e, tr) : STUCK;
+    if (r == STUCK && L.extrude && L.rules.on[EXTRUDE] && tr.outer >= 0 && !tr.looped) { s = before; r = extrude(e, tr); }
     chainN--;
-    if (ok) {
-      ev.exit += exits; ev.inf += infs;
-      if (e) { ev.push++; ev.boxexit += exits; }
-    }
-    return ok;
+    if (r == MOVED && chainN) ev[PUSH]++;
+    return r;
   }
 
-  bool target(int e, int d, Pos& t, int& exits, int& infs) {
-    t = s.p[e];
-    t.x += DX[d]; t.y += DY[d];
-    int seen[MAXR], n = 0; bool used = false;
+  // Find the cell the step leads to, climbing out through as many boxes as needed.
+  bool leave(int e, Trip& tr) {
+    Pos t = s.p[e];
+    int seen[MAXR], n = 0, degree = 0;
     while (true) {
       int sz = L.rooms[t.r].n;
-      if (t.x >= 0 && t.y >= 0 && t.x < sz && t.y < sz) return true;
-      if (!(e ? L.rules.boxExit : L.rules.playerExit)) return false;
+      Pos to{t.r, (int8_t)(t.x + DX[tr.d]), (int8_t)(t.y + DY[tr.d])};
+      if (to.x >= 0 && to.y >= 0 && to.x < sz && to.y < sz) { tr.to = to; return true; }
+      if (!L.rules.on[e == s.who[active] ? EXIT : BOXEXIT]) return false;
       int hit = -1;
       for (int i = 0; i < n; i++) if (seen[i] == t.r) { hit = i; break; }
       if (hit >= 0) {
-        if (used || !L.rules.inf) return false;
-        used = true; infs++;
-        int q = -1;
-        for (int i = hit; i < n; i++) { int b = L.infOf[seen[i]]; if (b >= 0 && s.p[b].r >= 0) { q = seen[i]; break; } }
-        if (q < 0) {
-          q = t.r;
-          int b = L.infOf[q];
+        // Climbing out came back to where it started: the endless way out.
+        if (++degree > DEGREES || !L.rules.on[INFOUT] || (degree > 1 && !L.rules.on[INFOUT2])) return false;
+        int b = -1;
+        for (int i = hit; i < n; i++) { int k = L.infOf[seen[i]][degree]; if (k >= 0 && s.p[k].r >= 0) { b = k; break; } }
+        if (b < 0) {
+          b = L.infOf[t.r][degree];
           if (b < 0) return false;
-          s.p[b] = L.infSpawn[q];
+          s.p[b] = L.spawn[b];
         }
-        t = s.p[L.infOf[q]];
-        n = 0;
+        ev[degree > 1 ? INFOUT2 : INFOUT]++;
+        t = s.p[b]; n = 0; tr.f = Along{}; tr.looped = true;
       } else {
         seen[n++] = t.r;
         int b = L.boxOf[t.r];
         if (b < 0 || s.p[b].r < 0) return false;
-        exits++;
+        tr.f = {(tr.d & 1 ? t.y : t.x) * tr.f.b + tr.f.a, tr.f.b * sz};
+        if (s.flipped(b) && !turn(tr)) return false;
+        ev[EXIT]++;
+        if (chainN > 1) ev[BOXEXIT]++;
+        tr.outer = b;
         t = s.p[b];
       }
-      t.x += DX[d]; t.y += DY[d];
     }
   }
 
-  // Push what is in the cell, else enter it, else swallow it.
-  bool into(int e, Pos t, int d, const Visit& vis) {
-    if (L.rooms[t.r].w(t.x, t.y)) return false;
-    int o = at(t.r, t.x, t.y);
-    if (o < 0) { s.p[e] = t; return true; }
-    if (o == e) return false;
-    if (o == chain[0]) { s.p[e] = t; return true; }
-    for (int i = 1; i < chainN; i++) if (chain[i] == o) return false;
-
-    const State before = s;  // a failed try may have made a paradox box appear
-    bool weighed = stuckByWeight(o);
-    if (move(o, d)) { s.p[e] = t; return true; }
-    s = before;
-    if ((e ? L.rules.boxEnter : L.rules.playerEnter) && enter(e, o, d, vis)) {
-      ev.enter++; if (e) ev.boxenter++;
-      if (weighed) ev.heavy++;
-      return true;
-    }
-    s = before;
-    if (!L.rules.eat || L.boxes[e].inner < 0) return false;
-    chain[chainN++] = o;
-    bool ok = enter(o, e, (d + 2) % 4, Visit{});
-    chainN--;
-    if (!ok) return false;
-    s.p[e] = t;
-    ev.eat++;
+  // Going through the side of a mirrored box swaps left and right.
+  bool turn(Trip& tr) {
+    if (!L.rules.on[FLIP]) return false;
+    ev[FLIP]++;
+    tr.flip = !tr.flip;
+    if (tr.d & 1) tr.d = mirrored(tr.d);
+    else tr.f.a = tr.f.b - tr.f.a;
     return true;
+  }
+
+  void place(int e, const Trip& tr) {
+    s.p[e] = tr.to;
+    if (tr.flip && L.boxes[e].turns()) s.flip ^= 1u << e;
+    moved |= 1u << e;
+  }
+
+  Result into(int e, const Trip& tr) {
+    Pos t = tr.to;
+    if (L.rooms[t.r].w(t.x, t.y)) return shove(e, tr);
+    int o = at(t.r, t.x, t.y);
+    if (o < 0) { place(e, tr); return MOVED; }
+    if (o == e) return STUCK;
+    if (inChain(o)) {
+      if (o != chain[0] || pinned) return STUCK;
+      place(e, tr);  // the first pusher is on its way out of this cell
+      return MOVED;
+    }
+    const State before = s;  // a failed try may have made a paradox box appear
+    const Events evb = ev;
+    auto undo = [&] { s = before; ev = evb; };
+    auto push = [&] {
+      Result r = move(o, tr.d);
+      if (r == MOVED) place(e, tr);
+      return r;
+    };
+    auto go = [&] {
+      bool weighed = stuckByWeight(o);
+      if (!L.rules.on[chainN > 1 ? BOXENTER : ENTER]) return STUCK;
+      Result r = enter(e, o, tr);
+      if (r == MOVED) {
+        ev[ENTER]++;
+        if (chainN > 1) ev[BOXENTER]++;
+        if (weighed) ev[HEAVY]++;
+      }
+      return r;
+    };
+    Result r;
+    if (!L.enterFirst) { r = push(); if (r) return r; undo(); }
+    r = go(); if (r) return r; undo();
+    r = swallow(e, o, tr); if (r) return r; undo();
+    if (L.enterFirst) { r = push(); if (r) return r; undo(); }
+    if (chainN == 1 && L.boxes[o].eyes && !s.controlled(o) && L.rules.on[POSSESS]) {
+      s.who[active] = (int8_t)o;
+      ev[POSSESS]++;
+      return MOVED;
+    }
+    return STUCK;
   }
 
   // Box e goes into box o.
-  bool enter(int e, int o, int d, Visit vis) {
+  Result enter(int e, int o, Trip tr) {
     int in = L.boxes[o].inner;
-    if (in < 0) return false;
-    bool usedEps = false;
-    for (int i = 0; i < vis.n; i++) if (vis.v[i] == in) {
-      if (vis.eps || !L.rules.eps) return false;
-      int q = -1;
-      for (int j = i; j < vis.n; j++) { int b = L.epsOf[vis.v[j]]; if (b >= 0 && s.p[b].r >= 0) { q = vis.v[j]; break; } }
-      if (q < 0) {
-        q = in;
-        if (L.epsOf[q] < 0) return false;
-        s.p[L.epsOf[q]] = L.epsSpawn[q];
+    if (in < 0) return STUCK;
+    if (tr.outer >= 0 && tr.n == 0) {
+      if (!L.rules.on[CROSS]) return STUCK;
+      ev[CROSS]++;
+    }
+    if (s.flipped(o) && !turn(tr)) return STUCK;
+    for (int i = 0; i < tr.n; i++) if (tr.seen[i].room == in && tr.seen[i].d == tr.d && tr.seen[i].f == tr.f) {
+      // The way in leads back to the same doorway: the endless way in.
+      if (++tr.eps > DEGREES || !L.rules.on[EPSIN] || (tr.eps > 1 && !L.rules.on[EPSIN2])) return STUCK;
+      int b = -1;
+      for (int j = i; j < tr.n; j++) { int k = L.epsOf[tr.seen[j].room][tr.eps]; if (k >= 0 && s.p[k].r >= 0) { b = k; break; } }
+      if (b < 0) {
+        b = L.epsOf[in][tr.eps];
+        if (b < 0) return STUCK;
+        s.p[b] = L.spawn[b];
       }
-      in = L.boxes[L.epsOf[q]].inner;
-      vis.eps = usedEps = true; vis.n = 0;
+      in = L.boxes[b].inner;
+      ev[tr.eps > 1 ? EPSIN2 : EPSIN]++;
+      tr.n = 0; tr.f = Along{};
       break;
     }
-    vis.v[vis.n++] = in;
-    int n = L.rooms[in].n, m = n / 2;
-    Pos c{(int8_t)in, (int8_t)(d == 1 ? 0 : d == 3 ? n - 1 : m), (int8_t)(d == 2 ? 0 : d == 0 ? n - 1 : m)};
-    if (!into(e, c, d, vis)) return false;
-    if (usedEps) ev.eps++;
-    return true;
+    if (tr.n >= 24) return STUCK;
+    if (!(tr.f == Along{})) { if (!L.rules.on[ASIDE]) return STUCK; ev[ASIDE]++; }
+    tr.seen[tr.n++] = {(int8_t)in, (int8_t)tr.d, tr.f};
+    int n = L.rooms[in].n;
+    int i = (int)std::min<int64_t>(tr.f.a * n / tr.f.b, n - 1);
+    tr.f.a = tr.f.a * n - i * tr.f.b;
+    tr.to = Pos{(int8_t)in, (int8_t)(tr.d == 1 ? 0 : tr.d == 3 ? n - 1 : i), (int8_t)(tr.d == 2 ? 0 : tr.d == 0 ? n - 1 : i)};
+    return into(e, tr);
+  }
+
+  // Box e is stuck against o, so o goes into e instead, through the side that touches it.
+  Result swallow(int e, int o, const Trip& tr) {
+    if (!L.rules.on[EAT] || L.boxes[e].inner < 0 || L.boxes[o].kind == WALL) return STUCK;
+    if (tr.flip) s.flip ^= 1u << e;
+    Trip other; other.d = (tr.d + 2) % 4;
+    chain[chainN++] = o;
+    Result r = enter(o, e, other);
+    chainN--;
+    if (r != MOVED) return STUCK;
+    if (tr.flip) s.flip ^= 1u << e;
+    place(e, tr);
+    ev[EAT]++;
+    return MOVED;
+  }
+
+  // Appendix: leaning on a wall from inside moves the box you are in.
+  Result shove(int e, const Trip& tr) {
+    if (!L.innerPush || !L.rules.on[INNER] || tr.to.r != s.p[e].r) return STUCK;
+    int b = L.boxOf[tr.to.r];
+    if (b < 0 || s.p[b].r < 0 || inChain(b)) return STUCK;
+    bool was = pinned; pinned = true;
+    Result r = move(b, s.flipped(b) ? mirrored(tr.d) : tr.d);
+    pinned = was;
+    if (!r) return STUCK;
+    ev[INNER]++;
+    return SHOVED;
+  }
+
+  // Appendix: no room outside the doorway, so the box backs off and leaves the mover in its cell.
+  Result extrude(int e, const Trip& tr) {
+    int b = tr.outer;
+    if (inChain(b)) return STUCK;
+    Pos cell = s.p[b];
+    bool was = pinned; pinned = true;
+    Result r = move(b, (tr.d + 2) % 4);
+    pinned = was;
+    if (r != MOVED || at(cell.r, cell.x, cell.y) >= 0) return STUCK;
+    Trip out = tr; out.to = cell;
+    place(e, out);
+    ev[EXTRUDE]++;
+    return MOVED;
   }
 };
 
@@ -286,8 +425,9 @@ class Sim {
 struct RawLevel {
   std::string id;
   std::vector<std::pair<char, std::vector<std::string>>> rooms;
-  std::vector<std::array<char, 3>> decls;            // glyph, kind(t,i,e), room
-  std::string heavy;  // names of the heavy boxes
+  std::vector<std::array<char, 4>> decls;            // glyph, kind(t,i,e), room, degree
+  std::string heavy, flip, eyes, player;  // names of the boxes with these marks
+  std::vector<std::string> rules;
   std::vector<std::tuple<char, int, int, char>> over;  // room, x, y, goal
   std::string solution;
 };
@@ -302,8 +442,12 @@ inline std::vector<RawLevel> readRaw(std::istream& in) {
     std::string k; ss >> k;
     if (k == "level") { out.emplace_back(); ss >> out.back().id; }
     else if (k == "room") { char c; ss >> c; out.back().rooms.push_back({c, {}}); }
-    else if (k == "twin" || k == "inf" || k == "eps") { char g, r; ss >> g >> r; out.back().decls.push_back({g, k[0], r}); }
+    else if (k == "twin" || k == "inf" || k == "eps") { char g, r, n = '1'; ss >> g >> r; if (!(ss >> n)) n = '1'; out.back().decls.push_back({g, k[0], r, n}); }
     else if (k == "heavy") { char c; ss >> c; out.back().heavy += c; }
+    else if (k == "flip") { char c; ss >> c; out.back().flip += c; }
+    else if (k == "eyes") { char c; ss >> c; out.back().eyes += c; }
+    else if (k == "player") { char c; ss >> c; out.back().player += c; }
+    else if (k == "rule") { std::string c; ss >> c; out.back().rules.push_back(c); }
     else if (k == "over") { char r, g; int x, y; ss >> r >> x >> y >> g; out.back().over.push_back({r, x, y, g}); }
     else if (k == "side") {}  // only the menus care
     else if (k == "solution") ss >> out.back().solution;
@@ -320,28 +464,46 @@ inline Level build(const RawLevel& raw) {
     for (int y = 0; y < (int)rows.size(); y++) for (int x = 0; x < (int)rows.size(); x++)
       L.rooms[r].wall[y * rows.size() + x] = rows[y][x] == '#';
   }
-  auto decl = [&](char g) -> const std::array<char, 3>* { for (auto& d : raw.decls) if (d[0] == g) return &d; return nullptr; };
+  auto decl = [&](char g) -> const std::array<char, 4>* { for (auto& d : raw.decls) if (d[0] == g) return &d; return nullptr; };
   std::vector<std::pair<Box, Pos>> bs;
+  int players = 0;
   for (size_t r = 0; r < raw.rooms.size(); r++) {
     auto& rows = raw.rooms[r].second;
     for (int y = 0; y < (int)rows.size(); y++) for (int x = 0; x < (int)rows.size(); x++) {
       char c = rows[y][x];
       Pos p{(int8_t)r, (int8_t)x, (int8_t)y};
       if (c == '#' || c == '.') continue;
-      if (c == 'p') bs.insert(bs.begin(), {Box{PLAYER, 'p', -1, -1}, p});
-      else if (c == 'y') bs.push_back({Box{CRATE, 'y', -1, -1}, p});
+      if (c == 'p') bs.insert(bs.begin() + players++, {Box{PLAYER, 'p'}, p});
+      else if (c == 'z') bs.push_back({Box{CRATE, 'z'}, p});
+      else if (c == 'w') bs.push_back({Box{WALL, 'w'}, p});
+      else if (c == 'y') bs.push_back({Box{CRATE, 'y'}, p});
       else if (c == '@' || c == '*') L.goals.push_back({p, c});
       else if (c >= 'a' && c <= 'f') L.goals.push_back({p, (char)(c - 32)});
       else if (auto d = decl(c)) {
         int ref = L.find((*d)[2]);
+        bool deg = (*d)[1] != 't';
         if ((*d)[1] == 't') bs.push_back({Box{TWIN, c, ref, -1}, p});
         if ((*d)[1] == 'i') bs.push_back({Box{INF, c, -1, ref}, p});
         if ((*d)[1] == 'e') bs.push_back({Box{EPS, c, L.find(c), ref}, p});
+        if (deg) bs.back().first.degree = (*d)[3] - '0';
       } else bs.push_back({Box{ROOM, c, L.find(c), -1, raw.heavy.find(c) != std::string::npos}, p});
     }
   }
   for (auto& [r, x, y, g] : raw.over) L.goals.push_back({Pos{(int8_t)L.find(r), (int8_t)x, (int8_t)y}, (g >= 'a' && g <= 'f') ? (char)(g - 32) : g});
-  for (size_t i = 0; i < bs.size(); i++) { L.boxes.push_back(bs[i].first); L.start.p[i] = bs[i].second; }
+  int minds = 0;
+  for (size_t i = 0; i < bs.size(); i++) {
+    Box b = bs[i].first;
+    b.eyes = b.kind == PLAYER || b.name == 'z' || b.name == 'w' || raw.eyes.find(b.name) != std::string::npos || raw.player.find(b.name) != std::string::npos;
+    L.boxes.push_back(b);
+    L.start.p[i] = bs[i].second;
+    if (raw.flip.find(b.name) != std::string::npos && b.turns()) L.start.flip |= 1u << i;
+    if (minds < 2 && (b.kind == PLAYER || raw.player.find(b.name) != std::string::npos)) L.start.who[minds++] = (int8_t)i;
+  }
+  for (auto& k : raw.rules) {
+    if (k == "enterfirst") L.enterFirst = true;
+    if (k == "extrude") L.extrude = true;
+    if (k == "innerpush") L.innerPush = true;
+  }
   L.finish();
   return L;
 }
@@ -357,10 +519,11 @@ struct KeyHash { size_t operator()(const Key& k) const { return k.a ^ (k.b * 0x9
 inline Key keyOf(const Level& L, const State& s) {
   uint16_t v[MAXB]; int n = (int)L.boxes.size();
   for (int i = 0; i < n; i++) v[i] = s.p[i].r < 0 ? 0xFFFF : (uint16_t)(s.p[i].r * 128 + s.p[i].y * 11 + s.p[i].x);
-  // crates are interchangeable
-  for (int i = 0; i < n; i++) if (L.boxes[i].kind == CRATE)
-    for (int j = i + 1; j < n; j++) if (L.boxes[j].kind == CRATE && v[j] < v[i]) std::swap(v[i], v[j]);
+  // plain crates are interchangeable
+  for (int i = 0; i < n; i++) if (L.boxes[i].kind == CRATE && !L.boxes[i].eyes)
+    for (int j = i + 1; j < n; j++) if (L.boxes[j].kind == CRATE && !L.boxes[j].eyes && v[j] < v[i]) std::swap(v[i], v[j]);
   uint64_t a = 1469598103934665603ull, b = 0x2545F4914F6CDD1Dull;
+  a ^= (uint64_t)s.flip << 16 | (uint8_t)s.who[0] << 8 | (uint8_t)s.who[1]; a *= 1099511628211ull; b += a;
   for (int i = 0; i < n; i++) {
     a = (a ^ v[i]) * 1099511628211ull; a ^= a >> 29;
     b = (b + v[i]) * 0xD6E8FEB86659FD93ull; b ^= b >> 32;

@@ -249,3 +249,285 @@ goals AB
 need heavy boxenter
 walls 0.3
 len 8 22
+; Next door, straight from one box into the box beside it
+recipe next-a
+outer 7
+room A 5 O
+room B 5 O
+crates 1
+wide
+goals y
+need cross aside
+walls 0.12
+len 6 30
+recipe next-b
+outer 7
+room A 5 O
+room B 5 O
+crates 1 OAB
+wide
+goals y
+need cross aside boxenter
+walls 0.12
+len 8 32
+; Even sides cannot be entered from open floor, so the player starts inside
+recipe open-a
+outer 7
+room A 6 O
+room B 6 O
+player A
+crates 1 A
+wide
+goals yB
+need cross
+walls 0.12
+len 6 32
+recipe open-b
+outer 7
+room A 6 O
+room B 4 O
+player A
+crates 1 A
+wide
+goals yOB
+need cross exit
+walls 0.1
+len 6 32
+recipe open-c
+outer 7
+room A 6 O
+room B 6 O
+player A
+crates 1 O
+wide
+goals yAB
+need cross enter
+walls 0.1
+len 6 32
+; Mirror, boxes that swap left and right
+recipe mirror-a
+outer 7
+room A 5 O
+flip A
+crates 1
+goals y
+need flip boxenter
+len 6 30
+recipe mirror-b
+truly
+outer 7
+room A 5 O
+twin T A O
+flip T
+crates 1 OA
+goals yA
+need flip boxexit
+len 8 32
+recipe mirror-c
+truly
+outer 7
+room A 5 O
+twin T A O
+flip T
+crates 1
+goals y
+need flip enter
+len 8 32
+recipe mirror-d
+truly
+ban inf
+outer 0
+room A 7 A
+flip A
+crates 1 A
+player A
+goals y
+need flip exit
+walls 0.24
+len 6 30
+recipe mirror-e
+truly
+ban inf
+outer 0
+room A 7 A
+twin T A A
+flip T
+crates 1 A
+player A
+goals y
+need flip exit enter
+walls 0.2
+len 8 32
+recipe mirror-f
+truly
+outer 7
+room A 5 O
+twin T A O
+flip T
+wide
+crates 1
+goals y
+need flip cross
+walls 0.12
+len 8 32
+; Company, players that are boxes, and two at once
+recipe company-a
+outer 7
+room A 5 O
+body A
+crates 1
+goals y
+need eat
+len 5 28
+recipe company-b
+outer 7
+room A 5 O
+room B 5 O
+body A
+crates 1
+goals yB
+need enter
+len 8 32
+recipe company-c
+outer 7
+room A 5 O
+players 2
+crates 1
+goals y
+need enter
+len 6 28
+recipe company-d
+outer 7
+room A 5 O
+room B 5 O
+body AB
+crates 1
+goals y
+need eat
+len 6 30
+; Borrowed eyes, taking over a box, and walls
+recipe eyes-a
+outer 7
+spares 1
+crates 1
+goals yz
+need possess
+walls 0.22
+len 6 28
+recipe eyes-b
+outer 7
+room A 5 O
+eyes A
+crates 1
+goals yA
+need possess
+len 6 30
+recipe eyes-c
+outer 7
+room A 5 O
+room B 5 O
+eyes AB
+crates 1
+goals y
+need possess enter
+len 8 32
+recipe eyes-d
+outer 7
+posts 1
+crates 1
+goals y
+need possess
+walls 0.24
+len 6 30
+recipe eyes-e
+outer 7
+room A 5 O
+posts 1
+eyes A
+crates 1
+goals y
+need possess enter
+len 8 32
+; Deep sky, endless loops inside endless loops
+recipe deep-a
+wide
+outer 0
+room A 7 A
+inf I A A
+inf J A A 2
+crates 1 A
+player A
+goals y
+need inf2
+walls 0.14
+len 4 28
+recipe deep-b
+outer 7
+room A 5 O
+twin T A A
+eps E A O
+twin U A E
+eps F A O 2
+crates 0
+goals y
+need eps2
+len 4 24
+recipe deep-c
+outer 7
+room A 5 O
+twin T A OA
+eps E A O
+twin U A OE
+eps F A O 2
+crates 1 OE
+goals y
+need eps2 enter
+len 6 28
+; House rules, one changed rule each
+recipe house-a
+outer 7
+room A 5 O
+rule enterfirst
+crates 1
+goals yA
+need enter
+len 6 30
+recipe house-b
+outer 7
+room A 5 O
+rule extrude
+crates 1 OA
+goals yA
+need extrude
+len 5 30
+recipe house-c
+outer 7
+room A 5 O
+rule innerpush
+crates 1 OA
+goals yA
+need innerpush
+len 5 30
+recipe house-d
+ban inf
+outer 0
+room A 7 A
+rule innerpush
+crates 1 A
+player A
+goals y
+need innerpush
+walls 0.24
+len 5 30
+; Two rooms inside each other
+recipe cycle-a
+ban inf
+outer 0
+room A 7 B
+room B 5 A
+crates 1 A
+player A
+goals yB
+need enter exit
+walls 0.2
+len 8 32

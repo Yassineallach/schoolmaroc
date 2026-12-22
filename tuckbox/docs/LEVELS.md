@@ -23,7 +23,13 @@ ignored.
 - `over ROOM X Y GOAL` puts a goal under something that starts on it.
 - `twin T A` makes `T` a second door into room A. `inf I A` makes `I` the infinity box of A.
   `eps E A` makes `E` the epsilon box of A, with its own `room E`.
-- Rooms inside boxes have odd sizes and open only in the middle of a side.
+  A `2` at the end of `inf` or `eps` makes the double one.
+- `flip A` mirrors box A (a room box or a twin). `player A` puts the player in charge of box A.
+  `eyes A` lets the player take it over. `z` is a crate with empty eyes and `w` a wall with them.
+- Two `p` cells, or two `player` lines, make two players. Each needs a face goal.
+- `rule enterfirst`, `rule extrude` and `rule innerpush` bend the rules for one level.
+- Rooms inside boxes have odd sizes and open in the middle of a side. Only the levels of Next door,
+  Mirror and Deep sky (`next-`, `mirror-`, `deep-`) may open elsewhere, or use even sizes.
 - `heavy A` makes room box `A` impossible to push while anything is in it.
 - `side` marks an extra: optional, numbered apart, and listed after the main levels of its file.
 - `solution` is a shortest solution in `u r d l`. Never type it: `levelsmith stamp FILE` writes it.
@@ -36,4 +42,6 @@ ignored.
     ./levelsmith make tools/levelsmith/recipes.txt eat-b 10 60 1 > candidates.txt
 
 `make` evolves random layouts for the given seconds and keeps those where the rules named under
-`need` are unavoidable. It finds candidates. A person still picks.
+`need` are unavoidable. `truly` also asks that the level plays differently without its mirrors, because
+one mirrored box alone is the same as a box with its contents swapped. It finds candidates. Someone
+still has to pick.

@@ -21,14 +21,16 @@ static func parse(text: String) -> Array[Dictionary]:
 		var word := line.split(" ", false)
 		match word[0]:
 			"level":
-				level = {"id": word[1], "rooms": [], "decls": {}, "heavy": [], "over": [], "side": false, "solution": ""}
+				level = {"id": word[1], "rooms": [], "decls": {}, "marks": {"heavy": [], "flip": [], "eyes": [], "player": []}, "rules": [], "over": [], "side": false, "solution": ""}
 				out.push_back(level)
 			"room":
 				level.rooms.push_back({"name": word[1], "rows": []})
 			"twin", "inf", "eps":
-				level.decls[word[1]] = [word[0], word[2]]
-			"heavy":
-				level.heavy.push_back(word[1])
+				level.decls[word[1]] = [word[0], word[2], int(word[3]) if word.size() > 3 else 1]
+			"heavy", "flip", "eyes", "player":
+				level.marks[word[0]].push_back(word[1])
+			"rule":
+				level.rules.push_back(word[1])
 			"side":
 				level.side = true
 			"over":
@@ -48,6 +50,7 @@ static func build(level: Dictionary) -> Puzzle:
 	for room in level.rooms:
 		index[room.name] = p.add_room(room.name, room.rows.size())
 	var found: Array = []
+	var players := 0
 	for r in level.rooms.size():
 		var rows: Array = level.rooms[r].rows
 		for y in rows.size():
@@ -57,8 +60,11 @@ static func build(level: Dictionary) -> Puzzle:
 				match c:
 					".": pass
 					"#": p.rooms[r].walls[y * rows.size() + x] = 1
-					"p": found.push_front([Puzzle.Kind.PLAYER, c, at, -1, -1])
-					"y": found.push_back([Puzzle.Kind.CRATE, c, at, -1, -1])
+					"p":
+						found.insert(players, [Puzzle.Kind.PLAYER, c, at, -1, -1])
+						players += 1
+					"y", "z": found.push_back([Puzzle.Kind.CRATE, c, at, -1, -1])
+					"w": found.push_back([Puzzle.Kind.WALL, c, at, -1, -1])
 					"@", "*", "a", "b", "c", "d", "e", "f": _add_goal(p, r, x, y, c)
 					_:
 						if level.decls.has(c):
@@ -71,9 +77,23 @@ static func build(level: Dictionary) -> Puzzle:
 							found.push_back([Puzzle.Kind.ROOM, c, at, index[c], -1])
 	for over in level.over:
 		_add_goal(p, index[over[0]], over[1], over[2], over[3])
+	p.enter_first = level.rules.has("enterfirst")
+	p.extrude = level.rules.has("extrude")
+	p.inner_push = level.rules.has("innerpush")
+	var minds := 0
 	for f in found:
 		var b := p.add_box(f[0], f[1], f[2], f[3], f[4])
-		p.boxes[b].heavy = f[0] == Puzzle.Kind.ROOM and level.heavy.has(f[1])
+		var box := p.boxes[b]
+		var mind: bool = box.kind == Puzzle.Kind.PLAYER or level.marks.player.has(box.name)
+		box.heavy = box.kind == Puzzle.Kind.ROOM and level.marks.heavy.has(box.name)
+		box.eyes = mind or box.name in ["z", "w"] or level.marks.eyes.has(box.name)
+		if box.kind in [Puzzle.Kind.INF, Puzzle.Kind.EPS]:
+			box.degree = level.decls[box.name][2]
+		if level.marks.flip.has(box.name) and box.turns():
+			p.flips |= 1 << b
+		if mind and minds < 2:
+			p.who[minds] = b
+			minds += 1
 	p.finish_setup()
 	return p
 

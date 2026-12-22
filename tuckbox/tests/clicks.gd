@@ -195,6 +195,19 @@ func _play() -> void:
 	await _solve(_main._screen)
 	_check("a full heavy box is entered and solved", _main._screen._solved_box.visible)
 
+	print("New rules")
+	var catalog: GDScript = load("res://src/core/catalog.gd")
+	for id in ["next-1", "mirror-1", "company-1", "company-2", "eyes-1", "house-1", "house-3", "house-5"]:
+		for w in catalog.WORLDS.size():
+			for i in catalog.levels(w).size():
+				if catalog.levels(w)[i].id == id:
+					_main._open_game(w, i, Rect2())
+		await _wait(0.5)
+		var rule: Label = _main._screen._house_rule
+		_check("%s says when a rule is bent" % id, (rule.text != "") == id.begins_with("house") and rule.visible)
+		await _solve(_main._screen)
+		_check("%s is solved by touch" % id, _main._screen._solved_box.visible)
+
 
 func _check(what: String, ok: bool) -> void:
 	print("  %s  %s" % ["ok  " if ok else "FAIL", what])

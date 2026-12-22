@@ -11,11 +11,23 @@ const WORLDS: Array[Dictionary] = [
 	{"file": "06_eat", "name": "Hungry", "color": "green", "mood": "warm"},
 	{"file": "07_endless_in", "name": "Bottomless", "color": "ash", "mood": "strange"},
 	{"file": "08_endless_out", "name": "Night sky", "color": "night", "mood": "strange"},
-	{"file": "09_together", "name": "Playtime", "color": "player", "mood": "warm"},
-	{"file": "10_appendix", "name": "Odds and ends", "color": "wood", "mood": "strange"},
+	{"file": "09_next_door", "name": "Next door", "color": "D", "mood": "calm"},
+	{"file": "10_mirror", "name": "Mirror", "color": "A", "mood": "strange"},
+	{"file": "11_company", "name": "Company", "color": "player", "mood": "warm"},
+	{"file": "12_eyes", "name": "Borrowed eyes", "color": "B", "mood": "warm"},
+	{"file": "13_deep_sky", "name": "Deep sky", "color": "night", "mood": "strange"},
+	{"file": "14_together", "name": "Playtime", "color": "crate", "mood": "warm"},
+	{"file": "15_house_rules", "name": "House rules", "color": "C", "mood": "calm"},
+	{"file": "16_appendix", "name": "Odds and ends", "color": "wood", "mood": "strange"},
 ]
 ## Main levels open past the last solved one, so one hard puzzle never stops play.
 const LOOKAHEAD := 2
+## Shown beside the board, because these levels bend a rule learned earlier.
+const HOUSE_RULES := {
+	"enterfirst": "House rule: going in comes before pushing",
+	"extrude": "House rule: step out against a wall and the box moves back",
+	"innerpush": "House rule: push a wall from inside to move the box",
+}
 
 static var _levels: Array = []
 

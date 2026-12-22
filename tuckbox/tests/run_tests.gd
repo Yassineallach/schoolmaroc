@@ -11,6 +11,19 @@ var _failed := 0
 
 func _initialize() -> void:
 	var by_id := {}
+	var args := OS.get_cmdline_user_args()
+	if args.size() > 1:
+		for level in Reader.parse(FileAccess.get_file_as_string(args[1])):
+			by_id[level.id] = level
+	else:
+		_check_levels(by_id)
+	if args.size() > 0:
+		_check_trace(args[0], by_id)
+	print("%d levels, %d checks, %d failed" % [by_id.size(), _checks, _failed])
+	quit(1 if _failed > 0 or by_id.is_empty() else 0)
+
+
+func _check_levels(by_id: Dictionary) -> void:
 	for file in DirAccess.get_files_at("res://levels"):
 		if not file.ends_with(".txt"):
 			continue
@@ -23,13 +36,9 @@ func _initialize() -> void:
 	_check_undo(by_id)
 	_check_swallowing()
 	_check_heavy()
+	_check_new_rules()
 	_check_extras_last()
 	_check_resume(by_id)
-	var args := OS.get_cmdline_user_args()
-	if args.size() > 0:
-		_check_trace(args[0], by_id)
-	print("%d levels, %d checks, %d failed" % [by_id.size(), _checks, _failed])
-	quit(1 if _failed > 0 or by_id.is_empty() else 0)
 
 
 func check(ok: bool, what: String) -> void:
@@ -42,7 +51,8 @@ func check(ok: bool, what: String) -> void:
 ## Boxes may only open at the middle of a side, because that is where you come in.
 func _check_shape(level: Dictionary) -> void:
 	var p: Puzzle = Reader.build(level)
-	check(p.boxes[0].kind == PuzzleScript.Kind.PLAYER, level.id + ": has a player")
+	var players := Array(p.who).filter(func(b: int) -> bool: return b >= 0).size()
+	check(p.boxes[p.player()].kind == PuzzleScript.Kind.PLAYER or level.marks.player.size() > 0, level.id + ": has a player")
 	var player_goals := 0
 	for r in p.rooms.size():
 		var room := p.rooms[r]
@@ -53,13 +63,18 @@ func _check_shape(level: Dictionary) -> void:
 		if room.hidden:
 			continue
 		var boxed := p.box_of(r) >= 0
+		# Doorways away from the middle are for crossing from box to box, in their own worlds.
+		var wide: bool = level.id.get_slice("-", 0) in ["next", "mirror", "deep"]
 		if boxed:
-			check(room.size % 2 == 1, "%s: room %s needs a middle" % [level.id, room.name])
+			check(room.size % 2 == 1 or wide, "%s: room %s needs a middle" % [level.id, room.name])
 		for i in room.size:
 			for edge: Vector2i in [Vector2i(i, 0), Vector2i(i, room.size - 1), Vector2i(0, i), Vector2i(room.size - 1, i)]:
 				if not room.is_wall(edge.x, edge.y):
-					check(boxed and i == room.size / 2, "%s: room %s is open at %s" % [level.id, room.name, edge])
-	check(player_goals == 1, level.id + ": needs exactly one player goal")
+					check(boxed and (wide or i == room.size / 2), "%s: room %s is open at %s" % [level.id, room.name, edge])
+		if boxed and room.size % 2 == 0:
+			for i in [room.size / 2 - 1, room.size / 2]:
+				check(room.is_wall(i, 0) and room.is_wall(i, room.size - 1) and room.is_wall(0, i) and room.is_wall(room.size - 1, i), "%s: room %s is open where an even side has no middle" % [level.id, room.name])
+	check(player_goals == players, level.id + ": needs one face goal for each player")
 	check(not p.is_solved(), level.id + ": starts solved")
 
 
@@ -74,22 +89,22 @@ func _check_solution(level: Dictionary) -> void:
 func _check_undo(by_id: Dictionary) -> void:
 	for id in by_id:
 		var p: Puzzle = Reader.build(by_id[id])
-		var seen := [p.pos.duplicate()]
+		var seen := [p.snapshot()]
 		for c in by_id[id].solution:
 			p.step(PuzzleScript.DIR_NAMES.find(c))
-			seen.push_back(p.pos.duplicate())
-		var end := p.pos.duplicate()
+			seen.push_back(p.snapshot())
+		var end := p.snapshot()
 		for i in range(seen.size() - 2, -1, -1):
 			p.undo()
-			check(p.pos == seen[i], "%s: undo to move %d" % [id, i])
+			check(p.snapshot() == seen[i], "%s: undo to move %d" % [id, i])
 		check(not p.undo(), id + ": undo stops at the start")
 		while p.redo():
 			pass
-		check(p.pos == end, id + ": redo returns to the end")
+		check(p.snapshot() == end, id + ": redo returns to the end")
 		p.restart()
-		check(p.pos == seen[0], id + ": restart")
+		check(p.snapshot() == seen[0], id + ": restart")
 		p.undo()
-		check(p.pos == end, id + ": a restart can be undone")
+		check(p.snapshot() == end, id + ": a restart can be undone")
 
 
 ## One push to the right along the middle row, and where every box ends up.
@@ -165,6 +180,71 @@ func _check_heavy() -> void:
 	check(emptied.box_at(0, 3, 3) == 0, "the emptied box can be pushed")
 
 
+## Crossing, mirrors, players, taking over, deep loops and the appendix rules.
+## Each case: a level, moves, and where everything ends up. "!" is a box the player is in
+## charge of and "~" a mirrored one. The outer room shows only its middle row unless given.
+func _check_new_rules() -> void:
+	var plain := "#####\n#...#\n.....\n#...#\n#####"
+	var cases := [
+		["crossing keeps your place along the side", "room O\n#####\n#####\n##AB#\n#####\n#####\nroom A\n#####\n#..p.\n#...#\n#...#\n#####\nroom B\n#####\n....#\n#...#\n#...#\n#####",
+			"rr", "p!B0,1 AO2,2 BO3,2"],
+		["crossing needs a doorway at the same height", "room O\n#####\n#####\n##AB#\n#####\n#####\nroom A\n#####\n#..p.\n#...#\n#...#\n#####\nroom B\n#####\n#...#\n....#\n#...#\n#####",
+			"rr", "p!A4,1 AO2,2 BO3,2"],
+		["coming in from the open floor lands in the middle", "room O\n#####\n#####\n#.pB#\n#####\n#####\nroom B\n#####\n....#\n....#\n#...#\n#####",
+			"r", "p!B0,2 BO3,2"],
+		["even sides cross too", "room O\n#####\n#####\n##AB#\n#####\n#####\nroom A\n####\n#..#\n#..#\n#.p.\nroom B\n####\n#..#\n#..#\n...#",
+			"rr", "p!B0,3 AO2,2 BO3,2"],
+		["a mirrored box is entered from its far side", "flip B\nroom O\n#####\n#####\n#.pB#\n#####\n#####\nroom B\n#####\n#...#\n#....\n#...#\n#####",
+			"r", "p!~B4,2 B~O3,2"],
+		["and right stays right on the way through", "flip B\nroom O\n#####\n#####\n#.pB#\n#####\n#####\nroom B\n#####\n#...#\n#....\n#...#\n#####",
+			"rrr", "p!~B2,2 B~O3,2"],
+		["coming out of a mirror turns you back", "flip B\nroom O\n#####\n#####\n#.pB#\n#####\n#####\nroom B\n#####\n#...#\n#....\n#...#\n#####",
+			"rl", "p!O2,2 B~O3,2"],
+		["a room pushed into a mirrored box is mirrored", "flip B\nroom O\n#####\n#####\n#pCB#\n#####\n#####\nroom B\n#####\n#...#\n#....\n#...#\n#####\nroom C\n###\n#.#\n###",
+			"r", "p!O2,2 B~O3,2 C~B4,2"],
+		["crossing down into a mirror swaps the sides", "flip B\nroom O\n#####\n#####\n##A##\n##B##\n#####\nroom A\n#####\n#...#\n#...#\n#p..#\n#.###\nroom B\n###.#\n#...#\n#...#\n#...#\n#####",
+			"dd", "p!~B3,0 AO2,2 B~O2,3"],
+		["two players move together", "room O\n#####\n#p..#\n#...#\n#.p.#\n#####", "r", "p!O2,1 p!O3,3"],
+		["one may be stuck", "room O\n#####\n#p..#\n#...#\n#..p#\n#####", "r", "p!O2,1 p!O3,3"],
+		["one pushed by the other does not move twice", "room O\n#####\n#pp.#\n#...#\n#...#\n#####", "r", "p!O2,1 p!O3,1"],
+		["a player that is a box swallows", "player A\nroom O\n#####\n#####\n#.Ay#\n#####\n#####\nroom A\n" + plain, "r", "A!O3,2 yA4,2"],
+		["a player can go inside the other player", "player A\nroom O\n#####\n#####\n#.pA#\n#####\n#####\nroom A\n" + plain, "r", "A!O3,2 p!A0,2"],
+		["you take over what you are stuck against", "room O\n#####\n#####\n#.pz#\n#####\n#####", "r", "pO2,2 z!O3,2"],
+		["and can go back", "room O\n#####\n#####\n#.pz#\n#####\n#####", "rl", "pO1,2 z!O2,2"],
+		["pushing comes before taking over", "room O\n#####\n#####\n#pz.#\n#####\n#####", "r", "p!O2,2 zO3,2"],
+		["a crate in between takes over nothing", "room O\n#####\n#####\n#pyz#\n#####\n#####", "r", "blocked"],
+		["going in comes before taking over", "eyes A\nroom O\n#####\n#####\n#.pA#\n#####\n#####\nroom A\n" + plain, "r", "AO3,2 p!A0,2"],
+		["a wall with eyes is not pushed", "room O\n#####\n#####\n#pw.#\n#####\n#####", "r", "pO1,2 w!O2,2"],
+		["but moves once you are in it", "room O\n#####\n#####\n#pw.#\n#####\n#####", "rr", "pO1,2 w!O3,2"],
+		["a wall is not swallowed", "player A\nroom O\n#####\n#####\n#.Aw#\n#####\n#####\nroom A\n" + plain, "r", "AO2,2 w!O3,2"],
+		["an endless way out", "inf I A\ninf J A 2\nroom A\n#pA.#\n#..I#\n#...#\n#.J.#\n#####", "u", "p!A3,0 AA2,0 IA3,1 JA2,3"],
+		["and an endless way out of that one", "inf I A\ninf J A 2\nroom A\n#pAI#\n#...#\n#...#\n#.J.#\n#####", "u", "p!A2,2 AA2,0 IA3,0 JA2,3"],
+		["an endless way in", "twin T A\neps E A\nroom O\n#####\n#####\n#.pA#\n##E##\n#####\nroom A\n#####\n#####\nT####\n#####\n#####\nroom E\n#####\n#####\n...##\n#####\n#####", "r", "p!E0,2 AO3,2 TA0,2 EO2,3"],
+		["and an endless way in to that one", "twin T A\ntwin U A\neps E A\neps F A 2\nroom O\n#####\n#####\n#.pA#\n##EF#\n#####\nroom A\n#####\n#####\nT####\n#####\n#####\nroom E\n#####\n#####\nU####\n#####\n#####\nroom F\n#####\n#####\n...##\n#####\n#####", "r", "p!F0,2 AO3,2 TA0,2 EO2,3 UE0,2 FO3,3"],
+		["enter first: a loose box is entered", "rule enterfirst\nroom O\n#####\n#####\n#pA.#\n#####\n#####\nroom A\n" + plain, "r", "AO2,2 p!A0,2"],
+		["enter first: a shut box is pushed", "rule enterfirst\nroom O\n#####\n#####\n#pA.#\n#####\n#####\nroom A\n#####\n#...#\n#...#\n#...#\n#####", "r", "AO3,2 p!O2,2"],
+		["extrude: a wall outside pushes the box back", "rule extrude\nroom O\n#####\n#####\n#..A#\n#####\n#####\nroom A\n#####\n#...#\n#...p\n#...#\n#####", "r", "AO2,2 p!O3,2"],
+		["without that rule nothing happens", "room O\n#####\n#####\n#..A#\n#####\n#####\nroom A\n#####\n#...#\n#...p\n#...#\n#####", "r", "blocked"],
+		["extrude works for a pushed crate", "rule extrude\nroom O\n#####\n#####\n#..A#\n#####\n#####\nroom A\n#####\n#...#\n#..py\n#...#\n#####", "r", "AO2,2 p!A4,2 yO3,2"],
+		["inner push: a wall inside moves the box", "rule innerpush\nroom O\n#####\n#####\n#A..#\n#####\n#####\nroom A\n#####\n#..p#\n#...#\n#...#\n#####", "r", "AO2,2 p!A3,1"],
+		["inner push reaches through a crate", "rule innerpush\nroom O\n#####\n#####\n#A..#\n#####\n#####\nroom A\n#####\n#.py#\n#...#\n#...#\n#####", "r", "AO2,2 p!A2,1 yA3,1"],
+	]
+	for case in cases:
+		var p: Puzzle = Reader.build(Reader.parse("level t\n" + case[1])[0])
+		var ok := true
+		for c: String in case[2]:
+			ok = p.step(PuzzleScript.DIR_NAMES.find(c)) != null
+		var got: Array[String] = []
+		for b in p.boxes.size():
+			if p.pos[b].x >= 0:
+				var marks := ("!" if p.is_controlled(b) else "") + ("~" if p.is_flipped(b) else "")
+				got.push_back("%s%s%s%d,%d" % [p.boxes[b].name, marks, p.rooms[p.pos[b].x].name, p.pos[b].y, p.pos[b].z])
+		var want := Array((case[3] as String).split(" "))
+		got.sort()
+		want.sort()
+		check(Array(got) == want if case[3] != "blocked" else not ok, "%s: got %s, expected %s" % [case[0], got, want])
+
+
 ## The menus number extras after the main path, so files must list them last.
 func _check_extras_last() -> void:
 	for file in DirAccess.get_files_at("res://levels"):
@@ -182,7 +262,7 @@ func _check_resume(by_id: Dictionary) -> void:
 		for c in by_id[id].solution.substr(0, half):
 			p.step(PuzzleScript.DIR_NAMES.find(c))
 		var q: Puzzle = Reader.build(by_id[id])
-		q.resume(p.pos)
+		q.resume(p.snapshot())
 		for c in by_id[id].solution.substr(half):
 			q.step(PuzzleScript.DIR_NAMES.find(c))
 		check(q.is_solved(), id + ": can be finished after resuming")
@@ -199,7 +279,7 @@ func _check_trace(path: String, by_id: Dictionary) -> void:
 		var p: Puzzle = Reader.build(by_id[part[0]])
 		var marks := part[2].split(",", false)
 		for i in part[1].length():
-			var before := p.pos.duplicate()
+			var before := p.snapshot()
 			p.step(PuzzleScript.DIR_NAMES.find(part[1][i]))
 			steps += 1
 			if not _is_sound(p, before):
@@ -232,4 +312,6 @@ func _digest(p: Puzzle) -> int:
 	var h := 7
 	for at in p.pos:
 		h = (h * 31 + (at.x + 1) * 961 + at.y * 31 + at.z) & 0xFFFFFFFF
+	for extra: int in [p.flips, p.who[0] + 1, p.who[1] + 1]:
+		h = (h * 31 + extra) & 0xFFFFFFFF
 	return h

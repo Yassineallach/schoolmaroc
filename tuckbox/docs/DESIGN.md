@@ -12,6 +12,10 @@ style. Dial: ENERGY 2 / RHYTHM 2 / MOTION 2.
 | Night purple only for the infinite | The one dark surface in the game, so the void feels like somewhere else |
 | Planks, eyes and doorways on boxes and goals | Shape carries the meaning, colour repeats it |
 | Iron corners on heavy boxes, reaching the doorways while full | Metal reads as weight on a wooden toy, and the shape shows full or empty without colour |
+| Two arrowheads, back to back, on a mirrored box | The usual sign for "flipped sideways". The room inside is also drawn mirrored |
+| Round empty eyes on anything the player can take over, a face on whoever they are now | Awake or waiting can be told apart by shape, without colour |
+| A wall with eyes looks like any other wall | It is one, until someone is in it |
+| The bent rule written beside the board in House rules | Those levels contradict something learned earlier. Players of similar games ask for this |
 | Bars for main levels, dots for extras under each world | The path and the optional part can be told apart at a glance |
 | World names from the toy shelf | They describe the toy, not the rule, so each rule is still found by playing |
 | Bagel Fat One for titles | Heavy rounded letters that look cut from the same wood |

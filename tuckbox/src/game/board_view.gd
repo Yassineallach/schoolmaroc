@@ -24,7 +24,9 @@ var calm := false  # reduce motion
 
 var _from := {}  # box -> Vector3 it is travelling from
 var _was_in := 0  # room the player was in before the current move
+var _climb_turned := false  # whether the last _climb or _frame_between went through a mirror
 var _crops := {}
+var _mirrors := {}  # room -> the same room seen in a mirror
 var _busy_rooms := {}  # rooms that contain something moving
 var _t := 1.0
 var _duration := STEP_TIME
@@ -50,6 +52,7 @@ func _ready() -> void:
 func show_puzzle(p: Puzzle) -> void:
 	puzzle = p
 	_crops.clear()
+	_mirrors.clear()
 	_was_in = p.player_room()
 	_from.clear()
 	_busy_rooms.clear()
@@ -79,17 +82,23 @@ func play(outcome: Puzzle.Outcome, d: int) -> void:
 		_from[travel.box] = travel.from_rect
 		changed = changed or travel.changed_room
 		jumped = jumped or travel.jumped
-		if travel.box == 0:
+		if travel.box == puzzle.player():
 			player = travel
-	var frame := _crop_in(player.frame, _was_in)
-	if player.jumped:
+	var frame := _full_frame()
+	if player:
+		frame = _to_view(_crop_in(player.frame, _was_in, player.turned))
+	elif puzzle.player_room() != _was_in:
+		changed = true
+		frame = _frame_between(_was_in, puzzle.player_room())
+		frame = _to_view(_crop_in(frame, _was_in, _climb_turned)) if frame.z > 0.0 else _full_frame()
+	if player and player.jumped:
 		_flash = 1.0
 		_flash_color = Palette.NIGHT if outcome.infinite_exit else Palette.BONE
 		frame = _full_frame()
 	_start_animation(JUMP_TIME if jumped else ROOM_TIME if changed else STEP_TIME, frame)
 
 
-## Slide everything from an earlier set of positions to the present one.
+## Slide everything from an earlier snapshot to the present positions.
 func play_from(before: Array[Vector3i]) -> void:
 	_from.clear()
 	for b in puzzle.boxes.size():
@@ -100,10 +109,12 @@ func play_from(before: Array[Vector3i]) -> void:
 		var frame := _frame_between(was.x, now.x)
 		if frame.z > 0.0:
 			var unit := frame.z / puzzle.rooms[was.x].size
-			_from[b] = Vector3(frame.x + was.y * unit, frame.y + was.z * unit, unit)
-	var cam := _frame_between(before[0].x, puzzle.player_room())
+			var x := puzzle.rooms[was.x].size - 1 - was.y if _climb_turned else was.y
+			_from[b] = Vector3(frame.x + x * unit, frame.y + was.z * unit, unit)
+	var room_before := before[before.back().y].x
+	var cam := _frame_between(room_before, puzzle.player_room())
 	if cam.z > 0.0:
-		cam = _crop_in(cam, before[0].x)
+		cam = _to_view(_crop_in(cam, room_before, _climb_turned))
 	_happy = 0.0
 	_start_animation(REWIND_TIME, cam if cam.z > 0.0 else _full_frame())
 
@@ -149,7 +160,19 @@ func _end_animation() -> void:
 
 
 func _full_frame() -> Vector3:
-	return _crop(puzzle.player_room())
+	return _to_view(_crop(puzzle.player_room()))
+
+
+## The view is always the way the player sees it. A player who came through a mirror
+## sees their room turned round, so left stays left on the screen.
+func _to_view(rect: Vector3) -> Vector3:
+	if puzzle.is_flipped(puzzle.player()):
+		return _mirrored(rect, puzzle.rooms[puzzle.player_room()].size)
+	return rect
+
+
+static func _mirrored(rect: Vector3, across: float) -> Vector3:
+	return Vector3(across - rect.x - rect.z, rect.y, rect.z)
 
 
 ## The square of cells worth looking at. An outermost room is trimmed to its
@@ -173,9 +196,9 @@ func _crop(r: int) -> Vector3:
 
 
 ## Room r's crop, given where the whole of room r sits in some other room.
-func _crop_in(whole: Vector3, r: int) -> Vector3:
+func _crop_in(whole: Vector3, r: int, turned: bool) -> Vector3:
 	var unit := whole.z / puzzle.rooms[r].size
-	var crop := _crop(r)
+	var crop := _mirrored(_crop(r), puzzle.rooms[r].size) if turned else _crop(r)
 	return Vector3(whole.x + crop.x * unit, whole.y + crop.y * unit, crop.z * unit)
 
 
@@ -193,12 +216,14 @@ func _frame_between(a: int, b: int) -> Vector3:
 		var size_a := float(puzzle.rooms[a].size)
 		var size_b := float(puzzle.rooms[b].size)
 		var k := size_b / down.z
-		return Vector3(-down.x * k, -down.y * k, size_a * k)
+		var x := size_b + (down.x - size_a) * k if _climb_turned else -down.x * k
+		return Vector3(x, -down.y * k, size_a * k)
 	return Vector3.ZERO
 
 
 func _climb(a: int, b: int) -> Vector3:
 	var rect := Vector3(0, 0, puzzle.rooms[a].size)
+	_climb_turned = false
 	for i in 5:
 		if a == b:
 			return rect
@@ -207,6 +232,9 @@ func _climb(a: int, b: int) -> Vector3:
 			break
 		var size := puzzle.rooms[a].size
 		var at := puzzle.pos[box]
+		if puzzle.is_flipped(box):
+			rect = _mirrored(rect, size)
+			_climb_turned = not _climb_turned
 		rect = Vector3(at.y + rect.x / size, at.z + rect.y / size, rect.z / size)
 		a = at.x
 	return Vector3.ZERO
@@ -260,6 +288,7 @@ func _draw() -> void:
 	var origin := size * 0.5 - center * cell
 
 	# Climb outwards until the view is covered or nothing is outside.
+	var mirror := puzzle.is_flipped(puzzle.player())
 	var top := room
 	var top_origin := origin
 	var top_cell := cell
@@ -274,7 +303,8 @@ func _draw() -> void:
 			if b < 0 or puzzle.pos[b].x < 0:
 				endless = false
 				break
-			var rect := _box_rect(b)
+			mirror = mirror != puzzle.is_flipped(b)
+			var rect := _box_rect(b, mirror)
 			var outer_cell := top_cell * puzzle.rooms[top].size / rect.z
 			top_origin -= Vector2(rect.x, rect.y) * outer_cell
 			top_cell = outer_cell
@@ -284,7 +314,7 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), Palette.NIGHT if night else Palette.PAPER)
 		if night:
 			_draw_stars(Rect2(Vector2.ZERO, size), 60, 1.0)
-	_draw_room(top, top_origin, top_cell, 0)
+	_draw_room(top, top_origin, top_cell, 0, mirror)
 	if top != room or top_cell != cell:
 		_dim_outside(Rect2(origin, Vector2.ONE * puzzle.rooms[room].size * cell))
 
@@ -310,17 +340,37 @@ func _ease(t: float) -> float:
 	return 1.0 - pow(1.0 - t, 2.4)
 
 
-## Where a box is right now, in its room's cells.
-func _box_rect(b: int) -> Vector3:
+## Where a box is right now, in its room's cells, or in the same room mirrored.
+func _box_rect(b: int, mirror: bool) -> Vector3:
 	var at := puzzle.pos[b]
-	var rest := Vector3(at.y, at.z, 1.0)
+	var rect := Vector3(at.y, at.z, 1.0)
 	if _t < 1.0 and _from.has(b):
-		return (_from[b] as Vector3).lerp(rest, _ease(_t))
-	return rest
+		rect = (_from[b] as Vector3).lerp(rect, _ease(_t))
+	return _mirrored(rect, puzzle.rooms[at.x].size) if mirror else rect
 
 
-func _draw_room(r: int, origin: Vector2, cell: float, depth: int) -> void:
-	var room := puzzle.rooms[r]
+## Walls and goals of a room as they look from the other side.
+func _mirror_of(r: int) -> Puzzle.Room:
+	if not _mirrors.has(r):
+		var room := puzzle.rooms[r]
+		var out := Puzzle.Room.new()
+		out.name = room.name
+		out.size = room.size
+		out.hidden = room.hidden
+		out.walls = room.walls.duplicate()
+		for i in out.walls.size():
+			out.walls[i] = room.walls[i - i % room.size + room.size - 1 - i % room.size]
+		for goal in room.goals:
+			var turned := Puzzle.Goal.new()
+			turned.cell = Vector2i(room.size - 1 - goal.cell.x, goal.cell.y)
+			turned.type = goal.type
+			out.goals.push_back(turned)
+		_mirrors[r] = out
+	return _mirrors[r]
+
+
+func _draw_room(r: int, origin: Vector2, cell: float, depth: int, mirror: bool) -> void:
+	var room := _mirror_of(r) if mirror else puzzle.rooms[r]
 	var n := room.size
 	var full := Rect2(origin, Vector2(n, n) * cell)
 	if not full.intersects(Rect2(Vector2.ZERO, size)):
@@ -346,12 +396,12 @@ func _draw_room(r: int, origin: Vector2, cell: float, depth: int) -> void:
 		if _t < 1.0 and (_from.has(b) or (puzzle.boxes[b].inner >= 0 and _busy_rooms.has(puzzle.boxes[b].inner))):
 			moving.push_back(b)
 		else:
-			_draw_box(b, _box_rect(b), origin, cell, depth)
+			_draw_box(b, _box_rect(b, mirror), origin, cell, depth, mirror)
 	for b in moving:
-		_draw_box(b, _box_rect(b), origin, cell, depth)
-	for goal in room.goals:
-		if puzzle.is_covered(r, goal) and _t >= 1.0:
-			_draw_covered(origin + Vector2(goal.cell) * cell, cell)
+		_draw_box(b, _box_rect(b, mirror), origin, cell, depth, mirror)
+	for i in room.goals.size():
+		if _t >= 1.0 and puzzle.is_covered(r, puzzle.rooms[r].goals[i]):
+			_draw_covered(origin + Vector2(room.goals[i].cell) * cell, cell)
 
 
 func _draw_floor(room: Puzzle.Room, origin: Vector2, cell: float, tray: bool) -> void:
@@ -439,11 +489,11 @@ func _round(rect: Rect2, color: Color, radius: float) -> void:
 	_block(rect, color, radius, radius, radius, radius)
 
 
-func _draw_box(b: int, at: Vector3, origin: Vector2, cell: float, depth: int) -> void:
+func _draw_box(b: int, at: Vector3, origin: Vector2, cell: float, depth: int, mirror: bool) -> void:
 	var box := puzzle.boxes[b]
 	var side := cell * at.z
 	var rect := Rect2(origin + Vector2(at.x, at.y) * cell, Vector2(side, side))
-	if b == 0 and _shake > 0.0:
+	if puzzle.is_controlled(b) and _shake > 0.0:
 		rect.position += _shake_dir * side * 0.09 * sin(_shake * PI)
 	if not rect.grow(side).intersects(Rect2(Vector2.ZERO, size)) or side < 0.75:
 		return
@@ -457,15 +507,24 @@ func _draw_box(b: int, at: Vector3, origin: Vector2, cell: float, depth: int) ->
 	match box.kind:
 		Puzzle.Kind.PLAYER:
 			_solid(rect, color)
-			_draw_face(rect)
 		Puzzle.Kind.CRATE:
 			_solid(rect, color)
 			_draw_planks(rect, color.darkened(0.24))
+		Puzzle.Kind.WALL:
+			_block(rect, color.darkened(0.24), side * 0.08, side * 0.08, side * 0.08, side * 0.08)
+			_block(rect.grow_individual(0, 0, 0, -side * 0.14), color, side * 0.08, side * 0.08, side * 0.08, side * 0.08)
 		Puzzle.Kind.INF:
 			_solid(rect, color)
-			_draw_infinity(rect)
+			_draw_infinity(rect, box.degree)
 		_:
-			_draw_container(b, rect, color, depth)
+			_draw_container(b, rect, color, depth, mirror)
+			if box.eyes and _seen_from_outside(side):
+				_draw_rim_eyes(rect, puzzle.is_controlled(b))
+			return
+	if puzzle.is_controlled(b):
+		_draw_face(rect)
+	elif box.eyes:
+		_draw_empty_eyes(rect)
 
 
 ## False when the view is inside this box, where marks on its lid would be huge.
@@ -481,11 +540,11 @@ func _solid(rect: Rect2, color: Color) -> void:
 	_round(inset.grow_individual(0, 0, 0, -s * 0.11), color, s * 0.17)
 
 
-func _draw_container(b: int, rect: Rect2, color: Color, depth: int) -> void:
+func _draw_container(b: int, rect: Rect2, color: Color, depth: int, mirror: bool) -> void:
 	var box := puzzle.boxes[b]
 	var n := puzzle.rooms[box.inner].size
 	var s := rect.size.x
-	_draw_room(box.inner, rect.position, s / n, depth + 1)
+	_draw_room(box.inner, rect.position, s / n, depth + 1, mirror != puzzle.is_flipped(b))
 	# Rims scale with the box, so on one far bigger than the view they would hide everything.
 	if s < 14.0 or s > maxf(size.x, size.y) * 1.5:
 		return
@@ -496,11 +555,51 @@ func _draw_container(b: int, rect: Rect2, color: Color, depth: int) -> void:
 	elif box.kind == Puzzle.Kind.EPS:
 		draw_rect(rect.grow(-s * 0.02), Palette.INK, false, maxf(1.5, s * 0.04))
 		if _seen_from_outside(s):
-			_draw_epsilon(rect)
+			_draw_epsilon(rect, box.degree)
 	else:
 		draw_rect(rect.grow(-s * 0.012), color.darkened(0.3), false, maxf(1.0, s * 0.024))
 		if box.heavy:
 			_draw_iron(rect, n, puzzle.is_full(b))
+	if puzzle.is_controlled(b):
+		draw_rect(rect.grow(-s * 0.02), Palette.PLAYER, false, maxf(1.5, s * 0.045))
+	if puzzle.is_flipped(b) and _seen_from_outside(s):
+		_draw_mirror_mark(rect)
+
+
+## Two arrowheads pointing apart, in a corner where there is always wall.
+func _draw_mirror_mark(rect: Rect2) -> void:
+	var s := rect.size.x
+	if s < 24.0:
+		return
+	var c := rect.position + Vector2(0.13, 0.87) * s
+	draw_circle(c, s * 0.14, Palette.INK, true, -1.0, true)
+	for way in [-1.0, 1.0]:
+		draw_colored_polygon(PackedVector2Array([c + Vector2(way * 0.105, 0) * s, c + Vector2(way * 0.022, -0.07) * s, c + Vector2(way * 0.022, 0.07) * s]), Palette.STAR)
+
+
+## A room box keeps its eyes on its top rim, out of the way of what is inside.
+func _draw_rim_eyes(rect: Rect2, awake: bool) -> void:
+	var s := rect.size.x
+	if s < 14.0:
+		return
+	for x in [0.2, 0.8]:
+		_draw_eye(rect.position + Vector2(x, 0.055) * s, s * 0.105, awake)
+
+
+## Nobody home: a solid block a player could take over.
+func _draw_empty_eyes(rect: Rect2) -> void:
+	var s := rect.size.x
+	for x in [0.3, 0.7]:
+		_draw_eye(rect.position + Vector2(x, 0.42) * s, s * 0.13, false)
+
+
+func _draw_eye(at: Vector2, radius: float, awake: bool) -> void:
+	draw_circle(at, radius * 1.22, Palette.INK, true, -1.0, true)
+	draw_circle(at, radius, Palette.BONE, true, -1.0, true)
+	if awake:
+		draw_circle(at + _look * radius * 0.35, radius * 0.5, Palette.INK, true, -1.0, true)
+	else:
+		draw_circle(at, radius * 0.66, Palette.INK, true, -1.0, true)
 
 
 ## Iron corners on a heavy box. While it is full they reach right to the doorways.
@@ -551,32 +650,36 @@ func _draw_planks(rect: Rect2, line: Color) -> void:
 				draw_circle(rect.position + Vector2(x, y) * s, s * 0.028, line, true, -1.0, true)
 
 
-func _draw_infinity(rect: Rect2) -> void:
+func _draw_infinity(rect: Rect2, degree: int) -> void:
 	var s := rect.size.x
-	var c := rect.position + Vector2(0.5, 0.45) * s
-	var pts := PackedVector2Array()
 	var steps := clampi(int(s / 2.0), 24, 96)
-	for i in steps + 1:
-		var a := TAU * i / steps
-		var k := 0.36 * s / (1.0 + sin(a) * sin(a))
-		pts.push_back(c + Vector2(cos(a) * k, sin(a) * cos(a) * k * 1.25))
-	draw_polyline(pts, Palette.STAR, maxf(1.0, s * 0.075), true)
+	var wide := 0.36 / sqrt(degree)
+	for row in degree:
+		var c := rect.position + Vector2(0.5, 0.45 + (row - (degree - 1) * 0.5) * 0.3) * s
+		var pts := PackedVector2Array()
+		for i in steps + 1:
+			var a := TAU * i / steps
+			var k := wide * s / (1.0 + sin(a) * sin(a))
+			pts.push_back(c + Vector2(cos(a) * k, sin(a) * cos(a) * k * 1.25))
+		draw_polyline(pts, Palette.STAR, maxf(1.0, s * 0.075 / sqrt(degree)), true)
 	if s > 40.0:
 		_draw_stars(rect.grow(-s * 0.1), 9, 0.8)
 
 
 ## A badge on the corner, so the room inside stays readable.
-func _draw_epsilon(rect: Rect2) -> void:
+func _draw_epsilon(rect: Rect2, degree: int) -> void:
 	var s := rect.size.x
-	var c := rect.position + Vector2(0.17, 0.17) * s
-	draw_circle(c, s * 0.23, Palette.INK, true, -1.0, true)
 	var w := maxf(1.0, s * 0.05)
-	for up in [-1.0, 1.0]:
-		var pts := PackedVector2Array()
-		for i in 13:
-			var a := lerpf(-0.25 * PI, -1.5 * PI, i / 12.0)
-			pts.push_back(c + Vector2(0.01 + cos(a) * 0.075, up * (0.055 - sin(a) * 0.055)) * s)
-		draw_polyline(pts, Palette.STAR, w, true)
+	for copy in degree:
+		draw_circle(rect.position + Vector2(0.17 + copy * 0.2, 0.17) * s, s * 0.23, Palette.INK, true, -1.0, true)
+	for copy in degree:
+		var c := rect.position + Vector2(0.17 + copy * 0.2, 0.17) * s
+		for up in [-1.0, 1.0]:
+			var pts := PackedVector2Array()
+			for i in 13:
+				var a := lerpf(-0.25 * PI, -1.5 * PI, i / 12.0)
+				pts.push_back(c + Vector2(0.01 + cos(a) * 0.075, up * (0.055 - sin(a) * 0.055)) * s)
+			draw_polyline(pts, Palette.STAR, w, true)
 
 
 ## Goals repeat the pattern of the box they want, so colour is never the only cue.
