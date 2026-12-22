@@ -37,11 +37,43 @@ def twin(o):
     return bpy.data.objects.get(o.name[:-1] + "R") if o.name.endswith(".L") else None
 
 
+ROUND = ("Arm.", "Claw.", "Toe.", "Tooth.", "Spike.", "DinoEye", "Foot.")
+
+
+def peel(o, layer):
+    """Unwraps a ball-like part like an orange opened from its buried side: one round piece, no seam you can see."""
+    px = np.array([(v.co.x, -v.co.y, v.co.z) for v in o.data.vertices]) / ds.S
+    c = (px.max(0) + px.min(0)) / 2
+    n = o.name
+    if n.startswith("Arm."):
+        c = ds.ARM_C
+        hidden = np.array([-54.0, -33.0, 32.0])
+    elif n.startswith("Claw."):
+        hidden = -ds.grad(ds.arm_f, c[None])[0]
+    elif n.startswith("Toe."):
+        hidden = np.array([77.0, -7.0, 24.0]) - c
+    elif n.startswith(("Tooth.", "Foot.")):
+        hidden = np.array([0.0, -0.3, 1.0])
+    else:
+        hidden = -ds.grad(ds.hood, c[None])[0]
+    B = ds.basis(-hidden)
+    d = (px - c) @ B
+    d /= np.linalg.norm(d, axis=1)[:, None]
+    th, az = np.arccos(np.clip(d[:, 2], -1, 1)) / np.pi, np.arctan2(d[:, 1], d[:, 0])
+    uv = 0.5 + 0.5 * th[:, None] * np.stack([np.cos(az), np.sin(az)], 1)
+    for p in o.data.polygons:
+        q = uv[list(p.vertices)]
+        if np.ptp(q, axis=0).max() > 0.45:                           # the face over the hidden pole
+            q = np.repeat(q[:1], len(q), 0)
+        for li, x in zip(p.loop_indices, q):
+            layer.data[li].uv = x
+
+
 def unwrap():
-    """One atlas for all parts. Left and right parts share their space, the hood, arms and tail keep their own layout."""
+    """One atlas for all parts. Left and right parts share their space, the hood and tail keep their own layout."""
     bpy.ops.object.select_all(action="DESELECT")
     mine = [o for o in parts if not o.name.endswith(".R")]
-    fresh = [o for o in mine if "UVMap" not in o.data.uv_layers and o.name != "Belly"]
+    fresh = [o for o in mine if "UVMap" not in o.data.uv_layers and o.name != "Belly" and not o.name.startswith(ROUND)]
     for o in parts:
         src = o.data.uv_layers.get("UVMap")
         if not src:
@@ -58,6 +90,8 @@ def unwrap():
             for lp in o.data.loops:
                 c = o.data.vertices[lp.vertex_index].co
                 b.data[lp.index].uv = (c.x + 0.5, c.z)
+        if o in mine and o.name.startswith(ROUND):
+            peel(o, b)
         if "lip" in o:                                               # the inner lip lies behind the outside: own strip
             first, n = o["lip"]
             for p in o.data.polygons:
@@ -133,9 +167,9 @@ def bake(objs, size, samples, what):
         nt.links.new(em.outputs[0], out.inputs["Surface"])
         undo += [(nt, em), (nt, tx), (nt, (old, out.inputs["Surface"]))]
     sc.render.engine, sc.cycles.samples, sc.cycles.use_denoising = "CYCLES", samples, False
-    limbs = ("Arm.", "Claw.")
+    limbs = ("Arm.", "Claw.", "Eye.")
     dg = bpy.context.evaluated_depsgraph_get()
-    for limb in (True, False):                          # moving arms must not leave their shadow on the body
+    for limb in (True, False):                          # moving arms and blinking eyes must not leave a shadow
         group = [o for o in objs if o.name.startswith(limbs) == limb]
         made = []
         for o in group:                                 # one joined copy bakes many times faster than single parts

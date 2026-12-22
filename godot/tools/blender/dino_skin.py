@@ -97,7 +97,7 @@ def smin(a, b, k):
     return np.minimum(a, b) - h * h * k / 4
 
 
-EYE_C, EYE_R, GAZE = np.array([85.0, 22.0, 488.0]), 35.0, math.radians(21)
+EYE_C, EYE_R, GAZE = np.array([77.5, 24.0, 488.0]), 33.5, math.radians(26)
 SNOUT_C, SNOUT_R, SNOUT_E = np.array([0.0, 24.0, 462.0]), np.array([98.0, 118.0, 61.0]), 2.3
 
 
@@ -113,7 +113,8 @@ def hood(p):
     f = smin(torso(p), snout(p), 26.0)
     q = p.copy()
     q[:, 0] = np.abs(q[:, 0])
-    return smin(f, ellipsoid(q, EYE_C + [-8.0, -8.0, -9.0], np.array([35.5, 35.5, 35.5])), 14.0)      # lower lid
+    f = smin(f, ellipsoid(q, EYE_C + [-7.0, -8.0, -9.0], np.full(3, EYE_R + 0.5)), 14.0)         # lower lid
+    return smin(f, ellipsoid(q, EYE_C + [-10.0, -18.0, -8.0], np.full(3, EYE_R + 3.0)), 14.0)    # the head swells behind the eye
 
 
 def project(p, f, steps=8):
@@ -568,7 +569,7 @@ def make_spike(i, coll, mat, bone=None, weights=None):
 
 
 TEETH = [  # x, half width, length below the lip, depth, set back, squareness
-    (75.0, 16.0, 28.0, 11.0, 3.0, 0.92), (45.0, 18.8, 29.0, 12.0, 4.2, 0.92), (15.8, 16.0, 17.0, 7.0, 9.0, 0.55)]
+    (77.5, 16.0, 34.0, 12.0, 2.0, 0.92), (45.5, 20.0, 35.0, 13.0, 3.5, 0.92), (15.0, 15.6, 22.0, 7.5, 5.5, 0.55)]
 
 
 def make_teeth(coll, white, ivory):
@@ -587,7 +588,7 @@ def make_teeth(coll, white, ivory):
             v = np.sign(p) * np.abs(p) ** e
             low = np.clip(-v[:, 2], 0, 1)
             wd = 1 - (0.10 * low if e > 0.8 else 0.0)
-            h = np.where(v[:, 2] < 0, v[:, 2] * ln, v[:, 2] * 9.0)
+            h = np.where(v[:, 2] < 0, v[:, 2] * (ln - 9.0), v[:, 2] * 15.0) - 9.0       # widest just below the lip
             tv, nv = np.array([-n[1], n[0], 0]) * m, n * m              # along the lip, outwards
             cc = (c - n * (depth + back)) * m
             P = cc + np.outer(v[:, 0] * wd * hw, tv) + np.outer(v[:, 1] * wd * depth, nv) + np.outer(h, [0, 0, 1.0])
@@ -625,7 +626,7 @@ def make_lid(name, c, k, coll, mat):
         [(n + 1) * j for j in range(n, 0, -1)]
     B = basis(-g)
     reach = math.pi - math.acos(0.06)
-    rows = [(q, 0.0, 3.0)] + [(q[loop], da, dr) for da, dr in ((0.04, 2.6), (0.06, 1.2), (0.02, -2.0))]
+    rows = [(q, 0.0, 2.6)] + [(q[loop], da, dr) for da, dr in ((0.04, 2.2), (0.06, 1.0), (0.02, -2.0))]
     P = []
     for pts, da, dr in rows:
         rr = np.linalg.norm(pts, axis=1)
@@ -652,19 +653,19 @@ def make_dino_eyes(coll, white, dark, black):
         make_lid("DinoSocket." + s, c, k, coll, dark)
         egg("DinoEye." + s, c, (EYE_R, EYE_R, EYE_R), coll, white, "head", n=6)
         g = np.array([math.sin(GAZE) * k, math.cos(GAZE), 0.06])
-        cap("DinoPupil." + s, c, g, EYE_R, math.radians(34), 0.9, coll, black, "head")
-        a = GAZE * k - 0.16 * k                                 # the glints lean towards the nose
+        cap("DinoPupil." + s, c, g, EYE_R, math.radians(38.5), 0.9, coll, black, "head")
+        a = GAZE * k - 0.22 * k                                 # the glints lean towards the nose
         hl = np.array([math.sin(a), math.cos(a), 0.40])
-        cap("DinoGlint." + s, c, hl, EYE_R + 0.6, math.radians(8.5), 1.2, coll, white, "head", n=4)
+        cap("DinoGlint." + s, c, hl, EYE_R + 0.6, math.radians(9.5), 1.2, coll, white, "head", n=4)
 
 
 # ------------------------------------------------------------------ arms
 ARM_A, ARM_E, ARM_F, ARM_H = (np.array(v, float) for v in (       # shoulder, elbow, top of the forearm, hand
-    (150, -15, 251), (165, 4, 227), (167, 9, 222), (165, 63, 200)))
-ARM_RA, ARM_RE, ARM_RF, ARM_RH = 47.0, 45.0, 44.0, 42.5
+    (150, -12, 249), (161, 6, 229), (165, 12, 224), (177, 50, 202)))
+ARM_RA, ARM_RE, ARM_RF, ARM_RH = 49.5, 50.0, 49.0, 45.0
 ARM_C = np.array([164.0, 18.0, 218.0])
 _n = np.array([0.90, 0.43, 0.0]) / np.linalg.norm([0.90, 0.43, 0.0])
-CLAWS = [((149.0, 101.0, 181.0), 17.5), ((172.0, 82.0, 165.0), 18.5), ((188.0, 47.0, 163.0), 17.5)]
+CLAWS = [((153.0, 95.0, 181.0), 17.5), ((177.0, 72.0, 164.0), 18.5), ((191.0, 36.0, 163.0), 17.5)]
 HAND_DIR = np.array([0.02, 0.50, -0.86])
 
 
@@ -679,7 +680,7 @@ def _limb(p, a, b, ra, rb, flat0, flat1):
 
 def arm_f(p):
     """A round shoulder and a forearm that comes forward out of it, with a soft crease inside the elbow."""
-    return smin(_limb(p, ARM_A, ARM_E, ARM_RA, ARM_RE, 0.0, 0.25), _limb(p, ARM_F, ARM_H, ARM_RF, ARM_RH, 0.30, 0.61), 22.0)
+    return smin(_limb(p, ARM_A, ARM_E, ARM_RA, ARM_RE, 0.0, 0.25), _limb(p, ARM_F, ARM_H, ARM_RF, ARM_RH, 0.40, 0.76), 22.0)
 
 
 def arm_uv(p):                                          # both arms share one picture, drawn for the left one
@@ -714,8 +715,8 @@ def make_arm(k, coll, green, cream):
 
 # ------------------------------------------------------------------ tail
 TAIL = np.array([  # side image x, centre y, vertical radius, lateral radius
-    (1166, 570, 54, 65), (1190, 571, 55.5, 69), (1214, 573, 52.5, 67.5), (1238, 577, 46, 61), (1260, 580, 38, 51.5),
-    (1279, 581, 29.5, 41), (1293, 579.5, 22, 31), (1302, 577.5, 15, 21.5)], float)
+    (1166, 573, 56, 66), (1190, 575, 57.5, 70), (1214, 577.5, 55, 69), (1238, 581, 48.5, 63.5), (1260, 583.5, 40.5, 55),
+    (1279, 584, 32, 45), (1293, 582, 24, 35), (1303, 579.5, 16.5, 24.5)], float)
 
 
 def tail_point(t, a):
@@ -749,7 +750,7 @@ def make_tail(coll, green):
     faces += ring_cap(rings[-1], None, verts)
     P = np.array(verts)
     q = P[k:] - P[rings[-1]].mean(0)
-    P[k:, 1] -= 6.0 * np.sqrt(np.clip(1 - (q[:, 0] / 21.5) ** 2 - (q[:, 2] / 15.0) ** 2, 0.05, 1))
+    P[k:, 1] -= 6.0 * np.sqrt(np.clip(1 - (q[:, 0] / 24.5) ** 2 - (q[:, 2] / 16.5) ** 2, 0.05, 1))
     faces += [f[::-1] for f in ring_cap(rings[0], None, verts)]
     P = np.r_[P, np.array(verts)[len(P):]]
     uv.extend([(0.75, 0.488)] * (len(P) - len(uv)))
@@ -798,8 +799,9 @@ def make_face_eyes(face, coll, black):
 
 
 # ------------------------------------------------------------------ painted spots
-SPOTS = [  # Z, D (behind the centre), half width, half height, tilt (degrees)
-    (425, -80, 30, 34, 20), (356, -76, 24, 25, 0), (241, -99, 22, 22, 0), (161, -101, 21, 19, 0), (113, -36, 18, 14, 0)]
+# left side: Z, D (behind the centre), half width, half height, tilt; right side: Z, X (seen from behind), the same
+SPOTS = {1: [(425, -80, 30, 34, 20), (356, -76, 24, 25, 0), (241, -99, 22, 22, 0), (161, -101, 21, 19, 0), (113, -36, 18, 14, 0)],
+         -1: [(397, 104, 11, 14, 10), (347, 110, 25, 31, -8), (298, 98, 15, 18, 12), (217, 107, 20, 23, 0), (128, 118, 15, 17, 0)]}
 ARM_SPOTS = [((184, 8, 278), 16, 21, -28), ((203, 12, 240), 9, 12, -10)]
 TAIL_SPOTS = [(0.40, 0.26, 13), (0.40, 0.74, 13)]
 
@@ -843,8 +845,12 @@ def paint():
     r = np.sqrt(A / (np.sin(th) ** 2 + (np.cos(th) / qb) ** 2))
     P = np.stack([r * np.sin(th), -r * np.cos(th), z], -1)
     for k in (1, -1):
-        for zz, d, ra, rb, tl in SPOTS:
-            x = math.sqrt(max(0.0, np.interp(zz, _z, _A) - (d / np.interp(zz, _z, _QB)) ** 2)) * k
+        for zz, d, ra, rb, tl in SPOTS[k]:
+            hw2, qb_ = np.interp(zz, _z, _A), np.interp(zz, _z, _QB)
+            if k > 0:
+                x = math.sqrt(max(0.0, hw2 - (d / qb_) ** 2))
+            else:
+                x, d = -d, -qb_ * math.sqrt(max(0.0, hw2 - d * d))
             c = np.array([x, d, zz], float)
             blend(sel, spot_mask(P, c, normals(c[None], torso)[0], ra, rb, tl * k, 0.55))
     c = lift([-1.0], [300.0], torso)[0]
@@ -949,9 +955,9 @@ def bones(eyes):
     for s, k in (("L", 1), ("R", -1)):
         c, n = Vector(eyes[s]["centre"]), Vector(eyes[s]["normal"])
         up = (Vector((0, 0, 1)) - n * n.z).normalized()
-        sh, el, wr = M(150 * k, -14, 250), M(165 * k, 14, 226), M(165 * k, 50, 204)
+        sh, el, wr = M(150 * k, -14, 250), M(163 * k, 10, 228), M(172 * k, 40, 207)
         out += [("shoulder." + s, M(58 * k, -10, 240), sh, "chest"), ("upper_arm." + s, sh, el, "shoulder." + s),
-                ("forearm." + s, el, wr, "upper_arm." + s), ("hand." + s, wr, M(168 * k, 92, 168), "forearm." + s),
+                ("forearm." + s, el, wr, "upper_arm." + s), ("hand." + s, wr, M(178 * k, 84, 168), "forearm." + s),
                 ("eye." + s, c, c + up * 0.07, "head"),
                 ("foot." + s, M(77 * k, -14, 32), M(77 * k, 52, 18), "hips")]
     return out
@@ -1150,7 +1156,7 @@ def build(with_rig=True):
     return cams
 
 
-VIEWS = dict(om.VIEWS, threequarter=(-0.68, -1.0, 0.06))
+VIEWS = dict(om.VIEWS, threequarter=(-0.62, -1.0, 0.06), back=(0.0, 1.0, 0.17))
 
 
 def render(out, cams, res, samples, views):
