@@ -68,6 +68,17 @@ settings and rule cards use one column. Left-handed swaps the sides of every scr
 - With "Reduce motion" nothing travels or grows. Marks and panels fade, the seams swell once
   together, and the news of the islands comes in words.
 
+## What makes a good pane
+
+- A person can finish it by looking at one piece at a time. A guess ahead ("this shape would leave a
+  corner over") is rare: at most one on an easy pane and five on the hardest.
+- An idea shows before the first touch: clues that lie in a pattern, clues that all say the same, very few
+  clues, or an answer that repeats when the board is turned. When only the places of the clues repeat,
+  the answer does not, so the pattern pleases the eye and gives nothing away.
+- Three rules and kinds of clue, seldom more, and never so many clues that the board is crowded.
+- The difficulty is the effort of that person, not of the computer that made the pane.
+- An island climbs from its first pane to its last, with an easier one after every second step.
+
 ## On the bench
 
 Props never lie on a cell, a button or bare words. `BenchTop` searches for free places, lets a prop
@@ -102,6 +113,4 @@ room. A square pane on a 16:9 screen can leave the bench empty.
   which allows an empty piece in the first and joins two bank shapes in the second.
 - Sharing uses a text code in place of Steam Workshop, which does not exist on Android.
 - There is no language setting while English is the only language.
-- Every island has two to seven panes built around one idea each, with a name. They are easier than the panes
-  around them on purpose, so a hard stretch has a rest in it.
 - A journal lists every pane found so far. The document names missing navigation as a weakness.

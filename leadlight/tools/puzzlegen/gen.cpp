@@ -1,6 +1,7 @@
 // Offline puzzle generator for Leadlight.
 //
 // Usage: gen <specs.txt> <level-id> <seconds> <seed>   prints one level as JSON.
+//        gen walk <file>   see walk.py.
 //
 // Method: sample a random partition that obeys the global rules, derive clues
 // that are true of it, then strip clues while the puzzle stays solvable by the
@@ -113,6 +114,9 @@ struct Spec {
     int maxSame = 99;
     string fold;                    // composed panes repeat: turn (quarters), half, mirror, flip, or once
     bool alike = false;             // every clue of a kind says the same
+    string lay;                     // how the places of the clues repeat, when that is not how the answer does
+    double load = 0;                // wanted effort of a person, see walk(). 0 grades by target instead
+    int ifs = 2, wide = 24;         // most guesses ahead, most options at once
 };
 enum { AREA, POLY, PALI, WATCH, GEM, DELTA, INEQ, DIFF, ROSE, COMPASS, NTYPES };
 static const char *TN[] = {"area", "poly", "palisade", "watch", "gemini", "delta", "ineq", "diff", "symbol", "compass"};
@@ -161,6 +165,10 @@ static Spec parseSpec(const string &line) {
         else if (k == "hidden") s.hidden = true;
         else if (k == "fold") s.fold = v;
         else if (k == "alike") s.alike = true;
+        else if (k == "lay") s.lay = v;
+        else if (k == "load") s.load = stod(v);
+        else if (k == "ifs") s.ifs = stoi(v);
+        else if (k == "wide") s.wide = stoi(v);
         else { int a = 0, b = 99; sscanf(v.c_str(), "%d-%d", &a, &b); s.clue[k] = {a, b}; }
     }
     return s;
@@ -545,6 +553,196 @@ struct Problem {
         score = work + log2(1.0 + cands.size()) * 0.5 + b.n * 0.06;
         return tier;
     }
+    // How a person gets through: small certain steps first, and only then a piece with several options.
+    struct Walk { bool done = false; int first = 0, wide = 0, looks = 0, ifs = 0, widest = 0, easy = 0, leap = 0; double load = 0; };
+    Walk walk() const {
+        Walk w;
+        vector<Cand> live = cands;
+        vector<Mask> with(b.n), apart(b.n, 0);
+        for (int i = 0; i < b.n; i++) with[i] = Mask(1) << i;
+        auto join = [&](int i, int j) {
+            if (with[i] >> j & 1) return false;
+            Mask m = with[i] | with[j], x = apart[i] | apart[j];
+            for (Mask t = m; t; t &= t - 1) with[low(t)] = m, apart[low(t)] = x;
+            for (Mask t = x; t; t &= t - 1) apart[low(t)] |= m;
+            live.erase(remove_if(live.begin(), live.end(), [&](const Cand &c) { return (c.m & m) && (m & ~c.m); }), live.end());
+            return true;
+        };
+        auto part = [&](int i, int j) {
+            if (apart[i] >> j & 1) return false;
+            Mask p = with[i], q = with[j];
+            for (Mask t = p; t; t &= t - 1) apart[low(t)] |= q;
+            for (Mask t = q; t; t &= t - 1) apart[low(t)] |= p;
+            live.erase(remove_if(live.begin(), live.end(), [&](const Cand &c) { return (c.m & p) && (c.m & q); }), live.end());
+            return true;
+        };
+        // 1 joined, 0 lead between, -1 open
+        auto known = [&](int i, int j) { return with[i] >> j & 1 ? 1 : apart[i] >> j & 1 ? 0 : -1; };
+        auto settle = [&](const vector<array<int, 2>> &lines, auto fine) {
+            int n = lines.size(), all = -1, any = 0; bool some = false;
+            for (int k = 0; k < 1 << n; k++) {
+                bool ok = true;
+                for (int e = 0; e < n && ok; e++) { int v = known(lines[e][0], lines[e][1]); ok = v < 0 || v == (k >> e & 1); }
+                if (ok && fine(k)) all &= k, any |= k, some = true;
+            }
+            bool moved = false;
+            if (some) for (int e = 0; e < n; e++) {
+                if (all >> e & 1) moved |= join(lines[e][0], lines[e][1]);
+                else if (!(any >> e & 1)) moved |= part(lines[e][0], lines[e][1]);
+            }
+            return moved;
+        };
+        auto small = [&]() {
+            for (auto &k : edgeClues) if (part(k.a, k.b)) return true;
+            for (int i = 0; i < b.n; i++) if (low(with[i]) == i) {
+                Mask g = with[i], out = b.dilate(g) & ~apart[i];
+                for (Mask t = out; t; t &= t - 1) {
+                    int j = low(t); Mask u = g | with[j];
+                    if (pop(u) > hi || !growable(u)) return part(i, j);
+                }
+                if (!out) continue;
+                int full = 0, need = 999, most = 0; Mask both = ~Mask(0);
+                for (auto &c : live) if (c.m >> i & 1) { full += c.m == g; need = min(need, c.size); most = max(most, c.size); both &= c.m; }
+                if (most == pop(g)) return part(i, low(out));
+                if (full) continue;
+                if (pop(out) == 1) return join(i, low(out));
+                // Without this neighbour there would be too little room.
+                for (Mask t = out; t; t &= t - 1) {
+                    int j = low(t);
+                    if (!(both >> j & 1)) continue;
+                    Mask seen = g, edge = out & ~with[j];
+                    while (edge) { seen |= edge; edge = b.dilate(seen) & ~apart[i] & ~with[j]; }
+                    if (pop(seen) < need) return join(i, j);
+                }
+            }
+            for (int i = 0; i < b.n; i++) if (pali[i] >= 0) {
+                vector<array<int, 2>> lines; int frame = 4;
+                for (int j : b.nb[i]) if (j >= 0) lines.push_back({i, j}), frame--;
+                (void)frame;
+                if (settle(lines, [&](int k) { Mask r = 0; for (size_t e = 0; e < lines.size(); e++) if (k >> e & 1) r |= Mask(1) << lines[e][1]; return sidePattern(b, i, r) == pali[i]; })) return true;
+            }
+            for (auto &k : watch) {
+                auto &v = b.verts[k.a]; vector<array<int, 2>> lines = {{v[0], v[1]}, {v[0], v[2]}, {v[1], v[3]}, {v[2], v[3]}, {v[0], v[3]}, {v[1], v[2]}};
+                const int at[6][2] = {{0, 1}, {0, 2}, {1, 3}, {2, 3}, {0, 3}, {1, 2}};
+                if (settle(lines, [&](int s) {
+                    int o[4] = {0, 1, 2, 3};
+                    for (int go = 0; go < 3; go++) for (int e = 0; e < 6; e++) if (s >> e & 1) o[at[e][0]] = o[at[e][1]] = min(o[at[e][0]], o[at[e][1]]);
+                    for (int e = 0; e < 6; e++) if (!(s >> e & 1) && o[at[e][0]] == o[at[e][1]]) return false;
+                    return (int)set<int>(o, o + 4).size() == k.n;
+                })) return true;
+            }
+            if (s.bricky || s.loopy) for (auto &p : b.points)
+                if (settle(p.lines, [&](int k) { int lead = p.frame + p.lines.size() - __builtin_popcount(k); return !(p.frame == 0 && lead == 1) && !(s.bricky && lead == 4) && !(s.loopy && lead % 2); })) return true;
+            return false;
+        };
+        auto open = [&]() { int c = 0; for (auto &e : b.edges) c += known(e[0], e[1]) < 0; return c; };
+        for (int turn = 0; turn < 4000; turn++) {
+            int was = open(), run = 0;
+            while (small()) run++;
+            w.easy += run;
+            w.leap = max(w.leap, was - open());
+            if (!open()) { w.done = true; break; }
+            vector<int> cnt(b.n, 0); vector<Mask> both(b.n, ~Mask(0)), any(b.n, 0);
+            for (auto &c : live) for (Mask t = c.m; t; t &= t - 1) { int i = low(t); cnt[i]++; both[i] &= c.m; any[i] |= c.m; }
+            int best = -1;
+            for (int i = 0; i < b.n; i++) {
+                if (!cnt[i]) { w.done = false; w.first = -9; return w; }
+                bool news = (both[i] & ~with[i]) || (b.dilate(both[i]) & ~any[i] & ~apart[i]);
+                if (news && (best < 0 || cnt[i] < cnt[best])) best = i;
+            }
+            int cost = 0;
+            // A guess ahead: this option would leave some cell without a piece.
+            vector<int> order;
+            for (int i = 0; i < b.n; i++) if (low(with[i]) == i && cnt[i] > 1 && cnt[i] <= 40 && (best < 0 || cnt[i] < cnt[best])) order.push_back(i);
+            sort(order.begin(), order.end(), [&](int i, int j) { return cnt[i] < cnt[j]; });
+            vector<Mask> gone;
+            // Plain to see: it leaves a pocket too small for any piece, or nothing fits across a clue.
+            bool plain = false;
+            auto clash = [&](const Cand &c) {
+                for (Mask left = b.full() & ~c.m, near = c.adj; near;) {
+                    Mask m = near & -near;
+                    for (bool more = true; more;) { Mask o = 0; for (Mask t = m; t; t &= t - 1) o |= b.nbm[low(t)] & ~apart[low(t)] & left & ~m; more = o; m |= o; }
+                    int need = lo; for (Mask t = m; t; t &= t - 1) if (area[low(t)]) need = max(need, area[low(t)]);
+                    if (pop(m) < need) return true;
+                    near &= ~m;
+                }
+                for (auto &k : edgeClues) if (((c.m >> k.a) ^ (c.m >> k.b)) & 1) {
+                    int j = c.m >> k.a & 1 ? k.b : k.a; bool fits = false;
+                    for (auto &d : live) if ((d.m >> j & 1) && pairOk(c, d)) { fits = true; break; }
+                    if (!fits) return true;
+                }
+                // Lead round the option, as the corners and the sides of its neighbours see it.
+                auto now = [&](int i, int j) { bool p = c.m >> i & 1, q = c.m >> j & 1; return p && q ? 1 : p != q ? 0 : known(i, j); };
+                for (auto &k : watch) {
+                    auto &v = b.verts[k.a]; bool fits = false; int in = 0;
+                    for (int i : v) in += c.m >> i & 1;
+                    if (!in) continue;
+                    for (int code = 0; code < 256 && !fits; code++) {
+                        int o[4] = {code & 3, code >> 2 & 3, code >> 4 & 3, code >> 6 & 3}; bool ok = (int)set<int>(o, o + 4).size() == k.n;
+                        for (int i = 0; i < 4 && ok; i++) for (int j = 0; j < i; j++) { int z = now(v[i], v[j]); if (z >= 0 && z != (o[i] == o[j])) { ok = false; break; } }
+                        fits = ok;
+                    }
+                    if (!fits) return true;
+                }
+                if (s.bricky || s.loopy) for (auto &p : b.points) if ((p.cells & c.m) && (p.cells & ~c.m)) {
+                    int lead = p.frame, blank = 0;
+                    for (auto &e : p.lines) { int z = now(e[0], e[1]); lead += z == 0; blank += z < 0; }
+                    if (!blank && ((s.bricky && lead == 4) || (s.loopy && lead % 2))) return true;
+                }
+                for (Mask t = c.adj; t; t &= t - 1) {
+                    int i = low(t), shut = 0, wide = 0; if (pali[i] < 0) continue;
+                    for (int d = 0; d < 4; d++) { int j = b.nb[i][d], z = j < 0 ? 0 : now(i, j); if (z == 0) shut |= 1 << d; else if (z < 0) wide |= 1 << d; }
+                    bool fits = false;
+                    for (int more = wide;; more = (more - 1) & wide) {
+                        int o = shut | more, n = __builtin_popcount(o), say = n == 2 ? (o == 5 || o == 10 ? 3 : 2) : n < 2 ? n : n + 1;
+                        if (say == pali[i]) { fits = true; break; }
+                        if (!more) break;
+                    }
+                    if (!fits) return true;
+                }
+                return false;
+            };
+            if (s.match) {  // one shape for the whole pane: some cell shows that this one fails
+                map<int, Mask> cover; for (auto &c : live) cover[c.shape] |= c.m;
+                set<int> out; for (auto &k : cover) if (k.second != b.full()) out.insert(k.first);
+                if (!out.empty()) {
+                    live.erase(remove_if(live.begin(), live.end(), [&](const Cand &c) { return out.count(c.shape); }), live.end());
+                    w.looks++; w.load += log2(1.0 + out.size()); w.wide = max(w.wide, (int)min<size_t>(out.size(), 12)); if (!w.first) w.first = 1;
+                    continue;
+                }
+            }
+            for (int i : order) {
+                for (auto &c : live) if ((c.m >> i & 1) && clash(c)) gone.push_back(c.m);
+                if (!gone.empty()) { cost = cnt[i]; plain = true; break; }
+            }
+            if (!plain) for (int i : order) {
+                if (cnt[i] > 24 || (best >= 0 && cnt[i] * 4 >= cnt[best])) break;
+                for (auto &c : live) if (c.m >> i & 1) {
+                    Mask cover = c.m;
+                    for (auto &k : live) if ((k.m & ~cover) && pairOk(c, k)) cover |= k.m;
+                    if (b.full() & ~cover) gone.push_back(c.m);
+                }
+                if (!gone.empty()) { cost = cnt[i]; break; }
+            }
+            if (!gone.empty()) {
+                live.erase(remove_if(live.begin(), live.end(), [&](const Cand &c) { return find(gone.begin(), gone.end(), c.m) != gone.end(); }), live.end());
+                int felt = plain ? cost : cost * 4;
+                (plain ? w.looks : w.ifs)++; w.load += (plain ? 0 : 1) + log2(1.0 + cost); w.wide = max(w.wide, felt); if (!w.first) w.first = felt;
+                continue;
+            }
+            if (best < 0) return w;
+            cost = cnt[best];
+            Mask b2 = both[best], a2 = any[best], x2 = b.dilate(b2) & ~a2;
+            for (Mask t = b2; t; t &= t - 1) join(best, low(t));
+            for (Mask t = x2; t; t &= t - 1) part(best, low(t));
+            // Finished pieces rule out others: the same shape, or the same size next door.
+            vector<Cand> set;
+            for (auto &c : live) if (with[low(c.m)] == c.m && !(c.adj & ~apart[low(c.m)])) set.push_back(c);
+            for (auto &p : set) live.erase(remove_if(live.begin(), live.end(), [&](const Cand &c) { return c.m != p.m && !pairOk(p, c); }), live.end());
+            w.looks++; w.load += log2(1.0 + cost); w.wide = max(w.wide, cost); w.widest = max(w.widest, cost); if (!w.first) w.first = cost;
+        }
+        return w;
+    }
 };
 
 static vector<string> makeMask(const Spec &s) {
@@ -736,7 +934,8 @@ static int compose(const Spec &s, double limit) {
     double t0 = now();
     vector<string> mask = makeMask(s);
     Board b; b.build(s.w, s.h, mask);
-    vector<vector<int>> turns, facing;  // where each cell goes, and where right, down, left and up go
+    // Where each cell goes, and where right, down, left and up go: for the answer, then for the clues.
+    vector<vector<int>> turns, lays, facing;
     auto add = [&](auto f) {
         vector<int> p, way;
         const int dx[] = {1, 0, -1, 0}, dy[] = {0, 1, 0, -1};
@@ -748,11 +947,16 @@ static int compose(const Spec &s, double limit) {
         turns.push_back(p);
     };
     int W = s.w - 1, H = s.h - 1;
-    add([](int x, int y) { return make_pair(x, y); });
-    if (s.fold == "turn") { add([&](int x, int y) { return make_pair(H - y, x); }); add([&](int x, int y) { return make_pair(y, W - x); }); }
-    if (s.fold == "turn" || s.fold == "half") add([&](int x, int y) { return make_pair(W - x, H - y); });
-    if (s.fold == "mirror") add([&](int x, int y) { return make_pair(W - x, y); });
-    if (s.fold == "flip") add([&](int x, int y) { return make_pair(x, H - y); });
+    auto repeat = [&](const string &how) {
+        turns.clear(); facing.clear();
+        add([](int x, int y) { return make_pair(x, y); });
+        if (how == "turn") { add([&](int x, int y) { return make_pair(H - y, x); }); add([&](int x, int y) { return make_pair(y, W - x); }); }
+        if (how == "turn" || how == "half" || how == "four") add([&](int x, int y) { return make_pair(W - x, H - y); });
+        if (how == "mirror" || how == "four") add([&](int x, int y) { return make_pair(W - x, y); });
+        if (how == "flip" || how == "four") add([&](int x, int y) { return make_pair(x, H - y); });
+    };
+    repeat(s.fold); lays = turns;
+    if (!s.lay.empty()) { auto answer = turns; repeat(s.lay); lays = turns; turns = answer; }
     auto image = [&](Mask m, const vector<int> &p) { Mask o = 0; for (; m; m &= m - 1) o |= Mask(1) << p[low(m)]; return o; };
 
     Problem gen(s, b, {}, true); gen.cap = 300000;
@@ -798,8 +1002,9 @@ static int compose(const Spec &s, double limit) {
         }
         return true;
     };
-    long made = 0, sound = 0, one = 0;
-    while (now() - t0 < limit) {
+    long made = 0, sound = 0, one = 0; double top = 99;
+    while (now() - t0 < limit && !(s.load && top < (b.n < 26 ? 2.4 : 1.4) + 0.25 * (now() - t0))) {
+        if (s.load && !one && sound > 150 && now() - t0 > limit * 0.35) break;  // these rules do not get on
         vector<Mask> parts; Mask left = b.full(); int steps = 0;
         function<bool()> fill = [&]() {
             if (!left) return true;
@@ -835,12 +1040,14 @@ static int compose(const Spec &s, double limit) {
         auto want = [&](int t) { return s.clue.count(TN[t]) && s.clue.at(TN[t]).second > 0; };
         vector<Clue> fixed; bool fits = true; Mask used = 0;
         auto stamp = [&](int kinds, bool solo) {
+            fixed.clear(); used = 0; fits = true;
             for (int k = 0; k < kinds && fits; k++) {
                 vector<int> has(sol.size(), 0);
                 for (size_t r = 0; r < sol.size() && fits; r++) if (!has[r]) {
                     vector<int> spots;
                     for (int i = 0; i < b.n; i++) if (own[i] == (int)r && !(used >> i & 1)) {
-                        bool stays = true; for (auto &p : turns) if (own[p[i]] == (int)r && p[i] != i) stays = false;
+                        bool stays = true;
+                        for (auto &p : lays) for (auto &q : lays) if (has[own[p[i]]] || (used >> p[i] & 1) || (own[p[i]] == own[q[i]] && p[i] != q[i])) stays = false;
                         if (stays) spots.push_back(i);
                     }
                     if (spots.empty()) { fits = false; break; }
@@ -848,8 +1055,8 @@ static int compose(const Spec &s, double limit) {
                     vector<int> ts; for (int q : {AREA, POLY, PALI, COMPASS}) if (solo && want(q)) ts.push_back(q);
                     if (!ts.empty() && rnd(100) >= s.solitude) t = ts[rnd(ts.size())];
                     int shown = 1 + rnd(15);
-                    for (size_t q = 0; q < turns.size(); q++) if (!has[own[turns[q][i]]]) {
-                        int j = turns[q][i], o = own[j]; has[o] = 1; used |= Mask(1) << j;
+                    for (size_t q = 0; q < lays.size(); q++) if (!has[own[lays[q][i]]]) {
+                        int j = lays[q][i], o = own[j]; has[o] = 1; used |= Mask(1) << j;
                         if (t == COMPASS) {
                             int n = 0; for (int d = 0; d < 4; d++) n |= 255 << (8 * d);
                             for (int d = 0; d < 4; d++) if (shown >> d & 1) { int e = facing[q][d]; n = (n & ~(255 << (8 * e))) | pop(sol[o].m & b.side[j][e]) << (8 * e); }
@@ -860,16 +1067,18 @@ static int compose(const Spec &s, double limit) {
                 }
             }
         };
-        if (s.rose) stamp(s.rose, false); else if (s.solitude >= 0) stamp(1, true);
+        for (int go = 0; go < (s.lay.empty() ? 1 : 60); go++) {
+            if (s.rose) stamp(s.rose, false); else if (s.solitude >= 0) stamp(1, true);
+            if (fits) break;
+        }
         if (!fits) continue;
 
         // Everything true of the answer, in groups that repeat with it.
         vector<vector<Clue>> groups; map<int, int> say;
         auto group = [&](const Clue &k, auto moved) {
             vector<Clue> g;
-            for (auto &p : turns) { Clue c = moved(p); if (none_of(g.begin(), g.end(), [&](const Clue &d) { return d.a == c.a && d.b == c.b; })) g.push_back(c); }
-            for (auto &c : g) if (c.a < k.a || (c.a == k.a && c.b < k.b)) return;
-            if (s.alike && say.count(k.type) && say[k.type] != k.n) return;
+            for (auto &p : lays) { Clue c = moved(p); if (c.type < 0 || (s.alike && say.count(c.type) && say[c.type] != c.n)) return; if (none_of(g.begin(), g.end(), [&](const Clue &d) { return d.a == c.a && d.b == c.b; })) g.push_back(c); }
+            for (auto &c : g) if (make_pair(min(c.a, c.b), max(c.a, c.b)) < make_pair(min(k.a, k.b), max(k.a, k.b))) return;
             groups.push_back(g);
         };
         if (s.alike) {
@@ -893,16 +1102,18 @@ static int compose(const Spec &s, double limit) {
             for (int d = 0; d < 4; d++) n |= (shown >> d & 1 ? pop(sol[own[i]].m & b.side[i][d]) : 255) << (8 * d);
             return n;
         };
+        // For a compass the places repeat and the directions turn with them.
         auto turned = [&](int shown, int k) { int o = 0; for (int d = 0; d < 4; d++) if (shown >> d & 1) o |= 1 << facing[k][d]; return o; };
         auto counts = [&](int n) { vector<int> v; for (int d = 0; d < 4; d++) v.push_back(compassAt(n, d)); sort(v.begin(), v.end()); int o = 0; for (int x : v) o = o * 256 + x; return o; };
         if (s.solitude < 0 && want(COMPASS)) for (int i = 0; i < b.n; i++) if (!(used >> i & 1)) for (int go = 0; go < 2; go++) {
             int shown = go ? 15 : 1 + rnd(15); bool stays = true;
-            for (size_t k = 0; k < turns.size(); k++) if (turns[k][i] == i && turned(shown, k) != shown) stays = false;
+            for (size_t k = 0; k < lays.size(); k++) if (lays[k][i] == i && turned(shown, k) != shown) stays = false;
             if (!stays) continue;
             if (s.alike && say.count(COMPASS) && counts(compassOf(i, shown)) != say[COMPASS]) continue;
             size_t k = 0; vector<Clue> g; bool first = true;
-            for (; k < turns.size(); k++) {
-                Clue c{COMPASS, turns[k][i], 0, compassOf(turns[k][i], turned(shown, k))};
+            for (; k < lays.size(); k++) {
+                Clue c{COMPASS, lays[k][i], 0, compassOf(lays[k][i], turned(shown, k))};
+                if (s.alike && say.count(COMPASS) && counts(c.n) != say[COMPASS]) first = false;
                 if (c.a < i) first = false;
                 if (none_of(g.begin(), g.end(), [&](const Clue &d) { return d.a == c.a; })) g.push_back(c);
             }
@@ -912,23 +1123,24 @@ static int compose(const Spec &s, double limit) {
             map<vector<int>, int> spot;
             auto key = [&](array<int, 4> v) { vector<int> k(v.begin(), v.end()); sort(k.begin(), k.end()); return k; };
             for (size_t v = 0; v < b.verts.size(); v++) spot[key(b.verts[v])] = v;
-            for (size_t v = 0; v < b.verts.size(); v++) {
-                set<int> o; for (int j : b.verts[v]) o.insert(own[j]);
-                group({WATCH, (int)v, 0, (int)o.size()}, [&](const vector<int> &p) { array<int, 4> q = b.verts[v]; for (int &j : q) j = p[j]; return Clue{WATCH, spot[key(q)], 0, (int)o.size()}; });
-            }
+            auto meet = [&](int v) { set<int> o; for (int j : b.verts[v]) o.insert(own[j]); return (int)o.size(); };
+            for (size_t v = 0; v < b.verts.size(); v++)
+                group({WATCH, (int)v, 0, meet(v)}, [&](const vector<int> &p) { array<int, 4> q = b.verts[v]; for (int &j : q) j = p[j]; int u = spot[key(q)]; return Clue{WATCH, u, 0, meet(u)}; });
         }
         for (auto &e : b.edges) if (own[e[0]] != own[e[1]]) {
-            const Cand &A = sol[own[e[0]]], &B = sol[own[e[1]]];
-            auto edge = [&](int t, int n) { group({t, min(e[0], e[1]), max(e[0], e[1]), n}, [&](const vector<int> &p) { return Clue{t, min(p[e[0]], p[e[1]]), max(p[e[0]], p[e[1]]), n}; }); };
-            if (want(GEM) && A.shape == B.shape) edge(GEM, 0);
-            if (want(DELTA) && A.shape != B.shape) edge(DELTA, 0);
-            if (want(DIFF)) edge(DIFF, abs(A.size - B.size));
-            if (want(INEQ) && A.size != B.size) {
-                int p0 = A.size > B.size ? e[0] : e[1], q0 = p0 == e[0] ? e[1] : e[0];
-                group({INEQ, p0, q0, 0}, [&](const vector<int> &p) { return Clue{INEQ, p[p0], p[q0], 0}; });
+            auto tell = [&](int t, int x, int y) {
+                const Cand &X = sol[own[x]], &Y = sol[own[y]];
+                bool ok = own[x] != own[y] && (t == GEM ? X.shape == Y.shape : t == DELTA ? X.shape != Y.shape : t == INEQ ? X.size != Y.size : true);
+                if (t == INEQ && X.size < Y.size) swap(x, y);
+                if (t != INEQ && x > y) swap(x, y);
+                return Clue{ok ? t : -1, x, y, t == DIFF ? abs(X.size - Y.size) : 0};
+            };
+            for (int t : {GEM, DELTA, DIFF, INEQ}) if (want(t)) {
+                Clue k = tell(t, e[0], e[1]);
+                if (k.type >= 0 && (t != DIFF || k.n || rnd(3) == 0)) group(k, [&](const vector<int> &p) { return tell(t, p[k.a], p[k.b]); });
             }
         }
-        double sc = 0; int tr = 9;
+        double sc = 0; int tr = 9; bool on_ = false; Problem::Walk path;
         auto flat = [&](const vector<vector<Clue>> &g) { vector<Clue> all = fixed; for (auto &q : g) all.insert(all.end(), q.begin(), q.end()); return all; };
         auto clear = [&](const vector<vector<Clue>> &g) {  // at most one clue to a cell or a line
             set<array<int, 3>> on;
@@ -938,7 +1150,13 @@ static int compose(const Spec &s, double limit) {
         auto solvable = [&](const vector<vector<Clue>> &g) {
             Problem p(s, b, flat(g), false);
             if (bounded) p.refilter(base); else p.enumerate();
-            if (p.overflow || p.count(2, 4000) != 1) return false;
+            if (p.overflow) return false;
+            if (s.load) {
+                auto w = p.walk();
+                if (!w.done || w.ifs > s.ifs || w.wide > s.wide || (on_ && w.load > s.load * 1.25 + 2)) return false;
+                sc = w.load; tr = 2; path = w; return true;
+            }
+            if (p.count(2, 4000) != 1) return false;
             double z = 0; int q = p.grade(2, z);
             if (q > min(s.tier, 2)) return false;
             sc = z; tr = q; return true;
@@ -948,7 +1166,9 @@ static int compose(const Spec &s, double limit) {
             shuffle(groups.begin(), groups.end(), rng);
             vector<vector<Clue>> on;
             for (auto &g : groups) { on.push_back(g); if (!clear(on)) on.pop_back(); }
-            if (!solvable(on)) break;
+            on_ = false;
+            if (!solvable(on) || (s.load && sc > s.load * 1.25 + 2)) break;
+            on_ = true;
             for (int chunk = max(1, (int)on.size() / 3); chunk >= 1; chunk /= 2)
                 for (int i = 0; i < (int)on.size();) {
                     vector<vector<Clue>> less;
@@ -963,11 +1183,16 @@ static int compose(const Spec &s, double limit) {
             if (!within) continue;
             one++;
             double cost = fabs(sc - s.target) + 0.45 * on.size() + (same.size() == 1 && !s.match ? 1.5 : 0);
+            // Effort as asked, a way in that can be found, one step that opens a good part of the pane, and few clues.
+            if (s.load) cost = 5 * fabs(log((sc + 4) / (s.load + 4))) + 9.0 * all.size() / b.n + dullness(s, b, sol, all) + 0.06 * max(0, path.first - 8)
+                + 2 * max(0.0, 0.3 - double(path.leap) / b.edges.size()) + 0.15 * path.ifs + (path.looks + path.ifs < 2 ? 1 : 0);
             string key; for (int i = 0; i < b.n; i++) for (int e : b.nb[i]) key += e >= 0 && own[e] != own[i] ? '1' : '0';
             if (best.count(key) && best[key].first <= cost) continue;
             if (best.size() >= 40) { double worst = 0; for (auto &q : best) worst = max(worst, q.second.first); if (cost >= worst) continue; }
             if (idleRule(s, b, all, sol)) continue;
+            if (s.load) { Problem p(s, b, all, false); p.enumerate(); if (p.count(2, 400000) != 1) continue; }
             best[key] = {cost, toJson(s, b, mask, sol, own, all, tr, sc)};
+            top = min(top, cost);
         }
     }
     vector<pair<double, string>> out; for (auto &q : best) out.push_back(q.second);
@@ -977,7 +1202,28 @@ static int compose(const Spec &s, double limit) {
     return out.empty();
 }
 
+// Reads finished panes as spec lines with given=type:a:b:n and prints how a person gets through each.
+static int walkAll(const char *path) {
+    ifstream f(path); string line;
+    while (getline(f, line)) {
+        size_t at = line.find(" given=");
+        Spec s = parseSpec(line.substr(0, at));
+        Board b; b.build(s.w, s.h, s.mask);
+        vector<Clue> all;
+        for (auto &g : split(line.substr(at + 7), ',')) {
+            auto v = split(g, ':'); int t = find(TN, TN + NTYPES, v[0]) - TN;
+            all.push_back({t, stoi(v[1]), stoi(v[2]), t == POLY ? shapeId(parseShape(v[3])) : stoi(v[3])});
+        }
+        Problem p(s, b, all, false); p.enumerate();
+        auto w = p.walk();
+        printf("%s %d %d %d %d %d %d %d %d %.1f %d\n", s.id.c_str(), w.done, w.first, w.wide, w.widest, w.looks, w.ifs, w.easy, w.leap, w.load, (int)p.cands.size());
+        fflush(stdout);
+    }
+    return 0;
+}
+
 int main(int argc, char **argv) {
+    if (argc == 3 && string(argv[1]) == "walk") return walkAll(argv[2]);
     if (argc < 5) { fprintf(stderr, "gen specs id seconds seed\n"); return 2; }
     ifstream f(argv[1]); string line, id = argv[2]; Spec s; bool ok = false;
     while (getline(f, line)) if (line.size() && line[0] != '#') { stringstream ss(line); string t; ss >> t; if (t == id) { s = parseSpec(line); ok = true; } }

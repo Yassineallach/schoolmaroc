@@ -5,8 +5,8 @@ const ISLANDS := Isles.LIST
 ## Share of an island's visible panes that opens the next bridge.
 const GATE := 0.7
 const GATE_MOST := 12  # and never more than this many
-## The solver's score below which a pane is rated 1, 2, 3 and so on. The rest are 7.
-const STEPS: Array[float] = [6.0, 9.0, 12.0, 15.5, 18.5, 21.5]
+## The effort (see tools/puzzlegen/walk.py) below which a pane is rated 1, 2, 3 and so on. The rest are 7.
+const STEPS: Array[float] = [4.0, 8.0, 14.0, 22.0, 34.0, 50.0]
 const TIERS: Array[String] = ["Clear", "Amber", "Ruby"]
 
 var panes := {}  # id -> Pane, not ready to play until asked for with pane()

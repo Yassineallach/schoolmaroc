@@ -568,8 +568,8 @@ func data() -> void:
 	for version: int in range(1, Save.VERSION + 1):
 		Save.restore({"version": version, "solved": {"5-8": true, "3-14": true}, "boards": {"1-3": board, "5-8": board, "3-14": board, "7-12": board}, "custom": [own]})
 		check(Save.boards.has("1-3"), "a board of a pane that stayed is kept")
-		check(Save.boards.has("5-8") == (version >= 2) and Save.boards.has("3-14") == (version >= 3), "a board of a remade pane goes only with an old save")
-		check(Save.boards.has("7-12") == (version >= 4), "and one remade later goes with a later save too")
+		check(Save.boards.has("5-8") == (version >= 9) and Save.boards.has("3-14") == (version >= 3), "a board of a remade pane goes only with an old save")
+		check(Save.boards.has("7-12") == (version >= 9), "and one remade later goes with a later save too")
 		check(Save.is_solved("5-8") and Save.is_solved("3-14") and Save.custom.size() == 1, "what was restored stays")
 		check(Save.custom[0].verified == (version >= 2), "an old Mingle pane has to be tested again")
 	_main().start_again()

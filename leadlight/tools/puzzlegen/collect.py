@@ -77,4 +77,5 @@ def main():
     print("%d panes on the new islands" % total)
 
 
-main()
+if __name__ == "__main__":
+    main()
