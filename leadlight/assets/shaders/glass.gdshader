@@ -151,12 +151,9 @@ void fragment() {
 		// Glass that does not fit yet is dull and scratched.
 		vec3 dull = vec3(dot(bright, vec3(0.3, 0.55, 0.15)));
 		float scratch = textureLod(grain, vec2(p.x + p.y, (p.x - p.y) * 0.12) * 0.42, level).r;
-		scratch = smoothstep(0.66, 0.84, scratch) * 0.09;
+		scratch = smoothstep(0.7, 0.73, scratch) * 0.07;
 		vec3 off_col = number < 0 ? bright * 0.82 : mix(dull, bright, 0.72) * 0.62 + scratch;
 		col = mix(off_col, bright, lit);
-		// The light behind the pane is strongest above its middle.
-		vec2 from = (p / grid - vec2(0.44, 0.36)) * vec2(1.0, 0.9);
-		col *= 1.12 - 0.42 * dot(from, from);
 		if (patterns && number >= 0 && shade > 0.5) {
 			float m = pattern(p, number, cell);
 			col = mix(col, dot(g.rgb, vec3(0.3, 0.55, 0.15)) > 0.42 ? col * 0.62 : col * 0.72 + 0.26, m * 0.75);
@@ -186,7 +183,7 @@ void fragment() {
 		col = mix(col, vec3(1.0, 0.98, 0.93), cut_in.x * mix(0.72, 1.0, strong));
 
 		// Shadow of the lead on the glass.
-		col *= mix(0.42, 1.0, smoothstep(-0.055, 0.085, gap));
+		col *= mix(0.62, 1.0, smoothstep(0.012, 0.012 + 1.4 / cell, gap));
 		col *= 1.0 + 0.5 * s.g + 0.05 * solved;
 		if (s.b > 0.0) {
 			// Each line of the hatching is one stroke of the pen, a little later than its neighbour.
@@ -211,7 +208,7 @@ void fragment() {
 				if (glass_at(n) > 0.5) near = min(near, length(max(abs(from - vec2(n) - 0.5) - 0.5, 0.0)));
 			}
 		}
-		alpha = 0.62 * (1.0 - smoothstep(0.03, 0.24, near));
+		alpha = 0.55 * (1.0 - smoothstep(0.07, 0.07 + 1.4 / cell, near));
 		float halo = heat * exp(-max(gap, 0.0) * 9.0) * smoothstep(pad, pad * 0.4, near);
 		col = vec3(1.0, 0.52, 0.16) * halo;
 		alpha = max(alpha, halo * 0.8);
@@ -220,13 +217,15 @@ void fragment() {
 	if (cover > 0.0) {
 		vec3 normal = vec3(best.yz, sqrt(max(0.0, 1.0 - dot(best.yz, best.yz))));
 		float lit = dot(normal, normalize(vec3(-0.46, -0.62, 0.64)));
-		float spec = pow(max(0.0, dot(normal, normalize(vec3(-0.25, -0.34, 0.9)))), 26.0);
-		float rough = textureLod(grain, p * 0.6, level + 2.0).r;
-		vec3 body = mix(vec3(0.17, 0.195, 0.225), vec3(0.74, 0.50, 0.20), solved);
-		vec3 shine = mix(vec3(0.52, 0.57, 0.62), vec3(1.0, 0.86, 0.56), solved);
-		vec3 metal = body * (0.38 + 0.95 * max(0.0, lit)) * (0.86 + 0.28 * rough) + shine * spec * (0.55 + 0.45 * rough);
+		// Three flat tones and a line of ink. The slope changes fast, so its edges are softened by a pixel.
+		float px = 0.9 / (cell * LEAD);
+		vec3 low = mix(vec3(0.17, 0.20, 0.25), vec3(0.69, 0.40, 0.13), solved);
+		vec3 mid = mix(vec3(0.29, 0.34, 0.40), vec3(0.94, 0.65, 0.23), solved);
+		vec3 high = mix(vec3(0.55, 0.62, 0.69), vec3(1.0, 0.89, 0.56), solved);
+		vec3 metal = mix(low, mid, smoothstep(0.46 - px * 0.5, 0.46 + px * 0.5, lit));
+		metal = mix(metal, high, smoothstep(0.93 - px * 0.2, 0.93 + px * 0.2, lit));
 		float rim = length(best.yz);
-		metal = mix(metal, vec3(0.03, 0.035, 0.045) + 0.06 * solved * vec3(1.0, 0.5, 0.1), smoothstep(0.80, 0.93, rim));
+		metal = mix(metal, mix(vec3(0.05, 0.05, 0.085), vec3(0.2, 0.09, 0.05), solved), smoothstep(0.76 - px * 0.5, 0.76 + px * 0.5, rim));
 		metal = mix(metal, vec3(1.0), strong * (1.0 - smoothstep(0.30, 0.42, rim)));
 		metal = mix(metal, vec3(1.0), white * mark_ink * mark_drawn);
 		vec2 off = refused.z == 0.0 ? vec2(p.x - refused.x - 1.0, p.y - refused.y - 0.5) : vec2(p.y - refused.y - 1.0, p.x - refused.x - 0.5);

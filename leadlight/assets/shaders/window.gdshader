@@ -16,7 +16,7 @@ void fragment() {
 	if (patterns && lit > 0.5) col = mix(col, dot(COLOR.rgb, vec3(0.3, 0.55, 0.15)) > 0.42 ? col * 0.62 : col * 0.72 + 0.26, pattern(p, int((1.0 - COLOR.a) * 20.0 + 0.5), unit) * 0.75);
 	if (drift > 0.0) {
 		float sun = textureLod(grain, at * 0.0007 + vec2(time * 0.012, time * 0.005), 0.0).r;
-		col += lit * smoothstep(0.35, 0.95, sun) * (COLOR.rgb * 0.7 + vec3(0.12, 0.10, 0.05));
+		col += lit * 0.32 * smoothstep(0.68, 0.7, sun) * (COLOR.rgb * 0.7 + vec3(0.12, 0.10, 0.05));
 	}
 	COLOR = vec4(mix(col * 0.7, col, lit), 1.0);
 }

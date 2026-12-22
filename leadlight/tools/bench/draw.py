@@ -1,7 +1,7 @@
-"""Draws the glass texture, the wood, the paper grain and the props on the bench.
+"""Draws the glass texture, the wood and the props on the bench, cel-shaded like the islands.
 
-Every prop is a stack of small height maps lit from the top left, so all of them share the
-light that the lead and the paper use. Run: python3 tools/bench/draw.py  (needs numpy, Pillow)
+Every prop is a stack of small height maps lit from the top left. The light falls in three flat
+steps, and every part gets a line of ink and a hard shadow. Run: python3 tools/bench/draw.py  (needs numpy, Pillow)
 """
 import sys
 from pathlib import Path
@@ -12,14 +12,12 @@ from PIL import Image, ImageFilter
 ROOT = Path(__file__).resolve().parents[2] / "assets"
 LIGHT = np.array([-0.46, -0.62, 0.64])
 LIGHT = LIGHT / np.linalg.norm(LIGHT)
+INK = np.array([0.075, 0.065, 0.11])
+INK_WIDTH = 1.4
 
 
 def rgb(h):
     return np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)]) / 255
-
-
-def unit(a):
-    return (a - a.min()) / (a.max() - a.min())
 
 
 def noise(shape, fx, fy, seed, power=1.0):
@@ -44,66 +42,43 @@ def warp(a, dx, dy):
     return (g(x0, y0) * (1 - u) + g(x0 + 1, y0) * u) * (1 - v) + (g(x0, y0 + 1) * (1 - u) + g(x0 + 1, y0 + 1) * u) * v
 
 
-def blur(a, r):
-    im = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
-    return np.asarray(im.filter(ImageFilter.GaussianBlur(r))) / 255
-
-
 def save(a, name):
     a = (np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8)
     Image.fromarray(a).save(ROOT / name, optimize=True)
 
 
 def glass():
-    """Red: streaks. Green: tone of a facet. Blue: ridges between facets. Alpha: bubbles."""
-    n = 512
+    """Red: scratches on glass that does not fit yet. Green: facets in three flat tones."""
+    n, big = 512, 2048
     s = noise((n, n), 5, 26, 1, 0.6)
     s = warp(s, noise((n, n), 3, 3, 2) * 16, noise((n, n), 3, 3, 3) * 15)
     s = 0.5 + 0.21 * s + 0.05 * noise((n, n), 40, 60, 4, 0.2)
     rng = np.random.default_rng(12)
-    pts = rng.random((46, 2)) * n
-    y, x = np.mgrid[0:n, 0:n].astype(float)
-    x = x + noise((n, n), 4, 4, 5) * 3
-    d = []
-    for px, py in pts:
-        dx = (x - px + n / 2) % n - n / 2
-        dy = (y - py + n / 2) % n - n / 2
-        d.append(np.hypot(dx * 0.82 + dy * 0.2, dy * 1.15 - dx * 0.12))
-    d = np.array(d)
-    order = np.argsort(d, axis=0)
-    near, far = np.take_along_axis(d, order[:1], 0)[0], np.take_along_axis(d, order[1:2], 0)[0]
-    who = order[0]
-    lean = rng.random(len(pts)) * np.pi * 2
-    rx = (x - pts[who, 0] + n / 2) % n - n / 2
-    ry = (y - pts[who, 1] + n / 2) % n - n / 2
-    tone = rng.permutation(len(pts))[who] / (len(pts) - 1)
-    tone = 0.16 + 0.68 * tone + (rx * np.cos(lean[who]) + ry * np.sin(lean[who])) / 330
-    ridge = np.exp(-((far - near) / 5.0) ** 2) * (0.45 + 0.55 * rng.random(len(pts))[who])
-    seeds = np.zeros((n, n))
-    for _ in range(46):
-        bx, by, r = rng.random() * n, rng.random() * n, 0.9 + rng.random() ** 3 * 2.0
-        dx = (np.arange(n)[None] - bx + n / 2) % n - n / 2
-        dy = (np.arange(n)[:, None] - by + n / 2) % n - n / 2
-        q = np.hypot(dx * 0.75, dy) / r
-        seeds = np.maximum(seeds, np.exp(-((q - 0.8) * 3) ** 2) * np.where(dx + dy < 0, 1, 0.45))
-    save(np.dstack([s, tone, ridge, 0.4 + 0.6 * seeds]), "glass/glass.png")
-
-
-def paper():
-    n = 256
-    f = 0.6 * noise((n, n), 70, 70, 21, 0.2) + 0.45 * noise((n, n), 22, 40, 22, 0.4) + 0.5 * noise((n, n), 4, 4, 23)
-    specks = noise((n, n), 60, 60, 24, 0.0)
-    save(0.955 + 0.017 * f - 0.05 * (specks > 3.0), "bench/paper.png")
+    pts = rng.random((46, 2)) * big
+    y, x = np.mgrid[0:big, 0:big].astype(np.float32)
+    near = np.full((big, big), np.inf, np.float32)
+    tone = np.zeros((big, big), np.uint8)
+    for (px, py), t in zip(pts, rng.permutation(len(pts))):
+        dx = (x - px + big / 2) % big - big / 2
+        dy = (y - py + big / 2) % big - big / 2
+        d = np.hypot(dx * 0.82 + dy * 0.2, dy * 1.15 - dx * 0.12)
+        mine = d < near
+        near[mine], tone[mine] = d[mine], (51, 128, 204)[t % 3]
+    tone = np.asarray(Image.fromarray(tone).resize((n, n), Image.BOX)) / 255
+    save(np.dstack([s, tone, 0 * s]), "glass/glass.png")
 
 
 def wood():
-    h, w = 512, 1024
+    """Four flat planks with inked seams and a few drawn lines of grain, at twice the size."""
+    h, w = 1024, 2048
     y = np.arange(h)[:, None] / h * np.ones((1, w))
-    bend = noise((h, w), 2, 3, 31) * 0.16 + noise((h, w), 5, 8, 32) * 0.045
-    rings = 0.5 + 0.5 * np.sin(2 * np.pi * (11 * y + bend * 5))
-    fibre = noise((h, w), 9, 190, 33, 0.25)
-    pores = np.clip(noise((h, w), 40, 240, 34, 0.0) - 1.1, 0, 2)
-    grain = 0.52 + 0.21 * (rings ** 2.2 - 0.38) + 0.045 * fibre - 0.12 * pores
+    bend = noise((h, w), 2, 3, 31) * 0.16 + noise((h, w), 4, 5, 32) * 0.04
+    rings = 11 * y + bend * 5
+    press = noise((h, w), 5, 14, 33, 0.4)  # how hard the pen is pressed
+    edge = np.abs((rings + 0.5) % 1 - 0.5) / np.maximum(np.hypot(*np.gradient(rings)), 1e-4)
+    ink = np.clip((press - 0.1) * 2.6 - edge + 0.5, 0, 1)
+    band = np.clip((noise((h, w), 2, 9, 35) - 0.75) * 40, 0, 1)
+    grain = 0.66 - 0.09 * band - 0.24 * ink
     out = np.zeros((h, w))
     rng = np.random.default_rng(5)
     planks = 4
@@ -112,21 +87,13 @@ def wood():
         part = np.roll(grain, int(rng.random() * w), axis=1)[k * ph:(k + 1) * ph]
         if k % 2:
             part = part[:, ::-1]
-        part = part + [0.03, -0.035, 0.0, -0.015][k]
-        t = np.arange(ph)
-        edge = np.minimum(t, ph - 1 - t)
-        lip = np.where(t < 5, 0.10 * (1 - t / 5), 0) - np.where(ph - 1 - t < 5, 0.10 * (1 - (ph - 1 - t) / 5), 0)
-        seam = np.where(edge < 2, 0.24, 1.0)
-        out[k * ph:(k + 1) * ph] = (part + lip[:, None]) * seam[:, None]
-    # Marks a cutting wheel leaves behind.
-    yy, xx = np.mgrid[0:h, 0:w]
-    for _ in range(26):
-        a, cx, cy, ln = rng.normal(0.35, 0.5), rng.random() * w, rng.random() * h, 30 + rng.random() * 120
-        dx, dy = (xx - cx + w / 2) % w - w / 2, (yy - cy + h / 2) % h - h / 2
-        u, v = dx * np.cos(a) + dy * np.sin(a), dy * np.cos(a) - dx * np.sin(a)
-        fade = np.clip(1 - np.abs(u) / ln, 0, 1) ** 0.5
-        out += fade * (0.07 * np.exp(-((v - 1.2) / 0.8) ** 2) - 0.12 * np.exp(-(v / 0.8) ** 2))
-    save(out, "bench/wood.png")
+        t = np.arange(ph)[:, None] + 2.0 * noise((1, w), 9, 1, 60 + k)
+        part = part * [1.06, 0.93, 1.0, 0.86][k]
+        part = np.where(t < 13, part + 0.13, np.where(t > ph - 13, part - 0.1, part))
+        seam = np.clip(np.minimum(t, ph - 1 - t) - 4, 0, 1)
+        out[k * ph:(k + 1) * ph] = part * seam + 0.02 * (1 - seam)
+    a = (np.clip(out, 0, 1) * 255).astype(np.uint8)
+    Image.fromarray(a).resize((w // 2, h // 2), Image.LANCZOS).save(ROOT / "bench/wood.png", optimize=True)
 
 
 class Prop:
@@ -147,19 +114,26 @@ class Prop:
         lit = np.clip((-gx * LIGHT[0] - gy * LIGHT[1] + LIGHT[2]) * nz, 0, 1)
         halfway = LIGHT + np.array([0, 0, 1])
         halfway = halfway / np.linalg.norm(halfway)
-        spec = np.clip((-gx * halfway[0] - gy * halfway[1] + halfway[2]) * nz, 0, 1) ** 42
+        spec = np.clip((-gx * halfway[0] - gy * halfway[1] + halfway[2]) * nz, 0, 1)
         c = np.broadcast_to(np.asarray(colour, float), self.rgb.shape)
-        shade = c * (0.34 + 0.92 * lit)[..., None] + (gloss * spec)[..., None]
+        # Shade leans to violet and light to yellow, as on the islands.
+        tone = np.where((lit < 0.45)[..., None], np.array([0.55, 0.5, 0.66]),
+                        np.where((lit > 0.86)[..., None], np.array([1.3, 1.24, 1.12]), 1.04))
+        shade = c * tone + 0.03
+        if gloss > 0.4:
+            shade = np.where((spec > 0.992)[..., None], shade * 0.35 + 0.65, shade)
         off = int(lift * self.S)
-        cast = blur(np.roll(mask, (off, int(off * 0.7)), (0, 1)), lift * self.S * 0.55)
+        line = np.asarray(Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(2 * int(INK_WIDTH * self.S) + 1))) / 255
+        cast = np.roll(line, (off, int(off * 0.7)), (0, 1))
         # On what is already there it darkens the paint, on the bench it becomes shadow.
-        self.rgb *= (1 - 0.55 * cast * (1 - mask))[..., None]
-        self.fall = np.maximum(self.fall, cast * (0.62 if tint is None else 0.5))
+        self.rgb *= (1 - 0.4 * cast * (1 - line))[..., None]
+        self.fall = np.maximum(self.fall, cast * (0.5 if tint is None else 0.42))
         if tint is not None:
             self.tint = np.maximum(self.tint, cast[..., None] * np.asarray(tint) * 0.55)
-        m = (mask * alpha)[..., None]
-        self.rgb = self.rgb * (1 - m) + shade * m
-        self.a = self.a + mask * alpha * (1 - self.a)
+        for part, paint in ((line, INK), (mask * alpha, shade)):
+            m = part[..., None]
+            self.rgb = self.rgb * (1 - m) + paint * m
+            self.a = self.a + part * (1 - self.a)
 
     def edge(self, d):
         return np.clip(d * self.S + 0.5, 0, 1)
@@ -199,12 +173,13 @@ class Prop:
         return np.where(inside, best, -best)
 
     def shard(self, pts, colour, seed):
+        """Flat glass with the slanted glints of the pane and a pale cut edge."""
         d = self.poly(pts)
-        n = noise(self.a.shape, 3, 9, seed, 0.6)
-        c = np.asarray(colour) * (0.82 + 0.13 * n)[..., None]
-        rim = np.exp(-(d / 1.6) ** 2)
-        c = c * (1 - 0.35 * np.exp(-((d - 4) / 2.4) ** 2))[..., None] + rim[..., None] * 0.55
-        self.add(self.edge(d), np.clip(d, 0, 2.2) * 0.7 + 0.12 * n, c, 0.5, 3.4, 0.9, tint=colour)
+        k = ((self.x * 0.8 - self.y * 0.6) / 58 + seed * 0.37) % 1
+        glint = ((k > 0.16) & (k < 0.4)) | ((k > 0.48) & (k < 0.55))
+        c = np.asarray(colour) * np.where(glint, 1.0, 0.86)[..., None] + np.where(glint, 0.16, 0)[..., None]
+        c = np.where((d < 2.6)[..., None], c * 0.6 + 0.4, c)
+        self.add(self.edge(d), 0 * d, c, 0, 3.4, 1.0, tint=colour)
 
     def save(self, name):
         a = self.a + self.fall * (1 - self.a)
@@ -221,7 +196,7 @@ BRASS, STEEL, LEADEN, OAK, DARKWOOD = map(rgb, ["c79a45", "9aa4ab", "59646d", "a
 
 def grained(p, base, seed, deg=0):
     n = noise(p.a.shape, 4, 60, seed, 0.3) if deg == 0 else noise(p.a.shape, 60, 4, seed, 0.3)
-    return base * (1 + 0.09 * n)[..., None]
+    return base * np.where(n > 0.9, 0.8, 1.0)[..., None]
 
 
 def offcuts():
@@ -315,8 +290,7 @@ def leaf_on(p, cx, cy, deg, length, wide, colour, seed):
     d = np.where((u > -length / 2) & (u < length / 2), half - np.abs(v), -5)
     curl = 5 * (np.abs(v) / wide) ** 1.4 + 2 * np.sin(t * 4)
     vein = np.exp(-(v / 0.9) ** 2) + 0.5 * np.exp(-(((u - np.abs(v) * 1.1) % 9 - 4.5) / 0.9) ** 2)
-    c = np.asarray(colour) * (1 + 0.07 * noise(p.a.shape, 9, 9, seed))[..., None]
-    c = c * (1 - 0.22 * vein)[..., None]
+    c = np.asarray(colour) * np.where(vein > 0.5, 0.68, 1.12)[..., None]
     p.add(p.edge(d), curl, c, 0.12, 3)
     s = np.radians(deg)
     tip = (cx - np.cos(s) * length * 0.5, cy - np.sin(s) * length * 0.5)
@@ -363,7 +337,7 @@ def stones():
                                               (112, 106, 19, 15, 0, "5e6a72"), (156, 98, 14, 11, 40, "b3a48d")]):
         u, v = p.turn(x, y, deg)
         q = np.hypot(u / a, v / b) * (1 + 0.035 * noise(p.a.shape, 4, 4, 50 + i))
-        speck = 1 + 0.07 * noise(p.a.shape, 40, 40, 60 + i, 0.2) + 0.05 * np.sin(v * 0.7 + u * 0.1)
+        speck = np.where(noise(p.a.shape, 9, 9, 60 + i, 0.2) > 1.3, 0.84, 1.08)
         p.add(p.edge((1 - q) * b), np.sqrt(np.clip(1 - q ** 2, 0, None)) * b * 0.62, rgb(c) * speck[..., None], 0.18, 4.5)
     p.save("stones")
 
@@ -374,14 +348,12 @@ def feather():
     t = np.clip((p.y - 26) / 150, 0, 1)
     half = 21 * np.sin(np.pi * np.clip(t, 0.0, 1) ** 0.62) ** 0.7
     u = p.x - x0
-    barb = np.sin((p.y + np.abs(u) * 1.5) * 1.9)
     split = np.where((np.abs((p.y + np.abs(u) * 1.5) - 118) < 3) & (u > 4), 1, 0)
     d = np.where((p.y > 26) & (p.y < 176), half - np.abs(u), -5) - split * 30
     c = np.where((np.sin(p.y * 0.17 + np.abs(u) * 0.24) > 0.35)[..., None], rgb("5b6470"), rgb("c9c3b4"))
-    p.add(p.edge(d), 3.4 * np.exp(-(u / 9) ** 2) + 0.16 * barb, c, 0.1, 3)
-    path = [(44 + 12 * np.sin((y - 30) / 190 * 2.2), y) for y in np.linspace(30, 226, 24)]
-    for k, (a, b) in enumerate(zip(path[:-1], path[1:])):
-        p.rod(a, b, 0.7 + k * 0.05, 0.75 + k * 0.05, rgb("ded6c2"), 0.3, 1.2)
+    p.add(p.edge(d), 3.4 * np.exp(-(u / 9) ** 2), c, 0.1, 3)
+    shaft = np.where((p.y > 30) & (p.y < 226), 0.8 + (p.y - 30) / 160 - np.abs(u), -5)
+    p.add(p.edge(shaft), 0 * p.y, rgb("ded6c2"), 0, 1.2)
     p.save("feather")
 
 
@@ -422,7 +394,7 @@ def candle():
     p.save("candle")
 
 
-MADE = [glass, paper, wood, offcuts, slivers, coil, cutter, iron, pencil, nails, leaves, rose, petals, stones,
+MADE = [glass, wood, offcuts, slivers, coil, cutter, iron, pencil, nails, leaves, rose, petals, stones,
         feather, key, dividers, candle]
 if __name__ == "__main__":
     for f in MADE:

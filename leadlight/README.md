@@ -116,7 +116,7 @@ and keep it out of this repository, and set the export format to AAB.
   `data/levels.json` from `specs.txt`. Add ids to remake only those panes.
 - Sound and music: `python3 tools/audio/synth.py assets/audio` (needs numpy and ffmpeg).
 - Icon: `python3 tools/icon/draw.py` (needs Pillow).
-- Glass texture, wood, paper and the props on the bench: `python3 tools/bench/draw.py`, or with the
+- Glass texture, wood and the props on the bench: `python3 tools/bench/draw.py`, or with the
   names of a few (needs numpy and Pillow).
 - Palettes: `python3 tools/bench/palettes.py` measures how far apart the colours stay for people with
   and without colour blindness.

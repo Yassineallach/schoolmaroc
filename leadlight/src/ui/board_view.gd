@@ -301,19 +301,11 @@ func _shades(owner: PackedInt32Array) -> PackedFloat32Array:
 
 
 ## Finished lead turns to brass.
-## The light that falls through the pane, a pixel per cell and two cells wider on each
-## side. It spreads on its way down, so every cell also colours its neighbours.
+## The light that falls through the pane, a pixel per cell.
 func colours_image() -> Image:
-	var out := Image.create_empty(pane.width + 4, pane.height + 4, false, Image.FORMAT_RGB8)
-	for y in out.get_height():
-		for x in out.get_width():
-			var sum := Color.BLACK
-			for dy in range(-1, 2):
-				for dx in range(-1, 2):
-					var i: int = pane.index.get(Vector2i(x + dx - 2, y + dy - 2), -1)
-					if i >= 0:
-						sum += Kit.glass(state.colours[i]) if state.colours[i] >= 0 else Kit.CLEAR
-			out.set_pixel(x, y, Color(sum.r / 9, sum.g / 9, sum.b / 9))
+	var out := Image.create_empty(pane.width, pane.height, false, Image.FORMAT_RGB8)
+	for i in pane.cells.size():
+		out.set_pixelv(pane.cells[i], Kit.glass(state.colours[i]) if state.colours[i] >= 0 else Kit.CLEAR)
 	return out
 
 

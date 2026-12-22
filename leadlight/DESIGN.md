@@ -10,7 +10,8 @@ sound, wording and the art of the bench are original. The island models are CC0 
 | Decision | Reason |
 |---|---|
 | A dark wooden bench under the pane, another for each island | Glass only looks lit when what surrounds it is darker. The wood and the things on it say where you are. |
-| Cel-shaded islands: two flat steps of light, a few tones per picture, ink lines | It is drawn like the lead and flat glass of a window, and stays clear on a small screen. |
+| Cel-shaded everywhere: flat steps of light, a few tones per picture, ink lines, hard shadows | It is drawn like the lead and flat glass of a window, and stays clear on a small screen. Bench and islands are one world. |
+| Slanted glints on all glass, facets only on finished panes | Glints say glass at any size. They lean the other way from the hatching of a mistake. |
 | Each island keeps its own season of ground, leaves and blossom | You can tell where you are before reading the name. |
 | Light from the upper left, everywhere | Lead, solder, studs, paper and props share one light, so they lie on one bench. |
 | Lead turns to brass when a pane is solved, and a whole window to silver, then gold | The reward is a change of material, seen at once and without words. |

@@ -2,8 +2,9 @@ class_name CutBox
 extends StyleBox
 ## Backs every panel and button. The colour says what it is cut from: ivory is paper with an
 ## inked edge, amber is wax, stone is slate. Edges wander a little, as if cut by hand.
+## Colours are flat, with a band of light or shade along the edges and a line of ink.
 
-const PAPER := preload("res://assets/bench/paper.png")
+const LINE := Color("17131c")
 const LIGHT := Color(1, 0.98, 0.92)
 
 var fill := Color.TRANSPARENT
@@ -20,21 +21,19 @@ func _draw(to: RID, rect: Rect2) -> void:
 		rect.size.y += 24
 	var pts := outline(rect)
 	if lifted:
-		for k in 4:
-			_shape(to, _moved(outline(rect.grow(3.0 - k * 2.0)), Vector2(4, 6)), Color(0, 0, 0, 0.13))
+		_shape(to, Transform2D(0, Vector2(5, 7)) * pts, Color(0.04, 0.03, 0.07, 0.42))
 	if fill.a > 0:
-		var wax := fill.s > 0.6 and fill.v > 0.5
-		var paper := not wax and fill.v > 0.6
-		if fill.a < 1:
-			_shape(to, pts, fill)
-		else:
-			_shape(to, pts, fill, PAPER)
+		_shape(to, pts, fill)
+		if fill.a == 1:
+			var wax := fill.s > 0.6 and fill.v > 0.5
+			var paper := not wax and fill.v > 0.6
 			if wax:
-				_wax(to, rect)
-			elif not paper:
-				_edge_light(to, pts, 0.16, 0.35)
-			var ink := Color(Kit.INK, 0.78 if fill.is_equal_approx(Kit.IVORY) else 0.42) if paper else fill.darkened(0.5)
-			_line(to, pts, ink, 2.4 if paper else 2.0)
+				_bands(to, outline(rect.grow(-4)), Color(1, 0.93, 0.7, 0.75), Color(0.5, 0.2, 0.05, 0.4), 3.5)
+			elif paper:
+				_bands(to, outline(rect.grow(-3)), Color(1, 1, 1, 0.6), Color(0.45, 0.33, 0.2, 0.25), 3.0)
+			else:
+				_bands(to, outline(rect.grow(-3)), Color(LIGHT, 0.2), Color(0, 0, 0, 0.3), 2.5)
+			_line(to, pts, LINE, 3.0)
 	if rim_width:
 		_line(to, outline(rect.grow(-rim_width * 0.5)), rim, rim_width)
 
@@ -63,35 +62,19 @@ static func outline(rect: Rect2) -> PackedVector2Array:
 	return out
 
 
-## A pressed seal: light on the upper left lip, shade on the lower right.
-func _wax(to: RID, rect: Rect2) -> void:
-	for k in 3:
-		_edge_light(to, outline(rect.grow(-1.5 - k * 1.6)), 0.34 - k * 0.1, 0.22 - k * 0.06)
-
-
-func _edge_light(to: RID, pts: PackedVector2Array, light: float, shade: float) -> void:
-	var tints := PackedColorArray()
+## Light along the upper left edges and shade along the lower right ones.
+func _bands(to: RID, pts: PackedVector2Array, light: Color, shade: Color, wide: float) -> void:
 	var ring := pts.duplicate()
 	ring.append(pts[0])
+	var tints := PackedColorArray()
 	for i in ring.size():
 		var way := (ring[(i + 1) % pts.size()] - ring[(i - 1 + pts.size()) % pts.size()]).normalized().orthogonal()
-		var up := way.dot(Vector2(-0.6, -0.8))
-		tints.append(Color(LIGHT, light * up) if up > 0 else Color(0, 0, 0, -up * shade))
-	RenderingServer.canvas_item_add_polyline(to, ring, tints, 3.0, true)
+		tints.append(light if way.dot(Vector2(-0.6, -0.8)) > 0 else shade)
+	RenderingServer.canvas_item_add_polyline(to, ring, tints, wide, true)
 
 
-static func _moved(pts: PackedVector2Array, by: Vector2) -> PackedVector2Array:
-	return Transform2D(0, by) * pts
-
-
-static func _shape(to: RID, pts: PackedVector2Array, c: Color, paper: Texture2D = null) -> void:
-	if paper == null:
-		RenderingServer.canvas_item_add_polygon(to, pts, PackedColorArray([c]))
-		return
-	var uvs := PackedVector2Array()
-	for p in pts:
-		uvs.append(p / 256.0)
-	RenderingServer.canvas_item_add_polygon(to, pts, PackedColorArray([c]), uvs, paper.get_rid())
+static func _shape(to: RID, pts: PackedVector2Array, c: Color) -> void:
+	RenderingServer.canvas_item_add_polygon(to, pts, PackedColorArray([c]))
 
 
 static func _line(to: RID, pts: PackedVector2Array, c: Color, wide: float) -> void:
