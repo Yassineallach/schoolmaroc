@@ -510,6 +510,8 @@ re-recorded in full (samurai_edit_2) and gain-matched to the clips they replace 
 | G336 | 256 (1st) | Bullets that stray | — |
 | G337 | 256 (2nd, « Il y avait ») | The rain | — |
 
+Built in December 2026 (act24.py). Repaired in the paintings: G322 a rider's second bow, G323 the target behind the archer, G328 a floating piece of barrel, G335 fifteen arrows (fourteen in the air, one on the string).
+
 ## Act 25 — Nagashino (clips 257–266): 16 paintings
 | Code | Clip | Painting | Words |
 |---|---|---|---|

@@ -489,7 +489,7 @@ L’ère@0.00 des@0.80 moines@0.94 -guerriers@1.28 japonais@1.62 a@2.08 pris@2.2
 == 245
 L’honneur,@0.00 le@0.90 courage,@0.92 la@1.78 bienveillance@1.88 et@2.50 la@2.60 loyauté@2.72 comptent@3.26 parmi@3.68 les@3.92 principales@4.06 vertus@4.62 du@4.96 bouchidô,@5.06 le@5.90 code@6.06 d’honneur@6.28 qui@6.88 guidait@7.06 les@7.46 samouraïs@7.54 dans@8.42 leur@8.68 vie@8.86 de@9.02 servitude@9.14 et@9.80 de@10.06 perfectionnement@10.18 personnel.@10.80
 == 246
-Et@0.00 qu@0.34 'on@0.34 ne@0.34 peut@0.36 pas@0.74 s@0.74 'occuper@0.74 de@0.74 tout@0.74 ça,@0.74 c@0.74 'est@0.92 que@0.92 les@0.92 samouraïs@0.94 ont@1.62 été@1.70 la@1.90 classe@2.06 guerrière@2.32 dominante@2.70 sur@3.22 les@3.36 champs@3.48 de@3.74 bataille@3.74 du@4.20 Japon@4.58 féodal.@4.86
+Pendant@0.00 longtemps,@0.48 les@0.98 samouraïs@1.06 ont@1.64 été@1.84 la@1.98 classe@2.18 guerrière@2.40 dominante@2.78 sur@3.26 les@3.46 champs@3.62 de@3.76 bataille@3.86 du@4.48 Japon@4.70 féodal.@4.98
 == 247
 Cette@0.00 supériorité@0.32 venait@1.04 d@1.76 'un@1.78 entraînement@1.86 privilégié@2.26 à@2.90 différents@2.96 styles@3.26 d@3.64 'armes@3.88 marciaux@4.08 et@4.42 d@4.56 'armes@4.70 comme@5.34 l@5.52 'arc@5.68 et@5.80 la@5.88 flèche,@5.98 les@6.68 lances@6.74 et@7.06 les@7.32 sabres.@7.42
 == 248
