@@ -19,6 +19,7 @@ const LEAVES := {  # surface name -> picture, takes the season's colour, sway, h
 }
 
 var _meshes := {}
+var _parts := {}
 var _pictures := {}
 var _shaders := {}
 
@@ -31,6 +32,22 @@ func mesh(id: String) -> Mesh:
 				_meshes[String(m.name)] = m.mesh
 			scene.free()
 	return _meshes[id]
+
+
+## The surfaces of a model as arrays, for Cluster.
+func parts(id: String) -> Array:
+	if not _parts.has(id):
+		var out: Array = []
+		var shape := mesh(id)
+		for s in shape.get_surface_count():
+			var a := shape.surface_get_arrays(s)
+			var soft := PackedVector3Array()
+			for e: Vector2 in a[Mesh.ARRAY_TEX_UV2]:
+				soft.append(Vector3.octahedron_decode(e))
+			out.append({"kind": shape.surface_get_material(s).resource_name, "verts": a[Mesh.ARRAY_VERTEX], "normals": a[Mesh.ARRAY_NORMAL],
+					"uvs": a[Mesh.ARRAY_TEX_UV], "soft": soft, "index": a[Mesh.ARRAY_INDEX]})
+		_parts[id] = out
+	return _parts[id]
 
 
 func picture(id: String) -> Texture2D:
@@ -75,6 +92,9 @@ func set_for(island: int) -> Dictionary:
 	out.light = material("prop", {"skin": picture("plaster"), "tint": Color("ffc460"), "glow": 0.9, "size": 0.5, "painted": 1.0})
 	for own: Array in [["brick", "brick", 0.55, 4.0], ["dressed", "dressed", 0.5, 4.0], ["slate", "slate", 0.9, 5.0], ["plank", "plank", 0.5, 5.0]]:
 		out[own[0]] = material("prop", {"skin": picture(own[1]), "size": own[2], "steps": own[3], "painted": 1.0})
+	out.tinted = material("prop", {"skin": picture("plaster"), "tint": Color(1.42, 1.44, 1.55), "steps": 5.0, "painted": 1.0})
+	out.tiled = material("prop", {"skin": picture("tiles"), "steps": 5.0, "painted": 1.0})
+	out.water = material("water", {"noise": picture("noise")})
 	out.ink = material("ink")
 	for id: String in out:
 		if out[id].shader == _shaders.prop and id not in ["PathRocks", "MI_WindowGlass"]:

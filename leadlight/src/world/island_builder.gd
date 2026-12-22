@@ -67,21 +67,22 @@ func land(i: int) -> Node3D:
 	var kits := {"brick": MeshKit.new(), "dressed": MeshKit.new(), "slate": MeshKit.new(), "plank": MeshKit.new(), "light": MeshKit.new()}
 	var places := {}  # model -> transforms
 	for id: String in Levels.by_island[i]:
-		_altar(kits, places, _v(atlas.altar(id), _h(i)), rng)
+		_altar(kits, places, _on(atlas.altar(id)), rng)
 		await _breathe()
 	for p: Dictionary in atlas.scenery(i):
 		_prop(kits, places, p, i, rng)
 		await _breathe()
 	var spot: Variant = atlas.mark(i)
 	if spot != null:
-		_mark(kits, places, _v(spot, _h(i)), Isles.LIST[i].mark, rng)
+		_mark(kits, places, _on(spot), Isles.LIST[i].mark, rng)
 		await _breathe()
 	_window_frame(kits, places, i)
 	await _breathe()
 	_path(places, i, rng)
 	_boulders(places, i, rng)
-	if i == 0:
-		_workshop(places, _v(Atlas.SPOTS[0].at + Atlas.HUT, 0))
+	var town := {}  # model -> [place, tint], joined by material
+	if atlas.plots.has(i):
+		await Mason.new(self, atlas.plots[i]).build(root, kits, places, town, rng)
 	for id: String in kits:
 		if not kits[id].is_empty():
 			await _aside(kits[id].fold)
@@ -93,8 +94,26 @@ func land(i: int) -> Node3D:
 		list.assign(places[id])
 		root.add_child(models.many(id, list, mats[i], not NO_SHADOW.any(func(n: String) -> bool: return id.begins_with(n))))
 		await _breathe()
+	if not town.is_empty():
+		await _settle(root, i, town)
 	await _scatter(root, i, rng)
 	return root
+
+
+## Joins the pieces of all houses and hangs them up.
+func _settle(root: Node3D, i: int, town: Dictionary) -> void:
+	for id: String in town:
+		models.parts(id)
+		await _breathe()
+	var cluster := Cluster.new()
+	await _aside(func() -> void:
+		for id: String in town:
+			for each: Array in town[id]:
+				for part: Dictionary in models.parts(id):
+					cluster.add(part, each[0], each[1]))
+	for kind: String in cluster.kinds():
+		await _breathe()
+		root.add_child(cluster.node(kind, mats[i][{"MI_Plaster": "tinted", "MI_RoundTiles": "tiled"}.get(kind, kind)]))
 
 
 ## The materials of an island that is gone.
@@ -104,6 +123,11 @@ func forget(i: int) -> void:
 
 func _v(p: Vector2, y: float) -> Vector3:
 	return Vector3(p.x, y, p.y)
+
+
+## On the ground, on a terrace or on a stair.
+func _on(p: Vector2) -> Vector3:
+	return _v(p, atlas.height(p))
 
 
 func _h(i: int) -> float:
@@ -116,6 +140,8 @@ func _put(places: Dictionary, id: String, at: Vector3, size: float, turn := 0.0,
 
 ## Ways between the bridges, the middle and the great window, as [from, to].
 func _ways(i: int) -> Array:
+	if atlas.plots.has(i):
+		return atlas.plots[i].ways()
 	var hub: Vector2 = Atlas.SPOTS[i].at
 	var out: Array = [[hub, atlas.windows[i] + Vector2(0, 1.5)]]
 	if i > 0:
@@ -136,8 +162,13 @@ func _ground(i: int) -> MeshInstance3D:
 		var out := Vector2.from_angle(a)
 		var up: Vector3 = [Vector3.UP, Vector3.UP, Vector3(out.x * 0.5, 0.86, out.y * 0.5), Vector3(out.x, 0.3, out.y).normalized()][step]
 		return [_v(centre + out * [0.0, edge - 0.45, edge - 0.12, edge + 0.04][step], h - [0.0, 0.0, 0.07, 0.3][step]), up]
+	var plot: Plot = atlas.plots.get(i)
+	if plot:
+		Mason.cut(kit, plot.outline(0.45, RIM), plot.water, h)
 	for s in RIM:
-		for step in 3:
+		for step in range(1 if plot else 0, 3):
+			if plot and plot.wet(centre + Vector2.from_angle(TAU * (s + 0.5) / RIM) * Atlas.rim(i, TAU * (s + 0.5) / RIM)):
+				continue
 			var a: Array = ring.call(s, step)
 			var b: Array = ring.call(s + 1, step)
 			var c: Array = ring.call(s + 1, step + 1)
@@ -145,19 +176,20 @@ func _ground(i: int) -> MeshInstance3D:
 			for v: Array in ([a, c, b, a, d, c] if step else [a, d, c]):
 				kit.point(v[0], v[1], Color.WHITE)
 	var season := Isles.look(i)
-	mats[i].ground = models.material("ground", {"noise": models.picture("noise"), "low": Color(season.ground[0]), "high": Color(season.ground[1]), 
+	mats[i].ground = models.material("ground", {"noise": models.picture("noise"), "cobble": models.picture("cobble"), "low": Color(season.ground[0]), "high": Color(season.ground[1]),
 			"worn_map": await _worn_map(i), "area": Vector3(centre.x - Atlas.SPOTS[i].r * 1.2, centre.y - Atlas.SPOTS[i].r * 1.2, Atlas.SPOTS[i].r * 2.4)})
 	return kit.node(mats[i].ground)
 
 
-## How far each spot is from a path or an altar, from -1 to 1, as a small grey picture.
+## How far each spot is from a path or an altar (red) and from paving (green), from -1 to 1, as a small picture.
 func _worn_map(i: int) -> ImageTexture:
-	var side := 64
+	var plot: Plot = atlas.plots.get(i)
+	var side := 128 if plot else 64
 	var span: float = Atlas.SPOTS[i].r * 2.4
 	var corner: Vector2 = Atlas.SPOTS[i].at - Vector2(span, span) / 2
 	var ways := _ways(i)
 	var bytes := PackedByteArray()
-	bytes.resize(side * side)
+	bytes.resize(side * side * 2)
 	var stones: Array[Vector2] = []
 	for id: String in Levels.by_island[i]:
 		stones.append(atlas.altar(id))
@@ -170,8 +202,9 @@ func _worn_map(i: int) -> ImageTexture:
 				near = minf(near, p.distance_to(Geometry2D.get_closest_point_to_segment(p, w[0], w[1])) - 0.85)
 			for q in stones:
 				near = minf(near, p.distance_to(q) - 0.75)
-			bytes[y * side + x] = int(clampf(near * 0.5 + 0.5, 0, 1) * 255)
-	return ImageTexture.create_from_image(Image.create_from_data(side, side, false, Image.FORMAT_L8, bytes))
+			bytes[(y * side + x) * 2] = int(clampf(near * 0.5 + 0.5, 0, 1) * 255)
+			bytes[(y * side + x) * 2 + 1] = int(clampf(plot.paved(p) * 0.5 + 0.5, 0, 1) * 255) if plot else 255
+	return ImageTexture.create_from_image(Image.create_from_data(side, side, false, Image.FORMAT_RG8, bytes))
 
 
 ## The underside narrows to a ragged point, in ledges.
@@ -179,6 +212,7 @@ func _cliff(i: int) -> MeshInstance3D:
 	var centre: Vector2 = Atlas.SPOTS[i].at
 	var h := _h(i)
 	var depth: float = Atlas.SPOTS[i].r * 1.05
+	var plot: Plot = atlas.plots.get(i)
 	var levels := 16
 	var noise := FastNoiseLite.new()
 	noise.seed = 40 + i
@@ -200,6 +234,8 @@ func _cliff(i: int) -> MeshInstance3D:
 			wide *= 1.0 + n * 0.2 * minf(1.0, f * 6)
 			if l < 3:
 				wide = minf(wide, edge - 0.02 * l)
+			if l == 0 and plot and plot.wet(centre + out * edge, 0.35):
+				y -= 0.3
 			tool.add_vertex(_v(centre + out * wide, y))
 	for l in levels:
 		for s in RIM:
@@ -222,6 +258,8 @@ func _boulders(places: Dictionary, i: int, rng: RandomNumberGenerator) -> void:
 	for k in count:
 		var a := TAU * (k + rng.randf_range(-0.3, 0.3)) / count
 		var at: Vector2 = Atlas.SPOTS[i].at + Vector2.from_angle(a) * (Atlas.rim(i, a) - rng.randf_range(0.5, 0.9))
+		if atlas.plots.has(i) and atlas.plots[i].wet(at, 0.9):
+			continue
 		var size := rng.randf_range(0.55, 1.0)
 		var tall := size * rng.randf_range(1.0, 1.7)
 		# The rocks are two units tall, and their tops stay below the grass.
@@ -234,10 +272,10 @@ func _path(places: Dictionary, i: int, rng: RandomNumberGenerator) -> void:
 		var steps := int((w[0] as Vector2).distance_to(w[1]) / 0.95)
 		for k in steps + 1:
 			var p: Vector2 = (w[0] as Vector2).lerp(w[1], float(k) / maxi(1, steps)) + Vector2(rng.randf_range(-0.12, 0.12), rng.randf_range(-0.12, 0.12))
-			if laid.any(func(q: Vector2) -> bool: return p.distance_to(q) < 0.85):
+			if laid.any(func(q: Vector2) -> bool: return p.distance_to(q) < 0.85) or (atlas.plots.has(i) and not atlas.plots[i].grows(p)):
 				continue
 			laid.append(p)
-			_put(places, "RockPath_Round_Small_%d" % rng.randi_range(1, 3), _v(p, _h(i) - 0.01), rng.randf_range(0.95, 1.1), rng.randf() * TAU)
+			_put(places, "RockPath_Round_Small_%d" % rng.randi_range(1, 3), _on(p) - Vector3(0, 0.01, 0), rng.randf_range(0.95, 1.1), rng.randf() * TAU)
 
 
 func _altar(kits: Dictionary, places: Dictionary, at: Vector3, rng: RandomNumberGenerator) -> void:
@@ -251,7 +289,7 @@ func _altar(kits: Dictionary, places: Dictionary, at: Vector3, rng: RandomNumber
 
 
 func _prop(kits: Dictionary, places: Dictionary, p: Dictionary, i: int, rng: RandomNumberGenerator) -> void:
-	var at := _v(p.at, _h(i))
+	var at := _on(p.at)
 	var s: float = p.size
 	var dressed: MeshKit = kits.dressed
 	match p.kind:
@@ -287,6 +325,8 @@ func _prop(kits: Dictionary, places: Dictionary, p: Dictionary, i: int, rng: Ran
 			if rng.randf() < 0.6:
 				_put(places, "Crate_Wooden", at + Vector3(0.58, 0.04 + s * 0.6, 0.08).rotated(Vector3.UP, p.turn), s * 0.36, p.turn + 0.9)
 			_put(places, "Bucket_Wooden_1", at + Vector3(-0.1, 0, 0.62).rotated(Vector3.UP, p.turn), 0.7, p.turn)
+		"wagon":
+			_put(places, "Prop_Wagon", at, 0.42, p.turn)
 		"house":
 			_house(places, at, rng.randf_range(0.4, 0.46), rng)
 		"pine":
@@ -329,15 +369,6 @@ func _tower(kits: Dictionary, at: Vector3, r: float, tall: float) -> void:
 		var out := lerpf(r, r * 0.86, y / tall) - 0.02
 		kits.dressed.box(at + Vector3(0, y - 0.1, out), Vector3(0.44, 0.98, 0.1), STONE)
 		kits.dressed.box(at + Vector3(0, y, out + 0.035), Vector3(0.24, 0.72, 0.08), Color("20262e"))
-
-
-## The glazier's workshop, put together from wall, door, window and roof pieces.
-func _workshop(places: Dictionary, at: Vector3) -> void:
-	_cottage(places, at, 0.46)
-	_put(places, "Barrel", at + Vector3(1.45, 0, 1.35), 0.62)
-	_put(places, "Crate_Wooden", at + Vector3(1.6, 0.04, 0.6), 0.45, 0.4)
-	_put(places, "Bucket_Wooden_1", at + Vector3(0.95, 0, 1.6), 0.7)
-	_put(places, "Bench", at + Vector3(-0.6, 0, 1.45), 0.4)
 
 
 ## A cottage, sometimes with a storey more.
@@ -473,7 +504,7 @@ static func window_size(i: int) -> Vector2:
 ## Two rows of dressed stones around the glass, between buttresses.
 func _window_frame(kits: Dictionary, places: Dictionary, i: int) -> void:
 	var kit: MeshKit = kits.dressed
-	var at := _v(atlas.windows[i], _h(i))
+	var at := _on(atlas.windows[i])
 	var s := window_size(i)
 	kit.box(at + Vector3(0, -0.05, 0.1), Vector3(s.x * 2 + 2.3, 0.22, 1.7), STONE.darkened(0.12))
 	kit.box(at + Vector3(0, 0.17, 0), Vector3(s.x * 2 + 1.5, 0.2, 1.15), STONE)
@@ -544,10 +575,10 @@ func _scatter(root: Node3D, i: int, rng: RandomNumberGenerator) -> void:
 				free = free and p.distance_to(Geometry2D.get_closest_point_to_segment(p, w[0], w[1])) > 0.95
 			for id: String in Levels.by_island[i]:
 				free = free and p.distance_to(atlas.altar(id)) > 0.95
-			if i == 0:
-				free = free and p.distance_to(Atlas.SPOTS[0].at + Atlas.HUT) > 1.6
+			if atlas.plots.has(i):
+				free = free and atlas.plots[i].grows(p)
 			if free:
-				places.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(kind[2], kind[3])), _v(p, _h(i) - 0.02)))
+				places.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(kind[2], kind[3])), _on(p) - Vector3(0, 0.02, 0)))
 		if places.is_empty():
 			continue
 		var m := models.many(kind[0], places, mats[i], false)
@@ -647,6 +678,7 @@ func set_wind(k: float) -> void:
 
 
 func _blow(i: int) -> void:
+	mats[i].water.set_shader_parameter("drift", _wind)
 	for id: String in Models.LEAVES:
 		var m: ShaderMaterial = mats[i][id]
 		m.set_shader_parameter("wind", _wind)

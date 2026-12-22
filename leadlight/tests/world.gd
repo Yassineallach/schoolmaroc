@@ -26,6 +26,7 @@ func _run() -> void:
 	Save.settings.reduced_motion = true
 	_lists()
 	_paths()
+	_drawn()
 	await _stream()
 	print("world: %d passed, %d failed" % [passed, failed])
 	DirAccess.remove_absolute(Save.path)
@@ -73,6 +74,34 @@ func _paths() -> void:
 			for k in 11:
 				check(a.height(a.bridges[i][0].lerp(a.bridges[i][1], k / 10.0)) > -INF, who + ": the bridge has no gap")
 			check(Atlas.SPOTS[i].at.distance_to(Atlas.SPOTS[i + 1].at) > (Atlas.SPOTS[i].r + Atlas.SPOTS[i + 1].r) * 1.02, who + " keeps clear of the next island")
+
+
+## Islands drawn by hand: water and houses stop the player, stairs and footbridges carry them.
+func _drawn() -> void:
+	var a := Atlas.new()
+	check(not a.plots.is_empty(), "there is an island drawn by hand")
+	for i: int in a.plots:
+		var plot: Plot = a.plots[i]
+		var who: String = Isles.LIST[i].name
+		a.stand_on(i, i + 1)
+		check(plot.drawn.altars.size() == Levels.visible_ids(i).size() and plot.drawn.nooks.size() >= Levels.hidden_ids(i).size(), who + " has a place for every pane")
+		for h: Dictionary in plot.drawn.houses:
+			check(not a.can_stand(plot.centre + h.at), who + ": nobody walks through a house")
+			check(a.island_at(plot.centre + h.at) == i, who + ": its houses stand on it")
+		for s in plot.stream:
+			var p := Vector2(s.x, s.y)
+			check(plot._on_steps(p, 0.0) or not a.can_stand(p), who + ": nobody walks on water")
+		for part: Array in [["stairs", "foot", "top"], ["crossings", "from", "to"]]:
+			for s: Dictionary in plot.drawn[part[0]]:
+				var from: Vector2 = plot.centre + s[part[1]]
+				var to: Vector2 = plot.centre + s[part[2]]
+				var last := a.height(from)
+				for k in 21:
+					var p := from.lerp(to, k / 20.0)
+					check(a.can_stand(p), who + ": one can walk all along its " + part[0])
+					check(absf(a.height(p) - last) < 0.2, who + ": no jumps on its " + part[0])
+					last = a.height(p)
+		check(is_equal_approx(a.sill(i), Atlas.SPOTS[i].h + plot.terraces[0].rise), who + ": the window stands on the terrace")
 
 
 func _stream() -> void:

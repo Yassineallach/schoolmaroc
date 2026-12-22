@@ -61,7 +61,7 @@ var _path := PackedVector2Array()
 var _goal := ""
 var _yaw := 0.0
 var _pitch := 0.72
-var _distance := 20.0
+var _distance := 22.0
 var _aside := 1.0
 var _focus := Vector3.ZERO
 var _stride := 0.0
@@ -101,6 +101,8 @@ func _ready() -> void:
 	need(mini(island + 1, Atlas.SPOTS.size() - 1))
 	refresh()
 	_arrive(false)
+	if not atlas.can_stand(me):
+		me = atlas.entry(island)
 	_place()
 	_focus = _figure.position
 	_look(1.0)
@@ -182,8 +184,8 @@ func _change_weather(slowly: bool) -> void:
 		var tint := func(key: String) -> Color: return Color(from[key]).lerp(Color(to[key]), k)
 		_heaven.sky_top_color = tint.call("top")
 		_heaven.sky_horizon_color = tint.call("low")
-		_heaven.ground_horizon_color = tint.call("low")
-		_heaven.ground_bottom_color = tint.call("under")
+		_heaven.ground_horizon_color = tint.call("haze")
+		_heaven.ground_bottom_color = tint.call("haze")
 		_air.fog_light_color = tint.call("haze")
 		_air.ambient_light_color = tint.call("fill")
 		_air.ambient_light_energy = lerpf(from.soft, to.soft, k)
@@ -399,7 +401,7 @@ func near(i: int) -> bool:
 
 
 func window_middle(i: int) -> Vector3:
-	return Vector3(atlas.windows[i].x, Atlas.SPOTS[i].h + 0.35 + IslandBuilder.window_size(i).y * 0.46, atlas.windows[i].y)
+	return Vector3(atlas.windows[i].x, atlas.sill(i) + 0.35 + IslandBuilder.window_size(i).y * 0.46, atlas.windows[i].y)
 
 
 func over_bridge(b: int) -> Vector3:
@@ -426,7 +428,7 @@ func shard_place(id: String) -> Transform3D:
 		box = box.expand(q)
 	var mid := box.get_center()
 	return Transform3D(up.scaled(Vector3(box.size.x / 0.94, box.size.y / 0.8, 1) * 0.8),
-			Vector3(atlas.windows[i].x + mid.x, Atlas.SPOTS[i].h + mid.y, atlas.windows[i].y + 0.12))
+			Vector3(atlas.windows[i].x + mid.x, atlas.sill(i) + mid.y, atlas.windows[i].y + 0.12))
 
 
 func loose_pane(id: String) -> MeshInstance3D:
@@ -452,7 +454,7 @@ func _pane_colour(id: String) -> Color:
 
 func _build_glass(i: int) -> void:
 	Kit.clear(_glass[i])
-	var h: float = Atlas.SPOTS[i].h
+	var h := atlas.sill(i)
 	var kit := MeshKit.new()
 	var ids := Levels.visible_ids(i)
 	for id: String in Levels.by_island[i]:
@@ -461,7 +463,7 @@ func _build_glass(i: int) -> void:
 		var c := Color("39454f")
 		if done:
 			c = _pane_colour(id)
-		_tile(kit, Vector3(p.x, h + 0.9, p.y), c, done)
+		_tile(kit, Vector3(p.x, atlas.height(p) + 0.9, p.y), c, done)
 	var at := Vector3(atlas.windows[i].x, h, atlas.windows[i].y)
 	var shards := IslandBuilder.shards(i)
 	var pool := MeshKit.new()
@@ -760,7 +762,7 @@ func altars_in_view() -> Array[Dictionary]:
 			if Levels.panes[id].hidden and not Save.found.has(id):
 				continue
 			var p: Vector2 = atlas.altar(id)
-			var spot := Vector3(p.x, Atlas.SPOTS[i].h + 2.1, p.y)
+			var spot := Vector3(p.x, atlas.height(p) + 2.1, p.y)
 			var far := _camera.position.distance_to(spot)
 			if far < 40 and not _camera.is_position_behind(spot):
 				out.append({"id": id, "at": _camera.unproject_position(spot), "far": far})
@@ -775,7 +777,7 @@ func altar_at(at: Vector2) -> String:
 		for id: String in Levels.by_island[i]:
 			var p: Vector2 = atlas.altar(id)
 			for high: float in [0.8, 2.1]:
-				var spot := Vector3(p.x, Atlas.SPOTS[i].h + high, p.y)
+				var spot := Vector3(p.x, atlas.height(p) + high, p.y)
 				if _camera.is_position_behind(spot) or _camera.position.distance_to(spot) > 45:
 					continue
 				var d := _camera.unproject_position(spot).distance_to(at)
@@ -789,7 +791,7 @@ func altar_at(at: Vector2) -> String:
 func window_at(at: Vector2) -> int:
 	for i in _in_the_open():
 		var s := IslandBuilder.window_size(i)
-		var foot := Vector3(atlas.windows[i].x, Atlas.SPOTS[i].h + 0.35, atlas.windows[i].y)
+		var foot := Vector3(atlas.windows[i].x, atlas.sill(i) + 0.35, atlas.windows[i].y)
 		var lo := foot - Vector3(s.x, 0, 0)
 		var hi := foot + Vector3(s.x, s.y, 0)
 		if _camera.is_position_behind(lo) or _camera.is_position_behind(hi) or _camera.position.distance_to(foot) > 45:

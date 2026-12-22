@@ -131,7 +131,9 @@ and keep it out of this repository, and set the export format to AAB.
 
 - Island models: `python3 -I tools/models/pack.py out.glb folder Name ...` packs chosen glTF models into
   one file, with fewer and larger leaves and the smooth normals that the ink lines need.
-  `tools/models/figure.py` makes the glazier.
+  `tools/models/figure.py` makes the glazier, `tools/models/cobble.py` the paving of the squares.
+- Islands: `src/world/atlas.gd` lays them out from a seed. An island with a drawing in `src/world/plot.gd` gets
+  terraces, water, houses and squares where the drawing puts them, built by `src/world/mason.gd`.
 
 The island models are CC0 kits by Quaternius, listed in `assets/models/CREDITS.md`.
 Fonts are Alegreya Sans and Grenze Gotisch, under the SIL Open Font License in `assets/fonts`.

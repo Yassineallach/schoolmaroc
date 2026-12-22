@@ -3,12 +3,11 @@ class_name Atlas
 ## Laid out from fixed seeds, so the world is the same on every phone. Altars, scenery and
 ## the floor of an island are worked out when it comes near.
 
-const HUT := Vector2(-4.2, 0.6)  # the workshop, on the first island
 const BRIDGE_WIDTH := 2.2
 const CELL := 0.5
 const HALF := 52  # the floor map reaches this many cells to both sides
 const FIRST := [
-	{"at": Vector2(0, 0), "r": 8.0, "h": 0.0}, {"at": Vector2(7, -24), "r": 10.0, "h": 1.0},
+	{"at": Vector2(0, 0), "r": 9.8, "h": 0.0}, {"at": Vector2(7, -24), "r": 10.0, "h": 1.0},
 	{"at": Vector2(-7, -52), "r": 12.5, "h": 2.2}, {"at": Vector2(8, -81), "r": 10.5, "h": 3.4},
 	{"at": Vector2(-7, -107), "r": 10.5, "h": 4.6}, {"at": Vector2(4, -136), "r": 12.0, "h": 6.0},
 ]
@@ -17,13 +16,14 @@ const NOWHERE := Vector2i(1 << 20, 0)
 const TALL: Array[String] = ["tree", "pine", "spire", "crag", "column", "twisted", "blossom", "house", "stone", "lamp"]
 ## How much ground each thing takes up, and each landmark.
 const GIRTH := {"tree": 0.45, "pine": 0.45, "rock": 0.6, "crag": 0.9, "spire": 1.4, "column": 0.5, "bush": 0.6, "rose": 0.6,
-	"twisted": 0.5, "blossom": 0.45, "house": 1.35, "goods": 0.75, "stone": 0.5, "lamp": 0.3, "toadstool": 0.45, "reeds": 0.4}
+	"twisted": 0.5, "blossom": 0.45, "house": 1.35, "goods": 0.75, "stone": 0.5, "lamp": 0.3, "toadstool": 0.45, "reeds": 0.4, "wagon": 0.7}
 const MARKS := {"lighthouse": 1.5, "windmill": 1.6, "well": 1.0, "circle": 2.0, "pavilion": 1.9, "tower": 1.4, "gate": 1.6, "kiln": 1.7, "barrow": 2.0}
 
 static var SPOTS: Array = _spots()
 
 var windows: Array[Vector2] = []
 var bridges: Array = []  # [from, to] in the ground plane
+var plots := {}  # island -> its drawing, if it has one
 
 var _altars := {}  # pane id -> Vector2
 var _scenery := {}  # island -> [{kind, at, size, turn}]
@@ -59,7 +59,10 @@ func _init() -> void:
 		var place := Vector2(_side(i) * 0.42, -0.46)
 		if Isles.LIST[i].mark == "cathedral":
 			place = Vector2(0.33 * _side(i) if i < bridges.size() else 0.0, -0.55)
-		windows.append(centre + place * r)
+		var plot := Plot.of(i)
+		if plot:
+			plots[i] = plot
+		windows.append(centre + (plot.drawn.window if plot else place * r))
 	_grid.cell_size = Vector2(CELL, CELL)
 	_grid.offset = Vector2(CELL, CELL) / 2
 	_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
@@ -144,11 +147,16 @@ func bridge_at(p: Vector2, width := BRIDGE_WIDTH) -> int:
 func height(p: Vector2) -> float:
 	var i := island_at(p)
 	if i >= 0:
-		return SPOTS[i].h
+		return SPOTS[i].h + (plots[i].rise(p) if plots.has(i) else 0.0)
 	var b := bridge_at(p, BRIDGE_WIDTH + 0.4)
 	if b < 0:
 		return -INF
 	return bridge_height(b, p)
+
+
+## The ground under the great window of an island.
+func sill(i: int) -> float:
+	return height(windows[i])
 
 
 func bridge_height(b: int, p: Vector2) -> float:
@@ -178,6 +186,8 @@ func _clear_of(points: Array, p: Vector2, gap: float) -> bool:
 
 ## Finds a place for everything on an island. Changes nothing, so any thread may call it.
 func plan(i: int) -> Dictionary:
+	if plots.has(i):
+		return _plan_drawn(i)
 	var altars := {}
 	var out := {"altars": altars}
 	var rng := RandomNumberGenerator.new()
@@ -193,9 +203,6 @@ func plan(i: int) -> Dictionary:
 
 	var hidden := Levels.hidden_ids(i)
 	var taken: Array[Vector2] = []
-	if i == 0:
-		taken.append(centre + HUT)
-		blocks.append(Vector3(centre.x + HUT.x, centre.y + HUT.y, 1.35))
 	var nooks: Array[Vector2] = [window + Vector2(0.4, -2.3)]
 	var back := centre + Vector2(-side * r * 0.72, r * 0.2)
 	nooks.append(back)
@@ -278,6 +285,26 @@ func plan(i: int) -> Dictionary:
 	return out
 
 
+## The same for an island whose plot says where things go.
+func _plan_drawn(i: int) -> Dictionary:
+	var plot: Plot = plots[i]
+	var altars := {}
+	var blocks := plot.blocks()
+	for part: Array in [[Levels.visible_ids(i), plot.drawn.altars], [Levels.hidden_ids(i), plot.drawn.nooks]]:
+		for k in part[0].size():
+			var p: Vector2 = plot.centre + part[1][k]
+			altars[part[0][k]] = p
+			blocks.append(Vector3(p.x, p.y, 0.55))
+	for k in range(-2, 3):
+		blocks.append(Vector3(windows[i].x + k * 0.8, windows[i].y, 0.7))
+	var props: Array = []
+	for t: Dictionary in plot.drawn.things:
+		var p: Vector2 = plot.centre + t.at
+		props.append({"kind": t.kind, "at": p, "size": t.size, "turn": t.get("turn", fposmod(p.x * 2.7 + p.y, TAU))})
+		blocks.append(Vector3(p.x, p.y, GIRTH[t.kind] * t.size))
+	return {"altars": altars, "scenery": props, "floor": _floor(i, blocks)}
+
+
 ## Rows of floor cells that belong to an island, up to the middle of its bridges.
 func _rows(i: int) -> Vector2i:
 	var r: float = SPOTS[i].r * 1.2
@@ -293,12 +320,13 @@ func _floor(i: int, blocks: Array[Vector3]) -> PackedByteArray:
 	var centre: Vector2 = SPOTS[i].at
 	var r: float = SPOTS[i].r
 	var span := ceili(r * 1.16 / CELL)
+	var plot: Plot = plots.get(i)
 	var mid := Vector2i((centre / CELL).floor())
 	for y in range(maxi(rows.x, mid.y - span), mini(rows.y, mid.y + span + 1)):
 		for x in range(maxi(-HALF, mid.x - span), mini(HALF, mid.x + span + 1)):
 			var d := (Vector2(x, y) + Vector2(0.5, 0.5)) * CELL - centre
 			var far := d.length()
-			if far < r * 0.85 - 0.5 or (far < r * 1.15 and far <= rim(i, d.angle()) - 0.5):
+			if (far < r * 0.85 - 0.5 or (far < r * 1.15 and far <= rim(i, d.angle()) - 0.5)) and (plot == null or plot.walkable(centre + d)):
 				out[(y - rows.x) * HALF * 2 + x + HALF] = 1
 	for b in blocks:
 		var at := Vector2(b.x, b.y)
