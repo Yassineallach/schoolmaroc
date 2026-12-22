@@ -3,7 +3,7 @@ class_name Plot
 ## Islands without a drawing are laid out by Atlas from a seed.
 
 const HOUSE := 0.46  # metres to a unit of the village kit
-const BUILT: Array[String] = ["houses", "halls", "forges", "ferris"]  # what stands on a rectangle
+const BUILT: Array[String] = ["houses", "halls", "forges", "ferris", "huts"]  # what stands on a rectangle
 const DECK := 0.06  # how far a pier lies above the grass
 const SUNK := 0.16  # how far the water lies below the grass
 
@@ -13,6 +13,7 @@ var drawn := {}
 var terraces: Array = []  # {rise, edge} in world space, cut off at the rim
 var stream: Array[Vector3] = []  # x, z and half width, closely spaced, up to the rim
 var water := PackedVector2Array()
+var lakes: Array[PackedVector2Array] = []  # shores in world space
 
 
 static func of(i: int) -> Plot:
@@ -32,6 +33,12 @@ func _init(i: int) -> void:
 			terraces.append({"rise": t.rise, "low": t.get("low", 0.0), "face": t.get("face", "stone"), "edge": piece})
 	if drawn.has("stream"):
 		_lay_stream(drawn.stream)
+	for lake: Array in part("lakes"):
+		var shore := PackedVector2Array()
+		for k in lake.size():
+			for t in 4:
+				shore.append(centre + (lake[k] as Vector2).cubic_interpolate(lake[(k + 1) % lake.size()], lake[k - 1], lake[(k + 2) % lake.size()], t / 4.0))
+		lakes.append(shore)
 
 
 func part(kind: String) -> Array:
@@ -94,7 +101,7 @@ func rise(p: Vector2) -> float:
 	for c: Dictionary in part("crossings"):
 		var on := _on(p, c.from, c.to)
 		if on.x > 0 and on.x < 1 and on.y < c.wide / 2:
-			return arch(on.x)
+			return DECK if c.get("flat", false) else arch(on.x)
 	var most := 0.0
 	for t: Dictionary in terraces:
 		if t.rise > most and Geometry2D.is_point_in_polygon(p, t.edge):
@@ -116,6 +123,9 @@ func wet(p: Vector2, more := 0.0) -> bool:
 	for b: Dictionary in part("basins"):
 		var d: Vector2 = (p - centre - b.at).abs() - b.size / 2
 		if maxf(d.x, d.y) < more:
+			return true
+	for shore in lakes:
+		if Geometry2D.is_point_in_polygon(p, shore) or (more > 0 and _by(p, shore, more, true)):
 			return true
 	if water.is_empty():
 		return false
@@ -209,6 +219,15 @@ func ways() -> Array:
 	return out
 
 
+## Where the pillars of an aqueduct stand.
+func piers_of(q: Dictionary) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	var n := roundi(q.from.distance_to(q.to) / 2.2)
+	for k in n + 1:
+		out.append(centre + q.from.lerp(q.to, float(k) / n))
+	return out
+
+
 ## Circles nobody can walk through, as (x, z, radius).
 func blocks() -> Array[Vector3]:
 	var out: Array[Vector3] = []
@@ -221,9 +240,16 @@ func blocks() -> Array[Vector3]:
 			out.append(Vector3(centre.x + each.at.x, centre.y + each.at.y, kind[1]))
 	for s: Vector3 in part("solid"):
 		out.append(Vector3(centre.x + s.x, centre.y + s.y, s.z))
-	for kind: Array in [["tents", 0.15], ["scaffolds", 0.75]]:
+	for kind: Array in [["tents", 0.15], ["scaffolds", 0.75], ["mounds", 0.1], ["turrets", 0.3]]:
 		for each: Dictionary in part(kind[0]):
 			out.append(Vector3(centre.x + each.at.x, centre.y + each.at.y, each.r + kind[1]))
+	for g: Dictionary in part("arches"):
+		for side: int in [-1, 1]:
+			var foot: Vector2 = centre + g.at + Vector2(side * 2.1, 0).rotated(-g.turn)
+			out.append(Vector3(foot.x, foot.y, 0.95))
+	for q: Dictionary in part("aqueducts"):
+		for foot: Vector2 in piers_of(q):
+			out.append(Vector3(foot.x, foot.y, 0.5))
 	for g: Dictionary in part("garlands"):
 		for foot: Vector2 in [g.from, g.to]:
 			out.append(Vector3(centre.x + foot.x, centre.y + foot.y, 0.2))

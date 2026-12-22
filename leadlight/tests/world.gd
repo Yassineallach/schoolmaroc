@@ -93,7 +93,7 @@ func _drawn() -> void:
 					for y: int in [-1, 1]:
 						var corner: Vector2 = plot.centre + h.at + ((Plot.half(h) - Vector2(0.4, 0.4)) * Vector2(x, y)).rotated(-h.turn)
 						check(a.island_at(corner) == i, "%s: the one of its %s at %s stands on it" % [who, kind, h.at])
-		for kind: Array in [["tents", 0.0], ["scaffolds", 0.5], ["carousels", 2.2], ["cranes", 1.1]]:
+		for kind: Array in [["tents", 0.0], ["scaffolds", 0.5], ["carousels", 2.2], ["cranes", 1.1], ["mounds", 0.0], ["turrets", 0.0]]:
 			for e: Dictionary in plot.part(kind[0]):
 				check(not a.can_stand(plot.centre + e.at), "%s: nobody walks through its %s" % [who, kind[0]])
 				for k in 8:
@@ -101,6 +101,16 @@ func _drawn() -> void:
 		for s in plot.stream:
 			var p := Vector2(s.x, s.y)
 			check(plot._on_steps(p, 0.0) or not a.can_stand(p), who + ": nobody walks on water")
+		for shore in plot.lakes:
+			for k in shore.size():
+				check(a.island_at(shore[k]) == i, "%s: its lake keeps off the rim at %s" % [who, shore[k] - plot.centre])
+			for x in range(-40, 41):
+				for y in range(-40, 41):
+					var cell := ((plot.centre / Atlas.CELL).floor() + Vector2(x + 0.5, y + 0.5)) * Atlas.CELL
+					if Geometry2D.is_point_in_polygon(cell, shore):
+						check(plot._on_steps(cell, 0.0) or not a.can_stand(cell), "%s: nobody walks on its lake at %s" % [who, cell - plot.centre])
+		for g: Dictionary in plot.part("arches"):
+			check(a.can_stand(plot.centre + g.at), who + ": one can walk through its arch")
 		for m: Dictionary in plot.part("moats"):
 			for k in 24:
 				var p: Vector2 = plot.centre + m.at + Vector2.from_angle(TAU * k / 24) * m.r

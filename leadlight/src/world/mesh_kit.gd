@@ -120,6 +120,28 @@ func torus(at: Vector3, u: Vector3, v: Vector3, thick: float, colour: Color, n :
 				point(at + c[0] + c[1], c[1] / thick, colour, Vector2((k + c[2]) * u.length() * TAU * part / n, i * thick))
 
 
+## A tube along a path, with its own radius at each place.
+func tube(path: Array, radii: Array, colour: Color, sides := 7) -> void:
+	var most := Vector3.ZERO
+	for k in path.size() - 1:
+		most += (path[k + 1] - path[k]).abs()
+	var aside := Vector3.UP if most.y < most.x or most.y < most.z else (Vector3.RIGHT if most.x < most.z else Vector3.BACK)
+	var rings: Array = []
+	for k in path.size():
+		var way: Vector3 = (path[mini(k + 1, path.size() - 1)] - path[maxi(k - 1, 0)]).normalized()
+		var x := way.cross(aside).normalized()
+		rings.append([x, way.cross(x)])
+	var far := 0.0
+	for k in path.size() - 1:
+		var long: float = path[k].distance_to(path[k + 1])
+		for i in sides:
+			var spots: Array = []
+			for c: Array in [[k, i], [k + 1, i], [k + 1, i + 1], [k, i], [k + 1, i + 1], [k, i + 1]]:
+				var out: Vector3 = rings[c[0]][0] * cos(TAU * c[1] / sides) + rings[c[0]][1] * sin(TAU * c[1] / sides)
+				point(path[c[0]] + out * radii[c[0]], out, colour, Vector2(far + (c[0] - k) * long, c[1] * radii[k] * TAU / sides))
+		far += long
+
+
 static func ring(sides: int, wobble := 0.0, rng: RandomNumberGenerator = null) -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	for i in sides:

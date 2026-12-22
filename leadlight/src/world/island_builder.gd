@@ -557,6 +557,70 @@ func _prop(kits: Dictionary, places: Dictionary, p: Dictionary, i: int, rng: Ran
 					on = at + Vector3(0, 3.0, 0)
 				dressed.rod(at + Vector3(0, 1.0, 0), on, 0.012, Color("fff4de"), 4)
 				kits.cloth.lathe(on, [Vector2(0.0, -0.02), Vector2(0.14, 0.12), Vector2(0.22, 0.32), Vector2(0.17, 0.5), Vector2(0.0, 0.58)], [Color("e8583c"), Color("f2bf45"), Color("4aa39a"), Color("d76a9c"), Color("5f7fd0")][k % 5], 9)
+		"heron":
+			heron(kits.cloth, dressed, Transform3D(Basis(Vector3.UP, p.turn).scaled(Vector3.ONE * s), at), Color("e9eef0"))
+		"cattails":
+			for k in 8:
+				var foot := at + Vector3(cos(k * 2.4), 0, sin(k * 2.4)) * 0.13 * sqrt(k) * s
+				var tip := foot + Vector3(rng.randf_range(-0.12, 0.12), rng.randf_range(0.9, 1.6) * s, rng.randf_range(-0.12, 0.12))
+				kits.cloth.rod(foot, tip, 0.02, Color("7f9a4a"), 4)
+				kits.cloth.tube([foot.lerp(tip, 0.72), foot.lerp(tip, 0.76), foot.lerp(tip, 0.92), foot.lerp(tip, 0.96)], [0.0, 0.055, 0.055, 0.0], Color("8a5636"), 6)
+			_put(places, "Grass_Wispy_Short", at, s * 0.9, p.turn, Vector3(0.8, 1.8, 0.8))
+			_put(places, "Grass_Wispy_Short", at + Vector3(0.25, 0, 0.15), s * 0.8, p.turn + 2, Vector3(0.7, 2.0, 0.7))
+		"cairn":
+			var y := -0.08
+			var aside := Vector3.ZERO
+			for k in 5:
+				var r: float = [0.55, 0.4, 0.5, 0.27, 0.34][k] * s * rng.randf_range(0.9, 1.1)
+				var tall: float = r * rng.randf_range(0.75, 1.1)
+				dressed.lathe(at + aside + Vector3(0, y, 0), [Vector2(0.0, 0.0), Vector2(r * 0.7, 0.0), Vector2(r, tall * 0.4), Vector2(r * 0.85, tall * 0.8), Vector2(r * 0.4, tall), Vector2(0.0, tall)], STONE.darkened(rng.randf_range(0.02, 0.24)), 7, false, rng.randf() * TAU)
+				y += tall * 0.94
+				aside += Vector3(rng.randf_range(-0.12, 0.12), 0, rng.randf_range(-0.08, 0.08)) * s
+		"face":
+			var t := Transform3D(Basis(Vector3.UP, p.turn).scaled(Vector3.ONE * s), at)
+			var grey := STONE.darkened(rng.randf_range(0.06, 0.18))
+			dressed.box(at - Vector3(0, 0.1, 0), Vector3(0.86, 1.15, 0.72) * s, grey, -p.turn, 0.94)
+			dressed.box(at + Vector3(0, 1.0, 0) * s, Vector3(0.84, 1.0, 0.66) * s, grey.lightened(0.04), -p.turn, 0.84)
+			dressed.box(t * Vector3(0, 1.42, 0.3), Vector3(0.8, 0.17, 0.24) * s, grey.lightened(0.1), -p.turn)
+			dressed.box(t * Vector3(0, 0.88, 0.36), Vector3(0.2, 0.6, 0.22) * s, grey.lightened(0.1), -p.turn, 0.7)
+			dressed.box(t * Vector3(0, 0.55, 0.36), Vector3(0.46, 0.13, 0.12) * s, grey.darkened(0.3), -p.turn)
+			for x: int in [-1, 1]:
+				dressed.box(t * Vector3(x * 0.21, 1.16, 0.31), Vector3(0.24, 0.24, 0.1) * s, Color("20262e"), -p.turn)
+				kits.light.box(t * Vector3(x * 0.21, 1.22, 0.34), Vector3(0.1, 0.12, 0.08) * s, Color("d8ffe8"), -p.turn)
+				dressed.box(t * Vector3(x * 0.47, 0.8, -0.02), Vector3(0.13, 0.6, 0.24) * s, grey, -p.turn)
+			_put(places, "Fern_1", t * Vector3(0.45, 0, 0.45), 0.1, p.turn)
+		"frog":
+			var t := Transform3D(Basis(Vector3.UP, p.turn).scaled(Vector3.ONE * s), at)
+			var green := Color("7cc04a")
+			kits.cloth.tube([t * Vector3(0, 0.12, -0.3), t * Vector3(0, 0.17, -0.18), t * Vector3(0, 0.24, 0.02), t * Vector3(0, 0.29, 0.18), t * Vector3(0, 0.28, 0.3)], [0.02, 0.17, 0.22, 0.17, 0.02].map(func(r: float) -> float: return r * s), green, 9)
+			for x: int in [-1, 1]:
+				kits.cloth.lathe(t * Vector3(x * 0.11, 0.38, 0.14), [Vector2(0.0, 0.0), Vector2(0.075, 0.03), Vector2(0.07, 0.1), Vector2(0.0, 0.15)].map(func(q: Vector2) -> Vector2: return q * s), Color("fff8ea"), 8)
+				dressed.lathe(t * Vector3(x * 0.12, 0.44, 0.2), [Vector2(0.0, 0.0), Vector2(0.03, 0.03), Vector2(0.0, 0.06)].map(func(q: Vector2) -> Vector2: return q * s), Color("20262e"), 6)
+				kits.cloth.tube([t * Vector3(x * 0.16, 0.14, -0.16), t * Vector3(x * 0.32, 0.22, -0.02), t * Vector3(x * 0.28, 0.02, -0.16), t * Vector3(x * 0.36, 0.02, 0.08)], [0.07, 0.07, 0.04, 0.04].map(func(r: float) -> float: return r * s), green.darkened(0.12), 6)
+				kits.cloth.tube([t * Vector3(x * 0.14, 0.2, 0.14), t * Vector3(x * 0.2, 0.02, 0.24), t * Vector3(x * 0.22, 0.02, 0.34)], [0.05, 0.035, 0.03].map(func(r: float) -> float: return r * s), green.darkened(0.12), 6)
+		"bell":
+			var t := Transform3D(Basis(Vector3.UP, p.turn), at)
+			for x: int in [-1, 1]:
+				kits.plank.rod(t * Vector3(x * 0.45, -0.05, 0), t * Vector3(x * 0.45, 1.95, 0), 0.08, WOOD.darkened(0.3))
+				kits.plank.rod(t * Vector3(x * 0.45, 0.3, 0), t * Vector3(x * 0.45, 0.0, 0.35), 0.05, WOOD.darkened(0.3))
+			kits.plank.box(t * Vector3(0, 1.85, 0), Vector3(1.25, 0.14, 0.18), WOOD.darkened(0.15), -p.turn)
+			dressed.lathe(t * Vector3(0, 1.22, 0), [Vector2(0.0, 0.12), Vector2(0.27, 0.0), Vector2(0.29, 0.05), Vector2(0.2, 0.22), Vector2(0.16, 0.45), Vector2(0.06, 0.55), Vector2(0.04, 0.64)], BRASS, 12)
+			dressed.rod(t * Vector3(0, 1.3, 0), t * Vector3(0, 1.08, 0), 0.04, Color("59626c"), 6)
+		"tally":
+			var t := Transform3D(Basis(Vector3.UP, p.turn) * Basis(Vector3.RIGHT, -0.12), at)
+			for x: int in [-1, 1]:
+				kits.plank.rod(t * Vector3(x * 0.58, -0.05, -0.06), t * Vector3(x * 0.58, 1.75, -0.06), 0.06, WOOD.darkened(0.35))
+			kits.plank.quad(t * Vector3(-0.7, 1.7, 0.02), t * Vector3(0.7, 1.7, 0.02), t * Vector3(0.7, 0.7, 0.02), t * Vector3(-0.7, 0.7, 0.02), WOOD.darkened(0.45))
+			kits.plank.quad(t * Vector3(0.7, 1.7, -0.04), t * Vector3(-0.7, 1.7, -0.04), t * Vector3(-0.7, 0.7, -0.04), t * Vector3(0.7, 0.7, -0.04), WOOD.darkened(0.45))
+			for edge: Array in [[-0.72, 1.7, 0.72, 1.7], [-0.72, 0.7, 0.72, 0.7], [-0.72, 0.7, -0.72, 1.7], [0.72, 0.7, 0.72, 1.7]]:
+				kits.plank.rod(t * Vector3(edge[0], edge[1], 0), t * Vector3(edge[2], edge[3], 0), 0.05, WOOD, 5)
+			for row in 2:
+				for bunch in 2:
+					var mid := Vector3(-0.32 + bunch * 0.64, 1.42 - row * 0.44, 0.045)
+					for k in 4 if row + bunch < 2 else 2:
+						kits.cloth.rod(t * (mid + Vector3((k - 1.5) * 0.1, -0.13, 0)), t * (mid + Vector3((k - 1.5) * 0.1 + 0.01, 0.13, 0)), 0.018, Color("fff8ea"), 4)
+					if row + bunch < 2:
+						kits.cloth.rod(t * (mid + Vector3(-0.24, -0.09, 0.01)), t * (mid + Vector3(0.24, 0.1, 0.01)), 0.018, Color("fff8ea"), 4)
 		"bench":
 			_put(places, "Bench", at, 0.62, p.turn)
 
@@ -573,6 +637,36 @@ func _tower(kits: Dictionary, at: Vector3, r: float, tall: float) -> void:
 		var out := lerpf(r, r * 0.86, y / tall) - 0.02
 		kits.dressed.box(at + Vector3(0, y - 0.1, out), Vector3(0.44, 0.98, 0.1), STONE)
 		kits.dressed.box(at + Vector3(0, y, out + 0.035), Vector3(0.24, 0.72, 0.08), Color("20262e"))
+
+
+## A tower with teeth in place of a roof.
+func _keep(kits: Dictionary, at: Vector3, r: float, tall: float) -> void:
+	kits.dressed.lathe(at, [Vector2(r * 1.25, -0.05), Vector2(r * 1.25, 0.25), Vector2(r * 1.05, 0.4)], STONE.darkened(0.1), 14)
+	kits.brick.lathe(at, [Vector2(r, 0.3), Vector2(r * 0.88, tall)], BRICK, 14)
+	kits.dressed.lathe(at, [Vector2(r * 0.88, tall - 0.2), Vector2(r * 1.15, tall + 0.05), Vector2(r * 1.15, tall + 0.25), Vector2(0.0, tall + 0.25)], STONE.lightened(0.05), 14)
+	for k in 8:
+		var a := TAU * k / 8
+		kits.dressed.box(at + Vector3(cos(a) * r * 1.02, tall + 0.2, sin(a) * r * 1.02), Vector3(0.24, 0.45, r * 0.48), STONE.lightened(0.05), a)
+	kits.dressed.box(at + Vector3(0, 0.25, r - 0.06), Vector3(0.85, 1.3, 0.2), STONE.lightened(0.05), 0.0, 0.85)
+	kits.plank.box(at + Vector3(0, 0.25, r), Vector3(0.6, 1.1, 0.18), WOOD.darkened(0.2), 0.0, 0.85)
+	kits.light.box(at + Vector3(0, tall * 0.62, r * 0.9), Vector3(0.24, 0.7, 0.16), Color.WHITE)
+
+
+## A wading bird of about man's height that looks along the z of "t".
+func heron(kit: MeshKit, legs: MeshKit, t: Transform3D, white: Color) -> void:
+	var s := t.basis.y.length()
+	var tube := func(on: MeshKit, path: Array, radii: Array, c: Color) -> void:
+		on.tube(path.map(func(p: Vector3) -> Vector3: return t * p), radii.map(func(r: float) -> float: return r * s), c, 8)
+	var stony := kit == legs
+	var dark := white.darkened(0.2) if stony else Color("4d5f74")
+	var gold := white.darkened(0.1) if stony else Color("f0a23c")
+	for x: int in [-1, 1]:
+		tube.call(legs, [Vector3(x * 0.07, 0, 0.02), Vector3(x * 0.07, 0.3, 0.0), Vector3(x * 0.06, 0.64, 0.0)], [0.028, 0.022, 0.035] if stony else [0.018, 0.016, 0.025], gold)
+		tube.call(kit, [Vector3(x * 0.12, 0.74, 0.16), Vector3(x * 0.15, 0.7, -0.08), Vector3(x * 0.07, 0.6, -0.5)], [0.05, 0.1, 0.01], dark)
+	tube.call(kit, [Vector3(0, 0.6, -0.46), Vector3(0, 0.66, -0.24), Vector3(0, 0.72, 0.02), Vector3(0, 0.82, 0.2), Vector3(0, 0.9, 0.26)], [0.02, 0.13, 0.17, 0.11, 0.06], white)
+	tube.call(kit, [Vector3(0, 0.86, 0.24), Vector3(0, 1.0, 0.31), Vector3(0, 1.13, 0.24), Vector3(0, 1.27, 0.24), Vector3(0, 1.35, 0.32), Vector3(0, 1.35, 0.42)], [0.07, 0.055, 0.045, 0.05, 0.065, 0.03], white)
+	tube.call(legs, [Vector3(0, 1.35, 0.38), Vector3(0, 1.33, 0.52), Vector3(0, 1.28, 0.74)], [0.04, 0.026, 0.004], gold)
+	tube.call(kit, [Vector3(0, 1.4, 0.34), Vector3(0, 1.42, 0.2), Vector3(0, 1.36, 0.02)], [0.03, 0.028, 0.004], dark)
 
 
 ## A barrel with its foot at the origin of "t", standing along the y of it.
@@ -704,6 +798,54 @@ func _mark(kits: Dictionary, places: Dictionary, at: Vector3, kind: String, rng:
 				var a := PI * k / 6
 				stone.box(at + Vector3(cos(a) * 0.85, 1.9 + sin(a) * 0.95, 0), Vector3(0.44, 0.44, 0.8), STONE.lightened(0.08 * (k % 2)))
 			kits.brick.box(at + Vector3(0, 3.0, 0), Vector3(1.7, 0.55, 0.7), BRICK)
+		"heron":
+			stone.lathe(at, [Vector2(1.2, -0.05), Vector2(1.2, 0.3), Vector2(1.0, 0.36), Vector2(0.92, 0.95), Vector2(1.06, 1.05), Vector2(1.06, 1.2), Vector2(0.0, 1.2)], STONE.darkened(0.04), 8, false, PI / 8)
+			var facing := 1.0 if at.x < Atlas.SPOTS[atlas.island_at(Vector2(at.x, at.z))].at.x else -1.0
+			heron(stone, stone, Transform3D(Basis(Vector3.UP, facing * 0.9).scaled(Vector3.ONE * 3.3), at + Vector3(0, 1.15, 0)), STONE.lightened(0.2))
+		"scales":
+			kits.plank.lathe(at, [Vector2(0.8, -0.05), Vector2(0.75, 0.25), Vector2(0.3, 0.45), Vector2(0.22, 4.3), Vector2(0.0, 4.6)], WOOD.darkened(0.25), 9)
+			for k in 4:
+				var out := Vector3(cos(PI / 2 * k + 0.6), 0, sin(PI / 2 * k + 0.6))
+				kits.plank.rod(at + out * 1.1, at + Vector3(0, 1.5, 0), 0.09, WOOD.darkened(0.35))
+			var high := at + Vector3(0, 4.15, 0.28)
+			var arm := Vector3(2.2, -0.75, 0)
+			kits.plank.rod(high - arm, high + arm, 0.13, WOOD, 8)
+			stone.rod(high - Vector3(0, 0, 0.35), high + Vector3(0, 0, 0.2), 0.2, BRASS, 10)
+			for side: int in [-1, 1]:
+				var pin := high + arm * side
+				var pan := pin - Vector3(0, 1.9, 0)
+				for k in 3:
+					var out := Vector3(cos(TAU * k / 3), 0, sin(TAU * k / 3)) * 0.8
+					stone.rod(pin, pan + out + Vector3(0, 0.2, 0), 0.025, Color("59626c"), 4)
+				stone.lathe(pan, [Vector2(0.0, -0.04), Vector2(0.55, 0.0), Vector2(0.86, 0.22), Vector2(0.8, 0.24), Vector2(0.5, 0.07), Vector2(0.0, 0.05)], BRASS, 14)
+				if side > 0:
+					_put(places, "Rock_Medium_1", pan + Vector3(0, 0.02, 0), 0.42, 0.8)
+				else:
+					for k in 3:
+						_put(places, "Rock_Medium_2", pan + Vector3(cos(k * 2.1), 0, sin(k * 2.1)) * 0.3 + Vector3(0, 0.04, 0), 0.16, k)
+		"beacon":
+			_keep(kits, at, 1.2, 4.6)
+			stone.lathe(at + Vector3(0, 4.75, 0), [Vector2(0.2, 0.0), Vector2(0.16, 0.5), Vector2(0.75, 0.95), Vector2(0.8, 1.15), Vector2(0.65, 1.12), Vector2(0.0, 0.95)], Color("4a525c"), 9)
+			for k in 5:
+				var foot := at + Vector3(cos(k * 1.5) * 0.3 * mini(k, 1), 5.7, sin(k * 1.5) * 0.3 * mini(k, 1))
+				var tall := 1.7 if k == 0 else 0.95
+				kits.light.lathe(foot, [Vector2(0.0, 0.0), Vector2(0.32, tall * 0.25), Vector2(0.2, tall * 0.6), Vector2(0.0, tall)], Color.WHITE if k % 2 else Color("ffb070"), 7)
+		"oldtree":
+			var bark := WOOD.darkened(0.08)
+			kits.plank.lathe(at, [Vector2(1.9, -0.1), Vector2(1.45, 0.35), Vector2(1.2, 1.1), Vector2(1.08, 2.3), Vector2(1.18, 3.3), Vector2(1.0, 3.5), Vector2(0.7, 3.2)], bark, 13)
+			stone.lathe(at, [Vector2(0.75, 3.22), Vector2(0.0, 3.0)], Color("2a2420"), 13)
+			for k in 7:
+				var out := Vector3(cos(k * 0.9 + 0.3), 0, sin(k * 0.9 + 0.3))
+				kits.plank.tube([at + out * 1.0 + Vector3(0, 0.7, 0), at + out * 1.7 + Vector3(0, 0.22, 0), at + out * 2.4 - Vector3(0, 0.12, 0)], [0.34, 0.24, 0.06], bark, 7)
+			for k in 5:
+				var out := Vector3(cos(k * 1.26 + 0.9), 0, sin(k * 1.26 + 0.9))
+				var tip := at + out * 2.3 + Vector3(0, 4.9 + 0.5 * (k % 2), 0)
+				kits.plank.tube([at + out * 0.85 + Vector3(0, 2.9, 0), at + out * 1.35 + Vector3(0, 3.9, 0), tip], [0.36, 0.22, 0.08], bark, 7)
+				_put(places, "Bush_Common", tip - Vector3(0, 0.55, 0), 0.95 - 0.12 * (k % 2), k * 1.3)
+			_put(places, "Bush_Common", at + Vector3(0, 4.4, -0.4), 1.05, 0.4)
+			# A lit hollow at its foot.
+			stone.box(at + Vector3(0, -0.05, 1.02), Vector3(0.95, 1.6, 0.5), Color("2a2420"), 0.0, 0.5)
+			kits.light.box(at + Vector3(0, 0.1, 1.16), Vector3(0.6, 1.15, 0.28), Color.WHITE, 0.0, 0.45)
 		"tun":
 			var t := Transform3D(Basis(Vector3.UP, 0.35) * Basis(Vector3.RIGHT, PI / 2), at + Vector3(-0.42, 1.6, -1.15))
 			cask(kits, t, 1.3, 2.6)
