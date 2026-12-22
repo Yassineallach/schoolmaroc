@@ -32,7 +32,7 @@ func _ready() -> void:
 	rnd = Round.new()
 	var info := Courses.info(cid)
 	rnd.setup(cid, list, count, info.type == "final", null, true)
-	rnd.target = 1 if rnd.mode == "survival" else count
+	rnd.target = {"race": count, "survival": 1, "points": 16, "team": 16}[rnd.mode]
 	add_child(rnd)
 	rnd.build()
 	rnd.start_countdown()
@@ -53,6 +53,12 @@ func _physics_process(dt: float) -> void:
 			for l in rnd.course.get("arena").layers if rnd.course.get("arena") else []:
 				ls.append(l.tiles.filter(func(x): return x.state == "idle").size())
 			print("  tiles idle per layer: ", ls)
+		if rnd.mode == "points" or rnd.mode == "team":
+			var sc := rnd.contestants.map(func(c): return c.score)
+			sc.sort()
+			print("  scores ", sc, "  tiles " + str(rnd.course.counts) if rnd.mode == "team" else "  stars %d" % rnd.course.stars.size())
+		if rnd.course.id == "memory":
+			print("  wave ", rnd.course.wave, " ", rnd.course.step)
 		print("t=%d q=%d elim=%d alive=%d  zs=%s" % [t, rnd.qualified.size(), rnd.eliminated.size(), rnd.alive_count(), str(zs)])
 	if rnd == null or t > limit or rnd.phase == "over":
 		for c in rnd.contestants:

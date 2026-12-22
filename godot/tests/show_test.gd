@@ -1,9 +1,10 @@
 extends Node
 ## Plays whole shows with the player on autopilot and checks the tournament flow.
-## godot --headless --fixed-fps 60 --path . res://tests/show_test.tscn -- [shows]
+## godot --headless --fixed-fps 60 --path . res://tests/show_test.tscn -- [shows] [show kind, or round ids with commas]
 
 var main
 var shows := 1
+var kind := "classic"
 var plan_ids: Array = []
 var done := 0
 var last_state := ""
@@ -15,7 +16,10 @@ func _ready() -> void:
 	if args.size() > 0:
 		shows = int(args[0])
 	if args.size() > 1:
-		plan_ids = args[1].split(",")
+		if G.SHOWS.has(args[1]):
+			kind = args[1]
+		else:
+			plan_ids = args[1].split(",")
 	main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 	main.autoplay = true
@@ -48,6 +52,8 @@ func _process(dt: float) -> void:
 		main.player.hit_immune = 1.0
 		if main.rnd.mode == "race" and main.player.status == "active" and main.rnd.play_time > 8.0:
 			main.rnd.qualify(main.player)
+		if main.rnd.mode == "points" and main.player.status == "active" and main.rnd.play_time > 8.0:
+			main.rnd.add_points(main.player, 3)
 	if main.state == "menu" and state_t > 1.0:
 		if done >= shows:
 			print("DONE shows=", done, " progress=", G.data.progress)
@@ -55,7 +61,8 @@ func _process(dt: float) -> void:
 			return
 		done += 1
 		if plan_ids.is_empty():
-			main.start_show("classic")
+			main.start_show(kind)
+			print("PLAN ", main.show.plan.map(func(p): return "%s>%d" % [p.id, p.target]))
 		else:
 			var targets := [20, 12, 6, 1]
 			var plan := []

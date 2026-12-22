@@ -20,6 +20,12 @@ var kit: Kit
 var custom_ai := false
 ## Obstacles stay still until GO (arenas where they would hit waiting players).
 var freeze_until_go := false
+## Points rounds: this many points qualify straight away.
+var points_goal := 10
+var points_name := "POINTS"
+## Replaces the usual status text while it is not empty (memory round).
+var hud_text := ""
+var hud_icon: Texture2D
 
 func build(_kit: Kit, _round) -> void:
 	pass
@@ -69,7 +75,7 @@ static func in_region(r: Dictionary) -> Dictionary:
 	return {"pos": Vector3(randf_range(r.x[0], r.x[1]), r.y, randf_range(r.z[0], r.z[1])), "yaw": PI}
 
 func start_area(k: Kit, w := 24.0, d := 18.0, z := 0.0, y := 0.0) -> void:
-	k.plat(Vector3(0, y - 0.5, z), Vector3(w, 1, d), Color("ffe3f1"), Color("ffc9e3"))
+	k.plat(Vector3(0, y - 0.5, z), Vector3(w, 1, d), Color("fff0d2"), Color("ffdca3"))
 	k.arch(Vector3(0, y, z - d / 2 + 0.6), w - 3, Mats.BLUE, "GO!")
 	k.bleachers(Vector3(-w / 2 - 3, y - 1, z), PI / 2, d - 2)
 	k.bleachers(Vector3(w / 2 + 3, y - 1, z), -PI / 2, d - 2)

@@ -35,6 +35,16 @@ func _ready() -> void:
 			main.ui.open_settings("menu")
 			await _wait(0.5)
 			await _shot("settings")
+			main.ui.show_screen("keys")
+			await _wait(0.5)
+			await _shot("keys")
+			G.data.look.skin = "dino"
+			main.preview_look()
+			main.open_customize()
+			main.ui.cust_tab = "colors"
+			main.ui._fill_customize()
+			await _wait(1.5)
+			await _shot("customize_dino")
 		"flow":
 			# practice the final with autopilot; capture whatever end screen comes up
 			main.autoplay = true
@@ -81,7 +91,13 @@ func _ready() -> void:
 	get_tree().quit()
 
 func _wait(s: float) -> void:
+	# only the frames that are saved get drawn: software rendering is slow
+	RenderingServer.render_loop_enabled = false
+	Engine.max_physics_steps_per_frame = 16
 	await get_tree().create_timer(s).timeout
+	RenderingServer.render_loop_enabled = true
+	await get_tree().process_frame
+	await get_tree().process_frame
 
 func _shot(name: String) -> void:
 	await RenderingServer.frame_post_draw

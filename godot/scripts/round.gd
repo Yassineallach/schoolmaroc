@@ -7,6 +7,8 @@ signal player_qualified(c: Contestant)
 signal player_eliminated(c: Contestant, at_end: bool)
 signal over
 signal ended
+## Big message for the player (text, colour).
+signal announce(text: String, color: Color)
 
 var course: Course
 var kit: Kit
@@ -26,6 +28,8 @@ var player: Contestant
 var autoplay := false
 var watch: Contestant
 var stage: Stage
+
+const TEAM_NAMES := ["TRIANGLE", "CIRCLE"]
 
 func setup(course_id: String, list: Array, tgt: int, final: bool, stg: Stage, auto := false) -> void:
 	contestants = list
@@ -59,6 +63,11 @@ func build() -> void:
 		c.brain = null if (c.is_player and not autoplay) else BotBrain.new(c, self, c.persona)
 		if c.is_player:
 			player = c
+	if mode == "team":
+		# spawns alternate between the two sides
+		for i in contestants.size():
+			contestants[i].team = i % 2
+			contestants[i].model.set_team("team_a" if i % 2 == 0 else "team_b")
 	kit.update(0.0, 1.0 / 60.0)
 
 func release() -> void:
@@ -92,6 +101,8 @@ func _physics_process(dt: float) -> void:
 	for c in contestants:
 		if c.hidden_out:
 			continue
+		if not kit.winds.is_empty():
+			c.wind = kit.wind_at(c.global_position)
 		if c.brain and can_move:
 			c.brain.update(dt, kt)
 		if not can_move:
@@ -143,7 +154,22 @@ func on_tile(tile, c: Contestant) -> void:
 	if phase == "play" or phase == "over":
 		course.on_tile(tile, c)
 
+func add_points(c: Contestant, n: int) -> void:
+	if phase != "play" or c.status != "active":
+		return
+	c.score += n
+	if c == watch:
+		Sfx.play("ding")
+		if c.is_player:
+			announce.emit("+%d" % n, Color("ffd23f"))
+	if c.score >= course.points_goal:
+		qualify(c)
+		if not c.is_player:
+			c.hide_out()
+
 func respawn_spot(c: Contestant) -> Dictionary:
+	if mode == "team":
+		return course.spawns(contestants.size())[contestants.find(c)]
 	if c.cp >= 0 and c.cp < course.checkpoints.size():
 		return Course.in_region(course.checkpoints[c.cp].spawn)
 	return course.spawns(1)[0]
@@ -161,7 +187,9 @@ func _rules(dt: float) -> void:
 			Fx.splash(Vector3(p.x, course.sea_y + 0.4, p.z))
 			Sfx.play("splash", p)
 			if mode == "survival" and c.status == "active":
-				eliminate(c)
+				# several can fall in the same moment: never drop below the promised number
+				if alive_count() > target:
+					eliminate(c)
 				continue
 		if c.fall_t > 0.0:
 			c.fall_t += dt
@@ -190,9 +218,15 @@ func _rules(dt: float) -> void:
 	if mode == "race":
 		if qualified.size() >= target or play_time >= course.time_limit:
 			end()
-	else:
-		if alive_count() <= target or play_time >= course.duration:
+	elif mode == "points":
+		if qualified.size() >= target or play_time >= course.duration:
 			end()
+	elif mode == "team":
+		# a draw plays on until somebody paints one more tile
+		if play_time >= course.duration and (course.counts[0] != course.counts[1] or play_time > course.duration + 15.0):
+			end()
+	elif alive_count() <= target or play_time >= course.duration:
+		end()
 
 func alive_count() -> int:
 	var n := 0
@@ -214,7 +248,7 @@ func qualify(c: Contestant) -> void:
 		player_qualified.emit(c)
 	elif watch and c.global_position.distance_to(watch.global_position) < 25:
 		Sfx.play("ding", c.global_position, 0.6)
-	if mode == "race":
+	if mode == "race" or mode == "points":
 		Fx.confetti(c.global_position + Vector3(0, 1, 0), 14, 2.0)
 
 func eliminate(c: Contestant, at_end := false) -> void:
@@ -242,6 +276,24 @@ func end() -> void:
 		for c in contestants:
 			if c.status == "active":
 				eliminate(c, true)
+	elif mode == "points" or mode == "team":
+		left.shuffle()
+		var win := 0
+		if mode == "team":
+			win = 0 if course.counts[0] >= course.counts[1] else 1
+			# the whole winning team goes through, even when it is larger than the target
+			target = maxi(target, left.filter(func(c): return c.team == win).size())
+			announce.emit("%s TEAM WINS!" % TEAM_NAMES[win], G.COLORS[["team_a", "team_b"][win]])
+		left.sort_custom(func(a, b):
+			if mode == "team" and a.team != b.team:
+				return a.team == win
+			return a.score > b.score)
+		for c in left:
+			if qualified.size() < target:
+				qualify(c)
+				c.celebrate = true
+			else:
+				eliminate(c, true)
 	else:
 		if is_final and left.size() > 1:
 			left.sort_custom(func(a, b): return a.global_position.y > b.global_position.y)
@@ -260,4 +312,8 @@ func end() -> void:
 func hud_status() -> Dictionary:
 	if mode == "race":
 		return {"kind": "race", "qualified": qualified.size(), "target": target, "time_left": maxf(0.0, course.time_limit - play_time)}
+	if mode == "points":
+		return {"kind": "points", "qualified": qualified.size(), "target": target, "score": watch.score if watch else 0, "goal": course.points_goal, "time_left": maxf(0.0, course.duration - play_time)}
+	if mode == "team":
+		return {"kind": "team", "counts": course.counts, "mine": watch.team if watch else 0, "time_left": maxf(0.0, course.duration - play_time)}
 	return {"kind": "survival", "alive": alive_count(), "target": target, "time_left": maxf(0.0, course.duration - play_time)}

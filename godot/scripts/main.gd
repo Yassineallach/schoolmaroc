@@ -7,7 +7,7 @@ var cam: FollowCam
 var ui: GameUI
 var player: Contestant
 var menu_stage: Node3D
-var menu_bean: BeanModel
+var menu_hero: MascotModel
 var menu_bots: Array = []
 var stage_mode := "menu"
 var stage_yaw := 0.0
@@ -51,7 +51,7 @@ func _ready() -> void:
 	_build_menu_stage()
 	_apply_settings()
 	G.settings_changed.connect(_apply_settings)
-	ui.set_loading(0.8, "Warming up the slime...")
+	ui.set_loading(0.8, "Filling the lagoon...")
 	await get_tree().process_frame
 	await get_tree().process_frame
 	ui.set_loading(1.0, "Ready!")
@@ -73,6 +73,10 @@ func _back() -> void:
 		resume()
 	elif state == "round" or state == "intro":
 		pause()
+	elif ui.current == "keys":
+		ui.show_screen("settings")
+	elif ui.current == "settings" and ui.settings_return == "pause":
+		ui.show_screen("pause")
 	elif ui.current in ["shows", "practice", "settings"]:
 		ui.show_screen("menu")
 	elif ui.current == "customize":
@@ -90,7 +94,7 @@ func _build_menu_stage() -> void:
 	fm.height = 1
 	fm.radial_segments = 48
 	floor.mesh = fm
-	floor.material_override = Mats.tex_mat(Mats.stripe_tex(Color("ffd9ec"), Color.WHITE, 12, true), 0.5)
+	floor.material_override = Mats.tex_mat(Mats.stripe_tex(Color("f4c98a"), Color("f9dcae"), 12, true), 0.5)
 	floor.position.y = -0.5
 	menu_stage.add_child(floor)
 	var rim := MeshInstance3D.new()
@@ -111,11 +115,11 @@ func _build_menu_stage() -> void:
 	pod.material_override = Mats.tex_mat(Mats.stripe_tex(Mats.YELLOW, Color.WHITE, 6), 0.4)
 	pod.position.y = 0.35
 	menu_stage.add_child(pod)
-	menu_bean = BeanModel.new(G.data.look)
-	menu_bean.position = Vector3(0, 1.55, 0)
-	menu_stage.add_child(menu_bean)
+	menu_hero = MascotModel.new(G.data.look, true)
+	menu_hero.position = Vector3(0, 1.55, 0)
+	menu_stage.add_child(menu_hero)
 	for i in 7:
-		var m := BeanModel.new(G.random_look())
+		var m := MascotModel.new(G.random_look())
 		var a := -0.4 + i / 6.0 * (PI + 0.8) + PI
 		var r := 4.2 + (i % 2) * 1.6
 		m.position = Vector3(cos(a) * r, 0.85, sin(a) * r - 1.5)
@@ -145,25 +149,29 @@ func _show_menu_stage(on: bool) -> void:
 		stage.follow(Vector3.ZERO)
 
 func preview_look() -> void:
-	menu_bean.set_look(G.data.look)
+	menu_hero.set_look(G.data.look)
 
 func open_customize() -> void:
 	stage_mode = "custom"
+	for m in menu_bots:
+		m.visible = not (m is MascotModel)
 	stage_yaw = 0.0
 	ui.show_screen("customize")
 
 func close_customize() -> void:
 	stage_mode = "menu"
+	for m in menu_bots:
+		m.visible = true
 	player.setup(0, G.data.name, G.data.look.duplicate(), true)
 	G.write_save()
 	ui.show_screen("menu")
 
 func _update_menu_stage(dt: float) -> void:
 	var t := clock
-	menu_bean.rotation.y = stage_yaw if stage_mode == "custom" else sin(t * 0.6) * 0.35
-	menu_bean.animate(dt, {"speed": 0.0, "grounded": true, "state": "normal", "celebrate": stage_mode == "menu" and sin(t * 0.5) > 0.7})
+	menu_hero.rotation.y = stage_yaw if stage_mode == "custom" else sin(t * 0.6) * 0.35
+	menu_hero.animate(dt, {"speed": 0.0, "grounded": true, "state": "normal", "celebrate": stage_mode == "menu" and sin(t * 0.5) > 0.7})
 	for m in menu_bots:
-		if m is BeanModel:
+		if m is MascotModel:
 			var ph: float = m.get_meta("hop") + dt
 			m.set_meta("hop", ph)
 			match m.get_meta("dance"):
@@ -180,13 +188,13 @@ func _update_menu_stage(dt: float) -> void:
 			m.position.y = 5.5 + sin(t + m.get_meta("ph")) * 0.4
 	var vp := get_viewport().get_visible_rect().size
 	if stage_mode == "custom":
-		var tx := -1.6 * clampf(vp.x / vp.y / 1.78, 0.8, 1.4)
+		var tx := 2.3 * clampf(vp.x / vp.y / 1.78, 0.8, 1.4)
 		cam.global_position = cam.global_position.lerp(Vector3(tx, 2.1, 5.2), minf(1.0, dt * 4))
 		cam.look_at(Vector3(tx, 1.45, 0))
 	else:
 		var a := sin(t * 0.15) * 0.3
-		cam.global_position = cam.global_position.lerp(Vector3(sin(a) * 10 - 1.5, 3.6, cos(a) * 10), minf(1.0, dt * 2))
-		cam.look_at(Vector3(-1.5, 1.6, 0))
+		cam.global_position = cam.global_position.lerp(Vector3(sin(a) * 7.6 - 0.4, 3.1, cos(a) * 7.6), minf(1.0, dt * 2))
+		cam.look_at(Vector3(-0.4, 1.75, 0))
 		if randf() < dt * 0.4:
 			Fx.confetti(Vector3(randf_range(-4, 4), 4, -3), 18, 3.0)
 
@@ -243,7 +251,7 @@ func start_show(kind: String) -> void:
 
 func start_practice(id: String) -> void:
 	var t: String = Courses.info(id).type
-	var target := 1 if t == "final" else (16 if t == "survival" else 20)
+	var target := 1 if t == "final" else (20 if t == "race" else 16)
 	_start({"kind": "practice", "practice": true, "practice_id": id, "plan": [{"id": id, "target": target, "final": t == "final"}]})
 
 func _start(s: Dictionary) -> void:
@@ -271,6 +279,10 @@ func _next_round() -> void:
 	rnd.build()
 	rnd.watch = player
 	rnd.went.connect(_on_go)
+	rnd.announce.connect(func(text: String, color: Color) -> void: ui.big(text, color, 0.35 if text.begins_with("+") else 1.0, 60 if text.begins_with("+") else 96))
+	# the camera only turns back to "forward" where there is a forward
+	cam.auto_align = bool(G.setting("auto_cam")) and rnd.mode == "race"
+	cam.avoid_walls = rnd.course.id == "starfall"
 	rnd.player_qualified.connect(_on_player_qualified)
 	rnd.player_eliminated.connect(_on_player_eliminated)
 	rnd.over.connect(_on_round_over)
@@ -278,9 +290,10 @@ func _next_round() -> void:
 	if r.final:
 		show.reached_final = true
 	cam.shake_amt = 0.0
-	cam.start_flyover(rnd.course.flyover, 4.6)
+	# the intro card covers the lower half, so arenas sit a little higher in the picture
+	cam.start_flyover(rnd.course.flyover, 4.6, null if rnd.mode == "race" else Vector3(0, -5, 0))
 	var info := Courses.info(r.id)
-	Sfx.play_music("final" if r.final else ("survival" if info.type == "survival" else "race"))
+	Sfx.play_music("final" if r.final else ("race" if info.type in ["race", "points"] else "survival"))
 	Sfx.play("whoosh")
 	ui.set_hud(false)
 	ui.set_spectate(false)
@@ -305,7 +318,7 @@ func _on_go() -> void:
 	Sfx.play("go")
 
 func _on_player_qualified(_c) -> void:
-	if rnd.mode == "race":
+	if rnd.mode == "race" or (rnd.mode == "points" and rnd.phase == "play"):
 		ui.big("WINNER!" if rnd.is_final else "QUALIFIED!", UIKit.GREEN, 1.4, 100)
 		Sfx.play("qualify")
 		Fx.confetti(player.global_position + Vector3(0, 1, 0), 50, 4.0)
@@ -329,7 +342,8 @@ func _on_player_eliminated(_c, at_end: bool) -> void:
 				ui.show_eliminated(true))
 
 func _on_round_over() -> void:
-	ui.big("ROUND OVER!", Color.WHITE, 1.8, 96)
+	if rnd.mode != "team":
+		ui.big("ROUND OVER!", Color.WHITE, 1.8, 96)
 	Sfx.play("whistle")
 	ui.controls.enabled = false
 	ui.controls.reset()
@@ -502,7 +516,7 @@ func shake(a: float) -> void:
 
 func _apply_settings() -> void:
 	cam.sensitivity = float(G.setting("sensitivity"))
-	cam.auto_align = bool(G.setting("auto_cam"))
+	cam.auto_align = bool(G.setting("auto_cam")) and (rnd == null or rnd.mode == "race")
 	var q: String = G.setting("quality")
 	if q == "auto":
 		q = "medium" if OS.has_feature("mobile") else "high"

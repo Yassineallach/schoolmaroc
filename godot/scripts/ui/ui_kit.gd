@@ -20,7 +20,7 @@ static var theme: Theme
 static func load_fonts() -> void:
 	if title_font:
 		return
-	title_font = load("res://assets/fonts/TitanOne.woff2")
+	title_font = load("res://assets/fonts/Fredoka-Bold.woff2")
 	body_font = load("res://assets/fonts/Fredoka-Bold.woff2")
 	medium_font = load("res://assets/fonts/Fredoka-Medium.woff2")
 
@@ -206,7 +206,7 @@ static func gradient_tex(top: Color, bottom: Color) -> GradientTexture2D:
 
 static func pop_in(c: Control, delay := 0.0) -> void:
 	c.pivot_offset = c.size / 2
-	c.scale = Vector2(0.6, 0.6)
+	c.scale = Vector2.ONE if G.calm() else Vector2(0.6, 0.6)
 	c.modulate.a = 0.0
 	var tw := c.create_tween().set_parallel(true)
 	tw.tween_property(c, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(delay)

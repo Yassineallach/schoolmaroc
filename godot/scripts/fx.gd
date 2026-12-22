@@ -58,7 +58,7 @@ static func poof(_parent: Node, p: Vector3) -> void:
 		var r := sqrt(1 - u * u)
 		inst.spawn(p, Vector3(cos(a) * r * 4, u * 4 + 1, sin(a) * r * 4), 0.55, 0.45, Color.WHITE, 0)
 
-static func splash(p: Vector3, color := Color("7cf0a0")) -> void:
+static func splash(p: Vector3, color := Color("a8f4ee")) -> void:
 	if not inst:
 		return
 	for i in 16:
@@ -73,6 +73,8 @@ static func crumbs(p: Vector3, color: Color) -> void:
 		inst.spawn(p + Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)), Vector3(randf_range(-2, 2), randf_range(1, 3), randf_range(-2, 2)), 0.7, 0.3, color, -14)
 
 static func confetti(p: Vector3, n := 60, spread := 6.0) -> void:
+	if G.calm():
+		n = n / 5
 	if not inst:
 		return
 	for i in n:

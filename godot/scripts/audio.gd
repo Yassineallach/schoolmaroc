@@ -13,6 +13,7 @@ var listener := Vector3.ZERO
 var last_play := {}
 var music_vol := 0.6
 var sfx_vol := 0.8
+var menu_vol := 0.8
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -42,6 +43,7 @@ func _ready() -> void:
 func _apply() -> void:
 	music_vol = float(G.setting("music"))
 	sfx_vol = float(G.setting("sfx"))
+	menu_vol = float(G.setting("menu_sfx"))
 	for m in [music_a, music_b]:
 		if m.playing and m.has_meta("active"):
 			m.volume_db = _db(music_vol * 0.55)
@@ -84,6 +86,7 @@ func play(name: String, pos = null, vol := 1.0, pitch_var := 0.08) -> void:
 		k *= clampf(1.0 - d / 38.0, 0.0, 1.0)
 		if k < 0.05:
 			return
+	var loud := menu_vol if name in ["click", "pop", "unlock"] else sfx_vol
 	var now := Time.get_ticks_msec()
 	if last_play.get(name, -1000) > now - 45:
 		return
@@ -91,7 +94,7 @@ func play(name: String, pos = null, vol := 1.0, pitch_var := 0.08) -> void:
 	for p in pool:
 		if not p.playing:
 			p.stream = streams[name]
-			p.volume_db = _db(k * sfx_vol)
+			p.volume_db = _db(k * loud)
 			p.pitch_scale = 1.0 + randf_range(-pitch_var, pitch_var)
 			p.play()
 			return

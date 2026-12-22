@@ -12,6 +12,8 @@ var movers: Array[Mover] = []
 var hazards: Array = []
 var updaters: Array[Callable] = []
 var dynamics: Array = []
+## Boxes of moving air: { "center", "half", "push" (m/s), "power" (0..1, updated every step) }.
+var winds: Array = []
 static var title_font: Font
 
 func _init(parent: Node3D) -> void:
@@ -23,7 +25,7 @@ func _init(parent: Node3D) -> void:
 	statics.collision_mask = 0
 	root.add_child(statics)
 	if not title_font:
-		title_font = load("res://assets/fonts/TitanOne.woff2")
+		title_font = load("res://assets/fonts/Fredoka-Bold.woff2")
 
 func _add_shape(body: CollisionObject3D, shape: Shape3D, xf: Transform3D) -> CollisionShape3D:
 	var cs := CollisionShape3D.new()
@@ -300,6 +302,159 @@ func conveyor(p: Vector3, s: Vector3, dir := Vector2(0, 1), speed := 4.0, color 
 		mi.rotation.y = 0.0
 	var b := _surface_body({"conveyor": Vector3(dir.x * speed, 0, dir.y * speed)})
 	_add_shape(b, _box(s), Transform3D(Basis(), p))
+
+## A row of doors across the course. Real ones give way when somebody runs into them, the others do not budge.
+## Returns { "z", "doors": [{ "x", "real", "open", "tried", "body", "leaf", "t" }], "half" }.
+func door_row(z: float, y: float, count: int, door_w: float, real: int, color := Mats.PURPLE) -> Dictionary:
+	var h := 3.2
+	var total := count * door_w
+	var g := Node3D.new()
+	g.position = Vector3(0, y, z)
+	root.add_child(g)
+	var row := {"z": z, "doors": [], "half": door_w / 2, "node": g}
+	var is_real := []
+	for i in count:
+		is_real.append(i < real)
+	is_real.shuffle()
+	for i in count + 1:
+		var post := Vector3(0.5, h, 0.8)
+		wall(Vector3(-total / 2 + i * door_w, y + h / 2, z), post, Mats.YELLOW, false)
+		_mesh(Mats.rbox(post, 0.2), Mats.mat(Mats.YELLOW), Transform3D(Basis(), Vector3(-total / 2 + i * door_w, h / 2, 0)), g)
+	var beam := Vector3(total + 0.5, 0.5, 0.9)
+	wall(Vector3(0, y + h + 0.25, z), beam, Mats.YELLOW, false)
+	_mesh(Mats.rbox(beam, 0.2), Mats.mat(Mats.YELLOW), Transform3D(Basis(), Vector3(0, h + 0.25, 0)), g)
+	var w := door_w - 0.5
+	for i in count:
+		var x := -total / 2 + (i + 0.5) * door_w
+		var leaf := Node3D.new()
+		leaf.position = Vector3(x, 0, 0)
+		g.add_child(leaf)
+		_mesh(Mats.rbox(Vector3(w, h, 0.4), 0.15), Mats.tex_mat(Mats.stripe_tex(color, color.lightened(0.18), 4)), Transform3D(Basis(), Vector3(0, h / 2, 0)), leaf)
+		var knob := SphereMesh.new()
+		knob.radius = 0.16
+		knob.height = 0.32
+		_mesh(knob, Mats.mat(Mats.YELLOW), Transform3D(Basis(), Vector3(w * 0.32, h * 0.45, 0.26)), leaf)
+		var body := StaticBody3D.new()
+		body.collision_layer = L_WORLD
+		body.collision_mask = 0
+		root.add_child(body)
+		_add_shape(body, _box(Vector3(w, h, 0.4)), Transform3D(Basis(), Vector3(x, y + h / 2, z)))
+		row.doors.append({"x": x, "real": is_real[i], "open": false, "tried": false, "body": body, "leaf": leaf, "t": 0.0})
+	return row
+
+## Checks the contestants against a door row and drops the doors they push open. Call it every step.
+func update_doors(row: Dictionary, contestants: Array, dt: float, watch: Contestant = null) -> void:
+	if watch:
+		# a wall behind the watched racer folds down (only its picture) so it never blocks the camera
+		var low: bool = watch.global_position.z < row.z - 0.8
+		row.node.scale.y = move_toward(row.node.scale.y, 0.06 if low else 1.0, dt * 4.0)
+	for c in contestants:
+		var p: Vector3 = c.global_position
+		if c.hidden_out or absf(p.z - row.z) > 0.95:
+			continue
+		for d in row.doors:
+			if d.open or absf(p.x - d.x) > row.half - 0.25:
+				continue
+			if c.input.z > -0.3 and c.state != "dive":
+				continue
+			if d.real:
+				d.open = true
+				d.body.collision_layer = 0
+				Sfx.play("crack", p)
+				Fx.crumbs(Vector3(d.x, p.y + 0.6, row.z), Mats.YELLOW)
+			elif not d.tried:
+				d.tried = true
+				Sfx.play("hit", p, 0.6)
+	row.clock = row.get("clock", 0.0) + dt
+	# the tell: real doors rattle for a moment every few seconds
+	var beat := fmod(row.clock + row.z, 3.2)
+	for d in row.doors:
+		if d.real and not d.open:
+			d.leaf.rotation.z = sin(beat * 46.0) * 0.022 if beat < 0.5 else 0.0
+			d.leaf.position.x = d.x + (sin(beat * 60.0) * 0.05 if beat < 0.5 else 0.0)
+		if d.open and d.t < 1.0:
+			d.t = minf(1.0, d.t + dt * 2.2)
+			d.leaf.rotation.x = -PI / 2 * ease(d.t, 2.2)
+			d.leaf.position.y += dt * 0.12
+
+## Fan that blows across a box of air in pulses. The blades speed up before the wind starts.
+func fan(p: Vector3, dir: Vector3, center: Vector3, half: Vector3, push := 5.0, on := 2.4, off := 1.8, phase := 0.0) -> void:
+	var g := Node3D.new()
+	g.transform = Transform3D(Basis.looking_at(-dir), p)
+	root.add_child(g)
+	var ring := TorusMesh.new()
+	ring.inner_radius = 1.9
+	ring.outer_radius = 2.4
+	_mesh(ring, Mats.mat(Mats.RED), Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3.ZERO), g)
+	var hub := SphereMesh.new()
+	hub.radius = 0.45
+	hub.height = 0.9
+	_mesh(hub, Mats.mat(Mats.YELLOW), Transform3D.IDENTITY, g)
+	var blades := Node3D.new()
+	g.add_child(blades)
+	for i in 4:
+		_mesh(Mats.rbox(Vector3(0.7, 1.5, 0.1), 0.04), Mats.mat(Color.WHITE), Transform3D(Basis(Vector3.BACK, i * PI / 2) * Basis(Vector3.UP, 0.5), Basis(Vector3.BACK, i * PI / 2) * Vector3(0, 1.05, 0)), blades)
+	var post := CylinderMesh.new()
+	post.top_radius = 0.3
+	post.bottom_radius = 0.4
+	post.height = 20
+	_mesh(post, Mats.mat(Mats.BLUE), Transform3D(Basis(), p + Vector3(0, -12.2, 0)))
+	var air := {"center": center, "half": half, "push": dir * push, "power": 0.0}
+	winds.append(air)
+	# streaks that show where the wind is and which way it goes
+	var streaks := []
+	var sm := Mats.mat(Color(1, 1, 1), 0.8, 0.0, Color.WHITE, 0.5)
+	for i in 12:
+		var bar := _mesh(Mats.rbox(Vector3(1.4, 0.05, 0.05), 0.02), sm)
+		bar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		streaks.append([bar, randf(), randf_range(-0.9, 0.9), randf_range(-0.8, 0.7)])
+	var reach := absf(half.dot(dir.abs()))
+	var side := Vector3(absf(dir.z), 0, absf(dir.x))
+	updaters.append(func(t: float, dt: float) -> void:
+		var k := fposmod(t + phase, on + off)
+		var warming := k > on + off - 0.7
+		air.power = move_toward(air.power, 1.0 if k < on else 0.0, dt * 4.0)
+		blades.rotation.z += dt * (2.0 + 16.0 * maxf(air.power, 0.5 if warming else 0.0))
+		for s in streaks:
+			s[1] = fmod(s[1] + dt * 1.3, 1.0)
+			var bar: MeshInstance3D = s[0]
+			bar.visible = air.power > 0.3
+			bar.position = center + dir * (s[1] * 2.0 - 1.0) * reach + side * s[2] * half + Vector3(0, s[3] * half.y, 0)
+			bar.rotation.y = 0.0 if absf(dir.x) > 0.5 else PI / 2)
+
+## Total push of the wind at a point.
+func wind_at(p: Vector3) -> Vector3:
+	var out := Vector3.ZERO
+	for w in winds:
+		if w.power <= 0.0:
+			continue
+		var d: Vector3 = (p - w.center).abs()
+		if d.x < w.half.x and d.y < w.half.y and d.z < w.half.z:
+			out += w.push * w.power
+	return out
+
+## Big ball that rolls along `from` -> `to` again and again, weaving a little from side to side.
+func roller(from: Vector3, to: Vector3, r := 1.6, speed := 9.0, phase := 0.0, weave := 1.2, color := Mats.RED, power := 11.0) -> Mover:
+	var g := Node3D.new()
+	var ball := SphereMesh.new()
+	ball.radius = r
+	ball.height = r * 2
+	ball.radial_segments = 28
+	ball.rings = 14
+	_mesh(ball, Mats.tex_mat(Mats.stripe_tex(color, Color.WHITE, 6), 0.35), Transform3D.IDENTITY, g)
+	var length := from.distance_to(to)
+	var way := (to - from) / length
+	var spin := way.cross(Vector3.UP).normalized() * -1.0
+	var place := func(t: float) -> Vector3:
+		var s := fposmod(t * speed + phase, length + speed * 0.6)       # a short pause between two balls
+		return from + way * s + Vector3(sin(s * 0.22 + phase) * weave, -maxf(0.0, s - length) * 2.0, 0)
+	var motion := func(t: float) -> Transform3D:
+		return Transform3D(Basis(spin, fposmod(t * speed + phase, length + speed * 0.6) / r), place.call(t))
+	var sh := SphereShape3D.new()
+	sh.radius = r
+	var m := mover(g, [{"shape": sh}], motion, {"power": power, "up": 0.5})
+	add_hazard(func(t: float) -> Transform3D: return Transform3D(Basis(), place.call(t)), [{"c": Vector3.ZERO, "h": Vector3(r, r, r)}], (from + to) / 2, length / 2 + 3)
+	return m
 
 # ---------------------------------------------------------------- decoration
 

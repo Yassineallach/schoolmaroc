@@ -1,6 +1,6 @@
 class_name Contestant
 extends RigidBody3D
-## A Wobbler: capsule rigid body with a hand-tuned controller and a procedural model.
+## One racer: capsule rigid body with a hand-tuned controller and the mascot model.
 
 const RUN_SPEED := 8.2
 const JUMP_V := 10.8
@@ -16,7 +16,7 @@ var display_name := ""
 var is_player := false
 var look: Dictionary
 var persona: Dictionary
-var model: BeanModel
+var model: MascotModel
 var blob: MeshInstance3D
 var brain: BotBrain
 var round_ref
@@ -60,6 +60,10 @@ var want_upright := false
 var hidden_out := false
 var hit_immune := 0.0
 var stats := {"knocks": 0, "falls": 0, "jumps": 0}
+## Points rounds: stars caught. Team rounds: tiles painted, and the team (0 or 1).
+var score := 0
+var team := -1
+var wind := Vector3.ZERO
 
 func _init() -> void:
 	mass = 1.0
@@ -90,8 +94,10 @@ func setup(id: int, nm: String, lk: Dictionary, player := false) -> void:
 	look = lk
 	is_player = player
 	if model == null:
-		model = BeanModel.new(lk)
+		model = MascotModel.new(lk, player)
 		add_child(model)
+		if player:
+			model.add_marker()
 		blob = MeshInstance3D.new()
 		var q := QuadMesh.new()
 		q.size = Vector2(1.1, 1.1)
@@ -133,6 +139,10 @@ func reset_state() -> void:
 	want_upright = false
 	hidden_out = false
 	status = "active"
+	score = 0
+	team = -1
+	wind = Vector3.ZERO
+	model.set_team(null)
 	input = {"x": 0.0, "z": 0.0, "jump": false, "dive": false, "grab": false}
 	lock_rotation = true
 	angular_velocity = Vector3.ZERO
@@ -309,6 +319,8 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 	was_grounded = grounded
 	grounded = _probe(st)
 	if grounded:
+		ground_vel += wind
+	if grounded:
 		coyote = 0.12
 		can_dive = true
 		air_t = 0.0
@@ -357,6 +369,9 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 		Sfx.play("bounce", st.transform.origin)
 		if state == "dive" or state == "getup":
 			state = "normal"
+
+	if not grounded and wind != Vector3.ZERO:
+		v += wind * 2.4 * dt
 
 	var max_speed := RUN_SPEED * speed_mul
 	if grab_target:
@@ -504,8 +519,7 @@ func _process(dt: float) -> void:
 	var v := linear_velocity
 	var sp := Vector2(v.x - ground_vel.x, v.z - ground_vel.z).length()
 	model.animate(dt, {
-		"speed": sp, "grounded": grounded,
-		"state": "dive" if state == "getup" and state_t < 0.12 else state,
+		"speed": sp, "vy": v.y, "grounded": grounded, "state": state,
 		"grabbing": grab_target != null, "celebrate": celebrate and grounded, "sad": sad,
 	})
 	if has_shadow:

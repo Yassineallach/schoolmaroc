@@ -4,17 +4,18 @@ extends Node
 const SAVE_PATH := "user://save.json"
 
 const COLORS := {
-	"pink": Color("ff6fae"), "hotpink": Color("ff3d8b"), "red": Color("ff4d5e"), "orange": Color("ff8c42"),
+	"pink": Color("ff6fae"), "hotpink": Color("ff3d8b"), "red": Color("ff4d5e"), "orange": Color("fa7903"),
 	"peach": Color("ffb38a"), "yellow": Color("ffd23f"), "lime": Color("a6e22e"), "green": Color("3ccf7a"),
 	"mint": Color("8ef0c8"), "teal": Color("22c3b5"), "sky": Color("4cc9f0"), "blue": Color("4f6bff"),
 	"navy": Color("3a3f8f"), "purple": Color("8b5cf6"), "lilac": Color("c9a2ff"), "white": Color("f7f7ff"),
 	"black": Color("2b2d42"), "brown": Color("a8673f"), "gold": Color("ffc83d"),
+	"suit_green": Color("55aa2b"), "team_a": Color("ff7a1a"), "team_b": Color("3d7dff"),
 }
 
 # unlock: {} available from the start, {"level": n} or {"wins": n}
 var COLOR_ITEMS := [
-	{"id": "pink", "name": "Bubblegum"}, {"id": "sky", "name": "Sky"}, {"id": "yellow", "name": "Lemon"},
-	{"id": "green", "name": "Apple"}, {"id": "orange", "name": "Tangerine"}, {"id": "purple", "name": "Grape"},
+	{"id": "orange", "name": "Original"}, {"id": "pink", "name": "Bubblegum"}, {"id": "sky", "name": "Sky"}, {"id": "yellow", "name": "Lemon"},
+	{"id": "green", "name": "Apple"}, {"id": "purple", "name": "Grape"},
 	{"id": "white", "name": "Marshmallow"}, {"id": "red", "name": "Cherry", "level": 2}, {"id": "teal", "name": "Lagoon", "level": 2},
 	{"id": "lime", "name": "Lime", "level": 3}, {"id": "blue", "name": "Cobalt", "level": 3}, {"id": "peach", "name": "Peach", "level": 4},
 	{"id": "lilac", "name": "Lilac", "level": 4}, {"id": "mint", "name": "Mint", "level": 5}, {"id": "hotpink", "name": "Neon Pink", "level": 6},
@@ -41,20 +42,48 @@ var ACCESSORIES := [
 	{"id": "headphones", "name": "Headphones", "level": 6}, {"id": "cape", "name": "Hero Cape", "level": 8},
 	{"id": "medal", "name": "Gold Medal", "wins": 3},
 ]
-var EYES := [
-	{"id": "round", "name": "Bright"}, {"id": "happy", "name": "Happy"}, {"id": "sleepy", "name": "Sleepy", "level": 3},
-	{"id": "fierce", "name": "Fierce", "level": 5}, {"id": "star", "name": "Starry", "wins": 1},
+## Whole-body costumes. A costume covers hats and extras, and only its suit colour can be changed.
+var SKINS := [
+	{"id": "classic", "name": "Original"}, {"id": "dino", "name": "Dinosaur"},
 ]
 
-const DEFAULT_LOOK := {"upper": "pink", "lower": "sky", "pattern": "solid", "lower_pattern": "solid", "pattern_color": "white", "hat": "none", "accessory": "none", "eyes": "round"}
+var SUIT_ITEMS: Array = [{"id": "suit_green", "name": "Dino Green"}] + COLOR_ITEMS
+
+const DEFAULT_LOOK := {"skin": "classic", "suit": "suit_green", "upper": "orange", "lower": "orange", "pattern": "solid", "lower_pattern": "solid", "pattern_color": "white", "hat": "none", "accessory": "none"}
 
 var data := {
 	"name": "You",
 	"look": DEFAULT_LOOK.duplicate(),
 	"progress": {"xp": 0, "level": 1, "wins": 0, "shows": 0, "rounds_qualified": 0},
 	"settings": {"music": 0.6, "sfx": 0.8, "quality": "auto", "difficulty": "normal", "qualify": "normal",
-		"sensitivity": 1.0, "auto_cam": true, "control_size": 1.0, "left_handed": false, "show_fps": false},
+		"sensitivity": 1.0, "auto_cam": true, "control_size": 1.0, "left_handed": false, "show_fps": false,
+		"reduce_motion": false, "menu_sfx": 0.8, "keys": {}},
 }
+
+## Keyboard actions and their usual keys. Arrow keys always move as well.
+const ACTIONS := [["forward", "Forward", KEY_W], ["back", "Back", KEY_S], ["left", "Left", KEY_A], ["right", "Right", KEY_D],
+	["jump", "Jump", KEY_SPACE], ["dive", "Dive", KEY_SHIFT], ["grab", "Grab", KEY_E]]
+
+func key_for(action: String) -> int:
+	if data.settings.keys.has(action):
+		return int(data.settings.keys[action])
+	for a in ACTIONS:
+		if a[0] == action:
+			return a[2]
+	return KEY_NONE
+
+## Gives a key to an action. If another action used it, that one takes the old key.
+func set_key(action: String, code: int) -> void:
+	var old := key_for(action)
+	for a in ACTIONS:
+		if a[0] != action and key_for(a[0]) == code:
+			data.settings.keys[a[0]] = old
+	data.settings.keys[action] = code
+	write_save()
+	settings_changed.emit()
+
+func calm() -> bool:
+	return bool(data.settings.reduce_motion)
 
 signal settings_changed
 
@@ -76,6 +105,8 @@ func load_save() -> void:
 				if typeof(v) == TYPE_FLOAT and typeof(data[k].get(kk)) == TYPE_INT:
 					v = int(v)
 				data[k][kk] = v
+	if not parsed.get("look", {}).has("skin"):
+		data.look = DEFAULT_LOOK.duplicate()     # save from before the mascot was playable
 	if parsed.has("name"):
 		data.name = str(parsed.name)
 	data.progress.level = int(data.progress.level)
@@ -134,27 +165,30 @@ func unlock_text(item: Dictionary) -> String:
 	return ""
 
 func all_items() -> Array:
-	return COLOR_ITEMS + PATTERNS + HATS + ACCESSORIES + EYES
+	return COLOR_ITEMS + PATTERNS + HATS + ACCESSORIES + SKINS
 
 func color(id: String) -> Color:
 	return COLORS.get(id, COLORS.pink)
 
+## Look for a computer player. They leave the original orange and the green dinosaur to the player.
 func random_look() -> Dictionary:
-	var cols: Array = []
-	for c in COLOR_ITEMS:
-		if c.id != "gold":
-			cols.append(c.id)
-	var look := {
-		"upper": cols.pick_random(), "lower": cols.pick_random(),
-		"pattern": "solid" if randf() < 0.45 else ["stripes", "dots", "zigzag", "checker", "stars", "hearts", "split", "belly"].pick_random(),
-		"lower_pattern": "solid" if randf() < 0.6 else ["stripes", "dots", "checker", "zigzag"].pick_random(),
-		"pattern_color": cols.pick_random(),
-		"hat": "none" if randf() < 0.35 else ["beanie", "propeller", "cone", "party", "cat", "bunny", "tophat", "chef", "sprout", "antenna", "viking"].pick_random(),
-		"accessory": "none" if randf() < 0.5 else ["scarf", "bowtie", "glasses", "mustache", "backpack", "shades", "headphones", "cape"].pick_random(),
-		"eyes": ["round", "round", "happy", "sleepy", "fierce"].pick_random(),
-	}
+	var cols: Array = COLOR_ITEMS.map(func(c): return c.id).filter(func(c): return c not in ["orange", "gold", "black"])
+	var look := DEFAULT_LOOK.duplicate()
+	look.upper = cols.pick_random()
+	look.lower = look.upper if randf() < 0.6 else cols.pick_random()
+	look.pattern_color = "white" if randf() < 0.5 else cols.pick_random()
 	if look.pattern_color == look.upper:
 		look.pattern_color = "black" if look.upper == "white" else "white"
+	if randf() < 0.22:
+		look.skin = "dino"
+		look.suit = ["pink", "sky", "yellow", "red", "teal", "blue", "purple", "lilac", "peach", "white"].pick_random()
+		return look
+	if randf() < 0.4:
+		look.pattern = ["stripes", "dots", "zigzag", "checker", "stars", "hearts", "split", "belly"].pick_random()
+	if randf() < 0.6:
+		look.hat = ["beanie", "propeller", "cone", "party", "cat", "bunny", "tophat", "chef", "sprout", "antenna", "viking"].pick_random()
+	if randf() < 0.4:
+		look.accessory = ["scarf", "bowtie", "glasses", "mustache", "backpack", "shades", "headphones", "cape"].pick_random()
 	return look
 
 const NAME_A := ["Jelly", "Bloop", "Wobble", "Sir", "Captain", "Lil", "Big", "Mega", "Sneaky", "Bouncy", "Squishy", "Turbo", "Fuzzy", "Sunny", "Lucky", "Pudding", "Noodle", "Pickle", "Mochi", "Gummy", "Zippy", "Dizzy", "Tofu", "Sprinkle", "Bubbles", "Doodle", "Muffin", "Nacho", "Pepper", "Cosmic"]
@@ -199,25 +233,61 @@ func make_persona(difficulty := "") -> Dictionary:
 		"dive": P.dive,
 	}
 
-# ---------------------------------------------------------------- show planning
-const QUALIFY := {
-	"classic": {"generous": [22, 14, 8], "normal": [20, 12, 6], "tight": [16, 9, 4]},
-	"quick": {"generous": [18, 8], "normal": [16, 6], "tight": [12, 4]},
+# ---------------------------------------------------------------- show director
+## Every show is data: how many go through each round, how often each family of rounds is picked,
+## which families may open the show, and which finals it can end with.
+const SHOWS := {
+	"classic": {"name": "CLASSIC SHOW", "desc": "A bit of everything.", "color": "yellow",
+		"targets": {"generous": [22, 14, 8], "normal": [20, 12, 6], "tight": [16, 9, 4]},
+		"weights": {"race": 4, "survival": 2, "logic": 2, "points": 2, "team": 2}, "open": ["race", "points"], "finals": ["summit", "finalfall"]},
+	"quick": {"name": "QUICK SHOW", "desc": "Short and sharp.", "color": "sky",
+		"targets": {"generous": [18, 8], "normal": [16, 6], "tight": [12, 4]},
+		"weights": {"race": 4, "survival": 2, "logic": 2, "points": 2, "team": 2}, "open": ["race", "points", "team"], "finals": ["summit", "finalfall"]},
+	"raceday": {"name": "RACE DAY", "desc": "Races only, all the way up.", "color": "pink",
+		"targets": {"generous": [22, 14, 8], "normal": [20, 12, 6], "tight": [16, 9, 4]},
+		"weights": {"race": 1}, "open": ["race"], "finals": ["summit"]},
+	"mixup": {"name": "MIX-UP", "desc": "No races: stars, tiles, pictures and crumbling floors.", "color": "green",
+		"targets": {"generous": [22, 14, 8], "normal": [20, 12, 6], "tight": [16, 9, 4]},
+		"weights": {"survival": 2, "logic": 2, "points": 2, "team": 2}, "open": ["points", "team"], "finals": ["finalfall"]},
 }
 
+func show_targets(kind: String) -> Array:
+	var t: Dictionary = SHOWS[kind].targets
+	return t.get(data.settings.qualify, t.normal)
+
 func plan_show(kind: String) -> Array:
-	var targets: Array = QUALIFY.get(kind, QUALIFY.classic).get(data.settings.qualify, QUALIFY.classic.normal)
-	var used := {}
+	var show: Dictionary = SHOWS.get(kind, SHOWS.classic)
+	var targets := show_targets(kind if SHOWS.has(kind) else "classic")
 	var rounds := []
+	var used := {}
+	var last := ""
 	for i in targets.size():
-		var pool: Array = Courses.RACES if i == 0 else Courses.RACES + Courses.SURVIVALS
-		var options := pool.filter(func(c): return not used.has(c))
-		if i > 0 and Courses.info(rounds[i - 1].id).type == "survival":
-			options = options.filter(func(c): return Courses.info(c).type != "survival")
-		if options.is_empty():
-			options = pool
-		var id: String = options.pick_random()
+		var players: int = 32 if i == 0 else targets[i - 1]
+		# rounds of each family that still fit: not played yet and enough players for them
+		var pools := {}
+		for id in Courses.all():
+			var info := Courses.info(id)
+			var fam: String = info.type
+			if used.has(id) or not show.weights.has(fam) or players < info.get("min_players", 2):
+				continue
+			if i == 0 and not show.open.has(fam):
+				continue
+			pools.get_or_add(fam, []).append(id)
+		if pools.size() > 1:
+			pools.erase(last)       # never the same kind of round twice in a row
+		var total := 0.0
+		for fam in pools:
+			total += show.weights[fam]
+		var r := randf() * total
+		var pick: String = pools.keys()[-1]
+		for fam in pools:
+			r -= show.weights[fam]
+			if r <= 0.0:
+				pick = fam
+				break
+		var id: String = pools[pick].pick_random()
 		used[id] = true
+		last = pick
 		rounds.append({"id": id, "target": targets[i], "final": false})
-	rounds.append({"id": Courses.FINALS.pick_random(), "target": 1, "final": true})
+	rounds.append({"id": show.finals.pick_random(), "target": 1, "final": true})
 	return rounds

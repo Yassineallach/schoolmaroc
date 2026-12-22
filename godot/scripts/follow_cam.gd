@@ -15,6 +15,11 @@ var fly_curve: Curve3D
 var fly_t := 0.0
 var fly_dur := 1.0
 var clock := 0.0
+## Arena flights keep looking at this point; null looks ahead along the course.
+var fly_focus = null
+## Rounds with tall solid pieces: slide in front of whatever stands between camera and racer.
+var avoid_walls := false
+var reach := 1.0
 
 func _ready() -> void:
 	fov = 62.0
@@ -40,7 +45,8 @@ func forward() -> Vector2:
 func right() -> Vector2:
 	return Vector2(cos(yaw), -sin(yaw))
 
-func start_flyover(points: Array[Vector3], duration: float) -> void:
+func start_flyover(points: Array[Vector3], duration: float, focus = null) -> void:
+	fly_focus = focus
 	mode = "fly"
 	fly_curve = Curve3D.new()
 	for i in points.size():
@@ -51,6 +57,10 @@ func start_flyover(points: Array[Vector3], duration: float) -> void:
 		fly_curve.add_point(p, -tang, tang)
 	fly_t = 0.0
 	fly_dur = duration
+	if G.calm():
+		# reduced motion: one still view of the course instead of a flight
+		fly_t = 0.3
+		fly_dur = 1e9
 	_fly(0.0)
 
 func _fly(dt: float) -> void:
@@ -61,12 +71,15 @@ func _fly(dt: float) -> void:
 	var p := fly_curve.sample_baked(e * L)
 	var look := fly_curve.sample_baked(minf(L, e * L + L * 0.06 + 0.1))
 	look += Vector3(0, -4, -8)
+	if fly_focus != null:
+		look = fly_focus
 	global_position = p
 	if p.distance_to(look) > 0.01:
 		look_at(look)
 
 func shake(a: float) -> void:
-	shake_amt = maxf(shake_amt, a)
+	if not G.calm():
+		shake_amt = maxf(shake_amt, a)
 
 func follow(dt: float, target: Vector3, instant := false, moving := false) -> void:
 	clock += dt
@@ -87,6 +100,12 @@ func follow(dt: float, target: Vector3, instant := false, moving := false) -> vo
 	var cp := cos(pitch)
 	var off := Vector3(sin(yaw) * cp, sin(pitch), cos(yaw) * cp) * dist
 	var pos := smooth + off + Vector3(0, 1.2, 0)
+	if avoid_walls:
+		var eye := smooth + Vector3(0, 1.4, 0)
+		var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye, pos, Kit.L_WORLD))
+		var want := 1.0 if hit.is_empty() else clampf(eye.distance_to(hit.position) / eye.distance_to(pos) - 0.06, 0.2, 1.0)
+		reach = want if want < reach else move_toward(reach, want, dt * 1.2)
+		pos = eye.lerp(pos, reach)
 	if shake_amt > 0.0:
 		shake_amt = maxf(0.0, shake_amt - dt * 1.8)
 		var s := shake_amt * 0.35

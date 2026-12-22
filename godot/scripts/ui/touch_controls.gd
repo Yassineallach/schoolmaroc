@@ -1,7 +1,7 @@
 class_name TouchControls
 extends Control
 ## Floating joystick (left), jump / dive / grab buttons (right), drag anywhere else to turn the camera.
-## Keyboard and gamepad work too: WASD/arrows, Space, Shift, E, mouse drag.
+## Keyboard (keys can be changed in the settings) and gamepad work too; drag with the mouse to look.
 
 signal camera_drag(delta: Vector2)
 
@@ -142,15 +142,13 @@ func _input(event: InputEvent) -> void:
 			camera_drag.emit(event.relative)
 			cam_touches[event.index] = event.position
 	elif event is InputEventKey and not event.echo:
-		match event.physical_keycode:
-			KEY_SPACE:
-				if event.pressed:
-					jump = true
-			KEY_SHIFT, KEY_CTRL, KEY_C:
-				if event.pressed:
-					dive = true
-			KEY_E, KEY_F:
-				grab = event.pressed
+		var code: int = event.physical_keycode
+		if code == G.key_for("grab"):
+			grab = event.pressed
+		elif event.pressed and code == G.key_for("jump"):
+			jump = true
+		elif event.pressed and code == G.key_for("dive"):
+			dive = true
 	elif event is InputEventJoypadButton:
 		match event.button_index:
 			JOY_BUTTON_A:
@@ -167,13 +165,13 @@ func sample() -> Vector2:
 	if not enabled:
 		return Vector2.ZERO
 	var k := Vector2.ZERO
-	if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT):
+	if Input.is_physical_key_pressed(G.key_for("left")) or Input.is_physical_key_pressed(KEY_LEFT):
 		k.x -= 1
-	if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT):
+	if Input.is_physical_key_pressed(G.key_for("right")) or Input.is_physical_key_pressed(KEY_RIGHT):
 		k.x += 1
-	if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP):
+	if Input.is_physical_key_pressed(G.key_for("forward")) or Input.is_physical_key_pressed(KEY_UP):
 		k.y += 1
-	if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN):
+	if Input.is_physical_key_pressed(G.key_for("back")) or Input.is_physical_key_pressed(KEY_DOWN):
 		k.y -= 1
 	var j := Vector2(Input.get_joy_axis(0, JOY_AXIS_LEFT_X), -Input.get_joy_axis(0, JOY_AXIS_LEFT_Y))
 	if j.length() < 0.2:

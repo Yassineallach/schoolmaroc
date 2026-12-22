@@ -179,7 +179,8 @@ static func rbox(size: Vector3, radius := 0.3, uv_scale := 4.0) -> ArrayMesh:
 		for i in cu.size() - 1:
 			for j in cv.size() - 1:
 				var quad := [grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]]
-				var order := [0, 1, 2, 0, 2, 3] if sg > 0 else [0, 2, 1, 0, 3, 2]
+				# Godot draws the side whose corners run clockwise
+				var order := [0, 2, 1, 0, 3, 2] if sg > 0 else [0, 1, 2, 0, 2, 3]
 				for k in order:
 					var v = quad[k]
 					var pos: Vector3 = v[0]

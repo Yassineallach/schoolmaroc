@@ -1,5 +1,4 @@
 Fredoka: Copyright 2016 The Fredoka Project Authors (https://github.com/hafontia-zz/Fredoka-One)
-Titan One: Copyright (c) 2011 by Rodrigo Fuenzalida (www.rfuenzalida.com), with Reserved Font Name "Titan".
 
 These Font Software are licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

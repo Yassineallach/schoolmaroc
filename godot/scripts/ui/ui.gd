@@ -3,6 +3,8 @@ extends CanvasLayer
 ## Every screen of the game, built in code: menu, shows, practice, customize, settings,
 ## round intro, HUD, pause, eliminated, results, victory and rewards.
 
+const TYPE_COLORS := {"race": UIKit.SKY, "survival": UIKit.PINK, "logic": Color("c9a2ff"), "points": UIKit.GREEN, "team": Color("ffa24d"), "final": UIKit.YELLOW}
+
 var main
 var root: Control
 var screens := {}
@@ -21,11 +23,15 @@ var spec_bar: Control
 var spec_name: Label
 var fast_btn: Button
 var fps_label: Label
+var status_icon: TextureRect
+var team_box: HBoxContainer
+var team_bars: Array = []
+var team_labels: Array = []
 var elim_panel: Control
 var pause_btn: Button
 
 # customize
-var cust_tab := "colors"
+var cust_tab := "skins"
 var cust_grid: GridContainer
 var cust_side: VBoxContainer
 var name_edit: LineEdit
@@ -43,7 +49,7 @@ func _ready() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 	_build_hud()
-	for n in ["loading", "menu", "shows", "practice", "customize", "settings", "intro", "pause", "results", "victory", "rewards", "confirm"]:
+	for n in ["loading", "menu", "shows", "practice", "customize", "settings", "keys", "intro", "pause", "results", "victory", "rewards", "confirm"]:
 		var c: Control = call("_build_" + n)
 		c.name = n
 		c.visible = false
@@ -110,7 +116,7 @@ func _build_loading() -> Control:
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	var t := UIKit.title("WOBBLE RUSH", 96, UIKit.YELLOW)
 	v.add_child(t)
-	var sub := UIKit.label("A party of 32 wobbly racers", 28, Color.WHITE, UIKit.body_font, HORIZONTAL_ALIGNMENT_CENTER)
+	var sub := UIKit.label("One you, 31 wobbly rivals", 28, Color.WHITE, UIKit.body_font, HORIZONTAL_ALIGNMENT_CENTER)
 	v.add_child(sub)
 	var bar := ProgressBar.new()
 	bar.name = "Bar"
@@ -192,7 +198,7 @@ func _build_menu() -> Control:
 		lvl.text = "Level %d  ·  %d / %d XP" % [p.level, p.xp, G.xp_for_level(p.level)]
 		bar.max_value = G.xp_for_level(p.level)
 		bar.value = p.xp
-		wins.text = "%d crowns   ·   %d shows played" % [p.wins, p.shows]
+		wins.text = "Trophies: %d   ·   Shows played: %d" % [p.wins, p.shows]
 		UIKit.pop_in(v))
 	return c
 
@@ -203,10 +209,12 @@ func _build_shows() -> Control:
 	c.add_child(_back_btn(func() -> void: show_screen("menu")))
 	var v := UIKit.vbox(22)
 	v.add_child(UIKit.title("CHOOSE A SHOW", 60))
-	var h := UIKit.hbox(28)
-	h.alignment = BoxContainer.ALIGNMENT_CENTER
-	h.add_child(_show_card("CLASSIC SHOW", "32 players · 3 rounds + final\n32 > 20 > 12 > 6 > 1", UIKit.YELLOW, "classic"))
-	h.add_child(_show_card("QUICK SHOW", "32 players · 2 rounds + final\n32 > 16 > 6 > 1", UIKit.SKY, "quick"))
+	var h := GridContainer.new()
+	h.columns = 2
+	h.add_theme_constant_override("h_separation", 24)
+	h.add_theme_constant_override("v_separation", 20)
+	for kind in G.SHOWS:
+		h.add_child(_show_card(kind))
 	v.add_child(h)
 	var note := UIKit.label("", 22, Color.WHITE, UIKit.medium_font, HORIZONTAL_ALIGNMENT_CENTER)
 	v.add_child(note)
@@ -215,27 +223,27 @@ func _build_shows() -> Control:
 		note.text = "Bots: %s   ·   Qualifying: %s   (change in Settings)" % [str(G.setting("difficulty")).capitalize(), str(G.setting("qualify")).capitalize()])
 	return c
 
-func _show_card(title: String, desc: String, col: Color, kind: String) -> Control:
-	var p := UIKit.panel(Color.WHITE, 30, 5, 26)
-	p.custom_minimum_size = Vector2(400, 300)
-	var v := UIKit.vbox(14)
-	var head := UIKit.pill(title, col, UIKit.INK if col.get_luminance() > 0.5 else Color.WHITE, 30)
-	v.add_child(head)
-	var targets: Array = G.QUALIFY[kind].get(G.setting("qualify"), G.QUALIFY[kind].normal)
-	var d := UIKit.label(desc, 24, UIKit.INK, UIKit.medium_font, HORIZONTAL_ALIGNMENT_CENTER)
-	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	d.custom_minimum_size = Vector2(340, 0)
+func _show_card(kind: String) -> Control:
+	var show: Dictionary = G.SHOWS[kind]
+	var col: Color = {"yellow": UIKit.YELLOW, "sky": UIKit.SKY, "pink": UIKit.PINK, "green": UIKit.GREEN}[show.color]
+	var p := UIKit.panel(Color.WHITE, 26, 5, 18)
+	p.custom_minimum_size = Vector2(500, 0)
+	var v := UIKit.vbox(8)
+	v.add_child(UIKit.pill(show.name, col, UIKit.INK, 26))
+	var about := UIKit.label(show.desc, 20, UIKit.INK, UIKit.medium_font, HORIZONTAL_ALIGNMENT_CENTER)
+	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(about)
+	var d := UIKit.label("", 20, UIKit.PURPLE, UIKit.body_font, HORIZONTAL_ALIGNMENT_CENTER)
 	v.add_child(d)
-	v.add_child(UIKit.spacer(8))
-	var b := UIKit.button("START", func() -> void: main.start_show(kind), UIKit.GREEN, 32, Vector2(0, 80))
+	var b := UIKit.button("START", func() -> void: main.start_show(kind), UIKit.GREEN, 26, Vector2(0, 60))
 	v.add_child(b)
 	p.add_child(v)
 	var refresh := func() -> void:
-		var tg: Array = G.QUALIFY[kind].get(G.setting("qualify"), G.QUALIFY[kind].normal)
+		var tg: Array = G.show_targets(kind)
 		var s := "32"
 		for x in tg:
 			s += " > %d" % x
-		d.text = "32 players · %d rounds + final\n%s > 1" % [tg.size(), s]
+		d.text = "%d rounds + final  ·  %s > 1" % [tg.size(), s]
 	refresh.call()
 	G.settings_changed.connect(refresh)
 	return p
@@ -263,7 +271,7 @@ func _build_practice() -> Control:
 
 func _course_card(id: String) -> Control:
 	var info := Courses.info(id)
-	var col: Color = {"race": UIKit.SKY, "survival": UIKit.PINK, "final": UIKit.YELLOW}[info.type]
+	var col: Color = TYPE_COLORS[info.type]
 	var p := UIKit.panel(Color.WHITE, 24, 5, 18)
 	p.custom_minimum_size = Vector2(350, 220)
 	var v := UIKit.vbox(8)
@@ -311,7 +319,7 @@ func _build_customize() -> Control:
 		Sfx.play("pop"), UIKit.SKY, 22, Vector2(170, 56)))
 	v.add_child(top)
 	var tabs := UIKit.hbox(6)
-	for t in [["colors", "Colors"], ["patterns", "Patterns"], ["hats", "Hats"], ["extras", "Extras"], ["eyes", "Eyes"]]:
+	for t in [["skins", "Skins"], ["colors", "Colors"], ["patterns", "Patterns"], ["hats", "Hats"], ["extras", "Extras"]]:
 		var tid: String = t[0]
 		var b := UIKit.button(t[1], func() -> void:
 			cust_tab = tid
@@ -352,7 +360,19 @@ func _fill_customize() -> void:
 		b.add_theme_stylebox_override("normal", UIKit.box(UIKit.YELLOW if on else Color.WHITE, 20, 4, UIKit.INK, 3 if not on else 1, 10))
 	var items: Array
 	var slot: String
-	match cust_tab:
+	var costume: bool = G.data.look.skin != "classic"
+	if costume and cust_tab in ["patterns", "hats", "extras"]:
+		var note := UIKit.label("The costume covers this. Pick the Original skin to use it.", 18, UIKit.PURPLE, UIKit.body_font, HORIZONTAL_ALIGNMENT_CENTER)
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		cust_side.add_child(note)
+	match "suit" if costume and cust_tab == "colors" else cust_tab:
+		"skins":
+			items = G.SKINS
+			slot = "skin"
+		"suit":
+			cust_side.add_child(UIKit.label("Costume color", 20, UIKit.PURPLE, UIKit.body_font, HORIZONTAL_ALIGNMENT_CENTER))
+			items = G.SUIT_ITEMS
+			slot = "suit"
 		"colors":
 			if cust_slot not in ["upper", "lower"]:
 				cust_slot = "upper"
@@ -371,12 +391,10 @@ func _fill_customize() -> void:
 		"extras":
 			items = G.ACCESSORIES
 			slot = "accessory"
-		"eyes":
-			items = G.EYES
-			slot = "eyes"
-	cust_grid.columns = 5 if items == G.COLOR_ITEMS else 4
+	var is_color: bool = slot in ["suit", "upper", "lower", "pattern_color"]
+	cust_grid.columns = 5 if is_color else (2 if slot == "skin" else 4)
 	for it in items:
-		cust_grid.add_child(_item_tile(it, slot, items == G.COLOR_ITEMS))
+		cust_grid.add_child(_item_tile(it, slot, is_color))
 
 func _slot_switch(slots: Array) -> void:
 	var h := UIKit.hbox(6)
@@ -393,7 +411,7 @@ func _item_tile(it: Dictionary, slot: String, is_color: bool) -> Control:
 	var unlocked := G.is_unlocked(it)
 	var selected: bool = G.data.look.get(slot, "") == it.id
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(108, 108) if is_color else Vector2(140, 96)
+	b.custom_minimum_size = Vector2(108, 108) if is_color else (Vector2(285, 130) if slot == "skin" else Vector2(140, 96))
 	var bg := Color.WHITE
 	if is_color:
 		bg = G.color(it.id)
@@ -408,6 +426,11 @@ func _item_tile(it: Dictionary, slot: String, is_color: bool) -> Control:
 	b.text = it.name
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.clip_text = false
+	if slot == "skin":
+		b.custom_minimum_size.y = 230
+		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.icon = _skin_picture(b, it.id)
 	if not unlocked:
 		b.modulate = Color(1, 1, 1, 0.55)
 		b.text = "LOCKED " + G.unlock_text(it) + "\n" + it.name
@@ -423,8 +446,39 @@ func _item_tile(it: Dictionary, slot: String, is_color: bool) -> Control:
 		_fill_customize())
 	return b
 
+## Small 3D portrait of a skin, drawn once.
+func _skin_picture(owner_node: Control, id: String) -> Texture2D:
+	var vp := SubViewport.new()
+	vp.size = Vector2i(170, 170)
+	vp.transparent_bg = true
+	vp.own_world_3d = true
+	vp.msaa_3d = Viewport.MSAA_4X
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	var look: Dictionary = G.data.look.duplicate()
+	look.skin = id
+	var m := MascotModel.new(look)
+	m.rotation.y = 0.45
+	vp.add_child(m)
+	var light := DirectionalLight3D.new()
+	light.rotation = Vector3(-0.8, -0.4, 0)
+	vp.add_child(light)
+	var we := WorldEnvironment.new()
+	we.environment = Environment.new()
+	we.environment.background_mode = Environment.BG_COLOR
+	we.environment.background_color = Color(0, 0, 0, 0)
+	we.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	we.environment.ambient_light_color = Color.WHITE
+	we.environment.ambient_light_energy = 0.5
+	vp.add_child(we)
+	var cam := Camera3D.new()
+	cam.fov = 30
+	cam.position = Vector3(0, 0.15, 3.9)
+	vp.add_child(cam)
+	owner_node.add_child(vp)
+	return vp.get_texture()
+
 func _randomize_look() -> void:
-	for slot_items in [["upper", G.COLOR_ITEMS], ["lower", G.COLOR_ITEMS], ["pattern", G.PATTERNS], ["lower_pattern", G.PATTERNS], ["pattern_color", G.COLOR_ITEMS], ["hat", G.HATS], ["accessory", G.ACCESSORIES], ["eyes", G.EYES]]:
+	for slot_items in [["upper", G.COLOR_ITEMS], ["lower", G.COLOR_ITEMS], ["pattern", G.PATTERNS], ["lower_pattern", G.PATTERNS], ["pattern_color", G.COLOR_ITEMS], ["hat", G.HATS], ["accessory", G.ACCESSORIES], ["skin", G.SKINS], ["suit", G.SUIT_ITEMS]]:
 		var ok: Array = slot_items[1].filter(func(it): return G.is_unlocked(it))
 		G.data.look[slot_items[0]] = ok.pick_random().id
 	main.preview_look()
@@ -456,7 +510,8 @@ func _build_settings() -> Control:
 	var a := UIKit.vbox(10)
 	var b := UIKit.vbox(10)
 	a.add_child(_slider("Music volume", "music", 0, 1))
-	a.add_child(_slider("Sound effects", "sfx", 0, 1))
+	a.add_child(_slider("Game sounds", "sfx", 0, 1))
+	a.add_child(_slider("Menu sounds", "menu_sfx", 0, 1))
 	a.add_child(_slider("Camera sensitivity", "sensitivity", 0.3, 2.5))
 	a.add_child(_slider("Touch controls size", "control_size", 0.7, 1.4))
 	a.add_child(_toggle("Auto-center camera", "auto_cam"))
@@ -464,10 +519,11 @@ func _build_settings() -> Control:
 	b.add_child(_choice("Graphics", "quality", [["auto", "Auto"], ["low", "Low"], ["medium", "Medium"], ["high", "High"]]))
 	b.add_child(_choice("Bot skill", "difficulty", [["easy", "Easy"], ["normal", "Normal"], ["hard", "Hard"]]))
 	b.add_child(_choice("Qualifying spots", "qualify", [["generous", "Generous"], ["normal", "Normal"], ["tight", "Tight"]]))
+	b.add_child(_toggle("Reduce motion", "reduce_motion"))
 	b.add_child(_toggle("Show FPS", "show_fps"))
-	b.add_child(UIKit.spacer(6))
+	b.add_child(UIKit.button("CHANGE KEYS", func() -> void: show_screen("keys"), UIKit.SKY, 20, Vector2(0, 50)))
 	var rst := UIKit.button("RESET PROGRESS", func() -> void:
-		confirm("Reset all progress?", "Levels, crowns and unlocked items will be lost.", func() -> void:
+		confirm("Reset all progress?", "Levels, trophies and unlocked items will be lost.", func() -> void:
 			G.reset_progress()
 			main.preview_look()
 			toast("Progress reset")
@@ -477,8 +533,6 @@ func _build_settings() -> Control:
 	cols.add_child(UIKit.expand(a))
 	cols.add_child(UIKit.expand(b))
 	v.add_child(cols)
-	var keys := UIKit.label("Keyboard: WASD / arrows move · Space jump · Shift dive · E grab · drag to look · Esc pause", 18, Color(UIKit.INK, 0.6), UIKit.medium_font, HORIZONTAL_ALIGNMENT_CENTER)
-	v.add_child(keys)
 	p.add_child(v)
 	c.add_child(UIKit.center(p))
 	c.set_meta("on_show", func() -> void:
@@ -501,7 +555,9 @@ func _slider(text: String, key: String, lo: float, hi: float) -> Control:
 	s.drag_ended.connect(func(_c: bool) -> void:
 		G.write_save()
 		if key == "sfx":
-			Sfx.play("ding"))
+			Sfx.play("ding")
+		elif key == "menu_sfx":
+			Sfx.play("pop"))
 	v.add_child(s)
 	return v
 
@@ -549,6 +605,56 @@ func _choice(text: String, key: String, opts: Array) -> Control:
 	refresh.call()
 	v.add_child(h)
 	return v
+
+# ------------------------------------------------------------------ keys
+
+## Action waiting for a key press, or "".
+var waiting_key := ""
+
+func _build_keys() -> Control:
+	var c := _screen()
+	var p := UIKit.panel(Color.WHITE, 30, 5, 26)
+	p.custom_minimum_size = Vector2(760, 0)
+	var v := UIKit.vbox(10)
+	var head := UIKit.hbox()
+	head.add_child(UIKit.expand(UIKit.label("KEYS", 44, UIKit.PURPLE, UIKit.title_font)))
+	head.add_child(UIKit.button("DONE", func() -> void:
+		waiting_key = ""
+		show_screen("settings"), UIKit.GREEN, 26, Vector2(160, 60)))
+	v.add_child(head)
+	var btns := {}
+	var refresh := func() -> void:
+		for a in btns:
+			btns[a].text = "Press a key..." if waiting_key == a else OS.get_keycode_string(G.key_for(a))
+	for a in G.ACTIONS:
+		var id: String = a[0]
+		var h := UIKit.hbox()
+		h.add_child(UIKit.expand(UIKit.label(a[1], 24)))
+		btns[id] = UIKit.button("", func() -> void:
+			waiting_key = id
+			refresh.call(), UIKit.SOFT, 20, Vector2(260, 50))
+		btns[id].focus_mode = Control.FOCUS_NONE
+		h.add_child(btns[id])
+		v.add_child(h)
+	v.add_child(UIKit.label("The arrow keys always move too. Drag with the mouse to look around, Esc pauses.", 18, Color(UIKit.INK, 0.7), UIKit.medium_font, HORIZONTAL_ALIGNMENT_CENTER))
+	v.add_child(UIKit.button("USUAL KEYS", func() -> void:
+		waiting_key = ""
+		G.set_setting("keys", {})
+		refresh.call(), Color.WHITE, 20, Vector2(0, 50)))
+	p.add_child(v)
+	c.add_child(UIKit.center(p))
+	c.set_meta("on_show", refresh)
+	return c
+
+func _input(event: InputEvent) -> void:
+	if waiting_key == "" or not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	get_viewport().set_input_as_handled()
+	if event.physical_keycode != KEY_ESCAPE:
+		G.set_key(waiting_key, event.physical_keycode)
+		Sfx.play("pop")
+	waiting_key = ""
+	screens["keys"].get_meta("on_show").call()
 
 # ------------------------------------------------------------------ confirm dialog
 
@@ -622,7 +728,7 @@ func show_intro(rnd: Round, idx: int, total: int, practice: bool) -> void:
 	var parts: Dictionary = screens.intro.get_meta("parts")
 	var info := Courses.info(rnd.course.id)
 	parts.round.get_node("L").text = "PRACTICE" if practice else ("FINAL" if rnd.is_final else "ROUND %d / %d" % [idx + 1, total])
-	var col: Color = {"race": UIKit.SKY, "survival": UIKit.PINK, "final": UIKit.YELLOW}[info.type]
+	var col: Color = TYPE_COLORS[info.type]
 	var t: String = info.type.to_upper() if info.type != "final" else "FINAL · " + str(info.get("mode", "race")).to_upper()
 	parts.type.get_node("L").text = t
 	parts.type.add_theme_stylebox_override("panel", UIKit.box(col, 40, 3, UIKit.INK, 4, 18))
@@ -632,6 +738,10 @@ func show_intro(rnd: Round, idx: int, total: int, practice: bool) -> void:
 		g = "ONE WINNER"
 	elif rnd.mode == "race":
 		g = "TOP %d QUALIFY" % rnd.target
+	elif rnd.mode == "points":
+		g = "FIRST %d TO %d %s" % [rnd.target, rnd.course.points_goal, rnd.course.points_name]
+	elif rnd.mode == "team":
+		g = "YOU ARE TEAM " + Round.TEAM_NAMES[rnd.player.team] if rnd.player else "TEAMS"
 	else:
 		g = "SURVIVE · %d OF %d" % [rnd.target, n]
 	parts.goal.get_node("L").text = g
@@ -640,6 +750,12 @@ func show_intro(rnd: Round, idx: int, total: int, practice: bool) -> void:
 	parts.tip.text = "TIP: " + info.tip
 	show_screen("intro")
 	var p: Control = parts.panel
+	# fit the card to its text once the line breaks are known
+	await get_tree().process_frame
+	p.offset_top = -40 - p.get_combined_minimum_size().y
+	p.offset_bottom = -40
+	if G.calm():
+		return
 	p.position.y += 340
 	p.create_tween().tween_property(p, "position:y", p.position.y - 340, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
@@ -663,8 +779,22 @@ func _build_hud() -> void:
 	top.offset_top = 14
 	top.alignment = BoxContainer.ALIGNMENT_CENTER
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	status_icon = TextureRect.new()
+	status_icon.custom_minimum_size = Vector2(76, 76)
+	status_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	status_icon.visible = false
+	top.add_child(status_icon)
 	status_pill = UIKit.pill("", UIKit.PURPLE, Color.WHITE, 28)
 	top.add_child(status_pill)
+	# team score: sign, name and number for each side
+	team_box = UIKit.hbox(10)
+	for i in 2:
+		var tpill := UIKit.pill("", G.COLORS[["team_a", "team_b"][i]], UIKit.INK if i == 0 else Color.WHITE, 26)
+		team_bars.append(tpill)
+		team_labels.append(tpill.get_node("L"))
+		team_box.add_child(tpill)
+	team_box.visible = false
+	top.add_child(team_box)
 	var tp := UIKit.pill("", Color.WHITE, UIKit.INK, 28)
 	timer_label = tp.get_node("L")
 	top.add_child(tp)
@@ -758,7 +888,19 @@ func set_fast(on: bool) -> void:
 func update_hud(rnd: Round, idx: int, total: int, practice: bool) -> void:
 	var s := rnd.hud_status()
 	var l: Label = status_pill.get_node("L")
-	if s.kind == "race":
+	var told: bool = rnd.course.hud_text != ""
+	status_pill.visible = s.kind != "team"
+	team_box.visible = s.kind == "team"
+	status_icon.visible = told and rnd.course.hud_icon != null
+	status_icon.texture = rnd.course.hud_icon
+	if told:
+		l.text = rnd.course.hud_text
+	elif s.kind == "points":
+		l.text = "%s  %d / %d   ·   QUALIFIED  %d / %d" % [rnd.course.points_name, s.score, s.goal, s.qualified, s.target]
+	elif s.kind == "team":
+		for i in 2:
+			team_labels[i].text = "%s  %d%s" % [Round.TEAM_NAMES[i], s.counts[i], "  (YOU)" if s.mine == i else ""]
+	elif s.kind == "race":
 		l.text = "QUALIFIED  %d / %d" % [s.qualified, s.target] if not rnd.is_final else "FIRST TO THE TOP WINS"
 	else:
 		l.text = "ALIVE  %d" % s.alive + ("" if rnd.is_final else "  ·  NEED %d" % s.target)
@@ -775,7 +917,7 @@ func big(text: String, color := UIKit.YELLOW, dur := 1.0, size := 120) -> void:
 	big_label.pivot_offset = big_label.size / 2
 	if big_tween:
 		big_tween.kill()
-	big_label.scale = Vector2(0.3, 0.3)
+	big_label.scale = Vector2.ONE if G.calm() else Vector2(0.3, 0.3)
 	big_label.modulate.a = 1.0
 	big_tween = create_tween()
 	big_tween.tween_property(big_label, "scale", Vector2.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -869,6 +1011,14 @@ func show_results(rnd: Round, player_q: bool, next_text: String) -> void:
 		var nm := UIKit.label(c.display_name + (" (You)" if c.is_player and c.display_name != "You" else ""), 18, UIKit.INK, UIKit.body_font)
 		nm.clip_text = true
 		h.add_child(UIKit.expand(nm))
+		if rnd.mode == "team":
+			var sign := TextureRect.new()
+			sign.texture = Symbols.texture(3 if c.team == 0 else 2)
+			sign.custom_minimum_size = Vector2(22, 22)
+			sign.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			h.add_child(sign)
+		if rnd.mode in ["points", "team"]:
+			h.add_child(UIKit.label(str(c.score), 18, UIKit.PURPLE, UIKit.title_font))
 		cell.add_child(h)
 		grid.add_child(cell)
 		cell.modulate.a = 0.0
@@ -889,12 +1039,12 @@ func _build_victory() -> Control:
 	v.offset_top = 30
 	var t := UIKit.title("YOU WIN!", 130, UIKit.YELLOW, UIKit.INK, 24)
 	v.add_child(t)
-	var sub := UIKit.label("Crowned champion of the show!", 30, Color.WHITE, UIKit.title_font, HORIZONTAL_ALIGNMENT_CENTER)
+	var sub := UIKit.label("Champion of the show!", 30, Color.WHITE, UIKit.title_font, HORIZONTAL_ALIGNMENT_CENTER)
 	sub.add_theme_color_override("font_outline_color", UIKit.INK)
 	sub.add_theme_constant_override("outline_size", 10)
 	v.add_child(sub)
 	c.add_child(v)
-	var b := UIKit.button("COLLECT CROWN", func() -> void: main.to_rewards(), UIKit.YELLOW, 32, Vector2(380, 86))
+	var b := UIKit.button("TAKE THE TROPHY", func() -> void: main.to_rewards(), UIKit.YELLOW, 32, Vector2(380, 86))
 	b.anchor_left = 0.5
 	b.anchor_right = 0.5
 	b.anchor_top = 1.0
@@ -976,6 +1126,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			main.resume()
 		elif hud.visible and current == "":
 			main.pause()
+		elif current == "keys":
+			show_screen("settings")
 		elif current in ["shows", "practice", "settings"]:
 			if current == "settings" and settings_return == "pause":
 				show_screen("pause")
