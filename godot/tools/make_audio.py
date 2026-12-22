@@ -620,6 +620,25 @@ def sfx():
     print('effects done')
 
 
+def toys():
+    """Sounds of the newer rounds: wind-up ducks, the lighthouse horn and the clock tower."""
+    for i in range(3):
+        k = [1.0, 1.16, 0.88][i]
+        n = N(0.17)
+        f = np.interp(np.linspace(0, 1, n), [0, 0.2, 1], [430 * k, 520 * k, 300 * k])
+        reed = np.tanh(3 * osc(f, n, 'saw'))
+        q = (bp(reed, 850 * k, 1500 * k) * 1.4 + bp(reed, 2300, 3100) * 0.5) * env(n, 0.006, 0.09, 0.03)
+        write('quack_%d' % i, mix((0, q), (0.0, squeak(1300 * k, 900 * k, 0.05, 0.15)), (0.12, DR['w'] * 0.15)), 0.7)
+    n = N(1.5)
+    low = sum(osc(f, n, 'saw') * a for f, a in ((midi(38), 1.0), (midi(38) * 1.006, 0.8), (midi(45), 0.5)))
+    write('horn', lp(np.tanh(low), 620) * np.interp(np.linspace(0, 1, n), [0, 0.08, 0.7, 1], [0, 1, 0.85, 0]), 0.7)
+    n = N(1.8)
+    t = T(n)
+    ring = sum(a * np.sin(2 * np.pi * midi(57) * r * t) * np.exp(-t / d) for r, a, d in ((0.5, 0.5, 1.1), (1, 1.0, 0.8), (1.19, 0.55, 0.6), (1.5, 0.4, 0.45), (2.0, 0.5, 0.35), (2.74, 0.25, 0.18), (3.76, 0.15, 0.1)))
+    write('toll', mix((0, ring * env(n, 0.002, 1.2)), (0, DR['w'] * 0.4)), 0.75)
+    print('toys done')
+
+
 def victory():
     """Winner's fanfare: a scramble up the stairs, two cheeky key lifts and a big landing."""
     st = 60 / 150 / 4
@@ -647,7 +666,7 @@ def victory():
     print('victory done')
 
 
-JOBS = {**{k: functools.partial(song, k) for k in SONGS}, 'sfx': sfx, 'victory': victory}
+JOBS = {**{k: functools.partial(song, k) for k in SONGS}, 'sfx': sfx, 'toys': toys, 'victory': victory}
 
 
 def _job(k):

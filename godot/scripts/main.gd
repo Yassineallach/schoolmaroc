@@ -302,7 +302,7 @@ func _next_round() -> void:
 	# the intro card covers the lower half, so arenas sit a little higher in the picture
 	cam.start_flyover(rnd.course.flyover, 4.6, null if rnd.mode == "race" else Vector3(0, -5, 0))
 	var info := Courses.info(r.id)
-	Sfx.play_music("final" if r.final else {"race": "race", "points": "bounce", "team": "bounce"}.get(info.type, "survival"))
+	Sfx.play_music("final" if r.final else {"race": "race", "points": "bounce", "chase": "bounce", "team": "bounce"}.get(info.type, "survival"))
 	Sfx.set_crowd(0.5)
 	stage.set_mood(info.get("mood", "day"))
 	last_tick = -1

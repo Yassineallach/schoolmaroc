@@ -56,7 +56,7 @@ func _physics_process(dt: float) -> void:
 		if rnd.mode == "points" or rnd.mode == "team":
 			var sc := rnd.contestants.map(func(c): return c.score)
 			sc.sort()
-			print("  scores ", sc, "  tiles " + str(rnd.course.counts) if rnd.mode == "team" else "  stars %d" % rnd.course.stars.size())
+			print("  scores ", sc, "  tiles " + str(rnd.course.counts) if rnd.mode == "team" else "")
 		if rnd.course.id == "memory":
 			print("  wave ", rnd.course.wave, " ", rnd.course.step)
 		print("t=%d q=%d elim=%d alive=%d  zs=%s" % [t, rnd.qualified.size(), rnd.eliminated.size(), rnd.alive_count(), str(zs)])

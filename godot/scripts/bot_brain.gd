@@ -218,6 +218,22 @@ func seek(x: float, z: float, throttle := 1.0) -> Vector2:
 		return Vector2.ZERO
 	return d.normalized() * throttle * minf(1.0, d.length() / 1.2 + 0.3)
 
+## For rounds with their own AI: hops over a hole in the floor and over a low bar that is about to arrive.
+func hop(m: Vector2, t: float) -> void:
+	if not c.grounded:
+		return
+	var pos := c.global_position
+	var hz := hazard_check(pos, m.normalized() if m.length() > 0.1 else Vector2.ZERO, 8.0 * m.length(), t)
+	if hz.t >= 0.0 and hz.jumpable and hz.t < maxf(0.12, 0.27 + gauss() * (1.0 - p.skill) * 0.2):
+		jump()
+		return
+	var v := Vector2(c.linear_velocity.x - c.ground_vel.x, c.linear_velocity.z - c.ground_vel.z)
+	if v.length() > 2.5 and m.length() > 0.2:
+		var a := pos + Vector3(v.x, 0, v.y).normalized() * 1.05
+		a.y -= 0.85
+		if not ground_at(a) and randf() > p.mistake:
+			jump()
+
 func race_think(dt: float, t: float, think: bool) -> Vector2:
 	var pos := c.global_position
 	while idx < path.size() - 1:

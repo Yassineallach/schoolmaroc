@@ -3,7 +3,7 @@ extends CanvasLayer
 ## Every screen of the game, built in code: menu, shows, practice, customize, settings,
 ## round intro, HUD, pause, eliminated, results, victory and rewards.
 
-const TYPE_COLORS := {"race": UIKit.SKY, "survival": UIKit.PINK, "logic": Color("c9a2ff"), "points": UIKit.GREEN, "team": Color("ffa24d"), "final": UIKit.YELLOW}
+const TYPE_COLORS := {"race": UIKit.SKY, "survival": UIKit.PINK, "logic": Color("c9a2ff"), "points": UIKit.GREEN, "chase": Color("5fe3d0"), "team": Color("ffa24d"), "final": UIKit.YELLOW}
 
 var main
 var root: Control

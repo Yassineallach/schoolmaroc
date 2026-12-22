@@ -239,16 +239,16 @@ func make_persona(difficulty := "") -> Dictionary:
 const SHOWS := {
 	"classic": {"name": "CLASSIC SHOW", "desc": "A bit of everything.", "color": "yellow",
 		"targets": {"generous": [22, 14, 8], "normal": [20, 12, 6], "tight": [16, 9, 4]},
-		"weights": {"race": 4, "survival": 2, "logic": 2, "points": 2, "team": 2}, "open": ["race", "points"], "finals": ["summit", "finalfall"]},
+		"weights": {"race": 4, "survival": 2, "logic": 2, "points": 2, "chase": 2, "team": 2}, "open": ["race", "points", "chase"], "finals": ["summit", "finalfall", "clockout"]},
 	"quick": {"name": "QUICK SHOW", "desc": "Short and sharp.", "color": "sky",
 		"targets": {"generous": [18, 8], "normal": [16, 6], "tight": [12, 4]},
-		"weights": {"race": 4, "survival": 2, "logic": 2, "points": 2, "team": 2}, "open": ["race", "points", "team"], "finals": ["summit", "finalfall"]},
+		"weights": {"race": 4, "survival": 2, "logic": 2, "points": 2, "chase": 2, "team": 2}, "open": ["race", "points", "chase", "team"], "finals": ["summit", "finalfall", "clockout"]},
 	"raceday": {"name": "RACE DAY", "desc": "Races only, all the way up.", "color": "pink",
 		"targets": {"generous": [22, 14, 8], "normal": [20, 12, 6], "tight": [16, 9, 4]},
 		"weights": {"race": 1}, "open": ["race"], "finals": ["summit"]},
-	"mixup": {"name": "MIX-UP", "desc": "No races: stars, tiles, pictures and crumbling floors.", "color": "green",
+	"mixup": {"name": "MIX-UP", "desc": "No races: ducks, stars, flags, pictures and crumbling floors.", "color": "green",
 		"targets": {"generous": [22, 14, 8], "normal": [20, 12, 6], "tight": [16, 9, 4]},
-		"weights": {"survival": 2, "logic": 2, "points": 2, "team": 2}, "open": ["points", "team"], "finals": ["finalfall"]},
+		"weights": {"survival": 2, "logic": 2, "points": 2, "chase": 2, "team": 2}, "open": ["points", "chase", "team"], "finals": ["finalfall", "clockout"]},
 }
 
 func show_targets(kind: String) -> Array:

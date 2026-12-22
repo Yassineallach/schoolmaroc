@@ -146,6 +146,79 @@ static func radial_tex(inner: Color, outer: Color, size := 64) -> ImageTexture:
 	_texs[key] = t
 	return t
 
+## One mesh out of many coloured parts ([mesh, transform, colour]): a whole toy costs a single draw call.
+static func toy_mesh(parts: Array) -> ArrayMesh:
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+	for part in parts:
+		var xf: Transform3D = part[1]
+		var arr: Array = part[0].surface_get_arrays(0)
+		var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var nrm: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+		var turn := xf.basis.inverse().transposed()
+		var base := verts.size()
+		for i in v.size():
+			verts.append(xf * v[i])
+			norms.append((turn * nrm[i]).normalized())
+			cols.append(part[2])
+		if arr[Mesh.ARRAY_INDEX] == null or arr[Mesh.ARRAY_INDEX].is_empty():
+			for i in v.size():
+				idx.append(base + i)
+		else:
+			for i in arr[Mesh.ARRAY_INDEX]:
+				idx.append(base + i)
+	var out := []
+	out.resize(Mesh.ARRAY_MAX)
+	out[Mesh.ARRAY_VERTEX] = verts
+	out[Mesh.ARRAY_NORMAL] = norms
+	out[Mesh.ARRAY_COLOR] = cols
+	out[Mesh.ARRAY_INDEX] = idx
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out)
+	return mesh
+
+## The material for toy_mesh(): the colours come from the parts.
+static func paint() -> StandardMaterial3D:
+	if not _mats.has("paint"):
+		var m := toy()
+		m.albedo_color = Color.WHITE
+		m.roughness = 0.34
+		m.metallic_specular = 0.6
+		m.vertex_color_use_as_albedo = true
+		m.vertex_color_is_srgb = true
+		_vinyl(m)
+		_mats["paint"] = m
+	return _mats["paint"]
+
+static func ball(r: float, seg := 18) -> SphereMesh:
+	var m := SphereMesh.new()
+	m.radius = r
+	m.height = r * 2.0
+	m.radial_segments = seg
+	m.rings = seg / 2
+	return m
+
+static func tube(r0: float, r1: float, h: float, seg := 18) -> CylinderMesh:
+	var m := CylinderMesh.new()
+	m.top_radius = r1
+	m.bottom_radius = r0
+	m.height = h
+	m.radial_segments = seg
+	m.rings = 1
+	return m
+
+## Light you can see through: search lights, glowing water.
+static func glow(c: Color) -> StandardMaterial3D:
+	var m := toy()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.albedo_color = c
+	return m
+
 ## Rounded box mesh: the inflatable look for every platform.
 static func rbox(size: Vector3, radius := 0.3, uv_scale := 4.0) -> ArrayMesh:
 	var r := minf(radius, minf(size.x, minf(size.y, size.z)) * 0.5 - 0.01)

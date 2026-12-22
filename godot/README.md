@@ -10,6 +10,7 @@ font Fredoka, under the SIL Open Font License (see `assets/fonts/OFL.txt`).
 
 ## What's in the game
 
+- **18 rounds:** 6 races, 3 survival, 2 logic, 1 points, 1 chase, 2 team rounds and 3 finals.
 - **Four shows**, all described as data in `G.SHOWS` (`scripts/g.gd`):
 
   | Show | Rounds |
@@ -23,18 +24,28 @@ font Fredoka, under the SIL Open Font License (see `assets/fonts/OFL.txt`).
   twice in a row when the show has more than one kind. Qualifying spots can be Generous, Normal or Tight.
 - **Races:**
   - *Whirly Way*: sweepers, conveyor and stepping stones.
-  - *Teeter Trouble*: seesaws, sliding walls and crumbling tiles.
+  - *Teeter Trouble*: seesaws, sliding walls and crumbling tiles with an island to rest on.
   - *Hammer Heights*: hammer bridges, rolling logs, a piston corridor and bounce pads.
   - *Rattle Doors*: five walls of doors (the real ones rattle now and then), a bridge with side winds and a climb against rolling balls.
+  - *Lighthouse Dash*: walls of light roll towards you; run from shell to shell and hide behind them.
+  - *Puffer Hop*: hop across puffer fish that go flat and dive under the weight.
 - **Survival:**
   - *Honeycomb Havoc*: 3 floors of crumbling hex tiles.
   - *Spin Zone*: a low bar to jump and a high bar to stay under, both speeding up.
-- **Logic:** *Picture Panic*: remember the pictures on the tiles, then stand on the one that is called, or keep off it when the red bar shows.
+  - *Tippy Raft*: a round raft that tips towards the crowd, in growing waves, with beach balls rolling about.
+- **Logic:**
+  - *Picture Panic*: remember the pictures on the tiles, then stand on the one that is called, or keep off it when the red bar shows.
+  - *Shell Shuffle*: pearls hide under shells that change places; stand on one with a pearl before the rest drops.
 - **Points:** *Starfall Garden*: catch falling stars. The first players to reach 10 qualify, gold stars count three times.
-- **Team:** *Tile Tussle*: every tile you step on takes your team's sign, and bells flip a whole patch. The winning team qualifies; if spots are left, the best painters of the other team fill them.
+- **Chase:** *Runaway Ducks*: wind-up ducks run from everybody. The first players to catch 7 qualify, gold ducks count three times.
+- **Team:**
+  - *Tile Tussle*: every tile you step on takes your team's sign, and bells flip a whole patch.
+  - *Harbour Hold*: three flags; the side with more racers in a ring raises its flag and earns points. The middle counts double.
+  - The whole winning team qualifies.
 - **Finals:**
   - *Summit Scramble*: first to the golden pad wins.
   - *Final Fall*: last one standing on collapsing floors.
+  - *Clock Out*: last one standing on a giant clock face whose hours drop out.
 - **Movement:** run, jump, dive, grab and pull. Hits cause knockback, tumbling and get-ups. Riding moving platforms, conveyors and bouncers all work.
   - Hold jump to go higher, tap it for a short hop. Falling is a little heavier than rising.
   - Hold grab at a ledge that is too high to jump onto, and you climb it.
@@ -99,12 +110,14 @@ It leaves out the `tests/` and `tools/` folders, the Blender files, the preview 
 | `godot --headless --fixed-fps 60 --path godot res://tests/sim_test.tscn -- hammer 90 32` | Runs a course with 32 bots for 90 s and prints progress. Use it to tune obstacles and the AI. |
 | `godot --headless --path godot res://tests/show_test.tscn -- 1 teeter,honeycomb,hammer,summit` | Plays a full show (intro, rounds, results, final, victory, rewards) with the player on autopilot. Give a show name (`classic`, `quick`, `raceday`, `mixup`) to let the director choose. |
 | `godot --path godot --rendering-driver opengl3 res://tests/look_test.tscn -- /tmp/shots` | Saves sheets of the player character: moves, hats, extras, patterns, costume colours. |
-| `godot --path godot --rendering-driver opengl3 res://tests/shots.tscn -- /tmp/shots menu` | Saves screenshots of the menu screens. Pass `flow`, `pause` or a course id for other scenes. |
+| `godot --path godot --rendering-driver opengl3 res://tests/shots.tscn -- /tmp/shots menu` | Saves screenshots of the menu screens. Pass `flow`, `pause` or a course id for other scenes, or `at <course id> 8 20 30` for pictures at chosen seconds. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/feel_test.tscn` | Checks every move (short hop, climb, slide jump, quick get-up, bounce, lean) and that every sound exists. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/rules_test.tscn` | Tries to break the rules: photo finishes, falls in the same moment, ties, empty rounds, odd player counts. |
+| `godot --headless --fixed-fps 60 --path godot res://tests/rounds_test.tscn` | Checks the rules of the ducks, lighthouse, puffer, raft, shell, harbour and clock rounds, and the show plans. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/flow_test.tscn` | Checks skipping ahead, quitting, spectating and wriggling free in the real game. |
+| `godot --headless --fixed-fps 60 --path godot res://tests/falls_test.tscn -- teeter` | Runs a race and prints where the bots fall. Use it to find unfair spots. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/launch_test.tscn -- hammer 28 3` | Forces a hit-pause every second and reports racers thrown at impossible speeds. |
-| `godot --path godot --rendering-method mobile res://tests/light_test.tscn` | Checks that every shared material keeps its sunlight when shadows are on. New materials should start from `Mats.toy()`. |
+| `godot --path godot --rendering-method mobile res://tests/light_test.tscn` | Checks that every shared material keeps its sunlight when shadows are on. New materials should start from `Mats.toy()`; toys made of many parts should use `Mats.toy_mesh()`, which costs one draw call. |
 | `godot --path godot --rendering-method mobile res://tests/draw_test.tscn -- whirly` | Counts draw calls with and without the scenery. |
 | `godot --headless --path godot res://tests/settings_test.tscn` | Checks keys, reduced motion and the show planner. |
 | `python3 godot/tools/make_audio.py` | Regenerates every music track and sound effect into `assets/audio/`. Needs numpy, scipy and ffmpeg. Pass names (`menu sfx`) for only some of them. |

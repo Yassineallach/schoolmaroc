@@ -1,12 +1,13 @@
 class_name Courses
 ## Registry of every round.
 
-const RACES := ["whirly", "teeter", "hammer", "gates"]
-const SURVIVALS := ["honeycomb", "spinzone"]
-const LOGIC := ["memory"]
+const RACES := ["whirly", "teeter", "hammer", "gates", "lighthouse", "puffer"]
+const SURVIVALS := ["honeycomb", "spinzone", "raft"]
+const LOGIC := ["memory", "shells"]
 const POINTS := ["starfall"]
-const TEAMS := ["tussle"]
-const FINALS := ["summit", "finalfall"]
+const CHASES := ["ducks"]
+const TEAMS := ["tussle", "harbour"]
+const FINALS := ["summit", "finalfall", "clockout"]
 
 const INFO := {
 	"whirly": {"mood": "day", "name": "Whirly Way", "type": "race", "desc": "Hop the spinning bars, ride the bouncers and dodge the swinging wrecking balls.", "tip": "Jump just before a bar reaches you."},
@@ -18,12 +19,19 @@ const INFO := {
 	"memory": {"mood": "sunset", "name": "Picture Panic", "type": "logic", "desc": "Remember which tile shows which picture. When one is called, find it before the other floors drop.", "tip": "Look out for the red bar: it means keep OFF that picture."},
 	"starfall": {"mood": "night", "name": "Starfall Garden", "type": "points", "desc": "Catch falling stars. Rings show where they land. Gold stars on the high decks count three times.", "tip": "The yellow bounce pads throw you up to the top deck."},
 	"tussle": {"mood": "day", "name": "Tile Tussle", "type": "team", "min_players": 8, "desc": "Two teams. Every tile you step on takes your team's sign. The team with more tiles qualifies.", "tip": "Ring a bell to flip the whole patch around it."},
+	"lighthouse": {"mood": "night", "name": "Lighthouse Dash", "type": "race", "desc": "Walls of light roll down from the lighthouse and blow you back. Run from shell to shell and hide while they pass.", "tip": "The dark patch behind a shell is safe. Everywhere else is not."},
+	"puffer": {"mood": "day", "name": "Puffer Hop", "type": "race", "desc": "Cross the lagoon on the backs of puffer fish. They go flat under your feet and dive.", "tip": "Pick a round, full fish. The more racers on it, the faster it sinks."},
+	"raft": {"mood": "sunset", "name": "Tippy Raft", "type": "survival", "desc": "The raft tips towards the crowd and the waves keep growing. Stay on board and watch out for the beach balls.", "tip": "Run uphill early. Do not follow the crowd."},
+	"shells": {"mood": "candy", "name": "Shell Shuffle", "type": "logic", "desc": "Pearls hide under the shells, then the shells change places. Stand on one with a pearl before everything else drops.", "tip": "Follow one pearl only. Trying to watch two loses both."},
+	"ducks": {"mood": "day", "name": "Runaway Ducks", "type": "chase", "desc": "Catch the wind-up ducks! They run when you come close. Gold ducks are quicker and count three times.", "tip": "Their spring runs down, so keep after the same duck. A dive reaches further."},
+	"harbour": {"mood": "sunset", "name": "Harbour Hold", "type": "team", "min_players": 8, "desc": "Two teams, three flags. Have more friends inside a ring than the others to raise your flag and earn points.", "tip": "The flag in the middle counts double."},
+	"clockout": {"mood": "candy", "name": "Clock Out", "type": "final", "mode": "survival", "desc": "A giant clock face. The big hand points at the hour that drops next, and the last racer standing wins.", "tip": "Red floor is about to fall. Keep one jump away from the second hand."},
 	"summit": {"mood": "sunset", "name": "Summit Scramble", "type": "final", "mode": "race", "desc": "First racer to stand on the golden pad at the top wins the show!", "tip": "Only one can win. Grab rivals near the top!"},
 	"finalfall": {"mood": "night", "name": "Final Fall", "type": "final", "mode": "survival", "desc": "Three floors, one winner. The floors start crumbling on their own.", "tip": "Drop down on purpose before your floor runs out."},
 }
 
 static func all() -> Array:
-	return RACES + SURVIVALS + LOGIC + POINTS + TEAMS + FINALS
+	return RACES + SURVIVALS + LOGIC + POINTS + CHASES + TEAMS + FINALS
 
 static func info(id: String) -> Dictionary:
 	return INFO[id]

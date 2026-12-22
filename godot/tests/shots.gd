@@ -141,6 +141,18 @@ func _ready() -> void:
 			main.cam.kick(50.0)
 			await get_tree().process_frame
 			print("reduced motion: time ", Engine.time_scale, " shake ", main.cam.shake_amt)
+		"at":
+			# pictures at chosen moments: at <round> <second> <second> ...
+			main.autoplay = true
+			main.start_practice(args[2])
+			main.player.persona = {"type": "speedy", "speed": 1.0, "skill": 1.0, "caution": 0.6, "aggression": 0.0, "mistake": 0.0, "wobble": 0.1, "dive": 0.3}
+			main.rnd.player.brain = BotBrain.new(main.player, main.rnd, main.player.persona)
+			main.intro_t = 0.05
+			await _wait(0.4)
+			main.rnd.countdown = 0.2
+			for s in args.slice(3):
+				await _wait(maxf(0.05, float(s) - main.rnd.play_time))
+				await _shot("%s_at%s" % [args[2], s])
 		"pause":
 			main.start_practice("honeycomb")
 			await _wait(9.0)
