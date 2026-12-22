@@ -123,6 +123,34 @@ def wind(dur):
     return x * (0.6 + 0.4 * np.sin(2 * np.pi * t / 7.1) ** 2) * env(n, 1.5, 2.0)
 
 
+def rain(dur):
+    """Steady rain: a soft bright bed and single drops ticking on straw and puddles."""
+    n = int(dur * SR); x = rng.normal(0, 1, n); x = lp(x - lp(x, 1200), 5200) * 0.35
+    for at in rng.uniform(0, dur - 0.1, int(dur * 26)):
+        i = int(at * SR); m = min(n - i, int(0.05 * SR)); k = np.arange(m) / SR
+        x[i:i + m] += rng.uniform(0.1, 0.7) * np.sin(2 * np.pi * rng.uniform(1300, 3600) * k) * np.exp(-k / 0.007)
+    return x * env(n, 1.2, 2.5)
+
+
+def insects(dur):
+    """A bell cricket somewhere in a night garden: slow trills with long silences."""
+    n = int(dur * SR); t = np.arange(n) / SR
+    trill = np.clip(np.sin(2 * np.pi * 11 * t), 0, 1) * np.clip(np.sin(2 * np.pi * t / 2.6), 0, 1) ** 0.7
+    return np.sin(2 * np.pi * 3900 * t) * trill * env(n, 0.8, 2.0)
+
+
+def level(a, target=-18.0, ceiling=0.8):
+    """Every card at the same loudness (EBU R128); peaks are rounded off softly, never clipped."""
+    import os, re, subprocess, tempfile
+    for _ in range(3):
+        f = tempfile.mktemp(suffix='.wav'); write(f, a)
+        e = subprocess.run(['ffmpeg', '-i', f, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
+        os.remove(f)
+        a = a * 10 ** ((target - float(re.findall(r'I:\s+(-?[\d.]+) LUFS', e)[-1])) / 20)
+        k = 0.5; m = np.abs(a); a = np.where(m > k, np.sign(a) * (k + (ceiling - k) * np.tanh((m - k) / (ceiling - k))), a)
+    return a
+
+
 class Track:
     def __init__(self, dur):
         self.n = int(dur * SR)
@@ -160,21 +188,24 @@ def card2():
     tr.add(wind(CARD2_LEN), 0, -0.3, 0.10)
     tr.add(wind(CARD2_LEN), 0, 0.3, 0.10)
     tr.add(drone([38, 45], CARD2_LEN - 0.5, a=1.2, r=3.0), 0, 0, 0.30)          # D and A, very low: no third
-    tr.add(odaiko(0.9), 1.55, 0)                                                # the painting lands
+    tr.add(insects(7.2), 0.2, 0.5, 0.035)                                       # the night garden
+    tr.add(odaiko(0.38), 1.55, 0)                                               # the painting lands
     # the flute alone: up from A to Bb and back, settling on G, then the fall onto Eb
     tr.add(flute(69, 1.5, 0.26, bend=1.0), 2.25, 0.15)
     tr.add(flute(70, 0.55, 0.22, bend=0.6), 3.85, 0.15)
     tr.add(flute(67, 1.5, 0.25, bend=1.0), 4.45, 0.15)
     tr.add(flute(63, 1.4, 0.20, bend=1.0, fall=0.5), 6.05, 0.15)
+    for j, at in enumerate([2.9, 3.12, 4.2, 4.42, 5.75, 5.97]):                 # two muffled steps, a pause, two steps
+        tr.add(koto(50 if j % 2 else 57, 0.16, 0.16), at, -0.4 + 0.1 * j)
     # the zither steps down the scale, softly, as the card ends, and its last D rings into act 6
     for j, (note, at) in enumerate([(74, 5.3), (70, 5.75), (69, 6.2), (63, 6.65)]):
         tr.add(koto(note, 0.13 - 0.012 * j, 1.5, bend=0.5 if note == 63 else 0.0), at, -0.25)
     tr.add(koto(62, 0.13, 2.4), 7.45, -0.15)
-    tr.add(odaiko(0.35), 7.45, 0)                                               # a soft second stroke: on to act 6
+    tr.add(odaiko(0.25), 7.45, 0)                                               # a soft second stroke: on to act 6
     a = tr.finish()
     fade = int(2.5 * SR)
     a[-fade:] *= np.linspace(1, 0, fade)[:, None]
-    return a
+    return level(a)
 
 
 # ------------------------------------------------------------------ chapter card III: « Les grands samouraïs »
@@ -191,21 +222,24 @@ def card3():
     tr.add(drone([38, 45, 50], CARD3_LEN - 0.5, a=1.0, r=3.0), 0, 0, 0.32)      # D A D: open, proud
     for k, at in enumerate([0.55, 0.85, 1.1, 1.3]):                            # the roll gathers...
         tr.add(odaiko(0.25 + 0.12 * k), at, 0)
-    tr.add(odaiko(1.0), 1.55, 0)                                                # ...and lands with the helmets
+    tr.add(odaiko(0.8), 1.55, 0)                                                # ...and lands with the helmets
     # the flute climbs the yo scale and holds high: D E G A, then up to D and B, settling on A
     for note, dur, at in [(62, 0.5, 2.2), (64, 0.5, 2.7), (67, 0.5, 3.2), (69, 1.3, 3.7),
                           (74, 1.0, 5.0), (71, 0.5, 6.0), (69, 1.6, 6.5)]:
-        tr.add(flute(note, dur, 0.25, bend=0.5), at, 0.15)
+        tr.add(flute(note, dur, 0.36, bend=0.5), at, 0.15)
+    tr.add(flute(67, 1.0, 0.18, bend=0.3), 5.0, -0.25)                          # a second flute a fifth below the high D
+    for at, v in [(3.7, 0.45), (5.0, 0.75), (6.5, 0.5)]:                        # the drum lifts each step of the climb
+        tr.add(odaiko(v), at, 0)
     # the zither answers in rising pairs of fifths
     for j, (note, at) in enumerate([(50, 3.0), (57, 3.2), (55, 4.6), (62, 4.8), (57, 6.0), (64, 6.2)]):
-        tr.add(koto(note, 0.12, 1.6), at, -0.25)
+        tr.add(koto(note, 0.22, 1.6), at, -0.25)
     tr.add(koto(62, 0.14, 2.6), 7.45, -0.15)
     tr.add(odaiko(0.6), 7.45, 0)                                                # on to act 13
     tr.add(odaiko(0.35), 7.8, 0)
     a = tr.finish()
     fade = int(2.5 * SR)
     a[-fade:] *= np.linspace(1, 0, fade)[:, None]
-    return a
+    return level(a)
 
 
 # ------------------------------------------------------------------ chapter card IV: « Les rônine »
@@ -218,10 +252,10 @@ def card4():
     After the bright warlords, the masterless men: back to the in scale on E (E F A B C), a thin drone
     with no fifth, rain-like wind on both sides, one soft drum stroke and a flute that wanders down."""
     tr = Track(CARD4_LEN + 2)
-    tr.add(wind(CARD4_LEN), 0, -0.35, 0.12)                                     # rain on the road
-    tr.add(wind(CARD4_LEN), 0, 0.35, 0.12)
+    tr.add(rain(CARD4_LEN), 0, -0.6, 0.11)                                     # rain on the road
+    tr.add(rain(CARD4_LEN), 0, 0.6, 0.11)
     tr.add(drone([40, 52], CARD4_LEN - 0.5, a=1.5, r=3.0), 0, 0, 0.26)          # E and E: alone
-    tr.add(odaiko(0.55), 1.55, 0)                                               # the painting lands, softly
+    tr.add(odaiko(0.22), 1.55, 0)                                               # the painting lands, softly
     # the flute wanders: B, C (a sigh), A, then down to F and a long E that falls away
     for note, dur, at, fall in [(71, 1.2, 2.2, 0.0), (72, 0.5, 3.5, 0.0), (69, 1.2, 4.1, 0.0),
                                 (65, 0.6, 5.4, 0.0), (64, 1.8, 6.1, 0.6)]:
@@ -230,11 +264,11 @@ def card4():
     for j, (note, at) in enumerate([(52, 2.9), (57, 4.4), (53, 5.9)]):
         tr.add(koto(note, 0.11, 1.8, bend=0.4 if note == 53 else 0.0), at, -0.25)
     tr.add(koto(52, 0.13, 2.6), 7.45, -0.15)
-    tr.add(odaiko(0.3), 7.45, 0)                                                # on to act 19
+    tr.add(odaiko(0.15), 7.45, 0)                                                # on to act 19
     a = tr.finish()
     fade = int(2.5 * SR)
     a[-fade:] *= np.linspace(1, 0, fade)[:, None]
-    return a
+    return level(a)
 
 
 def bell(note, vel, dur=9.0):
@@ -283,16 +317,18 @@ def card5():
     tr.add(bell(50, 0.42), 1.5, 0.1)                                            # the temple bell
     tr.add(chant(38, 7.4, 0.32), 2.3, -0.3)                                     # monks on D...
     tr.add(chant(45, 6.0, 0.22), 3.75, 0.3)                                     # ...others join on A
+    tr.add(chant(50, 6.7, 0.42), 3.03, 0.0)                                     # the younger voices, an octave higher
+    tr.add(bell(62, 0.20, 7.0), 1.5, 0.1)                                       # the bell's bright upper ring
     for at, v in [(3.75, 0.35), (5.2, 0.5), (6.62, 0.65), (6.98, 0.4)]:         # the war drum, on the syllables
         tr.add(odaiko(v), at, 0)
-    tr.add(flute(69, 1.0, 0.08, bend=0.8), 4.6, 0.2)                            # far off: A, then D
-    tr.add(flute(74, 1.4, 0.08, bend=0.8), 5.8, 0.2)
+    tr.add(flute(69, 1.0, 0.13, bend=0.8), 4.6, 0.2)                            # far off: A, then D
+    tr.add(flute(74, 1.4, 0.13, bend=0.8), 5.8, 0.2)
     tr.add(odaiko(0.85), 7.45, 0)                                               # on to act 21
     tr.add(bell(50, 0.22, 5.4), 7.45, 0.1)
     a = tr.finish()
     fade = int(2.5 * SR)
     a[-fade:] *= np.linspace(1, 0, fade)[:, None]
-    return a
+    return level(a)
 
 
 CARD6_LEN = 10.0
@@ -312,12 +348,12 @@ def fuse(dur):
 def musket(vel, dur=3.0):
     """One matchlock heard across a plain: a soft crack, a low boom, and the echo rolling off the hills."""
     n = int(dur * SR); t = np.arange(n) / SR
-    x = lp(rng.normal(0, 1, n), 2600) * np.exp(-t / 0.035) * 1.6
-    x += lp(rng.normal(0, 1, n), 420) * np.exp(-t / 0.22) * 3.0
+    x = lp(rng.normal(0, 1, n), 4500) * np.exp(-t / 0.045) * 1.9
+    x += lp(rng.normal(0, 1, n), 800) * np.exp(-t / 0.22) * 2.6
     x += np.sin(2 * np.pi * np.cumsum(48 + 50 * np.exp(-t / 0.05)) / SR) * np.exp(-t / 0.25)
     dry = x.copy()
     for d, g in [(0.31, 0.30), (0.58, 0.2), (0.97, 0.13), (1.4, 0.08)]:
-        k = int(d * SR); x[k:] += g * lp(dry[:n - k], 700)
+        k = int(d * SR); x[k:] += g * lp(dry[:n - k], 1200)
     return vel * x * env(n, 0.002, 0.8)
 
 
@@ -329,19 +365,20 @@ def card6():
     tr = Track(CARD6_LEN + 2)
     tr.add(wind(CARD6_LEN), 0, 0, 0.07)
     tr.add(drone([38, 45], CARD6_LEN - 0.5, a=1.5, r=3.0), 0, 0, 0.24)
-    tr.add(fuse(6.9), 0.4, 0.25, 0.10)                                          # the match cord
+    tr.add(fuse(6.9), 0.4, 0.25, 0.34)                                          # the match cord
     tr.add(odaiko(0.6), 1.55, 0)                                                # the painting lands
     for j in range(8):                                                          # the march: left, right...
         tr.add(odaiko(0.15 + 0.025 * j), 2.75 + j * 0.5, -0.3 if j % 2 else 0.3)
     for j, note in enumerate([50, 51, 55, 57, 50, 51, 55, 57]):             # ...and the zither climbs
-        tr.add(koto(note, 0.12 + 0.012 * j, 1.2), 2.75 + j * 0.5, -0.2)
+        tr.add(koto(note, 0.26 + 0.02 * j, 1.2), 2.75 + j * 0.5, -0.2)
+        tr.add(koto(note + 12, 0.13 + 0.015 * j, 0.9), 2.75 + j * 0.5, 0.2)
     for at, v, pan in [(7.42, 1.0, 0.1), (7.50, 0.65, 0.45), (7.58, 0.65, -0.3), (7.71, 0.45, 0.6)]:
         tr.add(musket(v), at, pan)                                              # the volley, on to act 24
     tr.add(odaiko(0.8), 7.45, 0)
     a = tr.finish()
     fade = int(2.5 * SR)
     a[-fade:] *= np.linspace(1, 0, fade)[:, None]
-    return a
+    return level(a)
 
 
 def write(path, a):
