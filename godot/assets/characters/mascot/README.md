@@ -21,7 +21,27 @@ m.play("Walk")
 m.play("Land", "Idle")   # play once, then return to Idle
 ```
 
-**Rebuild** (from `godot/`):
+## Skins
+
+| Skin | Files in `skins/` | Triangles (HQ / mobile) |
+| --- | --- | --- |
+| `dino` | `dino_skin.blend`, `dino_hq.glb`, `dino_mobile.glb`, `renders/` | 44k / 8k |
+
+A skin uses the mascot's bone and clip names, so every clip works on it. The dino adds `tail.1` and `tail.2`, and its
+arms are swung out a little in some clips because the hood is wider than the bare head.
+
+```gdscript
+m.skin = "dino"          # before add_child
+m.set_skin("dino")       # or later: the current clip keeps playing
+```
+
+```sh
+blender -b --factory-startup --python tools/blender/dino_skin.py -- --out assets/characters/mascot/skins/dino_skin.blend
+blender -b assets/characters/mascot/skins/dino_skin.blend --python tools/blender/check_skin.py
+blender -b assets/characters/mascot/skins/dino_skin.blend --python tools/blender/export_skin.py -- assets/characters/mascot/skins dino
+```
+
+**Rebuild the orange mascot** (from `godot/`):
 
 ```sh
 blender -b --factory-startup --python tools/blender/orange_mascot.py -- --out assets/characters/mascot/orange_mascot.blend --render assets/characters/mascot/renders
