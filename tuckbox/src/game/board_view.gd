@@ -12,7 +12,7 @@ const REWIND_TIME := 0.09
 const MIN_ROOM_PX := 5.0
 const MAX_DEPTH := 14
 const MAX_CLIMB := 4  # each level is 5 to 7 times bigger, and floats run out
-const CHIP_TIME := 0.5
+const CHIP_TIME := 0.8
 
 
 ## A splinter of paint left where a box has just been.
@@ -33,6 +33,7 @@ class Chip:
 var focus := Rect2()
 
 var puzzle: Puzzle
+var scheme := 0  # which of the palette's coats of paint
 var shapes := true
 var calm := false  # reduce motion
 
@@ -67,6 +68,7 @@ func _ready() -> void:
 
 func show_puzzle(p: Puzzle) -> void:
 	puzzle = p
+	scheme = Catalog.scheme_of(p.id)
 	_crops.clear()
 	_mirrors.clear()
 	_solids.clear()
@@ -127,12 +129,12 @@ func _shed_chips(travel: Puzzle.Travel) -> void:
 	var unit := travel.from_rect.z
 	var from := Vector2(travel.from_rect.x, travel.from_rect.y) + Vector2.ONE * unit * 0.5
 	var way := (Vector2(now.y, now.z) + Vector2.ONE * 0.5 - from).normalized()
-	for i in 5:
+	for i in 6:
 		var chip := Chip.new()
 		chip.room = now.x
 		chip.at = from + (way * randf_range(-0.42, 0.3) + way.orthogonal() * randf_range(-0.45, 0.45)) * unit
-		chip.drift = (way.orthogonal() * randf_range(-0.35, 0.35) - way * randf_range(0.1, 0.5)) * unit
-		chip.side = randf_range(0.09, 0.2) * unit
+		chip.drift = (way.orthogonal() * randf_range(-0.45, 0.45) - way * randf_range(0.1, 0.6)) * unit
+		chip.side = randf_range(0.12, 0.34) * unit
 		chip.color = _box_color(travel.box).darkened(0.24 * (i % 2))
 		_chips.push_back(chip)
 
@@ -361,9 +363,11 @@ func _draw() -> void:
 			top = puzzle.pos[b].x
 		# A box standing in its own doorway has no outside to climb to: show the void.
 		var night := endless or puzzle.rooms[top].hidden
-		draw_rect(Rect2(Vector2.ZERO, size), Palette.NIGHT if night else Palette.PAPER)
+		draw_rect(Rect2(Vector2.ZERO, size), Palette.NIGHT if night else _outside_color())
 		if night:
 			_draw_stars(Rect2(Vector2.ZERO, size), 60, 1.0)
+		else:
+			_draw_offcuts()
 	_draw_room(top, top_origin, top_cell, 0, mirror)
 	if top != room or top_cell != cell:
 		_dim_outside(Rect2(origin, Vector2.ONE * puzzle.rooms[room].size * cell))
@@ -375,9 +379,18 @@ func _draw() -> void:
 		_draw_stars(Rect2(Vector2.ZERO, size), 40, _flash)
 
 
+## Square offcuts lying about on the table.
+func _draw_offcuts() -> void:
+	var color := Palette.deep(_room_color(0), 0.17)
+	for i in 70:
+		var at := Vector2(fposmod(i * 0.61803 + 0.21, 1.0), fposmod(i * i * 0.3247 + i * 0.43, 1.0)) * size
+		var side := size.y * (0.006 + 0.016 * fposmod(i * 0.377, 1.0))
+		draw_rect(Rect2(at, Vector2(side, side)), color)
+
+
 ## Everything beyond the current room steps back a little.
 func _dim_outside(inside: Rect2) -> void:
-	var shade := Color(Palette.INK, 0.18 * (_ease(_t) if _t < 1.0 else 1.0))
+	var shade := Color(Color.BLACK, 0.12 * (_ease(_t) if _t < 1.0 else 1.0))
 	var a := inside.position.clamp(Vector2.ZERO, size)
 	var b := inside.end.clamp(Vector2.ZERO, size)
 	draw_rect(Rect2(0, 0, size.x, a.y), shade)
@@ -436,7 +449,7 @@ func _draw_room(r: int, origin: Vector2, cell: float, depth: int, mirror: bool) 
 		_draw_floor(room, _floor_color(r), origin, cell, tray)
 		_draw_markings(r, origin, cell)
 	for goal in room.goals:
-		_draw_goal(goal, origin + Vector2(goal.cell) * cell, cell)
+		_draw_goal(goal, origin + Vector2(goal.cell) * cell, cell, _floor_color(r))
 	if not night:
 		_draw_walls(room, color, origin, cell, tray)
 
@@ -463,16 +476,26 @@ func _draw_markings(_r: int, _origin: Vector2, _cell: float) -> void:
 
 
 func _room_color(r: int) -> Color:
-	return Palette.room(puzzle.rooms[r].name)
+	return Palette.paint(scheme, puzzle.rooms[r].name)
 
 
 func _floor_color(r: int) -> Color:
-	return Palette.floor_of(puzzle.rooms[r].name)
+	return Palette.deep(_room_color(r))
+
+
+## The table the outermost room stands on.
+func _outside_color() -> Color:
+	return Palette.deep(_room_color(0), 0.1)
 
 
 func _box_color(b: int) -> Color:
 	var box := puzzle.boxes[b]
-	return Palette.box(box.kind, box.name, puzzle.rooms[box.inner].name if box.inner >= 0 else "")
+	match box.kind:
+		Puzzle.Kind.PLAYER: return Palette.paint(scheme, "player")
+		Puzzle.Kind.CRATE: return Palette.paint(scheme, "crate")
+		Puzzle.Kind.INF: return Palette.NIGHT
+		Puzzle.Kind.WALL: return _room_color(puzzle.pos[b].x)
+	return _room_color(box.inner)
 
 
 func _draw_chips(r: int, origin: Vector2, cell: float, mirror: bool) -> void:
@@ -483,8 +506,8 @@ func _draw_chips(r: int, origin: Vector2, cell: float, mirror: bool) -> void:
 		var at := chip.at + chip.drift * (1.0 - left * left)
 		if mirror:
 			at.x = puzzle.rooms[r].size - at.x
-		var side := chip.side * cell * left
-		draw_rect(Rect2(origin + at * cell - Vector2.ONE * side * 0.5, Vector2(side, side)), chip.color)
+		var side := chip.side * cell * sqrt(left)
+		draw_rect(Rect2(origin + at * cell - Vector2.ONE * side * 0.5, Vector2(side, side)), Color(chip.color, 0.75 * left))
 
 
 func _draw_floor(room: Puzzle.Room, light: Color, origin: Vector2, cell: float, tray: bool) -> void:
@@ -498,7 +521,7 @@ func _draw_floor(room: Puzzle.Room, light: Color, origin: Vector2, cell: float, 
 		draw_rect(Rect2(origin, Vector2(n, n) * cell), light)
 	if cell < 5.0:
 		return
-	var dark := light.darkened(0.055)
+	var dark := light.darkened(0.13)
 	for y in n:
 		for x in n:
 			if (x + y) % 2 == 1 and not room.is_wall(x, y):
@@ -509,7 +532,7 @@ func _draw_floor(room: Puzzle.Room, light: Color, origin: Vector2, cell: float, 
 func _draw_walls(room: Puzzle.Room, color: Color, origin: Vector2, cell: float, tray: bool) -> void:
 	var n := room.size
 	var lip := color.darkened(0.24)
-	var shade := Color(Palette.INK, 0.13)
+	var shade := Color(Color.BLACK, 0.22)
 	var solid := _solid_cells(room, tray)
 	var wide := n + 2  # solid has a ring around the room
 	var seen := Rect2i(((-origin) / cell).floor(), (size / cell).ceil() + Vector2.ONE * 2.0).intersection(Rect2i(0, 0, n, n))
@@ -601,7 +624,7 @@ func _draw_box(b: int, at: Vector3, origin: Vector2, cell: float, depth: int, mi
 		draw_rect(rect, color)
 		return
 	if _seen_from_outside(side):
-		_round(rect.grow_individual(-side * 0.02, -side * 0.5, -side * 0.02, side * 0.05), Color(Palette.INK, 0.16), side * 0.16)
+		_round(rect.grow_individual(-side * 0.02, -side * 0.5, -side * 0.02, side * 0.05), Color(Color.BLACK, 0.26), side * 0.16)
 	match box.kind:
 		Puzzle.Kind.PLAYER:
 			_solid(rect, color)
@@ -611,7 +634,8 @@ func _draw_box(b: int, at: Vector3, origin: Vector2, cell: float, depth: int, mi
 		Puzzle.Kind.WALL:
 			_draw_wall_block(b, rect, color)
 		Puzzle.Kind.INF:
-			_solid(rect, color)
+			_solid(rect, Palette.STAR)  # a pale edge, or it would sink into the floor
+			_solid(rect.grow(-side * 0.035), color)
 			_draw_infinity(rect, box.degree)
 		_:
 			_draw_container(b, rect, color, depth, mirror)
@@ -653,7 +677,7 @@ func _draw_container(b: int, rect: Rect2, color: Color, depth: int, mirror: bool
 		return
 	if box.kind == Puzzle.Kind.TWIN:
 		# A twin is a second door into the same room: same inside, paler, double rim.
-		draw_rect(rect, Color(Palette.BONE, 0.42))
+		draw_rect(rect, Color(Palette.BONE, 0.3))
 		draw_rect(rect.grow(-s * 0.05), color, false, s * 0.03)
 	elif box.kind == Puzzle.Kind.EPS:
 		draw_rect(rect.grow(-s * 0.02), Palette.INK, false, maxf(1.5, s * 0.04))
@@ -664,7 +688,7 @@ func _draw_container(b: int, rect: Rect2, color: Color, depth: int, mirror: bool
 		if box.heavy:
 			_draw_iron(rect, n, puzzle.is_full(b))
 	if puzzle.is_controlled(b):
-		draw_rect(rect.grow(-s * 0.02), Palette.PLAYER, false, maxf(1.5, s * 0.045))
+		draw_rect(rect.grow(-s * 0.02), Palette.paint(scheme, "player"), false, maxf(1.5, s * 0.045))
 	if puzzle.is_flipped(b) and _seen_from_outside(s):
 		_draw_mirror_mark(rect)
 
@@ -722,7 +746,7 @@ func _draw_iron(rect: Rect2, n: int, full: bool) -> void:
 			draw_rect(Rect2(corner, Vector2(arm, thick) * inward).abs(), Palette.IRON)
 			draw_rect(Rect2(corner, Vector2(thick, arm) * inward).abs(), Palette.IRON)
 			if s > 40.0:
-				draw_circle(corner + inward * thick * 0.5, thick * 0.24, Palette.BONE, true, -1.0, true)
+				draw_circle(corner + inward * thick * 0.5, thick * 0.24, Palette.INK, true, -1.0, true)
 
 
 func _draw_face(rect: Rect2) -> void:
@@ -791,17 +815,13 @@ func _draw_epsilon(rect: Rect2, degree: int) -> void:
 
 
 ## Goals repeat the pattern of the box they want, so colour is never the only cue.
-func _draw_goal(goal: Puzzle.Goal, at: Vector2, cell: float) -> void:
+func _draw_goal(goal: Puzzle.Goal, at: Vector2, cell: float, ground: Color) -> void:
 	if cell < 4.0:
 		return
-	var color := Palette.CRATE
-	match goal.type:
-		"@": color = Palette.PLAYER
-		"*": color = Palette.CRATE.darkened(0.12)
-		_: color = Palette.room(goal.type)
+	var color := Palette.paint(scheme, {"@": "player", "*": "crate"}.get(goal.type, goal.type))
 	var rect := Rect2(at, Vector2(cell, cell)).grow(-cell * 0.09)
 	_round(rect, color, cell * 0.14)
-	_round(rect.grow(-cell * 0.075), color.lerp(Palette.BONE, 0.72), cell * 0.08)
+	_round(rect.grow(-cell * 0.075), ground.lerp(color, 0.16), cell * 0.08)
 	if cell < 12.0:
 		return
 	match goal.type:

@@ -3,22 +3,22 @@ extends RefCounted
 ## The worlds in play order, and which levels are open.
 
 const WORLDS: Array[Dictionary] = [
-	{"file": "01_push", "name": "Blocks", "color": "crate"},
-	{"file": "02_enter", "name": "Toy box", "color": "A"},
-	{"file": "03_carry", "name": "Unpacking", "color": "B"},
-	{"file": "04_full", "name": "Full box", "color": "iron"},
-	{"file": "05_itself", "name": "Nesting doll", "color": "C"},
-	{"file": "06_eat", "name": "Hungry", "color": "green"},
-	{"file": "07_endless_in", "name": "Bottomless", "color": "ash"},
-	{"file": "08_endless_out", "name": "Night sky", "color": "night"},
-	{"file": "09_next_door", "name": "Next door", "color": "D"},
-	{"file": "10_mirror", "name": "Mirror", "color": "A"},
-	{"file": "11_company", "name": "Company", "color": "player"},
-	{"file": "12_eyes", "name": "Borrowed eyes", "color": "B"},
-	{"file": "13_deep_sky", "name": "Deep sky", "color": "night"},
-	{"file": "14_together", "name": "Playtime", "color": "crate"},
-	{"file": "15_house_rules", "name": "House rules", "color": "C"},
-	{"file": "16_appendix", "name": "Odds and ends", "color": "wood"},
+	{"file": "01_push", "name": "Blocks", "color": "ee9144"},
+	{"file": "02_enter", "name": "Toy box", "color": "428cdb"},
+	{"file": "03_carry", "name": "Unpacking", "color": "8e71d6"},
+	{"file": "04_full", "name": "Full box", "color": "4eb05e"},
+	{"file": "05_itself", "name": "Nesting doll", "color": "28a6a0"},
+	{"file": "06_eat", "name": "Hungry", "color": "b2d546"},
+	{"file": "07_endless_in", "name": "Bottomless", "color": "a28da7"},
+	{"file": "08_endless_out", "name": "Night sky", "color": "6f7fd8"},
+	{"file": "09_next_door", "name": "Next door", "color": "e98095"},
+	{"file": "10_mirror", "name": "Mirror", "color": "68bde4"},
+	{"file": "11_company", "name": "Company", "color": "f5cd43"},
+	{"file": "12_eyes", "name": "Borrowed eyes", "color": "b59ce3"},
+	{"file": "13_deep_sky", "name": "Deep sky", "color": "5f8fbf"},
+	{"file": "14_together", "name": "Playtime", "color": "f0ad7f"},
+	{"file": "15_house_rules", "name": "House rules", "color": "73d4ac"},
+	{"file": "16_appendix", "name": "Odds and ends", "color": "c98a5a"},
 ]
 ## Main levels open past the last solved one, so one hard puzzle never stops play.
 const LOOKAHEAD := 2
@@ -30,6 +30,7 @@ const HOUSE_RULES := {
 }
 
 static var _levels: Array = []
+static var _schemes := {}  # level id -> number
 
 
 ## The world's own piece of music.
@@ -45,15 +46,16 @@ static func levels(world: int) -> Array:
 
 
 static func color(world: int) -> Color:
-	match WORLDS[world].color:
-		"crate": return Palette.CRATE
-		"iron": return Palette.IRON
-		"green": return Palette.GREEN
-		"night": return Palette.NIGHT
-		"ash": return Palette.ASH
-		"player": return Palette.PLAYER
-		"wood": return Palette.WOOD
-	return Palette.room(WORLDS[world].color)
+	return Color(WORLDS[world].color)
+
+
+## Which coat of paint a level wears. Neighbours never share one.
+static func scheme_of(id: String) -> int:
+	if _schemes.is_empty():
+		for w in WORLDS.size():
+			for i in levels(w).size():
+				_schemes[levels(w)[i].id] = (w * 5 + i) % Palette.SCHEMES.size()
+	return _schemes.get(id, 0)
 
 
 ## Side levels are extras: nothing waits for them. Each file lists them last.

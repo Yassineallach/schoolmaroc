@@ -39,6 +39,7 @@ func _check_levels(by_id: Dictionary) -> void:
 	_check_new_rules()
 	_check_extras_last()
 	_check_resume(by_id)
+	_check_paint()
 
 
 func check(ok: bool, what: String) -> void:
@@ -46,6 +47,26 @@ func check(ok: bool, what: String) -> void:
 	if not ok:
 		_failed += 1
 		printerr("FAIL: ", what)
+
+
+## Whatever a level is painted, everything stands out on every floor and nothing looks alike.
+func _check_paint() -> void:
+	for scheme in Palette.SCHEMES.size():
+		for a in 7:
+			var color := Palette.paint(scheme, Palette.PARTS[a])
+			for room in 5:
+				var ground := Palette.deep(Palette.paint(scheme, Palette.PARTS[room]))
+				check(_contrast(color, ground) >= 3.0, "scheme %d: %s on the floor of %s has only %.1f" % [scheme, Palette.PARTS[a], Palette.PARTS[room], _contrast(color, ground)])
+			for b in a:
+				var other := Palette.paint(scheme, Palette.PARTS[b])
+				var apart := Vector3(color.r - other.r, color.g - other.g, color.b - other.b).length()
+				check(apart > 0.2, "scheme %d: %s and %s look alike (%.2f)" % [scheme, Palette.PARTS[a], Palette.PARTS[b], apart])
+
+
+func _contrast(a: Color, b: Color) -> float:
+	var one := a.srgb_to_linear().get_luminance() + 0.05
+	var two := b.srgb_to_linear().get_luminance() + 0.05
+	return maxf(one, two) / minf(one, two)
 
 
 ## Boxes may only open at the middle of a side, because that is where you come in.

@@ -1,6 +1,6 @@
-# Delivery gate, version 0.6.1
+# Delivery gate, version 0.7.0
 
-Checked on 22 December 2026. Versions 0.3.0 to 0.6.1 were checked on the desktop build only, 0.6.1 at
+Checked on 22 December 2026. Versions 0.3.0 to 0.7.0 were checked on the desktop build only, 0.7.0 at
 1784x824, 1280x720 and 1366x1024. Version 0.2.0 was checked on an Android 10 emulator (2280x1080) and on the desktop at
 892x412 and 1600x1200. Not checked on a physical phone.
 
@@ -13,7 +13,7 @@ Checked on 22 December 2026. Versions 0.3.0 to 0.6.1 were checked on the desktop
 | R-17, R-18, R-36, R-38 honesty | PASS | The only numbers shown are the player's own moves and solved counts |
 | R-23 assets | PASS | Name and look were chosen by the owner. The icon is marked as a draft |
 | R-24, R-26 no dead controls | PASS | `tests/clicks.gd` presses every control |
-| R-25 contrast | PASS | Lowest measured pair is 4.3:1, on large titles. Names of locked worlds are 5.2:1, words on plates 10.4:1 |
+| R-25 contrast | PASS | Lowest measured pair is 4.3:1, on large titles. Names of locked worlds are 5.1:1. Boxes and walls are at least 3:1 on every floor, held by a test, words on plates 10.4:1 |
 | R-27 states | PASS | Locked, open and solved are drawn differently. Nothing is fetched, so there is no loading state. A failed save is only written to the log |
 | R-28, R-34, R-40 | n/a | No FAQ, one theme, not a web page |
 | R-32 keyboard | PASS | Level opened, solved and continued with keys only. Focus ring is visible |
@@ -49,7 +49,7 @@ Checked on 22 December 2026. Versions 0.3.0 to 0.6.1 were checked on the desktop
 
 ## Click-through
 
-Automated, with real touch and key events (140 checks, 0 failed): locked world, settings, the six
+Automated, with real touch and key events (164 checks, 0 failed): locked world, settings, the six
 switches and the test switch on and off, forget progress (keep, and forget), close by button, by
 tapping outside and by Escape. On the map: tap a world, tap a locked level, Back, walk into a world and
 out of it, Escape, swipe from on top of a box, bump into walls and shut boxes, push into a level, tap a

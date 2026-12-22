@@ -1,18 +1,21 @@
 class_name MapView
 extends BoardView
-## The map: a long room of worlds, each a box with its levels set into the walls.
+## The map: a long room of worlds, each a box with its levels standing about inside.
 ## It is a Puzzle like any other, so walking, going in and zooming are the game's own.
 
 signal drawn  ## box_rects is up to date
 
-const ACROSS := 19  # the outer room: eight worlds long, two high
 const TALL := 7
-const INSIDE := 7  # each world's room
+const INSIDE := 9  # each world's room
+const DOOR := 4
 const NEAR := 3.5  # how much of the outer room shows either side of the player
-## Where levels sit in a world's walls: the main path runs along the top and down the
-## right, the extras along the bottom and up the left. Doorways stay free.
-const MAIN_SPOTS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(2, 0), Vector2i(4, 0), Vector2i(5, 0), Vector2i(6, 1), Vector2i(6, 2), Vector2i(6, 4), Vector2i(6, 5)]
-const SIDE_SPOTS: Array[Vector2i] = [Vector2i(1, 6), Vector2i(2, 6), Vector2i(4, 6), Vector2i(5, 6), Vector2i(0, 5), Vector2i(0, 4), Vector2i(0, 2), Vector2i(0, 1)]
+## Where levels stand in a world. The main path winds through the room and the extras branch
+## off it. Rows 2, 4 and 6 and the doorways stay free to walk in. Worlds take turns to be
+## seen as written, turned, or in a mirror.
+const FEW: Array[Vector2i] = [Vector2i(1, 1), Vector2i(2, 1), Vector2i(3, 1), Vector2i(6, 1), Vector2i(6, 3), Vector2i(6, 5), Vector2i(4, 5), Vector2i(3, 5)]
+const FEW_EXTRAS: Array[Vector2i] = [Vector2i(2, 3), Vector2i(4, 3), Vector2i(6, 7), Vector2i(1, 5), Vector2i(3, 7), Vector2i(1, 7)]
+const MANY: Array[Vector2i] = [Vector2i(1, 1), Vector2i(2, 1), Vector2i(3, 1), Vector2i(5, 1), Vector2i(6, 1), Vector2i(6, 3), Vector2i(5, 3), Vector2i(3, 3), Vector2i(2, 3), Vector2i(2, 5), Vector2i(3, 5), Vector2i(5, 5), Vector2i(6, 5)]
+const MANY_EXTRAS: Array[Vector2i] = [Vector2i(2, 7), Vector2i(5, 7), Vector2i(7, 7), Vector2i(3, 7), Vector2i(7, 3), Vector2i(1, 5)]
 
 const DETAIL := 24.0  # cells smaller than this are drawn plainly, to keep sixteen worlds cheap
 
@@ -31,9 +34,14 @@ var _ring := Rect2()
 
 func _ready() -> void:
 	super()
+	margin_cells = 0.25
 	_marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_marks.draw.connect(_draw_marks)
 	add_child(_marks)
+
+
+static func across() -> int:
+	return (Catalog.WORLDS.size() + 1) / 2 * 2 + 3
 
 
 static func cell_of_world(w: int) -> Vector2i:
@@ -43,35 +51,68 @@ static func cell_of_world(w: int) -> Vector2i:
 
 static func cell_of_level(w: int, i: int) -> Vector2i:
 	var main := Catalog.main_count(w)
-	return MAIN_SPOTS[i] if i < main else SIDE_SPOTS[i - main]
+	var few := main <= FEW.size()
+	var at: Vector2i
+	if main == 0:  # nothing but extras
+		at = FEW[i]
+	elif i < main:
+		at = FEW[i] if few else MANY[i]
+	else:
+		at = FEW_EXTRAS[i - main] if few else MANY_EXTRAS[i - main]
+	if w % 4 in [1, 2]:
+		at.x = INSIDE - 1 - at.x
+	return at if w % 2 == 0 else Vector2i(at.y, at.x)
 
 
-## The floor in front of a level.
+## The level a path leads on from: the one before, or for an extra the nearest on the main path.
+static func comes_after(w: int, i: int) -> int:
+	var main := Catalog.main_count(w)
+	if i < main or main == 0:
+		return i - 1
+	var here := cell_of_level(w, i)
+	var best := 0
+	for j in main:
+		var gap := (cell_of_level(w, j) - here).abs()
+		var gap_best := (cell_of_level(w, best) - here).abs()
+		if gap.x + gap.y < gap_best.x + gap_best.y:
+			best = j
+	return best
+
+
+## A free piece of floor beside a level.
 static func cell_before(w: int, i: int) -> Vector2i:
-	return cell_of_level(w, i).clamp(Vector2i.ONE, Vector2i.ONE * (INSIDE - 2))
+	var taken := {}
+	for j in Catalog.levels(w).size():
+		taken[cell_of_level(w, j)] = true
+	var at := cell_of_level(w, i)
+	for d in [Vector2i.DOWN, Vector2i.UP, Vector2i.RIGHT, Vector2i.LEFT]:
+		var next_to: Vector2i = at + d
+		if not taken.has(next_to) and Rect2i(1, 1, INSIDE - 2, INSIDE - 2).has_point(next_to):
+			return next_to
+	return Vector2i(DOOR, DOOR)
 
 
 static func build() -> Puzzle:
 	var p := Puzzle.new()
 	p.id = "map"
-	p.add_room("O", ACROSS)
-	for y in ACROSS:
-		for x in ACROSS:
-			p.rooms[0].walls[y * ACROSS + x] = 0 if x > 0 and x < ACROSS - 1 and y > 0 and y < TALL - 1 else 1
+	var wide := across()
+	p.add_room("O", wide)
+	for y in wide:
+		for x in wide:
+			p.rooms[0].walls[y * wide + x] = 0 if x > 0 and x < wide - 1 and y > 0 and y < TALL - 1 else 1
 	p.add_box(Puzzle.Kind.PLAYER, "p", Vector3i(0, 1, 2))
 	for w in Catalog.WORLDS.size():
 		var r := p.add_room("world", INSIDE)
 		for i in INSIDE:
 			for j in INSIDE:
 				var rim := i == 0 or j == 0 or i == INSIDE - 1 or j == INSIDE - 1
-				p.rooms[r].walls[j * INSIDE + i] = 1 if rim and i != 3 and j != 3 else 0
+				p.rooms[r].walls[j * INSIDE + i] = 1 if rim and i != DOOR and j != DOOR else 0
 		var at := cell_of_world(w)
 		# Full and heavy, so walking against it always goes in.
 		p.boxes[p.add_box(Puzzle.Kind.ROOM, "world", Vector3i(0, at.x, at.y), r)].heavy = true
 	for w in Catalog.WORLDS.size():
 		for i in Catalog.levels(w).size():
 			var at := cell_of_level(w, i)
-			p.rooms[w + 1].walls[at.y * INSIDE + at.x] = 0
 			p.add_box(Puzzle.Kind.WALL, "level", Vector3i(w + 1, at.x, at.y))
 	p.finish_setup()
 	return p
@@ -142,8 +183,8 @@ func _crop(r: int) -> Vector3:
 		# Near either end the view stops, so a wide screen is not half empty. The buttons
 		# on the edge take about a cell and a half.
 		var cell := minf(_focus().size.x, _focus().size.y) / (NEAR * 2.0 + margin_cells * 2.0)
-		var end := clampf(size.x * 0.5 / maxf(cell, 1.0) - 1.6, 5.0, ACROSS * 0.5)
-		_middle = clampf(puzzle.pos[0].y + 0.5, end, ACROSS - end)
+		var end := clampf(size.x * 0.5 / maxf(cell, 1.0) - 1.6, 5.0, across() * 0.5)
+		_middle = clampf(puzzle.pos[0].y + 0.5, end, across() - end)
 	return Vector3(_middle - NEAR, 0, NEAR * 2.0)
 
 
@@ -216,15 +257,15 @@ func _show_preview(b: int, rect: Rect2) -> void:
 # ---- drawing --------------------------------------------------------------------
 
 func _room_color(r: int) -> Color:
-	return Catalog.color(r - 1) if r > 0 else super(r)
+	return Catalog.color(r - 1) if r > 0 else Palette.WOOD
 
 
 func _floor_color(r: int) -> Color:
-	return _room_color(r).lerp(Palette.BONE, 0.74) if r > 0 else super(r)
+	return Palette.deep(_room_color(r))
 
 
 func _box_color(b: int) -> Color:
-	return Catalog.color(spots[b].x) if spots.has(b) else super(b)
+	return Catalog.color(spots[b].x) if spots.has(b) else Palette.PLAYER
 
 
 func _draw_box(b: int, at: Vector3, origin: Vector2, cell: float, depth: int, mirror: bool) -> void:
@@ -239,10 +280,12 @@ func _draw_markings(r: int, origin: Vector2, cell: float) -> void:
 		return
 	var half := Vector2.ONE * 0.5
 	if r > 0:
-		var main := Catalog.main_count(r - 1)
-		for i in Catalog.levels(r - 1).size() - 1:
-			if i != main - 1:
-				_draw_path(Vector2(cell_before(r - 1, i)) + half, Vector2(cell_before(r - 1, i + 1)) + half, origin, cell, _room_color(r), is_open(box_for(r - 1, i + 1)), i < main)
+		var world := r - 1
+		for i in Catalog.levels(world).size():
+			var from := comes_after(world, i)
+			if from >= 0:
+				var side := Catalog.is_side(world, i)
+				_draw_path(Vector2(cell_of_level(world, from)) + half, Vector2(cell_of_level(world, i)) + half, origin, cell, _room_color(r), is_open(box_for(world, i)), not side)
 		return
 	for w in Catalog.WORLDS.size() - 1:
 		_draw_path(Vector2(cell_of_world(w)) + half, Vector2(cell_of_world(w + 1)) + half, origin, cell, Palette.WOOD, is_open(box_for(w + 1)), true)
@@ -252,7 +295,7 @@ func _draw_markings(r: int, origin: Vector2, cell: float) -> void:
 	for w in Catalog.WORLDS.size():
 		var at := cell_of_world(w)
 		var y := at.y - 0.16 if at.y < 3 else at.y + 1.3
-		var ink := Palette.INK if is_open(box_for(w)) else Palette.INK_SOFT
+		var ink := Palette.BONE if is_open(box_for(w)) else Color(Palette.BONE, 0.55)
 		draw_string(Kit.DISPLAY, origin + Vector2(at.x - 0.5, y) * cell, Catalog.WORLDS[w].name, HORIZONTAL_ALIGNMENT_CENTER, cell * 2.0, font_size, ink)
 
 
@@ -278,8 +321,8 @@ func _draw_container(b: int, rect: Rect2, color: Color, depth: int, mirror: bool
 	if not _seen_from_outside(rect.size.x) or rect.size.x < 20.0:
 		return
 	if not is_open(b):
-		draw_rect(rect, Color(Palette.PAPER_DEEP, 0.72))
-		_draw_padlock(rect, Palette.INK_SOFT)
+		draw_rect(rect, Color(Palette.deep(Palette.WOOD), 0.72))
+		_draw_padlock(rect, Color(Palette.BONE, 0.75))
 	elif spots[b].x == next.x:
 		_ring = rect
 
@@ -295,24 +338,24 @@ func _draw_wall_block(b: int, rect: Rect2, color: Color) -> void:
 		super(b, rect, color)
 		return
 	var s := rect.size.x
-	var solved := _solved.has(b)
+	var edge := Palette.PLAYER if _is_branch(b) else color
 	if not is_open(b):
-		_round(rect, color.darkened(0.3), s * 0.1)
+		_round(rect.grow(-s * 0.05), edge.darkened(0.45), s * 0.1)
+		_round(rect.grow(-s * 0.12), Palette.deep(color, 0.12), s * 0.06)
 		if s > 24.0:
-			_draw_padlock(rect, color.lerp(Palette.BONE, 0.3))
+			_draw_padlock(rect, Color(edge.lerp(Palette.BONE, 0.3), 0.7))
 		return
-	_solid(rect, _lid(b, color))
-	_show_preview(b, Rect2(rect.position + Vector2(0.13, 0.08) * s, Vector2.ONE * s * 0.74))
+	_solid(rect, edge)
+	_show_preview(b, Rect2(rect.position + Vector2(0.09, 0.06) * s, Vector2.ONE * s * 0.82))
 	if spots[b] == next:
 		_ring = rect
-	if solved:
+	if _solved.has(b):
 		_ticks.push_back(rect)
 
 
-func _lid(b: int, color: Color) -> Color:
-	if not _open[b]:
-		return color.darkened(0.3)
-	return Palette.BONE if _solved.has(b) else color.lerp(Palette.BONE, 0.45)
+## An extra off to the side of the main path has a red edge.
+func _is_branch(b: int) -> bool:
+	return spots[b].y >= Catalog.main_count(spots[b].x) and Catalog.main_count(spots[b].x) > 0
 
 
 func _draw_room(r: int, origin: Vector2, cell: float, depth: int, mirror: bool) -> void:
@@ -324,28 +367,29 @@ func _draw_room(r: int, origin: Vector2, cell: float, depth: int, mirror: bool) 
 		return
 	var color := _room_color(r)
 	draw_rect(full, _floor_color(r))
-	for x: float in [0.0, 4.0]:
-		for y: float in [0.0, 4.0]:
-			var far := Vector2(6.0 if x > 0.0 else 0.0, 6.0 if y > 0.0 else 0.0)
-			draw_rect(Rect2(origin + Vector2(x, far.y) * cell, Vector2(3, 1) * cell), color)
-			draw_rect(Rect2(origin + Vector2(far.x, y) * cell, Vector2(1, 3) * cell), color)
+	var far := INSIDE - 1.0
+	for along: float in [0.0, DOOR + 1.0]:
+		for across_it: float in [0.0, far]:
+			draw_rect(Rect2(origin + Vector2(along, across_it) * cell, Vector2(DOOR, 1) * cell), color)
+			draw_rect(Rect2(origin + Vector2(across_it, along) * cell, Vector2(1, DOOR) * cell), color)
 	_draw_markings(r, origin, cell)
 	_draw_chips(r, origin, cell, mirror)
 	if _open[box_for(r - 1)]:
 		for i in Catalog.levels(r - 1).size():
 			var b := box_for(r - 1, i)
 			var lid := Rect2(origin + Vector2(cell_of_level(r - 1, i)) * cell, Vector2.ONE * cell)
-			draw_rect(lid.grow(-cell * 0.08), _lid(b, color))
+			var edge := Palette.PLAYER if _is_branch(b) else color
+			draw_rect(lid.grow(-cell * 0.08), edge if _solved.has(b) else edge.darkened(0.45))
 			if _previews.has(b):
 				box_rects[b] = lid
-				_show_preview(b, Rect2(lid.position + Vector2(0.13, 0.08) * cell, Vector2.ONE * cell * 0.74))
+				_show_preview(b, Rect2(lid.position + Vector2(0.09, 0.06) * cell, Vector2.ONE * cell * 0.82))
 	if puzzle.player_room() == r:
 		_draw_box(0, _box_rect(0, mirror), origin, cell, depth, mirror)
 
 
 func _draw_marks() -> void:
 	if _ring.has_area():
-		_marks.draw_rect(_ring.grow(-_ring.size.x * 0.01), Palette.PLAYER, false, maxf(2.0, _ring.size.x * 0.05))
+		_marks.draw_rect(_ring.grow(_ring.size.x * 0.02), Palette.BONE, false, maxf(2.0, _ring.size.x * 0.055))
 	for rect in _ticks:
 		var s := rect.size.x
 		var c := rect.position + Vector2(0.83, 0.77) * s

@@ -9,7 +9,7 @@ class Art extends "res://src/game/board_view.gd":
 
 	func _draw() -> void:
 		if backed:
-			draw_rect(Rect2(Vector2.ZERO, size), Palette.CRATE)
+			draw_rect(Rect2(Vector2.ZERO, size), Color("f0b22e"))
 		if figure <= 0.0:
 			return
 		var s := size.x * figure
@@ -20,13 +20,13 @@ class Art extends "res://src/game/board_view.gd":
 			draw_rect(Rect2(box.position + Vector2(0.36, 0.0) * s, Vector2(0.28, 0.2) * s), Color.BLACK)
 			_round(Rect2(box.position + Vector2(0.23, 0.225) * s, Vector2(0.54, 0.5) * s), Color.WHITE, s * 0.09)
 			return
-		var blue := Palette.room("A")
+		var blue := Color("3579b4")
 		_round(box, blue.darkened(0.26), s * 0.15)
 		_round(box.grow_individual(0, 0, 0, -s * 0.07), blue, s * 0.15)
 		# the room inside, open at the top, with the player tucked in
 		var room := Rect2(box.position + Vector2(0.15, 0.15) * s, Vector2(0.7, 0.64) * s)
-		_round(room, Palette.floor_of("A"), s * 0.06)
-		draw_rect(Rect2(box.position + Vector2(0.36, 0.0) * s, Vector2(0.28, 0.2) * s), Palette.floor_of("A"))
+		_round(room, Color("3579b4").lerp(Palette.BONE, 0.74), s * 0.06)
+		draw_rect(Rect2(box.position + Vector2(0.36, 0.0) * s, Vector2(0.28, 0.2) * s), Color("3579b4").lerp(Palette.BONE, 0.74))
 		var me := Rect2(box.position + Vector2(0.23, 0.225) * s, Vector2(0.54, 0.54) * s)
 		_solid(me, Palette.PLAYER)
 		_draw_face(me)
