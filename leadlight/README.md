@@ -115,7 +115,7 @@ and keep it out of this repository, and set the export format to AAB.
 
 ## Remake the content
 
-- Panes of the first six islands, and the ones listed for islands 7 to 33: `tools/puzzlegen/build.sh 60 1`
+- Panes of the first six islands, and the ones listed for the other islands: `tools/puzzlegen/build.sh 60 1`
   builds the C++ generator and remakes them in `data` from `specs.txt`. Add ids to remake only those panes.
 - Named panes there are built around one idea, such as an answer that repeats when the board is turned or
   marks that are all the same. Their lines in `specs.txt` have `fold=`. `build.sh` leaves them alone:
