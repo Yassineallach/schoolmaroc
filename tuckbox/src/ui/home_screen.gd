@@ -67,6 +67,9 @@ func _rebuild() -> void:
 	shelf.add_theme_constant_override("separation", GAP)
 	pad.add_child(shelf)
 	var tall := (safe.size.y - GAP) * 0.5
+	# Always leave part of a box showing at the edge, so it is clear the shelf goes on.
+	var across := scroll.size.x - 8.0
+	var wide := across / (floorf(across / (tall * 0.88)) + 0.4) - GAP
 	var stack: VBoxContainer
 	for w in Catalog.WORLDS.size():
 		if w == current:
@@ -76,7 +79,7 @@ func _rebuild() -> void:
 			stack.add_theme_constant_override("separation", GAP)
 			shelf.add_child(stack)
 		var tile := _world_tile(w, 34)
-		tile.custom_minimum_size = Vector2(tall * 0.88, tall)
+		tile.custom_minimum_size = Vector2(wide, tall)
 		stack.add_child(tile)
 	go.grab_focus.call_deferred(true)
 

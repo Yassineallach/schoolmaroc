@@ -2,7 +2,6 @@ extends Control
 ## Owns the current screen and zooms from one to the next, the way the game does.
 
 const ZOOM_TIME := 0.34
-const DP := 2.0  # canvas units per dp on a phone
 
 var _screen: Control
 var _menu: MenuOverlay

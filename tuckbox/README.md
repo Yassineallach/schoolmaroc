@@ -11,7 +11,7 @@ A puzzle game about boxes that are also rooms, for Android. Godot 4.7, GDScript,
 | `tools/levelsmith/` | C++ solver and level search |
 | `tools/audio/make_audio.py` | Synthesises every sound and music loop |
 | `tests/` | Rules tests, click-through of every control, screenshot driver, icon painter |
-| `docs/` | `RULES.md`, `DESIGN.md`, `LEVELS.md` |
+| `docs/` | `RULES.md`, `DESIGN.md`, `LEVELS.md`, `GATE.md` (what was checked) |
 
 ## Run it
 

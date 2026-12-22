@@ -1,0 +1,59 @@
+# Delivery gate, version 0.1.0
+
+Checked on 22 December 2026 on an Android 10 emulator, and on the desktop build at 892x412,
+1140x540, 960x540 and 1024x768. Not checked on a physical phone.
+
+## Hard gate
+
+| Rule | Result | Evidence |
+|---|---|---|
+| R-02 copy | PASS | Search for the long dash in source, docs and levels finds none |
+| R-03 mobile layout | PASS | No clipped text at the four sizes above. Touch targets 48 dp or more |
+| R-17, R-18, R-36, R-38 honesty | PASS | The only numbers shown are the player's own moves and solved counts |
+| R-23 assets | PASS | Name and look were chosen by the owner. The icon is marked as a draft |
+| R-24, R-26 no dead controls | PASS | `tests/clicks.gd` presses every control |
+| R-25 contrast | PASS | Lowest measured pair is 4.3:1, on large titles. Body text is 10:1 or more |
+| R-27 states | PASS | Locked, open and solved are drawn differently. Nothing is fetched, so there is no loading state. A failed save is only written to the log |
+| R-28, R-34, R-40 | n/a | No FAQ, one theme, not a web page |
+| R-32 keyboard | PASS | Level opened, solved and continued with keys only. Focus ring is visible |
+| R-33 no patch scripts | PASS | All behaviour is in `src/` |
+| R-35 run and clicked | PASS | List below |
+| R-37 direction | PASS | `docs/DESIGN.md`, look chosen by the owner |
+| R-39 semantics | PASS | Every icon button has a spoken name. Not tried with TalkBack. "Less movement" is a setting in the game and does not follow the phone's own setting |
+
+## Purpose gate
+
+| Rule | Result | Evidence |
+|---|---|---|
+| R-01, R-07, R-10, R-13 | PASS | No gradients, background patterns, glass or glow |
+| R-04, R-08 icons and arrows | PASS | Arrows only on the direction keys and Back, where they mean direction |
+| R-06 type | PASS | Reasons in `docs/DESIGN.md` |
+| R-09, R-22 | PASS | No badges on headings, no stock illustration. Menu pictures are the real puzzles |
+| R-12 shadow | PASS | The dark front edge marks things that can be pushed or pressed |
+| R-14 cards | PASS | The current world is large, the others small |
+| R-19 motion | PASS | Zooms follow going in and out. Only an occasional blink repeats |
+
+## Liveliness and craft
+
+| Item | Result | Evidence |
+|---|---|---|
+| Design read and dials | PASS | ENERGY 2, RHYTHM 2, MOTION 2, declared before building |
+| Focal point and accent | PASS | One red action per screen, matching the red player |
+| Identity motif | PASS | Boxes with the real inside visible, in play and in every menu |
+| R-05, R-20, R-30, R-31 | PASS | Layout follows the shelf of boxes. Reasons are written down |
+| R-11 radius | PASS | One block radius, scaled with size. No pills |
+| R-15, R-16 wording | PASS | "Play Push 2", "Next puzzle", "Keep my progress" |
+| R-21 theme | PASS | One light theme, reason in `docs/DESIGN.md` |
+| R-29 palette | PASS | More than four colours, by system: each one names a kind of box or a world |
+
+## Click-through
+
+Automated, with real touch and key events (47 checks, 0 failed): locked world, settings, the five
+switches and the test switch on and off, forget progress (keep, and forget), close by button, by
+tapping outside and by Escape, world tile, locked level, Back, level tile, four arrows, undo, redo,
+restart, undo of a restart, swipe, keyboard, menu in a level, back to the puzzle, choose another
+level, half-played level kept, solved panel, next puzzle, choose a level, solved mark, Android back,
+Play button, keys-only run.
+
+By hand on the emulator: Play, solve level 1 with the arrows, back twice, slide the shelf, close the
+app in the middle of level 2 and reopen it at the same position.
