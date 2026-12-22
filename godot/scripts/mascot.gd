@@ -6,28 +6,60 @@ extends Node3D
 ##     add_child(m)
 ##     m.play("Walk")
 ##     m.play("Wave", "Idle")      # play once, then go back to Idle
+##     m.set_skin("dino")          # change clothes, the current clip keeps playing
 
-const HQ := "res://assets/characters/mascot/mascot_hq.glb"
-const MOBILE := "res://assets/characters/mascot/mascot_mobile.glb"
+## Every skin has the same bone and clip names; "_hq.glb" or "_mobile.glb" is added to the path.
+const SKINS := {
+	"orange": "res://assets/characters/mascot/mascot",
+	"dino": "res://assets/characters/mascot/skins/dino",
+}
 const LOOPS: Array[String] = ["Idle", "LookAround", "Walk", "Run", "Fall", "Wave", "Victory", "Dance", "Hold", "Tumble"]
 
 ## Use the detailed model (menus, podium). Off: the light model for gameplay.
 @export var high_quality := true
 @export var autoplay := "Idle"
+@export_enum("orange", "dino") var skin := "orange"
 
 var player: AnimationPlayer
 var skeleton: Skeleton3D
+var _model: Node3D
 
 
 func _ready() -> void:
-	var model: Node3D = (load(HQ if high_quality else MOBILE) as PackedScene).instantiate()
+	_load_model()
+	if autoplay != "":
+		play(autoplay)
+
+
+## Swaps the costume and carries on with the same clip at the same moment.
+func set_skin(id: String) -> void:
+	if not SKINS.has(id):
+		push_error("Mascot has no skin named " + id)
+		return
+	skin = id
+	if not is_node_ready():
+		return
+	var clip := player.current_animation
+	var at := player.current_animation_position if clip != "" else 0.0
+	var queued := player.get_queue()
+	_model.queue_free()
+	_load_model()
+	if clip != "":
+		player.play(clip)
+		player.seek(at, true)
+		for q in queued:
+			player.queue(q)
+
+
+func _load_model() -> void:
+	var path: String = SKINS[skin] + ("_hq.glb" if high_quality else "_mobile.glb")
+	var model: Node3D = (load(path) as PackedScene).instantiate()
+	_model = model
 	add_child(model)
 	player = model.find_children("*", "AnimationPlayer", true, false)[0]
 	skeleton = model.find_children("*", "Skeleton3D", true, false)[0]
 	for clip in player.get_animation_list():
 		player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR if clip in LOOPS else Animation.LOOP_NONE
-	if autoplay != "":
-		play(autoplay)
 
 
 ## Plays `clip`; when `then` is given, that clip follows once the first one has finished one cycle.

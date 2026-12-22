@@ -14,31 +14,46 @@ func _ready() -> void:
 		shots = args[1]
 	_stage()
 	var fails := 0
-	for hq: bool in [true, false]:
-		var m := Mascot.new()
-		m.high_quality = hq
-		m.autoplay = ""
-		add_child(m)
-		var mesh: MeshInstance3D = m.find_children("*", "MeshInstance3D", true, false)[0]
-		var tris := 0
-		for s in mesh.mesh.get_surface_count():
-			tris += (mesh.mesh.surface_get_arrays(s)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
-		print("%s: %d triangles, %d materials, %d bones, %d clips" % ["HQ" if hq else "MOBILE", tris,
-				mesh.mesh.get_surface_count(), m.skeleton.get_bone_count(), m.player.get_animation_list().size()])
-		for clip: String in CLIPS:
-			if not m.player.has_animation(clip):
-				print("  MISSING ", clip)
+	for skin: String in Mascot.SKINS:
+		for hq: bool in [true, false]:
+			var m := Mascot.new()
+			m.high_quality = hq
+			m.skin = skin
+			m.autoplay = ""
+			add_child(m)
+			var mesh: MeshInstance3D = m.find_children("*", "MeshInstance3D", true, false)[0]
+			var tris := 0
+			for s in mesh.mesh.get_surface_count():
+				tris += (mesh.mesh.surface_get_arrays(s)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+			print("%s %s: %d triangles, %d materials, %d bones, %d clips" % [skin, "HQ" if hq else "MOBILE", tris,
+					mesh.mesh.get_surface_count(), m.skeleton.get_bone_count(), m.player.get_animation_list().size()])
+			for clip: String in CLIPS:
+				if not m.player.has_animation(clip):
+					print("  MISSING ", clip)
+					fails += 1
+					continue
+				fails += await _check(m, clip, shots if hq else "")
+			# cross-fade and the "then" queue
+			m.play("JumpStart", "Jump")
+			m.player.advance(0.35)
+			if m.player.current_animation != "Jump":
+				print("  QUEUE failed: ", m.player.current_animation)
 				fails += 1
-				continue
-			fails += await _check(m, clip, shots if hq else "")
-		# cross-fade and the "then" queue
-		m.play("JumpStart", "Jump")
-		m.player.advance(0.35)
-		if m.player.current_animation != "Jump":
-			print("  QUEUE failed: ", m.player.current_animation)
-			fails += 1
-		m.queue_free()
-		await get_tree().process_frame
+			m.queue_free()
+			await get_tree().process_frame
+	# change clothes in the middle of a clip
+	var c := Mascot.new()
+	add_child(c)
+	c.play("Dance")
+	c.player.advance(0.4)
+	c.set_skin("dino")
+	await get_tree().process_frame
+	if c.player.current_animation != "Dance" or c.player.current_animation_position < 0.35 or c.get_child_count() != 1:
+		print("  SKIN CHANGE failed: ", c.player.current_animation, " ", c.player.current_animation_position, " ", c.get_child_count())
+		fails += 1
+	else:
+		print("skin change during Dance: ok")
+	c.queue_free()
 	print("MASCOT TEST ", "PASS" if fails == 0 else "FAIL (%d)" % fails)
 	get_tree().quit(fails)
 
@@ -65,7 +80,7 @@ func _check(m: Mascot, clip: String, shots: String) -> int:
 		if shots != "" and i in [1, 4, 6]:
 			await get_tree().process_frame
 			await RenderingServer.frame_post_draw
-			get_viewport().get_texture().get_image().save_png("%s/%s_%d.png" % [shots, clip, i])
+			get_viewport().get_texture().get_image().save_png("%s/%s_%s_%d.png" % [shots, m.skin, clip, i])
 	var most := 0.0
 	var count := 0
 	for b: int in moved:

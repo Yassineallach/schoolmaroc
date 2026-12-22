@@ -1,0 +1,1085 @@
+"""Dinosaur skin for the orange mascot: same bone names and the same clips, so it drops into the game as is.
+
+blender -b --factory-startup --python tools/blender/dino_skin.py -- --out <file.blend> [--render <dir>]
+
+Everything is placed from the four-view reference in reference pixels: X = the character's left, D = forward,
+Z = height above the floor, 470 px = 1 m. The hood is one all-quad shell whose loops run round the mouth.
+"""
+import math
+import os
+import sys
+
+import bpy
+import numpy as np
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mascot_rig as rig
+import orange_mascot as om
+
+S = 1.0 / 470.0
+GREEN, DARK = (0.090, 0.395, 0.026), (0.006, 0.240, 0.040)           # linear
+CREAM, SPIKE, WHITE = (0.720, 0.500, 0.230), (0.880, 0.185, 0.003), (0.800, 0.785, 0.740)
+NOSTRIL = (0.020, 0.105, 0.015)
+TEX = 2048
+
+
+def W(q):
+    q = np.asarray(q, float)
+    return np.stack([q[:, 0] * S, -q[:, 1] * S, q[:, 2] * S], 1)
+
+
+def side_px(x, y):                  # side view image -> (D, Z)
+    return 1088.0 - x, (686.0 - y) * 1.014
+
+
+# ------------------------------------------------------------------ measured torso (without snout)
+#        Z    half width, depth to the front, depth to the back
+TORSO = np.array([
+    (510, 58, 50, 66), (495, 84, 72, 86), (480, 99, 84, 98), (465, 111, 93, 106), (450, 121, 99, 112),
+    (435, 130, 104, 118), (420, 135.5, 107, 122), (405, 139.5, 109, 125), (390, 143, 111, 128), (360, 148, 115, 132),
+    (330, 151.5, 119, 135), (300, 155, 123, 137), (270, 158, 126, 138), (240, 160, 129, 139), (210, 161, 133, 140),
+    (180, 161, 136, 140), (150, 159.5, 135, 138), (120, 155, 125, 134), (105, 149, 117, 130), (90, 140.5, 106, 121),
+    (75, 128, 92, 109), (60, 106, 74, 90), (52, 80, 55, 68)], float)
+TORSO[:, 2:] *= 1.018                   # the side view is drawn slightly smaller than the front view
+TOP, BOTTOM = 526.0, 46.0
+_z = np.arange(-60.0, 660.0)
+
+
+def _dense(col, square):
+    z = np.r_[BOTTOM, TORSO[::-1, 0], TOP]
+    if square:                      # hw^2 runs straight through zero at both poles: no singular points
+        v = np.r_[0, TORSO[::-1, col] ** 2, 0]
+        out = np.interp(_z, z, v)
+        out = np.where(_z > TOP, (v[-2] / (z[-2] - TOP)) * (_z - TOP), out)
+        out = np.where(_z < BOTTOM, (v[1] / (z[1] - BOTTOM)) * (_z - BOTTOM), out)
+    else:
+        r = TORSO[::-1, col] / TORSO[::-1, 1]
+        out = np.interp(_z, z[1:-1], r)
+    w = np.exp(-0.5 * (np.arange(-30, 31) / 9.0) ** 2)
+    return np.convolve(np.pad(out, 30, mode="reflect", reflect_type="odd"), w / w.sum(), "valid")
+
+
+_A, _QF, _QB = _dense(1, True), _dense(2, False), _dense(3, False)
+
+
+def grad(f, p, h=0.5):
+    g = np.empty_like(p)
+    for i in range(3):
+        e = np.zeros(3)
+        e[i] = h
+        g[:, i] = (f(p + e) - f(p - e)) / (2 * h)
+    return g
+
+
+def _g(p):
+    q = np.where(p[:, 1] >= 0, np.interp(p[:, 2], _z, _QF), np.interp(p[:, 2], _z, _QB))
+    return p[:, 0] ** 2 + (p[:, 1] / q) ** 2 - np.interp(p[:, 2], _z, _A)
+
+
+def torso(p):
+    return _g(p) / np.maximum(np.linalg.norm(grad(_g, p), axis=1), 25.0)
+
+
+def ellipsoid(p, c, r, R=None):
+    q = p - np.asarray(c, float)
+    if R is not None:
+        q = q @ R                   # columns of R are the ellipsoid's axes
+    r = np.asarray(r, float)
+    k0 = np.linalg.norm(q / r, axis=1)
+    return k0 * (k0 - 1) / np.maximum(np.linalg.norm(q / r ** 2, axis=1), 1e-6)
+
+
+def smin(a, b, k):
+    h = np.maximum(k - np.abs(a - b), 0) / k
+    return np.minimum(a, b) - h * h * k / 4
+
+
+SNOUT_C, SNOUT_R, SNOUT_E = np.array([0.0, 24.0, 462.0]), np.array([98.0, 118.0, 61.0]), 2.3
+
+
+def snout(p):                       # superellipsoid: blunt muzzle, narrower on top so the eyes have room
+    def g(q):
+        q = q.copy()
+        q[:, 0] /= 1 - 0.30 * rig._smooth(446, 505, q[:, 2])
+        return (np.abs((q - SNOUT_C) / SNOUT_R) ** SNOUT_E).sum(1) ** (1 / SNOUT_E) - 1
+    return g(p) / np.maximum(np.linalg.norm(grad(g, p), axis=1), 0.004)
+
+
+def hood(p):
+    return smin(torso(p), snout(p), 26.0)
+
+
+def project(p, f, steps=8):
+    for _ in range(steps):
+        g = grad(f, p)
+        p = p - (f(p) / np.maximum((g * g).sum(1), 1e-3))[:, None] * g
+    return p
+
+
+def ray(c, d, f, far=420.0):
+    """First crossing coming from outside towards the centre."""
+    d = d / np.linalg.norm(d, axis=1)[:, None]
+    lo, hi = np.zeros(len(d)), np.full(len(d), far)
+    for _ in range(32):
+        m = (lo + hi) / 2
+        ins = f(c + d * m[:, None]) < 0
+        lo, hi = np.where(ins, m, lo), np.where(ins, hi, m)
+    return c + d * lo[:, None]
+
+
+def lift(x, z, f):
+    """Front-most point of a surface seen from the front at (x, z)."""
+    x, z = np.asarray(x, float), np.asarray(z, float)
+    d = np.full(len(x), 180.0)
+    done = np.zeros(len(x), bool)
+    for _ in range(180):
+        done |= f(np.stack([x, d, z], 1)) < 0
+        d = np.where(done, d, d - 1.0)
+    lo, hi = d.copy(), d + 1.0
+    for _ in range(20):
+        m = (lo + hi) / 2
+        ins = f(np.stack([x, m, z], 1)) < 0
+        lo, hi = np.where(ins, m, lo), np.where(ins, hi, m)
+    return np.stack([x, lo, z], 1)
+
+
+def normals(p, f):
+    g = grad(f, p)
+    return g / np.maximum(np.linalg.norm(g, axis=1), 1e-9)[:, None]
+
+
+# ------------------------------------------------------------------ mesh helpers
+def closed_curve(pts, n):
+    """Symmetric closed curve through half a contour (top centre -> bottom centre), n even samples."""
+    h = np.array(pts, float)
+    full = np.r_[h, (h * [-1, 1])[-2:0:-1]]
+    c = np.fft.fft((full[:, 0] + 1j * full[:, 1]))
+    del c
+    ext = np.r_[full[-6:], full, full[:7]]
+    s = np.r_[0, np.cumsum(np.hypot(*np.diff(ext, axis=0).T))]
+    t = np.linspace(s[6], s[6 + len(full)], 2049)
+    m = np.gradient(ext, s, axis=0)                     # cubic Hermite
+    i = np.clip(np.searchsorted(s, t, "right") - 1, 0, len(s) - 2)
+    w = s[i + 1] - s[i]
+    u = ((t - s[i]) / w)[:, None]
+    w = w[:, None]
+    c = ((1 + 2 * u) * (1 - u) ** 2 * ext[i] + u * (1 - u) ** 2 * w * m[i]
+         + u * u * (3 - 2 * u) * ext[i + 1] + u * u * (u - 1) * w * m[i + 1])
+    a = np.r_[0, np.cumsum(np.hypot(*np.diff(c, axis=0).T))]
+    q = np.linspace(0, a[-1], n + 1)[:-1]
+    out = np.stack([np.interp(q, a, c[:, 0]), np.interp(q, a, c[:, 1])], 1)
+    mir = np.roll(out[::-1], 1, axis=0) * [-1, 1]
+    return (out + mir) / 2
+
+
+def ring_cap(ring, base, verts, flip=False):
+    """Fill a ring of 4k vertices with a k x k grid (Coons patch). Returns the new quads."""
+    n = len(ring)
+    k = n // 4
+    P = np.array([verts[v] for v in ring])
+    a, b, c, d = [np.array([P[(s * k + i) % n] for i in range(k + 1)]) for s in range(4)]
+    c, d = c[::-1], d[::-1]
+    ids = {}
+    for i in range(k + 1):
+        ids[(i, 0)], ids[(k, i)] = ring[i], ring[(k + i) % n]
+        ids[(k - i, k)], ids[(0, k - i)] = ring[(2 * k + i) % n], ring[(3 * k + i) % n]
+    for j in range(1, k):
+        for i in range(1, k):
+            u, v = i / k, j / k
+            p = (1 - v) * a[i] + v * c[i] + (1 - u) * d[j] + u * b[j] - (
+                (1 - u) * (1 - v) * a[0] + u * (1 - v) * a[k] + (1 - u) * v * c[0] + u * v * c[k])
+            ids[(i, j)] = len(verts)
+            verts.append(p)
+    q = [[ids[(i, j)], ids[(i + 1, j)], ids[(i + 1, j + 1)], ids[(i, j + 1)]] for j in range(k) for i in range(k)]
+    return [f[::-1] for f in q] if flip else q
+
+
+def bands(rings, flip=False):
+    q = []
+    for a, b in zip(rings[:-1], rings[1:]):
+        n = len(a)
+        for i in range(n):
+            j = (i + 1) % n
+            f = [a[i], a[j], b[j], b[i]]
+            q.append(f[::-1] if flip else f)
+    return q
+
+
+def neighbours(n, faces):
+    nb = [set() for _ in range(n)]
+    for f in faces:
+        for a, b in zip(f, f[1:] + f[:1]):
+            nb[a].add(b)
+            nb[b].add(a)
+    return nb
+
+
+def outward(px, faces):
+    """Make the winding agree with the outward side, judged at the point furthest from the centre."""
+    c = px.mean(0)
+    s = 0.0
+    for f in faces:
+        a, b, d = px[f[0]], px[f[1]], px[f[2]]
+        s += np.dot(np.cross(b - a, d - a) * [1, -1, 1] @ np.eye(3), (a - c) * [1, 1, 1]) if False else \
+            np.linalg.det(np.array([a - c, b - c, d - c]))
+    return [f[::-1] for f in faces] if s > 0 else faces   # (X, D, Z) is left handed: D = -Y
+
+
+class Part:
+    """A finished object plus what the rig and the exporter need to know about it."""
+    all = []
+
+    def __init__(self, name, px, faces, coll, mat, bone=None, weights=None, fixed=None, uv=None, closed=True, subsurf=2):
+        px = np.asarray(px, float)
+        if closed:
+            faces = outward(px, faces)
+        self.ob = om.mesh_object(name, W(px), faces, coll, subsurf)
+        if not closed:
+            self.ob.modifiers["Subdivision"].boundary_smooth = "ALL"
+        for _ in om.fit_limit(self.ob, W(px), np.ones(len(px), bool) if fixed is None else fixed, 6):
+            pass
+        for m in mat if isinstance(mat, (list, tuple)) else [mat]:
+            self.ob.data.materials.append(m)
+        self.px, self.bone, self.weights = px, bone, weights
+        if uv is not None:
+            lay = self.ob.data.uv_layers.new(name="UVMap")
+            for poly in self.ob.data.polygons:
+                q = np.array([uv[v] for v in poly.vertices], float)
+                if np.ptp(q[:, 0]) > 0.5 * uv.span:                   # face across the seam
+                    q[:, 0] = np.where(q[:, 0] < uv.lo + 0.5 * uv.span, q[:, 0] + uv.span, q[:, 0])
+                for li, c in zip(poly.loop_indices, q):
+                    lay.data[li].uv = c
+        Part.all.append(self)
+
+
+class UV(np.ndarray):
+    def __new__(cls, a, lo=0.0, span=1.0):
+        o = np.asarray(a, float).view(cls)
+        o.lo, o.span = lo, span
+        return o
+
+    def __array_finalize__(self, o):
+        self.lo, self.span = getattr(o, "lo", 0.0), getattr(o, "span", 1.0)
+
+
+# ------------------------------------------------------------------ hood
+MOUTH = [(0, 446), (40, 444.5), (66, 439), (88, 430), (106, 415), (118.5, 392), (126, 360), (127, 330), (121, 302),
+         (107, 280), (84, 265), (48, 257), (0, 255)]
+N_RING, HOOD_RINGS = 48, 19
+
+
+def hood_uv(p):
+    th = np.arctan2(p[:, 0], -p[:, 1])                  # 0 at the spine, seam in front where the mouth is
+    return UV(np.stack([th / (2 * math.pi) + 0.5, 0.51 + 0.48 * np.clip(p[:, 2] / 540, 0, 1)], 1))
+
+
+def make_hood(coll, mats):
+    c2 = closed_curve(MOUTH, N_RING)
+    rim = lift(c2[:, 0], c2[:, 1], hood)
+    ctr = np.array([0.0, 0.0, 330.0])
+    verts, rings = [], []
+
+    def add(P):
+        rings.append(list(range(len(verts), len(verts) + len(P))))
+        verts.extend(P)
+    d0 = rim - ctr
+    d0 /= np.linalg.norm(d0, axis=1)[:, None]
+    pole = np.array([0.0, -1.0, -0.12])
+    pole /= np.linalg.norm(pole)
+    om_ = np.arccos(np.clip(d0 @ pole, -1, 1))[:, None]
+    add(rim)
+    for i in range(1, HOOD_RINGS):
+        t = 0.84 * i / (HOOD_RINGS - 1)
+        add(ray(ctr, (np.sin((1 - t) * om_) * d0 + np.sin(t * om_) * pole) / np.sin(om_), hood))
+    faces = bands(rings)
+    n_grid = len(verts)
+    faces += ring_cap(rings[-1], None, verts)
+    P = np.array(verts)
+    P[n_grid:] = ray(ctr, P[n_grid:] - ctr, hood)
+    nb = [np.array(sorted(s)) for s in neighbours(len(P), faces)]
+    free = np.arange(len(P)) >= N_RING
+    for it in range(260):                               # even out the loops while staying on the surface
+        q = np.array([P[n].mean(0) for n in nb])
+        P[free] += 0.6 * (q - P)[free]
+        P[free] = project(P[free], hood, 2)
+    P[free] = project(P[free], hood, 6)
+    verts = list(P)
+    n_surface = len(P)
+    # the lip turns inward and runs back into the mouth
+    nxt, prv = np.roll(c2, -1, 0), np.roll(c2, 1, 0)
+    tan = nxt - prv
+    nrm = np.stack([tan[:, 1], -tan[:, 0]], 1) / np.linalg.norm(tan, axis=1)[:, None]
+    nrm *= np.sign((nrm * (np.array([0, 345.0]) - c2)).sum(1))[:, None]
+    prev = rings[0]
+    for inn, back in ((4.0, 3.5), (6.0, 11.0), (5.0, 42.0)):
+        r = list(range(len(verts), len(verts) + N_RING))
+        verts.extend(np.stack([rim[:, 0] + nrm[:, 0] * inn, rim[:, 1] - back, rim[:, 2] + nrm[:, 1] * inn], 1))
+        faces += bands([r, prev])
+        prev = r
+    P = np.array(verts)
+    slots = np.zeros(len(faces), int)
+    P, faces, slots = nostrils(P, faces, slots)
+    nb = [np.array(sorted(x)) for x in neighbours(len(P), faces)]
+    near = np.zeros(len(P), bool)
+    near[N_RING:n_surface] = np.abs(P[N_RING:n_surface] - [0, 100, 480]).max(1) < 75
+    near[slots_vertices(faces, slots)] = False
+    for _ in range(60):
+        P[near] += 0.5 * (np.array([P[n].mean(0) for n in nb]) - P)[near]
+        P[near] = project(P[near], hood, 2)
+    part = Part("Hood", P, faces, coll, mats, uv=hood_uv(P))
+    part.ob.data.polygons.foreach_set("material_index", slots.astype(np.int32))
+    return part
+
+
+def slots_vertices(faces, slots):
+    return sorted({v for f, k in zip(faces, slots) if k for v in f})
+
+
+def nostrils(P, faces, slots, r=8.6, depth=9.0):
+    """Dish a small pit into the 2x2 block of quads round the vertex nearest to each nostril."""
+    P = [p for p in P]
+    slots = list(slots)
+    for sx in (1, -1):
+        c = lift([36.0 * sx], [481.0], hood)[0]
+        A = np.array(P)
+        val = {}
+        for f in faces:
+            for v in f:
+                val[v] = val.get(v, 0) + 1
+        v0 = min((v for v in val if val[v] == 4 and v >= N_RING), key=lambda v: np.linalg.norm(A[v] - c))
+        P[v0] = c
+        fs = [i for i, f in enumerate(faces) if v0 in f]
+        nx = {}
+        for i in fs:
+            f = faces[i]
+            k = f.index(v0)
+            nx[f[(k + 1) % 4]] = f[(k + 2) % 4]
+            nx[f[(k + 2) % 4]] = f[(k + 3) % 4]
+        loop = [next(iter(nx))]
+        while len(loop) < 8:
+            loop.append(nx[loop[-1]])
+        n = normals(c[None], hood)[0]
+        up = np.array([0, 0, 1.0]) - n * n[2]
+        up /= np.linalg.norm(up)
+        rt = np.cross(up, n)
+        ang = np.array([math.atan2((A[v] - c) @ up, (A[v] - c) @ rt) for v in loop])
+        ang = np.unwrap(ang)
+        ev = np.linspace(ang[0], ang[0] + math.copysign(2 * math.pi, ang[-1] - ang[0]), 9)[:8]
+        ev += (ang - ev).mean()
+        prev = loop
+        keep = [i for i in range(len(faces)) if i not in fs]
+        faces, slots = [faces[i] for i in keep], [slots[i] for i in keep]
+        for scale, dep, slot in ((1.35, 0.0, 0), (1.0, 1.2, 0), (0.80, 0.65 * depth, 1)):
+            ring = []
+            for a in ev:
+                q = c + (rt * math.cos(a) * 1.05 + up * math.sin(a) * 0.95) * r * scale
+                q = project(q[None], hood, 6)[0] - n * dep
+                ring.append(len(P))
+                P.append(q)
+            for i in range(8):
+                j = (i + 1) % 8
+                faces.append([prev[i], prev[j], ring[j], ring[i]])
+                slots.append(slot)
+            prev = ring
+        P[v0] = c - n * depth
+        for i in range(0, 8, 2):
+            faces.append([prev[i], prev[i + 1], prev[(i + 2) % 8], v0])
+            slots.append(1)
+    return np.array(P), faces, np.array(slots)
+
+
+# ------------------------------------------------------------------ cream mouth rim + belly panel
+def superellipse(n, hw, hh, zc, e):
+    t = np.linspace(0, 2 * math.pi, 4097)
+    x = hw * np.sign(np.sin(t)) * np.abs(np.sin(t)) ** (2 / e)
+    z = zc + hh * np.sign(np.cos(t)) * np.abs(np.cos(t)) ** (2 / e)
+    a = np.r_[0, np.cumsum(np.hypot(np.diff(x), np.diff(z)))]
+    q = np.linspace(0, a[-1], n + 1)[:-1]
+    return np.stack([np.interp(q, a, x), np.interp(q, a, z)], 1)
+
+
+FACE_Z = 348.0
+PANEL_HW = np.array([(424, 91), (434, 88.5), (445, 88), (460, 90.5), (490, 94), (518, 97.5), (545, 101), (572, 103.5),
+                     (590, 102.5), (602, 99.5), (614, 94), (626, 84), (632, 76)], float)
+PANEL_ROWS = [  # nominal y, puff height
+    (436, 5.4), (446, 5.6), (458, 4.6), (463, 1.4), (468, 4.6), (482, 5.8), (506, 5.8), (521, 4.6), (526, 1.4), (531, 4.6),
+    (546, 5.8), (567, 5.8), (581, 4.6), (586, 1.6), (591, 4.4), (604, 5.0), (616, 4.4), (626, 1.2)]
+
+
+def make_cream(coll, mat):
+    inner = superellipse(N_RING, 120.5, 84.0, FACE_Z, 2.6)
+    outer = superellipse(N_RING, 135.0, 94.0, FACE_Z, 2.6)
+    verts, h, faces, rows = [], [], [], []
+    bottom = N_RING // 2
+    span = int(np.argmin(np.abs(outer[:bottom + 1, 0][::-1][:14] - 93.0)))     # samples from the centre to the corner
+
+    def add(q, height):
+        ids = list(range(len(verts), len(verts) + len(q)))
+        verts.extend(q)
+        h.extend(np.broadcast_to(height, len(q)))
+        return ids
+    for w, ht in ((-0.06, -9.0), (0.04, 1.5), (0.32, 5.2), (0.70, 5.0), (0.96, 1.6), (1.12, -7.0)):
+        rows.append(add(inner + (outer - inner) * w, ht))
+    lo, hi = bottom - span, bottom + span
+    in_span = lambda i: lo <= i < hi
+    for k in range(5):
+        for i in range(N_RING):
+            if k == 4 and in_span(i):
+                continue
+            j = (i + 1) % N_RING
+            faces.append([rows[k][i], rows[k][j], rows[k + 1][j], rows[k + 1][i]])
+    top = [rows[4][i] for i in range(lo, hi + 1)]
+    sk = (rows[5][lo], rows[5][hi])
+    for v in top[1:-1]:
+        h[v] = 5.2
+    s = np.array([verts[v][0] for v in top])
+    s = s / abs(s[0])
+    s = np.sign(s) * np.abs(s) ** 0.96
+    y0 = 680 - np.array([verts[v][1] for v in top])
+    prev, psk = top, sk
+    for r, (y, ht) in enumerate(PANEL_ROWS + [(631, -7.0)]):
+        hw = np.interp(y, PANEL_HW[:, 0], PANEL_HW[:, 1])
+        sag = np.interp(y, [424, 463, 526, 586, 632], [0, 3, 6, 10, 16])
+        yy = y - sag * s ** 2
+        if r == 0:
+            yy = np.maximum(yy, y0 + 6)
+        last = r == len(PANEL_ROWS)
+        ht_c = np.full(len(s), ht)
+        ht_c[[0, -1]] = min(ht, 1.8)
+        ht_c[[1, -2]] = min(ht, 4.6)
+        if last:
+            ht_c[:] = ht
+        cur = add(np.stack([hw * s, 680 - yy], 1), ht_c)
+        e = hw + 5.0
+        csk = [add(np.array([[e * k, 680 - yy[0]]]), -6.0 if not last else ht)[0] for k in (s[0], s[-1])]
+        for i in range(len(prev) - 1):
+            faces.append([prev[i], prev[i + 1], cur[i + 1], cur[i]])
+        faces.append([psk[0], prev[0], cur[0], csk[0]])
+        faces.append([prev[-1], psk[1], csk[1], cur[-1]])
+        prev, psk = cur, csk
+    q = np.array(verts)
+    drop = [i for i in range(lo + 1, hi)]                       # outer skirt under the panel is not used
+    used = np.ones(len(q), bool)
+    used[[rows[5][i] for i in drop]] = False
+    remap = np.cumsum(used) - 1
+    q, h = q[used], np.array(h, float)[used]
+    faces = [[int(remap[v]) for v in f] for f in faces]
+    base = lift(q[:, 0], q[:, 1], torso)
+    P = base + normals(base, torso) * h[:, None]
+    if np.linalg.det(np.array([P[faces[0][0]], P[faces[0][1]], P[faces[0][2]]]) - [0, 0, FACE_Z]) > 0:
+        faces = [f[::-1] for f in faces]
+    f = faces[len(faces) // 2]                                  # front faces must look forward (+D)
+    if np.cross(P[f[1]] - P[f[0]], P[f[2]] - P[f[0]])[1] < 0:
+        faces = [g[::-1] for g in faces]
+    faces = [g[::-1] for g in faces]                            # left-handed pixel space
+    return Part("Belly", P, faces, coll, mat, closed=False)
+
+
+def disc_grid(n):
+    pts, quads = [], []
+    for j in range(n + 1):
+        for i in range(n + 1):
+            a, b = 2 * i / n - 1, 2 * j / n - 1
+            pts.append((a * math.sqrt(1 - b * b / 2), b * math.sqrt(1 - a * a / 2)))
+    for j in range(n):
+        for i in range(n):
+            v = j * (n + 1) + i
+            quads.append([v, v + 1, v + n + 2, v + n + 1])
+    return np.array(pts), quads
+
+
+def make_face(coll, mat):
+    q, faces = disc_grid(8)
+    r = np.linalg.norm(q, axis=1)
+    t = np.arctan2(q[:, 0], q[:, 1])
+    e = 2 / 2.6
+    x = 127 * r * np.sign(np.sin(t)) * np.abs(np.sin(t)) ** e
+    z = FACE_Z + 91 * r * np.sign(np.cos(t)) * np.abs(np.cos(t)) ** e
+    b = lift(x, z, torso)
+    P = b - normals(b, torso) * 4.5
+    return Part("Face", P, faces, coll, mat, bone="head", closed=False)
+
+
+# ------------------------------------------------------------------ rounded parts
+def basis(axis, up=(0, 0, 1)):
+    a = np.asarray(axis, float)
+    a = a / np.linalg.norm(a)
+    s = np.cross(np.asarray(up, float), a)
+    if np.linalg.norm(s) < 1e-6:
+        s = np.array([1.0, 0, 0])
+    s /= np.linalg.norm(s)
+    return np.stack([s, np.cross(a, s), a], 1)
+
+
+def egg(name, c, r, coll, mat, bone=None, weights=None, axis=None, n=4, taper=0.0, **kw):
+    """Ellipsoid; `axis` is the direction of its third radius, taper > 0 narrows that end."""
+    p, q, _ = om.cube_sphere(n)
+    p = p / np.linalg.norm(p, axis=1)[:, None]
+    w = 1 - taper * p[:, 2:3]
+    v = np.c_[p[:, :2] * w, p[:, 2:]] * np.asarray(r, float)
+    if axis is not None:
+        v = v @ basis(axis).T
+    return Part(name, v + np.asarray(c, float), q, coll, mat, bone, weights, **kw)
+
+
+SPIKES = [  # tip and base chord in the side view, half width seen from behind
+    ((1101, 121), (1068, 168), (1134, 172), 29), ((1196, 155), (1138, 172), (1191, 214), 25),
+    ((1246, 236), (1189, 214), (1215, 284), 26), ((1258, 314), (1215, 287), (1223, 358), 26),
+    ((1267, 397), (1223, 362), (1226, 440), 25), ((1261, 478), (1225, 446), (1229, 513), 23),
+    ((1277, 519), (1231, 516), (1273, 554), 20), ((1307, 545), (1272, 554), (1304, 567), 14)]
+
+
+def make_spike(i, coll, mat, bone=None, weights=None):
+    tip, a, b, w = SPIKES[i]
+    tip, a, b = (np.array([0.0, *side_px(*p)]) for p in (tip, a, b))
+    mid = (a + b) / 2
+    ax = tip - mid
+    h = np.linalg.norm(ax)
+    ax /= h
+    along = (b - a) / 2
+    along = along - ax * (along @ ax)
+    ln = np.linalg.norm(along)
+    p, q, _ = om.cube_sphere(5)
+    p = p / np.linalg.norm(p, axis=1)[:, None]
+    t = p[:, 2]
+    rho = np.maximum(np.hypot(p[:, 0], p[:, 1]), 1e-9)
+    prof = np.where(t > 0, (1 - np.clip(t, 0, 1) ** 1.9) ** 0.60, np.sqrt(np.clip(1 - t * t, 0, 1)))
+    P = (mid + np.outer(np.where(t > 0, t * h, t * 14.0), ax)
+         + np.outer(p[:, 0] / rho * prof * w, [1.0, 0, 0]) + np.outer(p[:, 1] / rho * prof * ln * 1.02, along / ln))
+    if weights:
+        weights = weights(np.repeat(mid[None], len(P), 0))
+    return Part("Spike.%d" % (i + 1), P, q, coll, mat, bone, weights)
+
+
+TEETH = [(79.5, 15.0, 25.0, 0.30), (47.5, 17.5, 23.5, 0.30), (14.8, 14.8, 13.0, 0.0)]      # x, half width, length, taper
+
+
+def make_teeth(coll, mat):
+    lip = np.array(MOUTH, float)
+    for x, hw, ln, tp in TEETH:
+        z = np.interp(x, lip[:7, 0], lip[:7, 1])
+        c = lift([x], [z + 1.0], hood)[0]
+        n = normals(c[None], hood)[0]
+        n[2] = 0
+        n /= np.linalg.norm(n)
+        for k in (1, -1):
+            m = np.array([k, 1, 1])
+            depth = 9.0 if tp else 7.0
+            cc = (c - n * (depth + (2.5 if x > 60 else 7.5)) - [0, 0, (0.30 if tp else 0.42) * ln]) * m
+            p, q, _ = om.cube_sphere(4)
+            p = p / np.linalg.norm(p, axis=1)[:, None]
+            e = 0.8 if tp else 0.55
+            v = np.sign(p) * np.abs(p) ** np.array([e, e, 0.85 if tp else 0.6])
+            low = np.clip(-v[:, 2], 0, 1)
+            wd = 1 - tp * low ** 1.3
+            tv = np.array([-n[1], n[0], 0]) * m             # along the lip
+            nv = n * m
+            P = cc + np.outer(v[:, 0] * wd * hw, tv) + np.outer(v[:, 1] * wd * depth, nv) + np.outer(v[:, 2] * ln, [0, 0, 1.0])
+            Part("Tooth.%d.%s" % (int(x), "L" if k > 0 else "R"), P, q, coll, mat, "head")
+
+
+EYE_C, EYE_R, GAZE = np.array([85.0, 22.0, 488.0]), 35.0, math.radians(19)
+
+
+def cap(name, c, axis, R, ang, lift_, coll, mat, bone, sx=1.0, n=6):
+    """A round patch lying on a ball."""
+    q, faces = disc_grid(n)
+    loop = [i for i in range(n)] + [(n + 1) * j + n for j in range(n)] + [n * (n + 1) + i for i in range(n, 0, -1)] + \
+        [(n + 1) * j for j in range(n, 0, -1)]
+    k = len(q)
+    q = np.r_[q, q[loop] * 1.05]
+    faces += [[loop[i], k + i, k + (i + 1) % len(loop), loop[(i + 1) % len(loop)]] for i in range(len(loop))]
+    r = np.linalg.norm(q, axis=1)
+    B = basis(axis)
+    a = r * ang
+    u = q / np.maximum(np.linalg.norm(q, axis=1), 1e-9)[:, None]
+    dirs = np.outer(np.cos(a), B[:, 2]) + (np.sin(a) * u[:, 0] * sx)[:, None] * B[:, 0] + (np.sin(a) * u[:, 1])[:, None] * B[:, 1]
+    dirs /= np.linalg.norm(dirs, axis=1)[:, None]
+    P = c + dirs * (R + np.where(r > 1.01, -1.5, lift_))[:, None]
+    f = faces[0]
+    if np.dot(np.cross(P[f[1]] - P[f[0]], P[f[2]] - P[f[0]]), axis) > 0:
+        faces = [g[::-1] for g in faces]
+    return Part(name, P, faces, coll, mat, bone, closed=False)
+
+
+def make_dino_eyes(coll, white, dark, black):
+    for k, s in ((1, "L"), (-1, "R")):
+        m = np.array([k, 1, 1])
+        c = EYE_C * m
+        egg("DinoSocket." + s, c + np.array([-3.0 * k, -6.0, 2.0]), (36.0, 36.0, 36.8), coll, dark, "head", n=5)
+        egg("DinoEye." + s, c, (EYE_R, EYE_R, EYE_R * 1.04), coll, white, "head", n=5)
+        g = np.array([math.sin(GAZE) * k, math.cos(GAZE), 0.05])
+        cap("DinoPupil." + s, c, g, EYE_R, math.radians(38), 0.9, coll, black, "head")
+        a = GAZE * k + 0.14 * -k          # the glints lean towards the nose
+        hl = np.array([math.sin(a), math.cos(a), 0.40])
+        cap("DinoGlint." + s, c, hl, EYE_R + 0.6, math.radians(8.5), 1.2, coll, white, "head", n=4)
+
+
+# ------------------------------------------------------------------ arms
+ARM_A, ARM_B = np.array([150.0, -15.0, 251.0]), np.array([174.0, 55.0, 203.0])
+ARM_RA, ARM_RB = 49.0, 46.5
+ARM_C = (ARM_A + ARM_B) / 2 + [2.0, 0, 0]
+_n = np.array([0.90, 0.43, 0.0]) / np.linalg.norm([0.90, 0.43, 0.0])
+CLAWS = [((153.0, 96.0, 177.0), 18.0), ((176.0, 73.0, 162.0), 19.0), ((190.0, 37.0, 163.0), 18.0)]
+HAND_DIR = np.array([0.02, 0.42, -0.90])
+
+
+def arm_f(p):
+    """One soft egg from the shoulder ball to the hand, flatter on the side that faces the belly."""
+    ab = ARM_B - ARM_A
+    u = np.clip((p - ARM_A) @ ab / (ab @ ab), 0, 1)
+    q = p - ARM_A - u[:, None] * ab
+    t = u * u * (3 - 2 * u)
+    d = q @ _n
+    q = q + np.outer(np.where(d < 0, d * (1 / (1 - 0.60 * t) - 1), d * (1 / 0.92 - 1)), _n)
+    belly = 4.0 * np.sin(math.pi * u)
+    return np.linalg.norm(q, axis=1) - (ARM_RA + (ARM_RB - ARM_RA) * t + belly)
+
+
+def arm_uv(p):                                          # both arms share one picture, drawn for the left one
+    d = p - ARM_C
+    d = d / np.linalg.norm(d, axis=1)[:, None]
+    u = np.arctan2(d[:, 2], d[:, 0]) / (2 * math.pi) + 0.5      # poles in front and behind, seam against the body
+    v = np.arcsin(np.clip(d[:, 1], -1, 1)) / math.pi + 0.5
+    return UV(np.stack([0.005 + 0.49 * u, 0.26 + 0.23 * v], 1), 0.005, 0.49)
+
+
+def arm_weights(p):
+    ab = ARM_B - ARM_A
+    u = (p - ARM_A) @ ab / (ab @ ab)
+    fore, hand = rig._smooth(0.15, 0.75, u), rig._smooth(0.60, 1.15, u)
+    return {"upper_arm": 1 - fore, "forearm": fore * (1 - hand), "hand": fore * hand}
+
+
+def make_arm(k, coll, green, cream):
+    s = "L" if k > 0 else "R"
+    m = np.array([k, 1, 1])
+    p, q, _ = om.cube_sphere(7)
+    P = ray(ARM_C, p, arm_f, 160.0)
+    nb = [np.array(sorted(x)) for x in neighbours(len(P), q)]
+    for _ in range(12):
+        P = project(P + 0.5 * (np.array([P[n].mean(0) for n in nb]) - P), arm_f, 3)
+    w = {b + "." + s: v for b, v in arm_weights(P).items()}
+    Part("Arm." + s, P * m, q, coll, green, weights=w, uv=arm_uv(P))
+    for i, (c, r) in enumerate(CLAWS):
+        egg("Claw.%d.%s" % (i + 1, s), np.array(c) * m, (r, r, r * 1.28), coll, cream, "hand." + s,
+            axis=HAND_DIR * m, n=4, taper=-0.08)
+
+
+# ------------------------------------------------------------------ tail
+TAIL = np.array([  # side image x, centre y, vertical radius, lateral radius
+    (1168, 566, 50, 62), (1192, 567, 53, 66), (1216, 570, 50, 62), (1240, 575, 43.5, 52), (1262, 579.5, 33, 38),
+    (1280, 580, 24.5, 28), (1294, 577, 17, 20), (1303, 574, 11.5, 13)], float)
+
+
+def tail_point(t, a):
+    """t in 0..1 along the tail, a round it (0 = top)."""
+    i = np.linspace(0, 1, len(TAIL))
+    x, y, rv, rl = (np.interp(t, i, TAIL[:, c]) for c in range(4))
+    d, z = side_px(x, y)
+    return np.stack([rl * np.sin(a), np.broadcast_to(d, np.shape(rl * np.sin(a))), z + rv * np.cos(a)], -1)
+
+
+def tail_uv(t, a):
+    return np.stack([0.505 + 0.49 * (np.asarray(a) / (2 * math.pi) % 1.0), 0.26 + 0.23 * np.asarray(t)], -1)
+
+
+def tail_weights(p):
+    d = -p[:, 1]
+    a, b = rig._smooth(104, 150, d), rig._smooth(150, 205, d)
+    return {"torso": 1 - a, "tail.1": a * (1 - b), "tail.2": a * b}
+
+
+def make_tail(coll, green):
+    n, verts, rings, uv = 16, [], [], []
+    ts = np.linspace(0, 1, len(TAIL))
+    for t in ts:
+        a = np.arange(n) * 2 * math.pi / n
+        rings.append(list(range(len(verts), len(verts) + n)))
+        verts.extend(tail_point(t, a))
+        uv.extend(tail_uv(np.full(n, t), a))
+    faces = bands(rings)
+    k = len(verts)
+    faces += ring_cap(rings[-1], None, verts)
+    P = np.array(verts)
+    P[k:, 1] -= 4.0
+    faces += [f[::-1] for f in ring_cap(rings[0], None, verts)]
+    P = np.r_[P, np.array(verts)[len(P):]]
+    uv.extend([(0.75, 0.488)] * (len(P) - len(uv)))
+    return Part("Tail", P, faces, coll, green, weights=tail_weights(P), uv=UV(uv, 0.505, 0.49))
+
+
+# ------------------------------------------------------------------ feet
+TOES = [((113.5, 38.0, 15.0), (14.8, 16.5, 15.0)), ((86.0, 59.0, 16.2), (16.4, 17.5, 16.2)), ((56.5, 58.0, 15.0), (14.8, 16.5, 15.0))]
+
+
+def make_feet(coll, green, cream):
+    keep = {k: getattr(om, k) for k in ("S", "PX_GROUND", "FOOT_C", "FOOT_HW", "FOOT_HL", "FOOT_UP", "FOOT_LO", "FOOT_YAW")}
+    om.S, om.PX_GROUND, om.FOOT_C = S, 680.0, (77.0, 657.0, -7.0)
+    om.FOOT_HW, om.FOOT_HL, om.FOOT_UP, om.FOOT_LO, om.FOOT_YAW = 51.0, 63.0, 38.0, 23.0, 5.0
+    for k, s in ((1, "L"), (-1, "R")):
+        ob = om.make_foot(k, coll)
+        ob.data.materials.append(green)
+        p = Part.__new__(Part)
+        co = np.empty(len(ob.data.vertices) * 3)
+        ob.data.vertices.foreach_get("co", co)
+        co = co.reshape(-1, 3)
+        p.ob, p.px, p.bone, p.weights = ob, np.stack([co[:, 0] / S, -co[:, 1] / S, co[:, 2] / S], 1), "foot." + s, None
+        Part.all.append(p)
+        for i, (c, r) in enumerate(TOES):
+            egg("Toe.%d.%s" % (i + 1, s), np.array(c) * [k, 1, 1], r, coll, cream, "foot." + s, n=4)
+    for k, v in keep.items():
+        setattr(om, k, v)
+
+
+def make_face_eyes(face, coll, black):
+    names = ("S", "PX_GROUND", "EYE_X", "EYE_Y", "EYE_HW", "EYE_HH", "EYE_TILT")
+    keep = {k: getattr(om, k) for k in names}
+    for k, v in zip(names, (S, 680.0, 38.5, 335.0, 24.2, 36.4, 1.5)):
+        setattr(om, k, v)
+    out = []
+    for k, s in ((1, "L"), (-1, "R")):
+        ob = om.make_eye(k, face, coll, bulge=9.0)
+        ob.data.materials.append(black)
+        p = Part.__new__(Part)
+        p.ob, p.bone, p.weights, p.px = ob, "eye." + s, None, np.zeros((len(ob.data.vertices), 3))
+        Part.all.append(p)
+        out.append(ob)
+    for k, v in keep.items():
+        setattr(om, k, v)
+    return out
+
+
+# ------------------------------------------------------------------ painted spots
+SPOTS = [  # Z, D (behind the centre), half width, half height, tilt (degrees)
+    (425, -80, 30, 34, 20), (356, -76, 24, 25, 0), (241, -99, 22, 22, 0), (161, -101, 21, 19, 0), (113, -36, 18, 14, 0)]
+ARM_SPOTS = [((184, 8, 278), 16, 21, -28), ((203, 12, 240), 9, 12, -10)]
+TAIL_SPOTS = [(0.47, 0.29, 15), (0.47, 0.71, 15)]
+
+
+def srgb(c):
+    c = np.asarray(c, float)
+    return np.where(c <= 0.0031308, 12.92 * c, 1.055 * np.clip(c, 0, 1) ** (1 / 2.4) - 0.055)
+
+
+def spot_mask(P, c, n, ra, rb, tilt, px):
+    up = np.array([0, 0, 1.0]) - n * n[2]
+    up /= np.linalg.norm(up)
+    rt = np.cross(up, n)
+    t = math.radians(tilt)
+    d = P - c
+    a, b = d @ rt, d @ up
+    a, b = a * math.cos(t) + b * math.sin(t), -a * math.sin(t) + b * math.cos(t)
+    r = np.sqrt((a / ra) ** 2 + (b / rb) ** 2)
+    near = np.linalg.norm(d, axis=-1) < 2.2 * max(ra, rb)
+    return np.clip((1 - r) * min(ra, rb) / px + 0.5, 0, 1) * near
+
+
+SWATCH = {"MAT_DinoGreen": 0, "MAT_DinoDark": 1, "MAT_DinoCream": 2, "MAT_DinoSpike": 3, "MAT_DinoWhite": 4,
+          "MAT_DinoNostril": 5, "MAT_Orange": 6, "MAT_EyeBlack": 7}
+
+
+def paint():
+    """One 2k picture for the whole skin: hood on top, arm and tail below, plain colours at the bottom."""
+    T = np.empty((TEX, TEX, 3))
+    T[:] = GREEN
+    ys, xs = np.mgrid[0:TEX, 0:TEX]
+    u, v = (xs + 0.5) / TEX, (ys + 0.5) / TEX
+
+    def blend(sel, m):
+        T[sel] = T[sel] * (1 - m[..., None]) + np.array(DARK) * m[..., None]
+    sel = np.s_[TEX // 2:, :]
+    th, z = (u[sel] - 0.5) * 2 * math.pi, (v[sel] - 0.51) / 0.48 * 540
+    A = np.maximum(np.interp(z, _z, _A), 0)
+    qb = np.where(np.cos(th) > 0, np.interp(z, _z, _QB), np.interp(z, _z, _QF))
+    r = np.sqrt(A / (np.sin(th) ** 2 + (np.cos(th) / qb) ** 2))
+    P = np.stack([r * np.sin(th), -r * np.cos(th), z], -1)
+    for k in (1, -1):
+        for zz, d, ra, rb, tl in SPOTS:
+            x = math.sqrt(max(0.0, np.interp(zz, _z, _A) - (d / np.interp(zz, _z, _QB)) ** 2)) * k
+            c = np.array([x, d, zz], float)
+            blend(sel, spot_mask(P, c, normals(c[None], torso)[0], ra, rb, tl * k, 0.55))
+    c = lift([-1.0], [300.0], torso)[0]
+    # arm
+    h, w = TEX // 4, TEX // 2
+    g = 8
+    uu, vv = np.meshgrid((np.arange(w // g + 1) * g) / TEX, 0.25 + (np.arange(h // g + 1) * g) / TEX)
+    th, la = ((uu - 0.005) / 0.49 - 0.5) * 2 * math.pi, (np.clip((vv - 0.26) / 0.23, 0, 1) - 0.5) * math.pi
+    d = np.stack([np.cos(la) * np.cos(th), np.sin(la), np.cos(la) * np.sin(th)], -1)
+    Q = ray(ARM_C, d.reshape(-1, 3), arm_f, 160.0).reshape(d.shape)
+    fy, fx = (np.arange(h) + 0.5) / g, (np.arange(w) + 0.5) / g
+    iy, ix = fy.astype(int), fx.astype(int)
+    ty, tx = (fy - iy)[:, None, None], (fx - ix)[None, :, None]
+    P = (Q[iy][:, ix] * (1 - ty) * (1 - tx) + Q[iy][:, ix + 1] * (1 - ty) * tx + Q[iy + 1][:, ix] * ty * (1 - tx) + Q[iy + 1][:, ix + 1] * ty * tx)
+    sel = np.s_[TEX // 4:TEX // 2, :w]
+    for c, ra, rb, tl in ARM_SPOTS:
+        c = project(np.array([c], float), arm_f)[0]
+        blend(sel, spot_mask(P, c, normals(c[None], arm_f)[0], ra, rb, tl, 0.6))
+    # tail
+    sel = np.s_[TEX // 4:TEX // 2, w:]
+    t, a = np.clip((v[sel] - 0.26) / 0.23, 0, 1), (u[sel] - 0.505) / 0.49 * 2 * math.pi
+    P = tail_point(t, a)
+    for ts, as_, rr in TAIL_SPOTS:
+        c = tail_point(np.array([ts]), np.array([as_ * 2 * math.pi]))[0]
+        n = np.array([math.copysign(1.0, c[0]), 0, 0.0])
+        blend(sel, spot_mask(P, c, n, rr, rr * 1.05, 0, 0.6) * (np.sign(P[..., 0]) == np.sign(c[0])))
+    # swatches
+    for name, i in SWATCH.items():
+        col = dict(MAT_DinoGreen=GREEN, MAT_DinoDark=DARK, MAT_DinoCream=CREAM, MAT_DinoSpike=SPIKE, MAT_DinoWhite=WHITE,
+                   MAT_DinoNostril=NOSTRIL, MAT_Orange=om.ORANGE, MAT_EyeBlack=om.EYE_BLACK)[name]
+        T[:TEX // 4 - 8, i * TEX // 8:(i + 1) * TEX // 8] = col
+    img = bpy.data.images.new("dino_skin", TEX, TEX, alpha=False)
+    px = np.ones((TEX, TEX, 4), np.float32)
+    px[..., :3] = srgb(T)
+    img.pixels.foreach_set(px.ravel())
+    img.update()
+    img.pack()
+    return img
+
+
+def material(name, color, img=None, sss=0.05, spec=0.12, rough=0.55):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]
+    for k, v in {"Base Color": (*color, 1), "Roughness": rough, "Specular IOR Level": spec, "Subsurface Weight": sss,
+                 "Subsurface Radius": (0.6, 0.6, 0.3), "Subsurface Scale": 0.015}.items():
+        b.inputs[k].default_value = v
+    if img:
+        t = m.node_tree.nodes.new("ShaderNodeTexImage")
+        t.image = img
+        t.interpolation = "Cubic"
+        t.location = (-320, 300)
+        m.node_tree.links.new(t.outputs["Color"], b.inputs["Base Color"])
+    m.diffuse_color = (*color, 1)
+    return m
+
+
+# ------------------------------------------------------------------ rig
+RIG_TORSO = [("torso", 0.20), ("spine", 0.35), ("chest", 0.47), ("head", 0.62)]
+
+
+def column_weights(px):
+    return rig.torso_weights(np.asarray(px)[:, 2] * S)
+
+
+def bones(eyes):
+    M = lambda x, d, z: tuple(W([[x, d, z]])[0])
+    out = [("root", (0, 0, 0), (0, 0, 0.12), None), ("hips", (0, 0, 0.09), (0, 0, 0.20), "root"),
+           ("torso", (0, 0, 0.09), (0, 0, 0.29), "hips"), ("spine", (0, 0, 0.29), (0, 0, 0.42), "torso"),
+           ("chest", (0, 0, 0.42), (0, 0, 0.54), "spine"), ("head", (0, 0, 0.54), (0, 0, 1.10), "chest"),
+           ("tail.1", M(0, -108, 112), M(0, -165, 110), "torso"), ("tail.2", M(0, -165, 110), M(0, -216, 116), "tail.1")]
+    for s, k in (("L", 1), ("R", -1)):
+        c, n = Vector(eyes[s]["centre"]), Vector(eyes[s]["normal"])
+        up = (Vector((0, 0, 1)) - n * n.z).normalized()
+        sh, el, wr = M(150 * k, -14, 250), M(167 * k, 18, 228), M(178 * k, 42, 211)
+        out += [("shoulder." + s, M(58 * k, -10, 240), sh, "chest"), ("upper_arm." + s, sh, el, "shoulder." + s),
+                ("forearm." + s, el, wr, "upper_arm." + s), ("hand." + s, wr, M(184 * k, 78, 164), "forearm." + s),
+                ("eye." + s, c, c + up * 0.07, "head"),
+                ("foot." + s, M(77 * k, -14, 32), M(77 * k, 52, 18), "hips")]
+    return out
+
+
+WAG = {"Idle": (1, 9), "LookAround": (2, 8), "Walk": (1, 15), "Run": (1, 13), "Wave": (3, 14), "Victory": (2, 16),
+       "Dance": (2, 20), "Hold": (1, 7), "Fall": (2, 10), "Tumble": (1, 14)}
+
+
+def with_tail(name, dur, loop, fn):
+    """The tail trails the body by a few frames and wags on top of it."""
+    lag = 0.11 / dur
+    cyc, amp = WAG.get(name, (0, 0))
+
+    def go(u):
+        p = fn(u)
+        for i, (bone, k) in enumerate((("tail.1", 1.0), ("tail.2", 1.3))):
+            v = u - lag * (i + 1)
+            q = fn(v % 1.0 if loop else max(0.0, v))
+            rot = lambda o, b, ax: o.rot.get(b, (0, 0, 0))[ax]
+            sway = sum(rot(q, b, 2) - rot(p, b, 2) for b in ("hips", "torso")) - 0.5 * rot(p, "torso", 1)
+            lean = sum(rot(p, b, 0) for b in ("hips", "torso"))
+            drop = (p.air - q.air) * 95.0                           # rising bends it down, falling lifts it
+            keep_up = 1.15 * max(0.0, -lean) + 0.25 * min(0.0, -lean)
+            p.r(bone, k * (0.55 * keep_up - max(-26.0, min(26.0, drop))) * -1.0 * -1.0, 0,
+                k * (0.8 * sway + amp * rig.S(cyc * (u - lag * i) + 0.1)))
+        return p
+    return dur, loop, go
+
+
+def keep_hands_clear(arm, skin, name, dur, loop, fn, gap=0.002):
+    """The costume is wider than the bare mascot: find, frame by frame, how far each arm has to swing towards
+    the horizontal so that the hand never cuts into the body, and blend that in smoothly."""
+    n = max(2, round(dur * rig.FPS))
+    polys, off = [], 0
+    for tag in ("Hood", "Belly"):
+        ob = bpy.data.objects[tag]
+        polys += [tuple(v + off for v in p.vertices) for p in ob.data.polygons]
+        off += len(ob.data.vertices)
+    need = np.zeros((2, n + 1))
+    hands = []
+    for s in "LR":
+        rows = []
+        for co, names, Wt, tag in skin.parts:
+            if tag.endswith("." + s) and tag.startswith(("Arm.", "Claw.")):
+                m = Wt[:, names.index("hand." + s)] > 0.5 if "hand." + s in names else np.zeros(len(co), bool)
+                rows.append((co[m], names, Wt[m]))
+        hands.append(rows)
+    for f in range(n + 1):
+        rig.apply_pose(arm, fn(0.0 if loop and f == n else f / n))
+        bpy.context.view_layer.update()
+        shell = np.concatenate([skin.deform(t) for t in ("Hood", "Belly")])
+        bvh = BVHTree.FromPolygons([tuple(c) for c in shell], polys)
+        for i, s in enumerate("LR"):
+            k = 1 if s == "L" else -1
+            for step in range(16):
+                d = step * 3.0
+                p = fn(0.0 if loop and f == n else f / n)
+                up = need_sign(arm, s, step == 0)
+                p.r("upper_arm." + s, 0, -d * up * k, 0)
+                rig.apply_pose(arm, p)
+                bpy.context.view_layer.update()
+                worst = 9.0
+                for co, names, Wt in hands[i]:
+                    M = np.stack([np.array(arm.pose.bones[b].matrix) @ skin.inv[b] for b in names])
+                    for q in np.einsum("vb,bij,vj->vi", Wt, M, co)[:, :3]:
+                        loc, nrm, _, dist = bvh.find_nearest(q, 0.15)
+                        if loc is not None:
+                            worst = min(worst, dist if (Vector(q) - loc).dot(nrm) >= 0 else -dist)
+                if worst > -gap:
+                    break
+            need[i, f] = d * up
+    out = []
+    for row in need:                                    # widen, then smooth in time
+        pad = np.r_[row[-7:-1], row, row[1:7]] if loop else np.pad(row, 6, mode="edge")
+        hi = np.array([pad[max(0, j - 2):j + 3][np.argmax(np.abs(pad[max(0, j - 2):j + 3]))] for j in range(len(pad))])
+        w = np.exp(-0.5 * (np.arange(-4, 5) / 1.6) ** 2)
+        out.append(np.convolve(hi, w / w.sum(), "same")[6:-6])
+    if loop:
+        for o in out:
+            o[-1] = o[0]
+    t = np.linspace(0, 1, n + 1)
+
+    def go(u):
+        p = fn(u)
+        for o, s, k in zip(out, "LR", (1, -1)):
+            p.r("upper_arm." + s, 0, -float(np.interp(u, t, o)) * k, 0)
+        return p
+    return (dur, loop, go), max(abs(o).max() for o in out)
+
+
+_side = {}
+
+
+def need_sign(arm, s, fresh):
+    """+1: the hand hangs below the shoulder, lift it; -1: it is raised beside the head, lower it."""
+    if fresh:
+        a, b = arm.pose.bones["upper_arm." + s], arm.pose.bones["hand." + s]
+        ch = arm.pose.bones["chest"].matrix.to_3x3()
+        _side[s] = 1 if (b.tail - a.head).dot(ch @ Vector((0, 1, 0))) < 0 else -1
+    return _side[s]
+
+
+def make_rig(eyes, coll):
+    rig.TORSO[:] = RIG_TORSO
+    arm = rig.build_armature(bones({"L": eyes[0], "R": eyes[1]}), coll)
+    skin = rig.Skin(arm)
+    for p in Part.all:
+        n = len(p.ob.data.vertices)
+        co = np.empty(n * 3)
+        p.ob.data.vertices.foreach_get("co", co)
+        w = p.weights if p.weights is not None else ({p.bone: np.ones(n)} if p.bone else column_weights(p.px))
+        nm, Wt = rig.assign(p.ob, w)
+        skin.add(co.reshape(-1, 3), nm, Wt, p.ob.name)
+        rig.bind(p.ob, arm)
+    bpy.context.view_layer.update()
+    keep = dict(rig.ANIMS)
+    for k, (dur, loop, fn) in keep.items():
+        rig.ANIMS[k], most = keep_hands_clear(arm, skin, k, *with_tail(k, dur, loop, fn))
+        if most > 0.5:
+            print("ARMS %-11s moved clear by up to %.0f degrees" % (k, most))
+    acts = rig.bake(arm, skin)
+    rig.ANIMS.update(keep)
+    print("RIG bones %d, clips %d" % (len(arm.data.bones), len(acts)))
+    return arm
+
+
+# ------------------------------------------------------------------ build and render
+def build(with_rig=True):
+    for ob in list(bpy.data.objects):
+        bpy.data.objects.remove(ob, do_unlink=True)
+    for c in list(bpy.data.collections):
+        bpy.data.collections.remove(c)
+    Part.all.clear()
+    C = {}
+    for n in ("BODY", "HEAD", "ARMS", "TAIL", "FEET", "FACE", "RIG", "MATERIALS", "CAMERAS", "LIGHTING"):
+        C[n] = bpy.data.collections.new(n)
+        bpy.context.scene.collection.children.link(C[n])
+    img = paint()
+    green = material("MAT_DinoGreen", GREEN, img)
+    dark, cream = material("MAT_DinoDark", DARK), material("MAT_DinoCream", CREAM)
+    spike, white = material("MAT_DinoSpike", SPIKE), material("MAT_DinoWhite", WHITE, spec=0.25, rough=0.45)
+    pit = material("MAT_DinoNostril", NOSTRIL)
+    orange, black = om.material_orange(), om.material_eye()
+    make_hood(C["BODY"], [green, pit])
+    make_cream(C["BODY"], cream)
+    face = make_face(C["FACE"], orange)
+    bpy.context.view_layer.update()
+    eyes = make_face_eyes(face.ob, C["FACE"], black)
+    make_teeth(C["HEAD"], white)
+    make_dino_eyes(C["HEAD"], white, dark, black)
+    for i in range(6):
+        make_spike(i, C["BODY"], spike, weights=column_weights)
+    make_spike(6, C["TAIL"], spike, weights=tail_weights)
+    make_spike(7, C["TAIL"], spike, bone="tail.2")
+    make_tail(C["TAIL"], green)
+    for k in (1, -1):
+        make_arm(k, C["ARMS"], green, cream)
+    make_feet(C["FEET"], green, cream)
+    for i, m in enumerate((green, dark, cream, spike, white, orange, black)):
+        pts, quads, _ = om.cube_sphere(4)
+        sw = om.mesh_object("Swatch_" + m.name, pts * 0.08 + np.array([1.2 + 0.25 * i, 0.8, 0.1]), quads, C["MATERIALS"])
+        sw.data.materials.append(m)
+    C["MATERIALS"].hide_render = True
+    cams = om.build_studio(C)
+    cams[0].location.z, cams[0].data.ortho_scale = 0.60, 1.42
+    low = om.area("Light_Feet", C["LIGHTING"], (0, -1.9, 0.55), 16, 1.2, (0, 0, 0.08))      # lifts the feet out of the shade
+    low.visible_glossy = False
+    only = bpy.data.collections.new("Feet light only")
+    for o in C["FEET"].objects:
+        only.objects.link(o)
+    low.light_linking.receiver_collection = only
+    if with_rig:
+        make_rig(eyes, C["RIG"])
+    n = sum(len(p.ob.data.polygons) for p in Part.all)
+    print("BUILT %d parts, %d quads" % (len(Part.all), n))
+    return cams
+
+
+VIEWS = dict(om.VIEWS, threequarter=(-0.78, -1.0, 0.06))
+
+
+def render(out, cams, res, samples, views):
+    sc = om.render_setup(res, samples)
+    os.makedirs(out, exist_ok=True)
+    for v in views or ["ortho_front", "front", "threequarter", "side", "back", "top"]:
+        d = VIEWS["front" if v == "ortho_front" else v]
+        om.orient_studio(d)
+        sc.camera = cams[0] if v == "ortho_front" else cams[1]
+        if v != "ortho_front":
+            om.aim(cams[1], d, dist=6.5, target=(0, 0, 0.59))
+        sc.render.filepath = os.path.join(out, v + ".png")
+        bpy.ops.render.render(write_still=True)
+    om.orient_studio(VIEWS["front"])
+    om.aim(cams[1], VIEWS["threequarter"], dist=6.5, target=(0, 0, 0.59))
+
+
+if __name__ == "__main__":
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    get = lambda k: argv[argv.index(k) + 1] if k in argv else None
+    cams = build(with_rig="--norig" not in argv)
+    if get("--render"):
+        render(get("--render"), cams, int(os.environ.get("RES", "1100")), int(os.environ.get("SAMPLES", "128")),
+               os.environ.get("VIEWS", "").split())
+    if get("--out"):
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(get("--out")))
+        print("SAVED", get("--out"))
