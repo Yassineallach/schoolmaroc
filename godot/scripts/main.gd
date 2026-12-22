@@ -291,7 +291,7 @@ func _next_round() -> void:
 	cam.auto_align = bool(G.setting("auto_cam")) and rnd.mode == "race"
 	cam.avoid_walls = rnd.course.id == "starfall"
 	# falling between floors is part of these two rounds, elsewhere it means you are out of the course
-	cam.hold_height = not rnd.course.id in ["honeycomb", "finalfall", "glide"]
+	cam.hold_height = not rnd.course.id in ["honeycomb", "finalfall", "glide", "flume"]
 	ui.controls.set_action(rnd.course.action)
 	rnd.player_qualified.connect(_on_player_qualified)
 	rnd.player_eliminated.connect(_on_player_eliminated)
@@ -303,7 +303,7 @@ func _next_round() -> void:
 	# the intro card covers the lower half, so arenas sit a little higher in the picture
 	cam.start_flyover(rnd.course.flyover, 4.6, null if rnd.mode == "race" else Vector3(0, -5, 0))
 	var info := Courses.info(r.id)
-	Sfx.play_music("final" if r.final else {"race": "race", "glide": "race", "points": "bounce", "chase": "bounce", "team": "bounce", "bumper": "bounce", "splash": "bounce", "boss": "final"}.get(info.type, "survival"))
+	Sfx.play_music("final" if r.final else {"race": "race", "glide": "race", "points": "bounce", "chase": "bounce", "team": "bounce", "bumper": "bounce", "splash": "bounce", "delivery": "bounce", "boss": "final", "rhythm": ""}.get(info.type, "survival"))
 	Sfx.set_crowd(0.5)
 	stage.set_mood(info.get("mood", "day"))
 	last_tick = -1

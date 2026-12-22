@@ -86,6 +86,8 @@ var step_side := 1.0
 var trail_t := 0.0
 var last_hv := Vector2.ZERO
 var gliding := false           # hanging under an open umbrella
+var seat = null               # a place that carries this racer (inside a cannon), or null
+var ballistic := false        # shot from a cannon: the stick only nudges the flight
 var soaked := 0.0             # the umbrella stays shut this long
 var acted := false            # the action button is still held down
 var push := Vector2.ZERO      # how hard the body is being accelerated, for the floppy lean
@@ -175,6 +177,8 @@ func reset_state() -> void:
 	hopping = false
 	launched = false
 	gliding = false
+	seat = null
+	ballistic = false
 	soaked = 0.0
 	acted = false
 	speed_mul = 1.0
@@ -343,6 +347,16 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 		want_upright = false
 		physics_material_override.friction = 0.0
 		return
+	if seat != null:
+		st.transform.origin = seat
+		st.linear_velocity = Vector3.ZERO
+		grounded = false
+		pending_dv = Vector3.ZERO
+		if input.jump:
+			input.jump = false
+			if round_ref:
+				round_ref.course.on_seat_jump(self)
+		return
 	if want_upright:
 		want_upright = false
 		recover_from = st.transform.basis.orthonormalized()
@@ -360,9 +374,10 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 
 	var v := st.linear_velocity
 	var fast := Vector2(v.x, v.z).length()
-	if fast > MAX_THROW.x:
-		v.x *= MAX_THROW.x / fast
-		v.z *= MAX_THROW.x / fast
+	var most := 32.0 if ballistic else MAX_THROW.x
+	if fast > most:
+		v.x *= most / fast
+		v.z *= most / fast
 	v.y = minf(v.y, MAX_THROW.y)
 	if pending_dv != Vector3.ZERO:
 		v = Vector3(v.x * 0.25, maxf(v.y * 0.3, 0.0), v.z * 0.25) + pending_dv
@@ -388,6 +403,7 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 	if grounded:
 		hopping = false
 		launched = false
+		ballistic = false
 		coyote = 0.12
 		can_dive = true
 		air_t = 0.0
@@ -485,6 +501,8 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 				# steers better than a plain jump, and speed from a boost ring fades slowly
 				var top := maxf(GLIDE_SPEED * speed_mul, rel.length() - 5.0 * dt)
 				rel = _move_towards(rel, mv * top, (22.0 if moving else 7.0) * dt)
+			elif ballistic:
+				rel += mv * 7.0 * dt
 			elif moving:
 				var cap := maxf(max_speed, rel.length())
 				rel = _move_towards(rel, mv * cap, AIR_ACC * dt)

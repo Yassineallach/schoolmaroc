@@ -8,6 +8,7 @@ const MOODS := {
 	"day": {"top": "3f97f5", "horizon": "d3f3ff", "fog": "d9f4ff", "sun": "fff1d6", "sun_e": 0.78, "angle": -54.0, "ambient": "e4e4ff", "amb_e": 0.56, "bounce": "a5f0ee", "bounce_e": 0.24, "shade": 0.95, "deep": "0a78b4", "shallow": "20cdd0", "foam": "e2fff8", "cloud": "ffffff"},
 	"candy": {"top": "8a8cff", "horizon": "ffd3e8", "fog": "ffdcec", "sun": "fff0e4", "sun_e": 0.74, "angle": -58.0, "ambient": "f1e2ff", "amb_e": 0.58, "bounce": "ffc4e6", "bounce_e": 0.24, "shade": 0.92, "deep": "5566dc", "shallow": "5cc4f5", "foam": "ffeef8", "cloud": "fff4fa"},
 	"sunset": {"top": "7a5fe0", "horizon": "ffc08a", "fog": "ffc9a0", "sun": "ffdca8", "sun_e": 0.92, "angle": -38.0, "ambient": "ecdcff", "amb_e": 0.56, "bounce": "ffb79a", "bounce_e": 0.28, "shade": 0.92, "deep": "3f56b8", "shallow": "4aa3d6", "foam": "ffe2b8", "cloud": "ffe2d4"},
+	"polar": {"top": "131a55", "horizon": "4c62c8", "fog": "3d50b0", "sun": "cdd8ff", "sun_e": 0.42, "angle": -58.0, "ambient": "aebcff", "amb_e": 0.5, "bounce": "7fa4ff", "bounce_e": 0.22, "shade": 0.92, "deep": "141c5c", "shallow": "2a62b8", "foam": "a8dcff", "cloud": "7f8fdc"},
 	"night": {"top": "2b2278", "horizon": "9a6ce6", "fog": "8668d6", "sun": "efeaff", "sun_e": 0.66, "angle": -60.0, "ambient": "d2caff", "amb_e": 0.58, "bounce": "8fb4ff", "bounce_e": 0.3, "shade": 0.92, "deep": "242a80", "shallow": "3585e0", "foam": "b8f4ff", "cloud": "b8a8f5"},
 }
 const TOY := [Color("ffd23f"), Color("4cc9f0"), Color("3ccf7a"), Color("ff8c42"), Color("8b5cf6"), Color("ff6fae")]
@@ -147,7 +148,7 @@ func set_mood(m: String) -> void:
 		sea_mat.set_shader_parameter(k, Color(d[k]))
 	cloud_mat.albedo_color = Color(d.cloud)
 	cloud_mat.emission = Color(d.cloud)
-	beams.visible = m == "night" and quality != "low"
+	beams.visible = m in ["night", "polar"] and quality != "low"
 
 func set_sea(y: float) -> void:
 	sea.position = Vector3(0, y, -80)
@@ -169,7 +170,7 @@ func apply_quality(q: String) -> void:
 	env.glow_enabled = q == "high" and not compat
 	env.fog_enabled = q != "low"
 	env.adjustment_enabled = q == "high"
-	beams.visible = mood == "night" and q != "low"
+	beams.visible = mood in ["night", "polar"] and q != "low"
 	for c in clouds:
 		c.visible = q != "low" or c.get_index() % 2 == 0
 	for i in flyers.size():

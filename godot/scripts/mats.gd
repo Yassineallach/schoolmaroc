@@ -132,6 +132,26 @@ static func arrow_tex(a: Color, b: Color) -> ImageTexture:
 	_texs[key] = t
 	return t
 
+## Soft wavy lines that run across the stream.
+static func ripple_tex(a: Color, b: Color) -> ImageTexture:
+	var key := "w%s%s" % [a.to_html(), b.to_html()]
+	if _texs.has(key):
+		return _texs[key]
+	var img := Image.create(128, 128, false, Image.FORMAT_RGBA8)
+	for x in 128:
+		var u := TAU * x / 128.0
+		for y in 128:
+			var most := 0.0
+			for i in 2:
+				var mid := 32.0 + 64.0 * i + 9.0 * sin(u + i * 2.2)
+				# every line is thick in one place and fades out in another
+				var thick := 2.5 + 4.5 * maxf(0.0, sin(u + 1.0 + i * 3.0))
+				most = maxf(most, 1.0 - smoothstep(thick - 1.5, thick + 1.5, absf(y - mid)))
+			img.set_pixel(x, y, a.lerp(b, most))
+	var t := _tex(img)
+	_texs[key] = t
+	return t
+
 static func radial_tex(inner: Color, outer: Color, size := 64) -> ImageTexture:
 	var key := "r%s%s%d" % [inner.to_html(), outer.to_html(), size]
 	if _texs.has(key):

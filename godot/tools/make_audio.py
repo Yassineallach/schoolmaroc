@@ -663,6 +663,30 @@ def party():
     print('party done')
 
 
+def fair():
+    """Sounds of the cannon, slide, tide, sunbeam, parcel, pump, whale and conch rounds."""
+    for i in range(2):
+        k = 1 + 0.12 * i
+        write('boom_%d' % i, mix((0, np.tanh(3 * thump(210 * k, 46, 0.6, 0.15))), (0, puff(0.5, 300, 5200, 0.09)), (0.03, squeak(300 * k, 900 * k, 0.3, 0.35))), 0.95)
+    for i in range(3):
+        k = 1 + 0.12 * i
+        write('pump_%d' % i, mix((0, puff(0.26, 500 * k, 3600, 0.07, 0.02)), (0, squeak(240 * k, 520 * k, 0.16, 0.6)), (0, thump(170, 90, 0.14, 0.05) * 0.7)), 0.8)
+    # a big animal under water: a slow slide with a wobble, and its own echo
+    for i, (a, b, c) in enumerate(((98, 190, 120), (150, 92, 210))):
+        n = N(1.7)
+        f = np.interp(np.linspace(0, 1, n), [0, 0.45, 1], [a, b, c]) * (1 + 0.012 * np.sin(2 * np.pi * 5.2 * T(n)))
+        one = (osc(f, n) + 0.35 * osc(2 * f, n) + 0.12 * osc(3 * f, n)) * env(n, 0.18, 0.9, 0.5, 0.4)
+        write('whale_%d' % i, mix((0, one), (0.28, one * 0.35), (0.56, one * 0.15)), 0.85)
+    write('freeze', mix(*[(0.035 * j, bell(91 + (j * 5) % 13, 0.4, 0.5)) for j in range(7)], (0, puff(0.5, 4000, 11000, 0.16, 0.05) * 0.4)), 0.7)
+    write('doorbell', mix((0, bell(76, 0.6)), (0.17, bell(72, 0.7))), 0.8)
+    n = N(1.1)
+    f = np.interp(np.linspace(0, 1, n), [0, 0.12, 1], [150, 220, 218])
+    write('conch', mix((0, lp(np.tanh(2 * osc(f, n, 'saw')), 1500) * env(n, 0.06, 0.6, 0.35, 0.2)), (0, puff(0.5, 300, 1800, 0.2, 0.05) * 0.5)), 0.85)
+    n = N(2.2)
+    write('wave', sweep_lp(noise(n), 700, 3800, 1.0) * np.interp(np.linspace(0, 1, n), [0, 0.45, 1], [0, 1, 0]) ** 1.5, 0.7)
+    print('fair done')
+
+
 def victory():
     """Winner's fanfare: a scramble up the stairs, two cheeky key lifts and a big landing."""
     st = 60 / 150 / 4
@@ -690,7 +714,7 @@ def victory():
     print('victory done')
 
 
-JOBS = {**{k: functools.partial(song, k) for k in SONGS}, 'sfx': sfx, 'toys': toys, 'party': party, 'victory': victory}
+JOBS = {**{k: functools.partial(song, k) for k in SONGS}, 'sfx': sfx, 'toys': toys, 'party': party, 'fair': fair, 'victory': victory}
 
 
 def _job(k):

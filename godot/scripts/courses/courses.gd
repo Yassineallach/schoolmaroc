@@ -1,19 +1,20 @@
 class_name Courses
 ## Registry of every round.
 
-const RACES := ["whirly", "teeter", "hammer", "gates", "lighthouse", "puffer"]
-const SURVIVALS := ["honeycomb", "spinzone", "raft"]
+const RACES := ["whirly", "teeter", "hammer", "gates", "lighthouse", "puffer", "cannons", "flume", "tide"]
+const SURVIVALS := ["honeycomb", "spinzone", "raft", "sunbeam"]
 const LOGIC := ["memory", "shells"]
 const POINTS := ["starfall"]
 const CHASES := ["ducks"]
-const TEAMS := ["tussle", "harbour"]
+const TEAMS := ["tussle", "harbour", "pumps"]
 const GLIDES := ["glide"]
 const BOSSES := ["crab"]
 const RHYTHMS := ["drums"]
 const BUMPERS := ["bumper"]
 const TAGS := ["clam"]
 const SPLASHES := ["splash"]
-const FINALS := ["summit", "finalfall", "clockout"]
+const DELIVERIES := ["parcels"]
+const FINALS := ["summit", "finalfall", "clockout", "whale", "conch"]
 
 const INFO := {
 	"whirly": {"mood": "day", "name": "Whirly Way", "type": "race", "desc": "Hop the spinning bars, ride the bouncers and dodge the swinging wrecking balls.", "tip": "Jump just before a bar reaches you."},
@@ -37,13 +38,21 @@ const INFO := {
 	"bumper": {"mood": "candy", "name": "Pinball Reef", "type": "bumper", "desc": "Everyone wears a rubber ring! Bounce off the bumpers for points and knock the others off the table for a lot more.", "tip": "Dive to ram. A bumper that glows gives three points."},
 	"clam": {"mood": "sunset", "name": "Clam Jam", "type": "tag", "desc": "A ticking clam is stuck on your head? Touch somebody to pass it on. When it snaps shut, whoever wears it is out.", "tip": "Clam wearers run faster. Without one, keep moving and use the walls."},
 	"splash": {"mood": "day", "name": "Balloon Bash", "type": "splash", "desc": "Water balloon fight! Pick up balloons from the tubs and press THROW. Every racer you soak is a point.", "tip": "Lead your target and hide behind the sand walls. A soaked racer cannot throw for a moment."},
+	"cannons": {"mood": "sunset", "name": "Cannon Cove", "type": "race", "desc": "Climb into a cannon and fire yourself from island to island. It swings all by itself, so the moment is up to you.", "tip": "Press JUMP when the dotted line turns green."},
+	"flume": {"mood": "day", "name": "Flume Frenzy", "type": "race", "desc": "One long, winding water slide. Steer through the bends, hit the arrows and fly over the gaps.", "tip": "Cut the bends, and jump at the end of a ramp if you are slow."},
+	"tide": {"mood": "candy", "name": "Tide Rush", "type": "race", "desc": "Run across the sea floor while the water is out. When the bell rings, climb a rock before the tide washes you back.", "tip": "At high tide little rafts come up. The brave run on over them."},
+	"sunbeam": {"mood": "polar", "name": "Sunbeam Squeeze", "type": "survival", "desc": "It is freezing! Stay in the moving sunbeams to keep warm. Whoever runs out of warmth turns into an ice cube.", "tip": "A crowded beam warms nobody. Look for one with room."},
+	"parcels": {"mood": "day", "name": "Parcel Post", "type": "delivery", "desc": "Grab a parcel and carry it to the house with the same colour and shape. The houses like to change places!", "tip": "Dive into somebody to make them drop their parcel."},
+	"pumps": {"mood": "candy", "name": "Pump Party", "type": "team", "min_players": 8, "desc": "Two teams, two giant balloon fish. Jump on your pumps until your fish goes bang, before the others do it.", "tip": "Sneak over and stand on their valve to let the air out."},
+	"whale": {"mood": "sunset", "name": "Whale Rodeo", "type": "final", "mode": "survival", "desc": "The final takes place on a whale who would rather be alone. It rolls, spouts, slaps its tail and gets the hiccups. Last one on board wins!", "tip": "Watch the words: they say what it does next."},
+	"conch": {"mood": "night", "name": "Golden Conch", "type": "final", "mode": "points", "desc": "Hold the golden conch to earn a point every second, and two on top of the hill. Dive into whoever has it to take it away.", "tip": "The conch blows everybody back when you pick it up. Use that head start."},
 	"clockout": {"mood": "candy", "name": "Clock Out", "type": "final", "mode": "survival", "desc": "A giant clock face. The big hand points at the hour that drops next, and the last racer standing wins.", "tip": "Red floor is about to fall. Keep one jump away from the second hand."},
 	"summit": {"mood": "sunset", "name": "Summit Scramble", "type": "final", "mode": "race", "desc": "First racer to stand on the golden pad at the top wins the show!", "tip": "Only one can win. Grab rivals near the top!"},
 	"finalfall": {"mood": "night", "name": "Final Fall", "type": "final", "mode": "survival", "desc": "Three floors, one winner. The floors start crumbling on their own.", "tip": "Drop down on purpose before your floor runs out."},
 }
 
 static func all() -> Array:
-	return RACES + SURVIVALS + LOGIC + POINTS + CHASES + TEAMS + GLIDES + BOSSES + RHYTHMS + BUMPERS + TAGS + SPLASHES + FINALS
+	return RACES + SURVIVALS + LOGIC + POINTS + CHASES + TEAMS + GLIDES + BOSSES + RHYTHMS + BUMPERS + TAGS + SPLASHES + DELIVERIES + FINALS
 
 ## For the practice list: one of every kind first, then the rest.
 static func by_variety() -> Array:

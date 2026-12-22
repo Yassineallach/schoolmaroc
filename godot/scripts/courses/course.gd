@@ -53,6 +53,10 @@ func on_tile(_tile, _c) -> void:
 func on_action(_c) -> void:
 	pass
 
+## A racer who is being carried pressed jump.
+func on_seat_jump(_c) -> void:
+	pass
+
 ## Speed of the rising air at this place, 0 where there is none.
 func lift_at(_p: Vector3) -> float:
 	return 0.0
@@ -91,7 +95,7 @@ static func ring_spawns(n: int, y: float, radius: float) -> Array:
 	return out
 
 static func in_region(r: Dictionary) -> Dictionary:
-	return {"pos": Vector3(randf_range(r.x[0], r.x[1]), r.y, randf_range(r.z[0], r.z[1])), "yaw": PI}
+	return {"pos": Vector3(randf_range(r.x[0], r.x[1]), r.y, randf_range(r.z[0], r.z[1])), "yaw": r.get("yaw", PI)}
 
 func start_area(k: Kit, w := 24.0, d := 18.0, z := 0.0, y := 0.0) -> void:
 	k.plat(Vector3(0, y - 0.5, z), Vector3(w, 1, d), Color("fff0d2"), Color("ffdca3"))

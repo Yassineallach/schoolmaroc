@@ -62,6 +62,14 @@ func _ready() -> void:
 	_bumper()
 	_clam()
 	_splash()
+	_cannons()
+	_flume()
+	_tide()
+	_sunbeam()
+	_parcels()
+	_pumps()
+	_whale()
+	_conch()
 	print("ROUNDS TEST ", "PASS" if bad == 0 else "FAILED: %d" % bad)
 	get_tree().quit(1 if bad else 0)
 
@@ -72,7 +80,7 @@ func _plans() -> void:
 		for key in ["name", "type", "desc", "tip", "mood"]:
 			if not info.has(key):
 				gaps.append(id + "." + key)
-	check("every round has a name, a text and a mood", gaps.is_empty() and Courses.all().size() == 24, str(gaps) + " %d rounds" % Courses.all().size())
+	check("every round has a name, a text and a mood", gaps.is_empty() and Courses.all().size() == 32, str(gaps) + " %d rounds" % Courses.all().size())
 	var seen := {}
 	var twice := 0
 	var wrong := 0
@@ -400,3 +408,217 @@ func _splash() -> void:
 	c.ammo[l[3]] = 0
 	c.on_action(l[3])
 	check("splash: no balloon, no throw", c.shots.all(func(s): return s.by != l[3] or not s.on))
+
+func _cannons() -> void:
+	var l := make("cannons", 4, 2)
+	var c = rnd.course
+	run(0.05)
+	var g: Dictionary = c.guns[5]
+	l[1].global_position = g.p + Vector3(0.3, 0.85, 0.5)
+	run(0.4)
+	var sits: bool = l[1].seat != null
+	c.on_seat_jump(l[1])
+	run(0.1)
+	var flies: bool = l[1].seat == null and l[1].ballistic
+	l[1].global_position = Vector3(0, 40, 60)
+	run(1.0)
+	check("cannons: walk in to sit, jump to fly, solid again after it", sits and flies and l[1].collision_layer != 0)
+	var worst := 0.0
+	for q in c.guns:
+		# the flight, step by step like the physics does it, against the spot the aim shows
+		var a: float = c.heading(q, 3.0)
+		var v := Vector3(sin(a) * q.flat, q.rise, -cos(a) * q.flat)
+		var p: Vector3 = c._muzzle(q, a) - Vector3(0, 0.55, 0)
+		while v.y > 0.0 or p.y > q.to + 0.85:
+			v.y -= 0.5
+			v *= 1.0 - c.DRAG / 60.0
+			p += v / 60.0
+		var at: Vector3 = c.landing(q, 3.0)
+		worst = maxf(worst, Vector2(p.x - at.x, p.z - at.z).length())
+	check("cannons: a shot lands where the aim says", worst < 0.7, "%.2f m off" % worst)
+	var chance := []
+	for q in c.guns:
+		var ok := 0
+		for i in 400:
+			var t := i * 0.05
+			if c.margin(c.landing(q, t), t + c.airtime(q)) > 0.5:
+				ok += 1
+		chance.append(ok / 4)
+	check("cannons: every gun points at solid ground often enough", chance.min() >= 20, str(chance))
+	l[2].global_position = c.guns[1].p + Vector3(0, 0.85, 0)
+	run(7.3)
+	check("cannons: nobody can stay in there", l[2].seat == null and not c.riding.has(l[2]))
+
+func _flume() -> void:
+	make("flume", 4, 2)
+	var c = rnd.course
+	var steep := 0.0
+	var up := 0.0
+	for i in 318:
+		var u := i * 2.0 + 2.0
+		if c.GAPS.any(func(q): return u > q[0] - 9.0 and u < q[1] + 1.0):
+			continue
+		var d: float = (c.at(u).y - c.at(u + 1.0).y) / Vector2(c.at(u).x - c.at(u + 1.0).x, c.at(u).z - c.at(u + 1.0).z).length()
+		steep = maxf(steep, d)
+		up = minf(up, d)
+	check("flume: downhill all the way, never too steep", up > -0.02 and steep < 0.3, "%.2f to %.2f" % [up, steep])
+	var back := true
+	for i in 300:
+		back = back and c.at(i * 2.0 + 2.0).z < c.at(i * 2.0).z
+	check("flume: it always leads towards the finish", back)
+
+func _tide() -> void:
+	var l := make("tide", 4, 2)
+	var c = rnd.course
+	l[1].global_position = Vector3(0, 0.85, -58)
+	l[2].global_position = Vector3(6.5, c.ROCK_Y + 0.85, -42)
+	run(c.T_LOW - 0.3)
+	var calm: bool = not c.wet.get(l[1], false)
+	run(c.T_MOVE + 1.0)
+	check("tide: the water takes who is on the floor and leaves who is on a rock", calm and c.wet.get(l[1], false) and not c.wet.get(l[2], false), "level %.1f" % c.level)
+	run(c.T_HIGH + 1.6)
+	check("tide: and it goes out again", c.level < 0.0 and not c.wet.get(l[1], false), "level %.1f" % c.level)
+
+func _sunbeam() -> void:
+	var l := make("sunbeam", 12, 6)
+	var c = rnd.course
+	run(0.1)
+	for b in c.beams:
+		b.hold = 99.0
+		b.goal = b.p
+		b.r = 4.0
+	var put := func(who: Contestant, b: Dictionary) -> void:
+		who.global_position = Vector3(b.p.x, 0.85, b.p.y)
+	var on: Array = c.beams.filter(func(b): return b.on)
+	for i in 60:
+		for b in on:
+			b.hold = 99.0
+		put.call(l[1], on[0])
+		for j in 8:
+			put.call(l[2 + j], on[1])
+		run(1.0 / 60.0)
+	check("sunbeam: alone it warms, in a crowd it does not, outside it freezes", c.warmth[l[1]] > 90.0 and c.warmth[l[2]] < 72.0 and c.warmth[l[11]] < c.warmth[l[2]], "%d %d %d" % [c.warmth[l[1]], c.warmth[l[2]], c.warmth[l[11]]])
+	for x in l:
+		x.global_position = Vector3(0, 40, 60)
+	run(25.0)
+	check("sunbeam: no warmth means out, but only as many as may go", rnd.alive_count() == 6, str(rnd.alive_count()))
+
+func _parcels() -> void:
+	var l := make("parcels", 6, 3)
+	var c = rnd.course
+	run(4.0)
+	var q: Dictionary = c.parcels.filter(func(x): return x.state == "ground")[0]
+	q.gold = false
+	q.kind = 2
+	l[1].global_position = q.p + Vector3(0.3, 0.4, 0)
+	run(0.05)
+	var took: bool = c.holding.has(l[1])
+	var wrong: Vector2 = c.door(1)
+	var right: Vector2 = c.door(2)
+	l[1].global_position = Vector3(wrong.x, 0.85, wrong.y)
+	run(0.1)
+	var kept: bool = c.holding.has(l[1]) and l[1].score == 0
+	l[1].global_position = Vector3(right.x, 0.85, right.y)
+	run(0.1)
+	check("parcels: only the right house takes it", took and kept and l[1].score == 1 and not c.holding.has(l[1]) and l[1].speed_mul == 1.0, str(l[1].score))
+	run(1.0)
+	q = c.parcels.filter(func(x): return x.state == "ground")[0]
+	l[2].global_position = q.p + Vector3(0, 0.4, 0)
+	run(0.05)
+	l[2].state = "tumble"
+	run(0.05)
+	check("parcels: a hit makes you drop it", not c.holding.has(l[2]) and q.state != "held" and l[2].speed_mul == 1.0)
+	l[2].state = "normal"
+	l[2].global_position = Vector3(0, 40, 60)
+	var where: Array = c.houses.map(func(h): return h.slot)
+	run(c.SWAP)
+	var after: Array = c.houses.map(func(h): return h.slot)
+	check("parcels: every house moves, and each to its own place", range(4).all(func(i): return where[i] != after[i] and after.count(after[i]) == 1), "%s %s" % [where, after])
+
+func _pumps() -> void:
+	var l := make("pumps", 12, 6)
+	var c = rnd.course
+	for x in l:
+		x.team = x.cid % 2
+	run(0.05)
+	var mine: Dictionary = c.pumps.filter(func(q): return q.team == 0)[0]
+	var theirs: Dictionary = c.pumps.filter(func(q): return q.team == 1)[0]
+	var land := func(who: Contestant, q: Dictionary) -> void:
+		who.grounded = false
+		run(0.02)
+		who.ground_collider = q.body
+		who.grounded = true
+		run(0.02)
+	land.call(l[2], mine)
+	var one: float = c.air[0]
+	land.call(l[2], mine)
+	check("pumps: a pump gives air once and has to come up again", one > 0.0 and c.air[0] == one, "%.2f" % one)
+	land.call(l[2], theirs)
+	check("pumps: the other side's pumps do nothing for you", c.air[0] == one and c.air[1] == 0.0)
+	l[2].ground_collider = null
+	c.air = [50.0, 50.0]
+	l[3].global_position = c.valves[0].p + Vector3(0, 0.85, 0)
+	run(2.0)
+	check("pumps: standing on a valve lets that side's air out", c.air[0] < 49.0 and c.air[1] == 50.0, str(c.air))
+	c.air = [30.0, 99.99]
+	l[3].global_position = Vector3(0, 40, 60)
+	var last: Dictionary = c.pumps.filter(func(q): return q.team == 1)[1]
+	land.call(l[5], last)
+	check("pumps: a full fish bursts and ends the round", c.burst == 1 and c.counts[1] > c.counts[0] and c.duration <= rnd.play_time + 0.1)
+
+func _whale() -> void:
+	var l := make("whale", 6, 1)
+	var c = rnd.course
+	c.act_t = 99.0
+	l[1].global_position = Vector3(1.5, 0.85, 0)
+	l[2].global_position = Vector3(7, 0.85, 0)
+	c.start("spout")
+	run(0.5)
+	var warned: bool = l[1].state == "normal"
+	run(1.2)
+	check("whale: the spout warns first, then throws who stands in the middle", warned and l[1].state == "tumble" and l[2].state == "normal")
+	c.phase_ = "rest"
+	c.act_t = 99.0
+	run(1.0)
+	l[1].global_position = Vector3(0, 40, 60)
+	l[3].global_position = Vector3(3, 0.85, 0)
+	l[4].global_position = Vector3(5, 3.0, 0)
+	c.start("tail")
+	run(3.6)
+	check("whale: the wave takes who stands, not who jumps", l[3].state == "tumble" and l[4].state == "normal")
+	c.play = 0.0
+	var soft: float = c.heat() + c.fury()
+	c.play = 80.0
+	check("whale: it gets worse and worse", soft == 0.0 and c.heat() == 1.0 and c.fury() == 1.0)
+
+func _conch() -> void:
+	var l := make("conch", 5, 1)
+	var c = rnd.course
+	run(0.1)
+	l[1].global_position = Vector3(0, 3.85, 0)
+	l[2].global_position = Vector3(2.5, 3.85, 0)
+	run(0.1)
+	check("conch: picking it up blows the others back", c.who == l[1] and l[2].stats.knocks == 1)
+	l[2].global_position = Vector3(0, 40, 60)
+	run(2.1)
+	var top: int = l[1].score
+	l[1].global_position = Vector3(14, 0.85, 0)
+	run(2.0)
+	check("conch: a point a second, two on the hill", top == 4 and l[1].score == 6, "%d %d" % [top, l[1].score])
+	l[3].global_position = Vector3(14.8, 0.85, 0)
+	run(0.1)
+	var safe: bool = c.who == l[1]
+	l[3].state = "dive"
+	run(0.05)
+	check("conch: only a dive takes it away", safe and c.who == l[3] and l[1].speed_mul == 1.0)
+	l[1].global_position = Vector3(0, 40, 60)
+	l[3].hit_immune = 0.0
+	run(1.4)
+	l[3].state = "tumble"
+	run(0.05)
+	check("conch: a tumble drops it", c.who == null and c.state == "fly")
+	l[3].global_position = Vector3(0, 40, 60)
+	l[4].global_position = Vector3(12, 0.85, 0)
+	c.take(l[4], rnd)
+	run(c.points_goal + 0.5)
+	check("conch: the first to fill the bar wins the round", rnd.qualified.size() == 1 and rnd.qualified[0] == l[4], str(rnd.qualified.size()))
