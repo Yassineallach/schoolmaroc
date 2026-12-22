@@ -72,6 +72,9 @@ func _screens(shape: Vector2i, text: float, left: bool) -> void:
 		"puzzle lead": func() -> void: main._page._pick_tool("cut"),
 		"puzzle notes": func() -> void: main._page._pick_tool("note"),
 		"puzzle says": func() -> void: main._page._say("These leads do not belong here. Go back undoes it and all that followed."),
+		"puzzle bank": func() -> void: main.open_pane("15-15"),
+		"puzzle crowded": func() -> void: main.open_pane("39-20"),
+		"puzzle again": func() -> void: main.open_pane(hard),
 		"rule card": func() -> void: RuleCard.open(main._page, "compass", {}, true),
 		"more": func() -> void: main._page._open_more(),
 		"solved": func() -> void:

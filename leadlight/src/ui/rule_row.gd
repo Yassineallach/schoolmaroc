@@ -73,18 +73,21 @@ func is_broken() -> bool:
 	return _state == "broken"
 
 
+## Whether the shapes lie under the sentence, because beside it they would squeeze it.
+func _under() -> bool:
+	return _shapes.size() > 3 or (_shapes.size() > 0 and size.x - 74 - _shapes.size() * 58 < 230)
+
+
 func _fit() -> void:
 	var left := 66.0
-	var right := 8.0 + _shapes.size() * 58.0
-	if _shapes.size() > 3:
-		right = 8.0
+	var right := 8.0 if _under() else 8.0 + _shapes.size() * 58.0
 	_text.position = Vector2(left, 0)
 	_text.size = Vector2(size.x - left - right, 0)
 	var high := maxf(tall, Kit.text_height(_text) + 12)
-	if _shapes.size() > 3:
+	if _under():
 		high += 56
 	custom_minimum_size.y = high
-	_text.size.y = high - (56 if _shapes.size() > 3 else 0)
+	_text.size.y = high - (56 if _under() else 0)
 	queue_redraw()
 
 
@@ -109,7 +112,7 @@ func _draw() -> void:
 	for i in _shapes.size():
 		var x := size.x - 8 - (_shapes.size() - i) * 58 + 29
 		var y := size.y / 2
-		if _shapes.size() > 3:
+		if _under():
 			x = 66 + 29 + i * 66
 			y = size.y - 32
 		Tokens.shape(self, Shapes.parse(_shapes[i]), Vector2(x, y), 46, Kit.INK)

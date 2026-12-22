@@ -330,7 +330,8 @@ func _refresh_status() -> void:
 	_redo.queue_redraw()
 	var now := board.tally()
 	if not state.can_undo() and not state.cuts.has(1) and state.brushed.is_empty():
-		_status.text = START + (" Pinch to zoom." if board.cell_size() < 80 else "")
+		# After a few panes everybody knows how, and the rules need the room more.
+		_status.text = ((START if Save.solved.size() < 8 else "") + (" Pinch to zoom." if board.cell_size() < 80 else "")).strip_edges()
 	elif Save.settings.live_check and now.all > 1:
 		_status.text = "%d of %d pieces fit so far." % [now.fit, now.all]
 	else:
