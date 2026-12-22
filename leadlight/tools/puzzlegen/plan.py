@@ -134,7 +134,8 @@ def frame(rng, score, motifs, used, rules):
 
 def pick_rules(rng, main, mates, score, slot):
     """The main rule and enough partners for the score, all of which work together."""
-    want = 0 if score < 6.2 else 1 if score < 11 else rng.choice([1, 2]) if score < 15.5 else 2 if score < 20 else rng.choice([2, 3])
+    # A greatest size alone leaves too many answers, however small the pane.
+    want = int(main == "maximum") if score < 6.2 else 1 if score < 11 else rng.choice([1, 2]) if score < 15.5 else 2 if score < 20 else rng.choice([2, 3])
     rules = [main] if main else []
     pool = mates[:]
     rng.shuffle(pool)
