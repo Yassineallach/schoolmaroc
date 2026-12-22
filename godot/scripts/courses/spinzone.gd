@@ -18,8 +18,10 @@ func _init() -> void:
 
 func build(k: Kit, _round) -> void:
 	k.cyl_plat(Vector3(0, -0.5, 0), 15.0, 1.0, Color("d8ecff"), Color.WHITE, Mats.BLUE, 48)
+	for i in 3:
+		k.floor_ring(Vector3(0, 0.01, 0), 4.0 + i * 4.5, 1.1, [Color("c9b6ff"), Color("a8d8ff"), Color("ffc1dd")][i])
 	k.sweeper(Vector3.ZERO, 15.0, 0.55, low, 1.0, 0.0, 1, 0.38, Mats.RED, 4.5, true, false, true, 3.6)
-	k.sweeper(Vector3.ZERO, 15.0, 2.5, high, 1.0, 0.0, 1, 0.5, Mats.PURPLE, 5.5, false, true, false)
+	k.sweeper(Vector3.ZERO, 15.0, 2.5, high, 1.0, 0.0, 1, 0.5, Mats.HOT, 5.5, false, true, false)
 	k.pillar(Vector3.ZERO, 4.0, -1, -22, Mats.BLUE)
 	k.bleachers(Vector3(0, -2, -22), 0.0, 20)
 	k.bleachers(Vector3(0, -2, 22), PI, 20)

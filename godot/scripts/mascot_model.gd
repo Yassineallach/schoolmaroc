@@ -76,6 +76,10 @@ var shadows := true
 
 var sq := 1.0
 var sq_v := 0.0
+## Floppy lean: a loose spring that trails behind whatever the body does (x = sideways, y = forward).
+var lean := Vector2.ZERO
+var lean_v := Vector2.ZERO
+var bob := 0.0
 var t := randf() * 10.0
 var air_t := 0.0
 var land_t := 0.0
@@ -672,6 +676,15 @@ func _build_acc(id: String) -> Node3D:
 func kick(amount: float) -> void:
 	sq_v += amount
 
+## A shove from outside: the body flops over and springs back.
+func flop(side: float, ahead: float) -> void:
+	lean_v += Vector2(side, ahead)
+
+func main_color() -> Color:
+	if team != null:
+		return G.COLORS[team]
+	return G.COLORS.get(look.get("suit" if look.get("skin") == "dino" else "upper", "orange"), Color.WHITE)
+
 func _play(name: String, speed := 1.0, blend := 0.12) -> void:
 	player.speed_scale = speed
 	if clip != name:
@@ -695,6 +708,16 @@ func animate(dt: float, st: Dictionary) -> void:
 	sq += sq_v * dt
 	var s := clampf(sq, 0.65, 1.4)
 	squash.scale = Vector3(1.0 / sqrt(s), s, 1.0 / sqrt(s))
+	# speeding up tips the body back, braking throws it forward, turning swings it outwards
+	var pushed: Vector2 = st.get("lean", Vector2.ZERO)
+	var want := (pushed * -0.0085).limit_length(0.42)
+	if grounded and state == "normal":
+		want.y += 0.012 * speed
+		bob += dt * speed * 1.45
+		want.x += sin(bob) * 0.012 * minf(speed, 8.0)
+	lean_v += ((want - lean) * 95.0 - lean_v * 7.5) * dt
+	lean = (lean + lean_v * dt).limit_length(0.6)
+	squash.rotation = Vector3(lean.y, 0.0, -lean.x) if state != "tumble" else Vector3.ZERO
 
 	match state:
 		"tumble":
@@ -705,6 +728,8 @@ func animate(dt: float, st: Dictionary) -> void:
 			_play("GetUp", 3.4, 0.08)
 		"stun":
 			_play("Stumble", 1.8)
+		"climb":
+			_play("Hold", 1.6, 0.06)
 		_:
 			if st.get("celebrate", false):
 				_play(happy)

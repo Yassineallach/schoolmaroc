@@ -520,6 +520,7 @@ func _build_settings() -> Control:
 	b.add_child(_choice("Bot skill", "difficulty", [["easy", "Easy"], ["normal", "Normal"], ["hard", "Hard"]]))
 	b.add_child(_choice("Qualifying spots", "qualify", [["generous", "Generous"], ["normal", "Normal"], ["tight", "Tight"]]))
 	b.add_child(_toggle("Reduce motion", "reduce_motion"))
+	b.add_child(_toggle("Vibration", "vibration"))
 	b.add_child(_toggle("Show FPS", "show_fps"))
 	b.add_child(UIKit.button("CHANGE KEYS", func() -> void: show_screen("keys"), UIKit.SKY, 20, Vector2(0, 50)))
 	var rst := UIKit.button("RESET PROGRESS", func() -> void:
@@ -885,6 +886,16 @@ func set_spectate(on: bool, name_text := "") -> void:
 func set_fast(on: bool) -> void:
 	fast_btn.add_theme_stylebox_override("normal", UIKit.box(UIKit.YELLOW if on else UIKit.SKY, 26, 4, UIKit.INK, 6, 22))
 
+## A HUD pill jumps when its number changes.
+func bump(c: Control, size := 1.18) -> void:
+	if G.calm():
+		return
+	c.pivot_offset = c.size / 2
+	c.scale = Vector2.ONE * size
+	c.create_tween().tween_property(c, "scale", Vector2.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+var hud_before := ""
+
 func update_hud(rnd: Round, idx: int, total: int, practice: bool) -> void:
 	var s := rnd.hud_status()
 	var l: Label = status_pill.get_node("L")
@@ -904,6 +915,12 @@ func update_hud(rnd: Round, idx: int, total: int, practice: bool) -> void:
 		l.text = "QUALIFIED  %d / %d" % [s.qualified, s.target] if not rnd.is_final else "FIRST TO THE TOP WINS"
 	else:
 		l.text = "ALIVE  %d" % s.alive + ("" if rnd.is_final else "  ·  NEED %d" % s.target)
+	# only real changes, not the countdown text of the memory round
+	var now := "%s|%s|%s" % [s.get("qualified", ""), s.get("alive", ""), s.get("score", "")]
+	if now != hud_before and not told:
+		if hud_before != "" and rnd.phase == "play":
+			bump(status_pill, 1.12)
+		hud_before = now
 	var tl: float = s.time_left
 	timer_label.text = "%d:%02d" % [int(tl) / 60, int(tl) % 60]
 	timer_label.add_theme_color_override("font_color", UIKit.RED if tl < 10 else UIKit.INK)
@@ -917,10 +934,15 @@ func big(text: String, color := UIKit.YELLOW, dur := 1.0, size := 120) -> void:
 	big_label.pivot_offset = big_label.size / 2
 	if big_tween:
 		big_tween.kill()
-	big_label.scale = Vector2.ONE if G.calm() else Vector2(0.3, 0.3)
+	big_label.scale = Vector2.ONE if G.calm() else Vector2(1.9, 1.9)
+	big_label.rotation = 0.0 if G.calm() else randf_range(-0.09, 0.09)
 	big_label.modulate.a = 1.0
 	big_tween = create_tween()
-	big_tween.tween_property(big_label, "scale", Vector2.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	# slams down from above, overshoots and settles
+	big_tween.tween_property(big_label, "scale", Vector2(0.9, 0.9), 0.11).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	big_tween.parallel().tween_property(big_label, "rotation", -big_label.rotation * 0.4, 0.11)
+	big_tween.tween_property(big_label, "scale", Vector2.ONE, 0.26).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	big_tween.parallel().tween_property(big_label, "rotation", 0.0, 0.26)
 	big_tween.tween_interval(dur)
 	big_tween.tween_property(big_label, "modulate:a", 0.0, 0.25)
 	big_tween.tween_callback(func() -> void: big_label.visible = false)

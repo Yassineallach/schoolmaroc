@@ -57,7 +57,7 @@ var data := {
 	"progress": {"xp": 0, "level": 1, "wins": 0, "shows": 0, "rounds_qualified": 0},
 	"settings": {"music": 0.6, "sfx": 0.8, "quality": "auto", "difficulty": "normal", "qualify": "normal",
 		"sensitivity": 1.0, "auto_cam": true, "control_size": 1.0, "left_handed": false, "show_fps": false,
-		"reduce_motion": false, "menu_sfx": 0.8, "keys": {}},
+		"reduce_motion": false, "vibration": true, "menu_sfx": 0.8, "keys": {}},
 }
 
 ## Keyboard actions and their usual keys. Arrow keys always move as well.

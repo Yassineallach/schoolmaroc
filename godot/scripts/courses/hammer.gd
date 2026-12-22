@@ -99,7 +99,7 @@ func build(k: Kit, _round) -> void:
 	for x in [-4.0, 4.0]:
 		k.bounce_pad(Vector3(x, 0, -127), Vector2(3.6, 3), 16.5, Vector2(0, -2.5))
 	k.plat(Vector3(0, 1.5, -134), Vector3(16, 5, 10), Color("d8ffef"), Color("b5f5dc"), Mats.MINT)
-	k.sweeper(Vector3(0, 4, -133.5), 7.5, 0.6, Callable(), 1.4, 0.0, 1, 0.38, Mats.PURPLE, 8.0)
+	k.sweeper(Vector3(0, 4, -133.5), 7.5, 0.6, Callable(), 1.4, 0.0, 1, 0.38, Mats.HOT, 8.0)
 	for x in [-4.0, 4.0]:
 		k.bounce_pad(Vector3(x, 4, -137.5), Vector2(3.6, 2.6), 16.5, Vector2(0, -2.5))
 	finish_zone(k, -139, 8, 22, 20, -146)

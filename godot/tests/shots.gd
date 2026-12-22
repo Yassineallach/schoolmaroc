@@ -77,6 +77,7 @@ func _ready() -> void:
 			G.data.settings.quality = "high"
 			main._apply_settings()
 			main.autoplay = true
+			main.filming = true
 			main.start_practice(args[2])
 			main.player.persona = {"type": "speedy", "speed": 1.0, "skill": 1.0, "caution": 0.6, "aggression": 0.0, "mistake": 0.0, "wobble": 0.1, "dive": 0.3}
 			main.rnd.player.brain = BotBrain.new(main.player, main.rnd, main.player.persona)
@@ -86,6 +87,43 @@ func _ready() -> void:
 			main.ui.controls.show_touch = false
 			print("clip starts at frame ", Engine.get_process_frames())
 			await get_tree().create_timer(float(args[3])).timeout
+		"impact":
+			# a real hit without autopilot: stars, hit-pause, camera, and time runs normally again afterwards
+			main.start_practice("whirly")
+			main.intro_t = 0.05
+			await _wait(0.4)
+			main.rnd.countdown = 0.1
+			await _wait(0.6)
+			var p: Contestant = main.player
+			print("before: speed of time ", Engine.time_scale)
+			p.knock(Vector3(6, 7, 5), true)
+			main.rnd.jolt("hit", 1.0)
+			await get_tree().process_frame
+			await get_tree().process_frame
+			print("hit-pause: ", Engine.time_scale)
+			for i in 9:
+				await get_tree().process_frame
+			await _shot("impact")
+			await _wait(0.8)
+			print("after: ", Engine.time_scale)
+			main.slow_motion(0.35, 5.0)
+			await get_tree().process_frame
+			main.pause()
+			await get_tree().process_frame
+			await get_tree().process_frame
+			print("paused in slow motion: ", Engine.time_scale)
+			main.to_menu()
+			await get_tree().process_frame
+			await get_tree().process_frame
+			print("back in the menu: ", Engine.time_scale, " crowd ", Sfx.crowd_level, " mood ", main.stage.mood)
+			p.look.skin = "classic"
+			G.data.settings.reduce_motion = true
+			main.slow_motion(0.1, 1.0)
+			main.cam.shake_amt = 0.0
+			main.cam.shake(1.0)
+			main.cam.kick(50.0)
+			await get_tree().process_frame
+			print("reduced motion: time ", Engine.time_scale, " shake ", main.cam.shake_amt)
 		"pause":
 			main.start_practice("honeycomb")
 			await _wait(9.0)

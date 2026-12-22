@@ -10,6 +10,15 @@ var last_manual := -100.0
 var sensitivity := 1.0
 var auto_align := true
 var shake_amt := 0.0
+## Springs that kick the picture: field of view and height. Both always return to rest.
+var fov_kick := 0.0
+var fov_v := 0.0
+var dip := 0.0
+var dip_v := 0.0
+var speed_fov := 0.0
+var ahead := Vector3.ZERO
+var noise := FastNoiseLite.new()
+const FOV := 62.0
 var mode := "follow"
 var fly_curve: Curve3D
 var fly_t := 0.0
@@ -22,7 +31,8 @@ var avoid_walls := false
 var reach := 1.0
 
 func _ready() -> void:
-	fov = 62.0
+	fov = FOV
+	noise.frequency = 1.0
 	near = 0.2
 	far = 600.0
 
@@ -79,13 +89,31 @@ func _fly(dt: float) -> void:
 
 func shake(a: float) -> void:
 	if not G.calm():
-		shake_amt = maxf(shake_amt, a)
+		shake_amt = minf(1.0, maxf(shake_amt, a))
 
-func follow(dt: float, target: Vector3, instant := false, moving := false) -> void:
+## A push on the camera: wide > 0 opens the view for a moment, down > 0 makes it sink.
+func kick(wide: float, down := 0.0) -> void:
+	if not G.calm():
+		fov_v += wide
+		dip_v -= down
+
+func follow(dt: float, target: Vector3, instant := false, moving := false, vel := Vector3.ZERO) -> void:
 	clock += dt
 	if mode == "fly" and fly_curve:
+		fov = FOV
 		_fly(dt)
 		return
+	var sdt := minf(dt, 0.033)
+	fov_v += (-fov_kick * 130.0 - fov_v * 15.0) * sdt
+	fov_kick += fov_v * sdt
+	dip_v += (-dip * 160.0 - dip_v * 16.0) * sdt
+	dip += dip_v * sdt
+	# running flat out opens the view a little, and it looks where you are heading
+	var hs := Vector2(vel.x, vel.z).length()
+	var calm := G.calm()
+	speed_fov = lerpf(speed_fov, 0.0 if calm else clampf((hs - 5.0) * 0.75, 0.0, 6.0), 1.0 - exp(-dt * 3.0))
+	fov = FOV + fov_kick + speed_fov
+	ahead = ahead.lerp(Vector3.ZERO if calm or mode != "follow" else (Vector3(vel.x, clampf(vel.y, -14.0, 0.0) * 0.8, vel.z) * 0.11).limit_length(1.3), 1.0 - exp(-dt * 2.6))
 	if mode == "orbit":
 		yaw += dt * 0.35
 	if auto_align and moving and mode == "follow" and clock - last_manual > 2.5:
@@ -107,8 +135,12 @@ func follow(dt: float, target: Vector3, instant := false, moving := false) -> vo
 		reach = want if want < reach else move_toward(reach, want, dt * 1.2)
 		pos = eye.lerp(pos, reach)
 	if shake_amt > 0.0:
-		shake_amt = maxf(0.0, shake_amt - dt * 1.8)
-		var s := shake_amt * 0.35
-		pos += Vector3(randf_range(-0.5, 0.5) * s, randf_range(-0.5, 0.5) * s, 0)
-	global_position = pos
-	look_at(smooth + Vector3(0, 1.4, 0))
+		shake_amt = maxf(0.0, shake_amt - dt * 1.7)
+	global_position = pos + Vector3(0, dip, 0)
+	look_at(smooth + ahead + Vector3(0, 1.4 + dip * 0.6, 0))
+	if shake_amt > 0.0:
+		# smooth noise, squared: small knocks stay small, big ones really rattle
+		var s := shake_amt * shake_amt
+		var q := clock * 26.0
+		rotate_object_local(Vector3.FORWARD, noise.get_noise_2d(q, 0.0) * s * 0.075)
+		translate_object_local(Vector3(noise.get_noise_2d(q, 50.0), noise.get_noise_2d(q, 90.0), 0) * s * 0.75)

@@ -7,6 +7,7 @@ signal camera_drag(delta: Vector2)
 
 var move := Vector2.ZERO
 var jump := false
+var jump_held := false
 var dive := false
 var grab := false
 var enabled := true
@@ -58,6 +59,7 @@ func _ring_tex(size: int) -> ImageTexture:
 func reset() -> void:
 	move = Vector2.ZERO
 	jump = false
+	jump_held = false
 	dive = false
 	grab = false
 	stick_touch = -1
@@ -98,6 +100,8 @@ func _press(k: String, down: bool) -> void:
 			jump = true
 		elif k == "dive":
 			dive = true
+	if k == "jump":
+		jump_held = down
 	if k == "grab":
 		grab = down
 	queue_redraw()
@@ -145,13 +149,15 @@ func _input(event: InputEvent) -> void:
 		var code: int = event.physical_keycode
 		if code == G.key_for("grab"):
 			grab = event.pressed
-		elif event.pressed and code == G.key_for("jump"):
-			jump = true
+		elif code == G.key_for("jump"):
+			jump_held = event.pressed
+			jump = jump or event.pressed
 		elif event.pressed and code == G.key_for("dive"):
 			dive = true
 	elif event is InputEventJoypadButton:
 		match event.button_index:
 			JOY_BUTTON_A:
+				jump_held = event.pressed
 				if event.pressed:
 					jump = true
 			JOY_BUTTON_X, JOY_BUTTON_B:

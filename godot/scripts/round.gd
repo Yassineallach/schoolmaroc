@@ -9,6 +9,8 @@ signal over
 signal ended
 ## Big message for the player (text, colour).
 signal announce(text: String, color: Color)
+## Something physical happened to the watched racer: "hit", "land", "bounce", "dive", "fall" (0..1).
+signal jolted(kind: String, force: float)
 
 var course: Course
 var kit: Kit
@@ -129,15 +131,20 @@ func knock_from_hitter(c: Contestant, hit: Mover) -> void:
 	var power := hit.hit_power * clampf(sp / 7.0, 0.6, 1.35)
 	if OS.has_environment("WOB_DEBUG"):
 		print("HIT %s y=%.2f z=%.1f gr=%s st=%s sp=%.1f mover=%s t=%.2f" % [c.display_name, p.y, p.z, c.grounded, c.state, sp, hit.global_position, time])
+	var before := c.hit_immune
 	c.knock(Vector3(h.x * power, 3.0 + hit.hit_up * power * 0.7, h.y * power), sp > 3.0)
-	if c == watch and get_parent().has_method("shake"):
-		get_parent().shake(0.35)
+	if c == watch and before <= 0.0:
+		jolt("hit", clampf(power / 15.0, 0.5, 1.0))
+
+func jolt(kind: String, force: float) -> void:
+	jolted.emit(kind, force)
 
 func char_bump(a: Contestant, b: Contestant) -> void:
 	var va := a.linear_velocity
 	var vb := b.linear_velocity
 	var rel := Vector2(va.x - vb.x, va.z - vb.z).length()
 	if rel < 7.0:
+		_shove(a, b, rel)
 		return
 	var hitter := a
 	var victim := b
@@ -145,9 +152,30 @@ func char_bump(a: Contestant, b: Contestant) -> void:
 		hitter = b
 		victim = a
 	if hitter.state != "dive" and rel < 10.0:
+		_shove(a, b, rel)
 		return
 	var hv := Vector2(hitter.linear_velocity.x, hitter.linear_velocity.z).normalized()
 	victim.knock(Vector3(hv.x * 5, 3.5, hv.y * 5), rel > 11.0)
+
+## Running into each other: both wobble and squeak, nobody loses control.
+func _shove(a: Contestant, b: Contestant, rel: float) -> void:
+	if rel < 2.5 or a.shove_cd > 0.0 or b.shove_cd > 0.0:
+		return
+	var d := b.global_position - a.global_position
+	d.y = 0.0
+	if d.length() < 0.05:
+		return
+	d = d.normalized()
+	for pair in [[a, -d], [b, d]]:
+		var c: Contestant = pair[0]
+		var f: Vector3 = c.facing()
+		c.shove_cd = 0.35
+		var k: float = clampf(rel * 0.55, 1.2, 4.0)
+		c.model.flop((pair[1].x * f.z - pair[1].z * f.x) * k, (pair[1].x * f.x + pair[1].z * f.z) * k)
+		if c.state == "normal":
+			c.linear_velocity += pair[1] * minf(rel * 0.22, 1.5)
+	if a == watch or b == watch:
+		Sfx.play("bump", a.global_position, clampf(rel / 9.0, 0.3, 0.7))
 
 func on_tile(tile, c: Contestant) -> void:
 	# floors only start crumbling once the round is live (not during intro/countdown)
@@ -159,7 +187,8 @@ func add_points(c: Contestant, n: int) -> void:
 		return
 	c.score += n
 	if c == watch:
-		Sfx.play("ding")
+		# each star rings a little higher than the last
+		Sfx.play("star", null, 0.9, 0.0, 1.0 + 0.05 * minf(c.score, 12))
 		if c.is_player:
 			announce.emit("+%d" % n, Color("ffd23f"))
 	if c.score >= course.points_goal:
@@ -186,6 +215,9 @@ func _rules(dt: float) -> void:
 				print("FALL %s x=%.1f z=%.1f st=%s" % [c.display_name, p.x, p.z, c.state])
 			Fx.splash(Vector3(p.x, course.sea_y + 0.4, p.z))
 			Sfx.play("splash", p)
+			Sfx.voice("fall", c, 0.7 if c == watch else 0.45)
+			if c == watch:
+				jolt("fall", 1.0)
 			if mode == "survival" and c.status == "active":
 				# several can fall in the same moment: never drop below the promised number
 				if alive_count() > target:
@@ -248,6 +280,8 @@ func qualify(c: Contestant) -> void:
 		player_qualified.emit(c)
 	elif watch and c.global_position.distance_to(watch.global_position) < 25:
 		Sfx.play("ding", c.global_position, 0.6)
+		Sfx.voice("yay", c, 0.5)
+	Kit.cheer = minf(1.0, Kit.cheer + (1.0 if c.is_player else 0.35))
 	if mode == "race" or mode == "points":
 		Fx.confetti(c.global_position + Vector3(0, 1, 0), 14, 2.0)
 

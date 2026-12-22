@@ -45,7 +45,7 @@ func build(k: Kit, _round) -> void:
 	k.plat(Vector3(0, 3.4, -122), Vector3(8, 1.2, 36), Color("ffe3f1"), Color("ffc9e3"), Mats.EDGE, "stripe")
 	var zs := [-110.0, -117.0, -124.0, -131.0]
 	for i in zs.size():
-		k.pendulum(Vector3(0, 16, zs[i]), 11.0, 1.6, 1.0, 1.7 + i * 0.08, i * 1.3, "z", Mats.PURPLE if i % 2 else Mats.BLUE)
+		k.pendulum(Vector3(0, 16, zs[i]), 11.0, 1.6, 1.0, 1.7 + i * 0.08, i * 1.3, "z", Mats.HOT if i % 2 else Mats.ORANGE)
 	k.pillar(Vector3(0, 0, -122), 1.6, 2.8, -22)
 
 	# landing, spinning discs and stepping stones

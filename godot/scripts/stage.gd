@@ -1,14 +1,33 @@
 class_name Stage
 extends Node3D
-## Persistent environment: sky, sun, lagoon, clouds and floating decorations.
+## Persistent environment: sky, sun, lagoon, clouds and a floating fairground of giant inflatables.
+## Every round picks a mood (time of day); set_mood() recolours sky, light, fog and water.
+
+const MOODS := {
+	"day": {"top": "4d8fe8", "horizon": "ffe2bd", "fog": "ffe6cb", "sun": "fff3e3", "sun_e": 0.95, "angle": -52.0, "ambient": "e6ecff", "amb_e": 0.5, "deep": "085c8f", "shallow": "1ab8bd", "foam": "ccfaf0", "cloud": "ffffff"},
+	"candy": {"top": "7f8df5", "horizon": "ffc9dd", "fog": "ffd6e4", "sun": "fff0ee", "sun_e": 0.95, "angle": -58.0, "ambient": "f3e8ff", "amb_e": 0.52, "deep": "4a57c4", "shallow": "4fb4e6", "foam": "ffe6f4", "cloud": "fff0f8"},
+	"sunset": {"top": "6a55c9", "horizon": "ffb173", "fog": "ffbe8e", "sun": "ffdfb4", "sun_e": 1.0, "angle": -34.0, "ambient": "efe0ff", "amb_e": 0.5, "deep": "33479e", "shallow": "3f8fc0", "foam": "ffd7a6", "cloud": "ffd9c9"},
+	"night": {"top": "231c63", "horizon": "8a5fd0", "fog": "7a5cc4", "sun": "f3ecff", "sun_e": 0.86, "angle": -60.0, "ambient": "d6cfff", "amb_e": 0.6, "deep": "1c1f66", "shallow": "2f74c9", "foam": "a9f0ff", "cloud": "a99be8"},
+}
+const TOY := [Color("ffd23f"), Color("4cc9f0"), Color("3ccf7a"), Color("ff8c42"), Color("8b5cf6"), Color("ff6fae")]
 
 var env: Environment
+var sky_mat: ProceduralSkyMaterial
 var sun: DirectionalLight3D
 var sea: MeshInstance3D
+var sea_mat: ShaderMaterial
+var cloud_mat: StandardMaterial3D
 var decor: Node3D
 var clouds: Array = []
+var bobbing: Array = []        # [node, height, size of the bob, phase, turn speed]
+var wheels: Array = []
+var flyers: Array = []
+var beams: Node3D
+var beam_mat: StandardMaterial3D
+var parade: MascotModel
 var t := 0.0
 var quality := "high"
+var mood := ""
 
 const SEA_SHADER := """
 shader_type spatial;
@@ -40,24 +59,17 @@ func _ready() -> void:
 	var we := WorldEnvironment.new()
 	env = Environment.new()
 	var sky := Sky.new()
-	var sm := ProceduralSkyMaterial.new()
-	sm.sky_top_color = Color("4d8fe8")
-	sm.sky_horizon_color = Color("ffe2bd")
-	sm.ground_horizon_color = Color("ffe2bd")
-	sm.ground_bottom_color = Color("2f8fa8")
-	sm.sun_angle_max = 20.0
-	sm.sky_curve = 0.12
-	sky.sky_material = sm
+	sky_mat = ProceduralSkyMaterial.new()
+	sky_mat.sun_angle_max = 20.0
+	sky_mat.sky_curve = 0.12
+	sky.sky_material = sky_mat
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	# a flat, slightly violet ambient keeps every colour true (sky light tinted shadows blue)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("e6ecff")
-	env.ambient_light_energy = 0.5
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	env.tonemap_exposure = 1.0
 	env.fog_enabled = true
-	env.fog_light_color = Color("ffe6cb")
 	# clear around the player, soft in the distance
 	env.fog_mode = Environment.FOG_MODE_DEPTH
 	env.fog_density = 0.75
@@ -70,9 +82,6 @@ func _ready() -> void:
 	add_child(we)
 
 	sun = DirectionalLight3D.new()
-	sun.rotation = Vector3(deg_to_rad(-52), deg_to_rad(-35), 0)
-	sun.light_energy = 0.95
-	sun.light_color = Color("fff3e3")
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance = 60.0
@@ -87,17 +96,40 @@ func _ready() -> void:
 	sea.mesh = pm
 	var sh := Shader.new()
 	sh.code = SEA_SHADER
-	var mat := ShaderMaterial.new()
-	mat.shader = sh
-	sea.material_override = mat
+	sea_mat = ShaderMaterial.new()
+	sea_mat.shader = sh
+	sea.material_override = sea_mat
 	sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(sea)
 
 	decor = Node3D.new()
 	add_child(decor)
-	_build_decor()
+	_build_clouds()
+	_build_fair()
 	set_sea(-12.0)
+	set_mood("day")
 	apply_quality(G.setting("quality"))
+
+func set_mood(m: String) -> void:
+	if m == mood:
+		return
+	mood = m
+	var d: Dictionary = MOODS[m]
+	sky_mat.sky_top_color = Color(d.top)
+	sky_mat.sky_horizon_color = Color(d.horizon)
+	sky_mat.ground_horizon_color = Color(d.horizon)
+	sky_mat.ground_bottom_color = Color(d.shallow)
+	env.fog_light_color = Color(d.fog)
+	env.ambient_light_color = Color(d.ambient)
+	env.ambient_light_energy = d.amb_e
+	sun.light_color = Color(d.sun)
+	sun.light_energy = d.sun_e
+	sun.rotation = Vector3(deg_to_rad(d.angle), deg_to_rad(-35), 0)
+	for k in ["deep", "shallow", "foam"]:
+		sea_mat.set_shader_parameter(k, Color(d[k]))
+	cloud_mat.albedo_color = Color(d.cloud)
+	cloud_mat.emission = Color(d.cloud)
+	beams.visible = m == "night" and quality != "low"
 
 func set_sea(y: float) -> void:
 	sea.position = Vector3(0, y, -80)
@@ -116,57 +148,175 @@ func apply_quality(q: String) -> void:
 	sun.directional_shadow_max_distance = 45.0 if q == "medium" else 70.0
 	env.fog_enabled = q != "low"
 	env.adjustment_enabled = q == "high"
+	beams.visible = mood == "night" and q != "low"
 	for c in clouds:
 		c.visible = q != "low" or c.get_index() % 2 == 0
+	for i in flyers.size():
+		flyers[i][0].visible = q != "low" or i == 0
 
-func _build_decor() -> void:
-	var cloud_m := Mats.mat(Color(1, 1, 1), 0.9, 0.0, Color(1, 0.95, 0.88), 0.25)
-	var puff := SphereMesh.new()
-	puff.radius = 1.0
-	puff.height = 2.0
-	puff.radial_segments = 12
-	puff.rings = 6
+# ------------------------------------------------------------------ building
+
+func _m(mesh: Mesh, mat: Material, xf := Transform3D.IDENTITY, parent: Node3D = null) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.transform = xf
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	(parent if parent else decor).add_child(mi)
+	return mi
+
+static func _ball(r: float, h := 0.0, seg := 20) -> SphereMesh:
+	var s := SphereMesh.new()
+	s.radius = r
+	s.height = h if h > 0.0 else r * 2.0
+	s.radial_segments = seg
+	s.rings = seg / 2
+	return s
+
+static func _donut(r: float, tube: float) -> TorusMesh:
+	var m := TorusMesh.new()
+	m.inner_radius = r - tube
+	m.outer_radius = r + tube
+	m.rings = 26
+	m.ring_segments = 12
+	return m
+
+static func _tube(r0: float, r1: float, h: float) -> CylinderMesh:
+	var m := CylinderMesh.new()
+	m.bottom_radius = r0
+	m.top_radius = r1
+	m.height = h
+	m.radial_segments = 14
+	return m
+
+static func _stripes(c: Color, n := 6, repeat := Vector3.ONE) -> StandardMaterial3D:
+	var m: StandardMaterial3D = Mats.tex_mat(Mats.stripe_tex(c, Color.WHITE, n), 0.3, Color.WHITE, true).duplicate()
+	m.uv1_scale = repeat
+	return m
+
+func _build_clouds() -> void:
+	cloud_mat = Mats.mat(Color(1, 1, 1), 0.9, 0.0, Color(1, 0.95, 0.88), 0.25).duplicate()
+	cloud_mat.rim_enabled = false
+	var puff := _ball(1.0, 2.0, 12)
 	for i in 18:
 		var a := randf() * TAU
 		var r := randf_range(110, 220)
 		var g := Node3D.new()
 		g.position = Vector3(cos(a) * r, randf_range(25, 60), -80 + sin(a) * r)
 		for k in 5:
-			var mi := MeshInstance3D.new()
-			mi.mesh = puff
-			mi.material_override = cloud_m
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			var s := randf_range(5, 11)
-			mi.scale = Vector3(s, s * 0.6, s)
-			mi.position = Vector3(k * 7 - 14 + randf_range(-2, 2), randf_range(-2, 2), randf_range(-3, 3))
-			g.add_child(mi)
+			_m(puff, cloud_mat, Transform3D(Basis.from_scale(Vector3(s, s * 0.6, s)), Vector3(k * 7 - 14 + randf_range(-2, 2), randf_range(-2, 2), randf_range(-3, 3))), g)
 		g.set_meta("speed", randf_range(0.5, 1.6))
 		add_child(g)
 		clouds.append(g)
-	# floating toys bobbing in the sea
-	var shapes: Array[Mesh] = []
-	var tor := TorusMesh.new()
-	tor.inner_radius = 1.6
-	tor.outer_radius = 3.0
-	shapes.append(tor)
-	var sp := SphereMesh.new()
-	sp.radius = 2.5
-	sp.height = 5
-	shapes.append(sp)
-	var pr := PrismMesh.new()
-	pr.size = Vector3(4, 4, 4)
-	shapes.append(pr)
-	var cols := [Color("ffd23f"), Color("4cc9f0"), Color("3ccf7a"), Color("ff8c42"), Color("8b5cf6"), Color("ff6fae")]
-	for i in 26:
-		var mi := MeshInstance3D.new()
-		mi.mesh = shapes[i % shapes.size()]
-		mi.material_override = Mats.mat(cols[i % cols.size()], 0.3)
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+func _float(n: Node3D, y := 0.0, size := 0.5, turn := 0.0) -> void:
+	if n.get_parent() == null:
+		decor.add_child(n)
+	bobbing.append([n, y, size, randf() * 6.0, turn])
+
+func _build_fair() -> void:
+	# swimming rings, balls and wedges, near the course
+	var shapes := [_donut(2.3, 0.75), _ball(2.4), _donut(1.7, 0.6)]
+	for i in 22:
 		var side := -1 if i % 2 else 1
-		mi.position = Vector3(side * randf_range(30, 90), 0.5, randf_range(-230, 60))
-		mi.rotation = Vector3(randf() * 0.5, randf() * TAU, randf() * 0.5)
-		mi.set_meta("ph", randf() * 6.0)
-		decor.add_child(mi)
+		var n := _m(shapes[i % 3], _stripes(TOY[i % 6], 6, Vector3(2, 1, 1)) if i % 3 != 1 else _stripes(TOY[i % 6], 6), Transform3D(Basis.from_euler(Vector3(randf_range(-0.2, 0.2), randf() * TAU, randf_range(-0.2, 0.2))), Vector3(side * randf_range(28, 80), 0.4, randf_range(-230, 60))))
+		_float(n, 0.4, 0.6, 0.15)
+	# inflatable palm islands
+	for i in 6:
+		var g := Node3D.new()
+		g.position = Vector3((-1 if i % 2 else 1) * (46 + 9 * (i % 3)), 0, 10 - i * 44)
+		_m(_donut(6.0, 2.0), _stripes(TOY[(i + 2) % 6], 6, Vector3(3, 1, 1)), Transform3D.IDENTITY, g)
+		_m(_ball(5.6, 3.6), Mats.mat(Color("ffe9b8"), 0.5), Transform3D(Basis(), Vector3(0, 0.6, 0)), g)
+		var top := Vector3(0, 1.6, 0)
+		for k in 6:                                   # the trunk: a stack of fat rolls that leans over
+			top += Vector3(0.16 * k, 1.75, 0)
+			_m(_ball(1.15 - 0.07 * k, 2.3), Mats.mat(Color("ffb35c") if k % 2 else Color("ff8f4a"), 0.35), Transform3D(Basis(), top), g)
+		for k in 6:
+			var b := Basis(Vector3.UP, TAU * k / 6.0) * Basis(Vector3.BACK, -0.45)
+			_m(_ball(1.0, 2.0, 14), Mats.mat(Color("3ccf7a") if k % 2 else Color("2fb86a"), 0.3), Transform3D(b * Basis.from_scale(Vector3(3.6, 0.55, 1.25)), top + Vector3(0, 1.0, 0) + b * Vector3(3.0, 0, 0)), g)
+		_float(g, 0.0, 0.5, 0.0)
+	# spinning pinwheels on striped masts
+	for i in 6:
+		var g := Node3D.new()
+		var side := 1 if i % 2 else -1
+		g.position = Vector3(side * (34 + 7 * (i % 3)), 0, -12 - i * 40)
+		g.rotation.y = -side * 0.7
+		_m(_tube(0.9, 0.6, 26.0), _stripes(TOY[(i + 5) % 6], 6, Vector3(1, 5, 1)), Transform3D(Basis(), Vector3(0, 11, 0)), g)
+		var w := Node3D.new()
+		w.position = Vector3(0, 24, 1.4)
+		g.add_child(w)
+		for k in 6:
+			var b := Basis(Vector3.BACK, TAU * k / 6.0)
+			_m(_ball(1.0, 2.0, 12), Mats.mat(TOY[(i + k) % 6], 0.3), Transform3D(b * Basis(Vector3.UP, 0.35) * Basis.from_scale(Vector3(1.5, 3.4, 0.6)), b * Vector3(0, 3.9, 0)), w)
+		_m(_ball(1.5), Mats.mat(Color("ffd23f"), 0.3), Transform3D.IDENTITY, w)
+		decor.add_child(g)
+		wheels.append([w, randf_range(0.5, 1.1) * side])
+	# big striped hoops standing in the water
+	for i in 4:
+		var n := _m(_donut(13.0, 1.7), _stripes(TOY[(i * 2 + 5) % 6], 6, Vector3(4, 1, 1)), Transform3D(Basis(Vector3.UP, 0.5 if i % 2 else -0.5) * Basis(Vector3.RIGHT, PI / 2), Vector3((-1 if i % 2 else 1) * 62, 3, -40 - i * 52)))
+		_float(n, 3.0, 0.4, 0.0)
+	# hot-air balloons
+	for i in 5:
+		var g := Node3D.new()
+		var c: Color = TOY[(i * 2) % 6]
+		_m(_ball(7.0, 15.0, 24), _stripes(c, 6, Vector3(2, 1, 1)), Transform3D.IDENTITY, g)
+		_m(_tube(1.6, 3.6, 3.0), Mats.mat(c, 0.35), Transform3D(Basis(), Vector3(0, -7.4, 0)), g)
+		_m(Mats.rbox(Vector3(2.6, 2.2, 2.6), 0.5), Mats.mat(Color("c98a55"), 0.7), Transform3D(Basis(), Vector3(0, -12.2, 0)), g)
+		for s in 4:
+			_m(_tube(0.07, 0.07, 3.0), Mats.mat(Color.WHITE), Transform3D(Basis(), Vector3(1.1 if s % 2 else -1.1, -9.9, 1.1 if s > 1 else -1.1)), g)
+		add_child(g)
+		flyers.append([g, Vector3((-1 if i % 2 else 1) * randf_range(48, 85), randf_range(20, 38), 0 - i * 48), 9.0, randf_range(0.04, 0.08), randf() * TAU])
+	# the blimp with the game's name flies a slow circle
+	var bl := Node3D.new()
+	_m(_ball(6.0, 26.0, 24), _stripes(Color("ff6fae"), 6, Vector3(2, 1, 1)), Transform3D(Basis(Vector3.BACK, PI / 2), Vector3.ZERO), bl)
+	_m(Mats.rbox(Vector3(7, 2.2, 3), 0.9), Mats.mat(Color("ffd23f"), 0.3), Transform3D(Basis(), Vector3(0, -6.4, 0)), bl)
+	for k in 4:
+		var b := Basis(Vector3.RIGHT, TAU * k / 4.0 + PI / 4)
+		_m(_ball(1.0, 2.0, 12), Mats.mat(Color("8b5cf6"), 0.3), Transform3D(b * Basis.from_scale(Vector3(2.6, 3.6, 0.6)), Vector3(-11, 0, 0) + b * Vector3(0, 4.0, 0)), bl)
+	for s in [1, -1]:
+		var l := Label3D.new()
+		l.text = "WOBBLE RUSH"
+		l.font = load("res://assets/fonts/Fredoka-Bold.woff2")
+		l.font_size = 160
+		l.pixel_size = 0.017
+		l.outline_size = 44
+		l.outline_modulate = Color("2a1f4d")
+		l.modulate = Color("ffd23f")
+		l.position = Vector3(0, 0.6, 6.15 * s)
+		l.rotation.y = 0.0 if s > 0 else PI
+		bl.add_child(l)
+	add_child(bl)
+	flyers.append([bl, Vector3(0, 40, -120), 95.0, 0.035, 0.0])
+	# the orange hero as a giant parade balloon, waving from the lagoon
+	parade = MascotModel.new(G.DEFAULT_LOOK.duplicate())
+	parade.name = "Parade"
+	parade.set_shadows(false)
+	var hero := Node3D.new()
+	hero.position = Vector3(-46, 0, -62)
+	hero.rotation.y = 0.75
+	hero.add_child(parade)
+	parade.scale = Vector3.ONE * 11.0
+	parade.position.y = 0.85 * 11.0 + 0.5
+	_m(_donut(8.0, 2.2), _stripes(Color("4cc9f0"), 6, Vector3(3, 1, 1)), Transform3D.IDENTITY, hero)
+	_float(hero, 0.0, 0.5, 0.0)
+	# searchlights, only at night
+	beams = Node3D.new()
+	decor.add_child(beams)
+	beam_mat = StandardMaterial3D.new()
+	beam_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	beam_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	beam_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	beam_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	beam_mat.vertex_color_use_as_albedo = false
+	beam_mat.disable_fog = true
+	beam_mat.albedo_color = Color(0.75, 0.6, 1.0, 0.09)
+	for i in 8:
+		var b := Node3D.new()
+		b.position = Vector3((-1 if i % 2 else 1) * 55, 0, 10 - i * 30)
+		_m(_tube(0.6, 6.0, 90.0), beam_mat, Transform3D(Basis(), Vector3(0, 45, 0)), b)
+		b.set_meta("ph", randf() * TAU)
+		beams.add_child(b)
 
 func _process(dt: float) -> void:
 	t += dt
@@ -174,7 +324,23 @@ func _process(dt: float) -> void:
 		g.position.x += g.get_meta("speed") * dt
 		if g.position.x > 240:
 			g.position.x = -240
-	for mi in decor.get_children():
-		var ph: float = mi.get_meta("ph")
-		mi.position.y = sin(t * 0.8 + ph) * 0.6
-		mi.rotation.y += dt * 0.15
+	for b in bobbing:
+		var n: Node3D = b[0]
+		n.position.y = b[1] + sin(t * 0.8 + b[3]) * b[2]
+		n.rotation.z = sin(t * 0.6 + b[3]) * 0.04
+		if b[4] != 0.0:
+			n.rotation.y += dt * b[4]
+	for w in wheels:
+		w[0].rotation.z += dt * w[1]
+	for f in flyers:
+		var g: Node3D = f[0]
+		var a: float = t * f[3] + f[4]
+		g.position = f[1] + Vector3(cos(a) * f[2], sin(a * 3.0) * 1.2, sin(a) * f[2])
+		if f[2] > 50.0:
+			g.rotation.y = -a - PI / 2             # the blimp flies nose first
+	if beams.visible:
+		for b in beams.get_children():
+			var ph: float = b.get_meta("ph")
+			b.rotation = Vector3(sin(t * 0.5 + ph) * 0.35, 0, cos(t * 0.4 + ph) * 0.35)
+	if parade:
+		parade.animate(dt, {"speed": 0.0, "grounded": true, "state": "normal", "celebrate": true})

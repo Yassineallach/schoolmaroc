@@ -9,6 +9,10 @@ const DIVE_UP := 4.8
 const GROUND_ACC := 50.0
 const GROUND_DEC := 42.0
 const AIR_ACC := 15.0
+## Falling is heavier than rising, and letting go of jump early makes a short hop.
+const FALL_G := 9.0
+const HOP_G := 26.0
+const CLIMB_T := 0.42
 const PROBE_OFFS := [Vector3.ZERO, Vector3(0.28, 0, 0), Vector3(-0.28, 0, 0), Vector3(0, 0, 0.28), Vector3(0, 0, -0.28)]
 
 var cid := 0
@@ -21,7 +25,7 @@ var blob: MeshInstance3D
 var brain: BotBrain
 var round_ref
 
-var input := {"x": 0.0, "z": 0.0, "jump": false, "dive": false, "grab": false}
+var input := {"x": 0.0, "z": 0.0, "jump": false, "dive": false, "grab": false, "hold": true}
 var speed_mul := 1.0
 var status := "active"
 var state := "normal"
@@ -64,6 +68,18 @@ var stats := {"knocks": 0, "falls": 0, "jumps": 0}
 var score := 0
 var team := -1
 var wind := Vector3.ZERO
+var voice_pitch := randf_range(0.86, 1.22)
+var launched := false         # thrown by a bounce pad: its arc is part of the course, keep it
+var hopping := false          # rising from an own jump (short hops only apply then)
+var climb_from := Vector3.ZERO
+var climb_to := Vector3.ZERO
+var climb_cd := 0.0
+var shove_cd := 0.0
+var step_acc := 0.0
+var step_side := 1.0
+var trail_t := 0.0
+var last_hv := Vector2.ZERO
+var push := Vector2.ZERO      # how hard the body is being accelerated, for the floppy lean
 
 func _init() -> void:
 	mass = 1.0
@@ -143,7 +159,13 @@ func reset_state() -> void:
 	team = -1
 	wind = Vector3.ZERO
 	model.set_team(null)
-	input = {"x": 0.0, "z": 0.0, "jump": false, "dive": false, "grab": false}
+	hopping = false
+	launched = false
+	climb_cd = 0.0
+	shove_cd = 0.0
+	push = Vector2.ZERO
+	last_hv = Vector2.ZERO
+	input = {"x": 0.0, "z": 0.0, "jump": false, "dive": false, "grab": false, "hold": true}
 	lock_rotation = true
 	angular_velocity = Vector3.ZERO
 	linear_velocity = Vector3.ZERO
@@ -181,8 +203,10 @@ func respawn(pos: Vector3, y: float) -> void:
 	state_t = 0.0
 	yaw = y
 	recover_t = 0.0
-	model.kick(1.2)
+	model.kick(2.6)
 	Fx.poof(get_parent(), pos)
+	Fx.ring(pos - Vector3(0, 0.75, 0), Color("fff4fb"), 2.4, 0.4)
+	Sfx.play("pop", pos, 0.8, 0.05, 0.8)
 
 func release_grab() -> void:
 	if grab_target:
@@ -214,8 +238,12 @@ func knock(dv: Vector3, strong := true) -> void:
 	elif state != "tumble":
 		state = "stun"
 		state_t = 0.0
-	model.kick(-2.5)
-	Sfx.play("hit", global_position)
+	model.kick(-3.4 if strong else -2.2)
+	var f := clampf(dv.length() / 14.0, 0.5, 1.2)
+	Sfx.play("hit" if strong else "bump", global_position, f, 0.08, 1.1 - 0.2 * f)
+	Sfx.voice("hit", self, 0.75 if is_player else 0.5)
+	if strong:
+		Fx.impact(global_position + Vector3(0, 0.3, 0) - dv.normalized() * 0.4, f)
 
 func _on_body_entered(b: Node) -> void:
 	if round_ref == null:
@@ -311,6 +339,8 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 	grab_cd -= dt
 	bounce_cd -= dt
 	hit_immune -= dt
+	climb_cd -= dt
+	shove_cd -= dt
 	jump_buffer -= dt
 	coyote -= dt
 	if recover_t > 0.0:
@@ -321,6 +351,8 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 	if grounded:
 		ground_vel += wind
 	if grounded:
+		hopping = false
+		launched = false
 		coyote = 0.12
 		can_dive = true
 		air_t = 0.0
@@ -340,10 +372,15 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 
 	if grounded and not was_grounded and prev_vy < -6.5:
 		var k := minf(1.0, -prev_vy / 22.0)
-		model.kick(-3.2 * k)
-		if k > 0.45:
-			Sfx.play("land", st.transform.origin, 0.8)
-			Fx.dust(get_parent(), Vector3(st.transform.origin.x, ground_y, st.transform.origin.z))
+		model.kick(-4.4 * k)
+		var foot := Vector3(st.transform.origin.x, ground_y, st.transform.origin.z)
+		if k > 0.4:
+			Sfx.play("land", foot, 0.5 + 0.5 * k, 0.06, 1.25 - 0.4 * k)
+			Fx.dust(get_parent(), foot)
+		if k > 0.72:
+			Fx.ring(foot, Color("fff4fb"), 1.8 + k, 0.3)
+			if round_ref and round_ref.watch == self:
+				round_ref.jolt("land", k)
 
 	if input.jump:
 		jump_buffer = 0.13
@@ -365,13 +402,26 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 		bounce_cd = 0.35
 		grounded = false
 		coyote = 0.0
-		model.kick(3.5)
-		Sfx.play("bounce", st.transform.origin)
+		model.kick(4.6)
+		hopping = false
+		launched = true
+		Sfx.play("bounce", st.transform.origin, 1.0, 0.05, clampf(17.0 / surf.bounce, 0.75, 1.3))
+		Sfx.voice("yay", self, 0.5)
+		Fx.ring(Vector3(st.transform.origin.x, ground_y + 0.1, st.transform.origin.z), Mats.MINT.lightened(0.4), 3.4, 0.45)
+		if round_ref and round_ref.watch == self:
+			round_ref.jolt("bounce", 1.0)
 		if state == "dive" or state == "getup":
 			state = "normal"
 
 	if not grounded and wind != Vector3.ZERO:
 		v += wind * 2.4 * dt
+
+	if not grounded and not launched and wind == Vector3.ZERO and state != "climb":
+		if v.y < 0.0:
+			v.y -= FALL_G * dt
+			hopping = false
+		elif hopping and not input.hold:
+			v.y -= HOP_G * dt
 
 	var max_speed := RUN_SPEED * speed_mul
 	if grab_target:
@@ -395,9 +445,13 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 				jump_buffer = 0.0
 				coyote = 0.0
 				grounded = false
-				model.kick(2.6)
+				hopping = true
+				model.kick(3.4)
 				stats.jumps += 1
-				Sfx.play("jump", st.transform.origin, 0.8)
+				Sfx.play("jump", st.transform.origin, 0.75)
+				if randf() < (0.45 if is_player else 0.2):
+					Sfx.voice("jump", self, 0.45)
+				Fx.puff(Vector3(st.transform.origin.x, ground_y, st.transform.origin.z), 4 if is_player else 2)
 			if dive_edge and can_dive:
 				var f := mv if moving else Vector2(sin(yaw), cos(yaw))
 				f = f.normalized()
@@ -412,14 +466,33 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 				can_dive = false
 				grounded = false
 				release_grab()
+				model.kick(2.2)
 				Sfx.play("dive", st.transform.origin, 0.8)
+				if randf() < 0.35:
+					Sfx.voice("jump", self, 0.5)
+				if round_ref and round_ref.watch == self:
+					round_ref.jolt("dive", 1.0)
 		"dive":
 			if grounded and state_t > 0.12:
+				if dive_ground_t == 0.0:
+					Sfx.play("slide", st.transform.origin, 0.7)
+					model.kick(-2.4)
+					Fx.puff(Vector3(st.transform.origin.x, ground_y, st.transform.origin.z), 6)
 				dive_ground_t += dt
+				# jump out of the slide to keep the pace
+				if jump_buffer > 0.0 and dive_ground_t > 0.08 and grabbed_by == null:
+					jump_buffer = 0.0
+					state = "normal"
+					state_t = 0.0
+					v.y = JUMP_V * 0.72 + maxf(0.0, gv.y)
+					grounded = false
+					coyote = 0.0
+					model.kick(3.0)
+					Sfx.play("jump", st.transform.origin, 0.7, 0.06, 1.15)
 				var rel := _move_towards(Vector2(v.x - gv.x, v.z - gv.z), Vector2.ZERO, 16.0 * dt)
 				v.x = rel.x + gv.x
 				v.z = rel.y + gv.z
-				if dive_ground_t > 0.32:
+				if state == "dive" and dive_ground_t > 0.32:
 					state = "getup"
 					state_t = 0.0
 					model.kick(1.5)
@@ -434,9 +507,27 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 			if state_t > (0.3 if state == "getup" else 0.5):
 				state = "normal"
 				state_t = 0.0
+		"climb":
+			# straight up first, then over the edge
+			var k := minf(1.0, state_t / CLIMB_T)
+			var up := smoothstep(0.0, 0.7, k)
+			var over := smoothstep(0.45, 1.0, k)
+			var want := Vector3(lerpf(climb_from.x, climb_to.x, over), lerpf(climb_from.y, climb_to.y, up), lerpf(climb_from.z, climb_to.z, over))
+			v = ((want - st.transform.origin) / dt).limit_length(9.0)
+			if k >= 1.0:
+				state = "normal"
+				state_t = 0.0
+				v = facing() * 2.0
+				model.kick(2.4)
 		"tumble":
 			var hs := Vector2(v.x, v.z).length()
-			if (state_t > 0.9 and grounded and hs < 3.0) or state_t > 2.8:
+			# pressing jump after the first bounce gets you back on your feet sooner
+			var quick := jump_buffer > 0.0 and grounded and state_t > 0.45 and hs < 6.5
+			if quick or (state_t > 0.9 and grounded and hs < 3.0) or state_t > 2.8:
+				if quick:
+					jump_buffer = 0.0
+					model.kick(3.0)
+					Sfx.play("pop", st.transform.origin, 0.6)
 				want_upright = true
 				recover_t = 0.35
 				var e := st.transform.basis.get_euler(EULER_ORDER_YXZ)
@@ -446,6 +537,20 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 			st.linear_velocity = v
 			prev_vy = v.y
 			return
+
+	# climbing: hold grab against a ledge that is a little too high to jump onto
+	if input.grab and state == "normal" and climb_cd <= 0.0 and grab_target == null and grabbed_by == null and v.y < 5.0:
+		if _find_ledge(st):
+			climb_from = st.transform.origin
+			state = "climb"
+			state_t = 0.0
+			grounded = false
+			hopping = false
+			climb_cd = 0.5
+			yaw = atan2(climb_to.x - climb_from.x, climb_to.z - climb_from.z)
+			Sfx.play("climb", climb_from, 0.8)
+			if is_player:
+				Sfx.voice("jump", self, 0.4)
 
 	# grabbing
 	if input.grab and state == "normal" and grab_cd <= 0.0:
@@ -479,8 +584,36 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 		if f.length() > 0.1:
 			yaw = lerp_angle(yaw, atan2(f.x, f.y), minf(1.0, dt * 14.0))
 
+	var hv := Vector2(v.x - ground_vel.x, v.z - ground_vel.z)
+	push = push.lerp((hv - last_hv) / dt, minf(1.0, dt * 18.0))
+	last_hv = hv
 	st.linear_velocity = v
 	prev_vy = v.y
+
+## A flat top in front of the racer, between hip height and a stretched arm, with room to stand on it.
+func _find_ledge(st: PhysicsDirectBodyState3D) -> bool:
+	var space := st.get_space_state()
+	var o := st.transform.origin
+	var f := facing()
+	var wall := space.intersect_ray(PhysicsRayQueryParameters3D.create(o + Vector3(0, -0.1, 0), o + Vector3(0, -0.1, 0) + f * 0.95, Kit.L_WORLD, [get_rid()]))
+	if wall.is_empty() or absf(wall.normal.y) > 0.5 or not wall.collider is StaticBody3D or wall.collider.has_meta("no_climb"):
+		return false
+	var above: Vector3 = Vector3(wall.position.x, o.y + 1.35, wall.position.z) + f * 0.45
+	var top := space.intersect_ray(PhysicsRayQueryParameters3D.create(above, above + Vector3(0, -1.6, 0), Kit.L_WORLD, [get_rid()]))
+	if top.is_empty() or top.normal.y < 0.8 or above.y - top.position.y < 0.05:
+		return false
+	var stand: Vector3 = top.position + Vector3(0, 0.9, 0)
+	var room := PhysicsShapeQueryParameters3D.new()
+	var ball := SphereShape3D.new()
+	ball.radius = 0.4
+	room.shape = ball
+	room.transform = Transform3D(Basis(), stand + Vector3(0, 0.25, 0))
+	room.collision_mask = Kit.L_WORLD | Kit.L_OBST
+	room.exclude = [get_rid()]
+	if not space.intersect_shape(room, 1).is_empty():
+		return false
+	climb_to = stand
+	return true
 
 func _try_grab() -> void:
 	var p := global_position
@@ -518,7 +651,11 @@ func _process(dt: float) -> void:
 			model.transform.basis = target
 	var v := linear_velocity
 	var sp := Vector2(v.x - ground_vel.x, v.z - ground_vel.z).length()
+	_trail(dt, sp)
+	# acceleration seen from the body: forward/back and left/right
+	var fx := facing()
 	model.animate(dt, {
+		"lean": Vector2(push.x * fx.z - push.y * fx.x, push.x * fx.x + push.y * fx.z) if state != "tumble" else Vector2.ZERO,
 		"speed": sp, "vy": v.y, "grounded": grounded, "state": state,
 		"grabbing": grab_target != null, "celebrate": celebrate and grounded, "sad": sad,
 	})
@@ -529,3 +666,27 @@ func _process(dt: float) -> void:
 		blob.global_transform = Transform3D(Basis().scaled(Vector3(s, 1, s)), Vector3(global_position.x, shadow_y + 0.03, global_position.z))
 	else:
 		blob.visible = false
+
+## Footsteps, running puffs and the streak behind a dive.
+func _trail(dt: float, sp: float) -> void:
+	if round_ref == null or not round_ref.watch:
+		return
+	var near := global_position.distance_squared_to(round_ref.watch.global_position) < 500.0
+	if not near:
+		return
+	if grounded and state == "normal" and sp > 3.0:
+		step_acc += sp * dt
+		if step_acc > 2.1:
+			step_acc = 0.0
+			step_side = -step_side
+			if self == round_ref.watch:
+				Sfx.play("step", global_position, 0.4)
+			elif randf() < 0.25:
+				Sfx.play("step", global_position, 0.22)
+			if sp > 6.5 and (self == round_ref.watch or randf() < 0.3):
+				var side := Vector3(cos(yaw), 0, -sin(yaw)) * 0.22 * step_side
+				Fx.step(Vector3(global_position.x, ground_y, global_position.z) + side, -facing())
+	trail_t -= dt
+	if trail_t <= 0.0 and (state == "dive" or (state == "tumble" and linear_velocity.length() > 7.0) or (not grounded and linear_velocity.y > 12.5)):
+		trail_t = 0.035
+		Fx.streak(global_position, model.main_color())

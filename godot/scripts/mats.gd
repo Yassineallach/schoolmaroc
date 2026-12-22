@@ -10,6 +10,7 @@ const ORANGE := Color("ff8c42")
 const PURPLE := Color("9b6bff")
 const MINT := Color("6fe3c1")
 const RED := Color("ff4d6d")
+const HOT := Color("ff3d8b")
 const WHITE := Color("fbfbff")
 const POLE := Color("ffe9f3")
 
@@ -26,6 +27,7 @@ static func mat(c: Color, rough := 0.42, metal := 0.0, emission := Color.BLACK, 
 	m.roughness = rough
 	m.metallic = metal
 	m.metallic_specular = 0.6
+	_vinyl(m)
 	if emission_e > 0.0:
 		m.emission_enabled = true
 		m.emission = emission
@@ -33,8 +35,9 @@ static func mat(c: Color, rough := 0.42, metal := 0.0, emission := Color.BLACK, 
 	_mats[key] = m
 	return m
 
-static func tex_mat(t: Texture2D, rough := 0.5, tint := Color.WHITE) -> StandardMaterial3D:
-	var key := "t%d|%s|%s" % [t.get_instance_id(), rough, tint.to_html()]
+## soft: round inflatable pieces get the vinyl edge light; floors do not, it would bleach them.
+static func tex_mat(t: Texture2D, rough := 0.5, tint := Color.WHITE, soft := false) -> StandardMaterial3D:
+	var key := "t%d|%s|%s|%s" % [t.get_instance_id(), rough, tint.to_html(), soft]
 	if _mats.has(key):
 		return _mats[key]
 	var m := StandardMaterial3D.new()
@@ -42,8 +45,16 @@ static func tex_mat(t: Texture2D, rough := 0.5, tint := Color.WHITE) -> Standard
 	m.albedo_color = tint
 	m.roughness = rough
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	if soft:
+		_vinyl(m)
 	_mats[key] = m
 	return m
+
+## Blown-up vinyl: edges catch the light, which makes every piece look soft and full of air.
+static func _vinyl(m: StandardMaterial3D) -> void:
+	m.rim_enabled = true
+	m.rim = 0.35
+	m.rim_tint = 0.55
 
 static func _tex(img: Image) -> ImageTexture:
 	img.generate_mipmaps()

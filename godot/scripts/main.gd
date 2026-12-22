@@ -211,6 +211,8 @@ func to_menu() -> void:
 	state = "menu"
 	stage_mode = "menu"
 	_set_fast(false)
+	Sfx.set_crowd(0.0)
+	stage.set_mood("day")
 	_show_menu_stage(true)
 	ui.set_hud(false)
 	ui.set_spectate(false)
@@ -279,6 +281,7 @@ func _next_round() -> void:
 	rnd.build()
 	rnd.watch = player
 	rnd.went.connect(_on_go)
+	rnd.jolted.connect(_on_jolt)
 	rnd.announce.connect(func(text: String, color: Color) -> void: ui.big(text, color, 0.35 if text.begins_with("+") else 1.0, 60 if text.begins_with("+") else 96))
 	# the camera only turns back to "forward" where there is a forward
 	cam.auto_align = bool(G.setting("auto_cam")) and rnd.mode == "race"
@@ -293,7 +296,11 @@ func _next_round() -> void:
 	# the intro card covers the lower half, so arenas sit a little higher in the picture
 	cam.start_flyover(rnd.course.flyover, 4.6, null if rnd.mode == "race" else Vector3(0, -5, 0))
 	var info := Courses.info(r.id)
-	Sfx.play_music("final" if r.final else ("race" if info.type in ["race", "points"] else "survival"))
+	Sfx.play_music("final" if r.final else {"race": "race", "points": "bounce", "team": "bounce"}.get(info.type, "survival"))
+	Sfx.set_crowd(0.5)
+	stage.set_mood(info.get("mood", "day"))
+	last_tick = -1
+	hurried = false
 	Sfx.play("whoosh")
 	ui.set_hud(false)
 	ui.set_spectate(false)
@@ -313,15 +320,32 @@ func _begin_play() -> void:
 	ui.set_hud(true)
 	ui.update_hud(rnd, show.idx, show.plan.size(), show.practice)
 
+const MOVE_TIPS := ["Hold JUMP to jump higher, tap it for a short hop", "Hold GRAB at a ledge to climb up", "Knocked over? Press JUMP to get up sooner", "Press JUMP while sliding on your belly to spring up"]
+
 func _on_go() -> void:
+	if not autoplay:
+		ui.toast(MOVE_TIPS[(int(G.data.progress.shows) + int(show.idx)) % MOVE_TIPS.size()], 3.4)
 	ui.big("GO!", UIKit.YELLOW, 0.6)
 	Sfx.play("go")
+	Sfx.play("cheer", null, 0.45)
+	cam.kick(46.0)
+	_buzz(40)
+	if not G.calm():
+		for s in [-1, 1]:
+			Fx.cannon(player.global_position + Vector3(s * 9.0, 0.5, -5), Vector3(-s * 0.35, 1.0, -0.2), 26)
 
 func _on_player_qualified(_c) -> void:
 	if rnd.mode == "race" or (rnd.mode == "points" and rnd.phase == "play"):
 		ui.big("WINNER!" if rnd.is_final else "QUALIFIED!", UIKit.GREEN, 1.4, 100)
 		Sfx.play("qualify")
+		Sfx.play("cheer", null, 0.9)
+		Sfx.voice("yay", player, 0.9)
 		Fx.confetti(player.global_position + Vector3(0, 1, 0), 50, 4.0)
+		for s in [-1, 1]:
+			Fx.cannon(player.global_position + Vector3(s * 5.0, 0, -2), Vector3(-s * 0.4, 1.0, 0.0), 34)
+		cam.kick(60.0)
+		_buzz(90)
+		slow_motion(0.35, 0.9 if rnd.is_final else 0.4)
 		player.celebrate = true
 		if not rnd.is_final:
 			var r := rnd
@@ -334,6 +358,10 @@ func _on_player_eliminated(_c, at_end: bool) -> void:
 	player.sad = true
 	if not at_end:
 		Sfx.play("eliminated")
+		Sfx.play("aww", null, 0.8)
+		Sfx.want_muffled = true
+		get_tree().create_timer(1.6).timeout.connect(func() -> void: Sfx.want_muffled = false)
+		slow_motion(0.4, 0.5)
 		ui.big("ELIMINATED", UIKit.RED, 1.2, 100)
 		var r := rnd
 		get_tree().create_timer(1.7).timeout.connect(func() -> void:
@@ -345,6 +373,8 @@ func _on_round_over() -> void:
 	if rnd.mode != "team":
 		ui.big("ROUND OVER!", Color.WHITE, 1.8, 96)
 	Sfx.play("whistle")
+	Sfx.play("cheer", null, 0.7)
+	Sfx.hurry(false)
 	ui.controls.enabled = false
 	ui.controls.reset()
 	ui.show_eliminated(false)
@@ -363,6 +393,7 @@ func _on_round_end() -> void:
 		show.out = true
 	state = "results"
 	Sfx.play_music("results")
+	Sfx.set_crowd(0.25)
 	ui.set_hud(false)
 	var next := "CONTINUE"
 	if show.practice or show.out or rnd.is_final:
@@ -391,6 +422,8 @@ func _start_victory() -> void:
 	state = "victory"
 	Sfx.stop_music()
 	Sfx.play("victory")
+	Sfx.play("cheer", null, 1.0)
+	Sfx.set_crowd(0.8)
 	get_tree().create_timer(3.2).timeout.connect(func() -> void:
 		if state == "victory":
 			Sfx.play_music("results"))
@@ -436,6 +469,8 @@ func to_rewards() -> void:
 	state = "rewards"
 	if rnd:
 		_end_round()
+	Sfx.set_crowd(0.0)
+	stage.set_mood("day")
 	_show_menu_stage(true)
 	stage_mode = "menu"
 	ui.set_hud(false)
@@ -494,6 +529,7 @@ func toggle_fast() -> void:
 
 func _set_fast(on: bool) -> void:
 	fast = on
+	hold_t = 0.0
 	Engine.time_scale = 3.0 if on else 1.0
 	Engine.physics_ticks_per_second = 180 if on else 60
 	Engine.max_physics_steps_per_frame = 12 if on else 4
@@ -511,8 +547,48 @@ func leave_show() -> void:
 	ui.show_eliminated(false)
 	to_rewards()
 
-func shake(a: float) -> void:
-	cam.shake(a)
+# ------------------------------------------------------------------ impact
+
+var hold_t := 0.0             # real seconds left of a hit-pause or slow motion
+var hold_scale := 1.0
+var last_tick := -1
+var hurried := false
+var filming := false          # clip recorder: keep the slow motion although the player is on autopilot
+
+## Freezes or slows the whole game for a moment. Skipped with reduced motion and while fast-forwarding.
+func slow_motion(scale: float, seconds: float) -> void:
+	if G.calm() or fast or (autoplay and not filming):
+		return
+	hold_scale = scale
+	hold_t = maxf(hold_t, seconds)
+
+func _buzz(ms: int) -> void:
+	if not bool(G.setting("vibration")) or autoplay:
+		return
+	Input.vibrate_handheld(ms)
+	Input.start_joy_vibration(0, 0.5, 0.7, ms / 1000.0)
+
+func _on_jolt(kind: String, force: float) -> void:
+	match kind:
+		"hit":
+			cam.shake(0.45 + 0.5 * force)
+			cam.kick(-34.0 * force)
+			slow_motion(0.05, 0.05 + 0.05 * force)
+			_buzz(int(45 + 50 * force))
+			if force > 0.7:
+				Sfx.play("ooh", null, 0.5)
+		"land":
+			cam.shake(0.25 * force)
+			cam.kick(0.0, 5.0 * force)
+			_buzz(20)
+		"bounce":
+			cam.kick(52.0, 3.0)
+			_buzz(35)
+		"dive":
+			cam.kick(38.0)
+		"fall":
+			cam.shake(0.4)
+			_buzz(80)
 
 func _apply_settings() -> void:
 	cam.sensitivity = float(G.setting("sensitivity"))
@@ -539,6 +615,9 @@ func _set_quality(q: String) -> void:
 func _process(dt: float) -> void:
 	var real_dt := dt / Engine.time_scale
 	clock += real_dt
+	if hold_t > 0.0 and not fast:
+		hold_t -= real_dt
+		Engine.time_scale = hold_scale if hold_t > 0.0 and not get_tree().paused else 1.0
 	_track_fps(real_dt)
 	if get_tree().paused:
 		return
@@ -561,6 +640,7 @@ func _process(dt: float) -> void:
 		if ui.controls.jump:
 			player.input.jump = true
 			ui.controls.jump = false
+		player.input.hold = ui.controls.jump_held
 		if ui.controls.dive:
 			player.input.dive = true
 			ui.controls.dive = false
@@ -577,8 +657,20 @@ func _process(dt: float) -> void:
 		var n := int(ceil(rnd.countdown))
 		if n != last_count and n > 0 and n <= 3:
 			last_count = n
-			ui.big(str(n), Color.WHITE, 0.45)
-			Sfx.play("beep")
+			ui.big(str(n), Color.WHITE, 0.45, 150)
+			Sfx.play("beep", null, 1.0, 0.0, [1.0, 1.26, 1.12, 1.0][n])
+			cam.kick(-16.0)
+			_buzz(15)
+	# last seconds: ticking clock and faster music
+	if state == "round" and rnd.phase == "play" and not show.out:
+		var left: float = rnd.hud_status().time_left
+		if left < 20.0 and not hurried:
+			hurried = true
+			Sfx.hurry(true)
+		if left < 10.0 and int(left) != last_tick:
+			last_tick = int(left)
+			Sfx.play("tick", null, 0.8, 0.0, 1.0 if last_tick % 2 else 0.85)
+			ui.bump(ui.timer_label.get_parent())
 	# camera
 	var tg: Contestant = player if state == "victory" or spec == null or not is_instance_valid(spec) or spec.hidden_out else spec
 	if tg.hidden_out:
@@ -586,7 +678,7 @@ func _process(dt: float) -> void:
 		spec_cycle(1)
 		tg = spec if spec else player
 	var v := tg.linear_velocity
-	cam.follow(real_dt, tg.global_position, false, Vector2(v.x, v.z).length() > 2.0 and tg.status == "active")
+	cam.follow(real_dt, tg.global_position, false, Vector2(v.x, v.z).length() > 2.0 and tg.status == "active", v)
 	stage.follow(cam.smooth)
 	Sfx.listener = tg.global_position
 	if state == "victory":

@@ -141,8 +141,17 @@ static func button(text: String, cb: Callable, color := YELLOW, size := 28, min_
 	b.pressed.connect(func() -> void:
 		Sfx.play("click", null, 0.7, 0.05)
 		cb.call())
-	b.button_down.connect(func() -> void: b.pivot_offset = b.size / 2; b.scale = Vector2(0.96, 0.96))
-	b.button_up.connect(func() -> void: b.scale = Vector2.ONE)
+	b.button_down.connect(func() -> void:
+		b.pivot_offset = b.size / 2
+		b.scale = Vector2(0.94, 0.9))
+	b.button_up.connect(func() -> void:
+		if G.calm():
+			b.scale = Vector2.ONE
+		else:
+			b.create_tween().tween_property(b, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT))
+	b.mouse_entered.connect(func() -> void:
+		if not DisplayServer.is_touchscreen_available():
+			Sfx.play("tick", null, 0.35, 0.04, 1.3))
 	b.mouse_filter = Control.MOUSE_FILTER_STOP
 	return b
 

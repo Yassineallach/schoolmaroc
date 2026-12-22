@@ -36,6 +36,14 @@ font Fredoka, under the SIL Open Font License (see `assets/fonts/OFL.txt`).
   - *Summit Scramble*: first to the golden pad wins.
   - *Final Fall*: last one standing on collapsing floors.
 - **Movement:** run, jump, dive, grab and pull. Hits cause knockback, tumbling and get-ups. Riding moving platforms, conveyors and bouncers all work.
+  - Hold jump to go higher, tap it for a short hop. Falling is a little heavier than rising.
+  - Hold grab at a ledge that is too high to jump onto, and you climb it.
+  - Press jump during a belly slide to spring up, or after being knocked over to get up sooner.
+  - Bodies lean and flop with every start, stop and shove; bumping into somebody makes both wobble.
+- **Impact:** hit-pause, stars, rings, streaks, camera kicks, vibration, and slow motion when you qualify or go out. *Reduce motion* switches the camera kicks, slow motion and most confetti off; vibration has its own switch.
+- **World:** a lagoon full of giant inflatables, a parade balloon of the orange hero, hot-air balloons, a blimp and spectators who do the wave. Each round has its own time of day (`MOODS` in `scripts/stage.gd`).
+- **Colour language:** hot colours with white stripes knock you over, mint pads with a ring throw you up, blue arrows carry you, soft pinks and creams are safe floor.
+- **Sound:** six music loops with key changes, a winner's fanfare, several takes of every common effect, a voice pitch for every character, and a crowd that cheers and sighs. The music speeds up in the last 20 seconds and is muffled while paused.
 - **Bots:** five personalities: speedy, steady, bully, chaotic and clumsy. They have skill, caution and mistakes, plan routes, time hazards, grab rivals and pick lanes.
 - **Spectating:** after you qualify or are eliminated you can watch the others, cycle between them or fast-forward.
 - **Customization:** the original character or the dinosaur costume, colours, patterns, hats and extras. Items unlock by level and by wins, and progress is saved locally in `user://save.json`.
@@ -81,7 +89,9 @@ It leaves out the `tests/` and `tools/` folders, the Blender files, the preview 
 | `godot --headless --path godot res://tests/show_test.tscn -- 1 teeter,honeycomb,hammer,summit` | Plays a full show (intro, rounds, results, final, victory, rewards) with the player on autopilot. Give a show name (`classic`, `quick`, `raceday`, `mixup`) to let the director choose. |
 | `godot --path godot --rendering-driver opengl3 res://tests/look_test.tscn -- /tmp/shots` | Saves sheets of the player character: moves, hats, extras, patterns, costume colours. |
 | `godot --path godot --rendering-driver opengl3 res://tests/shots.tscn -- /tmp/shots menu` | Saves screenshots of the menu screens. Pass `flow`, `pause` or a course id for other scenes. |
-| `python3 godot/tools/make_audio.py` | Regenerates every music track and sound effect into `assets/audio/`. |
+| `godot --headless --fixed-fps 60 --path godot res://tests/feel_test.tscn` | Checks every move (short hop, climb, slide jump, quick get-up, bounce, lean) and that every sound exists. |
+| `godot --headless --path godot res://tests/settings_test.tscn` | Checks keys, reduced motion and the show planner. |
+| `python3 godot/tools/make_audio.py` | Regenerates every music track and sound effect into `assets/audio/`. Needs numpy, scipy and ffmpeg. Pass names (`menu sfx`) for only some of them. |
 
 Set `WOB_DEBUG=1` to print every hazard hit and fall.
 
@@ -96,7 +106,7 @@ scripts/
   mascot_model.gd  the visible character: skins, colours, patterns, hats, animation
   kit.gd, mover.gd obstacle building blocks (platforms, sweepers, hammers, bouncers...)
   courses/         one script per course, plus a shared hex-floor arena
-  stage.gd         sky, sun, lagoon, scenery
+  stage.gd         sky, sun, lagoon, giant inflatables, the mood of each round
   follow_cam.gd    follow, flyover and orbit camera
   fx.gd, audio.gd  particles, music and sound
   g.gd             save data, cosmetics catalogue, progression, show director

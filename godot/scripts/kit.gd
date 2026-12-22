@@ -1,6 +1,11 @@
 class_name Kit
 extends RefCounted
 ## Builders for course geometry, physics and AI hazard data.
+##
+## Colours tell what a piece does:
+##   hot colours with white stripes (red, orange, hot pink) = it knocks you over
+##   mint with a glowing ring = it throws you up; blue with arrows = it carries you
+##   soft pinks and creams = safe floor; yellow = frames, handles and goals
 
 const L_WORLD := 1
 const L_CHAR := 2
@@ -15,6 +20,9 @@ var dynamics: Array = []
 ## Boxes of moving air: { "center", "half", "push" (m/s), "power" (0..1, updated every step) }.
 var winds: Array = []
 static var title_font: Font
+## How excited the spectators are (0..1); goes up when somebody qualifies and calms down again.
+static var cheer := 0.0
+static var _fan_tex: ImageTexture
 
 func _init(parent: Node3D) -> void:
 	root = Node3D.new()
@@ -145,6 +153,7 @@ static func occupies(hz: Dictionary, p: Vector3, t: float, margin := 0.5) -> boo
 	return false
 
 func update(t: float, dt: float) -> void:
+	cheer = maxf(0.0, cheer - dt * 0.45)
 	for m in movers:
 		m.advance(t + dt, dt)
 	for u in updaters:
@@ -155,7 +164,7 @@ func update(t: float, dt: float) -> void:
 ## Bar(s) spinning around a vertical pole. angle_fn(t) gives the rotation angle.
 func sweeper(center: Vector3, length := 10.0, height := 0.6, angle_fn: Callable = Callable(), speed := 1.5, phase := 0.0, arms := 2, bar_r := 0.38, color := Mats.RED, power := 11.0, jumpable := true, no_jump := false, pole := true, pole_h := 2.4) -> Mover:
 	var g := Node3D.new()
-	var bar_mat := Mats.tex_mat(Mats.stripe_tex(color, Color.WHITE, 8, true), 0.35)
+	var bar_mat := Mats.tex_mat(Mats.stripe_tex(color, Color.WHITE, 8, true), 0.35, Color.WHITE, true)
 	var cols := []
 	var boxes := []
 	for i in arms:
@@ -207,7 +216,7 @@ func pendulum(pivot: Vector3, length := 10.0, ball_r := 1.6, amp := 0.9, speed :
 	ball.height = ball_r * 2
 	ball.radial_segments = 28
 	ball.rings = 14
-	_mesh(ball, Mats.tex_mat(Mats.stripe_tex(color, Color.WHITE, 6), 0.3), Transform3D(Basis(), Vector3(0, -length, 0)), g)
+	_mesh(ball, Mats.tex_mat(Mats.stripe_tex(color, Color.WHITE, 6), 0.3, Color.WHITE, true), Transform3D(Basis(), Vector3(0, -length, 0)), g)
 	var hub := SphereMesh.new()
 	hub.radius = 0.4
 	hub.height = 0.8
@@ -248,7 +257,7 @@ func hammer(pivot: Vector3, arm := 5.0, speed := 2.0, phase := 0.0, axis := "z",
 	head.height = 2.6
 	head.radial_segments = 20
 	var hb := Basis(Vector3.RIGHT, PI / 2) if axis == "z" else Basis(Vector3.FORWARD, PI / 2)
-	_mesh(head, Mats.tex_mat(Mats.stripe_tex(color, Color.WHITE, 4), 0.35), Transform3D(hb, Vector3(0, -arm, 0)), g)
+	_mesh(head, Mats.tex_mat(Mats.stripe_tex(color, Color.WHITE, 4), 0.35, Color.WHITE, true), Transform3D(hb, Vector3(0, -arm, 0)), g)
 	var hub := CylinderMesh.new()
 	hub.top_radius = 0.6
 	hub.bottom_radius = 0.6
@@ -338,6 +347,7 @@ func door_row(z: float, y: float, count: int, door_w: float, real: int, color :=
 		body.collision_layer = L_WORLD
 		body.collision_mask = 0
 		root.add_child(body)
+		body.set_meta("no_climb", true)
 		_add_shape(body, _box(Vector3(w, h, 0.4)), Transform3D(Basis(), Vector3(x, y + h / 2, z)))
 		row.doors.append({"x": x, "real": is_real[i], "open": false, "tried": false, "body": body, "leaf": leaf, "t": 0.0})
 	return row
@@ -360,11 +370,11 @@ func update_doors(row: Dictionary, contestants: Array, dt: float, watch: Contest
 			if d.real:
 				d.open = true
 				d.body.collision_layer = 0
-				Sfx.play("crack", p)
+				Sfx.play("door", p)
 				Fx.crumbs(Vector3(d.x, p.y + 0.6, row.z), Mats.YELLOW)
 			elif not d.tried:
 				d.tried = true
-				Sfx.play("hit", p, 0.6)
+				Sfx.play("thud", p, 0.8)
 	row.clock = row.get("clock", 0.0) + dt
 	# the tell: real doors rattle for a moment every few seconds
 	var beat := fmod(row.clock + row.z, 3.2)
@@ -464,7 +474,7 @@ func arch(p: Vector3, width := 14.0, color := Mats.BLUE, label := "", checker :=
 	g.position = p
 	root.add_child(g)
 	var tex := Mats.checker_tex(Color("222222"), Color.WHITE, 6) if checker else Mats.stripe_tex(color, Color.WHITE, 10)
-	var m := Mats.tex_mat(tex, 0.35)
+	var m := Mats.tex_mat(tex, 0.35, Color.WHITE, true)
 	# half torus from capsules arranged on an arc
 	var n := 16
 	for i in n:
@@ -495,6 +505,16 @@ func arch(p: Vector3, width := 14.0, color := Mats.BLUE, label := "", checker :=
 			l.position = Vector3(0, r + 0.2, 0.22 * side)
 			l.rotation.y = 0.0 if side > 0 else PI
 			g.add_child(l)
+
+## A ring painted on a round floor: helps to judge distances.
+func floor_ring(p: Vector3, radius: float, width: float, color: Color) -> void:
+	var m := TorusMesh.new()
+	m.inner_radius = radius - width / 2.0
+	m.outer_radius = radius + width / 2.0
+	m.rings = 56
+	m.ring_segments = 6
+	var mi := _mesh(m, Mats.mat(color, 0.5), Transform3D(Basis.from_scale(Vector3(1, 0.03 / width, 1)), p))
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func finish_strip(p: Vector3, width := 20.0) -> void:
 	var q := QuadMesh.new()
@@ -585,11 +605,37 @@ func bleachers(p: Vector3, rot_y := 0.0, width := 16.0) -> void:
 	mmi.multimesh = mm
 	var cm := StandardMaterial3D.new()
 	cm.vertex_color_use_as_albedo = true
+	cm.vertex_color_is_srgb = true
 	cm.roughness = 0.35
+	cm.albedo_texture = _fan_face()
 	mmi.material_override = cm
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	g.add_child(mmi)
 	updaters.append(func(t: float, _dt: float) -> void:
+		# everybody bounces on their own; now and then a wave runs through the stand
+		var up := 0.3 + 0.75 * cheer
+		var wave := fmod(t * 9.0, 90.0) - width / 2.0
 		for i in seats.size():
 			var s = seats[i]
-			mm.set_instance_transform(i, Transform3D(Basis(), s[0] + Vector3(0, absf(sin(t * 5 + s[1])) * 0.35, 0))))
+			var o: Vector3 = s[0]
+			var hop := absf(sin(t * (4.6 + 2.6 * cheer) + s[1]))
+			var w := maxf(0.0, 1.0 - absf(o.x - wave) / 2.2)
+			var y := maxf(hop * up, w * 1.0)
+			var sq := 0.88 + 0.2 * minf(1.0, y)
+			mm.set_instance_transform(i, Transform3D(Basis(Vector3.BACK, sin(t * 3.0 + s[1]) * 0.14) * Basis.from_scale(Vector3(1.0 / sq, sq, 1.0 / sq)), o + Vector3(0, y, 0))))
+
+## Two dark eyes on an otherwise white texture; the seat colour tints the rest.
+static func _fan_face() -> ImageTexture:
+	if _fan_tex:
+		return _fan_tex
+	var img := Image.create(128, 64, false, Image.FORMAT_RGB8)
+	img.fill(Color.WHITE)
+	for s in [-1, 1]:
+		for y in range(16, 32):
+			for x in range(-4, 5):
+				var d := Vector2(x / 3.6, (y - 23.5) / 7.0)
+				if d.length() < 1.0:
+					img.set_pixel(64 + s * 8 + x, y, Color("2a1f4d"))
+	img.generate_mipmaps()
+	_fan_tex = ImageTexture.create_from_image(img)
+	return _fan_tex
