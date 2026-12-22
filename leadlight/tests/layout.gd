@@ -56,7 +56,7 @@ func _screens(shape: Vector2i, text: float, left: bool) -> void:
 	var where := "%dx%d, %d%%%s" % [shape.x, shape.y, text * 100, ", left" if left else ""]
 	main = get_tree().root.get_node("Main")
 	main._change_look()
-	var hard := "6-1"
+	var hard := "6-6"
 	var steps := {
 		"title": func() -> void: main._make_title(),
 		"map": func() -> void:
@@ -74,6 +74,7 @@ func _screens(shape: Vector2i, text: float, left: bool) -> void:
 		"puzzle says": func() -> void: main._page._say("These leads do not belong here. Go back undoes it and all that followed."),
 		"puzzle bank": func() -> void: main.open_pane("15-15"),
 		"puzzle crowded": func() -> void: main.open_pane("39-20"),
+		"puzzle named": func() -> void: main.open_pane("2-7"),
 		"puzzle again": func() -> void: main.open_pane(hard),
 		"rule card": func() -> void: RuleCard.open(main._page, "compass", {}, true),
 		"more": func() -> void: main._page._open_more(),

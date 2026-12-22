@@ -102,4 +102,6 @@ room. A square pane on a 16:9 screen can leave the bench empty.
   which allows an empty piece in the first and joins two bank shapes in the second.
 - Sharing uses a text code in place of Steam Workshop, which does not exist on Android.
 - There is no language setting while English is the only language.
+- Islands 1 to 6 have two to five panes with a name and one idea each. They are easier than the panes
+  around them on purpose, so a hard stretch has a rest in it.
 - A journal lists every pane found so far. The document names missing navigation as a weakness.

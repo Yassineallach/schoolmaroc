@@ -180,7 +180,7 @@ func open(p: Pane, title: String, where := "", is_custom := false, kept: BoardSt
 	heading = title
 	place = where
 	_title.text = title
-	_place.text = ("%s, no. %s" if place else "%sNo. %s") % [p.nick if p.nick else place, p.number()]
+	_place.text = ("%s, no.\u00a0%s" if place else "%sNo.\u00a0%s") % [p.nick if p.nick else place, p.number()]
 	_badge.visible = p.difficulty > 0
 	_badge.difficulty = p.difficulty
 	_badge.accessibility_name = "Difficulty: " + Levels.rating_text(maxi(1, p.difficulty))

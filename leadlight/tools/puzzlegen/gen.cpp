@@ -13,6 +13,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <fstream>
+#include <functional>
 #include <iostream>
 #include <map>
 #include <random>
@@ -110,6 +111,8 @@ struct Spec {
     double target = 10;
     bool hidden = false;
     int maxSame = 99;
+    string fold;                    // composed panes repeat: turn (quarters), half, mirror, flip, or once
+    bool alike = false;             // every clue of a kind says the same
 };
 enum { AREA, POLY, PALI, WATCH, GEM, DELTA, INEQ, DIFF, ROSE, COMPASS, NTYPES };
 static const char *TN[] = {"area", "poly", "palisade", "watch", "gemini", "delta", "ineq", "diff", "symbol", "compass"};
@@ -156,6 +159,8 @@ static Spec parseSpec(const string &line) {
         else if (k == "target") s.target = stod(v);
         else if (k == "maxsame") s.maxSame = stoi(v);
         else if (k == "hidden") s.hidden = true;
+        else if (k == "fold") s.fold = v;
+        else if (k == "alike") s.alike = true;
         else { int a = 0, b = 99; sscanf(v.c_str(), "%d-%d", &a, &b); s.clue[k] = {a, b}; }
     }
     return s;
@@ -675,6 +680,239 @@ static vector<Cand> loops(Problem &g) {
     return out;
 }
 
+static string toJson(const Spec &s, const Board &b, const vector<string> &mask, const vector<Cand> &sol, const vector<int> &own, const vector<Clue> &all, int tr, double sc) {
+    ostringstream o;
+    o << "{\"id\":\"" << s.id << "\",\"island\":\"" << s.island << "\",\"hidden\":" << (s.hidden ? "true" : "false")
+      << (s.name.empty() ? "" : ",\"name\":\"" + s.name + "\"") << ",\"tier\":" << tr << ",\"score\":" << round(sc * 10) / 10 << ",\"rows\":[";
+    for (int y = 0; y < b.h; y++) o << (y ? "," : "") << "\"" << mask[y] << "\"";
+    o << "],\"rules\":["; bool first = true;
+    auto rule = [&](const string &t) { o << (first ? "" : ",") << t; first = false; };
+    auto list = [&](const vector<int> &v) { string r; for (size_t i = 0; i < v.size(); i++) r += string(i ? "," : "") + "\"" + shapeStr(shapes[v[i]]) + "\""; return r; };
+    if (s.precision) rule("{\"t\":\"precision\",\"n\":" + to_string(s.precision) + "}");
+    if (s.rhi) rule("{\"t\":\"range\",\"lo\":" + to_string(s.rlo) + ",\"hi\":" + to_string(s.rhi) + "}");
+    if (s.minimum) rule("{\"t\":\"minimum\",\"n\":" + to_string(s.minimum) + "}");
+    if (s.maximum) rule("{\"t\":\"maximum\",\"n\":" + to_string(s.maximum) + "}");
+    if (s.boxy) rule("{\"t\":\"boxy\"}");
+    if (s.nonboxy) rule("{\"t\":\"nonboxy\"}");
+    if (!s.bank.empty()) rule("{\"t\":\"bank\",\"shapes\":[" + list(s.bank) + "]}");
+    if (s.rose) rule("{\"t\":\"rose\"}");
+    if (s.solitude >= 0) rule("{\"t\":\"solitude\"}");
+    if (s.match) rule("{\"t\":\"match\"}");
+    if (s.mismatch) rule("{\"t\":\"mismatch\"}");
+    if (s.mingle) rule("{\"t\":\"mingle\"}");
+    if (s.sizesep) rule("{\"t\":\"sizesep\"}");
+    if (s.bricky) rule("{\"t\":\"bricky\"}");
+    if (s.loopy) rule("{\"t\":\"loopy\"}");
+    o << "],\"clues\":["; first = true;
+    for (auto &k : all) {
+        string t = string("{\"t\":\"") + TN[k.type] + "\"";
+        if (k.type == WATCH) t += ",\"x\":" + to_string(b.vpos[k.a][0]) + ",\"y\":" + to_string(b.vpos[k.a][1]) + ",\"n\":" + to_string(k.n);
+        else if (k.type <= PALI || k.type == ROSE || k.type == COMPASS) {
+            t += ",\"x\":" + to_string(b.cx[k.a]) + ",\"y\":" + to_string(b.cy[k.a]);
+            if (k.type == COMPASS) {
+                t += ",\"reach\":[";
+                for (int d = 0; d < 4; d++) t += (d ? "," : "") + to_string(compassAt(k.n, d) == 255 ? -1 : compassAt(k.n, d));
+                rule(t + "]}");
+                continue;
+            }
+            t += k.type == POLY ? ",\"shape\":\"" + shapeStr(shapes[k.n]) + "\"" : ",\"n\":" + to_string(k.n);
+        } else {
+            int p = min(k.a, k.b), q = max(k.a, k.b), d = b.cx[p] == b.cx[q] ? 1 : 0;
+            t += ",\"x\":" + to_string(b.cx[p]) + ",\"y\":" + to_string(b.cy[p]) + ",\"d\":" + to_string(d);
+            if (k.type == INEQ) t += ",\"n\":" + to_string(k.a == p ? 1 : -1);  // 1: right/lower side is smaller
+            if (k.type == DIFF) t += ",\"n\":" + to_string(k.n);
+        }
+        rule(t + "}");
+    }
+    o << "],\"solution\":[";
+    for (int y = 0; y < b.h; y++) { o << (y ? ",\"" : "\""); for (int x = 0; x < b.w; x++) { int i = b.get(x, y); o << (i < 0 ? '#' : (char)(own[i] < 26 ? 'a' + own[i] : 'A' + own[i] - 26)); } o << "\""; }
+    o << "]}";
+    return o.str();
+}
+
+// Panes with an idea: the answer repeats when the board is turned or mirrored, and so do the clues.
+// Prints the best few, one to a line, for a person to choose from.
+static int compose(const Spec &s, double limit) {
+    double t0 = now();
+    vector<string> mask = makeMask(s);
+    Board b; b.build(s.w, s.h, mask);
+    vector<vector<int>> turns;
+    auto add = [&](auto f) {
+        vector<int> p;
+        for (int i = 0; i < b.n; i++) { auto q = f(b.cx[i], b.cy[i]); p.push_back(b.get(q.first, q.second)); }
+        if (find(p.begin(), p.end(), -1) != p.end()) { fprintf(stderr, "%s: outline does not repeat\n", s.id.c_str()); exit(2); }
+        turns.push_back(p);
+    };
+    int W = s.w - 1, H = s.h - 1;
+    add([](int x, int y) { return make_pair(x, y); });
+    if (s.fold == "turn") { add([&](int x, int y) { return make_pair(H - y, x); }); add([&](int x, int y) { return make_pair(y, W - x); }); }
+    if (s.fold == "turn" || s.fold == "half") add([&](int x, int y) { return make_pair(W - x, H - y); });
+    if (s.fold == "mirror") add([&](int x, int y) { return make_pair(W - x, y); });
+    if (s.fold == "flip") add([&](int x, int y) { return make_pair(x, H - y); });
+    auto image = [&](Mask m, const vector<int> &p) { Mask o = 0; for (; m; m &= m - 1) o |= Mask(1) << p[low(m)]; return o; };
+
+    Problem gen(s, b, {}, true); gen.cap = 300000; gen.enumerate();
+    if (gen.overflow || gen.cands.empty()) { fprintf(stderr, "%s: too many pieces\n", s.id.c_str()); return 1; }
+    vector<vector<int>> by(b.n);
+    vector<vector<Mask>> images;
+    for (size_t k = 0; k < gen.cands.size(); k++) {
+        Mask m = gen.cands[k].m; vector<Mask> all; bool fits = true;
+        for (auto &p : turns) { Mask q = image(m, p); if (find(all.begin(), all.end(), q) == all.end()) { for (Mask o : all) fits &= !(o & q); all.push_back(q); } }
+        images.push_back(all);
+        if (fits) for (int i = 0; i < b.n; i++) if (m >> i & 1) by[i].push_back(k);
+    }
+    map<string, pair<double, string>> best;
+    Spec plain = s; plain.rose = 0; plain.solitude = -1;
+    Problem probe(s, b, {}, false);
+    bool bounded = probe.hi <= 8 || s.boxy;
+    vector<Cand> base;
+    if (bounded) { Problem q(plain, b, {}, false); q.enumerate(); base = q.cands; }
+    long made = 0, sound = 0, one = 0;
+    while (now() - t0 < limit) {
+        vector<Mask> parts; Mask left = b.full(); int steps = 0;
+        function<bool()> fill = [&]() {
+            if (!left) return true;
+            if (++steps > 3000) return false;
+            int at = low(left), few = 1 << 30;
+            for (Mask t = left; t; t &= t - 1) { int i = low(t), c = 0; for (int j : b.nb[i]) c += j >= 0 && (left >> j & 1); if (c < few) few = c, at = i; }
+            vector<int> order = by[at]; shuffle(order.begin(), order.end(), rng);
+            int tried = 0;
+            for (int k : order) {
+                Mask u = 0; for (Mask q : images[k]) u |= q;
+                if (u & ~left) continue;
+                if (++tried > 6) break;
+                size_t was = parts.size();
+                left &= ~u; for (Mask q : images[k]) parts.push_back(q);
+                if (fill()) return true;
+                left |= u; parts.resize(was);
+            }
+            return false;
+        };
+        if (!fill() || parts.size() < 2) continue;
+        made++;
+        vector<Cand> sol; for (Mask m : parts) for (auto &c : gen.cands) if (c.m == m) { sol.push_back(c); break; }
+        { Problem r(plain, b, {}, false); r.refilter(sol); if (r.cands.size() != sol.size() || r.count(2, 1000) != 1) continue; }
+        map<int, int> same; int most = 0, single = 0; for (auto &c : sol) most = max(most, ++same[c.shape]), single += c.size == 1;
+        if (most > s.maxSame || single * 5 > (int)sol.size()) continue;
+        sound++;
+        vector<int> own(b.n);
+        for (size_t r = 0; r < sol.size(); r++) for (int i = 0; i < b.n; i++) if (sol[r].m >> i & 1) own[i] = r;
+
+        // One symbol of a kind to a piece, at the same spot in each copy of it.
+        auto want = [&](int t) { return s.clue.count(TN[t]) && s.clue.at(TN[t]).second > 0; };
+        vector<Clue> fixed; bool fits = true; Mask used = 0;
+        auto stamp = [&](int kinds, bool solo) {
+            for (int k = 0; k < kinds && fits; k++) {
+                vector<int> has(sol.size(), 0);
+                for (size_t r = 0; r < sol.size() && fits; r++) if (!has[r]) {
+                    vector<int> spots;
+                    for (int i = 0; i < b.n; i++) if (own[i] == (int)r && !(used >> i & 1)) {
+                        bool stays = true; for (auto &p : turns) if (own[p[i]] == (int)r && p[i] != i) stays = false;
+                        if (stays) spots.push_back(i);
+                    }
+                    if (spots.empty()) { fits = false; break; }
+                    int i = spots[rnd(spots.size())], t = ROSE;
+                    vector<int> ts; for (int q : {AREA, POLY, PALI}) if (solo && want(q)) ts.push_back(q);
+                    if (!ts.empty() && rnd(100) >= s.solitude) t = ts[rnd(ts.size())];
+                    for (auto &p : turns) if (!has[own[p[i]]]) {
+                        int j = p[i], o = own[j]; has[o] = 1; used |= Mask(1) << j;
+                        fixed.push_back({t, j, 0, t == AREA ? sol[o].size : t == POLY ? sol[o].shape : t == PALI ? sidePattern(b, j, sol[o].m) : k});
+                    }
+                }
+            }
+        };
+        if (s.rose) stamp(s.rose, false); else if (s.solitude >= 0) stamp(1, true);
+        if (!fits) continue;
+
+        // Everything true of the answer, in groups that repeat with it.
+        vector<vector<Clue>> groups; map<int, int> say;
+        auto group = [&](const Clue &k, auto moved) {
+            vector<Clue> g;
+            for (auto &p : turns) { Clue c = moved(p); if (none_of(g.begin(), g.end(), [&](const Clue &d) { return d.a == c.a && d.b == c.b; })) g.push_back(c); }
+            for (auto &c : g) if (c.a < k.a || (c.a == k.a && c.b < k.b)) return;
+            if (s.alike && say.count(k.type) && say[k.type] != k.n) return;
+            groups.push_back(g);
+        };
+        if (s.alike) {
+            if (want(PALI)) { int i = rnd(b.n); say[PALI] = sidePattern(b, i, sol[own[i]].m); if (say[PALI] < 1) continue; }
+            if (want(AREA)) say[AREA] = sol[rnd(sol.size())].size;
+            if (want(POLY)) say[POLY] = sol[rnd(sol.size())].shape;
+            if (want(WATCH)) say[WATCH] = 1 + rnd(4);
+            if (want(DIFF)) { vector<int> d; for (auto &e : b.edges) if (own[e[0]] != own[e[1]]) d.push_back(abs(sol[own[e[0]]].size - sol[own[e[1]]].size)); say[DIFF] = d[rnd(d.size())]; }
+        }
+        if (s.solitude < 0) for (int i = 0; i < b.n; i++) if (!(used >> i & 1)) for (int t : {AREA, POLY, PALI}) if (want(t)) {
+            auto value = [&](int j) { return t == AREA ? sol[own[j]].size : t == POLY ? sol[own[j]].shape : sidePattern(b, j, sol[own[j]].m); };
+            group({t, i, 0, value(i)}, [&](const vector<int> &p) { return Clue{t, p[i], 0, value(p[i])}; });
+        }
+        if (want(WATCH)) {
+            map<vector<int>, int> spot;
+            auto key = [&](array<int, 4> v) { vector<int> k(v.begin(), v.end()); sort(k.begin(), k.end()); return k; };
+            for (size_t v = 0; v < b.verts.size(); v++) spot[key(b.verts[v])] = v;
+            for (size_t v = 0; v < b.verts.size(); v++) {
+                set<int> o; for (int j : b.verts[v]) o.insert(own[j]);
+                group({WATCH, (int)v, 0, (int)o.size()}, [&](const vector<int> &p) { array<int, 4> q = b.verts[v]; for (int &j : q) j = p[j]; return Clue{WATCH, spot[key(q)], 0, (int)o.size()}; });
+            }
+        }
+        for (auto &e : b.edges) if (own[e[0]] != own[e[1]]) {
+            const Cand &A = sol[own[e[0]]], &B = sol[own[e[1]]];
+            auto edge = [&](int t, int n) { group({t, min(e[0], e[1]), max(e[0], e[1]), n}, [&](const vector<int> &p) { return Clue{t, min(p[e[0]], p[e[1]]), max(p[e[0]], p[e[1]]), n}; }); };
+            if (want(GEM) && A.shape == B.shape) edge(GEM, 0);
+            if (want(DELTA) && A.shape != B.shape) edge(DELTA, 0);
+            if (want(DIFF)) edge(DIFF, abs(A.size - B.size));
+            if (want(INEQ) && A.size != B.size) {
+                int p0 = A.size > B.size ? e[0] : e[1], q0 = p0 == e[0] ? e[1] : e[0];
+                group({INEQ, p0, q0, 0}, [&](const vector<int> &p) { return Clue{INEQ, p[p0], p[q0], 0}; });
+            }
+        }
+        double sc = 0; int tr = 9;
+        auto flat = [&](const vector<vector<Clue>> &g) { vector<Clue> all = fixed; for (auto &q : g) all.insert(all.end(), q.begin(), q.end()); return all; };
+        auto clear = [&](const vector<vector<Clue>> &g) {  // at most one clue to a cell or a line
+            set<array<int, 3>> on;
+            for (auto &c : flat(g)) if (!on.insert({c.type == WATCH ? 1 : c.type >= GEM && c.type <= DIFF ? 2 : 0, min(c.a, c.type >= GEM && c.type <= DIFF ? c.b : c.a), c.type >= GEM && c.type <= DIFF ? max(c.a, c.b) : 0}).second) return false;
+            return true;
+        };
+        auto solvable = [&](const vector<vector<Clue>> &g) {
+            Problem p(s, b, flat(g), false);
+            if (bounded) p.refilter(base); else p.enumerate();
+            if (p.overflow || p.count(2, 4000) != 1) return false;
+            double z = 0; int q = p.grade(2, z);
+            if (q > min(s.tier, 2)) return false;
+            sc = z; tr = q; return true;
+        };
+        // Add groups until one answer is left, then take away what is not needed.
+        for (int go = 0; go < 6 && now() - t0 < limit; go++) {
+            shuffle(groups.begin(), groups.end(), rng);
+            vector<vector<Clue>> on;
+            for (auto &g : groups) { on.push_back(g); if (!clear(on)) on.pop_back(); }
+            if (!solvable(on)) break;
+            for (int chunk = max(1, (int)on.size() / 3); chunk >= 1; chunk /= 2)
+                for (int i = 0; i < (int)on.size();) {
+                    vector<vector<Clue>> less;
+                    for (int j = 0; j < (int)on.size(); j++) if (j < i || j >= i + chunk) less.push_back(on[j]);
+                    if (solvable(less)) on = less; else i += chunk;
+                }
+            if (!solvable(on)) break;
+            vector<Clue> all = flat(on);
+            map<int, int> cnt; for (auto &k : all) cnt[k.type]++;
+            bool within = true;
+            for (int t = 0; t < NTYPES; t++) if (s.clue.count(TN[t]) && (cnt[t] < s.clue.at(TN[t]).first || cnt[t] > s.clue.at(TN[t]).second)) within = false;
+            if (!within) continue;
+            one++;
+            double cost = fabs(sc - s.target) + 0.45 * on.size() + (same.size() == 1 && !s.match ? 1.5 : 0);
+            string key; for (int i = 0; i < b.n; i++) for (int e : b.nb[i]) key += e >= 0 && own[e] != own[i] ? '1' : '0';
+            if (best.count(key) && best[key].first <= cost) continue;
+            if (best.size() >= 40) { double worst = 0; for (auto &q : best) worst = max(worst, q.second.first); if (cost >= worst) continue; }
+            if (idleRule(s, b, all, sol)) continue;
+            best[key] = {cost, toJson(s, b, mask, sol, own, all, tr, sc)};
+        }
+    }
+    vector<pair<double, string>> out; for (auto &q : best) out.push_back(q.second);
+    sort(out.begin(), out.end());
+    fprintf(stderr, "%-6s answers=%ld sound=%ld unique=%ld kept=%zu best=%.2f\n", s.id.c_str(), made, sound, one, out.size(), out.empty() ? 99.0 : out[0].first);
+    for (size_t i = 0; i < out.size() && i < 12; i++) puts(out[i].second.c_str());
+    return out.empty();
+}
+
 int main(int argc, char **argv) {
     if (argc < 5) { fprintf(stderr, "gen specs id seconds seed\n"); return 2; }
     ifstream f(argv[1]); string line, id = argv[2]; Spec s; bool ok = false;
@@ -682,6 +920,7 @@ int main(int argc, char **argv) {
     if (!ok) { fprintf(stderr, "no spec %s\n", id.c_str()); return 2; }
     double limit = atof(argv[3]), t0 = now();
     rng.seed(hash<string>()(id) ^ (u64)atoll(argv[4]) * 0x9E3779B97F4A7C15ull);
+    if (!s.fold.empty()) return compose(s, limit);
 
     double bestCost = 1e9, bestScore = 0; string bestJson; int tries = 0, uniq = 0; long why[8] = {0};
     while (now() - t0 < limit) {
@@ -838,53 +1077,7 @@ int main(int argc, char **argv) {
             if (!solvable(opt) || cost >= bestCost ) continue;
             if (idleRule(s, b, all, sol)) { why[5]++; continue; }
             bestCost = cost;
-            ostringstream o;
-            o << "{\"id\":\"" << s.id << "\",\"island\":\"" << s.island << "\",\"hidden\":" << (s.hidden ? "true" : "false")
-              << (s.name.empty() ? "" : ",\"name\":\"" + s.name + "\"") << ",\"tier\":" << tr << ",\"score\":" << round(sc * 10) / 10 << ",\"rows\":[";
-            for (int y = 0; y < b.h; y++) o << (y ? "," : "") << "\"" << mask[y] << "\"";
-            o << "],\"rules\":["; bool first = true;
-            auto rule = [&](const string &t) { o << (first ? "" : ",") << t; first = false; };
-            auto list = [&](const vector<int> &v) { string r; for (size_t i = 0; i < v.size(); i++) r += string(i ? "," : "") + "\"" + shapeStr(shapes[v[i]]) + "\""; return r; };
-            if (s.precision) rule("{\"t\":\"precision\",\"n\":" + to_string(s.precision) + "}");
-            if (s.rhi) rule("{\"t\":\"range\",\"lo\":" + to_string(s.rlo) + ",\"hi\":" + to_string(s.rhi) + "}");
-            if (s.minimum) rule("{\"t\":\"minimum\",\"n\":" + to_string(s.minimum) + "}");
-            if (s.maximum) rule("{\"t\":\"maximum\",\"n\":" + to_string(s.maximum) + "}");
-            if (s.boxy) rule("{\"t\":\"boxy\"}");
-            if (s.nonboxy) rule("{\"t\":\"nonboxy\"}");
-            if (!s.bank.empty()) rule("{\"t\":\"bank\",\"shapes\":[" + list(s.bank) + "]}");
-            if (s.rose) rule("{\"t\":\"rose\"}");
-            if (s.solitude >= 0) rule("{\"t\":\"solitude\"}");
-            if (s.match) rule("{\"t\":\"match\"}");
-            if (s.mismatch) rule("{\"t\":\"mismatch\"}");
-            if (s.mingle) rule("{\"t\":\"mingle\"}");
-            if (s.sizesep) rule("{\"t\":\"sizesep\"}");
-            if (s.bricky) rule("{\"t\":\"bricky\"}");
-            if (s.loopy) rule("{\"t\":\"loopy\"}");
-            o << "],\"clues\":["; first = true;
-            for (auto &k : all) {
-                string t = string("{\"t\":\"") + TN[k.type] + "\"";
-                if (k.type == WATCH) t += ",\"x\":" + to_string(b.vpos[k.a][0]) + ",\"y\":" + to_string(b.vpos[k.a][1]) + ",\"n\":" + to_string(k.n);
-                else if (k.type <= PALI || k.type == ROSE || k.type == COMPASS) {
-                    t += ",\"x\":" + to_string(b.cx[k.a]) + ",\"y\":" + to_string(b.cy[k.a]);
-                    if (k.type == COMPASS) {
-                        t += ",\"reach\":[";
-                        for (int d = 0; d < 4; d++) t += (d ? "," : "") + to_string(compassAt(k.n, d) == 255 ? -1 : compassAt(k.n, d));
-                        rule(t + "]}");
-                        continue;
-                    }
-                    t += k.type == POLY ? ",\"shape\":\"" + shapeStr(shapes[k.n]) + "\"" : ",\"n\":" + to_string(k.n);
-                } else {
-                    int p = min(k.a, k.b), q = max(k.a, k.b), d = b.cx[p] == b.cx[q] ? 1 : 0;
-                    t += ",\"x\":" + to_string(b.cx[p]) + ",\"y\":" + to_string(b.cy[p]) + ",\"d\":" + to_string(d);
-                    if (k.type == INEQ) t += ",\"n\":" + to_string(k.a == p ? 1 : -1);  // 1: right/lower side is smaller
-                    if (k.type == DIFF) t += ",\"n\":" + to_string(k.n);
-                }
-                rule(t + "}");
-            }
-            o << "],\"solution\":[";
-            for (int y = 0; y < b.h; y++) { o << (y ? ",\"" : "\""); for (int x = 0; x < b.w; x++) { int i = b.get(x, y); o << (i < 0 ? '#' : (char)(own[i] < 26 ? 'a' + own[i] : 'A' + own[i] - 26)); } o << "\""; }
-            o << "]}";
-            bestJson = o.str();
+            bestJson = toJson(s, b, mask, sol, own, all, tr, sc);
             bestScore = sc;
             if (cost - 0.05 * opt.size() < 0.6) goto done;
         }

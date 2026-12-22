@@ -117,6 +117,10 @@ and keep it out of this repository, and set the export format to AAB.
 
 - Panes of the first six islands: `tools/puzzlegen/build.sh 60 1` builds the C++ generator and
   rewrites `data/levels.json` from `specs.txt`. Add ids to remake only those panes.
+- Named panes there are built around one idea, such as an answer that repeats when the board is turned or
+  marks that are all the same. Their lines in `specs.txt` have `fold=`. `build.sh` leaves them alone:
+  run `gen specs.txt 3-14 10 1` to print the best few and put the one you like into `data/levels.json`.
+  When a pane changes, add its id to `REMADE` in `src/core/save.gd` and raise `VERSION`.
 - Panes of islands 7 to 40: `tools/puzzlegen/plan.py gen out 12` makes island 12 in the folder
   `out`, from the outlines drawn in `outlines.txt` and the plan at its top. Run it again with
   another seed to fill places where nothing was good enough. `collect.py out` then sorts and
