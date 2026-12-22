@@ -89,7 +89,7 @@ for i, f in enumerate([440, 587.33, 739.99]):
 save("bridge", bridge, .5)
 
 
-# Music: a slow piano figure over soft strings, 24 bars, built to loop.
+# Music of the first chapter, the others are in music.py: a slow piano figure over soft strings, 24 bars, built to loop.
 BEAT = 60 / 58
 BARS = 24
 LENGTH = BARS * 4 * BEAT
@@ -166,7 +166,7 @@ for ch in range(2):
 music = music / np.max(np.abs(music)) * .7
 raw = (music.T * 32767).astype("<i2").tobytes()
 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", str(SR), "-ac", "2", "-i", "-",
-                "-c:a", "libvorbis", "-q:a", "3", "-map_metadata", "-1", str(out / "music.ogg")], input=raw, check=True)
+                "-c:a", "libvorbis", "-q:a", "3", "-map_metadata", "-1", str(out / "music1.ogg")], input=raw, check=True)
 
 # High air over the islands: a loop of slow gusts, with its end folded into its start.
 sec, fold = 24, 4

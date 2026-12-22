@@ -126,7 +126,9 @@ and keep it out of this repository, and set the export format to AAB.
   another seed to fill places where nothing was good enough. `collect.py out` then sorts and
   numbers the panes in `data/isles`, which replaces the panes that `specs.txt` lists for that island. An island takes 10 to 30 minutes.
 - Islands: names, looks, scenery and landmarks are listed in `src/core/isles.gd`.
-- Sound and music: `python3 tools/audio/synth.py assets/audio` (needs numpy and ffmpeg).
+- Sounds, and the music of the first chapter: `python3 tools/audio/synth.py assets/audio` (needs numpy and ffmpeg).
+- Music of the later chapters: `python3 tools/audio/music.py assets/audio`, or with the numbers of a few. Every track
+  keeps to the notes of D major, because the bells and chords of the game have to fit all of them.
 - Icon: `python3 tools/icon/draw.py` (needs Pillow).
 - Glass texture, wood and the props on the bench: `python3 tools/bench/draw.py`, or with the
   names of a few (needs numpy and Pillow).

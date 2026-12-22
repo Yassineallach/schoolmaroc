@@ -244,6 +244,7 @@ func _keep_up() -> void:
 
 ## What changes when the player sets foot on another island.
 func _arrive(slowly := true) -> void:
+	Sound.chapter(Isles.chapter(island))
 	atlas.stand_on(island, _open)
 	_water.position = Vector3(0, -24, me.y - 70)
 	_spread_clouds()

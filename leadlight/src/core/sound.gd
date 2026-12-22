@@ -1,14 +1,21 @@
 extends Node
-## Plays short sounds and the music loop at the volumes chosen in settings.
+## Plays short sounds and the music of each chapter at the volumes chosen in settings.
 
 const NAMES: Array[String] = ["cut", "join", "paint", "note", "tap", "deny", "solve", "bridge", "step",
 	"bell", "wrong", "unroll", "roll_up", "set", "window1", "window2", "window3", "mist"]
 const VOICES := 14  # a pane of many pieces rings a bell for each
 const BREATH := 0.3  # seconds the music holds back as a pane is solved
+const TURN := 4.0  # seconds from one track to the next
 
 var _streams := {}
 var _voices: Array[AudioStreamPlayer] = []
-var _music: AudioStreamPlayer
+var _music: AudioStreamPlayer  # null until the first chapter is known
+var _old: AudioStreamPlayer  # the track that is fading out, or null
+var _chapter := -1
+var _places := {}  # chapter -> seconds into its track
+var _rise := 1.0
+var _dip := 0.0  # dB
+var _turn: Tween
 var _air: AudioStreamPlayer
 var _outside := true
 var _next := 0
@@ -27,7 +34,6 @@ func _ready() -> void:
 		var v := AudioStreamPlayer.new()
 		add_child(v)
 		_voices.append(v)
-	_music = _loop("music")
 	_air = _loop("air")
 	Save.settings_changed.connect(_apply)
 	_apply()
@@ -43,9 +49,52 @@ func _loop(file: String) -> AudioStreamPlayer:
 
 
 func _apply() -> void:
-	for pair: Array in [[_music, Save.settings.music * 0.7], [_air, Save.settings.ambience if _outside else 0.0]]:
-		pair[0].volume_db = linear_to_db(maxf(pair[1], 0.0001))
-		pair[0].stream_paused = pair[1] < 0.01
+	var air: float = Save.settings.ambience if _outside else 0.0
+	_air.volume_db = linear_to_db(maxf(air, 0.0001))
+	_air.stream_paused = air < 0.01
+	if _music:
+		_level()
+		_music.stream_paused = Save.settings.music < 0.01
+		if _music.stream_paused:
+			_drop_old()
+
+
+func _level() -> void:
+	_music.volume_db = linear_to_db(maxf(Save.settings.music * 0.7 * _rise, 0.0001)) - _dip
+
+
+## Each chapter has a track, which goes on from where it was left.
+func chapter(c: int) -> void:
+	if c == _chapter:
+		return
+	_drop_old()
+	if _music:
+		_places[_chapter] = _music.get_playback_position()
+		_old = _music
+	_chapter = c
+	_music = _loop("music%d" % (c + 1))
+	_music.seek(_places.get(c, 0.0))
+	_rise = 0.0 if _old else 1.0
+	_apply()
+	if _old == null:
+		return
+	var from := db_to_linear(_old.volume_db)
+	_turn = create_tween()
+	_turn.tween_method(func(k: float) -> void:
+		_rise = sin(k * PI / 2)
+		_level()
+		_old.volume_db = linear_to_db(maxf(from * cos(k * PI / 2), 0.0001)), 0.0, 1.0, TURN)
+	_turn.tween_callback(_drop_old)
+
+
+func _drop_old() -> void:
+	if _turn:
+		_turn.kill()
+		_turn = null
+	if _old:
+		_old.queue_free()
+		_old = null
+	_rise = 1.0
 
 
 ## The wind belongs to the islands and stops indoors.
@@ -89,14 +138,16 @@ func _voice(sound: String, pitch: float) -> void:
 func hush(secs := BREATH) -> void:
 	if _breath:
 		_breath.kill()
-	_music.volume_db = _music_db() - 6
+	_sink(6.0)
 	_breath = create_tween()
 	_breath.tween_interval(secs)
-	_breath.tween_method(func(k: float) -> void: _music.volume_db = _music_db() - 6 * (1 - k), 0.0, 1.0, 0.4)
+	_breath.tween_method(_sink, 6.0, 0.0, 0.4)
 
 
-func _music_db() -> float:
-	return linear_to_db(maxf(Save.settings.music * 0.7, 0.0001))
+func _sink(db: float) -> void:
+	_dip = db
+	if _music:
+		_level()
 
 
 ## A light tick comes at most once every 40 ms, so a fast stroke does not rattle.
@@ -113,7 +164,9 @@ func _notification(what: int) -> void:
 	if _air == null:
 		return
 	if what == NOTIFICATION_APPLICATION_PAUSED:
-		_music.stream_paused = true
+		_drop_old()
+		if _music:
+			_music.stream_paused = true
 		_air.stream_paused = true
 	elif what == NOTIFICATION_APPLICATION_RESUMED:
 		_apply()

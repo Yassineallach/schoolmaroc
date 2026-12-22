@@ -54,6 +54,7 @@ func _run() -> void:
 	await quick_hands()
 	await islands()
 	await still()
+	await tracks()
 	await data()
 	DirAccess.remove_absolute(Save.path)
 	print("play: %d passed, %d failed" % [passed, failed])
@@ -517,6 +518,37 @@ func still() -> void:
 	check(not world.show_.busy() and world._held.is_empty() and world._dive == 0.0, "nothing flies and the window is lit")
 	check("gold" in _main().hud._toast_text.text and "Every great window" in _main().hud._toast_text.text, "the news comes in words")
 	check(Levels.window_state(39) == "gold", "the last window is gold")
+
+
+func tracks() -> void:
+	var world: World = _main().world
+	Save.settings.music = 0.02
+	Save.settings_changed.emit()
+	for c in Isles.CHAPTERS.size():
+		world.visit(Isles.CHAPTERS[c].from)
+		check(Sound._music.stream.resource_path.ends_with("music%d.ogg" % (c + 1)), "chapter %d has its own music" % (c + 1))
+		check(Sound._music.playing and Sound._music.stream.loop, "and it goes round")
+	var last := Sound._music
+	world.visit(Isles.CHAPTERS[5].from + 1)
+	check(Sound._music == last, "the music stays within a chapter")
+	Sound._music.seek(30.0)
+	await _frames()
+	world.visit(0)
+	check(Sound._old == last and Sound._music != last, "the old track fades under the new one")
+	await _frames(3)
+	check(Sound._music.volume_db < linear_to_db(0.014) - 6, "which starts softly")
+	world.visit(Isles.CHAPTERS[5].from)
+	check(Sound._music.get_playback_position() > 25.0 or Sound._places[5] >= 30.0, "a track goes on from where it was left")
+	await _secs(Sound.TURN + 0.3)
+	check(Sound._old == null and absf(Sound._music.volume_db - linear_to_db(0.014)) < 0.1, "one track is left at full strength")
+	Sound.hush(0.05)
+	check(Sound._music.volume_db < linear_to_db(0.014) - 5.9, "it steps back for a chord")
+	await _secs(0.7)
+	check(absf(Sound._music.volume_db - linear_to_db(0.014)) < 0.1, "and returns")
+	world.visit(0)
+	Save.settings.music = 0.0
+	Save.settings_changed.emit()
+	check(Sound._old == null and Sound._music.stream_paused, "switched off, nothing plays on")
 
 
 func data() -> void:
