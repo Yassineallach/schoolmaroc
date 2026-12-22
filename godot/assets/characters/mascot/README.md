@@ -25,7 +25,7 @@ m.play("Land", "Idle")   # play once, then return to Idle
 
 | Skin | Files in `skins/` | Triangles (HQ / mobile) |
 | --- | --- | --- |
-| `dino` | `dino_skin.blend`, `dino_hq.glb`, `dino_mobile.glb`, `renders/` | 44k / 8k |
+| `dino` | `dino_skin.blend`, `dino_hq.glb`, `dino_mobile.glb`, `renders/` | 43k / 7.5k |
 
 A skin uses the mascot's bone and clip names, so every clip works on it. The dino adds `tail.1` and `tail.2`, and its
 arms are swung out a little in some clips because the hood is wider than the bare head.
