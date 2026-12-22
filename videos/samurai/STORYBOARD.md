@@ -459,7 +459,7 @@ re-recorded in full (samurai_edit_2) and gain-matched to the clips they replace 
 | G300 | 233 (2nd, « Son équipement ») | Armour and beads | — |
 | G301 | 234 | The white cowl | — |
 | G302 | 235 (1st) | Many weapons | — |
-| G303 | 235 (2nd, « mais ») | The naginata | *Naguinata* |
+| G303 | 235 (2nd, « mais ») | The naginata | — |
 | G304 | 236 (1st) | Carried by faith | — |
 | G305 | 236 (2nd, « commettant ») | To the death | — |
 | G306 | 237 | Monks and knights | — |
