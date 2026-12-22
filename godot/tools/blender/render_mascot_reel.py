@@ -23,6 +23,9 @@ for m in bpy.data.materials:                                    # preview speed
     b = m.node_tree.nodes.get("Principled BSDF") if m.use_nodes else None
     if b:
         b.inputs["Subsurface Weight"].default_value = 0
+    for n in m.node_tree.nodes if m.use_nodes else ():
+        if n.type == "AMBIENT_OCCLUSION":
+            n.samples = 3
 tall = max((ob.matrix_world @ Vector(c)).z for ob in bpy.data.objects if ob.type == "MESH" and ob.parent and ob.parent.type == "ARMATURE"
            for c in ob.bound_box)
 sc.render.use_persistent_data = True

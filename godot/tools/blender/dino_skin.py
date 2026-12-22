@@ -22,6 +22,7 @@ S = 1.0 / 470.0
 GREEN, DARK = (0.090, 0.395, 0.026), (0.006, 0.240, 0.040)           # linear
 CREAM, SPIKE, WHITE = (0.720, 0.500, 0.230), (0.880, 0.185, 0.003), (0.800, 0.785, 0.740)
 NOSTRIL = (0.020, 0.105, 0.015)
+IVORY = (0.800, 0.650, 0.420)
 TEX = 2048
 
 
@@ -96,6 +97,7 @@ def smin(a, b, k):
     return np.minimum(a, b) - h * h * k / 4
 
 
+EYE_C, EYE_R, GAZE = np.array([85.0, 22.0, 488.0]), 35.0, math.radians(21)
 SNOUT_C, SNOUT_R, SNOUT_E = np.array([0.0, 24.0, 462.0]), np.array([98.0, 118.0, 61.0]), 2.3
 
 
@@ -108,7 +110,10 @@ def snout(p):                       # superellipsoid: blunt muzzle, narrower on 
 
 
 def hood(p):
-    return smin(torso(p), snout(p), 26.0)
+    f = smin(torso(p), snout(p), 26.0)
+    q = p.copy()
+    q[:, 0] = np.abs(q[:, 0])
+    return smin(f, ellipsoid(q, EYE_C + [-8.0, -8.0, -9.0], np.array([35.5, 35.5, 35.5])), 14.0)      # lower lid
 
 
 def project(p, f, steps=8):
@@ -216,6 +221,14 @@ def neighbours(n, faces):
     return nb
 
 
+def averager(nb):
+    """Fast mean of the neighbours of every vertex."""
+    m = max(len(x) for x in nb)
+    ix = np.array([list(x) + [0] * (m - len(x)) for x in nb])
+    w = np.array([[1.0 / len(x)] * len(x) + [0.0] * (m - len(x)) for x in nb])[..., None]
+    return lambda P: (P[ix] * w).sum(1)
+
+
 def outward(px, faces):
     """Make the winding agree with the outward side, judged at the point furthest from the centre."""
     c = px.mean(0)
@@ -267,7 +280,7 @@ class UV(np.ndarray):
 # ------------------------------------------------------------------ hood
 MOUTH = [(0, 446), (40, 444.5), (66, 439), (88, 430), (106, 415), (118.5, 392), (126, 360), (127, 330), (121, 302),
          (107, 280), (84, 265), (48, 257), (0, 255)]
-N_RING, HOOD_RINGS = 48, 19
+N_RING, HOOD_RINGS = 72, 28
 
 
 def hood_uv(p):
@@ -298,11 +311,10 @@ def make_hood(coll, mats):
     faces += ring_cap(rings[-1], None, verts)
     P = np.array(verts)
     P[n_grid:] = ray(ctr, P[n_grid:] - ctr, hood)
-    nb = [np.array(sorted(s)) for s in neighbours(len(P), faces)]
+    mean = averager(neighbours(len(P), faces))
     free = np.arange(len(P)) >= N_RING
     for it in range(260):                               # even out the loops while staying on the surface
-        q = np.array([P[n].mean(0) for n in nb])
-        P[free] += 0.6 * (q - P)[free]
+        P[free] += 0.6 * (mean(P) - P)[free]
         P[free] = project(P[free], hood, 2)
     P[free] = project(P[free], hood, 6)
     verts = list(P)
@@ -321,15 +333,16 @@ def make_hood(coll, mats):
     P = np.array(verts)
     slots = np.zeros(len(faces), int)
     P, faces, slots = nostrils(P, faces, slots)
-    nb = [np.array(sorted(x)) for x in neighbours(len(P), faces)]
+    mean = averager(neighbours(len(P), faces))
     near = np.zeros(len(P), bool)
     near[N_RING:n_surface] = np.abs(P[N_RING:n_surface] - [0, 100, 480]).max(1) < 75
     near[slots_vertices(faces, slots)] = False
     for _ in range(60):
-        P[near] += 0.5 * (np.array([P[n].mean(0) for n in nb]) - P)[near]
+        P[near] += 0.5 * (mean(P) - P)[near]
         P[near] = project(P[near], hood, 2)
     part = Part("Hood", P, faces, coll, mats, uv=hood_uv(P))
     part.ob.data.polygons.foreach_set("material_index", slots.astype(np.int32))
+    part.ob["lip"] = [n_surface, N_RING]                # first vertex of the inner lip, loop length (for the atlas)
     return part
 
 
@@ -337,12 +350,12 @@ def slots_vertices(faces, slots):
     return sorted({v for f, k in zip(faces, slots) if k for v in f})
 
 
-def nostrils(P, faces, slots, r=8.6, depth=9.0):
+def nostrils(P, faces, slots, r=8.3, depth=9.0):
     """Dish a small pit into the 2x2 block of quads round the vertex nearest to each nostril."""
     P = [p for p in P]
     slots = list(slots)
     for sx in (1, -1):
-        c = lift([36.0 * sx], [481.0], hood)[0]
+        c = lift([36.0 * sx], [487.0], hood)[0]
         A = np.array(P)
         val = {}
         for f in faces:
@@ -371,7 +384,7 @@ def nostrils(P, faces, slots, r=8.6, depth=9.0):
         prev = loop
         keep = [i for i in range(len(faces)) if i not in fs]
         faces, slots = [faces[i] for i in keep], [slots[i] for i in keep]
-        for scale, dep, slot in ((1.35, 0.0, 0), (1.0, 1.2, 0), (0.80, 0.65 * depth, 1)):
+        for scale, dep, slot in ((1.28, 0.0, 0), (1.0, 1.4, 0), (0.80, 0.65 * depth, 1)):
             ring = []
             for a in ev:
                 q = c + (rt * math.cos(a) * 1.05 + up * math.sin(a) * 0.95) * r * scale
@@ -400,19 +413,20 @@ def superellipse(n, hw, hh, zc, e):
     return np.stack([np.interp(q, a, x), np.interp(q, a, z)], 1)
 
 
-FACE_Z = 348.0
-PANEL_HW = np.array([(424, 91), (434, 88.5), (445, 88), (460, 90.5), (490, 94), (518, 97.5), (545, 101), (572, 103.5),
-                     (590, 102.5), (602, 99.5), (614, 94), (626, 84), (632, 76)], float)
-PANEL_ROWS = [  # nominal y, puff height
-    (436, 5.4), (446, 5.6), (458, 4.6), (463, 1.4), (468, 4.6), (482, 5.8), (506, 5.8), (521, 4.6), (526, 1.4), (531, 4.6),
-    (546, 5.8), (567, 5.8), (581, 4.6), (586, 1.6), (591, 4.4), (604, 5.0), (616, 4.4), (626, 1.2)]
+FACE_Z, RIM_N = 348.0, 48
+PANEL_HW = np.array([(424, 90), (434, 87.5), (445, 87.5), (463, 90), (490, 95), (526, 100), (546, 103), (567, 105.5), (586, 105),
+                     (604, 101.5), (612, 98.5), (620, 94), (627, 88), (632, 83)], float)
+_G = [(-7, 5.7, 0), (-2.3, 5.1, 0), (0, 2.5, -1.0), (2.3, 5.1, 0), (7, 5.7, 0)]        # one groove: offset, height, nick in the edge
+PANEL_ROWS = [(436, 5.4, 0), (446, 5.6, 0)] + [(463 + a, h, e) for a, h, e in _G] + [(494, 6.4, 0)] + [
+    (526 + a, h, e) for a, h, e in _G] + [(556, 6.4, 0)] + [(586 + a, h, e) for a, h, e in _G] + [
+    (606, 5.2, 0), (618, 4.6, 0), (627, 1.6, 0)]                                       # nominal y, puff height, edge nick
 
 
 def make_cream(coll, mat):
-    inner = superellipse(N_RING, 120.5, 84.0, FACE_Z, 2.6)
-    outer = superellipse(N_RING, 135.0, 94.0, FACE_Z, 2.6)
+    inner = superellipse(RIM_N, 120.5, 84.0, FACE_Z, 2.6)
+    outer = superellipse(RIM_N, 133.5, 93.0, FACE_Z, 2.6)
     verts, h, faces, rows = [], [], [], []
-    bottom = N_RING // 2
+    bottom = RIM_N // 2
     span = int(np.argmin(np.abs(outer[:bottom + 1, 0][::-1][:14] - 93.0)))     # samples from the centre to the corner
 
     def add(q, height):
@@ -425,10 +439,10 @@ def make_cream(coll, mat):
     lo, hi = bottom - span, bottom + span
     in_span = lambda i: lo <= i < hi
     for k in range(5):
-        for i in range(N_RING):
+        for i in range(RIM_N):
             if k == 4 and in_span(i):
                 continue
-            j = (i + 1) % N_RING
+            j = (i + 1) % RIM_N
             faces.append([rows[k][i], rows[k][j], rows[k + 1][j], rows[k + 1][i]])
     top = [rows[4][i] for i in range(lo, hi + 1)]
     sk = (rows[5][lo], rows[5][hi])
@@ -439,10 +453,10 @@ def make_cream(coll, mat):
     s = np.sign(s) * np.abs(s) ** 0.96
     y0 = 680 - np.array([verts[v][1] for v in top])
     prev, psk = top, sk
-    for r, (y, ht) in enumerate(PANEL_ROWS + [(631, -7.0)]):
-        hw = np.interp(y, PANEL_HW[:, 0], PANEL_HW[:, 1])
-        sag = np.interp(y, [424, 463, 526, 586, 632], [0, 3, 6, 10, 16])
-        yy = y - sag * s ** 2
+    for r, (y, ht, nick) in enumerate(PANEL_ROWS + [(632, -7.0, 0)]):
+        hw = np.interp(y, PANEL_HW[:, 0], PANEL_HW[:, 1]) + nick
+        sag = np.interp(y, [424, 463, 526, 586, 604, 618, 627, 632], [0, 4, 7, 11.5, 14.5, 20, 26, 30])
+        yy = y - sag * (s ** 2 if y < 600 else 0.55 * s ** 2 + 0.45 * s ** 4)
         if r == 0:
             yy = np.maximum(yy, y0 + 6)
         last = r == len(PANEL_ROWS)
@@ -553,12 +567,14 @@ def make_spike(i, coll, mat, bone=None, weights=None):
     return Part("Spike.%d" % (i + 1), P, q, coll, mat, bone, weights)
 
 
-TEETH = [(79.5, 15.0, 25.0, 0.30), (47.5, 17.5, 23.5, 0.30), (14.8, 14.8, 13.0, 0.0)]      # x, half width, length, taper
+TEETH = [  # x, half width, length below the lip, depth, set back, squareness
+    (75.0, 16.0, 28.0, 11.0, 3.0, 0.92), (45.0, 18.8, 29.0, 12.0, 4.2, 0.92), (15.8, 16.0, 17.0, 7.0, 9.0, 0.55)]
 
 
-def make_teeth(coll, mat):
+def make_teeth(coll, white, ivory):
+    """Plump fangs pushed up under the lip, with two broad flat teeth between them."""
     lip = np.array(MOUTH, float)
-    for x, hw, ln, tp in TEETH:
+    for x, hw, ln, depth, back, e in TEETH:
         z = np.interp(x, lip[:7, 0], lip[:7, 1])
         c = lift([x], [z + 1.0], hood)[0]
         n = normals(c[None], hood)[0]
@@ -566,21 +582,16 @@ def make_teeth(coll, mat):
         n /= np.linalg.norm(n)
         for k in (1, -1):
             m = np.array([k, 1, 1])
-            depth = 9.0 if tp else 7.0
-            cc = (c - n * (depth + (2.5 if x > 60 else 7.5)) - [0, 0, (0.30 if tp else 0.42) * ln]) * m
-            p, q, _ = om.cube_sphere(4)
+            p, q, _ = om.cube_sphere(5)
             p = p / np.linalg.norm(p, axis=1)[:, None]
-            e = 0.8 if tp else 0.55
-            v = np.sign(p) * np.abs(p) ** np.array([e, e, 0.85 if tp else 0.6])
+            v = np.sign(p) * np.abs(p) ** e
             low = np.clip(-v[:, 2], 0, 1)
-            wd = 1 - tp * low ** 1.3
-            tv = np.array([-n[1], n[0], 0]) * m             # along the lip
-            nv = n * m
-            P = cc + np.outer(v[:, 0] * wd * hw, tv) + np.outer(v[:, 1] * wd * depth, nv) + np.outer(v[:, 2] * ln, [0, 0, 1.0])
-            Part("Tooth.%d.%s" % (int(x), "L" if k > 0 else "R"), P, q, coll, mat, "head")
-
-
-EYE_C, EYE_R, GAZE = np.array([85.0, 22.0, 488.0]), 35.0, math.radians(19)
+            wd = 1 - (0.10 * low if e > 0.8 else 0.0)
+            h = np.where(v[:, 2] < 0, v[:, 2] * ln, v[:, 2] * 9.0)
+            tv, nv = np.array([-n[1], n[0], 0]) * m, n * m              # along the lip, outwards
+            cc = (c - n * (depth + back)) * m
+            P = cc + np.outer(v[:, 0] * wd * hw, tv) + np.outer(v[:, 1] * wd * depth, nv) + np.outer(h, [0, 0, 1.0])
+            Part("Tooth.%d.%s" % (int(x), "L" if k > 0 else "R"), P, q, coll, white if e > 0.8 else ivory, "head")
 
 
 def cap(name, c, axis, R, ang, lift_, coll, mat, bone, sx=1.0, n=6):
@@ -604,38 +615,71 @@ def cap(name, c, axis, R, ang, lift_, coll, mat, bone, sx=1.0, n=6):
     return Part(name, P, faces, coll, mat, bone, closed=False)
 
 
+def make_lid(name, c, k, coll, mat):
+    """A cup of even thickness round the back of the eyeball with a rolled edge; it opens forward and outward."""
+    g = np.array([0.42 * k, 0.89, -0.20])
+    g /= np.linalg.norm(g)
+    n = 8
+    q, faces = disc_grid(n)
+    loop = [i for i in range(n)] + [(n + 1) * j + n for j in range(n)] + [n * (n + 1) + i for i in range(n, 0, -1)] + \
+        [(n + 1) * j for j in range(n, 0, -1)]
+    B = basis(-g)
+    reach = math.pi - math.acos(0.06)
+    rows = [(q, 0.0, 3.0)] + [(q[loop], da, dr) for da, dr in ((0.04, 2.6), (0.06, 1.2), (0.02, -2.0))]
+    P = []
+    for pts, da, dr in rows:
+        rr = np.linalg.norm(pts, axis=1)
+        a = rr * reach + da
+        u = pts / np.maximum(rr, 1e-9)[:, None]
+        P.append(c + (np.outer(np.cos(a), B[:, 2]) + np.outer(np.sin(a) * u[:, 0], B[:, 0]) + np.outer(np.sin(a) * u[:, 1], B[:, 1]))
+                 * (EYE_R + dr))
+    m = len(loop)
+    prev = loop
+    for r in range(3):
+        cur = [len(q) + r * m + i for i in range(m)]
+        faces += [[prev[i], cur[i], cur[(i + 1) % m], prev[(i + 1) % m]] for i in range(m)]
+        prev = cur
+    P = np.concatenate(P)
+    f = faces[0]
+    if np.dot(np.cross(P[f[1]] - P[f[0]], P[f[2]] - P[f[0]]), -g) > 0:
+        faces = [x[::-1] for x in faces]
+    return Part(name, P, faces, coll, mat, "head", closed=False)
+
+
 def make_dino_eyes(coll, white, dark, black):
     for k, s in ((1, "L"), (-1, "R")):
-        m = np.array([k, 1, 1])
-        c = EYE_C * m
-        egg("DinoSocket." + s, c + np.array([-3.0 * k, -6.0, 2.0]), (36.0, 36.0, 36.8), coll, dark, "head", n=5)
-        egg("DinoEye." + s, c, (EYE_R, EYE_R, EYE_R * 1.04), coll, white, "head", n=5)
-        g = np.array([math.sin(GAZE) * k, math.cos(GAZE), 0.05])
-        cap("DinoPupil." + s, c, g, EYE_R, math.radians(38), 0.9, coll, black, "head")
-        a = GAZE * k + 0.14 * -k          # the glints lean towards the nose
+        c = EYE_C * [k, 1, 1]
+        make_lid("DinoSocket." + s, c, k, coll, dark)
+        egg("DinoEye." + s, c, (EYE_R, EYE_R, EYE_R), coll, white, "head", n=6)
+        g = np.array([math.sin(GAZE) * k, math.cos(GAZE), 0.06])
+        cap("DinoPupil." + s, c, g, EYE_R, math.radians(34), 0.9, coll, black, "head")
+        a = GAZE * k - 0.16 * k                                 # the glints lean towards the nose
         hl = np.array([math.sin(a), math.cos(a), 0.40])
         cap("DinoGlint." + s, c, hl, EYE_R + 0.6, math.radians(8.5), 1.2, coll, white, "head", n=4)
 
 
 # ------------------------------------------------------------------ arms
-ARM_A, ARM_B = np.array([150.0, -15.0, 251.0]), np.array([174.0, 55.0, 203.0])
-ARM_RA, ARM_RB = 49.0, 46.5
-ARM_C = (ARM_A + ARM_B) / 2 + [2.0, 0, 0]
+ARM_A, ARM_E, ARM_F, ARM_H = (np.array(v, float) for v in (       # shoulder, elbow, top of the forearm, hand
+    (150, -15, 251), (165, 4, 227), (167, 9, 222), (165, 63, 200)))
+ARM_RA, ARM_RE, ARM_RF, ARM_RH = 47.0, 45.0, 44.0, 42.5
+ARM_C = np.array([164.0, 18.0, 218.0])
 _n = np.array([0.90, 0.43, 0.0]) / np.linalg.norm([0.90, 0.43, 0.0])
-CLAWS = [((153.0, 96.0, 177.0), 18.0), ((176.0, 73.0, 162.0), 19.0), ((190.0, 37.0, 163.0), 18.0)]
-HAND_DIR = np.array([0.02, 0.42, -0.90])
+CLAWS = [((149.0, 101.0, 181.0), 17.5), ((172.0, 82.0, 165.0), 18.5), ((188.0, 47.0, 163.0), 17.5)]
+HAND_DIR = np.array([0.02, 0.50, -0.86])
+
+
+def _limb(p, a, b, ra, rb, flat0, flat1):
+    ab = b - a
+    u = np.clip((p - a) @ ab / (ab @ ab), 0, 1)
+    q = p - a - u[:, None] * ab
+    d, fl = q @ _n, flat0 + (flat1 - flat0) * u
+    q = q + np.outer(np.where(d < 0, d * (1 / (1 - fl) - 1), 0.0), _n)     # flatter towards the belly
+    return np.linalg.norm(q, axis=1) - (ra + (rb - ra) * u)
 
 
 def arm_f(p):
-    """One soft egg from the shoulder ball to the hand, flatter on the side that faces the belly."""
-    ab = ARM_B - ARM_A
-    u = np.clip((p - ARM_A) @ ab / (ab @ ab), 0, 1)
-    q = p - ARM_A - u[:, None] * ab
-    t = u * u * (3 - 2 * u)
-    d = q @ _n
-    q = q + np.outer(np.where(d < 0, d * (1 / (1 - 0.60 * t) - 1), d * (1 / 0.92 - 1)), _n)
-    belly = 4.0 * np.sin(math.pi * u)
-    return np.linalg.norm(q, axis=1) - (ARM_RA + (ARM_RB - ARM_RA) * t + belly)
+    """A round shoulder and a forearm that comes forward out of it, with a soft crease inside the elbow."""
+    return smin(_limb(p, ARM_A, ARM_E, ARM_RA, ARM_RE, 0.0, 0.25), _limb(p, ARM_F, ARM_H, ARM_RF, ARM_RH, 0.30, 0.61), 22.0)
 
 
 def arm_uv(p):                                          # both arms share one picture, drawn for the left one
@@ -647,31 +691,31 @@ def arm_uv(p):                                          # both arms share one pi
 
 
 def arm_weights(p):
-    ab = ARM_B - ARM_A
+    ab = ARM_H - ARM_A
     u = (p - ARM_A) @ ab / (ab @ ab)
-    fore, hand = rig._smooth(0.15, 0.75, u), rig._smooth(0.60, 1.15, u)
+    fore, hand = rig._smooth(0.12, 0.70, u), rig._smooth(0.62, 1.12, u)
     return {"upper_arm": 1 - fore, "forearm": fore * (1 - hand), "hand": fore * hand}
 
 
 def make_arm(k, coll, green, cream):
     s = "L" if k > 0 else "R"
     m = np.array([k, 1, 1])
-    p, q, _ = om.cube_sphere(7)
+    p, q, _ = om.cube_sphere(10)
     P = ray(ARM_C, p, arm_f, 160.0)
-    nb = [np.array(sorted(x)) for x in neighbours(len(P), q)]
-    for _ in range(12):
-        P = project(P + 0.5 * (np.array([P[n].mean(0) for n in nb]) - P), arm_f, 3)
+    mean = averager(neighbours(len(P), q))
+    for _ in range(14):
+        P = project(P + 0.5 * (mean(P) - P), arm_f, 3)
     w = {b + "." + s: v for b, v in arm_weights(P).items()}
     Part("Arm." + s, P * m, q, coll, green, weights=w, uv=arm_uv(P))
     for i, (c, r) in enumerate(CLAWS):
-        egg("Claw.%d.%s" % (i + 1, s), np.array(c) * m, (r, r, r * 1.28), coll, cream, "hand." + s,
-            axis=HAND_DIR * m, n=4, taper=-0.08)
+        egg("Claw.%d.%s" % (i + 1, s), np.array(c) * m, (r, r, r * 1.32), coll, cream, "hand." + s,
+            axis=HAND_DIR * m, n=5, taper=-0.06)
 
 
 # ------------------------------------------------------------------ tail
 TAIL = np.array([  # side image x, centre y, vertical radius, lateral radius
-    (1168, 566, 50, 62), (1192, 567, 53, 66), (1216, 570, 50, 62), (1240, 575, 43.5, 52), (1262, 579.5, 33, 38),
-    (1280, 580, 24.5, 28), (1294, 577, 17, 20), (1303, 574, 11.5, 13)], float)
+    (1166, 570, 54, 65), (1190, 571, 55.5, 69), (1214, 573, 52.5, 67.5), (1238, 577, 46, 61), (1260, 580, 38, 51.5),
+    (1279, 581, 29.5, 41), (1293, 579.5, 22, 31), (1302, 577.5, 15, 21.5)], float)
 
 
 def tail_point(t, a):
@@ -704,7 +748,8 @@ def make_tail(coll, green):
     k = len(verts)
     faces += ring_cap(rings[-1], None, verts)
     P = np.array(verts)
-    P[k:, 1] -= 4.0
+    q = P[k:] - P[rings[-1]].mean(0)
+    P[k:, 1] -= 6.0 * np.sqrt(np.clip(1 - (q[:, 0] / 21.5) ** 2 - (q[:, 2] / 15.0) ** 2, 0.05, 1))
     faces += [f[::-1] for f in ring_cap(rings[0], None, verts)]
     P = np.r_[P, np.array(verts)[len(P):]]
     uv.extend([(0.75, 0.488)] * (len(P) - len(uv)))
@@ -756,7 +801,7 @@ def make_face_eyes(face, coll, black):
 SPOTS = [  # Z, D (behind the centre), half width, half height, tilt (degrees)
     (425, -80, 30, 34, 20), (356, -76, 24, 25, 0), (241, -99, 22, 22, 0), (161, -101, 21, 19, 0), (113, -36, 18, 14, 0)]
 ARM_SPOTS = [((184, 8, 278), 16, 21, -28), ((203, 12, 240), 9, 12, -10)]
-TAIL_SPOTS = [(0.47, 0.29, 15), (0.47, 0.71, 15)]
+TAIL_SPOTS = [(0.40, 0.26, 13), (0.40, 0.74, 13)]
 
 
 def srgb(c):
@@ -778,7 +823,8 @@ def spot_mask(P, c, n, ra, rb, tilt, px):
 
 
 SWATCH = {"MAT_DinoGreen": 0, "MAT_DinoDark": 1, "MAT_DinoCream": 2, "MAT_DinoSpike": 3, "MAT_DinoWhite": 4,
-          "MAT_DinoNostril": 5, "MAT_Orange": 6, "MAT_EyeBlack": 7}
+          "MAT_DinoNostril": 5, "MAT_Orange": 6, "MAT_EyeBlack": 7, "MAT_DinoIvory": 8}
+N_SWATCH = 16
 
 
 def paint():
@@ -828,8 +874,8 @@ def paint():
     # swatches
     for name, i in SWATCH.items():
         col = dict(MAT_DinoGreen=GREEN, MAT_DinoDark=DARK, MAT_DinoCream=CREAM, MAT_DinoSpike=SPIKE, MAT_DinoWhite=WHITE,
-                   MAT_DinoNostril=NOSTRIL, MAT_Orange=om.ORANGE, MAT_EyeBlack=om.EYE_BLACK)[name]
-        T[:TEX // 4 - 8, i * TEX // 8:(i + 1) * TEX // 8] = col
+                   MAT_DinoNostril=NOSTRIL, MAT_DinoIvory=IVORY, MAT_Orange=om.ORANGE, MAT_EyeBlack=om.EYE_BLACK)[name]
+        T[:TEX // 4 - 8, i * TEX // N_SWATCH:(i + 1) * TEX // N_SWATCH] = col
     img = bpy.data.images.new("dino_skin", TEX, TEX, alpha=False)
     px = np.ones((TEX, TEX, 4), np.float32)
     px[..., :3] = srgb(T)
@@ -837,6 +883,36 @@ def paint():
     img.update()
     img.pack()
     return img
+
+
+def contact_shade(m, near=1.15, wide=0.55):
+    """Deepens the colour where parts meet: a tight line from a short ambient occlusion, a soft fall-off from a wide one.
+    A gamma keeps the shade saturated, the way soft vinyl looks, instead of greying it."""
+    nt = m.node_tree
+    base = nt.nodes["Principled BSDF"].inputs["Base Color"]
+    acc = None
+    for i, (dist, k) in enumerate(((0.045, near), (0.26, wide))):
+        ao, mul = nt.nodes.new("ShaderNodeAmbientOcclusion"), nt.nodes.new("ShaderNodeMath")
+        ao.samples, ao.location, mul.location = 8, (-900, -200 * i), (-700, -200 * i)
+        ao.inputs["Distance"].default_value = dist
+        mul.operation = "MULTIPLY_ADD"                       # -k * ao + (1 + k) or + previous + k
+        mul.inputs[1].default_value = -k
+        mul.inputs[2].default_value = 1 + k
+        nt.links.new(ao.outputs["AO"], mul.inputs[0])
+        if acc:
+            add = nt.nodes.new("ShaderNodeMath")
+            add.inputs[1].default_value = k
+            nt.links.new(acc.outputs[0], add.inputs[0])
+            nt.links.new(add.outputs[0], mul.inputs[2])
+        acc = mul
+    g = nt.nodes.new("ShaderNodeGamma")
+    g.location = (-160, 120)
+    if base.is_linked:
+        nt.links.new(base.links[0].from_socket, g.inputs["Color"])
+    else:
+        g.inputs["Color"].default_value = base.default_value
+    nt.links.new(acc.outputs[0], g.inputs["Gamma"])
+    nt.links.new(g.outputs["Color"], base)
 
 
 def material(name, color, img=None, sss=0.05, spec=0.12, rough=0.55):
@@ -873,9 +949,9 @@ def bones(eyes):
     for s, k in (("L", 1), ("R", -1)):
         c, n = Vector(eyes[s]["centre"]), Vector(eyes[s]["normal"])
         up = (Vector((0, 0, 1)) - n * n.z).normalized()
-        sh, el, wr = M(150 * k, -14, 250), M(167 * k, 18, 228), M(178 * k, 42, 211)
+        sh, el, wr = M(150 * k, -14, 250), M(165 * k, 14, 226), M(165 * k, 50, 204)
         out += [("shoulder." + s, M(58 * k, -10, 240), sh, "chest"), ("upper_arm." + s, sh, el, "shoulder." + s),
-                ("forearm." + s, el, wr, "upper_arm." + s), ("hand." + s, wr, M(184 * k, 78, 164), "forearm." + s),
+                ("forearm." + s, el, wr, "upper_arm." + s), ("hand." + s, wr, M(168 * k, 92, 168), "forearm." + s),
                 ("eye." + s, c, c + up * 0.07, "head"),
                 ("foot." + s, M(77 * k, -14, 32), M(77 * k, 52, 18), "hips")]
     return out
@@ -906,6 +982,19 @@ def with_tail(name, dur, loop, fn):
     return dur, loop, go
 
 
+def on_edge(ob, p, cache={}):
+    """True for the hidden skirt of the belly panel (it faces inwards and would confuse inside/outside tests)."""
+    if ob.name != "Belly":
+        return False
+    if ob.name not in cache:
+        n = {}
+        for q in ob.data.polygons:
+            for e in q.edge_keys:
+                n[e] = n.get(e, 0) + 1
+        cache[ob.name] = {v for e, c in n.items() if c == 1 for v in e}
+    return any(v in cache[ob.name] for v in p.vertices)
+
+
 def keep_hands_clear(arm, skin, name, dur, loop, fn, gap=0.002):
     """The costume is wider than the bare mascot: find, frame by frame, how far each arm has to swing towards
     the horizontal so that the hand never cuts into the body, and blend that in smoothly."""
@@ -913,7 +1002,7 @@ def keep_hands_clear(arm, skin, name, dur, loop, fn, gap=0.002):
     polys, off = [], 0
     for tag in ("Hood", "Belly"):
         ob = bpy.data.objects[tag]
-        polys += [tuple(v + off for v in p.vertices) for p in ob.data.polygons]
+        polys += [tuple(v + off for v in p.vertices) for p in ob.data.polygons if not on_edge(ob, p)]
         off += len(ob.data.vertices)
     need = np.zeros((2, n + 1))
     hands = []
@@ -1018,14 +1107,20 @@ def build(with_rig=True):
     green = material("MAT_DinoGreen", GREEN, img)
     dark, cream = material("MAT_DinoDark", DARK), material("MAT_DinoCream", CREAM)
     spike, white = material("MAT_DinoSpike", SPIKE), material("MAT_DinoWhite", WHITE, spec=0.25, rough=0.45)
-    pit = material("MAT_DinoNostril", NOSTRIL)
+    pit, ivory = material("MAT_DinoNostril", NOSTRIL), material("MAT_DinoIvory", IVORY, spec=0.25, rough=0.45)
     orange, black = om.material_orange(), om.material_eye()
+    for m in (green, dark, white):
+        contact_shade(m)
+    for m in (cream, ivory):
+        contact_shade(m, 0.60, 0.45)
+    contact_shade(spike, 0.55, 0.30)                        # a full dose would turn the orange red
+    contact_shade(orange, 0.28, 0.30)
     make_hood(C["BODY"], [green, pit])
     make_cream(C["BODY"], cream)
     face = make_face(C["FACE"], orange)
     bpy.context.view_layer.update()
     eyes = make_face_eyes(face.ob, C["FACE"], black)
-    make_teeth(C["HEAD"], white)
+    make_teeth(C["HEAD"], white, ivory)
     make_dino_eyes(C["HEAD"], white, dark, black)
     for i in range(6):
         make_spike(i, C["BODY"], spike, weights=column_weights)
@@ -1035,7 +1130,7 @@ def build(with_rig=True):
     for k in (1, -1):
         make_arm(k, C["ARMS"], green, cream)
     make_feet(C["FEET"], green, cream)
-    for i, m in enumerate((green, dark, cream, spike, white, orange, black)):
+    for i, m in enumerate((green, dark, cream, spike, white, ivory, orange, black)):
         pts, quads, _ = om.cube_sphere(4)
         sw = om.mesh_object("Swatch_" + m.name, pts * 0.08 + np.array([1.2 + 0.25 * i, 0.8, 0.1]), quads, C["MATERIALS"])
         sw.data.materials.append(m)
@@ -1055,7 +1150,7 @@ def build(with_rig=True):
     return cams
 
 
-VIEWS = dict(om.VIEWS, threequarter=(-0.78, -1.0, 0.06))
+VIEWS = dict(om.VIEWS, threequarter=(-0.68, -1.0, 0.06))
 
 
 def render(out, cams, res, samples, views):

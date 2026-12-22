@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b0i1lxxlvtopj"
-path="res://.godot/imported/dino_hq_dino_skin.png-d3a13d8d8dc5ecb33ab71c7c757f2870.ctex"
+uid="uid://cvx3vnlcisjum"
+path="res://.godot/imported/dino_hq_atlas_hq.png-899b1a27d53415e6ad58a383739437e6.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "d5363e3eb02dafa839bcd94ec46e8fb9"
+"md5": "8fc3ec7323c4657ffdcf83b77b984ad3"
 }
 
 [deps]
 
-source_file="res://assets/characters/mascot/skins/dino_hq_dino_skin.png"
-dest_files=["res://.godot/imported/dino_hq_dino_skin.png-d3a13d8d8dc5ecb33ab71c7c757f2870.ctex"]
+source_file="res://assets/characters/mascot/skins/dino_hq_atlas_hq.png"
+dest_files=["res://.godot/imported/dino_hq_atlas_hq.png-899b1a27d53415e6ad58a383739437e6.ctex"]
 
 [params]
 

@@ -3,12 +3,16 @@ anything sinking below the floor, floor contact and closed loops.
 
     blender -b <skin.blend> --python tools/blender/check_skin.py [-- clip ...]
 """
+import os
 import sys
 
 import bmesh
 import bpy
 import numpy as np
 from mathutils.bvhtree import BVHTree
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from dino_skin import on_edge
 
 sc = bpy.context.scene
 arm = bpy.data.objects["MascotRig"]
@@ -40,7 +44,7 @@ for o in hands:
     sel[o.name] = np.array([v.index for v in o.data.vertices if sum(g.weight for g in v.groups if g.group in ix) > 0.5])
 polys, n0 = [], 0                                             # hood and belly panel together form the body
 for o in shell:
-    polys += [tuple(v + n0 for v in p.vertices) for p in o.data.polygons]
+    polys += [tuple(v + n0 for v in p.vertices) for p in o.data.polygons if not on_edge(o, p)]
     n0 += len(o.data.vertices)
 
 
