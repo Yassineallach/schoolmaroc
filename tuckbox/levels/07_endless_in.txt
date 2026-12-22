@@ -126,31 +126,31 @@ room E
 ##*##
 solution rurldrdruuuu
 
-level in-6
+level in-9
 side
 twin T A
 eps E A
 room O
 #######
+#...#.#
+#*A.y.#
+#E#..p#
+##.#..#
 #.....#
-##.pA##
-#E....#
-#.....#
-#..#..#
 #######
 room A
-##.##
-#.#.#
-.T..#
-#...#
+##T##
+#####
+#####
+#####
 #####
 room E
-##@##
-#...#
-#...#
-#.#.#
 ##.##
-solution rrdrrullllurddrdlluuuldddd
+#..##
+##...
+#.@.#
+#####
+solution ullulldurrdluldddduuddrdl
 
 level in-7
 side
@@ -204,3 +204,4 @@ room E
 #..##
 ##*##
 solution lluldrdlrddluludrruldluuuurul
+

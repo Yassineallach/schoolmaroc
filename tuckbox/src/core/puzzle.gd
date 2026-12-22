@@ -4,7 +4,7 @@ extends RefCounted
 ## tools/levelsmith/engine.hpp holds the same rules in C++ for the level search.
 ## tests/run_tests.gd replays random play through both and compares every state.
 
-enum Kind { PLAYER, CRATE, GREEN, ROOM, TWIN, INF, EPS }
+enum Kind { PLAYER, CRATE, ROOM, TWIN, INF, EPS }
 
 const DIRS: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 const DIR_NAMES := "urdl"
@@ -25,13 +25,13 @@ class Room:
 
 class Goal:
 	var cell: Vector2i
-	var type: String  # "@" player, "*" crate, "%" green, "A".."F" that box
+	var type: String  # "@" player, "*" crate, "A".."F" that box
 
 
 class Box:
 	var kind: Kind
 	var name: String
-	var inner := -1  # room you land in when entering
+	var inner := -1  # room you land in when entering, -1 when it has none
 	var ref := -1  # room whose paradox this box resolves
 	var heavy := false  # cannot be pushed while something is inside
 
@@ -44,7 +44,6 @@ class Travel:
 	var frame: Vector3  # the old room's whole floor, in the new room's coordinates
 	var changed_room := false
 	var jumped := false  # went through a paradox, so there is no continuous zoom
-	var eaten := false
 
 
 ## What one step did, for animation and sound.
@@ -53,7 +52,7 @@ class Outcome:
 	var pushed := false
 	var entered := false
 	var exited := false
-	var ate := false
+	var swallowed := false
 	var infinite_exit := false
 	var infinite_enter := false
 
@@ -94,7 +93,6 @@ func matches(b: int, type: String) -> bool:
 	match type:
 		"@": return box.kind == Kind.PLAYER
 		"*": return box.kind == Kind.CRATE
-		"%": return box.kind == Kind.GREEN
 	return box.kind == Kind.ROOM and box.name == type
 
 
@@ -173,6 +171,7 @@ func step(d: int) -> Outcome:
 	_outcome = Outcome.new()
 	_chain = PackedInt32Array()
 	if not _move(0, d):
+		pos = before
 		return null
 	_history.push_back(before)
 	_future.clear()
@@ -180,8 +179,9 @@ func step(d: int) -> Outcome:
 
 
 # ---- resolution ---------------------------------------------------------------
-# Every lookup happens on the way down and every change on the way back up, so a
-# push that fails deep in the chain leaves nothing to clean up.
+# At each cell the mover tries, in this order: push what is there, enter it, swallow
+# it. Boxes move on the way back up, once the far end of the chain has found room, so
+# a failed try only has to put back paradox boxes it made appear.
 
 class _Trip:
 	var to: Vector3i
@@ -192,6 +192,17 @@ class _Trip:
 	var changed := false
 	var jumped := false
 
+	func copy() -> _Trip:
+		var trip := _Trip.new()
+		trip.to = to
+		trip.rect = rect
+		trip.frame = frame
+		trip.visited = visited.duplicate()
+		trip.paradox_used = paradox_used
+		trip.changed = changed
+		trip.jumped = jumped
+		return trip
+
 
 func _move(e: int, d: int) -> bool:
 	if boxes[e].heavy and is_full(e):
@@ -200,8 +211,13 @@ func _move(e: int, d: int) -> bool:
 	var trip := _Trip.new()
 	trip.rect = Vector3(pos[e].y, pos[e].z, 1.0)
 	trip.frame = Vector3(0, 0, rooms[pos[e].x].size)
-	var ok := _leave(e, d, trip) and _into(e, d, false, trip)
+	var exited := _outcome.exited
+	var infinite_exit := _outcome.infinite_exit
+	var ok := _leave(e, d, trip) and _into(e, d, trip)
 	_chain.resize(_chain.size() - 1)
+	if not ok:
+		_outcome.exited = exited
+		_outcome.infinite_exit = infinite_exit
 	return ok
 
 
@@ -252,7 +268,7 @@ func _leave(e: int, d: int, trip: _Trip) -> bool:
 	return false
 
 
-func _into(e: int, d: int, entered: bool, trip: _Trip) -> bool:
+func _into(e: int, d: int, trip: _Trip) -> bool:
 	var t := trip.to
 	if rooms[t.x].is_wall(t.y, t.z):
 		return false
@@ -268,19 +284,28 @@ func _into(e: int, d: int, entered: bool, trip: _Trip) -> bool:
 	if _chain.has(o):
 		return false
 
-	if entered and _try_eat(e, o, trip):
-		return true
+	var before := pos.duplicate()
 	if _move(o, d):
 		_place(e, trip)
 		return true
+	pos = before.duplicate()
+	if _enter(e, o, Vector3(t.y, t.z, 1.0), d, trip.copy()):
+		_outcome.entered = true
+		return true
+	pos = before
+	return _swallow(e, o, d, trip)
 
+
+## Box e goes into box o, which sits at `at` in the room that trip is in.
+func _enter(e: int, o: int, at: Vector3, d: int, trip: _Trip) -> bool:
 	var inner := boxes[o].inner
 	if inner < 0:
 		return false
-	var rect := _inward(trip.rect, o, inner)
-	var frame := _inward(trip.frame, o, inner)
+	var rect := _inward(trip.rect, at, rooms[inner].size)
+	var frame := _inward(trip.frame, at, rooms[inner].size)
 	var hit := trip.visited.find(inner)
-	if hit >= 0:
+	var paradox := hit >= 0
+	if paradox:
 		# The way in leads back to the same doorway: the endless way in.
 		if trip.paradox_used:
 			return false
@@ -311,56 +336,27 @@ func _into(e: int, d: int, entered: bool, trip: _Trip) -> bool:
 	trip.frame = frame
 	trip.changed = true
 	trip.to = Vector3i(inner, cell.x, cell.y)
-	var paradox := trip.paradox_used
-	if not _into(e, d, true, trip):
+	if not _into(e, d, trip):
 		return false
-	_outcome.entered = true
 	_outcome.infinite_enter = _outcome.infinite_enter or paradox
 	return true
 
 
-## A box that lands on another box in a doorway removes it. Green beats every
-## other colour whichever side it is on. Crates and the player never eat.
-func _try_eat(e: int, o: int, trip: _Trip) -> bool:
-	if _appetite(e) == 0 or o == 0 or boxes[o].kind in [Kind.INF, Kind.EPS]:
+## Box e is stuck against o, so o goes into e instead, through the side that touches it.
+func _swallow(e: int, o: int, d: int, trip: _Trip) -> bool:
+	if boxes[e].inner < 0:
 		return false
-	if trip.visited.has(boxes[o].inner):
-		return false
-	var loser := e if _appetite(o) > _appetite(e) else o
-	if _holds(loser, pos[0].x) or _holds(loser, trip.to.x):
+	var other := _Trip.new()
+	other.rect = Vector3(pos[o].y, pos[o].z, 1.0)
+	other.frame = Vector3(0, 0, rooms[pos[o].x].size)
+	_chain.push_back(o)
+	var ok := _enter(o, e, trip.rect, (d + 2) % 4, other)
+	_chain.resize(_chain.size() - 1)
+	if not ok:
 		return false
 	_place(e, trip)
-	var gone := Travel.new()
-	gone.box = loser
-	gone.eaten = true
-	gone.from_rect = Vector3(trip.to.y, trip.to.z, 1.0)
-	_outcome.travels.push_back(gone)
-	pos[loser] = NOWHERE
-	_outcome.ate = true
+	_outcome.swallowed = true
 	return true
-
-
-func _appetite(b: int) -> int:
-	match boxes[b].kind:
-		Kind.GREEN: return 2
-		Kind.ROOM, Kind.TWIN: return 1
-	return 0
-
-
-## True when room r is somewhere inside box b.
-func _holds(b: int, r: int) -> bool:
-	if boxes[b].kind != Kind.ROOM and boxes[b].kind != Kind.EPS:
-		return false
-	for i in rooms.size():
-		if r < 0:
-			return false
-		var o := _box_of[r]
-		if o < 0:
-			return false
-		if o == b:
-			return true
-		r = pos[o].x
-	return false
 
 
 func _place(e: int, trip: _Trip) -> void:
@@ -380,9 +376,9 @@ func _outward(rect: Vector3, b: int, size: int) -> Vector3:
 	return Vector3(pos[b].y + rect.x / size, pos[b].z + rect.y / size, rect.z / size)
 
 
-func _inward(rect: Vector3, b: int, inner: int) -> Vector3:
-	var size := rooms[inner].size
-	return Vector3((rect.x - pos[b].y) * size, (rect.y - pos[b].z) * size, rect.z * size)
+## Rewrite a rect in the cells of a box's inside, given where that box is.
+func _inward(rect: Vector3, at: Vector3, size: int) -> Vector3:
+	return Vector3((rect.x - at.x) * size, (rect.y - at.y) * size, rect.z * size) / at.z
 
 
 # ---- setup ----------------------------------------------------------------------
@@ -431,7 +427,7 @@ func finish_setup() -> void:
 	for r in real_rooms:
 		if _inf_of[r] < 0 and boxes.size() < MAX_BOXES:
 			var void_room := add_room("v", 7, true)
-			_inf_of[r] = add_box(Kind.INF, "v", NOWHERE, r, r)
+			_inf_of[r] = add_box(Kind.INF, "v", NOWHERE, -1, r)
 			_inf_spawn[r] = Vector3i(void_room, 3, 3)
 		if _eps_of[r] < 0 and has_twin and boxes.size() < MAX_BOXES:
 			var void_room := add_room("w", 7, true)

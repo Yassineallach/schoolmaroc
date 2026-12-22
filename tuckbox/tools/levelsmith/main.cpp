@@ -126,9 +126,9 @@ struct Recipe {
   vector<R> rooms;
   struct D { char g; char kind; char ref; string in; };
   vector<D> decls;
-  int crates = 1, greens = 0, minLen = 6, maxLen = 30;
+  int crates = 1, minLen = 6, maxLen = 30;
   string heavy;  // rooms that cannot be pushed while full
-  string goals = "y";  // y, g, and room letters that carry goals
+  string goals = "y";  // y, and room letters that carry goals
   string cratesIn = "O", player = "O";
   vector<string> need, ban;  // rules a solution must use, and rules it must not
   double walls = 0.18;
@@ -146,7 +146,6 @@ static vector<Recipe> readRecipes(const char* f) {
     else if (k == "room") { Recipe::R x; ss >> x.name >> x.n >> x.in; r.rooms.push_back(x); }
     else if (k == "twin" || k == "inf" || k == "eps") { Recipe::D d; d.kind = k[0]; ss >> d.g >> d.ref >> d.in; r.decls.push_back(d); }
     else if (k == "crates") ss >> r.crates >> r.cratesIn;
-    else if (k == "greens") ss >> r.greens;
     else if (k == "heavy") ss >> r.heavy;
     else if (k == "goals") ss >> r.goals;
     else if (k == "player") ss >> r.player;
@@ -205,11 +204,10 @@ static Proto sprout(const Recipe& rc, Rng& g) {
   for (auto& d : rc.decls) {
     int ref = idx(d.ref);
     if (d.kind == 't') put({TWIN, d.g, ref, -1}, d.in);
-    if (d.kind == 'i') put({INF, d.g, ref, ref}, d.in);
+    if (d.kind == 'i') put({INF, d.g, -1, ref}, d.in);
     if (d.kind == 'e') put({EPS, d.g, idx(d.g), ref}, d.in);
   }
   for (int i = 0; i < rc.crates; i++) put({CRATE, 'y', -1, -1}, rc.cratesIn);
-  for (int i = 0; i < rc.greens; i++) put({GREEN, 'g', -1, -1}, rc.cratesIn);
   return p;
 }
 
@@ -279,7 +277,7 @@ static Found evaluate(Proto p, const Recipe& rc, size_t cap) {
   int nb = (int)p.boxes.size();
   vector<int> goalBoxes;
   for (int i = 1; i < nb; i++) {
-    char c = L.boxes[i].kind == CRATE ? 'y' : L.boxes[i].kind == GREEN ? 'g' : L.boxes[i].kind == ROOM ? L.boxes[i].name : '?';
+    char c = L.boxes[i].kind == CRATE ? 'y' : L.boxes[i].kind == ROOM ? L.boxes[i].name : '?';
     if (rc.goals.find(c) != string::npos) goalBoxes.push_back(i);
   }
   auto project = [&](const State& s, Key& k) {
@@ -315,7 +313,6 @@ static Found evaluate(Proto p, const Recipe& rc, size_t cap) {
       bool deep = !L.rooms[sim.s.p[0].r].name || L.rooms[sim.s.p[0].r].name != 'O';
       if (L.rooms[sim.s.p[0].r].hidden) ok = false;
       for (int b : goalBoxes) {
-        if (sim.s.p[b].r < 0) { if (L.boxes[b].kind == GREEN || L.boxes[b].kind == ROOM) ok = false; continue; }
         if (L.rooms[sim.s.p[b].r].hidden) ok = false;
         if (L.rooms[sim.s.p[b].r].name != 'O') deep = true;
       }
@@ -328,8 +325,8 @@ static Found evaluate(Proto p, const Recipe& rc, size_t cap) {
   if (bestNode < 0) return best;
   const State& e = q[bestNode].s;
   p.goals.push_back({e.p[0], '@'});
-  for (int b : goalBoxes) if (e.p[b].r >= 0) {
-    char t = L.boxes[b].kind == CRATE ? '*' : L.boxes[b].kind == GREEN ? '%' : L.boxes[b].name;
+  for (int b : goalBoxes) {
+    char t = L.boxes[b].kind == CRATE ? '*' : L.boxes[b].name;
     p.goals.push_back({e.p[b], t});
   }
   for (int i = bestNode; q[i].parent >= 0; i = q[i].parent) best.sol += DN[q[i].d];
@@ -359,7 +356,7 @@ static Proto tidy(Proto p, const Recipe& rc, size_t cap) {
   for (bool again = true; again;) {
     again = false;
     for (size_t b = 1; b < p.boxes.size(); b++) {
-      if (p.boxes[b].kind != CRATE && p.boxes[b].kind != GREEN) continue;
+      if (p.boxes[b].kind != CRATE) continue;
       Proto q = p;
       q.boxes.erase(q.boxes.begin() + b); q.pos.erase(q.pos.begin() + b); q.in.erase(q.in.begin() + b);
       if (solveLen(q, cap).size() == len && essential(q, rc, cap)) { p = q; again = true; break; }

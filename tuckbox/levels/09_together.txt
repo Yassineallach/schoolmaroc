@@ -1,31 +1,4 @@
-; Every rule so far, mixed.
-
-level tog-1
-twin T A
-inf I A
-eps E A
-room O
-#######
-#.....#
-#.....#
-#.#...#
-##.AE.#
-#...TI#
-#######
-room A
-##.##
-###.#
-.#p..
-#...#
-#####
-room E
-##.##
-#...#
-a...#
-#...#
-#####
-over O 4 5 @
-solution rrruldldrr
+; Rules in pairs: rooms in rooms, swallowing with weight, swallowing with the endless ways.
 
 level tog-2
 room O
@@ -76,84 +49,88 @@ over O 3 3 @
 over B 4 2 *
 solution rrrrrlrrlllr
 
-level tog-4
-twin T A
-inf I A
-eps E A
-room O
-#######
-#E....#
-#.....#
-#..pg.#
+level tog-10
+room A
+###.###
+#....##
 #....A#
-#....I#
-#######
+@...By.
+#..#p.#
+#..b..#
+###.###
+room B
+##*##
+#...#
+#...#
+#...#
+#####
+solution rulurrrrrdruudlur
+
+level tog-11
+heavy A
+room O
+######
+#..p.#
+###y.#
+#...##
+#.yAa#
+######
 room A
 ##.##
-#.%.#
-#...#
-#...#
-##T##
-room E
+#..##
+....*
+#.#.#
 ##.##
-#####
-.####
-#####
-#####
-over O 5 4 @
-solution rurdddudduuddddud
+over O 3 4 @
+over O 3 2 *
+solution ddlldrrrrrrlluuuldr
 
-level tog-5
+level tog-12
 twin T A
 inf I A
-eps E A
 room O
 #######
-#.@...#
-#..E..#
-#p....#
-#..y#.#
-#.T.AI#
-#######
-room A
-#####
-#...#
-a#..*
-#...#
-##.##
-room E
-##.##
-#...#
-....#
-#...#
-##.##
-solution ddrrrluuuuurullll
-
-level tog-6
-twin T A
-inf I A
-eps E A
-room O
-#######
+#aI.A.#
 #.....#
-#Eg..##
-#p..A.#
-#..#@.#
-#...I##
+#.....#
+#.....#
+#.....#
 #######
 room A
-##T##
-#.%.#
-.#.#.
+#####
+#.#.#
+py..T
+#..##
+#####
+over O 4 1 @
+over A 0 2 *
+solution rrrrlllllrrrrrrrlrr
+
+level tog-13
+twin T A
+eps E A
+room O
+#######
+#..A..#
+#.y#..#
+#...#.#
+#..#.##
+#...E.#
+#######
+room A
+#####
+#...#
+Tp.#a
 #...#
 ##.##
 room E
-#####
+##.##
 #...#
-#....
+#...@
 #...#
 ##.##
-solution urrurddddudduuddddud
+over A 0 2 *
+solution llrldlddruuludrullll
 
 level tog-7
 side
@@ -180,55 +157,43 @@ room B
 ##T##
 solution uuuuuduuuuulurrrrdddr
 
-level tog-8
+level tog-14
 side
-room O
-#########
-#.......#
-##......#
-#aABp.#.#
-#..#..b.#
-#.#.....#
-##......#
-#.......#
-#########
 room A
-#####
-#.###
-#..gy
-#.y.#
-##.##
+###*###
+#b.#..#
+#ByAp.#
+....##.
+#.....#
+#.....#
+#######
 room B
-#####
+##.##
 #...#
-#....
-#...#
-#####
-over A 4 2 @
-solution lldluulurrrrurrrdldrullll
+#.#.#
+#.@.#
+##.##
+solution ldlludlrudrruldluuddllr
 
-level tog-9
+level tog-15
 side
+twin T A
+inf I A
 room O
-#########
-#.......#
-#a.....##
-#@B..##.#
-#..A.ygp#
-#b###...#
-#....#..#
-##....#.#
-#########
+#######
+#a....#
+#Iy..##
+#.#.A##
+#p.#..#
+#...#.#
+#######
 room A
-#####
-#...#
-#*..y
-#..##
-##.##
-room B
-##.##
-#...#
-...#.
+##T##
+##..#
+...##
 #...#
 ##.##
-solution llllllluldddduururdrdlluldu
+over O 1 2 @
+over O 1 4 *
+solution uurrdrrruuuuduulurrrruudddddu
+

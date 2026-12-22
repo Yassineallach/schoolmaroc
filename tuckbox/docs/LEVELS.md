@@ -18,8 +18,8 @@ ignored.
 
 - `room X` starts a square grid. The room named `O` is the outside. A room `A` to `D` is the
   inside of the box drawn as `A`. If there is no `O`, the first room must contain itself.
-- `#` wall, `.` floor, `p` player, `y` yellow crate, `g` green eater, `A` to `D` room boxes.
-- Goals: `@` player, `*` crate, `%` green, `a` to `d` that room box.
+- `#` wall, `.` floor, `p` player, `y` yellow crate, `A` to `D` room boxes.
+- Goals: `@` player, `*` crate, `a` to `d` that room box.
 - `over ROOM X Y GOAL` puts a goal under something that starts on it.
 - `twin T A` makes `T` a second door into room A. `inf I A` makes `I` the infinity box of A.
   `eps E A` makes `E` the epsilon box of A, with its own `room E`.

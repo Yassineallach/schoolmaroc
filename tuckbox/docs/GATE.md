@@ -1,7 +1,8 @@
-# Delivery gate, version 0.2.0
+# Delivery gate, version 0.3.0
 
-Checked on 22 December 2026 on an Android 10 emulator (2280x1080), and on the desktop build at 892x412
-and 1600x1200. Not checked on a physical phone.
+Checked on 22 December 2026. Version 0.3.0 changed the rules and levels, and was checked on the desktop
+build at 1784x824. Version 0.2.0 was checked on an Android 10 emulator (2280x1080) and on the desktop at
+892x412 and 1600x1200. Not checked on a physical phone.
 
 ## Hard gate
 
@@ -56,6 +57,6 @@ level, half-played level kept, solved panel, next puzzle, choose a level, solved
 Play button, keys-only run, extras locked and open, end of a world with the next world and the extras
 on offer, a heavy box entered and solved.
 
-By hand on the emulator, this version: settings, "Open all", the Full box world, and Full box 2 solved
+By hand on the emulator, version 0.2.0: settings, "Open all", the Full box world, and Full box 2 solved
 with the arrows. Version 0.1.0: back twice, slide the shelf, close the app in the middle of a level and
 reopen it at the same position.

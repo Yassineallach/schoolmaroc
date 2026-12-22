@@ -248,7 +248,7 @@ func _press(d: int) -> void:
 	if outcome.infinite_exit or outcome.infinite_enter:
 		Sound.play("endless")
 		Progress.buzz(60)
-	elif outcome.ate:
+	elif outcome.swallowed:
 		Sound.play("eat")
 		Progress.buzz(35)
 	elif outcome.entered:

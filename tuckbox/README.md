@@ -23,7 +23,7 @@ R restart, Esc menu. With a mouse, press the arrows or drag on the board.
     tests/run.sh
 
 Needs `g++` and `godot` on the path (or `GODOT=/path/to/godot`). It proves every stored solution
-solves its level, checks undo, eating and resuming, and replays random play through both the C++
+solves its level, checks undo, swallowing and resuming, and replays random play through both the C++
 and the GDScript rules, comparing every position.
 
     xvfb-run godot --path . --script tests/clicks.gd -- menus

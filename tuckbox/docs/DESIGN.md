@@ -7,10 +7,10 @@ style. Dial: ENERGY 2 / RHYTHM 2 / MOTION 2.
 |---|---|
 | Warm paper background | Boards read as toys on a table, and it is easier on the eyes than white in long sessions |
 | Flat paint with a darker front edge on every block and button | Says "solid, pushable" with one trick, used for boxes, walls and buttons alike |
-| Red player, yellow crate, green eater, blue first room | The document's primary colours, spaced far apart in hue and lightness |
+| Red player, yellow crate, blue first room | Primary colours, spaced far apart in hue and lightness. Colour never changes what a box can do |
 | Plum, teal and rust for further rooms | Only used when a level has more than one room |
 | Night purple only for the infinite | The one dark surface in the game, so the void feels like somewhere else |
-| Planks, teeth, eyes and doorways on boxes and goals | Shape carries the meaning, colour repeats it |
+| Planks, eyes and doorways on boxes and goals | Shape carries the meaning, colour repeats it |
 | Iron corners on heavy boxes, reaching the doorways while full | Metal reads as weight on a wooden toy, and the shape shows full or empty without colour |
 | Bars for main levels, dots for extras under each world | The path and the optional part can be told apart at a glance |
 | World names from the toy shelf | They describe the toy, not the rule, so each rule is still found by playing |

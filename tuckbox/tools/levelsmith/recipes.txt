@@ -48,7 +48,7 @@ crates 1 OA
 goals yB
 need boxexit exit
 len 14 40
-; World 4, rooms that contain themselves
+; Rooms that contain themselves
 recipe self-a
 ban inf eat
 outer 0
@@ -80,7 +80,7 @@ player OA
 goals y
 need enter
 len 12 36
-; World 5, the endless way in
+; The endless way in
 recipe within-a
 ban inf eat
 outer 7
@@ -103,7 +103,7 @@ player O
 need eps
 innergoal
 len 10 36
-; World 6, the endless way out
+; The endless way out
 recipe beyond-a
 outer 0
 room A 7 A
@@ -122,42 +122,55 @@ crates 1 OA
 player O
 need inf
 len 10 36
-; World 7, eating
+; Swallowing: a stuck box takes in what is in its way
 recipe eat-a
-outer 7
+outer 6
 room A 5 O
-crates 1 A
-greens 1
+crates 1 O
+goals yA
 need eat
-goals g
-len 8 24
+len 4 14
 recipe eat-b
-outer 7
+outer 6
 room A 5 O
 crates 2 OA
-greens 1
-goals yg
+goals yA
 need eat
-len 10 32
+len 8 30
 recipe eat-c
 outer 7
 room A 5 O
 room B 5 O
-crates 1 OA
-greens 1
-goals yA
+crates 0
+goals AB
 need eat
-len 10 36
-; World 8, everything together
-recipe mix-a
-outer 9
+innergoal
+len 8 30
+recipe eat-d
+outer 6
+room A 5 O
+crates 1 O
+goals yA
+need eat boxexit
+len 8 30
+recipe eat-e
+outer 7
 room A 5 O
 room B 5 O
-crates 2 OAB
-greens 1
+crates 1 OA
 goals yAB
 need eat boxexit
-len 20 50
+len 14 40
+; Everything together
+recipe mix-a
+outer 7
+room A 5 O
+room B 5 O
+crates 1 OAB
+heavy A
+goals yAB
+need eat heavy
+len 12 44
 recipe mix-b
 ban inf eat
 outer 7
@@ -174,24 +187,39 @@ outer 7
 room A 5 O
 twin T A OA
 inf I A O
-eps E A O
 crates 1 OA
-greens 1
-goals yg
+goals yA
 player OA
-need inf
-len 14 50
+need inf eat
+len 12 50
 recipe mix-d
 outer 7
 room A 5 O
 twin T A OA
-inf I A O
 eps E A O
 crates 1 OA
 goals yA
 player OA
-need eps
-len 14 50
+need eps eat
+len 12 50
+recipe mix-e
+outer 0
+room A 7 A
+room B 5 A
+crates 1 A
+player A
+goals yB
+need eat exit
+walls 0.26
+len 10 44
+recipe mix-f
+outer 6
+room A 5 O
+crates 2 O
+heavy A
+goals yA
+need eat heavy
+len 8 40
 ; Heavy boxes, on small boards
 recipe full-a
 outer 6

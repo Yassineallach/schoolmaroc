@@ -59,14 +59,13 @@ static func build(level: Dictionary) -> Puzzle:
 					"#": p.rooms[r].walls[y * rows.size() + x] = 1
 					"p": found.push_front([Puzzle.Kind.PLAYER, c, at, -1, -1])
 					"y": found.push_back([Puzzle.Kind.CRATE, c, at, -1, -1])
-					"g": found.push_back([Puzzle.Kind.GREEN, c, at, -1, -1])
-					"@", "*", "%", "a", "b", "c", "d", "e", "f": _add_goal(p, r, x, y, c)
+					"@", "*", "a", "b", "c", "d", "e", "f": _add_goal(p, r, x, y, c)
 					_:
 						if level.decls.has(c):
 							var ref: int = index[level.decls[c][1]]
 							match level.decls[c][0]:
 								"twin": found.push_back([Puzzle.Kind.TWIN, c, at, ref, -1])
-								"inf": found.push_back([Puzzle.Kind.INF, c, at, ref, ref])
+								"inf": found.push_back([Puzzle.Kind.INF, c, at, -1, ref])
 								"eps": found.push_back([Puzzle.Kind.EPS, c, at, index[c], ref])
 						else:
 							found.push_back([Puzzle.Kind.ROOM, c, at, index[c], -1])

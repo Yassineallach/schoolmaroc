@@ -13,7 +13,7 @@
 #include <unordered_map>
 #include <vector>
 
-enum Kind : uint8_t { PLAYER, CRATE, GREEN, ROOM, TWIN, INF, EPS };
+enum Kind : uint8_t { PLAYER, CRATE, ROOM, TWIN, INF, EPS };
 constexpr int MAXB = 18, MAXR = 22;
 constexpr int DX[4] = {0, 1, 0, -1}, DY[4] = {-1, 0, 1, 0};
 constexpr char DN[5] = "urdl";
@@ -33,13 +33,13 @@ struct Room {
 
 struct Goal {
   Pos p;
-  char type;  // '@' player, '*' crate, '%' green, 'A'.. that box
+  char type;  // '@' player, '*' crate, 'A'.. that box
 };
 
 struct Box {
   Kind kind;
   char name;
-  int inner = -1;  // room you land in when entering
+  int inner = -1;  // room you land in when entering, -1 when it has none
   int ref = -1;    // room whose paradox this resolves (INF, EPS)
   bool heavy = false;  // cannot be pushed while something is inside
 };
@@ -96,7 +96,7 @@ struct Level {
     for (int r : roomBoxes) {
       if (infOf[r] < 0 && boxes.size() < MAXB) {
         int v = addRoom('v', 7); rooms[v].hidden = true;
-        boxes.push_back({INF, 'v', r, r});
+        boxes.push_back({INF, 'v', -1, r});
         start.p[boxes.size() - 1] = Pos{};
         grow(); infOf[r] = (int)boxes.size() - 1; infSpawn[r] = Pos{(int8_t)v, 3, 3};
       }
@@ -136,7 +136,10 @@ class Sim {
 
   bool step(int d) {
     chainN = 0;
-    return move(0, d);
+    const State before = s;
+    if (move(0, d)) return true;
+    s = before;
+    return false;
   }
 
   bool solved() const {
@@ -150,7 +153,6 @@ class Sim {
     switch (t) {
       case '@': return b.kind == PLAYER;
       case '*': return b.kind == CRATE;
-      case '%': return b.kind == GREEN;
       default: return b.name == t && b.kind == ROOM;
     }
   }
@@ -179,7 +181,7 @@ class Sim {
     bool ok = target(e, d, t, exits, infs);
     if (ok) {
       Visit vis;
-      ok = into(e, t, d, false, vis);
+      ok = into(e, t, d, vis);
     }
     chainN--;
     if (ok) {
@@ -223,21 +225,8 @@ class Sim {
     }
   }
 
-  int rank(int b) const { return L.boxes[b].kind == GREEN ? 2 : (L.boxes[b].kind == ROOM || L.boxes[b].kind == TWIN) ? 1 : 0; }
-
-  // True when room r sits somewhere inside box b.
-  bool holds(int b, int r) const {
-    if (L.boxes[b].kind != ROOM && L.boxes[b].kind != EPS) return false;
-    for (int i = 0; i < MAXR && r >= 0; i++) {
-      int o = L.boxOf[r];
-      if (o < 0) return false;
-      if (o == b) return true;
-      r = s.p[o].r;
-    }
-    return false;
-  }
-
-  bool into(int e, Pos t, int d, bool entered, Visit& vis) {
+  // Push what is in the cell, else enter it, else swallow it.
+  bool into(int e, Pos t, int d, const Visit& vis) {
     if (L.rooms[t.r].w(t.x, t.y)) return false;
     int o = at(t.r, t.x, t.y);
     if (o < 0) { s.p[e] = t; return true; }
@@ -245,23 +234,30 @@ class Sim {
     if (o == chain[0]) { s.p[e] = t; return true; }
     for (int i = 1; i < chainN; i++) if (chain[i] == o) return false;
 
-    if (entered && L.rules.eat && rank(e) > 0 && o != 0 && L.boxes[o].kind != INF && L.boxes[o].kind != EPS) {
-      int lose = rank(o) > rank(e) ? e : o;
-      bool self = false;
-      int in = L.boxes[o].inner;
-      for (int i = 0; i < vis.n; i++) if (vis.v[i] == in) self = true;
-      if (!self && !holds(lose, s.p[0].r) && !holds(lose, t.r)) {
-        s.p[lose] = Pos{};
-        if (lose == o) s.p[e] = t;
-        ev.eat++;
-        return true;
-      }
-    }
+    const State before = s;  // a failed try may have made a paradox box appear
     bool weighed = stuckByWeight(o);
     if (move(o, d)) { s.p[e] = t; return true; }
+    s = before;
+    if ((e ? L.rules.boxEnter : L.rules.playerEnter) && enter(e, o, d, vis)) {
+      ev.enter++; if (e) ev.boxenter++;
+      if (weighed) ev.heavy++;
+      return true;
+    }
+    s = before;
+    if (!L.rules.eat || L.boxes[e].inner < 0) return false;
+    chain[chainN++] = o;
+    bool ok = enter(o, e, (d + 2) % 4, Visit{});
+    chainN--;
+    if (!ok) return false;
+    s.p[e] = t;
+    ev.eat++;
+    return true;
+  }
 
+  // Box e goes into box o.
+  bool enter(int e, int o, int d, Visit vis) {
     int in = L.boxes[o].inner;
-    if (in < 0 || !(e ? L.rules.boxEnter : L.rules.playerEnter)) return false;
+    if (in < 0) return false;
     bool usedEps = false;
     for (int i = 0; i < vis.n; i++) if (vis.v[i] == in) {
       if (vis.eps || !L.rules.eps) return false;
@@ -279,9 +275,7 @@ class Sim {
     vis.v[vis.n++] = in;
     int n = L.rooms[in].n, m = n / 2;
     Pos c{(int8_t)in, (int8_t)(d == 1 ? 0 : d == 3 ? n - 1 : m), (int8_t)(d == 2 ? 0 : d == 0 ? n - 1 : m)};
-    if (!into(e, c, d, true, vis)) return false;
-    ev.enter++; if (e) ev.boxenter++;
-    if (weighed) ev.heavy++;
+    if (!into(e, c, d, vis)) return false;
     if (usedEps) ev.eps++;
     return true;
   }
@@ -336,13 +330,12 @@ inline Level build(const RawLevel& raw) {
       if (c == '#' || c == '.') continue;
       if (c == 'p') bs.insert(bs.begin(), {Box{PLAYER, 'p', -1, -1}, p});
       else if (c == 'y') bs.push_back({Box{CRATE, 'y', -1, -1}, p});
-      else if (c == 'g') bs.push_back({Box{GREEN, 'g', -1, -1}, p});
-      else if (c == '@' || c == '*' || c == '%') L.goals.push_back({p, c});
+      else if (c == '@' || c == '*') L.goals.push_back({p, c});
       else if (c >= 'a' && c <= 'f') L.goals.push_back({p, (char)(c - 32)});
       else if (auto d = decl(c)) {
         int ref = L.find((*d)[2]);
         if ((*d)[1] == 't') bs.push_back({Box{TWIN, c, ref, -1}, p});
-        if ((*d)[1] == 'i') bs.push_back({Box{INF, c, ref, ref}, p});
+        if ((*d)[1] == 'i') bs.push_back({Box{INF, c, -1, ref}, p});
         if ((*d)[1] == 'e') bs.push_back({Box{EPS, c, L.find(c), ref}, p});
       } else bs.push_back({Box{ROOM, c, L.find(c), -1, raw.heavy.find(c) != std::string::npos}, p});
     }
@@ -364,10 +357,9 @@ struct KeyHash { size_t operator()(const Key& k) const { return k.a ^ (k.b * 0x9
 inline Key keyOf(const Level& L, const State& s) {
   uint16_t v[MAXB]; int n = (int)L.boxes.size();
   for (int i = 0; i < n; i++) v[i] = s.p[i].r < 0 ? 0xFFFF : (uint16_t)(s.p[i].r * 128 + s.p[i].y * 11 + s.p[i].x);
-  // crates are interchangeable, and so are greens
-  for (Kind k : {CRATE, GREEN})
-    for (int i = 0; i < n; i++) if (L.boxes[i].kind == k)
-      for (int j = i + 1; j < n; j++) if (L.boxes[j].kind == k && v[j] < v[i]) std::swap(v[i], v[j]);
+  // crates are interchangeable
+  for (int i = 0; i < n; i++) if (L.boxes[i].kind == CRATE)
+    for (int j = i + 1; j < n; j++) if (L.boxes[j].kind == CRATE && v[j] < v[i]) std::swap(v[i], v[j]);
   uint64_t a = 1469598103934665603ull, b = 0x2545F4914F6CDD1Dull;
   for (int i = 0; i < n; i++) {
     a = (a ^ v[i]) * 1099511628211ull; a ^= a >> 29;

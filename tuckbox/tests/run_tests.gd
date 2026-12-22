@@ -21,7 +21,7 @@ func _initialize() -> void:
 			_check_shape(level)
 			_check_solution(level)
 	_check_undo(by_id)
-	_check_eating()
+	_check_swallowing()
 	_check_heavy()
 	_check_extras_last()
 	_check_resume(by_id)
@@ -92,25 +92,59 @@ func _check_undo(by_id: Dictionary) -> void:
 		check(p.pos == end, id + ": a restart can be undone")
 
 
-## Which colour is left after `pushed` lands on `waiting` in a doorway.
-func _check_eating() -> void:
-	for case in [["g", "y", "g"], ["B", "y", "B"], ["B", "g", "g"], ["g", "B", "g"], ["B", "C", "B"], ["y", "y", "blocked"], ["y", "g", "blocked"]]:
-		var text := "level t\nroom O\n#######\n#######\n#######\n#@p%sA.#\n#######\n#######\n#######\n" % case[0]
-		text = text.replace("A.#", "A##")
-		text += "room A\n#####\n##..#\n%s#..#\n##..#\n#####\n" % case[1]
-		text += "room B\n###\n#.#\n###\nroom C\n###\n#.#\n###\n"
-		var level: Dictionary = Reader.parse(text)[0]
-		var p: Puzzle = Reader.build(level)
-		var moved := p.step(1) != null
-		var left := "blocked"
-		if moved:
-			left = p.boxes[p.box_at(1, 0, 2)].name
-		check(left == case[2], "%s pushed onto %s leaves %s, expected %s" % [case[0], case[1], left, case[2]])
+## One push to the right along the middle row, and where every box ends up.
+## Room A opens east, B opens west, C opens on both sides and H is closed and heavy.
+func _check_swallowing() -> void:
+	var cases := [
+		["a stuck crate is swallowed", "#.pAy#", {}, "p O3 A O4 y A4"],
+		["a crate that can move is only pushed", "#pAy.#", {}, "p O2 A O3 y O4"],
+		["no doorway on that side, so you walk in instead", "#.pBy#", {}, "p B0 B O3 y O4"],
+		["crates do not swallow", "#.pyy#", {}, "blocked"],
+		["going in comes before swallowing", "#.pAB#", {}, "p O3 A B0 B O4"],
+		["a stuck room box is swallowed", "#.pAH#", {}, "p O3 A O4 H A4"],
+		["a full heavy box can be swallowed", "#.pAH#", {"H": "#y#"}, "p O3 A O4 H A4 y H1"],
+		["the box furthest away goes first", "#pBAy#", {}, "p O2 B O3 A O4 y A4"],
+		["what is inside makes room", "#.pAy#", {"A": "#...y"}, "p O3 A O4 y A3 y A4"],
+		["no room inside", "#.pAy#", {"A": "#yyyy"}, "blocked"],
+		["a full row spills out behind", "#.pCy#", {"C": "yyyyy"}, "p O3 C O4 y O2 y C0 y C1 y C2 y C3 y C4"],
+		["the infinity box cannot be entered", "#..pI#", {}, "blocked"],
+		["the infinity box can be swallowed", "#.pAI#", {}, "p O3 A O4 I A4"],
+	]
+	for case in cases:
+		var rows := {"A": "#....", "B": "....#", "C": ".....", "H": "#.#"}
+		rows.merge(case[2], true)
+		var text := "level t\ninf I A\nheavy H\nroom O\n######\n######\n%s\n######\n######\n######\n" % case[1]
+		for name: String in ["A", "B", "C", "H"]:
+			var n: int = rows[name].length()
+			text += "room %s\n" % name
+			for y in n:
+				var row: String = "#".repeat(n)
+				if y == n / 2:
+					row = rows[name]
+				text += row + "\n"
+		var p: Puzzle = Reader.build(Reader.parse(text)[0])
+		var got := "blocked"
+		if p.step(1) != null:
+			var all: Array[String] = []
+			for b in p.boxes.size():
+				if p.pos[b].x >= 0:
+					all.push_back("%s %s%d" % [p.boxes[b].name, p.rooms[p.pos[b].x].name, p.pos[b].y])
+			all.sort()
+			got = " ".join(all)
+		var want := "blocked"
+		if case[3] != "blocked":
+			var parts: PackedStringArray = case[3].split(" ")
+			var all: Array[String] = []
+			for i in range(0, parts.size(), 2):
+				all.push_back(parts[i] + " " + parts[i + 1])
+			all.sort()
+			want = " ".join(all)
+		check(got == want, "%s: got [%s], expected [%s]" % [case[0], got, want])
 
 
 ## Pushing right into box A on open floor: does it slide away, or do you walk in?
 func _check_heavy() -> void:
-	for case in [["heavy A", "y", "enters"], ["heavy A", ".", "pushes"], ["", "y", "pushes"], ["heavy A", "g", "enters"], ["heavy A", "B", "enters"]]:
+	for case in [["heavy A", "y", "enters"], ["heavy A", ".", "pushes"], ["", "y", "pushes"], ["heavy A", "B", "enters"]]:
 		var text := "level t\n%s\nroom O\n#######\n#######\n#######\n#.pA.@#\n#######\n#######\n#######\n" % case[0]
 		text += "room A\n#####\n#.%s.#\n....#\n#...#\n#####\nroom B\n###\n#.#\n###\n" % case[1]
 		var p: Puzzle = Reader.build(Reader.parse(text)[0])
@@ -165,14 +199,33 @@ func _check_trace(path: String, by_id: Dictionary) -> void:
 		var p: Puzzle = Reader.build(by_id[part[0]])
 		var marks := part[2].split(",", false)
 		for i in part[1].length():
+			var before := p.pos.duplicate()
 			p.step(PuzzleScript.DIR_NAMES.find(part[1][i]))
 			steps += 1
+			if not _is_sound(p, before):
+				check(false, "%s: a box was lost, doubled up or put in a wall after %s" % [part[0], part[1].substr(0, i + 1)])
+				break
 			if _digest(p) != marks[i].hex_to_int():
 				check(false, "%s: the two rule engines differ after %s" % [part[0], part[1].substr(0, i + 1)])
 				break
 		check(p.is_solved() == (part[3] == "1"), part[0] + ": engines agree on solved")
 	check(steps > 0, "trace file has content")
 	print("compared %d random steps with the C++ rules" % steps)
+
+
+## Nothing is ever destroyed, and no two boxes share a cell.
+func _is_sound(p: Puzzle, before: Array[Vector3i]) -> bool:
+	var seen := {}
+	for b in p.pos.size():
+		var at := p.pos[b]
+		if at.x < 0:
+			if before[b].x >= 0:
+				return false
+			continue
+		if seen.has(at) or p.rooms[at.x].is_wall(at.y, at.z):
+			return false
+		seen[at] = true
+	return true
 
 
 func _digest(p: Puzzle) -> int:

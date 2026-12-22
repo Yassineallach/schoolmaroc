@@ -23,8 +23,6 @@ var shapes := true
 var calm := false  # reduce motion
 
 var _from := {}  # box -> Vector3 it is travelling from
-var _eaten := {}  # box -> Vector3 where it vanished, w/ room in _eaten_room
-var _eaten_room := {}
 var _was_in := 0  # room the player was in before the current move
 var _crops := {}
 var _busy_rooms := {}  # rooms that contain something moving
@@ -54,7 +52,6 @@ func show_puzzle(p: Puzzle) -> void:
 	_crops.clear()
 	_was_in = p.player_room()
 	_from.clear()
-	_eaten.clear()
 	_busy_rooms.clear()
 	_t = 1.0
 	_happy = 0.0
@@ -74,28 +71,16 @@ func finish_now() -> void:
 
 func play(outcome: Puzzle.Outcome, d: int) -> void:
 	_from.clear()
-	_eaten.clear()
-	_eaten_room.clear()
 	_look = Vector2(Puzzle.DIRS[d])
 	var player: Puzzle.Travel
 	var changed := false
 	var jumped := false
 	for travel in outcome.travels:
-		if travel.eaten:
-			_eaten[travel.box] = travel.from_rect
-		else:
-			_from[travel.box] = travel.from_rect
-			changed = changed or travel.changed_room
-			jumped = jumped or travel.jumped
-			if travel.box == 0:
-				player = travel
-	for travel in outcome.travels:
-		# An eaten box vanishes in the cell its eater now holds.
-		if travel.eaten:
-			for other in outcome.travels:
-				if not other.eaten and puzzle.pos[other.box].x >= 0 \
-						and Vector2(puzzle.pos[other.box].y, puzzle.pos[other.box].z) == Vector2(travel.from_rect.x, travel.from_rect.y):
-					_eaten_room[travel.box] = puzzle.pos[other.box].x
+		_from[travel.box] = travel.from_rect
+		changed = changed or travel.changed_room
+		jumped = jumped or travel.jumped
+		if travel.box == 0:
+			player = travel
 	var frame := _crop_in(player.frame, _was_in)
 	if player.jumped:
 		_flash = 1.0
@@ -107,7 +92,6 @@ func play(outcome: Puzzle.Outcome, d: int) -> void:
 ## Slide everything from an earlier set of positions to the present one.
 func play_from(before: Array[Vector3i]) -> void:
 	_from.clear()
-	_eaten.clear()
 	for b in puzzle.boxes.size():
 		var was := before[b]
 		var now := puzzle.pos[b]
@@ -159,7 +143,6 @@ func _mark_busy(r: int) -> void:
 func _end_animation() -> void:
 	_t = 1.0
 	_from.clear()
-	_eaten.clear()
 	_busy_rooms.clear()
 	queue_redraw()
 	settled.emit()
@@ -364,11 +347,6 @@ func _draw_room(r: int, origin: Vector2, cell: float, depth: int) -> void:
 			moving.push_back(b)
 		else:
 			_draw_box(b, _box_rect(b), origin, cell, depth)
-	for b in _eaten:
-		if _t < 1.0 and _eaten_room.get(b, -1) == r:
-			var rect: Vector3 = _eaten[b]
-			var s := 1.0 - _ease(_t)
-			_draw_box(b, Vector3(rect.x + (1.0 - s) * 0.5, rect.y + (1.0 - s) * 0.5, s), origin, cell, depth)
 	for b in moving:
 		_draw_box(b, _box_rect(b), origin, cell, depth)
 	for goal in room.goals:
@@ -483,9 +461,6 @@ func _draw_box(b: int, at: Vector3, origin: Vector2, cell: float, depth: int) ->
 		Puzzle.Kind.CRATE:
 			_solid(rect, color)
 			_draw_planks(rect, color.darkened(0.24))
-		Puzzle.Kind.GREEN:
-			_solid(rect, color)
-			_draw_mouth(rect)
 		Puzzle.Kind.INF:
 			_solid(rect, color)
 			_draw_infinity(rect)
@@ -576,20 +551,6 @@ func _draw_planks(rect: Rect2, line: Color) -> void:
 				draw_circle(rect.position + Vector2(x, y) * s, s * 0.028, line, true, -1.0, true)
 
 
-func _draw_mouth(rect: Rect2) -> void:
-	var s := rect.size.x
-	if s < 10.0 or not shapes:
-		return
-	var p := rect.position
-	_round(Rect2(p + Vector2(0.14, 0.3) * s, Vector2(0.72, 0.4) * s), Palette.INK, s * 0.09)
-	for i in 4:
-		var x := 0.17 + i * 0.165
-		draw_colored_polygon(PackedVector2Array([p + Vector2(x, 0.3) * s, p + Vector2(x + 0.165, 0.3) * s, p + Vector2(x + 0.0825, 0.45) * s]), Palette.BONE)
-	for i in 3:
-		var x := 0.2525 + i * 0.165
-		draw_colored_polygon(PackedVector2Array([p + Vector2(x, 0.7) * s, p + Vector2(x + 0.165, 0.7) * s, p + Vector2(x + 0.0825, 0.55) * s]), Palette.BONE)
-
-
 func _draw_infinity(rect: Rect2) -> void:
 	var s := rect.size.x
 	var c := rect.position + Vector2(0.5, 0.45) * s
@@ -625,7 +586,6 @@ func _draw_goal(goal: Puzzle.Goal, at: Vector2, cell: float) -> void:
 	var color := Palette.CRATE
 	match goal.type:
 		"@": color = Palette.PLAYER
-		"%": color = Palette.GREEN
 		"*": color = Palette.CRATE.darkened(0.12)
 		_: color = Palette.room(goal.type)
 	var rect := Rect2(at, Vector2(cell, cell)).grow(-cell * 0.09)
@@ -641,11 +601,6 @@ func _draw_goal(goal: Puzzle.Goal, at: Vector2, cell: float) -> void:
 		"*":
 			for f in [0.36, 0.6]:
 				draw_rect(Rect2(at + Vector2(0.17, f) * cell, Vector2(0.66, 0.045) * cell), color)
-		"%":
-			var zig := PackedVector2Array()
-			for i in 7:
-				zig.push_back(at + Vector2(0.23 + i * 0.09, 0.42 if i % 2 == 0 else 0.58) * cell)
-			draw_polyline(zig, color, cell * 0.055, true)
 		_:
 			# a small box with its doorways open
 			var inner := Rect2(at + Vector2(0.3, 0.3) * cell, Vector2(0.4, 0.4) * cell)

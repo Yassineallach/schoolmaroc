@@ -1,181 +1,175 @@
-; Eating: green eats a crate, a room eats a crate, green eats a room.
+; Swallowing: a stuck box takes in what is in its way. Level 1 shows it, level 3 does it to a whole room.
 
-level eat-1
+level swallow-1
 room O
 #######
 #######
 #######
-#@pg.A#
+#p.A@y#
 #######
 #######
 #######
 room A
 #####
-##..#
-y#..#
-##..#
+#...#
+#...*
+#...#
 #####
-over A 0 2 %
-solution rrlll
+over O 5 3 a
+solution rrr
 
-level eat-2
+level swallow-2
+room O
+######
+#..#*#
+#..ya#
+#..A##
+#..p.#
+######
+room A
+##@##
+#...#
+....#
+#...#
+##.##
+solution ulurrruru
+
+level swallow-3
 room O
 #######
-#######
-#######
-#@pA.B#
-#######
-#######
+#.....#
+#.....#
+#.....#
+##A.Bp#
+#ab#..#
 #######
 room A
+##.##
+#...#
+....#
+#...#
+##.##
+room B
+##.##
+#...#
+@...#
+#...#
+##.##
+solution llulddddll
+
+level swallow-4
+room O
+######
+#.p..#
+##A..#
+#.ya##
+#.#*.#
+######
+room A
+##.##
+#...#
+....#
+#...#
+##@##
+solution ddddlllrrrrdd
+
+level swallow-5
+room O
+######
+#a...#
+#....#
+#yAp.#
+#....#
+######
+room A
+##*##
+#.y.#
+*....
+#.#.#
+##@##
+solution lllluuurddluuu
+
+level swallow-6
+side
+room O
+#######
+#.#...#
+#p.AB##
+#@....#
+#.....#
+#.....#
+#######
+room A
+##b##
+#...#
+.#...
+#...#
 #####
+room B
+#####
+#...#
+#....
+#...#
+#####
+over O 1 2 a
+solution rrurddrdllllldluurdrrdluu
+
+level swallow-7
+side
+room O
+######
+##p.##
+#yAy.#
+#....#
+#..#.#
+######
+room A
+##*##
+#..##
+#....
+#.*##
+##@##
+over O 1 2 a
+solution durdrdlldluuuurrrurdrdlldluu
+
+level swallow-8
+side
+room O
+######
+#a...#
+#....#
+#Ayp.#
+#..#.#
+######
+room A
+##*##
+#...#
+.....
+#.#.#
+##@##
+solution ldlurullulldrrrrdrurullddluu
+
+level swallow-9
+side
+room O
+#######
+#.....#
+#b.p###
+#..AB.#
+#....##
+#a....#
+#######
+room A
+##@##
+#...#
+#....
+#...#
+##.##
+room B
+##.##
 #...#
 ....#
 #...#
 #####
-room B
-#####
-##..#
-y#..#
-##..#
-#####
-over B 0 2 a
-solution rrlll
+solution dldrdruuuurrrlluldrdllluluudd
 
-level eat-3
-room O
-#######
-#######
-#######
-#pA.@B#
-#######
-#######
-#######
-room A
-#####
-#...#
-#...#
-#...#
-##.##
-room B
-#####
-##..#
-g#..#
-##..#
-#####
-solution rrr
-
-level eat-4
-room O
-#######
-#.....#
-#.....#
-#.....#
-#p....#
-#A....#
-#######
-room A
-##.##
-#..##
-.#%yg
-###.#
-##.##
-over A 3 2 @
-solution dddrluuurrdlll
-
-level eat-5
-room O
-#######
-#.#.y.#
-#..A..#
-#...###
-#..g..#
-#.p...#
-#######
-room A
-##.##
-##.##
-..#*.
-#.%.#
-##y##
-over O 4 1 @
-solution ruuuudrrullr
-
-level eat-6
-side
-room O
-#######
-#..#..#
-#.pgA##
-#..y.##
-#.....#
-#...#.#
-#######
-room A
-##.##
-#...#
-y.@%#
-#*.##
-#####
-solution rrruruudlldrrlurdddldr
-
-level eat-7
-side
-room O
-#######
-#...#.#
-#.###.#
-#....@#
-#...A.#
-#...p%#
-#######
-room A
-#####
-#...#
-gy.##
-##..#
-##.##
-solution uuuulrdddllurrrrurddddu
-
-level eat-8
-side
-room O
-#######
-#..#..#
-#..#..#
-#.p.A.#
-#..#.@#
-#...#.#
-#######
-room A
-##g##
-#.y.#
-.y..*
-#%#.#
-#####
-solution rrrrrudrlllluurdddddrdlulduruu
-
-level eat-9
-side
-room O
-#######
-#.....#
-#.A##.#
-#p.B@.#
-###..##
-#.....#
-#######
-room A
-##.##
-#.#.#
-..g..
-#..##
-##y##
-room B
-#####
-#...#
-..#.#
-#...#
-##.##
-over O 3 3 a
-solution urrrdduullldrluurdldrrdruuurrrl
