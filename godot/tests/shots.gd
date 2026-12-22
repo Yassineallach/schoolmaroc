@@ -24,6 +24,11 @@ func _ready() -> void:
 			main.ui.show_screen("practice")
 			await _wait(0.5)
 			await _shot("practice")
+			for sc in main.ui.root.find_children("*", "ScrollContainer", true, false):
+				if sc.is_visible_in_tree():
+					sc.scroll_vertical = 476
+			await _wait(0.3)
+			await _shot("practice2")
 			main.open_customize()
 			await _wait(1.2)
 			await _shot("customize")

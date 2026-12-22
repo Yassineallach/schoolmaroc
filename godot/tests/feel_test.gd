@@ -3,6 +3,7 @@ extends Node
 ## godot --headless --fixed-fps 60 --path . res://tests/feel_test.tscn
 
 class Yard extends Node3D:
+	var course = null
 	## Stand-in for a round: just enough for one or two racers.
 	var contestants: Array = []
 	var watch: Contestant

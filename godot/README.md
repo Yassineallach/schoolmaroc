@@ -10,7 +10,7 @@ font Fredoka, under the SIL Open Font License (see `assets/fonts/OFL.txt`).
 
 ## What's in the game
 
-- **18 rounds:** 6 races, 3 survival, 2 logic, 1 points, 1 chase, 2 team rounds and 3 finals.
+- **24 rounds of 13 kinds:** 6 races, 3 survival, 2 logic, 2 team rounds, 3 finals, and one each of points, chase, glide, boss, rhythm, bumper, tag and splash.
 - **Four shows**, all described as data in `G.SHOWS` (`scripts/g.gd`):
 
   | Show | Rounds |
@@ -42,6 +42,12 @@ font Fredoka, under the SIL Open Font License (see `assets/fonts/OFL.txt`).
   - *Tile Tussle*: every tile you step on takes your team's sign, and bells flip a whole patch.
   - *Harbour Hold*: three flags; the side with more racers in a ring raises its flag and earns points. The middle counts double.
   - The whole winning team qualifies.
+- **Glide:** *Brolly Drop*: jump off and float down under an umbrella. Rising air lifts you, hoops give speed, and rain clouds shut the umbrella for a moment.
+- **Boss:** *King Crab*: everybody against the King. Bop a claw while it is stuck in the sand; when he is dizzy, his face counts double. He gets angrier every time. First to 20 bops.
+- **Rhythm:** *Octo Beat*: the octopus plays eight beats and you play them back by jumping or staying down. Three hearts.
+- **Bumper:** *Pinball Reef*: everybody wears a rubber ring on a giant pinball table. Bumpers give points, and knocking somebody off gives five. First to 50.
+- **Tag:** *Clam Jam*: pass on the ticking clam by touching somebody before it snaps shut.
+- **Splash:** *Balloon Bash*: a water balloon fight. The GRAB button becomes THROW, tubs hand out balloons, sand walls give cover. First to soak 14.
 - **Finals:**
   - *Summit Scramble*: first to the golden pad wins.
   - *Final Fall*: last one standing on collapsing floors.
@@ -113,7 +119,7 @@ It leaves out the `tests/` and `tools/` folders, the Blender files, the preview 
 | `godot --path godot --rendering-driver opengl3 res://tests/shots.tscn -- /tmp/shots menu` | Saves screenshots of the menu screens. Pass `flow`, `pause` or a course id for other scenes, or `at <course id> 8 20 30` for pictures at chosen seconds. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/feel_test.tscn` | Checks every move (short hop, climb, slide jump, quick get-up, bounce, lean) and that every sound exists. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/rules_test.tscn` | Tries to break the rules: photo finishes, falls in the same moment, ties, empty rounds, odd player counts. |
-| `godot --headless --fixed-fps 60 --path godot res://tests/rounds_test.tscn` | Checks the rules of the ducks, lighthouse, puffer, raft, shell, harbour and clock rounds, and the show plans. |
+| `godot --headless --fixed-fps 60 --path godot res://tests/rounds_test.tscn` | Checks the rules of the thirteen newer rounds, and the show plans. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/flow_test.tscn` | Checks skipping ahead, quitting, spectating and wriggling free in the real game. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/falls_test.tscn -- teeter` | Runs a race and prints where the bots fall. Use it to find unfair spots. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/launch_test.tscn -- hammer 28 3` | Forces a hit-pause every second and reports racers thrown at impossible speeds. |

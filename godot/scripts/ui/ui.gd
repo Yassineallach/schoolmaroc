@@ -262,7 +262,7 @@ func _build_practice() -> Control:
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 18)
 	grid.add_theme_constant_override("v_separation", 18)
-	for id in Courses.all():
+	for id in Courses.by_variety():
 		grid.add_child(_course_card(id))
 	sc.add_child(grid)
 	v.add_child(sc)

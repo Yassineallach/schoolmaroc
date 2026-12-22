@@ -45,6 +45,20 @@ const INFO := {
 static func all() -> Array:
 	return RACES + SURVIVALS + LOGIC + POINTS + CHASES + TEAMS + GLIDES + BOSSES + RHYTHMS + BUMPERS + TAGS + SPLASHES + FINALS
 
+## For the practice list: one of every kind first, then the rest.
+static func by_variety() -> Array:
+	var kinds := {}
+	var first := []
+	var rest := []
+	for id in all():
+		var kind: String = INFO[id].type
+		if kinds.has(kind):
+			rest.append(id)
+		else:
+			kinds[kind] = true
+			first.append(id)
+	return first + rest
+
 static func info(id: String) -> Dictionary:
 	return INFO[id]
 

@@ -29,7 +29,9 @@ func _ready() -> void:
 
 func _process(dt: float) -> void:
 	t += dt
+	# a hit-pause in the game sets these back to normal speed
 	Engine.time_scale = 4.0
+	Engine.physics_ticks_per_second = 240
 	state_t += dt
 	if main.state != last_state:
 		last_state = main.state
