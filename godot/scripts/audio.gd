@@ -8,11 +8,12 @@ const SFX := {
 	"v_jump": 3, "v_hit": 3, "v_fall": 3, "v_yay": 3,
 	"grab": 1, "climb": 1, "slide": 1, "door": 1, "thud": 1, "beep": 1, "go": 1, "qualify": 1, "ding": 1, "star": 1, "eliminated": 1,
 	"victory": 1, "click": 1, "tick": 1, "pop": 1, "whoosh": 1, "swish": 1, "stamp": 1, "unlock": 1, "whistle": 1, "aww": 1, "ooh": 1,
-	"quack": 3, "horn": 1, "toll": 1}
+	"quack": 3, "horn": 1, "toll": 1,
+	"flap": 1, "bonk": 2, "growl": 1, "drum_low": 1, "drum_high": 1, "drum_hat": 1, "miss": 1, "clam": 1, "snap": 1, "throw": 1, "splat": 2, "chime": 1}
 const TRACKS := ["menu", "race", "bounce", "survival", "final", "results"]
 const MENU_SOUNDS := ["click", "tick", "pop", "unlock", "swish"]
 ## Sounds that many racers make at once wait this long (ms) before they play again.
-const REST := {"step": 70, "v_jump": 160, "v_hit": 140, "v_fall": 260, "v_yay": 120, "bump": 90, "crack": 60, "land": 60, "jump": 60, "cheer": 700, "aww": 900, "ooh": 900, "quack": 110}
+const REST := {"step": 70, "v_jump": 160, "v_hit": 140, "v_fall": 260, "v_yay": 120, "bump": 90, "crack": 60, "land": 60, "jump": 60, "cheer": 700, "aww": 900, "ooh": 900, "quack": 110, "flap": 120, "bonk": 60, "splat": 60, "throw": 60, "chime": 50}
 const HEAR := 38.0
 
 var streams := {}

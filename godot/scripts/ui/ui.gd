@@ -3,7 +3,7 @@ extends CanvasLayer
 ## Every screen of the game, built in code: menu, shows, practice, customize, settings,
 ## round intro, HUD, pause, eliminated, results, victory and rewards.
 
-const TYPE_COLORS := {"race": UIKit.SKY, "survival": UIKit.PINK, "logic": Color("c9a2ff"), "points": UIKit.GREEN, "chase": Color("5fe3d0"), "team": Color("ffa24d"), "final": UIKit.YELLOW}
+const TYPE_COLORS := {"race": UIKit.SKY, "survival": UIKit.PINK, "logic": Color("c9a2ff"), "points": UIKit.GREEN, "chase": Color("5fe3d0"), "team": Color("ffa24d"), "boss": Color("ff7d7d"), "glide": Color("9fe6ff"), "rhythm": Color("e79bff"), "bumper": Color("b8f060"), "tag": Color("ffb3c7"), "splash": Color("7db8ff"), "final": UIKit.YELLOW}
 
 var main
 var root: Control
@@ -772,6 +772,9 @@ func _build_hud() -> void:
 	controls = TouchControls.new()
 	controls.camera_drag.connect(func(d: Vector2) -> void: main.cam.rotate_by(d.x, d.y))
 	hud.add_child(controls)
+	var beats := BeatStrip.new()
+	beats.main = main
+	hud.add_child(beats)
 	# top centre status
 	var top := UIKit.hbox(12)
 	top.anchor_left = 0.5

@@ -175,7 +175,9 @@ func update(dt: float, t: float) -> void:
 	else:
 		m = race_think(dt, t, think)
 
-	if grab_t > 0.0:
+	if course.action != "":
+		inp.grab = false              # the course gives this button its own meaning and asks its bots itself
+	elif grab_t > 0.0:
 		grab_t -= dt
 		inp.grab = grab_t > 0.0
 	elif think and p.aggression > 0.05 and c.status == "active" and randf() < p.aggression * 0.06:

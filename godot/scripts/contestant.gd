@@ -13,6 +13,8 @@ const AIR_ACC := 15.0
 const FALL_G := 9.0
 const HOP_G := 26.0
 const CLIMB_T := 0.42
+const GLIDE_SINK := -1.7
+const GLIDE_SPEED := 9.4
 ## No collision may throw anybody faster than this (sideways, up).
 const MAX_THROW := Vector2(20.0, 26.0)
 const PROBE_OFFS := [Vector3.ZERO, Vector3(0.28, 0, 0), Vector3(-0.28, 0, 0), Vector3(0, 0, 0.28), Vector3(0, 0, -0.28)]
@@ -83,6 +85,9 @@ var step_acc := 0.0
 var step_side := 1.0
 var trail_t := 0.0
 var last_hv := Vector2.ZERO
+var gliding := false           # hanging under an open umbrella
+var soaked := 0.0             # the umbrella stays shut this long
+var acted := false            # the action button is still held down
 var push := Vector2.ZERO      # how hard the body is being accelerated, for the floppy lean
 
 func _init() -> void:
@@ -169,6 +174,10 @@ func reset_state() -> void:
 	model.set_team(null)
 	hopping = false
 	launched = false
+	gliding = false
+	soaked = 0.0
+	acted = false
+	speed_mul = 1.0
 	climb_cd = 0.0
 	shove_cd = 0.0
 	push = Vector2.ZERO
@@ -186,6 +195,13 @@ func place(pos: Vector3, y: float) -> void:
 	transform = Transform3D(Basis(), pos)
 	yaw = y
 	model.transform.basis = Basis(Vector3.UP, yaw)
+
+## How far the body leans right now, for things worn around it.
+func lean_x() -> float:
+	return model.lean.y
+
+func lean_z() -> float:
+	return -model.lean.x
 
 func facing() -> Vector3:
 	return Vector3(sin(yaw), 0, cos(yaw))
@@ -359,6 +375,7 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 	hit_immune -= dt
 	climb_cd -= dt
 	shove_cd -= dt
+	soaked -= dt
 	jump_buffer -= dt
 	coyote -= dt
 	if recover_t > 0.0:
@@ -434,7 +451,18 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 	if not grounded and wind != Vector3.ZERO:
 		v += wind * 2.4 * dt
 
-	if not grounded and not launched and wind == Vector3.ZERO and state != "climb":
+	var course: Course = round_ref.course if round_ref else null
+	var was_gliding := gliding
+	var lift := course.lift_at(st.transform.origin) if course and course.glide else 0.0
+	gliding = course != null and course.glide and not grounded and state == "normal" and input.hold and soaked <= 0.0 and (v.y < 2.0 or lift > 0.0) and air_t > 0.1
+	if gliding:
+		v.y = move_toward(v.y, lift if lift > 0.0 else GLIDE_SINK, (85.0 if v.y < GLIDE_SINK else 48.0) * dt)
+		launched = false
+		hopping = false
+		if not was_gliding:
+			model.kick(2.6)
+			Sfx.play("flap", st.transform.origin, 0.8 if is_player else 0.4)
+	elif not grounded and not launched and wind == Vector3.ZERO and state != "climb":
 		if v.y < 0.0:
 			v.y -= FALL_G * dt
 			hopping = false
@@ -453,6 +481,10 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 			var rel := Vector2(v.x - gv.x, v.z - gv.z)
 			if grounded:
 				rel = _move_towards(rel, mv * max_speed, (GROUND_ACC if moving else GROUND_DEC) * slip * dt)
+			elif gliding:
+				# steers better than a plain jump, and speed from a boost ring fades slowly
+				var top := maxf(GLIDE_SPEED * speed_mul, rel.length() - 5.0 * dt)
+				rel = _move_towards(rel, mv * top, (22.0 if moving else 7.0) * dt)
 			elif moving:
 				var cap := maxf(max_speed, rel.length())
 				rel = _move_towards(rel, mv * cap, AIR_ACC * dt)
@@ -547,7 +579,7 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 			var hs := Vector2(v.x, v.z).length()
 			# pressing jump after the first bounce gets you back on your feet sooner
 			var quick := jump_buffer > 0.0 and grounded and state_t > 0.45 and hs < 6.5
-			if quick or (state_t > 0.9 and grounded and hs < 3.0) or state_t > 2.8:
+			if quick or (state_t > 0.9 and grounded and hs < 3.0) or state_t > 2.8 or (course and course.glide and not grounded and state_t > 0.7):
 				if quick:
 					jump_buffer = 0.0
 					model.kick(3.0)
@@ -561,6 +593,14 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 			st.linear_velocity = v
 			prev_vy = v.y
 			return
+
+	if course and course.action != "":
+		# this round uses the button for something else
+		if input.grab and not acted and state != "tumble" and state != "stun":
+			course.on_action(self)
+		acted = input.grab
+		_finish(st, v, mv, dt)
+		return
 
 	# climbing: hold grab against a ledge that is a little too high to jump onto
 	if input.grab and state == "normal" and climb_cd <= 0.0 and grab_target == null and grabbed_by == null and v.y < 5.0:
@@ -600,6 +640,10 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 		v.x += (gvv.x - v.x) * 0.12 + dx / d * pull * dt * 8.0
 		v.z += (gvv.z - v.z) * 0.12 + dz / d * pull * dt * 8.0
 
+	_finish(st, v, mv, dt)
+
+## The last step of the controller: turn towards where we run and hand the velocity back.
+func _finish(st: PhysicsDirectBodyState3D, v: Vector3, mv: Vector2, dt: float) -> void:
 	if state == "normal" or state == "getup":
 		var f := mv
 		if grab_target:
@@ -681,7 +725,7 @@ func _process(dt: float) -> void:
 	model.animate(dt, {
 		"lean": Vector2(push.x * fx.z - push.y * fx.x, push.x * fx.x + push.y * fx.z) if state != "tumble" else Vector2.ZERO,
 		"speed": sp, "vy": v.y, "grounded": grounded, "state": state,
-		"grabbing": grab_target != null, "celebrate": celebrate and grounded, "sad": sad,
+		"grabbing": grab_target != null, "gliding": gliding, "celebrate": celebrate and grounded, "sad": sad,
 	})
 	if has_shadow:
 		blob.visible = true

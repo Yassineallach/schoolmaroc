@@ -239,16 +239,16 @@ func make_persona(difficulty := "") -> Dictionary:
 const SHOWS := {
 	"classic": {"name": "CLASSIC SHOW", "desc": "A bit of everything.", "color": "yellow",
 		"targets": {"generous": [22, 14, 8], "normal": [20, 12, 6], "tight": [16, 9, 4]},
-		"weights": {"race": 4, "survival": 2, "logic": 2, "points": 2, "chase": 2, "team": 2}, "open": ["race", "points", "chase"], "finals": ["summit", "finalfall", "clockout"]},
+		"weights": {"race": 4, "survival": 2, "logic": 2, "points": 1.5, "chase": 1.5, "team": 2, "glide": 2, "boss": 1.5, "rhythm": 1.5, "bumper": 1.5, "tag": 1.5, "splash": 1.5}, "open": ["race", "points", "chase", "glide", "bumper", "boss"], "finals": ["summit", "finalfall", "clockout"]},
 	"quick": {"name": "QUICK SHOW", "desc": "Short and sharp.", "color": "sky",
 		"targets": {"generous": [18, 8], "normal": [16, 6], "tight": [12, 4]},
-		"weights": {"race": 4, "survival": 2, "logic": 2, "points": 2, "chase": 2, "team": 2}, "open": ["race", "points", "chase", "team"], "finals": ["summit", "finalfall", "clockout"]},
+		"weights": {"race": 4, "survival": 2, "logic": 2, "points": 1.5, "chase": 1.5, "team": 2, "glide": 2, "boss": 1.5, "rhythm": 1.5, "bumper": 1.5, "tag": 1.5, "splash": 1.5}, "open": ["race", "points", "chase", "team", "glide", "bumper", "splash", "boss"], "finals": ["summit", "finalfall", "clockout"]},
 	"raceday": {"name": "RACE DAY", "desc": "Races only, all the way up.", "color": "pink",
 		"targets": {"generous": [22, 14, 8], "normal": [20, 12, 6], "tight": [16, 9, 4]},
 		"weights": {"race": 1}, "open": ["race"], "finals": ["summit"]},
-	"mixup": {"name": "MIX-UP", "desc": "No races: ducks, stars, flags, pictures and crumbling floors.", "color": "green",
+	"mixup": {"name": "MIX-UP", "desc": "No races: bosses, beats, balloons, flags and crumbling floors.", "color": "green",
 		"targets": {"generous": [22, 14, 8], "normal": [20, 12, 6], "tight": [16, 9, 4]},
-		"weights": {"survival": 2, "logic": 2, "points": 2, "chase": 2, "team": 2}, "open": ["points", "chase", "team"], "finals": ["finalfall", "clockout"]},
+		"weights": {"survival": 2, "logic": 2, "points": 1.5, "chase": 1.5, "team": 2, "boss": 1.5, "rhythm": 1.5, "bumper": 1.5, "tag": 1.5, "splash": 1.5}, "open": ["points", "chase", "team", "bumper", "splash", "boss"], "finals": ["finalfall", "clockout"]},
 }
 
 func show_targets(kind: String) -> Array:

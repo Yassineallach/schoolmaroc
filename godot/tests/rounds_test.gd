@@ -1,5 +1,5 @@
 extends Node3D
-## Rules of the chase, light, puffer, raft, shell, flag and clock rounds, and of the show plans that use them.
+## Rules of the newer rounds, and of the show plans that use them.
 ## godot --headless --fixed-fps 60 --path . res://tests/rounds_test.tscn
 
 var bad := 0
@@ -56,6 +56,12 @@ func _ready() -> void:
 	_shells()
 	_harbour()
 	_clock()
+	_glide()
+	_crab()
+	_drums()
+	_bumper()
+	_clam()
+	_splash()
 	print("ROUNDS TEST ", "PASS" if bad == 0 else "FAILED: %d" % bad)
 	get_tree().quit(1 if bad else 0)
 
@@ -66,7 +72,7 @@ func _plans() -> void:
 		for key in ["name", "type", "desc", "tip", "mood"]:
 			if not info.has(key):
 				gaps.append(id + "." + key)
-	check("every round has a name, a text and a mood", gaps.is_empty() and Courses.all().size() == 18, str(gaps) + " %d rounds" % Courses.all().size())
+	check("every round has a name, a text and a mood", gaps.is_empty() and Courses.all().size() == 24, str(gaps) + " %d rounds" % Courses.all().size())
 	var seen := {}
 	var twice := 0
 	var wrong := 0
@@ -226,3 +232,171 @@ func _clock() -> void:
 	run(130.0)
 	var left: int = course.tiles.reduce(func(n, pair): return n + pair.filter(func(t): return not t.last).size(), 0)
 	check("clock: it cannot go on for ever", left <= 4, "%d pieces still come back" % left)
+
+func _glide() -> void:
+	var l := make("glide", 4, 2)
+	var c = rnd.course
+	check("glide: air rises in the columns and nowhere else", c.lift_at(Vector3(0, 10, -89)) > 5.0 and c.lift_at(Vector3(0, 10, -70)) == 0.0 and c.lift_at(Vector3(0, 28, -89)) == 0.0)
+	# every flight must be possible for somebody who jumps and simply floats, without hoops or trampolines
+	var fall: float = (absf(Contestant.GLIDE_SINK) + 0.5) / (Contestant.GLIDE_SPEED * 0.93)
+	var worst := INF
+	for f in [[-9.0, 26.0, -26.8, 20.6], [-35.2, 20.0, -61.0, c.DECK1], [-89.0, 23.0, -117.0, 12.0], [-127.0, 12.0, -159.0, c.DECK2], [-190.0, 19.0, -247.0, c.LAST]]:
+		worst = minf(worst, f[1] + (1.7 if f[1] != 23.0 and f[1] != 19.0 else 0.0) - (f[0] - f[2]) * fall - f[3])
+	check("glide: every landing can be reached by floating", worst > 0.5, "%.1f m to spare" % worst)
+	var hoop: Vector3 = c.hoops[0].p
+	l[1].global_position = hoop + Vector3(0.5, 0, 0)
+	l[1].grounded = false
+	run(0.02)
+	check("glide: a hoop gives speed", c.hoops[0].pulse > 0.0 and l[1].linear_velocity.z < -15.0)
+	l[2].global_position = c.cloud_at(0, clock)
+	l[2].grounded = false
+	run(0.02)
+	check("glide: a rain cloud shuts the umbrella for a moment", l[2].soaked > 0.5)
+
+func _crab() -> void:
+	var l := make("crab", 8, 4)
+	var c = rnd.course
+	c.next_t = 99.0
+	l[1].global_position = Vector3(4, 0.85, 2)
+	l[2].global_position = Vector3(11, 0.85, 6)
+	var claw: Dictionary = c.claws[1]
+	claw.state = "aim"
+	claw.t = c._aim_time() - 0.05
+	claw.goal = Vector3(4, 0, 2)
+	claw.who = null
+	run(0.3)
+	check("crab: the claw hits who stands in the circle and nobody else", l[1].state == "tumble" and l[2].state == "normal" and claw.state == "stuck")
+	l[3].global_position = Vector3(5.6, 0.85, 2)
+	l[4].global_position = Vector3(2.4, 0.85, 2)
+	l[4].state = "dive"
+	run(1.0)
+	check("crab: one bop each for a stuck claw, a dive counts double", l[3].score == 1 and l[4].score == 2, "%d %d" % [l[3].score, l[4].score])
+	c.hits = 999.0
+	run(0.1)
+	var was: bool = c.dizzy > 0.0
+	l[5].global_position = Vector3(0, 0.85, -10.5)
+	run(1.2)
+	check("crab: enough bops make him dizzy, and his face counts two", was and l[5].score == 2, str(l[5].score))
+	for x in l:
+		x.global_position = Vector3(0, 40, 60)
+	run(8.0)
+	check("crab: he gets up again, angrier", c.dizzy <= 0.0 and c.anger == 1 and c.hits == 0.0)
+
+func _drums() -> void:
+	var l := make("drums", 6, 3)
+	var c = rnd.course
+	for x in l:
+		x.global_position = Vector3(x.cid * 1.5 - 4, 0.85, 0)
+		x.grounded = true
+	var beat := func(kind: String) -> void:
+		c.bar = "answer"
+		c.round_no = 0
+		c.dark = false
+		c.tune = kind + "......."
+		c.shown = "........"
+		c.clock = 0.0
+		c.last_step = -1
+		run(0.3)
+	l[1].grounded = false
+	l[1].global_position.y = 2.0
+	beat.call("L")
+	check("drums: a low beat costs a heart on the ground and nothing in the air", c.hearts[l[1]] == 3 and c.hearts[l[2]] == 2)
+	run(1.0)
+	rnd.play_time += 3.0
+	beat.call("H")
+	check("drums: a high beat costs a heart in the air and nothing on the ground", c.hearts[l[1]] == 2 and c.hearts[l[2]] == 2)
+	for i in 6:
+		rnd.play_time += 3.0
+		for x in l:
+			if not x.hidden_out:
+				x.grounded = true
+				x.global_position.y = 0.85
+		beat.call("L")
+	check("drums: no hearts means out, but never more than the round allows", rnd.alive_count() == 3, str(rnd.alive_count()))
+	var fits := true
+	for t in c.EASY + c.MIXED + c.HARD:
+		fits = fits and t.length() == 8 and not t.contains("LLL")
+		for i in 7:
+			# a jump lasts about two steps, so no high beat straight after a low one unless a long jump is over
+			if t[i] == "L" and t[i + 1] == "H":
+				fits = false
+	check("drums: every bar can be played", fits)
+
+func _bumper() -> void:
+	var l := make("bumper", 6, 3)
+	var c = rnd.course
+	run(0.05)
+	c.lit_t = 99.0
+	for f in c.flips:
+		f.next = 99.0
+	var on: Dictionary = c.pads[c.lit]
+	var off: Dictionary = c.pads[(c.lit + 1) % c.pads.size()]
+	l[1].global_position = Vector3(on.p.x, 0.85, on.p.y + on.r + 0.4)
+	l[2].global_position = Vector3(off.p.x, 0.85, off.p.y + off.r + 0.4)
+	run(0.1)
+	check("bumper: the glowing one gives three, the others one", l[1].score == 3 and l[2].score == 1, "%d %d" % [l[1].score, l[2].score])
+	l[1].global_position = Vector3(0, 40, 60)
+	l[2].global_position = Vector3(0, 40, 60)
+	c.on_ring_bump(l[3], l[4], 9.0)
+	l[4].fall_t = 0.01
+	run(0.02)
+	l[4].fall_t = 0.0
+	var got: int = l[3].score
+	c.on_ring_bump(l[3], l[5], 9.0)
+	run(4.0)
+	l[5].fall_t = 0.01
+	run(0.02)
+	check("bumper: a knock-out counts for the last one who bumped, but not much later", got == c.KO and l[3].score == c.KO, "%d %d" % [got, l[3].score])
+
+func _clam() -> void:
+	var l := make("clam", 12, 9)
+	var c = rnd.course
+	for x in l:
+		x.global_position = Vector3(-13 + x.cid * 2.3, 0.85, 4.2)
+	run(3.0)
+	var who := []
+	for cl in c.clams:
+		if cl.who:
+			who.append(cl.who)
+	check("clam: never more clams than racers who may go out", who.size() >= 1 and who.size() <= 3, str(who.size()))
+	var a: Contestant = who[0]
+	var free: Array = l.filter(func(x): return c.holder(x).is_empty())
+	var b: Contestant = free[0]
+	a.global_position = Vector3(0, 0.85, -14)
+	b.global_position = Vector3(1.0, 0.85, -14)
+	run(0.9)
+	var passed: bool = c.holder(a).is_empty() and not c.holder(b).is_empty()
+	b.state = "normal"
+	run(0.4)
+	check("clam: a touch passes it on, and it does not come straight back", passed and c.holder(a).is_empty() and a.speed_mul == 1.0 and b.speed_mul > 1.0)
+	b.global_position = Vector3(12, 0.85, -14)
+	var last := []
+	for cl in c.clams:
+		if cl.who:
+			last.append(cl.who)
+	c.fuse = 0.05
+	run(0.1)
+	check("clam: whoever wears one when it snaps is out, nobody else", rnd.eliminated.size() == last.size() and last.all(func(x): return x.status == "eliminated"), str(rnd.eliminated.size()))
+	run(30.0)
+	check("clam: it stops at the places that are left", rnd.alive_count() == 9, str(rnd.alive_count()))
+
+func _splash() -> void:
+	var l := make("splash", 5, 2)
+	var c = rnd.course
+	l[1].global_position = Vector3(13, 0.85, 10.4)
+	run(2.5)
+	check("splash: the tub hands out three and no more", c.ammo[l[1]] == 3, str(c.ammo[l[1]]))
+	l[1].global_position = Vector3(3, 0.85, 3)
+	l[2].global_position = Vector3(3, 0.85, 10)
+	c.ammo[l[2]] = 2
+	l[1].yaw = 0.0
+	c.on_action(l[1])
+	run(0.8)
+	check("splash: a throw soaks the one in front and counts", l[1].score == 1 and c.ammo[l[1]] == 2 and c.ammo[l[2]] == 0, "%d %d %d" % [l[1].score, c.ammo[l[1]], c.ammo[l[2]]])
+	c.on_action(l[1])
+	run(0.8)
+	check("splash: a soaked racer is left alone for a moment", l[1].score == 1, str(l[1].score))
+	l[3].global_position = Vector3(0, 40, 90)
+	c.ammo[l[3]] = 0
+	c.on_action(l[3])
+	check("splash: no balloon, no throw", c.shots.all(func(s): return s.by != l[3] or not s.on))

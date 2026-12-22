@@ -26,6 +26,14 @@ var points_name := "POINTS"
 ## Replaces the usual status text while it is not empty (memory round).
 var hud_text := ""
 var hud_icon: Texture2D
+## Rhythm rounds: the beats to draw on the screen { "tune", "at" (step), "mine", "word" }.
+var strip := {}
+## Holding jump in the air opens an umbrella (gliding rounds). lift_at() says where the air carries it up.
+var glide := false
+## Everybody wears a rubber ring: racers bounce off each other instead of tumbling.
+var rings := false
+## A round can give the grab button another job. It is then called on_action() and shows this word.
+var action := ""
 
 func build(_kit: Kit, _round) -> void:
 	pass
@@ -40,6 +48,17 @@ func finish_test(p: Vector3) -> bool:
 	return p.z < finish_z and p.y > finish_min_y
 
 func on_tile(_tile, _c) -> void:
+	pass
+
+func on_action(_c) -> void:
+	pass
+
+## Speed of the rising air at this place, 0 where there is none.
+func lift_at(_p: Vector3) -> float:
+	return 0.0
+
+## Two racers ran into each other while wearing rings.
+func on_ring_bump(_a, _b, _force: float) -> void:
 	pass
 
 ## Survival rounds override this: return a move vector (x, z) for the bot.

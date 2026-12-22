@@ -1,6 +1,6 @@
 extends Node3D
 ## Headless simulation: 32 bots run a course; prints finish/elimination stats.
-## Usage: godot --headless --fixed-fps 60 res://tests/sim_test.tscn -- <course> [seconds]
+## Usage: godot --headless --fixed-fps 60 res://tests/sim_test.tscn -- <course> [seconds] [racers] [places]
 
 var rnd: Round
 var t := 0.0
@@ -33,6 +33,8 @@ func _ready() -> void:
 	var info := Courses.info(cid)
 	rnd.setup(cid, list, count, info.type == "final", null, true)
 	rnd.target = {"race": count, "survival": 1, "points": 16, "team": 16}[rnd.mode]
+	if args.size() > 3:
+		rnd.target = int(args[3])
 	add_child(rnd)
 	rnd.build()
 	rnd.start_countdown()

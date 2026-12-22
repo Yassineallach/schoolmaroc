@@ -740,6 +740,8 @@ func animate(dt: float, st: Dictionary) -> void:
 				_play(happy)
 			elif st.get("sad", false):
 				_play("Eliminated")
+			elif st.get("gliding", false):
+				_play("Hold", 0.7, 0.15)
 			elif air_t > 0.09 or (not grounded and st.get("vy", 0.0) > 4.0):
 				_play("Jump" if st.get("vy", 0.0) > 3.0 else "Fall", 1.2)
 			elif st.get("grabbing", false):

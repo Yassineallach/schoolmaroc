@@ -56,6 +56,11 @@ func _ring_tex(size: int) -> ImageTexture:
 			img.set_pixel(x, y, Color(1, 1, 1, a))
 	return ImageTexture.create_from_image(img)
 
+## The word on the grab button: some rounds use it for something else.
+func set_action(word: String) -> void:
+	buttons.grab.label = word if word != "" else "GRAB"
+	queue_redraw()
+
 func reset() -> void:
 	move = Vector2.ZERO
 	jump = false

@@ -7,6 +7,12 @@ const LOGIC := ["memory", "shells"]
 const POINTS := ["starfall"]
 const CHASES := ["ducks"]
 const TEAMS := ["tussle", "harbour"]
+const GLIDES := ["glide"]
+const BOSSES := ["crab"]
+const RHYTHMS := ["drums"]
+const BUMPERS := ["bumper"]
+const TAGS := ["clam"]
+const SPLASHES := ["splash"]
 const FINALS := ["summit", "finalfall", "clockout"]
 
 const INFO := {
@@ -25,13 +31,19 @@ const INFO := {
 	"shells": {"mood": "candy", "name": "Shell Shuffle", "type": "logic", "desc": "Pearls hide under the shells, then the shells change places. Stand on one with a pearl before everything else drops.", "tip": "Follow one pearl only. Trying to watch two loses both."},
 	"ducks": {"mood": "day", "name": "Runaway Ducks", "type": "chase", "desc": "Catch the wind-up ducks! They run when you come close. Gold ducks are quicker and count three times.", "tip": "Their spring runs down, so keep after the same duck. A dive reaches further."},
 	"harbour": {"mood": "sunset", "name": "Harbour Hold", "type": "team", "min_players": 8, "desc": "Two teams, three flags. Have more friends inside a ring than the others to raise your flag and earn points.", "tip": "The flag in the middle counts double."},
+	"glide": {"mood": "day", "name": "Brolly Drop", "type": "glide", "desc": "Jump off, hold JUMP and float down under your umbrella. Ride the rising air and fly through the hoops for a burst of speed.", "tip": "Let go of JUMP to drop, hold it to float. Rain clouds shut your umbrella."},
+	"crab": {"mood": "sunset", "name": "King Crab", "type": "boss", "desc": "Everybody against the King! Stay out of the red circles. When a claw gets stuck in the sand, bop it for points.", "tip": "A dive scores double. When the King is dizzy, go for his face!"},
+	"drums": {"mood": "night", "name": "Octo Beat", "type": "rhythm", "desc": "The octopus plays a beat, then you jump it back. Be in the air on every yellow beat and keep your feet down on every pink one.", "tip": "Listen first. You have three hearts, and a short tap makes a short hop."},
+	"bumper": {"mood": "candy", "name": "Pinball Reef", "type": "bumper", "desc": "Everyone wears a rubber ring! Bounce off the bumpers for points and knock the others off the table for a lot more.", "tip": "Dive to ram. A bumper that glows gives three points."},
+	"clam": {"mood": "sunset", "name": "Clam Jam", "type": "tag", "desc": "A ticking clam is stuck on your head? Touch somebody to pass it on. When it snaps shut, whoever wears it is out.", "tip": "Clam wearers run faster. Without one, keep moving and use the walls."},
+	"splash": {"mood": "day", "name": "Balloon Bash", "type": "splash", "desc": "Water balloon fight! Pick up balloons from the tubs and press THROW. Every racer you soak is a point.", "tip": "Lead your target and hide behind the sand walls. A soaked racer cannot throw for a moment."},
 	"clockout": {"mood": "candy", "name": "Clock Out", "type": "final", "mode": "survival", "desc": "A giant clock face. The big hand points at the hour that drops next, and the last racer standing wins.", "tip": "Red floor is about to fall. Keep one jump away from the second hand."},
 	"summit": {"mood": "sunset", "name": "Summit Scramble", "type": "final", "mode": "race", "desc": "First racer to stand on the golden pad at the top wins the show!", "tip": "Only one can win. Grab rivals near the top!"},
 	"finalfall": {"mood": "night", "name": "Final Fall", "type": "final", "mode": "survival", "desc": "Three floors, one winner. The floors start crumbling on their own.", "tip": "Drop down on purpose before your floor runs out."},
 }
 
 static func all() -> Array:
-	return RACES + SURVIVALS + LOGIC + POINTS + CHASES + TEAMS + FINALS
+	return RACES + SURVIVALS + LOGIC + POINTS + CHASES + TEAMS + GLIDES + BOSSES + RHYTHMS + BUMPERS + TAGS + SPLASHES + FINALS
 
 static func info(id: String) -> Dictionary:
 	return INFO[id]

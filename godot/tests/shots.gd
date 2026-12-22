@@ -153,6 +153,12 @@ func _ready() -> void:
 			for s in args.slice(3):
 				await _wait(maxf(0.05, float(s) - main.rnd.play_time))
 				await _shot("%s_at%s" % [args[2], s])
+		"intros":
+			# the opening flight and card of some rounds: intros <round> <round> ...
+			for id in args.slice(2):
+				main.start_practice(id)
+				await _wait(2.6)
+				await _shot(id + "_intro")
 		"pause":
 			main.start_practice("honeycomb")
 			await _wait(9.0)

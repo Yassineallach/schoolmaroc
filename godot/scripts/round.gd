@@ -145,6 +145,9 @@ func char_bump(a: Contestant, b: Contestant) -> void:
 	var va := a.linear_velocity
 	var vb := b.linear_velocity
 	var rel := Vector2(va.x - vb.x, va.z - vb.z).length()
+	if course.rings:
+		_ring_bump(a, b, rel)
+		return
 	if rel < 7.0:
 		_shove(a, b, rel)
 		return
@@ -158,6 +161,34 @@ func char_bump(a: Contestant, b: Contestant) -> void:
 		return
 	var hv := Vector2(hitter.linear_velocity.x, hitter.linear_velocity.z).normalized()
 	victim.knock(Vector3(hv.x * 5, 3.5, hv.y * 5), rel > 11.0)
+
+## Rubber rings: both fly apart, the slower one further, and both stay on their feet.
+func _ring_bump(a: Contestant, b: Contestant, rel: float) -> void:
+	if rel < 1.5 or a.shove_cd > 0.0 or b.shove_cd > 0.0:
+		return
+	var d := b.global_position - a.global_position
+	d.y = 0.0
+	if d.length() < 0.05:
+		return
+	d = d.normalized()
+	var ga := a.last_hv.dot(Vector2(d.x, d.z))          # how fast each one was going at the other
+	var gb := -b.last_hv.dot(Vector2(d.x, d.z))
+	var force := clampf(rel * 0.95 + 3.0, 5.0, 17.0)
+	for pair in [[a, -d, gb - ga], [b, d, ga - gb]]:
+		var c: Contestant = pair[0]
+		c.shove_cd = 0.18
+		var k: float = clampf(0.75 + pair[2] * 0.045, 0.4, 1.25)
+		if c.state == "dive":
+			k *= 0.5
+		c.linear_velocity = pair[1] * force * k + Vector3(0, 2.4 * k, 0)
+		c.model.kick(-3.0 * k)
+	course.on_ring_bump(a, b, force)
+	if watch and a.global_position.distance_to(watch.global_position) < 14.0:
+		Fx.ring(a.global_position + d * 0.7, Color("fff4fb"), 1.0 + force * 0.06, 0.2)
+	if a == watch or b == watch or force > 11.0:
+		Sfx.play("bounce", a.global_position, clampf(force / 17.0, 0.35, 0.9), 0.08, 1.25)
+	if a == watch or b == watch:
+		jolt("hit", force / 24.0)
 
 ## Running into each other: both wobble and squeak, nobody loses control.
 func _shove(a: Contestant, b: Contestant, rel: float) -> void:

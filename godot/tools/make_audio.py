@@ -639,6 +639,30 @@ def toys():
     print('toys done')
 
 
+def party():
+    """Sounds of the glide, boss, rhythm, bumper, tag and water balloon rounds."""
+    write('flap', mix((0, puff(0.16, 300, 1800, 0.05, 0.01)), (0.02, thump(260, 120, 0.12, 0.04) * 0.8), (0.05, puff(0.2, 700, 3000, 0.07, 0.03) * 0.5)), 0.7)
+    for i in range(2):
+        k = 1 + 0.18 * i
+        write('bonk_%d' % i, mix((0, thump(520 * k, 250 * k, 0.16, 0.05)), (0, DR['w'] * 0.6), (0.02, squeak(900 * k, 1300 * k, 0.1, 0.3))))
+        write('splat_%d' % i, mix((0, DR['p'] * 0.8), (0, sweep_lp(noise(N(0.45)), 7000, 900, 5) * env(N(0.45), 0.002, 0.1, 0.02)), *[(0.06 + 0.05 * j, thump(420 + 130 * j * k, 900 + 100 * j, 0.06, 0.02) * 0.3) for j in range(4)]))
+    # a grumpy crab, half growl and half bubbles
+    n = N(1.0)
+    wob = 1 + 0.22 * np.sin(2 * np.pi * 23 * T(n)) + 0.1 * np.sin(2 * np.pi * 7 * T(n))
+    f = np.interp(np.linspace(0, 1, n), [0, 0.25, 1], [92, 128, 70]) * wob
+    write('growl', mix((0, lp(np.tanh(3.0 * osc(f, n, 'saw')), 900) * env(n, 0.05, 0.4, 0.3)), *[(0.15 + 0.09 * j, thump(200 + 40 * j, 420 + 60 * j, 0.09, 0.03) * 0.35) for j in range(7)]), 0.85)
+    # two drums that nobody can mix up: a deep one and a bright one
+    write('drum_low', mix((0, np.tanh(2.2 * thump(190, 72, 0.5, 0.16))), (0, DR['c'] * 0.35), (0, puff(0.06, 500, 3500, 0.015) * 0.5)), 0.9)
+    write('drum_high', mix((0, thump(560, 420, 0.28, 0.09)), (0, bell(81, 0.3, 0.5)), (0, DR['w'] * 0.7)), 0.8)
+    write('drum_hat', puff(0.07, 6000, 12000, 0.018), 0.35)
+    write('miss', mix((0, honk(50, 0.22)), (0.02, squeak(500, 220, 0.2, 0.5))), 0.75)
+    write('clam', mix((0, DR['w'] * 0.7), (0.0, DR['v'] * 0.6), (0.01, thump(900, 700, 0.05, 0.015) * 0.5)), 0.7)
+    write('snap', mix((0, np.tanh(3 * thump(300, 48, 0.5, 0.13))), (0, DR['c']), (0, puff(0.3, 700, 6500, 0.05)), (0.03, DR['x'][: N(0.8)] * 0.35)), 0.95)
+    write('throw', mix((0, puff(0.22, 700, 3400, 0.06, 0.03)), (0, squeak(380, 760, 0.12, 0.35))), 0.7)
+    write('chime', mix((0, bell(79, 0.5)), (0.03, bell(86, 0.5, 0.7)), (0.0, DR['p'] * 0.5)), 0.75)
+    print('party done')
+
+
 def victory():
     """Winner's fanfare: a scramble up the stairs, two cheeky key lifts and a big landing."""
     st = 60 / 150 / 4
@@ -666,7 +690,7 @@ def victory():
     print('victory done')
 
 
-JOBS = {**{k: functools.partial(song, k) for k in SONGS}, 'sfx': sfx, 'toys': toys, 'victory': victory}
+JOBS = {**{k: functools.partial(song, k) for k in SONGS}, 'sfx': sfx, 'toys': toys, 'party': party, 'victory': victory}
 
 
 def _job(k):
