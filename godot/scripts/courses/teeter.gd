@@ -7,6 +7,11 @@ const OMEGA := 0.75
 const WALL_Z := [-106.0, -114.0, -122.0, -130.0]
 const EDGES := [-66.0, -73.6, -81.6, -89.6]
 
+## Rows of crumbling tiles: three, a solid island to breathe on, then three more.
+const TILE_Z := [-142.0, -146.0, -150.0, -158.9, -162.6, -166.2]
+const SHAKE := 0.95
+const GONE := 1.5
+
 var tiles: Array = []
 var seesaws: Array = []
 
@@ -31,6 +36,7 @@ func _init() -> void:
 		{"test": func(p: Vector3) -> bool: return p.z < -57 and p.y > -2, "spawn": {"x": [-6, 6], "y": 1.2, "z": [-58, -63]}},
 		{"test": func(p: Vector3) -> bool: return p.z < -93 and p.y > -2, "spawn": {"x": [-6, 6], "y": 1.2, "z": [-94, -98]}},
 		{"test": func(p: Vector3) -> bool: return p.z < -139 and p.y > -2, "spawn": {"x": [-7, 7], "y": 1.2, "z": [-135, -138]}},
+		{"test": func(p: Vector3) -> bool: return p.z < -152.5 and p.y > -2, "spawn": {"x": [-7, 7], "y": 1.2, "z": [-153.5, -155.5]}},
 	]
 	_nav()
 
@@ -109,10 +115,12 @@ func build(k: Kit, _round) -> void:
 
 	# crumbling tiles
 	var tile_mesh := Mats.rbox(Vector3(3.6, 1, 3.6), 0.25)
-	for r in 6:
+	k.plat(Vector3(0, -0.5, -154.5), Vector3(20, 1, 5), Color("d8ffef"), Color("b5f5dc"), Mats.MINT)
+	k.pillar(Vector3(0, 0, -154.5), 1.0, -1, -22, Mats.MINT)
+	for r in TILE_Z.size():
 		for ci in 5:
 			var x := -8.0 + ci * 4
-			var z := -142.0 - r * 4
+			var z: float = TILE_Z[r]
 			var m := Mats.toy()
 			m.albedo_color = Color("ffd23f") if (r + ci) % 2 else Color("ffb347")
 			m.roughness = 0.45
@@ -157,17 +165,17 @@ func update(_t: float, dt: float, _round) -> void:
 		tile.t += dt
 		match tile.state:
 			"shake":
-				tile.mat.albedo_color = tile.base.lerp(Color("ff4d6d"), minf(1.0, tile.t / 0.6))
-				if tile.t > 0.65:
+				tile.mat.albedo_color = tile.base.lerp(Color("ff4d6d"), minf(1.0, tile.t / SHAKE))
+				if tile.t > SHAKE:
 					tile.state = "fall"
 					tile.t = 0.0
 			"fall":
-				if tile.t > 1.6:
+				if tile.t > 1.0:
 					tile.state = "gone"
 					tile.t = 0.0
 					tile.node.visible = false
 			"gone":
-				if tile.t > 3.2:
+				if tile.t > GONE:
 					tile.state = "rise"
 					tile.t = 0.0
 					tile.mat.albedo_color = tile.base
@@ -206,16 +214,42 @@ func _nav() -> void:
 		wall_nodes.append({"pf": func(t: float, _b) -> Vector3: return Vector3(wall_c(ii, t + 0.15), 0, z - 0.9), "reach": 0.5})
 	var lane := func(x: float) -> Array:
 		return [{"p": Vector3(x, 0, -10), "w": 1.2}, {"p": Vector3(x, 0, -25), "w": 1.2}, {"p": Vector3(x, 0, -41), "w": 1.2}, {"p": Vector3(x, 0, -57), "w": 1.2}]
-	var tl := [-8, -4, 0, 4, 8]
 	nav = [{"p": Vector3(0, 0, -6), "w": 7}, {"choose": [lane.call(-5.0), lane.call(5.0)]}, {"p": Vector3(0, 0, -62), "w": 4}]
 	nav.append_array(row_nodes)
 	nav.append_array([{"p": Vector3(0, 0, -96), "w": 4}, {"p": Vector3(0, 0, -101), "w": 3}])
 	nav.append_array(wall_nodes)
 	nav.append_array([
 		{"p": Vector3(0, 0, -137), "w": 5},
-		{"p": Vector3(0, 0, -141), "w": 6, "lanes": tl},
-		{"p": Vector3(0, 0, -152), "w": 6, "lanes": tl},
-		{"p": Vector3(0, 0, -164), "w": 6, "lanes": tl},
+		_edge(0, -139.2), _row(0), _row(1), _row(2),
+		{"p": Vector3(0, 0, -154), "w": 6},
+		_edge(3, -156.2), _row(3), _row(4), _row(5),
 		{"p": Vector3(0, 0, -174), "w": 5, "final": true},
 		{"p": Vector3(0, 0, -180), "w": 7},
 	])
+
+## The tile of a row a bot should head for: whole, close by and with whole ones behind it.
+func _pick(r: int, x: float) -> Dictionary:
+	var best: Dictionary = tiles[r * 5]
+	var cost := INF
+	for ci in 5:
+		var tile: Dictionary = tiles[r * 5 + ci]
+		var k := absf(tile.x - x) * 0.8
+		if tile.state != "idle":
+			k += 4.0 if tile.state == "shake" and tile.t < 0.35 else 14.0
+		if r % 3 < 2 and tiles[(r + 1) * 5 + ci].state in ["fall", "gone"]:
+			k += 3.0
+		if k < cost:
+			cost = k
+			best = tile
+	return best
+
+func _row(r: int) -> Dictionary:
+	return {"pf": func(_t: float, b) -> Vector3: return Vector3(_pick(r, b.c.global_position.x).x, 0, TILE_Z[r]), "reach": 0.9}
+
+## Bots wait on solid ground until there is a whole tile in front of them.
+func _edge(r: int, z: float) -> Dictionary:
+	return {
+		"pf": func(_t: float, b) -> Vector3: return Vector3(_pick(r, b.c.global_position.x).x, 0, z),
+		"wait": func(b, _t: float) -> bool: return _pick(r, b.c.global_position.x).state != "idle" and randf() > b.p.mistake * 0.2,
+		"wait_dist": 1.0, "reach": 0.6,
+	}
