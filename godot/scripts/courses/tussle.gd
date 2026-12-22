@@ -12,6 +12,7 @@ var counts := [0, 0]
 var signs: Array = []        # per team: MultiMesh of the picture tiles
 var base: MultiMesh
 var pop := PackedFloat32Array()
+var standing_on := {}        # contestant id -> tile, a tile only flips when somebody steps onto it
 var bells: Array = []        # { "pos", "node", "cool" }
 
 func _init() -> void:
@@ -148,7 +149,8 @@ func update(_t: float, dt: float, rnd) -> void:
 			continue
 		var p: Vector3 = c.global_position
 		var i := tile_at(p)
-		if i >= 0 and p.y < 1.4:
+		if i >= 0 and p.y < 1.4 and standing_on.get(c.cid, -1) != i:
+			standing_on[c.cid] = i
 			paint(i, c)
 		for b in bells:
 			if b.cool <= 0.0 and Vector2(p.x - b.pos.x, p.z - b.pos.z).length() < 1.15:
@@ -169,7 +171,7 @@ func bot_think(b, dt: float, t: float, think: bool) -> Vector2:
 		var cost := INF
 		var fwd: Vector3 = b.c.facing()
 		for i in owner_of.size():
-			if owner_of[i] == b.c.team:
+			if owner_of[i] == b.c.team or i == standing_on.get(b.c.cid, -1):
 				continue
 			var to := tile_pos(i) - p
 			to.y = 0.0

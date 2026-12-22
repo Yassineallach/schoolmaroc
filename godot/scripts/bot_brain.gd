@@ -191,6 +191,8 @@ func update(dt: float, t: float) -> void:
 				break
 	else:
 		inp.grab = false
+	if think and c.grabbed_by and randf() < 0.1 + 0.25 * p.skill:
+		inp.jump = true          # wriggle free
 	inp.x = m.x
 	inp.z = m.y
 

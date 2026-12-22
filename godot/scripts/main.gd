@@ -268,7 +268,11 @@ func _start(s: Dictionary) -> void:
 	_next_round()
 
 func _next_round() -> void:
-	var r: Dictionary = show.plan[show.idx]
+	# with one or two racers left there is nothing to thin out any more: straight to the final
+	if show.alive.size() <= 2 and not show.practice:
+		show.idx = show.plan.size() - 1
+	var r := G.fit_round(show.plan, show.idx, show.alive.size())
+	show.plan[show.idx] = r
 	_end_round()
 	_show_menu_stage(false)
 	state = "intro"
@@ -322,7 +326,7 @@ func _begin_play() -> void:
 	ui.set_hud(true)
 	ui.update_hud(rnd, show.idx, show.plan.size(), show.practice)
 
-const MOVE_TIPS := ["Hold JUMP to jump higher, tap it for a short hop", "Hold GRAB at a ledge to climb up", "Knocked over? Press JUMP to get up sooner", "Press JUMP while sliding on your belly to spring up"]
+const MOVE_TIPS := ["Hold JUMP to jump higher, tap it for a short hop", "Hold GRAB at a ledge to climb up", "Knocked over? Press JUMP to get up sooner", "Press JUMP while sliding on your belly to spring up", "Somebody holding you? Tap JUMP to wriggle free"]
 
 func _on_go() -> void:
 	if not autoplay:
@@ -443,7 +447,9 @@ func to_rewards() -> void:
 	var unlocked := []
 	var levels := 0
 	var p: Dictionary = G.data.progress
-	if not show.is_empty() and not show.practice:
+	if show.get("left", false):
+		lines.append(["Left early (no XP)", 0])
+	elif not show.is_empty() and not show.practice:
 		lines.append(["Show played", 40])
 		if show.qualified_rounds > 0:
 			lines.append(["Rounds qualified x%d" % show.qualified_rounds, show.qualified_rounds * 60])
@@ -505,6 +511,8 @@ func quit_show() -> void:
 	if show.is_empty() or show.practice:
 		to_menu()
 		return
+	# walking out before the first round is over earns nothing
+	show.left = show.idx == 0 and player.status == "active"
 	show.out = true
 	to_rewards()
 
@@ -512,11 +520,15 @@ func spec_cycle(dir: int) -> void:
 	if rnd == null:
 		return
 	var list: Array = rnd.contestants.filter(func(c): return not c.hidden_out and c.status != "eliminated")
+	# those who are still playing are the ones worth watching
+	var busy := list.filter(func(c): return c.status == "active")
+	if not busy.is_empty():
+		list = busy
 	if list.is_empty():
 		return
 	var cur: Contestant = spec if spec else player
 	var i := list.find(cur)
-	i = posmod(i + dir, list.size())
+	i = posmod(i + dir, list.size()) if i >= 0 else 0
 	spec = null if list[i] == player else list[i]
 	rnd.watch = spec if spec else player
 	ui.set_spectate(true, (spec if spec else player).display_name)
@@ -542,8 +554,8 @@ func leave_show() -> void:
 		to_menu()
 		return
 	if player.status == "qualified" and rnd and rnd.phase != "over":
-		# qualified players can skip ahead: finish the round now
-		rnd.end()
+		# qualified players can skip ahead: the open places go to whoever is in front
+		rnd.finish_early()
 		return
 	show.out = true
 	ui.show_eliminated(false)
@@ -678,8 +690,8 @@ func _process(dt: float) -> void:
 			ui.bump(ui.timer_label.get_parent())
 	# camera
 	var tg: Contestant = player if state == "victory" or spec == null or not is_instance_valid(spec) or spec.hidden_out else spec
-	if tg.hidden_out:
-		# the watched contestant left: pick someone else
+	if tg.hidden_out or (tg == spec and tg.status != "active" and rnd.phase == "play" and rnd.alive_count() > 0):
+		# the watched contestant left or is through: pick someone else
 		spec_cycle(1)
 		tg = spec if spec else player
 	var v := tg.linear_velocity

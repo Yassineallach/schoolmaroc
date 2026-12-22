@@ -49,6 +49,7 @@ var grab_target: Contestant = null
 var grabbed_by: Contestant = null
 var grab_t := 0.0
 var grab_cd := 0.0
+var grab_guard := 0.0        # nobody can grab this one again yet
 var bounce_cd := 0.0
 var recover_t := 0.0
 var recover_from := Basis()
@@ -68,6 +69,7 @@ var hit_immune := 0.0
 var stats := {"knocks": 0, "falls": 0, "jumps": 0}
 ## Points rounds: stars caught. Team rounds: tiles painted, and the team (0 or 1).
 var score := 0
+var score_t := 0.0           # when the last point came in: settles ties
 var team := -1
 var wind := Vector3.ZERO
 var voice_pitch := randf_range(0.86, 1.22)
@@ -158,6 +160,10 @@ func reset_state() -> void:
 	hidden_out = false
 	status = "active"
 	score = 0
+	score_t = 0.0
+	grab_guard = 0.0
+	hit_immune = 0.0
+	stats = {"knocks": 0, "falls": 0, "jumps": 0}
 	team = -1
 	wind = Vector3.ZERO
 	model.set_team(null)
@@ -205,6 +211,9 @@ func respawn(pos: Vector3, y: float) -> void:
 	state_t = 0.0
 	yaw = y
 	recover_t = 0.0
+	# a moment of peace after coming back
+	hit_immune = 1.2
+	grab_guard = 1.5
 	model.kick(2.6)
 	Fx.poof(get_parent(), pos)
 	Fx.ring(pos - Vector3(0, 0.75, 0), Color("fff4fb"), 2.4, 0.4)
@@ -213,6 +222,7 @@ func respawn(pos: Vector3, y: float) -> void:
 func release_grab() -> void:
 	if grab_target:
 		grab_target.grabbed_by = null
+		grab_target.grab_guard = 1.2
 		grab_target = null
 		grab_cd = 0.6
 
@@ -344,6 +354,7 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 
 	state_t += dt
 	grab_cd -= dt
+	grab_guard -= dt
 	bounce_cd -= dt
 	hit_immune -= dt
 	climb_cd -= dt
@@ -459,6 +470,12 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 				if randf() < (0.45 if is_player else 0.2):
 					Sfx.voice("jump", self, 0.45)
 				Fx.puff(Vector3(st.transform.origin.x, ground_y, st.transform.origin.z), 4 if is_player else 2)
+			# wriggling: every tap on jump loosens the grip
+			if jump_buffer > 0.0 and grabbed_by:
+				jump_buffer = 0.0
+				grabbed_by.grab_t += 0.8
+				model.flop(randf_range(-3.0, 3.0), randf_range(-3.0, 3.0))
+				Sfx.play("bump", st.transform.origin, 0.4)
 			if dive_edge and can_dive:
 				var f := mv if moving else Vector2(sin(yaw), cos(yaw))
 				f = f.normalized()
@@ -628,7 +645,7 @@ func _try_grab() -> void:
 	var best: Contestant = null
 	var best_d := 1.45
 	for c in round_ref.contestants:
-		if c == self or c.hidden_out or c.status != "active" or c.grabbed_by or c.state == "tumble":
+		if c == self or c.hidden_out or c.status != "active" or c.grabbed_by or c.grab_guard > 0.0 or c.state == "tumble":
 			continue
 		var d3: Vector3 = c.global_position - p
 		var d := Vector2(d3.x, d3.z).length()

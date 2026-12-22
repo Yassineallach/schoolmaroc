@@ -1015,9 +1015,9 @@ func show_results(rnd: Round, player_q: bool, next_text: String) -> void:
 	for ch in grid.get_children():
 		ch.queue_free()
 	var order: Array = rnd.qualified.duplicate()
-	for c in rnd.contestants:
-		if not order.has(c):
-			order.append(c)
+	# best to worst: the last one to go out comes first
+	for k in range(rnd.eliminated.size() - 1, -1, -1):
+		order.append(rnd.eliminated[k])
 	var i := 0
 	for c in order:
 		var q: bool = rnd.qualified.has(c)

@@ -40,6 +40,14 @@ font Fredoka, under the SIL Open Font License (see `assets/fonts/OFL.txt`).
   - Hold grab at a ledge that is too high to jump onto, and you climb it.
   - Press jump during a belly slide to spring up, or after being knocked over to get up sooner.
   - Bodies lean and flop with every start, stop and shove; bumping into somebody makes both wobble.
+- **Fair rules:**
+  - A round never sends on more racers than promised. In a photo finish the one further ahead gets the place; when several fall together, the lowest is out first.
+  - Points ties go to whoever got there first. In team rounds the whole winning team goes on, and a draw plays on.
+  - When time runs out, only finishers go through. If hardly anyone finished, the leaders fill up half the places so the show can go on.
+  - Skipping ahead after qualifying gives the open places to whoever is in front.
+  - Qualified racers block nobody. Coming back after a fall gives a moment of protection in a free spot.
+  - Tap jump to wriggle out of a grab; the same racer cannot be grabbed again straight away.
+  - Rounds are fitted to the racers who are really left, so every round sends somebody home.
 - **Impact:** hit-pause, stars, rings, streaks, camera kicks, vibration, and slow motion when you qualify or go out. *Reduce motion* switches the camera kicks, slow motion and most confetti off; vibration has its own switch.
 - **World:** a lagoon full of giant inflatables, a parade balloon of the orange hero, hot-air balloons, a blimp and spectators who do the wave. Each round has its own time of day (`MOODS` in `scripts/stage.gd`).
 - **Colour language:** hot colours with white stripes knock you over, mint pads with a ring throw you up, blue arrows carry you, soft pinks and creams are safe floor.
@@ -90,6 +98,8 @@ It leaves out the `tests/` and `tools/` folders, the Blender files, the preview 
 | `godot --path godot --rendering-driver opengl3 res://tests/look_test.tscn -- /tmp/shots` | Saves sheets of the player character: moves, hats, extras, patterns, costume colours. |
 | `godot --path godot --rendering-driver opengl3 res://tests/shots.tscn -- /tmp/shots menu` | Saves screenshots of the menu screens. Pass `flow`, `pause` or a course id for other scenes. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/feel_test.tscn` | Checks every move (short hop, climb, slide jump, quick get-up, bounce, lean) and that every sound exists. |
+| `godot --headless --fixed-fps 60 --path godot res://tests/rules_test.tscn` | Tries to break the rules: photo finishes, falls in the same moment, ties, empty rounds, odd player counts. |
+| `godot --headless --fixed-fps 60 --path godot res://tests/flow_test.tscn` | Checks skipping ahead, quitting, spectating and wriggling free in the real game. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/launch_test.tscn -- hammer 28 3` | Forces a hit-pause every second and reports racers thrown at impossible speeds. |
 | `godot --path godot --rendering-method mobile res://tests/light_test.tscn` | Checks that every shared material keeps its sunlight when shadows are on. New materials should start from `Mats.toy()`. |
 | `godot --path godot --rendering-method mobile res://tests/draw_test.tscn -- whirly` | Counts draw calls with and without the scenery. |

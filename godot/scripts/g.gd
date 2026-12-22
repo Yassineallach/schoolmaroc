@@ -255,6 +255,20 @@ func show_targets(kind: String) -> Array:
 	var t: Dictionary = SHOWS[kind].targets
 	return t.get(data.settings.qualify, t.normal)
 
+## The plan is made before anybody has played. Just before a round starts it is fitted to the racers who are
+## really left: every round has to send somebody home, and team rounds need enough people for two sides.
+func fit_round(plan: Array, idx: int, players: int) -> Dictionary:
+	var r: Dictionary = plan[idx].duplicate()
+	if r.final:
+		return r
+	r.target = clampi(r.target, 1, maxi(1, players - maxi(1, players / 5)))
+	if players < Courses.info(r.id).get("min_players", 2):
+		var used: Array = plan.map(func(x): return x.id)
+		var fits: Array = (Courses.RACES + Courses.SURVIVALS).filter(func(id): return not used.has(id))
+		if not fits.is_empty():
+			r.id = fits.pick_random()
+	return r
+
 func plan_show(kind: String) -> Array:
 	var show: Dictionary = SHOWS.get(kind, SHOWS.classic)
 	var targets := show_targets(kind if SHOWS.has(kind) else "classic")

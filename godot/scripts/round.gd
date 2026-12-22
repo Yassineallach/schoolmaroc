@@ -34,7 +34,9 @@ var stage: Stage
 const TEAM_NAMES := ["TRIANGLE", "CIRCLE"]
 
 func setup(course_id: String, list: Array, tgt: int, final: bool, stg: Stage, auto := false) -> void:
-	contestants = list
+	# a fresh order every round, so no rule can favour whoever happens to be first
+	contestants = list.duplicate()
+	contestants.shuffle()
 	target = clampi(tgt, 1, list.size())
 	is_final = final
 	stage = stg
@@ -186,12 +188,13 @@ func add_points(c: Contestant, n: int) -> void:
 	if phase != "play" or c.status != "active":
 		return
 	c.score += n
+	c.score_t = play_time
 	if c == watch:
 		# each star rings a little higher than the last
 		Sfx.play("star", null, 0.9, 0.0, 1.0 + 0.05 * minf(c.score, 12))
 		if c.is_player:
 			announce.emit("+%d" % n, Color("ffd23f"))
-	if c.score >= course.points_goal:
+	if c.score >= course.points_goal and qualified.size() < target:
 		qualify(c)
 		if not c.is_player:
 			c.hide_out()
@@ -200,10 +203,39 @@ func respawn_spot(c: Contestant) -> Dictionary:
 	if mode == "team":
 		return course.spawns(contestants.size())[contestants.find(c)]
 	if c.cp >= 0 and c.cp < course.checkpoints.size():
-		return Course.in_region(course.checkpoints[c.cp].spawn)
-	return course.spawns(1)[0]
+		var spots := []
+		for i in 12:
+			spots.append(Course.in_region(course.checkpoints[c.cp].spawn))
+		return _free_spot(spots, c)
+	return _free_spot(course.spawns(contestants.size()), c)
+
+## The roomiest of these places, so nobody comes back on top of somebody else.
+func _free_spot(spots: Array, c: Contestant) -> Dictionary:
+	var best := {}
+	var room := -1.0
+	for s in spots:
+		var near := 99.0
+		for o in contestants:
+			if o != c and not o.hidden_out:
+				near = minf(near, o.global_position.distance_to(s.pos))
+		if near > room:
+			room = near
+			best = s
+	return best
+
+## How far a racer has really got: somebody who is falling only counts from their last checkpoint.
+func standing(c: Contestant) -> float:
+	var far := course.progress(c)
+	if c.fall_t > 0.0 or c.global_position.y < course.kill_y:
+		var back := -999.0
+		if c.cp >= 0 and c.cp < course.checkpoints.size():
+			back = -course.checkpoints[c.cp].spawn.z[0]
+		return minf(far, back)
+	return far
 
 func _rules(dt: float) -> void:
+	var fell: Array = []
+	var home: Array = []
 	for c in contestants:
 		if c.hidden_out or c.status == "eliminated":
 			continue
@@ -219,25 +251,35 @@ func _rules(dt: float) -> void:
 			if c == watch:
 				jolt("fall", 1.0)
 			if mode == "survival" and c.status == "active":
-				# several can fall in the same moment: never drop below the promised number
-				if alive_count() > target:
-					eliminate(c)
+				fell.append(c)
 				continue
 		if c.fall_t > 0.0:
 			c.fall_t += dt
 			if c.fall_t > 0.8:
 				c.fall_t = 0.0
 				var s := respawn_spot(c)
-				c.respawn(s.pos, PI)
+				c.respawn(s.pos, s.yaw)
 				if c.brain:
 					c.brain.on_respawn(s.pos.z)
 			continue
 		if mode == "race" and c.status == "active" and phase == "play":
-			for i in range(c.cp + 1, course.checkpoints.size()):
-				if course.checkpoints[i].test.call(p):
-					c.cp = i
-			if course.finish_test(p):
-				qualify(c)
+			# a checkpoint counts once you stand on it, not while you fly past
+			if c.grounded:
+				for i in range(c.cp + 1, course.checkpoints.size()):
+					if course.checkpoints[i].test.call(p):
+						c.cp = i
+			if course.finish_test(p) and p.x > course.finish_area.x[0] - 5.0 and p.x < course.finish_area.x[1] + 5.0:
+				home.append(c)
+	# several can fall or finish in the same moment: the lowest is out first, the furthest is in first,
+	# and there are never more or fewer places than promised
+	fell.sort_custom(func(a, b): return a.global_position.y < b.global_position.y)
+	for c in fell:
+		if phase == "play" and alive_count() > target:
+			eliminate(c)
+	home.sort_custom(func(a, b): return course.progress(a) > course.progress(b))
+	for c in home:
+		if qualified.size() < target:
+			qualify(c)
 
 	if phase == "over":
 		over_t += dt
@@ -276,6 +318,10 @@ func qualify(c: Contestant) -> void:
 	if c.grabbed_by:
 		c.grabbed_by.release_grab()
 	c.release_grab()
+	# qualified racers step out of the way: they still stand on the floor, but block nobody
+	if phase == "play":
+		c.collision_layer = 0
+		c.collision_mask = Kit.L_WORLD | Kit.L_OBST
 	if c.is_player:
 		player_qualified.emit(c)
 	elif watch and c.global_position.distance_to(watch.global_position) < 25:
@@ -290,6 +336,9 @@ func eliminate(c: Contestant, at_end := false) -> void:
 		return
 	c.status = "eliminated"
 	eliminated.append(c)
+	c.release_grab()
+	if c.grabbed_by:
+		c.grabbed_by.release_grab()
 	if not at_end:
 		c.hide_out()
 	else:
@@ -297,46 +346,65 @@ func eliminate(c: Contestant, at_end := false) -> void:
 	if c.is_player:
 		player_eliminated.emit(c, at_end)
 
-func end() -> void:
+## The player is through and does not want to watch: the places that are left go to whoever is ahead right now.
+func finish_early() -> void:
+	end(true)
+
+func end(early := false) -> void:
 	if phase == "over":
 		return
 	phase = "over"
 	over_t = 0.0
 	var left: Array = contestants.filter(func(c): return c.status == "active")
 	if mode == "race":
-		if is_final and qualified.is_empty() and not left.is_empty():
-			left.sort_custom(func(a, b): return course.progress(a) > course.progress(b))
-			qualify(left[0])
-		for c in contestants:
+		left.sort_custom(func(a, b): return standing(a) > standing(b))
+		# Time is up: only finishers go through. A round nobody could finish still sends the leaders on,
+		# otherwise the show would run out of players.
+		var places := target if early else (1 if is_final else ceili(target / 2.0))
+		for c in left:
+			if qualified.size() < places:
+				qualify(c)
+		# last place goes out first, so the results list reads from best to worst
+		left.reverse()
+		for c in left:
 			if c.status == "active":
 				eliminate(c, true)
 	elif mode == "points" or mode == "team":
 		left.shuffle()
 		var win := 0
 		if mode == "team":
-			win = 0 if course.counts[0] >= course.counts[1] else 1
-			# the whole winning team goes through, even when it is larger than the target
-			target = maxi(target, left.filter(func(c): return c.team == win).size())
+			win = randi() % 2 if course.counts[0] == course.counts[1] else (0 if course.counts[0] > course.counts[1] else 1)
+			# the whole winning team goes through and the whole losing team is out
+			target = left.filter(func(c): return c.team == win).size()
 			announce.emit("%s TEAM WINS!" % TEAM_NAMES[win], G.COLORS[["team_a", "team_b"][win]])
 		left.sort_custom(func(a, b):
 			if mode == "team" and a.team != b.team:
 				return a.team == win
-			return a.score > b.score)
+			# same score: whoever got there first
+			return a.score > b.score if a.score != b.score else a.score_t < b.score_t)
 		for c in left:
 			if qualified.size() < target:
 				qualify(c)
 				c.celebrate = true
-			else:
+		left.reverse()
+		for c in left:
+			if c.status == "active":
 				eliminate(c, true)
 	else:
 		if is_final and left.size() > 1:
-			left.sort_custom(func(a, b): return a.global_position.y > b.global_position.y)
-			for i in range(1, left.size()):
+			# highest floor wins; on the same floor, whoever was knocked about less
+			left.shuffle()
+			left.sort_custom(func(a, b):
+				if absf(a.global_position.y - b.global_position.y) > 2.0:
+					return a.global_position.y > b.global_position.y
+				return a.stats.knocks < b.stats.knocks)
+			for i in range(left.size() - 1, 0, -1):
 				eliminate(left[i], true)
 			left = [left[0]]
 		for c in left:
 			c.status = "qualified"
 			qualified.append(c)
+			c.placement = qualified.size()
 			c.celebrate = true
 			if c.is_player:
 				player_qualified.emit(c)

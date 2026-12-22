@@ -108,14 +108,20 @@ func update(_t: float, dt: float, rnd) -> void:
 		s.node.visible = left > 2.0 or fmod(left, 0.3) > 0.12          # blink before it goes
 		var gone: bool = left <= 0.0 or rnd.phase == "over"
 		if not gone and k > 0.75:
+			# the closest one gets it
+			var who: Contestant = null
+			var near := 1.35
 			for c in rnd.contestants:
 				if c.hidden_out or c.status != "active" or c.state == "tumble":
 					continue
-				if c.global_position.distance_to(s.pos + Vector3(0, 0.95, 0)) < 1.35:
-					rnd.add_points(c, 3 if s.gold else 1)
-					Fx.confetti(s.pos + Vector3(0, 1, 0), 12 if s.gold else 5, 1.5)
-					gone = true
-					break
+				var d: float = c.global_position.distance_to(s.pos + Vector3(0, 0.95, 0))
+				if d < near:
+					near = d
+					who = c
+			if who:
+				rnd.add_points(who, 3 if s.gold else 1)
+				Fx.confetti(s.pos + Vector3(0, 1, 0), 12 if s.gold else 5, 1.5)
+				gone = true
 		if gone:
 			s.node.queue_free()
 			s.ring.queue_free()
