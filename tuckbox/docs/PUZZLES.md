@@ -31,14 +31,20 @@ The solutions were typed in by players, so they are not always the shortest.
 | | Original | Tuckbox 0.8.0 | Tuckbox 0.9.0 |
 |---|---|---|---|
 | Levels | 364 | 364 | 364 |
-| Worlds | 23, holding 3 to 38 levels | 24, holding 13 to 19 | 24, holding 13 to 19 |
+| Worlds | 24 places, one of them without levels. The other 23 hold 3 to 38 | 24, holding 13 to 19 | 24, holding 13 to 19 |
 | Optional levels | 154 (42%) | 97 (27%) | 156 (43%) |
 | Typical main level | 39 moves as typed, not counting the Challenge world | 17 moves at best | 19 moves at best, 28 after the first four of each world |
 | Corners in the biggest room | about 4 to 8, judged by eye from the slides | 14.7 | 9.0 |
 | Loose wall blocks per level | almost none, judged by eye | 0.9 | 0.1 |
 | Mirrored room outline | most, judged by eye | 28% | 82% |
-| Typical optional level | not counted apart | 28 moves at best | 39 moves at best |
+| First four main levels of a world | 35 moves as typed | not counted | 9 moves at best |
+| Main levels of 10 moves or fewer | none | not counted | 31% |
+| Longest solution | 233 moves as typed | not counted | 62 moves at best |
+| Typical optional level | 57 moves as typed, not counting the Challenge world | 28 moves at best | 39 moves at best |
 | Main room is a bare rectangle | not counted | not counted | 82 levels (23%) |
+
+The biggest gap left is the openers. Ours are over in a few moves, while the original's opening levels are full small puzzles.
+Room size does not explain it: the rooms in the original's screenshots are mostly five floor cells across, like ours.
 
 ## What predicts difficulty
 
