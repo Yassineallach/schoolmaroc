@@ -634,6 +634,8 @@ December 2026: act28.py and its plan are built. Repair: G405 (the merchant's ful
 | G419 | 310 | Heroic and tragic | — |
 | G420 | 311 | In another life | — |
 
+December 2026: act29.py and its plan are built. Repairs: G413 (European battlement lowered to a plain wall), G419 (fake writing on the fan), G420 (flower crest on Takeda's robe).
+
 ## Claims in clips 275–311 that are doubtful (kept off screen)
 - Clip 280 (re-recorded, corrected: « un chef dur et autoritaire »): Shingen's father Nobutora was himself a conqueror (he united Kai and attacked neighbouring provinces); « se contentait de protéger ses frontières » is wrong. He was driven out in 1541, probably for his harshness and because he preferred a younger son.
 - Clip 286: how and when Kenshin's father died is disputed; some sources say illness.

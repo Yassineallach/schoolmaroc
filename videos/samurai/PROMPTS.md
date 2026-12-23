@@ -3521,3 +3521,12 @@ Draw: « Ces hommes courageux, qui auraient pu être amis en d'autres temps, se 
 Isolated on a plain white background.
 ```
 
+## Act 30 — Outro
+
+**O01 — Explore this world**
+*Idea:* outro clip 131 (« continuer à explorer ce monde fascinant »): a lone samurai looks over the whole country; the other outro pictures (O02–O06) are the Aïnous film's.
+```
+Use ONLY the drawing and painting style of the attached image, ignore its subject: a loose, light hand-drawn sketch in dark blue ink — thin, slightly wobbly, sometimes broken contour lines, a few quick strokes for details, almost no hatching — painted with soft transparent blue watercolour washes from pale sky blue to deep indigo: uneven, the pigment pooling darker at the edges of each patch, white paper left showing in the highlights, a fine sparkly granulated texture in the washes. One blue only: no other colours, no black, no red. No 3D, no anime, no digital gradients. No letters, numbers or Japanese characters anywhere. Landscape format, 3:2.
+Draw: « continuer à explorer ce monde fascinant ». Feudal Japan, early morning, wide view from a high grassy ridge. LEFT, in the foreground, the focal point, standing, seen from behind, about half the height of the image: a lone wandering samurai, in a wide conical straw hat, a dark travelling cloak and a plain kimono without any crest, two swords at his belt, a walking staff in his hand; he has stopped to look at the land he is about to cross. MIDDLE: the path runs down from his feet, winds between rice fields and small thatched farmhouses, and crosses a river on a little wooden bridge. RIGHT, farther away: a Japanese castle with several curved roofs on a hill, its small town at its foot. BACK: layers of misty mountains, one high snowy peak, and the sea on the horizon. Calm, wide and full of wonder; the upper third stays empty sky. No sun, no moon, no other people close by, no writing.
+Isolated on a plain white background.
+```
