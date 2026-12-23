@@ -14,7 +14,9 @@ var dip := Color.TRANSPARENT:  # colour on the tip of a brush
 		dip = v
 		queue_redraw()
 var _fill := Color.TRANSPARENT
+var turns := 0.0  # radians its icon swings by when the button is used
 var _grown := 1.0
+var _nod := 0.0
 
 
 static func make(icon_id: String, text: String, show_text := true, toggles := false) -> IconButton:
@@ -32,6 +34,7 @@ static func make(icon_id: String, text: String, show_text := true, toggles := fa
 		b.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	b.mouse_filter = Control.MOUSE_FILTER_PASS
 	b.pressed.connect(func() -> void: Sound.play("tap"))
+	b.pressed.connect(b._answer)
 	Motion.answer(b)
 	b.toggled.connect(b._grow)
 	return b
@@ -44,6 +47,12 @@ func _grow(on: bool) -> void:
 	var to := Motion.TOOL if on else 1.0
 	Motion.play(self, "tool", func(k: float) -> void:
 		_grown = lerpf(from, to, k)
+		queue_redraw())
+
+
+func _answer() -> void:
+	Motion.play(self, "nod", func(k: float) -> void:
+		_nod = Motion.swing(k)
 		queue_redraw())
 
 
@@ -74,6 +83,8 @@ func _draw() -> void:
 		draw_style_box(Kit.box(fill, Vector2.ZERO, line, rim), Rect2(Vector2.ZERO, size))
 	var s := Kit.fs(CAPTION)
 	var centre := Vector2(size.x / 2, (size.y - (s + 8 if caption else 0)) / 2)
-	Icons.draw(self, icon_name + ("_off" if quiet and not button_pressed else ""), centre, 44 * _grown, line, dip if on else Color.TRANSPARENT)
+	draw_set_transform(centre, turns * _nod, Vector2.ONE * (1.0 + (0.0 if turns else 0.2 * _nod)))
+	Icons.draw(self, icon_name + ("_off" if quiet and not button_pressed else ""), Vector2.ZERO, 44 * _grown, line, dip if on else Color.TRANSPARENT)
+	draw_set_transform(Vector2.ZERO)
 	if caption:
 		draw_string(Kit.bold, Vector2((size.x - _caption_width()) / 2, size.y - 8 - s * 0.25), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, s, line)

@@ -2,8 +2,10 @@ extends Node
 ## Plays short sounds and the music of each chapter at the volumes chosen in settings.
 
 const NAMES: Array[String] = ["cut", "join", "paint", "note", "tap", "deny", "solve", "bridge", "step",
-	"bell", "wrong", "unroll", "roll_up", "set", "window1", "window2", "window3", "mist"]
-const VOICES := 14  # a pane of many pieces rings a bell for each
+	"bell", "wrong", "unroll", "roll_up", "set", "window1", "window2", "window3", "mist",
+	"clink", "seal", "lay", "solder", "leap"]
+const VOICES := 20  # a pane of many pieces rings a bell for each
+const SCALE: Array[int] = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]  # semitones above D that fit every track
 const BREATH := 0.3  # seconds the music holds back as a pane is solved
 const TURN := 4.0  # seconds from one track to the next
 
@@ -104,18 +106,24 @@ func outside(on: bool) -> void:
 
 
 ## Repeats of one sound within 40 ms are dropped, so a fast stroke stays quiet.
-func play(sound: String, pitch := 1.0) -> void:
+func play(sound: String, pitch := 1.0, db := 0.0) -> void:
 	var now := Time.get_ticks_msec()
 	if not _streams.has(sound) or Save.settings.sounds < 0.01 or now - _last.get(sound, -100) < 40:
 		return
 	_last[sound] = now
-	_voice(sound, pitch * randf_range(0.97, 1.03))
+	_voice(sound, pitch * randf_range(0.97, 1.03), db)
 
 
 ## A bell so many semitones above D, in tune and never dropped.
 func ring(semitones: int) -> void:
 	if Save.settings.sounds >= 0.01:
 		_voice("bell", pow(2.0, semitones / 12.0))
+
+
+## A small glass that is struck, on one step after another of a scale.
+func clink(step: int, db := 0.0) -> void:
+	if Save.settings.sounds >= 0.01:
+		_voice("clink", pow(2.0, SCALE[clampi(step, 0, SCALE.size() - 1)] / 12.0), db)
 
 
 ## A chord in tune with the music, which steps back for as long as it sounds.
@@ -125,11 +133,11 @@ func chord(sound: String) -> void:
 		hush(3.0)
 
 
-func _voice(sound: String, pitch: float) -> void:
+func _voice(sound: String, pitch: float, db := 0.0) -> void:
 	var v := _voices[_next]
 	_next = (_next + 1) % _voices.size()
 	v.stream = _streams[sound]
-	v.volume_db = linear_to_db(Save.settings.sounds)
+	v.volume_db = linear_to_db(Save.settings.sounds) + db
 	v.pitch_scale = pitch
 	v.play()
 

@@ -92,6 +92,8 @@ func set_for(island: int) -> Dictionary:
 	out.light = material("prop", {"skin": picture("plaster"), "tint": Color("ffc460"), "glow": 0.9, "size": 0.5, "painted": 1.0})
 	for own: Array in [["brick", "brick", 0.55, 4.0], ["dressed", "dressed", 0.5, 4.0], ["slate", "slate", 0.9, 5.0], ["plank", "plank", 0.5, 5.0]]:
 		out[own[0]] = material("prop", {"skin": picture(own[1]), "size": own[2], "steps": own[3], "painted": 1.0})
+	out.deck = material("prop", {"skin": picture("plank"), "size": 0.5, "steps": 5.0, "painted": 1.0, "moves": 4})
+	out.rope = material("prop", {"skin": picture("dressed"), "size": 0.5, "steps": 4.0, "painted": 1.0, "moves": 4})
 	out.tinted = material("prop", {"skin": picture("plaster"), "tint": Color(1.42, 1.44, 1.55), "steps": 5.0, "painted": 1.0})
 	out.cloth = out.tinted
 	out.tiled = material("prop", {"skin": picture("tiles"), "steps": 5.0, "painted": 1.0})
@@ -104,10 +106,10 @@ func set_for(island: int) -> Dictionary:
 	out.ink = material("ink")
 	for id: String in out:
 		if out[id].shader == _shaders.prop and id not in ["PathRocks", "MI_WindowGlass", "steam", "puff"]:
-			out[id].next_pass = material("ink", {"moves": {"flame": 2, "flag": 3}[id]}) if id in ["flame", "flag"] else out.ink
+			out[id].next_pass = material("ink", {"moves": {"flame": 2, "flag": 3, "deck": 4, "rope": 4}[id]}) if id in ["flame", "flag", "deck", "rope"] else out.ink
 	if season.get("snow", false):
 		for id: String in out:
-			if out[id].shader == _shaders.prop and id not in ["PathRocks", "MI_WindowGlass", "light", "plank", "tinted", "cloth", "steam", "puff", "flame", "flag"]:
+			if out[id].shader == _shaders.prop and id not in ["PathRocks", "MI_WindowGlass", "light", "plank", "deck", "tinted", "cloth", "steam", "puff", "flame", "flag"]:
 				out[id].set_shader_parameter("snow", 0.4 if id in ["tiled", "slate"] else 0.72)
 	return out
 

@@ -1579,11 +1579,23 @@ func bridge(b: int) -> Node3D:
 		for k in side.size() - 1:  # beams that carry the planks
 			planks.rod(side[k] + Vector3(0, -0.2, 0), side[k + 1] + Vector3(0, -0.2, 0), 0.09, WOOD.darkened(0.35))
 	var root := Node3D.new()
-	root.add_child(planks.node(mats[b].plank))
-	var rope := ropes.node(mats[b].dressed)
+	for id: String in ["deck", "rope"]:
+		for m: ShaderMaterial in [mats[b][id], mats[b][id].next_pass]:
+			m.set_shader_parameter("deck_from", _v(from, atlas.bridge_height(b, from)))
+			m.set_shader_parameter("deck_to", _v(to, atlas.bridge_height(b, to)))
+			m.set_shader_parameter("planks", float(n))
+	root.add_child(planks.node(mats[b].deck))
+	var rope := ropes.node(mats[b].rope)
 	rope.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(rope)
 	return root
+
+
+## How much of a bridge is laid, from 0 to 1.
+func lay_bridge(k: float, b: int) -> void:
+	for id: String in ["deck", "rope"]:
+		for m: ShaderMaterial in [mats[b][id], mats[b][id].next_pass]:
+			m.set_shader_parameter("laid", k)
 
 
 func set_wind(k: float) -> void:

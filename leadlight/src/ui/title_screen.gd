@@ -7,6 +7,7 @@ signal workshop_wanted
 
 var _margins: MarginContainer
 var _col: VBoxContainer
+var _name: Label
 
 
 func _init() -> void:
@@ -36,7 +37,10 @@ func _init() -> void:
 	_col.alignment = BoxContainer.ALIGNMENT_CENTER
 	_col.add_theme_constant_override("separation", 20)
 	scroll.add_child(_col)
-	_col.add_child(Kit.label("Leadlight", 148, Kit.IVORY, Kit.display()))
+	_name = Kit.label("Leadlight", 148, Kit.IVORY, Kit.display())
+	_name.material = ShaderMaterial.new()
+	_name.material.shader = preload("res://assets/shaders/title.gdshader")
+	_col.add_child(_name)
 	_col.add_child(Kit.paragraph("The windows above the clouds are broken. Cut new glass and set it in lead.", 34, Kit.IVORY))
 	_col.add_child(Kit.spacer(12))
 	var started := not Save.solved.is_empty()
@@ -59,6 +63,10 @@ func _init() -> void:
 func _ready() -> void:
 	resized.connect(_fit)
 	_fit()
+	var m: ShaderMaterial = _name.material
+	m.set_shader_parameter("wide", _name.get_minimum_size().x)
+	Motion.play(self, "title", func(k: float) -> void: m.set_shader_parameter("run", k))
+	Motion.deal(self, _col.get_children().slice(1))
 
 
 func _fit() -> void:

@@ -56,6 +56,8 @@ func _init(w: World) -> void:
 	_toast.add_theme_stylebox_override("panel", Kit.box(Kit.IVORY, Vector2(24, 14)))
 	_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_toast.visible = false
+	_toast.offset_transform_enabled = true
+	_toast.offset_transform_visual_only = true
 	_toast.custom_minimum_size.x = 620 + 400 * (Save.settings.text_size - 1)
 	_toast.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_toast_text = Kit.paragraph("", 30)
@@ -81,7 +83,9 @@ func _init(w: World) -> void:
 		for row: HBoxContainer in [top, bottom]:
 			for c in row.get_children():
 				row.move_child(c, 0)
-	world.island_changed.connect(func(_i: int) -> void: refresh())
+	world.island_changed.connect(func(_i: int) -> void:
+		refresh()
+		Motion.deal(self, [_place, _count]))
 	world.pane_found.connect(func(_id: String) -> void:
 		refresh()
 		say("You found a hidden pane."))
@@ -99,6 +103,12 @@ func _stone_icon(id: String, text: String, named: bool) -> IconButton:
 func _ready() -> void:
 	_fit()
 	refresh()
+
+
+## A pane has come to its window, and the count takes a jump.
+func land() -> void:
+	refresh()
+	Motion.bump(_count, 0.2, Vector2(0, 0.5))
 
 
 func _fit() -> void:
@@ -131,9 +141,21 @@ func read_act() -> void:
 func say(text: String, secs := 3.5) -> void:
 	Reader.say(text)
 	_toast_text.text = text
+	var fresh := not _toast.visible
 	_toast.visible = true
 	if _toast_tween:
 		_toast_tween.kill()
 	_toast_tween = create_tween()
+	if fresh:
+		_slide_toast(0.0)
+		Motion.add(_toast_tween, "told", _slide_toast)
+	else:
+		_slide_toast(1.0)
 	_toast_tween.tween_interval(secs)
+	Motion.add(_toast_tween, "heard", func(k: float) -> void: _slide_toast(1.0 - k))
 	_toast_tween.tween_callback(_toast.hide)
+
+
+func _slide_toast(k: float) -> void:
+	_toast.modulate.a = clampf(k, 0, 1)
+	_toast.offset_transform_position.y = 0.0 if Motion.still() else 54.0 * (1.0 - k)

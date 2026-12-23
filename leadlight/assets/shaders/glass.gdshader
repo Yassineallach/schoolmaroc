@@ -7,11 +7,18 @@ shader_type canvas_item;
 // across, down: lines to the right of and below each cell. r how far the lead has grown,
 //   g whitened as a mistake, b how far its cells have joined, a where two cells meet: 1 when the
 //   lead grows from the upper or left end, 0.7 when from the other.
+// before: what a cell held until its glass changed, as in cells.
+// feel: r how far the new glass has run over the cell, g where it comes from (0 the middle, 1 left,
+//   2 right, 3 above, 4 below), b where on the pane a gleam stands, below -50 for none.
+// warm: heat of the lead at each corner, from 0 to 1.
 // seams: seconds until the running solder reaches each corner.
 uniform sampler2D cells : filter_nearest, repeat_disable;
 uniform sampler2D state : filter_nearest, repeat_disable;
 uniform sampler2D across : filter_nearest, repeat_disable;
 uniform sampler2D down : filter_nearest, repeat_disable;
+uniform sampler2D before : filter_nearest, repeat_disable;
+uniform sampler2D feel : filter_nearest, repeat_disable;
+uniform sampler2D warm : filter_nearest, repeat_disable, hint_default_black;
 uniform sampler2D seams : filter_nearest, repeat_disable;
 uniform vec2 grid = vec2(4.0);
 uniform float pad = 0.3;
@@ -78,7 +85,17 @@ void fragment() {
 
 	vec4 lv = line_v(ivec2(iv.x - 1, iq.y));
 	vec4 lh = line_h(ivec2(iq.x, iv.y - 1));
-	float wide = LEAD * fat * (1.0 - 0.14 * solved);
+	vec2 way = vec2(r.x < 0.0 ? -1.0 : 1.0, r.y < 0.0 ? -1.0 : 1.0);
+	ivec2 side = ivec2(way);
+	// The corner at hand and the one at the other end of the line, for whatever runs between them.
+	ivec2 here = clamp(iv, ivec2(0), ivec2(grid));
+	ivec2 next = here + (abs(r.y) > abs(r.x) ? ivec2(0, side.y) : ivec2(side.x, 0));
+	bool on_grid = next == clamp(next, ivec2(0), ivec2(grid));
+	float along = max(abs(r.x), abs(r.y));
+	float hot = texelFetch(warm, here, 0).r;
+	if (on_grid) hot = mix(hot, texelFetch(warm, next, 0).r, along);
+	// Hot lead is a little thicker, and draws together as it cools.
+	float wide = LEAD * fat * (1.0 - 0.14 * solved) * (1.0 + 0.34 * hot);
 	if (lv.r > 0.0) {
 		float x = r.x;
 		float past = max(0.0, from_root(lv, fract(q.y)) - lv.r);
@@ -95,8 +112,6 @@ void fragment() {
 	}
 
 	// The frame follows the outline of the glass, just outside it.
-	vec2 way = vec2(r.x < 0.0 ? -1.0 : 1.0, r.y < 0.0 ? -1.0 : 1.0);
-	ivec2 side = ivec2(way);
 	float own = glass_at(iq);
 	float gx = glass_at(iq - ivec2(side.x, 0));
 	float gy = glass_at(iq - ivec2(0, side.y));
@@ -126,21 +141,37 @@ void fragment() {
 	}
 
 	// White-hot solder runs along the seams, and all of them glow for a moment.
-	float heat = 0.0;
+	float heat = 0.8 * hot * hot;
 	if (clock >= 0.0) {
-		ivec2 here = clamp(iv, ivec2(0), ivec2(grid));
-		ivec2 next = here + (abs(r.y) > abs(r.x) ? ivec2(0, side.y) : ivec2(side.x, 0));
-		float along = max(abs(r.x), abs(r.y));
 		float due = texelFetch(seams, here, 0).r + along * per_cell;
-		if (along > 0.12 && next == clamp(next, ivec2(0), ivec2(grid))) {
+		if (along > 0.12 && on_grid) {
 			due = min(due, texelFetch(seams, next, 0).r + (1.0 - along) * per_cell);
 		}
 		float since = clock - due;
-		heat = max(0.6 * swell, running * smoothstep(0.0, 0.12, since) * exp(-max(since, 0.0) * 4.2));
+		heat = max(max(heat, 0.6 * swell), running * smoothstep(0.0, 0.12, since) * exp(-max(since, 0.0) * 4.2));
 	}
 
 	vec4 g = inside(c) ? texelFetch(cells, c, 0) : vec4(0.0);
 	vec4 s = inside(c) ? texelFetch(state, c, 0) : vec4(0.0);
+	vec4 f = inside(c) ? texelFetch(feel, c, 0) : vec4(1.0, 0.0, -99.0, 0.0);
+	float rim_of_glass = 0.0;
+	if (f.r < 1.0) {
+		// New glass runs in from one side, its middle ahead. Glass that is taken shrinks away.
+		vec2 u = p - floor(p);
+		int from = int(f.g + 0.5);
+		bool gone = g.a * 16.0 < 1.5;
+		float front;
+		if (gone) front = 1.0 - max(abs(u.x - 0.5), abs(u.y - 0.5)) * 2.0;
+		else if (from == 0) front = length(u - 0.5) * 1.42;
+		else {
+			float a = from < 3 ? u.x : u.y;
+			float b = from < 3 ? u.y : u.x;
+			if (from == 2 || from == 4) a = 1.0 - a;
+			front = (a + 0.26 * pow(2.0 * b - 1.0, 2.0)) / 1.26;
+		}
+		if (front > f.r) g = texelFetch(before, c, 0);
+		if (g.a * 16.0 > 1.5) rim_of_glass = 1.0 - smoothstep(0.05, 0.05 + 2.0 / cell, abs(front - f.r));
+	}
 	int number = int(g.a * 16.0 + 0.5) - 2;
 	vec3 col = vec3(0.0);
 	float alpha = mine;
@@ -185,6 +216,15 @@ void fragment() {
 		// Shadow of the lead on the glass.
 		col *= mix(0.62, 1.0, smoothstep(0.012, 0.012 + 1.4 / cell, gap));
 		col *= 1.0 + 0.5 * s.g + 0.05 * solved;
+		col = mix(col, vec3(1.0, 0.98, 0.92), 0.5 * rim_of_glass);
+		if (f.b > -50.0) {
+			// A gleam crosses the piece, slanted like the glints: a broad band and a thin one behind it.
+			float at = p.x * 0.8 - p.y * 0.6 - f.b;
+			float w = 1.0 / cell;
+			float band = smoothstep(-0.2 - w, -0.2 + w, at) - smoothstep(0.16 - w, 0.16 + w, at)
+					+ smoothstep(-0.36 - w, -0.36 + w, at) - smoothstep(-0.28 - w, -0.28 + w, at);
+			col = mix(col, vec3(1.0, 0.98, 0.9), 0.46 * band);
+		}
 		if (s.b > 0.0) {
 			// Each line of the hatching is one stroke of the pen, a little later than its neighbour.
 			float turn = (p.x + p.y) * 3.0 + 0.10 * sin((p.x - p.y) * 2.3);

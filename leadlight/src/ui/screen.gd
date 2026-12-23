@@ -44,6 +44,7 @@ func build(title: String, back_text: String) -> void:
 
 func _ready() -> void:
 	_fit()
+	Motion.deal(self, body.get_children())
 
 
 func _fit() -> void:

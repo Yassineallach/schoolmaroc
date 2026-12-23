@@ -100,8 +100,9 @@ func _draw() -> void:
 		_draw_mark(at)
 	var badge := Vector2(16, at.y - 19)
 	if _state == "held":
-		draw_circle(badge, 15, Kit.INK, true, -1, true)
-		draw_circle(badge, 12.5, Kit.IVORY, true, -1, true)
+		var pop := 1.0 if Motion.still() else lerpf(0.2, 1.0, _drawn) + 0.45 * sin(PI * _drawn)
+		draw_circle(badge, 15 * pop, Kit.INK, true, -1, true)
+		draw_circle(badge, 12.5 * pop, Kit.IVORY, true, -1, true)
 		_mark(func(share: float, c: Color) -> void: Pen.tick(self, badge, 21, share, c), Kit.INK, 1.0)
 	if _frame > 0:
 		var red := Color(Pen.RED, _frame)

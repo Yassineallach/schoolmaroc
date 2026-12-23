@@ -1,7 +1,7 @@
 # Leadlight: design direction
 
 Reading this as: a landscape phone puzzle game for people who like calm logic, in the
-visual language of a leaded-glass workshop, dial ENERGY 2 / RHYTHM 2 / MOTION 2.
+visual language of a leaded-glass workshop, dial ENERGY 2 / RHYTHM 2 / MOTION 3.
 
 The mood and rules come from the design analysis supplied for the project. Names, panes,
 sound, wording and the art of the bench are original. The island models are CC0 kits, listed in
@@ -60,12 +60,24 @@ settings and rule cards use one column. Left-handed swaps the sides of every scr
   pane straight away and lays nothing.
 - Marks are strokes of a pen: a frame round the broken rule, hatching on the piece, a cross beside
   the clue. Nothing shakes or buzzes. Fixed lead that is touched only glints.
+- Everything on the bench behaves like its material. Lead is laid hot, throws a few sparks and cools.
+  Colour runs through a piece as one front from the finger on, and glass that is wiped away breaks
+  into slivers. A pane comes to lie on the bench, then its clues are put on from the upper left.
+- A piece that has come to fit gets one gleam, and one note of a scale that climbs with every piece
+  that fits. Undo and redo earn none. It says that the piece obeys its rules,
+  not that it is where the answer has it.
+- A solved pane gets a wax seal, then its glass drops into a strip with a place for every pane of the
+  island. A wedge on the strip marks how many the next bridge takes. From 150% text the strip is left out.
+- Buttons give under the finger, icons nod, and pages and notes come in with some weight. All of it is
+  short: under half a second, and at most 170 bits in the air.
 - Solving: the lead turns to brass in one frame. White-hot solder runs along the seams from the last
   touch, the pieces light up from top to bottom, and each rings a bell, the largest the lowest.
   The colours of the pane fall on the wood to its lower right, away from the light.
+- On the islands a ring shows where a tap sends the glazier, dust follows each step, and signs grow out
+  of their altars. A bridge is laid plank by plank, and the glazier jumps for joy when a pane lands.
 - Back on the island the pane flies into its window and the count goes up as it lands. A window
   that reaches a new stage sends a wave of its colours over the island.
-- With "Reduce motion" nothing travels or grows. Marks and panels fade, the seams swell once
+- With "Reduce motion" nothing travels, grows, flies or gleams. Marks and panels fade, the seams swell once
   together, and the news of the islands comes in words.
 
 ## What makes a good pane

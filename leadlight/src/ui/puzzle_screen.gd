@@ -36,6 +36,10 @@ var _redo: IconButton
 var _view: IconButton
 var _acts: HFlowContainer
 var _done: PanelContainer
+var _seal: Seal
+var _glasses: GlassStrip  # null for a home-made pane
+var _bits: Splinters  # over the paper
+var _fit_before := 0
 var _was_solved := false
 var _new_stage := false  # this pane took its great window one stage further
 var _pause: Timer
@@ -128,6 +132,8 @@ func _init() -> void:
 		b._fill = Kit.STONE_UP
 		b.widen(104)
 		_acts.add_child(b)
+	_undo.turns = -1.1
+	_redo.turns = 1.1
 	_undo.pressed.connect(_step.bind(false))
 	_redo.pressed.connect(_step.bind(true))
 	_check = Kit.button("Check", "stone")
@@ -142,6 +148,8 @@ func _init() -> void:
 	_done.offset_transform_visual_only = true
 	_strip.offset_transform_enabled = true
 	_strip.offset_transform_visual_only = true
+	_bits = Splinters.new()
+	add_child(_bits)
 	_arrange()
 
 
@@ -224,9 +232,19 @@ func open(p: Pane, title: String, where := "", is_custom := false, kept: BoardSt
 		_lay_out()
 
 
-## The rules unroll beside a pane that has just been opened. Both can be used at once.
+## The pane is laid down between the tools and the words, and the rules unroll beside it.
+## All of it can be used at once.
 func _lay_out() -> void:
 	Sound.play("unroll")
+	Sound.play("lay")
+	board.arrive()
+	var side := -1.0 if Save.settings.left_handed else 1.0
+	for column: Control in [tools, words]:
+		column.offset_transform_enabled = true
+		column.offset_transform_visual_only = true
+	Motion.play(self, "columns", func(k: float) -> void:
+		tools.offset_transform_position.x = -70 * side * (1.0 - k)
+		words.offset_transform_position.x = 70 * side * (1.0 - k))
 	Motion.play(self, "unroll", func(k: float) -> void:
 		_strip.modulate.a = k
 		if not Motion.still():
@@ -317,6 +335,7 @@ func _step(forward: bool) -> void:
 		state.undo()
 	board.clear_marks()
 	board.refresh()
+	board.remember()
 	_on_changed()
 	_pause.start()
 
@@ -351,6 +370,9 @@ func _refresh_status() -> void:
 	else:
 		_status.text = ""
 	_status.visible = _status.text != "" and not _was_solved
+	if _status.visible and now.fit > _fit_before and state.can_undo():
+		Motion.bump(_status, 0.05, Vector2(0, 0.5))
+	_fit_before = now.fit
 	_calm_rules()
 
 
@@ -421,7 +443,7 @@ func _on_check() -> void:
 			_wrong = state.first_wrong(_answer)
 			if _wrong.is_empty():
 				_say("Everything so far is right.")
-				Sound.play("tap")
+				board.approve()
 				return
 			_hunt = 1
 			_check.text = "Show me"
@@ -445,6 +467,7 @@ func _on_check() -> void:
 			state.go_back(step)
 			board.clear_marks()
 			board.refresh()
+			board.remember()
 			_on_changed()
 			_say("Back to before the mistake. Redo brings it all back.")
 
@@ -500,11 +523,34 @@ func _finish() -> void:
 	glow(1.0, true)
 	_show_done(true)
 	Motion.play(self, "rise", func(k: float) -> void:
-		_done.modulate.a = k
-		_done.offset_transform_position.y = 0.0 if Motion.still() else 8 * (1 - k))
+		_done.modulate.a = minf(1.0, k if Motion.still() else k * 5.0)
+		_done.offset_transform_position.y = 0.0 if Motion.still() else 90 * (1 - k))
+	_seal_it(first)
 	Save.write()
 	if first:
 		solved.emit(pane.id)
+
+
+## The seal comes down on the paper, then the glass of this pane drops into the strip.
+func _seal_it(first: bool) -> void:
+	var adds := first and _glasses != null and not pane.hidden
+	_seal.modulate.a = 0.0
+	if adds:
+		_glasses.hold()
+	var t := create_tween()
+	t.tween_interval(0.0 if Motion.still() else Motion.secs("rise") + 0.12)
+	t.tween_callback(func() -> void:
+		_seal.stamp(func() -> void:
+			Sound.play("seal")
+			Sound.buzz(25)
+			_bits.crumbs(_seal.get_global_rect().get_center() - global_position, 12, Seal.WAX)))
+	if adds:
+		t.tween_interval(0.0 if Motion.still() else 0.42)
+		t.tween_callback(func() -> void:
+			_glasses.set_in(func() -> void:
+				Sound.clink(7)
+				Sound.buzz(12)
+				_bits.sparks(_glasses.global_position + _glasses.newest() - global_position, 7, 170)))
 
 
 func _reserved() -> Rect2:
@@ -529,7 +575,17 @@ func _show_done(on: bool) -> void:
 	Kit.clear(_done)
 	var col := VBoxContainer.new()
 	_done.add_child(col)
-	col.add_child(Kit.wrapped_label("Pane restored", 48, Kit.INK, Kit.display()))
+	var head := HBoxContainer.new()
+	col.add_child(head)
+	head.add_child(Kit.wrapped_label("Pane restored", 48, Kit.INK, Kit.display()))
+	_seal = Seal.new()
+	head.add_child(_seal)
+	_glasses = null
+	if not custom and not Kit.big():  # large text needs the room, and says the same
+		var ids := Levels.visible_ids(pane.island)
+		var closed := pane.island + 1 < Levels.ISLANDS.size()
+		_glasses = GlassStrip.make(pane.island, Levels.solved_count(ids), ids.size(), Levels.gate_need(pane.island) if closed else 0)
+		col.add_child(_glasses)
 	var next := "" if custom else Levels.after(pane.id)
 	var note := _progress_note()
 	if note:

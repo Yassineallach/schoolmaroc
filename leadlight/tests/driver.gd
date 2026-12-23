@@ -1,6 +1,6 @@
 extends Node
 ## Test driver, added to the main scene by tests/drive.sh: runs a script of touches and saves screenshots.
-## Steps come from the file named after "--script=" (see drive.sh): one JSON array per line: wait, shot, tap, at, drag, hold, pinch, swipe, solve, part, key, type, focus, fence, speed, uncap, fps, cost, back, eval.
+## Steps come from the file named after "--script=" (see drive.sh): one JSON array per line: wait, shot, tap, at, drag, hold, pinch, swipe, solve, part, key, type, focus, fence, speed, uncap, fps, board, cost, back, eval.
 
 var _steps: Array = []
 var _held_at := Vector2.ZERO
@@ -81,7 +81,7 @@ func _board() -> BoardView:
 
 func _run() -> void:
 	Engine.max_physics_steps_per_frame = 600  # or waiting takes longer on a slow screen
-	await _wait(0.6)
+	await _wait(0.1 if OS.has_feature("movie") else 0.6)
 	for s: Array in _steps:
 		match s[0]:
 			"wait":
@@ -188,6 +188,13 @@ func _run() -> void:
 				var begun := Time.get_ticks_usec()
 				await _wait(s[1])
 				print("frame time %.1f ms" % ((Time.get_ticks_usec() - begun) / 1000.0 / (Engine.get_process_frames() - frames)))
+			"board":  # mean time to work out one frame of the board, in milliseconds
+				var b := _board()
+				var from := Time.get_ticks_usec()
+				for _i in 200:
+					b._moving = true
+					b._process(0.0001)
+				print("board of %d cells: %.2f ms" % [b.pane.cells.size(), (Time.get_ticks_usec() - from) / 200000.0])
 			"cost":  # how much is drawn in a frame
 				await RenderingServer.frame_post_draw
 				var info := func(what: RenderingServer.RenderingInfo) -> int: return RenderingServer.get_rendering_info(what)

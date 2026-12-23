@@ -66,11 +66,13 @@ func _show(i: int) -> void:
 		b.pressed.connect(func() -> void: _show((island + 1) % open))
 		_words.add_child(b)
 	_pool.queue_redraw()
+	Motion.deal(self, _words.get_children())
 
 
 func _ready() -> void:
 	resized.connect(_fit)
 	_fit()
+	Motion.deal(self, _words.get_children())
 
 
 func _fit() -> void:

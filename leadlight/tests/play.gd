@@ -52,6 +52,7 @@ func _run() -> void:
 	await benches()
 	table()
 	await quick_hands()
+	await answers()
 	await islands()
 	await still()
 	await tracks()
@@ -433,6 +434,59 @@ func quick_hands() -> void:
 	_puzzle()._pick_tool("both")
 
 
+## What the bench does in answer to a touch, and that none of it is in the way.
+func answers() -> void:
+	Save.solved = {}
+	Save.boards = {}
+	_main().open_pane("2-7")
+	await _frames(3)
+	var b := _puzzle().board
+	check(b._laid != INF and b._popped(Vector2(5, 5)) == 0.0, "the clues are still being put on")
+	_press(_spot(2.5, .5), true)
+	check(b._laid == INF and b._popped(Vector2(5, 5)) == 1.0, "the first touch finds every clue in its place")
+	check(b.state.colours[b.pane.index[Vector2i(2, 0)]] >= 0, "and counts itself")
+	_press(_spot(2.5, .5), false)
+
+	_main().open_pane("1-4")
+	await _frames(3)
+	b = _puzzle().board
+	_press(_spot(1, 1), true)
+	for y in range(1, 13):
+		var e := InputEventMouseMotion.new()
+		e.position = _spot(1, 1 + y / 4.0)
+		e.global_position = e.position
+		e.button_mask = MOUSE_BUTTON_MASK_LEFT
+		get_viewport().push_input(e, true)
+	check(b.state.cuts.count(1) == 3 and b._heat.count(INF) == b._heat.size() - 4, "three new leads are hot at their four corners")
+	check(b.bits.count() == 12, "each throws a few sparks")
+	_press(_spot(1, 4), false)
+	var piece: Array[int] = [b.pane.index[Vector2i(0, 1)], b.pane.index[Vector2i(0, 2)], b.pane.index[Vector2i(0, 3)]]
+	piece.sort_custom(func(x: int, y: int) -> bool: return b._poured[x] > b._poured[y])
+	check(b._poured[piece[0]] > 0 and b._poured[piece[2]] < 0, "colour starts by the finger and runs on")
+	check(is_equal_approx(b._poured[piece[0]] - b._poured[piece[1]], b._fill[piece[1]] * 0.79), "in one front")
+	check(b._proud.size() == 1 and b._gleam[piece[0]] <= 0.0 and b._chimes.size() == 1, "a piece that fits gleams and sounds")
+	await _secs(0.8)
+	check(piece.all(func(i: int) -> bool: return b._reveal(i) == 1.0) and b._chimes.is_empty() and b.bits.count() == 0, "then all is quiet")
+	_puzzle()._undo.pressed.emit()
+	_puzzle()._redo.pressed.emit()
+	check(b._chimes.is_empty(), "undo and redo earn no praise")
+	for _i in 100:
+		b.bits.sparks(Vector2.ZERO, 9)
+	check(b.bits.count() == Splinters.MOST, "the bench never fills with sparks")
+	_lay_all_leads()
+	_press(_spot(.5, 1.5), true)
+	_press(_spot(.5, 1.5), false)
+	await _secs(1.3)
+	var page := _puzzle()
+	check(page._seal._by == 1.0 and page._seal.modulate.a == 1.0 and page._glasses._fall == 1.0, "the seal is down and the glass is in the strip")
+	check(page._glasses._have == 1 and page._glasses._all == 5, "which shows one pane of five")
+	check(b.offset_transform_scale == Vector2.ONE, "and the pane lies still")
+	_click(_middle(_button("Next pane")))
+	check(page.mouse_behavior_recursive == Control.MOUSE_BEHAVIOR_DISABLED and _puzzle() != page, "a page that fades takes no touches")
+	await _secs(0.5)
+	check(not is_instance_valid(page), "and is gone soon after")
+
+
 func _pieces(b: BoardView) -> int:
 	var seen := {}
 	for r in b._owner:
@@ -511,6 +565,7 @@ func still() -> void:
 	_lay_all_leads()
 	var b := _puzzle().board
 	check(b._since >= 0 and b._shine(0) == 0.0, "the glow swells once and no shimmer runs")
+	check(b.bits.count() == 0 and b.offset_transform_scale == Vector2.ONE and b._gleam[0] == INF and b._reveal(0) == 1.0, "nothing flies, swings or pours")
 	check(b._lead == PackedFloat32Array(Array(b.state.cuts).map(func(c: int) -> float: return float(c))), "leads are whole at once")
 	_main()._leave_page()
 	await _frames(3)

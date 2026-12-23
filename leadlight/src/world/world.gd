@@ -42,6 +42,11 @@ var _spent := 0.0
 var _frames := 0
 var _camera: Camera3D
 var _marker: MeshInstance3D
+var _ring: MeshInstance3D  # where the last tap sent the player
+var _ring_tween: Tween
+var _dust: CPUParticles3D
+var _pace := 0.0  # share of full speed
+var _hop := INF  # seconds since a jump for joy
 var _clouds: MultiMeshInstance3D
 var _puff_places: Array[Transform3D] = []
 var _heaven: ProceduralSkyMaterial
@@ -84,6 +89,10 @@ func _ready() -> void:
 	_moves.play("Idle")
 	_marker = _make_marker()
 	add_child(_marker)
+	_ring = _make_ring()
+	add_child(_ring)
+	_dust = _make_dust()
+	add_child(_dust)
 	show_ = Show.new(self)
 	add_child(show_)
 	_camera = Camera3D.new()
@@ -298,6 +307,90 @@ func _make_marker() -> MeshInstance3D:
 	return m
 
 
+func _make_ring() -> MeshInstance3D:
+	var kit := MeshKit.new()
+	var ring := MeshKit.ring(28)
+	for i in ring.size():
+		var a := ring[i]
+		var b := ring[(i + 1) % ring.size()]
+		kit.quad(Vector3(a.x, 0, a.y) * 0.72, Vector3(a.x, 0, a.y), Vector3(b.x, 0, b.y), Vector3(b.x, 0, b.y) * 0.72, Kit.IVORY)
+	var m := IslandBuilder.glow_material()
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.disable_fog = true
+	var out := kit.node(m)
+	out.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	out.visible = false
+	return out
+
+
+## Shows where the player is sent: a ring that spreads on the ground.
+func _point_to(at: Vector2, wide := 1.25) -> void:
+	if _ring_tween:
+		_ring_tween.kill()
+	var h := atlas.height(at)
+	if h == -INF:
+		return
+	_ring.position = Vector3(at.x, h + 0.09, at.y)
+	_ring_tween = Motion.play(self, "ring", func(k: float) -> void:
+		_ring.visible = k < 1.0
+		_ring.scale = Vector3.ONE * wide * lerpf(0.25, 1.0, k)
+		(_ring.material_override as StandardMaterial3D).albedo_color.a = 1.0 - k * k * k)
+
+
+## Little clouds behind the feet.
+func _make_dust() -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	var ball := SphereMesh.new()
+	ball.radius = 0.11
+	ball.height = 0.2
+	ball.radial_segments = 8
+	ball.rings = 4
+	var m := IslandBuilder.glow_material()
+	m.albedo_color = Color("d8cba9b0")
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ball.material = m
+	p.mesh = ball
+	p.amount = 14
+	p.lifetime = 0.5
+	p.randomness = 0.6
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 0.16
+	p.scale_amount_min = 0.5
+	p.scale_amount_max = 1.7
+	p.emitting = false
+	p.local_coords = false
+	p.direction = Vector3.UP
+	p.spread = 50
+	p.initial_velocity_min = 0.3
+	p.initial_velocity_max = 0.8
+	p.gravity = Vector3(0, -0.6, 0)
+	p.scale_amount_curve = Show._dying()
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return p
+
+
+## The glazier jumps for joy, facing what there is to be glad about.
+func hop(at: Vector3) -> void:
+	if Motion.still() or not _path.is_empty():
+		return
+	_turn_to(Vector2(at.x, at.z) - me)
+	_hop = 0.0
+	Sound.play("leap")
+
+
+## Crouches, flies and lands. Returns the height and how far the body is stretched.
+func _leap() -> Vector2:
+	var k := Motion.at("hop", _hop)
+	if k >= 1.0:
+		return Vector2(0, 1)
+	if k < 0.15:
+		return Vector2(0, 1.0 - 0.18 * sin(k / 0.15 * PI / 2))
+	if k < 0.8:
+		var t := (k - 0.15) / 0.65
+		return Vector2(3.4 * t * (1.0 - t), lerpf(1.12, 1.0, t))
+	return Vector2(0, 1.0 - 0.16 * sin((k - 0.8) / 0.2 * PI))
+
+
 func set_quality(q: String) -> void:
 	_builder.set_wind(0.0 if Motion.still() else 1.0)
 	_sea.set_shader_parameter("drift", 0.0 if Motion.still() else 1.0)
@@ -392,8 +485,7 @@ func lift_mist(k: float, i: int) -> void:
 
 func _show_bridge(k: float, b: int) -> void:
 	_bridges[b].visible = k > 0
-	_bridges[b].scale.y = maxf(0.02, k)
-	_bridges[b].position.y = -3 * (1 - k)
+	_builder.lay_bridge(k, b)
 
 
 ## Whether an island stands close enough to look at.
@@ -572,16 +664,20 @@ func _steer(dt: float) -> void:
 	if get_viewport().gui_get_focus_owner() is Button:
 		push = Vector2.ZERO
 	var before := me
+	var going := push.length() > 0.2 or not _path.is_empty()
+	# Two or three frames to get going, and shorter steps on the last bit of the way.
+	var close := me.distance_to(_path[-1]) if _path.size() == 1 else INF
+	_pace = move_toward(_pace, clampf(close * 1.4 + 0.3, 0.3, 1.0) if going else 0.0, dt * 7)
 	if push.length() > 0.2:
 		_path.clear()
 		_goal = ""
-		var step := push.rotated(-_yaw) * SPEED * dt
+		var step := push.rotated(-_yaw) * SPEED * _pace * dt
 		for part in [step, Vector2(step.x, 0), Vector2(0, step.y)]:
 			if atlas.can_stand(me + part):
 				me += part
 				break
 	else:
-		var left := SPEED * dt
+		var left := SPEED * _pace * dt
 		while not _path.is_empty() and left > 0:
 			var d := me.distance_to(_path[0])
 			if d <= left:
@@ -609,6 +705,10 @@ func _steer(dt: float) -> void:
 		_moves.pause()
 	elif _moves.current_animation != move or not _moves.is_playing():
 		_moves.play(move, 0.15, 2.0 if move == "Walk" else 1.0)
+	_dust.emitting = me != before and not Motion.still()
+	_hop += dt
+	# Leans into the way while walking.
+	_figure.rotation.x = lerpf(_figure.rotation.x, 0.13 * _pace if me != before else 0.0, minf(1, dt * 10))
 	_figure.rotation.y = lerp_angle(_figure.rotation.y, _facing, minf(1, dt * 12))
 
 
@@ -619,7 +719,10 @@ func _turn_to(dir: Vector2) -> void:
 
 func _place() -> void:
 	var h := atlas.height(me)
-	_figure.position = Vector3(me.x, h if h > -INF else 0.0, me.y)
+	var jump := _leap()
+	_figure.position = Vector3(me.x, (h if h > -INF else 0.0) + jump.x, me.y)
+	_figure.scale = Vector3(1.0 / sqrt(jump.y), jump.y, 1.0 / sqrt(jump.y))
+	_dust.position = Vector3(me.x, h + 0.08 if h > -INF else 0.0, me.y)
 	var now := atlas.island_at(me)
 	if now >= 0 and now != island:
 		island = now
@@ -638,7 +741,7 @@ func _look(k: float) -> void:
 	var lead := Vector3(0, 0.6, -3.2).rotated(Vector3.UP, _yaw)
 	if steady:
 		return
-	_focus = _focus.lerp(_watch if _watching else _figure.position + lead, k)
+	_focus = _focus.lerp(_watch if _watching else _figure.position + lead - Vector3(0, _leap().x, 0), k)
 	var back := Vector3(0, sin(_pitch), cos(_pitch)).rotated(Vector3.UP, _yaw)
 	_aside = lerpf(_aside, 1.0 if beside else 0.0, k)
 	_camera.h_offset = -_aside * _distance * 0.27
@@ -807,6 +910,8 @@ func _tap(at: Vector2) -> void:
 	var best := altar_at(at)
 	if best:
 		go_to(best)
+		_point_to(atlas.altar(best), 1.8)
+		Sound.play("tap")
 		return
 	var window := window_at(at)
 	if window >= 0:
@@ -820,6 +925,9 @@ func _tap(at: Vector2) -> void:
 		if p.y <= ground:
 			_goal = ""
 			_path = atlas.route(me, Vector2(p.x, p.z))
+			if not _path.is_empty():
+				_point_to(_path[-1])
+				Sound.play("tap")
 			return
 
 

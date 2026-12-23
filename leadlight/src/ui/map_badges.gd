@@ -6,6 +6,7 @@ extends Control
 var world: World
 var _seen := Transform3D()
 var _near := ""
+var _shown := INF  # seconds since the sign came up
 
 
 func _init(w: World) -> void:
@@ -15,14 +16,18 @@ func _init(w: World) -> void:
 	resized.connect(queue_redraw)
 
 
-func _process(_dt: float) -> void:
+func _process(dt: float) -> void:
 	if not is_visible_in_tree():
 		return
 	var now := world.view()
 	var near := world.nearest_altar()
 	if world.show_.busy():
 		near = ""  # its sign would cover the window
-	if not now.is_equal_approx(_seen) or near != _near:
+	if near != _near:
+		_shown = 0.0
+	var grows := _shown < Motion.secs("sign")
+	_shown += dt
+	if grows or not now.is_equal_approx(_seen) or near != _near:
 		_seen = now
 		_near = near
 		queue_redraw()
@@ -54,8 +59,13 @@ func _sign(s: Dictionary) -> void:
 	var r := big * 0.85
 	var box := Vector2(wide + r * 2 + 48, big + small + 34)
 	var at: Vector2 = (s.at - Vector2(box.x / 2, box.y)).clamp(Vector2(8, 8), size - box - Vector2(8, 8))
+	# It grows out of the altar.
+	var by := maxf(0.02, Motion.at("sign", _shown))
+	var foot := at + Vector2(box.x / 2, box.y)
+	draw_set_transform(foot * (1.0 - by), 0, Vector2.ONE * by)
 	draw_style_box(Kit.box(Kit.IVORY, Vector2.ZERO, Kit.LEAD, 4), Rect2(at, box))
 	Badge.paint(self, at + Vector2(16 + r, box.y / 2), r, pane.difficulty)
 	var x := at.x + r * 2 + 30
 	draw_string(Kit.bold, Vector2(x, at.y + 10 + big * 0.86), big_text, HORIZONTAL_ALIGNMENT_LEFT, -1, big, Kit.INK)
 	draw_string(Kit.body, Vector2(x, at.y + 16 + big + small * 0.86), note, HORIZONTAL_ALIGNMENT_LEFT, -1, small, Kit.INK_SOFT)
+	draw_set_transform(Vector2.ZERO)

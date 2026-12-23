@@ -246,3 +246,45 @@ wind = lowpass(noise(3.0), 420) * np.sin(np.pi * t(3.0) / 3.0) ** 1.5 * 6
 for i, m in enumerate([62, 69, 74, 78]):
     place(wind, lowpass(glass(hz(m), 1.8, .2), 1800) * .5, .7 + i * .3)
 ogg("mist", wind, .42)
+
+
+# Sounds of the small answers. They too have a generator of their own.
+rng = np.random.default_rng(23)
+
+# D6, short and light. The game walks it up the scale as a piece grows and as pieces fit.
+x = t(.55)
+save("clink", (glass(1174.66, .55, .35) + .22 * glass(587.33, .55, .1)) * np.exp(-x * 5) + .05 * highpass(noise(.55), 5000) * np.exp(-x * 260), .3)
+
+# A seal pressed into wax: a soft blow, and the wax gives.
+seal = np.zeros(int(.45 * SR))
+x = t(.3)
+place(seal, np.sin(2 * np.pi * (74 * x + 9 * (1 - np.exp(-x * 26)))) * np.exp(-x * 17) * 1.3, 0)
+place(seal, lowpass(noise(.12), 1300) * np.exp(-t(.12) * 46) * 1.1, 0)
+place(seal, highpass(lowpass(noise(.2), 2600), 700) * np.sin(np.pi * t(.2) / .2) ** 2 * .16, .07)
+save("seal", seal, .5)
+
+# A pane laid on wood: it touches down twice, and the glass answers.
+lay = np.zeros(int(.5 * SR))
+for at, level in ((0, 1.0), (.055, .55)):
+    x = t(.14)
+    place(lay, (lowpass(noise(.14), 620) * np.exp(-x * 42) * 2 + np.sin(2 * np.pi * 132 * x) * np.exp(-x * 34)) * level, at)
+place(lay, glass(880, .4, .3) * np.exp(-t(.4) * 9) * .16, .01)
+save("lay", lay, .3)
+
+# Hot solder along the seams: a hiss that opens and dies away.
+x = t(.95)
+hiss = highpass(noise(.95), 3600) * (np.minimum(1, x / .06) * np.exp(-x * 3.4))
+hiss *= .7 + .3 * np.clip(lowpass(rng.standard_normal(len(x)), 40) * 9, -1, 1)
+for at in rng.uniform(.02, .7, 26):
+    n = int(rng.uniform(.002, .005) * SR)
+    i = int(at * SR)
+    hiss[i:i + n] += rng.standard_normal(n) * np.linspace(1, 0, n) * rng.uniform(.4, 1.3) * np.exp(-at * 2.5)
+save("solder", lowpass(hiss, 9000), .16)
+
+# The glazier jumps for joy: cloth, and two boots.
+leap = np.zeros(int(.8 * SR))
+x = t(.22)
+place(leap, highpass(lowpass(noise(.22), 1900), 300) * np.sin(np.pi * x / .22) ** 2 * .5, 0)
+for at in (.48, .505):
+    place(leap, lowpass(noise(.1), 600) * np.exp(-t(.1) * 42) * 1.4, at)
+save("leap", leap, .2)

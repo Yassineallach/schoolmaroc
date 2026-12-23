@@ -96,10 +96,17 @@ func _fly(won: Array[String]) -> void:
 		var pane := world.loose_pane(id)
 		pane.visible = false
 		add_child(pane)
+		var trail := _trail(world._pane_colour(id))
+		add_child(trail)
 		var move := func(k: float) -> void:
 			pane.visible = k > 0 and k < 1
-			pane.transform = from.interpolate_with(to, k)
-			pane.position.y += sin(PI * k) * 1.3
+			var way := from.interpolate_with(to, k)
+			# One turn about itself on the way, and it swells a little as it takes off.
+			way.basis = Basis(Vector3.UP, TAU * k) * way.basis * Basis.from_scale(Vector3.ONE * (1.0 + 0.45 * sin(PI * minf(1.0, k * 1.6))))
+			pane.transform = way
+			pane.position.y += sin(PI * k) * 1.7
+			trail.position = pane.position
+			trail.emitting = pane.visible and not Motion.still()
 		if n > 0:
 			_run.parallel()
 		Motion.add(_run, "flight", move).set_delay(wait)
@@ -107,10 +114,14 @@ func _fly(won: Array[String]) -> void:
 			pane.queue_free()
 			world.set_shard(id)
 			landed.emit(id)
+			trail.emitting = false
+			get_tree().create_timer(1.0).timeout.connect(trail.queue_free)
 			if not _hurried:
 				Sound.play("set")
-				Sound.buzz(20)
-				_sparkle(to.origin, 14, 0.5)).set_delay(wait + secs)
+				Sound.clink(4 + n)
+				Sound.buzz(25)
+				_sparkle(to.origin, 26, 0.5)
+				world.hop(to.origin)).set_delay(wait + secs)
 	_run.tween_interval(Motion.secs("watch") * 0.5)
 
 
@@ -196,19 +207,50 @@ static func _spark() -> GradientTexture2D:
 	return t
 
 
-## Small lights that rise from the window and go out.
-func _sparkle(at: Vector3, count: int, spread: float) -> void:
-	if Motion.still():
-		return
+## What the flying pane leaves behind it: small lights in its own colour.
+func _trail(colour: Color) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
+	p.mesh = _light(0.26)
+	p.amount = 40
+	p.lifetime = 0.7
+	p.emitting = false
+	p.local_coords = false
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 0.22
+	p.direction = Vector3.UP
+	p.spread = 180
+	p.initial_velocity_max = 0.5
+	p.gravity = Vector3(0, -1.2, 0)
+	p.color = colour.lightened(0.25)
+	p.scale_amount_curve = _dying()
+	return p
+
+
+static func _light(size: float) -> QuadMesh:
 	var quad := QuadMesh.new()
-	quad.size = Vector2(0.34, 0.34)
+	quad.size = Vector2(size, size)
 	var m := IslandBuilder.beam_material()
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	m.vertex_color_use_as_albedo = true
 	m.albedo_texture = _spark()
 	quad.material = m
-	p.mesh = quad
+	return quad
+
+
+static func _dying() -> Curve:
+	var fade := Curve.new()
+	fade.add_point(Vector2(0, 0.3))
+	fade.add_point(Vector2(0.25, 1))
+	fade.add_point(Vector2(1, 0))
+	return fade
+
+
+## Small lights that rise from the window and go out.
+func _sparkle(at: Vector3, count: int, spread: float) -> void:
+	if Motion.still():
+		return
+	var p := CPUParticles3D.new()
+	p.mesh = _light(0.34)
 	p.amount = count
 	p.lifetime = 1.6
 	p.one_shot = true
@@ -222,11 +264,7 @@ func _sparkle(at: Vector3, count: int, spread: float) -> void:
 	p.gravity = Vector3(0, -0.5, 0)
 	p.angle_max = 90
 	p.color = Color("ffb84a")
-	var fade := Curve.new()
-	fade.add_point(Vector2(0, 0.3))
-	fade.add_point(Vector2(0.25, 1))
-	fade.add_point(Vector2(1, 0))
-	p.scale_amount_curve = fade
+	p.scale_amount_curve = _dying()
 	p.position = at
 	p.finished.connect(p.queue_free)
 	add_child(p)

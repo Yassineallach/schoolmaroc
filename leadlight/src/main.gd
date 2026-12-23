@@ -10,6 +10,7 @@ var _window_back := Callable()  # where the window view returns to
 var _won: Array[String] = []  # solved since the islands were last seen
 var _diving := ""  # the pane that the camera is on its way to
 var _entry: Tween
+var _leaving: Control  # the page before, while it fades
 var _swallow := false  # the finger that cut the dive short does not also paint
 
 
@@ -51,7 +52,7 @@ func _make_title() -> void:
 
 func _drop_title() -> void:
 	world.beside = false
-	_title.queue_free()
+	_fade_out(_title)
 	_title = null
 
 
@@ -102,12 +103,42 @@ func _begin() -> void:
 		_show_world()
 
 
-## "over" leaves the islands in sight while the page fades in.
-func _cover(page: Control, over := false) -> void:
+## What is left behind fades and takes no more touches.
+func _fade_out(page: Control) -> void:
+	page.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
+	page.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
+	page.process_mode = Node.PROCESS_MODE_DISABLED
+	page.accessibility_name = ""
+	if Motion.still():
+		page.queue_free()
+		return
+	var t := create_tween()
+	Motion.add(t, "page", func(k: float) -> void: page.modulate.a = 1.0 - k)
+	t.tween_callback(page.queue_free)
+
+
+## The next page fades in over the last one, whose pane slides off the bench meanwhile.
+func _set_aside(page: Control) -> void:
+	page.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
+	page.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
+	page.process_mode = Node.PROCESS_MODE_DISABLED
+	_leaving = page
+
+
+func _drop_last() -> void:
+	if _leaving:
+		_leaving.queue_free()
+		_leaving = null
+
+
+## The islands stay in sight until the page has faded in.
+func _cover(page: Control) -> void:
 	world.show_.skip()
 	world.steady = false
 	_stop_entry()
-	if _page:
+	if _page and not Motion.still():
+		_set_aside(_page)
+	elif _page:
 		remove_child(_page)
 		_page.queue_free()
 	_page = page
@@ -115,10 +146,16 @@ func _cover(page: Control, over := false) -> void:
 	world.active = false
 	Sound.outside(page is WindowView)
 	add_child(page)
-	if over:
-		_entry = Motion.play(page, "page", func(k: float) -> void: page.modulate.a = k)
+	if not Motion.still():
+		var last := _leaving as PuzzleScreen
+		_entry = Motion.play(page, "page", func(k: float) -> void:
+			page.modulate.a = k
+			if last:
+				last.board.offset_transform_position.x = -160.0 * k)
 	if _entry:
-		_entry.tween_callback(_rest_world)
+		_entry.tween_callback(func() -> void:
+			_drop_last()
+			_rest_world())
 	else:
 		_rest_world()
 	if not page is PuzzleScreen:
@@ -133,6 +170,7 @@ func _rest_world() -> void:
 
 func _stop_entry() -> void:
 	_diving = ""
+	_drop_last()
 	if _entry:
 		_entry.kill()
 		_entry = null
@@ -152,12 +190,12 @@ func _dive_to(id: String) -> void:
 	world.dive(id, true)
 	_entry = create_tween()
 	_entry.tween_interval(Motion.secs("dive") - Motion.secs("page"))
-	_entry.tween_callback(func() -> void: open_pane(id, true))
+	_entry.tween_callback(func() -> void: open_pane(id))
 
 
 func _on_landed(id: String) -> void:
 	hud.in_flight.erase(id)
-	hud.refresh()
+	hud.land()
 
 
 ## Any touch or key ends what is only there to be watched, and still counts. On the way
@@ -190,8 +228,7 @@ func _let_go() -> void:
 func _show_world() -> void:
 	_stop_entry()
 	if _page:
-		remove_child(_page)
-		_page.queue_free()
+		_fade_out(_page)
 		_page = null
 	get_viewport().disable_3d = false
 	var here := world.island
@@ -224,17 +261,17 @@ func _show_world() -> void:
 		hud.say("The bridge to %s is open." % Levels.ISLANDS[opening].name, 5.0)
 
 
-func open_pane(id: String, over := false) -> void:
+func open_pane(id: String) -> void:
 	var p := Levels.pane(id)
 	_last_pane = id
 	if p.hidden:
 		Save.found[id] = true
-	_open_puzzle(p, Levels.ISLANDS[p.island].name, p.title, false, null, over)
+	_open_puzzle(p, Levels.ISLANDS[p.island].name, p.title, false)
 
 
-func _open_puzzle(p: Pane, title: String, place: String, custom: bool, kept: BoardState = null, over := false) -> void:
+func _open_puzzle(p: Pane, title: String, place: String, custom: bool, kept: BoardState = null) -> void:
 	var s := PuzzleScreen.new()
-	_cover(s, over)
+	_cover(s)
 	s.solved.connect(func(id: String) -> void:
 		if not custom:
 			_won.append(id))

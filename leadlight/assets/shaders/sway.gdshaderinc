@@ -1,6 +1,10 @@
 // What moves by itself on an island. The line around it has to move along, so both shaders use this.
-uniform int moves = 0;  // 1 steam, 2 flames, 3 flags
+uniform int moves = 0;  // 1 steam, 2 flames, 3 flags, 4 a bridge that is being laid
 uniform float wind = 1.0;
+uniform vec3 deck_from = vec3(0.0);
+uniform vec3 deck_to = vec3(1.0, 0.0, 0.0);
+uniform float planks = 10.0;
+uniform float laid = 1.0;
 
 vec3 sway(vec3 v, vec3 n, vec2 uv, vec4 c, float now) {
 	if (moves == 1) {
@@ -17,6 +21,15 @@ vec3 sway(vec3 v, vec3 n, vec2 uv, vec4 c, float now) {
 	} else if (moves == 3) {
 		// UV is (metres from the pole, start).
 		v += vec3(0.35, 0.12, 0.94) * sin(now * 5.0 - uv.x * 8.0 + uv.y) * 0.24 * uv.x * wind;
+	}
+	if (moves == 4 && laid < 1.0) {
+		// Plank after plank comes up from below, and goes a little too high at first.
+		vec3 way = deck_to - deck_from;
+		float at = floor(dot(v - deck_from, way) / dot(way, way) * planks + 0.5) / planks;
+		float f = clamp((laid * 1.2 - at) / 0.2, 0.0, 1.0);
+		float up = 1.0 + 2.7 * pow(f - 1.0, 3.0) + 1.7 * pow(f - 1.0, 2.0);
+		vec3 mid = deck_from + way * at;
+		v = f <= 0.0 ? vec3(mid.x, -500.0, mid.z) : mix(vec3(mid.x, v.y - 2.4, mid.z), v, up);
 	}
 	return v;
 }

@@ -5,12 +5,14 @@ extends Button
 var _title: Label
 var _detail: Label
 var _switch := Vector2.ZERO
+var _slid := 0.0  # where the knob is, 1 for on
 
 
 static func make(title: String, detail: String, on: bool, changed: Callable) -> Toggle:
 	var t := Toggle.new()
 	t.toggle_mode = true
 	t.button_pressed = on
+	t._slid = 1.0 if on else 0.0
 	t.accessibility_name = title
 	t.accessibility_description = detail
 	t.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -30,8 +32,16 @@ static func make(title: String, detail: String, on: bool, changed: Callable) -> 
 	t.resized.connect(t._fit)
 	t.toggled.connect(func(v: bool) -> void:
 		Sound.play("tap")
+		t._slide(v)
 		changed.call(v))
 	return t
+
+
+func _slide(on: bool) -> void:
+	var from := _slid
+	Motion.play(self, "knob", func(k: float) -> void:
+		_slid = lerpf(from, 1.0 if on else 0.0, k)
+		queue_redraw())
 
 
 func _fit() -> void:
@@ -50,10 +60,11 @@ func _fit() -> void:
 
 
 func _draw() -> void:
+	var on := _slid > 0.5
 	var r := Rect2(Vector2(size.x - _switch.x - 4, (size.y - _switch.y) / 2), _switch)
-	draw_style_box(Kit.box(Kit.INK if button_pressed else Kit.IVORY, Vector2.ZERO, Kit.INK, 3), r)
-	var knob := Rect2(r.position + Vector2(r.size.x - 46 if button_pressed else 8.0, 8), Vector2(38, r.size.y - 16))
-	draw_style_box(Kit.box(Kit.AMBER if button_pressed else Kit.INK, Vector2.ZERO), knob)
-	var c := Kit.IVORY if button_pressed else Kit.INK
+	draw_style_box(Kit.box(Kit.INK if on else Kit.IVORY, Vector2.ZERO, Kit.INK, 3), r)
+	var knob := Rect2(r.position + Vector2(lerpf(8.0, r.size.x - 46, _slid), 8), Vector2(38, r.size.y - 16))
+	draw_style_box(Kit.box(Kit.AMBER if on else Kit.INK, Vector2.ZERO), knob)
+	var c := Kit.IVORY if on else Kit.INK
 	var s := Kit.fs(27)
-	draw_string(Kit.bold, Vector2(r.position.x + (16 if button_pressed else 54), size.y / 2 + s * 0.34), "On" if button_pressed else "Off", HORIZONTAL_ALIGNMENT_LEFT, -1, s, c)
+	draw_string(Kit.bold, Vector2(r.position.x + (16 if on else 54), size.y / 2 + s * 0.34), "On" if on else "Off", HORIZONTAL_ALIGNMENT_LEFT, -1, s, c)
