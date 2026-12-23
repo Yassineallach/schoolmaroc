@@ -359,6 +359,16 @@ class Tune:
                     chord = self.chords[which][(n[0] - first) % 4]
                     say(other if leads(n) else lead, [(n[0], n[1], self.near(n[2] - 2, chord), n[3])], v * 0.6, 0.75 if leads(n) else 0.25)
             return
+        elif idea == "spill":  # nothing holds it in: the end of each bar runs over into the next
+            for i, n in enumerate(tune):
+                last = i + 1 == len(tune) or tune[i + 1][0] != n[0]
+                if n[1] == 0 and n[0] > first:  # and the next one is in before its bar begins
+                    n = (n[0] - 1, self.beats - 0.5, n[2], n[3] + 0.5)
+                say(lead, [n], v, 0.42)
+                if last:
+                    for k in range(3):
+                        self.play(other, n[2] + up - 2 * k + 4, n[0] + 1, k * 0.5 + 0.5, 0.45, v * (0.6 - 0.14 * k), pan=0.7, wet=0.38)
+            return
         elif idea == "aside":  # comes in at the middle, then slips out at one side, off the beat
             say(lead, tune, v, 0.5)
             for i, (bar, at, step, length) in enumerate(tune):

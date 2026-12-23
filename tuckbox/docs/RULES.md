@@ -36,6 +36,8 @@ Anything already in the doorway has to make room by the same tries.
 
 You always come in at the middle of a side. So a doorway anywhere else along a side only lets things out:
 from open floor that side is shut, and pushing against it pushes the box. A box can have both kinds.
+A box can also have no walls at all, or walls on one side only. The same holds: you leave from any cell along
+the edge, and come in at the middle of a side.
 The one way in through such a doorway is crossing straight from another box, described next.
 
 ## Crossing from box to box

@@ -724,6 +724,8 @@ func _draw_container(b: int, rect: Rect2, color: Color, depth: int, mirror: bool
 		draw_rect(rect.grow(-s * 0.02), Palette.INK, false, maxf(1.5, s * 0.04))
 		if _seen_from_outside(s):
 			_draw_epsilon(rect, box.degree)
+	elif _has_no_walls(box.inner) and _seen_from_outside(s):
+		_draw_lip(rect, color)
 	else:
 		_draw_rim(rect, color)
 	if puzzle.is_controlled(b):
@@ -735,6 +737,24 @@ func _draw_container(b: int, rect: Rect2, color: Color, depth: int, mirror: bool
 func _draw_rim(rect: Rect2, color: Color) -> void:
 	var s := rect.size.x
 	draw_rect(rect.grow(-s * 0.012), color.darkened(0.3), false, maxf(1.0, s * 0.024))
+
+
+## Every other room has walls in its corners.
+func _has_no_walls(r: int) -> bool:
+	var room := puzzle.rooms[r]
+	if room.size == 1:
+		return false
+	var last := room.area.end - Vector2i.ONE
+	for corner: Vector2i in [room.area.position, last, Vector2i(room.area.position.x, last.y), Vector2i(last.x, room.area.position.y)]:
+		if not room.is_wall(corner.x, corner.y):
+			return true
+	return false
+
+
+## With no walls to show its paint, a box would be a dark square on a dark floor. So it gets a bright edge.
+func _draw_lip(rect: Rect2, color: Color) -> void:
+	var s := rect.size.x
+	draw_rect(rect.grow(-s * 0.035), color, false, maxf(2.0, s * 0.07))
 
 
 ## Two arrowheads pointing apart, in a corner where there is always wall.

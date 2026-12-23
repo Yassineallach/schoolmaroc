@@ -31,8 +31,8 @@ ignored.
   `eyes A` lets the player take it over. `z` is a crate with empty eyes and `w` a wall with them.
 - Two `p` cells, or two `player` lines, make two players. Each needs a face goal.
 - `rule enterfirst`, `rule extrude` and `rule innerpush` bend the rules for one level.
-- Rooms inside boxes have odd sizes and open in the middle of a side. Only the levels of Side doors,
-  Next door, Open plan, Long boxes, Mirror, Deep sky and Hard nuts (`door-`, `next-`, `open-`, `long-`, `mirror-`, `deep-`,
+- Rooms inside boxes have odd sizes and open in the middle of a side. Only the levels of Trays, Side doors,
+  Next door, Open plan, Long boxes, Mirror, Deep sky and Hard nuts (`tray-`, `door-`, `next-`, `open-`, `long-`, `mirror-`, `deep-`,
   `nuts-`) may open elsewhere, or use even sizes.
 - A room can be a single cell, `.`, which is entered and left through any side.
 - The map has room for 13 main levels and 6 extras in each world.
@@ -56,6 +56,6 @@ still has to pick.
 
 Each try starts from one room outline and keeps it. `PUZZLES.md` says why, and how a world is put in order.
 
-345 of the 377 levels were chosen by script from what `make` found, and 32 are older ones that were kept.
+358 of the 390 levels were chosen by script from what `make` found, and 32 are older ones that were kept.
 The script wants a few short levels to open each world, a mix of outlines, no rule used before the world
 that teaches it, and no two in a world whose solutions are nearly the same when turned or mirrored. They are proven solvable. Nobody has playtested them yet.

@@ -28,28 +28,33 @@ pairs, and goals sit side by side. Loose wall blocks are rare.
 Counted from two published lists of solutions ([one][steamah], [two][gamepretty]). They cover all 364 levels.
 The solutions were typed in by players, so they are not always the shortest.
 
-| | Original | Tuckbox 0.8.0 | Tuckbox 0.9.0 | Tuckbox 0.10.0 | Tuckbox 0.11.0 |
-|---|---|---|---|---|---|
-| Levels | 364 | 364 | 364 | 364 | 377 |
-| Worlds | 24 places, one of them without levels. The other 23 hold 3 to 38 | 24, holding 13 to 19 | 24, holding 13 to 19 | 24, holding 13 to 19 | 25, holding 13 to 19 |
-| Optional levels | 154 (42%) | 97 (27%) | 156 (43%) | 156 (43%) | 162 (43%) |
-| Typical main level | 39 moves as typed, not counting the Challenge world | 17 moves at best | 19 moves at best, 28 after the first four of each world | 22 moves at best, 29 after the first four of each world | 22 moves at best, 29 after the first four of each world |
-| Corners in the biggest room | about 4 to 8, judged by eye from the slides | 14.7 | 9.0 | 9.0 | 9.0 |
-| Loose wall blocks per level | almost none, judged by eye | 0.9 | 0.1 | 0.1 | 0.1 |
-| Mirrored room outline | most, judged by eye | 28% | 82% | 82% | 82% |
-| First four main levels of a world | 35 moves as typed | not counted | 9 moves at best | 14 moves at best | 14 moves at best |
-| Main levels of 10 moves or fewer | none | not counted | 31% | 12% | 12% |
-| Longest solution | 233 moves as typed | not counted | 62 moves at best | 86 moves at best | 86 moves at best |
-| Typical optional level | 57 moves as typed, not counting the Challenge world | 28 moves at best | 39 moves at best | 39 moves at best | 39 moves at best |
-| Main room is a bare rectangle | not counted | not counted | 82 levels (23%) | not counted | not counted |
+| | Original | Tuckbox 0.8.0 | Tuckbox 0.9.0 | Tuckbox 0.10.0 | Tuckbox 0.11.0 | Tuckbox 0.12.0 |
+|---|---|---|---|---|---|---|
+| Levels | 364 | 364 | 364 | 364 | 377 | 390 |
+| Worlds | 24 places, one of them without levels. The other 23 hold 3 to 38 | 24, holding 13 to 19 | 24, holding 13 to 19 | 24, holding 13 to 19 | 25, holding 13 to 19 | 26, holding 13 to 19 |
+| Optional levels | 154 (42%) | 97 (27%) | 156 (43%) | 156 (43%) | 162 (43%) | 168 (43%) |
+| Typical main level | 39 moves as typed, not counting the Challenge world | 17 moves at best | 19 moves at best, 28 after the first four of each world | 22 moves at best, 29 after the first four of each world | 22 moves at best, 29 after the first four of each world | 22 moves at best, 29 after the first four of each world |
+| Corners in the biggest room | about 4 to 8, judged by eye from the slides | 14.7 | 9.0 | 9.0 | 9.0 | 9.0 |
+| Loose wall blocks per level | almost none, judged by eye | 0.9 | 0.1 | 0.1 | 0.1 | 0.1 |
+| Mirrored room outline | most, judged by eye | 28% | 82% | 82% | 82% | 82% |
+| First four main levels of a world | 35 moves as typed | not counted | 9 moves at best | 14 moves at best | 14 moves at best | 14 moves at best |
+| Main levels of 10 moves or fewer | none | not counted | 31% | 12% | 12% | 12% |
+| Longest solution | 233 moves as typed | not counted | 62 moves at best | 86 moves at best | 86 moves at best | 86 moves at best |
+| Typical optional level | 57 moves as typed, not counting the Challenge world | 28 moves at best | 39 moves at best | 39 moves at best | 39 moves at best | 39 moves at best |
+| Main room is a bare rectangle | not counted | not counted | 82 levels (23%) | not counted | not counted | not counted |
 
 The openers are the biggest gap left. Since 0.10.0 only 12% of the main levels are over in ten moves, down from 31%, and the
 first four of a world take about 14 moves instead of 9. The original's take 35. Its long levels are longer too.
 
-The two lists of worlds do not match one to one. The original has worlds for empty open boxes, for swapping a loop from
-one box to another, and for entering at the centre of a side. Swap shop is our version of the second and Side doors of the
-third. The first is spread over Toy box and Unpacking. No level before 0.11.0 ever moved a loop, and every one in Swap shop has to.
-The original has 5 levels on it, ours has 13, which is why the total is now 377 and not 364.
+The two lists of worlds do not match one to one, but every idea we know a world of the original is built on now has a place here.
+Three were missing until late:
+
+- **Boxes with no walls**, its Empty world. A [player's guide][hint] calls them "borderless" and says a later level has "only
+  one side walled off". Trays is our version. Before 0.12.0 only four tiny inner boxes came close.
+- **Swapping a loop** from one box to another. Swap shop is our version. Before 0.11.0 no level did it.
+- **Coming in at the centre of a side.** Side doors is our version, since 0.10.0.
+
+Trays has 13 levels, about as many as Empty. Swap shop has 13 where the original has 5. The total is now 390, not 364.
 
 ## What predicts difficulty
 
@@ -89,3 +94,4 @@ neither. The levels are proven solvable and each one forces its rule. Whether th
 [steamah]: https://steamah.com/patricks-parabox-direction-input-walkthrough-for-all-levels/
 [gamepretty]: https://gamepretty.com/patricks-parabox-walkthrough-all-achievements-levels-guide/
 [study]: https://www.fi.muni.cz/~xpelanek/publications/stairs2010-final.pdf
+[hint]: https://steamcommunity.com/sharedfiles/filedetails/?id=2799535865

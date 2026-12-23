@@ -130,6 +130,8 @@ struct Recipe {
   int spares = 0, posts = 0;  // crates and walls with eyes
   bool wide = false;          // doorways anywhere along a side
   int doors = 0;              // with wide: this many at most to start with
+  string bare;                // rooms with nothing in them and no walls round them
+  int sides = 0;              // except that this many whole sides may be shut
   bool truly = false;         // without its mirrors the level must play out differently
   vector<string> rules;       // appendix rules
   string goals = "y";  // the boxes that end on a goal: y, z and room letters
@@ -158,6 +160,7 @@ static vector<Recipe> readRecipes(const char* f) {
     else if (k == "spares") ss >> r.spares;
     else if (k == "posts") ss >> r.posts;
     else if (k == "wide") { r.wide = true; ss >> r.doors; }
+    else if (k == "bare") ss >> r.bare >> r.sides;
     else if (k == "truly") r.truly = true;
     else if (k == "rule") { string x; ss >> x; r.rules.push_back(x); }
     else if (k == "goals") ss >> r.goals;
@@ -196,6 +199,19 @@ struct Proto {
 };
 
 static bool isFrame(const Room& r, int x, int y) { return !r.has(x, y) || r.edge(x, y); }
+
+static bool isBare(const Recipe& rc, const Room& r) { return rc.bare.find(r.name) != string::npos; }
+
+// A bare room is all floor. A side counts as shut when its middle is, and then all of it is.
+static void layBare(Proto& p, const Recipe& rc) {
+  for (auto& r : p.rooms) if (isBare(rc, r)) {
+    int n = r.n, m = n / 2, left = rc.sides;
+    bool shut[4] = {(bool)r.w(m, 0), (bool)r.w(n - 1, m), (bool)r.w(m, n - 1), (bool)r.w(0, m)};
+    fill(r.wall.begin(), r.wall.end(), 0);
+    for (int d = 0; d < 4; d++) if (shut[d] && left-- > 0)
+      for (int i = 0; i < n; i++) r.wall[d == 0 ? i : d == 1 ? i * n + n - 1 : d == 2 ? (n - 1) * n + i : i * n] = 1;
+  }
+}
 
 // ---- clean rooms ----------------------------------------------------------------
 // A room reads at a glance when its outline is simple, nothing floats in the middle, and its halves
@@ -407,6 +423,7 @@ static Proto sprout(const Recipe& rc, Rng& g, int look) {
     }
     if (p.rooms.empty()) p.look = outline(r, g, look); else shape(r, g);
     p.rooms.push_back(r);
+    layBare(p, rc);
   };
   if (rc.outer) add('O', rc.outer, 0);
   for (auto& r : rc.rooms) add(r.name, r.n, 1 + pick(g, 15), r.wd, r.ht);
@@ -446,6 +463,7 @@ static bool valid(const Proto& p) {
 }
 
 static void mutate(Proto& p, const Recipe& rc, Rng& g) {
+  struct Tidy { Proto& p; const Recipe& rc; ~Tidy() { layBare(p, rc); } } whenDone{p, rc};
   int times = 1 + pick(g, 3);
   while (times--) {
     int k = pick(g, 10);
@@ -617,7 +635,7 @@ static Proto tidy(Proto p, const Recipe& rc, size_t cap) {
   }
   for (size_t r = p.look >= 0; r < p.rooms.size(); r++) for (int i = 0; i < p.rooms[r].n * p.rooms[r].n; i++) {
     int n = p.rooms[r].n, x = i % n, y = i / n;
-    if (!p.rooms[r].wall[i] || isFrame(p.rooms[r], x, y)) continue;
+    if (!p.rooms[r].wall[i] || isFrame(p.rooms[r], x, y) || isBare(rc, p.rooms[r])) continue;
     Proto q = p; q.rooms[r].wall[i] = 0;
     if (solveLen(q, cap).size() == len && essential(q, rc, cap)) p = q;
   }
@@ -631,7 +649,7 @@ static Proto tidy(Proto p, const Recipe& rc, size_t cap) {
   if (!s.capped)
     for (size_t r = p.look >= 0; r < p.rooms.size(); r++) for (size_t i = 0; i < used[r].size(); i++) if (!used[r][i]) {
       int n = p.rooms[r].n;
-      if (isFrame(p.rooms[r], i % n, i / n)) continue;  // an unused doorway still reads as a doorway
+      if (isFrame(p.rooms[r], i % n, i / n) || isBare(rc, p.rooms[r])) continue;  // an unused doorway still reads as a doorway
       p.rooms[r].wall[i] = 1;
     }
   return p;
@@ -679,6 +697,7 @@ static Proto polish(Proto p, const Recipe& rc, size_t cap, Rng& g, double second
       auto& a = q.goals[pick(g, (int)q.goals.size())].p; int d = pick(g, 4), far = 1 + pick(g, 2);
       a.x += (int8_t)(DX[d] * far); a.y += (int8_t)(DY[d] * far);
     }
+    layBare(q, rc);
     if (!valid(q)) continue;
     bool fine = true;
     for (size_t i = 0; i < q.goals.size() && fine; i++) {

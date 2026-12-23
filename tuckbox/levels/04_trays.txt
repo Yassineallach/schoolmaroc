@@ -1,0 +1,269 @@
+; Boxes with no walls. You leave them from any cell along the edge.
+
+level tray-1
+room O
+#######
+#.....#
+#....p#
+#.....#
+#....A#
+#.**..#
+#######
+room A
+yy.y...
+...*...
+.......
+.......
+.......
+.......
+.......
+over A 3 0 @
+solution dddllllurd
+
+level tray-2
+room O
+#######
+###A..#
+###...#
+###p..#
+###@..#
+###*..#
+#######
+room A
+.....
+.....
+.....
+.....
+By...
+room B
+...
+...
+...
+over O 3 3 *
+solution uuuldulddrdldd
+
+level tray-3
+room O
+#######
+#.#*..#
+#.#A..#
+#.#B..#
+#.#...#
+#..p..#
+#######
+room A
+#####
+.....
+*....
+@....
+.....
+room B
+#####
+.....
+.....
+.....
+y....
+over O 3 2 *
+solution uuuurullldllllddu
+
+level tray-4
+room O
+#######
+#.....#
+#.....#
+#..p..#
+#.....#
+##*A..#
+#######
+room A
+....y
+.....
+.....
+....*
+....y
+over O 3 5 *
+over A 4 4 @
+solution ddrrurrdllluldldrdr
+
+level tray-5
+room O
+#######
+#p###A#
+#....*#
+#.....#
+#.....#
+#######
+#######
+room A
+.....
+....y
+.....
+....y
+...*@
+over O 5 1 *
+solution drrrruuuuurrdddlddlddruuulururdrd
+
+level tray-6
+room O
+#######
+###.###
+###.###
+#*@pA.#
+###.###
+###.###
+#######
+room A
+*....
+.....
+.....
+.....
+.B.y.
+room B
+...
+...
+...
+solution rrrrrrddllllllllulldrrrrrrurrdldluulll
+
+level tray-7
+room O
+#######
+####**#
+####p.#
+####.B#
+####A.#
+####..#
+#######
+room A
+#####
+.....
+.....
+.....
+.....
+room B
+#####
+.....
+....y
+@....
+*....
+solution drddduddluuururrrrddddlddruuuurulluld
+
+level tray-8
+side
+room O
+#######
+#.....#
+#..p..#
+###.###
+#....@#
+#..A.*#
+#######
+room A
+#####
+y...*
+....*
+y....
+.....
+solution ddldrrrrulrdddlululldrrrrrdrulurllllur
+
+level tray-9
+side
+room O
+#######
+###.###
+###.###
+#*p.A.#
+###.###
+###.###
+#######
+room A
+*....
+.....
+.....
+.....
+.B.y.
+room B
+@..
+...
+...
+solution rrrrrrrddllllllllulldrrrrrrurrdldluullllull
+
+level tray-10
+side
+room O
+#######
+#*BpA.#
+#####.#
+#.....#
+#.....#
+#.....#
+#######
+room A
+.....
+....y
+.....
+.....
+.....
+room B
+#####
+#@..#
+.....
+#####
+#####
+over O 2 1 *
+solution rruurrrrddddddlddruuuurullllllllulldrrrlull
+
+level tray-11
+side
+room O
+#######
+#.....#
+#..p..#
+###.###
+#....@#
+#..A.*#
+#######
+room A
+#####
+y....
+.....
+y...*
+....*
+solution ddldrrrrulrdddlululldrrrrrurrdulddldrllllur
+
+level tray-12
+side
+room O
+########
+#A....@#
+#......#
+#..##..#
+#..##..#
+#......#
+#p.....#
+########
+room A
+....#
+...y#
+....#
+...y#
+**..#
+over O 1 1 *
+solution uuuuuuuuurdddddrdddluuuuruululddurdrdldrurrrr
+
+level tray-13
+side
+room O
+#######
+##@p..#
+##....#
+#.....#
+##....#
+##*A..#
+#######
+room A
+#####
+...**
+.....
+.....
+.y.y.
+solution rddddlldlllldrrrurrurrdllluldldrdruururrdllldlurruuuul

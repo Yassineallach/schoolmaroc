@@ -85,7 +85,7 @@ func _check_shape(level: Dictionary) -> void:
 			continue
 		var boxed := p.box_of(r) >= 0
 		# Doorways away from the middle are for crossing from box to box, in their own worlds.
-		var wide: bool = level.id.get_slice("-", 0) in ["door", "next", "mirror", "deep", "open", "long", "nuts"]
+		var wide: bool = level.id.get_slice("-", 0) in ["tray", "door", "next", "mirror", "deep", "open", "long", "nuts"]
 		if room.area.size != Vector2i.ONE * room.size:
 			_check_long(level.id, room, wide)
 			continue
@@ -227,6 +227,12 @@ func _check_new_rules() -> void:
 			"rrl", "p!A1,3 AB4,2 BA0,3"],
 		["and that one then holds itself instead", "room A\n#######\n#.....#\n#.....#\nBA...p.\n#.....#\n#.....#\n#######\nroom B\n#####\n#####\n#....\n#####\n#####",
 			"rrll", "p!A0,3 AB4,2 BB3,2"],
+		["a box with no walls is left from any cell of its edge", "room O\n#######\n#.....#\n#..A..#\n#.....#\n#.....#\n#.....#\n#######\nroom A\n...\np..\n...",
+			"ull", "p!O1,2 AO3,2"],
+		["it is still entered at the middle", "room O\n#######\n#.....#\n#pA####\n#.....#\n#.....#\n#.....#\n#######\nroom A\n...\n...\n...",
+			"rrrd", "p!A2,2 AO2,2"],
+		["and what is pushed in it falls out at the far side", "room O\n#######\n#.....#\n#..A..#\n#.....#\n#.....#\n#.....#\n#######\nroom A\np.y\n...\n...",
+			"rr", "p!A2,0 AO3,2 yO4,2"],
 		["a doorway off to one side lets you out", "room O\n#####\n#...#\n#.A.#\n#...#\n#####\nroom A\n#####\n#..p.\n#...#\n#...#\n#####",
 			"rr", "p!O3,2 AO2,2"],
 		["but not in, so the box is pushed", "room O\n#####\n#...#\n#.Ap#\n#...#\n#####\nroom A\n#####\n#....\n#...#\n#...#\n#####",

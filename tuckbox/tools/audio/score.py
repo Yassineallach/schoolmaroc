@@ -117,6 +117,12 @@ SCORE = {
         tune=["4 2 4 7 | 5-- r | 3 1 3 5 | 4-- r", "7 5 3 5 | 6-- r | 8 6 4 2 | 5-- r"],
         drums={"kick": "x.......x.......", "tick": "....x..x....x..x", "shaker": "..x...x...x...x."},
         form="pa pam pabms Bpabms pabmd pab Bpabmhd pabmhd pam"),
+    "trays": dict(
+        bpm=88, key=65, scale=MAJOR, up=7, lead="marimba", arp="pluck", second="ocarina", idea="spill",
+        chords=["0 5 3 4", "3 4 2 5"], arpeggio="0 4 7 9 7 4",
+        tune=["4. 2' 4 7 | 5- 3' 2' 0 | 3 5 7. 5' | 6-- r", "7. 5' 3 5 | 8- 6' 4' 6 | 4 6 9 6 | 7- 5-"],
+        drums={"kick": "x.........x.....", "brush": "....x.......x...", "shaker": "..x...x...x...x."},
+        form="pab pabm pabmh pabmhd Bpabmhd pam Bpabmhd pabmhd pab"),
     "swap": dict(
         bpm=102, swing=0.12, key=68, scale=MIXO, lead="kalimba", arp="felt", second="clav", idea="trade",
         chords=["0 1 3 0", "5 4 3 0"], arpeggio="0 4 2 7 4 2",

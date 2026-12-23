@@ -1564,3 +1564,90 @@ goals yAB
 need swap boxenter
 walls 0.2
 len 14 70
+
+; Trays: boxes with nothing in them and no walls, so you leave from any cell along the edge
+recipe tray-a
+outer 7
+room A 5 O
+bare A
+crates 1
+goals yA
+ban cross eat inf eps
+need side
+len 12 60
+recipe tray-b
+outer 7
+room A 5 O
+bare A
+crates 2 OA
+goals yA
+ban cross eat inf eps
+need side
+len 12 60
+recipe tray-c
+outer 7
+room A 5 O
+room B 5 O
+bare AB
+crates 1
+goals yAB
+ban cross eat inf eps
+need side boxenter
+len 12 60
+recipe tray-d
+outer 7
+room A 5 O
+bare A 1
+crates 2 OA
+goals yA
+ban cross eat inf eps
+need side
+len 12 60
+recipe tray-e
+outer 7
+room A 7 O
+bare A
+crates 3 A
+goals y
+ban cross eat inf eps
+need side boxexit
+len 12 60
+recipe tray-f
+outer 7
+room A 5 O
+room B 3 OA
+bare AB
+crates 1 OA
+goals yB
+ban cross eat inf eps
+need side boxexit
+len 12 60
+recipe tray-g
+outer 7
+room A 5 O
+room B 5 O
+bare A
+crates 1 OAB
+goals yB
+ban cross eat inf eps
+need side boxexit
+len 12 60
+recipe tray-h
+outer 7
+room A 5 O
+room B 5 O
+bare AB 1
+crates 1 OAB
+goals yAB
+ban cross eat inf eps
+need side boxenter
+len 12 60
+recipe tray-i
+outer 6
+room A 3 O
+bare A
+crates 1
+goals y
+ban cross eat inf eps
+need side
+len 12 60
