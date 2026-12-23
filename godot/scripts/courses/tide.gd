@@ -174,9 +174,18 @@ func update(_t: float, dt: float, rnd) -> void:
 				continue
 			var was: bool = passing.get([c, f], false)
 			var feet := p.y - 0.85
-			var under: bool = absf(p.x - at.x) < 2.3 and absf(p.z - at.z) < 2.3 and (feet < at.y - 0.05 if was else feet < 0.35 and at.y > 0.3 and at.y - 0.42 < p.y + 0.95)
+			var aside := maxf(absf(p.x - at.x), absf(p.z - at.z))
+			var under: bool = aside < 2.3 and (feet < at.y - 0.05 if was else feet < 0.35 and at.y > 0.3 and at.y - 0.42 < p.y + 0.95)
+			# or it swam up into one
+			if aside < 1.9 and feet < at.y - 0.35 and at.y - 0.42 < p.y + 0.8:
+				under = true
+			if c.state == "climb" and c.climb_body == f:
+				under = false
 			if under:
-				c.linear_velocity.x = move_toward(c.linear_velocity.x, 8.0 if p.x > at.x else -8.0, dt * 80.0)
+				# out to the side, whatever the racer wants
+				if c.state == "climb":
+					c.state = "normal"
+				c.linear_velocity.x = 8.0 if p.x > at.x else -8.0
 			if under != was:
 				passing[[c, f]] = under
 				if under:

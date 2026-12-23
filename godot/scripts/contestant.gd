@@ -87,6 +87,8 @@ var launched := false         # thrown by a bounce pad: its arc is part of the c
 var hopping := false          # rising from an own jump (short hops only apply then)
 var climb_from := Vector3.ZERO
 var climb_to := Vector3.ZERO
+var climb_body: Node3D                 # the thing being climbed, and where on it
+var climb_spot := Vector3.ZERO
 var climb_cd := 0.0
 var shove_cd := 0.0
 var step_acc := 0.0
@@ -663,6 +665,11 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 			var k := minf(1.0, state_t / CLIMB_T)
 			var up := smoothstep(0.0, 0.7, k)
 			var over := smoothstep(0.45, 1.0, k)
+			# the ledge may be on something that moves: go along with it
+			if is_instance_valid(climb_body):
+				var now := climb_body.global_transform * climb_spot
+				climb_from += now - climb_to
+				climb_to = now
 			var want := Vector3(lerpf(climb_from.x, climb_to.x, over), lerpf(climb_from.y, climb_to.y, up), lerpf(climb_from.z, climb_to.z, over))
 			v = ((want - st.transform.origin) / dt).limit_length(9.0)
 			if k >= 1.0:
@@ -788,6 +795,8 @@ func _find_ledge(st: PhysicsDirectBodyState3D) -> bool:
 	if not space.intersect_shape(room, 1).is_empty():
 		return false
 	climb_to = stand
+	climb_body = top.collider
+	climb_spot = climb_body.global_transform.affine_inverse() * stand
 	return true
 
 func _try_grab() -> void:
