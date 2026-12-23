@@ -351,7 +351,7 @@ func _move_claw(c: Dictionary, i: int, dt: float, racers: Array, rnd) -> void:
 		var u: float = (j + 0.4) / c.arm.size()
 		c.arm[j].position = base.lerp(up, u).lerp(up.lerp(hand, u), u)
 		c.arm[j].get_child(0).collision_layer = c.body.collision_layer          # solid while the claw is
-	c.node.scale = Vector3.ONE * (1.0 + 0.12 * c.shake)
+	c.node.scale = Vector3(1.0, 1.0 + 0.2 * c.shake, 1.0)          # swells upwards only: its sides stay where it is solid
 
 ## A claw turns solid the moment it lands. Whoever is under it or under an arm slips out sideways instead of being
 ## pinned inside: one way, and nothing of the crab in the way until the racer is free.

@@ -930,6 +930,8 @@ func _emote_sounds() -> void:
 			Sfx.play(e[1], global_position, e[2], 0.04, e[3] * (voice_pitch if e[1].begins_with("v_") else 1.0))
 	emote_at = at
 
+const STEPS := {"fair": "step_wood", "alps": "step_snow"}
+
 ## Footsteps, running puffs and the streak behind a dive.
 func _trail(dt: float, sp: float) -> void:
 	if round_ref == null or not round_ref.watch:
@@ -943,9 +945,9 @@ func _trail(dt: float, sp: float) -> void:
 			step_acc = 0.0
 			step_side = -step_side
 			if self == round_ref.watch:
-				Sfx.play("step", global_position, 0.4)
+				Sfx.play(STEPS.get(Mats.world, "step"), global_position, 0.4)
 			elif randf() < 0.25:
-				Sfx.play("step", global_position, 0.22)
+				Sfx.play(STEPS.get(Mats.world, "step"), global_position, 0.22)
 			if sp > 6.5 and (self == round_ref.watch or randf() < 0.3):
 				var side := Vector3(cos(yaw), 0, -sin(yaw)) * 0.22 * step_side
 				Fx.step(Vector3(global_position.x, ground_y, global_position.z) + side, -facing())

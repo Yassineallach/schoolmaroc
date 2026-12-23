@@ -14,6 +14,14 @@ const HOT := Color("ff3d8b")
 const WHITE := Color("fbfbff")
 const POLE := Color("ffe9f3")
 
+## Which world the course is built for: the same pieces wear other surfaces there.
+static var world := "lagoon"
+const DRESS := {
+	"fair": {"grip": "planks", "studs": "startile", "waves": "planks", "slope": "planks", "side": "boards", "post": "boards"},
+	"alps": {"grip": "snow", "studs": "icetile", "waves": "snow", "slope": "piste", "rolls": "logs", "side": "logs", "post": "boards"},
+}
+const WOOD := Color("c98d5e")
+
 static var _mats := {}
 static var _texs := {}
 static var _meshes := {}
@@ -45,7 +53,9 @@ static func mat(c: Color, rough := 0.42, metal := 0.0, emission := Color.BLACK, 
 ## Surfaces with a relief you can almost feel, baked by tools/make_textures.py. One picture covers 4 x 4 m.
 ## grip = course floors, studs = islands and small pads, quilt = sewn foam, waves = sand and snow,
 ## rolls = blown-up sides, vinyl = smooth skin, belt = ribbed conveyor.
+## The other worlds swap the pictures (DRESS). side = under a floor, slope = long ways, post = pillars.
 static func relief(pattern: String, c: Color, rough := 0.5, soft := false) -> StandardMaterial3D:
+	pattern = DRESS.get(world, {}).get(pattern, {"side": "rolls", "slope": "grip", "post": "rolls"}.get(pattern, pattern))
 	var key := "relief|%s|%s|%s|%s" % [pattern, c.to_html(), rough, soft]
 	if _mats.has(key):
 		return _mats[key]
@@ -70,9 +80,83 @@ static func rich(c: Color) -> Color:
 	var most := lerpf(0.74, 0.52, clampf(absf(c.h - 0.14) / 0.12, 0.0, 1.0))
 	return Color.from_hsv(c.h + (0.022 if absf(c.h - 0.11) < 0.05 else 0.0), clampf(c.s * 1.75 + 0.03, c.s, maxf(c.s, most)), minf(c.v * 1.04, 1.0), c.a)
 
+## A safe floor in this world: painted boards at the funfair, snow with a breath of the colour in the mountains.
+static func ground(c: Color) -> Color:
+	match world:
+		"fair": return rich(c).lerp(Color("ffe9d2"), 0.22)
+		"alps":
+			# yellow and orange would turn snow into sand: they become the rose of an alpine evening
+			var tone := rich(c)
+			if tone.h > 0.03 and tone.h < 0.22:
+				tone = Color("ffb9d6")
+			return Color("f6faff").lerp(tone, 0.24)
+	return rich(c)
+
+## What is under a floor.
+static func side(c: Color) -> StandardMaterial3D:
+	match world:
+		"fair": return relief("side", c.lerp(Color("6a43c8"), 0.22), 0.5)
+		"alps": return relief("side", WOOD.lerp(c, 0.12), 0.75)
+	return relief("side", c, 0.4, true)
+
+## Obstacles look as if made there: sugar gloss at the funfair, thick wool in the mountains.
+static func _touch(m: StandardMaterial3D) -> void:
+	match world:
+		"fair":
+			m.roughness = minf(m.roughness, 0.16)
+			m.rim = 0.5
+		"alps":
+			m.roughness = 0.9
+			m.metallic_specular = 0.25
+			m.rim = 0.55
+			m.rim_tint = 0.8
+			# the stitches run over the piece as a second layer, laid on from three sides, so they never stretch
+			m.detail_enabled = true
+			m.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MUL
+			m.detail_uv_layer = BaseMaterial3D.DETAIL_UV_2
+			m.detail_mask = white()
+			m.detail_albedo = load("res://assets/textures/knit_a.png")
+			m.detail_normal = load("res://assets/textures/knit_n.png")
+			m.uv2_triplanar = true
+			m.uv2_triplanar_sharpness = 4.0
+			m.uv2_scale = Vector3.ONE * 0.42
+
+## Shiny foil of the star balloons.
+static func foil(c: Color) -> StandardMaterial3D:
+	var key := "foil|" + c.to_html()
+	if not _mats.has(key):
+		var m := toy()
+		m.albedo_color = c.lightened(0.08)
+		m.roughness = 0.14
+		m.metallic_specular = 0.9
+		m.emission_enabled = true
+		m.emission = c
+		m.emission_energy_multiplier = 0.16
+		_vinyl(m)
+		_mats[key] = m
+	return _mats[key]
+
+static func white() -> ImageTexture:
+	if not _texs.has("white"):
+		var img := Image.create(4, 4, false, Image.FORMAT_RGBA8)
+		img.fill(Color.WHITE)
+		_texs["white"] = ImageTexture.create_from_image(img)
+	return _texs["white"]
+
+## Plain pieces that belong to an obstacle or a toy, in the material of this world.
+static func stuff(c: Color, rough := 0.35) -> StandardMaterial3D:
+	if world == "lagoon":
+		return mat(c, rough)
+	var key := "stuff|%s|%s" % [c.to_html(), world]
+	if not _mats.has(key):
+		var m: StandardMaterial3D = mat(c, rough).duplicate()
+		_touch(m)
+		_mats[key] = m
+	return _mats[key]
+
 ## soft: round inflatable pieces get the vinyl edge light; floors do not, it would bleach them.
 static func tex_mat(t: Texture2D, rough := 0.5, tint := Color.WHITE, soft := false) -> StandardMaterial3D:
-	var key := "t%d|%s|%s|%s" % [t.get_instance_id(), rough, tint.to_html(), soft]
+	var key := "t%d|%s|%s|%s" % [t.get_instance_id(), rough, tint.to_html(), world if soft else ""]
 	if _mats.has(key):
 		return _mats[key]
 	var m := toy()
@@ -84,6 +168,7 @@ static func tex_mat(t: Texture2D, rough := 0.5, tint := Color.WHITE, soft := fal
 		_vinyl(m)
 		m.normal_enabled = true
 		m.normal_texture = load("res://assets/textures/vinyl_n.png")
+		_touch(m)
 	_mats[key] = m
 	return m
 

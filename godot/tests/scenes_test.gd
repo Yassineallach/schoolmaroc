@@ -5,6 +5,7 @@ extends Node
 
 var main
 var bad := 0
+var played := ""                # another round to come from: the scene stays in its world
 
 func check(what: String, good: bool, detail := "") -> void:
 	bad += 0 if good else 1
@@ -13,6 +14,7 @@ func check(what: String, good: bool, detail := "") -> void:
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args()
 	seed(11)
+	played = a[4] if a.size() > 4 else ""
 	main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 	while main.state == "boot":
@@ -26,7 +28,7 @@ func _ready() -> void:
 
 ## A round that has just ended. what: stand (the player is through), out, or crown (the player won the final).
 func _over(what: String, n: int) -> void:
-	main._start({"kind": "classic", "practice": false, "plan": [{"id": "whirly" if what != "crown" else "summit", "target": maxi(1, int(n * 0.6)), "final": what == "crown"}, {"id": "summit", "target": 1, "final": true}]})
+	main._start({"kind": "classic", "practice": false, "plan": [{"id": (played if played != "" else "whirly") if what != "crown" else "summit", "target": maxi(1, int(n * 0.6)), "final": what == "crown"}, {"id": "summit", "target": 1, "final": true}]})
 	main.autoplay = true
 	var r: Round = main.rnd
 	for c: Contestant in r.contestants.duplicate():

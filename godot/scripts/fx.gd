@@ -145,6 +145,16 @@ static func splash(p: Vector3, color := Color("a8f4ee")) -> void:
 	ring(p, Color("e8fffb"), 4.5, 0.7)
 	ring(p, Color("bff5ee"), 2.6, 0.9)
 
+## Falling into the sea of clouds: it opens softly and closes again.
+static func cloud(p: Vector3) -> void:
+	if not inst:
+		return
+	for i in 18:
+		var a := TAU * i / 18.0 + randf() * 0.3
+		var s := randf_range(2.0, 4.5)
+		inst.spawn(p, Vector3(cos(a) * s, randf_range(1.5, 6.0), sin(a) * s), randf_range(0.9, 1.4), randf_range(0.8, 1.5), Color.WHITE if i % 3 else Color("dfe9ff"), -4.0)
+	ring(p, Color("ffffff"), 5.0, 0.9)
+
 static func crumbs(p: Vector3, color: Color) -> void:
 	if not inst:
 		return

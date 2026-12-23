@@ -279,6 +279,7 @@ func _course_card(id: String) -> Control:
 	h.add_child(UIKit.expand(UIKit.label(info.name, 28, UIKit.INK, UIKit.title_font)))
 	h.add_child(UIKit.pill(info.type.to_upper(), col, UIKit.INK, 16))
 	v.add_child(h)
+	v.add_child(UIKit.label(Stage.PLACES[Stage.world_of(info.mood)].name, 16, UIKit.PURPLE, UIKit.body_font))
 	var d := UIKit.label(info.desc, 19, Color(UIKit.INK, 0.85), UIKit.medium_font)
 	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	d.custom_minimum_size = Vector2(310, 70)
@@ -692,8 +693,13 @@ func _build_intro() -> Control:
 	var goal := UIKit.pill("", UIKit.YELLOW, UIKit.INK, 22)
 	top.add_child(goal)
 	v.add_child(top)
+	var name_row := UIKit.hbox(10)
 	var name_l := UIKit.label("", 52, UIKit.INK, UIKit.title_font)
-	v.add_child(name_l)
+	name_row.add_child(UIKit.expand(name_l))
+	var place := UIKit.pill("", UIKit.SKY, UIKit.INK, 20)
+	place.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	name_row.add_child(place)
+	v.add_child(name_row)
 	var desc := UIKit.label("", 23, UIKit.INK, UIKit.medium_font)
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(desc)
@@ -702,7 +708,7 @@ func _build_intro() -> Control:
 	v.add_child(tip)
 	p.add_child(v)
 	c.add_child(p)
-	c.set_meta("parts", {"round": round_l, "type": type_l, "goal": goal, "name": name_l, "desc": desc, "tip": tip, "panel": p})
+	c.set_meta("parts", {"round": round_l, "type": type_l, "goal": goal, "name": name_l, "place": place, "desc": desc, "tip": tip, "panel": p})
 	return c
 
 func show_intro(rnd: Round, idx: int, total: int, practice: bool) -> void:
@@ -727,6 +733,9 @@ func show_intro(rnd: Round, idx: int, total: int, practice: bool) -> void:
 		g = "SURVIVE · %d OF %d" % [rnd.target, n]
 	parts.goal.get_node("L").text = g
 	parts.name.text = info.name
+	var where: Dictionary = Stage.PLACES[Stage.world_of(info.mood)]
+	parts.place.get_node("L").text = where.name
+	parts.place.add_theme_stylebox_override("panel", UIKit.box(Color(where.color), 40, 3, UIKit.INK, 4, 18))
 	parts.desc.text = info.desc
 	parts.tip.text = "TIP: " + info.tip
 	show_screen("intro")

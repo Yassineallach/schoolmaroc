@@ -252,6 +252,11 @@ static func hose(path: Callable, r: float, steps := 4, sides := 18) -> ArrayMesh
 
 ## An inflatable palm tree made of rings.
 func _palm(p: Vector3, s: float) -> void:
+	if Mats.world != "lagoon":                       # other places, other plants
+		var plant := World.prop("fair", "lolly", Mats.HOT if s > 0 else Mats.BLUE) if Mats.world == "fair" else World.prop("alps", "pine_a")
+		plant.transform = World.at(p + Vector3(s * 0.7, -0.3, -0.6), -s * 0.3, 0.36)
+		kit.root.add_child(plant)
+		return
 	var parts := []
 	for i in 7:
 		parts.append([Mats.ball(0.42 - i * 0.022, 14), Transform3D(Basis.from_scale(Vector3(1, 0.86, 1)), Vector3(s * 0.05 * i * i * 0.35, 0.3 + i * 0.56, 0)), Mats.ORANGE if i % 2 else Mats.YELLOW])

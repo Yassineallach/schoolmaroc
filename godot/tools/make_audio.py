@@ -189,6 +189,45 @@ def pad(notes, dur):
     return np.stack([lp(c, 1100) * e for c in x]) / len(notes)
 
 
+@functools.lru_cache(maxsize=None)
+def organ(note, dur):
+    """Steam organ of a merry-go-round: open pipes in octaves, a puff of air at the start and a fast flutter."""
+    n = N(dur + 0.09)
+    t = T(n)
+    f = midi(note) * (1 - 0.02 * np.exp(-t / 0.018)) * (1 + 0.004 * np.sin(2 * np.pi * 6.4 * t))
+    x = np.zeros(n)
+    for k, v, det in ((1, 1.0, 1.0), (1, 0.5, 1.006), (2, 0.55, 0.998), (3, 0.16, 1.0), (4, 0.24, 1.003)):
+        x += v * osc(f * k * det, n, phase=k * 0.13)
+    chiff = bp(np.random.default_rng(note).uniform(-1, 1, n), midi(note) * 1.6, min(midi(note) * 5, 12000)) * np.exp(-t / 0.022)
+    return (x * 0.5 * (1 + 0.14 * np.sin(2 * np.pi * 6.4 * t)) + 1.3 * chiff) * env(n, 0.012, 1.2, dur * 0.8, 0.06)
+
+
+@functools.lru_cache(maxsize=None)
+def glock(note):
+    """Little steel bars, struck with something hard."""
+    n = N(1.0)
+    f = midi(note)
+    t = T(n)
+    x = np.sin(2 * np.pi * f * t) * np.exp(-t / 0.30)
+    for k, v, d in ((2.0, 0.22, 0.2), (2.76, 0.30, 0.085), (5.40, 0.20, 0.035), (8.93, 0.08, 0.014)):
+        if f * k < 17000:
+            x += v * np.sin(2 * np.pi * f * k * t) * np.exp(-t / d)
+    return x * env(n, 0.0008, 9)
+
+
+@functools.lru_cache(maxsize=None)
+def reeds(notes, dur):
+    """Squeeze box: three reeds per note that beat against each other."""
+    n = N(dur + 0.07)
+    x = np.zeros((2, n))
+    for i, m in enumerate(notes):
+        for ch in (0, 1):
+            for det, v in ((0.9945, 0.8), (1.0, 1.0), (1.0062, 0.8)):
+                x[ch] += v * osc(midi(m) * (det if ch else 2 - det), n, 'saw', i * 0.27 + det)
+    e = np.minimum(1, T(n) / 0.02) * env(n, 0.004, dur * 1.2, dur * 0.5, 0.04)
+    return np.stack([hp(lp(c, 3000), 260) * e for c in x]) / len(notes) * 0.62
+
+
 def _drums():
     r = np.random.default_rng(5)
 
@@ -228,12 +267,16 @@ def _drums():
     d['r'] = bp(osc(np.clip(rub, 120, 1500), n, 'saw'), 500, 3800) * env(n, 0.05, 0.12, 0.06, 0.08) * 0.6      # balloon rub
     n = N(0.07)
     d['j'] = hp(nz(n), 5200, 2) * env(n, 0.018, 0.018) * 0.5                           # shaker
+    n = N(0.2)
+    d['i'] = sum(osc(q, n, phase=q * 0.01) for q in (4310, 5230, 6120, 7390, 8210)) * 0.16 * env(n, 0.004, 0.05) * (1 + 0.5 * np.sin(2 * np.pi * 31 * T(n))) + hp(nz(n), 8000) * env(n, 0.004, 0.02) * 0.15   # sleigh bells
+    n = N(0.7)
+    d['y'] = (osc(4180, n) + 0.6 * osc(6920, n) + 0.3 * osc(9730, n)) * env(n, 0.001, 0.22) * 0.4   # triangle
     return d
 
 
 DR = _drums()
-DRUM_PAN = {'h': 0.22, 'o': 0.22, 'j': -0.35, 'q': -0.45, 'w': 0.45, 'v': -0.3, 'b': 0.35, 'p': -0.2, 'r': 0.4, 't': -0.25, 'u': 0.3, 'c': 0.05}
-DRUM_VOL = {'k': 0.95, 's': 0.72, 'g': 0.7, 'h': 0.5, 'o': 0.45, 'c': 0.5, 't': 0.6, 'u': 0.65, 'x': 0.5, 'q': 0.3, 'w': 0.3, 'v': 0.3, 'b': 0.36, 'p': 0.36, 'r': 0.32, 'j': 0.4}
+DRUM_PAN = {'h': 0.22, 'o': 0.22, 'j': -0.35, 'q': -0.45, 'w': 0.45, 'v': -0.3, 'b': 0.35, 'p': -0.2, 'r': 0.4, 't': -0.25, 'u': 0.3, 'c': 0.05, 'i': -0.4, 'y': 0.45}
+DRUM_VOL = {'k': 0.95, 's': 0.72, 'g': 0.7, 'h': 0.5, 'o': 0.45, 'c': 0.5, 't': 0.6, 'u': 0.65, 'x': 0.5, 'q': 0.3, 'w': 0.3, 'v': 0.3, 'b': 0.36, 'p': 0.36, 'r': 0.32, 'j': 0.4, 'i': 0.42, 'y': 0.2}
 
 # ================================================================ songs
 # Everything below is written for this game. A bar has 16 steps.
@@ -293,6 +336,40 @@ SONGS = {
         a='4 . 2 4 . 7 . . | 5 . 4 5 . 9 . . | 8 . 5 3 . 5 . . | 4 - 6 - . . . . | 6 . 4 6 . 8 . . | 7 . 5 7 . 9 . . | 10 . 9 . 7 . 5 . | 6 - 8 - - . . .',
         b='7 - 9 - 7 . 4 . | 7 - 9 - 12 . 9 . | 8 - 10 - 8 . 5 . | 6 - 8 - 4 . . . | 9 - 8 - 6 . 4 . | 9 - 7 - 5 . 7 . | 7 5 3 5 7 . 10 . | 8 - - - . . . .',
         sections=[(8, 0, 'a'), (8, 0, 'b'), (8, 2, 'a stab alt')]),
+    # ---- Moonlight Funfair: steam organ and an oom-pah that trips over its own feet
+    'race_fair': dict(
+        bpm=152, root=53, scale=MAJ, swing=0.22, lead='organ', stab='organ', chords=[0, 0, 1, 4, 1, 4, 0, 4],
+        bass=['R...5...O...5.x.', 'R...5...O.x.a...'],
+        drums=['k...s...k..gs...', '..h...h...h...h.', 'y...............'], alt=['k.g.s..gk.k.s.g.', 'h.h.h.h.h.h.h.o.', 'y.......y.......'],
+        toys=['..w...v...w...v.', '..............q.', '......p.........'],
+        a='4 . 4 5 4 . 2 . | 0 - . 2 4 - . . | 3 . 3 4 3 . 1 . | 4 - - . 6 - . . | 3 . 3 4 5 . 8 . | 7 . 6 . 5 . 4 . | 2 4 7 4 9 . 7 . | 8 - 6 - 4 - . .',
+        b='7 - 4 - 2 - 4 - | 7 - 9 - 11 - . . | 10 - 8 - 5 - 8 - | 11 - - 10 8 - . . | 10 9 8 7 8 . 5 . | 6 7 8 6 4 - . . | 9 . 9 . 7 . 4 . | 6 - 8 - 11 - - .',
+        sections=[(8, 0, 'a'), (8, 0, 'b stab'), (8, 2, 'a stab alt'), (4, 2, 'break'), (8, 4, 'b stab mallet alt'), (4, 0, 'break turn')]),
+    'play_fair': dict(
+        bpm=128, root=48, scale=MIX, swing=0.3, lead='organ', stab='organ', chords=[0, 3, 0, 4, 0, 3, 4, 0],
+        bass=['R..xO.R.5..xO.7.', 'R..xO.R.5.R.O.a.'],
+        drums=['k..gs..gk.k.s..g', 'h.h.h.h.h.h.h.o.'], alt=['k.kgs..gkgk.s.kg', 'hhh.hhh.hhh.hho.', '........y.......'],
+        toys=['..b.......b.....', 'w..w..w...w.w...', '..............p.'],
+        a='0 2 4 . 4 . 2 . | 3 5 7 . 7 . 5 . | 4 . 2 . 0 . 2 4 | 6 - 4 - . . . . | 0 2 4 . 7 . 4 . | 5 . 7 . 10 - . . | 8 . 6 . 4 . 6 . | 7 - - . . . . .',
+        b='7,8 9 . 7 4 . 7 . | 8 - 7 - 5 - . . | 9 . 7 . 4 . 2 . | 4 - 6 - 8 - . . | 7,8 9 . 7 11 . 9 . | 10 - 8 - 7 - 5 - | 6 . 6 8 . 8 11 . | 7 - - - . . . .',
+        sections=[(8, 0, 'a'), (8, 0, 'b stab'), (8, 3, 'a stab alt'), (4, 3, 'break'), (8, 5, 'b mallet stab alt'), (4, 0, 'break turn')]),
+    # ---- Frosty Peaks: glockenspiel, squeeze box, sleigh bells and tunes that leap from peak to peak
+    'race_alps': dict(
+        bpm=160, root=52, scale=MAJ, swing=0.0, lead='glock', stab='reeds', chords=[0, 4, 5, 3, 0, 4, 3, 4],
+        bass=['R...5.R.O...5.R.', 'R...5.R.O.x.5.a.'],
+        drums=['k...s...k.k.s...', 'i.i.i.i.i.i.i.i.'], alt=['k..ks..gk.k.s.gg', 'iiiiiiiiiiiiiiii', '..h...h...h...o.'],
+        toys=['....w.......w.v.', '..............p.'],
+        a='0 . 4 . 4 3 2 4 | 6 . 4 . 4 - . . | 5 . 7 . 9 7 5 . | 7 - 5 - 3 - . . | 0 . 4 . 7 . 9 8 | 7 6 . 8 11 - . . | 10 . 9 7 5 . 7 . | 6 - 8 - 4 - . .',
+        b='7 . 11 . 9 . 11 . | 8 - 11 - 6 - . . | 7 . 12 . 9 . 12 . | 10 - 7 - 5 - . . | 7 . 11 . 14 - 11 . | 13 . 11 . 8 - . . | 12 10 7 10 12 . 10 . | 11 - 8 - 6 - 4 -',
+        sections=[(8, 0, 'a stab'), (8, 0, 'b stab'), (8, 2, 'a stab alt'), (4, 2, 'break'), (8, 3, 'b stab alt'), (4, 0, 'break turn')]),
+    'play_alps': dict(
+        bpm=124, root=55, scale=MAJ, swing=0.18, lead='glock', stab='reeds', chords=[0, 5, 3, 4, 2, 5, 1, 4],
+        bass=['R..x..R.O...5.x.', 'R..x..R.5...a...'],
+        drums=['k.....s.k.k...s.', 'i...i...i...i...', '..j...j...j...j.'], alt=['k..g..s.kgk...sg', 'i.i.i.i.i.i.i.i.', '..h...h...h...o.'],
+        toys=['..w....v..w.....', '........y.......', '............p...'],
+        a='4 - . 2 4 . 7 . | 5 - . 4 2 . . . | 3 - . 5 7 . 5 . | 6 - 4 - . . . . | 6 - . 4 6 . 8 . | 7 - . 5 9 . . . | 8 7 5 3 5 . 3 . | 4 - 6 - . . . .',
+        b='9 . 11 . 9 7 . . | 9 . 7 . 5 - . . | 10 . 12 . 10 7 . . | 8 . 11 . 6 - . . | 9 . 11 . 13 11 . . | 12 . 9 . 7 - . . | 8 10 12 10 8 . 5 . | 6 - 8 - 11 - - .',
+        sections=[(8, 0, 'a'), (8, 0, 'b stab'), (8, 2, 'a stab alt'), (4, 2, 'break'), (8, 5, 'b stab alt'), (4, 0, 'break turn')]),
 }
 
 
@@ -392,7 +469,14 @@ class Song:
             self.put('chord', pos, pad(v, round(16 * self.step, 4)), 0.3 if brk else 0.16)
         if 'stab' in opts or brk:
             for s, ln_ in ((2, 1), (6, 1), (9, 1), (12, 2)) if b % 2 == 0 else ((2, 1), (5, 1), (10, 2)):
-                self.put('chord', pos + s, stab(v, round(ln_ * self.step * 0.9, 4)), 0.42)
+                how = d.get('stab')
+                if how == 'organ':                        # the pah after every oom
+                    for q, m in enumerate(v[:3]):
+                        self.put('chord', pos + 2 + 4 * ((s + 1) // 4 % 4), organ(m, round(self.step * 1.1, 4)), 0.13, (q - 1) * 0.5)
+                elif how == 'reeds':
+                    self.put('chord', pos + s, reeds(v, round(ln_ * self.step * 0.95, 4)), 0.5)
+                else:
+                    self.put('chord', pos + s, stab(v, round(ln_ * self.step * 0.9, 4)), 0.42)
         if 'mallet' in opts:
             order = [0, 1, 2, 3, 2, 1, 3, 2] if b % 2 == 0 else [3, 2, 1, 0, 1, 2, 3, 1]
             for s in range(16):
@@ -424,6 +508,15 @@ class Song:
                     self.put('lead', p, honk(note, dur), 0.4)
                     if 'alt' in opts:
                         self.put('lead', p, bulb(note + 12, dur), 0.14, -0.3)
+                elif kind == 'organ':
+                    self.put('lead', p, organ(note, dur), 0.30, -0.08)
+                    if 'alt' in opts:
+                        self.put('lead', p, organ(self.deg(int(q) - 2, lift) + 12, dur), 0.14, 0.4)
+                elif kind == 'glock':
+                    self.put('lead', p, glock(note + 12), 0.40, 0.12)
+                    self.put('lead', p, bulb(note, dur, prev), 0.24, -0.12)
+                    if 'alt' in opts:
+                        self.put('lead', p, glock(self.deg(int(q) - 2, lift) + 24), 0.16, -0.4)
                 else:
                     self.put('lead', p, mallet(note), 0.5, -0.1)
                     self.put('lead', p, bulb(note, dur, prev), 0.16, 0.15)
@@ -687,6 +780,28 @@ def fair():
     print('fair done')
 
 
+def worlds():
+    """Steps on wood and snow, and falling into a cloud."""
+    r = np.random.default_rng(31)
+    for i in range(4):
+        k = 1 + 0.09 * (i - 1.5)
+        write('step_wood_%d' % i, mix((0, thump(290 * k, 170 * k, 0.09, 0.022)), (0, osc(610 * k, N(0.06)) * env(N(0.06), 0.001, 0.012) * 0.4), (0, puff(0.03, 1200, 5000, 0.006) * 0.35)), 0.6)
+        # snow: many tiny crystals give way one after the other
+        n = N(0.17)
+        x = np.zeros(n)
+        for q in np.sort(r.uniform(0, 0.12, 26)):
+            m = N(0.012)
+            at = int(q * SR)
+            x[at:at + m] += bp(r.uniform(-1, 1, m), 1500 * k, 7000) * env(m, 0.0006, 0.003) * r.uniform(0.3, 1.0)
+        write('step_snow_%d' % i, mix((0, x * np.interp(np.arange(n), [0, n * 0.35, n], [0.6, 1, 0.1])), (0, puff(0.15, 350, 1300, 0.05, 0.012) * 0.5)), 0.55)
+    for i in range(2):
+        k = 1 + 0.15 * i
+        n = N(0.85)
+        whoof = sweep_lp(noise(n), 1500 * k, 260, 3) * env(n, 0.03, 0.22, 0.05, 0.2)
+        write('cloud_%d' % i, mix((0, whoof), (0, thump(150 * k, 60, 0.3, 0.1) * 0.7), *[(0.12 + 0.07 * j, bell(88 + [0, 4, 7, 12][j] + i * 2, 0.35, 0.10)) for j in range(4)]), 0.75)
+    print('worlds done')
+
+
 def victory():
     """Winner's fanfare: a scramble up the stairs, two cheeky key lifts and a big landing."""
     st = 60 / 150 / 4
@@ -714,7 +829,7 @@ def victory():
     print('victory done')
 
 
-JOBS = {**{k: functools.partial(song, k) for k in SONGS}, 'sfx': sfx, 'toys': toys, 'party': party, 'fair': fair, 'victory': victory}
+JOBS = {**{k: functools.partial(song, k) for k in SONGS}, 'sfx': sfx, 'toys': toys, 'party': party, 'fair': fair, 'worlds': worlds, 'victory': victory}
 
 
 def _job(k):

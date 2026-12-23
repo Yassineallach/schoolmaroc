@@ -4,8 +4,8 @@ An offline, single-player party knockout game for Android, built with **Godot 4.
 You and 31 computer players go through obstacle rounds until one winner is left. There is no online play and no account.
 
 This is an original game with its own name, characters, courses, look and sound. The orange character and its
-costumes are modelled in Blender (see `assets/characters/mascot/`), courses, materials and UI are built in
-code, and the music and sound effects are synthesized by `tools/make_audio.py`. The only third-party asset is the
+costumes are modelled in Blender (see `assets/characters/mascot/`), and so is the scenery of two of the three worlds
+(`tools/blender/world_fair.py`, `world_alps.py`). Courses, materials and UI are built in code, and the music and sound effects are synthesized by `tools/make_audio.py`. The only third-party asset is the
 font Fredoka, under the SIL Open Font License (see `assets/fonts/OFL.txt`).
 
 ## What's in the game
@@ -50,7 +50,7 @@ font Fredoka, under the SIL Open Font License (see `assets/fonts/OFL.txt`).
 - **Glide:** *Brolly Drop*: jump off and float down under an umbrella. Rising air lifts you, hoops give speed, and rain clouds shut the umbrella for a moment.
 - **Boss:** *King Crab*: everybody against the King. Bop a claw while it is stuck in the sand; when he is dizzy, his face counts double. He gets angrier every time. First to 20 bops.
 - **Rhythm:** *Octo Beat*: the octopus plays eight beats and you play them back by jumping or staying down. Three hearts.
-- **Bumper:** *Pinball Reef*: everybody wears a rubber ring on a giant pinball table. Bumpers give points, and knocking somebody off gives five. First to 50.
+- **Bumper:** *Pinball Plaza*: everybody wears a rubber ring on a giant pinball table. Bumpers give points, and knocking somebody off gives five. First to 50.
 - **Tag:** *Clam Jam*: pass on the ticking clam by touching somebody before it snaps shut.
 - **Splash:** *Balloon Bash*: a water balloon fight. The GRAB button becomes THROW, tubs hand out balloons, sand walls give cover. First to soak 14.
 - **Delivery:** *Parcel Post*: carry parcels to the house with the same colour and shape. A hit makes you drop yours, and the houses change places. First to 4.
@@ -74,9 +74,13 @@ font Fredoka, under the SIL Open Font License (see `assets/fonts/OFL.txt`).
   - Tap jump to wriggle out of a grab; the same racer cannot be grabbed again straight away.
   - Rounds are fitted to the racers who are really left, so every round sends somebody home.
 - **Impact:** hit-pause, stars, rings, streaks, camera kicks, vibration, and slow motion when you qualify or go out. *Reduce motion* switches the camera kicks, slow motion and most confetti off; vibration has its own switch.
-- **World:** a lagoon full of giant inflatables, a parade balloon of the orange hero, hot-air balloons, a blimp and spectators who do the wave. Each round has its own time of day (`MOODS` in `scripts/stage.gd`).
+- **Three worlds:** each round belongs to one of them, and a show travels between them.
+  - *Sunny Lagoon* (12 rounds): giant inflatables, hot-air balloons, a parade balloon of the orange hero.
+  - *Moonlight Funfair* (11 rounds): a turning Ferris wheel, carousel, swings and roller coaster over dark water, giant sweets, strings of lights, sky lanterns and fireworks. Courses are boardwalks with awnings and running bulbs.
+  - *Frosty Peaks* (9 rounds): snowy mountains above a sea of clouds, log cabins with smoking chimneys, a cable car, falling snow and northern lights. Courses have snow lips, icicles and knitted arches.
+  - The mood of a round (`MOODS` in `scripts/stage.gd`) decides its world, light and weather. The spectators do the wave everywhere.
 - **Colour language:** hot colours with white stripes knock you over, mint pads with a ring throw you up, blue arrows carry you, soft pinks and creams are safe floor.
-- **Sound:** six music loops with key changes, a winner's fanfare, several takes of every common effect, a voice pitch for every character, and a crowd that cheers and sighs. The music speeds up in the last 20 seconds and is muffled while paused.
+- **Sound:** ten music loops with key changes (the funfair and the mountains have their own), footsteps on wood and in snow, a winner's fanfare, several takes of every common effect, a voice pitch for every character, and a crowd that cheers and sighs. The music speeds up in the last 20 seconds and is muffled while paused.
 - **Bots:** five personalities: speedy, steady, bully, chaotic and clumsy. They have skill, caution and mistakes, plan routes, time hazards, grab rivals and pick lanes.
 - **Scenes** (`scripts/interlude.gd`): between rounds everybody waits on a floating grandstand, and whoever is out drifts home in a soap bubble. The winner rides up on a whale's water spout and catches the golden starfish, which also stands beside the rewards. The button to go on is there after a second.
 - **Spectating:** after you qualify or are eliminated you can watch the others, cycle between them or fast-forward.
@@ -143,6 +147,7 @@ It leaves out the `tests/` and `tools/` folders, the Blender files, the preview 
 | `godot --headless --fixed-fps 60 --path godot res://tests/moves_test.tscn -- moves.csv` | Plays every move once through the game camera and writes down pose, size and place on the screen (`-- x.csv flights` checks the flights at the start instead). Results: `docs/MOVES.md`. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/skins_test.tscn` | Checks every costume (files, triangles, recolouring, swinging parts) and every emote. |
 | `godot --path godot --rendering-driver opengl3 res://tools/portraits.tscn` | Takes the wardrobe pictures in `assets/ui/portraits/` again. Run it after changing a costume or an emote. |
+| `godot --headless --path godot res://tests/worlds_test.tscn -- 5` | Builds every round in its world and checks that no scenery stands in a course, that only one world is shown, and that shows travel. The number is the seed of the scenery: try a few. |
 | `godot --headless --path godot res://tests/settings_test.tscn` | Checks keys, reduced motion and the show planner. |
 | `python3 godot/tools/make_audio.py` | Regenerates every music track and sound effect into `assets/audio/`. Needs numpy, scipy and ffmpeg. Pass names (`menu sfx`) for only some of them. |
 
@@ -157,6 +162,12 @@ Everything a racer can touch must be as solid as it looks. In a course, build th
 solid shape: `kit.solid(parts)` for things that stand still, `kit.fit(parts)` for the shapes of a `kit.mover`. Mark decoration that is
 meant to be walked through with `kit.soft(node)`, and barriers nobody sees with `kit.fence`. `solid_test` finds what was forgotten.
 
+## Worlds
+
+Scenery is modelled by scripts: `blender -b -P godot/tools/blender/world_fair.py -- godot/assets/worlds/fair.glb`. Each model is one mesh with
+painted vertex colours; lamps are a second surface that glows. `scripts/worlds/fair.gd` and `alps.gd` place and move them.
+`Mats.world` decides which patterns floors and walls get, and `Trim.dress` adds awnings or snow to the edges of every platform.
+
 ## Layout
 
 ```
@@ -168,8 +179,10 @@ scripts/
   mascot_model.gd  the visible character: skins, colours, patterns, hats, animation
   kit.gd, mover.gd obstacle building blocks (platforms, sweepers, hammers, bouncers...)
   courses/         one script per course, plus a shared hex-floor arena
-  stage.gd         sky, sun, lagoon, giant inflatables, the mood of each round
-  mats.gd          colours, vinyl surfaces, rounded shapes
+  stage.gd         sky, sun, water, the lagoon, the mood of each round
+  worlds/          the funfair and the mountains
+  trim.gd          awnings and light bulbs, snow and icicles on the edges of platforms
+  mats.gd          colours, surfaces per world, rounded shapes
   interlude.gd     the scenes between rounds and for the winner
   follow_cam.gd    follow, flyover and orbit camera; rises over whatever hides the racer
   fx.gd, audio.gd  particles, music and sound

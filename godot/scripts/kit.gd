@@ -18,15 +18,22 @@ var frames: StaticBody3D
 var movers: Array[Mover] = []
 ## Frames that can stand between camera and racer; the camera hides the one it is about to touch.
 var overhead: Array = []
+var bulb_rows: Array = []
+var balloons: Array[Node3D] = []         # they step aside for the camera
 var hazards: Array = []
 var updaters: Array[Callable] = []
 var dynamics: Array = []
 ## Boxes of moving air: { "center", "half", "push" (m/s), "power" (0..1, updated every step) }.
 var winds: Array = []
+## Every floor and wall { "xf", "size", "color", "round", "wall" } and every loose lamp [place, way it faces, size, phase, colour]:
+## scripts/trim.gd puts the edging of the world on them.
+var decks: Array = []
+var lamps: Array = []
 static var title_font: Font
 ## How excited the spectators are (0..1); goes up when somebody qualifies and calms down again.
 static var cheer := 0.0
 static var _fan_tex: ImageTexture
+static var _fan_mesh: ArrayMesh
 
 func _init(parent: Node3D) -> void:
 	root = Node3D.new()
@@ -148,6 +155,10 @@ func clear_view(eye: Vector3, racer: Vector3) -> void:
 		var blocks := box.grow(3.2 + more).has_point(eye) or box.grow(0.35 + more).intersects_segment(eye, racer) != null
 		if blocks != hidden:
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if blocks else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	for m: MeshInstance3D in bulb_rows:
+		m.visible = not (m.global_transform * m.get_aabb()).grow(2.0).has_point(eye)
+	for g: Node3D in balloons:
+		g.visible = g.global_position.distance_squared_to(eye) > 49.0
 
 func _post(p: Vector3, r: float, h: float) -> void:
 	var c := CylinderShape3D.new()
@@ -164,11 +175,11 @@ func plat(p: Vector3, s: Vector3, color := Mats.FLOOR_A, color2 := Mats.FLOOR_B,
 	root.add_child(g)
 	var top_mat: StandardMaterial3D
 	match tex:
-		"pad": top_mat = Mats.relief("studs" if minf(s.x, s.z) < 9.0 else "grip", Mats.rich(color2))
-		"stripe": top_mat = Mats.tex_mat(Mats.stripe_tex(Mats.rich(color).lightened(0.25), Mats.rich(color2), 4))
+		"pad": top_mat = Mats.relief("studs" if minf(s.x, s.z) < 9.0 else "grip", Mats.ground(color2))
+		"stripe": top_mat = Mats.tex_mat(Mats.stripe_tex(Mats.rich(color).lightened(0.25), Mats.rich(color2), 4)) if Mats.world == "lagoon" else Mats.relief("slope", Mats.ground(color2))
 		"diag": top_mat = Mats.tex_mat(Mats.stripe_tex(color, color2, 6, true))
 		"check": top_mat = Mats.tex_mat(Mats.checker_tex(color, color2, 2))
-		"grip", "studs", "quilt", "waves": top_mat = Mats.relief(tex, Mats.rich(color2))
+		"grip", "studs", "quilt", "waves": top_mat = Mats.relief(tex, Mats.ground(color2))
 		_: top_mat = Mats.mat(color, 0.5)
 	var top_h := minf(0.5, s.y)
 	var top := MeshInstance3D.new()
@@ -180,12 +191,17 @@ func plat(p: Vector3, s: Vector3, color := Mats.FLOOR_A, color2 := Mats.FLOOR_B,
 	if s.y > top_h + 0.05:
 		var sk := MeshInstance3D.new()
 		sk.mesh = Mats.rbox(Vector3(s.x - 0.2, s.y - top_h + 0.1, s.z - 0.2), r)
-		sk.material_override = Mats.relief("rolls", skirt, 0.4, true)
+		sk.material_override = Mats.side(skirt)
 		sk.position.y = -top_h / 2
 		sk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		g.add_child(sk)
 	var body: CollisionObject3D = statics if surface.is_empty() else _surface_body(surface)
 	_add_shape(body, _box(s), xf)
+	deck(xf, s, skirt)
+
+## Remembers a floor or wall for the edging.
+func deck(xf: Transform3D, size: Vector3, color: Color, is_round := false, is_wall := false) -> void:
+	decks.append({"xf": xf, "back": xf.affine_inverse(), "size": size, "color": color, "round": is_round, "wall": is_wall})
 
 func cyl_plat(p: Vector3, radius: float, h := 1.0, color := Mats.FLOOR_A, color2 := Color.WHITE, skirt := Mats.EDGE, segments := 40) -> void:
 	var top := CylinderMesh.new()
@@ -199,16 +215,18 @@ func cyl_plat(p: Vector3, radius: float, h := 1.0, color := Mats.FLOOR_A, color2
 	sk.bottom_radius = radius - 0.2
 	sk.height = h - 0.3
 	sk.radial_segments = segments
-	var sm := Mats.relief("rolls", skirt, 0.4, true)
+	var sm := Mats.side(skirt)
 	_mesh(sk, sm, Transform3D(Basis(), p + Vector3(0, -0.15, 0)))
 	var c := CylinderShape3D.new()
 	c.radius = radius
 	c.height = h
 	_add_shape(statics, c, Transform3D(Basis(), p))
+	deck(Transform3D(Basis(), p), Vector3(radius * 2, h, radius * 2), skirt, true)
 
 func wall(p: Vector3, s: Vector3, color := Mats.BLUE, visible := true, r := 0.25) -> void:
 	if visible:
-		_mesh(Mats.rbox(s, r), Mats.relief("rolls", color, 0.4, true), Transform3D(Basis(), p))
+		_mesh(Mats.rbox(s, r), Mats.relief("rolls", color if Mats.world != "alps" else Mats.WOOD.lerp(color, 0.45), 0.4, true), Transform3D(Basis(), p))
+		deck(Transform3D(Basis(), p), s, color, false, true)
 	_add_shape(statics, _box(s), Transform3D(Basis(), p))
 
 # ---------------------------------------------------------------- movers & hazards
@@ -621,6 +639,16 @@ func arch(p: Vector3, width := 14.0, color := Mats.BLUE, label := "", checker :=
 		tube.radius = 0.75
 		tube.height = seg.height
 		_add_shape(frames, tube, Transform3D(basis.orthonormalized(), p + mid))
+	if Mats.world == "fair":
+		for q in 4:                                  # in four pieces, so the camera can hide what stands in its way
+			var spots := []
+			for i in 8:
+				var a := PI * (q * 8 + i + 0.5) / 32.0
+				spots.append([Vector3(cos(a) * r, sin(a) * r, 0.74), Vector3.BACK, 0.15, i / 4.0])
+			var lit := _mesh(Trim.lights(spots), Trim.glow_mat(), Transform3D.IDENTITY, g)
+			lit.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			soft(lit)
+			bulb_rows.append(lit)
 	if label != "":
 		var plate := _mesh(Mats.rbox(Vector3(7, 1.7, 0.4), 0.4), Mats.mat(color), Transform3D(Basis(), Vector3(0, r + 0.2, 0)), g)
 		for side in [1, -1]:
@@ -660,8 +688,12 @@ func pillar(p: Vector3, r := 1.2, top := 0.0, bottom := -16.0, color := Mats.EDG
 	c.bottom_radius = r * 1.15
 	c.height = h
 	c.radial_segments = 16
-	var m := Mats.tex_mat(Mats.stripe_tex(color, color.lightened(0.2), 6), 0.5).duplicate()
-	m.uv1_scale = Vector3(1, h / 6.0, 1)
+	var m: StandardMaterial3D
+	match Mats.world:
+		"fair": m = Mats.tex_mat(Mats.stripe_tex(color, Trim.CREAM, 4, true), 0.3).duplicate()
+		"alps": m = Mats.relief("post", Mats.WOOD, 0.8).duplicate()
+		_: m = Mats.tex_mat(Mats.stripe_tex(color, color.lightened(0.2), 6), 0.5).duplicate()
+	m.uv1_scale = Vector3(1, h / 6.0, 1) if Mats.world != "alps" else Vector3(2, h / 4.0, 1)
 	var mi := _mesh(c, m, Transform3D(Basis(), Vector3(p.x, bottom + h / 2, p.z)))
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if h > 0.0:
@@ -671,10 +703,18 @@ func balloon(p: Vector3, color := Color("ff6fae")) -> void:
 	var g := Node3D.new()
 	g.position = p
 	root.add_child(g)
+	balloons.append(g)
 	var s := SphereMesh.new()
 	s.radius = 1.0
 	s.height = 2.4
-	_mesh(s, Mats.mat(color, 0.2), Transform3D.IDENTITY, g)
+	match Mats.world:
+		"fair":
+			var star := _mesh(World.pick("fair", "star_balloon"), null, Transform3D(Basis.from_scale(Vector3.ONE * 1.35), Vector3(0, -0.1, 0)), g)
+			star.material_override = Mats.foil(color)
+		"alps":
+			_mesh(s, Mats.stuff(color), Transform3D.IDENTITY, g)
+			_mesh(Mats.ball(0.34, 12), Mats.stuff(Color("fff6ea")), Transform3D(Basis(), Vector3(0, 1.35, 0)), g)
+		_: _mesh(s, Mats.mat(color, 0.2), Transform3D.IDENTITY, g)
 	var str := CylinderMesh.new()
 	str.top_radius = 0.02
 	str.bottom_radius = 0.02
@@ -713,7 +753,7 @@ func bleachers(p: Vector3, rot_y := 0.0, width := 16.0) -> void:
 	g.rotation.y = rot_y
 	root.add_child(g)
 	for i in 3:
-		_mesh(Mats.rbox(Vector3(width, 1, 2), 0.2), Mats.mat(Mats.PURPLE if i % 2 else Mats.BLUE), Transform3D(Basis(), Vector3(0, i, -i * 2)), g)
+		_mesh(Mats.rbox(Vector3(width, 1, 2), 0.2), Mats.mat(Mats.PURPLE if i % 2 else Mats.BLUE) if Mats.world == "lagoon" else Mats.side(Mats.PURPLE if i % 2 else Mats.BLUE), Transform3D(Basis(), Vector3(0, i, -i * 2)), g)
 	var per := int(width / 1.3)
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -723,7 +763,7 @@ func bleachers(p: Vector3, rot_y := 0.0, width := 16.0) -> void:
 	cap.height = 1.3
 	cap.radial_segments = 8
 	cap.rings = 2
-	mm.mesh = cap
+	mm.mesh = cap if Mats.world != "alps" else _woolly(cap)
 	mm.instance_count = per * 3
 	var cols := [Color("ff6fae"), Color("ffd23f"), Color("4cc9f0"), Color("3ccf7a"), Color("8b5cf6"), Color("ff8c42"), Color.WHITE]
 	var seats := []
@@ -756,6 +796,35 @@ func bleachers(p: Vector3, rot_y := 0.0, width := 16.0) -> void:
 			var y := maxf(hop * up, w * 1.0)
 			var sq := 0.88 + 0.2 * minf(1.0, y)
 			mm.set_instance_transform(i, Transform3D(Basis(Vector3.BACK, sin(t * 3.0 + s[1]) * 0.14) * Basis.from_scale(Vector3(1.0 / sq, sq, 1.0 / sq)), o + Vector3(0, y, 0))))
+
+## The mountain crowd wears woolly hats: a darker brim, a cap and a white bobble on top of the capsule.
+static func _woolly(cap: CapsuleMesh) -> ArrayMesh:
+	if _fan_mesh:
+		return _fan_mesh
+	var out := [PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedVector2Array(), PackedInt32Array()]
+	for part in [[cap, Transform3D(), Color.WHITE, true], [Mats.ball(0.43, 8), Transform3D(Basis.from_scale(Vector3(1, 0.85, 1)), Vector3(0, 0.38, 0)), Color(0.72, 0.72, 0.8), false], [Mats.ball(0.15, 6), Transform3D(Basis(), Vector3(0, 0.82, 0)), Color(1.6, 1.6, 1.6), false]]:
+		var arr: Array = part[0].surface_get_arrays(0) if part[0] is ArrayMesh else part[0].get_mesh_arrays()
+		var base: int = out[0].size()
+		for i in arr[Mesh.ARRAY_VERTEX].size():
+			var v: Vector3 = arr[Mesh.ARRAY_VERTEX][i]
+			if part[2].r < 1.0 and v.y < 0.0:
+				v.y = 0.0                       # the hat ends in a flat brim above the eyes
+			out[0].append(part[1] * v)
+			out[1].append(arr[Mesh.ARRAY_NORMAL][i])
+			out[2].append(part[2])
+			out[3].append(arr[Mesh.ARRAY_TEX_UV][i] if part[3] else Vector2.ZERO)
+		for i in arr[Mesh.ARRAY_INDEX]:
+			out[4].append(base + i)
+	var a := []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = out[0]
+	a[Mesh.ARRAY_NORMAL] = out[1]
+	a[Mesh.ARRAY_COLOR] = out[2]
+	a[Mesh.ARRAY_TEX_UV] = out[3]
+	a[Mesh.ARRAY_INDEX] = out[4]
+	_fan_mesh = ArrayMesh.new()
+	_fan_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	return _fan_mesh
 
 ## Two dark eyes on an otherwise white texture; the seat colour tints the rest.
 static func _fan_face() -> ImageTexture:

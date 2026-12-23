@@ -193,7 +193,200 @@ def sea():
     print("sea")
 
 
-JOBS = {f.__name__: f for f in (grip, studs, quilt, waves, rolls, vinyl, belt, sea)}
+# ------------------------------------------------ Moonlight Funfair
+
+def wood(lie, n, amount=1.0):
+    """Painted boards side by side. lie: the coordinate along the boards. Returns height, tone per board and the gaps."""
+    across = Y if lie is X else X
+    p = N / n
+    k = np.floor(across / p).astype(int) % n
+    f = (across % p) / p * 2 - 1
+    board = (1 - np.abs(f) ** 9) * 6.0
+    tone = np.array([0.0, 0.030, -0.022, 0.016, -0.030, 0.024, -0.008, 0.010] * 4)[k]
+    off = np.array([0.0, 0.5, 0.2, 0.72, 0.38, 0.9, 0.12, 0.6] * 4)[k] * N
+    grain_ = np.zeros((N, N))
+    for q in range(5):
+        grain_ += np.sin(f * (3.1 + 2.2 * q) + 2.2 * np.sin(2 * np.pi * (lie + off) / N * (1 + q % 3)) + k * 1.7 + q) / (1.5 + q)
+    joint = np.abs(wrap(lie - off))                              # where two boards meet end to end
+    board -= 5.0 * np.exp(-(joint / 2.6) ** 2)
+    for s_ in (-1, 1):                                          # round nail heads
+        for g_ in (-0.5, 0.5):
+            d = np.hypot(wrap(lie - off - s_ * 13), (f - g_) * p / 2) - 3.4
+            board += dome(d, 3, 2.4)
+    return board + amount * 0.9 * grain_ + skin(0.4), tone, grain_
+
+
+def planks():
+    """Boardwalk: painted boards across the way."""
+    h, tone, g = wood(X, 8)
+    save("planks", h, shade(h, 0.95, 0.045) + tone + 0.012 * g, 0.5)
+
+
+def boards():
+    """Sides of the piers: boards standing up."""
+    h, tone, g = wood(Y, 8)
+    save("boards", h, shade(h, 0.93, 0.055) + tone * 1.3 + 0.014 * g, 0.5)
+
+
+def star_d(cx, cy, r, turn=0.0, inner=0.52):
+    """Distance to a star with soft corners."""
+    dx, dy = wrap(X - cx), wrap(Y - cy)
+    a = (np.arctan2(dy, dx) + turn + np.pi / 5) % (2 * np.pi / 5) - np.pi / 5
+    q = np.hypot(dx, dy)
+    px, py = q * np.cos(a), np.abs(q * np.sin(a))
+    ax, ay = r, 0.0
+    bx, by = r * inner * np.cos(np.pi / 5), r * inner * np.sin(np.pi / 5)
+    ex, ey = bx - ax, by - ay
+    t = np.clip(((px - ax) * ex + (py - ay) * ey) / (ex * ex + ey * ey), 0, 1)
+    d = np.hypot(px - ax - t * ex, py - ay - t * ey)
+    side = ex * (py - ay) - ey * (px - ax)
+    return np.where(side > 0, -d, d) - 3.0
+
+
+def stars_up():
+    """Dance floor: big tiles with a raised star on each, turned a little every time."""
+    h = seams(N / 2, 5.0, False) + skin(0.6)
+    top = np.zeros((N, N))
+    for r in range(2):
+        for c in range(2):
+            d = star_d((c + 0.5) * N / 2, (r + 0.5) * N / 2, 78, 0.35 * (r * 2 + c) + 0.3)
+            h += dome(d, 8, 5.0)
+            top = np.maximum(top, 1 - smooth(-4, 1, d))
+            for q in range(4):
+                a = np.pi / 4 + q * np.pi / 2
+                d = np.hypot(wrap(X - (c + 0.5) * N / 2 - np.cos(a) * 132), wrap(Y - (r + 0.5) * N / 2 - np.sin(a) * 132)) - 9
+                h += dome(d, 7, 4.0)
+                top = np.maximum(top, 1 - smooth(-4, 1, d))
+    save("startile", h, shade(h, 0.93, 0.035) + 0.065 * top, 0.55)
+
+
+# ------------------------------------------------ Frosty Peaks
+
+def snow():
+    """Trodden snow: soft dents, crumbs, and a few snowflake prints."""
+    h = 5.5 * cloud(30) + 2.6 * cloud(11) + 1.1 * cloud(4)
+    mark = np.zeros((N, N))
+    for cx, cy, r, turn in ((130, 120, 44, 0.2), (390, 210, 34, 0.7), (210, 380, 38, 0.45), (440, 450, 30, 0.1)):
+        for k in range(6):
+            a = turn + k * np.pi / 3
+            d = grain(cx + np.cos(a) * r * 0.55, cy + np.sin(a) * r * 0.55, r, 9, a)
+            for s_ in (-1, 1):
+                b = a + s_ * 0.9
+                bx, by = cx + np.cos(a) * r * 0.72, cy + np.sin(a) * r * 0.72
+                d = np.minimum(d, grain(bx + np.cos(b) * r * 0.18, by + np.sin(b) * r * 0.18, r * 0.36, 7, b))
+            mark = np.maximum(mark, 1 - smooth(-3, 2.5, d))
+    h -= 3.6 * mark
+    save("snow", h, shade(h, 0.965, 0.03) - 0.055 * mark, 0.55)
+
+
+def piste():
+    """Slopes and long ways: grooves as a snow groomer leaves them, along the way."""
+    x = X + 2.0 * np.sin(2 * np.pi * Y / N) + 1.1 * np.sin(6 * np.pi * Y / N + 1)
+    rib = 0.5 + 0.5 * np.cos(2 * np.pi * x / (N / 16))
+    h = 6.0 * rib ** 0.7 + 2.6 * cloud(16) + 0.9 * cloud(4)
+    lane = np.exp(-(wrap(X, N / 2) / 9.0) ** 2)
+    h -= 3 * lane
+    save("piste", h, shade(h, 0.955, 0.03) - 0.03 * lane, 0.45)
+
+
+def icetile():
+    """Resting places: blocks of ice with a frosted rim and a few cracks and bubbles."""
+    p = N / 4
+    y = np.floor(Y / p)
+    fx, fy = ((X + (y % 2) * p / 2) % p) / p * 2 - 1, (Y % p) / p * 2 - 1
+    edge = np.maximum(np.abs(fx), np.abs(fy))
+    h = 7.0 * (1 - smooth(0.80, 1.0, edge)) + 0.9 * cloud(22)
+    g = 0.93 + 0.055 * smooth(0.55, 0.92, edge) - 0.05 * smooth(0.95, 1.0, edge)
+    for _ in range(26):
+        d = np.hypot(wrap(X - rng.uniform(0, N)), wrap(Y - rng.uniform(0, N))) - rng.uniform(2, 5)
+        g += 0.035 * (1 - smooth(-1, 1, d))
+    for _ in range(9):
+        d = grain(rng.uniform(0, N), rng.uniform(0, N), rng.uniform(30, 70), 2.2, rng.uniform(0, 3))
+        g += 0.03 * (1 - smooth(-1, 1.5, d))
+    save("icetile", h, g + 0.012 * cloud(30), 0.5)
+
+
+def logs():
+    """Sides of the mountain platforms: tree trunks lying on top of each other."""
+    n = 6
+    p = N / n
+    k = np.floor(Y / p).astype(int) % n
+    f = (Y % p) / p * 2 - 1
+    tube = np.sqrt(np.clip(1 - f * f, 0, 1))
+    bark = np.zeros((N, N))
+    for q in range(6):
+        bark += np.sin(f * (4 + 2.6 * q) + 1.7 * np.sin(2 * np.pi * X / N * (1 + q % 4) + k * 2.1 + q) + k) / (1.4 + q)
+    h = 21 * tube + 2.2 * bark * tube + skin(0.4)
+    g = 0.80 + 0.17 * tube + np.array([0, 0.03, -0.03, 0.02, -0.015, 0.035])[k] + 0.03 * bark
+    for i in range(7):
+        r = i % n
+        d = np.hypot(wrap(X - (i * 211 + 60) % N), (Y - (r + 0.5) * p) * 1.35)
+        g -= 0.09 * np.exp(-((d - 9) / 3.0) ** 2) + 0.05 * np.exp(-(d / 5.0) ** 2)
+        h += dome(d - 9, 8, 3.0)
+    save("logs", h, g, 0.42)
+
+
+def knit():
+    """Woolly things: rows of plaits. Runs over everything as a second layer, so it only darkens the gaps."""
+    cols, rows = 8, 10
+    px, py = N / cols, N / rows
+    h = np.zeros((N, N))
+    for c in range(cols):
+        for r in range(rows):
+            for s_ in (-1, 1):
+                dx, dy = wrap(X - (c + 0.5 + s_ * 0.235) * px), wrap(Y - (r + 0.5) * py)
+                a = s_ * 0.95
+                u, v = dx * np.cos(a) + dy * np.sin(a), -dx * np.sin(a) + dy * np.cos(a)
+                q = (u / (px * 0.50)) ** 2 + (v / (px * 0.27)) ** 2
+                h = np.maximum(h, 11 * np.sqrt(np.clip(1 - q, 0, 1)) + 0.5 * np.sin(v * 1.1) * (q < 0.9))
+    save("knit", h + skin(0.3), 0.80 + 0.19 * smooth(0.5, 8.0, h), 0.42)
+
+
+def billow():
+    """The sea of clouds: heaps of round puffs, big ones carrying small ones. Red = height, green = the small puffs alone."""
+    out = np.zeros((N, N))
+    fine = np.zeros((N, N))
+    for size, count, high in ((92, 26, 1.0), (50, 80, 0.55), (26, 260, 0.27)):
+        layer = np.zeros((N, N))
+        for cx, cy, r in zip(rng.uniform(0, N, count), rng.uniform(0, N, count), rng.uniform(0.7, 1.15, count) * size):
+            d = np.hypot(wrap(X - cx), wrap(Y - cy)) / r
+            layer = np.maximum(layer, np.sqrt(np.clip(1 - d * d, 0, 1)) * r / size)
+        out += layer * high
+        if size < 60:
+            fine += layer * high
+    out, fine = blur(out, 1.6), blur(fine, 1.2)
+    g = np.dstack([out / out.max(), fine / fine.max(), 0.5 + 0.5 * cloud(40)])
+    Image.fromarray((np.clip(g, 0, 1) * 255 + 0.5).astype(np.uint8)).save(OUT / "billow.png", optimize=True)
+    print("billow")
+
+
+def stars():
+    """Night sky for the whole dome (twice as wide as high): round toy stars, a few big ones, and a pale band."""
+    w, h = 2048, 1024
+    v, u = np.mgrid[0:h, 0:w].astype(float) + 0.5
+    lat = (0.5 - v / h) * np.pi
+    lon = u / w * 2 * np.pi
+    d = np.stack([np.cos(lat) * np.cos(lon), np.sin(lat), np.cos(lat) * np.sin(lon)])
+    axis = np.array([0.35, 0.72, 0.6])
+    axis /= np.linalg.norm(axis)
+    off = np.tensordot(axis, d, 1)
+    puffs = sum(np.sin(d[0] * a + b) * np.sin(d[2] * a * 1.3 + c) * np.sin(d[1] * a + c * 2) for a, b, c in ((9, 1, 2), (17, 3, 5), (31, 2, 4))) / 3
+    img = 0.16 * np.exp(-(off / 0.16) ** 2) * (0.75 + 0.5 * puffs)
+    for _ in range(620):
+        z = rng.uniform(-0.05, 1)
+        a = rng.uniform(0, 2 * np.pi)
+        x, y = a / (2 * np.pi) * w, (0.5 - np.arcsin(z) / np.pi) * h
+        r = rng.choice([1.0, 1.4, 2.0, 2.9], p=[0.5, 0.3, 0.15, 0.05])
+        wide = r / max(np.sqrt(1 - min(z * z, 0.98)), 0.15)
+        x0, x1, y0, y1 = int(x - wide - 3), int(x + wide + 4), max(int(y - r - 3), 0), min(int(y + r + 4), h)
+        xs = np.arange(x0, x1)
+        q = np.hypot((xs[None, :] + 0.5 - x) / wide, (np.arange(y0, y1)[:, None] + 0.5 - y) / r)
+        img[y0:y1, xs % w] = np.maximum(img[y0:y1, xs % w], (1 - smooth(0.6, 1.25, q)) * rng.uniform(0.55, 1.0))
+    Image.fromarray((np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8), "L").save(OUT / "stars.png", optimize=True)
+    print("stars")
+
+
+JOBS = {f.__name__: f for f in (grip, studs, quilt, waves, rolls, vinyl, belt, sea, planks, boards, stars_up, snow, piste, icetile, logs, knit, billow, stars)}
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     for name in sys.argv[1:] or JOBS:

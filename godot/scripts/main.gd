@@ -58,6 +58,7 @@ func _ready() -> void:
 	G.settings_changed.connect(_apply_settings)
 	ui.set_loading(0.8, "Filling the lagoon...")
 	await get_tree().process_frame
+	World.fetch()
 	await get_tree().process_frame
 	ui.set_loading(1.0, "Ready!")
 	await get_tree().create_timer(0.35).timeout
@@ -151,6 +152,7 @@ func _show_menu_stage(on: bool) -> void:
 	menu_stage.visible = on
 	if on:
 		stage.set_sea(-14)
+		stage.set_end(-100.0)
 		stage.follow(Vector3.ZERO)
 
 func preview_look() -> void:
@@ -233,7 +235,7 @@ func to_menu() -> void:
 	stage_mode = "menu"
 	_set_fast(false)
 	Sfx.set_crowd(0.0)
-	stage.set_mood("day")
+	stage.set_mood(home_mood)
 	_show_menu_stage(true)
 	ui.set_hud(false)
 	ui.set_spectate(false)
@@ -259,6 +261,7 @@ func _stage_scene() -> Interlude:
 	rnd.process_mode = Node.PROCESS_MODE_DISABLED
 	fx.clear()
 	stage.set_sea(Interlude.SEA)
+	stage.set_end(-100.0)
 	stage.follow(Vector3.ZERO)
 	cam.shake_amt = 0.0
 	cam.fov_kick = 0.0
@@ -354,9 +357,10 @@ func _next_round() -> void:
 	else:
 		cam.start_flyover(rnd.course.flyover, intro_t - 0.2, Vector3(0, -5, 0))
 	var info := Courses.info(r.id)
-	Sfx.play_music("final" if r.final else {"race": "race", "glide": "race", "points": "bounce", "chase": "bounce", "team": "bounce", "bumper": "bounce", "splash": "bounce", "delivery": "bounce", "boss": "final", "rhythm": ""}.get(info.type, "survival"))
+	Sfx.play_music(Sfx.world_music("final" if r.final else {"race": "race", "glide": "race", "points": "bounce", "chase": "bounce", "team": "bounce", "bumper": "bounce", "splash": "bounce", "delivery": "bounce", "boss": "final", "rhythm": ""}.get(info.type, "survival")))
 	Sfx.set_crowd(0.5)
 	stage.set_mood(info.get("mood", "day"))
+	home_mood = info.get("mood", "day")
 	last_tick = -1
 	hurried = false
 	Sfx.play("whoosh")
@@ -489,8 +493,8 @@ func _start_victory() -> void:
 		get_tree().create_timer(at + 0.02).timeout.connect(func() -> void:
 			if state == "victory":
 				Sfx.play("drum_low", null, 0.5 + i * 0.05, 0.0, 1.0 + i * 0.03))
-	_stage_scene().begin_crown(player, rnd.contestants, cam)
 	stage.set_mood("sunset")
+	_stage_scene().begin_crown(player, rnd.contestants, cam)
 	scene.verdict.connect(func() -> void:
 		Sfx.play("victory")
 		Sfx.play("cheer", null, 1.0)
@@ -541,7 +545,7 @@ func to_rewards() -> void:
 	if rnd:
 		_end_round()
 	Sfx.set_crowd(0.0)
-	stage.set_mood("day")
+	stage.set_mood(home_mood)
 	_show_menu_stage(true)
 	stage_mode = "rewards"
 	stage_yaw = 0.12
@@ -634,6 +638,7 @@ var hold_t := 0.0             # real seconds left of a hit-pause or slow motion
 var hold_scale := 1.0
 var last_tick := -1
 var hurried := false
+var home_mood := "day"       # the menu shows the place of the last round
 var filming := false          # clip recorder: keep the slow motion although the player is on autopilot
 
 ## Freezes or slows the whole game for a moment. Skipped with reduced motion and while fast-forwarding.

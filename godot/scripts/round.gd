@@ -46,11 +46,14 @@ func setup(course_id: String, list: Array, tgt: int, final: bool, stg: Stage, au
 	name = "Round"
 
 func build() -> void:
+	Mats.world = Stage.world_of(Courses.INFO[course.id].get("mood", "day")) if Courses.INFO.has(course.id) else "lagoon"
 	kit = Kit.new(self)
 	course.kit = kit
 	course.build(kit, self)
+	Trim.dress(kit)
 	if stage:
 		stage.set_sea(course.sea_y)
+		stage.set_end(course.finish_z)
 	var sp := course.spawns(contestants.size())
 	for i in contestants.size():
 		var c: Contestant = contestants[i]
@@ -276,8 +279,12 @@ func _rules(dt: float) -> void:
 			c.stats.falls += 1
 			if OS.has_environment("WOB_DEBUG"):
 				print("FALL %s x=%.1f z=%.1f st=%s" % [c.display_name, p.x, p.z, c.state])
-			Fx.splash(Vector3(p.x, course.sea_y + 0.4, p.z))
-			Sfx.play("splash", p)
+			if Mats.world == "alps":
+				Fx.cloud(Vector3(p.x, course.sea_y + 1.6, p.z))
+				Sfx.play("cloud", p)
+			else:
+				Fx.splash(Vector3(p.x, course.sea_y + 0.4, p.z), Color("c8a4ff") if Mats.world == "fair" else Color("a8f4ee"))
+				Sfx.play("splash", p)
 			Sfx.voice("fall", c, 0.7 if c == watch else 0.45)
 			if c == watch:
 				jolt("fall", 1.0)

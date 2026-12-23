@@ -289,6 +289,7 @@ func plan_show(kind: String) -> Array:
 	var rounds := []
 	var used := {}
 	var last := ""
+	var place := ""
 	for i in targets.size():
 		var players: int = 32 if i == 0 else targets[i - 1]
 		# rounds of each family that still fit: not played yet and enough players for them
@@ -313,9 +314,13 @@ func plan_show(kind: String) -> Array:
 			if r <= 0.0:
 				pick = fam
 				break
-		var id: String = pools[pick].pick_random()
+		# the show travels: somewhere else than the round before, if there is a choice
+		var away: Array = pools[pick].filter(func(x): return Stage.world_of(Courses.info(x).mood) != place)
+		var id: String = (away if not away.is_empty() else pools[pick]).pick_random()
+		place = Stage.world_of(Courses.info(id).mood)
 		used[id] = true
 		last = pick
 		rounds.append({"id": id, "target": targets[i], "final": false})
-	rounds.append({"id": show.finals.pick_random(), "target": 1, "final": true})
+	var ends: Array = show.finals.filter(func(x): return Stage.world_of(Courses.info(x).mood) != place)
+	rounds.append({"id": (ends if not ends.is_empty() else show.finals).pick_random(), "target": 1, "final": true})
 	return rounds

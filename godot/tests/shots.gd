@@ -149,6 +149,9 @@ func _ready() -> void:
 		"at":
 			# pictures at chosen moments: at <round> <second> <second> ...
 			main.autoplay = true
+			G.data.settings.quality = "high"
+			main._apply_settings()
+			main.filming = true
 			main.start_practice(args[2])
 			main.player.persona = {"type": "speedy", "speed": 1.0, "skill": 1.0, "caution": 0.6, "aggression": 0.0, "mistake": 0.0, "wobble": 0.1, "dive": 0.3}
 			main.rnd.player.brain = BotBrain.new(main.player, main.rnd, main.player.persona)
