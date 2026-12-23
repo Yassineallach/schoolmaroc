@@ -9,13 +9,33 @@ extends Node3D
 const FEET := -0.85          # the contestant's origin is the middle of its capsule
 const SIZE := 1.5            # the model is 1 m tall
 const FILES := {"classic": "res://assets/characters/mascot/mascot", "dino": "res://assets/characters/mascot/skins/dino"}
-const LOOPS := ["Idle", "LookAround", "Walk", "Run", "Fall", "Victory", "Dance", "Hold", "Carry"]
-const IN_PLACE := ["JumpStart", "Jump", "Fall"]     # the physics does the jumping, so the clip must not rise
+const LOOPS := ["Idle", "LookAround", "Walk", "Run", "Fall", "Wave", "Victory", "Dance", "Hold", "Carry", "Tumble", "Slide", "Ready", "Stretch"]
+const IN_PLACE := ["JumpStart", "Jump", "Fall", "Tumble"]     # the physics does the jumping, so the clip must not rise
 const ARMS := ["shoulder", "upper_arm", "forearm", "hand"]
 const RIG := "MascotRig/Skeleton3D"
 const SPLIT := 0.33          # height where the bottom colour ends
 const TW := 256
 const TH := 128
+
+## The player is marked in the stencil buffer. Wherever something else covers them, a plain shape shows through.
+const MARK := 1
+const SHAPE_SHADER := """
+shader_type spatial;
+render_mode unshaded, depth_test_inverted, depth_draw_never, shadows_disabled, fog_disabled;
+stencil_mode read, write, compare_not_equal, %d;          // writes too: arm over belly stays one even tone
+uniform vec4 tint : source_color = vec4(0.27, 0.22, 0.42, 0.68);
+void vertex() {
+	// whatever is less than a hand's breadth in front does not count, such as the floor under the feet
+	vec4 at = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
+	POSITION = PROJECTION_MATRIX * at;
+	vec4 near = PROJECTION_MATRIX * (at + vec4(0.0, 0.0, 0.35, 0.0));
+	POSITION.z = near.z / near.w * POSITION.w;
+}
+void fragment() {
+	ALBEDO = tint.rgb;
+	ALPHA = tint.a;
+}
+""" % MARK
 
 const PAINT_SHADER := """
 shader_type spatial;
@@ -90,6 +110,13 @@ var land_t := 0.0
 var was_air := false
 var owed := 0.0
 var happy: String = ["Victory", "Dance"].pick_random()
+var ran := 0.0               # how fast it ran a moment ago: tells a sudden stop
+var stop_t := 0.0
+## Limp arms while it is knocked over: where each hand hangs (in the world) and how that swings.
+var limp := [Vector3.DOWN, Vector3.DOWN]
+var limp_v := [Vector3.ZERO, Vector3.ZERO]
+var arm_bones := PackedInt32Array()
+var see_through := false
 
 # ---------------------------------------------------------------- shared model data
 
@@ -99,11 +126,25 @@ static func _load_part(path: String) -> Dictionary:
 	var scene: PackedScene = load(path)
 	var inst := scene.instantiate()
 	var mi: MeshInstance3D = inst.get_node(RIG + "/Mascot")
-	var out := {"scene": scene, "mesh": mi.mesh, "library": _game_library(inst), "front": {}, "back": {}, "side": {}}
+	var out := {"scene": scene, "mesh": mi.mesh, "library": _game_library(inst), "lying": _lying(inst), "front": {}, "back": {}, "side": {}}
 	if mi.mesh.get_surface_count() > 0 and (mi.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_TEX_UV) == 0:
 		out.mesh = _paintable(mi, out)
 	inst.free()
 	_parts[path] = out
+	return out
+
+## Where the upright body ends up at the start of "GetUp" (flat on its belly), in the model's own space.
+static func _lying(inst: Node) -> Transform3D:
+	var src: AnimationPlayer = inst.find_children("*", "AnimationPlayer", true, false)[0]
+	var skel: Skeleton3D = inst.get_node(RIG)
+	var b := skel.find_bone("hips")
+	var a := src.get_animation("GetUp")
+	var path := NodePath(RIG + ":hips")
+	var pose := Transform3D(Basis(a.rotation_track_interpolate(a.find_track(path, Animation.TYPE_ROTATION_3D), 0.0)), a.position_track_interpolate(a.find_track(path, Animation.TYPE_POSITION_3D), 0.0))
+	var parent := skel.get_bone_global_rest(skel.get_bone_parent(b))
+	var to_model: Transform3D = Transform3D(Basis().scaled(Vector3.ONE * SIZE), Vector3(0, FEET, 0)) * inst.get_node("MascotRig").transform * skel.transform
+	var out: Transform3D = to_model * parent * pose * (parent * skel.get_bone_rest(b)).affine_inverse() * to_model.affine_inverse()
+	out.basis = out.basis.orthonormalized()
 	return out
 
 ## Copies the clips, keeps airborne ones at floor height, and adds "Carry": running with the arms held out.
@@ -394,6 +435,7 @@ func _build_body() -> void:
 	player.add_animation_library("", part.library)
 	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	clip = ""
+	arm_bones = PackedInt32Array([skeleton.find_bone("upper_arm.L"), skeleton.find_bone("upper_arm.R")])
 	_play("Idle", 1.0, 0.0)
 	player.advance(randf() * 3.0)
 	set_shadows(shadows)
@@ -412,6 +454,8 @@ func _dress() -> void:
 	halo = null
 	cape = null
 	if skin != "classic":
+		if see_through:
+			show_through()
 		return                             # a costume covers hats and extras
 	if look.hat != "none":
 		hat = _build_hat(look.hat)
@@ -419,6 +463,39 @@ func _dress() -> void:
 	if look.accessory != "none":
 		acc = _build_acc(look.accessory)
 		_attach(acc, "head" if look.accessory in ["glasses", "shades", "mustache", "headphones"] else "torso", Transform3D.IDENTITY)
+	if see_through:
+		show_through()
+
+## Lets this racer show as a plain shape behind walls, obstacles and other racers. Only for the one you play:
+## its materials are copied, because everybody else shares theirs.
+func show_through() -> void:
+	see_through = true
+	var overlay := ShaderMaterial.new()
+	overlay.shader = _shader(SHAPE_SHADER)
+	overlay.render_priority = 100
+	for mi: MeshInstance3D in skeleton.find_children("*", "MeshInstance3D", true, false):
+		if mi == mesh:
+			for i in mesh.mesh.get_surface_count():
+				mesh.set_surface_override_material(i, marked(mesh.get_active_material(i)))
+			mesh.material_overlay = overlay
+		elif mi.material_override:
+			mi.material_override = marked(mi.material_override)
+
+static func marked(m: Material) -> Material:
+	if m.has_meta("marked"):
+		return m
+	var key := "mark%d" % m.get_instance_id()
+	if not _mats.has(key):
+		var c: Material = m.duplicate()
+		if c is ShaderMaterial:
+			c.shader = _shader(m.shader.code.replace("shader_type spatial;", "shader_type spatial;\nstencil_mode write, %d;" % MARK))
+		elif c is BaseMaterial3D:
+			c.stencil_mode = BaseMaterial3D.STENCIL_MODE_CUSTOM
+			c.stencil_flags = BaseMaterial3D.STENCIL_FLAG_WRITE
+			c.stencil_reference = MARK
+		c.set_meta("marked", true)
+		_mats[key] = c
+	return _mats[key]
 
 ## Pins a node to a bone; `at` is where it sits on the model in its rest pose.
 func _attach(n: Node3D, bone: String, at: Transform3D) -> void:
@@ -696,7 +773,8 @@ func _play(name: String, speed := 1.0, blend := 0.12) -> void:
 		clip = name
 		player.play(name, blend)
 
-## st: speed, vy, grounded, state, grabbing, celebrate, sad
+## st: speed, vy, grounded, state, grabbing, celebrate, sad, still (no wish to move), slide (belly on the floor),
+## back (hit from the front), rise (seconds to get up), spin (rad/s), reach (grabbing at nothing), fidget (clip)
 func animate(dt: float, st: Dictionary) -> void:
 	t += dt
 	var grounded: bool = st.get("grounded", true)
@@ -718,23 +796,38 @@ func animate(dt: float, st: Dictionary) -> void:
 	var want := (pushed * -0.0085).limit_length(0.42)
 	if grounded and state == "normal":
 		want.y += 0.012 * speed
-		bob += dt * speed * 1.45
+		bob += dt * speed * 1.6
 		want.x += sin(bob) * 0.012 * minf(speed, 8.0)
 	lean_v += ((want - lean) * 95.0 - lean_v * 7.5) * dt
 	lean = (lean + lean_v * dt).limit_length(0.6)
 	squash.rotation = Vector3(lean.y, 0.0, -lean.x) if state != "tumble" else Vector3.ZERO
 
+	# letting go of the stick at full speed: brake, stretch, settle
+	stop_t -= dt
+	if st.get("still", false) and grounded and state == "normal" and ran > 6.0 and speed < 6.0 and stop_t <= 0.0:
+		stop_t = 0.46
+		ran = 0.0
+	elif not st.get("still", false) or not grounded or state != "normal":
+		stop_t = 0.0
+	ran = maxf(speed, ran - dt * 24.0) if grounded and state == "normal" else 0.0
+
 	match state:
 		"tumble":
-			_play("Fall", 2.2)                                  # the body itself is spun by the physics
+			_play("Tumble", clampf(st.get("spin", 6.0) / 7.0, 0.45, 1.6), 0.08)     # the body itself is spun by the physics
 		"dive":
-			_play("Dive", 1.7, 0.06)
+			if st.get("slide", false):
+				_play("Slide", 1.0, 0.1)
+			else:
+				_play("Dive", 1.7, 0.06)
 		"getup":
-			_play("GetUp", 3.4, 0.08)
+			_play("GetUp", 0.9 / float(st.get("rise", 0.3)), 0.0 if st.get("flat", false) else 0.08)
 		"stun":
-			_play("Stumble", 1.8)
+			if st.get("back", false):
+				_play("KnockBack", 1.7, 0.05)
+			else:
+				_play("Stumble", 1.8, 0.05)
 		"climb":
-			_play("Hold", 1.6, 0.06)
+			_play("Climb", 1.0, 0.06)
 		_:
 			if st.get("celebrate", false):
 				_play(happy)
@@ -746,14 +839,20 @@ func animate(dt: float, st: Dictionary) -> void:
 				_play("Jump" if st.get("vy", 0.0) > 3.0 else "Fall", 1.2)
 			elif st.get("grabbing", false):
 				_play("Carry" if speed > 1.2 else "Hold", 1.2)
+			elif st.get("reach", false):
+				_play("Carry" if speed > 1.2 else "Grab", 1.2)
+			elif stop_t > 0.0:
+				_play("Stop", 1.08, 0.06)
 			elif speed > 4.2:
-				_play("Run", clampf(speed / 6.0, 0.9, 1.5))
+				_play("Run", clampf(speed / 7.0, 0.85, 1.45))
 			elif speed > 0.35:
 				_play("Walk", clampf(speed / 1.7, 0.8, 2.2))
 			elif land_t > 0.0:
 				_play("Land", 1.7, 0.05)
+			elif st.get("fidget", "") != "":
+				_play(st.fidget, 1.0, 0.2)
 			else:
-				_play("Idle")
+				_play("Idle", 1.0, 0.18)
 
 	# far away characters move at a lower frame rate
 	owed += dt
@@ -761,6 +860,10 @@ func animate(dt: float, st: Dictionary) -> void:
 	var d := cam.global_position.distance_to(global_position) if cam else 0.0
 	if owed >= (0.0 if d < 22.0 else (0.045 if d < 45.0 else 0.09)):
 		player.advance(owed)
+		if state == "tumble" and d < 40.0:
+			_hang(owed, st.get("spin", 0.0))
+		elif clip != "Tumble":
+			limp = [Vector3.ZERO, Vector3.ZERO]
 		owed = 0.0
 
 	if marker:
@@ -774,3 +877,30 @@ func animate(dt: float, st: Dictionary) -> void:
 	if cape:
 		var run := minf(1.0, speed / 7.0)
 		cape.rotation.x = 0.22 + run * 0.5 + (0.0 if grounded else 0.4) + sin(t * 9.0) * 0.05 * run
+
+## Limp arms: they hang down in the world, are flung outwards by the spin and always swing a little late.
+func _hang(dt: float, spin: float) -> void:
+	var to_world := skeleton.global_basis.orthonormalized()
+	for i in 2:
+		var b := arm_bones[i]
+		var pose := skeleton.get_bone_global_pose(b)
+		var dir := (to_world * pose.basis.y).normalized()
+		var out := to_world * Vector3(1.0 if i == 0 else -1.0, 0, 0)
+		if limp[i] == Vector3.ZERO:
+			limp[i] = dir
+			limp_v[i] = Vector3.ZERO
+		var want := (Vector3.DOWN + out * (0.5 + 0.09 * minf(spin, 14.0))).normalized()
+		var left := minf(dt, 0.1)
+		while left > 0.0:
+			var h := minf(left, 0.017)
+			left -= h
+			limp_v[i] += ((want - limp[i]) * 130.0 - limp_v[i] * 7.0) * h
+			limp[i] = (limp[i] + limp_v[i] * h).normalized()
+		# never through the own belly
+		var side: float = limp[i].dot(out)
+		var at: Vector3 = limp[i] if side > 0.25 else (limp[i] + out * (0.25 - side)).normalized()
+		if dir.dot(at) < -0.98:
+			continue
+		var turn := to_world.inverse() * Basis(Quaternion(dir, at)) * to_world
+		var parent := skeleton.get_bone_global_pose(skeleton.get_bone_parent(b)).basis
+		skeleton.set_bone_pose_rotation(b, (parent.inverse() * turn * pose.basis).get_rotation_quaternion())

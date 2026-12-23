@@ -96,6 +96,7 @@ func _clam(k: Kit) -> void:
 	hinge.position = Vector3(0, 0.08, -0.5)
 	n.add_child(hinge)
 	k._mesh(shell.call(true), Mats.paint(), Transform3D.IDENTITY, hinge)
+	k.worn(n)
 	n.visible = false
 	var ring := TorusMesh.new()
 	ring.inner_radius = 0.84

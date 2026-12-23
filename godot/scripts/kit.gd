@@ -64,6 +64,11 @@ func _mesh(mesh: Mesh, m: Material, xf := Transform3D.IDENTITY, parent: Node3D =
 	(parent if parent else root).add_child(mi)
 	return mi
 
+## Things the player wears or carries do not count as hiding them.
+func worn(n: Node) -> void:
+	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false) + ([n] if n is MeshInstance3D else []):
+		mi.material_override = MascotModel.marked(mi.material_override)
+
 ## Body for a special surface (bounce, conveyor...) so ground probes can read its info.
 func _surface_body(surface: Dictionary) -> StaticBody3D:
 	var b := StaticBody3D.new()

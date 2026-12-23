@@ -4,7 +4,8 @@ extends Node3D
 ##   godot --path . res://tests/mascot_test.tscn -- --shots <dir>     (also saves pictures)
 
 const CLIPS := ["Idle", "LookAround", "Walk", "Run", "JumpStart", "Jump", "Fall", "Land", "Wave", "Victory", "Dance",
-		"Dive", "Grab", "Hold", "Stumble", "KnockBack", "Tumble", "GetUp", "Eliminated"]
+		"Dive", "Grab", "Hold", "Stumble", "KnockBack", "Tumble", "GetUp", "Eliminated",
+		"Stop", "Ready", "Stretch", "Slide", "Climb"]
 
 
 func _ready() -> void:

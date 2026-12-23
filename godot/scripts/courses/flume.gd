@@ -36,6 +36,12 @@ func _init() -> void:
 		var lim := q.z
 		checkpoints.append({"test": func(p: Vector3) -> bool: return p.z < lim, "spawn": {"x": [q.x - 2.2, q.x + 2.2], "y": q.y + 1.2, "z": [q.z - 0.5, q.z - 1.5], "yaw": PI}})
 
+func way() -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for i in 33:
+		out.append(at(LEN * i / 32.0))
+	return out
+
 static func bend(u: float) -> float:
 	var ease_in := smoothstep(0.0, 60.0, u) * (1.0 - smoothstep(LEN - 60.0, LEN - 8.0, u))
 	return (sin(u / 31.0) * 17.0 + sin(u / 73.0) * 13.0) * ease_in

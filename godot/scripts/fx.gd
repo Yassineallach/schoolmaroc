@@ -41,6 +41,10 @@ func _batch(kind: String, mesh: Mesh, glow: float) -> void:
 		mat.emission_enabled = true
 		mat.emission = Color(1, 0.92, 0.7)
 		mat.emission_energy_multiplier = glow
+	# puffs in front of the racer do not count as hiding them (see MascotModel.SHAPE_SHADER)
+	mat.stencil_mode = BaseMaterial3D.STENCIL_MODE_CUSTOM
+	mat.stencil_flags = BaseMaterial3D.STENCIL_FLAG_WRITE
+	mat.stencil_reference = MascotModel.MARK
 	var mi := MultiMeshInstance3D.new()
 	mi.multimesh = mm
 	mi.material_override = mat

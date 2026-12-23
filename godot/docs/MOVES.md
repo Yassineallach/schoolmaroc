@@ -8,6 +8,32 @@ one player on a console, five rounds), frame by frame. The camera was measured b
 Wobble Rush: version 1.4, the same moves played by `tests/moves_test.tscn` through the real game camera.
 Pixels are always for a 1920x1080 picture. "Px" at the camera = how far the player moves away from their usual place on the screen.
 
+## Version 1.5: what was done about gaps 1 to 8 and 10
+
+All clips and camera settings below were made for this game (`tools/blender/mascot_rig.py`, `scripts/follow_cam.gd`).
+
+| Gap | 1.4 | 1.5 |
+|---|---|---|
+| 1 Arms while running, average on each side | 13 % of the body height | 22 %, up to 41 % at the widest point (the character's arms are short) |
+| 2 Knocked over until standing | 1.0-1.8 s in 12 of 16 tries, 2.4 s or more in 4; stiff | 1.25-1.75 s in 12 of 12 tries; limp arms and legs, pushes itself up from where it lies |
+| 3 Race flights, lowest share of course in the picture | 0-19 % | 32-47 %; Cannon Cove 6 and Brolly Drop 2, where the course itself crosses open sea |
+| 4 Racer moves on the screen: jump / turn / hit | 128 / 43 / 157 px | 48 / 26 / 26 px |
+| 4 Racer's size, standing and at full speed | 142 and 128 px | 153 and 149 px |
+| 5 Hidden behind something | not visible | even grey shape, also with hats and things that are carried |
+| 6 Start line | everybody only breathes | waving, dancing, stretching, crouching for GO; JUMP, DIVE and GRAB are emotes for the player |
+| 7 Coming back, changing the watched racer | camera swings through the course | hard cut |
+| 8 Dive | crawling pose | flat body, arms spread, own slide |
+| 10 Invert the camera | no | Settings > *Invert camera up/down* |
+
+Also new: braking when you let go at full speed, an own clip for climbing a ledge, cheering towards the camera.
+
+**Mistake found on the way:** after every hit-pause the physics caught up in one go, so the racer jumped up to 1.6 m within one picture.
+Now the physics really stands still during the pause. Most of the 157 px came from this.
+
+Still open: gap 9, staged scenes between the rounds and for the winner.
+
+The rest of this page is the comparison as it was measured with version 1.4.
+
 ## The gaps, most important first
 
 1. **Run**: our arms stay at the body (13 % of the body height on each side, Fall Guys 30-37 %), so from behind the run hardly reads.

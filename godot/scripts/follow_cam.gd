@@ -4,10 +4,11 @@ extends Camera3D
 
 var yaw := 0.0
 var pitch := 0.32
-var dist := 9.5
+var dist := DIST
 var smooth := Vector3.ZERO
 var last_manual := -100.0
 var sensitivity := 1.0
+var invert := false
 var auto_align := true
 var shake_amt := 0.0
 ## Springs that kick the picture: field of view and height. Both always return to rest.
@@ -22,13 +23,19 @@ var hold_height := false
 var ground_y := 0.0
 var noise := FastNoiseLite.new()
 const FOV := 62.0
+const DIST := 8.8
 var mode := "follow"
 var fly_curve: Curve3D
 var fly_t := 0.0
 var fly_dur := 1.0
 var clock := 0.0
-## Arena flights keep looking at this point; null looks ahead along the course.
+## Arena flights keep looking at this point.
 var fly_focus = null
+## Race flights: first along the whole course, then a cut to the faces at the start line and round behind the racer.
+const TOUR := 0.66            # share of the time for the first shot
+var racer = null
+## Dies down after a cut: the new picture settles into place instead of just standing there.
+var settle := 0.0
 ## Whatever solid stands between camera and racer: rise above it, or slide in front of it if that is not enough.
 ## Unseen fences, and frames that drop out of the picture by themselves, do not count.
 var ignore: Array[RID] = []
@@ -45,7 +52,7 @@ func _ready() -> void:
 
 func rotate_by(dx: float, dy: float) -> void:
 	yaw -= dx * 0.005 * sensitivity
-	pitch = clampf(pitch + dy * 0.004 * sensitivity, -0.15, 1.2)
+	pitch = clampf(pitch + dy * 0.004 * sensitivity * (-1.0 if invert else 1.0), -0.15, 1.2)
 	last_manual = clock
 
 func snap(p: Vector3, y := 0.0) -> void:
@@ -56,6 +63,16 @@ func snap(p: Vector3, y := 0.0) -> void:
 	ground_y = p.y
 	follow(0.0, p, true)
 
+## A hard cut to somewhere else (back at a checkpoint, or another racer), never a swing through the course.
+func cut(p: Vector3, y = null) -> void:
+	if y != null:
+		yaw = y
+	smooth = p
+	ground_y = p.y
+	ahead = Vector3.ZERO
+	settle = 0.0 if G.calm() else 1.0
+	follow(0.0, p, true)
+
 ## Ground-plane basis for movement relative to the camera.
 func forward() -> Vector2:
 	return Vector2(-sin(yaw), -cos(yaw))
@@ -63,8 +80,11 @@ func forward() -> Vector2:
 func right() -> Vector2:
 	return Vector2(cos(yaw), -sin(yaw))
 
-func start_flyover(points: Array[Vector3], duration: float, focus = null) -> void:
+## points: where the camera flies (arenas, looking at `focus`), or the middle of the way to the finish (races:
+## then `start` is where the racer waits).
+func start_flyover(points: Array[Vector3], duration: float, focus = null, start = null) -> void:
 	fly_focus = focus
+	racer = start
 	mode = "fly"
 	fly_curve = Curve3D.new()
 	for i in points.size():
@@ -83,17 +103,44 @@ func start_flyover(points: Array[Vector3], duration: float, focus = null) -> voi
 
 func _fly(dt: float) -> void:
 	fly_t = minf(1.0, fly_t + dt / fly_dur)
+	if fly_focus == null:
+		if fly_t < TOUR or racer == null:
+			_tour(fly_t / TOUR if racer != null else fly_t)
+		else:
+			_line_up((fly_t - TOUR) / (1.0 - TOUR))
+		return
 	var k := fly_t
 	var e := 2 * k * k if k < 0.5 else 1 - pow(-2 * k + 2, 2) / 2
-	var L := fly_curve.get_baked_length()
-	var p := fly_curve.sample_baked(e * L)
-	var look := fly_curve.sample_baked(minf(L, e * L + L * 0.06 + 0.1))
-	look += Vector3(0, -4, -8)
-	if fly_focus != null:
-		look = fly_focus
+	var p := fly_curve.sample_baked(e * fly_curve.get_baked_length())
 	global_position = p
-	if p.distance_to(look) > 0.01:
-		look_at(look)
+	if p.distance_to(fly_focus) > 0.01:
+		look_at(fly_focus)
+
+## Over the course from the start to the finish, always looking down the way ahead.
+func _tour(k: float) -> void:
+	var whole := fly_curve.get_baked_length()
+	var s := (whole - 7.0) * (0.75 * k + 0.25 * smoothstep(0.0, 1.0, k))
+	var behind := fly_curve.sample_baked(clampf(s - 9.0, 0.0, whole))
+	var front := fly_curve.sample_baked(clampf(s + 9.0, 0.0, whole))
+	var dir := front - behind
+	dir.y = 0.0
+	dir = dir.normalized() if dir.length() > 0.1 else Vector3.FORWARD
+	# the highest floor nearby counts, so the view never dips into a hill
+	var at := fly_curve.sample_baked(s)
+	var floor_y := maxf(at.y, maxf(front.y, behind.y))
+	var side := dir.cross(Vector3.UP) * sin(k * TAU) * 5.0
+	global_position = Vector3(at.x, floor_y, at.z) - dir * 10.0 + side + Vector3(0, 9.0, 0)
+	look_at(at + dir * 7.0 + Vector3(0, 0.5, 0))
+
+## The faces of the crowd, then round to the place behind the racer where the game goes on.
+func _line_up(k: float) -> void:
+	var e := smoothstep(0.12, 1.0, k)
+	var a := lerpf(PI * 0.86, 0.0, e)
+	var tilt := lerpf(0.16, 0.32, e)
+	var d := lerpf(8.0, dist, e) + 2.5 * sin(e * PI)
+	var p: Vector3 = racer
+	global_position = p + Vector3(sin(a) * cos(tilt), sin(tilt), cos(a) * cos(tilt)) * d + Vector3(0, 1.2 + 1.6 * sin(e * PI), 0)
+	look_at(p + Vector3(0, lerpf(0.7, 1.4, e), 0))
 
 func shake(a: float) -> void:
 	if not G.calm():
@@ -106,8 +153,8 @@ func kick(wide: float, down := 0.0) -> void:
 		dip_v -= down
 
 func _place(more: float) -> Vector3:
-	var a := minf(pitch + more, maxf(pitch, 1.2))
-	return smooth + Vector3(sin(yaw) * cos(a), sin(a), cos(yaw) * cos(a)) * dist + Vector3(0, 1.2, 0)
+	var a := minf(pitch + more + settle * 0.16, maxf(pitch, 1.2))
+	return smooth + Vector3(sin(yaw) * cos(a), sin(a), cos(yaw) * cos(a)) * (dist + settle * 2.2) + Vector3(0, 1.2, 0)
 
 ## How much of the way from the racer to the camera is free, 0 to 1.
 func _seen(head: Vector3, pos: Vector3) -> float:
@@ -133,12 +180,13 @@ func follow(dt: float, target: Vector3, instant := false, moving := false, vel :
 	fov_kick += fov_v * sdt
 	dip_v += (-dip * 160.0 - dip_v * 16.0) * sdt
 	dip += dip_v * sdt
-	# running flat out opens the view a little, and it looks where you are heading
+	settle = maxf(0.0, settle * exp(-dt * 7.0) - dt * 0.05)
+	# only what is faster than running (a dive, a boost, a cannon shot) opens the view: at a run the racer keeps their size
 	var hs := Vector2(vel.x, vel.z).length()
 	var calm := G.calm()
-	speed_fov = lerpf(speed_fov, 0.0 if calm else clampf((hs - 5.0) * 0.75, 0.0, 6.0), 1.0 - exp(-dt * 3.0))
+	speed_fov = lerpf(speed_fov, 0.0 if calm else clampf((hs - 9.0) * 0.7, 0.0, 6.0), 1.0 - exp(-dt * 3.0))
 	fov = FOV + fov_kick + speed_fov
-	ahead = ahead.lerp(Vector3.ZERO if calm or mode != "follow" else (Vector3(vel.x, clampf(vel.y, -14.0, 0.0) * 0.8, vel.z) * 0.11).limit_length(1.3), 1.0 - exp(-dt * 2.6))
+	ahead = ahead.lerp(Vector3.ZERO if calm or mode != "follow" else (Vector3(vel.x, clampf(vel.y, -14.0, 0.0) * 0.8, vel.z) * 0.04).limit_length(0.5), 1.0 - exp(-dt * 2.6))
 	if mode == "orbit":
 		yaw += dt * 0.35
 	if auto_align and moving and mode == "follow" and clock - last_manual > 2.5:
@@ -149,10 +197,11 @@ func follow(dt: float, target: Vector3, instant := false, moving := false, vel :
 	if instant:
 		smooth = target
 	else:
-		var k := 1.0 - exp(-dt * 10.0)
+		# close behind in every direction, so the racer keeps their place in the picture in turns, jumps and hits
+		var k := 1.0 - exp(-dt * 24.0)
 		smooth.x += (target.x - smooth.x) * k
 		smooth.z += (target.z - smooth.z) * k
-		smooth.y += (target.y - smooth.y) * (1.0 - exp(-dt * (5.0 if dodge or not _in_solid(global_position) else 22.0)))        # quickly through a floor
+		smooth.y += (target.y - smooth.y) * (1.0 - exp(-dt * 24.0))
 	if instant:
 		reach = 1.0
 		lift = 0.0
@@ -177,7 +226,7 @@ func follow(dt: float, target: Vector3, instant := false, moving := false, vel :
 	if behind_t > 0.0:
 		# never look out from inside a wall
 		buried = _in_solid(head.lerp(pos, reach))
-	if behind_t > 0.12 or behind_t == 0.0 or buried:
+	if behind_t > 0.3 or behind_t == 0.0 or buried:         # until then the racer shows as a shape
 		lift = move_toward(lift, up, dt * (7.0 if buried else 2.8 if up > lift else 0.7))
 		reach = move_toward(reach, clampf(want, 0.12, 1.0), dt * (14.0 if buried else 3.5 if want < reach else 0.9))
 	if reach < 1.0:

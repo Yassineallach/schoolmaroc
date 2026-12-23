@@ -190,6 +190,8 @@ func _umbrellas(k: Kit, rnd) -> void:
 		# the player always gets the red and white one
 		var n := k._mesh(meshes[5] if c.is_player else meshes[i % 5], Mats.paint())
 		k.soft(n)
+		if c.is_player:
+			k.worn(n)
 		n.visible = false
 		brollies[c] = n
 		opened[c] = 0.0

@@ -41,6 +41,25 @@ func build(_kit: Kit, _round) -> void:
 func spawns(n: int) -> Array:
 	return Course.spawn_grid(n)
 
+## The middle of the way from the start to the finish: the flight at the start follows it.
+func way() -> Array[Vector3]:
+	var pts: Array[Vector3] = [Vector3(0, spawns(1)[0].pos.y - 1.2, 0)]
+	for n in nav:
+		var one: Dictionary = n.choose[0][0] if n.has("choose") else n
+		if one.has("p"):
+			pts.append(Vector3(0, one.p.y, one.p.z))
+	for c in checkpoints:
+		pts.append(Vector3((c.spawn.x[0] + c.spawn.x[1]) / 2.0 if nav.is_empty() else 0.0, c.spawn.y - 1.2, (c.spawn.z[0] + c.spawn.z[1]) / 2.0))
+	pts.append(Vector3((finish_area.x[0] + finish_area.x[1]) / 2.0, finish_area.get("y", 1.2) - 1.2, finish_z))
+	pts.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.z > b.z)
+	# one point every few metres is enough, and close ones would make the flight bumpy
+	var out: Array[Vector3] = [pts[0]]
+	for p in pts.slice(1, -1):
+		if out[-1].z - p.z > 9.0 and p.z - pts[-1].z > 9.0:
+			out.append(p)
+	out.append(pts[-1])
+	return out
+
 func update(_t: float, _dt: float, _round) -> void:
 	pass
 

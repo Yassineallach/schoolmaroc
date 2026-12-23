@@ -55,6 +55,14 @@ var grab_guard := 0.0        # nobody can grab this one again yet
 var bounce_cd := 0.0
 var recover_t := 0.0
 var recover_from := Basis()
+## Getting up after a knock-down: from where the body lies (seen from its new, upright place) to standing.
+var rise_from := Transform3D.IDENTITY
+var rise_t := 0.0
+var rise_len := 0.3
+var hit_from_front := false
+var teleports := 0           # counts sudden changes of place, so the camera can cut instead of swinging over
+var fidget := ""             # what it does while standing around
+var fidget_t := randf_range(0.2, 2.2)
 var celebrate := false
 var sad := false
 var cp := -1
@@ -129,6 +137,7 @@ func setup(id: int, nm: String, lk: Dictionary, player := false) -> void:
 		add_child(model)
 		if player:
 			model.add_marker()
+			model.show_through()
 		blob = MeshInstance3D.new()
 		var q := QuadMesh.new()
 		q.size = Vector2(1.5, 1.5)
@@ -193,6 +202,10 @@ func reset_state() -> void:
 	shove_cd = 0.0
 	push = Vector2.ZERO
 	last_hv = Vector2.ZERO
+	rise_t = 0.0
+	rise_len = 0.3
+	fidget = ""
+	fidget_t = randf_range(0.2, 2.2)
 	input = {"x": 0.0, "z": 0.0, "jump": false, "dive": false, "grab": false, "hold": true}
 	lock_rotation = true
 	angular_velocity = Vector3.ZERO
@@ -238,6 +251,7 @@ func respawn(pos: Vector3, y: float) -> void:
 	state_t = 0.0
 	yaw = y
 	recover_t = 0.0
+	rise_t = 0.0
 	# a moment of peace after coming back
 	hit_immune = 1.2
 	grab_guard = 1.5
@@ -265,6 +279,8 @@ func knock(dv: Vector3, strong := true) -> void:
 		grabbed_by.release_grab()
 	pending_dv += dv
 	stats.knocks += 1
+	hit_from_front = dv.dot(facing()) < 0.0
+	rise_t = 0.0
 	if strong:
 		state = "tumble"
 		state_t = 0.0
@@ -387,6 +403,7 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 		st.linear_velocity = Vector3.ZERO
 		st.angular_velocity = Vector3.ZERO
 		pending_tp = null
+		teleports += 1
 		lock_rotation = true
 		want_upright = false
 		physics_material_override.friction = 0.0
@@ -404,7 +421,10 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 	if want_upright:
 		want_upright = false
 		recover_from = st.transform.basis.orthonormalized()
+		var lay := Transform3D(recover_from, st.transform.origin)
 		st.transform = Transform3D(Basis(), st.transform.origin + Vector3(0, 0.35, 0))
+		if rise_t > 0.0:
+			rise_from = st.transform.affine_inverse() * lay * model.part.lying.affine_inverse()
 		st.angular_velocity = Vector3.ZERO
 		lock_rotation = true
 		physics_material_override.friction = 0.0
@@ -623,6 +643,7 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 				v.z = rel.y + gv.z
 				if state == "dive" and dive_ground_t > 0.32:
 					state = "getup"
+					rise_len = 0.3
 					state_t = 0.0
 					model.kick(1.5)
 			if state_t > 2.5:
@@ -633,8 +654,9 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 				rel = _move_towards(rel, mv * 2.0, 30.0 * dt)
 			v.x = rel.x + gv.x
 			v.z = rel.y + gv.z
-			if state_t > (0.3 if state == "getup" else 0.5):
+			if state_t > (rise_len if state == "getup" else 0.5):
 				state = "normal"
+				rise_len = 0.3
 				state_t = 0.0
 		"climb":
 			# straight up first, then over the edge
@@ -649,20 +671,32 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 				v = facing() * 2.0
 				model.kick(2.4)
 		"tumble":
-			var hs := Vector2(v.x, v.z).length()
+			# a limp body does not roll on for ever: it drags on the floor, more and more
+			var rel := Vector2(v.x - gv.x, v.z - gv.z)
+			if grounded and state_t > 0.2:
+				rel = _move_towards(rel, Vector2.ZERO, lerpf(3.0, 15.0, smoothstep(0.2, 1.1, state_t)) * slip * dt)
+				v.x = rel.x + gv.x
+				v.z = rel.y + gv.z
+				st.angular_velocity *= exp(-dt * lerpf(0.5, 4.5, smoothstep(0.3, 1.1, state_t)))
+			var hs := rel.length()
 			# pressing jump after the first bounce gets you back on your feet sooner
 			var quick := jump_buffer > 0.0 and grounded and state_t > 0.45 and hs < 6.5
-			if quick or (state_t > 0.9 and grounded and hs < 3.0) or state_t > 2.8 or (course and course.glide and not grounded and state_t > 0.7):
+			if quick or (state_t > 0.75 and grounded and hs < 3.0) or state_t > (2.0 if grounded else 2.8) or (course and course.glide and not grounded and state_t > 0.7):
 				if quick:
 					jump_buffer = 0.0
 					model.kick(3.0)
 					Sfx.play("pop", st.transform.origin, 0.6)
 				want_upright = true
-				recover_t = 0.35
-				var e := st.transform.basis.get_euler(EULER_ORDER_YXZ)
-				yaw = e.y
+				# it lies with its head somewhere: that is where it looks once it stands
+				var up := st.transform.basis.y
+				yaw = atan2(up.x, up.z) if Vector2(up.x, up.z).length() > 0.3 else st.transform.basis.get_euler(EULER_ORDER_YXZ).y
 				state = "getup"
 				state_t = 0.0
+				if grounded:
+					rise_len = 0.26 if quick else 0.45
+					rise_t = rise_len
+				else:
+					recover_t = 0.35
 			st.linear_velocity = v
 			prev_vy = v.y
 			return
@@ -781,15 +815,30 @@ func _process(dt: float) -> void:
 	if hidden_out or model == null:
 		return
 	# Model orientation: physics rotation while tumbling, otherwise the facing yaw.
-	if state == "tumble":
+	# The body is put upright in the next physics step; until then it still lies there.
+	var shown := "tumble" if state == "getup" and want_upright and rise_t > 0.0 else state
+	if shown == "tumble":
 		model.transform.basis = Basis(Vector3.UP, 0.0)
+		model.position = Vector3.ZERO
 	else:
+		if celebrate and grounded:
+			# cheer into the camera
+			var eye := get_viewport().get_camera_3d()
+			if eye:
+				yaw = lerp_angle(yaw, atan2(eye.global_position.x - global_position.x, eye.global_position.z - global_position.z), minf(1.0, dt * 7.0))
 		var target := Basis(Vector3.UP, yaw)
-		if recover_t > 0.0:
+		model.position = Vector3.ZERO
+		if rise_t > 0.0:
+			# roll onto the belly and pull the feet in, while the clip pushes the body up
+			var k := smoothstep(0.0, 0.7, 1.0 - rise_t / rise_len)
+			rise_t -= dt
+			model.transform = Transform3D(Basis(rise_from.basis.get_rotation_quaternion().slerp(target.get_rotation_quaternion(), k)), rise_from.origin * (1.0 - k))
+		elif recover_t > 0.0:
 			var k := 1.0 - recover_t / 0.35
 			model.transform.basis = Basis(recover_from.get_rotation_quaternion().slerp(target.get_rotation_quaternion(), k))
 		else:
 			model.transform.basis = target
+	_fidget(dt)
 	var v := linear_velocity
 	var sp := Vector2(v.x - ground_vel.x, v.z - ground_vel.z).length()
 	_trail(dt, sp)
@@ -797,8 +846,11 @@ func _process(dt: float) -> void:
 	var fx := facing()
 	model.animate(dt, {
 		"lean": Vector2(push.x * fx.z - push.y * fx.x, push.x * fx.x + push.y * fx.z) if state != "tumble" else Vector2.ZERO,
-		"speed": sp, "vy": v.y, "grounded": grounded, "state": state,
+		"speed": sp, "vy": v.y, "grounded": grounded, "state": shown,
 		"grabbing": grab_target != null, "gliding": gliding, "celebrate": celebrate and grounded, "sad": sad,
+		"still": absf(input.x) + absf(input.z) < 0.1 and grabbed_by == null, "slide": state == "dive" and dive_ground_t > 0.0, "back": hit_from_front,
+		"rise": rise_len, "flat": rise_t > 0.0, "spin": angular_velocity.length() if state == "tumble" else 0.0,
+		"reach": input.grab and state == "normal" and not (round_ref and round_ref.course and round_ref.course.action != ""), "fidget": fidget,
 	})
 	if has_shadow:
 		blob.visible = true
@@ -807,6 +859,44 @@ func _process(dt: float) -> void:
 		blob.global_transform = Transform3D(Basis().scaled(Vector3(s, 1, s)), Vector3(global_position.x, shadow_y + 0.03, global_position.z))
 	else:
 		blob.visible = false
+
+## Something to do for whoever stands around: wave, look about, stretch and hop at the start line, crouch just
+## before GO, look around when left alone during the round. Emotes of the player come through emote().
+func _fidget(dt: float) -> void:
+	if round_ref == null or state != "normal" or not grounded or celebrate or sad or Vector2(linear_velocity.x - ground_vel.x, linear_velocity.z - ground_vel.z).length() > 0.35 or absf(input.x) + absf(input.z) > 0.1:
+		fidget = ""
+		fidget_t = randf_range(3.5, 6.0)
+		return
+	var waiting: bool = round_ref.phase in ["loading", "intro", "countdown"]
+	if round_ref.phase == "countdown" and round_ref.countdown < 0.42:
+		fidget = "JumpStart"
+		fidget_t = 4.0
+		return
+	if fidget == "JumpStart":
+		fidget = ""
+	fidget_t -= dt
+	if waiting and fidget == "" and fidget_t > 2.5:
+		fidget_t = randf_range(0.0, 1.6)
+	if fidget_t > 0.0:
+		return
+	if fidget != "":
+		fidget = ""
+		fidget_t = randf_range(0.3, 1.5) if waiting else randf_range(4.0, 8.0)
+		return
+	if waiting:
+		fidget = ["Ready", "Ready", "Wave", "Wave", "LookAround", "Stretch", "Dance", "Victory"].pick_random()
+	else:
+		fidget = ["LookAround", "LookAround", "Stretch"].pick_random()
+	fidget_t = model.player.get_animation(fidget).length * (1 if fidget in ["LookAround", "Stretch"] else 2)
+
+## The player's own choice while everybody waits for GO.
+func emote(clip: String) -> void:
+	if state != "normal" or not grounded:
+		return
+	fidget = clip
+	fidget_t = model.player.get_animation(clip).length * 2.0
+	if clip == "Victory":
+		Sfx.voice("yay", self, 0.6)
 
 ## Footsteps, running puffs and the streak behind a dive.
 func _trail(dt: float, sp: float) -> void:

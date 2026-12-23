@@ -269,19 +269,67 @@ def _walk(u):
 
 @anim("Run", 0.56, True)
 def _run(u):
+    """Arms held out like a tightrope walker and see-sawing with every step: reads from behind and from far away."""
     p = MPose()
     hop = abs(S(u + 0.05))
-    p.air = 0.040 * max(0.0, hop - 0.35) / 0.65
+    p.air = 0.045 * max(0.0, hop - 0.35) / 0.65
     for s, ph in SIDES:
         c = (u + ph) % 1.0
         f = C(c)
+        sw = C(u + ph + 0.04)                           # +1 while the leg on this side reaches forward
         p.foot(s, fwd=0.15 * f, up=0.095 * max(0.0, -S(c)) ** 0.8, pitch=lerp(-30, 14, 0.5 + 0.5 * f))
-        p.arm(s, up=26 - 44 * C(u + ph + 0.02), raise_=16, open_=6, bend=10 + 8 * S(u + ph), wrist=6 * S(u + ph + 0.1))
-    p.l("torso", 0.010 * S(u + 0.25), 0, 0.004 + 0.012 * hop)
+        p.arm(s, up=10 - 24 * sw, raise_=88 - 15 * sw + 5 * S(2 * u + 0.1), open_=18 - 10 * sw,
+              bend=8 - 8 * sw, wrist=12 * S(u + ph - 0.12))
+    p.l("torso", 0.014 * S(u + 0.25), 0, 0.004 + 0.012 * hop)
     p.squash(0.955 + 0.085 * hop)
-    p.r("torso", 11, 4.5 * S(u + 0.25), 9 * C(u)).r("spine", 5, 0, -5 * C(u - 0.03)).r("chest", 2, 0, -5 * C(u - 0.06))
+    p.r("torso", 10, 5.5 * S(u + 0.25), 9 * C(u)).r("spine", 5, 0, -5 * C(u - 0.03)).r("chest", 2, 0, -5 * C(u - 0.06))
     p.r("head", -9 + 3 * S(2 * u + 0.25), -2 * S(u + 0.2), -1.5 * C(u))
     return p
+
+
+@anim("Stop", 0.5, False)
+def _stop(u):
+    """Brakes: feet out in front, arms swing forward past the body, then it stretches tall and settles."""
+    p = MPose()
+    brake = ease_out(seg(u, 0, 0.18)) * (1 - ease(seg(u, 0.18, 0.46)))
+    tall = math.sin(math.pi * seg(u, 0.24, 0.66))
+    rest = spring(seg(u, 0.60, 1), 1.0, 4.0) * (u > 0.60)
+    p.squash(1 - 0.09 * brake + 0.085 * tall - 0.03 * rest).lean(-13 * brake + 4 * tall, 3 * rest, 0).r("head", 9 * brake - 4 * tall)
+    out = 1 - ease(seg(u, 0.10, 0.52))
+    for s, k in (("L", 1), ("R", -1)):
+        p.arm(s, up=46 * brake - 14 * tall + 4 * rest, raise_=60 * out + 22 * tall + 5 * (1 - out) + 5 * rest, open_=20 * out, wrist=-16 * brake + 10 * tall)
+        p.foot(s, fwd=(0.10 if k > 0 else 0.02) * brake, pitch=(20 if k > 0 else 6) * brake)
+    return p.blink(0.7 * tall * (u < 0.5))
+
+
+@anim("Ready", 1.2, True)
+def _ready(u):
+    """Warming up at the start line: little hops from foot to foot, arms pumping."""
+    p = MPose()
+    hop = abs(S(u))
+    side = 1 if u % 1.0 < 0.5 else -1
+    p.air = 0.055 * max(0.0, hop - 0.25) / 0.75
+    p.squash(0.93 + 0.10 * hop).l("torso", 0.022 * S(u), 0, 0).lean(4, 4.5 * S(u), 7 * S(u)).r("head", -3, -3 * S(u - 0.04), 2 * S(u))
+    for s, k, ph in (("L", 1, 0.0), ("R", -1, 0.5)):
+        lift = max(0.0, S(u + ph + 0.5))
+        p.foot(s, up=0.075 * lift, pitch=-20 * lift, fwd=0.02 * lift)
+        p.arm(s, up=34 + 26 * S(u + ph), raise_=34 + 8 * hop, open_=18, bend=34 + 16 * S(u + ph), wrist=6 * S(2 * u + ph))
+    return p.blink(blink_at(u, 0.32, width=0.05))
+
+
+@anim("Stretch", 2.6, True)
+def _stretch(u):
+    """Side bends before the race, one arm over the head, then the other."""
+    p = MPose()
+    a = math.sin(math.pi * seg(u, 0.02, 0.46)) ** 0.7
+    b = math.sin(math.pi * seg(u, 0.52, 0.96)) ** 0.7
+    d = a - b
+    pulse = 1 + 0.16 * S(6 * u)
+    p.squash(1 + 0.03 * (a + b)).l("torso", -0.018 * d, 0, 0).lean(-2, -19 * d * pulse, 0).r("head", 0, -5 * d, 4 * d)
+    p.arm("L", up=60 * b + 4, raise_=112 * b + 10 + 14 * a, open_=88 * b, bend=0, wrist=-14 * b)
+    p.arm("R", up=60 * a + 4, raise_=112 * a + 10 + 14 * b, open_=88 * a, bend=0, wrist=-14 * a)
+    p.foot("L", out=0.014).foot("R", out=0.014)
+    return p.blink(max(blink_at(u, 0.5, width=0.03), 0.75 * max(a, b) ** 3))
 
 
 def _crouch(p, k):
@@ -376,21 +424,56 @@ def _dance(u):
     return p.blink(blink_at(u, 0.5, width=0.05))
 
 
-def _prone(p, k):
-    p.r("hips", 84 * k)
-    p.squash(1 + 0.05 * k).lean(-34 * k).r("head", -20 * k)          # look where it is going
+def _prone(p, k, arch=1.0):
+    p.r("hips", 88 * k).l("hips", 0, 0.40 * k, 0)      # lies across the middle of the capsule, not in front of it
+    p.squash(1 + 0.05 * k).lean(-17 * k * arch).r("head", -24 * k * arch)          # look where it is going
     for s in ("L", "R"):
         p.foot(s, pitch=-38 * k, up=-0.012 * k)
+
+
+def _star_arms(p, k, flap=0.0):
+    """Both arms straight out to the sides, so a flat body still reads from behind."""
+    for s in ("L", "R"):
+        p.arm(s, up=0, raise_=92 * k, open_=(44 + 14 * flap) * k, wrist=-8 * k)
 
 
 @anim("Dive", 0.5, False)
 def _dive(u):
     p = MPose()
-    k = back_out(seg(u, 0, 0.6), 1.0)
+    k = back_out(seg(u, 0, 0.55), 1.0)
     _prone(p, k)
     p.air = 0.20 * math.sin(math.pi * seg(u, 0.0, 0.85))
-    for s in ("L", "R"):
-        p.arm(s, up=88 * ease_out(seg(u, 0, 0.45)), raise_=66 * k, open_=84 * k)
+    _star_arms(p, back_out(seg(u, 0.05, 0.5), 1.6), S(2 * u) * (1 - u))
+    for s, ph in (("L", 0.0), ("R", 0.5)):
+        p.foot(s, up=0.05 * k * (0.5 + 0.5 * S(2 * u + ph)), out=0.05 * k)
+    return p.eyes(1 + 0.07 * k)
+
+
+@anim("Slide", 0.4, True)
+def _slide(u):
+    """On the belly along the floor: arms and feet up, body rocking like a boat."""
+    p = MPose()
+    _prone(p, 1.0)
+    p.lean(-5 + 3 * S(u), 0, 4 * S(u))
+    _star_arms(p, 1.0, S(u))
+    for s, ph in (("L", 0.0), ("R", 0.5)):
+        p.arm(s, open_=10 * S(u + ph))
+        p.foot(s, up=0.05 + 0.035 * S(u + ph), out=0.05)
+    return p.eyes(1.07)
+
+
+@anim("Climb", 0.42, False)
+def _climb(u):
+    """Hangs by the hands, pulls up while the legs scramble, and throws the belly over the edge."""
+    p = MPose()
+    pull = ease(seg(u, 0.12, 0.62))
+    over = ease(seg(u, 0.55, 0.92))
+    p.air = 0.02
+    p.squash(1.12 - 0.20 * pull + 0.08 * over).lean(-8 + 26 * pull - 10 * over, 6 * S(1.5 * u) * (1 - over), 0).r("head", -10 * (1 - over))
+    for s, ph in SIDES:
+        p.arm(s, up=lerp(lerp(84, 58, pull), -12, over), raise_=lerp(lerp(74, 40, pull), 24, over), open_=lerp(lerp(84, 30, pull), 4, over), bend=20 * pull * (1 - over))
+        kick = S(2 * u + ph) * (1 - over)
+        p.foot(s, up=0.03 + 0.05 * max(0.0, kick), fwd=0.07 * kick, pitch=-26 * (1 - over))
     return p
 
 
@@ -445,32 +528,39 @@ def _knockback(u):
     return p.blink(0.8 * hit * (1 - seg(u, 0.25, 0.4)))
 
 
-@anim("Tumble", 0.7, True)
+@anim("Tumble", 0.9, True)
 def _tumble(u):
-    """Curled up and flailing while physics spins the body."""
+    """Knocked over and limp: nothing is held, everything swings a little late. The game spins the body and lets
+    the arms hang (see MascotModel._limp)."""
     p = MPose()
     p.air = 0.25
-    p.squash(0.90 + 0.03 * S(u)).lean(16 + 4 * S(u), 0, 5 * S(u + 0.3))
-    for s, ph in SIDES:
-        p.arm(s, up=44 + 26 * S(u + ph), raise_=78 + 16 * S(u + ph + 0.25), open_=74, wrist=12 * S(2 * u + ph))
-        p.foot(s, fwd=0.05 + 0.03 * S(u + ph), pitch=14 + 14 * S(u + ph + 0.2))
-    return p
+    p.squash(1.02 + 0.03 * S(2 * u)).lean(-8 + 11 * S(u), 7 * S(u + 0.3), 7 * S(u + 0.55)).r("head", 9 * S(u - 0.18), 6 * S(u + 0.1), 0)
+    for s, ph in (("L", 0.0), ("R", 0.37)):
+        p.arm(s, up=18 + 22 * S(u + ph), raise_=66 + 20 * S(u + ph + 0.25), open_=30, bend=14 * S(u + ph - 0.2), wrist=20 * S(u + ph - 0.3))
+        p.foot(s, fwd=0.07 * S(u + ph + 0.1), up=-0.01 + 0.03 * C(u + ph), out=0.02, pitch=26 * S(u + ph - 0.1))
+    return p.eyes(1.08)
 
 
-@anim("GetUp", 1.1, False)
+@anim("GetUp", 0.9, False)
 def _getup(u):
+    """From the belly: hands under the chest, push the front up, pull the feet in, stand, shake it off."""
     p = MPose()
-    lie = 1 - ease(seg(u, 0.22, 0.66))
-    push = math.sin(math.pi * seg(u, 0.06, 0.60))
-    _prone(p, lie)
-    p.lean(-14 * push)
-    settle = spring(seg(u, 0.66, 1), 1.6, 4.5) * (u > 0.66)
-    p.squash(1 - 0.12 * settle)
-    shake = seg(u, 0.72, 0.80) * (1 - seg(u, 0.92, 1.0))
-    p.r("head", 0, 0, 14 * S(5 * u) * shake).r("chest", 0, 0, 6 * S(5 * u) * shake)
+    tuck = ease(seg(u, 0.0, 0.20))                      # arms come in from the sides
+    push = math.sin(math.pi * seg(u, 0.08, 0.62))
+    lie = 1 - ease(seg(u, 0.20, 0.62))
+    squat = math.sin(math.pi * seg(u, 0.36, 0.78))
+    _prone(p, lie, tuck)                                # starts straight, the way a limp body lies
+    p.lean(-20 * push + 24 * squat).r("head", -8 * push)
+    settle = spring(seg(u, 0.72, 1), 1.4, 4.5) * (u > 0.72)
+    p.squash(1 - 0.12 * squat - 0.07 * settle)
+    shake = seg(u, 0.70, 0.78) * (1 - seg(u, 0.92, 1.0))
+    p.r("head", 0, 0, 15 * S(5 * u) * shake).r("chest", 0, 0, 6 * S(5 * u) * shake)
+    down = tuck * (1 - ease(seg(u, 0.56, 0.80)))        # hands on the floor
     for s in ("L", "R"):
-        p.arm(s, up=88 * lie - 44 * push, raise_=66 * lie + 6 * push, open_=84 * lie)
-    return p.blink(blink_at(u, 0.70, width=0.06))
+        star = 1 - tuck
+        p.arm(s, up=(62 - 46 * push) * down, raise_=92 * star + 44 * down + 12 * settle, open_=44 * star + 30 * down, wrist=-24 * down)
+        p.foot(s, up=0.03 * push, out=0.02 * squat)
+    return p.blink(blink_at(u, 0.74, width=0.06))
 
 
 @anim("Eliminated", 1.8, False)

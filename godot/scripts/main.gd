@@ -17,6 +17,8 @@ var state := "boot"
 var show: Dictionary = {}
 var rnd: Round
 var intro_t := 0.0
+var cam_on: Contestant = null  # who the camera followed last, and how often that racer had been moved: tells when to cut
+var cam_moves := 0
 var last_count := -1
 var spec: Contestant
 var fast := false
@@ -303,7 +305,13 @@ func _next_round() -> void:
 		show.reached_final = true
 	cam.shake_amt = 0.0
 	# the intro card covers the lower half, so arenas sit a little higher in the picture
-	cam.start_flyover(rnd.course.flyover, 4.6, null if rnd.mode == "race" else Vector3(0, -5, 0))
+	var race := rnd.mode == "race"
+	intro_t = 6.2 if race else 4.8
+	cam.dist = FollowCam.DIST
+	if race:
+		cam.start_flyover(rnd.course.way(), intro_t, null, player.global_position)
+	else:
+		cam.start_flyover(rnd.course.flyover, intro_t - 0.2, Vector3(0, -5, 0))
 	var info := Courses.info(r.id)
 	Sfx.play_music("final" if r.final else {"race": "race", "glide": "race", "points": "bounce", "chase": "bounce", "team": "bounce", "bumper": "bounce", "splash": "bounce", "delivery": "bounce", "boss": "final", "rhythm": ""}.get(info.type, "survival"))
 	Sfx.set_crowd(0.5)
@@ -315,21 +323,22 @@ func _next_round() -> void:
 	ui.set_spectate(false)
 	ui.show_eliminated(false)
 	ui.show_intro(rnd, show.idx, show.plan.size(), show.practice)
-	intro_t = 4.8
 	last_count = -1
 	rnd.phase = "intro"
 
 func _begin_play() -> void:
 	state = "round"
 	cam.mode = "follow"
-	cam.dist = 9.5
+	cam.dist = FollowCam.DIST
 	cam.snap(player.global_position, 0.0)
+	cam_on = player
+	cam_moves = player.teleports
 	rnd.start_countdown()
 	ui.show_screen("")
 	ui.set_hud(true)
 	ui.update_hud(rnd, show.idx, show.plan.size(), show.practice)
 
-const MOVE_TIPS := ["Hold JUMP to jump higher, tap it for a short hop", "Hold GRAB at a ledge to climb up", "Knocked over? Press JUMP to get up sooner", "Press JUMP while sliding on your belly to spring up", "Somebody holding you? Tap JUMP to wriggle free"]
+const MOVE_TIPS := ["Hold JUMP to jump higher, tap it for a short hop", "Hold GRAB at a ledge to climb up", "Knocked over? Press JUMP to get up sooner", "Press JUMP while sliding on your belly to spring up", "Somebody holding you? Tap JUMP to wriggle free", "Waiting for GO? JUMP cheers, DIVE dances, GRAB waves"]
 
 func _on_go() -> void:
 	if not autoplay:
@@ -546,6 +555,8 @@ func toggle_fast() -> void:
 
 func _set_fast(on: bool) -> void:
 	fast = on
+	if hold_t > 0.0 and not get_tree().paused:
+		PhysicsServer3D.set_active(true)
 	hold_t = 0.0
 	Engine.time_scale = 3.0 if on else 1.0
 	Engine.physics_ticks_per_second = 180 if on else 60
@@ -609,6 +620,7 @@ func _on_jolt(kind: String, force: float) -> void:
 
 func _apply_settings() -> void:
 	cam.sensitivity = float(G.setting("sensitivity"))
+	cam.invert = bool(G.setting("invert_cam"))
 	cam.auto_align = bool(G.setting("auto_cam")) and (rnd == null or rnd.mode == "race")
 	var q: String = G.setting("quality")
 	if q == "auto":
@@ -634,10 +646,15 @@ func _process(dt: float) -> void:
 	clock += real_dt
 	if hold_t > 0.0 and not fast:
 		hold_t -= real_dt
-		Engine.time_scale = hold_scale if hold_t > 0.0 and not get_tree().paused else 1.0
+		var on := hold_t > 0.0 and not get_tree().paused
+		Engine.time_scale = hold_scale if on else 1.0
 		# Slowing time makes physics steps shorter. In a hit-pause they would last under a millisecond, and
-		# bodies that touch get thrown away at crazy speeds. Fewer steps of the usual length are safe.
-		Engine.physics_ticks_per_second = maxi(1, roundi(60.0 * Engine.time_scale))
+		# bodies that touch get thrown away at crazy speeds. So bodies stand still in a hit-pause (catching up
+		# afterwards would make them jump), and slow motion takes fewer steps of the usual length.
+		var still := on and hold_scale < 0.2
+		if not get_tree().paused:
+			PhysicsServer3D.set_active(not still)
+		Engine.physics_ticks_per_second = 60 if still else roundi(60.0 * Engine.time_scale)
 	_track_fps(real_dt)
 	if get_tree().paused:
 		return
@@ -657,6 +674,13 @@ func _process(dt: float) -> void:
 		var w := r * m.x + f * m.y
 		player.input.x = w.x
 		player.input.z = w.y
+		if rnd.phase == "countdown":
+			# nobody can run yet, so the buttons are for showing off
+			for b in [["jump", "Victory"], ["dive", "Dance"], ["grab", "Wave"]]:
+				if ui.controls.get(b[0]) and not (b[0] == "grab" and player.fidget == "Wave"):
+					player.emote(b[1])
+			ui.controls.jump = false
+			ui.controls.dive = false
 		if ui.controls.jump:
 			player.input.jump = true
 			ui.controls.jump = false
@@ -664,7 +688,7 @@ func _process(dt: float) -> void:
 		if ui.controls.dive:
 			player.input.dive = true
 			ui.controls.dive = false
-		player.input.grab = ui.controls.grab
+		player.input.grab = ui.controls.grab and rnd.phase != "countdown"
 		var jc := ui.controls.joy_camera()
 		if jc != Vector2.ZERO:
 			cam.rotate_by(jc.x * 900 * real_dt, jc.y * 600 * real_dt)
@@ -697,6 +721,10 @@ func _process(dt: float) -> void:
 		# the watched contestant left or is through: pick someone else
 		spec_cycle(1)
 		tg = spec if spec else player
+	if state == "round" and (tg != cam_on or tg.teleports != cam_moves):
+		cam.cut(tg.global_position, 0.0 if rnd.mode == "race" else null)
+	cam_on = tg
+	cam_moves = tg.teleports
 	var v := tg.linear_velocity
 	if tg.grounded or cam.mode != "follow":
 		cam.ground_y = tg.global_position.y

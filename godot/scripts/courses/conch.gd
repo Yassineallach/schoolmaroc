@@ -75,6 +75,7 @@ func build(k: Kit, _round) -> void:
 		parts.append([Mats.ball(lerpf(0.52, 0.1, u), 14), Transform3D(Basis(), Vector3(cos(a) * r, sin(a) * r, 0.35 - u * 1.25)), gold if i % 2 else gold.lightened(0.35)])
 	parts.append([Mats.ball(0.46, 16), Transform3D(Basis.from_scale(Vector3(1.1, 0.8, 0.5)), Vector3(0.1, 0.1, 0.72)), Color("ff9ecb")])
 	k._mesh(Mats.toy_mesh(parts), Mats.paint(), Transform3D.IDENTITY, shell)
+	k.worn(shell)
 	beam = k._mesh(Mats.tube(0.7, 0.4, 16.0, 20), Mats.glow(Color(1.0, 0.8, 0.25, 0.22)))
 	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var ring := TorusMesh.new()
@@ -83,6 +84,7 @@ func build(k: Kit, _round) -> void:
 	ring.rings = 30
 	ring.ring_segments = 6
 	halo = k._mesh(ring, Mats.mat(Mats.YELLOW, 0.4, 0.0, Mats.YELLOW, 0.9))
+	k.worn(halo)
 	halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func spawns(n: int) -> Array:

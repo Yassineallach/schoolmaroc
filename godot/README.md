@@ -80,11 +80,12 @@ font Fredoka, under the SIL Open Font License (see `assets/fonts/OFL.txt`).
 - **Bots:** five personalities: speedy, steady, bully, chaotic and clumsy. They have skill, caution and mistakes, plan routes, time hazards, grab rivals and pick lanes.
 - **Spectating:** after you qualify or are eliminated you can watch the others, cycle between them or fast-forward.
 - **Customization:** the original character or the dinosaur costume, colours, patterns, hats and extras. Items unlock by level and by wins, and progress is saved locally in `user://save.json`.
-- **Settings:** music, game and menu volume, reduced motion (no camera shake or flights, less confetti), changeable keys, camera sensitivity, auto-centre camera, touch-control size, left-handed layout, graphics (Auto, Low, Medium, High), bot skill, qualifying spots, FPS counter and reset progress.
+- **Settings:** music, game and menu volume, reduced motion (no camera shake or flights, less confetti), changeable keys, camera sensitivity, inverted camera, auto-centre camera, touch-control size, left-handed layout, graphics (Auto, Low, Medium, High), bot skill, qualifying spots, FPS counter and reset progress.
 - **Mobile:**
   - Floating joystick, JUMP, DIVE and GRAB buttons, and drag-to-look.
   - Auto quality lowers resolution scale, shadows and MSAA when the frame rate drops.
   - Pauses when the app goes to the background; the Android back button works.
+- **Before the start:** the racers wave, dance and stretch. JUMP, DIVE and GRAB are your own emotes during the countdown.
 - **Desktop and gamepad:**
   - Keyboard: WASD or arrows to move, Space to jump, Shift to dive, E to grab, Esc to pause. Keys can be changed in Settings.
   - Gamepad: left stick to move, right stick for the camera, A to jump, B or X to dive, LB or RB to grab.
@@ -125,7 +126,7 @@ It leaves out the `tests/` and `tools/` folders, the Blender files, the preview 
 | `godot --headless --path godot res://tests/show_test.tscn -- 1 teeter,honeycomb,hammer,summit` | Plays a full show (intro, rounds, results, final, victory, rewards) with the player on autopilot. Give a show name (`classic`, `quick`, `raceday`, `mixup`) to let the director choose. |
 | `godot --path godot --rendering-driver opengl3 res://tests/look_test.tscn -- /tmp/shots` | Saves sheets of the player character: moves, hats, extras, patterns, costume colours. |
 | `godot --path godot --rendering-driver opengl3 res://tests/shots.tscn -- /tmp/shots menu` | Saves screenshots of the menu screens. Pass `flow`, `pause` or a course id for other scenes, or `at <course id> 8 20 30` for pictures at chosen seconds. |
-| `godot --headless --fixed-fps 60 --path godot res://tests/feel_test.tscn` | Checks every move (short hop, climb, slide jump, quick get-up, bounce, lean) and that every sound exists. |
+| `godot --headless --fixed-fps 60 --path godot res://tests/feel_test.tscn` | Checks every move (short hop, climb, slide jump, knock-down and get-up, braking, emotes, bounce, lean) and that every sound exists. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/rules_test.tscn` | Tries to break the rules: photo finishes, falls in the same moment, ties, empty rounds, odd player counts. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/rounds_test.tscn` | Checks the rules of the thirteen newer rounds, and the show plans. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/flow_test.tscn` | Checks skipping ahead, quitting, spectating and wriggling free in the real game. |

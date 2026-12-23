@@ -4,6 +4,8 @@ extends Node
 
 class Yard extends Node3D:
 	var course = null
+	var phase := "play"
+	var countdown := 0.0
 	## Stand-in for a round: just enough for one or two racers.
 	var contestants: Array = []
 	var watch: Contestant
@@ -19,6 +21,7 @@ var c: Contestant
 var failed := 0
 
 func _ready() -> void:
+	process_priority = 1000
 	yard = Yard.new()
 	add_child(yard)
 	yard.kit = Kit.new(yard)
@@ -76,6 +79,71 @@ func _ready() -> void:
 	var quick := await _tumble(true)
 	_ok("pressing jump gets you up sooner", quick < slow, "%.2f s / %.2f s" % [quick, slow])
 
+	# knocked over: goes limp, and gets up from where it lies without a jump in the picture
+	var longest := 0.0
+	var leap := 0.0
+	var leap_at := ""
+	var limp_seen := true
+	for n in 6:
+		await _at(Vector3(0, 0.9, 10))
+		c.knock(Vector3([9, -7, 0, 3, -10, 5][n], 4 + n, [0, 5, -11, 13, -4, -8][n]), true)
+		var t := 0.0
+		var last := Vector3.ZERO
+		await _steps(2)
+		while c.state != "normal" and t < 5.0:
+			await get_tree().physics_frame
+			t += 1.0 / 60.0
+			var at := head_at             # as drawn in the last picture
+			if last != Vector3.ZERO:
+				if at.distance_to(last) > leap:
+					leap = at.distance_to(last)
+					leap_at = "%s/%s after %.2f s" % [c.state, c.model.clip, c.state_t]
+			last = at
+			limp_seen = limp_seen and (c.state != "tumble" or c.model.clip == "Tumble")
+		longest = maxf(longest, t)
+	_ok("nobody rolls on for ever", longest < 2.6, "%.2f s" % longest)
+	_ok("limp while it is knocked over", limp_seen, "")
+	_ok("lying and getting up fit together", leap < 0.42, "head moves %.2f m at most from one picture to the next, %s" % [leap, leap_at])
+
+	# braking
+	await _at(Vector3(0, 0.9, 20))
+	c.input.z = -1.0
+	await _steps(60)
+	c.input.z = 0.0
+	var braked := false
+	for i in 30:
+		await get_tree().process_frame
+		braked = braked or c.model.clip == "Stop"
+	_ok("letting go at full speed brakes", braked, "")
+
+	# standing around
+	await _at(Vector3(0, 0.9, 5))
+	yard.phase = "countdown"
+	yard.countdown = 9.0
+	var seen := {}
+	for i in 900:
+		await get_tree().process_frame
+		seen[c.fidget] = true
+	_ok("something to do before the start", seen.size() >= 3, str(seen.keys()))
+	c.emote("Dance")
+	await _steps(4)
+	_ok("the player picks an emote", c.model.clip == "Dance", c.model.clip)
+	yard.countdown = 0.3
+	await _steps(4)
+	var ready := c.model.clip
+	yard.phase = "play"
+	await _steps(4)
+	_ok("crouches for the start and lets go", ready == "JumpStart" and c.model.clip != "JumpStart", "%s, %s" % [ready, c.model.clip])
+
+	# the camera cuts to a new place
+	var cam := FollowCam.new()
+	add_child(cam)
+	cam.snap(Vector3.ZERO, 0.0)
+	cam.cut(Vector3(40, 0, 0), 0.0)
+	_ok("the camera cuts", cam.global_position.distance_to(Vector3(40, 0, 0)) < 13.0, "%.1f m away" % cam.global_position.distance_to(Vector3(40, 0, 0)))
+	cam.queue_free()
+	_ok("only the player shows through walls", c.model.mesh.material_overlay != null and MascotModel.new().mesh.material_overlay == null, "")
+
 	# bounce pad keeps its height
 	await _at(Vector3(20, 1.3, 0))
 	var top := 0.0
@@ -116,6 +184,13 @@ func _ready() -> void:
 	_ok("every sound exists", missing.is_empty(), str(missing))
 	print("FEEL TEST ", "PASS" if failed == 0 else "%d FAILED" % failed)
 	get_tree().quit(failed)
+
+var head_at := Vector3.ZERO
+
+func _process(_dt: float) -> void:
+	if c and c.model:
+		var skel := c.model.skeleton
+		head_at = (skel.global_transform * skel.get_bone_global_pose(skel.find_bone("head"))).origin
 
 func _ok(what: String, good: bool, detail: String) -> void:
 	if not good:

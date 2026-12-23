@@ -58,6 +58,8 @@ func build(k: Kit, rnd) -> void:
 		ammo[c] = 0
 		var n := k._mesh(meshes[c.cid % 5], Mats.paint())
 		k.soft(n)
+		if c.is_player:
+			k.worn(n)
 		n.visible = false
 		hands[c] = n
 	for i in 40:

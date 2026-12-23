@@ -28,7 +28,8 @@ func _ready() -> void:
 	var moves := [
 		{"n": "Idle"}, {"n": "Walk", "speed": 2.0}, {"n": "Run", "speed": 8.0}, {"n": "Jump", "grounded": false, "vy": 6.0}, {"n": "Fall", "grounded": false, "vy": -4.0},
 		{"n": "Dive", "state": "dive", "grounded": false}, {"n": "Get up", "state": "getup"}, {"n": "Stun", "state": "stun"}, {"n": "Tumble", "state": "tumble"},
-		{"n": "Grab", "grabbing": true}, {"n": "Pull", "grabbing": true, "speed": 4.0}, {"n": "Happy", "celebrate": true}, {"n": "Sad", "sad": true}]
+		{"n": "Grab", "grabbing": true}, {"n": "Pull", "grabbing": true, "speed": 4.0}, {"n": "Happy", "celebrate": true}, {"n": "Sad", "sad": true},
+		{"n": "Slide", "state": "dive"}, {"n": "Climb", "state": "climb"}, {"n": "Stretch", "fidget": "Stretch"}, {"n": "Ready", "fidget": "Ready"}]
 	for skin in ["classic", "dino"]:
 		var looks := []
 		for m in moves:
@@ -48,7 +49,7 @@ func _sheet(title: String, looks: Array, moves: Array, turn: float, seconds := 0
 	for m in row:
 		m.queue_free()
 	row = []
-	var per := 7 if looks.size() <= 14 else 10
+	var per := 7 if looks.size() <= 21 else 10
 	var rows := ceili(looks.size() / float(per))
 	for i in looks.size():
 		var m := MascotModel.new(looks[i])
@@ -63,7 +64,7 @@ func _sheet(title: String, looks: Array, moves: Array, turn: float, seconds := 0
 		for i in row.size():
 			var st: Dictionary = moves[i].duplicate() if i < moves.size() else {}
 			# one-shots start late so the picture catches them half way
-			if st.get("state", "") in ["dive", "getup", "stun"] and s < steps - {"dive": 9, "getup": 4, "stun": 6}[st.state]:
+			if st.get("state", "") in ["dive", "getup", "stun", "climb"] and s < steps - {"dive": 9, "getup": 4, "stun": 6, "climb": 6}[st.state]:
 				st = {} if st.state != "getup" else {"state": "dive"}
 			row[i].animate(1.0 / 30.0, st)
 		await get_tree().process_frame

@@ -516,6 +516,7 @@ func _build_settings() -> Control:
 	a.add_child(_slider("Camera sensitivity", "sensitivity", 0.3, 2.5))
 	a.add_child(_slider("Touch controls size", "control_size", 0.7, 1.4))
 	a.add_child(_toggle("Auto-center camera", "auto_cam"))
+	a.add_child(_toggle("Invert camera up/down", "invert_cam"))
 	a.add_child(_toggle("Left-handed controls", "left_handed"))
 	b.add_child(_choice("Graphics", "quality", [["auto", "Auto"], ["low", "Low"], ["medium", "Medium"], ["high", "High"]]))
 	b.add_child(_choice("Bot skill", "difficulty", [["easy", "Easy"], ["normal", "Normal"], ["hard", "Hard"]]))

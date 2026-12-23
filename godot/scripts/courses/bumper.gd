@@ -72,6 +72,8 @@ func build(k: Kit, rnd) -> void:
 	for c in rnd.contestants:
 		var n := k._mesh(meshes[0] if c.is_player else meshes[1 + c.cid % 4], Mats.paint())
 		k.soft(n)
+		if c.is_player:
+			k.worn(n)
 		floats[c] = n
 
 static func _float_mesh(a: Color, b: Color) -> ArrayMesh:
@@ -146,6 +148,14 @@ func update(t: float, dt: float, rnd) -> void:
 	var racers: Array = rnd.contestants.filter(func(c): return not c.hidden_out)
 	for f in flips:
 		f.t += dt
+		# the arm still swings through racers it has just flicked: no second push from its round side
+		if f.t < 0.45:
+			for c in f.hit:
+				if is_instance_valid(c) and c.state != "tumble":
+					var v: Vector3 = c.linear_velocity
+					if v.y > 9.0 or Vector2(v.x, v.z).length() > 20.0:
+						var flat := Vector2(v.x, v.z).limit_length(20.0)
+						c.linear_velocity = Vector3(flat.x, minf(v.y, 9.0), flat.y)
 		f.next -= dt
 		if f.next <= 0.0 and live:
 			f.next = randf_range(1.5, 2.6)

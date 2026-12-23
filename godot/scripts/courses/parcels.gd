@@ -63,6 +63,7 @@ func build(k: Kit, _round) -> void:
 	for i in COUNT:
 		var n := k._mesh(meshes[0], Mats.paint())
 		k.soft(n)
+		k.worn(n)
 		n.visible = false
 		parcels.append({"kind": 0, "gold": false, "state": "gone", "p": Vector3.ZERO, "v": Vector3.ZERO, "by": null, "node": n, "t": 0.0, "no": null})
 	arrow = k._mesh(Mats.toy_mesh([[Mats.tube(0.0, 0.62, 0.9, 4), Transform3D(Basis(), Vector3(0, 0.0, 0)), Mats.YELLOW], [Mats.tube(0.26, 0.26, 0.7, 10), Transform3D(Basis(), Vector3(0, 0.7, 0)), Mats.YELLOW]]), Mats.paint())
