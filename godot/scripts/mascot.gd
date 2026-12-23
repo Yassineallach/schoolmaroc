@@ -13,7 +13,7 @@ const SKINS := {
 	"orange": "res://assets/characters/mascot/mascot",
 	"dino": "res://assets/characters/mascot/skins/dino",
 }
-const LOOPS: Array[String] = ["Idle", "LookAround", "Walk", "Run", "Fall", "Wave", "Victory", "Dance", "Hold", "Tumble", "Slide", "Ready", "Stretch"]
+const LOOPS: Array[String] = ["Idle", "LookAround", "Walk", "Run", "Fall", "Wave", "Victory", "Dance", "Hold", "Tumble", "Slide", "Ready", "Stretch", "Worry", "Float", "Reach", "Hoist"]
 
 ## Use the detailed model (menus, podium). Off: the light model for gameplay.
 @export var high_quality := true

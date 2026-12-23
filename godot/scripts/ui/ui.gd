@@ -954,6 +954,10 @@ func big(text: String, color := UIKit.YELLOW, dur := 1.0, size := 120) -> void:
 	big_tween.tween_property(big_label, "modulate:a", 0.0, 0.25)
 	big_tween.tween_callback(func() -> void: big_label.visible = false)
 
+func clear_toasts() -> void:
+	for ch in toast_box.get_children():
+		ch.queue_free()
+
 func toast(text: String, dur := 2.4) -> void:
 	var p := UIKit.pill(text, UIKit.INK, Color.WHITE, 20)
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -987,16 +991,48 @@ func _build_pause() -> Control:
 # ------------------------------------------------------------------ results
 
 func _build_results() -> Control:
-	var c := _screen()
+	var c := _screen(false)
+	# over the scene: what happened at the top, what comes next at the bottom
+	var top := UIKit.vbox(2)
+	top.anchor_right = 1.0
+	top.offset_top = 22
+	var head := UIKit.title("", 84, UIKit.GREEN, UIKit.INK, 20)
+	var sub := UIKit.label("", 28, Color.WHITE, UIKit.title_font, HORIZONTAL_ALIGNMENT_CENTER)
+	sub.add_theme_color_override("font_outline_color", UIKit.INK)
+	sub.add_theme_constant_override("outline_size", 10)
+	top.add_child(head)
+	top.add_child(sub)
+	c.add_child(top)
+	var row := UIKit.hbox(16)
+	row.anchor_left = 1.0
+	row.anchor_right = 1.0
+	row.anchor_top = 1.0
+	row.anchor_bottom = 1.0
+	row.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	row.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	row.offset_right = -34
+	row.offset_bottom = -30
+	row.offset_left = -34
+	row.offset_top = -30
+	var more := UIKit.button("RANKING", Callable(), Color.WHITE, 26, Vector2(190, 78))
+	var btn := UIKit.button("CONTINUE", func() -> void: main.results_continue(), UIKit.YELLOW, 32, Vector2(300, 86))
+	row.add_child(more)
+	row.add_child(btn)
+	c.add_child(row)
+	# the list of names, for whoever wants to know
+	var cover := Control.new()
+	UIKit.full(cover)
+	var bg := ColorRect.new()
+	bg.color = Color(0.16, 0.08, 0.35, 0.55)
+	UIKit.full(bg)
+	cover.add_child(bg)
 	var p := UIKit.panel(Color.WHITE, 30, 5, 26)
 	p.custom_minimum_size = Vector2(1040, 560)
 	var v := UIKit.vbox(10)
-	var head := UIKit.label("", 56, UIKit.GREEN, UIKit.title_font, HORIZONTAL_ALIGNMENT_CENTER)
-	var sub := UIKit.label("", 24, UIKit.INK, UIKit.medium_font, HORIZONTAL_ALIGNMENT_CENTER)
-	v.add_child(head)
-	v.add_child(sub)
+	var title := UIKit.label("", 34, UIKit.INK, UIKit.title_font, HORIZONTAL_ALIGNMENT_CENTER)
+	v.add_child(title)
 	var sc := ScrollContainer.new()
-	sc.custom_minimum_size = Vector2(0, 330)
+	sc.custom_minimum_size = Vector2(0, 390)
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	var grid := GridContainer.new()
 	grid.columns = 4
@@ -1004,19 +1040,30 @@ func _build_results() -> Control:
 	grid.add_theme_constant_override("v_separation", 8)
 	sc.add_child(grid)
 	v.add_child(sc)
-	var btn := UIKit.button("CONTINUE", func() -> void: main.results_continue(), UIKit.YELLOW, 32, Vector2(0, 80))
-	v.add_child(btn)
+	v.add_child(UIKit.button("CLOSE", func() -> void: cover.visible = false, UIKit.YELLOW, 28, Vector2(0, 70)))
 	p.add_child(v)
-	c.add_child(UIKit.center(p))
-	c.set_meta("parts", {"head": head, "sub": sub, "grid": grid, "btn": btn, "panel": p})
+	cover.add_child(UIKit.center(p))
+	cover.visible = false
+	c.add_child(cover)
+	more.pressed.connect(func() -> void:
+		cover.visible = true
+		UIKit.pop_in(p))
+	c.set_meta("parts", {"head": head, "sub": sub, "title": title, "grid": grid, "btn": btn, "row": row, "cover": cover})
 	return c
 
 func show_results(rnd: Round, player_q: bool, next_text: String) -> void:
 	var parts: Dictionary = screens.results.get_meta("parts")
 	parts.head.text = "QUALIFIED!" if player_q else "ELIMINATED"
 	parts.head.add_theme_color_override("font_color", UIKit.GREEN if player_q else UIKit.RED)
-	parts.sub.text = "%s  ·  %d qualified  ·  %d eliminated" % [Courses.info(rnd.course.id).name, rnd.qualified.size(), rnd.eliminated.size()]
+	parts.head.modulate.a = 0.0
+	clear_toasts()
+	var n: int = rnd.qualified.size()
+	var gone: int = rnd.contestants.size() - n
+	parts.sub.text = "Who goes on?" if not rnd.is_final else "And the winner is..."
+	parts.sub.set_meta("after", ("%d go on  ·  %d float home" % [n, gone]) if not rnd.is_final else "%s wins the show" % (rnd.qualified[0].display_name if n > 0 else "Nobody"))
+	parts.title.text = "%s  ·  %d qualified  ·  %d eliminated" % [Courses.info(rnd.course.id).name, n, rnd.eliminated.size()]
 	parts.btn.text = next_text
+	parts.cover.visible = false
 	var grid: GridContainer = parts.grid
 	for ch in grid.get_children():
 		ch.queue_free()
@@ -1050,11 +1097,18 @@ func show_results(rnd: Round, player_q: bool, next_text: String) -> void:
 			h.add_child(UIKit.label(str(c.score), 18, UIKit.PURPLE, UIKit.title_font))
 		cell.add_child(h)
 		grid.add_child(cell)
-		cell.modulate.a = 0.0
-		cell.create_tween().tween_property(cell, "modulate:a", 1.0, 0.2).set_delay(0.02 * i)
 		i += 1
 	show_screen("results")
-	UIKit.pop_in(parts.panel)
+	# a moment to look first, but never forced to wait
+	parts.row.modulate.a = 0.0
+	parts.row.create_tween().tween_property(parts.row, "modulate:a", 1.0, 0.25).set_delay(0.8)
+
+## The last bubble has left.
+func results_verdict() -> void:
+	var parts: Dictionary = screens.results.get_meta("parts")
+	parts.sub.text = parts.sub.get_meta("after")
+	parts.head.modulate.a = 1.0
+	UIKit.pop_in(parts.head)
 
 # ------------------------------------------------------------------ victory
 
@@ -1065,13 +1119,9 @@ func _build_victory() -> Control:
 	v.anchor_right = 0.5
 	v.offset_left = -500
 	v.offset_right = 500
-	v.offset_top = 30
-	var t := UIKit.title("YOU WIN!", 130, UIKit.YELLOW, UIKit.INK, 24)
+	v.offset_top = 10
+	var t := UIKit.title("YOU WIN!", 116, UIKit.YELLOW, UIKit.INK, 24)
 	v.add_child(t)
-	var sub := UIKit.label("Champion of the show!", 30, Color.WHITE, UIKit.title_font, HORIZONTAL_ALIGNMENT_CENTER)
-	sub.add_theme_color_override("font_outline_color", UIKit.INK)
-	sub.add_theme_constant_override("outline_size", 10)
-	v.add_child(sub)
 	c.add_child(v)
 	var b := UIKit.button("TAKE THE TROPHY", func() -> void: main.to_rewards(), UIKit.YELLOW, 32, Vector2(380, 86))
 	b.anchor_left = 0.5
@@ -1083,20 +1133,27 @@ func _build_victory() -> Control:
 	b.offset_top = -120
 	b.offset_bottom = -34
 	c.add_child(b)
+	c.set_meta("parts", {"title": t, "btn": b})
 	c.set_meta("on_show", func() -> void:
-		UIKit.pop_in(t)
-		b.visible = false
-		get_tree().create_timer(2.2).timeout.connect(func() -> void:
-			b.visible = true
-			UIKit.pop_in(b)))
+		for q in [t, b]:
+			q.visible = false)
 	return c
+
+## The trophy is in the winner's hands.
+func victory_verdict() -> void:
+	var parts: Dictionary = screens.victory.get_meta("parts")
+	parts.title.visible = true
+	UIKit.pop_in(parts.title)
+	get_tree().create_timer(1.2).timeout.connect(func() -> void:
+		parts.btn.visible = true
+		UIKit.pop_in(parts.btn))
 
 # ------------------------------------------------------------------ rewards
 
 func _build_rewards() -> Control:
-	var c := _screen()
+	var c := _screen(false)
 	var p := UIKit.panel(Color.WHITE, 30, 5, 30)
-	p.custom_minimum_size = Vector2(760, 0)
+	p.custom_minimum_size = Vector2(700, 0)
 	var v := UIKit.vbox(12)
 	var head := UIKit.label("SHOW COMPLETE", 50, UIKit.PURPLE, UIKit.title_font, HORIZONTAL_ALIGNMENT_CENTER)
 	v.add_child(head)
@@ -1105,7 +1162,7 @@ func _build_rewards() -> Control:
 	var lvl := UIKit.label("", 28, UIKit.INK, UIKit.title_font, HORIZONTAL_ALIGNMENT_CENTER)
 	v.add_child(lvl)
 	var bar := ProgressBar.new()
-	bar.custom_minimum_size = Vector2(600, 30)
+	bar.custom_minimum_size = Vector2(560, 30)
 	bar.show_percentage = false
 	bar.add_theme_stylebox_override("background", UIKit.box(UIKit.SOFT, 15, 3, UIKit.INK, 0, 0))
 	bar.add_theme_stylebox_override("fill", UIKit.box(UIKit.PINK, 15, 3, UIKit.INK, 0, 0))
@@ -1118,7 +1175,9 @@ func _build_rewards() -> Control:
 	h.add_child(UIKit.expand(UIKit.button("PLAY AGAIN", func() -> void: main.play_again(), UIKit.GREEN, 28)))
 	v.add_child(h)
 	p.add_child(v)
-	c.add_child(UIKit.center(p))
+	var side := UIKit.center(p)
+	side.anchor_left = 0.40
+	c.add_child(side)
 	c.set_meta("parts", {"head": head, "lines": lines, "lvl": lvl, "bar": bar, "unl": unl, "panel": p})
 	return c
 

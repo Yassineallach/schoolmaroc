@@ -78,6 +78,7 @@ font Fredoka, under the SIL Open Font License (see `assets/fonts/OFL.txt`).
 - **Colour language:** hot colours with white stripes knock you over, mint pads with a ring throw you up, blue arrows carry you, soft pinks and creams are safe floor.
 - **Sound:** six music loops with key changes, a winner's fanfare, several takes of every common effect, a voice pitch for every character, and a crowd that cheers and sighs. The music speeds up in the last 20 seconds and is muffled while paused.
 - **Bots:** five personalities: speedy, steady, bully, chaotic and clumsy. They have skill, caution and mistakes, plan routes, time hazards, grab rivals and pick lanes.
+- **Scenes** (`scripts/interlude.gd`): between rounds everybody waits on a floating grandstand, and whoever is out drifts home in a soap bubble. The winner rides up on a whale's water spout and catches the golden starfish, which also stands beside the rewards. The button to go on is there after a second.
 - **Spectating:** after you qualify or are eliminated you can watch the others, cycle between them or fast-forward.
 - **Customization:** the original character or the dinosaur costume, colours, patterns, hats and extras. Items unlock by level and by wins, and progress is saved locally in `user://save.json`.
 - **Settings:** music, game and menu volume, reduced motion (no camera shake or flights, less confetti), changeable keys, camera sensitivity, inverted camera, auto-centre camera, touch-control size, left-handed layout, graphics (Auto, Low, Medium, High), bot skill, qualifying spots, FPS counter and reset progress.
@@ -137,6 +138,7 @@ It leaves out the `tests/` and `tools/` folders, the Blender files, the preview 
 | `xvfb-run -a godot --fixed-fps 60 --path godot --rendering-method gl_compatibility res://tests/solid_test.tscn -- hammer` | Compares what you see with what is solid: things you can walk through, unseen walls, floors at the wrong height, cracks. All rounds without a name. Needs a renderer. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/monkey_test.tscn -- 25 hammer` | Twelve racers move at random among the bots; reports anybody stuck, squeezed into something, pushed through a wall, thrown too fast or knocked over by nothing. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/camera_test.tscn -- 18 tide` | Follows a racer with the game camera and measures how long something hides them, and whether the camera ends up inside a wall. |
+| `godot --headless --fixed-fps 60 --path godot res://tests/scenes_test.tscn` | Plays the scenes between rounds and for the winner with 2 to 32 racers: who floats away, what the camera sees, skipping, leaving. `-- out.png crown 1,3,5 6` takes pictures (needs a renderer). |
 | `godot --headless --fixed-fps 60 --path godot res://tests/moves_test.tscn -- moves.csv` | Plays every move once through the game camera and writes down pose, size and place on the screen (`-- x.csv flights` checks the flights at the start instead). Results: `docs/MOVES.md`. |
 | `godot --headless --path godot res://tests/settings_test.tscn` | Checks keys, reduced motion and the show planner. |
 | `python3 godot/tools/make_audio.py` | Regenerates every music track and sound effect into `assets/audio/`. Needs numpy, scipy and ffmpeg. Pass names (`menu sfx`) for only some of them. |
@@ -165,6 +167,7 @@ scripts/
   courses/         one script per course, plus a shared hex-floor arena
   stage.gd         sky, sun, lagoon, giant inflatables, the mood of each round
   mats.gd          colours, vinyl surfaces, rounded shapes
+  interlude.gd     the scenes between rounds and for the winner
   follow_cam.gd    follow, flyover and orbit camera; rises over whatever hides the racer
   fx.gd, audio.gd  particles, music and sound
   g.gd             save data, cosmetics catalogue, progression, show director

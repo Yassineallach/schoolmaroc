@@ -9,6 +9,7 @@ var player: Contestant
 var menu_stage: Node3D
 var menu_hero: MascotModel
 var menu_bots: Array = []
+var menu_trophy: Node3D
 var stage_mode := "menu"
 var stage_yaw := 0.0
 var clock := 0.0
@@ -19,6 +20,7 @@ var rnd: Round
 var intro_t := 0.0
 var cam_on: Contestant = null  # who the camera followed last, and how often that racer had been moved: tells when to cut
 var cam_moves := 0
+var scene: Interlude           # the scene between two rounds, or the winner's
 var last_count := -1
 var spec: Contestant
 var fast := false
@@ -27,7 +29,6 @@ var fps_t := 0.0
 var fps_frames := 0
 var slow_secs := 0
 var quality := "high"
-var victory_t := 0.0
 var autoplay := false
 var cust_drag := false
 
@@ -170,8 +171,18 @@ func close_customize() -> void:
 
 func _update_menu_stage(dt: float) -> void:
 	var t := clock
-	menu_hero.rotation.y = stage_yaw if stage_mode == "custom" else sin(t * 0.6) * 0.35
-	menu_hero.animate(dt, {"speed": 0.0, "grounded": true, "state": "normal", "celebrate": stage_mode == "menu" and sin(t * 0.5) > 0.7})
+	var rewards := stage_mode == "rewards"
+	var champion: bool = rewards and show.get("won", false)
+	menu_hero.rotation.y = stage_yaw if stage_mode == "custom" else ((stage_yaw + sin(t * 0.7) * 0.12) if rewards else sin(t * 0.6) * 0.35)
+	menu_hero.animate(dt, {"speed": 0.0, "grounded": true, "state": "normal", "celebrate": stage_mode == "menu" and sin(t * 0.5) > 0.7,
+		"fidget": "Hoist" if champion else (["Wave", "LookAround", "Dance"][int(t / 4.0) % 3] if rewards else "")})
+	if champion and menu_trophy == null:
+		menu_trophy = Interlude.make_trophy(null, menu_stage)
+	if menu_trophy:
+		menu_trophy.visible = champion
+		if champion:
+			menu_trophy.global_position = Interlude.over_hands(menu_hero)
+			menu_trophy.rotation = Vector3(0, menu_hero.rotation.y, sin(t * 3.9) * 0.07)
 	for m in menu_bots:
 		if m is MascotModel:
 			var ph: float = m.get_meta("hop") + dt
@@ -189,10 +200,10 @@ func _update_menu_stage(dt: float) -> void:
 		else:
 			m.position.y = 5.5 + sin(t + m.get_meta("ph")) * 0.4
 	var vp := get_viewport().get_visible_rect().size
-	if stage_mode == "custom":
+	if stage_mode in ["custom", "rewards"]:
 		var tx := 2.3 * clampf(vp.x / vp.y / 1.78, 0.8, 1.4)
-		cam.global_position = cam.global_position.lerp(Vector3(tx, 2.1, 5.2), minf(1.0, dt * 4))
-		cam.look_at(Vector3(tx, 1.45, 0))
+		cam.global_position = cam.global_position.lerp(Vector3(tx, 2.1, 5.2 if not rewards else 6.0), minf(1.0, dt * 4))
+		cam.look_at(Vector3(tx, 1.45 if not rewards else 1.9, 0))
 	else:
 		var a := sin(t * 0.15) * 0.3
 		cam.global_position = cam.global_position.lerp(Vector3(sin(a) * 7.6 - 0.4, 3.1, cos(a) * 7.6), minf(1.0, dt * 2))
@@ -224,6 +235,7 @@ func to_menu() -> void:
 
 func _end_round() -> void:
 	get_tree().paused = false
+	_end_scene()
 	if rnd:
 		rnd.release()
 		rnd.set_physics_process(false)
@@ -231,6 +243,26 @@ func _end_round() -> void:
 		rnd = null
 	fx.clear()
 	spec = null
+
+## The course makes room for a scene; the racers' models play in it.
+func _stage_scene() -> Interlude:
+	_end_scene()
+	rnd.visible = false
+	rnd.process_mode = Node.PROCESS_MODE_DISABLED
+	fx.clear()
+	stage.set_sea(Interlude.SEA)
+	stage.follow(Vector3.ZERO)
+	cam.shake_amt = 0.0
+	cam.fov_kick = 0.0
+	cam.fov_v = 0.0
+	scene = Interlude.new()
+	add_child(scene)
+	return scene
+
+func _end_scene() -> void:
+	if scene:
+		scene.end()
+		scene = null
 
 func _make_bots(n: int) -> Array:
 	var names := G.random_names(n + 1).filter(func(x): return x != G.data.name)
@@ -286,6 +318,7 @@ func _next_round() -> void:
 	rnd.setup(r.id, show.alive, r.target, r.final, stage, autoplay)
 	add_child(rnd)
 	rnd.build()
+	Interlude.prepare(show.alive.size(), r.final)
 	rnd.watch = player
 	rnd.went.connect(_on_go)
 	rnd.jolted.connect(_on_jolt)
@@ -366,9 +399,9 @@ func _on_player_qualified(_c) -> void:
 		slow_motion(0.35, 0.9 if rnd.is_final else 0.4)
 		player.celebrate = true
 		if not rnd.is_final:
-			var r := rnd
+			var r := rnd.get_instance_id()
 			get_tree().create_timer(2.2).timeout.connect(func() -> void:
-				if rnd == r and r.phase == "play":
+				if rnd and rnd.get_instance_id() == r and rnd.phase == "play":
 					ui.set_spectate(true, player.display_name)
 					ui.toast("Watch the others or press >> to fast-forward"))
 
@@ -381,9 +414,9 @@ func _on_player_eliminated(_c, at_end: bool) -> void:
 		get_tree().create_timer(1.6).timeout.connect(func() -> void: Sfx.want_muffled = false)
 		slow_motion(0.4, 0.5)
 		ui.big("ELIMINATED", UIKit.RED, 1.2, 100)
-		var r := rnd
+		var r := rnd.get_instance_id()
 		get_tree().create_timer(1.7).timeout.connect(func() -> void:
-			if rnd == r and r.phase == "play":
+			if rnd and rnd.get_instance_id() == r and rnd.phase == "play":
 				ui.controls.enabled = false
 				ui.show_eliminated(true))
 
@@ -418,6 +451,8 @@ func _on_round_end() -> void:
 		next = "SEE REWARDS"
 	elif show.idx + 1 < show.plan.size():
 		next = "FINAL ROUND" if show.plan[show.idx + 1].final else "NEXT ROUND"
+	_stage_scene().begin_stand(rnd.contestants, rnd.qualified, player, cam)
+	scene.verdict.connect(ui.results_verdict)
 	ui.show_results(rnd, player_q, next)
 
 func results_continue() -> void:
@@ -439,18 +474,26 @@ func _start_victory() -> void:
 	show.won = true
 	state = "victory"
 	Sfx.stop_music()
-	Sfx.play("victory")
-	Sfx.play("cheer", null, 1.0)
-	Sfx.set_crowd(0.8)
-	get_tree().create_timer(3.2).timeout.connect(func() -> void:
-		if state == "victory":
-			Sfx.play_music("results"))
-	cam.mode = "orbit"
-	cam.dist = 6.5
-	cam.pitch = 0.25
-	player.celebrate = true
-	victory_t = 0.0
+	Sfx.set_crowd(0.5)
+	# the drums get faster until the whale blows
+	for i in 9:
+		var at := Interlude.ERUPT * (1.0 - pow(1.0 - i / 9.0, 1.6))
+		get_tree().create_timer(at + 0.02).timeout.connect(func() -> void:
+			if state == "victory":
+				Sfx.play("drum_low", null, 0.5 + i * 0.05, 0.0, 1.0 + i * 0.03))
+	_stage_scene().begin_crown(player, rnd.contestants, cam)
+	stage.set_mood("sunset")
+	scene.verdict.connect(func() -> void:
+		Sfx.play("victory")
+		Sfx.play("cheer", null, 1.0)
+		Sfx.set_crowd(0.8)
+		_buzz(120)
+		ui.victory_verdict()
+		get_tree().create_timer(3.2).timeout.connect(func() -> void:
+			if state == "victory":
+				Sfx.play_music("results")))
 	ui.set_hud(false)
+	ui.clear_toasts()
 	ui.show_screen("victory")
 
 func to_rewards() -> void:
@@ -492,7 +535,9 @@ func to_rewards() -> void:
 	Sfx.set_crowd(0.0)
 	stage.set_mood("day")
 	_show_menu_stage(true)
-	stage_mode = "menu"
+	stage_mode = "rewards"
+	stage_yaw = 0.12
+	cam.global_position = Vector3(3.2, 2.2, 7.4)
 	ui.set_hud(false)
 	ui.set_spectate(false)
 	ui.show_eliminated(false)
@@ -666,6 +711,11 @@ func _process(dt: float) -> void:
 		intro_t -= real_dt
 		if intro_t <= 0.0:
 			_begin_play()
+	if scene:
+		scene.tick(real_dt)
+		cam.staged(real_dt)
+		Sfx.listener = cam.global_position
+		return
 	# player input
 	if state == "round" and ui.controls.enabled and not autoplay and player.status == "active":
 		var m := ui.controls.sample()
@@ -716,7 +766,7 @@ func _process(dt: float) -> void:
 			Sfx.play("tick", null, 0.8, 0.0, 1.0 if last_tick % 2 else 0.85)
 			ui.bump(ui.timer_label.get_parent())
 	# camera
-	var tg: Contestant = player if state == "victory" or spec == null or not is_instance_valid(spec) or spec.hidden_out else spec
+	var tg: Contestant = player if spec == null or not is_instance_valid(spec) or spec.hidden_out else spec
 	if tg.hidden_out or (tg == spec and tg.status != "active" and rnd.phase == "play" and rnd.alive_count() > 0):
 		# the watched contestant left or is through: pick someone else
 		spec_cycle(1)
@@ -732,11 +782,6 @@ func _process(dt: float) -> void:
 	rnd.kit.clear_view(cam.global_position, tg.global_position)
 	stage.follow(cam.smooth)
 	Sfx.listener = tg.global_position
-	if state == "victory":
-		victory_t += real_dt
-		if victory_t > 0.6:
-			victory_t = 0.0
-			Fx.confetti(player.global_position + Vector3(0, 3, 0), 30, 5.0)
 	hud_t -= real_dt
 	if hud_t <= 0.0 and state == "round":
 		hud_t = 0.2

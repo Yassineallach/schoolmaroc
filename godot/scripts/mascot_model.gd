@@ -9,7 +9,7 @@ extends Node3D
 const FEET := -0.85          # the contestant's origin is the middle of its capsule
 const SIZE := 1.5            # the model is 1 m tall
 const FILES := {"classic": "res://assets/characters/mascot/mascot", "dino": "res://assets/characters/mascot/skins/dino"}
-const LOOPS := ["Idle", "LookAround", "Walk", "Run", "Fall", "Wave", "Victory", "Dance", "Hold", "Carry", "Tumble", "Slide", "Ready", "Stretch"]
+const LOOPS := ["Idle", "LookAround", "Walk", "Run", "Fall", "Wave", "Victory", "Dance", "Hold", "Carry", "Tumble", "Slide", "Ready", "Stretch", "Worry", "Float", "Reach", "Hoist"]
 const IN_PLACE := ["JumpStart", "Jump", "Fall", "Tumble"]     # the physics does the jumping, so the clip must not rise
 const ARMS := ["shoulder", "upper_arm", "forearm", "hand"]
 const RIG := "MascotRig/Skeleton3D"

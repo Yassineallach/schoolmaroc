@@ -30,7 +30,9 @@ Also new: braking when you let go at full speed, an own clip for climbing a ledg
 **Mistake found on the way:** after every hit-pause the physics caught up in one go, so the racer jumped up to 1.6 m within one picture.
 Now the physics really stands still during the pause. Most of the 157 px came from this.
 
-Still open: gap 9, staged scenes between the rounds and for the winner.
+**Version 1.6, gap 9:** there are staged scenes now, both invented for this game (`scripts/interlude.gd`). Between rounds a floating
+grandstand and soap bubbles, 6 to 7 s, can be skipped after 1 s; for the winner a whale's water spout and a golden starfish, 5 s until the catch.
+The rewards screen shows the hero beside the panel, with the trophy after a win.
 
 The rest of this page is the comparison as it was measured with version 1.4.
 

@@ -563,6 +563,58 @@ def _getup(u):
     return p.blink(blink_at(u, 0.74, width=0.06))
 
 
+# ------------------------------------------------------------------ clips for the scenes between rounds
+@anim("Worry", 1.6, True)
+def _scene_worry(u):
+    """Waiting for the verdict: hands up to the face, knees knocking, quick looks to both sides."""
+    p = MPose()
+    shiver = S(8 * u)
+    turn = ease(seg(u, 0.10, 0.20)) - 2 * ease(seg(u, 0.45, 0.58)) + ease(seg(u, 0.86, 0.97))
+    p.squash(0.955 + 0.012 * S(2 * u)).lean(5, 1.2 * shiver, 0).r("head", 3, 2 * turn, 15 * turn)
+    for s, k in (("L", 1), ("R", -1)):
+        p.arm(s, up=82 + 4 * shiver * k, raise_=8, open_=-26, bend=34 + 5 * S(4 * u + 0.25 * k), wrist=8)
+        p.foot(s, out=-0.012 * k, yaw=-9 * k, up=0.010 * max(0.0, shiver * k))
+    return p.blink(blink_at(u, 0.32, 0.72, width=0.03))
+
+
+@anim("Float", 3.2, True)
+def _scene_float(u):
+    """Weightless in a bubble: arms and feet drift, one hand waves goodbye."""
+    p = MPose()
+    p.air = 0.05 + 0.02 * S(u)
+    p.squash(1.03 + 0.02 * S(2 * u)).lean(-4 + 3 * S(u + 0.2), 5 * S(u), 0).r("head", -5 + 2 * S(2 * u), 4 * S(u + 0.15), 7 * S(u))
+    p.arm("L", up=18 + 8 * S(u + 0.1), raise_=62 + 12 * S(u + 0.35), open_=30, wrist=10 * S(u + 0.2))
+    p.arm("R", up=48 + 4 * S(u), raise_=84 + 16 * S(4 * u), open_=74, wrist=12 * S(4 * u + 0.1))
+    for s, ph in SIDES:
+        p.foot(s, fwd=0.05 * S(u + ph), up=-0.02 + 0.02 * S(u + ph + 0.2), pitch=-22 + 12 * S(u + ph + 0.1))
+    return p.blink(blink_at(u, 0.38, 0.88, width=0.02))
+
+
+@anim("Reach", 0.8, True)
+def _scene_reach(u):
+    """Head back, both hands up to whatever comes down from the sky; little steps on the spot."""
+    p = MPose()
+    p.squash(1.04 + 0.02 * S(2 * u)).lean(-13, 2.5 * S(u), 0).r("head", -13, 0, 4 * S(u))
+    for s, ph in SIDES:
+        p.arm(s, up=70 + 10 * S(2 * u + ph), raise_=74 + 8 * S(2 * u + ph), open_=84, wrist=-10 + 12 * S(2 * u + ph + 0.1))
+        p.foot(s, up=0.030 * max(0.0, S(u + ph)), pitch=6 * max(0.0, S(u + ph)))
+    return p
+
+
+@anim("Hoist", 1.6, True)
+def _scene_hoist(u):
+    """Holds the trophy over the head and presents it to the left and to the right, bouncing in the knees."""
+    p = MPose()
+    b = abs(S(2 * u))
+    side = S(u)
+    p.squash(0.95 + 0.085 * b).l("torso", 0.030 * side, 0, 0.004 * b)
+    p.r("torso", -2, 6 * side, 9 * side).r("spine", 0, -2 * side, 3 * side).r("head", -5 - 3 * b, 3 * S(u + 0.08), 5 * side)
+    for s, k in (("L", 1), ("R", -1)):
+        p.arm(s, up=74 + 5 * b, raise_=82 + 5 * b, open_=94, wrist=-4)
+        p.foot(s, up=0.030 * max(0.0, -side * k) * b, pitch=10 * max(0.0, -side * k))
+    return p.blink(blink_at(u, 0.24, 0.74, width=0.05))
+
+
 @anim("Eliminated", 1.8, False)
 def _eliminated(u):
     """Shock, a wobble, then a sad deflating slump."""

@@ -2,14 +2,14 @@
 
 | File | Use |
 | --- | --- |
-| `orange_mascot.blend` | Editable source: light quad cage + Subdivision, skeleton, 24 clips, studio, cameras |
+| `orange_mascot.blend` | Editable source: light quad cage + Subdivision, skeleton, 28 clips, studio, cameras |
 | `mascot_hq.glb` | 22k triangles, for menus, podium and close-ups |
 | `mascot_mobile.glb` | 5.6k triangles, for gameplay with many players |
 | `renders/` | Stills, comparison with the reference, animation preview (ignored by Godot) |
 
 Both GLBs are one skinned mesh with two materials, 18 bones, 1 m tall, facing -Y in Blender and +Z in Godot.
 
-**Clips.** Loops: Idle, LookAround, Walk, Run, Fall, Wave, Victory, Dance, Hold, Tumble, Slide, Ready, Stretch.
+**Clips.** Loops: Idle, LookAround, Walk, Run, Fall, Wave, Victory, Dance, Hold, Tumble, Slide, Ready, Stretch, Worry, Float, Reach, Hoist.
 One-shots: JumpStart, Jump, Land, Dive, Grab, Stumble, KnockBack, GetUp, Eliminated, Stop, Climb.
 
 **In Godot** use `scripts/mascot.gd`, which sets the loops:

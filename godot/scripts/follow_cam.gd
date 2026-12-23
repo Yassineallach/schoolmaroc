@@ -169,17 +169,29 @@ func _in_solid(p: Vector3) -> bool:
 	q.exclude = ignore
 	return not get_world_3d().direct_space_state.intersect_point(q, 1).is_empty()
 
+func _springs(dt: float) -> void:
+	var sdt := minf(dt, 0.033)
+	fov_v += (-fov_kick * 130.0 - fov_v * 15.0) * sdt
+	fov_kick += fov_v * sdt
+	dip_v += (-dip * 160.0 - dip_v * 16.0) * sdt
+	dip += dip_v * sdt
+
+## A scene has placed the camera itself: only kicks and shakes are added.
+func staged(dt: float) -> void:
+	clock += dt
+	_springs(dt)
+	if shake_amt > 0.0:
+		shake_amt = maxf(0.0, shake_amt - dt * 0.9)
+		var s := shake_amt * shake_amt * 0.5
+		translate_object_local(Vector3(noise.get_noise_2d(clock * 28.0, 0.0), noise.get_noise_2d(0.0, clock * 28.0), 0.0) * s)
+
 func follow(dt: float, target: Vector3, instant := false, moving := false, vel := Vector3.ZERO) -> void:
 	clock += dt
 	if mode == "fly" and fly_curve:
 		fov = FOV
 		_fly(dt)
 		return
-	var sdt := minf(dt, 0.033)
-	fov_v += (-fov_kick * 130.0 - fov_v * 15.0) * sdt
-	fov_kick += fov_v * sdt
-	dip_v += (-dip * 160.0 - dip_v * 16.0) * sdt
-	dip += dip_v * sdt
+	_springs(dt)
 	settle = maxf(0.0, settle * exp(-dt * 7.0) - dt * 0.05)
 	# only what is faster than running (a dive, a boost, a cannon shot) opens the view: at a run the racer keeps their size
 	var hs := Vector2(vel.x, vel.z).length()
