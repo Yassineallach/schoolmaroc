@@ -737,13 +737,16 @@ static int make(const char* file, const string& name, int count, double seconds,
   for (auto& r : readRecipes(file)) if (r.name == name) { rc = r; got = true; }
   if (!got) { cerr << "no recipe " << name << "\n"; return 1; }
   if (hi) { rc.minLen = lo; rc.maxLen = hi; }
+  // Long solutions need room to look around in.
+  const bool vast = lo >= 50;
+  const size_t seek = vast ? 60000 : 15000, prove = vast ? 400000 : 100000;
   mutex mu;
   vector<pair<double, string>> results;
   auto t0 = chrono::steady_clock::now();
   auto spent = [&] { return chrono::duration<double>(chrono::steady_clock::now() - t0).count(); };
   auto keep = [&](const Proto& done, const string& sol, double score, const string& kin, int id) {
     Level L = done.level(); Events e = replay(L, sol);
-    Search all = bfs(L, 200000, false);
+    Search all = bfs(L, vast ? 400000 : 200000, false);
     ostringstream note;
     note << name << " score " << (int)score << " len " << sol.size() << " states " << all.st.size() << " kin " << kin << " mess " << (int)round(untidy(done)) << " look " << done.look;
     for (int k = ENTER; k < EVENTS; k++) if (e[k]) note << " " << EVENT_NAMES[k] << " " << e[k];
@@ -761,20 +764,20 @@ static int make(const char* file, const string& name, int count, double seconds,
     Rng g(seed * 977 + id);
     for (int round = 0; spent() < seconds; round++) {
       Found cur; int look = (id * 3 + round + (int)seed) % LOOKS;
-      for (int t = 0; t < 30; t++) { Proto q = sprout(rc, g, look); if (!valid(q)) continue; Found f = evaluate(q, rc, 5000); if (f.score > cur.score) cur = f; }
+      for (int t = 0; t < 30; t++) { Proto q = sprout(rc, g, look); if (!valid(q)) continue; Found f = evaluate(q, rc, vast ? 20000 : 5000); if (f.score > cur.score) cur = f; }
       double T = 8;
       Found top;
       for (int it = 0; it < 260 && spent() < seconds * 1.3; it++, T *= 0.975) {
         Proto q = cur.p; mutate(q, rc, g);
         if (!valid(q)) continue;
-        Found f = evaluate(q, rc, 15000);
+        Found f = evaluate(q, rc, seek);
         if (f.score > cur.score || exp((f.score - cur.score) / T) * 1000 > (g() % 1000)) {
           cur = f;
-          if (f.score > top.score && solveLen(f.p, 100000).size() == f.sol.size() && !idle(f.p, f.sol) && essential(f.p, rc, 100000)) top = f;
+          if (f.score > top.score && solveLen(f.p, prove).size() == f.sol.size() && !idle(f.p, f.sol) && essential(f.p, rc, prove)) top = f;
         }
       }
       if (top.score < -1e8) continue;
-      Proto done = polish(tidy(top.p, rc, 100000), rc, 100000, g, 2.5);
+      Proto done = polish(tidy(top.p, rc, prove), rc, prove, g, 2.5);
       string sol = solveLen(done, 400000);
       if ((int)sol.size() < rc.minLen || idle(done, sol)) continue;
       string kin = to_string(seed) + "." + to_string(id) + "." + to_string(round);
@@ -785,8 +788,8 @@ static int make(const char* file, const string& name, int count, double seconds,
       for (int it = 0; it < 45; it++) {
         Proto q = done; int b = pick(g, (int)q.pos.size()); Pos c = freeCell(q, q.in[b], g);
         if (it && c.r >= 0) q.pos[b] = c;
-        Found f = evaluate(q, more, 15000);
-        if (f.score > twist.score && (int)f.sol.size() >= more.minLen && !idle(f.p, f.sol) && solveLen(f.p, 100000).size() == f.sol.size() && essential(f.p, rc, 100000)) twist = f;
+        Found f = evaluate(q, more, seek);
+        if (f.score > twist.score && (int)f.sol.size() >= more.minLen && !idle(f.p, f.sol) && solveLen(f.p, prove).size() == f.sol.size() && essential(f.p, rc, prove)) twist = f;
       }
       if (twist.score > -1e8) keep(twist.p, twist.sol, twist.score, kin, id);
     }

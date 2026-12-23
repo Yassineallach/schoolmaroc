@@ -2,7 +2,6 @@ class_name GameScreen
 extends WalkScreen
 ## One level being played: animation order, sound, and the solved panel.
 
-signal menu_wanted
 signal levels_wanted
 signal next_wanted(world: int, index: int)
 
@@ -115,6 +114,25 @@ func _other_key(code: Key, echo: bool) -> void:
 				restart()
 
 
+func _pad_button(button: JoyButton, echo: bool) -> bool:
+	match button:
+		JOY_BUTTON_B, JOY_BUTTON_LEFT_SHOULDER: undo()
+		JOY_BUTTON_RIGHT_SHOULDER: redo()
+		JOY_BUTTON_Y:
+			if not echo:
+				restart()
+			return false
+		JOY_BUTTON_BACK:
+			levels_wanted.emit()
+			return false
+		_: return false
+	return true
+
+
+func _controls_changed() -> void:
+	_refresh()
+
+
 # ---- play -----------------------------------------------------------------------
 
 func _press(d: int, _fresh := true) -> void:
@@ -193,7 +211,7 @@ func _travel_back(change: Callable) -> void:
 func _refresh() -> void:
 	var words := "\n".join(Catalog.levels(world)[index].rules.map(func(rule: String) -> String: return Catalog.HOUSE_RULES[rule]))
 	if words == "" and not Progress.arrows and not Progress.has_solved_any():
-		words = "Swipe anywhere to move. Leave your finger down to keep going."
+		words = "Move with the stick or the arrows. B takes a move back." if by_pad else "Swipe anywhere to move. Leave your finger down to keep going."
 	_house_rule.text = words
 	_house_rule.visible = words != ""
 	_undo.disabled = not puzzle.can_undo()

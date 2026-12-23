@@ -4,7 +4,6 @@ extends WalkScreen
 ## straight to the next puzzle.
 
 signal level_chosen(world: int, index: int, from: Rect2)
-signal menu_wanted
 
 ## Where to start: a level to stand in front of, a world (level -1), or the open floor.
 var start := Vector2i(-1, -1)
@@ -108,7 +107,7 @@ func _count(w: int) -> String:
 func _describe() -> void:
 	var here := world_here()
 	var title := "Tuckbox"
-	var line := "Walk into a box, or tap it." if Progress.arrows else "Swipe to walk into a box, or tap it."
+	var line := "Walk into a box." if by_pad else "Walk into a box, or tap it." if Progress.arrows else "Swipe to walk into a box, or tap it."
 	var spot := _ahead()
 	if spot.x >= 0:
 		var level := Catalog.level_name(spot.x, spot.y) if spot.y >= 0 else ""
@@ -183,6 +182,27 @@ func _place_doors() -> void:
 		if door.visible:
 			var rect: Rect2 = _map.box_rects[box]
 			put(door, rect.grow(maxf(0.0, Kit.TOUCH - rect.size.x) * 0.5))
+
+
+func _pad_button(button: JoyButton, echo: bool) -> bool:
+	if echo:
+		return false
+	match button:
+		JOY_BUTTON_A:
+			var spot := _ahead()
+			if spot.x < 0:
+				if _map.next.x >= 0:
+					_choose(_map.next.x, _map.next.y, Rect2())
+			elif _map.is_open(_map.box_for(spot.x, spot.y)):
+				_enter(_map.box_for(spot.x, spot.y))
+			else:
+				Sound.play("bump", -8.0)
+		JOY_BUTTON_B: leave_world()
+	return false
+
+
+func _controls_changed() -> void:
+	_describe()
 
 
 # ---- moving ---------------------------------------------------------------------

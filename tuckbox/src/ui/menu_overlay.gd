@@ -63,9 +63,13 @@ func _fill() -> void:
 		list.add_child(_switch("Arrow buttons", "arrows"))
 		if OS.is_debug_build():
 			list.add_child(_switch("Open all (test build)", "open_all", func() -> void: progress_cleared.emit()))
+		if not Input.get_connected_joypads().is_empty() or WalkScreen.by_pad:
+			var words := Kit.label("Controller: A choose, B undo, RB redo, Y start again, Start this menu", 26)
+			words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			list.add_child(words)
 		var switches := _column(halves)
-		switches.add_child(_switch("Music", "music", func() -> void: Sound.refresh_music(Sound.QUICK_FADE)))
-		switches.add_child(_switch("Sounds", "sounds"))
+		switches.add_child(_volume("Music", "music", func() -> void: Sound.refresh_music(0.12)))
+		switches.add_child(_volume("Sounds", "sounds", func() -> void: Sound.play("cover", -4.0)))
 		switches.add_child(_switch("Vibration", "vibration"))
 		switches.add_child(_switch("Marks on boxes", "shapes"))
 		switches.add_child(_switch("Less movement", "calm"))
@@ -85,6 +89,25 @@ func _column(parent: Control) -> VBoxContainer:
 func _ask(on: bool) -> void:
 	_asking = on
 	_fill()
+
+
+func _volume(text: String, key: String, after: Callable) -> Control:
+	var row := HBoxContainer.new()
+	var name_label := Kit.label(text, 32)
+	name_label.custom_minimum_size.x = 150
+	var bar := VolumeBar.make(Progress.get(key), text + " volume")
+	bar.value_changed.connect(func(to: float) -> void:
+		Progress.set(key, to)
+		Progress.save()
+		after.call())
+	var inset := MarginContainer.new()
+	inset.add_theme_constant_override("margin_left", 12)
+	inset.add_theme_constant_override("margin_right", 12)
+	inset.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(name_label)
+	row.add_child(bar)
+	inset.add_child(row)
+	return inset
 
 
 func _switch(text: String, key: String, after := Callable()) -> Button:

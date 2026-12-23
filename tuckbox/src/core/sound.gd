@@ -3,7 +3,6 @@ extends Node
 
 const FADE := 1.8
 const QUICK_FADE := 0.7
-const MUSIC := 0.5  # as loud as this, where 1 is the file as it is
 
 ## The home note of each tune, as in tools/audio/score.py. The ringing effects are tuned to it.
 const KEYS := {
@@ -41,16 +40,16 @@ func _ready() -> void:
 
 
 func play(effect: String, db := 0.0) -> void:
-	if not Progress.sounds:
+	if Progress.sounds <= 0.0:
 		return
 	var voice := _voices[_next]
 	_next = (_next + 1) % _voices.size()
 	voice.stream = _effects[effect]
-	voice.volume_db = db
+	voice.volume_db = db + linear_to_db(_loud(Progress.sounds))
 	voice.pitch_scale = 1.0
 	if effect in ["step", "push", "bump"]:  # a little drift keeps repeated steps from sounding mechanical
 		voice.pitch_scale = randf_range(0.96, 1.04)
-	elif effect in RINGING and Progress.music and _tune != "":
+	elif effect in RINGING and Progress.music > 0.0 and _tune != "":
 		voice.pitch_scale = pow(2.0, wrapi(KEYS[_tune] - RINGS_IN, -6, 6) / 12.0)
 	voice.play()
 
@@ -68,6 +67,11 @@ func set_aside(tune: String) -> void:
 		refresh_music(QUICK_FADE)
 
 
+## Ears hear in proportions, so squaring makes the steps of the volume bar feel even.
+static func _loud(volume: float) -> float:
+	return volume * volume
+
+
 func now_playing() -> String:
 	for i in _music.size():
 		if _music[i].playing and _playing[i] == _wanted():
@@ -76,7 +80,7 @@ func now_playing() -> String:
 
 
 func _wanted() -> String:
-	return "" if not Progress.music else _aside if _aside != "" else _tune
+	return "" if Progress.music <= 0.0 else _aside if _aside != "" else _tune
 
 
 func refresh_music(sec := FADE) -> void:
@@ -102,7 +106,7 @@ func refresh_music(sec := FADE) -> void:
 		_music[free].volume_linear = 0.0
 		_playing[free] = want
 		_music[free].play(_left_at.get(want, 0.0))
-	_fade(free, MUSIC, sec)
+	_fade(free, _loud(Progress.music), sec)
 
 
 func _fade(i: int, to: float, sec: float) -> void:

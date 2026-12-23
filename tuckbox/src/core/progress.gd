@@ -1,10 +1,12 @@
 extends Node
 ## Solved levels, settings, and the half-played level, kept in user://.
 
+const MUSIC_AT_FIRST := 0.7
+const SOUNDS_AT_FIRST := 1.0
 
 var path := "user://progress.cfg"  # tests point this elsewhere
-var music := true
-var sounds := true
+var music := MUSIC_AT_FIRST  # volumes, from 0 to 1
+var sounds := SOUNDS_AT_FIRST
 var vibration := true
 var shapes := true
 var arrows := false  # arrow buttons on the screen, for those who would rather not swipe
@@ -22,8 +24,8 @@ func _ready() -> void:
 	var file := ConfigFile.new()
 	if file.load(path) != OK:
 		return
-	music = file.get_value("settings", "music", true)
-	sounds = file.get_value("settings", "sounds", true)
+	music = _volume(file.get_value("settings", "music", true), MUSIC_AT_FIRST)
+	sounds = _volume(file.get_value("settings", "sounds", true), SOUNDS_AT_FIRST)
 	vibration = file.get_value("settings", "vibration", true)
 	shapes = file.get_value("settings", "shapes", true)
 	arrows = file.get_value("settings", "arrows", false)
@@ -31,6 +33,13 @@ func _ready() -> void:
 	open_all = OS.is_debug_build() and file.get_value("settings", "open_all", false)
 	_solved = file.get_value("progress", "solved", {})
 	_resume = file.get_value("progress", "resume", {})
+
+
+## Before version 0.10 these were only on or off.
+static func _volume(saved: Variant, at_first: float) -> float:
+	if saved is bool:
+		return at_first if saved else 0.0
+	return clampf(saved, 0.0, 1.0)
 
 
 ## The phone's "remove animations" setting may change while the game is in the background.

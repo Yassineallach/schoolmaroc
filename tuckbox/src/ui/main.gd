@@ -9,6 +9,9 @@ var _moving := false
 
 
 func _ready() -> void:
+	# Godot leaves these two out of its own list for controllers.
+	_teach("ui_accept", JOY_BUTTON_A)
+	_teach("ui_cancel", JOY_BUTTON_B)
 	theme = Kit.theme()
 	get_window().size_changed.connect(_fit_tablets)
 	_fit_tablets()
@@ -20,6 +23,13 @@ func _ready() -> void:
 				_open_game(w, i, Rect2())
 				return
 	_open_map(Vector2i(-1, -1), false)
+
+
+func _teach(action: String, button: JoyButton) -> void:
+	var event := InputEventJoypadButton.new()
+	event.button_index = button
+	event.device = -1  # any controller
+	InputMap.action_add_event(action, event)
 
 
 ## Keep controls thumb-sized on tablets instead of growing with the screen.
@@ -41,7 +51,14 @@ func _notification(what: int) -> void:
 				_screen.hold_place()
 
 
-func _unhandled_key_input(event: InputEvent) -> void:
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton and event.button_index == JOY_BUTTON_START and event.pressed:
+		get_viewport().set_input_as_handled()
+		if _menu:
+			_close_menu()
+		else:
+			_open_menu()
+		return
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		_go_back()

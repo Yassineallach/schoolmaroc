@@ -1,15 +1,21 @@
 class_name WalkScreen
 extends Control
-## A board you walk on, by swiping anywhere, with keys, or with arrow buttons if they are
-## switched on in the settings.
+## A board you walk on, by swiping anywhere, with keys, with a game controller, or with arrow
+## buttons if they are switched on in the settings.
 ## The levels and the map are both this.
+
+signal menu_wanted
 
 const SWIPE := 56.0  # 28 dp of finger travel per step
 const FIRST_REPEAT := 0.25
 const SWIPE_REPEAT := 0.4  # longer, so a finger left resting after a stroke does nothing
 const NEXT_REPEAT := 0.13
+const STICK_ON := 0.55  # how far a stick leans before it counts, and before it lets go
+const STICK_OFF := 0.35
 const SMALL := 104.0
 const GAP := 12.0
+
+static var by_pad := false  # the player last used a game controller
 
 var paused := false
 var done := false  # nothing left to walk for; arrows go to the buttons
@@ -21,6 +27,10 @@ var _swipes := {}  # touch index -> where the current stroke started
 var _swiped := false  # the last touch was a stroke, so it is not also a tap
 var _held_dir := -1
 var _held_for := 0.0
+var _stick := Vector2.ZERO
+var _stick_dir := -1
+var _held_button := JOY_BUTTON_INVALID  # one that repeats
+var _button_for := 0.0
 
 
 ## Try to move. `fresh` is false while an arrow is only being held.
@@ -34,6 +44,16 @@ func refresh() -> void:
 
 
 func _other_key(_code: Key, _echo: bool) -> void:
+	pass
+
+
+## Returns true for a button that does its work again while it is held.
+func _pad_button(_button: JoyButton, _echo: bool) -> bool:
+	return false
+
+
+## Words that name the controls have changed.
+func _controls_changed() -> void:
 	pass
 
 
@@ -80,7 +100,12 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey:
 		_on_key(event)
+	elif event is InputEventJoypadButton:
+		_on_pad_button(event)
+	elif event is InputEventJoypadMotion:
+		_on_stick(event)
 	elif event is InputEventScreenTouch:
+		_note_controls(false)
 		if event.pressed:
 			_swiped = false
 			var d := _pad_at(event.position)
@@ -139,6 +164,60 @@ func _on_key(event: InputEventKey) -> void:
 		_held_dir = -1
 
 
+func _on_pad_button(event: InputEventJoypadButton) -> void:
+	_note_controls(true)
+	if done:
+		return  # the controller moves between the buttons of the solved panel
+	get_viewport().set_input_as_handled()
+	var d := [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT].find(event.button_index)
+	if d >= 0:
+		_lean(d, event.pressed)
+	elif event.button_index == JOY_BUTTON_START:
+		if event.pressed:
+			menu_wanted.emit()
+	elif event.pressed:
+		_held_button = event.button_index if _pad_button(event.button_index, false) else JOY_BUTTON_INVALID
+		_button_for = -FIRST_REPEAT
+	elif event.button_index == _held_button:
+		_held_button = JOY_BUTTON_INVALID
+
+
+func _on_stick(event: InputEventJoypadMotion) -> void:
+	if event.axis != JOY_AXIS_LEFT_X and event.axis != JOY_AXIS_LEFT_Y:
+		return
+	_stick[event.axis] = event.axis_value
+	var far := maxf(absf(_stick.x), absf(_stick.y))
+	if far >= STICK_ON:
+		_note_controls(true)
+	if done:
+		_stick_dir = -1
+		return
+	get_viewport().set_input_as_handled()
+	if far <= STICK_OFF:
+		if _stick_dir >= 0:
+			_lean(_stick_dir, false)
+		_stick_dir = -1
+	elif far >= STICK_ON:
+		var d := (1 if _stick.x > 0 else 3) if absf(_stick.x) > absf(_stick.y) else (2 if _stick.y > 0 else 0)
+		if d != _stick_dir:
+			_stick_dir = d
+			_lean(d, true)
+
+
+func _lean(d: int, on: bool) -> void:
+	if on:
+		_hold(d)
+		_press(d)
+	elif _held_dir == d:
+		_held_dir = -1
+
+
+func _note_controls(pad: bool) -> void:
+	if by_pad != pad:
+		by_pad = pad
+		_controls_changed()
+
+
 func _pad_at(point: Vector2) -> int:
 	if not _pad[0].visible:
 		return -1
@@ -174,6 +253,8 @@ func release_all() -> void:
 	_swipes.clear()
 	_held_dir = -1
 	_queued = -1
+	_stick_dir = -1
+	_held_button = JOY_BUTTON_INVALID
 
 
 func _hold(d: int, wait := FIRST_REPEAT) -> void:
@@ -182,6 +263,11 @@ func _hold(d: int, wait := FIRST_REPEAT) -> void:
 
 
 func _process(delta: float) -> void:
+	if _held_button != JOY_BUTTON_INVALID and not paused and not done:
+		_button_for += delta
+		if _button_for >= NEXT_REPEAT:
+			_button_for = 0.0
+			_pad_button(_held_button, true)
 	if _held_dir < 0 or paused or done:
 		return
 	_held_for += delta

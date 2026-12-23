@@ -1,10 +1,11 @@
 extends SceneTree
 ## Works every control with real touch, mouse and key events and checks what happened.
-##   xvfb-run godot --path . --script tests/clicks.gd -- menus|map|play|rules|rules2|sound
+##   xvfb-run godot --path . --script tests/clicks.gd -- menus|map|play|pad|rules|rules2|sound
 
 var _main: Control
 var _progress: Node
 var _failed := 0
+var _ran := 0
 
 
 func _initialize() -> void:
@@ -32,14 +33,15 @@ func _run() -> void:
 		"rules": await _rules(["twins-1", "round-1", "lost-1", "next-1", "open-1", "long-1", "mirror-1"])
 		"rules2": await _rules(["small-1", "company-1", "company-2", "eyes-1", "walls-1", "house-1", "house-3", "house-5"])
 		"sound": await _sound()
+		"pad": await _pad()
 		"map":
 			await _walk()
 			await _way_through()
 		"menus":
 			await _menus()
 			await _check_shapes()
-	print("%d failed" % _failed)
-	quit(1 if _failed else 0)
+	print("%d checks, %d failed" % [_ran, _failed])
+	quit(1 if _failed or _ran == 0 else 0)
 
 
 func _menus() -> void:
@@ -47,13 +49,31 @@ func _menus() -> void:
 	_check("a locked world is shut", _named(_main, "Toy box, locked").disabled)
 	await _tap(_named(_main, "Settings"))
 	_check("menu button opens settings", _main._menu != null)
-	for key in ["Music", "Sounds", "Vibration", "Marks on boxes", "Arrow buttons", "Less movement", "Open all (test build)"]:
-		var field: String = {"Music": "music", "Sounds": "sounds", "Vibration": "vibration", "Marks on boxes": "shapes", "Arrow buttons": "arrows", "Less movement": "calm"}.get(key, "open_all")
+	for key in ["Vibration", "Marks on boxes", "Arrow buttons", "Less movement", "Open all (test build)"]:
+		var field: String = {"Vibration": "vibration", "Marks on boxes": "shapes", "Arrow buttons": "arrows", "Less movement": "calm"}.get(key, "open_all")
 		var was: bool = _progress.get(field)
 		await _tap(_named(_main._menu, key))
 		_check("%s switches" % key, _progress.get(field) != was)
 		await _tap(_named(_main._menu, key))
 		_check("%s switches back" % key, _progress.get(field) == was)
+	for key: String in ["music", "sounds"]:
+		var bar := _named(_main._menu, key.capitalize() + " volume")
+		await _slide(bar, 0.0)
+		_check("%s goes down to silent" % key, _progress.get(key) == 0.0)
+		await _slide(bar, 0.5)
+		_check("%s goes to the middle" % key, is_equal_approx(_progress.get(key), 0.5))
+		await _slide(bar, 1.0)
+		_check("%s goes all the way up" % key, _progress.get(key) == 1.0)
+	var rect := _named(_main._menu, "Music volume").get_global_rect()
+	_finger(rect.get_center() + Vector2(rect.size.x * 0.4, 0), true)
+	await _wait(0.03)
+	for i in 5:
+		_drag(rect.get_center() + Vector2(rect.size.x * (0.4 - i * 0.2), 0))
+		await _wait(0.03)
+	_finger(rect.get_center() - Vector2(rect.size.x * 0.4, 0), false)
+	await _wait(0.1)
+	_check("a volume can be dragged", _progress.music < 0.2)
+	_check("old saves keep music on or off", _progress._volume(true, 0.7) == 0.7 and _progress._volume(false, 0.7) == 0.0 and _progress._volume(0.3, 0.7) == 0.3)
 	await _tap(_named(_main._menu, "Forget my progress"))
 	_check("forgetting asks first", _named(_main._menu, "Forget it all") != null)
 	await _tap(_named(_main._menu, "Keep my progress"))
@@ -89,11 +109,13 @@ func _sound() -> void:
 	var at := player.get_playback_position()
 	await _tap(_named(_main._screen, "Menu"))
 	_check("settings bring the pause tune", sound.now_playing() == "pause")
-	await _tap(_named(_main._menu, "Music"))
+	await _slide(_named(_main._menu, "Music volume"), 0.0)
 	await _wait(0.9)
-	_check("Music off is silence", sound._music.all(func(p: AudioStreamPlayer) -> bool: return not p.playing))
-	await _tap(_named(_main._menu, "Music"))
-	_check("Music on brings it back", sound.now_playing() == "pause")
+	_check("Music at nothing is silence", sound._music.all(func(p: AudioStreamPlayer) -> bool: return not p.playing))
+	await _slide(_named(_main._menu, "Music volume"), 0.4)
+	_check("turning it up brings it back", sound.now_playing() == "pause")
+	await _wait(0.3)
+	_check("as loud as the bar says", absf(_music_player(sound).volume_linear - 0.16) < 0.01)
 	await _tap(_named(_main._menu, "Back to the puzzle"))
 	player = _music_player(sound)
 	_check("the world's tune goes on from where it was", sound.now_playing() == catalog.tune(catalog.WORLDS.size() - 1) and player.get_playback_position() >= at)
@@ -109,6 +131,107 @@ func _sound() -> void:
 	_check("falling out of the world brings the void", game.puzzle.in_void() and sound.now_playing() == "void")
 	await _tap(_named(game, "Undo"))
 	_check("undo brings the world back", not game.puzzle.in_void() and sound.now_playing() == catalog.tune(game.world))
+
+
+## A game controller does everything without the screen being touched.
+func _pad() -> void:
+	print("Controller")
+	var map: Control = _main._screen
+	await _button(JOY_BUTTON_DPAD_RIGHT)
+	await _wait(0.4)
+	_check("the cross walks into a world", map.world_here() == 0)
+	_check("the words fit a controller", not map._line.text.contains("Swipe"))
+	await _button(JOY_BUTTON_B)
+	await _wait(0.4)
+	_check("B leaves the world", map.world_here() == -1)
+	await _button(JOY_BUTTON_A)
+	await _wait(0.4)
+	_check("A goes into the box ahead", map.world_here() == 0)
+	await _button(JOY_BUTTON_START)
+	_check("Start opens the settings", _main._menu != null)
+	_check("they say what the buttons do", _main._menu.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text.begins_with("Controller")))
+	var was := 0.0
+	for i in 12:
+		if root.gui_get_focus_owner() is HSlider:
+			break
+		await _button(JOY_BUTTON_DPAD_RIGHT if i == 0 else JOY_BUTTON_DPAD_UP)
+	_check("the cross reaches a volume", root.gui_get_focus_owner() is HSlider)
+	var bar: HSlider = root.gui_get_focus_owner()
+	was = bar.value
+	await _button(JOY_BUTTON_DPAD_LEFT)
+	_check("and turns it down", bar.value < was)
+	while root.gui_get_focus_owner() is HSlider:
+		await _button(JOY_BUTTON_DPAD_DOWN)
+	var switch: Button = root.gui_get_focus_owner()
+	var on := switch.button_pressed
+	await _button(JOY_BUTTON_A)
+	_check("A works a switch", switch.toggle_mode and switch.button_pressed != on)
+	await _button(JOY_BUTTON_A)
+	await _button(JOY_BUTTON_START)
+	_check("Start closes the settings", _main._menu == null)
+	await _button(JOY_BUTTON_START)
+	await _button(JOY_BUTTON_B)
+	_check("so does B", _main._menu == null)
+
+	_main._open_game(0, 1, Rect2())
+	await _wait(0.5)
+	var game: Control = _main._screen
+	var puzzle: RefCounted = game.puzzle
+	var way := "urdl".find(_solution(game)[0])
+	var start: Array[Vector3i] = puzzle.snapshot()
+	await _button([JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT][way])
+	_check("one press is one step", puzzle.move_count() == 1)
+	await _button(JOY_BUTTON_B)
+	_check("B takes it back", puzzle.move_count() == 0)
+	await _button(JOY_BUTTON_RIGHT_SHOULDER)
+	_check("RB does it again", puzzle.move_count() == 1)
+	await _button(JOY_BUTTON_Y)
+	_check("Y starts again", puzzle.snapshot() == start)
+	var count: int = puzzle.move_count()
+	_lean_stick([Vector2.UP, Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT][way])
+	await _wait(0.1)
+	_check("the stick moves", puzzle.move_count() == count + 1)
+	_lean_stick(Vector2.ZERO)
+	await _wait(0.6)
+	_check("and stops when let go", puzzle.move_count() == count + 1)
+	await _button(JOY_BUTTON_Y)
+	for step in _solution(game):
+		await _button([JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT]["urdl".find(step)])
+	await _wait(0.3)
+	_check("a puzzle is solved with the cross", game._solved_box.visible)
+	await _button(JOY_BUTTON_A)
+	await _wait(0.6)
+	_check("A goes on to the next puzzle", _main._screen != game and "index" in _main._screen)
+	await _button(JOY_BUTTON_BACK)
+	await _wait(0.6)
+	_check("Back returns to the map", "start" in _main._screen)
+	await _touch(Vector2(root.get_visible_rect().size.x * 0.5, 4))
+	_check("touching the screen brings the touch words back", not _main._screen.by_pad)
+
+
+func _button(which: JoyButton) -> void:
+	for down in [true, false]:
+		var e := InputEventJoypadButton.new()
+		e.button_index = which
+		e.pressed = down
+		e.pressure = 1.0 if down else 0.0
+		Input.parse_input_event(e)
+		await _wait(0.04)
+	await _wait(0.22)
+
+
+func _lean_stick(to: Vector2) -> void:
+	for axis in 2:
+		var e := InputEventJoypadMotion.new()
+		e.axis = axis as JoyAxis
+		e.axis_value = to[axis]
+		Input.parse_input_event(e)
+
+
+## Touch a volume bar at a share of its length.
+func _slide(bar: Control, share: float) -> void:
+	var rect := bar.get_global_rect()
+	await _touch(Vector2(lerpf(rect.position.x + 28.0, rect.end.x - 28.0, share), rect.get_center().y))
 
 
 func _music_player(sound: Node) -> AudioStreamPlayer:
@@ -408,6 +531,7 @@ func _check_reach(map: Control, w: int) -> void:
 
 
 func _check(what: String, ok: bool) -> void:
+	_ran += 1
 	print("  %s  %s" % ["ok  " if ok else "FAIL", what])
 	if not ok:
 		_failed += 1
@@ -420,7 +544,7 @@ func _solve(game: Control) -> void:
 
 
 func _find(node: Node, test: Callable) -> Control:
-	if node is BaseButton and node.is_visible_in_tree() and test.call(node.accessibility_name if node.accessibility_name else node.text):
+	if (node is BaseButton or node is Slider) and node.is_visible_in_tree() and test.call(node.accessibility_name if node.accessibility_name else str(node.get("text"))):
 		return node
 	for child in node.get_children():
 		if child.is_queued_for_deletion():
