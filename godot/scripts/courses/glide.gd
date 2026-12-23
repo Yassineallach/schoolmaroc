@@ -49,6 +49,13 @@ func _init() -> void:
 		{"test": func(p: Vector3) -> bool: return p.z < -116.0 and p.z > -128.0 and p.y > 11.5, "spawn": {"x": [5.5, 9.5], "y": 13.4, "z": [-124.0, -120.0]}},
 		{"test": func(p: Vector3) -> bool: return p.z < -158.0 and p.z > -175.0 and p.y > DECK2, "spawn": {"x": [-9.0, 9.0], "y": DECK2 + 1.2, "z": [-170.0, -162.0]}}]
 
+func sights() -> Array:
+	return [
+		[Vector3(0, 32, -5), Vector3(0, 28, -16), Vector3(0, 21, -24), Vector3(0, 19, -36)],
+		[Vector3(0, 24, -29), Vector3(0, 18, -54), Vector3(0, 17, -45), Vector3(0, 11, -66)],
+		[Vector3(-5, 13, -147), Vector3(0, 9, -157), Vector3(0, 3, -162), Vector3(0, 3, -172)],
+		[Vector3(5, 7, -236), Vector3(0, 4, -246), Vector3(0, -3, -250), Vector3(0, -2, -259)]]
+
 func spawns(n: int) -> Array:
 	return Course.spawn_grid(n, 5.0, 19.0, 2.6, 27.2)
 

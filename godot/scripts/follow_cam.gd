@@ -33,6 +33,8 @@ var clock := 0.0
 var fly_focus = null
 ## Race flights: first along the whole course, then a cut to the faces at the start line and round behind the racer.
 const TOUR := 0.66            # share of the time for the first shot
+## Courses made of islands far apart show their best places one after the other instead: [eye, eye at the end, aim, aim at the end].
+var shots: Array = []
 var racer = null
 ## Dies down after a cut: the new picture settles into place instead of just standing there.
 var settle := 0.0
@@ -82,7 +84,8 @@ func right() -> Vector2:
 
 ## points: where the camera flies (arenas, looking at `focus`), or the middle of the way to the finish (races:
 ## then `start` is where the racer waits).
-func start_flyover(points: Array[Vector3], duration: float, focus = null, start = null) -> void:
+func start_flyover(points: Array[Vector3], duration: float, focus = null, start = null, places := []) -> void:
+	shots = places
 	fly_focus = focus
 	racer = start
 	mode = "fly"
@@ -118,6 +121,13 @@ func _fly(dt: float) -> void:
 
 ## Over the course from the start to the finish, always looking down the way ahead.
 func _tour(k: float) -> void:
+	if not shots.is_empty():
+		var at_shot := clampf(k, 0.0, 0.9999) * shots.size()
+		var shot: Array = shots[int(at_shot)]
+		var go := at_shot - floorf(at_shot)
+		global_position = shot[0].lerp(shot[1], go)
+		look_at(shot[2].lerp(shot[3], go))
+		return
 	var whole := fly_curve.get_baked_length()
 	var s := (whole - 7.0) * (0.75 * k + 0.25 * smoothstep(0.0, 1.0, k))
 	var behind := fly_curve.sample_baked(clampf(s - 9.0, 0.0, whole))

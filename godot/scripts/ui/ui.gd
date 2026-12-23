@@ -49,7 +49,7 @@ func _ready() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 	_build_hud()
-	for n in ["loading", "menu", "shows", "practice", "customize", "settings", "keys", "intro", "pause", "results", "victory", "rewards", "confirm"]:
+	for n in ["loading", "menu", "goals", "shows", "practice", "customize", "settings", "keys", "intro", "pause", "results", "victory", "rewards", "confirm"]:
 		var c: Control = call("_build_" + n)
 		c.name = n
 		c.visible = false
@@ -160,7 +160,7 @@ func _build_menu() -> Control:
 	card.offset_top = -170
 	card.offset_bottom = -30
 	card.offset_left = 36
-	card.offset_right = 420
+	card.offset_right = 444
 	var cv := UIKit.vbox(6)
 	var name_l := UIKit.label("", 30, UIKit.INK, UIKit.title_font)
 	var lvl := UIKit.label("", 22, UIKit.PURPLE)
@@ -189,12 +189,22 @@ func _build_menu() -> Control:
 	v.offset_bottom = 210
 	v.add_child(UIKit.button("PLAY", func() -> void: show_screen("shows"), UIKit.YELLOW, 46, Vector2(340, 110)))
 	v.add_child(UIKit.button("PRACTICE", func() -> void: show_screen("practice"), UIKit.SKY, 28, Vector2(340, 72)))
-	v.add_child(UIKit.button("CUSTOMIZE", func() -> void: main.open_customize(), UIKit.PINK, 28, Vector2(340, 72)))
+	var dress := UIKit.button("CUSTOMIZE", func() -> void: main.open_customize(), UIKit.PINK, 28, Vector2(340, 72))
+	v.add_child(dress)
+	var news := UIKit.pill("", UIKit.GREEN, UIKit.INK, 18)
+	news.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	news.position = Vector2(-92, -14)
+	news.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dress.add_child(news)
+	c.add_child(_goals_card())
 	v.add_child(UIKit.button("SETTINGS", func() -> void: open_settings("menu"), Color.WHITE, 28, Vector2(340, 72)))
 	c.add_child(v)
 	c.set_meta("on_show", func() -> void:
 		var p: Dictionary = G.data.progress
 		name_l.text = G.data.name
+		news.visible = not G.data.fresh.is_empty()
+		news.get_child(0).text = "%d NEW" % G.data.fresh.size()
+		_fill_goals_card()
 		lvl.text = "Level %d  ·  %d / %d XP" % [p.level, p.xp, G.xp_for_level(p.level)]
 		bar.max_value = G.xp_for_level(p.level)
 		bar.value = p.xp
@@ -398,10 +408,29 @@ func _fill_customize() -> void:
 			_slot_switch([["emote1", "1"], ["emote2", "2"], ["emote3", "3"], ["emote4", "4"], ["cheer", "Winner"]])
 			items = G.EMOTES
 			slot = cust_slot
+	for b in tabs.get_children():
+		var news := _fresh_in(String(b.name).trim_prefix("tab_"))
+		var dot: Control = b.get_node_or_null("Dot")
+		if news and dot == null:
+			dot = Panel.new()
+			dot.add_theme_stylebox_override("panel", UIKit.box(UIKit.GREEN, 9, 3, UIKit.INK, 0, 0))
+			dot.name = "Dot"
+			dot.size = Vector2(18, 18)
+			dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			dot.position = Vector2(4, -5)
+			b.add_child(dot)
+		elif dot:
+			dot.visible = news
 	var is_color: bool = slot in ["suit", "upper", "lower", "pattern_color"]
 	cust_grid.columns = 5 if is_color else (3 if slot == "skin" or cust_tab == "emotes" else 4)
 	for it in items:
 		cust_grid.add_child(_item_tile(it, slot, is_color))
+
+const TAB_ITEMS := {"skins": "SKINS", "colors": "COLOR_ITEMS", "patterns": "PATTERNS", "hats": "HATS", "extras": "ACCESSORIES", "emotes": "EMOTES"}
+
+## Something in this tab was unlocked and has not been looked at.
+func _fresh_in(tab: String) -> bool:
+	return G.get(TAB_ITEMS[tab]).any(func(it): return G.data.fresh.has(it.id))
 
 func _slot_switch(slots: Array) -> void:
 	var h := UIKit.hbox(6)
@@ -434,16 +463,18 @@ func _item_tile(it: Dictionary, slot: String, is_color: bool) -> Control:
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.clip_text = false
 	var move: bool = slot.begins_with("emote") or slot == "cheer"
-	if slot == "skin" or move:
-		b.custom_minimum_size = Vector2(188, 200 if slot == "skin" else 176)
+	if not is_color:
+		b.custom_minimum_size = Vector2(188, 200 if slot == "skin" else 176) if slot == "skin" or move else Vector2(140, 150)
 		b.expand_icon = true
 		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.icon = UIKit.portrait(("emote_" if move else "skin_") + it.id)
+		b.icon = UIKit.portrait({"skin": "skin_", "hat": "hat_", "accessory": "extra_", "pattern": "pattern_", "lower_pattern": "pattern_"}.get(slot, "emote_") + it.id)
 	if not unlocked:
-		b.modulate = Color(1, 1, 1, 0.55)
-		b.text = "LOCKED " + G.unlock_text(it) + "\n" + it.name
+		b.self_modulate = Color(1, 1, 1, 0.5)
 		b.tooltip_text = "Unlocks at " + G.unlock_text(it)
+		_tag(b, G.unlock_text(it), UIKit.INK, Color.WHITE)
+	elif G.data.fresh.has(it.id):
+		_tag(b, "NEW", UIKit.GREEN, UIKit.INK)
 	b.pressed.connect(func() -> void:
 		if move:
 			main.preview_emote(it.id)            # locked ones may be looked at
@@ -452,10 +483,17 @@ func _item_tile(it: Dictionary, slot: String, is_color: bool) -> Control:
 			Sfx.play("click", null, 0.4)
 			return
 		G.data.look[slot] = it.id
+		G.data.fresh.erase(it.id)
 		Sfx.play("pop", null, 0.7)
 		main.preview_look()
 		_fill_customize())
 	return b
+
+func _tag(b: Control, text: String, bg: Color, fg: Color) -> void:
+	var t := UIKit.pill(text, bg, fg, 15)
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	t.position = Vector2(5, 5)
+	b.add_child(t)
 
 func _randomize_look() -> void:
 	for slot_items in [["upper", G.COLOR_ITEMS], ["lower", G.COLOR_ITEMS], ["pattern", G.PATTERNS], ["lower_pattern", G.PATTERNS], ["pattern_color", G.COLOR_ITEMS], ["hat", G.HATS], ["accessory", G.ACCESSORIES], ["skin", G.SKINS], ["suit", G.SUIT_ITEMS]]:
@@ -463,6 +501,175 @@ func _randomize_look() -> void:
 		G.data.look[slot_items[0]] = ok.pick_random().id
 	main.preview_look()
 	_fill_customize()
+
+# ------------------------------------------------------------------ goals
+
+var goal_rows := {}           # screen -> the rows of its goals
+
+## The goals of today on the menu; a tap opens all of them.
+func _goals_card() -> Control:
+	var b := Button.new()
+	for st in ["normal", "hover", "pressed"]:
+		b.add_theme_stylebox_override(st, UIKit.box(Color.WHITE if st == "normal" else UIKit.SOFT, 26, 5, UIKit.INK, 5 if st != "pressed" else 2, 14))
+	b.anchor_top = 1.0
+	b.anchor_bottom = 1.0
+	b.offset_left = 36
+	b.offset_right = 444
+	b.offset_top = -398
+	b.offset_bottom = -200
+	b.pressed.connect(func() -> void:
+		Sfx.play("click")
+		show_screen("goals"))
+	var v := UIKit.vbox(7)
+	UIKit.full(v)
+	v.offset_left = 18
+	v.offset_right = -18
+	v.offset_top = 12
+	v.offset_bottom = -12
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(v)
+	var head := UIKit.hbox(8)
+	head.add_child(UIKit.expand(UIKit.label("TODAY", 24, UIKit.INK, UIKit.title_font)))
+	head.add_child(UIKit.label("ALL GOALS  >", 17, UIKit.PURPLE))
+	v.add_child(head)
+	goal_rows.menu = []
+	for i in 3:
+		v.add_child(_goal_row("menu", 16, 14))
+	return b
+
+## One goal: what to do, how far it is, what it pays.
+func _goal_row(where: String, size: int, thick: int) -> Control:
+	var v := UIKit.vbox(3)
+	var h := UIKit.hbox(8)
+	var text := UIKit.label("", size, UIKit.INK, UIKit.medium_font)
+	text.clip_text = true
+	text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	var much := UIKit.label("", size, UIKit.PURPLE, UIKit.title_font, HORIZONTAL_ALIGNMENT_RIGHT)
+	h.add_child(UIKit.expand(text))
+	h.add_child(much)
+	v.add_child(h)
+	var bar := UIKit.bar(Vector2(100, thick), UIKit.GREEN)
+	v.add_child(bar)
+	for x in [v, h]:
+		x.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	goal_rows.get_or_add(where, []).append({"text": text, "much": much, "bar": bar})
+	return v
+
+func _fill_goals(where: String, kind: String, with_xp: bool) -> void:
+	var list := Goals.rows(kind)
+	for i in list.size():
+		var g: Dictionary = list[i]
+		var r: Dictionary = goal_rows[where][i]
+		r.text.text = g.text
+		r.text.add_theme_color_override("font_color", UIKit.INK if not g.done else UIKit.INK.lightened(0.35))
+		r.much.text = "DONE" if g.done else ("%d / %d" % [g.have, g.need] if not with_xp else "%d / %d   +%d XP" % [g.have, g.need, g.xp])
+		r.much.add_theme_color_override("font_color", UIKit.GREEN.darkened(0.3) if g.done else UIKit.PURPLE)
+		r.bar.max_value = g.need
+		r.bar.value = g.have
+
+func _fill_goals_card() -> void:
+	_fill_goals("menu", "daily", false)
+
+func _build_goals() -> Control:
+	var c := _screen()
+	c.add_child(_back_btn(func() -> void: show_screen("menu")))
+	var v := UIKit.vbox(16)
+	v.add_child(UIKit.title("GOALS AND REWARDS", 50))
+	var two := UIKit.hbox(20)
+	two.alignment = BoxContainer.ALIGNMENT_CENTER
+	var left := {}
+	for k in [["daily", "TODAY", UIKit.YELLOW], ["weekly", "THIS WEEK", UIKit.SKY]]:
+		var p := UIKit.panel(Color.WHITE, 26, 5, 20)
+		p.custom_minimum_size = Vector2(590, 0)
+		var pv := UIKit.vbox(10)
+		var h := UIKit.hbox(10)
+		h.add_child(UIKit.pill(k[1], k[2], UIKit.INK, 24))
+		var l := UIKit.label("", 18, UIKit.PURPLE, UIKit.body_font, HORIZONTAL_ALIGNMENT_RIGHT)
+		left[k[0]] = l
+		h.add_child(UIKit.expand(l))
+		pv.add_child(h)
+		for i in 3:
+			pv.add_child(_goal_row(k[0], 21, 18))
+		p.add_child(pv)
+		two.add_child(p)
+	v.add_child(two)
+	var tr := UIKit.panel(Color.WHITE, 26, 5, 16)
+	tr.custom_minimum_size = Vector2(1200, 0)
+	var tv := UIKit.vbox(8)
+	var th := UIKit.hbox(14)
+	var lvl := UIKit.label("", 24, UIKit.INK, UIKit.title_font)
+	th.add_child(lvl)
+	var bar := UIKit.bar(Vector2(300, 22))
+	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	th.add_child(UIKit.expand(bar))
+	var xp := UIKit.label("", 20, UIKit.PURPLE)
+	th.add_child(xp)
+	tv.add_child(th)
+	var sc := ScrollContainer.new()
+	sc.custom_minimum_size = Vector2(0, 196)
+	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var track := UIKit.hbox(10)
+	sc.add_child(track)
+	tv.add_child(sc)
+	tr.add_child(tv)
+	v.add_child(tr)
+	c.add_child(UIKit.center(v))
+	c.set_meta("track", sc)
+	c.set_meta("on_show", func() -> void:
+		var p: Dictionary = G.data.progress
+		_fill_goals("daily", "daily", true)
+		_fill_goals("weekly", "weekly", true)
+		var hours := Goals.hours_left()
+		left.daily.text = "All three: +%d XP  ·  new in %s" % [Goals.ALL_XP, "%d hours" % hours if hours > 1 else "an hour"]
+		left.weekly.text = "New in %s" % ("%d days" % Goals.days_left() if Goals.days_left() > 1 else "a day")
+		lvl.text = "LEVEL %d" % p.level
+		bar.max_value = G.xp_for_level(p.level)
+		bar.value = p.xp
+		xp.text = "%d / %d XP" % [p.xp, G.xp_for_level(p.level)]
+		for ch in track.get_children():
+			track.remove_child(ch)
+			ch.queue_free()
+		var next := G.next_reward()
+		var at := 0
+		var i := 0
+		for r in G.rewards():
+			var now: bool = not next.is_empty() and r.at == next.at
+			track.add_child(_reward_tile(r, now))
+			if now and at == 0:
+				at = i
+			i += 1
+		await get_tree().process_frame
+		sc.scroll_horizontal = maxi(0, at * 140 - 380))
+	return c
+
+func _reward_tile(r: Dictionary, next := false, small := false) -> Control:
+	var have := G.is_unlocked(r.item)
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", UIKit.box(Color("e4fbe9") if have else (Color("fff3c4") if next else UIKit.SOFT), 18, 5 if next else 3, UIKit.INK, 0, 8))
+	p.custom_minimum_size = Vector2(130, 142 if small else 178)
+	p.mouse_filter = Control.MOUSE_FILTER_PASS
+	var v := UIKit.vbox(3)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(UIKit.label(("NEW" if small else "YOURS") if have else ("Level %d" % r.item.level if r.item.has("level") else G.unlock_text(r.item)), 17, UIKit.GREEN.darkened(0.35) if have else UIKit.PURPLE, UIKit.title_font, HORIZONTAL_ALIGNMENT_CENTER))
+	var t := TextureRect.new()
+	t.texture = UIKit.picture(r.kind, r.item.id)
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.custom_minimum_size = Vector2(104, 92)
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if r.kind == "color":
+		t.custom_minimum_size.x = 64
+	if small:
+		t.custom_minimum_size.y = 72
+	if not have and not next:
+		t.modulate = Color(1, 1, 1, 0.75)
+	v.add_child(t)
+	var n := UIKit.label(r.item.name, 15, UIKit.INK, UIKit.medium_font, HORIZONTAL_ALIGNMENT_CENTER)
+	n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	n.custom_minimum_size = Vector2(110, 0)
+	v.add_child(n)
+	p.add_child(v)
+	return p
 
 # ------------------------------------------------------------------ settings
 
@@ -1139,23 +1346,25 @@ func victory_verdict() -> void:
 
 func _build_rewards() -> Control:
 	var c := _screen(false)
-	var p := UIKit.panel(Color.WHITE, 30, 5, 30)
+	var p := UIKit.panel(Color.WHITE, 30, 5, 22)
 	p.custom_minimum_size = Vector2(700, 0)
-	var v := UIKit.vbox(12)
-	var head := UIKit.label("SHOW COMPLETE", 50, UIKit.PURPLE, UIKit.title_font, HORIZONTAL_ALIGNMENT_CENTER)
+	var v := UIKit.vbox(9)
+	var head := UIKit.label("SHOW COMPLETE", 44, UIKit.PURPLE, UIKit.title_font, HORIZONTAL_ALIGNMENT_CENTER)
 	v.add_child(head)
-	var lines := UIKit.vbox(6)
+	var lines := UIKit.vbox(1)
 	v.add_child(lines)
-	var lvl := UIKit.label("", 28, UIKit.INK, UIKit.title_font, HORIZONTAL_ALIGNMENT_CENTER)
+	var lvl := UIKit.label("", 26, UIKit.INK, UIKit.title_font, HORIZONTAL_ALIGNMENT_CENTER)
 	v.add_child(lvl)
 	var bar := ProgressBar.new()
-	bar.custom_minimum_size = Vector2(560, 30)
+	bar.custom_minimum_size = Vector2(560, 24)
 	bar.show_percentage = false
 	bar.add_theme_stylebox_override("background", UIKit.box(UIKit.SOFT, 15, 3, UIKit.INK, 0, 0))
 	bar.add_theme_stylebox_override("fill", UIKit.box(UIKit.PINK, 15, 3, UIKit.INK, 0, 0))
 	v.add_child(bar)
-	var unl := UIKit.label("", 22, UIKit.GREEN.darkened(0.2), UIKit.body_font, HORIZONTAL_ALIGNMENT_CENTER)
-	unl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var next := UIKit.label("", 21, UIKit.PURPLE, UIKit.body_font, HORIZONTAL_ALIGNMENT_CENTER)
+	v.add_child(next)
+	var unl := UIKit.hbox(10)
+	unl.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_child(unl)
 	var h := UIKit.hbox(16)
 	h.add_child(UIKit.expand(UIKit.button("MENU", func() -> void: main.to_menu(), Color.WHITE, 28)))
@@ -1165,7 +1374,7 @@ func _build_rewards() -> Control:
 	var side := UIKit.center(p)
 	side.anchor_left = 0.40
 	c.add_child(side)
-	c.set_meta("parts", {"head": head, "lines": lines, "lvl": lvl, "bar": bar, "unl": unl, "panel": p})
+	c.set_meta("parts", {"head": head, "lines": lines, "lvl": lvl, "bar": bar, "unl": unl, "next": next, "panel": p})
 	return c
 
 func show_rewards(r: Dictionary) -> void:
@@ -1176,22 +1385,37 @@ func show_rewards(r: Dictionary) -> void:
 	var k := 0
 	for l in r.lines:
 		var h := UIKit.hbox()
-		h.add_child(UIKit.expand(UIKit.label(l[0], 24, UIKit.INK, UIKit.medium_font)))
-		h.add_child(UIKit.label("+%d XP" % l[1] if l[1] > 0 else "", 24, UIKit.PURPLE, UIKit.title_font))
+		var goal: bool = l.size() > 2
+		if goal:
+			h.add_child(UIKit.label("GOAL", 18, Color("d98200") if l[2] == "daily" else Color("2f6fe0"), UIKit.title_font))
+		h.add_child(UIKit.expand(UIKit.label(l[0], 22, UIKit.INK, UIKit.medium_font)))
+		h.add_child(UIKit.label("+%d XP" % l[1] if l[1] > 0 else "", 22, UIKit.PURPLE, UIKit.title_font))
 		parts.lines.add_child(h)
 		h.modulate.a = 0.0
 		h.create_tween().tween_property(h, "modulate:a", 1.0, 0.25).set_delay(0.25 + k * 0.25)
 		k += 1
 	if r.xp > 0:
 		var tot := UIKit.hbox()
-		tot.add_child(UIKit.expand(UIKit.label("Total", 26, UIKit.INK, UIKit.title_font)))
-		tot.add_child(UIKit.label("+%d XP" % r.xp, 26, UIKit.PINK, UIKit.title_font))
+		tot.add_child(UIKit.expand(UIKit.label("Total", 24, UIKit.INK, UIKit.title_font)))
+		tot.add_child(UIKit.label("+%d XP" % r.xp, 24, UIKit.PINK, UIKit.title_font))
 		parts.lines.add_child(tot)
 	parts.lvl.text = "LEVEL %d%s" % [r.level, "  ·  LEVEL UP!" if r.levels > 0 else ""]
 	parts.bar.max_value = G.xp_for_level(r.level)
 	parts.bar.value = 0
 	parts.bar.create_tween().tween_property(parts.bar, "value", float(r.xp_now), 0.9).set_delay(0.4 + k * 0.25)
-	parts.unl.text = ("Unlocked: " + ", ".join(r.unlocked)) if not r.unlocked.is_empty() else ""
+	for ch in parts.unl.get_children():
+		ch.queue_free()
+	# what the levels brought; the wardrobe shows the rest
+	for i in mini(4, r.unlocked.size()):
+		var t := _reward_tile(r.unlocked[i], false, true)
+		parts.unl.add_child(t)
+		UIKit.pop_in(t, 0.5 + k * 0.25 + i * 0.15)
+	if r.unlocked.size() > 4:
+		parts.unl.add_child(UIKit.label("+%d" % (r.unlocked.size() - 4), 30, UIKit.PURPLE, UIKit.title_font))
+	var close: Dictionary = G.next_reward()
+	parts.next.visible = r.unlocked.is_empty() and not close.is_empty() and not r.practice
+	if parts.next.visible:
+		parts.next.text = "Next reward: %s at level %d" % [close.item.name, close.item.level]
 	show_screen("rewards")
 	UIKit.pop_in(parts.panel)
 
@@ -1203,7 +1427,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			main.pause()
 		elif current == "keys":
 			show_screen("settings")
-		elif current in ["shows", "practice", "settings"]:
+		elif current in ["shows", "practice", "settings", "goals"]:
 			if current == "settings" and settings_return == "pause":
 				show_screen("pause")
 			else:

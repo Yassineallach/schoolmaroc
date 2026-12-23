@@ -11,7 +11,7 @@ const SIZE := 1.5            # the model is 1 m tall
 const SKINS_AT := "res://assets/characters/mascot/skins/"
 ## The costumes of tools/blender/costumes.py share the dinosaur's bones and clips. The number is how bright their main
 ## colour is, so that any other colour can take its place without losing the shading.
-const COSTUMES := {"shark": "3f86cf", "octopus": "8a55dd", "axolotl": "ff94bd", "bumble": "ffc21e", "toadstool": "e5322d",
+const COSTUMES := {"shark": "3f86cf", "octopus": "8a55dd", "axolotl": "ff94bd", "bumble": "ffc21e", "toadstool": "e5322d", "popcorn": "e8394a", "yeti": "f2f8ff",
 	"toucan": "2c3563", "diver": "23a79a", "cactus": "43b45c"}
 const LOOPS := ["Idle", "LookAround", "Walk", "Run", "Fall", "Wave", "Victory", "Dance", "Hold", "Carry", "Tumble", "Slide", "Ready", "Stretch", "Worry", "Float", "Reach", "Hoist", "Twirl", "Flex", "Backflip", "Drums", "Nap", "Giggle", "Rocket"]
 const IN_PLACE := ["JumpStart", "Jump", "Fall", "Tumble"]     # the physics does the jumping, so the clip must not rise
@@ -111,7 +111,7 @@ const LOOSE := {"sw_fin": [150.0, 8.0, 1.2, 0.30, 0.0], "sw_Tent": [70.0, 5.0, 1
 static var _shaders := {}
 static var _mats := {}
 static var _paint := {}
-static var _parts := {}      # per model file: {scene, mesh, library, front, back, side}
+static var _parts := {}      # per model file: {scene, mesh, library}
 
 var look: Dictionary
 var hq := false
@@ -124,9 +124,9 @@ var mesh: MeshInstance3D
 var part: Dictionary
 var hat: Node3D
 var acc: Node3D
-var spinner: Node3D
-var halo: Node3D
-var cape: Node3D
+## Parts of a hat or extra that move by themselves (see Wear.build).
+var parts := {}
+var flap := 0.0
 var marker: Node3D
 var badge: Node3D
 var clip := ""
@@ -163,7 +163,7 @@ static func _load_part(path: String) -> Dictionary:
 	var scene: PackedScene = load(path)
 	var inst := scene.instantiate()
 	var mi: MeshInstance3D = inst.get_node(RIG + "/Mascot")
-	var out := {"scene": scene, "mesh": mi.mesh, "front": {}, "back": {}, "side": {}}
+	var out := {"scene": scene, "mesh": mi.mesh}
 	if inst.find_children("*", "AnimationPlayer", true, false).is_empty():
 		var shared := _load_part(SKINS_AT + "dino_mobile.glb")
 		out.library = shared.library
@@ -172,7 +172,7 @@ static func _load_part(path: String) -> Dictionary:
 		out.library = _game_library(inst)
 		out.lying = _lying(inst)
 	if mi.mesh.get_surface_count() > 0 and (mi.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_TEX_UV) == 0:
-		out.mesh = _paintable(mi, out)
+		out.mesh = _paintable(mi)
 	inst.free()
 	_parts[path] = out
 	return out
@@ -225,7 +225,7 @@ static func _game_library(inst: Node) -> AnimationLibrary:
 	return lib
 
 ## Stores each vertex's rest position and "is this an arm" in CUSTOM0, so paint stays put while the body bends.
-static func _paintable(mi: MeshInstance3D, out: Dictionary) -> ArrayMesh:
+static func _paintable(mi: MeshInstance3D) -> ArrayMesh:
 	var src: ArrayMesh = mi.mesh
 	var skel: Skeleton3D = mi.get_parent()
 	var is_arm := {}
@@ -253,14 +253,6 @@ static func _paintable(mi: MeshInstance3D, out: Dictionary) -> ArrayMesh:
 			extra[i * 4 + 1] = pos[i].y
 			extra[i * 4 + 2] = pos[i].z
 			extra[i * 4 + 3] = w
-			if s == 0 and w < 0.3:
-				# outline of the body, used to seat hats and extras
-				var row := int(pos[i].y * 25.0)
-				if absf(pos[i].x) < 0.09 and pos[i].z > 0.1:
-					out.front[row] = maxf(out.front.get(row, 0.0), pos[i].z)
-				elif absf(pos[i].x) < 0.09 and pos[i].z < -0.1:
-					out.back[row] = minf(out.back.get(row, 0.0), pos[i].z)
-				out.side[row] = maxf(out.side.get(row, 0.0), absf(pos[i].x))
 		arr[Mesh.ARRAY_CUSTOM0] = extra
 		var lods := {}
 		for l in info.get("lods", []):
@@ -380,6 +372,56 @@ static func _pattern(img: Image, kind: String, col: Color, y0: int, h: int) -> v
 			img.fill_rect(Rect2i(W / 4, y0, W / 2, h), col)
 		"belly":
 			_disc(img, 0, y0 + h * 0.62, 35, h * 0.55, col)
+		"waves":
+			for x in W:
+				var dy := 5.0 * sin(x * TAU * 5.0 / W)
+				var y := y0 + 2
+				while y < y0 + h + 8:
+					var a := maxi(y0, int(y + dy))
+					img.fill_rect(Rect2i(x, a, 1, clampi(int(y + dy) + 7 - a, 0, y0 + h - a)), col)
+					y += 17
+		"patches":
+			for p in [[10, 0.24, 14, 9], [22, 0.34, 11, 9], [4, 0.88, 16, 11], [18, 0.78, 11, 9], [42, 0.56, 13, 10], [52, 0.66, 10, 9], [74, 0.3, 14, 10], [84, 0.92, 15, 10], [104, 0.6, 14, 11], [116, 0.5, 10, 8], [132, 0.2, 14, 9], [146, 0.86, 15, 10], [158, 0.94, 10, 8], [168, 0.5, 13, 10], [198, 0.26, 14, 10], [208, 0.36, 9, 8], [206, 0.84, 14, 10], [232, 0.58, 13, 11], [244, 0.68, 9, 8]]:
+				_disc(img, p[0], y0 + p[1] * h, p[2], p[3], col)
+		"candy":
+			for y in range(y0, y0 + h):
+				var x := posmod(y * 5 / 4, 32)
+				while x < W + 32:
+					img.fill_rect(Rect2i(posmod(x, W), y, mini(13, W - posmod(x, W)), 1), col)
+					if posmod(x, W) + 13 > W:
+						img.fill_rect(Rect2i(0, y, posmod(x, W) + 13 - W, 1), col)
+					x += 32
+					if x >= W + posmod(y * 5 / 4, 32):
+						break
+		"confetti":
+			var mix := [col, Color("ffd23f"), Color("ff5fae"), Color("35d0ff"), Color("7ee05a")]
+			for i in 126:
+				var x := (i % 18) * 14 + int(fmod(i * 7.77, 7.0))
+				var y := y0 + 3 + (i / 18) * 12 + int(fmod(i * 5.31, 6.0))
+				if y + 7 < y0 + h:
+					img.fill_rect(Rect2i(x, y, 8, 3) if (i * 7) % 3 else Rect2i(x, y, 4, 6), mix[(i * 3) % 5])
+		"scales":
+			var base := img.get_pixel(0, y0)
+			var row := h / 11 + 1
+			while row >= 0:
+				var x := (row % 2) * 8
+				while x < W:
+					_disc(img, x, y0 + row * 11 - 2, 9.5, 11, col)
+					_disc(img, x, y0 + row * 11 - 4, 7.5, 9.5, base)
+					x += 16
+				row -= 1
+		"marble":
+			var base := img.get_pixel(0, y0)
+			for y in range(y0, y0 + h):
+				for x in W:
+					var u := x * TAU / W
+					var v := y * TAU / 96.0
+					var k := sin(u * 3.0 + v * 2.0 + 2.2 * sin(u * 2.0 - v * 1.5 + 0.7) + 1.3 * sin(v * 3.0 + u))
+					img.set_pixel(x, y, base.lerp(col, smoothstep(-0.1, 0.35, k) * (1.0 - 0.35 * smoothstep(0.5, 1.0, k))))
+		"sunrise":
+			var base := img.get_pixel(0, y0)
+			for y in h:
+				img.fill_rect(Rect2i(0, y0 + y, W, 1), base.lerp(col, smoothstep(0.1, 0.95, float(y) / h)))
 		"sparkle":
 			for i in 70:
 				var x := fmod(i * 97.3 * 0.5, W)
@@ -518,7 +560,7 @@ func _build_body() -> void:
 			if n.begins_with(k):
 				loose.append({"bone": b, "parent": skeleton.get_bone_parent(b), "len": 0.22, "how": LOOSE[k], "own": k.begins_with("sw_"), "at": Vector3.INF, "v": Vector3.ZERO, "to": Vector3.ZERO,
 					"wing": 0.0 if k != "sw_wing" else (1.0 if n.ends_with(".L") else -1.0)})
-	tall = {"bumble": 0.42, "toadstool": 0.16, "toucan": 0.2, "diver": 0.2, "cactus": 0.3, "octopus": 0.12}.get(skin, 0.0)
+	tall = {"bumble": 0.42, "toadstool": 0.16, "toucan": 0.2, "diver": 0.2, "cactus": 0.3, "octopus": 0.12, "popcorn": 0.3, "yeti": 0.25}.get(skin, 0.0)
 	_play("Idle", 1.0, 0.0)
 	player.advance(randf() * 3.0)
 	set_shadows(shadows)
@@ -535,19 +577,17 @@ func _dress() -> void:
 			old.get_parent().queue_free()
 	hat = null
 	acc = null
-	spinner = null
-	halo = null
-	cape = null
+	parts = {}
 	if skin != "classic":
 		if see_through:
 			show_through()
 		return                             # a costume covers hats and extras
 	if look.hat != "none":
-		hat = _build_hat(look.hat)
-		_attach(hat, "head", HAT_FIT.get(look.hat, Transform3D(Basis().scaled(Vector3.ONE * 0.72), Vector3(0, 0.375, 0))))
+		hat = Wear.build(look.hat, look, parts)
+		_attach(hat, "head", Transform3D.IDENTITY)
 	if look.accessory != "none":
-		acc = _build_acc(look.accessory)
-		_attach(acc, "head" if look.accessory in ["glasses", "shades", "mustache", "headphones"] else "torso", Transform3D.IDENTITY)
+		acc = Wear.build(look.accessory, look, parts)
+		_attach(acc, Wear.bone_of(look.accessory), Transform3D.IDENTITY)
 	if see_through:
 		show_through()
 
@@ -565,6 +605,10 @@ func show_through() -> void:
 			mesh.material_overlay = overlay
 		elif mi.material_override:
 			mi.material_override = marked(mi.material_override)
+		else:
+			for i in mi.get_surface_override_material_count():
+				if mi.get_surface_override_material(i):
+					mi.set_surface_override_material(i, marked(mi.get_surface_override_material(i)))
 
 static func marked(m: Material) -> Material:
 	if m.has_meta("marked"):
@@ -619,16 +663,6 @@ func set_shadows(on: bool) -> void:
 	shadows = on
 	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if on else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
-func _outline(what: String, y: float) -> float:
-	var d: Dictionary = part[what]
-	var row := int(y * 25.0)
-	for off in [0, 1, -1, 2, -2]:
-		if d.has(row + off):
-			return d[row + off]
-	return -0.3 if what == "back" else 0.3
-
-const HAT_FIT := {}
-
 func _mi(mesh: Mesh, m: Material, pos := Vector3.ZERO) -> MeshInstance3D:
 	var o := MeshInstance3D.new()
 	o.mesh = mesh
@@ -653,192 +687,6 @@ static func _cyl(rt: float, rb: float, h: float, seg := 18) -> CylinderMesh:
 	c.radial_segments = seg
 	c.rings = 1
 	return c
-
-static func _torus(r: float, tube: float) -> TorusMesh:
-	var t := TorusMesh.new()
-	t.inner_radius = r - tube
-	t.outer_radius = r + tube
-	t.rings = 24
-	t.ring_segments = 8
-	return t
-
-static func _caps(r: float, h: float) -> CapsuleMesh:
-	var c := CapsuleMesh.new()
-	c.radius = r
-	c.height = h
-	c.radial_segments = 8
-	c.rings = 3
-	return c
-
-func _build_hat(id: String) -> Node3D:
-	var g := Node3D.new()
-	var top := 0.82
-	var accent := G.color("white" if look.pattern_color == look.upper else look.pattern_color)
-	match id:
-		"beanie":
-			var cap := _mi(_sphere(0.4, true), Mats.mat(G.color(look.lower if look.lower != look.upper else "teal"), 0.8), Vector3(0, top - 0.16, 0))
-			cap.scale = Vector3(1, 0.85, 1)
-			g.add_child(cap)
-			g.add_child(_mi(_torus(0.39, 0.07), Mats.mat(accent, 0.8), Vector3(0, top - 0.14, 0)))
-			g.add_child(_mi(_sphere(0.12), Mats.mat(accent, 0.9), Vector3(0, top + 0.22, 0)))
-		"propeller":
-			var cap := _mi(_sphere(0.4, true), Mats.mat(G.COLORS.yellow), Vector3(0, top - 0.17, 0))
-			cap.scale = Vector3(1, 0.7, 1)
-			g.add_child(cap)
-			var brim := _mi(_cyl(0.26, 0.26, 0.03), Mats.mat(G.COLORS.red), Vector3(0, top - 0.12, 0.22))
-			brim.scale = Vector3(1, 1, 0.7)
-			g.add_child(brim)
-			g.add_child(_mi(_cyl(0.025, 0.025, 0.14, 6), Mats.mat(Color("888888")), Vector3(0, top + 0.17, 0)))
-			spinner = Node3D.new()
-			spinner.position = Vector3(0, top + 0.24, 0)
-			var blade := BoxMesh.new()
-			blade.size = Vector3(0.42, 0.02, 0.09)
-			spinner.add_child(_mi(blade, Mats.mat(G.COLORS.red), Vector3(0.21, 0, 0)))
-			spinner.add_child(_mi(blade, Mats.mat(G.COLORS.blue), Vector3(-0.21, 0, 0)))
-			g.add_child(spinner)
-		"cone":
-			g.add_child(_mi(_cyl(0.0, 0.3, 0.6), Mats.mat(G.COLORS.orange, 0.5), Vector3(0, top + 0.17, 0)))
-			g.add_child(_mi(_cyl(0.17, 0.215, 0.1), Mats.mat(Color.WHITE), Vector3(0, top + 0.17, 0)))
-			var base := BoxMesh.new()
-			base.size = Vector3(0.62, 0.05, 0.62)
-			g.add_child(_mi(base, Mats.mat(G.COLORS.orange, 0.5), Vector3(0, top - 0.12, 0)))
-		"party":
-			var tex := Mats.stripe_tex(G.color("teal" if look.upper == "purple" else "purple"), G.COLORS.yellow, 8)
-			g.add_child(_mi(_cyl(0.0, 0.22, 0.55), Mats.tex_mat(tex), Vector3(0, top + 0.15, 0)))
-			g.add_child(_mi(_sphere(0.08), Mats.mat(G.COLORS.hotpink, 0.9), Vector3(0, top + 0.45, 0)))
-		"cat", "bunny":
-			var is_cat := id == "cat"
-			for s in [-1, 1]:
-				var e := _mi(_cyl(0.0, 0.14, 0.3, 4) if is_cat else _caps(0.08, 0.58), Mats.mat(G.color(look.upper)), Vector3(s * 0.19, top + (0.06 if is_cat else 0.22), 0))
-				e.rotation.z = -s * 0.25
-				g.add_child(e)
-				var inr := _mi(_cyl(0.0, 0.08, 0.18, 4) if is_cat else _caps(0.045, 0.39), Mats.mat(G.COLORS.pink), Vector3(s * 0.19, top + (0.04 if is_cat else 0.22), 0.06 if is_cat else 0.045))
-				inr.rotation = e.rotation
-				g.add_child(inr)
-		"tophat":
-			g.add_child(_mi(_cyl(0.46, 0.46, 0.04, 24), Mats.mat(G.COLORS.black, 0.5), Vector3(0, top - 0.08, 0)))
-			g.add_child(_mi(_cyl(0.27, 0.3, 0.5, 24), Mats.mat(G.COLORS.black, 0.5), Vector3(0, top + 0.17, 0)))
-			g.add_child(_mi(_cyl(0.305, 0.305, 0.09, 24), Mats.mat(G.COLORS.red, 0.5), Vector3(0, top, 0)))
-		"chef":
-			g.add_child(_mi(_cyl(0.33, 0.33, 0.2, 20), Mats.mat(Color.WHITE, 0.85), Vector3(0, top - 0.05, 0)))
-			for i in 5:
-				var a := i / 5.0 * TAU
-				g.add_child(_mi(_sphere(0.2), Mats.mat(Color.WHITE, 0.85), Vector3(cos(a) * 0.17, top + 0.18, sin(a) * 0.17)))
-			g.add_child(_mi(_sphere(0.22), Mats.mat(Color.WHITE, 0.85), Vector3(0, top + 0.28, 0)))
-		"sprout":
-			g.add_child(_mi(_cyl(0.025, 0.03, 0.25, 6), Mats.mat(G.COLORS.green), Vector3(0, top + 0.08, 0)))
-			for s in [-1, 1]:
-				var leaf := _mi(_sphere(0.13), Mats.mat(G.COLORS.lime), Vector3(s * 0.12, top + 0.22, 0))
-				leaf.scale = Vector3(1.2, 0.35, 0.7)
-				leaf.rotation.z = s * 0.4
-				g.add_child(leaf)
-		"antenna":
-			for s in [-1, 1]:
-				var stalk := _mi(_cyl(0.02, 0.02, 0.34, 6), Mats.mat(Color("444444")), Vector3(s * 0.14, top + 0.1, 0))
-				stalk.rotation.z = -s * 0.3
-				g.add_child(stalk)
-				g.add_child(_mi(_sphere(0.075), Mats.mat(G.COLORS.lime, 0.2, 0.0, Color("5a8f00"), 0.6), Vector3(s * 0.2, top + 0.26, 0)))
-		"viking":
-			var helm := _mi(_sphere(0.42, true), Mats.mat(Color("b8bcc8"), 0.3, 0.6), Vector3(0, top - 0.18, 0))
-			helm.scale = Vector3(1, 0.8, 1)
-			g.add_child(helm)
-			g.add_child(_mi(_torus(0.41, 0.045), Mats.mat(G.COLORS.brown, 0.6), Vector3(0, top - 0.16, 0)))
-			for s in [-1, 1]:
-				var horn := _mi(_cyl(0.0, 0.08, 0.36, 10), Mats.mat(Color("fff4dc"), 0.5), Vector3(s * 0.42, top + 0.04, 0))
-				horn.rotation.z = -s * 1.0
-				g.add_child(horn)
-		"halo":
-			halo = _mi(_torus(0.28, 0.045), Mats.mat(G.COLORS.gold, 0.2, 0.0, Color("ffb300"), 0.7), Vector3(0, top + 0.3, 0))
-			g.add_child(halo)
-		"crown":
-			var gold := Mats.mat(G.COLORS.gold, 0.2, 0.7)
-			var band := _cyl(0.3, 0.3, 0.18, 20)
-			g.add_child(_mi(band, gold, Vector3(0, top + 0.02, 0)))
-			for i in 6:
-				var a := i / 6.0 * TAU
-				g.add_child(_mi(_cyl(0.0, 0.07, 0.17, 8), gold, Vector3(cos(a) * 0.29, top + 0.19, sin(a) * 0.29)))
-				g.add_child(_mi(_sphere(0.04), Mats.mat(G.COLORS.red if i % 2 else G.COLORS.sky, 0.2), Vector3(cos(a) * 0.31, top + 0.02, sin(a) * 0.31)))
-	return g
-
-
-func _build_acc(id: String) -> Node3D:
-	var g := Node3D.new()
-	var accent := G.color(look.pattern_color)
-	match id:
-		"scarf":
-			var y := 0.56
-			var ring := _mi(_torus(1.0, 0.13), Mats.mat(G.COLORS.red, 0.85), Vector3(0, y, (_outline("front", y) + _outline("back", y)) / 2))
-			ring.scale = Vector3(_outline("side", y), 0.42, (_outline("front", y) - _outline("back", y)) / 2)
-			g.add_child(ring)
-			var tail := _mi(Mats.rbox(Vector3(0.1, 0.24, 0.045), 0.02), Mats.mat(G.COLORS.red, 0.85), Vector3(0.12, y - 0.13, _outline("front", y - 0.1) + 0.02))
-			tail.rotation.z = 0.15
-			g.add_child(tail)
-		"bowtie":
-			var y := 0.52
-			var z := _outline("front", y) + 0.015
-			for s in [-1, 1]:
-				var w := _mi(_cyl(0.015, 0.06, 0.1, 4), Mats.mat(accent), Vector3(s * 0.05, y, z))
-				w.rotation.z = s * PI / 2
-				g.add_child(w)
-			g.add_child(_mi(_sphere(0.026), Mats.mat(accent), Vector3(0, y, z + 0.015)))
-		"glasses", "shades":
-			var y := 0.717
-			var z := _outline("front", y) + 0.03
-			var frame := Mats.mat(Color("111111") if id == "shades" else Color("5a3a26"), 0.3)
-			for s in [-1, 1]:
-				var rim := _mi(_torus(0.083, 0.012), frame, Vector3(s * 0.092, y, z))
-				rim.rotation.x = PI / 2
-				g.add_child(rim)
-				if id == "shades":
-					var lens := _mi(_cyl(0.083, 0.083, 0.008, 24), Mats.mat(Color("14141e"), 0.1, 0.4), Vector3(s * 0.092, y, z))
-					lens.rotation.x = PI / 2
-					g.add_child(lens)
-				var arm := _mi(_cyl(0.009, 0.009, 0.17, 6), frame, Vector3(s * 0.215, y + 0.01, z - 0.07))
-				arm.rotation = Vector3(PI / 2, -s * 0.62, 0)
-				g.add_child(arm)
-		"mustache":
-			var y := 0.605
-			for s in [-1, 1]:
-				var h := _mi(_caps(0.022, 0.12), Mats.mat(Color("3a2418"), 0.8), Vector3(s * 0.047, y, _outline("front", y) + 0.01))
-				h.rotation.z = s * (PI / 2 + 0.35)
-				g.add_child(h)
-		"backpack":
-			var y := 0.42
-			var z := _outline("back", y) - 0.05
-			g.add_child(_mi(Mats.rbox(Vector3(0.36, 0.34, 0.2), 0.06), Mats.mat(G.COLORS.blue, 0.6), Vector3(0, y, z - 0.03)))
-			g.add_child(_mi(Mats.rbox(Vector3(0.26, 0.13, 0.05), 0.02), Mats.mat(G.COLORS.yellow, 0.6), Vector3(0, y - 0.07, z - 0.13)))
-		"headphones":
-			var y := 0.72
-			var r := _outline("side", y)
-			var band := _mi(_torus(1.0, 0.07), Mats.mat(Color("222222"), 0.3), Vector3(0, y, 0))
-			band.rotation = Vector3(PI / 2, 0, 0)
-			band.scale = Vector3(r + 0.02, 0.6, 1.03 - y)
-			g.add_child(band)
-			for s in [-1, 1]:
-				var cup := _mi(_cyl(0.085, 0.085, 0.07, 20), Mats.mat(G.COLORS.hotpink, 0.35), Vector3(s * (r + 0.01), y - 0.02, 0))
-				cup.rotation.z = PI / 2
-				g.add_child(cup)
-		"cape":
-			var y := 0.62
-			cape = Node3D.new()
-			cape.position = Vector3(0, y, _outline("back", y) - 0.05)
-			cape.add_child(_mi(Mats.rbox(Vector3(0.5, 0.52, 0.03), 0.014), Mats.mat(G.COLORS.red, 0.7), Vector3(0, -0.26, -0.03)))
-			g.add_child(cape)
-			for s in [-1, 1]:
-				g.add_child(_mi(_sphere(0.035), Mats.mat(G.COLORS.gold, 0.2, 0.7), Vector3(s * 0.2, y, _outline("back", y) - 0.045)))
-		"medal":
-			var y := 0.44
-			var z := _outline("front", y)
-			for s in [-1, 1]:
-				var strap := _mi(Mats.rbox(Vector3(0.035, 0.16, 0.012), 0.005), Mats.mat(G.COLORS.blue), Vector3(s * 0.035, y + 0.11, z + 0.006))
-				strap.rotation.z = -s * 0.4
-				g.add_child(strap)
-			var disc := _mi(_cyl(0.062, 0.062, 0.02, 24), Mats.mat(G.COLORS.gold, 0.2, 0.7), Vector3(0, y, z + 0.015))
-			disc.rotation.x = PI / 2
-			g.add_child(disc)
-	return g
-
-# ---------------------------------------------------------------- animation
 
 func kick(amount: float) -> void:
 	sq_v += amount
@@ -961,13 +809,32 @@ func animate(dt: float, st: Dictionary) -> void:
 		# stays upright while the body tumbles
 		marker.global_position = global_position + Vector3(0, 1.95 + tall + sin(t * 4.0) * 0.08, 0)
 		marker.global_rotation = Vector3(0, t * 2.0, 0)
-	if spinner:
-		spinner.rotation.y += dt * (6.0 + speed * 3.0 + (0.0 if grounded else 20.0))
-	if halo:
-		halo.position.y = 1.12 + sin(t * 3.0) * 0.04
-	if cape:
-		var run := minf(1.0, speed / 7.0)
-		cape.rotation.x = 0.22 + run * 0.5 + (0.0 if grounded else 0.4) + sin(t * 9.0) * 0.05 * run
+	if not parts.is_empty():
+		_move_parts(dt, speed, grounded)
+
+## What spins, hovers, flaps and burns on the hat and the extra.
+func _move_parts(dt: float, speed: float, grounded: bool) -> void:
+	var run := minf(1.0, speed / 7.0)
+	if parts.has("spin"):
+		parts.spin.rotation.y += dt * (6.0 + speed * 3.0 + (0.0 if grounded else 20.0))
+	if parts.has("hover"):
+		parts.hover.position.y = 1.15 + sin(t * 3.0) * 0.025 + run * 0.02
+		parts.hover.rotation = Vector3(sin(t * 2.1) * 0.07 + run * 0.12, parts.hover.rotation.y + dt * 1.6, sin(t * 1.7) * 0.07)
+	if parts.has("cape"):
+		parts.cape.rotation.x = 0.1 + run * 0.55 + (0.0 if grounded else 0.4) + sin(t * 9.0) * 0.05 * run
+	if parts.has("wings"):
+		flap += dt * (3.0 + run * 7.0 + (0.0 if grounded else 16.0))
+		var open := 0.5 + (0.42 if grounded else 0.6) * sin(flap)
+		parts.wings[0].rotation.y = open
+		parts.wings[1].rotation.y = -open
+	if parts.has("sway"):
+		var to := Vector3(run * 0.55 + (0.0 if grounded else -0.25) + sin(t * 1.9) * 0.05, 0, sin(t * 1.3) * 0.07)
+		parts.sway.rotation = parts.sway.rotation.lerp(to, 1.0 - exp(-dt * 4.0))
+	if parts.has("flame"):
+		var f: Node3D = parts.flame
+		var to := 0.0 if grounded else 1.0 + 0.18 * sin(t * 47.0)
+		f.scale.y = maxf(0.01, lerpf(f.scale.y, to, 1.0 - exp(-dt * 14.0)))
+		f.visible = f.scale.y > 0.05
 
 ## Limp arms: they hang down in the world, are flung outwards by the spin and always swing a little late.
 func _hang(dt: float, spin: float) -> void:

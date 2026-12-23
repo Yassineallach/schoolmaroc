@@ -84,7 +84,9 @@ font Fredoka, under the SIL Open Font License (see `assets/fonts/OFL.txt`).
 - **Bots:** five personalities: speedy, steady, bully, chaotic and clumsy. They have skill, caution and mistakes, plan routes, time hazards, grab rivals and pick lanes.
 - **Scenes** (`scripts/interlude.gd`): between rounds everybody waits on a floating grandstand, and whoever is out drifts home in a soap bubble. The winner rides up on a whale's water spout and catches the golden starfish, which also stands beside the rewards. The button to go on is there after a second.
 - **Spectating:** after you qualify or are eliminated you can watch the others, cycle between them or fast-forward.
-- **Customization:** the original character or one of nine costumes (dinosaur, shark, octopus, axolotl, bumblebee, toadstool, toucan, deep-sea diver, potted cactus). Every costume can be recoloured, and tails, fins, tentacles and wings swing along. Also colours, patterns, hats and extras. Items unlock by level and by wins, and progress is saved locally in `user://save.json`.
+- **Customization:** the original character or one of eleven costumes (dinosaur, shark, octopus, axolotl, bumblebee, toadstool, toucan, deep-sea diver, potted cactus, popcorn box, yeti). Every costume can be recoloured, and tails, fins, tentacles and wings swing along. Also colours, 17 patterns, 23 hats and 15 extras, each with its own picture in the wardrobe; new things carry a NEW tag. Progress is saved locally in `user://save.json`, and the save before it is kept in case the app is closed in the middle of saving.
+- **Goals** (`scripts/goals.gd`): three for the day and three for the week, chosen by the date of the device, so they need no connection. They pay XP after a show; practice does not count.
+- **Rewards:** every level from 2 to 40 brings something new, and trophies bring a few more. The screen *Goals and Rewards* shows what is yours and what comes next.
 - **Settings:** music, game and menu volume, reduced motion (no camera shake or flights, less confetti), changeable keys, camera sensitivity, inverted camera, auto-centre camera, touch-control size, left-handed layout, graphics (Auto, Low, Medium, High), bot skill, qualifying spots, FPS counter and reset progress.
 - **Mobile:**
   - Floating joystick, JUMP, DIVE and GRAB buttons, and drag-to-look.
@@ -145,8 +147,9 @@ It leaves out the `tests/` and `tools/` folders, the Blender files, the preview 
 | `godot --headless --fixed-fps 60 --path godot res://tests/rafts_test.tscn` | Drops 1,920 racers around the rafts of Tide Rush while the water moves: nobody may stay inside one. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/scenes_test.tscn` | Plays the scenes between rounds and for the winner with 2 to 32 racers: who floats away, what the camera sees, skipping, leaving. `-- out.png crown 1,3,5 6` takes pictures (needs a renderer). |
 | `godot --headless --fixed-fps 60 --path godot res://tests/moves_test.tscn -- moves.csv` | Plays every move once through the game camera and writes down pose, size and place on the screen (`-- x.csv flights` checks the flights at the start instead). Results: `docs/MOVES.md`. |
-| `godot --headless --fixed-fps 60 --path godot res://tests/skins_test.tscn` | Checks every costume (files, triangles, recolouring, swinging parts) and every emote. |
-| `godot --path godot --rendering-driver opengl3 res://tools/portraits.tscn` | Takes the wardrobe pictures in `assets/ui/portraits/` again. Run it after changing a costume or an emote. |
+| `godot --headless --fixed-fps 60 --path godot res://tests/skins_test.tscn` | Checks every costume (files, triangles, recolouring, swinging parts), every emote and every wardrobe picture. |
+| `godot --headless --fixed-fps 60 --path godot res://tests/goals_test.tscn` | Checks the goals (new day, new week, counting, never paid twice), damaged save files and the rewards of every level. |
+| `godot --path godot --rendering-driver opengl3 res://tools/portraits.tscn` | Takes the wardrobe pictures in `assets/ui/portraits/` again. Run it after changing a costume, hat, extra, pattern or emote; add names (`-- hat_cone extra`) for only some. |
 | `godot --headless --path godot res://tests/worlds_test.tscn -- 5` | Builds every round in its world and checks that no scenery stands in a course, that only one world is shown, and that shows travel. The number is the seed of the scenery: try a few. |
 | `godot --headless --path godot res://tests/settings_test.tscn` | Checks keys, reduced motion and the show planner. |
 | `python3 godot/tools/make_audio.py` | Regenerates every music track and sound effect into `assets/audio/`. Needs numpy, scipy and ffmpeg. Pass names (`menu sfx`) for only some of them. |
@@ -168,6 +171,11 @@ Scenery is modelled by scripts: `blender -b -P godot/tools/blender/world_fair.py
 painted vertex colours; lamps are a second surface that glows. `scripts/worlds/fair.gd` and `alps.gd` place and move them.
 `Mats.world` decides which patterns floors and walls get, and `Trim.dress` adds awnings or snow to the edges of every platform.
 
+## Hats and extras
+
+`blender -b -P godot/tools/blender/wear.py -- godot/assets/wear/wear.glb` models all of them. `scripts/wear.gd` puts them on the character and
+hands the loose parts (propeller, wings, balloon, flame) to `mascot_model.gd`, which moves them.
+
 ## Layout
 
 ```
@@ -177,6 +185,8 @@ scripts/
   contestant.gd    one racer: movement state machine, grabs, tumbling
   bot_brain.gd     AI: path following, hazard timing, personalities
   mascot_model.gd  the visible character: skins, colours, patterns, hats, animation
+  wear.gd          hats and extras
+  goals.gd         goals of the day and the week
   kit.gd, mover.gd obstacle building blocks (platforms, sweepers, hammers, bouncers...)
   courses/         one script per course, plus a shared hex-floor arena
   stage.gd         sky, sun, water, the lagoon, the mood of each round

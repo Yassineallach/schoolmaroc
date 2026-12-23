@@ -11,16 +11,20 @@ uniform float many = 0.0;                 // 1 = copies of a MultiMesh, each wit
 uniform vec3 lamp : source_color = vec3(1.0, 0.8, 0.5);
 uniform float spill = 0.9;                // light that the toy's own bulbs throw on it
 uniform float rough = 0.45;
+// the air: far scenery fades into its colour, so that the racers and the course stand out in front of it
+uniform vec3 haze : source_color = vec3(1.0);
+uniform float veil = 0.0;
 varying vec3 own;
 void vertex() {
 	vec3 t = mix(tint, INSTANCE_CUSTOM.rgb, many);
 	own = (OUTPUT_IS_SRGB ? COLOR.rgb : pow(COLOR.rgb, vec3(2.2))) * mix(vec3(1.0), t, COLOR.a);
 }
 void fragment() {
-	ALBEDO = own;
+	float air = veil * (0.22 + 0.78 * smoothstep(18.0, 125.0, length(VERTEX)));
+	ALBEDO = mix(own, haze, air);
 	ROUGHNESS = rough;
-	SPECULAR = 0.4;
-	EMISSION = own * lamp * UV.x * spill;
+	SPECULAR = 0.4 * (1.0 - air);
+	EMISSION = own * lamp * UV.x * spill * (1.0 - air);
 }
 """
 ## uv.x = moment in the blinking; uv.y = 0 steady, 0.5 chasing, 1 twinkling
@@ -31,6 +35,8 @@ uniform float power = 1.25;
 uniform float still = 0.0;                // 1 = no blinking (reduced motion)
 uniform vec3 tint : source_color = vec3(1.0);
 uniform float many = 0.0;
+uniform vec3 haze : source_color = vec3(1.0);
+uniform float veil = 0.0;
 varying vec3 own;
 varying float lit;
 void vertex() {
@@ -41,7 +47,7 @@ void vertex() {
 	lit = mix(mix(0.42, 1.0, beat), 0.85, still);
 }
 void fragment() {
-	ALBEDO = own * lit * power;
+	ALBEDO = mix(own * lit * power, haze, 0.7 * veil * smoothstep(30.0, 150.0, length(VERTEX)));
 }
 """
 
@@ -82,8 +88,10 @@ func build() -> void:
 func tick(_t: float, _dt: float) -> void:
 	pass
 
-func set_mood(_d: Dictionary) -> void:
-	pass
+func set_mood(d: Dictionary) -> void:
+	for m in paints + glows:
+		m.set_shader_parameter("haze", Color(d.get("haze", d.fog)))
+		m.set_shader_parameter("veil", float(d.get("veil", 0.0)))
 
 func set_sea(y: float) -> void:
 	position.y = y

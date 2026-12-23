@@ -86,6 +86,10 @@ static func build_theme() -> Theme:
 	theme.set_stylebox("grabber", "VScrollBar", box(Color(PURPLE, 0.8), 8, 0, INK, 0, 4))
 	theme.set_stylebox("grabber_highlight", "VScrollBar", box(PURPLE, 8, 0, INK, 0, 4))
 	theme.set_stylebox("grabber_pressed", "VScrollBar", box(PURPLE_D, 8, 0, INK, 0, 4))
+	theme.set_stylebox("scroll", "HScrollBar", box(Color(1, 1, 1, 0.25), 8, 0, INK, 0, 4))
+	theme.set_stylebox("grabber", "HScrollBar", box(Color(PURPLE, 0.8), 8, 0, INK, 0, 4))
+	theme.set_stylebox("grabber_highlight", "HScrollBar", box(PURPLE, 8, 0, INK, 0, 4))
+	theme.set_stylebox("grabber_pressed", "HScrollBar", box(PURPLE_D, 8, 0, INK, 0, 4))
 	theme.set_stylebox("panel", "TooltipPanel", box(INK, 12, 0, INK, 0, 10))
 	return theme
 
@@ -222,6 +226,24 @@ static func pop_in(c: Control, delay := 0.0) -> void:
 	tw.tween_property(c, "modulate:a", 1.0, 0.2).set_delay(delay)
 
 ## Small picture of a skin or an emote, made by tools/portraits.tscn.
+## A round spot of colour, for rewards that are colours.
+static func swatch(c: Color) -> Texture2D:
+	return _circle_tex(96, c, INK)
+
+## Picture of something from the catalogue; kind is skin, emote, hat, extra, pattern or color.
+static func picture(kind: String, id: String) -> Texture2D:
+	return swatch(G.color(id)) if kind == "color" else portrait(kind + "_" + id)
+
+static func bar(size: Vector2, fill := PINK) -> ProgressBar:
+	var b := ProgressBar.new()
+	b.custom_minimum_size = size
+	b.show_percentage = false
+	var r := int(size.y / 2)
+	b.add_theme_stylebox_override("background", box(SOFT, r, 3, INK, 0, 0))
+	b.add_theme_stylebox_override("fill", box(fill, r, 3, INK, 0, 0))
+	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return b
+
 static func portrait(what: String) -> Texture2D:
 	var path := "res://assets/ui/portraits/%s.png" % what.to_lower()
 	return load(path) if ResourceLoader.exists(path) else null

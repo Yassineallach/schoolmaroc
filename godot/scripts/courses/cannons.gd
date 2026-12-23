@@ -47,6 +47,13 @@ func _init() -> void:
 		{"test": func(p: Vector3) -> bool: return p.z < -213 and p.y > 3, "spawn": {"x": [-8, 8], "y": 5.2, "z": [-214.5, -216.5]}},
 	]
 
+func sights() -> Array:
+	return [
+		[Vector3(0, 9, -4), Vector3(0, 7, -13), Vector3(0, 0, -17), Vector3(0, -1, -36)],
+		[Vector3(0, 18, -76), Vector3(0, 13, -88), Vector3(0, 4, -94), Vector3(0, 4, -102)],
+		[Vector3(-4, 17, -176), Vector3(0, 15, -200), Vector3(0, 4, -192), Vector3(0, 4, -217)],
+		[Vector3(0, 15, -258), Vector3(0, 11, -270), Vector3(0, 1, -277), Vector3(0, 2, -290)]]
+
 func build(k: Kit, _round) -> void:
 	start_area(k, 26, 18, 0)
 	k.plat(Vector3(0, -0.5, -13.5), Vector3(26, 1, 9.4), Color("ffe3c4"), Color("ffcf9c"), Mats.ORANGE)

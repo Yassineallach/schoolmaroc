@@ -60,6 +60,10 @@ func way() -> Array[Vector3]:
 	out.append(pts[-1])
 	return out
 
+## Places to show before the race where a flight along the way would mostly see water, see FollowCam.shots.
+func sights() -> Array:
+	return []
+
 func update(_t: float, _dt: float, _round) -> void:
 	pass
 

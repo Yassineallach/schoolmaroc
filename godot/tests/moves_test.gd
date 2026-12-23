@@ -227,6 +227,8 @@ func _sec(s: float) -> void:
 ## Rays through a grid of 16 x 9 points: the share that meets something of the course within 150 m.
 func _flights() -> void:
 	for id: String in Courses.all():
+		if OS.has_environment("ONLY") and not id in OS.get_environment("ONLY").split(","):
+			continue
 		main.start_practice(id)
 		p = main.player
 		await _sec(0.1)
@@ -234,7 +236,7 @@ func _flights() -> void:
 		var sum := 0.0
 		var low := 1.0
 		var n := 0
-		for k in 23:
+		for k in 34:
 			await _sec(0.2)
 			if main.rnd.phase != "intro":
 				break

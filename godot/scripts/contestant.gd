@@ -76,7 +76,7 @@ var tumble_spin := Vector3.ZERO
 var want_upright := false
 var hidden_out := false
 var hit_immune := 0.0
-var stats := {"knocks": 0, "falls": 0, "jumps": 0}
+var stats := {"knocks": 0, "falls": 0, "jumps": 0, "dives": 0, "emotes": 0}
 ## Points rounds: stars caught. Team rounds: tiles painted, and the team (0 or 1).
 var score := 0
 var score_t := 0.0           # when the last point came in: settles ties
@@ -185,7 +185,7 @@ func reset_state() -> void:
 	score_t = 0.0
 	grab_guard = 0.0
 	hit_immune = 0.0
-	stats = {"knocks": 0, "falls": 0, "jumps": 0}
+	stats = {"knocks": 0, "falls": 0, "jumps": 0, "dives": 0, "emotes": 0}
 	team = -1
 	wind = Vector3.ZERO
 	model.set_team(null)
@@ -612,6 +612,7 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 				v.y = DIVE_UP if grounded else maxf(v.y, 2.5)
 				yaw = atan2(f.x, f.y)
 				state = "dive"
+				stats.dives += 1
 				state_t = 0.0
 				dive_ground_t = 0.0
 				can_dive = false
@@ -903,6 +904,7 @@ func _fidget(dt: float) -> void:
 func emote(clip: String) -> void:
 	if state != "normal" or not grounded:
 		return
+	stats.emotes += 1
 	fidget = clip
 	fidget_t = model.player.get_animation(clip).length * float({"Twirl": 1, "Flex": 1, "Backflip": 1, "Rocket": 1}.get(clip, 2))
 	if clip in ["Victory", "Flex", "Rocket"]:

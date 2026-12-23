@@ -33,6 +33,9 @@ func _items() -> void:
 		_ok_quiet("no picture for " + s.id, UIKit.portrait("skin_" + s.id) != null)
 	for e in G.EMOTES:
 		_ok_quiet("no picture for " + e.id, UIKit.portrait("emote_" + e.id) != null)
+	for list in [["hat_", G.HATS], ["extra_", G.ACCESSORIES], ["pattern_", G.PATTERNS]]:
+		for it in list[1]:
+			_ok_quiet("no picture for " + it.id, it.id == "none" or UIKit.portrait(list[0] + it.id) != null)
 	for slot in ["emote1", "emote2", "emote3", "emote4", "cheer"]:
 		var it: Array = G.EMOTES.filter(func(e): return e.id == G.DEFAULT_LOOK[slot])
 		_ok_quiet("%s is locked at the start" % slot, it.size() == 1 and G.is_unlocked(it[0], 1, 0))

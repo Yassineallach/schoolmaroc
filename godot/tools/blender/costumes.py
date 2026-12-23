@@ -545,6 +545,132 @@ def cactus():
     return c
 
 
+# ------------------------------------------------------------------ popcorn box
+
+@costume
+def popcorn():
+    RED, CREAM, GOLD, CORN, BUTTER = "e8394a", "fff4dc", "ffc534", "fff3cf", "ffcf57"
+    c = Costume("popcorn", lambda p: torso(p) + 1.0)
+
+    def box(P, u, v):
+        k = Coat(len(P), CREAM)
+        a = np.arctan2(P[:, 0], P[:, 1])
+        # stripes run from the feet to the rim; one of them stands in front, behind the badge
+        w = np.abs(((a * 14 / (2 * math.pi)) + 0.5) % 1 - 0.5) * 2 * math.pi / 14 * np.hypot(P[:, 0], P[:, 1])
+        k.lay(w - 19 * np.clip(np.hypot(P[:, 0], P[:, 1]) / 150, 0, 1), RED, True)
+        k.lay(np.abs(P[:, 2] - 66) - 8, GOLD)
+        return k.lay(456 - P[:, 2], "e0a95a")
+    c.body(box, n=28)
+    c.window(GOLD, r=13)
+    # wavy edge of the box
+    def edge(P, u, v):
+        a = np.arctan2(P[:, 0], P[:, 1])
+        w = np.abs(((a * 14 / (2 * math.pi)) + 0.5) % 1 - 0.5)
+        return Coat(len(P), CREAM).lay((w - 0.25) * 80, RED, True).lay((0.84 - v) * 300, "e7c58f")
+    c.lathe("BoxEdge", [(122, 432), (134, 438), (147, 452), (157, 474), (160, 480), (153, 481), (141, 462), (120, 448)], "head", edge, n=84, m=18, sd=0.90,
+            wave=lambda a, t: 1 + 0.045 * np.cos(a * 14) * np.clip(1.5 - abs(t - 0.55) * 3.4, 0, 1), keep=0.3)
+    # a heap of popped corn: every flake is three or four puffs with a buttery heart
+    g = np.random.default_rng(12)
+    c.bone("sw_flower", (0, 0, 500), (0, 0, 580), "head")
+
+    def flake(i, o, r, ax, bone):
+        B = ds.basis(unit(ax))
+        def paint(P, u, v, o=A(*o), ax=unit(ax), r=r):
+            d = P - o
+            return Coat(len(P), CORN).tint(np.clip(1.1 - np.linalg.norm(d - ax * r * 0.35, axis=1) / (r * 0.95), 0, 1) * 0.95, BUTTER)
+        for j in range(4):
+            w = 2 * math.pi * j / 4 + g.uniform(-0.3, 0.3)
+            d = (B[:, 0] * math.cos(w) + B[:, 1] * math.sin(w)) * r * 0.55
+            q = r * g.uniform(0.58, 0.72)
+            c.ball("Corn%d_%d" % (i, j), A(*o) + d, (q, q, q * 0.9), bone, paint, axis=ax, n=5, keep=0.34)
+    i = 0
+    for z, rad, n, r, a0 in ((484, 101, 8, 34, 0.0), (522, 80, 7, 34, 0.4), (556, 44, 5, 34, 0.1), (578, 0, 1, 36, 0.0)):
+        for j in range(n):
+            a = 2 * math.pi * (j + a0) / n
+            e = A(math.sin(a), math.cos(a) * 0.9, 0)
+            flake(i, tuple(e * rad + A(0, 0, z + g.uniform(-6, 6))), r * g.uniform(0.92, 1.1), tuple(e * 0.8 + A(0, 0, 0.75)), "head")
+            i += 1
+    flake(i, (34, 26, 622), 27, (0.5, 0.4, 0.8), "sw_flower")            # one is still jumping
+    # badge with a star
+    p, n = c.at(0, 176)
+    star = [(math.sin(k * math.pi / 5) * (26 if k % 2 == 0 else 12.5), math.cos(k * math.pi / 5) * (26 if k % 2 == 0 else 12.5)) for k in range(10)]
+    up = unit(A(0, 0, 1) - n * n[2])
+    c.ball("Badge", p, (47, 47, 9), "torso", lambda P, u, v: Coat(len(P), GOLD).lay(np.linalg.norm(P - p, axis=1) - 38, CREAM), axis=n, n=9, gloss=0.4, hidden=-n, keep=0.4)
+    c.puff("Star", star, 7, p + n * 9, np.cross(up, n), up, "torso", plain(RED, True), n=30, k=2, smooth=False, gloss=0.4, keep=0.5)
+    c.arms(mitts(RED, CREAM, True, 0.60, GOLD))
+    c.feet(lambda P, u, v: Coat(len(P), RED, True).lay(P[:, 2] - 10, CREAM))
+    return c
+
+
+# ------------------------------------------------------------------ yeti
+
+@costume
+def yeti():
+    FUR, SHADE, SKIN, HORN = "f2f8ff", "b9d3f5", "7fb2ee", "4d6fd0"
+    c = Costume("yeti", lambda p: smin(torso(p), ell(p, (0, -4, 200), (176, 152, 118)), 40) - 2.0)
+
+    def coat(P, u, v):
+        k = Coat(len(P), FUR, True)
+        a = np.arctan2(P[:, 0], P[:, 1])
+        k.tint(np.clip(0.5 + 0.5 * np.sin(a * 23 + 2.1 * np.sin(P[:, 2] / 13)) - 0.35, 0, 1) * 0.45, SHADE)
+        return k
+    c.body(coat, n=28)
+    c.window(SKIN, r=14)
+    # layers of shaggy tufts, longest at the bottom
+    g = np.random.default_rng(7)
+    n = 0
+
+    def tuft(P, a, b):
+        return Coat(len(P), FUR, True).tint(np.clip(a / 70 - 0.45, 0, 1) * 0.55, SHADE)
+
+    def lock(l, w):
+        """A lock of hair: broad where it grows, three points at the end."""
+        return [(-8, -w), (-8, w), (l * 0.45, w * 0.98), (l * 0.82, w * 0.80), (l * 0.70, w * 0.36), (l, 0), (l * 0.70, -w * 0.36), (l * 0.82, -w * 0.80), (l * 0.45, -w * 0.98)]
+    for row, (z, num, l, w) in enumerate(((520, 8, 56, 30), (482, 11, 58, 32), (440, 13, 60, 33), (396, 14, 60, 34), (350, 14, 60, 35), (306, 14, 60, 36), (262, 14, 62, 37), (216, 14, 62, 38), (170, 13, 60, 38), (130, 12, 54, 36))):
+        for j in range(num):
+            a = 360 * (j + 0.5 * (row % 2)) / num
+            a = (a + 180) % 360 - 180
+            if (250 < z < 490 and abs(a) < 58) or (z < 240 and abs(a) < 30) or (240 < z < 420 and 74 < abs(a) < 106):       # face, tummy, arms
+                continue
+            zz = z + g.uniform(-7, 7)
+            p, m = c.out(a, zz)
+            down = unit(A(0, 0, -1) + m * m[2] + m * 0.24)
+            s = np.cross(m, down)
+            c.puff("Tuft%d" % n, lock(l * g.uniform(0.9, 1.15), w), 9, p - m * 5, unit(down + s * g.uniform(-0.16, 0.16)), s,
+                   (lambda Q, p=p: ds.column_weights(np.repeat(p[None], len(Q), 0))) if row > 2 else "head", tuft, n=27, k=2, keep=0.4, bend=-6, sharp=1.5, like="Tuft0")
+            n += 1
+    # fringe over the face, brushed to one side
+    for j, (x, z, t, l) in enumerate(((-66, 454, 0.75, 52), (-30, 462, 0.45, 60), (8, 464, 0.15, 62), (44, 460, -0.25, 56), (78, 448, -0.7, 46))):
+        p, m = c.at(x, z)
+        down = unit(A(-math.sin(t) * 0.8, 0, -1) - m * (m @ A(-math.sin(t) * 0.8, 0, -1)) + m * 0.10)
+        c.puff("Fringe%d" % j, lock(l, 27), 12, p + m * 5, down, np.cross(m, down), "head", tuft, n=27, k=2, keep=0.45, bend=-5, sharp=1.5, like="Tuft0")
+    # a wild crest that swings
+    c.bone("sw_crest", (0, -4, 520), (0, -12, 610), "head")
+    for j, (x, d, l, t) in enumerate(((0, 0, 92, 0.0), (-20, 4, 76, -0.45), (22, 2, 74, 0.45), (-8, -22, 70, -0.15), (12, -24, 66, 0.25))):
+        up = unit(A(math.sin(t), -0.35 if d < 0 else 0.05, 1))
+        c.puff("Crest%d" % j, leaf(l, 21, 0.8), 13, A(x, d, 512), up, np.cross(A(0, 1, 0), up), "sw_crest", tuft, n=20, k=3, keep=0.45, bend=8, like="Crest0" if j else None)
+    # horns with rings
+    horn = lambda P, u, v: Coat(len(P), HORN).tint(np.clip(v * 1.2 - 0.35, 0, 1), "a9d9ff").lay(np.abs(((v * 6) % 1) - 0.5) * 9 - 1.1, "3a54a8")
+    for s in (1, -1):
+        c.tube("Horn%d" % s, [A(92 * s, -4, 482), A(128 * s, -2, 508), A(150 * s, 4, 548), A(142 * s, 12, 588)], [25, 22, 15, 4], "head", horn, n=16, m=26, ends=(0.1, 0.3), gloss=0.35, keep=0.45)
+    # two small teeth below the face
+    for s in (1, -1):
+        p, m = c.at(34 * s, 262)
+        c.ball("Tooth%d" % s, p + m * 9 + A(0, 0, 5), (9.5, 7, 17), "torso", plain("ffffff"), axis=A(0, 0, 1), taper=0.35, n=6, gloss=0.5, keep=0.5)
+    belly_p, belly_n = c.at(0, 172)
+    c.ball("Tummy", belly_p - belly_n * 8, (70, 62, 15), "torso", lambda P, u, v: Coat(len(P), SKIN).lay(np.linalg.norm((P - belly_p)[:, [0, 2]] * (1, 1.12), axis=1) - 46, "9cc8f7"), axis=belly_n, n=10, hidden=-belly_n, keep=0.4)
+    ab = ds.ARM_H - ds.ARM_A
+    c.arms(mitts(FUR, SKIN, True, 0.66))
+    for i, q in enumerate([(206, 10, 262), (214, 40, 232), (196, -34, 246), (204, 62, 214), (188, 52, 252), (200, -14, 214)]):
+        p = ds.project(np.array([q], float), ds.arm_f)[0]
+        m = ds.normals(p[None], ds.arm_f)[0]
+        d = unit(ab)
+        d = unit(d - m * (d @ m) + m * 0.2)
+        c.puff("Shag%d" % i, lock(46, 25), 8, p - m * 4, d, np.cross(m, d), "upper_arm.L" if i in (0, 2) else "forearm.L", tuft, n=27, k=2, both=True, limb=True, keep=0.45, bend=-5, sharp=1.5, like="Shag0.L")
+    c.feet(plain(SKIN), k=1.08, toes=HORN)
+    return c
+
+
 if __name__ == "__main__":
     argv = sys.argv[sys.argv.index("--") + 1:]
     os.makedirs(argv[0], exist_ok=True)

@@ -16,6 +16,36 @@ func _ready() -> void:
 	add_child(main)
 	await _wait(2.0)
 	match scenario:
+		"rewards":
+			# the goals and the screen after a show, with made-up progress (the save is put back)
+			var kept: Dictionary = G.data.duplicate(true)
+			G.data.progress = {"xp": 900, "level": 18, "wins": 3, "shows": 41, "rounds_qualified": 80}
+			G.data.goals = {}
+			Goals.day_is = 20900
+			Goals.count({"shows": 1, "rounds": 3, "through": 2, "jumps": 40, "emotes": 3, "dives": 6, "races": 1, "others": 1, "clean": 1, "top": 1})
+			main.ui.show_screen("menu")
+			await _wait(0.6)
+			await _shot("menu_goals")
+			main.ui.show_screen("goals")
+			await _wait(0.6)
+			await _shot("goals")
+			main.open_customize()
+			for t in ["hats", "extras", "patterns", "skins"]:
+				main.ui.cust_tab = t
+				main.ui._fill_customize()
+				await _wait(0.4)
+				await _shot("wardrobe_" + t)
+			main.close_customize()
+			main.start_show("classic")
+			await _wait(0.2)
+			main.show.merge({"tally": {"rounds": 4, "through": 4, "jumps": 90, "dives": 20, "emotes": 7, "races": 2, "others": 2, "clean": 1, "top": 1}, "idx": 3, "tallied": 3, "qualified_rounds": 4, "reached_final": true, "won": true}, true)
+			main.to_rewards()
+			await _wait(4.0)
+			await _shot("rewards")
+			main.to_menu()
+			Goals.day_is = -1
+			G.data = kept
+			G.write_save()
 		"menu":
 			await _shot("menu")
 			main.ui.show_screen("shows")
@@ -167,6 +197,14 @@ func _ready() -> void:
 				main.start_practice(id)
 				await _wait(2.6)
 				await _shot(id + "_intro")
+		"flight":
+			# the opening of one round at chosen moments: flight <round> <seconds> <seconds> ...
+			main.start_practice(args[2])
+			var gone := 0.0
+			for sec in args.slice(3):
+				await _wait(float(sec) - gone)
+				gone = float(sec)
+				await _shot("%s_open%s" % [args[2], sec.replace(".", "")])
 		"pause":
 			main.start_practice("honeycomb")
 			await _wait(9.0)

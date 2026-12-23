@@ -81,6 +81,10 @@ func _plans() -> void:
 			if not info.has(key):
 				gaps.append(id + "." + key)
 	check("every round has a name, a text and a mood", gaps.is_empty() and Courses.all().size() == 32, str(gaps) + " %d rounds" % Courses.all().size())
+	var broken := Courses.all().filter(func(id):
+		var course = Courses.create(id)
+		return course == null or course.id != id or not course.sights().all(func(shot): return shot.size() == 4))
+	check("every round loads", broken.is_empty(), str(broken))
 	var seen := {}
 	var twice := 0
 	var wrong := 0

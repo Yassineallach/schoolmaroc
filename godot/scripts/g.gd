@@ -9,6 +9,7 @@ const COLORS := {
 	"mint": Color("8ef0c8"), "teal": Color("22c3b5"), "sky": Color("4cc9f0"), "blue": Color("4f6bff"),
 	"navy": Color("3a3f8f"), "purple": Color("8b5cf6"), "lilac": Color("c9a2ff"), "white": Color("f7f7ff"),
 	"black": Color("2b2d42"), "brown": Color("a8673f"), "gold": Color("ffc83d"),
+	"coral": Color("ff7d66"), "turquoise": Color("2fe0d6"), "ice": Color("bfe9ff"), "plum": Color("8a3b9e"), "forest": Color("1f7f56"), "silver": Color("b4bfd6"),
 	"suit_green": Color("55aa2b"), "team_a": Color("ff7a1a"), "team_b": Color("3d7dff"),
 }
 
@@ -20,12 +21,17 @@ var COLOR_ITEMS := [
 	{"id": "lime", "name": "Lime", "level": 3}, {"id": "blue", "name": "Cobalt", "level": 3}, {"id": "peach", "name": "Peach", "level": 4},
 	{"id": "lilac", "name": "Lilac", "level": 4}, {"id": "mint", "name": "Mint", "level": 5}, {"id": "hotpink", "name": "Neon Pink", "level": 6},
 	{"id": "navy", "name": "Midnight", "level": 7}, {"id": "black", "name": "Liquorice", "level": 8}, {"id": "brown", "name": "Cocoa", "level": 9},
+	{"id": "coral", "name": "Coral", "level": 12}, {"id": "turquoise", "name": "Turquoise", "level": 17}, {"id": "ice", "name": "Ice", "level": 23},
+	{"id": "plum", "name": "Plum", "level": 27}, {"id": "forest", "name": "Forest", "level": 33}, {"id": "silver", "name": "Silver", "level": 37},
 	{"id": "gold", "name": "Gold", "wins": 1},
 ]
 var PATTERNS := [
 	{"id": "solid", "name": "Plain"}, {"id": "stripes", "name": "Stripes"}, {"id": "dots", "name": "Polka Dots"},
 	{"id": "zigzag", "name": "Zigzag", "level": 2}, {"id": "checker", "name": "Checkers", "level": 3}, {"id": "belly", "name": "Belly Patch", "level": 3},
 	{"id": "stars", "name": "Stars", "level": 4}, {"id": "hearts", "name": "Hearts", "level": 5}, {"id": "split", "name": "Two-Tone", "level": 6},
+	{"id": "waves", "name": "Waves", "level": 13}, {"id": "patches", "name": "Patches", "level": 16}, {"id": "candy", "name": "Candy Cane", "level": 21},
+	{"id": "confetti", "name": "Confetti", "level": 26}, {"id": "scales", "name": "Scales", "level": 31}, {"id": "marble", "name": "Marble", "level": 36},
+	{"id": "sunrise", "name": "Sunrise", "level": 39},
 	{"id": "sparkle", "name": "Sparkles", "wins": 2},
 ]
 var HATS := [
@@ -33,13 +39,18 @@ var HATS := [
 	{"id": "cone", "name": "Road Cone", "level": 2}, {"id": "party", "name": "Party Hat", "level": 2}, {"id": "cat", "name": "Cat Ears", "level": 3},
 	{"id": "bunny", "name": "Bunny Ears", "level": 4}, {"id": "tophat", "name": "Top Hat", "level": 5}, {"id": "chef", "name": "Chef Hat", "level": 6},
 	{"id": "sprout", "name": "Sprout", "level": 7}, {"id": "antenna", "name": "Antennae", "level": 8}, {"id": "viking", "name": "Horned Helm", "level": 10},
-	{"id": "halo", "name": "Halo", "wins": 2}, {"id": "crown", "name": "Champion Crown", "wins": 1},
+	{"id": "bucket", "name": "Bucket Hat", "level": 11}, {"id": "flowers", "name": "Flower Wreath", "level": 15}, {"id": "pancakes", "name": "Pancake Stack", "level": 19},
+	{"id": "snail", "name": "Snail Friend", "level": 22}, {"id": "ufo", "name": "Tiny Saucer", "level": 25}, {"id": "sandcastle", "name": "Sandcastle", "level": 29},
+	{"id": "cake", "name": "Birthday Cake", "level": 32}, {"id": "wizard", "name": "Wizard Hat", "level": 35}, {"id": "volcano", "name": "Volcano", "level": 38},
+	{"id": "halo", "name": "Halo", "wins": 2}, {"id": "crown", "name": "Champion Crown", "wins": 1}, {"id": "trophy", "name": "Trophy Topper", "wins": 5},
 ]
 var ACCESSORIES := [
 	{"id": "none", "name": "Nothing"}, {"id": "scarf", "name": "Scarf"}, {"id": "bowtie", "name": "Bow Tie"},
 	{"id": "glasses", "name": "Round Glasses", "level": 2}, {"id": "mustache", "name": "Mustache", "level": 3},
 	{"id": "backpack", "name": "Backpack", "level": 4}, {"id": "shades", "name": "Cool Shades", "level": 5},
 	{"id": "headphones", "name": "Headphones", "level": 6}, {"id": "cape", "name": "Hero Cape", "level": 8},
+	{"id": "swimring", "name": "Whale Ring", "level": 14}, {"id": "ukulele", "name": "Ukulele", "level": 18}, {"id": "snowboard", "name": "Snowboard", "level": 24},
+	{"id": "wings", "name": "Butterfly Wings", "level": 28}, {"id": "jetpack", "name": "Toy Jetpack", "level": 30}, {"id": "balloon", "name": "Happy Balloon", "level": 34},
 	{"id": "medal", "name": "Gold Medal", "wins": 3},
 ]
 ## Whole-body costumes. A costume covers hats and extras, and only its suit colour can be changed.
@@ -47,7 +58,8 @@ var SKINS := [
 	{"id": "classic", "name": "Original"}, {"id": "dino", "name": "Dinosaur"}, {"id": "shark", "name": "Shark"},
 	{"id": "bumble", "name": "Bumblebee"}, {"id": "toadstool", "name": "Toadstool"}, {"id": "octopus", "name": "Octopus", "level": 2},
 	{"id": "axolotl", "name": "Axolotl", "level": 3}, {"id": "cactus", "name": "Potted Cactus", "level": 4},
-	{"id": "toucan", "name": "Toucan", "level": 5}, {"id": "diver", "name": "Deep-Sea Diver", "wins": 1},
+	{"id": "toucan", "name": "Toucan", "level": 5}, {"id": "popcorn", "name": "Popcorn", "level": 20},
+	{"id": "yeti", "name": "Yeti", "level": 40}, {"id": "diver", "name": "Deep-Sea Diver", "wins": 1},
 ]
 ## Moves to show off with. Four are at hand during a round, and any one of them can be the way to celebrate.
 var EMOTES := [
@@ -65,6 +77,8 @@ var data := {
 	"name": "You",
 	"look": DEFAULT_LOOK.duplicate(),
 	"progress": {"xp": 0, "level": 1, "wins": 0, "shows": 0, "rounds_qualified": 0},
+	"goals": {},                    # see Goals
+	"fresh": [],                    # unlocked, but not looked at yet
 	"settings": {"music": 0.6, "sfx": 0.8, "quality": "auto", "difficulty": "normal", "qualify": "normal",
 		"sensitivity": 1.0, "auto_cam": true, "invert_cam": false, "control_size": 1.0, "left_handed": false, "show_fps": false,
 		"reduce_motion": false, "vibration": true, "menu_sfx": 0.8, "keys": {}},
@@ -101,13 +115,12 @@ func _ready() -> void:
 	load_save()
 
 func load_save() -> void:
-	if not FileAccess.file_exists(SAVE_PATH):
+	var parsed = _read(SAVE_PATH)
+	if parsed == null:
+		parsed = _read(SAVE_PATH + ".old")        # closed in the middle of saving: the one before is still there
+	if parsed == null:
 		return
-	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
-	var parsed = JSON.parse_string(f.get_as_text())
-	if typeof(parsed) != TYPE_DICTIONARY:
-		return
-	for k in ["look", "progress", "settings"]:
+	for k in ["look", "progress", "settings", "goals"]:
 		if parsed.has(k) and typeof(parsed[k]) == TYPE_DICTIONARY:
 			for kk in parsed[k]:
 				var v = parsed[k][kk]
@@ -117,16 +130,34 @@ func load_save() -> void:
 				data[k][kk] = v
 	if not parsed.get("look", {}).has("skin"):
 		data.look = DEFAULT_LOOK.duplicate()     # save from before the mascot was playable
+	if typeof(parsed.get("fresh")) == TYPE_ARRAY:
+		data.fresh = parsed.fresh.map(func(x): return str(x))
 	if parsed.has("name"):
 		data.name = str(parsed.name)
 	data.progress.level = int(data.progress.level)
 	data.progress.wins = int(data.progress.wins)
 	data.progress.xp = int(data.progress.xp)
 
+func _read(path: String):
+	if not FileAccess.file_exists(path):
+		return null
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(path)) != OK or typeof(json.data) != TYPE_DICTIONARY:
+		return null
+	return json.data
+
+## Writes a new file and then swaps it in, so that there is always a whole one.
 func write_save() -> void:
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	if f:
-		f.store_string(JSON.stringify(data))
+	var f := FileAccess.open(SAVE_PATH + ".new", FileAccess.WRITE)
+	if f == null:
+		return
+	f.store_string(JSON.stringify(data))
+	f.close()
+	if f.get_error() != OK and f.get_error() != ERR_FILE_CANT_OPEN:
+		return
+	if _read(SAVE_PATH) != null:
+		DirAccess.rename_absolute(SAVE_PATH, SAVE_PATH + ".old")
+	DirAccess.rename_absolute(SAVE_PATH + ".new", SAVE_PATH)
 
 func setting(key: String):
 	return data.settings[key]
@@ -137,7 +168,7 @@ func set_setting(key: String, value) -> void:
 	settings_changed.emit()
 
 func xp_for_level(level: int) -> int:
-	return 250 + (level - 1) * 150
+	return mini(1600, 250 + (level - 1) * 150)
 
 ## Adds XP; returns the number of levels gained.
 func add_xp(amount: int) -> int:
@@ -154,6 +185,8 @@ func add_xp(amount: int) -> int:
 func reset_progress() -> void:
 	data.progress = {"xp": 0, "level": 1, "wins": 0, "shows": 0, "rounds_qualified": 0}
 	data.look = DEFAULT_LOOK.duplicate()
+	data.goals = {}
+	data.fresh = []
 	write_save()
 
 func is_unlocked(item: Dictionary, level := -1, wins := -1) -> bool:
@@ -177,11 +210,28 @@ func unlock_text(item: Dictionary) -> String:
 func all_items() -> Array:
 	return COLOR_ITEMS + PATTERNS + HATS + ACCESSORIES + SKINS + EMOTES
 
+## Everything there is to earn, in the order it comes: first by level, then by wins. Each with its `kind`.
+func rewards() -> Array:
+	var out := []
+	for g in [["color", COLOR_ITEMS], ["pattern", PATTERNS], ["hat", HATS], ["extra", ACCESSORIES], ["skin", SKINS], ["emote", EMOTES]]:
+		for it in g[1]:
+			if it.has("level") or it.has("wins"):
+				out.append({"kind": g[0], "item": it, "at": it.get("level", 1000 + it.get("wins", 0))})
+	out.sort_custom(func(a, b): return a.at < b.at)
+	return out
+
+## The next thing the player gets by levelling up, or {}.
+func next_reward() -> Dictionary:
+	for r in rewards():
+		if r.item.has("level") and not is_unlocked(r.item):
+			return r
+	return {}
+
 func color(id: String) -> Color:
 	return COLORS.get(id, COLORS.pink)
 
 ## Look for a computer player. They leave the original orange and the green dinosaur to the player.
-const COSTUMES := ["dino", "shark", "octopus", "axolotl", "bumble", "toadstool", "toucan", "diver", "cactus"]
+const COSTUMES := ["dino", "shark", "octopus", "axolotl", "bumble", "toadstool", "toucan", "diver", "cactus", "popcorn", "yeti"]
 
 func random_look() -> Dictionary:
 	var cols: Array = COLOR_ITEMS.map(func(c): return c.id).filter(func(c): return c not in ["orange", "gold", "black"])
@@ -198,11 +248,11 @@ func random_look() -> Dictionary:
 			look.suit = ["pink", "sky", "yellow", "red", "teal", "blue", "purple", "lilac", "peach", "white"].pick_random()
 		return look
 	if randf() < 0.4:
-		look.pattern = ["stripes", "dots", "zigzag", "checker", "stars", "hearts", "split", "belly"].pick_random()
+		look.pattern = ["stripes", "dots", "zigzag", "checker", "stars", "hearts", "split", "belly", "waves", "patches", "candy", "confetti", "scales", "marble", "sunrise"].pick_random()
 	if randf() < 0.6:
-		look.hat = ["beanie", "propeller", "cone", "party", "cat", "bunny", "tophat", "chef", "sprout", "antenna", "viking"].pick_random()
+		look.hat = ["beanie", "propeller", "cone", "party", "cat", "bunny", "tophat", "chef", "sprout", "antenna", "viking", "bucket", "flowers", "pancakes", "snail", "ufo", "sandcastle", "cake", "wizard", "volcano"].pick_random()
 	if randf() < 0.4:
-		look.accessory = ["scarf", "bowtie", "glasses", "mustache", "backpack", "shades", "headphones", "cape"].pick_random()
+		look.accessory = ["scarf", "bowtie", "glasses", "mustache", "backpack", "shades", "headphones", "cape", "swimring", "ukulele", "snowboard", "wings", "jetpack", "balloon"].pick_random()
 	return look
 
 const NAME_A := ["Jelly", "Bloop", "Wobble", "Sir", "Captain", "Lil", "Big", "Mega", "Sneaky", "Bouncy", "Squishy", "Turbo", "Fuzzy", "Sunny", "Lucky", "Pudding", "Noodle", "Pickle", "Mochi", "Gummy", "Zippy", "Dizzy", "Tofu", "Sprinkle", "Bubbles", "Doodle", "Muffin", "Nacho", "Pepper", "Cosmic"]

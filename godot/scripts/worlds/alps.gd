@@ -314,6 +314,7 @@ func _build_lights() -> void:
 		lights.add_child(mi)
 
 func set_mood(d: Dictionary) -> void:
+	super(d)
 	lights.visible = d.get("aurora", false)
 	heap_mat.set_shader_parameter("deep", Color(d.deep))
 	heap_mat.set_shader_parameter("shallow", Color(d.shallow))

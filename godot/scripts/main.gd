@@ -350,10 +350,11 @@ func _next_round() -> void:
 	cam.shake_amt = 0.0
 	# the intro card covers the lower half, so arenas sit a little higher in the picture
 	var race := rnd.mode == "race"
-	intro_t = 6.2 if race else 4.8
+	var places := rnd.course.sights()
+	intro_t = (6.2 if places.size() < 4 else 7.0) if race else 4.8
 	cam.dist = FollowCam.DIST
 	if race:
-		cam.start_flyover(rnd.course.way(), intro_t, null, player.global_position)
+		cam.start_flyover(rnd.course.way(), intro_t, null, player.global_position, places)
 	else:
 		cam.start_flyover(rnd.course.flyover, intro_t - 0.2, Vector3(0, -5, 0))
 	var info := Courses.info(r.id)
@@ -446,6 +447,7 @@ func _on_round_end() -> void:
 	if show.is_empty():
 		return
 	_set_fast(false)
+	_tally_round()
 	var player_q := player.status == "qualified"
 	if rnd.is_final and player_q:
 		_start_victory()
@@ -508,6 +510,27 @@ func _start_victory() -> void:
 	ui.clear_toasts()
 	ui.show_screen("victory")
 
+## Counts one round of the player for the goals. Called once for every round of a show that is over for the player.
+func _tally_round() -> void:
+	if show.is_empty() or show.practice or rnd == null or show.get("tallied", -1) == show.idx:
+		return
+	show.tallied = show.idx
+	var t: Dictionary = show.get_or_add("tally", {})
+	var add := func(k: String, n := 1) -> void: t[k] = t.get(k, 0) + n
+	add.call("rounds")
+	for k in ["jumps", "dives", "emotes"]:
+		add.call(k, player.stats[k])
+	if player.status != "qualified":
+		return
+	var info := Courses.info(rnd.course.id)
+	add.call("through")
+	add.call("races" if rnd.mode == "race" else "others")
+	add.call(Stage.world_of(info.get("mood", "day")))
+	if player.stats.falls == 0:
+		add.call("clean")
+	if player.placement >= 1 and player.placement <= 8:
+		add.call("top")
+
 func to_rewards() -> void:
 	var lines := []
 	var xp := 0
@@ -524,6 +547,16 @@ func to_rewards() -> void:
 			lines.append(["Reached the final", 100])
 		if show.won:
 			lines.append(["Show winner!", 500])
+		_tally_round()
+		var t: Dictionary = show.get_or_add("tally", {})
+		t.shows = 1
+		t.finals = 1 if show.reached_final else 0
+		t.wins = 1 if show.won else 0
+		var reached := Goals.count(t)
+		if reached.size() > 3:            # a very good day: one line is enough
+			lines.append(["%d goals reached" % reached.size(), reached.reduce(func(a, g): return a + g[1], 0), "daily"])
+		else:
+			lines += reached
 		for l in lines:
 			xp += l[1]
 		var before := {"level": p.level, "wins": p.wins}
@@ -532,9 +565,10 @@ func to_rewards() -> void:
 		if show.won:
 			p.wins += 1
 		levels = G.add_xp(xp)
-		for it in G.all_items():
-			if not G.is_unlocked(it, before.level, before.wins) and G.is_unlocked(it):
-				unlocked.append(it.name)
+		for r in G.rewards():
+			if not G.is_unlocked(r.item, before.level, before.wins) and G.is_unlocked(r.item):
+				unlocked.append(r)
+				G.data.fresh.append(r.item.id)
 		if levels > 0 or not unlocked.is_empty():
 			Sfx.play("unlock")
 	else:

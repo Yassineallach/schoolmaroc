@@ -89,7 +89,7 @@ static func ground(c: Color) -> Color:
 			var tone := rich(c)
 			if tone.h > 0.03 and tone.h < 0.22:
 				tone = Color("ffb9d6")
-			return Color("f6faff").lerp(tone, 0.24)
+			return Color("eef5ff").lerp(tone, 0.4)
 	return rich(c)
 
 ## What is under a floor.
