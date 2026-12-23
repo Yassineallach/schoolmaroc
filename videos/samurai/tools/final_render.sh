@@ -3,7 +3,7 @@
 # so it can be started again after a stop.   bash tools/final_render.sh
 cd "$(dirname "$0")/.." || exit 1
 K=/home/user/schoolmaroc/.claude/skills/paper-explainer-video/scripts
-export VOX_PROJECT=$PWD VOX_LANG=fr VOX_LOOK=aquarelle PYTHONPATH=$K:$PWD VOX_CRF=12 VOX_PRESET=slow VOX_ABR=320k
+export VOX_PROJECT=$PWD VOX_LANG=fr VOX_LOOK=aquarelle PYTHONPATH=$K:$PWD VOX_CRF=12 VOX_PRESET=medium VOX_ABR=320k
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 one() {
   n=$1; o=out/final/act$n.mp4

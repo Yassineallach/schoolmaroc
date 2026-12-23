@@ -181,19 +181,27 @@ def ground(cx, cy, z):
     ink = np.array(S.PAL.ink, np.float32)
     xs = cx + (np.arange(W, dtype=np.float32) - W / 2) / z
     ys = cy + (np.arange(H, dtype=np.float32) - H / 2) / z
-    lf = (0.5 + 0.18 * np.sin(xs / 900.0 + 1.3)[None, :] + 0.14 * np.sin(ys / 640.0 + 0.4)[:, None]
-          + 0.10 * np.sin((xs[None, :] + ys[:, None]) / 1500.0))
-    lf = np.clip(lf, 0, 1)[..., None] * 0.35
-    img = base[None, None, :] * (1 - lf) + deep[None, None, :] * lf
     gx = np.maximum(_lines(xs, 120, 1.0 / z) * 0.5, _lines(xs, 600, 1.3 / z))
     gy = np.maximum(_lines(ys, 120, 1.0 / z) * 0.5, _lines(ys, 600, 1.3 / z))
-    grid = np.maximum(gx[None, :], gy[:, None])[..., None] * 0.11 * (1 - 0.45 * k)
-    img = img * (1 - grid) + ink[None, None, :] * grid
-    g = _grain()
-    gi = (ys.astype(np.int64) % 1024)[:, None], (xs.astype(np.int64) % 1024)[None, :]
-    img += g[gi][..., None] * 3.0
-    img *= _vignette(k)
-    return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), 'RGB').convert('RGBA')
+    sx = np.sin(xs / 900.0 + 1.3).astype(np.float32) * 0.18
+    xi, yi, g, vig = xs.astype(np.int64) % 1024, ys.astype(np.int64) % 1024, _grain(), _vignette(k)
+    out = np.empty((H, W, 3), np.uint8)
+    B = 40                                      # a few rows at a time stay in the processor's cache: same sums, faster
+    for r in range(0, H, B):
+        y = ys[r:r + B]
+        lf = (0.5 + sx[None, :] + 0.14 * np.sin(y / 640.0 + 0.4)[:, None]
+              + 0.10 * np.sin((xs[None, :] + y[:, None]) / 1500.0)).astype(np.float32)
+        lf = np.clip(lf, 0, 1, out=lf) * np.float32(0.35)
+        grid = (np.maximum(gx[None, :], gy[r:r + B][:, None]) * 0.11 * (1 - 0.45 * k)).astype(np.float32)
+        gr = g[yi[r:r + B]][:, xi] * np.float32(3.0)
+        v = vig[r:r + B, :, 0].astype(np.float32)
+        for c in range(3):
+            a = base[c] + (deep[c] - base[c]) * lf
+            a += (ink[c] - a) * grid
+            a += gr
+            a *= v
+            out[r:r + B, :, c] = np.clip(a, 0, 255, out=a)
+    return Image.fromarray(out, 'RGB').convert('RGBA')
 
 
 # ------------------------------------------------------------------ words written by the pen
