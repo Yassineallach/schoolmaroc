@@ -11,11 +11,12 @@ const SFX := {
 	"quack": 3, "horn": 1, "toll": 1,
 	"flap": 1, "bonk": 2, "growl": 1, "drum_low": 1, "drum_high": 1, "drum_hat": 1, "miss": 1, "clam": 1, "snap": 1, "throw": 1, "splat": 2, "chime": 1,
 	"step_wood": 4, "step_snow": 4, "cloud": 2,
-	"boom": 2, "pump": 3, "whale": 2, "freeze": 1, "doorbell": 1, "conch": 1, "wave": 1}
+	"boom": 2, "pump": 3, "whale": 2, "freeze": 1, "doorbell": 1, "conch": 1, "wave": 1,
+	"scratch": 1, "hop_on": 2, "paper": 3, "burst": 2, "sweet": 2, "dig": 2, "whistle_m": 2, "kettle": 1, "pour": 1, "steam": 1, "sizzle": 2}
 const TRACKS := ["menu", "race", "bounce", "survival", "final", "results", "race_fair", "play_fair", "race_alps", "play_alps"]
 const MENU_SOUNDS := ["click", "tick", "pop", "unlock", "swish"]
 ## Sounds that many racers make at once wait this long (ms) before they play again.
-const REST := {"step": 70, "step_wood": 70, "step_snow": 70, "cloud": 60, "v_jump": 160, "v_hit": 140, "v_fall": 260, "v_yay": 120, "bump": 90, "crack": 60, "land": 60, "jump": 60, "cheer": 700, "aww": 900, "ooh": 900, "quack": 110, "flap": 120, "bonk": 60, "splat": 60, "throw": 60, "chime": 50, "boom": 60, "pump": 40, "doorbell": 80}
+const REST := {"step": 70, "step_wood": 70, "step_snow": 70, "cloud": 60, "v_jump": 160, "v_hit": 140, "v_fall": 260, "v_yay": 120, "bump": 90, "crack": 60, "land": 60, "jump": 60, "cheer": 700, "aww": 900, "ooh": 900, "quack": 110, "flap": 120, "bonk": 60, "splat": 60, "throw": 60, "chime": 50, "boom": 60, "pump": 40, "doorbell": 80, "hop_on": 50, "paper": 60, "sweet": 45, "dig": 90, "whistle_m": 160, "sizzle": 70}
 const HEAR := 38.0
 
 var streams := {}
@@ -129,6 +130,7 @@ func world_music(track: String) -> String:
 func play_music(track: String) -> void:
 	hurry(false)
 	want_muffled = false
+	halt(false)
 	if track == current_track:
 		return
 	current_track = track
@@ -149,9 +151,15 @@ func play_music(track: String) -> void:
 
 func stop_music() -> void:
 	current_track = ""
+	halt(false)
 	for m in [music_a, music_b]:
 		m.stop()
 		m.remove_meta("active")
+
+## Stops the music dead and lets it go on from the same place, for rounds that play with it.
+func halt(on: bool) -> void:
+	for m in [music_a, music_b]:
+		m.stream_paused = on
 
 ## The last seconds of a round: the music speeds up a little.
 func hurry(on: bool) -> void:

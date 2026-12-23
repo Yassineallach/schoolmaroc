@@ -358,7 +358,7 @@ func _next_round() -> void:
 	else:
 		cam.start_flyover(rnd.course.flyover, intro_t - 0.2, Vector3(0, -5, 0))
 	var info := Courses.info(r.id)
-	Sfx.play_music(Sfx.world_music("final" if r.final else {"race": "race", "glide": "race", "points": "bounce", "chase": "bounce", "team": "bounce", "bumper": "bounce", "splash": "bounce", "delivery": "bounce", "boss": "final", "rhythm": ""}.get(info.type, "survival")))
+	Sfx.play_music(rnd.course.own_music if rnd.course.own_music != "" else Sfx.world_music("final" if r.final else {"race": "race", "glide": "race", "points": "bounce", "chase": "bounce", "team": "bounce", "bumper": "bounce", "splash": "bounce", "delivery": "bounce", "boss": "final", "rhythm": ""}.get(info.type, "survival")))
 	Sfx.set_crowd(0.5)
 	stage.set_mood(info.get("mood", "day"))
 	home_mood = info.get("mood", "day")
@@ -761,6 +761,7 @@ func _process(dt: float) -> void:
 	if scene:
 		scene.tick(real_dt)
 		cam.staged(real_dt)
+		cam.clear_lens(rnd.contestants, rnd.contestants)          # a scene shows everybody
 		Sfx.listener = cam.global_position
 		return
 	# player input
@@ -830,6 +831,7 @@ func _process(dt: float) -> void:
 	if tg.grounded or cam.mode != "follow":
 		cam.ground_y = tg.global_position.y
 	cam.follow(real_dt, tg.global_position, false, Vector2(v.x, v.z).length() > 2.0 and tg.status == "active", v)
+	cam.clear_lens(rnd.contestants, tg)
 	rnd.kit.clear_view(cam.global_position, tg.global_position)
 	stage.follow(cam.smooth)
 	Sfx.listener = tg.global_position

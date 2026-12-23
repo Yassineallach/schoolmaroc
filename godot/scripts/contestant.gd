@@ -180,6 +180,8 @@ func reset_state() -> void:
 	want_tumble = false
 	want_upright = false
 	hidden_out = false
+	if model:
+		model.visible = true
 	status = "active"
 	score = 0
 	score_t = 0.0
@@ -856,11 +858,11 @@ func _process(dt: float) -> void:
 	var fx := facing()
 	model.animate(dt, {
 		"lean": Vector2(push.x * fx.z - push.y * fx.x, push.x * fx.x + push.y * fx.z) if state != "tumble" else Vector2.ZERO,
-		"speed": sp, "vy": v.y, "grounded": grounded, "state": shown,
+		"speed": sp, "vy": v.y, "grounded": grounded or seat != null, "state": shown,
 		"grabbing": grab_target != null, "gliding": gliding, "celebrate": celebrate and grounded, "sad": sad,
 		"still": absf(input.x) + absf(input.z) < 0.1 and grabbed_by == null, "slide": state == "dive" and dive_ground_t > 0.0, "back": hit_from_front,
 		"rise": rise_len, "flat": rise_t > 0.0, "spin": angular_velocity.length() if state == "tumble" else 0.0,
-		"reach": input.grab and state == "normal" and not (round_ref and round_ref.course and round_ref.course.action != ""), "fidget": fidget,
+		"reach": input.grab and state == "normal" and not (round_ref and round_ref.course and round_ref.course.action != ""), "fidget": fidget if seat == null else "Wave",
 	})
 	_emote_sounds()
 	if has_shadow:

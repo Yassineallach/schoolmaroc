@@ -802,6 +802,54 @@ def worlds():
     print('worlds done')
 
 
+def rounds():
+    """Sounds of the carousel, pinata, marmot and kettle rounds."""
+    r = np.random.default_rng(77)
+    # the organ runs out of air: every pipe slides down and flutters
+    n = N(0.62)
+    x = sum(osc(glide(midi(m), midi(m) * 0.32, n, 1.6) * (1 + 0.02 * np.sin(2 * np.pi * np.interp(np.arange(n), [0, n], [9, 3]) * T(n))), n, 'saw') for m in (60, 64, 67, 72))
+    write('scratch', mix((0, lp(x, 2600) * np.interp(np.arange(n), [0, n * 0.7, n], [1, 0.8, 0])), (0.5, thump(150, 60, 0.25, 0.08) * 2.2)), 0.85)
+    for i in range(2):
+        k = 1 + 0.12 * i
+        # wooden saddle and a small rising toot
+        write('hop_on_%d' % i, mix((0, thump(420 * k, 240 * k, 0.1, 0.03)), (0.05, thump(520 * k, 300 * k, 0.1, 0.03) * 0.8), (0.02, squeak(380 * k, 760 * k, 0.17, 0.5))), 0.75)
+    for i in range(3):
+        k = 1 + 0.1 * (i - 1)
+        # a stick on a paper box full of sweets
+        rattle = [(0.03 + r.uniform(0, 0.12), osc(r.uniform(1500, 3200) * k, N(0.03)) * env(N(0.03), 0.0005, 0.006) * r.uniform(0.15, 0.4)) for _ in range(9)]
+        write('paper_%d' % i, mix((0, thump(230 * k, 110 * k, 0.16, 0.045)), (0, puff(0.12, 700 * k, 5200, 0.028) * 1.0), *rattle), 0.85)
+    for i in range(2):
+        k = 1 + 0.1 * i
+        shower = [(0.05 + r.uniform(0, 0.55) ** 1.4, bell(int(r.choice([84, 86, 88, 91, 93, 96])), 0.22, r.uniform(0.12, 0.3))) for _ in range(20)]
+        write('burst_%d' % i, mix((0, puff(0.3, 500 * k, 9000, 0.06) * 1.3), (0, thump(260 * k, 70, 0.3, 0.09)), (0.0, squeak(500 * k, 1400 * k, 0.12, 0.4)), *shower), 0.9)
+        write('sweet_%d' % i, mix((0, bell(83 + 2 * i, 0.22, 0.8)), (0.045, bell(88 + 2 * i, 0.26, 0.8)), (0, puff(0.05, 3000, 9000, 0.01) * 0.3)), 0.6)
+        # claws in snow and earth
+        n = N(0.5)
+        x = np.zeros(n)
+        for j in range(7):
+            m = N(0.075)
+            at = int((0.02 + j * 0.065) * SR)
+            m = min(m, n - at)
+            x[at:at + m] += (bp(r.uniform(-1, 1, m), 350 * k, 2600) * env(m, 0.004, 0.02) * (0.7 + 0.3 * (j % 2)))
+        write('dig_%d' % i, x, 0.6)
+        # the warning call of a marmot: short, high and a little rough
+        n = N(0.24)
+        f = np.interp(np.linspace(0, 1, n), [0, 0.12, 0.7, 1], [1900 * k, 2750 * k, 2600 * k, 2050 * k])
+        write('whistle_m_%d' % i, (osc(f, n) + 0.25 * osc(f * 2, n) + 0.12 * bp(noise(n), 2200, 5200)) * env(n, 0.008, 0.2, 0.1, 0.05), 0.55)
+        n = N(0.75)
+        write('sizzle_%d' % i, mix((0, hp(noise(n), 3200 * k) * env(n, 0.006, 0.16, 0.05, 0.3)), (0, bell(79 + 5 * i, 0.3, 0.35)), (0.02, squeak(900 * k, 420 * k, 0.12, 0.25))), 0.6)
+    # the kettle: a whistle that climbs and shakes
+    n = N(1.5)
+    f = np.interp(np.linspace(0, 1, n), [0, 0.5, 1], [820, 1900, 2350]) * (1 + 0.018 * np.sin(2 * np.pi * 11 * T(n)))
+    write('kettle', mix((0, (osc(f, n) + 0.5 * osc(f * 1.26, n) + 0.2 * hp(noise(n), 4000)) * np.interp(np.linspace(0, 1, n), [0, 0.2, 0.92, 1], [0.1, 0.6, 1, 0]))), 0.62)
+    n = N(2.0)
+    gurgle = sum(np.concatenate([np.zeros(int(a * SR)), squeak(170 + 160 * r.random(), 420 + 260 * r.random(), 0.09, 0.45), np.zeros(n)])[:n] for a in np.linspace(0.02, 1.7, 21))
+    write('pour', (bp(noise(n), 300, 1700) * 1.1 + gurgle) * np.interp(np.linspace(0, 1, n), [0, 0.06, 0.85, 1], [0, 1, 1, 0]), 0.75)
+    n = N(1.3)
+    write('steam', mix((0, sweep_lp(hp(noise(n), 900), 9000, 1800, 2) * env(n, 0.01, 0.42, 0.2, 0.4)), (0, thump(140, 48, 0.5, 0.16))), 0.85)
+    print('rounds done')
+
+
 def victory():
     """Winner's fanfare: a scramble up the stairs, two cheeky key lifts and a big landing."""
     st = 60 / 150 / 4
@@ -829,7 +877,7 @@ def victory():
     print('victory done')
 
 
-JOBS = {**{k: functools.partial(song, k) for k in SONGS}, 'sfx': sfx, 'toys': toys, 'party': party, 'fair': fair, 'worlds': worlds, 'victory': victory}
+JOBS = {**{k: functools.partial(song, k) for k in SONGS}, 'sfx': sfx, 'toys': toys, 'party': party, 'fair': fair, 'worlds': worlds, 'rounds': rounds, 'victory': victory}
 
 
 def _job(k):

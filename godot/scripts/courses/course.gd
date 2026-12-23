@@ -34,6 +34,8 @@ var glide := false
 var rings := false
 ## A round can give the grab button another job. It is then called on_action() and shows this word.
 var action := ""
+## The music of this round, if it is not the usual one for its kind.
+var own_music := ""
 
 func build(_kit: Kit, _round) -> void:
 	pass

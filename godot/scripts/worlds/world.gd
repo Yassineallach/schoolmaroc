@@ -175,6 +175,7 @@ func toy(what: String, xf := Transform3D.IDENTITY, tint := Color.WHITE, parent: 
 func many(what: String, places: Array, tints: Array, parent: Node3D = null) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true               # without colours of their own, copies are black in the OpenGL renderer of older phones
 	mm.use_custom_data = true
 	var mesh: Mesh = toys[what].duplicate()
 	mm.mesh = mesh
@@ -182,6 +183,7 @@ func many(what: String, places: Array, tints: Array, parent: Node3D = null) -> M
 	for i in places.size():
 		mm.set_instance_transform(i, places[i])
 		mm.set_instance_custom_data(i, tints[i % tints.size()])
+		mm.set_instance_color(i, Color.WHITE)
 	var mi := MultiMeshInstance3D.new()
 	mi.name = what + "s"
 	mi.multimesh = mm

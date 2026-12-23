@@ -195,6 +195,19 @@ func staged(dt: float) -> void:
 		var s := shake_amt * shake_amt * 0.5
 		translate_object_local(Vector3(noise.get_noise_2d(clock * 28.0, 0.0), noise.get_noise_2d(0.0, clock * 28.0), 0.0) * s)
 
+## Whoever stands right in front of the lens is not drawn, so nobody ever fills the picture with their back.
+func clear_lens(list: Array, who) -> void:
+	var look := -global_basis.z
+	for c in list:
+		var close := false
+		if c != who and mode == "follow" and not c.hidden_out:
+			var off: Vector3 = c.global_position + Vector3(0, 0.3, 0) - global_position
+			var deep := off.dot(look)
+			var more := 0.0 if c.model.visible else 0.3
+			close = off.length() < 1.7 + more or (deep > 0.0 and deep < 2.7 + more and (off - look * deep).length() < 0.8 + more)
+		if c.model.visible == close:
+			c.model.visible = not close
+
 func follow(dt: float, target: Vector3, instant := false, moving := false, vel := Vector3.ZERO) -> void:
 	clock += dt
 	if mode == "fly" and fly_curve:
