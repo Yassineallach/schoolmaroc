@@ -51,7 +51,7 @@ func _init() -> void:
 	sea_y = -9.0
 	duration = 110.0
 	custom_ai = true
-	flyover = [Vector3(0, 20, 36), Vector3(24, 9, 10), Vector3(0, 6, 20), Vector3(-22, 9, 6), Vector3(0, 12, 26)]
+	flyover = [Vector3(0, 20, 38), Vector3(24, 9, 14), Vector3(2, 7, 25), Vector3(-22, 10, 14), Vector3(0, 13, 33)]
 	finish_area = {"x": [-7.0, 7.0], "z": [8.0, 13.0]}
 
 func build(k: Kit, _round) -> void:
@@ -207,7 +207,7 @@ func _kettle(k: Kit) -> void:
 	frost.visible = false
 	k.soft(frost)
 	k.soft(lid)
-	var solid := k.fit(parts, Transform3D(Basis.from_scale(Vector3(BIG, BIG, BIG)), Vector3.ZERO), 1.0)
+	var solid := k.fit(parts, Transform3D(Basis.from_scale(Vector3(BIG, BIG, BIG)), Vector3.ZERO), 0.6)
 	body = k.mover(root, solid, func(t: float) -> Transform3D: return _stance(t), {}, {"bounce": 10.0, "push": Vector2.ZERO, "off": Vector3.ZERO, "climb": false})
 	body.set_meta("no_climb", true)
 	# a river of cocoa: out of the spout, down to the floor and on to the edge

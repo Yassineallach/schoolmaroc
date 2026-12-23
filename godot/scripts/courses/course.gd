@@ -36,6 +36,8 @@ var rings := false
 var action := ""
 ## The music of this round, if it is not the usual one for its kind.
 var own_music := ""
+## The introduction: which lesson is on { "i", "n", "again" }. The STEPS of its course say what the card shows.
+var lesson := {}
 
 func build(_kit: Kit, _round) -> void:
 	pass

@@ -29,6 +29,9 @@ var team_bars: Array = []
 var team_labels: Array = []
 var elim_panel: Control
 var pause_btn: Button
+var school: Control             # card with the lesson of the introduction
+var school_now := ""
+var top_row: Control
 
 # customize
 var cust_tab := "skins"
@@ -265,6 +268,13 @@ func _build_practice() -> Control:
 	c.add_child(_back_btn(func() -> void: show_screen("menu")))
 	var v := UIKit.vbox(18)
 	v.add_child(UIKit.title("PRACTICE A ROUND", 56))
+	var learn := UIKit.button("HOW TO PLAY", func() -> void: main.start_school(), UIKit.GREEN, 24, Vector2(230, 60))
+	learn.anchor_left = 1.0
+	learn.anchor_right = 1.0
+	learn.offset_left = -254
+	learn.offset_right = -24
+	learn.offset_top = 20
+	c.add_child(learn)
 	var sc := ScrollContainer.new()
 	sc.custom_minimum_size = Vector2(1100, 470)
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -860,8 +870,11 @@ func _build_confirm() -> Control:
 	v.add_child(t)
 	v.add_child(d)
 	var h := UIKit.hbox(16)
-	h.add_child(UIKit.expand(UIKit.button("CANCEL", func() -> void: show_screen(c.get_meta("back")), Color.WHITE, 26)))
-	h.add_child(UIKit.expand(UIKit.button("YES", func() -> void: confirm_cb.call(), UIKit.RED, 26)))
+	var no := UIKit.button("CANCEL", func() -> void: (c.get_meta("no") as Callable).call(), Color.WHITE, 26)
+	var yes := UIKit.button("YES", func() -> void: confirm_cb.call(), UIKit.RED, 26)
+	h.add_child(UIKit.expand(no))
+	h.add_child(UIKit.expand(yes))
+	c.set_meta("buttons", [no, yes])
 	v.add_child(h)
 	p.add_child(v)
 	c.add_child(UIKit.center(p))
@@ -869,9 +882,15 @@ func _build_confirm() -> Control:
 	c.set_meta("d", d)
 	return c
 
-func confirm(title: String, desc: String, cb: Callable) -> void:
+func confirm(title: String, desc: String, cb: Callable, yes := "YES", no := "CANCEL", color := UIKit.RED, on_no := Callable()) -> void:
 	var c: Control = screens.confirm
-	c.set_meta("back", current)
+	var back := current
+	c.set_meta("no", on_no if on_no.is_valid() else func() -> void: show_screen(back))
+	var two: Array = c.get_meta("buttons")
+	two[0].text = no
+	two[1].text = yes
+	for k in [["normal", 0.0, 6], ["hover", 0.15, 6], ["pressed", -0.12, 2]]:
+		two[1].add_theme_stylebox_override(k[0], UIKit.box(color.lightened(k[1]) if k[1] >= 0.0 else color.darkened(-k[1]), 26, 4, UIKit.INK, k[2], 22))
 	c.get_meta("t").text = title
 	c.get_meta("d").text = desc
 	confirm_cb = cb
@@ -999,6 +1018,7 @@ func _build_hud() -> void:
 	timer_label = tp.get_node("L")
 	top.add_child(tp)
 	hud.add_child(top)
+	top_row = top
 	round_label = UIKit.label("", 20, Color.WHITE, UIKit.body_font, HORIZONTAL_ALIGNMENT_CENTER)
 	round_label.add_theme_color_override("font_outline_color", UIKit.INK)
 	round_label.add_theme_constant_override("outline_size", 6)
@@ -1012,6 +1032,7 @@ func _build_hud() -> void:
 	pause_btn = UIKit.button("II", func() -> void: main.pause(), Color.WHITE, 28, Vector2(70, 64))
 	pause_btn.position = Vector2(20, 16)
 	hud.add_child(pause_btn)
+	_build_school()
 	# big centre message
 	big_label = UIKit.title("", 120, UIKit.YELLOW, UIKit.INK, 22)
 	UIKit.full(big_label)
@@ -1096,6 +1117,13 @@ func bump(c: Control, size := 1.18) -> void:
 var hud_before := ""
 
 func update_hud(rnd: Round, idx: int, total: int, practice: bool) -> void:
+	var teach: bool = main.show.has("school")
+	top_row.visible = not teach
+	round_label.visible = not teach
+	toast_box.offset_top = 176.0 if teach else 120.0          # below the card
+	_teach(rnd if teach else null)
+	if teach:
+		return
 	var s := rnd.hud_status()
 	var l: Label = status_pill.get_node("L")
 	var told: bool = rnd.course.hud_text != ""
@@ -1124,6 +1152,112 @@ func update_hud(rnd: Round, idx: int, total: int, practice: bool) -> void:
 	timer_label.text = "%d:%02d" % [int(tl) / 60, int(tl) % 60]
 	timer_label.add_theme_color_override("font_color", UIKit.RED if tl < 10 else UIKit.INK)
 	round_label.text = "PRACTICE · " + Courses.info(rnd.course.id).name if practice else ("FINAL · " if rnd.is_final else "ROUND %d / %d · " % [idx + 1, total]) + Courses.info(rnd.course.id).name
+
+# ------------------------------------------------------------------ the introduction
+
+func _build_school() -> void:
+	school = Control.new()
+	UIKit.full(school)
+	school.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	school.visible = false
+	var p := UIKit.panel(Color(1, 1, 1, 0.96), 28, 5, 16)
+	p.anchor_left = 0.5
+	p.anchor_right = 0.5
+	p.offset_left = -330
+	p.offset_right = 330
+	p.offset_top = 14
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var h := UIKit.hbox(18)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sign_ := PanelContainer.new()
+	sign_.custom_minimum_size = Vector2(112, 96)
+	sign_.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var word := UIKit.label("", 28, UIKit.INK, UIKit.title_font, HORIZONTAL_ALIGNMENT_CENTER)
+	word.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	sign_.add_child(word)
+	h.add_child(sign_)
+	var v := UIKit.vbox(2)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var row := UIKit.hbox(8)
+	var head := UIKit.label("", 34, UIKit.PURPLE, UIKit.title_font)
+	row.add_child(UIKit.expand(head))
+	var dots := UIKit.hbox(6)
+	dots.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(dots)
+	v.add_child(row)
+	var text := UIKit.label("", 22, UIKit.INK, UIKit.medium_font)
+	v.add_child(text)
+	var more := UIKit.label("", 19, UIKit.PURPLE, UIKit.body_font)
+	v.add_child(more)
+	h.add_child(UIKit.expand(v))
+	p.add_child(h)
+	school.add_child(p)
+	var skip := UIKit.button("SKIP", func() -> void: main.to_menu(), Color.WHITE, 24, Vector2(120, 64))
+	skip.anchor_left = 1.0
+	skip.anchor_right = 1.0
+	skip.offset_left = -140
+	skip.offset_right = -20
+	skip.offset_top = 16
+	school.add_child(skip)
+	school.set_meta("parts", {"panel": p, "sign": sign_, "word": word, "head": head, "dots": dots, "text": text, "more": more})
+	hud.add_child(school)
+
+## Names the buttons as this player has them: on the screen, on the keyboard or on the gamepad.
+func _teach(rnd: Round) -> void:
+	var l: Dictionary = rnd.course.lesson if rnd else {}
+	school.visible = not l.is_empty()
+	if l.is_empty():
+		controls.hint = ""
+		controls.known = []
+		school_now = ""
+		return
+	var how := "touch" if controls.show_touch else ("pad" if controls.pad else "keys")
+	var now := "%s %s %s" % [l.i, l.again, how]
+	if now == school_now:
+		return
+	var fresh := not school_now.begins_with("%s " % l.i)
+	school_now = now
+	var steps: Array = rnd.course.STEPS
+	var s: Dictionary = steps[l.i]
+	var names := {"jump": "JUMP", "dive": "DIVE", "grab": "GRAB", "move": ""}
+	if how == "pad":
+		names = {"jump": "A", "dive": "X", "grab": "R1", "move": ""}
+	elif how == "keys":
+		for a in ["jump", "dive", "grab"]:
+			names[a] = OS.get_keycode_string(G.key_for(a)).to_upper()
+		names.move = " ".join(["forward", "left", "back", "right"].map(func(a): return OS.get_keycode_string(G.key_for(a)).to_upper()))
+	var parts: Dictionary = school.get_meta("parts")
+	parts.head.text = s.title
+	parts.text.text = s[how].format(names)
+	parts.more.text = s.again if l.again else ""
+	parts.more.visible = l.again
+	# a picture of the button
+	var use: String = s.use
+	var col: Color = {"jump": UIKit.YELLOW, "dive": UIKit.SKY, "grab": UIKit.PINK, "stick": Color.WHITE}.get(use, UIKit.RED)
+	parts.word.text = {"stick": "RUN", "": "!"}.get(use, names.get(use, ""))
+	parts.word.add_theme_font_size_override("font_size", 60 if use == "" else (28 if parts.word.text.length() < 6 else 20))
+	parts.word.add_theme_color_override("font_color", Color.WHITE if use == "" else UIKit.INK)
+	parts.sign.add_theme_stylebox_override("panel", UIKit.box(col, 48 if how != "keys" or use in ["", "stick"] else 20, 5, UIKit.INK, 8 if how == "keys" else 4, 8))
+	for d in parts.dots.get_children():
+		d.free()
+	for i in int(l.n):
+		var d := Panel.new()
+		d.custom_minimum_size = Vector2(30 if i == l.i else 16, 16)
+		d.add_theme_stylebox_override("panel", UIKit.box(UIKit.GREEN if i < l.i else (UIKit.YELLOW if i == l.i else UIKit.SOFT), 8, 3, UIKit.INK, 0, 0))
+		parts.dots.add_child(d)
+	controls.hint = use
+	controls.known = ["stick", "jump", "dive", "grab", "emote", "emote1", "emote2", "emote3", "emote4"].slice(0, [1, 2, 3, 4, 4, 9][l.i])
+	controls.queue_redraw()
+	if fresh:
+		bump(parts.panel, 1.08)
+
+func offer_school() -> void:
+	confirm("NEW HERE?", "A coach shows you how to run, jump, dive and climb.\nIt takes about a minute.", func() -> void: main.start_school(), "SHOW ME", "NOT NOW", UIKit.GREEN, func() -> void:
+		main.learned()
+		show_screen("menu"))
+
+func school_done() -> void:
+	confirm("YOU ARE READY!", "One more thing: GRAB also holds on to other racers. If somebody holds you, tap JUMP to get free.\nShall we start your first show?" if G.data.progress.shows == 0 else "You know all the moves. Shall we start a show?", func() -> void: main.start_show("quick"), "LET'S GO", "TO THE MENU", UIKit.GREEN)
 
 func big(text: String, color := UIKit.YELLOW, dur := 1.0, size := 120) -> void:
 	big_label.text = text
@@ -1178,7 +1312,10 @@ func _build_pause() -> Control:
 	v.add_child(UIKit.button("RESUME", func() -> void: main.resume(), UIKit.GREEN, 32, Vector2(380, 84)))
 	v.add_child(UIKit.button("SETTINGS", func() -> void: open_settings("pause"), Color.WHITE, 26, Vector2(380, 70)))
 	v.add_child(UIKit.button("QUIT SHOW", func() -> void:
-		confirm("Quit this show?", "You will get XP for the rounds you completed.", func() -> void: main.quit_show()), UIKit.RED, 26, Vector2(380, 70)))
+		if main.show.get("practice", false):
+			main.quit_show()
+		else:
+			confirm("Quit this show?", "You will get XP for the rounds you completed.", func() -> void: main.quit_show()), UIKit.RED, 26, Vector2(380, 70)))
 	c.add_child(UIKit.center(v))
 	return c
 

@@ -196,7 +196,7 @@ func staged(dt: float) -> void:
 		translate_object_local(Vector3(noise.get_noise_2d(clock * 28.0, 0.0), noise.get_noise_2d(0.0, clock * 28.0), 0.0) * s)
 
 ## Whoever stands right in front of the lens is not drawn, so nobody ever fills the picture with their back.
-func clear_lens(list: Array, who) -> void:
+func clear_lens(list: Array, who: Contestant) -> void:
 	var look := -global_basis.z
 	for c in list:
 		var close := false

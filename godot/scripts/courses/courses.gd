@@ -17,6 +17,8 @@ const DELIVERIES := ["parcels"]
 const FINALS := ["summit", "wheels", "finalfall", "clockout", "whale", "conch"]
 
 const INFO := {
+	# the introduction: not in any list, so it never comes up in a show
+	"warmup": {"mood": "day", "name": "First Steps", "type": "race", "desc": "Learn to run, jump, dive and climb. The coach shows you how.", "tip": "Nothing can go wrong here: take your time."},
 	"whirly": {"mood": "dusk", "name": "Whirly Way", "type": "race", "desc": "Hop the spinning bars, ride the bouncers and dodge the swinging wrecking balls.", "tip": "Jump just before a bar reaches you."},
 	"teeter": {"mood": "crisp", "name": "Teeter Trouble", "type": "race", "desc": "Balance on the seesaws, time your hops and squeeze through the sliding walls.", "tip": "Wait for a platform to line up before you jump."},
 	"hammer": {"mood": "glow", "name": "Hammer Heights", "type": "race", "desc": "Pick a bridge, keep your footing on the rolling logs and dodge the punchers.", "tip": "Run against the spin when you are on a log."},

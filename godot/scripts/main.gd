@@ -65,6 +65,8 @@ func _ready() -> void:
 	to_menu()
 	if OS.get_cmdline_user_args().has("--autoshow"):
 		start_show("classic")
+	elif not autoplay and not G.data.progress.get("learned", false) and G.data.progress.shows == 0:
+		ui.offer_school()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
@@ -149,6 +151,8 @@ func _build_menu_stage() -> void:
 		menu_bots.append(b)
 
 func _show_menu_stage(on: bool) -> void:
+	if on and not menu_stage.visible:
+		cam.global_position = Vector3(-0.4, 3.6, 9.4)          # not all the way back from the end of the last course
 	menu_stage.visible = on
 	if on:
 		stage.set_sea(-14)
@@ -302,12 +306,28 @@ func start_practice(id: String) -> void:
 	var target := 1 if t == "final" else (20 if t in ["race", "glide"] else 16)
 	_start({"kind": "practice", "practice": true, "practice_id": id, "plan": [{"id": id, "target": target, "final": t == "final"}]})
 
+## The introduction: the player and a coach, nobody else.
+func start_school() -> void:
+	learned()
+	_start({"kind": "school", "practice": true, "school": true, "plan": [{"id": "warmup", "target": 1, "final": false}]})
+
+func learned() -> void:
+	if not G.data.progress.get("learned", false):
+		G.data.progress.learned = true
+		G.write_save()
+
+func _make_coach() -> Array:
+	var c := Contestant.new()
+	c.setup(1, "Coach", G.DEFAULT_LOOK.merged({"upper": "sky", "lower": "sky", "hat": "propeller", "accessory": "scarf"}, true))
+	c.persona = {"type": "steady", "speed": 1.0, "skill": 1.0, "caution": 0.0, "aggression": 0.0, "mistake": 0.0, "wobble": 0.0, "dive": 0.0}
+	return [c]
+
 func _start(s: Dictionary) -> void:
 	_end_round()
 	_free_bots()
 	player.setup(0, G.data.name, G.data.look.duplicate(), true)
 	player.display_name = G.data.name
-	var bots := _make_bots(31)
+	var bots := _make_coach() if s.has("school") else _make_bots(31)
 	var all := [player] + bots
 	s.merge({"idx": 0, "alive": all.duplicate(), "all": all, "qualified_rounds": 0, "won": false, "reached_final": false, "out": false})
 	show = s
@@ -328,8 +348,11 @@ func _next_round() -> void:
 	rnd = Round.new()
 	rnd.setup(r.id, show.alive, r.target, r.final, stage, autoplay)
 	add_child(rnd)
+	if show.has("school"):
+		rnd.contestants = show.alive.duplicate()          # the player at the front, the coach beside
 	rnd.build()
-	Interlude.prepare(show.alive.size(), r.final)
+	if not show.has("school"):
+		Interlude.prepare(show.alive.size(), r.final)
 	rnd.watch = player
 	rnd.went.connect(_on_go)
 	rnd.jolted.connect(_on_jolt)
@@ -368,9 +391,14 @@ func _next_round() -> void:
 	ui.set_hud(false)
 	ui.set_spectate(false)
 	ui.show_eliminated(false)
-	ui.show_intro(rnd, show.idx, show.plan.size(), show.practice)
 	last_count = -1
 	rnd.phase = "intro"
+	if show.has("school"):
+		_begin_play()
+		rnd.phase = "play"          # no countdown, nobody is racing
+		Sfx.set_crowd(0.25)
+		return
+	ui.show_intro(rnd, show.idx, show.plan.size(), show.practice)
 
 func _begin_play() -> void:
 	state = "round"
@@ -400,7 +428,7 @@ func _on_go() -> void:
 
 func _on_player_qualified(_c) -> void:
 	if rnd.mode == "race" or (rnd.mode == "points" and rnd.phase == "play"):
-		ui.big("WINNER!" if rnd.is_final else "QUALIFIED!", UIKit.GREEN, 1.4, 100)
+		ui.big("YOU DID IT!" if show.has("school") else "WINNER!" if rnd.is_final else "QUALIFIED!", UIKit.GREEN, 1.4, 100)
 		Sfx.play("qualify")
 		Sfx.play("cheer", null, 0.9)
 		Sfx.voice("yay", player, 0.9)
@@ -434,7 +462,7 @@ func _on_player_eliminated(_c, at_end: bool) -> void:
 				ui.show_eliminated(true))
 
 func _on_round_over() -> void:
-	if rnd.mode != "team":
+	if rnd.mode != "team" and not show.has("school"):
 		ui.big("ROUND OVER!", Color.WHITE, 1.8, 96)
 	Sfx.play("whistle")
 	Sfx.play("cheer", null, 0.7)
@@ -447,6 +475,10 @@ func _on_round_end() -> void:
 	if show.is_empty():
 		return
 	_set_fast(false)
+	if show.has("school"):
+		to_menu()
+		ui.school_done()
+		return
 	_tally_round()
 	var player_q := player.status == "qualified"
 	if rnd.is_final and player_q:
@@ -761,7 +793,6 @@ func _process(dt: float) -> void:
 	if scene:
 		scene.tick(real_dt)
 		cam.staged(real_dt)
-		cam.clear_lens(rnd.contestants, rnd.contestants)          # a scene shows everybody
 		Sfx.listener = cam.global_position
 		return
 	# player input

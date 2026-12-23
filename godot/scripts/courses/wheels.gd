@@ -95,7 +95,7 @@ func _wheel(k: Kit, w: int) -> void:
 	var hub := Vector3(0, q.y, q.z)
 	var tint: Array = [[Mats.EDGE, Mats.YELLOW, Mats.BLUE], [Mats.ORANGE, Mats.MINT, Mats.YELLOW], [Mats.PURPLE, Mats.EDGE, Mats.MINT]][w]
 	# two rims with spokes, joined by the axle; the gondolas hang between them
-	var side := HALF_W + 0.95
+	var side := HALF_W + 0.5          # close enough that nobody gets a foot between rim and gondola
 	var frame := []
 	for s in [-1.0, 1.0]:
 		var steps: int = q.n * 2

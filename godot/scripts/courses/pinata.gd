@@ -90,7 +90,8 @@ func _cane(k: Kit, foot: Vector3, a: float, c: Color) -> void:
 
 func _toy(k: Kit, hook: Vector3, r: float, kind: int, gold: bool) -> void:
 	var g := Node3D.new()
-	k._mesh(_paper(kind, r, gold), Mats.paint(), Transform3D.IDENTITY, g)
+	k._mesh(_paper(kind, r, gold, false), Mats.paint(), Transform3D.IDENTITY, g)
+	k.soft(k._mesh(_paper(kind, r, gold, true), Mats.paint(), Transform3D.IDENTITY, g))          # fringes are only paper
 	var rope := k._mesh(Mats.tube(0.045, 0.045, 1.0, 6), Mats.mat(Color("fffaf0"), 0.8))
 	k.soft(rope)
 	var no := toys.size()
@@ -100,7 +101,7 @@ func _toy(k: Kit, hook: Vector3, r: float, kind: int, gold: bool) -> void:
 	var ball := SphereShape3D.new()
 	ball.radius = r
 	d.top = {"bounce": 9.0, "push": Vector2.ZERO, "off": hook, "climb": false}          # nobody stands on a piñata
-	k.mover(g, [{"shape": ball}], func(_t: float) -> Transform3D: return _hang(no), {}, d.top)
+	d.body = k.mover(g, [{"shape": ball}], func(_t: float) -> Transform3D: return _hang(no), {}, d.top)
 
 ## Where a piñata hangs right now.
 func _hang(no: int) -> Transform3D:
@@ -113,8 +114,8 @@ func _hang(no: int) -> Transform3D:
 	var lean := Basis(Quaternion(Vector3.UP, (d.hook - at).normalized()))
 	return Transform3D(lean * Basis(Vector3.UP, d.turn), at)
 
-## Rings of paper fringe around a ball, with cones and tassels (0), as a fish (1) or as a sun (2).
-static func _paper(kind: int, r: float, gold: bool) -> ArrayMesh:
+## Rings of paper around a ball; the loose parts are cones and tassels (0), fins (1) or the rays of a sun (2).
+static func _paper(kind: int, r: float, gold: bool, loose: bool) -> ArrayMesh:
 	var cols: Array = [[Color("ff4d8d"), Color("ffd23f"), Color("3ec8ff"), Color("fffaf0")], [Color("35c98f"), Color("ffd23f"), Color("ff7ab8"), Color("fffaf0")], [Color("ff8c42"), Color("ffe14d"), Color("ff4d6d"), Color("fffaf0")]][kind]
 	if gold:
 		cols = [Color("ffc21f"), Color("fff1b0"), Color("ff9d1f"), Color("fffaf0")]
@@ -126,6 +127,9 @@ static func _paper(kind: int, r: float, gold: bool) -> ArrayMesh:
 		var q0 := sqrt(maxf(0.0, r * r - y0 * y0))
 		var q1 := sqrt(maxf(0.0, r * r - y1 * y1))
 		parts.append([Mats.tube(maxf(q0, 0.05) * 1.02 + 0.07, maxf(q1, 0.02), y1 - y0 + 0.05, 26), Transform3D(Basis(), Vector3(0, (y0 + y1) / 2.0, 0)), cols[i % cols.size()]])
+	if not loose:
+		return Mats.toy_mesh(parts)
+	parts = []
 	var cones := []
 	match kind:
 		0:
@@ -196,6 +200,7 @@ func _swing(d: Dictionary, no: int, dt: float, rnd) -> void:
 	d.node.visible = true
 	d.rope.visible = true
 	d.drop = minf(1.0, d.drop + dt * 1.1)
+	d.body.collision_layer = Kit.L_OBST if d.drop > 0.1 else 0
 	# a pendulum: pulled back to the middle, and a breath of wind so it never hangs still
 	var wind := Vector2(sin(now * 1.3 + no * 2.1), cos(now * 1.1 + no * 1.7)) * 0.35
 	d.v += (-d.o * 7.0 - d.v * 0.75 + wind) * dt
@@ -250,6 +255,7 @@ func _hit(d: Dictionary, at: Vector3, c: Contestant, rnd) -> void:
 	if d.gold:
 		rnd.announce.emit("SWEETS!", Mats.YELLOW)
 	d.back = 9.0 if d.gold else 4.5
+	d.body.collision_layer = 0          # it is taken away in one step and must not drag anybody along
 	d.hits = {}
 
 func _toss(at: Vector3, n: int, gold: int) -> void:

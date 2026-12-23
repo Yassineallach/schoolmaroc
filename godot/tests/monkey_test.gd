@@ -9,7 +9,7 @@ extends Node3D
 const MONKEYS := 12
 const IDLE := 3
 ## Rounds in which something visible knocks from a distance: the wave of light, bursting balloons and shells, the King's shock wave.
-const AREA := ["lighthouse", "splash", "conch", "crab", "clam"]
+const AREA := ["lighthouse", "splash", "conch", "crab", "clam", "hothead"]
 var fails := 0
 var got := {}
 var examples := {}

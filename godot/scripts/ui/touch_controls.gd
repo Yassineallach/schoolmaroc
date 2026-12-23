@@ -25,6 +25,10 @@ var radius := 80.0
 var scale_k := 1.0
 var lefty := false
 var show_touch := true
+var pad := false             # the gamepad was used last, not the keyboard
+var hint := ""               # the introduction lights this one up: jump, dive, grab or stick
+var known: Array = []        # and only shows what the player has learned already; empty: everything
+var hint_t := 0.0
 var base_tex: Texture2D
 var knob_tex: Texture2D
 
@@ -74,6 +78,8 @@ func reset() -> void:
 	dive = false
 	grab = false
 	emote = 0
+	hint = ""
+	known = []
 	wheel_t = 0.0
 	icons = [1, 2, 3, 4].map(func(i): return UIKit.portrait("emote_" + str(G.data.look["emote%d" % i])))
 	stick_touch = -1
@@ -107,7 +113,15 @@ func _layout() -> void:
 		var o := at + Vector2(-dir * cos(a), -sin(a)) * r * 1.85
 		buttons["emote%d" % (i + 1)].rect = Rect2(o - Vector2(r4, r4), Vector2(r4, r4) * 2.0)
 
+	if not known.is_empty():
+		for k in buttons:
+			if not known.has(k):
+				buttons[k].rect = Rect2()
+
 func _process(dt: float) -> void:
+	if hint != "" and show_touch and enabled:
+		hint_t += dt
+		queue_redraw()
 	if wheel_t > 0.0:
 		wheel_t -= dt
 		if wheel_t <= 0.0:
@@ -181,6 +195,7 @@ func _input(event: InputEvent) -> void:
 			camera_drag.emit(event.relative)
 			cam_touches[event.index] = event.position
 	elif event is InputEventKey and not event.echo:
+		pad = false
 		var code: int = event.physical_keycode
 		if code == G.key_for("grab"):
 			grab = event.pressed
@@ -192,6 +207,7 @@ func _input(event: InputEvent) -> void:
 		elif event.pressed and code >= KEY_1 and code <= KEY_4:
 			emote = code - KEY_1 + 1
 	elif event is InputEventJoypadButton:
+		pad = true
 		match event.button_index:
 			JOY_BUTTON_A:
 				jump_held = event.pressed
@@ -241,11 +257,18 @@ func _draw() -> void:
 		var kr := 46.0 * scale_k
 		draw_texture_rect(knob_tex, Rect2(kp - Vector2(kr, kr), Vector2(kr, kr) * 2), false)
 	else:
-		var hint := Vector2(size.x - 150 * scale_k, size.y - 150 * scale_k) if lefty else Vector2(150 * scale_k, size.y - 150 * scale_k)
-		draw_texture_rect(base_tex, Rect2(hint - Vector2(radius, radius) * 1.25, Vector2(radius, radius) * 2.5), false, Color(1, 1, 1, 0.55))
+		var hint_at := Vector2(size.x - 150 * scale_k, size.y - 150 * scale_k) if lefty else Vector2(150 * scale_k, size.y - 150 * scale_k)
+		draw_texture_rect(base_tex, Rect2(hint_at - Vector2(radius, radius) * 1.25, Vector2(radius, radius) * 2.5), false, Color(1, 1, 1, 0.55))
 		var kr := 40.0 * scale_k
-		draw_texture_rect(knob_tex, Rect2(hint - Vector2(kr, kr), Vector2(kr, kr) * 2), false, Color(1, 1, 1, 0.6))
+		draw_texture_rect(knob_tex, Rect2(hint_at - Vector2(kr, kr), Vector2(kr, kr) * 2), false, Color(1, 1, 1, 0.6))
+		if hint == "stick":
+			_glow(hint_at, radius * 1.25)
+			# a thumb that shows which way to push
+			var u := fmod(hint_t * 0.7, 1.0)
+			draw_texture_rect(knob_tex, Rect2(hint_at - Vector2(kr, kr) - Vector2(0, radius * 0.8 * smoothstep(0.1, 0.6, u)), Vector2(kr, kr) * 2), false, Color(1, 1, 1, 0.95 * smoothstep(1.0, 0.8, u)))
 	for k in buttons:
+		if k == hint and buttons[k].rect.size.x > 0.0:
+			_glow(buttons[k].rect.get_center(), buttons[k].rect.size.x / 2.0)
 		var b: Dictionary = buttons[k]
 		var r: Rect2 = b.rect
 		var c := r.get_center()
@@ -266,6 +289,12 @@ func _draw() -> void:
 		var fs := int((26 if k == "jump" else 20) * scale_k)
 		var tw := font.get_string_size(b.label, HORIZONTAL_ALIGNMENT_CENTER, -1, fs).x
 		draw_string(font, c + Vector2(-tw / 2, fs * 0.36), b.label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UIKit.INK)
+
+## Rings that run outwards from the button to use now.
+func _glow(at: Vector2, rad: float) -> void:
+	for i in 2:
+		var u := fmod(hint_t * 0.9 + i * 0.5, 1.0)
+		draw_arc(at, rad * (1.0 + 0.55 * u), 0, TAU, 48, Color(1, 1, 1, 0.9 * (1.0 - u)), 9.0 * scale_k * (1.0 - 0.5 * u), true)
 
 ## The emote button: two pill eyes and a grin.
 func _face(c: Vector2, rad: float) -> void:

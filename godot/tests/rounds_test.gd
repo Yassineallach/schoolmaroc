@@ -70,6 +70,11 @@ func _ready() -> void:
 	_pumps()
 	_whale()
 	_conch()
+	_wheels()
+	_merry()
+	_pinata()
+	_marmots()
+	_hothead()
 	print("ROUNDS TEST ", "PASS" if bad == 0 else "FAILED: %d" % bad)
 	get_tree().quit(1 if bad else 0)
 
@@ -80,7 +85,7 @@ func _plans() -> void:
 		for key in ["name", "type", "desc", "tip", "mood"]:
 			if not info.has(key):
 				gaps.append(id + "." + key)
-	check("every round has a name, a text and a mood", gaps.is_empty() and Courses.all().size() == 32, str(gaps) + " %d rounds" % Courses.all().size())
+	check("every round has a name, a text and a mood", gaps.is_empty() and Courses.all().size() == 37, str(gaps) + " %d rounds" % Courses.all().size())
 	var broken := Courses.all().filter(func(id):
 		var course = Courses.create(id)
 		return course == null or course.id != id or not course.sights().all(func(shot): return shot.size() == 4))
@@ -630,3 +635,150 @@ func _conch() -> void:
 		c.take(l[4], rnd)
 		run(c.GRIP - 0.05)
 	check("conch: the first to fill the bar wins the round", rnd.qualified.size() == 1 and rnd.qualified[0] == l[4], str(rnd.qualified.size()))
+
+func _wheels() -> void:
+	var l := make("wheels", 3, 1)
+	var c = rnd.course
+	var wide := []
+	for w in c.WHEELS.size():
+		var q: Dictionary = c.WHEELS[w]
+		# the gap between deck and gondola when both are level
+		var near := INF
+		var far := INF
+		for i in 1200:
+			var p: Vector3 = c.seat_at(w, 0, i * 0.03)
+			if absf(p.y - q.from) < 0.4 and p.z > q.z:
+				near = minf(near, q.near - (p.z + q.l))
+			if absf(p.y - q.to) < 0.4 and p.z < q.z:
+				far = minf(far, (p.z - q.l) - q.far)
+		wide.append_array([snappedf(near, 0.1), snappedf(far, 0.1)])
+	check("wheels: decks and gondolas come close, but never touch", wide.all(func(g): return g > 0.1 and g < 4.6), str(wide))
+	l[1].global_position = c.GOAL + Vector3(4.0, 0.85, 0)
+	rnd._rules(1.0 / 60.0)
+	var beside: bool = rnd.qualified.is_empty()
+	l[1].global_position = c.GOAL + Vector3(0.5, 0.85, 0)
+	rnd._rules(1.0 / 60.0)
+	check("wheels: only the golden pad on the moon wins", beside and rnd.qualified == [l[1]], "%s %d" % [beside, rnd.qualified.size()])
+
+func _merry() -> void:
+	var l := make("merry", 12, 6)
+	var c = rnd.course
+	c.part_t = 0.0
+	run(0.05)
+	check("merry: fewer seats than racers, never fewer than places", c.part_ == "stop" and c.seats.size() < 12 and c.seats.size() >= 6, str(c.seats.size()))
+	run(1.0)
+	var n: int = c.seats.size()
+	for i in n:
+		l[i].global_position = c.place_of(c.seats[i]) + Vector3(0, 0.9, 0)
+		run(1.0 / 60.0)
+	l[n].global_position = c.place_of(c.seats[0]) + Vector3(0.3, 0.9, 0)
+	run(0.05)
+	check("merry: one racer to a seat", c.saddled.size() == n and not c.saddled.has(l[n]))
+	run(1.6)
+	check("merry: whoever has no seat is out, and only they", rnd.eliminated.size() == 12 - n and rnd.eliminated.all(func(x): return not c.saddled.has(x)), str(rnd.eliminated.size()))
+	run(1.0)
+	check("merry: then the music goes on", c.part_ == "music" and c.stops == 1)
+	Sfx.halt(false)
+
+func _pinata() -> void:
+	var l := make("pinata", 4, 1)
+	var c = rnd.course
+	run(0.1)
+	var d: Dictionary = c.toys[0]
+	var hits := 0
+	while d.back == 0.0 and hits < 20:
+		l[1].global_position = c._hang(0).origin + Vector3(0.8, -1.0, 0)
+		run(0.05)
+		l[1].global_position = Vector3(0, 40, 60)
+		run(0.5)
+		hits += 1
+	check("pinata: it bursts after its hits and drops sweets", hits == d.full and c.sweets.size() >= 8, "%d hits, %d sweets" % [hits, c.sweets.size()])
+	var was: int = d.body.collision_layer
+	run(6.0)
+	check("pinata: gone for a while, then it hangs there again", was == 0 and d.back == 0.0 and d.body.collision_layer != 0)
+	c.sweets = [{"p": Vector3(12, 0.3, 0), "v": Vector3.ZERO, "gold": false, "t": 1.0, "tint": Color.RED, "turn": 0.0}, {"p": Vector3(12, 0.3, 4), "v": Vector3.ZERO, "gold": true, "t": 1.0, "tint": Color.RED, "turn": 0.0}]
+	l[2].global_position = Vector3(12, 0.85, 0)
+	l[3].global_position = Vector3(12, 0.85, 4)
+	run(0.05)
+	check("pinata: a sweet counts once, a golden one three times", l[2].score == 1 and l[3].score == 3 and c.sweets.is_empty())
+
+func _marmots() -> void:
+	var l := make("marmots", 6, 1)
+	var c = rnd.course
+	run(0.1)
+	var d: Dictionary = c.pack[0]
+	for o in c.pack:
+		o.gold = false
+	d.state = "up"
+	d.t = 9.0
+	d.rise = 0.2
+	l[1].global_position = Vector3(d.p.x + 0.8, 0.85, d.p.y)
+	run(1.0 / 60.0)
+	var early: int = l[1].score
+	run(0.3)
+	check("marmots: only one that looks out can be caught", early == 0 and l[1].score == 1 and d.state == "gone", "%d %d" % [early, l[1].score])
+	l[1].global_position = Vector3(0, 40, 60)
+	var e: Dictionary = c.pack[1]
+	e.state = "run"
+	e.p = Vector2(0, 0)
+	e.to = 0
+	l[2].global_position = Vector3(0, 1.3, 0)
+	l[2].linear_velocity = Vector3(0, -6, 0)
+	run(1.0 / 60.0)
+	check("marmots: a jump on the bump stuns it", e.state == "dizzy" and l[2].linear_velocity.y > 0.0)
+	var free := true
+	for h in c.holes:
+		for r in c.ROCKS:
+			free = free and h.distance_to(Vector2(r[0], r[1])) > r[2] + 1.0
+	check("marmots: no rock on a burrow", free)
+
+func _hothead() -> void:
+	var l := make("hothead", 6, 1)
+	var c = rnd.course
+	run(0.05)
+	c.act = "rest"
+	c.act_t = 99.0
+	var q: Dictionary = c.ice[0]
+	q.t = 0.0
+	l[1].global_position = q.p + Vector3(0, 0.3, 0)
+	run(1.0 / 60.0)
+	check("hothead: ice is picked up by walking over it", c.load.has(l[1]) and l[1].speed_mul < 1.0)
+	var hot: float = c.heat
+	l[1].global_position = Vector3(4.6, 0.85, 0)
+	run(0.8)
+	check("hothead: thrown in, it cools him and counts one", not c.load.has(l[1]) and l[1].score == 1 and c.heat < hot and l[1].speed_mul == 1.0, "%d" % l[1].score)
+	# in the red
+	c.load[l[2]] = true
+	c.from_yaw = 0.0
+	c.turn_dir = 1.0
+	c.act = "aim"
+	c.act_t = 0.3
+	var side := Vector3(sin(0.5), 0, cos(0.5))
+	l[2].global_position = side * 11.0 + Vector3(0, 0.85, 0)
+	l[3].global_position = -side * 11.0 + Vector3(0, 0.85, 0)
+	run(0.2)
+	var warned: bool = l[2].state == "normal"
+	run(2.3)
+	check("hothead: the red warns first, then the cocoa takes the racer and the ice", warned and l[2].stats.knocks == 1 and l[3].stats.knocks == 0 and not c.load.has(l[2]))
+	c.act = "boil"
+	c.act_t = 0.05
+	l[2].global_position = Vector3(0, 40, 60)
+	l[3].global_position = Vector3(9, 0.85, 0)
+	l[4].global_position = Vector3(-9, 2.6, 0)
+	run(1.6)
+	check("hothead: the steam takes who stands, not who jumps", l[3].stats.knocks == 1 and l[4].stats.knocks == 0)
+	c.act = "rest"
+	c.heat = 0.0
+	run(0.05)
+	var cold: bool = c.act == "frozen"
+	l[5].global_position = Vector3(4.2, 0.85, 0)
+	run(0.05)
+	l[5].global_position = Vector3(0, 40, 60)
+	l[1].score = 0
+	l[1].state = "dive"
+	l[1].global_position = Vector3(-4.2, 0.85, 0)
+	run(1.0 / 60.0)
+	check("hothead: frozen solid, a bop counts two and a dive three", cold and l[5].score == 2 and l[1].score == 3, "%d %d" % [l[5].score, l[1].score])
+	l[1].global_position = Vector3(0, 40, 60)
+	run(6.0)
+	check("hothead: then he is angrier than before", c.act != "frozen" and c.anger == 1)

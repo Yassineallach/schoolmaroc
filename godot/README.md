@@ -10,7 +10,8 @@ font Fredoka, under the SIL Open Font License (see `assets/fonts/OFL.txt`).
 
 ## What's in the game
 
-- **32 rounds of 14 kinds:** 9 races, 4 survival, 2 logic, 3 team rounds, 5 finals, and one each of points, chase, glide, boss, rhythm, bumper, tag, splash and delivery.
+- **37 rounds of 14 kinds:** 9 races, 4 survival, 2 logic, 3 team rounds, 6 finals, two each of points, chase, boss and rhythm, and one each of glide, bumper, tag, splash and delivery.
+- **Introduction** (*First Steps*, `scripts/courses/warmup.gd`): six short lessons (run, jump, dive, climb, dodge, bounce) with a coach who shows every move first and shows it again after two falls. A card names the button as this player has it: on the screen, on the keyboard or on the gamepad. On the screen, buttons appear one by one as they are taught. It is offered at the first start, can be skipped, and is always there under Practice > How to play. It counts for nothing.
 - **Four shows**, all described as data in `G.SHOWS` (`scripts/g.gd`):
 
   | Show | Rounds |
@@ -40,22 +41,31 @@ font Fredoka, under the SIL Open Font License (see `assets/fonts/OFL.txt`).
 - **Logic:**
   - *Picture Panic*: remember the pictures on the tiles, then stand on the one that is called, or keep off it when the red bar shows.
   - *Shell Shuffle*: pearls hide under shells that change places; stand on one with a pearl before the rest drops.
-- **Points:** *Starfall Garden*: catch falling stars. The first players to reach 10 qualify, gold stars count three times.
-- **Chase:** *Runaway Ducks*: wind-up ducks run from everybody. The first players to catch 7 qualify, gold ducks count three times.
+- **Points:**
+  - *Starfall Garden*: catch falling stars. The first players to reach 10 qualify, gold stars count three times.
+  - *Piñata Plaza*: run, jump or dive into paper piñatas until they burst, and collect the sweets. The big golden one over the stage holds the most.
+- **Chase:**
+  - *Runaway Ducks*: wind-up ducks run from everybody. The first players to catch 7 qualify, gold ducks count three times.
+  - *Marmot Meadow*: marmots dash from burrow to burrow as bumps under the snow. Catch them when they peek out, or jump on the bump to make one dizzy.
 - **Team:**
   - *Tile Tussle*: every tile you step on takes your team's sign, and bells flip a whole patch.
   - *Harbour Hold*: three flags; the side with more racers in a ring raises its flag and earns points. The middle counts double.
   - *Pump Party*: jump on pumps to blow up your balloon fish. Standing on the other side's valve lets their air out.
   - The whole winning team qualifies.
 - **Glide:** *Brolly Drop*: jump off and float down under an umbrella. Rising air lifts you, hoops give speed, and rain clouds shut the umbrella for a moment.
-- **Boss:** *King Crab*: everybody against the King. Bop a claw while it is stuck in the sand; when he is dizzy, his face counts double. He gets angrier every time. First to 20 bops.
-- **Rhythm:** *Octo Beat*: the octopus plays eight beats and you play them back by jumping or staying down. Three hearts.
+- **Boss:**
+  - *King Crab*: everybody against the King. Bop a claw while it is stuck in the sand; when he is dizzy, his face counts double. He gets angrier every time. First to 20 bops.
+  - *Hothead*: a giant kettle in a rage. Fetch ice and bring it to him, keep out of the cocoa and the marshmallows, jump when he boils over. Cooled right down he freezes solid and can be bopped for double points.
+- **Rhythm:**
+  - *Octo Beat*: the octopus plays eight beats and you play them back by jumping or staying down. Three hearts.
+  - *Merry-Go-Stop*: a carousel with music. When it stops, seahorses pop up, but fewer than there are racers. Whoever finds no seat is thrown off.
 - **Bumper:** *Pinball Plaza*: everybody wears a rubber ring on a giant pinball table. Bumpers give points, and knocking somebody off gives five. First to 50.
 - **Tag:** *Clam Jam*: pass on the ticking clam by touching somebody before it snaps shut.
 - **Splash:** *Balloon Bash*: a water balloon fight. The GRAB button becomes THROW, tubs hand out balloons, sand walls give cover. First to soak 14.
 - **Delivery:** *Parcel Post*: carry parcels to the house with the same colour and shape. A hit makes you drop yours, and the houses change places. First to 4.
 - **Finals:**
   - *Summit Scramble*: first to the golden pad wins.
+  - *Moon Wheels*: a race over a night funfair. Ride three giant wheels, cross spinning teacups, pass the swing boat and be the first on the moon.
   - *Final Fall*: last one standing on collapsing floors.
   - *Clock Out*: last one standing on a giant clock face whose hours drop out.
   - *Whale Rodeo*: last one on the back of a whale that rolls, spouts, slaps its tail and gets the hiccups.
@@ -76,8 +86,8 @@ font Fredoka, under the SIL Open Font License (see `assets/fonts/OFL.txt`).
 - **Impact:** hit-pause, stars, rings, streaks, camera kicks, vibration, and slow motion when you qualify or go out. *Reduce motion* switches the camera kicks, slow motion and most confetti off; vibration has its own switch.
 - **Three worlds:** each round belongs to one of them, and a show travels between them.
   - *Sunny Lagoon* (12 rounds): giant inflatables, hot-air balloons, a parade balloon of the orange hero.
-  - *Moonlight Funfair* (11 rounds): a turning Ferris wheel, carousel, swings and roller coaster over dark water, giant sweets, strings of lights, sky lanterns and fireworks. Courses are boardwalks with awnings and running bulbs.
-  - *Frosty Peaks* (9 rounds): snowy mountains above a sea of clouds, log cabins with smoking chimneys, a cable car, falling snow and northern lights. Courses have snow lips, icicles and knitted arches.
+  - *Moonlight Funfair* (14 rounds): a turning Ferris wheel, carousel, swings and roller coaster over dark water, giant sweets, strings of lights, sky lanterns and fireworks. Courses are boardwalks with awnings and running bulbs.
+  - *Frosty Peaks* (11 rounds): snowy mountains above a sea of clouds, log cabins with smoking chimneys, a cable car, falling snow and northern lights. Courses have snow lips, icicles and knitted arches.
   - The mood of a round (`MOODS` in `scripts/stage.gd`) decides its world, light and weather. The spectators do the wave everywhere.
 - **Colour language:** hot colours with white stripes knock you over, mint pads with a ring throw you up, blue arrows carry you, soft pinks and creams are safe floor.
 - **Sound:** ten music loops with key changes (the funfair and the mountains have their own), footsteps on wood and in snow, a winner's fanfare, several takes of every common effect, a voice pitch for every character, and a crowd that cheers and sighs. The music speeds up in the last 20 seconds and is muffled while paused.
@@ -135,7 +145,7 @@ It leaves out the `tests/` and `tools/` folders, the Blender files, the preview 
 | `godot --path godot --rendering-driver opengl3 res://tests/shots.tscn -- /tmp/shots menu` | Saves screenshots of the menu screens. Pass `flow`, `pause` or a course id for other scenes, or `at <course id> 8 20 30` for pictures at chosen seconds. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/feel_test.tscn` | Checks every move (short hop, climb, slide jump, knock-down and get-up, braking, emotes, bounce, lean) and that every sound exists. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/rules_test.tscn` | Tries to break the rules: photo finishes, falls in the same moment, ties, empty rounds, odd player counts. |
-| `godot --headless --fixed-fps 60 --path godot res://tests/rounds_test.tscn` | Checks the rules of the thirteen newer rounds, and the show plans. |
+| `godot --headless --fixed-fps 60 --path godot res://tests/rounds_test.tscn` | Checks the rules of the eighteen newer rounds, and the show plans. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/flow_test.tscn` | Checks skipping ahead, quitting, spectating and wriggling free in the real game. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/falls_test.tscn -- teeter` | Runs a race and prints where the bots fall. Use it to find unfair spots. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/launch_test.tscn -- hammer 28 3` | Forces a hit-pause every second and reports racers thrown at impossible speeds. |
@@ -146,6 +156,7 @@ It leaves out the `tests/` and `tools/` folders, the Blender files, the preview 
 | `godot --headless --fixed-fps 60 --path godot res://tests/camera_test.tscn -- 18 tide` | Follows a racer with the game camera and measures how long something hides them, and whether the camera ends up inside a wall. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/rafts_test.tscn` | Drops 1,920 racers around the rafts of Tide Rush while the water moves: nobody may stay inside one. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/scenes_test.tscn` | Plays the scenes between rounds and for the winner with 2 to 32 racers: who floats away, what the camera sees, skipping, leaving. `-- out.png crown 1,3,5 6` takes pictures (needs a renderer). |
+| `godot --headless --fixed-fps 60 --path godot res://tests/school_test.tscn` | Plays the introduction with the stick and the buttons like a new player, falls on purpose, and checks the coach, the card and what is offered before and after. `-- out.png` takes pictures (needs a renderer). |
 | `godot --headless --fixed-fps 60 --path godot res://tests/moves_test.tscn -- moves.csv` | Plays every move once through the game camera and writes down pose, size and place on the screen (`-- x.csv flights` checks the flights at the start instead). Results: `docs/MOVES.md`. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/skins_test.tscn` | Checks every costume (files, triangles, recolouring, swinging parts), every emote and every wardrobe picture. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/goals_test.tscn` | Checks the goals (new day, new week, counting, never paid twice), damaged save files and the rewards of every level. |

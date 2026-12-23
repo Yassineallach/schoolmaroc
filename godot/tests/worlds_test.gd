@@ -19,6 +19,7 @@ func _ready() -> void:
 		where.get_or_add(Stage.world_of(Courses.info(id).mood), []).append(id)
 	for w in Stage.PLACES:
 		check("rounds in " + Stage.PLACES[w].name, where.get(w, []).size() >= 8, "%d: %s" % [where.get(w, []).size(), ", ".join(where.get(w, []))])
+	var black := []
 	for id in Courses.all():
 		var info := Courses.info(id)
 		check("mood of " + id, Stage.MOODS.has(info.mood), info.mood)
@@ -44,7 +45,11 @@ func _ready() -> void:
 		var hit := _in_the_way(stage.worlds[w], kit, course.sea_y)
 		check("%s: free of scenery" % id, hit.is_empty(), ", ".join(hit.keys().slice(0, 6)) if hit.size() else "%d edge pieces, %d triangles" % [edges, tris])
 		check("%s: edging stays small" % id, tris < 60000, str(tris))
+		black.append_array(_black(kit.root, id))
 		holder.free()
+	for w in stage.worlds:
+		black.append_array(_black(stage.worlds[w], w))
+	check("copies have colours of their own (or they are black on older phones)", black.is_empty(), str(black.slice(0, 5)))
 	# places come and go
 	for m in ["dusk", "day", "crisp", "neon", "sunset", "aurora", "day"]:
 		stage.set_mood(m)
@@ -73,6 +78,10 @@ func _ready() -> void:
 	check("a show travels from place to place", same < steps * 0.25, "%d of %d steps stay" % [same, steps])
 	print("WORLDS %s" % ("PASS" if bad == 0 else "%d FAIL" % bad))
 	get_tree().quit(bad)
+
+## The OpenGL renderer of older phones paints copies black that carry data of their own but no colour.
+func _black(root: Node, where: String) -> Array:
+	return root.find_children("*", "MultiMeshInstance3D", true, false).filter(func(n): return n.multimesh and n.multimesh.use_custom_data and not n.multimesh.use_colors).map(func(n): return where + "/" + n.name)
 
 ## Big scenery whose box reaches into a floor or the air right above it. Balloons, birds and smoke drift high above.
 func _in_the_way(world: World, kit: Kit, sea: float) -> Dictionary:
