@@ -575,7 +575,7 @@ December 2026: act26.py, its plan and the card VII music (music_score.py card7) 
 | G372 | 279 (1st) | The young strategist | — |
 | G373 | 279 (2nd, « À quinze ans ») | The first campaign | — |
 | G374 | 280 (1st) | Against his father | — |
-| G375 | 280 (2nd, « un chef dur ») | The closed gate (new picture awaited) | — |
+| G375 | 280 (2nd, « un chef dur ») | The closed gate | — |
 | G376 | 281 | Lord of the clan | — |
 | G377 | 282 (1st) | At the head of the charge | — |
 | G378 | 282 (2nd, « c’était aussi ») | Music and poetry | — |
@@ -592,7 +592,7 @@ December 2026: act26.py, its plan and the card VII music (music_score.py card7) 
 | G389 | 289 | The god of war | — |
 | G390 | 290 | The Dragon of Echigo | — |
 
-December 2026: act27.py and its plan are built. Repairs: G371 and G374 (hollyhock crests removed), G375 (battlements), G379 (fake letters on the breastplate), G383 (Takeda diamonds on the castle banners), G386 (flower crest on the curtain and sleeve).
+December 2026: act27.py and its plan are built. Repairs: G371, G374 and G376 (hollyhock crests removed), G375 (redrawn by the user for the new clip 280), G379 (fake letters on the breastplate), G383 (Takeda diamonds on the castle banners), G386 (flower crest on the curtain and sleeve).
 
 ## Act 28 — Le duel (clips 291–302): 18 paintings
 | Code | Clip | Painting | Words |
