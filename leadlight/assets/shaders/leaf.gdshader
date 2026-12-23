@@ -24,7 +24,12 @@ void fragment() {
 	}
 	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(0.0, 0.55, 0.0, 0.0)).xyz);
 	float k = smoothstep(0.2, 0.23, tone) * 0.5 + smoothstep(0.58, 0.61, tone) * 0.5;
-	ALBEDO = dim((plain > 0.5 ? vec3(1.0) : flat_tones(t.rgb, 5.0)) * mix(low, high, k));
+	vec3 c = (plain > 0.5 ? vec3(1.0) : paint(t.rgb, 5.0)) * mix(low, high, k);
+	if (painted_look > 0.5) {
+		k = smoothstep(0.0, 0.85, tone);
+		c = (plain > 0.5 ? vec3(0.9 + 0.2 * t.g) : paint(t.rgb, 5.0)) * mix(low * vec3(0.9, 0.9, 0.98), high * vec3(1.02, 0.96, 0.92), k);
+	}
+	ALBEDO = dim(c);
 	ROUGHNESS = 1.0;
 }
 

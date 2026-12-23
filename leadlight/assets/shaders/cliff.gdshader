@@ -22,11 +22,15 @@ void fragment() {
 	float below = top - place.y;
 	float ledge = floor((below / depth + (n.g - 0.5) * 0.12) * 6.0) / 6.0;
 	vec3 c = mix(light_rock, dark_rock, clamp(ledge * 1.25, 0.0, 1.0));
+	if (painted_look > 0.5) {
+		float down = clamp(below / depth + (n.g - 0.5) * 0.18, 0.0, 1.0);
+		c = mix(mix(light_rock * vec3(1.06, 1.0, 0.92), dark_rock, smoothstep(0.0, 0.85, down)), c, 0.4);
+	}
 	c *= n.r > 0.66 ? 1.1 : (n.r < 0.3 ? 0.86 : 1.0);
 	float hang = below - 0.25 - n.g * n.g * 1.9;
 	hang = below - (below - hang) * grown;
 	c = mix(c, c * 0.55, step(hang, 0.12));
-	c = mix(c, grass, step(hang, 0.0));
+	c = mix(c, grass * (painted_look > 0.5 ? mix(1.12, 0.86, smoothstep(0.0, 1.6, below)) : 1.0), step(hang, 0.0));
 	ALBEDO = dim(c);
 	ROUGHNESS = 1.0;
 }

@@ -27,6 +27,11 @@ void fragment() {
 	float ripple = texture(noise, vec2(across * 0.16, down * 0.07)).r;
 	float streak = texture(noise, vec2(across * mix(0.3, 0.55, falling) + 0.4, down * mix(0.06, 0.035, falling))).b;
 	vec3 c = mix(low, high, smoothstep(0.5, 0.52, ripple + 0.12 * falling) * 0.7);
+	if (painted_look > 0.5) {
+		// Deeper towards the middle, with a pale sheen under the banks.
+		c = mix(high * vec3(1.06, 1.08, 1.02), low, smoothstep(0.0, 1.1, bank));
+		c = mix(c, high, 0.6 * smoothstep(0.35, 0.75, ripple + 0.12 * falling));
+	}
 	c = mix(c, crest, smoothstep(0.0, 0.02, streak - mix(0.76, 0.52, falling)));
 	c = mix(c, crest, 1.0 - smoothstep(0.075, 0.09, bank + (ripple - 0.5) * 0.16));
 	if (COLOR.b > 0.5) {
@@ -34,6 +39,9 @@ void fragment() {
 		float patches = texture(noise, spot * vec2(0.05, 0.09) + slow).r;
 		float glint = texture(noise, spot * vec2(0.07, 0.42) + vec2(-slow, slow * 1.5)).b;
 		c = mix(low, high, smoothstep(0.5, 0.52, patches) * 0.7);
+		if (painted_look > 0.5) {
+			c = mix(low, high, smoothstep(0.25, 0.8, patches));
+		}
 		c = mix(c, crest, smoothstep(0.0, 0.02, glint - 0.86));
 	}
 	if (COLOR.a < 0.5) {

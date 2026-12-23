@@ -80,7 +80,7 @@ func set_for(island: int) -> Dictionary:
 		if not s[1]:
 			tones = ["b4bcaa", "fffff4"]
 		out[id] = material("leaf", {"skin": picture(s[0]), "plain": 1.0 if s[1] else 0.0, "sway": s[2], "tall": s[3],
-				"low": Color(tones[0]), "high": Color(tones[1])})
+				"low": Color(tones[0]), "high": Color(tones[1]), "rim": 0.6 if id.begins_with("Leaves_") else 0.0})
 		if id.begins_with("Leaves_"):
 			out[id].next_pass = material("ink_leaf", {"skin": picture(s[0]), "sway": s[2], "tall": s[3]})
 	out.Grass.set_shader_parameter("plain", 1.0)

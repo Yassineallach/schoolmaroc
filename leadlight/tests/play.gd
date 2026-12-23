@@ -52,6 +52,7 @@ func _run() -> void:
 	await benches()
 	table()
 	await quick_hands()
+	island_looks()
 	await corrections()
 	await answers()
 	await islands()
@@ -436,6 +437,18 @@ func quick_hands() -> void:
 	check(_puzzle().board.tool == "note", "a button under a sheet that rolls up works at once")
 	_puzzle()._tools["both"].button_pressed = true
 	_puzzle()._pick_tool("both")
+
+
+## The islands have two looks, and the choice is kept.
+func island_looks() -> void:
+	var asked: Array = [Save.DEFAULTS.island_look, "flat", "painted"]
+	for look: String in asked:
+		Save.set_setting("island_look", look)
+		check(_main().world.painted == (look == "painted"), "the islands are %s" % look)
+	Save.set_setting("island_look", "flat")
+	Save.load_file()
+	check(Save.settings.island_look == "flat", "the look is still there after a restart")
+	Save.set_setting("island_look", Save.DEFAULTS.island_look)
 
 
 ## Mistakes are marked one after another, and the bench lives a little meanwhile.
