@@ -163,6 +163,13 @@ PAPER_LIGHT = float(os.environ.get('VOX_PAPER_LIGHT', 0.45))  # the user chose B
 WHITE = np.array((251, 248, 241), np.float32)
 
 
+@lru_cache(maxsize=2)
+def _vignette(k):
+    vy = np.linspace(-1, 1, H, dtype=np.float32)[:, None]
+    vx = np.linspace(-1, 1, W, dtype=np.float32)[None, :]
+    return (1 - 0.14 * (1 - 0.5 * k) * np.clip((vx ** 2 + vy ** 2) / 2, 0, 1) ** 1.3)[..., None]
+
+
 def ground(cx, cy, z):
     if RED:
         return _red_ground(cx, cy, z)
@@ -185,9 +192,7 @@ def ground(cx, cy, z):
     g = _grain()
     gi = (ys.astype(np.int64) % 1024)[:, None], (xs.astype(np.int64) % 1024)[None, :]
     img += g[gi][..., None] * 3.0
-    vy = np.linspace(-1, 1, H, dtype=np.float32)[:, None]
-    vx = np.linspace(-1, 1, W, dtype=np.float32)[None, :]
-    img *= (1 - 0.14 * (1 - 0.5 * k) * np.clip((vx ** 2 + vy ** 2) / 2, 0, 1) ** 1.3)[..., None]
+    img *= _vignette(k)
     return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), 'RGB').convert('RGBA')
 
 
@@ -524,10 +529,23 @@ class Board:
                     continue
                 last = max([e.start + PL.draw_time(e)] + [fn.sound[0] + fn.sound[1] for fn in e.extras if hasattr(fn, 'sound')])
                 c = self.cell(e, t, final=t > last + 0.3)
-            c = c.resize((max(1, int(CW * dz)), max(1, int(CH * dz))), Image.BILINEAR)
+            # only the part of the cell that is painted and on screen is resized (same pixels, much faster)
+            w, h = max(1, int(CW * dz)), max(1, int(CH * dz))
+            ox, oy = int(round(sx - w / 2)), int(round(sy - h / 2))
+            bb = c.getbbox()
+            if bb is None:
+                continue
+            fx, fy = c.width / w, c.height / h
+            x0, y0 = max(0, -ox, int(bb[0] / fx) - 3), max(0, -oy, int(bb[1] / fy) - 3)
+            x1, y1 = min(w, W - ox, int(bb[2] / fx) + 4), min(h, H - oy, int(bb[3] / fy) + 4)
+            if x1 <= x0 or y1 <= y0:
+                continue
+            X0, Y0, X1, Y1 = max(0, x0 - 4), max(0, y0 - 4), min(w, x1 + 4), min(h, y1 + 4)
+            c = c.resize((X1 - X0, Y1 - Y0), Image.BILINEAR, box=(X0 * fx, Y0 * fy, min(c.width, X1 * fx), min(c.height, Y1 * fy)))
+            c = c.crop((x0 - X0, y0 - Y0, x1 - X0, y1 - Y0))
             if rest > 0 and src.code != focus:
                 c.putalpha(c.getchannel('A').point(lambda v, f=1 - rest: int(v * f)))
-            frame.alpha_composite(c, (int(round(sx - c.width / 2)), int(round(sy - c.height / 2))))
+            frame.alpha_composite(c, (ox + x0, oy + y0))
         for m in self.before_marks:
             m.draw(frame, 1e6, cx, cy, z)
         for m in self.marks:
