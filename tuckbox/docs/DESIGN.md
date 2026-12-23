@@ -41,6 +41,10 @@ The game is landscape only, either way up. The board fills the screen and the cu
 middle of it at full height. A swipe anywhere moves, and a finger left down keeps moving. Undo, redo and
 restart are under the left thumb. The map uses the same layout, and its view walks along with the player.
 
+Music and sounds each have a volume bar, painted like the switches, where nothing is off. Both ends are easy to
+hit with a thumb, and the sound changes while the finger moves. A game controller reaches everything. The words on
+the board and in the settings name its buttons once one is used, since nothing else would give them away.
+
 Arrow buttons are a switch in the settings, off to begin with: they cover the board, and the owner found
 they made the game look worse. They stay available for anyone who cannot or would rather not swipe. When
 on they are 48 dp each, in the bottom right corner, and on a wide phone the room keeps its size.

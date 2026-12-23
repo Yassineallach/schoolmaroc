@@ -17,7 +17,8 @@ A puzzle game about boxes that are also rooms, for Android. Godot 4.7, GDScript,
 ## Run it
 
 Open the folder in Godot 4.7 and press Play. Keys: arrows or WASD to move, Z undo, Y redo,
-R restart, Esc menu. With a mouse, drag anywhere on the board.
+R restart, Esc menu. With a mouse, drag anywhere on the board. Controller: stick or cross to move, A choose,
+B undo or back, RB redo, Y restart, Start for the settings, Back for the map.
 
 ## Test it
 
@@ -31,6 +32,7 @@ game's levels and 250 made-up ones that mix every rule. `SEED=2 tests/run.sh` ma
     xvfb-run godot --path . --script tests/clicks.gd -- menus
     xvfb-run godot --path . --script tests/clicks.gd -- map
     xvfb-run godot --path . --script tests/clicks.gd -- play
+    xvfb-run godot --path . --script tests/clicks.gd -- pad
     xvfb-run godot --path . --script tests/clicks.gd -- rules
     xvfb-run godot --path . --script tests/clicks.gd -- rules2
     xvfb-run godot --path . --script tests/clicks.gd -- sound
