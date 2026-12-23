@@ -9,7 +9,8 @@ const MUSIC := 0.5  # as loud as this, where 1 is the file as it is
 const KEYS := {
 	"map": 67, "push": 60, "enter": 65, "carry": 62, "full": 58, "itself": 64, "eat": 64,
 	"endless_in": 61, "endless_out": 64, "next_door": 69, "mirror": 62, "company": 70, "eyes": 66,
-	"deep_sky": 59, "together": 67, "house_rules": 62, "appendix": 60, "pause": 67, "void": 62,
+	"deep_sky": 59, "together": 67, "house_rules": 62, "appendix": 60, "twins": 63,
+	"round": 67, "lost": 57, "open": 65, "long": 60, "small": 69, "walls": 55, "nuts": 64, "pause": 67, "void": 62,
 }
 const RINGING := ["enter", "exit", "cover", "solve"]
 const RINGS_IN := 67

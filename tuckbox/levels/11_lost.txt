@@ -1,0 +1,239 @@
+; What goes round for ever leaves the board for good.
+
+level lost-1
+room A
+###B###
+#..p.b#
+#....A#
+.....y@
+#....##
+#.....#
+###.###
+room B
+#####
+#...#
+..#.#
+#..##
+##.##
+solution uudldrr
+
+level lost-2
+twin T A
+room O
+#######
+#..#..#
+#@....#
+#y#A..#
+##....#
+#.....#
+#######
+room A
+##T##
+#.p.#
+....#
+#.#.#
+##a##
+solution uudurulluld
+
+level lost-3
+twin T A
+room O
+#######
+#...#@#
+#...#.#
+#....p#
+#...A##
+#.....#
+#######
+room A
+##y##
+#...#
+...#T
+#...#
+#####
+over O 5 3 a
+solution lldrruruddlllurlddrulurrruruuu
+
+level lost-4
+room A
+###.###
+#.....#
+#.....#
+Bp#..b@
+#.....#
+#.....#
+###.###
+room B
+#####
+#..##
+....A
+#...#
+#####
+solution llrllllrrrrrlll
+
+level lost-5
+room A
+###.###
+#.....#
+#.....#
+..pByyA
+#.#...#
+#...#.#
+#######
+room B
+#.#
+.#.
+#.#
+over A 6 3 @
+over A 5 3 b
+solution rrruulluurdlllll
+
+level lost-6
+twin T A
+room O
+#######
+#.a####
+##@.y.#
+#pB...#
+#.#.A##
+##....#
+#######
+room A
+##T##
+#.#.#
+.....
+#...#
+##.##
+room B
+#.#
+#..
+#.#
+over O 2 3 b
+solution rrddruuuurrlllluud
+
+level lost-7
+twin T A
+room O
+#######
+#...p##
+#...y.#
+##bB..#
+#.#.A##
+#.....#
+#######
+room A
+#####
+#...#
+T#..@
+#...#
+#####
+room B
+###
+##a
+###
+solution drdllddruluurrdlll
+
+level lost-8
+room A
+###@###
+#..#..#
+#.....#
+#.B...A
+#p....#
+#.....#
+###.###
+room B
+##.##
+#...#
+#....
+#...#
+##.##
+over A 6 3 b
+solution urrrrrrulldrrurdddd
+
+level lost-9
+twin T A
+room O
+#######
+##....#
+#@....#
+#yA#..#
+#.....#
+#.#...#
+#######
+room A
+##.##
+#.p.#
+T#...
+#...#
+##.##
+over O 1 3 a
+solution uuduldurrrddlllldldduruul
+
+level lost-10
+room A
+###.###
+#b..B.#
+#A#..##
+@..y.p#
+##.##.#
+#....##
+###.###
+room B
+###
+#..
+#.#
+solution luuurrlddluuuudddddlll
+
+level lost-11
+side
+room A
+###.###
+##y...#
+#py.#.#
+#.A.##.
+###...#
+#..B..#
+###@###
+room B
+#.#
+#.#
+#.#
+over A 3 5 b
+solution rdddlldrurdddddduuddduuuuu
+
+level lost-12
+side
+room A
+#######
+#...#.#
+#.#.p.#
+@#.A..#
+#.#B..#
+##by..#
+###.###
+room B
+##.##
+#.#.#
+##...
+#...#
+#####
+solution ldrddludddrdluruuldddddlurrrr
+
+level lost-13
+side
+room A
+###.###
+#...#.#
+###B#.#
+#.b....
+#..p#.#
+#.#...#
+###@###
+room B
+#####
+#...#
+...##
+#...#
+##A##
+solution uuuuuluurdddduddduuuudrruullddd

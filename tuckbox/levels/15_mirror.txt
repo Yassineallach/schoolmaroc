@@ -89,6 +89,26 @@ room A
 over A 3 1 *
 solution uurddddudldrr
 
+level mirror-10
+flip B
+room A
+#######
+#.....#
+#.....#
+#......
+#.p...#
+#B.*..#
+###.###
+room B
+##A##
+#...#
+y..#.
+#...#
+##.##
+over A 1 5 b
+over B 2 0 @
+solution lddrdrruld
+
 level mirror-6
 flip A
 room A
@@ -100,6 +120,117 @@ yA.#.p.
 #..#..#
 ###.###
 solution rrluldrrrllldd
+
+level mirror-11
+flip T
+twin T A
+room A
+#######
+##....#
+#.y.#.#
+.....T*
+#.#####
+##p@A.#
+###.###
+solution rrrrururdldrrrrrrrrrrrr
+
+level mirror-12
+flip A
+room O
+#######
+#.....#
+##....#
+#.b#..#
+#@ABp.#
+#.....#
+#######
+room A
+#####
+#...#
+....#
+##y.#
+##.##
+room B
+#####
+#...#
+*#..#
+#.#.#
+##.##
+solution lldluuulurrrllddd
+
+level mirror-13
+flip A
+room O
+#######
+#.....#
+#.....#
+#bB.A.#
+##...p#
+#.....#
+#######
+room A
+##.##
+#...#
+...#.
+#.y.#
+##@##
+room B
+##.##
+#.*.#
+#...#
+#...#
+##.##
+solution ulldlurullllddduu
+
+level mirror-14
+flip T
+twin T A
+room O
+#######
+#.....#
+####..#
+#...p##
+#T..y.#
+#...A.#
+#######
+room A
+##.##
+#...#
+.@a#*
+#...#
+##.##
+solution dullldduldrrrurddldlr
+
+level mirror-15
+flip T
+twin T A
+room A
+###.###
+#..py.#
+#..A.@#
+..#.#.T
+#..##.#
+#.#*.##
+###.###
+solution rdrdrrrrururrdlluruudu
+
+level mirror-16
+flip B
+room A
+###*###
+#.p...#
+#.B.#.#
+#..b..#
+#.##..#
+#.#...#
+###@###
+room B
+##A##
+#...#
+#..y.
+##..#
+#####
+solution ldrrrdruuuuduuurddluuu
 
 level mirror-7
 side

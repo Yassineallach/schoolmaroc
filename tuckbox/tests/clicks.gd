@@ -1,6 +1,6 @@
 extends SceneTree
 ## Works every control with real touch, mouse and key events and checks what happened.
-##   xvfb-run godot --path . --script tests/clicks.gd -- menus|map|play|sound
+##   xvfb-run godot --path . --script tests/clicks.gd -- menus|map|play|rules|sound
 
 var _main: Control
 var _progress: Node
@@ -29,6 +29,7 @@ func _run() -> void:
 	# Parts that can run side by side.
 	match OS.get_cmdline_user_args()[0]:
 		"play": await _play()
+		"rules": await _rules()
 		"sound": await _sound()
 		"map":
 			await _walk()
@@ -118,9 +119,14 @@ func _check_shapes() -> void:
 	print("Screen shapes")
 	var catalog: GDScript = load("res://src/core/catalog.gd")
 	_progress._solved = {}
+	var longest := 0
 	for w in catalog.WORLDS.size():
+		if catalog.WORLDS[w].name.length() > catalog.WORLDS[longest].name.length():
+			longest = w
+	var last: int = catalog.levels(longest).size() - 1
+	for w in longest + 1:
 		for level in catalog.levels(w):
-			if w < 11 or w == 11 and level.id != catalog.levels(11).back().id:
+			if level.id != catalog.levels(longest)[last].id:
 				_progress._solved[level.id] = 9
 	for shape in [Vector2i(1280, 720), Vector2i(1366, 1024), Vector2i(1784, 824)]:
 		root.size = shape
@@ -128,9 +134,9 @@ func _check_shapes() -> void:
 			_progress.arrows = arrows
 			for screen in ["map", "level"]:
 				if screen == "map":
-					_main._open_map(Vector2i(11, catalog.levels(11).size() - 1), false)
+					_main._open_map(Vector2i(longest, last), false)
 				else:
-					_main._open_game(11, catalog.levels(11).size() - 1, Rect2())
+					_main._open_game(longest, last, Rect2())
 				await _wait(0.45)
 				var out := _strays(_main._screen)
 				_check("%s at %dx%d, arrows %s%s" % [screen, shape.x, shape.y, "on" if arrows else "off", "" if out == "" else ": " + out], out == "")
@@ -200,13 +206,17 @@ func _walk() -> void:
 	_main._open_map(Vector2i(-1, -1), true)
 	await _wait(0.5)
 	map = _main._screen
-	for w in 16:
+	for w: int in (load("res://src/core/catalog.gd") as GDScript).WORLDS.size():
 		_check_reach(map, w)
 
 
 func _way_through() -> void:
 	print("Main path and extras")
-	_progress._solved = {"push-1": 3, "push-2": 3, "push-3": 12, "push-4": 11, "push-5": 12}
+	var catalog: GDScript = load("res://src/core/catalog.gd")
+	var main: int = catalog.main_count(0)
+	_progress._solved = {}
+	for i in main:
+		_progress._solved[catalog.levels(0)[i].id] = 9
 	_main._screen.refresh()
 	await _tap(_starts(_main, "Blocks,"))
 	await _wait(0.5)
@@ -214,15 +224,14 @@ func _way_through() -> void:
 	await _tap(_named(_main, "Back to the worlds"))
 	await _wait(0.5)
 	_check("Play leaves the extras for later", _named(_main, "Play Toy box 1") != null)
-	_check("a world counts its extras apart", _named(_main, "Blocks, 5 of 5 solved, 0 of 4 extras") != null)
+	_check("a world counts its extras apart", _named(_main, "Blocks, %d of %d solved, 0 of %d extras" % [main, main, catalog.levels(0).size() - main]) != null)
 	_progress._solved = {"itself-1": 5}
-	var catalog: GDScript = load("res://src/core/catalog.gd")
 	_check("a world with solved levels stays open", catalog.is_world_open(4) and not catalog.is_world_open(3))
 	for w in catalog.WORLDS.size():
 		for level in catalog.levels(w):
 			if not level.side:
 				_progress._solved[level.id] = 9
-	_check("after the path, Play offers the extras", catalog.next_unsolved() == Vector2i(0, 5))
+	_check("after the path, Play offers the extras", catalog.next_unsolved() == Vector2i(0, main))
 	for w in catalog.WORLDS.size():
 		_check("%s is open after the main path" % catalog.WORLDS[w].name, catalog.is_world_open(w))
 
@@ -345,22 +354,30 @@ func _play() -> void:
 	_check("Enter goes on to the next", _main._screen.has_signal("next_wanted") and _main._screen.index == 3)
 
 	print("End of a world")
-	_progress._solved = {"push-1": 3, "push-2": 3, "push-3": 12, "push-4": 11}
-	_main._open_game(0, 4, Rect2())
+	var catalog: GDScript = load("res://src/core/catalog.gd")
+	var last: int = catalog.main_count(0) - 1
+	_progress._solved = {}
+	for i in last:
+		_progress._solved[catalog.levels(0)[i].id] = 9
+	_main._open_game(0, last, Rect2())
 	await _wait(0.5)
 	await _solve(_main._screen)
 	_check("the last main level offers the next world", _named(_main, "On to Toy box") != null)
 	await _tap(_named(_main, "Try the extras"))
 	await _wait(0.5)
-	_check("Try the extras opens the first one", _main._screen.world == 0 and _main._screen.index == 5)
+	_check("Try the extras opens the first one", _main._screen.world == 0 and _main._screen.index == last + 1)
 	_main._open_game(3, 0, Rect2())
 	await _wait(0.5)
 	await _solve(_main._screen)
 	_check("a full heavy box is entered and solved", _main._screen._solved_box.visible)
 
-	print("New rules")
+
+## The first level of each new idea, solved by touch.
+func _rules() -> void:
 	var catalog: GDScript = load("res://src/core/catalog.gd")
-	for id in ["next-1", "mirror-1", "company-1", "company-2", "eyes-1", "house-1", "house-3", "house-5"]:
+	_progress._solved = {"push-1": 3}  # so the first-time hint is not in the way
+	print("New rules")
+	for id in ["twins-1", "round-1", "lost-1", "next-1", "open-1", "long-1", "mirror-1", "small-1", "company-1", "company-2", "eyes-1", "walls-1", "house-1", "house-3", "house-5"]:
 		for w in catalog.WORLDS.size():
 			for i in catalog.levels(w).size():
 				if catalog.levels(w)[i].id == id:

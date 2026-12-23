@@ -489,9 +489,23 @@ func _draw_room(r: int, origin: Vector2, cell: float, depth: int, mirror: bool) 
 			_draw_box(b, _box_rect(b, mirror), origin, cell, depth, mirror)
 	for b in moving:
 		_draw_box(b, _box_rect(b, mirror), origin, cell, depth, mirror)
+	if n == 1 and not tray:
+		_draw_corners(full, color)
 	for i in room.goals.size():
 		if _t >= 1.0 and puzzle.is_covered(r, puzzle.rooms[r].goals[i]):
 			_draw_covered(origin + Vector2(room.goals[i].cell) * cell, cell)
+
+
+## A box with a single cell has no room for walls, so corners show that it is one.
+func _draw_corners(rect: Rect2, color: Color) -> void:
+	var long := rect.size.x * 0.32
+	var thick := rect.size.x * 0.1
+	for right in 2:
+		for low in 2:
+			var at := rect.position + Vector2(right, low) * rect.size
+			var way := Vector2(1 - 2 * right, 1 - 2 * low)
+			draw_rect(Rect2(at, way * Vector2(long, thick)).abs(), color)
+			draw_rect(Rect2(at, way * Vector2(thick, long)).abs(), color)
 
 
 ## What a map paints on its floors. Levels have nothing there.

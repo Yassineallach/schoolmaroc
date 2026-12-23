@@ -218,9 +218,9 @@ static Proto sprout(const Recipe& rc, Rng& g) {
     Level::narrow(r, wd ? wd : n, ht ? ht : n);
     Level::frame(r, doors);
     if (rc.wide && name != 'O') {
-      for (int i = 0; i < n * n; i++) if (isFrame(r, i % n, i / n)) r.wall[i] = pick(g, 100) < 55;
-      if (n % 2) for (int c : {0, n - 1, n * n - n, n * n - 1}) r.wall[c] = 1;
-      else shutMiddle(r);
+      for (int i = 0; i < n * n; i++) if (r.edge(i % n, i / n)) r.wall[i] = pick(g, 100) < 55;
+      if (n % 2 == 0) shutMiddle(r);
+      else for (int y : {r.oy, r.oy + r.ht - 1}) for (int x : {r.ox, r.ox + r.wd - 1}) r.wall[y * n + x] = n > 1;
     }
     for (int y = 1; y < n - 1; y++) for (int x = 1; x < n - 1; x++) if (!isFrame(r, x, y) && (g() % 1000) < rc.walls * 1000) r.wall[y * n + x] = 1;
     p.rooms.push_back(r);
@@ -272,7 +272,7 @@ static void mutate(Proto& p, const Recipe& rc, Rng& g) {
       if (isFrame(R, x, y)) {
         if (R.name == 'O' || !R.has(x, y)) continue;
         int m = R.n / 2;
-        if (R.n % 2 == 0 ? x == m || x == m - 1 || y == m || y == m - 1 : rc.wide ? (x == 0 || x == R.n - 1) && (y == 0 || y == R.n - 1) : x != m && y != m) continue;
+        if (R.n % 2 == 0 ? x == m || x == m - 1 || y == m || y == m - 1 : rc.wide ? (x == R.ox || x == R.ox + R.wd - 1) && (y == R.oy || y == R.oy + R.ht - 1) : x != m && y != m) continue;
       }
       R.wall[y * R.n + x] ^= 1;
     } else if (k < 9) {

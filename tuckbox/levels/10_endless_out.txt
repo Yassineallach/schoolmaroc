@@ -38,6 +38,21 @@ room A
 over A 6 3 @
 solution dldrrrl
 
+level out-15
+inf I A
+room A
+###y###
+#y.p#.#
+#I..#.#
+#..@..#
+#..A#.#
+#...#.#
+###.###
+over A 1 1 a
+over A 3 0 *
+over A 3 4 *
+solution uuduuuuuddduurrd
+
 level out-10
 twin T A
 inf I A
@@ -76,6 +91,99 @@ room A
 #####
 over O 4 5 @
 solution ldrurddddrdllllrr
+
+level out-16
+twin T A
+inf I A
+room O
+#######
+##...##
+#.A.#.#
+#a..Tp#
+#I#.#.#
+#..#..#
+#######
+room A
+##.##
+#...#
+.#.y.
+#.*.#
+##@##
+solution lluuldrdlllulduuu
+
+level out-17
+inf I A
+room A
+###.###
+##p...#
+#.....#
+...B.A.
+#b..#.#
+#..#.##
+###@###
+room B
+##.##
+#...#
+#y.I.
+#*..#
+##.##
+solution ddrrrrrllldluulduruudu
+
+level out-18
+twin T A
+inf I A
+room O
+#######
+#...p.#
+#...y##
+#...T.#
+#@..#A#
+#I....#
+#######
+room A
+##.##
+#*.##
+....#
+##..#
+##.##
+solution dldrrruruuurulddduuuullrruuud
+
+level out-19
+twin T A
+inf I A
+room O
+#######
+##.#..#
+##Tp.*#
+##...##
+#.#IA.#
+#...#.#
+#######
+room A
+#####
+#a.##
+@...y
+##..#
+##.##
+solution lrllllddduuuuulllrdluuurrrllllll
+
+level out-20
+inf I A
+room A
+###.###
+#...#.#
+#.....#
+.##..pA
+#b#...#
+#.B.y.#
+###.###
+room B
+##.##
+#...#
+I*.##
+#...#
+##@##
+solution rrllllddlllllullddrdllllldluulurldruuu
 
 level out-11
 side
@@ -151,4 +259,3 @@ room A
 #..##
 ##@##
 solution lllluldddduddddddduuddddrdldd
-

@@ -1,0 +1,285 @@
+; Two rooms that hold each other: walk out of one and you are in the other.
+
+level round-1
+room A
+#######
+#######
+#..#..#
+#Bp....
+#..#..#
+#######
+#######
+room B
+#####
+#...#
+#A.@#
+#...#
+#####
+solution rrrrrr
+
+level round-2
+room A
+#######
+#....##
+#....B#
+#...#p.
+#.....#
+#..#..#
+###.###
+room B
+##.##
+##.##
+A...#
+#.y.#
+##.##
+over A 5 3 *
+over B 0 2 @
+solution rrrdduull
+
+level round-3
+room A
+###.###
+#..#..#
+#.....#
+B..yp#*
+#.....#
+#.....#
+#######
+room B
+#####
+#b@.#
+*#yA.
+#...#
+#####
+solution lllllldlurrrllr
+
+level round-4
+room A
+#####
+#a#.#
+#.@b#
+#.B##
+##.##
+room B
+##A##
+#...#
+#.y..
+#.p.#
+#####
+over B 2 0 *
+solution uuuudrdrrllluluuuluuuddr
+
+level round-5
+room A
+###B###
+#.....#
+#..y..#
+...p..*
+#.....#
+#.....#
+###.###
+room B
+##.##
+##@y#
+...A#
+#...#
+##.##
+over A 3 0 *
+over B 3 1 b
+solution uuuuurulruuullrru
+
+level round-6
+room A
+#######
+#.....#
+#.....#
+#..y#.#
+#.#p..#
+#.....#
+###B###
+room B
+##.##
+#*..#
+#.A.#
+#...#
+#####
+over A 3 6 @
+solution uluurddddddurdluuuu
+
+level round-7
+room A
+#####
+#...#
+Byp.#
+#...#
+##.##
+room B
+##.##
+#b..#
+##aA.
+#..##
+#####
+over A 0 2 *
+over B 3 2 @
+solution lllrrdddurrrurrdlllllulll
+
+level round-8
+room A
+###.###
+#.....#
+#.....#
+......#
+#.*.p.#
+#...y.#
+###B###
+room B
+##A##
+#...#
+#.#b.
+#..##
+#####
+over B 2 0 @
+solution rdluldddddrdlulddlllruudd
+
+level round-9
+room A
+#######
+#.....#
+#..p..#
+#.yC..#
+#.....#
+#.....#
+###B###
+room B
+##.##
+#*A.#
+.#c..
+###.#
+#####
+room C
+#@#
+...
+#.#
+solution dulldrurdddddurruld
+
+level round-10
+room A
+###.###
+#b....#
+#yB..*#
+*......
+#.....#
+#.....#
+###.###
+room B
+#####
+#...#
+A.yp#
+#.#.#
+##@##
+solution llllrdrrdrulluuuu
+
+level round-11
+room A
+#######
+#.p...#
+#.y...#
+@B.....
+###...#
+#.....#
+###.###
+room B
+#####
+##b.#
+..#.A
+#...#
+##.##
+over B 4 2 *
+solution drdlllllllldddduuuuulll
+
+level round-12
+room A
+###.###
+#.....#
+#.....#
+B.y.p.#
+#.....#
+#.....#
+#######
+room B
+#####
+#...#
+#.A..
+#.*.#
+##.##
+over A 0 3 @
+solution uuluudldrurddddlll
+
+level round-13
+side
+room A
+##B##
+#.p##
+.#*..
+#.y.#
+##.##
+room B
+##C##
+#...#
+#...#
+#...#
+#####
+room C
+#####
+#.#.#
+....#
+#..##
+##A##
+over A 2 3 b
+over C 2 4 @
+solution udddddrddluuuuddrrrlddduu
+
+level round-14
+side
+room A
+##B##
+#.p.#
+....b
+#...#
+#####
+room B
+#####
+#.###
+#.@.#
+#.C.#
+##.##
+room C
+##A##
+#...#
+.y..#
+#...#
+##.##
+over A 2 0 *
+solution uuulurddddrddlullrruuuulur
+
+level round-15
+side
+room A
+#######
+#.p...#
+#..y..#
+C..#..B
+##.#.##
+#...###
+#######
+room B
+#####
+#...#
+.A.#.
+#c@.#
+#####
+room C
+#.#
+*#.
+#.#
+solution drrurdldrrrrurdlllullldlllr

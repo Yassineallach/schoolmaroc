@@ -570,3 +570,920 @@ room B 3x7 O
 crates 1 OAB
 need cross
 len 8 30
+; Lost and found: what goes round for ever leaves for good
+recipe lost-a
+outer 0
+room A 7 A
+crates 1 A
+player A
+goals A
+need inf
+walls 0.24
+len 4 24
+recipe lost-b
+outer 0
+room A 7 A
+room B 5 A
+crates 1 A
+player A
+goals B
+need inf
+walls 0.2
+len 8 34
+recipe lost-c
+outer 0
+room A 7 B
+room B 5 A
+crates 1 AB
+player A
+goals B
+need inf
+walls 0.2
+len 8 34
+recipe lost-d
+outer 7
+room A 5 O
+twin T A A
+crates 1 OA
+player OA
+goals A
+need eps
+len 6 34
+; More of the early worlds, on boards of other sizes
+recipe push-c
+outer 8
+crates 3
+walls 0.24
+len 14 40
+recipe push-d
+outer 6
+crates 2
+walls 0.18
+len 8 26
+recipe push-e
+outer 9
+crates 4
+walls 0.3
+len 20 50
+recipe enter-c
+ban inf eat cross
+outer 6
+room A 5 O
+crates 1
+need enter
+innergoal
+len 5 20
+recipe enter-d
+ban inf eat cross
+outer 8
+room A 5 O
+crates 2 OA
+need enter exit
+innergoal
+len 12 36
+recipe enter-e
+ban inf eat cross
+outer 7
+room A 7 O
+crates 2
+need enter boxenter
+innergoal
+len 12 36
+recipe carry-a
+ban inf eat cross
+outer 6
+room A 5 O
+crates 1 A
+goals yA
+need boxexit
+len 6 24
+recipe carry-b
+ban inf eat cross
+outer 8
+room A 5 O
+room B 5 A
+crates 1 OAB
+goals yB
+need boxenter boxexit
+len 14 42
+recipe carry-c
+ban inf eat cross
+outer 7
+room A 7 O
+room B 3 OA
+crates 1 A
+goals yB
+need boxexit
+len 12 38
+recipe heavy-a
+ban inf eat cross
+outer 7
+room A 5 O
+heavy A
+crates 2 OA
+goals yA
+need heavy
+walls 0.28
+len 8 30
+recipe heavy-b
+ban inf eat cross
+outer 7
+room A 5 O
+room B 5 O
+heavy AB
+crates 1 OAB
+goals AB
+need heavy
+walls 0.24
+len 10 34
+recipe heavy-c
+ban inf eat cross
+outer 7
+room A 5 O
+room B 3 O
+heavy A
+crates 1 A
+goals yB
+need heavy boxexit
+len 10 34
+recipe self-d
+ban inf eat
+outer 0
+room A 7 A
+room B 3 A
+crates 1 A
+player A
+goals yB
+need enter exit
+walls 0.24
+len 8 34
+recipe self-e
+ban inf eat
+outer 0
+room A 9 A
+crates 1 A
+player A
+goals yA
+need boxexit
+walls 0.34
+len 8 34
+; Twins, two boxes with one inside between them
+recipe twins-a
+ban inf
+outer 7
+room A 5 O
+twin T A O
+crates 0
+goals A
+need enter exit
+innergoal
+len 4 18
+recipe twins-b
+ban inf
+outer 7
+room A 5 O
+twin T A O
+crates 1 OA
+goals y
+need enter exit
+len 6 26
+recipe twins-c
+ban inf
+outer 7
+room A 5 O
+twin T A O
+crates 1 O
+goals yA
+need boxenter boxexit
+len 10 36
+recipe twins-d
+ban inf
+outer 7
+room A 5 O
+twin T A O
+twin U A O
+crates 1 OA
+goals yA
+need boxexit
+len 10 38
+recipe twins-e
+ban inf
+outer 7
+room A 5 O
+room B 5 O
+twin T A O
+crates 1 OAB
+goals yB
+need enter boxenter
+len 12 40
+recipe twins-f
+ban inf
+outer 8
+room A 5 O
+room B 3 O
+twin T A O
+twin U B O
+crates 1 OA
+goals yAB
+need exit
+len 12 42
+; Round trip, two rooms that hold each other
+recipe round-a
+ban inf eat
+outer 0
+room A 7 B
+room B 5 A
+crates 1 AB
+player A
+goals y
+need exit
+walls 0.22
+len 5 22
+recipe round-b
+ban inf
+outer 0
+room A 7 B
+room B 5 A
+crates 2 AB
+player AB
+goals yB
+need enter exit
+walls 0.2
+len 10 38
+recipe round-c
+ban inf
+outer 0
+room A 5 B
+room B 5 A
+crates 1 AB
+player AB
+goals yAB
+need boxexit
+walls 0.12
+len 8 36
+recipe round-d
+ban inf
+outer 0
+room A 5 C
+room B 5 A
+room C 5 B
+crates 1 ABC
+player A
+goals yB
+need exit
+walls 0.12
+len 10 38
+recipe round-e
+ban inf
+outer 0
+room A 7 B
+room B 5 A
+room C 3 AB
+crates 1 AB
+player A
+goals yC
+need boxexit enter
+walls 0.18
+len 12 42
+; More hungry boxes
+recipe eat-f
+outer 7
+room A 5 O
+room B 3 O
+crates 1 O
+goals yAB
+need eat
+len 8 32
+recipe eat-g
+outer 7
+room A 5 O
+room B 5 O
+room C 3 O
+crates 0
+goals ABC
+need eat
+len 12 40
+recipe eat-h
+outer 6
+room A 5 O
+twin T A O
+crates 1 OA
+goals yA
+need eat boxexit
+len 10 36
+recipe in-a
+outer 7
+room A 5 O
+twin T A A
+eps E A O
+room B 3 O
+crates 0
+goals B
+need eps
+len 8 34
+recipe in-b
+outer 7
+room A 5 O
+twin T A A
+eps E A O
+crates 1 O
+goals yA
+need eps boxenter
+len 10 40
+recipe in-c
+outer 7
+room A 5 O
+twin T A A
+eps E A A
+crates 1 OA
+goals y
+need eps
+len 8 36
+recipe out-a
+outer 0
+room A 7 A
+inf I A A
+crates 2 A
+player A
+goals yA
+need inf boxexit
+walls 0.2
+len 8 36
+recipe out-b
+outer 0
+room A 7 A
+inf I A B
+room B 5 A
+crates 1 AB
+player A
+goals yB
+need inf
+walls 0.2
+len 10 38
+recipe out-c
+outer 7
+room A 5 O
+twin T A O
+inf I A O
+crates 1 A
+goals yA
+need inf
+len 10 40
+recipe lost-e
+outer 0
+room A 7 A
+room B 3 A
+crates 2 A
+player A
+goals B
+need inf
+walls 0.2
+len 8 36
+recipe lost-f
+outer 7
+room A 5 O
+twin T A A
+room B 3 O
+crates 1 OA
+goals AB
+need eps
+len 8 36
+; More neighbours
+recipe next-c
+outer 7
+room A 5 O
+room B 5 O
+crates 1 AB
+wide
+goals yA
+need cross aside boxexit
+walls 0.12
+len 10 38
+recipe next-d
+outer 8
+room A 5 O
+room B 5 O
+room C 3 O
+crates 1 O
+wide
+goals yC
+need cross aside
+walls 0.12
+len 10 40
+recipe next-e
+outer 7
+room A 7 O
+room B 3 O
+crates 1 OAB
+wide
+goals yB
+need cross
+walls 0.12
+len 8 34
+; Open plan
+recipe open-d
+outer 7
+room A 4 O
+room B 4 O
+player A
+crates 1 OAB
+wide
+goals y
+need cross
+walls 0.1
+len 5 26
+recipe open-e
+outer 7
+room A 6 O
+room B 6 O
+room C 4 O
+player A
+crates 1 ABC
+wide
+goals yBC
+need cross exit
+walls 0.12
+len 12 40
+recipe open-f
+outer 7
+room A 4 O
+room B 5 O
+player A
+crates 1 OAB
+wide
+goals yAB
+need cross enter
+walls 0.12
+len 10 38
+; More long boxes
+recipe long-h
+outer 7
+room A 7x5 O
+room B 5x7 O
+crates 1 AB
+goals yAB
+need boxexit
+len 14 42
+recipe long-i
+outer 0
+room A 9x5 A
+crates 2 A
+player A
+goals yA
+need exit
+walls 0.2
+len 10 36
+recipe long-j
+outer 7
+room A 7x3 O
+twin T A O
+crates 1 OA
+goals yA
+need enter boxexit
+len 10 38
+; More mirrors
+recipe mirror-g
+truly
+outer 7
+room A 5 O
+room B 5 O
+flip A
+crates 1 OAB
+goals yB
+need flip boxexit
+len 10 38
+recipe mirror-h
+truly
+outer 0
+room A 7 B
+room B 5 A
+flip B
+crates 1 AB
+player A
+goals yB
+need flip exit
+walls 0.18
+len 10 38
+; Thimbles, boxes with a single cell inside
+recipe small-a
+ban inf
+outer 7
+room A 1 O
+wide
+crates 1 O
+goals y
+need enter
+len 5 24
+recipe small-b
+ban inf
+outer 7
+room A 1 O
+room B 1 O
+wide
+crates 1 O
+goals yA
+need boxenter
+len 8 32
+recipe small-c
+ban inf
+outer 7
+room A 1 O
+room B 1 O
+room C 1 O
+wide
+crates 0
+goals ABC
+need enter
+len 8 34
+recipe small-d
+ban inf
+outer 7
+room A 1 O
+room B 5 O
+crates 1 OB
+goals yAB
+need boxenter
+len 10 36
+recipe small-e
+ban inf
+outer 6
+room A 1 O
+room B 1 O
+wide
+crates 2 O
+goals yAB
+need eat
+len 10 36
+recipe small-f
+ban inf
+outer 7
+room A 1 O
+room B 1 O
+twin T A O
+wide
+crates 1 O
+goals yB
+need enter exit
+len 10 36
+; More company
+recipe company-e
+outer 7
+room A 5 O
+players 2
+crates 1 OA
+goals yA
+need enter exit
+len 8 34
+recipe company-f
+outer 7
+room A 5 O
+room B 3 O
+body A
+crates 1 OA
+goals yB
+need eat boxexit
+len 8 36
+recipe company-g
+outer 8
+players 2
+crates 2
+goals y
+walls 0.26
+len 8 34
+; More borrowed eyes
+recipe eyes-f
+outer 7
+room A 5 O
+spares 2
+crates 0
+goals zA
+need possess enter
+len 8 34
+recipe eyes-g
+outer 7
+room A 5 O
+room B 3 O
+eyes AB
+crates 1 O
+goals yAB
+need possess
+len 10 38
+; Stubborn walls, walls with eyes
+recipe walls-a
+outer 7
+posts 1
+crates 1
+goals y
+need possess
+walls 0.22
+len 5 20
+recipe walls-b
+outer 7
+posts 2
+crates 1
+goals y
+need possess
+walls 0.2
+len 8 34
+recipe walls-c
+outer 7
+room A 5 O
+posts 1
+crates 1 OA
+goals yA
+need possess
+len 8 34
+recipe walls-d
+outer 7
+room A 5 O
+posts 2
+crates 1 A
+goals y
+need possess boxexit
+len 10 38
+recipe walls-e
+outer 8
+posts 3
+crates 1
+goals y
+need possess
+walls 0.24
+len 12 40
+recipe walls-f
+outer 7
+room A 5 O
+posts 1
+spares 1
+crates 0
+goals zA
+need possess
+len 8 36
+recipe deep-d
+outer 0
+room A 7 A
+inf I A A
+inf J A A 2
+room B 5 A
+crates 1 AB
+player A
+goals yB
+need inf2
+walls 0.16
+len 8 34
+recipe deep-e
+outer 7
+room A 5 O
+twin T A A
+eps E A O
+twin U A E
+eps F A O 2
+crates 1 O
+goals yA
+need eps2
+len 8 34
+; More of everything together
+recipe tog-a
+outer 7
+room A 5 O
+room B 5 O
+room C 3 OAB
+crates 1 OAB
+goals yABC
+need boxexit
+len 16 46
+recipe tog-b
+outer 7
+room A 5 O
+room B 5 O
+twin T A OB
+crates 1 OAB
+goals yAB
+need eat
+len 14 46
+recipe tog-c
+outer 7
+room A 5 O
+room B 7x3 O
+flip A
+crates 1 OAB
+goals yAB
+need boxexit flip
+len 14 46
+recipe house-e
+outer 7
+room A 5 O
+room B 5 O
+rule enterfirst
+crates 1 OA
+goals yAB
+need enter
+len 10 36
+recipe house-f
+outer 7
+room A 5 O
+room B 3 O
+rule extrude
+crates 1 OA
+goals yB
+need extrude
+len 8 36
+recipe house-g
+outer 7
+room A 7 O
+rule innerpush
+crates 2 OA
+goals yA
+need innerpush
+len 10 38
+; Hard nuts
+recipe nuts-a
+outer 7
+room A 5 O
+room B 5 O
+crates 2 OAB
+goals yAB
+need eat boxexit
+len 32 64
+recipe nuts-b
+outer 0
+room A 7 B
+room B 5 A
+inf I A AB
+crates 1 AB
+player A
+goals yB
+need inf eat
+walls 0.18
+len 28 60
+recipe nuts-c
+outer 7
+room A 5 O
+room B 5 O
+twin T A OB
+heavy B
+crates 1 OAB
+goals yAB
+need heavy
+len 30 62
+recipe nuts-d
+outer 7
+room A 5 O
+twin T A A
+eps E A O
+room B 3 O
+crates 1 OA
+goals yAB
+need eps eat
+len 30 62
+recipe nuts-e
+outer 7
+room A 5 O
+room B 5 O
+eyes AB
+posts 1
+crates 1 OA
+goals yAB
+need possess eat
+len 28 60
+recipe nuts-f
+outer 7
+room A 7x3 O
+room B 3x7 O
+room C 3 O
+crates 1 OAB
+goals yABC
+need boxenter boxexit
+len 30 62
+recipe nuts-g
+truly
+outer 7
+room A 5 O
+room B 5 O
+flip B
+crates 1 OAB
+goals yAB
+need flip eat
+len 28 60
+recipe nuts-h
+outer 7
+room A 5 O
+room B 5 O
+body A
+players 1
+crates 1 OB
+goals yB
+need eat enter
+len 26 58
+recipe app-a
+outer 7
+room A 5 O
+room B 5 O
+heavy A
+crates 2 OAB
+goals yAB
+need heavy boxexit
+len 26 56
+recipe app-b
+outer 7
+room A 5 O
+room B 5 A
+inf I A O
+twin T A O
+crates 1 OAB
+goals yB
+need inf
+len 24 54
+recipe app-c
+outer 7
+room A 1 O
+room B 5 O
+room C 3 OB
+crates 1 OB
+goals yABC
+need eat
+len 24 54
+recipe app-d
+outer 0
+room A 7x5 B
+room B 5x7 A
+crates 1 AB
+player A
+goals yB
+need eat exit
+walls 0.16
+len 22 52
+; Easy ones, to open a world with
+recipe lost-g
+outer 0
+room A 7 A
+room B 5 A
+crates 1 A
+player A
+goals B
+need inf
+walls 0.4
+len 3 9
+recipe walls-g
+outer 6
+posts 1
+crates 0
+goals y
+need possess
+walls 0.3
+len 3 12
+recipe walls-h
+outer 6
+posts 1
+crates 1
+goals y
+need possess
+walls 0.3
+len 4 10
+recipe round-f
+ban inf eat
+outer 0
+room A 7 B
+room B 5 A
+crates 1 AB
+player A
+goals y
+need boxexit
+walls 0.3
+len 4 10
+recipe twins-g
+ban inf
+outer 6
+room A 5 O
+twin T A O
+crates 1 OA
+goals y
+need boxexit
+walls 0.3
+len 4 10
+recipe long-k
+outer 6
+room A 5x3 O
+crates 1
+goals yA
+need enter
+len 4 10
+recipe small-g
+ban inf
+outer 6
+room A 1 O
+wide
+crates 1 O
+goals yA
+need boxenter
+len 4 10
+recipe open-g
+outer 6
+room A 4 O
+room B 4 O
+player A
+crates 1 AB
+wide
+goals y
+need cross
+walls 0.1
+len 4 10

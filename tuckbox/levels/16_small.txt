@@ -1,0 +1,234 @@
+; Boxes with a single cell inside.
+
+level small-1
+room O
+#######
+#######
+###.@##
+#.pA###
+###.###
+#######
+#######
+room A
+.
+solution rur
+
+level small-2
+room O
+######
+#..p.#
+##.y.#
+##A@.#
+#..a.#
+######
+room A
+*
+solution dlddlruurd
+
+level small-3
+room O
+#######
+#.#..y#
+#...#A#
+#....p#
+#..B..#
+#....##
+#######
+room A
+.
+room B
+*
+over O 5 2 @
+over O 5 1 a
+solution dldlulurrrduu
+
+level small-4
+room O
+#######
+#..#..#
+##....#
+#..A..#
+#.#.###
+##.@yp#
+#######
+room A
+*
+solution lluuurlluddlrurdddrl
+
+level small-5
+room O
+######
+#a.B*#
+#yA..#
+#.y#.#
+#.p.##
+######
+room A
+b
+room B
+*
+over O 3 1 @
+solution uudlurrurlldrrullr
+
+level small-6
+room O
+#######
+#.#...#
+#.....#
+#.pB.##
+#.#A###
+##..ya#
+#######
+room A
+.
+room B
+*
+over O 4 5 @
+solution urrdlddlruuuldlrurdddlrr
+
+level small-7
+twin T A
+room O
+#######
+#..Ab##
+#*..#.#
+#..p..#
+#..B..#
+#y.T..#
+#######
+room A
+@
+room B
+.
+solution drdlllrlldddld
+
+level small-8
+room O
+######
+#py.b#
+#.yA##
+##B..#
+#..#.#
+######
+room A
+*
+room B
+a
+over O 2 1 @
+over O 1 1 *
+solution rrddrllduulurrddlduulurrl
+
+level small-9
+room O
+#######
+#...pa#
+#..AB@#
+#.#C..#
+##..#.#
+#...#.#
+#######
+room A
+b
+room B
+.
+room C
+.
+over O 3 2 c
+solution dulldrrdldurrduu
+
+level small-10
+twin T A
+room O
+#######
+#.#####
+#A.####
+#..Ty##
+#.pB###
+#b..###
+#######
+room A
+.
+room B
+@
+over O 2 4 *
+solution ruudrdrldrduurudrrldrdluurrd
+
+level small-11
+room O
+#######
+#.....#
+#...p.#
+#..A#.#
+#..y#.#
+#..Ba##
+#######
+room A
+b
+room B
+##.##
+#...#
+....*
+#...#
+#####
+over O 3 5 @
+solution ldldrddldrllluurdddldrrrlllllr
+
+level small-12
+side
+room O
+#######
+#..#.a#
+#...Ap#
+#...B##
+#....##
+#.....#
+#######
+room A
+@
+room B
+##.##
+#...#
+y..#*
+#...#
+#####
+over O 5 2 b
+solution ldldrrdruuuulurdlddruululrrrrrduuuu
+
+level small-13
+side
+room O
+#######
+#...#.#
+#..#..#
+#pBC..#
+#cA.#.#
+#.#...#
+#######
+room A
+.
+room B
+a
+room C
+b
+over O 2 4 @
+solution drudrurllluurdldrdrduurldlluurdrdl
+
+level small-14
+side
+room O
+#######
+#.....#
+#.A#.B#
+#....p#
+#.##y@#
+#....a#
+#######
+room A
+b
+room B
+##*##
+#...#
+#...#
+#...#
+#####
+solution ddluruluurdulllddlrrrurduulllddrrurdd

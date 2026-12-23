@@ -85,9 +85,10 @@ func _check_shape(level: Dictionary) -> void:
 			continue
 		var boxed := p.box_of(r) >= 0
 		# Doorways away from the middle are for crossing from box to box, in their own worlds.
-		var wide: bool = level.id.get_slice("-", 0) in ["next", "mirror", "deep", "side", "open"]
+		var wide: bool = level.id.get_slice("-", 0) in ["next", "mirror", "deep", "open", "long", "nuts"]
 		if room.area.size != Vector2i.ONE * room.size:
-			continue  # long boxes are looked at in _check_long
+			_check_long(level.id, room, wide)
+			continue
 		if boxed:
 			check(room.size % 2 == 1 or wide, "%s: room %s needs a middle" % [level.id, room.name])
 		for i in room.size:
@@ -99,6 +100,23 @@ func _check_shape(level: Dictionary) -> void:
 				check(room.is_wall(i, 0) and room.is_wall(i, room.size - 1) and room.is_wall(0, i) and room.is_wall(room.size - 1, i), "%s: room %s is open where an even side has no middle" % [level.id, room.name])
 	check(player_goals == players, level.id + ": needs one face goal for each player")
 	check(not p.is_solved(), level.id + ": starts solved")
+
+
+func _check_long(id: String, room: Object, wide: bool) -> void:
+	var last: Vector2i = room.area.end - Vector2i.ONE
+	var middle: Vector2i = room.area.position + room.area.size / 2
+	check(room.area.size.x % 2 == 1 and room.area.size.y % 2 == 1, "%s: room %s needs a middle" % [id, room.name])
+	check(room.area.position * 2 + room.area.size == Vector2i.ONE * room.size, "%s: room %s is off centre" % [id, room.name])
+	for y in room.size:
+		for x in room.size:
+			var cell := Vector2i(x, y)
+			if not room.area.has_point(cell):
+				check(room.is_wall(x, y), "%s: room %s has a hole in its side at %s" % [id, room.name, cell])
+			elif not wide and not room.is_wall(x, y):
+				var on_x: bool = x == room.area.position.x or x == last.x
+				var on_y: bool = y == room.area.position.y or y == last.y
+				check(not on_x and not on_y or not on_y and y == middle.y or not on_x and x == middle.x or room.area.size.x == 1 or room.area.size.y == 1,
+						"%s: room %s is open at %s" % [id, room.name, cell])
 
 
 func _check_solution(level: Dictionary) -> void:

@@ -56,6 +56,13 @@ for boxes inside boxes, since the place along the side is kept exactly.
 A side with an even number of cells has no middle cell. Coming in there from open floor would land just
 past the middle. No level lets it happen: the two cells beside the middle are always wall.
 
+## Long and tiny boxes
+
+- A room can be longer than it is wide. Its box is still one square outside, so the short sides are padded
+  with solid wood, and each doorway runs through the padding to the edge.
+- The place along a side is measured on the room itself, without the padding.
+- A room with one cell can be entered and left through any side.
+
 ## Mirrored boxes
 
 A box marked with two arrowheads holds its room the wrong way round, left for right. Whatever goes
@@ -137,7 +144,7 @@ particular box. There is no way to lose: undo is unlimited, and restart can itse
 | Choice | Why |
 |---|---|
 | Crates have planks and goals repeat the mark | Readable without colour. "Marks on boxes" turns it off |
-| Two unsolved main levels are open at a time. The next world opens with one main level left. Extras never hold anything up | One hard puzzle never stops play |
+| Two unsolved main levels are open at a time. The next world opens once two thirds of the main levels are solved. Extras never hold anything up | One hard puzzle never stops play |
 
 [fmt]: https://www.patricksparabox.com/custom-levels/
 [gd]: https://www.gamedeveloper.com/design/patrick-s-parabox-

@@ -34,23 +34,6 @@ room A
 #####
 solution rrrrlllll
 
-level enter-3
-room O
-#######
-#p..#.#
-#....A#
-#...#.#
-#####.#
-#@....#
-#######
-room A
-#####
-#...#
-....#
-#...#
-##.##
-solution rrdrrrrdddddllll
-
 level enter-4
 room O
 #######
@@ -85,6 +68,23 @@ room A
 ##@##
 solution uuullurrrrrdd
 
+level enter-3
+room O
+#######
+#p..#.#
+#....A#
+#...#.#
+#####.#
+#@....#
+#######
+room A
+#####
+#...#
+....#
+#...#
+##.##
+solution rrdrrrrdddddllll
+
 level enter-6
 room O
 #######
@@ -101,6 +101,118 @@ room A
 #.*.#
 ##@##
 solution rrrurddddrddluuuu
+
+level enter-10
+room O
+########
+#.@A...#
+#...yy.#
+#.*....#
+#....p.#
+#......#
+#......#
+########
+room A
+##.##
+#...#
+#..*.
+#...#
+##.##
+solution uullrrrulllldulr
+
+level enter-11
+room O
+#######
+#..A#.#
+#...#.#
+#..y#*#
+##.y.@#
+###.p.#
+#######
+room A
+#######
+#.....#
+#.....#
+......#
+#.....#
+#.....#
+###*###
+solution luuulurrrrddddlddruuddrdru
+
+level enter-12
+room O
+#######
+#....##
+#.....#
+#....##
+#...y.#
+#py*A.#
+#######
+room A
+#######
+#.....#
+#.....#
+@...*.#
+#.....#
+#.....#
+#######
+solution rrrluurdldrrrurdrddlurullllr
+
+level enter-13
+room O
+#######
+#..p..#
+#...y.#
+#...y.#
+#..#A.#
+#...#.#
+#######
+room A
+###*###
+#.#..*#
+#.....#
+#....#.
+#.....#
+#.....#
+###.###
+over O 4 3 @
+solution rrdlddddldrdruulurluullururdd
+
+level enter-14
+room O
+########
+#......#
+#..p#..#
+#.yy...#
+#...A###
+#..#@..#
+#.#....#
+########
+room A
+##*##
+#.#*#
+.....
+#...#
+#####
+solution duldldrrrrdrrullllurdullldrrurdd
+
+level enter-15
+room O
+########
+#..pA..#
+#.....*#
+#.....##
+#......#
+#......#
+#......#
+########
+room A
+#####
+#*.##
+y@..#
+#.y.#
+##.##
+solution rrdruuluurddullldllurrrrdrrulddulu
 
 level enter-7
 side

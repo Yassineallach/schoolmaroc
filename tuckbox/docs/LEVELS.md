@@ -19,7 +19,8 @@ ignored.
 - `room X` starts a square grid. The room named `O` is the outside. A room `A` to `D` is the
   inside of the box drawn as `A`. If there is no `O`, the first room must contain itself.
 - `=` is padding around a room that is not square, such as 7 by 3. The room starts inside it, and its
-  doorways are in the middle of its own sides. Both sides of the room are odd.
+  doorways are in the middle of its own sides. Both sides of the room are odd, and at least 3: a room one cell
+  wide is open all along, so its box looks like a hole.
 - `#` wall, `.` floor, `p` player, `y` yellow crate, `A` to `D` room boxes.
 - Goals: `@` player, `*` crate, `a` to `d` that room box.
 - `over ROOM X Y GOAL` puts a goal under something that starts on it.
@@ -31,7 +32,10 @@ ignored.
 - Two `p` cells, or two `player` lines, make two players. Each needs a face goal.
 - `rule enterfirst`, `rule extrude` and `rule innerpush` bend the rules for one level.
 - Rooms inside boxes have odd sizes and open in the middle of a side. Only the levels of Next door,
-  Mirror and Deep sky (`next-`, `mirror-`, `deep-`) may open elsewhere, or use even sizes.
+  Open plan, Long boxes, Mirror, Deep sky and Hard nuts (`next-`, `open-`, `long-`, `mirror-`, `deep-`,
+  `nuts-`) may open elsewhere, or use even sizes.
+- A room can be a single cell, `.`, which is entered and left through any side.
+- The map has room for 13 main levels and 6 extras in each world.
 - `heavy A` makes room box `A` impossible to push while anything is in it.
 - `side` marks an extra: optional, numbered apart, and listed after the main levels of its file.
 - `solution` is a shortest solution in `u r d l`. Never type it: `levelsmith stamp FILE` writes it.
@@ -47,3 +51,7 @@ ignored.
 `need` are unavoidable. `truly` also asks that the level plays differently without its mirrors, because
 one mirrored box alone is the same as a box with its contents swapped. It finds candidates. Someone
 still has to pick.
+
+About 60% of the 364 levels were chosen by script from what `make` found: a spread of lengths in each
+world, no rule used before the world that teaches it, and no two whose solutions are nearly the same
+when turned or mirrored. They are proven solvable. Nobody has playtested them yet.

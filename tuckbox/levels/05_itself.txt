@@ -40,17 +40,6 @@ room A
 ##.##
 solution rrrdddrd
 
-level itself-4
-room A
-###.###
-#.....#
-#...###
-@.##..#
-##pyA.#
-#..*..#
-#######
-solution rrurddddlldllr
-
 level itself-5
 room A
 ###y###
@@ -62,6 +51,17 @@ room A
 #######
 solution uuduuuuuldrr
 
+level itself-4
+room A
+###.###
+#.....#
+#...###
+@.##..#
+##pyA.#
+#..*..#
+#######
+solution rrurddddlldllr
+
 level itself-6
 room A
 ###*###
@@ -72,6 +72,86 @@ room A
 ##aA..#
 #######
 solution drdluuuuudddld
+
+level itself-10
+room A
+####.####
+#...*...#
+#.......#
+#..@....#
+y.Aa.#..#
+#...#...#
+#..#....#
+#.#.....#
+####p####
+solution dlulrdruuulurrdd
+
+level itself-11
+room A
+####@####
+#.......#
+#.*.....#
+##aA...p#
+#...#...y
+#....##.#
+#.......#
+#.......#
+####.####
+solution drrllllluuruldluu
+
+level itself-12
+room A
+#########
+#.@*#...#
+#..#.#..#
+#.A#.#..#
+....a...#
+#..#....#
+#.#.....#
+##..p...#
+####y####
+solution duuuullluurdldlrdrurluulur
+
+level itself-13
+room A
+###.###
+#.##..#
+#b.A..#
+.B...#.
+#..y..#
+#..p..#
+###@###
+room B
+#.#
+#*#
+###
+solution uurullddluuuurulrululddduldrurdd
+
+level itself-14
+room A
+####@####
+#..#....#
+#..#.#..#
+#..#....#
+..*.#.#.p
+##a..y..#
+#.#.A...#
+#....#..#
+#########
+solution rulldrurddddrddrdlldlurulrruuluuu
+
+level itself-15
+room A
+#########
+#..@a...#
+#.#.....#
+#....#..#
+pyA.#....
+#..#....#
+##......#
+#...*...#
+####.####
+solution ldrulurdllrrrudllurdruuudddllllr
 
 level itself-7
 side

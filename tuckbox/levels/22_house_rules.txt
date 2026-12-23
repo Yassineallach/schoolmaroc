@@ -57,24 +57,6 @@ room A
 over O 4 3 @
 solution rrrr
 
-level house-4
-rule extrude
-room O
-#######
-#.#y*##
-#..A@.#
-#..pa.#
-#.....#
-#.....#
-#######
-room A
-##.##
-#...#
-....#
-#...#
-##.##
-solution uuuulllrruruu
-
 level house-5
 rule innerpush
 room O
@@ -92,6 +74,36 @@ room A
 #...#
 #####
 solution rrrrrr
+
+level house-7
+rule innerpush
+room A
+#######
+#p###.#
+#..#..#
+*..#y.#
+#...#A#
+#..#..#
+###@###
+solution ulurddldlulu
+
+level house-4
+rule extrude
+room O
+#######
+#.#y*##
+#..A@.#
+#..pa.#
+#.....#
+#.....#
+#######
+room A
+##.##
+#...#
+....#
+#...#
+##.##
+solution uuuulllrruruu
 
 level house-6
 rule innerpush
@@ -111,17 +123,118 @@ room A
 ##.##
 solution lduldrldlurdr
 
-level house-7
-rule innerpush
-room A
+level house-12
+rule extrude
+room O
 #######
-#p###.#
+#.ABp.#
+#@#...#
+#b#...#
 #..#..#
-*..#y.#
-#...#A#
 #..#..#
-###@###
-solution ulurddldlulu
+#######
+room A
+##*##
+#.y.#
+#....
+##..#
+##.##
+room B
+#.#
+#.#
+#.#
+solution lllldluuuddddduuuuud
+
+level house-13
+rule extrude
+room O
+#######
+#....p#
+#....B#
+#.....#
+#....A#
+#....y#
+#######
+room A
+##.##
+#...#
+#...#
+##b##
+##@##
+room B
+#.#
+...
+#.#
+over O 5 5 *
+solution dddddddddddduuu
+
+level house-14
+rule innerpush
+room O
+#######
+#.....#
+#..#@a#
+#.*y..#
+#..p#.#
+#.#A#.#
+#######
+room A
+###.###
+#.....#
+#.....#
+......#
+#.....#
+#y....#
+#######
+over A 1 5 *
+solution ddludlldluuulrrrrdldlru
+
+level house-15
+rule extrude
+room O
+#######
+#ABp..#
+#.....#
+#..#..#
+#.b...#
+#y*#..#
+#######
+room A
+##.##
+#..##
+#...@
+##..#
+##.##
+room B
+#.#
+..#
+#.#
+solution llldluuuuuuuddddddddddllrrdull
+
+level house-16
+rule enterfirst
+room O
+#######
+#.....#
+#.....#
+#..@B##
+#.Ay#.#
+#..p..#
+#######
+room A
+##.##
+#..##
+#....
+#*#.#
+#####
+room B
+#####
+#...#
+a...#
+#...#
+#####
+over O 4 3 b
+solution uuluurrdluldddduurdllluldrrrrdlulurr
 
 level house-8
 side

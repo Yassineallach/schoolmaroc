@@ -1,0 +1,312 @@
+; Two boxes with one inside. You go in through either, and always come out of the real one.
+
+level twins-1
+twin T A
+room O
+#######
+#######
+#######
+#pT#A@#
+#######
+#######
+#######
+room A
+#####
+#...#
+.....
+#...#
+#####
+solution rrrrrr
+
+level twins-2
+twin T A
+room O
+#######
+#pT.A.#
+#.#..B#
+#..##.#
+#.....#
+#.....#
+#######
+room A
+#####
+#...#
+..*#.
+#.b.#
+##y##
+room B
+#####
+#...#
+#...#
+#...#
+##.##
+over A 2 4 @
+solution rrllddrdrrruuu
+
+level twins-3
+twin T A
+room O
+#######
+#..p..#
+#..A..#
+#..@T.#
+#.#...#
+#..#..#
+#######
+room A
+##.##
+#.*.#
+#.#..
+#...#
+##y##
+solution drdrdllldlddud
+
+level twins-4
+twin T A
+room O
+#######
+#.....#
+#...#.#
+#..#.##
+#..A.##
+#.pT..#
+#######
+room A
+##a##
+#.#.#
+@...#
+#...#
+##.##
+solution rlurrrrdddudldrr
+
+level twins-5
+twin T A
+room O
+#######
+#a....#
+#@..###
+#A...y#
+#.#.T.#
+#..p.##
+#######
+room A
+##.##
+#.#.#
+.....
+#...#
+##*##
+solution ruudurrrrrrrrldlddudrruldlu
+
+level twins-6
+twin T A
+room O
+#######
+#...p.#
+##.Ty##
+#.#...#
+#..A@##
+#.#...#
+#######
+room A
+#####
+#...#
+....#
+#.*.#
+##.##
+solution dulldrrlruuurddd
+
+level twins-7
+twin T A
+room O
+#######
+#.....#
+#.....#
+#.AT###
+#.#p..#
+##....#
+#######
+room A
+#####
+#...#
+a...#
+#...#
+##@##
+solution ulruuduurrrulldlu
+
+level twins-8
+twin T A
+room O
+#######
+#.....#
+#.....#
+#.....#
+#....p#
+#.yTA.#
+#######
+room A
+##.##
+#...#
+.....
+#*..#
+#####
+over O 3 5 @
+solution dlluldddllllluldllr
+
+level twins-9
+twin T A
+twin U B
+room O
+########
+#......#
+#...A..#
+#..#..T#
+#...#BU#
+#..py..#
+##..####
+########
+room A
+##a##
+#.b.#
+..#.#
+###.#
+#####
+room B
+#@#
+.*#
+#.#
+solution rruurlrrrlurdddddudddd
+
+level twins-10
+twin T A
+room O
+#######
+#...#p#
+#.#A.T#
+#....y#
+#....##
+#.....#
+#######
+room A
+##@##
+##a.#
+..#..
+#..##
+##*##
+solution ddudrdrlrdrurlrrrdrddudd
+
+level twins-11
+twin T A
+room O
+#######
+#.....#
+##.p#.#
+#.BT.##
+#...#.#
+#.#.A.#
+#######
+room A
+##y##
+#..##
+b....
+#...#
+#####
+room B
+#####
+#...#
+*.#.@
+#...#
+#####
+solution duldldrurdddldllrlllllll
+
+level twins-12
+twin T A
+twin U A
+room O
+#######
+#.....#
+#Tp#..#
+#.AU#.#
+#.....#
+#.....#
+#######
+room A
+##y##
+#...#
+#.#.@
+#...#
+##*##
+over O 3 3 a
+solution dldruulluludrdrrldlulurul
+
+level twins-13
+side
+twin T A
+twin U B
+room O
+########
+####...#
+#.T.y..#
+##.....#
+#...Up.#
+#......#
+##AB#..#
+########
+room A
+#####
+#...#
+*.#.@
+#...#
+#####
+room B
+#.#
+...
+###
+over O 2 6 a
+over O 3 6 b
+solution lldluurrrullllluuuurullllll
+
+level twins-14
+side
+twin T A
+twin U B
+room O
+########
+#...#..#
+#...A#.#
+##..B#.#
+##yUTp.#
+#...#..#
+#....#.#
+########
+room A
+##.##
+#...#
+#.#b*
+#...#
+##.##
+room B
+#.#
+.@.
+###
+over O 4 2 a
+solution lllluudddrrlldlurrulllllll
+
+level twins-15
+side
+twin T A
+twin U A
+room O
+#######
+#..p#.#
+#.....#
+#.#T#.#
+##.U.##
+#.aA..#
+#######
+room A
+##.##
+#..##
+#..*@
+#.y##
+##.##
+solution dddrdlulddduuuuluruuuulurrrrrull

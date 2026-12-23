@@ -1,0 +1,222 @@
+; Walls that move once you are inside them.
+
+level walls-1
+room O
+######
+#.#w.#
+#..p##
+#....#
+#..#.#
+######
+over O 3 1 @
+solution uddlurdluru
+
+level walls-2
+room O
+#######
+#.....#
+#.#...#
+#.py..#
+#.@w..#
+#.*#..#
+#######
+solution rduuurddrdlluld
+
+level walls-3
+room O
+#######
+#.....#
+#.#..*#
+#@...##
+#..yw.#
+#..p..#
+#######
+solution ulurdrulurddlllu
+
+level walls-4
+room O
+#######
+#w#...#
+#.@...#
+##.w#.#
+#..yp.#
+#.....#
+#######
+over O 3 3 *
+solution dlluururrdddlluluu
+
+level walls-5
+room O
+#######
+#.....#
+#*..#.#
+#..w.@#
+##py..#
+###...#
+#######
+solution ruddrurulldlurulrdrr
+
+level walls-6
+room O
+#######
+#..a..#
+#@.y#.#
+#.Aw..#
+#.p...#
+#.....#
+#######
+room A
+##*##
+#...#
+#...#
+#...#
+#####
+solution urudllurdrull
+
+level walls-7
+room O
+#######
+#.....#
+##..w##
+#..pzA#
+#..#..#
+#...#.#
+#######
+room A
+##.##
+#...#
+@.#.#
+##.##
+##.##
+over O 5 3 a
+over O 4 3 *
+solution urulddrrrlluullddrrrrl
+
+level walls-8
+room O
+#######
+#.w...#
+#.....#
+#p....#
+#wy...#
+#*.#..#
+#######
+over O 2 1 @
+solution duuurrdddlulduuur
+
+level walls-9
+room O
+#######
+###..w#
+##@.pA#
+#..#z.#
+#...#.#
+#...#.#
+#######
+room A
+##*##
+#.#.#
+..#.#
+#...#
+#####
+over O 5 1 a
+solution duurlldrrrlluldrrrllulrddrulll
+
+level walls-10
+room O
+########
+##..#w.#
+#...yp.#
+#.w..#.#
+#.#.@*.#
+#.#.#w.#
+#...#.##
+########
+solution ldllrrulduuldrlldrrurdldr
+
+level walls-11
+room O
+########
+#...p.w#
+#...y@##
+#.#....#
+##w..###
+#.w#...#
+#......#
+########
+over O 2 4 *
+solution rrldlddddlluururuulddrdlurru
+
+level walls-12
+room O
+#######
+#@Aa#.#
+#.z...#
+##p#..#
+#.w.#.#
+#....##
+#######
+room A
+#####
+#...#
+.#.##
+#...#
+##.##
+over O 2 2 *
+solution uuuuuddddlurddulurrlddduulurrldlu
+
+level walls-13
+side
+room O
+#######
+#.....#
+#pA...#
+##..#.#
+#.*..##
+#w#..w#
+#######
+room A
+##.##
+#...#
+#...y
+#...#
+#####
+over O 5 5 @
+solution urrdlulddrdrluluurddrdrdrluldrr
+
+level walls-14
+side
+room O
+#######
+#.#..##
+#..#A.#
+##...w#
+##y.#.#
+#p....#
+#######
+room A
+##.##
+#...#
+*.@..
+#...#
+#####
+over O 2 4 a
+solution rururrlrulluluudrdlllldlluuruudrdlll
+
+level walls-15
+side
+room O
+#######
+#...#.#
+#..A..#
+#w#.p.#
+##w#..#
+#.....#
+#######
+room A
+##@##
+#.#.#
+.y..#
+#...#
+##*##
+solution ulullddurrdruuullldrrullulldurrdluldd

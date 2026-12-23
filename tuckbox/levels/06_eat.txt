@@ -57,6 +57,24 @@ room B
 ##.##
 solution llulddddll
 
+level swallow-10
+twin T A
+room O
+######
+#.#..#
+#y..##
+#aAT.#
+###.p#
+######
+room A
+##.##
+#...#
+#....
+#...#
+##*##
+over O 1 2 @
+solution ulllldluuuuuuuuuu
+
 level swallow-4
 room O
 ######
@@ -88,6 +106,120 @@ room A
 #.#.#
 ##@##
 solution lllluuurddluuu
+
+level swallow-11
+twin T A
+room O
+######
+#p.#.#
+#y#..#
+#@.T.#
+#aA..#
+######
+room A
+##.##
+#.#.#
+.....
+#...#
+##*##
+solution ddrrdlurrrrrrrruurddu
+
+level swallow-12
+room O
+#######
+#.B..a#
+#...A.#
+#...y.#
+#.....#
+#....p#
+#######
+room A
+##.##
+#...#
+b#...
+#...#
+##.##
+room B
+#.#
+@#*
+#.#
+solution uuluddluullurrrr
+
+level swallow-13
+room O
+#######
+#.p...#
+#.B#.##
+#..#y.#
+#.A...#
+#b...##
+#######
+room A
+##@##
+###.#
+*#...
+###.#
+##.##
+room B
+#.#
+#..
+#a#
+solution dduurrddrdllluldrrdllrulddd
+
+level swallow-14
+room O
+#######
+#.....#
+#.##..#
+#pCAB.#
+#.#..@#
+#..##a#
+#######
+room A
+##b##
+###.#
+.#...
+#...#
+#####
+room B
+##.##
+#...#
+.....
+#.#.#
+##c##
+room C
+###
+#..
+#.#
+solution rrdrurrurrdlllruruuulddldruurdd
+
+level swallow-15
+room O
+#######
+##C...#
+#p.#..#
+#.B#..#
+#..A..#
+#.....#
+#######
+room A
+#####
+#...#
+c....
+#...#
+##.##
+room B
+##.##
+#...#
+a@...
+#...#
+##.##
+room C
+###
+.##
+###
+over O 2 1 b
+solution rdldrdrrudllurdruuuuurulllrrrrrllllll
 
 level swallow-6
 side
@@ -172,4 +304,3 @@ room B
 #...#
 #####
 solution dldrdruuuurrrlluldrdllluluudd
-

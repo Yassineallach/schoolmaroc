@@ -151,6 +151,166 @@ room E
 over A 0 2 *
 solution llrldlddruuludrullll
 
+level tog-18
+twin T A
+room O
+#######
+#aAb#.#
+##.yBp#
+#...#.#
+#.....#
+#.....#
+#######
+room A
+##.##
+#...#
+*.#..
+#...#
+#####
+room B
+##.##
+#...#
+T..#.
+#...#
+##.##
+over O 2 1 @
+solution llulrddluuuulllr
+
+level tog-19
+room O
+#######
+#.....#
+#...p.#
+#...Aa#
+#....##
+#...B.#
+#######
+room A
+##.##
+#...#
+.....
+#.y.#
+##C##
+room B
+##c##
+#.#.#
+.....
+#...#
+##.##
+room C
+#.#
+.@#
+#*#
+over O 4 5 b
+solution dldrrrdddulurddd
+
+level tog-20
+flip A
+room O
+#######
+#...p.#
+#.....#
+#.#..##
+#..BAb#
+#....a#
+#######
+room A
+##y##
+#...#
+#....
+#.#.#
+##.##
+room B
+=======
+=======
+###.###
+#..*..#
+###.###
+=======
+=======
+over A 2 0 @
+solution dddrdluuldldrrrrruuud
+
+level tog-21
+room O
+#######
+#.....#
+#...#.#
+#.....#
+#.pBc##
+#..#A.#
+#######
+room A
+#####
+#...#
+#...#
+#...#
+#####
+room B
+##@##
+#.y.#
+.C.##
+#...#
+##a##
+room C
+#.#
+...
+#.#
+over O 4 5 b
+over B 2 1 *
+solution rrrdruuuuurrldlluurdddllrrrdd
+
+level tog-22
+flip A
+room O
+#######
+#..####
+#.#bB.#
+#...y.#
+#..#Aa#
+#.#.p.#
+#######
+room A
+##.##
+#...#
+.....
+#...#
+##.##
+room B
+=======
+=======
+###.###
+...*...
+###@###
+=======
+=======
+solution urulrullllldddrddluuuddlllrrurdllu
+
+level tog-23
+twin T A
+room O
+#######
+##BAp.#
+##T...#
+#.y#..#
+#.#...#
+#.....#
+#######
+room A
+##a##
+#...#
+#.#..
+#...#
+##.##
+room B
+#####
+#*.##
+#@...
+#...#
+##.##
+over O 2 1 b
+solution llldlddduddduurrrdlldlduruuluuduuruldlu
+
 level tog-7
 side
 twin T A
@@ -194,6 +354,25 @@ room B
 ##.##
 solution ldlludlrudrruldluuddllr
 
+level tog-17
+side
+room A
+###.###
+#.....#
+#.....#
+.*#...B
+#.py..#
+#.....#
+###.###
+room B
+##.##
+#...#
+A.#.#
+#.b##
+#####
+over B 0 2 @
+solution rrdrulurrrrlluulluudllrr
+
 level tog-15
 side
 twin T A
@@ -215,22 +394,3 @@ room A
 over O 1 2 @
 over O 1 4 *
 solution uurrdrrruuuuduulurrrruudddddu
-
-level tog-17
-side
-room A
-###.###
-#.....#
-#.....#
-.*#...B
-#.py..#
-#.....#
-###.###
-room B
-##.##
-#...#
-A.#.#
-#.b##
-#####
-over B 0 2 @
-solution rrdrulurrrrlluulluudllrr

@@ -98,9 +98,122 @@ room B
 ###
 solution lllrrulddddduuuuudd
 
+level full-7
+heavy A
+room O
+#######
+#.....#
+#..##.#
+#..y..#
+#Ay*p.#
+#.#...#
+#######
+room A
+##.##
+#...#
+##*.@
+#...#
+#####
+over O 1 4 a
+solution uldlrululdddrdrrl
+
+level full-8
+heavy A
+heavy B
+room O
+#######
+#.#.#.#
+#.aA.b#
+#..pB.#
+#....##
+#.....#
+#######
+room A
+#####
+#...#
+y....
+#.#.#
+##.##
+room B
+#####
+#...#
+@..##
+#...#
+#####
+solution drullurrrrrrlrr
+
+level full-9
+heavy A
+room O
+#######
+#.....#
+#.....#
+##@pBA#
+#.b...#
+#.....#
+#######
+room A
+##.##
+#...#
+.....
+#.y.#
+##.##
+room B
+###
+#.*
+###
+solution rdruurullllluld
+
+level full-10
+heavy A
+heavy B
+room O
+#######
+#.....#
+#.....#
+#A...p#
+#bB.y.#
+#.#...#
+#######
+room A
+#####
+#...#
+#....
+#.#.#
+##.##
+room B
+##.##
+#..##
+#a@..
+#...#
+#####
+solution dllluulddduurdlll
+
+level full-11
+heavy A
+room O
+#######
+#...@*#
+#.b.A##
+#...B.#
+#.p..##
+#.....#
+#######
+room A
+##y##
+#..##
+....#
+##..#
+##.##
+room B
+###
+###
+###
+solution rruuuruluuddlllur
+
 level full-6
-; Two crates. The box moves only when both are out.
 side
+; Two crates. The box moves only when both are out.
 heavy A
 room O
 ######
@@ -119,3 +232,40 @@ over O 3 3 @
 over O 3 2 *
 solution ddurdllluuddlllru
 
+level full-12
+side
+heavy A
+room O
+#######
+#...pa#
+#....A#
+#.....#
+#....*#
+#.....#
+#######
+room A
+##y##
+#...#
+y.@.#
+#.*.#
+##.##
+solution rdddllrrdddudlulurrrurd
+
+level full-13
+side
+heavy A
+room O
+#######
+#*a#..#
+#.A.#.#
+#.y#..#
+#....##
+#.p*..#
+#######
+room A
+##.##
+#.y.#
+@....
+#...#
+##.##
+solution uuluurddddddlddruuuuurulll

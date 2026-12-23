@@ -17,7 +17,9 @@ const FEW_EXTRAS: Array[Vector2i] = [Vector2i(2, 3), Vector2i(4, 3), Vector2i(6,
 const MANY: Array[Vector2i] = [Vector2i(1, 1), Vector2i(2, 1), Vector2i(3, 1), Vector2i(5, 1), Vector2i(6, 1), Vector2i(6, 3), Vector2i(5, 3), Vector2i(3, 3), Vector2i(2, 3), Vector2i(2, 5), Vector2i(3, 5), Vector2i(5, 5), Vector2i(6, 5)]
 const MANY_EXTRAS: Array[Vector2i] = [Vector2i(2, 7), Vector2i(5, 7), Vector2i(7, 7), Vector2i(3, 7), Vector2i(7, 3), Vector2i(1, 5)]
 
-const DETAIL := 24.0  # cells smaller than this are drawn plainly, to keep sixteen worlds cheap
+const DETAIL := 24.0  # cells smaller than this are drawn plainly, to keep the outer view cheap
+
+static var _paths := {}  # world and level -> the level its path starts from
 
 var next := Vector2i(-1, -1)  # the level Play leads to
 var spots := {}  # box -> Vector2i(world, level), or level -1 for a world
@@ -54,7 +56,7 @@ static func cell_of_level(w: int, i: int) -> Vector2i:
 	var few := main <= FEW.size()
 	var at: Vector2i
 	if main == 0:  # nothing but extras
-		at = FEW[i]
+		at = MANY[i] if i < MANY.size() else MANY_EXTRAS[i - MANY.size()]
 	elif i < main:
 		at = FEW[i] if few else MANY[i]
 	else:
@@ -69,6 +71,8 @@ static func comes_after(w: int, i: int) -> int:
 	var main := Catalog.main_count(w)
 	if i < main or main == 0:
 		return i - 1
+	if _paths.has(Vector2i(w, i)):
+		return _paths[Vector2i(w, i)]
 	var here := cell_of_level(w, i)
 	var best := 0
 	for j in main:
@@ -76,6 +80,7 @@ static func comes_after(w: int, i: int) -> int:
 		var gap_best := (cell_of_level(w, best) - here).abs()
 		if gap.x + gap.y < gap_best.x + gap_best.y:
 			best = j
+	_paths[Vector2i(w, i)] = best
 	return best
 
 

@@ -24,16 +24,15 @@ over O 4 3 *
 over O 5 3 *
 solution rll
 
-level push-3
+level push-10
 room O
-#######
-#..*###
-#...###
-#.y...#
-#..p.@#
-#######
-#######
-solution luulurdrdrrd
+######
+##.p.#
+#.yy.#
+#....#
+#*.@*#
+######
+solution duldrdluldrdr
 
 level push-4
 room O
@@ -46,6 +45,17 @@ room O
 #######
 solution uurrdldrrdl
 
+level push-3
+room O
+#######
+#..*###
+#...###
+#.y...#
+#..p.@#
+#######
+#######
+solution luulurdrdrrd
+
 level push-5
 room O
 #######
@@ -56,6 +66,16 @@ room O
 #.....#
 #######
 solution ldludlurulur
+
+level push-11
+room O
+######
+#*.p##
+#..y.#
+#.y.@#
+#.#.*#
+######
+solution drddlurulullddrurulddrurd
 
 level push-6
 side
@@ -104,3 +124,32 @@ room O
 #*....#
 #######
 solution urrululdrdluldrdluludd
+
+level push-12
+side
+room O
+########
+#......#
+#......#
+#..*.y.#
+#.*#yyp#
+#.@...##
+#.....*#
+########
+solution ulduldrdldrulldlu
+
+level push-13
+side
+room O
+#########
+#.#..*..#
+#....@..#
+#y#y....#
+#.#.p*..#
+#.......#
+#.y..#..#
+#y......#
+#########
+over O 1 3 *
+over O 1 7 *
+solution uuldddlldrdrulurddruuluruulurdr

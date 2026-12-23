@@ -1,0 +1,394 @@
+; Crossing straight from box to box, keeping your place along the side. Level 4 has even-sided rooms.
+
+level next-1
+room O
+#######
+#######
+#######
+#.pAB##
+#######
+#######
+#######
+room A
+#####
+#....
+....#
+#...#
+#####
+room B
+#####
+....#
+#...#
+#..@#
+#####
+solution rrurrrrrrrdd
+
+level next-2
+room O
+#######
+#.....#
+#.....#
+#.#...#
+#pB#..#
+##A...#
+#######
+room A
+#@..#
+#....
+#...#
+#....
+##.##
+room B
+##.##
+##...
+..#.#
+.y#.#
+#*..#
+solution rrddrddlu
+
+level next-3
+room O
+#######
+#.....#
+#.....#
+##p...#
+#BA...#
+#.....#
+#######
+room A
+###y#
+....#
+#....
+#...#
+#.###
+room B
+#..##
+.....
+....#
+...*#
+#.#.#
+over A 3 0 @
+solution drdllluuud
+
+level next-5
+room O
+#######
+#...###
+###B.##
+#..#A.#
+#...p.#
+#.....#
+#######
+room A
+#...#
+....#
+#...#
+y....
+#...#
+room B
+##.##
+#...#
+.....
+#...@
+##..#
+over A 0 3 *
+solution uuulllulldrr
+
+level next-4
+room O
+#######
+#*@yAa#
+#...B.#
+#...#.#
+#.....#
+#.....#
+#######
+room A
+#.##.#
+#....#
+#....#
+#....#
+.....#
+..###p
+room B
+..##..
+#.....
+#....#
+#....#
+......
+#.###.
+over O 4 2 b
+solution ddlllluullrll
+
+level next-9
+room O
+#######
+#.....#
+#..p..#
+#..B..#
+#.....#
+#...Ay#
+#######
+room A
+#...#.#
+.......
+#......
+#.....#
+#......
+.......
+#...###
+room B
+###
+.@*
+###
+over O 5 5 b
+solution dldrurdddldrrrrrr
+
+level next-10
+room O
+#######
+#.....#
+#B.a..#
+#.pA..#
+#.....#
+#.....#
+#######
+room A
+#.###
+#....
+#....
+..y.#
+#####
+room B
+###.#
+#....
+#...#
+#..*.
+##..#
+over O 1 2 @
+solution drurullldllllruld
+
+level next-11
+room O
+#######
+#.....#
+#bA...#
+##....#
+#.B.###
+#.p...#
+#######
+room A
+##.####
+.....#.
+#......
+#....#.
+....#..
+..##..#
+##.@.##
+room B
+#.#
+.*#
+#y#
+solution uuuuullrdrulldldlddu
+
+level next-12
+room O
+#######
+#.a#..#
+#B.A..#
+#.....#
+#...#.#
+##...p#
+#######
+room A
+#...#
+.*.#.
+#.###
+..##.
+##.##
+room B
+##..#
+##..y
+##...
+.....
+##..#
+over B 4 1 @
+solution uuulldludluuuuurrrl
+
+level next-13
+room O
+########
+#......#
+#......#
+#......#
+#....p##
+#....AC#
+#...yB.#
+########
+room A
+##c##
+#...#
+..#..
+.@*##
+#.###
+room B
+#...#
+...#.
+.....
+...#.
+##.##
+room C
+#.#
+###
+###
+solution dlldrrrdruurudluuddllurdr
+
+level next-14
+room O
+#######
+#.....#
+#...Bp#
+#y....#
+#A....#
+#.....#
+#######
+room A
+#.###
+#*..#
+.#..#
+.....
+###.#
+room B
+##@.#
+#....
+....#
+#.#..
+#...#
+solution llluldddrddddlruullddduruulddd
+
+level next-15
+room O
+########
+#......#
+#......#
+#..p...#
+###.C..#
+#yB..#.#
+#A.....#
+########
+room A
+#.###
+....#
+#....
+#....
+#..##
+room B
+#####
+*....
+...#.
+.....
+#..##
+room C
+#@#
+#.#
+#.#
+over O 1 6 c
+solution rrdlulddlrrdllllldluuuuulururdddd
+
+level next-16
+room O
+#######
+#.#.Ba#
+#..#A.#
+#...p*#
+#..#..#
+#.....#
+#######
+room A
+#..##
+....#
+...#.
+....y
+#...#
+room B
+#####
+#....
+#...#
+...#.
+#...#
+over O 4 1 @
+solution uuluurddulllrdrddluuuurrrrurdddluulllr
+
+level next-6
+side
+room O
+#######
+#.....#
+#.....#
+#.....#
+#....A#
+#....B#
+#######
+room A
+.###..
+#.....
+#.p..#
+#.#y.#
+.....#
+.###.#
+room B
+.##*
+####
+####
+####
+over O 5 4 @
+over O 5 5 b
+solution rdullddrrurddullllddu
+
+level next-7
+side
+room O
+#######
+#..p..#
+#..B..#
+#.....#
+#..A..#
+#..#..#
+#######
+room A
+#.#.#
+##.*.
+....#
+..#..
+#####
+room B
+##@##
+#..#.
+..#..
+#..y#
+#...#
+solution ddrdlllldldurdduruulddd
+
+level next-8
+side
+room O
+#######
+#.....#
+#.....#
+##p#..#
+#.B.#.#
+#A....#
+#######
+room A
+#...#
+##...
+#....
+.#...
+###.#
+room B
+###.#
+...#.
+...#.
+#*#..
+#@.y#
+solution drdlldlurulldldurrddluuuruldlu

@@ -1,0 +1,366 @@
+; Rooms with an even side have no middle, so the way in is through a neighbour.
+
+level open-1
+room O
+#######
+#######
+#######
+#.AB###
+##...@#
+#######
+#######
+room A
+######
+#p....
+#....#
+##..##
+######
+######
+room B
+######
+.....#
+#....#
+##...#
+####.#
+####.#
+solution rrrrrldrrr
+
+level open-2
+room O
+#######
+#bB...#
+#.A...#
+#.#...#
+#.....#
+#.....#
+#######
+room A
+####py
+.....*
+#....#
+#....#
+.....#
+..###.
+room B
+###.
+####
+####
+###.
+over O 2 2 @
+solution udurlrdl
+
+level open-3
+room O
+#######
+##..Bb#
+#...A.#
+##..#.#
+#.....#
+##....#
+#######
+room A
+y.##..
+p...##
+#....#
+#...##
+#..##.
+#.###.
+room B
+#.###.
+......
+#....#
+#....#
+......
+..####
+over O 4 2 @
+over O 4 1 *
+solution uruldllurdr
+
+level open-4
+room O
+#######
+#.....#
+#BA...#
+#.#...#
+#.....#
+#.....#
+#######
+room A
+.#####
+p....#
+#y...#
+#....#
+.....#
+..###.
+room B
+###.
+####
+####
+.##*
+over O 2 2 @
+over O 1 2 b
+solution rddrdllruuululr
+
+level open-5
+room O
+#######
+#..##.#
+#..B.@#
+#.yA..#
+#.#*..#
+#.....#
+#######
+room A
+p###
+####
+####
+.##.
+room B
+###.
+####
+####
+.###
+solution ulldrurdurdru
+
+level open-6
+room O
+#######
+##.B*.#
+#.yA#.#
+#...#.#
+#...@.#
+#..#..#
+#######
+room A
+###p
+####
+####
+.##.
+room B
+.###
+####
+####
+.##.
+solution uddllururdlddruulurdddr
+
+level open-7
+room O
+#######
+#b*@..#
+#AB#..#
+#.....#
+#.....#
+#.....#
+#######
+room A
+.####.
+......
+#....#
+#....#
+#.....
+####py
+room B
+..##..
+#....#
+#....#
+#....#
+......
+.#####
+solution rurdldrudrdruurull
+
+level open-8
+room O
+#######
+#.....#
+#....##
+#....A#
+#....B#
+#....##
+#######
+room A
+#.###.
+......
+#....#
+#.#y.#
+.#.p.#
+#*##..
+room B
+#@##..
+......
+#.#..#
+#....#
+......
+.#####
+over O 5 4 b
+solution uruulldrurdddddrdlllrddlluuu
+
+level open-9
+room O
+#######
+#.....#
+#.b...#
+##BA#.#
+#.C#..#
+#.c...#
+#######
+room A
+..####
+#....#
+#....#
+#.y.p#
+*....#
+#.####
+room B
+#.##..
+#.....
+#....#
+#....#
+......
+..###.
+room C
+.###
+####
+####
+.###
+over O 2 3 @
+solution ulldrdlllllulldrrrddu
+
+level open-10
+room O
+#######
+#a.#..#
+#...#.#
+#*@...#
+##.yAB#
+#.....#
+#######
+room A
+####.#
+#....#
+#....#
+#....#
+#.....
+#.###p
+room B
+.####.
+.....#
+#....#
+#....#
+#.....
+..##..
+over O 5 4 b
+solution rldlurulddluruuldlurrdddlurul
+
+level open-11
+room O
+#######
+#.....#
+#.....#
+#..*..#
+#BA#..#
+#b....#
+#######
+room A
+..####
+#....#
+#....#
+#....#
+.yp..#
+..####
+room B
+..###.
+#....#
+#....#
+#....#
+......
+.###.#
+over O 2 4 @
+solution llllulldrrrrdruuuuulludurd
+
+level open-12
+side
+room O
+#######
+#.....#
+#.....#
+#....b#
+#..@AB#
+#.....#
+#######
+room A
+#####.
+...p..
+#.#y.#
+#....#
+..#...
+######
+room B
+.###
+####
+####
+*##.
+solution dullddrrurdldrrluuururldrull
+
+level open-13
+side
+room O
+#######
+#..B..#
+#@.A..#
+#..#.*#
+#C....#
+#c....#
+#######
+room A
+#.##..
+#py..#
+#....#
+#....#
+#.....
+.####.
+room B
+..####
+#.....
+#....#
+#....#
+......
+.###..
+room C
+###.
+#..#
+#..#
+.##.
+over O 3 1 b
+solution rrdruuruuldddddldrrrurdlllulddu
+
+level open-14
+side
+room O
+#######
+#...c.#
+#..C#.#
+#.#bB.#
+#...A.#
+#...#.#
+#######
+room A
+.y##.#
+#.p...
+#*...#
+#....#
+#....#
+..##..
+room B
+#.####
+#.....
+#....#
+#....#
+.....#
+..##.#
+room C
+.###
+#..#
+#..#
+.##.
+over O 3 2 @
+solution luluurdddrrrrrulrdlluddlluuuurrd

@@ -1,0 +1,358 @@
+; Boxes that are longer than they are wide, with thick sides.
+
+level long-1
+room O
+#######
+#..@..#
+###.###
+#.pA###
+###.###
+#######
+#######
+room A
+=======
+=======
+###.###
+......#
+#######
+=======
+=======
+solution rrrruuu
+
+level long-2
+room A
+=========
+=========
+####.####
+#.*y*...#
+.py@....#
+#.#A#.#.#
+#########
+=========
+=========
+over A 3 5 a
+solution rurdruudlddu
+
+level long-3
+twin T A
+room O
+#######
+#..*TA#
+##py..#
+#..#..#
+#.....#
+#.....#
+#######
+room A
+=======
+=======
+#######
+...###.
+#######
+=======
+=======
+over O 4 1 @
+over O 5 1 a
+solution rurdrddluulurrrll
+
+level long-4
+room O
+#######
+#.....#
+#....A#
+####y.#
+#..py.#
+#.....#
+#######
+room A
+=======
+=======
+###*###
+#..*...
+###.###
+=======
+=======
+over O 5 2 @
+solution ruulurddddruuuud
+
+level long-5
+room O
+#######
+#....p#
+#....y#
+#....b#
+#...A@#
+#.#.#.#
+#######
+room A
+=======
+=======
+###.###
+....B.*
+#######
+=======
+=======
+room B
+=###=
+=#.#=
+=...=
+=#.#=
+=#.#=
+solution ddlddrrrrlulldrrrrdddu
+
+level long-6
+twin T A
+room O
+#######
+#.....#
+#.....#
+#.....#
+#..A..#
+#..pTy#
+#######
+room A
+=======
+=======
+###.###
+a*.....
+#######
+=======
+=======
+over O 4 5 @
+solution ruuldddrrrrrlrr
+
+level long-7
+room O
+#######
+#.....#
+#.....#
+#....##
+#.#pBA#
+#.#.#.#
+#######
+room A
+=======
+=======
+#.#...#
+.......
+##.@..#
+=======
+=======
+room B
+==#.#==
+==.*.==
+==y.#==
+==..#==
+==.#.==
+==...==
+==###==
+solution rrrrrurdldrrurulruudulddu
+
+level long-8
+room A
+=========
+=========
+#########
+#*ya#...#
+.y...A.#p
+#.*.....#
+#########
+=========
+=========
+over A 2 3 @
+solution rlldlullurrldlll
+
+level long-9
+room A
+=========
+=========
+####.####
+#.pyy.Aa#
+@..#....#
+#..*....#
+####.####
+=========
+=========
+over A 6 3 *
+solution rrrrrllllldldrull
+
+level long-10
+room O
+#######
+#..#.B#
+#..A.##
+#.y...#
+##p...#
+#.....#
+#######
+room A
+=======
+=======
+###.###
+#.....@
+###.###
+=======
+=======
+room B
+=###=
+=#.#=
+=.*.=
+=#.#=
+=###=
+over O 5 1 b
+solution uluurdldrrdrullurdruuurrrrl
+
+level long-11
+room O
+#######
+#.A.#.#
+#.B...#
+#.p#..#
+#.#.###
+#.....#
+#######
+room A
+=======
+=======
+###.#.#
+..#...#
+#..@..#
+=======
+=======
+room B
+==#.#==
+==...==
+==y.*==
+==..#==
+==##.==
+==...==
+==#.#==
+solution ulurrrdrrrrurulruuduldddldruuu
+
+level long-12
+room O
+#######
+#.*...#
+###...#
+#.yy#.#
+#.A..*#
+#.p##.#
+#######
+room A
+=======
+=======
+###@###
+.......
+###.###
+=======
+=======
+solution ulurrrrruurulddddrrrrluldd
+
+level long-13
+room O
+#######
+#a@.#.#
+##yA..#
+#.Bp..#
+#.#...#
+#.....#
+#######
+room A
+==#.#==
+==#.#==
+==#.#==
+==...==
+==#.#==
+==#.#==
+==###==
+room B
+=====
+#####
+...*.
+##.##
+=====
+solution lrrululdddddllrrdrurulldlurul
+
+level long-14
+side
+room O
+#######
+#.....#
+#...###
+#...B.#
+#.pAa##
+#.#...#
+#######
+room A
+==#y#==
+==#.#==
+==#.#==
+==..#==
+==#.#==
+==###==
+==#.#==
+room B
+=====
+##@##
+.....
+##.##
+=====
+over O 4 3 *
+solution rrruuuuurrrlluldldrrrrrruuuudddd
+
+level long-15
+side
+room O
+#######
+#.p..A#
+#...B.#
+#.....#
+#.....#
+#.....#
+#######
+room A
+=======
+###.###
+#.b...#
+..@....
+#.....#
+#######
+=======
+room B
+=##*##=
+=#...#=
+=#.#.#=
+=.#...=
+=#...#=
+=#.y.#=
+=##.##=
+over O 5 1 a
+solution rddruuulurdrulurrrrdrullldllurrrrdru
+
+level long-16
+side
+room O
+#######
+#...p.#
+#..A..#
+#..#..#
+#.Bb#.#
+#.#a..#
+#######
+room A
+=======
+###.###
+#..*..#
+#.....#
+#.....#
+#######
+=======
+room B
+=##.##=
+=#...#=
+=##..#=
+=....#=
+=#y.##=
+=#...#=
+=##@##=
+solution dlulddddddddluruuuuuldrrrdruruulddddddu

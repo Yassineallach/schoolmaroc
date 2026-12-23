@@ -340,6 +340,23 @@ class Tune:
             say(lead, [(first + int(a // self.beats), a % self.beats, self.near(s, chords[int(a // self.beats) % 4]) if l >= 1 else s, l) for a, s, l in bars], v, 0.38)
             say(other, [n for n in tune if n[0] - first >= 2], v * 0.9, 0.62)
             return
+        elif idea == "twins":  # two play as one, left and right
+            say(lead, tune, v, 0.15)
+            say(other, tune, v * 0.85, 0.85)
+        elif idea == "lost":  # the tune goes missing, a note at a time
+            for i, (bar, at, step, length) in enumerate(tune):
+                if half == 0 or i < 2 or self.rng.random() > i / len(tune):
+                    far = i / len(tune) * (0.4 + 0.6 * half)
+                    self.play(lead, step + up, bar, at, length * 0.94, v * (1 - 0.45 * far), pan=0.45 + 0.4 * far, wet=0.34 + 0.6 * far, echo=0.16 + 0.3 * far)
+        elif idea == "tiny":  # short notes, each with a smaller one after it
+            for bar, at, step, length in tune:
+                self.play(lead, step + up, bar, at, 0.3, v, pan=0.42, wet=0.3, echo=0.2)
+                if length >= 1:
+                    self.play(other, step + up + 7, bar, at + 0.5, 0.2, v * 0.5, pan=0.75, wet=0.4)
+        elif idea == "stubborn":  # stays on its note, and knocks
+            say(lead, tune, v, 0.45)
+            for bar in {n[0] for n in tune}:
+                self.add(self.when(bar, self.beats - 0.5), drum("block") * 0.5, pan=0.7, wet=0.2)
         else:
             say(lead, tune, v, 0.45)
         if not second:
@@ -364,6 +381,17 @@ class Tune:
                 place = (bar - first) * self.beats + at + self.beats / 2
                 chord = self.chords[which][int(place // self.beats) % 4]
                 self.play(other, self.near(8 - step, chord), first, place, length * 0.94, v * 0.7, pan=0.85, wet=0.4)
+        elif idea == "back":  # answered by the same tune from its end to its start
+            for bar, at, step, length in tune:
+                place = 4 * self.beats - (bar - first) * self.beats - at - length
+                chord = self.chords[which][int(place // self.beats)]
+                self.play(other, self.near(step, chord) - 7 + up, first, place, length * 0.94, v * 0.65, pan=0.78, wet=0.4)
+        elif idea == "stretch":  # the first half of the tune again, drawn out to twice its length
+            for bar, at, step, length in tune:
+                place = ((bar - first) * self.beats + at) * 2
+                if place < 4 * self.beats:
+                    chord = self.chords[which][int(place // self.beats)]
+                    self.play(other, self.near(step, chord) + up, first, place, length * 1.9, v * 0.7, pan=0.74, wet=0.4)
         elif idea == "round":  # a second voice comes in one bar later
             for bar, at, step, length in tune:
                 chord = self.chords[which][(bar - first + 1) % 4]

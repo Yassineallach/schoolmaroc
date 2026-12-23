@@ -9,16 +9,24 @@ const WORLDS: Array[Dictionary] = [
 	{"file": "04_full", "name": "Full box", "color": "4eb05e"},
 	{"file": "05_itself", "name": "Nesting doll", "color": "28a6a0"},
 	{"file": "06_eat", "name": "Hungry", "color": "b2d546"},
-	{"file": "07_endless_in", "name": "Bottomless", "color": "a28da7"},
-	{"file": "08_endless_out", "name": "Night sky", "color": "6f7fd8"},
-	{"file": "09_next_door", "name": "Next door", "color": "e98095"},
-	{"file": "10_mirror", "name": "Mirror", "color": "68bde4"},
-	{"file": "11_company", "name": "Company", "color": "f5cd43"},
-	{"file": "12_eyes", "name": "Borrowed eyes", "color": "b59ce3"},
-	{"file": "13_deep_sky", "name": "Deep sky", "color": "5f8fbf"},
-	{"file": "14_together", "name": "Playtime", "color": "f0ad7f"},
-	{"file": "15_house_rules", "name": "House rules", "color": "73d4ac"},
-	{"file": "16_appendix", "name": "Odds and ends", "color": "c98a5a"},
+	{"file": "07_twins", "name": "Twins", "color": "d8557f"},
+	{"file": "08_round", "name": "Round trip", "color": "c9a83e"},
+	{"file": "09_endless_in", "name": "Bottomless", "color": "a28da7"},
+	{"file": "10_endless_out", "name": "Night sky", "color": "6f7fd8"},
+	{"file": "11_lost", "name": "Lost and found", "color": "7f8c9c"},
+	{"file": "12_next_door", "name": "Next door", "color": "e98095"},
+	{"file": "13_open", "name": "Open plan", "color": "97cf8f"},
+	{"file": "14_long", "name": "Long boxes", "color": "d9694c"},
+	{"file": "15_mirror", "name": "Mirror", "color": "68bde4"},
+	{"file": "16_small", "name": "Thimbles", "color": "ecaedb"},
+	{"file": "17_company", "name": "Company", "color": "f5cd43"},
+	{"file": "18_eyes", "name": "Borrowed eyes", "color": "b59ce3"},
+	{"file": "19_walls", "name": "Stubborn walls", "color": "a4775c"},
+	{"file": "20_deep_sky", "name": "Deep sky", "color": "5f8fbf"},
+	{"file": "21_together", "name": "Playtime", "color": "f0ad7f"},
+	{"file": "22_house_rules", "name": "House rules", "color": "73d4ac"},
+	{"file": "23_nuts", "name": "Hard nuts", "color": "a65394"},
+	{"file": "24_appendix", "name": "Odds and ends", "color": "c98a5a"},
 ]
 ## Main levels open past the last solved one, so one hard puzzle never stops play.
 const LOOKAHEAD := 2
@@ -30,6 +38,7 @@ const HOUSE_RULES := {
 }
 
 static var _levels: Array = []
+static var _mains := {}  # world -> how many main levels, asked for many times a frame by the map
 static var _schemes := {}  # level id -> number
 
 
@@ -64,7 +73,9 @@ static func is_side(world: int, index: int) -> bool:
 
 
 static func main_count(world: int) -> int:
-	return levels(world).filter(func(level: Dictionary) -> bool: return not level.side).size()
+	if not _mains.has(world):
+		_mains[world] = levels(world).filter(func(level: Dictionary) -> bool: return not level.side).size()
+	return _mains[world]
 
 
 static func solved_count(world: int, side: bool) -> int:
@@ -76,12 +87,12 @@ static func is_complete(world: int) -> bool:
 	return solved_count(world, false) + solved_count(world, true) == levels(world).size()
 
 
-## A world opens once all but LOOKAHEAD - 1 main levels of the one before are solved.
+## A world opens once two thirds of the main levels of the one before are solved.
 ## A world with solved levels stays open, so adding one before it locks nobody out.
 static func is_world_open(world: int) -> bool:
 	if world == 0 or Progress.open_all or solved_count(world, false) + solved_count(world, true) > 0:
 		return true
-	return is_world_open(world - 1) and solved_count(world - 1, false) >= main_count(world - 1) - LOOKAHEAD + 1
+	return is_world_open(world - 1) and solved_count(world - 1, false) * 3 >= main_count(world - 1) * 2
 
 
 static func is_level_open(world: int, index: int) -> bool:

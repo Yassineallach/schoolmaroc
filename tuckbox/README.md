@@ -31,6 +31,8 @@ game's levels and 250 made-up ones that mix every rule. `SEED=2 tests/run.sh` ma
     xvfb-run godot --path . --script tests/clicks.gd -- menus
     xvfb-run godot --path . --script tests/clicks.gd -- map
     xvfb-run godot --path . --script tests/clicks.gd -- play
+    xvfb-run godot --path . --script tests/clicks.gd -- rules
+    xvfb-run godot --path . --script tests/clicks.gd -- sound
 
 These press every control with real touch and key events and check what happened. They keep their
 own save file, so your progress is safe.
