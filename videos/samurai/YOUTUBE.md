@@ -1,11 +1,7 @@
 # Samouraïs — YouTube
 
 ## Titre
-Samouraïs et ninjas : la grande histoire des guerriers du Japon
-
-Autres titres possibles :
-- Qui étaient vraiment les samouraïs ?
-- Samouraïs, ninjas, rônin : les guerriers du Japon
+Les Guerriers du Japon: Samouraïs, Ninjas et Moines Guerriers - Histoire du Japon
 
 ## Description
 

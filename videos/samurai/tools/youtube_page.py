@@ -12,7 +12,7 @@ for n in range(31):
     if n in CH:
         s = 0 if n == 0 else int(t + 1); rows.append(f'{s // 60}:{s % 60:02d} {CH[n]}')
     t += F.act_len(n)
-TITLE = 'Samouraïs et ninjas : la grande histoire des guerriers du Japon'
+TITLE = 'Les Guerriers du Japon: Samouraïs, Ninjas et Moines Guerriers - Histoire du Japon'
 DESC = f'''Avant d’être des légendes, les samouraïs étaient des serviteurs. Comment sont-ils devenus les maîtres du Japon, et pourquoi ont-ils disparu ? Des premiers guerriers au service des seigneurs jusqu’à l’ère Meiji, ce film raconte aussi ceux qui ont vécu dans leur ombre ou à leurs côtés : les ninjas d’Iga et de Kôga, les 47 rônin, les moines-guerriers du mont Hiei, les arquebusiers de Nagashino, et la rivalité la plus célèbre du Japon, celle de Takeda Shingen et d’Uesugi Kenshin.
 
 Chapitres
@@ -41,10 +41,6 @@ if __name__ == '__main__':
 
 ## Titre
 {TITLE}
-
-Autres titres possibles :
-- Qui étaient vraiment les samouraïs ?
-- Samouraïs, ninjas, rônin : les guerriers du Japon
 
 ## Description
 
