@@ -15,6 +15,26 @@ def put(m, table):
     return ob
 
 
+NOTES = """THE WAYFINDER
+
+Size      1.3 m, faces -Y, feet at the origin.
+Actions   Idle, Walk, Run, Jump, Land, Turn_Left, Crouch, Climb, Reach, Pick_Up, Push, Pull_Lever, Inspect.
+          Pick one in the Action editor with Wayfinder_Rig selected.
+Rest pose Armature data > Rest Position.
+Face      The box beside the head (ctrl_face) has a slider for each expression: Custom Properties.
+Eyes      Move ctrl_eyes. Eyes_Follow on ctrl_face turns that off.
+Legs      ctrl_foot_l/r move the feet, ctrl_knee_l/r aim the knees. IK_Leg on the foot control: 1 or 0.
+Arms      Turn the arm bones. For IK set IK_Arm to 1 on ctrl_hand_l/r.
+Cloth     Bone collection Secondary: cape, skirts, tail, tassels, ribbons, hair. The actions have the
+          motion of these keyed. The front skirts and the tail also follow the thighs by drivers.
+Detail    The Subdivision modifiers are off in the viewport and on in renders.
+"""
+
+
+def notes():
+    bpy.data.texts.new("READ_ME").write(NOTES)
+
+
 def make(rigged=True):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s = bpy.context.scene
@@ -26,7 +46,9 @@ def make(rigged=True):
     studio.make()
     if rigged:
         import rig
-        rig.make(all_parts, obs)
+        import anim
+        anim.make(rig.make(all_parts, obs))
+        notes()
     return all_parts, obs
 
 
