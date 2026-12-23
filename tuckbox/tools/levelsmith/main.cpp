@@ -197,6 +197,129 @@ struct Proto {
 
 static bool isFrame(const Room& r, int x, int y) { return !r.has(x, y) || r.edge(x, y); }
 
+// ---- clean rooms ----------------------------------------------------------------
+// A room reads at a glance when its outline is simple, nothing floats in the middle, and its halves
+// match. The maker starts from such shapes and pays for every step away from them.
+
+static void block(Room& r, int x0, int y0, int w, int h, int v) {
+  for (int y = max(1, y0); y < min(r.n - 1, y0 + h); y++) for (int x = max(1, x0); x < min(r.n - 1, x0 + w); x++) if (!isFrame(r, x, y)) r.wall[y * r.n + x] = (uint8_t)v;
+}
+
+static void mirrorRoom(Room& r, bool across) {
+  for (int y = 1; y < r.n - 1; y++) for (int x = 1; x < r.n - 1; x++) if (!isFrame(r, x, y)) {
+    int X = across ? r.n - 1 - x : x, Y = across ? y : r.n - 1 - y;
+    if (across ? X < x : Y < y) r.wall[y * r.n + x] = r.wall[Y * r.n + X];
+  }
+}
+
+static void shape(Room& r, Rng& g) {
+  int n = r.n, in = n - 2, k = pick(g, 100);
+  block(r, 1, 1, in, in, 0);
+  if (in < 1) return;
+  if (in <= 3) {
+    if (k < 55) return;
+    if (k < 75) { bool row = g() & 1; int at = g() & 1 ? 1 : in; block(r, row ? 1 : at, row ? at : 1, row ? in : 1, row ? 1 : in, 1); }
+    else if (k < 90) { int x = g() & 1 ? 1 : in, y = g() & 1 ? 1 : in; block(r, x, y, 1, 1, 1); if (g() & 1) mirrorRoom(r, g() & 1); }
+    else block(r, n / 2, n / 2, 1, 1, 1);
+    return;
+  }
+  if (k < 25) return;
+  int w = max(2, in - pick(g, 3)), h = max(2, in - pick(g, 3));
+  int x0 = 1 + pick(g, in - w + 1), y0 = 1 + pick(g, in - h + 1);
+  if (k < 65) {  // a plain room, perhaps with an alcove or two
+    block(r, 1, 1, in, in, 1); block(r, x0, y0, w, h, 0);
+    int nooks = pick(g, 3);
+    while (nooks--) {
+      int side = pick(g, 4), at = pick(g, side & 1 ? h : w);
+      if (side == 0) block(r, x0 + at, y0 - 1, 1, 1, 0);
+      if (side == 2) block(r, x0 + at, y0 + h, 1, 1, 0);
+      if (side == 1) block(r, x0 + w, y0 + at, 1, 1, 0);
+      if (side == 3) block(r, x0 - 1, y0 + at, 1, 1, 0);
+    }
+  } else if (k < 88) {  // a corner taken out, or two that match
+    int a = 1 + pick(g, in / 2), b = 1 + pick(g, in / 2);
+    block(r, g() & 1 ? 1 : n - 1 - a, g() & 1 ? 1 : n - 1 - b, a, b, 1);
+    if (g() & 1) mirrorRoom(r, g() & 1);
+  } else {  // two halves with one way through
+    int at = 2 + pick(g, in - 2), gap = 1 + pick(g, in); bool row = g() & 1;
+    block(r, row ? 1 : at, row ? at : 1, row ? in : 1, row ? 1 : in, 1);
+    block(r, row ? gap : at, row ? at : gap, 1, 1, 0);
+  }
+}
+
+static double mess(const Room& r) {
+  int n = r.n;
+  auto W = [&](int x, int y) { return x < 0 || y < 0 || x >= n || y >= n || isFrame(r, x, y) || r.w(x, y); };
+  int corners = 0;
+  for (int y = 0; y <= n; y++) for (int x = 0; x <= n; x++) {
+    int a = W(x - 1, y - 1), b = W(x, y - 1), c = W(x - 1, y), d = W(x, y), k = a + b + c + d;
+    corners += k == 1 || k == 3 ? 1 : k == 2 && a == d ? 3 : 0;
+  }
+  vector<char> seen(n * n, 0); int loose = 0;
+  for (int i = 0; i < n * n; i++) {
+    if (seen[i] || !W(i % n, i / n)) continue;
+    vector<int> st{i}; seen[i] = 1; bool rim = false;
+    while (!st.empty()) {
+      int j = st.back(); st.pop_back(); int x = j % n, y = j / n; rim |= isFrame(r, x, y);
+      for (int d = 0; d < 4; d++) { int X = x + DX[d], Y = y + DY[d]; if (X >= 0 && Y >= 0 && X < n && Y < n && W(X, Y) && !seen[Y * n + X]) { seen[Y * n + X] = 1; st.push_back(Y * n + X); } }
+    }
+    loose += !rim;
+  }
+  // doorways side by side read as one opening
+  int gaps = 0, open = 0;
+  if (r.name != 'O') for (int d = 0; d < 4; d++) {
+    bool was = false, any = false;
+    for (int i = 0; i < n; i++) { int x = d & 1 ? (d == 1 ? r.ox + r.wd - 1 : r.ox) : i, y = d & 1 ? i : (d == 0 ? r.oy : r.oy + r.ht - 1); bool o = r.has(x, y) && !r.w(x, y); gaps += o && !was; any |= o; was = o; }
+    open += any;
+  }
+  bool ns = true, we = true, d1 = true, d2 = true;
+  for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) {
+    bool v = r.w(x, y);
+    we &= v == r.w(n - 1 - x, y); ns &= v == r.w(x, n - 1 - y); d1 &= v == r.w(y, x); d2 &= v == r.w(n - 1 - y, n - 1 - x);
+  }
+  return 0.9 * max(0, corners - 4) + 5.0 * loose + 1.5 * (gaps - open) - (ns || we ? 4.0 : d1 || d2 ? 2.0 : 0.0);
+}
+
+// How deliberate a handful of cells looks: in a row, side by side, or mirrored.
+static double pattern(const vector<Pos>& c) {
+  if (c.size() < 2) return 0;
+  int x0 = 99, x1 = -1, y0 = 99, y1 = -1;
+  for (auto& p : c) { x0 = min<int>(x0, p.x); x1 = max<int>(x1, p.x); y0 = min<int>(y0, p.y); y1 = max<int>(y1, p.y); }
+  auto has = [&](int x, int y) { for (auto& p : c) if (p.x == x && p.y == y) return true; return false; };
+  bool a = true, b = true;
+  for (auto& p : c) { a &= has(x0 + x1 - p.x, p.y); b &= has(p.x, y0 + y1 - p.y); }
+  bool line = x0 == x1 || y0 == y1;
+  double s = line ? 2.0 : 0.0;
+  if (line && x1 - x0 + y1 - y0 == (int)c.size() - 1) s += 1.0;
+  if (a || b) s += c.size() > 2 || !line ? 2.0 : 0.5;
+  return s;
+}
+
+static double placed(const vector<Pos>& cells, size_t rooms) {
+  double s = 0;
+  for (size_t r = 0; r < rooms; r++) { vector<Pos> c; for (auto& q : cells) if (q.r == (int)r) c.push_back(q); s += pattern(c); }
+  return s;
+}
+
+// Marks look at home side by side, and in corners and alcoves.
+static double goalCare(const vector<Room>& rooms, const vector<Pos>& at) {
+  double s = 1.2 * placed(at, rooms.size());
+  for (auto& q : at) {
+    if (q.r >= (int)rooms.size()) continue;
+    auto& r = rooms[q.r]; int k = 0;
+    for (int d = 0; d < 4; d++) { int x = q.x + DX[d], y = q.y + DY[d]; k += x < 0 || y < 0 || x >= r.n || y >= r.n || r.w(x, y); }
+    s += k >= 2 ? 0.8 : 0;
+  }
+  return s;
+}
+
+static double untidy(const Proto& p) {
+  double s = 0;
+  for (auto& r : p.rooms) s += mess(r);
+  vector<Pos> g; for (auto& q : p.goals) g.push_back(q.p);
+  return s - placed(p.pos, p.rooms.size()) - goalCare(p.rooms, g);
+}
+
 static Pos freeCell(Proto& p, const string& in, Rng& g) {
   for (int t = 0; t < 400; t++) {
     char c = in[pick(g, (int)in.size())];
@@ -214,6 +337,7 @@ static Pos freeCell(Proto& p, const string& in, Rng& g) {
 static Proto sprout(const Recipe& rc, Rng& g) {
   Proto p;
   auto add = [&](char name, int n, int doors, int wd = 0, int ht = 0) {
+    if (name == 'O' && n == 7) n += pick(g, 3);
     Room r; r.name = name; r.n = n; r.wall.assign(n * n, 0);
     Level::narrow(r, wd ? wd : n, ht ? ht : n);
     Level::frame(r, doors);
@@ -222,7 +346,7 @@ static Proto sprout(const Recipe& rc, Rng& g) {
       if (n % 2 == 0) shutMiddle(r);
       else for (int y : {r.oy, r.oy + r.ht - 1}) for (int x : {r.ox, r.ox + r.wd - 1}) r.wall[y * n + x] = n > 1;
     }
-    for (int y = 1; y < n - 1; y++) for (int x = 1; x < n - 1; x++) if (!isFrame(r, x, y) && (g() % 1000) < rc.walls * 1000) r.wall[y * n + x] = 1;
+    shape(r, g);
     p.rooms.push_back(r);
   };
   if (rc.outer) add('O', rc.outer, 0);
@@ -266,7 +390,13 @@ static void mutate(Proto& p, const Recipe& rc, Rng& g) {
   int times = 1 + pick(g, 3);
   while (times--) {
     int k = pick(g, 10);
-    if (k < 5) {
+    if (k < 3) {
+      Room& R = p.rooms[pick(g, (int)p.rooms.size())]; int how = pick(g, 5);
+      if (how == 0) shape(R, g);
+      else if (how == 1) mirrorRoom(R, g() & 1);
+      else block(R, 1 + pick(g, R.n - 2), 1 + pick(g, R.n - 2), 1 + pick(g, 3), 1 + pick(g, 3), pick(g, 2));
+      for (size_t b = 0; b < p.pos.size(); b++) if (p.rooms[p.pos[b].r].w(p.pos[b].x, p.pos[b].y)) { Pos q = freeCell(p, p.in[b], g); if (q.r >= 0) p.pos[b] = q; }
+    } else if (k < 5) {
       int r = pick(g, (int)p.rooms.size()); Room& R = p.rooms[r];
       int x = pick(g, R.n), y = pick(g, R.n);
       if (isFrame(R, x, y)) {
@@ -370,7 +500,10 @@ static Found evaluate(Proto p, const Recipe& rc, size_t cap) {
       }
       if (rc.innerGoal && !deep) ok = false;
       if (!ok) continue;
-      double w = worth(t, q.back().depth, rc);
+      vector<Pos> marks;
+      for (int w : sim.s.who) if (w >= 0) marks.push_back(sim.s.p[w]);
+      for (int b : goalBoxes) if (!sim.s.controlled(b)) marks.push_back(sim.s.p[b]);
+      double w = 0.6 * worth(t, q.back().depth, rc) + 1.6 * goalCare(p.rooms, marks);
       if (w > best.score) { best.score = w; bestNode = (int)q.size() - 1; }
     }
   }
@@ -384,8 +517,8 @@ static Found evaluate(Proto p, const Recipe& rc, size_t cap) {
   }
   for (int i = bestNode; q[i].parent >= 0; i = q[i].parent) best.sol += DN[q[i].d];
   reverse(best.sol.begin(), best.sol.end());
-  // clutter costs a little
-  for (auto& r : p.rooms) for (int y = 1; y < r.n - 1; y++) for (int x = 1; x < r.n - 1; x++) if (r.w(x, y)) best.score -= 0.15;
+  for (auto& r : p.rooms) best.score -= 1.3 * mess(r);
+  best.score += 1.6 * placed(p.pos, p.rooms.size());
   if (q.size() >= cap) best.score -= 5;  // sprawling puzzles are aimless ones
   best.p = p;
   return best;
@@ -444,6 +577,65 @@ static Proto tidy(Proto p, const Recipe& rc, size_t cap) {
   return p;
 }
 
+// A piece that is never pushed, entered or left in the solution is only there to mislead.
+static bool idle(const Proto& p, const string& sol) {
+  Level L = p.level(); Sim sim(L);
+  size_t nb = p.boxes.size();
+  vector<char> used(nb, 0);
+  for (size_t b = 0; b < nb; b++) if (p.boxes[b].kind == INF || p.boxes[b].kind == EPS) used[b] = 1;  // they catch, and need not move
+  for (char c : sol) {
+    State was = sim.s; sim.step((int)(strchr(DN, c) - DN));
+    for (size_t b = 0; b < nb; b++) {
+      if (!(was.p[b] == sim.s.p[b]) || sim.s.controlled((int)b)) used[b] = 1;
+      if (was.p[b].r != sim.s.p[b].r) for (size_t k = 0; k < nb; k++) if (p.boxes[k].inner >= 0 && (p.boxes[k].inner == was.p[b].r || p.boxes[k].inner == sim.s.p[b].r)) used[k] = 1;
+    }
+  }
+  return find(used.begin(), used.end(), 0) != used.end();
+}
+
+// Straighten walls and line things up for as long as the same idea stays unavoidable.
+static Proto polish(Proto p, const Recipe& rc, size_t cap, Rng& g, double seconds) {
+  auto t0 = chrono::steady_clock::now();
+  Search s0 = bfs(p.level(), cap, true);
+  if (s0.goal < 0) return p;
+  int len0 = (int)s0.path(s0.goal).size();
+  int lo = max(3, len0 * 2 / 3), hi = max(rc.maxLen, len0) + 2;
+  double cost = untidy(p) + 0.8 * log2((double)s0.st.size());
+  for (int stale = 0; stale < 260 && chrono::duration<double>(chrono::steady_clock::now() - t0).count() < seconds; stale++) {
+    Proto q = p;
+    int k = pick(g, 12);
+    if (k < 5) {
+      Room& R = q.rooms[pick(g, (int)q.rooms.size())];
+      if (k == 0) mirrorRoom(R, g() & 1);
+      else if (k == 1) { int v = pick(g, 2); bool row = g() & 1; int at = 1 + pick(g, R.n - 2); block(R, row ? 1 : at, row ? at : 1, row ? R.n : 1, row ? 1 : R.n, v); }
+      else block(R, 1 + pick(g, R.n - 2), 1 + pick(g, R.n - 2), 1 + pick(g, 3), 1 + pick(g, 3), pick(g, 3) == 0);
+    } else if (k < 9) {
+      int b = pick(g, (int)q.pos.size()), d = pick(g, 4), far = 1 + pick(g, 2);
+      q.pos[b].x += (int8_t)(DX[d] * far); q.pos[b].y += (int8_t)(DY[d] * far);
+      int n = q.rooms[q.pos[b].r].n;
+      if (q.pos[b].x < 0 || q.pos[b].y < 0 || q.pos[b].x >= n || q.pos[b].y >= n) continue;
+    } else {
+      auto& a = q.goals[pick(g, (int)q.goals.size())].p; int d = pick(g, 4), far = 1 + pick(g, 2);
+      a.x += (int8_t)(DX[d] * far); a.y += (int8_t)(DY[d] * far);
+    }
+    if (!valid(q)) continue;
+    bool fine = true;
+    for (size_t i = 0; i < q.goals.size() && fine; i++) {
+      Pos a = q.goals[i].p; auto& R = q.rooms[a.r];
+      fine = a.x >= 0 && a.y >= 0 && a.x < R.n && a.y < R.n && !R.w(a.x, a.y);
+      for (size_t j = 0; j < i; j++) fine &= !(q.goals[j].p == a);
+    }
+    if (!fine || untidy(q) > cost) continue;
+    Search s = bfs(q.level(), cap, true);
+    if (s.goal < 0) continue;
+    string sol = s.path(s.goal);
+    double c = untidy(q) + 0.8 * log2((double)s.st.size());
+    if (c >= cost - 1e-9 || (int)sol.size() < lo || (int)sol.size() > hi || idle(q, sol) || !essential(q, rc, cap)) continue;
+    p = q; cost = c; stale = 0;
+  }
+  return p;
+}
+
 static string emit(const Proto& p, const string& id, const string& sol, const string& note) {
   ostringstream o;
   o << "level " << id << "\n; " << note << "\n";
@@ -487,33 +679,47 @@ static int make(const char* file, const string& name, int count, double seconds,
   vector<pair<double, string>> results;
   auto t0 = chrono::steady_clock::now();
   auto spent = [&] { return chrono::duration<double>(chrono::steady_clock::now() - t0).count(); };
+  auto keep = [&](const Proto& done, const string& sol, double score, const string& kin, int id) {
+    Level L = done.level(); Events e = replay(L, sol);
+    Search all = bfs(L, 200000, false);
+    ostringstream note;
+    note << name << " score " << (int)score << " len " << sol.size() << " states " << all.st.size() << " kin " << kin << " mess " << (int)round(untidy(done));
+    for (int k = ENTER; k < EVENTS; k++) if (e[k]) note << " " << EVENT_NAMES[k] << " " << e[k];
+    lock_guard<mutex> lk(mu);
+    results.push_back({score, emit(done, name + "-" + to_string(id) + "-" + to_string(results.size()), sol, note.str())});
+  };
   auto work = [&](int id) {
     Rng g(seed * 977 + id);
-    while (spent() < seconds) {
-      Proto p; Found cur;
-      for (int t = 0; t < 30; t++) { Proto q = sprout(rc, g); if (!valid(q)) continue; Found f = evaluate(q, rc, 8000); if (f.score > cur.score) cur = f; }
+    for (int round = 0; spent() < seconds; round++) {
+      Found cur;
+      for (int t = 0; t < 30; t++) { Proto q = sprout(rc, g); if (!valid(q)) continue; Found f = evaluate(q, rc, 5000); if (f.score > cur.score) cur = f; }
       double T = 8;
       Found top;
-      for (int it = 0; it < 500 && spent() < seconds; it++, T *= 0.988) {
+      for (int it = 0; it < 260 && spent() < seconds * 1.3; it++, T *= 0.975) {
         Proto q = cur.p; mutate(q, rc, g);
         if (!valid(q)) continue;
-        Found f = evaluate(q, rc, 25000);
+        Found f = evaluate(q, rc, 15000);
         if (f.score > cur.score || exp((f.score - cur.score) / T) * 1000 > (g() % 1000)) {
           cur = f;
-          if (f.score > top.score && solveLen(f.p, 200000).size() == f.sol.size() && essential(f.p, rc, 200000)) top = f;
+          if (f.score > top.score && solveLen(f.p, 100000).size() == f.sol.size() && !idle(f.p, f.sol) && essential(f.p, rc, 100000)) top = f;
         }
       }
-      if (top.score < 0) continue;
-      Proto done = tidy(top.p, rc, 200000);
+      if (top.score < -1e8) continue;
+      Proto done = polish(tidy(top.p, rc, 100000), rc, 100000, g, 2.5);
       string sol = solveLen(done, 400000);
-      if ((int)sol.size() < rc.minLen) continue;
-      Level L = done.level(); Events e = replay(L, sol);
-      Search all = bfs(L, 200000, false);
-      ostringstream note;
-      note << name << " score " << (int)top.score << " len " << sol.size() << " states " << all.st.size();
-      for (int k = ENTER; k < EVENTS; k++) if (e[k]) note << " " << EVENT_NAMES[k] << " " << e[k];
-      lock_guard<mutex> lk(mu);
-      results.push_back({top.score, emit(done, name + "-" + to_string(id) + "-" + to_string(results.size()), sol, note.str())});
+      if ((int)sol.size() < rc.minLen || idle(done, sol)) continue;
+      string kin = to_string(seed) + "." + to_string(id) + "." + to_string(round);
+      keep(done, sol, top.score, kin, id);
+      // The same rooms again with one thing moved, to ask for more.
+      Recipe more = rc; more.minLen = (int)sol.size() + 5; more.maxLen = (int)sol.size() + 20;
+      Found twist;
+      for (int it = 0; it < 45; it++) {
+        Proto q = done; int b = pick(g, (int)q.pos.size()); Pos c = freeCell(q, q.in[b], g);
+        if (it && c.r >= 0) q.pos[b] = c;
+        Found f = evaluate(q, more, 15000);
+        if (f.score > twist.score && (int)f.sol.size() >= more.minLen && !idle(f.p, f.sol) && solveLen(f.p, 100000).size() == f.sol.size() && essential(f.p, rc, 100000)) twist = f;
+      }
+      if (twist.score > -1e8) keep(twist.p, twist.sol, twist.score, kin, id);
     }
   };
   vector<thread> ts;

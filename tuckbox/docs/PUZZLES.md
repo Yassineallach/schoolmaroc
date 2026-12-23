@@ -1,0 +1,75 @@
+# Puzzle design: what the original does, and how Tuckbox follows it
+
+Research done 23 December 2026. *Read* means the source itself was opened. *Counted* means it was measured by script.
+Nothing here copies a level: only lengths and counts were taken from the published solutions.
+
+## What the designer says
+
+From Patrick Traynor's own talk slides, GDC 2024 ([slides][gdc], read) and their page of level ideas
+([ideas][ideas], read). The spoken talk itself could not be opened, only its slides and two summaries.
+
+| What they do | In their words |
+|---|---|
+| Puzzles show off the rules, they do not try to beat the player | "To showcase/communicate, not challenge/stump" |
+| One forced idea per level | "Find an interaction and force it" |
+| As easy as it can be while the idea still shows | "Removed some solution steps", "Trimmed possibility space", "Kept things bite sized" |
+| Some levels only show something | "Show" levels |
+| The same idea comes back with a twist | "Investigate variations", four rooms that differ by a few boxes |
+| Simple, striking layouts | "Try interesting or extreme geometry" |
+| Ideas meet in pairs | "Enumerate mechanic pairs" |
+| Most drafts are thrown away | "364 shipping puzzles, over 600 unused drafts" |
+| Watching people play fixed the rest | About 15 full-game playtests on video, with new players each time |
+
+The rooms shown on the slides are mostly plain rectangles with zero to two alcoves. Boxes stand in rows, corners or mirrored
+pairs, and goals sit side by side. Loose wall blocks are rare.
+
+## The original in numbers
+
+Counted from two published lists of solutions ([one][steamah], [two][gamepretty]). They cover all 364 levels.
+The solutions were typed in by players, so they are not always the shortest.
+
+| | Original | Tuckbox 0.8.0 | Tuckbox 0.9.0 |
+|---|---|---|---|
+| Levels | 364 | 364 | 364 |
+| Worlds | 23, holding 3 to 38 levels | 24, holding 13 to 19 | 24, holding 13 to 19 |
+| Optional levels | 154 (42%) | 97 (27%) | not measured yet |
+| Typical main level | 39 moves as typed, not counting the Challenge world | 17 moves at best | not measured yet |
+| Corners in the biggest room | about 4 to 8, judged by eye from the slides | 14.7 | not measured yet |
+| Loose wall blocks per level | almost none, judged by eye | 0.9 | not measured yet |
+| Mirrored room outline | most, judged by eye | 28% | not measured yet |
+
+## What predicts difficulty
+
+One study timed people on classic box-pushing puzzles ([Jarušek and Pelánek 2010][study], read). Rank correlation with
+the median solving time:
+
+| Measure | Rank correlation |
+|---|---|
+| Number of positions | -0.07 |
+| Length of the shortest solution | 0.47 |
+| Moves that seem to go the wrong way | 0.69 |
+| How often you must switch between boxes | 0.74 |
+| How hard it is to split into two separate jobs | 0.82 |
+
+So a long solution is a weak sign of difficulty. Having to go back and forth between boxes is a strong one, and `make` rewards it.
+
+## How levels are made now
+
+1. **Clean rooms first.** `make` draws plain rooms, rooms with an alcove or two, a corner cut out, or two halves.
+   Corners, loose blocks and scattered doorways all cost points. Mirrored outlines earn them.
+2. **One idea, unavoidable.** Each recipe names a rule. Switch that rule off and the level must have no solution.
+3. **Nothing idle.** A piece that is never moved, entered or left is removed, or the level is dropped.
+4. **Polish.** Walls are straightened, pieces lined up and wrong turns closed off for as long as the idea stays unavoidable.
+5. **Twist.** The same rooms are tried again with one piece moved, to ask for more. The two are played back to back.
+6. **Order.** Short show levels come first, then ideas from easy to hard. The hardest six of each world are extras.
+
+## What a script cannot do
+
+The original was shaped by a person who noticed surprises, and by about 15 people who were watched while playing. Tuckbox has had
+neither. The levels are proven solvable and each one forces its rule. Whether they are fun is still unknown.
+
+[gdc]: https://media.gdcvault.com/gdc2024/Slides/GDC+slide+presentations/Traynor_Patrick_SystemCentricPuzzle.pdf
+[ideas]: https://cwpat.me/misc/puzzle-level-idea-strategies/
+[steamah]: https://steamah.com/patricks-parabox-direction-input-walkthrough-for-all-levels/
+[gamepretty]: https://gamepretty.com/patricks-parabox-walkthrough-all-achievements-levels-guide/
+[study]: https://www.fi.muni.cz/~xpelanek/publications/stairs2010-final.pdf
