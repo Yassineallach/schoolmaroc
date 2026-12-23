@@ -58,8 +58,8 @@ struct State {
   bool controlled(int b) const { return who[0] == b || who[1] == b; }
 };
 
-enum Event { PUSH, ENTER, BOXENTER, EXIT, BOXEXIT, EAT, INFOUT, EPSIN, SIDE, CROSS, ASIDE, FLIP, POSSESS, INFOUT2, EPSIN2, EXTRUDE, INNER, EVENTS };
-constexpr const char* EVENT_NAMES[EVENTS] = {"push", "enter", "boxenter", "exit", "boxexit", "eat", "inf", "eps", "side", "cross", "aside", "flip", "possess", "inf2", "eps2", "extrude", "innerpush"};
+enum Event { PUSH, ENTER, BOXENTER, EXIT, BOXEXIT, EAT, INFOUT, EPSIN, SIDE, CROSS, ASIDE, FLIP, POSSESS, INFOUT2, EPSIN2, EXTRUDE, INNER, SWAP, EVENTS };
+constexpr const char* EVENT_NAMES[EVENTS] = {"push", "enter", "boxenter", "exit", "boxexit", "eat", "inf", "eps", "side", "cross", "aside", "flip", "possess", "inf2", "eps2", "extrude", "innerpush", "swap"};
 struct Events {
   std::array<int, EVENTS> n{};
   int& operator[](int e) { return n[e]; }
@@ -186,10 +186,25 @@ class Sim {
       active = c; chainN = 0; pinned = false;
       const State before = s;
       const Events evb = ev;
-      if (move(e, s.flipped(e) ? mirrored(d) : d)) any = true;
+      if (move(e, s.flipped(e) ? mirrored(d) : d) && handOver(before)) any = true;
       else { s = before; ev = evb; }
     }
     return any;
+  }
+
+  bool holdsItself(const State& t, size_t b) const { return L.boxes[b].kind == ROOM && t.p[b].r == L.boxes[b].inner; }
+  // Not a rule of the game, but an idea levels are made around: a room that held itself no longer does,
+  // and one that did not now does. False when that is switched off.
+  bool handOver(const State& before) {
+    for (size_t b = 0; b < L.boxes.size(); b++) {
+      if (!holdsItself(s, b) || holdsItself(before, b) || holdsItself(L.start, b)) continue;
+      for (size_t a = 0; a < L.boxes.size(); a++) if (holdsItself(L.start, a) && !holdsItself(s, a)) {
+        if (!L.rules.on[SWAP]) return false;
+        ev[SWAP]++;
+        return true;
+      }
+    }
+    return true;
   }
 
   bool solved() const {

@@ -488,7 +488,7 @@ static double worth(const Tally& t, int depth, const Recipe& rc) {
   double s = 2.5 * min<int>(t.turns, 9) + 1.5 * min<int>(t.n[ENTER] + t.n[EXIT], 6) + 3.0 * min<int>(t.n[BOXENTER] + t.n[BOXEXIT], 5);
   s += 8.0 * upTo(EAT, 2) + 10.0 * upTo(INFOUT, 1) + 10.0 * upTo(EPSIN, 1) + 5.0 * upTo(SIDE, 3);
   s += 6.0 * upTo(CROSS, 3) + 5.0 * upTo(ASIDE, 2) + 4.0 * upTo(FLIP, 4) + 8.0 * upTo(POSSESS, 4);
-  s += 12.0 * upTo(INFOUT2, 1) + 12.0 * upTo(EPSIN2, 1) + 8.0 * upTo(EXTRUDE, 3) + 5.0 * upTo(INNER, 4);
+  s += 12.0 * upTo(INFOUT2, 1) + 12.0 * upTo(EPSIN2, 1) + 8.0 * upTo(EXTRUDE, 3) + 5.0 * upTo(INNER, 4) + 8.0 * upTo(SWAP, 3);
   s -= 0.25 * depth;  // ideas, not walking
   if (depth < rc.minLen) s -= 5.0 * (rc.minLen - depth);
   if (depth > rc.maxLen) s -= 4.0 * (depth - rc.maxLen);

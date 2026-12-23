@@ -350,6 +350,15 @@ class Tune:
                 self.play(lead, step + up, bar, at, 0.3, v, pan=0.42, wet=0.3, echo=0.2)
                 if length >= 1:
                     self.play(other, step + up + 7, bar, at + 0.5, 0.2, v * 0.5, pan=0.75, wet=0.4)
+        elif idea == "trade":  # halfway through, the two change places: the one that led now follows
+            def leads(n):
+                return ((n[0] - first) // 2 + half) % 2 == 0
+            for n in tune:
+                say(lead if leads(n) else other, [n], v, 0.25 if leads(n) else 0.75)
+                if second and n[3] >= 1:
+                    chord = self.chords[which][(n[0] - first) % 4]
+                    say(other if leads(n) else lead, [(n[0], n[1], self.near(n[2] - 2, chord), n[3])], v * 0.6, 0.75 if leads(n) else 0.25)
+            return
         elif idea == "aside":  # comes in at the middle, then slips out at one side, off the beat
             say(lead, tune, v, 0.5)
             for i, (bar, at, step, length) in enumerate(tune):

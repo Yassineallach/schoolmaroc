@@ -46,6 +46,9 @@ ignored.
     ./levelsmith check levels/*.txt          # length, and which rules each level cannot do without
     ./levelsmith make tools/levelsmith/recipes.txt eat-b 10 60 1 > candidates.txt
 
+One name under `need` is an idea and not a rule: `swap` means that a room holding itself stops doing so and
+another room starts. Nothing in the game knows the word. The script uses it to refuse levels that can avoid it.
+
 `make` evolves random layouts for the given seconds and keeps those where the rules named under
 `need` are unavoidable. `truly` also asks that the level plays differently without its mirrors, because
 one mirrored box alone is the same as a box with its contents swapped. It finds candidates. Someone
@@ -53,6 +56,6 @@ still has to pick.
 
 Each try starts from one room outline and keeps it. `PUZZLES.md` says why, and how a world is put in order.
 
-332 of the 364 levels were chosen by script from what `make` found, and 32 are older ones that were kept.
+345 of the 377 levels were chosen by script from what `make` found, and 32 are older ones that were kept.
 The script wants a few short levels to open each world, a mix of outlines, no rule used before the world
 that teaches it, and no two in a world whose solutions are nearly the same when turned or mirrored. They are proven solvable. Nobody has playtested them yet.

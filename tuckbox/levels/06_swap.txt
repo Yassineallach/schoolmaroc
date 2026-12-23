@@ -1,0 +1,251 @@
+; A room that holds itself can hand that over to another one.
+
+level swap-1
+room A
+###.###
+#.....#
+#.....#
+BA.p...
+#.....#
+#.....#
+###.###
+room B
+#####
+#...#
+#....
+#*@.#
+#####
+solution lllluldrdl
+
+level swap-2
+room A
+###B###
+#.Ayp.#
+#.....#
+#.....#
+#.....#
+#.....#
+###.###
+room B
+##.##
+#####
+##*##
+##*##
+##@##
+solution dlllurdruuuu
+
+level swap-3
+room A
+=========
+=========
+#########
+#########
+.###*p*AB
+#########
+#########
+=========
+=========
+room B
+#####
+#...#
+..y.#
+#..*#
+#####
+over A 5 4 @
+solution rrrrurrdllllrllrrr
+
+level swap-4
+room A
+###B###
+#..A..#
+#.....#
+#......
+#..p..#
+#..y.*#
+###.###
+room B
+##.##
+#*..#
+#@...
+#...#
+##.##
+solution ldrrldduuuuruldl
+
+level swap-5
+room A
+#######
+#.....#
+#.....#
+#p..yAB
+#.....#
+##....#
+#######
+room B
+##.##
+#####
+@*.#*
+#####
+##.##
+solution urrrrdulldrrlddrulurrrr
+
+level swap-6
+room A
+###.###
+#.p.B.#
+#.....#
+###.###
+#..A..#
+#..y..#
+###.###
+room B
+##@##
+##*##
+.#*#.
+#####
+##.##
+solution rdrruldlddrdlulddddddulldrurdddu
+
+level swap-7
+room A
+=========
+=========
+#########
+###.....#
+###p...AB
+###...*@#
+#########
+=========
+=========
+room B
+##.##
+#*y.#
+....#
+###*#
+##.##
+solution rrrrrrrudrrurrduludldrurdduullluldrd
+
+level swap-8
+side
+room A
+#######
+##...##
+#.....#
+BAp....
+#.....#
+##...##
+###.###
+room B
+##.##
+##C.#
+.#...
+##*@#
+##.##
+room C
+#####
+#...#
+#...#
+#...#
+##.##
+over A 0 3 *
+solution llldluuuuruulddddudrddlld
+
+level swap-9
+side
+room A
+#######
+#.....#
+#.....#
+BAp#..#
+#.....#
+#.....#
+#######
+room B
+##@##
+#...#
+#....
+#####
+##*##
+solution lllulldrrrrurdllrrdrdluuldd
+
+level swap-10
+side
+twin T A
+room A
+###.###
+##*@*.#
+#..p..#
+.......
+#.....#
+#..A..#
+###B###
+room B
+##.##
+#...#
+#.yT.
+#####
+##.##
+solution dddddldrurddldrrrrdruudrrrrr
+
+level swap-11
+side
+room A
+=========
+=========
+#########
+###.....#
+###.p..AB
+###*...@#
+#########
+=========
+=========
+room B
+##.##
+#*y.#
+....#
+###*#
+##.##
+solution rrrrrrudrrurrduludldrurdduullluldrdlllrrr
+
+level swap-12
+side
+room A
+#######
+#.....#
+#.....#
+BAp#..#
+#.....#
+#.....#
+#######
+room B
+##*##
+#.@.#
+#....
+#####
+##.##
+solution lllulldrrrrdrullrrurulddlurullul
+
+level swap-13
+side
+room A
+###B###
+#..A..#
+#.....#
+#####.#
+#..p..#
+#.....#
+#######
+room B
+#####
+#####
+#*C.#
+#...#
+##.##
+room C
+#####
+#...#
+.....
+#...#
+#####
+over A 3 0 @
+over B 2 2 *
+solution rruuulluurulddddllurdruuurullrdduullulldrrrld

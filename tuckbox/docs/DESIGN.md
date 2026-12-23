@@ -21,7 +21,7 @@ style. Dial: ENERGY 2 / RHYTHM 2 / MOTION 2.
 | Bagel Fat One for titles | Heavy rounded letters that look cut from the same wood |
 | Gabarito for everything else | Drawn for a maths learning platform: plain, friendly, clear at small sizes |
 | Levels stand about in their world, joined by paths, with extras on red side branches | Order, choice and what is optional can be read without words |
-| Each world has its own piece of music, built on the idea it teaches (`tools/audio/score.py`) | Mirror answers itself upside down, Company is a round, Side doors slips its tune out at one side, Nesting doll plays at three speeds at once, Lost and found loses its tune a note at a time |
+| Each world has its own piece of music, built on the idea it teaches (`tools/audio/score.py`) | Mirror answers itself upside down, Company is a round, Side doors slips its tune out at one side, the two voices of Swap shop change places, Nesting doll plays at three speeds at once, Lost and found loses its tune a note at a time |
 | Choosing a level is a map you walk, made of boxes with the real puzzles inside | The menu teaches the idea of the game: places are inside boxes, and you get in by pushing |
 | Boxes on the map can also be tapped, and Play goes straight to the next puzzle | Walking is for looking around. Nobody has to walk to carry on |
 | Holding an arrow never starts a level | A long walk would otherwise end in a puzzle by accident |

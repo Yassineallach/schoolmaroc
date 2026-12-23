@@ -1,6 +1,6 @@
-# Delivery gate, version 0.10.0
+# Delivery gate, version 0.11.0
 
-Checked on 23 December 2026. Versions 0.3.0 to 0.10.0 were checked on the desktop build only, 0.10.0 at
+Checked on 23 December 2026. Versions 0.3.0 to 0.11.0 were checked on the desktop build only, 0.11.0 at
 1784x824, 1280x720 and 1366x1024. Version 0.2.0 was checked on an Android 10 emulator (2280x1080) and on the desktop at
 892x412 and 1600x1200. Not checked on a physical phone.
 
@@ -49,11 +49,11 @@ Checked on 23 December 2026. Versions 0.3.0 to 0.10.0 were checked on the deskto
 
 ## Click-through
 
-Automated, with real touch and key events (228 checks, 0 failed): locked world, settings, the six
+Automated, with real touch and key events (233 checks, 0 failed): locked world, settings, the six
 switches and the test switch on and off, forget progress (keep, and forget), close by button, by
 tapping outside and by Escape. On the map: tap a world, tap a locked level, Back, walk into a world and
 out of it, Escape, swipe from on top of a box, bump into walls and shut boxes, push into a level, tap a
-level, hold an arrow against a level, and every level of all 24 worlds has free floor in front of it. In a
+level, hold an arrow against a level, and every level of all 25 worlds has free floor in front of it. In a
 level: one swipe is one step, a finger left down keeps going and stops when lifted, the arrow buttons
 switched on in the middle of a level, four arrows, undo, redo,
 restart, undo of a restart, swipe, keyboard, menu in a level, back to the puzzle, choose another

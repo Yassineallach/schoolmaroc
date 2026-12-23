@@ -1483,3 +1483,84 @@ goals A
 ban cross eat
 need side
 len 4 14
+
+; Swap shop: a room that holds itself gives that up, and another room holds itself instead
+recipe swap-a
+ban inf
+outer 0
+room A 7 A
+room B 5 A
+crates 0
+player A
+goals A
+need swap
+walls 0.2
+len 5 40
+recipe swap-b
+ban inf
+outer 0
+room A 7 A
+room B 5 A
+crates 1 AB
+player A
+goals yB
+need swap
+walls 0.2
+len 12 60
+recipe swap-c
+ban inf
+outer 0
+room A 7 A
+room B 5 A
+crates 1 A
+player A
+goals yA
+need swap
+walls 0.2
+len 12 60
+recipe swap-d
+ban inf
+outer 0
+room A 7 A
+room B 7 A
+crates 1 AB
+player B
+goals y
+need swap enter
+walls 0.2
+len 12 60
+recipe swap-e
+ban inf
+outer 0
+room A 7 A
+room B 5 A
+room C 5 AB
+crates 0
+player A
+goals BC
+need swap
+walls 0.2
+len 14 70
+recipe swap-f
+ban inf
+outer 0
+room A 7 A
+room B 5 A
+twin T A AB
+crates 1 AB
+player A
+goals yB
+need swap
+walls 0.2
+len 14 60
+recipe swap-g
+ban inf
+outer 0
+room A 9x5 A
+room B 5 A
+crates 1 AB
+player A
+goals yAB
+need swap boxenter
+walls 0.2
+len 14 70

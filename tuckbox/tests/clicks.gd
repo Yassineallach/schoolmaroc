@@ -31,7 +31,7 @@ func _run() -> void:
 	match OS.get_cmdline_user_args()[0]:
 		"play": await _play()
 		"rules": await _rules(["twins-1", "round-1", "lost-1", "next-1", "open-1", "long-1", "mirror-1"])
-		"rules2": await _rules(["small-1", "company-1", "company-2", "eyes-1", "walls-1", "house-1", "house-3", "house-5"])
+		"rules2": await _rules(["small-1", "company-1", "company-2", "eyes-1", "walls-1", "swap-1", "house-1", "house-3", "house-5"])
 		"sound": await _sound()
 		"pad": await _pad()
 		"map":
@@ -490,7 +490,7 @@ func _play() -> void:
 	await _tap(_named(_main, "Try the extras"))
 	await _wait(0.5)
 	_check("Try the extras opens the first one", _main._screen.world == 0 and _main._screen.index == last + 1)
-	_main._open_game(5, 0, Rect2())
+	_main._open_game(6, 0, Rect2())
 	await _wait(0.5)
 	await _solve(_main._screen)
 	_check("a level with a side doorway is solved", _main._screen._solved_box.visible)
