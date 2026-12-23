@@ -12,10 +12,10 @@ const DEFAULTS := {
 	"live_check": true, "errors": "both", "show_check": true, "count": true, "auto_colour": true,
 	"text_size": 1.0, "left_handed": false, "reduced_motion": false, "high_contrast": false,
 	"read_aloud": false, "reader_offered": false, "palette": "jewel", "patterns": false,
-	"quality": "balanced", "island_look": "painted", "frame_rate": 60.0, "tool": "both",
+	"quality": "balanced", "frame_rate": 60.0, "tool": "both",
 }
 const CHOICES := {"errors": ["both", "cards", "off"], "text_size": [1.0, 1.25, 1.5, 2.0],
-	"palette": ["jewel", "dusk", "meadow", "clear"], "quality": ["battery", "balanced", "best"], "island_look": ["painted", "flat"], "frame_rate": [30.0, 60.0, 0.0]}
+	"palette": ["jewel", "dusk", "meadow", "clear"], "quality": ["battery", "balanced", "best"], "frame_rate": [30.0, 60.0, 0.0]}
 const LOOKS: Array[String] = ["text_size", "left_handed", "high_contrast", "palette", "patterns"]
 const BACKUP := "LEADSAVE1."
 const VERSION := 9

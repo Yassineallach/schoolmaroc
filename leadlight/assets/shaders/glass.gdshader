@@ -210,8 +210,9 @@ void fragment() {
 		col = mix(col, col * 0.45, cut_in.y * 0.7);
 		col = mix(col, vec3(1.0, 0.98, 0.93), cut_in.x * mix(0.72, 1.0, strong));
 
-		// Shadow of the lead on the glass.
-		col *= mix(0.62, 1.0, smoothstep(0.012, 0.012 + 1.4 / cell, gap));
+		// Soft shadow of the lead on the glass, and light caught along its rim.
+		col *= mix(vec3(0.5, 0.47, 0.62), vec3(1.0), smoothstep(-0.03, 0.075, gap));
+		col *= 1.0 + 0.13 * smoothstep(0.03, 0.1, gap) * (1.0 - smoothstep(0.1, 0.26, gap));
 		col *= 1.0 + 0.5 * s.g + 0.05 * solved;
 		col = mix(col, vec3(1.0, 0.98, 0.92), 0.5 * rim_of_glass);
 		if (f.b > -50.0) {
@@ -235,7 +236,7 @@ void fragment() {
 				if (glass_at(n) > 0.5) near = min(near, length(max(abs(from - vec2(n) - 0.5) - 0.5, 0.0)));
 			}
 		}
-		alpha = 0.55 * (1.0 - smoothstep(0.07, 0.07 + 1.4 / cell, near));
+		alpha = 0.6 * (1.0 - smoothstep(0.0, 0.17, near));
 		float halo = heat * exp(-max(gap, 0.0) * 9.0) * smoothstep(pad, pad * 0.4, near);
 		col = vec3(1.0, 0.52, 0.16) * halo;
 		alpha = max(alpha, halo * 0.8);
@@ -244,15 +245,15 @@ void fragment() {
 	if (cover > 0.0) {
 		vec3 normal = vec3(best.yz, sqrt(max(0.0, 1.0 - dot(best.yz, best.yz))));
 		float lit = dot(normal, normalize(vec3(-0.46, -0.62, 0.64)));
-		// Three flat tones and a line of ink. The slope changes fast, so its edges are softened by a pixel.
+		// Round metal: violet in the shade, a soft highlight, and a thin line in its own colour.
 		float px = 0.9 / (cell * LEAD);
-		vec3 low = mix(vec3(0.17, 0.20, 0.25), vec3(0.69, 0.40, 0.13), solved);
+		vec3 low = mix(vec3(0.15, 0.16, 0.25), vec3(0.60, 0.30, 0.16), solved);
 		vec3 mid = mix(vec3(0.29, 0.34, 0.40), vec3(0.94, 0.65, 0.23), solved);
 		vec3 high = mix(vec3(0.55, 0.62, 0.69), vec3(1.0, 0.89, 0.56), solved);
-		vec3 metal = mix(low, mid, smoothstep(0.46 - px * 0.5, 0.46 + px * 0.5, lit));
-		metal = mix(metal, high, smoothstep(0.93 - px * 0.2, 0.93 + px * 0.2, lit));
+		vec3 metal = mix(low, mid, smoothstep(0.12, 0.72, lit));
+		metal = mix(metal, high, smoothstep(0.74, 1.0, lit));
 		float rim = length(best.yz);
-		metal = mix(metal, mix(vec3(0.05, 0.05, 0.085), vec3(0.2, 0.09, 0.05), solved), smoothstep(0.76 - px * 0.5, 0.76 + px * 0.5, rim));
+		metal = mix(metal, mix(vec3(0.07, 0.07, 0.12), vec3(0.3, 0.13, 0.07), solved), smoothstep(0.84 - px * 0.5, 0.84 + px * 0.5, rim));
 		metal = mix(metal, vec3(1.0), strong * (1.0 - smoothstep(0.30, 0.42, rim)));
 		metal = mix(metal, vec3(1.0), white);
 		vec2 off = refused.z == 0.0 ? vec2(p.x - refused.x - 1.0, p.y - refused.y - 0.5) : vec2(p.y - refused.y - 1.0, p.x - refused.x - 0.5);

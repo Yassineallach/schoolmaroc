@@ -1,7 +1,6 @@
 shader_type spatial;
 // Painted clouds that always face the camera. One picture holds four of them.
 render_mode unshaded, depth_draw_never, cull_disabled, shadows_disabled;
-global uniform float painted_look;
 uniform sampler2D skin : filter_linear_mipmap, repeat_disable;
 uniform vec3 lit : source_color = vec3(1.0, 0.99, 0.96);
 uniform vec3 shade : source_color = vec3(0.6, 0.76, 0.92);
@@ -16,9 +15,6 @@ void vertex() {
 
 void fragment() {
 	vec4 t = texture(skin, vec2((UV.x + floor(pick * 3.99)) / 4.0, UV.y));
-	ALBEDO = mix(shade, lit, smoothstep(0.42, 0.46, t.r) * 0.6 + smoothstep(0.7, 0.74, t.r) * 0.4);
-	if (painted_look > 0.5) {
-		ALBEDO = mix(shade, lit, smoothstep(0.25, 0.85, t.r));
-	}
+	ALBEDO = mix(shade, lit, smoothstep(0.25, 0.85, t.r));
 	ALPHA = smoothstep(0.4, 0.5, t.a) * show;
 }

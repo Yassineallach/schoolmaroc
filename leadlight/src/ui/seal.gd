@@ -35,9 +35,11 @@ func _size_to(by: float) -> void:
 func _draw() -> void:
 	var r := minf(size.x, size.y) * 0.42
 	draw_set_transform(size / 2, -0.12, Vector2.ONE * _by)
-	draw_colored_polygon(_blob(r * 1.12, Vector2(3, 5)), Color(0.04, 0.03, 0.07, 0.3))
-	draw_colored_polygon(_blob(r * 1.12), CutBox.LINE)
-	draw_colored_polygon(_blob(r * 1.04), WAX)
+	for k in 3:
+		draw_colored_polygon(_blob(r * (1.06 + 0.06 * k), Vector2(3, 5)), Color(0.05, 0.02, 0.1, 0.12))
+	draw_colored_polygon(_blob(r * 1.1), WAX.darkened(0.55))
+	for k in 4:
+		draw_colored_polygon(_blob(r * (1.05 - 0.05 * k), Vector2(-0.5, -0.7) * k), WAX.darkened(0.22).lerp(WAX.lightened(0.16), k / 3.0))
 	draw_arc(Vector2.ZERO, r * 0.95, PI * 0.95, PI * 1.6, 20, WAX.lightened(0.38), 3.5, true)
 	draw_circle(Vector2.ZERO, r * 0.74, WAX.darkened(0.32), true, -1, true)
 	draw_circle(Vector2(1.5, 2), r * 0.69, WAX.lightened(0.06), true, -1, true)

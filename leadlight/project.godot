@@ -4,7 +4,7 @@ config_version=5
 
 config/name="Leadlight"
 config/description="A calm stained-glass logic puzzle game."
-config/version="0.28.0"
+config/version="0.29.0"
 run/main_scene="res://src/main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://assets/icon/icon.png"
@@ -49,10 +49,3 @@ environment/defaults/default_clear_color=Color(0.114, 0.137, 0.161, 1)
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/read_aloud/plugin.cfg")
-
-[shader_globals]
-
-painted_look={
-"type": "float",
-"value": 1.0
-}

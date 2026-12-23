@@ -1,7 +1,6 @@
 shader_type spatial;
 // The sea of clouds far below the islands.
 render_mode unshaded, shadows_disabled;
-global uniform float painted_look;
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform vec3 lit : source_color = vec3(1.0, 0.98, 0.94);
 uniform vec3 shade : source_color = vec3(0.36, 0.63, 0.86);
@@ -21,9 +20,5 @@ void fragment() {
 	float h = height(place.xz);
 	float slope = h - height(place.xz + vec2(-2.2, 2.2));
 	float k = h + slope * 1.2;
-	if (painted_look > 0.5) {
-		ALBEDO = mix(shade, lit, smoothstep(0.32, 0.86, k));
-	} else {
-		ALBEDO = mix(shade, lit, (smoothstep(0.4, 0.42, k) + smoothstep(0.56, 0.58, k) + smoothstep(0.74, 0.76, k)) / 3.0);
-	}
+	ALBEDO = mix(shade, lit, smoothstep(0.32, 0.86, k));
 }

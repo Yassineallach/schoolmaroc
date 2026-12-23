@@ -1,5 +1,5 @@
 shader_type canvas_item;
-// The wooden bench in flat tones, lit from the top left and by the pane that lies on it.
+// The painted wood of the bench, lit from the top left and by the pane that lies on it.
 uniform sampler2D wood : filter_linear_mipmap, repeat_enable;
 uniform vec2 extent = vec2(1280.0, 720.0);
 uniform vec2 light_at = vec2(640.0, 360.0);
@@ -30,20 +30,30 @@ bool hole(vec2 at) {
 	return all(shut);
 }
 
+// Colour that falls through the pane at one place, none beside it.
+vec3 through_pane(vec2 at) {
+	return at == clamp(at, 0.0, 1.0) ? texture(stain, at).rgb : vec3(0.0);
+}
+
 void fragment() {
 	vec2 p = UV * extent;
-	float t = texture(wood, p / vec2(1024.0, 512.0) + vec2(0.31, 0.12)).r;
-	vec3 col = mix(dark, pale, t);
-	vec2 far = (p - extent * vec2(0.34, 0.10)) / extent.y;
-	float d = length(far) + 0.02 * sin(atan(far.y, far.x) * 9.0);
-	col *= 1.0 - 0.16 * smoothstep(0.78, 0.783, d) - 0.16 * smoothstep(1.2, 1.203, d);
+	vec2 paint = texture(wood, p / vec2(1024.0, 512.0) + vec2(0.31, 0.12)).rg;
+	vec3 col = mix(dark, pale, paint.r) * mix(vec3(0.92, 0.97, 1.08), vec3(1.08, 1.02, 0.91), paint.g);
+	// Warm near the light, and violet where it does not reach.
+	float d = length((p - extent * vec2(0.34, 0.10)) / extent.y);
+	col *= mix(vec3(1.12, 1.07, 0.97), vec3(0.56, 0.52, 0.68), smoothstep(0.15, 1.5, d));
 	if (glow > 0.0) {
 		float near = distance(p, light_at) / extent.y;
-		col *= 1.0 + glow * (0.14 * smoothstep(0.803, 0.8, near) + 0.16 * smoothstep(0.603, 0.6, near));
+		col *= 1.0 + glow * 0.38 * smoothstep(0.95, 0.3, near);
 		// The sun stands at the upper left, so the colours fall to the lower right.
 		vec2 at = (p - pane.xy - extent.y * vec2(0.09, 0.12)) / pane.zw;
-		if (at == clamp(at, 0.0, 1.0) && !hole((p - pane.xy) / pane.zw)) {
-			vec3 s = texture(stain, at).rgb;
+		if (at == clamp(at, -0.05, 1.05) && !hole((p - pane.xy) / pane.zw)) {
+			vec2 soft = extent.y * 0.011 / pane.zw;
+			vec3 s = through_pane(at) * 0.2;
+			for (int k = 0; k < 8; k++) {
+				float turn = float(k) * 0.7854;
+				s += through_pane(at + vec2(cos(turn), sin(turn)) * soft * (k % 2 == 0 ? 1.0 : 0.55)) * 0.1;
+			}
 			col += (s * s * 0.42 + col * s * 0.4) * glow;
 		}
 	}

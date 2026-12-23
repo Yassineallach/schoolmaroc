@@ -1,6 +1,4 @@
-// The light and the paint of the islands, and a cooler day before the window is mended.
-// Flat: two steps with a crisp edge. Painted: soft edges, violet shadows and light on the rims.
-global uniform float painted_look;
+// The paint of the islands, and a cooler day before the window is mended.
 uniform float day = 1.0;
 
 vec3 dim(vec3 c) {
@@ -20,13 +18,9 @@ vec3 flat_tones(vec3 c, float steps) {
 	return c * (to * to) / max(g * g, 0.001);
 }
 
-// The skin of a thing: flat tones, or with some of the brushwork left in and a little more colour.
+// The skin of a thing: a few tones with some of the brushwork left in, and a little more colour.
 vec3 paint(vec3 c, float steps) {
-	vec3 flat_ = flat_tones(c, steps);
-	if (painted_look < 0.5) {
-		return flat_;
-	}
-	c = mix(flat_, c, 0.55);
+	c = mix(flat_tones(c, steps), c, 0.55);
 	return max(mix(vec3(grey(c)), c, 1.06), vec3(0.0));
 }
 

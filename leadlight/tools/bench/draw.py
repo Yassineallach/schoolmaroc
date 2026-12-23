@@ -1,7 +1,7 @@
-"""Draws the glass texture, the wood and the props on the bench, cel-shaded like the islands.
+"""Draws the glass texture, the wood and the props on the bench, painted like the islands.
 
-Every prop is a stack of small height maps lit from the top left. The light falls in three flat
-steps, and every part gets a line of ink and a hard shadow. Run: python3 tools/bench/draw.py  (needs numpy, Pillow)
+Every prop is a stack of small height maps lit from the top left. Light fades softly into a violet
+shade, edges are worn bright, and every part gets a thin coloured line and a soft shadow. Run: python3 tools/bench/draw.py  (needs numpy, Pillow)
 """
 import sys
 from pathlib import Path
@@ -12,8 +12,8 @@ from PIL import Image, ImageDraw, ImageFilter
 ROOT = Path(__file__).resolve().parents[2] / "assets"
 LIGHT = np.array([-0.46, -0.62, 0.64])
 LIGHT = LIGHT / np.linalg.norm(LIGHT)
-INK = np.array([0.075, 0.065, 0.11])
-INK_WIDTH = 1.4
+INK = np.array([0.17, 0.11, 0.17])
+INK_WIDTH = 0.8
 
 
 def rgb(h):
@@ -42,13 +42,18 @@ def warp(a, dx, dy):
     return (g(x0, y0) * (1 - u) + g(x0 + 1, y0) * u) * (1 - v) + (g(x0, y0 + 1) * (1 - u) + g(x0 + 1, y0 + 1) * u) * v
 
 
+def ramp(a, lo, hi):
+    t = np.clip((a - lo) / (hi - lo), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
 def save(a, name):
     a = (np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8)
     Image.fromarray(a).save(ROOT / name, optimize=True)
 
 
 def glass():
-    """Red: scratches on glass that does not fit yet. Green: facets in three flat tones."""
+    """Red: scratches on glass that does not fit yet. Green: the tone of facets. Blue: a wash across each facet."""
     n, big = 512, 2048
     s = noise((n, n), 5, 26, 1, 0.6)
     s = warp(s, noise((n, n), 3, 3, 2) * 16, noise((n, n), 3, 3, 3) * 15)
@@ -58,40 +63,52 @@ def glass():
     y, x = np.mgrid[0:big, 0:big].astype(np.float32)
     near = np.full((big, big), np.inf, np.float32)
     tone = np.zeros((big, big), np.uint8)
+    wash = np.zeros((big, big), np.float32)
     for (px, py), t in zip(pts, rng.permutation(len(pts))):
         dx = (x - px + big / 2) % big - big / 2
         dy = (y - py + big / 2) % big - big / 2
         d = np.hypot(dx * 0.82 + dy * 0.2, dy * 1.15 - dx * 0.12)
         mine = d < near
         near[mine], tone[mine] = d[mine], (51, 128, 204)[t % 3]
+        way = t * 2.4
+        wash[mine] = (dx * np.cos(way) + dy * np.sin(way))[mine]
     tone = np.asarray(Image.fromarray(tone).resize((n, n), Image.BOX)) / 255
-    save(np.dstack([s, tone, 0 * s]), "glass/glass.png")
+    wash = np.asarray(Image.fromarray(wash).resize((n, n), Image.BOX)) / big
+    wash = 0.5 + 3.2 * wash + 0.05 * warp(noise((n, n), 5, 30, 6, 0.5), s * 30, s * 20)
+    save(np.dstack([s, tone, wash]), "glass/glass.png")
 
 
 def wood():
-    """Four flat planks with inked seams and a few drawn lines of grain, at twice the size."""
+    """Red: how light the paint is on four planks. Green: where it is warmer or cooler."""
     h, w = 1024, 2048
     y = np.arange(h)[:, None] / h * np.ones((1, w))
     bend = noise((h, w), 2, 3, 31) * 0.16 + noise((h, w), 4, 5, 32) * 0.04
     rings = 11 * y + bend * 5
-    press = noise((h, w), 5, 14, 33, 0.4)  # how hard the pen is pressed
+    press = noise((h, w), 5, 14, 33, 0.4)  # how hard the brush is pressed
     edge = np.abs((rings + 0.5) % 1 - 0.5) / np.maximum(np.hypot(*np.gradient(rings)), 1e-4)
-    ink = np.clip((press - 0.1) * 2.6 - edge + 0.5, 0, 1)
-    band = np.clip((noise((h, w), 2, 9, 35) - 0.75) * 40, 0, 1)
-    grain = 0.66 - 0.09 * band - 0.24 * ink
-    out = np.zeros((h, w))
+    line = ramp(press, -0.2, 1.2) * np.exp(-(edge / 2.6) ** 2)
+    beside = ramp(press, -0.2, 1.2) * np.exp(-((edge - 6) / 3.5) ** 2)
+    strokes = noise((h, w), 7, 90, 36, 0.3) * 0.6 + noise((h, w), 3, 26, 37, 0.3)
+    grain = 0.6 + 0.035 * strokes + 0.05 * np.tanh(noise((h, w), 2, 9, 35)) - 0.2 * line + 0.05 * beside
+    hue = 0.5 + 0.16 * noise((h, w), 3, 7, 38, 0.6)
+    out = np.zeros((h, w, 3))
     rng = np.random.default_rng(5)
     planks = 4
     ph = h // planks
+    chips = noise((h, w), 26, 40, 39, 0.2)
     for k in range(planks):
-        part = np.roll(grain, int(rng.random() * w), axis=1)[k * ph:(k + 1) * ph]
+        shift = int(rng.random() * w)
+        part, tint, chip = [np.roll(a, shift, axis=1)[k * ph:(k + 1) * ph] for a in (grain, hue, chips)]
         if k % 2:
-            part = part[:, ::-1]
+            part, tint = part[:, ::-1], tint[:, ::-1]
         t = np.arange(ph)[:, None] + 2.0 * noise((1, w), 9, 1, 60 + k)
         part = part * [1.06, 0.93, 1.0, 0.86][k]
-        part = np.where(t < 13, part + 0.13, np.where(t > ph - 13, part - 0.1, part))
-        seam = np.clip(np.minimum(t, ph - 1 - t) - 4, 0, 1)
-        out[k * ph:(k + 1) * ph] = part * seam + 0.02 * (1 - seam)
+        # A plank is rounded a little: worn bright along its upper edge, in shade along the lower one.
+        part = part + 0.13 * np.exp(-((t - 9) / (6 + 2.5 * chip)) ** 2) * ramp(chip, -1.6, 0.6)
+        part = part + 0.05 * (1 - ramp(t, 8, 70)) - 0.16 * ramp(t, ph - 60, ph - 4)
+        seam = ramp(np.minimum(t, ph - 1 - t), 1.5, 6)
+        out[k * ph:(k + 1) * ph, :, 0] = part * seam + 0.03 * (1 - seam)
+        out[k * ph:(k + 1) * ph, :, 1] = tint + [0.08, -0.06, 0.02, -0.1][k]
     a = (np.clip(out, 0, 1) * 255).astype(np.uint8)
     Image.fromarray(a).resize((w // 2, h // 2), Image.LANCZOS).save(ROOT / "bench/wood.png", optimize=True)
 
@@ -107,6 +124,7 @@ class Prop:
         self.a = np.zeros((h * self.S, w * self.S))
         self.fall = np.zeros_like(self.a)
         self.tint = np.zeros_like(self.rgb)
+        self.brush = noise(self.a.shape, 26, 8, w * 7 + h, 0.3)
 
     def add(self, mask, height, colour, gloss=0.3, lift=4.0, alpha=1.0, tint=None):
         gy, gx = np.gradient(height, 1 / self.S)
@@ -116,21 +134,32 @@ class Prop:
         halfway = halfway / np.linalg.norm(halfway)
         spec = np.clip((-gx * halfway[0] - gy * halfway[1] + halfway[2]) * nz, 0, 1)
         c = np.broadcast_to(np.asarray(colour, float), self.rgb.shape)
-        # Shade leans to violet and light to yellow, as on the islands.
-        tone = np.where((lit < 0.45)[..., None], np.array([0.55, 0.5, 0.66]),
-                        np.where((lit > 0.86)[..., None], np.array([1.3, 1.24, 1.12]), 1.04))
-        shade = c * tone + 0.03
+        # The same light as on the islands: warm where it turns, violet in the shade.
+        up = ramp(lit, 0.18, 0.72)
+        turn = 4 * up * (1 - up)
+        tone = (up[..., None] * np.array([1.02, 1.0, 0.98]) + (1 - up)[..., None] * np.array([0.46, 0.4, 0.56])
+                + turn[..., None] * np.array([0.1, 0.02, 0.0]) + ramp(lit, 0.72, 1.0)[..., None] * np.array([0.26, 0.22, 0.14]))
+        # Loose brushwork, and an edge that is worn bright where it meets the light.
+        tone = tone * (1 + 0.035 * self.brush)[..., None]
+        solid = Image.fromarray((np.clip(mask, 0, 1) * 255).astype(np.uint8))
+        soft = np.asarray(solid.filter(ImageFilter.GaussianBlur(1.7 * self.S))) / 255
+        ey, ex = np.gradient(soft)
+        worn = np.clip((ex * -LIGHT[0] + ey * -LIGHT[1]) * 5.5, -0.3, 0.6) * mask
+        shade = c * (tone + 0.55 * worn[..., None]) + 0.02
         if gloss > 0.4:
-            shade = np.where((spec > 0.992)[..., None], shade * 0.35 + 0.65, shade)
+            shine = ramp(spec, 0.965, 0.999)[..., None] * 0.75
+            shade = shade * (1 - shine) + (0.3 * shade + 0.7) * shine
         off = int(lift * self.S)
-        line = np.asarray(Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(2 * int(INK_WIDTH * self.S) + 1))) / 255
+        line = np.asarray(solid.filter(ImageFilter.MaxFilter(2 * int(INK_WIDTH * self.S) + 1))) / 255
         cast = np.roll(line, (off, int(off * 0.7)), (0, 1))
+        cast = np.asarray(Image.fromarray((cast * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(lift * 0.36 * self.S))) / 255
         # On what is already there it darkens the paint, on the bench it becomes shadow.
-        self.rgb *= (1 - 0.4 * cast * (1 - line))[..., None]
-        self.fall = np.maximum(self.fall, cast * (0.5 if tint is None else 0.42))
+        self.rgb *= 1 - (cast * (1 - line))[..., None] * np.array([0.5, 0.52, 0.38])
+        self.fall = np.maximum(self.fall, cast * (0.55 if tint is None else 0.45))
         if tint is not None:
             self.tint = np.maximum(self.tint, cast[..., None] * np.asarray(tint) * 0.55)
-        for part, paint in ((line, INK), (mask * alpha, shade)):
+        ink = INK * 0.6 + np.clip(c, 0, 1) * 0.16
+        for part, paint in ((line, ink), (mask * alpha, shade)):
             m = part[..., None]
             self.rgb = self.rgb * (1 - m) + paint * m
             self.a = self.a + part * (1 - self.a)
@@ -173,12 +202,15 @@ class Prop:
         return np.where(inside, best, -best)
 
     def shard(self, pts, colour, seed):
-        """Flat glass with the slanted glints of the pane and a pale cut edge."""
+        """A piece of glass with a wash of light, the slanted glints of the pane and a pale cut edge."""
         d = self.poly(pts)
         k = ((self.x * 0.8 - self.y * 0.6) / 58 + seed * 0.37) % 1
-        glint = ((k > 0.16) & (k < 0.4)) | ((k > 0.48) & (k < 0.55))
-        c = np.asarray(colour) * np.where(glint, 1.0, 0.86)[..., None] + np.where(glint, 0.16, 0)[..., None]
-        c = np.where((d < 2.6)[..., None], c * 0.6 + 0.4, c)
+        glint = ramp(k, 0.13, 0.19) * (1 - ramp(k, 0.37, 0.43)) + ramp(k, 0.46, 0.5) * (1 - ramp(k, 0.53, 0.57))
+        xs, ys = np.array(pts, float).T
+        across = np.clip(((self.x - xs.min()) / np.ptp(xs) + (self.y - ys.min()) / np.ptp(ys)) / 2, 0, 1)
+        c = np.asarray(colour) * (1.18 - 0.5 * across + 0.14 * glint)[..., None] + (0.15 * glint)[..., None]
+        rim = (1 - ramp(d, 1.6, 4.5))[..., None] * 0.55
+        c = c * (1 - 0.6 * rim) + rim * 0.62
         self.add(self.edge(d), 0 * d, c, 0, 3.4, 1.0, tint=colour)
 
     def save(self, name):
@@ -262,7 +294,7 @@ def pencil():
     p = Prop(230, 60)
     u, v = p.turn(112, 28, 4)
     along = np.clip((u + 96) / 192, 0, 1)
-    half = np.where(u > 66, np.clip(7 * (92 - u) / 26, 0, 7), 7.0)
+    half = np.where(u > 66, np.clip(7 * (92 - u) / 26, -5, 7), 7.0)
     d = np.minimum(np.minimum(half - np.abs(v), u + 92), 200)
     facet = 4.2 - np.maximum(np.abs(v) - 2.6, 0) * 0.95
     c = np.where((u > 66)[..., None], rgb("d9b480"), rgb("35586e"))
@@ -337,7 +369,7 @@ def stones():
                                               (112, 106, 19, 15, 0, "5e6a72"), (156, 98, 14, 11, 40, "b3a48d")]):
         u, v = p.turn(x, y, deg)
         q = np.hypot(u / a, v / b) * (1 + 0.035 * noise(p.a.shape, 4, 4, 50 + i))
-        speck = np.where(noise(p.a.shape, 9, 9, 60 + i, 0.2) > 1.3, 0.84, 1.08)
+        speck = 1.06 - 0.16 * ramp(noise(p.a.shape, 9, 9, 60 + i, 0.2), 0.6, 2.0)
         p.add(p.edge((1 - q) * b), np.sqrt(np.clip(1 - q ** 2, 0, None)) * b * 0.62, rgb(c) * speck[..., None], 0.18, 4.5)
     p.save("stones")
 
@@ -395,7 +427,7 @@ def candle():
 
 
 def twigs():
-    """The shadow of a branch that hangs in from the upper left: white where it falls. One hard edge, no greys."""
+    """The shadow of a branch that hangs in from the upper left: white where it falls, blurred further from its foot."""
     w, h, s = 1024, 768, 3
     im = Image.new("L", (w * s, h * s))
     dr = ImageDraw.Draw(im)
@@ -428,7 +460,9 @@ def twigs():
 
     branch((-30, 60), 0.16, 860, 13, 1)
     branch((-30, 250), 0.42, 560, 10, 1)
-    im.resize((w // 2, h // 2), Image.BOX).save(ROOT / "bench/twigs.png", optimize=True)
+    near, far = [np.asarray(im.resize((w // 2, h // 2), Image.BOX).filter(ImageFilter.GaussianBlur(r)), float) for r in (1.6, 4.2)]
+    k = ramp(np.hypot(*np.mgrid[0:h // 2, 0:w // 2]) / (w // 2), 0.15, 0.9)
+    Image.fromarray((near * (1 - k) + far * k).astype(np.uint8)).save(ROOT / "bench/twigs.png", optimize=True)
 
 
 MADE = [glass, wood, offcuts, slivers, coil, cutter, iron, pencil, nails, leaves, rose, petals, stones,

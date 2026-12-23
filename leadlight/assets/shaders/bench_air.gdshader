@@ -12,8 +12,7 @@ void fragment() {
 		vec2 off = p - candle.xy;
 		float beat = 0.5 * sin(clock * 5.3) + 0.3 * sin(clock * 8.9 + 1.0) + 0.2 * sin(clock * 13.7);
 		float d = length(off) / candle.z * (1.0 + 0.022 * beat) + 0.012 * sin(atan(off.y, off.x) * 7.0 + clock * 0.6);
-		float light = 0.055 * (1.0 - smoothstep(0.997, 1.0, d)) + 0.065 * (1.0 - smoothstep(0.657, 0.66, d))
-				+ 0.07 * (1.0 - smoothstep(0.357, 0.36, d));
+		float light = 0.24 * pow(1.0 - smoothstep(0.0, 1.05, d), 1.5) * (1.0 + 0.05 * beat);
 		COLOR = vec4(1.0, 0.66, 0.28, light * COLOR.a);
 	} else {
 		vec2 u = p / extent.y;
@@ -24,6 +23,6 @@ void fragment() {
 		u += 0.0035 * sin(clock * vec2(2.3, 1.9) + u.yx * vec2(23.0, 19.0));
 		vec2 at = u / vec2(1.38, 1.035);
 		float fall = at.x < 1.0 && at.y < 1.0 ? texture(twigs, at).r : 0.0;
-		COLOR = vec4(0.03, 0.02, 0.05, 0.27 * smoothstep(0.44, 0.56, fall) * COLOR.a);
+		COLOR = vec4(0.05, 0.02, 0.10, 0.34 * smoothstep(0.05, 0.9, fall) * COLOR.a);
 	}
 }

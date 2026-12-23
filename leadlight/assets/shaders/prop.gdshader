@@ -1,7 +1,7 @@
 shader_type spatial;
 // Solid things on the islands: stone, wood, bark, rock.
 render_mode specular_disabled;
-#include "cel.gdshaderinc"
+#include "paint.gdshaderinc"
 #include "sway.gdshaderinc"
 uniform sampler2D skin : source_color, filter_linear_mipmap, repeat_enable;
 uniform vec3 tint = vec3(1.0);
@@ -26,16 +26,14 @@ void fragment() {
 	float up = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y + (grey(texture(skin, UV * size, 2.0).rgb) - 0.4) * 0.35;
 	vec3 white = mix(vec3(0.44, 0.56, 0.72), vec3(0.6, 0.7, 0.8), smoothstep(0.3, 0.33, grey(texture(skin, UV * size * 0.35, 1.0).rgb)));
 	c = mix(c, white, smoothstep(snow, snow + 0.03, up));
-	if (painted_look > 0.5) {
-		// Corners are rounded by the light, and their edges are worn bright.
-		vec3 round_ = normalize(smooth_);
-		c *= 1.0 + 0.2 * smoothstep(0.08, 0.36, 1.0 - dot(round_, NORMAL));
-		c *= mix(vec3(0.8, 0.78, 0.88), vec3(1.06, 1.03, 0.97), smoothstep(-0.6, 0.8, up));
-		NORMAL = normalize(mix(NORMAL, round_, 0.22));
-	}
+	// Corners are rounded by the light, and their edges are worn bright.
+	vec3 round_ = normalize(smooth_);
+	c *= 1.0 + 0.2 * smoothstep(0.08, 0.36, 1.0 - dot(round_, NORMAL));
+	c *= mix(vec3(0.8, 0.78, 0.88), vec3(1.06, 1.03, 0.97), smoothstep(-0.6, 0.8, up));
+	NORMAL = normalize(mix(NORMAL, round_, 0.22));
 	ALBEDO = dim(c);
 	EMISSION = c * glow;
 	ROUGHNESS = 1.0;
 }
 
-#include "cel_light.gdshaderinc"
+#include "light.gdshaderinc"

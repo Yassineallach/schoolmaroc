@@ -57,7 +57,6 @@ var _watch := Vector3.ZERO  # something else than the player to look at
 var _watching := false
 var _step_back := 0.0  # how much farther away the camera stands meanwhile
 var _back := 0.0
-var painted := true  # soft light and tinted shadows instead of flat steps
 var _dive := 0.0  # 1 with the camera right over an altar
 var _dive_to := Vector3.ZERO
 var _dive_tween: Tween
@@ -393,8 +392,6 @@ func _leap() -> Vector2:
 
 
 func set_quality(q: String) -> void:
-	painted = Save.settings.island_look == "painted"
-	RenderingServer.global_shader_parameter_set("painted_look", 1.0 if painted else 0.0)
 	_builder.set_wind(0.0 if Motion.still() else 1.0)
 	_sea.set_shader_parameter("drift", 0.0 if Motion.still() else 1.0)
 	var port := get_viewport()

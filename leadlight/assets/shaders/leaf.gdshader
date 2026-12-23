@@ -1,7 +1,7 @@
 shader_type spatial;
-// Leaves, grass and flowers in three flat tones. They move in the wind.
+// Leaves, grass and flowers from shade below to light above. They move in the wind.
 render_mode cull_disabled, specular_disabled;
-#include "cel.gdshaderinc"
+#include "paint.gdshaderinc"
 #include "wind.gdshaderinc"
 uniform sampler2D skin : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec3 low : source_color = vec3(1.0);
@@ -23,14 +23,10 @@ void fragment() {
 		NORMAL = -NORMAL;
 	}
 	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(0.0, 0.55, 0.0, 0.0)).xyz);
-	float k = smoothstep(0.2, 0.23, tone) * 0.5 + smoothstep(0.58, 0.61, tone) * 0.5;
-	vec3 c = (plain > 0.5 ? vec3(1.0) : paint(t.rgb, 5.0)) * mix(low, high, k);
-	if (painted_look > 0.5) {
-		k = smoothstep(0.0, 0.85, tone);
-		c = (plain > 0.5 ? vec3(0.9 + 0.2 * t.g) : paint(t.rgb, 5.0)) * mix(low * vec3(0.9, 0.9, 0.98), high * vec3(1.02, 0.96, 0.92), k);
-	}
+	vec3 c = plain > 0.5 ? vec3(0.9 + 0.2 * t.g) : paint(t.rgb, 5.0);
+	c *= mix(low * vec3(0.9, 0.9, 0.98), high * vec3(1.02, 0.96, 0.92), smoothstep(0.0, 0.85, tone));
 	ALBEDO = dim(c);
 	ROUGHNESS = 1.0;
 }
 
-#include "cel_light.gdshaderinc"
+#include "light.gdshaderinc"
