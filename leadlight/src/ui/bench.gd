@@ -19,7 +19,7 @@ var _margins: MarginContainer
 
 func build(back_text: String) -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	_bench = BenchTop.new()
+	_bench = BenchTop.new(-1, true)
 	add_child(_bench)
 	_margins = MarginContainer.new()
 	_margins.set_anchors_preset(Control.PRESET_FULL_RECT)

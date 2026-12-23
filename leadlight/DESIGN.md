@@ -11,7 +11,7 @@ sound, wording and the art of the bench are original. The island models are CC0 
 |---|---|
 | A dark wooden bench under the pane, another for each island | Glass only looks lit when what surrounds it is darker. The wood and the things on it say where you are. |
 | Cel-shaded everywhere: flat steps of light, a few tones per picture, ink lines, hard shadows | It is drawn like the lead and flat glass of a window, and stays clear on a small screen. Bench and islands are one world. |
-| Slanted glints on all glass, facets only on finished panes | Glints say glass at any size. They lean the other way from the hatching of a mistake. |
+| Slanted glints on all glass, facets only on finished panes | Glints say glass at any size. |
 | Each island keeps its own season of ground, leaves and blossom | You can tell where you are before reading the name. |
 | All forty islands are drawn by hand, each around one idea: a village, a rose garden, a fort on a cliff, a harvest between two towers, an observatory, a cathedral, then a harbour, a hill farm, a wood with toadstool houses, a moor of windmills, a stone circle in a moat, a stepped orchard, a formal garden, then a street of barrel makers, a market, a locksmith's yard, a building site, a street of candles, a house of mirrors, a fair, then a heron lake, a moor of odd stones, a walled watch, a broken aqueduct, a marsh with great scales, a ferry, houses under grassy mounds, then a snowball war, frozen falls, hot springs, igloos under northern lights, a ship in the ice, a frost fair, then an hourglass among dunes, a tree of blown glass, a street of lead lanterns, a drawing office of giant tools, a kiln by a stream of molten glass, a rose window in its scaffold, and a garden of glass trees before the last window. Snow lies on whatever points up | They are what everybody sees first, and one idea to an island is easy to remember. |
 | Things on the islands move by themselves: wheels, windmills, a carousel, boats, a ferry, herons, steam, flames, flags and northern lights. All of it is slow and small, and Reduce motion stops it | An island feels lived in, and nothing pulls the eye from the panes. |
@@ -48,7 +48,7 @@ settings and rule cards use one column. Left-handed swaps the sides of every scr
 | Rule | Plain, a tick when the board obeys it, a red pen frame and an exclamation mark when broken |
 | Difficulty | Clear is a disc, amber a diamond, ruby a hexagon, each with its number |
 | Pane in the journal | Blank when open, half filled when started, full glass when restored |
-| Mistake on the pane | Hatching, and a small cross beside the clue |
+| Mistake on the pane | A pen line round the piece and a cross beside the clue, or on the piece when no clue is to blame |
 | Colour of glass | With patterns on: bars, stripes, dots, slants, a grid, rings, zigzags or crosses |
 | Neighbouring pieces | Lead between them, and never the same shade |
 
@@ -58,8 +58,9 @@ settings and rule cards use one column. Left-handed swaps the sides of every scr
   follows. A touch during a celebration ends it at once, tells all its news and still does what it
   would have done. On the way down to an altar there is nothing to touch yet, so a touch opens the
   pane straight away and lays nothing.
-- Marks are strokes of a pen: a frame round the broken rule, hatching on the piece, a cross beside
-  the clue. Nothing shakes or buzzes. Fixed lead that is touched only glints.
+- Marks are strokes of a red pen: a frame round the broken rule, a line round the piece, a cross beside
+  the clue. They come one after another, 0.4 s apart, so that the eye can follow, then stay until the
+  next touch. The glass shows through them. Nothing shakes or flashes. Fixed lead that is touched only glints.
 - Everything on the bench behaves like its material. Lead is laid hot, throws a few sparks and cools.
   Colour runs through a piece as one front from the finger on, and glass that is wiped away breaks
   into slivers. A pane comes to lie on the bench, then its clues are put on from the upper left.
@@ -70,8 +71,9 @@ settings and rule cards use one column. Left-handed swaps the sides of every scr
   island. A wedge on the strip marks how many the next bridge takes. From 150% text the strip is left out.
 - Buttons give under the finger, icons nod, and pages and notes come in with some weight. All of it is
   short: under half a second, and at most 170 bits in the air.
-- Solving: the lead turns to brass in one frame. White-hot solder runs along the seams from the last
-  touch, the pieces light up from top to bottom, and each rings a bell, the largest the lowest.
+- Solving: in the frame of the last touch every glass is whole, the lead is brass and all of the pane
+  flares. As that dies down, solder runs along the seams from the last touch, the pieces light up from
+  top to bottom, and each rings a bell, the largest the lowest.
   The colours of the pane fall on the wood to its lower right, away from the light.
 - On the islands a ring shows where a tap sends the glazier, dust follows each step, and signs grow out
   of their altars. A bridge is laid plank by plank, and the glazier jumps for joy when a pane lands.
@@ -96,6 +98,10 @@ settings and rule cards use one column. Left-handed swaps the sides of every scr
 Props never lie on a cell, a button or bare words. `BenchTop` searches for free places, lets a prop
 slip partly under a paper card or past the edge of the screen, and leaves it out when there is no
 room. A square pane on a 16:9 screen can leave the bench empty.
+
+The air over the bench moves while a pane is open: the shadow of a branch sways, or on the benches with
+a candle its light flickers, and dust drifts through. It is slow, low in contrast and never crosses
+the glass or the paper. Pages for reading keep a still bench.
 
 ## Touch rules
 

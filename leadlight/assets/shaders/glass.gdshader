@@ -3,7 +3,7 @@ shader_type canvas_item;
 // Light falls from the top left everywhere on the bench.
 #include "res://assets/shaders/glass.gdshaderinc"
 // cells: colour, and in alpha 0 for no glass, else (colour number + 2) / 16.
-// state: r lit, g extra light (1 is half as bright again), b marked as broken, a shade of the piece.
+// state: r lit, g extra light (1 is half as bright again), b unused, a shade of the piece.
 // across, down: lines to the right of and below each cell. r how far the lead has grown,
 //   g whitened as a mistake, b how far its cells have joined, a where two cells meet: 1 when the
 //   lead grows from the upper or left end, 0.7 when from the other.
@@ -33,9 +33,6 @@ uniform float clock = -1.0;  // seconds since the pane was solved, below 0 for n
 uniform float swell = 0.0;  // light of all seams together
 uniform float per_cell = 0.1;  // seconds the solder takes for the side of a cell
 uniform float running = 1.0;  // 0 for the still version
-uniform float mark_drawn = 1.0;
-uniform float mark_ink = 1.0;
-uniform vec2 mark_span = vec2(-10.0, 10.0);  // where the hatching begins and ends, along its lines
 
 const float LEAD = 0.054;
 const float FRAME = 0.088;
@@ -148,7 +145,7 @@ void fragment() {
 			due = min(due, texelFetch(seams, next, 0).r + (1.0 - along) * per_cell);
 		}
 		float since = clock - due;
-		heat = max(max(heat, 0.6 * swell), running * smoothstep(0.0, 0.12, since) * exp(-max(since, 0.0) * 4.2));
+		heat = max(max(heat, swell), running * smoothstep(0.0, 0.12, since) * exp(-max(since, 0.0) * 4.2));
 	}
 
 	vec4 g = inside(c) ? texelFetch(cells, c, 0) : vec4(0.0);
@@ -225,16 +222,6 @@ void fragment() {
 					+ smoothstep(-0.36 - w, -0.36 + w, at) - smoothstep(-0.28 - w, -0.28 + w, at);
 			col = mix(col, vec3(1.0, 0.98, 0.9), 0.46 * band);
 		}
-		if (s.b > 0.0) {
-			// Each line of the hatching is one stroke of the pen, a little later than its neighbour.
-			float turn = (p.x + p.y) * 3.0 + 0.10 * sin((p.x - p.y) * 2.3);
-			float late = 0.35 * hash(vec2(floor(turn), 5.0));
-			float place = (p.x - p.y - mark_span.x) / (mark_span.y - mark_span.x);
-			float drawn = 1.0 - smoothstep(-0.02, 0.02, place - (mark_drawn * 1.4 - late));
-			float line = abs(fract(turn) - 0.5) * 2.0;
-			float hatch = 1.0 - smoothstep(0.30, 0.30 + 9.0 / cell, line);
-			col = mix(col, mix(col * 0.42, vec3(0.94, 0.90, 0.82), hatch * 0.62 * drawn), s.b * mark_ink * min(1.0, mark_drawn * 3.0));
-		}
 		float halo = heat * exp(-max(gap, 0.0) * 8.0);
 		col = mix(col, col * vec3(1.35, 0.95, 0.6), min(1.0, halo * 1.3)) + halo * vec3(0.85, 0.42, 0.11);
 	} else {
@@ -267,7 +254,7 @@ void fragment() {
 		float rim = length(best.yz);
 		metal = mix(metal, mix(vec3(0.05, 0.05, 0.085), vec3(0.2, 0.09, 0.05), solved), smoothstep(0.76 - px * 0.5, 0.76 + px * 0.5, rim));
 		metal = mix(metal, vec3(1.0), strong * (1.0 - smoothstep(0.30, 0.42, rim)));
-		metal = mix(metal, vec3(1.0), white * mark_ink * mark_drawn);
+		metal = mix(metal, vec3(1.0), white);
 		vec2 off = refused.z == 0.0 ? vec2(p.x - refused.x - 1.0, p.y - refused.y - 0.5) : vec2(p.y - refused.y - 1.0, p.x - refused.x - 0.5);
 		metal += glint * 0.55 * step(abs(off.x), 0.1) * (1.0 - smoothstep(0.35, 0.5, abs(off.y)));
 		metal = mix(metal, mix(vec3(1.0, 0.60, 0.20), vec3(1.0, 0.95, 0.80), heat * (1.0 - 0.6 * rim)), min(1.0, heat * 1.25));

@@ -43,6 +43,7 @@ var _fit_before := 0
 var _was_solved := false
 var _new_stage := false  # this pane took its great window one stage further
 var _pause: Timer
+var _framing: Tween  # rules that still wait for their red frame
 var _hunt := 0  # Check: 0 not asked, 1 said that something is wrong, 2 marked it
 var _wrong := {}
 var _answer: PackedInt32Array
@@ -388,6 +389,9 @@ func _say(text: String) -> void:
 
 ## Takes the mistakes off the rules. Those the board obeys as it stands keep a tick.
 func _calm_rules() -> void:
+	if _framing:
+		_framing.kill()
+		_framing = null
 	var broken := {}
 	var begun := state.cuts.count(1) > pane.locked.size()
 	if Save.settings.live_check and begun:
@@ -412,15 +416,29 @@ func _show_marks() -> void:
 	if wrong.is_empty():
 		return
 	Sound.play("wrong")
-	if Save.settings.errors == "both":
-		board.mark_problems(wrong)
 	var order := pane.active_types()
 	wrong.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return order.find(a.rule) < order.find(b.rule))
+	var turn := {}  # rule -> when its first mark comes, and its frame with it
+	if Save.settings.errors == "both":
+		turn = board.mark_problems(wrong)
+	else:
+		for p: Dictionary in wrong:
+			if not turn.has(p.rule):
+				turn[p.rule] = Corrections.wait_of(turn.size())
 	for r: RuleRow in _rules.get_children():
-		if wrong.any(func(p: Dictionary) -> bool: return p.rule == r.type):
-			r.set_state("broken")
+		if turn.has(r.type):
+			_frame_rule(r, turn[r.type])
 	if _hunt == 0:
 		_say("%s: %s" % [RuleBook.NAMES[wrong[0].rule], RuleBook.explain(wrong[0])])
+
+
+func _frame_rule(r: RuleRow, wait: float) -> void:
+	if wait <= 0:
+		r.set_state("broken")
+		return
+	if _framing == null:
+		_framing = create_tween().set_parallel()
+	_framing.tween_callback(r.set_state.bind("broken")).set_delay(wait)
 
 
 func _drop_hunt() -> void:

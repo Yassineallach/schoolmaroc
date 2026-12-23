@@ -35,11 +35,12 @@ const TABLE := {
 	"rub_out": [0.12, _CUB, _IN, 0.12],
 	"tick": [0.22, _CUB, _OUT, FADE],
 	# Solving
-	"glow_up": [0.15, _CUB, _OUT, 0.15],
+	"glow_up": [0.15, _CUB, _OUT, 0.15],  # only with Reduce motion, else the seams flare at once
+	"flash": [0.40, _CUB, _OUT, 0.0],  # the glass, together with the seams
 	"glow_down": [1.50, Tween.TRANS_EXPO, _OUT, 1.0],
 	"solder": [0.80, _LIN, _OUT, 0.0],  # from the last touch to the farthest seam
 	"shimmer": [0.45, _SIN, _BOTH, 0.0],
-	"bench_light": [0.60, _SIN, _OUT, FADE],
+	"bench_light": [0.25, _SIN, _OUT, FADE],
 	"heave": [0.70, _LIN, _OUT, 0.0],  # the whole pane gives a start
 	"rise": [0.34, _BACK, _OUT, FADE],  # the way on, once a pane is solved
 	"stamp": [0.20, Tween.TRANS_QUAD, _IN, FADE],  # the seal comes down
@@ -81,6 +82,8 @@ const WAVE_ALL := 0.75  # and between the first and the last at most
 const FLIGHT_GAP := 0.25
 const FLOOD_GAP := 0.05  # between a cell and the next as colour runs through a piece
 const FLOOD_ALL := 0.26  # at most, for a whole piece
+const MARK_GAP := 0.4  # between one correction and the next
+const MARK_ALL := 1.6
 const CLUE_GAP := 0.022  # between the clues of a pane that is laid out
 const CLUE_ALL := 0.24
 const CARD_GAP := 0.035

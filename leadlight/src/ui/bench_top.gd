@@ -1,6 +1,7 @@
 class_name BenchTop
 extends Control
-## The wood under a page and the things lying on it. A bench tells islands apart.
+## The wood under a page and the things lying on it. A bench tells islands apart. Under a pane
+## the air moves too: a branch sways in the light, or a candle burns, and dust drifts by.
 
 const WOOD := preload("res://assets/bench/wood.png")
 const PROPS := {
@@ -28,15 +29,21 @@ const SCENES: Array[Dictionary] = [
 const SCENE_OF: Array[int] = [1, 2, 3, 4, 5, 6, 1, 2, 4, 5, 3, 1, 2, 4, 3, 5, 3, 6, 5, 2, 1, 3, 5, 4, 1, 5, 3, 4, 5, 1, 6, 3, 2, 5, 4, 3, 5, 6, 4, 6]
 
 const GRID := 20.0  # the bench is searched for free places in squares of this size
+const SPECKS := 22
+const WICK := Vector2(-3, -8)  # from the middle of the picture of the candle
 const TURNS: Array[float] = [0.18, -0.24, 0.1]
 
 var scene := 0
 var _spots := {}  # name -> [middle, scale]
 var _wood: ColorRect
 var _props: Control
+var _air: ColorRect  # null on a bench where nothing moves
+var _specks: Control
+var _dust: Array[Dictionary] = []
+var _clock := 0.0
 
 
-func _init(island := -1) -> void:
+func _init(island := -1, alive := false) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_wood = ColorRect.new()
@@ -51,8 +58,84 @@ func _init(island := -1) -> void:
 	_props.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_props.draw.connect(_draw_props)
 	add_child(_props)
-	resized.connect(func() -> void: set_uniform("extent", size))
+	if alive:
+		_breathe()
+	resized.connect(func() -> void:
+		set_uniform("extent", size)
+		_light_air())
 	dress(island)
+
+
+func _breathe() -> void:
+	_air = ColorRect.new()
+	_air.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_air.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_air.material = ShaderMaterial.new()
+	_air.material.shader = preload("res://assets/shaders/bench_air.gdshader")
+	_air.material.set_shader_parameter("twigs", preload("res://assets/bench/twigs.png"))
+	add_child(_air)
+	_specks = Control.new()
+	_specks.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_specks.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_specks.draw.connect(_draw_specks)
+	add_child(_specks)
+	for _i in SPECKS:
+		_dust.append({"p": Vector2(randf(), randf()), "v": Vector2(randf_range(4, 11), randf_range(-5, 3)),
+				"beat": randf_range(0.35, 0.8), "phase": randf() * TAU, "r": randf_range(1.3, 2.7)})
+
+
+func _process(dt: float) -> void:
+	if _air == null or Motion.still() or not is_visible_in_tree():
+		return
+	_clock += dt
+	_air.material.set_shader_parameter("clock", _clock)
+	_specks.queue_redraw()
+
+
+func _by_candle() -> bool:
+	return "candle" in SCENES[scene].props
+
+
+## Where the wick is. A candle that finds no place on the bench stands just past its corner.
+func _wick() -> Vector2:
+	if not _spots.has("candle"):
+		return Vector2(-0.03, -0.05) * size
+	var turn := TURNS[SCENES[scene].props.find("candle")]
+	return _spots["candle"][0] + WICK.rotated(turn) * float(_spots["candle"][1])
+
+
+func _light_air() -> void:
+	if _air == null:
+		return
+	var m: ShaderMaterial = _air.material
+	m.set_shader_parameter("extent", size)
+	m.set_shader_parameter("over", 0.0 if Save.settings.left_handed else 1.0)  # over the wood below the rules
+	var reach := size.y * (0.62 if _spots.has("candle") else 0.95)
+	m.set_shader_parameter("candle", Vector4(_wick().x, _wick().y, reach, 0) if _by_candle() else Vector4.ZERO)
+	_specks.queue_redraw()
+
+
+## Dust that catches the light now and then, and the flame of the candle.
+func _draw_specks() -> void:
+	if not Motion.still():
+		var room := size + Vector2(20, 20)
+		for d in _dust:
+			var at: Vector2 = (d.p * room + d.v * _clock + Vector2(0, 5.0 * sin(_clock * 0.7 + d.phase))).posmodv(room) - Vector2(10, 10)
+			var seen := sin(_clock * d.beat + d.phase) - 0.25
+			if seen > 0:
+				_specks.draw_circle(at, d.r, Color(1.0, 0.9, 0.7, 0.55 * seen), true, -1, true)
+	if _by_candle() and _spots.has("candle"):
+		var by: float = _spots["candle"][1]
+		var lean := 0.0 if Motion.still() else 0.5 * sin(_clock * 5.3) + 0.3 * sin(_clock * 8.9 + 1.0)
+		for part: Array in [[Color("c9551a"), 1.0], [Color("f7a62f"), 0.78], [Color("fff0b8"), 0.46]]:
+			var shape := PackedVector2Array()
+			for k in 25:
+				var t := k / 24.0 * TAU
+				var y := -cos(t)  # -1 at the tip
+				var x := sin(t) * (0.5 + 0.28 * y)
+				var high: float = (34.0 + 2.5 * lean) * part[1]
+				shape.append(_wick() + Vector2(x * 24.0 * part[1] + lean * 4.0 * pow((1.0 - y) / 2.0, 2) * part[1], (y - 0.75) * high * 0.5) * by)
+			_specks.draw_colored_polygon(shape, part[0])
 
 
 func set_uniform(key: String, value: Variant) -> void:
@@ -66,6 +149,7 @@ func dress(island: int) -> void:
 		set_uniform(tone, Vector3(c.r, c.g, c.b))
 	_spots.clear()
 	_props.queue_redraw()
+	_light_air()
 
 
 func light_from(r: Rect2) -> void:
@@ -112,6 +196,7 @@ func arrange(taken: Array[Rect2], covers: Array[Rect2]) -> void:
 			laid.append(_body(id, best))
 	_spots = kept
 	_props.queue_redraw()
+	_light_air()
 
 
 ## The part of a prop that must not be crowded. Its picture has a soft margin round it.

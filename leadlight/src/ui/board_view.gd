@@ -42,7 +42,7 @@ var _whole: IconButton
 var _bubble: Control
 var _glass: ColorRect
 var _paper: Control
-var _ink: Control  # marks of the pen
+var _ink: Corrections
 var bits: Splinters
 var _shader: ShaderMaterial
 var _tex := {}
@@ -65,12 +65,9 @@ var _lit: PackedFloat32Array
 var _target_lit: PackedFloat32Array
 var _tone: PackedFloat32Array  # shade of the piece each cell is in, 0 to 1
 var _done := false
-var _broken := {}  # cell -> how strongly it is hatched
+var _broken := {}  # cell -> 1 for a mistake, less for unfinished work
 var _broken_edges := {}
-var _broken_clues := {}
-var _broken_corners := {}
 var _marked := false  # false while old marks fade out
-var _mark_for := 0.0  # seconds since the marks came or began to go
 var _lead: PackedFloat32Array  # length of each lead on screen, before easing
 var _tie: PackedFloat32Array  # the same for the dashes of joined cells
 var _backwards: PackedByteArray  # lead that grows from the lower or right end
@@ -130,10 +127,7 @@ func _init() -> void:
 	_paper.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_paper.draw.connect(_draw_leads)
 	add_child(_paper)
-	_ink = Control.new()
-	_ink.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_ink.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_ink.draw.connect(_draw_marks)
+	_ink = Corrections.new()
 	add_child(_ink)
 	bits = Splinters.new()
 	add_child(bits)
@@ -164,6 +158,7 @@ func show_pane(p: Pane, s: BoardState = null) -> void:
 	_backwards.fill(0)
 	_spot = Vector2(p.width, p.height) / 2
 	_forget_marks()
+	_ink.write([] as Array[Dictionary])
 	_fingers.clear()
 	_pinching = false
 	_down = false
@@ -222,6 +217,8 @@ func _layout() -> void:
 	_shader.set_shader_parameter("level", Kit.grain_level(pixels))
 	_shader.set_shader_parameter("dashes", 8.0 if _cell >= 75 else 6.0)
 	_paper.queue_redraw()
+	_ink.origin = _origin
+	_ink.cell = _cell
 	_ink.queue_redraw()
 
 
@@ -512,66 +509,98 @@ func tally() -> Dictionary:
 	return {"fit": total - bad.size(), "all": total, "stuck": stuck}
 
 
-## Hatches the cells of every problem, strongly for a mistake and faintly for unfinished work.
-func mark_problems(problems: Array) -> void:
+## Marks one problem after another in red, and leaves the glass to be seen. A problem with a clue
+## gets a cross beside it, any other one on its piece. Returns the second at which each rule gets
+## its first mark.
+func mark_problems(problems: Array) -> Dictionary:
 	_forget_marks()
+	var marks: Array[Dictionary] = []
+	var used := {}
+	var turn := {}
 	for problem: Dictionary in problems:
+		if not turn.has(problem.rule):
+			turn[problem.rule] = Corrections.wait_of(marks.size())
 		for i: int in problem.get("cells", []):
 			_broken[i] = maxf(_broken.get(i, 0.0), 1.0 if problem.final else 0.35)
-		for e: int in problem.get("edges", []):
-			_broken_edges[e] = true
-		if problem.has("clue"):
-			_broken_clues[problem.clue] = true
-		if problem.has("corner"):
-			_broken_corners[problem.corner] = true
-	_show_marks()
+		marks.append(_correction(problem, used))
+	_write(marks)
+	return turn
 
 
-## Hatches the cells beside some lines, and whitens the lines.
+func _correction(problem: Dictionary, used: Dictionary) -> Dictionary:
+	var m := {"faint": not problem.final, "lines": [], "crosses": [], "rings": []}
+	if problem.has("corner"):
+		var v: Vector2i = problem.corner
+		m.rings.append(Vector2(v))
+		m.crosses.append(Vector2(v) + Vector2(0.33 if v.x < pane.width else -0.33, -0.33 if v.y > 0 else 0.33))
+		return m
+	var parts := {}
+	for i: int in problem.get("cells", []):
+		parts.get_or_add(_owner[i], []).append(i)
+	for r: int in parts:
+		if not used.has(parts[r]):  # two rules that one piece breaks share the line round it
+			used[parts[r]] = true
+			var at: Array[Vector2i] = []
+			for i: int in parts[r]:
+				at.append(pane.cells[i])
+			if at.size() > 1:  # round a single cell it would look like a button
+				m.lines.append_array(Corrections.outlines(at))
+			if not problem.has("clue") and not problem.has("edges"):
+				m.crosses.append(_free_place(parts[r], used))
+	if problem.has("clue") and not used.has(problem.clue):
+		used[problem.clue] = true
+		m.crosses.append(Vector2(pane.cells[problem.clue]) + Vector2(0.83, 0.18))
+	for e: int in problem.get("edges", []):
+		_broken_edges[e] = true
+		m.crosses.append(_beside_edge(e))
+	return m
+
+
+## A cross for a whole piece stands near its middle, in a cell without a clue if there is one.
+func _free_place(cells: Array, used: Dictionary) -> Vector2:
+	var middle := Vector2.ZERO
+	for i: int in cells:
+		middle += Vector2(pane.cells[i]) / cells.size()
+	var best: int = cells[0]
+	var least := INF
+	for i: int in cells:
+		var far := middle.distance_to(pane.cells[i]) + (20.0 if pane.cell_clue.has(i) else 0.0) + (40.0 if used.has(i) else 0.0)
+		if far < least:
+			least = far
+			best = i
+	used[best] = true
+	return Vector2(pane.cells[best]) + (Vector2(0.83, 0.18) if pane.cell_clue.has(best) else Vector2(0.5, 0.5))
+
+
+func _beside_edge(e: int) -> Vector2:
+	var p := pane.edge_pos[e]
+	var along := 0.86 if pane.edge_clue.has(e) else 0.5
+	return Vector2(p.x + 1, p.y + along) if p.z == 0 else Vector2(p.x + along, p.y + 1)
+
+
+## A cross on each of some lines, which turn white.
 func mark_edges(edges: Array) -> void:
 	_forget_marks()
+	var marks: Array[Dictionary] = []
 	for e: int in edges:
 		_broken_edges[e] = true
 		_broken[pane.edges[e].x] = 1.0
 		_broken[pane.edges[e].y] = 1.0
-	_show_marks()
+		marks.append({"crosses": [_beside_edge(e)]})
+	_write(marks)
 
 
-func _show_marks() -> void:
+func _write(marks: Array[Dictionary]) -> void:
 	_marked = true
-	_mark_for = 0.0
-	var span := Vector2(INF, -INF)
-	for i: int in _broken:
-		var across := pane.cells[i].x - pane.cells[i].y
-		span = Vector2(minf(span.x, across - 1.0), maxf(span.y, across + 1.0))
-	if not _broken.is_empty():
-		_shader.set_shader_parameter("mark_span", span)
+	_ink.write(marks)
 	_moving = true
-	_ink_marks()
 	_upload()
-
-
-## How much of the marks is drawn, and how strongly they show.
-func _mark_look() -> Vector2:
-	if not _marked:
-		return Vector2(1.0, 1.0 - Motion.at("rub_out", _mark_for))
-	var k := Motion.at("pen", _mark_for)
-	return Vector2(1.0, k) if Motion.still() else Vector2(k, 1.0)
-
-
-func _ink_marks() -> void:
-	var look := _mark_look()
-	_shader.set_shader_parameter("mark_drawn", look.x)
-	_shader.set_shader_parameter("mark_ink", look.y)
-	_ink.queue_redraw()
 
 
 func _forget_marks() -> void:
 	_marked = false
 	_broken.clear()
 	_broken_edges.clear()
-	_broken_clues.clear()
-	_broken_corners.clear()
 
 
 ## The marks leave with the next touch.
@@ -579,16 +608,21 @@ func clear_marks() -> void:
 	if not _marked:
 		return
 	_marked = false
-	_mark_for = 0.0
+	_ink.leave()
 	_moving = true
 
 
-## The lead turns to brass at once. White-hot solder runs along the seams from the last
-## touch, and the pieces light up one after another from top to bottom, each with its bell.
+## In the frame of the last touch every glass is whole, the lead is brass and all of the pane
+## flares. Then solder runs along the seams from that touch, and the pieces light up one after
+## another from top to bottom, each with its bell.
 func celebrate() -> void:
 	set_done(true)
 	refresh()
 	show_whole()
+	_poured.fill(INF)
+	_lit = _target_lit.duplicate()
+	for e in _lead.size():
+		_lead[e] = state.cuts[e]
 	_laid = INF
 	_heave = 0.0
 	_chimes.clear()
@@ -604,7 +638,7 @@ func celebrate() -> void:
 	_rung = {}
 	var gap := minf(Motion.WAVE_GAP, Motion.WAVE_ALL / maxi(1, order.size() - 1))
 	for k in order.size():
-		_wave[order[k]] = 0.07 + k * gap
+		_wave[order[k]] = 0.16 + k * gap
 	for r: int in order:
 		var cells := PackedInt32Array()
 		for i in _owner.size():
@@ -613,7 +647,10 @@ func celebrate() -> void:
 		_cross(cells, _wave[r])
 	if not Motion.still():
 		Sound.play("solder")
+	Sound.buzz(40)
 	_run_solder()
+	_flare()
+	_upload()
 
 
 ## Seconds until the solder reaches each corner, by the shortest way along the seams.
@@ -673,12 +710,9 @@ func _end_glow() -> void:
 
 
 func _glow(dt: float) -> void:
-	var up := Motion.secs("glow_up")
-	if _since < up and _since + dt >= up:
-		Sound.buzz(40)
+	var up := _swelling()
 	_since += dt
-	_shader.set_shader_parameter("clock", _since)
-	_shader.set_shader_parameter("swell", Motion.at("glow_up", _since) if _since < up else 1.0 - Motion.at("glow_down", _since - up))
+	_flare()
 	_throw_sparks()
 	var big := _wave.keys()  # the largest piece first, and the later one of two alike
 	big.sort_custom(func(a: int, b: int) -> bool:
@@ -694,6 +728,17 @@ func _glow(dt: float) -> void:
 			Sound.ring(BELLS[skip + roundi(float(k) / maxi(1, big.size() - 1) * most)])
 	if _since > maxf(last + Motion.secs("shimmer"), up + Motion.secs("glow_down")) + 0.3:
 		_end_glow()
+
+
+func _swelling() -> float:
+	return Motion.secs("glow_up") if Motion.still() else 0.0
+
+
+## All seams together are brightest at once and then die down.
+func _flare() -> void:
+	var up := _swelling()
+	_shader.set_shader_parameter("clock", _since)
+	_shader.set_shader_parameter("swell", Motion.at("glow_up", _since) if _since < up else 1.0 - Motion.at("glow_down", _since - up))
 
 
 ## The running solder spits where seams meet.
@@ -712,6 +757,7 @@ func _shine(i: int) -> float:
 		var t: float = (_since - _wave.get(_owner[i], INF)) / Motion.secs("shimmer")
 		if t > 0 and t < 1:
 			out = maxf(out, 0.6 * sin(PI * t))
+		out = maxf(out, 0.7 * (1.0 - Motion.at("flash", _since)))
 	return out
 
 
@@ -745,13 +791,10 @@ func _process(dt: float) -> void:
 	if _since >= 0:
 		_glow(dt)
 		_moving = true
-	if not _broken.is_empty() or not _broken_edges.is_empty() or not _broken_corners.is_empty():
-		_mark_for += dt
-		_ink_marks()
-		if _mark_for < Motion.secs("pen" if _marked else "rub_out"):
-			_moving = true
-		elif not _marked:
-			_forget_marks()
+	if _ink.advance(dt):
+		_moving = true
+	elif not _marked:
+		_forget_marks()
 	if _advance(dt):
 		_moving = true
 	_upload()
@@ -811,7 +854,7 @@ func _upload() -> void:
 		var gleams := _gleam[i] >= 0 and _gleam[i] < Motion.secs("gleam")
 		var gleam := lerpf(_gleam_way[i].x, _gleam_way[i].y, Motion.at("gleam", _gleam[i])) if gleams else -99.0
 		images.feel.set_pixelv(at, Color(_reveal(i), _side[i], gleam))
-		images.state.set_pixelv(at, Color(_lit[i], _shine(i), _broken.get(i, 0.0), _tone[i]))
+		images.state.set_pixelv(at, Color(_lit[i], _shine(i), 0.0, _tone[i]))
 	for e in pane.edges.size():
 		var p := pane.edge_pos[e]
 		var line := Color(_eased(_lead[e]), 1.0 if _broken_edges.has(e) else 0.0, _eased(_tie[e]), 0.7 if _backwards[e] else 1.0)
@@ -879,18 +922,6 @@ func _clue(clue: Dictionary, at: Vector2, by := 1.0) -> void:
 	by *= _popped((at - _origin) / _cell)
 	if by > 0.05:
 		Tokens.draw(_paper, clue, at, _cell * by)
-
-
-## A small cross beside each clue that is broken, never on it.
-func _draw_marks() -> void:
-	if pane == null:
-		return
-	var look := _mark_look()
-	var r := maxf(7.0, _cell * 0.095)
-	for i: int in _broken_clues:
-		Pen.cross(_ink, _corner(pane.cells[i]) + Vector2(0.83, 0.18) * _cell, r, look.x, look.y)
-	for v: Vector2i in _broken_corners:
-		Pen.cross(_ink, _corner(v) + Vector2(0.33 if v.x < pane.width else -0.33, -0.33 if v.y > 0 else 0.33) * _cell, r, look.x, look.y)
 
 
 func _draw_notes() -> void:

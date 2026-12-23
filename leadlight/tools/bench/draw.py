@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[2] / "assets"
 LIGHT = np.array([-0.46, -0.62, 0.64])
@@ -394,8 +394,45 @@ def candle():
     p.save("candle")
 
 
+def twigs():
+    """The shadow of a branch that hangs in from the upper left: white where it falls. One hard edge, no greys."""
+    w, h, s = 1024, 768, 3
+    im = Image.new("L", (w * s, h * s))
+    dr = ImageDraw.Draw(im)
+    rng = np.random.default_rng(8)
+
+    def leaf(at, turn, size):
+        t = np.linspace(0, np.pi, 14)
+        half = 0.27 * np.sin(t) ** 0.8 * (1 + 0.25 * np.cos(t))
+        along = (1 - np.cos(t)) / 2
+        x = np.concatenate([along, along[::-1]]) * size
+        y = np.concatenate([half, -half[::-1]]) * size
+        c, z = np.cos(turn), np.sin(turn)
+        dr.polygon([((at[0] + a * c - b * z) * s, (at[1] + a * z + b * c) * s) for a, b in zip(x, y)], fill=255)
+
+    def branch(at, turn, long, wide, depth):
+        steps = max(4, int(long / 34))
+        p = np.array(at, float)
+        for k in range(steps):
+            turn += rng.normal(0.035, 0.07)
+            q = p + long / steps * np.array([np.cos(turn), np.sin(turn)])
+            now = wide * (1 - 0.75 * k / steps)
+            dr.line([tuple(p * s), tuple(q * s)], fill=255, width=max(3, int(now * s)))
+            p = q
+            side = 1 if k % 2 else -1
+            if depth and k > 1 and k % 3 == 2:
+                branch(p, turn + side * rng.uniform(0.45, 0.8), long * rng.uniform(0.34, 0.46), wide * 0.5, depth - 1)
+            if k > 0:
+                leaf(p, turn + side * rng.uniform(0.55, 1.05), rng.uniform(46, 68))
+        leaf(p, turn, 62)
+
+    branch((-30, 60), 0.16, 860, 13, 1)
+    branch((-30, 250), 0.42, 560, 10, 1)
+    im.resize((w // 2, h // 2), Image.BOX).save(ROOT / "bench/twigs.png", optimize=True)
+
+
 MADE = [glass, wood, offcuts, slivers, coil, cutter, iron, pencil, nails, leaves, rose, petals, stones,
-        feather, key, dividers, candle]
+        feather, key, dividers, candle, twigs]
 if __name__ == "__main__":
     for f in MADE:
         if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]:

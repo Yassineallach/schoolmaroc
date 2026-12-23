@@ -52,6 +52,7 @@ func _run() -> void:
 	await benches()
 	table()
 	await quick_hands()
+	await corrections()
 	await answers()
 	await islands()
 	await still()
@@ -397,11 +398,12 @@ func quick_hands() -> void:
 	var red := page._rules.get_children().filter(func(r: RuleRow) -> bool: return r.is_broken())
 	check(red.size() > 0 and b._marked, "a finished piece of the wrong size is marked")
 	check(red[0]._drawn < 1.0, "the pen is still drawing")
+	check(b._ink.count() >= red.size() and b._ink.look(0).x < 1.0, "on the pane too")
 	_press(_spot(.5, 1.5), true)
 	check(not b._marked and not red[0].is_broken(), "the next touch takes the marks away at once")
 	_press(_spot(.5, 1.5), false)
 	await _secs(0.3)
-	check(b._broken.is_empty() and red[0]._frame == 0.0, "and their ink fades out")
+	check(b._broken.is_empty() and b._ink.count() == 0 and red[0]._frame == 0.0, "and their ink fades out")
 
 	page.state.restart()
 	b.refresh()
@@ -409,6 +411,8 @@ func quick_hands() -> void:
 	_lay_all_leads()
 	check(page._was_solved and b._since >= 0, "the last lead solves the pane and the seams glow")
 	check(not page.state.colours.has(-1), "every piece has glass at once")
+	check(range(b.pane.cells.size()).all(func(i: int) -> bool: return b._reveal(i) == 1.0 and b._shine(i) >= 0.7), "all of it whole and bright in that frame")
+	check(b._shader.get_shader_parameter("swell") == 1.0, "and every seam at its brightest")
 	var next := _button("Next pane")
 	check(next != null and not next.disabled, "the way on is there in the same frame")
 	var was := page.state.colours[0]
@@ -432,6 +436,57 @@ func quick_hands() -> void:
 	check(_puzzle().board.tool == "note", "a button under a sheet that rolls up works at once")
 	_puzzle()._tools["both"].button_pressed = true
 	_puzzle()._pick_tool("both")
+
+
+## Mistakes are marked one after another, and the bench lives a little meanwhile.
+func corrections() -> void:
+	var at: Array[Vector2i] = [Vector2i(0, 0), Vector2i(0, 1), Vector2i(1, 1)]
+	check(Corrections.outlines(at).size() == 1 and Corrections.outlines(at)[0].size() == 8, "one line goes round the six corners of an L")
+	at = [Vector2i(0, 0), Vector2i(1, 1)]
+	check(Corrections.outlines(at).size() == 2, "cells that touch by a corner get a line each")
+	at = []
+	for i in 9:
+		if i != 4:
+			at.append(Vector2i(i % 3, i / 3))
+	var ring := Corrections.outlines(at)
+	check(ring.size() == 2, "a hole gets its own line")
+	for line in ring:
+		for p in line:
+			check(at.has(Vector2i(p.floor())), "which lies on the glass")
+
+	Save.solved = {}
+	Save.boards = {}
+	_main().open_pane("1-4")
+	await _frames(3)
+	var page := _puzzle()
+	var b := page.board
+	for i: int in [b.pane.index[Vector2i(0, 1)], b.pane.index[Vector2i(4, 1)]]:
+		b.state.begin()
+		for e: int in b.pane.cell_edges[i]:
+			if e >= 0:
+				b.state.set_cut(e, true)
+		b.state.commit()
+	b.refresh()
+	b.changed.emit()
+	page._pause.stop()
+	page._show_marks()
+	check(b._ink.count() == 2, "two pieces are wrong")
+	await _secs(0.3)
+	check(b._ink.look(0).x == 1.0 and b._ink.look(1).x == 0.0, "the second mark waits for the first")
+	await _secs(0.45)
+	check(b._ink.look(1).x == 1.0 and b._ink.look(0) == Vector2.ONE, "then both are there and stay")
+	_press(_spot(2.5, 2.5), true)
+	check(b._ink.is_leaving(), "a touch wipes them")
+	_press(_spot(2.5, 2.5), false)
+
+	var was := page._bench._clock
+	await _frames(3)
+	check(page._bench._clock > was, "the branch sways over the bench")
+	Save.settings.reduced_motion = true
+	was = page._bench._clock
+	await _frames(3)
+	check(page._bench._clock == was, "but holds still with Reduce motion")
+	Save.settings.reduced_motion = false
 
 
 ## What the bench does in answer to a touch, and that none of it is in the way.
