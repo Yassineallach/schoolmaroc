@@ -72,9 +72,9 @@ BOARD = BD.Board(ENTRIES, before=act1.ENTRIES + act2.ENTRIES + act3.ENTRIES + ac
 G, chain = chainer(ENTRIES)
 
 chain('G279', [(lambda at: write('10e siècle', 84, 0.18, 0.14, at, frac='box'), t(221, 'dixième'))])
-chain('G284', [(lambda at: write('Ènryakou-dji', 52, 0.185, 0.105, at, frac='box'), t(223, 'Les')),      # west of Mount Hiei's top
-               (lambda at: write('Tôdaï-dji', 60, 0.33, 0.785, at, frac='box'), t(223, 'Todaiji,')),
-               (lambda at: write('Mii-déra', 60, 0.78, 0.36, at, frac='box'), t(223, 'Midera,'))])        # on the lake it stands by
+chain('G284', [(lambda at: write('Enryaku-ji', 52, 0.185, 0.105, at, frac='box'), t(223, 'Les')),      # west of Mount Hiei's top
+               (lambda at: write('Tôdai-ji', 60, 0.33, 0.785, at, frac='box'), t(223, 'Todaiji,')),
+               (lambda at: write('Mii-dera', 60, 0.78, 0.36, at, frac='box'), t(223, 'Midera,'))])        # on the lake it stands by
 
 SHOTS = [(0.0, BOARD.scene)]
 

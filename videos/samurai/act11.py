@@ -61,7 +61,7 @@ BOARD = BD.Board(ENTRIES, before=act1.ENTRIES + act2.ENTRIES + act3.ENTRIES + ac
 G, chain = chainer(ENTRIES)
 
 chain('G135', [(lambda at: write('1582', 84, 0.60, 0.10, at, frac='box'), t(114, 'En') + 3.3)])
-chain('G129', [(lambda at: write('Hattori Hannzô', 84, 0.14, 0.16, at, frac='box'), t(109, 'Hattori'))])
+chain('G129', [(lambda at: write('Hattori Hanzô', 84, 0.14, 0.16, at, frac='box'), t(109, 'Hattori'))])
 
 SHOTS = [(0.0, BOARD.scene)]
 

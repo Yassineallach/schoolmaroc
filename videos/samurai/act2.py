@@ -72,8 +72,8 @@ G, chain = chainer(ENTRIES)
 chain('G11', [(lambda at: write('1180', 84, 0.22, 0.09, at, frac='box'), t(10, 'mille'))])
 chain('G12', [(lambda at: write('1185', 84, 0.25, 0.12, at, frac='box'), t(10, 'mille', 2))])
 chain('G13', [(lambda at: write('1192', 80, 0.50, 0.93, at, frac='box'), t(11, 'mille'))])
-chain('G14', [(lambda at: write('Kamakoura', 80, 0.55, 0.10, at, frac='box'), t(12, 'Japon,'))])
-chain('G16', [(lambda at: write('Édo', 84, 0.22, 0.08, at, frac='box'), t(14, "'Édo,"))])
+chain('G14', [(lambda at: write('Kamakura', 80, 0.55, 0.10, at, frac='box'), t(12, 'Japon,'))])
+chain('G16', [(lambda at: write('Edo', 84, 0.22, 0.08, at, frac='box'), t(14, "'Édo,"))])
 
 SHOTS = [(0.0, BOARD.scene)]
 

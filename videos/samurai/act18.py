@@ -68,12 +68,12 @@ BOARD = BD.Board(ENTRIES, before=act1.ENTRIES + act2.ENTRIES + act3.ENTRIES + ac
 G, chain = chainer(ENTRIES)
 
 chain('G219', [(lambda at: write('Miyamoto', 84, 0.20, 0.12, at, frac='box'), t(177, 'Né') + 3.0)])
-chain('G221', [(lambda at: write('Arima Kihéï', 84, 0.32, 0.10, at, frac='box'), t(179, 'Lorsqu') + 3.3)])
-chain('G226', [(lambda at: write('Miyamoto Moussachi', 76, 0.28, 0.12, at, frac='box'), t(183, 'Le') + 3.3)])
-chain('G228', [(lambda at: write('Gann-ryou-djima', 80, 0.46, 0.10, at, frac='box'), t(185, 'En') + 3.0)])
+chain('G221', [(lambda at: write('Arima Kihei', 84, 0.32, 0.10, at, frac='box'), t(179, 'Lorsqu') + 3.3)])
+chain('G226', [(lambda at: write('Miyamoto Musashi', 76, 0.28, 0.12, at, frac='box'), t(183, 'Le') + 3.3)])
+chain('G228', [(lambda at: write('Ganryû-jima', 80, 0.46, 0.10, at, frac='box'), t(185, 'En') + 3.0)])
 chain('G229', [(lambda at: write('1612', 84, 0.80, 0.12, at, frac='box'), t(186, 'Moussachi,') + 3.3)])
 
-chain('C04', [(lambda at: write('Les rônine', 120, 0.26, 0.14, at, frac='box'), CARD + 2.4)])
+chain('C04', [(lambda at: write('Les rônin', 120, 0.26, 0.14, at, frac='box'), CARD + 2.4)])
 
 SHOTS = [(0.0, BOARD.scene)]
 

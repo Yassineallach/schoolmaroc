@@ -65,11 +65,11 @@ KEYS = fit(KEYS, scales=SCALE)
 BOARD = BD.Board(ENTRIES, before=act1.ENTRIES + act2.ENTRIES + act3.ENTRIES + act4.ENTRIES + act5.ENTRIES + act6.ENTRIES + act7.ENTRIES + act8.ENTRIES + act9.ENTRIES + act10.ENTRIES + act11.ENTRIES + act12.ENTRIES + act13.ENTRIES + act14.ENTRIES + act15.ENTRIES + act16.ENTRIES + act17.ENTRIES + act18.ENTRIES + act19.ENTRIES + act20.ENTRIES + act21.ENTRIES + act22.ENTRIES, end=END, cam=BD.Camera(KEYS))
 G, chain = chainer(ENTRIES)
 
-chain('G310', [(lambda at: write('Oda Nobounaga', 78, 0.26, 0.15, at, frac='box'), t(239, 'Le', 2) + 1.5)])
+chain('G310', [(lambda at: write('Oda Nobunaga', 78, 0.26, 0.15, at, frac='box'), t(239, 'Le', 2) + 1.5)])
 chain('G311', [(lambda at: write('1571', 92, 0.13, 0.15, at, frac='box'), t(240, 'Le') + 2.3),
-               (lambda at: write('Ènryakou-dji', 60, 0.36, 0.2, at, frac='box'), t(240, 'Ènryakou') - 0.8)])
-chain('G314', [(lambda at: write('Toyotomi Hidéyochi', 64, 0.32, 0.11, at, frac='box'), t(242, 'Toyotomi') - 1.0)])
-chain('G316', [(lambda at: write('Sékigahara', 88, 0.2, 0.14, at, frac='box'), t(243, 'Sékigahara,')),
+               (lambda at: write('Enryaku-ji', 60, 0.36, 0.2, at, frac='box'), t(240, 'Ènryakou') - 0.8)])
+chain('G314', [(lambda at: write('Toyotomi Hideyoshi', 64, 0.32, 0.11, at, frac='box'), t(242, 'Toyotomi') - 1.0)])
+chain('G316', [(lambda at: write('Sekigahara', 88, 0.2, 0.14, at, frac='box'), t(243, 'Sékigahara,')),
                (lambda at: write('1600', 80, 0.2, 0.25, at, frac='box'), t(243, 'mille') + 0.5)])
 
 chain('C06', [(lambda at: write('Les armes à feu', 96, 0.27, 0.16, at, frac='box'), CARD + 2.4)])

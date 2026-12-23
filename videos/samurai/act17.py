@@ -61,9 +61,9 @@ BOARD = BD.Board(ENTRIES, before=act1.ENTRIES + act2.ENTRIES + act3.ENTRIES + ac
 G, chain = chainer(ENTRIES)
 
 chain('G208', [(lambda at: write('1534', 84, 0.22, 0.14, at, frac='box'), t(169, 'Né') + 3.0)])
-chain('G209', [(lambda at: write('Oda Nobounaga', 68, 0.79, 0.12, at, frac='box'), t(170, 'Dans') + 3.3)])
-chain('G215', [(lambda at: write('Akétchi Mitsouhidé', 72, 0.64, 0.14, at, frac='box'), t(174, 'A') + 3.0)])
-chain('G218', [(lambda at: write('Honnô-dji', 80, 0.34, 0.08, at, frac='box'), t(176, 'Avant') + 3.3)])
+chain('G209', [(lambda at: write('Oda Nobunaga', 68, 0.79, 0.12, at, frac='box'), t(170, 'Dans') + 3.3)])
+chain('G215', [(lambda at: write('Akechi Mitsuhide', 72, 0.64, 0.14, at, frac='box'), t(174, 'A') + 3.0)])
+chain('G218', [(lambda at: write('Honnô-ji', 80, 0.34, 0.08, at, frac='box'), t(176, 'Avant') + 3.3)])
 
 SHOTS = [(0.0, BOARD.scene)]
 

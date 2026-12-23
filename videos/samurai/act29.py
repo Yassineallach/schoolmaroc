@@ -62,7 +62,7 @@ KEYS = fit(KEYS, scales=SCALE)
 BOARD = BD.Board(ENTRIES, before=act1.ENTRIES + act2.ENTRIES + act3.ENTRIES + act4.ENTRIES + act5.ENTRIES + act6.ENTRIES + act7.ENTRIES + act8.ENTRIES + act9.ENTRIES + act10.ENTRIES + act11.ENTRIES + act12.ENTRIES + act13.ENTRIES + act14.ENTRIES + act15.ENTRIES + act16.ENTRIES + act17.ENTRIES + act18.ENTRIES + act19.ENTRIES + act20.ENTRIES + act21.ENTRIES + act22.ENTRIES + act23.ENTRIES + act24.ENTRIES + act25.ENTRIES + act26.ENTRIES + act27.ENTRIES + act28.ENTRIES, end=END, cam=BD.Camera(KEYS))
 G, chain = chainer(ENTRIES)
 
-chain('G416', [(lambda at: write('Tédori', 88, 0.47, 0.13, at, frac='box'), t(307, 'mille', 2) - 0.4)])
+chain('G416', [(lambda at: write('Tedori', 88, 0.47, 0.13, at, frac='box'), t(307, 'mille', 2) - 0.4)])
 chain('G418', [(lambda at: write('1578', 96, 0.24, 0.2, at, frac='box'), t(309, 'mille'))])
 
 SHOTS = [(0.0, BOARD.scene)]

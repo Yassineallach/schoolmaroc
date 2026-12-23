@@ -65,9 +65,9 @@ KEYS = fit(KEYS, scales=SCALE)
 BOARD = BD.Board(ENTRIES, before=act1.ENTRIES + act2.ENTRIES + act3.ENTRIES + act4.ENTRIES + act5.ENTRIES + act6.ENTRIES + act7.ENTRIES + act8.ENTRIES + act9.ENTRIES + act10.ENTRIES + act11.ENTRIES + act12.ENTRIES + act13.ENTRIES + act14.ENTRIES + act15.ENTRIES + act16.ENTRIES + act17.ENTRIES + act18.ENTRIES + act19.ENTRIES + act20.ENTRIES + act21.ENTRIES + act22.ENTRIES + act23.ENTRIES + act24.ENTRIES + act25.ENTRIES, end=END, cam=BD.Camera(KEYS))
 G, chain = chainer(ENTRIES)
 
-chain('G355', [(lambda at: write('Kounitomo', 62, 0.25, 0.1, at, frac='box'), t(267, 'Kounitomo') - 1.0),
-               (lambda at: write('Sakaï', 62, 0.27, 0.19, at, frac='box'), t(267, 'Sakaï.') - 0.4)])
-chain('G356', [(lambda at: write('Édo', 110, 0.4, 0.14, at, frac='box'), t(268, 'Avec') + 2.4)])
+chain('G355', [(lambda at: write('Kunitomo', 62, 0.25, 0.1, at, frac='box'), t(267, 'Kounitomo') - 1.0),
+               (lambda at: write('Sakai', 62, 0.27, 0.19, at, frac='box'), t(267, 'Sakaï.') - 0.4)])
+chain('G356', [(lambda at: write('Edo', 110, 0.4, 0.14, at, frac='box'), t(268, 'Avec') + 2.4)])
 chain('G360', [(lambda at: write('1868', 100, 0.32, 0.13, at, frac='box'), t(270, 'mille') + 0.2)])
 chain('C07', [(lambda at: write('Le Tigre et le Dragon', 112, 0.465, 0.2, at, frac='box'), CARD + 2.4)])
 

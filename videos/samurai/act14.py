@@ -63,11 +63,11 @@ KEYS = fit(KEYS, scales=SCALE)
 BOARD = BD.Board(ENTRIES, before=act1.ENTRIES + act2.ENTRIES + act3.ENTRIES + act4.ENTRIES + act5.ENTRIES + act6.ENTRIES + act7.ENTRIES + act8.ENTRIES + act9.ENTRIES + act10.ENTRIES + act11.ENTRIES + act12.ENTRIES + act13.ENTRIES, end=END, cam=BD.Camera(KEYS))
 G, chain = chainer(ENTRIES)
 
-chain('G161', [(lambda at: write('Kousounoki Masachigué', 76, 0.24, 0.14, at, frac='box'), t(134, 'Kousounoki') + 3.3)])
+chain('G161', [(lambda at: write('Kusunoki Masashige', 76, 0.24, 0.14, at, frac='box'), t(134, 'Kousounoki') + 3.3)])
 chain('G164', [(lambda at: write('1336', 84, 0.18, 0.12, at, frac='box'), t(137, 'En') + 3.3),
               (lambda at: write('Kyôto', 84, 0.56, 0.12, at, frac='box'), t(137, 'Kyôto') + 1.2)])
 chain('G166', [(lambda at: write('Minatogawa', 84, 0.34, 0.12, at, frac='box'), t(138, 'Cousounoki') + 3.3)])
-chain('G169', [(lambda at: write('Tomoé', 84, 0.16, 0.14, at, frac='box'), t(140, 'Tomoé') + 3.3)])
+chain('G169', [(lambda at: write('Tomoe', 84, 0.16, 0.14, at, frac='box'), t(140, 'Tomoé') + 3.3)])
 
 SHOTS = [(0.0, BOARD.scene)]
 

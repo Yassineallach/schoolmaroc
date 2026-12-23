@@ -75,10 +75,10 @@ BOARD = BD.Board(ENTRIES, before=act1.ENTRIES + act2.ENTRIES + act3.ENTRIES + ac
 G, chain = chainer(ENTRIES)
 
 
-chain('G50', [(lambda at: write('Sékigahara', 84, 0.62, 0.10, at, frac='box'), t(45, 'remporté')),
+chain('G50', [(lambda at: write('Sekigahara', 84, 0.62, 0.10, at, frac='box'), t(45, 'remporté')),
               (lambda at: write('1600', 84, 0.70, 0.24, at, frac='box'), t(45, 'remporté') + 0.7)])
 chain('G58', [(lambda at: write('1854', 84, 0.16, 0.10, at, frac='box'), t(51, 'mille'))])
-chain('G62', [(lambda at: write('Méïdji', 84, 0.48, 0.10, at, frac='box'), t(53, 'Meiji,'))])
+chain('G62', [(lambda at: write('Meiji', 84, 0.48, 0.10, at, frac='box'), t(53, 'Meiji,'))])
 chain('G63', [(lambda at: write('1876', 84, 0.62, 0.08, at, frac='box'), t(54, 'mille'))])
 
 chain('C02', [(lambda at: write('Les ninjas', 120, 0.25, 0.22, at, frac='box'), CARD + 2.4)])
