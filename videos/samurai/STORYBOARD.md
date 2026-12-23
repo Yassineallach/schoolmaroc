@@ -592,6 +592,8 @@ December 2026: act26.py, its plan and the card VII music (music_score.py card7) 
 | G389 | 289 | The god of war | — |
 | G390 | 290 | The Dragon of Echigo | — |
 
+December 2026: act27.py and its plan are built. Repairs: G371 and G374 (hollyhock crests removed), G375 (battlements), G379 (fake letters on the breastplate), G383 (Takeda diamonds on the castle banners), G386 (flower crest on the curtain and sleeve).
+
 ## Act 28 — Le duel (clips 291–302): 18 paintings
 | Code | Clip | Painting | Words |
 |---|---|---|---|
