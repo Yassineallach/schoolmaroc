@@ -14,7 +14,6 @@ const GREEN := Color("3f8236")
 const NIGHT := Color("1b1433")
 const STAR := Color("f6e7b8")
 const ASH := Color("847b91")
-const IRON := Color("c2c9d3")
 
 ## A coat of paint for a level: walls outside, rooms A to D, crate, player. Any two in a row
 ## differ enough to tell apart, and all of them stand out on every floor (tests check both).

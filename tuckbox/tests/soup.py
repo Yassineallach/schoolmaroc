@@ -28,7 +28,6 @@ for n in range(N):
     for b in boxes:
         if random.random()<.25: tail.append('flip '+b)
         if random.random()<.2: tail.append('eyes '+b)
-        if b in names and random.random()<.15: tail.append('heavy '+b)
     pl=random.choice(['p','p','pp','box'])
     if pl=='box':
         tail.append('player '+random.choice(names))

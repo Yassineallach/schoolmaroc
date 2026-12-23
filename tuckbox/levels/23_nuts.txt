@@ -1,5 +1,53 @@
 ; Everything together, and long.
 
+level nuts-1
+player A
+room O
+#######
+#.@#..#
+#..#..#
+#..#..#
+#.....#
+#.B.A.#
+#######
+room A
+##.##
+#####
+.#.**
+#####
+##.##
+room B
+##.##
+##..#
+##y.#
+##..#
+##.##
+solution ullddrddluuuuldrrrrullluulur
+
+level nuts-2
+player A
+room O
+#######
+#..#*@#
+#..#..#
+#..#..#
+#.....#
+#.B.A.#
+#######
+room A
+##.##
+#####
+*#...
+#####
+##.##
+room B
+##y##
+##..#
+##..#
+##..#
+##.##
+solution ullddrddluuuurdlluuurdldrrdruuuru
+
 level nuts-3
 eyes A
 eyes B
@@ -177,110 +225,65 @@ room E
 over O 1 1 *
 solution dldurrdddlululdrrdllldluuuuuuuuuuuuruul
 
-level nuts-1
-heavy B
-twin T A
-room O
-#######
-#..B*##
-##...##
-##.A.##
-##.p.##
-#....##
-#######
-room A
-#####
-#...#
-....#
-#...#
-#####
-room B
-##.##
-#yT.#
-#....
-#.*.#
-##@##
-over O 3 1 *
-solution uuuulurrulrdrrrurrdlllllulddddrddluuu
-
-level nuts-2
-heavy B
-twin T A
-room O
-#######
-#@.B*##
-##...##
-##.A.##
-##...##
-#..p.##
-#######
-room A
-#####
-#...#
-....#
-#...#
-#####
-room B
-##.##
-#yT.#
-#....
-#.*.#
-##.##
-over O 3 1 *
-solution uuuuulurrulrdrrrurrdlllllulddddrddluuudlul
-
 level nuts-5
+twin T A
+eps E A
 room O
-#########
-##.BpA*##
-#.......#
-#.......#
-#.......#
-#.......#
-#.......#
-##.....##
-#########
+########
+#.....*#
+#E.....#
+#......#
+#...p..#
+#.....A#
+#....B*#
+########
 room A
+##.##
+#@..#
+#*y..
 #####
-#.###
-.*y##
-#.y.#
-##.##
+##T##
 room B
+###
+###
+###
+room E
+#####
+#####
+.....
+#...#
 ##.##
-#..##
-#..#*
-#..##
-##.##
-over O 5 1 @
-over A 2 2 *
-solution dllurrrrrlldruuuuluurddddddrdldluulurrl
+solution ddruurduullllluuulurrrrrrrdrdddddrdlul
 
 level nuts-8
+twin T A
+eps E A
 room O
-#########
-##.BpA*##
-#.......#
-#.......#
-#.......#
-#.......#
-#.......#
-##....@##
-#########
+########
+#.p...*#
+#E.....#
+#......#
+#......#
+#.....A#
+#....B*#
+########
 room A
+##.##
+#@..#
+#*y..
 #####
-#.###
-.*y##
-#.y.#
-##.##
+##T##
 room B
+###
+###
+###
+room E
+#####
+#####
+.....
+#...#
 ##.##
-#..##
-#..#*
-#..##
-##.##
-over A 2 2 *
-solution dllurrrrrlldruuuuluurddddddrdldluulurrldrddddd
+solution rrdddddruurduullllluuulurrrrrrrdrdddddrdlul
 
 level nuts-9
 player A
@@ -305,30 +308,6 @@ room B
 #...#
 ##.##
 solution lurluurdldrrrurdldrrdrrulllrrddduulduuurdddd
-
-level nuts-12
-player A
-room O
-#######
-#..#*@#
-#..#..#
-#.B...#
-#.A#..#
-#..#..#
-#######
-room A
-#####
-#####
-#####
-#####
-##*##
-room B
-#####
-#####
-.....
-#.y.#
-##.##
-solution ulurrrdddluurdldrlddrulurrrrrdrrulllrrdddluurddduuuu
 
 level nuts-15
 room O
@@ -362,7 +341,57 @@ room C
 over O 4 1 *
 solution lulurdruurullldddddldrdruuuuulllrrrddruldluuuurlu
 
+level nuts-12
+room O
+#######
+#.....#
+#..A..#
+#..#..#
+#.....#
+#p...B#
+#######
+room A
+##.##
+#####
+*@...
+#...#
+#####
+room B
+##.##
+#...#
+#.y..
+#*y.#
+##.##
+over O 5 5 *
+over B 2 3 *
+solution urrrrddrddluuuuudllluurrurddddddrdllldllurrrlll
+
 level nuts-13
+side
+player A
+room O
+#######
+#..#*@#
+#..#..#
+#.B...#
+#.A#..#
+#..#..#
+#######
+room A
+#####
+#####
+#####
+#####
+##*##
+room B
+#####
+#####
+.....
+#.y.#
+##.##
+solution ulurrrdddluurdldrlddrulurrrrrdrrulllrrdddluurddduuuu
+
+level nuts-14
 side
 flip B
 room O
@@ -420,7 +449,7 @@ room C
 over O 4 1 *
 solution lulurdruurullldddddldrdruuuuulllrrrddruldluuuuudrlddddrru
 
-level nuts-14
+level nuts-16
 side
 flip B
 room O
@@ -444,33 +473,6 @@ room B
 #####
 #####
 solution rdrdrullurrrurddduullldrrruuuurullllddruuurullllllrrrrurr
-
-level nuts-16
-side
-heavy B
-twin T A
-room O
-#######
-#*#...#
-#B#...#
-#.#p.T#
-#A#...#
-#.....#
-#######
-room A
-##.##
-##.*#
-.y.*#
-##..#
-##.##
-room B
-#####
-#...#
-.....
-#####
-#####
-over O 1 2 @
-solution ddlluuudddrruuurrddddrdllrddddddrrrrrrrrrrdrudldddddrrrrrrddd
 
 level nuts-18
 side

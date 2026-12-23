@@ -70,77 +70,41 @@ room C
 solution ddlddruudrduuluulrr
 
 level small-5
-room O
-#######
-#p....#
-#.....#
-#A....#
-#*..###
-#B..###
-#######
-room A
-.
-room B
-##@##
-#.*##
-#.y##
-#..##
-##.##
-over O 1 5 *
-solution rdddlddlddruuuuruuulddrdld
-
-level small-6
 twin T A
 room O
 #######
-#.*#..#
-#A@#..#
-#.*#.p#
-#B...y#
-#...T.#
+#@.T.##
+#...y##
+#.....#
+#..p.B#
+#*...A#
 #######
 room A
-.
+*
 room B
 .
-solution dlldrrdrddluuudrdrrdrrd
+solution urrdulullurdruluurdldlluuuul
 
 level small-7
 room O
-#######
-#.....#
-#..C..#
-#####*#
-#.pBA@#
-#....*#
-#######
+########
+###C*###
+###..###
+#..B...#
+#..A...#
+###..###
+###p.###
+########
 room A
 *
 room B
 .
 room C
-.
-solution rdruruuulldlrrurddddlulrrdu
-
-level small-8
-room O
-#######
-#.....#
-#..C..#
-#####.#
-#.pBA.#
-#@...*#
-#######
-room A
-*
-room B
-.
-room C
-*
-solution rdruruuulldlrrurddddlulrruddllll
+@
+over O 3 1 *
+solution uulurdruuulddldrdruuuul
 
 level small-12
-side
 room O
 #######
 #..#..#
@@ -159,8 +123,7 @@ room B
 #####
 solution rurrddrulullluurdldrrruurdddddrdlllrrr
 
-level small-9
-side
+level small-6
 room O
 #######
 #*A...#
@@ -180,7 +143,7 @@ room B
 over O 2 1 @
 solution ulurrdruuullrrrrrldludllurdruuuururrll
 
-level small-10
+level small-8
 side
 twin T A
 room O
@@ -217,24 +180,47 @@ room B
 #####
 solution rurrddrulullluurdldrrruurdddddldruuuulllddl
 
-level small-11
+level small-9
 side
-twin T A
 room O
 #######
-#.*#*@#
-#A.#.T#
-#..#.p#
-#B...y#
-#.....#
+#*.A..#
+#@....#
+###.###
+#..B..#
+#..p..#
 #######
 room A
-.
+#
 room B
-.
-solution luurdddldrdrddluuudrdrrdrrddldrrdruuuru
+##.##
+#####
+*..y*
+#...#
+#####
+solution ruluurulddddllurdruuurulllldllurrrrdrrulldl
 
-level small-13
+level small-10
+side
+room O
+#######
+#*....#
+#..A..#
+###.###
+#..B..#
+#@.p..#
+#######
+room A
+#
+room B
+##.##
+#####
+*..y*
+#...#
+#####
+solution ruluurulddddllurdruuurulllldllurrrrdrrullrddddll
+
+level small-11
 side
 room O
 #######
@@ -255,3 +241,23 @@ room B
 over O 2 1 *
 over B 1 2 @
 solution ulurrdruuullrrrrrldludllurdruuuururrlllldllurrrlll
+
+level small-13
+side
+room O
+########
+#......#
+#..CB..#
+#..#####
+#..#####
+#......#
+#A@*..p#
+########
+room A
+.
+room B
+*
+room C
+.
+over O 1 6 *
+solution ulllluuuurrrdlulldurrdlulddlddrluurdddlrrurldlurrrdllulluurdddlr

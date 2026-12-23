@@ -113,8 +113,8 @@ static func build() -> Puzzle:
 				var rim := i == 0 or j == 0 or i == INSIDE - 1 or j == INSIDE - 1
 				p.rooms[r].walls[j * INSIDE + i] = 1 if rim and i != DOOR and j != DOOR else 0
 		var at := cell_of_world(w)
-		# Full and heavy, so walking against it always goes in.
-		p.boxes[p.add_box(Puzzle.Kind.ROOM, "world", Vector3i(0, at.x, at.y), r)].heavy = true
+		# It never moves, so walking against it always goes in.
+		p.boxes[p.add_box(Puzzle.Kind.ROOM, "world", Vector3i(0, at.x, at.y), r)].fixed = true
 	for w in Catalog.WORLDS.size():
 		for i in Catalog.levels(w).size():
 			var at := cell_of_level(w, i)
@@ -315,10 +315,6 @@ func _draw_path(from: Vector2, to: Vector2, origin: Vector2, cell: float, color:
 		if a.is_equal_approx(b):
 			continue
 		draw_line(origin + a * cell, origin + b * cell, line, wide)
-
-
-func _draw_iron(_rect: Rect2, _n: int, _full: bool) -> void:
-	pass  # these are places, not puzzles
 
 
 func _draw_container(b: int, rect: Rect2, color: Color, depth: int, mirror: bool) -> void:

@@ -1,0 +1,280 @@
+; Doorways away from the middle let you out, but not in.
+
+level door-1
+room O
+######
+#..#*#
+#.A#@#
+#....#
+#..#.#
+######
+room A
+#.###
+#.###
+.p##.
+#.###
+#.###
+solution uuudldrrrrddduu
+
+level door-2
+room O
+######
+#..*@#
+##A.##
+##..##
+#....#
+######
+room A
+#####
+#...#
+#p..#
+.....
+#...#
+solution ddduuulllrdruurrr
+
+level door-3
+room O
+#######
+#.BAp*#
+#....*#
+#.....#
+#.....#
+#.....#
+#######
+room A
+###.#
+#...#
+.*y.#
+#...#
+###.#
+room B
+#####
+####.
+#####
+#####
+#.###
+over A 2 2 @
+solution dlllurrrrrurrddduul
+
+level door-4
+room O
+#######
+#...###
+#...###
+#...p.#
+#....A#
+#...B*#
+#######
+room A
+#@*##
+#y.##
+#..##
+.y.##
+#####
+room B
+##.##
+#####
+#####
+#####
+#####
+over O 4 5 *
+solution rdddddluuudddllullldruurrrddlddrulu
+
+level door-5
+room O
+#########
+###.#####
+#*A...p.#
+#.......#
+#.......#
+#.......#
+#.......#
+#########
+#########
+room A
+#####
+#..y.
+**...
+#..y.
+#####
+over O 2 2 @
+solution lllllllurrdlldrrrdrrrullllllrrr
+
+level door-6
+room O
+#######
+#*...*#
+#####.#
+#.p.BA#
+#.....#
+#.....#
+#######
+room A
+###.#
+....#
+#y...
+#...#
+##.##
+room B
+#####
+#####
+.#.*@
+#####
+#####
+solution rdrrudllurdruuuuurullrddlurullllll
+
+level door-7
+room O
+#######
+##*..##
+#.@...#
+#.Ap..#
+#.....#
+##...##
+#######
+room A
+#.#*#
+#..y#
+#....
+#..y#
+#.#.#
+over A 3 1 *
+solution dluurulldddldrdruurulllulldrdruddd
+
+level door-8
+side
+room O
+#######
+#.....#
+#.....#
+#.....#
+#B.p*A#
+###.###
+#######
+room A
+#####
+#...#
+...@#
+#..*#
+#####
+room B
+#..##
+....#
+#.y.#
+#.y..
+#.###
+over O 5 4 *
+solution ullddldrurdlldrrrrrrrrurrdlllrrr
+
+level door-9
+side
+room O
+#######
+#p..###
+#...###
+#.....#
+#....A#
+#...B*#
+#######
+room A
+#@*##
+#y.##
+#..##
+.y.##
+#####
+room B
+##.##
+#####
+#####
+#####
+#####
+over O 4 5 *
+solution rrddrrdddddluuudddllullldruurrrddlddrulu
+
+level door-10
+side
+room O
+#########
+###.#####
+#*A...p@#
+#.......#
+#.......#
+#.......#
+#.......#
+#########
+#########
+room A
+#####
+#..y.
+**...
+#..y.
+#####
+solution lllllllurrdlldrrrdrrrullllllrrrrrrrr
+
+level door-11
+side
+room O
+#######
+#.....#
+#.....#
+#.....#
+#B.p@A#
+###.###
+#######
+room A
+#####
+#...#
+**..#
+#...#
+#####
+room B
+#..##
+....#
+#yy.#
+#....
+#.###
+over O 5 4 *
+solution ullddrddlluuuuruulddddldrurdlldrrrrrr
+
+level door-12
+side
+room O
+#######
+##*..##
+#.....#
+#..p..#
+#..A..#
+##@..##
+#######
+room A
+#.#*#
+#..y#
+#....
+#..y#
+#.#.#
+over A 3 1 *
+solution rddluuurullldddldrdruurulllulldrdrudddddd
+
+level door-13
+side
+room O
+#######
+####..#
+####.A#
+####..#
+####.p#
+####..#
+#######
+room A
+###.#
+....#
+#By..
+#...#
+#**##
+room B
+###.#
+#####
+....#
+#..@#
+#.###
+solution uuuuruullddrruldlddlddruuuurululddddlddruuuluurdldrrdrrulllrrrd

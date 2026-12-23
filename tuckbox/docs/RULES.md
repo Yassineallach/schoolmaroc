@@ -1,8 +1,8 @@
 # Rules
 
-The rules follow Patrick's Parabox, plus one rule of our own, heavy boxes. This page says exactly how
-they are resolved. "Where each rule comes from" at the end says how sure each one is. The design
-analysis document this project began with describes eating differently, and was wrong about it.
+The rules follow Patrick's Parabox and add none of our own. This page says exactly how they are
+resolved. "Where each rule comes from" at the end says how sure each one is. The design analysis
+document this project began with describes eating differently, and was wrong about it.
 
 ## A step
 
@@ -10,7 +10,7 @@ analysis document this project began with describes eating differently, and was 
    beside the box, and again if that is also off an edge.
 2. A wall blocks. An empty cell is taken.
 3. If a box is there, try in this order, and stop at the first that works:
-   1. **Push** it, with these same rules, so whole lines move together. A full heavy box never moves.
+   1. **Push** it, with these same rules, so whole lines move together.
    2. **Enter** it, if it has a doorway on this side. From open floor you arrive in the middle of
       that side. If something is standing there, these tries start again with that.
    3. **Swallow** it, if the mover is a box with a room inside and a doorway on the side that touches.
@@ -32,19 +32,11 @@ Anything already in the doorway has to make room by the same tries.
 - Crates, the player and the infinity box have no room inside, so they never swallow.
 - Colour means nothing. It only tells rooms apart.
 
-## Heavy boxes
+## Side doors
 
-A box with iron corners cannot be pushed while anything is in it. Since you enter a box that will not
-budge, a full one is walked into even on open floor, from any side with a doorway. Empty it and it
-moves again.
-
-- Anything counts as contents: a crate, another box. The player does not.
-- Things pushed against a full heavy box go inside it, if the doorway cell is free or can be pushed clear.
-- A heavy box that contains itself is never empty, so it never moves.
-- While the box is full, its iron corners reach all the way to the doorways.
-- Swallowing something makes a heavy box full. A full one can itself be swallowed, since it is not pushed.
-
-This rule is Tuckbox's own.
+You always come in at the middle of a side. So a doorway anywhere else along a side only lets things out:
+from open floor that side is shut, and pushing against it pushes the box. A box can have both kinds.
+The one way in through such a doorway is crossing straight from another box, described next.
 
 ## Crossing from box to box
 

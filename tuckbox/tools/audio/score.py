@@ -42,8 +42,8 @@ SCORE = {
         tune=["4' 5' 4' 2' 0 2 | 1' 3' 6 5 3 | 5' 7' 5' 3' 5- | 4 2 0 r", "4. 6' 8 6 | 5' 7' 5 3- | 6' 8' 10 8 6 | 7- r-"],
         drums={"kick": "x.....x.x.......", "brush": "....x.......x...", "shaker": "x.xxx.xxx.xxx.xx"},
         form="ab abms pabmd Bpabmd pabmd pas Bpabmhd pabmhd ab"),
-    "full": dict(
-        bpm=76, key=58, scale=DORIAN, up=7, lead="reed", arp="felt", second="marimba", idea="heavy",
+    "doors": dict(
+        bpm=98, key=58, scale=DORIAN, up=7, lead="reed", arp="felt", second="marimba", idea="aside",
         chords=["0 3 0 6", "2 6 3 0"], arpeggio="0 4 7 4",
         tune=["7. 6' 4- | 5 7 8- | 7' 6' 4 2 4 | 6-- r", "9- 8 6 | 8. 6' 5- | 3 5 7 9 | 7---"],
         drums={"kick": "x.........x.....", "tom": "......x.......x.", "brush": "........x......."},

@@ -121,6 +121,9 @@ level, and do not use its name in the store listing. This is not legal advice.
 
 ### First choice: a full box is heavy
 
+**Tried and taken out.** It was in versions 0.2.0 to 0.9.0. The owner then asked for the rules of the original
+and nothing else, so 0.10.0 removes it.
+
 > A box with a thick base can be pushed only while it is empty.
 
 - **It uses what we have.** In Tuckbox you push first and enter only if the box will not budge. A full

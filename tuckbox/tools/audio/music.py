@@ -266,10 +266,7 @@ class Tune:
     def bass(self, bar, chord, following, i, busy):
         root = self.voice(chord, -16, -10) if self.s["key"] >= 62 else self.voice(chord, -13, -7)
         whole = self.beats
-        if self.s["idea"] == "heavy":
-            self.play("bass", root - 7 if self.pitch(root) > 46 else root, bar, 0, whole * 0.6, 0.9, wet=0.12)
-            self.play("bass", root, bar, whole * 0.625, whole * 0.3, 0.6, wet=0.12)
-        elif self.s["idea"] == "swallow":
+        if self.s["idea"] == "swallow":
             for at, step, length in ((0, 0, 0.7), (1.5, 0, 0.3), (2, 4, 0.4), (2.5, 7, 0.4), (3.5, 6, 0.4)):
                 self.play("bass", root + step, bar, at, length, 0.8, wet=0.08)
         elif not self.s["drums"]:
@@ -353,6 +350,13 @@ class Tune:
                 self.play(lead, step + up, bar, at, 0.3, v, pan=0.42, wet=0.3, echo=0.2)
                 if length >= 1:
                     self.play(other, step + up + 7, bar, at + 0.5, 0.2, v * 0.5, pan=0.75, wet=0.4)
+        elif idea == "aside":  # comes in at the middle, then slips out at one side, off the beat
+            say(lead, tune, v, 0.5)
+            for i, (bar, at, step, length) in enumerate(tune):
+                if i % 3 == 2 and at + 0.75 < self.beats:
+                    side = 1 if i % 2 else -1
+                    for k in range(3):
+                        self.play(other, step + up + k + 1, bar, at + 0.25 + k * 0.25, 0.22, v * (0.7 - 0.15 * k), pan=0.5 + side * 0.15 * (k + 1), wet=0.36)
         elif idea == "stubborn":  # stays on its note, and knocks
             say(lead, tune, v, 0.45)
             for bar in {n[0] for n in tune}:

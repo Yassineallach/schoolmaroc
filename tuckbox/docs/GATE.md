@@ -1,6 +1,6 @@
-# Delivery gate, version 0.9.0
+# Delivery gate, version 0.10.0
 
-Checked on 23 December 2026. Versions 0.3.0 to 0.9.0 were checked on the desktop build only, 0.9.0 at
+Checked on 23 December 2026. Versions 0.3.0 to 0.10.0 were checked on the desktop build only, 0.10.0 at
 1784x824, 1280x720 and 1366x1024. Version 0.2.0 was checked on an Android 10 emulator (2280x1080) and on the desktop at
 892x412 and 1600x1200. Not checked on a physical phone.
 
@@ -49,7 +49,7 @@ Checked on 23 December 2026. Versions 0.3.0 to 0.9.0 were checked on the desktop
 
 ## Click-through
 
-Automated, with real touch and key events (202 checks, 0 failed): locked world, settings, the six
+Automated, with real touch and key events (228 checks, 0 failed): locked world, settings, the six
 switches and the test switch on and off, forget progress (keep, and forget), close by button, by
 tapping outside and by Escape. On the map: tap a world, tap a locked level, Back, walk into a world and
 out of it, Escape, swipe from on top of a box, bump into walls and shut boxes, push into a level, tap a
@@ -59,12 +59,13 @@ switched on in the middle of a level, four arrows, undo, redo,
 restart, undo of a restart, swipe, keyboard, menu in a level, back to the puzzle, choose another
 level, half-played level kept, solved panel, next puzzle, choose a level, solved mark, Android back,
 Play button, keys-only run, extras locked and open, end of a world with the next world and the extras
-on offer, a heavy box entered and solved, the first level of each new rule solved, and the bent rule
-shown beside the board in House rules and nowhere else.
+on offer, a level with a side doorway solved, the first level of each new rule solved, and the bent rule
+shown beside the board in House rules and nowhere else. With a controller: walking the map, choosing,
+playing, undo, redo, restart, the settings and back. The volume sliders by tap and by drag.
 
 The longest title and Play button also stay on the screen at 1280x720, 1366x1024 and 1784x824, with the
 arrows on and off.
 
-By hand on the emulator, version 0.2.0: settings, "Open all", the Full box world, and Full box 2 solved
+By hand on the emulator, version 0.2.0: settings, "Open all", the Full box world (since replaced by Side doors), and Full box 2 solved
 with the arrows. Version 0.1.0: back twice, slide the shelf, close the app in the middle of a level and
 reopen it at the same position.

@@ -162,15 +162,6 @@ goals yAB
 need eat boxexit
 len 14 40
 ; Everything together
-recipe mix-a
-outer 7
-room A 5 O
-room B 5 O
-crates 1 OAB
-heavy A
-goals yAB
-need eat heavy
-len 12 44
 recipe mix-b
 ban inf eat
 outer 7
@@ -212,43 +203,6 @@ goals yB
 need eat exit
 walls 0.26
 len 10 44
-recipe mix-f
-outer 6
-room A 5 O
-crates 2 O
-heavy A
-goals yA
-need eat heavy
-len 8 40
-; Heavy boxes, on small boards
-recipe full-a
-outer 6
-room A 5 O
-heavy A
-crates 1 OA
-goals yA
-need heavy
-walls 0.35
-len 7 16
-recipe full-b
-outer 6
-room A 5 O
-heavy A
-crates 2 OA
-goals yA
-need heavy boxexit
-walls 0.35
-len 9 20
-recipe full-d
-outer 6
-room A 5 O
-room B 3 O
-heavy A
-crates 1 OA
-goals AB
-need heavy boxenter
-walls 0.3
-len 8 22
 ; Next door, straight from one box into the box beside it
 recipe next-a
 outer 7
@@ -654,37 +608,6 @@ crates 1 A
 goals yB
 need boxexit
 len 12 38
-recipe heavy-a
-ban inf eat cross
-outer 7
-room A 5 O
-heavy A
-crates 2 OA
-goals yA
-need heavy
-walls 0.28
-len 8 30
-recipe heavy-b
-ban inf eat cross
-outer 7
-room A 5 O
-room B 5 O
-heavy AB
-crates 1 OAB
-goals AB
-need heavy
-walls 0.24
-len 10 34
-recipe heavy-c
-ban inf eat cross
-outer 7
-room A 5 O
-room B 3 O
-heavy A
-crates 1 A
-goals yB
-need heavy boxexit
-len 10 34
 recipe self-d
 ban inf eat
 outer 0
@@ -1282,16 +1205,6 @@ goals yB
 need inf eat
 walls 0.18
 len 28 60
-recipe nuts-c
-outer 7
-room A 5 O
-room B 5 O
-twin T A OB
-heavy B
-crates 1 OAB
-goals yAB
-need heavy
-len 30 62
 recipe nuts-d
 outer 7
 room A 5 O
@@ -1341,15 +1254,6 @@ crates 1 OB
 goals yB
 need eat enter
 len 26 58
-recipe app-a
-outer 7
-room A 5 O
-room B 5 O
-heavy A
-crates 2 OAB
-goals yAB
-need heavy boxexit
-len 26 56
 recipe app-b
 outer 7
 room A 5 O
@@ -1509,3 +1413,73 @@ crates 1 O
 goals y
 need eps2
 len 6 44
+
+; Side doors: you come in at the middle of a side, so a doorway anywhere else only lets things out
+recipe door-a
+outer 7
+room A 5 O
+wide 2
+crates 1
+player A
+goals y
+ban cross eat
+need side
+len 6 40
+recipe door-b
+outer 7
+room A 5 O
+wide 3
+crates 2 OA
+goals yA
+ban cross eat
+need side enter
+len 14 60
+recipe door-c
+outer 7
+room A 5 O
+room B 5 O
+wide 2
+crates 1 OA
+goals yAB
+ban cross eat
+need side boxexit
+len 14 60
+recipe door-e
+outer 7
+room A 5 O
+room B 5 A
+wide 2
+crates 1 OAB
+goals yB
+ban cross
+need side boxexit
+len 14 70
+recipe door-f
+outer 7
+room A 5 O
+wide 3
+crates 2 OA
+goals y
+ban cross
+need side eat
+len 14 60
+recipe door-g
+outer 7
+room A 5 O
+room B 5 O
+wide 2
+crates 2 OAB
+goals yA
+ban cross
+need side boxenter
+len 18 80
+recipe door-h
+outer 6
+room A 5 O
+wide 1
+crates 0
+player A
+goals A
+ban cross eat
+need side
+len 4 14

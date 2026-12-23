@@ -36,7 +36,7 @@ class Box:
 	var name: String
 	var inner := -1  # room you land in when entering, -1 when it has none
 	var ref := -1  # room whose paradox this box resolves
-	var heavy := false  # cannot be pushed while something is inside
+	var fixed := false  # part of the map: never moves
 	var eyes := false  # a player stuck against it takes it over
 	var degree := 1  # INF, EPS: how many endless loops deep
 
@@ -158,15 +158,6 @@ func matches(b: int, type: String) -> bool:
 func is_covered(r: int, goal: Goal) -> bool:
 	var b := box_at(r, goal.cell.x, goal.cell.y)
 	return b >= 0 and matches(b, goal.type)
-
-
-## True when box b has anything in it. A player inside does not count.
-func is_full(b: int) -> bool:
-	var inner := boxes[b].inner
-	for i in pos.size():
-		if pos[i].x == inner and not is_controlled(i):
-			return true
-	return false
 
 
 func covered_count() -> int:
@@ -299,7 +290,7 @@ class _Trip:
 
 
 func _move(e: int, d: int) -> int:
-	if boxes[e].heavy and is_full(e) or boxes[e].kind == Kind.WALL and not _chain.is_empty():
+	if boxes[e].fixed or boxes[e].kind == Kind.WALL and not _chain.is_empty():
 		return STUCK
 	var before := snapshot()
 	var said := _outcome.copy()

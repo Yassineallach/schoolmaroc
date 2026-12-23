@@ -35,7 +35,6 @@ func _check_levels(by_id: Dictionary) -> void:
 			_check_solution(level)
 	_check_undo(by_id)
 	_check_swallowing()
-	_check_heavy()
 	_check_new_rules()
 	_check_goals()
 	_check_extras_last()
@@ -86,7 +85,7 @@ func _check_shape(level: Dictionary) -> void:
 			continue
 		var boxed := p.box_of(r) >= 0
 		# Doorways away from the middle are for crossing from box to box, in their own worlds.
-		var wide: bool = level.id.get_slice("-", 0) in ["next", "mirror", "deep", "open", "long", "nuts"]
+		var wide: bool = level.id.get_slice("-", 0) in ["door", "next", "mirror", "deep", "open", "long", "nuts"]
 		if room.area.size != Vector2i.ONE * room.size:
 			_check_long(level.id, room, wide)
 			continue
@@ -150,7 +149,7 @@ func _check_undo(by_id: Dictionary) -> void:
 
 
 ## One push to the right along the middle row, and where every box ends up.
-## Room A opens east, B opens west, C opens on both sides and H is closed and heavy.
+## Room A opens east, B opens west, C opens on both sides and H is closed.
 func _check_swallowing() -> void:
 	var cases := [
 		["a stuck crate is swallowed", "#.pAy#", {}, "p O3 A O4 y A4"],
@@ -159,7 +158,7 @@ func _check_swallowing() -> void:
 		["crates do not swallow", "#.pyy#", {}, "blocked"],
 		["going in comes before swallowing", "#.pAB#", {}, "p O3 A B0 B O4"],
 		["a stuck room box is swallowed", "#.pAH#", {}, "p O3 A O4 H A4"],
-		["a full heavy box can be swallowed", "#.pAH#", {"H": "#y#"}, "p O3 A O4 H A4 y H1"],
+		["a full box can be swallowed", "#.pAH#", {"H": "#y#"}, "p O3 A O4 H A4 y H1"],
 		["the box furthest away goes first", "#pBAy#", {}, "p O2 B O3 A O4 y A4"],
 		["what is inside makes room", "#.pAy#", {"A": "#...y"}, "p O3 A O4 y A3 y A4"],
 		["no room inside", "#.pAy#", {"A": "#yyyy"}, "blocked"],
@@ -170,7 +169,7 @@ func _check_swallowing() -> void:
 	for case in cases:
 		var rows := {"A": "#....", "B": "....#", "C": ".....", "H": "#.#"}
 		rows.merge(case[2], true)
-		var text := "level t\ninf I A\nheavy H\nroom O\n######\n######\n%s\n######\n######\n######\n" % case[1]
+		var text := "level t\ninf I A\nroom O\n######\n######\n%s\n######\n######\n######\n" % case[1]
 		for name: String in ["A", "B", "C", "H"]:
 			var n: int = rows[name].length()
 			text += "room %s\n" % name
@@ -199,29 +198,6 @@ func _check_swallowing() -> void:
 		check(got == want, "%s: got [%s], expected [%s]" % [case[0], got, want])
 
 
-## Pushing right into box A on open floor: does it slide away, or do you walk in?
-func _check_heavy() -> void:
-	for case in [["heavy A", "y", "enters"], ["heavy A", ".", "pushes"], ["", "y", "pushes"], ["heavy A", "B", "enters"]]:
-		var text := "level t\n%s\nroom O\n#######\n#######\n#######\n#.pA.@#\n#######\n#######\n#######\n" % case[0]
-		text += "room A\n#####\n#.%s.#\n....#\n#...#\n#####\nroom B\n###\n#.#\n###\n" % case[1]
-		var p: Puzzle = Reader.build(Reader.parse(text)[0])
-		p.step(1)
-		var did := "enters" if p.player_room() == 1 else "pushes"
-		check(did == case[2], "[%s] with %s inside: %s, expected %s" % [case[0], case[1], did, case[2]])
-		if did == "enters":
-			var box := p.box_at(0, 3, 3)
-			check(p.is_full(box), "the box reads as full")
-	# Emptied, it moves again. The player inside does not count.
-	var emptied: Puzzle = Reader.build(Reader.parse("level t\nheavy A\nroom O\n#######\n#######\n#######\n#.pA.@#\n#######\n#######\n#######\nroom A\n#####\n#...#\n....y\n#...#\n#####\n")[0])
-	for i in 5:
-		emptied.step(1)
-	check(emptied.player_room() == 1 and not emptied.is_full(emptied.box_at(0, 3, 3)), "pushing the crate out empties the box")
-	for i in 5:
-		emptied.step(3)
-	emptied.step(1)
-	check(emptied.box_at(0, 3, 3) == 0, "the emptied box can be pushed")
-
-
 ## Crossing, mirrors, players, taking over, deep loops and the appendix rules.
 ## Each case: a level, moves, and where everything ends up. "!" is a box the player is in
 ## charge of and "~" a mirrored one. The outer room shows only its middle row unless given.
@@ -247,6 +223,12 @@ func _check_new_rules() -> void:
 			"rr", "p!A4,1 AO2,2 BO3,2"],
 		["coming in from the open floor lands in the middle", "room O\n#####\n#####\n#.pB#\n#####\n#####\nroom B\n#####\n....#\n....#\n#...#\n#####",
 			"r", "p!B0,2 BO3,2"],
+		["a doorway off to one side lets you out", "room O\n#####\n#...#\n#.A.#\n#...#\n#####\nroom A\n#####\n#..p.\n#...#\n#...#\n#####",
+			"rr", "p!O3,2 AO2,2"],
+		["but not in, so the box is pushed", "room O\n#####\n#...#\n#.Ap#\n#...#\n#####\nroom A\n#####\n#....\n#...#\n#...#\n#####",
+			"l", "p!O2,2 AO1,2"],
+		["and a stuck box stays shut", "room O\n#####\n#...#\n#Ap.#\n#...#\n#####\nroom A\n#####\n#....\n#...#\n#...#\n#####",
+			"l", "blocked"],
 		["even sides cross too", "room O\n#####\n#####\n##AB#\n#####\n#####\nroom A\n####\n#..#\n#..#\n#.p.\nroom B\n####\n#..#\n#..#\n...#",
 			"rr", "p!B0,3 AO2,2 BO3,2"],
 		["a mirrored box is entered from its far side", "flip B\nroom O\n#####\n#####\n#.pB#\n#####\n#####\nroom B\n#####\n#...#\n#....\n#...#\n#####",

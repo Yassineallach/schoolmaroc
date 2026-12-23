@@ -52,6 +52,27 @@ room A
 solution rrruurdddrdrlllll
 
 level out-15
+twin T A
+inf I A
+room O
+#######
+###*###
+###I###
+#.TpA.#
+###.###
+###.###
+#######
+room A
+##.##
+##..#
+.#...
+##y.#
+##.##
+over O 3 2 @
+over O 3 3 *
+solution lllldurrrllllldluuuddddd
+
+level out-5
 inf I A
 room A
 ###*###
@@ -63,26 +84,6 @@ room A
 #######
 over A 3 1 @
 solution rruudrddddruuluullr
-
-level out-5
-twin T A
-inf I A
-room O
-#######
-###.###
-###*###
-#.ApT.#
-###I###
-###.###
-#######
-room A
-##.##
-#.y##
-...##
-#..##
-##.##
-over O 3 3 @
-solution rrrrudlllrrrrrurddduuuuuu
 
 level out-16
 inf I A
@@ -127,6 +128,27 @@ I###.
 solution rdrruudrllllrrrrrllrrrdrrullll
 
 level out-18
+twin T A
+inf I A
+room O
+########
+#..#####
+#pA#####
+#*.#####
+#@.#####
+#IT#####
+#..#####
+########
+room A
+##.##
+#..##
+#..##
+#.y##
+##.##
+solution dddurddddduuuuddddddlddrduuuuu
+
+level out-20
+side
 inf I A
 room A
 ###.###
@@ -139,41 +161,26 @@ room A
 over A 1 1 *
 solution uudldrrluullllluldrdlldduulul
 
-level out-20
+level out-11
 side
 twin T A
 inf I A
 room O
-#########
-#########
-#########
-#########
-#########
-#########
-#.I...p*#
-#.T...A.#
-#########
+#######
+###*###
+###I###
+#.TpA.#
+###.###
+###.###
+#######
 room A
-#####
-#####
-.y...
-#...#
+##y##
+##..#
+*#...
+##..#
 ##.##
-over O 6 6 @
-solution ldlllllllrrrrllllllldllulrrrrrrr
-
-level out-11
-side
-inf I A
-room A
-###.###
-#....@#
-#.#####
-..yIpA.
-#.....#
-#....*#
-###.###
-solution lldluudllrrrlllllldluuuulurrurdurrrrr
+over O 3 2 @
+solution llrllllluludduuudururrlllluldddduu
 
 level out-12
 side
@@ -188,28 +195,6 @@ room A
 ###.###
 over A 1 1 *
 solution uudldrrllddruluuullllluldrdlluruldl
-
-level out-14
-side
-twin T A
-inf I A
-room O
-########
-#......#
-#p.....#
-#..##..#
-#A.##..#
-#T.....#
-#I@*...#
-########
-room A
-##.##
-#...#
-.y...
-#####
-#####
-over O 1 6 *
-solution rddlllluruudddldlrrrrrurrdllullr
 
 level out-19
 side
@@ -251,3 +236,22 @@ room B
 ##.##
 over A 3 1 *
 solution uuddduuuuuurruuuuuulurdruuruuldddddrdldluuulu
+
+level out-14
+side
+inf I A
+room A
+###B###
+#...p*#
+#*#..A#
+..#..@#
+#.#...#
+#.#...#
+###.###
+room B
+##.##
+#...#
+....#
+#Iy.#
+##.##
+solution luuuruldddlddruuuuudddlurrllluudrdlllldlurdruurullllddddldduurdlllllrddddduuurr

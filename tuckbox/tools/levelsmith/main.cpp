@@ -125,11 +125,11 @@ struct Recipe {
   struct D { char g; char kind; char ref; string in; int degree; };
   vector<D> decls;
   int crates = 1, minLen = 6, maxLen = 30;
-  string heavy;  // rooms that cannot be pushed while full
   string flip, eyes, body;  // rooms that are mirrored, can be taken over, or are the player
   int players = 1;
   int spares = 0, posts = 0;  // crates and walls with eyes
   bool wide = false;          // doorways anywhere along a side
+  int doors = 0;              // with wide: this many at most to start with
   bool truly = false;         // without its mirrors the level must play out differently
   vector<string> rules;       // appendix rules
   string goals = "y";  // the boxes that end on a goal: y, z and room letters
@@ -151,14 +151,13 @@ static vector<Recipe> readRecipes(const char* f) {
       sscanf(by.c_str(), "%dx%d", &x.wd, &x.ht); if (!x.ht) x.ht = x.wd; x.n = max(x.wd, x.ht); r.rooms.push_back(x); }
     else if (k == "twin" || k == "inf" || k == "eps") { Recipe::D d; d.kind = k[0]; ss >> d.g >> d.ref >> d.in; if (!(ss >> d.degree)) d.degree = 1; r.decls.push_back(d); }
     else if (k == "crates") ss >> r.crates >> r.cratesIn;
-    else if (k == "heavy") ss >> r.heavy;
     else if (k == "flip") ss >> r.flip;
     else if (k == "eyes") ss >> r.eyes;
     else if (k == "body") ss >> r.body;
     else if (k == "players") ss >> r.players;
     else if (k == "spares") ss >> r.spares;
     else if (k == "posts") ss >> r.posts;
-    else if (k == "wide") r.wide = true;
+    else if (k == "wide") { r.wide = true; ss >> r.doors; }
     else if (k == "truly") r.truly = true;
     else if (k == "rule") { string x; ss >> x; r.rules.push_back(x); }
     else if (k == "goals") ss >> r.goals;
@@ -401,7 +400,8 @@ static Proto sprout(const Recipe& rc, Rng& g, int look) {
     Level::narrow(r, wd ? wd : n, ht ? ht : n);
     Level::frame(r, doors);
     if (rc.wide && name != 'O') {
-      for (int i = 0; i < n * n; i++) if (r.edge(i % n, i / n)) r.wall[i] = pick(g, 100) < 55;
+      for (int i = 0; i < n * n; i++) if (r.edge(i % n, i / n)) r.wall[i] = rc.doors || pick(g, 100) < 55;
+      if (rc.doors) for (int i = 1 + pick(g, rc.doors); i--;) { int k = 1 + pick(g, n - 2), s = pick(g, 4); r.wall[s == 0 ? k : s == 1 ? k * n + n - 1 : s == 2 ? (n - 1) * n + k : k * n] = 0; }
       if (n % 2 == 0) shutMiddle(r);
       else for (int y : {r.oy, r.oy + r.ht - 1}) for (int x : {r.ox, r.ox + r.wd - 1}) r.wall[y * n + x] = n > 1;
     }
@@ -418,7 +418,7 @@ static Proto sprout(const Recipe& rc, Rng& g, int look) {
   if (rc.body.empty()) for (int i = 0; i < rc.players; i++) { put({PLAYER, 'p'}, rc.player); p.boxes.back().eyes = true; p.who[minds++] = (int8_t)i; }
   auto has = [](const string& s, char c) { return s.find(c) != string::npos; };
   for (auto& r : rc.rooms) {
-    put({ROOM, r.name, idx(r.name), -1, has(rc.heavy, r.name), has(rc.eyes, r.name) || has(rc.body, r.name)}, r.in);
+    put({ROOM, r.name, idx(r.name), -1, has(rc.eyes, r.name) || has(rc.body, r.name)}, r.in);
     int i = (int)p.boxes.size() - 1;
     if (has(rc.flip, r.name)) p.flip |= 1u << i;
     if (has(rc.body, r.name)) p.who[minds++] = (int8_t)i;
@@ -486,7 +486,7 @@ struct Tally { uint8_t turns = 0; array<uint8_t, EVENTS> n{}; int16_t last = -1;
 static double worth(const Tally& t, int depth, const Recipe& rc) {
   auto upTo = [&](int e, int most) { return min<int>(t.n[e], most); };
   double s = 2.5 * min<int>(t.turns, 9) + 1.5 * min<int>(t.n[ENTER] + t.n[EXIT], 6) + 3.0 * min<int>(t.n[BOXENTER] + t.n[BOXEXIT], 5);
-  s += 8.0 * upTo(EAT, 2) + 10.0 * upTo(INFOUT, 1) + 10.0 * upTo(EPSIN, 1) + 8.0 * upTo(HEAVY, 2);
+  s += 8.0 * upTo(EAT, 2) + 10.0 * upTo(INFOUT, 1) + 10.0 * upTo(EPSIN, 1) + 5.0 * upTo(SIDE, 3);
   s += 6.0 * upTo(CROSS, 3) + 5.0 * upTo(ASIDE, 2) + 4.0 * upTo(FLIP, 4) + 8.0 * upTo(POSSESS, 4);
   s += 12.0 * upTo(INFOUT2, 1) + 12.0 * upTo(EPSIN2, 1) + 8.0 * upTo(EXTRUDE, 3) + 5.0 * upTo(INNER, 4);
   s -= 0.25 * depth;  // ideas, not walking
@@ -703,7 +703,6 @@ static string emit(const Proto& p, const string& id, const string& sol, const st
   for (auto& k : p.rules) o << "rule " << k << "\n";
   for (size_t b = 0; b < p.boxes.size(); b++) {
     auto& B = p.boxes[b];
-    if (B.heavy) o << "heavy " << B.name << "\n";
     bool mine = p.who[0] == (int)b || p.who[1] == (int)b;
     if (B.kind == ROOM && mine) o << "player " << B.name << "\n";
     if (B.kind == ROOM && B.eyes && !mine) o << "eyes " << B.name << "\n";

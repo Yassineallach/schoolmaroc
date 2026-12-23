@@ -21,13 +21,13 @@ static func parse(text: String) -> Array[Dictionary]:
 		var word := line.split(" ", false)
 		match word[0]:
 			"level":
-				level = {"id": word[1], "rooms": [], "decls": {}, "marks": {"heavy": [], "flip": [], "eyes": [], "player": []}, "rules": [], "over": [], "side": false, "solution": ""}
+				level = {"id": word[1], "rooms": [], "decls": {}, "marks": {"flip": [], "eyes": [], "player": []}, "rules": [], "over": [], "side": false, "solution": ""}
 				out.push_back(level)
 			"room":
 				level.rooms.push_back({"name": word[1], "rows": []})
 			"twin", "inf", "eps":
 				level.decls[word[1]] = [word[0], word[2], int(word[3]) if word.size() > 3 else 1]
-			"heavy", "flip", "eyes", "player":
+			"flip", "eyes", "player":
 				level.marks[word[0]].push_back(word[1])
 			"rule":
 				level.rules.push_back(word[1])
@@ -86,7 +86,6 @@ static func build(level: Dictionary) -> Puzzle:
 		var b := p.add_box(f[0], f[1], f[2], f[3], f[4])
 		var box := p.boxes[b]
 		var mind: bool = box.kind == Puzzle.Kind.PLAYER or level.marks.player.has(box.name)
-		box.heavy = box.kind == Puzzle.Kind.ROOM and level.marks.heavy.has(box.name)
 		box.eyes = mind or box.name in ["z", "w"] or level.marks.eyes.has(box.name)
 		if box.kind in [Puzzle.Kind.INF, Puzzle.Kind.EPS]:
 			box.degree = level.decls[box.name][2]

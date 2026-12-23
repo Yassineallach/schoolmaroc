@@ -31,12 +31,11 @@ ignored.
   `eyes A` lets the player take it over. `z` is a crate with empty eyes and `w` a wall with them.
 - Two `p` cells, or two `player` lines, make two players. Each needs a face goal.
 - `rule enterfirst`, `rule extrude` and `rule innerpush` bend the rules for one level.
-- Rooms inside boxes have odd sizes and open in the middle of a side. Only the levels of Next door,
-  Open plan, Long boxes, Mirror, Deep sky and Hard nuts (`next-`, `open-`, `long-`, `mirror-`, `deep-`,
+- Rooms inside boxes have odd sizes and open in the middle of a side. Only the levels of Side doors,
+  Next door, Open plan, Long boxes, Mirror, Deep sky and Hard nuts (`door-`, `next-`, `open-`, `long-`, `mirror-`, `deep-`,
   `nuts-`) may open elsewhere, or use even sizes.
 - A room can be a single cell, `.`, which is entered and left through any side.
 - The map has room for 13 main levels and 6 extras in each world.
-- `heavy A` makes room box `A` impossible to push while anything is in it.
 - `side` marks an extra: optional, numbered apart, and listed after the main levels of its file.
 - `solution` is a shortest solution in `u r d l`. Never type it: `levelsmith stamp FILE` writes it.
 - Level ids are save keys. Reorder freely, but do not rename a published level.

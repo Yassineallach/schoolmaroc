@@ -142,148 +142,80 @@ room B
 ##.##
 solution rrdrdruuulurrurrdlllllllllllllll
 
-level tog-19
-heavy A
-room O
-######
-#.##.#
-#....#
-#pAyy#
-#.##*#
-######
-room A
-##.##
-#...#
-.....
-#*@.#
-#####
-over O 4 3 *
-solution rurrdlllllruruulldrrrrurdrdl
-
-level tog-20
-heavy A
-room O
-######
-#.##@#
-#....#
-#pAyy#
-#.##*#
-######
-room A
-##.##
-#...#
-.....
-#*..#
-#####
-over O 4 3 *
-solution rurrdlllllruruulldrrrrurdrdluuuuu
-
 level tog-13
-heavy A
+twin T A
+inf I A
 room O
 #######
-#.p..##
-##A..##
-##...##
-##B..##
-#*y.*##
+#.....#
+#.....#
+#...###
+#A...I#
+#....*#
 #######
 room A
 ##.##
-#####
-*@...
-#...#
+##y.#
+##T.#
+##p@#
 ##.##
-room B
-#####
-#####
-.####
-#####
-#####
-solution ddrddluulurrrrurdulldrdlllll
+over A 2 3 *
+solution uuuuuuduuuuuruuludduuuduruuldrd
 
 level tog-18
 room O
 #######
+#.ApB*#
 #.....#
 #.....#
-#####.#
-#*B...#
-#*Ap..#
+##....#
+##....#
 #######
 room A
 ##.##
-#..##
-#..#.
-#..##
+#####
+.###.
+#####
 ##.##
 room B
-#####
-#...#
-*@y..
-#.C.#
 ##.##
+#..*#
+..Cy#
+#..*#
+#####
 room C
 ###
-*##
-###
-solution lrullllddddlddruuuuurull
+...
+#.#
+over O 4 1 *
+over B 3 2 @
+solution rrrdrullldlllurrrrrurrrddlllrrr
 
-level tog-21
+level tog-19
 twin T A
-eps E A
 room O
 #######
-###.###
-#*y...#
-#.A...#
-#.E...#
+#@....#
+#p....#
+#.....#
+#A....#
 #.....#
 #######
 room A
-##T##
-#####
-#*..#
-#@p.#
 ##.##
-room E
-##.##
+#.**#
+.B.y#
 #...#
-....#
-#...#
-#####
-solution ddudddrddluuuuuruldluuruldl
-
-level tog-22
-side
-room O
-#######
-#.p...#
-#.....#
-#####.#
-#*B...#
-#*A...#
-#######
-room A
-##.##
-#..##
-#..#.
-#..##
 ##.##
 room B
 #####
-#...#
-*@y..
-#.C.#
-##.##
-room C
-###
-*##
-###
-solution rrrddddlllrullllddddlddruuuuurull
+#####
+.....
+#.T.#
+#####
+solution ddddddrulllllldrrrdruuuuruulddduuuu
 
-level tog-23
-side
+level tog-20
 flip A
 room O
 #######
@@ -310,8 +242,7 @@ room B
 over O 5 2 @
 solution rrdruuddrudllurrrrruuuruuldrdlddlddruuud
 
-level tog-7
-side
+level tog-21
 room O
 #########
 ####.####
@@ -341,33 +272,62 @@ room C
 over O 4 5 *
 solution ddddddldrdruuurullrdddlurrurddduullluu
 
-level tog-14
+level tog-22
 side
-heavy A
+twin T A
+eps E A
 room O
 #######
-#.p..##
-##A..##
-##...##
-##B..##
-#*y..##
+###*###
+#.EAT.#
+#.....#
+#.....#
+#y...p#
 #######
 room A
-##.##
 #####
-*@...
+#####
+#####
+#####
+##.##
+room E
+##@##
+##*##
+##.##
+##.##
+##.##
+solution uulludllurdrruddrrulddlluldurruuuuuuuruulddd
+
+level tog-23
+side
+room O
+#######
+#@...*#
+#....B#
+#..#.A#
+#.....#
+#..p..#
+#######
+room A
+#####
 #...#
+#...#
+#####
 ##.##
 room B
-#####
-#####
-.####
-#####
-#####
-over O 2 5 *
-solution ddrddluulurrrldlddrruulduldrrdlllldllurrrlll
+##*##
+#..*#
+#.yC#
+#...#
+##.##
+room C
+###
+...
+#.#
+over B 2 2 *
+solution urruuuurudlluurdruulrddluddddlddruuuuddlulll
 
-level tog-17
+level tog-7
 side
 room O
 #########
@@ -397,6 +357,62 @@ room C
 ###
 over O 4 5 *
 solution ddddddldrdruuurullrdddludruuullrrdddluuddrd
+
+level tog-14
+side
+room O
+#######
+#..B.*#
+#....*#
+#..#.A#
+#.....#
+#..p..#
+#######
+room A
+#####
+#...#
+#...#
+#####
+##.##
+room B
+##.##
+#@**#
+#.yC#
+#...#
+##.##
+room C
+###
+...
+#.#
+solution uluuurrdddruuuurudlluurdruulrddldduulu
+
+level tog-17
+side
+flip A
+room O
+#######
+#.###*#
+#p.B.A#
+#.....#
+#.....#
+#######
+#######
+room A
+#####
+#...#
+...*.
+#..*#
+##.##
+room B
+=======
+=======
+###.###
+...y##.
+###.###
+=======
+=======
+over O 5 2 @
+solution rrdruuddrudllurrrrruuuruuldrdlddlddruuuurulddd
 
 level tog-15
 side

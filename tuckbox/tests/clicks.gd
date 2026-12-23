@@ -350,7 +350,7 @@ func _way_through() -> void:
 	_check("Play leaves the extras for later", _named(_main, "Play Toy box 1") != null)
 	_check("a world counts its extras apart", _named(_main, "Blocks, %d of %d solved, 0 of %d extras" % [main, main, catalog.levels(0).size() - main]) != null)
 	_progress._solved = {"itself-1": 5}
-	_check("a world with solved levels stays open", catalog.is_world_open(4) and not catalog.is_world_open(3))
+	_check("a world with solved levels stays open", catalog.is_world_open(3) and not catalog.is_world_open(2))
 	for w in catalog.WORLDS.size():
 		for level in catalog.levels(w):
 			if not level.side:
@@ -490,10 +490,10 @@ func _play() -> void:
 	await _tap(_named(_main, "Try the extras"))
 	await _wait(0.5)
 	_check("Try the extras opens the first one", _main._screen.world == 0 and _main._screen.index == last + 1)
-	_main._open_game(3, 0, Rect2())
+	_main._open_game(5, 0, Rect2())
 	await _wait(0.5)
 	await _solve(_main._screen)
-	_check("a full heavy box is entered and solved", _main._screen._solved_box.visible)
+	_check("a level with a side doorway is solved", _main._screen._solved_box.visible)
 
 
 ## The first level of each new idea, solved by touch.

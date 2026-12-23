@@ -45,7 +45,6 @@ struct Box {
   char name;
   int inner = -1;  // room you land in when entering, -1 when it has none
   int ref = -1;    // room whose paradox this resolves (INF, EPS)
-  bool heavy = false;  // cannot be pushed while something is inside
   bool eyes = false;   // a player stuck against it takes it over
   int degree = 1;      // INF, EPS: how many endless loops deep
   bool turns() const { return kind != CRATE && kind != INF && kind != WALL; }  // mirroring shows
@@ -59,8 +58,8 @@ struct State {
   bool controlled(int b) const { return who[0] == b || who[1] == b; }
 };
 
-enum Event { PUSH, ENTER, BOXENTER, EXIT, BOXEXIT, EAT, INFOUT, EPSIN, HEAVY, CROSS, ASIDE, FLIP, POSSESS, INFOUT2, EPSIN2, EXTRUDE, INNER, EVENTS };
-constexpr const char* EVENT_NAMES[EVENTS] = {"push", "enter", "boxenter", "exit", "boxexit", "eat", "inf", "eps", "heavy", "cross", "aside", "flip", "possess", "inf2", "eps2", "extrude", "innerpush"};
+enum Event { PUSH, ENTER, BOXENTER, EXIT, BOXEXIT, EAT, INFOUT, EPSIN, SIDE, CROSS, ASIDE, FLIP, POSSESS, INFOUT2, EPSIN2, EXTRUDE, INNER, EVENTS };
+constexpr const char* EVENT_NAMES[EVENTS] = {"push", "enter", "boxenter", "exit", "boxexit", "eat", "inf", "eps", "side", "cross", "aside", "flip", "possess", "inf2", "eps2", "extrude", "innerpush"};
 struct Events {
   std::array<int, EVENTS> n{};
   int& operator[](int e) { return n[e]; }
@@ -227,19 +226,13 @@ class Sim {
     int n = 0;
   };
 
-  // Contents only: a player inside does not weigh the box down.
-  bool stuckByWeight(int e) const {
-    if (!L.boxes[e].heavy || !L.rules.on[HEAVY]) return false;
-    for (size_t i = 0; i < L.boxes.size(); i++) if (s.p[i].r == L.boxes[e].inner && !s.controlled((int)i)) return true;
-    return false;
-  }
   bool inChain(int b) const {
     for (int i = 0; i < chainN; i++) if (chain[i] == b) return true;
     return false;
   }
 
   Result move(int e, int d) {
-    if (stuckByWeight(e) || (L.boxes[e].kind == WALL && chainN)) return STUCK;
+    if (L.boxes[e].kind == WALL && chainN) return STUCK;
     const State before = s;
     chain[chainN++] = e;
     Trip tr; tr.d = d;
@@ -284,7 +277,12 @@ class Sim {
         seen[n++] = t.r;
         int b = L.boxOf[t.r];
         if (b < 0 || s.p[b].r < 0) return false;
-        tr.f = {(tr.d & 1 ? t.y - R.oy : t.x - R.ox) * tr.f.b + tr.f.a, tr.f.b * (tr.d & 1 ? R.ht : R.wd)};
+        int i = tr.d & 1 ? t.y - R.oy : t.x - R.ox;
+        if (2 * i + 1 != (tr.d & 1 ? R.ht : R.wd)) {  // a doorway that only lets things out
+          if (!L.rules.on[SIDE]) return false;
+          ev[SIDE]++;
+        }
+        tr.f = {i * tr.f.b + tr.f.a, tr.f.b * (tr.d & 1 ? R.ht : R.wd)};
         if (s.flipped(b) && !turn(tr)) return false;
         ev[EXIT]++;
         if (chainN > 1) ev[BOXEXIT]++;
@@ -330,13 +328,11 @@ class Sim {
       return r;
     };
     auto go = [&] {
-      bool weighed = stuckByWeight(o);
       if (!L.rules.on[chainN > 1 ? BOXENTER : ENTER]) return STUCK;
       Result r = enter(e, o, tr);
       if (r == MOVED) {
         ev[ENTER]++;
         if (chainN > 1) ev[BOXENTER]++;
-        if (weighed) ev[HEAVY]++;
       }
       return r;
     };
@@ -431,7 +427,7 @@ struct RawLevel {
   std::string id;
   std::vector<std::pair<char, std::vector<std::string>>> rooms;
   std::vector<std::array<char, 4>> decls;            // glyph, kind(t,i,e), room, degree
-  std::string heavy, flip, eyes, player;  // names of the boxes with these marks
+  std::string flip, eyes, player;  // names of the boxes with these marks
   std::vector<std::string> rules;
   std::vector<std::tuple<char, int, int, char>> over;  // room, x, y, goal
   std::string solution;
@@ -448,7 +444,6 @@ inline std::vector<RawLevel> readRaw(std::istream& in) {
     if (k == "level") { out.emplace_back(); ss >> out.back().id; }
     else if (k == "room") { char c; ss >> c; out.back().rooms.push_back({c, {}}); }
     else if (k == "twin" || k == "inf" || k == "eps") { char g, r, n = '1'; ss >> g >> r; if (!(ss >> n)) n = '1'; out.back().decls.push_back({g, k[0], r, n}); }
-    else if (k == "heavy") { char c; ss >> c; out.back().heavy += c; }
     else if (k == "flip") { char c; ss >> c; out.back().flip += c; }
     else if (k == "eyes") { char c; ss >> c; out.back().eyes += c; }
     else if (k == "player") { char c; ss >> c; out.back().player += c; }
@@ -495,7 +490,7 @@ inline Level build(const RawLevel& raw) {
         if ((*d)[1] == 'i') bs.push_back({Box{INF, c, -1, ref}, p});
         if ((*d)[1] == 'e') bs.push_back({Box{EPS, c, L.find(c), ref}, p});
         if (deg) bs.back().first.degree = (*d)[3] - '0';
-      } else bs.push_back({Box{ROOM, c, L.find(c), -1, raw.heavy.find(c) != std::string::npos}, p});
+      } else bs.push_back({Box{ROOM, c, L.find(c), -1}, p});
     }
   }
   for (auto& [r, x, y, g] : raw.over) L.goals.push_back({Pos{(int8_t)L.find(r), (int8_t)x, (int8_t)y}, g});
