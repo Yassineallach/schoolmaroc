@@ -148,7 +148,7 @@ def octopus():
             k.lay(ball_d(P, ds.project(np.array([q], float), ds.arm_f)[0], r), LILAC)
         return k.lay((1.02 - t) * 60, SUCK)
     c.arms(sleeve)
-    c.feet(plain("6f3fc4"))
+    c.feet(plain("6f3fc4", True))
     return c
 
 
