@@ -3,13 +3,17 @@ extends Node3D
 ## The playable character: the rigged mascot (or a costume such as the dinosaur) with paint, hats and extras.
 ## Contestants call animate() every frame; it picks the clip that fits what the body is doing.
 ##
-## look keys: skin ("classic" or "dino"), suit (costume colour), upper / lower / pattern / lower_pattern /
+## look keys: skin ("classic", "dino" or another costume from G.SKINS), suit (costume colour), upper / lower / pattern / lower_pattern /
 ## pattern_color (paint of the classic skin), hat, accessory.
 
 const FEET := -0.85          # the contestant's origin is the middle of its capsule
 const SIZE := 1.5            # the model is 1 m tall
-const FILES := {"classic": "res://assets/characters/mascot/mascot", "dino": "res://assets/characters/mascot/skins/dino"}
-const LOOPS := ["Idle", "LookAround", "Walk", "Run", "Fall", "Wave", "Victory", "Dance", "Hold", "Carry", "Tumble", "Slide", "Ready", "Stretch", "Worry", "Float", "Reach", "Hoist"]
+const SKINS_AT := "res://assets/characters/mascot/skins/"
+## The costumes of tools/blender/costumes.py share the dinosaur's bones and clips. The number is how bright their main
+## colour is, so that any other colour can take its place without losing the shading.
+const COSTUMES := {"shark": "3f86cf", "octopus": "8a55dd", "axolotl": "ff94bd", "bumble": "ffc21e", "toadstool": "e5322d",
+	"toucan": "2c3563", "diver": "23a79a", "cactus": "43b45c"}
+const LOOPS := ["Idle", "LookAround", "Walk", "Run", "Fall", "Wave", "Victory", "Dance", "Hold", "Carry", "Tumble", "Slide", "Ready", "Stretch", "Worry", "Float", "Reach", "Hoist", "Twirl", "Flex", "Backflip", "Drums", "Nap", "Giggle", "Rocket"]
 const IN_PLACE := ["JumpStart", "Jump", "Fall", "Tumble"]     # the physics does the jumping, so the clip must not rise
 const ARMS := ["shoulder", "upper_arm", "forearm", "hand"]
 const RIG := "MascotRig/Skeleton3D"
@@ -73,6 +77,37 @@ void fragment() {
 }
 """
 
+## Costumes from the workshop. Alpha marks what takes the costume colour; the vertex colour marks glossy parts (red)
+## and the face (green), which has the colour of the racer inside.
+const COSTUME_SHADER := """
+shader_type spatial;
+uniform sampler2D atlas : source_color, filter_linear_mipmap;
+uniform vec3 suit : source_color;
+uniform vec3 own : source_color;
+uniform vec3 face : source_color;
+uniform bool dyed = false;
+const vec3 LUM = vec3(0.30, 0.59, 0.11);
+void fragment() {
+	vec4 c = texture(atlas, UV);
+	vec3 col = c.rgb;
+	if (dyed) {
+		col = mix(col, suit * min(dot(col, LUM) / dot(own, LUM), 1.6), c.a);
+	}
+	col = mix(col, face * min(dot(col, LUM) / 0.42, 1.25), COLOR.g);
+	ALBEDO = col;
+	ROUGHNESS = mix(0.62, 0.16, COLOR.r);
+	SPECULAR = mix(0.35, 0.6, COLOR.r);
+	float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.6);
+	EMISSION = (ALBEDO * 0.7 + 0.12) * edge * 0.34 * (1.0 - 0.6 * COLOR.r);
+}
+"""
+
+## Loose parts swing by themselves: pull back into place, damping, wind, furthest angle, weight.
+const LOOSE := {"sw_fin": [150.0, 8.0, 1.2, 0.30, 0.0], "sw_Tent": [70.0, 5.0, 1.0, 0.55, 0.0], "sw_gill": [95.0, 5.0, 1.6, 0.60, 0.0],
+	"sw_ant": [105.0, 4.0, 1.2, 0.75, 0.0], "sw_wing": [190.0, 9.0, 1.0, 0.35, 0.0], "sw_cap": [240.0, 10.0, 1.2, 0.15, 0.0],
+	"sw_crest": [130.0, 6.0, 1.8, 0.55, 0.0], "sw_gauge": [30.0, 2.6, 0.5, 1.2, 9.0], "sw_flower": [115.0, 4.5, 1.6, 0.50, 0.0],
+	"tail.1": [110.0, 8.0, 0.7, 0.35, 0.0], "tail.2": [80.0, 6.0, 0.7, 0.45, 0.0]}
+
 static var _shaders := {}
 static var _mats := {}
 static var _paint := {}
@@ -109,7 +144,7 @@ var air_t := 0.0
 var land_t := 0.0
 var was_air := false
 var owed := 0.0
-var happy: String = ["Victory", "Dance"].pick_random()
+var happy := "Victory"
 var ran := 0.0               # how fast it ran a moment ago: tells a sudden stop
 var stop_t := 0.0
 ## Limp arms while it is knocked over: where each hand hangs (in the world) and how that swings.
@@ -117,6 +152,8 @@ var limp := [Vector3.DOWN, Vector3.DOWN]
 var limp_v := [Vector3.ZERO, Vector3.ZERO]
 var arm_bones := PackedInt32Array()
 var see_through := false
+var tall := 0.0              # how much further up a costume reaches than the bare mascot
+var loose: Array = []        # per loose bone: bone, parent, length, numbers from LOOSE, end point, its speed, last target, wing
 
 # ---------------------------------------------------------------- shared model data
 
@@ -126,7 +163,14 @@ static func _load_part(path: String) -> Dictionary:
 	var scene: PackedScene = load(path)
 	var inst := scene.instantiate()
 	var mi: MeshInstance3D = inst.get_node(RIG + "/Mascot")
-	var out := {"scene": scene, "mesh": mi.mesh, "library": _game_library(inst), "lying": _lying(inst), "front": {}, "back": {}, "side": {}}
+	var out := {"scene": scene, "mesh": mi.mesh, "front": {}, "back": {}, "side": {}}
+	if inst.find_children("*", "AnimationPlayer", true, false).is_empty():
+		var shared := _load_part(SKINS_AT + "dino_mobile.glb")
+		out.library = shared.library
+		out.lying = shared.lying
+	else:
+		out.library = _game_library(inst)
+		out.lying = _lying(inst)
 	if mi.mesh.get_surface_count() > 0 and (mi.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_TEX_UV) == 0:
 		out.mesh = _paintable(mi, out)
 	inst.free()
@@ -377,6 +421,28 @@ func _paint_material() -> ShaderMaterial:
 		_mats[key] = m
 	return _mats[key]
 
+func _costume_material() -> ShaderMaterial:
+	return costume_material(skin, look.suit if team == null else team, look.upper, hq)
+
+static func costume_material(id: String, suit: String, face: String, detailed: bool) -> ShaderMaterial:
+	var key := "%s|%s|%s|%s" % [id, suit, face, detailed]
+	if _mats.has(key):
+		return _mats[key]
+	var m := ShaderMaterial.new()
+	m.shader = _shader(COSTUME_SHADER)
+	m.set_shader_parameter("atlas", load(file_of(id) + ("_hq.png" if detailed else "_mobile.png")))
+	m.set_shader_parameter("own", Color(COSTUMES[id]))
+	m.set_shader_parameter("dyed", suit != "suit_green")
+	m.set_shader_parameter("suit", G.color(suit))
+	m.set_shader_parameter("face", G.color(face))
+	if detailed:
+		# a large picture takes 22 MB: whoever still wears one keeps it, the others tried on before are let go
+		for k in _mats.keys():
+			if k is String and k.ends_with("|true") and not k.begins_with(id + "|"):
+				_mats.erase(k)
+	_mats[key] = m
+	return m
+
 func _suit_material(original: BaseMaterial3D) -> Material:
 	original.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT
 	var suit: String = team if team != null else look.get("suit", "suit_green")
@@ -400,6 +466,9 @@ func _init(lk: Dictionary = {}, detailed := false) -> void:
 	add_child(squash)
 	set_look(lk if not lk.is_empty() else G.DEFAULT_LOOK)
 
+static func file_of(id: String) -> String:
+	return "res://assets/characters/mascot/mascot" if id == "classic" else SKINS_AT + id
+
 func set_look(lk: Dictionary) -> void:
 	look = G.DEFAULT_LOOK.duplicate()
 	look.merge(lk, true)
@@ -419,23 +488,37 @@ func _build_body() -> void:
 	if root:
 		squash.remove_child(root)
 		root.queue_free()
-	skin = look.skin if FILES.has(look.skin) else "classic"
+	happy = look.get("cheer", ["Victory", "Dance"].pick_random())
+	skin = look.skin if look.skin == "dino" or COSTUMES.has(look.skin) else "classic"
 	hat = null
 	acc = null
-	part = _load_part(FILES[skin] + ("_hq.glb" if hq else "_mobile.glb"))
+	part = _load_part(file_of(skin) + ("_hq.glb" if hq else "_mobile.glb"))
 	root = part.scene.instantiate()
 	root.scale = Vector3.ONE * SIZE
 	squash.add_child(root)
 	skeleton = root.get_node(RIG)
 	mesh = skeleton.get_node("Mascot")
 	mesh.mesh = part.mesh
-	player = root.find_children("*", "AnimationPlayer", true, false)[0]
+	var players := root.find_children("*", "AnimationPlayer", true, false)
+	if players:
+		player = players[0]
+	else:
+		player = AnimationPlayer.new()
+		root.add_child(player)
 	for l in player.get_animation_library_list():
 		player.remove_animation_library(l)
 	player.add_animation_library("", part.library)
 	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	clip = ""
 	arm_bones = PackedInt32Array([skeleton.find_bone("upper_arm.L"), skeleton.find_bone("upper_arm.R")])
+	loose = []
+	for b in skeleton.get_bone_count():
+		var n := skeleton.get_bone_name(b)
+		for k in LOOSE if skin != "classic" else {}:
+			if n.begins_with(k):
+				loose.append({"bone": b, "parent": skeleton.get_bone_parent(b), "len": 0.22, "how": LOOSE[k], "own": k.begins_with("sw_"), "at": Vector3.INF, "v": Vector3.ZERO, "to": Vector3.ZERO,
+					"wing": 0.0 if k != "sw_wing" else (1.0 if n.ends_with(".L") else -1.0)})
+	tall = {"bumble": 0.42, "toadstool": 0.16, "toucan": 0.2, "diver": 0.2, "cactus": 0.3, "octopus": 0.12}.get(skin, 0.0)
 	_play("Idle", 1.0, 0.0)
 	player.advance(randf() * 3.0)
 	set_shadows(shadows)
@@ -443,8 +526,10 @@ func _build_body() -> void:
 func _dress() -> void:
 	if skin == "classic":
 		mesh.set_surface_override_material(0, _paint_material())
-	else:
+	elif skin == "dino":
 		mesh.set_surface_override_material(0, _suit_material(part.mesh.surface_get_material(0)))
+	else:
+		mesh.set_surface_override_material(0, _costume_material())
 	for old in [hat, acc]:
 		if old:
 			old.get_parent().queue_free()
@@ -765,7 +850,11 @@ func flop(side: float, ahead: float) -> void:
 func main_color() -> Color:
 	if team != null:
 		return G.COLORS[team]
-	return G.COLORS.get(look.get("suit" if look.get("skin") == "dino" else "upper", "orange"), Color.WHITE)
+	if skin == "classic":
+		return G.COLORS.get(look.get("upper", "orange"), Color.WHITE)
+	if COSTUMES.has(skin) and look.get("suit") == "suit_green":
+		return Color(COSTUMES[skin])
+	return G.COLORS.get(look.get("suit", "suit_green"), Color.WHITE)
 
 func _play(name: String, speed := 1.0, blend := 0.12) -> void:
 	player.speed_scale = speed
@@ -860,6 +949,8 @@ func animate(dt: float, st: Dictionary) -> void:
 	var d := cam.global_position.distance_to(global_position) if cam else 0.0
 	if owed >= (0.0 if d < 22.0 else (0.045 if d < 45.0 else 0.09)):
 		player.advance(owed)
+		if loose and d < 24.0:
+			_swing(owed, grounded)
 		if state == "tumble" and d < 40.0:
 			_hang(owed, st.get("spin", 0.0))
 		elif clip != "Tumble":
@@ -868,7 +959,7 @@ func animate(dt: float, st: Dictionary) -> void:
 
 	if marker:
 		# stays upright while the body tumbles
-		marker.global_position = global_position + Vector3(0, 1.95 + sin(t * 4.0) * 0.08, 0)
+		marker.global_position = global_position + Vector3(0, 1.95 + tall + sin(t * 4.0) * 0.08, 0)
 		marker.global_rotation = Vector3(0, t * 2.0, 0)
 	if spinner:
 		spinner.rotation.y += dt * (6.0 + speed * 3.0 + (0.0 if grounded else 20.0))
@@ -904,3 +995,46 @@ func _hang(dt: float, spin: float) -> void:
 		var turn := to_world.inverse() * Basis(Quaternion(dir, at)) * to_world
 		var parent := skeleton.get_bone_global_pose(skeleton.get_bone_parent(b)).basis
 		skeleton.set_bone_pose_rotation(b, (parent.inverse() * turn * pose.basis).get_rotation_quaternion())
+
+## Fins, tentacles, antennae and the like: the end of each part is a weight on a spring that hurries after the body.
+func _swing(dt: float, grounded: bool) -> void:
+	var space := skeleton.global_transform
+	var turn := space.basis.orthonormalized()
+	for l: Dictionary in loose:
+		var b: int = l.bone
+		var how: Array = l.how
+		if l.own:
+			skeleton.set_bone_pose_rotation(b, skeleton.get_bone_rest(b).basis.get_rotation_quaternion())
+		var pose := skeleton.get_bone_global_pose(b)
+		var dir := (turn * pose.basis.y).normalized()
+		var root_at := space * pose.origin
+		var reach: float = l.len
+		var to: Vector3 = root_at + dir * reach
+		if l.at == Vector3.INF or to.distance_to(l.to) > 1.5:
+			l.at = to
+			l.v = Vector3.ZERO
+			l.to = to
+		var speed: Vector3 = (to - l.to) / maxf(dt, 0.001)
+		l.to = to
+		var at: Vector3 = l.at
+		var v: Vector3 = l.v
+		var left := minf(dt, 0.1)
+		while left > 0.0:
+			var h := minf(left, 0.017)
+			left -= h
+			v += ((to - at) * how[0] - (v - speed) * how[1] - speed * how[2] + Vector3.DOWN * how[4]) * h
+			at += v * h
+		var now := (at - root_at).normalized()
+		var off := dir.angle_to(now)
+		if off > how[3]:
+			now = dir.slerp(now, how[3] / off)
+			v = speed.lerp(v, 0.6)
+		l.at = root_at + now * reach
+		l.v = v
+		if l.wing != 0.0:
+			now = now.rotated((turn * Vector3.BACK).normalized(), l.wing * sin(t * 62.0) * (0.09 if grounded else 0.42))
+		if dir.dot(now) > 0.99999:
+			continue
+		var swing := turn.inverse() * Basis(Quaternion(dir, now)) * turn
+		var up: Basis = skeleton.get_bone_global_pose(l.parent).basis
+		skeleton.set_bone_pose_rotation(b, (up.inverse() * swing * pose.basis).get_rotation_quaternion())

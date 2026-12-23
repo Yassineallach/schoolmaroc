@@ -87,6 +87,7 @@ var jet: MeshInstance3D
 var trophy: Node3D
 var chute: MeshInstance3D
 var caught := false
+var aside := 0.0
 var spray := 0.0
 var friends: Array = []
 
@@ -111,7 +112,7 @@ func end() -> void:
 			remove_child(a.m)
 			a.c.add_child(a.m)
 			a.m.transform = Transform3D.IDENTITY
-			a.m.happy = "Victory"
+			a.m.happy = a.m.look.get("cheer", "Victory")
 			if a.m.marker:
 				a.m.marker.visible = true
 			if a.m.see_through:
@@ -314,7 +315,7 @@ func _tick_stand(dt: float) -> void:
 			if t > bubbles_done + a.cheer:
 				if not a.get("glad", false):
 					a.glad = true
-					m.happy = "Victory" if a == me else ["Victory", "Dance", "Victory", "Wave"][randi() % 4]
+					m.happy = m.look.get("cheer", "Victory")
 				st = {"speed": 0.0, "grounded": true, "state": "normal", "celebrate": true}
 		else:
 			st.fidget = a.clip
@@ -526,7 +527,7 @@ static func over_hands(m: MascotModel) -> Vector3:
 	var r := (sk.global_transform * sk.get_bone_global_pose(sk.find_bone("hand.R"))).origin
 	var h := sk.global_transform * sk.get_bone_global_pose(sk.find_bone("head"))
 	var top := h * Vector3(0, 0.42, 0)
-	var tall: float = 0.4 if m.hat and m.look.hat != "none" else 0.0
+	var tall: float = 0.4 if m.hat and m.look.hat != "none" else m.tall
 	return Vector3((l.x + r.x) * 0.5, maxf(top.y + 0.44 + tall, maxf(l.y, r.y) + 0.42), (l.z + r.z) * 0.5)
 
 func _tick_crown(dt: float) -> void:
@@ -575,7 +576,10 @@ func _tick_crown(dt: float) -> void:
 	m.rotation = Vector3(0, 0.0, 0)
 	var clip := "LookAround"
 	if t > CATCH:
-		clip = "Hoist"
+		# holds it up, then lets it hover alongside for a while and does the winner move
+		var turn := fmod(t - CATCH - 2.0, 9.5)
+		aside = move_toward(aside, 1.0 if t > CATCH + 2.0 and turn < 6.4 else 0.0, dt * 2.0)
+		clip = "Hoist" if aside < 0.5 else String(m.look.get("cheer", "Victory"))
 	elif t > ERUPT + 1.0:
 		clip = "Reach"
 	elif t > ERUPT:
@@ -595,8 +599,10 @@ func _tick_crown(dt: float) -> void:
 			if int(t * 14.0) != int((t - dt) * 14.0) and Fx.inst:
 				Fx.inst.spawn(trophy.global_position + Vector3(randf_range(-0.5, 0.5), 0.3, 0), Vector3(0, 0.6, 0), 0.6, 0.24, Color("ffe37a"), 0, false, "star")
 		else:
-			trophy.global_position = hold
-			trophy.rotation = Vector3(0, sin(t * 1.4) * 0.3, sin((t - CATCH) * 3.9) * 0.07)
+			var off := smoothstep(0.0, 1.0, aside)
+			var beside := pad.position + Vector3(-1.75, 1.35 + sin(t * 2.2) * 0.1, 0.35)
+			trophy.global_position = hold.lerp(beside, off) + Vector3(-0.5, 0.7, 0) * sin(PI * off)
+			trophy.rotation = Vector3(0, sin(t * 1.4) * 0.3 + off * t * 1.2, sin((t - CATCH) * 3.9) * 0.07 * (1.0 - off))
 			if not caught:
 				caught = true
 				_triumph()

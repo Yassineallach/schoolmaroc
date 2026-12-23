@@ -861,6 +861,7 @@ func _process(dt: float) -> void:
 		"rise": rise_len, "flat": rise_t > 0.0, "spin": angular_velocity.length() if state == "tumble" else 0.0,
 		"reach": input.grab and state == "normal" and not (round_ref and round_ref.course and round_ref.course.action != ""), "fidget": fidget,
 	})
+	_emote_sounds()
 	if has_shadow:
 		blob.visible = true
 		var h := maxf(0.0, global_position.y - 0.85 - shadow_y)
@@ -893,7 +894,7 @@ func _fidget(dt: float) -> void:
 		fidget_t = randf_range(0.3, 1.5) if waiting else randf_range(4.0, 8.0)
 		return
 	if waiting:
-		fidget = ["Ready", "Ready", "Wave", "Wave", "LookAround", "Stretch", "Dance", "Victory"].pick_random()
+		fidget = ["Ready", "Ready", "Wave", "Wave", "LookAround", "Stretch", "Dance", "Victory", "Twirl", "Giggle", "Drums", "Flex", "Backflip"].pick_random()
 	else:
 		fidget = ["LookAround", "LookAround", "Stretch"].pick_random()
 	fidget_t = model.player.get_animation(fidget).length * (1 if fidget in ["LookAround", "Stretch"] else 2)
@@ -903,9 +904,31 @@ func emote(clip: String) -> void:
 	if state != "normal" or not grounded:
 		return
 	fidget = clip
-	fidget_t = model.player.get_animation(clip).length * 2.0
-	if clip == "Victory":
+	fidget_t = model.player.get_animation(clip).length * float({"Twirl": 1, "Flex": 1, "Backflip": 1, "Rocket": 1}.get(clip, 2))
+	if clip in ["Victory", "Flex", "Rocket"]:
 		Sfx.voice("yay", self, 0.6)
+
+## What the emotes sound like: moment in the clip (0..1), sound, volume, pitch.
+const EMOTE_SOUNDS := {
+	"Twirl": [[0.16, "swish", 0.5, 1.2], [0.42, "swish", 0.4, 1.4]],
+	"Backflip": [[0.21, "jump", 0.6, 1.0], [0.36, "swish", 0.5, 1.0], [0.58, "land", 0.7, 1.0]],
+	"Rocket": [[0.28, "whoosh", 0.6, 1.2], [0.64, "land", 0.8, 0.9]],
+	"Drums": [[0.0, "drum_low", 0.6, 1.0], [0.125, "drum_high", 0.5, 1.0], [0.25, "drum_low", 0.6, 1.0], [0.375, "drum_high", 0.5, 1.1], [0.5, "drum_low", 0.6, 1.0],
+		[0.625, "drum_high", 0.5, 1.2], [0.75, "drum_hat", 0.7, 0.8], [0.875, "drum_hat", 0.7, 0.9]],
+	"Giggle": [[0.08, "v_jump", 0.4, 1.35], [0.25, "v_jump", 0.35, 1.45], [0.42, "v_jump", 0.4, 1.4], [0.75, "v_jump", 0.3, 1.5]],
+	"Nap": [[0.02, "pump", 0.25, 0.6], [0.5, "pump", 0.2, 0.45]],
+}
+var emote_at := 0.0
+
+func _emote_sounds() -> void:
+	var clip := model.clip
+	if not EMOTE_SOUNDS.has(clip) or not (is_player or (round_ref and round_ref.watch == self)):
+		return
+	var at := model.player.current_animation_position / model.player.current_animation_length
+	for e in EMOTE_SOUNDS[clip]:
+		if (e[0] > emote_at and e[0] <= at) if at >= emote_at else (e[0] > emote_at or e[0] <= at):
+			Sfx.play(e[1], global_position, e[2], 0.04, e[3] * (voice_pitch if e[1].begins_with("v_") else 1.0))
+	emote_at = at
 
 ## Footsteps, running puffs and the streak behind a dive.
 func _trail(dt: float, sp: float) -> void:

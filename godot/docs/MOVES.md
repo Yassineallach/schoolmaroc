@@ -25,6 +25,8 @@ All clips and camera settings below were made for this game (`tools/blender/masc
 | 8 Dive | crawling pose | flat body, arms spread, own slide |
 | 10 Invert the camera | no | Settings > *Invert camera up/down* |
 
+Since version 1.7 the costumes swing too: tails, fins, tentacles, wings and leaves, the dinosaur's tail included.
+
 Also new: braking when you let go at full speed, an own clip for climbing a ledge, cheering towards the camera.
 
 **Mistake found on the way:** after every hit-pause the physics caught up in one go, so the racer jumped up to 1.6 m within one picture.

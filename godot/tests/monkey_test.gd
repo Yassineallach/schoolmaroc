@@ -107,7 +107,7 @@ func play(id: String, secs: float) -> void:
 				m.in = m.in + 1 if not touch.is_empty() else 0
 				if m.in == 8:
 					var o: Object = touch[0].collider
-					note("INSIDE", c, "%s v=%s" % [o.get_class(), str(c.linear_velocity.snappedf(0.1))])
+					note("INSIDE", c, "%s %s v=%s" % [o.get_class(), str(o.global_position.snappedf(0.1)), str(c.linear_velocity.snappedf(0.1))])
 			# gets nowhere although it tries every way
 			if monkey and i >= IDLE:
 				m.box.append(p)

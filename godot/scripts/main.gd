@@ -12,6 +12,8 @@ var menu_bots: Array = []
 var menu_trophy: Node3D
 var stage_mode := "menu"
 var stage_yaw := 0.0
+var preview_clip := ""
+var preview_t := 0.0
 var clock := 0.0
 
 var state := "boot"
@@ -154,6 +156,11 @@ func _show_menu_stage(on: bool) -> void:
 func preview_look() -> void:
 	menu_hero.set_look(G.data.look)
 
+## Shows a move on the big character in the wardrobe.
+func preview_emote(clip: String) -> void:
+	preview_clip = clip
+	preview_t = menu_hero.player.get_animation(clip).length * (2.0 if menu_hero.player.get_animation(clip).length < 1.65 else 1.0)
+
 func open_customize() -> void:
 	stage_mode = "custom"
 	for m in menu_bots:
@@ -174,8 +181,9 @@ func _update_menu_stage(dt: float) -> void:
 	var rewards := stage_mode == "rewards"
 	var champion: bool = rewards and show.get("won", false)
 	menu_hero.rotation.y = stage_yaw if stage_mode == "custom" else ((stage_yaw + sin(t * 0.7) * 0.12) if rewards else sin(t * 0.6) * 0.35)
+	preview_t -= dt
 	menu_hero.animate(dt, {"speed": 0.0, "grounded": true, "state": "normal", "celebrate": stage_mode == "menu" and sin(t * 0.5) > 0.7,
-		"fidget": "Hoist" if champion else (["Wave", "LookAround", "Dance"][int(t / 4.0) % 3] if rewards else "")})
+		"fidget": preview_clip if stage_mode == "custom" and preview_t > 0.0 else "Hoist" if champion else (["Wave", "LookAround", "Dance"][int(t / 4.0) % 3] if rewards else "")})
 	if champion and menu_trophy == null:
 		menu_trophy = Interlude.make_trophy(null, menu_stage)
 	if menu_trophy:
@@ -371,7 +379,7 @@ func _begin_play() -> void:
 	ui.set_hud(true)
 	ui.update_hud(rnd, show.idx, show.plan.size(), show.practice)
 
-const MOVE_TIPS := ["Hold JUMP to jump higher, tap it for a short hop", "Hold GRAB at a ledge to climb up", "Knocked over? Press JUMP to get up sooner", "Press JUMP while sliding on your belly to spring up", "Somebody holding you? Tap JUMP to wriggle free", "Waiting for GO? JUMP cheers, DIVE dances, GRAB waves"]
+const MOVE_TIPS := ["Hold JUMP to jump higher, tap it for a short hop", "Hold GRAB at a ledge to climb up", "Knocked over? Press JUMP to get up sooner", "Press JUMP while sliding on your belly to spring up", "Somebody holding you? Tap JUMP to wriggle free", "Waiting for GO? JUMP, DIVE and GRAB play your emotes"]
 
 func _on_go() -> void:
 	if not autoplay:
@@ -726,11 +734,15 @@ func _process(dt: float) -> void:
 		player.input.z = w.y
 		if rnd.phase == "countdown":
 			# nobody can run yet, so the buttons are for showing off
-			for b in [["jump", "Victory"], ["dive", "Dance"], ["grab", "Wave"]]:
-				if ui.controls.get(b[0]) and not (b[0] == "grab" and player.fidget == "Wave"):
-					player.emote(b[1])
+			for b in [["jump", "emote1"], ["dive", "emote2"], ["grab", "emote3"]]:
+				var clip: String = G.data.look[b[1]]
+				if ui.controls.get(b[0]) and not (b[0] == "grab" and player.fidget == clip):
+					player.emote(clip)
 			ui.controls.jump = false
 			ui.controls.dive = false
+		if ui.controls.emote > 0:
+			player.emote(G.data.look["emote%d" % ui.controls.emote])
+			ui.controls.emote = 0
 		if ui.controls.jump:
 			player.input.jump = true
 			ui.controls.jump = false

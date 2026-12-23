@@ -202,6 +202,16 @@ def atlas_image():
     col = bake(mine, 2048, 1, "colour")
     sh = bake(mine, 1024, int(os.environ.get("BAKE", "20")), "shade")[..., 0]
     sh = np.where(sh < 0.5, 1.0, sh)                                 # empty space
+    bare = col.max(2) <= 0.0                                         # the face over the hidden pole of a round part
+    for _ in range(40):
+        if not bare.any():
+            break
+        n = sum(np.roll(~bare, d, a).astype(np.float32) for d in (1, -1) for a in (0, 1))
+        s = sum(np.roll(np.where(bare[..., None], 0, col), d, a) for d in (1, -1) for a in (0, 1))
+        new = bare & (n > 0)
+        col[new] = s[new] / n[new][:, None]
+        bare &= ~new
+    col[bare] = np.median(col[~bare], axis=0)                        # that face can reach far: the suit's own green
     k = np.array([1, 4, 6, 4, 1]) / 16.0
     for ax in (0, 1):                                                # take the grain out
         sh = sum(w * np.roll(sh, i - 2, ax) for i, w in enumerate(k))

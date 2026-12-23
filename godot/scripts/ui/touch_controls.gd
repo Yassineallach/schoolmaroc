@@ -10,6 +10,9 @@ var jump := false
 var jump_held := false
 var dive := false
 var grab := false
+var emote := 0               # 1..4: one of the player's own moves was picked
+var wheel_t := 0.0           # how much longer the four bubbles stay open
+var icons: Array = []
 var enabled := true
 
 var stick_touch := -1
@@ -33,6 +36,9 @@ func _ready() -> void:
 	knob_tex = UIKit._circle_tex(120, Color(1, 1, 1, 0.92), UIKit.INK)
 	for b in [["jump", "JUMP", UIKit.YELLOW], ["dive", "DIVE", UIKit.SKY], ["grab", "GRAB", UIKit.PINK]]:
 		buttons[b[0]] = {"label": b[1], "color": b[2], "rect": Rect2(), "down": false}
+	buttons["emote"] = {"label": "", "color": UIKit.GREEN, "rect": Rect2(), "down": false}
+	for i in 4:
+		buttons["emote%d" % (i + 1)] = {"label": "", "color": Color.WHITE, "rect": Rect2(), "down": false}
 	G.settings_changed.connect(_apply_settings)
 	_apply_settings()
 
@@ -67,6 +73,9 @@ func reset() -> void:
 	jump_held = false
 	dive = false
 	grab = false
+	emote = 0
+	wheel_t = 0.0
+	icons = [1, 2, 3, 4].map(func(i): return UIKit.portrait("emote_" + str(G.data.look["emote%d" % i])))
 	stick_touch = -1
 	cam_touches.clear()
 	btn_touches.clear()
@@ -88,13 +97,29 @@ func _layout() -> void:
 	buttons.dive.rect = Rect2(Vector2(jx + dir * r * 2.25 - r2, bottom - r2 * 2 - r * 0.1), Vector2(r2 * 2, r2 * 2))
 	buttons.grab.rect = Rect2(Vector2(jx + dir * r * 0.9 - r2, bottom - r * 2 - r2 * 2 - r * 0.35), Vector2(r2 * 2, r2 * 2))
 
+	# emotes: a small one further in, its four bubbles in a fan around it
+	var at := Vector2(jx + dir * r * 2.5, bottom - r * 2.4)
+	var r3 := r * 0.52
+	buttons.emote.rect = Rect2(at - Vector2(r3, r3), Vector2(r3, r3) * 2.0)
+	var r4 := r * 0.62 if wheel_t > 0.0 else 0.0
+	for i in 4:
+		var a := deg_to_rad(82.0 + 43.0 * i)
+		var o := at + Vector2(-dir * cos(a), -sin(a)) * r * 1.85
+		buttons["emote%d" % (i + 1)].rect = Rect2(o - Vector2(r4, r4), Vector2(r4, r4) * 2.0)
+
+func _process(dt: float) -> void:
+	if wheel_t > 0.0:
+		wheel_t -= dt
+		if wheel_t <= 0.0:
+			queue_redraw()
+
 func _stick_zone(p: Vector2) -> bool:
 	return p.x > size.x * 0.55 if lefty else p.x < size.x * 0.45
 
 func _button_at(p: Vector2) -> String:
 	for k in buttons:
 		var r: Rect2 = buttons[k].rect
-		if r.grow(10 * scale_k).has_point(p) and p.distance_to(r.get_center()) < r.size.x * 0.5 + 12 * scale_k:
+		if r.size.x > 0.0 and r.grow(10 * scale_k).has_point(p) and p.distance_to(r.get_center()) < r.size.x * 0.5 + 12 * scale_k:
 			return k
 	return ""
 
@@ -105,6 +130,11 @@ func _press(k: String, down: bool) -> void:
 			jump = true
 		elif k == "dive":
 			dive = true
+		elif k == "emote":
+			wheel_t = 0.0 if wheel_t > 0.0 else 3.5
+		elif k.begins_with("emote"):
+			emote = int(k[-1])
+			wheel_t = 0.0
 	if k == "jump":
 		jump_held = down
 	if k == "grab":
@@ -159,6 +189,8 @@ func _input(event: InputEvent) -> void:
 			jump = jump or event.pressed
 		elif event.pressed and code == G.key_for("dive"):
 			dive = true
+		elif event.pressed and code >= KEY_1 and code <= KEY_4:
+			emote = code - KEY_1 + 1
 	elif event is InputEventJoypadButton:
 		match event.button_index:
 			JOY_BUTTON_A:
@@ -168,6 +200,9 @@ func _input(event: InputEvent) -> void:
 			JOY_BUTTON_X, JOY_BUTTON_B:
 				if event.pressed:
 					dive = true
+			JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT:
+				if event.pressed:
+					emote = [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT].find(event.button_index) + 1
 			JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_LEFT_SHOULDER:
 				grab = event.pressed
 
@@ -215,11 +250,28 @@ func _draw() -> void:
 		var r: Rect2 = b.rect
 		var c := r.get_center()
 		var rad := r.size.x / 2
+		if rad <= 0.0:
+			continue
 		var col: Color = b.color
 		draw_circle(c + Vector2(0, 5 * scale_k), rad, Color(0.1, 0.03, 0.25, 0.35))
 		draw_circle(c, rad, UIKit.INK)
 		draw_circle(c, rad - 4 * scale_k, col.darkened(0.15) if b.down else col)
 		draw_circle(c - Vector2(0, rad * 0.25), rad * 0.55, Color(1, 1, 1, 0.14))
+		if k.begins_with("emote"):
+			if k == "emote":
+				_face(c, rad)
+			elif icons.size() == 4 and icons[int(k[-1]) - 1]:
+				draw_texture_rect(icons[int(k[-1]) - 1], Rect2(c - Vector2(rad, rad) * 0.86, Vector2(rad, rad) * 1.72), false)
+			continue
 		var fs := int((26 if k == "jump" else 20) * scale_k)
 		var tw := font.get_string_size(b.label, HORIZONTAL_ALIGNMENT_CENTER, -1, fs).x
 		draw_string(font, c + Vector2(-tw / 2, fs * 0.36), b.label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UIKit.INK)
+
+## The emote button: two pill eyes and a grin.
+func _face(c: Vector2, rad: float) -> void:
+	for x in [-1.0, 1.0]:
+		var e := c + Vector2(x * rad * 0.27, -rad * 0.2)
+		draw_line(e - Vector2(0, rad * 0.12), e + Vector2(0, rad * 0.12), UIKit.INK, rad * 0.24, true)
+		draw_circle(e - Vector2(0, rad * 0.12), rad * 0.12, UIKit.INK)
+		draw_circle(e + Vector2(0, rad * 0.12), rad * 0.12, UIKit.INK)
+	draw_arc(c + Vector2(0, rad * 0.12), rad * 0.36, 0.35, PI - 0.35, 16, UIKit.INK, rad * 0.13, true)

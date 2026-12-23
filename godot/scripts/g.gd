@@ -44,12 +44,22 @@ var ACCESSORIES := [
 ]
 ## Whole-body costumes. A costume covers hats and extras, and only its suit colour can be changed.
 var SKINS := [
-	{"id": "classic", "name": "Original"}, {"id": "dino", "name": "Dinosaur"},
+	{"id": "classic", "name": "Original"}, {"id": "dino", "name": "Dinosaur"}, {"id": "shark", "name": "Shark"},
+	{"id": "bumble", "name": "Bumblebee"}, {"id": "toadstool", "name": "Toadstool"}, {"id": "octopus", "name": "Octopus", "level": 2},
+	{"id": "axolotl", "name": "Axolotl", "level": 3}, {"id": "cactus", "name": "Potted Cactus", "level": 4},
+	{"id": "toucan", "name": "Toucan", "level": 5}, {"id": "diver", "name": "Deep-Sea Diver", "wins": 1},
+]
+## Moves to show off with. Four are at hand during a round, and any one of them can be the way to celebrate.
+var EMOTES := [
+	{"id": "Wave", "name": "Wave"}, {"id": "Dance", "name": "Boogie"}, {"id": "Victory", "name": "Cheer"}, {"id": "Twirl", "name": "Twirl"},
+	{"id": "Giggle", "name": "Giggle"}, {"id": "Drums", "name": "Air Drums", "level": 2}, {"id": "Flex", "name": "Muscles", "level": 3},
+	{"id": "Nap", "name": "Nap Time", "level": 4}, {"id": "Backflip", "name": "Backflip", "level": 6}, {"id": "Rocket", "name": "Rocket", "wins": 1},
 ]
 
-var SUIT_ITEMS: Array = [{"id": "suit_green", "name": "Dino Green"}] + COLOR_ITEMS
+var SUIT_ITEMS: Array = [{"id": "suit_green", "name": "Usual"}] + COLOR_ITEMS
 
-const DEFAULT_LOOK := {"skin": "classic", "suit": "suit_green", "upper": "orange", "lower": "orange", "pattern": "solid", "lower_pattern": "solid", "pattern_color": "white", "hat": "none", "accessory": "none"}
+const DEFAULT_LOOK := {"skin": "classic", "suit": "suit_green", "upper": "orange", "lower": "orange", "pattern": "solid", "lower_pattern": "solid", "pattern_color": "white", "hat": "none", "accessory": "none",
+	"emote1": "Wave", "emote2": "Dance", "emote3": "Twirl", "emote4": "Giggle", "cheer": "Victory"}
 
 var data := {
 	"name": "You",
@@ -165,12 +175,14 @@ func unlock_text(item: Dictionary) -> String:
 	return ""
 
 func all_items() -> Array:
-	return COLOR_ITEMS + PATTERNS + HATS + ACCESSORIES + SKINS
+	return COLOR_ITEMS + PATTERNS + HATS + ACCESSORIES + SKINS + EMOTES
 
 func color(id: String) -> Color:
 	return COLORS.get(id, COLORS.pink)
 
 ## Look for a computer player. They leave the original orange and the green dinosaur to the player.
+const COSTUMES := ["dino", "shark", "octopus", "axolotl", "bumble", "toadstool", "toucan", "diver", "cactus"]
+
 func random_look() -> Dictionary:
 	var cols: Array = COLOR_ITEMS.map(func(c): return c.id).filter(func(c): return c not in ["orange", "gold", "black"])
 	var look := DEFAULT_LOOK.duplicate()
@@ -179,9 +191,11 @@ func random_look() -> Dictionary:
 	look.pattern_color = "white" if randf() < 0.5 else cols.pick_random()
 	if look.pattern_color == look.upper:
 		look.pattern_color = "black" if look.upper == "white" else "white"
-	if randf() < 0.22:
-		look.skin = "dino"
-		look.suit = ["pink", "sky", "yellow", "red", "teal", "blue", "purple", "lilac", "peach", "white"].pick_random()
+	look.cheer = ["Victory", "Victory", "Dance", "Twirl", "Flex", "Drums", "Giggle", "Backflip"].pick_random()
+	if randf() < 0.45:
+		look.skin = COSTUMES.pick_random()
+		if look.skin == "dino" or randf() < 0.45:
+			look.suit = ["pink", "sky", "yellow", "red", "teal", "blue", "purple", "lilac", "peach", "white"].pick_random()
 		return look
 	if randf() < 0.4:
 		look.pattern = ["stripes", "dots", "zigzag", "checker", "stars", "hearts", "split", "belly"].pick_random()

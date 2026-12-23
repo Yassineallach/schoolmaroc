@@ -563,6 +563,125 @@ def _getup(u):
     return p.blink(blink_at(u, 0.74, width=0.06))
 
 
+# ------------------------------------------------------------------ emotes: the player picks four, and one to celebrate with
+@anim("Twirl", 1.7, True)
+def _twirl(u):
+    """Winds up, two turns on one foot with an arm overhead, a small bow."""
+    p = MPose()
+    wind = math.sin(math.pi * seg(u, 0.0, 0.24))
+    go = seg(u, 0.16, 0.74)
+    turn = ease(go) * 0.35 + go * 0.65
+    on = ease(seg(u, 0.14, 0.24)) * (1 - ease(seg(u, 0.68, 0.80)))
+    bow = math.sin(math.pi * seg(u, 0.78, 1.0))
+    p.r("hips", 0, 5 * on, 720 * turn - 38 * wind)
+    p.squash(1 - 0.12 * wind + 0.06 * on - 0.06 * bow).lean(24 * bow + 4 * wind - 4 * on, -9 * on, -14 * wind).r("head", 8 * bow, 0, 0)
+    p.arm("L", up=30 + 62 * on - 20 * bow, raise_=36 + 66 * on - 6 * bow, open_=20 + 74 * on)
+    p.arm("R", up=30 - 30 * on + 34 * bow, raise_=36 + 48 * on - 16 * bow, open_=20 + 20 * on, wrist=10 * bow)
+    p.foot("R", up=0.075 * on, fwd=-0.05 * on, pitch=-32 * on, out=-0.02 * on)
+    p.foot("L", pitch=-6 * on).foot("L", fwd=0.03 * bow)
+    return p.blink(max(0.9 * bow, blink_at(u, 0.05)))
+
+
+@anim("Flex", 2.4, True)
+def _flex(u):
+    """Both arms up and two pumps, then the same to one side and the other."""
+    p = MPose()
+    both = ease(seg(u, 0.0, 0.08)) * (1 - ease(seg(u, 0.42, 0.52))) + ease(seg(u, 0.94, 1.0))
+    one = ease(seg(u, 0.46, 0.55)) * (1 - ease(seg(u, 0.68, 0.76)))
+    two = ease(seg(u, 0.70, 0.79)) * (1 - ease(seg(u, 0.93, 1.0)))
+    pump = max(math.sin(math.pi * seg(u, a, a + 0.15)) for a in (0.10, 0.26, 0.55, 0.79))
+    p.squash(1 - 0.05 * (1 - pump) + 0.05 * pump).lean(-7 * both - 4 * pump, 15 * (one - two), 24 * (two - one)).r("head", -4 * pump, 10 * (one - two), 0)
+    for s, k, up1, dn1 in (("L", 1, one, two), ("R", -1, two, one)):
+        hi = both + up1
+        p.arm(s, up=26 * hi + 46 * dn1, raise_=98 * hi + 10 * dn1, open_=62 * hi - 20 * dn1, bend=(66 + 52 * pump) * hi + 40 * dn1, wrist=16 * pump * hi)
+        p.foot(s, out=0.022, yaw=10, up=0.03 * dn1 * pump, pitch=12 * dn1)
+    return p.blink(0.55 * pump)
+
+
+@anim("Backflip", 1.7, True)
+def _backflip(u):
+    """Deep crouch, over backwards once, sticks the landing and shows it."""
+    p = MPose()
+    down = math.sin(math.pi * seg(u, 0.0, 0.26))
+    fly = seg(u, 0.21, 0.58)
+    air = 4 * fly * (1 - fly)
+    land = math.sin(math.pi * seg(u, 0.56, 0.74))
+    show = ease(seg(u, 0.66, 0.76)) * (1 - ease(seg(u, 0.90, 1.0)))
+    tuck = math.sin(math.pi * seg(u, 0.25, 0.54))
+    p.air = 0.78 * air
+    p.r("hips", -360 * ease(seg(u, 0.23, 0.56)))
+    p.squash(1 - 0.22 * down - 0.10 * tuck - 0.18 * land + 0.04 * show).lean(16 * down + 20 * tuck + 14 * land - 9 * show).r("head", 10 * tuck - 6 * show)
+    for s, k in (("L", 1), ("R", -1)):
+        p.arm(s, up=-46 * down + 66 * tuck + 24 * land + 62 * show, raise_=30 + 8 * tuck + 28 * land + 52 * show + 5 * S(4 * u) * show, open_=20 + 66 * show, bend=30 * tuck)
+        p.foot(s, up=0.075 * tuck, fwd=0.05 * tuck, pitch=20 * tuck, out=0.025 * land)
+    return p.blink(max(tuck, blink_at(u, 0.70, width=0.05)))
+
+
+@anim("Drums", 1.6, True)
+def _drums(u):
+    """Air drums: eight beats, the last two on the cymbals."""
+    p = MPose()
+    beat = 8 * u
+    crash = ease(seg(u, 0.72, 0.78)) * (1 - ease(seg(u, 0.95, 1.0)))
+    nod = 0.5 + 0.5 * C(beat)
+    p.squash(0.985 - 0.045 * nod).lean(9 * nod - 16 * crash, 5 * S(2 * u), 9 * S(2 * u)).r("head", 9 * nod - 9 * crash, 0, 5 * S(2 * u))
+    for s, k, ph in (("L", 1, 0.0), ("R", -1, 0.5)):
+        hit = (0.5 + 0.5 * C(beat / 2 + ph)) ** 2.2                                    # 1 = stick on the drum
+        side = 0.5 + 0.5 * S(2 * u + ph)
+        p.arm(s, up=(74 - 42 * hit) * (1 - crash) + (70 - 26 * nod) * crash, raise_=(16 + 32 * side) * (1 - crash) + 74 * crash,
+              open_=30 + 40 * crash, bend=26 * (1 - hit), wrist=-22 * hit + 14 * (1 - hit))
+    p.foot("R", pitch=20 * (1 - nod)).foot("L", out=0.015).foot("R", out=0.015)
+    return p.blink(0.8 * crash)
+
+
+@anim("Nap", 3.6, True)
+def _nap(u):
+    """Flat on the back, hands on the belly, breathing like a whale."""
+    p = MPose()
+    breath = 0.5 - 0.5 * C(u)
+    snort = math.sin(math.pi * seg(u, 0.46, 0.56))
+    p.r("hips", -84, 0, 0).l("hips", 0, -0.36, 0)
+    p.squash(1 - 0.05 * breath + 0.02 * snort).lean(5 + 5 * breath, 2.5 * S(u), 0).r("head", 7 - 5 * breath - 7 * snort, 5 * S(u), 0)
+    for s, k in (("L", 1), ("R", -1)):
+        p.arm(s, up=46 + 9 * breath, raise_=30 + 5 * breath, open_=-34, bend=26)
+        p.foot(s, out=0.02, yaw=24 + 4 * breath, pitch=-6)
+    p.foot("R", pitch=16 * math.sin(math.pi * seg(u, 0.60, 0.68)) + 16 * math.sin(math.pi * seg(u, 0.70, 0.78)))
+    return p.blink(0.96)
+
+
+@anim("Giggle", 1.5, True)
+def _giggle(u):
+    """Holds its belly and shakes with laughter, doubled up, then head thrown back."""
+    p = MPose()
+    back = 0.5 - 0.5 * C(u)
+    ha = abs(S(3 * u))
+    p.squash(0.965 + 0.055 * ha).l("torso", 0, 0, 0.012 * ha).lean(20 - 38 * back + 5 * ha, 4 * S(u), 3 * S(3 * u)).r("head", 4 - 14 * back + 4 * ha, 0, 6 * S(u))
+    for s, k in (("L", 1), ("R", -1)):
+        p.arm(s, up=48 + 8 * ha, raise_=22 + 6 * ha, open_=-38, bend=30)
+        p.foot(s, up=0.022 * max(0.0, S(3 * u) * k) * (1 - back), out=0.012)
+    return p.blink(0.9)
+
+
+@anim("Rocket", 2.6, True)
+def _rocket(u):
+    """For winners: trembles, shoots up spinning like a firework, lands as a star."""
+    p = MPose()
+    load = ease(seg(u, 0.0, 0.28)) * (1 - ease(seg(u, 0.28, 0.33)))
+    fly = seg(u, 0.29, 0.64)
+    air = 4 * fly * (1 - fly)
+    up = ease(seg(u, 0.27, 0.34)) * (1 - ease(seg(u, 0.52, 0.62)))
+    land = math.sin(math.pi * seg(u, 0.63, 0.75))
+    star = ease(seg(u, 0.54, 0.66)) * (1 - ease(seg(u, 0.93, 1.0)))
+    p.air = 1.05 * air
+    p.r("hips", 0, 0, 1080 * ease(seg(u, 0.29, 0.62)))
+    p.squash(1 - 0.24 * load + 0.13 * up - 0.16 * land).l("torso", 0.010 * S(26 * u) * load, 0, 0).lean(14 * load - 5 * star, 0, 5 * S(26 * u) * load + 7 * S(6 * u) * star)
+    p.r("head", -8 * up - 6 * star, 0, 0)
+    for s, k in (("L", 1), ("R", -1)):
+        p.arm(s, up=(-30 * load + 92 * up + 44 * star), raise_=26 + 30 * load + 62 * up + 62 * star + 8 * S(6 * u) * star, open_=20 + 72 * up + 56 * star)
+        p.foot(s, up=-0.02 * up, pitch=-36 * up, out=0.05 * star, yaw=16 * star)
+    return p.blink(max(0.7 * load, blink_at(u, 0.70, width=0.03)))
+
+
 # ------------------------------------------------------------------ clips for the scenes between rounds
 @anim("Worry", 1.6, True)
 def _scene_worry(u):

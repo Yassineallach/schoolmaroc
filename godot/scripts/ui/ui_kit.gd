@@ -220,3 +220,8 @@ static func pop_in(c: Control, delay := 0.0) -> void:
 	var tw := c.create_tween().set_parallel(true)
 	tw.tween_property(c, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(delay)
 	tw.tween_property(c, "modulate:a", 1.0, 0.2).set_delay(delay)
+
+## Small picture of a skin or an emote, made by tools/portraits.tscn.
+static func portrait(what: String) -> Texture2D:
+	var path := "res://assets/ui/portraits/%s.png" % what.to_lower()
+	return load(path) if ResourceLoader.exists(path) else null

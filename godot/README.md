@@ -4,7 +4,7 @@ An offline, single-player party knockout game for Android, built with **Godot 4.
 You and 31 computer players go through obstacle rounds until one winner is left. There is no online play and no account.
 
 This is an original game with its own name, characters, courses, look and sound. The orange character and its
-dinosaur costume are modelled in Blender (see `assets/characters/mascot/`), courses, materials and UI are built in
+costumes are modelled in Blender (see `assets/characters/mascot/`), courses, materials and UI are built in
 code, and the music and sound effects are synthesized by `tools/make_audio.py`. The only third-party asset is the
 font Fredoka, under the SIL Open Font License (see `assets/fonts/OFL.txt`).
 
@@ -80,13 +80,13 @@ font Fredoka, under the SIL Open Font License (see `assets/fonts/OFL.txt`).
 - **Bots:** five personalities: speedy, steady, bully, chaotic and clumsy. They have skill, caution and mistakes, plan routes, time hazards, grab rivals and pick lanes.
 - **Scenes** (`scripts/interlude.gd`): between rounds everybody waits on a floating grandstand, and whoever is out drifts home in a soap bubble. The winner rides up on a whale's water spout and catches the golden starfish, which also stands beside the rewards. The button to go on is there after a second.
 - **Spectating:** after you qualify or are eliminated you can watch the others, cycle between them or fast-forward.
-- **Customization:** the original character or the dinosaur costume, colours, patterns, hats and extras. Items unlock by level and by wins, and progress is saved locally in `user://save.json`.
+- **Customization:** the original character or one of nine costumes (dinosaur, shark, octopus, axolotl, bumblebee, toadstool, toucan, deep-sea diver, potted cactus). Every costume can be recoloured, and tails, fins, tentacles and wings swing along. Also colours, patterns, hats and extras. Items unlock by level and by wins, and progress is saved locally in `user://save.json`.
 - **Settings:** music, game and menu volume, reduced motion (no camera shake or flights, less confetti), changeable keys, camera sensitivity, inverted camera, auto-centre camera, touch-control size, left-handed layout, graphics (Auto, Low, Medium, High), bot skill, qualifying spots, FPS counter and reset progress.
 - **Mobile:**
   - Floating joystick, JUMP, DIVE and GRAB buttons, and drag-to-look.
   - Auto quality lowers resolution scale, shadows and MSAA when the frame rate drops.
   - Pauses when the app goes to the background; the Android back button works.
-- **Before the start:** the racers wave, dance and stretch. JUMP, DIVE and GRAB are your own emotes during the countdown.
+- **Emotes:** ten to choose from, four at a time, plus your own winner celebration. Use them in a round with the smiley button, keys 1 to 4 or the D-pad. During the countdown JUMP, DIVE and GRAB play the first three.
 - **Desktop and gamepad:**
   - Keyboard: WASD or arrows to move, Space to jump, Shift to dive, E to grab, Esc to pause. Keys can be changed in Settings.
   - Gamepad: left stick to move, right stick for the camera, A to jump, B or X to dive, LB or RB to grab.
@@ -141,6 +141,8 @@ It leaves out the `tests/` and `tools/` folders, the Blender files, the preview 
 | `godot --headless --fixed-fps 60 --path godot res://tests/rafts_test.tscn` | Drops 1,920 racers around the rafts of Tide Rush while the water moves: nobody may stay inside one. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/scenes_test.tscn` | Plays the scenes between rounds and for the winner with 2 to 32 racers: who floats away, what the camera sees, skipping, leaving. `-- out.png crown 1,3,5 6` takes pictures (needs a renderer). |
 | `godot --headless --fixed-fps 60 --path godot res://tests/moves_test.tscn -- moves.csv` | Plays every move once through the game camera and writes down pose, size and place on the screen (`-- x.csv flights` checks the flights at the start instead). Results: `docs/MOVES.md`. |
+| `godot --headless --fixed-fps 60 --path godot res://tests/skins_test.tscn` | Checks every costume (files, triangles, recolouring, swinging parts) and every emote. |
+| `godot --path godot --rendering-driver opengl3 res://tools/portraits.tscn` | Takes the wardrobe pictures in `assets/ui/portraits/` again. Run it after changing a costume or an emote. |
 | `godot --headless --path godot res://tests/settings_test.tscn` | Checks keys, reduced motion and the show planner. |
 | `python3 godot/tools/make_audio.py` | Regenerates every music track and sound effect into `assets/audio/`. Needs numpy, scipy and ffmpeg. Pass names (`menu sfx`) for only some of them. |
 

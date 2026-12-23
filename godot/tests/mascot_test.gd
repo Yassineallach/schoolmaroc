@@ -5,7 +5,8 @@ extends Node3D
 
 const CLIPS := ["Idle", "LookAround", "Walk", "Run", "JumpStart", "Jump", "Fall", "Land", "Wave", "Victory", "Dance",
 		"Dive", "Grab", "Hold", "Stumble", "KnockBack", "Tumble", "GetUp", "Eliminated",
-		"Stop", "Ready", "Stretch", "Slide", "Climb", "Worry", "Float", "Reach", "Hoist"]
+		"Stop", "Ready", "Stretch", "Slide", "Climb", "Worry", "Float", "Reach", "Hoist",
+		"Twirl", "Flex", "Backflip", "Drums", "Nap", "Giggle", "Rocket"]
 
 
 func _ready() -> void:

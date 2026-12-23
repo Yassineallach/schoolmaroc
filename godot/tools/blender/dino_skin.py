@@ -978,8 +978,9 @@ def with_tail(name, dur, loop, fn):
             v = u - lag * (i + 1)
             q = fn(v % 1.0 if loop else max(0.0, v))
             rot = lambda o, b, ax: o.rot.get(b, (0, 0, 0))[ax]
-            sway = sum(rot(q, b, 2) - rot(p, b, 2) for b in ("hips", "torso")) - 0.5 * rot(p, "torso", 1)
-            lean = sum(rot(p, b, 0) for b in ("hips", "torso"))
+            near = lambda a: (a + 180.0) % 360.0 - 180.0                 # a full turn counts as none
+            sway = max(-34.0, min(34.0, near(sum(rot(q, b, 2) - rot(p, b, 2) for b in ("hips", "torso"))))) - 0.5 * rot(p, "torso", 1)
+            lean = near(sum(rot(p, b, 0) for b in ("hips", "torso"))) if p.air < 0.05 else 0.0
             drop = (p.air - q.air) * 95.0                           # rising bends it down, falling lifts it
             keep_up = 1.15 * max(0.0, -lean) + 0.25 * min(0.0, -lean)
             p.r(bone, k * (0.55 * keep_up - max(-26.0, min(26.0, drop))) * -1.0 * -1.0, 0,

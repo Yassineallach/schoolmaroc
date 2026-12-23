@@ -319,11 +319,11 @@ func _build_customize() -> Control:
 		Sfx.play("pop"), UIKit.SKY, 22, Vector2(170, 56)))
 	v.add_child(top)
 	var tabs := UIKit.hbox(6)
-	for t in [["skins", "Skins"], ["colors", "Colors"], ["patterns", "Patterns"], ["hats", "Hats"], ["extras", "Extras"]]:
+	for t in [["skins", "Skins"], ["colors", "Colors"], ["patterns", "Patterns"], ["hats", "Hats"], ["extras", "Extras"], ["emotes", "Emotes"]]:
 		var tid: String = t[0]
 		var b := UIKit.button(t[1], func() -> void:
 			cust_tab = tid
-			_fill_customize(), Color.WHITE, 20, Vector2(0, 50))
+			_fill_customize(), Color.WHITE, 18, Vector2(0, 50))
 		b.name = "tab_" + tid
 		b.toggle_mode = false
 		tabs.add_child(UIKit.expand(b))
@@ -391,8 +391,14 @@ func _fill_customize() -> void:
 		"extras":
 			items = G.ACCESSORIES
 			slot = "accessory"
+		"emotes":
+			if not cust_slot.begins_with("emote") and cust_slot != "cheer":
+				cust_slot = "emote1"
+			_slot_switch([["emote1", "1"], ["emote2", "2"], ["emote3", "3"], ["emote4", "4"], ["cheer", "Winner"]])
+			items = G.EMOTES
+			slot = cust_slot
 	var is_color: bool = slot in ["suit", "upper", "lower", "pattern_color"]
-	cust_grid.columns = 5 if is_color else (2 if slot == "skin" else 4)
+	cust_grid.columns = 5 if is_color else (3 if slot == "skin" or cust_tab == "emotes" else 4)
 	for it in items:
 		cust_grid.add_child(_item_tile(it, slot, is_color))
 
@@ -411,7 +417,7 @@ func _item_tile(it: Dictionary, slot: String, is_color: bool) -> Control:
 	var unlocked := G.is_unlocked(it)
 	var selected: bool = G.data.look.get(slot, "") == it.id
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(108, 108) if is_color else (Vector2(285, 130) if slot == "skin" else Vector2(140, 96))
+	b.custom_minimum_size = Vector2(108, 108) if is_color else Vector2(140, 96)
 	var bg := Color.WHITE
 	if is_color:
 		bg = G.color(it.id)
@@ -426,16 +432,20 @@ func _item_tile(it: Dictionary, slot: String, is_color: bool) -> Control:
 	b.text = it.name
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.clip_text = false
-	if slot == "skin":
-		b.custom_minimum_size.y = 230
+	var move: bool = slot.begins_with("emote") or slot == "cheer"
+	if slot == "skin" or move:
+		b.custom_minimum_size = Vector2(188, 200 if slot == "skin" else 176)
+		b.expand_icon = true
 		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.icon = _skin_picture(b, it.id)
+		b.icon = UIKit.portrait(("emote_" if move else "skin_") + it.id)
 	if not unlocked:
 		b.modulate = Color(1, 1, 1, 0.55)
 		b.text = "LOCKED " + G.unlock_text(it) + "\n" + it.name
 		b.tooltip_text = "Unlocks at " + G.unlock_text(it)
 	b.pressed.connect(func() -> void:
+		if move:
+			main.preview_emote(it.id)            # locked ones may be looked at
 		if not unlocked:
 			toast("Unlocks at %s" % G.unlock_text(it))
 			Sfx.play("click", null, 0.4)
@@ -445,38 +455,6 @@ func _item_tile(it: Dictionary, slot: String, is_color: bool) -> Control:
 		main.preview_look()
 		_fill_customize())
 	return b
-
-## Small 3D portrait of a skin, drawn once.
-func _skin_picture(owner_node: Control, id: String) -> Texture2D:
-	var vp := SubViewport.new()
-	vp.size = Vector2i(170, 170)
-	vp.transparent_bg = true
-	vp.own_world_3d = true
-	vp.msaa_3d = Viewport.MSAA_4X
-	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	var look: Dictionary = G.data.look.duplicate()
-	look.skin = id
-	var m := MascotModel.new(look)
-	m.rotation.y = 0.45
-	vp.add_child(m)
-	var light := DirectionalLight3D.new()
-	light.rotation = Vector3(-0.8, -0.4, 0)
-	light.light_energy = 0.65
-	vp.add_child(light)
-	var we := WorldEnvironment.new()
-	we.environment = Environment.new()
-	we.environment.background_mode = Environment.BG_COLOR
-	we.environment.background_color = Color(0, 0, 0, 0)
-	we.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	we.environment.ambient_light_color = Color.WHITE
-	we.environment.ambient_light_energy = 0.68
-	vp.add_child(we)
-	var cam := Camera3D.new()
-	cam.fov = 30
-	cam.position = Vector3(0, 0.15, 3.9)
-	vp.add_child(cam)
-	owner_node.add_child(vp)
-	return vp.get_texture()
 
 func _randomize_look() -> void:
 	for slot_items in [["upper", G.COLOR_ITEMS], ["lower", G.COLOR_ITEMS], ["pattern", G.PATTERNS], ["lower_pattern", G.PATTERNS], ["pattern_color", G.COLOR_ITEMS], ["hat", G.HATS], ["accessory", G.ACCESSORIES], ["skin", G.SKINS], ["suit", G.SUIT_ITEMS]]:
@@ -639,7 +617,7 @@ func _build_keys() -> Control:
 		btns[id].focus_mode = Control.FOCUS_NONE
 		h.add_child(btns[id])
 		v.add_child(h)
-	v.add_child(UIKit.label("The arrow keys always move too. Drag with the mouse to look around, Esc pauses.", 18, Color(UIKit.INK, 0.7), UIKit.medium_font, HORIZONTAL_ALIGNMENT_CENTER))
+	v.add_child(UIKit.label("The arrow keys always move too, 1 to 4 play your emotes. Drag with the mouse to look around, Esc pauses.", 18, Color(UIKit.INK, 0.7), UIKit.medium_font, HORIZONTAL_ALIGNMENT_CENTER))
 	v.add_child(UIKit.button("USUAL KEYS", func() -> void:
 		waiting_key = ""
 		G.set_setting("keys", {})

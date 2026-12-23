@@ -28,11 +28,18 @@ var body: Node3D
 var eyes: Array = []
 var stars: Node3D
 var look := Vector3.ZERO
+var slipping := {}                # racer under a claw -> { how much longer nothing holds it, which way it goes }
+var limbs: Array = []             # everything solid on claws and arms
+var probe := PhysicsShapeQueryParameters3D.new()
 
 func _init() -> void:
 	mode = "points"
 	points_goal = 20
 	points_name = "BOPS"
+	probe.shape = CapsuleShape3D.new()
+	probe.shape.radius = 0.28
+	probe.shape.height = 1.05
+	probe.collision_mask = Kit.L_OBST
 	kill_y = -6.0
 	sea_y = -9.0
 	duration = 110.0
@@ -144,12 +151,14 @@ func _claw(k: Kit, s: float) -> void:
 	c.node = k._mesh(_claw_mesh(), Mats.paint(), Transform3D.IDENTITY, g)
 	c.body = k.mover(g, k.fit(_claw_parts()), func(_t: float) -> Transform3D: return Transform3D(Basis(Vector3.UP, c.yaw), c.p))
 	c.body.collision_layer = 0
+	limbs.append(c.body)
 	for i in 6:
 		var joint := k._mesh(Mats.ball(0.86 - i * 0.05, 14), Mats.mat(Color("e23a45") if i % 2 else Color("ff5648"), 0.34))
 		var bone := StaticBody3D.new()
 		bone.collision_layer = 0
 		bone.collision_mask = 0
 		joint.add_child(bone)
+		limbs.append(bone)
 		var bs := SphereShape3D.new()
 		bs.radius = 0.86 - i * 0.05
 		k._add_shape(bone, bs, Transform3D.IDENTITY)
@@ -217,6 +226,7 @@ func update(t: float, dt: float, rnd) -> void:
 	lean = move_toward(lean, 1.0 if dizzy > 0.4 else 0.0, dt * 2.2)
 	for i in 2:
 		_move_claw(claws[i], i, dt, racers, rnd)
+	_unpin(dt, racers)
 	for w in waves:
 		_ripple(w, dt, racers, rnd)
 	if live and dizzy > 0.0:
@@ -342,6 +352,63 @@ func _move_claw(c: Dictionary, i: int, dt: float, racers: Array, rnd) -> void:
 		c.arm[j].position = base.lerp(up, u).lerp(up.lerp(hand, u), u)
 		c.arm[j].get_child(0).collision_layer = c.body.collision_layer          # solid while the claw is
 	c.node.scale = Vector3.ONE * (1.0 + 0.12 * c.shake)
+
+## A claw turns solid the moment it lands. Whoever is under it or under an arm slips out sideways instead of being
+## pinned inside: one way, and nothing of the crab in the way until the racer is free.
+func _unpin(dt: float, racers: Array) -> void:
+	for r in slipping.keys():
+		slipping[r].t -= dt
+		if not is_instance_valid(r) or slipping[r].t <= 0.0:
+			if is_instance_valid(r):
+				for b in limbs:
+					r.remove_collision_exception_with(b)
+			slipping.erase(r)
+	if not claws.any(func(c): return c.body.collision_layer != 0):
+		return
+	var space := body.get_world_3d().direct_space_state
+	for r in racers:
+		var p: Vector3 = r.global_position
+		for c in claws:
+			var off := p - c.p as Vector3
+			if c.body.collision_layer == 0 or (Vector2(off.x, off.z).length() > 4.6 and not c.arm.any(func(j): return p.distance_to(j.position) < 2.0)):
+				continue
+			probe.transform = Transform3D(r.global_transform.basis.orthonormalized(), p)
+			if not space.intersect_shape(probe, 4).any(func(hit): return hit.collider in limbs):
+				continue
+			if not slipping.has(r):
+				slipping[r] = {"t": 0.0, "out": Vector3.ZERO, "ask": 0.0}
+				for b in limbs:
+					r.add_collision_exception_with(b)
+			slipping[r].t = 0.12
+			slipping[r].ask -= dt
+			if slipping[r].ask <= 0.0:                 # asked again now and then: the claw may just have come down
+				slipping[r].ask = 0.03 if slipping[r].out == Vector3.ZERO else 0.1
+				slipping[r].out = _shortest_way(space, p) * 8.5
+			r.linear_velocity = Vector3(slipping[r].out.x, clampf(r.linear_velocity.y, 0.0, 6.0), slipping[r].out.z)
+			break
+
+## The direction in which a racer at p is out of claws and arms first, and still on the beach. Claws have gaps
+## between their fingers: only a way that stays free for a metre counts.
+func _shortest_way(space: PhysicsDirectSpaceState3D, p: Vector3) -> Vector3:
+	var turn := probe.transform.basis
+	var best := Vector3(-p.x, 0, -p.z).normalized()
+	var least := 16
+	for i in 8:
+		var dir := Vector3.RIGHT.rotated(Vector3.UP, i * TAU / 8.0)
+		var free := 0
+		for step in range(1, 17):
+			if step - free >= least:
+				break
+			var at := p + dir * step * 0.3
+			if Vector2(at.x, at.z).length() > R - 0.8:
+				break
+			probe.transform = Transform3D(turn, at)
+			free = free + 1 if space.intersect_shape(probe, 1).is_empty() else 0
+			if free == 3:
+				least = step - 3
+				best = dir
+				break
+	return best
 
 func _stuck_time() -> float:
 	return 3.0 - 0.2 * anger
