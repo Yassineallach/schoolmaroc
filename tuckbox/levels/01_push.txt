@@ -11,29 +11,6 @@ room O
 #######
 solution rll
 
-level push-2
-room O
-#######
-#######
-#######
-#@pyy.#
-#######
-#######
-#######
-over O 4 3 *
-over O 5 3 *
-solution rll
-
-level push-10
-room O
-######
-##.p.#
-#.yy.#
-#....#
-#*.@*#
-######
-solution duldrdluldrdr
-
 level push-4
 room O
 #######
@@ -44,6 +21,17 @@ room O
 #.*@..#
 #######
 solution uurrdldrrdl
+
+level push-2
+room O
+######
+##*y*#
+#..y.#
+#....#
+#..p.#
+######
+over O 3 1 @
+solution uruuldldrdruulu
 
 level push-3
 room O
@@ -67,18 +55,18 @@ room O
 #######
 solution ldludlurulur
 
-level push-11
+level push-10
 room O
-######
-#*.p##
-#..y.#
-#.y.@#
-#.#.*#
-######
-solution drddlurulullddrurulddrurd
+#######
+#..@**#
+#.....#
+#p..yy#
+#.....#
+##...##
+#######
+solution rrdruuddruullu
 
 level push-6
-side
 room O
 #######
 #...@*#
@@ -89,67 +77,78 @@ room O
 #######
 solution rdrudrurdululur
 
+level push-11
+side
+room O
+#######
+#..#..#
+#..#y.#
+#...p.#
+#..#y.#
+#*@#*.#
+#######
+solution ruuldrdldullulddrd
+
 level push-7
 side
 room O
 #######
-#.#...#
-#..y..#
-#py*..#
-#.#.#.#
-#...@*#
+#*..@*#
+#.....#
+#p..yy#
+#.....#
+##...##
 #######
-solution rururrdlulddllddrrudr
+solution rrdrudruuldlurullrr
 
 level push-8
 side
 room O
 #######
-#.#..*#
-#.....#
-#....@#
-#.yy#*#
-#.p...#
+#..p.##
+##...##
+##.y.##
+##.y.##
+#**y*##
 #######
-solution udrulurllurrdrulurdrd
+over O 3 5 @
+solution rddddlluururddluldrd
 
 level push-9
 side
 room O
 #######
-#*#...#
-#...y.#
-#..y..#
-#@.p#.#
-#*....#
+#..p.##
+##...##
+##yy.##
+##...##
+#*@y*##
 #######
-solution urrululdrdluldrdluludd
+over O 3 5 *
+solution rdddlldruruullddrdluuurddld
 
 level push-12
 side
 room O
 ########
-#......#
-#......#
-#..*.y.#
-#.*#yyp#
-#.@...##
-#.....*#
+#...#..#
+#...#..#
+#...#..#
+#...#..#
+#.py#yy#
+#..@***#
 ########
-solution ulduldrdldrulldlu
+solution drrrruuldrdluuuurdddldlluluurddlldrr
 
 level push-13
 side
 room O
-#########
-#.#..*..#
-#....@..#
-#y#y....#
-#.#.p*..#
-#.......#
-#.y..#..#
-#y......#
-#########
-over O 1 3 *
-over O 1 7 *
-solution uuldddlldrdrulurddruuluruulurdr
+########
+#...#..#
+#...#..#
+#...#..#
+#...#..#
+#yp.#yy#
+#*.@*.*#
+########
+solution dlurrdrrruuldrdluuuurdddldllulldruuulddrdr

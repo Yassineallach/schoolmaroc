@@ -1,6 +1,6 @@
-# Delivery gate, version 0.8.0
+# Delivery gate, version 0.9.0
 
-Checked on 22 December 2026. Versions 0.3.0 to 0.8.0 were checked on the desktop build only, 0.8.0 at
+Checked on 23 December 2026. Versions 0.3.0 to 0.9.0 were checked on the desktop build only, 0.9.0 at
 1784x824, 1280x720 and 1366x1024. Version 0.2.0 was checked on an Android 10 emulator (2280x1080) and on the desktop at
 892x412 and 1600x1200. Not checked on a physical phone.
 

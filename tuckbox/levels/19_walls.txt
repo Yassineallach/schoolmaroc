@@ -3,220 +3,237 @@
 level walls-1
 room O
 ######
-#.#w.#
-#..p##
+#.##.#
+#w##.#
+#p...#
 #....#
-#..#.#
 ######
-over O 3 1 @
-solution uddlurdluru
+over O 1 2 @
+solution udrdluu
 
 level walls-2
 room O
 #######
-#.....#
-#.#...#
-#.py..#
-#.@w..#
-#.*#..#
+##..*##
+##..y##
+##..w##
+#...p##
+##..@##
 #######
-solution rduuurddrdlluld
+solution uuddd
 
 level walls-3
 room O
-#######
-#.....#
-#.#..*#
-#@...##
-#..yw.#
-#..p..#
-#######
-solution ulurdrulurddlllu
+######
+##.w.#
+#..py#
+#..@*#
+##...#
+######
+solution urduldldr
 
 level walls-4
 room O
 #######
-#w#...#
-#.@...#
-##.w#.#
-#..yp.#
-#.....#
+####.a#
+####py#
+####..#
+####wA#
+####..#
 #######
-over O 3 3 *
-solution dlluururrdddlluluu
+room A
+##*##
+#...#
+.###.
+#####
+#####
+over O 5 2 @
+solution dddruuudlur
 
 level walls-5
 room O
-#######
-#.....#
-#*..#.#
-#..w.@#
-##py..#
-###...#
-#######
-solution ruddrurulldlurulrdrr
+#########
+####.####
+####.####
+####.####
+#.zwp*Aa#
+####.####
+####.####
+####.####
+#########
+room A
+#####
+#...#
+.....
+#...#
+##.##
+over O 6 4 @
+solution lrrrrrdruuldlllllllrrrrrrrll
 
 level walls-6
 room O
 #######
-#..a..#
-#@.y#.#
-#.Aw..#
-#.p...#
-#.....#
+###.###
+###.###
+#aApz*#
+###w###
+###@###
 #######
 room A
-##*##
-#...#
-#...#
-#...#
 #####
-solution urudllurdrull
+##..#
+##...
+##..#
+#####
+solution rrlldulllulddrurrruuddllllrrrrrldd
 
 level walls-7
 room O
 #######
-#.....#
-##..w##
-#..pzA#
 #..#..#
-#...#.#
+#.p#..#
+#ww...#
+#.y#.@#
+#..#.*#
 #######
-room A
-##.##
-#...#
-@.#.#
-##.##
-##.##
-over O 5 3 a
-over O 4 3 *
-solution urulddrrrlluullddrrrrl
+solution duldddrulurluurddrrurdd
 
 level walls-8
 room O
 #######
-#.w...#
-#.....#
-#p....#
-#wy...#
-#*.#..#
+#..#..#
+#.p#..#
+#w.w..#
+#.y#.@#
+#..#.*#
 #######
-over O 2 1 @
-solution duuurrdddlulduuur
+solution lduurddrluldddrulurldrurrurdd
 
 level walls-9
 room O
 #######
-###..w#
-##@.pA#
-#..#z.#
-#...#.#
-#...#.#
+###...#
+#..p..#
+#..w..#
+#.....#
+#..A.a#
 #######
 room A
-##*##
-#.#.#
-..#.#
-#...#
+##.##
 #####
-over O 5 1 a
-solution duurlldrrrlluldrrrllulrddrulll
+..@*y
+#####
+##.##
+solution ldrlulddrdlurrrdlrulldruulddrrrrr
 
 level walls-10
-room O
-########
-##..#w.#
-#...yp.#
-#.w..#.#
-#.#.@*.#
-#.#.#w.#
-#...#.##
-########
-solution ldllrrulduuldrlldrrurdldr
-
-level walls-11
-room O
-########
-#...p.w#
-#...y@##
-#.#....#
-##w..###
-#.w#...#
-#......#
-########
-over O 2 4 *
-solution rrldlddddlluururuulddrdlurru
-
-level walls-12
-room O
-#######
-#@Aa#.#
-#.z...#
-##p#..#
-#.w.#.#
-#....##
-#######
-room A
-#####
-#...#
-.#.##
-#...#
-##.##
-over O 2 2 *
-solution uuuuuddddlurddulurrlddduulurrldlu
-
-level walls-13
 side
 room O
 #######
 #.....#
-#pA...#
-##..#.#
-#.*..##
-#w#..w#
+#..p..#
+###w###
+#....@#
+#..A.a#
 #######
 room A
 ##.##
-#...#
-#...y
+#####
+*y...
 #...#
 #####
-over O 5 5 @
-solution urrdlulddrdrluluurddrdrdrluldrr
+solution duurdlurdlddldrrrrdrrullllulldrrur
+
+level walls-11
+side
+room O
+#######
+###.###
+###.###
+#aA.zp#
+###w###
+###@###
+#######
+room A
+#####
+##..#
+##...
+##..#
+#####
+over O 5 3 *
+solution lllllulddurrrrdullllurdrrruuddllllrrrrrldd
+
+level walls-12
+side
+room O
+#######
+#.....#
+#w.p.A#
+#.....#
+#....a#
+#....@#
+#######
+room A
+##.##
+##*##
+##y##
+##.##
+##.##
+solution llrrdrulurrduldruldddruuudddluurduulddddr
+
+level walls-13
+side
+room O
+#########
+####.####
+####.####
+####.####
+#.zwp@Aa#
+####.####
+####.####
+####.####
+#########
+room A
+#####
+#...#
+.....
+#...#
+##.##
+over O 6 4 *
+solution lrrrrrurdrdllulllllllrrrrrrrurrdlllllllllrrrr
 
 level walls-14
 side
 room O
 #######
-#.#..##
-#..#A.#
-##...w#
-##y.#.#
-#p....#
+#.....#
+#..p..#
+###w###
+#..A..#
+#*@a..#
 #######
 room A
 ##.##
-#...#
-*.@..
+#####
+.y...
 #...#
 #####
-over O 2 4 a
-solution rururrlrulluluudrdlllldlluuruudrdlll
+solution ddrdluuuurdlurrdlulddddruldrullldrrrdrrullll
 
 level walls-15
 side
 room O
 #######
-#...#.#
-#..A..#
-#w#.p.#
-##w#..#
 #.....#
+#w...A#
+#.....#
+#....a#
+#..p.@#
 #######
 room A
-##@##
-#.#.#
-.y..#
-#...#
+##.##
+##.##
+##y##
 ##*##
-solution ulullddurrdruuullldrrullulldurrdluldd
+##.##
+solution uuullurdddldrrrurdluuuurdddduuulddruluurddlddr

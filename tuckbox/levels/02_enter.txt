@@ -17,6 +17,22 @@ room A
 #####
 solution rrrrrr
 
+level enter-4
+room O
+######
+#..A.#
+#p..y#
+#....#
+#....#
+######
+room A
+##.##
+#####
+#####
+##*##
+##@##
+solution urrddruu
+
 level enter-2
 room O
 #######
@@ -33,23 +49,6 @@ room A
 #...#
 #####
 solution rrrrlllll
-
-level enter-4
-room O
-#######
-#...p.#
-#..#y*#
-#...A.#
-#.....#
-#...#.#
-#######
-room A
-##@##
-#...#
-.....
-#...#
-##.##
-solution ddldrrruruudd
 
 level enter-5
 room O
@@ -71,199 +70,208 @@ solution uuullurrrrrdd
 level enter-3
 room O
 #######
-#p..#.#
-#....A#
-#...#.#
-#####.#
-#@....#
+#.p...#
+#.....#
+#.A...#
+#.....#
+#.y..##
 #######
 room A
 #####
 #...#
-....#
-#...#
-##.##
-solution rrdrrrrdddddllll
+...@#
+#..*#
+#####
+solution ddldrurdlldrrrrrurd
 
 level enter-6
 room O
 #######
+#.p...#
 #.....#
-#.pyA##
-#..#..#
+#.A...#
 #.....#
-#.....#
+#.y..##
 #######
 room A
 #####
-#...#
+#@..#
 ....#
-#.*.#
-##@##
-solution rrrurddddrddluuuu
+#*..#
+#####
+solution ddldrurdlldrrrrurrdluldu
 
 level enter-10
 room O
-########
-#.@A...#
-#...yy.#
-#.*....#
-#....p.#
-#......#
-#......#
-########
+#########
+#**######
+#.y######
+#.A######
+#..######
+#.p######
+#.y######
+#..######
+#########
 room A
-##.##
-#...#
-#..*.
-#...#
-##.##
-solution uullrrrulllldulr
+#######
+#######
+#######
+@......
+#.....#
+#.....#
+###.###
+solution lddruuuuuuurullllrrrddddlur
 
 level enter-11
 room O
 #######
-#..A#.#
-#...#.#
-#..y#*#
-##.y.@#
-###.p.#
+#..A.##
+##.y.##
+##.y.##
+##...##
+##.p..#
 #######
 room A
-#######
-#.....#
-#.....#
-......#
-#.....#
-#.....#
-###*###
-solution luuulurrrrddddlddruuddrdru
+#####
+#####
+..**@
+#####
+##.##
+solution uruuullrrddluddluurrulll
 
 level enter-12
 room O
-#######
-#....##
-#.....#
-#....##
-#...y.#
-#py*A.#
-#######
+########
+#.....@#
+#.....p#
+#..##..#
+#..##..#
+#..##.A#
+#..##..#
+########
 room A
-#######
-#.....#
-#.....#
-@...*.#
-#.....#
-#.....#
-#######
-solution rrrluurdldrrrurdrddlurullllr
+##.##
+#**.#
+#yy.#
+#...#
+##.##
+solution dddddrddludluruuuluurddduuuuu
 
 level enter-13
+side
 room O
-#######
-#..p..#
-#...y.#
-#...y.#
-#..#A.#
-#...#.#
-#######
+########
+#...#..#
+#...#..#
+#..p#..#
+#..A#..#
+#...#..#
+#......#
+########
 room A
-###*###
-#.#..*#
-#.....#
-#....#.
-#.....#
-#.....#
-###.###
-over O 4 3 @
-solution rrdlddddldrdruulurluullururdd
+##.##
+#...#
+#.yy*
+#...#
+##.##
+over A 3 2 @
+over A 2 2 *
+solution ddddlddrurluuuluurddddrd
 
 level enter-14
+side
 room O
-########
-#......#
-#..p#..#
-#.yy...#
-#...A###
-#..#@..#
-#.#....#
-########
+#########
+#**######
+#.y######
+#.A######
+#..######
+#.p######
+#.y######
+#..######
+#########
 room A
-##*##
-#.#*#
-.....
-#...#
-#####
-solution duldldrrrrdrrullllurdullldrrurdd
+#######
+#######
+#######
+.......
+#.....#
+#....@#
+###.###
+solution lddruuuuuuurullllrrrddddludruurr
 
 level enter-15
+side
 room O
 ########
-#..pA..#
-#.....*#
-#.....##
-#......#
-#......#
-#......#
+#...#..#
+#...#..#
+#..p#..#
+#..A#..#
+#...#..#
+#*....*#
 ########
 room A
-#####
-#*.##
-y@..#
-#.y.#
+##@##
+#...#
+#.y.y
+#...#
 ##.##
-solution rrdruuluurddullldllurrrrdrrulddulu
+solution ddddrdrrrllulddrddluuuurululddrd
 
 level enter-7
 side
 room O
-#######
-#...p.#
-#.y...#
-#.A##.#
-#.....#
-#.#...#
-#######
+########
+#......#
+#.....p#
+#..##..#
+#..##..#
+#..##.A#
+#..##.@#
+########
 room A
 ##.##
 #...#
-...*@
-#...#
-#####
-solution llddddldrrrrdrrullll
+#yy.#
+#**.#
+##.##
+solution ddlddruuuuuuruulduldrdddlddruuuddddd
 
 level enter-8
 side
 room O
-#######
-#.....#
-#...#y#
-#.pyA.#
-#...@.#
-#.*..##
-#######
+########
+#......#
+#y.....#
+#y.##..#
+#p.##..#
+#A.....#
+#......#
+########
 room A
 ##.##
 #...#
-*...#
+..@**
 #...#
 ##.##
-solution rrluurrddddrdllllulldrr
+solution ruuuldddddurdlldlluruuuruulddddldr
 
 level enter-9
 side
 room O
-#######
-#.....#
-#....y#
-#py.A.#
-#...#@#
-#..#*.#
-#######
+########
+#......#
+#y.....#
+#y.##..#
+#p.##..#
+#A.....#
+#......#
+########
 room A
-##*##
-#...#
-....#
-#...#
-#####
-solution rrruurdddddldlrdruuuuuluurddd
+##@##
+#.*.#
+.....
+#.*.#
+##.##
+solution ruuuldddddurdlldlluruuurdllulduuuruulddd

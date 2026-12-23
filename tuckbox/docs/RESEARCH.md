@@ -176,7 +176,8 @@ box. After that 4 and 3, since hint levels should be written for final levels. 6
 ## 8. What I could not confirm
 
 - The Parabox wiki, the PSU, Thinky Games and TouchArcade interviews, and the Eurogamer and Rock Paper Shotgun
-  reviews refused automated reading. Traynor's 2025 talk on puzzle design was available only as a summary.
+  reviews refused automated reading. The slides of Traynor's design talk
+  were read later, and the level design was reworked from them. See `PUZZLES.md`.
 - How many levels each Parabox world has, and how many unlock the next.
 - The exact Parabox rule order for push, enter and eat. Found since, on the official level format page. See `RULES.md`.
 - Whether the measured "lost" positions match where people really get stuck. Only playtests can tell.

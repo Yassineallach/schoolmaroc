@@ -15,83 +15,43 @@ level company-2
 player A
 room O
 #######
-#######
-#######
-#A.y.@#
-#######
-#######
+#....##
+##...##
+##...##
+##.A.##
+##.y@##
 #######
 room A
 #####
-#...#
-#...*
-#...#
 #####
-solution rrrr
+.###*
+#####
+#####
+solution ldrr
 
 level company-3
-room O
-#######
-#.....#
-#.p.#.#
-#.#A..#
-#.#y..#
-##.p..#
-#######
-room A
-##.##
-#...#
-*...@
-#.#.#
-##@##
-solution rdldrdll
-
-level company-4
 player A
 room O
 #######
-##A...#
-#.y...#
-##.#..#
-#.B.#.#
-#..@#.#
+##...b#
+#....@#
+#....B#
+#....y#
+#....A#
 #######
 room A
-#####
-#####
-..##b
-#####
 ##*##
+#####
+#####
+#####
+##.##
 room B
 ##.##
 #####
+.###.
 #####
-#####
-#####
-solution dddduldrr
-
-level company-10
-player A
-room O
-#######
-#.....#
-#..B.##
-#...yb#
-#.A.#.#
-#...#*#
-#######
-room A
-#####
-#####
-#####
-#####
-#####
-room B
-###
-..#
-#.#
-over O 4 3 @
-solution uururdldrrrdduull
+##.##
+solution uuuud
 
 level company-5
 room O
@@ -110,16 +70,68 @@ room A
 ##*##
 solution dldrulldldrr
 
+level company-4
+player A
+room O
+#########
+#.......#
+#.......#
+#..###..#
+#..###..#
+#..###..#
+#.......#
+#@y.B.Ab#
+#########
+room A
+#####
+#####
+####*
+#####
+#####
+room B
+#####
+##.##
+.#.##
+##.##
+#####
+solution ullllldrrrrrrllllll
+
+level company-10
+player A
+player B
+room O
+#######
+###@###
+###y###
+#..A..#
+###B###
+###.###
+#######
+room A
+##.##
+#####
+#####
+#####
+#####
+room B
+##.##
+#...#
+.....
+#*..#
+#####
+over O 3 2 @
+solution ruuudddldddrdlulduruu
+
 level company-6
 player A
 player B
 room O
 #######
-#@....#
+#*@#..#
+#.B#..#
+#.A#..#
+#.y#..#
 #.....#
-#..A..#
-#..By.#
-#..#..#
 #######
 room A
 #####
@@ -128,124 +140,158 @@ room A
 #####
 #####
 room B
-##*##
-##@.#
-..##.
-#...#
+##.##
 #####
-solution rddruuuullll
+.#@#.
+##.##
+##.##
+solution ddduuuudldrddluuuru
 
 level company-11
 room O
 #######
-#....a#
-#....A#
-#...p@#
+###@###
+###p###
+#...pA#
+#..y..#
 #.....#
-#....p#
 #######
 room A
+##.##
 #####
-#...#
-##..#
-#..*#
-##y##
-over O 5 2 @
-solution ruuuruuldruldddd
+.###.
+#*..#
+##.##
+over O 3 2 @
+solution druulldrrdruulddluluu
 
 level company-12
 room O
-########
-#*#....#
-#.@p#..#
-#......#
-#..y#..#
-#.yp...#
-#.*....#
-########
-over O 3 2 @
-solution ulddrululur
+#######
+#a..A.#
+#@....#
+###.###
+#...p.#
+#...p.#
+#######
+room A
+#####
+#####
+..y*@
+#####
+#####
+solution luurruulllrrrrrdlulll
 
 level company-13
+player A
 room O
-########
-#p#.p..#
-#..#...#
-#..yy@@#
-#.#..#.#
-#...*..#
-#......#
-########
-over O 4 1 *
-solution ddlrdruurrd
+#######
+#b@...#
+#.....#
+#y.#BA#
+#..#..#
+#..#..#
+#######
+room A
+##.##
+#####
+.###*
+#####
+##.##
+room B
+#####
+#...#
+.....
+#...#
+##.##
+solution dlurulllddluuuuulurrdrr
 
 level company-14
-room O
-########
-#.....*#
-#...p@.#
-#......#
-#..#yy*#
-#...p..#
-#......#
-########
-over O 4 2 @
-solution urlluurrlud
-
-level company-15
-room O
-#######
-#...#.#
-#....a#
-#p.A.##
-#.....#
-#..p#.#
-#######
-room A
-##.##
-#...#
-@y#.#
-#*#.#
-##@##
-solution rruruudldrrluulrr
-
-level company-16
-room O
-#######
-#.....#
-###...#
-#..#.p#
-#...#A#
-#..*.p#
-#######
-room A
-##y##
-#..##
-....#
-#...#
-##.##
-over O 5 4 @
-over O 5 3 @
-over O 5 5 a
-solution ddddrullullrruruu
-
-level company-7
 side
 room O
 #######
-#.....#
-#..#p##
-#.#.A.#
-#.#@y.#
-#.p@#.#
+###.###
+###p###
+#@p..A#
+#..y..#
+#@....#
 #######
 room A
 ##.##
-#...#
-.##..
-#..*#
+#####
+.###.
+#*..#
 ##.##
-solution drdlrurululddllurdd
+solution rrdruulldrrdruulddlurdllll
+
+level company-15
+side
+room O
+#######
+#a..A.#
+#.....#
+###p###
+#.....#
+#@..p.#
+#######
+room A
+#####
+#####
+..y*@
+#####
+#####
+solution ululurrulllrrrrrdrddlullld
+
+level company-16
+side
+player A
+room O
+#######
+#b...@#
+#.....#
+#yA#B.#
+#..#..#
+#..#..#
+#######
+room A
+##.##
+#####
+.###*
+#####
+##.##
+room B
+#####
+#...#
+.....
+#...#
+##.##
+solution urrrddlurulllddluuuulurrrrrrr
+
+level company-7
+side
+player A
+player B
+room O
+#######
+#...###
+#..y###
+#*.A###
+#@.B###
+#@..###
+#######
+room A
+##.##
+##..#
+.#...
+##..#
+##.##
+room B
+#####
+#####
+#####
+#####
+#####
+solution uuuuurrddddluluruuldrudruldrlddl
 
 level company-8
 side
@@ -253,47 +299,48 @@ player A
 player B
 room O
 #######
-#@..#.#
-##..#.#
-#..#.A#
-#...#y#
-##...B#
+#*.#@@#
+#.B#..#
+#..#..#
+#.y#..#
+#.A...#
 #######
 room A
-##@##
-#...#
-*...#
-#...#
+#####
+#####
+#####
+#####
 #####
 room B
 ##.##
-#..##
-.....
-#.#.#
 #####
-solution dldllllluulddrururrurull
+.#.#.
+##.##
+##.##
+solution rddluldduuuuddrdrdluuurdddrruuuu
 
 level company-9
 side
 player A
+player B
 room O
 #######
-#.....#
-#.#...#
-#.y..b#
-##B..@#
-#.A##.#
+###.###
+###y###
+#*@A..#
+###B###
+###.###
 #######
 room A
-##.##
+##@##
 #####
-..##.
 #####
-##*##
+#####
+#####
 room B
 ##.##
 #...#
-....#
+.....
 #...#
-##.##
-solution uuuulllrrurddddlllrrrrdddu
+#####
+solution ruuudddldddruurrdlllruurrdrdrluluuddl

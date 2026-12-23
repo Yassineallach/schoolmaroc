@@ -1,6 +1,6 @@
 extends SceneTree
 ## Works every control with real touch, mouse and key events and checks what happened.
-##   xvfb-run godot --path . --script tests/clicks.gd -- menus|map|play|rules|sound
+##   xvfb-run godot --path . --script tests/clicks.gd -- menus|map|play|rules|rules2|sound
 
 var _main: Control
 var _progress: Node
@@ -29,7 +29,8 @@ func _run() -> void:
 	# Parts that can run side by side.
 	match OS.get_cmdline_user_args()[0]:
 		"play": await _play()
-		"rules": await _rules()
+		"rules": await _rules(["twins-1", "round-1", "lost-1", "next-1", "open-1", "long-1", "mirror-1"])
+		"rules2": await _rules(["small-1", "company-1", "company-2", "eyes-1", "walls-1", "house-1", "house-3", "house-5"])
 		"sound": await _sound()
 		"map":
 			await _walk()
@@ -373,11 +374,11 @@ func _play() -> void:
 
 
 ## The first level of each new idea, solved by touch.
-func _rules() -> void:
+func _rules(ids: Array) -> void:
 	var catalog: GDScript = load("res://src/core/catalog.gd")
 	_progress._solved = {"push-1": 3}  # so the first-time hint is not in the way
 	print("New rules")
-	for id in ["twins-1", "round-1", "lost-1", "next-1", "open-1", "long-1", "mirror-1", "small-1", "company-1", "company-2", "eyes-1", "walls-1", "house-1", "house-3", "house-5"]:
+	for id: String in ids:
 		for w in catalog.WORLDS.size():
 			for i in catalog.levels(w).size():
 				if catalog.levels(w)[i].id == id:

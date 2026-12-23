@@ -52,6 +52,8 @@ ignored.
 one mirrored box alone is the same as a box with its contents swapped. It finds candidates. Someone
 still has to pick.
 
-About 60% of the 364 levels were chosen by script from what `make` found: a spread of lengths in each
-world, no rule used before the world that teaches it, and no two whose solutions are nearly the same
-when turned or mirrored. They are proven solvable. Nobody has playtested them yet.
+Each try starts from one room outline and keeps it. `PUZZLES.md` says why, and how a world is put in order.
+
+332 of the 364 levels were chosen by script from what `make` found, and 32 are older ones that were kept.
+The script wants a few short levels to open each world, a mix of outlines, no rule used before the world
+that teaches it, and no two in a world whose solutions are nearly the same when turned or mirrored. They are proven solvable. Nobody has playtested them yet.

@@ -1,7 +1,6 @@
 ; Heavy boxes: iron corners mean the box cannot be pushed while anything is in it.
 
 level full-1
-; A full box does not budge, so you walk in even on open floor.
 heavy A
 room O
 #######
@@ -19,8 +18,48 @@ room A
 #####
 solution rrrr
 
+level full-3
+heavy A
+room O
+######
+##..*#
+#p..A#
+#....#
+##...#
+######
+room A
+##*##
+##@##
+##y#.
+##y##
+##.##
+over O 4 2 a
+solution rrdruuuu
+
+level full-4
+heavy A
+room O
+######
+#....#
+#pBA@#
+######
+######
+######
+room A
+##.##
+#...#
+.y..#
+#...#
+#####
+room B
+#.#
+###
+#.#
+over O 3 2 a
+over A 1 2 b
+solution rrlurrd
+
 level full-2
-; Take the crate out, and the box moves again.
 heavy A
 room O
 #######
@@ -39,233 +78,195 @@ room A
 over O 3 3 @
 solution rrrrrlllllr
 
-level full-3
-; Fill it to pin it, then walk in and send the crate out of another side.
-heavy A
-room O
-######
-#.p..#
-#.y#.#
-#.A###
-#a@.*#
-######
-room A
-##.##
-##..#
-.....
-#..##
-#####
-solution dddduuldrrrrrrl
-
-level full-4
-; Take the crate out through one side and put it back through another.
-heavy A
-room O
-######
-#....#
-#..#.#
-#.@#.#
-#.Ap.#
-######
-room A
-##.##
-#.*.#
-#...y
-#...#
-##.##
-over O 2 4 a
-solution lldluuuuluurdddu
-
 level full-5
-; A box can be cargo too: carry one through the heavy box.
 heavy A
 room O
-######
-#....#
-#ABp.#
-#@#..#
-#b.#.#
-######
+#######
+#.p...#
+#.....#
+#.....#
+#.....#
+#aA...#
+#######
 room A
-##.##
-##.##
-#....
-#...#
-##.##
-room B
-#a#
-..#
-###
-solution lllrrulddddduuuuudd
+#####
+#####
+.yy**
+#####
+#####
+over O 2 5 @
+solution dddldrrrrrlllllurrrrdlll
 
 level full-7
 heavy A
 room O
 #######
+#.p...#
 #.....#
-#..##.#
-#..y..#
-#Ay*p.#
-#.#...#
+#.....#
+#@....#
+#aA...#
 #######
 room A
-##.##
-#...#
-##*.@
-#...#
 #####
-over O 1 4 a
-solution uldlrululdddrdrrl
+#####
+y*y..
+#####
+#####
+over A 2 2 *
+solution dddldrrrrrlllllurrrrdlllllrrul
 
 level full-8
 heavy A
-heavy B
 room O
 #######
-#.#.#.#
-#.aA.b#
-#..pB.#
-#....##
+##.#.##
 #.....#
+#.....#
+#@A.p.#
+#######
 #######
 room A
 #####
 #...#
-y....
-#.#.#
-##.##
-room B
+#.y*.
+#.y*#
 #####
-#...#
-@..##
-#...#
-#####
-solution drullurrrrrrlrr
+over O 2 4 a
+solution lllulldrldrurrrurrdlllrulld
 
 level full-9
+side
 heavy A
 room O
-#######
-#.....#
-#.....#
-##@pBA#
-#.b...#
-#.....#
-#######
+######
+#....#
+#*##.#
+#@##.#
+#aAp.#
+######
 room A
 ##.##
 #...#
-.....
-#.y.#
-##.##
-room B
-###
-#.*
-###
-solution rdruurullllluld
+.y...
+#...#
+#####
+solution ruuullldddrrrrrllllluuurrrdddlllldluuuu
 
 level full-10
+side
 heavy A
 heavy B
 room O
-#######
-#.....#
-#.....#
-#A...p#
-#bB.y.#
-#.#...#
-#######
+########
+#..Bp.b#
+#..A..@#
+####.###
+#......#
+#......#
+#......#
+########
 room A
+##.##
 #####
-#...#
-#....
-#.#.#
+#####
+#####
 ##.##
 room B
-##.##
-#..##
-#a@..
-#...#
 #####
-solution dllluulddduurdlll
+#...#
+.y...
+#..a#
+#####
+solution llllllrldrurdddrddluuuulurrrrrurdlllldr
 
 level full-11
+side
 heavy A
 room O
-#######
-#...@*#
-#.b.A##
-#...B.#
-#.p..##
-#.....#
-#######
+######
+#.p..#
+#@##.#
+#*##.#
+#aA..#
+######
 room A
-##y##
-#..##
-....#
-##..#
 ##.##
-room B
-###
-###
-###
-solution rruuuruluuddlllur
+#...#
+.y...
+#...#
+#####
+solution ldddrrrrrllllluuurrrdddlllldluuudrdrrrruuullld
 
 level full-6
 side
-; Two crates. The box moves only when both are out.
 heavy A
 room O
-######
-#..###
-#.#p##
-#..y.#
-#*.Aa#
-######
+#######
+#.....#
+#.....#
+####.*#
+#....@#
+#.pABb#
+#######
 room A
 ##.##
-#.y.#
-.....
 #...#
-#####
-over O 3 3 @
-over O 3 2 *
-solution ddurdllluuddlllru
+#..y.
+#...#
+##.##
+room B
+#.#
+##.
+#.#
+solution urrrdllrulddlddruuuddrrrllurdruuruulldrurdlddr
 
 level full-12
 side
 heavy A
+heavy B
 room O
-#######
-#...pa#
-#....A#
-#.....#
-#....*#
-#.....#
-#######
+########
+#..B..b#
+#..A..@#
+####.###
+#..p...#
+#......#
+#......#
+########
 room A
-##y##
-#...#
-y.@.#
-#.*.#
 ##.##
-solution rdddllrrdddudlulurrrurd
+#####
+#####
+#####
+##.##
+room B
+#####
+#...#
+.y...
+#a..#
+#####
+solution ruuullllllrldrurdddrddluuuulurrrrurrdluldlldr
 
 level full-13
 side
 heavy A
 room O
 #######
-#*a#..#
-#.A.#.#
-#.y#..#
-#....##
-#.p*..#
+#.....#
+#.....#
+####.*#
+#.....#
+#.pABb#
 #######
 room A
 ##.##
-#.y.#
-@....
+#..@#
+#..y.
 #...#
 ##.##
-solution uuluurddddddlddruuuuurulll
+room B
+#.#
+##.
+#.#
+solution urrrdllrulddlddruuuddrrrllurdruuruulldrurdldddllllu

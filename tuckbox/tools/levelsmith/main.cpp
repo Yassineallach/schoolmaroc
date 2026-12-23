@@ -747,6 +747,13 @@ static int make(const char* file, const string& name, int count, double seconds,
     ostringstream note;
     note << name << " score " << (int)score << " len " << sol.size() << " states " << all.st.size() << " kin " << kin << " mess " << (int)round(untidy(done)) << " look " << done.look;
     for (int k = ENTER; k < EVENTS; k++) if (e[k]) note << " " << EVENT_NAMES[k] << " " << e[k];
+    // Two players move in the order the file lists them, which can differ from the order used here.
+    istringstream back(emit(done, name, sol, ""));
+    Search again = bfs(build(readRaw(back).at(0)), 400000, true);
+    bool solves = false;
+    istringstream twice(emit(done, name, sol, ""));
+    replay(build(readRaw(twice).at(0)), sol, &solves);
+    if (!solves || again.goal < 0 || again.path(again.goal).size() != sol.size()) return;
     lock_guard<mutex> lk(mu);
     results.push_back({score, emit(done, name + "-" + to_string(id) + "-" + to_string(results.size()), sol, note.str())});
   };

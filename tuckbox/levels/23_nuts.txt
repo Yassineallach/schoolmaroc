@@ -1,89 +1,147 @@
 ; Everything together, and long.
 
 level nuts-1
-heavy B
-twin T A
+flip B
 room O
 #######
-#.#aAp#
-#..B.##
-#.#...#
-#.....#
-#.....#
+###...#
+###B..#
+#by..p#
+###A..#
+###...#
 #######
 room A
 #####
-#...#
-###..
-#.b##
-##@##
+#####
+.###.
+#####
+#####
 room B
-##.##
-#.T.#
-##.y.
+#####
 #...#
-##*##
-solution lddluuuuudddddrullulddddrddluuuu
+...@*
+#####
+##.##
+over O 2 3 a
+solution uulldrdlrddlurullllulldrrrlll
 
 level nuts-2
 flip B
 room O
 #######
-#A#p#.#
-#b.B..#
-##....#
-#...#.#
-#.....#
+###...#
+###B..#
+#b.yap#
+###A..#
+###...#
+#######
+room A
+#####
+#####
+.###.
+#####
+#####
+room B
+#####
+#...#
+...@*
+#####
+##.##
+solution llruuldrdlrddlurullllulldrrrrrlllll
+
+level nuts-3
+eyes A
+eyes B
+room O
+#######
+###p###
+###w###
+#..B..#
+###A###
+###a###
 #######
 room A
 ##.##
-#...#
-.....
-#.*.#
+##y.#
+.#...
+##..#
 ##.##
 room B
 ##@##
-#...#
-....y
+##..#
+.#..#
+##..#
 ##.##
-#####
-over O 1 1 a
-solution dldrurdddllldlururrdlldlurullluluud
+over O 3 1 b
+over O 3 2 *
+solution dddddrdldduurdluuuuuuuuruulddduuuu
 
-level nuts-3
-inf I A
+level nuts-4
+eyes A
+eyes B
+room O
+#######
+###p###
+###w###
+#..B..#
+###A###
+###a###
+#######
 room A
-###B###
-#.@...#
-#..#..#
-Ip#...b
-#y#...#
-#.....#
-###.###
+##*##
+##y.#
+.#...
+##..#
+##.##
+room B
+##@##
+##..#
+.#..#
+##..#
+##.##
+over O 3 1 b
+solution dddddrdldduurdluuuuuuuuruuldddddduuuuuuu
+
+level nuts-5
+room O
+########
+#...yBb#
+#....Ay#
+###..###
+###p.###
+#.....@#
+#......#
+########
+room A
+##.##
+#...#
+*...*
+#####
+#####
 room B
 #####
 #...#
-..A#.
-##..#
+.....
+#...#
 ##.##
-over A 1 4 *
-solution llurdddduulllruuddrddllurrrluulll
+over O 6 2 a
+solution uuurrldrurrurdddddrdllllulldrrldddrr
 
-level nuts-4
+level nuts-6
 room O
 #######
-#...#c#
-#...pC#
-###y.A#
-#.B..##
 #.....#
+#p...B#
+#.....#
+#.....#
+#cCyAb#
 #######
 room A
 =======
 =======
-###b###
-..#....
-###.###
+#######
+.#....#
+#######
 =======
 =======
 room B
@@ -91,403 +149,375 @@ room B
 ==#.#==
 ==#.#==
 ==...==
-==#.#==
-==#.#==
-==###==
+==#@#==
+==#*#==
+==#a#==
 room C
 ###
-.*#
-#.#
-over O 5 2 @
-over O 5 3 a
-solution rrddulldrddlllurdrrudllurdruulurrruuuud
+.##
+###
+solution dddruuuurrrdddllldrrurddddllllrrrrd
 
-level nuts-5
+level nuts-7
+room O
+#######
+#.....#
+#p...B#
+#.....#
+#.....#
+#.CyAb#
+#######
+room A
+=======
+=======
+#######
+.#....#
+#######
+=======
+=======
+room B
+==#.#==
+==#.#==
+==#.#==
+==...==
+==#*#==
+==#a#==
+==#.#==
+room C
+###
+.##
+###
+over O 3 5 @
+over O 4 5 c
+solution urrrrdddlllldrrurrdddduuuulldrurddddllulldr
+
+level nuts-8
 heavy B
 twin T A
 room O
-#######
-#..#..#
-#..#..#
-#.#...#
-#B.#..#
-#A.T.p#
-#######
+#########
+####.####
+####.####
+####.####
+#...BpAa#
+####.####
+####.####
+####.####
+#########
 room A
 ##.##
-#.*.#
-..b..
-#.#.#
-##.##
-room B
-##@##
-#...#
-....y
-##.##
-##.##
-over O 1 5 a
-solution lllllrrullulddduuuuudddddddddrdllulu
-
-level nuts-6
-room O
-#######
-##a*A.#
-#pbB.##
-#.#...#
-##.#..#
-#.....#
-#######
-room A
+#*..#
+#@..#
+#by.#
 #####
-#.y*#
-#.y.@
-#...#
-##.##
 room B
 ##.##
 #...#
 #....
-#...#
+#.T.#
 ##.##
-solution rrdruuuluurdrrrlllllddddrddluuuuulurrr
-
-level nuts-7
-flip B
-room O
-#######
-#.@a#.#
-##AB..#
-#..#..#
-##.p..#
-#.....#
-#######
-room A
-##.##
-#.#.#
-....b
-#..##
-##.##
-room B
-##.##
-#.y##
-*...#
-##.##
-##.##
-solution luuddrruulllluuuulurdddrrddlluuuulurrrlllllr
-
-level nuts-8
-player A
-room O
-#######
-#.....#
-#...#.#
-###..A#
-#@..B.#
-#...#.#
-#######
-room A
-##b##
-##.##
-#####
-#####
-##.##
-room B
-##*##
-#..##
-....y
-#..##
-#####
-solution dlldllurdrurullrrdluulurrrrdruudllllddrruudddllll
+solution rlllldduuuuudddddrdluldrrdllldluuuu
 
 level nuts-9
-eyes A
-eyes B
+heavy B
+twin T A
 room O
-#######
-#####w#
-#######
-####.##
-###.Ay#
-##pB*b#
-#######
+#########
+####.####
+####.####
+####.####
+#...BpAa#
+####.####
+####.####
+####.####
+#########
 room A
 ##.##
-#...#
-#....
-#...#
-##.##
-room B
+#@..#
+#*..#
+#b..#
 #####
-#...#
-@....
-#...#
+room B
 ##.##
-over O 3 5 a
-solution rurdurludldrrrrrrlllllllrurddrdrrrurrdlll
+#...#
+#.y..
+#.T.#
+##.##
+solution rlllulddduuuuudddddrdluldrrdllldluuudrdrruul
 
 level nuts-10
 twin T A
 eps E A
 room O
 #######
-##.B.##
-#.#AE.#
-#...p.#
-#..#..#
-#..#..#
+#B.p..#
+#*....#
+#@.#E.#
+#.....#
+#y.A..#
 #######
 room A
-##a##
-###.#
-##...
-#.T.#
-##y##
+##b##
+#####
+.####
+#####
+##T##
 room B
 ###
-...
-#.#
+##.
+###
 room E
-##*##
-#...#
-@....
-#.#.#
 ##.##
-over O 3 1 b
-solution ullldurrrdlldlurrrulldlddudrdlldlurruuurr
+#...#
+.....
+#...#
+##.##
+over O 1 1 a
+solution rddrdllluldrrrdlllldluuuuuuuuuuuuu
 
 level nuts-11
-inf I A
-room A
-###.###
-##....#
-#.b#..#
-#I#...p
-#y.B..#
+twin T A
+eps E A
+room O
+#######
+#B.p..#
+#@....#
+#*E#..#
 #.....#
-###.###
+#y.A..#
+#######
+room A
+##b##
+#####
+.####
+#####
+##T##
 room B
-#####
-#.###
-A..#*
+###
+##.
+###
+room E
+##.##
 #...#
-#####
-over B 0 2 @
-solution rllrdllurdrruruuulluudddulluuuulurrdrullurrrr
+.....
+#...#
+##.##
+over O 1 1 a
+solution dldurrdddlululdrrdllldluuuuuuuuuuuuruul
 
 level nuts-12
 player A
 room O
-#######
-#....@#
-##..#.#
-#.B...#
-#A....#
-#.....#
-#######
+########
+#..#@..#
+#..#...#
+#.B#...#
+#.A....#
+#..#...#
+#..#...#
+########
 room A
-##b##
-##.##
-.###.
 #####
-##*##
+#####
+*b##.
+#####
+#####
 room B
 ##.##
-#.y.#
-.....
-#...#
-#####
-solution urdrulurrruuddlllurdldrrdruudlluurrrurddullllddrruu
+#..##
+#..##
+#.y##
+##.##
+solution luurdldrrrdruuuuuluurddddrullrrddlluu
 
 level nuts-13
-heavy B
-twin T A
+player A
 room O
-#######
-#....p#
-#.....#
-##...B#
-#aA.T.#
-#b#.#.#
-#######
+########
+#..#...#
+#..#...#
+#.B#.A.#
+#......#
+#..#...#
+#..#@..#
+########
 room A
 #####
-#...#
-#....
-#...#
-##*##
+#####
+*b##.
+#####
+#####
 room B
-##@##
-#...#
-#...#
-#...#
-##y##
-solution dddddduuuuudlldrllllulddduurrrurrrdllllldldddrddluuu
+##.##
+#..##
+#..##
+#.y##
+##.##
+solution dlllluurdldrrrdruuuuuluurddddrullrrddllddd
 
 level nuts-14
 side
 room O
-#######
-#...#.#
-#pA..a#
-#.##..#
-#.y.B##
-##....#
-#######
+########
+#...y.b#
+#....Ay#
+###B.###
+###p.###
+#.....@#
+#......#
+########
 room A
-#####
+##.##
 #...#
-..@#.
-#.b.#
+*...*
+#####
 #####
 room B
 #####
-###.#
-.#.y*
+#...#
+.....
 #...#
 ##.##
-over B 3 2 *
-solution rrrlllddrdrruuuuurrrldddllurdruudllluurrrrrurd
+over O 6 2 a
+solution ururullrddlullurrrrrrurdddddrdllllulldrrldddrr
 
 level nuts-15
 side
 room O
 #######
+###bC.#
+###A..#
 #.....#
-#...c##
-#..#Ab#
-#..pCB#
-#..#..#
+#..B..#
+#...p.#
 #######
 room A
 =======
 =======
-###.###
-*.....y
+#######
+.y..###
 ###.###
 =======
 =======
 room B
-==###==
-==#.#==
-==###==
-==...==
+==#c#==
+==#*#==
+==#@#==
+==#..==
 ==#.#==
 ==#.#==
 ==#.#==
 room C
-###
-a..
 #.#
-over O 4 3 @
-solution rdruuuuullllluudullddrrdruuuuuulllrrrrrrrllllddu
+###
+###
+over O 4 1 a
+solution lulurdruurullldddddldrdruuuuulllrrrddruldluuuurlu
 
 level nuts-16
-side
-twin T A
-eps E A
-room O
-#######
-#E..###
-#p..By#
-#..#A##
-##....#
-#....##
-#######
-room A
-##.##
-###*#
-a#..T
-#...#
-##.##
-room B
-###
-...
-#.#
-room E
-##.##
-#...#
-@...#
-#...#
-#####
-over O 5 2 b
-solution rrrllddrruuuurrrrlllulddurrddllrdluulurrlddrruuururrrrlrrrr
-
-level nuts-17
 side
 flip B
 room O
 #######
-#...A##
-#...b.#
-##..#.#
-##B#.##
-#.p...#
+#ab####
+#A.####
+#.B####
+#p.####
+#..####
 #######
 room A
-##.##
-#...#
-...#.
+#####
+#####
+.....
 #...#
 ##.##
 room B
-##@##
-#...#
-...y.
-#.#.#
 ##*##
+#.@.#
+#..y.
+#####
+#####
+solution rulurrurrdlllruruuddluuulurrrldldddddruuuluuurrrrur
+
+level nuts-17
+side
+room O
+#######
+###bC@#
+###A..#
+#.....#
+#..B..#
+#...p.#
+#######
+room A
+=======
+=======
+#######
+.y..###
+###.###
+=======
+=======
+room B
+==#c#==
+==#*#==
+==#.#==
+==#..==
+==#.#==
+==#.#==
+==#.#==
+room C
+#.#
+###
+###
 over O 4 1 a
-solution uuulurrrrrrurrdllllurdddddrdrrllurrurdlllddlulurrrrurdddd
+solution lulurdruurullldddddldrdruuuuulllrrrddruldluuuuudrlddddrru
 
 level nuts-18
 side
-eyes A
-eyes B
 room O
 #######
-#p....#
-##B...#
-#bA.#.#
-#a.#..#
-###w.##
-#######
-room A
-##@##
-#.y.#
-#.#..
-#.#.#
-##.##
-room B
-#####
-#...#
-.....
-##*.#
-##.##
-solution rdddduuldruuudrdldluuurrrrlllludllrurddduurrrdlluluud
-
-level nuts-19
-side
-eyes A
-eyes B
-room O
-#######
-#..pB##
-#.#.Ay#
-#..##.#
-#..#w.#
-#..#..#
+#.B.b##
+##..*##
+##..A##
+##...##
+##p..##
 #######
 room A
 ##*##
 #..##
-#....
+#..#.
 #..##
+##.##
+room B
 #####
+#.y@#
+....#
+#.y.#
+##.##
+over B 2 1 a
+solution uuuuulullrrrrdrruldddlddruuuuudddlurrdruuuluurdddddduuru
+
+level nuts-19
+side
+flip B
+room O
+#######
+#..####
+#A.####
+#.B####
+#p.####
+#ab####
+#######
+room A
+#####
+#####
+...y.
+#.@.#
+##*##
 room B
 ##.##
 #...#
-##...
-#...#
-##@##
-over O 4 2 a
-over O 4 1 b
-solution rldrrlulllrrdruuurrluldddduurullrruldddddlddruuuuuruulddd
+#....
+#####
+#####
+solution urruruuulddurddlldllurrrldldduurdddrdlllruruuuuuldddrdddlllldl

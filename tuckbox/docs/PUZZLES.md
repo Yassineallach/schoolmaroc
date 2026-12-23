@@ -32,11 +32,13 @@ The solutions were typed in by players, so they are not always the shortest.
 |---|---|---|---|
 | Levels | 364 | 364 | 364 |
 | Worlds | 23, holding 3 to 38 levels | 24, holding 13 to 19 | 24, holding 13 to 19 |
-| Optional levels | 154 (42%) | 97 (27%) | not measured yet |
-| Typical main level | 39 moves as typed, not counting the Challenge world | 17 moves at best | not measured yet |
-| Corners in the biggest room | about 4 to 8, judged by eye from the slides | 14.7 | not measured yet |
-| Loose wall blocks per level | almost none, judged by eye | 0.9 | not measured yet |
-| Mirrored room outline | most, judged by eye | 28% | not measured yet |
+| Optional levels | 154 (42%) | 97 (27%) | 156 (43%) |
+| Typical main level | 39 moves as typed, not counting the Challenge world | 17 moves at best | 19 moves at best, 28 after the first four of each world |
+| Corners in the biggest room | about 4 to 8, judged by eye from the slides | 14.7 | 9.0 |
+| Loose wall blocks per level | almost none, judged by eye | 0.9 | 0.1 |
+| Mirrored room outline | most, judged by eye | 28% | 82% |
+| Typical optional level | not counted apart | 28 moves at best | 39 moves at best |
+| Main room is a bare rectangle | not counted | not counted | 82 levels (23%) |
 
 ## What predicts difficulty
 
@@ -55,13 +57,16 @@ So a long solution is a weak sign of difficulty. Having to go back and forth bet
 
 ## How levels are made now
 
-1. **Clean rooms first.** `make` draws plain rooms, rooms with an alcove or two, a corner cut out, or two halves.
-   Corners, loose blocks and scattered doorways all cost points. Mirrored outlines earn them.
+1. **A deliberate room first.** Each try starts from one of ten outlines: plain, slim, plus, L, T, U, H, ring, two rooms
+   with a gap, or slim with alcoves. The main room keeps it to the end, so nothing smooths every level into a rectangle.
+   Corners, loose blocks and scattered doorways in the other rooms cost points. Mirrored outlines earn them.
 2. **One idea, unavoidable.** Each recipe names a rule. Switch that rule off and the level must have no solution.
 3. **Nothing idle.** A piece that is never moved, entered or left is removed, or the level is dropped.
-4. **Polish.** Walls are straightened, pieces lined up and wrong turns closed off for as long as the idea stays unavoidable.
+4. **Polish.** Pieces are lined up or mirrored across the room, and wrong turns closed off, for as long as the idea stays
+   unavoidable. Pieces piled into a corner cost points.
 5. **Twist.** The same rooms are tried again with one piece moved, to ask for more. The two are played back to back.
-6. **Order.** Short show levels come first, then ideas from easy to hard. The hardest six of each world are extras.
+6. **Order.** Most worlds open with about four short levels, each from a different recipe where there is one, then climb.
+   No outline may dominate a world. The hardest six of each world are extras. Hard nuts and the appendix start hard.
 
 ## What a script cannot do
 
