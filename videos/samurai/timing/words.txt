@@ -557,7 +557,7 @@ Shinguèn@0.00 est@0.52 né@0.64 dans@0.74 la@0.88 province@0.98 de@1.24 Kaï,@1
 == 279
 Dans@0.00 sa@0.26 jeunesse,@0.42 il@1.06 montrait@1.16 déjà@1.48 les@1.66 signes@1.84 d’un@2.48 futur@2.60 grand@2.86 chef@3.16 militaire.@3.34 À@4.42 quinze@4.58 ans,@4.84 il@5.32 aidait@5.40 déjà@5.60 son@5.80 père@5.98 à@6.18 commander@6.32 des@6.56 troupes@6.76 lors@7.22 d’une@7.44 bataille@7.66 contre@8.18 un@8.40 clan@8.56 rival.@8.70
 == 280
-Mais@0.00 devenu@0.36 adulte,@0.80 Shingen@1.40 s@1.88 'est@2.08 rebellé@2.14 contre@2.50 son@2.72 père.@2.94 Il@3.76 estimait@3.86 que@4.24 le@4.34 clan@4.44 Takeda@4.62 devait@5.08 se@5.46 renforcer@5.56 et@6.20 conquérir@6.38 de@6.86 nouvelles@6.98 terres,@7.18 alors@8.16 que@8.30 son@8.46 père@8.60 se@8.78 contentait@8.92 de@9.38 protéger@9.46 ses@9.86 frontières.@10.02
+Mais,@0.00 devenu@0.86 adulte,@1.26 Chinnguèn@1.86 s’est@2.32 rebellé@2.54 contre@2.88 son@3.06 père,@3.26 un@3.88 chef@3.96 dur@4.14 et@4.40 autoritaire,@4.54 que@5.52 beaucoup@5.60 de@5.86 ses@6.04 propres@6.20 vassaux@6.60 ne@6.94 supportaient@7.04 plus.@7.48
 == 281
 C’est@0.00 ainsi@0.52 qu’à@0.70 vingt@0.90 et@1.10 un@1.20 ans,@1.32 Takéda@1.96 Chinnguèn@2.30 est@2.86 devenu@3.06 le@3.34 chef@3.42 du@3.66 puissant@3.86 clan@4.22 Takéda,@4.40 conquérant@5.18 le@5.66 titre@5.74 de@6.04 daïmyô.@6.14
 == 282
@@ -571,7 +571,7 @@ Ouésougui@0.00 Kènchine@0.70 était@1.12 un@1.40 puissant@1.60 daïmyô@1.94 q
 == 286
 Son@0.00 père@0.26 était@0.48 un@0.66 célèbre@0.86 chef@1.20 de@1.38 guerre,@1.56 toujours@1.78 en@2.54 conflit@2.66 avec@2.98 les@3.10 clans@3.26 voisins.@3.48 À@4.42 l‐âge@4.62 de@4.84 sept@4.96 ans,@5.14 son@5.56 père@5.64 a@5.88 été@5.98 tué@6.10 au@6.38 combat.@6.46
 == 287
-Kènchine@0.00 a@0.52 été@0.80 envoyé@0.94 grandir@1.24 dans@1.54 un@1.68 temple@1.84 bouddhiste,@2.10 où@2.76 il@3.16 a@3.26 passé@3.34 les@3.58 huit@3.74 années@4.02 suivantes@4.20 de@4.64 sa@4.74 vie.@4.88 À@5.66 quatorze@5.74 ans,@6.14 il@6.48 est@6.54 retourné@6.62 dans@7.02 sa@7.12 terre@7.28 natale.@7.44
+Kènchine@0.00 a@0.48 été@0.64 envoyé@0.76 grandir@1.10 dans@1.48 un@1.60 temple@1.78 bouddhiste,@2.02 où@2.88 il@3.08 a@3.14 passé@3.22 les@3.44 sept@3.58 années@3.84 suivantes@4.04 de@4.44 sa@4.56 vie.@4.70 À@5.50 quatorze@5.80 ans,@6.24 il@6.58 est@6.66 retourné@6.74 dans@7.12 sa@7.24 terre@7.40 natale.@7.54
 == 288
 Il@0.00 a@0.30 destitué@0.40 son@0.88 frère@1.00 aîné@1.36 pour@1.64 prendre@1.92 le@2.20 contrôle@2.40 de@2.74 son@2.94 clan@3.08 d’origine.@3.28 Dans@4.30 les@4.46 années@4.58 qui@4.78 ont@4.94 suivi,@5.04 il@5.86 s’est@5.96 attaché@6.14 à@6.56 améliorer@6.64 les@7.12 conditions@7.20 de@7.64 vie@7.82 dans@7.92 la@8.04 province@8.14 d’Étchigo,@8.52 en@9.64 nouant@9.80 de@10.14 nouvelles@10.32 alliances@10.54 commerciales@10.92 et@12.02 en@12.14 faisant@12.24 bâtir@12.52 de@12.88 nouveaux@13.08 édifices.@13.30
 == 289

@@ -575,7 +575,7 @@ December 2026: act26.py, its plan and the card VII music (music_score.py card7) 
 | G372 | 279 (1st) | The young strategist | — |
 | G373 | 279 (2nd, « À quinze ans ») | The first campaign | — |
 | G374 | 280 (1st) | Against his father | — |
-| G375 | 280 (2nd, « Il estimait ») | Beyond the mountains | — |
+| G375 | 280 (2nd, « un chef dur ») | The closed gate (new picture awaited) | — |
 | G376 | 281 | Lord of the clan | — |
 | G377 | 282 (1st) | At the head of the charge | — |
 | G378 | 282 (2nd, « c’était aussi ») | Music and poetry | — |
@@ -616,6 +616,8 @@ December 2026: act27.py and its plan are built. Repairs: G371 and G374 (hollyhoc
 | G407 | 301 (2nd, « Bien que ») | The Tiger is moved | — |
 | G408 | 302 | A truce | — |
 
+December 2026: act28.py and its plan are built. Repair: G405 (the merchant's full salt basket emptied: salt is scarce).
+
 ## Act 29 — La fin des deux rivaux (clips 303–311): 12 paintings
 | Code | Clip | Painting | Words |
 |---|---|---|---|
@@ -633,8 +635,8 @@ December 2026: act27.py and its plan are built. Repairs: G371 and G374 (hollyhoc
 | G420 | 311 | In another life | — |
 
 ## Claims in clips 275–311 that are doubtful (kept off screen)
-- Clip 280: Shingen's father Nobutora was himself a conqueror (he united Kai and attacked neighbouring provinces); « se contentait de protéger ses frontières » is wrong. He was driven out in 1541, probably for his harshness and because he preferred a younger son.
+- Clip 280 (re-recorded, corrected: « un chef dur et autoritaire »): Shingen's father Nobutora was himself a conqueror (he united Kai and attacked neighbouring provinces); « se contentait de protéger ses frontières » is wrong. He was driven out in 1541, probably for his harshness and because he preferred a younger son.
 - Clip 286: how and when Kenshin's father died is disputed; some sources say illness.
-- Clip 287: seven to fourteen is seven years, not eight.
+- Clip 287 (re-recorded, corrected: « sept années »).
 - Clips 295–298: the duel is told in a later chronicle; historians are not sure it happened.
 - Clip 307: the numbers are traditional; Nobunaga's army was led by his general Shibata Katsuie.

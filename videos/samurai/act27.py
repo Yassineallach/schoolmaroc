@@ -40,7 +40,7 @@ SEGS = [
     ('G372', 'le jeune stratège', t(279, 'Dans'), 150, 0, 1.03),
     ('G373', 'la première campagne', t(279, 'quinze') - 0.3, 150, 0, 1.03),
     ('G374', 'contre son père', t(280, 'Mais,'), 150, 0, 1.03),
-    ('G375', 'au-delà des montagnes', t(280, 'Il'), 150, 0, 1.03),
+    ('G375', 'la porte fermée', t(280, 'un') - 0.4, 150, 0, 1.03),
     ('G376', 'chef du clan', t(281, 'ainsi') - 0.4, 150, 0, 1.03),
     ('G377', 'à la tête de la charge', t(282, 'Takéda'), 150, 0, 1.03),
     ('G378', 'musique et poésie', t(282, 'audacieux,') + 0.7, 150, 0, 1.03),
