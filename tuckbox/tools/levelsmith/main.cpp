@@ -185,6 +185,7 @@ struct Proto {
   uint32_t flip = 0;
   int8_t who[2] = {0, -1};
   vector<string> rules;
+  int look = -1;  // the outline chosen for the main room, which then stays as it is
   Level level() const {
     Level L; L.rooms = rooms; L.boxes = boxes; L.goals = goals;
     for (size_t i = 0; i < boxes.size(); i++) L.start.p[i] = pos[i];
@@ -245,6 +246,38 @@ static void shape(Room& r, Rng& g) {
     block(r, row ? 1 : at, row ? at : 1, row ? in : 1, row ? 1 : in, 1);
     block(r, row ? gap : at, row ? at : gap, 1, 1, 0);
   }
+}
+
+// The outline of the main room is chosen once for each try and never touched again. Left to itself, tidying
+// turns every room into the same empty square. -1 leaves the room to the maker.
+static const int LOOKS = 10;
+static int outline(Room& r, Rng& g, int look) {
+  int n = r.n, in = n - 2, mid = n / 2, odd = n & 1;
+  if (look < 0 || r.wd != n || r.ht != n || in < 4) { shape(r, g); return -1; }
+  bool doors = r.name != 'O', turn = g() & 1, far = g() & 1;
+  if (doors && (look == 1 || look == 4 || look == 7 || look == 8 || look == 9)) look = 2 * pick(g, 2);  // these would shut the doorways
+  int half = max(1, (in - 1) / 2), a = 1 + pick(g, doors ? max(1, half - 1) : half), b = 1 + pick(g, doors ? max(1, half - 1) : half);
+  block(r, 1, 1, in, in, 0);
+  auto put = [&](int x, int y, int w, int h, int v) { turn ? block(r, y, x, h, w, v) : block(r, x, y, w, h, v); };
+  auto end = [&](int len) { return far ? n - 1 - len : 1; };
+  if (look == 1) { int h = 2 + pick(g, in - 3); put(1, end(in - h), in, in - h, 1); }  // slim
+  if (look == 2) for (int x : {1, n - 1 - a}) for (int y : {1, n - 1 - a}) block(r, x, y, a, a, 1);  // plus
+  if (look == 3) { block(r, g() & 1 ? 1 : n - 1 - a, g() & 1 ? 1 : n - 1 - b, a, b, 1); }  // L
+  if (look == 4) { put(1, end(b), a, b, 1); put(n - 1 - a, end(b), a, b, 1); }  // T
+  if (look == 5) {  // two rooms, one way through
+    int at = max(2, min(n - 3, mid - pick(g, 2)));
+    int gap = g() & 1 ? mid : far ? 1 : in;
+    put(at, 1, 1, in, 1); put(at, gap, 1, odd || gap != mid ? 1 : 1, 0);
+  }
+  if (look == 6) { int k = odd ? 1 : 2; if (odd && in >= 7 && (g() & 1)) k = 3; block(r, mid - (odd ? k / 2 : 1), mid - (odd ? k / 2 : 1), k, k, 1); }  // ring
+  if (look == 7) { int w = odd ? 1 : 2, h = max(1, in / 2 + pick(g, 2) - (in < 5)); put(mid - (odd ? 0 : 1), end(h), w, h, 1); }  // U
+  if (look == 8) { int w = odd ? 1 : 2, h = max(1, (in - 1) / 2 - pick(g, 2)); put(mid - (odd ? 0 : 1), 1, w, h, 1); put(mid - (odd ? 0 : 1), n - 1 - h, w, h, 1); }  // H
+  if (look == 9) {  // a slim room with alcoves
+    int h = max(2, in - 2); put(1, 1, in, in, 1); put(1, 2, in, h, 0);
+    int c = 1 + pick(g, in);
+    put(c, 1, 1, 1, 0); if (pick(g, 3)) put(n - 1 - c, far ? 1 : 2 + h, 1, 1, 0);
+  }
+  return look;
 }
 
 static double mess(const Room& r) {
@@ -313,11 +346,37 @@ static double goalCare(const vector<Room>& rooms, const vector<Pos>& at) {
   return s;
 }
 
-static double untidy(const Proto& p) {
+// Pieces look placed when they line up or mirror each other across the room, and piled up when they fill a corner.
+static double poise(const vector<Room>& rooms, const vector<Pos>& at) {
   double s = 0;
-  for (auto& r : p.rooms) s += mess(r);
+  for (size_t r = 0; r < rooms.size(); r++) {
+    vector<Pos> c; for (auto& q : at) if (q.r == (int)r) c.push_back(q);
+    if (c.empty()) continue;
+    auto& R = rooms[r]; int n = R.n;
+    auto has = [&](int x, int y) { for (auto& p : c) if (p.x == x && p.y == y) return true; return false; };
+    bool a = true, b = true, row = true, col = true; int nook = 0;
+    for (auto& p : c) {
+      a &= has(n - 1 - p.x, p.y); b &= has(p.x, n - 1 - p.y); row &= p.y == c[0].y; col &= p.x == c[0].x;
+      bool v = !R.has(p.x, p.y - 1) || R.w(p.x, p.y - 1) || !R.has(p.x, p.y + 1) || R.w(p.x, p.y + 1);
+      bool h = !R.has(p.x - 1, p.y) || R.w(p.x - 1, p.y) || !R.has(p.x + 1, p.y) || R.w(p.x + 1, p.y);
+      nook += v && h;
+    }
+    if (n > 3) s -= 0.9 * nook;
+    s += (a || b ? c.size() > 1 ? 3.0 : 0.8 : 0.0) + (c.size() > 1 && (row || col) ? 1.5 : 0.0);
+  }
+  return s;
+}
+
+static double roomMess(const Proto& p) {
+  double s = 0;
+  for (size_t r = p.look >= 0; r < p.rooms.size(); r++) s += mess(p.rooms[r]);
+  return s;
+}
+
+static double untidy(const Proto& p) {
+  double s = roomMess(p);
   vector<Pos> g; for (auto& q : p.goals) g.push_back(q.p);
-  return s - placed(p.pos, p.rooms.size()) - goalCare(p.rooms, g);
+  return s - poise(p.rooms, p.pos) - goalCare(p.rooms, g);
 }
 
 static Pos freeCell(Proto& p, const string& in, Rng& g) {
@@ -334,7 +393,7 @@ static Pos freeCell(Proto& p, const string& in, Rng& g) {
   return Pos{};
 }
 
-static Proto sprout(const Recipe& rc, Rng& g) {
+static Proto sprout(const Recipe& rc, Rng& g, int look) {
   Proto p;
   auto add = [&](char name, int n, int doors, int wd = 0, int ht = 0) {
     if (name == 'O' && n == 7) n += pick(g, 3);
@@ -346,7 +405,7 @@ static Proto sprout(const Recipe& rc, Rng& g) {
       if (n % 2 == 0) shutMiddle(r);
       else for (int y : {r.oy, r.oy + r.ht - 1}) for (int x : {r.ox, r.ox + r.wd - 1}) r.wall[y * n + x] = n > 1;
     }
-    shape(r, g);
+    if (p.rooms.empty()) p.look = outline(r, g, look); else shape(r, g);
     p.rooms.push_back(r);
   };
   if (rc.outer) add('O', rc.outer, 0);
@@ -390,8 +449,10 @@ static void mutate(Proto& p, const Recipe& rc, Rng& g) {
   int times = 1 + pick(g, 3);
   while (times--) {
     int k = pick(g, 10);
+    int free = p.look >= 0;
+    if (k < 5 && free == (int)p.rooms.size()) k = 6 + pick(g, 4);
     if (k < 3) {
-      Room& R = p.rooms[pick(g, (int)p.rooms.size())]; int how = pick(g, 5);
+      Room& R = p.rooms[free + pick(g, (int)p.rooms.size() - free)]; int how = pick(g, 5);
       if (how == 0) shape(R, g);
       else if (how == 1) mirrorRoom(R, g() & 1);
       else block(R, 1 + pick(g, R.n - 2), 1 + pick(g, R.n - 2), 1 + pick(g, 3), 1 + pick(g, 3), pick(g, 2));
@@ -399,6 +460,7 @@ static void mutate(Proto& p, const Recipe& rc, Rng& g) {
     } else if (k < 5) {
       int r = pick(g, (int)p.rooms.size()); Room& R = p.rooms[r];
       int x = pick(g, R.n), y = pick(g, R.n);
+      if (!r && free && !isFrame(R, x, y)) continue;
       if (isFrame(R, x, y)) {
         if (R.name == 'O' || !R.has(x, y)) continue;
         int m = R.n / 2;
@@ -517,8 +579,7 @@ static Found evaluate(Proto p, const Recipe& rc, size_t cap) {
   }
   for (int i = bestNode; q[i].parent >= 0; i = q[i].parent) best.sol += DN[q[i].d];
   reverse(best.sol.begin(), best.sol.end());
-  for (auto& r : p.rooms) best.score -= 1.3 * mess(r);
-  best.score += 1.6 * placed(p.pos, p.rooms.size());
+  best.score += 1.6 * poise(p.rooms, p.pos) - 1.3 * roomMess(p);
   if (q.size() >= cap) best.score -= 5;  // sprawling puzzles are aimless ones
   best.p = p;
   return best;
@@ -555,7 +616,7 @@ static Proto tidy(Proto p, const Recipe& rc, size_t cap) {
       if (solveLen(q, cap).size() == len && essential(q, rc, cap)) { p = q; again = true; break; }
     }
   }
-  for (size_t r = 0; r < p.rooms.size(); r++) for (int i = 0; i < p.rooms[r].n * p.rooms[r].n; i++) {
+  for (size_t r = p.look >= 0; r < p.rooms.size(); r++) for (int i = 0; i < p.rooms[r].n * p.rooms[r].n; i++) {
     int n = p.rooms[r].n, x = i % n, y = i / n;
     if (!p.rooms[r].wall[i] || isFrame(p.rooms[r], x, y)) continue;
     Proto q = p; q.rooms[r].wall[i] = 0;
@@ -569,7 +630,7 @@ static Proto tidy(Proto p, const Recipe& rc, size_t cap) {
     Pos q = st.p[b]; if (q.r >= 0 && q.r < (int)p.rooms.size()) used[q.r][q.y * p.rooms[q.r].n + q.x] = 1;
   }
   if (!s.capped)
-    for (size_t r = 0; r < p.rooms.size(); r++) for (size_t i = 0; i < used[r].size(); i++) if (!used[r][i]) {
+    for (size_t r = p.look >= 0; r < p.rooms.size(); r++) for (size_t i = 0; i < used[r].size(); i++) if (!used[r][i]) {
       int n = p.rooms[r].n;
       if (isFrame(p.rooms[r], i % n, i / n)) continue;  // an unused doorway still reads as a doorway
       p.rooms[r].wall[i] = 1;
@@ -600,12 +661,13 @@ static Proto polish(Proto p, const Recipe& rc, size_t cap, Rng& g, double second
   if (s0.goal < 0) return p;
   int len0 = (int)s0.path(s0.goal).size();
   int lo = max(3, len0 * 2 / 3), hi = max(rc.maxLen, len0) + 2;
-  double cost = untidy(p) + 0.8 * log2((double)s0.st.size());
+  double cost = untidy(p) + 0.5 * log2((double)s0.st.size());
   for (int stale = 0; stale < 260 && chrono::duration<double>(chrono::steady_clock::now() - t0).count() < seconds; stale++) {
     Proto q = p;
-    int k = pick(g, 12);
+    int k = pick(g, 12), free = q.look >= 0;
+    if (free == (int)q.rooms.size()) k = 5 + pick(g, 7);
     if (k < 5) {
-      Room& R = q.rooms[pick(g, (int)q.rooms.size())];
+      Room& R = q.rooms[free + pick(g, (int)q.rooms.size() - free)];
       if (k == 0) mirrorRoom(R, g() & 1);
       else if (k == 1) { int v = pick(g, 2); bool row = g() & 1; int at = 1 + pick(g, R.n - 2); block(R, row ? 1 : at, row ? at : 1, row ? R.n : 1, row ? 1 : R.n, v); }
       else block(R, 1 + pick(g, R.n - 2), 1 + pick(g, R.n - 2), 1 + pick(g, 3), 1 + pick(g, 3), pick(g, 3) == 0);
@@ -629,7 +691,7 @@ static Proto polish(Proto p, const Recipe& rc, size_t cap, Rng& g, double second
     Search s = bfs(q.level(), cap, true);
     if (s.goal < 0) continue;
     string sol = s.path(s.goal);
-    double c = untidy(q) + 0.8 * log2((double)s.st.size());
+    double c = untidy(q) + 0.5 * log2((double)s.st.size());
     if (c >= cost - 1e-9 || (int)sol.size() < lo || (int)sol.size() > hi || idle(q, sol) || !essential(q, rc, cap)) continue;
     p = q; cost = c; stale = 0;
   }
@@ -683,7 +745,7 @@ static int make(const char* file, const string& name, int count, double seconds,
     Level L = done.level(); Events e = replay(L, sol);
     Search all = bfs(L, 200000, false);
     ostringstream note;
-    note << name << " score " << (int)score << " len " << sol.size() << " states " << all.st.size() << " kin " << kin << " mess " << (int)round(untidy(done));
+    note << name << " score " << (int)score << " len " << sol.size() << " states " << all.st.size() << " kin " << kin << " mess " << (int)round(untidy(done)) << " look " << done.look;
     for (int k = ENTER; k < EVENTS; k++) if (e[k]) note << " " << EVENT_NAMES[k] << " " << e[k];
     lock_guard<mutex> lk(mu);
     results.push_back({score, emit(done, name + "-" + to_string(id) + "-" + to_string(results.size()), sol, note.str())});
@@ -691,8 +753,8 @@ static int make(const char* file, const string& name, int count, double seconds,
   auto work = [&](int id) {
     Rng g(seed * 977 + id);
     for (int round = 0; spent() < seconds; round++) {
-      Found cur;
-      for (int t = 0; t < 30; t++) { Proto q = sprout(rc, g); if (!valid(q)) continue; Found f = evaluate(q, rc, 5000); if (f.score > cur.score) cur = f; }
+      Found cur; int look = (id * 3 + round + (int)seed) % LOOKS;
+      for (int t = 0; t < 30; t++) { Proto q = sprout(rc, g, look); if (!valid(q)) continue; Found f = evaluate(q, rc, 5000); if (f.score > cur.score) cur = f; }
       double T = 8;
       Found top;
       for (int it = 0; it < 260 && spent() < seconds * 1.3; it++, T *= 0.975) {

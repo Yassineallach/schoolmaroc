@@ -472,18 +472,6 @@ crates 0
 goals y
 need eps2
 len 4 24
-recipe deep-c
-outer 7
-room A 5 O
-twin T A OA
-eps E A O
-twin U A OE
-eps F A O 2
-crates 1 OE
-goals y
-need eps2 enter
-len 6 28
-; House rules, one changed rule each
 recipe house-a
 outer 7
 room A 5 O
@@ -571,15 +559,6 @@ crates 1 OAB
 need cross
 len 8 30
 ; Lost and found: what goes round for ever leaves for good
-recipe lost-a
-outer 0
-room A 7 A
-crates 1 A
-player A
-goals A
-need inf
-walls 0.24
-len 4 24
 recipe lost-b
 outer 0
 room A 7 A
@@ -1218,18 +1197,6 @@ crates 0
 goals zA
 need possess
 len 8 36
-recipe deep-d
-outer 0
-room A 7 A
-inf I A A
-inf J A A 2
-room B 5 A
-crates 1 AB
-player A
-goals yB
-need inf2
-walls 0.16
-len 8 34
 recipe deep-e
 outer 7
 room A 5 O
@@ -1487,3 +1454,58 @@ goals y
 need cross
 walls 0.1
 len 4 10
+recipe deep-i
+outer 7
+room A 5 O
+twin T A A
+eps E A O
+twin U A E
+eps F A O 2
+crates 1 OA
+goals y
+need eps2
+len 6 40
+recipe deep-n
+outer 7
+room A 5 O
+twin T A A
+eps E A O
+twin U A E
+eps F A O 2
+crates 1 OA
+goals yA
+need eps2
+len 6 44
+recipe deep-o
+outer 7
+room A 5 O
+twin T A A
+eps E A O
+twin U A E
+eps F A O 2
+crates 1 O
+goals yE
+need eps2
+len 6 44
+recipe deep-p
+outer 6
+room A 5 O
+twin T A A
+eps E A O
+twin U A E
+eps F A O 2
+crates 1 OA
+goals y
+need eps2
+len 4 40
+recipe deep-q
+outer 7
+room A 5 O
+twin T A A
+eps E A O
+twin U A E
+eps F A A 2
+crates 1 O
+goals y
+need eps2
+len 6 44
