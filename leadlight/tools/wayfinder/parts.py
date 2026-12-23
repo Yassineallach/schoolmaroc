@@ -31,7 +31,7 @@ def brow_keys():
 
 
 def iris(m):
-    d, g = P.iris(m, H.EYE, 7.2, 8.8)
+    d, g = P.iris(m, H.EYE, 6.7, 8.8)
     return d, g
 
 
@@ -64,15 +64,15 @@ def parts(kinds=None):
     add("Teeth_And_Tongue", H.teeth_and_tongue(), "HEAD", ["Teeth", "Mouth_Inside"], fine, "skull", 0)
     add("Brows", H.brow().both(), "HEAD", ["Brow"], fine, "skull", keys=brow_keys())
     add("Eyeballs", H.eyeball().both(), "EYES", ["Eye_White"], lambda m: (0.75 * smooth(478, 484, m.all()[:, 2]), 0 * m.tags()), "eyes", 0)
-    add("Irises", H.disc(7.2, 8.8, .25, rings=9, n=48).both(), "EYES", ["Eye_Iris"], iris, "eyes", 0)
+    add("Irises", H.disc(6.7, 8.8, .25, rings=9, n=48).both(), "EYES", ["Eye_Iris"], iris, "eyes", 0)
     add("Pupils", H.disc(3.0, 4.2, .5, (0, .6)).both(), "EYES", ["Eye_Pupil"], fine, "eyes", 0)
-    hi = Mesh().add(H.disc(1.7, 2.0, .8, (-2.6, 3.4), 3, 12)).add(H.disc(1.7, 2.0, .8, (2.6, 3.4), 3, 12).mirror())
-    hi.add(H.disc(0.8, 0.9, .8, (2.4, -3.8), 3, 10)).add(H.disc(0.8, 0.9, .8, (-2.4, -3.8), 3, 10).mirror())
+    hi = Mesh().add(H.disc(1.45, 1.75, .8, (-2.3, 3.1), 3, 12)).add(H.disc(1.45, 1.75, .8, (2.3, 3.1), 3, 12).mirror())
+    hi.add(H.disc(0.65, 0.75, .8, (2.0, -3.9), 3, 10)).add(H.disc(0.65, 0.75, .8, (-2.0, -3.9), 3, 10).mirror())
     add("Eye_Highlights", hi, "EYES", ["Eye_Highlight"], fine, "skull", 0)
     add("Eyelashes", H.lashes().both(), "EYES", ["Lash"], fine, "skull", keys=lash_keys())
     add("Hair_Cap", R.cap(), "HAIR", ["Hair_Under"], fine, "skull")
     for k, m in R.locks().items():
-        add(k, m, "HAIR", ["Hair_Silver"], two(tint=P.hair, soft=0.8, reach=2, depth=0.8), k)
+        add(k, m, "HAIR", ["Hair_Silver"], two(tint=P.hair, soft=1.0, reach=2, depth=0.45), k)
     add("Body_Trunk", B.trunk(), "BODY", ["Fabric_Undershirt"], cloth, "trunk")
     add("Body_Arms", B.arm().both(), "BODY", ["Fabric_Undershirt"], cloth, "arm")
     add("Body_Legs", B.leg().both(), "BODY", ["Fabric_Undershirt"], cloth, "leg")

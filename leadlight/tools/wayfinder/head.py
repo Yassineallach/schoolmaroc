@@ -44,8 +44,8 @@ def shell(a, s):
 def relief(x, z):
     """How far the face stands out."""
     x = np.abs(x)
-    nose = 5.4 * np.exp(-(x / 3.3) ** 2) * np.where(z > 459, np.exp(-((z - 459) / 6.5) ** 2), np.exp(-((z - 459) / 2.7) ** 2))
-    d = nose + 1.7 * bump(x, z, 0, 470, 4, 9) + 0.9 * bump(x, z, 3.1, 457, 1.9, 1.7)
+    nose = 5.2 * np.exp(-(x / 3.6) ** 2) * np.where(z > 459, np.exp(-((z - 459) / 5.0) ** 2), np.exp(-((z - 459) / 2.7) ** 2))
+    d = nose + 1.2 * bump(x, z, 0, 470, 6, 9) + 0.9 * bump(x, z, 3.1, 457, 1.9, 1.7)
     d += -2.4 * bump(x, z, 17, 478, 11, 8) + 2.2 * bump(x, z, 23, 456, 11, 8) + 0.8 * bump(x, z, 18, 491, 12, 4)
     d += 1.9 * bump(x, z, 0, 448, 9, 6) + 1.0 * bump(x, z, 2, 450.6, 4.2, 1.5) + 1.3 * bump(x, z, 0, 445.0, 5, 1.8)
     return d - 1.3 * bump(x, z, 0, 441.3, 6, 2.0) + 1.6 * bump(x, z, 0, 435.5, 8, 4) - 0.5 * bump(x, z, 0, 453.4, 1.3, 1.6)
@@ -66,8 +66,8 @@ def ball_y(x, z, r=BALL_R):
     return BALL[1] - np.sqrt(np.maximum(q, 9.0))
 
 
-UPPER = np.array([[12.8, 473.4], [15.0, 478.2], [19.0, 481.6], [24.0, 482.3], [29.5, 480.6], [35.4, 476.6]])
-LOWER = np.array([[12.8, 473.4], [14.6, 468.4], [18.6, 465.4], [23.5, 464.7], [29.5, 467.4], [35.4, 476.6]])
+UPPER = np.array([[12.8, 473.4], [15.0, 478.2], [19.0, 480.6], [24.0, 481.0], [29.5, 479.3], [35.4, 475.6]])
+LOWER = np.array([[12.8, 473.4], [14.6, 468.4], [18.6, 465.4], [23.5, 464.7], [30.0, 467.2], [35.4, 475.6]])
 
 
 def lids(shut=0.0, wide=0.0, squint=0.0):
@@ -220,7 +220,7 @@ def head(shut=(0, 0), wide=0.0, squint=0.0, jaw=0.0, smile=0.0, pout=0.0, puff=0
     w = 7.2 * (1 + 0.14 * smile - 0.28 * pout)
     ca, sa = np.cos(want), np.sin(want)
     line = 447.5 - 0.35 * (1 - (ca) ** 2) + (1.7 * smile + 0.25) * np.abs(ca) ** 2.5 - 0.2
-    gap = -0.06 + pout * 1.1 + jaw * 0.1
+    gap = -0.12 + pout * 1.1 + jaw * 0.1
     rim = np.stack([w * np.sign(ca) * np.abs(ca) ** 0.8, line + np.where(sa > 0, gap + 0.3 * jaw, -gap) * np.abs(sa) ** 0.7 * np.sign(sa) * np.sign(sa)], -1)
     rings = []
     for t in (0.4, 0.75, 1.0):
@@ -240,7 +240,7 @@ def head(shut=(0, 0), wide=0.0, squint=0.0, jaw=0.0, smile=0.0, pout=0.0, puff=0
         b[:, 2] = c[2] + (rings[-1][:, 2] - c[2]) + np.where(sa > 0, 1.0, -1.0) * min(d, 7) * 0.45 * np.abs(sa)
         b[:, 1] = rings[-1][:, 1] * 0.4 + c[1] * 0.6 + d
         bag.append(b)
-    last = fill(border, rings + bag, [SKIN] * 3 + [MOUTH] * 3)
+    last = fill(border, rings + bag, [SKIN] * 4 + [MOUTH] * 2)
     m.cap(last, MOUTH, flip=False, dome=0)
     return m
 

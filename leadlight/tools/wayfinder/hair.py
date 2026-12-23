@@ -76,8 +76,8 @@ def on_back(x, z, lift=0.0):
 
 def on_skull(a, z, out):
     """The point over the skull at angle a from the front and height z."""
-    s = np.linspace(2, 12, 400)
-    p = head.shell(np.full(400, a), s)
+    s = np.linspace(0.7, 12, 460)
+    p = head.shell(np.full(460, a), s)
     i = np.argmin(np.abs(p[:, 2] - z))
     d = unit(p[i] - [0, 2, p[i, 2] + 12])
     return p[i] + d * out
@@ -147,17 +147,17 @@ def locks():
         for y, z, w, f in ((-21, 466, 7.5, (-1, 3, -10)), (-31, 473, 7, (-2, 0, -9))):
             lock(d, P + X(4, 4, 0), on_side(s, y, z, 1.0) + j(0.4), w, 5, 1.2, X(*f), n=10, hold=0.66)
         # The great flicks that make the outline from the front.
-        lock(d, P + X(2, 9, 2), X(81, 8, 504), 15, 8, 5.0, X(20, 6, 5), n=13, hold=0.66, bow=X(0, 0, 2), taper=0.45)
-        lock(d, P + X(2, 6, 1), X(72, 0, 483), 13, 7, 3.5, X(14, 5, -1), n=12, hold=0.66, taper=0.45)
-        lock(d, P + X(2, 16, 3), X(69, 22, 538), 13, 7.5, 6.0, X(15, 7, 7), n=12, hold=0.62, bow=X(0, 0, 4), taper=0.45)
+        lock(d, P + X(2, 9, 2), X(81, 8, 505), 19, 9, 5.0, X(19, 6, 9), n=14, hold=0.66, bow=X(0, 0, 2), taper=0.60)
+        lock(d, P + X(2, 6, 1), X(72, 0, 484), 16, 8, 3.5, X(14, 5, 3), n=13, hold=0.66, taper=0.58)
+        lock(d, P + X(2, 16, 3), X(70, 20, 538), 17, 8.5, 6.0, X(15, 6, 9), n=13, hold=0.62, bow=X(0, 0, 4), taper=0.60)
         # Bangs: up from the parting and down like a curtain.
         lock(b, P + X(3, -1, 0), X(53, -25, 482), 13, 6.5, 4.0, X(3, 3, -12), n=12, hold=0.68, bow=X(2, -2, 2))
         lock(b, P + X(3, -3, -1), X(44, -36, 466), 11.5, 6.5, 5.0, X(0, 2, -13), n=13, hold=0.66, bow=X(3, -3, 3))
         lock(b, P + X(2.5, -5, -2), X(32 + s, -56, 487 + 2 * s), 10.5, 6, 6.5, X(2, 3, -12), n=12, hold=0.62, bow=X(5, -4, 4))
         lock(b, P + X(1.5, -7, -4), X(15 + 0.8 * s, -69, 496), 9, 5.5, 7.5, X(-5, 2, -13), n=13, hold=0.60, bow=X(11, -5, 6))
         # Under the bangs the hairline shows, combed upward.
-        for x in (5, 13, 21):
-            lock(b, P + X(2 + x * 0.1, -8, -5), X(x, -58 + x * 0.12, 519 - x * 0.05), 5.5, 2.5, -4.5, n=6, hold=0.6)
+        for deg, z, w in ((3, 523, 5), (9, 518, 5.5), (16, 519, 5.5), (24, 516, 6)):
+            short(b, np.radians(deg) * s, 543, z, w, 3.4, 3.2, turn=0.05 * s, end=0.8)
 
     top, back = g["Hair_Top"], g["Hair_Back"]
     # The crown: broad locks that sweep over the top to the back.

@@ -48,7 +48,8 @@ def skin(shape):
     p = shape.all()
     q = p * [1, 1, 1]
     q[:, 0] = np.abs(q[:, 0])
-    return np.clip(0.42 * spot(q, (25, -40, 455), (10, 30, 6.5)) + 0.35 * spot(q, (0, -64, 461), (5, 12, 4)) + 0.30 * spot(q, (0, -52, 440), (7, 20, 3)), 0, 1)
+    return np.clip(0.42 * spot(q, (25, -40, 455), (10, 30, 6.5)) + 0.35 * spot(q, (0, -64, 461), (5, 12, 4)) + 0.30 * spot(q, (0, -52, 440), (7, 20, 3))
+                   + 0.85 * spot(q, (0, -52, 447.6), (6.5, 20, 1.5)), 0, 1)
 
 
 def ear(shape):
@@ -73,6 +74,6 @@ def iris(shape, c, rx, rz):
     p = shape.all()
     x, z = (np.abs(p[:, 0]) - c[0]) / rx, (p[:, 2] - c[1]) / rz
     r, a = np.hypot(x, z), np.arctan2(z, x)
-    dark = np.clip(smooth(0.74, 0.98, r) + 0.85 * smooth(-0.05, 0.85, z) * smooth(1.2, 0.2, np.abs(x)) + 0.10 * np.cos(a * 16) * smooth(0.3, 0.7, r), 0, 1)
-    glow = np.clip(np.exp(-((x / 0.75) ** 2 + ((z + 0.58) / 0.34) ** 2)), 0, 1)
+    dark = np.clip(smooth(0.74, 0.98, r) + 0.95 * smooth(-0.30, 0.45, z) + 0.10 * np.cos(a * 16) * smooth(0.3, 0.7, r), 0, 1)
+    glow = np.clip(1.1 * np.exp(-((x / 0.72) ** 2 + ((z + 0.52) / 0.36) ** 2)), 0, 1)
     return dark, glow
