@@ -54,7 +54,7 @@ static func glass_code(i: int) -> Color:
 
 ## Mip level of the glass texture when a cell is this many pixels wide.
 static func grain_level(cell: float) -> float:
-	return maxf(0.0, log(512 * 0.155 / maxf(cell, 1.0)) / log(2))
+	return maxf(0.0, log(1024 * 0.155 / maxf(cell, 1.0)) / log(2))
 
 
 ## The material shared by glass that is drawn as plain shapes.

@@ -52,30 +52,53 @@ def save(a, name):
     Image.fromarray(a).save(ROOT / name, optimize=True)
 
 
+def chips(big, count, seed):
+    """Tone of straight-edged chips of many sizes, some of them with a pale seam between."""
+    rng = np.random.default_rng(seed)
+    pts = rng.random((count, 2)) * big
+    size = (big ** 2 / count) * rng.uniform(-0.45, 0.45, count)  # a larger number wins more ground
+    tones = np.clip(0.5 + 0.19 * rng.standard_normal(count), 0.05, 0.86)
+    reach = int(big * 0.19)  # no chip is larger, so only the square around it is worked out
+    near, next_ = np.full((2, big, big), np.inf, np.float32)
+    tone = np.zeros((big, big), np.float32)
+    seam = np.zeros((big, big), np.float32)
+    for (px, py), s, c, way in zip(pts, size, tones, rng.random(count) * 6.3):
+        xs, ys = [np.arange(int(p) - reach, int(p) + reach) for p in (px, py)]
+        dx, dy = np.meshgrid((xs - px).astype(np.float32), (ys - py).astype(np.float32))
+        d = dx ** 2 + 1.5 * dy ** 2 - s
+        part = np.ix_(ys % big, xs % big)
+        old = near[part]
+        mine = d < old
+        next_[part] = np.where(mine, old, np.minimum(next_[part], d))
+        near[part] = np.where(mine, d, old)
+        tone[part] = np.where(mine, c + 0.55 * (dx * np.cos(way) + dy * np.sin(way)) / big, tone[part])
+    seam = np.exp(-((next_ - near) / (big * 0.09)) ** 2) * ramp(noise((big, big), 4, 4, seed + 1), 0.0, 1.1)
+    return tone + 0.2 * seam
+
+
 def glass():
-    """Red: scratches on glass that does not fit yet. Green: the tone of facets. Blue: a wash across each facet."""
-    n, big = 512, 2048
+    """Red: scratches on glass that does not fit yet. Green: chips. Blue: waves with a dark ridge, and hairs across them."""
+    n, big = 1024, 2048
     s = noise((n, n), 5, 26, 1, 0.6)
-    s = warp(s, noise((n, n), 3, 3, 2) * 16, noise((n, n), 3, 3, 3) * 15)
+    s = warp(s, noise((n, n), 3, 3, 2) * 32, noise((n, n), 3, 3, 3) * 30)
     s = 0.5 + 0.21 * s + 0.05 * noise((n, n), 40, 60, 4, 0.2)
-    rng = np.random.default_rng(12)
-    pts = rng.random((46, 2)) * big
-    y, x = np.mgrid[0:big, 0:big].astype(np.float32)
-    near = np.full((big, big), np.inf, np.float32)
-    tone = np.zeros((big, big), np.uint8)
-    wash = np.zeros((big, big), np.float32)
-    for (px, py), t in zip(pts, rng.permutation(len(pts))):
-        dx = (x - px + big / 2) % big - big / 2
-        dy = (y - py + big / 2) % big - big / 2
-        d = np.hypot(dx * 0.82 + dy * 0.2, dy * 1.15 - dx * 0.12)
-        mine = d < near
-        near[mine], tone[mine] = d[mine], (51, 128, 204)[t % 3]
-        way = t * 2.4
-        wash[mine] = (dx * np.cos(way) + dy * np.sin(way))[mine]
-    tone = np.asarray(Image.fromarray(tone).resize((n, n), Image.BOX)) / 255
-    wash = np.asarray(Image.fromarray(wash).resize((n, n), Image.BOX)) / big
-    wash = 0.5 + 3.2 * wash + 0.05 * warp(noise((n, n), 5, 30, 6, 0.5), s * 30, s * 20)
-    save(np.dstack([s, tone, wash]), "glass/glass.png")
+    mosaic = np.asarray(Image.fromarray(chips(big, 210, 12)).resize((n, n), Image.BOX))
+
+    y, x = np.mgrid[0:n, 0:n] / n
+    bands = 8
+    run = bands * y + 0.62 * noise((n, n), 2, 1.2, 21) + 0.13 * noise((n, n), 4, 3, 22)
+    slope = np.maximum(np.hypot(*np.gradient(run)) * n / bands, 0.35)
+    k, f = np.floor(run).astype(int) % bands, run % 1
+    rng = np.random.default_rng(7)
+    base, thick, strong = 0.5 + 0.1 * rng.standard_normal(bands), rng.uniform(0.06, 0.11, bands), rng.uniform(0.45, 1, bands)
+    strong = strong[k] * ramp(noise((n, n), 4, 3, 23), -1.2, 0.8)
+    from_ridge = f / slope / thick[k]
+    ridge = strong * (0.16 * (1 - ramp(from_ridge, 0.75, 0.95)) + 0.34 * np.exp(-((from_ridge - 0.85) / 0.17) ** 2))
+    ribbon = strong * 0.15 * (1 - ramp(f, 0.3, 0.42))
+    wave = base[k] + 0.1 * (1 - ramp(f, 0.02, 0.75)) + ribbon - ridge
+    hair = 0.5 * noise((n, n), 300, 7, 24) + 0.4 * noise((n, n), 130, 4, 25)
+    hair *= 0.55 + 0.45 * ramp(noise((n, n), 5, 4, 26), -0.8, 0.8)
+    save(np.dstack([s, mosaic, wave + 0.075 * hair]), "glass/glass.png")
 
 
 def wood():
@@ -202,13 +225,15 @@ class Prop:
         return np.where(inside, best, -best)
 
     def shard(self, pts, colour, seed):
-        """A piece of glass with a wash of light, the slanted glints of the pane and a pale cut edge."""
+        """A piece of the same glass as the pane, with a pale cut edge."""
         d = self.poly(pts)
-        k = ((self.x * 0.8 - self.y * 0.6) / 58 + seed * 0.37) % 1
-        glint = ramp(k, 0.13, 0.19) * (1 - ramp(k, 0.37, 0.43)) + ramp(k, 0.46, 0.5) * (1 - ramp(k, 0.53, 0.57))
+        paint = np.asarray(Image.open(ROOT / "glass/glass.png"), float) / 255
+        n = len(paint)
+        u, v = [((a / 330 + seed * 0.37) * n).astype(int) % n for a in (self.x, self.y)]
+        t = 0.75 * (paint[v, u, 1] - 0.5) + 0.8 * (paint[v, u, 2] - 0.5)
         xs, ys = np.array(pts, float).T
         across = np.clip(((self.x - xs.min()) / np.ptp(xs) + (self.y - ys.min()) / np.ptp(ys)) / 2, 0, 1)
-        c = np.asarray(colour) * (1.18 - 0.5 * across + 0.14 * glint)[..., None] + (0.15 * glint)[..., None]
+        c = np.asarray(colour) * (1.2 - 0.3 * across + t)[..., None] + np.clip(t, 0, 1)[..., None] * 0.2
         rim = (1 - ramp(d, 1.6, 4.5))[..., None] * 0.55
         c = c * (1 - 0.6 * rim) + rim * 0.62
         self.add(self.edge(d), 0 * d, c, 0, 3.4, 1.0, tint=colour)

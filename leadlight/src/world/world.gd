@@ -79,7 +79,7 @@ var _pinch := 0.0
 
 func _ready() -> void:
 	_builder = IslandBuilder.new(atlas)
-	_pane = _builder.models.material("pane")
+	_pane = _builder.models.material("pane", {"grain": Kit.GRAIN})
 	_sky()
 	_figure = _builder.glazier()
 	add_child(_figure)
