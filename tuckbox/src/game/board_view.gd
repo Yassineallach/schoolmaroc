@@ -855,28 +855,20 @@ func _draw_epsilon(rect: Rect2, degree: int) -> void:
 			draw_polyline(pts, Palette.STAR, w, true)
 
 
-## Goals repeat the pattern of the box they want, so colour is never the only cue.
+## A plain frame takes any box, one with a face wants the player.
 func _draw_goal(goal: Puzzle.Goal, at: Vector2, cell: float, ground: Color) -> void:
 	if cell < 4.0:
 		return
-	var color := Palette.paint(scheme, {"@": "player", "*": "crate"}.get(goal.type, goal.type))
+	var color := Palette.paint(scheme, "player") if goal.type == "@" else ground.lerp(Palette.BONE, 0.7)
 	var rect := Rect2(at, Vector2(cell, cell)).grow(-cell * 0.09)
 	_round(rect, color, cell * 0.14)
 	_round(rect.grow(-cell * 0.075), ground.lerp(color, 0.16), cell * 0.08)
 	if cell < 12.0:
 		return
-	match goal.type:
-		"@":
-			for side in [-1.0, 1.0]:
-				_round(Rect2(at + Vector2(0.5 + 0.15 * side - 0.05, 0.36) * cell, Vector2(0.1, 0.2) * cell), color, cell * 0.05)
-			_round(Rect2(at + Vector2(0.42, 0.65) * cell, Vector2(0.16, 0.04) * cell), color, cell * 0.02)
-		"*":
-			for f in [0.36, 0.6]:
-				draw_rect(Rect2(at + Vector2(0.17, f) * cell, Vector2(0.66, 0.045) * cell), color)
-		_:
-			# a small box with its doorways open
-			var inner := Rect2(at + Vector2(0.3, 0.3) * cell, Vector2(0.4, 0.4) * cell)
-			draw_rect(inner, color, false, cell * 0.07)
+	if goal.type == "@":
+		for side in [-1.0, 1.0]:
+			_round(Rect2(at + Vector2(0.5 + 0.15 * side - 0.05, 0.36) * cell, Vector2(0.1, 0.2) * cell), color, cell * 0.05)
+		_round(Rect2(at + Vector2(0.42, 0.65) * cell, Vector2(0.16, 0.04) * cell), color, cell * 0.02)
 
 
 func _draw_covered(at: Vector2, cell: float) -> void:

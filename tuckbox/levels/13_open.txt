@@ -27,164 +27,176 @@ solution rrrrrldrrr
 
 level open-2
 room O
-#######
-#######
-#######
-#######
-#.....#
-#BAy*.#
-#######
+#########
+#.B######
+#.A######
+#.C######
+#..######
+#.@######
+#..######
+#.*######
+#########
 room A
-..###.
-#p###.
-#.####
-######
-######
-.#####
+#.##.#
+#.y.##
+#...##
+#...##
+#.p.##
+#####.
 room B
-..###.
-#.....
-#....#
-#....#
-#....#
-####.#
-over O 2 5 @
-over O 3 5 a
-over O 1 5 b
-solution ullr
+..####
+######
+######
+#.####
+#*####
+#.##.#
+room C
+####
+####
+####
+####
+over O 2 1 *
+solution uuruldluuudddd
 
 level open-3
 room O
 #######
-#AB####
-#.y####
+#B....#
+#A....#
 #..####
-#..####
-#@*####
-#######
-room A
-.##.
-####
-####
-.##p
-room B
-####
-####
-####
-.##.
-solution rdddld
-
-level open-4
-room O
-#########
-####.####
-####.####
-####.####
-#....*AB#
-####.####
-####.####
-####.####
-#########
-room A
-#####.
-#.py..
-######
-######
-######
-####.#
-room B
-#####.
-....##
-#...##
-#...##
-....##
-#####.
-over O 6 4 @
-over O 7 4 b
-solution rrrrrdrrullll
-
-level open-5
-room O
-#########
-####.####
-####.####
-####.####
-#.*..@AB#
-####.####
-####.####
-####.####
-#########
-room A
-#####.
-#.py..
-######
-######
-######
-####.#
-room B
-#####.
-....##
-#...##
-#...##
-....##
-#####.
-over O 7 4 b
-solution rrrrrdrrulllllllrr
-
-level open-6
-room O
-########
-##..@b##
-##..AB##
-##....##
-#.....##
-##....##
-##....##
-########
-room A
-..####
-#....#
-#....#
-#....#
-#.py..
-#####.
-room B
-.###
-####
-####
-*###
-solution rrrddrulu
-
-level open-7
-room O
-#######
 #.....#
-#....@#
-###.###
-#....B#
-#....A#
+#.....#
 #######
 room A
-#*####
+..##..
+......
 #....#
-#.yp.#
-#....#
+#p..y#
 #....#
 #.####
 room B
-####.#
+####
+####
+####
+.##*
+over O 1 2 @
+over O 1 1 *
+solution rrdruuuudlllulud
+
+level open-4
+room O
+#######
+#.....#
+#####.#
+#B*C..#
+#A....#
+#.....#
+#######
+room A
+#.####
+.....#
+#y..p#
+#....#
+#.....
+####..
+room B
+######
+#*...#
+#....#
+#....#
+#....#
+#.##.#
+room C
+####
+####
+####
+####
+over O 3 3 @
+over O 1 3 *
+solution dllluuuuuuuddddrrrul
+
+level open-5
+room O
+#######
+#.*#..#
+#AB#..#
+#.....#
+#..#..#
+#..#..#
+#######
+room A
+#.##.#
+######
+#....#
+#.yp.#
+#...*.
+####..
+room B
 #####.
+#...##
+#...##
+#...##
+....##
+####.#
+over O 2 2 @
+solution uldldrrrrrrurrdllllddru
+
+level open-6
+room O
+#######
+#.*#@.#
+#AB#..#
+#.....#
+#..#..#
+#..#..#
+#######
+room A
+#.##.#
+######
+#....#
+#.yp.#
+#...*.
+####..
+room B
+#####.
+#...##
+#...##
+#...##
+....##
+####.#
+solution uldldrrrrrrurrdllllddrudrruu
+
+level open-7
+room O
+########
+###BA###
+###..###
+#......#
+#......#
+###..###
+###@.###
+########
+room A
+.#####
+....*#
+#p...#
+#y...#
+#.....
+#.##..
+room B
+####..
+#.....
 #....#
 #....#
-#....#
-..####
-over O 5 4 b
-solution ldluuuuuruuldddllluurr
+.....#
+..###.
+over O 3 1 *
+solution rddluurullulldrrrrrdrddddddddl
 
 level open-8
 room O
 #######
-#..#b@#
+#..#*@#
 #..#..#
 #AB#..#
 #.....#
@@ -208,7 +220,7 @@ level open-9
 side
 room O
 #######
-#c.CAB#
+#*.CAB#
 #.....#
 #.....#
 #.....#
@@ -233,14 +245,40 @@ room C
 ####
 ####
 ###.
-over O 5 1 b
+over O 5 1 *
 solution urrdllulddduuuurrrurrldrdluuldddrdlr
+
+level open-11
+side
+room O
+#######
+##...##
+##...##
+##yAB##
+##...##
+#**@*##
+#######
+room A
+####.#
+.####p
+######
+######
+.#####
+.#####
+room B
+######
+....#.
+#...##
+#...##
+#...#.
+#.####
+solution rrdddddlludrruluuldduurrdddldlruuldrd
 
 level open-10
 side
 room O
 #######
-#..#b@#
+#..#*@#
 #..#..#
 #AB#..#
 #.....#
@@ -260,48 +298,15 @@ room B
 .##.
 solution rddluurullrrrdddrrdluurdldrrdruuuru
 
-level open-11
-side
-room O
-#######
-#cCBb##
-##.A.##
-##...##
-##...##
-##....#
-#######
-room A
-####.#
-#p..y#
-#....#
-#....#
-.....#
-#####.
-room B
-#.####
-.....#
-#....#
-#....#
-#.....
-####..
-room C
-###.
-####
-####
-###.
-over O 3 1 @
-over O 2 1 *
-solution rrdruuuuluurddduuuulllllrdrdldluuru
-
 level open-12
 side
 room O
 #######
-#c....#
+#*....#
 #C....#
 #@#####
 #...A.#
-#b..B.#
+#*..B.#
 #######
 room A
 ######
@@ -331,7 +336,7 @@ room O
 #...AB#
 #....C#
 #....*#
-#....c#
+#....*#
 ##...##
 #######
 room A
@@ -354,7 +359,7 @@ room C
 ####
 ###.
 over O 5 2 @
-over O 5 1 b
+over O 5 1 *
 solution urrdllulddduuuurrrurrrdrrrdddrdddulluldldrrrur
 
 level open-14
@@ -365,7 +370,7 @@ room O
 #.....#
 #.#####
 #...A.#
-#..CBb#
+#..CB*#
 #######
 room A
 ######
@@ -387,5 +392,5 @@ room C
 ####
 .###
 over O 4 5 @
-over O 3 5 c
+over O 3 5 *
 solution urrdllulddddrddluuuuuuurulddddddllrlulldrurrd

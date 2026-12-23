@@ -22,7 +22,7 @@ ignored.
   doorways are in the middle of its own sides. Both sides of the room are odd, and at least 3: a room one cell
   wide is open all along, so its box looks like a hole.
 - `#` wall, `.` floor, `p` player, `y` yellow crate, `A` to `D` room boxes.
-- Goals: `@` player, `*` crate, `a` to `d` that room box.
+- Goals: `@` takes the player, `*` takes any other box.
 - `over ROOM X Y GOAL` puts a goal under something that starts on it.
 - `twin T A` makes `T` a second door into room A. `inf I A` makes `I` the infinity box of A.
   `eps E A` makes `E` the epsilon box of A, with its own `room E`.

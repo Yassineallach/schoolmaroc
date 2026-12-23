@@ -14,7 +14,7 @@
 #include <vector>
 
 enum Kind : uint8_t { PLAYER, CRATE, ROOM, TWIN, INF, EPS, WALL };
-constexpr int MAXB = 22, MAXR = 34, DEGREES = 3;
+constexpr int MAXB = 22, MAXR = 34, DEGREES = 3, LOOPS = 8;
 constexpr int DX[4] = {0, 1, 0, -1}, DY[4] = {-1, 0, 1, 0};
 constexpr char DN[5] = "urdl";
 constexpr int mirrored(int d) { return d & 1 ? 4 - d : d; }
@@ -37,7 +37,7 @@ struct Room {
 
 struct Goal {
   Pos p;
-  char type;  // '@' player, '*' crate, 'A'.. that box
+  char type;  // '@' the player, '*' any other box
 };
 
 struct Box {
@@ -106,10 +106,9 @@ struct Level {
     bool loops = false;
     for (size_t i = 0; i < boxes.size(); i++) {
       auto& b = boxes[i];
-      if (b.kind == ROOM || b.kind == EPS) boxOf[b.inner] = (int)i;
+      if (b.kind == ROOM || b.kind == EPS) { boxOf[b.inner] = (int)i; roomBoxes.push_back(b.inner); }
       if (b.kind == INF) infOf[b.ref][b.degree] = (int)i;
       if (b.kind == EPS) epsOf[b.ref][b.degree] = (int)i;
-      if (b.kind == ROOM) roomBoxes.push_back(b.inner);
       if (b.kind == TWIN) loops = true;
     }
     for (int r : roomBoxes) {  // a room somewhere inside itself
@@ -201,12 +200,9 @@ class Sim {
     }
     return true;
   }
-  // Face goals want a box the player is in charge of. The others want one left alone.
+  // Face goals want a box the player is in charge of. Plain goals take any other box.
   bool matches(int b, char t) const {
-    auto& box = L.boxes[b];
-    if (t == '@') return s.controlled(b) && box.kind != WALL;
-    if (s.controlled(b)) return false;
-    return t == '*' ? box.kind == CRATE : box.name == t && box.kind == ROOM;
+    return L.boxes[b].kind != WALL && s.controlled(b) == (t == '@');
   }
   int at(int r, int x, int y) const {
     for (size_t i = 0; i < L.boxes.size(); i++)
@@ -226,7 +222,7 @@ class Sim {
     Along f;
     bool flip = false, looped = false;
     int outer = -1;  // the last box climbed out of
-    int eps = 0;
+    int8_t loops[LOOPS]; int loopN = 0;  // the rooms each endless way in came back to
     struct Seen { int8_t room; int8_t d; Along f; } seen[24];
     int n = 0;
   };
@@ -254,28 +250,35 @@ class Sim {
     return r;
   }
 
+  // The box an endless loop through room r leads to. Each time one step comes back to the
+  // same room it goes one degree further.
+  template <class Known>
+  int wayOutOfLoop(const Known& known, int r, int8_t* loops, int& n, int first, int further) {
+    if (n >= LOOPS) return -1;
+    loops[n++] = (int8_t)r;
+    int degree = (int)std::count(loops, loops + n, (int8_t)r);
+    if (degree > DEGREES || !L.rules.on[first] || (degree > 1 && !L.rules.on[further])) return -1;
+    int b = known[r][degree];
+    if (b < 0) return -1;
+    if (s.p[b].r < 0) s.p[b] = L.spawn[b];
+    ev[degree > 1 ? further : first]++;
+    return b;
+  }
+
   // Find the cell the step leads to, climbing out through as many boxes as needed.
   bool leave(int e, Trip& tr) {
     Pos t = s.p[e];
-    int seen[MAXR], n = 0, degree = 0;
+    int seen[MAXR], n = 0, loopN = 0;
+    int8_t loops[LOOPS];
     while (true) {
       auto& R = L.rooms[t.r];
       Pos to{t.r, (int8_t)(t.x + DX[tr.d]), (int8_t)(t.y + DY[tr.d])};
       if (R.has(to.x, to.y)) { tr.to = to; return true; }
       if (!L.rules.on[e == s.who[active] ? EXIT : BOXEXIT]) return false;
-      int hit = -1;
-      for (int i = 0; i < n; i++) if (seen[i] == t.r) { hit = i; break; }
-      if (hit >= 0) {
-        // Climbing out came back to where it started: the endless way out.
-        if (++degree > DEGREES || !L.rules.on[INFOUT] || (degree > 1 && !L.rules.on[INFOUT2])) return false;
-        int b = -1;
-        for (int i = hit; i < n; i++) { int k = L.infOf[seen[i]][degree]; if (k >= 0 && s.p[k].r >= 0) { b = k; break; } }
-        if (b < 0) {
-          b = L.infOf[t.r][degree];
-          if (b < 0) return false;
-          s.p[b] = L.spawn[b];
-        }
-        ev[degree > 1 ? INFOUT2 : INFOUT]++;
+      if (std::find(seen, seen + n, t.r) != seen + n) {
+        // Climbing out came back to a room it has left: the endless way out of that room.
+        int b = wayOutOfLoop(L.infOf, t.r, loops, loopN, INFOUT, INFOUT2);
+        if (b < 0) return false;
         t = s.p[b]; n = 0; tr.f = Along{}; tr.looped = true;
       } else {
         seen[n++] = t.r;
@@ -360,17 +363,10 @@ class Sim {
     }
     if (s.flipped(o) && !turn(tr)) return STUCK;
     for (int i = 0; i < tr.n; i++) if (tr.seen[i].room == in && tr.seen[i].d == tr.d && tr.seen[i].f == tr.f) {
-      // The way in leads back to the same doorway: the endless way in.
-      if (++tr.eps > DEGREES || !L.rules.on[EPSIN] || (tr.eps > 1 && !L.rules.on[EPSIN2])) return STUCK;
-      int b = -1;
-      for (int j = i; j < tr.n; j++) { int k = L.epsOf[tr.seen[j].room][tr.eps]; if (k >= 0 && s.p[k].r >= 0) { b = k; break; } }
-      if (b < 0) {
-        b = L.epsOf[in][tr.eps];
-        if (b < 0) return STUCK;
-        s.p[b] = L.spawn[b];
-      }
+      // The way in leads back to a doorway it has been through: the endless way into that room.
+      int b = wayOutOfLoop(L.epsOf, in, tr.loops, tr.loopN, EPSIN, EPSIN2);
+      if (b < 0) return STUCK;
       in = L.boxes[b].inner;
-      ev[tr.eps > 1 ? EPSIN2 : EPSIN]++;
       tr.n = 0; tr.f = Along{};
       break;
     }
@@ -492,7 +488,6 @@ inline Level build(const RawLevel& raw) {
       else if (c == 'w') bs.push_back({Box{WALL, 'w'}, p});
       else if (c == 'y') bs.push_back({Box{CRATE, 'y'}, p});
       else if (c == '@' || c == '*') L.goals.push_back({p, c});
-      else if (c >= 'a' && c <= 'f') L.goals.push_back({p, (char)(c - 32)});
       else if (auto d = decl(c)) {
         int ref = L.find((*d)[2]);
         bool deg = (*d)[1] != 't';
@@ -503,7 +498,7 @@ inline Level build(const RawLevel& raw) {
       } else bs.push_back({Box{ROOM, c, L.find(c), -1, raw.heavy.find(c) != std::string::npos}, p});
     }
   }
-  for (auto& [r, x, y, g] : raw.over) L.goals.push_back({Pos{(int8_t)L.find(r), (int8_t)x, (int8_t)y}, (g >= 'a' && g <= 'f') ? (char)(g - 32) : g});
+  for (auto& [r, x, y, g] : raw.over) L.goals.push_back({Pos{(int8_t)L.find(r), (int8_t)x, (int8_t)y}, g});
   int minds = 0;
   for (size_t i = 0; i < bs.size(); i++) {
     Box b = bs[i].first;

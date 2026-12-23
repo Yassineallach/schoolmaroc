@@ -33,31 +33,8 @@ room A
 ##y#.
 ##y##
 ##.##
-over O 4 2 a
+over O 4 2 *
 solution rrdruuuu
-
-level full-4
-heavy A
-room O
-######
-#....#
-#pBA@#
-######
-######
-######
-room A
-##.##
-#...#
-.y..#
-#...#
-#####
-room B
-#.#
-###
-#.#
-over O 3 2 a
-over A 1 2 b
-solution rrlurrd
 
 level full-2
 heavy A
@@ -65,7 +42,7 @@ room O
 #######
 #######
 #######
-#.pAa*#
+#.pA**#
 #######
 #######
 #######
@@ -78,6 +55,55 @@ room A
 over O 3 3 @
 solution rrrrrlllllr
 
+level full-4
+heavy A
+room O
+#########
+#########
+#########
+#########
+#########
+#*pA....#
+#.......#
+#.......#
+#########
+room A
+##.##
+#####
+..yy*
+#####
+##.##
+over O 2 5 @
+over A 3 2 *
+solution rrrrrrdrrrulllll
+
+level full-8
+heavy A
+heavy B
+room O
+#######
+###.###
+###.###
+#.....#
+#.....#
+#*ABp.#
+#######
+room A
+#####
+##..#
+.#..#
+##..#
+#####
+room B
+#####
+#...#
+...y#
+#...#
+##.##
+over O 2 5 @
+over O 3 5 *
+solution ullldrrrurrdllll
+
 level full-5
 heavy A
 room O
@@ -86,7 +112,7 @@ room O
 #.....#
 #.....#
 #.....#
-#aA...#
+#*A...#
 #######
 room A
 #####
@@ -105,7 +131,7 @@ room O
 #.....#
 #.....#
 #@....#
-#aA...#
+#*A...#
 #######
 room A
 #####
@@ -116,25 +142,6 @@ y*y..
 over A 2 2 *
 solution dddldrrrrrlllllurrrrdlllllrrul
 
-level full-8
-heavy A
-room O
-#######
-##.#.##
-#.....#
-#.....#
-#@A.p.#
-#######
-#######
-room A
-#####
-#...#
-#.y*.
-#.y*#
-#####
-over O 2 4 a
-solution lllulldrldrurrrurrdlllrulld
-
 level full-9
 side
 heavy A
@@ -143,7 +150,7 @@ room O
 #....#
 #*##.#
 #@##.#
-#aAp.#
+#*Ap.#
 ######
 room A
 ##.##
@@ -156,29 +163,20 @@ solution ruuullldddrrrrrllllluuurrrdddlllldluuuu
 level full-10
 side
 heavy A
-heavy B
 room O
-########
-#..Bp.b#
-#..A..@#
-####.###
-#......#
-#......#
-#......#
-########
+######
+#*..##
+#*A..#
+#.p..#
+#....#
+######
 room A
-##.##
 #####
 #####
-#####
-##.##
-room B
-#####
-#...#
-.y...
-#..a#
-#####
-solution llllllrldrurdddrddluuuulurrrrrurdlllldr
+.y.y.
+#.@.#
+##*##
+solution uuurrllllrrdddudrrululdrdldluurullld
 
 level full-11
 side
@@ -188,7 +186,7 @@ room O
 #.p..#
 #@##.#
 #*##.#
-#aA..#
+#*A..#
 ######
 room A
 ##.##
@@ -207,7 +205,7 @@ room O
 #.....#
 ####.*#
 #....@#
-#.pABb#
+#.pAB*#
 #######
 room A
 ##.##
@@ -221,33 +219,6 @@ room B
 #.#
 solution urrrdllrulddlddruuuddrrrllurdruuruulldrurdlddr
 
-level full-12
-side
-heavy A
-heavy B
-room O
-########
-#..B..b#
-#..A..@#
-####.###
-#..p...#
-#......#
-#......#
-########
-room A
-##.##
-#####
-#####
-#####
-##.##
-room B
-#####
-#...#
-.y...
-#a..#
-#####
-solution ruuullllllrldrurdddrddluuuulurrrrurrdluldlldr
-
 level full-13
 side
 heavy A
@@ -257,7 +228,7 @@ room O
 #.....#
 ####.*#
 #.....#
-#.pABb#
+#.pAB*#
 #######
 room A
 ##.##
@@ -270,3 +241,22 @@ room B
 ##.
 #.#
 solution urrrdllrulddlddruuuddrrrllurdruuruulldrurdldddllllu
+
+level full-12
+side
+heavy A
+room O
+#######
+#....*#
+#....@#
+###.###
+#.p.A.#
+#.....#
+#######
+room A
+#####
+#...#
+**yy.
+#####
+#####
+solution rdrrulllllrrrrrdlluuurulddddrruldluuullurrddddllurdruuulurrdr

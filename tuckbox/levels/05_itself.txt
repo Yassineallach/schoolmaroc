@@ -12,58 +12,99 @@ room A
 solution llluu
 
 level itself-2
-room A
-#######
-#...A.#
-#.....#
-#......
-#y....#
-#bBp..#
-#######
-room B
-#.#
-#..
-#*#
-over A 1 4 @
-solution luulddduu
-
-level itself-3
 twin T A
 room O
-#######
-#..#..#
-#..#..#
-#pT#A.#
-#..#..#
-#..#.@#
-#######
+########
+#.####.#
+#......#
+#......#
+#......#
+#....A.#
+########
+########
 room A
-#####
-#...#
-....#
-#...#
-##.##
-solution rrrdddrd
+###.###
+#######
+#######
+..pTy*@
+#######
+#######
+#######
+solution rllllurrdlllll
+
+level itself-3
+room A
+###.###
+#...@*#
+#.#####
+#A.y.p.
+#.....#
+#.....#
+###.###
+solution rrdluudrrrrrrrr
 
 level itself-5
 twin T A
 room O
 #######
-#..A..#
+#..A@.#
+#.#####
+#.....#
 #..p..#
-#######
-#######
-#######
+#.....#
 #######
 room A
+###.###
+#.....#
+#.....#
+....yT#
+#.....#
+#.....#
+###.###
+over O 3 1 *
+solution ulluurrrrrrrrlllll
+
+level itself-6
+twin T A
+room O
+########
+#..yA..#
+#......#
+#..##..#
+#..##..#
+#......#
+#......#
+########
+room A
 #######
-##....#
-##....#
-##...*@
-##T.y.#
-##....#
+#p....#
+#.....#
+.....*@
+#.....#
+#T....#
+###.###
+solution ddlldllurrrrrrurddrdll
+
+level itself-10
+twin T A
+room O
+########
+#..yA..#
+#.....*#
+#..##.@#
+#..##..#
+#......#
+#......#
+########
+room A
 #######
-solution rulllldlll
+#p....#
+#.....#
+.......
+#.....#
+#T....#
+###.###
+solution ddlldllurrrrrrrurdddddlddru
 
 level itself-4
 twin T A
@@ -88,74 +129,78 @@ room A
 over O 4 6 @
 solution ddddddddlldrrrrrrdruuuuu
 
-level itself-6
-room A
-###.###
-#....*#
-#.Apy@#
-..#####
-#.....#
-#.....#
-###.###
-solution luldurrrrdllluldddduuuurrrdr
-
-level itself-10
-room A
-###.###
-#....*#
-#.A.y@#
-..#####
-#..p..#
-#.....#
-###.###
-solution lluuurrrrdlluuudurrdluldddduuuurrrdr
-
 level itself-11
 room A
 #######
-#aA.y.#
+#*y.y.#
+#A...p#
+#*.....
 #*....#
-#*.#...
-#@p.y.#
-#.....#
+#....##
 ###.###
-solution uurrrullllldlurulllrrddlldlu
+over A 1 2 @
+solution ulddlllurrrullllluldlrdddd
 
 level itself-12
 room A
 #######
-#...p.#
-#.....#
-.B...y.
-#.....#
-##b.A.#
+#.y.A.#
+#...pB#
+......#
+#....*#
+#....*#
 #######
 room B
+#@#
+...
 #.#
-*@.
-#.#
-solution ddlllllurrdluurrlddlluldduurdll
+solution rruuddullllurrrrrrrrurddldrru
 
 level itself-13
 side
-twin T A
-room O
-#######
-#..#..#
-#A.#..#
-#.....#
-#p.#..#
-#..#..#
-#######
 room A
-###@###
-#..*..#
-#.....#
-......#
-#..T..#
-#..y..#
 #######
-solution uruuldddddddldrurdlldrrrrrrrurddd
+##...##
+#.....#
+@p...A#
+#..B..#
+##.y.##
+###.###
+room B
+###
+.*#
+###
+over A 1 3 *
+solution rdrdruruuuulurrrldruuuuulurrr
+
+level itself-15
+side
+room A
+#######
+#*y.y.#
+#A...p#
+#......
+#.....#
+#*...##
+###@###
+over A 1 2 *
+solution ulddlllurrrullllluldulddurddlrd
+
+level itself-7
+side
+room A
+#######
+#.y.A.#
+#p...B#
+......#
+#.....#
+#@...*#
+#######
+room B
+#.#
+...
+#*#
+solution urdrrrruuddulllurrrrrrrurddddlllll
 
 level itself-14
 side
@@ -180,66 +225,32 @@ room A
 ###.###
 solution uuuurrdluldulldrurdddddddddldrrdruddd
 
-level itself-15
-side
-room A
-#######
-#.@.p.#
-#.....#
-.B...y.
-#.....#
-##b.A.#
-#######
-room B
-#.#
-*..
-#.#
-solution ddlllllurrdluurrlddlluldduurdlluuuuu
-
-level itself-7
-side
-twin T A
-room O
-#######
-#..#..#
-#A.#..#
-#@....#
-#p.#..#
-#..#..#
-#######
-room A
-###.###
-#.....#
-#.....#
-...T..#
-#.....#
-#..y..#
-#######
-over O 1 4 *
-solution uruuldddddddldrurdlldrrrrrdruuuuuruuld
-
 level itself-8
 side
 room A
 #######
-#aA.y.#
-#@....#
-#*.#...
-#*p..y#
+##@..##
+#..B..#
+.p...A#
 #.....#
+##*y.##
 ###.###
-solution rrdruluulullluuldduulllluldrddlrulllrddd
+room B
+###
+.*#
+###
+solution ururdldrdrruuuulurrrldruuurululduuu
 
 level itself-9
 side
 room A
 #########
-#..*a@..#
-#...#...#
-#...#...#
-.y.p#A...
-#...#...#
-#...#...#
-#...#...#
-#########
-solution uuurrrddddluuurullldllurrrldddllllrdrrull
+#...*...#
+#..#....#
+#..#A...#
+...#....#
+#..#....#
+#..#p...#
+#@.#y..*#
+####.####
+solution ddduurullrrddddddlddlurrrddddddddrulllrrdddddldrrllddlurrlddddddl

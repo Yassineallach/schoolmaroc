@@ -11,6 +11,7 @@ const DIR_NAMES := "urdl"
 const NOWHERE := Vector3i(-1, 0, 0)
 const MAX_BOXES := 22
 const DEGREES := 3  # endless loops inside endless loops, at most
+const LOOPS := 8  # endless loops in one step, at most
 
 
 class Room:
@@ -27,7 +28,7 @@ class Room:
 
 class Goal:
 	var cell: Vector2i
-	var type: String  # "@" player, "*" crate, "A".."F" that box
+	var type: String  # "@" the player, "*" any other box
 
 
 class Box:
@@ -149,14 +150,9 @@ func box_at(r: int, x: int, y: int) -> int:
 	return pos.find(Vector3i(r, x, y))
 
 
-## Face goals want a box the player is in charge of. The others want one left alone.
+## Face goals want a box the player is in charge of. Plain goals take any other box.
 func matches(b: int, type: String) -> bool:
-	var box := boxes[b]
-	if type == "@":
-		return is_controlled(b) and box.kind != Kind.WALL
-	if is_controlled(b):
-		return false
-	return box.kind == Kind.CRATE if type == "*" else box.kind == Kind.ROOM and box.name == type
+	return boxes[b].kind != Kind.WALL and is_controlled(b) == (type == "@")
 
 
 func is_covered(r: int, goal: Goal) -> bool:
@@ -275,15 +271,16 @@ class _Trip:
 	var rect: Vector3
 	var frame: Vector3
 	var visited: Array[Vector4i] = []  # room, direction, along
-	var loops_in := 0
+	var loops := PackedInt32Array()  # the rooms each endless way in came back to
 	var changed := false
 	var jumped := false
 
 	func copy() -> _Trip:
 		var trip := _Trip.new()
-		for field in ["to", "d", "along_a", "along_b", "flip", "looped", "outer", "rect", "frame", "loops_in", "changed", "jumped"]:
+		for field in ["to", "d", "along_a", "along_b", "flip", "looped", "outer", "rect", "frame", "changed", "jumped"]:
 			trip.set(field, get(field))
 		trip.visited = visited.duplicate()
+		trip.loops = loops.duplicate()
 		return trip
 
 	## Going through the side of a mirrored box swaps left and right.
@@ -294,12 +291,11 @@ class _Trip:
 		else:
 			along_a = along_b - along_a
 
-	func has_been(room: int) -> int:
-		for i in visited.size():
-			var v := visited[i]
+	func has_been(room: int) -> bool:
+		for v in visited:
 			if v.x == room and v.y == d and v.z * along_b == along_a * v.w:
-				return i
-		return -1
+				return true
+		return false
 
 
 func _move(e: int, d: int) -> int:
@@ -326,7 +322,7 @@ func _move(e: int, d: int) -> int:
 func _leave(e: int, trip: _Trip) -> bool:
 	var at := pos[e]
 	var climbed := PackedInt32Array()
-	var degree := 0
+	var loops := PackedInt32Array()
 	while true:
 		var area := rooms[at.x].area
 		var to := at + Vector3i(0, DIRS[trip.d].x, DIRS[trip.d].y)
@@ -334,23 +330,12 @@ func _leave(e: int, trip: _Trip) -> bool:
 			trip.to = to
 			_outcome.exited = _outcome.exited or trip.changed
 			return true
-		var hit := climbed.find(at.x)
 		var b := -1
-		if hit >= 0:
-			# Climbing out came back to where it started: the endless way out.
-			degree += 1
-			if degree > DEGREES:
-				return false
-			for i in range(hit, climbed.size()):
-				var known: int = _inf_of.get(Vector2i(climbed[i], degree), -1)
-				if known >= 0 and pos[known].x >= 0:
-					b = known
-					break
+		if climbed.has(at.x):
+			# Climbing out came back to a room it has left: the endless way out of that room.
+			b = _way_out_of_loop(_inf_of, at.x, loops)
 			if b < 0:
-				b = _inf_of.get(Vector2i(at.x, degree), -1)
-				if b < 0:
-					return false
-				pos[b] = _spawn[b]
+				return false
 			climbed.clear()
 			trip.along_a = 1
 			trip.along_b = 2
@@ -374,6 +359,18 @@ func _leave(e: int, trip: _Trip) -> bool:
 		trip.changed = true
 		at = pos[b]
 	return false
+
+
+## The box an endless loop through room r leads to. Each time one step comes back to the
+## same room it goes one degree further.
+func _way_out_of_loop(known: Dictionary, r: int, loops: PackedInt32Array) -> int:
+	if loops.size() >= LOOPS:
+		return -1
+	loops.push_back(r)
+	var b: int = known.get(Vector2i(r, loops.count(r)), -1)
+	if b >= 0 and pos[b].x < 0:
+		pos[b] = _spawn[b]
+	return b
 
 
 func _into(e: int, trip: _Trip) -> int:
@@ -430,23 +427,11 @@ func _enter(e: int, o: int, at: Vector3, trip: _Trip) -> int:
 	trip.frame = _inward(trip.frame, at, rooms[inner].size, is_flipped(o))
 	if is_flipped(o):
 		trip.turn()
-	var hit := trip.has_been(inner)
-	if hit >= 0:
-		# The way in leads back to the same doorway: the endless way in.
-		trip.loops_in += 1
-		if trip.loops_in > DEGREES:
-			return STUCK
-		var b := -1
-		for i in range(hit, trip.visited.size()):
-			var known: int = _eps_of.get(Vector2i(trip.visited[i].x, trip.loops_in), -1)
-			if known >= 0 and pos[known].x >= 0:
-				b = known
-				break
+	if trip.has_been(inner):
+		# The way in leads back to a doorway it has been through: the endless way into that room.
+		var b := _way_out_of_loop(_eps_of, inner, trip.loops)
 		if b < 0:
-			b = _eps_of.get(Vector2i(inner, trip.loops_in), -1)
-			if b < 0:
-				return STUCK
-			pos[b] = _spawn[b]
+			return STUCK
 		inner = boxes[b].inner
 		_outcome.infinite_enter = true
 		trip.jumped = true
@@ -592,12 +577,11 @@ func finish_setup() -> void:
 		var box := boxes[i]
 		if box.kind == Kind.ROOM or box.kind == Kind.EPS:
 			_box_of[box.inner] = i
+			real_rooms.push_back(box.inner)
 		if box.kind == Kind.INF:
 			_inf_of[Vector2i(box.ref, box.degree)] = i
 		if box.kind == Kind.EPS:
 			_eps_of[Vector2i(box.ref, box.degree)] = i
-		if box.kind == Kind.ROOM:
-			real_rooms.push_back(box.inner)
 		loops = loops or box.kind == Kind.TWIN
 	for r in real_rooms:  # a room somewhere inside itself
 		var at := r

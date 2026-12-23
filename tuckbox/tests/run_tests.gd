@@ -37,6 +37,7 @@ func _check_levels(by_id: Dictionary) -> void:
 	_check_swallowing()
 	_check_heavy()
 	_check_new_rules()
+	_check_goals()
 	_check_extras_last()
 	_check_resume(by_id)
 	_check_paint()
@@ -224,6 +225,19 @@ func _check_heavy() -> void:
 ## Crossing, mirrors, players, taking over, deep loops and the appendix rules.
 ## Each case: a level, moves, and where everything ends up. "!" is a box the player is in
 ## charge of and "~" a mirrored one. The outer room shows only its middle row unless given.
+## A plain goal takes any box the player is not in charge of, whatever is in it.
+func _check_goals() -> void:
+	var one := "room O\n#####\n#####\n%s\n#####\n#####\nover O 2 2 %s"
+	var room := "\nroom A\n#####\n#...#\n#...#\n#...#\n#####"
+	for case: Array in [
+		["#py.#", "*", "", true], ["#pA.#", "*", room, true], ["#pT.#", "*", "\ntwin T A\nroom A\n#.A.#\n#...#\n#...#\n#...#\n#####", true],
+		["#pI.#", "*", "\ninf I A\nroom A\n#.A.#\n#...#\n#...#\n#...#\n#####", true], ["#pz.#", "*", "", true], ["#pw.#", "*", "", false],
+		["#.p.#", "*", "", false], ["#p..#", "*", "", false], ["#.p.#", "@", "", true], ["#py.#", "@", "", false], ["#pA.#", "@", room, false],
+	]:
+		var level: Array[Dictionary] = Reader.parse("level goal\n" + one % [case[0], case[1]] + case[2])
+		check(Reader.build(level[0]).is_solved() == case[3], "goal %s under %s should be %s" % [case[1], case[0], "met" if case[3] else "open"])
+
+
 func _check_new_rules() -> void:
 	var plain := "#####\n#...#\n.....\n#...#\n#####"
 	var cases := [
@@ -262,6 +276,9 @@ func _check_new_rules() -> void:
 		["a wall is not swallowed", "player A\nroom O\n#####\n#####\n#.Aw#\n#####\n#####\nroom A\n" + plain, "r", "AO2,2 w!O3,2"],
 		["an endless way out", "inf I A\ninf J A 2\nroom A\n#pA.#\n#..I#\n#...#\n#.J.#\n#####", "u", "p!A3,0 AA2,0 IA3,1 JA2,3"],
 		["and an endless way out of that one", "inf I A\ninf J A 2\nroom A\n#pAI#\n#...#\n#...#\n#.J.#\n#####", "u", "p!A2,2 AA2,0 IA3,0 JA2,3"],
+		["the endless way out belongs to the room it comes back to", "inf I A\ninf J B\nroom A\n#pB.#\n#...#\n#..J#\n#I..#\n#####\nroom B\n#.A.#\n#...#\n#...#\n#...#\n#####", "u", "AB2,0 BA2,0 IA1,3 JA3,2 p!A1,2"],
+		["and not to one it only passed through", "inf J B\nroom A\n#pB.#\n#...#\n#...#\n#.J.#\n#####\nroom B\n#.A.#\n#...#\n#...#\n#...#\n#####", "u", "AB2,0 BA2,0 JA2,3 p!v3,2 vv3,3"],
+		["the endless way in belongs to the doorway it comes back to", "eps E A\neps F B\nroom O\n#####\n#EF.#\n#.pA#\n#..B#\n#####\nroom A\n#####\n#####\nT####\n#####\n#####\nroom B\n#####\n#####\nU####\n#####\n#####\nroom E\n#####\n#####\n...##\n#####\n#####\nroom F\n#####\n#####\n...##\n#####\n#####\ntwin T B\ntwin U A", "r", "AO3,2 BO3,3 EO1,1 FO2,1 TA0,2 UB0,2 p!E0,2"],
 		["an endless way in", "twin T A\neps E A\nroom O\n#####\n#####\n#.pA#\n##E##\n#####\nroom A\n#####\n#####\nT####\n#####\n#####\nroom E\n#####\n#####\n...##\n#####\n#####", "r", "p!E0,2 AO3,2 TA0,2 EO2,3"],
 		["and an endless way in to that one", "twin T A\ntwin U A\neps E A\neps F A 2\nroom O\n#####\n#####\n#.pA#\n##EF#\n#####\nroom A\n#####\n#####\nT####\n#####\n#####\nroom E\n#####\n#####\nU####\n#####\n#####\nroom F\n#####\n#####\n...##\n#####\n#####", "r", "p!F0,2 AO3,2 TA0,2 EO2,3 UE0,2 FO3,3"],
 		["enter first: a loose box is entered", "rule enterfirst\nroom O\n#####\n#####\n#pA.#\n#####\n#####\nroom A\n" + plain, "r", "AO2,2 p!A0,2"],

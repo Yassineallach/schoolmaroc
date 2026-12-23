@@ -132,7 +132,7 @@ struct Recipe {
   bool wide = false;          // doorways anywhere along a side
   bool truly = false;         // without its mirrors the level must play out differently
   vector<string> rules;       // appendix rules
-  string goals = "y";  // y, z, and room letters that carry goals
+  string goals = "y";  // the boxes that end on a goal: y, z and room letters
   string cratesIn = "O", player = "O";
   vector<string> need, ban;  // rules a solution must use, and rules it must not
   double walls = 0.18;
@@ -574,8 +574,7 @@ static Found evaluate(Proto p, const Recipe& rc, size_t cap) {
   for (int w : e.who) if (w >= 0) p.goals.push_back({e.p[w], '@'});
   for (int b : goalBoxes) {
     if (e.controlled(b)) continue;
-    char t = L.boxes[b].kind == CRATE ? '*' : L.boxes[b].name;
-    p.goals.push_back({e.p[b], t});
+    p.goals.push_back({e.p[b], '*'});
   }
   for (int i = bestNode; q[i].parent >= 0; i = q[i].parent) best.sol += DN[q[i].d];
   reverse(best.sol.begin(), best.sol.end());
@@ -721,9 +720,8 @@ static string emit(const Proto& p, const string& id, const string& sol, const st
     for (int i = 0; i < n * n; i++) if (p.rooms[r].wall[i]) g[i / n][i % n] = p.rooms[r].has(i % n, i / n) ? '#' : '=';
     for (size_t b = 0; b < p.boxes.size(); b++) if (p.pos[b].r == (int)r) g[p.pos[b].y][p.pos[b].x] = p.boxes[b].name;
     for (auto& q : p.goals) if (q.p.r == (int)r) {
-      char c = q.type >= 'A' && q.type <= 'F' ? (char)(q.type + 32) : q.type;
-      if (g[q.p.y][q.p.x] == '.') g[q.p.y][q.p.x] = c;
-      else over += string("over ") + p.rooms[r].name + " " + to_string(q.p.x) + " " + to_string(q.p.y) + " " + c + "\n";
+      if (g[q.p.y][q.p.x] == '.') g[q.p.y][q.p.x] = q.type;
+      else over += string("over ") + p.rooms[r].name + " " + to_string(q.p.x) + " " + to_string(q.p.y) + " " + q.type + "\n";
     }
     o << "room " << p.rooms[r].name << "\n";
     for (auto& l : g) o << l << "\n";

@@ -66,7 +66,7 @@ static func build(level: Dictionary) -> Puzzle:
 						players += 1
 					"y", "z": found.push_back([Puzzle.Kind.CRATE, c, at, -1, -1])
 					"w": found.push_back([Puzzle.Kind.WALL, c, at, -1, -1])
-					"@", "*", "a", "b", "c", "d", "e", "f": _add_goal(p, r, x, y, c)
+					"@", "*": _add_goal(p, r, x, y, c)
 					_:
 						if level.decls.has(c):
 							var ref: int = index[level.decls[c][1]]
@@ -113,5 +113,5 @@ static func _area(rows: Array) -> Rect2i:
 static func _add_goal(p: Puzzle, r: int, x: int, y: int, type: String) -> void:
 	var goal := Puzzle.Goal.new()
 	goal.cell = Vector2i(x, y)
-	goal.type = type.to_upper()
+	goal.type = type
 	p.rooms[r].goals.push_back(goal)

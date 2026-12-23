@@ -3,29 +3,9 @@
 level lost-1
 twin T A
 room O
-#######
-#yA...#
-#.....#
-#.....#
-#.....#
-#.....#
-#######
-room A
-#####
-##.##
-T#p#.
-##.##
-##.##
-over O 2 1 @
-over O 1 1 a
-solution dddrul
-
-level lost-2
-twin T A
-room O
 ########
 #......#
-#...@..#
+#......#
 #......#
 #......#
 #....###
@@ -37,50 +17,53 @@ room A
 ..p#T
 #..##
 ##.##
-over O 4 6 a
-solution lllruuuur
+over O 3 6 @
+over O 4 6 *
+solution lllr
+
+level lost-2
+twin T A
+room O
+#########
+#...#..@#
+#...#...#
+#...#...#
+#...#...#
+#...#...#
+#...#...#
+#.Ay...*#
+#########
+room A
+#####
+#.###
+.p##T
+#.###
+#####
+solution llrrrrruuuuuur
 
 level lost-3
 twin T A
 room O
-#########
-#.....###
-#.....###
-#.....###
-#.....Ay#
-#.......#
-#.......#
-#.......#
-#########
+########
+#......#
+#......#
+#.p#####
+#..#####
+#.....*#
+#...BAy#
+########
 room A
 ##@##
-##.##
-.#p#T
-##.##
-##.##
-over O 7 4 a
-solution dddlurdruuuuu
-
-level lost-4
-twin T A
-room O
-#########
-#...Aa###
-#....y###
-#.......#
-#.......#
-#.......#
-#.....###
-#.....###
-#########
-room A
-#####
 #..##
-..p#T
+...#T
 #..##
 #####
-over O 5 2 @
-solution llldrdrullurdr
+room B
+#.#
+.#.
+#.#
+over O 6 6 *
+solution ddrdrrrrdruuu
 
 level lost-5
 twin T A
@@ -96,7 +79,7 @@ room O
 room A
 ##T##
 #####
-.###b
+.###*
 #####
 ##.##
 room B
@@ -104,7 +87,7 @@ room B
 ##.
 #.#
 over O 5 1 @
-over O 4 1 a
+over O 4 1 *
 solution drruuurruldlurrul
 
 level lost-6
@@ -117,10 +100,10 @@ room O
 #.......#
 #.......#
 #AB.....#
-#ay.p...#
+#*y.p...#
 #########
 room A
-##b##
+##*##
 #####
 #...#
 #####
@@ -132,35 +115,110 @@ room B
 over O 2 7 @
 solution llurululddrd
 
+level lost-4
+twin T A
+room O
+########
+###y.###
+###A.###
+#..*...#
+#....B.#
+###.p###
+###..###
+########
+room A
+##T##
+#.#.#
+#...#
+#####
+##.##
+room B
+#.#
+...
+###
+over O 3 2 @
+over O 3 1 *
+solution uurrdlldluurulluud
+
 level lost-7
 twin T A
 room O
 #######
-#####a#
-#pB.Ay#
+##...##
+##...##
 #.....#
-#.....#
-#.#####
+#AB..p#
+#*y...#
 #######
 room A
+##*##
+#####
+.####
+#####
 ##T##
-#.###
-..b##
-#.###
+room B
+###
+###
+#.#
+over O 2 5 @
+solution dlllruulldurrdluldrd
+
+level lost-9
+side
+twin T A
+room O
+########
+#**.AB.#
+#y.....#
+#.######
+#......#
+#p.....#
+#......#
+########
+room A
+#####
+#...#
+T###@
+#####
 ##.##
 room B
+###
+...
 #.#
+solution uuurrrrrullldluull
+
+level lost-10
+side
+twin T A
+room O
+########
+###y.###
+###AB###
+#......#
+#......#
+###.p###
+###..###
+########
+room A
+##T##
+#.#.#
+#...#
+#####
+##@##
+room B
+#.#
+...
 ###
-###
-over O 5 2 @
-solution rrrrlldrrudllurdru
+over O 3 1 *
+over O 3 2 *
+solution uulurruuddrdldluurulluu
 
 level lost-8
 side
 twin T A
 room O
 #######
-#####a#
+#####*#
 #pB.Ay#
 #.....#
 #.....#
@@ -171,7 +229,7 @@ room A
 #.###
 ...##
 #.###
-##b##
+##*##
 room B
 #.#
 ###
@@ -179,56 +237,61 @@ room B
 over O 5 2 @
 solution rdrrrudlllurdrrudllurdru
 
-level lost-9
+level lost-12
 side
 twin T A
 room O
-#######
-##...##
-#.....#
-#.....#
-#@..Ay#
-##...##
-#######
+########
+#.p....#
+#A.....#
+#......#
+#......#
+#y.....#
+#*B*...#
+########
 room A
-##.##
 #####
-..p.#
+#...#
+.....
 #####
 ##T##
-over O 5 4 a
-solution llldrulururdldlll
+room B
+###
+#.#
+###
+over O 2 6 @
+solution lddddrrdlllulldrrrr
 
-level lost-10
+level lost-13
 side
 twin T A
 room O
 ########
-#....Ba#
-#...pAy#
-#####.@#
-#####..#
 #......#
-#......#
+#..B...#
+#.p#####
+#..#####
+#.....*#
+#....Ay#
 ########
 room A
-#####
+##.##
 #..##
 ...#T
 #..##
-##.##
+#####
 room B
 #.#
-###
-###
-over O 6 2 b
-solution rdrullurrrurddddlddru
+.#.
+#@#
+over O 6 6 *
+solution uurrdlulddddldrrrrrrdruuuu
 
 level lost-11
 side
 room A
 ###B###
-#..b..#
+#..*..#
 #####y#
 ....Ay.
 #.....#
@@ -240,44 +303,3 @@ room B
 #.#
 over A 3 0 @
 solution urrrullllllurdddd
-
-level lost-12
-side
-twin T A
-room O
-########
-#..p.Ba#
-#....Ay#
-#####..#
-#####..#
-#......#
-#.....@#
-########
-room A
-#####
-#..##
-...#T
-#..##
-##.##
-room B
-#.#
-###
-###
-over O 6 2 b
-solution rdrdrullurrrurddddlddruddd
-
-level lost-13
-side
-room A
-###.###
-#@..Bb#
-#####y#
-....Ay.
-#.....#
-#.p...#
-#######
-room B
-#.#
-##.
-#.#
-solution urrrullllllurdddddrlll

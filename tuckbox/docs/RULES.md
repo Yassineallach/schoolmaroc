@@ -84,8 +84,7 @@ body stays where it was with empty eyes of its own, so there is always a way bac
 
 - Only the player does this, never a box the player pushes.
 - A wall with eyes cannot be pushed, entered or swallowed. Once taken over it moves like any player.
-- A box the player is in charge of does not count for a box goal, and a wall does not count for the
-  face goal.
+- A box the player is in charge of does not count for a plain goal. A wall never counts for any goal.
 
 ## Endless loops
 
@@ -95,8 +94,10 @@ body stays where it was with empty eyes of its own, so there is always a way bac
 - **Endless way in.** If a doorway leads to a box that leads to the same doorway for ever, the
   mover lands inside that room's epsilon box. If the level has none, one appears in the void.
 
-The way out of an infinity box can itself be endless. Then the mover comes out beside the double
-infinity box, and so on up to three. Epsilon boxes work the same way.
+A loop belongs to the room that the mover comes back to first, not to a room it only passed through on
+the way. If one step comes back to the same room again, it goes to that room's double infinity box, and
+so on up to three. Epsilon boxes work the same way. The room inside an epsilon box can loop like any
+other room, and then has an epsilon box of its own.
 
 ## House rules
 
@@ -110,23 +111,39 @@ Three rules hold only in the levels that say so beside the board.
 
 ## Winning
 
-Every goal holds its matching box and every player stands on a face goal. Room goals want one
-particular box. There is no way to lose: undo is unlimited, and restart can itself be undone.
+Every plain goal has a box on it and every player stands on a face goal. A plain goal takes any box:
+crate, room, twin, infinity or epsilon, full or empty. There is no way to lose: undo is unlimited, and
+restart can itself be undone.
+
+## How the rules were checked
+
+We typed levels of the original game into our own level format from pictures its developer has made
+public: his [conference slides][slides], the trailers and the press kit. Then we played the published
+solution of every level on them, move by move. If our rules differed anywhere along the way, the
+solution would stop working. On 25 levels from nine of its worlds the published solution wins on exactly
+its last move, with no wasted move before it. Together they are 1,329 moves long.
+
+Those levels cover pushing, entering, leaving, swallowing, rooms inside themselves, twins, crossing
+from box to box and plain goals. For mirrors, several players, empty eyes, the endless loops and the
+house rules there was no public picture we could match to a solution, so those rest on the sources
+below. The levels themselves are not in this repository, because they are not ours.
 
 ## Where each rule comes from
 
 | Rule | Source | How sure |
 |---|---|---|
 | Order: push, enter, swallow ("eat") | [Official level format][fmt], `attempt_order push,enter,eat,possess` | Sure of the order. The page does not define the words |
-| Enter only at the middle of a side | [The developer, interviewed][gd] | Sure |
-| Swallowing puts the blocked thing inside the pushed box | [Player thread][eat], [player guide][guide], fan wiki | Several players agree |
-| The tries are finished for one cell before looking deeper inside | Our reading of the guide and of the order above | Likely. The guide's wording can be read another way |
+| Enter only at the middle of a side | [The developer, interviewed][gd], and the levels | Sure |
+| Swallowing puts the blocked thing inside the pushed box | [Player thread][eat], [player guide][guide], fan wiki, and the levels | Sure |
+| The tries are finished for one cell before looking deeper inside | The levels, some of them over 100 moves long | Sure |
 | Colour has no effect | The official format has only colour palettes | Sure enough |
+| A plain goal takes any box | The official format has one box goal and one player goal. Several of the solutions only win this way | Sure |
 | Endless way out and in, and the void | [Player thread][inf], fan wiki | Likely |
-| The infinity box cannot be entered | The same player thread | One player's word |
-| Twin boxes lead into the same room, and leaving comes out of the real box | Fan wiki on clones | Entering is likely. Leaving is our choice |
-| Crossing keeps the place along the side, and only happens when the next box cannot be pushed | Two fan wikis | Likely |
-| Exact places along the side, also through boxes inside boxes | Our reading of the same | Likely for one box to the next, a guess for deeper ones |
+| A loop belongs to the room it comes back to first | One player's account of an original level where this decides the outcome | One player's word |
+| The infinity box cannot be entered | The same player thread and a second one | Likely |
+| Twin boxes lead into the same room, and leaving comes out of the real box | `exitblock` in the official format, and the levels | Sure |
+| Crossing keeps the place along the side, and only happens when the next box cannot be pushed | Two fan wikis, and the levels | Sure |
+| Exact places along the side, also through boxes inside boxes | The levels | Sure for one box to the next, likely for deeper ones |
 | Even sides: where you land from open floor | Nobody says | No level depends on it |
 | What passes through a mirrored box is mirrored | Fan wiki | Likely |
 | The view turns with the player | Our choice | It changes what the buttons mean, not which moves exist |
@@ -143,9 +160,10 @@ particular box. There is no way to lose: undo is unlimited, and restart can itse
 
 | Choice | Why |
 |---|---|
-| Crates have planks and goals repeat the mark | Readable without colour. "Marks on boxes" turns it off |
+| Crates have planks, player goals have a face and plain goals are empty frames | Readable without colour. "Marks on boxes" turns the planks off |
 | Two unsolved main levels are open at a time. The next world opens once two thirds of the main levels are solved. Extras never hold anything up | One hard puzzle never stops play |
 
+[slides]: https://media.gdcvault.com/gdc2024/Slides/GDC+slide+presentations/Traynor_Patrick_SystemCentricPuzzle.pdf
 [fmt]: https://www.patricksparabox.com/custom-levels/
 [gd]: https://www.gamedeveloper.com/design/patrick-s-parabox-
 [eat]: https://steamcommunity.com/app/1260520/discussions/0/3789254716319374596/

@@ -11,7 +11,7 @@ style. Dial: ENERGY 2 / RHYTHM 2 / MOTION 2.
 | The player is always red, pink or purple and always has a face | Found at a glance in any coat of paint |
 | Night, with stars, only for the infinite | Other outsides are a dark table with offcuts on it, so the void still feels like somewhere else |
 | A box with one cell inside shows only its corners, and a long box has thick sides with a passage to each doorway | The outside of a box is always one square, so its real shape has to be read from what is drawn inside |
-| Planks, eyes and doorways on boxes and goals | Shape carries the meaning, colour repeats it |
+| Planks, eyes and doorways on boxes, a face on player goals | Shape carries the meaning, colour repeats it |
 | Iron corners on heavy boxes, reaching the doorways while full | Metal reads as weight on a wooden toy, and the shape shows full or empty without colour |
 | Two arrowheads, back to back, on a mirrored box | The usual sign for "flipped sideways". The room inside is also drawn mirrored |
 | Round empty eyes on anything the player can take over, a face on whoever they are now | Awake or waiting can be told apart by shape, without colour |
