@@ -20,7 +20,6 @@ const GOAL := Vector3(0, 22.0, -151.6)
 
 var riders := {}                  # gondola body -> [wheel, number]
 var saucers := {}                # teacup body -> number
-var bulbs: Array = []
 
 func _init() -> void:
 	mode = "race"
@@ -108,18 +107,13 @@ func _wheel(k: Kit, w: int) -> void:
 			frame.append([Mats.tube(0.17, 0.17, q.r, 8), Transform3D(Basis(Vector3.RIGHT, -a + PI / 2.0), Vector3(s * side, sin(a) * q.r * 0.5, cos(a) * q.r * 0.5)), Color("fffaf0")])
 		frame.append([Mats.ball(1.35 + 0.05 * q.r, 20), Transform3D(Basis.from_scale(Vector3(0.45, 1, 1)), Vector3(s * (side + 0.1), 0, 0)), tint[1]])
 	frame.append([Mats.tube(0.5, 0.5, side * 2.0, 16), Transform3D(Basis(Vector3.BACK, PI / 2.0), Vector3.ZERO), tint[2]])
+	# the list above is only the solid part; what one sees is made in tools/blender/world_giants.py
 	var g := Node3D.new()
-	k._mesh(Mats.toy_mesh(frame), Mats.paint(), Transform3D.IDENTITY, g)
-	# light bulbs that chase each other around the rim
-	for half in 2:
-		var lamps := []
-		for s in [-1.0, 1.0]:
-			for i in range(half, q.n * 3, 2):
-				var a: float = TAU * i / (q.n * 3)
-				lamps.append([Mats.ball(0.2, 8), Transform3D(Basis(), Vector3(s * (side + 0.3), sin(a) * (q.r + 0.1), cos(a) * (q.r + 0.1))), Color.WHITE])
-		var m: StandardMaterial3D = Mats.mat(Color("fff2c0"), 0.4, 0.0, Color("ffd98a"), 1.0).duplicate()
-		k._mesh(Mats.toy_mesh(lamps), m, Transform3D.IDENTITY, g)
-		bulbs.append([m, half])
+	for s in [-1.0, 1.0]:
+		var rim := World.prop("giants", "wheel_rim_" + "abc"[w])
+		rim.transform = Transform3D(Basis(Vector3.UP, 0.0 if s > 0.0 else PI), Vector3(s * side, 0, 0))
+		g.add_child(rim)
+	g.add_child(World.prop("giants", "wheel_axle", tint[2]))
 	k.mover(g, k.fit(frame, Transform3D.IDENTITY, 0.6), func(t: float) -> Transform3D: return Transform3D(Basis(Vector3.RIGHT, -t * q.w), hub))
 	# legs outside the rims, two on each side
 	var legs := []
@@ -132,21 +126,21 @@ func _wheel(k: Kit, w: int) -> void:
 			var rot := Basis(Quaternion(Vector3.UP, up))
 			legs.append([Mats.tube(0.42, 0.62, along.length(), 14), Transform3D(rot, (top + foot) / 2.0), tint[2]])
 		legs.append([Mats.ball(0.95, 16), Transform3D(Basis(), hub + Vector3(s * (side + 1.25), 0, 0)), Color("fffaf0")])
-	k.overhead.append(k._mesh(Mats.toy_mesh(legs), Mats.paint()))
+		var bar: Array = [-1.0, 1.0].map(func(d: float) -> Vector3: return (hub + Vector3(s * (side + 1.25), 0, 0)).lerp(Vector3(s * (side + 2.4), -22.0, q.z + d * (3.0 + q.r * 0.55)), 0.32))
+		legs.append([Mats.tube(0.26, 0.26, bar[0].distance_to(bar[1]), 12), Transform3D(Basis(Vector3.RIGHT, PI / 2.0), (bar[0] + bar[1]) / 2.0), tint[2]])
+		var stand := World.prop("giants", "wheel_legs_" + "abc"[w])
+		stand.transform = Transform3D(Basis(Vector3.UP, 0.0 if s > 0.0 else PI), hub)
+		k.root.add_child(stand)
+		k.overhead.append(stand)
 	k.solid(legs)
 	var size := Vector3(HALF_W * 2.0, DECK, q.l * 2.0)
 	for i in q.n:
 		var n := Node3D.new()
 		var c: Color = tint[i % 3]
 		k._mesh(Mats.rbox(size, 0.28), Mats.relief("studs", c, 0.45), Transform3D(Basis(), Vector3(0, -DECK / 2.0, 0)), n)
-		# a scalloped skirt and the pins that hold it in the rims
-		var trim := []
-		for e in 9:
-			var x: float = (e - 4.0) * size.x / 9.4
-			trim.append([Mats.ball(0.5, 12), Transform3D(Basis.from_scale(Vector3(1.15, 0.8, q.l * 1.72)), Vector3(x, -DECK + 0.02, 0)), Color("fffaf0") if e % 2 else c.lightened(0.35)])
-		for s in [-1.0, 1.0]:
-			trim.append([Mats.tube(0.2, 0.2, 0.9, 10), Transform3D(Basis(Vector3.BACK, PI / 2.0), Vector3(s * (HALF_W + 0.4), -DECK / 2.0, 0)), Color("fffaf0")])
-		k._mesh(Mats.toy_mesh(trim), Mats.paint(), Transform3D.IDENTITY, n)
+		var under := World.prop("giants", "gondola", c)
+		under.scale.z = q.l / 1.75
+		n.add_child(under)
 		var no: int = i
 		var body := k.mover(n, [{"shape": k._box(size + Vector3(0, 0.3, 0)), "xf": Transform3D(Basis(), Vector3(0, -DECK / 2.0 - 0.15, 0))}], func(t: float) -> Transform3D: return Transform3D(Basis(), seat_at(w, no, t)))
 		riders[body] = [w, i]
@@ -181,7 +175,10 @@ func _swing(k: Kit) -> void:
 		var foot := Vector3(s * 2.2, -SWING_L + 0.9, 0)
 		rods.append([Mats.tube(0.13, 0.13, foot.length(), 8), Transform3D(Basis(Quaternion(Vector3.UP, -foot.normalized())), foot / 2.0), Color("e7e9f5")])
 	rods.append([Mats.ball(0.55, 14), Transform3D(), Mats.YELLOW])
-	k._mesh(Mats.toy_mesh(hull + rods), Mats.paint(), Transform3D.IDENTITY, g)
+	k._mesh(Mats.toy_mesh(rods), Mats.paint(), Transform3D.IDENTITY, g)
+	var boat := World.prop("giants", "swing_boat")
+	boat.position.y = -SWING_L
+	g.add_child(boat)
 	var motion := func(t: float) -> Transform3D: return Transform3D(Basis(Vector3.BACK, swing_angle(t)), SWING)
 	k.mover(g, k.fit(hull, Transform3D.IDENTITY, 0.8) + k.fit(rods, Transform3D.IDENTITY, 0.8), motion, {"power": 10.0, "up": 0.5})
 	k.add_hazard(motion, [{"c": Vector3(0, -SWING_L + 0.3, 0), "h": Vector3(3.6, 1.0, 1.25)}], SWING, SWING_L + 6.0)
@@ -230,9 +227,7 @@ func _moon(k: Kit) -> void:
 	k._mesh(Mats.toy_mesh(gem), Mats.mat(Color("ffd23f"), 0.25, 0.5, Color("ff9d00"), 0.7), Transform3D.IDENTITY, star)
 	k.updaters.append(func(t: float, _dt: float) -> void:
 		star.position = GOAL + Vector3(0, 3.3 + sin(t * 2.0) * 0.25, 0)
-		star.rotation.y = t * 1.5
-		for b in bulbs:
-			b[0].emission_energy_multiplier = 1.5 if (int(t * 2.4) + b[1]) % 2 == 0 or G.calm() else 0.25)
+		star.rotation.y = t * 1.5)
 	for s in [-1, 1]:
 		k.balloon(GOAL + Vector3(s * 12, 3 + s, -2), [Mats.EDGE, Mats.BLUE][(s + 1) / 2])
 

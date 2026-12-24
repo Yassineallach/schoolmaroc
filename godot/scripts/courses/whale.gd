@@ -45,57 +45,35 @@ func basis() -> Basis:
 	return Basis(Vector3(tilt.y, 0, -tilt.x) / a, a)
 
 func build(k: Kit, _round) -> void:
-	var skin := Color("5b8cff")
 	var g := Node3D.new()
-	k._mesh(Mats.tube(R - 0.2, R, 0.6, 56), Mats.tex_mat(Mats.stripe_tex(Color("86aeff"), Color("9dc0ff"), 7), 0.4), Transform3D(Basis(), Vector3(0, -0.3, 0)), g)
-	var parts := [[Mats.ball(10.0, 40), Transform3D(Basis.from_scale(Vector3(1.32, 0.72, 1.75)), Vector3(0, -7.95, 0)), skin], [Mats.ball(9.4, 36), Transform3D(Basis.from_scale(Vector3(1.28, 0.62, 1.7)), Vector3(0, -9.0, -0.8)), Color("fff3e0")]]
-	for i in 40:
-		var a := TAU * i / 40.0
-		parts.append([Mats.ball(0.62, 12), Transform3D(Basis(), Vector3(cos(a), 0, sin(a)) * (R - 0.1) + Vector3(0, -0.32, 0)), skin if i % 2 else skin.lightened(0.25)])
-	# the head, with big grumpy eyes that look back at the riders
-	parts.append([Mats.ball(6.6, 32), Transform3D(Basis.from_scale(Vector3(1.35, 0.82, 1.0)), Vector3(0, -3.2, -15.5)), skin])
-	parts.append([Mats.ball(6.2, 28), Transform3D(Basis.from_scale(Vector3(1.32, 0.6, 1.0)), Vector3(0, -5.2, -16.1)), Color("fff3e0")])
+	# the whale and the mat on its back come from tools/blender/world_giants.py; the floor of the mat is flat
+	k._mesh(Mats.tube(R - 0.3, R - 0.1, 0.5, 64), Mats.tex_mat(Mats.stripe_tex(Color("8fd3f5"), Color("a6e0fb"), 8), 0.45), Transform3D(Basis(), Vector3(0, -0.25, 0)), g)
+	for what in ["whale", "whale_mat"]:
+		g.add_child(World.prop("giants", what))
 	for s in [-1.0, 1.0]:
-		parts.append([Mats.ball(1.75, 24), Transform3D(Basis(), Vector3(s * 3.4, 2.3, -14.6)), Color.WHITE])
-		parts.append([Mats.ball(0.92, 18), Transform3D(Basis(), Vector3(s * 3.1, 2.4, -13.3)), Color("2a1f4d")])
-		parts.append([Mats.ball(0.28, 8), Transform3D(Basis(), Vector3(s * 3.1 + 0.32, 2.85, -12.55)), Color.WHITE])
-		parts.append([Mats.ball(3.4, 20), Transform3D(Basis(Vector3.BACK, s * 0.4) * Basis.from_scale(Vector3(1.5, 0.22, 0.8)), Vector3(s * 16.0, -5.2, -4.0)), skin.lightened(0.12)])
-	var eyes := parts.filter(func(q): return q[0] is SphereMesh and (q[1].origin.y > 1.5 or (q[0].radius > 6.5 and q[1].origin.z < -12.0)))
-	# barnacles and freckles
-	for i in 16:
-		var a := i * 2.4
-		var r := 4.6 + (i * 1.9 - floorf(i * 1.9 / 6.6) * 6.6)
-		parts.append([Mats.ball(0.42 + 0.14 * sin(i), 10), Transform3D(Basis.from_scale(Vector3(1, 0.06, 1)), Vector3(cos(a) * r, 0.01, sin(a) * r)), Color("b7d2ff") if i % 3 else Color("ffd6ea")])
-	# the blowhole
-	for i in 16:
-		var a := TAU * i / 16.0
-		parts.append([Mats.ball(0.34, 10), Transform3D(Basis.from_scale(Vector3(1, 0.45, 1)), Vector3(cos(a) * 1.5, 0.04, sin(a) * 1.5)), Color("3f6fe0")])
-	parts.append([Mats.tube(1.35, 1.35, 0.03, 26), Transform3D(Basis(), Vector3(0, 0.02, 0)), Color("27407f")])
-	k._mesh(Mats.toy_mesh(parts), Mats.paint(), Transform3D.IDENTITY, g)
-	for s in [-1.0, 1.0]:
-		var lid := k._mesh(Mats.toy_mesh([[Mats.rbox(Vector3(3.4, 0.7, 1.4), 0.3), Transform3D(), Color("2f58c4")]]), Mats.paint(), Transform3D(Basis(Vector3.BACK, -s * 0.35), Vector3(s * 3.3, 3.75, -13.6)), g)
+		var lid := World.prop("giants", "whale_brow")
+		lid.transform = Transform3D(Basis(Vector3.BACK, -s * 0.35), Vector3(s * 3.3, 3.75, -13.6))
+		g.add_child(lid)
 		lids.append(lid)
 		k.soft(lid)
 	flukes = Node3D.new()
 	flukes.position = Vector3(0, -4.5, 15.5)
 	g.add_child(flukes)
-	var tail := [[Mats.ball(2.6, 18), Transform3D(Basis.from_scale(Vector3(0.9, 0.7, 2.1)), Vector3(0, 0.6, 3.0)), skin]]
+	flukes.add_child(World.prop("giants", "whale_tail"))
+	# the forehead and the eyes stand above the floor: nobody walks through them
+	var brow := [[Mats.ball(6.6, 32), Transform3D(Basis.from_scale(Vector3(1.35, 0.82, 1.0)), Vector3(0, -3.2, -15.5))]]
 	for s in [-1.0, 1.0]:
-		tail.append([Mats.ball(3.2, 20), Transform3D(Basis(Vector3.UP, s * 0.55) * Basis.from_scale(Vector3(1.45, 0.24, 0.75)), Vector3(s * 3.6, 1.6, 8.4)), skin.lightened(0.12)])
-	k._mesh(Mats.toy_mesh(tail), Mats.paint(), Transform3D.IDENTITY, flukes)
+		brow.append([Mats.ball(1.84, 24), Transform3D(Basis(), Vector3(s * 3.4, 2.3, -14.6))])
 	var floor_s := CylinderShape3D.new()
 	floor_s.radius = R
 	floor_s.height = 1.0
-	k.mover(g, [{"shape": floor_s, "xf": Transform3D(Basis(), Vector3(0, -0.5, 0))}] + k.fit(eyes), func(_t: float) -> Transform3D: return Transform3D(basis(), Vector3(0, bump, 0)), {}, deck)
-	jet = k._mesh(Mats.tube(1.3, 2.3, 9.0, 24), Mats.glow(Color(0.65, 0.92, 1.0, 0.65)))
-	jet.visible = false
+	k.mover(g, [{"shape": floor_s, "xf": Transform3D(Basis(), Vector3(0, -0.5, 0))}] + k.fit(brow), func(_t: float) -> Transform3D: return Transform3D(basis(), Vector3(0, bump, 0)), {}, deck)
+	jet = World.prop("giants", "whale_spout")
+	ripple = World.prop("giants", "whale_wave")
+	for n: Node3D in [jet, ripple]:
+		k.root.add_child(k.soft(n))
+		n.visible = false
 	jet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var wave := []
-	for i in 21:
-		wave.append([Mats.ball(0.62, 12), Transform3D(Basis.from_scale(Vector3(1.3, 1.15, 0.8)), Vector3((i - 10) * 1.24, 0.25 + 0.12 * (i % 2), 0)), Color("e8fbff") if i % 2 else Color("8fe0ff")])
-	ripple = k._mesh(Mats.toy_mesh(wave), Mats.paint())
-	k.soft(ripple)
-	ripple.visible = false
 	for i in 8:
 		var a := TAU * i / 8.0
 		k.balloon(Vector3(cos(a) * 24, 8 + i % 2, sin(a) * 24), [Mats.EDGE, Mats.YELLOW, Mats.MINT, Mats.ORANGE][i % 4])

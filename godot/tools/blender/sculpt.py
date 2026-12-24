@@ -102,7 +102,8 @@ def thin(p, triangles):
         m.ratio = triangles / now
         m.use_collapse_triangulate = True
     made = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
-    out = Part([tuple(x.co) for x in made.vertices], [tuple(q.vertices) for q in made.polygons])
+    faces = {tuple(sorted(q.vertices)): tuple(q.vertices) for q in made.polygons}                       # no folded doubles
+    out = Part([tuple(x.co) for x in made.vertices], list(faces.values()))
     bpy.data.objects.remove(ob)
     bpy.data.meshes.remove(me)
     return out

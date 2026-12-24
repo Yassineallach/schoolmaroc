@@ -4,6 +4,7 @@ extends Course
 
 const SLOTS := [[-15.0, -11.5], [15.0, -11.5], [-15.0, 11.5], [15.0, 11.5]]
 const COLORS := ["ff4d5e", "3f8cff", "ffc928", "35c98a"]
+const KINDS := ["ball", "box", "cone", "ring"]          # the signs, made in tools/blender/world_giants.py
 const NAMES := ["RED BALL", "BLUE BOX", "YELLOW CONE", "GREEN RING"]
 const COUNT := 15
 const GRAV := 24.0
@@ -61,8 +62,9 @@ func build(k: Kit, _round) -> void:
 		k.solid(parts)
 	for i in 4:
 		_house(k, i)
-	for i in 5:
-		meshes.append(_box_mesh(i))
+	# parcels with their house's sign on top, and last the golden one that every house takes
+	for what in KINDS + ["gold"]:
+		meshes.append(World.pick("giants", "parcel_" + what))
 	for i in COUNT:
 		var n := k._mesh(meshes[0], Mats.paint())
 		k.soft(n)
@@ -87,20 +89,6 @@ static func _shape(kind: int, s: float, p: Vector3, turn := Basis()) -> Array:
 		out.append([Mats.ball(s * 0.36, 8), Transform3D(Basis(), p + turn * Vector3(cos(a) * s * 0.85, sin(a) * s * 0.85, 0)), c])
 	return out
 
-## 0 to 3: parcels with their house's sign, 4: the golden one that every house takes.
-static func _box_mesh(i: int) -> ArrayMesh:
-	var gold := i == 4
-	var c := Color("ffcf3a") if gold else Color(COLORS[i])
-	var parts := [[Mats.rbox(Vector3(1.05, 0.85, 1.05), 0.12), Transform3D(), Color("ffe08a") if gold else Color("e9b77c")], [Mats.rbox(Vector3(1.09, 0.87, 0.26), 0.05), Transform3D(), c], [Mats.rbox(Vector3(0.26, 0.87, 1.09), 0.05), Transform3D(), c]]
-	if gold:
-		for j in 5:
-			var a := TAU * j / 5.0 - PI / 2
-			parts.append([Mats.tube(0.19, 0.05, 0.34, 12), Transform3D(Basis(Vector3.BACK, a - PI / 2) * Basis.from_scale(Vector3(1.1, 1.0, 0.6)), Vector3(cos(a) * 0.3, 0.86 + sin(a) * 0.3, 0)), Color("fff3b0")])
-		parts.append([Mats.ball(0.27, 12), Transform3D(Basis.from_scale(Vector3(1, 1, 0.6)), Vector3(0, 0.86, 0)), Color("fff3b0")])
-	else:
-		parts += _shape(i, 0.3, Vector3(0, 0.76, 0))
-	return Mats.toy_mesh(parts)
-
 func _machine(k: Kit) -> void:
 	k.cyl_plat(Vector3(0, 0.3, 0), 3.4, 0.6, Color("fff0c4"), Color("ffe08a"), Mats.ORANGE, 36)
 	machine = Node3D.new()
@@ -120,13 +108,16 @@ func _house(k: Kit, i: int) -> void:
 	var c := Color(COLORS[i])
 	var g := Node3D.new()
 	k.root.add_child(g)
-	for what in ["cottage_wall", "cottage_roof"]:
-		g.add_child(World.prop("common", what, c))
-	var sign := _shape(i, 0.85, Vector3(0, 5.9, 0))
-	k._mesh(Mats.toy_mesh(sign), Mats.paint(), Transform3D.IDENTITY, g)
-	# walls, doorstep, window boxes, roof
-	var parts := [[Mats.rbox(Vector3(4.04, 3.0, 3.46), 0.2), Transform3D(Basis(), Vector3(0, 1.5, 0)), c], [Mats.rbox(Vector3(1.7, 0.24, 0.7), 0.05), Transform3D(Basis(), Vector3(0, 0.12, 1.9)), c],
-		[Mats.rbox(Vector3(3.64, 1.3, 0.4), 0.1), Transform3D(Basis(), Vector3(0, 1.6, 1.74)), c], [Mats.tube(3.42, 0.62, 2.1, 4), Transform3D(Basis(Vector3.UP, PI / 4), Vector3(0, 3.75, 0)), c]] + sign
+	g.add_child(World.prop("giants", "post_house", c))
+	var top := World.prop("giants", "sign_" + KINDS[i])
+	top.position.y = 5.9
+	g.add_child(top)
+	# walls with their corner posts, doorstep, logs, roof, chimney and the sign
+	var parts := [[Mats.rbox(Vector3(4.0, 3.0, 3.46), 0.2), Transform3D(Basis(), Vector3(0, 1.5, 0)), c], [Mats.rbox(Vector3(1.8, 0.24, 0.72), 0.05), Transform3D(Basis(), Vector3(0, 0.12, 1.92)), c],
+		[Mats.rbox(Vector3(4.2, 0.95, 1.2), 0.1), Transform3D(Basis(), Vector3(0, 0.45, -0.1)), c], [Mats.tube(3.52, 0.70, 2.1, 4), Transform3D(Basis(Vector3.UP, PI / 4), Vector3(0, 3.78, 0)), c],
+		[Mats.rbox(Vector3(1.66, 1.9, 0.4), 0.1), Transform3D(Basis(), Vector3(0, 1.15, 1.70)), c], [Mats.rbox(Vector3(3.36, 0.5, 0.4), 0.1), Transform3D(Basis(), Vector3(0, 1.24, 1.74)), c],
+		[Mats.rbox(Vector3(1.95, 0.42, 0.8), 0.1), Transform3D(Basis(Vector3.RIGHT, 0.55), Vector3(0, 2.36, 1.92)), c], [Mats.tube(0.72, 0.72, 0.4, 20), Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3(0, 1.62, -1.72)), c],
+		[Mats.rbox(Vector3(0.62, 1.7, 0.62), 0.08), Transform3D(Basis(), Vector3(1.25, 3.85, -1.0)), c]] + _shape(i, 0.85, Vector3(0, 5.9, 0))
 	var ring := Node3D.new()
 	k.root.add_child(ring)
 	var disc := k._mesh(Mats.tube(2.9, 2.9, 0.03, 36), Mats.mat(c.lightened(0.45), 0.6), Transform3D(Basis(), Vector3(0, 0.02, 0)), ring)

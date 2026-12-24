@@ -61,20 +61,14 @@ func build(k: Kit, _round) -> void:
 			pm.friction = 0.7
 			b.physics_material_override = pm
 			b.position = Vector3(x, -0.3, z)
-			var mi := MeshInstance3D.new()
-			mi.mesh = Mats.rbox(Vector3(5, 0.6, 13), 0.2)
-			mi.material_override = Mats.tex_mat(Mats.stripe_tex(Mats.YELLOW, Color("fff3b8"), 6, true), 0.45)
-			b.add_child(mi)
+			b.add_child(World.prop("giants", "seesaw"))
 			k._add_shape(b, k._box(Vector3(5, 0.6, 13)), Transform3D.IDENTITY)
 			k.root.add_child(b)
 			seesaws.append(b)
-			var ful := CylinderMesh.new()
-			ful.top_radius = 0.7
-			ful.bottom_radius = 0.7
-			ful.height = 4.6
-			ful.radial_segments = 3
-			k._mesh(ful, Mats.mat(Mats.ORANGE), Transform3D(Basis(Vector3.FORWARD, PI / 2) * Basis(Vector3.UP, PI), Vector3(x, -1.1, z)))
-			k.pillar(Vector3(x, 0, z), 0.8, -1.4, -22, Mats.ORANGE)
+			var stand := World.prop("giants", "seesaw_stand")
+			stand.position = Vector3(x, -1.46, z)
+			k.root.add_child(stand)
+			k.pillar(Vector3(x, 0, z), 0.8, -2.1, -22, Mats.ORANGE)
 		for z in [-25.0, -41.0]:
 			k.plat(Vector3(x, -0.6, z), Vector3(5, 1.2, 2.4), Color("e9e1ff"), Color("d4c6ff"), Mats.PURPLE)
 	k.plat(Vector3(0, -0.5, -61), Vector3(16, 1, 10), Color("d8ffef"), Color("b5f5dc"), Mats.MINT)

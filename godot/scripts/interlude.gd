@@ -50,7 +50,7 @@ static func prepare(racers: int, crown: bool) -> void:
 	var rows := rows_for(racers)
 	_stand_mesh(rows, ceili(racers / float(rows)))
 	if crown:
-		_whale_mesh()
+		World.pick("giants", "whale_glad")
 		_trophy_mesh()
 		_umbrella()
 		_ring_mesh(Mats.HOT, 1.12, 0.36)
@@ -420,40 +420,10 @@ static func _ring_mesh(col: Color, r: float, thick: float) -> ArrayMesh:
 
 const WHALE := Color("4f86ff")
 
-static func _whale_mesh() -> ArrayMesh:
-	if _made.has("whale"):
-		return _made.whale
-	var skin := WHALE
-	var cream := Color("fff3e0")
-	var parts := [[Mats.ball(5.0, 44), Transform3D(Basis.from_scale(Vector3(1.16, 0.88, 1.22)), Vector3(0, -1.4, -1.2)), skin],
-		[Mats.ball(4.7, 40), Transform3D(Basis.from_scale(Vector3(1.13, 0.66, 1.2)), Vector3(0, -2.35, -0.75)), cream]]
-	for s in [-1.0, 1.0]:
-		parts.append([Mats.ball(0.78, 22), Transform3D(Basis.from_scale(Vector3(1, 1.12, 0.7)), Vector3(s * 2.75, 0.35, 3.62)), Color.WHITE])
-		parts.append([Mats.ball(0.46, 18), Transform3D(Basis.from_scale(Vector3(1, 1.15, 0.6)), Vector3(s * 2.68, 0.38, 4.05)), Color("2a1f4d")])
-		parts.append([Mats.ball(0.15, 10), Transform3D(Basis(), Vector3(s * 2.68 + 0.17, 0.66, 4.3)), Color.WHITE])
-		parts.append([Mats.ball(0.55, 14), Transform3D(Basis.from_scale(Vector3(1.2, 0.7, 0.4)), Vector3(s * 3.75, -0.55, 3.1)), Color("ff9ecb")])
-		parts.append([Mats.ball(2.2, 20), Transform3D(Basis(Vector3.BACK, s * 0.35) * Basis(Vector3.UP, s * 0.5) * Basis.from_scale(Vector3(1.3, 0.2, 0.62)), Vector3(s * 6.6, -0.6, -0.4)), skin.lightened(0.14)])
-	# a broad smile
-	for i in 33:
-		var u := (i - 16) / 16.0
-		parts.append([Mats.ball(0.12, 8), Transform3D(Basis(), Vector3(u * 1.5, -0.62 + u * u * 0.42, 4.72 - u * u * 0.32)), Color("27407f")])
-	for i in 9:
-		var a := i * 2.4
-		parts.append([Mats.ball(0.26 + 0.1 * sin(i * 1.7), 10), Transform3D(Basis.from_scale(Vector3(1, 0.4, 1)), Vector3(cos(a) * (2.4 + i * 0.12), 2.35 - i * 0.035, sin(a) * 2.2 - 1.2)), Color("a9c8ff")])
-	for i in 14:
-		var a := TAU * i / 14.0
-		parts.append([Mats.ball(0.3, 10), Transform3D(Basis.from_scale(Vector3(1, 0.7, 1)), Vector3(cos(a) * 1.05, 2.98, sin(a) * 1.05)), Color("3f6fe0")])
-	# the tail stands up behind
-	parts.append([Mats.ball(1.6, 18), Transform3D(Basis(Vector3.RIGHT, 0.5) * Basis.from_scale(Vector3(0.8, 1.9, 0.8)), Vector3(0, 0.2, -8.4)), skin])
-	for s in [-1.0, 1.0]:
-		parts.append([Mats.ball(1.9, 20), Transform3D(Basis(Vector3.BACK, s * 0.5) * Basis.from_scale(Vector3(1.25, 0.72, 0.24)), Vector3(s * 2.0, 3.7, -9.2)), skin.lightened(0.14)])
-	_made.whale = Mats.toy_mesh(parts)
-	return _made.whale
-
 func _build_whale() -> void:
 	whale = Node3D.new()
 	add_child(whale)
-	kit._mesh(_whale_mesh(), Mats.paint(), Transform3D.IDENTITY, whale)
+	whale.add_child(World.prop("giants", "whale_glad"))
 	for s in [-1.0, 1.0]:
 		var lid := kit._mesh(Mats.ball(0.9, 20), Mats.mat(WHALE.darkened(0.12), 0.34), Transform3D(), whale)
 		lid.set_meta("s", s)

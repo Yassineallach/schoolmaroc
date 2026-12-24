@@ -118,10 +118,11 @@ void vertex() {
 	float chase = smoothstep(0.25, 0.6, abs(fract(UV.x - TIME * 0.55) * 2.0 - 1.0));
 	float twinkle = 0.5 + 0.5 * sin(TIME * 2.6 + UV.x * 6.283);
 	float beat = UV.y < 0.25 ? 1.0 : (UV.y < 0.75 ? chase : twinkle);
-	lit = mix(mix(0.42, 1.0, beat), 0.85, still);
+	lit = mix(mix(0.62, 1.0, beat), 0.85, still);
 }
 void fragment() {
-	ALBEDO = mix(own * lit * power, haze, 0.7 * veil * smoothstep(30.0, 150.0, length(VERTEX)));
+	float round_ = mix(0.66, 1.0, clamp(dot(NORMAL, VIEW), 0.0, 1.0));      // a bulb, not a flat dot
+	ALBEDO = mix(own * lit * power * round_, haze, 0.7 * veil * smoothstep(30.0, 150.0, length(VERTEX)));
 }
 """
 
@@ -138,7 +139,7 @@ static var _scenes := {}
 
 ## Reads the toys of all worlds during the loading screen, so the first round there starts without a wait.
 static func fetch() -> void:
-	for k in ["common", "props", "lagoon", "fair", "alps"]:
+	for k in ["common", "props", "giants", "lagoon", "fair", "alps"]:
 		scene_of(k)
 
 static func scene_of(k: String) -> PackedScene:
@@ -259,6 +260,8 @@ static func skin(made: Material) -> ShaderMaterial:
 	if kind in ["frost", "peak"]:                      # violet rock under snow
 		for k in [["rock_a", "9488cc"], ["rock_b", "776bb4"], ["rock_c", "bfb0e4"], ["deep", "4a5fc4"]]:
 			m.set_shader_parameter(k[0], Color(k[1]))
+	if kind == "glow":
+		m.set_shader_parameter("still", 1.0 if G.calm() else 0.0)
 	if kind == "peak":
 		m.set_shader_parameter("layer", 7.5)
 		m.set_shader_parameter("ragged", 0.55)

@@ -131,40 +131,6 @@ for s in (-1, 1):
     p.append(pillow_star(0.44, 0.16, 0.55, col=GOLD).turn("x", 0).move(0, s * 1.27, 0))
 done("mallet", p, reach=0.8)
 
-# a house for parcels: thick walls and a roof like a cushion
-WIN = "8fdcff"
-
-
-def walls(x, y, z):
-    a = brick(x, y, z, (0, 0, 1.45), (1.93, 1.63, 1.55), 0.32)
-    return smin(a, brick(x, y, z, (0, 0, 0.12), (2.02, 1.72, 0.20), 0.12), 0.1)
-
-
-b = thin(clay(walls, (-2.4, -2.1, -0.3), (2.4, 2.1, 3.2), 0.13), 700)
-tint(b, lambda v, n: pick(v[:, 2] < 0.36, paint("cdbfe6", len(v)), ramp(np.clip(v[:, 2] / 3, 0, 1), [(0, "f6e6d6"), (1, "fffaf0")])))
-p = [b]
-arch_ = lambda w, h: [(-w, 0), (w, 0), (w, h)] + [(w * math.cos(t), h + w * math.sin(t)) for t in np.linspace(0, math.pi, 9)][1:-1] + [(-w, h)]
-p += [slab(arch_(0.74, 1.25), 0.22, 0.05, col=CREAM).move(0, -1.66, 0.28), slab(arch_(0.56, 1.22), 0.34, 0.06, col="e6e6e6", dye=1.0).move(0, -1.66, 0.28), ball(0.10, 8, 5, col=GOLD).move(0.34, -1.88, 1.1)]
-p.append(box(1.7, 0.7, 0.24, 0.09, 1, col=CREAM).move(0, -1.9, 0.12))
-for s in (-1, 1):
-    p += [box(0.92, 0.18, 0.98, 0.10, 1, col=CREAM).move(s * 1.32, -1.64, 1.72), box(0.70, 0.24, 0.76, 0.06, 1, col=WIN).move(s * 1.32, -1.64, 1.72), box(0.07, 0.28, 0.76, 0.0, 1, col=CREAM).move(s * 1.32, -1.65, 1.72), box(0.70, 0.28, 0.07, 0.0, 1, col=CREAM).move(s * 1.32, -1.65, 1.72)]
-    p.append(box(0.98, 0.30, 0.24, 0.08, 1, col="ffffff", dye=1.0).move(s * 1.32, -1.76, 1.10))
-    p += [ball(0.13, 7, 4, col=["ff7ab8", GOLD, "ffffff"][k]).move(s * 1.32 + (k - 1) * 0.28, -1.78, 1.29) for k in range(3)]
-done("cottage_wall", p, reach=1.6)
-
-
-def roofing(x, y, z):
-    t = np.clip((z - 2.72) / 2.1, 0, 1)
-    k = 1 - 0.80 * t ** 1.08
-    tile = 0.07 * np.abs(np.sin((z - 2.72) * math.pi / 0.46))
-    side = smax((np.abs(x) - 2.50 * k) * 0.72, (np.abs(y) - 2.26 * k) * 0.72, 0.22) - tile
-    return smax(side, smax(2.72 - z, z - 4.78, 0.1), 0.24)
-
-
-b = thin(clay(roofing, (-2.9, -2.7, 2.5), (2.9, 2.7, 5.0), 0.085), 1500)
-tint(b, lambda v, n: (paint("ffffff", len(v)) * (0.80 + 0.20 * np.abs(np.sin((v[:, 2:3] - 2.72) * math.pi / 0.46)) ** 0.5), np.ones(len(v))))
-done("cottage_roof", [b, tube(0.16, 0.13, 0.7, 10, col=CREAM).move(0, 0, 4.6)], reach=1.6, sharp=70)
-
 # a clipped hedge, 4.9 m long
 spots = [((k - 2) * 0.86, 0, 0.5) for k in range(5)]
 
@@ -184,17 +150,6 @@ for k in range(15):
     q = c + d / np.linalg.norm(d) * 0.73
     p.append(ball(0.105, 7, 4, col=["ff8cc6", "ffffff", GOLD][k % 3]).move(*q))
 done("hedge", p, reach=0.9, sharp=80)
-
-# a snowman to hide behind
-b = thin(clay(lambda x, y, z: smin(smax(orb(x, y, z, (0, 0, 0.75), 1.04), -0.35 - z, 0.1), orb(x, y, z, (0, 0, 2.0), 0.71), 0.10), (-1.2, -1.2, -0.5), (1.2, 1.2, 2.9), 0.09), 700)
-tint(b, lambda v, n: ramp(np.clip(n[:, 2] * 0.5 + 0.5, 0, 1), [(0, "a9c4fb"), (0.55, "e6efff"), (1, "ffffff")]))
-p = [b, ring(0.60, 0.17, 20, 7, col="ff3d8b").size(1, 1, 0.95).move(0, 0, 1.52), box(0.34, 0.16, 0.85, 0.07, 1, col="ff3d8b").turn("x", -0.22).move(0.36, -0.86, 1.12), box(0.36, 0.18, 0.12, 0.05, 1, col=CREAM).turn("x", -0.22).move(0.36, -0.93, 0.80)]
-p.append(sweep([(0, -0.64, 2.0), (0.01, -0.9, 2.01), (0.02, -1.22, 1.96)], [0.15, 0.11, 0.03], 9, col="ff8c42"))
-for s in (-1, 1):
-    p += [ball(0.11, 9, 6, col=INK).size(0.8, 0.6, 1.3).move(s * 0.24, -0.62, 2.24), ball(0.03, 5, 3, col="ffffff").move(s * 0.24 + 0.03, -0.69, 2.30), ball(0.10, 8, 5, col="ffb3cf").size(1.2, 0.4, 0.8).move(s * 0.42, -0.55, 1.98)]
-p += [ball(0.095, 8, 5, col=INK).move(0, -0.76 - 0.24 * math.sin(k * 1.1), 1.16 - k * 0.36) for k in range(2)]
-p.append(lathe([(0.40, 2.52), (0.64, 2.52), (0.67, 2.58), (0.62, 2.64), (0.44, 2.66), (0.41, 2.84), (0.41, 2.90), (0.46, 3.06), (0.42, 3.15), (0.30, 3.12), (0, 3.09)], 20, col=lambda i, j: GOLD if i in (4, 5) else "8b5cf6"))
-done("snowbody", p, reach=1.0, sharp=60)
 
 # the bank of snow around the pond, 16.4 m from its middle
 def bank(x, y, z):

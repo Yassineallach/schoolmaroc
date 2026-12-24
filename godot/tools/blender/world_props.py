@@ -15,8 +15,6 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from world_kit import *  # noqa: E402,F403
 from sculpt import *  # noqa: E402,F403
 
-CREAM, GOLD, INK, WHITE = "fff3dc", "ffc93a", "2a1f4d", "ffffff"
-HOT, BLUE, MINT, PURPLE, ORANGE, RED = "ff3d8b", "3f9bff", "36d6a8", "8a5cf6", "ff8c33", "ff4757"
 argv = sys.argv[sys.argv.index("--") + 1:]
 only = set(argv[1:])
 total = 0
@@ -31,53 +29,6 @@ def done(name, parts, **kw):
 
 def wants(*names):
     return not only or only & set(names)
-
-
-def fat(r0, z0, r1, z1, bulge, n=6):
-    """The side of one blown-up link between two seams, as a piece of a lathe profile."""
-    return [(r0 + (r1 - r0) * t + bulge * math.sqrt(max(0.0, math.sin(math.pi * t))), z0 + (z1 - z0) * t) for t in np.linspace(0, 1, n)]
-
-
-def puffs(centres, r, up=(0, 0, 1), cols=(WHITE,), dyes=(0.0,), sides=10, steps=5, thin=0.80, closed=True, squash=1.0):
-    """A chain of blown-up links along a closed or open line of points; colours take turns."""
-    P = np.asarray(centres, float)
-    n = len(P) if closed else len(P) - 1
-    out = []
-    for i in range(n):
-        a, b = P[i], P[(i + 1) % len(P)]
-        before, after = P[i - 1] if closed or i else a - (b - a), P[(i + 2) % len(P)] if closed or i < n - 1 else b + (b - a)
-        ta, tb = (b - before), (after - a)
-        v, f = [], []
-        for k in range(steps + 1):
-            t = k / steps
-            d = ta / np.linalg.norm(ta) * (1 - t) + tb / np.linalg.norm(tb) * t
-            d /= np.linalg.norm(d)
-            side = np.cross(d, up)
-            side /= np.linalg.norm(side)
-            top = np.cross(side, d)
-            h = np.linalg.norm(b - a)
-            q = a + (b - a) * t + (ta / np.linalg.norm(ta) - tb / np.linalg.norm(tb)) * h * 0.125 * 4 * t * (1 - t)
-            w = r * (thin + (1 - thin) * math.sqrt(max(0.0, math.sin(math.pi * t))))
-            for j in range(sides):
-                u = TAU * j / sides
-                v.append(q + side * math.cos(u) * w + top * math.sin(u) * w * squash)
-        for k in range(steps):
-            for j in range(sides):
-                m = (j + 1) % sides
-                f.append((k * sides + j, k * sides + m, (k + 1) * sides + m, (k + 1) * sides + j))
-        p = Part(v, f, cols[i % len(cols)], dyes[i % len(dyes)])
-        mid = np.mean(p.v[:sides], 0)
-        x, y, z = p.v[list(f[0][:3])]
-        if np.dot(np.cross(y - x, z - x), (x + z) / 2 - mid) < 0:
-            p.f = [q[::-1] for q in p.f]
-        out.append(p)
-    return out
-
-
-def button(r, thick, col=GOLD, dye=0.0, star_col=WHITE):
-    """A round cushion with a star on it, lying in the x-y plane."""
-    return [lathe([(0, 0), (r * 0.86, 0), (r, thick * 0.3), (r, thick * 0.6), (r * 0.86, thick), (r * 0.70, thick * 0.92), (0, thick * 0.92)], 24, col=col, dye=dye),
-            slab(star(r * 0.56, 0.5), thick * 0.5, thick * 0.12, 1, col=star_col).turn("x", -math.pi / 2).move(0, 0, thick * 0.95)]
 
 
 # ================================================================== pieces that many rounds share

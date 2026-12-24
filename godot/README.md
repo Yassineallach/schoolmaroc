@@ -194,10 +194,12 @@ build only those models, to try something out.
 
 The obstacles come from the same workshop: `tools/blender/world_props.py` builds `assets/worlds/props.glb`
 (`blender -b --factory-startup --python tools/blender/world_props.py -- assets/worlds/props.glb`), and `kit.toy("cannon", place, tint)`
-puts one of them into a round. A model with `dye=1.0` takes the tint. `World.pulled()` gives a model another length and `World.widened()`
+puts one of them into a round. The biggest ones, the whale, the parcel houses, the snowmen, the wheels and the seesaws, are in
+`world_giants.py` and `giants.glb` (`World.prop("giants", "whale")`). A model with `dye=1.0` takes the tint. `World.pulled()` gives a model another length and `World.widened()`
 another radius without squashing its ends. What you see and what stops a racer are two things: run `solid_test` after every change to
 a model. To look at the obstacles of a round from close by:
-`godot --path godot --fixed-fps 15 --rendering-method gl_compatibility res://tests/close_shot.tscn -- <folder> cannons drums`.
+`godot --path godot --fixed-fps 15 --rendering-method gl_compatibility res://tests/close_shot.tscn -- <folder> cannons drums`,
+or from places of your own, eye and aim: `whale@20,8,10@0,0,-5`.
 Something that knocks racers over is ignored by the camera, because it is gone in a moment; give it the mark
 `body.set_meta("stays", true)` if it can roll along with a racer.
 
