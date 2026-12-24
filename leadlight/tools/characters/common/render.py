@@ -1,5 +1,6 @@
 """Renders the presentation pictures: python render.py <blend> <folder> <name>..."""
 import sys
+import who
 import bpy
 import scene
 import studio
@@ -11,7 +12,7 @@ POSES = {"pose_run": ("Run", 1), "pose_jump": ("Jump", 24), "pose_crouch": ("Cro
 if __name__ == "__main__":
     blend, folder, names = sys.argv[1], sys.argv[2], sys.argv[3:]
     bpy.ops.wm.open_mainfile(filepath=blend)
-    s, rig = bpy.context.scene, bpy.data.objects["Wayfinder_Rig"]
+    s, rig = bpy.context.scene, bpy.data.objects[who.TITLE + "_Rig"]
     for n in names or [*STILLS, *POSES]:
         if n in STILLS:
             rig.data.pose_position = "REST" if n not in ("full_body", "face") else "POSE"

@@ -1,4 +1,5 @@
 """The armature: bones, weights, controls and drivers."""
+import who
 import bpy
 import numpy as np
 from mathutils import Vector
@@ -55,8 +56,8 @@ def drive(at, path, expression, variables, index=-1):
 
 
 def armature():
-    data = bpy.data.armatures.new("Wayfinder_Armature")
-    ob = bpy.data.objects.new("Wayfinder_Rig", data)
+    data = bpy.data.armatures.new(who.TITLE + "_Armature")
+    ob = bpy.data.objects.new(who.TITLE + "_Rig", data)
     collection("RIG/ARMATURE").objects.link(ob)
     bpy.context.view_layer.objects.active = ob
     bpy.ops.object.mode_set(mode="EDIT")
@@ -82,9 +83,10 @@ def armature():
         bone("ctrl_knee" + e, (B.KNEE + [0, -95, 0]) * m, (B.KNEE + [0, -107, 0]) * m, "root", (0, 0, 1), "Controls", False)
         bone("ctrl_hand" + e, B.WRIST * m, (B.WRIST + B.HAND * 18) * m, "root", table["hand" + e][3], "Controls", False)
         bone("ctrl_elbow" + e, (B.ELBOW + [0, 85, 0]) * m, (B.ELBOW + [0, 97, 0]) * m, "root", (0, 0, 1), "Controls", False)
-    bone("ctrl_eyes", (0, -260, 473.6), (0, -275, 473.6), "head", (0, 0, 1), "Controls", False)
+    x, _, z = B.BALL_EYE
+    bone("ctrl_eyes", (0, -260, z), (0, -275, z), "head", (0, 0, 1), "Controls", False)
     for s, e in ((1, "_l"), (-1, "_r")):
-        bone("ctrl_eye" + e, (13.7 * s, -260, 473.6), (13.7 * s, -270, 473.6), "ctrl_eyes", (0, 0, 1), "Controls", False)
+        bone("ctrl_eye" + e, (x * s, -260, z), (x * s, -270, z), "ctrl_eyes", (0, 0, 1), "Controls", False)
     bone("ctrl_face", (62, -40, 560), (62, -40, 578), "head", (0, -1, 0), "Controls", False)
     bpy.ops.object.mode_set(mode="OBJECT")
     return ob, table

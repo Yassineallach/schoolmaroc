@@ -1,17 +1,10 @@
 """The clothes, each a piece of real cloth with thickness. Slots of the materials are named below."""
 import numpy as np
 from lib import Mesh, smooth, spline, even, patch, tube, unit, normals, frames, lengths
+from sew import ring, strip_on, panel
 from body import SHOULDER, ELBOW, WRIST, HAND
 
 TAU = 2 * np.pi
-
-
-def ring(z, w, yf, yb, n, sq=2.0, a0=0.0):
-    """A closed loop round the body, from the front over the character's left side."""
-    a = np.linspace(0, TAU, n, endpoint=False) + a0
-    s, c = np.sin(a), np.cos(a)
-    r = (np.abs(s) ** sq + np.abs(c) ** sq) ** (-1 / sq)
-    return np.stack([w * r * s, (yf + yb) / 2 + (yf - yb) / 2 * r * c, np.full(n, float(z))], -1)
 
 
 # Chest and waist of the tunic: z, half width, front y, back y.
@@ -47,19 +40,6 @@ def tunic():
         p[:, c] = np.stack([np.interp(-z2[:, c], -z[:, c], p[:, c, i]) for i in (0, 1)] + [z2[:, c]], -1)
     m.cloth(p, 1.6, closed=True, flip=True)
     return m
-
-
-def strip_on(path, widths, across, lift, thick=1.4, prof=None):
-    """A band of cloth along a path. across is the way its width runs, lift the bulge of its middle."""
-    path = np.asarray(path, float)
-    t = unit(np.gradient(path, axis=0))
-    s = np.broadcast_to(np.asarray(across, float), path.shape)
-    s = unit(s - t * np.sum(s * t, -1, keepdims=True))
-    n = np.cross(t, s)
-    w = np.broadcast_to(np.asarray(widths, float), len(path))
-    u = np.linspace(-1, 1, 5) if prof is None else np.asarray(prof)[:, 0]
-    h = (1 - u ** 2) * lift if prof is None else np.asarray(prof)[:, 1] * lift
-    return path[:, None] + s[:, None] * (u[None] * w[:, None] / 2)[..., None] + n[:, None] * h[None, :, None]
 
 
 def inner_collar():
@@ -181,23 +161,6 @@ def belt():
     return m
 
 
-def panel(x0, x1, z0, z1, y0, y1, pleats, nu=13, nv=12, point=0.0, slant=0.0, bow=1.0, back=False):
-    """A hanging panel, given its left and right edges at the top (x0) and bottom (x1)."""
-    u, v = np.linspace(0, 1, nu), np.linspace(0, 1, nv)
-    p = np.zeros((nv, nu, 3))
-    for i, vv in enumerate(v):
-        a = x0[0] + (x1[0] - x0[0]) * vv, x0[1] + (x1[1] - x0[1]) * vv
-        x = a[0] + (a[1] - a[0]) * u
-        z = z0 + (z1 - z0) * vv - point * vv * (1 - np.abs(2 * u - 1)) - slant * vv * (u - 0.5)
-        d = 0
-        for c, depth, wide in pleats:
-            d = d + depth * np.exp(-((u - c) / wide) ** 2) * (0.35 + 0.65 * vv)
-        y = y0(x) * (1 - vv) + y1(x) * vv
-        y = y - bow * np.sin(vv * np.pi) * (1 if not back else -1) * 2.0 + d * (1 if not back else -1)
-        p[i] = np.stack([x, y, z], -1)
-    return p
-
-
 _over = {}
 
 
@@ -289,6 +252,9 @@ def sleeve():
     g = axis[:, None] + c * (1 + (fold + crease) [..., None] / np.maximum(ln, 6)) - np.array([0, 0, 1]) * (sag * 5 * np.sin(np.pi * np.clip((t - 0.35) / 0.6, 0, 1))[:, None])[..., None]
     m.cloth(g, 1.3, closed=True, flip=True)
     return m
+
+
+sleeve_round = sleeve  # what keeps the cape away from the arm
 
 
 def cuff():

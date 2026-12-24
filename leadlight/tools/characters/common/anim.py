@@ -7,8 +7,10 @@ import numpy as np
 from mathutils import Matrix, Quaternion, Vector
 from lib import SCALE, smooth
 import body as B
+import clearance
 import drape
 import skeleton as S
+from looks import FOOT_ENDS
 
 FPS = 30
 REST = dict(
@@ -109,19 +111,21 @@ land = keyed([(0, {**AIR, "pz": 30, "lz": 24, "rz": 22, "ry": 6, "ly": -8, "rp":
 
 
 def turn(t):
-    """A quarter turn to his left, in two steps."""
-    k, a = ease(np.clip((t - .1) / .75, 0, 1)), ease(np.clip((t - .12) / .36, 0, 1))
-    b = ease(np.clip((t - .5) / .36, 0, 1))
+    """A quarter turn to his left, in three steps so that the boots never meet."""
+    bit = lambda at, long: ease(np.clip((t - at) / long, 0, 1))
+    k, a1, b, a2 = bit(.1, .75), bit(.06, .28), bit(.32, .34), bit(.64, .28)
+    a = (a1 + a2) / 2
+    up = np.sin(np.pi * a1) + np.sin(np.pi * a2)
     p = dict(REST)
     yaw = 90
 
     def foot(side, w):
-        c = np.array([52.0 * side, 13])
+        c = np.array([(B.ANKLE[0] - S.NARROW) * side, B.ANKLE[1]])
         g = np.radians(-yaw * w)
         q = np.array([c[0] * np.cos(g) + c[1] * np.sin(g), -c[0] * np.sin(g) + c[1] * np.cos(g)])
         return q - c
     l, r = foot(1, a), foot(-1, b)
-    p.update(lx=l[0], ly=l[1], lz=13 * np.sin(np.pi * a), lyaw=yaw * a, rx=-r[0], ry=r[1], rz=13 * np.sin(np.pi * b), ryaw=-yaw * b, lp=14 * np.sin(np.pi * a), rp=20 * np.sin(np.pi * b))
+    p.update(lx=l[0], ly=l[1], lz=11 * up, lyaw=yaw * a, rx=-r[0], ry=r[1], rz=13 * np.sin(np.pi * b), ryaw=-yaw * b, lp=12 * up, rp=20 * np.sin(np.pi * b))
     lead = np.clip(k + 0.0, 0, 1)
     p.update(pry=yaw * lead, sy=20 * np.sin(np.pi * np.clip(t / .7, 0, 1)), hy=26 * np.sin(np.pi * np.clip(t / .62, 0, 1)), pz=-6 * np.sin(np.pi * k) - 1, px=0,
              lux=.55, rux=.55, look_x=10 * np.sin(np.pi * np.clip(t / .5, 0, 1)))
@@ -173,12 +177,17 @@ ACTIONS = {  # name -> function of time, frames, loops
     "Climb": (climb, 40, True), "Reach": (reach, 50, False), "Pick_Up": (pick_up, 56, False), "Push": (push, 40, True), "Pull_Lever": (pull_lever, 60, False), "Inspect": (inspect, 80, False)}
 
 
+# How far the ball of the foot is ahead of the ankle, the tip ahead of the ball, and the heel behind.
+AHEAD, TIP, HEEL = np.linalg.norm((B.BALL - B.ANKLE)[:2]), *FOOT_ENDS
+
+
 def clear(z, pitch, toes):
     """Lifts the ankle until the ball, the toes and the heel of the pitched foot are on the ground."""
-    ball = z + 52 - 40 * np.cos(pitch) - 43.7 * np.sin(pitch)
-    toe = ball - 3 * np.cos(pitch - toes) - 24 * np.sin(pitch - toes)
-    heel = z + 52 - 52 * np.cos(pitch) + 21 * np.sin(pitch)
-    return z + max(0, 12 - ball, 9 - toe, -heel)
+    up, low = B.ANKLE[2], B.BALL[2]
+    ball = z + up - (up - low) * np.cos(pitch) - AHEAD * np.sin(pitch)
+    toe = ball - (low - B.TOE[2]) * np.cos(pitch - toes) - TIP * np.sin(pitch - toes)
+    heel = z + up - up * np.cos(pitch) + HEEL * np.sin(pitch)
+    return z + max(0, low - ball, B.TOE[2] - toe, -heel)
 
 
 class Puppet:
@@ -219,13 +228,13 @@ class Puppet:
             m = 1 if s == "l" else -1
             pb["clavicle" + e].rotation_euler = (0, 0, r(p[s + "cl"]) * m)
             bone = self.rest["ctrl_foot" + e]
-            at = Vector((p[s + "x"] * m * SCALE, p[s + "y"] * SCALE, clear(p[s + "z"], r(p[s + "p"]), r(p[s + "t"])) * SCALE))
+            at = Vector(((p[s + "x"] - S.NARROW) * m * SCALE, p[s + "y"] * SCALE, clear(p[s + "z"], r(p[s + "p"]), r(p[s + "t"])) * SCALE))
             turn = Matrix.Rotation(r(p[s + "yaw"]) * m, 3, "Z") @ Matrix.Rotation(r(p[s + "p"]), 3, "X")
             pb["ctrl_foot" + e].matrix_basis = bone.inverted() @ (Matrix.Translation(at + bone.translation) @ turn.to_4x4() @ bone.to_3x3().to_4x4())
             pb["ball" + e].rotation_euler = (r(p[s + "t"]), 0, 0)
             pole = self.rest["ctrl_knee" + e]
             yaw = Matrix.Rotation(r(p["pry"] * 0.5 + p[s + "yaw"] * m * 0.5), 3, "Z")
-            q = yaw @ (pole.translation + Vector(((p["k" + s] * 2.2 + p[s + "x"] * .5) * m * SCALE, p[s + "y"] * .5 * SCALE - .1, p[s + "z"] * .6 * SCALE)))
+            q = yaw @ (pole.translation + Vector(((p["k" + s] * 2.2 + (p[s + "x"] - S.NARROW) * .5) * m * SCALE, p[s + "y"] * .5 * SCALE - .1, p[s + "z"] * .6 * SCALE)))
             pb["ctrl_knee" + e].matrix_basis = pole.inverted() @ Matrix.Translation(q) @ pole.to_3x3().to_4x4()
         self.update()
         for part, keys in (("upperarm", "u"), ("lowerarm", "f")):
@@ -244,15 +253,8 @@ class Puppet:
         self.update()
 
 
-# Round shapes the cloth keeps clear of: place at rest, the bones that carry it, radius.
-SOLIDS = [((36, 4, 240), {"thigh": .45, "pelvis": .55}, 50), ((47, 5, 200), {"thigh": .85, "pelvis": .15}, 54), ((52, 4, 165), {"thigh": .75, "calf": .25}, 55), ((54, 6, 132), {"calf": .6, "thigh": .4}, 51), ((53, 8, 92), {"calf": 1}, 27), ((56, 6, 40), {"foot": 1}, 24),
-          ((60, 4, 362), {"upperarm": 1}, 21), ((74, 5, 341), {"upperarm": 1}, 23), ((86, 4, 322), {"lowerarm": .6, "upperarm": .4}, 26), ((106, -2, 296), {"lowerarm": 1}, 20), ((120, -6, 268), {"hand": 1}, 13)]
-
-
 class Cloth:
     """Points of all chains, with their rest places, pulled back by length, shape and solids."""
-    SPEC = {"skirt": (.10, .35, .86), "tail": (.10, .45, .88), "tassel": (.05, .95, .92), "ribbon": (.22, .15, .86)}  # stiffness, how far it hangs, how much speed it keeps
-
     def __init__(self, puppet):
         self.p = puppet
         R = puppet.rest
@@ -264,12 +266,12 @@ class Cloth:
             pts += [R[n].translation / SCALE for n in bones]
             last = puppet.ob.data.bones[bones[-1]]
             pts.append(last.tail_local / SCALE)
-            self.chains.append((name, bones, k, len(bones) + 1, puppet.pb[bones[0]].parent.name, self.SPEC[name.split("_")[0]]))
+            self.chains.append((name, bones, k, len(bones) + 1, puppet.pb[bones[0]].parent.name, S.SPEC[name.split("_")[0]]))
         self.x0 = np.array([tuple(q) for q in pts])
         n = len(pts)
         self.stiff, self.hang, self.keep = np.zeros(n), np.zeros(n), np.zeros(n)
         self.fixed = np.zeros(n, bool)
-        for name, bones, k, m, par, (a, h, d) in self.chains:
+        for name, bones, k, m, par, (a, h, d, _, _) in self.chains:
             way = np.linspace(0, 1, m)
             self.stiff[k:k + m] = a * (1.6 - way)
             self.hang[k:k + m], self.keep[k:k + m] = h, d
@@ -279,22 +281,22 @@ class Cloth:
         a, b, off, room = [], [], [], []
         at = {c[0]: c for c in self.chains}
 
-        def watch(i, j, legs, arms, o=(0, 0, 0)):
-            a.append(i), b.append(j), off.append(o), room.append((legs, arms))
+        def watch(i, j, legs, o=(0, 0, 0)):
+            a.append(i), b.append(j), off.append(o), room.append(legs)
         for name, bones, k, m, *_ in self.chains:
-            legs, arms = {"skirt": (3, 0), "tail": (4, 0)}.get(name.split("_")[0], (0, 0))
+            legs, wide = S.SPEC[name.split("_")[0]][3:]
             s = -1 if name.endswith("_r") else 1
             for i in range(k + 1, k + m):
-                watch(i, i, legs, arms)
-                watch(i - 1, i, legs, arms)
-                if name.startswith("tail"):
-                    watch(i, i, 2, 0, (s * 9 * (i - k), -4 * (i - k), 6 * (i - k)))
+                watch(i, i, legs)
+                watch(i - 1, i, legs)
+                if wide:
+                    watch(i, i, 2, (s * wide * (i - k), -4 * (i - k), 6 * (i - k)))
         self.wa, self.wb, self.off, room = np.array(a), np.array(b), np.array(off, float), np.array(room, float)
         w0 = (self.x0[self.wa] + self.x0[self.wb]) / 2 + self.off
         self.solids = []
-        for place, by, r in SOLIDS:
+        for place, by, r in S.SOLIDS:
             arm = any("arm" in b or "hand" in b for b in by)
-            on = room[:, 1] if arm else room[:, 0]
+            on = 0 if arm else room
             for s, e in ((1, "_l"), (-1, "_r")):
                 q = np.array(place, float) * [s, 1, 1]
                 d = np.linalg.norm(w0 - q, axis=1)
@@ -379,7 +381,7 @@ class Cloth:
         return out
 
 
-HAIR = {"hair_top": .5, "hair_back": .8, "hair_side_l": 1, "hair_side_r": 1, "hair_bangs_l": .9, "hair_bangs_r": .9, "hair_ahoge_01": 1.4, "hair_ahoge_02": 2.2}
+HAIR = S.HAIR_SWAY
 
 
 def sway(puppet, state, last):
@@ -418,23 +420,51 @@ def key(puppet, f, names, face=True):
 
 def hang(puppet, turns, back):
     """Puts the bones of the cape where the sheet wants them. turns: bone -> turn, shift from rest.
-    back: the shoulder blades of that frame."""
+    back: the bones they hang from, in that frame."""
     R = puppet.rest
     full = {n: Matrix.Translation(Vector(t) * SCALE) @ Matrix([list(q) for q in r]).to_4x4() @ R[n] for n, (r, t) in turns.items()}
     for n, m in full.items():
         b = puppet.pb[n]
         up = b.parent.name
-        basis = (R[up].inverted() @ R[n]).inverted() @ (full[up] if up in full else back[n[-5:-3]]).inverted() @ m
+        basis = (R[up].inverted() @ R[n]).inverted() @ (full[up] if up in full else back[up]).inverted() @ m
         q = basis.to_quaternion()
         if b.rotation_quaternion.dot(q) < 0:
             q.negate()
         b.location, b.rotation_quaternion = basis.to_translation(), q
 
 
-def make(rig, only=None):
+def side_by_side(f, jobs):
+    """These jobs are plain numbers, without Blender, so the actions can be worked out in parallel."""
+    with multiprocessing.get_context("fork").Pool(min(4, os.cpu_count())) as pool:
+        return pool.map(f, jobs, chunksize=1)
+
+
+def give(p, room, i):
+    """Swings the arms away from the clothes as clearance.py asks for frame i."""
+    p = dict(p)
+    for s, (way, w) in room.items():
+        for c, k in zip("xyz", way):
+            p[s + "u" + c] += k * w[i]
+            p[s + "f" + c] += k * w[i] * clearance.FOREARM
+    return p
+
+
+def whole(p):
+    """The same pose with arm directions of length one."""
+    p = dict(p)
+    for s in ("lu", "lf", "ru", "rf"):
+        n = np.sqrt(sum(p[s + c] ** 2 for c in "xyz"))
+        for c in "xyz":
+            p[s + c] /= n
+    return p
+
+
+def make(rig, parts, only=None):
     pup = Puppet(rig)
+    arms = clearance.Arms(parts) if S.NEAR_HANDS else None
     cape = drape.Cape()
     capes = [n for k, c in S.CHAINS.items() if k.startswith("cape") for n in c]
+    roots = {pup.pb[n].parent.name for n in capes} - set(capes)
     seen = [b.name for b in rig.data.bones if b.use_deform and b.name not in capes]
     meshes = [o for o in rig.children if o.type == "MESH"]
     for o in meshes:
@@ -442,19 +472,33 @@ def make(rig, only=None):
     names = [b.name for b in pup.pb if b.name not in capes and not b.name.startswith(("ctrl_hand", "ctrl_elbow", "ctrl_eye_", "ctrl_face", "eye_", "skirt_drive", "tail_drive", "root", "thigh", "calf", "foot"))]
     if not rig.animation_data:
         rig.animation_data_create()
+    todo = {n: a for n, a in ACTIONS.items() if not only or n in only}
+    beats = {n: (lambda i, f=f, frames=frames, loop=loop: whole(f((i % frames) / frames if loop else max(i, 0) / frames))) for n, (f, frames, loop) in todo.items()}
+    # A first look at the clothes tells how far the hands have to stay away.
+    looks = []
+    for name, (_, frames, loop) in todo.items():
+        cloth, held, lt, lb = Cloth(pup), [], None, None
+        for i in range(-20 if loop else 0, frames + 1):
+            pup.body(beats[name](i))
+            tgt, balls = cloth.targets(), cloth.spheres()
+            cloth.step(tgt, balls, lt, lb)
+            lt, lb = tgt, balls
+            cloth.apply()
+            if i >= 0:
+                held.append({n: cloth.carry(n) for n in seen})
+        looks.append((held, [beats[name](i) for i in range(frames + 1)], loop))
+    rooms = side_by_side(arms.solve, looks) if S.NEAR_HANDS else [{}] * len(looks)
     jobs = []
-    for name, (f, frames, loop) in ACTIONS.items():
-        if only and name not in only:
-            continue
+    for (name, (_, frames, loop)), room in zip(todo.items(), rooms):
+        print("%-10s arms give way by %s" % (name, ", ".join("%s %.2f %s" % (s, w.max(), way) for s, (way, w) in room.items())), flush=True)
         act = bpy.data.actions.new(name)
         act.use_fake_user = True
         rig.animation_data.action = act
-        cloth, state, lt, lb = Cloth(pup), None, None, None
         warm = max(2 * frames, 50) if loop else 14
+        cloth, state, lt, lb = Cloth(pup), None, None, None
         poses, backs = [], []
         for i in range(-warm, frames + 1):
-            t = ((i % frames) / frames if loop else max(i, 0) / frames)
-            pup.body(f(t))
+            pup.body(give(beats[name](i), room, i % frames if loop else max(i, 0)))
             tgt, balls = cloth.targets(), cloth.spheres()
             cloth.step(tgt, balls, lt, lb)
             lt, lb = tgt, balls
@@ -463,13 +507,11 @@ def make(rig, only=None):
             if i >= 0:
                 key(pup, i + 1, names)
                 poses.append({n: cloth.carry(n) for n in seen})
-                backs.append({e: pup.pb["clavicle" + e].matrix.copy() for e in ("_l", "_r")})
+                backs.append({n: pup.pb[n].matrix.copy() for n in roots})
         jobs.append((act, frames, backs, (poses, loop)))
         act.use_frame_range = True
         act.frame_start, act.frame_end, act.use_cyclic = 1, frames + 1, loop
-    # The sheets are plain numbers, so the actions can be worked out side by side.
-    with multiprocessing.get_context("fork").Pool(min(4, os.cpu_count())) as pool:
-        done = pool.map(cape.solve, [j[3] for j in jobs], chunksize=1)
+    done = side_by_side(cape.solve, [j[3] for j in jobs])
     for (act, frames, backs, _), (turns, deep) in zip(jobs, done):
         print("%-10s the cape is at most %.1f px too near an arm" % (act.name, deep.max()), flush=True)
         rig.animation_data.action = act

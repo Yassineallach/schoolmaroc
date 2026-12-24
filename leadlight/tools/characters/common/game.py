@@ -1,9 +1,10 @@
-"""The version for a game engine: python game.py <THE_WAYFINDER.blend> <folder> [keep]
+"""The version for a game engine: python game.py <name> <file.blend> <folder> [keep]
 "keep" uses the textures already in the folder. Fewer triangles, two meshes, one material with a baked atlas, a clean skeleton with every action
 baked to it. Writes a GLB, an FBX, a lighter GLB and the textures."""
 import os
 import sys
 import time
+import who
 import bpy
 import numpy as np
 from mathutils import Matrix, Quaternion
@@ -160,14 +161,14 @@ def save(a, path, srgb):
 
 
 def material(folder):
-    m = bpy.data.materials.new("Wayfinder")
+    m = bpy.data.materials.new(who.TITLE)
     m.use_nodes = True
     t, b = m.node_tree, m.node_tree.nodes["Principled BSDF"]
     uv = t.nodes.new("ShaderNodeUVMap")
     uv.uv_map = "Atlas"
     c, r = t.nodes.new("ShaderNodeTexImage"), t.nodes.new("ShaderNodeTexImage")
-    c.image = bpy.data.images.load(f"{folder}/wayfinder_colour.png")
-    r.image = bpy.data.images.load(f"{folder}/wayfinder_orm.png")
+    c.image = bpy.data.images.load(f"{folder}/{who.NAME}_colour.png")
+    r.image = bpy.data.images.load(f"{folder}/{who.NAME}_orm.png")
     r.image.colorspace_settings.name = "Non-Color"
     s = t.nodes.new("ShaderNodeSeparateColor")
     for n in (c, r):
@@ -202,8 +203,8 @@ def dress(o, mat):
 def skeleton(rig):
     """A copy of the armature without controls, constraints and drivers."""
     data = rig.data.copy()
-    data.name = "Wayfinder_Skeleton"
-    new = bpy.data.objects.new("Wayfinder", data)
+    data.name = who.TITLE + "_Skeleton"
+    new = bpy.data.objects.new(who.TITLE, data)
     bpy.context.scene.collection.objects.link(new)
     only([new])
     bpy.ops.object.mode_set(mode="EDIT")
@@ -250,7 +251,7 @@ def actions(rig, new):
         out.use_fake_user = True
         new.animation_data_create()
         new.animation_data.action = out
-        slot = out.slots.new(id_type="OBJECT", name="Wayfinder")
+        slot = out.slots.new(id_type="OBJECT", name=who.TITLE)
         new.animation_data.action_slot = slot
         bag = out.layers.new("Layer").strips.new(type="KEYFRAME").channelbag(slot, ensure=True)
         t = np.arange(b - a + 1, dtype="f")
@@ -294,8 +295,8 @@ def textures(obs, folder):
     orm = np.stack([ao, maps["surface"][..., 1], maps["surface"][..., 2] * 0.45], -1)
     # The nearest colour runs on into the empty parts, so that no edge goes dark from afar.
     near = distance_transform_edt(~binary_erosion(on), return_distances=False, return_indices=True)
-    save(colour[tuple(near)], f"{folder}/wayfinder_colour.png", True)
-    save(orm[tuple(near)], f"{folder}/wayfinder_orm.png", False)
+    save(colour[tuple(near)], f"{folder}/{who.NAME}_colour.png", True)
+    save(orm[tuple(near)], f"{folder}/{who.NAME}_orm.png", False)
 
 
 def main(blend, folder, keep=False):
@@ -303,7 +304,7 @@ def main(blend, folder, keep=False):
     say = lambda *a: print("[%5.1f]" % (time.time() - t0), *a, flush=True)
     os.makedirs(folder, exist_ok=True)
     bpy.ops.wm.open_mainfile(filepath=blend)
-    rig = bpy.data.objects["Wayfinder_Rig"]
+    rig = bpy.data.objects[who.TITLE + "_Rig"]
     bpy.data.objects.remove(bpy.data.objects["Studio_Backdrop"])
     rig.data.pose_position = "REST"
     full = sum(tris(o) for o in rig.children if o.type == "MESH")
@@ -316,8 +317,8 @@ def main(blend, folder, keep=False):
         if o.data.shape_keys:
             o.data.shape_keys.animation_data_clear()
     names = [o.name for o in obs]
-    face = join([bpy.data.objects[n] for n in names if n in FACE], "Wayfinder_Face")
-    body = join([bpy.data.objects[n] for n in names if n not in FACE], "Wayfinder_Body")
+    face = join([bpy.data.objects[n] for n in names if n in FACE], who.TITLE + "_Face")
+    body = join([bpy.data.objects[n] for n in names if n not in FACE], who.TITLE + "_Body")
     if not keep:
         textures([face, body], folder)
         say("baked")
@@ -338,14 +339,14 @@ def main(blend, folder, keep=False):
     new.data.pose_position = "POSE"
     new.animation_data.action = bpy.data.actions["Idle-loop"]
     say("face", tris(face), "body", tris(body), "bones", len(new.data.bones), "keys", len(face.data.shape_keys.key_blocks) - 1)
-    export(new, [face, body], f"{folder}/wayfinder.glb")
+    export(new, [face, body], f"{folder}/{who.NAME}.glb")
     only([new, face, body], new)
-    bpy.ops.export_scene.fbx(filepath=f"{folder}/wayfinder.fbx", use_selection=True, object_types={"ARMATURE", "MESH"}, add_leaf_bones=False, bake_anim=True, bake_anim_use_all_actions=True,
+    bpy.ops.export_scene.fbx(filepath=f"{folder}/{who.NAME}.fbx", use_selection=True, object_types={"ARMATURE", "MESH"}, add_leaf_bones=False, bake_anim=True, bake_anim_use_all_actions=True,
                              bake_anim_use_nla_strips=False, bake_anim_simplify_factor=0.5, path_mode="COPY", embed_textures=True, mesh_smooth_type="FACE", use_tspace=False)
     say("exported")
-    bpy.ops.wm.save_as_mainfile(filepath=f"{folder}/wayfinder_game.blend", compress=True)
+    bpy.ops.wm.save_as_mainfile(filepath=f"{folder}/{who.NAME}_game.blend", compress=True)
     reduce(body, 0.36)
-    export(new, [face, body], f"{folder}/wayfinder_light.glb", anim=False)
+    export(new, [face, body], f"{folder}/{who.NAME}_light.glb", anim=False)
     say("light", tris(face) + tris(body))
 
 

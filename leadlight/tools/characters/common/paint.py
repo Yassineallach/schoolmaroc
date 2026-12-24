@@ -1,6 +1,7 @@
 """Painted colour on the points of a mesh: shade in the folds, and a second tint per part."""
 import numpy as np
 from lib import smooth, unit
+from looks import BLUSH
 
 
 def _edges(shape):
@@ -46,10 +47,9 @@ def spot(p, at, r):
 def skin(shape):
     """Blush on the cheeks, the nose and the ears."""
     p = shape.all()
-    q = p * [1, 1, 1]
+    q = p.copy()
     q[:, 0] = np.abs(q[:, 0])
-    return np.clip(0.42 * spot(q, (25, -40, 455), (10, 30, 6.5)) + 0.35 * spot(q, (0, -64, 461), (5, 12, 4)) + 0.30 * spot(q, (0, -52, 440), (7, 20, 3))
-                   + 0.85 * spot(q, (0, -52, 447.6), (6.5, 20, 1.5)), 0, 1)
+    return np.clip(sum(k * spot(q, at, r) for at, r, k in BLUSH), 0, 1)
 
 
 def ear(shape):

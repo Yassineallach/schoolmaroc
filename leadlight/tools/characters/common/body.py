@@ -1,19 +1,14 @@
 """The body under the clothes: trunk, arms and legs in a plain base layer, and the hands."""
+import functools
 import numpy as np
-from lib import Mesh, smooth, spline, tube, unit, normals
-
-# Joints of the character's left side. The rig uses the same numbers.
-HIP, KNEE, ANKLE = np.array([21.0, 4, 205]), np.array([40.0, 1, 128]), np.array([52.0, 13, 52])
-BALL, TOE = np.array([64.0, -29, 12]), np.array([70.0, -52, 9])
-CLAV, SHOULDER = np.array([8.0, -2, 400]), np.array([37.0, 3, 392])
-ELBOW, WRIST = np.array([78.0, 5, 337]), np.array([113.0, -5, 284])
-HAND = unit(np.array([0.50, -0.10, -0.86]))  # the way the hand points
+from lib import Mesh, smooth, spline, subdivided, tube, unit
+from sew import cast, triangles
+from looks import BALL as BALL_EYE, HIP, KNEE, ANKLE, BALL_JOINT as BALL, TOE, CLAV, SHOULDER, ELBOW, WRIST, HAND, HAND_SIZE, TRUNK, ARM_R, LEG_R
 
 
 def trunk():
     """Rings: z, half width, front y, back y."""
-    k = np.array([[196, 14, -10, 16], [203, 30, -27, 32], [215, 38, -33, 38], [240, 40.5, -34, 36], [268, 38, -34, 31], [300, 34.5, -34, 27],
-                  [325, 35, -35, 27], [350, 38.5, -36, 31], [372, 39.5, -33, 33], [388, 35, -27, 31], [398, 24, -21, 24], [404, 17, -18, 18]], float)
+    k = TRUNK
     a = np.linspace(0, 2 * np.pi, 28, endpoint=False)
     k = spline(k, 20, kind="pchip")
     c, s = np.cos(a), np.sin(a)
@@ -37,12 +32,12 @@ def limb(points, radii, n=14, rows=18, up=(0, -1, 0), flat=1.0):
 
 def arm():
     return limb([SHOULDER + [-6, 0, 2], SHOULDER, (SHOULDER + ELBOW) / 2, ELBOW, (ELBOW + WRIST) / 2, WRIST, WRIST + HAND * 4],
-                [10, 11.5, 10.5, 8.6, 8.8, 6.6, 6.2])
+                ARM_R)
 
 
 def leg():
     return limb([HIP + [0, 0, 6], HIP + [2, 0, -10], (HIP + KNEE) / 2, KNEE, (KNEE + ANKLE) / 2 + [0, 3, 6], ANKLE, ANKLE + [1, -2, -20]],
-                [17, 18, 16, 12.5, 12.0, 8.6, 9.5])
+                LEG_R)
 
 
 def facing(m):
@@ -54,10 +49,12 @@ def facing(m):
         m.f, m.uv = [f[::-1] for f in m.f], [u[::-1] for u in m.uv]
 
 
-def hand(curl=(0.16, 0.2, 0.24, 0.3), spread=1.0):
+@functools.cache
+def hand(spread=1.0):
     """A box-modelled hand: four fingers grow from the end of the palm and the thumb from its side.
     Points of the fingers carry tags: finger number plus the way along it."""
     m = Mesh()
+    size, curl = np.array(HAND_SIZE["palm"], float), HAND_SIZE["curl"]
     # Local axes: X from the little finger to the index, Y along the hand, Z out of its back.
     along = HAND
     back = unit(np.array([0.80, 0.25, 0.46]))  # the back of the hand looks out, and a little forward
@@ -67,7 +64,7 @@ def hand(curl=(0.16, 0.2, 0.24, 0.3), spread=1.0):
     if across[1] > 0:  # the thumb is in front
         across, hand_ = -across, -1.0
     o = WRIST + HAND * 1.0
-    place = lambda p: o + np.asarray(p, float) @ np.array([across, along, back])
+    place = lambda p: o + np.asarray(p, float) * size @ np.array([across, along, back])
     hollow = lambda x: -0.10 * (x / 8) ** 2 * 8  # the palm is a little hollow
 
     xs = {0: np.array([-5.8, -2.9, 0, 2.9, 5.8]), 1: np.array([-7.6, -3.8, 0, 3.8, 7.4]), 2: np.array([-9.0, -4.5, 0, 4.6, 9.0]),
@@ -126,8 +123,8 @@ def hand(curl=(0.16, 0.2, 0.24, 0.3), spread=1.0):
         return c, d, nrm
 
     ends = []
-    lens = [(11.0, 7.4, 6.4), (13.2, 9.0, 7.2), (14.2, 9.8, 7.6), (12.6, 8.8, 7.2)]
-    rads = [2.55, 2.85, 2.95, 2.95]
+    lens = np.array([(11.0, 7.4, 6.4), (13.2, 9.0, 7.2), (14.2, 9.8, 7.6), (12.6, 8.8, 7.2)]) * HAND_SIZE["long"]
+    rads = [r * HAND_SIZE["thick"] for r in (2.55, 2.85, 2.95, 2.95)]
     for f in range(4):  # from the little finger to the index
         ring = [top[3, f], top[3, f + 1], low[3, f + 1], low[3, f]]
         p = m.all()[ring].mean(0)
@@ -150,22 +147,23 @@ def hand(curl=(0.16, 0.2, 0.24, 0.3), spread=1.0):
     best = max(range(4), key=lambda k: sum(np.dot(q[(i + k) % 4], side * want[i][0] + nrm * want[i][1]) for i in range(4)))
     ring = [ring[(i + best) % 4] for i in range(4)]
     q = m.all()[ring] - p
-    ends.append(digit(ring, p, d, nrm, (8.5, 8.2, 7.0), 3.15, 0.28, 5))
+    ends.append(digit(ring, p, d, nrm, np.array((8.5, 8.2, 7.0)) * HAND_SIZE["long"] * 1.05, 3.15 * HAND_SIZE["thick"], 0.28, 5))
     w = [top[0], low[0]]
     wrist = list(w[0]) + list(w[1][::-1])
     quadring = m.all()[wrist]
-    inner = m.points(quadring - along * 9, 0.0)
+    inner = m.points(quadring - along * 9 * size[1], 0.0)
     for i in range(10):
         j = (i + 1) % 10
         quad([wrist[j], wrist[i], inner[i], inner[j]])
     facing(m)
-    nails = Mesh()
+    nails, skin = Mesh(), triangles(subdivided(m, 2))
     for k, (c, d, nrm) in enumerate(ends):
-        r = (rads + [3.15])[k]
+        r = (rads + [3.15 * HAND_SIZE["thick"]])[k]
         side = np.cross(d, nrm)
         u, v = np.meshgrid(np.linspace(-1, 1, 5), np.linspace(-1, 1, 5))
         x = u * np.sqrt(1 - v ** 2 / 2) * r * 0.62
         y = v * np.sqrt(1 - u ** 2 / 2) * r * 0.85
-        h = r * (0.93 - 0.42 * (x / r) ** 2 - 0.10 * smooth(0.2, 1, v))
-        nails.grid(c[None, None] - d * r * 0.95 + side * x[..., None] + d * y[..., None] + nrm * h[..., None], flip=False, tag=k + 1)
+        at = c[None, None] - d * r * 0.9 + side * x[..., None] + d * y[..., None]
+        g = cast(skin, at, nrm)
+        nails.grid(g + nrm * 0.2 * r * (1 - 0.5 * np.maximum(np.abs(u), np.abs(v)))[..., None], flip=False, tag=k + 1)
     return m, nails

@@ -1,4 +1,4 @@
-"""Shapes for the Wayfinder. Lengths are pixels of the reference sheet: x to the character's
+"""Shapes for the characters. Lengths are pixels of the reference sheet: x to the character's
 left, y to the back, z up from the soles."""
 import numpy as np
 from scipy.interpolate import CubicSpline, PchipInterpolator
@@ -181,6 +181,39 @@ class Mesh:
             edge(a[:, -1], b[:, -1], uv[:, -1], (not flip, False))
         return a, b
 
+    def slab(self, p, thick, mat=0, back=None, skip=None, flip=False, tag=0.0, rim=None):
+        """A sheet with thickness whose missing cells leave holes and ragged edges. skip and mat can
+        be grids with one entry for each cell."""
+        r, c = p.shape[0] - 1, p.shape[1] - 1
+        keep = np.ones((r, c), bool) if skip is None else ~np.asarray(skip)
+        mat = np.broadcast_to(mat, (r, c))
+        n = normals(p) * (-1 if flip else 1)
+        uv = lengths(p)
+        used = np.zeros(p.shape[:2], bool)
+        for a, b in ((0, 0), (0, 1), (1, 0), (1, 1)):
+            used[a:r + a, b:c + b] |= keep
+        tag = np.broadcast_to(np.reshape(tag, p.shape[:2]) if np.ndim(tag) else tag, p.shape[:2])
+        sides = []
+        for q in (p, p - n * thick):
+            i = np.full(p.shape[:2], -1)
+            i[used] = self.points(q[used], tag[used])
+            sides.append(i)
+        a, b = sides
+        for v, u in zip(*np.nonzero(keep)):
+            loop = [(v, u), (v, u + 1), (v + 1, u + 1), (v + 1, u)]
+            if flip:
+                loop = loop[::-1]
+            k = int(mat[v, u])
+            self.face([a[q] for q in loop], [uv[q] for q in loop], k)
+            self.face([b[q] for q in loop[::-1]], [uv[q] for q in loop[::-1]], k if back is None else back)
+            near = {((v, u), (v, u + 1)): (v - 1, u), ((v, u + 1), (v + 1, u + 1)): (v, u + 1), ((v + 1, u + 1), (v + 1, u)): (v + 1, u), ((v + 1, u), (v, u)): (v, u - 1)}
+            for s, t in zip(loop, loop[1:] + loop[:1]):
+                o = near.get((s, t)) or near[t, s]
+                if 0 <= o[0] < r and 0 <= o[1] < c and keep[o]:
+                    continue
+                self.face([a[t], a[s], b[s], b[t]], [uv[t], uv[s], uv[s] + 0.5, uv[t] + 0.5], k if rim is None else rim)
+        return a, b
+
     def all(self):
         return np.concatenate(self.v) if self.v else np.zeros((0, 3))
 
@@ -207,6 +240,44 @@ class Mesh:
 
     def both(self):
         return Mesh().add(self).add(self.mirror())
+
+
+def subdivided(m, times=1):
+    """The mesh as the Subdivision modifier would round it."""
+    p, faces = m.all(), m.f
+    for _ in range(times):
+        n = len(p)
+        mid = np.array([p[f].mean(0) for f in faces])
+        edge = {}
+        for k, f in enumerate(faces):
+            for a, b in zip(f, f[1:] + f[:1]):
+                edge.setdefault((min(a, b), max(a, b)), []).append(k)
+        ids = {e: n + len(faces) + i for i, e in enumerate(edge)}
+        halves = np.array([(p[a] + p[b]) / 2 if len(k) < 2 else (p[a] + p[b] + mid[k[0]] + mid[k[1]]) / 4 for (a, b), k in edge.items()])
+        F, R, c = np.zeros((n, 3)), np.zeros((n, 3)), np.zeros(n)
+        rim, rc = np.zeros((n, 3)), np.zeros(n)
+        for k, f in enumerate(faces):
+            F[f] += mid[k]
+            c[f] += 1
+        for (a, b), k in edge.items():
+            h = (p[a] + p[b]) / 2
+            for v in (a, b):
+                R[v] += h
+                if len(k) < 2:
+                    rim[v] += h
+                    rc[v] += 1
+        c = np.maximum(c, 1)[:, None]
+        new = np.where(rc[:, None] > 0, (rim + 2 * p) / (np.maximum(rc, 0)[:, None] + 2), (F / c + 2 * R / c + (c - 3) * p) / c)
+        out = []
+        for k, f in enumerate(faces):
+            for i, v in enumerate(f):
+                a, b = f[i - 1], f[(i + 1) % len(f)]
+                out.append([v, ids[min(v, b), max(v, b)], n + k, ids[min(v, a), max(v, a)]])
+        p, faces = np.vstack([new, mid, halves]), out
+    o = Mesh()
+    o.points(p)
+    o.f = faces
+    return o
 
 
 def lengths(p, closed=False):

@@ -1,10 +1,12 @@
-"""Builds THE_WAYFINDER.blend. Run with Blender's Python: python build.py <out.blend> [static]"""
+"""Builds the file of a character. Run with Blender's Python: python build.py <name> <out.blend> [static]"""
 import os
 import sys
 os.environ.setdefault("OMP_NUM_THREADS", "1")  # the cloth runs one process for each core
+import who
 import bpy
 import bmesh  # only there once bpy is loaded
 import mats
+import skeleton
 import parts
 import studio
 from scene import collection, mesh_object
@@ -35,31 +37,31 @@ def swatches(table):
             collection("MATERIALS/MAT_" + family).objects.link(ob)
 
 
-NOTES = """THE WAYFINDER
+NOTES = """THE {NAME}
 
 Size      1.3 m, faces -Y, feet at the origin.
 Actions   Idle, Walk, Run, Jump, Land, Turn_Left, Crouch, Climb, Reach, Pick_Up, Push, Pull_Lever, Inspect.
-          Pick one in the Action editor with Wayfinder_Rig selected.
+          Pick one in the Action editor with {Name}_Rig selected.
 Rest pose Armature data > Rest Position.
 Face      The box beside the head (ctrl_face) has a slider for each expression: Custom Properties.
 Eyes      Move ctrl_eyes. Eyes_Follow on ctrl_face turns that off.
 Legs      ctrl_foot_l/r move the feet, ctrl_knee_l/r aim the knees. IK_Leg on the foot control: 1 or 0.
 Arms      Turn the arm bones. For IK set IK_Arm to 1 on ctrl_hand_l/r.
-Cloth     Bone collection Secondary: cape, skirts, tail, tassels, ribbons, hair. The actions have the
-          motion of these keyed. The front skirts and the tail also follow the thighs by drivers.
+Cloth     Bone collection Secondary: {loose}. The actions have the motion of these keyed. The
+          skirts also follow the thighs by drivers.
 Materials The balls beside the character show each material, by family. They do not render.
 Detail    The Subdivision modifiers are off in the viewport and on in renders.
 """
 
 
 def notes():
-    bpy.data.texts.new("READ_ME").write(NOTES)
+    bpy.data.texts.new("READ_ME").write(NOTES.format(NAME=who.NAME.upper(), Name=who.TITLE, loose=skeleton.LOOSE))
 
 
 def make(rigged=True):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s = bpy.context.scene
-    s.name, s.render.fps = "THE_WAYFINDER", 30
+    s.name, s.render.fps = "THE_" + who.NAME.upper(), 30
     s.unit_settings.system = "METRIC"
     table = mats.make()
     all_parts = parts.parts()
@@ -69,7 +71,7 @@ def make(rigged=True):
     if rigged:
         import rig
         import anim
-        anim.make(rig.make(all_parts, obs))
+        anim.make(rig.make(all_parts, obs), all_parts)
         notes()
     return all_parts, obs
 

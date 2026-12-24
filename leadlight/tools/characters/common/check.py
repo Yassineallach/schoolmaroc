@@ -1,6 +1,7 @@
-"""Checks the finished file: python check.py <THE_WAYFINDER.blend>"""
+"""Checks the finished file: python check.py <name> <file.blend>"""
 import re
 import sys
+import who
 import bpy
 import numpy as np
 
@@ -13,7 +14,7 @@ def need(ok, what):
         bad.append(what)
 
 
-rig = bpy.data.objects["Wayfinder_Rig"]
+rig = bpy.data.objects[who.TITLE + "_Rig"]
 deform = {b.name for b in rig.data.bones if b.use_deform}
 s = bpy.context.scene
 total = 0

@@ -3,29 +3,15 @@ Every expression is the same mesh built again with other numbers."""
 import numpy as np
 from scipy.interpolate import CloughTocher2DInterpolator, PchipInterpolator
 from lib import Mesh, bump, smooth, spline, tube, unit
+from looks import RINGS, EYE, BALL, BALL_R, UPPER, LOWER, LID, BROW, BROW_THICK, MOUTH as LIPS, EAR_AT, EAR_SIZE, EAR_OUT, COLS, ZF, LASH, LASH_LOW, WING, EAR_DEEP, SMILE, relief
 
-# Rings from the crown to below the collar: front y z, side x y z, back y z, squareness of the front.
-RINGS = np.array([
-    [0, 550, 0, 0, 550, 0, 550, 2.0],
-    [-30, 545, 28, 2, 545, 32, 543, 2.0],
-    [-51, 532, 41, 2, 530, 46, 526, 2.1],
-    [-60, 512, 46, 2, 508, 54, 503, 2.3],
-    [-60, 495, 46, 2, 490, 53, 485, 2.6],
-    [-57, 480, 43.5, 1, 475, 48, 468, 2.8],
-    [-55.5, 468, 41.5, -2, 463, 40, 455, 2.7],
-    [-55, 456, 37.5, -6, 452, 30, 444, 2.45],
-    [-54, 446, 31.5, -13, 445, 23, 436, 2.25],
-    [-50.5, 437, 22.5, -21, 438.2, 17, 430, 2.1],
-    [-43, 431.8, 14, -17, 433.5, 15.5, 425, 2.0],
-    [-24, 431.5, 12.4, -3, 429, 15, 420, 2.0],
-    [-16.5, 424, 12.6, -1, 418, 15, 413, 2.0],
-    [-17, 412, 14.5, 0, 408, 16, 405, 2.0],
-    [-21, 398, 21, 2, 396, 19, 396, 2.0]], float)
 _ring = PchipInterpolator(np.arange(len(RINGS)), RINGS)
 SKIN, MOUTH = 0, 1
 
-EYE = np.array([20.6, 473.6])  # where the iris looks from, seen from the front
-BALL, BALL_R = np.array([13.7, -26.6, 473.6]), 26.0
+MZ = LIPS[1]
+# The block of the net that holds an eye: its middle and half its size.
+MID_EYE = np.array([(COLS[3] + COLS[12]) / 2 - 0.6, (ZF[8] + ZF[16]) / 2 + 0.5])
+HALF_EYE = np.array([(COLS[12] - COLS[3]) / 2 - 0.5, (ZF[8] - ZF[16]) / 2])
 
 
 def shell(a, s):
@@ -39,16 +25,6 @@ def shell(a, s):
     y = ys + np.where(front, yf - ys, ys - yb) * r * cs
     z = zs + np.where(front, zf - zs, zb - zs) * cs ** 2
     return np.stack([sx * r * sn, y, z], -1)
-
-
-def relief(x, z):
-    """How far the face stands out."""
-    x = np.abs(x)
-    nose = 5.2 * np.exp(-(x / 3.6) ** 2) * np.where(z > 459, np.exp(-((z - 459) / 5.0) ** 2), np.exp(-((z - 459) / 2.7) ** 2))
-    d = nose + 1.2 * bump(x, z, 0, 470, 6, 9) + 0.9 * bump(x, z, 3.1, 457, 1.9, 1.7)
-    d += -2.4 * bump(x, z, 17, 478, 11, 8) + 2.2 * bump(x, z, 23, 456, 11, 8) + 0.8 * bump(x, z, 18, 491, 12, 4)
-    d += 1.9 * bump(x, z, 0, 448, 9, 6) + 1.0 * bump(x, z, 2, 450.6, 4.2, 1.5) + 1.3 * bump(x, z, 0, 445.0, 5, 1.8)
-    return d - 1.3 * bump(x, z, 0, 441.3, 6, 2.0) + 1.6 * bump(x, z, 0, 435.5, 8, 4) - 0.5 * bump(x, z, 0, 453.4, 1.3, 1.6)
 
 
 _a, _s = np.meshgrid(np.linspace(-1.45, 1.45, 121), np.linspace(1.5, 9.4, 150))
@@ -66,20 +42,15 @@ def ball_y(x, z, r=BALL_R):
     return BALL[1] - np.sqrt(np.maximum(q, 9.0))
 
 
-UPPER = np.array([[12.8, 473.4], [15.0, 478.2], [19.0, 480.6], [24.0, 481.0], [29.5, 479.3], [35.4, 475.6]])
-LOWER = np.array([[12.8, 473.4], [14.6, 468.4], [18.6, 465.4], [23.5, 464.7], [30.0, 467.2], [35.4, 475.6]])
-
-
 def lids(shut=0.0, wide=0.0, squint=0.0):
     """Edges of the upper and the lower lid as curves of 41 points, from the inner corner out."""
     up, low = [spline(k, at=np.linspace(0, 1, 41)) for k in (UPPER, LOWER)]
-    mid = low + [0, 1.6] * np.sin(np.linspace(0, np.pi, 41))[:, None]
-    up = up + (mid - up) * shut + [0, 1.6 * wide] * np.sin(np.linspace(0, np.pi, 41))[:, None]
-    low = low + (mid - low) * min(1.0, shut + 0.9 * squint) + [0, 2.2 * squint] * np.sin(np.linspace(0, np.pi, 41))[:, None]
+    mid = low + [0, 1.6 * LID] * np.sin(np.linspace(0, np.pi, 41))[:, None]
+    up = up + (mid - up) * shut + [0, 1.6 * LID * wide] * np.sin(np.linspace(0, np.pi, 41))[:, None]
+    low = low + (mid - low) * min(1.0, shut + 0.9 * squint) + [0, 2.2 * LID * squint] * np.sin(np.linspace(0, np.pi, 41))[:, None]
     return up, low
 
 
-COLS = [0, 2.2, 4.8, 7.6, 11, 14.6, 18.2, 21.8, 25.4, 29, 32.6, 36.2, 39.6]
 EYE_COLS, EYE_ROWS = (3, 12), None
 MOUTH_COLS = (-4, 4)
 
@@ -90,10 +61,6 @@ def _columns():
     rest = np.linspace(at[-1], np.pi, 13)[1:]
     half = np.r_[at, rest]  # the last one is the middle of the back
     return np.r_[-half[1:-1][::-1], half], len(half) - 2
-
-
-ZF = [546.5, 540, 531, 521, 511, 503, 496.5, 491.5, 487.5, 484, 480.4, 476.8, 473.2, 469.6, 466, 462.6, 459.6, 456.8,
-      453.6, 450.8, 447.6, 444.4, 441.4, 438.2, 435.2]
 
 
 def _rows():
@@ -138,6 +105,7 @@ def head(shut=(0, 0), wide=0.0, squint=0.0, jaw=0.0, smile=0.0, pout=0.0, puff=0
         """Moves cheeks, jaw and corners of the mouth."""
         x, z = q[..., 0], q[..., 2]
         fr = smooth(-15, -35, q[..., 1])
+        z = z - MZ + 447.6
         low = smooth(449, 440, z) * smooth(415, 431, z) * fr * smooth(34, 14, np.abs(x))
         q = q.copy()
         q[..., 2] -= jaw * 5.5 * low
@@ -194,9 +162,9 @@ def head(shut=(0, 0), wide=0.0, squint=0.0, jaw=0.0, smile=0.0, pout=0.0, puff=0
         q[:, 0] *= side
         up, low = lids(lid, wide, squint)
         ref_up, ref_low = lids()
-        loop, ang = _pick(ref_up, ref_low, np.array([24.0, 473.8]), None)
+        loop, ang = _pick(ref_up, ref_low, MID_EYE + [1, -0.2], None)
         now = np.vstack([up, low[::-1][1:-1]])
-        want = np.arctan2((q[:, 2] - 474.0) / 13.0, (q[:, 0] - 23.0) / 15.5)
+        want = np.arctan2((q[:, 2] - MID_EYE[1]) / HALF_EYE[1], (q[:, 0] - MID_EYE[0]) / HALF_EYE[0])
         order = np.argsort(ang)
         full = np.r_[ang[order] - 2 * np.pi, ang[order], ang[order] + 2 * np.pi]
         rim = np.stack([np.interp(want, full, np.tile(now[order, i], 3)) for i in (0, 1)], -1)
@@ -206,7 +174,7 @@ def head(shut=(0, 0), wide=0.0, squint=0.0, jaw=0.0, smile=0.0, pout=0.0, puff=0
             skin = face_y(xz[:, 0], xz[:, 1])
             on = ball_y(xz[:, 0], xz[:, 1]) - 1.1
             y = skin + (on - skin) * smooth(0.25, 0.95, t)
-            above = smooth(474, 480, q[:, 2])
+            above = smooth(MID_EYE[1], MID_EYE[1] + 6 * LID, q[:, 2])
             y += {0.62: 0.9, 0.84: -0.5}.get(t, 0) * above  # the fold over the lid
             y = np.minimum(y, on - 0.5 * (1 - t))
             rings.append(expression(np.stack([xz[:, 0] * side, y, xz[:, 1]], -1)))
@@ -216,10 +184,10 @@ def head(shut=(0, 0), wide=0.0, squint=0.0, jaw=0.0, smile=0.0, pout=0.0, puff=0
 
     border = _border(MR, mouth_cols)
     q = np.array([p[b] for b in border])
-    want = np.arctan2((q[:, 2] - 447.6) / 8.0, q[:, 0] / 11.0)
-    w = 7.2 * (1 + 0.14 * smile - 0.28 * pout)
+    want = np.arctan2((q[:, 2] - MZ) / 8.0, q[:, 0] / (LIPS[0] + 3.8))
+    w = LIPS[0] * (1 + 0.14 * smile - 0.28 * pout)
     ca, sa = np.cos(want), np.sin(want)
-    line = 447.5 - 0.35 * (1 - (ca) ** 2) + (1.7 * smile + 0.25) * np.abs(ca) ** 2.5 - 0.2
+    line = MZ - 0.1 - 0.35 * (1 - (ca) ** 2) + (1.7 * smile + SMILE) * np.abs(ca) ** 2.5 - 0.2
     gap = -0.12 + pout * 1.1 + jaw * 0.1
     rim = np.stack([w * np.sign(ca) * np.abs(ca) ** 0.8, line + np.where(sa > 0, gap + 0.3 * jaw, -gap) * np.abs(sa) ** 0.7 * np.sign(sa) * np.sign(sa)], -1)
     rings = []
@@ -248,7 +216,7 @@ def head(shut=(0, 0), wide=0.0, squint=0.0, jaw=0.0, smile=0.0, pout=0.0, puff=0
 def eyeball(r=BALL_R):
     """The white of the character's left eye: the front part of a ball."""
     m = Mesh()
-    t, a = np.linspace(0.08, 1.15, 9), np.linspace(0, 2 * np.pi, 24, endpoint=False)
+    t, a = np.linspace(0.08, 1.35, 10), np.linspace(0, 2 * np.pi, 24, endpoint=False)
     d = np.array([[[np.sin(i) * np.cos(j), -np.cos(i), np.sin(i) * np.sin(j)] for j in a] for i in t])
     g = m.grid(BALL + r * d, closed=True, flip=True)
     m.cap(g[0], flip=False, dome=0.02)
@@ -290,24 +258,23 @@ def lashes(shut=0.0, wide=0.0, squint=0.0):
         back = front[[2, 0]] + [0, 1.6, 0]
         m.grid(np.concatenate([front, back, front[:1]]), flip=off > 0)
 
-    tip = up[-1] + [2.6, 1.5 - 1.5 * shut]
+    tip = up[-1] + [2.6 * WING, (1.5 - 1.5 * shut) * WING]
     top = np.vstack([up, tip])
-    strip(top, lambda t: 0.5 + 2.9 * smooth(0, 0.35, t) * (1 - 0.9 * smooth(0.8, 1, t)), 1, 16)
-    strip(low[20:], lambda t: 0.15 + 0.6 * smooth(0.0, 0.8, t) * smooth(1.05, 0.85, t), -1, 8)
+    strip(top, lambda t: LASH * (0.5 + 2.9 * smooth(0, 0.35, t) * (1 - 0.9 * smooth(0.8, 1, t))), 1, 16)
+    strip(low[20:], lambda t: 0.15 + LASH_LOW * 0.6 * smooth(0.0, 0.8, t) * smooth(1.05, 0.85, t), -1, 8)
     return m
 
 
 def brow(lift=0.0, tilt=0.0):
     """The character's left eyebrow. tilt above 0 is angry, below 0 sad."""
     m = Mesh()
-    k = np.array([[10.6, 490.6], [14, 492.2], [20, 494.0], [27, 493.2], [33.5, 489.2]])
-    p = spline(k, 12)
+    p = spline(BROW, 12)
     t = np.linspace(0, 1, 12)
     p[:, 1] += 3.2 * lift * (0.6 + 0.4 * np.sin(t * np.pi)) - 3.4 * tilt * (1 - t) + 1.2 * tilt * t
     p[:, 0] -= 1.2 * max(tilt, 0) * (1 - t)
     y = face_y(p[:, 0], p[:, 1])
     path = np.stack([p[:, 0], y - 0.4, p[:, 1]], -1)
-    r = 1.9 * smooth(-0.12, 0.2, t) * (1 - 0.86 * smooth(0.45, 1, t))
+    r = BROW_THICK * smooth(-0.12, 0.2, t) * (1 - 0.86 * smooth(0.45, 1, t))
     ring = tube(path, r, 6, up=(0, -1, 0), flat=0.5)
     m.rod(ring[:, ::-1], dome=0.2)
     return m
@@ -329,9 +296,10 @@ def ear():
         e = c + (edge - c) * t
         if 2 <= k <= 5:
             h = h * (1 - 0.8 * smooth(0.2, 0.9, front)) + 0.4 * smooth(0.2, 0.9, front)
+        h = h * (EAR_DEEP if k < 8 else 1)
         # The ear stands off the head, more at its back and top.
-        out = 47.0 + 0.30 * (e[:, 0] + 6) + 0.10 * e[:, 1] + h
-        rows.append(np.stack([out, 4.2 + e[:, 0] - 0.06 * e[:, 1], 470.5 + e[:, 1]], -1))
+        out = EAR_AT[0] + EAR_SIZE * (EAR_OUT * (e[:, 0] + 6) + 0.10 * e[:, 1] + h)
+        rows.append(np.stack([out, EAR_AT[1] + EAR_SIZE * (e[:, 0] - 0.06 * e[:, 1]), EAR_AT[2] + EAR_SIZE * e[:, 1]], -1))
     g = m.grid(np.array(rows), closed=True, flip=True, tag=np.repeat(np.linspace(0, 1, len(prof)), n))
     m.cap(g[0], dome=0.0)
     return m
@@ -340,8 +308,8 @@ def ear():
 def teeth_and_tongue():
     m = Mesh()
     a = np.linspace(-1.0, 1.0, 11)
-    arc = np.stack([6.8 * np.sin(a), -53 + 7 * (1 - np.cos(a)), np.full(11, 449.6)], -1)
+    arc = np.stack([6.8 * np.sin(a), -53 + 7 * (1 - np.cos(a)), np.full(11, MZ + 2.0)], -1)
     m.cloth(np.stack([arc, arc - [0, 0, 2.6]]), 1.0, 0, flip=True)
-    t = spline([[0, -38, 444], [0, -45, 445.2], [0, -51, 443.6]], 6)
+    t = spline([[0, -38, MZ - 3.6], [0, -45, MZ - 2.4], [0, -51, MZ - 4]], 6)
     m.rod(tube(t, [3.2, 4.4, 4.8, 4.4, 3.4, 1.6], 10, flat=0.42), 1, dome=0.8)
     return m

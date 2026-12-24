@@ -1,15 +1,14 @@
-"""Bones and weights, in reference pixels and without Blender. Every bone bends toward its `z` when
-it turns about its x axis: legs, arms and spine forward, fingers toward the palm, cloth outward."""
+"""The bones that all characters share, and rules that give weights: each takes points and tags
+and gives bone -> weight. Lengths are reference pixels, without Blender. Every bone bends toward its `z`
+when it turns about its x axis: legs, arms and spine forward, fingers toward the palm, cloth outward."""
 import numpy as np
-from lib import patch, smooth, unit
+from lib import smooth, unit
 import body as B
-import cloth as K
 
 FWD, BACK = (0, -1, 0), (0, 1, 0)
 SPINE = {"pelvis": 215, "spine_01": 295, "spine_02": 331, "spine_03": 366, "neck_01": 403, "head": 432}
 FINGERS = {5: "thumb", 1: "index", 2: "middle", 3: "ring", 4: "pinky"}
-CAPE = ("cape_front", "cape_front_side", "cape_side", "cape_back_side", "cape_back")
-CAPE_U, CAPE_V = (0.04, 0.27, 0.5, 0.73, 0.96), (0.05, 0.2, 0.35, 0.51, 0.67, 0.84, 1.0)
+SPINE_Y = {"pelvis": 2, "spine_01": 1, "spine_02": 0, "spine_03": -1, "neck_01": 1, "head": -2}
 
 
 def finger_joints():
@@ -27,41 +26,18 @@ def finger_joints():
     return out
 
 
-def cape_points():
-    """Joints of the cape, column by column, on the side of the character's left arm."""
-    g = patch(K.cape_net(), len(CAPE_V), len(CAPE_U), au=np.array(CAPE_U), av=np.array(CAPE_V))
-    return g.transpose(1, 0, 2)
-
-
-CHAINS = {}  # chains that swing: name -> bones
-
-
-def bones():
-    """name -> head, tail, parent, z axis, group."""
-    out = {}
-
-    def add(name, head, tail, parent, z, group="Body"):
-        out[name] = (np.asarray(head, float), np.asarray(tail, float), parent, np.asarray(z, float), group)
-
-    def run(name, pts, parent, z, group="Secondary", swing=True):
-        names = ["%s_%02d" % (name, k + 1) for k in range(len(pts) - 1)]
-        for k, n in enumerate(names):
-            add(n, pts[k], pts[k + 1], parent if k == 0 else names[k - 1], z[k] if np.ndim(z) == 2 else z, group)
-        if swing:
-            CHAINS[name] = names
-        return names
+def core(add):
+    """The bones that every character has."""
     add("root", (0, 0, 0), (0, 0, 30), None, FWD)
-    y = {"pelvis": 2, "spine_01": 1, "spine_02": 0, "spine_03": -1, "neck_01": 1, "head": -2}
     names = list(SPINE)
     for a, b in zip(names, names[1:] + [None]):
-        tail = (0, y[b], SPINE[b]) if b else (0, -4, 520)
-        add(a, (0, y[a], SPINE[a]), tail, "root" if a == "pelvis" else names[names.index(a) - 1], FWD)
+        tail = (0, SPINE_Y[b], SPINE[b]) if b else (0, SPINE_Y[a] - 2, SPINE[a] + 88)
+        add(a, (0, SPINE_Y[a], SPINE[a]), tail, "root" if a == "pelvis" else names[names.index(a) - 1], FWD)
     fj = finger_joints()
     palm = -unit(np.array([0.80, 0.25, 0.46]))
-    cape = cape_points()
     for s, e in ((1, "_l"), (-1, "_r")):
         m = np.array([s, 1, 1.0])
-        add("eye" + e, (13.7 * s, -26.6, 473.6), (13.7 * s, -56, 473.6), "head", (0, 0, 1), "Face")
+        add("eye" + e, B.BALL_EYE * m, (B.BALL_EYE - [0, 29.4, 0]) * m, "head", (0, 0, 1), "Face")
         add("clavicle" + e, B.CLAV * m, B.SHOULDER * m, "spine_03", FWD)
         add("upperarm" + e, B.SHOULDER * m, B.ELBOW * m, "clavicle" + e, FWD)
         add("lowerarm" + e, B.ELBOW * m, B.WRIST * m, "upperarm" + e, FWD)
@@ -74,26 +50,24 @@ def bones():
         add("calf" + e, B.KNEE * m, B.ANKLE * m, "thigh" + e, FWD)
         add("foot" + e, B.ANKLE * m, B.BALL * m, "calf" + e, (0, 0, 1))
         add("ball" + e, B.BALL * m, B.TOE * m, "foot" + e, (0, 0, 1))
-        # Cloth that hangs over the legs starts at a bone that a driver turns with the thigh.
-        add("skirt_drive" + e, (26 * s, -48, 293), (26 * s, -48, 280), "pelvis", FWD, "Secondary")
-        run("skirt" + e, np.array([[26, -52, 293], [28, -57, 249], [31, -62, 206], [35, -65, 158]]) * m, "skirt_drive" + e, FWD)
-        add("tail_drive" + e, (24 * s, 40, 292), (24 * s, 40, 279), "pelvis", BACK, "Secondary")
-        run("tail" + e, np.array([[19, 42, 292], [28, 52, 245], [36, 60, 195], [42, 63, 140]]) * m, "tail_drive" + e, BACK)
-        run("ribbon" + e, np.array([[16, 22, 427], [40, 40, 437.5], [66, 65, 415]]) * m, "spine_03", (0.3 * s, 0.5, 0.8))
-        run("tassel" + e, np.array([[31, -53, 309], [31, -57, 277], [31, -58, 246]]) * m, "pelvis", FWD)
-        for c, name in enumerate(CAPE):
-            q = cape[c] * m
-            mid = np.array([30.0 * s, 0, 0])
-            z = np.array([unit(((q[k] + q[k + 1]) / 2 - mid) * [1, 1, 0]) for k in range(len(q) - 1)])
-            run(name + e, q, "clavicle" + e, z)
-        add("hair_side" + e, (30 * s, 0, 530), (52 * s, 6, 490), "head", (s, 0, 0.2), "Secondary")
-        add("hair_bangs" + e, (8 * s, -38, 544), (30 * s, -58, 500), "head", FWD, "Secondary")
-    add("skirt_drive", (0, -46, 293), (0, -46, 280), "pelvis", FWD, "Secondary")
-    run("skirt_front", np.array([[0, -50, 293], [0, -57, 247], [0, -64, 200], [0, -69, 150], [0, -72, 98]]), "skirt_drive", FWD)
-    add("hair_top", (0, -10, 545), (0, 35, 552), "head", (0, 0, 1), "Secondary")
-    add("hair_back", (0, 40, 525), (0, 58, 470), "head", BACK, "Secondary")
-    run("hair_ahoge", np.array([[0.5, -31, 547], [-5.5, -39, 566], [20, -28, 573]]), "head", (0, -1, 0), swing=False)
-    return out
+
+
+class Bones:
+    """Collects bones: name -> head, tail, parent, z axis, group. Chains that swing are listed by name."""
+
+    def __init__(self):
+        self.out, self.chains = {}, {}
+
+    def add(self, name, head, tail, parent, z, group="Body"):
+        self.out[name] = (np.asarray(head, float), np.asarray(tail, float), parent, np.asarray(z, float), group)
+
+    def run(self, name, pts, parent, z, group="Secondary", swing=True):
+        names = ["%s_%02d" % (name, k + 1) for k in range(len(pts) - 1)]
+        for k, n in enumerate(names):
+            self.add(n, pts[k], pts[k + 1], parent if k == 0 else names[k - 1], z[k] if np.ndim(z) == 2 else z, group)
+        if swing:
+            self.chains[name] = names
+        return names
 
 
 # ---- weights: each takes points and tags and gives bone -> weight ----
@@ -236,65 +210,6 @@ def rows(p, zs, names, blend=0.5):
     return out
 
 
-def skirt_front(p, t):
-    w = rows(p, [293, 247, 200, 150, 98], ["skirt_front_%02d" % k for k in (1, 2, 3, 4)])
-    return mix(w, spine(p), smooth(282, 292, p[:, 2]))
-
-
-def skirt_side(p, t):
-    w = sided(p, lambda q: rows(q, [293, 249, 206, 158], ["skirt*_%02d" % k for k in (1, 2, 3)]))
-    return mix(w, spine(p), smooth(282, 292, p[:, 2]))
-
-
-def skirt_marks(p, t):
-    return mix(skirt_front(p, t), skirt_side(p, t), (np.abs(p[:, 0]) > 14.6).astype(float))
-
-
-def tail(p, t):
-    left = smooth(-14, 14, p[:, 0])
-    a = rows(p, [292, 245, 195, 140], ["tail_l_%02d" % k for k in (1, 2, 3)])
-    b = rows(p, [292, 245, 195, 140], ["tail_r_%02d" % k for k in (1, 2, 3)])
-    return mix(mix(b, a, left), spine(p), smooth(280, 291, p[:, 2]))
-
-
-def tassel(p, t):
-    w = sided(p, lambda q: rows(q, [309, 277, 246], ["tassel*_01", "tassel*_02"], 0.3))
-    return mix(w, spine(p), smooth(300, 307, p[:, 2]))
-
-
-def ribbon(p, t):
-    w = sided(p, lambda q: chain(q, [[16, 22, 427], [40, 40, 437.5], [66, 65, 415]], ["ribbon*_01", "ribbon*_02"], [14]))
-    return mix(w, collar(p, t), smooth(24, 14, np.abs(p[:, 0])))
-
-
-def collar(p, t):
-    k = 0.55 * smooth(408, 432, p[:, 2])
-    return mix(trunk(p, t), {"neck_01": np.ones(len(p))}, k)
-
-
-def mantle(p, t):
-    x = np.abs(p[:, 0])
-    arm = 0.62 * smooth(44, 100, x)
-    w = mix({"spine_03": np.ones(len(p))}, sided(p, lambda q: {"clavicle*": np.ones(len(q))}), 0.7 * smooth(18, 52, x))
-    w = mix(w, {"neck_01": np.ones(len(p))}, 0.4 * smooth(408, 425, p[:, 2]))
-    return mix(w, sided(p, lambda q: {"upperarm*": np.ones(len(q))}), arm)
-
-
-def cape(p, t):
-    """Each point is shared by the four nearest bones of the net."""
-    nv, nu = 30, 37
-    k = np.arange(len(p)) % (nv * nu)
-    v, u = (k // nu) / (nv - 1), (k % nu) / (nu - 1)
-    left = np.arange(len(p)) < len(p) // 2
-    mids = (np.array(CAPE_V[:-1]) + CAPE_V[1:]) / 2
-
-    def hats(x, at):
-        return np.array([np.interp(x, at, row) for row in np.eye(len(at))])
-    a, b = hats(u, CAPE_U), hats(v, mids)
-    out = {"%s%s_%02d" % (name, e, r + 1): a[c] * b[r] * on for c, name in enumerate(CAPE) for r in range(len(mids)) for e, on in (("_l", left), ("_r", ~left))}
-    return mix(out, mantle(p, t), smooth(0.14, 0.03, v))
-
-
 def head(p, t):
     up = np.maximum(smooth(420, 438, p[:, 2]), smooth(-22, -32, p[:, 1]) * smooth(424, 430, p[:, 2]))
     low = smooth(412, 398, p[:, 2])
@@ -320,15 +235,8 @@ def ahoge(p, t):
     return mix(mix(skull(p, t), {"hair_ahoge_01": np.ones(len(p))}, smooth(0.0, 0.25, t)), {"hair_ahoge_02": np.ones(len(p))}, smooth(0.3, 0.75, t))
 
 
-RULES = dict(trunk=trunk, waist=trunk, arm=arm, sleeve=arm, cuff=arm, hand=hand, leg=leg, trousers=trousers, shin=shin, boot=boot, shoe=shoe, skirt_front=skirt_front, skirt_side=skirt_side,
-             skirt_marks=skirt_marks, tail=tail, tassel=tassel, ribbon=ribbon, collar=collar, mantle=mantle, cape=cape, head=head, skull=skull, eyes=eyes, Hair_Ahoge=ahoge,
-             Hair_Top=hair("hair_top"), Hair_Back=hair("hair_back"), Hair_Side_L=hair("hair_side_l"), Hair_Side_R=hair("hair_side_r"), Hair_Bangs_L=hair("hair_bangs_l"),
-             Hair_Bangs_R=hair("hair_bangs_r"))
-
-
-def weights(move, p, t):
+def limited(w, p, move):
     """At most four bones for a point, adding up to one."""
-    w = RULES[move](p, t)
     names = sorted(w)
     a = np.stack([np.broadcast_to(w[n], len(p)) for n in names], 1).astype(float)
     if a.shape[1] > 4:
