@@ -1,6 +1,7 @@
 shader_type spatial;
 // The sky far below the islands: heaps of lit cloud over open blue, drawn out by the wind.
 render_mode unshaded, shadows_disabled, fog_disabled;
+global uniform float bloom;  // 1 where bright things shine beyond white, for the glow to pick up
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform sampler2D banks : filter_linear_mipmap, repeat_enable;  // light, where a second layer lies, cover, bright rims
 uniform vec3 cream : source_color = vec3(1.0, 0.95, 0.88);  // where the light falls
@@ -33,7 +34,7 @@ void fragment() {
 	float streak = texture(noise, vec2(place.x * 0.011 + place.z * 0.009, (place.x - place.z) * 0.0011)).b;
 	vec3 sky = mix(deep, mix(cream, rose, max(0.25, clear)), 0.34 * smoothstep(0.45, 0.85, wide.r + 0.25 * b.b));
 	sky *= 1.0 + 0.2 * (streak - 0.5);
-	sky += vec3(0.85, 0.88, 1.0) * stars * (star(place.xz * 0.55) + 0.8 * star(place.xz * 1.1 + 7.0));
+	sky += vec3(0.85, 0.88, 1.0) * stars * (1.0 + 1.2 * bloom) * (star(place.xz * 0.55) + 0.8 * star(place.xz * 1.1 + 7.0));
 	// Rose where the light is low, cream where it falls full, and shade in the folds.
 	float warm = smoothstep(0.38, 0.78, b.g * 0.5 + wide.b * 0.6 - 0.08);
 	vec3 bank = mix(shade, rose, smoothstep(0.08, 0.5, b.r));

@@ -306,6 +306,7 @@ func _stream() -> void:
 			await get_tree().process_frame
 		check(want.all(func(k: int) -> bool: return w._lands.has(k)), "all islands around %d get built" % (i + 1))
 		check(w._lands.size() <= 7 and w._builder.mats.size() == w._lands.size(), "those out of sight of %d are dropped" % (i + 1))
+	_effects(w)
 	check(w._bridges.size() < w._lands.size() + 1, "bridges go with their islands")
 
 
@@ -419,3 +420,25 @@ func _springs() -> void:
 			check(least > 0.12, "the coat stays off a raised leg: %.3f" % least)
 	print("world: springs take %.2f ms a frame" % (spent / 300000.0))
 	h.queue_free()
+
+
+## Battery has neither depth nor bloom, and a phone that falls behind gives up one thing at a time.
+func _effects(w: World) -> void:
+	var was: String = Save.settings.quality
+	for q: String in ["battery", "balanced", "best"]:
+		w.set_quality(q)
+		check((w._relief > 0) == (q != "battery") and w._air.glow_enabled == (q != "battery"), "depth and bloom fit the quality " + q)
+	Save.settings.quality = "balanced"
+	w.set_quality("balanced")
+	var lost: Array[String] = []
+	for k in 12:
+		w._spent = 0.0
+		w._frames = 0
+		for each in 3:
+			w._keep_pace(0.6)
+		for part: Array in [["depth", w._relief == 0], ["size", get_viewport().scaling_3d_scale <= 0.65], ["bloom", not w._air.glow_enabled], ["shadows", not w._sun.shadow_enabled]]:
+			if part[1] and part[0] not in lost:
+				lost.append(part[0])
+	check(lost == ["depth", "size", "bloom", "shadows"], "a slow phone gives up depth, size, bloom and shadows in turn: %s" % [lost])
+	Save.settings.quality = was
+	w.set_quality(was)

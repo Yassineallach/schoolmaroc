@@ -46,6 +46,7 @@ def cracks(side, n, warp):
 
 def save(name, *channels):
     a = np.dstack([np.clip(c, 0, 1) for c in channels])
+    a = a[..., 0] if len(channels) == 1 else a
     Image.fromarray((a * 255).astype("uint8")).save(OUT / name, **({"quality": 90} if name.endswith("jpg") else {}))
 
 
@@ -61,6 +62,21 @@ def granite():
     # Dark pits beside the veins.
     tone -= 0.16 * smooth(ndimage.gaussian_filter(veins, 3, mode="wrap"), 0.1, 0.4) * (1 - veins)
     save("story_granite.jpg", tone, broad, fog(side, 9, 3))
+
+
+def heights():
+    """How far the plates of a rock stand out between its cracks. Its cracks are those of granite, so both start alike."""
+    global rng
+    rng = np.random.default_rng(8)
+    side = 512
+    far, shade = cracks(side, 26, 0.16)
+    fine, chip = cracks(side, 90, 0.1)
+    broad = fog(side, 3, 4)
+    grain = fog(side, 40, 3, 0.7)
+    lean = ndimage.gaussian_filter(shade, 9, mode="wrap")
+    high = smooth(far, 0.0, 0.2) * (0.5 + 0.3 * shade + 0.12 * lean) + 0.1 * smooth(fine, 0.0, 0.1) * (0.4 + 0.6 * chip) + 0.1 * (grain - 0.5) + 0.08 * broad
+    high = ndimage.gaussian_filter(high, 0.8, mode="wrap")
+    save("story_heights.png", (high - high.min()) / (high.max() - high.min()))
 
 
 def turf():
@@ -207,6 +223,6 @@ def flags():
     save("story_flags.png", joint, shade, np.zeros_like(joint))
 
 
-MAKE = {f.__name__: f for f in (flags, granite, turf, leaves, needles, clouds)}
+MAKE = {f.__name__: f for f in (flags, granite, heights, turf, leaves, needles, clouds)}
 for name in sys.argv[2:] or MAKE:
     MAKE[name]()

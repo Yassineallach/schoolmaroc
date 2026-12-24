@@ -9,6 +9,12 @@ float grey(vec3 c) {
 	return dot(c, vec3(0.3, 0.59, 0.11));
 }
 
+// Light beyond white for bloom to spread. The strongest part of a colour grows most, so that amber does not turn yellow.
+vec3 flare(vec3 c) {
+	float top = max(max(c.r, c.g), max(c.b, 0.001));
+	return c * c * c / (top * top);
+}
+
 // Paints a picture in a few flat tones.
 vec3 flat_tones(vec3 c, float steps) {
 	float g = sqrt(grey(c));

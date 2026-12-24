@@ -90,10 +90,11 @@ func set_for(island: int) -> Dictionary:
 	out.Grass.set_shader_parameter("low", Color(season.ground[0]).darkened(0.1))
 	out.Grass.set_shader_parameter("high", Color(season.ground[1]))
 	out.PathRocks.set_shader_parameter("tint", Color(season.rock[0]) * 2.0)
-	out.MI_WindowGlass = material("prop", {"skin": picture("plaster"), "tint": Color("ffb84e"), "glow": 0.9})
-	out.light = material("prop", {"skin": picture("plaster"), "tint": Color("ffc460"), "glow": 0.9, "size": 0.5, "painted": 1.0})
+	out.MI_WindowGlass = material("prop", {"skin": picture("plaster"), "tint": Color("ffb84e"), "glow": 0.9, "shine": 2.0})
+	out.light = material("prop", {"skin": picture("plaster"), "tint": Color("ffc460"), "glow": 0.9, "shine": 2.0, "size": 0.5, "painted": 1.0})
+	out.gem = material("prop", {"skin": picture("plaster"), "tint": Color(1.42, 1.44, 1.55), "glow": 0.3, "shine": 1.5, "steps": 5.0, "painted": 1.0})
 	for own: Array in [["brick", "brick", 0.55, 4.0], ["dressed", "dressed", 0.5, 4.0], ["slate", "slate", 0.9, 5.0], ["plank", "plank", 0.5, 5.0]]:
-		out[own[0]] = material("prop", {"skin": picture(own[1]), "size": own[2], "steps": own[3], "painted": 1.0})
+		out[own[0]] = material("prop", {"skin": picture(own[1]), "size": own[2], "steps": own[3], "painted": 1.0, "deep": 0.05 if own[0] == "brick" else 0.0})
 	out.deck = material("prop", {"skin": picture("plank"), "size": 0.5, "steps": 5.0, "painted": 1.0, "moves": 4})
 	out.rope = material("prop", {"skin": picture("dressed"), "size": 0.5, "steps": 4.0, "painted": 1.0, "moves": 4})
 	out.tinted = material("prop", {"skin": picture("plaster"), "tint": Color(1.42, 1.44, 1.55), "steps": 5.0, "painted": 1.0})
@@ -103,7 +104,7 @@ func set_for(island: int) -> Dictionary:
 	out.tiled = material("prop", {"skin": picture("tiles"), "tint": Color(0.78, 1.42, 1.3), "steps": 5.0, "painted": 1.0})
 	out.steam = material("prop", {"skin": picture("plaster"), "tint": Color(1.6, 1.62, 1.7), "glow": 0.25, "painted": 1.0})
 	out.puff = material("prop", {"skin": picture("plaster"), "tint": Color(1.6, 1.62, 1.7), "glow": 0.25, "painted": 1.0, "moves": 1})
-	out.flame = material("prop", {"skin": picture("plaster"), "tint": Color("ffc460"), "glow": 0.9, "size": 0.5, "painted": 1.0, "moves": 2})
+	out.flame = material("prop", {"skin": picture("plaster"), "tint": Color("ffc460"), "glow": 0.9, "shine": 2.0, "size": 0.5, "painted": 1.0, "moves": 2})
 	out.flag = material("prop", {"skin": picture("plaster"), "tint": Color(1.42, 1.44, 1.55), "steps": 5.0, "painted": 1.0, "moves": 3})
 	out.aurora = material("aurora")
 	out.water = material("water", {"noise": picture("noise")})
@@ -127,7 +128,7 @@ func _story_set(season: Dictionary) -> Dictionary:
 	var snow := float(season.get("snow", false))
 	var grass := Color(season.ground[0]).lerp(Color(season.ground[1]), 0.8 if snow else 0.5)
 	for id: Array in [["Story_Rock", 0.3, 0.75], ["crags", 0.22, 1.0]]:
-		out[id[0]] = material("rock", {"skin": picture("story_granite"), "turf": picture("story_turf"), "size": id[1], "moss": id[2], "grass": grass, "snow": snow,
+		out[id[0]] = material("rock", {"skin": picture("story_granite"), "high": picture("story_heights"), "turf": picture("story_turf"), "size": id[1], "moss": id[2], "grass": grass, "snow": snow,
 				"plain": float(id[0] == "crags"), "light_rock": Color(season.rock[0]), "dark_rock": Color(season.rock[1])})
 	out.Story_Bark = material("prop", {"skin": picture("bark"), "tint": Color(0.8, 0.74, 0.72), "own_normals": 1.0})
 	for id: Array in [["Story_Leaf", season.leaf, 0.1, 6.0], ["Story_Bloom", season.bloom, 0.1, 6.0], ["Story_Shrub", season.shrub, 0.03, 1.0], ["Story_Rose", season.shrub, 0.03, 1.0], ["Story_Fir", season.pine, 0.08, 6.0]]:

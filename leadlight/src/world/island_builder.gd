@@ -113,7 +113,7 @@ func land(i: int) -> Node3D:
 
 static func _fresh_kits() -> Dictionary:
 	var kits := {}
-	for id: String in ["brick", "dressed", "slate", "plank", "light", "cloth", "lime", "clay", "steam", "puff", "flame", "flag"]:
+	for id: String in ["brick", "dressed", "slate", "plank", "light", "cloth", "lime", "clay", "steam", "puff", "flame", "flag", "gem"]:
 		kits[id] = MeshKit.new()
 	return kits
 
@@ -931,7 +931,7 @@ func _prop(kits: Dictionary, places: Dictionary, p: Dictionary, i: int, rng: Ran
 				var r := (0.24 if k == 0 else 0.16) * s
 				var tip := at + out * 0.62 + Vector3(0, tall, 0)
 				var foot := at + out * 0.22 - Vector3(0, 0.1, 0)
-				kits.cloth.tube([foot, foot.lerp(tip, 0.72), tip], [r, r * 1.15, 0.0], (Color("d8344a") if p.kind == "ruby" else Color("a4dcf2")).lightened([0.0, 0.3, 0.15][k % 3]), 5)
+				kits.gem.tube([foot, foot.lerp(tip, 0.72), tip], [r, r * 1.15, 0.0], (Color("d8344a") if p.kind == "ruby" else Color("a4dcf2")).lightened([0.0, 0.3, 0.15][k % 3]), 5)
 		"iceheron":
 			dressed.lathe(at, [Vector2(0.5, -0.05), Vector2(0.44, 0.3), Vector2(0.0, 0.32)].map(func(q: Vector2) -> Vector2: return q * s), Color("f4f9ff"), 8)
 			heron(kits.cloth, kits.cloth, Transform3D(Basis(Vector3.UP, p.turn).scaled(Vector3.ONE * s * 1.35), at + Vector3(0, 0.28 * s, 0)), Color("b4e4f6"))

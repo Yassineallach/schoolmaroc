@@ -48,6 +48,7 @@ var _pace := 0.0  # share of full speed
 var _hop := INF  # seconds since a jump for joy
 var _heaven: ProceduralSkyMaterial
 var _air: Environment
+var _relief := 0.0
 var _weather := {}
 var _held: Array[String] = []  # panes still on their way to the window
 var _watch := Vector3.ZERO  # something else than the player to look at
@@ -143,6 +144,14 @@ func _sky() -> void:
 	env.fog_depth_end = 150
 	env.fog_depth_curve = 2.4
 	env.fog_sky_affect = 0.0
+	# Only what is brighter than sunlit paper glows: lamps, lit windows, fire and beams.
+	env.glow_enabled = true
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
+	env.glow_hdr_threshold = 1.0
+	env.glow_hdr_scale = 2.0
+	env.glow_intensity = 1.7
+	env.glow_strength = 1.15
+	env.glow_bloom = 0.0
 	var holder := WorldEnvironment.new()
 	holder.environment = env
 	add_child(holder)
@@ -154,6 +163,7 @@ func _sky() -> void:
 	sun.shadow_opacity = 1.0
 	add_child(sun)
 	_sun = sun
+	RenderingServer.global_shader_parameter_set("sun_way", sun.global_basis.z)
 
 	_sea = _builder.models.material("sea", {"noise": _builder.models.picture("noise"), "banks": _builder.models.picture("story_clouds")})
 	var sea := MeshInstance3D.new()
@@ -386,8 +396,21 @@ func set_quality(q: String) -> void:
 	port.scaling_3d_scale = 0.6 if q == "battery" else 1.0
 	port.msaa_3d = {"battery": Viewport.MSAA_DISABLED, "balanced": Viewport.MSAA_2X, "best": Viewport.MSAA_4X}[q]
 	_sun.shadow_enabled = q != "battery"
+	set_bloom(q != "battery")
+	set_relief({"battery": 0.0, "balanced": 8.0, "best": 14.0}[q])
 	for i: int in _lands:
 		_thin_out(_lands[i])
+
+
+## How finely the depth of paving, turf and rock is worked out. 0 leaves them flat.
+func set_relief(steps: float) -> void:
+	_relief = steps
+	RenderingServer.global_shader_parameter_set("relief", steps)
+
+
+func set_bloom(on: bool) -> void:
+	_air.glow_enabled = on
+	RenderingServer.global_shader_parameter_set("bloom", float(on))
 
 
 ## Less grass to save the battery.
@@ -656,7 +679,8 @@ func _process(dt: float) -> void:
 	_look(1.0 - exp(-dt * 5))
 
 
-## On balanced quality a phone that falls behind gets a coarser picture, then loses the shadows.
+## On balanced quality a phone that falls behind loses the depth of its surfaces, then gets a coarser picture,
+## then loses the bloom and last the shadows.
 func _keep_pace(dt: float) -> void:
 	if Save.settings.quality != "balanced" or dt > 0.8 or _building >= 0:
 		return
@@ -671,8 +695,12 @@ func _keep_pace(dt: float) -> void:
 	if not slow:
 		return
 	var port := get_viewport()
-	if port.scaling_3d_scale > 0.65:
+	if _relief > 0:
+		set_relief(0.0)
+	elif port.scaling_3d_scale > 0.65:
 		port.scaling_3d_scale -= 0.12
+	elif _air.glow_enabled:
+		set_bloom(false)
 	else:
 		_sun.shadow_enabled = false
 
