@@ -6,7 +6,7 @@ const TILT := 0.6  # towards the path
 const RIM := 0.09  # the frame outside the outline, in cells
 const LEAD := 0.065  # half a lead inside it
 const LINE := 0.012  # half a line where no lead lies
-const FRAME := Color("4a5668")  # as the lead on the bench looks in its light
+const FRAME := Color("2c3646")  # as the lead on the bench looks in its light
 
 static var _kept := {}  # id -> [what it was made from, MeshKit]
 

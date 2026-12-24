@@ -25,7 +25,7 @@ uniform float pad = 0.3;
 uniform float cell = 100.0;  // pixels
 uniform float shade = 1.0;
 uniform float solved = 0.0;
-uniform float dashes = 8.0;  // to a cell
+uniform float dashes = 7.0;  // to a cell
 uniform float strong = 0.0;  // high contrast
 uniform vec3 refused = vec3(-9.0, -9.0, 0.0);  // fixed line that was touched, z 0 across or 1 down
 uniform float glint = 0.0;
@@ -34,9 +34,10 @@ uniform float swell = 0.0;  // light of all seams together
 uniform float per_cell = 0.1;  // seconds the solder takes for the side of a cell
 uniform float running = 1.0;  // 0 for the still version
 
-const float LEAD = 0.040;
-const float FRAME = 0.052;
-const float FRAME_OUT = 0.04;
+// Half widths, with the ink line on both sides.
+const float LEAD = 0.047;
+const float FRAME = 0.056;
+const float FRAME_OUT = 0.02;
 const vec2 FALL = vec2(0.6, 0.8);
 
 float hash(vec2 p) {
@@ -53,7 +54,7 @@ float from_root(vec4 l, float t) { return l.a > 0.85 ? t : 1.0 - t; }
 // Whether the lead reaches the end of its line that lies at t, 0 or 1.
 float reaches(vec4 l, float t) { return step(from_root(l, t) < 0.5 ? 0.01 : 0.99, l.r); }
 
-// Lays a rounded strip over what is there. best: height, then the slope; gap: distance to
+// Lays a strip over what is there. best: height, then the slope; gap: distance to
 // the nearest strip, longer on the side where its shadow falls.
 void strip(inout vec3 best, inout float cover, inout float gap, float d, float r, vec2 away) {
 	gap = min(gap, d - r - 0.055 * dot(away, FALL));
@@ -68,9 +69,9 @@ void fragment() {
 	ivec2 c = ivec2(floor(p));
 	float mine = glass_at(c);
 
-	// Lead is laid by hand, so it wanders a little and its width varies.
-	vec2 q = p + 0.011 * vec2(sin(p.y * 4.3 + 1.7 * sin(p.x * 2.9)), sin(p.x * 4.9 + 1.9 * sin(p.y * 3.3)));
-	float fat = 1.0 + 0.09 * sin(p.x * 7.1 + p.y * 5.3);
+	// Lead is laid by hand, so it wanders a very little and its width varies.
+	vec2 q = p + 0.004 * vec2(sin(p.y * 4.3 + 1.7 * sin(p.x * 2.9)), sin(p.x * 4.9 + 1.9 * sin(p.y * 3.3)));
+	float fat = 1.0 + 0.05 * sin(p.x * 7.1 + p.y * 5.3);
 	vec2 v = floor(q + 0.5);
 	vec2 r = q - v;
 	ivec2 iv = ivec2(v);
@@ -117,24 +118,23 @@ void fragment() {
 	vec2 rim_way = vec2(0.0);
 	if (gx != own) { to_rim = abs(r.x); rim_way = vec2(way.x, 0.0); }
 	if (gy != own && abs(r.y) < to_rim) { to_rim = abs(r.y); rim_way = vec2(0.0, way.y); }
-	if (gd != own && gx == own && gy == own) { to_rim = length(r); rim_way = r / max(to_rim, 0.0001); }
+	if (gd != own && gx == own && gy == own) {
+		// The frame has square, mitred corners.
+		to_rim = max(abs(r.x), abs(r.y));
+		rim_way = abs(r.x) > abs(r.y) ? vec2(way.x, 0.0) : vec2(0.0, way.y);
+	}
 	float outer = own > 0.5 ? -to_rim : to_rim;
 	if (own > 0.5) rim_way = -rim_way;
 	float off = outer - FRAME_OUT;
 	strip(best, cover, gap, abs(off), FRAME * (0.5 + 0.5 * fat) * (1.0 + 0.3 * strong) * (1.0 - 0.22 * solved), rim_way * sign(off));
 
-	// Solder covers every point where strips meet at an angle or end.
-	float vert = reaches(line_v(iv - ivec2(1, 1)), 1.0) + reaches(line_v(iv - ivec2(1, 0)), 0.0);
-	float hori = reaches(line_h(iv - ivec2(1, 1)), 1.0) + reaches(line_h(iv - ivec2(0, 1)), 0.0);
-	float round_v = own + gx + gy + gd;
-	bool bend = round_v == 1.0 || round_v == 3.0 || (round_v == 2.0 && gd == own);
-	bool meet = vert + hori > 0.0 && !(vert == 2.0 && hori == 0.0) && !(hori == 2.0 && vert == 0.0);
-	if (meet || (bend && round_v > 0.0)) {
-		float h1 = hash(v + 3.0), h2 = hash(v + 17.0);
-		vec2 w = r - 0.014 * (vec2(h1, h2) - 0.5);
-		float size = (round_v < 4.0 ? 0.060 : 0.052) * (0.93 + 0.16 * h1);
-		w *= vec2(0.95 + 0.1 * h2, 1.05 - 0.1 * h2);
-		strip(best, cover, gap, length(w), size, w / max(length(w), 0.0001));
+	// Where two leads meet at an angle, their outer corner is filled up square.
+	float over_v = way.y < 0.0 ? reaches(line_v(iv - ivec2(1, 1)), 1.0) : reaches(line_v(iv - ivec2(1, 0)), 0.0);
+	float under_v = way.y < 0.0 ? reaches(line_v(iv - ivec2(1, 0)), 0.0) : reaches(line_v(iv - ivec2(1, 1)), 1.0);
+	float over_h = way.x < 0.0 ? reaches(line_h(iv - ivec2(1, 1)), 1.0) : reaches(line_h(iv - ivec2(0, 1)), 0.0);
+	float under_h = way.x < 0.0 ? reaches(line_h(iv - ivec2(0, 1)), 0.0) : reaches(line_h(iv - ivec2(1, 1)), 1.0);
+	if (over_v + over_h == 0.0 && under_v * under_h > 0.0) {
+		strip(best, cover, gap, max(abs(r.x), abs(r.y)), wide, abs(r.x) > abs(r.y) ? vec2(way.x, 0.0) : vec2(0.0, way.y));
 	}
 
 	// White-hot solder runs along the seams, and all of them glow for a moment.
@@ -187,37 +187,32 @@ void fragment() {
 			col = mix(col, dot(g.rgb, vec3(0.3, 0.55, 0.15)) > 0.42 ? col * 0.62 : col * 0.72 + 0.26, m * 0.75);
 		}
 
-		// Etched dashes on open lines, and small ticks where joined cells meet.
-		float half_w = max(0.6 / cell, 0.009 + 0.006 * strong);
+		// Small white dashes with a dark edge on open lines, and ticks where joined cells meet.
+		float half_w = max(1.0 / cell, 0.013 + 0.004 * strong);
+		float edge = 1.3 / cell;
 		vec2 e = p - floor(p + 0.5);
 		vec4 dv = line_v(ivec2(int(floor(p.x + 0.5)) - 1, c.y));
 		vec4 dh = line_h(ivec2(c.x, int(floor(p.y + 0.5)) - 1));
-		vec2 cut_in = vec2(0.0);  // the etched line, and its own small shadow
+		float off_dash = 9.0;  // distance to the nearest one
 		for (int k = 0; k < 2; k++) {
 			vec4 l = k == 0 ? dv : dh;
 			float d = k == 0 ? e.x : e.y;
 			float along = k == 0 ? p.y : p.x;
 			if (l.a < 0.5) continue;
 			float t = fract(along);
-			float tip = min(t, 1.0 - t);
-			float on = step(abs(fract(t * dashes) - 0.5), 0.27) * step(l.r, from_root(l, t)) * step(tip, 0.5 * (1.0 - l.b));
-			on = max(on, step(tip, 0.075) * step(0.01, l.b));
-			float px = 1.0 / cell;
-			cut_in.x = max(cut_in.x, on * (1.0 - smoothstep(half_w, half_w + px, abs(d))));
-			cut_in.y = max(cut_in.y, on * (1.0 - smoothstep(half_w, half_w + px, abs(d - half_w * 1.5))));
+			float n = (floor(t * dashes) + 0.5) / dashes;
+			if (l.r <= from_root(l, n) && min(n, 1.0 - n) < 0.501 * (1.0 - l.b)) {
+				off_dash = min(off_dash, length(vec2(max(abs(t - n) - 0.31 / dashes, 0.0), d)));
+			}
+			if (l.b > 0.01) off_dash = min(off_dash, length(vec2(max(min(t, 1.0 - t) - 0.085, 0.0), d)));
 		}
-		cut_in *= 1.0 - solved;
-		if (number < 0) {
-			// On clear glass the etching is darker than the glass.
-			col = mix(col, vec3(1.0), cut_in.y * 0.6);
-			col = mix(col, mix(vec3(0.50, 0.47, 0.47), vec3(0.12), strong), cut_in.x);
-		} else {
-			col = mix(col, col * 0.45, cut_in.y * 0.7);
-			col = mix(col, vec3(1.0, 0.98, 0.93), cut_in.x * mix(0.72, 1.0, strong));
-		}
+		vec3 line_col = number < 0 ? mix(vec3(0.42, 0.40, 0.43), vec3(1.0), strong) : col * 0.35;
+		float seen = 1.0 - solved;
+		col = mix(col, line_col, seen * (1.0 - smoothstep(half_w + edge * 0.6, half_w + edge * 1.4, off_dash)));
+		col = mix(col, mix(vec3(1.0, 0.985, 0.95), vec3(0.0), number < 0 ? strong : 0.0), seen * (1.0 - smoothstep(half_w - edge * 0.5, half_w + edge * 0.3, off_dash)));
 
 		// Soft shadow of the lead on the glass, and light caught along its rim.
-		col *= mix(vec3(0.5, 0.47, 0.62), vec3(1.0), smoothstep(-0.03, number < 0 ? 0.05 : 0.075, gap));
+		col *= mix(vec3(0.52, 0.48, 0.58), vec3(1.0), smoothstep(-0.02, number < 0 ? 0.022 : 0.034, gap));
 		col *= 1.0 + (number < 0 ? 0.03 : 0.13) * smoothstep(0.03, 0.1, gap) * (1.0 - smoothstep(0.1, 0.26, gap));
 		col *= 1.0 + 0.5 * s.g + 0.05 * solved;
 		col = mix(col, vec3(1.0, 0.98, 0.92), 0.5 * rim_of_glass);
@@ -233,7 +228,7 @@ void fragment() {
 		col = mix(col, col * vec3(1.35, 0.95, 0.6), min(1.0, halo * 1.3)) + halo * vec3(0.85, 0.42, 0.11);
 	} else {
 		// The shadow on the bench is the outline of the pane, moved along the light.
-		vec2 from = p - FALL * 0.1;
+		vec2 from = p - FALL * 0.07;
 		ivec2 mid = ivec2(floor(from));
 		float near = 9.0;
 		for (int y = -1; y <= 1; y++) {
@@ -242,24 +237,25 @@ void fragment() {
 				if (glass_at(n) > 0.5) near = min(near, length(max(abs(from - vec2(n) - 0.5) - 0.5, 0.0)));
 			}
 		}
-		alpha = 0.6 * (1.0 - smoothstep(0.0, 0.17, near));
+		alpha = 0.55 * (1.0 - smoothstep(0.01, 0.10, near));
 		float halo = heat * exp(-max(gap, 0.0) * 9.0) * smoothstep(pad, pad * 0.4, near);
 		col = vec3(1.0, 0.52, 0.16) * halo;
 		alpha = max(alpha, halo * 0.8);
 	}
 
 	if (cover > 0.0) {
-		vec3 normal = vec3(best.yz, sqrt(max(0.0, 1.0 - dot(best.yz, best.yz))));
-		float lit = dot(normal, normalize(vec3(-0.46, -0.62, 0.64)));
-		// Round metal: violet in the shade, a soft highlight, and a thin line in its own colour.
-		float px = 0.9 / (cell * LEAD);
-		vec3 low = mix(vec3(0.15, 0.16, 0.25), vec3(0.60, 0.30, 0.16), solved);
-		vec3 mid = mix(vec3(0.29, 0.34, 0.40), vec3(0.94, 0.65, 0.23), solved);
-		vec3 high = mix(vec3(0.55, 0.62, 0.69), vec3(1.0, 0.89, 0.56), solved);
-		vec3 metal = mix(low, mid, smoothstep(0.12, 0.72, lit));
-		metal = mix(metal, high, smoothstep(0.74, 1.0, lit));
+		// Dark metal between two ink lines, with one bright streak on the side of the light.
 		float rim = length(best.yz);
-		metal = mix(metal, mix(vec3(0.07, 0.07, 0.12), vec3(0.3, 0.13, 0.07), solved), smoothstep(0.84 - px * 0.5, 0.84 + px * 0.5, rim));
+		float broad = cell * LEAD;  // pixels
+		float ink = clamp(1.9 / broad, 0.2, 0.5) * (1.0 + 0.3 * sin(p.x * 23.0 + 2.0 * sin(p.y * 9.0)) * sin(p.y * 19.0 + p.x * 5.0));
+		float px = 0.6 / broad;
+		float t = -(best.y * 0.92 + best.z) / (1.0 - ink);
+		vec3 low = mix(vec3(0.08, 0.10, 0.17), vec3(0.17, 0.06, 0.06), solved);
+		vec3 mid = mix(vec3(0.21, 0.27, 0.37), vec3(0.84, 0.42, 0.15), solved);
+		vec3 high = mix(vec3(0.66, 0.74, 0.82), vec3(1.0, 0.84, 0.62), solved);
+		vec3 metal = mix(low, mid, smoothstep(-0.75, 0.15, t));
+		metal = mix(metal, high, smoothstep(0.02, 0.34, t) * (1.0 - smoothstep(0.62, 0.95, t)));
+		metal = mix(metal, mix(vec3(0.03, 0.03, 0.06), vec3(0.12, 0.05, 0.04), solved), smoothstep(1.0 - ink - px, 1.0 - ink + px, rim));
 		// High contrast: black lead for the clear glass, with a white edge for the dark ones.
 		metal = mix(metal, mix(vec3(0.03), vec3(1.0), smoothstep(0.50, 0.60, rim) * (1.0 - smoothstep(0.80, 0.90, rim))), strong);
 		metal = mix(metal, vec3(1.0), white);

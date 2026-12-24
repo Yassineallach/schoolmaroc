@@ -225,7 +225,7 @@ func _layout() -> void:
 	_shader.set_shader_parameter("grid", Vector2(pane.width, pane.height))
 	_shader.set_shader_parameter("cell", pixels)
 	_shader.set_shader_parameter("level", Kit.grain_level(pixels))
-	_shader.set_shader_parameter("dashes", 8.0 if _cell >= 75 else 6.0)
+	_shader.set_shader_parameter("dashes", 7.0 if _cell >= 75 else 6.0)
 	_paper.queue_redraw()
 	_ink.origin = _origin
 	_ink.cell = _cell

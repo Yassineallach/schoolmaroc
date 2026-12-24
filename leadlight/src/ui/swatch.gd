@@ -62,7 +62,10 @@ func _draw() -> void:
 			Icons.draw(self, icon_name, size / 2, 36, Kit.INK)
 		return
 	draw_rect(Rect2(r.position + Vector2(3, 5), r.size), Color(0.05, 0.02, 0.1, 0.35))
-	draw_rect(r, Kit.LEAD)
+	var edge := CutBox.outline(r.grow(1.5))
+	draw_colored_polygon(edge, CutBox.LINE)
+	edge.append(edge[0])
+	draw_polyline(edge, CutBox.LINE, 1.2, true)
 	if on:
 		draw_rect(r.grow(-2), Kit.IVORY)
 

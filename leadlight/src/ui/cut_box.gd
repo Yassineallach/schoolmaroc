@@ -1,12 +1,10 @@
 class_name CutBox
 extends StyleBox
-## Backs every panel and button. The colour says what it is cut from: ivory is paper with an
-## inked edge, amber is wax, stone is slate. Edges wander a little, as if cut by hand.
-## Paint fades from light above to shade below, edges are worn bright and the line round it is thin.
+## Backs every panel and button. The colour says what it is cut from: ivory is paper, amber is wax,
+## stone is slate. Edges wander a little, as if cut by hand, and a black ink line of uneven width
+## runs round them.
 
 const LINE := Color("17131c")
-const PAPER_LINE := Color("5a4334")
-const WAX_LINE := Color("71330f")
 const LIGHT := Color(1, 0.98, 0.92)
 
 var fill := Color.TRANSPARENT
@@ -31,48 +29,51 @@ func _draw(to: RID, rect: Rect2) -> void:
 		var paper := not wax and fill.v > 0.6
 		if not lifted:
 			_cast(to, rect, Vector2(2.5, 4), 1.5, 0.12)
+		# The ink line is what shows between two outlines, so it swells and thins as a pen does.
+		_shape(to, pts, LINE)
+		_line(to, pts, LINE, 1.2)
+		var inner := outline(rect.grow(-1.7), 57.0)
 		if wax:
-			_wash(to, pts, rect, fill.lerp(Color("ffd272"), 0.42), fill.lerp(Color("c4581c"), 0.36))
-			_bands(to, outline(rect.grow(-5)), Color(1, 0.95, 0.74, 0.3), Color(0.5, 0.2, 0.05, 0.16), 5.0)
-			_bands(to, outline(rect.grow(-3)), Color(1, 0.95, 0.74, 0.7), Color(0.5, 0.2, 0.05, 0.3), 2.0)
-			_line(to, pts, WAX_LINE, 2.0)
+			_wash(to, inner, rect, fill.lerp(Color("ffd272"), 0.42), fill.lerp(Color("c4581c"), 0.36))
+			_bands(to, outline(rect.grow(-4), 57.0), Color(1, 0.95, 0.74, 0.5), Color(0.5, 0.2, 0.05, 0.16), 2.0)
 		elif paper:
-			_wash(to, pts, rect, fill.lerp(Color.WHITE, 0.3), fill.lerp(Color("c9a878"), 0.2))
-			_bands(to, outline(rect.grow(-4)), Color(1, 1, 1, 0.3), Color(0.5, 0.34, 0.2, 0.1), 5.0)
-			_bands(to, outline(rect.grow(-2)), Color(1, 1, 1, 0.6), Color(0.45, 0.3, 0.2, 0.2), 1.6)
-			_line(to, pts, PAPER_LINE, 2.0)
+			_wash(to, inner, rect, fill.lerp(Color.WHITE, 0.5), fill.lerp(Color("e2cfae"), 0.3))
 		else:
-			_wash(to, pts, rect, fill.lerp(Color("7f93ad"), 0.14), fill.lerp(Color("0d0a18"), 0.24))
-			_bands(to, outline(rect.grow(-4)), Color(LIGHT, 0.07), Color(0, 0, 0, 0.12), 5.0)
-			_bands(to, outline(rect.grow(-2.5)), Color(LIGHT, 0.22), Color(0, 0, 0, 0.22), 1.8)
-			_line(to, pts, LINE, 2.0)
+			_wash(to, inner, rect, fill.lerp(Color("7f93ad"), 0.14), fill.lerp(Color("0d0a18"), 0.24))
+			_bands(to, outline(rect.grow(-4), 57.0), Color(LIGHT, 0.16), Color(0, 0, 0, 0.16), 1.6)
+		# Only lines are drawn smooth here, so one covers the steps of the inner outline.
+		_line(to, inner, LINE, 1.2)
 	elif fill.a > 0:
 		_shape(to, pts, fill)
 	if rim_width:
 		_line(to, outline(rect.grow(-rim_width * 0.5)), rim, rim_width)
 
 
-## Corners are cut small and the sides bend by a unit or two.
-static func outline(rect: Rect2) -> PackedVector2Array:
+## Corners are round and the sides bend by a unit or two. "turn" gives another hand.
+static func outline(rect: Rect2, turn := 0.0) -> PackedVector2Array:
 	var out := PackedVector2Array()
-	var cut := minf(5.0, minf(rect.size.x, rect.size.y) * 0.2)
-	var seed_at := roundf(rect.size.x) * 0.37 + roundf(rect.size.y) * 0.71
-	var bend := minf(1.0, minf(rect.size.x, rect.size.y) / 60.0)
+	var least := minf(rect.size.x, rect.size.y)
+	var round_by := minf(9.0, least * 0.25)
+	var seed_at := roundf(rect.size.x) * 0.37 + roundf(rect.size.y) * 0.71 + turn
+	var bend := minf(1.0, least / 60.0)
 	var a := rect.position
 	var b := rect.end
-	var sides: Array = [[Vector2(a.x + cut, a.y), Vector2(b.x - cut, a.y)], [Vector2(b.x, a.y + cut), Vector2(b.x, b.y - cut)],
-			[Vector2(b.x - cut, b.y), Vector2(a.x + cut, b.y)], [Vector2(a.x, b.y - cut), Vector2(a.x, a.y + cut)]]
+	var corners: Array[Vector2] = [a, Vector2(b.x, a.y), b, Vector2(a.x, b.y)]
 	for i in 4:
-		var from: Vector2 = sides[i][0]
-		var to: Vector2 = sides[i][1]
-		var long := from.distance_to(to)
-		var inward := (to - from).normalized().orthogonal() * -1.0
+		var from := corners[i]
+		var to := corners[(i + 1) % 4]
+		var long := from.distance_to(to) - 2 * round_by
+		var way := (to - from).normalized()
+		var inward := Vector2(-way.y, way.x)
 		var steps := maxi(1, int(long / 22))
 		for k in steps + 1:
 			var t := float(k) / steps
 			var s := t * long + i * 131.0 + seed_at
-			var dent := (1.0 + 0.75 * sin(s * 0.037) + 0.5 * sin(s * 0.111 + 1.3)) * bend
-			out.append(from.lerp(to, t) + inward * dent)
+			var dent := (0.9 + 0.75 * sin(s * 0.037) + 0.5 * sin(s * 0.111 + 1.3)) * bend
+			out.append(from + way * (round_by + long * t) + inward * dent)
+		var middle := to - way * round_by + inward * round_by
+		for k in [1, 2]:
+			out.append(middle + (-inward).rotated(PI / 2 * k / 3.0) * (round_by - 0.5 * bend))
 	return out
 
 

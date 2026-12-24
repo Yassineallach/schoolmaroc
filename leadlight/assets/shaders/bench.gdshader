@@ -45,9 +45,9 @@ bool hole(vec2 at) {
 float to_edge(vec2 p) {
 	vec2 half_size = slab.zw * 0.5;
 	vec2 at = p - slab.xy - half_size;
-	at += 1.5 * vec2(sin(p.y * 0.021 + 1.0) + 0.5 * sin(p.y * 0.067), sin(p.x * 0.017) + 0.5 * sin(p.x * 0.059 + 2.0));
+	at += 0.8 * vec2(sin(p.y * 0.021 + 1.0) + 0.5 * sin(p.y * 0.067), sin(p.x * 0.017) + 0.5 * sin(p.x * 0.059 + 2.0));
 	vec2 q = abs(at) - half_size;
-	return max(max(q.x, q.y), (q.x + q.y + 54.0) * 0.7071);
+	return max(max(q.x, q.y), (q.x + q.y + 64.0) * 0.7071);
 }
 
 // Colour that falls through the pane at one place, none beside it.
@@ -75,14 +75,14 @@ void fragment() {
 		col *= mix(0.42, 1.0, smoothstep(-6.0, 26.0, cast));
 		// Its thickness shows along the lower edge.
 		vec3 side = face * vec3(0.52, 0.42, 0.38);
-		col = mix(col, side, smoothstep(0.8, -0.8, to_edge(p - vec2(1.0, 7.0))));
+		col = mix(col, side, smoothstep(0.8, -0.8, to_edge(p - vec2(0.5, 5.0))));
 		vec2 g = texture(grain, p / 700.0 + vec2(0.13, 0.4)).rg;
 		vec3 wood_col = face * (0.80 + 0.36 * g.r) * mix(vec3(0.97, 0.99, 1.05), vec3(1.03, 1.0, 0.93), g.g);
 		float far = length((p - slab.xy - slab.zw * vec2(0.2, 0.0)) / slab.w);
 		wood_col *= mix(vec3(1.07, 1.05, 1.0), vec3(0.88, 0.80, 0.80), smoothstep(0.1, 1.25, far));
 		// A worn edge: bright towards the light, in shade away from it.
 		float facing = to_edge(p + vec2(2.0, 3.0)) - d;
-		wood_col *= 1.0 - 0.055 * clamp(facing, -3.0, 3.0) * smoothstep(-11.0, -9.0, d);
+		wood_col *= 1.0 - 0.02 * clamp(facing, -3.0, 3.0) * smoothstep(-7.0, -1.0, d);
 		if (glow > 0.0) {
 			wood_col *= 1.0 + glow * 0.08 * smoothstep(0.95, 0.3, distance(p, light_at) / extent.y);
 			// The sun stands at the upper left, so the colours fall to the lower right.
@@ -98,7 +98,7 @@ void fragment() {
 				wood_col = mix(wood_col, wood_col * (0.35 + 1.1 * s.rgb), there * 0.45 * glow);
 			}
 		}
-		wood_col = mix(wood_col, side * 0.75, smoothstep(-2.4, -1.2, d));
+		wood_col *= mix(1.0, 0.72, smoothstep(-1.8, -0.4, d));
 		col = mix(col, wood_col, smoothstep(0.8, -0.8, d));
 	}
 	COLOR = vec4(col, COLOR.a);

@@ -116,7 +116,12 @@ is room. Other props never lie on the pane, a button or bare words. `BenchTop` s
 lets a prop slip partly under a paper card or past the edge of the screen, and leaves it out when there
 is no room.
 
-Clear glass is nearly white and its grid lines are dark; on coloured glass they are white. Numbers,
+Lead is dark metal between two ink lines, with one bright streak on the side of the light. Its corners
+are square and mitred. It turns to copper when the pane is solved. Lead never bends round a crossing:
+that would look as if a piece went on through the corner. Paper, wax and slate have a black ink line
+of uneven width and small round corners; the board has none, only a darker edge.
+
+Open lines are small white dashes with a dark edge; joined cells keep only a tick at each end. Numbers,
 small shapes and jewels lie straight in the glass with a dark rim. Signs on the lead are square tiles,
 and Delta is dark so that it is not taken for Gemini. In high contrast the lead is black with a
 white edge, which shows on clear and on dark glass.
