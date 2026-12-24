@@ -24,8 +24,6 @@ func _ready() -> void:
 		var info := Courses.info(id)
 		check("mood of " + id, Stage.MOODS.has(info.mood), info.mood)
 		var w := Stage.world_of(info.mood)
-		if w == "lagoon":
-			continue
 		var holder := Node3D.new()
 		add_child(holder)
 		Mats.world = w
@@ -55,7 +53,7 @@ func _ready() -> void:
 		stage.set_mood(m)
 		var w := Stage.world_of(m)
 		var shown: Array = stage.worlds.keys().filter(func(k): return stage.worlds[k].visible)
-		check("only %s is shown in %s" % [w, m], stage.decor.visible == (w == "lagoon") and shown == ([] if w == "lagoon" else [w]) and Mats.world == w)
+		check("only %s is shown in %s" % [w, m], shown == [w] and Mats.world == w)
 	# each place has its own music for races and for play
 	var heard := {}
 	for w in Stage.PLACES:

@@ -36,6 +36,7 @@ func build() -> void:
 	_rides()
 	_sweets()
 	_promenade()
+	_shore()
 	_sky()
 
 func _pier(p: Vector3, big := true, high := 0.9) -> Node3D:
@@ -120,7 +121,7 @@ func _sweets() -> void:
 	for p in [Vector3(36, 0, -30), Vector3(-37, 0, -44), Vector3(-34, 0, -120), Vector3(44, 0, -76), Vector3(-66, 0, -140), Vector3(68, 0, -140), Vector3(-44, 0, 8), Vector3(52, 0, 6), Vector3(-10, 0, 84)]:
 		fluff.append(at(p, p.x, 0.85 + 0.3 * fposmod(p.z * 0.61, 1.0)))
 	fluff.shuffle()
-	many("floss", fluff, [Color("ff9ccf"), Color("9fd8ff"), Color("c9a8ff"), Color("ffd0a0")]).set_meta("thin", true)
+	many("floss", fluff, [Color("ff8ccb"), Color("7fd2ff"), Color("8ff0d0"), Color("ffe27a")]).set_meta("thin", true)
 	for k in 9:
 		var side := -1.0 if k % 2 else 1.0
 		var n := toy("donut", Transform3D(), [Color("ff8cc6"), Color("8a5a3c"), Color("9ff0d8"), Color("ffe08a")][k % 4])
@@ -139,6 +140,12 @@ func _sweets() -> void:
 	hero.scale = Vector3.ONE * 8.0
 	hero.position.y = 0.85 * 8.0 + 4.6
 	cup.add_child(hero)
+
+## Gumdrop hills all around the lake, so that the horizon is never empty.
+func _shore() -> void:
+	for k in 10:
+		var a := TAU * (k + 0.5) / 10.0
+		toy("shore_a" if k % 2 else "shore_b", Transform3D(Basis(Vector3.UP, -a - PI / 2), Vector3(cos(a) * 215.0, 0, -86.0 + sin(a) * 262.0)))
 
 func _promenade() -> void:
 	# lamps with strings of lights lead along the course

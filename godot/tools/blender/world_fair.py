@@ -10,6 +10,7 @@ import numpy as np
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from world_kit import *  # noqa: E402,F403
+from sculpt import *  # noqa: E402,F403
 
 PINK, ORG, GOLD, TEAL, SKY, VIO, CREAM, NAVY, RED, MINT = "ff5fae", "ff8f45", "ffcb3f", "2fd3c4", "5cb8ff", "8d63ff", "fff0dc", "3a2f86", "ff4d6d", "7ff0c0"
 WARM = "ffe9a8"
@@ -38,6 +39,30 @@ def fringe(r, z, n, a, b, drop=1.0, thick=0.16, dye=0.0):
 
 def pennant(z, col, h=2.4):
     return [tube(0.09, 0.07, h, 6, col=CREAM).move(0, 0, z), slab([(0, 0), (0, -1.1), (1.9, -0.55)], 0.1, 0.0, col=col).move(0.08, 0, z + h - 0.05), ball(0.17, 8, col=GOLD).move(0, 0, z + h)]
+
+
+def cake(r, h, dough, icing, seed, triangles=1100):
+    """An island to eat: a round cake under icing that runs down its sides, with sprinkles."""
+    n = max(7, round(r * 2.2))
+
+    def body(x, y, z):
+        d = np.sqrt(x * x + y * y)
+        layers = 0.13 * np.abs(np.sin(z * math.pi / (h * 0.42)))
+        return smax(smax(d - r - layers, z - h, 0.35), -0.8 - z, 0.2)
+
+    def top(x, y, z):
+        d, a = np.sqrt(x * x + y * y), np.arctan2(y, x)
+        run = np.abs(np.sin(a * n / 2 + seed)) ** 0.8 * (0.62 + 0.38 * np.sin(a * 3 + seed * 2))
+        return smax(smax(d - r - 0.32, z - h - 0.42 - 0.10 * np.clip(r - d, 0, 1.5), 0.45), h * 0.86 - h * 0.62 * run - z, 0.3)
+    p = thin(clay(lambda x, y, z: np.minimum(body(x, y, z), top(x, y, z)), (-r - 1, -r - 1, -0.9), (r + 1, r + 1, h + 1), 0.17 if r > 4 else 0.14), triangles)
+    tint(p, lambda v, nn: pick(top(*v.T) <= body(*v.T) + 0.02, paint(icing, len(v)) * (0.90 + 0.10 * np.clip(nn[:, 2:3] + 0.4, 0, 1)), paint(dough, len(v)) * (0.88 + 0.12 * np.abs(np.sin(v[:, 2:3] * math.pi / (h * 0.42))))))
+    g = np.random.default_rng(seed)
+    out = [p]
+    for k in range(int(r * 6)):
+        a, q = g.uniform(0, TAU), r * math.sqrt(g.uniform(0.08, 0.92))
+        t = g.uniform(0, TAU)
+        out.append(capsule((-0.17 * math.cos(t), -0.17 * math.sin(t), 0), (0.17 * math.cos(t), 0.17 * math.sin(t), 0), 0.075, 5, col=[PINK, GOLD, TEAL, "ffffff", SKY][k % 5]).move(q * math.cos(a), q * math.sin(a), h + 0.45 + 0.08 * min(r - q, 1.5)))
+    return out
 
 
 # ------------------------------------------------------------------ rides
@@ -235,19 +260,27 @@ def sweets():
     disc = join([lathe(prof, 48, col=slice_, dye=dyed), lathe([(r, -z) for r, z in prof[::-1]], 48, col=slice_, dye=dyed)]).warp(twist)
     p = [disc.turn("x", math.pi / 2).move(0, 0, 12.5), lathe([(0.45, k * 0.62) for k in range(13)], 8, col=lambda i, j: RED if (i + j // 2) % 4 == 0 else CREAM)]
     p += [slab([(0, 0), (1.9, 1.1), (1.9, -1.1)], 0.5, 0.15, col=GOLD).turn("y", 0.25).move(0.15, -0.55, 6.9), slab([(0, 0), (-1.9, -1.1), (-1.9, 1.1)], 0.5, 0.15, col=GOLD).turn("y", -0.25).move(-0.15, -0.55, 6.9), ball(0.55, 10, col=ORG).move(0, -0.6, 6.9)]
-    p.append(lathe([(4.6, -0.6), (4.7, 0.1), (3.9, 1.3), (2.2, 2.1), (0, 2.4)], 24, col=TEAL))
-    done("lolly", p, ground=0.0)
+    p += cake(4.3, 1.5, "d98f5a", "fff1e0", 2)
+    done("lolly", p, ground=-0.4)
 
     g = np.random.default_rng(3)
-    c, r = [(0, 0, 9.4)], [3.6]
-    for k in range(17):
-        z = 1 - 2 * (k + 0.5) / 17
-        a = k * 2.4
+    puffs = []
+    for k in range(20):                                    # big soft puffs around a round heart
+        u = (k + 0.5) / 20
+        a, z = k * 2.4, 1 - 2 * u
         q = math.sqrt(1 - z * z)
-        c.append((q * math.cos(a) * 3.1, q * math.sin(a) * 3.1, 9.6 + z * 3.3))
-        r.append(g.uniform(1.7, 2.3))
-    p = [lumps(c, r, 14, col="ffffff", dye=1.0), lathe([(0.15, 0.6), (1.5, 6.9), (0, 6.9)], 16, col=stripes(CREAM, SKY)), lathe([(3.6, -0.6), (3.7, 0.0), (3.0, 1.0), (1.6, 1.6), (0, 1.8)], 20, col=VIO)]
-    done("floss", p, ground=0.0, reach=3.0)
+        puffs.append(((q * math.cos(a) * 3.5, q * math.sin(a) * 3.3, 10.0 + z * 3.4), g.uniform(1.45, 2.0)))
+
+    def fluff(x, y, z):
+        s = orb(x, y, z, (0, 0, 10.0), (3.7, 3.7, 4.0))
+        for q, rr in puffs:
+            s = smin(s, orb(x, y, z, q, rr), 0.35)
+        a = np.arctan2(y, x)
+        return s + 0.05 * np.sin(z * 2.4 + a * 3 + 1.3 * np.sin(a * 2 + z))
+    b = thin(clay(fluff, (-5.4, -5.4, 4.2), (5.4, 5.4, 15.8), 0.22), 2000)
+    tint(b, lambda v, n: (ramp(np.clip(0.55 + 0.42 * n[:, 2] + 0.03 * (v[:, 2] - 10), 0, 1), [(0, "e2d2f2"), (0.45, "f8f2ff"), (1, "ffffff")]), np.ones(len(v))))
+    p = [b, lathe([(0.15, 0.6), (1.55, 6.9), (0, 6.9)], 16, col=stripes(CREAM, SKY))] + cake(3.3, 1.3, "8a5a3c", "ff9ccf", 5, 900)
+    done("floss", p, ground=-0.4, reach=2.4, dark=0.55, sharp=70)
 
     # ice cream as tall as a house
     grid = lambda i, j: "e8a24e" if (i + j) % 2 else "f6c06d"
@@ -316,7 +349,8 @@ def small():
     p = [sweep(curve, 0.32, 8, col=lambda i, j: RED if (i + j // 2) % 4 == 0 else CREAM), tube(1.0, 0.8, 0.6, 14, 0.15, col=GOLD), capsule((3, 0, 7.6), (3, 0, 7.0), 0.1, 6, col=GOLD), lathe([(0.35, 7.0), (0.9, 6.75), (0.9, 6.6), (0, 6.6)], 12, col=GOLD), ball(0.72, 12, col=WARM, glow=(0, STEADY)).move(3, 0, 6.2)]
     done("lamp", p, ground=0.0, spill=5.0)
 
-    p = [lathe([(0.75, 0), (1.15, 0.7), (1.3, 1.8), (1.05, 2.8), (0.5, 3.2), (0, 3.25)], 12, col=lambda i, j: ["ffb347", "ffc65c", "ff9d4a", "ff8f45", "ff8f45"][min(i, 4)], glow=(0.0, STEADY)), ring(0.75, 0.08, 12, 5, col=GOLD)]
+    rib = [(0.72 + 0.62 * math.sin(math.pi * (0.12 + 0.76 * t)) ** 0.8 + (0.05 if i % 2 else -0.03), 3.1 * t) for i, t in enumerate(np.linspace(0, 1, 9))]
+    p = [lathe(rib + [(0.4, 3.3), (0, 3.34)], 16, col=lambda i, j: mixc("ffe08a", "ff8a3d", min(1.0, i / 8.0)), glow=(0.0, STEADY)), ring(0.75, 0.09, 14, 5, col=GOLD)]
     done("sky_lantern", p, reach=1.0)
     done("star_balloon", [pillow_star(1.25, 0.95, 0.56, col="ffffff", dye=1.0)], reach=1.0, dark=0.35)
 
@@ -327,16 +361,49 @@ def small():
     # islands of boardwalk on fat posts, for everything to stand on
     for name, r in (("pier_big", 15.0), ("pier_small", 9.5)):
         k = 40
-        p = [lathe([(0, -0.9), (r - 0.3, -0.9), (r, -0.6), (r, -0.1), (r - 0.3, 0.0), (0, 0.0)], k, col=lambda i, j: (["7a5cc9", "8a6bdc"][j % 2] if i in (1, 2) else "b79cf5"))]
+        # boards laid in rings, a white kerb, and a striped skirt
+        tone = lambda i, j: mixc("f0b67e", "c9824f", ((j * 7 + i * 3) % 5) / 5.0) if (j + i) % 9 else "fff0dc"
+        p = [lathe([(0, -0.9), (r - 0.3, -0.9), (r, -0.6), (r, -0.12)], k, col=lambda i, j: PINK if (j % 2) else "fff0dc"),
+             lathe([(r - 0.05, -0.12), (r + 0.06, 0.14), (r - 0.55, 0.16), (r - 0.6, 0.0)], k, col="fff0dc")]
+        rings_ = np.linspace(r - 0.6, 0, 7 if r > 12 else 5)
+        for i in range(len(rings_) - 1):
+            p.append(lathe([(rings_[i], 0.0), (rings_[i + 1] + (0.12 if i < len(rings_) - 2 else 0), 0.0)] + ([(rings_[i + 1], -0.09)] if i < len(rings_) - 2 else []), k, col=lambda a, j, i=i: "8a5233" if a else tone(i, j)))
         p += [tube(0.9, 0.8, 7.0, 10, col=lambda i, j: PINK if (j // 2) % 2 else CREAM).move(math.cos(q) * (r - 1.6), math.sin(q) * (r - 1.6), -7.6) for q in np.linspace(0, TAU, 9)[:-1]]
         p.append(bulbs(circle(r + 0.1, int(r * 2.4), -0.35), 0.24, [WARM, "ff9ad2"]))
         done(name, p, reach=4.0)
 
 
+def shore():
+    """The other side of the lake: gumdrop hills with icing, and the lights of the town between them."""
+    for name, seed, humps in (("shore_a", 4, [(-70, 22, 26, PINK), (-38, 17, 38, VIO), (-10, 22, 24, ORG), (18, 18, 44, TEAL), (47, 23, 29, PINK), (76, 16, 20, GOLD)]),
+                              ("shore_b", 6, [(-74, 17, 22, TEAL), (-46, 23, 32, ORG), (-14, 19, 46, PINK), (14, 21, 24, GOLD), (42, 19, 36, VIO), (72, 21, 23, SKY)])):
+        g = np.random.default_rng(seed)
+        parts = []
+        for k, (x0, r, h, col) in enumerate(humps):
+            y0 = g.uniform(-5, 5)
+            n = 7 + k % 3
+
+            def drop(x, y, z, r=r, h=h):
+                d = np.sqrt(x * x + y * y * 1.5)
+                return smax((d - r * np.sqrt(np.clip(1 - (np.maximum(z, 0) / h) ** 2.3, 0.0, 1))) * 0.7, z - h, 2.0)
+
+            def coat(x, y, z, r=r, h=h, n=n, k=k):
+                a = np.arctan2(y * 1.22, x)
+                run = np.abs(np.sin(a * n / 2 + k)) ** 0.8 * (0.6 + 0.4 * np.sin(a * 2 + k * 2))
+                return smax(drop(x, y, z) - 0.9, h * (0.66 - 0.34 * run) - z, 0.8)
+            p = thin(clay(lambda x, y, z: smax(np.minimum(drop(x, y, z), coat(x, y, z)), -2.0 - z, 0.3), (-r - 3, -r - 2, -2.5), (r + 3, r + 2, h + 3), 1.05), 620)
+            tint(p, lambda v, nn: pick(coat(*v.T) <= drop(*v.T) + 0.1, paint("fff1e4", len(v)), paint(col, len(v)) * (0.78 + 0.22 * np.clip(v[:, 2:3] / h, 0, 1))))
+            parts.append(p.move(x0, y0, 0))
+            for _ in range(10):
+                a = g.uniform(math.pi, TAU)
+                parts.append(ball(0.42, 5, 3, col=[WARM, "ff9ad2", "9ff5ff"][k % 3], glow=(g.uniform(0, 1), TWINKLE)).move(x0 + r * 1.02 * math.cos(a), y0 + r * 0.84 * math.sin(a), g.uniform(1.0, 5.0)))
+        done(name, parts, reach=8.0, sharp=70, spill=3.0)
+
+
 if __name__ == "__main__":
     out = sys.argv[sys.argv.index("--") + 1]
     fresh()
-    for job in (ferris, carousel, swings, tent, booth, coaster, sweets, small):
+    for job in (ferris, carousel, swings, tent, booth, coaster, sweets, small, shore):
         job()
     print("TOTAL", total)
     export(os.path.abspath(out))

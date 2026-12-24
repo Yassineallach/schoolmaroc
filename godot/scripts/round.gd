@@ -283,7 +283,7 @@ func _rules(dt: float) -> void:
 				Fx.cloud(Vector3(p.x, course.sea_y + 1.6, p.z))
 				Sfx.play("cloud", p)
 			else:
-				Fx.splash(Vector3(p.x, course.sea_y + 0.4, p.z), Color("c8a4ff") if Mats.world == "fair" else Color("a8f4ee"))
+				Fx.splash(Vector3(p.x, course.sea_y + 0.4, p.z), {"fair": Color("a4dcff"), "alps": Color("f4f9ff")}.get(Mats.world, Color("a8f4ee")))
 				Sfx.play("splash", p)
 			Sfx.voice("fall", c, 0.7 if c == watch else 0.45)
 			if c == watch:

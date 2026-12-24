@@ -1,5 +1,5 @@
 extends World
-## Frosty Peaks: high up between snowy mountains, above a sea of clouds.
+## Frosty Peaks: a snowy valley with frozen lakes, high up between the mountains.
 
 const RED := Color("ff5a68")
 const BLUE := Color("4f9dff")
@@ -20,7 +20,6 @@ var snow_mat: ShaderMaterial
 var lights: Node3D
 var light_mat: ShaderMaterial
 var hero: MascotModel
-var heap_mat: ShaderMaterial
 var snowmen: Array = []
 
 const NEXT := -332.0           # so far on stands the second valley, for the long courses
@@ -31,7 +30,7 @@ var valley: Node3D
 func build() -> void:
 	load_toys("alps")
 	_mountains()
-	_heaps()
+	_woods()
 	_villages()
 	beside.assign(get_children().filter(func(n): return (n is MeshInstance3D or n is MultiMeshInstance3D) and not ahead.any(func(a): return a[0] == n) and not extras.has(n)))
 	_cableway()
@@ -64,57 +63,18 @@ func set_end(z: float) -> void:
 	if valley:
 		valley.visible = z < NEXT
 
-## Round heaps on the sea of clouds, so that it can be read as clouds from every side.
-const HEAP := """
-shader_type spatial;
-render_mode unshaded;
-uniform vec4 deep : source_color;
-uniform vec4 shallow : source_color;
-varying vec3 n;
-varying float up;
-void vertex() {
-	vec3 o = MODEL_MATRIX[3].xyz;
-	VERTEX *= 1.0 + 0.035 * sin(TIME * 0.6 + o.x);
-	n = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
-	up = NORMAL.y;
-}
-void fragment() {
-	float light = clamp(dot(normalize(n), normalize(vec3(-0.5, 0.75, 0.43))) * 0.75 + 0.3, 0.0, 1.0);
-	ALBEDO = mix(deep.rgb, shallow.rgb, light * smoothstep(-0.35, 0.55, up));
-}
-"""
-
-func _heaps() -> void:
-	var spots := []
-	for k in 76:
+## Woods along the foot of the mountains and needles of rock: they show how big everything is.
+func _woods() -> void:
+	var trees := []
+	for k in 230:
 		var side := -1.0 if k % 2 else 1.0
-		var c := Vector3(side * randf_range(12.0, 165.0), 0, randf_range(-285.0, 105.0))
-		var big := randf_range(0.7, 1.0) + absf(c.x) / 170.0
-		for i in 3:
-			var r := randf_range(5.0, 8.5) * big * (1.0 if i == 0 else 0.68)
-			var p := c + Vector3((i - 1.0) * 6.2 * big + randf_range(-1, 1), 0, randf_range(-3.5, 3.5) * big)
-			# none under the course, whose lowest pieces hang just above the clouds; flat beside it, tall further out
-			if absf(p.x) - r < 16.0:
-				p.x = (16.0 + r) * side
-			var tall := minf(r * 0.62, 1.6 + maxf(0.0, absf(p.x) - r - 26.0) * 0.4)
-			p.y = tall * 0.2 - 0.6
-			spots.append(Transform3D(Basis.from_scale(Vector3(r, tall, r)), p))
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = Mats.ball(1.0, 12)
-	mm.instance_count = spots.size()
-	for i in spots.size():
-		mm.set_instance_transform(i, spots[i])
-	var mi := MultiMeshInstance3D.new()
-	mi.multimesh = mm
-	mi.name = "heaps"
-	mi.set_meta("thin", true)
-	mi.set_meta("places", spots)
-	heap_mat = ShaderMaterial.new()
-	heap_mat.shader = shader(HEAP)
-	mi.material_override = heap_mat
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mi)
+		var clump := k / 5
+		var x := 62.0 + fposmod(clump * 17.3, 58.0)
+		var p := Vector3(side * (x + randf_range(-7, 7)), -0.6 + maxf(0.0, x - 84.0) * 0.10, 92.0 - fposmod(clump * 43.7, 372.0) + randf_range(-7, 7))
+		trees.append(at(p, randf() * TAU, randf_range(0.9, 1.7)))
+	many("pine_far", trees, [Color.WHITE]).set_meta("thin", true)
+	for k in [["needle_a", Vector3(-66, -0.6, -84), 0.4, 0.95], ["needle_b", Vector3(56, -0.6, -106), 1.8, 1.1], ["needle_b", Vector3(-56, -0.6, -136), 3.0, 1.0], ["needle_a", Vector3(60, -0.6, -196), 4.0, 1.1], ["needle_b", Vector3(56, -0.6, 22), 5.0, 0.9], ["needle_a", Vector3(-58, -0.6, 96), 2.0, 0.9]]:
+		toy(k[0], at(k[1], k[2], k[3]))
 
 func _villages() -> void:
 	var trees := []
@@ -187,7 +147,7 @@ func _cableway() -> void:
 func _air() -> void:
 	for k in 5:
 		var n := toy("knit_balloon", Transform3D(), [RED, TEAL, VIOLET, ORANGE, BLUE][k])
-		flyers.append([n, Vector3([-58, 66, -30, 60, 24][k], [36, 44, 52, 40, 46][k], [-60, -100, -168, 20, -215][k]), 9.0, [0.05, 0.04, 0.06, 0.045, 0.05][k], k * 1.3])
+		flyers.append([n, Vector3([-58, 66, -30, 60, 62][k], [36, 44, 52, 40, 54][k], [-60, -100, -168, 20, -215][k]), 9.0, [0.05, 0.04, 0.06, 0.045, 0.05][k], k * 1.3])
 	var flock := []
 	for k in 14:
 		flock.append(Transform3D())
@@ -316,8 +276,6 @@ func _build_lights() -> void:
 func set_mood(d: Dictionary) -> void:
 	super(d)
 	lights.visible = d.get("aurora", false)
-	heap_mat.set_shader_parameter("deep", Color(d.deep))
-	heap_mat.set_shader_parameter("shallow", Color(d.shallow))
 	snow_mat.set_shader_parameter("much", d.get("snow", 0.45))
 	for m in glows:
 		m.set_shader_parameter("power", d.get("lamps", 1.1))

@@ -35,22 +35,22 @@ func build(k: Kit, rnd) -> void:
 	k._add_shape(ice, cyl, Transform3D(Basis(), Vector3(0, -0.6, 0)))
 	k.pillar(Vector3.ZERO, 4.0, -3, -20, Color("7fb2f0"))
 	var parts := []
-	for i in 40:
-		var a := TAU * i / 40.0
-		var s := 0.75 + 0.22 * sin(i * 2.7)
-		parts.append([Mats.ball(s, 12), Transform3D(Basis.from_scale(Vector3(1.15, 0.62, 1.15)), Vector3(cos(a), 0, sin(a)) * (R + 0.4) + Vector3(0, -0.4, 0)), Color("f7fbff")])
+	k.root.add_child(k.soft(World.prop("common", "snowbank")))
 	# cracks and swirls in the ice
 	for i in 26:
 		var a := i * 2.4
 		var r := 1.6 + i * 0.52
 		parts.append([Mats.rbox(Vector3(1.5 + sin(i) * 0.6, 0.02, 0.09), 0.01), Transform3D(Basis(Vector3.UP, i * 1.3), Vector3(cos(a) * r, 0.012, sin(a) * r)), Color("a9cdf7")])
+	# snow-covered trees on little drifts
+	var drifts := []
+	var trees := []
 	for i in 7:
 		var a := TAU * i / 7.0 + 0.3
-		var p := Vector3(cos(a), 0, sin(a)) * (R + 4.0) + Vector3(0, -3.2, 0)
-		# snow-covered trees on little floes
-		parts.append([Mats.tube(2.4, 2.0, 1.2, 18), Transform3D(Basis(), p), Color("f7fbff")])
-		for j in 3:
-			parts.append([Mats.tube(1.7 - j * 0.42, 0.12, 1.7, 14), Transform3D(Basis(), p + Vector3(0, 1.8 + j * 1.05, 0)), [Color("3fc9a5"), Color("52d8b4"), Color("f7fbff")][j]])
+		var p := Vector3(cos(a), 0, sin(a)) * (R + 4.0) + Vector3(0, -3.0, 0)
+		drifts.append(World.at(p, a * 3.0, 0.30))
+		trees.append(World.at(p + Vector3(0, 0.6, 0), a, 0.52 + 0.1 * sin(i * 2.0)))
+	k.soft(World.copies("alps", "knoll_small", drifts, [Color.WHITE], k.root))
+	k.soft(World.copies("alps", "pine_b", trees, [Color.WHITE], k.root))
 	k._mesh(Mats.toy_mesh(parts), Mats.paint())
 	# three snowmen give cover from pushes, and something to run around
 	for i in 3:
@@ -99,7 +99,10 @@ func _snowman(k: Kit, p: Vector3) -> void:
 	var parts := [[Mats.ball(1.05, 20), Transform3D(Basis(), p + Vector3(0, 0.75, 0)), w], [Mats.ball(0.72, 18), Transform3D(Basis(), p + Vector3(0, 2.0, 0)), w], [Mats.tube(0.76, 0.76, 0.26, 18), Transform3D(Basis(), p + Vector3(0, 1.55, 0)), Mats.HOT],
 		[Mats.tube(0.14, 0.01, 0.6, 8), Transform3D(Basis(Vector3.RIGHT, PI / 2), p + Vector3(0, 2.0, 0.92)), Mats.ORANGE], [Mats.ball(0.11, 8), Transform3D(Basis(), p + Vector3(-0.25, 2.2, 0.64)), Color("2a1f4d")], [Mats.ball(0.11, 8), Transform3D(Basis(), p + Vector3(0.25, 2.2, 0.64)), Color("2a1f4d")],
 		[Mats.tube(0.62, 0.62, 0.1, 18), Transform3D(Basis(), p + Vector3(0, 2.58, 0)), Mats.PURPLE], [Mats.tube(0.42, 0.4, 0.55, 18), Transform3D(Basis(), p + Vector3(0, 2.86, 0)), Mats.PURPLE]]
-	k._mesh(Mats.toy_mesh(parts), Mats.paint())
+	var body := World.prop("common", "snowbody")
+	body.position = p
+	body.rotation.y = atan2(p.x, p.z)
+	k.root.add_child(body)
 	k.solid(parts)
 
 func _beam(k: Kit, i: int) -> void:

@@ -386,7 +386,41 @@ def stars():
     print("stars")
 
 
-JOBS = {f.__name__: f for f in (grip, studs, quilt, waves, rolls, vinyl, belt, sea, planks, boards, stars_up, snow, piste, icetile, logs, knit, billow, stars)}
+def land():
+    """Paint strokes for the land of the scenery (shader LAND). Red: tufts and small flowers on a lawn, green: soft
+    blotches, blue: strokes that run along the layers of a rock."""
+    red = np.zeros((N, N))
+    for _ in range(46):
+        cx, cy, a, big = rng.uniform(0, N), rng.uniform(0, N), rng.uniform(-0.25, 0.25), rng.uniform(0.8, 1.25)
+        for lean in (-0.62, 0.0, 0.62):
+            up = lean + a - np.pi / 2
+            long = (26 if lean == 0 else 19) * big
+            d = grain(cx + np.cos(up) * long * 0.55, cy + np.sin(up) * long * 0.55, long, 7.5 * big, up)
+            red = np.maximum(red, 1 - smooth(-1.2, 1.2, d))
+    blue = np.full((N, N), 0.5)
+    for _ in range(120):
+        d = grain(rng.uniform(0, N), rng.uniform(0, N), rng.uniform(30, 120), rng.uniform(5, 13), rng.normal(0, 0.05))
+        on = 1 - smooth(-2.5, 2.5, d)
+        blue = blue * (1 - on) + rng.choice([0.22, 0.36, 0.72, 0.9]) * on
+    g = np.stack([red, 0.5 + 0.5 * cloud(34), blur(blue, 0.8)], -1)
+    Image.fromarray((np.clip(g, 0, 1) * 255 + 0.5).astype(np.uint8)).save(OUT / "land.png", optimize=True)
+    print("land")
+
+
+def valley():
+    """The snow under the mountains, 330 m of it: red and green = slope to the right and down, blue = height."""
+    h = 1.0 * cloud(46) + 0.42 * cloud(19)
+    h = (h - h.min()) / (h.max() - h.min())
+    # broad crests, soft hollows
+    h = blur(0.6 * h + 0.4 * smooth(0.25, 0.8, h), 3)
+    sx, sy = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) / 2, (np.roll(h, -1, 0) - np.roll(h, 1, 0)) / 2
+    top = np.percentile(np.abs(np.stack([sx, sy])), 99.5)
+    g = np.stack([0.5 + 0.5 * sx / top, 0.5 + 0.5 * sy / top, h], -1)
+    Image.fromarray((np.clip(g, 0, 1) * 255 + 0.5).astype(np.uint8)).save(OUT / "valley.png", optimize=True)
+    print("valley", "a fifth of it lies below %.3f" % np.percentile(h, 20))
+
+
+JOBS = {f.__name__: f for f in (land, valley, grip, studs, quilt, waves, rolls, vinyl, belt, sea, planks, boards, stars_up, snow, piste, icetile, logs, knit, billow, stars)}
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     for name in sys.argv[1:] or JOBS:

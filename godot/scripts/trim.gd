@@ -1,5 +1,5 @@
 class_name Trim
-## Edging along every floor and wall of the funfair and the mountains: awnings with running lights, or snow that
+## Edging along every floor and wall: a padded roll by the sea, awnings with running lights at the funfair, or snow that
 ## hangs over with icicles. Only for the eye; all of it becomes a few big meshes, so it costs a few draw calls.
 
 const CREAM := Color("fff4e2")
@@ -51,8 +51,6 @@ var count := 0
 
 ## Walks around everything the kit has built. Returns the number of edge pieces.
 static func dress(kit: Kit) -> int:
-	if Mats.world == "lagoon":
-		return 0
 	var t := Trim.new()
 	t.decks = kit.decks
 	for d in kit.decks:
@@ -68,7 +66,7 @@ static func dress(kit: Kit) -> int:
 			m = ShaderMaterial.new()
 			m.shader = World.shader(k[1])
 			m.set_shader_parameter("tint", Color.WHITE)
-			m.set_shader_parameter("rough", 0.42 if Mats.world == "fair" else 0.85)
+			m.set_shader_parameter("rough", 0.85 if Mats.world == "alps" else 0.42)
 			m.set_shader_parameter("spill", 0.55)
 		for h: Heap in k[0].values():
 			var mi := kit._mesh(h.mesh(), m)
@@ -139,7 +137,7 @@ func _round(d: Dictionary) -> void:
 
 func _edge(d: Dictionary, frame: Callable, length: float, near: Array) -> void:
 	var fair := Mats.world == "fair"
-	var wide := 0.85 if fair else 0.5
+	var wide: float = {"fair": 0.85, "alps": 0.5}.get(Mats.world, 1.5)
 	var n := maxi(1, roundi(length / wide))
 	if d.round:
 		n = maxi(n, 12)
@@ -147,10 +145,64 @@ func _edge(d: Dictionary, frame: Callable, length: float, near: Array) -> void:
 	for i in n:
 		var f: Transform3D = frame.call((i + 0.5) / n)
 		free.append(not _taken(f * Vector3(0, -0.2, 0.3), near) and not _taken(f * Vector3(0, 0.25, 0.1), near) and (d.wall or not _taken(f * Vector3(0, 0.25, -0.25), near)))
-	if fair:
+	if Mats.world == "lagoon":
+		_roll(d, frame, n, free)
+	elif fair:
 		_awning(d, frame, n, length / n, free)
 	else:
 		_snow(d, frame, n, length / n, free)
+
+## A padded roll in two colours: every piece is fat in the middle and thin at the welded seam.
+func _roll(d: Dictionary, frame: Callable, n: int, free: Array) -> void:
+	var tone: Color = Mats.rich((d.color as Color).lightened(0.08))
+	var big := 0.8 if d.wall else 1.0
+	for i in n:
+		if not free[i]:
+			continue
+		count += 1
+		var h := _heap(paint, (frame.call((i + 0.5) / n) as Transform3D).origin)
+		var col := CREAM if i % 2 else tone
+		var last := []
+		var steps := 4
+		for k in steps + 1:
+			var u := float(k) / steps
+			var f: Transform3D = frame.call((i + u) / n)
+			var fat := (0.17 + 0.07 * sqrt(sin(PI * clampf(u, 0.02, 0.98)))) * big
+			var row := []
+			for j in 6:
+				var a := deg_to_rad(lerpf(118.0, -85.0, j / 5.0))
+				var out := Vector3(0, sin(a), cos(a))
+				var dim := lerpf(0.72, 1.0, clampf(sin(PI * u) * 2.2, 0.0, 1.0)) * (0.8 if j > 4 else 1.0)
+				row.append(h.put(f * (Vector3(0, -0.21 * big, 0.0) + out * fat), (f.basis * (out + Vector3(0.5 * cos(PI * u) * -1.0, 0, 0))).normalized(), Color(col.r * dim, col.g * dim, col.b * dim, 0.0)))
+			if last.size():
+				for j in 5:
+					h.tri(last[j], row[j], row[j + 1])
+					h.tri(last[j], row[j + 1], last[j + 1])
+			last = row
+
+## One blown-up piece between two welded seams. frame(0..1) goes along it with y ahead; thin at the seams, fat between.
+## With two colours and `turn`, the piece is a chequer board.
+static func puff(h: Heap, frame: Callable, thin: float, fat: float, a: Color, b: Color, turn := false) -> void:
+	var sides := 12
+	var steps := 5
+	var last := []
+	for k in steps + 1:
+		var u := float(k) / steps
+		var f: Transform3D = frame.call(u)
+		var r := lerpf(thin, fat, sqrt(sin(PI * clampf(u, 0.0, 1.0))) if u > 0.0 and u < 1.0 else 0.0)
+		var row := []
+		for j in sides + 1:
+			var q := TAU * j / sides
+			var out := Vector3(cos(q), 0, sin(q))
+			var lean := cos(PI * u) * 0.75
+			var c := a if a == b else (a if (j / 3 % 2 == 0) == turn else b)
+			var dim := 0.80 if k == 0 or k == steps else 1.0
+			row.append(h.put(f * (out * r), (f.basis * (out - Vector3(0, lean, 0))).normalized(), Color(c.r * dim, c.g * dim, c.b * dim)))
+		if last.size():
+			for j in sides:
+				h.tri(last[j], row[j], row[j + 1])
+				h.tri(last[j], row[j + 1], last[j + 1])
+		last = row
 
 func _awning(d: Dictionary, frame: Callable, n: int, w: float, free: Array) -> void:
 	var tone: Color = (d.color as Color).lightened(0.06)

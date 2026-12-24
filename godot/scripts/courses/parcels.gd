@@ -54,7 +54,10 @@ func build(k: Kit, _round) -> void:
 		var parts := []
 		for i in 5:
 			parts.append([Mats.ball(0.72, 12), Transform3D(Basis(), Vector3(d[0] + (i - 2) * 0.86, 0.5, d[1])), Color("35b873") if i % 2 else Color("4ccf88")])
-		k._mesh(Mats.toy_mesh(parts), Mats.paint())
+		var green := World.prop("common", "hedge")
+		green.position = Vector3(d[0], 0, d[1])
+		green.rotation.y = PI if d[2] * d[0] > 0.0 else 0.0
+		k.root.add_child(green)
 		k.solid(parts)
 	for i in 4:
 		_house(k, i)
@@ -110,19 +113,20 @@ func _machine(k: Kit) -> void:
 		parts.append([Mats.rbox(Vector3(1.5, 0.26, 0.2), 0.08), Transform3D(Basis(Vector3.UP, a), d * 1.62 + Vector3(0, 2.6, 0)), Color("35255e")])
 		for s in [-1.0, 1.0]:
 			parts.append([Mats.ball(0.2, 10), Transform3D(Basis(), d * 1.48 + Basis(Vector3.UP, a) * Vector3(s * 0.42, 0, 0) + Vector3(0, 3.3, 0)), Color("2a1f4d")])
-	k._mesh(Mats.toy_mesh(parts), Mats.paint(), Transform3D.IDENTITY, machine)
+	machine.add_child(World.prop("common", "post_machine"))
 	k.solid(parts)
 
 func _house(k: Kit, i: int) -> void:
 	var c := Color(COLORS[i])
 	var g := Node3D.new()
 	k.root.add_child(g)
-	var parts := [[Mats.rbox(Vector3(4.0, 3.0, 3.4), 0.35), Transform3D(Basis(), Vector3(0, 1.5, 0)), Color("fffaf0")], [Mats.tube(3.3, 0.5, 1.9, 4), Transform3D(Basis(Vector3.UP, PI / 4), Vector3(0, 3.8, 0)), c],
-		[Mats.rbox(Vector3(1.2, 1.9, 0.2), 0.12), Transform3D(Basis(), Vector3(0, 0.95, 1.7)), c.darkened(0.15)], [Mats.ball(0.12, 8), Transform3D(Basis(), Vector3(0.38, 0.95, 1.85)), Color.WHITE]]
-	for s in [-1.0, 1.0]:
-		parts.append([Mats.rbox(Vector3(0.8, 0.8, 0.16), 0.1), Transform3D(Basis(), Vector3(s * 1.3, 1.9, 1.7)), Color("8fdcff")])
-	parts += _shape(i, 0.85, Vector3(0, 5.9, 0))
-	k._mesh(Mats.toy_mesh(parts), Mats.paint(), Transform3D.IDENTITY, g)
+	for what in ["cottage_wall", "cottage_roof"]:
+		g.add_child(World.prop("common", what, c))
+	var sign := _shape(i, 0.85, Vector3(0, 5.9, 0))
+	k._mesh(Mats.toy_mesh(sign), Mats.paint(), Transform3D.IDENTITY, g)
+	# walls, doorstep, window boxes, roof
+	var parts := [[Mats.rbox(Vector3(4.04, 3.0, 3.46), 0.2), Transform3D(Basis(), Vector3(0, 1.5, 0)), c], [Mats.rbox(Vector3(1.7, 0.24, 0.7), 0.05), Transform3D(Basis(), Vector3(0, 0.12, 1.9)), c],
+		[Mats.rbox(Vector3(3.64, 1.3, 0.4), 0.1), Transform3D(Basis(), Vector3(0, 1.6, 1.74)), c], [Mats.tube(3.42, 0.62, 2.1, 4), Transform3D(Basis(Vector3.UP, PI / 4), Vector3(0, 3.75, 0)), c]] + sign
 	var ring := Node3D.new()
 	k.root.add_child(ring)
 	var disc := k._mesh(Mats.tube(2.9, 2.9, 0.03, 36), Mats.mat(c.lightened(0.45), 0.6), Transform3D(Basis(), Vector3(0, 0.02, 0)), ring)

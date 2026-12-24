@@ -40,6 +40,7 @@ class Part:
         self.d = [dye] * n if not isinstance(dye, list) else dye
         self.g = [glow] * n if not isinstance(glow, list) else glow
         self.vc = np.full((len(self.v), 3), np.nan)          # a colour of its own for a corner, where given
+        self.va = np.full(len(self.v), np.nan)               # and a tint share of its own
 
     def move(self, x=0.0, y=0.0, z=0.0):
         self.v = self.v + (x, y, z)
@@ -70,7 +71,7 @@ class Part:
 
     def copy(self):
         p = Part(self.v.copy(), self.f)
-        p.c, p.d, p.g, p.vc = list(self.c), list(self.d), list(self.g), self.vc.copy()
+        p.c, p.d, p.g, p.vc, p.va = list(self.c), list(self.d), list(self.g), self.vc.copy(), self.va.copy()
         return p
 
 
@@ -80,6 +81,7 @@ def join(parts):
         k = len(out.v)
         out.v = np.vstack([out.v, p.v])
         out.vc = np.vstack([out.vc, p.vc])
+        out.va = np.concatenate([out.va, p.va])
         out.f += [tuple(i + k for i in f) for f in p.f]
         out.c += p.c
         out.d += p.d
@@ -333,7 +335,7 @@ def _hemi(n=20):
     return out
 
 
-def finish(name, parts, reach=None, shade="4a2f86", ground=None, spill=7.0, sharp=38, dark=0.62):
+def finish(name, parts, reach=None, shade="4a2f86", ground=None, spill=7.0, sharp=38, dark=0.62, skin="paint"):
     """Joins the parts, bakes soft shadows and the light of the bulbs, and makes the Blender object."""
     p = join(parts)
     v = p.v
@@ -344,7 +346,7 @@ def finish(name, parts, reach=None, shade="4a2f86", ground=None, spill=7.0, shar
     me.update()
     ob = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(ob)
-    for m in ("paint", "glow"):
+    for m in (skin, "glow"):
         me.materials.append(bpy.data.materials.get(m) or bpy.data.materials.new(m))
     me.shade_smooth()
     me.set_sharp_from_angle(angle=math.radians(sharp))
@@ -405,8 +407,12 @@ def finish(name, parts, reach=None, shade="4a2f86", ground=None, spill=7.0, shar
                 k = (1 - ao) * dark
                 own = p.vc[me.loops[li].vertex_index]
                 q = c if np.isnan(own[0]) else own
-                col.data[li].color = (*(q * (1 - k) + q * dim * k), p.d[fi])
-                uv.data[li].uv = (warm, 0.0)
+                own = p.va[me.loops[li].vertex_index]
+                if skin == "paint":
+                    q = q * (1 - k) + q * dim * k
+                # land and peaks are shaded by their own shader, which needs to know how deep a corner lies
+                col.data[li].color = (*q, p.d[fi] if np.isnan(own) else own)
+                uv.data[li].uv = (warm, 1.0 - ao)
     me.color_attributes.active_color = col
     tris = sum(len(f) - 2 for f in p.f)
     print("TOY %-14s %6d triangles  %.1f x %.1f x %.1f m" % (name, tris, *np.ptp(v, 0)))

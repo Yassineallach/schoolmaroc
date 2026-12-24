@@ -10,6 +10,7 @@ import numpy as np
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from world_kit import *  # noqa: E402,F403
+from sculpt import *  # noqa: E402,F403
 
 SNOW, SNOW2, ROCK, ROCK2, ROCK3 = "f6faff", "e6f0ff", "8f8cc0", "7b7ab2", "a8a4d2"
 WOOD, WOOD2, WOOD3, GREEN, GREEN2, RED, GOLD, BLUE, ICE, CREAM, TEAL = "c07a4c", "a8653d", "8a5033", "2fa283", "238a75", "f0485e", "ffc93c", "4f9dff", "a8e6ff", "fff2dc", "2fc3bf"
@@ -24,123 +25,143 @@ def done(name, parts, **kw):
     total += finish(name, parts, **kw)
 
 
-def land(seg, rings, radius, height, bottom, rough, seed, power=1.25, ridges=0.16, snowline=0.35, thick=1.0, lean=(0, 0)):
-    """A mountain: rock, and over it a second skin of snow that is thick where snow would lie. Where the two cross, the edge is smooth."""
-    g = np.random.default_rng(seed)
-    ph = g.uniform(0, TAU, 6)
-    zs = np.linspace(0, 1, rings + 1)
-    # round tops, like a scoop
-    prof = [(radius * (0.9 * (1 - t) ** power + 0.1 * math.sqrt(max(1 - t ** 5, 0))) if t < 1 else 0.0, bottom + (height - bottom) * t) for t in zs ** 0.86]
-    base = lathe(prof, seg)
+def massif(x, y, peaks, rough=1.0):
+    """Height of the ground: every peak is a pyramid with uneven faces, sharp ribs, gullies and a foot that runs out."""
+    out = np.full(x.shape, -40.0)
+    for cx, cy, h, r, seed in peaks:
+        g = np.random.default_rng(seed)
+        n = 5
+        turn = np.sort(g.uniform(-0.3, 0.3, n) + TAU * np.arange(n) / n + g.uniform(0, TAU))
+        far = np.maximum.reduce([((x - cx) * math.cos(t) + (y - cy) * math.sin(t)) * k for t, k in zip(turn, g.uniform(0.9, 1.2, n))])
+        round_ = np.hypot(x - cx, y - cy)
+        t = (0.78 * far + 0.22 * round_) / r
+        a = np.arctan2(y - cy, x - cx)
+        gully = np.abs(np.sin(a * 4.5 + 1.6 * np.sin(round_ / r * 5 + g.uniform(0, 6)) + g.uniform(0, 6)))
+        rib = np.abs(np.sin(a * 10.5 + 2.2 * np.sin(round_ / r * 8 + g.uniform(0, 6))))
+        deep = np.clip(t * 2.2, 0, 1) * np.clip(1.25 - t, 0, 1)
+        q = np.minimum(t, 1.9)
+        top = h * (1 - 1.32 * q + 0.34 * q * q)
+        step = np.sin(top / h * 21 + 1.5 * np.sin(a * 3)) * 0.022 * h * np.clip(t * 3, 0, 1)
+        out = np.maximum(out, top - rough * h * (0.13 * gully + 0.05 * rib) * deep + step * rough)
+    return out
 
-    def shape(V):
-        a = np.arctan2(V[:, 1], V[:, 0])
-        t = np.clip((V[:, 2] - bottom) / (height - bottom), 0, 1)
-        k = 1 + ridges * (np.sin(3 * a + ph[0]) + 0.7 * np.sin(5 * a + ph[1] + 2.0 * t) + 0.25 * np.sin(8 * a + ph[2] - 3 * t)) * (1 - 0.45 * t)
-        V[:, 0] *= k
-        V[:, 1] *= k
-        n = wobble(V, rough, radius * 1.1, seed)
-        V[:, 2] += n * (0.25 + 0.75 * t) * (1 - t ** 3)
-        V[:, 0] += lean[0] * t ** 2 + 0.4 * wobble(V, rough, radius * 0.9, seed + 3) * (1 - t)
-        V[:, 1] += lean[1] * t ** 2
-        return V
-    base.warp(shape)
-    # normals per vertex
-    N = np.zeros_like(base.v)
-    for f in base.f:
-        p = base.v[list(f)]
-        n = np.cross(p[1] - p[0], p[2] - p[0])
-        for i in f:
-            N[i] += n
-    N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
-    t = (base.v[:, 2] - bottom) / (height - bottom)
-    a = np.arctan2(base.v[:, 1], base.v[:, 0])
-    # long tongues of snow run down between the ribs
-    mask = (N[:, 2] - 0.45) * 1.3 + (t - snowline) * 3.2 + 0.55 * np.sin(5 * a + ph[3]) + 0.35 * np.sin(9 * a + ph[4]) + wobble(base.v, 0.3, radius * 0.8, seed + 7)
-    snow = Part(base.v + (N * 0.6 + (0, 0, 0.6)) * (np.clip(mask, -1, 1) * thick)[:, None], base.f, SNOW)
-    keep = [i for i, f in enumerate(snow.f) if max(mask[list(f)]) > -0.35]
-    snow.f = [snow.f[i] for i in keep]
-    snow.c, snow.d, snow.g = [rgb(SNOW)] * len(keep), [0.0] * len(keep), [None] * len(keep)
-    # soft bands in the rock
-    z = base.v[:, 2] / height
-    band = 0.5 + 0.5 * np.sin(z * 17 + 0.8 * np.sin(a * 3 + ph[5]))
-    band = np.clip((band - 0.35) / 0.3, 0, 1)[:, None]
-    base.vc = np.array(rgb(ROCK2)) * (1 - band) + np.array(rgb(ROCK3)) * band
-    return base, snow
+
+def mountain(name, peaks, wide, deep, step, triangles, low=-14.0, snowline=0.42, **kw):
+    """A piece of mountain range as one skin. How much a place is bare rock is baked in; the shader draws the edge."""
+    xs, ys = np.arange(-wide, wide + step, step), np.arange(-deep, deep + step, step)
+    X, Y = np.meshgrid(xs, ys, indexing="ij")
+    Z = np.maximum(massif(X, Y, peaks), low)
+    tall = Z.max()
+    nx, ny = X.shape
+    v = np.stack([X, Y, Z], -1).reshape(-1, 3)
+    f = []
+    for i in range(nx - 1):
+        for j in range(ny - 1):
+            k = i * ny + j
+            q = (k, k + ny, k + ny + 1, k + 1)
+            if Z.reshape(-1)[list(q)].max() > low + 0.01:
+                f.append(q)
+    used = sorted({i for q in f for i in q})
+    at = {i: n for n, i in enumerate(used)}
+    p = thin(Part(v[used], [tuple(at[i] for i in q) for q in f]), triangles)
+
+    def look(v, n):
+        h = v[:, 2] / tall
+        steep = 1 - n[:, 2]
+        bare = 0.5 + (steep - 0.56) * 2.6 - (h - snowline) * 1.1 + 0.16 * waves(v[:, 0], v[:, 1], v[:, 2], 17.0, 6, 4)
+        bare = np.where(h > 0.86, np.minimum(bare, 0.25), bare)
+        return paint(SNOW, len(v)), np.clip(bare, 0, 1)
+    done(name, [tint(p, look)], skin="peak", sharp=46, reach=15, **kw)
 
 
 def mountains():
-    for name, r, h, seed, lean, pw in (("peak_a", 36, 62, 4, (7, 0), 1.12), ("peak_b", 42, 46, 9, (-7, 3), 1.05), ("peak_c", 28, 52, 15, (3, -4), 1.15)):
-        done(name, land(60, 26, r, h, -14, 5.0, seed, pw, 0.13, 0.4, 1.6, lean), reach=16)
-    # far away: a whole chain
-    chain = []
+    mountain("peak_a", [(2, 0, 62, 35, 4), (-19, 8, 36, 22, 14), (17, -13, 31, 22, 7), (-9, -18, 22, 17, 2)], 44, 44, 0.9, 3600)
+    mountain("peak_b", [(-4, 2, 47, 34, 9), (19, -6, 34, 23, 21), (-22, -10, 25, 20, 5), (8, 20, 23, 18, 8)], 48, 44, 1.0, 3600)
+    mountain("peak_c", [(0, 0, 54, 26, 15), (-12, -9, 33, 18, 3), (13, 6, 27, 17, 11)], 34, 32, 0.75, 3000)
     g = np.random.default_rng(2)
-    for k in range(9):
-        b, s = land(18, 7, g.uniform(26, 40), g.uniform(34, 74), -12, 5, 30 + k, 1.08, 0.12, 0.34, 2.2)
-        for q in (b, s):
-            chain.append(q.move(-150 + 37 * k + g.uniform(-6, 6), g.uniform(-10, 10), 0))
-    done("ridge", chain, reach=14, dark=0.4)
-    # snowy knolls that carry trees and houses
-    for name, r, h, seed in (("knoll_big", 19, 5.2, 21), ("knoll_small", 11, 3.6, 27)):
-        seg = 44
-        rock = lathe([(r * 0.42, -13), (r * 0.62, -9), (r * 0.86, -4.5), (r * 1.0, -1.2), (r * 0.95, 0.2), (0, 0.6)], seg, col=lambda i, j: [ROCK2, ROCK, ROCK3, ROCK, ROCK][i])
-        rock.warp(lambda V: V * (1 + 0.1 * np.sin(3 * np.arctan2(V[:, [1]], V[:, [0]]) + seed) + 0.05 * np.sin(7 * np.arctan2(V[:, [1]], V[:, [0]]))) * (1, 1, 1))
-        cap = lathe([(r * 0.9, -1.0), (r * 1.06, -1.5), (r * 1.12, -0.6), (r * 1.06, 0.5), (r * 0.85, 1.5), (r * 0.55, 1.9 + h * 0.25), (r * 0.3, 2.1 + h * 0.3), (0, 2.2 + h * 0.3)], seg, col=SNOW)
+    chain = [(-150 + 33 * k + g.uniform(-7, 7), g.uniform(-9, 9), g.uniform(38, 78), g.uniform(30, 42), 30 + k) for k in range(10)]
+    mountain("ridge", chain, 196, 40, 2.6, 5200, snowline=0.38)
 
-        def drape(V):
-            a = np.arctan2(V[:, 1], V[:, 0])
-            k = 1 + 0.1 * np.sin(3 * a + seed) + 0.05 * np.sin(7 * a)
-            q = np.hypot(V[:, 0], V[:, 1]) / r
-            hang = (np.abs(np.sin(5.5 * a + seed)) ** 0.7 + 0.6 * np.abs(np.sin(9 * a))) * 1.1
-            V[:, 2] -= np.where(V[:, 2] < 0, hang, 0)
-            V[:, 2] += wobble(V, 0.5, r * 0.6, seed) * (q < 0.9)
-            V[:, 0] *= k
-            V[:, 1] *= k
-            return V
-        cap.warp(drape)
-        ice = []
-        for k in range(16):
-            a = TAU * k / 16 + g.uniform(-0.1, 0.1)
-            q = r * 1.02 * (1 + 0.1 * math.sin(3 * a + seed) + 0.05 * math.sin(7 * a))
-            n = g.uniform(1.6, 3.6)
-            ice.append(lathe([(0, -n), (0.12, -n * 0.7), (0.34, 0), (0, 0.2)], 7, col=ICE).move(math.cos(a) * q, math.sin(a) * q, -1.7))
-        done(name, [rock, cap] + ice, reach=6)
+    # shoulders of rock under a thick blanket of snow; they carry trees and houses
+    for name, r, seed, more in (("knoll_big", 16.5, 21, [((13.0, 8.0), 6.0, 1.9, 24, {}), ((-12.5, -9.0), 7.0, 1.6, 25, {})]), ("knoll_small", 9.0, 27, [((7.0, -4.5), 4.2, 1.5, 29, {})])):
+        big = name == "knoll_big"
+        top = 2.75 if big else 2.35
+        if want(name):
+            p = land([((0, 0), r, top, seed, {"thick": 1.6, "drip": 1.3, "foot": 0.16})] + [(c, q, t, k, {**o, "thick": 1.2, "drip": 1.0, "foot": 0.2}) for c, q, t, k, o in more], None,
+                     (-r * 1.45, -r * 1.35, -3), (r * 1.45, r * 1.35, 4.2), 0.36 if big else 0.26, 3400 if big else 2000)
+            snowy(p)
+            done(name, [p], skin="frost", sharp=62, reach=4.0)
+    # needles of rock with caps of snow, and a gate the wind has made
+    for name, spots, lo, hi, step, tris in (
+            ("needle_a", [((0, 0), 5.0, 27.0, 41, {"foot": 0.10, "ledge": 0.8, "rough": 1.3}), ((5.2, -2.5), 3.4, 14.0, 44, {"foot": 0.15}), ((-4.4, 3.4), 2.8, 7.5, 47, {"foot": 0.2})], (-13, -12, -3), (14, 12, 30), 0.42, 4200),
+            ("needle_b", [((0, 0), 3.8, 18.0, 51, {"foot": 0.12, "ledge": 0.7}), ((-4.6, 1.6), 3.0, 10.0, 52, {"foot": 0.16}), ((3.4, 3.6), 2.4, 6.0, 57, {"foot": 0.2})], (-11, -9, -3), (10, 10, 20.5), 0.36, 3400)):
+        if want(name):
+            p = land(spots, None, lo, hi, step, tris)
+            snowy(p)
+            done(name, [p], skin="frost", sharp=62, reach=5.0)
 
 
-def pine(name, tiers, r, h, seed):
+def snowy(p):
+    """Lawn becomes snow."""
+    n = normals(p)
+    up = np.clip((n[:, 2] + 0.35) / 1.1, 0, 1)
+    p.vc = pick(p.va > 0.5, p.vc, ramp(up, [(0, "a9c4fb"), (0.55, "dfeaff"), (1, "fbfdff")]))
+
+
+only = sys.argv[sys.argv.index("--") + 2:]
+
+
+def want(*names):
+    return not only or any(n in only for n in names)
+
+
+def pine(name, tiers, r, h, seed, triangles=900):
+    """Thick skirts of branches, each with its own blanket of snow."""
     g = np.random.default_rng(seed)
-    p = [lathe([(0.75, -0.6), (0.6, 0.6), (0.5, 2.2), (0, 2.2)], 10, col=WOOD2)]
-    z = 1.5
-    seg = 16
+    skirts = []
+    z = 1.3
     for k in range(tiers):
-        rr = r * (1 - 0.78 * k / tiers)
-        hh = h / tiers * 1.75
-        lobes = 6 + k % 2
-        turn = g.uniform(0, 6)
+        q = 1 - k / tiers
+        skirts.append((z, r * (0.24 + 0.76 * q), h / tiers * 1.55, 6 + (k % 2), g.uniform(0, 6)))
+        z += h / tiers * 0.93
 
-        def wave(V, amp=0.1, rr=rr, lobes=lobes, turn=turn, z=z):
-            a = np.arctan2(V[:, 1], V[:, 0])
-            q = np.hypot(V[:, 0], V[:, 1]) / rr
-            s = 1 + amp * np.sin(lobes * a + turn) * q
-            V[:, 0] *= s
-            V[:, 1] *= s
-            V[:, 2] -= 0.35 * q ** 2 * np.sin(lobes * a + turn) * 0.6
-            return V
-        p.append(lathe([(0, z + 0.4), (rr * 0.92, z - 0.05), (rr, z + 0.12), (rr * 0.72, z + hh * 0.34), (rr * 0.34, z + hh * 0.72), (0, z + hh)], seg, col=lambda i, j, k=k: GREEN2 if i < 1 else (GREEN if (k % 2) else "33ab8a")).warp(wave))
-        lie = lathe([(rr * 0.70, z + hh * 0.16), (rr * 0.80, z + hh * 0.22), (rr * 0.72, z + hh * 0.44), (rr * 0.36, z + hh * 0.82), (0, z + hh * 1.12)], seg, col=SNOW)
+    def green(x, y, zz):
+        a, d = np.arctan2(y, x), np.sqrt(x * x + y * y)
+        out = 9.0
+        for z0, rr, hh, n, turn in skirts:
+            tongue = np.abs(np.cos(a * n / 2 + turn))
+            t = np.clip((zz - z0) / hh, 0, 1)
+            edge = rr * (1 - t) ** 0.85 * (0.86 + 0.16 * tongue * (1 - t)) + 0.05
+            out = np.minimum(out, smax(smax((d - edge) * 0.75, z0 - 0.42 * tongue * (d / rr) - zz, 0.28), zz - z0 - hh, 0.3))
+        return out
 
-        def drop(V, rr=rr, z=z, hh=hh, turn=turn):
-            a = np.arctan2(V[:, 1], V[:, 0])
-            q = np.hypot(V[:, 0], V[:, 1]) / rr
-            m = np.sin(5 * a + turn * 2) + 0.6 * np.sin(8 * a + turn)
-            s = 1 + 0.12 * m * (q > 0.6)
-            V[:, 0] *= s
-            V[:, 1] *= s
-            V[:, 2] -= 0.07 * hh * m * (q > 0.6)
-            return V
-        p.append(lie.warp(drop).warp(wave))
-        z += h / tiers * 0.92
-    done(name, p, reach=3.0)
+    def white(x, y, zz):
+        a, d = np.arctan2(y, x), np.sqrt(x * x + y * y)
+        out = 9.0
+        for z0, rr, hh, n, turn in skirts:
+            tongue = np.abs(np.cos(a * n / 2 + turn))
+            t = np.clip((zz - z0) / hh, 0, 1)
+            edge = rr * (1 - t) ** 0.85 * (0.86 + 0.16 * tongue * (1 - t)) + 0.20
+            low = z0 + hh * (0.30 - 0.17 * np.abs(np.sin(a * n / 2 + turn * 2.0)) - 0.05 * np.sin(a * 3 + turn))
+            out = np.minimum(out, smax(smax((d - edge) * 0.75, low - zz, 0.22), zz - z0 - hh - 0.1, 0.3))
+        return out
+    tall = z + h / tiers * 0.9
+    p = thin(clay(lambda x, y, zz: np.minimum(green(x, y, zz), white(x, y, zz)), (-r - 0.6, -r - 0.6, 0.4), (r + 0.6, r + 0.6, tall), 0.16), triangles)
+
+    def look(v, n):
+        x, y, zz = v.T
+        snow = white(x, y, zz) <= green(x, y, zz) + 0.01
+        c = ramp(np.clip(0.35 + 0.5 * n[:, 2] + 0.05 * zz, 0, 1), [(0, "14715f"), (0.6, "25a07c"), (1, "4fc795")])
+        return pick(snow, ramp(np.clip(n[:, 2] * 0.6 + 0.5, 0, 1), [(0, "a9c4fb"), (0.6, "e6efff"), (1, "ffffff")]), c)
+    done(name, [tint(p, look), lathe([(0.8, -0.8), (0.6, 0.5), (0.5, 1.9), (0, 1.9)], 9, col=WOOD2)], reach=2.6, sharp=55)
+
+
+def far_pine():
+    """For the woods at the foot of the mountains: a few triangles each."""
+    p = []
+    for z, rr, h in ((0.8, 2.6, 4.2), (3.4, 1.9, 3.8), (5.8, 1.2, 3.4)):
+        p.append(lathe([(0, z + 0.3), (rr, z), (rr * 0.62, z + h * 0.36), (0, z + h)], 7, col=lambda i, j: "1c7f68" if i == 0 else ("25957a" if i == 1 else "eef4ff")))
+    done("pine_far", p + [tube(0.45, 0.4, 1.4, 5, col=WOOD2).move(0, 0, -0.4)], reach=1.5, sharp=20)
 
 
 def drift(x, y, z, r=0.35, seed=1, wave=0.12, col=SNOW):
@@ -372,7 +393,8 @@ if __name__ == "__main__":
     fresh()
     mountains()
     pine("pine_a", 4, 3.9, 11.5, 3)
-    pine("pine_b", 3, 3.0, 7.0, 11)
+    pine("pine_b", 3, 3.0, 7.0, 11, 700)
+    far_pine()
     for job in (chalet, snowman, ice, cableway, cocoa, rest):
         job()
     print("TOTAL", total)

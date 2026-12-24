@@ -1,6 +1,6 @@
 class_name Stage
 extends Node3D
-## Persistent environment: sky, sun, lagoon, clouds and a floating fairground of giant inflatables.
+## Persistent environment: sky, sun, water and clouds; the land around a course comes from scripts/worlds.
 ## Every round picks a mood (time of day); set_mood() recolours sky, light, fog and water.
 
 ## amb = light in the shade, bounce = light thrown up by the water, shade = how dark the sun's shadows get.
@@ -10,17 +10,16 @@ const MOODS := {
 	"sunset": {"top": "7a5fe0", "horizon": "ffc08a", "fog": "ffc9a0", "sun": "ffdca8", "sun_e": 0.92, "angle": -38.0, "ambient": "ecdcff", "amb_e": 0.56, "bounce": "ffb79a", "bounce_e": 0.28, "shade": 0.92, "deep": "3f56b8", "shallow": "4aa3d6", "foam": "ffe2b8", "cloud": "ffe2d4"},
 	"polar": {"top": "131a55", "horizon": "4c62c8", "fog": "3d50b0", "sun": "cdd8ff", "sun_e": 0.42, "angle": -58.0, "ambient": "aebcff", "amb_e": 0.5, "bounce": "7fa4ff", "bounce_e": 0.22, "shade": 0.92, "deep": "141c5c", "shallow": "2a62b8", "foam": "a8dcff", "cloud": "7f8fdc"},
 	# Moonlight Funfair
-	"dusk": {"world": "fair", "top": "3b2f9c", "horizon": "ff9cbc", "fog": "d884c8", "sun": "ffe6ee", "sun_e": 0.64, "angle": -52.0, "ambient": "dccbff", "amb_e": 0.58, "bounce": "ff9ad8", "bounce_e": 0.3, "shade": 0.92, "deep": "2a2080", "shallow": "6a48c8", "foam": "ffb4e4", "cloud": "c994ee", "stars": 0.45, "beams": true, "haze": "c878d0", "veil": 0.62},
-	"neon": {"world": "fair", "top": "150f4e", "horizon": "6a3ccc", "fog": "4f33b0", "sun": "e8e2ff", "sun_e": 0.6, "angle": -58.0, "ambient": "cbbfff", "amb_e": 0.56, "bounce": "ff86d4", "bounce_e": 0.32, "shade": 0.92, "deep": "130e4c", "shallow": "33279c", "foam": "a9b8ff", "cloud": "6a50c4", "stars": 1.0, "beams": true, "haze": "4a35b4", "veil": 0.62},
-	"floss": {"world": "fair", "top": "5a37b4", "horizon": "ffa8d6", "fog": "ee94d0", "sun": "fff0f4", "sun_e": 0.68, "angle": -56.0, "ambient": "ead4ff", "amb_e": 0.58, "bounce": "ffb0e0", "bounce_e": 0.28, "shade": 0.92, "deep": "3a2a98", "shallow": "8a5cdc", "foam": "ffd0ee", "cloud": "f0b0ec", "stars": 0.6, "haze": "d886d6", "veil": 0.62},
-	# Frosty Peaks. deep = the shaded side of the sea of clouds, shallow = its lit side
-	"crisp": {"world": "alps", "top": "1f74ec", "horizon": "a6d8ff", "fog": "9cc6fb", "sun": "fff3da", "sun_e": 0.74, "angle": -46.0, "ambient": "d2defc", "amb_e": 0.55, "bounce": "c4dcff", "bounce_e": 0.22, "shade": 0.95, "deep": "6a94f0", "shallow": "edf5ff", "foam": "ffffff", "far": 420.0, "cloud": "f6faff", "snow": 0.22, "haze": "86b2f6", "veil": 0.62, "sat": 1.2},
-	"glow": {"world": "alps", "top": "5560e0", "horizon": "ffb089", "fog": "f79fb4", "sun": "ffd6b0", "sun_e": 0.84, "angle": -36.0, "ambient": "d6ccff", "amb_e": 0.55, "bounce": "ffbccc", "bounce_e": 0.24, "shade": 0.92, "deep": "8a78e0", "shallow": "ffd9d6", "foam": "ffd6a8", "cloud": "ffdcd6", "snow": 0.3, "lamps": 1.2, "spill": 0.5, "haze": "d792cc", "veil": 0.6, "sat": 1.16},
-	"aurora": {"world": "alps", "top": "0f1b5c", "horizon": "3c6cc6", "fog": "345aae", "sun": "d6e4ff", "sun_e": 0.46, "angle": -56.0, "ambient": "b6c6ff", "amb_e": 0.54, "bounce": "7fe8d0", "bounce_e": 0.24, "shade": 0.92, "deep": "2f46a6", "shallow": "8fabf0", "foam": "a9d4fa", "cloud": "5a76cc", "snow": 0.35, "stars": 1.0, "aurora": true, "lamps": 1.3, "spill": 0.9, "haze": "2f58b8", "veil": 0.55, "sat": 1.14},
-	"flurry": {"world": "alps", "top": "5f8ae6", "horizon": "bcd6fc", "fog": "a9c8f8", "sun": "fbf6ff", "sun_e": 0.62, "angle": -58.0, "ambient": "d6defc", "amb_e": 0.6, "bounce": "cfdcff", "bounce_e": 0.22, "shade": 0.8, "deep": "8fabea", "shallow": "e9f1ff", "foam": "ffffff", "cloud": "e6effd", "snow": 1.0, "far": 230.0, "lamps": 1.2, "spill": 0.6, "haze": "8fb0ee", "veil": 0.6, "sat": 1.2},
+	"dusk": {"world": "fair", "top": "2f3cb0", "horizon": "ffb48c", "fog": "c793dc", "sun": "fff2e2", "sun_e": 0.74, "angle": -52.0, "ambient": "d8d2ff", "amb_e": 0.58, "bounce": "ffb4c4", "bounce_e": 0.3, "shade": 0.92, "deep": "16308c", "shallow": "2a86d2", "foam": "bfeaff", "cloud": "ffb2c8", "stars": 0.45, "beams": true, "haze": "a98ae0", "veil": 0.2, "air": 0.42, "sat": 1.1},
+	"neon": {"world": "fair", "top": "0e1250", "horizon": "5a49da", "fog": "3d42b8", "sun": "eee8ff", "sun_e": 0.68, "angle": -58.0, "ambient": "cbbfff", "amb_e": 0.56, "bounce": "ff86d4", "bounce_e": 0.32, "shade": 0.92, "deep": "0a1a58", "shallow": "1c64ba", "foam": "9fe6ff", "cloud": "6f68dc", "stars": 1.0, "beams": true, "haze": "3f42b6", "veil": 0.2, "air": 0.42, "sat": 1.1},
+	"floss": {"world": "fair", "top": "4f74e6", "horizon": "ffc6d8", "fog": "efb0dc", "sun": "fff6ea", "sun_e": 0.76, "angle": -56.0, "ambient": "ead4ff", "amb_e": 0.58, "bounce": "ffb0e0", "bounce_e": 0.28, "shade": 0.92, "deep": "2458c0", "shallow": "4fbce8", "foam": "f4fcff", "cloud": "ffd8ec", "stars": 0.6, "haze": "d4a2e4", "veil": 0.2, "air": 0.42, "sat": 1.08},
+	# Frosty Peaks. deep = snow in the shade, shallow = snow in the sun, ice = the frozen lakes
+	"crisp": {"world": "alps", "top": "1f74ec", "horizon": "a6d8ff", "fog": "9cc6fb", "sun": "fff3da", "sun_e": 0.74, "angle": -46.0, "ambient": "d2defc", "amb_e": 0.55, "bounce": "c4dcff", "bounce_e": 0.22, "shade": 0.95, "deep": "7fa6f2", "shallow": "f3f8ff", "foam": "ffffff", "far": 420.0, "cloud": "f6faff", "snow": 0.22, "haze": "86b2f6", "veil": 0.42, "sat": 1.16, "ice": "4cc3f0"},
+	"glow": {"world": "alps", "top": "5560e0", "horizon": "ffc08c", "fog": "e8a0c8", "sun": "ffd6b0", "sun_e": 0.84, "angle": -36.0, "ambient": "d6ccff", "amb_e": 0.55, "bounce": "ffbccc", "bounce_e": 0.24, "shade": 0.92, "deep": "8c90f0", "shallow": "fbeef6", "foam": "ffe6cc", "cloud": "ffdcd6", "snow": 0.3, "lamps": 1.2, "spill": 0.5, "haze": "b48fe0", "veil": 0.34, "sat": 1.12, "ice": "ff9fc0", "air": 0.45},
+	"aurora": {"world": "alps", "top": "0f1b5c", "horizon": "3c6cc6", "fog": "345aae", "sun": "d6e4ff", "sun_e": 0.46, "angle": -56.0, "ambient": "b6c6ff", "amb_e": 0.54, "bounce": "7fe8d0", "bounce_e": 0.24, "shade": 0.92, "deep": "3350b4", "shallow": "9db8f6", "foam": "cfe6ff", "cloud": "5a76cc", "snow": 0.35, "stars": 1.0, "aurora": true, "lamps": 1.3, "spill": 0.9, "haze": "2f58b8", "veil": 0.4, "sat": 1.14, "ice": "35c9c0"},
+	"flurry": {"world": "alps", "top": "5f8ae6", "horizon": "bcd6fc", "fog": "a9c8f8", "sun": "fbf6ff", "sun_e": 0.62, "angle": -58.0, "ambient": "d6defc", "amb_e": 0.6, "bounce": "cfdcff", "bounce_e": 0.22, "shade": 0.8, "deep": "93b2f0", "shallow": "eef4ff", "foam": "ffffff", "cloud": "e6effd", "snow": 1.0, "far": 230.0, "lamps": 1.2, "spill": 0.6, "haze": "8fb0ee", "veil": 0.42, "sat": 1.2, "ice": "6cc6f2"},
 	"night": {"top": "2b2278", "horizon": "9a6ce6", "fog": "8668d6", "sun": "efeaff", "sun_e": 0.66, "angle": -60.0, "ambient": "d2caff", "amb_e": 0.58, "bounce": "8fb4ff", "bounce_e": 0.3, "shade": 0.92, "deep": "242a80", "shallow": "3585e0", "foam": "b8f4ff", "cloud": "b8a8f5"},
 }
-const TOY := [Color("ffd23f"), Color("4cc9f0"), Color("3ccf7a"), Color("ff8c42"), Color("8b5cf6"), Color("ff6fae")]
 
 var env: Environment
 var sky_mat: ProceduralSkyMaterial
@@ -28,19 +27,15 @@ var sun: DirectionalLight3D
 var bounce: DirectionalLight3D
 var sea: MeshInstance3D
 var sea_mat: ShaderMaterial
-var cloud_mat: StandardMaterial3D
-var decor: Node3D
+var cloud_mat: ShaderMaterial
 var clouds: Array = []
-var bobbing: Array = []        # [node, height, size of the bob, phase, turn speed]
-var wheels: Array = []
 var flyers: Array = []
 var beams: Node3D
 var beam_mat: StandardMaterial3D
-var parade: MascotModel
 var t := 0.0
 var quality := "high"
 var mood := ""
-## The place the round is in: lagoon (built here), fair or alps (scripts/worlds, built when first needed).
+## The place the round is in: lagoon, fair or alps (scripts/worlds, built when first needed).
 var world := ""
 var worlds := {}
 var waters := {}
@@ -53,23 +48,39 @@ uniform vec4 shallow : source_color = vec4(0.10, 0.72, 0.74, 1.0);
 uniform vec4 foam : source_color = vec4(0.80, 0.98, 0.94, 1.0);
 // red = wave strokes, blue = soft patches of light (tools/make_textures.py)
 uniform sampler2D marks : repeat_enable, filter_linear_mipmap_anisotropic;
+// how far it is to the nearest beach, 24 m = white (tools/coast.gd)
+uniform sampler2D coast : repeat_disable, filter_linear, hint_default_white;
+uniform vec4 field = vec4(-180.0, -700.0, 360.0, 850.0);
 varying vec3 wpos;
 void vertex() {
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	VERTEX.y += sin(w.x * 0.18 + TIME * 1.3) * 0.25 + cos(w.z * 0.15 + TIME * 1.1) * 0.25;
+	VERTEX.y += sin(w.x * 0.18 + TIME * 1.3) * 0.12 + cos(w.z * 0.15 + TIME * 1.1) * 0.12;
 	wpos = w;
 }
 void fragment() {
 	vec2 sway = vec2(sin(TIME * 0.5 + wpos.z * 0.05), cos(TIME * 0.4 + wpos.x * 0.05)) * 0.02;
 	float light = texture(marks, wpos.xz / 95.0 + vec2(TIME * 0.006, 0.0)).b;
 	float strokes = texture(marks, wpos.xz / 46.0 + sway).r;
-	float dist = clamp(length(wpos.xz - vec2(0.0, -80.0)) / 260.0, 0.0, 1.0);
-	vec3 col = mix(shallow.rgb, deep.rgb, clamp(dist * 0.85 + (0.5 - light) * 0.55, 0.0, 1.0));
-	col = mix(col, foam.rgb, strokes * 0.5 * (1.0 - dist * 0.7));
+	float ripple = texture(marks, wpos.xz / 19.0 - sway * 2.0).b;
+	float away = length(wpos.xz - CAMERA_POSITION_WORLD.xz);
+	vec2 q = (wpos.xz - field.xy) / field.zw;
+	float d = texture(coast, q).r * 24.0;
+	d = mix(24.0, d, step(0.0, q.x) * step(q.x, 1.0) * step(0.0, q.y) * step(q.y, 1.0));
+	// three clear steps of water: the open sea, the reef, the shallows over the sand
+	float edge = d + (ripple - 0.5) * 3.2;
+	vec3 col = mix(mix(deep.rgb, shallow.rgb, 0.45), deep.rgb, clamp(0.5 + (0.5 - light) * 1.3 + smoothstep(40.0, 260.0, away) * 0.45, 0.0, 1.0));
+	col = mix(col, shallow.rgb, 1.0 - smoothstep(11.0, 15.0, edge));
+	col = mix(col, mix(shallow.rgb, foam.rgb, 0.42), 1.0 - smoothstep(4.2, 6.6, edge));
+	// foam: a line at the beach and one that rolls in
+	float roll = fract(TIME * 0.13);
+	float line = 1.0 - smoothstep(0.25, 0.6, abs(d - 0.9 - 0.35 * sin(TIME * 0.8) + (ripple - 0.5) * 1.1) / 0.9);
+	line = max(line, (1.0 - smoothstep(0.3, 0.7, abs(d - 6.5 * (1.0 - roll) - 1.0 + (ripple - 0.5) * 2.2) / 0.55)) * sin(roll * 3.1416) * 0.8);
+	line = max(line, 1.0 - smoothstep(-0.2, 0.3, d));
+	col = mix(col, foam.rgb, max(strokes * 0.42 * (1.0 - smoothstep(60.0, 300.0, away)), line * 0.95));
 	ALBEDO = col;
-	ROUGHNESS = 0.18;
-	SPECULAR = 0.6;
-	EMISSION = col * 0.12;
+	ROUGHNESS = 0.32;
+	SPECULAR = 0.35;
+	EMISSION = col * 0.10;
 }
 """
 
@@ -115,39 +126,54 @@ void fragment() {
 }
 """
 
-## The sea of clouds below the mountains: big round heaps, lit from the side of the sun.
-const CLOUD_SHADER := """
+## The valley below the mountains: soft dunes of snow with blue shadows, frozen lakes between them and the tracks of skis.
+const VALLEY_SHADER := """
 shader_type spatial;
 render_mode unshaded, cull_disabled;
-uniform vec4 deep : source_color;
-uniform vec4 shallow : source_color;
-uniform vec4 foam : source_color;
-uniform sampler2D puffs : repeat_enable, filter_linear_mipmap;
+uniform vec4 deep : source_color;       // snow in the shade
+uniform vec4 shallow : source_color;    // snow in the sun
+uniform vec4 foam : source_color;       // where it glitters
+uniform vec4 ice : source_color = vec4(0.36, 0.78, 0.95, 1.0);
+uniform sampler2D puffs : repeat_enable, filter_linear_mipmap;      // slope and height (valley in tools/make_textures.py)
 varying vec3 wpos;
 void vertex() {
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	VERTEX.y += (textureLod(puffs, w.xz / 190.0 + vec2(TIME * 0.0011, 0.0), 3.0).r - 0.5) * 7.0 - 1.5;
+	VERTEX.y += max(textureLod(puffs, w.xz / 330.0, 1.0).b - 0.40, 0.0) * 5.0 - 1.2;
 	wpos = w;
 }
-float high(vec2 p) {
-	return texture(puffs, p / 190.0 + vec2(TIME * 0.0011, 0.0)).r * 24.0 + texture(puffs, p / 74.0 + vec2(-TIME * 0.0022, 0.31)).r * 6.5;
+float track(vec2 p, float k) {
+	float x = p.x - k - 9.0 * sin(p.y / 23.0 + k) - 4.0 * sin(p.y / 9.5 + k * 2.0);
+	float w = max(fwidth(x), 0.02);
+	return smoothstep(0.24 + w, 0.24, abs(abs(x) - 0.75)) * min(1.0, 0.3 / w);
 }
 void fragment() {
-	float h = high(wpos.xz);
-	vec2 slope = vec2(high(wpos.xz + vec2(1.6, 0.0)) - h, high(wpos.xz + vec2(0.0, 1.6)) - h) / 1.6;
-	vec3 n = normalize(vec3(-slope.x, 1.0, -slope.y));
-	float sun = clamp(dot(n, normalize(vec3(-0.62, 0.62, 0.48))) * 0.62 + 0.42, 0.0, 1.0);
-	float top = smoothstep(7.0, 24.0, h);
-	vec3 col = mix(deep.rgb, shallow.rgb, clamp(sun * 0.78 + top * 0.5 - 0.24, 0.0, 1.0));
-	ALBEDO = mix(col, foam.rgb, smoothstep(0.86, 1.0, sun) * top * 0.5);
+	vec3 ground = texture(puffs, wpos.xz / 330.0).rgb;
+	vec2 slope = ground.rg * 2.0 - 1.0;
+	vec3 n = normalize(vec3(-slope.x * 0.85, 1.0, -slope.y * 0.85));
+	float sun = dot(n, normalize(vec3(-0.55, 0.62, 0.46)));
+	float lit = smoothstep(0.34, 0.74, sun);
+	vec3 col = mix(deep.rgb, shallow.rgb, lit);
+	col = mix(col, foam.rgb, smoothstep(0.78, 0.92, sun) * 0.5);
+	float far = length(wpos.xz - CAMERA_POSITION_WORLD.xz);
+	float tracks = max(track(wpos.xz, 34.0), max(track(wpos.xz, -39.0), track(wpos.xz * vec2(1.0, 0.8), 71.0)));
+	// lakes lie in the hollows; a rim of blue shade under the edge of the snow
+	float bank = (ground.b - 0.335) * 22.0;
+	float e = max(fwidth(bank), 0.02);
+	float lake = 1.0 - smoothstep(-e, e, bank);
+	float shine = texture(puffs, wpos.xz / 97.0 + (wpos.xz - CAMERA_POSITION_WORLD.xz) / 260.0).b;
+	vec3 frozen = mix(ice.rgb * 0.86, mix(ice.rgb, vec3(1.0), 0.5), smoothstep(0.45, 0.62, shine));
+	frozen = mix(frozen, deep.rgb, (1.0 - smoothstep(0.0, 0.55, -bank)) * 0.7);
+	col = mix(col, deep.rgb, tracks * 0.75 * (1.0 - smoothstep(90.0, 200.0, far)) * (1.0 - lake));
+	col = mix(col, frozen, lake);
+	ALBEDO = col;
 }
 """
 
 func _water(id: String) -> ShaderMaterial:
 	if not waters.has(id):
 		var m := ShaderMaterial.new()
-		m.shader = World.shader({"fair": LAKE_SHADER, "alps": CLOUD_SHADER}[id])
-		m.set_shader_parameter("puffs" if id == "alps" else "marks", load("res://assets/textures/billow.png" if id == "alps" else "res://assets/textures/sea.png"))
+		m.shader = World.shader({"fair": LAKE_SHADER, "alps": VALLEY_SHADER}[id])
+		m.set_shader_parameter("puffs" if id == "alps" else "marks", load("res://assets/textures/valley.png" if id == "alps" else "res://assets/textures/sea.png"))
 		waters[id] = m
 	return waters[id]
 
@@ -162,7 +188,7 @@ func set_world(id: String) -> void:
 		return
 	world = id
 	Mats.world = id
-	if id != "lagoon" and not worlds.has(id):
+	if not worlds.has(id):
 		var w: World = load("res://scripts/worlds/%s.gd" % id).new()
 		w.name = id.capitalize()
 		w.setup(self)
@@ -174,7 +200,6 @@ func set_world(id: String) -> void:
 		worlds[id] = w
 	for k in worlds:
 		worlds[k].visible = k == id
-	decor.visible = id == "lagoon"
 	sea_mat = _water(id)
 	sea.material_override = sea_mat
 	_show_flyers()
@@ -241,15 +266,13 @@ func _ready() -> void:
 	sea_mat = ShaderMaterial.new()
 	sea_mat.shader = sh
 	sea_mat.set_shader_parameter("marks", load("res://assets/textures/sea.png"))
+	sea_mat.set_shader_parameter("coast", load("res://assets/textures/coast.png"))
 	waters["lagoon"] = sea_mat
 	sea.material_override = sea_mat
 	sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(sea)
-
-	decor = Node3D.new()
-	add_child(decor)
 	_build_clouds()
-	_build_fair()
+	_build_air()
 	set_sea(-12.0)
 	set_mood("day")
 	apply_quality(G.setting("quality"))
@@ -264,6 +287,7 @@ func set_mood(m: String) -> void:
 	sky_mat.sky_cover = load("res://assets/textures/stars.png") if starry > 0.0 else null
 	sky_mat.sky_cover_modulate = Color(starry, starry, starry)
 	env.fog_depth_end = d.get("far", 330.0)
+	env.fog_density = d.get("air", 0.32 if world == "lagoon" else 0.5)
 	env.adjustment_saturation = d.get("sat", 1.08)
 	sky_mat.sky_top_color = Color(d.top)
 	sky_mat.sky_horizon_color = Color(d.horizon)
@@ -280,18 +304,18 @@ func set_mood(m: String) -> void:
 	sun.rotation = Vector3(deg_to_rad(d.angle), deg_to_rad(-35), 0)
 	for k in ["deep", "shallow", "foam"]:
 		sea_mat.set_shader_parameter(k, Color(d[k]))
-	cloud_mat.albedo_color = Color(d.cloud)
-	cloud_mat.emission = Color(d.cloud)
+	if d.has("ice"):
+		sea_mat.set_shader_parameter("ice", Color(d.ice))
+	cloud_mat.set_shader_parameter("lit", Color(d.cloud).lightened(0.12))
+	cloud_mat.set_shader_parameter("dim", Color(d.cloud).lerp(Color(d.top), 0.42))
 	beams.visible = _beams_on()
-	if worlds.has(world):
-		worlds[world].set_mood(d)
+	worlds[world].set_mood(d)
 
 func _beams_on() -> bool:
 	return quality != "low" and (mood in ["night", "polar"] or MOODS.get(mood, {}).get("beams", false))
 
 func set_sea(y: float) -> void:
 	sea.position = Vector3(0, y, -80)
-	decor.position.y = y
 	beams.position.y = y
 	for w: World in worlds.values():
 		w.set_sea(y)
@@ -328,30 +352,14 @@ func apply_quality(q: String) -> void:
 
 # ------------------------------------------------------------------ building
 
-func _m(mesh: Mesh, mat: Material, xf := Transform3D.IDENTITY, parent: Node3D = null) -> MeshInstance3D:
+func _m(mesh: Mesh, mat: Material, xf: Transform3D, parent: Node3D) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
 	mi.material_override = mat
 	mi.transform = xf
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	(parent if parent else decor).add_child(mi)
+	parent.add_child(mi)
 	return mi
-
-static func _ball(r: float, h := 0.0, seg := 20) -> SphereMesh:
-	var s := SphereMesh.new()
-	s.radius = r
-	s.height = h if h > 0.0 else r * 2.0
-	s.radial_segments = seg
-	s.rings = seg / 2
-	return s
-
-static func _donut(r: float, tube: float) -> TorusMesh:
-	var m := TorusMesh.new()
-	m.inner_radius = r - tube
-	m.outer_radius = r + tube
-	m.rings = 26
-	m.ring_segments = 12
-	return m
 
 static func _tube(r0: float, r1: float, h: float) -> CylinderMesh:
 	var m := CylinderMesh.new()
@@ -361,148 +369,30 @@ static func _tube(r0: float, r1: float, h: float) -> CylinderMesh:
 	m.radial_segments = 14
 	return m
 
-static func _stripes(c: Color, n := 6, repeat := Vector3.ONE) -> StandardMaterial3D:
-	var m: StandardMaterial3D = Mats.tex_mat(Mats.stripe_tex(c, Color.WHITE, n), 0.3, Color.WHITE, true).duplicate()
-	m.uv1_scale = repeat
-	return m
-
 func _build_clouds() -> void:
-	cloud_mat = Mats.mat(Color(1, 1, 1), 0.9, 0.0, Color(1, 0.95, 0.88), 0.25).duplicate()
-	cloud_mat.rim_enabled = false
-	var puff := _ball(1.0, 2.0, 12)
-	for i in 18:
-		var a := randf() * TAU
-		var r := randf_range(110, 220)
-		var g := Node3D.new()
-		g.position = Vector3(cos(a) * r, randf_range(25, 60), -80 + sin(a) * r)
-		for k in 5:
-			var s := randf_range(5, 11)
-			_m(puff, cloud_mat, Transform3D(Basis.from_scale(Vector3(s, s * 0.6, s)), Vector3(k * 7 - 14 + randf_range(-2, 2), randf_range(-2, 2), randf_range(-3, 3))), g)
-		_bake_cloud(g)
-		g.set_meta("speed", randf_range(0.5, 1.6))
-		add_child(g)
-		clouds.append(g)
+	cloud_mat = ShaderMaterial.new()
+	cloud_mat.shader = World.shader(World.CLOUD)
+	for i in 16:
+		var a := TAU * (i + randf() * 0.7) / 16.0
+		var r := randf_range(150, 235)
+		var mi := MeshInstance3D.new()
+		mi.mesh = World.pick("common", ["cloud_a", "cloud_c", "cloud_b"][i % 3])
+		mi.material_override = cloud_mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# turned so that the long side is seen, now and then the other way round
+		mi.transform = Transform3D(Basis(Vector3.UP, -a + PI / 2 + (PI if i % 2 else 0.0)).scaled(Vector3.ONE * randf_range(1.5, 2.6)), Vector3(cos(a) * r, randf_range(34, 78), -80 + sin(a) * r))
+		mi.set_meta("speed", randf_range(0.4, 1.2))
+		add_child(mi)
+		clouds.append(mi)
 
-## A cloud is one mesh too, but keeps its own material because the mood recolours it.
-func _bake_cloud(g: Node3D) -> void:
-	var st := SurfaceTool.new()
-	for mi in g.get_children():
-		st.append_from(mi.mesh, 0, mi.transform)
-		mi.free()
-	_m(st.commit(), cloud_mat, Transform3D.IDENTITY, g)
-
-static var _paint: StandardMaterial3D
-
-## Joins the plain-coloured pieces of a prop into one mesh (colour per vertex), so a phone draws it in one go.
-## Striped pieces and labels stay as they are.
-func _bake(g: Node3D) -> void:
-	var verts := PackedVector3Array()
-	var norms := PackedVector3Array()
-	var cols := PackedColorArray()
-	var idx := PackedInt32Array()
-	for mi in g.get_children():
-		if not mi is MeshInstance3D or not mi.material_override is StandardMaterial3D or mi.material_override.albedo_texture:
-			continue
-		var arr: Array = mi.mesh.surface_get_arrays(0)
-		var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
-		var nrm: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
-		var turn: Basis = mi.transform.basis.inverse().transposed()
-		var base := verts.size()
-		var c: Color = mi.material_override.albedo_color
-		for i in v.size():
-			verts.append(mi.transform * v[i])
-			norms.append((turn * nrm[i]).normalized())
-			cols.append(c)
-		if arr[Mesh.ARRAY_INDEX] == null or arr[Mesh.ARRAY_INDEX].is_empty():
-			for i in v.size():
-				idx.append(base + i)
-		else:
-			for i in arr[Mesh.ARRAY_INDEX]:
-				idx.append(base + i)
-		mi.free()
-	if verts.is_empty():
-		return
-	if not _paint:
-		_paint = Mats.mat(Color.WHITE, 0.32).duplicate()
-		_paint.vertex_color_use_as_albedo = true
-		_paint.vertex_color_is_srgb = true
-	var out := []
-	out.resize(Mesh.ARRAY_MAX)
-	out[Mesh.ARRAY_VERTEX] = verts
-	out[Mesh.ARRAY_NORMAL] = norms
-	out[Mesh.ARRAY_COLOR] = cols
-	out[Mesh.ARRAY_INDEX] = idx
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out)
-	_m(mesh, _paint, Transform3D.IDENTITY, g)
-
-func _float(n: Node3D, y := 0.0, size := 0.5, turn := 0.0) -> void:
-	if n.get_parent() == null:
-		decor.add_child(n)
-	bobbing.append([n, y, size, randf() * 6.0, turn])
-
-func _build_fair() -> void:
-	# swimming rings, balls and wedges, near the course
-	var shapes := [_donut(2.3, 0.75), _ball(2.4), _donut(1.7, 0.6)]
-	for i in 22:
-		var side := -1 if i % 2 else 1
-		var n := _m(shapes[i % 3], _stripes(TOY[i % 6], 6, Vector3(2, 1, 1)) if i % 3 != 1 else _stripes(TOY[i % 6], 6), Transform3D(Basis.from_euler(Vector3(randf_range(-0.2, 0.2), randf() * TAU, randf_range(-0.2, 0.2))), Vector3(side * randf_range(28, 80), 0.4, randf_range(-230, 60))))
-		_float(n, 0.4, 0.6, 0.15)
-	# inflatable palm islands
-	for i in 6:
-		var g := Node3D.new()
-		g.position = Vector3((-1 if i % 2 else 1) * (46 + 9 * (i % 3)), 0, 10 - i * 44)
-		_m(_donut(6.0, 2.0), _stripes(TOY[(i + 2) % 6], 6, Vector3(3, 1, 1)), Transform3D.IDENTITY, g)
-		_m(_ball(5.6, 3.6), Mats.mat(Color("ffe9b8"), 0.5), Transform3D(Basis(), Vector3(0, 0.6, 0)), g)
-		var top := Vector3(0, 1.6, 0)
-		for k in 6:                                   # the trunk: a stack of fat rolls that leans over
-			top += Vector3(0.16 * k, 1.75, 0)
-			_m(_ball(1.15 - 0.07 * k, 2.3), Mats.mat(Color("ffb35c") if k % 2 else Color("ff8f4a"), 0.35), Transform3D(Basis(), top), g)
-		for k in 6:
-			var b := Basis(Vector3.UP, TAU * k / 6.0) * Basis(Vector3.BACK, -0.45)
-			_m(_ball(1.0, 2.0, 14), Mats.mat(Color("3ccf7a") if k % 2 else Color("2fb86a"), 0.3), Transform3D(b * Basis.from_scale(Vector3(3.6, 0.55, 1.25)), top + Vector3(0, 1.0, 0) + b * Vector3(3.0, 0, 0)), g)
-		_bake(g)
-		_float(g, 0.0, 0.5, 0.0)
-	# spinning pinwheels on striped masts
-	for i in 6:
-		var g := Node3D.new()
-		var side := 1 if i % 2 else -1
-		g.position = Vector3(side * (34 + 7 * (i % 3)), 0, -12 - i * 40)
-		g.rotation.y = -side * 0.7
-		_m(_tube(0.9, 0.6, 26.0), _stripes(TOY[(i + 5) % 6], 6, Vector3(1, 5, 1)), Transform3D(Basis(), Vector3(0, 11, 0)), g)
-		var w := Node3D.new()
-		w.position = Vector3(0, 24, 1.4)
-		g.add_child(w)
-		for k in 6:
-			var b := Basis(Vector3.BACK, TAU * k / 6.0)
-			_m(_ball(1.0, 2.0, 12), Mats.mat(TOY[(i + k) % 6], 0.3), Transform3D(b * Basis(Vector3.UP, 0.35) * Basis.from_scale(Vector3(1.5, 3.4, 0.6)), b * Vector3(0, 3.9, 0)), w)
-		_m(_ball(1.5), Mats.mat(Color("ffd23f"), 0.3), Transform3D.IDENTITY, w)
-		_bake(w)
-		decor.add_child(g)
-		wheels.append([w, randf_range(0.5, 1.1) * side])
-	# big striped hoops standing in the water
-	for i in 4:
-		var n := _m(_donut(13.0, 1.7), _stripes(TOY[(i * 2 + 5) % 6], 6, Vector3(4, 1, 1)), Transform3D(Basis(Vector3.UP, 0.5 if i % 2 else -0.5) * Basis(Vector3.RIGHT, PI / 2), Vector3((-1 if i % 2 else 1) * 62, 3, -40 - i * 52)))
-		_float(n, 3.0, 0.4, 0.0)
+func _build_air() -> void:
 	# hot-air balloons
-	for i in 5:
-		var g := Node3D.new()
-		var c: Color = TOY[(i * 2) % 6]
-		_m(_ball(7.0, 15.0, 24), _stripes(c, 6, Vector3(2, 1, 1)), Transform3D.IDENTITY, g)
-		_m(_tube(1.6, 3.6, 3.0), Mats.mat(c, 0.35), Transform3D(Basis(), Vector3(0, -7.4, 0)), g)
-		_m(Mats.rbox(Vector3(2.6, 2.2, 2.6), 0.5), Mats.mat(Color("c98a55"), 0.7), Transform3D(Basis(), Vector3(0, -12.2, 0)), g)
-		for s in 4:
-			_m(_tube(0.07, 0.07, 3.0), Mats.mat(Color.WHITE), Transform3D(Basis(), Vector3(1.1 if s % 2 else -1.1, -9.9, 1.1 if s > 1 else -1.1)), g)
-		_bake(g)
+	for i in 4:
+		var g := World.prop("lagoon", "balloon", [Color("ff5f6d"), Color("3fa9f5"), Color("ff9f3f"), Color("22c9b8")][i])
 		add_child(g)
-		flyers.append([g, Vector3((-1 if i % 2 else 1) * randf_range(80, 120), randf_range(24, 46), 0 - i * 48), 9.0, randf_range(0.04, 0.08), randf() * TAU])
+		flyers.append([g, Vector3((-1 if i % 2 else 1) * randf_range(70, 105), randf_range(30, 50), -30 - i * 58), 9.0, randf_range(0.04, 0.08), randf() * TAU])
 	# the blimp with the game's name flies a slow circle
-	var bl := Node3D.new()
-	_m(_ball(6.0, 26.0, 24), _stripes(Color("ff6fae"), 6, Vector3(2, 1, 1)), Transform3D(Basis(Vector3.BACK, PI / 2), Vector3.ZERO), bl)
-	_m(Mats.rbox(Vector3(7, 2.2, 3), 0.9), Mats.mat(Color("ffd23f"), 0.3), Transform3D(Basis(), Vector3(0, -6.4, 0)), bl)
-	for k in 4:
-		var b := Basis(Vector3.RIGHT, TAU * k / 4.0 + PI / 4)
-		_m(_ball(1.0, 2.0, 12), Mats.mat(Color("8b5cf6"), 0.3), Transform3D(b * Basis.from_scale(Vector3(2.6, 3.6, 0.6)), Vector3(-11, 0, 0) + b * Vector3(0, 4.0, 0)), bl)
+	var bl := World.prop("lagoon", "blimp")
 	for s in [1, -1]:
 		var l := Label3D.new()
 		l.text = "WOBBLE RUSH"
@@ -512,24 +402,11 @@ func _build_fair() -> void:
 		l.outline_size = 44
 		l.outline_modulate = Color("2a1f4d")
 		l.modulate = Color("ffd23f")
-		l.position = Vector3(0, 0.6, 6.15 * s)
+		l.position = Vector3(0, 0.6, 6.4 * s)
 		l.rotation.y = 0.0 if s > 0 else PI
 		bl.add_child(l)
-	_bake(bl)
 	add_child(bl)
 	flyers.append([bl, Vector3(0, 40, -120), 95.0, 0.035, 0.0])
-	# the orange hero as a giant parade balloon, waving from the lagoon
-	parade = MascotModel.new(G.DEFAULT_LOOK.duplicate())
-	parade.name = "Parade"
-	parade.set_shadows(false)
-	var hero := Node3D.new()
-	hero.position = Vector3(-46, 0, -62)
-	hero.rotation.y = 0.75
-	hero.add_child(parade)
-	parade.scale = Vector3.ONE * 11.0
-	parade.position.y = 0.85 * 11.0 + 0.5
-	_m(_donut(8.0, 2.2), _stripes(Color("4cc9f0"), 6, Vector3(3, 1, 1)), Transform3D.IDENTITY, hero)
-	_float(hero, 0.0, 0.5, 0.0)
 	# searchlights, only at night
 	beams = Node3D.new()
 	add_child(beams)
@@ -566,16 +443,4 @@ func _process(dt: float) -> void:
 		g.position = f[1] + Vector3(cos(a) * f[2], sin(a * 3.0) * 1.2, sin(a) * f[2])
 		if f[2] > 50.0:
 			g.rotation.y = -a - PI / 2             # the blimp flies nose first
-	if world != "lagoon":
-		worlds[world].tick(t, dt)
-		return
-	for b in bobbing:
-		var n: Node3D = b[0]
-		n.position.y = b[1] + sin(t * 0.8 + b[3]) * b[2]
-		n.rotation.z = sin(t * 0.6 + b[3]) * 0.04
-		if b[4] != 0.0:
-			n.rotation.y += dt * b[4]
-	for w in wheels:
-		w[0].rotation.z += dt * w[1]
-	if parade:
-		parade.animate(dt, {"speed": 0.0, "grounded": true, "state": "normal", "celebrate": true})
+	worlds[world].tick(t, dt)

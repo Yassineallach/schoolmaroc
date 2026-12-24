@@ -85,11 +85,11 @@ static func ground(c: Color) -> Color:
 	match world:
 		"fair": return rich(c).lerp(Color("ffe9d2"), 0.22)
 		"alps":
-			# yellow and orange would turn snow into sand: they become the rose of an alpine evening
+			# yellow and orange would turn snow into sand: they become the blue of ice
 			var tone := rich(c)
 			if tone.h > 0.03 and tone.h < 0.22:
-				tone = Color("ffb9d6")
-			return Color("eef5ff").lerp(tone, 0.4)
+				tone = Color("6fb6ff")
+			return Color("e4efff").lerp(tone, 0.62)
 	return rich(c)
 
 ## What is under a floor.
@@ -305,6 +305,15 @@ static func paint() -> StandardMaterial3D:
 		_vinyl(m)
 		_mats["paint"] = m
 	return _mats["paint"]
+
+## The same for blown-up pieces of the course: with the touch of this world (gloss, vinyl or wool).
+static func puff() -> StandardMaterial3D:
+	var key := "puff|" + world
+	if not _mats.has(key):
+		var m: StandardMaterial3D = paint().duplicate()
+		_touch(m)
+		_mats[key] = m
+	return _mats[key]
 
 static func ball(r: float, seg := 18) -> SphereMesh:
 	var m := SphereMesh.new()

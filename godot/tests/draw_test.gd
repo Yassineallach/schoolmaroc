@@ -13,10 +13,7 @@ func _ready() -> void:
 	main.intro_t = 0.05
 	await get_tree().create_timer(0.6).timeout
 	for on in [true, false]:
-		if main.stage.world == "lagoon":
-			main.stage.decor.visible = on
-		else:
-			main.stage.worlds[main.stage.world].visible = on
+		main.stage.worlds[main.stage.world].visible = on
 		for f in main.stage.flyers:
 			f[0].visible = on
 		for i in 4:

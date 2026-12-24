@@ -16,15 +16,89 @@ uniform vec3 haze : source_color = vec3(1.0);
 uniform float veil = 0.0;
 varying vec3 own;
 void vertex() {
-	vec3 t = mix(tint, INSTANCE_CUSTOM.rgb, many);
+	vec3 mine = OUTPUT_IS_SRGB ? INSTANCE_CUSTOM.rgb : pow(INSTANCE_CUSTOM.rgb, vec3(2.2));      // the engine hands it over as it is
+	vec3 t = mix(tint, mine, many);
 	own = (OUTPUT_IS_SRGB ? COLOR.rgb : pow(COLOR.rgb, vec3(2.2))) * mix(vec3(1.0), t, COLOR.a);
 }
 void fragment() {
-	float air = veil * (0.22 + 0.78 * smoothstep(18.0, 125.0, length(VERTEX)));
+	float air = veil * (0.06 + 0.94 * smoothstep(35.0, 200.0, length(VERTEX)));
 	ALBEDO = mix(own, haze, air);
 	ROUGHNESS = rough;
 	SPECULAR = 0.4 * (1.0 - air);
 	EMISSION = own * lamp * UV.x * spill * (1.0 - air);
+}
+"""
+## Islands and hills: the corner colour is lawn or sand, its alpha says how much of the place is bare rock. The layers of
+## the rock and the tufts in the grass are painted here, dot by dot, so they stay sharp on few triangles. uv.y = open sky.
+const LAND := """
+shader_type spatial;
+render_mode diffuse_lambert, specular_schlick_ggx;
+uniform vec3 tint : source_color = vec3(1.0);
+uniform float many = 0.0;
+uniform sampler2D marks : repeat_enable, filter_linear_mipmap;
+uniform vec3 rock_a : source_color = vec3(0.98, 0.62, 0.42);
+uniform vec3 rock_b : source_color = vec3(0.92, 0.45, 0.36);
+uniform vec3 rock_c : source_color = vec3(1.0, 0.78, 0.55);
+uniform vec3 deep : source_color = vec3(0.30, 0.22, 0.52);      // colour of the hollows
+uniform vec3 haze : source_color = vec3(1.0);
+uniform float veil = 0.0;
+uniform float layer = 3.4;
+uniform float ragged = 0.0;                                      // how torn the edge between snow and rock is
+uniform float gloss = 0.25;
+varying vec3 own;
+varying float stone;
+varying vec3 at;
+varying vec3 up;
+void vertex() {
+	own = OUTPUT_IS_SRGB ? COLOR.rgb : pow(COLOR.rgb, vec3(2.2));
+	stone = COLOR.a;
+	at = (MODEL_MATRIX * vec4(VERTEX, 0.0)).xyz;
+	up = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
+}
+void fragment() {
+	vec3 n = normalize(up);
+	float soft = texture(marks, at.xz / 21.0 + at.y * 0.013).g;
+	vec2 side = vec2(abs(n.x) > abs(n.z) ? at.z : at.x, at.y);
+	float stroke = texture(marks, side / vec2(9.0, 7.0)).b;
+	float h = (at.y + (soft - 0.5) * 1.7) / layer;
+	float e = clamp(fwidth(h) * 1.2, 0.02, 0.4);
+	float p = fract(h * 0.5) * 2.0;
+	vec3 rock = mix(rock_a, rock_b, smoothstep(0.62 - e, 0.62 + e, p) - smoothstep(1.02 - e, 1.02 + e, p));
+	rock = mix(rock, rock_c, smoothstep(1.32 - e, 1.32 + e, p) - smoothstep(1.72 - e, 1.72 + e, p));
+	rock *= 0.86 + 0.28 * stroke;
+	rock = mix(rock, rock_c, smoothstep(0.45, 0.9, n.y) * 0.45);
+	float lawn = smoothstep(0.55, 0.85, n.y) * step(own.b, own.g * 0.72) * step(own.r, own.g * 0.92);
+	float tuft = texture(marks, at.xz / 8.5).r * lawn * (1.0 - smoothstep(60.0, 130.0, length(VERTEX)));
+	vec3 col = mix(own * (0.93 + 0.14 * soft), own * vec3(1.25, 1.18, 0.85) + 0.03, tuft * 0.55);
+	float torn = texture(marks, side / vec2(26.0, 34.0)).g - 0.5 + (stroke - 0.5) * 0.35;
+	col = mix(col, rock, smoothstep(0.46 - 0.03 * (1.0 - ragged), 0.54 + 0.03 * (1.0 - ragged), stone + torn * ragged));
+	float open = clamp(UV.y, 0.0, 1.0);
+	col = mix(col * mix(deep, vec3(1.0), 0.32), col, smoothstep(0.05, 0.95, open));
+	float air = veil * smoothstep(40.0, 260.0, length(VERTEX));
+	ALBEDO = mix(col * mix(vec3(1.0), tint, 0.0), haze, air);
+	ROUGHNESS = 0.8;
+	SPECULAR = gloss * (1.0 - air);
+}
+"""
+## Clouds: no light of the engine, only the side that looks to the sun, the sky above and the shade below.
+const CLOUD := """
+shader_type spatial;
+render_mode unshaded;
+uniform vec3 lit : source_color = vec3(1.0);
+uniform vec3 dim : source_color = vec3(0.72, 0.80, 0.98);
+uniform vec3 tint : source_color = vec3(1.0);
+uniform float many = 0.0;
+varying vec3 n;
+varying float open;
+void vertex() {
+	n = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
+	open = UV.y;
+}
+void fragment() {
+	vec3 d = normalize(n);
+	float light = dot(d, normalize(vec3(0.45, 0.72, 0.52))) * 0.5 + 0.5;
+	light = smoothstep(0.22, 0.74, light) * mix(0.25, 1.0, smoothstep(0.15, 0.95, open));
+	ALBEDO = mix(dim, lit, light);
 }
 """
 ## uv.x = moment in the blinking; uv.y = 0 steady, 0.5 chasing, 1 twinkling
@@ -40,7 +114,7 @@ uniform float veil = 0.0;
 varying vec3 own;
 varying float lit;
 void vertex() {
-	own = (OUTPUT_IS_SRGB ? COLOR.rgb : pow(COLOR.rgb, vec3(2.2))) * mix(vec3(1.0), mix(tint, INSTANCE_CUSTOM.rgb, many), COLOR.a);
+	own = (OUTPUT_IS_SRGB ? COLOR.rgb : pow(COLOR.rgb, vec3(2.2))) * mix(vec3(1.0), mix(tint, OUTPUT_IS_SRGB ? INSTANCE_CUSTOM.rgb : pow(INSTANCE_CUSTOM.rgb, vec3(2.2)), many), COLOR.a);
 	float chase = smoothstep(0.25, 0.6, abs(fract(UV.x - TIME * 0.55) * 2.0 - 1.0));
 	float twinkle = 0.5 + 0.5 * sin(TIME * 2.6 + UV.x * 6.283);
 	float beat = UV.y < 0.25 ? 1.0 : (UV.y < 0.75 ? chase : twinkle);
@@ -64,7 +138,7 @@ static var _scenes := {}
 
 ## Reads the toys of all worlds during the loading screen, so the first round there starts without a wait.
 static func fetch() -> void:
-	for k in ["fair", "alps"]:
+	for k in ["common", "lagoon", "fair", "alps"]:
 		scene_of(k)
 
 static func scene_of(k: String) -> PackedScene:
@@ -134,21 +208,34 @@ static func prop(of: String, what: String, tint := Color.WHITE) -> MeshInstance3
 	var mi := MeshInstance3D.new()
 	mi.mesh = pick(of, what)
 	for i in mi.mesh.get_surface_count():
-		var made := mi.mesh.surface_get_material(i)
-		var m := ShaderMaterial.new()
-		m.shader = shader(GLOW if made != null and made.resource_name.begins_with("glow") else PAINT)
+		var m := skin(mi.mesh.surface_get_material(i))
 		m.set_shader_parameter("tint", tint)
 		mi.set_surface_override_material(i, m)
 	return mi
 
-func _mat(glow: bool, tint: Color, many := false) -> ShaderMaterial:
-	var key := "%s|%s|%s" % [glow, tint.to_html(), many]
+## The shader for a part of a toy, by the name its material got in Blender.
+static func skin(made: Material) -> ShaderMaterial:
+	var kind := made.resource_name.get_slice(".", 0) if made != null else "paint"
+	var m := ShaderMaterial.new()
+	m.shader = shader({"glow": GLOW, "land": LAND, "frost": LAND, "peak": LAND, "cloud": CLOUD}.get(kind, PAINT))
+	if kind in ["land", "frost", "peak"]:
+		m.set_shader_parameter("marks", load("res://assets/textures/land.png"))
+	if kind in ["frost", "peak"]:                      # violet rock under snow
+		for k in [["rock_a", "9488cc"], ["rock_b", "776bb4"], ["rock_c", "bfb0e4"], ["deep", "4a5fc4"]]:
+			m.set_shader_parameter(k[0], Color(k[1]))
+	if kind == "peak":
+		m.set_shader_parameter("layer", 7.5)
+		m.set_shader_parameter("ragged", 0.55)
+	return m
+
+func _mat(made: Material, tint: Color, many := false) -> ShaderMaterial:
+	var kind := made.resource_name.get_slice(".", 0) if made != null else "paint"
+	var key := "%s|%s|%s" % [kind, tint.to_html(), many]
 	if not _by_tint.has(key):
-		var m := ShaderMaterial.new()
-		m.shader = shader(GLOW if glow else PAINT)
+		var m := skin(made)
 		m.set_shader_parameter("tint", tint)
 		m.set_shader_parameter("many", 1.0 if many else 0.0)
-		(glows if glow else paints).append(m)
+		(glows if kind == "glow" else paints).append(m)
 		_by_tint[key] = m
 	return _by_tint[key]
 
@@ -156,7 +243,7 @@ func _dress(mi: GeometryInstance3D, mesh: Mesh, tint: Color, many := false) -> v
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for i in mesh.get_surface_count():
 		var made := mesh.surface_get_material(i)
-		var m := _mat(made != null and made.resource_name.begins_with("glow"), tint, many)
+		var m := _mat(made, tint, many)
 		if many:
 			mesh.surface_set_material(i, m)
 		else:
@@ -190,6 +277,35 @@ func many(what: String, places: Array, tints: Array, parent: Node3D = null) -> M
 	mi.set_meta("places", places)
 	_dress(mi, mesh, Color.WHITE, true)
 	(parent if parent else self).add_child(mi, true)
+	return mi
+
+static var _dressed := {}
+
+## Many copies of a toy for the courses, each with its own tint.
+static func copies(of: String, what: String, places: Array, tints: Array, to: Node3D) -> MultiMeshInstance3D:
+	var key := of + "|" + what
+	if not _dressed.has(key):
+		var made: Mesh = pick(of, what).duplicate()
+		for i in made.get_surface_count():
+			var m := skin(made.surface_get_material(i))
+			m.set_shader_parameter("tint", Color.WHITE)
+			m.set_shader_parameter("many", 1.0)
+			made.surface_set_material(i, m)
+		_dressed[key] = made
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.use_custom_data = true
+	mm.mesh = _dressed[key]
+	mm.instance_count = places.size()
+	for i in places.size():
+		mm.set_instance_transform(i, places[i])
+		mm.set_instance_custom_data(i, tints[i % tints.size()])
+		mm.set_instance_color(i, Color.WHITE)
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = mm
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	to.add_child(mi)
 	return mi
 
 static func at(p: Vector3, yaw := 0.0, size := 1.0) -> Transform3D:
