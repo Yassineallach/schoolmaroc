@@ -2,39 +2,63 @@
 import numpy as np
 from lib import Mesh, smooth, spline, unit
 from looks import PART, HAIR_AT as C
-from strands import shell, slerp, section, on_side, on_back, short
+from strands import shell, slerp, section, on_side, short
 
 
-def wisp(m, pts, width, thick=7.0, n=14, fat=0.45, grooves=1.0, start=0.3, roll=0.0):
+# Locks as drawn on the sheet's side view: points from root to tip, half width, thickness, height over the head,
+# height of the tip.
+SIDE = [
+    (((-2, 508), (5, 499), (13, 492), (24, 497)), 11, 8, 4, 7),
+    (((25, 527), (40, 520), (53, 505), (68, 501)), 14, 8, 5, 9),
+    (((-4, 521), (11, 520), (31, 510), (45, 497), (60, 496)), 15, 9, 7, 11),
+    (((-49, 546), (-37, 523), (-20, 506), (-2, 500), (15, 511)), 17, 10, 9, 13),
+    (((-20, 551), (5, 552), (27, 539), (38, 525), (50, 527)), 17, 10, 10, 14),
+    (((-48, 555), (-28, 554), (-8, 536), (7, 528), (27, 539)), 16, 11, 14, 18),
+]
+# Seen from the front, the locks that make the outline.
+RIM = [
+    ([(3, -38, 556), (-32, -22, 553), (-55, -9, 538), (-68, -4, 531), (-82, -2, 537)], 14, 10),
+    ([(-14, -36, 550), (-43, -20, 536), (-62, -6, 515), (-73, -2, 508), (-87, 0, 514)], 14, 10),
+    ([(-30, -28, 540), (-52, -12, 521), (-62, -2, 503), (-70, 2, 496), (-81, 4, 501)], 12, 9),
+    ([(25, -38, 554), (46, -23, 550), (62, -9, 536), (72, -4, 530), (84, -2, 538)], 13, 10),
+    ([(30, -34, 547), (53, -18, 531), (67, -5, 509), (76, -2, 502), (90, 0, 509)], 14, 10),
+    ([(40, -26, 537), (56, -10, 518), (65, 0, 501), (72, 3, 493), (82, 5, 498)], 12, 9),
+]
+# The locks of the back, lowest row first: angles of the tips, heights of tip and root, half width, thickness,
+# height over the head and how far the tips stand off.
+REAR = [
+    ((136, 160, 187, 214), 450, 488, 13, 8, 1.5, 17),
+    ((122, 149, 174, 203, 233), 465, 510, 15, 9, 3, 17),
+    ((112, 137, 165, 192, 218, 246), 483, 532, 16.5, 9.5, 5, 17),
+    ((121, 152, 181, 209, 240), 505, 552, 18.5, 10, 7, 15),
+    ((138, 168, 197, 226), 530, 563, 18, 10, 9, 13),
+]
+
+
+def carried(path, face=(0, 0, 0)):
+    """The outer side along a path, carried from point to point, so a hooked tip does not twist. face leans it."""
+    along, k = unit(np.gradient(path, axis=0)), len(path) // 3
+    up = np.empty_like(path)
+    up[k] = unit(path[k] - (C - [0, 0, 8])) + face
+    for step, stop in ((1, len(path)), (-1, -1)):
+        u = up[k]
+        for i in range(k, stop, step):
+            u = unit(u - along[i] * (u @ along[i]))
+            up[i] = u
+    return up
+
+
+def wisp(m, pts, width, thick=7.0, n=14, fat=0.45, grooves=1.0, start=0.3, roll=0.0, face=None):
     """A lock through given points: narrow at its root, broad at `fat`, pointed at the tip."""
     path = spline(np.asarray(pts, float), n)
     t = np.linspace(0, 1, n)
     w = width * (start + (1 - start) * smooth(0, fat, t)) * (1 - 0.97 * smooth(fat, 1.03, t) ** 1.35)
     th = thick * (0.45 + 0.55 * smooth(0, 0.3, t)) * (1 - 0.9 * smooth(0.5, 1.0, t))
-    section(m, path, w, th, unit(path - (C - [0, 0, 8])), grooves, 0, np.full(n, roll))
-
-
-def leaf(m, root, tip, flip, width, thick=9.0, lift=5.0, bow=0.0, n=22, start=0.35):
-    """A big lock shaped like a leaf. It runs down along the head, dips, and its pointed end turns away from
-    it. The length of flip is how far the tip stands off, bow bends the lock like a comma."""
-    root, tip = np.asarray(root, float), np.asarray(tip, float)
-    t = np.linspace(0, 1, 9)
-    low = tip - [0, 0, 15.0]
-    d = slerp(root - C, low - C, t)
-    stands = np.linalg.norm(low - C) - np.linalg.norm(shell(low - C) - C)
-    out = max(stands, 0.9 * np.linalg.norm(flip))
-    h = lift * np.interp(t, [0, 0.3, 0.55, 0.8, 1], [0, 1, 1.1, 0.75, 0.3]) + out * np.clip((t - 0.35) / 0.65, 0, 1) ** 1.8
-    on = shell(d, h)
-    on[0] = root
-    along = unit(np.gradient(on, axis=0))
-    side = np.cross(along, unit(on - C))
-    on += side * (bow * (1.3 * np.sin(np.pi * t) - 1.6 * smooth(0.55, 1.0, t) ** 1.5))[:, None]
-    on[:, 2] += 15.0 * np.clip((t - 0.62) / 0.38, 0, 1) ** 2
-    path = spline(on, n)
-    t = np.linspace(0, 1, n)
-    w = width * (start + (1 - start) * smooth(0, 0.42, t)) * np.maximum(1 - np.clip((t - 0.40) / 0.605, 0, 1) ** 1.5, 0.02)
-    th = thick * (0.45 + 0.55 * smooth(0, 0.3, t)) * (1 - 0.85 * smooth(0.45, 1.0, t))
-    section(m, path, w, th, unit(path - (C - [0, 0, 8])), 1.0, 0)
+    if face is not None:  # a full lock that narrows evenly, like a horn
+        x = np.clip((t - fat) / (1.004 - fat), 0, 1)
+        w = width * (start + (1 - start) * smooth(0, fat, t)) * np.maximum(1 - x ** 1.45, 0.02)
+        th = thick * (0.45 + 0.55 * smooth(0, 0.3, t)) * (1 - 0.88 * x ** 1.3)
+    section(m, path, w, th, unit(path - (C - [0, 0, 8])) if face is None else carried(path, np.asarray(face, float)), grooves, 0, np.full(n, roll))
 
 
 def d_of(a, z):
@@ -42,6 +66,23 @@ def d_of(a, z):
     el = np.linspace(-1.2, 1.4, 131)
     d = np.stack([np.cos(el) * np.sin(a), -np.cos(el) * np.cos(a), np.sin(el)], -1)
     return d[np.argmin(np.abs(shell(d)[:, 2] - z))]
+
+
+def sweep(m, deg, low, high, turn, width, thick, lift, out):
+    """A long lock down the back. It falls beside the last one, then its end levels off, turns aside and stands off."""
+    t = np.linspace(0, 1, 10)
+    a = np.radians(deg + turn * (0.4 * t + 0.6 * t ** 2.4 - 1))
+    z = high + (low - high) * np.sin(np.pi / 2 * np.clip(t / 0.82, 0, 1)) ** 1.15 + 0.3 * out * np.clip((t - 0.72) / 0.28, 0, 1) ** 1.4
+    d = np.array([d_of(*q) for q in zip(a, z)])
+    on = shell(d, lift * np.interp(t, [0, 0.25, 0.7, 1], [0, 1, 1.1, 1.0]))
+    on += unit(d * [1, 1, 0.15]) * (out * np.clip((t - 0.38) / 0.62, 0, 1) ** 1.7)[:, None]
+    wisp(m, on, width, thick, n=20, fat=0.42, start=0.45, face=(0, 0, 0))
+
+
+def drawn(m, pts, s, width, thick, lift, tip):
+    """A lock drawn over the side view, s is 1 or -1. lift is its height over the head and tip that of its point."""
+    k = np.interp(np.linspace(0, 1, len(pts)), [0, .3, .7, 1], [lift * .6, lift, lift, tip])
+    wisp(m, [on_side(s, *p, q) for p, q in zip(pts, k)], width, thick, n=20, fat=0.42, start=0.45, face=(0, 0, 0))
 
 
 def cap():
@@ -76,33 +117,24 @@ def locks():
             short(bk, np.radians(deg) * s, 486, z + rng.normal(0, 1), w, 9.0, 7.0, turn=0.10 * s, end=8.0)
         # The sideburn, a flat pointed lock in front of the ear.
         wisp(d, [X(46, -15, 520), X(51, -17, 503), X(50.5, -16.5, 485), X(46.4, -14, 463)], 11.5, 5, n=11, fat=0.35, start=0.7)
-    # Rows of leaves round the sides and the back, from the collar up. Each row covers the gaps of the last.
-    # Height of the tips, length, half width, how far the tips stand off, how many, and where the row begins.
-    for k, (z, long, w, out, many, first) in enumerate(((452, 32, 14.5, 12, 9, 134), (470, 44, 17.5, 16, 9, 132), (492, 50, 19.5, 18, 9, 122), (516, 50, 21, 18, 9, 98))):
-        for deg in np.linspace(first, 360 - first, many) + (0 if k % 2 else 7):
-            s = 1 if deg < 197 else -1
-            # The sweep turns over gradually at the middle, or a gap would open there.
-            a, b = np.radians(deg + rng.normal(0, 2.0)), np.radians(deg - (180 - deg) / 90 * 14 - 5)
-            low, high = z + rng.normal(0, 4.5), z + long + rng.normal(0, 2)
-            d = d_of(a, low)
-            m = bk if 128 < deg < 232 else l if s > 0 else r
-            leaf(m, shell(d_of(b, high), -1.5), shell(d, out * 0.8), d * out * rng.uniform(0.8, 1.15), w * rng.uniform(0.92, 1.1), 7.5 + k * 0.6, 2.5 + k * 0.9, s * rng.choice([6, 5, 4, -4]))
-    # The side rows, front to back: where the tip is over the side, how it flips, and its width.
+    for tips, low, high, w, th, lift, out in REAR:
+        for deg in tips:
+            s = 1 if deg < 180 else -1
+            # In the middle of the back the tips point back, further round they turn aside.
+            near = np.interp(abs(deg - 180), [5, 40], [0.35, 1])
+            m = bk if 126 < deg < 234 else l if s > 0 else r
+            sweep(m, deg, low + rng.normal(0, 2.5), high, -s * rng.uniform(20, 30) * near, w * rng.uniform(0.95, 1.1), th, lift, out * rng.uniform(0.9, 1.2) * (1.5 - 0.5 * near))
     for s, d in ((1, l), (-1, r)):
-        X = lambda *p: np.array([p[0] * s, p[1], p[2]], float)
-        for y, z, up, f, w, b, k in ((24, 492, 536, (6, 12, 1), 14, 5, 9), (3, 496, 532, (5, 12, -1), 13, 4, 7)):
-            leaf(d, on_side(s, y * 0.45 - 8, up, 0), on_side(s, y, z, k), X(*f), w, 9, 6, b * s)
-        for y, z, f, w, b, k in ((57, 517, (7, 13, 3), 17, 5, 13), (31, 521, (7, 14, 3), 18, 7, 11), (9, 511, (6, 13, 1), 15, 6, 9)):
-            leaf(d, P * [0.75, 0.6, 1] + X(5, 2, 0) * 1.0, on_side(s, y, z, k), X(*f), w, 10, 7, b * s)
+        # Flat hair under the big locks of the side.
+        for z, long, w, first in ((484, 44, 16, 98), (506, 44, 17, 88)):
+            for deg in (first, first + 20, first + 40):
+                sweep(d, deg * s, z, z + long, 14 * s, w, 6, 0.5, 1)
+        for pts, w, th, lift, tip in SIDE:
+            drawn(d, pts, s, w, th, lift, tip)
 
-    # The outline seen from the front: three or four tips on each side that turn up.
-    leaf(r, P + [-6, 6, 0], (-72, 5, 476), (-8, 3, -3), 12, 8, 5, -3)
-    leaf(r, P + [-6, 5, 1], (-78, 2, 489), (-10, 3, 0), 14, 9, 6, -4)
-    leaf(r, P + [-6, 5, 2], (-82, 0, 512), (-13, 4, 5), 17, 10, 7, -5)
-    leaf(r, P + [-6, 7, 3], (-79, 4, 536), (-13, 4, 9), 18, 10.5, 9, -6)
-    leaf(l, P + [5, 6, 0], (74, 5, 480), (8, 3, -3), 12, 8, 5, 3)
-    leaf(l, P + [6, 5, 1], (81, 2, 498), (12, 3, 1), 16, 9.5, 6, 4)
-    leaf(l, P + [6, 7, 3], (76, 4, 535), (12, 4, 9), 17, 10, 8, 6)
+    # The outline seen from the front.
+    for pts, w, th in RIM:
+        wisp(r if pts[-1][0] < 0 else l, pts, w, th, n=20, fat=0.4, start=0.5, face=(0, -0.9, 0))
 
     # The fringe falls from the whorl to both sides, with one heavy lock over the nose.
     b = g["Hair_Bangs_R"]
@@ -118,15 +150,15 @@ def locks():
     for deg, w in ((-26, 12), (-9, 12), (8, 12), (25, 12)):
         short(b if deg > 0 else g["Hair_Bangs_R"], np.radians(deg), 552, 535 - abs(deg) * 0.2, w, 4.0, 4.0, end=0.0)
 
-    # The crown: broad crescents that turn round the whorl and lie over each other.
-    for x, y, z, f, w, b_, k in ((-46, 40, 545, (-11, 9, 5), 19, -8, 12), (43, 42, 543, (10, 10, 5), 19, 8, 12), (-20, 66, 541, (-4, 12, 7), 20, -9, 0), (18, 67, 535, (4, 13, 4), 19, 9, 0)):
-        leaf(top, P + [np.sign(x) * 2, 7, 1], (x, y, z) if not k else on_side(np.sign(x), y, z, k), f, w, 11, 8, b_)
-    leaf(top, P + [0, 8, 2], (-2, 52, 562), (3, 11, 1), 16, 10, 9, 7)
     # The tufts that break the outline on top.
-    wisp(top, [P + [-3, 3, 2], (0, -30, 574), (-15, -8, 581), (-33, 8, 577), (-44, 18, 574), (-46, 24, 583)], 14, 9.5, n=18, fat=0.5)
+    wisp(top, [P + [-3, 4, 2], (0, -30, 569), (-8, -10, 573), (-15, 10, 571), (-20, 24, 567), (-23, 32, 571), (-22, 27, 582)], 13, 9.5, n=22, fat=0.5, face=(0, 0, 0))
+    wisp(top, [P + [-3, 3, 1], (-2, -36, 572), (-15, -26, 577), (-26, -18, 575), (-32, -14, 577), (-32, -12, 585)], 11, 9, n=20, fat=0.5, face=(0, 0, 0))
     wisp(top, [P + [-3, 2, 2], (-4, -38, 573), (-22, -24, 577), (-38, -12, 571), (-49, -6, 571)], 13, 9, fat=0.45)
     wisp(top, [P + [3, 5, 2], (31, -28, 569), (43, -15, 566), (54, -7, 561), (66, -1, 568)], 11, 8, fat=0.42)
-    wisp(top, [P + [0, 6, 2], (3, -16, 574), (4, 8, 577), (2, 26, 575), (-1, 41, 577), (-3, 45, 590)], 15, 9.5, n=20, fat=0.55)
+    # Broad flat locks that close the roof behind the whorl.
+    for x, y in ((-40, 34), (-22, 52), (0, 58), (22, 52), (40, 34)):
+        d = unit(np.array([x, y, 34.0]))
+        wisp(top, [P + [x * 0.05, 5, 0], shell(unit(np.array([x * 0.35 + 6, y * 0.05 - 14, 50.0])), 3), shell(unit(np.array([x * 0.7, y * 0.5, 48.0])), 5), shell(d, 5), shell(unit(np.array([x * 1.1, y * 1.15, 18.0])), 4)], 17, 8, n=16, fat=0.5, start=0.4)
     # The curl that stands up at the whorl.
-    wisp(g["Hair_Ahoge"], [P + [0, 1, -3], (21, -58, 560), (32, -65, 568), (36, -61, 579), (26, -42, 587)], 11, 8.5, n=15, fat=0.35, start=0.6, roll=0.5)
+    wisp(g["Hair_Ahoge"], [P + [0, 1, -3], (22, -59, 559), (32, -65, 568), (35, -58, 579), (26, -42, 587)], 11, 8.5, n=15, fat=0.35, start=0.6, roll=0.5)
     return g

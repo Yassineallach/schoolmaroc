@@ -47,10 +47,12 @@ def build(name, row):
         pos = node("ShaderNodeTexCoord", -900, -300)
         spots = node("ShaderNodeTexNoise", -650, -300)
         worn = name in ("Fabric_Tan", "Fabric_Rust", "Leather_Belt", "Leather_Cuff")
-        spots.inputs["Scale"].default_value, spots.inputs["Detail"].default_value = 26 if worn else 9, 3
+        spots.inputs["Scale"].default_value, spots.inputs["Detail"].default_value = 55 if worn else 9, 3
         t.links.new(pos.outputs["Object"], spots.inputs["Vector"])
         r = node("ShaderNodeMapRange", -400, -300)
-        r.inputs["To Min"].default_value, r.inputs["To Max"].default_value = 0.0, 0.55 if worn else 0.35 if metal else 0.16
+        if worn:  # small chips with clear edges
+            r.inputs["From Min"].default_value, r.inputs["From Max"].default_value = 0.53, 0.62
+        r.inputs["To Min"].default_value, r.inputs["To Max"].default_value = 0.0, (0.6 if weave else 0.3) if worn else 0.35 if metal else 0.16
         t.links.new(spots.outputs[0], r.inputs["Value"])
         out = mix(r.outputs[0], shaded, rgb(shade), -100, 100)
         if weave or metal:

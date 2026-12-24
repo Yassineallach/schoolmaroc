@@ -23,5 +23,5 @@ if __name__ == "__main__":
             rig.animation_data.action = bpy.data.actions[action]
             s.frame_set(frame)
             if "Camera_Pose" not in bpy.data.objects:
-                scene.camera("Camera_Pose", (780, -1280, 400), (0, 0, 265), None, 78)
+                scene.camera("Camera_Pose", (780, -1280, 400), (0, 0, 290), None, 70)
             studio.shoot("Camera_Pose", f"{folder}/{n}.png", W, H, SPP)
