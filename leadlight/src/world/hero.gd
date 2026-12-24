@@ -21,7 +21,7 @@ var _pace := 0.0
 func _init(models: Models) -> void:
 	_body = load("res://assets/models/adventurer.glb").instantiate()
 	var skin := models.material("prop", {"skin": models.picture("adventurer"), "tint": Color(0.88, 0.92, 0.94), "steps": 5.0, "soft": 1.0, "glow": 0.05, "own_normals": 1.0, "rim": 0.7})
-	skin.next_pass = models.material("ink", {"own_normals": 1.0, "width": 0.0009})
+	skin.next_pass = models.material("ink", {"own_normals": 1.0, "width": 0.0009, "behind": 0.03})
 	for m: MeshInstance3D in _body.find_children("*", "MeshInstance3D", true, false):
 		m.material_override = skin
 		if m.get_blend_shape_count():
@@ -36,7 +36,8 @@ func _init(models: Models) -> void:
 func _process(dt: float) -> void:
 	# No work for the phone while a pane covers the islands.
 	_moves.active = is_visible_in_tree()
-	_loose.active = _moves.active and not Motion.still()
+	_loose.active = _moves.active
+	_loose.calm = Motion.still()
 	if not _moves.active:
 		_loose.rest()
 		return

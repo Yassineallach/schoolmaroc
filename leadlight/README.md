@@ -142,7 +142,7 @@ and keep it out of this repository, and set the export format to AAB.
   `tools/models/cobble.py` makes the paving of the squares.
 - The hero is the Adventurer of `art/adventurer`, made by the scripts in `tools/characters`.
   `python3 tools/models/hero.py art/adventurer/game assets/models Idle Sprint Jump Land Reach` packs him for the game. `src/world/loose.gd` puts
-  his hair and clothes on springs.
+  his hair and clothes on springs and lays the coat over his legs.
 - Islands: `src/world/atlas.gd` lays them out from a seed. An island with a drawing in `src/world/drawings.gd`
   (all forty) gets terraces, water, houses and gardens where the drawing puts them. `plot.gd` says where one
   can walk on it and `mason.gd` builds it. Parts that turn, rock or travel are kept apart by `apart` and moved by

@@ -248,7 +248,7 @@ func _springs() -> void:
 	check(loose._links.size() == 50, "all hair and cloth hangs on springs")
 	var far := 0.0
 	var spent := 0
-	for i in 150:
+	for i in 300:
 		var speed := Vector3(4.6, 0, 0) if i < 20 else Vector3.ZERO
 		h.position += speed / 60
 		h.rotation.y = 0.0 if i < 10 else PI / 2
@@ -272,5 +272,24 @@ func _springs() -> void:
 	for l: Loose.Link in loose._links:
 		left = maxf(left, l.speed.length())
 	check(left < 1.0, "the swing dies down: %.2f" % left)
-	print("world: springs take %.2f ms a frame" % (spent / 150000.0))
+	# A raised knee lifts the coat instead of going through it, with reduced motion too.
+	for calm: bool in [false, true]:
+		loose.calm = calm
+		for side: String in ["_l", "_r"]:
+			var thigh := s.find_bone("thigh" + side)
+			var least := INF
+			for i in 30:
+				s.reset_bone_poses()
+				var up := Basis(Vector3.RIGHT, -minf(i * 0.08, 1.2)) * s.get_bone_global_pose(thigh).basis
+				s.set_bone_pose_rotation(thigh, (s.get_bone_global_pose(s.get_bone_parent(thigh)).basis.inverse() * up).get_rotation_quaternion())
+				loose._process_modification_with_delta(1.0 / 60)
+				var hip := s.get_bone_global_pose(thigh).origin
+				var knee := s.get_bone_global_pose(s.find_bone("calf" + side)).origin
+				for l: Loose.Link in loose._links:
+					if l.leg > 0.0:
+						var at := s.get_bone_global_pose(l.bone)
+						var end := at.origin + at.basis.y.normalized() * l.size
+						least = minf(least, end.distance_to(Geometry3D.get_closest_point_to_segment(end, hip, knee)))
+			check(least > 0.12, "the coat stays off a raised leg: %.3f" % least)
+	print("world: springs take %.2f ms a frame" % (spent / 300000.0))
 	h.queue_free()
