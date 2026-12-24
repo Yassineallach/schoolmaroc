@@ -5,8 +5,8 @@ A playable hero, built in Blender 5.3 from the reference sheet. "Adventurer" is 
 | File | What it is |
 | --- | --- |
 | `THE_ADVENTURER.blend` | The character to edit: separate meshes, materials, rig, 13 actions, studio, cameras. Its `READ_ME` text explains the controls. |
-| `game/adventurer.glb` | For Godot: 53,500 triangles, 2 meshes, 1 material, 105 bones, 12 expressions, 13 clips. |
-| `game/adventurer_light.glb` | The same skeleton and expressions with 21,900 triangles, without clips. |
+| `game/adventurer.glb` | For Godot: 52,700 triangles, 2 meshes, 1 material, 105 bones, 12 expressions, 13 clips. |
+| `game/adventurer_light.glb` | The same skeleton and expressions with 21,700 triangles, without clips. |
 | `game/adventurer.fbx` | The same as the first, for other engines. |
 | `game/adventurer_colour.png`, `adventurer_orm.png` | The baked atlas, 2048 x 2048. ORM holds occlusion, roughness and metal. |
 | `renders/` | The presentation pictures and the pose tests. |
