@@ -13,13 +13,13 @@ The playable hero, built in Blender 5.3 from the six-view reference sheet. Godot
 
 ## Build it again
 
-Everything comes from the scripts in `tools/wayfinder`. They need Python 3.13 with `bpy`, `numpy`, `scipy` and `pillow`.
+Everything comes from the scripts in `tools/characters` (`common` for every character, `wayfinder` for this one). They need Python 3.13 with `bpy`, `numpy`, `scipy` and `pillow`.
 
 ```sh
-python tools/wayfinder/build.py  THE_WAYFINDER.blend
-python tools/wayfinder/check.py  THE_WAYFINDER.blend
-python tools/wayfinder/game.py   THE_WAYFINDER.blend game
-python tools/wayfinder/render.py THE_WAYFINDER.blend renders
+python tools/characters/common/build.py wayfinder THE_WAYFINDER.blend
+python tools/characters/common/check.py wayfinder THE_WAYFINDER.blend
+python tools/characters/common/game.py wayfinder THE_WAYFINDER.blend game
+python tools/characters/common/render.py wayfinder THE_WAYFINDER.blend renders
 ```
 
 Shapes are in `head.py`, `hair.py`, `body.py`, `cloth.py` and `gold.py`, colours in `mats.py`, bones and weights in `skeleton.py`, controls in `rig.py`, and poses in `anim.py`.

@@ -9,7 +9,7 @@ LIMIT = 40  # more than this shows as a pop
 
 bpy.ops.wm.open_mainfile(filepath=sys.argv[1])
 s, rig = bpy.context.scene, bpy.data.objects[who.TITLE + "_Rig"]
-loose = [o for o in rig.children if o.type == "MESH" and any(c.name in ("CAPE", "CLOTHING") for c in o.users_collection)]
+loose = [o for o in rig.children if o.type == "MESH" and any(g.name.startswith(("cape", "skirt", "tail")) for g in o.vertex_groups)]
 for o in bpy.data.objects:
     if o.type == "MESH":
         o.hide_viewport = o not in loose

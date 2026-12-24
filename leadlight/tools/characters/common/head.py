@@ -206,7 +206,8 @@ def head(shut=(0, 0), wide=0.0, squint=0.0, jaw=0.0, smile=0.0, pout=0.0, puff=0
         c = b.mean(0)
         b = c + (b - c) * [grow, 1, 1]
         b[:, 2] = c[2] + (rings[-1][:, 2] - c[2]) + np.where(sa > 0, 1.0, -1.0) * min(d, 7) * 0.45 * np.abs(sa)
-        b[:, 1] = rings[-1][:, 1] * 0.4 + c[1] * 0.6 + d
+        # Behind the lips all the way to the corners, where the face curves back.
+        b[:, 1] = np.maximum(rings[-1][:, 1] * 0.4 + c[1] * 0.6 + d, rings[-1][:, 1] + 1.2 + 0.3 * d)
         bag.append(b)
     last = fill(border, rings + bag, [SKIN] * 4 + [MOUTH] * 2)
     m.cap(last, MOUTH, flip=False, dome=0)
