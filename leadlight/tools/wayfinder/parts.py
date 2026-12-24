@@ -4,6 +4,7 @@ import numpy as np
 from lib import Mesh, smooth
 import body as B
 import cloth as K
+import drape
 import gold as G
 import hair as R
 import head as H
@@ -93,7 +94,7 @@ def parts(kinds=None):
     add("Robe_Tail", K.coat_tail(), "CLOTHING", ["Fabric_White", "Fabric_Gray"], two(reach=3, depth=1.0, soft=0.6), "tail")
     add("Trousers", K.trousers(), "CLOTHING", ["Fabric_Gray"], two(shade=lambda m: 0.45 * smooth(26, 4, np.abs(m.all()[:, 0])) * smooth(200, 160, m.all()[:, 2]) + 0.35 * smooth(124, 106, m.all()[:, 2]), reach=8, depth=2.0), "trousers")
     add("Trouser_Cuffs", K.leg_cuff().both(), "CLOTHING", ["Fabric_Gray"], fine, "shin")
-    add("Cape", K.cape().both(), "CAPE", ["Fabric_Ivory", "Fabric_Cape_Lining"], two(reach=14, depth=2.6), "cape")
+    add("Cape", drape.cape().both(), "CAPE", ["Fabric_Ivory", "Fabric_Cape_Lining"], two(reach=14, depth=2.6), "cape")
     add("Cape_Mantle", K.mantle(), "CAPE", ["Fabric_Ivory", "Fabric_Cape_Lining"], two(reach=5, depth=0.9), "mantle")
     add("Cape_Band", K.shoulder_band(), "CAPE", ["Fabric_Gold"], cloth, "mantle")
     add("Cape_Plaque", K.back_plaque(), "CAPE", ["Fabric_Gold"], fine, "mantle")

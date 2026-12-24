@@ -70,7 +70,7 @@ def armature():
         if parent:
             p = data.edit_bones[parent]
             b.parent = p
-            b.use_connect = bool((p.tail - b.head).length < 1e-6) and group in ("Body", "Fingers", "Secondary") and name != "pelvis"
+            b.use_connect = bool((p.tail - b.head).length < 1e-6) and group in ("Body", "Fingers", "Secondary") and name != "pelvis" and not name.startswith("cape")
         b.use_deform = deform and not name.startswith(("skirt_drive", "tail_drive")) and name != "root"
         groups[group].assign(b)
     for n, (h, t, p, z, g) in table.items():

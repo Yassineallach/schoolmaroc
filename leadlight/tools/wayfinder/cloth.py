@@ -461,8 +461,9 @@ def cape_net():
         [[147, 62, 118], [153, 82, 101], [149, 103, 88], [132, 116, 75], [109, 103, 61], [92, 72, 50]]], float)
 
 
-def cape():
-    """The long cape. It hangs from the shoulder over the upper arm and falls behind it."""
+def cape(settle=None):
+    """The long cape. It hangs from the shoulder over the upper arm and falls behind it.
+    settle: a last change to its grid, see drape.py."""
     m = Mesh()
     p = patch(cape_net(), 30, 37)
     u, v = np.linspace(0, 1, 37)[None], np.linspace(0, 1, 30)[:, None]
@@ -475,6 +476,7 @@ def cape():
     fold *= 0.35 + 0.65 * smooth(0, 0.12, u) * smooth(1, 0.9, u)
     fan = 1.3 * np.cos((u ** 0.6) * 26) * np.exp(-((v - 0.16) / 0.12) ** 2) * smooth(0.55, 0.1, u) * smooth(0, 0.08, v)
     p = p + n * (fold + fan)[..., None]
+    p = settle(p) if settle else p
     _, inside = m.cloth(p, 2.6, 0, lining=1, rim=0, flip=True)
     # A raised arm creases the shoulder and lets the lining through, so it is ivory up there.
     top = set(inside[:7].ravel().tolist())

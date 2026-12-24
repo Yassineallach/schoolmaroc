@@ -1,10 +1,13 @@
-"""Poses and actions. The body is posed by numbers, then the cape, skirts, tassels and ribbons are
-simulated as chains of points that keep clear of the legs and arms, and everything is keyed."""
+"""Poses and actions. The body is posed by numbers, then the skirts, tassels and ribbons are simulated as
+chains of points that keep clear of the legs and the cape as a sheet (drape.py), and everything is keyed."""
+import multiprocessing
+import os
 import bpy
 import numpy as np
 from mathutils import Matrix, Quaternion, Vector
 from lib import SCALE, smooth
 import body as B
+import drape
 import skeleton as S
 
 FPS = 30
@@ -100,8 +103,9 @@ DIP = dict(pz=-34, prx=20, sx=12, hx=-14, py=6, kl=8, kr=8, lux=.45, luy=.60, lu
 # Arms that swing far back would hook the cape on the way up.
 WIND = {**DIP, "luy": -.10, "ruy": -.10, "luz": -.86, "ruz": -.86, "lux": .44, "rux": .44, "lfy": -.10, "rfy": -.10}
 jump = keyed([(0, {}), (.32, WIND), (.60, {**AIR, "pz": 16, "lz": 6, "rz": 2, "lp": 42, "rp": 46, "ly": 4, "ry": 10}), (.82, AIR), (1, {**AIR, "pz": 38})])
-land = keyed([(0, {**AIR, "pz": 30, "lz": 24, "rz": 22, "ry": 6, "ly": -8, "rp": 24}), (.25, {**DIP, "pz": -8, "lux": .8, "luz": -.2, "rux": .8, "ruz": -.2, "luy": 0, "ruy": 0}),
-              (.45, {**DIP, "pz": -46, "Blink": .5}), (.75, dict(pz=-10, prx=5, sx=4)), (1, {})])
+FRONT = dict(luy=-.42, ruy=-.34, lux=.62, rux=.62, luz=-.62, ruz=-.62, lfx=.30, rfx=.30, lfy=-.62, rfy=-.58, lfz=-.62, rfz=-.62)  # hands inside the opening of the cape
+land = keyed([(0, {**AIR, "pz": 30, "lz": 24, "rz": 22, "ry": 6, "ly": -8, "rp": 24}), (.25, {**DIP, **FRONT, "pz": -8, "lux": .8, "luz": -.25, "rux": .8, "ruz": -.25}),
+              (.45, {**DIP, **FRONT, "pz": -46, "Blink": .5}), (.75, dict(pz=-10, prx=5, sx=4)), (1, {})])
 
 
 def turn(t):
@@ -247,13 +251,15 @@ SOLIDS = [((36, 4, 240), {"thigh": .45, "pelvis": .55}, 50), ((47, 5, 200), {"th
 
 class Cloth:
     """Points of all chains, with their rest places, pulled back by length, shape and solids."""
-    SPEC = {"cape": (.035, .80, .93), "skirt": (.10, .35, .86), "tail": (.10, .45, .88), "tassel": (.05, .95, .92), "ribbon": (.22, .15, .86)}  # stiffness, how far it hangs, how much speed it keeps
+    SPEC = {"skirt": (.10, .35, .86), "tail": (.10, .45, .88), "tassel": (.05, .95, .92), "ribbon": (.22, .15, .86)}  # stiffness, how far it hangs, how much speed it keeps
 
     def __init__(self, puppet):
         self.p = puppet
         R = puppet.rest
         self.chains, pts = [], []
         for name, bones in S.CHAINS.items():
+            if name.startswith("cape"):
+                continue  # that is a sheet of its own, in drape.py
             k = len(pts)
             pts += [R[n].translation / SCALE for n in bones]
             last = puppet.ob.data.bones[bones[-1]]
@@ -276,18 +282,13 @@ class Cloth:
         def watch(i, j, legs, arms, o=(0, 0, 0)):
             a.append(i), b.append(j), off.append(o), room.append((legs, arms))
         for name, bones, k, m, *_ in self.chains:
-            legs, arms = {"cape": (14, 5), "skirt": (3, 0), "tail": (4, 0)}.get(name.split("_")[0], (0, 0))
+            legs, arms = {"skirt": (3, 0), "tail": (4, 0)}.get(name.split("_")[0], (0, 0))
             s = -1 if name.endswith("_r") else 1
             for i in range(k + 1, k + m):
                 watch(i, i, legs, arms)
                 watch(i - 1, i, legs, arms)
                 if name.startswith("tail"):
                     watch(i, i, 2, 0, (s * 9 * (i - k), -4 * (i - k), 6 * (i - k)))
-        for e in ("_l", "_r"):
-            for c, d in (("cape_front", "cape_side"), ("cape_side", "cape_back")):
-                for i in range(1, 6):
-                    watch(at[c + e][2] + i, at[d + e][2] + i, 14, 5)
-                    watch(at[c + e][2] + i - 1, at[d + e][2] + i, 14, 5)
         self.wa, self.wb, self.off, room = np.array(a), np.array(b), np.array(off, float), np.array(room, float)
         w0 = (self.x0[self.wa] + self.x0[self.wb]) / 2 + self.off
         self.solids = []
@@ -297,16 +298,7 @@ class Cloth:
             for s, e in ((1, "_l"), (-1, "_r")):
                 q = np.array(place, float) * [s, 1, 1]
                 d = np.linalg.norm(w0 - q, axis=1)
-                self.solids.append((q, {b if b == "pelvis" else b + e: w for b, w in by.items()}, np.minimum(r + on, np.maximum(d - 0.5, 1)), "upperarm" + e if arm else None))
-        self.joint = self.wa == self.wb
-        # Neighbours of the same height hold each other: the columns of each cape, and the skirts.
-        self.ties = []
-        for e in ("_l", "_r"):
-            for a, b in (("cape_front", "cape_side"), ("cape_side", "cape_back")):
-                for i in range(1, 6):
-                    self.ties.append((at[a + e][2] + i, at[b + e][2] + i))
-        self.ties = np.array(self.ties)
-        self.tie0 = np.linalg.norm(self.x0[self.ties[:, 0]] - self.x0[self.ties[:, 1]], axis=1)
+                self.solids.append((q, {b if b == "pelvis" else b + e: w for b, w in by.items()}, np.minimum(r + on, np.maximum(d - 0.5, 1))))
         self.x = self.v = None
 
     def carry(self, bone):
@@ -332,12 +324,7 @@ class Cloth:
 
     def spheres(self):
         out = []
-        chest = self.carry("spine_03")[0]
-        for q, by, r, arm in self.solids:
-            if arm:
-                # An arm that swings back lifts the whole cape. In front or above it only parts it.
-                way = np.array(self.p.pb[arm].matrix.to_3x3().col[1]) @ chest
-                r = np.where(self.joint, np.minimum(r, 21), 0) * (1 - smooth(0.02, 0.3, way[1])) + r * smooth(0.02, 0.3, way[1])
+        for q, by, r in self.solids:
             at = np.zeros(3)
             for b, w in by.items():
                 rot, t = self.carry(b)
@@ -356,12 +343,6 @@ class Cloth:
             self.old = self.x.copy()
             self.x = self.x + v + (T - self.x) * self.stiff[:, None]
             for it in range(3):
-                a, b = self.ties.T
-                d = self.x[b] - self.x[a]
-                n = np.linalg.norm(d, axis=1)
-                push = d * ((n - self.tie0) / np.maximum(n, 1e-6) * 0.28)[:, None]
-                np.add.at(self.x, a, push)
-                np.add.at(self.x, b, -push)
                 for (c0, _), (c1, r) in zip(last_balls, balls):
                     c = c0 * (1 - k) + c1 * k
                     d = (self.x[self.wa] + self.x[self.wb]) / 2 + self.off - c
@@ -428,21 +409,40 @@ def key(puppet, f, names, face=True):
     for n in names:
         b = puppet.pb[n]
         b.keyframe_insert("rotation_quaternion" if b.rotation_mode == "QUATERNION" else "rotation_euler", frame=f, group=n)
-        if n == "pelvis" or n.startswith("ctrl_"):
+        if n == "pelvis" or n.startswith(("ctrl_", "cape")):
             b.keyframe_insert("location", frame=f, group=n)
     if face:
         for k in ("Blink", "Smile", "Jaw_Open", "Brows_Up", "Brows_Down", "Eyes_Wide", "Eyes_Squint", "Pout", "Brows_Angry", "Brows_Sad"):
             puppet.pb["ctrl_face"].keyframe_insert('["%s"]' % k, frame=f, group="ctrl_face")
 
 
+def hang(puppet, turns, back):
+    """Puts the bones of the cape where the sheet wants them. turns: bone -> turn, shift from rest.
+    back: the shoulder blades of that frame."""
+    R = puppet.rest
+    full = {n: Matrix.Translation(Vector(t) * SCALE) @ Matrix([list(q) for q in r]).to_4x4() @ R[n] for n, (r, t) in turns.items()}
+    for n, m in full.items():
+        b = puppet.pb[n]
+        up = b.parent.name
+        basis = (R[up].inverted() @ R[n]).inverted() @ (full[up] if up in full else back[n[-5:-3]]).inverted() @ m
+        q = basis.to_quaternion()
+        if b.rotation_quaternion.dot(q) < 0:
+            q.negate()
+        b.location, b.rotation_quaternion = basis.to_translation(), q
+
+
 def make(rig, only=None):
     pup = Puppet(rig)
+    cape = drape.Cape()
+    capes = [n for k, c in S.CHAINS.items() if k.startswith("cape") for n in c]
+    seen = [b.name for b in rig.data.bones if b.use_deform and b.name not in capes]
     meshes = [o for o in rig.children if o.type == "MESH"]
     for o in meshes:
         o.hide_viewport = True  # posing is much faster without them
-    names = [b.name for b in pup.pb if not b.name.startswith(("ctrl_hand", "ctrl_elbow", "ctrl_eye_", "ctrl_face", "eye_", "skirt_drive", "tail_drive", "root", "thigh", "calf", "foot"))]
+    names = [b.name for b in pup.pb if b.name not in capes and not b.name.startswith(("ctrl_hand", "ctrl_elbow", "ctrl_eye_", "ctrl_face", "eye_", "skirt_drive", "tail_drive", "root", "thigh", "calf", "foot"))]
     if not rig.animation_data:
         rig.animation_data_create()
+    jobs = []
     for name, (f, frames, loop) in ACTIONS.items():
         if only and name not in only:
             continue
@@ -451,6 +451,7 @@ def make(rig, only=None):
         rig.animation_data.action = act
         cloth, state, lt, lb = Cloth(pup), None, None, None
         warm = max(2 * frames, 50) if loop else 14
+        poses, backs = [], []
         for i in range(-warm, frames + 1):
             t = ((i % frames) / frames if loop else max(i, 0) / frames)
             pup.body(f(t))
@@ -461,8 +462,20 @@ def make(rig, only=None):
             state = sway(pup, state, None)
             if i >= 0:
                 key(pup, i + 1, names)
+                poses.append({n: cloth.carry(n) for n in seen})
+                backs.append({e: pup.pb["clavicle" + e].matrix.copy() for e in ("_l", "_r")})
+        jobs.append((act, frames, backs, (poses, loop)))
         act.use_frame_range = True
         act.frame_start, act.frame_end, act.use_cyclic = 1, frames + 1, loop
+    # The sheets are plain numbers, so the actions can be worked out side by side.
+    with multiprocessing.get_context("fork").Pool(min(4, os.cpu_count())) as pool:
+        done = pool.map(cape.solve, [j[3] for j in jobs], chunksize=1)
+    for (act, frames, backs, _), (turns, deep) in zip(jobs, done):
+        print("%-10s the cape is at most %.1f px too near an arm" % (act.name, deep.max()), flush=True)
+        rig.animation_data.action = act
+        for i, (turn, back) in enumerate(zip(turns, backs)):
+            hang(pup, turn, back)
+            key(pup, i + 1, capes, False)
     for o in meshes:
         o.hide_viewport = False
     pick = "Idle" if not only else only[0]

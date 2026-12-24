@@ -8,7 +8,8 @@ import cloth as K
 FWD, BACK = (0, -1, 0), (0, 1, 0)
 SPINE = {"pelvis": 215, "spine_01": 295, "spine_02": 331, "spine_03": 366, "neck_01": 403, "head": 432}
 FINGERS = {5: "thumb", 1: "index", 2: "middle", 3: "ring", 4: "pinky"}
-CAPE_U, CAPE_V = (0.07, 0.5, 0.93), (0.05, 0.26, 0.46, 0.65, 0.83, 1.0)
+CAPE = ("cape_front", "cape_front_side", "cape_side", "cape_back_side", "cape_back")
+CAPE_U, CAPE_V = (0.04, 0.27, 0.5, 0.73, 0.96), (0.05, 0.2, 0.35, 0.51, 0.67, 0.84, 1.0)
 
 
 def finger_joints():
@@ -28,7 +29,7 @@ def finger_joints():
 
 def cape_points():
     """Joints of the cape, column by column, on the side of the character's left arm."""
-    g = patch(K.cape_net(), len(CAPE_V), 3, au=np.array(CAPE_U), av=np.array(CAPE_V))
+    g = patch(K.cape_net(), len(CAPE_V), len(CAPE_U), au=np.array(CAPE_U), av=np.array(CAPE_V))
     return g.transpose(1, 0, 2)
 
 
@@ -80,7 +81,7 @@ def bones():
         run("tail" + e, np.array([[19, 42, 292], [28, 52, 245], [36, 60, 195], [42, 63, 140]]) * m, "tail_drive" + e, BACK)
         run("ribbon" + e, np.array([[16, 22, 427], [40, 40, 437.5], [66, 65, 415]]) * m, "spine_03", (0.3 * s, 0.5, 0.8))
         run("tassel" + e, np.array([[31, -53, 309], [31, -57, 277], [31, -58, 246]]) * m, "pelvis", FWD)
-        for c, name in enumerate(("cape_front", "cape_side", "cape_back")):
+        for c, name in enumerate(CAPE):
             q = cape[c] * m
             mid = np.array([30.0 * s, 0, 0])
             z = np.array([unit(((q[k] + q[k + 1]) / 2 - mid) * [1, 1, 0]) for k in range(len(q) - 1)])
@@ -280,29 +281,18 @@ def mantle(p, t):
 
 
 def cape(p, t):
+    """Each point is shared by the four nearest bones of the net."""
     nv, nu = 30, 37
-    n = nv * nu
-    k = np.arange(len(p)) % n
+    k = np.arange(len(p)) % (nv * nu)
     v, u = (k // nu) / (nv - 1), (k % nu) / (nu - 1)
     left = np.arange(len(p)) < len(p) // 2
-    out = {}
-    cols = ("cape_front", "cape_side", "cape_back")
-    a = [1 - smooth(CAPE_U[0], CAPE_U[1], u), None, smooth(CAPE_U[1], CAPE_U[2], u)]
-    a[1] = 1 - a[0] - a[2]
-    zs = CAPE_V
-    for c, name in enumerate(cols):
-        rest = np.ones(len(p))
-        for r in range(5):
-            if r < 4:
-                h = (zs[r + 2] - zs[r]) * 0.25
-                up = smooth(zs[r + 1] - h, zs[r + 1] + h, v)
-            else:
-                up = 0
-            w = rest * (1 - up) * a[c]
-            rest = rest * up
-            for e, on in (("_l", left), ("_r", ~left)):
-                out["%s%s_%02d" % (name, e, r + 1)] = w * on
-    return mix(out, mantle(p, t), smooth(0.24, 0.04, v))
+    mids = (np.array(CAPE_V[:-1]) + CAPE_V[1:]) / 2
+
+    def hats(x, at):
+        return np.array([np.interp(x, at, row) for row in np.eye(len(at))])
+    a, b = hats(u, CAPE_U), hats(v, mids)
+    out = {"%s%s_%02d" % (name, e, r + 1): a[c] * b[r] * on for c, name in enumerate(CAPE) for r in range(len(mids)) for e, on in (("_l", left), ("_r", ~left))}
+    return mix(out, mantle(p, t), smooth(0.14, 0.03, v))
 
 
 def head(p, t):

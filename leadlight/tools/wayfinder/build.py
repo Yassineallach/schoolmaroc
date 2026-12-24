@@ -1,5 +1,7 @@
 """Builds THE_WAYFINDER.blend. Run with Blender's Python: python build.py <out.blend> [static]"""
+import os
 import sys
+os.environ.setdefault("OMP_NUM_THREADS", "1")  # the cloth runs one process for each core
 import bpy
 import bmesh  # only there once bpy is loaded
 import mats
