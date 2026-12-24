@@ -9,6 +9,9 @@ var player: Contestant
 var menu_stage: Node3D
 var menu_hero: MascotModel
 var menu_bots: Array = []
+var menu_pod: Node3D
+var pals: Array = []           # the partners on the stage before a crew show
+var pals_t := 0.0
 var menu_trophy: Node3D
 var stage_mode := "menu"
 var stage_yaw := 0.0
@@ -45,6 +48,9 @@ func _ready() -> void:
 	cam.current = true
 	ui = GameUI.new(self)
 	add_child(ui)
+	ui.tags.cam = cam
+	ui.tags.keep_off = func() -> Array: return ui.busy_corners()
+	ui.tags.list = _mate_tags
 	ui.show_screen("loading")
 	ui.set_loading(0.1, "Inflating contestants...")
 	await get_tree().process_frame
@@ -85,6 +91,8 @@ func _back() -> void:
 		ui.show_screen("settings")
 	elif ui.current == "settings" and ui.settings_return == "pause":
 		ui.show_screen("pause")
+	elif state == "crew":
+		to_menu()
 	elif ui.current in ["shows", "practice", "settings"]:
 		ui.show_screen("menu")
 	elif ui.current == "customize":
@@ -123,6 +131,7 @@ func _build_menu_stage() -> void:
 	pod.material_override = Mats.tex_mat(Mats.stripe_tex(Mats.YELLOW, Color.WHITE, 6), 0.4)
 	pod.position.y = 0.35
 	menu_stage.add_child(pod)
+	menu_pod = pod
 	menu_hero = MascotModel.new(G.data.look, true)
 	menu_hero.position = Vector3(0, 1.55, 0)
 	menu_stage.add_child(menu_hero)
@@ -183,6 +192,9 @@ func close_customize() -> void:
 	ui.show_screen("menu")
 
 func _update_menu_stage(dt: float) -> void:
+	if stage_mode == "crew":
+		_tick_crew(dt)
+		return
 	var t := clock
 	var rewards := stage_mode == "rewards"
 	var champion: bool = rewards and show.get("won", false)
@@ -234,6 +246,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func to_menu() -> void:
 	_end_round()
+	_free_pals()
+	_free_bots()
 	show = {}
 	state = "menu"
 	stage_mode = "menu"
@@ -293,13 +307,16 @@ func _free_bots() -> void:
 	if show.is_empty():
 		return
 	for c in show.all:
-		if not c.is_player and is_instance_valid(c):
+		if is_instance_valid(c) and not c.is_player:
 			if c.get_parent():
 				c.get_parent().remove_child(c)
 			c.queue_free()
 
 func start_show(kind: String) -> void:
-	_start({"kind": kind, "practice": false, "plan": G.plan_show(kind)})
+	var s := {"kind": kind, "practice": false, "plan": G.plan_show(kind)}
+	if G.crew_size(kind) > 1:
+		s.crew = G.crew_size(kind)
+	_start(s)
 
 func start_practice(id: String) -> void:
 	var t: String = Courses.info(id).type
@@ -329,15 +346,137 @@ func _start(s: Dictionary) -> void:
 	player.display_name = G.data.name
 	var bots := _make_coach() if s.has("school") else _make_bots(31)
 	var all := [player] + bots
+	player.crew = null
+	if s.has("crew"):
+		for c in bots.slice(0, s.crew - 1):
+			c.persona = G.make_persona("", true)
+		Crew.split(all, s.crew)
 	s.merge({"idx": 0, "alive": all.duplicate(), "all": all, "qualified_rounds": 0, "won": false, "reached_final": false, "out": false})
 	show = s
-	_next_round()
+	if s.has("crew") and not autoplay:
+		_meet_crew()
+	else:
+		_next_round()
+
+## Before a crew show starts, the partners introduce themselves.
+func _meet_crew() -> void:
+	_free_pals()
+	state = "crew"
+	stage_mode = "crew"
+	stage.set_mood(home_mood)
+	_show_menu_stage(true)
+	menu_pod.visible = false
+	for m in menu_bots:
+		m.visible = not (m is MascotModel)
+	var n := player.crew.members.size()
+	for i in range(1, n):
+		var m := MascotModel.new(player.crew.members[i].look)
+		m.happy = ["Victory", "Dance", "Wave"][(i + randi()) % 3]
+		menu_stage.add_child(m)
+		pals.append(m)
+	pals_t = 0.0
+	cam.global_position = _crew_view()
+	cam.fov = 50.0
+	ui.tags.list = _crew_names
+	ui.show_crew(player.crew, show.all.size() / n - 1)
+	Sfx.play("unlock", null, 0.7)
+
+func _crew_view() -> Vector3:
+	return Vector3(0, 1.9, 5.0 if show.crew == 2 else 6.7)
+
+## Where member i of the crew stands on the stage; the player is number 0.
+func _pal_spot(i: int) -> Vector3:
+	if show.crew == 2:
+		return Vector3([-1.25, 1.25][i], 0.85, 0)
+	return Vector3([-1.15, 1.15, -3.5, 3.5][i], 0.85, 0.0 if i < 2 else -0.5)
+
+func _crew_names() -> Array:
+	var out := []
+	if state == "crew":
+		for i in player.crew.members.size():
+			out.append({"p": _pal_spot(i) + Vector3(0, -0.92, 0.4), "text": "YOU" if i == 0 else player.crew.members[i].display_name, "color": player.crew.color, "edge": false, "under": true, "most": 26})
+	return out
+
+## Changes places with somebody from another crew.
+func swap_partners() -> void:
+	if state != "crew":
+		return
+	var mine := player.crew
+	var others: Array = show.all.filter(func(c): return c.crew != mine)
+	others.shuffle()
+	for i in range(1, mine.members.size()):
+		var old: Contestant = mine.members[i]
+		var fresh: Contestant = others[i]
+		var q := fresh.crew
+		q.members[q.members.find(fresh)] = old
+		mine.members[i] = fresh
+		old.crew = q
+		fresh.crew = mine
+		var p := old.persona
+		old.persona = fresh.persona
+		fresh.persona = p
+	Sfx.play("swish")
+	_meet_crew()
+
+func crew_go() -> void:
+	if state == "crew":
+		_free_pals()
+		_next_round()
+
+func _free_pals() -> void:
+	for m in pals:
+		m.queue_free()
+	pals.clear()
+	if stage_mode == "crew":
+		stage_mode = "menu"
+		menu_pod.visible = true
+		menu_hero.position = Vector3(0, 1.55, 0)
+		menu_hero.happy = menu_hero.look.get("cheer", "Victory")
+		for m in menu_bots:
+			m.visible = true
+	ui.tags.list = _mate_tags
+
+## The partners of the player, for the names above their heads.
+func _mate_tags() -> Array:
+	var out := []
+	if state != "round" or rnd == null or rnd.crews.is_empty() or scene:
+		return out
+	for c in player.crew.members:
+		if c != player and not c.hidden_out and c.fall_t == 0.0:
+			out.append({"p": c.global_position + Vector3(0, 1.62 if c.look.get("hat", "none") == "none" else 2.0, 0), "text": c.display_name, "color": player.crew.color, "edge": rnd.mode != "race" or c.status == "active"})
+	return out
+
+func _tick_crew(dt: float) -> void:
+	pals_t += dt
+	var t := pals_t
+	var list: Array = [menu_hero] + pals
+	for i in list.size():
+		var m: MascotModel = list[i]
+		var home := _pal_spot(i)
+		# they drop in one after the other
+		var since := t - i * 0.22
+		var up := maxf(0.0, 7.0 - 14.0 * since * since) if since > 0.0 else 7.0
+		if G.calm():
+			up = 0.0
+		m.position = home + Vector3(0, up, 0)
+		m.rotation.y = -home.x * 0.07 + sin(t * 0.8 + i) * 0.06
+		if up == 0.0 and not m.has_meta("down") and i > 0:
+			m.set_meta("down", true)
+			m.kick(4.0)
+			Sfx.play("land", null, 0.6, 0.05, 1.0 + i * 0.08)
+			Fx.poof(menu_stage, home + Vector3(0, -0.7, 0))
+		var turn := fmod(t * 0.55 + i * 1.7, 4.0)
+		m.animate(dt, {"speed": 0.0, "grounded": up < 0.05, "state": "normal", "celebrate": up == 0.0 and turn < 1.6, "fidget": "" if turn < 1.6 else ["LookAround", "Wave", "Stretch", "LookAround"][i]})
+	cam.global_position = cam.global_position.lerp(_crew_view() + Vector3(sin(t * 0.3) * 0.7, 0, 0), minf(1.0, dt * 3.0))
+	cam.look_at(Vector3(0, 1.42, 0))
+
 
 func _next_round() -> void:
 	# with one or two racers left there is nothing to thin out any more: straight to the final
-	if show.alive.size() <= 2 and not show.practice:
+	var size: int = show.get("crew", 1)
+	if show.alive.size() <= 2 * size and not show.practice:
 		show.idx = show.plan.size() - 1
-	var r := G.fit_round(show.plan, show.idx, show.alive.size())
+	var r := G.fit_round(show.plan, show.idx, show.alive.size(), size)
 	show.plan[show.idx] = r
 	_end_round()
 	_show_menu_stage(false)
@@ -352,10 +491,12 @@ func _next_round() -> void:
 		rnd.contestants = show.alive.duplicate()          # the player at the front, the coach beside
 	rnd.build()
 	if not show.has("school"):
-		Interlude.prepare(show.alive.size(), r.final)
+		Interlude.prepare(show.alive.size(), r.final, size)
 	rnd.watch = player
 	rnd.went.connect(_on_go)
 	rnd.jolted.connect(_on_jolt)
+	rnd.teamwork.connect(_on_teamwork)
+	rnd.settled.connect(_on_settled)
 	rnd.announce.connect(func(text: String, color: Color) -> void: ui.big(text.trim_prefix("+ "), color, 0.35 if text.begins_with("+") else 1.0, 60 if text.begins_with("+") else 96))
 	# the camera only turns back to "forward" where there is a forward
 	cam.auto_align = bool(G.setting("auto_cam")) and rnd.mode == "race"
@@ -414,8 +555,33 @@ func _begin_play() -> void:
 
 const MOVE_TIPS := ["Hold JUMP to jump higher, tap it for a short hop", "Hold GRAB at a ledge to climb up", "Knocked over? Press JUMP to get up sooner", "Press JUMP while sliding on your belly to spring up", "Somebody holding you? Tap JUMP to wriggle free", "Waiting for GO? JUMP, DIVE and GRAB play your emotes"]
 
+const CREW_TIPS := ["GRAB next to a partner is a high five: both of you run faster", "Knocked over? A partner nearby gets you up sooner", "Fallen? Your crew can still take you through"]
+
+func _on_teamwork(what: String, a: Contestant, b: Contestant) -> void:
+	if a != player and b != player:
+		return
+	if what == "five":
+		player.stats.fives += 1
+		ui.big("HIGH FIVE!", player.crew.color, 0.4, 64)
+		_buzz(30)
+	else:
+		Sfx.play("help", null, 0.8)
+		ui.toast("%s helps you up" % a.display_name if b == player else "You help %s up" % b.display_name, 1.4)
+
+## News from the partners.
+func _on_settled(c: Contestant) -> void:
+	if not c.is_mate(player) or rnd.phase != "play" or rnd.is_final:
+		return
+	if c.status == "eliminated":
+		ui.toast("%s is out" % c.display_name)
+	elif rnd.mode == "race":
+		ui.toast("%s is home as number %d" % [c.display_name, c.placement])
+		Sfx.play("ding", null, 0.7, 0.0, 1.2)
+
 func _on_go() -> void:
-	if not autoplay:
+	if not rnd.crews.is_empty() and not autoplay:
+		ui.toast(CREW_TIPS[int(show.idx) % CREW_TIPS.size()], 4.2)
+	elif not autoplay:
 		ui.toast(MOVE_TIPS[(int(G.data.progress.shows) + int(show.idx)) % MOVE_TIPS.size()], 3.4)
 	ui.big("GO!", UIKit.YELLOW, 0.6)
 	Sfx.play("go")
@@ -428,7 +594,8 @@ func _on_go() -> void:
 
 func _on_player_qualified(_c) -> void:
 	if rnd.mode == "race" or (rnd.mode == "points" and rnd.phase == "play"):
-		ui.big("YOU DID IT!" if show.has("school") else "WINNER!" if rnd.is_final else "QUALIFIED!", UIKit.GREEN, 1.4, 100)
+		var alone := rnd.crews.is_empty() or rnd.mode != "race"
+		ui.big("YOU DID IT!" if show.has("school") else "WINNER!" if rnd.is_final else ("QUALIFIED!" if alone else "%s HOME!" % Crew.nth(player.placement).to_upper()), UIKit.GREEN, 1.4, 100)
 		Sfx.play("qualify")
 		Sfx.play("cheer", null, 0.9)
 		Sfx.voice("yay", player, 0.9)
@@ -444,6 +611,9 @@ func _on_player_qualified(_c) -> void:
 			get_tree().create_timer(2.2).timeout.connect(func() -> void:
 				if rnd and rnd.get_instance_id() == r and rnd.phase == "play":
 					ui.set_spectate(true, player.display_name)
+					if not rnd.crews.is_empty() and rnd.mode == "race" and not autoplay:
+						spec_cycle(1)
+						return
 					ui.toast("Watch the others or press >> to fast-forward"))
 
 func _on_player_eliminated(_c, at_end: bool) -> void:
@@ -454,12 +624,18 @@ func _on_player_eliminated(_c, at_end: bool) -> void:
 		Sfx.want_muffled = true
 		get_tree().create_timer(1.6).timeout.connect(func() -> void: Sfx.want_muffled = false)
 		slow_motion(0.4, 0.5)
-		ui.big("ELIMINATED", UIKit.RED, 1.2, 100)
+		ui.big("ELIMINATED" if rnd.crews.is_empty() else "YOU ARE OUT", UIKit.RED, 1.2, 100)
 		var r := rnd.get_instance_id()
 		get_tree().create_timer(1.7).timeout.connect(func() -> void:
 			if rnd and rnd.get_instance_id() == r and rnd.phase == "play":
 				ui.controls.enabled = false
-				ui.show_eliminated(true))
+				if rnd.crews.is_empty():
+					ui.show_eliminated(true)
+				else:
+					# the crew plays on, so watch it
+					spectate_on()
+					var left := player.crew.alive()
+					ui.toast("Your partner is still in!" if left == 1 else ("%d partners are still in!" % left if left > 1 else "Now the others decide where your crew ends up"), 3.4))
 
 func _on_round_over() -> void:
 	if rnd.mode != "team" and not show.has("school"):
@@ -497,7 +673,7 @@ func _on_round_end() -> void:
 		next = "SEE REWARDS"
 	elif show.idx + 1 < show.plan.size():
 		next = "FINAL ROUND" if show.plan[show.idx + 1].final else "NEXT ROUND"
-	_stage_scene().begin_stand(rnd.contestants, rnd.qualified, player, cam)
+	_stage_scene().begin_stand(rnd.contestants, rnd.qualified, player, cam, rnd.crews)
 	scene.verdict.connect(ui.results_verdict)
 	ui.show_results(rnd, player_q, next)
 
@@ -550,12 +726,14 @@ func _tally_round() -> void:
 	var t: Dictionary = show.get_or_add("tally", {})
 	var add := func(k: String, n := 1) -> void: t[k] = t.get(k, 0) + n
 	add.call("rounds")
-	for k in ["jumps", "dives", "emotes"]:
+	for k in ["jumps", "dives", "emotes", "fives"]:
 		add.call(k, player.stats[k])
 	if player.status != "qualified":
 		return
 	var info := Courses.info(rnd.course.id)
 	add.call("through")
+	if show.has("crew"):
+		add.call("crew")
 	add.call("races" if rnd.mode == "race" else "others")
 	add.call(Stage.world_of(info.get("mood", "day")))
 	if player.stats.falls == 0:
@@ -661,6 +839,8 @@ func spec_cycle(dir: int) -> void:
 		list = busy
 	if list.is_empty():
 		return
+	# partners come first
+	list = list.filter(func(c): return c.is_mate(player)) + list.filter(func(c): return not c.is_mate(player))
 	var cur: Contestant = spec if spec else player
 	var i := list.find(cur)
 	i = posmod(i + dir, list.size()) if i >= 0 else 0
@@ -670,8 +850,10 @@ func spec_cycle(dir: int) -> void:
 
 func spectate_on() -> void:
 	ui.show_eliminated(false)
-	ui.set_spectate(true)
-	spec_cycle(1)
+	if spec and is_instance_valid(spec) and not spec.hidden_out:
+		ui.set_spectate(true, spec.display_name)      # the camera has already found somebody
+	else:
+		spec_cycle(1)
 
 func toggle_fast() -> void:
 	_set_fast(not fast)
@@ -693,6 +875,11 @@ func leave_show() -> void:
 	if player.status == "qualified" and rnd and rnd.phase != "over":
 		# qualified players can skip ahead: the open places go to whoever is in front
 		rnd.finish_early()
+		return
+	if show.has("crew") and rnd and rnd.phase == "play" and not show.out:
+		ui.confirm("Leave the show?", "Your crew can still take you to the next round.", func() -> void:
+			show.out = true
+			to_rewards(), "LEAVE", "KEEP WATCHING", UIKit.RED, func() -> void: ui.show_screen(""))
 		return
 	show.out = true
 	ui.show_eliminated(false)

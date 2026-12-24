@@ -195,7 +195,7 @@ func update(t: float, dt: float, rnd) -> void:
 		for b in beams:
 			if b.on and inside(b, w.global_position):
 				feel = "TOO CROWDED" if b.count > room * 1.6 else "WARMING UP"
-		hud_text = "%s  %d%%   ·   ALIVE  %d   ·   NEED  %d" % [feel, roundi(warmth.get(w, 0.0)), alive, rnd.target]
+		hud_text = "%s  %d%%   ·   %s" % [feel, roundi(warmth.get(w, 0.0)), rnd.alive_text()]
 		beep -= dt
 		if w.status == "active" and warmth[w] < 30.0 and beep <= 0.0:
 			beep = lerpf(0.25, 0.8, warmth[w] / 30.0)
@@ -248,7 +248,7 @@ func bot_think(b, dt: float, t: float, think: bool) -> Vector2:
 	goal = goal.limit_length(R - 1.8)
 	if think and c.grounded and inside(q, c.global_position) and q.count > capacity(b.round_ref.alive_count()) and randf() < 0.09 * b.p.aggression:
 		for o in b.round_ref.contestants:
-			if o != c and not o.hidden_out and o.status == "active" and o.global_position.distance_to(c.global_position) < 2.4:
+			if o != c and not c.is_mate(o) and not o.hidden_out and o.status == "active" and o.global_position.distance_to(c.global_position) < 2.4:
 				var d := Vector2(o.global_position.x, o.global_position.z) - me
 				if (me + d.normalized() * 3.5).length() < R - 2.0:
 					c.input.dive = true

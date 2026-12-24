@@ -211,7 +211,7 @@ func _tick(dt: float, rnd) -> void:
 		var best: Contestant = null
 		var near := REACH + (0.55 if c.state == "dive" else 0.0)
 		for o in rnd.contestants:
-			if o == c or o.hidden_out or o.status != "active" or not holder(o).is_empty():
+			if o == c or c.is_mate(o) or o.hidden_out or o.status != "active" or not holder(o).is_empty():
 				continue
 			if o == cl.giver and cl.lock > -1.2:
 				continue             # not straight back
@@ -272,7 +272,7 @@ func _show(dt: float, rnd) -> void:
 		var r := 1.25 + 0.25 * sin(time * lerpf(5.0, 20.0, hurry))
 		marks[i].scale = Vector3(r, 0.5, r)
 	if rnd.phase == "play" and rnd.watch:
-		var alive := "ALIVE  %d   ·   NEED  %d" % [rnd.alive_count(), rnd.target]
+		var alive: String = rnd.alive_text()
 		if pause > 0.0:
 			hud_text = "NEXT CLAMS IN  %d   ·   %s" % [ceili(pause), alive]
 		elif not holder(rnd.watch).is_empty():
@@ -293,7 +293,7 @@ func bot_think(b, dt: float, t: float, think: bool) -> Vector2:
 			prey = null
 			var cost := INF
 			for o in b.round_ref.contestants:
-				if o == c or o.hidden_out or o.status != "active" or not holder(o).is_empty() or o == mine.giver:
+				if o == c or c.is_mate(o) or o.hidden_out or o.status != "active" or not holder(o).is_empty() or o == mine.giver:
 					continue
 				var k: float = me.distance_to(Vector2(o.global_position.x, o.global_position.z)) + (0.0 if o.state != "tumble" else -2.0) + randf() * 4.0 * (1.1 - b.p.skill)
 				if k < cost:

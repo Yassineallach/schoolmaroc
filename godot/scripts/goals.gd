@@ -5,14 +5,14 @@ extends RefCounted
 
 ## what: which number of a show counts (see tally in main.gd), n: how many are needed
 const DAILY := [
-	[["shows", 2, "Play 2 shows"], ["rounds", 4, "Play 4 rounds"], ["emotes", 6, "Show off 6 emotes in rounds"], ["jumps", 80, "Jump 80 times"], ["dives", 15, "Dive 15 times"]],
+	[["shows", 2, "Play 2 shows"], ["rounds", 4, "Play 4 rounds"], ["emotes", 6, "Show off 6 emotes in rounds"], ["jumps", 80, "Jump 80 times"], ["dives", 15, "Dive 15 times"], ["fives", 3, "Give your partners 3 high fives"]],
 	[["through", 4, "Get through 4 rounds"], ["races", 2, "Get through 2 races"], ["others", 2, "Get through 2 rounds that are not races"], ["lagoon", 2, "Get through 2 rounds in the Sunny Lagoon"],
-		["fair", 2, "Get through 2 rounds in the Moonlight Funfair"], ["alps", 2, "Get through 2 rounds in the Frosty Peaks"]],
+		["fair", 2, "Get through 2 rounds in the Moonlight Funfair"], ["alps", 2, "Get through 2 rounds in the Frosty Peaks"], ["crew", 2, "Get through 2 rounds with a crew"]],
 	[["clean", 2, "Get through 2 rounds without a fall"], ["top", 2, "Be one of the first 8 through, twice"], ["finals", 1, "Reach a final"]],
 ]
 const WEEKLY := [
 	[["shows", 10, "Play 10 shows"], ["rounds", 25, "Play 25 rounds"], ["through", 18, "Get through 18 rounds"]],
-	[["races", 8, "Get through 8 races"], ["others", 10, "Get through 10 rounds that are not races"], ["clean", 10, "Get through 10 rounds without a fall"], ["top", 8, "Be one of the first 8 through, 8 times"]],
+	[["races", 8, "Get through 8 races"], ["others", 10, "Get through 10 rounds that are not races"], ["clean", 10, "Get through 10 rounds without a fall"], ["top", 8, "Be one of the first 8 through, 8 times"], ["crew", 8, "Get through 8 rounds with a crew"]],
 	[["finals", 4, "Reach 4 finals"], ["wins", 1, "Win a show"]],
 ]
 const DAILY_XP := [100, 150, 200]

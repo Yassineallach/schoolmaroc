@@ -329,7 +329,7 @@ func update(t: float, dt: float, rnd) -> void:
 			var far: float = 0.9 * g.size + q.x * g.flat
 			var s: float = 0.7 + 0.9 * far / g.reach
 			dots.multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(s, s, s)), Vector3(g.p.x + sin(a) * far, q.y, g.p.z - cos(a) * far)))
-		hud_text = "JUMP WHEN THE LINE IS GREEN   ·   QUALIFIED  %d / %d" % [rnd.qualified.size(), rnd.target]
+		hud_text = "JUMP WHEN THE LINE IS GREEN   ·   %s" % rnd.through_text()
 
 func bot_think(b, dt: float, t: float, think: bool) -> Vector2:
 	var c: Contestant = b.c

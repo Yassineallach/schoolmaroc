@@ -11,6 +11,10 @@ signal ended
 signal announce(text: String, color: Color)
 ## Something physical happened to the watched racer: "hit", "land", "bounce", "dive", "fall" (0..1).
 signal jolted(kind: String, force: float)
+## Something between two partners of a crew: "five" (a high five) or "help" (a helped b up).
+signal teamwork(what: String, a: Contestant, b: Contestant)
+## A racer is through or out while the round goes on (crew shows only).
+signal settled(c: Contestant)
 
 var course: Course
 var kit: Kit
@@ -30,6 +34,8 @@ var player: Contestant
 var autoplay := false
 var watch: Contestant
 var stage: Stage
+var crews: Array = []         # crew shows only: every crew of this round
+var crews_on := 1             # and how many of them go on
 
 const TEAM_NAMES := ["TRIANGLE", "CIRCLE"]
 
@@ -38,6 +44,13 @@ func setup(course_id: String, list: Array, tgt: int, final: bool, stg: Stage, au
 	contestants = list.duplicate()
 	contestants.shuffle()
 	target = clampi(tgt, 1, list.size())
+	crews = Crew.of(list)
+	if not crews.is_empty():
+		crews_on = 1 if final else maxi(1, target / crews[0].members.size())
+		for q in crews:
+			q.points = 0
+			q.place = 1
+			q.through = false
 	is_final = final
 	stage = stg
 	autoplay = auto
@@ -55,6 +68,8 @@ func build() -> void:
 		stage.set_sea(course.sea_y)
 		stage.set_end(course.finish_z)
 	var sp := course.spawns(contestants.size())
+	if not crews.is_empty():
+		_line_up(sp)
 	for i in contestants.size():
 		var c: Contestant = contestants[i]
 		if c.get_parent():
@@ -76,6 +91,29 @@ func build() -> void:
 			contestants[i].team = i % 2
 			contestants[i].model.set_team("team_a" if i % 2 == 0 else "team_b")
 	kit.update(0.0, 1.0 / 60.0)
+
+## Partners start side by side. Where two sides play each other, the whole crew is on the same one:
+## places with an even number belong to one side, the others to the other.
+func _line_up(sp: Array) -> void:
+	var order := []
+	order.resize(sp.size())
+	var free := range(sp.size())
+	var list := crews.duplicate()
+	list.shuffle()
+	for k in list.size():
+		var at = null
+		for c in list[k].members:
+			var fits: Array = free.filter(func(i): return i % 2 == k % 2) if mode == "team" else free
+			if at == null:
+				# from the outside in, so that no crew is left with places far apart
+				var mid := Vector3.ZERO
+				for f in fits:
+					mid += sp[f].pos / fits.size()
+				at = sp[fits.reduce(func(a, b): return a if sp[a].pos.distance_squared_to(mid) > sp[b].pos.distance_squared_to(mid) else b)].pos
+			var i: int = fits.reduce(func(a, b): return a if sp[a].pos.distance_squared_to(at) < sp[b].pos.distance_squared_to(at) else b)
+			free.erase(i)
+			order[i] = c
+	contestants = order
 
 func release() -> void:
 	for c in contestants:
@@ -159,7 +197,7 @@ func char_bump(a: Contestant, b: Contestant) -> void:
 	if Vector2(vb.x, vb.z).length() > Vector2(va.x, va.z).length():
 		hitter = b
 		victim = a
-	if hitter.state != "dive" and rel < 10.0:
+	if (hitter.state != "dive" and rel < 10.0) or a.is_mate(b):
 		_shove(a, b, rel)
 		return
 	var hv := Vector2(hitter.linear_velocity.x, hitter.linear_velocity.z).normalized()
@@ -228,7 +266,7 @@ func add_points(c: Contestant, n: int) -> void:
 		Sfx.play("star", null, 0.9, 0.0, 1.0 + 0.05 * minf(c.score, 12))
 		if c.is_player:
 			announce.emit("+%d" % n, Color("ffd23f"))
-	if c.score >= course.points_goal and qualified.size() < target:
+	if crews.is_empty() and c.score >= course.points_goal and qualified.size() < target:
 		qualify(c)
 		if not c.is_player:
 			c.hide_out()
@@ -327,7 +365,9 @@ func _rules(dt: float) -> void:
 		return
 	if phase != "play":
 		return
-	if mode == "race":
+	if not crews.is_empty() and _crew_rules():
+		end()
+	elif mode == "race":
 		if qualified.size() >= target or play_time >= course.time_limit:
 			end()
 	elif mode == "points":
@@ -339,6 +379,103 @@ func _rules(dt: float) -> void:
 			end()
 	elif alive_count() <= target or play_time >= course.duration:
 		end()
+
+## Crews reach the goal of a points round together. In a final the last crew standing wins, not the last racer.
+## True when the round is over.
+func _crew_rules() -> bool:
+	if mode == "points":
+		var home: Array = crews.filter(func(q): return not q.through and q.score() >= crew_goal())
+		home.sort_custom(func(a, b): return a.score() > b.score() if a.score() != b.score() else a.score_t() < b.score_t())
+		for q in home:
+			if qualified.size() >= target and not is_final:
+				break
+			q.through = true
+			for c in q.members:
+				qualify(c)
+				if not c.is_player:
+					c.hide_out()
+			if is_final:
+				return true
+	return is_final and mode == "survival" and crews.filter(func(q): return q.alive() > 0).size() <= 1
+
+func crew_goal() -> int:
+	return course.points_goal if is_final else course.points_goal * crews[0].members.size()
+
+## Points for the crews as things stand now. Races and survival rounds: the best racer brings as many points as there
+## are racers, the next one less. Points rounds: whatever the members have collected.
+func count_crews() -> Array:
+	var n := contestants.size()
+	if mode == "points" or mode == "team":
+		for c in contestants:
+			c.worth = c.score
+	elif mode == "race":
+		var rest: Array = contestants.filter(func(c): return not qualified.has(c))
+		var far := {}
+		for c in rest:
+			far[c] = standing(c)
+		rest.sort_custom(func(a, b): return far[a] > far[b])
+		var order := qualified + rest
+		for i in order.size():
+			order[i].worth = n - i
+			order[i].placement = i + 1
+	else:
+		for c in contestants:
+			c.worth = n
+		for i in eliminated.size():
+			eliminated[i].worth = i + 1
+	for q in crews:
+		q.points = q.members.reduce(func(a, c): return a + c.worth, 0)
+	return Crew.rank(crews)
+
+## The crews are counted, and all members of the best ones go on.
+func _end_crews() -> void:
+	var list := count_crews()
+	var ahead: Array = []
+	if mode == "team":
+		var win := randi() % 2 if course.counts[0] == course.counts[1] else (0 if course.counts[0] > course.counts[1] else 1)
+		announce.emit("%s TEAM WINS!" % TEAM_NAMES[win], G.COLORS[["team_a", "team_b"][win]])
+		ahead = list.filter(func(q): return q.members[0].team == win)
+	elif is_final:
+		ahead = [_champions(list)]
+	elif mode == "points":
+		ahead = list.filter(func(q): return q.through)
+		for q in list:
+			if ahead.size() < crews_on and not ahead.has(q):
+				ahead.append(q)
+	else:
+		# nothing between them and the last crew that goes on: they go on as well
+		ahead = list.filter(func(q): return q.place <= list[mini(crews_on, list.size()) - 1].place)
+	list = ahead + list.filter(func(q): return not ahead.has(q))
+	qualified = []
+	eliminated = []
+	for i in list.size():
+		var q: Crew = list[i]
+		q.through = ahead.has(q)
+		if i < ahead.size() or is_final or mode in ["team", "points"]:
+			q.place = i + 1
+		var order: Array = q.members.duplicate()
+		order.sort_custom(func(a, b): return a.worth > b.worth)
+		for c in order:
+			c.release_grab()
+			c.status = "qualified" if q.through else "eliminated"
+			c.celebrate = q.through
+			c.sad = not q.through
+			if q.through:
+				qualified.append(c)
+			else:
+				eliminated.push_front(c)
+	target = qualified.size()
+
+## The final: whose member was first at the top, still stands, or has the most points.
+func _champions(list: Array) -> Crew:
+	if mode == "race":
+		return contestants.reduce(func(a, b): return a if a.worth > b.worth else b).crew
+	if mode == "points":
+		return list[0]
+	var left: Array = contestants.filter(func(c): return c.status == "active")
+	if left.is_empty():
+		return eliminated[-1].crew
+	return _best_placed(left)[0].crew
 
 func alive_count() -> int:
 	var n := 0
@@ -360,6 +497,8 @@ func qualify(c: Contestant) -> void:
 	if phase == "play":
 		c.collision_layer = 0
 		c.collision_mask = Kit.L_WORLD | Kit.L_OBST
+	if not crews.is_empty():
+		settled.emit(c)
 	if c.is_player:
 		player_qualified.emit(c)
 	elif watch and c.global_position.distance_to(watch.global_position) < 25:
@@ -381,6 +520,8 @@ func eliminate(c: Contestant, at_end := false) -> void:
 		c.hide_out()
 	else:
 		c.sad = true
+	if not crews.is_empty():
+		settled.emit(c)
 	if c.is_player:
 		player_eliminated.emit(c, at_end)
 
@@ -393,6 +534,10 @@ func end(early := false) -> void:
 		return
 	phase = "over"
 	over_t = 0.0
+	if not crews.is_empty():
+		_end_crews()
+		over.emit()
+		return
 	var left: Array = contestants.filter(func(c): return c.status == "active")
 	if mode == "race":
 		left.sort_custom(func(a, b): return standing(a) > standing(b))
@@ -430,12 +575,7 @@ func end(early := false) -> void:
 				eliminate(c, true)
 	else:
 		if is_final and left.size() > 1:
-			# highest floor wins; on the same floor, whoever was knocked about less
-			left.shuffle()
-			left.sort_custom(func(a, b):
-				if absf(a.global_position.y - b.global_position.y) > 2.0:
-					return a.global_position.y > b.global_position.y
-				return a.stats.knocks < b.stats.knocks)
+			left = _best_placed(left)
 			for i in range(left.size() - 1, 0, -1):
 				eliminate(left[i], true)
 			left = [left[0]]
@@ -447,6 +587,32 @@ func end(early := false) -> void:
 			if c.is_player:
 				player_qualified.emit(c)
 	over.emit()
+
+## Time is up in a final: the highest floor wins, and on the same floor whoever was knocked about less.
+func _best_placed(left: Array) -> Array:
+	left.shuffle()
+	left.sort_custom(func(a, b):
+		if absf(a.global_position.y - b.global_position.y) > 2.0:
+			return a.global_position.y > b.global_position.y
+		return a.stats.knocks < b.stats.knocks)
+	return left
+
+# ------------------------------------------------------------------ words for the status line
+## Own points and the goal, or those of the crew.
+func tally() -> String:
+	if crews.is_empty():
+		return "%d / %d" % [watch.score, course.points_goal]
+	return "%d / %d" % [watch.crew.score(), crew_goal()]
+
+func through_text() -> String:
+	if crews.is_empty():
+		return "QUALIFIED  %d / %d" % [qualified.size(), target]
+	if mode == "race":
+		return "FINISHED  %d / %d" % [qualified.size(), target]
+	return "%s THROUGH  %d / %d" % [crews[0].kind().to_upper(), crews.filter(func(q): return q.through).size(), crews_on]
+
+func alive_text() -> String:
+	return ("ALIVE  %d   ·   NEED  %d" if crews.is_empty() else "ALIVE  %d   ·   ENDS AT  %d") % [alive_count(), target]
 
 ## Status for the HUD.
 func hud_status() -> Dictionary:

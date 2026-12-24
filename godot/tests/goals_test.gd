@@ -54,7 +54,7 @@ func _counting() -> void:
 	_ok("nothing counted yet", rows.all(func(r): return r.have == 0 and not r.done))
 	_ok("nothing happens, nothing is paid", Goals.count({}).is_empty())
 	var much := {}
-	for k in ["shows", "rounds", "emotes", "jumps", "dives", "through", "races", "others", "lagoon", "fair", "alps", "clean", "top", "finals", "wins"]:
+	for k in ["shows", "rounds", "emotes", "jumps", "dives", "through", "races", "others", "lagoon", "fair", "alps", "clean", "top", "finals", "wins", "fives", "crew"]:
 		much[k] = 1
 	Goals.count(much)
 	_ok("progress is kept", Goals.rows("daily").any(func(r): return r.have == 1))

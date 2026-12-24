@@ -277,7 +277,7 @@ func bot_think(b, dt: float, t: float, think: bool) -> Vector2:
 	m = (m - Vector2(deck.conveyor.x, deck.conveyor.z) / 8.2 * (0.35 + 0.65 * b.p.skill)).limit_length(1.0)
 	if think and c.grounded and act != "roll" and randf() < 0.035 * b.p.aggression:
 		for o in b.round_ref.contestants:
-			if o != c and not o.hidden_out and o.status == "active" and o.global_position.distance_to(p) < 2.6 and me.length() < 7.0:
+			if o != c and not c.is_mate(o) and not o.hidden_out and o.status == "active" and o.global_position.distance_to(p) < 2.6 and me.length() < 7.0:
 				c.input.dive = true
 				return Vector2(o.global_position.x - p.x, o.global_position.z - p.z).normalized()
 	return m

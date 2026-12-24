@@ -13,6 +13,7 @@ const AIR_ACC := 15.0
 const FALL_G := 9.0
 const HOP_G := 26.0
 const CLIMB_T := 0.42
+const PEP := 1.6                # seconds a high five lasts
 const GLIDE_SINK := -1.7
 const GLIDE_SPEED := 9.4
 ## No collision may throw anybody faster than this (sideways, up).
@@ -70,17 +71,22 @@ var fall_t := 0.0
 var placement := 0
 var air_t := 0.0
 var pending_dv := Vector3.ZERO
+var want_hop := 0.0
 var pending_tp = null
 var want_tumble := false
 var tumble_spin := Vector3.ZERO
 var want_upright := false
 var hidden_out := false
 var hit_immune := 0.0
-var stats := {"knocks": 0, "falls": 0, "jumps": 0, "dives": 0, "emotes": 0}
+var stats := {"knocks": 0, "falls": 0, "jumps": 0, "dives": 0, "emotes": 0, "fives": 0}
 ## Points rounds: stars caught. Team rounds: tiles painted, and the team (0 or 1).
 var score := 0
 var score_t := 0.0           # when the last point came in: settles ties
 var team := -1
+var crew: Crew = null         # the partners in a crew show; stays from round to round
+var worth := 0                # what this racer brings the crew in this round
+var pep_t := 0.0              # a high five makes both a little faster for a moment
+var five_cd := 0.0
 var wind := Vector3.ZERO
 var voice_pitch := randf_range(0.86, 1.22)
 var launched := false         # thrown by a bounce pad: its arc is part of the course, keep it
@@ -176,6 +182,7 @@ func reset_state() -> void:
 	cp = -1
 	fall_t = 0.0
 	pending_dv = Vector3.ZERO
+	want_hop = 0.0
 	pending_tp = null
 	want_tumble = false
 	want_upright = false
@@ -187,8 +194,11 @@ func reset_state() -> void:
 	score_t = 0.0
 	grab_guard = 0.0
 	hit_immune = 0.0
-	stats = {"knocks": 0, "falls": 0, "jumps": 0, "dives": 0, "emotes": 0}
+	stats = {"knocks": 0, "falls": 0, "jumps": 0, "dives": 0, "emotes": 0, "fives": 0}
 	team = -1
+	worth = 0
+	pep_t = 0.0
+	five_cd = 1.0
 	wind = Vector3.ZERO
 	model.set_team(null)
 	hopping = false
@@ -230,6 +240,34 @@ func lean_x() -> float:
 
 func lean_z() -> float:
 	return -model.lean.x
+
+func is_mate(o) -> bool:
+	return crew != null and o != null and o != self and o.crew == crew
+
+## A partner close enough to lend a hand.
+func mate_near(reach: float) -> Contestant:
+	if crew == null:
+		return null
+	for m in crew.members:
+		if m != self and m.round_ref == round_ref and not m.hidden_out and m.status == "active" and m.state in ["normal", "dive"] and m.global_position.distance_to(global_position) < reach:
+			return m
+	return null
+
+## Partners who meet slap hands: a little hop, and both run faster for a moment.
+func high_five(o: Contestant) -> void:
+	var mid := (global_position + o.global_position) / 2.0 + Vector3(0, 0.75, 0)
+	for c: Contestant in [self, o]:
+		c.pep_t = PEP
+		c.five_cd = 9.0
+		c.model.kick(3.4)
+		if c.grounded:
+			c.want_hop = 4.6
+	if round_ref.watch and mid.distance_squared_to(round_ref.watch.global_position) < 900.0:
+		Fx.impact(mid, 0.55)
+		Fx.ring(mid, crew.color, 2.4, 0.3)
+	Sfx.play("clap", mid, 0.9 if is_player or o.is_player else 0.35, 0.04)
+	Sfx.voice("yay", o if is_player else self, 0.6)
+	round_ref.teamwork.emit("five", self, o)
 
 func facing() -> Vector3:
 	return Vector3(sin(yaw), 0, cos(yaw))
@@ -450,6 +488,9 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 	if pending_dv != Vector3.ZERO:
 		v = Vector3(v.x * 0.25, maxf(v.y * 0.3, 0.0), v.z * 0.25) + pending_dv
 		pending_dv = Vector3.ZERO
+	if want_hop > 0.0:
+		v.y = maxf(v.y, want_hop)
+		want_hop = 0.0
 
 	state_t += dt
 	grab_cd -= dt
@@ -458,6 +499,8 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 	hit_immune -= dt
 	climb_cd -= dt
 	shove_cd -= dt
+	pep_t -= dt
+	five_cd -= dt
 	soaked -= dt
 	jump_buffer -= dt
 	coyote -= dt
@@ -564,7 +607,7 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 		elif hopping and not input.hold:
 			v.y -= HOP_G * dt
 
-	var max_speed := RUN_SPEED * speed_mul
+	var max_speed := RUN_SPEED * speed_mul * (1.0 if pep_t <= 0.0 else 1.16)
 	if grab_target:
 		max_speed *= 0.55
 	if grabbed_by:
@@ -691,6 +734,11 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 			var hs := rel.length()
 			# pressing jump after the first bounce gets you back on your feet sooner
 			var quick := jump_buffer > 0.0 and grounded and state_t > 0.45 and hs < 6.5
+			var helper: Contestant = mate_near(2.6) if crew and not quick and grounded and state_t > 0.5 and hs < 5.0 else null
+			if helper:
+				quick = true
+				Fx.ring(st.transform.origin, crew.color, 2.2, 0.35)
+				round_ref.teamwork.emit("help", helper, self)
 			if quick or (state_t > 0.75 and grounded and hs < 3.0) or state_t > (2.0 if grounded else 2.8) or (course and course.glide and not grounded and state_t > 0.7):
 				if quick:
 					jump_buffer = 0.0
@@ -733,7 +781,12 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 			if is_player:
 				Sfx.voice("jump", self, 0.4)
 
-	# grabbing
+	# grabbing; between partners it is a high five
+	if input.grab and state == "normal" and grab_target == null and crew and five_cd <= 0.0:
+		var pal := mate_near(1.9)
+		if pal and pal.five_cd <= 0.0 and pal.grab_target == null:
+			high_five(pal)
+			grab_cd = 0.6
 	if input.grab and state == "normal" and grab_cd <= 0.0:
 		if grab_target == null:
 			_try_grab()
@@ -808,7 +861,7 @@ func _try_grab() -> void:
 	var best: Contestant = null
 	var best_d := 1.45
 	for c in round_ref.contestants:
-		if c == self or c.hidden_out or c.status != "active" or c.grabbed_by or c.grab_guard > 0.0 or c.state == "tumble":
+		if c == self or c.hidden_out or is_mate(c) or c.status != "active" or c.grabbed_by or c.grab_guard > 0.0 or c.state == "tumble":
 			continue
 		var d3: Vector3 = c.global_position - p
 		var d := Vector2(d3.x, d3.z).length()
@@ -956,6 +1009,9 @@ func _trail(dt: float, sp: float) -> void:
 				var side := Vector3(cos(yaw), 0, -sin(yaw)) * 0.22 * step_side
 				Fx.step(Vector3(global_position.x, ground_y, global_position.z) + side, -facing())
 	trail_t -= dt
+	if trail_t <= 0.0 and pep_t > 0.0 and sp > 6.0 and state == "normal":
+		trail_t = 0.05
+		Fx.streak(global_position, crew.color if crew else model.main_color())
 	if trail_t <= 0.0 and (state == "dive" or (state == "tumble" and linear_velocity.length() > 7.0) or (not grounded and linear_velocity.y > 12.5)):
 		trail_t = 0.035
 		Fx.streak(global_position, model.main_color())

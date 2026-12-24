@@ -73,6 +73,7 @@ func play(id: String, secs: float) -> void:
 				m.at = c.global_position
 				m.box = []
 				m.in = 0
+				m.knocks = c.stats.knocks        # bumped while getting into a saddle: not to be counted later
 				continue
 			var p := c.global_position
 			var monkey := i < MONKEYS

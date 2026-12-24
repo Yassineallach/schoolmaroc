@@ -27,6 +27,8 @@ var status_icon: TextureRect
 var team_box: HBoxContainer
 var team_bars: Array = []
 var team_labels: Array = []
+var tags: NameTags
+var crew_panel: CrewPanel
 var elim_panel: Control
 var pause_btn: Button
 var school: Control             # card with the lesson of the introduction
@@ -52,7 +54,7 @@ func _ready() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 	_build_hud()
-	for n in ["loading", "menu", "goals", "shows", "practice", "customize", "settings", "keys", "intro", "pause", "results", "victory", "rewards", "confirm"]:
+	for n in ["loading", "menu", "goals", "shows", "practice", "customize", "settings", "keys", "intro", "pause", "results", "victory", "rewards", "confirm", "crew"]:
 		var c: Control = call("_build_" + n)
 		c.name = n
 		c.visible = false
@@ -223,9 +225,9 @@ func _build_shows() -> Control:
 	var v := UIKit.vbox(22)
 	v.add_child(UIKit.title("CHOOSE A SHOW", 60))
 	var h := GridContainer.new()
-	h.columns = 2
-	h.add_theme_constant_override("h_separation", 24)
-	h.add_theme_constant_override("v_separation", 20)
+	h.columns = 3
+	h.add_theme_constant_override("h_separation", 20)
+	h.add_theme_constant_override("v_separation", 18)
 	for kind in G.SHOWS:
 		h.add_child(_show_card(kind))
 	v.add_child(h)
@@ -238,13 +240,15 @@ func _build_shows() -> Control:
 
 func _show_card(kind: String) -> Control:
 	var show: Dictionary = G.SHOWS[kind]
-	var col: Color = {"yellow": UIKit.YELLOW, "sky": UIKit.SKY, "pink": UIKit.PINK, "green": UIKit.GREEN}[show.color]
+	var col: Color = {"yellow": UIKit.YELLOW, "sky": UIKit.SKY, "pink": UIKit.PINK, "green": UIKit.GREEN, "lilac": Color("c9a2ff"), "orange": Color("ffa24a")}[show.color]
 	var p := UIKit.panel(Color.WHITE, 26, 5, 18)
-	p.custom_minimum_size = Vector2(500, 0)
+	p.custom_minimum_size = Vector2(386, 0)
 	var v := UIKit.vbox(8)
 	v.add_child(UIKit.pill(show.name, col, UIKit.INK, 26))
 	var about := UIKit.label(show.desc, 20, UIKit.INK, UIKit.medium_font, HORIZONTAL_ALIGNMENT_CENTER)
 	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	about.custom_minimum_size = Vector2(0, 54)          # two lines, so all cards are the same height
+	about.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	v.add_child(about)
 	var d := UIKit.label("", 20, UIKit.PURPLE, UIKit.body_font, HORIZONTAL_ALIGNMENT_CENTER)
 	v.add_child(d)
@@ -253,7 +257,7 @@ func _show_card(kind: String) -> Control:
 	p.add_child(v)
 	var refresh := func() -> void:
 		var tg: Array = G.show_targets(kind)
-		var s := "32"
+		var s := str(32 / G.crew_size(kind))
 		for x in tg:
 			s += " > %d" % x
 		d.text = "%d rounds + final  ·  %s > 1" % [tg.size(), s]
@@ -937,6 +941,15 @@ func _build_intro() -> Control:
 	c.set_meta("parts", {"round": round_l, "type": type_l, "goal": goal, "name": name_l, "place": place, "desc": desc, "tip": tip, "panel": p})
 	return c
 
+func _crew_rule(rnd: Round) -> String:
+	if rnd.mode == "team":
+		return "Your whole crew is on this side. If it wins, all of you go on."
+	if rnd.is_final:
+		return {"race": "One of you at the top is enough.", "points": "What you collect counts together."}.get(rnd.mode, "The last crew with somebody standing wins.")
+	return {"race": "The better the place, the more points for the crew. The best crews go on, with everybody.",
+		"points": "You collect together: %d %s take the whole crew through." % [rnd.crew_goal(), rnd.course.points_name.to_lower()]}.get(rnd.mode,
+		"The longer you last, the more points for the crew. The best crews go on, also with those who fell.")
+
 func show_intro(rnd: Round, idx: int, total: int, practice: bool) -> void:
 	var parts: Dictionary = screens.intro.get_meta("parts")
 	var info := Courses.info(rnd.course.id)
@@ -948,7 +961,9 @@ func show_intro(rnd: Round, idx: int, total: int, practice: bool) -> void:
 	var n := rnd.contestants.size()
 	var g := ""
 	if rnd.is_final:
-		g = "ONE WINNER"
+		g = "ONE WINNER" if rnd.crews.is_empty() else "ONE %s WINS" % rnd.crews[0].kind().trim_suffix("s").to_upper()
+	elif not rnd.crews.is_empty() and rnd.mode != "team":
+		g = "%d OF %d %s GO ON" % [rnd.crews_on, rnd.crews.size(), rnd.crews[0].kind().to_upper()]
 	elif rnd.mode == "race":
 		g = "TOP %d QUALIFY" % rnd.target
 	elif rnd.mode == "points":
@@ -963,7 +978,7 @@ func show_intro(rnd: Round, idx: int, total: int, practice: bool) -> void:
 	parts.place.get_node("L").text = where.name
 	parts.place.add_theme_stylebox_override("panel", UIKit.box(Color(where.color), 40, 3, UIKit.INK, 4, 18))
 	parts.desc.text = info.desc
-	parts.tip.text = "TIP: " + info.tip
+	parts.tip.text = "TIP: " + info.tip if rnd.crews.is_empty() else "CREW: " + _crew_rule(rnd)
 	show_screen("intro")
 	var p: Control = parts.panel
 	# fit the card to its text once the line breaks are known
@@ -1028,6 +1043,14 @@ func _build_hud() -> void:
 	round_label.offset_right = 300
 	round_label.offset_top = 78
 	hud.add_child(round_label)
+	crew_panel = CrewPanel.new()
+	crew_panel.position = Vector2(20, 94)
+	crew_panel.visible = false
+	hud.add_child(crew_panel)
+	tags = NameTags.new()
+	UIKit.full(tags)
+	root.add_child(tags)
+	root.move_child(tags, 0)          # behind the panels and buttons
 	# pause button
 	pause_btn = UIKit.button("II", func() -> void: main.pause(), Color.WHITE, 28, Vector2(70, 64))
 	pause_btn.position = Vector2(20, 16)
@@ -1090,6 +1113,18 @@ func _build_hud() -> void:
 	hud.add_child(ec)
 	hud.visible = false
 
+## Parts of the picture that panels and buttons cover: no arrows there.
+func busy_corners() -> Array:
+	var out := []
+	if hud.visible and crew_panel.visible:
+		out.append(Rect2(Vector2.ZERO, Vector2(crew_panel.position.x + crew_panel.size.x + 40.0, crew_panel.position.y + crew_panel.size.y + 50.0)))
+	if hud.visible and controls.enabled and controls.show_touch:
+		out.append(Rect2(Vector2(0, hud.size.y - 270.0), Vector2(290, 270)))
+		out.append(Rect2(hud.size - Vector2(360, 380), Vector2(360, 380)))
+	if spec_bar.visible:
+		out.append(Rect2(Vector2(0, hud.size.y - 150.0), Vector2(hud.size.x, 150)))
+	return out
+
 func show_eliminated(on: bool) -> void:
 	var ec := hud.get_node("Elim")
 	ec.visible = on
@@ -1124,6 +1159,9 @@ func update_hud(rnd: Round, idx: int, total: int, practice: bool) -> void:
 	_teach(rnd if teach else null)
 	if teach:
 		return
+	crew_panel.visible = not rnd.crews.is_empty()
+	if crew_panel.visible:
+		crew_panel.refresh(rnd)
 	var s := rnd.hud_status()
 	var l: Label = status_pill.get_node("L")
 	var told: bool = rnd.course.hud_text != ""
@@ -1134,14 +1172,14 @@ func update_hud(rnd: Round, idx: int, total: int, practice: bool) -> void:
 	if told:
 		l.text = rnd.course.hud_text
 	elif s.kind == "points":
-		l.text = "%s  %d / %d   ·   QUALIFIED  %d / %d" % [rnd.course.points_name, s.score, s.goal, s.qualified, s.target]
+		l.text = "%s  %s   ·   %s" % [rnd.course.points_name, rnd.tally(), rnd.through_text()]
 	elif s.kind == "team":
 		for i in 2:
 			team_labels[i].text = "%s  %d%s" % [Round.TEAM_NAMES[i], s.counts[i], "  (YOU)" if s.mine == i else ""]
 	elif s.kind == "race":
-		l.text = "QUALIFIED  %d / %d" % [s.qualified, s.target] if not rnd.is_final else "FIRST TO THE TOP WINS"
+		l.text = rnd.through_text() if not rnd.is_final else "FIRST TO THE TOP WINS"
 	else:
-		l.text = "ALIVE  %d" % s.alive + ("" if rnd.is_final else "  ·  NEED %d" % s.target)
+		l.text = "ALIVE  %d" % s.alive if rnd.is_final else rnd.alive_text()
 	# only real changes, not the countdown text of the memory round
 	var now := "%s|%s|%s" % [s.get("qualified", ""), s.get("alive", ""), s.get("score", "")]
 	if now != hud_before and not told:
@@ -1387,17 +1425,34 @@ func show_results(rnd: Round, player_q: bool, next_text: String) -> void:
 	parts.head.text = "QUALIFIED!" if player_q else "ELIMINATED"
 	parts.head.add_theme_color_override("font_color", UIKit.GREEN if player_q else UIKit.RED)
 	parts.head.modulate.a = 0.0
+	var crews: bool = not rnd.crews.is_empty()
+	if crews:
+		var two: bool = rnd.player.crew.members.size() == 2
+		parts.head.text = ("YOU BOTH GO ON!" if two else "YOUR CREW GOES ON!") if player_q else ("YOU ARE BOTH OUT" if two else "YOUR CREW IS OUT")
 	clear_toasts()
 	var n: int = rnd.qualified.size()
 	var gone: int = rnd.contestants.size() - n
 	parts.sub.text = "Who goes on?" if not rnd.is_final else "And the winner is..."
 	parts.sub.set_meta("after", ("%d go on  ·  %d float home" % [n, gone]) if not rnd.is_final else "%s wins the show" % (rnd.qualified[0].display_name if n > 0 else "Nobody"))
 	parts.title.text = "%s  ·  %d qualified  ·  %d eliminated" % [Courses.info(rnd.course.id).name, n, rnd.eliminated.size()]
+	if crews:
+		var on: Array = rnd.crews.filter(func(q): return q.through)
+		var mine: Crew = rnd.player.crew
+		parts.sub.set_meta("after", "%s: %d points, %s of %d %s" % [mine.name, mine.points, Crew.nth(mine.place), rnd.crews.size(), mine.kind()] if not rnd.is_final else "%s win the show" % on[0].name)
+		if rnd.mode == "team" and not rnd.is_final:
+			parts.sub.set_meta("after", "%d %s go on" % [on.size(), mine.kind()])
+		parts.title.text = "%s  ·  %d of %d %s go on" % [Courses.info(rnd.course.id).name, on.size(), rnd.crews.size(), mine.kind()]
 	parts.btn.text = next_text
 	parts.cover.visible = false
 	var grid: GridContainer = parts.grid
 	for ch in grid.get_children():
 		ch.queue_free()
+	grid.columns = 1 if crews else 4
+	if crews:
+		_crew_rows(grid, rnd)
+		show_screen("results")
+		_row_in(parts.row)
+		return
 	var order: Array = rnd.qualified.duplicate()
 	# best to worst: the last one to go out comes first
 	for k in range(rnd.eliminated.size() - 1, -1, -1):
@@ -1430,9 +1485,88 @@ func show_results(rnd: Round, player_q: bool, next_text: String) -> void:
 		grid.add_child(cell)
 		i += 1
 	show_screen("results")
-	# a moment to look first, but never forced to wait
-	parts.row.modulate.a = 0.0
-	parts.row.create_tween().tween_property(parts.row, "modulate:a", 1.0, 0.25).set_delay(0.8)
+	_row_in(parts.row)
+
+## The buttons: a moment to look first, but never forced to wait.
+func _row_in(row: Control) -> void:
+	row.modulate.a = 0.0
+	row.create_tween().tween_property(row, "modulate:a", 1.0, 0.25).set_delay(0.8)
+
+## One line per crew: place, name, what each member brought, and the sum.
+func _crew_rows(grid: GridContainer, rnd: Round) -> void:
+	var list: Array = rnd.crews.duplicate()
+	list.sort_custom(func(a, b): return a.place < b.place if a.through == b.through else a.through)
+	for q: Crew in list:
+		var mine: bool = q == rnd.player.crew
+		var cell := PanelContainer.new()
+		cell.add_theme_stylebox_override("panel", UIKit.box(UIKit.YELLOW if mine else (UIKit.GREEN.lightened(0.55) if q.through else Color("ffd6de")), 14, 3 if mine else 2, UIKit.INK, 0, 9))
+		cell.custom_minimum_size = Vector2(976, 0)
+		var h := UIKit.hbox(10)
+		var rank := UIKit.label(Crew.nth(q.place), 20, UIKit.INK if q.through else UIKit.RED, UIKit.title_font)
+		rank.custom_minimum_size = Vector2(56, 0)
+		h.add_child(rank)
+		var tag := PanelContainer.new()
+		tag.custom_minimum_size = Vector2(150, 0)
+		tag.add_theme_stylebox_override("panel", UIKit.box(q.color, 12, 3, UIKit.INK, 0, 6))
+		tag.add_child(UIKit.label(q.name, 17, UIKit.INK, UIKit.title_font, HORIZONTAL_ALIGNMENT_CENTER))
+		h.add_child(tag)
+		for c: Contestant in q.members:
+			var one := UIKit.hbox(4)
+			var nm := UIKit.label("You" if c.is_player else c.display_name, 17, UIKit.INK, UIKit.body_font)
+			nm.clip_text = true
+			one.add_child(UIKit.expand(nm))
+			one.add_child(UIKit.label("+%d" % c.worth, 17, UIKit.PURPLE, UIKit.title_font))
+			h.add_child(UIKit.expand(one))
+		var sum := UIKit.label(str(q.points), 24, UIKit.INK, UIKit.title_font, HORIZONTAL_ALIGNMENT_RIGHT)
+		sum.custom_minimum_size = Vector2(64, 0)
+		h.add_child(sum)
+		cell.add_child(h)
+		grid.add_child(cell)
+
+# ------------------------------------------------------------------ meet your crew
+
+func _build_crew() -> Control:
+	var c := _screen(false)
+	var top := UIKit.vbox(6)
+	top.anchor_right = 1.0
+	top.offset_top = 24
+	var head := UIKit.title("", 84, UIKit.YELLOW, UIKit.INK, 22)
+	top.add_child(head)
+	var mid := UIKit.hbox(12)
+	mid.alignment = BoxContainer.ALIGNMENT_CENTER
+	var name_p := UIKit.pill("", UIKit.PINK, UIKit.INK, 32)
+	var rest := UIKit.pill("", Color.WHITE, UIKit.INK, 24)
+	rest.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	mid.add_child(name_p)
+	mid.add_child(rest)
+	top.add_child(mid)
+	c.add_child(top)
+	var row := UIKit.hbox(16)
+	row.anchor_left = 0.5
+	row.anchor_right = 0.5
+	row.anchor_top = 1.0
+	row.anchor_bottom = 1.0
+	row.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	row.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	row.offset_top = -30
+	row.offset_bottom = -30
+	row.add_child(UIKit.button("OTHER PARTNERS", func() -> void: main.swap_partners(), Color.WHITE, 26, Vector2(300, 82)))
+	row.add_child(UIKit.button("LET'S GO", func() -> void: main.crew_go(), UIKit.GREEN, 32, Vector2(300, 86)))
+	c.add_child(row)
+	c.set_meta("parts", {"head": head, "name": name_p, "rest": rest, "other": row.get_child(0)})
+	return c
+
+func show_crew(crew: Crew, others: int) -> void:
+	var parts: Dictionary = screens.crew.get_meta("parts")
+	var two := crew.members.size() == 2
+	parts.head.text = "YOUR PARTNER" if two else "YOUR CREW"
+	parts.other.text = "SOMEBODY ELSE" if two else "OTHER PARTNERS"
+	parts.name.get_node("L").text = crew.name
+	parts.name.add_theme_stylebox_override("panel", UIKit.box(crew.color, 40, 4, UIKit.INK, 5, 26))
+	parts.rest.get_node("L").text = "against %d other %s" % [others, crew.kind()]
+	if current != "crew":
+		show_screen("crew")
+	UIKit.pop_in(parts.name)
 
 ## The last bubble has left.
 func results_verdict() -> void:
@@ -1451,7 +1585,7 @@ func _build_victory() -> Control:
 	v.offset_left = -500
 	v.offset_right = 500
 	v.offset_top = 10
-	var t := UIKit.title("YOU WIN!", 116, UIKit.YELLOW, UIKit.INK, 24)
+	var t := UIKit.title("", 116, UIKit.YELLOW, UIKit.INK, 24)
 	v.add_child(t)
 	c.add_child(v)
 	var b := UIKit.button("TAKE THE TROPHY", func() -> void: main.to_rewards(), UIKit.YELLOW, 32, Vector2(380, 86))
@@ -1473,6 +1607,7 @@ func _build_victory() -> Control:
 ## The trophy is in the winner's hands.
 func victory_verdict() -> void:
 	var parts: Dictionary = screens.victory.get_meta("parts")
+	parts.title.text = {2: "YOU BOTH WIN!", 4: "YOUR CREW WINS!"}.get(main.show.get("crew", 1), "YOU WIN!")
 	parts.title.visible = true
 	UIKit.pop_in(parts.title)
 	get_tree().create_timer(1.2).timeout.connect(func() -> void:
@@ -1564,6 +1699,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			main.pause()
 		elif current == "keys":
 			show_screen("settings")
+		elif current == "crew":
+			main.to_menu()
 		elif current in ["shows", "practice", "settings", "goals"]:
 			if current == "settings" and settings_return == "pause":
 				show_screen("pause")

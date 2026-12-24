@@ -263,7 +263,7 @@ func _show(t: float, dt: float, rnd) -> void:
 		if n.visible:
 			n.position = c.global_position + Vector3(0, 1.75 if c.look.get("hat", "none") == "none" else 2.1, 0)
 	if rnd.watch and rnd.phase == "play":
-		hud_text = "HEARTS  %d   ·   ALIVE  %d   ·   NEED  %d" % [hearts.get(rnd.watch, 0), rnd.alive_count(), rnd.target]
+		hud_text = "HEARTS  %d   ·   %s" % [hearts.get(rnd.watch, 0), rnd.alive_text()]
 
 func bot_think(b, dt: float, t: float, think: bool) -> Vector2:
 	var c: Contestant = b.c

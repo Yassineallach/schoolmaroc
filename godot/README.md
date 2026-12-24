@@ -12,7 +12,7 @@ font Fredoka, under the SIL Open Font License (see `assets/fonts/OFL.txt`).
 
 - **37 rounds of 14 kinds:** 9 races, 4 survival, 2 logic, 3 team rounds, 6 finals, two each of points, chase, boss and rhythm, and one each of glide, bumper, tag, splash and delivery.
 - **Introduction** (*First Steps*, `scripts/courses/warmup.gd`): six short lessons (run, jump, dive, climb, dodge, bounce) with a coach who shows every move first and shows it again after two falls. A card names the button as this player has it: on the screen, on the keyboard or on the gamepad. On the screen, buttons appear one by one as they are taught. It is offered at the first start, can be skipped, and is always there under Practice > How to play. It counts for nothing.
-- **Four shows**, all described as data in `G.SHOWS` (`scripts/g.gd`):
+- **Six shows**, all described as data in `G.SHOWS` (`scripts/g.gd`):
 
   | Show | Rounds |
   |---|---|
@@ -20,9 +20,17 @@ font Fredoka, under the SIL Open Font License (see `assets/fonts/OFL.txt`).
   | Quick Show | 2 mixed rounds and a final (32 > 16 > 6 > 1) |
   | Race Day | 3 races and a race final |
   | Mix-Up | 3 rounds without races and a survival final |
+  | Pairs Show | 3 mixed rounds and a final for you and a computer partner (16 > 10 > 6 > 3 > 1 pairs) |
+  | Crew Show | 3 mixed rounds and a final for crews of four (8 > 6 > 4 > 2 > 1 crews) |
 
   The director draws rounds by weight, never plays a round twice in a show, and never plays the same kind of round
   twice in a row when the show has more than one kind. Qualifying spots can be Generous, Normal or Tight.
+- **Crews** (`scripts/crew.gd`, rules in `scripts/round.gd`): in the Pairs Show and the Crew Show whole crews go on or go home together, whoever of them was out early.
+  - Races: the first place is worth as many points as there are racers, the next one less, and the best crews go on. Survival: whoever holds out longer earns more. Collecting: everybody's points go into one pot. Two sides: a crew stays on one side.
+  - Finals: the first at the top wins for the crew, and so does the last crew with somebody still standing.
+  - Partners do not knock each other over. Someone standing close gets a fallen partner up sooner, and GRAB next to a partner is a high five that makes both a little faster for a moment.
+  - Their names float over their heads, with an arrow at the edge of the screen when they are out of sight. A panel shows how each of them is doing and whether the crew would go on right now.
+  - Before the show you meet your partners and can ask for others. If you are out, you watch your partners, who can still take you to the next round.
 - **Races:**
   - *Whirly Way*: sweepers, conveyor and stepping stones.
   - *Teeter Trouble*: seesaws, sliding walls and crumbling tiles with an island to rest on.
@@ -142,15 +150,17 @@ It leaves out the `tests/` and `tools/` folders, the Blender files, the preview 
 | `godot --headless --fixed-fps 60 --path godot res://tests/sim_test.tscn -- hammer 90 32` | Runs a course with 32 bots for 90 s and prints progress. Use it to tune obstacles and the AI. |
 | `godot --headless --path godot res://tests/show_test.tscn -- 1 teeter,honeycomb,hammer,summit` | Plays a full show (intro, rounds, results, final, victory, rewards) with the player on autopilot. Give a show name (`classic`, `quick`, `raceday`, `mixup`) to let the director choose. |
 | `godot --path godot --rendering-driver opengl3 res://tests/look_test.tscn -- /tmp/shots` | Saves sheets of the player character: moves, hats, extras, patterns, costume colours. |
-| `godot --path godot --rendering-driver opengl3 res://tests/shots.tscn -- /tmp/shots menu` | Saves screenshots of the menu screens. Pass `flow`, `pause` or a course id for other scenes, or `at <course id> 8 20 30` for pictures at chosen seconds. |
+| `godot --path godot --rendering-driver opengl3 res://tests/shots.tscn -- /tmp/shots menu` | Saves screenshots of the menu screens. Pass `flow`, `pause` or a course id for other scenes, `at <course id> 8 20 30` for pictures at chosen seconds, or `crews` and `pairs` for a crew show from the choice to the winner (`crews "stand crown" whirly` for only some parts and a round of your choice). |
 | `godot --headless --fixed-fps 60 --path godot res://tests/feel_test.tscn` | Checks every move (short hop, climb, slide jump, knock-down and get-up, braking, emotes, bounce, lean) and that every sound exists. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/rules_test.tscn` | Tries to break the rules: photo finishes, falls in the same moment, ties, empty rounds, odd player counts. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/rounds_test.tscn` | Checks the rules of the eighteen newer rounds, and the show plans. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/flow_test.tscn` | Checks skipping ahead, quitting, spectating and wriggling free in the real game. |
+| `godot --headless --fixed-fps 60 --path godot res://tests/crews_test.tscn` | Checks the rules of the crew shows in every kind of round: points, ties, two sides, finals, high fives and help. |
+| `godot --headless --fixed-fps 60 --path godot res://tests/crewflow_test.tscn` | Plays the crew shows in the real game: meeting the crew, other partners, being out while the crew plays on, a win by a partner. `-- fit` checks instead that the texts of all rounds leave room for the crew panel. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/falls_test.tscn -- teeter` | Runs a race and prints where the bots fall. Use it to find unfair spots. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/launch_test.tscn -- hammer 28 3` | Forces a hit-pause every second and reports racers thrown at impossible speeds. |
 | `godot --path godot --rendering-method mobile res://tests/light_test.tscn` | Checks that every shared material keeps its sunlight when shadows are on. New materials should start from `Mats.toy()`; toys made of many parts should use `Mats.toy_mesh()`, which costs one draw call. |
-| `godot --path godot --rendering-method mobile res://tests/draw_test.tscn -- whirly` | Counts draw calls with and without the scenery. |
+| `godot --path godot --rendering-method mobile res://tests/draw_test.tscn -- whirly` | Counts draw calls with and without the scenery, always without the racers, whose costumes are drawn by lot. |
 | `xvfb-run -a godot --fixed-fps 60 --path godot --rendering-method gl_compatibility res://tests/solid_test.tscn -- hammer` | Compares what you see with what is solid: things you can walk through, unseen walls, floors at the wrong height, cracks. All rounds without a name. Needs a renderer. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/monkey_test.tscn -- 25 hammer` | Twelve racers move at random among the bots; reports anybody stuck, squeezed into something, pushed through a wall, thrown too fast or knocked over by nothing. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/camera_test.tscn -- 18 tide` | Follows a racer with the game camera and measures how long something hides them, and whether the camera ends up inside a wall. Chance plays a part: `SEED=8` in front gives another run. |
@@ -220,6 +230,7 @@ scripts/
   bot_brain.gd     AI: path following, hazard timing, personalities
   mascot_model.gd  the visible character: skins, colours, patterns, hats, animation
   wear.gd          hats and extras
+  crew.gd          crews of two or four: names, colours, points, ranking
   goals.gd         goals of the day and the week
   kit.gd, mover.gd obstacle building blocks (platforms, sweepers, hammers, bouncers...)
   courses/         one script per course, plus a shared hex-floor arena
@@ -231,5 +242,5 @@ scripts/
   follow_cam.gd    follow, flyover and orbit camera; rises over whatever hides the racer
   fx.gd, audio.gd  particles, music and sound
   g.gd             save data, cosmetics catalogue, progression, show director
-  ui/              theme kit, touch controls, every screen and the HUD
+  ui/              theme kit, touch controls, every screen and the HUD, names over partners, crew panel
 ```

@@ -209,7 +209,7 @@ func update(_t: float, dt: float, rnd) -> void:
 		elif deep < 0.1:
 			wet[c] = false
 	if rnd.phase == "play" and rnd.watch:
-		hud_text = "%s   ·   QUALIFIED  %d / %d" % ["TIDE IN  %d" % ceili(left) if left > 0.0 else "HIGH TIDE", rnd.qualified.size(), rnd.target]
+		hud_text = "%s   ·   %s" % ["TIDE IN  %d" % ceili(left) if left > 0.0 else "HIGH TIDE", rnd.through_text()]
 
 func bot_think(b, dt: float, t: float, think: bool) -> Vector2:
 	var c: Contestant = b.c

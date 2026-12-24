@@ -359,7 +359,7 @@ func _show(t: float, dt: float, rnd) -> void:
 		if part_ == "stop":
 			hud_text = "YOU HAVE A SEAT!" if saddled.has(rnd.watch) else "FREE SEATS  %d   ·   %d s" % [free, ceili(maxf(part_t, 0.0))]
 		else:
-			hud_text = "ALIVE  %d   ·   NEED  %d" % [rnd.alive_count(), rnd.target]
+			hud_text = rnd.alive_text()
 	elif rnd.phase == "over":
 		hud_text = ""
 

@@ -6,6 +6,90 @@ var main
 var out := "/tmp"
 var scenario := "menu"
 
+## A crew show from the choice of shows to the winner, with pictures on the way. what: all, or some of meet play stand five out crown
+func _crew_show(kind: String, what := "all", id := "") -> void:
+	seed(5)
+	var want := func(p: String) -> bool: return what == "all" or what.contains(p)
+	if want.call("meet"):
+		main.ui.show_screen("shows")
+		await _wait(0.5)
+		await _shot(kind + "_shows")
+	main.start_show(kind)
+	if want.call("meet"):
+		await _wait(2.4)
+		await _shot(kind + "_meet")
+	main.show.plan[0].id = id if id != "" else ("whirly" if kind == "crews" else "starfall")
+	var mine: Array = main.player.crew.members
+	if want.call("play") or want.call("stand"):
+		main.crew_go()
+		if want.call("play"):
+			await _wait(1.0)
+			await _shot(kind + "_card")
+		main.intro_t = 0.05
+		await _wait(1.6)
+		if want.call("play"):
+			await _shot(kind + "_count")
+			main.player.brain = BotBrain.new(main.player, main.rnd, main.player.persona)
+			await _wait(9.0)
+			await _shot(kind + "_play")
+		main.rnd.play_time = 400.0
+		while main.state != "results":
+			await _wait(0.1)
+		if want.call("stand"):
+			await _wait(1.0)
+			await _shot(kind + "_stand1")
+			await _wait(1.8)
+			await _shot(kind + "_stand2")
+			await _wait(5.0)
+			await _shot(kind + "_stand3")
+			main.ui.screens.results.get_meta("parts").cover.visible = true
+			await _wait(0.3)
+			await _shot(kind + "_ranking")
+	if want.call("five"):
+		# a high five in the middle of the field
+		if main.state == "crew":
+			main.crew_go()
+			main.intro_t = 0.05
+			await _wait(5.2)
+		var at: Vector3 = main.player.global_position + Vector3(0, 0, -3)
+		for i in mine.size():
+			mine[i].brain = null
+			mine[i].five_cd = 0.0
+			mine[i].input.x = 0.0
+			mine[i].input.z = 0.0
+			mine[i].respawn(at + Vector3([0, 1.3, -2.6, 3.6][i], 0.4, [0, 0, -1.5, -2.5][i]), PI)
+		await _wait(0.5)
+		main.ui.toast_box.hide()
+		main.player.high_five(mine[1])
+		await _wait(0.12)
+		await _shot(kind + "_five")
+		main.ui.toast_box.show()
+	if want.call("out"):
+		main.show.plan[1].id = "honeycomb"
+		main.show.idx = 1
+		main.show.alive = main.show.all.duplicate()
+		main._free_pals()
+		main._next_round()
+		main.intro_t = 0.05
+		await _wait(4.5)
+		main.rnd.eliminate(main.player)
+		await _wait(3.5)
+		await _shot(kind + "_out")
+	if want.call("crown"):
+		main.show.plan = [{"id": "summit", "target": 1, "final": true}]
+		main.show.idx = 0
+		main.show.alive = main.show.all.slice(0, main.show.crew * 2)
+		main._free_pals()
+		main._next_round()
+		main.intro_t = 0.05
+		await _wait(4.0)
+		main.rnd.qualify(mine[1])
+		while main.state != "victory":
+			await _wait(0.1)
+		for i in 4:
+			await _wait([1.2, 1.6, 2.6, 3.4][i])
+			await _shot("%s_crown%d" % [kind, i + 1])
+
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() > 0:
@@ -46,6 +130,8 @@ func _ready() -> void:
 			Goals.day_is = -1
 			G.data = kept
 			G.write_save()
+		"pairs", "crews":
+			await _crew_show(scenario, args[2] if args.size() > 2 else "all", args[3] if args.size() > 3 else "")
 		"menu":
 			await _shot("menu")
 			main.ui.show_screen("shows")

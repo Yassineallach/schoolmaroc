@@ -150,7 +150,7 @@ func aim(c: Contestant, spread := 0.55) -> Contestant:
 	var best: Contestant = null
 	var cost := INF
 	for o in c.round_ref.contestants:
-		if o == c or not can_be_soaked(o):
+		if o == c or c.is_mate(o) or not can_be_soaked(o):
 			continue
 		var d: Vector3 = o.global_position - p
 		var l := Vector2(d.x, d.z).length()
@@ -228,7 +228,7 @@ func update(t: float, dt: float, rnd) -> void:
 		var r := 1.1 + 0.1 * sin(t * 9.0)
 		target_ring.scale = Vector3(r, 0.5, r)
 	if w and rnd.phase == "play":
-		hud_text = "BALLOONS  %d   ·   SOAKED  %d / %d   ·   QUALIFIED  %d / %d" % [ammo[w], w.score, points_goal, rnd.qualified.size(), rnd.target]
+		hud_text = "BALLOONS  %d   ·   SOAKED  %s   ·   %s" % [ammo[w], rnd.tally(), rnd.through_text()]
 
 func _carry(c: Contestant, dt: float, rnd) -> void:
 	var n: MeshInstance3D = hands[c]
@@ -261,7 +261,7 @@ func _fly(s: Dictionary, dt: float, rnd) -> void:
 	s.node.position = s.p
 	s.node.rotation = Vector3(s.t * 9.0, 0, s.t * 6.0)
 	for c in rnd.contestants:
-		if c != s.by and can_be_soaked(c) and s.p.distance_to(c.global_position + Vector3(0, 0.1, 0)) < DIRECT:
+		if c != s.by and not c.is_mate(s.by) and can_be_soaked(c) and s.p.distance_to(c.global_position + Vector3(0, 0.1, 0)) < DIRECT:
 			_burst(s, rnd)
 			return
 	if s.p.y < -8.0 or s.t > 4.0:
@@ -280,7 +280,7 @@ func _burst(s: Dictionary, rnd) -> void:
 	Fx.ring(Vector3(p.x, maxf(0.1, p.y - 0.6), p.z), Color("d8f6ff"), 1.9, 0.25)
 	Sfx.play("splat", p, 0.8)
 	for c in rnd.contestants:
-		if c == s.by or not can_be_soaked(c):
+		if c == s.by or c.is_mate(s.by) or not can_be_soaked(c):
 			continue
 		var d: Vector3 = c.global_position - p
 		if d.length() < BURST:
@@ -322,7 +322,7 @@ func bot_think(b, dt: float, t: float, think: bool) -> Vector2:
 			prey = null
 			var cost := INF
 			for o in b.round_ref.contestants:
-				if o == c or not can_be_soaked(o):
+				if o == c or c.is_mate(o) or not can_be_soaked(o):
 					continue
 				var k: float = me.distance_to(Vector2(o.global_position.x, o.global_position.z)) + randf() * 5.0
 				if k < cost:

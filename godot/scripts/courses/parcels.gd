@@ -199,7 +199,7 @@ func update(t: float, dt: float, rnd) -> void:
 			arrow.rotation.y = t * 2.0
 		if swap_t < 4.0:
 			what = "HOUSES MOVE IN  %d" % ceili(swap_t)
-		hud_text = "%s   ·   %d / %d   ·   QUALIFIED  %d / %d" % [what, w.score, points_goal, rnd.qualified.size(), rnd.target]
+		hud_text = "%s   ·   %s   ·   %s" % [what, rnd.tally(), rnd.through_text()]
 
 func _nearest(p: Vector2) -> int:
 	var best := 0

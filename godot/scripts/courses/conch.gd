@@ -114,7 +114,7 @@ func take(c: Contestant, rnd) -> void:
 	Fx.ring(c.global_position, Mats.YELLOW, BLAST * 2.0, 0.4)
 	Fx.confetti(c.global_position + Vector3(0, 1, 0), 10, 2.0)
 	for o in rnd.contestants:
-		if o == c or o.hidden_out or o.status != "active":
+		if o == c or c.is_mate(o) or o.hidden_out or o.status != "active":
 			continue
 		var d: Vector3 = o.global_position - c.global_position
 		if d.length() < BLAST:
@@ -193,7 +193,7 @@ func update(t: float, dt: float, rnd) -> void:
 				break
 	elif live and lock <= 0.0 and who:
 		for c in rnd.contestants:
-			if c == who or c.hidden_out or c.status != "active" or c.state != "dive":
+			if c == who or c.is_mate(who) or c.hidden_out or c.status != "active" or c.state != "dive":
 				continue
 			if c.global_position.distance_to(who.global_position) < 1.5:
 				take(c, rnd)
@@ -211,11 +211,11 @@ func update(t: float, dt: float, rnd) -> void:
 		var r := 1.2 + 0.15 * sin(t * 7.0)
 		halo.scale = Vector3(r, 0.5, r)
 	if live and rnd.watch:
-		var lead: Contestant = rnd.contestants.reduce(func(a, b): return a if held.get(a, 0.0) >= held.get(b, 0.0) else b)
+		var lead: int = (rnd.contestants.map(func(c): return c.score) if rnd.crews.is_empty() else rnd.crews.map(func(q): return q.score())).max()
 		var what := "DIVE INTO THE HOLDER!" if state == "held" else "GET THE CONCH!"
 		if who == rnd.watch:
 			what = "%s   SLIPS IN %d" % ["HILLTOP x2" if on_top(who) else "RUN!", ceili(grip)]
-		hud_text = "%s   ·   YOU  %d / %d   ·   BEST  %d" % [what, rnd.watch.score, points_goal, int(held.get(lead, 0.0))]
+		hud_text = "%s   ·   %s  %s   ·   BEST  %d" % [what, "YOU" if rnd.crews.is_empty() else "YOUR CREW", rnd.tally(), lead]
 
 func _home() -> void:
 	state = "fly"
@@ -249,7 +249,7 @@ func bot_think(b, dt: float, t: float, think: bool) -> Vector2:
 		var away := Vector2.ZERO
 		var near := 99.0
 		for o in b.round_ref.contestants:
-			if o == c or o.hidden_out or o.status != "active":
+			if o == c or c.is_mate(o) or o.hidden_out or o.status != "active":
 				continue
 			var d := me - Vector2(o.global_position.x, o.global_position.z)
 			near = minf(near, d.length())
@@ -263,6 +263,22 @@ func bot_think(b, dt: float, t: float, think: bool) -> Vector2:
 			away -= me.normalized() * pow(maxf(0.0, me.length() - 9.0) / 6.0, 2.0) * 1.6
 			away += me.orthogonal().normalized() * 0.35 * (1.0 if c.cid % 2 else -1.0)
 			goal = me + away.normalized() * 4.0
+	elif c.is_mate(who):
+		# a partner has it: stand between the two of them and the nearest rival
+		var rival := Vector2.ZERO
+		var near := 99.0
+		for o in b.round_ref.contestants:
+			if o == c or c.is_mate(o) or o.hidden_out or o.status != "active":
+				continue
+			var d: float = o.global_position.distance_to(who.global_position)
+			if d < near:
+				near = d
+				rival = Vector2(o.global_position.x, o.global_position.z)
+		goal = Vector2(p.x, p.z).lerp(rival, 0.6)
+		climb = who.global_position.y - 0.85
+		if think and near < 5.0 and me.distance_to(rival) < 3.0 and randf() < 0.12 + 0.2 * b.p.skill:
+			c.input.dive = true
+			return (rival - me).normalized()
 	else:
 		goal = Vector2(p.x, p.z)
 		climb = p.y - 1.2 if state != "fly" else 0.0

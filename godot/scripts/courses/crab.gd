@@ -507,7 +507,7 @@ func _show(dt: float, rnd) -> void:
 	stars.rotation.y = now * 3.0
 	var k := clampf(hits / need, 0.02, 1.0) if dizzy <= 0.0 else clampf(dizzy / 6.5, 0.02, 1.0)
 	if rnd.watch and rnd.phase == "play":
-		hud_text = "BOPS  %d / %d   ·   %s   ·   QUALIFIED  %d / %d" % [rnd.watch.score, points_goal, "DIZZY!" if dizzy > 0.0 else "KING  %d%% DIZZY" % int(k * 100.0), rnd.qualified.size(), rnd.target]
+		hud_text = "BOPS  %s   ·   %s   ·   %s" % [rnd.tally(), "DIZZY!" if dizzy > 0.0 else "KING  %d%% DIZZY" % int(k * 100.0), rnd.through_text()]
 	if boom.on and now > boom.t0 + SWEEP_T + 0.45:
 		boom.on = false
 

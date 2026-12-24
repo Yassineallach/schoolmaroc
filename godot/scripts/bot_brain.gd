@@ -184,7 +184,7 @@ func update(dt: float, t: float) -> void:
 		var f := c.facing()
 		var pos := c.global_position
 		for o in round_ref.contestants:
-			if o == c or o.hidden_out or o.status != "active":
+			if o == c or c.is_mate(o) or o.hidden_out or o.status != "active":
 				continue
 			var d3: Vector3 = o.global_position - pos
 			var d := Vector2(d3.x, d3.z).length()
@@ -193,6 +193,10 @@ func update(dt: float, t: float) -> void:
 				break
 	else:
 		inp.grab = false
+	if think and c.crew and c.five_cd <= 0.0 and c.grounded and c.state == "normal" and c.status == "active" and randf() < 0.05:
+		var pal := c.mate_near(1.9)
+		if pal and pal.five_cd <= 0.0 and pal.grounded and pal.state == "normal" and pal.grab_target == null:
+			c.high_five(pal)
 	if think and c.grabbed_by and randf() < 0.1 + 0.25 * p.skill:
 		inp.jump = true          # wriggle free
 	inp.x = m.x

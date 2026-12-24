@@ -177,14 +177,14 @@ func update(t: float, dt: float, rnd) -> void:
 			var h: Array = last_hit[c]
 			last_hit.erase(c)
 			var by: Contestant = h[0]
-			if time - h[1] < 3.5 and by.status == "active" and not by.hidden_out:
+			if time - h[1] < 3.5 and by.status == "active" and not by.hidden_out and not by.is_mate(c):
 				rnd.add_points(by, KO)
 				Sfx.play("star", by.global_position, 0.5, 0.0, 1.5)
 				Fx.confetti(by.global_position + Vector3(0, 1, 0), 10, 1.8)
 				if by == rnd.watch and by.is_player:
 					rnd.announce.emit("KNOCK-OUT  +%d" % KO, Mats.YELLOW)
 	if live and rnd.watch:
-		hud_text = "POINTS  %d / %d   ·   QUALIFIED  %d / %d" % [rnd.watch.score, points_goal, rnd.qualified.size(), rnd.target]
+		hud_text = "POINTS  %s   ·   %s" % [rnd.tally(), rnd.through_text()]
 
 func _touch(c: Contestant, rnd) -> void:
 	var me := Vector2(c.global_position.x, c.global_position.z)
@@ -241,7 +241,7 @@ func bot_think(b, dt: float, t: float, think: bool) -> Vector2:
 			var best = null
 			var cost := 7.5
 			for o in b.round_ref.contestants:
-				if o == c or o.hidden_out or o.status != "active":
+				if o == c or c.is_mate(o) or o.hidden_out or o.status != "active":
 					continue
 				var at := Vector2(o.global_position.x, o.global_position.z)
 				var edge: float = minf(W - absf(at.x), END - at.y)

@@ -850,6 +850,17 @@ def rounds():
     print('rounds done')
 
 
+def crew():
+    """Partners: a high five (two hands, a sparkle) and being helped up."""
+    r = np.random.default_rng(31)
+    for i, k in enumerate((1.0, 1.09)):
+        n = N(0.16)
+        smack = lambda f: bp(r.uniform(-1, 1, n), f * k, f * 3.4 * k) * env(n, 0.0008, 0.028)
+        write('clap_%d' % i, mix((0, smack(900) * 1.2), (0.006, smack(1250)), (0, thump(260 * k, 150, 0.09, 0.03) * 0.5), (0.03, bell(84 + 2 * i, 0.4, 0.28)), (0.09, bell(91 + 2 * i, 0.5, 0.3))), 0.8)
+    write('help', mix((0, squeak(300, 760, 0.16, 0.8)), (0.10, bell(76, 0.35, 0.35)), (0.18, bell(83, 0.5, 0.4))), 0.6)
+    print('crew done')
+
+
 def victory():
     """Winner's fanfare: a scramble up the stairs, two cheeky key lifts and a big landing."""
     st = 60 / 150 / 4
@@ -877,7 +888,7 @@ def victory():
     print('victory done')
 
 
-JOBS = {**{k: functools.partial(song, k) for k in SONGS}, 'sfx': sfx, 'toys': toys, 'party': party, 'fair': fair, 'worlds': worlds, 'rounds': rounds, 'victory': victory}
+JOBS = {**{k: functools.partial(song, k) for k in SONGS}, 'sfx': sfx, 'toys': toys, 'party': party, 'fair': fair, 'worlds': worlds, 'rounds': rounds, 'crew': crew, 'victory': victory}
 
 
 def _job(k):

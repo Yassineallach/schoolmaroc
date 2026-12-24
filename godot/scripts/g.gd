@@ -278,11 +278,14 @@ const PERSONAS := {
 }
 const DIFFICULTY := {"easy": [0.9, -0.2, 1.6], "normal": [0.97, 0.0, 1.0], "hard": [1.02, 0.12, 0.55]}
 
-func make_persona(difficulty := "") -> Dictionary:
+## Partners are picked among those one would pick: nobody who falls over their own feet all the time.
+func make_persona(difficulty := "", partner := false) -> Dictionary:
 	if difficulty == "":
 		difficulty = data.settings.difficulty
 	var r := randf()
 	var type := "speedy" if r < 0.22 else ("steady" if r < 0.47 else ("bully" if r < 0.62 else ("chaotic" if r < 0.82 else "clumsy")))
+	if partner:
+		type = ["speedy", "steady", "steady", "chaotic"].pick_random()
 	var P: Dictionary = PERSONAS[type]
 	var D: Array = DIFFICULTY.get(difficulty, DIFFICULTY.normal)
 	var rr := func(k): return randf_range(P[k][0], P[k][1])
@@ -299,7 +302,8 @@ func make_persona(difficulty := "") -> Dictionary:
 
 # ---------------------------------------------------------------- show director
 ## Every show is data: how many go through each round, how often each family of rounds is picked,
-## which families may open the show, and which finals it can end with.
+## which families may open the show, and which finals it can end with. With "crew" the racers play in crews of that
+## size, and the targets count crews.
 const SHOWS := {
 	"classic": {"name": "CLASSIC SHOW", "desc": "A bit of everything.", "color": "yellow",
 		"targets": {"generous": [22, 14, 8], "normal": [20, 12, 6], "tight": [16, 9, 4]},
@@ -313,7 +317,17 @@ const SHOWS := {
 	"mixup": {"name": "MIX-UP", "desc": "No races: bosses, beats, balloons, flags and crumbling floors.", "color": "green",
 		"targets": {"generous": [22, 14, 8], "normal": [20, 12, 6], "tight": [16, 9, 4]},
 		"weights": {"survival": 2, "logic": 2, "points": 1.5, "chase": 1.5, "team": 2, "boss": 1.5, "rhythm": 1.5, "bumper": 1.5, "tag": 1.5, "splash": 1.5, "delivery": 1.5}, "open": ["points", "chase", "team", "bumper", "splash", "boss", "delivery"], "finals": ["finalfall", "clockout", "whale", "conch"]},
+	"pairs": {"name": "PAIRS SHOW", "desc": "You and a partner against 15 other pairs.", "color": "lilac", "crew": 2,
+		"targets": {"generous": [12, 8, 4], "normal": [10, 6, 3], "tight": [8, 4, 2]},
+		"weights": {"race": 4, "survival": 2, "logic": 2, "points": 1.5, "chase": 1.5, "team": 2, "glide": 2, "boss": 1.5, "rhythm": 1.5, "bumper": 1.5, "tag": 1.5, "splash": 1.5, "delivery": 1.5}, "open": ["race", "points", "chase", "team", "glide", "bumper", "splash", "boss", "delivery"], "finals": ["summit", "wheels", "finalfall", "clockout", "whale", "conch"]},
+	"crews": {"name": "CREW SHOW", "desc": "Four of you, eight crews. One for all!", "color": "orange", "crew": 4,
+		"targets": {"generous": [6, 5, 3], "normal": [6, 4, 2], "tight": [5, 3, 2]},
+		"weights": {"race": 4, "survival": 2, "logic": 2, "points": 1.5, "chase": 1.5, "team": 2, "glide": 2, "boss": 1.5, "rhythm": 1.5, "bumper": 1.5, "tag": 1.5, "splash": 1.5, "delivery": 1.5}, "open": ["race", "points", "chase", "team", "glide", "bumper", "splash", "boss", "delivery"], "finals": ["summit", "wheels", "finalfall", "clockout", "whale", "conch"]},
 }
+
+## How many racers form a crew in this show; 1 where everybody plays alone.
+func crew_size(kind: String) -> int:
+	return SHOWS.get(kind, {}).get("crew", 1)
 
 func show_targets(kind: String) -> Array:
 	var t: Dictionary = SHOWS[kind].targets
@@ -321,21 +335,28 @@ func show_targets(kind: String) -> Array:
 
 ## The plan is made before anybody has played. Just before a round starts it is fitted to the racers who are
 ## really left: every round has to send somebody home, and team rounds need enough people for two sides.
-func fit_round(plan: Array, idx: int, players: int) -> Dictionary:
+## In crew shows whole crews go home, and two sides need the same number of crews.
+func fit_round(plan: Array, idx: int, players: int, size := 1) -> Dictionary:
 	var r: Dictionary = plan[idx].duplicate()
 	if r.final:
 		return r
-	r.target = clampi(r.target, 1, maxi(1, players - maxi(1, players / 5)))
-	if players < Courses.info(r.id).get("min_players", 2):
+	var n := players / size
+	r.target = clampi(r.target / size, 1, maxi(1, n - maxi(1, n / 5))) * size
+	if not fits(r.id, players, size):
 		var used: Array = plan.map(func(x): return x.id)
-		var fits: Array = (Courses.RACES + Courses.SURVIVALS).filter(func(id): return not used.has(id))
-		if not fits.is_empty():
-			r.id = fits.pick_random()
+		var others: Array = (Courses.RACES + Courses.SURVIVALS).filter(func(id): return not used.has(id))
+		if not others.is_empty():
+			r.id = others.pick_random()
 	return r
+
+func fits(id: String, players: int, size := 1) -> bool:
+	var info := Courses.info(id)
+	return players >= info.get("min_players", 2) and (size == 1 or info.type != "team" or (players / size) % 2 == 0)
 
 func plan_show(kind: String) -> Array:
 	var show: Dictionary = SHOWS.get(kind, SHOWS.classic)
-	var targets := show_targets(kind if SHOWS.has(kind) else "classic")
+	var size := crew_size(kind)
+	var targets: Array = show_targets(kind if SHOWS.has(kind) else "classic").map(func(x): return x * size)
 	var rounds := []
 	var used := {}
 	var last := ""
@@ -347,7 +368,7 @@ func plan_show(kind: String) -> Array:
 		for id in Courses.all():
 			var info := Courses.info(id)
 			var fam: String = info.type
-			if used.has(id) or not show.weights.has(fam) or players < info.get("min_players", 2):
+			if used.has(id) or not show.weights.has(fam) or not fits(id, players, size):
 				continue
 			if i == 0 and not show.open.has(fam):
 				continue

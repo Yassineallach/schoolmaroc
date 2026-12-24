@@ -12,7 +12,7 @@ const SFX := {
 	"flap": 1, "bonk": 2, "growl": 1, "drum_low": 1, "drum_high": 1, "drum_hat": 1, "miss": 1, "clam": 1, "snap": 1, "throw": 1, "splat": 2, "chime": 1,
 	"step_wood": 4, "step_snow": 4, "cloud": 2,
 	"boom": 2, "pump": 3, "whale": 2, "freeze": 1, "doorbell": 1, "conch": 1, "wave": 1,
-	"scratch": 1, "hop_on": 2, "paper": 3, "burst": 2, "sweet": 2, "dig": 2, "whistle_m": 2, "kettle": 1, "pour": 1, "steam": 1, "sizzle": 2}
+	"scratch": 1, "hop_on": 2, "paper": 3, "burst": 2, "sweet": 2, "dig": 2, "whistle_m": 2, "kettle": 1, "pour": 1, "steam": 1, "sizzle": 2, "clap": 2, "help": 1}
 const TRACKS := ["menu", "race", "bounce", "survival", "final", "results", "race_fair", "play_fair", "race_alps", "play_alps"]
 const MENU_SOUNDS := ["click", "tick", "pop", "unlock", "swish"]
 ## Sounds that many racers make at once wait this long (ms) before they play again.

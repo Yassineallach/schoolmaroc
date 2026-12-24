@@ -550,7 +550,7 @@ func _show(dt: float, rnd) -> void:
 		_away(blocks, i)
 	if rnd.watch and rnd.phase == "play":
 		var word := "BOP HIM!" if cold else ("BRING THE ICE TO HIM!" if load.has(rnd.watch) else "FETCH SOME ICE")
-		hud_text = "%s   ·   HEAT  %d %%   ·   POINTS  %d / %d" % [word, roundi(heat * 100.0), rnd.watch.score, points_goal]
+		hud_text = "%s   ·   HEAT  %d %%   ·   POINTS  %s" % [word, roundi(heat * 100.0), rnd.tally()]
 	elif rnd.phase == "over":
 		hud_text = ""
 
