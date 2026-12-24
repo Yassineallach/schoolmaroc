@@ -57,18 +57,7 @@ func build(k: Kit, _round) -> void:
 	var disc_z := [-151.5, -162.5, -173.5]
 	for i in disc_z.size():
 		var g := Node3D.new()
-		var top := CylinderMesh.new()
-		top.top_radius = 4.5
-		top.bottom_radius = 4.5
-		top.height = 0.5
-		top.radial_segments = 36
-		k._mesh(top, Mats.tex_mat(Mats.stripe_tex(Mats.YELLOW if i % 2 else Mats.MINT, Color.WHITE, 8, true), 0.45), Transform3D(Basis(), Vector3(0, 0.35, 0)), g)
-		var under := CylinderMesh.new()
-		under.top_radius = 4.2
-		under.bottom_radius = 3.2
-		under.height = 0.9
-		under.radial_segments = 36
-		k._mesh(under, Mats.mat(Mats.ORANGE if i % 2 else Mats.BLUE), Transform3D(Basis(), Vector3(0, -0.3, 0)), g)
+		k.toy("table", Vector3(0, 0.6, 0), Mats.ORANGE if i % 2 else Mats.BLUE, g)
 		var spd := -1.0 if i % 2 else 0.85
 		var base := Vector3(3, 3.4, disc_z[i])
 		var cs := CylinderShape3D.new()

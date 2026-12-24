@@ -245,7 +245,7 @@ func scan(id: String, r: Round, found: Dictionary) -> void:
 					var c := p + Vector3(0, 0.95, 0)
 					for d in [Vector3(0, 6, 0), Vector3(5, 0, 0), Vector3(-5, 0, 0), Vector3(0, 0, 5), Vector3(0, 0, -5)]:
 						if near.is_empty() and not ray(c + d, c, SEEN).is_empty():
-							near.append(1)
+							near.append({"from": d})
 					if near.is_empty():
 						note(found, "HIDDEN wall " + body_name(touch[0]), p)
 			z += GRID

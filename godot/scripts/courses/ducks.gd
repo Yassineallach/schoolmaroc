@@ -35,14 +35,11 @@ func build(k: Kit, _round) -> void:
 	for i in 6:
 		var a := TAU * i / 6.0
 		k.balloon(Vector3(cos(a) * 26, 9 + i % 2, sin(a) * 26), [Mats.YELLOW, Mats.EDGE, Mats.BLUE][i % 3])
-	meshes = [_duck(false), _duck(true)]
-	var key := Mats.toy_mesh([
-		[Mats.tube(0.05, 0.05, 0.3), Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3(0, 0, -0.12)), Color("e7e9f5")],
-		[Mats.rbox(Vector3(0.62, 0.22, 0.09), 0.09), Transform3D(Basis(), Vector3(0, 0, -0.3)), Mats.RED]])
+	meshes = [World.pick("props", "duck"), World.pick("props", "duck_gold")]
 	for i in FLOCK:
-		var node := k._mesh(meshes[0], Mats.paint())
+		var node := k.toy("duck")
 		k.soft(node)
-		var kn := k._mesh(key, Mats.paint(), Transform3D(Basis(), Vector3(0, 0.72, -0.6)), node)
+		var kn := k.toy("duck_key", Vector3(0, 0.72, -0.6), Color.WHITE, node)
 		ducks.append({"p": Vector2.ZERO, "dir": Vector2.from_angle(randf() * TAU), "gold": false, "wind": 1.0, "away": 0.0, "wander": randf() * TAU, "node": node, "key": kn, "bob": randf() * 9.0, "fast": 0.0})
 		_place(ducks[i], [])
 
@@ -54,25 +51,8 @@ func _bush(k: Kit, p: Vector3, r: float) -> void:
 		var a := TAU * i / 6.0
 		parts.append([Mats.ball(r * 0.44, 14), Transform3D(Basis(), p + Vector3(cos(a) * r * 0.66, 0.45, sin(a) * r * 0.66)), green[1 + i % 2]])
 		parts.append([Mats.ball(0.2, 10), Transform3D(Basis(), p + Vector3(cos(a + 0.5) * r * 0.62, r * 0.52 + 0.25, sin(a + 0.5) * r * 0.62)), [Mats.EDGE, Mats.YELLOW, Color.WHITE][i % 3]])
-	k._mesh(Mats.toy_mesh(parts), Mats.paint())
+	k.toy("bush_big" if r > 2.5 else "bush", p)
 	k.solid(parts)
-
-static func _duck(gold: bool) -> ArrayMesh:
-	var body := Color("ffb300") if gold else Color("ffe14d")
-	var wing := Color("ff8a00") if gold else Color("ffc928")
-	var beak := Color("ff3d6e") if gold else Color("ff7a1a")
-	var parts := [
-		[Mats.ball(0.55, 18), Transform3D(Basis.from_scale(Vector3(0.95, 0.8, 1.2)), Vector3(0, 0.6, 0)), body],
-		[Mats.ball(0.37, 16), Transform3D(Basis(), Vector3(0, 1.22, 0.34)), body],
-		[Mats.ball(0.2, 12), Transform3D(Basis.from_scale(Vector3(1.15, 0.45, 1.3)), Vector3(0, 1.16, 0.74)), beak],
-		[Mats.tube(0.24, 0.02, 0.5, 10), Transform3D(Basis(Vector3.RIGHT, -0.9), Vector3(0, 0.86, -0.62)), body]]
-	for s in [-1.0, 1.0]:
-		parts.append([Mats.ball(0.07, 8), Transform3D(Basis(), Vector3(s * 0.17, 1.32, 0.64)), Color("2a1f4d")])
-		parts.append([Mats.ball(0.34, 12), Transform3D(Basis.from_scale(Vector3(0.35, 0.7, 1.15)), Vector3(s * 0.5, 0.68, -0.06)), wing])
-		parts.append([Mats.ball(0.17, 10), Transform3D(Basis.from_scale(Vector3(1.0, 0.45, 1.5)), Vector3(s * 0.24, 0.09, 0.1)), beak])
-	if gold:
-		parts.append([Mats.tube(0.2, 0.26, 0.22, 8), Transform3D(Basis(), Vector3(0, 1.62, 0.3)), Color("fff3b8")])
-	return Mats.toy_mesh(parts)
 
 func spawns(n: int) -> Array:
 	var out := []

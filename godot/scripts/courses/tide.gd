@@ -80,15 +80,17 @@ func build(k: Kit, _round) -> void:
 
 func _bank(k: Kit, s: float) -> void:
 	var parts := []
+	var places := [[], [], []]
 	for i in 34:
 		var z := -10.5 - i * 5.0
 		var big := 1.0 + 0.25 * sin(i * 2.3)
-		parts.append([Mats.ball(3.1, 14), Transform3D(Basis.from_scale(Vector3(0.62, 0.82 * big, 1.0)), Vector3(s * (HALF + 1.2), 0.6, z)), [Color("ff9f80"), Color("ffb48f"), Color("ff8fa8")][i % 3]])
-		if i % 3 == 0:
-			# coral on top
-			for j in 3:
-				parts.append([Mats.tube(0.24, 0.14, 1.5 - j * 0.3, 8), Transform3D(Basis(Vector3.BACK, (j - 1) * 0.5), Vector3(s * (HALF + 1.4) + (j - 1) * 0.5, 3.3 * big, z)), [Mats.EDGE, Mats.PURPLE, Mats.YELLOW][(i / 3) % 3]])
-	k._mesh(Mats.toy_mesh(parts), Mats.paint())
+		var xf := Transform3D(Basis(Vector3.UP, 0.0 if s > 0.0 else PI) * Basis.from_scale(Vector3(1, big, 1)), Vector3(s * (HALF + 1.2), 0.6, z))
+		parts.append([World.pick("props", ["reef_a", "reef_b", "reef_c"][i % 3]), xf])
+		# the corals look to the middle of the channel
+		places[i % 3].append(xf)
+	for kind in 3:
+		World.copies("props", ["reef_a", "reef_b", "reef_c"][kind], places[kind], [Color("ff9f80"), Color("ffb48f"), Color("ff8fa8"), Color("e59aff")], k.root)
+		k.soft(World.copies("props", ["coral_a", "coral_b", "coral_c"][kind], places[kind], [Color.WHITE], k.root))
 	k.solid(parts)
 	# above the rocks an unseen fence keeps the race in the channel
 	k.fence(Vector3(s * (HALF + 1.2), 7.0, -92.0), Vector3(1.0, 14.0, 190.0))
@@ -115,14 +117,13 @@ func _rafts(k: Kit, a: float, b: float) -> void:
 			rafts.append(at)
 
 func _kelp(k: Kit) -> void:
-	var parts := []
+	var places := []
 	for d in KELP:
 		for i in 22:
 			var a := i * 2.4
 			var r: float = d[2] * sqrt(i / 22.0)
-			var h := 0.9 + 0.5 * sin(i * 3.1)
-			parts.append([Mats.tube(0.2, 0.05, h, 6), Transform3D(Basis(Vector3.BACK, sin(i * 1.9) * 0.3), Vector3(d[0] + cos(a) * r, h / 2.0, d[1] + sin(a) * r)), [Color("2fbf71"), Color("57d68d"), Color("1fa37a")][i % 3]])
-	k.soft(k._mesh(Mats.toy_mesh(parts), Mats.paint()))
+			places.append(Transform3D(Basis(Vector3.UP, i * 1.9) * Basis.from_scale(Vector3.ONE * (0.75 + 0.3 * sin(i * 3.1))), Vector3(d[0] + cos(a) * r, 0, d[1] + sin(a) * r)))
+	k.soft(World.copies("props", "kelp", places, [Color.WHITE], k.root))
 
 func spawns(n: int) -> Array:
 	return Course.spawn_grid(n, 6.0, 19.0, 2.6, ROCK_Y + 1.2)

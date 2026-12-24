@@ -80,15 +80,13 @@ func build(k: Kit, _round) -> void:
 		pack.append({"state": "gone", "t": 0.4 + i * 0.12, "p": holes[home], "from": home, "to": home, "gold": false, "rise": 0.0, "yaw": 0.0, "node": n, "bump": b, "whistled": false})
 
 func _boulder(k: Kit, p: Vector3, r: float) -> void:
-	var parts := [[Mats.ball(r, 20), Transform3D(Basis.from_scale(Vector3(1.0, 0.78, 0.94)), p + Vector3(0, r * 0.25, 0)), Color("93a4cc")], [Mats.ball(r * 0.62, 16), Transform3D(Basis(), p + Vector3(r * 0.62, r * 0.12, r * 0.4)), Color("a6b6da")]]
-	k.solid(parts, Transform3D.IDENTITY, true)
-	parts.append([Mats.ball(r * 0.8, 18), Transform3D(Basis.from_scale(Vector3(1.02, 0.42, 0.96)), p + Vector3(0, r * 0.78, 0)), Color.WHITE])
-	k._mesh(Mats.toy_mesh(parts), Mats.paint())
+	var xf := Transform3D(Basis(Vector3.UP, p.x * 1.7), p)          # every one shows another side
+	k.solid([[Mats.ball(r, 20), Transform3D(Basis.from_scale(Vector3(1.0, 0.78, 0.94)), Vector3(0, r * 0.25, 0))], [Mats.ball(r * 0.62, 16), Transform3D(Basis(), Vector3(r * 0.62, r * 0.12, r * 0.4))]], xf, true)
+	k.toy("boulder").transform = xf * Transform3D(Basis.from_scale(Vector3.ONE * r), Vector3.ZERO)
 
 func _sign(k: Kit, p: Vector3) -> void:
 	var parts := [[Mats.tube(0.14, 0.16, 2.0, 10), Transform3D(Basis(), p + Vector3(0, 1.0, 0)), Color("a06a45")], [Mats.rbox(Vector3(2.2, 1.0, 0.2), 0.1), Transform3D(Basis(Vector3.BACK, 0.06), p + Vector3(0, 1.9, 0.12)), Color("c98d5e")]]
-	k._mesh(Mats.toy_mesh(parts + [[Mats.ball(0.24, 12), Transform3D(Basis.from_scale(Vector3(1, 1, 0.2)), p + Vector3(-0.3, 1.92, 0.24)), Color("fff3e0")], [Mats.ball(0.12, 8), Transform3D(Basis.from_scale(Vector3(1, 1, 0.3)), p + Vector3(-0.48, 2.12, 0.24)), Color("fff3e0")],
-		[Mats.ball(0.12, 8), Transform3D(Basis.from_scale(Vector3(1, 1, 0.3)), p + Vector3(-0.12, 2.12, 0.24)), Color("fff3e0")], [Mats.tube(0.2, 0.0, 0.4, 3), Transform3D(Basis(Vector3.BACK, -PI / 2.0) * Basis.from_scale(Vector3(1, 1, 0.2)), p + Vector3(0.5, 1.92, 0.24)), Mats.YELLOW]]), Mats.paint())
+	k.toy("paw_sign", p)
 	k.solid(parts)
 
 ## Sits up straight with folded paws, looks to +z.

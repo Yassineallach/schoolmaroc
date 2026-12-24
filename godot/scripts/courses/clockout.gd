@@ -73,15 +73,13 @@ func build(k: Kit, _round) -> void:
 	# (low enough to look over it from the other side)
 	var tower := [[Mats.tube(HUB - 0.1, HUB - 0.6, 1.3, 36), Transform3D(Basis(), Vector3(0, 0.65, 0)), Mats.PURPLE], [Mats.tube(HUB, HUB - 0.05, 0.4, 36), Transform3D(Basis(), Vector3(0, 0.2, 0)), Mats.YELLOW],
 		[Mats.tube(HUB - 0.5, HUB - 0.5, 0.25, 36), Transform3D(Basis(), Vector3(0, 1.35, 0)), Mats.YELLOW], [Mats.ball(1.5, 24), Transform3D(Basis.from_scale(Vector3(1, 0.5, 1)), Vector3(0, 1.45, 0)), Mats.EDGE], [Mats.ball(0.36), Transform3D(Basis(), Vector3(0, 2.4, 0)), Mats.YELLOW]]
-	k._mesh(Mats.toy_mesh(tower), Mats.paint())
+	k.toy("clock_hub")
 	k.solid(tower, Transform3D.IDENTITY, true)          # springy: nobody can sit out the round on top
 	hand = Node3D.new()
 	hand.position.y = 2.05
 	k.root.add_child(hand)
 	k.soft(hand)
-	var tip := PrismMesh.new()
-	tip.size = Vector3(2.4, 2.4, 0.3)
-	k._mesh(Mats.toy_mesh([[Mats.rbox(Vector3(0.8, 0.3, 7.6), 0.14), Transform3D(Basis(), Vector3(0, 0, -5.0)), Color("6a3fd0")], [tip, Transform3D(Basis(Vector3.RIGHT, -PI / 2), Vector3(0, 0, -9.7)), Color("6a3fd0")]]), Mats.paint(), Transform3D.IDENTITY, hand)
+	k.toy("clock_hand", Vector3.ZERO, Color.WHITE, hand)
 	k.sweeper(Vector3.ZERO, RIM, 0.55, func(t: float) -> float: return -(0.75 * t + 0.0042 * t * t), 1.0, 0.0, 1, 0.36, Mats.RED, 6.5, true, false, false)
 	k.pillar(Vector3.ZERO, 2.2, -1, -22, Mats.PURPLE)
 	for i in 8:

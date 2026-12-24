@@ -153,7 +153,7 @@ It leaves out the `tests/` and `tools/` folders, the Blender files, the preview 
 | `godot --path godot --rendering-method mobile res://tests/draw_test.tscn -- whirly` | Counts draw calls with and without the scenery. |
 | `xvfb-run -a godot --fixed-fps 60 --path godot --rendering-method gl_compatibility res://tests/solid_test.tscn -- hammer` | Compares what you see with what is solid: things you can walk through, unseen walls, floors at the wrong height, cracks. All rounds without a name. Needs a renderer. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/monkey_test.tscn -- 25 hammer` | Twelve racers move at random among the bots; reports anybody stuck, squeezed into something, pushed through a wall, thrown too fast or knocked over by nothing. |
-| `godot --headless --fixed-fps 60 --path godot res://tests/camera_test.tscn -- 18 tide` | Follows a racer with the game camera and measures how long something hides them, and whether the camera ends up inside a wall. |
+| `godot --headless --fixed-fps 60 --path godot res://tests/camera_test.tscn -- 18 tide` | Follows a racer with the game camera and measures how long something hides them, and whether the camera ends up inside a wall. Chance plays a part: `SEED=8` in front gives another run. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/rafts_test.tscn` | Drops 1,920 racers around the rafts of Tide Rush while the water moves: nobody may stay inside one. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/scenes_test.tscn` | Plays the scenes between rounds and for the winner with 2 to 32 racers: who floats away, what the camera sees, skipping, leaving. `-- out.png crown 1,3,5 6` takes pictures (needs a renderer). |
 | `godot --headless --fixed-fps 60 --path godot res://tests/school_test.tscn` | Plays the introduction with the stick and the buttons like a new player, falls on purpose, and checks the coach, the card and what is offered before and after. `-- out.png` takes pictures (needs a renderer). |
@@ -191,6 +191,15 @@ build only those models, to try something out.
   map of the beaches that the sea needs for shallows and foam.
 - `res://tests/toys_view.tscn -- out.png lagoon day` takes a picture of every model of a world,
   `res://tests/env_shot.tscn -- <folder> whirly tide` clean pictures of rounds without buttons.
+
+The obstacles come from the same workshop: `tools/blender/world_props.py` builds `assets/worlds/props.glb`
+(`blender -b --factory-startup --python tools/blender/world_props.py -- assets/worlds/props.glb`), and `kit.toy("cannon", place, tint)`
+puts one of them into a round. A model with `dye=1.0` takes the tint. `World.pulled()` gives a model another length and `World.widened()`
+another radius without squashing its ends. What you see and what stops a racer are two things: run `solid_test` after every change to
+a model. To look at the obstacles of a round from close by:
+`godot --path godot --fixed-fps 15 --rendering-method gl_compatibility res://tests/close_shot.tscn -- <folder> cannons drums`.
+Something that knocks racers over is ignored by the camera, because it is gone in a moment; give it the mark
+`body.set_meta("stays", true)` if it can roll along with a racer.
 
 `Mats.world` decides which patterns floors and walls get, and `Trim.dress` adds awnings or snow to the edges of every platform.
 

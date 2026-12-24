@@ -49,14 +49,7 @@ func build(k: Kit, rnd) -> void:
 	# the stage is a drum
 	skin_mat = Mats.mat(Color("fff4dc"), 0.6).duplicate()
 	k._mesh(Mats.tube(R, R, 0.3, 56), skin_mat, Transform3D(Basis(), Vector3(0, -0.15, 0)))
-	k._mesh(Mats.tube(R - 1.2, R - 0.2, 5.0, 56), Mats.tex_mat(Mats.stripe_tex(Mats.PURPLE, Color("a98bff"), 16)), Transform3D(Basis(), Vector3(0, -2.85, 0)))
-	var trim := []
-	for i in 36:
-		var a := TAU * i / 36.0
-		trim.append([Mats.ball(0.55, 10), Transform3D(Basis.from_scale(Vector3(1, 0.6, 1)), Vector3(cos(a) * (R + 0.1), -0.28, sin(a) * (R + 0.1))), Mats.YELLOW if i % 2 else Mats.HOT])
-		if i % 3 == 0:
-			trim.append([Mats.tube(0.12, 0.12, 4.6, 6), Transform3D(Basis(Vector3(-sin(a), 0, cos(a)), 0.0), Vector3(cos(a) * (R + 0.02), -2.6, sin(a) * (R + 0.02))), Color("fffaf0")])
-	k._mesh(Mats.toy_mesh(trim), Mats.paint())
+	k.toy("drum_shell", Vector3(0, -5.0, 0))
 	k.floor_ring(Vector3(0, 0.02, 0), 4.5, 0.3, Color("ffc9e6"))
 	k.floor_ring(Vector3(0, 0.02, 0), 8.5, 0.3, Color("c9e6ff"))
 	var body := CylinderShape3D.new()
@@ -81,11 +74,7 @@ func build(k: Kit, rnd) -> void:
 	# the tentacle that whips over everybody
 	whip = Node3D.new()
 	k.root.add_child(whip)
-	var parts := []
-	for i in 22:
-		var u := i / 21.0
-		parts.append([Mats.ball(lerpf(1.0, 0.45, u), 12), Transform3D(Basis(), Vector3(0, 3.0 + sin(u * 9.0) * 0.2, 6.0 + u * 27.0)), Color("ff6fae") if i % 2 else Color("ff9cc8")])
-	k._mesh(Mats.toy_mesh(parts), Mats.paint(), Transform3D.IDENTITY, whip)
+	k.toy("tentacle", Vector3.ZERO, Color.WHITE, whip)
 	whip.position = STAGE
 	whip.visible = false
 	var heart := []
@@ -108,45 +97,13 @@ func _octopus(k: Kit) -> void:
 	octo = Node3D.new()
 	octo.position = STAGE
 	k.root.add_child(octo)
-	var skin := Color("ff7fb8")
-	var dark_c := Color("e0559a")
-	var parts := [[Mats.ball(4.4, 32), Transform3D(Basis.from_scale(Vector3(1, 1.08, 0.92)), Vector3(0, 4.6, 0)), skin], [Mats.ball(3.7, 26), Transform3D(Basis.from_scale(Vector3(1.05, 0.5, 1)), Vector3(0, 1.6, 0.3)), skin]]
-	for b in [[-2.6, 7.4, 1.9, 0.5], [2.4, 7.9, 1.4, 0.65], [0.4, 8.7, 1.9, 0.4], [-3.6, 5.4, 1.9, 0.35], [3.6, 5.9, 1.7, 0.4]]:
-		parts.append([Mats.ball(b[3], 10), Transform3D(Basis(), Vector3(b[0], b[1], b[2])), Color("ffb3d9")])
+	k.toy("octopus", Vector3.ZERO, Color.WHITE, octo)
+	# the arms that play his two drums
 	for s in [-1.0, 1.0]:
-		# two pill eyes like everybody in this world, and round cheeks
-		parts.append([Mats.ball(0.62, 16), Transform3D(Basis.from_scale(Vector3(0.75, 1.15, 0.4)), Vector3(s * 1.35, 4.9, 3.95)), Color("2a1f4d")])
-		parts.append([Mats.ball(0.16, 8), Transform3D(Basis(), Vector3(s * 1.35 + 0.14, 5.25, 4.2)), Color.WHITE])
-		parts.append([Mats.ball(0.55, 12), Transform3D(Basis.from_scale(Vector3(1, 0.6, 0.35)), Vector3(s * 2.45, 3.85, 3.55)), Color("ff4f93")])
-		# headphones
-		parts.append([Mats.ball(1.25, 16), Transform3D(Basis.from_scale(Vector3(0.5, 1, 1)), Vector3(s * 4.35, 5.0, 0)), Mats.YELLOW])
-		parts.append([Mats.ball(0.8, 12), Transform3D(Basis.from_scale(Vector3(0.5, 1, 1)), Vector3(s * 4.8, 5.0, 0)), Mats.PURPLE])
-		for i in 3:
-			for j in 7:
-				var u := j / 6.0
-				var a: float = 0.35 + i * 0.75
-				parts.append([Mats.ball(lerpf(0.85, 0.35, u), 12), Transform3D(Basis(), Vector3(s * (1.8 + u * 4.6) * cos(a * 0.6), 0.9 - sin(u * PI) * 0.6 + u * u * 1.0, 2.4 - i * 2.2 + u * 0.8)), skin if j % 2 else dark_c])
-	for i in 13:
-		var a := PI * i / 12.0
-		parts.append([Mats.ball(0.36, 10), Transform3D(Basis(), Vector3(cos(a) * 4.45, 5.4 + sin(a) * 4.5, 0)), Color("5b3fd0")])
-	# a small open smile
-	parts.append([Mats.ball(0.6, 12), Transform3D(Basis.from_scale(Vector3(1.1, 0.7, 0.3)), Vector3(0, 3.75, 4.0)), Color("8a1f5c")])
-	k._mesh(Mats.toy_mesh(parts), Mats.paint(), Transform3D.IDENTITY, octo)
-	# two drums of his own and the arms that play them
-	for s in [-1.0, 1.0]:
-		var low: bool = s < 0
-		var c: Color = Mats.YELLOW if low else Mats.EDGE
-		k._mesh(Mats.toy_mesh([[Mats.tube(1.35, 1.7, 1.6, 26), Transform3D(Basis(), Vector3(s * 4.6, 0.6, 5.2)), c], [Mats.tube(1.6, 1.6, 0.14, 26), Transform3D(Basis(), Vector3(s * 4.6, 1.46, 5.2)), Color("fff8e8")]]), Mats.paint(), Transform3D.IDENTITY, octo)
 		var arm := Node3D.new()
 		arm.position = Vector3(s * 3.2, 3.2, 2.4)
 		octo.add_child(arm)
-		var ps := []
-		for j in 8:
-			var u := j / 7.0
-			ps.append([Mats.ball(lerpf(0.8, 0.42, u), 12), Transform3D(Basis(), Vector3(s * u * 1.4, sin(u * PI) * 1.5, u * 2.9)), skin if j % 2 else dark_c])
-		ps.append([Mats.tube(0.13, 0.13, 1.7, 8), Transform3D(Basis(Vector3.RIGHT, 1.25), Vector3(s * 1.4, 0.0, 3.2)), Color("fffaf0")])
-		ps.append([Mats.ball(0.34, 10), Transform3D(Basis(), Vector3(s * 1.4, -0.25, 4.0)), c])
-		k._mesh(Mats.toy_mesh(ps), Mats.paint(), Transform3D.IDENTITY, arm)
+		k.toy("octo_arm", Vector3.ZERO, Color.WHITE, arm).scale.x = s
 		arms.append(arm)
 
 func spawns(n: int) -> Array:

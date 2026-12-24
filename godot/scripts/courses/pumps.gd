@@ -62,18 +62,14 @@ func build(k: Kit, rnd) -> void:
 func _pump(k: Kit, p: Vector3, team: int, col: Color) -> void:
 	var gold := team < 0
 	var q := {"p": p, "team": team, "lift": 1.0, "rate": 0.32 if gold else 1.05, "by": -1}
-	k._mesh(Mats.toy_mesh([[Mats.tube(2.0, 1.95, 0.06, 30), Transform3D(Basis(), p + Vector3(0, 0.0, 0)), Color("fffaf0")]]), Mats.paint())
+	k.toy("pump_base", p)
 	var folds := Node3D.new()
 	folds.position = p
 	k.root.add_child(folds)
-	var parts := []
-	for i in 3:
-		parts.append([Mats.ball(1.42, 24), Transform3D(Basis.from_scale(Vector3(1, 0.17, 1)), Vector3(0, 0.22 + i * 0.27, 0)), col if i % 2 == 0 else col.lightened(0.35)])
-	k._mesh(Mats.toy_mesh(parts), Mats.paint(), Transform3D.IDENTITY, folds)
+	k.toy("pump_folds", Vector3.ZERO, col, folds)
 	q.folds = folds
 	var g := Node3D.new()
-	k._mesh(Mats.toy_mesh([[Mats.tube(1.6, 1.5, 0.3, 30), Transform3D(Basis(), Vector3(0, -0.15, 0)), Mats.YELLOW if gold else Color.WHITE], [Mats.tube(1.05, 1.05, 0.03, 26), Transform3D(Basis(), Vector3(0, 0.01, 0)), Color("fff3b0") if gold else col],
-		[Mats.rbox(Vector3(0.5, 0.04, 1.1), 0.02), Transform3D(Basis(), Vector3(0, 0.03, 0)), Color.WHITE], [Mats.rbox(Vector3(1.1, 0.04, 0.5), 0.02), Transform3D(Basis(), Vector3(0, 0.03, 0)), Color.WHITE]]), Mats.paint(), Transform3D.IDENTITY, g)
+	k.toy("pump_pedal", Vector3.ZERO, Color("ffd64a") if gold else col, g)
 	var cyl := CylinderShape3D.new()
 	cyl.radius = 1.55
 	cyl.height = 0.3
@@ -83,7 +79,8 @@ func _pump(k: Kit, p: Vector3, team: int, col: Color) -> void:
 func _valve(k: Kit, p: Vector3, col: Color) -> void:
 	k.floor_ring(p + Vector3(0, 0.03, 0), VALVE_R, 0.35, Mats.RED)
 	var parts := [[Mats.tube(0.5, 0.36, 0.5, 18), Transform3D(Basis(), p + Vector3(0, 0.2, 0)), Mats.YELLOW], [Mats.tube(0.62, 0.62, 0.16, 18), Transform3D(Basis(), p + Vector3(0, 0.48, 0)), Mats.RED], [Mats.tube(VALVE_R - 0.4, VALVE_R - 0.4, 0.02, 30), Transform3D(Basis(), p + Vector3(0, 0.012, 0)), col.lightened(0.2)]]
-	k._mesh(Mats.toy_mesh(parts), Mats.paint())
+	k._mesh(Mats.toy_mesh([parts[2]]), Mats.paint())
+	k.toy("valve", p)
 	k.solid(parts)
 	valves.append({"p": p, "n": 0})
 
@@ -93,18 +90,7 @@ func _fish(k: Kit, team: int, s: float, col: Color) -> void:
 	g.rotation.y = -s * PI / 2.0
 	k.root.add_child(g)
 	# it looks towards the middle; the mesh looks along +z
-	var parts := [[Mats.ball(5.0, 32), Transform3D(Basis.from_scale(Vector3(0.92, 1.0, 1.08)), Vector3.ZERO), col], [Mats.ball(4.6, 28), Transform3D(Basis.from_scale(Vector3(0.86, 0.8, 0.98)), Vector3(0, -1.25, 0.5)), Color("fff6e6")]]
-	for x in [-1.0, 1.0]:
-		parts.append([Mats.ball(1.15, 20), Transform3D(Basis(), Vector3(x * 2.15, 1.7, 4.0)), Color.WHITE])
-		parts.append([Mats.ball(0.62, 16), Transform3D(Basis(), Vector3(x * 2.05, 1.75, 4.85)), Color("2a1f4d")])
-		parts.append([Mats.ball(0.2, 8), Transform3D(Basis(), Vector3(x * 2.05 + 0.2, 2.05, 5.32)), Color.WHITE])
-		parts.append([Mats.ball(1.5, 16), Transform3D(Basis(Vector3.BACK, x * 0.5) * Basis.from_scale(Vector3(1.3, 0.24, 0.8)), Vector3(x * 5.0, -0.6, 0.6)), col.lightened(0.3)])
-		parts.append([Mats.ball(1.7, 16), Transform3D(Basis(Vector3.RIGHT, x * 0.7) * Basis.from_scale(Vector3(0.24, 1.2, 0.7)), Vector3(0, x * 1.4, -5.9)), col.lightened(0.3)])
-	parts.append([Mats.ball(0.95, 18), Transform3D(Basis.from_scale(Vector3(1.3, 0.75, 0.7)), Vector3(0, -0.5, 5.3)), Mats.EDGE])
-	parts.append([Mats.ball(0.5, 14), Transform3D(Basis.from_scale(Vector3(1.3, 0.6, 0.6)), Vector3(0, -0.5, 5.8)), Color("5c2450")])
-	for i in 5:
-		parts.append([Mats.tube(0.45, 0.02, 1.3, 8), Transform3D(Basis(Vector3.RIGHT, -0.5 - i * 0.28), Vector3(0, 5.0 - i * i * 0.22, 0.6 - i * 1.15)), col.lightened(0.3)])
-	k._mesh(Mats.toy_mesh(parts), Mats.paint(), Transform3D.IDENTITY, g)
+	k.toy("puffer", Vector3.ZERO, col, g)
 	fish.append({"node": g, "size": 0.4, "jig": 0.0})
 
 func spawns(n: int) -> Array:

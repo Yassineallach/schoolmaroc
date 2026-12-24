@@ -31,18 +31,12 @@ func basis() -> Basis:
 func build(k: Kit, _round) -> void:
 	var g := Node3D.new()
 	k._mesh(Mats.tube(R - 0.1, R, 0.6, 56), Mats.mat(Color("ffdca6"), 0.6), Transform3D(Basis(), Vector3(0, -0.3, 0)), g)
-	var ring := TorusMesh.new()
-	ring.inner_radius = R - 0.9
-	ring.outer_radius = R + 0.55
-	ring.rings = 56
-	ring.ring_segments = 14
-	k._mesh(ring, Mats.tex_mat(Mats.stripe_tex(Mats.RED, Color.WHITE, 8, true), 0.35, Color.WHITE, true), Transform3D(Basis(), Vector3(0, -0.78, 0)), g)
+	k.toy("raft_ring", Vector3(0, -0.78, 0), Color.WHITE, g)
 	var parts := [[Mats.tube(0.5, 0.35, 7.0, 16), Transform3D(Basis(), Vector3(0, 3.5, 0)), Color("fffaf0")], [Mats.ball(0.55), Transform3D(Basis(), Vector3(0, 7.2, 0)), Mats.YELLOW],
 		[Mats.tube(1.1, 0.8, 0.7, 24), Transform3D(Basis(), Vector3(0, 0.3, 0)), Mats.BLUE]]
-	# a little striped pennant, wide at the mast
-	for i in 5:
-		var tall := 1.7 - i * 0.32
-		parts.append([Mats.rbox(Vector3(0.62, tall, 0.12), 0.05), Transform3D(Basis(), Vector3(0.6 + i * 0.56, 6.0, 0)), Mats.EDGE if i % 2 == 0 else Color.WHITE])
+	var solids := parts.duplicate()
+	parts.clear()
+	k.toy("raft_mast", Vector3.ZERO, Color.WHITE, g)
 	# seams between the planks, and a ring that shows how far the middle is
 	for i in 11:
 		var x := (i - 5) * 2.3
@@ -54,9 +48,9 @@ func build(k: Kit, _round) -> void:
 	var floor_s := CylinderShape3D.new()
 	floor_s.radius = R
 	floor_s.height = 1.0
-	k.mover(g, [{"shape": floor_s, "xf": Transform3D(Basis(), Vector3(0, -0.5, 0))}] + k.fit(parts.slice(0, 3)),
+	k.mover(g, [{"shape": floor_s, "xf": Transform3D(Basis(), Vector3(0, -0.5, 0))}] + k.fit(solids),
 		func(_t: float) -> Transform3D: return Transform3D(basis(), Vector3.ZERO), {}, deck)
-	k._mesh(Mats.ball(5.0, 28), Mats.tex_mat(Mats.stripe_tex(Mats.BLUE, Color.WHITE, 6), 0.35), Transform3D(Basis(), Vector3(0, -6.2, 0)))
+	k.toy("beach_ball", Vector3(0, -6.2, 0), Mats.BLUE).scale = Vector3.ONE * 5.0
 	for i in 5:
 		_ball(k, i)
 	for s in [-1, 1]:
@@ -68,10 +62,11 @@ func build(k: Kit, _round) -> void:
 func _ball(k: Kit, i: int) -> void:
 	var b := {"p": Vector2.ZERO, "v": Vector2.ZERO, "state": "wait", "t": -6.0 - 14.0 * i, "y": -30.0, "spin": Basis()}
 	var g := Node3D.new()
-	k._mesh(Mats.ball(BALL_R, 26), Mats.tex_mat(Mats.stripe_tex([Mats.HOT, Mats.ORANGE, Mats.RED][i % 3], Color.WHITE, 6), 0.35, Color.WHITE, true), Transform3D.IDENTITY, g)
+	k.toy("beach_ball", Vector3.ZERO, [Mats.HOT, Mats.ORANGE, Mats.RED][i % 3], g).scale = Vector3.ONE * BALL_R
 	var sh := SphereShape3D.new()
 	sh.radius = BALL_R
 	b.body = k.mover(g, [{"shape": sh}], func(_t: float) -> Transform3D: return Transform3D(b.spin, _ball_at(b, 0.0)), {"power": 10.0, "up": 0.5})
+	b.body.set_meta("stays", true)          # rolls along with a racer: the camera has to look over it
 	k.add_hazard(func(t: float) -> Transform3D: return Transform3D(Basis(), _ball_at(b, clampf(t - now, 0.0, 0.8))), [{"c": Vector3.ZERO, "h": Vector3(BALL_R, BALL_R, BALL_R)}], Vector3.ZERO, R)
 	balls.append(b)
 

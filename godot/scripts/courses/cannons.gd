@@ -145,8 +145,7 @@ static func _flat(c: Color) -> StandardMaterial3D:
 
 func _ferry(k: Kit, i: int) -> void:
 	var g := Node3D.new()
-	k._mesh(Mats.toy_mesh([[Mats.tube(FERRY_R * 0.96, FERRY_R, 0.5, 36), Transform3D(Basis(), Vector3(0, -0.25, 0)), Color("fffaf0")], [Mats.tube(FERRY_R * 0.62, FERRY_R * 0.62, 0.04, 32), Transform3D(Basis(), Vector3(0, 0.01, 0)), [Mats.EDGE, Mats.YELLOW, Mats.BLUE][i].lightened(0.35)],
-		[Mats.tube(FERRY_R * 0.55, FERRY_R * 0.94, 1.0, 32), Transform3D(Basis(), Vector3(0, -0.98, 0)), [Mats.EDGE, Mats.YELLOW, Mats.BLUE][i]]]), Mats.paint(), Transform3D.IDENTITY, g)
+	k.toy("table", Vector3.ZERO, [Mats.EDGE, Mats.YELLOW, Mats.BLUE][i], g, World.widened("props", "table", FERRY_R - 4.5, 1.0, 3.5))
 	var cs := CylinderShape3D.new()
 	cs.radius = FERRY_R
 	cs.height = 1.2
@@ -155,10 +154,7 @@ func _ferry(k: Kit, i: int) -> void:
 ## A round island that turns, with soft domes on it.
 func _wheel(k: Kit) -> void:
 	var g := Node3D.new()
-	var parts := [[Mats.tube(WHEEL_R, WHEEL_R, 0.5, 48), Transform3D(Basis(), Vector3(0, -0.25, 0)), Color("fffaf0")], [Mats.tube(WHEEL_R * 0.6, WHEEL_R * 0.96, 1.3, 40), Transform3D(Basis(), Vector3(0, -1.12, 0)), Mats.PURPLE]]
-	for i in 8:
-		var a := TAU * i / 8.0
-		parts.append([Mats.rbox(Vector3(WHEEL_R - 2.6, 0.03, 1.5), 0.01), Transform3D(Basis(Vector3.UP, -a), Vector3(cos(a), 0, sin(a)) * (WHEEL_R * 0.5 + 0.9) + Vector3(0, 0.005, 0)), [Mats.EDGE, Mats.YELLOW, Mats.BLUE, Mats.MINT][i % 4].lightened(0.3)])
+	k.toy("table", Vector3.ZERO, Mats.PURPLE, g, World.widened("props", "table", WHEEL_R - 4.5, 1.0, 3.5))
 	var cyl := CylinderShape3D.new()
 	cyl.radius = WHEEL_R
 	cyl.height = 1.0
@@ -166,12 +162,10 @@ func _wheel(k: Kit) -> void:
 	for i in 4:
 		var a := TAU * i / 4.0 + 0.4
 		var q := Vector3(cos(a), 0, sin(a)) * 6.4
-		parts.append([Mats.ball(1.35, 20), Transform3D(Basis(), q + Vector3(0, 0.1, 0)), [Mats.RED, Mats.BLUE][i % 2]])
-		parts.append([Mats.ball(0.3, 10), Transform3D(Basis(), q + Vector3(0, 1.45, 0)), Mats.YELLOW])
+		k.toy("jelly", q + Vector3(0, 0.1, 0), [Mats.RED, Mats.BLUE][i % 2], g)
 		var sh := SphereShape3D.new()
 		sh.radius = 1.35
 		cols.append({"shape": sh, "xf": Transform3D(Basis(), q + Vector3(0, 0.1, 0))})
-	k._mesh(Mats.toy_mesh(parts), Mats.paint(), Transform3D.IDENTITY, g)
 	k.mover(g, cols, func(t: float) -> Transform3D: return Transform3D(Basis(Vector3.UP, t * 0.5), Vector3(0, DECK_Y, WHEEL)))
 	k.pillar(Vector3(0, 0, WHEEL), 2.0, DECK_Y - 1.7, -22, Mats.PURPLE)
 
@@ -184,16 +178,11 @@ func _gun(k: Kit, p: Vector3, amp: float, speed: float, phase: float, reach: flo
 	g.position = p
 	g.scale = Vector3(size, size, size)
 	k.root.add_child(g)
-	k._mesh(Mats.toy_mesh([[Mats.tube(1.5, 1.25, 0.45, 28), Transform3D(Basis(), Vector3(0, 0.22, 0)), Color("fffaf0")], [Mats.tube(0.9, 0.7, 0.5, 20), Transform3D(Basis(), Vector3(0, 0.6, 0)), col.darkened(0.15)]]), Mats.paint(), Transform3D.IDENTITY, g)
+	k.toy("cannon_foot", Vector3.ZERO, col, g)
 	var turn := Node3D.new()
 	turn.position = Vector3(0, 1.0, 0)
 	g.add_child(turn)
-	var parts := [[Mats.ball(1.05, 22), Transform3D(Basis(), Vector3(0, -0.25, 0)), col], [Mats.tube(0.98, 0.86, 1.7, 26), Transform3D(Basis(), Vector3(0, 0.6, 0)), col], [Mats.tube(1.04, 1.04, 0.32, 26), Transform3D(Basis(), Vector3(0, 0.35, 0)), Color.WHITE],
-		[Mats.tube(1.08, 1.16, 0.42, 26), Transform3D(Basis(), Vector3(0, 1.45, 0)), Mats.YELLOW], [Mats.tube(0.84, 0.84, 0.05, 22), Transform3D(Basis(), Vector3(0, 1.66, 0)), Color("35255e")]]
-	for s in [-1.0, 1.0]:
-		parts.append([Mats.tube(0.72, 0.72, 0.3, 22), Transform3D(Basis(Vector3.BACK, PI / 2), Vector3(s * 1.15, -0.3, 0)), Mats.YELLOW])
-		parts.append([Mats.ball(0.28, 12), Transform3D(Basis(), Vector3(s * 1.3, -0.3, 0)), Color.WHITE])
-	var barrel := k._mesh(Mats.toy_mesh(parts), Mats.paint(), Transform3D.IDENTITY, turn)
+	var barrel := k.toy("cannon", Vector3.ZERO, col, turn)
 	k.floor_ring(p + Vector3(0, 0.03, 0), 2.0 * size, 0.28, col.lightened(0.3))
 	# fly the shot once in thought, step by step like the physics does it (with its bit of drag)
 	var vy := rise

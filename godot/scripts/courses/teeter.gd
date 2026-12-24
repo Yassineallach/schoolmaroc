@@ -101,11 +101,10 @@ func build(k: Kit, _round) -> void:
 	k.plat(Vector3(0, -0.5, -120), Vector3(20, 1, 40), Color("d8ecff"), Color("bcdcff"), Mats.BLUE, "stripe")
 	for i in WALL_Z.size():
 		var g := Node3D.new()
-		var wm := Mats.tex_mat(Mats.stripe_tex(Mats.RED if i % 2 else Mats.PURPLE, Color.WHITE, 6, true), 0.4)
 		var cols := []
 		for s in [-1, 1]:
 			var xf := Transform3D(Basis(), Vector3(s * 8.6, 1.5, 0))
-			k._mesh(Mats.rbox(Vector3(14, 3, 1.2), 0.3), wm, xf, g)
+			k.toy("slide_wall", xf.origin, Mats.RED if i % 2 else Mats.PURPLE, g)
 			cols.append({"shape": k._box(Vector3(14, 3, 1.2)), "xf": xf})
 		var z: float = WALL_Z[i]
 		var ii: int = i

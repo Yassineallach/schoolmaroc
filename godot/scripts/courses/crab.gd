@@ -106,12 +106,11 @@ func _king(k: Kit) -> void:
 		parts.append([Mats.tube(0.42, 0.0, 1.35, 10), Transform3D(Basis(), Vector3(cos(a) * 1.55, 9.15, sin(a) * 1.55 - 0.6)), Mats.YELLOW])
 		parts.append([Mats.ball(0.24, 10), Transform3D(Basis(), Vector3(cos(a) * 1.55, 9.85, sin(a) * 1.55 - 0.6)), [Mats.EDGE, Mats.BLUE, Mats.MINT][i % 3]])
 	var g := Node3D.new()
-	k._mesh(Mats.toy_mesh(parts), Mats.paint(), Transform3D.IDENTITY, g)
+	k.toy("crab", Vector3.ZERO, Color.WHITE, g)
 	for s in [-1.0, 1.0]:
-		var eye := [[Mats.ball(1.15, 20), Transform3D(), Color.WHITE], [Mats.ball(0.62, 16), Transform3D(Basis.from_scale(Vector3(1, 1.1, 0.4)), Vector3(0, 0, 0.98)), Color("2a1f4d")], [Mats.ball(0.18, 8), Transform3D(Basis(), Vector3(0.2, 0.26, 1.22)), Color.WHITE]]
-		var e := k._mesh(Mats.toy_mesh(eye), Mats.paint(), Transform3D(Basis(), Vector3(s * 1.95, 9.5, 1.8)), g)
+		var e := k.toy("crab_eye", Vector3(s * 1.95, 9.5, 1.8), Color.WHITE, g)
 		# the heavy lid does not turn with the eye
-		k._mesh(Mats.toy_mesh([[Mats.ball(1.24, 18), Transform3D(Basis(Vector3.BACK, -s * 0.32) * Basis.from_scale(Vector3(1, 0.62, 1)), Vector3.ZERO), dark]]), Mats.paint(), Transform3D(Basis(), Vector3(s * 1.95, 10.05, 1.55)), g)
+		k.toy("crab_lid", Vector3(s * 1.95, 9.5, 1.8), Color.WHITE, g).rotation = Vector3(-0.12, 0, -s * 0.30)
 		eyes.append(e)
 	body = k.mover(g, k.fit(parts, Transform3D.IDENTITY, 1.4), func(t: float) -> Transform3D: return _king_at(t))
 	body.set_meta("fence", true)          # nobody walks on the King
@@ -126,9 +125,6 @@ func _king_at(t: float) -> Transform3D:
 	var bob := sin(t * 1.7) * 0.22 * (1.0 - lean)
 	var p := HOME.lerp(REST, lean) + Vector3(sin(t * 0.8) * 0.8 * (1.0 - lean), bob - flinch * 0.5, 0)
 	return Transform3D(Basis.from_euler(Vector3(0.62 * lean, sin(t * 0.8) * 0.06, sin(t * 6.0) * 0.05 * lean + sin(t * 1.1) * 0.025)), p)
-
-static func _claw_mesh() -> ArrayMesh:
-	return Mats.toy_mesh(_claw_parts())
 
 static func _claw_parts() -> Array:
 	var red := Color("ff5648")
@@ -148,12 +144,13 @@ static func _claw_parts() -> Array:
 func _claw(k: Kit, s: float) -> void:
 	var c := {"side": s, "state": "idle", "t": randf(), "p": _idle_at(s, 0.0), "from": Vector3.ZERO, "goal": Vector3.ZERO, "yaw": 0.0, "arm": [], "bopped": {}, "who": null, "shake": 0.0}
 	var g := Node3D.new()
-	c.node = k._mesh(_claw_mesh(), Mats.paint(), Transform3D.IDENTITY, g)
+	c.node = k.toy("crab_claw", Vector3.ZERO, Color.WHITE, g)
 	c.body = k.mover(g, k.fit(_claw_parts()), func(_t: float) -> Transform3D: return Transform3D(Basis(Vector3.UP, c.yaw), c.p))
 	c.body.collision_layer = 0
 	limbs.append(c.body)
 	for i in 6:
-		var joint := k._mesh(Mats.ball(0.86 - i * 0.05, 14), Mats.mat(Color("e23a45") if i % 2 else Color("ff5648"), 0.34))
+		var joint := Node3D.new()
+		k.root.add_child(joint)
 		var bone := StaticBody3D.new()
 		bone.collision_layer = 0
 		bone.collision_mask = 0
@@ -162,18 +159,15 @@ func _claw(k: Kit, s: float) -> void:
 		var bs := SphereShape3D.new()
 		bs.radius = 0.86 - i * 0.05
 		k._add_shape(bone, bs, Transform3D.IDENTITY)
+		k.toy("crab_joint", Vector3.ZERO, Color("e23a45") if i % 2 else Color("ff5648"), joint).scale = Vector3.ONE * bs.radius / 0.98
 		c.arm.append(joint)
 	claws.append(c)
 
 ## The long arm that sweeps over the beach.
 func _boom(k: Kit) -> void:
 	var g := Node3D.new()
-	var parts := []
-	for i in 13:
-		var z := 6.0 + i * 1.5
-		parts.append([Mats.ball(0.6, 12), Transform3D(Basis.from_scale(Vector3(0.8, 0.8, 1.6)), Vector3(0, 0.55, z)), Color("ff5648") if i % 2 else Color.WHITE])
-	k._mesh(Mats.toy_mesh(parts), Mats.paint(), Transform3D.IDENTITY, g)
-	k._mesh(_claw_mesh(), Mats.paint(), Transform3D(Basis.from_scale(Vector3(0.62, 0.62, 0.62)), Vector3(0, 0, ARM - 0.5)), g)
+	k._mesh(Kit._bar((ARM - 5.0) / 2.0, 0.5, Color("ff5648")), Mats.puff(), Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3(0, 0.55, (ARM + 5.0) / 2)), g)
+	k.toy("crab_claw", Vector3(0, 0, ARM - 0.5), Color.WHITE, g).scale = Vector3.ONE * 0.62
 	var cap := CapsuleShape3D.new()
 	cap.radius = 0.46
 	cap.height = ARM - 5.0

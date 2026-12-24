@@ -43,7 +43,7 @@ func build(k: Kit, _round) -> void:
 			disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			disc.visible = false
 			fill.append(disc)
-		k._mesh(Mats.toy_mesh([[Mats.tube(0.32, 0.22, 7.0, 14), Transform3D(Basis(), Vector3(0, 3.5, 0)), Color("fffaf0")], [Mats.ball(0.42), Transform3D(Basis(), Vector3(0, 7.2, 0)), Mats.YELLOW], [Mats.tube(0.75, 0.5, 0.4, 20), Transform3D(Basis(), Vector3(0, 0.2, 0)), Mats.PURPLE]]), Mats.paint(), Transform3D(Basis(), at))
+		k.toy("flag_mast", at)
 		var post := CylinderShape3D.new()
 		post.radius = 0.4
 		post.height = 7.0
@@ -53,13 +53,10 @@ func build(k: Kit, _round) -> void:
 		flag.position = at + Vector3(0, 1.8, 0)
 		k.root.add_child(flag)
 		k.soft(flag)
-		var cloth := BoxMesh.new()
-		cloth.size = Vector3(2.2, 2.2, 0.08)
-		# the picture has to fill each side of the cloth, a plain box would show only a part of it
-		var face := QuadMesh.new()
-		face.size = Vector2(2.2, 2.2)
-		k._mesh(cloth, blank, Transform3D(Basis(), Vector3(1.35, 0, 0)), flag)
-		var pics := [k._mesh(face, blank, Transform3D(Basis(), Vector3(1.35, 0, 0.05)), flag), k._mesh(face, blank, Transform3D(Basis(Vector3.UP, PI), Vector3(1.35, 0, -0.05)), flag)]
+		# one cloth in the plain colour, and the same cloth with the picture of the crew that holds the berth
+		var face := Kit.flag_mesh(2.2, 2.2)
+		k._mesh(face, blank, Transform3D(Basis(), Vector3(1.35, 0, 0)), flag)
+		var pics := [k._mesh(face, blank, Transform3D(Basis.from_scale(Vector3(1, 1, 1.04)), Vector3(1.35, 0, 0)), flag)]
 		if d[4] > 1:
 			var l := Label3D.new()
 			l.text = "x2"

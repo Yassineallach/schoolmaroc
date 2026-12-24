@@ -134,11 +134,12 @@ func fence(p: Vector3, s: Vector3) -> void:
 	root.add_child(b)
 	_add_shape(b, _box(s), Transform3D(Basis(), p))
 
-## Solid things the camera need not avoid: fences nobody sees, frames that clear_view hides, and obstacles that swing past.
+## Solid things the camera need not avoid: fences nobody sees, frames that clear_view hides, and obstacles that swing past
+## (not those that can keep a racer company: they carry the mark "stays").
 func unseen() -> Array[RID]:
 	var out: Array[RID] = [frames.get_rid()]
 	for n in root.find_children("*", "StaticBody3D", true, false):
-		if n.has_meta("fence") or n is Mover and n.hit_power > 0.0:
+		if n.has_meta("fence") or n is Mover and n.hit_power > 0.0 and not n.has_meta("stays"):
 			out.append(n.get_rid())
 	return out
 
@@ -279,17 +280,13 @@ func update(t: float, dt: float) -> void:
 ## Bar(s) spinning around a vertical pole. angle_fn(t) gives the rotation angle.
 func sweeper(center: Vector3, length := 10.0, height := 0.6, angle_fn: Callable = Callable(), speed := 1.5, phase := 0.0, arms := 2, bar_r := 0.38, color := Mats.RED, power := 11.0, jumpable := true, no_jump := false, pole := true, pole_h := 2.4) -> Mover:
 	var g := Node3D.new()
-	var bar_mat := Mats.tex_mat(Mats.stripe_tex(color, Color.WHITE, 8, true), 0.35, Color.WHITE, true)
 	var cols := []
 	var boxes := []
 	for i in arms:
 		var a := float(i) / arms * PI
-		var cap := CapsuleMesh.new()
-		cap.radius = bar_r
-		cap.height = length * 2
-		cap.radial_segments = 14
-		var bxf := Transform3D(Basis(Vector3.UP, a) * Basis(Vector3.FORWARD, PI / 2), Vector3(0, height, 0))
-		_mesh(cap, bar_mat, bxf, g)
+		var turn := Basis(Vector3.UP, a) * Basis(Vector3.FORWARD, PI / 2)
+		var bxf := Transform3D(turn, Vector3(0, height, 0))
+		_mesh(_bar(length, bar_r, color), Mats.puff(), bxf, g)
 		var cs := CapsuleShape3D.new()
 		cs.radius = bar_r
 		cs.height = length * 2
@@ -300,15 +297,10 @@ func sweeper(center: Vector3, length := 10.0, height := 0.6, angle_fn: Callable 
 	var m := mover(g, cols, motion, {"power": power, "up": 0.55})
 	add_hazard(motion, boxes, center, length + 2, jumpable, no_jump)
 	if pole:
-		var pm := CylinderMesh.new()
-		pm.top_radius = 0.7
-		pm.bottom_radius = 0.85
-		pm.height = pole_h
-		_mesh(pm, Mats.mat(Mats.POLE), Transform3D(Basis(), center + Vector3(0, pole_h / 2, 0)))
-		var sm := SphereMesh.new()
-		sm.radius = 0.75
-		sm.height = 1.5
-		_mesh(sm, Mats.mat(color), Transform3D(Basis(), center + Vector3(0, pole_h, 0)))
+		toy("spin_post", center, color, root, World.pulled("props", "spin_post", Vector3(0, pole_h - 2.38, 0), Vector3(0, 0.3, 0), Vector3(0, 2.1, 0)))
+		toy("spin_knob", center + Vector3(0, pole_h, 0), color)
+		var ring := toy("spin_ring", Vector3(0, height, 0), color, g)
+		ring.scale.y = (bar_r + 0.10) / 0.36
 		var c := CylinderShape3D.new()
 		c.radius = 0.8
 		c.height = pole_h
@@ -320,25 +312,74 @@ func sweeper(center: Vector3, length := 10.0, height := 0.6, angle_fn: Callable 
 		add_hazard(still, [{"c": Vector3(0, pole_h / 2, 0), "h": Vector3(0.9, pole_h / 2, 0.9)}], center, 3.0).static = true
 	return m
 
+## A padded arm along y, `length` to both sides: blown-up links in two colours and a gold cushion at each end.
+static func _bar(length: float, r: float, color: Color) -> ArrayMesh:
+	var h := Trim.Heap.new()
+	var straight := length - r
+	var n := maxi(4, roundi(straight * 2.0 / (r * 3.4)))
+	n += 1 - n % 2                                          # an odd number, so both ends look the same
+	for i in n:
+		var col := color if i % 2 == 0 else Color("fffaf2")
+		Trim.puff(h, func(u: float) -> Transform3D: return Transform3D(Basis(), Vector3(0, -straight + straight * 2.0 * (i + u) / n, 0)), r * 0.86, r, col, col)
+	for s in [-1.0, 1.0]:
+		var last := []
+		for k in 5:
+			var q := PI / 2.0 * k / 4.0
+			var row := []
+			for j in 13:
+				var a := TAU * j / 12.0
+				var out := Vector3(cos(a) * cos(q), s * sin(q), sin(a) * cos(q))
+				var dim := 0.82 if k == 0 else 1.0
+				row.append(h.put(Vector3(0, s * straight, 0) + out * r, out, Color(Mats.YELLOW.r * dim, Mats.YELLOW.g * dim, Mats.YELLOW.b * dim)))
+			if last.size():
+				for j in 12:
+					for t in ([[last[j], row[j], row[j + 1]], [last[j], row[j + 1], last[j + 1]]] if s > 0.0 else [[last[j], row[j + 1], row[j]], [last[j], last[j + 1], row[j + 1]]]):
+						h.tri(t[0], t[1], t[2])
+			last = row
+	return h.mesh()
+
+## A cloth that waves, seen from both sides; the picture fills it. x runs from the mast outwards.
+static func flag_mesh(w: float, h: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n := 12
+	for side in [1.0, -1.0]:
+		for i in n + 1:
+			var u := float(i) / n
+			var z := sin(u * 6.2) * 0.13 * sqrt(u)
+			var lean := cos(u * 6.2) * 0.8 * sqrt(u)
+			for v in 2:
+				st.set_normal(Vector3(-lean * side, 0, side).normalized())
+				st.set_uv(Vector2(u if side > 0.0 else 1.0 - u, v))
+				st.add_vertex(Vector3((u - 0.5) * w, (0.5 - v) * h * (1.0 - 0.06 * u), z + side * 0.025))
+	for side in 2:
+		for i in n:
+			var a := side * (n + 1) * 2 + i * 2
+			for k in ([a, a + 2, a + 1, a + 1, a + 2, a + 3] if side == 0 else [a, a + 1, a + 2, a + 1, a + 3, a + 2]):
+				st.add_index(k)
+	return st.commit()
+
+## An obstacle from the Blender workshop.
+func toy(what: String, p := Vector3.ZERO, tint := Color.WHITE, to: Node3D = null, mesh: Mesh = null) -> MeshInstance3D:
+	var mi := World.prop("props", what, tint, mesh)
+	mi.position = p
+	(to if to else root).add_child(mi)
+	return mi
+
 ## Ball swinging across the course on a rod. axis "z": swings in the x-y plane.
 func pendulum(pivot: Vector3, length := 10.0, ball_r := 1.6, amp := 0.9, speed := 1.6, phase := 0.0, axis := "z", color := Mats.PURPLE, power := 14.0) -> Mover:
 	var g := Node3D.new()
-	var rod := CylinderMesh.new()
-	rod.top_radius = 0.12
-	rod.bottom_radius = 0.12
-	rod.height = length
-	rod.radial_segments = 8
-	_mesh(rod, Mats.mat(Color("d8d8e8"), 0.3, 0.5), Transform3D(Basis(), Vector3(0, -length / 2, 0)), g)
-	var ball := SphereMesh.new()
-	ball.radius = ball_r
-	ball.height = ball_r * 2
-	ball.radial_segments = 28
-	ball.rings = 14
-	_mesh(ball, Mats.tex_mat(Mats.stripe_tex(color, Color.WHITE, 6), 0.3, Color.WHITE, true), Transform3D(Basis(), Vector3(0, -length, 0)), g)
-	var hub := SphereMesh.new()
-	hub.radius = 0.4
-	hub.height = 0.8
-	_mesh(hub, Mats.mat(Mats.YELLOW), Transform3D.IDENTITY, g)
+	var links := Trim.Heap.new()
+	var many := maxi(3, roundi((length - ball_r) / 0.62))
+	for i in many:
+		var col := Color("fff6e6") if i % 2 else color
+		Trim.puff(links, func(u: float) -> Transform3D: return Transform3D(Basis(), Vector3(0, -(length - ball_r) * (i + u) / many, 0)), 0.095, 0.15, col, col)
+	_mesh(links.mesh(), Mats.puff(), Transform3D.IDENTITY, g)
+	toy("beach_ball", Vector3(0, -length, 0), color, g).scale = Vector3.ONE * ball_r
+	toy("ball_cap", Vector3(0, -length + ball_r, 0), Color.WHITE, g)
+	var joint := toy("joint", Vector3.ZERO, Color.WHITE, g)
+	if axis != "z":
+		joint.rotation.y = PI / 2
 	var ax := Vector3(0, 0, 1) if axis == "z" else Vector3(1, 0, 0)
 	var motion := func(t: float) -> Transform3D: return Transform3D(Basis(ax, sin(t * speed + phase) * amp), pivot)
 	var bs := SphereShape3D.new()
@@ -378,20 +419,14 @@ func _strut(from: Vector3, to: Vector3, r: float) -> void:
 ## Hammer spinning windmill-style around a horizontal axis.
 func hammer(pivot: Vector3, arm := 5.0, speed := 2.0, phase := 0.0, axis := "z", color := Mats.ORANGE, power := 15.0, legs := Vector2(-2.7, 2.7)) -> Mover:
 	var g := Node3D.new()
-	var a := CylinderMesh.new()
-	a.top_radius = 0.22
-	a.bottom_radius = 0.22
-	a.height = arm
-	_mesh(a, Mats.mat(Color("e7e9f5"), 0.3, 0.3), Transform3D(Basis(), Vector3(0, -arm / 2, 0)), g)
+	toy("handle", Vector3.ZERO, color, g, World.pulled("props", "handle", Vector3(0, arm - 5.0, 0), Vector3(0, 1.7, 0), Vector3(0, 3.2, 0)))
 	var hb := Basis(Vector3.RIGHT, PI / 2) if axis == "z" else Basis(Vector3.FORWARD, PI / 2)
 	var head := World.prop("common", "mallet", color)
 	head.transform = Transform3D(Basis() if axis == "z" else Basis(Vector3.UP, PI / 2), Vector3(0, -arm, 0))
 	g.add_child(head)
-	var hub := CylinderMesh.new()
-	hub.top_radius = 0.6
-	hub.bottom_radius = 0.6
-	hub.height = 0.8
-	_mesh(hub, Mats.mat(Mats.YELLOW), Transform3D(hb, Vector3.ZERO), g)
+	var hub := toy("joint", Vector3.ZERO, Color.WHITE, g)
+	if axis != "z":
+		hub.rotation.y = PI / 2
 	var ax := Vector3(0, 0, 1) if axis == "z" else Vector3(1, 0, 0)
 	var motion := func(t: float) -> Transform3D: return Transform3D(Basis(ax, t * speed + phase), pivot)
 	var cs := CylinderShape3D.new()
@@ -423,18 +458,32 @@ func bounce_pad(p: Vector3, s := Vector2(4, 4), power := 17.0, push := Vector2.Z
 	var g := Node3D.new()
 	g.position = p
 	root.add_child(g)
-	_mesh(Mats.rbox(Vector3(s.x, 0.58, s.y), 0.1), Mats.mat(Color("5b5f86")), Transform3D(Basis(), Vector3(0, 0.0, 0)), g)
-	var pad := _mesh(Mats.rbox(Vector3(s.x - 0.4, 0.3, s.y - 0.4), 0.14), Mats.mat(color, 0.3, 0.0, color, 0.35), Transform3D(Basis(), Vector3(0, 0.15, 0)), g)
+	var small := minf(s.x, s.y)
+	var k := small / 4.0
+	var more := Vector3(s.x - small, 0, s.y - small) / 2.0 / k
+	toy("pad_frame", Vector3.ZERO, color, g, World.pulled("props", "pad_frame", more, Vector3.ZERO, Vector3(0.9, 1, 0.9))).scale = Vector3(k, 1, k)
+	var pad := toy("pad_cloth", Vector3.ZERO, color, g, World.pulled("props", "pad_cloth", more, Vector3(1.15, 0, 1.15), Vector3(1.4, 1, 1.4)))
+	pad.scale = Vector3(k, 1, k)
 	var ring_m := TorusMesh.new()
-	ring_m.inner_radius = minf(s.x, s.y) * 0.28 - 0.08
-	ring_m.outer_radius = minf(s.x, s.y) * 0.28 + 0.08
-	var ring := _mesh(ring_m, Mats.mat(Color.WHITE, 0.4, 0.0, Color.WHITE, 0.6), Transform3D(Basis(), Vector3(0, 0.32, 0)), g)
+	ring_m.inner_radius = small * 0.24 - 0.05
+	ring_m.outer_radius = small * 0.24 + 0.05
+	var ring := _mesh(ring_m, Mats.mat(Color.WHITE, 0.4, 0.0, Color.WHITE, 0.6), Transform3D(Basis(), Vector3(0, 0.27, 0)), g)
 	soft(ring)
 	updaters.append(func(t: float, _dt: float) -> void:
-		pad.scale = Vector3(1, 1 + sin(t * 8) * 0.06, 1)
-		ring.scale = Vector3.ONE * (1 + fmod(t * 0.8, 1.0) * 0.6))
+		pad.scale.y = 1 + sin(t * 8) * 0.06
+		ring.scale = Vector3.ONE * (1 + fmod(t * 0.8, 1.0) * 0.42))
 	var b := _surface_body({"bounce": power, "push": push})
-	_add_shape(b, _box(Vector3(s.x, 0.6, s.y)), Transform3D(Basis(), p))
+	# round where the cushions are round: at the corners, and along the upper and lower edge
+	var hull := ConvexPolygonShape3D.new()
+	var edge := PackedVector3Array()
+	for x in [-1.0, 1.0]:
+		for z in [-1.0, 1.0]:
+			for lip in [[-0.3, 0.2], [-0.12, 0.0], [0.12, 0.0], [0.3, 0.2]]:
+				var off: float = lip[1] * k
+				edge.append(Vector3(x * (s.x / 2.0 - off), lip[0], z * (s.y / 2.0 - 0.41 * k)))
+				edge.append(Vector3(x * (s.x / 2.0 - 0.41 * k), lip[0], z * (s.y / 2.0 - off)))
+	hull.points = edge
+	_add_shape(b, hull, Transform3D(Basis(), p))
 
 func conveyor(p: Vector3, s: Vector3, dir := Vector2(0, 1), speed := 4.0, color := Mats.BLUE) -> void:
 	# the chevrons in the picture point to -z: turn the belt picture round, and the belt the way it runs
@@ -462,21 +511,22 @@ func door_row(z: float, y: float, count: int, door_w: float, real: int, color :=
 	for i in count + 1:
 		var post := Vector3(0.5, h, 0.8)
 		wall(Vector3(-total / 2 + i * door_w, y + h / 2, z), post, Mats.YELLOW, false)
-		_mesh(Mats.rbox(post, 0.2), Mats.mat(Mats.YELLOW), Transform3D(Basis(), Vector3(-total / 2 + i * door_w, h / 2, 0)), g)
+		toy("door_post", Vector3(-total / 2 + i * door_w, 0, 0), color, g)
 	var beam := Vector3(total + 0.5, 0.5, 0.9)
 	wall(Vector3(0, y + h + 0.25, z), beam, Mats.YELLOW, false)
-	_mesh(Mats.rbox(beam, 0.2), Mats.mat(Mats.YELLOW), Transform3D(Basis(), Vector3(0, h + 0.25, 0)), g)
+	var top := Trim.Heap.new()
+	var many := count * 3
+	for i in many:
+		var col := Color("fff6e6") if i % 2 else color
+		Trim.puff(top, func(u: float) -> Transform3D: return Transform3D(Basis(Vector3.DOWN * 0.27, Vector3.RIGHT, Vector3.BACK * 0.45), Vector3((float(i + u) / many - 0.5) * (total + 0.5), h + 0.25, 0)), 0.86, 1.0, col, col)
+	_mesh(top.mesh(), Mats.puff(), Transform3D.IDENTITY, g)
 	var w := door_w - 0.5
 	for i in count:
 		var x := -total / 2 + (i + 0.5) * door_w
 		var leaf := Node3D.new()
 		leaf.position = Vector3(x, 0, 0)
 		g.add_child(leaf)
-		_mesh(Mats.rbox(Vector3(w, h, 0.4), 0.15), Mats.tex_mat(Mats.stripe_tex(color, color.lightened(0.18), 4)), Transform3D(Basis(), Vector3(0, h / 2, 0)), leaf)
-		var knob := SphereMesh.new()
-		knob.radius = 0.16
-		knob.height = 0.32
-		_mesh(knob, Mats.mat(Mats.YELLOW), Transform3D(Basis(), Vector3(w * 0.32, h * 0.45, 0.26)), leaf)
+		toy("door_leaf", Vector3.ZERO, color, leaf, World.pulled("props", "door_leaf", Vector3((w - 3.3) / 2.0, 0, 0), Vector3(0.56, 0, 0), Vector3(1.3, 1, 1)))
 		var body := StaticBody3D.new()
 		body.collision_layer = L_WORLD
 		body.collision_mask = 0
@@ -527,23 +577,9 @@ func fan(p: Vector3, dir: Vector3, center: Vector3, half: Vector3, push := 5.0, 
 	var g := Node3D.new()
 	g.transform = Transform3D(Basis.looking_at(-dir), p)
 	root.add_child(g)
-	var ring := TorusMesh.new()
-	ring.inner_radius = 1.9
-	ring.outer_radius = 2.4
-	_mesh(ring, Mats.mat(Mats.RED), Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3.ZERO), g)
-	var hub := SphereMesh.new()
-	hub.radius = 0.45
-	hub.height = 0.9
-	_mesh(hub, Mats.mat(Mats.YELLOW), Transform3D.IDENTITY, g)
-	var blades := Node3D.new()
-	g.add_child(blades)
-	for i in 4:
-		_mesh(Mats.rbox(Vector3(0.7, 1.5, 0.1), 0.04), Mats.mat(Color.WHITE), Transform3D(Basis(Vector3.BACK, i * PI / 2) * Basis(Vector3.UP, 0.5), Basis(Vector3.BACK, i * PI / 2) * Vector3(0, 1.05, 0)), blades)
-	var post := CylinderMesh.new()
-	post.top_radius = 0.3
-	post.bottom_radius = 0.4
-	post.height = 20
-	_mesh(post, Mats.mat(Mats.BLUE), Transform3D(Basis(), p + Vector3(0, -12.2, 0)))
+	toy("fan_frame", Vector3.ZERO, Mats.RED, g)
+	var blades := toy("fan_blades", Vector3.ZERO, Mats.RED, g)
+	_strut(p + Vector3(0, -22.2, 0), p + Vector3(0, -2.3, 0), 0.36)
 	var air := {"center": center, "half": half, "push": dir * push, "power": 0.0}
 	winds.append(air)
 	# streaks that show where the wind is and which way it goes
@@ -582,12 +618,7 @@ func wind_at(p: Vector3) -> Vector3:
 ## Big ball that rolls along `from` -> `to` again and again, weaving a little from side to side.
 func roller(from: Vector3, to: Vector3, r := 1.6, speed := 9.0, phase := 0.0, weave := 1.2, color := Mats.RED, power := 11.0) -> Mover:
 	var g := Node3D.new()
-	var ball := SphereMesh.new()
-	ball.radius = r
-	ball.height = r * 2
-	ball.radial_segments = 28
-	ball.rings = 14
-	_mesh(ball, Mats.tex_mat(Mats.stripe_tex(color, Color.WHITE, 6), 0.35), Transform3D.IDENTITY, g)
+	toy("beach_ball", Vector3.ZERO, color, g).scale = Vector3.ONE * r
 	var length := from.distance_to(to)
 	var way := (to - from) / length
 	var spin := way.cross(Vector3.UP).normalized() * -1.0

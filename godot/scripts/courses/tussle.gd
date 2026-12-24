@@ -53,16 +53,12 @@ func build(k: Kit, _round) -> void:
 		var g := Node3D.new()
 		g.position = p
 		k.root.add_child(g)
-		var post := CylinderMesh.new()
-		post.top_radius = 0.16
-		post.bottom_radius = 0.3
-		post.height = 1.5
-		k._mesh(post, Mats.mat(Mats.PURPLE), Transform3D(Basis(), Vector3(0, 0.75, 0)), g)
+		k.toy("bell_post", Vector3.ZERO, Mats.PURPLE, g)
 		var dome := SphereMesh.new()
 		dome.radius = 0.62
 		dome.height = 0.8
 		dome.is_hemisphere = true
-		var bell := k._mesh(dome, Mats.mat(Mats.YELLOW, 0.25, 0.3), Transform3D(Basis(), Vector3(0, 1.5, 0)), g)
+		var bell := k.toy("bell", Vector3(0, 1.5, 0), Color.WHITE, g)
 		var cyl := CylinderShape3D.new()
 		cyl.radius = 0.28
 		cyl.height = 1.5

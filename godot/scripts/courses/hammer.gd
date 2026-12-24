@@ -48,19 +48,15 @@ func build(k: Kit, _round) -> void:
 	for i in 2:
 		var x := -3.5 if i == 0 else 3.5
 		var g := Node3D.new()
-		var log := CylinderMesh.new()
-		log.top_radius = 1.6
-		log.bottom_radius = 1.6
-		log.height = 28
-		log.radial_segments = 28
-		var lm := Mats.tex_mat(Mats.stripe_tex(Mats.YELLOW if i else Mats.MINT, Color.WHITE, 8), 0.45)
+		var tone := Mats.YELLOW if i else Mats.MINT
 		var rot := Basis(Vector3.RIGHT, PI / 2)
-		k._mesh(log, lm, Transform3D(rot, Vector3.ZERO), g)
-		for z in [-13.0, 13.0]:
-			var cap := TorusMesh.new()
-			cap.inner_radius = 1.5
-			cap.outer_radius = 1.85
-			k._mesh(cap, Mats.mat(Mats.RED), Transform3D(rot, Vector3(0, 0, z)), g)
+		var links := Trim.Heap.new()
+		for n in 16:
+			var col := Color("fffaf2") if n % 2 else tone
+			Trim.puff(links, func(u: float) -> Transform3D: return Transform3D(rot, Vector3(0, 0, -13.3 + 26.6 * (n + u) / 16.0)), 1.5, 1.62, col, col, false, 20)
+		k._mesh(links.mesh(), Mats.puff(), Transform3D.IDENTITY, g)
+		for s in [-1.0, 1.0]:
+			k.toy("log_end", Vector3(0, 0, s * 14.0), Mats.RED, g).rotation.x = s * PI / 2
 		var spd := -0.95 if i else 0.95
 		var base := Vector3(x, -1.6, -71)
 		var cs := CylinderShape3D.new()
@@ -77,12 +73,11 @@ func build(k: Kit, _round) -> void:
 	]
 	for pz in pistons:
 		var g := Node3D.new()
-		k._mesh(Mats.rbox(Vector3(6, 2.2, 3), 0.4), Mats.tex_mat(Mats.stripe_tex(Mats.RED, Color.WHITE, 4, true), 0.4), Transform3D.IDENTITY, g)
+		k.toy("ram", Vector3.ZERO, Mats.RED, g).rotation.y = 0.0 if pz.s > 0 else PI
 		var face := CylinderMesh.new()
 		face.top_radius = 0.9
 		face.bottom_radius = 0.9
 		face.height = 0.3
-		k._mesh(face, Mats.mat(Mats.YELLOW), Transform3D(Basis(Vector3.BACK, PI / 2), Vector3(-pz.s * 3.05, 0, 0)), g)
 		var retracted: float = pz.s * 11.5
 		var extended: float = pz.s * 4.2
 		var ph: float = pz.ph

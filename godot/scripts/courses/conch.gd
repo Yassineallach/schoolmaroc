@@ -48,7 +48,7 @@ func build(k: Kit, _round) -> void:
 	# two big shells roll around the hill
 	for i in 2:
 		var g := Node3D.new()
-		k._mesh(Mats.ball(1.15, 24), Mats.tex_mat(Mats.stripe_tex(Mats.RED, Color.WHITE, 5), 0.35, Color.WHITE, true), Transform3D.IDENTITY, g)
+		k.toy("beach_ball", Vector3.ZERO, Mats.RED, g).scale = Vector3.ONE * 1.15
 		var sh := SphereShape3D.new()
 		sh.radius = 1.15
 		var motion := func(t: float) -> Transform3D:

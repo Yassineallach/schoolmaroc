@@ -94,13 +94,8 @@ func _island(k: Kit, p: Vector3, r: float, color: Color) -> void:
 	k._mesh(Mats.toy_mesh(parts), Mats.paint())
 
 func _float(k: Kit, p: Vector3) -> void:
-	var ring := []
-	for i in 14:
-		var a := TAU * i / 14.0
-		ring.append([Mats.ball(0.55, 10), Transform3D(Basis.from_scale(Vector3(1, 0.75, 1)), p + Vector3(cos(a) * 2.3, -0.12, sin(a) * 2.3)), Mats.HOT if i % 2 else Color.WHITE])
-	ring.append([Mats.tube(0.35, 0.5, p.y - sea_y, 14), Transform3D(Basis(), Vector3(p.x, (p.y + sea_y) / 2 - 0.4, p.z)), Color("fffaf0")])
-	k._mesh(Mats.toy_mesh(ring), Mats.paint())
-	k._mesh(Mats.tube(2.2, 2.2, 0.16, 28), Mats.mat(Mats.MINT, 0.3, 0.0, Mats.MINT, 0.3), Transform3D(Basis(), p))
+	k.toy("air_ring", p, Mats.MINT)
+	k._strut(Vector3(p.x, sea_y - 0.6, p.z), p + Vector3(0, -0.7, 0), 0.4)
 	var body := k._surface_body({"bounce": THROW, "push": Vector2(0, -4)})
 	var cyl := CylinderShape3D.new()
 	cyl.radius = 2.6
@@ -126,14 +121,15 @@ func _windmill(k: Kit, hub: Vector3, sail: float, speed: float, phase: float, co
 	for i in 2:
 		boxes.append({"c": Vector3.ZERO, "h": Vector3(1.4, sail, 0.6) if i == 0 else Vector3(sail, 1.4, 0.6)})
 	var g := Node3D.new()
-	k._mesh(Mats.toy_mesh(parts), Mats.paint(), Transform3D.IDENTITY, g)
+	k.toy("mill_sails_b" if sail < 7.3 else "mill_sails_a", Vector3.ZERO, color, g)
 	var motion := func(t: float) -> Transform3D: return Transform3D(Basis(Vector3.BACK, speed * t + phase), hub)
 	k.mover(g, k.fit(parts), motion, {"power": 9.0, "up": 0.3})
 	k.add_hazard(motion, boxes, hub, sail + 2.0)
 	var tower := [[Mats.tube(2.6, 1.1, hub.y + 14.0, 24), Transform3D(Basis(), Vector3(hub.x, (hub.y - 14.0) / 2.0, hub.z - 2.2)), Color("fff3e2")], [Mats.ball(1.7, 20), Transform3D(Basis.from_scale(Vector3(1, 0.9, 1)), hub + Vector3(0, 0.1, -2.2)), color]]
 	for i in 3:
 		tower.append([Mats.tube(2.35 - i * 0.3, 2.3 - i * 0.3, 1.2, 24), Transform3D(Basis(), Vector3(hub.x, hub.y - 13.0 + i * 4.0, hub.z - 2.2)), color])
-	k._mesh(Mats.toy_mesh(tower), Mats.paint())
+	k.toy("mill_tower", Vector3(hub.x, -14.0, hub.z - 2.2), color).scale.y = (hub.y + 14.0) / 30.0
+	k.toy("mill_cap", hub + Vector3(0, 0.1, -2.2), color)
 	k.solid(tower)
 
 func _draft(k: Kit, d: Array) -> void:
@@ -141,14 +137,9 @@ func _draft(k: Kit, d: Array) -> void:
 	var col := k._mesh(Mats.tube(d[2] * 0.8, d[2] * 1.05, tall, 28), Mats.glow(Color(0.75, 0.95, 1.0, 0.09)), Transform3D(Basis(), Vector3(d[0], d[3] + tall / 2, d[1])))
 	col.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# a big fan on a float makes the wind
-	var base := [[Mats.tube(d[2] + 0.7, d[2] + 0.4, 1.3, 30), Transform3D(Basis(), Vector3(d[0], sea_y + 1.0, d[1])), Mats.BLUE], [Mats.tube(d[2], d[2], 0.3, 30), Transform3D(Basis(), Vector3(d[0], sea_y + 1.7, d[1])), Color("2a1f4d")]]
-	k._mesh(Mats.toy_mesh(base), Mats.paint())
-	var blades := []
-	for i in 4:
-		var turn := Basis(Vector3.UP, TAU * i / 4.0)
-		blades.append([Mats.rbox(Vector3(d[2] * 0.95, 0.15, 1.3), 0.06), Transform3D(turn * Basis(Vector3.RIGHT, 0.35), turn * Vector3(d[2] * 0.5, 0, 0)), Mats.YELLOW if i % 2 else Color.WHITE])
-	blades.append([Mats.ball(0.7), Transform3D(), Mats.HOT])
-	var fan := k._mesh(Mats.toy_mesh(blades), Mats.paint(), Transform3D(Basis(), Vector3(d[0], sea_y + 2.0, d[1])))
+	k.toy("air_drum", Vector3(d[0], sea_y + 0.35, d[1]), Mats.BLUE).scale = Vector3(d[2] / 3.6, 1, d[2] / 3.6)
+	var fan := k.toy("air_blades", Vector3(d[0], sea_y + 1.75, d[1]))
+	fan.scale = Vector3(d[2] / 3.6, 1, d[2] / 3.6)
 	k.updaters.append(func(_t: float, dt: float) -> void: fan.rotate_y(dt * 9.0))
 	var tm := TorusMesh.new()
 	tm.inner_radius = 0.93
@@ -161,30 +152,18 @@ func _draft(k: Kit, d: Array) -> void:
 		swirls.append([r, d, i / 4.0])
 
 func _hoop(k: Kit, p: Vector3) -> void:
-	var parts := []
-	for i in 20:
-		var a := TAU * i / 20.0
-		parts.append([Mats.ball(0.44, 10), Transform3D(Basis.from_scale(Vector3(1, 1, 0.9)), Vector3(cos(a), sin(a), 0) * HOOP_R), Mats.YELLOW if i % 4 < 2 else Color.WHITE])
-	var n := k._mesh(Mats.toy_mesh(parts), Mats.paint(), Transform3D(Basis(), p))
+	var n := k.toy("hoop", p)
 	var disc := k._mesh(Mats.tube(HOOP_R - 0.2, HOOP_R - 0.2, 0.05, 28), Mats.glow(Color(1.0, 0.85, 0.3, 0.16)), Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3.ZERO), n)
 	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	k.soft(n)
 	hoops.append({"p": p, "node": n, "pulse": 0.0})
 
 func _cloud(k: Kit, c: Array) -> void:
-	var grey := Color("7f86b5")
-	var parts := []
-	for b in [[0, 0, 0, 1.7], [-1.6, -0.2, 0.2, 1.2], [1.6, -0.15, 0.1, 1.3], [-0.7, 0.8, -0.2, 1.2], [0.8, 0.7, 0.3, 1.1]]:
-		parts.append([Mats.ball(b[3], 16), Transform3D(Basis.from_scale(Vector3(1, 0.85, 1)), Vector3(b[0], b[1], b[2])), grey if b[3] > 1.15 else grey.lightened(0.18)])
-	for s in [-1.0, 1.0]:
-		# grumpy, and easy to tell from the harmless white ones
-		parts.append([Mats.ball(0.3, 10), Transform3D(Basis.from_scale(Vector3(0.75, 1.1, 0.5)), Vector3(s * 0.6, 0.15, 1.62)), Color("201a3c")])
-		parts.append([Mats.rbox(Vector3(0.85, 0.2, 0.25), 0.08), Transform3D(Basis(Vector3.BACK, s * 0.45), Vector3(s * 0.62, 0.66, 1.62)), Color("201a3c")])
 	var drops := []
 	for i in 14:
 		var a := i * 2.4
 		drops.append([Mats.ball(0.09, 6), Transform3D(Basis.from_scale(Vector3(1, 3.2, 1)), Vector3(cos(a) * (0.4 + i * 0.12), -1.6 - fmod(i * 0.77, 2.2), sin(a) * (0.4 + i * 0.08))), Color("8fd4ff")])
-	var n := k._mesh(Mats.toy_mesh(parts), Mats.paint())
+	var n := k.toy("storm_cloud")
 	var rain := k._mesh(Mats.toy_mesh(drops), Mats.paint(), Transform3D.IDENTITY, n)
 	k.soft(n)
 	clouds.append({"c": c, "p": Vector3(c[0], c[1], c[2]), "node": n, "rain": rain})

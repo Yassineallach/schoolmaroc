@@ -120,45 +120,14 @@ func _core(k: Kit) -> void:
 		var a := TAU * i / 14.0
 		var h := 1.7 + 0.85 * absf(sin(a * 1.5))
 		parts.append([Mats.tube(0.2, 0.24, h, 12), Transform3D(Basis(), Vector3(cos(a) * 1.18, 1.6 + h / 2.0, sin(a) * 1.18)), gold if i % 2 else Color("ffe9a8")])
-	var body := parts.duplicate()
-	for i in 8:
-		var a := TAU * i / 8.0
-		parts.append([Mats.ball(0.4, 12), Transform3D(Basis.from_scale(Vector3(1, 1.2, 0.3)).rotated(Vector3.UP, -a + PI / 2.0), Vector3(cos(a), 0, sin(a)) * CORE + Vector3(0, 0.8, 0)), [Mats.EDGE, Mats.MINT, Mats.BLUE, Mats.ORANGE][i % 4]])
-	k.overhead.append(k._mesh(Mats.toy_mesh(parts), Mats.paint()))
+	var body := parts
+	k.overhead.append(k.toy("organ"))
 	k.solid(body)
 	roof = Node3D.new()
 	roof.position = Vector3(0, 8.2, 0)
 	k.root.add_child(roof)
-	var top := []
-	for i in 16:
-		var a := TAU * i / 16.0
-		var b := TAU * (i + 1) / 16.0
-		top.append([_cone(6.6, 2.9, a, b), Transform3D(), Mats.EDGE if i % 2 else Color("fffaf0")])
-		var m := (a + b) / 2.0
-		top.append([Mats.ball(0.86, 14), Transform3D(Basis.from_scale(Vector3(1.5, 1.0, 0.25)).rotated(Vector3.UP, -m + PI / 2.0), Vector3(cos(m), 0, sin(m)) * 6.42 + Vector3(0, -0.1, 0)), gold if i % 2 else Color("8a5be8")])
-	top.append([Mats.tube(6.5, 6.5, 0.1, 40), Transform3D(Basis(), Vector3(0, 0.02, 0)), Color("ffd9ec")])
-	top.append([Mats.ball(0.62, 16), Transform3D(Basis(), Vector3(0, 3.2, 0)), gold])
-	k.overhead.append(k._mesh(Mats.toy_mesh(top), Mats.paint(), Transform3D.IDENTITY, roof))
+	k.overhead.append(k.toy("tent", Vector3.ZERO, Color.WHITE, roof))
 	k._post(Vector3(0, 9.5, 0), 6.5, 2.6)
-
-static func _cone(r: float, h: float, a0: float, a1: float) -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var rows := 6
-	for i in rows + 1:
-		var u := float(i) / rows
-		var q := lerpf(r, 0.3, u)
-		# the cloth sags a little on its way up
-		var y := h * pow(u, 1.35)
-		for a in [a0, (a0 + a1) / 2.0, a1]:
-			st.set_normal(Vector3(cos(a) * h, r, sin(a) * h).normalized())
-			st.add_vertex(Vector3(cos(a) * q, y, sin(a) * q))
-	for i in rows:
-		for j in 2:
-			var v := i * 3 + j
-			for w in [v, v + 1, v + 3, v + 1, v + 4, v + 3]:
-				st.add_index(w)
-	return st.commit()
 
 ## Two padded arms that sweep the floor while the music plays and swing up out of the way when it stops.
 func _arms(k: Kit) -> void:
@@ -167,15 +136,12 @@ func _arms(k: Kit) -> void:
 	var cols := []
 	var boxes := []
 	for s in [-1.0, 1.0]:
-		for i in 9:
-			parts.append([Mats.tube(0.33, 0.33, 1.22, 14), Transform3D(Basis(Vector3.BACK, PI / 2.0), Vector3(s * (CORE + 0.55 + i * 1.2), 0, 0)), Mats.RED if i % 2 else Color("fffaf0")])
-		parts.append([Mats.ball(0.46, 14), Transform3D(Basis(), Vector3(s * (CORE + 10.8), 0, 0)), Mats.YELLOW])
+		k._mesh(Kit._bar(5.6, 0.36, Mats.RED), Mats.puff(), Transform3D(Basis(Vector3.BACK, PI / 2.0), Vector3(s * (CORE + 5.4), 0, 0)), g)
 		var cap := CapsuleShape3D.new()
 		cap.radius = 0.36
 		cap.height = 11.2
 		cols.append({"shape": cap, "xf": Transform3D(Basis(Vector3.BACK, PI / 2.0), Vector3(s * (CORE + 5.4), 0, 0))})
 		boxes.append({"c": Vector3(s * (CORE + 5.4), 0, 0), "h": Vector3(5.7, 0.36, 0.36)})
-	k._mesh(Mats.toy_mesh(parts), Mats.paint(), Transform3D.IDENTITY, g)
 	var motion := func(t: float) -> Transform3D: return Transform3D(Basis(Vector3.UP, arm + arm_spin * (t - now)), Vector3(0, arm_y, 0))
 	k.mover(g, cols, motion, {"power": 4.6, "up": 0.65})
 	k.add_hazard(motion, boxes, Vector3.ZERO, R + 4.0, true)

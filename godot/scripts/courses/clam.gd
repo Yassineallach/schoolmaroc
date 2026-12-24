@@ -42,12 +42,9 @@ func build(k: Kit, _round) -> void:
 		_castle(k, Vector3(c[0], 0, c[1]), c[2])
 	# a merry-go-round in the middle carries you away from trouble, or into it
 	var g := Node3D.new()
-	var parts := [[Mats.tube(WHEEL, WHEEL - 0.1, 0.3, 40), Transform3D(Basis(), Vector3(0, 0.12, 0)), Color("fff3d4")]]
-	for i in 8:
-		var a := TAU * i / 8.0
-		parts.append([Mats.rbox(Vector3(WHEEL * 0.72, 0.06, 0.8), 0.03), Transform3D(Basis(Vector3.UP, -a), Vector3(cos(a), 0, sin(a)) * WHEEL * 0.56 + Vector3(0, 0.28, 0)), [Mats.EDGE, Mats.YELLOW, Mats.BLUE, Mats.MINT][i % 4]])
-	parts.append([Mats.ball(0.85, 16), Transform3D(Basis.from_scale(Vector3(1, 0.8, 1)), Vector3(0, 0.5, 0)), Mats.HOT])
-	k._mesh(Mats.toy_mesh(parts), Mats.paint(), Transform3D.IDENTITY, g)
+	k.toy("table", Vector3(0, 0.27, 0), Mats.HOT, g, World.widened("props", "table", WHEEL - 4.5, 1.0, 3.5))
+	k.toy("jelly", Vector3(0, 0.5, 0), Mats.HOT, g).scale = Vector3(0.85, 0.68, 0.85) / 1.35
+	var parts := [[Mats.ball(0.85, 16), Transform3D(Basis.from_scale(Vector3(1, 0.8, 1)), Vector3(0, 0.5, 0))]]
 	var disc := CylinderShape3D.new()
 	disc.radius = WHEEL
 	disc.height = 0.5

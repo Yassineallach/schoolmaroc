@@ -138,7 +138,7 @@ static var _scenes := {}
 
 ## Reads the toys of all worlds during the loading screen, so the first round there starts without a wait.
 static func fetch() -> void:
-	for k in ["common", "lagoon", "fair", "alps"]:
+	for k in ["common", "props", "lagoon", "fair", "alps"]:
 		scene_of(k)
 
 static func scene_of(k: String) -> PackedScene:
@@ -203,15 +203,51 @@ static func pick(of: String, what: String) -> Mesh:
 		_picked[of] = all
 	return _picked[of][what]
 
-## One toy, ready to stand anywhere.
-static func prop(of: String, what: String, tint := Color.WHITE) -> MeshInstance3D:
+## One toy, ready to stand anywhere. A changed mesh of it can be given, see pulled() and widened().
+static func prop(of: String, what: String, tint := Color.WHITE, mesh: Mesh = null) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
-	mi.mesh = pick(of, what)
+	mi.mesh = mesh if mesh else pick(of, what)
 	for i in mi.mesh.get_surface_count():
 		var m := skin(mi.mesh.surface_get_material(i))
 		m.set_shader_parameter("tint", tint)
 		mi.set_surface_override_material(i, m)
 	return mi
+
+static var _pulled := {}
+
+## The same toy in another size, without squashing its ends: what lies beyond `b` moves out by `add` as it is, what lies
+## within `a` of the middle stays, and only the part in between is stretched.
+static func pulled(of: String, what: String, add: Vector3, a: Vector3, b: Vector3) -> Mesh:
+	return _reshaped(of, what, "%s|%s|%s" % [add, a, b], func(v: Vector3) -> Vector3:
+		for i in 3:
+			if add[i] != 0.0:
+				v[i] += signf(v[i]) * add[i] * clampf((absf(v[i]) - a[i]) / (b[i] - a[i]), 0.0, 1.0)
+		return v)
+
+## A round toy with another radius; its rim keeps its shape.
+static func widened(of: String, what: String, add: float, a: float, b: float) -> Mesh:
+	return _reshaped(of, what, "%s|%s|%s" % [add, a, b], func(v: Vector3) -> Vector3:
+		var d := Vector2(v.x, v.z).length()
+		if d < 0.001:
+			return v
+		var k := 1.0 + add * clampf((d - a) / (b - a), 0.0, 1.0) / d
+		return Vector3(v.x * k, v.y, v.z * k))
+
+static func _reshaped(of: String, what: String, how: String, fn: Callable) -> Mesh:
+	var key := "%s|%s|%s" % [of, what, how]
+	if not _pulled.has(key):
+		var from := pick(of, what)
+		var out := ArrayMesh.new()
+		for i in from.get_surface_count():
+			var all := from.surface_get_arrays(i)
+			var at: PackedVector3Array = all[Mesh.ARRAY_VERTEX]
+			for n in at.size():
+				at[n] = fn.call(at[n])
+			all[Mesh.ARRAY_VERTEX] = at
+			out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, all)
+			out.surface_set_material(i, from.surface_get_material(i))
+		_pulled[key] = out
+	return _pulled[key]
 
 ## The shader for a part of a toy, by the name its material got in Blender.
 static func skin(made: Material) -> ShaderMaterial:

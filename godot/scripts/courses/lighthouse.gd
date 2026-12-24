@@ -117,7 +117,7 @@ func _lighthouse(k: Kit) -> void:
 	parts.append([Mats.tube(3.6, 3.9, 0.8, 28), Transform3D(Basis(), Vector3(0, 24.4, 0)), Mats.YELLOW])
 	parts.append([Mats.tube(3.4, 0.2, 3.0, 28), Transform3D(Basis(), Vector3(0, 30.6, 0)), Mats.RED])
 	parts.append([Mats.ball(0.6), Transform3D(Basis(), Vector3(0, 32.3, 0)), Mats.YELLOW])
-	k._mesh(Mats.toy_mesh(parts), Mats.paint(), Transform3D(Basis(), Vector3(tower.x, 0, tower.z)))
+	k.toy("lighthouse", Vector3(tower.x, 0, tower.z))
 	k.solid(parts, Transform3D(Basis(), Vector3(tower.x, 0, tower.z)))
 	k._mesh(Mats.tube(2.3, 2.3, 4.2, 24), Mats.mat(Color("fff6c8"), 0.3, 0.0, Color("ffe98a"), 1.3), Transform3D(Basis(), tower))
 	var wall := Mats.rbox(Vector3(22, 3.4, 0.5), 0.2)

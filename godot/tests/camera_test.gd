@@ -18,7 +18,7 @@ func _ready() -> void:
 	main.autoplay = true
 	var fails := 0
 	for id in ids:
-		seed(5)
+		seed(int(OS.get_environment("SEED")) if OS.has_environment("SEED") else 5)
 		main.start_practice(id)
 		main.intro_t = 0.05
 		await get_tree().create_timer(0.3).timeout

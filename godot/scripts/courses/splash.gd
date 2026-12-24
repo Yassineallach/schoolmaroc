@@ -95,7 +95,7 @@ func _wall(k: Kit, w: Array) -> void:
 		var off: float = (i - 1) * w[2] * 0.3
 		for s in [-1.0, 1.0]:
 			parts.append([Mats.ball(0.2, 10), Transform3D(Basis(), p + (Vector3(off, 0.1, s * 0.62) if w[3] else Vector3(s * 0.62, 0.1, off))), [Mats.EDGE, Color.WHITE, Mats.BLUE][i]])
-	k._mesh(Mats.toy_mesh(parts), Mats.paint())
+	k.toy("sand_wall_b" if w[2] > 5.5 else "sand_wall_a", Vector3(w[0], 0, w[1])).rotation.y = 0.0 if w[3] else PI / 2
 	k.solid(parts)
 
 func _tub(k: Kit, p: Vector3) -> void:
@@ -108,7 +108,7 @@ func _tub(k: Kit, p: Vector3) -> void:
 		var a := i * 2.4
 		var r := 0.32 * sqrt(i) * 1.15
 		parts.append([Mats.ball(0.42, 12), Transform3D(Basis.from_scale(Vector3(1, 1.1, 1)), p + Vector3(cos(a) * r, 1.32 - r * 0.32, sin(a) * r)), cols[i % 5]])
-	k._mesh(Mats.toy_mesh(parts), Mats.paint())
+	k.toy("balloon_tub", p)
 	k.floor_ring(p + Vector3(0, 0.02, 0), 2.9, 0.3, Color("8fdcff"))
 	k.solid(parts, Transform3D.IDENTITY, false, 0.4)
 

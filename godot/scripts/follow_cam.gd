@@ -45,6 +45,7 @@ var dodge := true
 var reach := 1.0
 var lift := 0.0
 var behind_t := 0.0
+var swallowed_t := 0.0
 
 func _ready() -> void:
 	fov = FOV
@@ -172,10 +173,10 @@ func _seen(head: Vector3, pos: Vector3) -> float:
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	return 1.0 if hit.is_empty() else clampf(head.distance_to(hit.position) / head.distance_to(pos) - 0.06, 0.0, 0.99)
 
-func _in_solid(p: Vector3) -> bool:
+func _in_solid(p: Vector3, mask: int) -> bool:
 	var q := PhysicsPointQueryParameters3D.new()
 	q.position = p
-	q.collision_mask = Kit.L_WORLD
+	q.collision_mask = mask
 	q.exclude = ignore
 	return not get_world_3d().direct_space_state.intersect_point(q, 1).is_empty()
 
@@ -258,9 +259,12 @@ func follow(dt: float, target: Vector3, instant := false, moving := false, vel :
 				up = l
 	else:
 		behind_t = 0.0
+		swallowed_t = 0.0
 	if behind_t > 0.0:
-		# never look out from inside a wall
-		buried = _in_solid(head.lerp(pos, reach))
+		# never look out from inside a wall, nor from inside something big that moves; a bar that sweeps past does not count
+		var eye := head.lerp(pos, reach)
+		swallowed_t = swallowed_t + dt if _in_solid(eye, Kit.L_OBST) else 0.0
+		buried = swallowed_t > 0.06 or _in_solid(eye, Kit.L_WORLD)
 	if behind_t > 0.3 or behind_t == 0.0 or buried:         # until then the racer shows as a shape
 		lift = move_toward(lift, up, dt * (7.0 if buried else 2.8 if up > lift else 0.7))
 		reach = move_toward(reach, clampf(want, 0.12, 1.0), dt * (14.0 if buried else 3.5 if want < reach else 0.9))

@@ -182,8 +182,7 @@ func _roll(d: Dictionary, frame: Callable, n: int, free: Array) -> void:
 
 ## One blown-up piece between two welded seams. frame(0..1) goes along it with y ahead; thin at the seams, fat between.
 ## With two colours and `turn`, the piece is a chequer board.
-static func puff(h: Heap, frame: Callable, thin: float, fat: float, a: Color, b: Color, turn := false) -> void:
-	var sides := 12
+static func puff(h: Heap, frame: Callable, thin: float, fat: float, a: Color, b: Color, turn := false, sides := 12) -> void:
 	var steps := 5
 	var last := []
 	for k in steps + 1:
