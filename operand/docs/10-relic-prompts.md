@@ -34,7 +34,7 @@ The 9 illustrations, in reading order (left to right, top row first):
 Cut it:
 
 ```
-python3 tools/slice-sheet.py relics_01.png godot/art/relic_scenes 3x3 64x64 128x128 unit factor summand subtrahend divisor doublet triplet double_doublet successor
+python3 tools/slice-sheet.py --fine relics_01.png godot/art/relic_scenes 3x3 - 104x112 unit factor summand subtrahend divisor doublet triplet double_doublet successor
 ```
 
 ## Sheet 2 of 19: Monotone, Mirror, Sprinter, Strider, Induction, Homogeneous, Half-Line, Negative Balance, Reserve
@@ -63,7 +63,7 @@ The 9 illustrations, in reading order (left to right, top row first):
 Cut it:
 
 ```
-python3 tools/slice-sheet.py relics_02.png godot/art/relic_scenes 3x3 64x64 128x128 monotone mirror trident bipartite induction homogeneous half_line negative_balance reserve
+python3 tools/slice-sheet.py --fine relics_02.png godot/art/relic_scenes 3x3 - 104x112 monotone mirror trident bipartite induction homogeneous half_line negative_balance reserve
 ```
 
 ## Sheet 3 of 19: Limit, Octave, Random Variable, Minimum, Entropy, Prime Chip, Set Theory, Patience, Half-Life
@@ -92,7 +92,7 @@ The 9 illustrations, in reading order (left to right, top row first):
 Cut it:
 
 ```
-python3 tools/slice-sheet.py relics_03.png godot/art/relic_scenes 3x3 64x64 128x128 limit octave random_variable minimum entropy prime_chip set_theory patience half_life
+python3 tools/slice-sheet.py --fine relics_03.png godot/art/relic_scenes 3x3 - 104x112 limit octave random_variable minimum entropy prime_chip set_theory patience half_life
 ```
 
 ## Sheet 4 of 19: Even Function, Odd Function, Identity, Dividend, Recurrence, Composite Streak, Accrual, Monotonic, Decay
@@ -121,7 +121,7 @@ The 9 illustrations, in reading order (left to right, top row first):
 Cut it:
 
 ```
-python3 tools/slice-sheet.py relics_04.png godot/art/relic_scenes 3x3 64x64 128x128 even_function odd_function identity dividend recurrence composite_streak accrual monotonic decay
+python3 tools/slice-sheet.py --fine relics_04.png godot/art/relic_scenes 3x3 - 104x112 even_function odd_function identity dividend recurrence composite_streak accrual monotonic decay
 ```
 
 ## Sheet 5 of 19: Adjacency, Remainder, Sieve, Gradient, Base Case, Assignment, Isotope, Abstention, Perfect Square
@@ -150,7 +150,7 @@ The 9 illustrations, in reading order (left to right, top row first):
 Cut it:
 
 ```
-python3 tools/slice-sheet.py relics_05.png godot/art/relic_scenes 3x3 64x64 128x128 adjacency remainder sieve gradient base_case assignment isotope abstention perfect_square
+python3 tools/slice-sheet.py --fine relics_05.png godot/art/relic_scenes 3x3 - 104x112 adjacency remainder sieve gradient base_case assignment isotope abstention perfect_square
 ```
 
 ## Sheet 6 of 19: Population, First Prime, Pending Primes, Rebate, Conjecture, Practitioner, Capacity, Scratchpad, Annuity
@@ -179,7 +179,7 @@ The 9 illustrations, in reading order (left to right, top row first):
 Cut it:
 
 ```
-python3 tools/slice-sheet.py relics_06.png godot/art/relic_scenes 3x3 64x64 128x128 population first_prime held_primes rebate conjecture practitioner capacity scratchpad annuity
+python3 tools/slice-sheet.py --fine relics_06.png godot/art/relic_scenes 3x3 - 104x112 population first_prime held_primes rebate conjecture practitioner capacity scratchpad annuity
 ```
 
 ## Sheet 7 of 19: Depreciation, Squares, Prime Mult, Gilt Edge, Valuation, Leading Digit, Eight Pending, Null Set, Tolerance
@@ -208,7 +208,7 @@ The 9 illustrations, in reading order (left to right, top row first):
 Cut it:
 
 ```
-python3 tools/slice-sheet.py relics_07.png godot/art/relic_scenes 3x3 64x64 128x128 depreciation squares prime_mult gilt_edge valuation leading_digit eight_held null_set tolerance_mod
+python3 tools/slice-sheet.py --fine relics_07.png godot/art/relic_scenes 3x3 - 104x112 depreciation squares prime_mult gilt_edge valuation leading_digit eight_held null_set tolerance_mod
 ```
 
 ## Sheet 8 of 19: Echo, Absorption, Zero Generator, Modulo Six, Final Term, Fibonacci, Alloy, Small Numbers, Pseudoprime
@@ -237,7 +237,7 @@ The 9 illustrations, in reading order (left to right, top row first):
 Cut it:
 
 ```
-python3 tools/slice-sheet.py relics_08.png godot/art/relic_scenes 3x3 64x64 128x128 echo absorption zero_generator modulo_six final_term fibonacci alloy small_numbers pseudoprime
+python3 tools/slice-sheet.py --fine relics_08.png godot/art/relic_scenes 3x3 - 104x112 echo absorption zero_generator modulo_six final_term fibonacci alloy small_numbers pseudoprime
 ```
 
 ## Sheet 9 of 19: Orbit, Trade-off, Chalkboard, Perfect Number, Astrolabe, Increment, Recurrence Relation, Divergence, Spectrum Reading
@@ -266,7 +266,7 @@ The 9 illustrations, in reading order (left to right, top row first):
 Cut it:
 
 ```
-python3 tools/slice-sheet.py relics_09.png godot/art/relic_scenes 3x3 64x64 128x128 orbit trade_off chalkboard perfect_number astrolabe increment recurrence_relation divergence spectrum_reading
+python3 tools/slice-sheet.py --fine relics_09.png godot/art/relic_scenes 3x3 - 104x112 orbit trade_off chalkboard perfect_number astrolabe increment recurrence_relation divergence spectrum_reading
 ```
 
 ## Sheet 10 of 19: Step Skip, Replication, Nines, Escape Velocity, Gilding, Counterexample, Appreciation, Shrinking Bound, Deficit
@@ -295,7 +295,7 @@ The 9 illustrations, in reading order (left to right, top row first):
 Cut it:
 
 ```
-python3 tools/slice-sheet.py relics_10.png godot/art/relic_scenes 3x3 64x64 128x128 step_skip replication nines escape_velocity gilding counterexample appreciation shrinking_bound deficit
+python3 tools/slice-sheet.py --fine relics_10.png godot/art/relic_scenes 3x3 - 104x112 step_skip replication nines escape_velocity gilding counterexample appreciation shrinking_bound deficit
 ```
 
 ## Sheet 11 of 19: Exponential Growth, Zero Sum, Law of Large Numbers, Capital Rules, Doubling, Exchange, Iteration, Second Step, Diminishing Returns
@@ -324,7 +324,7 @@ The 9 illustrations, in reading order (left to right, top row first):
 Cut it:
 
 ```
-python3 tools/slice-sheet.py relics_11.png godot/art/relic_scenes 3x3 64x64 128x128 exponential_growth zero_sum law_large_numbers capital doubling exchange iteration second_pair diminishing_returns
+python3 tools/slice-sheet.py --fine relics_11.png godot/art/relic_scenes 3x3 - 104x112 exponential_growth zero_sum law_large_numbers capital doubling exchange iteration second_pair diminishing_returns
 ```
 
 ## Sheet 12 of 19: Fizz, Residue Class, Approximation, Last Term, Prime Echo, Breadth, Proof Certificate, Smear, Retrospect
@@ -353,7 +353,7 @@ The 9 illustrations, in reading order (left to right, top row first):
 Cut it:
 
 ```
-python3 tools/slice-sheet.py relics_12.png godot/art/relic_scenes 3x3 64x64 128x128 fizz residue_class approximation last_term prime_echo breadth proof_certificate smear retrospect
+python3 tools/slice-sheet.py --fine relics_12.png godot/art/relic_scenes 3x3 - 104x112 fizz residue_class approximation last_term prime_echo breadth proof_certificate smear retrospect
 ```
 
 ## Sheet 13 of 19: Rough Product, Plus Stone, Minus Arrow, Obelus, Shard Count, Duplicate, Polynomial, Draft Paper, Loaded Die
@@ -382,7 +382,7 @@ The 9 illustrations, in reading order (left to right, top row first):
 Cut it:
 
 ```
-python3 tools/slice-sheet.py relics_13.png godot/art/relic_scenes 3x3 64x64 128x128 rough_product plus_stone minus_arrow obelus shard_count duplicate_mod polynomial draft_paper loaded_die
+python3 tools/slice-sheet.py --fine relics_13.png godot/art/relic_scenes 3x3 - 104x112 rough_product plus_stone minus_arrow obelus shard_count duplicate_mod polynomial draft_paper loaded_die
 ```
 
 ## Sheet 14 of 19: Target Digit, Mixed Pair, Exploit, Survey, Toolsmith, Stargazer, Bootstrap, Absorb Coating, Replicator
@@ -411,7 +411,7 @@ The 9 illustrations, in reading order (left to right, top row first):
 Cut it:
 
 ```
-python3 tools/slice-sheet.py relics_14.png godot/art/relic_scenes 3x3 64x64 128x128 target_digit mixed_pair exploit survey toolsmith stargazer bootstrap absorb_coating replicator
+python3 tools/slice-sheet.py --fine relics_14.png godot/art/relic_scenes 3x3 - 104x112 target_digit mixed_pair exploit survey toolsmith stargazer bootstrap absorb_coating replicator
 ```
 
 ## Sheet 15 of 19: Poverty Line, Nine Pending, Variance, Collection, Ancient Operator, Liquidity, Composition (f∘g), Smallest Prime, Seventh Erasure
@@ -440,7 +440,7 @@ The 9 illustrations, in reading order (left to right, top row first):
 Cut it:
 
 ```
-python3 tools/slice-sheet.py relics_15.png godot/art/relic_scenes 3x3 64x64 128x128 poverty_line nine_held variance collection ancient_operator liquidity composition smallest_prime seventh
+python3 tools/slice-sheet.py --fine relics_15.png godot/art/relic_scenes 3x3 - 104x112 poverty_line nine_held variance collection ancient_operator liquidity composition smallest_prime seventh
 ```
 
 ## Sheet 16 of 19: Duality, Trinity, Tetrad, Order, Uniformity, Leverage, Invariant, Recursion, Qualification
@@ -469,7 +469,7 @@ The 9 illustrations, in reading order (left to right, top row first):
 Cut it:
 
 ```
-python3 tools/slice-sheet.py relics_16.png godot/art/relic_scenes 3x3 64x64 128x128 duality trinity tetrad order uniformity leverage invariant recursion qualification
+python3 tools/slice-sheet.py --fine relics_16.png godot/art/relic_scenes 3x3 - 104x112 duality trinity tetrad order uniformity leverage invariant recursion qualification
 ```
 
 ## Sheet 17 of 19: Proof by Contradiction, Eratosthenes, Gauss, Euler, Hilbert, Cantor, The Calculator, The Multiplier, The Repeater
@@ -498,7 +498,7 @@ The 9 illustrations, in reading order (left to right, top row first):
 Cut it:
 
 ```
-python3 tools/slice-sheet.py relics_17.png godot/art/relic_scenes 3x3 64x64 128x128 contradiction eratosthenes gauss euler hilbert cantor calculator multiplier repeater
+python3 tools/slice-sheet.py --fine relics_17.png godot/art/relic_scenes 3x3 - 104x112 contradiction eratosthenes gauss euler hilbert cantor calculator multiplier repeater
 ```
 
 ## Sheet 18 of 19: The Purist, The Mathematician, Prime Hunter, Cross Product, Exact Change, Large Target, Small Target, Ladder, Arithmetician
@@ -527,7 +527,7 @@ The 9 illustrations, in reading order (left to right, top row first):
 Cut it:
 
 ```
-python3 tools/slice-sheet.py relics_18.png godot/art/relic_scenes 3x3 64x64 128x128 purist mathematician prime_hunter cross_product exact_change large_target small_target palindromist arithmetician
+python3 tools/slice-sheet.py --fine relics_18.png godot/art/relic_scenes 3x3 - 104x112 purist mathematician prime_hunter cross_product exact_change large_target small_target palindromist arithmetician
 ```
 
 ## Sheet 19 of 19: Geometer, Parity Bit, Factorial, Completionist, Floor Function, Paradox
@@ -553,7 +553,7 @@ The 6 illustrations, in reading order (left to right, top row first):
 Cut it:
 
 ```
-python3 tools/slice-sheet.py relics_19.png godot/art/relic_scenes 3x3 64x64 128x128 geometer parity_bit factorial completionist floor_function paradox
+python3 tools/slice-sheet.py --fine relics_19.png godot/art/relic_scenes 3x3 - 104x112 geometer parity_bit factorial completionist floor_function paradox
 ```
 
 ## Redo sheets

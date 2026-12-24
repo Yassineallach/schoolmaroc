@@ -2,6 +2,8 @@
 
 Generate a whole category in a few images instead of one image per asset, then cut each image into
 one game file per asset with `tools/slice-sheet.py`.
+After cutting, `tools/fix-cuts.py` adds what the sheets got wrong: the star on the 18 stronger
+Theorems, the Relic in Construct and the cell on the Tile Lemma.
 
 ## How it works
 
@@ -11,7 +13,7 @@ one game file per asset with `tools/slice-sheet.py`.
 3. Cut it (run from the `operand` folder):
 
    ```
-   python3 tools/slice-sheet.py tools_a.png godot/art/tools 4x4 64x64 128x128 recall probability ...
+   python3 tools/slice-sheet.py --fine tools_a.png godot/art/tools 4x4 - 128x128 recall probability ...
    ```
 
    `4x4` is the sheet's columns × rows, `64x64` the pixel grid each picture is drawn on, `128x128`
@@ -102,7 +104,7 @@ The illustrations, in reading order (left to right, top row first). Each shows w
 Cut it:
 
 ```
-python3 tools/slice-sheet.py tools_a.png godot/art/tools 4x4 64x64 128x128 recall probability star_chart charge toolbox weight variable iron crystal doubling_time coin_flip increment_tool erase copy liquidate gild
+python3 tools/slice-sheet.py --fine tools_a.png godot/art/tools 4x4 - 128x128 recall probability star_chart charge toolbox weight variable iron crystal doubling_time coin_flip increment_tool erase copy liquidate gild
 ```
 
 ## Tools, sheet B (11)
@@ -132,7 +134,7 @@ The illustrations, in reading order (left to right, top row first). Each shows w
 Cut it:
 
 ```
-python3 tools/slice-sheet.py tools_b.png godot/art/tools 4x3 64x64 128x128 nullify double halve complement decrement construct retarget swap_targets lift parenthesis rounding
+python3 tools/slice-sheet.py --fine tools_b.png godot/art/tools 4x3 - 128x128 nullify double halve complement decrement construct retarget swap_targets lift parenthesis rounding
 ```
 
 ### Redo: the four weak Tools from the first run
@@ -157,7 +159,7 @@ The 4 illustrations, in reading order (left to right, top row first):
 Cut it:
 
 ```
-python3 tools/slice-sheet.py tools_redo.png godot/art/tools 2x2 64x64 128x128 variable construct liquidate complement
+python3 tools/slice-sheet.py --fine tools_redo.png godot/art/tools 2x2 - 128x128 variable construct liquidate complement
 ```
 
 ## Anomalies, sheet A (16)
@@ -192,7 +194,7 @@ The 16 illustrations, in reading order (left to right, top row first):
 Cut it:
 
 ```
-python3 tools/slice-sheet.py anomalies_a.png godot/art/anomalies 4x4 64x64 128x128 prime_spawn unity composites gold_mark finish ruin mirror_field monad negation annihilate clone echo_mark fractalize orbit_mark insight_mark duplicate
+python3 tools/slice-sheet.py --fine anomalies_a.png godot/art/anomalies 4x4 - 128x128 prime_spawn unity composites gold_mark finish ruin mirror_field monad negation annihilate clone echo_mark fractalize orbit_mark insight_mark duplicate
 ```
 
 ## Anomalies, sheet B (3)
@@ -214,7 +216,7 @@ The 3 illustrations, in reading order (left to right, top row first):
 Cut it:
 
 ```
-python3 tools/slice-sheet.py anomalies_b.png godot/art/anomalies 2x2 64x64 128x128 genius singularity divide_by_zero
+python3 tools/slice-sheet.py --fine anomalies_b.png godot/art/anomalies 2x2 - 128x128 genius singularity divide_by_zero
 ```
 
 ChatGPT tends to draw the flat Relic badge as a cube; when it does, that part is redrawn by hand
@@ -249,7 +251,7 @@ The 12 illustrations, in reading order (left to right, top row first):
 Cut it:
 
 ```
-python3 tools/slice-sheet.py theorems_a.png godot/art/theorems 4x3 64x64 128x128 pigeonhole pigeonhole_2 discount halving refinement fine_structure recursion_base recursive_step extra_memory anomaly_detector parallax celestial_mechanics
+python3 tools/slice-sheet.py --fine theorems_a.png godot/art/theorems 4x3 - 128x128 pigeonhole pigeonhole_2 discount halving refinement fine_structure recursion_base recursive_step extra_memory anomaly_detector parallax celestial_mechanics
 ```
 
 ## Theorems, sheet B (12)
@@ -281,7 +283,7 @@ The 12 illustrations, in reading order (left to right, top row first):
 Cut it:
 
 ```
-python3 tools/slice-sheet.py theorems_b.png godot/art/theorems 4x3 64x64 128x128 induction_step strong_induction scrap_paper recycling tool_supply tool_monopoly star_catalog sky_survey interest_bound unbounded_growth empty_set power_set
+python3 tools/slice-sheet.py --fine theorems_b.png godot/art/theorems 4x3 - 128x128 induction_step strong_induction scrap_paper recycling tool_supply tool_monopoly star_catalog sky_survey interest_bound unbounded_growth empty_set power_set
 ```
 
 ## Theorems, sheet C (12)
@@ -313,7 +315,7 @@ The 12 illustrations, in reading order (left to right, top row first):
 Cut it:
 
 ```
-python3 tools/slice-sheet.py theorems_c.png godot/art/theorems 4x3 64x64 128x128 tile_market coated_market regression deep_regression counterproof reformulation working_memory extended_memory brackets nested_brackets estimation error_bound
+python3 tools/slice-sheet.py --fine theorems_c.png godot/art/theorems 4x3 - 128x128 tile_market coated_market regression deep_regression counterproof reformulation working_memory extended_memory brackets nested_brackets estimation error_bound
 ```
 
 ## Bosses, sheet A (12)
@@ -346,7 +348,7 @@ The 12 portraits, in reading order (left to right, top row first):
 Cut it:
 
 ```
-python3 tools/slice-sheet.py bosses_a.png godot/art/bosses 4x3 64x64 128x128 eraser tax fog bound veil reducer integer murk long_line absolute drought prohibition
+python3 tools/slice-sheet.py --fine bosses_a.png godot/art/bosses 4x3 - 128x128 eraser tax fog bound veil reducer integer murk long_line absolute drought prohibition
 ```
 
 ## Bosses, sheet B (12)
@@ -379,7 +381,7 @@ The 12 portraits, in reading order (left to right, top row first):
 Cut it:
 
 ```
-python3 tools/slice-sheet.py bosses_b.png godot/art/bosses 4x3 64x64 128x128 shackle injective constant sieve_boss recurrence_boss memory singular abstainer toll halving_boss mask permutation
+python3 tools/slice-sheet.py --fine bosses_b.png godot/art/bosses 4x3 - 128x128 shackle injective constant sieve_boss recurrence_boss memory singular abstainer toll halving_boss mask permutation
 ```
 
 ## Bosses, sheet C (12)
@@ -412,7 +414,7 @@ The 12 portraits, in reading order (left to right, top row first):
 Cut it:
 
 ```
-python3 tools/slice-sheet.py bosses_c.png godot/art/bosses 4x3 64x64 128x128 sacrifice infinity null_function fixed_point divider purist_boss repeater_boss inverter prime_master examiner obelus_boss ordinal
+python3 tools/slice-sheet.py --fine bosses_c.png godot/art/bosses 4x3 - 128x128 sacrifice infinity null_function fixed_point divider purist_boss repeater_boss inverter prime_master examiner obelus_boss ordinal
 ```
 
 ## Lemmas, sheet A (12)
@@ -445,7 +447,7 @@ The 12 icons, in reading order (left to right, top row first):
 Cut it:
 
 ```
-python3 tools/slice-sheet.py lemmas_a.png godot/art/lemmas 4x3 32x32 96x96 uncommon_l rare_l inverse_l etched_l prismatic_l fractal_l investment_l theorem_l boss_l tile_l toolkit_l orbit_l
+python3 tools/slice-sheet.py --fine lemmas_a.png godot/art/lemmas 4x3 - 128x128 uncommon_l rare_l inverse_l etched_l prismatic_l fractal_l investment_l theorem_l boss_l tile_l toolkit_l orbit_l
 ```
 
 ## Lemmas, sheet B (12)
@@ -478,7 +480,7 @@ The 12 icons, in reading order (left to right, top row first):
 Cut it:
 
 ```
-python3 tools/slice-sheet.py lemmas_b.png godot/art/lemmas 4x3 32x32 96x96 modifier_l handy_l garbage_l anomaly_l coupon_l double_l juggle_l d6_l topup_l speed_l orbital_l economy_l
+python3 tools/slice-sheet.py --fine lemmas_b.png godot/art/lemmas 4x3 - 128x128 modifier_l handy_l garbage_l anomaly_l coupon_l double_l juggle_l d6_l topup_l speed_l orbital_l economy_l
 ```
 
 ## Rule Variants, sheet A (12)
@@ -510,7 +512,7 @@ The 12 illustrations, in reading order (left to right, top row first):
 Cut it:
 
 ```
-python3 tools/slice-sheet.py variants_a.png godot/art/variants 4x3 64x64 128x128 draft proof capital efficiency abstract toolkit orbital anomalous composite binary merchant wide
+python3 tools/slice-sheet.py --fine variants_a.png godot/art/variants 4x3 - 128x128 draft proof capital efficiency abstract toolkit orbital anomalous composite binary merchant wide
 ```
 
 ## Rule Variants, sheet B (8)
@@ -539,7 +541,7 @@ The 8 illustrations, in reading order (left to right, top row first):
 Cut it:
 
 ```
-python3 tools/slice-sheet.py variants_b.png godot/art/variants 3x3 64x64 128x128 stereo equilibrium random addition multiplication chaos repetition purist
+python3 tools/slice-sheet.py --fine variants_b.png godot/art/variants 3x3 - 128x128 stereo equilibrium random addition multiplication chaos repetition purist
 ```
 
 ## Upgrades (12): Planets and Moons
@@ -570,7 +572,7 @@ The 12 worlds, in reading order (left to right, top row first):
 Cut it:
 
 ```
-python3 tools/slice-sheet.py upgrades.png godot/art/upgrades 4x3 64x64 128x128 planet_scatter planet_parity planet_sequence planet_prime_set planet_progression planet_geometric moon_simple moon_mixed moon_sum moon_product moon_difference moon_quotient
+python3 tools/slice-sheet.py --fine upgrades.png godot/art/upgrades 4x3 - 128x128 planet_scatter planet_parity planet_sequence planet_prime_set planet_progression planet_geometric moon_simple moon_mixed moon_sum moon_product moon_difference moon_quotient
 ```
 
 ## Packs (5)
@@ -596,7 +598,7 @@ The 5 packets, in order from left to right:
 Cut it:
 
 ```
-python3 tools/slice-sheet.py packs.png godot/art/packs 5x1 64x80 128x160 toolkit_p orbit_p anomaly_p tile_p modifier_p
+python3 tools/slice-sheet.py --fine packs.png godot/art/packs 5x1 - 128x160 toolkit_p orbit_p anomaly_p tile_p modifier_p
 ```
 
 ---
