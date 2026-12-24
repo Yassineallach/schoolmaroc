@@ -40,6 +40,8 @@ contrast (`Palette.text_on`). Touch targets are at least 48 dp.
 The game is landscape only, either way up. The board fills the screen and the current room sits in the
 middle of it at full height. A swipe anywhere moves, and a finger left down keeps moving. Undo, redo and
 restart are under the left thumb. The map uses the same layout, and its view walks along with the player.
+Hard nuts holds 43 levels, so its room is 15 cells wide and not 9. The view shows it a part at a time, at the size of
+every other world, because smaller boxes would be hard to tap.
 
 Music and sounds each have a volume bar, painted like the switches, where nothing is off. Both ends are easy to
 hit with a thumb, and the sound changes while the finger moves. A game controller reaches everything. The words on

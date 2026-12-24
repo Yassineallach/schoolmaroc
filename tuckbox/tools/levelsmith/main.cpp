@@ -499,11 +499,15 @@ static void mutate(Proto& p, const Recipe& rc, Rng& g) {
   }
 }
 
+const int VAST = 50;  // moves from which a puzzle counts as a long one
+
 struct Tally { uint8_t turns = 0; array<uint8_t, EVENTS> n{}; int16_t last = -1; };
 
 static double worth(const Tally& t, int depth, const Recipe& rc) {
-  auto upTo = [&](int e, int most) { return min<int>(t.n[e], most); };
-  double s = 2.5 * min<int>(t.turns, 9) + 1.5 * min<int>(t.n[ENTER] + t.n[EXIT], 6) + 3.0 * min<int>(t.n[BOXENTER] + t.n[BOXEXIT], 5);
+  // A long puzzle has to go on being about something, so its later ideas count as well.
+  const int far = rc.minLen >= VAST ? 3 : 1;
+  auto upTo = [&](int e, int most) { return min<int>(t.n[e], most * (far > 1 ? 2 : 1)); };
+  double s = 2.5 * min<int>(t.turns, 9 * far) + 1.5 * min<int>(t.n[ENTER] + t.n[EXIT], 6 * far) + 3.0 * min<int>(t.n[BOXENTER] + t.n[BOXEXIT], 5 * far);
   s += 8.0 * upTo(EAT, 2) + 10.0 * upTo(INFOUT, 1) + 10.0 * upTo(EPSIN, 1) + 5.0 * upTo(SIDE, 3);
   s += 6.0 * upTo(CROSS, 3) + 5.0 * upTo(ASIDE, 2) + 4.0 * upTo(FLIP, 4) + 8.0 * upTo(POSSESS, 4);
   s += 12.0 * upTo(INFOUT2, 1) + 12.0 * upTo(EPSIN2, 1) + 8.0 * upTo(EXTRUDE, 3) + 5.0 * upTo(INNER, 4) + 8.0 * upTo(SWAP, 3);
@@ -754,7 +758,7 @@ static int make(const char* file, const string& name, int count, double seconds,
   if (!got) { cerr << "no recipe " << name << "\n"; return 1; }
   if (hi) { rc.minLen = lo; rc.maxLen = hi; }
   // Long solutions need room to look around in.
-  const bool vast = lo >= 50;
+  const bool vast = lo >= VAST;
   const size_t seek = vast ? 60000 : 15000, prove = vast ? 400000 : 100000;
   mutex mu;
   vector<pair<double, string>> results;
@@ -797,6 +801,22 @@ static int make(const char* file, const string& name, int count, double seconds,
       string sol = solveLen(done, 400000);
       if ((int)sol.size() < rc.minLen || idle(done, sol)) continue;
       string kin = to_string(seed) + "." + to_string(id) + "." + to_string(round);
+      if (vast) {  // stretch it for as long as that works, and keep only the last
+        double score = top.score;
+        for (int tries = 0; tries < 160 && (int)sol.size() < rc.maxLen && spent() < seconds * 1.4; tries++) {
+          Proto q = done; mutate(q, rc, g);
+          if (!valid(q)) continue;
+          Recipe more = rc; more.minLen = (int)sol.size() + 4;
+          Found f = evaluate(q, more, seek);
+          if (f.score < score - 6 || (int)f.sol.size() < more.minLen || idle(f.p, f.sol)) continue;
+          Proto neat = tidy(f.p, rc, prove);
+          string s = solveLen(neat, prove);
+          if ((int)s.size() < more.minLen || idle(neat, s) || !essential(neat, rc, prove)) continue;
+          done = neat; sol = s; score = f.score; tries = 0;
+        }
+        keep(done, sol, score, kin, id);
+        continue;
+      }
       keep(done, sol, top.score, kin, id);
       // The same rooms again with one thing moved, to ask for more.
       Recipe more = rc; more.minLen = (int)sol.size() + 5; more.maxLen = (int)sol.size() + 20;

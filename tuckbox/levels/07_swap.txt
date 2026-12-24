@@ -17,60 +17,6 @@ room B
 #####
 solution lllluldrdl
 
-level swap-2
-room A
-###B###
-#.Ayp.#
-#.....#
-#.....#
-#.....#
-#.....#
-###.###
-room B
-##.##
-#####
-##*##
-##*##
-##@##
-solution dlllurdruuuu
-
-level swap-3
-room A
-=========
-=========
-#########
-#########
-.###*p*AB
-#########
-#########
-=========
-=========
-room B
-#####
-#...#
-..y.#
-#..*#
-#####
-over A 5 4 @
-solution rrrrurrdllllrllrrr
-
-level swap-4
-room A
-###B###
-#..A..#
-#.....#
-#......
-#..p..#
-#..y.*#
-###.###
-room B
-##.##
-#*..#
-#@...
-#...#
-##.##
-solution ldrrldduuuuruldl
-
 level swap-5
 room A
 #######
@@ -88,6 +34,25 @@ room B
 ##.##
 solution urrrrdulldrrlddrulurrrr
 
+level swap-14
+room A
+=========
+=========
+####B####
+#.y.*.A.#
+....@....
+#...p...#
+#########
+=========
+=========
+room B
+#####
+#####
+...*.
+#..*#
+##.##
+solution urrrulldluuulurddurrurrdr
+
 level swap-6
 room A
 ###.###
@@ -104,6 +69,47 @@ room B
 #####
 ##.##
 solution rdrruldlddrdlulddddddulldrurdddu
+
+level swap-15
+room A
+###.###
+#.....#
+#....A#
+......B
+#....p#
+##....#
+###.###
+room B
+##.##
+#.C##
+...##
+#**##
+##.##
+room C
+#####
+#####
+@###.
+#####
+##.##
+solution urrrudlllluurdldrrrurudldlrr
+
+level swap-16
+twin T A
+room A
+#######
+#..p.*#
+#....@#
+#####..
+#.....#
+#..A.T#
+###B###
+room B
+##.##
+#...#
+#...#
+#*y.#
+#####
+solution rrdddlldddrddluuuuruldluurulllrrrruu
 
 level swap-7
 room A

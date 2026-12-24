@@ -16,22 +16,6 @@ room A
 #.###
 solution uuudldrrrrddduu
 
-level door-2
-room O
-######
-#..*@#
-##A.##
-##..##
-#....#
-######
-room A
-#####
-#...#
-#p..#
-.....
-#...#
-solution ddduuulllrdruurrr
-
 level door-3
 room O
 #######
@@ -56,29 +40,24 @@ room B
 over A 2 2 @
 solution dlllurrrrrurrddduul
 
-level door-4
+level door-14
 room O
-#######
-#...###
-#...###
-#...p.#
-#....A#
-#...B*#
-#######
+########
+#......#
+#......#
+#......#
+#......#
+#......#
+#.p..A*#
+########
 room A
-#@*##
-#y.##
-#..##
-.y.##
 #####
-room B
-##.##
+y...#
+.....
+y.@*#
 #####
-#####
-#####
-#####
-over O 4 5 *
-solution rdddddluuudddllullldruurrrddlddrulu
+over O 5 6 *
+solution rrrrrullulldrrrrurdldlrr
 
 level door-5
 room O
@@ -140,6 +119,30 @@ room A
 #.#.#
 over A 3 1 *
 solution dluurulldddldrdruurulllulldrdruddd
+
+level door-4
+room O
+#######
+#...###
+#...###
+#...p.#
+#....A#
+#...B*#
+#######
+room A
+#@*##
+#y.##
+#..##
+.y.##
+#####
+room B
+##.##
+#####
+#####
+#####
+#####
+over O 4 5 *
+solution rdddddluuudddllullldruurrrddlddrulu
 
 level door-8
 side

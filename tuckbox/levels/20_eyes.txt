@@ -11,37 +11,6 @@ room O
 #######
 solution rrrr
 
-level eyes-2
-room O
-#######
-###@..#
-###...#
-#.zyp.#
-###...#
-###*..#
-#######
-over O 3 3 *
-solution ulddullrrrrluul
-
-level eyes-5
-room O
-#######
-#######
-#######
-#.....#
-#.....#
-#Ap.zz#
-#######
-room A
-#####
-#####
-...@*
-#####
-##.##
-over O 1 5 *
-over O 2 5 *
-solution rrrllllllllrrr
-
 level eyes-3
 eyes A
 eyes B
@@ -66,30 +35,23 @@ room B
 over O 5 2 *
 solution rrudlllulrrrrddulurl
 
-level eyes-13
+level eyes-10
 eyes A
-eyes B
 room O
 #######
-###.###
-###p###
-#.yA..#
-###B###
-###.###
+#######
+#######
+#######
+#..w..#
+#y.A.p#
 #######
 room A
 #####
 #...#
-.....
-#*@.#
-##.##
-room B
-##.##
-#...#
-#...#
+.@...
+#*..#
 #####
-#####
-solution ddddduuuullrruudddddldrrrurdrdl
+solution lluldlrrurdlurrrurrdluld
 
 level eyes-6
 eyes A
@@ -116,6 +78,108 @@ over O 1 3 @
 over O 1 4 *
 solution uuldddddldrdduullrdruuuuruuld
 
+level eyes-11
+eyes A
+room O
+#######
+#.....#
+#.....#
+#.p#Ay#
+#..*..#
+#.....#
+#######
+room A
+#####
+#*@.#
+#...#
+#...#
+##.##
+solution urrrdduldruuuddddlurldluuurul
+
+level eyes-13
+eyes A
+eyes B
+room O
+#######
+###.###
+###p###
+#.yA..#
+###B###
+###.###
+#######
+room A
+#####
+#...#
+.....
+#*@.#
+##.##
+room B
+##.##
+#...#
+#...#
+#####
+#####
+solution ddddduuuullrruudddddldrrrurdrdl
+
+level eyes-17
+eyes A
+eyes B
+room O
+#######
+####.##
+#*.A.B#
+#*.p.y#
+#.....#
+#######
+#######
+room A
+#####
+##.##
+##.#.
+##.##
+#####
+room B
+###
+*@.
+###
+solution udrrudlldrrlluurdlllrdurulll
+
+level eyes-18
+eyes A
+room O
+#######
+#..#.*#
+#..#..#
+#A..py#
+#.....#
+#.....#
+#######
+room A
+##.##
+#####
+@###*
+#####
+#####
+solution dllluuuddrrrrllllddrulrrrurdduuulur
+
+level eyes-12
+eyes A
+room O
+#######
+#..#@*#
+#..#..#
+#y.pA.#
+#..#..#
+#..#..#
+#######
+room A
+##.##
+#...#
+#...*
+#...#
+##.##
+solution rrdlullulddduurrruruldruulurrdlddlu
+
 level eyes-4
 eyes A
 eyes B
@@ -138,60 +202,6 @@ room B
 ##.
 #*#
 solution uuldddddldrdduullrdruuuuuuurdlrrurdddd
-
-level eyes-10
-eyes A
-room O
-#######
-#######
-#######
-#######
-#..w..#
-#y.A.p#
-#######
-room A
-#####
-#...#
-.@...
-#*..#
-#####
-solution lluldlrrurdlurrrurrdluld
-
-level eyes-11
-eyes A
-room O
-#######
-#.....#
-#.....#
-#.p#Ay#
-#..*..#
-#.....#
-#######
-room A
-#####
-#*@.#
-#...#
-#...#
-##.##
-solution urrrdduldruuuddddlurldluuurul
-
-level eyes-12
-eyes A
-room O
-#######
-#..#@*#
-#..#..#
-#y.pA.#
-#..#..#
-#..#..#
-#######
-room A
-##.##
-#...#
-#...*
-#...#
-##.##
-solution rrdlullulddduurrruruldruulurrdlddlu
 
 level eyes-14
 side

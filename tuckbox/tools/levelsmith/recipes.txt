@@ -1651,3 +1651,36 @@ goals y
 ban cross eat inf eps
 need side
 len 12 60
+
+; Lost and found, with more to do than the losing
+recipe lost-h
+outer 0
+room A 7 A
+room B 5 A
+crates 1 A
+player A
+goals yB
+need inf
+walls 0.2
+len 16 44
+recipe lost-i
+outer 0
+room A 7 B
+room B 5 A
+crates 1 AB
+player A
+goals yB
+need inf
+walls 0.2
+len 16 44
+recipe lost-k
+outer 0
+room A 7 A
+room B 5 A
+room C 3 AB
+crates 0
+player A
+goals BC
+need inf
+walls 0.2
+len 16 44

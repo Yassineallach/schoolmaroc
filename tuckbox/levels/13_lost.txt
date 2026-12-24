@@ -21,100 +21,6 @@ over O 3 6 @
 over O 4 6 *
 solution lllr
 
-level lost-2
-twin T A
-room O
-#########
-#...#..@#
-#...#...#
-#...#...#
-#...#...#
-#...#...#
-#...#...#
-#.Ay...*#
-#########
-room A
-#####
-#.###
-.p##T
-#.###
-#####
-solution llrrrrruuuuuur
-
-level lost-3
-twin T A
-room O
-########
-#......#
-#......#
-#.p#####
-#..#####
-#.....*#
-#...BAy#
-########
-room A
-##@##
-#..##
-...#T
-#..##
-#####
-room B
-#.#
-.#.
-#.#
-over O 6 6 *
-solution ddrdrrrrdruuu
-
-level lost-5
-twin T A
-room O
-########
-#..#yB.#
-#..#.A.#
-#..#...#
-#..#...#
-#.p#...#
-#......#
-########
-room A
-##T##
-#####
-.###*
-#####
-##.##
-room B
-#.#
-##.
-#.#
-over O 5 1 @
-over O 4 1 *
-solution drruuurruldlurrul
-
-level lost-6
-twin T A
-room O
-#########
-#.......#
-#.......#
-#.......#
-#.......#
-#.......#
-#AB.....#
-#*y.p...#
-#########
-room A
-##*##
-#####
-#...#
-#####
-##T##
-room B
-###
-##.
-#.#
-over O 2 7 @
-solution llurululddrd
-
 level lost-4
 twin T A
 room O
@@ -162,6 +68,77 @@ room B
 #.#
 over O 2 5 @
 solution dlllruulldurrdluldrd
+
+level lost-14
+room A
+###@###
+#.pBAC#
+#..*..#
+#......
+#.....#
+#.....#
+###.###
+room B
+#####
+#####
+.###.
+#####
+#####
+room C
+###
+.#.
+#.#
+over A 5 1 *
+solution drrrdrrldludllurdrdddddu
+
+level lost-15
+room A
+#######
+#.#...#
+#.#B..#
+..#A..#
+#p#...#
+#@*...#
+###.###
+room B
+##.##
+#####
+#####
+#####
+#####
+solution drruruuuldddrdlddlurrrrrdd
+
+level lost-16
+room A
+###.###
+#*@...#
+#.#####
+..yA..#
+#.B...#
+#.y.p.#
+#######
+room B
+#.#
+###
+#.#
+solution llurruldlluuddrrullllurdddddl
+
+level lost-17
+room A
+#######
+#....*#
+#...pB#
+....*.@
+#.....#
+#.....#
+#######
+room B
+#####
+#####
+#..##
+#.A##
+##y##
+solution drudllllllurdddldrlddrululllllr
 
 level lost-9
 side

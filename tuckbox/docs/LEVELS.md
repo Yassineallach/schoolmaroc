@@ -35,7 +35,8 @@ ignored.
   Next door, Open plan, Long boxes, Mirror, Deep sky and Hard nuts (`tray-`, `door-`, `next-`, `open-`, `long-`, `mirror-`, `deep-`,
   `nuts-`) may open elsewhere, or use even sizes.
 - A room can be a single cell, `.`, which is entered and left through any side.
-- The map has room for 13 main levels and 6 extras in each world.
+- The map has room for 13 main levels and 6 extras in each world. A world with more gets a bigger room, for up to
+  40 and 6. Only Hard nuts does.
 - `side` marks an extra: optional, numbered apart, and listed after the main levels of its file.
 - `solution` is a shortest solution in `u r d l`. Never type it: `levelsmith stamp FILE` writes it.
 - Level ids are save keys. Reorder freely, but do not rename a published level.
@@ -49,6 +50,9 @@ ignored.
 One name under `need` is an idea and not a rule: `swap` means that a room holding itself stops doing so and
 another room starts. Nothing in the game knows the word. The script uses it to refuse levels that can avoid it.
 
+Given a MIN of 50 or more, `make` looks for long puzzles: later turns and ideas count for as much as early ones, and
+a good puzzle is changed again and again for as long as it gets longer.
+
 `make` evolves random layouts for the given seconds and keeps those where the rules named under
 `need` are unavoidable. `truly` also asks that the level plays differently without its mirrors, because
 one mirrored box alone is the same as a box with its contents swapped. It finds candidates. Someone
@@ -56,6 +60,6 @@ still has to pick.
 
 Each try starts from one room outline and keeps it. `PUZZLES.md` says why, and how a world is put in order.
 
-358 of the 390 levels were chosen by script from what `make` found, and 32 are older ones that were kept.
-The script wants a few short levels to open each world, a mix of outlines, no rule used before the world
+Nearly all of the 414 levels were chosen by script from what `make` found. About 20 are older ones that were kept.
+The script wants one easy level to open each world, a step up, then nothing under 24 moves, a mix of outlines, no rule used before the world
 that teaches it, and no two in a world whose solutions are nearly the same when turned or mirrored. They are proven solvable. Nobody has playtested them yet.

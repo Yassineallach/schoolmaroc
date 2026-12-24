@@ -11,64 +11,6 @@ room O
 #######
 solution rll
 
-level push-2
-room O
-#######
-#...###
-#.....#
-#.....#
-#..p..#
-#*yyy.#
-#######
-over O 4 5 @
-over O 2 5 *
-over O 3 5 *
-solution rrdl
-
-level push-10
-room O
-######
-#*y*##
-#.y..#
-#....#
-#.p.##
-######
-over O 2 1 @
-solution uruuldldrdruulu
-
-level push-4
-room O
-#######
-#.....#
-#.....#
-#..y..#
-#py..*#
-#.*@..#
-#######
-solution uurrdldrrdl
-
-level push-3
-room O
-#######
-#..*###
-#...###
-#.y...#
-#..p.@#
-#######
-#######
-solution luulurdrdrrd
-
-level push-5
-room O
-#######
-#..@*.#
-#*....#
-#..yyp#
-#*.y..#
-#.....#
-#######
-solution ldludlurulur
-
 level push-11
 room O
 #######
@@ -79,6 +21,67 @@ room O
 #..#..#
 #######
 solution ulurddlddruuulurr
+
+level push-14
+room O
+########
+#@p....#
+#*...y.#
+#y.....#
+#y.....#
+#*.....#
+##....##
+########
+over O 1 3 *
+solution rrrrdlluldddldlurrrdlluuuul
+
+level push-15
+room O
+#########
+#......*#
+#..yyp..#
+#.......#
+#######@#
+#.......#
+#.......#
+#......*#
+#########
+solution ulldrrllldrrrrulurdrdddduu
+
+level push-16
+room O
+#######
+#*@#**#
+#..#..#
+#.....#
+#yy.py#
+#.....#
+#######
+solution druuudddllludluuudrrdruudlluu
+
+level push-17
+room O
+#########
+#*.y@***#
+#yy.#...#
+#...#...#
+#...#...#
+#.p.#...#
+#..y#...#
+#...#...#
+#########
+solution uulururdddldddruuuuluurlddrulurr
+
+level push-18
+room O
+#######
+#..y*.#
+#..y@p#
+#...*.#
+###y..#
+###.*.#
+#######
+solution ulldldrurdrddlluurdullulurrdldrur
 
 level push-6
 side

@@ -30,6 +30,7 @@ const WORLDS: Array[Dictionary] = [
 	{"file": "25_nuts", "name": "Hard nuts", "color": "a65394"},
 	{"file": "26_appendix", "name": "Odds and ends", "color": "c98a5a"},
 ]
+const CHALLENGE := "25_nuts"
 ## Main levels open past the last solved one, so one hard puzzle never stops play.
 const LOOKAHEAD := 2
 ## Shown beside the board, because these levels bend a rule learned earlier.
@@ -91,9 +92,12 @@ static func is_complete(world: int) -> bool:
 
 ## A world opens once two thirds of the main levels of the one before are solved.
 ## A world with solved levels stays open, so adding one before it locks nobody out.
+## Nothing waits for the final challenge: the world after it opens along with it.
 static func is_world_open(world: int) -> bool:
 	if world == 0 or Progress.open_all or solved_count(world, false) + solved_count(world, true) > 0:
 		return true
+	if WORLDS[world - 1].file == CHALLENGE:
+		return is_world_open(world - 1)
 	return is_world_open(world - 1) and solved_count(world - 1, false) * 3 >= main_count(world - 1) * 2
 
 
@@ -102,6 +106,8 @@ static func is_level_open(world: int, index: int) -> bool:
 		return true
 	if not is_world_open(world):
 		return false
+	if WORLDS[world].file == CHALLENGE and is_side(world, index):
+		return true  # its extras are the shorter ones, for when the path is stuck
 	var unsolved_before := 0
 	for i in index:
 		if not is_side(world, i) and not Progress.is_solved(levels(world)[i].id):

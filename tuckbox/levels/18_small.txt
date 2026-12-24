@@ -17,74 +17,6 @@ over O 4 4 *
 over O 1 4 *
 solution dlrrl
 
-level small-2
-room O
-######
-#.By##
-##.p##
-##Ay##
-##.*##
-######
-room A
-*
-room B
-*
-over O 3 2 @
-over O 3 1 *
-solution lulrdrdlduuulrdr
-
-level small-3
-room O
-#######
-#*BAp.#
-#*....#
-#.....#
-##...##
-##...##
-#######
-room A
-.
-room B
-##.##
-#...#
-#y...
-#*@.#
-##.##
-solution llllulduldrddu
-
-level small-4
-room O
-#######
-#...p*#
-#....*#
-#.....#
-#...CB#
-#...A*#
-#######
-room A
-.
-room B
-.
-room C
-@
-solution ddlddruudrduuluulrr
-
-level small-5
-twin T A
-room O
-#######
-#@.T.##
-#...y##
-#.....#
-#..p.B#
-#*...A#
-#######
-room A
-*
-room B
-.
-solution urrdulullurdruluurdldlluuuul
-
 level small-7
 room O
 ########
@@ -103,6 +35,78 @@ room C
 @
 over O 3 1 *
 solution uulurdruuulddldrdruuuul
+
+level small-15
+room O
+#######
+#######
+#######
+#.....#
+#.....#
+#.pAB*#
+#######
+room A
+.
+room B
+#####
+#...#
+@*y.#
+#...#
+#####
+over O 4 5 *
+solution urdrrrurrdllllulldlrrurdr
+
+level small-16
+room O
+#######
+#.....#
+#..C..#
+#####*#
+#.pBA@#
+#....*#
+#######
+room A
+*
+room B
+.
+room C
+.
+solution rdruruuulldlrrurddddlulrrdu
+
+level small-5
+twin T A
+room O
+#######
+#@.T.##
+#...y##
+#.....#
+#..p.B#
+#*...A#
+#######
+room A
+*
+room B
+.
+solution urrdulullurdruluurdldlluuuul
+
+level small-17
+room O
+#######
+##**B.#
+##....#
+#...A.#
+#.....#
+#...p.#
+#######
+room A
+.
+room B
+##.##
+#...#
+#.y*@
+#...#
+#####
+solution uuruullllulldrrrrddrruullrrdldluul
 
 level small-12
 room O

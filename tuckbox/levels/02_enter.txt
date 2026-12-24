@@ -17,75 +17,6 @@ room A
 #####
 solution rrrrrr
 
-level enter-2
-room O
-#######
-#######
-#######
-#@py.A#
-#######
-#######
-#######
-room A
-#####
-#...#
-..*.#
-#...#
-#####
-solution rrrrlllll
-
-level enter-5
-room O
-#######
-#..y..#
-#...A*#
-#.....#
-#...y.#
-#...p.#
-#######
-room A
-##.##
-#...#
-...*.
-#...#
-##@##
-solution uuullurrrrrdd
-
-level enter-4
-room O
-#######
-#.....#
-#y....#
-#A....#
-#p....#
-#.....#
-#######
-room A
-##.##
-#...#
-#@..#
-#*..#
-#####
-solution ruuuldddddrdluld
-
-level enter-3
-room O
-########
-##.#####
-#......#
-#.@Ap..#
-#......#
-#......#
-########
-########
-room A
-#####
-#.y*#
-#.y..
-#..*#
-#####
-solution lllldlluurdldrurrr
-
 level enter-6
 room O
 ########
@@ -104,23 +35,40 @@ room A
 ##.##
 solution rdddluuuuuuluurldrrrl
 
-level enter-12
+level enter-16
 room O
-########
-#.....@#
-#.....p#
-#..##..#
-#..##..#
-#..##.A#
-#..##..#
-########
+######
+#....#
+#pAy.#
+#.####
+#....#
+######
 room A
 ##.##
-#**.#
-#yy.#
+#*@.#
 #...#
-##.##
-solution dddddrddludluruuuluurddduuuuu
+#...#
+#####
+solution urrrdlulldurrdlulddddrddlurul
+
+level enter-17
+room O
+########
+#..Ap..#
+#......#
+#......#
+########
+########
+########
+########
+room A
+#####
+#...#
+.yy..
+#.*.#
+##*##
+over A 2 2 @
+solution dluuruuldrrrdllurrrrrurd
 
 level enter-10
 room O
@@ -141,6 +89,41 @@ room A
 ###.###
 solution rrulllllulddldrlddrrddrdllul
 
+level enter-18
+room O
+#######
+##.A.##
+##.y.##
+#.p.y##
+##...##
+##...##
+#######
+room A
+##.##
+#*@*#
+....#
+#...#
+##.##
+solution ruuulurlllrdddruuuuruldluru
+
+level enter-12
+room O
+########
+#.....@#
+#.....p#
+#..##..#
+#..##..#
+#..##.A#
+#..##..#
+########
+room A
+##.##
+#**.#
+#yy.#
+#...#
+##.##
+solution dddddrddludluruuuluurddduuuuu
+
 level enter-11
 room O
 ######
@@ -156,6 +139,26 @@ room A
 #..##
 ##.##
 solution uuuulullrdruuluurddduulllrlddrulurr
+
+level enter-19
+room O
+########
+#..y..*#
+#..p...#
+#......#
+#.....*#
+###y.###
+###A.###
+########
+room A
+###@###
+#.....#
+#.....#
+#.....#
+#.....#
+#######
+#######
+solution dddddrddluuuuuuluurrrllddldrrrldld
 
 level enter-13
 side

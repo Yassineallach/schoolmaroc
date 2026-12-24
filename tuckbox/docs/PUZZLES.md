@@ -28,23 +28,29 @@ pairs, and goals sit side by side. Loose wall blocks are rare.
 Counted from two published lists of solutions ([one][steamah], [two][gamepretty]). They cover all 364 levels.
 The solutions were typed in by players, so they are not always the shortest.
 
-| | Original | Tuckbox 0.8.0 | Tuckbox 0.9.0 | Tuckbox 0.10.0 | Tuckbox 0.11.0 | Tuckbox 0.12.0 |
-|---|---|---|---|---|---|---|
-| Levels | 364 | 364 | 364 | 364 | 377 | 390 |
-| Worlds | 24 places, one of them without levels. The other 23 hold 3 to 38 | 24, holding 13 to 19 | 24, holding 13 to 19 | 24, holding 13 to 19 | 25, holding 13 to 19 | 26, holding 13 to 19 |
-| Optional levels | 154 (42%) | 97 (27%) | 156 (43%) | 156 (43%) | 162 (43%) | 168 (43%) |
-| Typical main level | 39 moves as typed, not counting the Challenge world | 17 moves at best | 19 moves at best, 28 after the first four of each world | 22 moves at best, 29 after the first four of each world | 22 moves at best, 29 after the first four of each world | 22 moves at best, 29 after the first four of each world |
-| Corners in the biggest room | about 4 to 8, judged by eye from the slides | 14.7 | 9.0 | 9.0 | 9.0 | 9.0 |
-| Loose wall blocks per level | almost none, judged by eye | 0.9 | 0.1 | 0.1 | 0.1 | 0.1 |
-| Mirrored room outline | most, judged by eye | 28% | 82% | 82% | 82% | 82% |
-| First four main levels of a world | 35 moves as typed | not counted | 9 moves at best | 14 moves at best | 14 moves at best | 14 moves at best |
-| Main levels of 10 moves or fewer | none | not counted | 31% | 12% | 12% | 12% |
-| Longest solution | 233 moves as typed | not counted | 62 moves at best | 86 moves at best | 86 moves at best | 86 moves at best |
-| Typical optional level | 57 moves as typed, not counting the Challenge world | 28 moves at best | 39 moves at best | 39 moves at best | 39 moves at best | 39 moves at best |
-| Main room is a bare rectangle | not counted | not counted | 82 levels (23%) | not counted | not counted | not counted |
+| | Original | Tuckbox 0.8.0 | Tuckbox 0.9.0 | Tuckbox 0.10.0 | Tuckbox 0.11.0 | Tuckbox 0.12.0 | Tuckbox 0.13.0 |
+|---|---|---|---|---|---|---|---|
+| Levels | 364 | 364 | 364 | 364 | 377 | 390 | 414 |
+| Worlds | 24 places, one of them without levels. The other 23 hold 3 to 38 | 24, holding 13 to 19 | 24, holding 13 to 19 | 24, holding 13 to 19 | 25, holding 13 to 19 | 26, holding 13 to 19 | 26, holding 13 to 19, and 43 in Hard nuts |
+| Optional levels | 154 (42%) | 97 (27%) | 156 (43%) | 156 (43%) | 162 (43%) | 168 (43%) | 168 (41%) |
+| Typical main level | 39 moves as typed, not counting the Challenge world | 17 moves at best | 19 moves at best, 28 after the first four of each world | 22 moves at best, 29 after the first four of each world | 22 moves at best, 29 after the first four of each world | 22 moves at best, 29 after the first four of each world | 29.5 moves at best, 34 after the first four of each world |
+| Corners in the biggest room | about 4 to 8, judged by eye from the slides | 14.7 | 9.0 | 9.0 | 9.0 | 9.0 | 9.3 |
+| Loose wall blocks per level | almost none, judged by eye | 0.9 | 0.1 | 0.1 | 0.1 | 0.1 | 0.1 |
+| Mirrored room outline | most, judged by eye | 28% | 82% | 82% | 82% | 82% | 83% |
+| First four main levels of a world | 35 moves as typed | not counted | 9 moves at best | 14 moves at best | 14 moves at best | 14 moves at best | 24 moves at best |
+| Main levels of 10 moves or fewer | none | not counted | 31% | 12% | 12% | 12% | 9% |
+| Longest solution | 233 moves as typed | not counted | 62 moves at best | 86 moves at best | 86 moves at best | 86 moves at best | 163 moves at best |
+| Typical optional level | 57 moves as typed, not counting the Challenge world | 28 moves at best | 39 moves at best | 39 moves at best | 39 moves at best | 39 moves at best | 39 moves at best |
+| Main room is a bare rectangle | not counted | not counted | 82 levels (23%) | not counted | not counted | not counted | not counted |
+| Final challenge | 37 main levels, 96 moves as typed | none | not counted | not counted | not counted | 13 main levels, 39 moves at best | 37 main levels, 80 moves at best |
 
-The openers are the biggest gap left. Since 0.10.0 only 12% of the main levels are over in ten moves, down from 31%, and the
-first four of a world take about 14 moves instead of 9. The original's take 35. Its long levels are longer too.
+*As typed* and *at best* are not the same measure. For 17 levels of the original both are known, and the shortest solutions
+come to 82% of the typed ones. By that yardstick the original's first four levels take about 29 moves, its typical main level
+about 32, and its Challenge world about 79.
+
+Up to 0.12.0 our worlds started too gently and the last one was no challenge. In 0.13.0, 72 short main levels were replaced by
+ones of 24 to 36 moves, and Hard nuts grew by 24 levels of 60 to 163 moves. Optional levels are the gap that is left: 39.5 moves
+at best, against about 47.
 
 The two lists of worlds do not match one to one, but every idea we know a world of the original is built on now has a place here.
 Three were missing until late:
@@ -54,7 +60,7 @@ Three were missing until late:
 - **Swapping a loop** from one box to another. Swap shop is our version. Before 0.11.0 no level did it.
 - **Coming in at the centre of a side.** Side doors is our version, since 0.10.0.
 
-Trays has 13 levels, about as many as Empty. Swap shop has 13 where the original has 5. The total is now 390, not 364.
+Trays has 13 levels, about as many as Empty. Swap shop has 13 where the original has 5. With the longer final challenge the total is 414, not 364.
 
 ## What predicts difficulty
 
@@ -81,8 +87,10 @@ So a long solution is a weak sign of difficulty. Having to go back and forth bet
 4. **Polish.** Pieces are lined up or mirrored across the room, and wrong turns closed off, for as long as the idea stays
    unavoidable. Pieces piled into a corner cost points.
 5. **Twist.** The same rooms are tried again with one piece moved, to ask for more. The two are played back to back.
-6. **Order.** Most worlds open with about four short levels, each from a different recipe where there is one, then climb.
-   No outline may dominate a world. The hardest six of each world are extras. Hard nuts and the appendix start hard.
+6. **Order.** Worlds open with one easy level and a step up to about 20 moves. From the third level on they take 24 or more.
+   Lost and found is gentler: 4, 18, 20, then 24.
+   No outline may dominate a world. The hardest six of each world are extras. Hard nuts and the appendix start hard,
+   and the extras of Hard nuts are the shorter ones.
 
 ## What a script cannot do
 

@@ -36,51 +36,25 @@ room A
 ##.##
 solution uuuurulllrrdddllu
 
-level mirror-3
+level mirror-17
 flip A
 room O
-#######
-#.ypA.#
-#.....#
-#.....#
-#....@#
-#....*#
-#######
+#########
+######*.#
+######..#
+######.A#
+######.p#
+######.y#
+######..#
+######@.#
+#########
 room A
-##.##
-##..#
-##...
-##..#
-##.##
-solution dllurrrrrurdddddd
-
-level mirror-4
-flip A
-room O
-########
-#......#
-#......#
-#.....p#
-######B#
-#.....A#
-#......#
-########
-room A
-##.##
+#####
+#####
+.....
 #...#
-...y.
-#...#
-#####
-room B
-#####
-#..##
-#..#.
-#..##
-#####
-over O 6 5 @
-over O 6 3 *
-over O 6 4 *
-solution ddldrrdruuuu
+##.##
+solution lddruuuuuurulllrrddddddddl
 
 level mirror-5
 flip T
@@ -123,29 +97,54 @@ over O 4 4 @
 over O 4 6 *
 solution dllldrruuuullurrrrdruuuuruuld
 
-level mirror-6
+level mirror-12
 flip A
 room O
 #######
-#.ApB.#
-#.....#
-#...###
-#.....#
-#.....#
+##..*##
+##pAB##
+#....##
+##...##
+##...##
 #######
 room A
 ##.##
-#####
-..@**
-#####
-#####
+#..##
+*..#@
+#.y##
+##.##
 room B
 #####
-#...#
-#.y..
-#...#
 #####
-solution drrulllllllllulldrrrrrrrrdrrulllll
+.####
+#####
+#####
+solution druuuruulddddlddrulurdrullurr
+
+level mirror-18
+flip A
+room O
+########
+#..AyB.#
+#......#
+#......#
+#.p....#
+#......#
+#......#
+########
+room A
+#####
+#...#
+...*#
+#..*#
+#####
+room B
+##@##
+##..#
+##..#
+##..#
+##.##
+solution uurrrrulllllluldrdluuldddrddluuu
 
 level mirror-11
 flip A
@@ -171,30 +170,6 @@ room B
 ##.##
 solution dlddldrrrrdruuuuuluurdddddrdluld
 
-level mirror-12
-flip A
-room O
-#######
-##..*##
-##pAB##
-#....##
-##...##
-##...##
-#######
-room A
-##.##
-#..##
-*..#@
-#.y##
-##.##
-room B
-#####
-#####
-.####
-#####
-#####
-solution druuuruulddddlddrulurdrullurr
-
 level mirror-13
 flip B
 room A
@@ -212,6 +187,30 @@ room B
 #*..#
 #####
 solution uluudrddluuuurddluuuuuruldluuurul
+
+level mirror-6
+flip A
+room O
+#######
+#.ApB.#
+#.....#
+#...###
+#.....#
+#.....#
+#######
+room A
+##.##
+#####
+..@**
+#####
+#####
+room B
+#####
+#...#
+#.y..
+#...#
+#####
+solution drrulllllllllulldrrrrrrrrdrrulllll
 
 level mirror-14
 side

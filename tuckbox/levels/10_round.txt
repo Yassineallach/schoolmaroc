@@ -21,28 +21,6 @@ room C
 #####
 solution rrrrlll
 
-level round-2
-room A
-##.##
-#####
-*p.B.
-#####
-#####
-room B
-#####
-#.C.#
-#...#
-#...#
-##.##
-room C
-##.##
-#####
-.y.A*
-#####
-#####
-over C 3 2 @
-solution rrrrlllllrrrrr
-
 level round-3
 room A
 ##B##
@@ -58,22 +36,22 @@ room B
 ##.##
 solution uuuuluurdddddrdlul
 
-level round-4
+level round-16
 room A
-###.###
-#.....#
-#y....#
-.......
-#B....#
-#y.@..#
-###*###
-room B
-##*##
+##.##
+#...#
+#By.#
+#*..#
 #####
-#.p.#
-#.A.#
-##*##
-solution ddddllddddddddd
+room B
+##.##
+##.##
+*#p##
+##A##
+##.##
+over A 1 2 @
+over B 2 2 *
+solution ddddldurrdlulddddrdluldduu
 
 level round-5
 room A
@@ -108,6 +86,44 @@ Apy.#
 #.@.#
 ##*##
 solution llrrurrdulldrurdddldrrurrdlllrrd
+
+level round-17
+room A
+##.##
+#.@*#
+#p.B.
+#...#
+##.##
+room B
+#####
+#.C##
+#.y#*
+#..##
+#####
+room C
+##.##
+#...#
+.A...
+#...#
+##.##
+solution rdddullddruuuurullrdluuudrullur
+
+level round-7
+room A
+###*###
+#.....#
+#....B#
+#....p.
+#....y#
+##....#
+#######
+room B
+#####
+#.A.#
+*@...
+#...#
+#####
+solution luurdldrlddrulurrrrurlddrulurrrdrrull
 
 level round-8
 room A
@@ -145,23 +161,6 @@ room C
 ##.##
 over A 2 2 @
 solution uuuuuurddduuuuddddduuuuuuuruldddduuurul
-
-level round-7
-room A
-###*###
-#.....#
-#....B#
-#....p.
-#....y#
-##....#
-#######
-room B
-#####
-#.A.#
-*@...
-#...#
-#####
-solution luurdldrlddrulurrrrurlddrulurrrdrrull
 
 level round-9
 side

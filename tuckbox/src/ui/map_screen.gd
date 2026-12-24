@@ -52,7 +52,7 @@ func _go_to_start() -> void:
 		_facing = 1
 		_map.place_player(0, cell + Vector2i.LEFT, Vector2.RIGHT, false)
 	elif start.y < 0:
-		_map.place_player(start.x + 1, Vector2i(MapView.DOOR, MapView.DOOR), Vector2.ZERO, false)
+		_map.place_player(start.x + 1, MapView.middle_of(start.x), Vector2.ZERO, false)
 	else:
 		var cell := MapView.cell_before(start.x, start.y)
 		var way := MapView.cell_of_level(start.x, start.y) - cell
@@ -251,7 +251,7 @@ func _enter(box: int) -> void:
 		_choose(spot.x, spot.y, _map.box_rects.get(box, Rect2()))
 		return
 	Sound.play("enter", -3.0)
-	_map.place_player(spot.x + 1, Vector2i(MapView.DOOR, MapView.DOOR), Vector2.ZERO, true)
+	_map.place_player(spot.x + 1, MapView.middle_of(spot.x), Vector2.ZERO, true)
 	_arrive()
 
 

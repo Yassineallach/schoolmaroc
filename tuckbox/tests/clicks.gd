@@ -30,8 +30,8 @@ func _run() -> void:
 	# Parts that can run side by side.
 	match OS.get_cmdline_user_args()[0]:
 		"play": await _play()
-		"rules": await _rules(["twins-1", "round-1", "lost-1", "next-1", "open-1", "long-1", "mirror-1"])
-		"rules2": await _rules(["small-1", "company-1", "company-2", "eyes-1", "walls-1", "swap-1", "tray-1", "house-1", "house-3", "house-5"])
+		"rules": await _rules(["twins-1", "round-1", "lost-1", "next-3", "open-1", "long-1", "mirror-1", "nuts-20"])
+		"rules2": await _rules(["small-1", "company-1", "company-12", "eyes-1", "walls-1", "swap-1", "tray-1", "house-1", "house-3", "house-4"])
 		"sound": await _sound()
 		"pad": await _pad()
 		"map":
@@ -351,10 +351,35 @@ func _way_through() -> void:
 	_check("a world counts its extras apart", _named(_main, "Blocks, %d of %d solved, 0 of %d extras" % [main, main, catalog.levels(0).size() - main]) != null)
 	_progress._solved = {"itself-1": 5}
 	_check("a world with solved levels stays open", catalog.is_world_open(4) and not catalog.is_world_open(3))
+	var finale: int = catalog.WORLDS.find_custom(func(world: Dictionary) -> bool: return world.file == catalog.CHALLENGE)
+	for w in finale - 1:
+		for level in catalog.levels(w):
+			_progress._solved[level.id] = 9
+	_check("the challenge and the world after it are shut until the path is done", not catalog.is_world_open(finale) and not catalog.is_world_open(finale + 1))
+	for level in catalog.levels(finale - 1):
+		_progress._solved[level.id] = 9
+	_check("they open together", catalog.is_world_open(finale) and catalog.is_world_open(finale + 1))
+	_check("the challenge's extras are open from the start", catalog.is_level_open(finale, catalog.main_count(finale)) and not catalog.is_level_open(finale, 2))
+	_main._open_map(Vector2i(finale, 0), false)
+	await _wait(0.6)
+	var big: Control = _main._screen
+	var began: Vector2 = big.board.box_rects[big.board.box_for(finale, 0)].position
+	await _touch(big.board.box_rects[big.board.box_for(finale, 1)].get_center())
+	await _wait(0.6)
+	_check("a level in the big room opens with a tap", _main._screen.get("world") == finale)
+	_main._open_map(Vector2i(finale, catalog.main_count(finale) - 1), false)
+	await _wait(0.6)
+	big = _main._screen
+	_check("the big room's view follows the player", big.board.box_rects[big.board.box_for(finale, 0)].position.y < began.y - 50.0)
+	_check("the last level of the big room is in view", root.get_visible_rect().encloses(big.board.box_rects[big.board.box_for(finale, catalog.main_count(finale) - 1)]))
+	_main._open_map(Vector2i(-1, -1), true)
+	await _wait(0.6)
 	for w in catalog.WORLDS.size():
 		for level in catalog.levels(w):
 			if not level.side:
 				_progress._solved[level.id] = 9
+			else:
+				_progress._solved.erase(level.id)
 	_check("after the path, Play offers the extras", catalog.next_unsolved() == Vector2i(0, main))
 	for w in catalog.WORLDS.size():
 		_check("%s is open after the main path" % catalog.WORLDS[w].name, catalog.is_world_open(w))
@@ -502,10 +527,13 @@ func _rules(ids: Array) -> void:
 	_progress._solved = {"push-1": 3}  # so the first-time hint is not in the way
 	print("New rules")
 	for id: String in ids:
+		var found := false
 		for w in catalog.WORLDS.size():
 			for i in catalog.levels(w).size():
 				if catalog.levels(w)[i].id == id:
+					found = true
 					_main._open_game(w, i, Rect2())
+		_check("%s is in the game" % id, found)
 		await _wait(0.5)
 		var rule: Label = _main._screen._house_rule
 		_check("%s says when a rule is bent" % id, rule.is_visible_in_tree() == id.begins_with("house") and (rule.text != "") == rule.visible)

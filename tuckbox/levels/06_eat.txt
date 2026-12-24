@@ -18,83 +18,48 @@ room A
 over O 5 3 *
 solution rrr
 
-level swallow-2
+level swallow-12
 room O
 ########
-#*BACp.#
-#*.....#
+#..##..#
+#B.##p.#
 #......#
-########
-########
-########
+#......#
+#A.##y.#
+#*@##..#
 ########
 room A
 #####
+#####
 #...#
-*@...
-#...#
+#####
 ##.##
 room B
-##.##
-##.##
-#####
-#####
-##.##
-room C
-###
-.#.
-###
-solution lllllulddduul
+#.#
+#*#
+#*#
+solution rddddluurulllluulddddrd
 
-level swallow-3
-room O
-#########
-#*AB.py@#
-#.......#
-#.......#
-#...#####
-#.......#
-#.......#
-#.......#
-#########
-room A
-##.##
-#####
-#####
-#####
-#####
-room B
-###
-**.
-###
-solution drrullllllrrrrrr
-
-level swallow-10
+level swallow-16
 room O
 #######
-###*A.#
-###@..#
-#..CB.#
-###...#
-###.p.#
+#..#..#
+#..#..#
+#..#..#
+#.A#p.#
+#*B.y*#
 #######
 room A
 #####
-##.##
-##.#.
-##.##
+#####
+@###*
+#####
 #####
 room B
-##*##
-#.*.#
-#####
-#####
-##.##
-room C
+#.#
+...
 ###
-##.
-###
-solution uuruulddrdldluuu
+solution rdlllulddrruluurddlddrrrrr
 
 level swallow-4
 room O
@@ -137,47 +102,6 @@ room A
 over O 1 1 *
 solution dddddddduuuuurrrrrddddldrrrr
 
-level swallow-11
-twin T A
-room O
-######
-#y..p#
-#.##.#
-#A##T#
-#....#
-######
-room A
-##.##
-#..@#
-.....
-#...#
-##.##
-over O 1 1 *
-over O 4 1 *
-solution dddddddduuuuurrrrrddddldrrrrrlllu
-
-level swallow-12
-room O
-########
-#..##..#
-#B.##p.#
-#......#
-#......#
-#A.##y.#
-#*@##..#
-########
-room A
-#####
-#####
-#...#
-#####
-##.##
-room B
-#.#
-#*#
-#*#
-solution rddddluurulllluulddddrd
-
 level swallow-13
 room O
 #######
@@ -205,6 +129,70 @@ room C
 ###
 over O 2 1 @
 solution urdrudrruldluuuurulllrrrrrll
+
+level swallow-17
+room O
+########
+#....p.#
+#......#
+####...#
+####...#
+#......#
+#..CBA*#
+########
+room A
+#####
+#####
+#####
+#####
+##.##
+room B
+##.##
+#..##
+...##
+#..##
+##.##
+room C
+#.#
+.*#
+#*#
+over O 5 6 @
+solution ddddllldrrrrdruuuulururddlldrrl
+
+level swallow-11
+twin T A
+room O
+######
+#y..p#
+#.##.#
+#A##T#
+#....#
+######
+room A
+##.##
+#..@#
+.....
+#...#
+##.##
+over O 1 1 *
+over O 4 1 *
+solution dddddddduuuuurrrrrddddldrrrrrlllu
+
+level swallow-18
+room O
+######
+#.p###
+#..###
+#.A###
+#@*###
+######
+room A
+#####
+#.*.#
+..y..
+#.y.#
+##*##
+solution dlddrulurrurrdldddluurddldrrdrulll
 
 level swallow-15
 side

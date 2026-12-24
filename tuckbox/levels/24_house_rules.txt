@@ -19,61 +19,6 @@ room A
 over O 4 3 @
 solution rrrr
 
-level house-2
-rule enterfirst
-room O
-#######
-#.....#
-#...p.#
-#...A.#
-#*.y..#
-#.....#
-#######
-room A
-#####
-#...#
-@...#
-#...#
-##.##
-over O 3 4 *
-solution rdldlluurdldr
-
-level house-6
-rule innerpush
-room O
-#######
-#.....#
-#.....#
-#.....#
-#Ap...#
-#y*#..#
-#######
-room A
-##.##
-#...#
-#...*
-#..@#
-##.##
-solution lduldrldlurdr
-
-level house-5
-rule extrude
-room O
-#######
-####*.#
-####.A#
-####..#
-####@p#
-####*.#
-#######
-room A
-##.##
-##y.#
-##...
-##..#
-##.##
-solution uuuuurrrllluuudd
-
 level house-1
 rule enterfirst
 room O
@@ -99,6 +44,31 @@ room B
 over O 3 5 *
 solution rddullldrurdddldrr
 
+level house-17
+rule enterfirst
+room O
+#######
+####..#
+####p.#
+####A.#
+####B.#
+####*.#
+#######
+room A
+#####
+#...#
+...y.
+#...#
+##.##
+room B
+##@##
+##*##
+##.##
+##.##
+##.##
+over O 4 4 *
+solution rdlluldddddddduuuuuuurrruldd
+
 level house-7
 rule extrude
 room O
@@ -121,6 +91,24 @@ room B
 #.#
 solution urrdllllrulddduuudddldrdruuurr
 
+level house-18
+rule extrude
+room O
+#######
+#.#####
+#...A.#
+#.....#
+#...p@#
+#####*#
+#######
+room A
+##.##
+##y##
+##.#*
+##.##
+##.##
+solution uuuuuuulurdddddddulurdruuuuuudd
+
 level house-4
 rule innerpush
 room O
@@ -138,6 +126,28 @@ room A
 ###.#
 ##.##
 solution urullddddlurrrruudlrdrdluurldru
+
+level house-19
+rule extrude
+room O
+#######
+#*@A..#
+#.....#
+#...###
+#.p.B.#
+#.....#
+#######
+room A
+##.##
+#####
+..y..
+#####
+##.##
+room B
+#.#
+*#.
+###
+solution uurrulddddrruldluuurullllllllr
 
 level house-12
 rule innerpush
@@ -159,26 +169,6 @@ room A
 ###.###
 over A 1 4 *
 solution urrrdlllluluurrrrllllddrrddddluurd
-
-level house-13
-rule innerpush
-room O
-#######
-#....@#
-#.....#
-#..#..#
-#.....#
-#.p.A*#
-#######
-room A
-#######
-#*....#
-#y....#
-#*.....
-#y....#
-#.....#
-###.###
-solution urrrdllllulllllurdddlurrddrrrrdluurduuu
 
 level house-14
 rule enterfirst
@@ -204,6 +194,26 @@ room B
 ##@##
 over O 1 2 *
 solution uuluuurrrrurrdlllllulduuurrddlurulddlu
+
+level house-13
+rule innerpush
+room O
+#######
+#....@#
+#.....#
+#..#..#
+#.....#
+#.p.A*#
+#######
+room A
+#######
+#*....#
+#y....#
+#*.....
+#y....#
+#.....#
+###.###
+solution urrrdllllulllllurdddlurrddrrrrdluurduuu
 
 level house-8
 side

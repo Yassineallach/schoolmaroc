@@ -6,8 +6,8 @@ extends BoardView
 signal drawn  ## box_rects is up to date
 
 const TALL := 7
-const INSIDE := 9  # each world's room
-const DOOR := 4
+const INSIDE := 9  # each world's room, and how much of a bigger one is seen at once
+const BIG := 15  # the room of a world with more levels than fit in that
 const NEAR := 3.5  # how much of the outer room shows either side of the player
 ## Where levels stand in a world. The main path winds through the room and the extras branch
 ## off it. Rows 2, 4 and 6 and the doorways stay free to walk in. Worlds take turns to be
@@ -16,6 +16,10 @@ const FEW: Array[Vector2i] = [Vector2i(1, 1), Vector2i(2, 1), Vector2i(3, 1), Ve
 const FEW_EXTRAS: Array[Vector2i] = [Vector2i(2, 3), Vector2i(4, 3), Vector2i(6, 7), Vector2i(1, 5), Vector2i(3, 7), Vector2i(1, 7)]
 const MANY: Array[Vector2i] = [Vector2i(1, 1), Vector2i(2, 1), Vector2i(3, 1), Vector2i(5, 1), Vector2i(6, 1), Vector2i(6, 3), Vector2i(5, 3), Vector2i(3, 3), Vector2i(2, 3), Vector2i(2, 5), Vector2i(3, 5), Vector2i(5, 5), Vector2i(6, 5)]
 const MANY_EXTRAS: Array[Vector2i] = [Vector2i(2, 7), Vector2i(5, 7), Vector2i(7, 7), Vector2i(3, 7), Vector2i(7, 3), Vector2i(1, 5)]
+## In a big room, pairs of levels stand in rows. The path goes along one row and back along the next.
+const BIG_COLUMNS: Array[int] = [2, 3, 5, 6, 8, 9, 11, 12]
+const BIG_ROWS: Array[int] = [1, 3, 5, 9, 11]  # the middle one, with the doors at its ends, stays clear
+const BIG_EXTRAS: Array[Vector2i] = [Vector2i(5, 13), Vector2i(6, 13), Vector2i(8, 13), Vector2i(9, 13), Vector2i(11, 13), Vector2i(12, 13)]
 
 const DETAIL := 24.0  # cells smaller than this are drawn plainly, to keep the outer view cheap
 
@@ -29,6 +33,7 @@ var _open := {}  # box -> whether it can be gone into
 var _solved := {}  # box -> true once that level is solved
 var _previews := {}  # box -> BoardView of the level inside
 var _middle := 4.5  # the column the outer view is centred on
+var _big_middle := Vector2.ONE * BIG * 0.5  # the same inside a big room
 var _marks := Control.new()  # ticks and rings, above the previews
 var _ticks: Array[Rect2] = []
 var _ring := Rect2()
@@ -51,8 +56,24 @@ static func cell_of_world(w: int) -> Vector2i:
 	return Vector2i(2 + column * 2, 2 if (w + column) % 2 == 0 else 4)
 
 
+## How many cells across a world's room is.
+static func inside(w: int) -> int:
+	return BIG if Catalog.main_count(w) > MANY.size() else INSIDE
+
+
+## The middle of a world's room, in line with its doorways.
+static func middle_of(w: int) -> Vector2i:
+	return Vector2i.ONE * (inside(w) / 2)
+
+
 static func cell_of_level(w: int, i: int) -> Vector2i:
 	var main := Catalog.main_count(w)
+	if inside(w) == BIG:
+		if i >= main:
+			return BIG_EXTRAS[i - main]
+		var row := i / BIG_COLUMNS.size()
+		var column := i % BIG_COLUMNS.size()
+		return Vector2i(BIG_COLUMNS[column if row % 2 == 0 else -1 - column], BIG_ROWS[row])
 	var few := main <= FEW.size()
 	var at: Vector2i
 	if main == 0:  # nothing but extras
@@ -92,9 +113,9 @@ static func cell_before(w: int, i: int) -> Vector2i:
 	var at := cell_of_level(w, i)
 	for d in [Vector2i.DOWN, Vector2i.UP, Vector2i.RIGHT, Vector2i.LEFT]:
 		var next_to: Vector2i = at + d
-		if not taken.has(next_to) and Rect2i(1, 1, INSIDE - 2, INSIDE - 2).has_point(next_to):
+		if not taken.has(next_to) and Rect2i(1, 1, inside(w) - 2, inside(w) - 2).has_point(next_to):
 			return next_to
-	return Vector2i(DOOR, DOOR)
+	return middle_of(w)
 
 
 static func build() -> Puzzle:
@@ -107,11 +128,12 @@ static func build() -> Puzzle:
 			p.rooms[0].walls[y * wide + x] = 0 if x > 0 and x < wide - 1 and y > 0 and y < TALL - 1 else 1
 	p.add_box(Puzzle.Kind.PLAYER, "p", Vector3i(0, 1, 2))
 	for w in Catalog.WORLDS.size():
-		var r := p.add_room("world", INSIDE)
-		for i in INSIDE:
-			for j in INSIDE:
-				var rim := i == 0 or j == 0 or i == INSIDE - 1 or j == INSIDE - 1
-				p.rooms[r].walls[j * INSIDE + i] = 1 if rim and i != DOOR and j != DOOR else 0
+		var n := inside(w)
+		var r := p.add_room("world", n)
+		for i in n:
+			for j in n:
+				var rim := i == 0 or j == 0 or i == n - 1 or j == n - 1
+				p.rooms[r].walls[j * n + i] = 1 if rim and i != n / 2 and j != n / 2 else 0
 		var at := cell_of_world(w)
 		# It never moves, so walking against it always goes in.
 		p.boxes[p.add_box(Puzzle.Kind.ROOM, "world", Vector3i(0, at.x, at.y), r)].fixed = true
@@ -183,7 +205,7 @@ func place_player(room: int, cell: Vector2i, facing: Vector2, slide: bool) -> vo
 
 func _crop(r: int) -> Vector3:
 	if r > 0:
-		return Vector3(0, 0, INSIDE)
+		return Vector3(0, 0, INSIDE) if inside(r - 1) == INSIDE else _crop_big(r)
 	if puzzle.player_room() == 0:
 		# Near either end the view stops, so a wide screen is not half empty. The buttons
 		# on the edge take about a cell and a half.
@@ -193,14 +215,28 @@ func _crop(r: int) -> Vector3:
 	return Vector3(_middle - NEAR, 0, NEAR * 2.0)
 
 
-## Out on the floor the view walks along with the player.
+## A big room is seen a part at a time, and never past its walls.
+func _crop_big(r: int) -> Vector3:
+	if puzzle.player_room() == r:
+		var cell := minf(_focus().size.x, _focus().size.y) / (INSIDE + margin_cells * 2.0)
+		var half := Vector2(clampf(_focus().size.x * 0.5 / maxf(cell, 1.0), INSIDE * 0.5, BIG * 0.5), INSIDE * 0.5)
+		var at := Vector2(puzzle.pos[0].y, puzzle.pos[0].z) + Vector2.ONE * 0.5
+		_big_middle = at.clamp(half, Vector2.ONE * BIG - half)
+	return Vector3(_big_middle.x - INSIDE * 0.5, _big_middle.y - INSIDE * 0.5, INSIDE)
+
+
+## Out on the floor, and in a big room, the view walks along with the player.
 func play(outcome: Puzzle.Outcome, d: int) -> void:
 	var was_in := _was_in
-	var middle := _middle
+	var middle := Vector2(_middle, 0) if was_in == 0 else _big_middle
 	prepare_previews()
 	super(outcome, d)
-	if was_in == 0 and puzzle.player_room() == 0:
-		_cam_from = Vector3(middle - NEAR, 0, NEAR * 2.0)
+	if was_in != puzzle.player_room():
+		return
+	if was_in == 0:
+		_cam_from = Vector3(middle.x - NEAR, 0, NEAR * 2.0)
+	elif inside(was_in - 1) == BIG:
+		_cam_from = Vector3(middle.x - INSIDE * 0.5, middle.y - INSIDE * 0.5, INSIDE)
 
 
 # ---- levels in the walls --------------------------------------------------------
@@ -360,19 +396,21 @@ func _is_branch(b: int) -> bool:
 
 
 func _draw_room(r: int, origin: Vector2, cell: float, depth: int, mirror: bool) -> void:
-	if r == 0 or cell >= DETAIL or cell * INSIDE < MIN_ROOM_PX:
+	var n := INSIDE if r == 0 else inside(r - 1)
+	if r == 0 or cell >= DETAIL or cell * n < MIN_ROOM_PX:
 		super(r, origin, cell, depth, mirror)
 		return
-	var full := Rect2(origin, Vector2.ONE * INSIDE * cell)
+	var full := Rect2(origin, Vector2.ONE * n * cell)
 	if not full.intersects(Rect2(Vector2.ZERO, size)):
 		return
 	var color := _room_color(r)
 	draw_rect(full, _floor_color(r))
-	var far := INSIDE - 1.0
-	for along: float in [0.0, DOOR + 1.0]:
+	var far := n - 1.0
+	var door := n / 2
+	for along: float in [0.0, door + 1.0]:
 		for across_it: float in [0.0, far]:
-			draw_rect(Rect2(origin + Vector2(along, across_it) * cell, Vector2(DOOR, 1) * cell), color)
-			draw_rect(Rect2(origin + Vector2(across_it, along) * cell, Vector2(1, DOOR) * cell), color)
+			draw_rect(Rect2(origin + Vector2(along, across_it) * cell, Vector2(door, 1) * cell), color)
+			draw_rect(Rect2(origin + Vector2(across_it, along) * cell, Vector2(1, door) * cell), color)
 	_draw_markings(r, origin, cell)
 	_draw_chips(r, origin, cell, mirror)
 	if _open[box_for(r - 1)]:
