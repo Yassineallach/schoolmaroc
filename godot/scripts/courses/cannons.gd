@@ -165,7 +165,7 @@ func _ferry_fire(k: Kit) -> void:
 	_deck(k, -123.6, -138.0, DECK_Y, "mint")
 	_gun(k, Vector3(0, DECK_Y, -132.0), 0.25, 1.05, 0.0, 54.0, 2.0, Mats.RED, 25.5, 1.9)
 	for x in [-9.0, 0.0, 9.0]:
-		_float(k, Vector3(x, -1.4, -174.0), 19.0, Vector2(0, -4.5))
+		_float(k, Vector3(x, -1.4, -174.25), 19.0, Vector2(0, -4.5))
 	_eye(k, -186.0)
 	_deck(k, -194.6, -209.0, 2.0, "gold")
 	k.sweeper(Vector3(0, 2.0, -200.6), 11.5, 0.6, Callable(), -1.5, 0.0, 2, 0.38, Mats.HOT, 8.0)

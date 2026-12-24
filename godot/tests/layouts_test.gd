@@ -13,7 +13,10 @@ func _ready() -> void:
 	var ids: Array = Array(OS.get_cmdline_user_args())
 	var verbose := ids.has("v")
 	ids.erase("v")
-	if ids.is_empty():
+	if ids.is_empty() or ids.has("pick"):
+		await picks()
+		ids.erase("pick")
+	if ids.is_empty() and fails == 0 and not OS.get_cmdline_user_args().has("pick"):
 		ids = Courses.RACES.duplicate()
 	add_child(Fx.new())
 	for id: String in ids:
@@ -21,6 +24,56 @@ func _ready() -> void:
 			await race(one, verbose)
 	print("LAYOUTS ", "PASS" if fails == 0 else "FAIL %d" % fails)
 	get_tree().quit(1 if fails else 0)
+
+func check(what: String, good: bool, note := "") -> void:
+	print("%s %s %s" % ["ok  " if good else "FAIL", what, note])
+	fails += 0 if good else 1
+
+## Which layout comes, and whether its name fits on the card before the round.
+func picks() -> void:
+	var kept: Dictionary = G.data.duplicate(true)
+	G.data.layouts = {}
+	var fair := true
+	var twice := false
+	var turns := {}
+	for id in Courses.RACES:
+		var got := []
+		for i in 12:
+			got.append(G.next_layout(id))
+			twice = twice or i > 0 and got[i] == got[i - 1]
+		fair = fair and got[0] == 0 and range(got.size()).all(func(i): return got[i] < Courses.LAYOUTS[id].size()) and [0, 1, 2].all(func(x): return got.slice(0, 3).has(x) and got.count(x) >= 3)
+		turns[str(got)] = true
+	check("everybody starts with the first layout and sees all three in the first three turns", fair)
+	check("never the same layout twice running, and not the same order for every race", not twice and turns.size() > 1)
+	check("other rounds know only one layout", G.next_layout("honeycomb") == 0 and not G.data.layouts.has("honeycomb"))
+	G.write_save()
+	var before: Dictionary = G.data.layouts.duplicate(true)
+	G.data.layouts = {}
+	G.load_save()
+	check("the game remembers after a restart", G.data.layouts.keys() == before.keys() and before.keys().all(func(k): return Array(G.data.layouts[k]).map(func(x): return int(x)) == Array(before[k])) and G.next_layout("whirly") != int(before.whirly[-1]))
+	G.data = kept
+	G.write_save()
+	var main = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	while main.state != "menu":
+		await get_tree().process_frame
+	var wide := 0.0
+	var names := {}
+	for id in Courses.RACES:
+		for i in Courses.LAYOUTS[id].size():
+			main.start_practice("%s:%d" % [id, i])
+			for f in 4:
+				await get_tree().process_frame
+			var card: Dictionary = main.ui.screens.intro.get_meta("parts")
+			var panel: Control = card.panel
+			var pill: Control = card.place
+			wide = maxf(wide, pill.get_global_rect().end.x - panel.get_global_rect().end.x + 12.0)
+			names[pill.get_node("L").text] = true
+			main.to_menu()
+			await get_tree().process_frame
+	check("the 27 names fit on the card", wide <= 0.0 and names.size() == 27, "%d names, %.0f too wide" % [names.size(), wide])
+	main.queue_free()
+	await get_tree().process_frame
 
 func race(id: String, verbose: bool) -> void:
 	seed(int(OS.get_environment("SEED")) if OS.has_environment("SEED") else 8)

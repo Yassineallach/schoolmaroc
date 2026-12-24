@@ -199,7 +199,7 @@ func _wrecking_row(k: Kit) -> void:
 		var way := [{"p": Vector3(x, 0, tr.z + 2.0), "w": 0.8}, {"p": Vector3(x, 0, tr.z + 0.6), "w": 0.6, "jump": true, "jump_dist": 0.4}]
 		for i in 3:
 			var p := Vector3(x, 0.7 + i * 1.2, tr.z - 4.2 - i * 6.0)
-			k.bounce_pad(p, Vector2(6.0, 5.0), 14.5, Vector2(0, -1.0), [Mats.MINT, Mats.EDGE, Mats.YELLOW][i])
+			k.bounce_pad(p, Vector2(6.38, 5.0), 14.5, Vector2(0, -1.0), [Mats.MINT, Mats.EDGE, Mats.YELLOW][i])
 			k.pillar(p, 0.8, p.y - 0.3, -20, Mats.PURPLE)
 			way.append({"p": p + Vector3(0, 0, -0.3), "w": 0.4, "reach": 0.3})
 		ways.append(way)

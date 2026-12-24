@@ -105,13 +105,13 @@ func timber(p: Vector3, r: float, long: float, spin: float, tone: Color, across 
 	k._mesh(links.mesh(), Mats.puff(), Transform3D.IDENTITY, g)
 	for s in [-1.0, 1.0]:
 		var cap := k.toy("log_end", axis * s * long / 2.0, Mats.RED, g)
-		cap.scale = Vector3.ONE * r / 1.6
+		cap.scale = Vector3(r / 1.82, 0.4, r / 1.82) if across else Vector3.ONE * r / 1.6
 		if across:
 			cap.rotation.z = -s * PI / 2
 		else:
 			cap.rotation.x = s * PI / 2
 	var cs := CylinderShape3D.new()
 	cs.radius = r
-	cs.height = long
+	cs.height = long + (0.36 if across else 0.0)
 	var base := p - Vector3(0, r, 0)
 	k.mover(g, [{"shape": cs, "xf": Transform3D(rot, Vector3.ZERO)}], func(t: float) -> Transform3D: return Transform3D(Basis(axis, t * spin), base))

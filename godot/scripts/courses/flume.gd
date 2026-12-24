@@ -106,8 +106,8 @@ func solid(u: float) -> bool:
 func build(k: Kit, _round) -> void:
 	start_area(k, 24, 18, 0, TOP)
 	for s in [-1.0, 1.0]:
-		k.wall(Vector3(s * 9.4, TOP + 0.6, -8.5), Vector3(5.6, 1.2, 0.9), Mats.YELLOW)
-		k.wall(Vector3(s * 11.6, TOP + 0.6, -4.0), Vector3(0.9, 1.2, 9.6), Mats.YELLOW)
+		k.wall(Vector3(s * 9.05, TOP + 0.75, -8.4), Vector3(6.3, 1.5, 1.1), Mats.YELLOW)
+		k.wall(Vector3(s * 11.6, TOP + 0.75, -4.0), Vector3(0.9, 1.5, 9.6), Mats.YELLOW)
 	water = Mats.tex_mat(Mats.ripple_tex(Color("46bdf5"), Color("a8e8ff")), 0.22).duplicate()
 	k.updaters.append(func(_t: float, dt: float) -> void: water.uv1_offset.y -= FLOW / 6.0 * dt)
 	var from := 0.0

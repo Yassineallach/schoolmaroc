@@ -207,7 +207,7 @@ func scan(id: String, r: Round, found: Dictionary) -> void:
 					break
 				var p: Vector3 = hit.position
 				y = p.y - 1.0
-				if hit.normal.y < 0.75 or hit.collider == frames:
+				if hit.normal.y < 0.75 or hit.collider == frames or p.y < -24.0:          # below the water: tiles that have fallen
 					continue
 				# tops of towers, and the far side of a fence: out of reach
 				if not ray(p - Vector3(0, 5.0, 0), Vector3(x, box.position.y - 1.0, z), Kit.L_WORLD).is_empty() and hit.collider == statics:

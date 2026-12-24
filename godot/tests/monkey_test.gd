@@ -145,7 +145,7 @@ func play(id: String, secs: float) -> void:
 				q.exclude = [c.get_rid()]
 				if c.ground_collider is StaticBody3D and not c.ground_collider is Mover:
 					q.exclude = [c.get_rid(), c.ground_collider.get_rid()]
-				if not AREA.has(id) and space.intersect_shape(q, 1).is_empty():
+				if not AREA.has(Courses.base(id)) and space.intersect_shape(q, 1).is_empty():
 					note("AIR HIT", c)
 				q.exclude = []
 			m.at = p

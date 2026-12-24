@@ -302,7 +302,7 @@ func sweeper(center: Vector3, length := 10.0, height := 0.6, angle_fn: Callable 
 		var ring := toy("spin_ring", Vector3(0, height, 0), color, g)
 		ring.scale.y = (bar_r + 0.10) / 0.36
 		var c := CylinderShape3D.new()
-		c.radius = 0.8
+		c.radius = 0.85
 		c.height = pole_h
 		_add_shape(statics, c, Transform3D(Basis(), center + Vector3(0, pole_h / 2, 0)))
 		var knob := SphereShape3D.new()
@@ -378,6 +378,7 @@ func pendulum(pivot: Vector3, length := 10.0, ball_r := 1.6, amp := 0.9, speed :
 	toy("beach_ball", Vector3(0, -length, 0), color, g).scale = Vector3.ONE * ball_r
 	toy("ball_cap", Vector3(0, -length + ball_r, 0), Color.WHITE, g)
 	var joint := toy("joint", Vector3.ZERO, Color.WHITE, g)
+	joint.set_meta("soft", true)
 	if axis != "z":
 		joint.rotation.y = PI / 2
 	var ax := Vector3(0, 0, 1) if axis == "z" else Vector3(1, 0, 0)
@@ -397,6 +398,7 @@ func pendulum(pivot: Vector3, length := 10.0, ball_r := 1.6, amp := 0.9, speed :
 		_strut(Vector3(lp.x, -4, lp.z), Vector3(lp.x, pivot.y - 0.35, lp.z), 0.45)
 		_post(lp, 0.45, pivot.y + 4)
 	_strut(pivot - across * (span + 0.6), pivot + across * (span + 0.6), 0.48)
+	root.get_child(-1).set_meta("soft", true)                 # far above everybody's head
 	return m
 
 ## A bar of the frames: blown-up links between two points, with a pale one now and then and a yellow cap at both ends.
