@@ -119,11 +119,12 @@ def belts():
     o = unit((p - [0, -6, p[2]]) * [1, 1, 0])
     x = unit(np.cross([0.13, 0, 1], o))
     frame(m, p + o * 0.9, x, np.cross(o, x), 4.6, 7.6, 1.1, 1.1, 2)
-    # A scrap of cloth is tucked behind the belts on his left.
-    u, v = np.meshgrid(np.linspace(0, 1, 27), np.linspace(0, 1, 8))
-    a = 0.50 + 0.85 * u
-    end = 15 - 6 * u[0] + 7 * K.tooth(u[0] * 1.4 + .2) + 12 * np.exp(-((u[0] - .25) / .12) ** 2) + 9 * np.exp(-((u[0] - .9) / .1) ** 2)
-    g = on(a, 288 - v * (end + 9), 7.6 + 1.0 * np.sin(u * 11) + 0.8 * v, K.HIPS)
+    # A strip of cloth is wound round the belts on his left. Its pleats run along it and its ends hang torn.
+    u, v = np.meshgrid(np.linspace(0, 1, 45), np.linspace(0, 1, 15))
+    a = 0.46 + 1.0 * u
+    end = 5 + 14 * smooth(0.0, 0.55, u[0]) - 5 * smooth(0.6, 1.0, u[0]) + 5 * K.tooth(u[0] * 1.3 + .2) * smooth(0.2, 0.5, u[0]) + 13 * np.exp(-((u[0] - .52) / .07) ** 2) + 9 * np.exp(-((u[0] - .74) / .06) ** 2)
+    pleat = 1 - np.abs(np.sin(7.5 * v * (0.5 + 0.7 * u) - 4.2 * u + 0.5))
+    g = on(a, 287 - 3 * u - v * (end + 7), 10.4 + 1.6 * np.sin(np.pi * u) - 2.0 * pleat ** 2 - 2.2 * smooth(0.5, 1.0, v), K.HIPS)
     m.cloth(g, 1.3, 3, flip=True)
     return m
 

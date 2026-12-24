@@ -7,17 +7,11 @@ import time
 import who
 import bpy
 import numpy as np
+from budget import HIDDEN, KEEP, LINED, ORNAMENTS, ROOM
 from mathutils import Matrix, Quaternion
 
 SIZE = 2048
-HIDDEN = {"Body_Trunk", "Body_Arms", "Body_Legs"}  # nothing of the base layer shows
 FACE = {"Head", "Brows", "Eyelashes"}  # these keep their expressions
-KEEP = {  # share of the triangles that stays
-    "Hair_": 0.26, "Cape": 0.42, "Cape_Mantle": 0.32, "Cape_Band": 0.4, "Sleeves": 0.3, "Trousers": 0.7, "Trouser_Cuffs": 0.3, "Robe_": 0.32, "Sash": 0.4, "Shoes": 0.35, "Tunic": 0.2, "Undershirt_Collar": 0.3,
-    "Neck_Ribbons": 0.5, "Irises": 0.7, "Pupils": 0.5, "Eyeballs": 0.4, "Ears": 0.8, "Teeth": 0.6, "Sash_Tassels": 0.6, "Boot_Shafts": 0.8, "Cape_Plaque": 0.6, "Sleeve_Cuffs": 0.7}
-ORNAMENTS = 0.36
-# Texture room: the face and the eyes get more, linings and soles less.
-ROOM = {"Head": 1.7, "Brows": 1.4, "Eyelashes": 1.4, "Irises": 3.0, "Pupils": 0.6, "Eye_Highlights": 0.4, "Eyeballs": 0.5, "Ears": 1.2, "Hands": 1.2, "Teeth_And_Tongue": 0.5, "Hair_Cap": 0.35, "Tunic": 0.6}
 
 
 def only(objects, active=None):
@@ -65,7 +59,7 @@ def meshes(rig):
             continue
         for m in [m for m in o.modifiers if m.type == "SUBSURF"]:
             o.modifiers.remove(m)
-        if o.name == "Cape":
+        if o.name == LINED:
             part_lining(o)
         if o.name not in FACE and o.name not in ("Hands", "Fingernails", "Hair_Cap"):
             reduce(o, share(o.name))
@@ -82,7 +76,7 @@ def atlas(obs):
         uv["UVMap"].uv.foreach_get("vector", a)
         a *= ROOM.get(o.name, 1.0)
         a = a.reshape(-1, 2)
-        dark = {i for i, m in enumerate(o.data.materials) if m.name in ("Fabric_Cape_Lining", "Sole_Tread", "Mouth_Inside")}
+        dark = {i for i, m in enumerate(o.data.materials) if m.name in ("Fabric_Cape_Lining", "Fabric_Red_Dark", "Sole_Tread", "Leather_Sole", "Mouth_Inside")}
         for p in o.data.polygons:
             if p.material_index in dark and o.name != "Teeth_And_Tongue":
                 a[p.loop_start:p.loop_start + p.loop_total] *= 0.45
@@ -267,8 +261,9 @@ def actions(rig, new):
             q = np.array([tuple(k[1]) for k in keys[n]])
             for i in range(4):
                 curve(at + "rotation_quaternion", i, q[:, i])
-            if n == "pelvis":
-                p = np.array([tuple(k[0]) for k in keys[n]])
+            p = np.array([tuple(k[0]) for k in keys[n]])
+            # Loose cloth is fitted with shifts as well as turns.
+            if n == "pelvis" or np.abs(p).max() > 3e-4:
                 for i in range(3):
                     curve(at + "location", i, p[:, i])
         out.use_frame_range, out.frame_start, out.frame_end = True, 0, len(t) - 1

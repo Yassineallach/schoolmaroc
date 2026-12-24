@@ -6,6 +6,27 @@ from scipy.interpolate import CubicSpline, PchipInterpolator
 SCALE = 0.0023  # metres in one pixel, which makes him 1.3 m tall
 
 
+def calm(x, turns, shifts, loop, frames=1.2):
+    """Takes the flutter out of points over time, seen from the bone that carries them. x: frame, ..., 3."""
+    from scipy.ndimage import gaussian_filter1d
+    R, t = np.asarray(turns), np.asarray(shifts)
+    many = x.reshape(len(x), -1, 3)
+    q = np.einsum("fpi,fij->fpj", many - t[:, None], R)
+    if loop:
+        q = gaussian_filter1d(q[:-1], frames, axis=0, mode="wrap")
+        q = np.concatenate([q, q[:1]])
+    else:
+        q = gaussian_filter1d(q, frames, axis=0, mode="nearest")
+    return (np.einsum("fpi,fji->fpj", q, R) + t[:, None]).reshape(x.shape)
+
+
+def slowed(new, old, free):
+    """The last place of points that were pushed from free to new. Contact never makes them faster."""
+    a = np.linalg.norm(free - old, axis=-1, keepdims=True)
+    b = np.linalg.norm(new - old, axis=-1, keepdims=True)
+    return new - (new - old) * np.minimum(1, a / np.maximum(b, 1e-9))
+
+
 def smooth(a, b, x):
     t = np.clip((np.asarray(x, float) - a) / (b - a), 0, 1)
     return t * t * (3 - 2 * t)

@@ -19,10 +19,12 @@ class Lining:
         tree = cKDTree(self.p)
         rng = np.random.default_rng(3)
         at, part, first, off, room = [], [], [], [], []
-        for name in S.PANELS:
+        for name, kind in S.PANELS.items():
             q = by[name]["shape"].all()
             names, w = S.weights(by[name]["move"], q, by[name]["shape"].tags())
             for chain, bones, k, m, *_ in chains:
+                if not chain.startswith(kind):
+                    continue
                 own = [names.index(b) for b in bones if b in names]
                 mine = np.nonzero(w[:, own].sum(1) > 0.5)[0] if own else []
                 if not len(mine):
@@ -38,36 +40,37 @@ class Lining:
                 part.append(k + i), at.append(t), off.append(g - line), room.append(np.minimum(ROOM, d - 0.2))
         self.i, self.t, self.off, self.room = np.concatenate(part), np.vstack(at), np.vstack(off), np.concatenate(room)
         self.dir = unit(x0[self.i + 1] - x0[self.i])
-        self.tree = None
 
     def pose(self, carry):
-        """Takes the trousers to this frame."""
+        """The surface of the trousers in this frame."""
         R, t = zip(*(carry(b) for b in self.names))
         p = np.einsum("pb,bij,pj->pi", self.w, np.array(R), self.p) + self.w @ np.array(t)
-        self.now, self.up = p, unit(np.einsum("pb,bij,pj->pi", self.w, np.array(R), self.n))
-        self.tree, self.hip = cKDTree(p), carry("pelvis")[0]
+        return p, unit(np.einsum("pb,bij,pj->pi", self.w, np.array(R), self.n)), cKDTree(p), carry("pelvis")[0]
 
-    def push(self, x):
+    def push(self, x, surface):
         """Moves the joints of the panels until no watched point is under the surface."""
+        now, up, tree, hip = surface
         a, b = x[self.i], x[self.i + 1]
-        d0, d1 = self.dir @ self.hip.T, unit(b - a)
-        o = self.off @ self.hip.T
+        d0, d1 = self.dir @ hip.T, unit(b - a)
+        o = self.off @ hip.T
         # The offsets turn with their piece of the panel.
         v, c = np.cross(d0, d1), np.sum(d0 * d1, 1)[:, None]
         o = o + np.cross(v, o) + np.cross(v, np.cross(v, o)) / (1 + np.maximum(c, -0.9))
         q = a * (1 - self.t) + b * self.t + o
-        d, j = self.tree.query(q, k=3, distance_upper_bound=60)
+        d, j = tree.query(q, k=6, distance_upper_bound=60)
         ok = np.isfinite(d[:, 0])
         j = np.where(np.isfinite(d), j, 0)
-        n = self.up[j].mean(1)
-        high = np.einsum("pkc,pkc->pk", q[:, None] - self.now[j], self.up[j]).mean(1)
-        deep = np.where(ok, self.room - high, 0)
+        n = up[j].mean(1)
+        high = np.einsum("pkc,pkc->pk", q[:, None] - now[j], up[j]).mean(1)
+        deep = np.clip(np.where(ok, self.room - high, 0), 0, 6)
         out = np.zeros_like(x)
         for k, w in ((self.i, 1 - self.t[:, 0]), (self.i + 1, self.t[:, 0])):
             by = deep * w
             for p in np.unique(k[by > 0.05]):
                 mine = np.nonzero((k == p) & (by > 0.05))[0]
-                m = mine[np.argmax(by[mine])]
-                if by[m] > np.linalg.norm(out[p]):
-                    out[p] = n[m] * by[m]
-        x += 0.8 * out
+                # The deepest points count most, but none decides alone, or the way would flip between frames.
+                w3 = by[mine] ** 3
+                go = unit((n[mine] * w3[:, None]).sum(0)) * by[mine].max()
+                if by[mine].max() > np.linalg.norm(out[p]):
+                    out[p] = go
+        x += 0.5 * out

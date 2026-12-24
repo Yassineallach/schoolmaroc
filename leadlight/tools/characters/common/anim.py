@@ -5,7 +5,7 @@ import os
 import bpy
 import numpy as np
 from mathutils import Matrix, Quaternion, Vector
-from lib import SCALE, smooth
+from lib import SCALE, calm, slowed, smooth
 import body as B
 import clearance
 import drape
@@ -343,14 +343,13 @@ class Cloth:
             self.x, self.old = tgt.copy(), tgt.copy()
             last_tgt, last_balls = tgt, balls
         across = self.carry("pelvis")[0][:, 0]
-        if self.under:
-            self.under.pose(self.carry)
         for s in range(subs):
             k = (s + 1) / subs
             T = last_tgt * (1 - k) + tgt * k
             v = (self.x - self.old) * self.keep[:, None] ** (1 / 1.5)
             self.old = self.x.copy()
             self.x = self.x + v + (T - self.x) * self.stiff[:, None]
+            free = self.x.copy()
             for it in range(3):
                 for (c0, _), (c1, r) in zip(last_balls, balls):
                     c = c0 * (1 - k) + c1 * k
@@ -362,18 +361,53 @@ class Cloth:
                         one = self.wa[q] == self.wb[q]
                         np.add.at(self.x, self.wa[q], push)
                         np.add.at(self.x, self.wb[q][~one], push[~one])
-                if self.under:
-                    self.under.push(self.x)
                 # Coat panels rise over a thigh, they do not slip off to its side.
                 side = (self.x - T)[self.panel] @ across
                 self.x[self.panel] -= (side - np.clip(side, -S.SIDEWAYS, S.SIDEWAYS))[:, None] * across
                 self.x[:, 2] = np.maximum(self.x[:, 2], 3)
                 self.x[self.fixed] = T[self.fixed]
-                for name, bones, k0, m, par, _ in self.chains:
-                    for i in range(k0 + 1, k0 + m):
-                        d = self.x[i] - self.x[i - 1]
-                        self.x[i] = self.x[i - 1] + d / max(np.linalg.norm(d), 1e-6) * np.linalg.norm(self.x0[i] - self.x0[i - 1])
+                self.lengths(self.x)
+            self.old = slowed(self.x, self.old, free)
         return self.x
+
+    def lengths(self, x):
+        for name, bones, k, m, par, _ in self.chains:
+            for i in range(k + 1, k + m):
+                d = x[i] - x[i - 1]
+                x[i] = x[i - 1] + d / max(np.linalg.norm(d), 1e-6) * np.linalg.norm(self.x0[i] - self.x0[i - 1])
+
+    def lay(self, x, below, turns):
+        """Lays the panels on the trousers. Every frame is solved by itself, so that nothing can swing up."""
+        for y, (T, across, surface) in zip(x, below):
+            for _ in range(turns):
+                self.under.push(y, surface)
+                side = (y - T)[self.panel] @ across
+                y[self.panel] -= (side - np.clip(side, -S.SIDEWAYS, S.SIDEWAYS))[:, None] * across
+                y[self.fixed] = T[self.fixed]
+                self.lengths(y)
+        return x
+
+    def run(self, pose, frames, loop):
+        """The points for each frame of an action. pose(i) puts the body in frame i."""
+        self.x, xs, back, below, last = None, [], [], [], (None, None)
+        warm = max(2 * frames, 50) if loop else 20
+        for i in range(-warm, frames + 1):
+            pose(i)
+            now = self.targets(), self.spheres()
+            self.step(*now, *last)
+            last = now
+            xs.append(self.x.copy()), back.append(self.carry("pelvis"))
+            if i >= 0 and self.under:
+                below.append((now[0], back[-1][0][:, 0], self.under.pose(self.carry)))
+        x, R, t = np.array(xs[-frames - 1:]), *map(np.array, zip(*back[-frames - 1:]))
+        if loop:  # the end runs over into the round before, which ends where this one starts
+            k = smooth(frames * 0.6, frames, np.arange(frames + 1))[:, None, None]
+            x = x * (1 - k) + np.array(xs[-2 * frames - 1:-frames]) * k
+        x = calm(x, R, t, loop)
+        if self.under:
+            x = calm(self.lay(x, below, 16), R, t, loop)
+            x = calm(self.lay(x, below, 5), R, t, loop, 0.9)
+        return x
 
     def apply(self):
         """Turns the bones so that they run through the points."""
@@ -489,16 +523,12 @@ def make(rig, parts, only=None):
     # A first look at the clothes tells how far the hands have to stay away.
     cloth, looks = Cloth(pup, parts), []
     for name, (_, frames, loop) in todo.items():
-        cloth.x = None
-        held, lt, lb = [], None, None
-        for i in range(-20 if loop else 0, frames + 1):
+        held = []
+        for i, cloth.x in enumerate(cloth.run(lambda i: pup.body(beats[name](i)), frames, loop)):
             pup.body(beats[name](i))
-            tgt, balls = cloth.targets(), cloth.spheres()
-            cloth.step(tgt, balls, lt, lb)
-            lt, lb = tgt, balls
             cloth.apply()
-            if i >= 0:
-                held.append({n: cloth.carry(n) for n in seen})
+            pup.update()
+            held.append({n: cloth.carry(n) for n in seen})
         looks.append((held, [beats[name](i) for i in range(frames + 1)], loop))
     rooms = side_by_side(arms.solve, looks) if S.NEAR_HANDS else [{}] * len(looks)
     jobs = []
@@ -507,18 +537,18 @@ def make(rig, parts, only=None):
         act = bpy.data.actions.new(name)
         act.use_fake_user = True
         rig.animation_data.action = act
+        body = lambda i: pup.body(give(beats[name](i), room, i % frames if loop else max(i, 0)))
+        xs = cloth.run(body, frames, loop)
         warm = max(2 * frames, 50) if loop else 14
-        cloth.x = None
-        state, lt, lb = None, None, None
+        state = None
         poses, backs = [], []
         for i in range(-warm, frames + 1):
-            pup.body(give(beats[name](i), room, i % frames if loop else max(i, 0)))
-            tgt, balls = cloth.targets(), cloth.spheres()
-            cloth.step(tgt, balls, lt, lb)
-            lt, lb = tgt, balls
-            cloth.apply()
+            body(i)
             state = sway(pup, state, None)
             if i >= 0:
+                cloth.x = xs[i]
+                cloth.apply()
+                pup.update()
                 key(pup, i + 1, names)
                 poses.append({n: cloth.carry(n) for n in seen})
                 backs.append({n: pup.pb[n].matrix.copy() for n in roots})

@@ -112,7 +112,7 @@ HAIR_SWAY = {"hair_top": .35, "hair_back": .6, "hair_side_l": .7, "hair_side_r":
 SOLIDS = [((34, 2, 240), {"thigh": .45, "pelvis": .55}, 48), ((44, 2, 200), {"thigh": .85, "pelvis": .15}, 50), ((51, 2, 165), {"thigh": .75, "calf": .25}, 50), ((55, 4, 140), {"calf": .6, "thigh": .4}, 43),
           ((62, 12, 95), {"calf": 1}, 30), ((70, 8, 40), {"foot": 1}, 28)]
 NEAR_HANDS = ("Pouch", "Coat_Front", "Coat_Back", "Banner", "Trousers", "Belts", "Shirt", "Vest")
-UNDER, PANELS = "Trousers", ("Coat_Front", "Coat_Back", "Banner")  # what lies on what
+UNDER, PANELS = "Trousers", {"Coat_Front": "skirt_", "Coat_Back": "tail", "Banner": "skirt_front"}  # what lies on what, by which chains
 BEHIND = ("Coat_Back", "Belts", "Vest")  # what the tail of the scarf lies on
 SIDEWAYS = 10  # how far a panel may swing to the side of where its thigh takes it
 STRAIGHT = 9  # degrees the feet turn in from the rest pose when he moves

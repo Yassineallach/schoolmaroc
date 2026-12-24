@@ -2,7 +2,7 @@
 hands, the trunk and the legs. Its bones are then fitted to the sheet. drapery.py of the character holds its shape."""
 import numpy as np
 from scipy.spatial import cKDTree
-from lib import normals, smooth, unit
+from lib import calm, normals, slowed, smooth, unit
 from clearance import outward
 import skeleton as S
 from capsules import arm_shapes, gaps
@@ -71,15 +71,15 @@ class Back:
 
     def high(self, x):
         """How far each point is above the surface, and which way is out."""
-        d, j = self.tree.query(x, k=3, distance_upper_bound=26)
+        d, j = self.tree.query(x, k=6, distance_upper_bound=26)
         ok = np.isfinite(d).all(1)
         j = np.where(np.isfinite(d), j, 0)
-        h = np.einsum("pkc,pkc->pk", x[:, None] - self.p[j], self.n[j]).min(1)
+        h = np.einsum("pkc,pkc->pk", x[:, None] - self.p[j], self.n[j]).mean(1)
         return np.where(ok, h, 99), unit(self.n[j].mean(1))
 
     def push(self, x):
         h, n = self.high(x.reshape(-1, 3))
-        return (n * np.maximum(self.room - h, 0)[:, None]).reshape(x.shape)
+        return (n * np.clip(self.room - h, 0, 5)[:, None] * 0.6).reshape(x.shape)
 
 
 class Cape:
@@ -193,7 +193,9 @@ class Cape:
                     continue
                 # The arms come last: cloth may touch the coat, never a hand.
                 if self.back and self.back.tree:
+                    free = x.copy()
                     x += self.back.push(x)
+                    self.old = slowed(x, self.old, free)
                 for self.side in range(self.sheets):
                     out, hit = self.push(x[self.side], balls, 4.5)
                     x[self.side] += out
@@ -253,6 +255,8 @@ class Cape:
     def solve(self, job):
         poses, loop = job
         at, sheets = self.run(poses, loop)
+        if self.back:
+            sheets = calm(sheets, *zip(*(p["spine_03"] for p in poses)), loop, 1.0)
         return self.fit(at, sheets, poses)
 
     def fit(self, at, sheets, poses):
