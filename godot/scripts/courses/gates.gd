@@ -1,12 +1,13 @@
 extends Course
 ## Race: five walls of doors (only some open), a bridge with side winds, then a climb against rolling balls.
+## Crosswinds and Ball Alley are laid with Track.
 
 const ROWS := [-20.0, -32.0, -44.0, -56.0, -68.0]
 const REAL := [4, 3, 3, 2, 2]
 
 var rows: Array = []
 
-func _init() -> void:
+func arrange() -> void:
 	mode = "race"
 	finish_z = -178.0
 	finish_min_y = 5.0
@@ -19,6 +20,10 @@ func _init() -> void:
 	_nav()
 
 func build(k: Kit, _round) -> void:
+	if layout == 1:
+		return _crosswinds(k)
+	if layout == 2:
+		return _ball_alley(k)
 	start_area(k, 24, 18, 0)
 	k.plat(Vector3(0, -0.5, -43.5), Vector3(24, 1, 69), Color("e9e1ff"), Color("d4c6ff"), Mats.PURPLE)
 	var cols := [Mats.PURPLE, Mats.BLUE, Mats.MINT, Mats.EDGE, Mats.ORANGE]
@@ -56,7 +61,7 @@ func update(_t: float, dt: float, rnd) -> void:
 		kit.update_doors(r, rnd.contestants, dt, rnd.watch)
 
 ## Bots cannot tell which doors are real. They follow open ones, and try another when theirs does not move.
-func door_spot(i: int, t: float, b) -> Vector3:
+func door_spot(i: int, t: float, b, y := 0.0) -> Vector3:
 	var row: Dictionary = rows[i]
 	var m: Dictionary = b.memo.get_or_add(i, {"door": -1, "next": 0.0, "bad": {}})
 	if t >= m.next:
@@ -84,7 +89,7 @@ func door_spot(i: int, t: float, b) -> Vector3:
 				if not good.is_empty():
 					mine = good.pick_random()
 		m.door = mine
-	return Vector3(row.doors[m.door].x, 0, row.z - 1.3)
+	return Vector3(row.doors[m.door].x, y, row.z - 1.3)
 
 func _nav() -> void:
 	nav = [{"p": Vector3(0, 0, -9), "w": 9}]
@@ -100,3 +105,76 @@ func _nav() -> void:
 		{"p": Vector3(0, 6, -181), "w": 6, "final": true},
 		{"p": Vector3(0, 6, -186), "w": 7},
 	])
+
+# ---------------------------------------------------------------- the other two layouts
+
+## Walls of doors on one floor, real of them open in each.
+func _lay_doors(k: Kit, tr: Track, real: Array, tint: String) -> void:
+	var cols := [Mats.PURPLE, Mats.BLUE, Mats.MINT, Mats.EDGE, Mats.ORANGE]
+	var long := real.size() * 11.0 + 6.0
+	for i in real.size():
+		var n := rows.size()
+		rows.append(k.door_row(tr.z - 8.0 - i * 11.0, tr.y, 6, 3.8, real[i], cols[n % 5]))
+		var y := tr.y
+		nav.append({"pf": func(t: float, b) -> Vector3: return door_spot(n, t, b, y), "wait": func(_b, _t): return false})
+	tr.plate(long, 24, tint)
+	tr.rails(long, 23.0)
+
+## A slope with balls rolling down its lanes: against the racers on the way up, from behind on the way down.
+func _lay_balls(k: Kit, tr: Track, long: float, up: float, speed: float, lanes := [-7.2, -2.4, 2.4, 7.2]) -> void:
+	var top := Vector3(0, tr.y + maxf(up, 0.0) + 1.6, tr.z - (long if up > 0.0 else 0.0))
+	var low := Vector3(0, tr.y + minf(up, 0.0) + 1.6, tr.z - (0.0 if up > 0.0 else long))
+	var from := tr.y
+	var mid := tr.slope(long, 20, up, "gold" if up > 0.0 else "pink")
+	for sx in [-1, 1]:
+		k.wall(Vector3(sx * 10.2, from + up / 2.0 + 0.4, mid), Vector3(0.6, 7.0, long), Mats.YELLOW)
+	for i in lanes.size():
+		var off := Vector3(lanes[i], 0, 0)
+		k.roller(top + off, low + off + (low - top).normalized() * -1.5, 1.6, speed + (i % 2) * 1.1, i * 13.0, 1.1, Mats.RED if i % 2 else Mats.ORANGE)
+	for f in [0.66, 0.33, 0.0]:
+		nav.append({"p": Vector3(0, lerpf(from, tr.y, 1.0 - f), tr.z + long * f), "w": 6.0, "lanes": [-5, 0, 5], "dodge": true})
+
+## Two ways with a fan between them that blows both off, doors, a short climb, and two more walls of doors up there.
+func _crosswinds(k: Kit) -> void:
+	var tr := Track.new(k, self)
+	var ways := []
+	for s in [-1.0, 1.0]:
+		k.plat(Vector3(s * 6.4, -0.5, tr.z - 20.0), Vector3(6.4, 1, 40), Color("d8ecff"), Color("bcdcff"), Mats.BLUE)
+		for d in [9.0, 31.0]:
+			k.pillar(Vector3(s * 6.4, 0, tr.z - d), 1.2, -1, -22, Mats.BLUE)
+		for i in 3:
+			k.fan(Vector3(s * 1.1, 1.8, tr.z - 8.0 - i * 12.0), Vector3(s, 0, 0), Vector3(s * 6.4, 1.6, tr.z - 8.0 - i * 12.0), Vector3(4.6, 2.4, 3.2), 5.5, 2.1, 1.9, i * 1.3 + (1.9 if s > 0 else 0.0))
+		ways.append([{"p": Vector3(s * 6.0, 0, tr.z + 1.0), "w": 0.9}, {"p": Vector3(s * 5.4, 0, tr.z - 20.0), "w": 0.8}, {"p": Vector3(s * 5.6, 0, tr.z - 39.0), "w": 0.8}])
+	nav.append({"choose": ways})
+	tr.z -= 40.0
+	tr.save(7.0)
+	_lay_doors(k, tr, [4, 3, 2], "lilac")
+	tr.save(7.0)
+	tr.plate(9.0, 20, "mint")
+	tr.rails(9.0, 20.0)
+	_lay_balls(k, tr, 30.0, 4.4, 8.0, [-6.6, 0.0, 6.6])
+	tr.save(7.0)
+	_lay_doors(k, tr, [3, 2], "blue")
+	tr.finish()
+
+## Up between the balls first, doors on the high floor, a windy way that swings from side to side, and down with the balls.
+func _ball_alley(k: Kit) -> void:
+	var tr := Track.new(k, self)
+	tr.plate(6.0, 20, "mint")
+	tr.rails(6.0, 20.0)
+	_lay_balls(k, tr, 34.0, 5.0, 8.4)
+	tr.save(7.0)
+	_lay_doors(k, tr, [3, 3, 2], "lilac")
+	tr.save(7.0)
+	tr.plate(5.0, 22, "gold")
+	for i in 3:
+		var s := -1.0 if i % 2 else 1.0
+		var x := s * 3.6
+		tr.go(-1.0, 0.8, x)
+		var mid := tr.plate(15.0, 7.0, ["blue", "pink", "blue"][i], x)
+		k.fan(Vector3(x + s * 7.6, tr.y + 1.8, mid), Vector3(-s, 0, 0), Vector3(x, tr.y + 1.6, mid), Vector3(6.4, 2.4, 3.4), 5.5, 2.1, 1.9, i * 1.4)
+		tr.go(1.2, 0.8, x)
+	tr.save(7.0)
+	tr.plate(5.0, 20, "mint")
+	_lay_balls(k, tr, 30.0, -4.0, 9.6)
+	tr.finish()

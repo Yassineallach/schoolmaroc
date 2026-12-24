@@ -445,36 +445,46 @@ func _cannons() -> void:
 		var at: Vector3 = c.landing(q, 3.0)
 		worst = maxf(worst, Vector2(p.x - at.x, p.z - at.z).length())
 	check("cannons: a shot lands where the aim says", worst < 0.7, "%.2f m off" % worst)
-	var chance := []
-	for q in c.guns:
-		var ok := 0
-		for i in 400:
-			var t := i * 0.05
-			if c.margin(c.landing(q, t), t + c.airtime(q)) > 0.5:
-				ok += 1
-		chance.append(ok / 4)
-	check("cannons: every gun points at solid ground often enough", chance.min() >= 20, str(chance))
 	l[2].global_position = c.guns[1].p + Vector3(0, 0.85, 0)
 	run(7.3)
 	check("cannons: nobody can stay in there", l[2].seat == null and not c.riding.has(l[2]))
+	for way in 3:
+		make("cannons:%d" % way, 4, 2)
+		c = rnd.course
+		var chance := []
+		for q in c.guns:
+			var ok := 0
+			for i in 400:
+				var t := i * 0.05
+				if c.margin(c.landing(q, t), t + c.airtime(q)) > 0.5:
+					ok += 1
+			chance.append(ok / 4)
+		check("cannons %d: every gun points at solid ground often enough" % way, chance.min() >= 20, str(chance))
 
 func _flume() -> void:
-	make("flume", 4, 2)
+	for way in 3:
+		_flume_layout(way)
+
+func _flume_layout(way: int) -> void:
+	make("flume:%d" % way, 4, 2)
 	var c = rnd.course
 	var steep := 0.0
 	var up := 0.0
-	for i in 318:
+	var sharp := 0.0
+	for i in int(c.long / 2.0) - 2:
 		var u := i * 2.0 + 2.0
-		if c.GAPS.any(func(q): return u > q[0] - 9.0 and u < q[1] + 1.0):
+		sharp = maxf(sharp, absf(c.ahead(u).signed_angle_to(c.ahead(u + 4.0), Vector3.UP)))
+		if c.gaps.any(func(q): return u > q[0] - 9.0 and u < q[1] + 1.0):
 			continue
 		var d: float = (c.at(u).y - c.at(u + 1.0).y) / Vector2(c.at(u).x - c.at(u + 1.0).x, c.at(u).z - c.at(u + 1.0).z).length()
 		steep = maxf(steep, d)
 		up = minf(up, d)
-	check("flume: downhill all the way, never too steep", up > -0.02 and steep < 0.3, "%.2f to %.2f" % [up, steep])
+	check("flume %d: downhill all the way, never too steep" % way, up > -0.02 and steep < 0.3, "%.2f to %.2f" % [up, steep])
+	check("flume %d: no bend is too sharp to steer through" % way, sharp < 0.45, "%.2f in 4 m" % sharp)
 	var back := true
 	for i in 300:
 		back = back and c.at(i * 2.0 + 2.0).z < c.at(i * 2.0).z
-	check("flume: it always leads towards the finish", back)
+	check("flume %d: it always leads towards the finish" % way, back)
 
 func _tide() -> void:
 	var l := make("tide", 4, 2)

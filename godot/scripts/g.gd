@@ -78,6 +78,7 @@ var data := {
 	"look": DEFAULT_LOOK.duplicate(),
 	"progress": {"xp": 0, "level": 1, "wins": 0, "shows": 0, "rounds_qualified": 0, "learned": false},        # learned: was offered the introduction
 	"goals": {},                    # see Goals
+	"layouts": {},                  # race -> the layouts seen in this turn, see next_layout()
 	"fresh": [],                    # unlocked, but not looked at yet
 	"settings": {"music": 0.6, "sfx": 0.8, "quality": "auto", "difficulty": "normal", "qualify": "normal",
 		"sensitivity": 1.0, "auto_cam": true, "invert_cam": false, "control_size": 1.0, "left_handed": false, "show_fps": false,
@@ -120,7 +121,7 @@ func load_save() -> void:
 		parsed = _read(SAVE_PATH + ".old")        # closed in the middle of saving: the one before is still there
 	if parsed == null:
 		return
-	for k in ["look", "progress", "settings", "goals"]:
+	for k in ["look", "progress", "settings", "goals", "layouts"]:
 		if parsed.has(k) and typeof(parsed[k]) == TYPE_DICTIONARY:
 			for kk in parsed[k]:
 				var v = parsed[k][kk]
@@ -186,6 +187,7 @@ func reset_progress() -> void:
 	data.progress = {"xp": 0, "level": 1, "wins": 0, "shows": 0, "rounds_qualified": 0, "learned": true}
 	data.look = DEFAULT_LOOK.duplicate()
 	data.goals = {}
+	data.layouts = {}
 	data.fresh = []
 	write_save()
 
@@ -352,6 +354,21 @@ func fit_round(plan: Array, idx: int, players: int, size := 1) -> Dictionary:
 func fits(id: String, players: int, size := 1) -> bool:
 	var info := Courses.info(id)
 	return players >= info.get("min_players", 2) and (size == 1 or info.type != "team" or (players / size) % 2 == 0)
+
+## The layout a race comes in this time: the first one for whoever has never played it, then all of them in turn in
+## an order nobody knows, and never the same one twice running.
+func next_layout(id: String) -> int:
+	var n: int = Courses.LAYOUTS[id].size() if Courses.LAYOUTS.has(id) else 1
+	if n < 2:
+		return 0
+	var seen: Array = Array(data.layouts.get(id, [])).map(func(x): return int(x))
+	var left := range(n).filter(func(x): return not seen.has(x))
+	if left.is_empty():
+		seen = [seen[-1]]
+		left = range(n).filter(func(x): return not seen.has(x))
+	var pick: int = 0 if seen.is_empty() else left.pick_random()
+	data.layouts[id] = seen + [pick]
+	return pick
 
 func plan_show(kind: String) -> Array:
 	var show: Dictionary = SHOWS.get(kind, SHOWS.classic)

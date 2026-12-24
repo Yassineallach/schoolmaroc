@@ -10,10 +10,12 @@ const T_LOW := 7.4
 const T_MOVE := 1.3
 const T_HIGH := 4.2
 ## Rows of rocks: z, and the x of each rock (radius 4.2).
-const ROWS := [[-42.0, [-6.5, 6.5]], [-76.0, [-7.0, 7.0]], [-110.0, [-6.0, 6.5]], [-144.0, [-7.0, 6.0]]]
+var rows := [[-42.0, [-6.5, 6.5]], [-76.0, [-7.0, 7.0]], [-110.0, [-6.0, 6.5]], [-144.0, [-7.0, 6.0]]]
 const ROCK_R := 4.3
-const END := -178.0
-const KELP := [[-4.0, -58.0, 3.4], [6.5, -62.0, 3.0], [-7.5, -126.0, 3.2], [2.5, -130.0, 3.4]]
+var end := -178.0
+## Coral walls across the sea floor: z, and on which side they start. The other side is open.
+var walls := []
+var kelp := [[-4.0, -58.0, 3.4], [6.5, -62.0, 3.0], [-7.5, -126.0, 3.2], [2.5, -130.0, 3.4]]
 
 var level := LOW
 var clock := 0.0
@@ -24,16 +26,26 @@ var floats: Array[Mover] = []
 var warned := false
 var wet := {}
 
-func _init() -> void:
+func arrange() -> void:
+	if layout == 1:
+		# a maze of coral walls between rows of three small steps
+		rows = [[-40.0, [0.0]], [-70.0, [-7.2, 7.2]], [-100.0, [0.0]], [-130.0, [-7.2, 7.2]], [-160.0, [0.0]]]
+		kelp = [[-7.0, -53.0, 3.0], [7.0, -86.0, 3.0], [-7.0, -114.0, 3.0], [7.0, -146.0, 3.0]]
+		end = -186.0
+		walls = [[-26.0, -1.0], [-55.5, 1.0], [-85.0, -1.0], [-115.5, 1.0], [-145.0, -1.0], [-171.0, 1.0]]
+	elif layout == 2:
+		# few rocks, long stretches: who sets off late gets wet
+		rows = [[-50.0, [-6.5, 6.5]], [-92.0, [-7.0, 0.0, 7.0]], [-134.0, [-6.5, 6.5]]]
+		kelp = [[0.0, -30.0, 3.4], [-6.5, -66.0, 3.2], [6.0, -72.0, 3.2], [0.0, -110.0, 3.6], [-6.0, -152.0, 3.0], [6.0, -156.0, 3.0]]
 	mode = "race"
 	kill_y = -9.0
 	sea_y = -12.0
-	finish_z = END - 9.0
+	finish_z = end - 9.0
 	finish_min_y = 1.5
 	time_limit = 150.0
 	custom_ai = true
 	flyover = [Vector3(0, 17, -196), Vector3(12, 16, -146), Vector3(-10, 14, -96), Vector3(8, 13, -46), Vector3(0, 12, 18)]
-	for r in ROWS:
+	for r in rows:
 		var z: float = r[0]
 		var x: float = r[1][0]
 		checkpoints.append({"test": func(p: Vector3) -> bool: return p.z < z + 4.0 and p.y > 2.0, "spawn": {"x": [x - 2, x + 2], "y": ROCK_Y + 1.2, "z": [z + 1.5, z - 1.5]}})
@@ -41,33 +53,33 @@ func _init() -> void:
 func build(k: Kit, _round) -> void:
 	start_area(k, 24, 18, 0, ROCK_Y)
 	k.wall(Vector3(0, 0.9, 0), Vector3(23.7, 1.96, 17.7), Mats.ORANGE)          # closed underneath: nobody gets lost there
-	var length := 9.0 - END
-	var mid := (END - 9.0) / 2.0
+	var length := 9.0 - end
+	var mid := (end - 9.0) / 2.0
 	k.plat(Vector3(0, -0.6, mid), Vector3(HALF * 2, 1.2, length), Color("ffe9bd"), Color("ffdca0"), Mats.ORANGE, "waves")
 	k.plat(Vector3(0, 1.1, -11.5), Vector3(23.6, 0.5, 6.6), Color("fff0c4"), Color("ffe08a"), Mats.ORANGE, "stripe", Vector3(-0.45, 0, 0))
 	for s in [-1.0, 1.0]:
 		_bank(k, s)
 		k.pillar(Vector3(s * 8, 0, -60), 1.8, -1.2, -22, Mats.ORANGE)
 		k.pillar(Vector3(s * 8, 0, -140), 1.8, -1.2, -22, Mats.ORANGE)
-	for r in ROWS:
+	for r in rows:
 		for x in r[1]:
 			_rock(k, Vector3(x, 0, r[0]))
 	var from := -12.0
-	for r in ROWS + [[END - 4.0, []]]:
+	for r in rows + [[end - 4.0, []]]:
 		_rafts(k, from, r[0] + ROCK_R)
 		from = r[0] - ROCK_R
 	# the sea floor has its own dangers
-	for x in [-6.0, 6.0]:
-		k.sweeper(Vector3(x, 0, -26), 5.6, 0.55, Callable(), 1.3 * signf(x), 0.0, 2, 0.36, Mats.RED, 8.0, true, false, false)
-	for i in 2:
-		k.roller(Vector3(-HALF + 1.6, 1.3, -92.0 - i * 7.0) if i == 0 else Vector3(HALF - 1.6, 1.3, -99.0), Vector3(HALF - 1.6, 1.3, -92.0) if i == 0 else Vector3(-HALF + 1.6, 1.3, -99.0), 1.3, 7.5, i * 1.4, 0.0, Mats.PURPLE, 9.0)
-	for x in [-7.0, 0.0, 7.0]:
-		k.sweeper(Vector3(x, 0, -161), 3.3, 0.55, Callable(), 1.9 if x == 0.0 else -1.7, x, 1, 0.34, Mats.ORANGE, 8.0, true, false, false)
+	if layout == 1:
+		_maze(k)
+	elif layout == 2:
+		_open_sea(k)
+	else:
+		_first_dangers(k)
 	_kelp(k)
 	# up to the finish
-	k.plat(Vector3(0, 1.15, END + 4.2), Vector3(23.6, 0.5, 6.6), Color("fff0c4"), Color("ffe08a"), Mats.ORANGE, "stripe", Vector3(0.45, 0, 0))
-	finish_zone(k, END + 1.4, ROCK_Y, 26, 22, END - 9.0)
-	k.wall(Vector3(0, 0.8, END - 9.6), Vector3(25.7, 1.76, 21.7), Mats.ORANGE)
+	k.plat(Vector3(0, 1.15, end + 4.2), Vector3(23.6, 0.5, 6.6), Color("fff0c4"), Color("ffe08a"), Mats.ORANGE, "stripe", Vector3(0.45, 0, 0))
+	finish_zone(k, end + 1.4, ROCK_Y, 26, 22, end - 9.0)
+	k.wall(Vector3(0, 0.8, end - 9.6), Vector3(25.7, 1.76, 21.7), Mats.ORANGE)
 	var box := BoxMesh.new()
 	box.size = Vector3(HALF * 2 - 0.2, 0.1, length - 14.0)
 	var m := Mats.toy()
@@ -77,6 +89,37 @@ func build(k: Kit, _round) -> void:
 	m.metallic_specular = 0.8
 	sea = k._mesh(box, m, Transform3D(Basis(), Vector3(0, LOW, mid)))
 	sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+func _first_dangers(k: Kit) -> void:
+	for x in [-6.0, 6.0]:
+		k.sweeper(Vector3(x, 0, -26), 5.6, 0.55, Callable(), 1.3 * signf(x), 0.0, 2, 0.36, Mats.RED, 8.0, true, false, false)
+	for i in 2:
+		k.roller(Vector3(-HALF + 1.6, 1.3, -92.0 - i * 7.0) if i == 0 else Vector3(HALF - 1.6, 1.3, -99.0), Vector3(HALF - 1.6, 1.3, -92.0) if i == 0 else Vector3(-HALF + 1.6, 1.3, -99.0), 1.3, 7.5, i * 1.4, 0.0, Mats.PURPLE, 9.0)
+	for x in [-7.0, 0.0, 7.0]:
+		k.sweeper(Vector3(x, 0, -161), 3.3, 0.55, Callable(), 1.9 if x == 0.0 else -1.7, x, 1, 0.34, Mats.ORANGE, 8.0, true, false, false)
+
+## Low coral walls with openings that change sides, and a bar in every second opening.
+func _maze(k: Kit) -> void:
+	for d in walls:
+		# from one bank to well past the middle, not higher than a racer can jump
+		k.wall(Vector3(d[1] * 4.0, 0.75, d[0]), Vector3(15.6, 1.5, 1.2), Mats.EDGE if d[1] > 0.0 else Mats.PURPLE)
+	for i in 3:
+		var s := 1.0 if i % 2 == 0 else -1.0
+		k.sweeper(Vector3(s * 8.2, 0, [-29.8, -59.3, -88.8][i]), 3.3, 0.55, Callable(), 1.7 * s, i * 1.0, 1, 0.34, Mats.RED if i % 2 else Mats.ORANGE, 7.0, true, false, false)
+	k.roller(Vector3(-HALF + 1.6, 1.3, -120.5), Vector3(HALF - 1.6, 1.3, -120.5), 1.3, 7.0, 0.0, 0.0, Mats.PURPLE, 8.0)
+	k.roller(Vector3(HALF - 1.6, 1.3, -150.5), Vector3(-HALF + 1.6, 1.3, -150.5), 1.3, 7.0, 1.6, 0.0, Mats.RED, 8.0)
+
+## Balls that roll across, two big mills, and a belt of current that helps along.
+func _open_sea(k: Kit) -> void:
+	for i in 3:
+		var s := 1.0 if i % 2 else -1.0
+		var z: float = [-36.0, -76.0, -82.5][i]
+		k.roller(Vector3(s * (HALF - 1.6), 1.3, z), Vector3(-s * (HALF - 1.6), 1.3, z), 1.3, 7.0, i * 1.4, 0.0, [Mats.PURPLE, Mats.RED, Mats.ORANGE][i], 8.0)
+	for s in [-1.0, 1.0]:
+		k.sweeper(Vector3(s * 6.0, 0, -61.5), 5.6, 0.55, Callable(), 1.35 * s, 0.0, 1, 0.36, Mats.RED, 7.5, true, false, false)
+		k.sweeper(Vector3(s * 6.0, 0, -120.5), 5.6, 0.55, Callable(), -1.5 * s, 0.8, 2, 0.36, Mats.HOT, 7.5, true, false, false)
+	for x in [-7.0, 0.0, 7.0]:
+		k.sweeper(Vector3(x, 0, -165.0), 3.3, 0.55, Callable(), 1.8 if x == 0.0 else -1.6, x, 1, 0.34, Mats.ORANGE, 7.5, true, false, false)
 
 func _bank(k: Kit, s: float) -> void:
 	var parts := []
@@ -107,6 +150,8 @@ func _rafts(k: Kit, a: float, b: float) -> void:
 		var gap := (a - b) / (n + 0.0)
 		for i in n:
 			var at := Vector3(x + sin(i * 1.7 + x) * 1.2, 0, a - gap * (i + 0.5))
+			if walls.any(func(d): return absf(d[0] - at.z) < 2.9 and at.x * d[1] > -6.0):
+				continue
 			var g := Node3D.new()
 			var parts := []
 			for j in 5:
@@ -118,7 +163,7 @@ func _rafts(k: Kit, a: float, b: float) -> void:
 
 func _kelp(k: Kit) -> void:
 	var places := []
-	for d in KELP:
+	for d in kelp:
 		for i in 22:
 			var a := i * 2.4
 			var r: float = d[2] * sqrt(i / 22.0)
@@ -165,7 +210,7 @@ func update(_t: float, dt: float, rnd) -> void:
 		var p: Vector3 = c.global_position
 		c.speed_mul = 1.0
 		if p.y < 1.4 and level < 0.2:
-			for d in KELP:
+			for d in kelp:
 				if Vector2(p.x - d[0], p.z - d[1]).length() < d[2]:
 					c.speed_mul = 0.62
 		# rafts only carry from above: one that comes down never presses a swimmer into the sea floor
@@ -194,7 +239,7 @@ func update(_t: float, dt: float, rnd) -> void:
 				else:
 					c.remove_collision_exception_with(f)
 		var deep: float = level - (p.y - 0.85)
-		if level > 0.1 and deep > 0.35 and absf(p.x) < HALF and p.z < -9.0 and p.z > END:
+		if level > 0.1 and deep > 0.35 and absf(p.x) < HALF and p.z < -9.0 and p.z > end:
 			if not wet.get(c, false):
 				wet[c] = true
 				Sfx.play("splash", p, 0.9 if c == rnd.watch else 0.4)
@@ -216,20 +261,20 @@ func bot_think(b, dt: float, t: float, think: bool) -> Vector2:
 	var p := c.global_position
 	var feet := p.y - 0.85
 	# the next rocks ahead, and those behind
-	var next := ROWS.size()
-	for i in ROWS.size():
-		if ROWS[i][0] < p.z - (2.0 if feet > 2.2 else -2.0):
+	var next := rows.size()
+	for i in rows.size():
+		if rows[i][0] < p.z - (2.0 if feet > 2.2 else -2.0):
 			next = i
 			break
 	if b.memo.get("row", -1) != next:
 		b.memo.row = next
 		b.memo.err = b.gauss() * (1.1 - b.p.skill)
-		if next < ROWS.size():
-			var xs: Array = ROWS[next][1]
+		if next < rows.size():
+			var xs: Array = rows[next][1]
 			b.memo.x = xs.pick_random() if randf() < 0.4 else xs.reduce(func(m, x): return x if absf(x - p.x) < absf(m - p.x) else m)
 		else:
 			b.memo.x = randf_range(-7.0, 7.0)
-	var edge: float = (ROWS[next][0] + ROCK_R + 2.4) if next < ROWS.size() else END + 7.0
+	var edge: float = (rows[next][0] + ROCK_R + 2.4) if next < rows.size() else end + 7.0
 	var need: float = maxf(0.0, p.z - edge) / (8.2 * b.p.speed) + 0.9 + b.memo.err
 	var on_rock: bool = feet > 2.2 and c.grounded and level < HIGH + 0.3 and _rock_under(p)
 	var tx: float = b.memo.x
@@ -245,9 +290,14 @@ func bot_think(b, dt: float, t: float, think: bool) -> Vector2:
 	elif level > 0.6 and feet > level - 0.1:
 		tx = _lane(p, tx)
 	m = Vector2(clampf((tx - p.x) * 0.22, -0.8, 0.8), -1.0).normalized() * b.p.speed
-	if c.grounded and feet < ROCK_Y - 0.3 and next < ROWS.size() and think:
+	for d in walls:
+		var before: float = p.z - d[0]
+		if feet < 1.4 and before > -0.4 and before < 11.0 and p.x * d[1] > -5.2:
+			# along the wall to its open end
+			m = Vector2(-d[1], -0.9 if before > 3.0 else (0.0 if before > 1.6 else 0.35)).normalized() * b.p.speed
+	if c.grounded and feet < ROCK_Y - 0.3 and next < rows.size() and think:
 		# up the steps
-		var front: float = ROWS[next][0] + ROCK_R + 2.4
+		var front: float = rows[next][0] + ROCK_R + 2.4
 		if absf(p.x - b.memo.x) < 3.4 and ((feet < 0.6 and p.z - front < 1.5 and p.z - front > -0.5) or (feet > 1.0 and feet < 2.0)):
 			b.jump()
 	if think:
@@ -255,7 +305,7 @@ func bot_think(b, dt: float, t: float, think: bool) -> Vector2:
 	return m
 
 func _rock_under(p: Vector3) -> bool:
-	for r in ROWS:
+	for r in rows:
 		for x in r[1]:
 			if Vector2(p.x - x, p.z - r[0]).length() < ROCK_R + 0.3:
 				return true

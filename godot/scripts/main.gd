@@ -485,7 +485,7 @@ func _next_round() -> void:
 		c.celebrate = false
 		c.sad = false
 	rnd = Round.new()
-	rnd.setup(r.id, show.alive, r.target, r.final, stage, autoplay)
+	rnd.setup(r.id if ":" in r.id else "%s:%d" % [r.id, G.next_layout(r.id)], show.alive, r.target, r.final, stage, autoplay)
 	add_child(rnd)
 	if show.has("school"):
 		rnd.contestants = show.alive.duplicate()          # the player at the front, the coach beside

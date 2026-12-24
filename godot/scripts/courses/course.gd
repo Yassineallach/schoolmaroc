@@ -3,6 +3,8 @@ extends RefCounted
 ## Base class for every round. Subclasses build geometry, rules and AI navigation data.
 
 var id := ""
+## Which of its layouts this is, see Courses.LAYOUTS.
+var layout := 0
 var mode := "race"
 var kill_y := -8.0
 var sea_y := -12.0
@@ -38,6 +40,10 @@ var action := ""
 var own_music := ""
 ## The introduction: which lesson is on { "i", "n", "again" }. The STEPS of its course say what the card shows.
 var lesson := {}
+
+## Called once the layout is known and before anything is built.
+func arrange() -> void:
+	pass
 
 func build(_kit: Kit, _round) -> void:
 	pass

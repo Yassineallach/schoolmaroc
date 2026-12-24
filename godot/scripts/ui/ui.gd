@@ -303,7 +303,8 @@ func _course_card(id: String) -> Control:
 	h.add_child(UIKit.expand(UIKit.label(info.name, 28, UIKit.INK, UIKit.title_font)))
 	h.add_child(UIKit.pill(info.type.to_upper(), col, UIKit.INK, 16))
 	v.add_child(h)
-	v.add_child(UIKit.label(Stage.PLACES[Stage.world_of(info.mood)].name, 16, UIKit.PURPLE, UIKit.body_font))
+	var ways: int = Courses.LAYOUTS[id].size() if Courses.LAYOUTS.has(id) else 1
+	v.add_child(UIKit.label(Stage.PLACES[Stage.world_of(info.mood)].name + ("  ·  %d layouts" % ways if ways > 1 else ""), 16, UIKit.PURPLE, UIKit.body_font))
 	var d := UIKit.label(info.desc, 19, Color(UIKit.INK, 0.85), UIKit.medium_font)
 	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	d.custom_minimum_size = Vector2(310, 70)
@@ -975,7 +976,8 @@ func show_intro(rnd: Round, idx: int, total: int, practice: bool) -> void:
 	parts.goal.get_node("L").text = g
 	parts.name.text = info.name
 	var where: Dictionary = Stage.PLACES[Stage.world_of(info.mood)]
-	parts.place.get_node("L").text = where.name
+	var laid := Courses.layout_name(rnd.course.id, rnd.course.layout)
+	parts.place.get_node("L").text = where.name if laid == "" else "%s  ·  %s" % [where.name, laid.to_upper()]
 	parts.place.add_theme_stylebox_override("panel", UIKit.box(Color(where.color), 40, 3, UIKit.INK, 4, 18))
 	parts.desc.text = info.desc
 	parts.tip.text = "TIP: " + info.tip if rnd.crews.is_empty() else "CREW: " + _crew_rule(rnd)

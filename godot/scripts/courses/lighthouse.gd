@@ -3,24 +3,47 @@ extends Course
 
 const FROM := -158.0          # the light starts here
 const TO := -9.0              # and fades out here
-const SPEED := 13.0
-const EVERY := 72.0           # metres between two walls of light
+var speed := 13.0
+var every := 72.0             # metres between two walls of light
 const COUNT := 3
 const HW := 2.5               # half the width of a shell
 const SHELTER := 3.8          # how far the safe patch reaches behind it
 
 ## Each row: z, the shells' x, and how far they slide.
-const ROWS := [
+var rows := [
 	[-20.0, [-7.0, 0.0, 7.0], 0.0], [-32.0, [-4.0, 4.0], 0.0], [-44.0, [-7.5, 0.0, 7.5], 0.0], [-56.0, [-4.5, 4.5], 0.0],
 	[-70.0, [-5.0, 5.0], 0.0], [-83.0, [-5.0, 5.0], 0.0], [-96.0, [-5.0, 5.0], 0.0],
 	[-113.0, [-5.0, 5.0], 2.8], [-125.0, [-5.0, 5.0], 3.0], [-137.0, [-5.0, 5.0], 3.2]]
+
+## The floors: middle z, middle x, width, length, tint, low walls or not.
+var floors := [[-35.5, 0.0, 22.0, 53.0, "blue", true], [-69.8, 0.0, 18.0, 10.0, "lilac", false], [-82.8, 0.0, 18.0, 10.0, "lilac", false],
+	[-95.8, 0.0, 18.0, 10.0, "lilac", false], [-127.0, 0.0, 22.0, 46.0, "mint", true]]
+## Belts between them that run towards the start: middle z and length.
+var belts := []
 
 var sheets: Array = []        # [wall of light, beam from the lamp]
 var lamp: Node3D
 var blown := {}
 var tower := Vector3(0, 27, -186)
 
-func _init() -> void:
+func arrange() -> void:
+	if layout == 1:
+		# narrow quays left and right, with a wide place in the middle to catch up
+		speed = 13.5
+		every = 80.0
+		rows = [[-20.0, [-6.0, 6.0], 0.0], [-34.5, [-7.2, -1.0], 0.0], [-47.0, [1.0, 7.2], 0.0], [-59.5, [-7.2, -1.0], 0.0],
+			[-74.0, [-7.5, 0.0, 7.5], 0.0], [-87.0, [-4.5, 4.5], 2.6],
+			[-101.5, [1.0, 7.2], 0.0], [-114.0, [-7.2, -1.0], 0.0], [-126.5, [1.0, 7.2], 0.0], [-140.0, [-5.0, 5.0], 2.6]]
+		floors = [[-17.6, 0.0, 22.0, 17.2, "blue", true], [-34.0, -4.1, 12.5, 10.4, "lilac", false], [-46.5, 4.1, 12.5, 10.4, "pink", false], [-59.0, -4.1, 12.5, 10.4, "lilac", false],
+			[-79.6, 0.0, 22.0, 26.4, "mint", true], [-101.0, 4.1, 12.5, 10.4, "lilac", false], [-113.5, -4.1, 12.5, 10.4, "pink", false], [-126.0, 4.1, 12.5, 10.4, "lilac", false], [-142.0, 0.0, 22.0, 16.0, "gold", true]]
+	elif layout == 2:
+		# every shell is on the move, and belts pull back between the rows
+		every = 76.0
+		rows = [[-20.0, [-6.5, 0.0, 6.5], 2.0], [-33.0, [-5.0, 5.0], 2.6], [-46.0, [-6.5, 0.0, 6.5], 2.2], [-59.0, [-5.0, 5.0], 3.0], [-72.0, [-6.0, 6.0], 2.4],
+			[-89.0, [-6.5, 0.0, 6.5], 2.2], [-102.0, [-5.0, 5.0], 3.2], [-115.0, [-6.0, 6.0], 2.6], [-128.0, [-5.0, 5.0], 3.2], [-140.0, [-6.5, 0.0, 6.5], 2.2]]
+		floors = [[-23.0, 0.0, 22.0, 28.0, "blue", true], [-46.0, 0.0, 22.0, 6.0, "blue", true], [-65.5, 0.0, 22.0, 21.0, "pink", true],
+			[-94.75, 0.0, 22.0, 32.5, "mint", true], [-121.0, 0.0, 22.0, 8.0, "mint", true], [-141.0, 0.0, 22.0, 18.0, "gold", true]]
+		belts = [[-40.0, 6.0], [-52.0, 6.0], [-114.0, 6.0], [-128.5, 7.0]]
 	mode = "race"
 	finish_z = -156.0
 	time_limit = 150.0
@@ -31,57 +54,58 @@ func _init() -> void:
 	]
 	_nav()
 
-static func shell_x(row: int, i: int, t: float) -> float:
-	var r: Array = ROWS[row]
+func shell_x(row: int, i: int, t: float) -> float:
+	var r: Array = rows[row]
 	return r[1][i] + (r[2] * sin(0.75 * t + row * 1.9) if r[2] > 0.0 else 0.0)
 
 ## Where wall of light j is at time t; walls past the end wait out of sight.
-static func light_z(j: int, t: float) -> float:
-	return FROM + fposmod(t * SPEED + j * EVERY, EVERY * COUNT)
+func light_z(j: int, t: float) -> float:
+	return FROM + fposmod(t * speed + j * every, every * COUNT)
 
 ## Seconds until the next wall of light meets a racer who runs towards it at this speed.
-static func meets(z: float, run: float, t: float) -> float:
+func meets(z: float, run: float, t: float) -> float:
 	var soon := 99.0
 	for j in COUNT:
 		var gap := z - light_z(j, t)
 		if gap < -0.6:
-			gap += EVERY * COUNT
-		soon = minf(soon, maxf(gap, 0.0) / (SPEED + run))
+			gap += every * COUNT
+		soon = minf(soon, maxf(gap, 0.0) / (speed + run))
 	return soon
 
 func sheltered(p: Vector3, t: float) -> bool:
-	for r in ROWS.size():
-		var deep: float = p.z - ROWS[r][0]
+	for r in rows.size():
+		var deep: float = p.z - rows[r][0]
 		if deep < -0.4 or deep > SHELTER:
 			continue
-		for i in ROWS[r][1].size():
+		for i in rows[r][1].size():
 			if absf(p.x - shell_x(r, i, t)) < HW + 0.1:
 				return true
 	return false
 
 func build(k: Kit, _round) -> void:
 	start_area(k, 24, 18, 0)
-	k.plat(Vector3(0, -0.5, -35.5), Vector3(22, 1, 53), Color("d8ecff"), Color("bcdcff"), Mats.BLUE)
-	for z in [-69.8, -82.8, -95.8]:
-		k.plat(Vector3(0, -0.5, z), Vector3(18, 1, 10), Color("e9e1ff"), Color("d4c6ff"), Mats.PURPLE)
-		k.pillar(Vector3(0, 0, z), 1.3, -1, -22, Mats.PURPLE)
-	k.plat(Vector3(0, -0.5, -127), Vector3(22, 1, 46), Color("d8ffef"), Color("b5f5dc"), Mats.MINT)
+	for f in floors:
+		var t: Array = Track.TINTS[f[4]]
+		k.plat(Vector3(f[1], -0.5, f[0]), Vector3(f[2], 1, f[3]), t[0], t[1], t[2])
+		for sx in ([-1.0, 1.0] if f[3] > 20.0 else [0.0]):
+			k.pillar(Vector3(f[1] + sx * 7, 0, f[0]), 1.2, -1, -22, t[2])
+		if f[5]:
+			for sx in [-1.0, 1.0]:
+				k.wall(Vector3(sx * 11.2, 0.4, f[0]), Vector3(0.6, 0.8, f[3]), Mats.YELLOW)
+	for b in belts:
+		k.conveyor(Vector3(0, -0.5, b[0]), Vector3(22, 1, b[1]), Vector2(0, 1), 2.4, Mats.PURPLE)
 	for sx in [-1, 1]:
-		k.pillar(Vector3(sx * 7, 0, -36), 1.2, -1, -22, Mats.BLUE)
-		k.pillar(Vector3(sx * 7, 0, -127), 1.2, -1, -22, Mats.MINT)
-		k.bunting(Vector3(sx * 11, 5, -10), Vector3(sx * 11, 5, -60))
-		k.wall(Vector3(sx * 11.2, 0.4, -35.5), Vector3(0.6, 0.8, 53), Mats.YELLOW)
-		k.wall(Vector3(sx * 11.2, 0.4, -127), Vector3(0.6, 0.8, 46), Mats.YELLOW)
+		k.bunting(Vector3(sx * 11.6, 5, -10), Vector3(sx * 11.6, 5, -60))
 	var shapes := [_shell(Mats.EDGE, Color("ffd0e4")), _shell(Mats.ORANGE, Color("ffe0b8")), _shell(Mats.PURPLE, Color("e2d4ff"))]
 	var patch := Mats.rbox(Vector3(HW * 2, 0.06, SHELTER - 0.4), 0.02)
-	for r in ROWS.size():
-		for i in ROWS[r][1].size():
+	for r in rows.size():
+		for i in rows[r][1].size():
 			var g := Node3D.new()
 			k._mesh(shapes[(r + i) % 3], Mats.paint(), Transform3D.IDENTITY, g)
 			# the painted patch shows how far the shelter reaches
 			var pm := k._mesh(patch, Mats.mat(Color("6f7bd8"), 0.7), Transform3D(Basis(), Vector3(0, 0.02, SHELTER / 2 + 0.1)), g)
 			pm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			var z: float = ROWS[r][0]
+			var z: float = rows[r][0]
 			var rr := r
 			var ii: int = i
 			var m := k.mover(g, k.fit(_shell_parts(Color.WHITE, Color.WHITE)),
@@ -168,11 +192,18 @@ func update(t: float, _dt: float, rnd) -> void:
 				rnd.jolt("hit", 0.9)
 				Sfx.play("horn", null, 0.8, 0.02)
 
+## Middle and half width of the floor a row of shells stands on.
+func _floor_at(z: float) -> Vector2:
+	for f in floors:
+		if absf(z - f[0]) <= f[3] / 2.0:
+			return Vector2(f[1], f[2] / 2.0)
+	return Vector2(0.0, 11.0)
+
 func _shelter(b, r: int, t: float) -> int:
 	var mine: int = b.memo.get("shell%d" % r, -1)
 	if mine < 0:
 		var best := INF
-		for i in ROWS[r][1].size():
+		for i in rows[r][1].size():
 			var k: float = absf(shell_x(r, i, t) - b.c.global_position.x) + randf() * 6.0
 			if k < best:
 				best = k
@@ -183,16 +214,16 @@ func _shelter(b, r: int, t: float) -> int:
 
 ## Is there too little time to reach the next shell before the light comes?
 func _late(b, r: int, z: float, t: float) -> bool:
-	var next: float = ROWS[r + 1][0] + 2.2 if r + 1 < ROWS.size() else finish_z
+	var next: float = rows[r + 1][0] + 2.2 if r + 1 < rows.size() else finish_z
 	var run: float = 8.2 * b.p.speed
-	var far := absf(z - next) + (2.4 if z > ROWS[r][0] + 0.6 else 0.0)
+	var far := absf(z - next) + (2.4 if z > rows[r][0] + 0.6 else 0.0)
 	return meets(z, run, t) < far / run * b.memo.get("bold%d" % r, 1.0)
 
 func _nav() -> void:
 	nav = [{"p": Vector3(0, 0, -7), "w": 8, "wait": func(b, t: float) -> bool: return meets(-9.0, 8.0, t) < 1.6 * (0.8 + b.p.caution * 0.4), "wait_dist": 2.4, "reach": 0.4}]
-	for r in ROWS.size():
+	for r in rows.size():
 		var rr: int = r
-		var z: float = ROWS[r][0]
+		var z: float = rows[r][0]
 		nav.append({
 			"pf": func(t: float, b) -> Vector3: return Vector3(shell_x(rr, _shelter(b, rr, t), t), 0, z + 1.1),
 			"wait": func(b, t: float) -> bool: return _late(b, rr, b.c.global_position.z, t),
@@ -204,10 +235,11 @@ func _nav() -> void:
 				var p: Vector3 = b.c.global_position
 				if p.z > z + 0.9 and absf(p.x - x) < HW and meets(p.z, 0.0, t) < 0.9:
 					return Vector3(x, 0, z + 1.3)          # changed its mind: back behind the shell
-				var to := shell_x(rr + 1, _shelter(b, rr + 1, t), t) if rr + 1 < ROWS.size() else p.x * 0.5
+				var to := shell_x(rr + 1, _shelter(b, rr + 1, t), t) if rr + 1 < rows.size() else p.x * 0.5
 				var side := signf(to - x) if absf(to - x) > 0.6 else (1.0 if p.x > x else -1.0)
 				var goal := x + side * (HW + 0.75)
-				if absf(goal) > (8.2 if z < -60.0 and z > -100.0 else 10.0):
+				var land := _floor_at(z)
+				if absf(goal - land.x) > land.y - 0.9:
 					goal = x - side * (HW + 0.75)
 				return Vector3(goal, 0, z + 0.2),
 			"reach": 0.0,          # only past it once it stands beside the shell

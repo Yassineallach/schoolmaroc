@@ -58,6 +58,26 @@ const INFO := {
 	"finalfall": {"mood": "aurora", "name": "Final Fall", "type": "final", "mode": "survival", "desc": "Three floors, one winner. The floors start crumbling on their own.", "tip": "Drop down on purpose before your floor runs out."},
 }
 
+## Every race comes in several layouts: the same kind of obstacles in another order, on other ways and at other
+## heights. "whirly:1" means the second layout of Whirly Way; without a number it is the first one.
+const LAYOUTS := {
+	"whirly": ["Boardwalk", "Mill Yard", "Wrecking Row"],
+	"teeter": ["Seesaw Street", "Crumble Corner", "Tilt Town"],
+	"hammer": ["Three Bridges", "Punch Alley", "Timber Yard"],
+	"gates": ["Door Street", "Crosswinds", "Ball Alley"],
+	"lighthouse": ["Harbour Mile", "Narrow Quays", "Shell Drift"],
+	"puffer": ["Three Shoals", "Stair School", "Two Channels"],
+	"cannons": ["Island Hop", "Ferry Fire", "Chain Shot"],
+	"flume": ["River Run", "Hairpins", "Big Air"],
+	"tide": ["Rock Steps", "Coral Maze", "Long Haul"],
+}
+
+static func base(id: String) -> String:
+	return id.get_slice(":", 0)
+
+static func layout_name(id: String, layout: int) -> String:
+	return LAYOUTS[base(id)][layout] if LAYOUTS.has(base(id)) else ""
+
 static func all() -> Array:
 	return RACES + SURVIVALS + LOGIC + POINTS + CHASES + TEAMS + GLIDES + BOSSES + RHYTHMS + BUMPERS + TAGS + SPLASHES + DELIVERIES + FINALS
 
@@ -76,10 +96,12 @@ static func by_variety() -> Array:
 	return first + rest
 
 static func info(id: String) -> Dictionary:
-	return INFO[id]
+	return INFO[base(id)]
 
 static func create(id: String) -> Course:
-	var script: GDScript = load("res://scripts/courses/%s.gd" % id)
+	var script: GDScript = load("res://scripts/courses/%s.gd" % base(id))
 	var c: Course = script.new()
-	c.id = id
+	c.id = base(id)
+	c.layout = int(id.get_slice(":", 1)) if ":" in id else 0
+	c.arrange()
 	return c
