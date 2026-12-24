@@ -20,6 +20,7 @@ const AIRY := ["puff", "flame", "flag"]  # these cast no shadow
 const HURRY := 1 << 50
 var _until := 0  # when the work has to pause, in microseconds
 var _wind := 1.0
+var _story := false  # whether the island being built is drawn like a storybook
 var _loose: Array = []  # moving parts of the island being built, as [place, how it moves, kits, places]
 
 
@@ -60,6 +61,7 @@ func land(i: int) -> Node3D:
 		await _aside(func() -> void: plan.merge(atlas.plan(i)))
 		atlas.keep(i, plan)
 	await _breathe()
+	_story = Isles.look(i).get("story", false)
 	mats[i] = models.set_for(i)
 	_blow(i)
 	var root := Node3D.new()
@@ -183,7 +185,18 @@ func _h(i: int) -> float:
 
 
 func _put(places: Dictionary, id: String, at: Vector3, size: float, turn := 0.0, stretch := Vector3.ONE) -> void:
+	if _story:
+		var other := models.told(id)
+		id = other[0]
+		size *= other[1]
 	places.get_or_add(id, []).append(Transform3D(Basis(Vector3.UP, turn).scaled_local(stretch * size), at))
+
+
+## Clads a wall of rock with broken columns, from "top" down. "out" points away from the wall.
+func clad(places: Dictionary, at: Vector2, out: Vector2, top: float, tall: float, wide: float, deep: float, rng: RandomNumberGenerator) -> void:
+	var turn := atan2(out.x, out.y) + rng.randf_range(-0.12, 0.12)
+	places.get_or_add("Story_Crag_%d" % rng.randi_range(1, 3), []).append(
+			Transform3D(Basis(Vector3.UP, turn).scaled_local(Vector3(wide, tall, deep)), _v(at, top - tall)))
 
 
 ## Points among the leaves of a tree where fruit can hang.
@@ -232,6 +245,10 @@ func _ground(i: int) -> MeshInstance3D:
 			for v: Array in ([a, c, b, a, d, c] if step else [a, d, c]):
 				kit.point(v[0], v[1], Color.WHITE)
 	var season := Isles.look(i)
+	if _story:
+		mats[i].ground = models.material("story_ground", {"turf": models.picture("story_turf"), "noise": models.picture("noise"), "low": Color(season.ground[0]), "high": Color(season.ground[1]),
+				"worn_map": await _worn_map(i), "area": Vector3(centre.x - Atlas.SPOTS[i].r * 1.2, centre.y - Atlas.SPOTS[i].r * 1.2, Atlas.SPOTS[i].r * 2.4)})
+		return kit.node(mats[i].ground)
 	mats[i].ground = models.material("ground", {"noise": models.picture("noise"), "cobble": models.picture("cobble"), "low": Color(season.ground[0]), "high": Color(season.ground[1]),
 			"worn_map": await _worn_map(i), "area": Vector3(centre.x - Atlas.SPOTS[i].r * 1.2, centre.y - Atlas.SPOTS[i].r * 1.2, Atlas.SPOTS[i].r * 2.4)})
 	return kit.node(mats[i].ground)
@@ -349,9 +366,7 @@ func _broken_cliff(i: int) -> MeshInstance3D:
 		rings.append(low)
 	var kit := MeshKit.new()
 	var season := Isles.look(i)
-	mats[i].cliff = models.material("cliff", {"noise": models.picture("noise"), "grass": Color(season.ground[0]).lerp(Color(season.ground[1]), 0.35), "top": h, "depth": depth, "moss": 1.0,
-			"light_rock": Color(season.rock[0]), "dark_rock": Color(season.rock[1])})
-	mats[i].cliff.next_pass = models.material("ink")
+	mats[i].cliff = mats[i].crags
 	await _aside(func() -> void:
 		Mason._skin(kit, rings, false, depth)
 		kit.fold())
@@ -360,6 +375,9 @@ func _broken_cliff(i: int) -> MeshInstance3D:
 
 ## Boulders that stick out of the cliff just below the grass.
 func _boulders(places: Dictionary, i: int, rng: RandomNumberGenerator) -> void:
+	if _story:
+		_clad_rim(places, i, rng)
+		return
 	var count := int(Atlas.SPOTS[i].r * 2.4)
 	for k in count:
 		var a := TAU * (k + rng.randf_range(-0.3, 0.3)) / count
@@ -372,7 +390,25 @@ func _boulders(places: Dictionary, i: int, rng: RandomNumberGenerator) -> void:
 		_put(places, "Rock_Medium_%d" % rng.randi_range(1, 3), _v(at, _h(i) - rng.randf_range(0.7, 2.6) - tall * 2), size, rng.randf() * TAU, Vector3(1, tall / size, 1))
 
 
+## Two rows of broken columns under the edge of the grass.
+func _clad_rim(places: Dictionary, i: int, rng: RandomNumberGenerator) -> void:
+	var centre: Vector2 = Atlas.SPOTS[i].at
+	for row in 2:
+		var a := 0.0
+		while a < TAU - 0.06:
+			var edge := Atlas.rim(i, a)
+			var here := Vector2.from_angle(a) * edge
+			var ahead := Vector2.from_angle(a + 0.08) * Atlas.rim(i, a + 0.08)
+			var out := (ahead - here).normalized().orthogonal()
+			var wide := rng.randf_range(2.2, 3.6)
+			if not (atlas.plots[i].wet(centre + here, 0.8) and row == 0):
+				clad(places, centre + here * (0.8 if row else 1.0) - out * 0.35, out, _h(i) - (3.0 if row else 0.1), rng.randf_range(3.2, 5.4), wide, rng.randf_range(1.2, 2.2), rng)
+			a += wide * (0.62 if row else 0.5) / edge
+
+
 func _path(places: Dictionary, i: int, rng: RandomNumberGenerator) -> void:
+	if _story:
+		return
 	var laid: Array[Vector2] = []
 	for w: Array in _ways(i):
 		var steps := int((w[0] as Vector2).distance_to(w[1]) / 0.95)
@@ -386,9 +422,10 @@ func _path(places: Dictionary, i: int, rng: RandomNumberGenerator) -> void:
 
 func _altar(kits: Dictionary, places: Dictionary, at: Vector3, rng: RandomNumberGenerator) -> void:
 	var kit: MeshKit = kits.dressed
-	kit.lathe(at, [Vector2(0.78, -0.05), Vector2(0.78, 0.09), Vector2(0.73, 0.14), Vector2(0.55, 0.14)], STONE.darkened(0.12), 8, false, PI / 8)
-	kit.lathe(at, [Vector2(0.58, 0.14), Vector2(0.58, 0.22), Vector2(0.4, 0.32), Vector2(0.34, 0.6), Vector2(0.48, 0.74), Vector2(0.48, 0.78)], STONE, 8, false, PI / 8)
-	kit.box(at + Vector3(0, 0.76, -0.02), Vector3(1.0, 0.13, 0.74), STONE.lightened(0.15))
+	var stone := Color("d9d6d2") if _story else STONE
+	kit.lathe(at, [Vector2(0.78, -0.05), Vector2(0.78, 0.09), Vector2(0.73, 0.14), Vector2(0.55, 0.14)], stone.darkened(0.12), 8, false, PI / 8)
+	kit.lathe(at, [Vector2(0.58, 0.14), Vector2(0.58, 0.22), Vector2(0.4, 0.32), Vector2(0.34, 0.6), Vector2(0.48, 0.74), Vector2(0.48, 0.78)], stone, 8, false, PI / 8)
+	kit.box(at + Vector3(0, 0.76, -0.02), Vector3(1.0, 0.13, 0.74), stone.lightened(0.15))
 	for k in 3:
 		var a := rng.randf() * TAU
 		_put(places, "Pebble_Round_%d" % [1, 3][k % 2], at + Vector3(cos(a), 0, sin(a)) * rng.randf_range(0.85, 1.1), rng.randf_range(0.5, 0.9), a)
@@ -1527,6 +1564,8 @@ func _scatter(root: Node3D, i: int, rng: RandomNumberGenerator) -> void:
 	var kinds := [["Grass_Common_Short", 3.4, 0.32, 0.5], ["Grass_Wispy_Short", 0.8, 0.3, 0.46], ["Clover_1", 0.3, 0.25, 0.4],
 			["Flower_3_Group" if i % 2 else "Flower_4_Group", 0.6 if "rose" in sights else 0.12 if "crag" in sights else 0.3, 0.24, 0.36], ["Pebble_Round_1", 0.3, 0.5, 1.0],
 			["Mushroom_Common", 0.12 if "pine" in sights or "twisted" in sights else 0.04, 0.3, 0.5]]
+	if _story:
+		kinds = [["Grass_Common_Short", 1.5, 0.18, 0.3], ["Clover_1", 0.5, 0.25, 0.4], ["Flower_4_Group", 0.35, 0.2, 0.32], ["Pebble_Round_1", 0.4, 0.5, 1.0]]
 	var ways := _ways(i)
 	for kind: Array in kinds:
 		var places: Array[Transform3D] = []
@@ -1630,7 +1669,7 @@ func bridge(b: int) -> Node3D:
 			planks.rod(side[k] + Vector3(0, -0.2, 0), side[k + 1] + Vector3(0, -0.2, 0), 0.09, WOOD.darkened(0.35))
 	var root := Node3D.new()
 	for id: String in ["deck", "rope"]:
-		for m: ShaderMaterial in [mats[b][id], mats[b][id].next_pass]:
+		for m: ShaderMaterial in [mats[b][id], mats[b][id].next_pass].filter(func(each: Material) -> bool: return each != null):
 			m.set_shader_parameter("deck_from", _v(from, atlas.bridge_height(b, from)))
 			m.set_shader_parameter("deck_to", _v(to, atlas.bridge_height(b, to)))
 			m.set_shader_parameter("planks", float(n))
@@ -1644,7 +1683,7 @@ func bridge(b: int) -> Node3D:
 ## How much of a bridge is laid, from 0 to 1.
 func lay_bridge(k: float, b: int) -> void:
 	for id: String in ["deck", "rope"]:
-		for m: ShaderMaterial in [mats[b][id], mats[b][id].next_pass]:
+		for m: ShaderMaterial in [mats[b][id], mats[b][id].next_pass].filter(func(each: Material) -> bool: return each != null):
 			m.set_shader_parameter("laid", k)
 
 
@@ -1661,7 +1700,7 @@ func _blow(i: int) -> void:
 		mats[i][id].set_shader_parameter("wind", _wind)
 		if mats[i][id].next_pass:
 			mats[i][id].next_pass.set_shader_parameter("wind", _wind)
-	for id: String in Models.LEAVES:
+	for id: String in Models.LEAVES.keys() + ["Story_Leaf", "Story_Shrub", "Story_Fir"].filter(func(each: String) -> bool: return mats[i].has(each)):
 		var m: ShaderMaterial = mats[i][id]
 		m.set_shader_parameter("wind", _wind)
 		if m.next_pass:

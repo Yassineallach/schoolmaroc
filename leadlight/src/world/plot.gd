@@ -291,6 +291,24 @@ func piers_of(q: Dictionary) -> Array[Vector2]:
 	return out
 
 
+## A ring of fallen blocks, open wherever a way or water passes: x, z and size of each.
+func ring_of(g: Dictionary) -> Array[Vector3]:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 500 + island
+	var out: Array[Vector3] = []
+	for k: int in g.n:
+		var size := rng.randf_range(g.size.x, g.size.y)
+		var p: Vector2 = centre + g.at + Vector2.from_angle(TAU * (k + rng.randf_range(-0.2, 0.2)) / g.n) * (g.r + rng.randf_range(-0.35, 0.35))
+		var free := not wet(p, size) and not _on_steps(p, -size) and p.distance_to(centre) < Atlas.rim(island, (p - centre).angle()) - size * 0.6
+		for t: Dictionary in terraces:
+			free = free and not Geometry2D.is_point_in_polygon(p, t.edge) and not _by(p, t.edge, size + 0.2, true)
+		for w: Array in ways():
+			free = free and p.distance_to(Geometry2D.get_closest_point_to_segment(p, w[0], w[1])) > size * 0.7 + 0.9
+		if free:
+			out.append(Vector3(p.x, p.y, size))
+	return out
+
+
 ## Circles nobody can walk through, as (x, z, radius).
 func blocks() -> Array[Vector3]:
 	var out: Array[Vector3] = []
@@ -332,7 +350,10 @@ func blocks() -> Array[Vector3]:
 	for g: Dictionary in part("henges"):
 		for k: int in g.n:
 			var foot: Vector2 = centre + g.at + Vector2.from_angle(TAU * (k + 0.5) / g.n) * g.r
-			out.append(Vector3(foot.x, foot.y, 0.5))
+			out.append(Vector3(foot.x, foot.y, 1.25 if g.get("great", false) else 0.5))
+	for g: Dictionary in part("slabs"):
+		for s in ring_of(g):
+			out.append(Vector3(s.x, s.y, s.z * 0.62))
 	for m: Dictionary in part("marks"):
 		out.append(Vector3(centre.x + m.at.x, centre.y + m.at.y, Atlas.MARKS[m.kind]))
 	return out

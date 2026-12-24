@@ -210,13 +210,18 @@ func _drawn() -> void:
 			taken.append(Vector3(p.x, p.y, wide))
 
 
-## Whether neither a crag nor a wood stands between a pane and the camera.
+## Whether neither a crag, a great stone nor a wood stands between a pane and the camera.
 func _in_sight(a: Atlas, plot: Plot, p: Vector2) -> bool:
 	for k in range(1, 46):
 		var q := p + Vector2(0, k * 0.3)
 		var up := a.height(p) + 1.0 + k * 0.3 * tan(0.72)
 		if a.height(q) > up:
 			return false
+		for g: Dictionary in plot.part("henges").filter(func(each: Dictionary) -> bool: return each.get("great", false)):
+			for n: int in g.n:
+				var foot: Vector2 = plot.centre + g.at + Vector2.from_angle(TAU * (n + 0.5) / g.n) * g.r
+				if q.distance_to(foot) < 1.0 and up < a.height(foot) + 3.4:
+					return false
 		for t: Dictionary in plot.woods:
 			if absf(q.y - t.at.y) < 0.16 and absf(q.x - t.at.x) < t.size and up < a.height(t.at) + 3.6 * t.size:
 				return false
@@ -225,6 +230,11 @@ func _in_sight(a: Atlas, plot: Plot, p: Vector2) -> bool:
 
 func _stream() -> void:
 	var w: World = get_tree().root.get_node("Main").world
+	w.need(10)
+	w._builder.set_wind(0.0)
+	for id: String in ["Story_Leaf", "Story_Shrub", "Story_Fir"]:
+		check(w._builder.mats[10][id].get_shader_parameter("wind") == 0.0, "%s stands still without wind" % id)
+	w._builder.set_wind(1.0)
 	Save.opened = Isles.LIST.size()
 	w.refresh()
 	w._open = Isles.LIST.size()

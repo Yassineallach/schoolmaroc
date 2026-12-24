@@ -72,7 +72,7 @@ const LOOKS := {
 	"orchard": {"ground": ["57862f", "a8cb4e"], "leaf": ["4b7d28", "a4cf4e"], "pine": ["2c5a35", "6d9c4c"], "bloom": ["d97f94", "fff1f0"]},
 	"town": {"ground": ["857a58", "c6b98c"], "leaf": ["527834", "a6bf56"], "pine": ["31592f", "7c9548"], "bloom": ["a5422c", "ee9c4c"]},
 	"slate": {"ground": ["596a62", "9cae96"], "leaf": ["3d6b4c", "8fb873"], "pine": ["244f45", "5f8f74"], "bloom": ["4c5f96", "b2c6ec"]},
-	"ring": {"ground": ["477a38", "93b850"], "leaf": ["35702f", "a2cc4e"], "pine": ["1c5348", "569a70"], "bloom": ["b8506e", "ffb8b0"], "rock": ["aea6aa", "5a5684"]},
+	"ring": {"story": true, "ground": ["47561c", "a9a640"], "leaf": ["14301a", "3f6a27"], "pine": ["112e26", "42693c"], "bloom": ["b8506e", "ffb8b0"], "rock": ["949ba6", "2c3442"], "shrub": ["46551c", "959c3e"]},
 	"fen": {"ground": ["3e6146", "84a566"], "leaf": ["3a6a44", "92b966"], "pine": ["1e4d40", "559070"], "bloom": ["46669a", "a6c6ea"]},
 	"marsh": {"ground": ["5f6a32", "a8aa56"], "leaf": ["6a7428", "c0c258"], "pine": ["35572f", "7f9148"], "bloom": ["8a5a2c", "e2b05e"]},
 	"barrow": {"ground": ["4b5c40", "8c9d62"], "leaf": ["7c3826", "d57c3c"], "pine": ["28503a", "68895a"], "bloom": ["6e3a5e", "c88ab4"]},
@@ -94,7 +94,7 @@ const SKIES := {
 	"mist": {"top": "4c6b70", "low": "d2dcc0", "under": "8ca095", "haze": "b8d0c2", "sun": "f6f2d8", "bright": 0.52, "fill": "a4bcc4", "soft": 0.56},
 	"winter": {"top": "5f80ae", "low": "ecf0f6", "under": "9aaec4", "haze": "d2e2f2", "sun": "fff4ea", "bright": 0.5, "fill": "acbde8", "soft": 0.54},
 	"night": {"top": "141c3c", "low": "4c5a8c", "under": "2a3458", "haze": "46588a", "sun": "b8c8ff", "bright": 0.4, "fill": "8894d0", "soft": 0.5},
-	"sunset": {"top": "4a78b8", "low": "ffc79a", "under": "b98aa0", "haze": "f2b8b0", "sun": "ffdcac", "bright": 0.64, "fill": "b2a4e4", "soft": 0.5, "cloud": "ffbcae", "deep": "4f8fd0", "glow": "ffdc9c", "far": 150.0},
+	"sunset": {"top": "4a78b8", "low": "ffc79a", "under": "b98aa0", "haze": "f2b8b0", "sun": "ffdcae", "bright": 0.92, "fill": "a9b4e8", "soft": 0.4, "story": 1.0, "cloud": "ffbcae", "deep": "4f8fd0", "glow": "ffdc9c", "far": 150.0},
 	"dusk": {"top": "3a3764", "low": "f2a07e", "under": "8a6a80", "haze": "d89c9c", "sun": "ffd2a6", "bright": 0.58, "fill": "aa9cd8", "soft": 0.52},
 }
 

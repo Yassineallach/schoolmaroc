@@ -68,7 +68,7 @@ func build(root: Node3D, kits: Dictionary, places: Dictionary, town: Dictionary,
 			"mounds": _mound, "huts": _hut, "turrets": _turret, "arches": _arch, "aqueducts": _aqueduct, "ferries": _ferry, "sluices": _sluice, "waders": _wader,
 			"icefalls": _icefall, "igloos": _igloo, "auroras": _aurora, "ships": _ship, "castles": _castle,
 			"mosaics": _mosaic, "dunes": _dune, "crucibles": _crucible, "ribs": _rib, "screens": _screen, "rosettes": _rosette, "easels": _easel,
-			"islets": _islets, "rubble": _rubble, "shafts": _shafts}
+			"slabs": _slabs, "islets": _islets, "rubble": _rubble, "shafts": _shafts}
 	for kind: String in one:
 		for each: Dictionary in _plot.part(kind):
 			one[kind].call(each)
@@ -199,6 +199,15 @@ func _crag(t: Dictionary) -> MeshInstance3D:
 				tool.add_vertex(at[c])
 	tool.generate_normals()
 	var island := _plot.island
+	if _b._story:
+		for k in range(0, n, 4):
+			var out := (line[(k + 1) % n] - line[k - 1]).normalized().orthogonal() * -turning
+			if not _plot._on_steps(line[k], -0.9) and line[k].distance_to(_plot.centre) < Atlas.rim(island, (line[k] - _plot.centre).angle()) - 0.45:
+				_b.clad(_places, line[k] - out * 0.12, out, _h + t.rise - 0.04, tall + 0.5, _rng.randf_range(2.2, 3.0), 1.1, _rng)
+		var bare := MeshInstance3D.new()
+		bare.mesh = tool.commit()
+		bare.material_override = _rock()
+		return bare
 	var id := "crag %s" % t.rise
 	_b.mats[island][id] = _b.models.material("cliff", {"noise": _b.models.picture("noise"), "grass": _b.mats[island].cliff.get_shader_parameter("grass"),
 			"top": _h + t.rise, "depth": tall * 2.6, "grown": 0.55})
@@ -258,6 +267,14 @@ func _tor(t: Dictionary) -> void:
 			low.append(_v(edge[k] + out[k] * far[k], _h + ys[k]))
 		rings.append(high)
 		rings.append(low)
+	if _b._story:
+		var tiers := maxi(1, roundi((t.rise - t.low) / 4.4))
+		for k in range(0, n, 2):
+			if _plot.part("falls").any(func(f: Dictionary) -> bool: return edge[k].distance_to(_plot.centre + f.at) < f.wide / 2 + 0.8):
+				continue
+			for tier in tiers + (1 if foot[k] < -1.0 else 0):
+				var high: float = (t.rise - t.low) / tiers
+				_b.clad(_places, edge[k] + out[k] * (0.2 * tier - 0.1), out[k], _h + t.rise - high * tier + (_rng.randf_range(-0.05, 0.35) if tier == 0 else 0.0), high + 0.9, _rng.randf_range(2.9, 4.0), _rng.randf_range(1.2, 1.9), _rng)
 	# Fallen blocks at its foot.
 	for k in range(0, n, 2):
 		if foot[k] > -1.0 and _rng.randf() < 0.75:
@@ -318,6 +335,11 @@ func _islets(g: Dictionary) -> void:
 			rings.append(high)
 			rings.append(low)
 		_skin(rock, rings, false, 5.0)
+		if _b._story:
+			var round_ := maxi(5, roundi(o.r * 3.0))
+			for k in round_:
+				var way := Vector2.from_angle(TAU * (k + _rng.randf_range(-0.2, 0.2)) / round_)
+				_b.clad(places, Vector2(at.x, at.z) + way * o.r * 0.86, way, at.y - 0.06, o.r * _rng.randf_range(0.8, 1.3), TAU * o.r / round_ * 1.25, _rng.randf_range(0.6, 1.0), _rng)
 		for k in n:
 			grass.tri(at, rings[0][k], rings[0][(k + 1) % n], Color.WHITE)
 		for t: Array in o.get("trees", []):
@@ -354,7 +376,8 @@ func _shafts(g: Dictionary) -> void:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for s: Vector3 in g.each:
-		var foot := _at(Vector2(s.x, s.y)) - way * 5.0
+		var on := _b.atlas.height(_plot.centre + Vector2(s.x, s.y))
+		var foot := _v(_plot.centre + Vector2(s.x, s.y), on if on > -INF else _h - 9.0) - way * 5.0
 		for c: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)]:
 			tool.set_normal(way)
 			tool.set_uv(c)
@@ -363,7 +386,7 @@ func _shafts(g: Dictionary) -> void:
 	var m := MeshInstance3D.new()
 	m.mesh = tool.commit()
 	m.extra_cull_margin = 4.0
-	m.material_override = _b.models.material("shaft")
+	m.material_override = _b.models.material("shaft", {"much": 0.17} if _b._story else {})
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.add_to_group("shafts")
 	_root.add_child(m)
@@ -686,6 +709,16 @@ func _henge(g: Dictionary) -> void:
 ## The same as huge rough blocks, chipped at the top and overgrown.
 func _megaliths(g: Dictionary) -> void:
 	var kit: MeshKit = _kits.dressed
+	if _b._story:
+		for k: int in g.n:
+			var a: float = TAU * (k + 0.5) / g.n
+			var foot := _at(g.at + Vector2.from_angle(a) * g.r) - Vector3(0, 0.12, 0)
+			var tall: float = [3.5, 2.7, 3.1][k % 3]
+			_places.get_or_add("Story_Block_%d" % (1 + k % 3), []).append(Transform3D(Basis(Vector3.UP, -a + _rng.randf_range(-0.3, 0.3)).scaled_local(Vector3(3.7, tall, 3.6)), foot))
+			for j in 3:
+				_b._put(_places, "Bush_Common", foot + Vector3(cos(a + 2.1 * j), 0.1, sin(a + 2.1 * j)) * 1.35, _rng.randf_range(0.25, 0.42), a + j)
+		_paving(g.at)
+		return
 	for k: int in g.n:
 		var a: float = TAU * (k + 0.5) / g.n
 		var tall := _rng.randf_range(2.5, 3.5) if k % 4 != 1 else 1.5
@@ -703,6 +736,25 @@ func _megaliths(g: Dictionary) -> void:
 	# The table in the middle, in rings.
 	for r: Array in [[1.75, 0.06, 14], [1.25, 0.12, 11], [0.72, 0.2, 8]]:
 		kit.lathe(_at(g.at), [Vector2(r[0], -0.05), Vector2(r[0] - 0.06, r[1]), Vector2(0.0, r[1])], STONE.darkened(0.04 + 0.1 * (r[2] % 2)), r[2], false)
+
+
+## Rings of old flagstones, broken towards the outside.
+func _paving(at: Vector2) -> void:
+	var kit: MeshKit = _kits.dressed
+	for r: Array in [[1.2, 0.5, 9, 0.0], [1.85, 0.42, 14, 0.05], [2.6, 0.7, 15, 0.28]]:
+		for k: int in r[2]:
+			if _rng.randf() < r[3]:
+				continue
+			var a: float = TAU * (k + 0.5) / r[2]
+			var size := Vector3(TAU * r[0] / r[2] - 0.06, 0.16, r[1] - 0.05)
+			kit.box(_at(at + Vector2.from_angle(a) * r[0]) - Vector3(0, 0.1 + _rng.randf() * 0.03, 0), size, Color.WHITE.darkened(_rng.randf_range(0.0, 0.14)), a + PI / 2)
+
+
+## Great blocks that fell over in a ring.
+func _slabs(g: Dictionary) -> void:
+	for s: Vector3 in _plot.ring_of(g):
+		_places.get_or_add("Story_Stone_%d" % _rng.randi_range(1, 2), []).append(Transform3D(
+				Basis.from_euler(Vector3(_rng.randf_range(-0.12, 0.12), _rng.randf() * TAU, _rng.randf_range(-0.12, 0.12))).scaled_local(Vector3(s.z, s.z * _rng.randf_range(0.7, 0.95), s.z)), _at(Vector2(s.x, s.y) - _plot.centre) - Vector3(0, 0.12, 0)))
 
 
 ## An eight-pointed star let into a square, its long points to the four winds.

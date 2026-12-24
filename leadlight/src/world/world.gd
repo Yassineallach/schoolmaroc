@@ -158,7 +158,7 @@ func _sky() -> void:
 	add_child(sun)
 	_sun = sun
 
-	_sea = _builder.models.material("sea", {"noise": _builder.models.picture("noise")})
+	_sea = _builder.models.material("sea", {"noise": _builder.models.picture("noise"), "banks": _builder.models.picture("story_clouds")})
 	var sea := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(420, 420)
@@ -213,6 +213,11 @@ func _change_weather(slowly: bool) -> void:
 				var plain: String = each[2] if each[2] else (from if from.has("glow") else to).get("glow", "ffffff")
 				m.set_shader_parameter(each[0], Color(from.get(each[1], plain)).lerp(Color(to.get(each[1], plain)), k))
 			m.set_shader_parameter("much", lerpf(float(from.has("glow")), float(to.has("glow")), k))
+		# A story sky has its banks of cloud in the sea, and no others.
+		var story := lerpf(from.get("story", 0.0), to.get("story", 0.0), k)
+		_sea.set_shader_parameter("story", story)
+		_cloud.set_shader_parameter("show", 1.0 - story)
+		_air.fog_depth_curve = 1.0 + 1.4 * story
 		_sun.light_color = tint.call("sun")
 		_sun.light_energy = lerpf(from.bright, to.bright, k)
 	if slowly:
@@ -483,7 +488,7 @@ func set_daylight(i: int, k: float) -> void:
 
 func lay_wave(i: int, m: ShaderMaterial) -> void:
 	var own: Dictionary = _builder.mats[i]
-	for each: ShaderMaterial in [own.ground, own.ink, own.cliff.next_pass]:
+	for each: ShaderMaterial in [own.ground, own.cliff, own.Story_Rock, own.dressed] if own.has("Story_Rock") else [own.ground, own.ink, own.cliff.next_pass]:
 		each.next_pass = m
 
 
@@ -591,6 +596,29 @@ func _lay_panes(i: int) -> void:
 	_tiles[i].set_meta("made", now)
 	_tiles[i].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_tiles[i])
+	if Isles.look(i).get("story", false):
+		var left: Array = Levels.by_island[i].filter(func(id: String) -> bool: return not Save.is_solved(id))
+		if not left.is_empty():
+			_tiles[i].add_child(_make_glints(left))
+
+
+## A thin beam on each pane that is still to be mended.
+func _make_glints(ids: Array) -> MultiMeshInstance3D:
+	var sheet := QuadMesh.new()
+	sheet.size = Vector2(0.9, 7.0)
+	sheet.center_offset = Vector3(0, 3.5, 0)
+	sheet.material = _builder.models.material("glint")
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = sheet
+	mm.instance_count = ids.size()
+	for k in ids.size():
+		mm.set_instance_transform(k, Transform3D(Basis.IDENTITY, altar_glass(ids[k]).origin))
+	var out := MultiMeshInstance3D.new()
+	out.multimesh = mm
+	out.extra_cull_margin = 1.0
+	out.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return out
 
 
 func _build_glass(i: int) -> void:

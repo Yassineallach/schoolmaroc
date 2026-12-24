@@ -9,4 +9,4 @@ All of it is CC0 1.0 (public domain). Credit is not required, and is given gladl
 | `props.glb`, `furniture`, `metal` | [Fantasy Props MegaKit](https://opengameart.org/content/fantasy-props-megakit) | Quaternius |
 
 `dressed`, `slate` and `plank` are recoloured from those pictures. `noise`, `cloud`, `cobble` and
-`grass_blade` were made for this game. The materials, ink outlines and islands are its own too.
+`grass_blade` were made for this game, and so were `story.glb` and `story_*` (`tools/models/story.py` and `story_paint.py`). The materials, ink outlines and islands are its own too.
