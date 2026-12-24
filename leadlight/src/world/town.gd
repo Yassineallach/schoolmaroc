@@ -16,22 +16,12 @@ var _rng := RandomNumberGenerator.new()
 
 ## Whether an island is built this way.
 static func on(island: int) -> bool:
-	return Quarters.OF.has(island)
+	return Isles.chapter(island) == 2
 
 
 func _init(kits: Dictionary, luck: int) -> void:
 	_kits = kits
 	_rng.seed = luck
-
-
-## A flat outline that faces "out", whichever way round its corners come.
-func _face(kit: MeshKit, corners: Array, out: Vector3, colour: Color) -> void:
-	var c := corners
-	if ((c[2] - c[0]) as Vector3).cross(c[1] - c[0]).dot(out) < 0.0:
-		c = corners.duplicate()
-		c.reverse()
-	for k in range(1, c.size() - 1):
-		kit.tri(c[0], c[k], c[k + 1], colour)
 
 
 func _tile() -> Color:
@@ -63,8 +53,8 @@ func _tiles(low_a: Vector3, low_b: Vector3, high_a: Vector3, high_b: Vector3, ro
 				low.append(from.lerp(to, f0) + up * (bend[k] + 0.045))
 				high.append(from.lerp(to, f1) + up * bend[k] * 0.8)
 			for k in 3:
-				_face(kit, [low[k], low[k + 1], high[k + 1], high[k]], up, [c.darkened(0.16), c.lightened(0.04), c.darkened(0.3)][k])
-			_face(kit, [low[0], low[1], low[2], low[3]], (low_a - high_a), c.darkened(0.35))
+				kit.face([low[k], low[k + 1], high[k + 1], high[k]], up, [c.darkened(0.16), c.lightened(0.04), c.darkened(0.3)][k])
+			kit.face([low[0], low[1], low[2], low[3]], (low_a - high_a), c.darkened(0.35))
 
 
 ## Two slopes of tiles over a rectangle, with the ridge along its x.
@@ -81,12 +71,12 @@ func _gable(at: Transform3D, wide: float, deep: float, y: float, over := Vector2
 		var d := at * Vector3(end, y + rise, 0)
 		_tiles(a, b, c, d, rows)
 		var under := at.basis * Vector3(0, -0.06, 0)
-		_face(plank, [a + under, b + under, d + under, c + under], at.basis * Vector3(0, -1, s * 0.5), TIMBER.darkened(0.45))
-		_face(plank, [a + under, b + under, d + under, c + under], at.basis * Vector3(0, 1, s * 0.5), TIMBER)
+		plank.face([a + under, b + under, d + under, c + under], at.basis * Vector3(0, -1, s * 0.5), TIMBER.darkened(0.45))
+		plank.face([a + under, b + under, d + under, c + under], at.basis * Vector3(0, 1, s * 0.5), TIMBER)
 		for x: int in [-1, 1]:
 			var foot := at * Vector3(x * end, eave - 0.1, s * half)
 			var top := at * Vector3(x * end, y + rise - 0.1, 0)
-			_face(plank, [foot, foot + Vector3(0, 0.15, 0), top + Vector3(0, 0.15, 0), top], at.basis * Vector3(x, 0, 0), TIMBER)
+			plank.face([foot, foot + Vector3(0, 0.15, 0), top + Vector3(0, 0.15, 0), top], at.basis * Vector3(x, 0, 0), TIMBER)
 	var n := maxi(2, roundi(end * 2 / 0.42))
 	for k in n:
 		var from := at * Vector3(lerpf(-end, end, float(k) / n) - 0.02, y + rise + 0.05, 0)
@@ -103,12 +93,12 @@ func _arched(kit: MeshKit, at: Transform3D, wide: float, tall: float, deep: floa
 		var a := PI * k / 6
 		edge.append(Vector3(cos(a) * r, tall - r + sin(a) * r, 0))
 	var front: Array = edge.map(func(p: Vector3) -> Vector3: return at * (p + Vector3(0, 0, deep)))
-	_face(kit, front, at.basis.z, colour)
+	kit.face(front, at.basis.z, colour)
 	var mid := at * Vector3(0, tall / 2, 0)
 	for k in edge.size():
 		var a: Vector3 = at * edge[k]
 		var b: Vector3 = at * edge[(k + 1) % edge.size()]
-		_face(kit, [a, b, front[(k + 1) % edge.size()], front[k]], (a + b) / 2 - mid, colour.darkened(0.08))
+		kit.face([a, b, front[(k + 1) % edge.size()], front[k]], (a + b) / 2 - mid, colour.darkened(0.08))
 
 
 func _box(kit: MeshKit, at: Transform3D, foot: Vector3, size: Vector3, colour: Color, taper := 1.0) -> void:
@@ -173,7 +163,7 @@ func house(at: Transform3D, span: Vector2, tall: float, timbered := false, door 
 	var rise := _gable(own, up.x, up.y, tall, Vector2(0.2, 0.28), 3 if size.y < 3.2 else 4)
 	for x: int in [-1, 1]:
 		var gable: Array = [own * Vector3(x * up.x / 2, tall, -up.y / 2), own * Vector3(x * up.x / 2, tall, up.y / 2), own * Vector3(x * up.x / 2, tall + up.y / 2 * PITCH, 0)]
-		_face(_kits.plank if timbered else _kits.lime, gable, own.basis.x * x, TIMBER.lightened(0.16) if timbered else lime)
+		(_kits.plank if timbered else _kits.lime).face(gable, own.basis.x * x, TIMBER.lightened(0.16) if timbered else lime)
 		if not timbered and up.y > 1.9:
 			_window(own * Transform3D(Basis(Vector3.UP, x * PI / 2), Vector3(x * up.x / 2, tall - 0.12, 0)), paint, false)
 	_windows(at, span - Vector2(0.16, 0.16), low, tall, 0.12 if timbered else 0.0, paint, door)
@@ -290,13 +280,13 @@ func gate(at: Transform3D) -> void:
 		var q := Vector3(cos(b) * half, spring + sin(b) * half, 0)
 		for z: int in [-1, 1]:
 			var deep := Vector3(0, 0, z * 0.31)
-			_face(_kits.lime, [at * (p + deep), at * (q + deep), at * (Vector3(q.x, top, 0) + deep), at * (Vector3(p.x, top, 0) + deep)], at.basis.z * z, LIME)
+			_kits.lime.face([at * (p + deep), at * (q + deep), at * (Vector3(q.x, top, 0) + deep), at * (Vector3(p.x, top, 0) + deep)], at.basis.z * z, LIME)
 			var mid := (a + b) / 2
 			var stone := Transform3D(Basis(Vector3.BACK, mid - PI / 2), Vector3(cos(mid) * (half + 0.09), spring + sin(mid) * (half + 0.09), z * 0.32))
 			var c := STONE.lightened(0.07 * (k % 2))
 			var corners: Array = [Vector3(-0.15, -0.09, 0.02 * z), Vector3(0.15, -0.09, 0.02 * z), Vector3(0.17, 0.11, 0.02 * z), Vector3(-0.17, 0.11, 0.02 * z)].map(func(v: Vector3) -> Vector3: return at * (stone * v))
-			_face(_kits.dressed, corners, at.basis.z * z, c)
-		_face(_kits.dressed, [at * (p + Vector3(0, 0, 0.31)), at * (q + Vector3(0, 0, 0.31)), at * (q - Vector3(0, 0, 0.31)), at * (p - Vector3(0, 0, 0.31))], at.basis * Vector3(-p.x, spring - p.y, 0), STONE.darkened(0.1))
+			_kits.dressed.face(corners, at.basis.z * z, c)
+		_kits.dressed.face([at * (p + Vector3(0, 0, 0.31)), at * (q + Vector3(0, 0, 0.31)), at * (q - Vector3(0, 0, 0.31)), at * (p - Vector3(0, 0, 0.31))], at.basis * Vector3(-p.x, spring - p.y, 0), STONE.darkened(0.1))
 	_gable(at, (half + side) * 2, 0.62, top, Vector2(0.14, 0.2), 2)
 	for x: int in [-1, 1]:
-		_face(_kits.lime, [at * Vector3(x * (half + side), top, -0.31), at * Vector3(x * (half + side), top, 0.31), at * Vector3(x * (half + side), top + 0.31 * PITCH, 0)], at.basis.x * x, LIME)
+		_kits.lime.face([at * Vector3(x * (half + side), top, -0.31), at * Vector3(x * (half + side), top, 0.31), at * Vector3(x * (half + side), top + 0.31 * PITCH, 0)], at.basis.x * x, LIME)

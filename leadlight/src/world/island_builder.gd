@@ -274,21 +274,32 @@ func _ground(i: int) -> MeshInstance3D:
 			for v: Array in ([a, c, b, a, d, c] if step else [a, d, c]):
 				kit.point(v[0], v[1], Color.WHITE)
 	var season := Isles.look(i)
-	mats[i].ground = models.material("ground", {"turf": models.picture("story_turf"), "noise": models.picture("noise"), "cobble": models.picture("story_flags" if Town.on(i) else "cobble"),
-			"low": Color(season.ground[0]), "high": Color(season.ground[1]), "snow": float(season.get("snow", false)), "paving": Color("8390a6") if Town.on(i) else Color(season.rock[0]).lerp(Color("a8a29a"), 0.35),
-			"worn_map": await _worn_map(i), "lamps": Isles.sky(i).get("lamps", 0.0), "area": Vector3(centre.x - Atlas.SPOTS[i].r * 1.2, centre.y - Atlas.SPOTS[i].r * 1.2, Atlas.SPOTS[i].r * 2.4)})
+	mats[i].ground = models.material("ground", {"turf": models.picture("story_turf"), "noise": models.picture("noise"), "cobble": models.picture("story_flags" if Quarters.flagged(i) else "cobble"),
+			"low": Color(season.ground[0]), "high": Color(season.ground[1]), "snow": float(season.get("snow", false)), "paving": Color("8390a6" if Town.on(i) else "8f8a9e") if Quarters.flagged(i) else Color(season.rock[0]).lerp(Color("a8a29a"), 0.35),
+			"worn_map": await _worn_map(i), "lamps": Isles.sky(i).get("lamps", 0.0), "area": Vector3(centre.x - _mapped(i) / 2, centre.y - _mapped(i) / 2, _mapped(i))})
+	if Isles.sky(i).has("lamps"):
+		for m: ShaderMaterial in mats[i].values():
+			if m.shader.resource_path.get_file().get_basename() in ["prop", "rock", "crown", "leaf"]:
+				for key: String in ["worn_map", "lamps", "area"]:
+					m.set_shader_parameter(key, mats[i].ground.get_shader_parameter(key))
+				m.set_shader_parameter("ground", Atlas.SPOTS[i].h)
 	for key: String in ["dust", "petals"]:
 		if season.has(key):
 			mats[i].ground.set_shader_parameter(key, Color(season[key]))
 	return kit.node(mats[i].ground)
 
 
+## The width of the map of the ground. Lamps on the rocks beside an island need a wider one.
+static func _mapped(i: int) -> float:
+	return Atlas.SPOTS[i].r * (3.2 if Gothic.on(i) else 2.4)
+
+
 ## A small picture of the ground: how far each spot is from a path or an altar (red) and from paving (green), from -1 to 1,
 ## how open the sky is above it (blue), and how much light the lamps throw on it (alpha).
 func _worn_map(i: int) -> ImageTexture:
 	var plot: Plot = atlas.plots.get(i)
-	var side := 128 if plot else 64
-	var span: float = Atlas.SPOTS[i].r * 2.4
+	var side := (160 if Gothic.on(i) else 128) if plot else 64
+	var span := _mapped(i)
 	var corner: Vector2 = Atlas.SPOTS[i].at - Vector2(span, span) / 2
 	var ways := _ways(i)
 	var bytes := PackedByteArray()
@@ -307,8 +318,8 @@ func _worn_map(i: int) -> ImageTexture:
 				near = minf(near, p.distance_to(q) - 0.75)
 			var at := (y * side + x) * 4
 			bytes[at] = int(clampf(near * 0.5 + 0.5, 0, 1) * 255)
-			# The ways of the Old Town are laid with flagstones.
-			bytes[at + 1] = int(clampf((minf(plot.paved(p), near + 0.12) if Town.on(i) else plot.paved(p)) * 0.5 + 0.5, 0, 1) * 255) if plot else 255
+			# Some islands have ways of flagstone.
+			bytes[at + 1] = int(clampf((minf(plot.paved(p), near + 0.12) if Quarters.flagged(i) else plot.paved(p)) * 0.5 + 0.5, 0, 1) * 255) if plot else 255
 			bytes[at + 2] = 255
 	# Each spot is [where, how wide, how strong], in shade and in light.
 	var dots := _shades(i)
@@ -348,6 +359,8 @@ func _shades(i: int) -> Array:
 						dark.append([plot.centre + h.at + (half * Vector2(x, y)).rotated(-h.turn), 1.2, 0.35])
 				if kind == "houses":
 					bright.append([plot.centre + h.at + Vector2(0, half.y + 0.5).rotated(-h.turn), 2.4, 0.6])
+		if Gothic.on(i):
+			bright.append_array(_lit_ruins(plot))
 		for t: Dictionary in plot.terraces:
 			var edge: PackedVector2Array = t.edge
 			for k in edge.size():
@@ -356,6 +369,23 @@ func _shades(i: int) -> Array:
 				for j in n:
 					dark.append([edge[k].lerp(to, float(j) / n), 1.1, 0.2])
 	return [dark, bright]
+
+
+## The light from the windows of chapels and spires, and from the lanterns on the parapets.
+func _lit_ruins(plot: Plot) -> Array:
+	var out: Array = []
+	var all: Array = plot.part("villas").duplicate()
+	for o: Dictionary in plot.part("rocks"):
+		all.append_array(o.villas)
+	for v: Dictionary in all:
+		if v.get("style", "") == "chapel":
+			out.append([plot.centre + v.at + Vector2(0, v.span.y / 2 + 0.5).rotated(-v.turn), 3.4, 0.75])
+		elif v.get("style", "") == "spire":
+			out.append([plot.centre + v.at, 2.6, 0.3])
+	for line: Array in plot.part("parapets"):
+		for end: Vector2 in [line[0], line[-1]]:
+			out.append([plot.centre + end, 2.2, 0.6])
+	return out
 
 
 ## The dark core of the underside. What one sees of the cliff hangs in front of it.

@@ -42,6 +42,16 @@ func quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, colour: Color) -> void
 		point(v, n, colour, Vector2((v - a).dot(along), (v - a).dot(along.cross(n))))
 
 
+## A flat outline that faces "out", whichever way round its corners come.
+func face(corners: Array, out: Vector3, colour: Color) -> void:
+	var c := corners
+	if ((c[2] - c[0]) as Vector3).cross(c[1] - c[0]).dot(out) < 0.0:
+		c = corners.duplicate()
+		c.reverse()
+	for k in range(1, c.size() - 1):
+		tri(c[0], c[k], c[k + 1], colour)
+
+
 ## A box from its centre of base, turned about the vertical.
 func box(base: Vector3, size: Vector3, colour: Color, turn := 0.0, taper := 1.0) -> void:
 	prism(base, [Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(0.5, 0.5), Vector2(-0.5, 0.5)], size, colour, turn, taper)

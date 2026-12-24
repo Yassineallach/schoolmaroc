@@ -10,6 +10,7 @@ uniform vec3 deep : source_color = vec3(0.19, 0.53, 0.73);  // the gaps
 uniform vec3 glow : source_color = vec3(1.0, 0.66, 0.36);
 uniform float drift = 1.0;
 uniform float stars = 0.0;
+uniform float clear = 0.0;  // how much of the cloud is gone
 varying vec3 place;
 
 float star(vec2 at) {
@@ -30,14 +31,14 @@ void fragment() {
 	vec3 fine = texture(noise, place.xz * 0.05).rgb;
 	// Open sky, paler where cloud is near, with long faint streaks.
 	float streak = texture(noise, vec2(place.x * 0.011 + place.z * 0.009, (place.x - place.z) * 0.0011)).b;
-	vec3 sky = mix(deep, mix(cream, rose, 0.25), 0.34 * smoothstep(0.45, 0.85, wide.r + 0.25 * b.b));
+	vec3 sky = mix(deep, mix(cream, rose, max(0.25, clear)), 0.34 * smoothstep(0.45, 0.85, wide.r + 0.25 * b.b));
 	sky *= 1.0 + 0.2 * (streak - 0.5);
-	sky += vec3(0.85, 0.88, 1.0) * stars * star(place.xz * 0.55);
+	sky += vec3(0.85, 0.88, 1.0) * stars * (star(place.xz * 0.55) + 0.8 * star(place.xz * 1.1 + 7.0));
 	// Rose where the light is low, cream where it falls full, and shade in the folds.
 	float warm = smoothstep(0.38, 0.78, b.g * 0.5 + wide.b * 0.6 - 0.08);
 	vec3 bank = mix(shade, rose, smoothstep(0.08, 0.5, b.r));
 	bank = mix(bank, mix(rose, cream, 0.15 + 0.75 * warm), smoothstep(0.38, 0.78, b.r + 0.18 * warm));
 	bank = mix(bank, mix(glow, cream, 0.45), 0.8 * b.a);
 	bank *= 0.96 + 0.08 * fine.r;
-	ALBEDO = mix(sky, bank, smoothstep(0.2, 0.75, b.b));
+	ALBEDO = mix(sky, bank, smoothstep(0.2, 0.75, b.b - clear * (0.5 + 0.9 * smoothstep(0.62, 0.4, wide.g))));
 }

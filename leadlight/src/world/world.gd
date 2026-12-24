@@ -185,7 +185,8 @@ func _change_weather(slowly: bool) -> void:
 		_air.ambient_light_energy = lerpf(from.soft, to.soft, k)
 		for key: String in ["cream", "rose", "shade", "deep", "glow"]:
 			_sea.set_shader_parameter(key, tint.call(key))
-		_sea.set_shader_parameter("stars", lerpf(from.get("stars", 0.0), to.get("stars", 0.0), k))
+		for key: String in ["stars", "clear"]:
+			_sea.set_shader_parameter(key, lerpf(from.get(key, 0.0), to.get(key, 0.0), k))
 		_sun.light_color = tint.call("sun")
 		_sun.light_energy = lerpf(from.bright, to.bright, k)
 	if slowly:
@@ -279,7 +280,10 @@ func _make_mist(i: int) -> MultiMeshInstance3D:
 		var way := Vector2.from_angle(k * 2.4) * sqrt(float(k) / count) * float(Atlas.SPOTS[i].r) * 1.02
 		var wide := rng.randf_range(6.0, 10.0)
 		places.append(Transform3D(Basis.from_scale(Vector3(wide, wide * 0.6, 1)), Vector3(way.x, rng.randf_range(0.6, 3.2), way.y)))
-	return _puffs(places, _builder.models.material("cloud", {"skin": _builder.models.picture("cloud")}))
+	var fog := {"skin": _builder.models.picture("cloud")}
+	if Isles.sky(i).has("lamps"):
+		fog.merge({"lit": Color("c4bbee"), "shade": Color("625cb4")})
+	return _puffs(places, _builder.models.material("cloud", fog))
 
 
 func _make_marker() -> MeshInstance3D:

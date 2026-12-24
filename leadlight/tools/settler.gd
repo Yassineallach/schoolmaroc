@@ -11,7 +11,7 @@ func _go() -> void:
 		i = int(args[n])
 		_settle()
 		out.store_line("\t%d: {\n\t\t\"villas\": [%s],\n\t\t\"yards\": [%s],\n\t\t\"parapets\": [%s],\n\t\t\"rocks\": [%s],\n\t}," % [i, _list(quarter.villas), _list(quarter.yards), _list(quarter.parapets), _list(quarter.rocks)])
-		print(i, " ", Isles.LIST[i].name, " houses %d, towers %d, walls %d, rocks %d" % [quarter.villas.filter(func(v: Dictionary) -> bool: return not v.has("round")).size(),
+		print(i, " ", Isles.LIST[i].name, " ", quarter.villas.map(func(v: Dictionary) -> String: return v.get("style", "")) if Gothic.on(i) else [], " houses %d, towers %d, walls %d, rocks %d" % [quarter.villas.filter(func(v: Dictionary) -> bool: return not v.has("round")).size(),
 				quarter.villas.filter(func(v: Dictionary) -> bool: return v.has("round")).size(), quarter.yards.size(), quarter.rocks.size()])
 	out.close()
 	get_tree().quit()
@@ -28,7 +28,7 @@ func _text(v: Variant) -> String:
 		return "[%s]" % ", ".join(v.map(_text))
 	if v is Vector2:
 		return "Vector2(%s, %s)" % [snappedf(v.x, 0.01), snappedf(v.y, 0.01)]
-	return str(v)
+	return "\"%s\"" % v if v is String else str(v)
 
 
 func _settle() -> void:
@@ -44,13 +44,21 @@ func _settle() -> void:
 	for id: String in Levels.visible_ids(i):
 		if not _seen(a.altar(id), 4.0):
 			hidden[id] = true
-	var fair: bool = Isles.LIST[i].name in ["The Motley Fair", "The Mirror House"]
-	_some("villas", 4, 400, _tower)
-	_some("villas", 7 if fair else 16, 900, _perched)
-	_some("villas", 6 if fair else 18, 1300, _villa)
-	_some("yards", 8, 400, _wall)
-	_rail_off()
-	_some("rocks", 5 if fair else 9, 500, _rock)
+	if Town.on(i):
+		var fair: bool = Isles.LIST[i].name in ["The Motley Fair", "The Mirror House"]
+		_some("villas", 4, 400, _tower)
+		_some("villas", 7 if fair else 16, 900, _perched)
+		_some("villas", 6 if fair else 18, 1300, _villa)
+		_some("yards", 8, 400, _wall)
+		_rail_off()
+		_some("rocks", 5 if fair else 9, 500, _rock)
+	else:
+		_some("villas", 2, 500, _ruin.bind("chapel"))
+		_some("villas", 3, 400, _ruin.bind("spire"))
+		_some("villas", 2, 400, _ruin.bind("arcade"))
+		_some("villas", 4, 500, _ruin.bind("arch"))
+		_rail_off()
+		_some("rocks", 7, 500, _rock)
 
 
 ## Adds up to "most" of a kind. What spoils a way is taken out again.
@@ -125,6 +133,8 @@ func _fits(at: Vector2, span: Vector2, turn: float, top: float, over := -0.35) -
 			for t: Dictionary in p.terraces:
 				if p._by(c + q, t.edge, 0.3, true):
 					return false
+		elif p.wet(c + q.limit_length(q.length() - past - 0.3), 0.9):
+			return false  # a fall comes down here
 		for f in firm:
 			if q.distance_to(Vector2(f.x, f.y)) < f.z - (0.5 if _of_villa(Vector2(f.x, f.y)) else 0.0):
 				return false
@@ -215,6 +225,43 @@ func _perched() -> Variant:
 	return {"at": at, "span": span, "turn": turn, "tall": tall, "timber": tall > 2 and rng.randf() < 0.35, "over": true}
 
 
+## The measure of a ruin.
+func _shape(style: String) -> Dictionary:
+	match style:
+		"chapel":
+			var wide := snappedf(rng.randf_range(3.2, 4.2), 0.1)
+			return {"style": style, "span": Vector2(wide, snappedf(rng.randf_range(2.0, 3.0), 0.1)), "tall": snappedf(wide * rng.randf_range(1.25, 1.45), 0.1)}
+		"spire":
+			return {"style": style, "span": Vector2.ONE * snappedf(rng.randf_range(1.7, 2.3), 0.1), "tall": snappedf(rng.randf_range(3.6, 6.0), 0.1)}
+		"arcade":
+			return {"style": style, "span": Vector2(snappedf(rng.randf_range(3.6, 6.4), 0.1), 0.8), "tall": snappedf(rng.randf_range(2.8, 3.6), 0.1)}
+	var tall := snappedf(rng.randf_range(3.0, 4.2), 0.1)
+	return {"style": "arch", "span": Vector2(snappedf(tall * 0.48 + 1.5, 0.1), 0.9), "tall": tall}
+
+
+## A ruin on the rim or, less often, farther in. The front of a chapel is turned to the camera.
+func _ruin(style: String) -> Variant:
+	var v := _shape(style)
+	var angle := rng.randf() * TAU
+	var over := rng.randf() < 0.75
+	if _gate(angle, 0.24):
+		return null
+	var at := (Vector2.from_angle(angle) * (Atlas.rim(i, angle) + rng.randf_range(-1.2, 0.4))).snappedf(0.01) if over else _anywhere().snappedf(0.01)
+	if style == "chapel" and at.y > 5:
+		return null
+	var turn := atan2(-at.x, -at.y)
+	if style == "chapel":
+		turn = clampf(turn, -0.7, 0.7)
+	if style == "arcade" and absf(turn) > PI / 2:
+		turn -= PI * signf(turn)
+	v.at = at
+	v.turn = snappedf(turn + rng.randf_range(-0.15, 0.15), 0.01)
+	v.over = over
+	if not _fits(at, v.span, v.turn, v.tall + (v.span.x if style == "spire" else 0.0), 2.3 if over else -0.35):
+		return null
+	return v
+
+
 func _tower() -> Variant:
 	var r := rng.randf_range(0.85, 1.15)
 	var tall := rng.randf_range(3.6, 6.2)
@@ -267,7 +314,8 @@ func _rock() -> Variant:
 		return null
 	for j in range(maxi(0, i - 2), mini(Atlas.SPOTS.size(), i + 3)):
 		var to: Vector2 = c + at - Atlas.SPOTS[j].at
-		if to.length() < Atlas.rim(j, to.angle()) + r + 0.4:
+		# Closer to this island than to any other, so that rocks of two islands never meet.
+		if j != i and to.length() - r - Atlas.rim(j, to.angle()) < at.length() + r - Atlas.rim(i, angle):
 			return null
 	for o: Dictionary in quarter.rocks:
 		if at.distance_to(o.at) < r + o.r + 0.5:
@@ -291,11 +339,17 @@ func _rock() -> Variant:
 			v.round = true
 		elif v.tall > 2 and rng.randf() < 0.3:
 			v.timber = true
+		if not Town.on(i):
+			var where: Vector2 = v.at
+			var kinds := ["chapel", "spire", "arch", "arch", "arcade"] if villas.is_empty() else ["spire", "arch"]
+			v = _shape(kinds[rng.randi() % kinds.size()])
+			v.at = where
+			v.turn = snappedf(clampf(turn, -0.6, 0.6), 0.01)
 		var good := true
 		for q in _corners(v.at, v.span, v.turn):
 			good = good and q.distance_to(at) < r * 0.98 and _open(q, Atlas.SPOTS[i].h - drop + v.tall + 0.9, 0.4)
 			for o: Dictionary in villas:
-				var d: Vector2 = (q - o.at).rotated(turn).abs()
+				var d: Vector2 = (q - o.at).rotated(o.turn).abs()
 				good = good and not (d.x < o.span.x / 2 - 0.15 and d.y < o.span.y / 2 - 0.15)
 			if not good:
 				break

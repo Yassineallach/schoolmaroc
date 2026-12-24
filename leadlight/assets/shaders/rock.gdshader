@@ -3,6 +3,7 @@ shader_type spatial;
 // Vertex colour: red is the shade between the parts, green how much of an edge a corner is.
 render_mode specular_disabled;
 #include "paint.gdshaderinc"
+#include "lamp.gdshaderinc"
 uniform sampler2D skin : filter_linear_mipmap, repeat_enable;
 uniform sampler2D turf : filter_linear_mipmap, repeat_enable;
 uniform vec3 light_rock : source_color;
@@ -37,6 +38,7 @@ void fragment() {
 	vec3 fur = texture(turf, place.xz * 0.45).rgb;
 	c = mix(c, grass * mix(0.55 + 0.9 * fur.r, 1.0 + 0.2 * fur.g, snow), moss * smoothstep(0.6, 0.72, grown + 0.16 * snow));
 	ALBEDO = dim(c);
+	EMISSION = c * lamplight(place);
 	ROUGHNESS = 1.0;
 }
 

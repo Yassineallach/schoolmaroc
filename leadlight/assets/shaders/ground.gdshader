@@ -39,7 +39,8 @@ void fragment() {
 	vec3 stone = texture(cobble, place.xz * 0.34).rgb;
 	float square = away.g + (t.r - 0.5) * 0.5;
 	vec3 laid = paving * mix(vec3(0.94, 0.97, 1.06), vec3(1.06, 1.01, 0.94), n.b) * (0.7 + 0.55 * stone.g);
-	laid = mix(mix(low * 0.6, dust * 0.5, 0.4), laid, smoothstep(0.14, 0.28, stone.r - 0.1 * smoothstep(-0.7, 0.0, square)));
+	vec3 gap = mix(mix(low * 0.6, dust * 0.5, 0.4), paving * 0.42, min(lamps, 0.7));
+	laid = mix(gap, laid, smoothstep(0.14, 0.28, stone.r - 0.1 * smoothstep(-0.7, 0.0, square)));
 	c = mix(c, laid, smoothstep(0.05, -0.1, square));
 	c *= mix(vec3(0.36, 0.42, 0.5), vec3(1.0), map.b);
 	// The light plays over low humps that are only painted on.
@@ -50,7 +51,7 @@ void fragment() {
 	vec3 bent = (VIEW_MATRIX * vec4(normalize(vec3(-slope.x * 2.4, 1.0, -slope.y * 2.4)), 0.0)).xyz;
 	NORMAL = normalize(mix(NORMAL, bent, smoothstep(0.9, 1.0, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y)));
 	ALBEDO = dim(c);
-	EMISSION = c * vec3(1.0, 0.56, 0.2) * map.a * lamps;
+	EMISSION = c * vec3(1.0, 0.55, 0.27) * map.a * lamps;
 	ROUGHNESS = 1.0;
 }
 

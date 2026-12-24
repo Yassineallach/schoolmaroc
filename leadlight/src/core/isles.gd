@@ -98,12 +98,12 @@ const SKIES := {
 			"cream": "f8f2da", "rose": "e4c4b4", "shade": "94a09c", "deep": "3f94a4", "glow": "f6dc9c"},
 	"winter": {"top": "5a86c0", "low": "eef2fa", "haze": "d8e0f0", "sun": "ffeeda", "bright": 0.72, "fill": "a6bcea", "soft": 0.42,
 			"cream": "ffffff", "rose": "e4d4ec", "shade": "9aa2d0", "deep": "4688c8", "glow": "ffdcc8"},
-	"night": {"top": "141c3c", "low": "4c5a8c", "haze": "4a4f8c", "sun": "b8c8ff", "bright": 0.85, "fill": "8c9ae0", "soft": 0.62,
-			"cream": "a8a0dc", "rose": "6c62ae", "shade": "3a3a7c", "deep": "1a2256", "glow": "e8a878", "lamps": 1.7, "stars": 1.0},
+	"night": {"top": "141c3c", "low": "4c5a8c", "haze": "4a4f9c", "sun": "93a4ff", "bright": 0.72, "fill": "6f78e4", "soft": 0.72,
+			"cream": "a294d8", "rose": "6458ae", "shade": "3a3884", "deep": "272e78", "glow": "f0b088", "lamps": 1.6, "stars": 1.0, "clear": 1.0},
 	"sunset": {"top": "4a78b8", "low": "ffc79a", "haze": "eebeb4", "sun": "ffdfa8", "bright": 1.02, "fill": "a6b4d4", "soft": 0.44,
 			"cream": "fff0dc", "rose": "f79c92", "shade": "cc7088", "deep": "2388c4", "glow": "ffb060"},
-	"dusk": {"top": "3a3a86", "low": "d88ab4", "haze": "9474b4", "sun": "e2bce0", "bright": 0.72, "fill": "7a78d0", "soft": 0.66,
-			"cream": "ffc890", "rose": "c06e9c", "shade": "5e4e9a", "deep": "3c3c8e", "glow": "ffb46c", "lamps": 1.9, "stars": 1.0},
+	"dusk": {"top": "2e2f7a", "low": "a878c0", "haze": "6c62b4", "sun": "9c98ff", "bright": 0.66, "fill": "6c62d8", "soft": 0.7,
+			"cream": "f8c89c", "rose": "8f72b8", "shade": "544ea2", "deep": "3b3f94", "glow": "ffc27c", "lamps": 1.7, "stars": 1.0, "clear": 1.0},
 }
 
 

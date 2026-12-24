@@ -3,6 +3,7 @@ shader_type spatial;
 render_mode specular_disabled;
 #include "paint.gdshaderinc"
 #include "sway.gdshaderinc"
+#include "lamp.gdshaderinc"
 uniform sampler2D skin : source_color, filter_linear_mipmap, repeat_enable;
 uniform vec3 tint = vec3(1.0);
 uniform float size = 1.0;  // repeats of the picture per unit
@@ -32,7 +33,7 @@ void fragment() {
 	c *= mix(vec3(0.8, 0.78, 0.88), vec3(1.06, 1.03, 0.97), smoothstep(-0.6, 0.8, up));
 	NORMAL = normalize(mix(NORMAL, round_, 0.22));
 	ALBEDO = dim(c);
-	EMISSION = c * glow;
+	EMISSION = c * glow + c * lamplight((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
 	ROUGHNESS = 1.0;
 }
 

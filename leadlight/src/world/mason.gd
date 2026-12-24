@@ -793,7 +793,10 @@ func _villa(v: Dictionary) -> void:
 func _raise(v: Dictionary, at: Vector3) -> void:
 	if v.get("over", false):
 		_footing(v, at)
-	if v.get("round", false):
+	if v.has("style"):
+		_built += 1
+		Gothic.new(_kits, _plot.island * 1000 + _built).build(v, Transform3D(Basis(Vector3.UP, v.turn), at))
+	elif v.get("round", false):
 		_clay().tower(at, v.span.x / 2 - 0.1, v.tall, v.turn, v.tall > 3.4)
 	else:
 		_clay().house(Transform3D(Basis(Vector3.UP, v.turn), at), v.span, v.tall, v.get("timber", false), v.get("door", true))
@@ -830,6 +833,8 @@ func _parapet(line: Array) -> void:
 		if k == 0 or k == line.size() - 1:
 			kit.box(here - Vector3(0, 0.1, 0), Vector3(0.56, 0.95, 0.56), _grey(), k * 1.3)
 			kit.box(here + Vector3(0, 0.84, 0), Vector3(0.68, 0.14, 0.68), _grey().lightened(0.08), k * 1.3)
+			if Gothic.on(_plot.island):
+				Gothic.new(_kits, k).lantern(here + Vector3(0, 0.98, 0))
 		if k == 0:
 			continue
 		var from := _at(line[k - 1])

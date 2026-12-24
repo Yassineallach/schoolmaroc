@@ -3,6 +3,7 @@ shader_type spatial;
 render_mode cull_disabled, specular_disabled;
 #include "paint.gdshaderinc"
 #include "wind.gdshaderinc"
+#include "lamp.gdshaderinc"
 uniform sampler2D skin : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec3 low : source_color = vec3(1.0);
 uniform vec3 high : source_color = vec3(1.0);
@@ -26,6 +27,7 @@ void fragment() {
 	vec3 c = plain > 0.5 ? vec3(0.9 + 0.2 * t.g) : paint(t.rgb, 5.0);
 	c *= mix(low * vec3(0.9, 0.9, 0.98), high * vec3(1.02, 0.96, 0.92), smoothstep(0.0, 0.85, tone));
 	ALBEDO = dim(c);
+	EMISSION = c * lamplight((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
 	ROUGHNESS = 1.0;
 }
 

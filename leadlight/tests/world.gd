@@ -120,6 +120,9 @@ func _paths() -> void:
 func _quarter(a: Atlas, plot: Plot, who: String) -> void:
 	var all: Array = plot.part("villas").map(func(v: Dictionary) -> Array: return [v, 0.0])
 	for o: Dictionary in plot.part("rocks"):
+		for j: int in a.plots:
+			for other: Dictionary in a.plots[j].part("rocks"):
+				check(is_same(o, other) or (plot.centre + o.at).distance_to(a.plots[j].centre + other.at) > o.r + other.r - 0.3, "%s: the rock at %s keeps clear of the one at %s of island %d" % [who, o.at, other.at, j])
 		for v: Dictionary in o.villas:
 			all.append([v, o.drop])
 			check((v.at as Vector2).distance_to(o.at) < o.r, "%s: the house at %s stands on its rock" % [who, v.at])
