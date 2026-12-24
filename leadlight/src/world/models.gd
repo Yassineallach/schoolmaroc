@@ -20,7 +20,7 @@ const LEAVES := {  # surface name -> picture, takes the season's colour, sway, h
 ## they wear and how much larger they are.
 const TOLD: Array[Array] = [["CommonTree", ["Story_Oak_1", "Story_Oak_2"], "Story_Leaf", 1.25], ["Pine", ["Story_Fir_1", "Story_Fir_2"], "", 1.25],
 		["TwistedTree", ["Story_Twist_1", "Story_Twist_2"], "Story_Bloom", 1.1], ["Bush_Common_Flowers", ["Story_Bush_1", "Story_Bush_2"], "Story_Rose", 1.0],
-		["Bush_Common", ["Story_Bush_1", "Story_Bush_2"], "Story_Shrub", 1.0], ["Rock_Medium", ["Story_Stone_1", "Story_Stone_2"], "", 1.0]]
+		["Bush_Common", ["Story_Bush_1", "Story_Bush_2"], "Story_Shrub", 1.0], ["Rock_Medium", ["Story_Stone_1", "Story_Stone_2", "Story_Stone_3"], "", 1.0]]
 const LEAFY: Array[String] = ["Story_Leaf", "Story_Bloom", "Story_Shrub", "Story_Rose", "Story_Fir"]
 
 var _meshes := {}
@@ -98,15 +98,15 @@ func set_for(island: int) -> Dictionary:
 	out.rope = material("prop", {"skin": picture("dressed"), "size": 0.5, "steps": 4.0, "painted": 1.0, "moves": 4})
 	out.tinted = material("prop", {"skin": picture("plaster"), "tint": Color(1.42, 1.44, 1.55), "steps": 5.0, "painted": 1.0})
 	out.cloth = out.tinted
-	out.tiled = material("prop", {"skin": picture("tiles"), "steps": 5.0, "painted": 1.0})
+	out.tiled = material("prop", {"skin": picture("tiles"), "tint": Color(0.78, 1.42, 1.3), "steps": 5.0, "painted": 1.0})
 	out.steam = material("prop", {"skin": picture("plaster"), "tint": Color(1.6, 1.62, 1.7), "glow": 0.25, "painted": 1.0})
 	out.puff = material("prop", {"skin": picture("plaster"), "tint": Color(1.6, 1.62, 1.7), "glow": 0.25, "painted": 1.0, "moves": 1})
 	out.flame = material("prop", {"skin": picture("plaster"), "tint": Color("ffc460"), "glow": 0.9, "size": 0.5, "painted": 1.0, "moves": 2})
 	out.flag = material("prop", {"skin": picture("plaster"), "tint": Color(1.42, 1.44, 1.55), "steps": 5.0, "painted": 1.0, "moves": 3})
 	out.aurora = material("aurora")
 	out.water = material("water", {"noise": picture("noise")})
-	out.water.set_shader_parameter("deep", Color("3f8f9c"))
-	out.water.set_shader_parameter("shallow", Color("7cc0c4"))
+	out.water.set_shader_parameter("deep", Color("2a9fd0"))
+	out.water.set_shader_parameter("shallow", Color("7fdcf0"))
 	# Dressed stone was cut from the rock of its island.
 	out.dressed.set_shader_parameter("tint", Color(season.rock[0]).lerp(Color("a8a6a4"), 0.4) * Color(1.26, 1.36, 1.54))
 	out.merge(_story_set(season))
@@ -128,7 +128,7 @@ func _story_set(season: Dictionary) -> Dictionary:
 	out.Story_Bark = material("prop", {"skin": picture("bark"), "tint": Color(0.8, 0.74, 0.72), "own_normals": 1.0})
 	for id: Array in [["Story_Leaf", season.leaf, 0.1, 6.0], ["Story_Bloom", season.bloom, 0.1, 6.0], ["Story_Shrub", season.shrub, 0.03, 1.0], ["Story_Rose", season.shrub, 0.03, 1.0], ["Story_Fir", season.pine, 0.08, 6.0]]:
 		out[id[0]] = material("crown", {"skin": picture("story_fir" if id[0] == "Story_Fir" else "story_leaf"), "low": Color(id[1][0]), "high": Color(id[1][1]), "sway": id[2], "tall": id[3],
-				"puffs": float(id[0] != "Story_Fir"), "snow": snow, "bloom": Color(season.bloom[1]), "blooming": 0.4 if id[0] == "Story_Rose" else 0.0})
+				"puffs": float(id[0] != "Story_Fir"), "snow": snow, "bloom": Color(season.bloom[1]), "blooming": 0.24 if id[0] == "Story_Rose" else 0.0})
 	return out
 
 

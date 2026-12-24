@@ -16,6 +16,7 @@ var water := PackedVector2Array()
 var lakes: Array[PackedVector2Array] = []  # shores in world space
 var rinks: Array[PackedVector2Array] = []  # the same for ice that one can walk on
 var woods: Array[Dictionary] = []  # trees that stand too close to walk between, as Atlas has its scenery
+var clumps: Array[Dictionary] = []  # boulders and bushes that fill the edges
 
 
 static func of(i: int) -> Plot:
@@ -37,6 +38,7 @@ func _init(i: int) -> void:
 			terraces.append({"rise": t.rise, "low": t.get("low", 0.0), "face": t.get("face", "stone"), "edge": piece})
 	for g: Dictionary in part("groves"):
 		_plant(g)
+	_overgrow(Greenery.OF.get(i, {}))
 	if drawn.has("stream"):
 		_lay_stream(drawn.stream)
 	for lake: Array in part("lakes"):
@@ -97,6 +99,14 @@ func _plant(g: Dictionary) -> void:
 		if far > 0.0:
 			mine.append(best)
 			woods.append({"kind": g.kinds[k % g.kinds.size()], "at": centre + best, "size": rng.randf_range(g.size.x, g.size.y), "turn": rng.randf() * TAU})
+
+
+## Takes over the trees, boulders and bushes that were sown over the drawing: x, z and size of each by its kind.
+func _overgrow(sown: Dictionary) -> void:
+	for kind: String in sown:
+		for s: Vector3 in sown[kind]:
+			var one := {"kind": kind, "at": centre + Vector2(s.x, s.y), "size": s.z, "turn": fposmod(s.x * 5.3 + s.y * 2.1, TAU), "sown": true}
+			(clumps if kind in Greenery.LOW else woods).append(one)
 
 
 ## The rim, or a line that keeps some distance to it.
@@ -356,4 +366,7 @@ func blocks() -> Array[Vector3]:
 			out.append(Vector3(s.x, s.y, s.z * 0.62))
 	for m: Dictionary in part("marks"):
 		out.append(Vector3(centre.x + m.at.x, centre.y + m.at.y, Atlas.MARKS[m.kind]))
+	for t in woods + clumps:
+		if t.has("sown"):
+			out.append(Vector3(t.at.x, t.at.y, maxf(0.0 if t.kind in Greenery.LOW else 0.5, t.size * 0.62)))
 	return out

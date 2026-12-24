@@ -7,6 +7,7 @@ const WOOD := IslandBuilder.WOOD
 const SLATE := IslandBuilder.SLATE
 const ICE := Color("a4dcf2")
 const SNOW := Color("f4f9ff")
+const CLAY := Color("e2a27c")
 const LEAD := Color("5e6875")
 
 var _b: IslandBuilder
@@ -366,7 +367,7 @@ func _shafts(g: Dictionary) -> void:
 	var m := MeshInstance3D.new()
 	m.mesh = tool.commit()
 	m.extra_cull_margin = 4.0
-	m.material_override = _b.models.material("shaft", {"much": 0.17})
+	m.material_override = _b.models.material("shaft", {"much": 0.09})
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.add_to_group("shafts")
 	_root.add_child(m)
@@ -783,7 +784,8 @@ func _piece(id: String, at: Transform3D, to: Vector3, turn := 0.0, stretch := Ve
 func _house(h: Dictionary) -> void:
 	var at := Transform3D(Basis(Vector3.UP, h.turn).scaled(Vector3.ONE * K), _at(h.at))
 	var size: Vector2i = h.size
-	var tint := Color(h.tint)
+	var tint := Color(h.tint).lerp(Color("fffaf0"), 0.55)
+	var roof := CLAY.lerp(Color(h.get("roof", "ffffff")), 0.3)
 	var out := 0.0
 	for level: int in h.floors.size():
 		var style: String = h.floors[level]
@@ -805,11 +807,11 @@ func _house(h: Dictionary) -> void:
 					_piece("Corner_Exterior_Wood", at, Vector3(x * (size.x + out), y, z * (size.y + out)))
 	var top: float = 3.0 * h.floors.size()
 	var more := Vector3(1 + out / size.x, 1, 1 + out / size.y)
-	_piece("Roof_RoundTiles_%dx%d" % [size.x * 2, size.y * 2], at, Vector3(0, top, 0), 0.0, more, Color(h.get("roof", "ffffff")))
+	_piece("Roof_RoundTiles_%dx%d" % [size.x * 2, size.y * 2], at, Vector3(0, top, 0), 0.0, more, roof)
 	for side: int in [0, 1]:
 		_piece("Roof_Front_Brick%d" % (size.x * 2), at, Vector3(0, top, (size.y + out) * (1 - 2 * side)), side * PI, Vector3(more.x, 1, 1), tint)
 	if h.get("dormer", false):
-		_piece("Roof_Dormer_RoundTile", at, Vector3(0.5, top + 0.75, -0.2), 0.0, Vector3.ONE, Color(h.get("roof", "ffffff")))
+		_piece("Roof_Dormer_RoundTile", at, Vector3(0.5, top + 0.75, -0.2), 0.0, Vector3.ONE, roof)
 	if h.get("chimney", false):
 		_piece("Prop_Chimney", at, Vector3(-1.2, top + 1.0, -0.8))
 	_b._put(_places, "Bush_Common", at * Vector3(-size.x - 0.4, -0.1, size.y - 0.4), 0.36, _rng.randf() * TAU)

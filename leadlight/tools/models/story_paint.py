@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Paints the pictures of the storybook islands: granite, turf, leaves, needles and a field of clouds.
 
-All but the leaves repeat without a seam. Usage: story_paint.py folder
+All but the leaves repeat without a seam. Usage: story_paint.py folder [names...]
 """
 import sys
 from pathlib import Path
@@ -131,55 +131,55 @@ def needles():
     save("story_fir.png", tone, tone, tone, alpha)
 
 
+def billow(side, n, octaves, gain=0.5):
+    """Round lumps with folds between them, and smaller lumps upon those, from 0 to 1. It repeats."""
+    from scipy.spatial import cKDTree
+    y, x = np.mgrid[0:side, 0:side] / side
+    out = np.zeros((side, side))
+    for o in range(octaves):
+        pts = rng.random((n * 4 ** o, 2))
+        pts = np.concatenate([pts + (i, j) for i in (-1, 0, 1) for j in (-1, 0, 1)])
+        d = cKDTree(pts).query(np.stack([x, y], -1), workers=-1)[0] * np.sqrt(n * 4 ** o)
+        out += np.sqrt(np.clip(1 - (d / 1.05) ** 2, 0, 1)) * gain ** o
+    return (out - out.min()) / (out.max() - out.min())
+
+
 def clouds():
-    """Red is the light on the clouds, green a shade per bank, blue where there are any."""
+    """Heaps of cloud in two layers. Red is the light on them, green the layer, blue the cover, alpha the bright rims."""
     side = 1024
-    high, bank, cover = np.full((side, side), -1.0), np.zeros((side, side)), np.zeros((side, side))
-    swell, level = np.zeros((side, side)), [0.0]
-    banks = sorted([(rng.random(), rng.random(), rng.uniform(0.09, 0.17)) for _ in range(15)], key=lambda b: b[1])
     y, x = np.mgrid[0:side, 0:side]
-
-    def puff(cx, cy, r, base, hue):
-        n = int(np.ceil(r * side)) + 1
-        ix, iy = int(cx * side), int(cy * side)
-        rows, cols = np.arange(iy - n, iy + n + 1), np.arange(ix - n, ix + n + 1)
-        d = ((cols[None, :] - cx * side) ** 2 + (rows[:, None] - cy * side) ** 2) / (r * side) ** 2
-        z = np.where(d < 1, base + r * np.sqrt(np.clip(1 - d, 0, 1)) * 0.9, -9)
-        at = np.ix_(rows % side, cols % side)
-        over = z > high[at]
-        high[at] = np.where(over, z, high[at])
-        swell[at] = np.where(over, z - level[0], swell[at])
-        bank[at] = np.where(over, hue, bank[at])
-        cover[at] = np.maximum(cover[at], smooth(1 - np.sqrt(d), 0, 2.2 / (r * side)))
-
-    for k, (bx, by, size) in enumerate(banks):
-        hue, base = rng.random(), k * 0.32
-        level[0] = base
-        lean = rng.normal(0, 0.35)
-        for _ in range(11):
-            t = rng.normal(0, 0.75)
-            px, py = bx + t * size, by + lean * t * size + abs(rng.normal(0, 0.3)) * size
-            pr = size * rng.uniform(0.34, 0.6) * np.exp(-0.5 * t * t * 0.5)
-            puff(px, py, pr, base, hue)
-            for a in rng.uniform(0, 2 * np.pi, 9):
-                r2 = pr * rng.uniform(0.28, 0.5)
-                qx, qy = px + np.cos(a) * pr * 0.86, py + np.sin(a) * pr * 0.86
-                puff(qx, qy, r2, base + pr * 0.25, hue)
-                for b in a + rng.normal(0, 0.9, 4):
-                    puff(qx + np.cos(b) * r2 * 0.88, qy + np.sin(b) * r2 * 0.88, r2 * rng.uniform(0.25, 0.5), base + pr * 0.3, hue)
-    # Each bank is lit by itself, so its crest stays bright where it stands before the next.
-    h = swell * side
-    light = 0.5 * (fog(side, 5, 5, 0.6) - 0.5)
-    for blur, much in ((2, 0.1), (8, 0.3), (24, 0.5)):
-        g = ndimage.gaussian_filter(h, blur, mode="wrap")
-        gy, gx = np.gradient(g)
-        light += much * (-gy * -0.8 + gx * 0.45) / np.sqrt(1 + gx ** 2 + gy ** 2)
-    top = ndimage.gaussian_filter(np.where(high < 0, 0, high) * side, 6, mode="wrap")
-    light += 0.22 * smooth(np.where(high < 0, 0, high) * side - top, 6, 70)
-    lo, hi = np.percentile(light[cover > 0.5], (2, 98))
-    light = ndimage.gaussian_filter(0.1 + 0.8 * (light - lo) / (hi - lo), 1.3, mode="wrap")
-    save("story_clouds.jpg", ndimage.gaussian_filter(light, 0.8, mode="wrap"), ndimage.gaussian_filter(bank, 1.0, mode="wrap"), cover)
+    light, layer = np.full((side, side), 0.5), np.zeros((side, side))
+    cover, rims = np.zeros((side, side)), np.zeros((side, side))
+    for k, (cells, least, heap) in enumerate(((2, 0.54, 26), (3, 0.63, 40))):
+        wx, wy = (fog(side, 5, 4) - 0.5) * 46, (fog(side, 5, 4) - 0.5) * 46
+        at = [(y + wy) % side, (x + wx) % side]
+        mass = ndimage.map_coordinates(fog(side, cells, 2), at, order=1, mode="grid-wrap")
+        lumps = ndimage.map_coordinates(billow(side, heap, 5), at, order=1, mode="grid-wrap")
+        high = mass + 0.34 * (lumps - 0.55)
+        here = smooth(high, least, least + 0.012)
+        body = np.clip(high - least, 0, None)
+        # Lit from the upper left, in broad masses first and in small lumps last.
+        h = (np.sqrt(body) * 0.5 + 0.42 * lumps) * 170
+        lit = np.zeros((side, side))
+        for blur, much in ((2, 0.2), (7, 0.34), (22, 0.46)):
+            gy, gx = np.gradient(ndimage.gaussian_filter(h, blur, mode="wrap"))
+            lit += much * (gy * 0.75 + gx * 0.5) / np.sqrt(1.0 + gx ** 2 + gy ** 2)
+        lo, hi = np.percentile(lit[here > 0.5], (3, 97))
+        lit = np.clip((lit - lo) / (hi - lo), 0, 1) * 0.8 + 0.2 * lumps
+        gy, gx = np.gradient(ndimage.gaussian_filter(high, 2, mode="wrap"))
+        towards = np.clip((gy * 0.75 + gx * 0.5) / (np.hypot(gx, gy) + 1e-6), 0, 1)
+        rim = (1 - smooth(body, 0.004, 0.022)) * here * smooth(towards, 0.1, 0.8)
+        light = light * (1 - here) + lit * here
+        layer = layer * (1 - here) + (0.3 + 0.6 * k) * here
+        rims = rims * (1 - here) + rim * here
+        cover = np.maximum(cover, here)
+    # A few thin shreds in the open.
+    shreds = smooth(billow(side, 60, 3) * fog(side, 4, 2), 0.66, 0.8) * (1 - cover)
+    cover = np.maximum(cover, shreds * 0.7)
+    soft = [ndimage.gaussian_filter(a, 0.7, mode="wrap") for a in (light, layer, cover, rims)]
+    save("story_clouds.png", *soft)
 
 
-for make in (granite, turf, leaves, needles, clouds):
-    make()
+MAKE = {f.__name__: f for f in (granite, turf, leaves, needles, clouds)}
+for name in sys.argv[2:] or MAKE:
+    MAKE[name]()

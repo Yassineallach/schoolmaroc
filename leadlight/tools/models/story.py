@@ -36,93 +36,80 @@ def clouded(p, scale, seed):
     return noise.noise(p * scale + Vector((seed * 7.3, seed * 3.1, seed * 5.7)))
 
 
-def rock(name, size, seed, cuts, rough, taper=0.12, bevel=0.07, chips=5):
-    """A block with planes cut off it, worn at its edges. It stands on the ground and is one unit high."""
+def worn(bm, name, bevel, shade):
+    """Bevels every sharp edge. Light rolls over the bevels, while the large faces stay flat."""
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.03)
+    bmesh.ops.dissolve_limit(bm, angle_limit=0.16, verts=bm.verts, edges=bm.edges)
+    bm.normal_update()
+    sharp = [e for e in bm.edges if len(e.link_faces) == 2 and e.calc_face_angle() > 0.25]
+    edge = set(bmesh.ops.bevel(bm, geom=sharp, offset=bevel, segments=1, profile=0.6, affect="EDGES", clamp_overlap=True)["faces"])
+    mark = bm.faces.layers.int.new("edge")
+    for f in bm.faces:
+        f[mark] = int(f in edge)
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    bm.normal_update()
+    layer = bm.loops.layers.float_color.new("Color")
+    for f in bm.faces:
+        f.smooth = True
+        for l in f.loops:
+            l[layer] = (shade(l.vert.co), float(f[mark]), 0, 1)
+    bm.verts.index_update()
+    lit = {}
+    for v in bm.verts:
+        n = sum((f.normal * f.calc_area() * (0.02 if f[mark] else 1.0) for f in v.link_faces), Vector())
+        lit[v.index] = tuple(n.normalized()) if n.length > 0 else (0, 0, 1)
+    emit(name, bm, ["Story_Rock"], lambda v, l: lit[v])
+
+
+def cut(bm, n, reach):
+    """Slices off what lies past a plane, "reach" below the farthest corner."""
+    n = n.normalized()
+    at = n * (max(n.dot(v.co) for v in bm.verts) - reach)
+    g = bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=at, plane_no=n, clear_outer=True)
+    rim = [e for e in g["geom_cut"] if isinstance(e, bmesh.types.BMEdge)]
+    if len(rim) > 2:
+        bmesh.ops.contextual_create(bm, geom=rim)
+
+
+def rock(name, size, seed, taper=0.12, bevel=0.07, chips=5):
+    """A block with corners broken off, worn at its edges. It stands on the ground and is one unit high."""
     r = random.Random(seed)
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1.0)
     for v in bm.verts:
-        v.co = Vector((v.co.x * size[0], v.co.y * size[1], v.co.z + 0.5))
-        k = 1 - taper * v.co.z
-        v.co.x *= k
-        v.co.y *= k
-        v.co += Vector((r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-0.6, 0.6) if v.co.z > 0.5 else 0)) * 0.07 * min(size[0], size[1])
+        k = 1 - taper * (v.co.z + 0.5)
+        v.co = Vector((v.co.x * size[0] * k, v.co.y * size[1] * k, v.co.z + 0.5))
+        v.co += Vector((r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-0.6, 0.6) if v.co.z > 0.5 else 0)) * 0.09 * min(size)
     for _ in range(chips):
         a = r.uniform(0, math.tau)
-        n = Vector((math.cos(a), math.sin(a), r.choice((-0.15, 0.25, 0.9, 1.4)))).normalized()
-        reach = max(n.dot(v.co) for v in bm.verts)
-        at = n * (reach - r.uniform(0.03, 0.12) * min(size))
-        g = bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=at, plane_no=n, clear_outer=True)
-        rim = [e for e in g["geom_cut"] if isinstance(e, bmesh.types.BMEdge)]
-        if len(rim) > 2:
-            bmesh.ops.contextual_create(bm, geom=rim)
-    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.02)
-    bmesh.ops.dissolve_limit(bm, angle_limit=0.05, verts=bm.verts, edges=bm.edges)
-    sharp = [e for e in bm.edges if len(e.link_faces) == 2 and e.calc_face_angle() > 0.3 and max(v.co.z for v in e.verts) > 0.02]
-    before = set(bm.faces)
-    done = bmesh.ops.bevel(bm, geom=sharp, offset=bevel * min(size), segments=1, profile=0.6, affect="EDGES", clamp_overlap=True)
-    worn = {f for f in done["faces"]}
-    if cuts:
-        bmesh.ops.triangulate(bm, faces=bm.faces)
-        long = [e for e in bm.edges if e.calc_length() > 0.34]
-        bmesh.ops.subdivide_edges(bm, edges=long, cuts=cuts, use_grid_fill=False)
-    bmesh.ops.triangulate(bm, faces=bm.faces)
-    bm.normal_update()
-    for v in bm.verts:
-        v.co += v.normal * rough * clouded(v.co, 3.1, seed)
-    layer = bm.loops.layers.float_color.new("Color")
-    bm.normal_update()
-    for f in bm.faces:
-        f.smooth = False
-        for l in f.loops:
-            angles = [e.calc_face_angle(0) for e in l.vert.link_edges if len(e.link_faces) == 2]
-            edge = min(1.0, sum(angles) / 1.7)
-            l[layer] = (min(1.0, 0.35 + l.vert.co.z * 2.2), edge, 0, 1)
-    bm.faces.ensure_lookup_table()
-    down = [f for f in bm.faces if f.normal.z < -0.9 and f.calc_center_median().z < 0.03]
-    bmesh.ops.delete(bm, geom=down, context="FACES")
-    emit(name, bm, ["Story_Rock"])
+        cut(bm, Vector((math.cos(a), math.sin(a), r.choice((-0.15, 0.25, 0.9, 1.4)))), r.uniform(0.05, 0.15) * min(size))
+    worn(bm, name, bevel * min(size), lambda p: min(1.0, 0.45 + p.z * 1.3))
 
 
-def crag(name, seed, cols):
-    """Columns of broken rock that lean on each other, to clad a cliff. One unit high, its back is open."""
+def crag(name, seed, parts):
+    """Broken blocks that hang from the edge of an island, one unit high and wide, narrow at the foot."""
     r = random.Random(seed)
     bm = bmesh.new()
-    layer = bm.loops.layers.float_color.new("Color")
-    for c in range(cols):
-        x = (c + 0.5) / cols - 0.5 + r.uniform(-0.05, 0.05)
-        wide = r.uniform(0.5, 0.8) / cols * 1.6
-        out = r.uniform(0.12, 0.3)
-        tops = [r.uniform(0.86, 1.0) if c != cols // 2 else 1.0]
-        while tops[-1] > 0.42:
-            tops.append(tops[-1] - r.uniform(0.26, 0.4))
-        for t, z in enumerate(tops):
-            o = out + 0.09 * t + r.uniform(-0.03, 0.05)
-            w = wide * r.uniform(0.9, 1.2)
-            sides = r.randint(5, 6)
-            low, high = [], []
-            foot = z - r.uniform(0.42, 0.55)
-            for k in range(sides):
-                a = math.pi * (k / (sides - 1))
-                k1 = r.uniform(0.85, 1.12)
-                px, py = math.cos(a) * w * k1, -math.sin(a) * o * k1
-                high.append(Vector((x + px * 0.86, py * 0.84, z + r.uniform(-0.03, 0.03))))
-                low.append(Vector((x + px, py, foot)))
-            ring = [[bm.verts.new(p) for p in row] for row in (low, high)]
-            lip = [bm.verts.new(v.co + Vector(((x - v.co.x) * 0.16, -v.co.y * 0.2, 0.03))) for v in ring[1]]
-            back = bm.verts.new((x, 0.12, z + 0.03))
-            for k in range(sides - 1):
-                for lo, hi, dark, edge in ((ring[0], ring[1], 0.5, 0.0), (ring[1], lip, 1.0, 1.0)):
-                    f = bm.faces.new((lo[k + 1], lo[k], hi[k], hi[k + 1]))
-                    for l in f.loops:
-                        top = l.vert in hi
-                        l[layer] = (1.0 if top else dark, 1.0 if top and edge or (top and hi is ring[1]) else edge, 0, 1)
-                f = bm.faces.new((lip[k + 1], lip[k], back))
-                for l in f.loops:
-                    l[layer] = (1.0, 0.2, 0, 1)
-    bmesh.ops.triangulate(bm, faces=bm.faces)
+    for x, wide, top, foot, out in parts:
+        one = bmesh.new()
+        bmesh.ops.create_cube(one, size=1.0)
+        lean = r.uniform(-0.12, 0.12)
+        for v in one.verts:
+            up = v.co.z + 0.5
+            k = 0.42 + 0.58 * up ** 0.7
+            v.co = Vector((x + lean * (1 - up) + v.co.x * wide * k, 0.18 + (v.co.y - 0.5) * out * (0.45 + 0.55 * up), foot + (top - foot) * up))
+            v.co += Vector((r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-1, 1))) * 0.05
+        for _ in range(4):
+            a = r.uniform(math.pi * 1.05, math.pi * 1.95)
+            cut(one, Vector((math.cos(a), math.sin(a), r.choice((-0.9, -0.5, -0.2, 0.4)))), r.uniform(0.05, 0.13))
+        me = bpy.data.meshes.new("part")
+        one.to_mesh(me)
+        one.free()
+        bm.from_mesh(me)
+    # Nobody sees the back.
     bm.normal_update()
-    emit(name, bm, ["Story_Rock"])
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.y > 0.9], context="FACES")
+    worn(bm, name, 0.05, lambda p: 0.2 + 0.8 * max(0.0, min(1.0, p.z)) ** 1.2)
 
 
 def ball(bm, at, r, layer, uv, seed, mat, tone, squash=0.9, detail=1):
@@ -212,26 +199,26 @@ def crown(name, lobes, cards, trunk=None, size=0.42, limbs=()):
     emit(name, bm, ["Story_Bark", "Story_Leaf"], lambda v, l: lit[v])
 
 
-def oak(name, seed, tall, wide):
+def oak(name, seed, tall, wide, cards=44.0, size=0.36, young=False):
     r = random.Random(seed)
     lobes = [(0, 0, tall * 0.62, wide * 0.78)]
-    for ring, (z, out, n, size) in enumerate(((0.4, 0.62, 5, 0.52), (0.62, 0.6, 5, 0.5), (0.84, 0.3, 3, 0.48))):
+    for ring, (z, out, n, size) in enumerate(((0.42, 0.56, 3, 0.62), (0.72, 0.42, 3, 0.58)) if young else ((0.4, 0.62, 5, 0.52), (0.62, 0.6, 5, 0.5), (0.84, 0.3, 3, 0.48))):
         for k in range(n):
             a = math.tau * (k + 0.5 * (ring % 2)) / n + r.uniform(-0.25, 0.25)
             lobes.append((math.cos(a) * wide * out, math.sin(a) * wide * out, tall * (z + r.uniform(-0.04, 0.05)), wide * size * r.uniform(0.85, 1.12)))
     lobes.append((r.uniform(-.1, .1), 0, tall * 0.96, wide * 0.36))
-    crown(name, lobes, 44.0, (tall * 0.42, 0.17), 0.36)
+    crown(name, lobes, cards, (tall * 0.42, 0.17), size)
 
 
-def twist(name, seed, tall, wide):
+def twist(name, seed, tall, wide, cards=40.0, size=0.34, arms=4):
     """A bent old tree: a trunk that sways, and a few arms that each hold up a flat cloud of leaves."""
     r = random.Random(seed)
     lean = r.uniform(0.14, 0.2) * tall
     fork = (lean, 0, tall * 0.4)
     limbs = [[(0, 0, -0.05, 0.4), (-0.1, 0, tall * 0.08, 0.25), (-0.16, 0.06, tall * 0.2, 0.2), (lean * 0.6, 0.02, tall * 0.31, 0.18), (*fork, 0.17)]]
     lobes = []
-    for k in range(4):
-        a = math.tau * k / 4 + r.uniform(-0.3, 0.3) + 0.5
+    for k in range(arms):
+        a = math.tau * k / arms + r.uniform(-0.3, 0.3) + 0.5
         out = wide * r.uniform(0.55, 0.8)
         x, y, z = fork[0] * 0.5 + math.cos(a) * out, math.sin(a) * out, tall * (0.62 + 0.09 * k)
         limbs.append([(*fork, 0.13), (fork[0] + (x - fork[0]) * 0.55, y * 0.5, fork[2] + (z - fork[2]) * 0.35, 0.09), (x, y, z - 0.1, 0.05)])
@@ -241,7 +228,7 @@ def twist(name, seed, tall, wide):
             b = a + math.tau * j / 3
             lobes.append((x + math.cos(b) * size * 0.8, y + math.sin(b) * size * 0.8, z - size * r.uniform(0.0, 0.3), size * r.uniform(0.55, 0.75)))
     lobes.append((fork[0] * 0.6, 0, tall * 0.9, wide * 0.42))
-    crown(name, lobes, 40.0, None, 0.34, limbs)
+    crown(name, lobes, cards, None, size, limbs)
 
 
 def fir(name, seed, tall, wide):
@@ -282,21 +269,28 @@ def fir(name, seed, tall, wide):
     emit(name, bm, ["Story_Bark", "Story_Fir"], lambda v, l: lit[v])
 
 
-rock("Story_Block_1", (0.56, 0.52), 3, 1, 0.012)
-rock("Story_Block_2", (0.6, 0.5), 11, 1, 0.012, chips=6)
-rock("Story_Block_3", (0.5, 0.56), 21, 1, 0.012, taper=0.2)
-rock("Story_Stone_1", (1.5, 0.95), 31, 0, 0.02, taper=0.2, bevel=0.12)
-rock("Story_Stone_2", (1.1, 0.9), 44, 0, 0.02, taper=0.25, bevel=0.12, chips=7)
-for n, (seed, cols) in enumerate(((2, 3), (9, 3), (17, 4))):
-    crag(f"Story_Crag_{n + 1}", seed, cols)
+rock("Story_Block_1", (0.56, 0.52), 3)
+rock("Story_Block_2", (0.6, 0.5), 11, chips=6)
+rock("Story_Block_3", (0.5, 0.56), 21, taper=0.2)
+rock("Story_Stone_1", (1.5, 0.95), 31, taper=0.2, bevel=0.1)
+rock("Story_Stone_2", (1.1, 0.9), 44, taper=0.25, bevel=0.1, chips=7)
+rock("Story_Stone_3", (1.9, 1.2), 52, taper=0.15, bevel=0.09, chips=6)
+crag("Story_Crag_1", 2, [(-0.18, 0.72, 1.0, 0.1, 0.62), (0.3, 0.52, 0.9, 0.36, 0.5)])
+crag("Story_Crag_2", 9, [(0.16, 0.7, 1.0, 0.0, 0.7), (-0.32, 0.46, 0.94, 0.42, 0.52)])
+crag("Story_Crag_3", 17, [(-0.3, 0.5, 0.96, 0.22, 0.55), (0.05, 0.5, 1.0, 0.0, 0.72), (0.36, 0.42, 0.9, 0.44, 0.5)])
+crag("Story_Crag_4", 23, [(0.0, 1.0, 1.0, 0.3, 0.66)])
 oak("Story_Oak_1", 1, 5.4, 1.75)
 oak("Story_Oak_2", 6, 6.6, 1.7)
 twist("Story_Twist_1", 4, 4.6, 1.9)
 twist("Story_Twist_2", 12, 5.0, 1.7)
+# Young trees are small, so they get by with fewer and larger leaves.
+oak("Story_Oak_3", 13, 5.6, 1.75, 22.0, 0.52, True)
+twist("Story_Twist_3", 7, 4.7, 1.8, 20.0, 0.5, 3)
 fir("Story_Fir_1", 3, 6.0, 1.5)
 fir("Story_Fir_2", 8, 4.6, 1.3)
 crown("Story_Bush_1", [(0, 0, 0.42, 0.62), (0.55, 0.15, 0.3, 0.42), (-0.4, 0.4, 0.3, 0.45), (-0.25, -0.5, 0.28, 0.4)], 60.0, None, 0.26)
 crown("Story_Bush_2", [(0, 0, 0.36, 0.6), (0.62, -0.2, 0.26, 0.4)], 60.0, None, 0.26)
+crown("Story_Bush_3", [(0, 0, 0.2, 0.5), (0.5, 0.3, 0.14, 0.4), (-0.5, 0.15, 0.16, 0.42), (0.1, -0.5, 0.14, 0.42)], 52.0, None, 0.24)
 for ob in bpy.data.objects:
     print(ob.name, len(ob.data.polygons))
 bpy.ops.export_scene.gltf(filepath=sys.argv[-1], export_format="GLB", export_yup=True, export_vertex_color="ACTIVE", export_all_vertex_colors=False, export_materials="EXPORT")

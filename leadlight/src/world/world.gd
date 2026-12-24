@@ -185,6 +185,7 @@ func _change_weather(slowly: bool) -> void:
 		_air.ambient_light_energy = lerpf(from.soft, to.soft, k)
 		for key: String in ["cream", "rose", "shade", "deep", "glow"]:
 			_sea.set_shader_parameter(key, tint.call(key))
+		_sea.set_shader_parameter("stars", lerpf(from.get("stars", 0.0), to.get("stars", 0.0), k))
 		_sun.light_color = tint.call("sun")
 		_sun.light_energy = lerpf(from.bright, to.bright, k)
 	if slowly:

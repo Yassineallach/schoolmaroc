@@ -21,17 +21,21 @@ void vertex() {
 }
 
 void fragment() {
-	vec2 own = mix(COLOR.rg, vec2(0.72, 0.0), plain);
+	vec2 own = mix(COLOR.rg, vec2(0.3, 0.0), plain);
 	vec3 a = abs(up_);
 	vec2 at = a.y > max(a.x, a.z) ? place.xz : (a.x > a.z ? place.zy : place.xy);
-	vec3 t = texture(skin, at * size + floor(up_.xz * 2.0) * 0.37).rgb;
-	vec3 c = mix(dark_rock, light_rock, smoothstep(0.12, 0.85, t.r + 0.1 * up_.y));
-	c *= mix(vec3(0.9, 0.95, 1.1), vec3(1.1, 1.03, 0.9), t.b);
-	c *= mix(0.34, 1.0, own.r);
-	c = mix(c, light_rock * 1.1, 0.5 * smoothstep(0.8, 1.0, own.g) * smoothstep(0.3, 0.6, t.g));
-	float grown = up_.y * 0.8 + (t.g - 0.5) * 1.1;
+	vec3 t = texture(skin, at * size).rgb;
+	vec3 far = texture(skin, at.yx * size * 0.23 + 0.4).rgb;
+	// Soft blotches, thin pale veins, and a cooler foot.
+	float tone = 0.16 + 0.42 * far.g + 0.36 * t.g + 0.5 * (t.r - 0.45);
+	vec3 c = mix(dark_rock, light_rock, smoothstep(0.12, 1.02, tone));
+	c *= mix(vec3(0.95, 0.98, 1.05), vec3(1.05, 1.02, 0.94), t.b);
+	c = mix(c, light_rock * 0.98, 0.4 * smoothstep(0.5, 1.0, up_.y));
+	c *= mix(vec3(0.24, 0.27, 0.33), vec3(1.0), own.r);
+	c = mix(c, light_rock * 1.08, 0.62 * own.g * smoothstep(0.28, 0.62, t.g + 0.3 * up_.y) * (0.3 + 0.7 * own.r));
+	float grown = up_.y * 0.8 + (far.g - 0.5) * 0.9 + (t.g - 0.5) * 0.5;
 	vec3 fur = texture(turf, place.xz * 0.45).rgb;
-	c = mix(c, grass * mix(0.6 + 0.9 * fur.r, 1.0 + 0.2 * fur.g, snow), moss * smoothstep(0.62, 0.72, grown + 0.16 * snow));
+	c = mix(c, grass * mix(0.55 + 0.9 * fur.r, 1.0 + 0.2 * fur.g, snow), moss * smoothstep(0.6, 0.72, grown + 0.16 * snow));
 	ALBEDO = dim(c);
 	ROUGHNESS = 1.0;
 }

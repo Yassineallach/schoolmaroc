@@ -2,22 +2,20 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://by6pw5x0qhnlk"
-path.s3tc="res://.godot/imported/story_clouds.jpg-849476a2f1b636b83062b8d3c112321e.s3tc.ctex"
-path.etc2="res://.godot/imported/story_clouds.jpg-849476a2f1b636b83062b8d3c112321e.etc2.ctex"
+uid="uid://dhc3ryu6cdj4u"
+path="res://.godot/imported/story_clouds.png-6002b4601f434117321e9c4d818260aa.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/models/story_clouds.jpg"
-dest_files=["res://.godot/imported/story_clouds.jpg-849476a2f1b636b83062b8d3c112321e.s3tc.ctex", "res://.godot/imported/story_clouds.jpg-849476a2f1b636b83062b8d3c112321e.etc2.ctex"]
+source_file="res://assets/models/story_clouds.png"
+dest_files=["res://.godot/imported/story_clouds.png-6002b4601f434117321e9c4d818260aa.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
