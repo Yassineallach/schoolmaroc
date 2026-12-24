@@ -44,15 +44,14 @@ func build(k: Kit, _round) -> void:
 	k.plat(Vector3(0, 3.1, -89.8), Vector3(22, 1, 7.6), Color("e9e1ff"), Color("d4c6ff"), Mats.PURPLE)
 	k.pillar(Vector3(-6, 0, -89.8), 1.0, 2.6, -22, Mats.PURPLE)
 	k.pillar(Vector3(6, 0, -89.8), 1.0, 2.6, -22, Mats.PURPLE)
-	var skins := [[Color("ffd23f"), Color("ff8c42")], [Color("ff8ec2"), Color("ff3d8b")], [Color("7fdcff"), Color("2f80ff")], [Color("8ff0c4"), Color("19b36b")]]
-	var meshes := skins.map(func(s): return _puffer(s[0], s[1]))
+	var skins := [Color("ffd23f"), Color("ff8ec2"), Color("7fdcff"), Color("8ff0c4")]
 	for r in ROWS.size():
 		var row := []
 		var xs: Array = ROWS[r][2]
 		for i in xs.size():
 			var f := {"x": xs[i], "z": ROWS[r][0], "y": ROWS[r][1], "swim": ROWS[r][3], "row": r, "sink": 0.0, "state": "up", "t": 0.0, "riders": 0}
 			var g := Node3D.new()
-			f.node = k._mesh(meshes[(r + i) % 4], Mats.paint(), Transform3D.IDENTITY, g)
+			f.node = k.toy("step_fish", Vector3.ZERO, skins[(r + i) % 4], g)
 			var top := CylinderShape3D.new()
 			top.radius = 2.25
 			top.height = 0.9
@@ -64,28 +63,6 @@ func build(k: Kit, _round) -> void:
 		fish.append(row)
 	k.arch(Vector3(0, 0, -47.8), 17, Mats.MINT)
 	finish_zone(k, -133.2, 7.0, 24, 18, finish_z)
-
-## A round toy fish with a flat back to stand on. It looks towards the racers.
-static func _puffer(col: Color, fin: Color) -> ArrayMesh:
-	var parts := [
-		[Mats.ball(2.3, 20), Transform3D(Basis.from_scale(Vector3(1.0, 0.72, 1.0)), Vector3(0, -1.55, 0)), col],
-		[Mats.ball(2.1, 14), Transform3D(Basis.from_scale(Vector3(0.96, 0.62, 0.96)), Vector3(0, -2.0, 0.12)), Color("fff6ea")],
-		[Mats.tube(2.15, 2.25, 0.3, 24), Transform3D(Basis(), Vector3(0, -0.15, 0)), Color("fffaf0")],
-		[Mats.tube(1.55, 1.55, 0.04, 20), Transform3D(Basis(), Vector3(0, 0.015, 0)), fin],
-		[Mats.tube(1.2, 1.2, 0.04, 20), Transform3D(Basis(), Vector3(0, 0.03, 0)), Color("fffaf0")],
-		[Mats.ball(0.34, 10), Transform3D(Basis.from_scale(Vector3(1.5, 0.8, 0.7)), Vector3(0, -1.75, 2.22)), fin],
-		[Mats.ball(0.75, 10), Transform3D(Basis(Vector3.RIGHT, 0.3) * Basis.from_scale(Vector3(0.22, 1.0, 0.8)), Vector3(0, -1.2, -2.6)), fin]]
-	for s in [-1.0, 1.0]:
-		parts.append([Mats.ball(0.46, 12), Transform3D(Basis(), Vector3(s * 0.95, -1.05, 1.86)), Color.WHITE])
-		parts.append([Mats.ball(0.27, 8), Transform3D(Basis(), Vector3(s * 0.92, -1.05, 2.13)), Color("2a1f4d")])
-		parts.append([Mats.ball(0.7, 10), Transform3D(Basis(Vector3.UP, s * 0.5) * Basis.from_scale(Vector3(1.1, 0.25, 0.7)), Vector3(s * 2.45, -1.5, 0.1)), fin])
-	for i in 10:
-		var a := TAU * (i + 0.5) / 10.0
-		var out := Vector3(cos(a), -0.12, sin(a)).normalized()
-		if out.z > 0.8:
-			continue
-		parts.append([Mats.tube(0.2, 0.03, 0.55, 6), Transform3D(Basis(Quaternion(Vector3.UP, out)), Vector3(0, -1.3, 0) + out * 2.45), fin])
-	return Mats.toy_mesh(parts)
 
 func update(_t: float, dt: float, rnd) -> void:
 	clock += dt

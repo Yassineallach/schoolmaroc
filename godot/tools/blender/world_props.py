@@ -775,5 +775,207 @@ if wants("crab", "crab_claw", "crab_boom", "crab_joint", "crab_eye", "crab_lid")
     done("crab_claw", [b, *teeth, wrist, ball(0.78, 14, 9, col=dark).move(0, 2.95, 0.9)], reach=0.9, sharp=70)
     done("crab_joint", [ball(0.96, 18, 11, col=WHITE, dye=1.0).size(1, 1, 0.96), ring(0.88, 0.13, 20, 7, col="ffd9cc", dye=0.6)], reach=0.4)
 
+def pill_eye(x, y, z, k=1.0):
+    """A shiny pill eye like everybody has in this game, looking to the front."""
+    return [ball(0.30 * k, 14, 9, col=INK).size(0.75, 0.5, 1.25).move(*G(x, y, z)), ball(0.085 * k, 8, 5, col=WHITE).move(*G(x + 0.07 * k, y + 0.16 * k, z + 0.12 * k))]
+
+
+# Hothead: a teapot with a temper on his little stove. What has dye 1 turns red with him.
+if wants("kettle", "kettle_lid", "kettle_eye", "kettle_brow", "stove"):
+    enamel, plum, cocoa = "ff6a55", "6b4a86", "7a4028"
+    red = lambda i, j: enamel if 5 <= i <= 9 or 14 <= i <= 19 else (GOLD if i < 5 or i > 19 else CREAM)
+    prof = [(2.9, 1.60), (3.30, 1.66), (3.46, 1.80), (3.46, 1.94), (3.34, 2.06), (3.26, 2.10), (3.42, 2.45), (3.68, 3.05), (3.84, 3.70), (3.88, 4.20),
+            (3.98, 4.26), (4.05, 4.42), (4.05, 4.60), (3.98, 4.74), (3.88, 4.80), (3.80, 5.30), (3.58, 6.05), (3.16, 6.85), (2.60, 7.45), (2.14, 7.74), (2.22, 7.78), (2.34, 7.90), (2.32, 8.06), (2.14, 8.16), (0, 8.18)]
+    p = [lathe(prof, 44, col=red, dye=lambda i, j: 1.0 if 5 <= i <= 9 or 14 <= i <= 19 else 0.0)]
+    p += [ball(0.13, 8, 6, col=GOLD).move(4.06 * math.cos(TAU * i / 20), 4.06 * math.sin(TAU * i / 20), 4.51) for i in range(20) if abs(math.sin(TAU * i / 20) + 1) > 0.12]
+    nose = [G(*q) for q in ((0, 4.10, 3.35), (0, 4.42, 4.15), (0, 4.78, 4.92), (0, 5.24, 5.44), (0, 5.72, 5.84))]
+    q = sweep(curve(nose, 14), [1.14 - 0.52 * u ** 0.7 for u in np.linspace(0, 1, 14)], 20, col=GOLD)
+    lip = lathe([(0.58, -0.22), (0.80, -0.14), (0.90, 0.0), (0.84, 0.14), (0.68, 0.18), (0.56, 0.10), (0, 0.06)], 20, col=lambda i, j: cocoa if i > 4 else CREAM).aim(G(0, 0.765, 0.644)).move(*G(0, 5.72, 5.84))
+    p += [q, lip, ring(1.10, 0.13, 22, 8, col=ORANGE).aim(G(0, 0.36, 0.93)).move(*G(0, 4.17, 3.60))]
+    for s_ in (-1, 1):
+        p.append(ball(0.62, 16, 9, col="ffb09c", dye=0.4).size(1, 0.36, 0.66).turn("z", s_ * 0.62).move(*G(s_ * 2.20, 3.98, 3.12)))
+        p.append(capsule(G(s_ * 0.10, 3.38, 3.72), G(s_ * 1.00, 2.92, 3.48), 0.20, 10, r1=0.15, col="5a2440"))
+        arm = [G(s_ * (3.55 + math.cos(b) * 1.20), 4.3 + math.sin(b) * 1.20, 0.2) for b in np.linspace(-1.5, 1.5, 13)]
+        p += [sweep(arm, [0.36 + 0.08 * math.sin(math.pi * u) for u in np.linspace(0, 1, 13)], 14, col=GOLD), ball(0.52, 16, 10, col=CREAM).size(1, 1, 0.9).move(*arm[0]), ring(0.40, 0.11, 16, 7, col=ORANGE).turn("y", math.pi / 2).move(*G(s_ * 3.86, 5.45, 0.2))]
+        p.append(lathe([(0.62, -0.20), (0.66, -0.05), (0.56, 0.16), (0.40, 0.24)], 16, col=GOLD).aim((s_ * 0.75, 0, 0.66)).move(*G(s_ * 2.92, 7.02, -0.9)))
+    hoop_ = [G(math.cos(a) * 3.1, 7.1 + math.sin(a) * 3.4, -0.9) for a in np.linspace(0.02, math.pi - 0.02, 33)]
+    grip = lambda u: 0.36 + 0.12 * (1 if 0.30 < u < 0.70 else 0) * (1 - 0.35 * abs(math.sin(u * 15 * math.pi)))
+    p.append(sweep(hoop_, [grip(u) for u in np.linspace(0, 1, 33)], 14, col=lambda i, j: plum if 10 <= i <= 21 else GOLD))
+    done("kettle", p, reach=1.5, sharp=50)
+    dome = [(1.90, -0.10), (2.02, -0.02), (2.00, 0.10), (1.84, 0.18)] + [(1.84 * math.cos(t), 0.16 + 0.68 * math.sin(t)) for t in np.linspace(0.18, 1.30, 7)] + [(0.34, 0.86), (0.22, 0.92), (0.24, 1.02)]
+    p = [lathe(dome, 34, col=lambda i, j: GOLD if i < 3 or i > 9 else enamel, dye=lambda i, j: 0.0 if i < 3 or i > 9 else 1.0), ball(0.56, 18, 11, col=plum).size(1, 1, 0.9).move(0, 0, 1.38), ball(0.12, 8, 5, col="b99ad6").move(-0.2, -0.32, 1.66)]
+    p += [ball(0.12, 8, 5, col="8a2f3a").size(1, 1, 0.5).move(1.25 * math.cos(a), 1.25 * math.sin(a), 0.66) for a in (0.5, 1.5, 2.6, 3.7, 5.2)]
+    done("kettle_lid", p, reach=0.8)
+    done("kettle_eye", [ball(0.95, 24, 14, col=WHITE), ball(0.58, 20, 10, col=ORANGE).size(1, 0.36, 1.08).move(0, -0.78, -0.03), ball(0.40, 16, 9, col=INK).size(1, 0.38, 1.12).move(0, -0.88, -0.03), ball(0.15, 9, 6, col=WHITE).move(0.17, -0.99, 0.2)], reach=0.5)
+    done("kettle_brow", [sweep([(-0.84, 0, -0.05), (-0.48, -0.03, 0.04), (0, -0.04, 0.08), (0.48, -0.03, 0.04), (0.84, 0, -0.05)], [0.15, 0.24, 0.28, 0.24, 0.15], 12, col=plum), *[ball(0.15, 12, 8, col=plum).move(x, 0, -0.05) for x in (-0.84, 0.84)]], reach=0.4)
+    iron, plate = "4b4468", "625a86"
+    p = [lathe([(3.60, 0), (3.90, 0.05), (4.00, 0.16), (3.96, 0.30), (3.78, 0.38), (3.64, 0.42), (3.60, 1.22), (3.76, 1.28), (3.86, 1.40), (3.82, 1.54), (3.66, 1.64), (3.40, 1.66), (3.36, 1.62), (0, 1.62)], 50, col=lambda i, j: GOLD if i < 5 else (iron if i < 7 else plate))]
+    for i in range(10):
+        a = TAU * i / 10
+        w = [slab([(0.66 * c, 0.42 * d) for c, d in ((-1, -1), (1, -1), (1, 0.3), (0.72, 0.85), (0.3, 1.05), (-0.3, 1.05), (-0.72, 0.85), (-1, 0.3))], 0.24, 0.08, 2, col=GOLD).move(0, -3.60, 0.80),
+             slab([(0.50 * c, 0.30 * d) for c, d in ((-1, -1), (1, -1), (1, 0.3), (0.72, 0.85), (0.3, 1.05), (-0.3, 1.05), (-0.72, 0.85), (-1, 0.3))], 0.28, 0.02, 1, col="3a1626").move(0, -3.61, 0.80)]
+        for j, (x, h, c) in enumerate(((-0.27, 0.20, "ff7a1a"), (0.0, 0.29, "ffd23f"), (0.27, 0.20, "ff5a2a"))):
+            w.append(lathe([(0.0, -0.10), (0.13, -0.05), (0.15, 0.05), (0.09, 0.19), (0, h + 0.05)], 8, col=c, glow=((i * 0.37 + j * 0.31) % 1.0, TWINKLE)).size(1, 0.45, 1).move(x, -3.75, 0.66))
+        p += [q.turn("z", a) for q in w]
+        p.append(ball(0.12, 8, 5, col=CREAM).move(3.97 * math.cos(a + 0.31), 3.97 * math.sin(a + 0.31), 0.19))
+    done("stove", p, reach=0.6)
+
+# Pinatas: a paper ball with fringes that hang over each other like roof tiles; the loose parts are only paper
+if wants("pinata_star", "pinata_fish", "pinata_sun", "pinata_gold", "pinata_star_l", "pinata_fish_l", "pinata_sun_l", "pinata_gold_l"):
+    def fringe(cols, n=8, seg=32):
+        out = [ball(0.985, 24, 14, col=cols[2])]
+        for i in range(n):
+            z1, z0 = math.cos(math.pi * i / n), math.cos(math.pi * (i + 1) / n)
+            q1, q0 = math.sin(math.pi * i / n), math.sin(math.pi * (i + 1) / n)
+            v, f = [], []
+            for w, (q, z) in enumerate(((q0 + 0.05, z0), (max(q1, (q0 + q1) / 2) + 0.045, (z0 + z1) / 2), (max(q1, 0.02), z1 + 0.01))):
+                for j in range(seg):
+                    a = TAU * (j + 0.5 * (i % 2)) / seg
+                    low = 0.09 if w == 0 and j % 2 else 0.0
+                    v.append(((q + low * 0.3) * math.cos(a), (q + low * 0.3) * math.sin(a), z - low))
+            for w in range(2):
+                for j in range(seg):
+                    m = (j + 1) % seg
+                    f.append((w * seg + j, w * seg + m, (w + 1) * seg + m, (w + 1) * seg + j))
+            out.append(Part(v, f, cols[i % len(cols)]))
+        return out
+
+    def horn(d, long, cols, tassel=True):
+        """A paper cone with a frill at every colour change and streamers at the tip."""
+        d = np.asarray(d, float) / np.linalg.norm(d)
+        prof, col = [(0.0, -0.04)], []
+        for k in range(5):
+            r0, r1 = 0.38 * (1 - k / 5.4), 0.38 * (1 - (k + 1) / 5.4)
+            prof += [(r0 + 0.035, long * k / 5), (r1 + 0.005, long * (k + 1) / 5)]
+            col += [cols[k % len(cols)], cols[k % len(cols)]]
+        c = [lathe(prof + [(0, long + 0.02)], 16, col=lambda i, j: col[min(max(i - 1, 0), len(col) - 1)]).aim(d).move(*(d * 0.88))]
+        if tassel:
+            tip = d * (0.90 + long)
+            c.append(ball(0.10, 10, 6, col=cols[1]).move(*tip))
+            for j in range(6):
+                b = TAU * j / 6
+                c.append(sweep([tip, tip + (math.cos(b) * 0.09, math.sin(b) * 0.09, -0.14), tip + (math.cos(b) * 0.07, math.sin(b) * 0.07, -0.44)], [0.03, 0.035, 0.05], 5, col=cols[j % len(cols)]))
+        return c
+
+    sets = {"star": ["ff4d8d", "ffd23f", "3ec8ff", "fffaf0"], "fish": ["35c98f", "ffd23f", "ff7ab8", "fffaf0"], "sun": ["ff8c42", "ffe14d", "ff4d6d", "fffaf0"], "gold": ["ffc21f", "fff1b0", "ff9d1f", "fffaf0"]}
+    for name, cols in sets.items():
+        done("pinata_" + name, fringe(cols), reach=0.5, sharp=60)
+        p = [lathe([(0.10, 0.98), (0.16, 1.00), (0.15, 1.08), (0.06, 1.12)], 12, col=GOLD), ring(0.09, 0.03, 12, 6, col=GOLD).turn("x", math.pi / 2).move(0, 0, 1.18)]
+        if name in ("star", "gold"):
+            for i in range(5):
+                a = TAU * i / 5
+                p += horn(G(math.cos(a), 0.1, math.sin(a)), 0.92, cols[i % 3:] + cols[:i % 3])
+            p += horn((0, 0, -1), 0.92, cols)
+        if name == "sun":
+            for i in range(8):
+                a = TAU * (i + 0.5) / 8
+                p += horn((math.cos(a), 0, math.sin(a)), 0.62 if i % 2 else 0.46, [cols[0], cols[1]] if i % 2 else [cols[2], cols[1]], False)
+            for x in (-1, 1):
+                p += pill_eye(x * 0.32, 0.20, 0.99, 0.62) + [ball(0.17, 12, 7, col="ff8fa8").size(1, 0.4, 0.62).move(*G(x * 0.58, -0.12, 0.86))]
+            p.append(sweep([G(x, -0.20 - 0.16 * (1 - (x / 0.26) ** 2), 1.03) for x in np.linspace(-0.26, 0.26, 9)], 0.045, 8, col=INK))
+        if name == "fish":
+            for x in (-1, 1):
+                p += [ball(0.26, 16, 10, col=WHITE).move(*G(x * 0.62, 0.30, 0.76)), ball(0.17, 12, 8, col=INK).move(*G(x * 0.67, 0.31, 0.88)), ball(0.055, 7, 5, col=WHITE).move(*G(x * 0.66 + 0.06, 0.38, 1.02))]
+                fin = slab([(0, -0.10), (0.34, -0.34), (0.56, -0.26), (0.48, -0.08), (0.60, 0.06), (0.48, 0.18), (0.50, 0.34), (0.24, 0.30), (0, 0.14)], 0.13, 0.05, 2, col=cols[2])
+                p.append(fin.turn("x", -0.9).size(x, 1, 1).move(x * 0.96, 0.05, -0.16))
+            tail = slab([(0, -0.16), (0.30, -0.42), (0.74, -0.78), (0.92, -0.62), (0.74, -0.34), (0.80, -0.16), (0.66, 0), (0.80, 0.16), (0.74, 0.34), (0.92, 0.62), (0.74, 0.78), (0.30, 0.42), (0, 0.16)], 0.20, 0.07, 2, col=cols[2])
+            p.append(tail.turn("z", math.pi / 2).move(0, 0.92, 0))
+            p.append(slab([(-0.42, 0), (-0.30, 0.34), (0.02, 0.50), (0.12, 0.30), (0.30, 0.34), (0.36, 0.0)], 0.14, 0.05, 2, col=cols[2]).turn("z", math.pi / 2).move(0, 0.12, 0.94))
+            p += [ring(0.17, 0.09, 18, 9, col="ff5f9e").size(1.25, 0.8, 1).turn("x", math.pi / 2).move(*G(0, -0.16, 1.06)), ball(0.15, 12, 6, col="5c2450").size(1.2, 0.4, 0.8).move(*G(0, -0.16, 1.02))]
+        done("pinata_%s_l" % name, p, reach=0.3, sharp=60)
+
+# Pinball: mushroom bumpers (made for radius 1.5) and the padded flipper
+if wants("bumper", "bumper_lamp", "flipper", "flipper_hub"):
+    cap = [(1.53 * math.cos(t), 1.2 + 0.64 * math.sin(t)) for t in np.linspace(-1.05, 0.98, 14)]
+    prof = [(1.42, 0), (1.50, 0.05), (1.52, 0.15), (1.44, 0.27), (1.26, 0.38), (1.14, 0.50), (1.10, 0.58), (1.06, 0.66)] + [q for q in cap if q[1] > 0.68] + [(0.92, 1.74), (0.94, 1.80), (0.84, 1.84), (0, 1.80)]
+    n = len(prof)
+    p = [lathe(prof, 36, col=lambda i, j: CREAM if i < 5 else ("d8d0e6" if i < 8 else (GOLD if i >= n - 5 else (WHITE if (j // 3) % 2 else "e6def2"))), dye=lambda i, j: 0.0 if i < 5 or i >= n - 5 else 1.0)]
+    p.append(ring(1.46, 0.10, 40, 9, col=CREAM).move(0, 0, 1.18))
+    p.append(bulbs([(1.27 * math.cos(TAU * i / 12), 1.27 * math.sin(TAU * i / 12), 1.56) for i in range(12)], 0.10))
+    done("bumper", p, reach=0.7)
+    p = [lathe([(0.86, -0.05), (0.88, 0.02)] + [(0.87 * math.cos(t), 0.36 * math.sin(t)) for t in np.linspace(0.12, math.pi / 2, 8)], 26, col="fff4dc"), pillow_star(0.42, 0.12, 0.52, col=WHITE).turn("x", -math.pi / 2).move(0, 0, 0.33)]
+    done("bumper_lamp", p, reach=0.4)
+    r_at = lambda z: 0.95 - 0.45 * z / 6.4
+    prof, link = [(0.93 * math.sin(t), -0.93 * math.cos(t)) for t in np.linspace(0, math.pi / 2 - 0.2, 6)], [7] * 6
+    for i in range(7):
+        a, b = 6.4 * i / 7, 6.4 * (i + 1) / 7
+        prof += fat(r_at(a) * 0.90, a + 0.02, r_at(b) * 0.90, b - 0.02, 0.13 * r_at(a), 6)
+        link += [i] * 6
+    prof += [(0.49 * math.cos(t), 6.4 + 0.49 * math.sin(t)) for t in np.linspace(0.12, math.pi / 2, 6)]
+    link += [7] * 6
+    arm = lathe(prof, 22, col=lambda i, j: RED if link[i] == 7 else (GOLD if link[i] % 2 else CREAM)).turn("y", math.pi / 2).size(1, 1, 0.75).move(0, 0, 0.5)
+    done("flipper", [arm], reach=0.6, sharp=60)
+    done("flipper_hub", [lathe([(0.60, 0.98), (0.74, 1.04), (0.76, 1.18), (0.64, 1.26), (0.58, 1.28), (0.55, 1.42), (0.40, 1.58), (0.2, 1.66), (0, 1.68)], 24, col=lambda i, j: GOLD if i < 4 else PURPLE), pillow_star(0.30, 0.14, 0.5, col=WHITE).turn("x", -math.pi / 2).move(0, 0, 1.66)], reach=0.4)
+
+# Teacups on the big wheel's landing: striped cup with cocoa on a saucer of radius 3.1
+if wants("teacup"):
+    plate = [(0, -1.12), (1.35, -1.12), (1.50, -1.06), (1.54, -0.95), (1.70, -0.88), (2.40, -0.62), (2.90, -0.38), (3.06, -0.30), (3.14, -0.18), (3.10, -0.05), (2.96, 0.0), (2.62, 0.0), (2.42, 0.0), (0, 0.0)]
+    p = [lathe(plate, 48, col=lambda i, j: GOLD if i in (7, 8, 9) else ("efe6f4" if i < 7 or i == 11 else CREAM), dye=lambda i, j: 1.0 if i < 7 or i == 11 else 0.0)]
+    p += [ball(0.24, 12, 6, col=WHITE, dye=1.0).size(1, 1, 0.05).move(2.02 * math.cos(TAU * i / 12), 2.02 * math.sin(TAU * i / 12), 0.003) for i in range(12)]
+    cup = [(0.62, 0), (0.76, 0.04), (0.76, 0.13), (0.68, 0.20), (0.82, 0.34), (1.00, 0.60), (1.11, 0.90), (1.15, 1.12), (1.22, 1.17), (1.25, 1.25), (1.20, 1.32), (1.10, 1.32), (1.04, 1.24), (1.02, 1.20), (0, 1.20)]
+    p.append(lathe(cup, 32, col=lambda i, j: GOLD if i < 3 or 7 <= i <= 11 else ("8a4b2e" if i >= 13 else (WHITE if (j // 4) % 2 else CREAM)), dye=lambda i, j: 1.0 if 3 <= i < 7 and (j // 4) % 2 else 0.0))
+    p.append(sweep(curve([(0.98, 0, 0.98), (1.30, 0, 1.08), (1.52, 0, 0.82), (1.40, 0, 0.50), (0.92, 0, 0.42)], 14), 0.14, 10, col=GOLD))
+    p += [box(0.42, 0.38, 0.30, 0.11, 2, col="fff6f2").turn("x", 0.2).turn("z", 0.6).move(0.35, 0.25, 1.26), box(0.36, 0.38, 0.28, 0.11, 2, col="ffd9e8").turn("y", 0.25).turn("z", -0.5).move(-0.32, -0.12, 1.25)]
+    p.append(ring(0.62, 0.035, 26, 6, col="b0693f").size(1, 1, 0.5).move(0, 0, 1.205))
+    done("teacup", p, reach=0.8)
+
+# Flume: the marker that stands in the middle of the water
+if wants("flume_buoy"):
+    p = [lathe([(1.60, -0.10), (1.76, 0.0), (1.80, 0.12), (1.70, 0.32), (1.54, 0.44), (1.42, 0.50), (1.48, 0.72), (1.53, 0.80), (1.55, 0.95), (1.53, 1.10), (1.49, 1.18), (1.40, 1.50), (1.16, 1.90), (0.80, 2.20), (0.44, 2.31), (0.47, 2.36), (0.40, 2.43), (0, 2.45)], 34,
+               col=lambda i, j: (GOLD if (j // 4) % 2 == 0 or j > 31 else WHITE) if i < 5 else (WHITE if 6 <= i <= 9 else (GOLD if i >= 14 else PURPLE)))]
+    p += [pillow_star(0.24, 0.05, 0.52, col=GOLD).move(0, -1.53, 0.95).turn("z", TAU * i / 6) for i in range(6)]
+    p.append(bulbs([(0, 0, 2.44)], 0.20, col="fff0b8"))
+    done("flume_buoy", p, reach=0.7)
+
+# Puffer Pond: a round fish with a drum skin on its back to stand on
+if wants("step_fish"):
+    def fish_(x, y, z):
+        s = orb(x, y, z, G(0, -1.62, 0), (2.36, 2.30, 1.50))
+        s = smin(s, orb(x, y, z, G(0, -1.55, -2.35), (0.55, 0.75, 0.6)), 0.5)
+        s = smin(s, orb(x, y, z, G(0, -1.82, 2.12), (0.62, 0.42, 0.40)), 0.25)
+        for i in range(10):
+            a = TAU * (i + 0.5) / 10
+            d = np.array(G(math.cos(a), -0.12, math.sin(a)))
+            if math.sin(a) > 0.75 or math.sin(a) < -0.9:
+                continue
+            at = np.array(G(0, -1.45, 0)) + d * 2.15
+            s = smin(s, stick(x, y, z, at, at + d * 0.62, 0.30, 0.09), 0.22)
+        for w in (-1, 1):
+            s = smin(s, orb(x, y, z, G(w * 2.45, -1.95, 0.35), (0.62, 0.50, 0.20)), 0.25)
+        return smax(s, z + 0.24, 0.12)
+    b = thin(clay(fish_, (-3.4, -2.9, -3.4), (3.4, 3.4, 0.2), 0.19), 1150)
+    def fish_skin(v, n):
+        low = np.clip((-1.98 - v[:, 2]) / 0.25, 0, 1)
+        far = np.clip((np.linalg.norm(v[:, :2], axis=1) - 2.42) / 0.3, 0, 1)          # spikes and fins are deeper in colour
+        c = np.outer(1 - far, rgb("ffffff")) + np.outer(far, rgb("e59aa8"))
+        return c * (1 - low)[:, None] + np.outer(low, rgb("fff6ea")), 1 - low
+    tint(b, fish_skin)
+    p = [b, lathe([(2.06, -0.40), (2.24, -0.34), (2.32, -0.20), (2.26, -0.04), (2.12, 0.0), (1.58, 0.0), (1.20, 0.0), (0.42, 0.0), (0, 0.0)], 30, col=lambda i, j: "e6c0cc" if i in (5, 7) else (CREAM if i > 1 else GOLD), dye=lambda i, j: 1.0 if i in (5, 7) else 0.0)]
+    tail = slab([(0, -0.18), (0.5, -0.8), (1.0, -0.72), (0.84, 0), (1.0, 0.72), (0.5, 0.8), (0, 0.18)], 0.28, 0.12, 2, col="e59aa8", dye=1.0).turn("z", math.pi / 2).move(0, 2.62, -1.35)
+    p += [tail, ring(0.27, 0.13, 18, 8, col="ff5f8f").size(1.3, 0.8, 0.85).turn("x", math.pi / 2).move(*G(0, -1.82, 2.52)), ball(0.24, 12, 6, col="5c2450").size(1.2, 0.35, 0.75).move(*G(0, -1.82, 2.50))]
+    for w in (-1, 1):
+        p += [ball(0.48, 16, 10, col=WHITE).move(*G(w * 0.98, -1.02, 1.88)), ball(0.29, 12, 8, col=INK).size(0.95, 0.6, 1.1).move(*G(w * 0.98, -1.03, 2.24)), ball(0.09, 7, 5, col=WHITE).move(*G(w * 0.98 + 0.1, -0.88, 2.42))]
+        p.append(ball(0.26, 10, 6, col="ff8fa8").size(1, 0.4, 0.6).move(*G(w * 1.52, -1.62, 1.86)))
+    done("step_fish", p, reach=0.9, sharp=70)
+
+# Shells: a scallop with a flat floor (radius 2.9) and its lid
+if wants("shell_dish", "shell_lid"):
+    pearl, rose, blush = "fff1f8", "ff8ec2", "ffd3e6"
+    def ribs(v, deep):
+        a = np.arctan2(v[:, 1], v[:, 0])
+        r = np.linalg.norm(v[:, :2], axis=1)
+        return 1 + deep * np.cos(a * 18) * np.clip((r - 0.8) / 2.0, 0, 1)
+    dish = lathe([(0, -1.30), (0.7, -1.27), (1.5, -1.05), (2.2, -0.72), (2.66, -0.38), (2.86, -0.14), (2.90, -0.02), (2.80, 0.05), (2.66, 0.05), (2.56, 0.0), (1.9, 0.0), (0, 0.0)], 72, col=lambda i, j: (rose if i < 6 else (blush if i < 9 else pearl)))
+    keep = dish.v[:, 2] < -0.001
+    dish.v[:, 0:2] *= np.where(keep | (np.linalg.norm(dish.v[:, :2], axis=1) > 2.6), ribs(dish.v, 0.022), 1.0)[:, None]
+    done("shell_dish", [dish, ring(2.12, 0.05, 40, 6, col=blush).size(1, 1, 0.3)], reach=0.6)
+    lid = lathe([(2.55, 0.02), (2.74, 0.0)] + [(2.70 * math.cos(t), 1.66 * math.sin(t)) for t in np.linspace(0.06, math.pi / 2, 12)], 72, col=rose)
+    k_ = ribs(lid.v, 0.045)
+    lid.v = lid.v * k_[:, None]
+    tint(lid, lambda v, n: pick(np.cos(np.arctan2(v[:, 1], v[:, 0]) * 18) > 0.1, blush, rose) if False else np.where((np.cos(np.arctan2(v[:, 1], v[:, 0]) * 18) > 0.15)[:, None], np.array(rgb(blush)), np.array(rgb(rose))))
+    knob = [lathe([(0.52, 1.58), (0.60, 1.66), (0.52, 1.76), (0.30, 1.80)], 20, col=GOLD), ball(0.34, 16, 10, col=pearl).move(0, 0, 2.0)]
+    done("shell_lid", [lid, *knob], reach=0.8, sharp=70)
+
+
 print("TOTAL", total)
 export(os.path.abspath(argv[0]))

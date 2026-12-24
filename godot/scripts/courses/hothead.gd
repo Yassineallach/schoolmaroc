@@ -29,7 +29,7 @@ var flying: Array = []            # { "from", "t", "who" }
 var drops: Array = []             # { "p": Vector2, "t" (s until it lands), "rest" (s it lies there) }
 var body: Node3D
 var lid: Node3D
-var skin: StandardMaterial3D
+var skin: Array[ShaderMaterial] = []          # his enamel: it turns red with him
 var eyes: Array = []
 var brows: Array = []
 var frost: Node3D
@@ -124,18 +124,7 @@ static func _fan(r0: float, r1: float, wide: float) -> ArrayMesh:
 	return st.commit()
 
 func _stove(k: Kit) -> void:
-	var iron := Color("4b4468")
-	var parts := [[Mats.tube(STOVE, STOVE - 0.35, 1.3, 40), Transform3D(Basis(), Vector3(0, 0.75, 0)), iron], [Mats.tube(STOVE - 0.2, STOVE - 0.5, 0.3, 40), Transform3D(Basis(), Vector3(0, 1.5, 0)), Color("625a86")], [Mats.tube(STOVE + 0.12, STOVE + 0.12, 0.26, 40), Transform3D(Basis(), Vector3(0, 0.2, 0)), Mats.YELLOW]]
-	var fire := []
-	for i in 10:
-		var a := TAU * i / 10.0
-		var at := Vector3(sin(a), 0, cos(a)) * (STOVE - 0.12) + Vector3(0, 0.78, 0)
-		var rot := Basis(Vector3.UP, a)
-		parts.append([Mats.rbox(Vector3(1.35, 0.85, 0.2), 0.1), Transform3D(rot, at), Mats.YELLOW])
-		for j in 3:
-			fire.append([Mats.ball(0.24 + 0.08 * (1 - absi(j - 1)), 10), Transform3D(rot * Basis.from_scale(Vector3(0.8, 1.25 + 0.4 * (1 - absi(j - 1)), 0.5)), at + rot * Vector3((j - 1) * 0.36, -0.05, 0.1)), [Color("ff7a1a"), Color("ffd23f"), Color("ff5a2a")][j]])
-	k._mesh(Mats.toy_mesh(parts), Mats.paint())
-	k._mesh(Mats.toy_mesh(fire), Mats.mat(Color("ffb347"), 0.6, 0.0, Color("ff7a1a"), 1.1))
+	k.toy("stove")
 	var foot := CylinderShape3D.new()
 	foot.radius = STOVE
 	foot.height = 1.66
@@ -152,48 +141,36 @@ func _block(k: Kit) -> StaticBody3D:
 
 ## His nose is the spout, his hat the lid. Looks to +z.
 func _kettle(k: Kit) -> void:
-	var enamel := Color("ff6a55")
-	var cream := Color("fff3dc")
-	var gold := Color("ffc93d")
 	var root := Node3D.new()
 	var g := Node3D.new()
 	g.scale = Vector3(BIG, BIG, BIG)
 	root.add_child(g)
-	var parts := [
-		[Mats.ball(3.9, 40), Transform3D(Basis.from_scale(Vector3(1.0, 0.86, 1.0)), Vector3(0, 4.9, 0)), enamel],
-		[Mats.tube(3.2, 3.75, 1.2, 40), Transform3D(Basis(), Vector3(0, 2.3, 0)), enamel],
-		[Mats.tube(3.3, 3.3, 0.35, 40), Transform3D(Basis(), Vector3(0, 1.85, 0)), gold],
-		[Mats.tube(3.94, 3.94, 0.5, 44), Transform3D(Basis(), Vector3(0, 4.5, 0)), cream],
-		[Mats.tube(2.15, 2.0, 0.5, 34), Transform3D(Basis(), Vector3(0, 7.95, 0)), gold],
-		# the spout: a nose that points at whoever he is angry with
-		[Mats.tube(0.95, 0.72, 1.7, 22), Transform3D(Basis(Vector3.RIGHT, 1.15), Vector3(0, 4.5, 4.3)), gold],
-		[Mats.tube(0.72, 0.58, 1.3, 20), Transform3D(Basis(Vector3.RIGHT, 0.7), Vector3(0, 5.2, 5.4)), gold],
-		[Mats.tube(0.82, 0.86, 0.3, 22), Transform3D(Basis(Vector3.RIGHT, 0.7), Vector3(0, 5.72, 5.84)), cream]]
-	for s in [-1.0, 1.0]:
-		# rosy cheeks and a grumpy mouth under the nose
-		parts.append([Mats.ball(0.62, 16), Transform3D(Basis.from_scale(Vector3(1, 0.65, 0.4)), Vector3(s * 2.15, 4.0, 3.12)), Color("ffb09c")])
-		parts.append([Mats.ball(0.34, 12), Transform3D(Basis(Vector3.BACK, -s * 0.6) * Basis.from_scale(Vector3(1.6, 0.62, 0.5)), Vector3(s * 0.55, 3.2, 3.42)), Color("5a2440")])
-		# stubby arms on the hips
-		for i in 7:
-			var b := -1.35 + 2.7 * i / 6.0
-			parts.append([Mats.ball(0.42, 14), Transform3D(Basis(), Vector3(s * (3.55 + cos(b) * 1.15), 4.3 + sin(b) * 1.15, 0.2)), gold])
-	for q in [[0.9, 6.8, 2.75, 0.34], [-1.9, 6.75, 2.1, 0.28], [2.4, 6.4, -2.2, 0.4], [-2.6, 6.1, -2.3, 0.34], [0.2, 6.9, -2.7, 0.3]]:
-		parts.append([Mats.ball(q[3], 12), Transform3D(Basis(), Vector3(q[0], q[1], q[2])), Color("ff9c86")])
-	# the handle, like a tuft of hair
-	for i in 19:
-		var a := PI * i / 18.0
-		parts.append([Mats.ball(0.4, 14), Transform3D(Basis(), Vector3(cos(a) * 3.1, 7.1 + sin(a) * 3.4, -0.9)), Color("6b4a86") if i in range(6, 13) else gold])
-	skin = Mats.paint().duplicate()
-	k._mesh(Mats.toy_mesh(parts), skin, Transform3D.IDENTITY, g)
+	var pot := k.toy("kettle", Vector3.ZERO, Color.WHITE, g)
 	lid = Node3D.new()
 	lid.position = Vector3(0, 8.1, 0)
 	g.add_child(lid)
-	var cap := [[Mats.ball(1.95, 30), Transform3D(Basis.from_scale(Vector3(1, 0.42, 1)), Vector3.ZERO), enamel], [Mats.ball(0.55, 18), Transform3D(Basis(), Vector3(0, 1.05, 0)), Color("6b4a86")], [Mats.tube(0.26, 0.2, 0.4, 12), Transform3D(Basis(), Vector3(0, 0.75, 0)), gold]]
-	k._mesh(Mats.toy_mesh(cap), skin, Transform3D.IDENTITY, lid)
+	for part in [pot, k.toy("kettle_lid", Vector3.ZERO, Color.WHITE, lid)]:
+		for i in part.mesh.get_surface_count():
+			skin.append(part.get_surface_override_material(i))
 	for s in [-1.0, 1.0]:
-		var eye := [[Mats.ball(0.95, 22), Transform3D(), Color.WHITE], [Mats.ball(0.5, 18), Transform3D(Basis.from_scale(Vector3(1, 1.15, 0.45)), Vector3(0, -0.05, 0.78)), Color("2a1f4d")], [Mats.ball(0.15, 8), Transform3D(Basis(), Vector3(0.17, 0.2, 0.98)), Color.WHITE]]
-		eyes.append(k._mesh(Mats.toy_mesh(eye), Mats.paint(), Transform3D(Basis(), Vector3(s * 1.45, 6.05, 2.95)), g))
-		brows.append(k._mesh(Mats.toy_mesh([[Mats.rbox(Vector3(2.0, 0.5, 0.6), 0.22), Transform3D(), Color("6b4a86")]]), Mats.paint(), Transform3D(Basis(), Vector3(s * 1.5, 7.05, 3.15)), g))
+		eyes.append(k.toy("kettle_eye", Vector3(s * 1.45, 6.05, 2.95), Color.WHITE, g))
+		brows.append(k.toy("kettle_brow", Vector3(s * 1.5, 7.05, 3.15), Color.WHITE, g))
+	# what is solid of him: belly, foot, belt, collar, the spout for a nose, arms on the hips, and the handle like a tuft of hair
+	var parts := [
+		[Mats.ball(3.9, 40), Transform3D(Basis.from_scale(Vector3(1.0, 0.86, 1.0)), Vector3(0, 4.9, 0))],
+		[Mats.tube(3.4, 3.75, 1.4, 40), Transform3D(Basis(), Vector3(0, 2.35, 0))],
+		[Mats.tube(4.0, 4.0, 0.5, 44), Transform3D(Basis(), Vector3(0, 4.5, 0))],
+		[Mats.tube(2.2, 2.2, 0.5, 34), Transform3D(Basis(), Vector3(0, 7.95, 0))],
+		[Mats.tube(0.95, 0.72, 1.7, 22), Transform3D(Basis(Vector3.RIGHT, 1.15), Vector3(0, 4.5, 4.3))],
+		[Mats.tube(0.72, 0.66, 1.3, 20), Transform3D(Basis(Vector3.RIGHT, 0.7), Vector3(0, 5.2, 5.4))],
+		[Mats.tube(0.84, 0.84, 0.3, 22), Transform3D(Basis(Vector3.RIGHT, 0.7), Vector3(0, 5.72, 5.84))]]
+	for s in [-1.0, 1.0]:
+		for i in 13:
+			var b := -1.4 + 2.8 * i / 12.0
+			parts.append([Mats.ball(0.42, 14), Transform3D(Basis(), Vector3(s * (3.55 + cos(b) * 1.18), 4.3 + sin(b) * 1.18, 0.2))])
+	for i in 37:
+		var a := PI * i / 36.0
+		parts.append([Mats.ball(0.48 if i in range(10, 27) else 0.4, 14), Transform3D(Basis(), Vector3(cos(a) * 3.1, 7.1 + sin(a) * 3.4, -0.9))])
 	# frozen: he sits in a block of ice with icicles
 	frost = Node3D.new()
 	var glass := [[Mats.ball(4.35, 30), Transform3D(Basis.from_scale(Vector3(1, 0.98, 1)), Vector3(0, 4.7, 0)), Color("bfeaff")]]
@@ -502,10 +479,9 @@ func _show(dt: float, rnd) -> void:
 	var cold := act == "frozen"
 	frost.visible = cold
 	var hot := smoothstep(0.35, 1.0, heat)
-	skin.albedo_color = Color("9fd4ff") if cold else Color.WHITE.lerp(Color(1.0, 0.62, 0.55), hot)
-	skin.emission_enabled = true
-	skin.emission = Color("ff4a1f")
-	skin.emission_energy_multiplier = 0.0 if cold else hot * 0.22
+	var glow := Color("9fd4ff") if cold else Color.WHITE.lerp(Color(1.0, 0.5, 0.42), hot)
+	for m in skin:
+		m.set_shader_parameter("tint", glow)
 	# the lid rattles as he heats up, and flies off when he throws
 	var hop := absf(sin(now * 23.0)) * maxf(0.0, heat - 0.45) * 0.55
 	if act == "lid":

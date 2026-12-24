@@ -195,15 +195,15 @@ func _hoop(k: Kit, u: float, col: Color) -> void:
 	k.solid(parts)
 
 func _rock(k: Kit, p: Vector3) -> void:
-	var parts := [[Mats.ball(1.5, 22), Transform3D(Basis.from_scale(Vector3(1, 1.0, 1)), p + Vector3(0, 0.9, 0)), Mats.PURPLE], [Mats.tube(1.55, 1.55, 0.3, 24), Transform3D(Basis(), p + Vector3(0, 0.95, 0)), Color.WHITE], [Mats.tube(1.8, 1.4, 0.5, 24), Transform3D(Basis(), p + Vector3(0, 0.2, 0)), Mats.YELLOW]]
-	k._mesh(Mats.toy_mesh(parts), Mats.paint())
+	var parts := [[Mats.ball(1.5, 22), Transform3D(Basis(), p + Vector3(0, 0.9, 0))], [Mats.tube(1.55, 1.55, 0.3, 24), Transform3D(Basis(), p + Vector3(0, 0.95, 0))], [Mats.tube(1.85, 1.6, 0.5, 24), Transform3D(Basis(), p + Vector3(0, 0.2, 0))]]
+	k.toy("flume_buoy", p)
 	k.solid(parts)
 
 func _buoy(k: Kit, i: int) -> void:
 	var u: float = BUOYS[i][0]
 	var rate: float = BUOYS[i][1]
 	var g := Node3D.new()
-	k._mesh(Mats.ball(0.95, 20), Mats.tex_mat(Mats.stripe_tex(Mats.HOT, Color.WHITE, 4), 0.35, Color.WHITE, true), Transform3D.IDENTITY, g)
+	k.toy("beach_ball", Vector3.ZERO, Mats.HOT, g).scale = Vector3.ONE * 0.95
 	var sh := SphereShape3D.new()
 	sh.radius = 0.95
 	var motion := func(t: float) -> Transform3D:

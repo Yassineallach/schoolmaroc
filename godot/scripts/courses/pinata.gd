@@ -90,8 +90,11 @@ func _cane(k: Kit, foot: Vector3, a: float, c: Color) -> void:
 
 func _toy(k: Kit, hook: Vector3, r: float, kind: int, gold: bool) -> void:
 	var g := Node3D.new()
-	k._mesh(_paper(kind, r, gold, false), Mats.paint(), Transform3D.IDENTITY, g)
-	k.soft(k._mesh(_paper(kind, r, gold, true), Mats.paint(), Transform3D.IDENTITY, g))          # fringes are only paper
+	var what: String = "pinata_gold" if gold else ["pinata_star", "pinata_fish", "pinata_sun"][kind]
+	k.toy(what, Vector3.ZERO, Color.WHITE, g).scale = Vector3.ONE * r
+	var loose := k.toy(what + "_l", Vector3.ZERO, Color.WHITE, g)          # fringes and fins are only paper
+	loose.scale = Vector3.ONE * r
+	k.soft(loose)
 	var rope := k._mesh(Mats.tube(0.045, 0.045, 1.0, 6), Mats.mat(Color("fffaf0"), 0.8))
 	k.soft(rope)
 	var no := toys.size()
@@ -113,53 +116,6 @@ func _hang(no: int) -> Transform3D:
 	var at: Vector3 = d.hook + Vector3(o.x, -sqrt(maxf(0.05, long * long - o.length_squared())), o.y)
 	var lean := Basis(Quaternion(Vector3.UP, (d.hook - at).normalized()))
 	return Transform3D(lean * Basis(Vector3.UP, d.turn), at)
-
-## Rings of paper around a ball; the loose parts are cones and tassels (0), fins (1) or the rays of a sun (2).
-static func _paper(kind: int, r: float, gold: bool, loose: bool) -> ArrayMesh:
-	var cols: Array = [[Color("ff4d8d"), Color("ffd23f"), Color("3ec8ff"), Color("fffaf0")], [Color("35c98f"), Color("ffd23f"), Color("ff7ab8"), Color("fffaf0")], [Color("ff8c42"), Color("ffe14d"), Color("ff4d6d"), Color("fffaf0")]][kind]
-	if gold:
-		cols = [Color("ffc21f"), Color("fff1b0"), Color("ff9d1f"), Color("fffaf0")]
-	var parts := []
-	var bands := 9
-	for i in bands:
-		var y0 := cos(PI * (i + 1) / bands) * r
-		var y1 := cos(PI * i / bands) * r
-		var q0 := sqrt(maxf(0.0, r * r - y0 * y0))
-		var q1 := sqrt(maxf(0.0, r * r - y1 * y1))
-		parts.append([Mats.tube(maxf(q0, 0.05) * 1.02 + 0.07, maxf(q1, 0.02), y1 - y0 + 0.05, 26), Transform3D(Basis(), Vector3(0, (y0 + y1) / 2.0, 0)), cols[i % cols.size()]])
-	if not loose:
-		return Mats.toy_mesh(parts)
-	parts = []
-	var cones := []
-	match kind:
-		0:
-			for i in 5:
-				var a := TAU * i / 5.0
-				cones.append(Vector3(cos(a), 0.1, sin(a)))
-			cones.append(Vector3(0, -1, 0))
-		1:
-			for s in [-1.0, 1.0]:
-				parts.append([Mats.ball(r * 0.62, 14), Transform3D(Basis(Vector3.RIGHT, s * 0.75) * Basis.from_scale(Vector3(0.16, 0.5, 1.0)), Vector3(0, s * r * 0.38, -r * 1.32)), cols[2]])
-				parts.append([Mats.ball(r * 0.17, 12), Transform3D(Basis(), Vector3(s * r * 0.66, r * 0.28, r * 0.72)), Color("2a1f4d")])
-				parts.append([Mats.ball(r * 0.4, 12), Transform3D(Basis(Vector3.BACK, s * 0.5) * Basis.from_scale(Vector3(0.9, 0.16, 0.6)), Vector3(s * r * 1.12, -r * 0.15, 0)), cols[2]])
-			parts.append([Mats.ball(r * 0.3, 12), Transform3D(Basis.from_scale(Vector3(1.2, 0.6, 0.6)), Vector3(0, -r * 0.18, r * 0.98)), cols[2]])
-		2:
-			for i in 8:
-				var a := TAU * i / 8.0
-				cones.append(Vector3(cos(a), sin(a) * 0.98, 0.0))
-			for s in [-1.0, 1.0]:
-				parts.append([Mats.ball(r * 0.14, 10), Transform3D(Basis.from_scale(Vector3(0.7, 1.3, 0.6)), Vector3(s * r * 0.3, r * 0.16, r * 0.96)), Color("2a1f4d")])
-	for i in cones.size():
-		var dir: Vector3 = cones[i].normalized()
-		var rot := Basis(Quaternion(Vector3.UP, dir)) if dir.y > -0.99 else Basis(Vector3.RIGHT, PI)
-		var long := r * (0.95 if kind == 0 else 0.5)
-		parts.append([Mats.tube(r * 0.36, 0.03, long, 14), Transform3D(rot, dir * (r * 0.86 + long / 2.0)), cols[(i + 1) % 3]])
-		if kind == 0:
-			for j in 5:
-				var b := TAU * j / 5.0
-				var tip := dir * (r * 0.9 + long)
-				parts.append([Mats.tube(0.03, 0.05, r * 0.42, 6), Transform3D(Basis(Vector3(cos(b), 0, sin(b)), 0.35), tip + Vector3(cos(b) * 0.05, -r * 0.2, sin(b) * 0.05)), cols[j % 4]])
-	return Mats.toy_mesh(parts)
 
 static func _sweet() -> ArrayMesh:
 	var parts := [[Mats.ball(0.24, 12), Transform3D(Basis.from_scale(Vector3(1.2, 1, 1)), Vector3.ZERO), Color.WHITE]]

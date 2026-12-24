@@ -40,8 +40,8 @@ func build(k: Kit, _round) -> void:
 	for i in SLOTS:
 		var s := {"slot": i, "pearl": false, "pos": Vector3(slot_x(i), -14, FAR.z), "drop": 0.0, "open": 0.0}
 		var n := Node3D.new()
-		k._mesh(_dish(i), Mats.paint(), Transform3D.IDENTITY, n)
-		s.lid = k._mesh(_lid(i), Mats.paint(), Transform3D.IDENTITY, n)
+		k.toy("shell_dish", Vector3.ZERO, Color.WHITE, n)          # all look the same on purpose: only their places tell them apart
+		s.lid = k.toy("shell_lid", Vector3.ZERO, Color.WHITE, n)
 		k.soft(s.lid)
 		s.gem = k._mesh(gem, Mats.mat(Color("ffe08a"), 0.15, 0.15, Color("ffb84d"), 0.12), Transform3D(Basis(), Vector3(0, 1.0, 0)), n)
 		var cyl := CylinderShape3D.new()
@@ -56,27 +56,6 @@ func build(k: Kit, _round) -> void:
 		k.balloon(Vector3(s * 20, 8, -14), Mats.EDGE)
 		k.balloon(Vector3(s * 23, 9.5, -6), Mats.YELLOW)
 	k.arch(Vector3(0, -3, -25), 34, Mats.EDGE)
-
-const COLS := [Color("ff8ec2"), Color("ffb45e"), Color("8f9bff"), Color("6fdcb4"), Color("ffd84a")]
-
-## All shells look the same on purpose: only their places tell them apart.
-static func _dish(_i: int) -> ArrayMesh:
-	return Mats.toy_mesh([
-		[Mats.tube(SHELL_R - 0.9, SHELL_R, 1.0, 36), Transform3D(Basis(), Vector3(0, -0.5, 0)), COLS[0]],
-		[Mats.tube(SHELL_R - 0.35, SHELL_R - 0.35, 0.04, 36), Transform3D(Basis(), Vector3(0, 0.015, 0)), Color("fff1f8")]])
-
-static func _lid(_i: int) -> ArrayMesh:
-	var parts := [[Mats.ball(SHELL_R - 0.25, 30), Transform3D(Basis.from_scale(Vector3(1, 0.62, 1)), Vector3.ZERO), COLS[0]]]
-	for i in 9:
-		var a := (i - 4) * 0.33
-		var cap := TorusMesh.new()
-		cap.inner_radius = SHELL_R - 0.42
-		cap.outer_radius = SHELL_R - 0.14
-		cap.rings = 26
-		cap.ring_segments = 8
-		var squash := cos(a)
-		parts.append([cap, Transform3D(Basis.from_scale(Vector3(1, 0.62, 1)) * Basis(Vector3.BACK, PI / 2) * Basis.from_scale(Vector3(squash, 1.0, squash)), Vector3(sin(a) * (SHELL_R - 0.28), 0, 0)), Color("ffd3e6")])
-	return Mats.toy_mesh(parts)
 
 static func slot_x(s: int) -> float:
 	return (s - (SLOTS - 1) / 2.0) * GAP

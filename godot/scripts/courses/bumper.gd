@@ -90,26 +90,24 @@ func _bumper(k: Kit, i: int) -> void:
 	var g := Node3D.new()
 	g.position = p
 	k.root.add_child(g)
-	var parts := [[Mats.tube(r * 1.02, r * 0.8, 0.5, 28), Transform3D(Basis(), Vector3(0, 0.25, 0)), Color("fffaf0")], [Mats.tube(r * 0.72, r * 0.72, 0.9, 24), Transform3D(Basis(), Vector3(0, 0.7, 0)), col.darkened(0.12)],
-		[Mats.ball(r, 26), Transform3D(Basis.from_scale(Vector3(1.02, 0.42, 1.02)), Vector3(0, 1.2, 0)), col]]
-	for j in 10:
-		var a := TAU * j / 10.0
-		parts.append([Mats.ball(0.15, 8), Transform3D(Basis(), Vector3(cos(a) * r * 0.98, 1.2, sin(a) * r * 0.98)), Color.WHITE])
-	k._mesh(Mats.toy_mesh(parts), Mats.paint(), Transform3D.IDENTITY, g)
-	var cap := k._mesh(Mats.ball(r * 0.58, 20), lamp_off, Transform3D(Basis.from_scale(Vector3(1, 0.42, 1)), Vector3(0, 1.2 + r * 0.34, 0)), g)
-	parts.append([Mats.ball(r * 0.58, 20), Transform3D(Basis.from_scale(Vector3(1, 0.42, 1)), Vector3(0, 1.2 + r * 0.34, 0)), col])
-	k.solid(parts, Transform3D(Basis(), p), true, 0.25)
+	# the model has radius 1.5; its hat lies a little higher on a big one
+	var size := Vector3(r / 1.5, (1.2 + 0.584 * r) / 2.076, r / 1.5)
+	k.toy("bumper", Vector3.ZERO, col, g).scale = size
+	var cap := k.toy("bumper_lamp", Vector3(0, 1.71 * size.y, 0), Color.WHITE, g)
+	cap.scale = size
+	cap.material_override = lamp_off
+	var parts := [[Mats.tube(1.53, 1.2, 0.5, 28), Transform3D(Basis(), Vector3(0, 0.25, 0))], [Mats.tube(1.08, 1.08, 0.9, 24), Transform3D(Basis(), Vector3(0, 0.7, 0))],
+		[Mats.ball(1.5, 26), Transform3D(Basis.from_scale(Vector3(1.02, 0.42, 1.02)), Vector3(0, 1.2, 0))], [Mats.ball(0.87, 20), Transform3D(Basis.from_scale(Vector3(1, 0.42, 1)), Vector3(0, 1.71, 0))]]
+	k.solid(parts, Transform3D(Basis.from_scale(size), p), true, 0.25)
 	pads.append({"p": Vector2(p.x, p.z), "r": r, "node": g, "pulse": 0.0, "cap": cap, "col": col})
 
 func _flipper(k: Kit, s: float) -> void:
 	var f := {"side": s, "t": 9.0, "next": 2.0 + (0.7 if s > 0 else 0.0), "hit": {}}
 	var g := Node3D.new()
-	var parts := []
-	for i in 8:
-		var u := i / 7.0
-		parts.append([Mats.ball(lerpf(0.95, 0.5, u), 14), Transform3D(Basis.from_scale(Vector3(1, 0.75, 1)), Vector3(-s * u * 6.4, 0.5, 0)), Mats.YELLOW if i % 2 == 0 else Color.WHITE])
-	parts.append([Mats.ball(0.5, 12), Transform3D(Basis(), Vector3(0, 1.15, 0)), Mats.RED])
-	k._mesh(Mats.toy_mesh(parts), Mats.paint(), Transform3D.IDENTITY, g)
+	var arm := k.toy("flipper", Vector3.ZERO, Color.WHITE, g)
+	arm.rotation.y = PI if s > 0.0 else 0.0          # it points to the middle
+	k.toy("flipper_hub", Vector3.ZERO, Color.WHITE, g)
+	var parts := [[World.pick("props", "flipper"), arm.transform], [Mats.ball(0.5, 12), Transform3D(Basis(), Vector3(0, 1.15, 0))]]
 	k.mover(g, k.fit(parts), func(_t: float) -> Transform3D: return Transform3D(Basis(Vector3.UP, s * _flip_angle(f)), Vector3(s * 9.0, 0, 13.4)))
 	flips.append(f)
 
@@ -142,8 +140,8 @@ func update(t: float, dt: float, rnd) -> void:
 			pads[i].cap.material_override = lamp_on if i == lit else lamp_off
 	for p in pads:
 		p.pulse = move_toward(p.pulse, 0.0, dt * 4.5)
-		var s: float = 1.0 + 0.12 * p.pulse
-		p.node.scale = Vector3(s, 1.0 - 0.18 * p.pulse, s)
+		var s: float = 1.0 + 0.055 * p.pulse          # it hardly grows sideways: there it would reach beyond what is solid
+		p.node.scale = Vector3(s, 1.0 - 0.26 * p.pulse, s)
 	var live: bool = rnd.phase == "play"
 	var racers: Array = rnd.contestants.filter(func(c): return not c.hidden_out)
 	for f in flips:

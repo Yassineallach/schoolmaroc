@@ -152,17 +152,11 @@ func _wheel(k: Kit, w: int) -> void:
 		riders[body] = [w, i]
 
 func _teacup(k: Kit, p: Vector3, speed: float, no: int, c: Color) -> void:
-	var cream := Color("fffaf0")
-	var parts := [[Mats.tube(CUP_R, CUP_R, 0.4, 40), Transform3D(Basis(), Vector3(0, -0.2, 0)), cream], [Mats.tube(CUP_R * 0.5, CUP_R * 0.97, 0.7, 36), Transform3D(Basis(), Vector3(0, -0.72, 0)), c]]
-	for i in 12:
-		var a := TAU * i / 12.0
-		parts.append([Mats.ball(0.26, 10), Transform3D(Basis.from_scale(Vector3(1, 0.09, 1)), Vector3(cos(a), 0, sin(a)) * (CUP_R - 0.45) + Vector3(0, 0.005, 0)), c])
-	var cup := [[Mats.tube(0.62, 1.12, 1.15, 26), Transform3D(Basis(), Vector3(0, 0.57, 0)), c], [Mats.tube(1.2, 1.2, 0.2, 26), Transform3D(Basis(), Vector3(0, 1.2, 0)), cream], [Mats.tube(1.0, 1.0, 0.04, 24), Transform3D(Basis(), Vector3(0, 1.31, 0)), Color("c9763f")]]
-	for i in 7:
-		var a := -1.25 + 2.5 * i / 6.0
-		cup.append([Mats.ball(0.17, 8), Transform3D(Basis(), Vector3(1.0 + cos(a) * 0.52, 0.72 + sin(a) * 0.42, 0)), cream])
+	var cup := [[Mats.tube(0.72, 1.15, 1.15, 26), Transform3D(Basis(), Vector3(0, 0.57, 0))], [Mats.tube(1.22, 1.22, 0.2, 26), Transform3D(Basis(), Vector3(0, 1.2, 0))]]
+	for at in [Vector2(1.18, 1.05), Vector2(1.42, 1.0), Vector2(1.52, 0.78), Vector2(1.4, 0.52), Vector2(1.12, 0.46)]:
+		cup.append([Mats.ball(0.17, 8), Transform3D(Basis(), Vector3(at.x, at.y, 0))])          # the handle
 	var g := Node3D.new()
-	k._mesh(Mats.toy_mesh(parts + cup), Mats.paint(), Transform3D.IDENTITY, g)
+	k.toy("teacup", Vector3.ZERO, c, g)
 	var disc := CylinderShape3D.new()
 	disc.radius = CUP_R
 	disc.height = 1.0
