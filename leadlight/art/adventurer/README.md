@@ -4,14 +4,16 @@ A playable hero, built in Blender 5.3 from the reference sheet. "Adventurer" is 
 
 | File | What it is |
 | --- | --- |
-| `THE_ADVENTURER.blend` | The character to edit: separate meshes, materials, rig, 13 actions, studio, cameras. Its `READ_ME` text explains the controls. |
-| `game/adventurer.glb` | For Godot: 52,700 triangles, 2 meshes, 1 material, 105 bones, 12 expressions, 13 clips. |
+| `THE_ADVENTURER.blend` | The character to edit: separate meshes, materials, rig, 14 actions, studio, cameras. Its `READ_ME` text explains the controls. |
+| `game/adventurer.glb` | For Godot: 52,700 triangles, 2 meshes, 1 material, 105 bones, 12 expressions, 14 clips. |
 | `game/adventurer_light.glb` | The same skeleton and expressions with 21,700 triangles, without clips. |
 | `game/adventurer.fbx` | The same as the first, for other engines. |
 | `game/adventurer_colour.png`, `adventurer_orm.png` | The baked atlas, 2048 x 2048. ORM holds occlusion, roughness and metal. |
 | `renders/` | The presentation pictures and the pose tests. |
 
-Clips: Idle, Walk, Run, Jump, Land, Turn_Left, Crouch, Climb, Reach, Pick_Up, Push, Pull_Lever, Inspect.
+Clips: Idle, Walk, Run, Sprint, Jump, Land, Turn_Left, Crouch, Climb, Reach, Pick_Up, Push, Pull_Lever, Inspect.
+
+Leadlight uses the light meshes with Idle, Sprint, Jump, Land and Reach. `tools/models/hero.py` packs them into `assets/models`.
 
 ## Build it again
 
@@ -31,5 +33,5 @@ A build replaces the `.blend`, so save hand edits under another name.
 
 - The back view of the sheet is a mirror image of the front view: pouch and scarf tail change sides. The model follows the front view.
 - The scarf tail, coat, banner, pouch and hair move by keys from a small simulation. A new action needs them keyed by hand, or its pose added to `anim.py`.
-- Hands and arms never cut through cloth in the 13 actions. In deep bends the coat still touches the trousers in places.
+- Hands and arms never cut through cloth in the 14 actions. In deep bends the coat still touches the trousers in places.
 - The clips do not key the expressions. The game sets those blend shapes itself.

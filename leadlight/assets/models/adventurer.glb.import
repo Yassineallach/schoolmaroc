@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cfbvv6g5101nv"
-path="res://.godot/imported/glazier.glb-330cd5f44a2e23f442b849e5ed7123ec.scn"
+uid="uid://dr8r3kbarp72a"
+path="res://.godot/imported/adventurer.glb-5c04516ded686bb36496354e70f3b51e.scn"
 
 [deps]
 
-source_file="res://assets/models/glazier.glb"
-dest_files=["res://.godot/imported/glazier.glb-330cd5f44a2e23f442b849e5ed7123ec.scn"]
+source_file="res://assets/models/adventurer.glb"
+dest_files=["res://.godot/imported/adventurer.glb-5c04516ded686bb36496354e70f3b51e.scn"]
 
 [params]
 

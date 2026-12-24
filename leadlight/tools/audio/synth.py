@@ -281,7 +281,7 @@ for at in rng.uniform(.02, .7, 26):
     hiss[i:i + n] += rng.standard_normal(n) * np.linspace(1, 0, n) * rng.uniform(.4, 1.3) * np.exp(-at * 2.5)
 save("solder", lowpass(hiss, 9000), .16)
 
-# The glazier jumps for joy: cloth, and two boots.
+# The hero jumps for joy: cloth, and two boots.
 leap = np.zeros(int(.8 * SR))
 x = t(.22)
 place(leap, highpass(lowpass(noise(.22), 1900), 300) * np.sin(np.pi * x / .22) ** 2 * .5, 0)

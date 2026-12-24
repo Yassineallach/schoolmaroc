@@ -29,6 +29,7 @@ func _run() -> void:
 	_drawn()
 	await _stream()
 	await _moves()
+	_hero()
 	print("world: %d passed, %d failed" % [passed, failed])
 	DirAccess.remove_absolute(Save.path)
 	get_tree().quit(1 if failed else 0)
@@ -207,3 +208,30 @@ func _moves() -> void:
 				check(at.is_finite() and at.distance_to(m.rest.origin) < 4.0, "island %d: a part stays near its place" % (i + 1))
 				if m.how.kind == "travel":
 					check(plot.wet(Vector2(at.x, at.z)), "the raft stays on the water")
+
+
+## Each thing he does has its clip, and reduced motion leaves him standing.
+func _hero() -> void:
+	var h := Hero.new(get_tree().root.get_node("Main").world._builder.models)
+	add_child(h)
+	var now := func() -> String: return h._moves.current_animation
+	Save.settings.reduced_motion = false
+	check(now.call() == "Idle", "the hero stands at first")
+	h.sprint(5.2)
+	check(now.call() == "Sprint" and h._moves.speed_scale > 1.0, "the hero runs as fast as he goes")
+	h.stand()
+	check(now.call() == "Idle", "the hero stops")
+	h.leap(0.3, 0.62)
+	check(now.call() == "Jump", "the hero jumps")
+	h.leap(0.9, 0.62)
+	h.stand()
+	check(now.call() == "Land", "the hero lands before he stands")
+	h.reach()
+	h.stand()
+	check(now.call() == "Reach", "the hero reaches for the altar")
+	for id: String in ["Blink_L", "Blink_R", "Smile"]:
+		check(h._face.find_blend_shape_by_name(id) >= 0, "the hero has the expression " + id)
+	Save.settings.reduced_motion = true
+	h.stand()
+	check(not h._moves.is_playing(), "the hero rests with reduced motion")
+	h.queue_free()

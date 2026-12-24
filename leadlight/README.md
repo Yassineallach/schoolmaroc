@@ -139,7 +139,9 @@ and keep it out of this repository, and set the export format to AAB.
 - Island models: `python3 -I tools/models/pack.py out.glb folder Name ...` packs chosen glTF models into
   one file, with fewer and larger leaves and the smooth normals that the ink lines need. `Name:0.4` keeps 40% of a
   model's triangles.
-  `tools/models/figure.py` makes the glazier, `tools/models/cobble.py` the paving of the squares.
+  `tools/models/cobble.py` makes the paving of the squares.
+- The hero is the Adventurer of `art/adventurer`, made by the scripts in `tools/characters`.
+  `python3 tools/models/hero.py art/adventurer/game assets/models Idle Sprint Jump Land Reach` packs him for the game.
 - Islands: `src/world/atlas.gd` lays them out from a seed. An island with a drawing in `src/world/drawings.gd`
   (all forty) gets terraces, water, houses and gardens where the drawing puts them. `plot.gd` says where one
   can walk on it and `mason.gd` builds it. Parts that turn, rock or travel are kept apart by `apart` and moved by

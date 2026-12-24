@@ -98,6 +98,17 @@ def run(t):
     return p
 
 
+def sprint(t):
+    """The run of the game: long strides that keep up with the ground he covers there."""
+    p = run(t)
+    for s, off in (("l", 0.0), ("r", 0.5)):
+        y, z, pit, toe = gait(t + off, 88, 56, 0.30, 58, 8)
+        p.update({s + "x": -12, s + "y": y + 16, s + "z": z, s + "p": pit, s + "t": toe})
+    w = np.cos(TAU * (t + 0.05))
+    p.update(pz=-13 + 8 * np.cos(2 * TAU * (t - 0.40)), prx=13, pry=-13 * w, sx=9, sy=22 * w, hx=-14, hy=-9 * w)
+    return p
+
+
 CROUCH = dict(pz=-62, py=8, prx=24, sx=18, hx=-26, lx=2, rx=2, ly=-8, ry=16, rp=26, rt=26, rz=12, kl=26, kr=26, lux=.42, luy=-.35, luz=-.80, lfx=.02, lfy=-.72, lfz=-.60, rux=.50, ruy=-.10, ruz=-.80,
               rfx=.10, rfy=-.62, rfz=-.72)
 AIR = dict(pz=34, prx=6, sx=-2, hx=-8, ly=-26, lz=52, lp=14, ry=22, rz=30, rp=40, lux=.80, luy=-.15, luz=.12, lfx=.66, lfy=-.40, lfz=.45, rux=.80, ruy=.15, ruz=.05, rfx=.70, rfy=-.35, rfz=.40, lc=.1,
@@ -174,7 +185,7 @@ inspect = keyed([(0, {}), (.3, LOOK), (.6, {**LOOK, "hz": -7, "hy": 9, "look_x":
 crouch = keyed([(0, {}), (.45, CROUCH), (1, CROUCH)])
 
 ACTIONS = {  # name -> function of time, frames, loops
-    "Idle": (idle, 90, True), "Walk": (walk, 30, True), "Run": (run, 20, True), "Jump": (jump, 26, False), "Land": (land, 26, False), "Turn_Left": (turn, 30, False), "Crouch": (crouch, 30, False),
+    "Idle": (idle, 90, True), "Walk": (walk, 30, True), "Run": (run, 20, True), "Sprint": (sprint, 14, True), "Jump": (jump, 26, False), "Land": (land, 26, False), "Turn_Left": (turn, 30, False), "Crouch": (crouch, 30, False),
     "Climb": (climb, 40, True), "Reach": (reach, 50, False), "Pick_Up": (pick_up, 56, False), "Push": (push, 40, True), "Pull_Lever": (pull_lever, 60, False), "Inspect": (inspect, 80, False)}
 
 

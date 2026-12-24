@@ -1618,18 +1618,6 @@ func _blow(i: int) -> void:
 			m.next_pass.set_shader_parameter("wind", _wind)
 
 
-func glazier() -> Node3D:
-	var root := Node3D.new()
-	var body: Node3D = load("res://assets/models/glazier.glb").instantiate()
-	var skin := models.material("prop", {"skin": models.picture("glazier"), "painted": 0.0, "tint": Color(1.6, 1.5, 1.45), "steps": 4.0, "glow": 0.08, "own_normals": 1.0, "rim": 0.9})
-	skin.next_pass = models.material("ink", {"own_normals": 1.0})
-	for m: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
-		m.material_override = skin
-	body.scale = Vector3.ONE * 0.7
-	root.add_child(body)
-	return root
-
-
 static func glow_material() -> StandardMaterial3D:
 	var m := MeshKit.material()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED

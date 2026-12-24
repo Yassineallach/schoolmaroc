@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cs6f4ix83ru0s"
-path.s3tc="res://.godot/imported/glazier.jpg-c0ca003644449eeb11bae4cd4bb6d8fb.s3tc.ctex"
-path.etc2="res://.godot/imported/glazier.jpg-c0ca003644449eeb11bae4cd4bb6d8fb.etc2.ctex"
+uid="uid://yq1ewtc18hwn"
+path.s3tc="res://.godot/imported/adventurer.jpg-5b1bc4589dd219ac2d5cbeb1260330f5.s3tc.ctex"
+path.etc2="res://.godot/imported/adventurer.jpg-5b1bc4589dd219ac2d5cbeb1260330f5.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/models/glazier.jpg"
-dest_files=["res://.godot/imported/glazier.jpg-c0ca003644449eeb11bae4cd4bb6d8fb.s3tc.ctex", "res://.godot/imported/glazier.jpg-c0ca003644449eeb11bae4cd4bb6d8fb.etc2.ctex"]
+source_file="res://assets/models/adventurer.jpg"
+dest_files=["res://.godot/imported/adventurer.jpg-5b1bc4589dd219ac2d5cbeb1260330f5.s3tc.ctex", "res://.godot/imported/adventurer.jpg-5b1bc4589dd219ac2d5cbeb1260330f5.etc2.ctex"]
 
 [params]
 

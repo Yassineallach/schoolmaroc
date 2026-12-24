@@ -32,8 +32,7 @@ var _open := 1
 var _building := -1
 var _dim := -1  # see refresh()
 var _misty := -1
-var _figure: Node3D
-var _moves: AnimationPlayer
+var _figure: Hero
 var _sea: ShaderMaterial
 var _water: MeshInstance3D
 var _cloud: ShaderMaterial
@@ -81,12 +80,8 @@ func _ready() -> void:
 	_builder = IslandBuilder.new(atlas)
 	_pane = _builder.models.material("pane", {"grain": Kit.GRAIN})
 	_sky()
-	_figure = _builder.glazier()
+	_figure = Hero.new(_builder.models)
 	add_child(_figure)
-	_moves = _figure.find_child("AnimationPlayer", true, false)
-	for id in _moves.get_animation_list():
-		_moves.get_animation(id).loop_mode = Animation.LOOP_LINEAR
-	_moves.play("Idle")
 	_marker = _make_marker()
 	add_child(_marker)
 	_ring = _make_ring()
@@ -369,7 +364,7 @@ func _make_dust() -> CPUParticles3D:
 	return p
 
 
-## The glazier jumps for joy, facing what there is to be glad about.
+## The hero jumps for joy, facing what there is to be glad about.
 func hop(at: Vector3) -> void:
 	if Motion.still() or not _path.is_empty():
 		return
@@ -378,17 +373,10 @@ func hop(at: Vector3) -> void:
 	Sound.play("leap")
 
 
-## Crouches, flies and lands. Returns the height and how far the body is stretched.
-func _leap() -> Vector2:
-	var k := Motion.at("hop", _hop)
-	if k >= 1.0:
-		return Vector2(0, 1)
-	if k < 0.15:
-		return Vector2(0, 1.0 - 0.18 * sin(k / 0.15 * PI / 2))
-	if k < 0.8:
-		var t := (k - 0.15) / 0.65
-		return Vector2(3.4 * t * (1.0 - t), lerpf(1.12, 1.0, t))
-	return Vector2(0, 1.0 - 0.16 * sin((k - 0.8) / 0.2 * PI))
+## How high the jump is now. It crouches first and lands before its end.
+func _leap() -> float:
+	var t := clampf((Motion.at("hop", _hop) - 0.15) / 0.65, 0, 1)
+	return 3.4 * t * (1.0 - t)
 
 
 func set_quality(q: String) -> void:
@@ -691,6 +679,7 @@ func _steer(dt: float) -> void:
 			var id := _goal
 			_goal = ""
 			_turn_to(atlas.altar(id) - me)
+			_figure.reach()
 			pane_wanted.emit(id)
 	if me != before:
 		_turn_to(me - before)
@@ -700,15 +689,15 @@ func _steer(dt: float) -> void:
 			Sound.play("step")
 		_notice()
 	_place()
-	var move := "Walk" if me != before else "Idle"
-	if Motion.still() and move == "Idle":
-		_moves.pause()
-	elif _moves.current_animation != move or not _moves.is_playing():
-		_moves.play(move, 0.15, 2.0 if move == "Walk" else 1.0)
-	_dust.emitting = me != before and not Motion.still()
 	_hop += dt
-	# Leans into the way while walking.
-	_figure.rotation.x = lerpf(_figure.rotation.x, 0.13 * _pace if me != before else 0.0, minf(1, dt * 10))
+	var leaping := Motion.at("hop", _hop)
+	if me != before:
+		_figure.sprint(SPEED * _pace)
+	elif leaping < 1.0:
+		_figure.leap(leaping, Motion.secs("hop"))
+	else:
+		_figure.stand()
+	_dust.emitting = me != before and not Motion.still()
 	_figure.rotation.y = lerp_angle(_figure.rotation.y, _facing, minf(1, dt * 12))
 
 
@@ -719,9 +708,7 @@ func _turn_to(dir: Vector2) -> void:
 
 func _place() -> void:
 	var h := atlas.height(me)
-	var jump := _leap()
-	_figure.position = Vector3(me.x, (h if h > -INF else 0.0) + jump.x, me.y)
-	_figure.scale = Vector3(1.0 / sqrt(jump.y), jump.y, 1.0 / sqrt(jump.y))
+	_figure.position = Vector3(me.x, (h if h > -INF else 0.0) + _leap(), me.y)
 	_dust.position = Vector3(me.x, h + 0.08 if h > -INF else 0.0, me.y)
 	var now := atlas.island_at(me)
 	if now >= 0 and now != island:
@@ -741,7 +728,7 @@ func _look(k: float) -> void:
 	var lead := Vector3(0, 0.6, -3.2).rotated(Vector3.UP, _yaw)
 	if steady:
 		return
-	_focus = _focus.lerp(_watch if _watching else _figure.position + lead - Vector3(0, _leap().x, 0), k)
+	_focus = _focus.lerp(_watch if _watching else _figure.position + lead - Vector3(0, _leap(), 0), k)
 	var back := Vector3(0, sin(_pitch), cos(_pitch)).rotated(Vector3.UP, _yaw)
 	_aside = lerpf(_aside, 1.0 if beside else 0.0, k)
 	_camera.h_offset = -_aside * _distance * 0.27

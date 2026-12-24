@@ -62,7 +62,7 @@ const TABLE := {
 	"title": [1.30, _SIN, _BOTH, 0.0],  # solder runs through the letters
 	# On the islands
 	"beam": [0.40, _CUB, _BOTH, 0.0],
-	"ring": [0.55, _CUB, _OUT, 0.0],  # where a finger sent the glazier
+	"ring": [0.55, _CUB, _OUT, 0.0],  # where a finger sent the hero
 	"sign": [0.24, _BACK, _OUT, 0.0],
 	"told": [0.30, _BACK, _OUT, FADE],  # news slides in
 	"heard": [0.18, _CUB, _IN, FADE],  # and out

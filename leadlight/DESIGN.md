@@ -75,8 +75,8 @@ settings and rule cards use one column. Left-handed swaps the sides of every scr
   flares. As that dies down, solder runs along the seams from the last touch, the pieces light up from
   top to bottom, and each rings a bell, the largest the lowest.
   The colours of the pane fall on the wood to its lower right, away from the light.
-- On the islands a ring shows where a tap sends the glazier, dust follows each step, and signs grow out
-  of their altars. A bridge is laid plank by plank, and the glazier jumps for joy when a pane lands.
+- On the islands a ring shows where a tap sends the hero, dust follows each step, and signs grow out
+  of their altars. A bridge is laid plank by plank, and the hero jumps for joy when a pane lands.
 - Back on the island the pane flies into its window and the count goes up as it lands. A window
   that reaches a new stage sends a wave of its colours over the island.
 - With "Reduce motion" nothing travels, grows, flies or gleams. Marks and panels fade, the seams swell once
