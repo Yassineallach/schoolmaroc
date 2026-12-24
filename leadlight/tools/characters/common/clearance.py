@@ -99,7 +99,7 @@ class Arms:
                         w.append(STEPS[i - 1] + STEP * d[i - 1] / (d[i - 1] - d[i]))
                     else:
                         w.append(STEPS[np.argmin(d)] + 1)
-                cost = np.sum(np.square(w))
+                cost = np.sum(np.square(w)) * (1 + 2.5 * max(way[2], 0))  # lifted elbows look tense
                 if best is None or cost < best[0] - 1e-6:
                     best = cost, way, np.array(w)
             _, way, w = best

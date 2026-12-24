@@ -22,9 +22,11 @@ def bones():
     down = lambda a, zs, out: np.array([K.on(a, z, out + 5 * (zs[0] - z) / 100, K.HIPS) for z in zs])
     for s, e in ((1, "_l"), (-1, "_r")):
         # Cloth that hangs over the legs starts at a bone that a driver turns with the thigh.
-        p = down(0.95 * s, FRONT, 2.0)
+        # Two columns, so that a panel can bend round a raised thigh.
+        p = down(0.72 * s, FRONT, 2.0)
         add("skirt_drive" + e, p[0] + [0, 3, 0], p[0] + [0, 3, -13], "pelvis", FWD, "Secondary")
         run("skirt" + e, p, "skirt_drive" + e, FWD)
+        run("skirt_out" + e, down(1.28 * s, FRONT, 2.0), "skirt_drive" + e, FWD)
         p = down(2.45 * s, TAIL, 1.0)
         add("tail_drive" + e, p[0] - [0, 3, 0], p[0] + [0, -3, -13], "pelvis", BACK, "Secondary")
         run("tail" + e, p, "tail_drive" + e, BACK)
@@ -49,7 +51,10 @@ def skirt_front(p, t):
 
 
 def skirt_side(p, t):
-    w = sided(p, lambda q: rows(q, FRONT, ["skirt*_%02d" % k for k in (1, 2, 3)]))
+    def f(q):
+        turn = np.arctan2(np.abs(q[:, 0]) / np.interp(q[:, 2], K.HIPS[:, 0], K.HIPS[:, 1]), -q[:, 1] / 49)
+        return mix(rows(q, FRONT, ["skirt*_%02d" % k for k in (1, 2, 3)]), rows(q, FRONT, ["skirt_out*_%02d" % k for k in (1, 2, 3)]), smooth(0.72, 1.28, turn))
+    w = sided(p, f)
     return mix(w, spine(p), smooth(278, 288, p[:, 2]))
 
 
@@ -98,12 +103,15 @@ def weights(move, p, t):
     return limited(RULES[move](p, t), p, move)
 
 
-# Stiffness, how far it hangs, how much speed it keeps, room to the legs, and how far its outer edge reaches.
-SPEC = {"skirt": (.12, .35, .86, 9, 0), "tail": (.12, .45, .88, 9, 9), "pouch": (.16, .60, .80, 16, 0)}
+# Stiffness, how far it hangs, how much speed it keeps, room to the legs, and where its outer edge is: a shift and one more for each bone.
+SPEC = {"skirt": (.12, .35, .86, 9, 0), "tail": (.12, .45, .88, 9, ((0, 0, 0), (9, -4, 6))), "pouch": (.16, .60, .80, 16, 0)}
 HAIR_SWAY = {"hair_top": .35, "hair_back": .6, "hair_side_l": .7, "hair_side_r": .7, "hair_bangs_l": .8, "hair_bangs_r": .8, "hair_ahoge_01": 1.2, "hair_ahoge_02": 1.8}
 # Balls the cloth keeps clear of: place at rest, the bones that carry it, radius.
 SOLIDS = [((34, 2, 240), {"thigh": .45, "pelvis": .55}, 48), ((44, 2, 200), {"thigh": .85, "pelvis": .15}, 50), ((51, 2, 165), {"thigh": .75, "calf": .25}, 50), ((55, 4, 140), {"calf": .6, "thigh": .4}, 43),
           ((62, 12, 95), {"calf": 1}, 30), ((70, 8, 40), {"foot": 1}, 28)]
 NEAR_HANDS = ("Pouch", "Coat_Front", "Coat_Back", "Banner", "Trousers", "Belts", "Shirt", "Vest")
-NARROW = 15  # how much closer the feet stand in the actions than in the rest pose
+UNDER, PANELS = "Trousers", ("Coat_Front", "Coat_Back", "Banner")  # what lies on what
+SIDEWAYS = 10  # how far a panel may swing to the side of where its thigh takes it
+STRAIGHT = 9  # degrees the feet turn in from the rest pose when he moves
+NARROW = 18  # how much closer the feet stand in the actions than in the rest pose
 LOOSE = "tail of the scarf, coat, banner, pouch, hair"

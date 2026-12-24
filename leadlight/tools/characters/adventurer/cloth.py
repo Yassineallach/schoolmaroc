@@ -170,16 +170,17 @@ def cap_sleeve():
     return m
 
 
-# The balloon trousers, one leg: height, inner x, outer x, front, back, how strongly the cloth is gathered.
-LEGS = [(178, 4, 88, -45, 47, 0.05), (164, 6, 93, -45, 48, 0.12), (152, 9.5, 95.5, -43, 48, 0.25), (141, 14, 95, -39, 46, 0.45), (132, 20, 91.5, -33, 42, 0.7), (127, 26, 87, -26, 37, 0.95),
-        (123, 32, 81.5, -19, 32, 1.0), (121, 36, 78, -15, 28.5, 0.6), (121.5, 39, 75, -12, 25, 0)]
+# The trousers, one leg: height, inner x, outer x, front, back, how strongly the cloth is gathered. They hang
+# straight and full, and turn in sharply over the boots.
+LEGS = [(180, 4, 89, -44, 47, 0.0), (165, 9, 94.5, -39, 48, 0.05), (151, 13, 97, -36, 49, 0.12), (139, 15.5, 95, -34.5, 47.5, 0.25), (131, 19, 91.5, -32, 44.5, 0.5), (125.5, 24.5, 87.5, -27, 40.5, 0.85),
+        (121.5, 31, 83.5, -20, 36.5, 1.0), (119.5, 37, 81, -14, 33, 0.7), (120.5, 41, 79, -10.5, 29.5, 0)]
 WAIST = [(296, 47, -44, 34), (282, 50, -46, 39), (264, 55, -47, 43), (244, 62, -47.5, 46), (222, 70, -47.5, 47), (200, 79.5, -46.5, 47)]
 
 
 def trousers():
     """One piece: a waist that parts into two legs, gathered under the knee."""
     m = Mesh()
-    n, k = 34, 5  # points round one leg without the inner seam, and along the crotch
+    n, k = 44, 6  # points round one leg without the inner seam, and along the crotch
     a = np.linspace(0, np.pi, n + 1)
 
     def half(z, w, yf, yb, sq=2.2):
@@ -192,12 +193,19 @@ def trousers():
     rng = np.random.default_rng(8)
     ph = rng.random(4) * TAU
     rows = []
-    for z, xi, xo, yf, yb, g in LEGS:
+    table = spline(np.array(LEGS, float), 26)
+    for z, xi, xo, yf, yb, g in table:
+        g = max(g, 0)
         cx, cy, rx, ry = (xi + xo) / 2, (yf + yb) / 2, (xo - xi) / 2, (yb - yf) / 2
         b = np.r_[np.linspace(0, np.pi, n + 1) * 1.08 - 0.13, np.linspace(np.pi * 1.08 - 0.13, TAU - 0.13, k + 2)[1:-1]]
-        r = (np.abs(np.sin(b)) ** 2.2 + np.abs(np.cos(b)) ** 2.2) ** (-1 / 2.2)
-        f = 1 + g * (0.065 * np.cos(8 * b + ph[0]) + 0.04 * np.cos(13 * b + ph[1]) + 0.05 * np.cos(5 * b + ph[2]))
-        rows.append(np.stack([cx + rx * r * f * np.sin(b), cy - ry * r * f * np.cos(b), z + 2.5 * g * np.cos(3 * b + ph[3])], -1))
+        r = (np.abs(np.sin(b)) ** 2.3 + np.abs(np.cos(b)) ** 2.3) ** (-1 / 2.3)
+        f = 1 + g * (0.050 * np.cos(8 * b + ph[0]) + 0.035 * np.cos(13 * b + ph[1]) + 0.035 * np.cos(5 * b + ph[2]))
+        # Soft rolls where the cloth stacks up over the boots, and long creases that run down into them.
+        roll = 3.4 * np.sin((z - 128 - 5 * np.sin(b * 1.5 + 0.8) - 3 * np.sin(3 * b)) / 4.6) * np.exp(-((z - 138) / 11) ** 2) * (0.55 + 0.45 * np.cos(2 * b + 0.5))
+        drop = 2.4 * np.cos(4 * b + 1.1 + (z - 150) / 22) * smooth(122, 140, z) * smooth(186, 160, z)
+        q = np.stack([rx * r * f * np.sin(b), -ry * r * f * np.cos(b)], -1)
+        q = q + unit(q) * (roll + drop)[:, None]
+        rows.append(np.stack([cx + q[:, 0], cy + q[:, 1], z + 1.5 * g * np.cos(3 * b + ph[3])], -1))
     rows = np.array(rows)
     for side in (1, -1):
         s = np.array([side, 1, 1.0])

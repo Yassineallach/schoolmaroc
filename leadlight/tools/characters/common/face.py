@@ -62,7 +62,7 @@ def glints():
     return m
 
 
-def add_all(add, skin_arms, legs="Fabric_Undershirt"):
+def add_all(add, skin_arms, legs="Fabric_Undershirt", waist=0):
     rx, rz, px, pz, pup = IRIS
     add("Head", H.head(), "HEAD", ["Skin", "Mouth_Inside"], SKIN, "head", keys=head_keys())
     add("Ears", H.ear().both(), "HEAD", ["Skin"], two(tint=P.ear, soft=0.5, reach=3, depth=1.0), "skull")
@@ -73,7 +73,7 @@ def add_all(add, skin_arms, legs="Fabric_Undershirt"):
     add("Pupils", H.disc(px, pz, .5, (0, pup)).both(), "EYES", ["Eye_Pupil"], FINE, "eyes", 0)
     add("Eye_Highlights", glints(), "EYES", ["Eye_Highlight"], FINE, "skull", 0)
     add("Eyelashes", H.lashes().both(), "EYES", ["Lash"], FINE, "skull", keys=lash_keys())
-    add("Body_Trunk", B.trunk(), "BODY", ["Fabric_Undershirt"], CLOTH, "trunk")
+    add("Body_Trunk", B.trunk(waist), "BODY", ["Fabric_Undershirt", legs][:2 if waist else 1], CLOTH, "trunk")
     add("Body_Arms", B.arm().both(), "BODY", ["Skin" if skin_arms else "Fabric_Undershirt"], two(tint=lambda m: 0 * m.tags() + 0.1, soft=0.4) if skin_arms else CLOTH, "arm")
     add("Body_Legs", B.leg().both(), "BODY", [legs], CLOTH, "leg")
     h, n = B.hand()

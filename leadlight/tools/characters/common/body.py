@@ -6,7 +6,7 @@ from sew import cast, triangles
 from looks import BALL as BALL_EYE, HIP, KNEE, ANKLE, BALL_JOINT as BALL, TOE, CLAV, SHOULDER, ELBOW, WRIST, HAND, HAND_SIZE, TRUNK, ARM_R, LEG_R
 
 
-def trunk():
+def trunk(waist=0):
     """Rings: z, half width, front y, back y."""
     k = TRUNK
     a = np.linspace(0, 2 * np.pi, 28, endpoint=False)
@@ -15,9 +15,11 @@ def trunk():
     y = np.where(c[None] > 0, (k[:, 2:3] - k[:, 3:4]) / 2 * 1.0, (k[:, 2:3] - k[:, 3:4]) / 2) * c[None] + (k[:, 2:3] + k[:, 3:4]) / 2
     p = np.stack([k[:, 1:2] * s[None], y, k[:, :1].repeat(28, 1)], -1)
     m = Mesh()
-    g = m.grid(p, closed=True)
-    m.cap(g[0], flip=False, dome=2)
-    m.cap(g[-1], flip=True, dome=-1)
+    low = int(np.sum(k[:, 0] < waist))  # below it the cloth is that of the trousers
+    g = m.grid(p[:low + 1], 1 if low else 0, closed=True)
+    top = m.grid(p[low:], 0, closed=True)
+    m.cap(g[0], 1 if low else 0, flip=False, dome=2)
+    m.cap(top[-1], flip=True, dome=-1)
     return m
 
 

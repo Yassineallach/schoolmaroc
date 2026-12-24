@@ -13,7 +13,7 @@ def parts():
 
     def add(name, shape, where, mats, paint, move, sub=1, keys=None):
         out.append(dict(name=name, shape=shape, where="CHARACTER/" + where, mats=mats, paint=paint, move=move, sub=sub, keys=keys))
-    add_all(add, True, "Fabric_Slate")
+    add_all(add, True, "Fabric_Slate", 300)
     add("Hair_Cap", R.cap(), "HAIR", ["Hair_Under"], FINE, "skull")
     for k, m in R.locks().items():
         add(k, m, "HAIR", ["Hair_Brown"], lock_paint, k)

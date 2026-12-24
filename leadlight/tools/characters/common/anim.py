@@ -9,6 +9,7 @@ from lib import SCALE, smooth
 import body as B
 import clearance
 import drape
+import lining
 import skeleton as S
 from looks import FOOT_ENDS
 
@@ -229,7 +230,7 @@ class Puppet:
             pb["clavicle" + e].rotation_euler = (0, 0, r(p[s + "cl"]) * m)
             bone = self.rest["ctrl_foot" + e]
             at = Vector(((p[s + "x"] - S.NARROW) * m * SCALE, p[s + "y"] * SCALE, clear(p[s + "z"], r(p[s + "p"]), r(p[s + "t"])) * SCALE))
-            turn = Matrix.Rotation(r(p[s + "yaw"]) * m, 3, "Z") @ Matrix.Rotation(r(p[s + "p"]), 3, "X")
+            turn = Matrix.Rotation(r(p[s + "yaw"] - S.STRAIGHT) * m, 3, "Z") @ Matrix.Rotation(r(p[s + "p"]), 3, "X")
             pb["ctrl_foot" + e].matrix_basis = bone.inverted() @ (Matrix.Translation(at + bone.translation) @ turn.to_4x4() @ bone.to_3x3().to_4x4())
             pb["ball" + e].rotation_euler = (r(p[s + "t"]), 0, 0)
             pole = self.rest["ctrl_knee" + e]
@@ -255,7 +256,7 @@ class Puppet:
 
 class Cloth:
     """Points of all chains, with their rest places, pulled back by length, shape and solids."""
-    def __init__(self, puppet):
+    def __init__(self, puppet, parts):
         self.p = puppet
         R = puppet.rest
         self.chains, pts = [], []
@@ -270,12 +271,13 @@ class Cloth:
         self.x0 = np.array([tuple(q) for q in pts])
         n = len(pts)
         self.stiff, self.hang, self.keep = np.zeros(n), np.zeros(n), np.zeros(n)
-        self.fixed = np.zeros(n, bool)
+        self.fixed, self.panel = np.zeros(n, bool), np.zeros(n, bool)
         for name, bones, k, m, par, (a, h, d, _, _) in self.chains:
             way = np.linspace(0, 1, m)
             self.stiff[k:k + m] = a * (1.6 - way)
             self.hang[k:k + m], self.keep[k:k + m] = h, d
             self.fixed[k] = True
+            self.panel[k:k + m] = name.startswith(("skirt", "tail"))
         # Places that must stay out of the solids: joints, and the middles between them. Each is a
         # blend of two points, with a fixed offset for the outer edges of the broad tail.
         a, b, off, room = [], [], [], []
@@ -290,7 +292,8 @@ class Cloth:
                 watch(i, i, legs)
                 watch(i - 1, i, legs)
                 if wide:
-                    watch(i, i, 2, (s * wide * (i - k), -4 * (i - k), 6 * (i - k)))
+                    a0, a1 = np.array(wide) * [s, 1, 1]
+                    watch(i, i, 2, a0 + a1 * (i - k))
         self.wa, self.wb, self.off, room = np.array(a), np.array(b), np.array(off, float), np.array(room, float)
         w0 = (self.x0[self.wa] + self.x0[self.wb]) / 2 + self.off
         self.solids = []
@@ -302,6 +305,7 @@ class Cloth:
                 d = np.linalg.norm(w0 - q, axis=1)
                 self.solids.append((q, {b if b == "pelvis" else b + e: w for b, w in by.items()}, np.minimum(r + on, np.maximum(d - 0.5, 1))))
         self.x = self.v = None
+        self.under = lining.Lining(parts, self.chains, self.x0) if S.UNDER else None
 
     def carry(self, bone):
         m = self.p.pb[bone].matrix @ self.p.rest[bone].inverted()
@@ -338,6 +342,9 @@ class Cloth:
         if self.x is None:
             self.x, self.old = tgt.copy(), tgt.copy()
             last_tgt, last_balls = tgt, balls
+        across = self.carry("pelvis")[0][:, 0]
+        if self.under:
+            self.under.pose(self.carry)
         for s in range(subs):
             k = (s + 1) / subs
             T = last_tgt * (1 - k) + tgt * k
@@ -355,6 +362,11 @@ class Cloth:
                         one = self.wa[q] == self.wb[q]
                         np.add.at(self.x, self.wa[q], push)
                         np.add.at(self.x, self.wb[q][~one], push[~one])
+                if self.under:
+                    self.under.push(self.x)
+                # Coat panels rise over a thigh, they do not slip off to its side.
+                side = (self.x - T)[self.panel] @ across
+                self.x[self.panel] -= (side - np.clip(side, -S.SIDEWAYS, S.SIDEWAYS))[:, None] * across
                 self.x[:, 2] = np.maximum(self.x[:, 2], 3)
                 self.x[self.fixed] = T[self.fixed]
                 for name, bones, k0, m, par, _ in self.chains:
@@ -475,9 +487,10 @@ def make(rig, parts, only=None):
     todo = {n: a for n, a in ACTIONS.items() if not only or n in only}
     beats = {n: (lambda i, f=f, frames=frames, loop=loop: whole(f((i % frames) / frames if loop else max(i, 0) / frames))) for n, (f, frames, loop) in todo.items()}
     # A first look at the clothes tells how far the hands have to stay away.
-    looks = []
+    cloth, looks = Cloth(pup, parts), []
     for name, (_, frames, loop) in todo.items():
-        cloth, held, lt, lb = Cloth(pup), [], None, None
+        cloth.x = None
+        held, lt, lb = [], None, None
         for i in range(-20 if loop else 0, frames + 1):
             pup.body(beats[name](i))
             tgt, balls = cloth.targets(), cloth.spheres()
@@ -495,7 +508,8 @@ def make(rig, parts, only=None):
         act.use_fake_user = True
         rig.animation_data.action = act
         warm = max(2 * frames, 50) if loop else 14
-        cloth, state, lt, lb = Cloth(pup), None, None, None
+        cloth.x = None
+        state, lt, lb = None, None, None
         poses, backs = [], []
         for i in range(-warm, frames + 1):
             pup.body(give(beats[name](i), room, i % frames if loop else max(i, 0)))

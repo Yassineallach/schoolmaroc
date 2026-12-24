@@ -324,9 +324,9 @@ def cuff():
 
 
 # Boots.
-TURN = np.radians(13)
-FOOT = np.array([64.5, 13.5])  # where the axes of the boot stand
-ART = np.array([0.0, -4.0])  # the middle of the shaft on these axes
+TURN = np.radians(17)
+FOOT = np.array([79.0, 13.5])  # where the axes of the boot stand
+ART = np.array([-9.0, -4.0])  # the middle of the shaft on these axes
 
 
 def sole_line(n, grow=0.0):
@@ -345,6 +345,9 @@ def foot(p):
     return np.stack([FOOT[0] + x * c + y * s, FOOT[1] + x * s - y * c, z], -1)
 
 
+LEAN = 0.10  # the shaft leans in toward the knee
+
+
 def boot_rows(n=48):
     """The leather from the sole up the shaft, on the boot's own axes."""
     base = sole_line(n, -1.5)
@@ -352,17 +355,16 @@ def boot_rows(n=48):
     ell = lambda rx, rf, rb: np.stack([rx * np.sin(ang), np.where(np.cos(ang) > 0, rf, rb) * np.cos(ang)], -1) + ART
     # A round toe, a dip at the instep, a straight heel.
     fr = np.clip(np.cos(ang * 0.5), 0, 1) ** 3
-    top = np.concatenate([ell(20.5, 23.0, 23.0), np.full((n, 1), 66.0)], -1)
+    top = np.concatenate([ell(22.0, 24.0, 23.6), np.full((n, 1), 66.0)], -1)
     rows = []
     for sf, zf, sb, zb in ((0.0, 12, 0.0, 12), (-0.05, 18, -0.04, 18), (-0.055, 25, -0.02, 25), (0.0, 31.5, 0.06, 32), (0.12, 36.5, 0.22, 38), (0.30, 39.5, 0.42, 44), (0.50, 42.5, 0.62, 49), (0.70, 47.5, 0.80, 54), (0.88, 55.5, 0.93, 60)):
         k = (sf * fr + sb * (1 - fr))[:, None]
         z = zf * fr + zb * (1 - fr)
         rows.append(np.concatenate([base * (1 - k) + top[:, :2] * k, z[:, None]], -1))
     rows.append(top)
-    lean = lambda z: np.array([0, 0.0])
-    for z, rx, rf, rb in ((76, 20.4, 22.6, 23.2), (88, 21.0, 23.0, 24.0), (98, 21.4, 23.4, 24.4), (107, 21.6, 23.6, 24.6), (111, 21.4, 23.4, 24.4)):
+    for z, rx, rf, rb in ((76, 21.8, 23.8, 23.8), (88, 22.2, 24.2, 24.6), (98, 22.2, 24.2, 24.8), (107, 21.8, 23.8, 24.8), (111, 21.4, 23.4, 24.4)):
         crease = 0.7 * np.sin(ang * 3 + z / 5) * smooth(116, 100, z)
-        e = ell(rx, rf, rb)
+        e = ell(rx, rf, rb) - [LEAN * (z - 66), 0]
         rows.append(np.concatenate([e + unit(e - ART) * crease[:, None], np.full((n, 1), float(z))], -1))
     return np.array(rows)
 
@@ -378,7 +380,7 @@ def boot():
     m = Mesh()
     n = 48
     p = boot_rows(n)
-    q = p[-1] * [0.88, 0.88, 1] + np.r_[ART * 0.12, 0.4]
+    q = p[-1] * [0.88, 0.88, 1] + np.r_[(ART - [LEAN * 45, 0]) * 0.12, 0.4]
     m.grid(foot(np.concatenate([p, q[None], (q - [0, 0, 14])[None]])), 0, closed=True, flip=False)
     tri = triangles(boot_upper())
     # The cap over the toes is a second layer of leather with a raised edge.
@@ -433,21 +435,21 @@ def boot_cuff():
     m = Mesh()
     n = 49
     a = np.linspace(-np.pi - 0.05, np.pi + 0.05, n)  # the ends lap behind
-    c = lambda r, z, k=1.12: foot(np.stack([(r + 0.8 * a / np.pi) * np.sin(a) + ART[0], (r + 0.8 * a / np.pi) * k * np.cos(a) + ART[1], np.broadcast_to(z, n)], -1))
+    c = lambda r, z, k=1.12: foot(np.stack([(r + 0.8 * a / np.pi) * np.sin(a) + ART[0] - LEAN * (np.broadcast_to(z, n) - 66), (r + 0.8 * a / np.pi) * k * np.cos(a) + ART[1], np.broadcast_to(z, n)], -1))
     # Notch: the fold parts in a V in front.
     gap = np.exp(-(a / 0.24) ** 2)
-    low = 79.0 + 27 * np.clip(1 - np.abs(a) / 0.34, 0, 1) - 3.0 * np.exp(-((np.abs(a) - 0.5) / 0.2) ** 2) + 1.2 * np.sin(4 * a)
-    rows = [c(20.8, 101.0), c(21.4, 107.0), c(22.8, 111.2), c(25.2, 112.6), c(27.6, 110.8), c(28.6, 107.0)]
+    low = 83.5 + 24 * np.clip(1 - np.abs(a) / 0.36, 0, 1) - 2.5 * np.exp(-((np.abs(a) - 0.5) / 0.2) ** 2) + 1.2 * np.sin(4 * a)
+    rows = [c(20.8, 101.0), c(21.4, 107.0), c(22.8, 111.2), c(24.8, 112.4), c(26.8, 110.6), c(27.4, 107.0)]
     for t in (0.3, 0.62, 0.9, 1.0):
-        rows.append(c(28.6 + 3.2 * t - 2.0 * gap * t + 0.8 * np.sin(5 * a + 1) * t, 107 * (1 - t) + low * t))
+        rows.append(c(27.4 + 2.0 * t - 2.0 * gap * t + 0.8 * np.sin(5 * a + 1) * t, 107 * (1 - t) + low * t))
     p = np.array(rows)
     m.cloth(p, 2.0, 1, flip=False)
-    rounded(m, p[-1][1:-1] + [0, 0, 1.6], 1.1, 0.9, unit((p[-1][1:-1] - foot(np.array([*ART, 95.]))) * [1, 1, 0]), 0, n=6)
+    rounded(m, p[-1][1:-1] + [0, 0, 1.6], 1.1, 0.9, unit((p[-1][1:-1] - foot(np.array([ART[0] - LEAN * 29, ART[1], 95.]))) * [1, 1, 0]), 0, n=6)
     # The legging between the boot and the trousers, wound in three turns.
     b = np.linspace(0, TAU, 32, endpoint=False)
     rows = []
-    knee = np.array([56.5, 7.0])
-    ank = foot(np.array([*ART, 0.0]))[:2]
+    knee = np.array([58.5, 9.5])
+    ank = foot(np.array([ART[0] - LEAN * 34, ART[1], 0.0]))[:2]
     for z, r in ((104, 18.5), (109, 19.0), (112, 20.2), (116, 20.6), (119, 19.6), (120.5, 20.6), (125, 20.8), (128, 19.8), (133, 19.0), (138, 18)):
         k = (z - 100) / 38
         q = ank * (1 - k) + knee * k
@@ -456,13 +458,33 @@ def boot_cuff():
     return m
 
 
+def over(m, at, axis, front, half):
+    """The strap over the instep. Both ends run down to the heel, so it is open behind."""
+    ax, f = unit(axis), unit(front)
+    s = np.cross(ax, f)
+    a = np.linspace(-1.95, 1.95, 40)
+    d = np.cos(a)[:, None] * f + np.sin(a)[:, None] * s
+    tri = triangles(boot_upper())
+    # The strap rests on the highest of three lines across its width.
+    r = np.max([np.linalg.norm(cast(tri, at + ax * w, d) - at - ax * w, axis=-1) for w in (-half * 0.7, 0, half * 0.7)], 0)
+    for _ in range(4):
+        r[1:-1] = r[1:-1] * 0.5 + 0.25 * (r[2:] + r[:-2])
+    p = at + d * (r + 0.7)[:, None]
+    rounded(m, p, half, 1.5, d, 1, flat=0.35, n=12)
+    top = p + d * 1.4
+    return lambda ang: np.stack([np.interp((np.asarray(ang) + np.pi) % TAU - np.pi, a, q) for q in top.T], -1)
+
+
 def boot_straps():
     """Two buckled straps: one round the ankle, one over the instep down to the heel. Slots: leather, cuff, bronze."""
     m = Mesh()
     up = lambda *v: foot(np.array(v, float)) - foot(np.zeros(3))
-    for at, axis, half, look, buckle in (((*ART, 66.0), (0.10, -0.06, 1), 6.2, (0.55, 0.84, 0), (0.60, 0.80, 0)), ((0, -1.0, 34.0), (0.10, 0.80, -0.60), 5.4, (0.1, 0.5, 0.8), (0.88, 0.1, 0.35))):
+    for at, axis, half, look, buckle in (((ART[0], ART[1], 62.5), (-0.16, 0.0, 1), 6.4, (0.55, 0.84, 0), (0.72, 0.69, 0)), ((-1.0, 3.0, 26.0), (0.0, -0.50, 0.87), 5.3, (0, 0.87, 0.50), (0.80, 0.52, 0.30))):
         o, ax = foot(np.array(at)), up(*axis)
-        ring = loop(m, o, ax, up(*look), "boot", half, 2.0, 1, n=44, out=0.5, tight=at[2] < 50)
+        if at[2] > 50:
+            ring = loop(m, o, ax, up(*look), "boot", half, 2.0, 1, n=44, out=0.5)
+        else:
+            ring = over(m, o, ax, up(*look), half)
         ax = unit(ax)
         f = unit(up(*look) - ax * np.dot(up(*look), ax))
         s = np.cross(ax, f)

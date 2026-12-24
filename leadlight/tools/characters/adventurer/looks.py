@@ -41,8 +41,8 @@ LASH, LASH_LOW, WING = 1.15, 0.45, 0.4
 EAR_DEEP, SMILE = 2.0, 3.0
 
 # Joints of the character's left side. The rig uses the same numbers.
-HIP, KNEE, ANKLE = np.array([22.0, 4, 205]), np.array([53.0, 3, 128]), np.array([65.0, 18, 50])
-BALL_JOINT, TOE = np.array([74.7, -21, 11]), np.array([81.0, -46, 9])
+HIP, KNEE, ANKLE = np.array([22.0, 4, 205]), np.array([56.0, 6, 128]), np.array([69.5, 17, 50])
+BALL_JOINT, TOE = np.array([90.0, -22, 11]), np.array([97.5, -46.5, 9])
 FOOT_ENDS = 34, 35  # the tip of the toes ahead of the ball, the heel behind the ankle
 CLAV, SHOULDER = np.array([9.0, -4, 396]), np.array([46.0, 5, 384])
 ELBOW, WRIST = np.array([91.0, 9, 332]), np.array([128.0, 7, 290])

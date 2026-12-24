@@ -120,12 +120,15 @@ def weights(move, p, t):
     return limited(RULES[move](p, t), p, move)
 
 
-# Stiffness, how far it hangs, how much speed it keeps, room to the legs, and how far its outer edge reaches.
-SPEC = {"skirt": (.10, .35, .86, 3, 0), "tail": (.10, .45, .88, 4, 9), "tassel": (.05, .95, .92, 0, 0), "ribbon": (.22, .15, .86, 0, 0)}
+# Stiffness, how far it hangs, how much speed it keeps, room to the legs, and where its outer edge is: a shift and one more for each bone.
+SPEC = {"skirt": (.10, .35, .86, 3, 0), "tail": (.10, .45, .88, 4, ((0, 0, 0), (9, -4, 6))), "tassel": (.05, .95, .92, 0, 0), "ribbon": (.22, .15, .86, 0, 0)}
 HAIR_SWAY = {"hair_top": .5, "hair_back": .8, "hair_side_l": 1, "hair_side_r": 1, "hair_bangs_l": .9, "hair_bangs_r": .9, "hair_ahoge_01": 1.4, "hair_ahoge_02": 2.2}
 # Round shapes the cloth keeps clear of: place at rest, the bones that carry it, radius.
 SOLIDS = [((36, 4, 240), {"thigh": .45, "pelvis": .55}, 50), ((47, 5, 200), {"thigh": .85, "pelvis": .15}, 54), ((52, 4, 165), {"thigh": .75, "calf": .25}, 55), ((54, 6, 132), {"calf": .6, "thigh": .4}, 51), ((53, 8, 92), {"calf": 1}, 27), ((56, 6, 40), {"foot": 1}, 24),
           ((60, 4, 362), {"upperarm": 1}, 21), ((74, 5, 341), {"upperarm": 1}, 23), ((86, 4, 322), {"lowerarm": .6, "upperarm": .4}, 26), ((106, -2, 296), {"lowerarm": 1}, 20), ((120, -6, 268), {"hand": 1}, 13)]
 NEAR_HANDS = ()  # his cape gives way instead
+UNDER, PANELS = None, ()
+SIDEWAYS = 99  # how far a panel may swing to the side of where its thigh takes it
+STRAIGHT = 0
 NARROW = 0  # how much closer the feet stand in the actions than in the rest pose
 LOOSE = "cape, skirts, tail, tassels, ribbons, hair"
