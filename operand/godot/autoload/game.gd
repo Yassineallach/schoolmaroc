@@ -260,7 +260,7 @@ func finish_run(replaced := false) -> void:
 			profile["win_streak"] = int(profile.get("win_streak", 0)) + 1
 		elif not run.won and not replaced:
 			profile["win_streak"] = 0
-		profile["best_streak"] = maxi(int(profile.get("best_streak", 0)), int(profile["win_streak"]))
+		profile["best_streak"] = maxi(int(profile.get("best_streak", 0)), int(profile.get("win_streak", 0)))
 		var plays: Dictionary = profile.get("pattern_plays", {})
 		var banked: Dictionary = run.stats.get("banked", {})
 		for e in catalog["patterns"]:

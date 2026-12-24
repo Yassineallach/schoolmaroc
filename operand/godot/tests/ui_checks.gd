@@ -156,6 +156,7 @@ func _ready() -> void:
 	Game.store.flush()
 	var lines0 := int(Game.profile.get("career", {}).get("lines", 0))
 	Game.run = null
+	Game.profile.erase("win_streak")      # a new player has none yet
 	Game.new_run("draft", "CHECKNEW")
 	check(int(Game.profile.get("career", {}).get("lines", 0)) == lines0 + 7, "a replaced saved run still counts for the career")
 	Game.run = keep_run
