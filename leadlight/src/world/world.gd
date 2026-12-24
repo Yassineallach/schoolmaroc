@@ -10,7 +10,6 @@ signal window_wanted(island: int)
 
 const SPEED := 4.6
 const FIND_RANGE := 3.4
-const CLOUDS := 183.0  # how far the field of clouds reaches
 const SIGHT := 2  # islands to be seen before and behind the player
 const SLICE := 5000  # microseconds in a frame for building what comes near
 
@@ -36,7 +35,6 @@ var _misty := -1
 var _figure: Hero
 var _sea: ShaderMaterial
 var _water: MeshInstance3D
-var _cloud: ShaderMaterial
 var _pane: ShaderMaterial
 var _spent := 0.0
 var _frames := 0
@@ -48,8 +46,6 @@ var _dust: CPUParticles3D
 var _puff: CPUParticles3D  # when he lands
 var _pace := 0.0  # share of full speed
 var _hop := INF  # seconds since a jump for joy
-var _clouds: MultiMeshInstance3D
-var _puff_places: Array[Transform3D] = []
 var _heaven: ProceduralSkyMaterial
 var _air: Environment
 var _weather := {}
@@ -144,7 +140,8 @@ func _sky() -> void:
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_DEPTH
 	env.fog_depth_begin = 24
-	env.fog_depth_end = 95
+	env.fog_depth_end = 150
+	env.fog_depth_curve = 2.4
 	env.fog_sky_affect = 0.0
 	var holder := WorldEnvironment.new()
 	holder.environment = env
@@ -167,27 +164,6 @@ func _sky() -> void:
 	add_child(sea)
 	_water = sea
 
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 5
-	_cloud = _builder.models.material("cloud", {"skin": _builder.models.picture("cloud")})
-	for k in 90:
-		var wide := rng.randf_range(7, 17)
-		_puff_places.append(Transform3D(Basis.from_scale(Vector3(wide, wide * 0.55, 1)), Vector3(rng.randf_range(-70, 70), rng.randf_range(-19, -10), rng.randf_range(-CLOUDS, 0))))
-	_clouds = _puffs(_puff_places, _cloud)
-	add_child(_clouds)
-
-
-## The same clouds lie around every island, moved along by whole fields of them.
-func _spread_clouds() -> void:
-	var near := me.y + 18
-	var places: Array[Transform3D] = []
-	for t in _puff_places:
-		t.origin.z = near - fposmod(near - t.origin.z, CLOUDS)
-		places.append(t)
-	places.sort_custom(func(a: Transform3D, b: Transform3D) -> bool: return a.origin.z < b.origin.z)
-	for k in places.size():
-		_clouds.multimesh.set_instance_transform(k, places[k])
-
 
 ## Another chapter has another sky.
 func _change_weather(slowly: bool) -> void:
@@ -205,19 +181,10 @@ func _change_weather(slowly: bool) -> void:
 		_heaven.ground_horizon_color = tint.call("haze")
 		_heaven.ground_bottom_color = tint.call("haze")
 		_air.fog_light_color = tint.call("haze")
-		_air.fog_depth_end = lerpf(from.get("far", 95.0), to.get("far", 95.0), k)
 		_air.ambient_light_color = tint.call("fill")
 		_air.ambient_light_energy = lerpf(from.soft, to.soft, k)
-		for m: ShaderMaterial in [_sea, _cloud]:
-			for each: Array in [["lit", "cloud", "fffaf0" if m == _sea else "fffcf5"], ["shade", "deep", "5ca1db" if m == _sea else "99c2eb"], ["glow", "glow", ""]]:
-				var plain: String = each[2] if each[2] else (from if from.has("glow") else to).get("glow", "ffffff")
-				m.set_shader_parameter(each[0], Color(from.get(each[1], plain)).lerp(Color(to.get(each[1], plain)), k))
-			m.set_shader_parameter("much", lerpf(float(from.has("glow")), float(to.has("glow")), k))
-		# A story sky has its banks of cloud in the sea, and no others.
-		var story := lerpf(from.get("story", 0.0), to.get("story", 0.0), k)
-		_sea.set_shader_parameter("story", story)
-		_cloud.set_shader_parameter("show", 1.0 - story)
-		_air.fog_depth_curve = 1.0 + 1.4 * story
+		for key: String in ["cream", "rose", "shade", "deep", "glow"]:
+			_sea.set_shader_parameter(key, tint.call(key))
 		_sun.light_color = tint.call("sun")
 		_sun.light_energy = lerpf(from.bright, to.bright, k)
 	if slowly:
@@ -280,7 +247,6 @@ func _arrive(slowly := true) -> void:
 	Sound.chapter(Isles.chapter(island))
 	atlas.stand_on(island, _open)
 	_water.position = Vector3(0, -24, me.y - 70)
-	_spread_clouds()
 	_change_weather(slowly)
 
 
@@ -488,7 +454,7 @@ func set_daylight(i: int, k: float) -> void:
 
 func lay_wave(i: int, m: ShaderMaterial) -> void:
 	var own: Dictionary = _builder.mats[i]
-	for each: ShaderMaterial in [own.ground, own.cliff, own.Story_Rock, own.dressed] if own.has("Story_Rock") else [own.ground, own.ink, own.cliff.next_pass]:
+	for each: ShaderMaterial in [own.ground, own.crags, own.Story_Rock, own.dressed]:
 		each.next_pass = m
 
 
@@ -596,10 +562,9 @@ func _lay_panes(i: int) -> void:
 	_tiles[i].set_meta("made", now)
 	_tiles[i].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_tiles[i])
-	if Isles.look(i).get("story", false):
-		var left: Array = Levels.by_island[i].filter(func(id: String) -> bool: return not Save.is_solved(id))
-		if not left.is_empty():
-			_tiles[i].add_child(_make_glints(left))
+	var left: Array = Levels.by_island[i].filter(func(id: String) -> bool: return not Save.is_solved(id))
+	if not left.is_empty():
+		_tiles[i].add_child(_make_glints(left))
 
 
 ## A thin beam on each pane that is still to be mended.
@@ -650,7 +615,7 @@ func _build_glass(i: int) -> void:
 				var fall: Array[Vector3] = []
 				for q: Vector3 in [pts[j], pts[n - 1 - j], pts[n - 2 - j], pts[j + 1]]:
 					fall.append(Vector3(q.x + (q.y - h) * 0.22, h + 0.03, at.z + 0.7 + (q.y - h) * 0.72))
-				pool.quad(fall[0], fall[1], fall[2], fall[3], Color(c, 0.34))
+				pool.quad(fall[0], fall[1], fall[2], fall[3], Color(c, 0.16 if Isles.look(i).get("snow", false) else 0.24))
 	# The lead behind the shards shows through the gaps between them.
 	var lead := MeshKit.new()
 	var s := IslandBuilder.window_size(i)
@@ -680,8 +645,6 @@ func _process(dt: float) -> void:
 	_keep_up()
 	if not visible:
 		return
-	if not Motion.still():
-		_clouds.position.x = sin(Time.get_ticks_msec() * 0.00004) * 6
 	if active:
 		_steer(dt)
 		_keep_pace(dt)

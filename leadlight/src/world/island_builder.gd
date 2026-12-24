@@ -6,8 +6,8 @@ const BRICK := Color("eadcc8")
 const WOOD := Color("d6bd9c")
 const SLATE := Color("d5dde2")
 const BRASS := Color("f0c25c")
-## Too flat, too small or too low down for a shadow that anyone would miss.
-const NO_SHADOW: Array[String] = ["Pebble", "RockPath", "Fern", "Plant", "Flower", "Prop_Vine", "Window", "Door", "Bucket"]
+## Too flat, too small or too low down for a shadow that anyone would miss. Crags lean on rock that casts it for them.
+const NO_SHADOW: Array[String] = ["Story_Crag", "Pebble", "Fern", "Plant", "Flower", "Prop_Vine", "Window", "Door", "Bucket"]
 const GLASS: Array[Color] = [Color("ee6a56"), Color("ffc452"), Color("66aeee"), Color("7ccf92"), Color("b98ae6"), Color("ffa2c0"), Color("66d0cc")]
 const RIM := 96  # steps around the edge of an island
 
@@ -20,7 +20,6 @@ const AIRY := ["puff", "flame", "flag"]  # these cast no shadow
 const HURRY := 1 << 50
 var _until := 0  # when the work has to pause, in microseconds
 var _wind := 1.0
-var _story := false  # whether the island being built is drawn like a storybook
 var _loose: Array = []  # moving parts of the island being built, as [place, how it moves, kits, places]
 
 
@@ -61,7 +60,6 @@ func land(i: int) -> Node3D:
 		await _aside(func() -> void: plan.merge(atlas.plan(i)))
 		atlas.keep(i, plan)
 	await _breathe()
-	_story = Isles.look(i).get("story", false)
 	mats[i] = models.set_for(i)
 	_blow(i)
 	var root := Node3D.new()
@@ -85,8 +83,7 @@ func land(i: int) -> Node3D:
 		await _breathe()
 	_window_frame(kits, places, i)
 	await _breathe()
-	_path(places, i, rng)
-	_boulders(places, i, rng)
+	_clad_rim(places, i, rng)
 	var town := {}  # model -> [place, tint], joined by material
 	if atlas.plots.has(i):
 		await Mason.new(self, atlas.plots[i]).build(root, kits, places, town, rng)
@@ -185,11 +182,8 @@ func _h(i: int) -> float:
 
 
 func _put(places: Dictionary, id: String, at: Vector3, size: float, turn := 0.0, stretch := Vector3.ONE) -> void:
-	if _story:
-		var other := models.told(id)
-		id = other[0]
-		size *= other[1]
-	places.get_or_add(id, []).append(Transform3D(Basis(Vector3.UP, turn).scaled_local(stretch * size), at))
+	var other := models.told(id)
+	places.get_or_add(other[0], []).append(Transform3D(Basis(Vector3.UP, turn).scaled_local(stretch * size * other[1]), at))
 
 
 ## Clads a wall of rock with broken columns, from "top" down. "out" points away from the wall.
@@ -201,10 +195,14 @@ func clad(places: Dictionary, at: Vector2, out: Vector2, top: float, tall: float
 
 ## Points among the leaves of a tree where fruit can hang.
 func _twigs(id: String) -> PackedVector3Array:
+	var out := PackedVector3Array()
 	for part: Dictionary in models.parts(id):
-		if String(part.kind).begins_with("Leaves"):
-			return part.verts
-	return PackedVector3Array([Vector3.UP * 5])
+		if part.kind == "Story_Leaf":
+			for k in part.verts.size():
+				# The lobes inside the crown take the middle of the picture.
+				if part.uvs[k] != Vector2(0.5, 0.5) and part.verts[k].y < 4.2:
+					out.append(part.verts[k])
+	return out
 
 
 ## Ways between the bridges, the middle and the great window, as [from, to].
@@ -245,12 +243,12 @@ func _ground(i: int) -> MeshInstance3D:
 			for v: Array in ([a, c, b, a, d, c] if step else [a, d, c]):
 				kit.point(v[0], v[1], Color.WHITE)
 	var season := Isles.look(i)
-	if _story:
-		mats[i].ground = models.material("story_ground", {"turf": models.picture("story_turf"), "noise": models.picture("noise"), "low": Color(season.ground[0]), "high": Color(season.ground[1]),
-				"worn_map": await _worn_map(i), "area": Vector3(centre.x - Atlas.SPOTS[i].r * 1.2, centre.y - Atlas.SPOTS[i].r * 1.2, Atlas.SPOTS[i].r * 2.4)})
-		return kit.node(mats[i].ground)
-	mats[i].ground = models.material("ground", {"noise": models.picture("noise"), "cobble": models.picture("cobble"), "low": Color(season.ground[0]), "high": Color(season.ground[1]),
+	mats[i].ground = models.material("ground", {"turf": models.picture("story_turf"), "noise": models.picture("noise"), "cobble": models.picture("cobble"),
+			"low": Color(season.ground[0]), "high": Color(season.ground[1]), "snow": float(season.get("snow", false)), "paving": Color(season.rock[0]).lerp(Color("a8a29a"), 0.35),
 			"worn_map": await _worn_map(i), "area": Vector3(centre.x - Atlas.SPOTS[i].r * 1.2, centre.y - Atlas.SPOTS[i].r * 1.2, Atlas.SPOTS[i].r * 2.4)})
+	for key: String in ["dust", "petals"]:
+		if season.has(key):
+			mats[i].ground.set_shader_parameter(key, Color(season[key]))
 	return kit.node(mats[i].ground)
 
 
@@ -280,55 +278,8 @@ func _worn_map(i: int) -> ImageTexture:
 	return ImageTexture.create_from_image(Image.create_from_data(side, side, false, Image.FORMAT_RG8, bytes))
 
 
-## The underside narrows to a ragged point, in ledges.
+## The underside: blocks and ledges that end in several teeth.
 func _cliff(i: int) -> MeshInstance3D:
-	var centre: Vector2 = Atlas.SPOTS[i].at
-	var h := _h(i)
-	var depth: float = Atlas.SPOTS[i].r * 1.05
-	var plot: Plot = atlas.plots.get(i)
-	if Atlas.RIMS.has(i):
-		return await _broken_cliff(i)
-	var levels := 16
-	var noise := FastNoiseLite.new()
-	noise.seed = 40 + i
-	noise.frequency = 0.16
-	noise.fractal_type = FastNoiseLite.FRACTAL_RIDGED
-	noise.fractal_octaves = 3
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for l in levels + 1:
-		await _breathe()
-		var f := float(l) / levels
-		for s in RIM:
-			var a := TAU * s / RIM
-			var out := Vector2.from_angle(a)
-			var edge := Atlas.rim(i, a)
-			var wide := edge * (1.0 - pow(f, 1.5)) + 0.05
-			var y := h - 0.12 - depth * f * (1.0 + 0.16 * sin(a * 3 + i))
-			var n := noise.get_noise_3d(out.x * edge * 1.1, y * 1.7, out.y * edge * 1.1)
-			wide *= 1.0 + n * 0.2 * minf(1.0, f * 6)
-			if l < 3:
-				wide = minf(wide, edge - 0.02 * l)
-			if l == 0 and plot and plot.wet(centre + out * edge, 0.35):
-				y -= 0.3
-			tool.add_vertex(_v(centre + out * wide, y))
-	for l in levels:
-		for s in RIM:
-			var t := (s + 1) % RIM
-			for k: int in [l * RIM + s, (l + 1) * RIM + t, l * RIM + t, l * RIM + s, (l + 1) * RIM + s, (l + 1) * RIM + t]:
-				tool.add_index(k)
-	tool.generate_normals()
-	mats[i].cliff = models.material("cliff", {"noise": models.picture("noise"),
-			"grass": Color(Isles.look(i).ground[0]).lerp(Color(Isles.look(i).ground[1]), 0.35), "top": h, "depth": depth})
-	mats[i].cliff.next_pass = models.material("ink", {"own_normals": 1.0})
-	var m := MeshInstance3D.new()
-	m.mesh = tool.commit()
-	m.material_override = mats[i].cliff
-	return m
-
-
-## The same under an island with corners: blocks and ledges that end in several teeth.
-func _broken_cliff(i: int) -> MeshInstance3D:
 	var centre: Vector2 = Atlas.SPOTS[i].at
 	var h := _h(i)
 	var depth: float = Atlas.SPOTS[i].r * 1.05
@@ -356,7 +307,7 @@ func _broken_cliff(i: int) -> MeshInstance3D:
 			for k in 2:
 				var f := float(l + k) / levels
 				var wide := edge * maxf(0.0, 1.0 - pow(f, 1.7) + step * (1.0 - f)) * (0.985 if k else 1.0)
-				var y := h - 0.12 - deep * f
+				var y := h - 0.3 - deep * f
 				if l + k == 0 and plot.wet(centre + out * edge, 0.35):
 					y -= 0.3
 				ends.append(_v(centre + out * wide, y))
@@ -365,29 +316,10 @@ func _broken_cliff(i: int) -> MeshInstance3D:
 		rings.append(high)
 		rings.append(low)
 	var kit := MeshKit.new()
-	var season := Isles.look(i)
-	mats[i].cliff = mats[i].crags
 	await _aside(func() -> void:
 		Mason._skin(kit, rings, false, depth)
 		kit.fold())
-	return kit.node(mats[i].cliff)
-
-
-## Boulders that stick out of the cliff just below the grass.
-func _boulders(places: Dictionary, i: int, rng: RandomNumberGenerator) -> void:
-	if _story:
-		_clad_rim(places, i, rng)
-		return
-	var count := int(Atlas.SPOTS[i].r * 2.4)
-	for k in count:
-		var a := TAU * (k + rng.randf_range(-0.3, 0.3)) / count
-		var at: Vector2 = Atlas.SPOTS[i].at + Vector2.from_angle(a) * (Atlas.rim(i, a) - rng.randf_range(0.5, 0.9))
-		if atlas.plots.has(i) and atlas.plots[i].wet(at, 0.9):
-			continue
-		var size := rng.randf_range(0.55, 1.0)
-		var tall := size * rng.randf_range(1.0, 1.7)
-		# The rocks are two units tall, and their tops stay below the grass.
-		_put(places, "Rock_Medium_%d" % rng.randi_range(1, 3), _v(at, _h(i) - rng.randf_range(0.7, 2.6) - tall * 2), size, rng.randf() * TAU, Vector3(1, tall / size, 1))
+	return kit.node(mats[i].crags)
 
 
 ## Two rows of broken columns under the edge of the grass.
@@ -400,32 +332,17 @@ func _clad_rim(places: Dictionary, i: int, rng: RandomNumberGenerator) -> void:
 			var here := Vector2.from_angle(a) * edge
 			var ahead := Vector2.from_angle(a + 0.08) * Atlas.rim(i, a + 0.08)
 			var out := (ahead - here).normalized().orthogonal()
-			var wide := rng.randf_range(2.2, 3.6)
+			var wide := rng.randf_range(2.8, 4.3)
 			if not (atlas.plots[i].wet(centre + here, 0.8) and row == 0):
 				clad(places, centre + here * (0.8 if row else 1.0) - out * 0.35, out, _h(i) - (3.0 if row else 0.1), rng.randf_range(3.2, 5.4), wide, rng.randf_range(1.2, 2.2), rng)
 			a += wide * (0.62 if row else 0.5) / edge
 
 
-func _path(places: Dictionary, i: int, rng: RandomNumberGenerator) -> void:
-	if _story:
-		return
-	var laid: Array[Vector2] = []
-	for w: Array in _ways(i):
-		var steps := int((w[0] as Vector2).distance_to(w[1]) / 0.95)
-		for k in steps + 1:
-			var p: Vector2 = (w[0] as Vector2).lerp(w[1], float(k) / maxi(1, steps)) + Vector2(rng.randf_range(-0.12, 0.12), rng.randf_range(-0.12, 0.12))
-			if laid.any(func(q: Vector2) -> bool: return p.distance_to(q) < 0.85) or (atlas.plots.has(i) and not atlas.plots[i].grows(p)):
-				continue
-			laid.append(p)
-			_put(places, "RockPath_Round_Small_%d" % rng.randi_range(1, 3), _on(p) - Vector3(0, 0.01, 0), rng.randf_range(0.95, 1.1), rng.randf() * TAU)
-
-
 func _altar(kits: Dictionary, places: Dictionary, at: Vector3, rng: RandomNumberGenerator) -> void:
 	var kit: MeshKit = kits.dressed
-	var stone := Color("d9d6d2") if _story else STONE
-	kit.lathe(at, [Vector2(0.78, -0.05), Vector2(0.78, 0.09), Vector2(0.73, 0.14), Vector2(0.55, 0.14)], stone.darkened(0.12), 8, false, PI / 8)
-	kit.lathe(at, [Vector2(0.58, 0.14), Vector2(0.58, 0.22), Vector2(0.4, 0.32), Vector2(0.34, 0.6), Vector2(0.48, 0.74), Vector2(0.48, 0.78)], stone, 8, false, PI / 8)
-	kit.box(at + Vector3(0, 0.76, -0.02), Vector3(1.0, 0.13, 0.74), stone.lightened(0.15))
+	kit.lathe(at, [Vector2(0.78, -0.05), Vector2(0.78, 0.09), Vector2(0.73, 0.14), Vector2(0.55, 0.14)], STONE.darkened(0.12), 8, false, PI / 8)
+	kit.lathe(at, [Vector2(0.58, 0.14), Vector2(0.58, 0.22), Vector2(0.4, 0.32), Vector2(0.34, 0.6), Vector2(0.48, 0.74), Vector2(0.48, 0.78)], STONE, 8, false, PI / 8)
+	kit.box(at + Vector3(0, 0.76, -0.02), Vector3(1.0, 0.13, 0.74), STONE.lightened(0.15))
 	for k in 3:
 		var a := rng.randf() * TAU
 		_put(places, "Pebble_Round_%d" % [1, 3][k % 2], at + Vector3(cos(a), 0, sin(a)) * rng.randf_range(0.85, 1.1), rng.randf_range(0.5, 0.9), a)
@@ -581,9 +498,10 @@ func _prop(kits: Dictionary, places: Dictionary, p: Dictionary, i: int, rng: Ran
 		"apple":
 			var id: String = "CommonTree_%d" % [3, 5][rng.randi() % 2]
 			_put(places, id, at, s * 0.36, p.turn)
-			var twigs := _twigs(id)
+			var tree := models.told(id)
+			var twigs := _twigs(tree[0])
 			for k in 11:
-				var fruit := at + (twigs[rng.randi() % twigs.size()] * 0.36 * s).rotated(Vector3.UP, p.turn)
+				var fruit: Vector3 = at + (twigs[rng.randi() % twigs.size()] * 0.36 * s * tree[1]).rotated(Vector3.UP, p.turn)
 				kits.cloth.lathe(fruit, [Vector2(0.0, -0.09), Vector2(0.085, -0.04), Vector2(0.09, 0.04), Vector2(0.0, 0.09)], Color("e8412e"), 7)
 		"basket":
 			dressed.lathe(at, [Vector2(0.2, -0.02), Vector2(0.3, 0.3), Vector2(0.33, 0.32), Vector2(0.33, 0.38), Vector2(0.26, 0.38), Vector2(0.24, 0.28)], Color("e6b877"), 10)
@@ -1561,11 +1479,9 @@ func _window_frame(kits: Dictionary, places: Dictionary, i: int) -> void:
 func _scatter(root: Node3D, i: int, rng: RandomNumberGenerator) -> void:
 	var r: float = Atlas.SPOTS[i].r
 	var sights: Array = Isles.LIST[i].sights
-	var kinds := [["Grass_Common_Short", 3.4, 0.32, 0.5], ["Grass_Wispy_Short", 0.8, 0.3, 0.46], ["Clover_1", 0.3, 0.25, 0.4],
-			["Flower_3_Group" if i % 2 else "Flower_4_Group", 0.6 if "rose" in sights else 0.12 if "crag" in sights else 0.3, 0.24, 0.36], ["Pebble_Round_1", 0.3, 0.5, 1.0],
+	var kinds := [["Grass_Common_Short", 1.5, 0.18, 0.3], ["Clover_1", 0.28, 0.28, 0.42],
+			["Flower_3_Group" if i % 2 else "Flower_4_Group", 0.6 if "rose" in sights else 0.12 if "crag" in sights else 0.35, 0.2, 0.32], ["Pebble_Round_1", 0.4, 0.5, 1.0],
 			["Mushroom_Common", 0.12 if "pine" in sights or "twisted" in sights else 0.04, 0.3, 0.5]]
-	if _story:
-		kinds = [["Grass_Common_Short", 1.5, 0.18, 0.3], ["Clover_1", 0.5, 0.25, 0.4], ["Flower_4_Group", 0.35, 0.2, 0.32], ["Pebble_Round_1", 0.4, 0.5, 1.0]]
 	var ways := _ways(i)
 	for kind: Array in kinds:
 		var places: Array[Transform3D] = []
@@ -1586,7 +1502,7 @@ func _scatter(root: Node3D, i: int, rng: RandomNumberGenerator) -> void:
 		if places.is_empty():
 			continue
 		var m := models.many(kind[0], places, mats[i], false)
-		m.visibility_range_end = 46
+		m.visibility_range_end = 36
 		m.add_to_group("scatter")
 		root.add_child(m)
 
@@ -1669,10 +1585,10 @@ func bridge(b: int) -> Node3D:
 			planks.rod(side[k] + Vector3(0, -0.2, 0), side[k + 1] + Vector3(0, -0.2, 0), 0.09, WOOD.darkened(0.35))
 	var root := Node3D.new()
 	for id: String in ["deck", "rope"]:
-		for m: ShaderMaterial in [mats[b][id], mats[b][id].next_pass].filter(func(each: Material) -> bool: return each != null):
-			m.set_shader_parameter("deck_from", _v(from, atlas.bridge_height(b, from)))
-			m.set_shader_parameter("deck_to", _v(to, atlas.bridge_height(b, to)))
-			m.set_shader_parameter("planks", float(n))
+		var m: ShaderMaterial = mats[b][id]
+		m.set_shader_parameter("deck_from", _v(from, atlas.bridge_height(b, from)))
+		m.set_shader_parameter("deck_to", _v(to, atlas.bridge_height(b, to)))
+		m.set_shader_parameter("planks", float(n))
 	root.add_child(planks.node(mats[b].deck))
 	var rope := ropes.node(mats[b].rope)
 	rope.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -1683,8 +1599,7 @@ func bridge(b: int) -> Node3D:
 ## How much of a bridge is laid, from 0 to 1.
 func lay_bridge(k: float, b: int) -> void:
 	for id: String in ["deck", "rope"]:
-		for m: ShaderMaterial in [mats[b][id], mats[b][id].next_pass].filter(func(each: Material) -> bool: return each != null):
-			m.set_shader_parameter("laid", k)
+		mats[b][id].set_shader_parameter("laid", k)
 
 
 func set_wind(k: float) -> void:
@@ -1696,15 +1611,8 @@ func set_wind(k: float) -> void:
 func _blow(i: int) -> void:
 	mats[i].water.set_shader_parameter("drift", _wind)
 	mats[i].aurora.set_shader_parameter("wind", _wind)
-	for id: String in ["puff", "flame", "flag"]:
+	for id: String in Models.LEAVES.keys() + Models.LEAFY + ["puff", "flame", "flag"]:
 		mats[i][id].set_shader_parameter("wind", _wind)
-		if mats[i][id].next_pass:
-			mats[i][id].next_pass.set_shader_parameter("wind", _wind)
-	for id: String in Models.LEAVES.keys() + ["Story_Leaf", "Story_Shrub", "Story_Fir"].filter(func(each: String) -> bool: return mats[i].has(each)):
-		var m: ShaderMaterial = mats[i][id]
-		m.set_shader_parameter("wind", _wind)
-		if m.next_pass:
-			m.next_pass.set_shader_parameter("wind", _wind)
 
 
 static func glow_material() -> StandardMaterial3D:

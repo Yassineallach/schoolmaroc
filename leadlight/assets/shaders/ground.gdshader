@@ -1,36 +1,43 @@
 shader_type spatial;
-// The top of an island: washes of grass, and worn paths with a dark edge.
+// Mossy turf with small flowers, soft paths of earth, and cobbled squares.
 render_mode specular_disabled;
 #include "paint.gdshaderinc"
+uniform sampler2D turf : filter_linear_mipmap, repeat_enable;
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform sampler2D worn_map : filter_linear, repeat_disable;  // distance to trodden and to paved ground, 0.5 at the edge
-uniform sampler2D cobble : filter_linear_mipmap, repeat_enable;
 uniform vec3 area;  // corner and width of that map
 uniform vec3 low : source_color;
 uniform vec3 high : source_color;
-uniform vec3 paving : source_color = vec3(0.74, 0.69, 0.62);
-uniform vec3 dust : source_color = vec3(0.8, 0.64, 0.42);
-varying vec2 place;
+uniform sampler2D cobble : filter_linear_mipmap, repeat_enable;
+uniform vec3 paving : source_color = vec3(0.6, 0.6, 0.62);
+uniform vec3 dust : source_color = vec3(0.86, 0.62, 0.38);
+uniform vec3 petals : source_color = vec3(1.0, 0.66, 0.2);
+uniform float snow = 0.0;  // 1 where snow covers the turf
+varying vec3 place;
 
 void vertex() {
-	place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
+	place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
 void fragment() {
-	vec3 n = texture(noise, place * 0.05).rgb;
-	float patch_ = n.r + (n.g - 0.5) * 0.35;
-	// Broad washes with loose strokes over them.
-	float strokes = texture(noise, vec2(place.x * 0.09 + place.y * 0.05, place.y * 0.42 - place.x * 0.12)).b;
-	vec3 c = mix(low * vec3(0.94, 0.95, 1.02), high * vec3(1.0, 0.94, 0.92), smoothstep(0.22, 0.82, patch_));
-	c *= 0.93 + 0.14 * smoothstep(0.35, 0.65, strokes);
-	vec2 away = (texture(worn_map, (place - area.xy) / area.z).rg - 0.5) * 2.0;
-	float near = away.r + (n.g - 0.5) * 0.7;
-	c = mix(c, low * 0.72, smoothstep(0.1, 0.07, near));
-	c = mix(c, dust * mix(0.86, 1.05, smoothstep(0.3, 0.75, n.b)), smoothstep(0.02, -0.01, near));
-	vec3 stone = texture(cobble, place * 0.34).rgb;
-	float square = away.g + (stone.g - 0.5) * 0.35;
-	c = mix(c, low * 0.72, smoothstep(0.1, 0.07, square));
-	c = mix(c, paving * mix(0.42, mix(0.84, 1.08, stone.g), smoothstep(0.16, 0.24, stone.r)), smoothstep(0.02, 0.0, square));
+	vec3 t = texture(turf, place.xz * 0.33).rgb;
+	vec3 far = texture(turf, place.xz * 0.071 + 0.3).rgb;
+	vec3 n = texture(noise, place.xz * 0.05).rgb;
+	t = mix(t, vec3(0.42 + 0.3 * t.g, t.g, 0.0), snow);
+	float tone = t.r * 0.85 + t.g * 0.35 + (far.g - 0.5) * 0.7;
+	vec3 c = mix(low * vec3(0.62, 0.7, 0.7), low, smoothstep(0.1, 0.42, tone));
+	c = mix(c, high, smoothstep(0.48, 1.15, tone));
+	c = mix(c, petals, smoothstep(0.35, 0.6, t.b) * step(0.5, n.g));
+	vec2 away = (texture(worn_map, (place.xz - area.xy) / area.z).rg - 0.5) * 2.0;
+	float near = away.r + (n.g - 0.5) * 0.5 + (t.r - 0.5) * 0.5;
+	vec3 earth = dust * (0.72 + 0.5 * t.r) * mix(vec3(0.86, 0.84, 0.9), vec3(1.08), n.b);
+	c = mix(c, earth, 0.9 * smoothstep(-0.02, -0.3, near));
+	// Moss creeps in between the stones, most of all at the edge of a square.
+	vec3 stone = texture(cobble, place.xz * 0.34).rgb;
+	float square = away.g + (t.r - 0.5) * 0.5;
+	vec3 laid = paving * mix(vec3(0.94, 0.97, 1.06), vec3(1.06, 1.01, 0.94), n.b) * (0.7 + 0.55 * stone.g);
+	laid = mix(mix(low * 0.6, dust * 0.5, 0.4), laid, smoothstep(0.14, 0.28, stone.r - 0.1 * smoothstep(-0.7, 0.0, square)));
+	c = mix(c, laid, smoothstep(0.05, -0.1, square));
 	ALBEDO = dim(c);
 	ROUGHNESS = 1.0;
 }

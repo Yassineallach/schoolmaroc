@@ -198,37 +198,19 @@ func _crag(t: Dictionary) -> MeshInstance3D:
 			for c: int in corners:
 				tool.add_vertex(at[c])
 	tool.generate_normals()
-	var island := _plot.island
-	if _b._story:
-		for k in range(0, n, 4):
-			var out := (line[(k + 1) % n] - line[k - 1]).normalized().orthogonal() * -turning
-			if not _plot._on_steps(line[k], -0.9) and line[k].distance_to(_plot.centre) < Atlas.rim(island, (line[k] - _plot.centre).angle()) - 0.45:
-				_b.clad(_places, line[k] - out * 0.12, out, _h + t.rise - 0.04, tall + 0.5, _rng.randf_range(2.2, 3.0), 1.1, _rng)
-		var bare := MeshInstance3D.new()
-		bare.mesh = tool.commit()
-		bare.material_override = _rock()
-		return bare
-	var id := "crag %s" % t.rise
-	_b.mats[island][id] = _b.models.material("cliff", {"noise": _b.models.picture("noise"), "grass": _b.mats[island].cliff.get_shader_parameter("grass"),
-			"top": _h + t.rise, "depth": tall * 2.6, "grown": 0.55})
-	if Isles.look(island).has("rock"):
-		_b.mats[island][id].set_shader_parameter("light_rock", Color(Isles.look(island).rock[0]))
-		_b.mats[island][id].set_shader_parameter("dark_rock", Color(Isles.look(island).rock[1]))
+	for k in range(0, n, 4):
+		var out := (line[(k + 1) % n] - line[k - 1]).normalized().orthogonal() * -turning
+		if not _plot._on_steps(line[k], -0.9) and line[k].distance_to(_plot.centre) < Atlas.rim(_plot.island, (line[k] - _plot.centre).angle()) - 0.45:
+			_b.clad(_places, line[k] - out * 0.12, out, _h + t.rise - 0.04, tall + 0.5, _rng.randf_range(2.2, 3.0), 1.1, _rng)
 	var m := MeshInstance3D.new()
 	m.mesh = tool.commit()
-	m.material_override = _b.mats[island][id]
+	m.material_override = _rock()
 	return m
 
 
 ## The rock of crags and islets.
 func _rock() -> ShaderMaterial:
-	var own: Dictionary = _b.mats[_plot.island]
-	if not own.has("crags"):
-		var tones: Array = Isles.look(_plot.island).get("rock", ["ad9179", "5c5480"])
-		own.crags = _b.models.material("cliff", {"noise": _b.models.picture("noise"), "grass": own.cliff.get_shader_parameter("grass"),
-				"grown": 0.6, "moss": 1.0, "many": 1.0, "light_rock": Color(tones[0]), "dark_rock": Color(tones[1])})
-		own.crags.next_pass = own.ink
-	return own.crags
+	return _b.mats[_plot.island].crags
 
 
 ## A crag that nobody climbs: walls of broken blocks, each course standing out a little from the one above.
@@ -267,14 +249,13 @@ func _tor(t: Dictionary) -> void:
 			low.append(_v(edge[k] + out[k] * far[k], _h + ys[k]))
 		rings.append(high)
 		rings.append(low)
-	if _b._story:
-		var tiers := maxi(1, roundi((t.rise - t.low) / 4.4))
-		for k in range(0, n, 2):
-			if _plot.part("falls").any(func(f: Dictionary) -> bool: return edge[k].distance_to(_plot.centre + f.at) < f.wide / 2 + 0.8):
-				continue
-			for tier in tiers + (1 if foot[k] < -1.0 else 0):
-				var high: float = (t.rise - t.low) / tiers
-				_b.clad(_places, edge[k] + out[k] * (0.2 * tier - 0.1), out[k], _h + t.rise - high * tier + (_rng.randf_range(-0.05, 0.35) if tier == 0 else 0.0), high + 0.9, _rng.randf_range(2.9, 4.0), _rng.randf_range(1.2, 1.9), _rng)
+	var tiers := maxi(1, roundi((t.rise - t.low) / 4.4))
+	for k in range(0, n, 2):
+		if _plot.part("falls").any(func(f: Dictionary) -> bool: return edge[k].distance_to(_plot.centre + f.at) < f.wide / 2 + 0.8):
+			continue
+		for tier in tiers + (1 if foot[k] < -1.0 else 0):
+			var high: float = (t.rise - t.low) / tiers
+			_b.clad(_places, edge[k] + out[k] * (0.2 * tier - 0.1), out[k], _h + t.rise - high * tier + (_rng.randf_range(-0.05, 0.35) if tier == 0 else 0.0), high + 0.9, _rng.randf_range(2.9, 4.0), _rng.randf_range(1.2, 1.9), _rng)
 	# Fallen blocks at its foot.
 	for k in range(0, n, 2):
 		if foot[k] > -1.0 and _rng.randf() < 0.75:
@@ -335,16 +316,15 @@ func _islets(g: Dictionary) -> void:
 			rings.append(high)
 			rings.append(low)
 		_skin(rock, rings, false, 5.0)
-		if _b._story:
-			var round_ := maxi(5, roundi(o.r * 3.0))
-			for k in round_:
-				var way := Vector2.from_angle(TAU * (k + _rng.randf_range(-0.2, 0.2)) / round_)
-				_b.clad(places, Vector2(at.x, at.z) + way * o.r * 0.86, way, at.y - 0.06, o.r * _rng.randf_range(0.8, 1.3), TAU * o.r / round_ * 1.25, _rng.randf_range(0.6, 1.0), _rng)
+		var round_ := maxi(5, roundi(o.r * 3.0))
+		for k in round_:
+			var way := Vector2.from_angle(TAU * (k + _rng.randf_range(-0.2, 0.2)) / round_)
+			_b.clad(places, Vector2(at.x, at.z) + way * o.r * 0.86, way, at.y - 0.06, o.r * _rng.randf_range(0.8, 1.3), TAU * o.r / round_ * 1.25, _rng.randf_range(0.6, 1.0), _rng)
 		for k in n:
 			grass.tri(at, rings[0][k], rings[0][(k + 1) % n], Color.WHITE)
 		for t: Array in o.get("trees", []):
-			var id: String = {"pine": "Pine_5", "tree": "CommonTree_5", "bush": "Bush_Common"}[t[0]]
-			_b._put(places, id, at + _v(t[1] * o.r, -0.05), t[2] * (0.62 if t[0] == "bush" else 0.42), _rng.randf() * TAU)
+			var id: String = {"pine": "Pine_5", "tree": "CommonTree_5", "twisted": "TwistedTree_1", "bush": "Bush_Common"}[t[0]]
+			_b._put(places, id, at + _v(t[1] * o.r, -0.05), t[2] * {"bush": 0.62, "twisted": 0.2}.get(t[0], 0.42), _rng.randf() * TAU)
 	if still:
 		return
 	var own: Dictionary = _b.mats[_plot.island]
@@ -386,7 +366,7 @@ func _shafts(g: Dictionary) -> void:
 	var m := MeshInstance3D.new()
 	m.mesh = tool.commit()
 	m.extra_cull_margin = 4.0
-	m.material_override = _b.models.material("shaft", {"much": 0.17} if _b._story else {})
+	m.material_override = _b.models.material("shaft", {"much": 0.17})
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.add_to_group("shafts")
 	_root.add_child(m)
@@ -708,34 +688,14 @@ func _henge(g: Dictionary) -> void:
 
 ## The same as huge rough blocks, chipped at the top and overgrown.
 func _megaliths(g: Dictionary) -> void:
-	var kit: MeshKit = _kits.dressed
-	if _b._story:
-		for k: int in g.n:
-			var a: float = TAU * (k + 0.5) / g.n
-			var foot := _at(g.at + Vector2.from_angle(a) * g.r) - Vector3(0, 0.12, 0)
-			var tall: float = [3.5, 2.7, 3.1][k % 3]
-			_places.get_or_add("Story_Block_%d" % (1 + k % 3), []).append(Transform3D(Basis(Vector3.UP, -a + _rng.randf_range(-0.3, 0.3)).scaled_local(Vector3(3.7, tall, 3.6)), foot))
-			for j in 3:
-				_b._put(_places, "Bush_Common", foot + Vector3(cos(a + 2.1 * j), 0.1, sin(a + 2.1 * j)) * 1.35, _rng.randf_range(0.25, 0.42), a + j)
-		_paving(g.at)
-		return
 	for k: int in g.n:
 		var a: float = TAU * (k + 0.5) / g.n
-		var tall := _rng.randf_range(2.5, 3.5) if k % 4 != 1 else 1.5
-		var foot := _at(g.at + Vector2.from_angle(a) * g.r) - Vector3(0, 0.1, 0)
-		var grey := Color("d9d5d6").darkened(_rng.randf_range(0.0, 0.12))
-		var lean := a + _rng.randf_range(-0.16, 0.16)
-		var block := [Vector2(-0.5, -0.36), Vector2(-0.3, -0.5), Vector2(0.36, -0.5), Vector2(0.5, -0.2), Vector2(0.44, 0.42), Vector2(0.1, 0.5), Vector2(-0.46, 0.42)]
-		kit.prism(foot, block, Vector3(0.98, tall * 0.62, 1.3), grey, lean, 0.93)
-		kit.prism(foot + Vector3(0, tall * 0.62 - 0.02, 0), block, Vector3(0.9, tall * 0.3, 1.2), grey.lightened(0.05), lean, 0.93)
-		kit.prism(foot + Vector3(0, tall * 0.92 - 0.04, 0), block, Vector3(0.82, tall * 0.08, 1.1), grey.lightened(0.1), lean, 0.7)
-		for j in 4:
-			var off := Vector3(0.16 * (j % 2) - 0.08, 0, 0.36 - 0.24 * j).rotated(Vector3.UP, -lean)
-			_b._put(_places, "Clover_1" if j % 2 else "Plant_1", foot + off + Vector3(0, tall - 0.06, 0), 0.34, a + j)
-		_b._put(_places, "Bush_Common", foot + Vector3(cos(a + 0.22), 0, sin(a + 0.22)) * 0.75, 0.26, a)
-	# The table in the middle, in rings.
-	for r: Array in [[1.75, 0.06, 14], [1.25, 0.12, 11], [0.72, 0.2, 8]]:
-		kit.lathe(_at(g.at), [Vector2(r[0], -0.05), Vector2(r[0] - 0.06, r[1]), Vector2(0.0, r[1])], STONE.darkened(0.04 + 0.1 * (r[2] % 2)), r[2], false)
+		var foot := _at(g.at + Vector2.from_angle(a) * g.r) - Vector3(0, 0.12, 0)
+		var tall: float = [3.5, 2.7, 3.1][k % 3]
+		_places.get_or_add("Story_Block_%d" % (1 + k % 3), []).append(Transform3D(Basis(Vector3.UP, -a + _rng.randf_range(-0.3, 0.3)).scaled_local(Vector3(3.7, tall, 3.6)), foot))
+		for j in 3:
+			_b._put(_places, "Bush_Common", foot + Vector3(cos(a + 2.1 * j), 0.1, sin(a + 2.1 * j)) * 1.35, _rng.randf_range(0.25, 0.42), a + j)
+	_paving(g.at)
 
 
 ## Rings of old flagstones, broken towards the outside.
@@ -1055,8 +1015,7 @@ func _mound(m: Dictionary) -> void:
 	for k in 8:
 		var a := PI / 2 * k / 7
 		side.append(Vector2(cos(a) * r, sin(a) * high - (0.06 if k == 0 else 0.0)))
-	var ground: Array = Isles.look(_plot.island).ground
-	_kits.cloth.lathe(at, side, Color(ground[1]).lightened(0.12), 26)
+	_grass.lathe(at, side, Color.WHITE, 26)
 	var t := Transform3D(Basis(Vector3.UP, m.turn), at)
 	var out := t.basis.z
 	var face := t * Vector3(0, 0, r * 0.93)
@@ -1423,8 +1382,6 @@ func _dune(d: Dictionary) -> void:
 	var at := _at(d.at) - Vector3(0, 0.04, 0)
 	var r: float = d.r
 	var lean := Vector3(cos(d.turn), 0, sin(d.turn)) * r * 0.36
-	var sand := Color(Isles.look(_plot.island).ground[1])
-	var kit: MeshKit = _kits.cloth
 	const RINGS := 8
 	const N := 24
 	var rows: Array = []
@@ -1442,7 +1399,7 @@ func _dune(d: Dictionary) -> void:
 		for k in N:
 			for c: Array in [[j, k], [j, k + 1], [j + 1, k + 1], [j, k], [j + 1, k + 1], [j + 1, k]]:
 				var v: Array = rows[c[0]][c[1] % N]
-				kit.point(v[0], v[1], sand.lightened(0.05), Vector2(v[0].x, v[0].z))
+				_grass.point(v[0], v[1], Color.WHITE)
 
 
 ## An iron pot that hangs between two posts and pours molten glass into a basin in front of it.

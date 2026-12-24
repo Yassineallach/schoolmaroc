@@ -1,5 +1,5 @@
 shader_type spatial;
-// Leaves of the storybook islands. Puffs are specks that open out towards the camera.
+// The crowns of trees and bushes. Puffs are specks that open out towards the camera.
 // Vertex colour: red is the shade within the crown, green 1 on leaves, blue the size and alpha the turn of a puff.
 render_mode cull_disabled, specular_disabled, skip_vertex_transform;
 #include "paint.gdshaderinc"
@@ -7,12 +7,17 @@ render_mode cull_disabled, specular_disabled, skip_vertex_transform;
 uniform sampler2D skin : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec3 low : source_color;
 uniform vec3 high : source_color;
+uniform vec3 bloom : source_color = vec3(1.0);
+uniform float blooming = 0.0;  // the share of puffs that are flowers
+uniform float snow = 0.0;
 uniform float puffs = 1.0;
 varying vec4 own;
+varying float flower;
 varying float up_;
 
 void vertex() {
 	own = COLOR;
+	flower = step(fract(COLOR.a * 17.0) + 0.001, blooming) * COLOR.g;
 	up_ = (MODEL_NORMAL_MATRIX * NORMAL).y * 0.5 + 0.5;
 	vec4 at = MODELVIEW_MATRIX * vec4(blow(VERTEX, MODEL_MATRIX), 1.0);
 	if (puffs * COLOR.g > 0.5) {
@@ -37,8 +42,10 @@ void fragment() {
 	float tone = own.r * (0.55 + 0.45 * up_) + (sqrt(t.r) - 0.7) * 0.55 + (own.a - 0.5) * 0.16;
 	vec3 c = mix(low * 0.5, low, smoothstep(0.0, 0.34, tone));
 	c = mix(c, high, smoothstep(0.34, 0.95, tone));
+	c = mix(c, bloom * (0.45 + 0.8 * smoothstep(0.1, 0.9, tone)), flower * smoothstep(0.3, 0.5, t.r));
+	c = mix(c, vec3(0.78, 0.86, 0.96), snow * smoothstep(0.62, 0.8, up_ * own.r + (t.r - 0.4) * 0.5));
 	ALBEDO = dim(c);
 	ROUGHNESS = 1.0;
 }
 
-#include "story_light.gdshaderinc"
+#include "light.gdshaderinc"

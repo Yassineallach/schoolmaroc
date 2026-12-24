@@ -34,6 +34,9 @@ func _run() -> void:
 	_springs()
 	print("world: %d passed, %d failed" % [passed, failed])
 	DirAccess.remove_absolute(Save.path)
+	# The engine crashes at exit when half an island is left over.
+	while get_tree().root.get_node("Main").world._building >= 0:
+		await get_tree().process_frame
 	get_tree().quit(1 if failed else 0)
 
 
@@ -232,7 +235,7 @@ func _stream() -> void:
 	var w: World = get_tree().root.get_node("Main").world
 	w.need(10)
 	w._builder.set_wind(0.0)
-	for id: String in ["Story_Leaf", "Story_Shrub", "Story_Fir"]:
+	for id: String in Models.LEAFY:
 		check(w._builder.mats[10][id].get_shader_parameter("wind") == 0.0, "%s stands still without wind" % id)
 	w._builder.set_wind(1.0)
 	Save.opened = Isles.LIST.size()

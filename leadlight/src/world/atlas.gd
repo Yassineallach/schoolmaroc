@@ -153,6 +153,7 @@ static func _rims() -> Dictionary:
 	for i: int in Drawings.OF:
 		var corners: Array = Drawings.OF[i].get("rim", [])
 		var line := PackedFloat32Array()
+		line.resize(96 if corners else 0)
 		for k in corners.size():
 			var from: Vector2 = corners[k]
 			var to: Vector2 = corners[(k + 1) % corners.size()]
@@ -160,7 +161,7 @@ static func _rims() -> Dictionary:
 			var wide := TAU * steps / 96
 			for s in steps:
 				var a := TAU * s / 96
-				line.append(sin(wide) / (sin(wide - a) / from.y + sin(a) / to.y))
+				line[(int(from.x) + s) % 96] = sin(wide) / (sin(wide - a) / from.y + sin(a) / to.y)
 		if line:
 			out[i] = line
 	return out

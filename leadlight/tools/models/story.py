@@ -149,7 +149,19 @@ def card(bm, at, size, layer, uv, tone, mat, turn):
     return vs
 
 
-def crown(name, lobes, cards, trunk=None, size=0.42):
+def limb(bm, way, layer, uv, sides=6):
+    """A bent limb through points of (x, y, z, radius)."""
+    rows = [[bm.verts.new((x + math.cos(a) * r, y + math.sin(a) * r, z)) for a in (math.tau * j / sides for j in range(sides))] for x, y, z, r in way]
+    for n, (a, b) in enumerate(zip(rows, rows[1:])):
+        for j in range(sides):
+            f = bm.faces.new((a[j], a[(j + 1) % sides], b[(j + 1) % sides], b[j]))
+            f.smooth = True
+            for l in f.loops:
+                l[layer] = (0.5 if n == len(rows) - 2 and l.vert in b else 1.0, 0, 0, 1)
+                l[uv].uv = (l.vert.co.x + l.vert.co.y, l.vert.co.z)
+
+
+def crown(name, lobes, cards, trunk=None, size=0.42, limbs=()):
     """A crown of leafy lobes. Each leaf is lit as a part of its lobe, and darker between the lobes."""
     bm = bmesh.new()
     layer = bm.loops.layers.float_color.new("Color")
@@ -166,6 +178,8 @@ def crown(name, lobes, cards, trunk=None, size=0.42):
                 for l in f.loops:
                     l[layer] = (0.45 if l.vert in b and b is rows[-1] else 1.0, 0, 0, 1)
                     l[uv].uv = (l.vert.co.x + l.vert.co.y, l.vert.co.z)
+    for way in limbs:
+        limb(bm, way, layer, uv)
     middle = sum((Vector(l[:3]) for l in lobes), Vector()) / len(lobes)
     lo = min(l[2] - l[3] for l in lobes)
     hi = max(l[2] + l[3] for l in lobes)
@@ -207,6 +221,27 @@ def oak(name, seed, tall, wide):
             lobes.append((math.cos(a) * wide * out, math.sin(a) * wide * out, tall * (z + r.uniform(-0.04, 0.05)), wide * size * r.uniform(0.85, 1.12)))
     lobes.append((r.uniform(-.1, .1), 0, tall * 0.96, wide * 0.36))
     crown(name, lobes, 44.0, (tall * 0.42, 0.17), 0.36)
+
+
+def twist(name, seed, tall, wide):
+    """A bent old tree: a trunk that sways, and a few arms that each hold up a flat cloud of leaves."""
+    r = random.Random(seed)
+    lean = r.uniform(0.14, 0.2) * tall
+    fork = (lean, 0, tall * 0.4)
+    limbs = [[(0, 0, -0.05, 0.4), (-0.1, 0, tall * 0.08, 0.25), (-0.16, 0.06, tall * 0.2, 0.2), (lean * 0.6, 0.02, tall * 0.31, 0.18), (*fork, 0.17)]]
+    lobes = []
+    for k in range(4):
+        a = math.tau * k / 4 + r.uniform(-0.3, 0.3) + 0.5
+        out = wide * r.uniform(0.55, 0.8)
+        x, y, z = fork[0] * 0.5 + math.cos(a) * out, math.sin(a) * out, tall * (0.62 + 0.09 * k)
+        limbs.append([(*fork, 0.13), (fork[0] + (x - fork[0]) * 0.55, y * 0.5, fork[2] + (z - fork[2]) * 0.35, 0.09), (x, y, z - 0.1, 0.05)])
+        size = wide * r.uniform(0.4, 0.5)
+        lobes.append((x, y, z, size))
+        for j in range(3):
+            b = a + math.tau * j / 3
+            lobes.append((x + math.cos(b) * size * 0.8, y + math.sin(b) * size * 0.8, z - size * r.uniform(0.0, 0.3), size * r.uniform(0.55, 0.75)))
+    lobes.append((fork[0] * 0.6, 0, tall * 0.9, wide * 0.42))
+    crown(name, lobes, 40.0, None, 0.34, limbs)
 
 
 def fir(name, seed, tall, wide):
@@ -256,6 +291,8 @@ for n, (seed, cols) in enumerate(((2, 3), (9, 3), (17, 4))):
     crag(f"Story_Crag_{n + 1}", seed, cols)
 oak("Story_Oak_1", 1, 5.4, 1.75)
 oak("Story_Oak_2", 6, 6.6, 1.7)
+twist("Story_Twist_1", 4, 4.6, 1.9)
+twist("Story_Twist_2", 12, 5.0, 1.7)
 fir("Story_Fir_1", 3, 6.0, 1.5)
 fir("Story_Fir_2", 8, 4.6, 1.3)
 crown("Story_Bush_1", [(0, 0, 0.42, 0.62), (0.55, 0.15, 0.3, 0.42), (-0.4, 0.4, 0.3, 0.45), (-0.25, -0.5, 0.28, 0.4)], 60.0, None, 0.26)
