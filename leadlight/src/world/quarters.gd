@@ -8,7 +8,7 @@ const FLAT: Array[int] = [30, 33]  # snow and sand hide the flagstones here
 const OF := {
 	13: {
 		"villas": [
-			{"at": Vector2(-2.13, -10.02), "span": Vector2(2.26, 2.26), "turn": -1.57, "tall": 5.4, "round": true, "over": false},
+			{"at": Vector2(-1.75, -10.15), "span": Vector2(2.26, 2.26), "turn": -1.57, "tall": 5.4, "round": true, "over": false},
 			{"at": Vector2(-12.29, -11.49), "span": Vector2(2.18, 2.18), "turn": 0.79, "tall": 5.0, "round": true, "over": true},
 			{"at": Vector2(-12.74, 11.63), "span": Vector2(2.0, 2.0), "turn": 1.31, "tall": 4.2, "round": true, "over": true},
 			{"at": Vector2(-8.7, -12.95), "span": Vector2(2.2, 2.6), "turn": 0.66, "tall": 1.55, "timber": false, "over": true},
@@ -263,7 +263,7 @@ const OF := {
 			{"at": Vector2(6.84, 13.22), "span": Vector2(1.8, 1.5), "turn": 3.14, "tall": 1.75, "timber": false},
 			{"at": Vector2(-3.49, -13.79), "span": Vector2(1.8, 1.5), "turn": -1.57, "tall": 1.55, "timber": false},
 			{"at": Vector2(10.0, -2.93), "span": Vector2(1.8, 1.5), "turn": -1.57, "tall": 2.8, "timber": false},
-			{"at": Vector2(-3.23, -15.54), "span": Vector2(1.8, 1.5), "turn": -1.57, "tall": 1.55, "timber": false},
+			{"at": Vector2(-2.97, -15.62), "span": Vector2(1.8, 1.5), "turn": -1.57, "tall": 1.55, "timber": false},
 		],
 		"yards": [
 			[Vector2(-1.98, -4.56), Vector2(-3.08, -6.66)],

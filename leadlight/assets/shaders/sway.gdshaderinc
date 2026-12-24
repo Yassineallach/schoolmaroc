@@ -1,5 +1,5 @@
 // What moves by itself on an island. The line around it has to move along, so both shaders use this.
-uniform int moves = 0;  // 1 steam, 2 flames, 3 flags, 4 a bridge that is being laid
+uniform int moves = 0;  // 1 steam, 2 flames, 3 flags, 4 a bridge that is being laid, 5 one of stone
 uniform float wind = 1.0;
 uniform vec3 deck_from = vec3(0.0);
 uniform vec3 deck_to = vec3(1.0, 0.0, 0.0);
@@ -30,6 +30,12 @@ vec3 sway(vec3 v, vec3 n, vec2 uv, vec4 c, float now) {
 		float up = 1.0 + 2.7 * pow(f - 1.0, 3.0) + 1.7 * pow(f - 1.0, 2.0);
 		vec3 mid = deck_from + way * at;
 		v = f <= 0.0 ? vec3(mid.x, -500.0, mid.z) : mix(vec3(mid.x, v.y - 2.4, mid.z), v, up);
+	}
+	if (moves == 5 && laid < 1.0) {
+		// Stones that belong together share COLOR.a, how far along the bridge they are.
+		float f = clamp((laid * 1.2 - c.a) / 0.2, 0.0, 1.0);
+		float up = 1.0 + 2.7 * pow(f - 1.0, 3.0) + 1.7 * pow(f - 1.0, 2.0);
+		v = f <= 0.0 ? vec3(0.0, -500.0, 0.0) : v - vec3(0.0, 3.4 * (1.0 - up), 0.0);
 	}
 	return v;
 }

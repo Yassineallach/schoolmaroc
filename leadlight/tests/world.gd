@@ -90,6 +90,7 @@ func _panes() -> void:
 
 func _paths() -> void:
 	var a := Atlas.new()
+	_stones(a)
 	var last := Isles.LIST.size()
 	for i in last:
 		var who: String = Isles.LIST[i].name
@@ -116,6 +117,33 @@ func _paths() -> void:
 			check(Atlas.SPOTS[i].at.distance_to(Atlas.SPOTS[i + 1].at) > (Atlas.SPOTS[i].r + Atlas.SPOTS[i + 1].r) * 1.02, who + " keeps clear of the next island")
 
 
+## Bridges of stone: every stone knows when it is laid, the pier has a rock to itself, and the deck lies where one walks.
+func _stones(a: Atlas) -> void:
+	for b in a.bridges.size():
+		if not StoneBridge.on(b):
+			continue
+		var who := "bridge %d" % b
+		var made := StoneBridge.new(a, b)
+		var deck := 0
+		for id: String in made.kits:
+			var arrays: Array = (made.kits[id] as MeshKit).build(false).surface_get_arrays(0)
+			var at: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var late := 0.0
+			for v in at.size():
+				late = maxf(late, absf(arrays[Mesh.ARRAY_COLOR][v].a * a.bridges[b][0].distance_to(a.bridges[b][1]) - (Vector2(at[v].x, at[v].z) - a.bridges[b][0]).dot((a.bridges[b][1] - a.bridges[b][0]).normalized())))
+				var p := Vector2(at[v].x, at[v].z)
+				if p.distance_to(Geometry2D.get_closest_point_to_segment(p, a.bridges[b][0], a.bridges[b][1])) < 1.1:
+					deck = maxi(deck, int((at[v].y - a.bridge_height(b, p)) * 100))
+			check(late < 1.9, "%s: the stones of %s rise near where they lie (%.1f)" % [who, id, late])
+		check(deck < 6, "%s: nothing stands in the way (%d cm)" % [who, deck])
+		if StoneBridge.rests(a, b):
+			var rock: Dictionary = StoneBridge.rock(a, b)
+			var mid: Vector2 = a.plots[b].centre + rock.each[0].at
+			for i: int in [b, b + 1]:
+				for o: Dictionary in a.plots[i].part("rocks"):
+					check((a.plots[i].centre + o.at).distance_to(mid) > o.r + rock.each[0].r - 0.3, "%s: its rock keeps clear of the one at %s of island %d" % [who, o.at, i])
+
+
 ## The houses added to the Old Town hide no pane, and those outside the rim keep off the bridges.
 func _quarter(a: Atlas, plot: Plot, who: String) -> void:
 	var all: Array = plot.part("villas").map(func(v: Dictionary) -> Array: return [v, 0.0])
@@ -132,7 +160,7 @@ func _quarter(a: Atlas, plot: Plot, who: String) -> void:
 			for y in range(-2, 3):
 				var p: Vector2 = plot.centre + v.at + (v.span / 4 * Vector2(x, y)).rotated(-v.turn)
 				for b: Array in a.bridges:
-					check(p.distance_to(Geometry2D.get_closest_point_to_segment(p, b[0], b[1])) > 1.0, "%s: the house at %s keeps off the bridge" % [who, v.at])
+					check(p.distance_to(Geometry2D.get_closest_point_to_segment(p, b[0], b[1])) > StoneBridge.EDGE, "%s: the house at %s keeps off the bridge" % [who, v.at])
 				var ground: float = a.height(p) if a.island_at(p) == plot.island else Atlas.SPOTS[plot.island].h
 				for id: String in Levels.visible_ids(plot.island):
 					var off: Vector2 = p - a.altar(id)

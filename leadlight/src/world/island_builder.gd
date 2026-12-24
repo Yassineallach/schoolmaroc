@@ -361,6 +361,9 @@ func _shades(i: int) -> Array:
 					bright.append([plot.centre + h.at + Vector2(0, half.y + 0.5).rotated(-h.turn), 2.4, 0.6])
 		if Gothic.on(i):
 			bright.append_array(_lit_ruins(plot))
+			for b: int in [i - 1, i]:
+				if b >= 0 and b < atlas.bridges.size():
+					bright.append_array(StoneBridge.lights(atlas, b))
 		for t: Dictionary in plot.terraces:
 			var edge: PackedVector2Array = t.edge
 			for k in edge.size():
@@ -1673,6 +1676,8 @@ static func shards(i: int, steps := 5) -> Array:
 
 
 func bridge(b: int) -> Node3D:
+	if StoneBridge.on(b):
+		return StoneBridge.new(atlas, b).node(mats[b], Isles.sky(b) if Isles.sky(b).has("lamps") else Isles.sky(b + 1))
 	var planks := MeshKit.new()
 	var ropes := MeshKit.new()
 	var from: Vector2 = atlas.bridges[b][0]
@@ -1717,8 +1722,9 @@ func bridge(b: int) -> Node3D:
 
 ## How much of a bridge is laid, from 0 to 1.
 func lay_bridge(k: float, b: int) -> void:
-	for id: String in ["deck", "rope"]:
-		mats[b][id].set_shader_parameter("laid", k)
+	for id: String in ["span_dressed", "span_light", "span_lime"] if StoneBridge.on(b) else ["deck", "rope"]:
+		if mats[b].has(id):
+			mats[b][id].set_shader_parameter("laid", k)
 
 
 func set_wind(k: float) -> void:

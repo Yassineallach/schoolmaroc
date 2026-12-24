@@ -143,7 +143,7 @@ func _fits(at: Vector2, span: Vector2, turn: float, top: float, over := -0.35) -
 				if q.distance_to(o.at) < o.r + 0.1:
 					return false
 		for b: Array in a.bridges.slice(maxi(0, i - 1), i + 1):
-			if (c + q).distance_to(Geometry2D.get_closest_point_to_segment(c + q, b[0], b[1])) < 1.2:
+			if (c + q).distance_to(Geometry2D.get_closest_point_to_segment(c + q, b[0], b[1])) < StoneBridge.EDGE + 0.1:
 				return false
 		if not _open(q, h + top, 0.4):
 			return false

@@ -6,6 +6,7 @@ var _normals := PackedVector3Array()
 var _colours := PackedColorArray()
 var _uvs := PackedVector2Array()
 var _folded := PackedVector2Array()
+var _stamped := 0
 
 
 func is_empty() -> bool:
@@ -50,6 +51,13 @@ func face(corners: Array, out: Vector3, colour: Color) -> void:
 		c.reverse()
 	for k in range(1, c.size() - 1):
 		tri(c[0], c[k], c[k + 1], colour)
+
+
+## Writes a number into the alpha of every corner added since the last time.
+func stamp(k: float) -> void:
+	for v in range(_stamped, _colours.size()):
+		_colours[v].a = k
+	_stamped = _colours.size()
 
 
 ## A box from its centre of base, turned about the vertical.

@@ -75,6 +75,8 @@ func build(root: Node3D, kits: Dictionary, places: Dictionary, town: Dictionary,
 		for each: Dictionary in _plot.part(kind):
 			one[kind].call(each)
 			await _b._breathe()
+	if _plot.island < _b.atlas.bridges.size() and StoneBridge.rests(_b.atlas, _plot.island):
+		_islets(StoneBridge.rock(_b.atlas, _plot.island))
 	var along := {"walls": _wall, "parapets": _parapet, "yards": _yard, "fences": _fence, "hedges": _hedge, "pales": _pales, "cloisters": _cloister, "rails": _rail, "ramparts": _rampart, "drifts": _drift}
 	for kind: String in along:
 		for line: Array in _plot.part(kind):

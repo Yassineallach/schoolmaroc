@@ -10,5 +10,5 @@ vec3 lamplight(vec3 at) {
 	}
 	vec2 uv = (at.xz - area.xy) / area.z;
 	float k = texture(worn_map, uv).a * step(max(abs(uv.x - 0.5), abs(uv.y - 0.5)), 0.495);
-	return vec3(1.0, 0.55, 0.27) * k * lamps * smoothstep(5.5, 0.4, at.y - ground);
+	return vec3(1.0, 0.55, 0.27) * k * lamps * smoothstep(5.5, 0.4, at.y - ground) * smoothstep(-4.0, -0.6, at.y - ground);
 }
