@@ -9,7 +9,6 @@ signal level_chosen(world: int, index: int, from: Rect2)
 var start := Vector2i(-1, -1)
 
 var _map: MapView
-var _plate: PanelContainer
 var _title: Label
 var _line: Label
 var _play: Button

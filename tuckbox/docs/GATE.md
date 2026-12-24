@@ -1,6 +1,6 @@
-# Delivery gate, version 0.13.0
+# Delivery gate, version 0.14.0
 
-Checked on 24 December 2026. Versions 0.3.0 to 0.13.0 were checked on the desktop build only, 0.13.0 at
+Checked on 24 December 2026. Versions 0.3.0 to 0.14.0 were checked on the desktop build only, 0.14.0 at
 1784x824, 1280x720 and 1366x1024. Version 0.2.0 was checked on an Android 10 emulator (2280x1080) and on the desktop at
 892x412 and 1600x1200. Not checked on a physical phone.
 
@@ -14,7 +14,7 @@ Checked on 24 December 2026. Versions 0.3.0 to 0.13.0 were checked on the deskto
 | R-23 assets | PASS | Name and look were chosen by the owner. The icon is marked as a draft |
 | R-24, R-26 no dead controls | PASS | `tests/clicks.gd` presses every control |
 | R-25 contrast | PASS | Lowest measured pair is 4.3:1, on large titles. Names of locked worlds are 5.1:1. Boxes and walls are at least 3:1 on every floor, held by a test, words on plates 10.4:1 |
-| R-27 states | PASS | Locked, open and solved are drawn differently. Nothing is fetched, so there is no loading state. A failed save is only written to the log |
+| R-27 states | PASS | Locked, open and solved are drawn differently, and so are achievements earned and not. Nothing is fetched, so there is no loading state. A failed save is only written to the log |
 | R-28, R-34, R-40 | n/a | No FAQ, one theme, not a web page |
 | R-32 keyboard | PASS | Level opened, solved and continued with keys only. Focus ring is visible |
 | R-33 no patch scripts | PASS | All behaviour is in `src/` |
@@ -27,7 +27,7 @@ Checked on 24 December 2026. Versions 0.3.0 to 0.13.0 were checked on the deskto
 | Rule | Result | Evidence |
 |---|---|---|
 | R-01, R-07, R-10, R-13 | PASS | No gradients, background patterns, glass or glow |
-| R-04, R-08 icons and arrows | PASS | Arrows only on the direction keys and Back, where they mean direction |
+| R-04, R-08 icons and arrows | PASS | Arrows only on the direction keys and Back, where they mean direction. Each achievement has its own small picture of what it is for |
 | R-06 type | PASS | Reasons in `docs/DESIGN.md` |
 | R-09, R-22 | PASS | No badges on headings, no stock illustration. Menu pictures are the real puzzles |
 | R-12 shadow | PASS | The dark front edge marks things that can be pushed or pressed |
@@ -49,7 +49,8 @@ Checked on 24 December 2026. Versions 0.3.0 to 0.13.0 were checked on the deskto
 
 ## Click-through
 
-Automated, with real touch and key events (264 checks, 0 failed): locked world, settings, the six
+Automated, with real touch and key events (305 checks, 0 failed): achievements earned by a step, by solving and by an
+old save, their notice, their list by finger and by controller, locked world, settings, the six
 switches and the test switch on and off, forget progress (keep, and forget), close by button, by
 tapping outside and by Escape. On the map: tap a world, tap a locked level, Back, walk into a world and
 out of it, Escape, swipe from on top of a box, bump into walls and shut boxes, push into a level, tap a

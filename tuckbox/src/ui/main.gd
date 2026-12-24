@@ -16,6 +16,10 @@ func _ready() -> void:
 	get_window().size_changed.connect(_fit_tablets)
 	_fit_tablets()
 	Sound.set_tune("map")
+	var toast := Toast.new()
+	toast.place = func() -> Vector3: return _screen.free_spot()
+	add_child(toast)
+	Achievements.review()
 	var held := Progress.held_level()
 	for w in Catalog.WORLDS.size():
 		for i in Catalog.levels(w).size():
@@ -68,7 +72,8 @@ func _go_back() -> void:
 	if _moving:
 		return
 	if _menu:
-		_close_menu()
+		if not _menu.go_back():
+			_close_menu()
 	elif _screen is GameScreen:
 		_open_map(Vector2i(_screen.world, _screen.index), true)
 	elif _screen is MapScreen and _screen.world_here() >= 0:

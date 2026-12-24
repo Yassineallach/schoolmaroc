@@ -1,6 +1,6 @@
 class_name MenuOverlay
 extends Control
-## Settings, and the way out of a level when one is being played.
+## Settings, the achievements, and the way out of a level when one is being played.
 
 signal closed
 signal levels_wanted
@@ -9,10 +9,11 @@ signal progress_cleared
 var in_level := false
 var _panel: PanelContainer
 var _scroll: ScrollContainer
-var _asking := false
+var _page := ""  # "" for the settings, "ask" before forgetting, "awards" for the achievements
 
 
 func _ready() -> void:
+	z_index = 6  # over a Toast as well
 	_panel = PanelContainer.new()
 	add_child(_panel)
 	_fill()
@@ -35,6 +36,9 @@ func _fill() -> void:
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.follow_focus = true
+	if _page == "awards":
+		_fill_awards()
+		return
 	_panel.add_child(_scroll)
 	var halves := HBoxContainer.new()
 	halves.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -43,23 +47,24 @@ func _fill() -> void:
 	var list := _column(halves)
 
 	var first: Button
-	if _asking:
-		var ask := Kit.label("Forget every solved puzzle? This cannot be undone.", 32)
+	if _page == "ask":
+		var ask := Kit.label("Forget every solved puzzle and every achievement? This cannot be undone.", 32)
 		ask.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		list.add_child(ask)
-		first = Kit.button("Keep my progress", func() -> void: _ask(false))
+		first = Kit.button("Keep my progress", func() -> void: _turn_to(""))
 		list.add_child(first)
 		list.add_child(Kit.button("Forget it all", func() -> void:
 			Progress.forget_everything()
-			_ask(false)
+			_turn_to("")
 			progress_cleared.emit(), true))
 	else:
 		first = Kit.button("Back to the puzzle" if in_level else "Close", func() -> void: closed.emit(), true)
 		list.add_child(first)
 		if in_level:
 			list.add_child(Kit.button("Choose another level", func() -> void: levels_wanted.emit()))
+		list.add_child(Kit.button("Achievements: %d of %d" % [Achievements.earned_count(), Achievements.total()], func() -> void: _turn_to("awards")))
 		if not in_level:
-			list.add_child(Kit.button("Forget my progress", func() -> void: _ask(true)))
+			list.add_child(Kit.button("Forget my progress", func() -> void: _turn_to("ask")))
 		list.add_child(_switch("Arrow buttons", "arrows"))
 		if OS.is_debug_build():
 			list.add_child(_switch("Open all (test build)", "open_all", func() -> void: progress_cleared.emit()))
@@ -86,9 +91,85 @@ func _column(parent: Control) -> VBoxContainer:
 	return column
 
 
-func _ask(on: bool) -> void:
-	_asking = on
+func _turn_to(page: String) -> void:
+	_page = page
 	_fill()
+
+
+## One page back. False when there is none and the menu may close.
+func go_back() -> bool:
+	if _page == "":
+		return false
+	_turn_to("")
+	return true
+
+
+## Surprises on the left, work done on the right. What a surprise is stays hidden until it
+## has happened, because finding it out is the game.
+func _fill_awards() -> void:
+	var page := VBoxContainer.new()
+	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	page.add_theme_constant_override("separation", 20)
+	_panel.add_child(page)
+	var back := Kit.button("Back to the settings", func() -> void: _turn_to(""), true)
+	page.add_child(back)
+	var halves := HBoxContainer.new()
+	halves.add_theme_constant_override("separation", 48)
+	halves.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scroll.add_child(halves)
+	page.add_child(_scroll)  # the way back stays put above it
+	for half: Array in [["Things to find", Achievements.FINDS], ["Things to do", Achievements.DEEDS]]:
+		var column := _column(halves)
+		column.add_theme_constant_override("separation", 6)
+		var got: int = half[1].filter(func(a: Dictionary) -> bool: return Progress.has_earned(a.id)).size()
+		column.add_child(Kit.label("%s, %d of %d" % [half[0], got, half[1].size()], 32, true))
+		for a: Dictionary in half[1]:
+			column.add_child(_award(a))
+	_place.call_deferred()
+	back.grab_focus.call_deferred(true)
+
+
+## A line that can be stepped to with keys or a controller, so the list scrolls along.
+func _award(a: Dictionary) -> Control:
+	var earned := Progress.has_earned(a.id)
+	var title: String = a.name
+	var words: String = a.how
+	if not earned and a.has("world"):
+		title = "Still to find"
+		words = "Look in %s" % Achievements.where(a)
+	elif not earned:
+		var so_far := Achievements.progress(a.id)
+		if so_far.y > 1:
+			words += ". %d so far" % so_far.x
+	var line := MarginContainer.new()
+	for side in ["left", "right", "top", "bottom"]:
+		line.add_theme_constant_override("margin_" + side, 8)
+	line.focus_mode = Control.FOCUS_ALL
+	line.mouse_filter = Control.MOUSE_FILTER_PASS
+	line.accessibility_name = "%s. %s. %s" % [title, words, "Earned" if earned else "Not yet"]
+	line.draw.connect(func() -> void:
+		if line.has_focus(true):
+			line.draw_style_box(Kit.focus_ring(), Rect2(Vector2.ZERO, line.size).grow(-6.0)))
+	line.focus_entered.connect(line.queue_redraw)
+	line.focus_exited.connect(line.queue_redraw)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 18)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.add_child(row)
+	row.add_child(Badge.make(a, earned, 84.0))
+	var text := VBoxContainer.new()
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	text.add_theme_constant_override("separation", 0)
+	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(text)
+	for part: Label in [Kit.label(title, 30, true), Kit.label(words, 25)]:
+		part.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		if not earned:
+			part.add_theme_color_override("font_color", Palette.INK_SOFT)
+		text.add_child(part)
+	return line
 
 
 func _volume(text: String, key: String, after: Callable) -> Control:
@@ -146,9 +227,9 @@ func _track_style(on: bool) -> StyleBoxFlat:
 
 func _place() -> void:
 	var safe := Kit.safe_rect(self).grow(-28.0)
-	var width := minf(safe.size.x, 620.0 if _asking else 1060.0)
+	var width := minf(safe.size.x, 620.0 if _page == "ask" else 1060.0)
 	var list: Control = _scroll.get_child(0)
-	var height := minf(safe.size.y, list.get_combined_minimum_size().y + 74.0)
+	var height := minf(safe.size.y, list.get_combined_minimum_size().y + 74.0 + (Kit.TOUCH + 20.0 if _page == "awards" else 0.0))
 	_panel.size = Vector2(width, height)
 	_panel.position = safe.position + (safe.size - _panel.size) * 0.5
 	queue_redraw()

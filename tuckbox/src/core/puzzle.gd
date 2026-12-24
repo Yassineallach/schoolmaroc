@@ -622,5 +622,12 @@ func resume(held: Array[Vector3i]) -> void:
 	_restore(shot)
 
 
+## Jump to a position and forget how it was reached. For searching.
+func go_to(shot: Array[Vector3i]) -> void:
+	_history.clear()
+	_future.clear()
+	_restore(shot)
+
+
 func can_resume(held: Array[Vector3i]) -> bool:
 	return held.size() == pos.size() + 1 or held.size() == pos.size()

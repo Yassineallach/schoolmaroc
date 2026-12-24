@@ -20,6 +20,8 @@ static var by_pad := false  # the player last used a game controller
 var paused := false
 var done := false  # nothing left to walk for; arrows go to the buttons
 var board: BoardView
+var _plate: PanelContainer  # words about where you are
+var _side := Rect2()  # the column to the right of the board
 var _pad: Array[IconButton] = []
 var _queued := -1
 var _thumbs := {}  # touch index -> pad direction
@@ -84,7 +86,14 @@ func lay_out_board() -> Rect2:
 	var half := minf(size.x * 0.5 - safe.position.x - SMALL, side.position.x - size.x * 0.5) - GAP
 	board.focus = Rect2(size.x * 0.5 - half, 0, half * 2.0, size.y)
 	board.queue_redraw()
+	_side = side
 	return side
+
+
+## The top of what is free in the column beside the board, and its width.
+func free_spot() -> Vector3:
+	var y := _plate.position.y + _plate.size.y + GAP if _plate.visible else _side.position.y
+	return Vector3(_side.position.x, y, _side.size.x)
 
 
 func put(control: Control, rect: Rect2) -> void:

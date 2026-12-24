@@ -5,11 +5,12 @@ extends WalkScreen
 signal levels_wanted
 signal next_wanted(world: int, index: int)
 
+const TOAST_ROOM := 180.0
+
 var world := 0
 var index := 0
 
 var puzzle: Puzzle
-var _plate: PanelContainer
 var _title: Label
 var _house_rule: Label
 var _undo: IconButton
@@ -102,7 +103,9 @@ func _layout() -> void:
 
 
 func _center_solved() -> void:
-	_solved_box.position.y = maxf(0.0, (size.y - _solved_box.size.y) * 0.5)
+	# In the middle, but with room for a Toast above it where there is any.
+	var low := size.y - _solved_box.size.y
+	_solved_box.position.y = maxf(0.0, maxf(low * 0.5, minf(TOAST_ROOM, low - 20.0)))
 
 
 func _other_key(code: Key, echo: bool) -> void:
@@ -141,12 +144,14 @@ func _press(d: int, _fresh := true) -> void:
 	if board.is_animating():
 		_queued = d
 		return
+	var was := puzzle.snapshot()
 	var outcome := puzzle.step(d)
 	if outcome == null:
 		board.bump(d)
 		Sound.play("bump", -8.0)
 		return
 	board.play(outcome, d)
+	Achievements.stepped(puzzle, outcome, was)
 	if outcome.infinite_exit or outcome.infinite_enter:
 		Sound.play("endless")
 		Progress.buzz(60)
@@ -228,6 +233,7 @@ func _finish() -> void:
 	done = true
 	release_all()
 	Progress.mark_solved(puzzle.id, puzzle.move_count())
+	Achievements.review()
 	Sound.play("solve")
 	Progress.buzz(40)
 	board.celebrate()

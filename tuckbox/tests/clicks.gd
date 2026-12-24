@@ -1,11 +1,12 @@
 extends SceneTree
 ## Works every control with real touch, mouse and key events and checks what happened.
-##   xvfb-run godot --path . --script tests/clicks.gd -- menus|map|play|pad|rules|rules2|sound
+##   xvfb-run godot --path . --script tests/clicks.gd -- menus|map|play|pad|rules|rules2|sound|awards|proofs
 
 var _main: Control
 var _progress: Node
 var _failed := 0
 var _ran := 0
+var _finger_at := Vector2.ZERO
 
 
 func _initialize() -> void:
@@ -18,9 +19,10 @@ func _run() -> void:
 		quit(1))
 	OS.low_processor_usage_mode = false
 	_progress = root.get_node("Progress")
-	_progress.path = "user://test_progress.cfg"
+	_progress.path = "user://test_%s.cfg" % OS.get_cmdline_user_args()[0]  # the parts run side by side
 	_progress._solved = {}
 	_progress._resume = {}
+	_progress._earned = {}
 	_progress.open_all = false
 	_progress.arrows = false
 	_main = load("res://scenes/main.tscn").instantiate()
@@ -33,6 +35,8 @@ func _run() -> void:
 		"rules": await _rules(["twins-1", "round-1", "lost-1", "next-3", "open-1", "long-1", "mirror-1", "nuts-20"])
 		"rules2": await _rules(["small-1", "company-1", "company-12", "eyes-1", "walls-1", "swap-1", "tray-1", "house-1", "house-3", "house-4"])
 		"sound": await _sound()
+		"awards": await _awards()
+		"proofs": await _proofs()
 		"pad": await _pad()
 		"map":
 			await _walk()
@@ -90,6 +94,133 @@ func _menus() -> void:
 	await _tap(_named(_main, "Settings"))
 	await _key(KEY_ESCAPE)
 	_check("Escape shuts settings", _main._menu == null)
+
+
+func _awards() -> void:
+	print("Achievements")
+	var list: GDScript = load("res://src/core/achievements.gd")
+	var everything: Array = list.FINDS + list.DEEDS
+	var ids := {}
+	for a: Dictionary in everything:
+		ids[a.id] = true
+	_check("no id is used twice", ids.size() == everything.size())
+	_check("a new game has none", list.earned_count() == 0 and _toast() == null)
+
+	_progress.open_all = true
+	_main._open_game(1, 0, Rect2())
+	await _wait(0.5)
+	var game: Control = _main._screen
+	await _solve(game)
+	_check("going inside a box counts", _progress.has_earned("in"))
+	await _wait(1.0)
+	var box := _toast()
+	_check("a notice says so", box != null and box.accessibility_name == "Achievement: Room for one" and box.modulate.a > 0.9)
+	_check("it stays clear of the solved panel", not box.get_global_rect().intersects(game._solved_box.get_global_rect()))
+	_check("and of the board", box.position.x > game.size.x * 0.5 + game.board.focus.size.x * 0.5)
+	var file := ConfigFile.new()
+	file.load(_progress.path)
+	_check("it is saved", file.get_value("progress", "earned", {}).has("in"))
+	await _wait(3.6)
+	_check("the notice leaves by itself", _toast() == null)
+
+	print("  A friend in the box")
+	var catalog: GDScript = load("res://src/core/catalog.gd")
+	var w: int = catalog.WORLDS.find_custom(func(world: Dictionary) -> bool: return world.file == "19_company")
+	_main._open_game(w, catalog.levels(w).find_custom(func(level: Dictionary) -> bool: return level.id == "company-7"), Rect2())
+	await _wait(0.5)
+	for c in "ddu":
+		await _step(_main._screen, "urdl".find(c))
+	await _wait(0.3)
+	_check("giving a friend a lift counts", _progress.has_earned("lift"))
+	await _tap(_named(_main._screen, "Undo"))
+	_check("undo does not take it away", _progress.has_earned("lift"))
+
+	print("  Old saves")
+	_progress._earned = {}
+	_progress._solved = {}
+	list.review()
+	_check("nothing for nothing", list.earned_count() == 0)
+	for i in 26:
+		for level: Dictionary in catalog.levels(i).slice(0, 4):
+			_progress._solved[level.id] = 999
+	_progress._solved["push-0"] = 1  # one that has left the game
+	list.review()
+	_check("solved levels are credited", ["in", "itself", "eat", "endless_in", "endless_out", "mirror", "eyes", "wall", "solve_25", "solve_100", "everywhere", "nut"].all(_progress.has_earned))
+	_check("only for what is certain", not ["lift", "solve_200", "extra_50", "world", "spare", "nuts", "all"].any(_progress.has_earned))
+	_check("levels that are gone do not count", list.progress("all") == Vector2i(104, 414))
+	var long: Dictionary = catalog.levels(0).filter(func(level: Dictionary) -> bool: return level.solution.length() >= 20)[0]
+	_progress._solved[long.id] = long.solution.length() + 1
+	list.review()
+	_check("one step too many is not the shortest", not _progress.has_earned("spare"))
+	_progress._solved[long.id] = long.solution.length()
+	list.review()
+	_check("the shortest is", _progress.has_earned("spare"))
+	for i in 26:
+		for level: Dictionary in catalog.levels(i):
+			_progress._solved[level.id] = 999
+	list.review()
+	_check("solving everything earns every deed", list.DEEDS.all(func(a: Dictionary) -> bool: return _progress.has_earned(a.id)))
+
+	print("  The list")
+	await _tap(_named(_main._screen, "Menu"))
+	await _tap(_starts(_main._menu, "Achievements: %d of 24" % list.earned_count()))
+	_check("the button opens the list", _main._menu._page == "awards")
+	var lines := _lines(_main._menu)
+	_check("every achievement has its line", lines.size() == 24)
+	_check("an unfound surprise is not given away", lines.any(func(s: String) -> bool: return s == "Still to find. Look in Company. Not yet") and not lines.any(func(s: String) -> bool: return s.contains("friend")))
+	var scroll: ScrollContainer = _main._menu._scroll
+	Input.emulate_touch_from_mouse = true  # lists only follow a finger where there is a touchscreen
+	var middle := scroll.get_global_rect().get_center()
+	await _swipe(middle, middle + Vector2(0, -200))
+	_check("a finger scrolls it", scroll.scroll_vertical > 50)
+	Input.emulate_touch_from_mouse = false
+	await _wait(0.6)
+	for i in 14:
+		await _button(JOY_BUTTON_DPAD_DOWN)
+	_check("a controller walks to the end", scroll.scroll_vertical + scroll.size.y > scroll.get_child(0).size.y - 90)
+	_check("the way back is still there", _named(_main._menu, "Back to the settings") != null)
+	await _key(KEY_ESCAPE)
+	_check("Escape goes back one page", _main._menu != null and _main._menu._page == "")
+	await _tap(_starts(_main._menu, "Achievements: "))
+	await _tap(_named(_main._menu, "Back to the settings"))
+	_check("and so does the button", _named(_main._menu, "Back to the puzzle") != null)
+	await _tap(_named(_main._menu, "Back to the puzzle"))
+	_progress.forget_everything()
+	_check("forgetting forgets these too", list.earned_count() == 0)
+
+
+## Credit for old saves rests on levels that cannot be solved any other way. Try them all.
+func _proofs() -> void:
+	print("Proofs")
+	var list: GDScript = load("res://src/core/achievements.gd")
+	var moments: GDScript = load("res://src/core/moments.gd")
+	var reader: GDScript = load("res://src/core/level_file.gd")
+	var levels := {}
+	var catalog: GDScript = load("res://src/core/catalog.gd")
+	for w in catalog.WORLDS.size():
+		for level: Dictionary in catalog.levels(w):
+			levels[level.id] = level
+	for a: Dictionary in list.FINDS:
+		for id: String in a.proof:
+			_check("%s cannot be solved without: %s" % [id, a.how], levels.has(id) and not moments.avoidable(reader.build(levels[id]), a.id))
+			await process_frame
+	_check("a surprise that can be avoided is noticed", moments.avoidable(reader.build(levels["enter-1"]), "eat"))
+
+
+func _toast() -> Control:
+	for child in _main.get_children():
+		if child is Control and "place" in child:
+			return child._box
+	return null
+
+
+func _lines(node: Node) -> Array:
+	var out := []
+	for child in node.get_children():
+		if child is MarginContainer and child.focus_mode == Control.FOCUS_ALL:
+			out.push_back(child.accessibility_name)
+		out.append_array(_lines(child))
+	return out
 
 
 ## Every place has its own music, and it picks up where it left off.
@@ -628,12 +759,15 @@ func _swipe(from: Vector2, to: Vector2) -> void:
 func _drag(to: Vector2) -> void:
 	var drag := InputEventScreenDrag.new()
 	drag.position = root.get_final_transform() * to
+	drag.relative = drag.position - _finger_at  # lists scroll by this
+	_finger_at = drag.position
 	Input.parse_input_event(drag)
 
 
 func _finger(at: Vector2, down: bool) -> void:
 	var e := InputEventScreenTouch.new()
 	e.position = root.get_final_transform() * at
+	_finger_at = e.position
 	e.pressed = down
 	Input.parse_input_event(e)
 

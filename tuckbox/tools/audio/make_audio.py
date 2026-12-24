@@ -106,6 +106,9 @@ def effects():
     save("solve", mix(2.0, *[(a, 0.8, mallet(m, 1.4)) for a, m in tune], *[(a, 0.35, felt(m - 12, 1.5)) for a, m in tune]), 0.75)
     shimmer = [(0.05 * i, 0.5 * np.exp(-i * 0.06), mallet(60 + [0, 7, 14, 19, 24, 26, 31, 36][i % 8] + (i // 8), 1.6, 0.6)) for i in range(20)]
     save("endless", mix(2.6, (0, 0.5, whoosh(1.3, 300, 4200)), *shimmer), 0.75)
+    # A toy set down on a shelf, for an achievement: two knocks, then three bars that end on the home note.
+    save("shelf", mix(1.6, (0, 0.8, thump(260, 150, 0.2, 30)), (0.09, 0.4, thump(330, 190, 0.15, 40)),
+                      (0.16, 0.7, mallet(76, 1.2)), (0.27, 0.7, mallet(74, 1.2)), (0.40, 0.9, mallet(79, 1.2)), (0.40, 0.3, felt(67, 1.2))), 0.65)
 
 
 if __name__ == "__main__":

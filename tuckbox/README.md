@@ -4,7 +4,7 @@ A puzzle game about boxes that are also rooms, for Android. Godot 4.7, GDScript,
 
 | Where | What |
 |---|---|
-| `src/core/` | Rules (`puzzle.gd`), level reader, world list, saving, sound |
+| `src/core/` | Rules (`puzzle.gd`), level reader, world list, saving, sound, achievements |
 | `src/game/` | Board drawing and colours |
 | `src/ui/` | Screens, menu, buttons |
 | `levels/` | The puzzles, as text. Format in `docs/LEVELS.md` |
@@ -36,9 +36,12 @@ game's levels and 250 made-up ones that mix every rule. `SEED=2 tests/run.sh` ma
     xvfb-run godot --path . --script tests/clicks.gd -- rules
     xvfb-run godot --path . --script tests/clicks.gd -- rules2
     xvfb-run godot --path . --script tests/clicks.gd -- sound
+    xvfb-run godot --path . --script tests/clicks.gd -- awards
+    xvfb-run godot --path . --script tests/clicks.gd -- proofs
 
-These press every control with real touch and key events and check what happened. They keep their
-own save file, so your progress is safe.
+These press every control with real touch and key events and check what happened. `proofs` tries every
+way through a few levels, to show that solving them earns an achievement. They keep their own save
+files, so your progress is safe.
 
 ## Build for Android
 

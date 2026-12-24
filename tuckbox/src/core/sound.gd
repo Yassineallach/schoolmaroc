@@ -11,7 +11,7 @@ const KEYS := {
 	"deep_sky": 59, "together": 67, "house_rules": 62, "appendix": 60, "twins": 63,
 	"round": 67, "lost": 57, "open": 65, "long": 60, "small": 69, "walls": 55, "nuts": 64, "pause": 67, "void": 62,
 }
-const RINGING := ["enter", "exit", "cover", "solve"]
+const RINGING := ["enter", "exit", "cover", "solve", "shelf"]
 const RINGS_IN := 67
 
 var _voices: Array[AudioStreamPlayer] = []
@@ -26,7 +26,7 @@ var _aside := ""  # played in its place for a while: the pause tune
 
 
 func _ready() -> void:
-	for file in ["step", "push", "bump", "enter", "exit", "eat", "cover", "solve", "undo", "endless", "tap"]:
+	for file in ["step", "push", "bump", "enter", "exit", "eat", "cover", "solve", "undo", "endless", "tap", "shelf"]:
 		_effects[file] = load("res://assets/audio/%s.wav" % file)
 	for i in 6:
 		var voice := AudioStreamPlayer.new()

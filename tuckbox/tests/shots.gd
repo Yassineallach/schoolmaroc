@@ -1,7 +1,7 @@
 extends SceneTree
 ## Takes screenshots for a visual check, at phone sizes, by driving the real game.
 ##   xvfb-run godot --path . --script tests/shots.gd -- OUT_DIR WIDTH HEIGHT STEP...
-## Steps: arrows, calm, home, level:W:I, moves:urdl, frames:NAME:DIRECTION, wait:SECONDS, menu, levels:W[:I], open_all, shot:NAME
+## Steps: arrows, calm, home, level:W:I, moves:urdl, frames:NAME:DIRECTION, wait:SECONDS, menu, awards[:SCROLL], earn:IDS, levels:W[:I], open_all, shot:NAME
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -12,11 +12,13 @@ func _run() -> void:
 	# Loaded late: named classes would compile before the autoloads exist.
 	create_timer(45.0).timeout.connect(func() -> void: quit(1))
 	var catalog: GDScript = load("res://src/core/catalog.gd")
+	var achievements: GDScript = load("res://src/core/achievements.gd")
 	OS.low_processor_usage_mode = false
 	var progress := root.get_node("Progress")
 	progress.path = "user://test_progress.cfg"
 	progress._solved = {}
 	progress._resume = {}
+	progress._earned = {}
 	progress.open_all = false
 	progress.arrows = false
 	DisplayServer.window_set_size(Vector2i(int(args[1]), int(args[2])))
@@ -37,6 +39,13 @@ func _run() -> void:
 			"levels": main._open_map(Vector2i(int(s[1]), int(s[2]) if s.size() > 2 else -1), false)
 			"level": main._open_game(int(s[1]), int(s[2]), Rect2())
 			"menu": main._open_menu()
+			"awards":
+				main._open_menu()
+				main._menu._turn_to("awards")
+				if s.size() > 1:
+					await _wait(0.2)
+					main._menu._scroll.scroll_vertical = int(s[1])
+			"earn": progress.earn(PackedStringArray(Array(s[1].split(",")) if s[1] != "all" else (achievements.FINDS + achievements.DEEDS).map(func(a: Dictionary) -> String: return a.id)))
 			"moves":
 				for c in s[1]:
 					main._screen._press("urdl".find(c))

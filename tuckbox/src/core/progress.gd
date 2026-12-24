@@ -1,5 +1,7 @@
 extends Node
-## Solved levels, settings, and the half-played level, kept in user://.
+## Solved levels, achievements, settings, and the half-played level, kept in user://.
+
+signal achieved(ids: PackedStringArray)
 
 const MUSIC_AT_FIRST := 0.7
 const SOUNDS_AT_FIRST := 1.0
@@ -16,6 +18,7 @@ var open_all := false  # debug builds only
 var _phone_calm := false
 var _solved := {}  # level id -> fewest moves
 var _resume := {}  # level id, positions
+var _earned := {}  # achievement id -> true
 
 
 func _ready() -> void:
@@ -33,6 +36,7 @@ func _ready() -> void:
 	open_all = OS.is_debug_build() and file.get_value("settings", "open_all", false)
 	_solved = file.get_value("progress", "solved", {})
 	_resume = file.get_value("progress", "resume", {})
+	_earned = file.get_value("progress", "earned", {})
 
 
 ## Before version 0.10 these were only on or off.
@@ -68,6 +72,7 @@ func save() -> void:
 		file.set_value("settings", "calm", calm)
 	file.set_value("progress", "solved", _solved)
 	file.set_value("progress", "resume", _resume)
+	file.set_value("progress", "earned", _earned)
 	# Write beside the old file first, so a crash never leaves half a save.
 	if file.save(path + ".new") == OK:
 		DirAccess.rename_absolute(path + ".new", path)
@@ -117,8 +122,25 @@ func drop_place() -> void:
 
 func forget_everything() -> void:
 	_solved.clear()
+	_earned.clear()
 	_resume = {}
 	save()
+
+
+func has_earned(id: String) -> bool:
+	return _earned.has(id)
+
+
+## Keeps the ones that are new, and tells of them together.
+func earn(ids: PackedStringArray) -> void:
+	var fresh := PackedStringArray()
+	for id in ids:
+		if not _earned.has(id):
+			_earned[id] = true
+			fresh.push_back(id)
+	if not fresh.is_empty():
+		save()
+		achieved.emit(fresh)
 
 
 func buzz(ms: int) -> void:

@@ -47,6 +47,17 @@ Music and sounds each have a volume bar, painted like the switches, where nothin
 hit with a thumb, and the sound changes while the finger moves. A game controller reaches everything. The words on
 the board and in the settings name its buttons once one is used, since nothing else would give them away.
 
+There are 24 achievements (`src/core/achievements.gd`): 12 surprises to come across and 12 things to do. The original has
+about 20, mostly surprises too. The names, the pictures and most of the ideas are ours.
+
+- A surprise not found yet shows only the world to look in. Finding out what a box can do is the game, so the list must not tell.
+- One is never needed for a puzzle: pushing a box while the other you is inside. It rewards trying things.
+- An earned one is a small toy. One still to come is the empty frame that marks a goal in the puzzles.
+- The notice comes up in the column beside the board, a moment after the step, and never over the puzzle or under a finger.
+- Undo never takes one away. Forgetting all progress does.
+- Saves from before 0.14.0 are credited for surprises only where a solved level cannot be solved without one. A test tries every way.
+- They live on the phone only. Google Play Games would need a developer account.
+
 Arrow buttons are a switch in the settings, off to begin with: they cover the board, and the owner found
 they made the game look worse. They stay available for anyone who cannot or would rather not swipe. When
 on they are 48 dp each, in the bottom right corner, and on a wide phone the room keeps its size.
