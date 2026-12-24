@@ -205,8 +205,14 @@ func _change_weather(slowly: bool) -> void:
 		_heaven.ground_horizon_color = tint.call("haze")
 		_heaven.ground_bottom_color = tint.call("haze")
 		_air.fog_light_color = tint.call("haze")
+		_air.fog_depth_end = lerpf(from.get("far", 95.0), to.get("far", 95.0), k)
 		_air.ambient_light_color = tint.call("fill")
 		_air.ambient_light_energy = lerpf(from.soft, to.soft, k)
+		for m: ShaderMaterial in [_sea, _cloud]:
+			for each: Array in [["lit", "cloud", "fffaf0" if m == _sea else "fffcf5"], ["shade", "deep", "5ca1db" if m == _sea else "99c2eb"], ["glow", "glow", ""]]:
+				var plain: String = each[2] if each[2] else (from if from.has("glow") else to).get("glow", "ffffff")
+				m.set_shader_parameter(each[0], Color(from.get(each[1], plain)).lerp(Color(to.get(each[1], plain)), k))
+			m.set_shader_parameter("much", lerpf(float(from.has("glow")), float(to.has("glow")), k))
 		_sun.light_color = tint.call("sun")
 		_sun.light_energy = lerpf(from.bright, to.bright, k)
 	if slowly:
@@ -411,6 +417,8 @@ func set_quality(q: String) -> void:
 ## Less grass to save the battery.
 func _thin_out(l: Node3D) -> void:
 	for m: Node in l.get_children():
+		if m.is_in_group("shafts"):
+			m.visible = Save.settings.quality != "battery"
 		if m.is_in_group("scatter"):
 			m.multimesh.visible_instance_count = m.multimesh.instance_count / 3 if Save.settings.quality == "battery" else -1
 

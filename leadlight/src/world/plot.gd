@@ -15,6 +15,7 @@ var stream: Array[Vector3] = []  # x, z and half width, closely spaced, up to th
 var water := PackedVector2Array()
 var lakes: Array[PackedVector2Array] = []  # shores in world space
 var rinks: Array[PackedVector2Array] = []  # the same for ice that one can walk on
+var woods: Array[Dictionary] = []  # trees that stand too close to walk between, as Atlas has its scenery
 
 
 static func of(i: int) -> Plot:
@@ -30,8 +31,12 @@ func _init(i: int) -> void:
 		var edge := PackedVector2Array()
 		for p: Vector2 in t.edge:
 			edge.append(centre + p)
+		if t.get("face") == "tor":
+			edge = _ragged(edge)
 		for piece in Geometry2D.intersect_polygons(edge, rim):
 			terraces.append({"rise": t.rise, "low": t.get("low", 0.0), "face": t.get("face", "stone"), "edge": piece})
+	for g: Dictionary in part("groves"):
+		_plant(g)
 	if drawn.has("stream"):
 		_lay_stream(drawn.stream)
 	for lake: Array in part("lakes"):
@@ -51,6 +56,47 @@ func _shore(marks: Array) -> PackedVector2Array:
 
 func part(kind: String) -> Array:
 	return drawn.get(kind, [])
+
+
+## Breaks long sides into short ones, as rock does.
+func _ragged(edge: PackedVector2Array) -> PackedVector2Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 300 + island
+	var out := PackedVector2Array()
+	for k in edge.size():
+		var to := edge[(k + 1) % edge.size()]
+		var n := maxi(1, roundi(edge[k].distance_to(to) / 1.25))
+		var aside := (to - edge[k]).normalized().orthogonal()
+		for j in n:
+			out.append(edge[k].lerp(to, float(j) / n) + aside * (rng.randf_range(-0.38, 0.38) if j else 0.0))
+	return out
+
+
+## Fills an outline with "n" trees, each as far from the others as a few tries allow.
+func _plant(g: Dictionary) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 700 + island * 31 + woods.size()
+	var edge := PackedVector2Array(g.edge)
+	var box := Rect2(edge[0], Vector2.ZERO)
+	for p in edge:
+		box = box.expand(p)
+	var mine: Array[Vector2] = []
+	for k: int in g.n:
+		var best := Vector2.INF
+		var far := -1.0
+		for _try in 40:
+			var p := box.position + Vector2(rng.randf(), rng.randf()) * box.size
+			if not Geometry2D.is_point_in_polygon(p, edge) or p.length() > Atlas.rim(island, p.angle()) - 0.7 or _by(p, edge, 0.35, true):
+				continue
+			var near := 9.0
+			for q in mine:
+				near = minf(near, p.distance_to(q))
+			if near > far:
+				far = near
+				best = p
+		if far > 0.0:
+			mine.append(best)
+			woods.append({"kind": g.kinds[k % g.kinds.size()], "at": centre + best, "size": rng.randf_range(g.size.x, g.size.y), "turn": rng.randf() * TAU})
 
 
 ## The rim, or a line that keeps some distance to it.
@@ -195,7 +241,11 @@ func walkable(p: Vector2) -> bool:
 	if _on_steps(p, -0.3) or wet(p, 0.3) or in_house(p, 0.25) or in_nave(p, 0.4):
 		return false
 	for t: Dictionary in terraces:
-		if _by(p, t.edge, 0.45, true):
+		var tor: bool = t.face == "tor"
+		if _by(p, t.edge, 0.95 if tor else 0.45, true) or (tor and Geometry2D.is_point_in_polygon(p, t.edge)):
+			return false
+	for g: Dictionary in part("groves"):
+		if Geometry2D.is_point_in_polygon(p - centre, PackedVector2Array(g.edge)):
 			return false
 	for kind: Array in [["walls", 0.4], ["fences", 0.3], ["hedges", 0.45], ["pales", 0.35], ["cloisters", 0.45], ["rails", 0.35], ["ramparts", 0.5], ["drifts", 0.55]]:
 		for line: Array in part(kind[0]):

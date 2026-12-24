@@ -28,6 +28,7 @@ const MARKS := {"lighthouse": 1.5, "windmill": 1.6, "well": 1.0, "circle": 2.0, 
 	"hourglass": 1.5, "plume": 1.5, "dividers": 1.7, "cone": 2.4, "lantern": 1.0}
 
 static var SPOTS: Array = _spots()
+static var RIMS: Dictionary = _rims()  # island -> its edge at each of the 96 steps, where a drawing gives its corners
 
 var windows: Array[Vector2] = []
 var bridges: Array = []  # [from, to] in the ground plane
@@ -139,8 +140,30 @@ func keep(i: int, made: Dictionary) -> void:
 
 
 static func rim(island: int, angle: float) -> float:
+	if RIMS.has(island):
+		var at := fposmod(angle / TAU, 1.0) * 96
+		return lerpf(RIMS[island][int(at) % 96], RIMS[island][(int(at) + 1) % 96], fmod(at, 1.0))
 	var s := island * 1.7
 	return SPOTS[island].r * (1.0 + 0.07 * sin(3 * angle + s) + 0.05 * sin(5 * angle + 2.1 * s) + 0.03 * sin(9 * angle - s))
+
+
+## Straight edges from corner to corner. A corner is a step of 96 around the island, from the right by the front, and how far out it lies.
+static func _rims() -> Dictionary:
+	var out := {}
+	for i: int in Drawings.OF:
+		var corners: Array = Drawings.OF[i].get("rim", [])
+		var line := PackedFloat32Array()
+		for k in corners.size():
+			var from: Vector2 = corners[k]
+			var to: Vector2 = corners[(k + 1) % corners.size()]
+			var steps := int(fposmod(to.x - from.x, 96))
+			var wide := TAU * steps / 96
+			for s in steps:
+				var a := TAU * s / 96
+				line.append(sin(wide) / (sin(wide - a) / from.y + sin(a) / to.y))
+		if line:
+			out[i] = line
+	return out
 
 
 ## The only island whose ground can lie this far along the journey.
@@ -324,6 +347,7 @@ func _plan_drawn(i: int) -> Dictionary:
 	for k in range(-2, 3):
 		blocks.append(Vector3(windows[i].x + k * 0.8, windows[i].y, 0.7))
 	var props: Array = []
+	props.append_array(plot.woods)
 	for t: Dictionary in plot.drawn.things:
 		var p: Vector2 = plot.centre + t.at
 		var prop := t.merged({"turn": fposmod(p.x * 2.7 + p.y, TAU)})
@@ -349,12 +373,13 @@ func _floor(i: int, blocks: Array[Vector3]) -> PackedByteArray:
 	var r: float = SPOTS[i].r
 	var span := ceili(r * 1.16 / CELL)
 	var plot: Plot = plots.get(i)
+	var inner: float = Array(RIMS[i]).min() - 0.5 if RIMS.has(i) else r * 0.85 - 0.5
 	var mid := Vector2i((centre / CELL).floor())
 	for y in range(maxi(rows.x, mid.y - span), mini(rows.y, mid.y + span + 1)):
 		for x in range(maxi(-HALF, mid.x - span), mini(HALF, mid.x + span + 1)):
 			var d := (Vector2(x, y) + Vector2(0.5, 0.5)) * CELL - centre
 			var far := d.length()
-			if (far < r * 0.85 - 0.5 or (far < r * 1.15 and far <= rim(i, d.angle()) - 0.5)) and (plot == null or plot.walkable(centre + d)):
+			if (far < inner or (far < r * 1.15 and far <= rim(i, d.angle()) - 0.5)) and (plot == null or plot.walkable(centre + d)):
 				out[(y - rows.x) * HALF * 2 + x + HALF] = 1
 	for b in blocks:
 		var at := Vector2(b.x, b.y)

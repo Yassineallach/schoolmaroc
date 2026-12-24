@@ -269,6 +269,8 @@ func _cliff(i: int) -> MeshInstance3D:
 	var h := _h(i)
 	var depth: float = Atlas.SPOTS[i].r * 1.05
 	var plot: Plot = atlas.plots.get(i)
+	if Atlas.RIMS.has(i):
+		return await _broken_cliff(i)
 	var levels := 16
 	var noise := FastNoiseLite.new()
 	noise.seed = 40 + i
@@ -306,6 +308,54 @@ func _cliff(i: int) -> MeshInstance3D:
 	m.mesh = tool.commit()
 	m.material_override = mats[i].cliff
 	return m
+
+
+## The same under an island with corners: blocks and ledges that end in several teeth.
+func _broken_cliff(i: int) -> MeshInstance3D:
+	var centre: Vector2 = Atlas.SPOTS[i].at
+	var h := _h(i)
+	var depth: float = Atlas.SPOTS[i].r * 1.05
+	var plot: Plot = atlas.plots[i]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 40 + i
+	var teeth := FastNoiseLite.new()
+	teeth.seed = 40 + i
+	teeth.frequency = 0.9
+	var rings: Array = []
+	var levels := 9
+	for l in levels:
+		await _breathe()
+		var high: Array[Vector3] = []
+		var low: Array[Vector3] = []
+		var step := 0.0
+		for s in RIM:
+			var a := TAU * s / RIM
+			var out := Vector2.from_angle(a)
+			var edge := Atlas.rim(i, a)
+			var deep := depth * (0.8 + 0.75 * teeth.get_noise_2d(out.x * 1.6, out.y * 1.6))
+			if s % 3 == 0:
+				step = rng.randf_range(-0.13, 0.04) if l else 0.0
+			var ends: Array[Vector3] = []
+			for k in 2:
+				var f := float(l + k) / levels
+				var wide := edge * maxf(0.0, 1.0 - pow(f, 1.7) + step * (1.0 - f)) * (0.985 if k else 1.0)
+				var y := h - 0.12 - deep * f
+				if l + k == 0 and plot.wet(centre + out * edge, 0.35):
+					y -= 0.3
+				ends.append(_v(centre + out * wide, y))
+			high.append(ends[0])
+			low.append(ends[1])
+		rings.append(high)
+		rings.append(low)
+	var kit := MeshKit.new()
+	var season := Isles.look(i)
+	mats[i].cliff = models.material("cliff", {"noise": models.picture("noise"), "grass": Color(season.ground[0]).lerp(Color(season.ground[1]), 0.35), "top": h, "depth": depth, "moss": 1.0,
+			"light_rock": Color(season.rock[0]), "dark_rock": Color(season.rock[1])})
+	mats[i].cliff.next_pass = models.material("ink")
+	await _aside(func() -> void:
+		Mason._skin(kit, rings, false, depth)
+		kit.fold())
+	return kit.node(mats[i].cliff)
 
 
 ## Boulders that stick out of the cliff just below the grass.

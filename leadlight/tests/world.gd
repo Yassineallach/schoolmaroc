@@ -180,6 +180,17 @@ func _drawn() -> void:
 					check(a.can_stand(p), "%s: one can walk all along its %s from %s, not at %s" % [who, kind[0], s[kind[1]], p - plot.centre])
 					check(absf(a.height(p) - last) < 0.25, who + ": no jumps on its " + kind[0])
 					last = a.height(p)
+		if Atlas.RIMS.has(i):
+			check(Atlas.RIMS[i].size() == 96 and Array(Atlas.RIMS[i]).max() < Atlas.SPOTS[i].r * 1.15, who + " has an edge all round, no farther out than its floor map")
+		for t: Dictionary in plot.terraces:
+			if t.face == "tor":
+				for p: Vector2 in t.edge:
+					check(not a.can_stand(p), "%s: nobody climbs its crag at %s" % [who, p - plot.centre])
+		if not plot.woods.is_empty():
+			for id: String in Levels.visible_ids(i):
+				check(_in_sight(a, plot, a.altar(id)), "%s: pane %s can be seen from where the camera rests" % [who, id])
+		for t: Dictionary in plot.woods:
+			check(a.island_at(t.at) == i and not a.can_stand(t.at), "%s: the wood at %s is on it, and too thick to walk through" % [who, t.at - plot.centre])
 		var taken: Array = plot.blocks()
 		for id: String in Levels.by_island[i]:
 			taken.append(Vector3(a.altar(id).x, a.altar(id).y, 0.75))
@@ -197,6 +208,19 @@ func _drawn() -> void:
 			for b: Vector3 in taken:
 				check(p.distance_to(Vector2(b.x, b.y)) > (wide + b.z) * 0.8, what + " keeps clear of what is at %s" % (Vector2(b.x, b.y) - plot.centre))
 			taken.append(Vector3(p.x, p.y, wide))
+
+
+## Whether neither a crag nor a wood stands between a pane and the camera.
+func _in_sight(a: Atlas, plot: Plot, p: Vector2) -> bool:
+	for k in range(1, 46):
+		var q := p + Vector2(0, k * 0.3)
+		var up := a.height(p) + 1.0 + k * 0.3 * tan(0.72)
+		if a.height(q) > up:
+			return false
+		for t: Dictionary in plot.woods:
+			if absf(q.y - t.at.y) < 0.16 and absf(q.x - t.at.x) < t.size and up < a.height(t.at) + 3.6 * t.size:
+				return false
+	return true
 
 
 func _stream() -> void:
@@ -219,7 +243,7 @@ func _stream() -> void:
 ## Parts that move do so, stay where they belong, and rest with reduced motion.
 func _moves() -> void:
 	var w: World = get_tree().root.get_node("Main").world
-	for each: Array in [[13, ["turn"]], [19, ["turn", "orbit", "rock"]], [20, ["fish", "rock"]], [25, ["travel", "fish", "rock"]], [9, ["turn", "veer"]]]:
+	for each: Array in [[13, ["turn"]], [19, ["turn", "orbit", "rock"]], [20, ["fish", "rock"]], [25, ["travel", "fish", "rock"]], [9, ["turn", "veer"]], [10, ["rock"]]]:
 		var i: int = each[0]
 		w.visit(i)
 		w.need(i)

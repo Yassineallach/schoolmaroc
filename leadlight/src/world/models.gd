@@ -87,7 +87,7 @@ func set_for(island: int) -> Dictionary:
 	out.Grass.set_shader_parameter("low", Color(season.ground[0]).darkened(0.1))
 	out.Grass.set_shader_parameter("high", Color(season.ground[1]))
 	for id: String in ["Rocks", "PathRocks"]:
-		out[id].set_shader_parameter("tint", Color(1.35, 1.24, 1.16))
+		out[id].set_shader_parameter("tint", Color(1.35, 1.24, 1.16) if not season.has("rock") or id == "PathRocks" else Color(1.3, 1.24, 1.36))
 	out.MI_WindowGlass = material("prop", {"skin": picture("plaster"), "tint": Color("ffb84e"), "glow": 0.9})
 	out.light = material("prop", {"skin": picture("plaster"), "tint": Color("ffc460"), "glow": 0.9, "size": 0.5, "painted": 1.0})
 	for own: Array in [["brick", "brick", 0.55, 4.0], ["dressed", "dressed", 0.5, 4.0], ["slate", "slate", 0.9, 5.0], ["plank", "plank", 0.5, 5.0]]:

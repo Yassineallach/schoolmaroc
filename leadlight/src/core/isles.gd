@@ -23,7 +23,7 @@ const LIST: Array[Dictionary] = [
 	{"name": "Thimble Hill", "intro": "Pieces with a greatest size", "look": "meadow", "sights": ["tree", "rose", "bush", "goods"], "mark": "well"},
 	{"name": "Crookback Wood", "intro": "No rectangles", "look": "rose", "sights": ["twisted", "twisted", "toadstool", "rock", "bush"], "mark": ""},
 	{"name": "Weathervane Moor", "intro": "The compass", "look": "moor", "sights": ["bush", "rock", "stone", "twisted"], "mark": "windmill"},
-	{"name": "Ringstone Isle", "intro": "Lead in loops", "look": "shoal", "sights": ["stone", "rock", "bush", "tree"], "mark": "circle"},
+	{"name": "Ringstone Isle", "intro": "Lead in loops", "look": "ring", "sights": ["stone", "rock", "bush", "tree"], "mark": "circle", "sky": "sunset"},
 	{"name": "Orchard Steps", "intro": "Numbers that count", "look": "orchard", "sights": ["blossom", "blossom", "tree", "goods"], "mark": "well"},
 	{"name": "The Wren Gardens", "intro": "One of each symbol", "look": "meadow", "sights": ["rose", "column", "blossom", "bush"], "mark": "pavilion"},
 
@@ -72,6 +72,7 @@ const LOOKS := {
 	"orchard": {"ground": ["57862f", "a8cb4e"], "leaf": ["4b7d28", "a4cf4e"], "pine": ["2c5a35", "6d9c4c"], "bloom": ["d97f94", "fff1f0"]},
 	"town": {"ground": ["857a58", "c6b98c"], "leaf": ["527834", "a6bf56"], "pine": ["31592f", "7c9548"], "bloom": ["a5422c", "ee9c4c"]},
 	"slate": {"ground": ["596a62", "9cae96"], "leaf": ["3d6b4c", "8fb873"], "pine": ["244f45", "5f8f74"], "bloom": ["4c5f96", "b2c6ec"]},
+	"ring": {"ground": ["477a38", "93b850"], "leaf": ["35702f", "a2cc4e"], "pine": ["1c5348", "569a70"], "bloom": ["b8506e", "ffb8b0"], "rock": ["aea6aa", "5a5684"]},
 	"fen": {"ground": ["3e6146", "84a566"], "leaf": ["3a6a44", "92b966"], "pine": ["1e4d40", "559070"], "bloom": ["46669a", "a6c6ea"]},
 	"marsh": {"ground": ["5f6a32", "a8aa56"], "leaf": ["6a7428", "c0c258"], "pine": ["35572f", "7f9148"], "bloom": ["8a5a2c", "e2b05e"]},
 	"barrow": {"ground": ["4b5c40", "8c9d62"], "leaf": ["7c3826", "d57c3c"], "pine": ["28503a", "68895a"], "bloom": ["6e3a5e", "c88ab4"]},
@@ -83,7 +84,9 @@ const LOOKS := {
 	"ember": {"molten": true, "ground": ["6c4034", "b47860"], "leaf": ["b43c1c", "ffb03e"], "pine": ["4a4a2c", "93894a"], "bloom": ["9c1f2c", "ff8050"]},
 	"ruby": {"ground": ["67506a", "b494a8"], "leaf": ["862848", "ea7e8e"], "pine": ["3a4a62", "7c94a8"], "bloom": ["a02a5c", "ffb0c8"]},
 }
-## Sky overhead and at the horizon, haze, and the two lights with their strength.
+## Sky overhead and at the horizon, haze, and the two lights with their strength. Clouds are white over blue
+## unless "cloud", "deep" and "glow" say otherwise: where light falls on them, below them, and what the light turns to.
+## "far" is where the haze hides everything, in metres.
 const SKIES := {
 	"morning": {"top": "35566b", "low": "e6c9a0", "under": "7f97a3", "haze": "a6cbe6", "sun": "fff0d2", "bright": 0.57, "fill": "a7b4e0", "soft": 0.52},
 	"noon": {"top": "3478a4", "low": "d8ebe2", "under": "7fa6b0", "haze": "a4d6e8", "sun": "fff6e0", "bright": 0.6, "fill": "a9bfe2", "soft": 0.54},
@@ -91,6 +94,7 @@ const SKIES := {
 	"mist": {"top": "4c6b70", "low": "d2dcc0", "under": "8ca095", "haze": "b8d0c2", "sun": "f6f2d8", "bright": 0.52, "fill": "a4bcc4", "soft": 0.56},
 	"winter": {"top": "5f80ae", "low": "ecf0f6", "under": "9aaec4", "haze": "d2e2f2", "sun": "fff4ea", "bright": 0.5, "fill": "acbde8", "soft": 0.54},
 	"night": {"top": "141c3c", "low": "4c5a8c", "under": "2a3458", "haze": "46588a", "sun": "b8c8ff", "bright": 0.4, "fill": "8894d0", "soft": 0.5},
+	"sunset": {"top": "4a78b8", "low": "ffc79a", "under": "b98aa0", "haze": "f2b8b0", "sun": "ffdcac", "bright": 0.64, "fill": "b2a4e4", "soft": 0.5, "cloud": "ffbcae", "deep": "4f8fd0", "glow": "ffdc9c", "far": 150.0},
 	"dusk": {"top": "3a3764", "low": "f2a07e", "under": "8a6a80", "haze": "d89c9c", "sun": "ffd2a6", "bright": 0.58, "fill": "aa9cd8", "soft": 0.52},
 }
 

@@ -18,6 +18,8 @@ var _places: Dictionary
 var _town: Dictionary
 var _rng: RandomNumberGenerator
 var _water := SurfaceTool.new()
+var _rocks := MeshKit.new()  # crags and what leans against the island
+var _grass := MeshKit.new()  # on top of them
 var _drops := 0  # corners of the water so far
 var _kind := 1.0  # of water: 0.75 is molten glass
 
@@ -37,6 +39,11 @@ func build(root: Node3D, kits: Dictionary, places: Dictionary, town: Dictionary,
 	_water.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_kind = 0.75 if Isles.look(_plot.island).has("molten") else 1.0
 	for t: Dictionary in _plot.terraces:
+		if t.face == "tor":
+			cut(_grass, t.edge, PackedVector2Array(), _h + t.rise)
+			_tor(t)
+			await _b._breathe()
+			continue
 		root.add_child(_top(t))
 		if t.face == "rock":
 			root.add_child(_crag(t))
@@ -60,7 +67,8 @@ func build(root: Node3D, kits: Dictionary, places: Dictionary, town: Dictionary,
 			"wheels": _wheel, "halls": _hall, "forges": _forge, "cranes": _crane, "scaffolds": _scaffold, "garlands": _garland, "tents": _tent, "carousels": _carousel, "ferris": _ferris,
 			"mounds": _mound, "huts": _hut, "turrets": _turret, "arches": _arch, "aqueducts": _aqueduct, "ferries": _ferry, "sluices": _sluice, "waders": _wader,
 			"icefalls": _icefall, "igloos": _igloo, "auroras": _aurora, "ships": _ship, "castles": _castle,
-			"mosaics": _mosaic, "dunes": _dune, "crucibles": _crucible, "ribs": _rib, "screens": _screen, "rosettes": _rosette, "easels": _easel}
+			"mosaics": _mosaic, "dunes": _dune, "crucibles": _crucible, "ribs": _rib, "screens": _screen, "rosettes": _rosette, "easels": _easel,
+			"islets": _islets, "rubble": _rubble, "shafts": _shafts}
 	for kind: String in one:
 		for each: Dictionary in _plot.part(kind):
 			one[kind].call(each)
@@ -70,6 +78,10 @@ func build(root: Node3D, kits: Dictionary, places: Dictionary, town: Dictionary,
 		for line: Array in _plot.part(kind):
 			along[kind].call(line)
 			await _b._breathe()
+	if not _rocks.is_empty():
+		await _b._aside(_rocks.fold)
+		root.add_child(_grass.node(_b.mats[_plot.island].ground, false))
+		root.add_child(_rocks.node(_rock()))
 	if _drops:
 		root.add_child(_pour())
 
@@ -190,10 +202,171 @@ func _crag(t: Dictionary) -> MeshInstance3D:
 	var id := "crag %s" % t.rise
 	_b.mats[island][id] = _b.models.material("cliff", {"noise": _b.models.picture("noise"), "grass": _b.mats[island].cliff.get_shader_parameter("grass"),
 			"top": _h + t.rise, "depth": tall * 2.6, "grown": 0.55})
+	if Isles.look(island).has("rock"):
+		_b.mats[island][id].set_shader_parameter("light_rock", Color(Isles.look(island).rock[0]))
+		_b.mats[island][id].set_shader_parameter("dark_rock", Color(Isles.look(island).rock[1]))
 	var m := MeshInstance3D.new()
 	m.mesh = tool.commit()
 	m.material_override = _b.mats[island][id]
 	return m
+
+
+## The rock of crags and islets.
+func _rock() -> ShaderMaterial:
+	var own: Dictionary = _b.mats[_plot.island]
+	if not own.has("crags"):
+		var tones: Array = Isles.look(_plot.island).get("rock", ["ad9179", "5c5480"])
+		own.crags = _b.models.material("cliff", {"noise": _b.models.picture("noise"), "grass": own.cliff.get_shader_parameter("grass"),
+				"grown": 0.6, "moss": 1.0, "many": 1.0, "light_rock": Color(tones[0]), "dark_rock": Color(tones[1])})
+		own.crags.next_pass = own.ink
+	return own.crags
+
+
+## A crag that nobody climbs: walls of broken blocks, each course standing out a little from the one above.
+func _tor(t: Dictionary) -> void:
+	var edge: PackedVector2Array = t.edge
+	var n := edge.size()
+	var turning := 1.0 if Geometry2D.is_polygon_clockwise(edge) else -1.0
+	var rows := maxi(2, roundi((t.rise - t.low) / 1.15))
+	var foot := PackedFloat32Array()
+	var out := PackedVector2Array()
+	for k in n:
+		out.append((edge[(k + 1) % n] - edge[k - 1]).normalized().orthogonal() * -turning)
+		var off := edge[k] - _plot.centre
+		# At the rim it goes on down the cliff.
+		foot.append(-2.4 if off.length() > Atlas.rim(_plot.island, off.angle()) - 0.8 else t.low - 0.15)
+	var rings: Array = []  # a wall between each two, and a ledge between the walls
+	var far := PackedFloat32Array()
+	far.resize(n)
+	var ys := PackedFloat32Array()
+	ys.resize(n)
+	ys.fill(t.rise)
+	for row in rows:
+		var high: Array[Vector3] = []
+		var low: Array[Vector3] = []
+		var step := 0.0
+		for k in n:
+			if row == 0:
+				step = 0.0
+			elif k % 2 == 0:
+				step = _rng.randf_range(-0.3, 0.55)
+			far[k] = clampf(far[k] + step, 0.03, 0.25 + 0.65 * row / rows)
+			high.append(_v(edge[k] + out[k] * far[k], _h + ys[k]))
+			far[k] += _rng.randf_range(0.0, 0.07)
+			var f := float(row + 1) / rows
+			ys[k] = lerpf(t.rise, foot[k], f) + (_rng.randf_range(-0.34, 0.34) if row < rows - 1 else 0.0)
+			low.append(_v(edge[k] + out[k] * far[k], _h + ys[k]))
+		rings.append(high)
+		rings.append(low)
+	# Fallen blocks at its foot.
+	for k in range(0, n, 2):
+		if foot[k] > -1.0 and _rng.randf() < 0.75:
+			var size := _rng.randf_range(0.16, 0.4)
+			_b._put(_places, "Rock_Medium_%d" % _rng.randi_range(1, 3), _v(edge[k] + out[k] * (far[k] - 0.1), _h + t.low - size * 0.5), size, k * 1.7)
+	_skin(_rocks, rings, turning > 0, (t.rise - t.low) * 1.9)
+
+
+## Closes the space between each ring of corners and the next one. "deep" is what the rock's paint counts as its depth.
+static func _skin(kit: MeshKit, rings: Array, clockwise: bool, deep: float) -> void:
+	var top: float = rings[0][0].y
+	for r in rings.size() - 1:
+		var a: Array[Vector3] = rings[r]
+		var b: Array[Vector3] = rings[r + 1]
+		for k in a.size():
+			var j := (k + 1) % a.size()
+			var quad: Array[Vector3] = [a[k], a[j], b[j], b[k]]
+			if not clockwise:
+				quad.reverse()
+			for c: Array in [[0, 1, 2], [0, 2, 3]]:
+				if not quad[c[0]].is_equal_approx(quad[c[1]]) and not quad[c[1]].is_equal_approx(quad[c[2]]) and not quad[c[0]].is_equal_approx(quad[c[2]]):
+					var n := (quad[c[2]] - quad[c[0]]).cross(quad[c[1]] - quad[c[0]]).normalized()
+					for v: int in c:
+						kit.point(quad[v], n, Color.WHITE, Vector2(top - quad[v].y, deep))
+
+
+## Small islands of one height beside the large one. They bob, unless they are "still" and lean against it.
+func _islets(g: Dictionary) -> void:
+	var top: float = _h - g.drop
+	var still: bool = g.get("still", false)
+	var grass := _grass if still else MeshKit.new()
+	var rock := _rocks if still else MeshKit.new()
+	var places := _places if still else {}
+	var middle := Vector2.ZERO
+	for o: Dictionary in g.each:
+		middle += o.at / g.each.size()
+	var pivot := _v(_plot.centre + middle, top)
+	var from := pivot if still else Vector3.ZERO
+	for o: Dictionary in g.each:
+		var at := from + _v(o.at - middle, 0)
+		var n := maxi(8, roundi(o.r * 5.5))
+		var long: float = o.r * o.get("deep", 1.5)
+		var shares := PackedFloat32Array()
+		for k in n:
+			shares.append(_rng.randf_range(0.8, 1.12))
+		var rings: Array = []
+		var rows := 5
+		for row in rows:
+			var high: Array[Vector3] = []
+			var low: Array[Vector3] = []
+			for k in n:
+				var way: Vector2 = Vector2.from_angle(TAU * k / n) * o.r * shares[k]
+				var f0 := float(row) / rows
+				var f1 := float(row + 1) / rows
+				high.append(at + _v(way * (1.0 - pow(f0, 1.4)) * (1.0 if row == 0 else 0.98), -long * f0))
+				var tip := row == rows - 1
+				low.append(at + _v(way * (0.0 if tip else (1.0 - pow(f0, 1.4)) * _rng.randf_range(0.86, 1.0)), -long * (f1 + (0.0 if tip else _rng.randf_range(-0.05, 0.05)))))
+			rings.append(high)
+			rings.append(low)
+		_skin(rock, rings, false, 5.0)
+		for k in n:
+			grass.tri(at, rings[0][k], rings[0][(k + 1) % n], Color.WHITE)
+		for t: Array in o.get("trees", []):
+			var id: String = {"pine": "Pine_5", "tree": "CommonTree_5", "bush": "Bush_Common"}[t[0]]
+			_b._put(places, id, at + _v(t[1] * o.r, -0.05), t[2] * (0.62 if t[0] == "bush" else 0.42), _rng.randf() * TAU)
+	if still:
+		return
+	var own: Dictionary = _b.mats[_plot.island]
+	var root := Moving.new(Transform3D(Basis.IDENTITY, pivot), {"kind": "rock", "size": 0.012, "bob": 0.22, "phase": middle.x})
+	for m: MeshInstance3D in [grass.node(own.ground, false), rock.node(_rock())]:
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(m)
+	for id: String in places:
+		var list: Array[Transform3D] = []
+		list.assign(places[id])
+		root.add_child(_b.models.many(id, list, own))
+	_root.add_child(root)
+
+
+## Broken rock that floats round the rim: "n" pieces from one angle to another, as steps of 96.
+func _rubble(g: Dictionary) -> void:
+	var pivot := Transform3D(Basis.IDENTITY, _v(_plot.centre, _h))
+	_apart(pivot, {"kind": "rock", "size": 0.012, "bob": 0.2, "phase": g.from, "shade": false}, func() -> void:
+		for k: int in g.n:
+			var a: float = TAU * (g.from + (g.to - g.from) * (k + _rng.randf()) / g.n) / 96
+			var out: float = Atlas.rim(_plot.island, a) + _rng.randf_range(1.0, 4.4)
+			var size := _rng.randf_range(0.1, 0.24) * (2.0 if k % 4 == 0 else 1.0)
+			_b._put(_places, "Rock_Medium_2", _v(_plot.centre + Vector2.from_angle(a) * out, _h - _rng.randf_range(0.4, 4.6)), size, _rng.randf() * TAU, Vector3(1, _rng.randf_range(0.9, 1.7), 1)))
+
+
+## Beams of light that slant down from the sun: where each meets the ground, and how wide it is.
+func _shafts(g: Dictionary) -> void:
+	var way := Vector3(-0.42, 0.86, -0.3).normalized()
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for s: Vector3 in g.each:
+		var foot := _at(Vector2(s.x, s.y)) - way * 5.0
+		for c: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)]:
+			tool.set_normal(way)
+			tool.set_uv(c)
+			tool.set_uv2(Vector2(s.z, 0))
+			tool.add_vertex(foot + way * c.y * 26.0)
+	var m := MeshInstance3D.new()
+	m.mesh = tool.commit()
+	m.extra_cull_margin = 4.0
+	m.material_override = _b.models.material("shaft")
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.add_to_group("shafts")
+	_root.add_child(m)
 
 
 func _stairs(s: Dictionary) -> void:
@@ -324,7 +497,9 @@ func _fall(f: Dictionary) -> void:
 	var rows: Array = []
 	for drop: Array in [[-1.3, 0.05, 0.0, 0.15], [-0.7, 0.05, 0.1, 0.8], [0.0, 0.03, 0.5, 1.0], [0.3, -0.15, 1.0, 1.0], [0.42, -0.6, 1.0, 1.0]]:
 		rows.append([_v(at + way * drop[0], _h + f.high + drop[1]), across * drop[3], drop[2], 0.0])
-	rows.append([_v(at + way * 0.55, _h - Plot.SUNK), across * 1.1, 1.0, 0.0])
+	if f.has("lean"):
+		rows.append([_v(at + way * lerpf(0.5, f.lean, 0.6), _h + f.high * 0.45), across, 1.0, 0.0])
+	rows.append([_v(at + way * f.get("lean", 0.55), _h - Plot.SUNK), across * 1.1, 1.0, 0.0])
 	_ribbon(rows)
 	for side: int in [-1, 1]:
 		var out := way.orthogonal() * side
@@ -493,6 +668,9 @@ func _spot(at: Vector3, out: Vector3, r: float) -> void:
 ## Tall stones in a ring, every second pair with a stone across.
 func _henge(g: Dictionary) -> void:
 	var kit: MeshKit = _kits.dressed
+	if g.get("great", false):
+		_megaliths(g)
+		return
 	for k: int in g.n:
 		var a: float = TAU * (k + 0.5) / g.n
 		var tall := 2.3 if k % 4 < 2 else _rng.randf_range(1.5, 2.4)
@@ -503,6 +681,28 @@ func _henge(g: Dictionary) -> void:
 			var mid := _at(g.at + Vector2.from_angle(TAU * (k + 1.0) / g.n) * g.r * cos(PI / g.n))
 			kit.box(mid + Vector3(0, 2.18, 0), Vector3(0.5, 0.36, TAU * g.r / g.n + 0.85), STONE.darkened(0.04), TAU * (k + 1.0) / g.n)
 	kit.lathe(_at(g.at), [Vector2(0.85, -0.05), Vector2(0.8, 0.34), Vector2(0.0, 0.4)], STONE.darkened(0.06), 9, false)
+
+
+## The same as huge rough blocks, chipped at the top and overgrown.
+func _megaliths(g: Dictionary) -> void:
+	var kit: MeshKit = _kits.dressed
+	for k: int in g.n:
+		var a: float = TAU * (k + 0.5) / g.n
+		var tall := _rng.randf_range(2.5, 3.5) if k % 4 != 1 else 1.5
+		var foot := _at(g.at + Vector2.from_angle(a) * g.r) - Vector3(0, 0.1, 0)
+		var grey := Color("d9d5d6").darkened(_rng.randf_range(0.0, 0.12))
+		var lean := a + _rng.randf_range(-0.16, 0.16)
+		var block := [Vector2(-0.5, -0.36), Vector2(-0.3, -0.5), Vector2(0.36, -0.5), Vector2(0.5, -0.2), Vector2(0.44, 0.42), Vector2(0.1, 0.5), Vector2(-0.46, 0.42)]
+		kit.prism(foot, block, Vector3(0.98, tall * 0.62, 1.3), grey, lean, 0.93)
+		kit.prism(foot + Vector3(0, tall * 0.62 - 0.02, 0), block, Vector3(0.9, tall * 0.3, 1.2), grey.lightened(0.05), lean, 0.93)
+		kit.prism(foot + Vector3(0, tall * 0.92 - 0.04, 0), block, Vector3(0.82, tall * 0.08, 1.1), grey.lightened(0.1), lean, 0.7)
+		for j in 4:
+			var off := Vector3(0.16 * (j % 2) - 0.08, 0, 0.36 - 0.24 * j).rotated(Vector3.UP, -lean)
+			_b._put(_places, "Clover_1" if j % 2 else "Plant_1", foot + off + Vector3(0, tall - 0.06, 0), 0.34, a + j)
+		_b._put(_places, "Bush_Common", foot + Vector3(cos(a + 0.22), 0, sin(a + 0.22)) * 0.75, 0.26, a)
+	# The table in the middle, in rings.
+	for r: Array in [[1.75, 0.06, 14], [1.25, 0.12, 11], [0.72, 0.2, 8]]:
+		kit.lathe(_at(g.at), [Vector2(r[0], -0.05), Vector2(r[0] - 0.06, r[1]), Vector2(0.0, r[1])], STONE.darkened(0.04 + 0.1 * (r[2] % 2)), r[2], false)
 
 
 ## An eight-pointed star let into a square, its long points to the four winds.

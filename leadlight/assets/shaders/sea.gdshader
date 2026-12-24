@@ -4,6 +4,8 @@ render_mode unshaded, shadows_disabled;
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform vec3 lit : source_color = vec3(1.0, 0.98, 0.94);
 uniform vec3 shade : source_color = vec3(0.36, 0.63, 0.86);
+uniform vec3 glow : source_color = vec3(1.0);  // a second light, in some places only
+uniform float much = 0.0;
 uniform float drift = 1.0;
 varying vec3 place;
 
@@ -20,5 +22,6 @@ void fragment() {
 	float h = height(place.xz);
 	float slope = h - height(place.xz + vec2(-2.2, 2.2));
 	float k = h + slope * 1.2;
-	ALBEDO = mix(shade, lit, smoothstep(0.32, 0.86, k));
+	vec3 light = mix(lit, glow, much * smoothstep(0.42, 0.62, texture(noise, place.xz * 0.0052).g));
+	ALBEDO = mix(shade, light, smoothstep(0.32, 0.86, k));
 }
