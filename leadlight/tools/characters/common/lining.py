@@ -5,7 +5,7 @@ from lib import unit
 from clearance import outward
 import skeleton as S
 
-SOME = 90  # points watched on each panel
+SOME = 170  # points watched on each panel
 ROOM = 2.5
 
 

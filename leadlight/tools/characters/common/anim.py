@@ -168,7 +168,7 @@ def push(t):
 GRAB = dict(rux=.24, ruy=-.88, ruz=.30, rfx=-.16, rfy=-.90, rfz=.34, rc=.9, rhx=0, lux=.16, luy=-.90, luz=.22, lfx=-.24, lfy=-.90, lfz=.30, lc=.9, lhx=0, prx=8, sx=6, ly=-16, ry=16, rp=10, rt=10, rz=4, pz=-5, hx=-8)
 PULL = {**GRAB, **dict(ruy=-.30, ruz=-.86, rux=.42, rfx=-.20, rfy=-.90, rfz=-.12, luy=-.34, luz=-.84, lux=.36, lfx=-.28, lfy=-.90, lfz=-.12, prx=-8, py=16, pz=-26, sx=2, hx=2, Brows_Angry=.5, Eyes_Squint=.3)}
 pull_lever = keyed([(0, {}), (.28, GRAB), (.38, GRAB), (.68, PULL), (.8, PULL), (1, {})])
-LOOK = dict(prx=16, sx=16, hx=4, hz=8, pz=-10, py=8, ly=-14, ry=12, rp=10, rt=10, rz=5, rux=.30, ruy=-.50, ruz=-.80, rfx=-.52, rfy=-.52, rfz=.68, rhx=22, rc=.55, lux=.50, luy=.30, luz=-.80, lfx=.10, lfy=.10, lfz=-.95,
+LOOK = dict(prx=16, sx=16, hx=4, hz=8, pz=-10, py=8, ly=-14, ry=12, rp=10, rt=10, rz=5, rux=.30, ruy=-.50, ruz=-.80, rfx=-.52, rfy=-.52, rfz=.68, rhx=22, rc=.55, lux=.50, luy=-.06, luz=-.85, lfx=.05, lfy=-.35, lfz=-.92,
             Eyes_Squint=.2, Brows_Down=.3, look_z=-10)
 inspect = keyed([(0, {}), (.3, LOOK), (.6, {**LOOK, "hz": -7, "hy": 9, "look_x": -8, "Brows_Down": 0, "Brows_Up": .7, "Eyes_Squint": 0}), (1, {**LOOK, "hz": 4})])
 crouch = keyed([(0, {}), (.45, CROUCH), (1, CROUCH)])
@@ -474,7 +474,7 @@ def whole(p):
 def make(rig, parts, only=None):
     pup = Puppet(rig)
     arms = clearance.Arms(parts) if S.NEAR_HANDS else None
-    cape = drape.Cape()
+    cape = drape.Cape(parts)
     capes = [n for k, c in S.CHAINS.items() if k.startswith("cape") for n in c]
     roots = {pup.pb[n].parent.name for n in capes} - set(capes)
     seen = [b.name for b in rig.data.bones if b.use_deform and b.name not in capes]

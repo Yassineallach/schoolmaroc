@@ -53,7 +53,9 @@ def skirt_front(p, t):
 def skirt_side(p, t):
     def f(q):
         turn = np.arctan2(np.abs(q[:, 0]) / np.interp(q[:, 2], K.HIPS[:, 0], K.HIPS[:, 1]), -q[:, 1] / 49)
-        return mix(rows(q, FRONT, ["skirt*_%02d" % k for k in (1, 2, 3)]), rows(q, FRONT, ["skirt_out*_%02d" % k for k in (1, 2, 3)]), smooth(0.72, 1.28, turn))
+        w = mix(rows(q, FRONT, ["skirt*_%02d" % k for k in (1, 2, 3)]), rows(q, FRONT, ["skirt_out*_%02d" % k for k in (1, 2, 3)]), smooth(0.72, 1.28, turn))
+        # Its rear edge lies on the back panel and goes with it.
+        return mix(w, rows(q, TAIL, ["tail*_%02d" % k for k in (1, 2, 3)]), 0.75 * smooth(1.35, 1.95, turn))
     w = sided(p, f)
     return mix(w, spine(p), smooth(278, 288, p[:, 2]))
 
@@ -111,6 +113,7 @@ SOLIDS = [((34, 2, 240), {"thigh": .45, "pelvis": .55}, 48), ((44, 2, 200), {"th
           ((62, 12, 95), {"calf": 1}, 30), ((70, 8, 40), {"foot": 1}, 28)]
 NEAR_HANDS = ("Pouch", "Coat_Front", "Coat_Back", "Banner", "Trousers", "Belts", "Shirt", "Vest")
 UNDER, PANELS = "Trousers", ("Coat_Front", "Coat_Back", "Banner")  # what lies on what
+BEHIND = ("Coat_Back", "Belts", "Vest")  # what the tail of the scarf lies on
 SIDEWAYS = 10  # how far a panel may swing to the side of where its thigh takes it
 STRAIGHT = 9  # degrees the feet turn in from the rest pose when he moves
 NARROW = 18  # how much closer the feet stand in the actions than in the rest pose

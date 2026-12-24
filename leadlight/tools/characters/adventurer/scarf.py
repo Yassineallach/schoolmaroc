@@ -34,10 +34,16 @@ def folds():
     z = np.where(c > 0, zs + (zf - zs) * np.abs(c) ** 1.8, zs + (zb - zs) * np.abs(c) ** 1.35)
     p = np.stack([w * r * s, (yf + yb) / 2 - (yb - yf) / 2 * r * c, z], -1)
     # Creases run round at a slant and lose themselves on one side.
+    a_ = (a + np.pi) % TAU - np.pi
+    drop = smooth(0.12, 0.45, v) * np.sin(np.pi * np.clip(v, 0, 1)) ** 1.2 * (7 * np.exp(-((a_ - 0.12) / 0.62) ** 2) + 6 * np.exp(-((np.abs(a_) - np.pi) / 0.7) ** 2))[None]
+    p[..., 2] -= drop
     q = normals(p, True)
     q *= np.sign(np.sum(q * (p - [0, -5, 398]), -1, keepdims=True))
     big = smooth(0.12, 0.3, v)
-    f = 1.5 * np.sin(v * 21 + 1.1 * np.sin(a + 0.6)[None] + 0.5) * big * (0.5 + 0.5 * np.cos(a - 0.5))[None]
+    # Round ridges with narrow valleys, that hang in a V in front and in a U behind.
+    sag = 1.15 * np.exp(-((a_ - 0.12) / 0.75) ** 2) + 0.95 * np.exp(-((np.abs(a_) - np.pi) / 0.8) ** 2)
+    ridge = 1 - 1.9 * (1 - np.abs(np.sin(v * 11.5 - 1.35 * sag[None] + 0.9 * np.sin(a + 0.6)[None] + 0.6))) ** 2.6
+    f = 2.0 * ridge * big * (1 - smooth(0.9, 1.0, v))
     f = f + 1.1 * np.sin(v * 34 - 1.6 * np.cos(a - 1.0)[None]) * smooth(0.35, 0.6, v) * (0.5 - 0.5 * np.cos(a - 0.3))[None]
     f = f + 1.3 * np.cos(a * 7 + 2 * v[:, 0:1] * 3)[:] * smooth(0.75, 1.0, v)
     # The hem hangs a little unevenly.
@@ -128,8 +134,8 @@ def tail():
     u, v = np.meshgrid(np.linspace(0, 1, nu), np.linspace(0, 1, nv))
     uu = u[0]
     # Long rags at the end: each column stops at its own height.
-    rag = np.interp(uu, [0, .06, .13, .20, .27, .36, .44, .52, .57, .66, .74, .81, .88, .94, 1.0], [.78, .85, .80, .93, .85, .955, .89, 1.0, .90, .97, .84, .93, .86, .88, .76])
-    rag = rag + 0.012 * np.sin(uu * 71) + 0.008 * np.sin(uu * 123)
+    rag = np.interp(uu, [0, .06, .13, .20, .27, .36, .44, .52, .57, .66, .74, .81, .88, .94, 1.0], [.80, .87, .84, .95, .86, .93, .885, 1.0, .925, .965, .85, .94, .90, .885, .78])
+    rag = rag + 0.006 * np.sin(uu * 53)
     v = v * rag[None]
     # Nicks along both sides.
     vv = v[:, 0]
@@ -147,6 +153,6 @@ def tail():
     # The emblem is drawn in the length of the cloth: x across, z along, both in units of the sheet.
     f = lambda x, z: tail_at(x / 90, z / 235, 0.8)
     g = lambda x, z: code(x / 90, z / 235)
-    diamond(m, f, (47, 88), 26, 34, 2, ring=0.28, core=0.25, tag=g)
-    diamond(m, f, (50, 156), 23, 27, 2, ring=0.26, core=0, tag=g, broken=(2, 5))
+    diamond(m, f, (47, 86), 31, 38, 2, ring=0.26, core=0.25, tag=g)
+    diamond(m, f, (50, 157), 25, 30, 2, ring=0.27, core=0, tag=g, broken=(3, 6))
     return m

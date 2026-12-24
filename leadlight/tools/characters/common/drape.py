@@ -1,7 +1,10 @@
 """Loose cloth on the shoulders. A sheet of points hangs from them and is pushed by the sleeves, the
 hands, the trunk and the legs. Its bones are then fitted to the sheet. drapery.py of the character holds its shape."""
 import numpy as np
-from lib import normals, smooth
+from scipy.spatial import cKDTree
+from lib import normals, smooth, unit
+from clearance import outward
+import skeleton as S
 from capsules import arm_shapes, gaps
 from drapery import sheets, TRUNK, LEGS, FACING, PIN, FREE, WIND
 
@@ -40,8 +43,47 @@ class Shapes:
         return np.stack([np.einsum("pb,bij,pj->pi", w, R, q) + w @ t for (q, _), w in zip(self.sides, self.w)])
 
 
+class Back:
+    """The real surface of the clothes behind him. The sheet stays outside of it."""
+
+    def __init__(self, parts, x):
+        by = {m["name"]: m for m in parts}
+        self.pieces, self.tree = [], None
+        for name in S.BEHIND:
+            m = by[name]
+            p, n = m["shape"].all(), outward(m["shape"].all(), m["shape"].f)
+            # Only the outer side of the back half counts, not the lining.
+            on = (np.sum(n[:, :2] * p[:, :2], 1) > 0) & (p[:, 1] > -8)
+            names, w = S.weights(m["move"], p, m["shape"].tags())
+            self.pieces.append((names, w[on], p[on], n[on]))
+        self.room = np.full(len(x), 3.0)
+        self.pose({b: (np.eye(3), np.zeros(3)) for names, *_ in self.pieces for b in names})
+        self.room = np.minimum(self.room, self.high(x)[0] - 0.3)
+
+    def pose(self, pose):
+        p, n = [], []
+        for names, w, q, m in self.pieces:
+            R, t = np.array([pose[b][0] for b in names]), np.array([pose[b][1] for b in names])
+            p.append(np.einsum("pb,bij,pj->pi", w, R, q) + w @ t)
+            n.append(np.einsum("pb,bij,pj->pi", w, R, m))
+        self.p, self.n = np.vstack(p), unit(np.vstack(n))
+        self.tree = cKDTree(self.p)
+
+    def high(self, x):
+        """How far each point is above the surface, and which way is out."""
+        d, j = self.tree.query(x, k=3, distance_upper_bound=26)
+        ok = np.isfinite(d).all(1)
+        j = np.where(np.isfinite(d), j, 0)
+        h = np.einsum("pkc,pkc->pk", x[:, None] - self.p[j], self.n[j]).min(1)
+        return np.where(ok, h, 99), unit(self.n[j].mean(1))
+
+    def push(self, x):
+        h, n = self.high(x.reshape(-1, 3))
+        return (n * np.maximum(self.room - h, 0)[:, None]).reshape(x.shape)
+
+
 class Cape:
-    def __init__(self):
+    def __init__(self, parts=()):
         self.x0, (self.names, self.w), self.mantle = sheets()
         self.sheets, rows = self.x0.shape[:2]
         self.shapes = Shapes()
@@ -55,6 +97,7 @@ class Cape:
         # The trunk and the legs never push the cape further out than it hangs at rest.
         a = self.shapes.place({n: (np.eye(3), np.zeros(3)) for n in self.shapes.names})
         self.room = {(i, s): self.distance(self.x0[i], a[s])[0] for i in range(self.sheets) for s in (0, 1)}
+        self.back = Back(parts, self.x0.reshape(-1, 3)) if S.BEHIND else None
         self.x = None
 
     def link(self, di, dj, k):
@@ -98,7 +141,7 @@ class Cape:
             gone, way = self.distance(q[pts] + out[pts], balls[s], caps)
             if self.own(self.side, s):
                 arm = self.shapes.arm[caps]
-                keep = np.where(arm, gap, np.minimum(1.0, self.room[self.side, s][np.ix_(pts, caps)] - 0.3))
+                keep = np.where(arm, gap, np.minimum(3.5, self.room[self.side, s][np.ix_(pts, caps)] - 0.3))
                 depth = (keep - gone) * np.where(arm, np.repeat(self.free, x.shape[1])[pts][:, None], 1)
             else:  # the other arm reaches over at most with its hand
                 depth = gap - gone
@@ -148,6 +191,9 @@ class Cape:
                 x[:, :2] = top[:, :2]
                 if it == 0:
                     continue
+                # The arms come last: cloth may touch the coat, never a hand.
+                if self.back and self.back.tree:
+                    x += self.back.push(x)
                 for self.side in range(self.sheets):
                     out, hit = self.push(x[self.side], balls, 4.5)
                     x[self.side] += out
@@ -170,22 +216,31 @@ class Cape:
         rest = (self.shapes.place(still), *self.carried(still))
         self.x, self.old = self.x0.copy(), self.x0.copy()
         last = rest
+
+        def frame(i):
+            if self.back:
+                self.back.pose(poses[i])
+            return self.step(at[i], at[i - 1]).copy()
+        if self.back:
+            self.back.tree = None
         for i in range(1, 61):  # the arms come down from the rest pose, then the cloth calms down
             k = float(smooth(0, 30, i))
             now = tuple(a * (1 - k) + b * k for a, b in zip(rest, at[0]))
+            if self.back and i == 31:
+                self.back.pose(poses[0])
             self.step(now, last)
             last = now
         n = len(poses) - 1
         if not loop:
             out = [self.x.copy()]
             for i in range(1, n + 1):
-                out.append(self.step(at[i], at[i - 1]).copy())
+                out.append(frame(i))
             return at, np.array(out)
         cycles = []
         for c in range(max(3, -(-120 // n))):
             out = [self.x.copy()]
             for i in range(1, n + 1):
-                out.append(self.step(at[i], at[i - 1]).copy())
+                out.append(frame(i))
             cycles.append(np.array(out))
         a, b = cycles[-1], cycles[-2]
         k = smooth(n * 0.6, n, np.arange(n + 1))[:, None, None, None, None]
@@ -215,6 +270,8 @@ class Cape:
             for k in fixed:
                 R[k], t[k] = poses[f][self.names[k]]
             goal, y = both(y), y.copy()
+            if self.back:
+                self.back.pose(poses[f])
             for turn in range(4):
                 part = np.einsum("bij,pj->bpi", R, p) + t[:, None]
                 part *= w.T[..., None]
@@ -240,6 +297,8 @@ class Cape:
                     o, hit = self.push(skin[self.side], a[0], 3.0)
                     y[self.side] += o * 1.3
                     deep = max(deep, hit[7:].max())
+                if self.back:
+                    y += 1.2 * self.back.push(skin) * (hit < 0.05)[..., None]
                 goal = both(y)
             worst.append(deep)
             out.append({self.names[b]: (R[b].copy(), t[b].copy()) for b in bones})

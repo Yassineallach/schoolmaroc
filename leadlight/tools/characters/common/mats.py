@@ -46,10 +46,11 @@ def build(name, row):
         # Slow variation keeps large areas from looking like plastic.
         pos = node("ShaderNodeTexCoord", -900, -300)
         spots = node("ShaderNodeTexNoise", -650, -300)
-        spots.inputs["Scale"].default_value, spots.inputs["Detail"].default_value = 9, 3
+        worn = name in ("Fabric_Tan", "Fabric_Rust", "Leather_Belt", "Leather_Cuff")
+        spots.inputs["Scale"].default_value, spots.inputs["Detail"].default_value = 26 if worn else 9, 3
         t.links.new(pos.outputs["Object"], spots.inputs["Vector"])
         r = node("ShaderNodeMapRange", -400, -300)
-        r.inputs["To Min"].default_value, r.inputs["To Max"].default_value = 0.0, 0.16 if not metal else 0.35
+        r.inputs["To Min"].default_value, r.inputs["To Max"].default_value = 0.0, 0.55 if worn else 0.35 if metal else 0.16
         t.links.new(spots.outputs[0], r.inputs["Value"])
         out = mix(r.outputs[0], shaded, rgb(shade), -100, 100)
         if weave or metal:
@@ -67,6 +68,11 @@ def build(name, row):
         b.inputs["Subsurface Weight"].default_value = sss
         b.inputs["Subsurface Radius"].default_value = (1.0, 0.35, 0.2)
         b.inputs["Subsurface Scale"].default_value = 0.012
+    # Dark parts would turn grey in the reflected studio.
+    if name in ("Lash", "Brow", "Eye_Pupil", "Eye_Iris"):
+        b.inputs["Specular IOR Level"].default_value = 0.08
+    if name.startswith("Hair"):
+        b.inputs["Specular IOR Level"].default_value = 0.3
     if name == "Eye_Highlight":
         b.inputs["Emission Color"].default_value = (1, 1, 1, 1)
         b.inputs["Emission Strength"].default_value = 0.9

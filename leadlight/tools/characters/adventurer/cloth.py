@@ -255,12 +255,12 @@ def coat():
         for e in edges:
             hem(m, *m0[e], 5.6, 1)
     for s in (1, -1):
-        g, _, _ = skirt_net((0.50 * s, 1.50 * s), (0.62 * s, 1.52 * s), 177, 207, 6, 19, 13)
+        g, _, _ = skirt_net((0.50 * s, 2.02 * s), (0.62 * s, 2.08 * s), 178, 212, 6, 27, 13, out=4.6)
         add(f, g, ("left", "low", "right"))
     # Behind, the slit is on the side of the pouch.
-    g, _, _ = skirt_net((-2.72, -1.62), (-2.50, -1.56), 187, 204, 9, 17, 13, out=1.8)
+    g, _, _ = skirt_net((-2.72, -1.80), (-2.50, -1.78), 187, 199, 8, 17, 13, out=1.8)
     add(b, g, ("left", "low"))
-    g, _, _ = skirt_net((1.52, 3.72), (1.46, 3.42), 203, 181, 9, 33, 13, out=1.8)
+    g, _, _ = skirt_net((1.80, 3.72), (1.78, 3.42), 199, 181, 8, 33, 13, out=1.8)
     add(b, g, ("right", "low"))
     return f, b
 
@@ -279,10 +279,10 @@ def banner_at(u, v, out=0.0):
 
 def tooth(u):
     """Torn threads: a repeating saw with uneven teeth."""
-    k = u * 5.2 + 0.35 * np.sin(u * 9.7)
+    k = u * 3.4 + 0.35 * np.sin(u * 9.7)
     f = k - np.floor(k)
     deep = 0.55 + 0.45 * np.sin(np.floor(k) * 2.4 + 1)
-    return deep * (1 - np.abs(2 * f - 1) ** 0.8)
+    return deep * (1 - np.abs(2 * f - 1) ** 2.2)
 
 
 def banner():
@@ -298,8 +298,8 @@ def banner():
     tan_end = 0.97 + drop * (1 - np.abs(np.linspace(-1, 1, 71))) * 1.02
     uu = np.linspace(-1, 1, 71)
     v2 = np.linspace(0, 1, 6)[:, None]
-    torn = tan_end + 0.13 * tooth(uu)
-    border = banner_at(uu, (tan_end - 0.16) * (1 - v2) + torn * v2, -0.8 + 0.5 * np.sin(uu * 21) * v2)
+    torn = tan_end + 0.03 + 0.17 * tooth(uu)
+    border = banner_at(uu, (tan_end - 0.20) * (1 - v2) + torn * v2, -0.8 + 0.5 * np.sin(uu * 21) * v2)
     m.cloth(border, 1.2, 1, flip=True)
     # The front of the hem lies over the red in a soft point.
     lap = banner_at(u * 0.93, np.linspace(0, 1, 4)[:, None] * 0.075 + end - 0.035, 1.1)

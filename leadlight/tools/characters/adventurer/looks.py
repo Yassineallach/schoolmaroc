@@ -25,19 +25,19 @@ BALL, BALL_R = np.array([13.0, -28.0, 483.2]), 28.0
 UPPER = np.array([[12.6, 480.4], [14.6, 487.6], [19.6, 493.4], [26.5, 495.2], [33.4, 492.0], [38.4, 483.4]])
 LOWER = np.array([[12.6, 480.4], [15.2, 475.0], [21.0, 471.8], [28.4, 471.6], [34.6, 475.6], [38.4, 483.4]])
 LID = 1.4  # size of the lids against the first character
-BROW = np.array([[10.4, 501.6], [15.5, 503.2], [23, 505.2], [31, 505.0], [40.0, 499.4]])
-BROW_THICK = 3.9
+BROW = np.array([[12.5, 500.6], [16.5, 502.8], [23, 505.4], [31, 505.4], [40.5, 500.2]])
+BROW_THICK = 4.7
 MOUTH = np.array([12.6, 451.8])  # half width, height
 EAR_AT, EAR_SIZE, EAR_OUT = np.array([42.5, 7.6, 470.5]), 1.12, 0.86
-IRIS = 8.6, 10.6, 4.3, 5.6, .8  # half sizes of the iris and the pupil, and how much higher the pupil sits
-GLINT = [((-2.9, 3.9), (-2.9, 3.9), 1.9, 2.0), ((3.2, 3.4), (3.2, 3.4), 0.9, 1.0)]
+IRIS = 8.8, 11.4, 4.4, 6.5, 1.2  # half sizes of the iris and the pupil, and how much higher the pupil sits
+GLINT = [((3.0, 4.6), (-3.0, 4.6), 1.55, 1.7), ((-3.2, 4.2), (3.2, 4.2), 0.8, 0.9)]
 # Columns and rows of the net of the face. Columns 3 to 12 hold an eye, rows 8 to 16 too, 18 to 23 the mouth.
 COLS = [0, 3.4, 6.6, 9.4, 13.4, 17.6, 21.4, 25.0, 28.6, 32.2, 35.8, 39.4, 42.6]
 ZF = [556, 550, 541, 532, 523, 516, 510.5, 506.5, 502.8, 498.4, 493.6, 488.6, 483.6, 478.6, 473.8, 469.0, 464.6, 461.2,
       457.8, 455.0, 452.4, 449.8, 447.0, 443.8, 440.0]
 # Blush: place, reach and strength of each spot.
-BLUSH = [((29, -42, 464), (11, 30, 7.5), .62), ((0, -68, 465), (6, 14, 4.5), .55), ((0, -54, 443), (8, 20, 3), .15), ((0, -56, 451), (11, 20, 1.9), .75)]
-LASH, LASH_LOW, WING = 1.15, 0.45, 0.4
+BLUSH = [((29, -42, 464), (14, 30, 9.5), .5), ((0, -70, 464.5), (9, 18, 6.0), .95), ((0, -66, 453.5), (9, 14, 2.2), .8), ((0, -54, 443), (8, 20, 3), .15), ((0, -56, 451), (11, 20, 1.9), .75)]
+LASH, LASH_LOW, WING = 0.9, 0.7, 0.4
 EAR_DEEP, SMILE = 2.0, 3.0
 
 # Joints of the character's left side. The rig uses the same numbers.
@@ -58,7 +58,7 @@ HAND_SIZE = dict(palm=(1.78, 1.5, 1.6), long=1.14, thick=1.68, curl=(0.10, 0.14,
 REACH = dict(cuff=(1, 18.5), wrist=(10, 14.0), palm=14.0, root=8.0, finger=7.5)
 
 # The volume of the hair: its middle, radii (side, front, back, up, down) and the point its locks spring from.
-HAIR_AT, HAIR_R = np.array([0.0, 0.0, 506.0]), (59.0, 68.0, 68.0, 62.0, 64.0)
+HAIR_AT, HAIR_R = np.array([0.0, 0.0, 506.0]), (59.0, 66.0, 66.0, 58.0, 64.0)
 # Cross section of a lock: place across, height, and depth of its strands.
 STRANDS = [(-1.0, 0, 0), (-0.80, 0.55, 0.06), (-0.62, 0.74, -0.16), (-0.40, 0.90, 0.10), (-0.18, 0.98, -0.20), (0.06, 1.0, 0.12), (0.30, 0.94, -0.18), (0.54, 0.80, 0.08), (0.76, 0.58, -0.08),
            (1.0, 0, 0), (0.55, -0.32, 0), (0, -0.42, 0), (-0.55, -0.32, 0)]
@@ -68,7 +68,7 @@ PART = np.array([17.0, -44.0, 553.0])
 def relief(x, z):
     """How far the face stands out."""
     x = np.abs(x)
-    nose = 11.6 * np.exp(-(x / 5.0) ** 2) * np.where(z > 465, np.exp(-((z - 465) / 7.5) ** 2), np.exp(-((z - 465) / 4.2) ** 2))
+    nose = 10.5 * np.clip(1 - (x / 8.8) ** 2 - ((z - 465.4) / 7.5) ** 2, 0, 1) ** 0.45 + 2.2 * np.exp(-(x / 5.0) ** 2 - (np.maximum(z - 467, 0) / 11) ** 2 - (np.minimum(z - 467, 0) / 5) ** 2)
     d = nose + 1.5 * bump(x, z, 0, 478, 7, 11) + 1.6 * bump(x, z, 4.9, 463.4, 2.6, 2.3)
     d += -2.2 * bump(x, z, 19, 488, 12, 11) + 2.6 * bump(x, z, 27, 463, 12, 9) + 1.0 * bump(x, z, 21, 503, 14, 5)
     d += 1.8 * bump(x, z, 0, 452, 12, 7) + 0.9 * bump(x, z, 3, 455.0, 6.0, 1.8) + 1.5 * bump(x, z, 0, 448.6, 7, 2.2)
