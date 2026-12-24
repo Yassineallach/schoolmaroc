@@ -97,7 +97,7 @@ func _ring(at: Transform3D, mid: float, half: float, sill: float, spring: float,
 
 ## Glass in a pointed opening, in bands of small panes that shine from within.
 func _glaze(at: Transform3D, mid: float, half: float, sill: float, spring: float, z: float, plain: bool) -> void:
-	var light: MeshKit = _kits.light
+	var light: MeshKit = _kits.light if plain else _kits.glass
 	var top := spring + half * sqrt(3.0)
 	var rows := maxi(2, roundi((top - sill) / 0.36))
 	for row in rows:

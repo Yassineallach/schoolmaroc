@@ -126,6 +126,8 @@ func _stones(a: Atlas) -> void:
 		var made := StoneBridge.new(a, b)
 		var deck := 0
 		for id: String in made.kits:
+			if made.kits[id].is_empty():
+				continue
 			var arrays: Array = (made.kits[id] as MeshKit).build(false).surface_get_arrays(0)
 			var at: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 			var late := 0.0
@@ -307,6 +309,9 @@ func _stream() -> void:
 		check(want.all(func(k: int) -> bool: return w._lands.has(k)), "all islands around %d get built" % (i + 1))
 		check(w._lands.size() <= 7 and w._builder.mats.size() == w._lands.size(), "those out of sight of %d are dropped" % (i + 1))
 	_effects(w)
+	var amber := Models.new().material("prop", {"tint": Color("ffc460"), "glow": 0.9})
+	Models.like(amber)
+	check(amber.get_shader_parameter("tint") == Color("ffc460"), "copying a material leaves its colours alone")
 	check(w._bridges.size() < w._lands.size() + 1, "bridges go with their islands")
 
 

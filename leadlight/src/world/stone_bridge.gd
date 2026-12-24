@@ -61,7 +61,7 @@ func _init(atlas: Atlas, b: int) -> void:
 	_at = Transform3D(Basis(Vector3.UP, -(to - from).angle()), Vector3(from.x, 0, from.y))
 	_night = Gothic.on(b) or Gothic.on(b + 1)
 	_pale = Gothic.PALE if _night else Town.LIME
-	for id: String in ["dressed", "light"] + ([] if _night else ["lime"]):
+	for id: String in ["dressed", "light"] + (["glass"] if _night else ["lime"]):
 		kits[id] = MeshKit.new()
 	_build()
 
@@ -228,7 +228,7 @@ func _pier(mid: float) -> void:
 	if _night:
 		for side: int in [-1, 1]:
 			var wall := Transform3D(_at.basis * Basis(Vector3.UP, 0.0 if side > 0 else PI), _at * Vector3(mid, foot + 0.9, side * (wide * 0.76 - 0.03)))
-			var gothic := Gothic.new({"dressed": kit, "slate": kit, "light": kits.light}, _b)
+			var gothic := Gothic.new({"dressed": kit, "slate": kit, "light": kits.light, "glass": kits.glass}, _b)
 			gothic._glaze(wall, 0, 0.26, 0.0, 1.2, 0.05, true)
 			gothic._ring(wall, 0, 0.26, 0.0, 1.2, 0.0, 0.12, 0.22)
 	_done(mid)
@@ -236,7 +236,7 @@ func _pier(mid: float) -> void:
 
 ## A round picture in the deck: a window lit from below at night, and a mosaic in the towns.
 func _wheel(mid: float) -> void:
-	var glass: MeshKit = kits.light if _night else kits.lime
+	var glass: MeshKit = kits.glass if _night else kits.lime
 	const N := 12
 	var spot := func(r: float, k: float, lift: float) -> Vector3:
 		var p := Vector2.from_angle(TAU * k / N) * r
@@ -322,13 +322,14 @@ func node(mats: Dictionary, sky: Dictionary) -> Node3D:
 	if sky.has("lamps"):
 		glow.lamps = sky.lamps
 	for id: String in kits:
-		var m: ShaderMaterial = mats[id].duplicate()
+		var m: ShaderMaterial = Models.like(mats[id])
 		m.set_shader_parameter("moves", 5)
 		m.set_shader_parameter("lamps", 0.0)
-		for key: String in glow if id != "light" else {}:
+		for key: String in glow if id not in ["light", "glass"] else {}:
 			m.set_shader_parameter(key, glow[key])
 		mats["span_" + id] = m
-		root.add_child((kits[id] as MeshKit).node(m))
+		if not kits[id].is_empty():
+			root.add_child((kits[id] as MeshKit).node(m))
 	return root
 
 

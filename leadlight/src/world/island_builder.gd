@@ -113,7 +113,7 @@ func land(i: int) -> Node3D:
 
 static func _fresh_kits() -> Dictionary:
 	var kits := {}
-	for id: String in ["brick", "dressed", "slate", "plank", "light", "cloth", "lime", "clay", "steam", "puff", "flame", "flag", "gem"]:
+	for id: String in ["brick", "dressed", "slate", "plank", "light", "cloth", "lime", "clay", "steam", "puff", "flame", "flag", "gem", "glass"]:
 		kits[id] = MeshKit.new()
 	return kits
 
@@ -279,7 +279,8 @@ func _ground(i: int) -> MeshInstance3D:
 			"worn_map": await _worn_map(i), "lamps": Isles.sky(i).get("lamps", 0.0), "area": Vector3(centre.x - _mapped(i) / 2, centre.y - _mapped(i) / 2, _mapped(i))})
 	if Isles.sky(i).has("lamps"):
 		for m: ShaderMaterial in mats[i].values():
-			if m.shader.resource_path.get_file().get_basename() in ["prop", "rock", "crown", "leaf"]:
+			# Glass has light of its own.
+			if m not in [mats[i].light, mats[i].glass] and m.shader.resource_path.get_file().get_basename() in ["prop", "rock", "crown", "leaf"]:
 				for key: String in ["worn_map", "lamps", "area"]:
 					m.set_shader_parameter(key, mats[i].ground.get_shader_parameter(key))
 				m.set_shader_parameter("ground", Atlas.SPOTS[i].h)
@@ -1722,7 +1723,7 @@ func bridge(b: int) -> Node3D:
 
 ## How much of a bridge is laid, from 0 to 1.
 func lay_bridge(k: float, b: int) -> void:
-	for id: String in ["span_dressed", "span_light", "span_lime"] if StoneBridge.on(b) else ["deck", "rope"]:
+	for id: String in ["span_dressed", "span_light", "span_glass", "span_lime"] if StoneBridge.on(b) else ["deck", "rope"]:
 		if mats[b].has(id):
 			mats[b][id].set_shader_parameter("laid", k)
 

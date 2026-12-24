@@ -74,6 +74,17 @@ func material(shader: String, values := {}) -> ShaderMaterial:
 	return m
 
 
+## Another material like this one. ShaderMaterial.duplicate() would reset every Color kept in a vec3, in the original too.
+static func like(m: ShaderMaterial) -> ShaderMaterial:
+	var out := ShaderMaterial.new()
+	out.shader = m.shader
+	for each: Dictionary in m.shader.get_shader_uniform_list():
+		var value: Variant = m.get_shader_parameter(each.name)
+		if value != null:
+			out.set_shader_parameter(each.name, value)
+	return out
+
+
 ## The materials of one island by surface name.
 func set_for(island: int) -> Dictionary:
 	var season := Isles.look(island)
@@ -91,7 +102,8 @@ func set_for(island: int) -> Dictionary:
 	out.Grass.set_shader_parameter("high", Color(season.ground[1]))
 	out.PathRocks.set_shader_parameter("tint", Color(season.rock[0]) * 2.0)
 	out.MI_WindowGlass = material("prop", {"skin": picture("plaster"), "tint": Color("ffb84e"), "glow": 0.9, "shine": 2.0})
-	out.light = material("prop", {"skin": picture("plaster"), "tint": Color("ffc460"), "glow": 0.9, "shine": 2.0, "size": 0.5, "painted": 1.0})
+	out.light = material("prop", {"skin": picture("plaster"), "tint": Color("ffc460"), "glow": 0.9, "shine": 2.6, "size": 0.5, "painted": 1.0})
+	out.glass = material("prop", {"skin": picture("plaster"), "tint": Color(1.1, 1.0, 0.86), "glow": 0.72, "shine": 1.1, "size": 0.5, "painted": 1.0})
 	out.gem = material("prop", {"skin": picture("plaster"), "tint": Color(1.42, 1.44, 1.55), "glow": 0.3, "shine": 1.5, "steps": 5.0, "painted": 1.0})
 	for own: Array in [["brick", "brick", 0.55, 4.0], ["dressed", "dressed", 0.5, 4.0], ["slate", "slate", 0.9, 5.0], ["plank", "plank", 0.5, 5.0]]:
 		out[own[0]] = material("prop", {"skin": picture(own[1]), "size": own[2], "steps": own[3], "painted": 1.0, "deep": 0.05 if own[0] == "brick" else 0.0})

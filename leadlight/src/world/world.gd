@@ -149,7 +149,7 @@ func _sky() -> void:
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
 	env.glow_hdr_threshold = 1.0
 	env.glow_hdr_scale = 2.0
-	env.glow_intensity = 1.7
+	env.glow_intensity = 1.8
 	env.glow_strength = 1.15
 	env.glow_bloom = 0.0
 	var holder := WorldEnvironment.new()
