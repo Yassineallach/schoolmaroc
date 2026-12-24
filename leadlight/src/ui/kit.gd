@@ -47,11 +47,6 @@ static func glass_name(i: int) -> String:
 	return PALETTES[Save.settings.palette].names[i]
 
 
-## Colour i as the window shader wants it: the alpha carries its number.
-static func glass_code(i: int) -> Color:
-	return Color(glass(i), 1.0 - 0.05 * i)
-
-
 ## Mip level of the glass texture when a cell is this many pixels wide.
 static func grain_level(cell: float) -> float:
 	return maxf(0.0, log(1024 * 0.155 / maxf(cell, 1.0)) / log(2))
@@ -61,7 +56,7 @@ static func grain_level(cell: float) -> float:
 static func glass_material() -> ShaderMaterial:
 	if _sheet_glass == null:
 		_sheet_glass = new_glass_material(56)
-	_sheet_glass.set_shader_parameter("patterns", Save.settings.patterns)
+	_set_glass(_sheet_glass)
 	return _sheet_glass
 
 
@@ -71,8 +66,13 @@ static func new_glass_material(cell: float) -> ShaderMaterial:
 	m.set_shader_parameter("grain", GRAIN)
 	m.set_shader_parameter("unit", cell)
 	m.set_shader_parameter("level", grain_level(cell))
-	m.set_shader_parameter("patterns", Save.settings.patterns)
+	_set_glass(m)
 	return m
+
+
+static func _set_glass(m: ShaderMaterial) -> void:
+	m.set_shader_parameter("patterns", Save.settings.patterns)
+	m.set_shader_parameter("tints", PackedColorArray(PALETTES[Save.settings.palette].glass))
 
 
 ## A control that draws glass with that material, on top of what its parent draws.

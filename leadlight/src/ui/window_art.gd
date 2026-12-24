@@ -109,7 +109,7 @@ func pieces() -> Array:
 				quad.remove_at(3)
 			strips.append(quad)
 		var lit := Save.is_solved(ids[n])
-		out.append({"lit": lit, "colour": Kit.glass_code((n * 3 + island) % Kit.GLASSES) if lit else Color(DARK, 0.5), "strips": strips, "outline": pts})
+		out.append({"lit": lit, "colour": Kit.glass((n * 3 + island) % Kit.GLASSES) if lit else DARK, "strips": strips, "outline": pts})
 	return out
 
 

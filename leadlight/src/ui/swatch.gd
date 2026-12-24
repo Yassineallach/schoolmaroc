@@ -71,8 +71,8 @@ func _draw_glass() -> void:
 		return
 	var r := Rect2(Vector2.ZERO, size).grow(-9 - 6 * _up)
 	if colour >= 0:
-		_glass.draw_rect(r, Kit.glass_code(colour))
+		_glass.draw_rect(r, Kit.glass(colour))
 		return
 	var wide := r.size.x / Kit.GLASSES
 	for i in Kit.GLASSES:
-		_glass.draw_rect(Rect2(r.position + Vector2(i * wide, 0), Vector2(wide, r.size.y)), Kit.glass_code(i))
+		_glass.draw_rect(Rect2(r.position + Vector2(i * wide, 0), Vector2(wide, r.size.y)), Kit.glass(i))

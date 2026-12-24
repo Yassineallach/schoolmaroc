@@ -224,21 +224,25 @@ func open(p: Pane, title: String, where := "", is_custom := false, kept: BoardSt
 	_show_done(_was_solved)
 	_refresh_status()
 	glow(1.0 if _was_solved else 0.0)
+
+
+## The page comes into sight. "from_altar" when the camera has brought the pane along.
+func enter(fresh: bool, from_altar := false) -> void:
 	if _pause.is_inside_tree():
 		_pause.start()
 	else:
 		_pause.autostart = true
 	_teach.call_deferred()
-	if kept == null:
-		_lay_out()
+	if fresh:
+		_lay_out(from_altar)
 
 
 ## The pane is laid down between the tools and the words, and the rules unroll beside it.
 ## All of it can be used at once.
-func _lay_out() -> void:
+func _lay_out(from_altar: bool) -> void:
 	Sound.play("unroll")
 	Sound.play("lay")
-	board.arrive()
+	board.arrive(from_altar)
 	var side := -1.0 if Save.settings.left_handed else 1.0
 	for column: Control in [tools, words]:
 		column.offset_transform_enabled = true

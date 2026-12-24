@@ -28,6 +28,7 @@ const SCENES: Array[Dictionary] = [
 ## The bench of each island. The first six have their own, later ones go back to them.
 const SCENE_OF: Array[int] = [1, 2, 3, 4, 5, 6, 1, 2, 4, 5, 3, 1, 2, 4, 3, 5, 3, 6, 5, 2, 1, 3, 5, 4, 1, 5, 3, 4, 5, 1, 6, 3, 2, 5, 4, 3, 5, 6, 4, 6]
 
+const RIM := 80.0  # how far the wood reaches past the pane at most
 const GRID := 20.0  # the bench is searched for free places in squares of this size
 const SPECKS := 22
 const WICK := Vector2(-3, -8)  # from the middle of the picture of the candle
@@ -152,9 +153,24 @@ func dress(island: int) -> void:
 	_light_air()
 
 
+## The island round the bench: a soft picture, or the colours of its sky without one.
+func look_out(picture: Texture2D, sky: Dictionary) -> void:
+	set_uniform("island", picture)
+	set_uniform("seen", 1.0 if picture else 0.0)
+	for key: String in ["top", "low"]:
+		var c := Color(sky[key])
+		set_uniform(key, Vector3(c.r, c.g, c.b))
+	set_uniform("rim", RIM)
+	set_uniform("words", -1.0 if Save.settings.left_handed else 1.0)
+	set_uniform("shade", Vector2(0.3, 0.2) if Save.settings.high_contrast else Vector2(0.56, 0.40))
+	set_uniform("open", 1.0)
+
+
 func light_from(r: Rect2) -> void:
 	set_uniform("light_at", r.get_center())
 	set_uniform("pane", Vector4(r.position.x, r.position.y, r.size.x, r.size.y))
+	if _air:
+		_air.material.set_shader_parameter("wood", Vector2(r.position.x, r.end.x) + Vector2(-RIM, RIM) * 0.8)
 
 
 ## The colours that the pane throws on the bench, one pixel per cell.

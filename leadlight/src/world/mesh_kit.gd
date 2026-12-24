@@ -171,23 +171,33 @@ func fold() -> void:
 		_folded.append((met[v.snappedf(0.005)] as Vector3).normalized().octahedron_encode())
 
 
-func build() -> ArrayMesh:
+## Takes over a copy of all that is in another one.
+func add(other: MeshKit, at: Vector3) -> void:
+	_verts.append_array(Transform3D(Basis.IDENTITY, at) * other._verts)
+	_normals.append_array(other._normals)
+	_colours.append_array(other._colours)
+	_uvs.append_array(other._uvs)
+
+
+## "inked" meshes can have an outline.
+func build(inked := true) -> ArrayMesh:
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = _verts
 	arrays[Mesh.ARRAY_NORMAL] = _normals
 	arrays[Mesh.ARRAY_COLOR] = _colours
 	arrays[Mesh.ARRAY_TEX_UV] = _uvs
-	if _folded.size() != _verts.size():
-		fold()
-	arrays[Mesh.ARRAY_TEX_UV2] = _folded
+	if inked:
+		if _folded.size() != _verts.size():
+			fold()
+		arrays[Mesh.ARRAY_TEX_UV2] = _folded
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
 
 
-func node(own: Material = null) -> MeshInstance3D:
+func node(own: Material = null, inked := true) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
-	m.mesh = build()
+	m.mesh = build(inked)
 	m.material_override = own if own else material()
 	return m

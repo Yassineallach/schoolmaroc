@@ -56,6 +56,10 @@ func _ready() -> void:
 	fit()
 
 
+func look_out(picture: Backdrop, sky: Dictionary) -> void:
+	_bench.look_out(picture.get_texture() if picture else null, sky)
+
+
 func _tools_wide() -> float:
 	return TOOLS_WIDE + 80 * (Save.settings.text_size - 1)
 
@@ -94,6 +98,12 @@ func _tidy() -> void:
 	_untidy = false
 	var taken: Array[Rect2] = [_reserved()]
 	var covers: Array[Rect2] = []
+	# What lies on the bench stays clear of its ends.
+	var on := board.board_rect()
+	on.position += board.global_position - global_position
+	on = on.grow(BenchTop.RIM * 0.55)
+	taken.append(Rect2(Vector2(-size.x, 0), Vector2(size.x + on.position.x, size.y)))
+	taken.append(Rect2(Vector2(on.end.x, 0), size))
 	var u := board.cell_size()
 	for c in board.pane.cells:
 		taken.append(Rect2(board.global_position + board.board_rect().position + Vector2(c) * u, Vector2(u, u)).grow(u * 0.16))

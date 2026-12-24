@@ -72,4 +72,4 @@ func _draw_glass() -> void:
 				continue
 			r = r.grow(3.0 * (1.0 - _fall))
 			r.position.y -= 46.0 * (1.0 - _fall)
-		_glass.draw_rect(r, Kit.glass_code((i * 3 + _tint) % Kit.GLASSES))
+		_glass.draw_rect(r, Kit.glass((i * 3 + _tint) % Kit.GLASSES))

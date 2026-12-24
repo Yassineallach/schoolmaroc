@@ -24,7 +24,8 @@ var show_: Show
 
 var _builder: IslandBuilder
 var _lands := {}  # island -> its ground and all that stands on it
-var _glass := {}  # island -> its panes
+var _glass := {}  # island -> its great window
+var _tiles := {}  # island -> the panes on its altars
 var _bridges := {}  # island -> the bridge that leads on from it
 var _mist := {}  # island -> the cloud over it while it is closed
 var _daylight := {}
@@ -58,7 +59,10 @@ var _watching := false
 var _step_back := 0.0  # how much farther away the camera stands meanwhile
 var _back := 0.0
 var _dive := 0.0  # 1 with the camera right over an altar
-var _dive_to := Vector3.ZERO
+var _dive_id := ""
+var _aim := Callable()
+var _resting := false  # a page lies over the islands
+var _sitting := false  # for a picture
 var _dive_tween: Tween
 var _beam: Tween
 var _sun: DirectionalLight3D
@@ -222,6 +226,9 @@ func need(i: int) -> void:
 func _build(i: int) -> void:
 	_building = i
 	var l: Node3D = await _builder.land(i)
+	for id: String in Levels.by_island[i]:
+		AltarPane.kit(id)
+		await _builder._breathe()
 	_building = -1
 	add_child(l)
 	_lands[i] = l
@@ -243,11 +250,12 @@ func _keep_up() -> void:
 		return
 	for i: int in _lands.keys():
 		if absi(i - island) > SIGHT + 1:
-			for part: Dictionary in [_lands, _glass, _mist, _bridges]:
+			for part: Dictionary in [_lands, _glass, _tiles, _mist, _bridges]:
 				if part.has(i):
 					part[i].queue_free()
 					part.erase(i)
 			_builder.forget(i)
+			AltarPane.forget(Levels.by_island[i])
 			return
 	for d: int in [0, 1, -1, 2, -2]:
 		var i := island + d
@@ -423,6 +431,7 @@ func refresh(held: Array[String] = [], dim := -1, misty := -1) -> void:
 
 func _dress(i: int) -> void:
 	set_daylight(i, 1.0 if Levels.stage(i) > 0 and i != _dim else 0.0)
+	_lay_panes(i)
 	_build_glass(i)
 	lift_mist(1.0 if i < _open and i != _misty else 0.0, i)
 	if _bridges.has(i):
@@ -505,6 +514,25 @@ func altar_glass(id: String) -> Transform3D:
 	return Transform3D(Basis.IDENTITY, Vector3(p.x, atlas.height(p) + 1.1, p.y))
 
 
+## Straight above the pane on an altar, so that it lies on the screen where "_aim" wants it.
+func _close_up() -> Transform3D:
+	var spot: Array = _aim.call() if _aim.is_valid() else []
+	var page := get_viewport().get_visible_rect().size
+	if spot.is_empty() or spot[1] <= 0:
+		spot = [page / 2, page.y * 0.1]
+	var unit: float = AltarPane.cell(Levels.panes[_dive_id]) / spot[1]
+	var off: Vector2 = (spot[0] - page / 2) * unit
+	var up := Basis(Vector3.RIGHT, AltarPane.TILT - PI / 2)
+	return Transform3D(up, altar_glass(_dive_id).origin + up * Vector3(-off.x, off.y, unit * page.y / 2 / tan(deg_to_rad(_camera.fov / 2))))
+
+
+## Where the pane of the dive shows now: its middle, and the size of a cell.
+func pane_spot() -> Array:
+	var at := altar_glass(_dive_id).origin
+	var side := Vector3.RIGHT * AltarPane.cell(Levels.panes[_dive_id]) * 2
+	return [_camera.unproject_position(at), _camera.unproject_position(at + side).distance_to(_camera.unproject_position(at - side)) / 4]
+
+
 ## Upright in the window and as large as the shard. A hidden pane has none, so it melts
 ## into the middle.
 func shard_place(id: String) -> Transform3D:
@@ -518,15 +546,13 @@ func shard_place(id: String) -> Transform3D:
 	for q in shard:
 		box = box.expand(q)
 	var mid := box.get_center()
-	return Transform3D(up.scaled(Vector3(box.size.x / 0.94, box.size.y / 0.8, 1) * 0.8),
+	var own := AltarPane.extent(Levels.panes[id])
+	return Transform3D(up.scaled(Vector3(box.size.x / own.x, box.size.y / own.y, 1) * 0.8),
 			Vector3(atlas.windows[i].x + mid.x, atlas.sill(i) + mid.y, atlas.windows[i].y + 0.12))
 
 
 func loose_pane(id: String) -> MeshInstance3D:
-	var kit := MeshKit.new()
-	_tile(kit, Vector3(0, -0.2, 0), _pane_colour(id), true)
-	var m := kit.node()
-	m.material_override = _pane
+	var m := AltarPane.kit(id).node(_pane, false)
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return m
 
@@ -543,18 +569,27 @@ func _pane_colour(id: String) -> Color:
 	return Color("ffcf6b") if k < 0 else Kit.glass((k * 3 + i) % Kit.GLASSES).lightened(0.1)
 
 
+## The panes on the altars, made anew only when one of them looks different.
+func _lay_panes(i: int) -> void:
+	var now: Array = Levels.by_island[i].map(AltarPane.stamp)
+	if _tiles.has(i) and _tiles[i].get_meta("made") == now:
+		return
+	if _tiles.has(i):
+		_tiles[i].queue_free()
+	var kit := MeshKit.new()
+	for id: String in Levels.by_island[i]:
+		kit.add(AltarPane.kit(id), altar_glass(id).origin)
+	_tiles[i] = kit.node(_pane, false)
+	_tiles[i].set_meta("made", now)
+	_tiles[i].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_tiles[i])
+
+
 func _build_glass(i: int) -> void:
 	Kit.clear(_glass[i])
 	var h := atlas.sill(i)
 	var kit := MeshKit.new()
 	var ids := Levels.visible_ids(i)
-	for id: String in Levels.by_island[i]:
-		var done := Save.is_solved(id)
-		var p: Vector2 = atlas.altar(id)
-		var c := Color("39454f")
-		if done:
-			c = _pane_colour(id)
-		_tile(kit, Vector3(p.x, atlas.height(p) + 0.9, p.y), c, done)
 	var at := Vector3(atlas.windows[i].x, h, atlas.windows[i].y)
 	var shards := IslandBuilder.shards(i)
 	var pool := MeshKit.new()
@@ -602,25 +637,6 @@ func _build_glass(i: int) -> void:
 		m.material_override = IslandBuilder.beam_material()
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_glass[i].add_child(m)
-
-
-## The small pane lying on an altar, tilted towards the path. A solved one is
-## divided by lead, an unsolved one is a blank sheet.
-func _tile(kit: MeshKit, at: Vector3, c: Color, done: bool) -> void:
-	var tilt := Basis(Vector3.RIGHT, 0.6)
-	var put := func(x0: float, y0: float, x1: float, y1: float, z: float, colour: Color) -> void:
-		var p: Array[Vector3] = []
-		for q in [Vector3(x0, z, y1), Vector3(x0, z, y0), Vector3(x1, z, y0), Vector3(x1, z, y1)]:
-			p.append(at + tilt * q + Vector3(0, 0.2, 0))
-		kit.quad(p[0], p[1], p[2], p[3], colour)
-	put.call(-0.47, -0.4, 0.47, 0.4, 0.0, Color("14181c"))
-	if done:
-		put.call(-0.41, -0.34, -0.03, 0.06, 0.02, c)
-		put.call(0.03, -0.34, 0.41, -0.08, 0.02, c.lightened(0.25))
-		put.call(0.03, -0.02, 0.41, 0.34, 0.02, c.darkened(0.12))
-		put.call(-0.41, 0.12, -0.03, 0.34, 0.02, c.lightened(0.12))
-	else:
-		put.call(-0.41, -0.34, 0.41, 0.34, 0.02, c)
 
 
 func _process(dt: float) -> void:
@@ -750,10 +766,14 @@ func _look(k: float) -> void:
 	_camera.position = _focus + back * (_distance + _back)
 	_camera.look_at(_focus)
 	if _dive > 0:
-		var near := _camera.transform
-		near.origin = _dive_to + Vector3(0, 1.6, 0.5)
-		near = near.looking_at(_dive_to)
-		_camera.transform = _camera.transform.interpolate_with(near, _dive)
+		# The pane grows by the same share in each frame, rather than all at once at the end.
+		var close := _close_up()
+		var to := altar_glass(_dive_id).origin
+		var far := _camera.position.distance_to(to)
+		var near := close.origin.distance_to(to)
+		var way := (far - far * pow(near / far, _dive)) / (far - near)
+		_camera.h_offset *= 1.0 - way
+		_camera.transform = _camera.transform.interpolate_with(close, way)
 
 
 func watch(at: Vector3, farther: float) -> void:
@@ -767,13 +787,17 @@ func unwatch() -> void:
 	_step_back = 0.0
 
 
-## Brings the camera down to an altar before its pane opens, or back up after it.
-func dive(id: String, down: bool) -> void:
+## Brings the camera down to an altar before its pane opens, or back up after it. "aim" tells
+## where the bench has the pane: the middle of it, and the size of a cell.
+func dive(id: String, down: bool, aim := Callable()) -> void:
 	if _dive_tween:
 		_dive_tween.kill()
-	_dive_to = altar_glass(id).origin
+	_dive_id = id
+	_aim = aim
 	var from := _dive if down else 1.0
 	_dive_tween = Motion.play(self, "dive", func(k: float) -> void: _sink(lerpf(from, 1.0, k) if down else 1.0 - k))
+	if not down:
+		_look(0.0)  # not one frame from afar
 
 
 func end_dive() -> void:
@@ -787,6 +811,42 @@ func _sink(k: float) -> void:
 	_dive = k
 	var lit := maxf(0.0, 1.0 - k * 1.6)
 	(_marker.material_override as ShaderMaterial).set_shader_parameter("lit", lit)
+
+
+## Out of sight under a page. Only a picture may still be taken.
+func rest() -> void:
+	_resting = true
+	visible = _sitting
+
+
+func wake() -> void:
+	_resting = false
+	visible = true
+
+
+## Stays in sight until the picture of this frame is taken.
+func sit() -> void:
+	visible = true
+	if not _sitting:
+		_sitting = true
+		RenderingServer.frame_post_draw.connect(_picture_taken, CONNECT_ONE_SHOT)
+
+
+func _picture_taken() -> void:
+	_sitting = false
+	visible = not _resting
+
+
+## A soft picture of the island round a pane, or round the player for "". Null while that
+## island is not built.
+func picture(id: String, on: Node) -> Backdrop:
+	var i: int = Levels.panes[id].island if id else island
+	if not _lands.has(i):
+		return null
+	var out := Backdrop.new()
+	on.add_child(out)
+	out.take(self, i, altar_glass(id).origin if id else _figure.position, _yaw)
+	return out
 
 
 ## A touch ends any celebration and still does what it would have done.

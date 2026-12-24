@@ -4,6 +4,7 @@ uniform sampler2D twigs : filter_linear, repeat_disable;
 uniform vec2 extent = vec2(1280.0, 720.0);
 uniform float clock = 0.0;  // seconds, stands still with Reduce motion
 uniform vec4 candle = vec4(0.0);  // where it stands, how far its light reaches, 0 for a branch
+uniform vec2 wood = vec2(-1e5, 1e5);  // where the bench starts and ends
 uniform float over = 0.0;  // 1 when the branch hangs in from the right
 
 void fragment() {
@@ -23,6 +24,6 @@ void fragment() {
 		u += 0.0035 * sin(clock * vec2(2.3, 1.9) + u.yx * vec2(23.0, 19.0));
 		vec2 at = u / vec2(1.38, 1.035);
 		float fall = at.x < 1.0 && at.y < 1.0 ? texture(twigs, at).r : 0.0;
-		COLOR = vec4(0.05, 0.02, 0.10, 0.34 * smoothstep(0.05, 0.9, fall) * COLOR.a);
+		COLOR = vec4(0.05, 0.02, 0.10, mix(0.12, 0.34, step(wood.x, p.x) * step(p.x, wood.y)) * smoothstep(0.05, 0.9, fall) * COLOR.a);
 	}
 }

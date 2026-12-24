@@ -77,6 +77,10 @@ settings and rule cards use one column. Left-handed swaps the sides of every scr
   The colours of the pane fall on the wood to its lower right, away from the light.
 - On the islands a ring shows where a tap sends the hero, dust follows each step, and signs grow out
   of their altars. A bridge is laid plank by plank, and the hero jumps for joy when a pane lands.
+- Every altar holds its pane as it is: its outline, and the leads and colours laid so far. The
+  camera goes down until that pane is as large as the one on the bench and lies in the same place,
+  and only then does the bench fade in round it. The way back is the same in reverse. The pane
+  grows by the same share in each frame, so the end of the way does not rush.
 - Back on the island the pane flies into its window and the count goes up as it lands. A window
   that reaches a new stage sends a wave of its colours over the island.
 - With "Reduce motion" nothing travels, grows, flies or gleams. Marks and panels fade, the seams swell once
@@ -95,9 +99,13 @@ settings and rule cards use one column. Left-handed swaps the sides of every scr
 
 ## On the bench
 
+The bench under a pane ends a little past it, each plank at its own length. Round it lies one soft,
+dark picture of the island. It is taken once, at 320 by 180, so the islands need not be drawn while a
+pane is open. A pane opened from the journal on an island that is not built has only the sky.
+
 Props never lie on a cell, a button or bare words. `BenchTop` searches for free places, lets a prop
 slip partly under a paper card or past the edge of the screen, and leaves it out when there is no
-room. A square pane on a 16:9 screen can leave the bench empty.
+room. A pane that fills its square can leave the bench empty.
 
 The air over the bench moves while a pane is open: the shadow of a branch sways, or on the benches with
 a candle its light flickers, and dust drifts through. It is slow, low in contrast and never crosses

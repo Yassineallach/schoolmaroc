@@ -27,6 +27,7 @@ func _run() -> void:
 	_lists()
 	_paths()
 	_drawn()
+	_panes()
 	await _stream()
 	await _moves()
 	_hero()
@@ -50,6 +51,38 @@ func _lists() -> void:
 		check(rows.reduce(func(a: int, b: int) -> int: return a + b, 0) == n, l.name + " has a shard for each pane")
 		check(rows.is_empty() or (rows.min() > 0 and rows.max() <= 7), "%s has rows of a fair length: %s" % [l.name, rows])
 	check(BenchTop.SCENE_OF.size() == Isles.LIST.size(), "every island has a bench")
+
+
+## Every altar shows the outline of its own pane.
+func _panes() -> void:
+	for id: String in Levels.panes:
+		var p: Pane = Levels.panes[id]
+		var box := AABB()
+		for v in AltarPane.kit(id)._verts:
+			box = box.expand(v)
+		var own := AltarPane.extent(p)
+		check(own.x <= AltarPane.ROOM.x + 0.001 and own.y <= AltarPane.ROOM.y + 0.001, id + " fits on its altar")
+		check(box.size.x <= own.x + 0.001 and box.size.z < own.y, id + " is no larger there than it says")
+	var p := Levels.pane("5-3")
+	var order := {}
+	for n in p.cells.size():
+		order[p.cells[n]] = n
+	var s := BoardState.new(p)
+	var before := AltarPane.stamp(p.id)
+	for e in range(0, p.edges.size(), 3):
+		s.cuts[e] = 1
+	s.colours[2] = 4
+	Save.boards[p.id] = s.to_dict()
+	check(AltarPane.stamp(p.id) != before, "a pane that was worked on looks different")
+	var leads := AltarPane._leads(p, Save.boards[p.id], order)
+	check(range(p.edges.size()).all(func(e: int) -> bool: return leads.has(p.edge_pos[e]) == (s.cuts[e] == 1)), "its leads lie where they were laid")
+	check(AltarPane._tints(p, Save.boards[p.id], order)[2] == 4, "and its colours where they were painted")
+	Save.boards.erase(p.id)
+	Save.solved[p.id] = true
+	var cuts := p.solution_cuts()
+	leads = AltarPane._leads(p, {}, order)
+	check(range(p.edges.size()).all(func(e: int) -> bool: return leads.has(p.edge_pos[e]) == (cuts[e] == 1)), "a restored one has the leads of the answer")
+	Save.solved.erase(p.id)
 
 
 func _paths() -> void:

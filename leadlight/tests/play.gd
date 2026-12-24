@@ -586,7 +586,7 @@ func islands() -> void:
 	check(not world.show_.busy(), "nothing is celebrated twice")
 
 	_main()._dive_to("1-5")
-	check(_main()._page == null, "the camera goes down first")
+	check(_main()._page == null and _main()._coming.modulate.a == 0.0, "the camera goes down first")
 	await _frames(2)
 	_press(Vector2(640, 360), true)
 	check(_puzzle() != null and _puzzle().pane.id == "1-5", "a touch on the way opens the pane at once")
@@ -598,12 +598,42 @@ func islands() -> void:
 	check(not _puzzle().state.brushed.is_empty() or _puzzle().state.cuts.has(1), "the one after it does")
 	_main()._leave_page()
 	_main()._dive_to("1-5")
-	await _secs(0.36)
-	check(_puzzle() != null, "without a touch the pane opens before the camera is down")
+	for _i in 40:
+		if _puzzle() == null:
+			await _secs(0.02)
+	check(_puzzle() != null and _puzzle().modulate.a < 1.0, "without a touch the pane opens before the camera is down")
 	_click(_spot(first.x + .5, first.y + .5))
 	check(_puzzle().state.can_undo(), "it takes touches while it fades in")
 	await _secs(0.3)
-	check(get_viewport().disable_3d and _puzzle().modulate.a == 1.0, "then the islands rest")
+	check(world.visible and world._resting, "a picture of the islands is still due")
+	RenderingServer.frame_post_draw.emit()  # nothing is drawn without a screen
+	check(get_viewport().disable_3d and not world.visible and _puzzle().modulate.a == 1.0, "then the islands rest")
+	_meets()
+	_round_the_bench()
+
+
+## At the end of its way the camera shows the pane on the altar just as it lies on the bench.
+func _meets() -> void:
+	var world: World = _main().world
+	var b := _puzzle().board
+	check(b.offset_transform_scale.is_equal_approx(Vector2.ONE) and b.offset_transform_position.length() < 0.1, "the pane has come to rest")
+	world._sink(1.0)
+	world._look(1.0)
+	var spot := world.pane_spot()
+	var want := b.global_position + b.board_rect().get_center()
+	check((spot[0] as Vector2).distance_to(want) < 1.0, "the pane on the altar meets the one on the bench: %s, %s" % [spot[0], want])
+	check(absf(spot[1] / b.cell_size() - 1.0) < 0.01, "and is as large: %s, %s" % [spot[1], b.cell_size()])
+	world._sink(0.0)
+
+
+func _round_the_bench() -> void:
+	var wood: ShaderMaterial = _puzzle()._bench._wood.material
+	check(wood.get_shader_parameter("seen") == 1.0 and wood.get_shader_parameter("island") != null, "the island shows round the bench")
+	_main().open_pane("30-1")
+	wood = _puzzle()._bench._wood.material
+	check(wood.get_shader_parameter("seen") == 0.0, "and the sky where the island is not built")
+	check(_main().find_children("*", "Backdrop", true, false).size() <= 1, "a picture goes with its page")
+	_main().open_pane("1-5")
 
 
 ## With "Reduce motion" every effect is over at once or only fades.

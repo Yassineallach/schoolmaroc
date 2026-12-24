@@ -264,9 +264,9 @@ class PaneTile:
 	func _draw_glass() -> void:
 		var r := _chip_rect().grow(-5)
 		if state == "restored":
-			_glass.draw_rect(r, Kit.glass_code(glass))
+			_glass.draw_rect(r, Kit.glass(glass))
 		elif state == "started":
-			_glass.draw_colored_polygon(PackedVector2Array([r.position + Vector2(0, r.size.y), r.position + Vector2(r.size.x, 0), r.end]), Kit.glass_code(glass))
+			_glass.draw_colored_polygon(PackedVector2Array([r.position + Vector2(0, r.size.y), r.position + Vector2(r.size.x, 0), r.end]), Kit.glass(glass))
 
 	func _draw_words() -> void:
 		var chip := _chip_rect()

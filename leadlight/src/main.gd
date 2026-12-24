@@ -9,6 +9,7 @@ var _last_pane := ""
 var _window_back := Callable()  # where the window view returns to
 var _won: Array[String] = []  # solved since the islands were last seen
 var _diving := ""  # the pane that the camera is on its way to
+var _coming: PuzzleScreen  # its page, laid out but not in sight yet
 var _entry: Tween
 var _leaving: Control  # the page before, while it fades
 var _swallow := false  # the finger that cut the dive short does not also paint
@@ -113,7 +114,10 @@ func _fade_out(page: Control) -> void:
 		page.queue_free()
 		return
 	var t := create_tween()
-	Motion.add(t, "page", func(k: float) -> void: page.modulate.a = 1.0 - k)
+	Motion.add(t, "page", func(k: float) -> void:
+		page.modulate.a = 1.0 - k
+		if page is PuzzleScreen:
+			_follow(page, 0.0))
 	t.tween_callback(page.queue_free)
 
 
@@ -132,7 +136,7 @@ func _drop_last() -> void:
 
 
 ## The islands stay in sight until the page has faded in.
-func _cover(page: Control) -> void:
+func _cover(page: Control, dived := false) -> void:
 	world.show_.skip()
 	world.steady = false
 	_stop_entry()
@@ -145,11 +149,14 @@ func _cover(page: Control) -> void:
 	hud.visible = false
 	world.active = false
 	Sound.outside(page is WindowView)
-	add_child(page)
+	if not page.is_inside_tree():
+		add_child(page)
 	if not Motion.still():
 		var last := _leaving as PuzzleScreen
 		_entry = Motion.play(page, "page", func(k: float) -> void:
 			page.modulate.a = k
+			if dived:
+				_follow(page, k)
 			if last:
 				last.board.offset_transform_position.x = -160.0 * k)
 	if _entry:
@@ -162,21 +169,35 @@ func _cover(page: Control) -> void:
 		Reader.enter(page)
 
 
+## The pane on the bench keeps to the one on the altar as long as the camera moves.
+func _follow(page: PuzzleScreen, k: float) -> void:
+	var board := page.board
+	if k >= 1.0:
+		board.lie_at(board.board_rect().get_center(), board.cell_size())
+		return
+	var spot := world.pane_spot()
+	board.lie_at(spot[0] - board.global_position, spot[1])
+
+
 func _rest_world() -> void:
-	world.visible = false
+	world.rest()
 	world.end_dive()
 	get_viewport().disable_3d = true
 
 
 func _stop_entry() -> void:
 	_diving = ""
+	if _coming:
+		_coming.queue_free()
+		_coming = null
 	_drop_last()
 	if _entry:
 		_entry.kill()
 		_entry = null
 
 
-## The camera goes down to the altar and the pane fades in over the end of the way.
+## The camera goes down until the pane on the altar is as large as on the bench, which fades
+## in round it over the end of the way.
 func _dive_to(id: String) -> void:
 	if _diving:
 		return
@@ -184,13 +205,31 @@ func _dive_to(id: String) -> void:
 	if Motion.still():
 		open_pane(id)
 		return
-	_diving = id
 	world.active = false
 	hud.visible = false
-	world.dive(id, true)
+	_coming = _ready_page(Levels.pane(id), false, Levels.ISLANDS[Levels.panes[id].island].name, Levels.panes[id].title)
+	_coming.modulate.a = 0.0
+	_coming.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
+	_diving = id
+	# Building the page makes one long frame, and the camera must not skip that part of its way.
+	for _i in 2:
+		await get_tree().process_frame
+		if _diving != id:
+			return
+	world.dive(id, true, _aim_at(_coming.board))
 	_entry = create_tween()
-	_entry.tween_interval(Motion.secs("dive") - Motion.secs("page"))
-	_entry.tween_callback(func() -> void: open_pane(id))
+	_entry.tween_interval(Motion.secs("dive") - Motion.secs("page") * 0.6)
+	_entry.tween_callback(open_pane.bind(id))
+
+
+func _aim_at(board: BoardView) -> Callable:
+	var last: Array = []
+	var held: WeakRef = weakref(board)  # on the way back the page goes first
+	return func() -> Array:
+		var b: BoardView = held.get_ref()
+		if b:
+			last.assign([b.global_position + b.board_rect().get_center(), b.cell_size()])
+		return last
 
 
 func _on_landed(id: String) -> void:
@@ -246,7 +285,7 @@ func _show_world() -> void:
 			world.need(opening)
 	var finale := Levels.next_id() == "" and won.any(func(id: String) -> bool: return not Levels.panes[id].hidden)
 	world.refresh(won, here if stage == 1 else -1, opening if opening == here + 1 else -1)
-	world.visible = true
+	world.wake()
 	world.active = true
 	hud.in_flight = won.duplicate()
 	hud.visible = true
@@ -270,17 +309,30 @@ func open_pane(id: String) -> void:
 
 
 func _open_puzzle(p: Pane, title: String, place: String, custom: bool, kept: BoardState = null) -> void:
-	var s := PuzzleScreen.new()
-	_cover(s)
+	var dived := _coming != null and _coming.pane == p
+	var s := _coming if dived else _ready_page(p, custom, title, place, kept)
+	if dived:
+		_coming = null
+	s.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_INHERITED
+	_cover(s, dived)
 	s.solved.connect(func(id: String) -> void:
 		if not custom:
 			_won.append(id))
 	s.next_wanted.connect(open_pane)
 	s.left.connect(func() -> void: _leave_page())
-	s.open(p, title, place, custom, kept)
+	s.enter(kept == null, dived)
 	if kept == null:
 		var rules := p.active_types().map(func(t: String) -> String: return RuleBook.describe(t, p.rule(t)))
 		Reader.enter(s, "%s. %s. %s" % [title, Levels.pane_text(p.id) if not custom else "Number " + p.number(), " ".join(rules)])
+
+
+## Builds the page of a pane, with the island that lies round it.
+func _ready_page(p: Pane, custom: bool, title := "", place := "", kept: BoardState = null) -> PuzzleScreen:
+	var s := PuzzleScreen.new()
+	add_child(s)
+	s.open(p, title, place, custom, kept)
+	s.look_out(world.picture("" if custom else p.id, s), Isles.sky(world.island if custom else p.island))
+	return s
 
 
 func _open_journal() -> void:
@@ -331,12 +383,12 @@ func _leave_page() -> void:
 	elif _page is PuzzleScreen and (_page as PuzzleScreen).custom:
 		_open_workshop()
 	else:
-		var from_pane := _page is PuzzleScreen
-		if from_pane:
+		var page := _page as PuzzleScreen
+		if page:
 			world.stand_by(_last_pane)
 		_show_world()
-		if from_pane:
-			world.dive(_last_pane, false)
+		if page:
+			world.dive(_last_pane, false, _aim_at(page.board))
 
 
 func _remember_place() -> void:
@@ -349,6 +401,8 @@ func _go_back() -> void:
 		(sheets[-1] as Sheet).close()
 	elif _page:
 		_leave_page()
+	elif _diving:
+		pass  # on the way to a pane there is nothing to leave yet
 	else:
 		_remember_place()
 		Save.write()

@@ -8,6 +8,14 @@ uniform sampler2D stain : filter_nearest, repeat_disable, hint_default_black;  /
 uniform vec4 pane = vec4(0.0, 0.0, 1.0, 1.0);
 uniform vec3 dark = vec3(0.07, 0.05, 0.04);
 uniform vec3 pale = vec3(0.32, 0.22, 0.15);
+uniform sampler2D island : filter_linear, repeat_disable;  // a soft picture of what lies round the bench
+uniform float open = 0.0;  // 1 when the bench ends inside the page
+uniform float rim = 80.0;  // how far it reaches past the pane at most
+uniform float words = 1.0;  // the side they stand at, -1 is the left
+uniform vec2 shade = vec2(0.56, 0.40);  // how bright it gets at the other side, and behind them
+uniform float seen = 0.0;  // 0 while there is only the sky
+uniform vec3 top = vec3(0.3, 0.5, 0.8);
+uniform vec3 low = vec3(0.7, 0.8, 0.9);
 
 // A gap with glass on all four sides. Light in it would pass for one more piece of glass.
 bool hole(vec2 at) {
@@ -56,6 +64,20 @@ void fragment() {
 			}
 			col += (s * s * 0.42 + col * s * 0.4) * glow;
 		}
+	}
+	if (open > 0.0) {
+		// Each plank ends a little farther out or in than the next.
+		float plank = floor(p.y / 128.0 + 0.48);
+		vec2 out_by = rim * (vec2(0.55) + 0.45 * fract(sin(plank * vec2(12.9, 78.2)) * vec2(43.7, 24.6)));
+		float in_by = min(p.x - pane.x + out_by.x, pane.x + pane.z + out_by.y - p.x) + (paint.r - 0.5) * 5.0;
+		vec3 far = mix(mix(top, low, UV.y), texture(island, UV).rgb, seen);
+		// Dark enough for the pale words at one side.
+		float read = smoothstep(-0.1, 0.1, (UV.x - 0.5) * words);
+		float bright = max(dot(far, vec3(0.3, 0.59, 0.11)), 0.001);
+		far *= mix(shade.x, shade.y, read) * (1.0 - exp(-2.4 * bright)) / bright;
+		far *= mix(0.45, 1.0, smoothstep(0.0, 46.0, -in_by));  // the shade of the bench
+		col *= mix(0.45, 1.0, smoothstep(1.0, 4.0, in_by)) * (1.0 + 0.35 * smoothstep(3.0, 5.0, in_by) * smoothstep(12.0, 6.0, in_by));
+		col = mix(far, col, smoothstep(-0.8, 0.8, in_by));
 	}
 	COLOR = vec4(col, COLOR.a);
 }

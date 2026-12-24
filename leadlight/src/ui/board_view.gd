@@ -81,6 +81,8 @@ var _spot := Vector2.ZERO  # the last change, in cells: the solder starts here
 var _due: PackedFloat32Array  # when the solder reaches each corner
 var _sparked := {}
 var _laid := INF  # seconds since the pane came onto the bench
+var _flown := false  # it came with the camera, so it does not land
+var _by_camera := 1.0  # its size while the camera is still on the way
 var _heave := INF  # and since it was solved
 var _snap := INF  # and since the lead took another corner
 var _run := 0  # leads laid in this stroke
@@ -175,18 +177,26 @@ func show_pane(p: Pane, s: BoardState = null) -> void:
 
 ## The pane comes to lie on the bench and its clues are put on, from the upper left to the
 ## lower right. The first touch finds everything in its place.
-func arrive() -> void:
+func arrive(from_altar := false) -> void:
 	if Motion.still():
 		return
 	_laid = 0.0
+	_flown = from_altar
 	_moving = true
 	_pose()
 	_paper.queue_redraw()
 
 
+## Lies where the pane on the altar shows: its middle in this control, and the size of a cell.
+func lie_at(middle: Vector2, cell: float) -> void:
+	_by_camera = cell / _cell
+	offset_transform_position = middle - board_rect().get_center()
+	_pose()
+
+
 func _pose() -> void:
-	var by := lerpf(0.9, 1.0, Motion.at("land", _laid))
-	offset_transform_scale = Vector2.ONE * (by + 0.05 * Motion.swing(Motion.at("heave", _heave)))
+	var by := 1.0 if _flown else lerpf(0.9, 1.0, Motion.at("land", _laid))
+	offset_transform_scale = Vector2.ONE * _by_camera * (by + 0.05 * Motion.swing(Motion.at("heave", _heave)))
 
 
 ## The size of a clue while the pane is laid out.
