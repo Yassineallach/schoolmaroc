@@ -42,6 +42,7 @@ var art := "":
 		else:
 			texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if smooth_art else CanvasItem.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
 static var _art_cache := {}
+static var _focus := {}
 var tile := {}              # cell: special properties (coating, finish, mark)
 var selected := false
 var dimmed := false
@@ -205,6 +206,27 @@ static func art_texture(path: String) -> Texture2D:
 	return t
 
 
+## The part of a Relic picture that must stay on its card (the character and its props), in the
+## picture's pixels, from tools/relic-focus.py; the whole picture when it isn't listed.
+static func relic_focus(id: String, ts: Vector2) -> Rect2:
+	if _focus.is_empty():
+		var data = JSON.parse_string(FileAccess.get_file_as_string("res://data/relic_focus.json"))
+		_focus = data if data is Dictionary else {"": []}
+	var whole := Rect2(Vector2.ZERO, ts)
+	var b: Array = _focus.get(id, [])
+	if b.size() != 4:
+		return whole
+	var f := Rect2(b[0], b[1], b[2], b[3])
+	return f if f.has_area() and whole.encloses(f) else whole
+
+
+## Where the whole picture goes so that its focus fills the card's panel. Glow and sparks around
+## the focus can reach past the panel; the caller cuts them off at its edge.
+static func relic_fit(focus: Rect2, ts: Vector2, panel: Rect2) -> Rect2:
+	var k: float = minf(panel.size.x * 0.95 / focus.size.x, panel.size.y * 0.95 / focus.size.y)
+	return Rect2(panel.get_center() - focus.get_center() * k, ts * k)
+
+
 ## Relic cards are this wide for their height (playing-card proportions).
 const CARD_ASPECT := 0.75
 const BACKDROP_SIZE := Vector2i(36, 48)
@@ -306,10 +328,11 @@ func _draw_art(r: Rect2, tex: Texture2D) -> void:
 			line.draw_center = false
 			line.set_border_width_all(maxi(2, int(w * 0.025)))
 			line.border_color = accent
+			var dst := relic_fit(relic_focus(art.get_file(), ts), ts, panel)
+			var shown := dst.intersection(panel)
+			var k: float = dst.size.x / ts.x
+			draw_texture_rect_region(tex, shown, Rect2((shown.position - dst.position) / k, shown.size / k))
 			draw_style_box(line, panel)
-			var inner := panel.grow(-maxf(2.0, w * 0.05))
-			var k: float = minf(inner.size.x / ts.x, inner.size.y / ts.y)
-			draw_texture_rect(tex, Rect2(inner.get_center() - ts * k / 2.0, ts * k), false)
 			if selected:
 				var ring := K.sb(Color(0, 0, 0, 0), rad + 3, 0)
 				ring.set_border_width_all(4)

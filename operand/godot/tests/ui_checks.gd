@@ -2,6 +2,8 @@
 ##   godot --headless --path . res://tests/ui_checks.tscn     exit code 1 on failure
 extends Node
 
+const Token := preload("res://ui/token_view.gd")
+
 var ui
 var bad := 0
 
@@ -40,6 +42,17 @@ func _ready() -> void:
 	check(absf(fi - f.get_string_size("f", HORIZONTAL_ALIGNMENT_LEFT, -1, 100).x - f.get_string_size("i", HORIZONTAL_ALIGNMENT_LEFT, -1, 100).x) < 3.0, "fi is two letters")
 	check(f.get_font_name() == "Operand Digits" and f.has_char("5".unicode_at(0)), "digits use the clear font")
 	check(f.has_char("C".unicode_at(0)) and ["B", "C", "c"].all(func(c): return load("res://fonts/operand-digits.ttf").get_char_size(c.unicode_at(0), 100).x > 0.0), "B, C and c use the clear font")
+	var unfocused := []
+	for m in JSON.parse_string(FileAccess.get_file_as_string("res://data/catalog.json")).modifiers:
+		var tex: Texture2D = Token.art_texture("relic_scenes/" + m.id)
+		var ts := tex.get_size()
+		var focus := Token.relic_focus(m.id, ts)
+		var panel := Rect2(0, 0, 66, 91)
+		var dst := Token.relic_fit(focus, ts, panel)
+		var k := dst.size.x / ts.x
+		if focus == Rect2(Vector2.ZERO, ts) and not Token._focus.has(m.id) or not panel.encloses(Rect2(dst.position + focus.position * k, focus.size * k)):
+			unfocused.append(m.id)
+	check(unfocused.is_empty(), "every Relic's character fits on its card %s" % [unfocused])
 	# A win counts once, even when Endless mode is lost later.
 	var p0: Dictionary = Game.profile.duplicate(true)
 	Game.new_run("draft", "CHECK1")

@@ -1,5 +1,8 @@
 # Relic prompts: the four mascots as magic users (19 sheets of 9)
 
+After cutting new Relic pictures, run `python3 tools/relic-focus.py`: it finds each character so the
+game can size it to fill the card, letting only glow and sparks run off the edges.
+
 Every Relic is one of the game's four mascots, PLUS, MINUS, DIVIDE and TIMES
 (`docs/art-reference/sign-folk.png`), as a different kind of magic user suggested by its name:
 wizards, sorcerers, alchemists, seers, enchanters. The pictures don't show effects.
