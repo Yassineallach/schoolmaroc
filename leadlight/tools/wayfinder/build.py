@@ -1,10 +1,11 @@
 """Builds THE_WAYFINDER.blend. Run with Blender's Python: python build.py <out.blend> [static]"""
 import sys
 import bpy
+import bmesh  # only there once bpy is loaded
 import mats
 import parts
 import studio
-from scene import mesh_object
+from scene import collection, mesh_object
 
 
 def put(m, table):
@@ -13,6 +14,23 @@ def put(m, table):
     for name, v in (("shade", shade), ("tint", tint)):
         ob.data.attributes.new(name, "FLOAT", "POINT").data.foreach_set("value", v.astype("f"))
     return ob
+
+
+def swatches(table):
+    """A ball for each material beside the character, by family. They never render."""
+    for row, (family, names) in enumerate(mats.TABLE.items()):
+        for i, name in enumerate(names):
+            me = bpy.data.meshes.new("Swatch_" + name)
+            b = bmesh.new()
+            bmesh.ops.create_uvsphere(b, u_segments=24, v_segments=16, radius=0.05, calc_uvs=True)
+            b.to_mesh(me)
+            b.free()
+            me.materials.append(table[name])
+            me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
+            ob = bpy.data.objects.new(me.name, me)
+            ob.location = (0.9 + 0.13 * i, 0, 1.1 - 0.14 * row)
+            ob.hide_render = True
+            collection("MATERIALS/MAT_" + family).objects.link(ob)
 
 
 NOTES = """THE WAYFINDER
@@ -27,6 +45,7 @@ Legs      ctrl_foot_l/r move the feet, ctrl_knee_l/r aim the knees. IK_Leg on th
 Arms      Turn the arm bones. For IK set IK_Arm to 1 on ctrl_hand_l/r.
 Cloth     Bone collection Secondary: cape, skirts, tail, tassels, ribbons, hair. The actions have the
           motion of these keyed. The front skirts and the tail also follow the thighs by drivers.
+Materials The balls beside the character show each material, by family. They do not render.
 Detail    The Subdivision modifiers are off in the viewport and on in renders.
 """
 
@@ -43,6 +62,7 @@ def make(rigged=True):
     table = mats.make()
     all_parts = parts.parts()
     obs = {m["name"]: put(m, table) for m in all_parts}
+    swatches(table)
     studio.make()
     if rigged:
         import rig
