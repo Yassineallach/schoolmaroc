@@ -475,7 +475,10 @@ def cape():
     fold *= 0.35 + 0.65 * smooth(0, 0.12, u) * smooth(1, 0.9, u)
     fan = 1.3 * np.cos((u ** 0.6) * 26) * np.exp(-((v - 0.16) / 0.12) ** 2) * smooth(0.55, 0.1, u) * smooth(0, 0.08, v)
     p = p + n * (fold + fan)[..., None]
-    m.cloth(p, 2.6, 0, lining=1, rim=0, flip=True)
+    _, inside = m.cloth(p, 2.6, 0, lining=1, rim=0, flip=True)
+    # A raised arm creases the shoulder and lets the lining through, so it is ivory up there.
+    top = set(inside[:10].ravel().tolist())
+    m.m = [0 if top.issuperset(f) else k for f, k in zip(m.f, m.m)]
     return m
 
 

@@ -97,7 +97,9 @@ CROUCH = dict(pz=-62, py=8, prx=24, sx=18, hx=-26, lx=2, rx=2, ly=-8, ry=16, rp=
 AIR = dict(pz=34, prx=6, sx=-2, hx=-8, ly=-26, lz=52, lp=14, ry=22, rz=30, rp=40, lux=.80, luy=-.15, luz=.12, lfx=.66, lfy=-.40, lfz=.45, rux=.80, ruy=.15, ruz=.05, rfx=.70, rfy=-.35, rfz=.40, lc=.1,
            rc=.1, Eyes_Wide=.4, Jaw_Open=.35, Smile=.3, Brows_Up=.5)
 DIP = dict(pz=-34, prx=20, sx=12, hx=-14, py=6, kl=8, kr=8, lux=.45, luy=.60, luz=-.68, lfx=.30, lfy=.40, lfz=-.86, rux=.45, ruy=.60, ruz=-.68, rfx=.30, rfy=.40, rfz=-.86, Brows_Down=.4)
-jump = keyed([(0, {}), (.32, DIP), (.55, {**AIR, "pz": 16, "lz": 6, "rz": 2, "lp": 42, "rp": 46, "ly": 4, "ry": 10}), (.82, AIR), (1, {**AIR, "pz": 38})])
+# Arms that swing far back would hook the cape on the way up.
+WIND = {**DIP, "luy": -.10, "ruy": -.10, "luz": -.86, "ruz": -.86, "lux": .44, "rux": .44, "lfy": -.10, "rfy": -.10}
+jump = keyed([(0, {}), (.32, WIND), (.60, {**AIR, "pz": 16, "lz": 6, "rz": 2, "lp": 42, "rp": 46, "ly": 4, "ry": 10}), (.82, AIR), (1, {**AIR, "pz": 38})])
 land = keyed([(0, {**AIR, "pz": 30, "lz": 24, "rz": 22, "ry": 6, "ly": -8, "rp": 24}), (.25, {**DIP, "pz": -8, "lux": .8, "luz": -.2, "rux": .8, "ruz": -.2, "luy": 0, "ruy": 0}),
               (.45, {**DIP, "pz": -46, "Blink": .5}), (.75, dict(pz=-10, prx=5, sx=4)), (1, {})])
 
