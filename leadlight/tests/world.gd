@@ -116,6 +116,27 @@ func _paths() -> void:
 			check(Atlas.SPOTS[i].at.distance_to(Atlas.SPOTS[i + 1].at) > (Atlas.SPOTS[i].r + Atlas.SPOTS[i + 1].r) * 1.02, who + " keeps clear of the next island")
 
 
+## The houses added to the Old Town hide no pane, and those outside the rim keep off the bridges.
+func _quarter(a: Atlas, plot: Plot, who: String) -> void:
+	var all: Array = plot.part("villas").map(func(v: Dictionary) -> Array: return [v, 0.0])
+	for o: Dictionary in plot.part("rocks"):
+		for v: Dictionary in o.villas:
+			all.append([v, o.drop])
+			check((v.at as Vector2).distance_to(o.at) < o.r, "%s: the house at %s stands on its rock" % [who, v.at])
+	for one: Array in all:
+		var v: Dictionary = one[0]
+		for x in range(-2, 3):
+			for y in range(-2, 3):
+				var p: Vector2 = plot.centre + v.at + (v.span / 4 * Vector2(x, y)).rotated(-v.turn)
+				for b: Array in a.bridges:
+					check(p.distance_to(Geometry2D.get_closest_point_to_segment(p, b[0], b[1])) > 1.0, "%s: the house at %s keeps off the bridge" % [who, v.at])
+				var ground: float = a.height(p) if a.island_at(p) == plot.island else Atlas.SPOTS[plot.island].h
+				for id: String in Levels.visible_ids(plot.island):
+					var off: Vector2 = p - a.altar(id)
+					var sight: float = a.height(a.altar(id)) + 1.1 + off.y * tan(0.72)
+					check(off.y < 0 or absf(off.x) > 0.3 or ground - one[1] + v.tall < sight, "%s: the house at %s does not hide pane %s" % [who, v.at, id])
+
+
 ## Islands drawn by hand: water and houses stop the player, stairs and footbridges carry them.
 func _drawn() -> void:
 	var a := Atlas.new()
@@ -128,10 +149,14 @@ func _drawn() -> void:
 		for kind in Plot.BUILT:
 			for h: Dictionary in plot.part(kind):
 				check(not a.can_stand(plot.centre + h.at), "%s: nobody walks through its %s" % [who, kind])
+				if h.get("over", false):
+					check((h.at as Vector2).length() < Atlas.rim(i, h.at.angle()) + 1.0, "%s: the house at %s holds on to the rim" % [who, h.at])
+					continue
 				for x: int in [-1, 1]:
 					for y: int in [-1, 1]:
 						var corner: Vector2 = plot.centre + h.at + ((Plot.half(h) - Vector2(0.4, 0.4)) * Vector2(x, y)).rotated(-h.turn)
 						check(a.island_at(corner) == i, "%s: the one of its %s at %s stands on it" % [who, kind, h.at])
+		_quarter(a, plot, who)
 		for kind: Array in [["tents", 0.0], ["scaffolds", 0.5], ["carousels", 2.2], ["cranes", 1.1], ["mounds", 0.0], ["turrets", 0.0], ["dunes", 0.0], ["crucibles", 1.2]]:
 			for e: Dictionary in plot.part(kind[0]):
 				check(not a.can_stand(plot.centre + e.at), "%s: nobody walks through its %s" % [who, kind[0]])

@@ -22,6 +22,7 @@ var _water := SurfaceTool.new()
 var _rocks := MeshKit.new()  # crags and what leans against the island
 var _grass := MeshKit.new()  # on top of them
 var _drops := 0  # corners of the water so far
+var _built := 0  # houses of the Old Town so far
 var _kind := 1.0  # of water: 0.75 is molten glass
 
 
@@ -69,12 +70,12 @@ func build(root: Node3D, kits: Dictionary, places: Dictionary, town: Dictionary,
 			"mounds": _mound, "huts": _hut, "turrets": _turret, "arches": _arch, "aqueducts": _aqueduct, "ferries": _ferry, "sluices": _sluice, "waders": _wader,
 			"icefalls": _icefall, "igloos": _igloo, "auroras": _aurora, "ships": _ship, "castles": _castle,
 			"mosaics": _mosaic, "dunes": _dune, "crucibles": _crucible, "ribs": _rib, "screens": _screen, "rosettes": _rosette, "easels": _easel,
-			"slabs": _slabs, "islets": _islets, "rubble": _rubble, "shafts": _shafts}
+			"villas": _villa, "rocks": _outpost, "slabs": _slabs, "islets": _islets, "rubble": _rubble, "shafts": _shafts}
 	for kind: String in one:
 		for each: Dictionary in _plot.part(kind):
 			one[kind].call(each)
 			await _b._breathe()
-	var along := {"walls": _wall, "fences": _fence, "hedges": _hedge, "pales": _pales, "cloisters": _cloister, "rails": _rail, "ramparts": _rampart, "drifts": _drift}
+	var along := {"walls": _wall, "parapets": _parapet, "yards": _yard, "fences": _fence, "hedges": _hedge, "pales": _pales, "cloisters": _cloister, "rails": _rail, "ramparts": _rampart, "drifts": _drift}
 	for kind: String in along:
 		for line: Array in _plot.part(kind):
 			along[kind].call(line)
@@ -99,7 +100,7 @@ func _apart(pivot: Transform3D, how: Dictionary, make: Callable) -> void:
 
 
 func _mark(m: Dictionary) -> void:
-	_b._mark(_kits, _places, _at(m.at), m.kind, _rng)
+	_b._mark(_kits, _places, _at(m.at), m.kind, _rng, Town.on(_plot.island))
 
 
 ## From the drawing to the world, on the ground.
@@ -779,9 +780,85 @@ func _piece(id: String, at: Transform3D, to: Vector3, turn := 0.0, stretch := Ve
 	_town.get_or_add(id, []).append([at * Transform3D(Basis(Vector3.UP, turn).scaled_local(stretch), to), tint])
 
 
+## Every house of the Old Town draws its own luck, so that one more does not change the others.
+func _clay() -> Town:
+	_built += 1
+	return Town.new(_kits, _plot.island * 1000 + _built)
+
+
+func _villa(v: Dictionary) -> void:
+	_raise(v, _v(_plot.centre + v.at, _h) if v.get("over", false) else _at(v.at))
+
+
+func _raise(v: Dictionary, at: Vector3) -> void:
+	if v.get("over", false):
+		_footing(v, at)
+	if v.get("round", false):
+		_clay().tower(at, v.span.x / 2 - 0.1, v.tall, v.turn, v.tall > 3.4)
+	else:
+		_clay().house(Transform3D(Basis(Vector3.UP, v.turn), at), v.span, v.tall, v.get("timber", false), v.get("door", true))
+
+
+func _yard(line: Array) -> void:
+	for k in line.size() - 1:
+		_clay().yard(_at(line[k]), _at(line[k + 1]))
+
+
+## Masonry under a building that leans out over the rim, and rock under that.
+func _footing(v: Dictionary, at: Vector3) -> void:
+	var t := Transform3D(Basis(Vector3.UP, v.turn), at)
+	var kit: MeshKit = _kits.dressed
+	if v.get("round", false):
+		var r: float = v.span.x / 2
+		kit.lathe(at - Vector3(0, 3.0, 0), [Vector2(r * 0.7, 0), Vector2(r * 1.02, 1.6), Vector2(r * 1.06, 3.0)], STONE.darkened(0.16), 14)
+	else:
+		kit.box(at - Vector3(0, 2.0, 0), Vector3(v.span.x * 0.88, 2.0, v.span.y * 0.88), STONE.darkened(0.16), -v.turn, 1.12)
+		kit.box(at - Vector3(0, 0.32, 0), Vector3(v.span.x + 0.1, 0.24, v.span.y + 0.1), STONE.darkened(0.04), -v.turn)
+	for side in 4:
+		var way := Basis(Vector3.UP, side * PI / 2) * Vector3(0, 0, 1)
+		var far: float = (v.span.y if side % 2 == 0 else v.span.x) * 0.36
+		var foot := t * (way * far)
+		var out := t.basis * way
+		_b.clad(_places, Vector2(foot.x, foot.z), Vector2(out.x, out.z), at.y - 1.2, 3.4, (v.span.x if side % 2 == 0 else v.span.y) * 1.15, 1.3, _rng)
+
+
+## A low wall of big blocks along the rim, with a pier at each end.
+func _parapet(line: Array) -> void:
+	var kit: MeshKit = _kits.dressed
+	for k in line.size():
+		var here := _at(line[k])
+		if k == 0 or k == line.size() - 1:
+			kit.box(here - Vector3(0, 0.1, 0), Vector3(0.56, 0.95, 0.56), _grey(), k * 1.3)
+			kit.box(here + Vector3(0, 0.84, 0), Vector3(0.68, 0.14, 0.68), _grey().lightened(0.08), k * 1.3)
+		if k == 0:
+			continue
+		var from := _at(line[k - 1])
+		var way := here - from
+		var turn := atan2(way.z, way.x)
+		var long := way.length()
+		for row in 2:
+			for half in 2:
+				var share := 0.5 + 0.12 * (1 if row else -1)
+				var wide := long * (share if half == 0 else 1.0 - share)
+				var mid := from + way / long * (wide / 2 if half == 0 else long - wide / 2)
+				kit.box(mid + Vector3(0, row * 0.29 - 0.08, 0), Vector3(wide - 0.03, 0.28, 0.4 - row * 0.03), _grey(), turn)
+		kit.box((from + here) / 2 + Vector3(0, 0.5, 0), Vector3(long + 0.04, 0.11, 0.46), _grey().lightened(0.08), turn)
+
+
+## A rock beside the island that carries houses.
+func _outpost(o: Dictionary) -> void:
+	_islets({"drop": o.drop, "still": true, "each": [{"at": o.at, "r": o.r, "deep": 1.1}]})
+	for v: Dictionary in o.villas:
+		_raise(v, _v(_plot.centre + v.at, _h - o.drop - 0.04))
+
+
 ## Walls floor by floor, the upper ones reaching out a little, under a tiled roof.
 ## The door is in the gable that faces "turn".
 func _house(h: Dictionary) -> void:
+	if Town.on(_plot.island):
+		var floors: Array = h.floors
+		_clay().house(Transform3D(Basis(Vector3.UP, h.turn), _at(h.at)), Plot.half(h) * 2, 0.75 + 1.05 * floors.size(), "timber" in floors)
+		return
 	var at := Transform3D(Basis(Vector3.UP, h.turn).scaled(Vector3.ONE * K), _at(h.at))
 	var size: Vector2i = h.size
 	var tint := Color(h.tint).lerp(Color("fffaf0"), 0.55)
@@ -838,6 +915,9 @@ func _wall_piece(at: Transform3D, style: String, door: bool, window: bool, to: V
 func _gate(g: Dictionary) -> void:
 	var at := _at(g.at)
 	var turn: float = g.turn
+	if Town.on(_plot.island):
+		_clay().gate(Transform3D(Basis(Vector3.UP, turn), at))
+		return
 	if g.get("style", "") == "logs":
 		_log_gate(at, turn)
 		return

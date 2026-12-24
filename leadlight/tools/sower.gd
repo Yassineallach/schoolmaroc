@@ -10,10 +10,11 @@ var firm: Array[Vector3] = []  # ground that has to stay free: x, z, radius
 var sown := {}
 var spots: Array[Vector3] = []  # what was sown so far
 var hidden := {}
+var quarter := {}  # the houses that settle.gd is about to add
 var grown := 1.0  # young trees are smaller
 var sights: Array[Vector3] = []  # landmarks no tree may cover: x, z and how high to look
 
-const PLAIN: Array[String] = ["ways", "terraces", "stairs", "shafts", "rubble", "islets", "groves", "paved", "walls", "fences", "gates", "piers", "rinks", "solid", "hedges", "garlands", "pales", "ramparts", "rails", "drifts", "stream", "crossings", "lakes"]
+const PLAIN: Array[String] = ["ways", "terraces", "stairs", "shafts", "rubble", "islets", "groves", "paved", "walls", "villas", "yards", "parapets", "rocks", "fences", "gates", "piers", "rinks", "solid", "hedges", "garlands", "pales", "ramparts", "rails", "drifts", "stream", "crossings", "lakes"]
 
 
 func _ready() -> void:
@@ -58,7 +59,7 @@ func _sow() -> void:
 	for _k in 18 if small else 28:
 		_batch(_wood.bind(), 1)
 	grown = 1.0
-	for _k in 5 if small else 8:
+	for _k in 5 if small else (16 if Town.on(i) else 8):
 		_batch(_strew.bind(), 1)
 
 
@@ -87,6 +88,8 @@ func _add(kind: String, at: Vector2, size: float) -> void:
 ## The plot with what was sown so far, and nothing of what the game holds now.
 func _plot() -> Plot:
 	var out := Plot.new(i)
+	if not quarter.is_empty():
+		out.settle(quarter)
 	out.clumps = out.clumps.filter(func(t: Dictionary) -> bool: return not t.has("sown"))
 	out.woods = out.woods.filter(func(t: Dictionary) -> bool: return not t.has("sown"))
 	out._overgrow(sown)
@@ -129,7 +132,7 @@ func _firm() -> Array[Vector3]:
 		for x in range(-3, 4):
 			for y in 8:
 				add.call(n.at + Vector2(n.wide * x / 3, -n.long * y / 7), 0.7)
-	for kind: String in ["walls", "fences", "hedges", "pales", "cloisters", "rails", "ramparts", "drifts"]:
+	for kind: String in ["walls", "yards", "parapets", "fences", "hedges", "pales", "cloisters", "rails", "ramparts", "drifts"]:
 		for line: Array in p.part(kind):
 			for k in line.size() - 1:
 				for t in 13:
@@ -246,7 +249,12 @@ func _strew() -> void:
 			at = Vector2(by.x, by.y) + Vector2.from_angle(angle) * (by.z + 0.5)
 		var size := rng.randf_range(0.4, 0.8)
 		if _free(at, size * 0.6, 0.65) and _stands(at, 1.0):
-			_add(["bush", "dome", "rose", "boulder"][rng.randi() % 4], at, size)
+			var kind: String = ["bush", "dome", "rose", "boulder"][rng.randi() % 4]
+			if Town.on(i) and rng.randf() < 0.55:
+				kind = "rose" if rng.randf() < 0.4 else "cypress"
+			if kind == "cypress" and not _stands(at, 1.9 * size + 0.3):
+				continue
+			_add(kind, at, size)
 			if spots.size() % 4 == 0:
 				return
 

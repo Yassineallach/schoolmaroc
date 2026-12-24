@@ -98,6 +98,8 @@ func set_for(island: int) -> Dictionary:
 	out.rope = material("prop", {"skin": picture("dressed"), "size": 0.5, "steps": 4.0, "painted": 1.0, "moves": 4})
 	out.tinted = material("prop", {"skin": picture("plaster"), "tint": Color(1.42, 1.44, 1.55), "steps": 5.0, "painted": 1.0})
 	out.cloth = out.tinted
+	out.lime = material("prop", {"skin": picture("plaster"), "tint": Color(1.36, 1.52, 1.86), "size": 0.45, "steps": 6.0, "soft": 0.4, "painted": 1.0})
+	out.clay = material("prop", {"skin": picture("plaster"), "tint": Color(1.3, 1.38, 1.36), "size": 1.3, "steps": 5.0, "soft": 0.3, "painted": 1.0})
 	out.tiled = material("prop", {"skin": picture("tiles"), "tint": Color(0.78, 1.42, 1.3), "steps": 5.0, "painted": 1.0})
 	out.steam = material("prop", {"skin": picture("plaster"), "tint": Color(1.6, 1.62, 1.7), "glow": 0.25, "painted": 1.0})
 	out.puff = material("prop", {"skin": picture("plaster"), "tint": Color(1.6, 1.62, 1.7), "glow": 0.25, "painted": 1.0, "moves": 1})
@@ -110,6 +112,8 @@ func set_for(island: int) -> Dictionary:
 	# Dressed stone was cut from the rock of its island.
 	out.dressed.set_shader_parameter("tint", Color(season.rock[0]).lerp(Color("a8a6a4"), 0.4) * Color(1.26, 1.36, 1.54))
 	out.merge(_story_set(season))
+	if Town.on(island):
+		out.Story_Rose.set_shader_parameter("bloom", Color("9a78d8"))
 	if season.get("snow", false):
 		for id: String in out:
 			if out[id].shader == _shaders.prop and id not in ["PathRocks", "MI_WindowGlass", "light", "plank", "deck", "tinted", "cloth", "steam", "puff", "flame", "flag"]:

@@ -3,7 +3,7 @@ class_name Plot
 ## Islands without a drawing are laid out by Atlas from a seed.
 
 const HOUSE := 0.46  # metres to a unit of the village kit
-const BUILT: Array[String] = ["houses", "halls", "forges", "ferris", "huts", "ships", "castles", "screens", "rosettes", "easels"]  # what stands on a rectangle
+const BUILT: Array[String] = ["houses", "halls", "forges", "ferris", "huts", "ships", "castles", "screens", "rosettes", "easels", "villas"]  # what stands on a rectangle
 const DECK := 0.06  # how far a pier lies above the grass
 const SUNK := 0.16  # how far the water lies below the grass
 
@@ -27,6 +27,8 @@ func _init(i: int) -> void:
 	island = i
 	centre = Atlas.SPOTS[i].at
 	drawn = Drawings.OF[i]
+	if Quarters.OF.has(i):
+		settle(Quarters.OF[i])
 	var rim := outline(0.3)
 	for t: Dictionary in part("terraces"):
 		var edge := PackedVector2Array()
@@ -45,6 +47,13 @@ func _init(i: int) -> void:
 		lakes.append(_shore(lake))
 	for rink: Array in part("rinks"):
 		rinks.append(_shore(rink))
+
+
+## Lets a quarter of the Old Town take the place of the wild trees and stones.
+func settle(quarter: Dictionary) -> void:
+	drawn = Drawings.OF[island].merged(quarter)
+	drawn.groves = []
+	drawn.things = drawn.things.filter(func(t: Dictionary) -> bool: return t.kind not in ["tree", "pine", "twisted", "blossom", "bush", "rose", "rock", "stone"])
 
 
 ## A smooth outline through a few points.
@@ -257,7 +266,7 @@ func walkable(p: Vector2) -> bool:
 	for g: Dictionary in part("groves"):
 		if Geometry2D.is_point_in_polygon(p - centre, PackedVector2Array(g.edge)):
 			return false
-	for kind: Array in [["walls", 0.4], ["fences", 0.3], ["hedges", 0.45], ["pales", 0.35], ["cloisters", 0.45], ["rails", 0.35], ["ramparts", 0.5], ["drifts", 0.55]]:
+	for kind: Array in [["walls", 0.4], ["yards", 0.4], ["parapets", 0.45], ["fences", 0.3], ["hedges", 0.45], ["pales", 0.35], ["cloisters", 0.45], ["rails", 0.35], ["ramparts", 0.5], ["drifts", 0.55]]:
 		for line: Array in part(kind[0]):
 			for k in line.size() - 1:
 				if p.distance_to(centre + Geometry2D.get_closest_point_to_segment(p - centre, line[k], line[k + 1])) < kind[1]:

@@ -3,6 +3,7 @@
 
 All but the leaves repeat without a seam. Usage: story_paint.py folder [names...]
 """
+import random
 import sys
 from pathlib import Path
 
@@ -180,6 +181,32 @@ def clouds():
     save("story_clouds.png", *soft)
 
 
-MAKE = {f.__name__: f for f in (granite, turf, leaves, needles, clouds)}
+def flags():
+    """Paving slabs in uneven rows, a few of them lost. Red is the distance to a joint, green the shade of the slab."""
+    side, rows = 512, 5
+    pick = random.Random(12)
+    y, x = (np.mgrid[0:side, 0:side] + 0.5) / side
+    x = (x + (fog(side, 5, 3) - 0.5) * 0.02) % 1
+    y = (y + (fog(side, 5, 3) - 0.5) * 0.02) % 1
+    joint, shade = np.zeros((side, side)), np.zeros((side, side))
+    cuts = np.cumsum([pick.uniform(0.75, 1.3) for _ in range(rows)])
+    cuts = np.concatenate([[0], cuts / cuts[-1]])
+    for a, b in zip(cuts, cuts[1:]):
+        n = pick.choice((3, 4, 4))
+        ends = np.cumsum([pick.uniform(0.7, 1.5) for _ in range(n)])
+        ends = np.concatenate([[0], ends / ends[-1]])
+        shift = pick.random()
+        for c, d in zip(ends, ends[1:]):
+            u = (x - shift) % 1
+            away = np.minimum(np.minimum(u - c, d - u), np.minimum(y - a, b - y)) * rows
+            here = away > 0
+            lost = pick.random() < 0.04
+            joint[here] = 0 if lost else np.clip(away[here] * 5.0, 0, 1)
+            shade[here] = pick.random()
+    shade = np.clip(shade * 0.75 + (fog(side, 24, 4) - 0.5) * 0.7 + 0.12, 0, 1)
+    save("story_flags.png", joint, shade, np.zeros_like(joint))
+
+
+MAKE = {f.__name__: f for f in (flags, granite, turf, leaves, needles, clouds)}
 for name in sys.argv[2:] or MAKE:
     MAKE[name]()

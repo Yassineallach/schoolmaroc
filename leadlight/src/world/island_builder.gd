@@ -16,7 +16,7 @@ var models := Models.new()
 var mats := {}  # island -> its materials by name
 
 signal _go_on
-const AIRY := ["puff", "flame", "flag"]  # these cast no shadow
+const AIRY := ["puff", "flame", "flag", "clay"]  # these cast no shadow; for tiles the boards below them do
 const HURRY := 1 << 50
 var _until := 0  # when the work has to pause, in microseconds
 var _wind := 1.0
@@ -113,7 +113,7 @@ func land(i: int) -> Node3D:
 
 static func _fresh_kits() -> Dictionary:
 	var kits := {}
-	for id: String in ["brick", "dressed", "slate", "plank", "light", "cloth", "steam", "puff", "flame", "flag"]:
+	for id: String in ["brick", "dressed", "slate", "plank", "light", "cloth", "lime", "clay", "steam", "puff", "flame", "flag"]:
 		kits[id] = MeshKit.new()
 	return kits
 
@@ -214,6 +214,11 @@ func _overgrow(places: Dictionary, plot: Plot, rng: RandomNumberGenerator) -> vo
 			var turn := Basis(Vector3.UP, rng.randf() * TAU).rotated(Vector3.RIGHT, rng.randf_range(-0.16, 0.16))
 			places.get_or_add("Story_Stone_%d" % rng.randi_range(1, 3), []).append(
 					Transform3D(turn.scaled_local(Vector3(1, rng.randf_range(0.75, 1.2), 1) * c.size * 1.05), at - Vector3(0, 0.12 * c.size, 0)))
+		elif c.kind == "cypress":
+			for k in 2:
+				var wide: float = c.size * (0.62 - 0.2 * k)
+				places.get_or_add("Story_Bush_%d Story_Shrub" % (k + 1), []).append(
+						Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(wide, c.size * 1.7, wide)), at + Vector3(0, c.size * 0.95 * k - 0.1, 0)))
 		else:
 			var id := "Story_Bush_%d %s" % [rng.randi_range(1, 3), {"bush": "Story_Shrub", "dome": "Story_Leaf", "rose": "Story_Rose"}[c.kind]]
 			places.get_or_add(id, []).append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(1, 0.85, 1) * c.size), at - Vector3(0, 0.05, 0)))
@@ -269,8 +274,8 @@ func _ground(i: int) -> MeshInstance3D:
 			for v: Array in ([a, c, b, a, d, c] if step else [a, d, c]):
 				kit.point(v[0], v[1], Color.WHITE)
 	var season := Isles.look(i)
-	mats[i].ground = models.material("ground", {"turf": models.picture("story_turf"), "noise": models.picture("noise"), "cobble": models.picture("cobble"),
-			"low": Color(season.ground[0]), "high": Color(season.ground[1]), "snow": float(season.get("snow", false)), "paving": Color(season.rock[0]).lerp(Color("a8a29a"), 0.35),
+	mats[i].ground = models.material("ground", {"turf": models.picture("story_turf"), "noise": models.picture("noise"), "cobble": models.picture("story_flags" if Town.on(i) else "cobble"),
+			"low": Color(season.ground[0]), "high": Color(season.ground[1]), "snow": float(season.get("snow", false)), "paving": Color("8390a6") if Town.on(i) else Color(season.rock[0]).lerp(Color("a8a29a"), 0.35),
 			"worn_map": await _worn_map(i), "lamps": Isles.sky(i).get("lamps", 0.0), "area": Vector3(centre.x - Atlas.SPOTS[i].r * 1.2, centre.y - Atlas.SPOTS[i].r * 1.2, Atlas.SPOTS[i].r * 2.4)})
 	for key: String in ["dust", "petals"]:
 		if season.has(key):
@@ -302,7 +307,8 @@ func _worn_map(i: int) -> ImageTexture:
 				near = minf(near, p.distance_to(q) - 0.75)
 			var at := (y * side + x) * 4
 			bytes[at] = int(clampf(near * 0.5 + 0.5, 0, 1) * 255)
-			bytes[at + 1] = int(clampf(plot.paved(p) * 0.5 + 0.5, 0, 1) * 255) if plot else 255
+			# The ways of the Old Town are laid with flagstones.
+			bytes[at + 1] = int(clampf((minf(plot.paved(p), near + 0.12) if Town.on(i) else plot.paved(p)) * 0.5 + 0.5, 0, 1) * 255) if plot else 255
 			bytes[at + 2] = 255
 	# Each spot is [where, how wide, how strong], in shade and in light.
 	var dots := _shades(i)
@@ -1159,11 +1165,14 @@ func _standing_stone(kit: MeshKit, at: Vector3, tall: float, turn: float, rng: R
 
 
 ## The one thing on an island that is seen from the last.
-func _mark(kits: Dictionary, places: Dictionary, at: Vector3, kind: String, rng: RandomNumberGenerator) -> void:
+func _mark(kits: Dictionary, places: Dictionary, at: Vector3, kind: String, rng: RandomNumberGenerator, clay := false) -> void:
 	var stone: MeshKit = kits.dressed
 	match kind:
 		"tower":
-			_tower(kits, at, 1.15, 7.2)
+			if clay:
+				Town.new(kits, 5).tower(at, 1.15, 6.6)
+			else:
+				_tower(kits, at, 1.15, 7.2)
 		"lighthouse":
 			stone.lathe(at, [Vector2(1.5, -0.05), Vector2(1.5, 0.35), Vector2(1.25, 0.5)], STONE.darkened(0.1), 16)
 			for k in 5:
