@@ -4,8 +4,8 @@ An offline, single-player party knockout game for Android, built with **Godot 4.
 You and 31 computer players go through obstacle rounds until one winner is left. There is no online play and no account.
 
 This is an original game with its own name, characters, courses, look and sound. The orange character and its
-costumes are modelled in Blender (see `assets/characters/mascot/`), and so is the scenery of two of the three worlds
-(`tools/blender/world_fair.py`, `world_alps.py`). Courses, materials and UI are built in code, and the music and sound effects are synthesized by `tools/make_audio.py`. The only third-party asset is the
+costumes are modelled in Blender (see `assets/characters/mascot/`), and so is the scenery of the three worlds
+(`tools/blender/world_*.py`). Courses, materials and UI are built in code, and the music and sound effects are synthesized by `tools/make_audio.py`. The only third-party asset is the
 font Fredoka, under the SIL Open Font License (see `assets/fonts/OFL.txt`).
 
 ## What's in the game
@@ -85,9 +85,9 @@ font Fredoka, under the SIL Open Font License (see `assets/fonts/OFL.txt`).
   - Rounds are fitted to the racers who are really left, so every round sends somebody home.
 - **Impact:** hit-pause, stars, rings, streaks, camera kicks, vibration, and slow motion when you qualify or go out. *Reduce motion* switches the camera kicks, slow motion and most confetti off; vibration has its own switch.
 - **Three worlds:** each round belongs to one of them, and a show travels between them.
-  - *Sunny Lagoon* (12 rounds): giant inflatables, hot-air balloons, a parade balloon of the orange hero.
-  - *Moonlight Funfair* (14 rounds): a turning Ferris wheel, carousel, swings and roller coaster over dark water, giant sweets, strings of lights, sky lanterns and fireworks. Courses are boardwalks with awnings and running bulbs.
-  - *Frosty Peaks* (11 rounds): snowy mountains above a sea of clouds, log cabins with smoking chimneys, a cable car, falling snow and northern lights. Courses have snow lips, icicles and knitted arches.
+  - *Sunny Lagoon* (12 rounds): islands with cliffs, beaches and palms, a rock arch and a lighthouse in a sea with shallows and foam, swim rings, boats, big pinwheels, hot-air balloons and the orange hero on a beach.
+  - *Moonlight Funfair* (14 rounds): a turning Ferris wheel, carousel, swings and roller coaster over dark water, giant sweets, cakes with icing, gumdrop hills on the shore, strings of lights, sky lanterns and fireworks. Courses are boardwalks with awnings and running bulbs.
+  - *Frosty Peaks* (11 rounds): a snowy valley with frozen lakes and woods between rocky mountains, log cabins with smoking chimneys, a cable car, falling snow and northern lights. Courses have snow lips, icicles and knitted arches.
   - The mood of a round (`MOODS` in `scripts/stage.gd`) decides its world, light and weather. The spectators do the wave everywhere.
 - **Colour language:** hot colours with white stripes knock you over, mint pads with a ring throw you up, blue arrows carry you, soft pinks and creams are safe floor.
 - **Sound:** ten music loops with key changes (the funfair and the mountains have their own), footsteps on wood and in snow, a winner's fanfare, several takes of every common effect, a voice pitch for every character, and a crowd that cheers and sighs. The music speeds up in the last 20 seconds and is muffled while paused.
@@ -179,7 +179,19 @@ meant to be walked through with `kit.soft(node)`, and barriers nobody sees with 
 ## Worlds
 
 Scenery is modelled by scripts: `blender -b -P godot/tools/blender/world_fair.py -- godot/assets/worlds/fair.glb`. Each model is one mesh with
-painted vertex colours; lamps are a second surface that glows. `scripts/worlds/fair.gd` and `alps.gd` place and move them.
+painted vertex colours; lamps are a second surface that glows. `lagoon.gd`, `fair.gd` and `alps.gd` in `scripts/worlds/` place and move them.
+`world_common.py` holds what every world shares (clouds, spectators, grandstand) and props of the courses. Names after the output file
+build only those models, to try something out.
+
+- `tools/blender/sculpt.py` makes round shapes that melt into each other: describe a shape as a distance, `clay()` turns it into a mesh,
+  `thin()` cuts it down to a number of triangles, `tint()` paints it. `land()` builds an island with cliffs, lawn and beach.
+- The material name chooses the shader in `scripts/worlds/world.gd`: `paint`, `glow`, `land` and `frost` (rock layers and grass or
+  snow drawn per pixel), `peak`, `cloud`.
+- After moving an island of the lagoon, run `godot --headless --path godot res://tools/coast.tscn` and import again: it draws the
+  map of the beaches that the sea needs for shallows and foam.
+- `res://tests/toys_view.tscn -- out.png lagoon day` takes a picture of every model of a world,
+  `res://tests/env_shot.tscn -- <folder> whirly tide` clean pictures of rounds without buttons.
+
 `Mats.world` decides which patterns floors and walls get, and `Trim.dress` adds awnings or snow to the edges of every platform.
 
 ## Hats and extras
@@ -201,7 +213,7 @@ scripts/
   kit.gd, mover.gd obstacle building blocks (platforms, sweepers, hammers, bouncers...)
   courses/         one script per course, plus a shared hex-floor arena
   stage.gd         sky, sun, water, the lagoon, the mood of each round
-  worlds/          the funfair and the mountains
+  worlds/          the lagoon, the funfair and the mountains
   trim.gd          awnings and light bulbs, snow and icicles on the edges of platforms
   mats.gd          colours, surfaces per world, rounded shapes
   interlude.gd     the scenes between rounds and for the winner
