@@ -44,6 +44,7 @@ var _marker: MeshInstance3D
 var _ring: MeshInstance3D  # where the last tap sent the player
 var _ring_tween: Tween
 var _dust: CPUParticles3D
+var _puff: CPUParticles3D  # when he lands
 var _pace := 0.0  # share of full speed
 var _hop := INF  # seconds since a jump for joy
 var _clouds: MultiMeshInstance3D
@@ -88,6 +89,15 @@ func _ready() -> void:
 	add_child(_ring)
 	_dust = _make_dust()
 	add_child(_dust)
+	_puff = _make_dust()
+	_puff.one_shot = true
+	_puff.explosiveness = 1.0
+	_puff.flatness = 1.0
+	_puff.spread = 180
+	_puff.direction = Vector3.RIGHT
+	_puff.initial_velocity_min = 1.0
+	_puff.initial_velocity_max = 2.2
+	add_child(_puff)
 	show_ = Show.new(self)
 	add_child(show_)
 	_camera = Camera3D.new()
@@ -689,8 +699,12 @@ func _steer(dt: float) -> void:
 			Sound.play("step")
 		_notice()
 	_place()
+	var flying := _leap() > 0.0
 	_hop += dt
 	var leaping := Motion.at("hop", _hop)
+	if flying and _leap() <= 0.0:
+		_puff.position = _figure.position + Vector3(0, 0.1, 0)
+		_puff.restart()
 	if me != before:
 		_figure.sprint(SPEED * _pace)
 	elif leaping < 1.0:

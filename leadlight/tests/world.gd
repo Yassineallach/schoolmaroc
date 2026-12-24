@@ -30,6 +30,7 @@ func _run() -> void:
 	await _stream()
 	await _moves()
 	_hero()
+	_springs()
 	print("world: %d passed, %d failed" % [passed, failed])
 	DirAccess.remove_absolute(Save.path)
 	get_tree().quit(1 if failed else 0)
@@ -234,4 +235,42 @@ func _hero() -> void:
 	Save.settings.reduced_motion = true
 	h.stand()
 	check(not h._moves.is_playing(), "the hero rests with reduced motion")
+	h.queue_free()
+
+
+## Hair and cloth lag behind a sudden stop, keep within bounds, stay off the arms and come to rest.
+func _springs() -> void:
+	var h := Hero.new(get_tree().root.get_node("Main").world._builder.models)
+	add_child(h)
+	h.set_process(false)
+	var loose := h._loose
+	var s := loose.get_skeleton()
+	check(loose._links.size() == 50, "all hair and cloth hangs on springs")
+	var far := 0.0
+	var spent := 0
+	for i in 150:
+		var speed := Vector3(4.6, 0, 0) if i < 20 else Vector3.ZERO
+		h.position += speed / 60
+		h.rotation.y = 0.0 if i < 10 else PI / 2
+		s.reset_bone_poses()
+		var from := Time.get_ticks_usec()
+		loose._process_modification_with_delta(1.0 / 60)
+		spent += Time.get_ticks_usec() - from
+		var near := INF
+		for l: Loose.Link in loose._links:
+			var at := s.get_bone_global_pose(l.bone)
+			check(at.is_finite(), "a spring stays sound")
+			far = maxf(far, at.basis.y.angle_to(l.pose.basis.y))
+			if l.kind == Loose.KINDS["cape"]:
+				var end := at.origin + at.basis.y.normalized() * l.size
+				for arm in loose._arms:
+					var hand := s.get_bone_global_pose(arm.y)
+					near = minf(near, end.distance_to(Geometry3D.get_closest_point_to_segment(end, s.get_bone_global_pose(arm.x).origin, hand.origin)))
+		check(near > 0.06, "the scarf stays off the arms")
+	check(far > 0.3 and far < 1.6, "hair and cloth swing, but not too far: %.2f" % far)
+	var left := 0.0
+	for l: Loose.Link in loose._links:
+		left = maxf(left, l.speed.length())
+	check(left < 1.0, "the swing dies down: %.2f" % left)
+	print("world: springs take %.2f ms a frame" % (spent / 150000.0))
 	h.queue_free()
