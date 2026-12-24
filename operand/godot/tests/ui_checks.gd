@@ -124,6 +124,42 @@ func _ready() -> void:
 	for i in 10:
 		ui.refresh()
 	print("redraw in a Challenge: %.1f ms" % ((Time.get_ticks_usec() - t) / 10000.0))
+	# Bounded Above caps the Chips: the line must still finish scoring.
+	var keep_run = Game.run
+	Game.new_trial("c_rich", "CHECKCAP")
+	run = Game.run
+	run.start_blind()
+	run.money = 5
+	ui._reset_round_ui()
+	ui.refresh()
+	await wait(0.2)
+	li = run.open_lines()[0]
+	ui._select_line(li)
+	for c in run.grid.lines[li]["cells"]:
+		ui.sel_cell = c
+		ui._write(run.grid.solution[c])
+	ui._on_submit()
+	var waited := 0.0
+	while ui.busy and waited < 15.0:
+		await wait(0.1)
+		waited += 0.1
+	check(not ui.busy and run.stats["lines"] == 1, "a line capped by your money finishes scoring")
+	ui.busy = false
+	ui._close_overlay(false)
+	Game.run = keep_run
+	ui._reset_round_ui()
+	ui.refresh()
+	# Replacing a saved run from the main menu keeps what was done in it.
+	Game.new_run("draft", "CHECKOLD")
+	Game.run.stats["lines"] = 7
+	Game.save()
+	Game.store.flush()
+	var lines0 := int(Game.profile.get("career", {}).get("lines", 0))
+	Game.run = null
+	Game.new_run("draft", "CHECKNEW")
+	check(int(Game.profile.get("career", {}).get("lines", 0)) == lines0 + 7, "a replaced saved run still counts for the career")
+	Game.run = keep_run
+	Game.save()
 	# Starting over asks first; "Keep playing" changes nothing.
 	Game.run.phase = "blind_select"
 	ui.refresh()

@@ -50,6 +50,7 @@ func _init() -> void:
 	test_kakuro(catalog)
 	test_ante_grid(catalog)
 	test_bosses_and_bags(catalog)
+	test_audit(catalog)
 
 
 ## The sound suite needs the scene tree running (players only play inside it), so it and the
@@ -61,9 +62,9 @@ func _initialize() -> void:
 func _finish() -> void:
 	test_sound()
 	test_mascot()
-	if suites_done != 29:
+	if suites_done != 30:
 		failures += 1
-		printerr("FAIL: only %d of 29 suites ran to the end (script error above)" % suites_done)
+		printerr("FAIL: only %d of 30 suites ran to the end (script error above)" % suites_done)
 	print("%d checks, %d failures" % [checks, failures])
 	if failures == 0:
 		var f := FileAccess.open("res://tests/tested.json", FileAccess.WRITE)
@@ -3549,6 +3550,195 @@ func test_bosses_and_bags(catalog: Dictionary) -> void:
 
 
 # ── Sound manager ───────────────────────────────────────────────────────────────
+
+## Bugs found in the full read-through of the rules, each with the case that showed it.
+func test_audit(catalog: Dictionary) -> void:
+	var boss_run := func(id: String, seed: String, relics := []):
+		var x = Run.new_run(catalog, seed)
+		x.blind = 2
+		x.boss_id = id
+		x.boss = boss(catalog, id)
+		for m in relics:
+			x.modifiers.append(mod(catalog, m))
+		x.start_blind()
+		return x
+	# Free things in debt
+	var d = Run.new_run(catalog, "AUD1")
+	d.money = -3
+	is_true(d.can_afford(0) and not d.can_afford(1), "audit: a free item can be taken while in debt, a $1 one cannot")
+	# A failed Rewrite costs nothing
+	var nd = Run.new_run(catalog, "AUD2")
+	nd.apply_trial("c_needle")
+	nd.start_blind()
+	var m0: int = nd.money
+	is_true(not nd.rewrite(-1)["ok"] and nd.money == m0, "audit: a refused Rewrite does not charge the Trial's $1")
+	# Wealth Tax in debt
+	var lx = Run.new_run(catalog, "AUD3")
+	lx.apply_trial("c_lux")
+	lx.money = -20
+	lx.start_blind()
+	eq(lx.rewrites_left, 6, "audit: Wealth Tax gives no extra Rewrites for debt")
+	# Counterexample gives back what the Boss took
+	for t in [["integer", "/"], ["abstainer", "+"]]:
+		var b = boss_run.call(t[0], "AUD4", ["counterexample"])
+		var had: bool = b.rules["banned_ops"].has(t[1])
+		b.sell_modifier(0)
+		is_true(had and not b.rules["banned_ops"].has(t[1]) and not b.grid.banned_ops.has(t[1]), "audit: Counterexample against %s: the operator works again" % t[0])
+	var dr = boss_run.call("drought", "AUD5", ["counterexample"])
+	eq([dr.rewrites_left, dr.sell_modifier(0)["ok"], dr.rewrites_left], [0, true, dr.params["rewrites"]], "audit: Counterexample against The Drought: Rewrites are back")
+	var sg = boss_run.call("singular", "AUD6", ["counterexample"])
+	eq([sg.plays_left, sg.sell_modifier(0)["ok"], sg.plays_left], [1, true, sg.params["plays"]], "audit: Counterexample against The Singular: Plays are back")
+	var sh = boss_run.call("shackle", "AUD7", ["counterexample"])
+	eq([sh.rules["digits"].size(), sh.sell_modifier(0)["ok"], sh.rules["digits"]], [8, true, [1, 2, 3, 4, 5, 6, 7, 8, 9]], "audit: Counterexample against The Shackle: the digit is back")
+	var bd = boss_run.call("bound", "AUD8", ["counterexample"])
+	var r0: int = bd.requirement
+	bd.score = r0 / 2
+	bd.sell_modifier(0)
+	eq([bd.requirement, bd.phase], [r0 / 2, "cash_out"], "audit: Counterexample against The Bound: requirement halved, and the Challenge is won if the score is already there")
+	eq(boss_run.call("bound", "AUD8", ["hilbert"]).requirement, r0 / 2, "audit: Hilbert also lifts The Bound's extra requirement")
+	# It stays off after reopening the app, and "first Rewrite" stays used
+	var sv = boss_run.call("integer", "AUD9", ["counterexample"])
+	sv.sell_modifier(0)
+	sv.rewrite(sv.open_lines()[0])
+	var back = Run.from_dict(catalog, JSON.parse_string(JSON.stringify(sv.to_dict())))
+	is_true(back.active_boss() == null and back.rewrites_this_round == 1, "audit: a switched-off Boss and the Rewrites used survive saving")
+	# The Null Function follows its Relic
+	var nf = boss_run.call("null_function", "AUD10", ["factor", "unit", "summand"])
+	nf.boss_state["off_relic"] = 0
+	nf.move_modifier(0, 2)
+	is_true(not nf.scoring_relics().any(func(m): return m.id == "factor") and nf.scoring_relics().size() == 2, "audit: moving Relics does not switch off another one instead")
+	nf.sell_modifier(0)
+	is_true(nf.scoring_relics().map(func(m): return m.id) == ["summand"], "audit: nor does selling one")
+	# The Fixed Point: a line without the pinned cell says why
+	var fp = boss_run.call("fixed_point", "AUD11")
+	var off: Array = fp.open_lines().filter(func(li): return not fp.grid.lines[li]["cells"].has(fp.pinned_cell()))
+	is_true(fp.pin_error(off[0]) != "" and not fp.line_submittable(off[0]), "audit: a line without the pinned cell cannot be submitted, and the preview knows")
+	# Impossible Bosses
+	var seen := {}
+	for t in [["multiplication", ""], ["draft", "c_kakuro"]]:
+		var x = Run.new_run(catalog, "AUD12", t[0])
+		if t[1] != "":
+			x.apply_trial(t[1])
+		x.ante = 3
+		for k in 60:
+			x.choose_boss()
+			seen[t[0] + x.boss_id] = true
+	is_true(not seen.has("multiplicationobelus_boss") and seen.has("multiplicationexaminer") and not seen.has("draftobelus_boss") and not seen.has("draftexaminer"), "audit: Bosses that the run's own rules make unbeatable never come up")
+	# Boss rounds: near misses and brackets count when deciding whether a line can still be played
+	var nm = boss_run.call("prime_master", "AUD13")
+	var li0: int = nm.open_lines()[0]
+	var hit := 0
+	for target in range(1, 1000):
+		nm.grid.lines[li0]["target"] = target
+		if not nm.line_submittable(li0):
+			nm.next_line = {"tol": 2}
+			if nm.line_submittable(li0):
+				hit = target
+				break
+			nm.next_line = {}
+	is_true(hit > 0, "audit: a Boss round knows a near miss still counts (target %d)" % hit)
+	nm.next_line = {"brackets": 1}
+	is_true(nm.line_submittable(li0), "audit: and that parentheses may still reach it")
+	# Zero cells: a rewritten target can be reached with the 0
+	var z = Run.new_run(catalog, "AUD14")
+	z.start_blind()
+	var reach := true
+	for li in z.open_lines():
+		var cs: Array = z.grid.lines[li]["cells"]
+		z.grid.specials = {cs[1]: {"coating": "zero"}}       # one at a time: a line of nothing but 0s has no target
+		z.grid.rewrite_target(z.rng, li)
+		var nums: Array = range(cs.size()).map(func(j): return 0 if z.grid.is_zero(cs[j]) else int(z.grid.solution[cs[j]]))
+		reach = reach and Expr.evaluate(nums, z.grid.lines[li]["solution_ops"])["value"] == z.grid.lines[li]["target"]
+	is_true(reach, "audit: a Rewrite of a line with a Zero cell gives a target the 0 can reach")
+	# New grids mid-Ante
+	var dz = Run.new_run(catalog, "AUD15")
+	dz.cell_specials = [{"coating": "gilded", "mark": "gold_m"}]
+	dz.start_blind()
+	dz.consumables.append({"id": "divide_by_zero", "kind": "anomaly"})
+	dz.use_consumable(0)
+	is_true(dz.grid.staged and dz.open_lines().size() == dz.AREA and dz.grid.specials.values().has({"coating": "gilded", "mark": "gold_m"}), "audit: Divide by Zero makes a normal grid, with the cells you collected")
+	var gx = boss_run.call("veil", "AUD16")
+	gx.cell_specials = [{"coating": "gilded", "mark": "gold_m"}]
+	for i in gx.grid.lines.size():
+		gx.grid.revealed[i] = true
+		gx.grid.lines[i]["done"] = true
+	gx.boss_state["hidden"] = range(gx.grid.lines.size())
+	gx._grow(8)
+	is_true(gx.open_lines().size() == 8 and gx.grid.specials.values().has({"coating": "gilded", "mark": "gold_m"}) and gx.boss_state.get("hidden", []).size() < 8, "audit: so does a used-up grid, without the old one's hidden lines")
+	# Shop
+	var s = Run.new_run(catalog, "AUD17")
+	s.phase = "shop"
+	s.money = 50
+	for k in 5:
+		s.modifiers.append(mod(catalog, "unit"))
+	s.shop["items"] = [{"kind": "modifier", "id": "factor", "finish": "inverse", "base_cost": 9, "cost": 9, "sold": false},
+		{"kind": "modifier", "id": "summand", "base_cost": 4, "cost": 4, "sold": false}]
+	is_true(s.buy_blocker(0) == "" and s.buy(0)["ok"] and not s.buy(1)["ok"], "audit: an Inverse Relic can be bought with every slot full")
+	var ls = Run.new_run(catalog, "AUD18")
+	ls.phase = "shop"
+	ls.money = 10
+	ls.shop["items"] = [{"kind": "modifier", "id": "hilbert", "base_cost": 20, "cost": 1, "sold": false, "leased": true},
+		{"kind": "celestial", "id": "planet_parity", "base_cost": 3, "cost": 3, "sold": false}]
+	ls._reprice(0.75)
+	eq(ls.shop["items"][0]["cost"], 1, "audit: a discount does not raise a Leased Relic's $1 price")
+	ls.buy(0)
+	eq(ls.sell_value(ls.modifiers[0]), 1, "audit: a Leased Relic bought for $1 sells for $1")
+	ls.modifiers.append(mod(catalog, "stargazer"))
+	ls.relic_added(ls.modifiers[1])
+	var free_now: int = ls.shop["items"][1]["cost"]
+	ls.sell_modifier(1)
+	eq([free_now, ls.shop["items"][1]["cost"]], [0, ls.price(3)], "audit: Stargazer acts at once when it comes, and stops when it goes")
+	var en = Run.new_run(catalog, "AUD19")
+	en.phase = "shop"
+	en.money = 20
+	en.shop["items"] = [{"kind": "modifier", "id": "entropy", "base_cost": 4, "cost": 4, "sold": false}]
+	en.buy(0)
+	eq(int(en.shop["free_rerolls"]), 1, "audit: Entropy gives this shop's free reroll when bought")
+	var inf = Run.new_run(catalog, "AUD20")
+	inf.apply_trial("c_inflation")
+	inf.phase = "shop"
+	inf.money = 50
+	inf.shop["items"] = [{"kind": "modifier", "id": "unit", "base_cost": 4, "cost": 4, "sold": false}, {"kind": "modifier", "id": "factor", "base_cost": 4, "cost": 4, "sold": false}]
+	inf.buy(0)
+	eq(inf.shop["items"][1]["cost"], 5, "audit: Inflation raises what is still on sale at once")
+	# Clone and the bans
+	var cl = Run.new_run(catalog, "AUD21")
+	cl.modifiers.append(mod(catalog, "unit"))
+	cl.modifiers[0].state["finish"] = "inverse"
+	cl.consumables.append({"id": "clone", "kind": "anomaly"})
+	cl.use_consumable(0)
+	eq(cl.modifiers.map(func(m): return m.state.get("finish", "")), ["inverse", ""], "audit: Clone does not copy Inverse")
+	var jl = Run.new_run(catalog, "AUD22")
+	jl.apply_trial("c_jokerless")
+	var Anoms = load("res://core/anomalies.gd")
+	is_true(not jl.tool_pool().has("construct") and not Anoms.pool(jl).has("ruin") and Anoms.pool(jl).size() == Anoms.SPEC.size() - 3, "audit: Pure Mathematics bans what creates Relics")
+	var tc = Run.new_run(catalog, "AUD23")
+	tc.apply_trial("c_typecast")
+	tc.modifiers = [mod(catalog, "unit"), mod(catalog, "factor")]
+	tc.modifiers[0].state["finish"] = "inverse"
+	tc.ante = 4
+	tc.blind = 2
+	tc.start_blind()
+	tc.score = tc.requirement
+	tc._check_round_end()
+	is_true(tc.phase == "cash_out" and not tc.relic_room(), "audit: Typecast closes the slots even with an Inverse Relic")
+	# Endless counts for the career
+	var U = load("res://core/unlocks.gd")
+	var prof := {"career": {}}
+	var e = Run.new_run(catalog, "AUD24")
+	e.won = true
+	e.phase = "won"
+	e.stats["lines"] = 100
+	U.fold(prof, e)
+	e.phase = "blind_select"
+	e.stats["lines"] = 160
+	e.stats["best_line"] = 100000000
+	eq([U.career(prof, e)["lines"], U.career(prof, e)["best_line"]], [160, 100000000], "audit: lines played in Endless count toward unlocks")
+	e.phase = "lost"
+	U.fold(prof, e)
+	eq([prof["career"]["lines"], prof["career"]["win_records"].size(), prof["career"].get("losses", 0)], [160, 1, 0], "audit: and are folded in once, with one win and no loss")
+	suites_done += 1
+
 
 func test_sound() -> void:
 	var snd = load("res://autoload/sound.gd").new()

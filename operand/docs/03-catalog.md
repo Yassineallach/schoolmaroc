@@ -29,7 +29,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 1 | Joker | +4 Mult | **Unit Vector** | +4 Mult. | common | any | tested ✓src ⚖ |
 | 2 | Greedy Joker | +3 Mult per scored Diamond | **Factor** | +5 Mult for each × in the played line. | common | Product form, Rough Product, Ancient Operator | tested ✓src ⚖ |
 | 3 | Lusty Joker | +3 Mult per scored Heart | **Summand** | +5 Mult for each + in the played line. | common | Sum form, Plus Stone, Calculator | tested ✓src ⚖ |
-| 4 | Wrathful Joker | +3 Mult per scored Spade | **Subtrahend** | +6 Mult for each − in the played line (− is harder to use, so more). | common | Difference form, Minus Arrow | tested ✓src ⚖ |
+| 4 | Wrathful Joker | +3 Mult per scored Spade | **Subtrahend** | +6 Mult for each − in the played line. | common | Difference form, Minus Arrow | tested ✓src ⚖ |
 | 5 | Gluttonous Joker | +3 Mult per scored Club | **Divisor** | +4 Mult for each ÷ in the played line. | common | Quotient form, Obelus, Mixed Pair | tested ✓src ⚖ |
 | 6 | Jolly Joker | +8 Mult if hand contains a Pair | **Doublet** | +8 Mult if the line contains Evens or Odds. | common | Mirror, Duality | tested ✓src ⚖ |
 | 7 | Zany Joker | +12 Mult if Three of a Kind | **Runner** | +16 Mult if the line contains a Run. | common | Trident | tested ✓src ⚖ |
@@ -62,7 +62,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 34 | Egg | Gains $3 sell value per round | **Accrual** | Gains $3 sell value each round. | common | Valuation, Liquidate | tested ✓src ⚖ |
 | 35 | Runner | Gains +15 Chips per Straight played | **Monotonic** | Gains +15 Chips each time a Run is played. | common | Step Skip | tested ✓src ⚖ |
 | 36 | Ice Cream | +100 Chips, −5 per hand | **Decay** | +100 Chips; −5 Chips per line played. | common | early game | tested ✓src ⚖ |
-| 37 | Splash | Every played card counts in scoring | **Adjacency** | Every line cell already scores in OPERAND, so this instead scores cells of submitted lines that touch the played line side-on. | common | dense grids, Cross-Product | tested ✓src ⚖ |
+| 37 | Splash | Every played card counts in scoring | **Adjacency** | Also scores the locked digits of other lines that touch the played line side-on. | common | dense grids, Cross-Product | tested ✓src ⚖ |
 | 38 | Blue Joker | +2 Chips per card remaining in deck | **Remainder** | +2 Chips per empty cell left in the grid. | common | large grids | tested ✓src ⚖ |
 | 39 | Faceless Joker | $5 if 3+ face cards discarded at once | **Sieve** | Earn $5 when you Rewrite a line that holds 3+ written primes. | common | Composite Streak | tested ✓src ⚖ |
 | 40 | Green Joker | +1 Mult per hand, −1 per discard | **Gradient** | +1 Mult per line submitted, −1 per Rewrite. | common | Trade-off | tested ✓src ⚖ |
@@ -105,7 +105,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 77 | Constellation | Gains ×0.1 Mult per Planet used | **Astrolabe** | Gains ×0.1 Mult per Planet used. | uncommon | Star Chart, Stargazer | tested ✓src ⚖ |
 | 78 | Hiker | Played cards permanently gain +5 Chips | **Increment** | Gains +5 Chips per cell scored (permanent). | uncommon | long lines | tested ✓src ⚖ |
 | 79 | Card Sharp | ×3 if hand type already played this round | **Recurrence Relation** | ×2 Mult if this Pattern was already played this round. | uncommon | The Constant boss | tested ✓src ⚖ |
-| 80 | Madness | Gains ×0.5 on Small/Big Blind, destroys a random Joker | **Divergence** | When a Small or Big Challenge starts, gain ×0.5 Mult and destroy a random other Relic. | uncommon | Population | tested ✓src |
+| 80 | Madness | Gains ×0.5 on Small/Big Blind, destroys a random Joker | **Divergence** | When a Minor or Major Challenge starts, gain ×0.5 Mult and destroy a random other Relic. | uncommon | Population | tested ✓src |
 | 81 | Seance | Spectral card if Straight Flush | **Spectrum Reading** | Create an Anomaly if a Run is played with a pure Form. | uncommon | Order, Uniformity | tested ✓src ⚖ |
 | 82 | Shortcut | Straights may have gaps of 1 | **Step Skip** | A Run may skip single values (2-4-5). | uncommon | Successor, Monotonic | tested ✓src ⚖ |
 | 83 | Hologram | Gains ×0.25 per card added to deck | **Replication** | Gains ×0.1 Mult per special cell added to a grid. | uncommon | Zero Generator, Duplicate anomaly | tested ✓src ⚖ |
@@ -193,7 +193,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 165 | *original* | — | **Factorial** | ×1.5 Mult if the target is 1, 2, 6, 24, 120 or 720. | uncommon | Product | tested ⚖ |
 | 166 | *original* | — | **Completionist** | Gains ×0.5 Mult each time the whole open area is cleared (every open line played). | rare | many Plays | tested |
 | 167 | *original* | — | **Floor Function** | Division need not be exact; results round down. Lines using a rounded ÷ score ×0.8. | uncommon | Quotient form | tested ⚖ |
-| 168 | *original* | — | **Paradox** | ×3 Mult, −1 Play each round (risk/reward). | rare | Trade-off | tested ⚖ |
+| 168 | *original* | — | **Paradox** | ×3 Mult, −1 Play each round. | rare | Trade-off | tested ⚖ |
 
 ## Hands: Patterns and Forms (poker hands)
 
@@ -372,14 +372,14 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 15 | The Mouth | Only one hand type this round | **The Constant** | Only one Pattern may be played this round. | 2 | — | tested ✓src ⚖ |
 | 16 | The Plant | All face cards debuffed | **The Sieve** | Prime cells score nothing. | 1 | — | tested ✓src ⚖ |
 | 17 | The Serpent | Always draw 3 after play/discard | **The Recurrence** | After each submitted line, every pending digit is erased. | 2 | — | tested ✓src |
-| 18 | The Pillar | Cards played this Ante are debuffed | **The Memory** | Tiles played earlier this Ante score nothing. | 1 | — | tested ✓src ⚖ |
+| 18 | The Pillar | Cards played this Ante are debuffed | **The Memory** | Cells played earlier this Ante score nothing. | 1 | — | tested ✓src ⚖ |
 | 19 | The Needle | Play only 1 hand | **The Singular** | Only 1 Play (requirement ×0.5). | 3 | — | tested ✓src ⚖ |
 | 20 | The Head | All Hearts debuffed | **The Abstainer** | + is forbidden. | 3 | — | tested ✓src |
 | 21 | The Tooth | Lose $1 per card played | **The Toll** | Lose $1 per digit written into a submitted line. | 2 | — | tested ✓src ⚖ |
 | 22 | The Flint | Base Chips and Mult halved | **The Halving** | Base Chips and Mult of every line are halved. | 3 | — | tested ✓src ⚖ |
 | 23 | The Mark | Face cards drawn face down | **The Mask** | Locked prime digits are hidden as "?". | 2 | — | tested ✓src |
 | 24 | Amber Acorn | Flips and shuffles Jokers | **The Permutation** | Relics are hidden and shuffled. | 4 | — | tested ✓src |
-| 25 | Verdant Leaf | All cards debuffed until 1 Joker sold | **The Sacrifice** | Tiles score nothing until you sell a Relic. | 2 | — | tested ✓src ⚖ |
+| 25 | Verdant Leaf | All cards debuffed until 1 Joker sold | **The Sacrifice** | Cells score nothing until you sell a Relic. | 2 | — | tested ✓src ⚖ |
 | 26 | Violet Vessel | Very large blind | **The Infinity** | Requirement ×3 compared with other bosses. | 5 | — | tested ✓src ⚖ |
 | 27 | Crimson Heart | One random Joker disabled each hand | **The Null Function** | One random Relic is disabled for each Play. | 1 | — | tested ✓src ⚖ |
 | 28 | Cerulean Bell | Forces 1 card to always be selected | **The Fixed Point** | One cell is pinned: every Play must place it. | 2 | — | tested ✓src ⚖ |
@@ -479,7 +479,7 @@ Status: **designed** = equivalent specified, **implemented** = handler exists in
 | 5 | X-ray Vision | 1 in 4 cards drawn face down | **Blindfold** | 1 in 4 targets stay hidden until their line is full. |  | — | tested ✓src ⚖ |
 | 6 | Mad World | Negative eternal Pareidolia, eternal Business Card; no per-hand money or interest; deck 2–9 only | **Prime Economy** | Start with an Inverse Constant Pseudoprime and a Constant Dividend. Unused Plays pay nothing, no interest. 1 cannot be written; The Sieve never appears. |  | — | tested ✓src ⚖ |
 | 7 | Luxury Tax | Hand size 10, −1 hand size per $5 held | **Wealth Tax** | Start with 6 Rewrites; −1 Rewrite per $5 held. |  | — | tested ✓src ⚖ |
-| 8 | Non-Perishable | Every Joker Eternal; expiring Jokers banned | **Constants Only** | Every Relic is Constant. Relics that expire or destroy themselves are banned. |  | — | tested ✓src ⚖ |
+| 8 | Non-Perishable | Every Joker Eternal; expiring Jokers banned | **Constants Only** | Every Relic is Constant. Relics that expire, destroy themselves or only work when sold are banned. |  | — | tested ✓src ⚖ |
 | 9 | Medusa | Eternal Marble Joker; all face cards are Stone | **Medusa Grid** | Start with a Constant Zero Generator. A 7, 8 or 9 written into the grid turns its cell into a Zero cell. |  | — | tested ✓src ⚖ |
 | 10 | Double or Nothing | Every card has a Red Seal; scored cards are permanently debuffed | **Echo Chamber** | Every cell has an Echo Mark. A digit that scores cannot be written again this Challenge. |  | — | tested ✓src ⚖ |
 | 11 | Typecast | After the Ante 4 Boss, Jokers become Eternal and Joker slots drop to 0 | **Typecast** | After the Ante 4 Boss, every owned Relic becomes Constant and no more can be added. |  | — | tested ✓src ⚖ |

@@ -1681,8 +1681,10 @@ func _tool_result_text(r: Dictionary) -> String:
 		return "Nope! Nothing this time"
 	if r.has("note"):
 		return r["note"]
+	if r.get("new_grid", false):
+		return "A new grid: +1 Play, −$5"
 	if r.has("dollars"):
-		return "+$%d" % r["dollars"]
+		return ("+$%d" if int(r["dollars"]) >= 0 else "−$%d") % absi(int(r["dollars"]))
 	if r.has("created"):
 		return "Created: " + ", ".join(r["created"].map(func(id):
 			for kind in ["tools", "celestials", "modifiers"]:
@@ -1699,8 +1701,6 @@ func _tool_result_text(r: Dictionary) -> String:
 		return "%s levelled up" % _level_name(r["levelled"])
 	if r.has("relic"):
 		return "%s kept, %d other Relic%s gone" % [Game.run_entry("modifiers", r["relic"]).get("name", ""), r.get("destroyed", 0), "" if r.get("destroyed", 0) == 1 else "s"]
-	if r.get("new_grid", false):
-		return "A new grid"
 	return "Done"
 
 
@@ -2664,7 +2664,7 @@ func _erase() -> void:
 
 ## Hardware keys: digits, Backspace, Enter to submit, arrows to move along the line.
 func _unhandled_input(e: InputEvent) -> void:
-	if not (e is InputEventKey) or not e.pressed or Game.run == null or Game.run.phase != "round" or overlay != null:
+	if not (e is InputEventKey) or not e.pressed or Game.run == null or Game.run.phase != "round" or overlay != null or not targeting.is_empty():
 		return
 	var key: int = e.keycode
 	if key >= KEY_1 and key <= KEY_9:
@@ -2808,8 +2808,9 @@ func _playback(r: Dictionary, line_cells: Array, held_cells: Array) -> void:
 			_pop(mult_lbl, 1.3)
 			Sound.play("mult", 0.8 + percent * 0.2)
 			var kind := "bosses" if e["source"].begins_with("boss:") else "bags"
-			popup(Game.run_entry(kind, e["source"].split(":")[1]).get("name", ""), K.PURPLE, chips_lbl.get_global_rect().get_center() + Vector2(50, -40), 20)
-			if e["source"] == "bag:equilibrium":
+			var by: PackedStringArray = str(e["source"]).split(":")     # "cap" (Bounded Above) names no one
+			popup(Game.run_entry(kind, by[1]).get("name", "") if by.size() > 1 else "Capped by your money", K.PURPLE, chips_lbl.get_global_rect().get_center() + Vector2(50, -40), 20)
+			if e["source"] == "rule:equilibrium":
 				_balanced()
 			percent += 0.08
 			await get_tree().create_timer(_step(0.81)).timeout
@@ -4289,6 +4290,7 @@ func _open_trials() -> void:
 				_wipe(func():
 					if Game.new_trial(id):
 						_reset_round_ui()
+						_last_phase = ""
 						refresh()
 						toast("Trial: " + t["name"]))))
 			row.add_child(go)

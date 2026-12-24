@@ -97,18 +97,41 @@ static func is_locked(id: String, unlocked: Array) -> bool:
 	return LOCKED.has(id) and not unlocked.has(id)
 
 
-## Folds a finished run's statistics into profile["career"] (once per run).
+## What this run has already added to the career: a won run is folded at its win and again when its
+## Endless part ends, and only the difference counts. (A save from before this was kept counts what
+## it has now as added.)
+static func _added(run) -> Dictionary:
+	if not run.stats.get("_folded", false):
+		return {}
+	if not run.stats.has("_folded_at"):
+		run.stats["_folded_at"] = _totals(run)
+	return run.stats["_folded_at"]
+
+
+static func _totals(run) -> Dictionary:
+	var out := {}
+	for k in SUMMED:
+		out[k] = int(run.stats.get(k, 0))
+	return out
+
+
+## Folds a finished run's statistics into profile["career"] (each thing counts once).
 static func fold(profile: Dictionary, run) -> void:
-	if run == null or run.stats.get("_folded", false):
+	if run == null:
 		return
 	var c: Dictionary = profile.get("career", {})
+	var added := _added(run)
 	for k in SUMMED:
-		c[k] = int(c.get(k, 0)) + int(run.stats.get(k, 0))
+		c[k] = int(c.get(k, 0)) + int(run.stats.get(k, 0)) - int(added.get(k, 0))
 	for k in MAXED:
 		c[k] = maxi(int(c.get(k, 0)), int(run.stats.get(k, 0)))
 	for k in FLAGS:
 		if run.stats.get(k, false):
 			c[k] = true
+	profile["career"] = c
+	run.stats["_folded_at"] = _totals(run)
+	if run.stats.get("_folded", false):
+		return                       # its win is recorded; the end of Endless is not a loss
 	if run.phase == "lost":
 		c["losses"] = int(c.get("losses", 0)) + 1
 	if run.won and run.trial_id == "":
@@ -118,16 +141,16 @@ static func fold(profile: Dictionary, run) -> void:
 			"played": run.stats.keys().filter(func(k): return str(k).begins_with("played_") and int(run.stats[k]) > 0),
 			"forms": run.stats.get("forms_played", [])})
 		c["win_records"] = w
-	profile["career"] = c
 	run.stats["_folded"] = true
 
 
 ## The career so far, including the run in progress (not yet folded).
 static func career(profile: Dictionary, run) -> Dictionary:
 	var c: Dictionary = profile.get("career", {}).duplicate(true)
-	if run != null and not run.stats.get("_folded", false):
+	if run != null:
+		var added := _added(run)
 		for k in SUMMED:
-			c[k] = int(c.get(k, 0)) + int(run.stats.get(k, 0))
+			c[k] = int(c.get(k, 0)) + int(run.stats.get(k, 0)) - int(added.get(k, 0))
 		for k in MAXED:
 			c[k] = maxi(int(c.get(k, 0)), int(run.stats.get(k, 0)))
 		for k in FLAGS:

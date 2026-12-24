@@ -9,7 +9,7 @@ const rows = [
   ['unit', 'Joker', '+4 Mult', 'Unit Vector', '+4 Mult.', 'common', 'any'],
   ['factor', 'Greedy Joker', '+3 Mult per scored Diamond', 'Factor', '+5 Mult for each × in the played line.', 'common', 'Product form, Rough Product, Ancient Operator'],
   ['summand', 'Lusty Joker', '+3 Mult per scored Heart', 'Summand', '+5 Mult for each + in the played line.', 'common', 'Sum form, Plus Stone, Calculator'],
-  ['subtrahend', 'Wrathful Joker', '+3 Mult per scored Spade', 'Subtrahend', '+6 Mult for each − in the played line (− is harder to use, so more).', 'common', 'Difference form, Minus Arrow'],
+  ['subtrahend', 'Wrathful Joker', '+3 Mult per scored Spade', 'Subtrahend', '+6 Mult for each − in the played line.', 'common', 'Difference form, Minus Arrow'],
   ['divisor', 'Gluttonous Joker', '+3 Mult per scored Club', 'Divisor', '+4 Mult for each ÷ in the played line.', 'common', 'Quotient form, Obelus, Mixed Pair'],
   ['doublet', 'Jolly Joker', '+8 Mult if hand contains a Pair', 'Doublet', '+8 Mult if the line contains Evens or Odds.', 'common', 'Mirror, Duality'],
   ['triplet', 'Zany Joker', '+12 Mult if Three of a Kind', 'Runner', '+16 Mult if the line contains a Run.', 'common', 'Trident'],
@@ -42,7 +42,7 @@ const rows = [
   ['accrual', 'Egg', 'Gains $3 sell value per round', 'Accrual', 'Gains $3 sell value each round.', 'common', 'Valuation, Liquidate'],
   ['monotonic', 'Runner', 'Gains +15 Chips per Straight played', 'Monotonic', 'Gains +15 Chips each time a Run is played.', 'common', 'Step Skip'],
   ['decay', 'Ice Cream', '+100 Chips, −5 per hand', 'Decay', '+100 Chips; −5 Chips per line played.', 'common', 'early game'],
-  ['adjacency', 'Splash', 'Every played card counts in scoring', 'Adjacency', 'Every line cell already scores in OPERAND, so this instead scores cells of submitted lines that touch the played line side-on.', 'common', 'dense grids, Cross-Product'],
+  ['adjacency', 'Splash', 'Every played card counts in scoring', 'Adjacency', 'Also scores the locked digits of other lines that touch the played line side-on.', 'common', 'dense grids, Cross-Product'],
   ['remainder', 'Blue Joker', '+2 Chips per card remaining in deck', 'Remainder', '+2 Chips per empty cell left in the grid.', 'common', 'large grids'],
   ['sieve', 'Faceless Joker', '$5 if 3+ face cards discarded at once', 'Sieve', 'Earn $5 when you Rewrite a line that holds 3+ written primes.', 'common', 'Composite Streak'],
   ['gradient', 'Green Joker', '+1 Mult per hand, −1 per discard', 'Gradient', '+1 Mult per line submitted, −1 per Rewrite.', 'common', 'Trade-off'],
@@ -87,7 +87,7 @@ const rows = [
   ['astrolabe', 'Constellation', 'Gains ×0.1 Mult per Planet used', 'Astrolabe', 'Gains ×0.1 Mult per Planet used.', 'uncommon', 'Star Chart, Stargazer'],
   ['increment', 'Hiker', 'Played cards permanently gain +5 Chips', 'Increment', 'Gains +5 Chips per cell scored (permanent).', 'uncommon', 'long lines'],
   ['recurrence_relation', 'Card Sharp', '×3 if hand type already played this round', 'Recurrence Relation', '×2 Mult if this Pattern was already played this round.', 'uncommon', 'The Constant boss'],
-  ['divergence', 'Madness', 'Gains ×0.5 on Small/Big Blind, destroys a random Joker', 'Divergence', 'When a Small or Big Challenge starts, gain ×0.5 Mult and destroy a random other Relic.', 'uncommon', 'Population'],
+  ['divergence', 'Madness', 'Gains ×0.5 on Small/Big Blind, destroys a random Joker', 'Divergence', 'When a Minor or Major Challenge starts, gain ×0.5 Mult and destroy a random other Relic.', 'uncommon', 'Population'],
   ['spectrum_reading', 'Seance', 'Spectral card if Straight Flush', 'Spectrum Reading', 'Create an Anomaly if a Run is played with a pure Form.', 'uncommon', 'Order, Uniformity'],
   ['step_skip', 'Shortcut', 'Straights may have gaps of 1', 'Step Skip', 'A Run may skip single values (2-4-5).', 'uncommon', 'Successor, Monotonic'],
   ['replication', 'Hologram', 'Gains ×0.25 per card added to deck', 'Replication', 'Gains ×0.1 Mult per special cell added to a grid.', 'uncommon', 'Zero Generator, Duplicate anomaly'],
@@ -181,7 +181,7 @@ const rows = [
   ['factorial', null, null, 'Factorial', '×1.5 Mult if the target is 1, 2, 6, 24, 120 or 720.', 'uncommon', 'Product'],
   ['completionist', null, null, 'Completionist', 'Gains ×0.5 Mult each time the whole open area is cleared (every open line played).', 'rare', 'many Plays'],
   ['floor_function', null, null, 'Floor Function', 'Division need not be exact; results round down. Lines using a rounded ÷ score ×0.8.', 'uncommon', 'Quotient form'],
-  ['paradox', null, null, 'Paradox', '×3 Mult, −1 Play each round (risk/reward).', 'rare', 'Trade-off'],
+  ['paradox', null, null, 'Paradox', '×3 Mult, −1 Play each round.', 'rare', 'Trade-off'],
 ];
 
 export const modifiers = rows.map(([id, ref, refEffect, name, effect, rarity, synergies]) =>

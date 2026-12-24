@@ -128,6 +128,7 @@ func _note_discoveries() -> void:
 
 
 func new_run(bag_id: String, seed := "", rigor := 1) -> void:
+	_bank_replaced()
 	var chosen := seed != ""
 	if seed == "":
 		seed = _random_seed()
@@ -136,6 +137,18 @@ func new_run(bag_id: String, seed := "", rigor := 1) -> void:
 	run.locked = locked_ids()
 	profile["runs"] += 1
 	save()
+
+
+## A saved run replaced from the main menu: what was done in it still counts for the career, the
+## Stats screen and unlocks.
+func _bank_replaced() -> void:
+	if run != null or not has_saved_run():
+		return
+	var d = store.read(RUN_PATH)
+	if d is Dictionary and int(d.get("version", 0)) == 2:
+		run = Run.from_dict(catalog, d)
+		finish_run(true)
+	run = null
 
 
 ## The highest Rigor the player may choose (wins unlock the next level).
@@ -151,6 +164,7 @@ func new_trial(trial_id: String, seed := "") -> bool:
 	r.locked = locked_ids()
 	if not r.apply_trial(trial_id).get("ok", false):
 		return false
+	_bank_replaced()
 	run = r
 	profile["runs"] += 1
 	save()
@@ -230,7 +244,7 @@ func _check_achievements() -> void:
 
 
 ## Called when a run ends: record stats and delete the run save.
-func finish_run() -> void:
+func finish_run(replaced := false) -> void:
 	if run:
 		profile["best_ante"] = max(profile["best_ante"], run.ante)
 		profile["best_line"] = max(profile["best_line"], run.stats["best_line"])
@@ -244,7 +258,7 @@ func finish_run() -> void:
 		if won_now:
 			run.stats["win_counted"] = true
 			profile["win_streak"] = int(profile.get("win_streak", 0)) + 1
-		elif not run.won:
+		elif not run.won and not replaced:
 			profile["win_streak"] = 0
 		profile["best_streak"] = maxi(int(profile.get("best_streak", 0)), int(profile["win_streak"]))
 		var plays: Dictionary = profile.get("pattern_plays", {})

@@ -30,18 +30,22 @@ static var _prefixes := {}  # length → {prefix code → true}
 
 
 ## Codes (digits read as a base-10 number) of every start of a k-digit tuple that makes a Pattern.
-static func hand_prefixes(k: int) -> Dictionary:
-	if not _prefixes.has(k):
+## `digits`: only hands made of these (the run's allowed digits).
+static func hand_prefixes(k: int, digits := [1, 2, 3, 4, 5, 6, 7, 8, 9]) -> Dictionary:
+	var key := k
+	for d in digits:
+		key |= 1 << (int(d) + 3)
+	if not _prefixes.has(key):
 		var set := {}
 		for t in all_tuples(k):
-			if patterns(t[0]).is_empty():
+			if patterns(t[0]).is_empty() or not t[0].all(func(x): return digits.has(x)):
 				continue
 			var code := 0
 			for x in t[0]:
 				code = code * 10 + x
 				set[code] = true
-		_prefixes[k] = set
-	return _prefixes[k]
+		_prefixes[key] = set
+	return _prefixes[key]
 
 
 static func table(k: int) -> Dictionary:

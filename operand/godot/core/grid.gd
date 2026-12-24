@@ -103,7 +103,7 @@ static func generate(rng, ante: int, allowed: Array = [1, 2, 3, 4, 5, 6, 7, 8, 9
 		if q > best_q:
 			best_q = q
 			best = {"solution": g.solution.duplicate(), "lines": g.lines.duplicate(true)}
-		if q >= QUALITY_FULL:
+		if q >= QUALITY_FULL or g._work >= WORK_MAX:
 			break
 	g.solution = best["solution"]
 	g.lines = best["lines"]
@@ -214,7 +214,7 @@ func line_candidates(li: int, any_target := false) -> Array:
 func line_playable(li: int) -> bool:
 	if not is_open(li):
 		return false
-	if lines[li]["cells"].size() > 4 or read_loose:
+	if line_loose(li):
 		# Long lines, and lines read with brackets or rounded ÷, are not searched (too many candidates); a quick necessary check instead:
 		# enough allowed digits, unused by the line's locked digits, to fill its empty cells.
 		var locked := []
@@ -226,6 +226,17 @@ func line_playable(li: int) -> bool:
 				empty += 1
 		return digits.filter(func(d): return not locked.has(d)).size() >= empty
 	return not line_candidates(li).is_empty()
+
+
+## Lines the exact search cannot judge: long ones, lines read with brackets or rounded ÷, and lines
+## with a Zero cell (its digit counts as 0).
+func line_loose(li: int) -> bool:
+	return lines[li]["cells"].size() > 4 or read_loose or lines[li]["cells"].any(is_zero)
+
+
+## The digit in this cell counts as 0: a Zero cell, or a digit locked in while it was one.
+func is_zero(c: Vector2i) -> bool:
+	return (tiles[c] if tiles.has(c) else specials.get(c, {})).get("coating", "") == "zero"
 
 
 func _tile_values() -> Dictionary:
@@ -378,11 +389,12 @@ func _run_len(c: Vector2i, dir: Vector2i) -> int:
 ## Hidden fill, then a target per line. With `hand_lines`, every line of the hidden fill makes a
 ## digit Pattern, so every clue can be answered with a hand (falls back to any fill if none is found).
 func _fill(rng, hand_lines := false) -> void:
+	_prefix_sets = {}
 	for attempt in 50:
 		solution.clear()
 		var cells := white_cells()
 		_steps = 0
-		_hand_lines = hand_lines and attempt < 40
+		_hand_lines = hand_lines and attempt < 40 and _work < WORK_MAX
 		if not _fill_from(rng, cells, 0):
 			continue
 		var all_ok := true
@@ -394,6 +406,11 @@ func _fill(rng, hand_lines := false) -> void:
 			return
 
 
+## A fill that goes wrong early can take minutes to prove it, so a hand fill starts over soon, and
+## once a grid has cost this much the best one so far is used (few digits: Random, Composite Rules).
+const STEPS_HANDS := 1500
+const WORK_MAX := 12000
+var _work := 0
 var _steps := 0
 var _hand_lines := false
 
@@ -403,7 +420,8 @@ func _fill_from(rng, cells: Array, k: int) -> bool:
 	if k == cells.size():
 		return true
 	_steps += 1
-	if _steps > 20000:
+	_work += 1
+	if _steps > (STEPS_HANDS if _hand_lines else 20000):
 		return false
 	var c: Vector2i = cells[k]
 	var used := {}
@@ -427,6 +445,15 @@ func _fill_from(rng, cells: Array, k: int) -> bool:
 	return false
 
 
+var _prefix_sets := {}      # line length → the starts of hands the allowed digits can make
+
+
+func _prefixes_for(k: int) -> Dictionary:
+	if not _prefix_sets.has(k):
+		_prefix_sets[k] = Reach.hand_prefixes(k, digits)
+	return _prefix_sets[k]
+
+
 ## False when a line through c can no longer make a Pattern: its filled cells (a prefix, since
 ## cells are filled in reading order) are not the start of any Pattern-making tuple.
 func _lines_make_hands(c: Vector2i) -> bool:
@@ -439,7 +466,7 @@ func _lines_make_hands(c: Vector2i) -> bool:
 			if not solution.has(o):
 				break
 			code = code * 10 + solution[o]
-		if not Reach.hand_prefixes(cells.size()).has(code):
+		if not _prefixes_for(cells.size()).has(code):
 			return false
 	return true
 
@@ -449,7 +476,7 @@ func _lines_make_hands(c: Vector2i) -> bool:
 func _pick_target(rng, line: Dictionary, avoid := -1, stream := "grid") -> bool:
 	var ds := []
 	for c in line["cells"]:
-		ds.append(int(tiles[c]["value"]) if tiles.has(c) else solution[c])
+		ds.append(0 if is_zero(c) else (int(tiles[c]["value"]) if tiles.has(c) else solution[c]))
 	var fallback := {}
 	for attempt in 40:
 		var ops := []

@@ -47,6 +47,14 @@ static func is_ready(id: String) -> bool:
 	return SPEC.has(id)
 
 
+## Anomalies that can be offered or created (never the hidden two; a Trial can ban some).
+static func pool(run) -> Array:
+	var banned: Array = run.trial_rule("banned_anomalies", [])
+	var ids: Array = SPEC.keys().filter(func(a): return not HIDDEN.has(a) and not banned.has(a))
+	ids.sort()
+	return ids
+
+
 ## Empty cells of open lines: no digit, no special property yet.
 static func _empty_cells(run) -> Array:
 	var g = run.grid
@@ -146,6 +154,8 @@ static func use(run, id: String, targets: Array) -> Dictionary:
 			else:
 				var copy = Registry.make("modifiers", keep.data)
 				copy.state = keep.state.duplicate(true)
+				if copy.state.get("finish", "") == "inverse":
+					copy.state.erase("finish")      # the reference never copies a Negative edition
 				run.modifiers.insert(run.modifiers.find(keep) + 1, copy)
 			return {"ok": true, "relic": keep.id, "destroyed": lost}
 		"mirror_field":
@@ -181,7 +191,7 @@ static func use(run, id: String, targets: Array) -> Dictionary:
 			run.plays_left -= 1
 			run.money += 10
 			run._best_cache = {}
-			return {"ok": true, "dollars": 20, "erased": n}
+			return {"ok": true, "dollars": 10, "erased": n}
 		"negation":
 			var plain: Array = run.modifiers.filter(func(m): return m.state.get("finish", "") == "")
 			if plain.is_empty():
@@ -203,13 +213,7 @@ static func use(run, id: String, targets: Array) -> Dictionary:
 				run.levels["form:" + f["id"]] = run.levels.get("form:" + f["id"], 1) + 1
 			return {"ok": true, "levelled": "all"}
 		"divide_by_zero":
-			var Grid = load("res://core/grid.gd")
-			run.grid = Grid.generate(run.rng, run.ante, run.rules["digits"], run.rules["banned_ops"])
-			run.grid.digits = run.rules["digits"].duplicate()
-			if run.params.get("extra_specials", 0) > 0:
-				run.grid.add_specials(run.rng, run.params["extra_specials"])
-			run._trial_new_grid()
-			run.entries = {}
+			run.replace_grid()
 			run.plays_left += 1
 			run.money -= 5
 			run._best_cache = {}
@@ -230,4 +234,5 @@ static func _create_relic(run, rarity: String) -> Dictionary:
 	if run.trial_rule("all_constant", false):
 		m.state["constant"] = true
 	run.modifiers.append(m)
+	run.relic_added(m)
 	return {"ok": true, "created": [e["id"]]}

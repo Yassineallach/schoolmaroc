@@ -146,6 +146,7 @@ static func _act(run, h: Dictionary, ctx: Dictionary) -> Dictionary:
 				if run.trial_rule("all_constant", false):
 					m.state["constant"] = true
 				run.modifiers.append(m)
+				run.relic_added(m)
 				made.append(e["id"])
 			return {"text": "+%d Relic%s" % [made.size(), "" if made.size() == 1 else "s"] if not made.is_empty() else "Nope", "created": made, "nope": made.is_empty()}
 		"boss_l":

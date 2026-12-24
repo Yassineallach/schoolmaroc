@@ -246,7 +246,7 @@
   {
    "id": "subtrahend",
    "name": "Subtrahend",
-   "effect": "+6 Mult for each − in the played line (− is harder to use, so more).",
+   "effect": "+6 Mult for each − in the played line.",
    "rarity": "common",
    "cost": 5
   },
@@ -477,7 +477,7 @@
   {
    "id": "adjacency",
    "name": "Adjacency",
-   "effect": "Every line cell already scores in OPERAND, so this instead scores cells of submitted lines that touch the played line side-on.",
+   "effect": "Also scores the locked digits of other lines that touch the played line side-on.",
    "rarity": "common",
    "cost": 3
   },
@@ -778,7 +778,7 @@
   {
    "id": "divergence",
    "name": "Divergence",
-   "effect": "When a Small or Big Challenge starts, gain ×0.5 Mult and destroy a random other Relic.",
+   "effect": "When a Minor or Major Challenge starts, gain ×0.5 Mult and destroy a random other Relic.",
    "rarity": "uncommon",
    "cost": 7
   },
@@ -1394,7 +1394,7 @@
   {
    "id": "paradox",
    "name": "Paradox",
-   "effect": "×3 Mult, −1 Play each round (risk/reward).",
+   "effect": "×3 Mult, −1 Play each round.",
    "rarity": "rare",
    "cost": 8
   }
@@ -2176,7 +2176,7 @@
   {
    "id": "memory",
    "name": "The Memory",
-   "effect": "Tiles played earlier this Ante score nothing.",
+   "effect": "Cells played earlier this Ante score nothing.",
    "difficulty": 1,
    "mult": 2,
    "min_ante": 1,
@@ -2239,7 +2239,7 @@
   {
    "id": "sacrifice",
    "name": "The Sacrifice",
-   "effect": "Tiles score nothing until you sell a Relic.",
+   "effect": "Cells score nothing until you sell a Relic.",
    "difficulty": 2,
    "mult": 2,
    "min_ante": 10,
@@ -2735,7 +2735,7 @@
   {
    "id": "c_nonperish",
    "name": "Constants Only",
-   "effect": "Every Relic is Constant. Relics that expire or destroy themselves are banned.",
+   "effect": "Every Relic is Constant. Relics that expire, destroy themselves or only work when sold are banned.",
    "extra": ""
   },
   {

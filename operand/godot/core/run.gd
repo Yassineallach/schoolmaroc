@@ -201,7 +201,7 @@ func roll_chaos() -> void:
 		return
 	var pool := []
 	for b in catalog["bosses"]:
-		if Registry.is_implemented("bosses", b["id"]) and not b.get("showdown", false) and int(b.get("min_ante", 1)) <= max(ante, 1) and b["id"] != boss_id:
+		if Registry.is_implemented("bosses", b["id"]) and not b.get("showdown", false) and int(b.get("min_ante", 1)) <= max(ante, 1) and b["id"] != boss_id and _boss_possible(b["id"]):
 			pool.append(b["id"])
 	if pool.is_empty():
 		return
@@ -238,6 +238,7 @@ func apply_trial(id: String) -> Dictionary:
 		ante = int(sp["ante"])
 	boss_used = {}
 	choose_boss()   # again, so the Boss fits the starting Ante and the Trial's bans
+	roll_blind_lemmas()
 	return {"ok": true}
 
 
@@ -272,7 +273,66 @@ func relic_count() -> int:
 
 
 func relic_room() -> bool:
-	return relic_count() < mod_slots()
+	return relic_count() < mod_slots() and not trial_state.get("closed", false)
+
+
+## Room for this shop Relic: an Inverse one takes no slot, so it fits even when they are full.
+func relic_fits(it: Dictionary) -> bool:
+	return relic_room() or (it.get("finish", "") == "inverse" and not trial_state.get("closed", false))
+
+
+## A Relic just joined: the ones that act at once on the shop or the Boss.
+func relic_added(m) -> void:
+	_best_cache = {}
+	match m.id:
+		"entropy":
+			if phase == "shop":
+				shop["free_rerolls"] = int(shop.get("free_rerolls", 0)) + 1
+		"stargazer":
+			refresh_prices()
+		"hilbert":
+			if phase == "round" and not boss_off:
+				disable_boss()
+
+
+func _relic_removed(m) -> void:
+	_best_cache = {}
+	match m.id:
+		"entropy":
+			shop["free_rerolls"] = maxi(0, int(shop.get("free_rerolls", 0)) - 1)
+		"stargazer":
+			refresh_prices()
+
+
+## Switches this Challenge's Boss off (Counterexample, Hilbert) and gives back what its rule took:
+## operators, the banned digit, Plays and Rewrites, hidden targets, and any requirement above the
+## usual Boss ×2.
+func disable_boss() -> void:
+	boss_off = true
+	var undo: Dictionary = boss_state.get("undo", {})
+	for o in undo.get("ops", []):
+		rules["banned_ops"].erase(o)
+	if undo.has("digit") and not rules["digits"].has(int(undo["digit"])) and not trial_state.get("burned", []).has(int(undo["digit"])):
+		rules["digits"].append(int(undo["digit"]))
+		rules["digits"].sort()
+	rules["plays"] += int(undo.get("plays", 0))
+	plays_left += int(undo.get("plays", 0))
+	if not rules.get("no_rewrites", false):
+		rules["rewrites"] += int(undo.get("rewrites", 0))
+		rewrites_left += int(undo.get("rewrites", 0))
+	for k in ["undo", "hidden", "pin", "off_relic", "face_down"]:
+		boss_state.erase(k)
+	grid.digits = rules["digits"].duplicate()
+	grid.banned_ops = rules["banned_ops"].duplicate()
+	_ease_requirement()
+	_best_cache = {}
+
+
+## Without its ability a Boss asks the usual ×2 (The Bound ×4 and The Infinity ×6 come down).
+func _ease_requirement() -> void:
+	var m: float = float(entry("bosses", boss_id).get("mult", 2))
+	if blind == 2 and m > 2.0:
+		requirement = int(round(requirement * 2.0 / m))
 
 
 ## Relic slots after Relics that change them (Draft Paper −1).
@@ -335,14 +395,31 @@ func _note_upgrade(id: String) -> void:
 		stats["planets_seen"] = seen
 
 
-## Stargazer: Upgrades and Orbit Packs in the shop cost nothing.
-func _stargaze() -> void:
-	if not has_relic("stargazer"):
-		return
+## Prices everything on sale again after something that changes them: discounts, Inflation, or
+## Stargazer (Upgrades and Orbit Packs cost nothing). Items a Lemma made free stay free, and a
+## Leased Relic is always $1.
+func refresh_prices() -> void:
+	var star := has_relic("stargazer")
 	for it in shop.get("items", []) + shop.get("packs", []):
-		if it.get("kind", "") == "celestial" or it.get("id", "") == "orbit_p":
+		if it.get("free", false) or it["sold"]:
+			continue
+		if star and (it.get("kind", "") == "celestial" or it.get("id", "") == "orbit_p"):
 			it["cost"] = 0
-			it["free"] = true
+		elif it.get("leased", false):
+			it["cost"] = 1
+		else:
+			it["cost"] = price(int(it.get("base_cost", it["cost"])))
+	for k in ["theorem", "theorem2"]:
+		var t: Dictionary = shop.get(k, {})
+		if not t.is_empty() and not t["sold"]:
+			t["cost"] = price(THEOREM_COST)
+
+
+## Counts a purchase. Inflation: everything still on sale goes up at once.
+func _count_purchase() -> void:
+	stats["purchased"] = int(stats.get("purchased", 0)) + 1
+	if trial_rule("price_inflation", false):
+		refresh_prices()
 
 
 ## Relics whose time ran out (Popcorn-like decay, Half-Life …) leave; Constant ones never do.
@@ -448,7 +525,7 @@ func choose_boss() -> void:
 			if Registry.is_implemented("bosses", b["id"]) and not b.get("showdown", false) and int(b.get("min_ante", 1)) <= ante:
 				pool.append(b["id"])
 	var banned: Array = trial_rule("banned_bosses", [])
-	pool = pool.filter(func(id): return not banned.has(id))
+	pool = pool.filter(func(id): return not banned.has(id) and _boss_possible(id))
 	var least := 1 << 30
 	for id in pool:
 		least = min(least, boss_used.get(id, 0))
@@ -457,6 +534,17 @@ func choose_boss() -> void:
 	boss_id = rng.pick("boss", pool)
 	boss_used[boss_id] = boss_used.get(boss_id, 0) + 1
 	boss = Registry.make("bosses", entry("bosses", boss_id))
+
+
+## A Boss whose demand this run's own rules make impossible never comes up: The Obelus without ÷
+## (Multiplication Rules), The Examiner with a single operator (Classic Kakuro).
+func _boss_possible(id: String) -> bool:
+	var ops: Array = OPS.filter(func(o): return not params["banned_ops"].has(o))
+	match id:
+		"obelus_boss": return ops.has("/")
+		"examiner": return ops.size() >= 2
+		"prime_master": return allowed_digits.any(func(d): return d in [2, 3, 5, 7])
+	return true
 
 
 # ── Round ───────────────────────────────────────────────────────────────────────
@@ -471,27 +559,25 @@ func start_blind() -> Dictionary:
 	var rule_boss = boss if blind == 2 else chaos
 	if has_relic("hilbert"):
 		rule_boss = null           # Hilbert: no Boss ability at all
+	var undo := {}                 # what the Boss rule takes, given back if it is switched off
 	if rule_boss:
+		var was: Dictionary = rules.duplicate(true)
 		rule_boss.modify_rules(rules)
+		undo = {"plays": was["plays"] - rules["plays"], "rewrites": was["rewrites"] - rules["rewrites"],
+			"ops": rules["banned_ops"].filter(func(o): return not was["banned_ops"].has(o))}
 	bag.on_blind_start({"run": self, "rules": rules})
 	for m in active_relics():
 		m.modify_rules(rules)       # Relics that change Plays and Rewrites per round
 	if rules.get("no_rewrites", false):
 		rules["rewrites"] = 0       # Trade-Off: after every other change
 	if rules.get("ban_random_digit", false) and rules["digits"].size() > 3:
-		rules["digits"].erase(rng.pick("boss", rules["digits"]))
+		var gone: int = rng.pick("boss", rules["digits"])
+		rules["digits"].erase(gone)
+		undo["digit"] = gone
 	var new_grid := false
 	if grid == null or grid_ante != ante:
-		grid = Grid.generate(rng, ante, rules["digits"], rules["banned_ops"], true)
-		grid_ante = ante
-		var extra: int = params.get("extra_specials", 0) + active_relics().filter(func(m): return m.id == "capacity").size()
-		if extra > 0:
-			grid.add_specials(rng, extra)   # Working / Extended Memory, Capacity
-		_trial_new_grid()
+		_new_grid()
 		new_grid = true
-		if trial_rule("all_crystal", false):
-			for c in grid.specials:
-				grid.specials[c]["coating"] = "crystal_c"   # Fragile: every special cell is Crystal
 	if trial_rule("burn_scored_digits", false):
 		trial_state["burned"] = []   # spent digits come back with each Challenge
 	grid.digits = rules["digits"].duplicate()
@@ -501,11 +587,7 @@ func start_blind() -> Dictionary:
 	var carried: int = open_lines().size()
 	area_new = _grow(maxi(AREA_NEW, int(params.get("area", AREA)) - carried))
 	if new_grid:
-		for sp in cell_specials:
-			_place_cell_special(sp)      # Tile Market cells, inside the first area
-		if trial_rule("all_crystal", false):
-			for c in grid.specials:
-				grid.specials[c]["coating"] = "crystal_c"
+		_dress_new_grid()
 	# This Challenge's rules (a Boss's banned digit or operator) can leave a clue impossible:
 	# such clues are rewritten for free.
 	var freed := []
@@ -521,11 +603,13 @@ func start_blind() -> Dictionary:
 	rewrites_left = rules["rewrites"]
 	rewrites_this_round = 0
 	boss_off = false
-	boss_state = {"fresh_grid": carried == 0} if grid else {}     # no line carried over
+	boss_state = {"fresh_grid": carried == 0, "undo": undo}     # no line carried over
 	if trial_rule("rewrite_tax", 0) > 0:
-		rewrites_left = maxi(0, rewrites_left - money / int(trial_rule("rewrite_tax")))
+		rewrites_left = maxi(0, rewrites_left - maxi(money, 0) / int(trial_rule("rewrite_tax")))
 	score = 0
 	requirement = requirement_for(ante, blind)
+	if has_relic("hilbert"):
+		_ease_requirement()
 	round_patterns = []
 	completion_paid = false
 	phase = "round"
@@ -538,9 +622,49 @@ func start_blind() -> Dictionary:
 	return {"ok": true, "events": ev}
 
 
+## Makes this Ante's grid (or its replacement: the old one used up, or Divide by Zero), with the
+## special cells that every new grid gets.
+func _new_grid() -> void:
+	var use: Array = rules["digits"] if rules["digits"].size() >= 3 else allowed_digits
+	grid = Grid.generate(rng, ante, use, rules["banned_ops"], true)
+	grid.digits = rules["digits"].duplicate()
+	grid_ante = ante
+	entries = {}
+	var extra: int = params.get("extra_specials", 0) + active_relics().filter(func(m): return m.id == "capacity").size()
+	if extra > 0:
+		grid.add_specials(rng, extra)   # Working / Extended Memory, Capacity
+	_trial_new_grid()
+
+
+## The cells collected from Cell Packs and the Tile Market go inside the first area of a new grid.
+func _dress_new_grid() -> void:
+	for sp in cell_specials:
+		_place_cell_special(sp)
+	if trial_rule("all_crystal", false):
+		for c in grid.specials:
+			grid.specials[c]["coating"] = "crystal_c"   # Fragile: every special cell is Crystal
+
+
+## Divide by Zero: a new grid in the middle of a Challenge.
+func replace_grid() -> void:
+	_new_grid()
+	_grow(int(params.get("area", AREA)))
+	_dress_new_grid()
+	_boss_new_grid()
+
+
+## Hidden and pinned places of the old grid mean nothing on a new one: the Boss marks it afresh.
+func _boss_new_grid() -> void:
+	boss_state.erase("hidden")
+	boss_state.erase("pin")
+	if active_boss() and active_boss().id in ["veil", "fixed_point"]:
+		active_boss().on_blind_start({"run": self})
+
+
 ## Trial changes to a newly made grid (one per Ante).
 func _trial_new_grid() -> void:
-	trial_state["burned"] = []
+	if phase != "round":
+		trial_state["burned"] = []     # digits spent this Challenge stay spent on a second grid
 	trial_state["hidden"] = []
 	var n: int = trial_rule("hidden_targets", 0)
 	if n > 0:
@@ -707,6 +831,11 @@ func pinned_cell() -> Vector2i:
 	return Vector2i(int(boss_state["pin"][0]), int(boss_state["pin"][1]))
 
 
+func pin_error(li: int) -> String:
+	var pin := pinned_cell()
+	return "" if pin == Vector2i(-1, -1) or grid.lines[li]["cells"].has(pin) else "the pinned cell must be in the line"
+
+
 func _modifier_copies() -> Array:
 	return scoring_relics().map(func(m):
 		var c = Registry.make("modifiers", m.data)
@@ -804,7 +933,7 @@ func prob_mult() -> float:
 
 ## Money can go into debt down to −$20 with Negative Balance.
 func can_afford(cost: int) -> bool:
-	return money - cost >= (-20 if has_relic("negative_balance") else 0)
+	return cost <= 0 or money - cost >= (-20 if has_relic("negative_balance") else 0)
 
 
 ## Relics, Tools and Upgrades already owned or on sale are not offered again, unless Showman-like
@@ -845,6 +974,8 @@ func preview(li: int) -> Dictionary:
 	r.merge(base_for(ctx["pattern"], ctx["form"]))
 	r["banned"] = ops.any(func(o): return rules["banned_ops"].has(o))
 	r["boss_error"] = active_boss().validate_line(ctx) if active_boss() else ""
+	if r["boss_error"] == "":
+		r["boss_error"] = pin_error(li)
 	if r["ok"]:
 		var est: Dictionary = scoring.score_line(line, levels, _modifier_copies(), active_boss(), bag, pctx, Rng.load_from(rng.save()))
 		r["estimate"] = est["score"]
@@ -898,9 +1029,8 @@ func submit(li: int) -> Dictionary:
 	var line := {"tiles": r["tiles"], "ops": ops, "held": held.map(_cell_tile), "extra": _adjacent_tiles(li)}
 	var ctx: Dictionary = scoring.make_ctx(line, run_ctx)
 	var err: String = active_boss().validate_line(ctx) if active_boss() else ""
-	var pin := pinned_cell()
-	if err == "" and pin != Vector2i(-1, -1) and not grid.lines[li]["cells"].has(pin):
-		err = "the pinned cell must be in the line"
+	if err == "":
+		err = pin_error(li)
 	if err != "":
 		return _err(err)
 	var s: Dictionary = scoring.score_line(line, levels, scoring_relics(), active_boss(), bag, run_ctx, rng)
@@ -1109,16 +1239,20 @@ func _boss_after_play(e: Dictionary, pattern: String, out: Dictionary) -> void:
 func _grow(n: int) -> Array:
 	if grid == null or n <= 0 or not grid.staged:
 		return []
+	var fresh := false
 	var got: Array = grid.reveal(rng, n)
 	if got.size() < n and open_lines().size() + got.size() == 0:
-		grid = Grid.generate(rng, ante, rules["digits"], rules["banned_ops"], true)
-		grid_ante = ante
+		# Written digits always sit on open lines, and none are open: nothing is lost here.
+		_new_grid()
+		fresh = true
 		stats["grids_exhausted"] = int(stats.get("grids_exhausted", 0)) + 1
-		entries = {}
 		got = grid.reveal(rng, n)
 	for li in got:
 		if not _line_consistent(li) or not grid.line_playable(li):
 			grid.rewrite_target(rng, li)
+	if fresh:
+		_dress_new_grid()
+		_boss_new_grid()
 	_best_cache = {}
 	return got
 
@@ -1132,6 +1266,9 @@ func _line_consistent(li: int) -> bool:
 		if d < 0 or ds.has(d):
 			return false
 		ds.append(d)
+	for j in ds.size():
+		if grid.is_zero(grid.lines[li]["cells"][j]):
+			ds[j] = 0
 	var ops: Array = grid.lines[li]["solution_ops"]
 	if ops.size() != ds.size() - 1:
 		return false
@@ -1151,13 +1288,14 @@ func open_lines() -> Array:
 func rewrite(li: int) -> Dictionary:
 	if phase != "round" or rewrites_left <= 0:
 		return _err("no Rewrites left")
+	if li < 0 or li >= grid.lines.size() or not grid.is_open(li):
+		return _err("choose an unplayed line")
 	var cost: int = int(trial_rule("rewrite_cost", 0))
-	if cost > 0 and not can_afford(cost):
+	if not can_afford(cost):
 		return _err("a Rewrite costs $%d" % cost)
 	money -= cost
 	_spent(cost)
-	if li < 0 or li >= grid.lines.size() or not grid.is_open(li):
-		return _err("choose an unplayed line")
+	_best_cache = {}
 	var before: int = grid.lines[li]["target"]
 	grid.rewrite_target(rng, li)
 	rewrites_left -= 1
@@ -1212,7 +1350,9 @@ func _check_round_end() -> void:
 		if blind == 2 and ante == int(trial_rule("constant_after_ante", -1)):
 			for m in modifiers:
 				m.state["constant"] = true
-			params["mod_slots"] = modifiers.size()
+			var delta: int = mod_slots() - int(params["mod_slots"])
+			params["mod_slots"] = relic_count() - delta
+			trial_state["closed"] = true
 		_compute_cash_out()
 	elif plays_left <= 0 or open_lines().is_empty() or (rewrites_left <= 0 and not _any_line_playable()):
 		# Approximation: 25% of the requirement is enough, once; the Relic is used up.
@@ -1258,26 +1398,37 @@ func _sync_grid_rules() -> void:
 
 func line_submittable(li: int) -> bool:
 	_sync_grid_rules()
-	var pin := pinned_cell()
-	if pin != Vector2i(-1, -1) and not grid.lines[li]["cells"].has(pin):
+	if pin_error(li) != "":
 		return false
 	if not grid.line_playable(li):
 		return false
 	if not active_boss() or grid.lines[li]["cells"].size() > 4:
 		return true
 	var cells: Array = grid.lines[li]["cells"]
-	var run_ctx := _run_ctx(0)
-	for t in grid.line_candidates(li):
+	var run_ctx := _run_ctx(cells.filter(func(c): return not grid.tiles.has(c)).size(), li)
+	var seqs: Array = Grid._op_seqs(cells.size() - 1).filter(func(s): return not s.any(func(o): return rules["banned_ops"].has(o)))
+	var tiles_of := func(d: Array) -> Array:
 		var tiles := []
 		for j in cells.size():
-			tiles.append(grid.tiles[cells[j]] if grid.tiles.has(cells[j]) else {"value": t[0][j]})
-		for ops in Grid._op_seqs(cells.size() - 1):
-			if ops.any(func(o): return rules["banned_ops"].has(o)):
-				continue
+			var t: Dictionary = {"value": d[j]}
+			t.merge(grid.specials.get(cells[j], {}))
+			tiles.append(grid.tiles[cells[j]] if grid.tiles.has(cells[j]) else t)
+		return tiles
+	var passes := func(tiles: Array, ops: Array) -> bool:
+		return active_boss().validate_line(scoring.make_ctx({"tiles": tiles, "ops": ops, "held": []}, run_ctx)) == ""
+	if grid.line_loose(li):
+		# Brackets, Floor Function or a Zero cell: too many readings to search. Every Boss rule looks
+		# at the digits or at the operators, never both, so ask whether either can satisfy it.
+		var all: Array = grid.line_candidates(li, true)
+		if all.is_empty() or seqs.is_empty():
+			return false
+		var first: Array = tiles_of.call(all[0][0])
+		return seqs.any(func(s): return passes.call(first, s)) or all.any(func(t): return passes.call(tiles_of.call(t[0]), seqs[0]))
+	for t in grid.line_candidates(li):
+		var tiles: Array = tiles_of.call(t[0])
+		for ops in seqs:
 			var ev: Dictionary = Expr.evaluate(t[0], ops)
-			if not ev["ok"] or ev["value"] != grid.lines[li]["target"]:
-				continue
-			if active_boss().validate_line(scoring.make_ctx({"tiles": tiles, "ops": ops, "held": []}, run_ctx)) == "":
+			if ev["ok"] and absi(int(ev["value"]) - int(grid.lines[li]["target"])) <= grid.read_tol and passes.call(tiles, ops):
 				return true
 	return false
 
@@ -1376,7 +1527,7 @@ func cash_out() -> Dictionary:
 		shop["theorem_ante"] = ante
 	lemma_events += Lemmas.fire(self, "shop_theorem")
 	lemma_events += Lemmas.fire(self, "shop_final")
-	_stargaze()
+	refresh_prices()
 	return {"ok": true, "dollars": last_cash_out["total"]}
 
 
@@ -1457,8 +1608,7 @@ func _roll_item() -> Dictionary:
 					sp[key] = full[key]
 		return {"kind": "cell", "id": "cell", "cell": sp, "base_cost": 2, "cost": price(2), "sold": false}
 	if roll2 > cel_w + tool_w:
-		var ids: Array = Anomalies.SPEC.keys().filter(func(a): return not Anomalies.HIDDEN.has(a))
-		ids.sort()
+		var ids: Array = Anomalies.pool(self)
 		return {"kind": "anomaly", "id": rng.pick("shop", ids), "base_cost": 4, "cost": price(4), "sold": false}
 	if roll2 > cel_w:
 		var tools: Array = tool_pool()
@@ -1514,8 +1664,8 @@ func buy_blocker(i: int) -> String:
 		return "sold out"
 	if not can_afford(it["cost"]):
 		return "not enough money"
-	if it["kind"] == "modifier" and not relic_room():
-		return "no free Modifier slot"
+	if it["kind"] == "modifier" and not relic_fits(it):
+		return "no free Relic slot"
 	if it["kind"] != "modifier" and it["kind"] != "cell" and not cons_room():
 		return "no free consumable slot"
 	return ""
@@ -1536,13 +1686,13 @@ func buy_and_use(i: int) -> Dictionary:
 		if it["sold"]:
 			return _err("sold out")
 		money -= it["cost"]
-		_spent(it["cost"], it["kind"])
 		var tr: Dictionary = Tools.use(self, it["id"], [])
 		if not tr.get("ok", false):
 			money += it["cost"]
 			return tr
+		_spent(it["cost"], it["kind"])
 		it["sold"] = true
-		stats["purchased"] = stats.get("purchased", 0) + 1
+		_count_purchase()
 		if it["kind"] in ["tool", "anomaly"]:
 			note_use(it["id"])
 		if it["kind"] == "tool":
@@ -1560,7 +1710,7 @@ func buy_and_use(i: int) -> Dictionary:
 	money -= it["cost"]
 	_spent(it["cost"], it["kind"])
 	it["sold"] = true
-	stats["purchased"] = stats.get("purchased", 0) + 1
+	_count_purchase()
 	var key := celestial_key(it["id"])
 	levels[key] = levels.get(key, 1) + 1
 	_note_upgrade(it["id"])
@@ -1579,8 +1729,8 @@ func buy(i: int) -> Dictionary:
 	if not can_afford(it["cost"]):
 		return _err("not enough money")
 	if it["kind"] == "modifier":
-		if not relic_room():
-			return _err("no free Modifier slot")
+		if not relic_fits(it):
+			return _err("no free Relic slot")
 		var bought = Registry.make("modifiers", entry("modifiers", it["id"]))
 		if it.get("finish", "") != "":
 			bought.state["finish"] = it["finish"]
@@ -1593,6 +1743,7 @@ func buy(i: int) -> Dictionary:
 		if trial_rule("all_constant", false):
 			bought.state["constant"] = true
 		modifiers.append(bought)
+		relic_added(bought)
 	elif it["kind"] == "cell":
 		cell_specials.append(it["cell"].duplicate())   # joins your cells: now and every new grid
 		_place_cell_special(it["cell"])
@@ -1603,11 +1754,13 @@ func buy(i: int) -> Dictionary:
 	money -= it["cost"]
 	_spent(it["cost"], it["kind"])
 	it["sold"] = true
-	stats["purchased"] = stats.get("purchased", 0) + 1
+	_count_purchase()
 	return {"ok": true}
 
 
 func sell_value(m) -> int:
+	if m.state.get("leased", false):
+		return 1 + int(m.state.get("extra_value", 0))     # it cost $1, so it sells as a $1 Relic
 	return max(1, (int(m.data.get("cost", 2)) + int(FINISH_COST.get(m.state.get("finish", ""), 0))) / 2 + int(m.state.get("extra_value", 0)))
 
 
@@ -1618,14 +1771,30 @@ func sell_modifier(i: int) -> Dictionary:
 	if is_constant(m):
 		return _err("a Constant Relic cannot be sold")
 	money += sell_value(m) + int(m.on_sell({"run": self}).get("dollars", 0))
-	modifiers.remove_at(i)
+	var off = _off_relic()
+	modifiers.remove_at(modifiers.find(m))
+	_set_off_relic(off)
+	_relic_removed(m)
 	stats["relics_sold"] = int(stats.get("relics_sold", 0)) + 1
 	if phase == "round":
 		boss_state["sacrificed"] = true      # The Sacrifice: cells score again
 		_best_cache = {}
 	for o in active_relics():
 		o.on_item_sold({"run": self, "item": m.id})
+	if phase == "round" and score >= requirement:
+		_check_round_end()                   # a switched-off Boss may ask for less
 	return {"ok": true}
+
+
+## The Null Function's switched-off Relic, wherever it moves to in the row.
+func _off_relic():
+	var i: int = int(boss_state.get("off_relic", -1))
+	return modifiers[i] if i >= 0 and i < modifiers.size() else null
+
+
+func _set_off_relic(m) -> void:
+	if boss_state.has("off_relic"):
+		boss_state["off_relic"] = modifiers.find(m) if m != null else -1
 
 
 func move_modifier(from: int, to: int) -> void:
@@ -1633,8 +1802,11 @@ func move_modifier(from: int, to: int) -> void:
 		return       # a Relic fixed in the leftmost slot stays there (Knife's Edge)
 	if from >= 0 and from < modifiers.size() and to >= 0 and to < modifiers.size():
 		var m = modifiers[from]
+		var off = _off_relic()
 		modifiers.remove_at(from)
 		modifiers.insert(to, m)
+		_set_off_relic(off)
+		_best_cache = {}
 
 
 func reroll() -> Dictionary:
@@ -1653,7 +1825,7 @@ func reroll() -> Dictionary:
 		shop["rerolls"] += 1
 		shop["reroll_cost"] = (0 if shop.get("free_rerolls_base", false) else maxi(0, params["reroll_base"])) + shop["rerolls"]
 	_fill_shop()   # items only: Packs and the Theorem stay
-	_stargaze()
+	refresh_prices()
 	for m in active_relics():
 		m.on_reroll({"run": self})
 	return {"ok": true}
@@ -1673,6 +1845,7 @@ func use_consumable(i: int, targets: Array = []) -> Dictionary:
 		if not r.get("ok", false):
 			consumables.insert(i, c)
 			return r
+		_best_cache = {}
 		if c["kind"] in ["tool", "anomaly"]:
 			note_use(c["id"])
 		if c["kind"] == "tool":
@@ -1740,7 +1913,7 @@ func redeem_theorem(which := 0) -> Dictionary:
 	t["sold"] = true
 	theorems.append(t["id"])
 	note_use(t["id"])
-	stats["purchased"] = stats.get("purchased", 0) + 1
+	_count_purchase()
 	if t["id"] == "empty_set":
 		stats["empty_set"] = int(stats.get("empty_set", 0)) + 1
 	_apply_theorem(t["id"])
@@ -1826,12 +1999,7 @@ func _apply_theorem(id: String) -> void:
 
 func _reprice(mult: float) -> void:
 	params["price_mult"] = minf(float(params["price_mult"]), mult)
-	for it in shop["items"] + shop.get("packs", []):
-		if not it.get("free", false):
-			it["cost"] = price(int(it.get("base_cost", it["cost"])))
-	for k in ["theorem", "theorem2"]:
-		if not shop.get(k, {}).is_empty():
-			shop[k]["cost"] = price(THEOREM_COST)
+	refresh_prices()
 
 
 ## Counterproof / Reformulation: choose this Ante's Boss again for $10, before it is played.
@@ -1921,7 +2089,7 @@ func open_pack(i: int) -> Dictionary:
 	money -= pk["cost"]
 	_spent(pk["cost"])
 	pk["sold"] = true
-	stats["purchased"] = stats.get("purchased", 0) + 1
+	_count_purchase()
 	pack_open = {"id": pk["id"], "size": pk["size"], "choices": choices, "taken": [], "picks_left": spec[1]}
 	for m in active_relics():
 		m.on_pack_open({"run": self})
@@ -1942,16 +2110,14 @@ func _pack_choices(kind: String, n: int) -> Array:
 		pool.sort()
 		if params.get("anomaly_in_toolkit", false):
 			# Anomaly Detector: each choice has a 1 in 5 chance to be an Anomaly instead.
-			var anos: Array = Anomalies.SPEC.keys().filter(func(a): return not Anomalies.HIDDEN.has(a))
-			anos.sort()
+			var anos: Array = Anomalies.pool(self)
 			rng.shuffle("pack", pool)
 			var mixed := []
 			for t in pool.slice(0, n):
 				mixed.append(rng.pick("pack", anos) if rng.chance("omen", 5) else t)
 			pool = mixed
 	elif kind == "anomaly_p":
-		pool = Anomalies.SPEC.keys().filter(func(a): return not Anomalies.HIDDEN.has(a))
-		pool.sort()
+		pool = Anomalies.pool(self)
 	else:
 		var banned: Array = trial_rule("banned_relics", [])
 		var owned: Array = [] if dupes_allowed() else modifiers.map(func(m): return m.id)
@@ -1977,7 +2143,7 @@ func _pack_choices(kind: String, n: int) -> Array:
 	# Rare hidden cards (the reference's The Soul and Black Hole): each choice has a 0.3% chance
 	# to be Genius (Toolkit and Anomaly Packs) or Singularity (Orbit and Anomaly Packs).
 	for j in out.size():
-		if kind in ["toolkit_p", "anomaly_p"] and not out.has("genius") and rng.randf_in("soul") > 0.997:
+		if kind in ["toolkit_p", "anomaly_p"] and not out.has("genius") and rng.randf_in("soul") > 0.997 and not trial_rule("banned_anomalies", []).has("genius"):
 			out[j] = "genius"
 		elif kind in ["orbit_p", "anomaly_p"] and not out.has("singularity") and rng.randf_in("soul") > 0.997:
 			out[j] = "singularity"
@@ -2088,6 +2254,7 @@ func pick_from_pack(j: int) -> Dictionary:
 		if trial_rule("all_constant", false):
 			m.state["constant"] = true
 		modifiers.append(m)
+		relic_added(m)
 	pack_open["taken"].append(j)
 	pack_open["picks_left"] -= 1
 	if pack_open["picks_left"] <= 0:
@@ -2165,7 +2332,8 @@ func to_dict() -> Dictionary:
 			ent.append([c.x, c.y, entries[c]])
 		d["round"] = {"grid": grid.to_dict(), "entries": ent, "plays_left": plays_left,
 			"rewrites_left": rewrites_left, "score": score, "requirement": requirement, "rules": rules,
-			"round_patterns": round_patterns, "completion_paid": completion_paid, "grid_ante": grid_ante}
+			"round_patterns": round_patterns, "completion_paid": completion_paid, "grid_ante": grid_ante,
+			"boss_off": boss_off, "rewrites_this_round": rewrites_this_round}
 	return d
 
 
@@ -2192,7 +2360,7 @@ static func from_dict(cat: Dictionary, d: Dictionary):
 	r.allowed_digits = d.get("allowed_digits", ALL_DIGITS).map(func(x): return int(x))
 	for m in d["modifiers"]:
 		var e = Registry.make("modifiers", r.entry("modifiers", m["id"]))
-		e.state = m["state"]
+		e.state = _deep_ints(m["state"])
 		r.modifiers.append(e)
 	r.consumables = d["consumables"]
 	r.boss_used = _ints(d["boss_used"])
@@ -2243,6 +2411,8 @@ static func from_dict(cat: Dictionary, d: Dictionary):
 		r.round_patterns = rd["round_patterns"]
 		r.completion_paid = rd["completion_paid"]
 		r.grid_ante = int(rd.get("grid_ante", r.ante))
+		r.boss_off = bool(rd.get("boss_off", false))
+		r.rewrites_this_round = int(rd.get("rewrites_this_round", 0))
 	return r
 
 

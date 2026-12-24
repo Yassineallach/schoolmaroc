@@ -17,7 +17,7 @@
 ##   echo_every_cell     every cell carries an Echo Mark
 ##   burn_scored_digits  a digit that scores cannot be written again this Challenge
 ##   relics, theorems, consumables   what the run starts with (relics: {"id", constant?, finish?, fixed?})
-##   banned_theorems, banned_tools, banned_packs, banned_lemmas, banned_digits
+##   banned_theorems, banned_tools, banned_anomalies, banned_packs, banned_lemmas, banned_digits
 ##   double_score_digits  these digits score twice
 ##   chips_cap_money      a line's Chips never exceed your current money
 ##   zero_on_high         a 7, 8 or 9 written into the grid turns its cell into a Zero cell
@@ -31,13 +31,17 @@ const READY := {
 	"c_lux": {"params": {"rewrites": 6}, "rewrite_tax": 5},
 	"c_double": {"echo_every_cell": true, "burn_scored_digits": true},
 	"c_cruelty": {"no_reward": [0, 1], "params": {"mod_slots": 3}},
-	"c_jokerless": {"params": {"mod_slots": 0}, "no_shop_relics": true},
+	"c_jokerless": {"params": {"mod_slots": 0}, "no_shop_relics": true,
+		"banned_tools": ["construct"], "banned_anomalies": ["ruin", "genius"], "banned_theorems": ["power_set"],
+		"banned_lemmas": ["uncommon_l", "rare_l", "etched_l", "prismatic_l", "fractal_l", "inverse_l", "modifier_l", "topup_l"],
+		"banned_bosses": ["permutation", "null_function", "sacrifice"]},
 	"c_sink": {"ante": 4, "money": 20},
 	# Only + is allowed, so the Boss that bans + would leave nothing: it never appears.
 	"c_kakuro": {"params": {"banned_ops": ["-", "*", "/"]}, "banned_bosses": ["abstainer"]},
 	"c_nonperish": {"all_constant": true, "banned_relics": ["fizz", "approximation", "decay", "depreciation",
-		"shrinking_bound", "diminishing_returns", "half_life", "isotope"]},
-	"c_typecast": {"constant_after_ante": 4},
+		"shrinking_bound", "diminishing_returns", "half_life", "isotope", "invariant", "counterexample", "doubling"],
+		"banned_bosses": ["sacrifice"]},   # nothing can be sold
+	"c_typecast": {"constant_after_ante": 4, "banned_bosses": ["sacrifice"]},
 	"c_omelette": {"relics": [{"id": "accrual"}, {"id": "accrual"}, {"id": "accrual"}, {"id": "accrual"}, {"id": "accrual"}],
 		"no_reward": [0, 1, 2], "params": {"money_per_play": 0, "no_interest": true},
 		"banned_theorems": ["interest_bound", "unbounded_growth"],
