@@ -5,10 +5,10 @@ from lib import SCALE
 from scene import collection, look_at, camera
 
 VIEWS = {  # eye, at, height of the view in pixels, or a lens
-    "Camera_Front": ((0, -1400, 296), (0, 0, 296), 596, None),
-    "Camera_Left": ((1400, 25, 296), (0, 25, 296), 596, None),
-    "Camera_Right": ((-1400, 25, 296), (0, 25, 296), 596, None),
-    "Camera_Back": ((0, 1400, 296), (0, 0, 296), 596, None),
+    "Camera_Front": ((0, -1400, 290), (0, 0, 290), 622, None),
+    "Camera_Left": ((1400, 25, 290), (0, 25, 290), 622, None),
+    "Camera_Right": ((-1400, 25, 290), (0, 25, 290), 622, None),
+    "Camera_Back": ((0, 1400, 290), (0, 0, 290), 622, None),
     "Camera_Three_Quarter": ((830, -1250, 420), (4, 6, 283), None, 85),
     "Camera_Face": ((150, -640, 500), (2, -10, 486), None, 110),
     "Camera_Full_Body": ((-420, -1480, 330), (0, 8, 283), None, 85),
@@ -34,6 +34,14 @@ def make():
     w.use_nodes = True
     bg = w.node_tree.nodes["Background"]
     bg.inputs[0].default_value, bg.inputs[1].default_value = (0.80, 0.81, 0.84, 1), 0.52
+    # Level cameras look past the edge of the floor, so there the world shows the grey of the floor.
+    t = w.node_tree
+    seen, way, mix = t.nodes.new("ShaderNodeBackground"), t.nodes.new("ShaderNodeLightPath"), t.nodes.new("ShaderNodeMixShader")
+    seen.inputs[0].default_value = (0.295, 0.293, 0.30, 1)
+    t.links.new(way.outputs["Is Camera Ray"], mix.inputs[0])
+    t.links.new(bg.outputs[0], mix.inputs[1])
+    t.links.new(seen.outputs[0], mix.inputs[2])
+    t.links.new(mix.outputs[0], t.nodes["World Output"].inputs[0])
     # A round floor that turns up into a wall all the way round, so each camera sees the same grey.
     n = 64
     a = np.linspace(0, 2 * np.pi, n, endpoint=False)

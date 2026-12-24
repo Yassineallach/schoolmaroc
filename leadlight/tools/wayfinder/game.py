@@ -13,10 +13,10 @@ HIDDEN = {"Body_Trunk", "Body_Arms", "Body_Legs"}  # nothing of the base layer s
 FACE = {"Head", "Brows", "Eyelashes"}  # these keep their expressions
 KEEP = {  # share of the triangles that stays
     "Hair_": 0.26, "Cape": 0.42, "Cape_Mantle": 0.32, "Cape_Band": 0.4, "Sleeves": 0.3, "Trousers": 0.7, "Trouser_Cuffs": 0.3, "Robe_": 0.32, "Sash": 0.4, "Shoes": 0.35, "Tunic": 0.2, "Undershirt_Collar": 0.3,
-    "Neck_Ribbons": 0.5, "Irises": 0.35, "Pupils": 0.5, "Eyeballs": 0.4, "Ears": 0.8, "Teeth": 0.6, "Sash_Tassels": 0.6, "Boot_Shafts": 0.8, "Cape_Plaque": 0.6, "Sleeve_Cuffs": 0.7}
+    "Neck_Ribbons": 0.5, "Irises": 0.7, "Pupils": 0.5, "Eyeballs": 0.4, "Ears": 0.8, "Teeth": 0.6, "Sash_Tassels": 0.6, "Boot_Shafts": 0.8, "Cape_Plaque": 0.6, "Sleeve_Cuffs": 0.7}
 ORNAMENTS = 0.36
 # Texture room: the face and the eyes get more, linings and soles less.
-ROOM = {"Head": 1.7, "Brows": 1.4, "Eyelashes": 1.4, "Irises": 0.42, "Pupils": 0.10, "Eye_Highlights": 0.05, "Eyeballs": 0.5, "Ears": 1.2, "Hands": 1.2, "Teeth_And_Tongue": 0.5, "Hair_Cap": 0.35, "Tunic": 0.6}
+ROOM = {"Head": 1.7, "Brows": 1.4, "Eyelashes": 1.4, "Irises": 3.0, "Pupils": 0.6, "Eye_Highlights": 0.4, "Eyeballs": 0.5, "Ears": 1.2, "Hands": 1.2, "Teeth_And_Tongue": 0.5, "Hair_Cap": 0.35, "Tunic": 0.6}
 
 
 def only(objects, active=None):
@@ -134,6 +134,7 @@ def bake(obs):
         r = b.inputs["Roughness"]
         t.links.new(r.links[0].from_socket, c.inputs[1]) if r.links else setattr(c.inputs[1], "default_value", r.default_value)
         c.inputs[2].default_value = b.inputs["Metallic"].default_value
+        c.inputs[0].default_value = m.name == "Eye_Iris"
         t.links.new(c.outputs[0], e.inputs[0])
     out["surface"] = run("EMIT", 4)
     for m, (t, b, e, end) in wires.items():
@@ -285,6 +286,7 @@ def textures(obs, folder):
     maps = bake(obs)
     on = maps["surface"][..., 1] > 0.01
     ao = soften(maps["ao"][..., 0], on.astype("f"))
+    ao[maps["surface"][..., 0] > 0.5] = 1  # the pupil floats in front and would darken the iris
     # A light, warm shade: the cape uncovers places that lie in its shadow at rest.
     k = np.clip(ao * 1.25, 0, 1)[..., None]
     colour = maps["colour"][..., :3] * (k + (1 - k) * np.array([0.84, 0.76, 0.74]))

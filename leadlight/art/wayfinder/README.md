@@ -5,7 +5,7 @@ The playable hero, built in Blender 5.3 from the six-view reference sheet. Godot
 | File | What it is |
 | --- | --- |
 | `THE_WAYFINDER.blend` | The character to edit: separate meshes, materials, rig, 13 actions, studio, cameras. Its `READ_ME` text explains the controls. |
-| `game/wayfinder.glb` | For Godot: 38,000 triangles, 2 meshes, 1 material, 117 bones, 12 expressions, 13 clips. |
+| `game/wayfinder.glb` | For Godot: 40,000 triangles, 2 meshes, 1 material, 117 bones, 12 expressions, 13 clips. |
 | `game/wayfinder_light.glb` | The same skeleton and expressions with 17,000 triangles, without clips. |
 | `game/wayfinder.fbx` | The same as the first, for other engines. |
 | `game/wayfinder_colour.png`, `wayfinder_orm.png` | The baked atlas, 2048 x 2048. ORM holds occlusion, roughness and metal. |

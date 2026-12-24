@@ -477,7 +477,7 @@ def cape():
     p = p + n * (fold + fan)[..., None]
     _, inside = m.cloth(p, 2.6, 0, lining=1, rim=0, flip=True)
     # A raised arm creases the shoulder and lets the lining through, so it is ivory up there.
-    top = set(inside[:10].ravel().tolist())
+    top = set(inside[:7].ravel().tolist())
     m.m = [0 if top.issuperset(f) else k for f, k in zip(m.f, m.m)]
     return m
 
