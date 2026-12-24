@@ -8,7 +8,7 @@ signal island_changed(island: int)
 signal pane_found(id: String)
 signal window_wanted(island: int)
 
-const SPEED := 5.2
+const SPEED := 4.6
 const FIND_RANGE := 3.4
 const CLOUDS := 183.0  # how far the field of clouds reaches
 const SIGHT := 2  # islands to be seen before and behind the player
@@ -684,7 +684,7 @@ func _steer(dt: float) -> void:
 	if me != before:
 		_turn_to(me - before)
 		_stride += me.distance_to(before)
-		if _stride > 0.75:
+		if _stride > 1.15:
 			_stride = 0
 			Sound.play("step")
 		_notice()

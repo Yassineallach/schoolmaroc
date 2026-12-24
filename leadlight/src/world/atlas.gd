@@ -422,7 +422,11 @@ func route(from: Vector2, to: Vector2) -> PackedVector2Array:
 	var b := _nearest_free(to)
 	if a == NOWHERE or b == NOWHERE:
 		return PackedVector2Array()
-	return _straighten(_grid.get_point_path(a, b, true))
+	var path := _grid.get_point_path(a, b, true)
+	# He sets out from where he is. The nearest point of the grid may lie behind him.
+	if not path.is_empty() and a == _to_cell(from):
+		path[0] = from
+	return _rounded(_straighten(path))
 
 
 func _straighten(path: PackedVector2Array) -> PackedVector2Array:
@@ -436,6 +440,23 @@ func _straighten(path: PackedVector2Array) -> PackedVector2Array:
 			j -= 1
 		out.append(path[j])
 		i = j
+	return out
+
+
+## Cuts the corners of a way into bends, where there is room.
+func _rounded(path: PackedVector2Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in path.size():
+		if i == 0 or i == path.size() - 1:
+			out.append(path[i])
+			continue
+		var from := path[i].move_toward(path[i - 1], minf(1.0, path[i].distance_to(path[i - 1]) / 2))
+		var to := path[i].move_toward(path[i + 1], minf(1.0, path[i].distance_to(path[i + 1]) / 2))
+		var bend := PackedVector2Array()
+		for k in 7:
+			bend.append(from.lerp(path[i], k / 6.0).lerp(path[i].lerp(to, k / 6.0), k / 6.0))
+		var free := range(6).all(func(k: int) -> bool: return _clear_line(bend[k], bend[k + 1]))
+		out.append_array(bend if free else PackedVector2Array([path[i]]))
 	return out
 
 

@@ -5,6 +5,7 @@ import os
 import bpy
 import numpy as np
 from mathutils import Matrix, Quaternion, Vector
+from scipy.interpolate import CubicSpline
 from lib import SCALE, calm, slowed, smooth
 import body as B
 import clearance
@@ -98,14 +99,33 @@ def run(t):
     return p
 
 
+# The foot of a running leg from landing to landing: when, how far back, how high, pitch. It lands ahead of
+# him, pushes off behind, kicks up its heel, and the knee brings it through high.
+HOLD_RUN, LAND, OFF = 0.25, -66, 96
+PUSH = (OFF - LAND) / HOLD_RUN
+SWING = np.array([(HOLD_RUN, OFF, 0, 50), (.36, 122, 52, 78), (.50, 70, 88, 72), (.64, -22, 84, 34), (.78, -86, 58, 4), (.90, -98, 24, -10), (1, LAND, 0, -4)])
+THROUGH = CubicSpline(SWING[:, 0], SWING[:, 1:], bc_type=((1, (PUSH, 200, 260)), (1, (PUSH, -120, 40))))
+
+
+def stride(t):
+    t = t % 1
+    if t > HOLD_RUN:
+        y, z, pitch = THROUGH(t)
+        return y, max(z, 0), pitch, max(0, 50 * (1 - (t - HOLD_RUN) / .10))
+    pitch = -4 * max(0, 1 - t / .05) + 50 * ease(np.clip((t - .12) / (HOLD_RUN - .12), 0, 1))
+    return LAND + PUSH * t, 0, pitch, max(pitch, 0)
+
+
 def sprint(t):
-    """The run of the game: long strides that keep up with the ground he covers there."""
+    """The run of the game, at the pace he crosses the islands."""
     p = run(t)
     for s, off in (("l", 0.0), ("r", 0.5)):
-        y, z, pit, toe = gait(t + off, 88, 56, 0.30, 58, 8)
-        p.update({s + "x": -12, s + "y": y + 16, s + "z": z, s + "p": pit, s + "t": toe})
-    w = np.cos(TAU * (t + 0.05))
-    p.update(pz=-13 + 8 * np.cos(2 * TAU * (t - 0.40)), prx=13, pry=-13 * w, sx=9, sy=22 * w, hx=-14, hy=-9 * w)
+        y, z, pit, toe = stride(t + off)
+        p.update({s + "x": -19, s + "y": y, s + "z": z, s + "p": pit, s + "t": toe})
+    w = np.cos(TAU * (t + .07))
+    bob = -np.cos(2 * TAU * (t - .13))
+    p.update(pz=-13 + 13 * bob, px=4 * np.sin(TAU * (t + .12)), prx=11, pry=-10 * w, prz=2.5 * np.sin(TAU * (t + .12)), sx=9 - 2 * bob, sy=20 * w, hx=-13 + 2 * bob, hy=-9 * w, Smile=.25, Brows_Down=.1)
+    p.update(luy=.02 + .62 * w, lfy=-.74 + .30 * w, lfz=-.12 - .52 * w, ruy=.02 - .62 * w, rfy=-.74 - .30 * w, rfz=-.12 + .52 * w)
     return p
 
 
@@ -185,7 +205,7 @@ inspect = keyed([(0, {}), (.3, LOOK), (.6, {**LOOK, "hz": -7, "hy": 9, "look_x":
 crouch = keyed([(0, {}), (.45, CROUCH), (1, CROUCH)])
 
 ACTIONS = {  # name -> function of time, frames, loops
-    "Idle": (idle, 90, True), "Walk": (walk, 30, True), "Run": (run, 20, True), "Sprint": (sprint, 14, True), "Jump": (jump, 26, False), "Land": (land, 26, False), "Turn_Left": (turn, 30, False), "Crouch": (crouch, 30, False),
+    "Idle": (idle, 90, True), "Walk": (walk, 30, True), "Run": (run, 20, True), "Sprint": (sprint, 15, True), "Jump": (jump, 26, False), "Land": (land, 26, False), "Turn_Left": (turn, 30, False), "Crouch": (crouch, 30, False),
     "Climb": (climb, 40, True), "Reach": (reach, 50, False), "Pick_Up": (pick_up, 56, False), "Push": (push, 40, True), "Pull_Lever": (pull_lever, 60, False), "Inspect": (inspect, 80, False)}
 
 
@@ -516,6 +536,20 @@ def whole(p):
     return p
 
 
+def close(turns, rest, over=6):
+    """Spreads what a round of the cape misses over its last frames, so that it ends where it began."""
+    first, last = turns[0], turns[-1]
+    for i in range(len(turns) - over, len(turns)):
+        k = ease((i - len(turns) + 1 + over) / over)
+        for n, (r, t) in turns[i].items():
+            at = np.array(rest[n].translation) / SCALE
+            (r0, t0), (r1, t1) = first[n], last[n]
+            turn = Matrix((np.array(r0) @ np.array(r1).T).tolist()).to_quaternion()
+            q = np.array(Quaternion().slerp(turn, k).to_matrix()) @ np.array(r)
+            p = np.array(r) @ at + t + k * (np.array(r0) @ at + t0 - np.array(r1) @ at - t1)
+            turns[i] = {**turns[i], n: (q, p - q @ at)}
+
+
 def make(rig, parts, only=None):
     pup = Puppet(rig)
     arms = clearance.Arms(parts) if S.NEAR_HANDS else None
@@ -567,7 +601,9 @@ def make(rig, parts, only=None):
         act.use_frame_range = True
         act.frame_start, act.frame_end, act.use_cyclic = 1, frames + 1, loop
     done = side_by_side(cape.solve, [j[3] for j in jobs])
-    for (act, frames, backs, _), (turns, deep) in zip(jobs, done):
+    for (act, frames, backs, (_, loop)), (turns, deep) in zip(jobs, done):
+        if loop:
+            close(turns, pup.rest)
         print("%-10s the cape is at most %.1f px too near an arm" % (act.name, deep.max()), flush=True)
         rig.animation_data.action = act
         for i, (turn, back) in enumerate(zip(turns, backs)):

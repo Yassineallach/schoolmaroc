@@ -3,7 +3,7 @@ extends Node3D
 ## The figure of the player: the Adventurer with his clips, a blink now and then and a smile when he jumps.
 
 const SIZE := 1.42
-const GROUND := 4.4  # how far the sprint carries him in a second at this size
+const GROUND := 4.6  # how far the sprint carries him in a second at this size
 
 var _moves: AnimationPlayer
 var _face: MeshInstance3D
@@ -42,7 +42,8 @@ func _process(dt: float) -> void:
 func sprint(speed: float) -> void:
 	if _moves.current_animation != "Sprint":
 		_moves.play("Sprint", 0.12)
-	_moves.speed_scale = speed / GROUND
+	# Never in slow motion, not even on his first and last step.
+	_moves.speed_scale = maxf(speed / GROUND, 0.8)
 
 
 ## Lets a landing or a reach come to its end first.
