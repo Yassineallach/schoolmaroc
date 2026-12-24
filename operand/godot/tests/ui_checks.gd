@@ -39,6 +39,7 @@ func _ready() -> void:
 	var fi := f.get_string_size("fi", HORIZONTAL_ALIGNMENT_LEFT, -1, 100).x
 	check(absf(fi - f.get_string_size("f", HORIZONTAL_ALIGNMENT_LEFT, -1, 100).x - f.get_string_size("i", HORIZONTAL_ALIGNMENT_LEFT, -1, 100).x) < 3.0, "fi is two letters")
 	check(f.get_font_name() == "Operand Digits" and f.has_char("5".unicode_at(0)), "digits use the clear font")
+	check(f.has_char("C".unicode_at(0)) and ["B", "C", "c"].all(func(c): return load("res://fonts/operand-digits.ttf").get_char_size(c.unicode_at(0), 100).x > 0.0), "B, C and c use the clear font")
 	# A win counts once, even when Endless mode is lost later.
 	var p0: Dictionary = Game.profile.duplicate(true)
 	Game.new_run("draft", "CHECK1")

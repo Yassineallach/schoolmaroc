@@ -3845,7 +3845,7 @@ func _open_credits() -> void:
 	for row in [["Game", "Original design, rules, content and code made for OPERAND."],
 			["Art", "Item, mascot and Boss pictures made for OPERAND; drawn effects and shaders in code."],
 			["Sound and music", "Every sound effect and the five music tracks are generated for OPERAND (tools/make-sounds.py)."],
-			["Font", "Digits made for OPERAND. Letters: Pixelify Sans, (c) 2021 The Pixelify Sans Project Authors, SIL Open Font License 1.1."],
+			["Font", "Digits, B and C made for OPERAND. Other letters: Pixelify Sans, (c) 2021 The Pixelify Sans Project Authors, SIL Open Font License 1.1."],
 			["Engine", "Made with the Godot Engine (godotengine.org), MIT licence; its notice is below."]]:
 		var r := K.hbox(14)
 		var l := K.label(row[0], 22, K.GOLD)

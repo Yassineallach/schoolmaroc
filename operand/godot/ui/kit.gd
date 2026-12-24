@@ -40,7 +40,7 @@ static func font() -> Font:
 			off[TextServerManager.get_primary_interface().name_to_tag(tag)] = 0
 		f.opentype_feature_overrides = off
 		# OPERAND's own digits first (tools/make-digits.py): Pixelify's 2, 5, 6, 8 and 9 look
-		# too much alike for a number puzzle. Every other character falls through to it.
+		# too much alike for a number puzzle. B, C and c come from here too. Every other character falls through to it.
 		var digits: FontFile = load("res://fonts/operand-digits.ttf")
 		digits.fallbacks = [f]
 		_font = digits

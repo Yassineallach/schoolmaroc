@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Builds godot/fonts/operand-digits.ttf: OPERAND's own pixel digits 0–9.
+"""Builds godot/fonts/operand-digits.ttf: OPERAND's own pixel digits 0–9, and
+the letters B, C and c.
 
-Pixelify Sans draws 2, 5, 6, 8 and 9 almost alike, which is no good in a number puzzle. These
-are drawn from scratch on a 7 × 9 pixel grid with the same height, width, line metrics and
+Pixelify Sans draws 2, 5, 6, 8 and 9 almost alike, which is no good in a number puzzle; its C is
+nearly closed (an O) and its B has G's round corners. These are drawn from scratch on a 7 × 9 pixel grid with the same height, width, line metrics and
 stroke weight, so they sit in a line of Pixelify text; the game uses this font first and
 Pixelify for every other character.
 
@@ -15,8 +16,9 @@ from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "godot", "fonts", "operand-digits.ttf")
-COLS, ROWS = 7, 9
-X0, X1, Y0, Y1, ADVANCE = 61, 542, -11, 638, 603      # Pixelify Sans Bold's digit box
+COLS = 7
+X0, X1, Y0, Y1, ADVANCE = 61, 542, -11, 638, 603      # Pixelify Sans Bold's digit and capital box
+Y_SMALL = 467                                        # top of its small letters
 DIGITS = {
     0: ".#####. ##...## ##...## ##...## ##...## ##...## ##...## ##...## .#####.",
     1: "...##.. ..###.. .####.. ...##.. ...##.. ...##.. ...##.. ...##.. .######",
@@ -28,6 +30,12 @@ DIGITS = {
     7: "####### .....## .....## ....##. ....##. ...##.. ...##.. ..##... ..##...",
     8: ".#####. ##...## ##...## ##...## .#####. ##...## ##...## ##...## .#####.",
     9: ".#####. ##...## ##...## ##...## .###### .....## ....##. ...##.. .###...",
+}
+
+LETTERS = {      # name: (character, top, pixels)
+    "B": ("B", Y1, "######. ##...## ##...## ##...## ######. ##...## ##...## ##...## ######."),
+    "C": ("C", Y1, ".#####. ##...## ##..... ##..... ##..... ##..... ##..... ##...## .#####."),
+    "c": ("c", Y_SMALL, ".#####. ##...## ##..... ##..... ##..... ##...## .#####."),
 }
 
 
@@ -62,10 +70,10 @@ def outline(rows):
     return loops
 
 
-def glyph(rows):
+def glyph(rows, top=Y1):
     pen = TTGlyphPen(None)
     for loop in outline(rows):
-        pts = [(round(X0 + x * (X1 - X0) / COLS), round(Y1 - y * (Y1 - Y0) / ROWS)) for x, y in loop]
+        pts = [(round(X0 + x * (X1 - X0) / COLS), round(top - y * (top - Y0) / len(rows))) for x, y in loop]
         pen.moveTo(pts[0])
         for p in pts[1:]:
             pen.lineTo(p)
@@ -76,13 +84,17 @@ def glyph(rows):
 def main():
     names = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
     fb = FontBuilder(1000, isTTF=True)
-    fb.setupGlyphOrder([".notdef"] + names)
-    fb.setupCharacterMap({48 + i: n for i, n in enumerate(names)})
+    fb.setupGlyphOrder([".notdef"] + names + list(LETTERS))
+    fb.setupCharacterMap({**{48 + i: n for i, n in enumerate(names)}, **{ord(ch): n for n, (ch, _, _) in LETTERS.items()}})
     glyphs = {".notdef": TTGlyphPen(None).glyph()}
     for i, n in enumerate(names):
         rows = DIGITS[i].split()
-        assert len(rows) == ROWS and all(len(r) == COLS for r in rows), i
+        assert len(rows) == 9 and all(len(r) == COLS for r in rows), i
         glyphs[n] = glyph(rows)
+    for n, (_, top, pixels) in LETTERS.items():
+        rows = pixels.split()
+        assert all(len(r) == COLS for r in rows), n
+        glyphs[n] = glyph(rows, top)
     fb.setupGlyf(glyphs)
     fb.setupHorizontalMetrics({n: (ADVANCE, glyphs[n].xMin if n != ".notdef" else 0) for n in glyphs})
     fb.setupHorizontalHeader(ascent=920, descent=-280)
