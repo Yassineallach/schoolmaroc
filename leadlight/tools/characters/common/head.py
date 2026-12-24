@@ -3,7 +3,7 @@ Every expression is the same mesh built again with other numbers."""
 import numpy as np
 from scipy.interpolate import CloughTocher2DInterpolator, PchipInterpolator
 from lib import Mesh, bump, smooth, spline, tube, unit
-from looks import RINGS, EYE, BALL, BALL_R, UPPER, LOWER, LID, BROW, BROW_THICK, MOUTH as LIPS, EAR_AT, EAR_SIZE, EAR_OUT, COLS, ZF, LASH, LASH_LOW, WING, EAR_DEEP, SMILE, relief
+from looks import RINGS, EYE, BALL, BALL_R, UPPER, LOWER, LID, BROW, BROW_THICK, MOUTH as LIPS, EAR_AT, EAR_SIZE, EAR_OUT, COLS, ZF, LASH, LASH_LOW, WING, EAR_DEEP, SMILE, MOUTH_BLOCK, relief
 
 _ring = PchipInterpolator(np.arange(len(RINGS)), RINGS)
 SKIN, MOUTH = 0, 1
@@ -52,7 +52,7 @@ def lids(shut=0.0, wide=0.0, squint=0.0):
 
 
 EYE_COLS, EYE_ROWS = (3, 12), None
-MOUTH_COLS = (-4, 4)
+MOUTH_COLS = (-MOUTH_BLOCK, MOUTH_BLOCK)
 
 
 def _columns():
@@ -185,7 +185,7 @@ def head(shut=(0, 0), wide=0.0, squint=0.0, jaw=0.0, smile=0.0, pout=0.0, puff=0
     border = _border(MR, mouth_cols)
     q = np.array([p[b] for b in border])
     want = np.arctan2((q[:, 2] - MZ) / 8.0, q[:, 0] / (LIPS[0] + 3.8))
-    w = LIPS[0] * (1 + 0.14 * smile - 0.28 * pout)
+    w = LIPS[0] * (1 - 0.28 * pout) + 1.0 * smile
     ca, sa = np.cos(want), np.sin(want)
     line = MZ - 0.1 - 0.35 * (1 - (ca) ** 2) + (1.7 * smile + SMILE) * np.abs(ca) ** 2.5 - 0.2
     gap = -0.12 + pout * 1.1 + jaw * 0.1

@@ -37,7 +37,7 @@ def make():
     # Level cameras look past the edge of the floor, so there the world shows the grey of the floor.
     t = w.node_tree
     seen, way, mix = t.nodes.new("ShaderNodeBackground"), t.nodes.new("ShaderNodeLightPath"), t.nodes.new("ShaderNodeMixShader")
-    seen.inputs[0].default_value = (0.295, 0.293, 0.30, 1)
+    seen.inputs[0].default_value = (0.56, 0.56, 0.575, 1)
     t.links.new(way.outputs["Is Camera Ray"], mix.inputs[0])
     t.links.new(bg.outputs[0], mix.inputs[1])
     t.links.new(seen.outputs[0], mix.inputs[2])
@@ -55,7 +55,7 @@ def make():
     m = bpy.data.materials.new("Studio_Gray")
     m.use_nodes = True
     b = m.node_tree.nodes["Principled BSDF"]
-    b.inputs["Base Color"].default_value, b.inputs["Roughness"].default_value = (0.50, 0.50, 0.515, 1), 0.95
+    b.inputs["Base Color"].default_value, b.inputs["Roughness"].default_value = (0.64, 0.64, 0.655, 1), 0.95
     me.materials.append(m)
     collection("PRESENTATION").objects.link(bpy.data.objects.new("Studio_Backdrop", me))
     for name, (eye, at, ortho, lens) in VIEWS.items():

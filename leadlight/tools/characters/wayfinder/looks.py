@@ -28,6 +28,7 @@ LID = 1.0  # size of the lids against the first character
 BROW = np.array([[10.6, 490.6], [14, 492.2], [20, 494.0], [27, 493.2], [33.5, 489.2]])
 BROW_THICK = 1.9
 MOUTH = np.array([7.2, 447.6])  # half width, height
+MOUTH_BLOCK = 4  # columns of the face to each side that the mouth is sewn into; must be wider than it
 EAR_AT, EAR_SIZE, EAR_OUT = np.array([47.0, 4.2, 470.5]), 1.0, 0.30
 IRIS = 6.7, 8.8, 3.0, 4.2, .6  # half sizes of the iris and the pupil, and how much higher the pupil sits
 GLINT = [((-2.3, 3.1), (2.3, 3.1), 1.45, 1.75), ((2.0, -3.9), (-2.0, -3.9), 0.65, 0.75)]
