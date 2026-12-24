@@ -58,3 +58,6 @@ Les 10 dernières secondes, de 42:37 à la fin (42:47) : élément « S’abonne
 
 ## Note historique
 Les affirmations douteuses de la narration, gardées hors de l’écran, sont listées dans STORYBOARD.md (sections « Claims »).
+
+## Mise en ligne
+https://youtu.be/Ufx6z4UUof8 — privée, programmée pour le samedi 26 décembre 2026 à 16 h (Paris).
