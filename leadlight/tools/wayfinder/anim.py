@@ -167,6 +167,14 @@ ACTIONS = {  # name -> function of time, frames, loops
     "Climb": (climb, 40, True), "Reach": (reach, 50, False), "Pick_Up": (pick_up, 56, False), "Push": (push, 40, True), "Pull_Lever": (pull_lever, 60, False), "Inspect": (inspect, 80, False)}
 
 
+def clear(z, pitch, toes):
+    """Lifts the ankle until the ball, the toes and the heel of the pitched foot are on the ground."""
+    ball = z + 52 - 40 * np.cos(pitch) - 43.7 * np.sin(pitch)
+    toe = ball - 3 * np.cos(pitch - toes) - 24 * np.sin(pitch - toes)
+    heel = z + 52 - 52 * np.cos(pitch) + 21 * np.sin(pitch)
+    return z + max(0, 12 - ball, 9 - toe, -heel)
+
+
 class Puppet:
     def __init__(self, rig):
         self.ob, self.pb = rig, rig.pose.bones
@@ -205,7 +213,7 @@ class Puppet:
             m = 1 if s == "l" else -1
             pb["clavicle" + e].rotation_euler = (0, 0, r(p[s + "cl"]) * m)
             bone = self.rest["ctrl_foot" + e]
-            at = Vector((p[s + "x"] * m * SCALE, p[s + "y"] * SCALE, p[s + "z"] * SCALE))
+            at = Vector((p[s + "x"] * m * SCALE, p[s + "y"] * SCALE, clear(p[s + "z"], r(p[s + "p"]), r(p[s + "t"])) * SCALE))
             turn = Matrix.Rotation(r(p[s + "yaw"]) * m, 3, "Z") @ Matrix.Rotation(r(p[s + "p"]), 3, "X")
             pb["ctrl_foot" + e].matrix_basis = bone.inverted() @ (Matrix.Translation(at + bone.translation) @ turn.to_4x4() @ bone.to_3x3().to_4x4())
             pb["ball" + e].rotation_euler = (r(p[s + "t"]), 0, 0)

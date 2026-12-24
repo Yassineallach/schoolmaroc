@@ -93,7 +93,7 @@ def front_panel():
     m = Mesh()
     x = np.linspace(0, 1, 15)
     rows = []
-    for zz in np.linspace(411, 326, 17):
+    for zz in np.linspace(411, 331, 17):
         w = np.interp(zz, [326, 350, 378, 398, 414], [23, 26, 29.5, 31, 30])
         v = np.interp(zz, [326, 376, 414], [0, 0, 24])  # the opening at the throat
         xs = v + (w - v) * x
@@ -106,7 +106,7 @@ def front_panel():
 def straps():
     """Gold bands from the collar to the belt, on both sides of the panel."""
     m = Mesh()
-    z = np.linspace(415, 326, 16)
+    z = np.linspace(415, 331.5, 16)
     x = np.interp(z, [326, 352, 377, 398, 415], [24.0, 27, 30, 30.5, 28])
     w = np.interp(z, [326, 377, 415], [14, 11.5, 8.5])
     u = np.array([-1, -0.8, -0.72, 0, 0.72, 0.8, 1.0])
@@ -475,7 +475,7 @@ def cape():
     fold *= 0.35 + 0.65 * smooth(0, 0.12, u) * smooth(1, 0.9, u)
     fan = 1.3 * np.cos((u ** 0.6) * 26) * np.exp(-((v - 0.16) / 0.12) ** 2) * smooth(0.55, 0.1, u) * smooth(0, 0.08, v)
     p = p + n * (fold + fan)[..., None]
-    m.cloth(p, 1.8, 0, lining=1, rim=0, flip=True)
+    m.cloth(p, 2.6, 0, lining=1, rim=0, flip=True)
     return m
 
 
@@ -541,7 +541,7 @@ def shoe():
     for k in (0.8, 0.4, 0.0):
         q = line(0, 1.4 + arch)
         q[:, 0] *= k
-        q[:, 1] = np.clip(q[:, 1] * (0.9 + 0.1 * k), -30, 50)
+        q[:, 1] *= 0.82 + 0.18 * k
         rows.append(q)
     m.grid(foot(np.array(rows)), 2, closed=True, flip=True)
 

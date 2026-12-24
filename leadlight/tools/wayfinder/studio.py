@@ -5,10 +5,10 @@ from lib import SCALE
 from scene import collection, look_at, camera
 
 VIEWS = {  # eye, at, height of the view in pixels, or a lens
-    "Camera_Front": ((0, -1400, 290), (0, 0, 290), 620, None),
-    "Camera_Left": ((1400, 25, 290), (0, 25, 290), 620, None),
-    "Camera_Right": ((-1400, 25, 290), (0, 25, 290), 620, None),
-    "Camera_Back": ((0, 1400, 290), (0, 0, 290), 620, None),
+    "Camera_Front": ((0, -1400, 296), (0, 0, 296), 596, None),
+    "Camera_Left": ((1400, 25, 296), (0, 25, 296), 596, None),
+    "Camera_Right": ((-1400, 25, 296), (0, 25, 296), 596, None),
+    "Camera_Back": ((0, 1400, 296), (0, 0, 296), 596, None),
     "Camera_Three_Quarter": ((830, -1250, 420), (4, 6, 283), None, 85),
     "Camera_Face": ((150, -640, 500), (2, -10, 486), None, 110),
     "Camera_Full_Body": ((-420, -1480, 330), (0, 8, 283), None, 85),
