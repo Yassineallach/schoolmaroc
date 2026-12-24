@@ -34,9 +34,9 @@ uniform float swell = 0.0;  // light of all seams together
 uniform float per_cell = 0.1;  // seconds the solder takes for the side of a cell
 uniform float running = 1.0;  // 0 for the still version
 
-const float LEAD = 0.054;
-const float FRAME = 0.088;
-const float FRAME_OUT = 0.05;
+const float LEAD = 0.040;
+const float FRAME = 0.052;
+const float FRAME_OUT = 0.04;
 const vec2 FALL = vec2(0.6, 0.8);
 
 float hash(vec2 p) {
@@ -92,7 +92,7 @@ void fragment() {
 	float hot = texelFetch(warm, here, 0).r;
 	if (on_grid) hot = mix(hot, texelFetch(warm, next, 0).r, along);
 	// Hot lead is a little thicker, and draws together as it cools.
-	float wide = LEAD * fat * (1.0 - 0.14 * solved) * (1.0 + 0.34 * hot);
+	float wide = LEAD * fat * (1.0 - 0.14 * solved) * (1.0 + 0.34 * hot) * (1.0 + 0.4 * strong);
 	if (lv.r > 0.0) {
 		float x = r.x;
 		float past = max(0.0, from_root(lv, fract(q.y)) - lv.r);
@@ -121,7 +121,7 @@ void fragment() {
 	float outer = own > 0.5 ? -to_rim : to_rim;
 	if (own > 0.5) rim_way = -rim_way;
 	float off = outer - FRAME_OUT;
-	strip(best, cover, gap, abs(off), FRAME * (0.5 + 0.5 * fat) * (1.0 - 0.22 * solved), rim_way * sign(off));
+	strip(best, cover, gap, abs(off), FRAME * (0.5 + 0.5 * fat) * (1.0 + 0.3 * strong) * (1.0 - 0.22 * solved), rim_way * sign(off));
 
 	// Solder covers every point where strips meet at an angle or end.
 	float vert = reaches(line_v(iv - ivec2(1, 1)), 1.0) + reaches(line_v(iv - ivec2(1, 0)), 0.0);
@@ -132,7 +132,7 @@ void fragment() {
 	if (meet || (bend && round_v > 0.0)) {
 		float h1 = hash(v + 3.0), h2 = hash(v + 17.0);
 		vec2 w = r - 0.014 * (vec2(h1, h2) - 0.5);
-		float size = (round_v < 4.0 ? 0.108 : 0.086) * (0.93 + 0.16 * h1);
+		float size = (round_v < 4.0 ? 0.060 : 0.052) * (0.93 + 0.16 * h1);
 		w *= vec2(0.95 + 0.1 * h2, 1.05 - 0.1 * h2);
 		strip(best, cover, gap, length(w), size, w / max(length(w), 0.0001));
 	}
@@ -173,14 +173,14 @@ void fragment() {
 	vec3 col = vec3(0.0);
 	float alpha = mine;
 	if (mine > 0.5) {
-		vec3 base = mix(vec3(0.63, 0.71, 0.72), g.rgb, number < 0 ? 0.0 : shade);
+		vec3 base = mix(vec3(0.93, 0.905, 0.86), g.rgb, number < 0 ? 0.0 : shade);
 		float lit = number < 0 ? 0.0 : s.r;
 		vec3 bright = through(base, p, s.a, max(solved, 0.2 * lit), number < 0 ? 0.15 : 1.0);
 		// Glass that does not fit yet is dull and scratched.
 		vec3 dull = vec3(dot(bright, vec3(0.3, 0.55, 0.15)));
 		float scratch = textureLod(grain, vec2(p.x + p.y, (p.x - p.y) * 0.12) * 0.42, level).r;
 		scratch = smoothstep(0.7, 0.73, scratch) * 0.07;
-		vec3 off_col = number < 0 ? bright * 0.82 : mix(dull, bright, 0.72) * 0.62 + scratch;
+		vec3 off_col = number < 0 ? bright : mix(dull, bright, 0.72) * 0.62 + scratch;
 		col = mix(off_col, bright, lit);
 		if (patterns && number >= 0 && shade > 0.5) {
 			float m = pattern(p, number, cell);
@@ -207,12 +207,18 @@ void fragment() {
 			cut_in.y = max(cut_in.y, on * (1.0 - smoothstep(half_w, half_w + px, abs(d - half_w * 1.5))));
 		}
 		cut_in *= 1.0 - solved;
-		col = mix(col, col * 0.45, cut_in.y * 0.7);
-		col = mix(col, vec3(1.0, 0.98, 0.93), cut_in.x * mix(0.72, 1.0, strong));
+		if (number < 0) {
+			// On clear glass the etching is darker than the glass.
+			col = mix(col, vec3(1.0), cut_in.y * 0.6);
+			col = mix(col, mix(vec3(0.50, 0.47, 0.47), vec3(0.12), strong), cut_in.x);
+		} else {
+			col = mix(col, col * 0.45, cut_in.y * 0.7);
+			col = mix(col, vec3(1.0, 0.98, 0.93), cut_in.x * mix(0.72, 1.0, strong));
+		}
 
 		// Soft shadow of the lead on the glass, and light caught along its rim.
-		col *= mix(vec3(0.5, 0.47, 0.62), vec3(1.0), smoothstep(-0.03, 0.075, gap));
-		col *= 1.0 + 0.13 * smoothstep(0.03, 0.1, gap) * (1.0 - smoothstep(0.1, 0.26, gap));
+		col *= mix(vec3(0.5, 0.47, 0.62), vec3(1.0), smoothstep(-0.03, number < 0 ? 0.05 : 0.075, gap));
+		col *= 1.0 + (number < 0 ? 0.03 : 0.13) * smoothstep(0.03, 0.1, gap) * (1.0 - smoothstep(0.1, 0.26, gap));
 		col *= 1.0 + 0.5 * s.g + 0.05 * solved;
 		col = mix(col, vec3(1.0, 0.98, 0.92), 0.5 * rim_of_glass);
 		if (f.b > -50.0) {
@@ -254,7 +260,8 @@ void fragment() {
 		metal = mix(metal, high, smoothstep(0.74, 1.0, lit));
 		float rim = length(best.yz);
 		metal = mix(metal, mix(vec3(0.07, 0.07, 0.12), vec3(0.3, 0.13, 0.07), solved), smoothstep(0.84 - px * 0.5, 0.84 + px * 0.5, rim));
-		metal = mix(metal, vec3(1.0), strong * (1.0 - smoothstep(0.30, 0.42, rim)));
+		// High contrast: black lead for the clear glass, with a white edge for the dark ones.
+		metal = mix(metal, mix(vec3(0.03), vec3(1.0), smoothstep(0.50, 0.60, rim) * (1.0 - smoothstep(0.80, 0.90, rim))), strong);
 		metal = mix(metal, vec3(1.0), white);
 		vec2 off = refused.z == 0.0 ? vec2(p.x - refused.x - 1.0, p.y - refused.y - 0.5) : vec2(p.y - refused.y - 1.0, p.x - refused.x - 0.5);
 		metal += glint * 0.55 * step(abs(off.x), 0.1) * (1.0 - smoothstep(0.35, 0.5, abs(off.y)));

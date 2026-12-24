@@ -308,6 +308,7 @@ func glass() -> void:
 ## What lies on the bench keeps off cells, buttons and words.
 func benches() -> void:
 	var laid := 0
+	var tools := 0
 	for id: String in ["1-1", "2-5", "3-12", "4-1", "5-1", "6-1"]:
 		_main().open_pane(id)
 		await _frames(6)
@@ -323,7 +324,15 @@ func benches() -> void:
 			laid += 1
 			var body := page._bench._body(prop, page._bench._spots[prop])
 			check(not taken.any(func(r: Rect2) -> bool: return r.intersects(body)), "%s: the %s lies clear" % [id, prop])
-	check(laid >= 6, "the benches are not bare")
+		var slab := page.slab()
+		var glass := page.board.board_rect()
+		glass.position += page.board.global_position
+		check(Rect2(Vector2.ZERO, page.size).encloses(slab) and slab.grow(-8).encloses(glass), id + " lies on a board that ends inside the page")
+		for t: Array in page._bench._by_edge:
+			tools += 1
+			var wide: float = t[0].get_size().x / 2 * t[2] * 0.6
+			check(absf(t[1].x - glass.get_center().x) - wide / 2 > glass.size.x / 2, id + " keeps its tools off the glass")
+	check(laid >= 6 and tools >= 2, "the benches are not bare: %d props, %d tools" % [laid, tools])
 
 
 ## Every duration lives in one file and has a still version.
@@ -377,7 +386,7 @@ func quick_hands() -> void:
 	await _frames(3)
 	var page := _puzzle()
 	var b := page.board
-	check(page._strip.offset_transform_scale.y < 1.0, "the rules are still unrolling")
+	check(page._rules.get_child(-1).open < 1.0, "the rules are still unrolling")
 	_click(_spot(1, .5))
 	_click(_spot(2, .5))
 	check(b.state.cuts.count(1) == 2, "two quick taps lay two leads meanwhile")

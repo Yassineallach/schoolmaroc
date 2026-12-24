@@ -31,7 +31,7 @@ var colour := AUTO
 var stamp := "×"
 var show_shade := true
 var live := true
-var margin := 0.32  # empty border in cells
+var margin := 0.38  # empty border in cells
 
 var _cell := 64.0
 var _origin := Vector2.ZERO
@@ -230,6 +230,11 @@ func _layout() -> void:
 	_ink.origin = _origin
 	_ink.cell = _cell
 	_ink.queue_redraw()
+
+
+## The size of the pane without its zoom.
+func whole_size() -> Vector2:
+	return Vector2(pane.width, pane.height) * _base
 
 
 func board_rect() -> Rect2:

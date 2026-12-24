@@ -3,10 +3,17 @@ extends Button
 ## A button with a drawn icon and, below it, its name.
 
 const CAPTION := 24
+const TILE := 5.0  # a tool that is not in hand is smaller by this on each side
 
 var icon_name := ""
 var caption := ""
 var ink := Kit.IVORY
+var tile := false:  # drawn in ink on a square of paper
+	set(v):
+		tile = v
+		ink = Kit.INK if v else Kit.IVORY
+		if caption and v:
+			custom_minimum_size.y = maxf(96, 78 + Kit.fs(CAPTION))
 var quiet := false  # a toggle that shows its state in the icon alone
 var grows := false  # the tool in hand is drawn larger
 var dip := Color.TRANSPARENT:  # colour on the tip of a brush
@@ -60,6 +67,12 @@ func widen(to: float) -> void:
 	custom_minimum_size.x = maxf(custom_minimum_size.x, to)
 
 
+func _inset() -> float:
+	if not tile:
+		return 0.0
+	return TILE * (1.0 - clampf((_grown - 1.0) / (Motion.TOOL - 1.0), 0, 1)) if grows else TILE
+
+
 func _caption_width() -> float:
 	return Kit.bold.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, Kit.fs(CAPTION)).x
 
@@ -67,24 +80,24 @@ func _caption_width() -> float:
 func _draw() -> void:
 	var mode := get_draw_mode()
 	var on := toggle_mode and button_pressed and not quiet
-	var fill := _fill
+	var fill := Kit.IVORY if tile else _fill
 	var line := ink
 	if on:
 		fill = Kit.AMBER
 		line = Kit.INK
 	elif mode == DRAW_PRESSED and not quiet:
-		fill = Color(ink, 0.22)
+		fill = Kit.IVORY_DOWN if tile else Color(ink, 0.22)
 	elif mode == DRAW_HOVER:
-		fill = Color(ink, 0.1)
+		fill = Kit.IVORY.lightened(0.3) if tile else Color(ink, 0.1)
 	elif mode == DRAW_DISABLED:
 		line = Color(ink, 0.35)
 	var rim := 3 if Save.settings.high_contrast else 0
 	if fill.a > 0 or rim:
-		draw_style_box(Kit.box(fill, Vector2.ZERO, line, rim), Rect2(Vector2.ZERO, size))
+		draw_style_box(Kit.box(fill, Vector2.ZERO, line, rim), Rect2(Vector2.ZERO, size).grow(-_inset()))
 	var s := Kit.fs(CAPTION)
-	var centre := Vector2(size.x / 2, (size.y - (s + 8 if caption else 0)) / 2)
+	var centre := Vector2(size.x / 2, (size.y - (s + (4 if tile else 8) if caption else 0)) / 2)
 	draw_set_transform(centre, turns * _nod, Vector2.ONE * (1.0 + (0.0 if turns else 0.2 * _nod)))
 	Icons.draw(self, icon_name + ("_off" if quiet and not button_pressed else ""), Vector2.ZERO, 44 * _grown, line, dip if on else Color.TRANSPARENT)
 	draw_set_transform(Vector2.ZERO)
 	if caption:
-		draw_string(Kit.bold, Vector2((size.x - _caption_width()) / 2, size.y - 8 - s * 0.25), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, s, line)
+		draw_string(Kit.bold, Vector2((size.x - _caption_width()) / 2, size.y - (12 if tile else 8) - s * 0.25), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, s, line)

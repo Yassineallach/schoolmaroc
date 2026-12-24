@@ -3,8 +3,8 @@ class_name AltarPane
 
 const ROOM := Vector2(0.94, 0.8)  # what an altar holds, frame and all
 const TILT := 0.6  # towards the path
-const RIM := 0.1  # the frame outside the outline, in cells
-const LEAD := 0.09  # half a lead inside it
+const RIM := 0.09  # the frame outside the outline, in cells
+const LEAD := 0.065  # half a lead inside it
 const LINE := 0.012  # half a line where no lead lies
 const FRAME := Color("4a5668")  # as the lead on the bench looks in its light
 
@@ -89,7 +89,7 @@ static func _make(p: Pane, board: Dictionary) -> MeshKit:
 			var a := Vector2(at + over) + Vector2(on) * LEAD
 			var b := Vector2(end + over + on) - Vector2(on) * LEAD
 			var half := Vector2(over) * LINE
-			put.call(a.x - half.x, a.y - half.y, b.x + half.x, b.y + half.y, 0.018, Kit.CLEAR.lightened(0.45))
+			put.call(a.x - half.x, a.y - half.y, b.x + half.x, b.y + half.y, 0.018, Kit.CLEAR.darkened(0.42))
 	return out
 
 

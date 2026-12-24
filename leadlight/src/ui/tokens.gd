@@ -1,5 +1,6 @@
 class_name Tokens
-## Draws clue studs: ivory enamel with a dark rim, readable on any glass.
+## Draws clues so that they read on any glass: numbers and jewels lie on it with a dark rim, signs
+## are small square tiles.
 
 const SYMBOL_COLOURS: Array[Color] = [Color("a81f30"), Color("1f4f9e"), Color("8a5200"), Color("1c6b41")]
 const SHADE := Color("c7b190")  # enamel at the lower right
@@ -12,14 +13,14 @@ static func draw(ci: CanvasItem, clue: Dictionary, at: Vector2, cell: float) -> 
 	var n := int(clue.get("n", 0))
 	match clue.t:
 		"area":
-			_stud(ci, at, cell * 0.32)
-			_number(ci, str(n), at, cell * 0.46)
+			_figure(ci, str(n), at, cell * 0.6)
 		"symbol":
-			_stud(ci, at, cell * 0.32)
-			symbol(ci, n, at, cell * 0.19)
+			symbol(ci, n, at, cell * 0.27)
 		"poly":
-			_plate(ci, at, cell * 0.33)
-			shape(ci, Shapes.parse(clue.shape), at, cell * 0.5, Kit.INK)
+			var cells := Shapes.parse(clue.shape)
+			shape(ci, cells, at + Vector2(cell, cell * 1.35) * 0.03, cell * 0.6, Color(0.05, 0.02, 0.1, 0.35), 1.18)
+			shape(ci, cells, at, cell * 0.6, Kit.LEAD, 1.18)
+			shape(ci, cells, at, cell * 0.6, Kit.IVORY, 0.8)
 		"palisade":
 			_palisade(ci, n, at, cell)
 		"compass":
@@ -34,17 +35,17 @@ static func draw(ci: CanvasItem, clue: Dictionary, at: Vector2, cell: float) -> 
 			ci.draw_colored_polygon(p, Kit.IVORY)
 			_number(ci, str(n), at, cell * 0.32)
 		"gemini":
-			_stud(ci, at, cell * 0.2)
+			_plate(ci, at, cell * 0.17)
 			for x in [-1, 1]:
 				ci.draw_line(at + Vector2(x * cell * 0.055, -cell * 0.09), at + Vector2(x * cell * 0.055, cell * 0.09), Kit.INK, cell * 0.05)
 			for y in [-1, 1]:
 				ci.draw_line(at + Vector2(-cell * 0.11, y * cell * 0.1), at + Vector2(cell * 0.11, y * cell * 0.1), Kit.INK, cell * 0.03)
 		"delta":
-			_stud(ci, at, cell * 0.2)
-			_triangle(ci, at + Vector2(0, cell * 0.015), cell * 0.12, Kit.INK)
-			_triangle(ci, at + Vector2(0, cell * 0.02), cell * 0.05, Kit.IVORY)
+			_plate(ci, at, cell * 0.17, true)
+			_triangle(ci, at + Vector2(0, cell * 0.015), cell * 0.12, Kit.IVORY)
+			_triangle(ci, at + Vector2(0, cell * 0.02), cell * 0.05, Kit.INK)
 		"ineq":
-			_stud(ci, at, cell * 0.2)
+			_plate(ci, at, cell * 0.17)
 			var turn := (0.0 if n == 1 else PI) + (0.0 if int(clue.get("d", 0)) == 0 else PI / 2)
 			var pts := PackedVector2Array()
 			for q: Vector2 in [Vector2(-0.07, -0.1), Vector2(0.09, 0), Vector2(-0.07, 0.1)]:
@@ -55,24 +56,28 @@ static func draw(ci: CanvasItem, clue: Dictionary, at: Vector2, cell: float) -> 
 			_number(ci, str(n), at, cell * 0.32)
 
 
-static func _stud(ci: CanvasItem, at: Vector2, r: float) -> void:
-	for k in 3:
-		ci.draw_circle(at + Vector2(r, r * 1.35) * 0.12, r * (1.12 + 0.08 * k), CAST, true, -1, true)
-	ci.draw_circle(at, r * 1.12, Kit.LEAD, true, -1, true)
-	# Each layer is smaller, lighter and closer to the light, so the enamel looks domed.
-	for k in 5:
-		var t := k / 4.0
-		ci.draw_circle(at - Vector2(0.06, 0.08) * r * t, r * (1.0 - 0.17 * t), SHADE.lerp(Kit.IVORY, sqrt(t)), true, -1, true)
-	ci.draw_arc(at, r * 0.9, PI * 1.02, PI * 1.72, 20, SHINE, r * 0.07, true)
-
-
-static func _plate(ci: CanvasItem, at: Vector2, r: float) -> void:
+## "dark" turns it into slate, to be told from its opposite at a glance.
+static func _plate(ci: CanvasItem, at: Vector2, r: float, dark := false) -> void:
 	var v := Vector2(r, r)
 	for k in 3:
 		ci.draw_rect(Rect2(at - v * (1.12 + 0.07 * k) + Vector2(r, r * 1.35) * 0.12, v * (2.24 + 0.14 * k)), CAST)
 	ci.draw_rect(Rect2(at - v * 1.13, v * 2.26), Kit.LEAD)
+	if dark:
+		_tile(ci, at, r, Kit.LEAD_SHINE, Kit.STONE_UP, Kit.LEAD)
+		_tile(ci, at, r * 0.87, Kit.STONE_UP, Kit.STONE, Kit.LEAD)
+		return
 	_tile(ci, at, r, SHINE, Kit.IVORY_DOWN, SHADE)
 	_tile(ci, at - v * 0.02, r * 0.87, SHINE.lerp(Kit.IVORY, 0.4), Kit.IVORY, Kit.IVORY.lerp(SHADE, 0.3))
+
+
+## An ivory number set straight into the glass.
+static func _figure(ci: CanvasItem, text: String, at: Vector2, size: float) -> void:
+	var s := maxi(8, int(size * (1.0 if text.length() < 2 else 0.85)))
+	var from := at + Vector2(-Kit.bold.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x / 2, s * 0.32)
+	var rim := maxi(3, int(s * 0.2))
+	ci.draw_string_outline(Kit.bold, from + Vector2(s, s * 1.35) * 0.04, text, HORIZONTAL_ALIGNMENT_LEFT, -1, s, rim, Color(0.05, 0.02, 0.1, 0.35))
+	ci.draw_string_outline(Kit.bold, from, text, HORIZONTAL_ALIGNMENT_LEFT, -1, s, rim, Kit.LEAD)
+	ci.draw_string(Kit.bold, from, text, HORIZONTAL_ALIGNMENT_LEFT, -1, s, SHINE)
 
 
 ## A square that fades from its upper left corner to its lower right one.
@@ -90,18 +95,36 @@ static func _triangle(ci: CanvasItem, at: Vector2, r: float, c: Color) -> void:
 	ci.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -r), at + Vector2(r * 1.05, r * 0.8), at + Vector2(-r * 1.05, r * 0.8)]), c)
 
 
+## A cut jewel: a dark setting, a thin bright edge and facets lit from the upper left.
 static func symbol(ci: CanvasItem, kind: int, at: Vector2, r: float) -> void:
 	var c := SYMBOL_COLOURS[kind]
+	var rim := PackedVector2Array()
 	match kind:
 		0:
-			ci.draw_circle(at, r, c, true, -1, true)
+			for k in 24:
+				rim.append(Vector2.UP.rotated(k * TAU / 24))
 		1:
-			ci.draw_rect(Rect2(at - Vector2(r, r) * 0.88, Vector2(r, r) * 1.76), c)
+			rim = [Vector2(-0.88, -0.88), Vector2(0.88, -0.88), Vector2(0.88, 0.88), Vector2(-0.88, 0.88)]
 		2:
-			_triangle(ci, at, r * 1.12, c)
+			rim = [Vector2(0, -1.16), Vector2(1.18, 0.88), Vector2(-1.18, 0.88)]
 		3:
-			var d := r * 1.2
-			ci.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -d), at + Vector2(d, 0), at + Vector2(0, d), at + Vector2(-d, 0)]), c)
+			rim = [Vector2(0, -1.24), Vector2(1.24, 0), Vector2(0, 1.24), Vector2(-1.24, 0)]
+	var ring := func(by: float, off := Vector2.ZERO) -> PackedVector2Array:
+		var out := PackedVector2Array()
+		for p in rim:
+			out.append(at + off + p * r * by)
+		return out
+	ci.draw_colored_polygon(ring.call(1.2, Vector2(r, r * 1.35) * 0.1), Color(0.05, 0.02, 0.1, 0.35))
+	ci.draw_colored_polygon(ring.call(1.18), Kit.LEAD)
+	ci.draw_colored_polygon(ring.call(1.0), SHINE)
+	ci.draw_colored_polygon(ring.call(0.88), c)
+	var outer: PackedVector2Array = ring.call(0.88)
+	var inner: PackedVector2Array = ring.call(0.5)
+	for k in rim.size():
+		var n := (k + 1) % rim.size()
+		var lit := (rim[k] + rim[n]).normalized().dot(Vector2(-0.6, -0.8))
+		ci.draw_colored_polygon([outer[k], outer[n], inner[n], inner[k]], c.lightened(0.34 * lit) if lit > 0 else c.darkened(-0.34 * lit))
+	ci.draw_colored_polygon(inner, c.lightened(0.12))
 
 
 ## Four counts around a small cross. A blank side shows only its arm.
@@ -132,14 +155,14 @@ static func _palisade(ci: CanvasItem, n: int, at: Vector2, cell: float) -> void:
 		ci.draw_line(a - ext, b + ext, Kit.INK, cell * 0.07)
 
 
-static func shape(ci: CanvasItem, cells: Array[Vector2i], at: Vector2, extent: float, c: Color) -> void:
+static func shape(ci: CanvasItem, cells: Array[Vector2i], at: Vector2, extent: float, c: Color, fat := 0.9) -> void:
 	var hi := Vector2i.ZERO
 	for p in cells:
 		hi = hi.max(p)
 	var u := extent / maxf(2.6, maxi(hi.x, hi.y) + 1)
 	var origin := at - Vector2(hi + Vector2i.ONE) * u / 2
 	for p in cells:
-		ci.draw_rect(Rect2(origin + Vector2(p) * u + Vector2.ONE * u * 0.05, Vector2.ONE * u * 0.9), c)
+		ci.draw_rect(Rect2(origin + Vector2(p) * u + Vector2.ONE * u * (1.0 - fat) / 2, Vector2.ONE * u * fat), c)
 
 
 ## A clue in words, for the reader. "side" is where its line lies, seen from the cell.

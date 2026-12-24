@@ -129,6 +129,13 @@ const TIPS := {
 }
 
 
+## The name with the sizes it is about, such as "Range (3-6)".
+static func heading(type: String, rule: Dictionary) -> String:
+	if type == "range":
+		return "%s (%d\u2013%d)" % [NAMES[type], rule.lo, rule.hi]
+	return "%s (%d)" % [NAMES[type], rule.n] if type in ["precision", "minimum", "maximum"] else NAMES[type]
+
+
 static func describe(type: String, rule: Dictionary) -> String:
 	return _one(TEXT[type].format(_ints(rule)))
 

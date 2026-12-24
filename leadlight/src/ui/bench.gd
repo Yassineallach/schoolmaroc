@@ -4,14 +4,20 @@ extends Control
 
 signal left
 
-const TOOLS_WIDE := 216.0  # grows by 80 as text doubles
+const TOOLS_WIDE := 232.0  # grows by 80 as text doubles
+const TILES_WIDE := 104.0  # one tool beside the other column, on a long page
+const SHELF := 64.0  # room for the tools at both edges of the board, on a long page
+const LONG := 1500.0  # room from which the tools stand in a column of their own
 const WORDS_WIDE := Vector2(404, 540)  # narrowest and widest right column
 const GAP := 14
+const EDGE := 10.0  # from the board to the edge of the page
 
 var tools: VBoxContainer
 var words: VBoxContainer
 var board: BoardView
 var corner: HBoxContainer  # beside the back button
+var chest: BoxContainer  # the tools and what belongs to the one in hand
+var _grid: GridContainer
 var _bench: BenchTop
 var _untidy := false
 var _margins: MarginContainer
@@ -33,10 +39,15 @@ func build(back_text: String) -> void:
 	tools.add_theme_constant_override("separation", 10)
 	corner = HBoxContainer.new()
 	tools.add_child(corner)
-	var back := IconButton.make("back", back_text, false)
+	var back := Tag.make("back", "Back", back_text)
 	back.pressed.connect(func() -> void: left.emit())
 	corner.add_child(back)
 	corner.add_child(Kit.spacer())
+	chest = BoxContainer.new()
+	chest.vertical = true
+	chest.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	chest.add_theme_constant_override("separation", 12)
+	tools.add_child(chest)
 
 	board = BoardView.new()
 	board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -61,7 +72,13 @@ func look_out(picture: Backdrop, sky: Dictionary) -> void:
 
 
 func _tools_wide() -> float:
-	return TOOLS_WIDE + 80 * (Save.settings.text_size - 1)
+	var more: float = 80 * (Save.settings.text_size - 1)
+	return (TILES_WIDE + 12 + Kit.RING.x if beside() else TOOLS_WIDE) + more
+
+
+## Whether the page is long enough for the tools to stand beside their colours.
+func beside() -> bool:
+	return not Kit.big() and size.x >= LONG
 
 
 ## The words get whatever width the pane cannot use at full height.
@@ -69,11 +86,16 @@ func fit() -> void:
 	if not is_inside_tree():
 		return
 	var room := Kit.fit_margins(_margins, self)
+	tools.custom_minimum_size.x = _tools_wide()
+	chest.vertical = not beside()
+	if _grid:
+		_grid.columns = 1 if beside() else 2
+		_grid.size_flags_vertical = Control.SIZE_SHRINK_CENTER if beside() else Control.SIZE_FILL
 	var share := 1.0
 	if board.pane:
 		share = (board.pane.width + board.margin * 2) / (board.pane.height + board.margin * 2)
 	var extra: float = 160 * (Save.settings.text_size - 1)
-	words.custom_minimum_size.x = clampf(room.x - _tools_wide() - GAP * 2 - room.y * share, WORDS_WIDE.x + extra, WORDS_WIDE.y + extra)
+	words.custom_minimum_size.x = clampf(room.x - _tools_wide() - GAP * 2 - room.y * share - (SHELF if beside() else 0.0), WORDS_WIDE.x + extra, WORDS_WIDE.y + extra)
 	_light()
 
 
@@ -82,10 +104,20 @@ func _light() -> void:
 		return
 	var r := board.board_rect()
 	r.position += board.global_position - global_position
-	_bench.light_from(r)
+	_bench.light_from(r, slab())
 	if not _untidy:
 		_untidy = true
 		_tidy.call_deferred()
+
+
+## The board under the pane: as high as the page, and at least nearly square. It stays as it is
+## while the pane is zoomed.
+func slab() -> Rect2:
+	var high := size.y - 2 * EDGE
+	var middle := board.global_position - global_position + board.size / 2
+	var wide := board.whole_size().x + 2 * maxf(44, board.margin * board.whole_size().y / board.pane.height)
+	wide = minf(maxf(wide, high * 0.9), board.size.x + GAP)
+	return Rect2(middle.x - wide / 2, EDGE - 3, wide, high)
 
 
 ## Lays the props where nothing is read or touched.
@@ -98,15 +130,20 @@ func _tidy() -> void:
 	_untidy = false
 	var taken: Array[Rect2] = [_reserved()]
 	var covers: Array[Rect2] = []
-	# What lies on the bench stays clear of its ends.
-	var on := board.board_rect()
-	on.position += board.global_position - global_position
-	on = on.grow(BenchTop.RIM * 0.55)
+	# Things lie on the board or half over its edge, never out on the island.
+	var on := slab().grow(56)
 	taken.append(Rect2(Vector2(-size.x, 0), Vector2(size.x + on.position.x, size.y)))
 	taken.append(Rect2(Vector2(on.end.x, 0), size))
-	var u := board.cell_size()
-	for c in board.pane.cells:
-		taken.append(Rect2(board.global_position + board.board_rect().position + Vector2(c) * u, Vector2(u, u)).grow(u * 0.16))
+	var glass := Rect2(-board.whole_size() / 2, board.whole_size())
+	glass.position += board.global_position - global_position + board.size / 2
+	glass = glass.grow(10)
+	taken.append(glass)
+	var left_end := board.global_position.x - GAP
+	var strips: Array[Vector2] = [Vector2(maxf(left_end, slab().position.x - 34), glass.position.x),
+			Vector2(glass.end.x, minf(board.get_global_rect().end.x + GAP, slab().end.x + 34))]
+	_bench.lay_tools(strips, 0 if Save.settings.left_handed else 1)
+	for k in 2:
+		taken.append(Rect2(strips[k].x, size.y * (0.4 if k == 1 else 0.16), strips[k].y - strips[k].x, size.y * 0.4))
 	for column: Control in [tools, words]:
 		_gather(column, taken, covers)
 	_bench.arrange(taken, covers)
@@ -150,14 +187,13 @@ func glow(v: float, slowly := false) -> void:
 		_bench.set_uniform("glow", v)
 
 
-## Two by two buttons on a raised plate. Returns the grid.
+## The tools: two by two, or in one column on a long page.
 func tool_plate() -> GridContainer:
-	var plate := PanelContainer.new()
-	plate.add_theme_stylebox_override("panel", Kit.box(Kit.STONE_UP, Vector2(4, 4)))
-	tools.add_child(plate)
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 4)
-	grid.add_theme_constant_override("v_separation", 4)
-	plate.add_child(grid)
-	return grid
+	_grid = GridContainer.new()
+	_grid.columns = 2
+	_grid.add_theme_constant_override("h_separation", 4)
+	_grid.add_theme_constant_override("v_separation", 2)
+	chest.add_child(_grid)
+	if Save.settings.left_handed:  # the tools stay at the outer side
+		_grid.ready.connect(func() -> void: chest.move_child(_grid, -1 if beside() else 0), CONNECT_DEFERRED)
+	return _grid

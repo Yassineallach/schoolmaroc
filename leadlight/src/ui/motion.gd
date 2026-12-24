@@ -54,6 +54,7 @@ const TABLE := {
 	"knob": [0.16, _CUB, _OUT, 0.0],
 	"shelf": [0.12, _CUB, _OUT, 0.12],
 	"unroll": [0.25, _CUB, _OUT, FADE],
+	"scrolls": [0.42, _CUB, _OUT, FADE],  # the rules of a pane unroll one after another
 	"roll_up": [0.16, _CUB, _IN, FADE],
 	# Between screens
 	"dive": [0.45, _CUB, _BOTH, 0.0],

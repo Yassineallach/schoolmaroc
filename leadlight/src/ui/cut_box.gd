@@ -13,10 +13,12 @@ var fill := Color.TRANSPARENT
 var rim := Color.TRANSPARENT  # a drawn frame, for the chosen one and for high contrast
 var rim_width := 0
 var lifted := false  # casts a shadow on what is below
+var trim := 0.0  # empty space above and below, so that slim paper is still easy to touch
 var runs_off := false  # the lower edge lies past the screen
 
 
 func _draw(to: RID, rect: Rect2) -> void:
+	rect = rect.grow_individual(0, -trim, 0, -trim)
 	if rect.size.x < 4 or rect.size.y < 4:
 		return
 	if runs_off:

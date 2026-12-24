@@ -58,19 +58,22 @@ func _init(d: Dictionary) -> void:
 	for t: Array in [["hole", "Outline"], ["cut", "Lead"], ["clue", "Clues"]]:
 		var b := IconButton.make(t[0], t[1], true, true)
 		b.button_group = group
+		b.tile = true
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(_mode.bind(t[0]))
 		b.button_pressed = t[0] == "cut"
 		grid.add_child(b)
 	var rules := IconButton.make("settings", "Rules")
+	rules.tile = true
 	rules.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rules.pressed.connect(_open_rules)
 	grid.add_child(rules)
 	_help = Kit.paragraph("", 27, Kit.PALE)
 	var help_box := Control.new()
 	help_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	help_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	help_box.add_child(scrolled(_help))
-	tools.add_child(help_box)
+	chest.add_child(help_box)
 
 	_shelf = VBoxContainer.new()
 	_shelf.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -91,7 +94,7 @@ func _init(d: Dictionary) -> void:
 		words.add_child(_status)
 	var ends := Kit.flow()
 	words.add_child(ends)
-	_test = Kit.button("Test it", "stone")
+	_test = Kit.button("Test it")
 	_test.custom_minimum_size.x = 140
 	_test.pressed.connect(_run_test)
 	var play := Kit.button("Save and play", "main")
@@ -146,7 +149,7 @@ func _mode(m: String) -> void:
 			board.tool = "pick"
 			_help.text = "Tap the pane to place a clue. Tap it again to take it away."
 			var plate := PanelContainer.new()
-			plate.add_theme_stylebox_override("panel", Kit.box(Kit.STONE_UP, Vector2(4, 4)))
+			plate.add_theme_stylebox_override("panel", Kit.box(Kit.IVORY, Vector2(4, 4)))
 			_shelf.add_child(plate)
 			var row := GridContainer.new()
 			row.columns = maxi(1, int((words.custom_minimum_size.x - 6) / (ClueButton.widest() + 2)))
@@ -530,7 +533,7 @@ class ClueButton:
 			clue.n = 1
 		Tokens.draw(self, clue, Vector2(size.x / 2, 36), 76 if type in ["area", "poly", "palisade", "compass"] or type.begins_with("symbol") else 104)
 		var w := Kit.bold.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, Kit.fs(23)).x
-		draw_string(Kit.bold, Vector2((size.x - w) / 2, size.y - 8), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, Kit.fs(23), Kit.INK if button_pressed else Kit.IVORY)
+		draw_string(Kit.bold, Vector2((size.x - w) / 2, size.y - 8), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, Kit.fs(23), Kit.INK)
 
 
 class ShapeButton:

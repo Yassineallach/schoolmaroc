@@ -9,14 +9,14 @@ sound, wording and the art of the bench are original. The island models are CC0 
 
 | Decision | Reason |
 |---|---|
-| A dark wooden bench under the pane, another for each island | Glass only looks lit when what surrounds it is darker. The wood and the things on it say where you are. |
+| One pale board under the pane, with the island in soft shade round it, or the dark bench in the workshop | Coloured glass stands out on pale wood, and the eye goes to the brightest thing on the screen. |
 | Painted toon shading everywhere: light that fades softly into violet shade, worn bright edges, visible brushwork, thin lines in the colour of the thing | It gives stone, wood and glass their own feel and stays clear on a small screen. Bench and islands are one world. |
 | Coloured glass has straight chips, curved waves with a dark ridge and fine hairs, more of them on finished panes. Clear glass has only a trace | It reads as handmade glass, and it stays calm because the tones lie close together. |
 | Each island keeps its own season of ground, leaves and blossom | You can tell where you are before reading the name. |
 | All forty islands are drawn by hand, each around one idea: a village, a rose garden, a fort on a cliff, a harvest between two towers, an observatory, a cathedral, then a harbour, a hill farm, a wood with toadstool houses, a moor of windmills, a stone circle in a moat, a stepped orchard, a formal garden, then a street of barrel makers, a market, a locksmith's yard, a building site, a street of candles, a house of mirrors, a fair, then a heron lake, a moor of odd stones, a walled watch, a broken aqueduct, a marsh with great scales, a ferry, houses under grassy mounds, then a snowball war, frozen falls, hot springs, igloos under northern lights, a ship in the ice, a frost fair, then an hourglass among dunes, a tree of blown glass, a street of lead lanterns, a drawing office of giant tools, a kiln by a stream of molten glass, a rose window in its scaffold, and a garden of glass trees before the last window. Snow lies on whatever points up | They are what everybody sees first, and one idea to an island is easy to remember. |
 | Things on the islands move by themselves: wheels, windmills, a carousel, boats, a ferry, herons, steam, flames, flags and northern lights. All of it is slow and small, and Reduce motion stops it | An island feels lived in, and nothing pulls the eye from the panes. |
 | Every island from the seventh on has one landmark, and every chapter a sky | With forty islands, a tower or a windmill is remembered better than a name. |
-| Light from the upper left, everywhere | Lead, solder, studs, paper and props share one light, so they lie on one bench. |
+| Light from the upper left, everywhere | Lead, solder, jewels, paper and props share one light, so they lie on one bench. |
 | Lead turns to brass when a pane is solved, and a whole window to silver, then gold | The reward is a change of material, seen at once and without words. |
 | Paper, wax and slate for every panel and button | Paper holds words, wax is the main action or the active tool, slate holds tools. Edges wander by a unit or two, as if cut by hand. |
 | Ivory panels with dark ink | The rules are the thing you reread most, so they get the strongest contrast. |
@@ -25,7 +25,7 @@ sound, wording and the art of the bench are original. The island models are CC0 
 | Grenze Gotisch for titles | A blackletter hybrid, the lettering of old window inscriptions. |
 | Alegreya Sans for text | Drawn for long reading, warm, and clear at small sizes. |
 | Lead line as the motif | Dark came with a thin highlight frames the board, the samples and the window art. |
-| Small cut corners | Cut material, not plastic. Clue tokens are round because they are enamel studs. |
+| Small cut corners | Cut material, not plastic. Rules and the name of a pane are written on scrolls, so they never look like tools. |
 | Mistakes wait 0.45 s and leave with the next touch | A half-done stroke is never scolded. Only work that no further lead can repair is marked. |
 | Check answers in steps | First yes or no, then the earliest wrong step, then an offer to go back to before it. The player chooses how much help to take. |
 | Glass lights up when a piece fits | Feedback without a scolding red mark. Dull glass also carries a scratch texture, so it never relies on colour. |
@@ -33,12 +33,19 @@ sound, wording and the art of the bench are original. The island models are CC0 
 
 ## Layout
 
-The game is landscape only and turns with the phone either way up. A pane has three columns:
-tools under the left thumb, the pane in the middle at full height, and the rules with Undo,
-Redo and Check under the right thumb. The right column takes the width the pane cannot use.
+The game is landscape only and turns with the phone either way up. A pane has three columns.
+Left: Back in the corner, the tools as loose paper tiles, the colours in a ring round "a new colour for
+each piece" with the eraser below, then Undo and Redo. On pages of 1500 units or more the tools stand
+in one column beside the ring, otherwise two by two above it. Middle: the pane on its board. Right:
+Check progress in the corner, one scroll for each rule, what the game has to say, and a small scroll
+with the difficulty and the name of the pane, which opens everything else.
+A rule's scroll shows a small glass picture, its name and its sentence. The picture of a size rule is
+exact: full colour for cells a piece must have, pale for those it may have. When the scrolls do
+not fit, all of them drop the name and shrink the picture.
 If a small screen cannot fit every rule, the rule list scrolls. Lists stop growing at 1240
 units and stay centred. Every page keeps clear of the camera cutout.
-From 150% text, everything in the right column except Undo, Redo and Check scrolls as one, and
+From 150% text, Undo, Redo and Check share one row at the lower right, the rest of that column
+scrolls as one, and
 settings and rule cards use one column. Left-handed swaps the sides of every screen with thumb controls.
 
 ## States without colour
@@ -99,13 +106,20 @@ settings and rule cards use one column. Left-handed swaps the sides of every scr
 
 ## On the bench
 
-The bench under a pane ends a little past it, each plank at its own length. Round it lies one soft,
-dark picture of the island. It is taken once, at 320 by 180, so the islands need not be drawn while a
-pane is open. A pane opened from the journal on an island that is not built has only the sky.
+A pane lies on one pale board with cut corners, as high as the screen and at least nearly square. Its
+wood has another tint for each bench. Round it lies one soft, dark picture of the island. It is taken
+once, at 320 by 180, so the islands need not be drawn while a pane is open. A pane opened from the
+journal on an island that is not built has only the sky.
 
-Props never lie on a cell, a button or bare words. `BenchTop` searches for free places, lets a prop
-slip partly under a paper card or past the edge of the screen, and leaves it out when there is no
-room. A pane that fills its square can leave the bench empty.
+A lead knife lies at the edge of the board by the rules and a flux brush at the other one, where there
+is room. Other props never lie on the pane, a button or bare words. `BenchTop` searches for free places,
+lets a prop slip partly under a paper card or past the edge of the screen, and leaves it out when there
+is no room.
+
+Clear glass is nearly white and its grid lines are dark; on coloured glass they are white. Numbers,
+small shapes and jewels lie straight in the glass with a dark rim. Signs on the lead are square tiles,
+and Delta is dark so that it is not taken for Gemini. In high contrast the lead is black with a
+white edge, which shows on clear and on dark glass.
 
 The air over the bench moves while a pane is open: the shadow of a branch sways, or on the benches with
 a candle its light flickers, and dust drifts through. It is slow, low in contrast and never crosses
@@ -114,7 +128,7 @@ the glass or the paper. Pages for reading keep a still bench.
 ## Touch rules
 
 - Buttons are at least 48 dp (96 units). Three things are smaller so that they fit without
-  scrolling: note keys (about 52 x 36 dp), glass swatches (at least 28 dp high) and rule rows on
+  scrolling: note keys and glass swatches (at least 36 x 30 dp, usually 39 x 34 to 42 x 42) and rule rows on
   panes with many rules (at least 29 dp high).
 - Both, the first tool, decides by where the touch starts. The middle half of a cell paints.
   Beside a line, a drag along it lays lead and a drag across it paints.
@@ -130,8 +144,8 @@ the glass or the paper. Pages for reading keep a still bench.
 
 ## Where this differs from the analysis document
 
-- The tools, pane and rules sit where the document puts them. Undo and Redo moved to the
-  right, so each thumb has its own set.
+- The tools, pane and rules sit where the document puts them. Undo and Redo are at the
+  lower left, as in the game the document describes.
 - Boards hold at most 10 x 10 cells, and the island panes at most 90. The document suggests
   going beyond, but also notes that late panes have around 60 cells.
 - Rules the document marks as unclear were given one exact meaning, listed in `README.md`.

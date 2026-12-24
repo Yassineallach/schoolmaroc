@@ -29,8 +29,9 @@ const PALETTES := {
 			Color("382348"), Color("2fd2ff"), Color("f29eab"), Color("e5df53")],
 		"names": ["Brick", "Cobalt", "Copper", "Pine", "Aubergine", "Sky", "Pink", "Lemon"]},
 }
+const RING := Vector2(252, 336)  # the colours round the middle, and one more below
 const GLASSES := 8  # colours in every palette
-const CLEAR := Color("8fa3ab")
+const CLEAR := Color("e6dfd2")
 const GRAIN: Texture2D = preload("res://assets/glass/glass.png")
 
 static var body: Font = preload("res://assets/fonts/AlegreyaSans-Medium.ttf")

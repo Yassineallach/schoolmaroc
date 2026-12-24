@@ -147,8 +147,9 @@ func _check(screen: String, where: String) -> void:
 				_fault(who + " has under 300 units", where)
 			continue
 		buttons.append(c)
-		var least := 56.0 if c is Swatch or c is RuleRow else TOUCH
-		if r.size.x < TOUCH - 0.5 or r.size.y < least - 0.5:
+		# A colour on the ring has others only beside it, so it may be smaller.
+		var least := Vector2(72, 60) if c is Swatch else Vector2(TOUCH, 56.0 if c is RuleRow else TOUCH)
+		if r.size.x < least.x - 0.5 or r.size.y < least.y - 0.5:
 			_fault("%s is too small to touch, %d x %d" % [who, r.size.x, r.size.y], where)
 		var need: Vector2 = c.get_minimum_size()
 		if need.x > r.size.x + 1 or need.y > r.size.y + 1:

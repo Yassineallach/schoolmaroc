@@ -4,6 +4,7 @@ extends Control
 ## the air moves too: a branch sways in the light, or a candle burns, and dust drifts by.
 
 const WOOD := preload("res://assets/bench/wood.png")
+const GRAIN := preload("res://assets/bench/board.png")
 const PROPS := {
 	"offcuts": preload("res://assets/bench/offcuts.png"), "slivers": preload("res://assets/bench/slivers.png"),
 	"coil": preload("res://assets/bench/coil.png"), "cutter": preload("res://assets/bench/cutter.png"),
@@ -14,21 +15,24 @@ const PROPS := {
 	"key": preload("res://assets/bench/key.png"), "dividers": preload("res://assets/bench/dividers.png"),
 	"candle": preload("res://assets/bench/candle.png"),
 }
-## Wood in shadow and in light, then what lies on it, the most telling thing first.
+## Wood in shadow and in light, the board under the pane, then what lies about, the most telling
+## thing first.
 const SCENES: Array[Dictionary] = [
-	{"dark": Color("1c120c"), "pale": Color("6b472d"), "props": ["offcuts", "cutter", "coil"]},  # the player's own workshop
-	{"dark": Color("1d140d"), "pale": Color("715033"), "props": ["leaves", "coil", "offcuts"]},
-	{"dark": Color("20100d"), "pale": Color("70392a"), "props": ["rose", "petals", "slivers"]},
-	{"dark": Color("16171a"), "pale": Color("565550"), "props": ["stones", "feather", "nails"]},
-	{"dark": Color("150e0d"), "pale": Color("503328"), "props": ["dividers", "key", "slivers"]},
-	{"dark": Color("0e131a"), "pale": Color("38465a"), "props": ["candle", "pencil", "dividers"]},
-	{"dark": Color("160c10"), "pale": Color("4d2a2f"), "props": ["candle", "iron", "key"]},
+	{"dark": Color("1c120c"), "pale": Color("6b472d"), "face": Color("e6bf8a"), "props": ["offcuts", "cutter", "coil"]},  # the player's own workshop
+	{"dark": Color("1d140d"), "pale": Color("715033"), "face": Color("e8c288"), "props": ["leaves", "coil", "offcuts"]},
+	{"dark": Color("20100d"), "pale": Color("70392a"), "face": Color("e4b08a"), "props": ["rose", "petals", "slivers"]},
+	{"dark": Color("16171a"), "pale": Color("565550"), "face": Color("d9c4a0"), "props": ["stones", "feather", "nails"]},
+	{"dark": Color("150e0d"), "pale": Color("503328"), "face": Color("d8ac7c"), "props": ["dividers", "key", "slivers"]},
+	{"dark": Color("0e131a"), "pale": Color("38465a"), "face": Color("d6b896"), "props": ["candle", "pencil", "dividers"]},
+	{"dark": Color("160c10"), "pale": Color("4d2a2f"), "face": Color("d7a587"), "props": ["candle", "iron", "key"]},
 ]
 
 ## The bench of each island. The first six have their own, later ones go back to them.
 const SCENE_OF: Array[int] = [1, 2, 3, 4, 5, 6, 1, 2, 4, 5, 3, 1, 2, 4, 3, 5, 3, 6, 5, 2, 1, 3, 5, 4, 1, 5, 3, 4, 5, 1, 6, 3, 2, 5, 4, 3, 5, 6, 4, 6]
 
-const RIM := 80.0  # how far the wood reaches past the pane at most
+## The knife lies at the edge of the board by the words, the brush at the other one.
+const KNIFE := preload("res://assets/bench/knife.png")
+const BRUSH := preload("res://assets/bench/brush.png")
 const GRID := 20.0  # the bench is searched for free places in squares of this size
 const SPECKS := 22
 const WICK := Vector2(-3, -8)  # from the middle of the picture of the candle
@@ -36,6 +40,7 @@ const TURNS: Array[float] = [0.18, -0.24, 0.1]
 
 var scene := 0
 var _spots := {}  # name -> [middle, scale]
+var _by_edge: Array = []  # [picture, middle, scale, turn]
 var _wood: ColorRect
 var _props: Control
 var _air: ColorRect  # null on a bench where nothing moves
@@ -53,6 +58,7 @@ func _init(island := -1, alive := false) -> void:
 	_wood.material = ShaderMaterial.new()
 	_wood.material.shader = preload("res://assets/shaders/bench.gdshader")
 	_wood.material.set_shader_parameter("wood", WOOD)
+	_wood.material.set_shader_parameter("grain", GRAIN)
 	add_child(_wood)
 	_props = Control.new()
 	_props.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -145,7 +151,7 @@ func set_uniform(key: String, value: Variant) -> void:
 
 func dress(island: int) -> void:
 	scene = SCENE_OF[island] if island >= 0 else 0
-	for tone in ["dark", "pale"]:
+	for tone in ["dark", "pale", "face"]:
 		var c: Color = SCENES[scene][tone]
 		set_uniform(tone, Vector3(c.r, c.g, c.b))
 	_spots.clear()
@@ -153,24 +159,25 @@ func dress(island: int) -> void:
 	_light_air()
 
 
-## The island round the bench: a soft picture, or the colours of its sky without one.
+## The island round the board: a soft picture, or the colours of its sky without one.
 func look_out(picture: Texture2D, sky: Dictionary) -> void:
 	set_uniform("island", picture)
 	set_uniform("seen", 1.0 if picture else 0.0)
 	for key: String in ["top", "low"]:
 		var c := Color(sky[key])
 		set_uniform(key, Vector3(c.r, c.g, c.b))
-	set_uniform("rim", RIM)
 	set_uniform("words", -1.0 if Save.settings.left_handed else 1.0)
 	set_uniform("shade", Vector2(0.3, 0.2) if Save.settings.high_contrast else Vector2(0.56, 0.40))
 	set_uniform("open", 1.0)
 
 
-func light_from(r: Rect2) -> void:
+## "r" is the pane, "slab" the board it lies on.
+func light_from(r: Rect2, slab: Rect2) -> void:
+	set_uniform("slab", Vector4(slab.position.x, slab.position.y, slab.size.x, slab.size.y))
 	set_uniform("light_at", r.get_center())
 	set_uniform("pane", Vector4(r.position.x, r.position.y, r.size.x, r.size.y))
 	if _air:
-		_air.material.set_shader_parameter("wood", Vector2(r.position.x, r.end.x) + Vector2(-RIM, RIM) * 0.8)
+		_air.material.set_shader_parameter("wood", Vector2(slab.position.x, slab.end.x))
 
 
 ## The colours that the pane throws on the bench, one pixel per cell.
@@ -263,7 +270,25 @@ func _covered(sums: PackedInt32Array, r: Rect2, wide: int, high: int) -> int:
 	return sums[y1 + x1] - sums[y0 + x1] - sums[y1 + x0] + sums[y0 + x0]
 
 
+## Lays the two tools into the strips between the glass and what stands beside the board. Each
+## strip is [left, right], and "words" says which one the knife goes to.
+func lay_tools(strips: Array[Vector2], words: int) -> void:
+	_by_edge.clear()
+	for k in 2:
+		var room := strips[k].y - strips[k].x
+		if room < 46:
+			continue
+		var side := -1.0 if k == 0 else 1.0
+		var middle := Vector2((strips[k].x + strips[k].y) / 2, size.y * (0.6 if k == words else 0.36))
+		_by_edge.append([KNIFE if k == words else BRUSH, middle, clampf(room / 62, 0.8, 1.08), side * (0.03 if k == words else 0.05)])
+	_props.queue_redraw()
+
+
 func _draw_props() -> void:
+	for t: Array in _by_edge:
+		var s: Vector2 = t[0].get_size() / 2 * t[2]
+		_props.draw_set_transform(t[1], t[3])
+		_props.draw_texture_rect(t[0], Rect2(-s / 2, s), false)
 	for id: String in _spots:
 		var t: Texture2D = PROPS[id]
 		var s := t.get_size() / 2 * float(_spots[id][1])

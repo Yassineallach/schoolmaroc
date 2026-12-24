@@ -1,6 +1,6 @@
 class_name PuzzleScreen
 extends Bench
-## Playing a pane: tools under the left thumb, rules and Check on the right.
+## Playing a pane: tools and Undo under the left thumb, Check and the rules on the right.
 
 signal next_wanted(id: String)
 signal solved(id: String)
@@ -8,8 +8,8 @@ signal solved(id: String)
 const STAMPS: Array[String] = ["×", "?", "1", "2", "3", "4", "5", "6", "7", "8"]
 const HELP := "Drag along the grid to lay lead. Tap a line to add or lift one."
 const START := "Drag across cells to paint a piece, or along a line to lay lead."
-const TITLE_SIZE := 42
-const TITLE_LEAST := 28
+## The colours in the order of the rainbow round the middle, then the eraser below it.
+const RING: Array[int] = [2, 7, 3, 6, BoardView.AUTO, 5, 0, 4, 1, -9, BoardView.ERASER, -9]
 const PATIENCE := 0.45  # seconds without a touch before mistakes show
 
 var pane: Pane
@@ -18,23 +18,17 @@ var custom := false
 var heading := ""
 var place := ""
 
-var _title: Label
-var _place: Label
-var _badge: Badge
-var _top: Control
-var _strip: Control
-var _scroll_part: Control  # hidden with the rules once the pane is done
+var _plate: NamePlate
 var _rules: VBoxContainer
 var _rule_scroll: ScrollContainer
 var _status: Label
-var _check: Button
+var _check: Tag
 var _shelf: Control  # swatches, stamps or help, depending on the tool
-var _plate: PanelContainer
 var _tools := {}
-var _undo: IconButton
-var _redo: IconButton
+var _undo: Tag
+var _redo: Tag
 var _view: IconButton
-var _acts: HFlowContainer
+var _acts: Container
 var _done: PanelContainer
 var _seal: Seal
 var _glasses: GlassStrip  # null for a home-made pane
@@ -55,23 +49,24 @@ func _init() -> void:
 	build("Back to the island")
 	_view = IconButton.make("view", "Show glass colours", false, true)
 	_view.quiet = true
+	_view.tile = true
 	_view.button_pressed = true
 	_view.toggled.connect(func(on: bool) -> void: board.set_shade(on))
 	corner.add_child(_view)
 	var grid := tool_plate()
-	_plate = grid.get_parent()
 	var group := ButtonGroup.new()
 	for t: Array in [["both", "Both"], ["cut", "Lead"], ["brush", "Brush"], ["note", "Note"]]:
 		var b := IconButton.make(t[0], t[1], true, true)
 		b.button_group = group
 		b.grows = true
+		b.tile = true
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(_pick_tool.bind(t[0]))
 		_tools[t[0]] = b
 		grid.add_child(b)
 	_shelf = Control.new()
 	_shelf.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	tools.add_child(_shelf)
+	chest.add_child(_shelf)
 
 	_pause = Timer.new()
 	_pause.one_shot = true
@@ -88,107 +83,98 @@ func _init() -> void:
 	Save.settings_changed.connect(_apply_settings)
 	board.lifted.connect(func() -> void: _pause.start())
 
-	var top := HBoxContainer.new()
-	_top = top
-	var names := VBoxContainer.new()
-	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	names.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	names.add_theme_constant_override("separation", -2)
-	top.add_child(names)
-	_title = Kit.label("", TITLE_SIZE, Kit.IVORY, Kit.display())
-	_title.clip_text = true
-	_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_title.resized.connect(_fit_title)
-	names.add_child(_title)
-	var line := HBoxContainer.new()
-	line.add_theme_constant_override("separation", 8)
-	names.add_child(line)
-	_badge = Badge.make(1)
-	line.add_child(_badge)
-	_place = Kit.paragraph("", 27, Kit.PALE)
-	line.add_child(_place)
-	var more := IconButton.make("more", "More", false)
-	more.pressed.connect(_open_more)
-	top.add_child(more)
+	_check = Tag.make("eye", _ask())
+	_check.pressed.connect(_on_check)
+	_undo = Tag.make("undo", "Undo")
+	_redo = Tag.make("redo", "Redo")
+	_undo.turns = -1.1
+	_redo.turns = 1.1
+	_undo.pressed.connect(_step.bind(false))
+	_redo.pressed.connect(_step.bind(true))
 
 	_rule_scroll = ScrollContainer.new()
 	_rule_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_rule_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_rule_scroll.follow_focus = true
 	_rule_scroll.resized.connect(_share_height)
-	var strip := PanelContainer.new()
-	strip.add_theme_stylebox_override("panel", Kit.box(Kit.IVORY, Vector2(10, 6)))
-	strip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	strip.mouse_filter = Control.MOUSE_FILTER_PASS
-	_strip = strip
 	_rules = VBoxContainer.new()
-	_rules.add_theme_constant_override("separation", 0)
-	strip.add_child(_rules)
-
+	_rules.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_rules.mouse_filter = Control.MOUSE_FILTER_PASS
+	_rules.add_theme_constant_override("separation", 8)
 	_status = Kit.paragraph("", 28, Kit.IVORY)
-	_acts = Kit.flow(6)
-	_undo = IconButton.make("undo", "Undo")
-	_redo = IconButton.make("redo", "Redo")
-	for b: IconButton in [_undo, _redo]:
-		b._fill = Kit.STONE_UP
-		b.widen(104)
-		_acts.add_child(b)
-	_undo.turns = -1.1
-	_redo.turns = 1.1
-	_undo.pressed.connect(_step.bind(false))
-	_redo.pressed.connect(_step.bind(true))
-	_check = Kit.button("Check", "stone")
-	_check.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_check.pressed.connect(_on_check)
-	_acts.add_child(_check)
+	_plate = NamePlate.make()
+	_plate.pressed.connect(_open_more)
 
 	_done = PanelContainer.new()
-	_done.add_theme_stylebox_override("panel", Kit.box(Kit.IVORY, Vector2(24, 20)))
+	_done.add_theme_stylebox_override("panel", ScrollBox.make(Vector2(12, 22)))
 	_done.visible = false
 	_done.offset_transform_enabled = true
 	_done.offset_transform_visual_only = true
-	_strip.offset_transform_enabled = true
-	_strip.offset_transform_visual_only = true
 	_bits = Splinters.new()
 	add_child(_bits)
 	_arrange()
 
 
-## Large text leaves no room for fixed rows, so all but the buttons scrolls together.
+func _ask() -> String:
+	return "Check" if Kit.big() else "Check progress"
+
+
+func _name_check(word: String) -> void:
+	_check.set_word(word)
+	if Kit.big():
+		fit()
+
+
+## Undo and Redo lie below the tools, the name of the pane below the rules. Large text leaves
+## no room for that, so there all buttons share one row and the rest scrolls together.
 func _arrange() -> void:
+	var outer := Control.SIZE_SHRINK_BEGIN if Save.settings.left_handed else Control.SIZE_SHRINK_END
 	if Kit.big():
 		var all := VBoxContainer.new()
 		all.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		all.add_theme_constant_override("separation", 10)
-		for part: Control in [_top, _strip, _status, _done]:
+		for part: Control in [_plate, _rules, _status, _done]:
 			all.add_child(part)
 		_rule_scroll.add_child(all)
+		_acts = Kit.flow(6)
+		for b: Tag in [_undo, _redo, _check]:
+			_acts.add_child(b)
 		words.add_child(_rule_scroll)
 		words.add_child(_acts)
-		_scroll_part = _strip
 		return
-	_rule_scroll.add_child(_strip)
-	for part: Control in [_top, _rule_scroll, _status, _acts, _done]:
+	_acts = HBoxContainer.new()
+	_acts.add_theme_constant_override("separation", 8)
+	_acts.add_child(_undo)
+	_acts.add_child(_redo)
+	tools.add_child(_acts)
+	_rule_scroll.add_child(_rules)
+	_plate.size_flags_horizontal = outer
+	_check.size_flags_horizontal = outer
+	for part: Control in [_check, _rule_scroll, _status, _done, _plate]:
 		words.add_child(part)
-	_scroll_part = _rule_scroll
 
 
-## Rules get full-size rows while they all fit, and closer ones before the list has to scroll.
+func fit() -> void:
+	super.fit()
+	if pane == null:
+		return
+	_plate.widen(words.custom_minimum_size.x)
+	for b: Tag in [_undo, _redo, _check] if Kit.big() else [_undo, _redo]:
+		b.fit_in((words.custom_minimum_size.x - 12) / 3 if Kit.big() else (_tools_wide() - 8) / 2)
+	_shelf.custom_minimum_size = Kit.RING if beside() else Vector2.ZERO
+	_shelf.size_flags_vertical = Control.SIZE_SHRINK_CENTER if beside() else Control.SIZE_EXPAND_FILL
+	_shelf.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+
+## Scrolls show a picture and a name while they all fit, and less before the list has to move.
 func _share_height() -> void:
-	var n := _rules.get_child_count()
-	if n:
+	var need := 0.0
+	for r: RuleRow in _rules.get_children():
+		r.close = false
+		need += r.custom_minimum_size.y + 8
+	if need > _rule_scroll.size.y + 8 and not Kit.big():
 		for r: RuleRow in _rules.get_children():
-			r.tall = clampf((_rule_scroll.size.y - 14) / n, 58, 96)
-
-
-## A long name gets smaller letters before it is cut.
-func _fit_title() -> void:
-	var s := Kit.fs(TITLE_SIZE)
-	var least := Kit.fs(TITLE_LEAST)
-	while s > least and Kit.display().get_string_size(_title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x > _title.size.x - 2.0:
-		s -= 1
-	if s != _title.get_theme_font_size("font_size"):
-		_title.add_theme_font_size_override("font_size", s)
+			r.close = true
 
 
 ## "kept" carries the undo history over when the screen is built again.
@@ -201,19 +187,13 @@ func open(p: Pane, title: String, where := "", is_custom := false, kept: BoardSt
 		state.load_dict(Save.boards[p.id])
 	heading = title
 	place = where
-	_title.text = title
-	_fit_title()
-	_place.text = ("%s, no.\u00a0%s" if place else "%sNo.\u00a0%s") % [p.nick if p.nick else place, p.number()]
-	_badge.visible = p.difficulty > 0
-	_badge.difficulty = p.difficulty
-	_badge.accessibility_name = "Difficulty: " + Levels.rating_text(maxi(1, p.difficulty))
+	_plate.show_pane(title, p.difficulty)
 	_check.visible = Save.settings.show_check
 	Kit.clear(_rules)
 	for t in p.active_types():
 		var r := RuleRow.make(t, p)
 		r.pressed.connect(func() -> void: RuleCard.open(self, t, p.rule(t)))
 		_rules.add_child(r)
-	_strip.visible = _rules.get_child_count() > 0
 	_share_height()
 	board.live = Save.settings.live_check
 	_bench.dress(-1 if custom else p.island)
@@ -237,7 +217,7 @@ func enter(fresh: bool, from_altar := false) -> void:
 		_lay_out(from_altar)
 
 
-## The pane is laid down between the tools and the words, and the rules unroll beside it.
+## The pane is laid down between the tools and the words, and its rules unroll one by one.
 ## All of it can be used at once.
 func _lay_out(from_altar: bool) -> void:
 	Sound.play("unroll")
@@ -250,10 +230,15 @@ func _lay_out(from_altar: bool) -> void:
 	Motion.play(self, "columns", func(k: float) -> void:
 		tools.offset_transform_position.x = -70 * side * (1.0 - k)
 		words.offset_transform_position.x = 70 * side * (1.0 - k))
-	Motion.play(self, "unroll", func(k: float) -> void:
-		_strip.modulate.a = k
-		if not Motion.still():
-			_strip.offset_transform_scale = Vector2(1, maxf(0.02, k)))
+	var rows := _rules.get_children()
+	Motion.play(self, "scrolls", func(k: float) -> void:
+		for i in rows.size():
+			if not is_instance_valid(rows[i]):
+				continue
+			if Motion.still():
+				rows[i].modulate.a = k
+			else:
+				rows[i].open = clampf(k * (1.0 + 0.16 * i) - 0.16 * i, 0.0, 1.0))
 
 
 ## New rules get their card the first time they appear.
@@ -291,8 +276,11 @@ func _pick_tool(t: String) -> void:
 		_shelf.add_child(scrolled(Kit.paragraph(HELP, 27, Kit.PALE)))
 		return
 	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.set_anchors_preset(Control.PRESET_FULL_RECT)
+	grid.columns = 3
+	var spread := func() -> void: grid.size = Vector2(_shelf.size.x, minf(_shelf.size.y, _shelf.size.x * 1.4))
+	_shelf.resized.connect(spread)
+	grid.tree_exiting.connect(func() -> void: _shelf.resized.disconnect(spread))
+	spread.call()
 	grid.add_theme_constant_override("h_separation", 0)
 	grid.add_theme_constant_override("v_separation", 0)
 	_shelf.add_child(grid)
@@ -302,7 +290,12 @@ func _pick_tool(t: String) -> void:
 			var b := _swatch(grid, group, "Mark " + text, text == board.stamp, func() -> void: board.stamp = text)
 			b.text_mark = text
 		return
-	for c: int in [BoardView.AUTO, BoardView.ERASER] + range(Kit.GLASSES):
+	for c: int in RING:
+		if c == -9:
+			var gap := Kit.spacer()
+			gap.custom_minimum_size = Vector2(60, 60)
+			grid.add_child(gap)
+			continue
 		var text: String = {BoardView.AUTO: "New colour for each piece", BoardView.ERASER: "Eraser"}.get(c, "")
 		var b := _swatch(grid, group, text if text else Kit.glass_name(c), c == board.colour, func() -> void:
 			board.colour = c
@@ -364,8 +357,6 @@ func _on_changed() -> void:
 func _refresh_status() -> void:
 	_undo.disabled = not state.can_undo()
 	_redo.disabled = not state.can_redo()
-	_undo.queue_redraw()
-	_redo.queue_redraw()
 	var now := board.tally()
 	if not state.can_undo() and not state.cuts.has(1) and state.brushed.is_empty():
 		# After a few panes everybody knows how, and the rules need the room more.
@@ -448,7 +439,7 @@ func _frame_rule(r: RuleRow, wait: float) -> void:
 func _drop_hunt() -> void:
 	_hunt = 0
 	_wrong = {}
-	_check.text = "Check"
+	_name_check(_ask())
 
 
 ## The first press answers yes or no, the second marks the earliest mistake, and the
@@ -468,12 +459,12 @@ func _on_check() -> void:
 				board.approve()
 				return
 			_hunt = 1
-			_check.text = "Show me"
+			_name_check("Show me")
 			_say("Something is not right.")
 			Sound.play("wrong")
 		1:
 			_hunt = 2
-			_check.text = "Go back" if _wrong.step > 0 else "Check"
+			_name_check("Go back" if _wrong.step > 0 else _ask())
 			_calm_rules()
 			board.mark_edges(_wrong.edges)
 			var what := "This lead does not belong here." if _wrong.edges.size() == 1 else "These leads do not belong here."
@@ -577,16 +568,16 @@ func _seal_it(first: bool) -> void:
 
 func _reserved() -> Rect2:
 	if _acts.visible and not Kit.big():
-		return Rect2(_acts.global_position - Vector2(0, 130), Vector2(words.size.x, 130))
+		return Rect2(_plate.global_position - Vector2(0, 130), Vector2(words.size.x, 130))
 	return Rect2()
 
 
 func _show_done(on: bool) -> void:
 	_done.visible = on
 	board.set_done(on)
-	for part: Control in [_plate, _shelf, _acts, _scroll_part]:
+	for part: Control in [chest, _acts, _rules if Kit.big() else _rule_scroll]:
 		part.visible = not on
-	_strip.visible = not on and _rules.get_child_count() > 0
+	_check.visible = not on and Save.settings.show_check
 	_done.size_flags_vertical = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
 	_light()
 	if not on:
@@ -647,7 +638,9 @@ func _progress_note() -> String:
 
 
 func _open_more() -> void:
-	var s := Sheet.open(self, _title.text if custom else "%s, %s" % [_title.text, pane.title.to_lower()])
+	var s := Sheet.open(self, heading)
+	if not custom:
+		s.body.add_child(Kit.paragraph("%s. Difficulty: %s." % [pane.nick if pane.nick else place, Levels.rating_text(maxi(1, pane.difficulty))], 28))
 	s.body.add_child(Kit.paragraph("Its number is %s. Anyone with the same number has the same pane." % pane.number(), 28, Kit.INK_SOFT))
 	var again := Kit.button("Start this pane over")
 	again.pressed.connect(func() -> void:
@@ -671,7 +664,7 @@ func _open_more() -> void:
 func _apply_settings() -> void:
 	if state == null:
 		return
-	_check.visible = Save.settings.show_check
+	_check.visible = Save.settings.show_check and not _was_solved
 	state.auto_colour = Save.settings.auto_colour
 	board.live = Save.settings.live_check
 	board.clear_marks()

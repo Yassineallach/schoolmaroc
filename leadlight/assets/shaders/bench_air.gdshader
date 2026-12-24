@@ -24,6 +24,6 @@ void fragment() {
 		u += 0.0035 * sin(clock * vec2(2.3, 1.9) + u.yx * vec2(23.0, 19.0));
 		vec2 at = u / vec2(1.38, 1.035);
 		float fall = at.x < 1.0 && at.y < 1.0 ? texture(twigs, at).r : 0.0;
-		COLOR = vec4(0.05, 0.02, 0.10, mix(0.12, 0.34, step(wood.x, p.x) * step(p.x, wood.y)) * smoothstep(0.05, 0.9, fall) * COLOR.a);
+		COLOR = vec4(0.12, 0.05, 0.09, mix(0.12, 0.15, step(wood.x, p.x) * step(p.x, wood.y)) * smoothstep(0.05, 0.9, fall) * COLOR.a);
 	}
 }

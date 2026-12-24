@@ -1,4 +1,4 @@
-"""Draws the glass texture, the wood and the props on the bench, painted like the islands.
+"""Draws the glass texture, the wood, the pale board and the props on the bench, painted like the islands.
 
 Every prop is a stack of small height maps lit from the top left. Light fades softly into a violet
 shade, edges are worn bright, and every part gets a thin coloured line and a soft shadow. Run: python3 tools/bench/draw.py  (needs numpy, Pillow)
@@ -134,6 +134,21 @@ def wood():
         out[k * ph:(k + 1) * ph, :, 1] = tint + [0.08, -0.06, 0.02, -0.1][k]
     a = (np.clip(out, 0, 1) * 255).astype(np.uint8)
     Image.fromarray(a).resize((w // 2, h // 2), Image.LANCZOS).save(ROOT / "bench/wood.png", optimize=True)
+
+
+def board():
+    """Red: the fine grain of the pale board. Green: where it is warmer or cooler."""
+    n = 1024
+    y = np.arange(n)[:, None] / n * np.ones((1, n))
+    bend = noise((n, n), 1, 2, 71) * 0.10 + noise((n, n), 2, 3, 72) * 0.03
+    rings = 9 * y + bend * 4
+    broad = 0.5 + 0.5 * np.sin(rings * 2 * np.pi)
+    fibre = noise((n, n), 3, 150, 73, 0.2) * 0.6 + noise((n, n), 6, 320, 74, 0.2) * 0.4
+    dark = np.exp(-(np.abs((rings + 0.5) % 1 - 0.5) / 0.045) ** 2) * ramp(noise((n, n), 3, 8, 75), -0.4, 1.4)
+    grain = 0.55 + 0.07 * (broad - 0.5) + 0.045 * fibre - 0.12 * dark + 0.05 * np.tanh(noise((n, n), 3, 4, 76))
+    hue = 0.5 + 0.2 * noise((n, n), 2, 5, 77, 0.6)
+    a = (np.clip(np.dstack([grain, hue, grain * 0]), 0, 1) * 255).astype(np.uint8)
+    Image.fromarray(a).resize((n // 2, n // 2), Image.LANCZOS).save(ROOT / "bench/board.png", optimize=True)
 
 
 class Prop:
@@ -315,6 +330,35 @@ def iron():
     p.save("iron")
 
 
+def knife():
+    """The lead knife that lies at the edge of the board."""
+    p = Prop(64, 250)
+    blade = [(26, 122), (25, 92), (22, 62), (15, 34), (12, 20), (24, 30), (35, 50), (41, 78), (42, 122)]
+    d = p.poly(blade)
+    p.add(p.edge(d), np.clip(d, 0, 5) * 0.8, STEEL * 1.12, 0.8, 3)
+    p.rod((34, 126), (34, 134), 10.5, 10.5, BRASS, 0.8)
+    haft = [(24, 140), (44, 140), (46, 168), (43, 192), (47, 222), (41, 236), (27, 236), (21, 222), (25, 192), (22, 168)]
+    d = p.poly(haft)
+    p.add(p.edge(d), np.sqrt(np.clip(d, 0, 11) * 11), grained(p, rgb("9c2f2c"), 9, 90), 0.5)
+    for y in (156, 206):
+        p.rod((34, y), (34, y + 0.5), 2.6, 2.6, BRASS, 0.8, 1)
+    p.save("knife")
+
+
+def brush():
+    """The flux brush at the other edge."""
+    p = Prop(60, 240)
+    p.rod((30, 24), (30, 120), 4.5, 8, grained(p, rgb("2f7d86"), 12, 90), 0.5)
+    p.rod((30, 120), (30, 136), 8, 6.5, rgb("e3c98a"), 0.5)
+    p.box(30, 154, 25, 28, 0, BRASS, 0.8, 4, 4)
+    for y in (146, 162):
+        p.rod((18, y), (42, y), 1.2, 1.2, BRASS * 0.65, 0.3, 1)
+    hair = p.poly([(18, 168), (42, 168), (45, 190), (41, 208), (30, 216), (20, 207), (15, 190)])
+    streak = noise(p.a.shape, 90, 3, 61, 0.2)
+    p.add(p.edge(hair), np.clip(hair, 0, 7) * 0.8 + 0.25 * streak, rgb("c79a62") * (1 + 0.12 * streak)[..., None], 0.2)
+    p.save("brush")
+
+
 def pencil():
     p = Prop(230, 60)
     u, v = p.turn(112, 28, 4)
@@ -490,7 +534,7 @@ def twigs():
     Image.fromarray((near * (1 - k) + far * k).astype(np.uint8)).save(ROOT / "bench/twigs.png", optimize=True)
 
 
-MADE = [glass, wood, offcuts, slivers, coil, cutter, iron, pencil, nails, leaves, rose, petals, stones,
+MADE = [glass, wood, board, offcuts, slivers, coil, cutter, iron, knife, brush, pencil, nails, leaves, rose, petals, stones,
         feather, key, dividers, candle, twigs]
 if __name__ == "__main__":
     for f in MADE:
