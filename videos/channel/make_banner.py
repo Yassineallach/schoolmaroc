@@ -78,8 +78,8 @@ def main():
     plate = Image.new('L', (pw * 4, ph * 4), 0); ImageDraw.Draw(plate).rounded_rectangle([0, 0, pw * 4 - 1, ph * 4 - 1], 40, fill=255); plate = plate.resize((pw, ph), Image.LANCZOS)
     im.paste(Image.new('RGB', (pw, ph), '#2B2A2A'), (cx - pw // 2, ty), plate)
     im.paste(logo, (cx - lw // 2, ty + py), logo)
-    f = ImageFont.truetype(os.path.join(V, 'samurai/assets/fonts/GreatVibes-Regular.ttf'), 84)
-    ImageDraw.Draw(im).text((cx, ty + ph + 74), 'L’Histoire en peinture', font=f, fill=(34, 26, 20), anchor='mm')
+    f = ImageFont.truetype(os.path.join(V, 'samurai/assets/fonts/GreatVibes-Regular.ttf'), 98)
+    ImageDraw.Draw(im).text((cx, ty + ph + 74), 'Derrière la légende', font=f, fill=(34, 26, 20), anchor='mm')
     im.save(os.path.join(HERE, 'banner.jpg'), quality=94, subsampling=0)
     # what each device shows
     P = Image.new('RGB', (1700, 1700), '#1b1b1b'); d = ImageDraw.Draw(P); g = ImageFont.truetype(os.path.join(BRAND, '..', 'assets/fonts/Inter600.ttf') if os.path.exists(os.path.join(BRAND, '..', 'assets/fonts/Inter600.ttf')) else '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 26)
