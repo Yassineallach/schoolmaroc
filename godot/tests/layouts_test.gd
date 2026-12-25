@@ -1,7 +1,8 @@
 extends Node3D
 ## 32 computer players try every layout of every round that has some. Races: enough of them have to get home in time, and no single place
 ## may throw so many into the water that the race turns into waiting. Survival rounds: they must end well before the clock does, and not in a rush at the start.
-## Points, chases and teams: places are won by reaching the goal, and the game between two teams is close.
+## Logic, rhythm and tag rounds throw racers out too, so the same holds for them.
+## Points, chases, bosses and teams: places are won by reaching the goal, and the game between two teams is close.
 ##   godot --headless --fixed-fps 60 --path . res://tests/layouts_test.tscn -- [round[:layout] ...] [v]
 ## With "v" it also prints where they fell, ten metres at a time.
 const PLACES := 20
@@ -26,13 +27,13 @@ func _ready() -> void:
 	add_child(Fx.new())
 	for id: String in ids:
 		for one in ([id] if ":" in id else range(Courses.LAYOUTS[id].size()).map(func(i): return "%s:%d" % [id, i])):
-			if Courses.base(one) in Courses.SURVIVALS:
+			if Courses.base(one) in Courses.SURVIVALS + Courses.LOGIC + Courses.RHYTHMS + Courses.TAGS:
 				for n in SIZES:
 					await last(one, n[0], n[1], verbose)
 			elif Courses.base(one) in Courses.FINALS:
 				for n in FINALISTS:
 					await crown(one, n, verbose)
-			elif Courses.base(one) in Courses.RACES:
+			elif Courses.base(one) in Courses.RACES + Courses.GLIDES:
 				await race(one, verbose)
 			else:
 				for n in SIZES:
@@ -60,7 +61,7 @@ func picks() -> void:
 		turns[str(got)] = true
 	check("everybody starts with the first layout and sees all three in the first three turns", fair)
 	check("never the same layout twice running, and not the same order for every round", not twice and turns.size() > 1)
-	check("other rounds know only one layout", G.next_layout("memory") == 0 and not G.data.layouts.has("memory"))
+	check("every round of the game has three layouts", Courses.all().all(func(x): return Courses.LAYOUTS.has(x) and Courses.LAYOUTS[x].size() == 3))
 	G.write_save()
 	var before: Dictionary = G.data.layouts.duplicate(true)
 	G.data.layouts = {}
@@ -86,7 +87,7 @@ func picks() -> void:
 			names[pill.get_node("L").text] = true
 			main.to_menu()
 			await get_tree().process_frame
-	check("the 78 names fit on the card", wide <= 0.0 and names.size() == 78, "%d names, %.0f too wide" % [names.size(), wide])
+	check("the 111 names fit on the card", wide <= 0.0 and names.size() == 111, "%d names, %.0f too wide" % [names.size(), wide])
 	main.queue_free()
 	await get_tree().process_frame
 

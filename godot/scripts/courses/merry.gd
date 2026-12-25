@@ -1,6 +1,7 @@
 extends Course
 ## Rhythm: musical chairs on a carousel. While the organ plays the floor turns and two long arms sweep over it.
 ## When the music stops, seahorses pop up. One racer each, and there are always fewer than racers.
+## Layout 1: two rings that turn against each other. Layout 2: the seahorses run off when the music stops.
 
 const R := 13.2
 const CORE := 1.7
@@ -8,10 +9,13 @@ const STAGES := 5                 # after this many stops only the promised numb
 const LOW := 0.62
 const HIGH := 7.1
 const SADDLE := 1.62
+const SEAM := 7.0                 # layout 1: here the inner ring ends and the outer one begins
+const LANES := [4.6, 7.0, 9.4, 11.8]          # layout 2: the herd runs in four lanes, every other one the other way round
 
 var now := 0.0
 var turn := 0.0
 var spin := 0.12
+var turn_in := 0.0                # the inner ring, if it has a turn of its own
 var arm := 0.0
 var arm_spin := 0.0
 var arm_y := HIGH
@@ -85,6 +89,9 @@ static func _slice(r0: float, r1: float, a0: float, a1: float) -> ArrayMesh:
 	return st.commit()
 
 func _floor(k: Kit) -> void:
+	if layout == 1:
+		_two_rings(k)
+		return
 	var g := Node3D.new()
 	var parts := []
 	for i in 16:
@@ -99,6 +106,13 @@ func _floor(k: Kit) -> void:
 		var a := TAU * i / 32.0
 		parts.append([Mats.ball(0.62, 12), Transform3D(Basis.from_scale(Vector3(1, 1.25, 0.35)).rotated(Vector3.UP, -a + PI / 2.0), Vector3(cos(a), 0, sin(a)) * (R * 0.985) + Vector3(0, -0.72, 0)), Mats.EDGE if i % 2 else Color("fffaf0")])
 	k._mesh(Mats.toy_mesh(parts), Mats.paint(), Transform3D.IDENTITY, g)
+	_bulbs(k, g)
+	var disc := CylinderShape3D.new()
+	disc.radius = R
+	disc.height = 1.0
+	k.mover(g, [{"shape": disc, "xf": Transform3D(Basis(), Vector3(0, -0.5, 0))}], func(t: float) -> Transform3D: return Transform3D(Basis(Vector3.UP, turn + spin * (t - now)), Vector3.ZERO))
+
+func _bulbs(k: Kit, g: Node3D) -> void:
 	for half in 2:
 		var bulbs := []
 		for i in range(half, 48, 2):
@@ -107,10 +121,55 @@ func _floor(k: Kit) -> void:
 		var m: StandardMaterial3D = Mats.mat(Color("fff2c0"), 0.4, 0.0, Color("ffd98a"), 1.0).duplicate()
 		k._mesh(Mats.toy_mesh(bulbs), m, Transform3D.IDENTITY, g)
 		lamps.append(m)
-	var disc := CylinderShape3D.new()
-	disc.radius = R
-	disc.height = 1.0
-	k.mover(g, [{"shape": disc, "xf": Transform3D(Basis(), Vector3(0, -0.5, 0))}], func(t: float) -> Transform3D: return Transform3D(Basis(Vector3.UP, turn + spin * (t - now)), Vector3.ZERO))
+
+## The inner ring a little lower at its rim than the outer one is high: no edge to stumble over, only a groove.
+func _two_rings(k: Kit) -> void:
+	for ring in 2:
+		var g := Node3D.new()
+		var parts := []
+		var n := 12 if ring == 0 else 20
+		for i in n:
+			var a := TAU * i / n
+			var b := TAU * (i + 1) / n
+			if ring == 0:
+				parts.append([_slice(0.0, SEAM - 0.45, a, b), Transform3D(), Color("fff1d8") if i % 2 else Color("8fe6c8")])
+				parts.append([_slice(SEAM - 0.45, SEAM - 0.05, a, b), Transform3D(), Color("ffd45e")])
+			else:
+				parts.append([_slice(SEAM + 0.05, SEAM + 0.45, a, b), Transform3D(), Mats.EDGE])
+				parts.append([_slice(SEAM + 0.45, R, a, b), Transform3D(), Color("d9ccff") if i % 2 else Color("fff1d8")])
+				# arrows show which way it runs
+				if i % 5 == 0:
+					for s in [-1.0, 1.0]:
+						parts.append([Mats.rbox(Vector3(1.5, 0.04, 0.4), 0.02), Transform3D(Basis(Vector3.UP, -a) * Basis(Vector3.UP, s * 0.7 + PI / 2), Vector3(cos(a + 0.05), 0, sin(a + 0.05)) * (10.2 + s * 0.48) + Vector3(0, 0.0, 0)), Mats.YELLOW])
+		if ring == 0:
+			parts.append([Mats.tube(SEAM - 0.05, SEAM - 0.05, 0.5, 48), Transform3D(Basis(), Vector3(0, -0.26, 0)), Color("36c79a")])
+		else:
+			parts.append([Mats.tube(R * 0.55, R * 0.96, 1.9, 48), Transform3D(Basis(), Vector3(0, -1.5, 0)), Color("8a5be8")])
+			parts.append([Mats.tube(R, R, 0.52, 64), Transform3D(Basis(), Vector3(0, -0.29, 0)), Color("ffc93d")])
+			for i in 32:
+				var a := TAU * i / 32.0
+				parts.append([Mats.ball(0.62, 12), Transform3D(Basis.from_scale(Vector3(1, 1.25, 0.35)).rotated(Vector3.UP, -a + PI / 2.0), Vector3(cos(a), 0, sin(a)) * (R * 0.985) + Vector3(0, -0.72, 0)), Mats.EDGE if i % 2 else Color("fffaf0")])
+			_bulbs(k, g)
+		k._mesh(Mats.toy_mesh(parts), Mats.paint(), Transform3D.IDENTITY, g)
+		var cols := []
+		if ring == 0:
+			var disc := CylinderShape3D.new()
+			disc.radius = SEAM
+			disc.height = 1.0
+			cols.append({"shape": disc, "xf": Transform3D(Basis(), Vector3(0, -0.5, 0))})
+		else:
+			for i in 24:
+				var hull := ConvexPolygonShape3D.new()
+				var pts := PackedVector3Array()
+				for y in [-1.0, 0.0]:
+					for e: float in [0.0, 0.5, 1.0]:
+						var a := TAU * (i + e) / 24.0
+						pts.append(Vector3(cos(a) * R, y, sin(a) * R))
+						pts.append(Vector3(cos(a) * SEAM, y, sin(a) * SEAM))
+				hull.points = pts
+				cols.append({"shape": hull, "xf": Transform3D.IDENTITY})
+		var motion := func(t: float) -> Transform3D: return Transform3D(Basis(Vector3.UP, (turn if ring else turn_in) + (spin if ring else -spin * 1.35) * (t - now)), Vector3.ZERO)
+		k.mover(g, cols, motion)
 
 ## The column in the middle is an organ with a striped roof on top, high above everybody.
 func _core(k: Kit) -> void:
@@ -188,12 +247,13 @@ func spawns(n: int) -> Array:
 # ---------------------------------------------------------------- the game
 
 func place_of(s: Dictionary, t := now) -> Vector3:
-	var a: float = s.a - (turn + spin * (t - now))
+	var a: float = s.a - (turn + spin * (t - now)) if layout != 1 or s.r > SEAM else s.a - (turn_in - spin * 1.35 * (t - now))
 	return Vector3(cos(a) * s.r, 0, sin(a) * s.r)
 
 func update(t: float, dt: float, rnd) -> void:
 	now = t + dt
 	turn += spin * dt
+	turn_in -= spin * 1.35 * dt
 	arm += arm_spin * dt
 	var playing: bool = part_ == "music" and rnd.phase in ["play", "countdown"]
 	var pace := 1.0 + 0.16 * stops
@@ -241,11 +301,16 @@ func _stop(rnd) -> void:
 	var go := ceili((alive - rnd.target) / float(maxi(1, STAGES - stops)))
 	seats = []
 	saddled = {}
+	if layout == 2:
+		_let_loose(clampi(alive - go, mini(rnd.target, alive), 32))
+		return
 	for i in clampi(alive - go, mini(rnd.target, alive), 32):
 		var best := {}
 		var room := -1.0
 		for tries in 30:
 			var s := {"a": randf() * TAU, "r": sqrt(randf_range(16.0, 136.0))}
+			if layout == 1 and absf(s.r - SEAM) < 1.0:
+				continue             # not across the groove
 			var near := 99.0
 			for o in seats:
 				near = minf(near, (Vector2.from_angle(s.a) * s.r).distance_to(Vector2.from_angle(o.a) * o.r))
@@ -256,6 +321,20 @@ func _stop(rnd) -> void:
 				break
 		best.merge({"yaw": randf() * TAU, "who": null, "up": -randf() * 0.25, "bob": randf() * TAU})
 		seats.append(best)
+
+## The herd in its lanes: the more of them, the more lanes. Neighbours run the other way round.
+func _let_loose(n: int) -> void:
+	var lanes := LANES if n > 14 else [LANES[0], LANES[1], LANES[2]]
+	var room := lanes.map(func(r): return int(TAU * r / 3.4))
+	var all: int = room.reduce(func(x, y): return x + y)
+	var left := n
+	for i in lanes.size():
+		var some := left if i == lanes.size() - 1 else mini(left, roundi(float(n) * room[i] / all))
+		var from := randf() * TAU
+		var way := (1.0 if i % 2 else -1.0) * (1.0 if stops % 2 else -1.0)
+		for j in some:
+			seats.append({"a": from + TAU * j / some, "r": lanes[i], "v": way * (2.9 + 0.35 * stops + 0.3 * i), "yaw": 0.0, "who": null, "up": -randf() * 0.25, "bob": randf() * TAU})
+		left -= some
 
 func _mount(rnd) -> void:
 	for c in rnd.contestants:
@@ -338,12 +417,17 @@ func _show(t: float, dt: float, rnd) -> void:
 		s.up = clampf(s.up + dt * (4.0 if not on else -4.0), -0.3, 1.0)
 		var size := maxf(0.001, s.up)
 		size *= 1.0 + 0.5 * sin(size * PI) * (1.0 if not on else 0.0)
+		if s.has("v"):
+			# they tire after a while, and a rider slows them down at once
+			var pace: float = s.v * (0.55 if s.who != null else clampf(part_t / 3.5, 0.35, 1.0)) * maxf(0.0, s.up)
+			s.a += pace / s.r * dt
+			s.yaw = turn + atan2(-sin(s.a - turn) * signf(s.v), cos(s.a - turn) * signf(s.v))
 		var at := place_of(s, now)
 		s.bob += dt * 5.0
-		var lift := 0.0
+		var lift := 0.0 if not s.has("v") or s.who != null or on else 0.32 * absf(sin(s.bob * 1.7))
 		if s.who != null:
 			lift = 0.3 + 0.28 * sin(s.bob - PI / 2.0)
-		var yaw: float = s.yaw - turn
+		var yaw: float = s.yaw - (turn if layout != 1 or s.r > SEAM else turn_in)
 		herd.set_instance_transform(i, Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(size, size, size)), at + Vector3(0, lift, 0)))
 		spots.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * (maxf(0.001, s.up) if s.who == null else 0.001)), at + Vector3(0, 0.03, 0)))
 		if s.who != null and saddled.has(s.who):
@@ -398,6 +482,11 @@ func bot_think(b, dt: float, t: float, think: bool) -> Vector2:
 		if mine < 0 or mine >= seats.size():
 			return b.idle_around(dt, finish_area)
 		var at := place_of(seats[mine])
+		if seats[mine].has("v"):
+			# head it off: aim at where it will be
+			var s: Dictionary = seats[mine]
+			var a: float = s.a - turn + s.v / s.r * minf(1.1, Vector2(at.x - p.x, at.z - p.z).length() / 9.0) * (0.35 + 0.75 * b.p.skill)
+			at = Vector3(cos(a) * s.r, 0, sin(a) * s.r)
 		var off := Vector2(at.x - p.x, at.z - p.z)
 		if think and off.length() < 3.2 and off.length() > 1.6 and c.grounded and randf() < 0.16 * b.p.dive:
 			c.input.dive = true

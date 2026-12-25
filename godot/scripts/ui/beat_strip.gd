@@ -49,6 +49,17 @@ func _draw() -> void:
 			"H":
 				draw_circle(c, r, UIKit.PINK)
 				draw_rect(Rect2(c + Vector2(-r * 0.6, r * 0.05), Vector2(r * 1.2, r * 0.32)), Color.WHITE)
+			"A", "B":
+				# only one half kicks: get over to the other one
+				var left := kind == "A"
+				draw_circle(c, r, Color("2f8cff") if left else Color("ff8c33"))
+				var a := (r * 0.62) * (1.0 if left else -1.0)
+				draw_colored_polygon(PackedVector2Array([c + Vector2(a, 0), c + Vector2(-a * 0.1, absf(a) * 0.9), c + Vector2(-a * 0.1, -absf(a) * 0.9)]), Color.WHITE)
+				draw_rect(Rect2(c + Vector2(minf(0.0, -a * 0.85), -absf(a) * 0.3), Vector2(absf(a) * 0.85, absf(a) * 0.6)), Color.WHITE)
+			"D":
+				draw_circle(c, r, UIKit.YELLOW if not mine else UIKit.PINK)
+				draw_circle(c, r * 0.62, Color.WHITE)
+				draw_circle(c, r * 0.3, UIKit.INK)
 			"?":
 				draw_circle(c, 21.0, Color(1, 1, 1, 0.16))
 				var q := font.get_string_size("?", HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x

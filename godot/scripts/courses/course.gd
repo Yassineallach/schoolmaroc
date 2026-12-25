@@ -104,6 +104,62 @@ func bot_think(_brain, _dt: float, _t: float, _think: bool) -> Vector2:
 
 # ---------------------------------------------------------------- shared helpers
 
+var _web: Array = []
+
+## For bots in arenas with big things in the middle: the next point on the shortest way from here to there that keeps out of all boxes.
+## `nodes` are the corners worth walking to; they have to stay the same during a round.
+func detour(from: Vector2, to: Vector2, boxes: Array, nodes: Array) -> Vector2:
+	if Course.free_way(from, to, boxes):
+		return to
+	var n := nodes.size()
+	if _web.is_empty():
+		for i in n:
+			var row := []
+			for j in n:
+				row.append(0.0 if i == j else ((nodes[i] as Vector2).distance_to(nodes[j]) if Course.free_way(nodes[i], nodes[j], boxes) else 1e6))
+			_web.append(row)
+		for k in n:
+			for i in n:
+				for j in n:
+					_web[i][j] = minf(_web[i][j], _web[i][k] + _web[k][j])
+	# how far it is from every corner to the goal, then the best corner to start with
+	var last := []
+	for j in n:
+		last.append((nodes[j] as Vector2).distance_to(to) if Course.free_way(nodes[j], to, boxes) else 1e6)
+	var best := to
+	var cost := 9e5
+	for i in n:
+		var here: float = from.distance_to(nodes[i])
+		if here < 0.9 or here > cost or not Course.free_way(from, nodes[i], boxes):
+			continue
+		for j in n:
+			var all: float = here + _web[i][j] + last[j]
+			if all < cost:
+				cost = all
+				best = nodes[i]
+	return best
+
+## Nothing between two points? A box that the first one is already in does not count.
+static func free_way(a: Vector2, b: Vector2, boxes: Array) -> bool:
+	var d := b - a
+	for r: Rect2 in boxes:
+		if r.has_point(a):
+			continue
+		var t0 := 0.0
+		var t1 := 1.0
+		for ax in 2:
+			if absf(d[ax]) < 0.0001:
+				if a[ax] < r.position[ax] or a[ax] > r.end[ax]:
+					t1 = -1.0
+				continue
+			var u: float = (r.position[ax] - a[ax]) / d[ax]
+			var v: float = (r.end[ax] - a[ax]) / d[ax]
+			t0 = maxf(t0, minf(u, v))
+			t1 = minf(t1, maxf(u, v))
+		if t0 < t1:
+			return false
+	return true
+
 static func spawn_grid(n: int, z0 := 6.0, width := 19.0, row_gap := 2.6, y := 1.2, per_row := 8) -> Array:
 	var out := []
 	for i in n:

@@ -1,10 +1,24 @@
 extends Course
 ## Tag: ticking clams sit on a few heads. Touch somebody to pass yours on. When the time is up the clams snap shut
 ## and whoever wears one is out.
+## Layout 1: islands and bridges in a shallow lagoon. The water is no danger, but it makes everybody slow.
+## Layout 2: a machine blows soap bubbles. Whoever pops into one cannot be given a clam for three seconds.
 
 const HALF := 16.0
 const CASTLES := [[-8.5, -8.5, 2.0], [8.5, -8.5, 2.0], [-8.5, 8.5, 2.0], [8.5, 8.5, 2.0], [-11.5, 0.0, 1.5], [11.5, 0.0, 1.5]]
 const WHEEL := 4.6
+## Lagoon: the four islands and the castles on them. The water is knee-deep: DEEP is where its floor lies.
+const ISLANDS := [[-10.0, -10.0], [10.0, -10.0], [-10.0, 10.0], [10.0, 10.0]]
+const ISLAND_R := 4.5
+const ISLETS := [[-10.0, -10.0, 1.5], [10.0, -10.0, 1.5], [-10.0, 10.0, 1.5], [10.0, 10.0, 1.5]]
+const DEEP := -0.3
+const WADE := 0.62
+const PLANK := 2.7
+## Bubble Shelter
+const DUNES := [[0.0, -10.5, 1.7], [10.0, -3.2, 1.7], [6.2, 8.5, 1.7], [-6.2, 8.5, 1.7], [-10.0, -3.2, 1.7], [0.0, 0.0, 1.95]]
+const BUBBLES := 6
+const SAFE := 3.0
+const POP_R := 1.15
 const REACH := 1.5
 const FAST := 1.14
 
@@ -17,6 +31,12 @@ var tick_t := 0.0
 var spin := 0.0
 var marks: Array = []
 var time := 0.0
+var castles: Array = CASTLES
+var bubbles: Array = []           # { "node", "p", "t": seconds until it is back, "size" }
+var shield := {}                  # racer -> safe until then
+var skins := {}                   # racer -> the bubble round it
+var wading := {}                  # racers in the water
+var pump: Node3D
 
 func _init() -> void:
 	mode = "survival"
@@ -27,8 +47,16 @@ func _init() -> void:
 	flyover = [Vector3(0, 24, 34), Vector3(26, 12, 4), Vector3(0, 8, -24), Vector3(-22, 8, 0), Vector3(0, 11, 24)]
 	finish_area = {"x": [-6.0, 6.0], "z": [5.0, 12.0]}
 
-func build(k: Kit, _round) -> void:
-	k.plat(Vector3(0, -0.5, 0), Vector3(HALF * 2, 1, HALF * 2), Color("ffe6c9"), Color("ffd6ae"), Mats.PURPLE)
+func arrange() -> void:
+	castles = [CASTLES, ISLETS, DUNES][layout]
+	if layout == 1:
+		finish_area = {"x": [-3.0, 3.0], "z": [9.0, 11.0]}
+
+func build(k: Kit, rnd) -> void:
+	if layout == 1:
+		_lagoon(k)
+	else:
+		k.plat(Vector3(0, -0.5, 0), Vector3(HALF * 2, 1, HALF * 2), Color("ffe6c9"), Color("ffd6ae"), Mats.PURPLE)
 	k.pillar(Vector3.ZERO, 5.0, -1, -20, Mats.PURPLE)
 	# a soft rail: you can jump over it, but you do not just slip off
 	for s in [-1.0, 1.0]:
@@ -38,8 +66,19 @@ func build(k: Kit, _round) -> void:
 			k._mesh(Mats.rbox(size, 0.42), Mats.tex_mat(Mats.stripe_tex(Mats.BLUE, Color.WHITE, 6, true), 0.35, Color.WHITE, true), Transform3D(Basis(), p))
 			k._add_shape(k.statics, k._box(size), Transform3D(Basis(), p))
 		k.bleachers(Vector3(0, -2, s * (HALF + 6)), 0.0 if s < 0 else PI, 24)
-	for c in CASTLES:
+	for c in castles.slice(0, 5 if layout == 2 else castles.size()):
 		_castle(k, Vector3(c[0], 0, c[1]), c[2])
+	if layout == 2:
+		_soap(k, rnd)
+	else:
+		_wheel(k)
+	for i in 4:
+		var a := TAU * i / 4.0 + 0.78
+		k.balloon(Vector3(cos(a) * 26, 9 + i % 2, sin(a) * 26), [Mats.YELLOW, Mats.EDGE, Mats.BLUE, Mats.MINT][i])
+	for i in 7:
+		_clam(k)
+
+func _wheel(k: Kit) -> void:
 	# a merry-go-round in the middle carries you away from trouble, or into it
 	var g := Node3D.new()
 	k.toy("table", Vector3(0, 0.27, 0), Mats.HOT, g, World.widened("props", "table", WHEEL - 4.5, 1.0, 3.5))
@@ -50,13 +89,142 @@ func build(k: Kit, _round) -> void:
 	disc.height = 0.5
 	var knob := k.fit([parts[-1]])
 	k.mover(g, [{"shape": disc, "xf": Transform3D(Basis(), Vector3(0, 0.02, 0))}] + knob, func(_t: float) -> Transform3D: return Transform3D(Basis(Vector3.UP, spin), Vector3.ZERO), {}, {"soft": true})
+	if layout == 1:
+		return
 	for i in 4:
 		k.bounce_pad(Vector3([0, 0, -5.8, 5.8][i], 0.05, [-11.5, 11.5, 0, 0][i]), Vector2(2.6, 2.6), 15.0, Vector2.ZERO, [Mats.MINT, Mats.MINT, Mats.YELLOW, Mats.YELLOW][i])
-	for i in 4:
-		var a := TAU * i / 4.0 + 0.78
-		k.balloon(Vector3(cos(a) * 26, 9 + i % 2, sin(a) * 26), [Mats.YELLOW, Mats.EDGE, Mats.BLUE, Mats.MINT][i])
-	for i in 7:
-		_clam(k)
+
+## Four islands, a merry-go-round and eight bridges. In between the water is knee-deep.
+func _lagoon(k: Kit) -> void:
+	k.plat(Vector3(0, DEEP - 0.5, 0), Vector3(HALF * 2, 1, HALF * 2), Color("8fe6ff"), Color("6fd8fb"), Mats.PURPLE, "waves")
+	var m := Mats.toy()
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_color = Color(0.10, 0.66, 1.0, 0.45)
+	m.roughness = 0.12
+	var top := PlaneMesh.new()
+	top.size = Vector2(HALF * 2 - 1.4, HALF * 2 - 1.4)
+	var water := k._mesh(top, m, Transform3D(Basis(), Vector3(0, -0.10, 0)))
+	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	k.soft(water)
+	for i in ISLANDS:
+		k.cyl_plat(Vector3(i[0], -0.3, i[1]), ISLAND_R, 0.6, Color("fff0cf"), Color("ffe2ac"), Color("ffc877"), 40)
+		k.floor_ring(Vector3(i[0], -0.09, i[1]), ISLAND_R + 0.22, 0.42, Color("f4fdff"))
+	k.floor_ring(Vector3(0, -0.09, 0), WHEEL + 0.7, 0.42, Color("f4fdff"))
+	k.cyl_plat(Vector3(0, -0.3, 0), WHEEL + 0.5, 0.6, Color("fff0cf"), Color("ffe2ac"), Color("ffc877"), 40)
+	for b in _planks():
+		var from: Vector2 = b[0]
+		var to: Vector2 = b[1]
+		var n := int(from.distance_to(to) / 0.75)
+		var turn := Basis(Vector3.UP, -(to - from).angle())
+		var parts := []
+		for i in n:
+			var at := from.lerp(to, (i + 0.5) / n)
+			parts.append([Mats.rbox(Vector3(from.distance_to(to) / n - 0.05, 0.3, PLANK), 0.09), Transform3D(turn, Vector3(at.x, -0.15, at.y)), Color("d9955c") if i % 2 else Color("e8ab70")])
+		for s in [-1.0, 1.0]:
+			for e in [0.06, 0.5, 0.94]:
+				var at := from.lerp(to, e)
+				parts.append([Mats.tube(0.2, 0.17, 0.62, 10), Transform3D(Basis(), Vector3(at.x, -0.12, at.y) + turn * Vector3(0, 0, s * (PLANK / 2.0 - 0.05))), Color("fff6e6")])
+		k._mesh(Mats.toy_mesh(parts), Mats.paint())
+		k._add_shape(k.statics, k._box(Vector3(from.distance_to(to), 0.3, PLANK)), Transform3D(turn, Vector3((from.x + to.x) / 2.0, -0.15, (from.y + to.y) / 2.0)))
+
+## From island to island, and from each of them to the middle.
+static func _planks() -> Array:
+	var out := []
+	for e in [[0, 1], [1, 3], [3, 2], [2, 0]]:
+		var a := Vector2(ISLANDS[e[0]][0], ISLANDS[e[0]][1])
+		var b := Vector2(ISLANDS[e[1]][0], ISLANDS[e[1]][1])
+		out.append([a + (b - a).normalized() * (ISLAND_R - 0.4), b - (b - a).normalized() * (ISLAND_R - 0.4)])
+	for i in ISLANDS:
+		var a := Vector2(i[0], i[1])
+		out.append([a.normalized() * WHEEL, a - a.normalized() * (ISLAND_R - 0.4)])
+	return out
+
+## Whoever stands in the water is slow, clam or not.
+func _wade(rnd) -> void:
+	for c in rnd.contestants:
+		var wet: bool = not c.hidden_out and c.status == "active" and c.global_position.y < 0.62 and c.grounded
+		if wet and not wading.has(c):
+			Fx.splash(Vector3(c.global_position.x, -0.05, c.global_position.z), Color("a8f0ff"))
+			Sfx.play("splash", c.global_position, 0.5 if c == rnd.watch else 0.15, 0.1, 1.6)
+			wading[c] = 0.0
+		elif not wet and wading.has(c) and c.grounded:
+			wading.erase(c)
+		c.speed_mul = (FAST if not holder(c).is_empty() else 1.0) * (WADE if wading.has(c) else 1.0)
+
+## The soap machine stands where the merry-go-round was. Its bubbles drift about and come back a while after they were used.
+func _soap(k: Kit, rnd) -> void:
+	pump = World.prop("tricks", "soap_machine")
+	k.root.add_child(pump)
+	k.solid([[Mats.tube(1.95, 1.95, 1.7, 28), Transform3D(Basis(), Vector3(0, 0.85, 0))], [Mats.tube(0.34, 0.34, 1.2, 12), Transform3D(Basis(), Vector3(0, 2.0, 0))], [Mats.ball(1.1, 18), Transform3D(Basis.from_scale(Vector3(1, 1, 0.2)), Vector3(0, 3.5, 0))]], Transform3D.IDENTITY, true)
+	k.floor_ring(Vector3(0, 0.02, 0), 3.2, 0.4, Color("bff2e2"))
+	for s in [-1.0, 1.0]:
+		k.bounce_pad(Vector3(s * 5.6, 0.05, 2.4), Vector2(2.6, 2.6), 15.0, Vector2.ZERO, Mats.MINT if s < 0 else Mats.YELLOW)
+	var shader := Shader.new()
+	shader.code = Interlude.BUBBLE_SHADER
+	var film := ShaderMaterial.new()
+	film.shader = shader
+	for i in BUBBLES:
+		var n := k._mesh(Mats.ball(POP_R, 26), film)
+		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		k.soft(n)
+		bubbles.append({"node": n, "p": Vector2.ZERO, "from": Vector3(0, 3.5, 0), "t": i * 0.7, "age": 0.0, "live": false})
+	for c in rnd.contestants:
+		var n := k._mesh(Mats.ball(1.25, 24), film)
+		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		k.soft(n)
+		n.visible = false
+		skins[c] = n
+
+func safe(c) -> bool:
+	return shield.get(c, 0.0) > time
+
+func _blow(dt: float, rnd) -> void:
+	pump.scale = pump.scale.lerp(Vector3.ONE, minf(1.0, dt * 5.0))
+	for b in bubbles:
+		if not b.live:
+			b.t -= dt
+			b.node.visible = false
+			if b.t <= 0.0:
+				# somewhere with room, not on top of another one
+				for tries in 20:
+					b.p = Vector2(randf_range(-13.0, 13.0), randf_range(-13.0, 13.0))
+					var free: bool = castles.all(func(c): return Vector2(c[0], c[1]).distance_to(b.p) > c[2] + 1.8)
+					if free and bubbles.all(func(o): return o == b or not o.live or o.p.distance_to(b.p) > 6.0):
+						break
+				b.live = true
+				b.age = 0.0
+				pump.scale = Vector3(1.08, 0.9, 1.08)
+				Sfx.play("pop", Vector3(0, 3, 0), 0.35, 0.1, 0.6)
+			continue
+		b.age += dt
+		var u := smoothstep(0.0, 1.6, b.age)
+		var at := Vector3(b.p.x + sin(time * 0.7 + b.p.y) * 0.4, 1.2 + 0.16 * sin(time * 2.1 + b.p.x), b.p.y + cos(time * 0.6 + b.p.x) * 0.4)
+		b.node.visible = true
+		b.node.position = (b.from as Vector3).lerp(at, u) + Vector3(0, sin(u * PI) * 3.0, 0)
+		b.node.scale = Vector3.ONE * (0.35 + 0.65 * u)
+		if u < 0.8 or rnd.phase != "play":
+			continue
+		for c in rnd.contestants:
+			if c.hidden_out or c.status != "active" or c.global_position.distance_to(b.node.position) > POP_R + 0.55:
+				continue
+			b.live = false
+			b.t = randf_range(2.5, 5.0)
+			Fx.ring(b.node.position, Color("dff6ff"), 3.4, 0.3)
+			Sfx.play("pop", b.node.position, 1.0 if c == rnd.watch else 0.4, 0.08, 1.4)
+			# a clam bites right through the soap
+			if holder(c).is_empty():
+				shield[c] = time + SAFE
+				if c == rnd.watch and c.is_player:
+					rnd.announce.emit("+SAFE!", Mats.MINT)
+			break
+	for c in skins:
+		var n: MeshInstance3D = skins[c]
+		var left: float = shield.get(c, 0.0) - time
+		n.visible = left > 0.0 and not c.hidden_out and c.status == "active"
+		if n.visible:
+			# it trembles before it bursts
+			var s := 1.0 + (0.06 * sin(time * 38.0) if left < 0.8 else 0.02 * sin(time * 9.0))
+			n.transform = Transform3D(Basis.from_scale(Vector3(s, 1.18 * (2.0 - s), s)), c.global_position + Vector3(0, 0.12, 0))
 
 func _castle(k: Kit, p: Vector3, r: float) -> void:
 	var sand := Color("ffcf87")
@@ -118,7 +286,7 @@ func spawns(n: int) -> Array:
 		var r := 6.6 if i % 2 else 13.2
 		out.append({"pos": Vector3(cos(a) * r, 1.2, sin(a) * r), "yaw": atan2(-cos(a), -sin(a))})
 	for s in out:
-		for c in CASTLES:
+		for c in castles:
 			var off := Vector2(s.pos.x - c[0], s.pos.z - c[1])
 			if off.length() < c[2] + 0.8:
 				off = off.normalized() * (c[2] + 0.9) if off.length() > 0.05 else Vector2(0, c[2] + 0.9)
@@ -145,13 +313,20 @@ func update(t: float, dt: float, rnd) -> void:
 	elif rnd.phase == "over":
 		for cl in clams:
 			_drop(cl)
+	if layout == 1:
+		_wade(rnd)
+	elif layout == 2:
+		_blow(dt, rnd)
 	_show(dt, rnd)
 
 func _deal(rnd) -> void:
-	var list: Array = rnd.contestants.filter(func(c): return c.status == "active" and not c.hidden_out)
+	var list: Array = rnd.contestants.filter(func(c): return c.status == "active" and not c.hidden_out and not safe(c))
 	list.shuffle()
-	var n := clampi(ceili(list.size() / 5.5), 1, mini(clams.size(), maxi(1, list.size() - rnd.target)))
-	for i in n:
+	if list.is_empty():
+		pause = 0.5
+		return
+	var n := clampi(ceili(rnd.alive_count() / 5.5), 1, mini(clams.size(), maxi(1, rnd.alive_count() - rnd.target)))
+	for i in mini(n, list.size()):
 		clams[i].giver = null
 		_give(clams[i], list[i], rnd, true)
 	wave += 1
@@ -211,7 +386,7 @@ func _tick(dt: float, rnd) -> void:
 		var best: Contestant = null
 		var near := REACH + (0.55 if c.state == "dive" else 0.0)
 		for o in rnd.contestants:
-			if o == c or c.is_mate(o) or o.hidden_out or o.status != "active" or not holder(o).is_empty():
+			if o == c or c.is_mate(o) or o.hidden_out or o.status != "active" or not holder(o).is_empty() or safe(o):
 				continue
 			if o == cl.giver and cl.lock > -1.2:
 				continue             # not straight back
@@ -289,11 +464,11 @@ func bot_think(b, dt: float, t: float, think: bool) -> Vector2:
 	if not mine.is_empty():
 		b.memo.hold = b.memo.get("hold", 0.0) - dt
 		var prey = b.memo.get("prey")
-		if prey == null or not is_instance_valid(prey) or prey.hidden_out or not holder(prey).is_empty() or b.memo.hold <= 0.0:
+		if prey == null or not is_instance_valid(prey) or prey.hidden_out or not holder(prey).is_empty() or safe(prey) or b.memo.hold <= 0.0:
 			prey = null
 			var cost := INF
 			for o in b.round_ref.contestants:
-				if o == c or c.is_mate(o) or o.hidden_out or o.status != "active" or not holder(o).is_empty() or o == mine.giver:
+				if o == c or c.is_mate(o) or o.hidden_out or o.status != "active" or not holder(o).is_empty() or o == mine.giver or safe(o):
 					continue
 				var k: float = me.distance_to(Vector2(o.global_position.x, o.global_position.z)) + (0.0 if o.state != "tumble" else -2.0) + randf() * 4.0 * (1.1 - b.p.skill)
 				if k < cost:
@@ -327,6 +502,15 @@ func bot_think(b, dt: float, t: float, think: bool) -> Vector2:
 				# along the rail instead of into the corner
 				flee += me.orthogonal().normalized() * signf(me.orthogonal().dot(flee) + 0.001) * 0.35
 			goal = me + flee.normalized() * 5.0
+			if layout == 1:
+				goal = _dry_way(b, me, goal, think)
+		if layout == 2 and pause <= 0.0 and not safe(c) and (flee.length() > 0.08 or fuse < 4.0) and b.p.skill > 0.25:
+			# a bubble nearby is better than running
+			var near: float = 8.0 + 4.0 * b.p.skill
+			for x in bubbles:
+				if x.live and x.age > 1.0 and me.distance_to(x.p) < near and (x.p - me).dot(flee) > -2.0:
+					near = me.distance_to(x.p)
+					goal = x.p
 	if goal == null:
 		b.retarget_t -= dt
 		if not (b.target is Vector2) or b.retarget_t <= 0.0 or me.distance_to(b.target) < 1.0:
@@ -339,7 +523,7 @@ func bot_think(b, dt: float, t: float, think: bool) -> Vector2:
 
 func _around(me: Vector2, goal: Vector2) -> Vector2:
 	var way := goal - me
-	for b in CASTLES:
+	for b in castles:
 		var c := Vector2(b[0], b[1])
 		var k := clampf((c - me).dot(way) / maxf(way.length_squared(), 0.01), 0.0, 1.0)
 		var near := me + way * k
@@ -347,3 +531,37 @@ func _around(me: Vector2, goal: Vector2) -> Vector2:
 			var side := (near - c).normalized() if near.distance_to(c) > 0.05 else way.orthogonal().normalized()
 			return c + side * (b[2] + 1.5)
 	return goal
+
+## Lagoon: dry feet are fast feet. Runs to the island that lies best for getting away, along the bridges.
+func _dry_way(b, me: Vector2, goal: Vector2, think: bool) -> Vector2:
+	var stops := [Vector2.ZERO] + ISLANDS.map(func(i): return Vector2(i[0], i[1]))
+	if b.c.global_position.y < 0.62:
+		# out of the water first, somewhere ahead
+		var best := goal
+		var cost := INF
+		for s: Vector2 in stops:
+			var k: float = me.distance_to(s) - ISLAND_R + goal.distance_to(s) * 0.7
+			if k < cost:
+				cost = k
+				best = s + (me - s).normalized() * (ISLAND_R - 1.2)
+		return best
+	if think and (not b.memo.has("stop") or me.distance_to(b.memo.stop) < 3.8 or randf() < 0.02):
+		var here := 0
+		for i in stops.size():
+			if me.distance_to(stops[i]) < me.distance_to(stops[here]):
+				here = i
+		# islands next to this one: the diagonal ones only across the middle
+		var cost := INF
+		for i in stops.size():
+			if i == here or here > 0 and i > 0 and absf(stops[i].x - stops[here].x) > 1.0 and absf(stops[i].y - stops[here].y) > 1.0:
+				continue
+			var k: float = (stops[i] as Vector2).distance_to(goal) + randf() * 3.0
+			for cl in clams:
+				if cl.who != null and cl.who != b.c:
+					k += maxf(0.0, 12.0 - Vector2(cl.who.global_position.x, cl.who.global_position.z).distance_to(stops[i]))
+			if k < cost:
+				cost = k
+				b.memo.stop = stops[i]
+	var to: Vector2 = b.memo.get("stop", goal)
+	# round the castle, not into it
+	return to + (me - to).normalized() * 2.6
