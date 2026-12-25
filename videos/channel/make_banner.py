@@ -78,8 +78,11 @@ def main():
     plate = Image.new('L', (pw * 4, ph * 4), 0); ImageDraw.Draw(plate).rounded_rectangle([0, 0, pw * 4 - 1, ph * 4 - 1], 40, fill=255); plate = plate.resize((pw, ph), Image.LANCZOS)
     im.paste(Image.new('RGB', (pw, ph), '#2B2A2A'), (cx - pw // 2, ty), plate)
     im.paste(logo, (cx - lw // 2, ty + py), logo)
-    f = ImageFont.truetype(os.path.join(V, 'samurai/assets/fonts/GreatVibes-Regular.ttf'), 98)
-    ImageDraw.Draw(im).text((cx, ty + ph + 74), 'Derrière la légende', font=f, fill=(34, 26, 20), anchor='mm')
+    # the line's visible ink is exactly as wide as the plate, so both edges line up (the font's own margins are ignored)
+    big = Image.new('L', (3400, 900), 0)
+    ImageDraw.Draw(big).text((400, 450), 'Derrière la légende', font=ImageFont.truetype(os.path.join(V, 'samurai/assets/fonts/GreatVibes-Regular.ttf'), 400), fill=255, anchor='lm')
+    big = big.crop(big.getbbox()); line = big.resize((pw, round(big.height * pw / big.width)), Image.LANCZOS)
+    im.paste(Image.new('RGB', line.size, (34, 26, 20)), (cx - pw // 2, ty + ph + 20), line)
     im.save(os.path.join(HERE, 'banner.jpg'), quality=94, subsampling=0)
     # what each device shows
     P = Image.new('RGB', (1700, 1700), '#1b1b1b'); d = ImageDraw.Draw(P); g = ImageFont.truetype(os.path.join(BRAND, '..', 'assets/fonts/Inter600.ttf') if os.path.exists(os.path.join(BRAND, '..', 'assets/fonts/Inter600.ttf')) else '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 26)
