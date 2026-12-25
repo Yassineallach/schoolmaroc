@@ -66,11 +66,11 @@ func set_end(z: float) -> void:
 ## Woods along the foot of the mountains and needles of rock: they show how big everything is.
 func _woods() -> void:
 	var trees := []
-	for k in 230:
+	for k in 160:
 		var side := -1.0 if k % 2 else 1.0
 		var clump := k / 5
 		var x := 62.0 + fposmod(clump * 17.3, 58.0)
-		var p := Vector3(side * (x + randf_range(-7, 7)), -0.6 + maxf(0.0, x - 84.0) * 0.10, 92.0 - fposmod(clump * 43.7, 372.0) + randf_range(-7, 7))
+		var p := Vector3(side * (x + randf_range(-7, 7)), -0.6 + maxf(0.0, x - 84.0) * 0.10, 92.0 - fposmod(clump * 61.3, 372.0) + randf_range(-7, 7))
 		trees.append(at(p, randf() * TAU, randf_range(0.9, 1.7)))
 	many("pine_far", trees, [Color.WHITE]).set_meta("thin", true)
 	for k in [["needle_a", Vector3(-66, -0.6, -84), 0.4, 0.95], ["needle_b", Vector3(56, -0.6, -106), 1.8, 1.1], ["needle_b", Vector3(-56, -0.6, -136), 3.0, 1.0], ["needle_a", Vector3(60, -0.6, -196), 4.0, 1.1], ["needle_b", Vector3(56, -0.6, 22), 5.0, 0.9], ["needle_a", Vector3(-58, -0.6, 96), 2.0, 0.9]]:

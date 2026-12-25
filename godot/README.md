@@ -31,16 +31,16 @@ font Fredoka, under the SIL Open Font License (see `assets/fonts/OFL.txt`).
   - Partners do not knock each other over. Someone standing close gets a fallen partner up sooner, and GRAB next to a partner is a high five that makes both a little faster for a moment.
   - Their names float over their heads, with an arrow at the edge of the screen when they are out of sight. A panel shows how each of them is doing and whether the crew would go on right now.
   - Before the show you meet your partners and can ask for others. If you are out, you watch your partners, who can still take you to the next round.
-- **Races:**
-  - *Whirly Way*: sweepers, conveyor and stepping stones.
-  - *Teeter Trouble*: seesaws, sliding walls and crumbling tiles with an island to rest on.
-  - *Hammer Heights*: hammer bridges, rolling logs, a piston corridor and bounce pads.
-  - *Rattle Doors*: five walls of doors (the real ones rattle now and then), a bridge with side winds and a climb against rolling balls.
-  - *Lighthouse Dash*: walls of light roll towards you; run from shell to shell and hide behind them.
-  - *Puffer Hop*: hop across puffer fish that go flat and dive under the weight.
-  - *Cannon Cove*: climb into a swinging cannon and fire yourself from island to island. A dotted line shows the flight and turns green when it ends on solid ground. The last one is a giant cannon aimed at a bullseye in front of the finish.
-  - *Flume Frenzy*: a 640 m water slide with bends, boost arrows, buoys and two gaps to fly over.
-  - *Tide Rush*: run across the sea floor while the water is out, and climb a rock before it comes back.
+- **Races**, each in three layouts (`Courses.LAYOUTS`). A new player gets the first one, listed here; then all three come in turn, in an order nobody knows, and never the same one twice running. The card before the round names the layout.
+  - *Whirly Way* (Boardwalk, Mill Yard, Wrecking Row): sweepers, conveyor and stepping stones.
+  - *Teeter Trouble* (Seesaw Street, Crumble Corner, Tilt Town): seesaws, sliding walls and crumbling tiles with an island to rest on.
+  - *Hammer Heights* (Three Bridges, Punch Alley, Timber Yard): hammer bridges, rolling logs, a piston corridor and bounce pads.
+  - *Rattle Doors* (Door Street, Crosswinds, Ball Alley): five walls of doors (the real ones rattle now and then), a bridge with side winds and a climb against rolling balls.
+  - *Lighthouse Dash* (Harbour Mile, Narrow Quays, Shell Drift): walls of light roll towards you; run from shell to shell and hide behind them.
+  - *Puffer Hop* (Three Shoals, Stair School, Two Channels): hop across puffer fish that go flat and dive under the weight.
+  - *Cannon Cove* (Island Hop, Ferry Fire, Chain Shot): climb into a swinging cannon and fire yourself from island to island. A dotted line shows the flight and turns green when it ends on solid ground. The last one is a giant cannon aimed at a bullseye in front of the finish.
+  - *Flume Frenzy* (River Run, Hairpins, Big Air): a 640 m water slide with bends, boost arrows, buoys and two gaps to fly over.
+  - *Tide Rush* (Rock Steps, Coral Maze, Long Haul): run across the sea floor while the water is out, and climb a rock before it comes back.
 - **Survival:**
   - *Honeycomb Havoc*: 3 floors of crumbling hex tiles.
   - *Spin Zone*: a low bar to jump and a high bar to stay under, both speeding up.
@@ -158,6 +158,7 @@ It leaves out the `tests/` and `tools/` folders, the Blender files, the preview 
 | `godot --headless --fixed-fps 60 --path godot res://tests/crews_test.tscn` | Checks the rules of the crew shows in every kind of round: points, ties, two sides, finals, high fives and help. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/crewflow_test.tscn` | Plays the crew shows in the real game: meeting the crew, other partners, being out while the crew plays on, a win by a partner. `-- fit` checks instead that the texts of all rounds leave room for the crew panel. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/falls_test.tscn -- teeter` | Runs a race and prints where the bots fall. Use it to find unfair spots. |
+| `godot --headless --fixed-fps 60 --path godot res://tests/layouts_test.tscn -- teeter:1 v` | 32 bots race a layout: 20 must be home within 80 s with no more than 4 falls each on average. `v` prints where they fall, `SEED=21` in front gives another run, `pick` checks only how layouts are chosen. Without a name: everything. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/launch_test.tscn -- hammer 28 3` | Forces a hit-pause every second and reports racers thrown at impossible speeds. |
 | `godot --path godot --rendering-method mobile res://tests/light_test.tscn` | Checks that every shared material keeps its sunlight when shadows are on. New materials should start from `Mats.toy()`; toys made of many parts should use `Mats.toy_mesh()`, which costs one draw call. |
 | `godot --path godot --rendering-method mobile res://tests/draw_test.tscn -- whirly` | Counts draw calls with and without the scenery, always without the racers, whose costumes are drawn by lot. |
@@ -200,7 +201,11 @@ build only those models, to try something out.
 - After moving an island of the lagoon, run `godot --headless --path godot res://tools/coast.tscn` and import again: it draws the
   map of the beaches that the sea needs for shallows and foam.
 - `res://tests/toys_view.tscn -- out.png lagoon day` takes a picture of every model of a world,
-  `res://tests/env_shot.tscn -- <folder> whirly tide` clean pictures of rounds without buttons.
+  `res://tests/env_shot.tscn -- <folder> whirly tide` clean pictures of rounds without buttons,
+  `res://tests/over_shot.tscn -- <folder> whirly:1` a race layout from above, stretch by stretch, and
+  `res://tests/back_shot.tscn -- <folder> bare whirly` the scenery from cameras that never move, to compare two versions.
+- Far scenery fades into the colour of the air (`veil` close by, `calm` from 75 m on, both per mood in `scripts/stage.gd`), so that the
+  course and the racers stand out. Every grandstand cheers in one colour for the same reason.
 
 The obstacles come from the same workshop: `tools/blender/world_props.py` builds `assets/worlds/props.glb`
 (`blender -b --factory-startup --python tools/blender/world_props.py -- assets/worlds/props.glb`), and `kit.toy("cannon", place, tint)`
@@ -214,6 +219,13 @@ Something that knocks racers over is ignored by the camera, because it is gone i
 `body.set_meta("stays", true)` if it can roll along with a racer.
 
 `Mats.world` decides which patterns floors and walls get, and `Trim.dress` adds awnings or snow to the edges of every platform.
+
+## New race layouts
+
+`Track` (`scripts/courses/track.gd`) lays a race from the start towards the finish: `plate`, `slope`, `gap`, `pads`, `table`, `timber`.
+Each piece writes down where computer players run and jump, and `save` puts a checkpoint in front of the next piece. A course asks
+`layout` in `arrange()`, which runs before anything is built; add the new name to `Courses.LAYOUTS`. Every round id can carry a
+layout: `whirly:2`. Then run `layouts_test`, `solid_test`, `monkey_test` and `camera_test` on it.
 
 ## Hats and extras
 
@@ -233,7 +245,7 @@ scripts/
   crew.gd          crews of two or four: names, colours, points, ranking
   goals.gd         goals of the day and the week
   kit.gd, mover.gd obstacle building blocks (platforms, sweepers, hammers, bouncers...)
-  courses/         one script per course, plus a shared hex-floor arena
+  courses/         one script per course, plus a shared hex-floor arena; track.gd lays a race piece by piece
   stage.gd         sky, sun, water, the lagoon, the mood of each round
   worlds/          the lagoon, the funfair and the mountains
   trim.gd          awnings and light bulbs, snow and icicles on the edges of platforms

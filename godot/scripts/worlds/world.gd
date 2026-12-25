@@ -14,6 +14,7 @@ uniform float rough = 0.45;
 // the air: far scenery fades into its colour, so that the racers and the course stand out in front of it
 uniform vec3 haze : source_color = vec3(1.0);
 uniform float veil = 0.0;
+uniform float calm = 0.0;
 varying vec3 own;
 void vertex() {
 	vec3 mine = OUTPUT_IS_SRGB ? INSTANCE_CUSTOM.rgb : pow(INSTANCE_CUSTOM.rgb, vec3(2.2));      // the engine hands it over as it is
@@ -21,7 +22,9 @@ void vertex() {
 	own = (OUTPUT_IS_SRGB ? COLOR.rgb : pow(COLOR.rgb, vec3(2.2))) * mix(vec3(1.0), t, COLOR.a);
 }
 void fragment() {
-	float air = veil * (0.06 + 0.94 * smoothstep(35.0, 200.0, length(VERTEX)));
+	float far = length(VERTEX);
+	// beyond the rides next to the course everything turns into quiet shapes in the colour of the air
+	float air = mix(veil * (0.06 + 0.94 * smoothstep(35.0, 200.0, far)), 1.0, calm * smoothstep(75.0, 220.0, far));
 	ALBEDO = mix(own, haze, air);
 	ROUGHNESS = rough;
 	SPECULAR = 0.4 * (1.0 - air);
@@ -42,7 +45,8 @@ uniform vec3 rock_c : source_color = vec3(1.0, 0.78, 0.55);
 uniform vec3 deep : source_color = vec3(0.30, 0.22, 0.52);      // colour of the hollows
 uniform vec3 haze : source_color = vec3(1.0);
 uniform float veil = 0.0;
-uniform float layer = 3.4;
+uniform float calm = 0.0;                                        // how quiet the far land gets
+uniform float layer = 5.6;
 uniform float ragged = 0.0;                                      // how torn the edge between snow and rock is
 uniform float gloss = 0.25;
 varying vec3 own;
@@ -65,7 +69,10 @@ void fragment() {
 	float p = fract(h * 0.5) * 2.0;
 	vec3 rock = mix(rock_a, rock_b, smoothstep(0.62 - e, 0.62 + e, p) - smoothstep(1.02 - e, 1.02 + e, p));
 	rock = mix(rock, rock_c, smoothstep(1.32 - e, 1.32 + e, p) - smoothstep(1.72 - e, 1.72 + e, p));
-	rock *= 0.86 + 0.28 * stroke;
+	// far away the layers melt into one colour
+	float far = length(VERTEX);
+	rock = mix(rock, mix(rock_a, rock_c, 0.35), 0.8 * smoothstep(0.0, 0.4, calm) * smoothstep(45.0, 130.0, far));
+	rock *= mix(0.90 + 0.20 * stroke, 1.0, smoothstep(50.0, 130.0, far));
 	rock = mix(rock, rock_c, smoothstep(0.45, 0.9, n.y) * 0.45);
 	float lawn = smoothstep(0.55, 0.85, n.y) * step(own.b, own.g * 0.72) * step(own.r, own.g * 0.92);
 	float tuft = texture(marks, at.xz / 8.5).r * lawn * (1.0 - smoothstep(60.0, 130.0, length(VERTEX)));
@@ -74,7 +81,7 @@ void fragment() {
 	col = mix(col, rock, smoothstep(0.46 - 0.03 * (1.0 - ragged), 0.54 + 0.03 * (1.0 - ragged), stone + torn * ragged));
 	float open = clamp(UV.y, 0.0, 1.0);
 	col = mix(col * mix(deep, vec3(1.0), 0.32), col, smoothstep(0.05, 0.95, open));
-	float air = veil * smoothstep(40.0, 260.0, length(VERTEX));
+	float air = mix(veil * smoothstep(40.0, 260.0, far), 1.0, calm * smoothstep(95.0, 260.0, far));
 	ALBEDO = mix(col * mix(vec3(1.0), tint, 0.0), haze, air);
 	ROUGHNESS = 0.8;
 	SPECULAR = gloss * (1.0 - air);
@@ -111,6 +118,7 @@ uniform vec3 tint : source_color = vec3(1.0);
 uniform float many = 0.0;
 uniform vec3 haze : source_color = vec3(1.0);
 uniform float veil = 0.0;
+uniform float calm = 0.0;
 varying vec3 own;
 varying float lit;
 void vertex() {
@@ -122,7 +130,8 @@ void vertex() {
 }
 void fragment() {
 	float round_ = mix(0.66, 1.0, clamp(dot(NORMAL, VIEW), 0.0, 1.0));      // a bulb, not a flat dot
-	ALBEDO = mix(own * lit * power * round_, haze, 0.7 * veil * smoothstep(30.0, 150.0, length(VERTEX)));
+	float far = length(VERTEX);
+	ALBEDO = mix(own * lit * power * round_, haze, max(0.7 * veil * smoothstep(30.0, 150.0, far), calm * smoothstep(75.0, 220.0, far)));
 }
 """
 
@@ -167,6 +176,7 @@ func set_mood(d: Dictionary) -> void:
 	for m in paints + glows:
 		m.set_shader_parameter("haze", Color(d.get("haze", d.fog)))
 		m.set_shader_parameter("veil", float(d.get("veil", 0.0)))
+		m.set_shader_parameter("calm", float(d.get("calm", 0.4)))
 
 func set_sea(y: float) -> void:
 	position.y = y
@@ -263,8 +273,8 @@ static func skin(made: Material) -> ShaderMaterial:
 	if kind == "glow":
 		m.set_shader_parameter("still", 1.0 if G.calm() else 0.0)
 	if kind == "peak":
-		m.set_shader_parameter("layer", 7.5)
-		m.set_shader_parameter("ragged", 0.55)
+		m.set_shader_parameter("layer", 12.0)
+		m.set_shader_parameter("ragged", 0.34)
 	return m
 
 func _mat(made: Material, tint: Color, many := false) -> ShaderMaterial:

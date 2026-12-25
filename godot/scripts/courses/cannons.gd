@@ -53,14 +53,14 @@ func arrange() -> void:
 func sights() -> Array:
 	if layout == 1:
 		return [
-			[Vector3(0, 10, -4), Vector3(0, 9, -16), Vector3(0, 0, -24), Vector3(0, 2, -50)],
+			[Vector3(0, 11, 4), Vector3(0, 13, -22), Vector3(0, 0, -17), Vector3(0, 1, -56)],
 			[Vector3(-4, 17, -86), Vector3(0, 15, -110), Vector3(0, 4, -102), Vector3(0, 4, -127)],
 			[Vector3(0, 15, -166), Vector3(0, 12, -178), Vector3(0, 2, -186), Vector3(0, 2, -203)],
-			[Vector3(0, 17, -226), Vector3(0, 14, -240), Vector3(0, 4, -246), Vector3(0, 2, -286)]]
+			[Vector3(0, 18, -214), Vector3(0, 17, -250), Vector3(0, 3, -240), Vector3(0, 1, -284)]]
 	if layout == 2:
 		return [
-			[Vector3(0, 9, -4), Vector3(0, 8, -14), Vector3(0, 0, -20), Vector3(0, 0, -45)],
-			[Vector3(0, 15, -58), Vector3(0, 14, -76), Vector3(0, 2, -74), Vector3(0, 3, -103)],
+			[Vector3(0, 11, 4), Vector3(0, 12, -24), Vector3(0, 0, -17), Vector3(0, 0, -50)],
+			[Vector3(0, 14, -56), Vector3(0, 18, -108), Vector3(0, 0, -78), Vector3(0, 3, -138)],
 			[Vector3(-4, 17, -174), Vector3(0, 15, -198), Vector3(0, 4, -188), Vector3(0, 4, -214)],
 			[Vector3(0, 15, -246), Vector3(0, 12, -256), Vector3(0, 2, -262), Vector3(0, 2, -276)]]
 	return [

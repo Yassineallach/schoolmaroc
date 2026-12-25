@@ -825,6 +825,9 @@ func bunting(from: Vector3, to: Vector3, sag := 1.5) -> void:
 		_post(Vector3(p.x, p.y / 2 - 1, p.z), 0.14, p.y + 2)
 
 ## Grandstand with cheering spectators. Every kind of piece is drawn in one go.
+const FANS := [["ff6fae", "ff93c3", "ffd9ea"], ["4aa8ff", "78c0ff", "d8edff"], ["ffc53d", "ffd770", "fff0c4"], ["34cfa8", "6ee0c2", "d6fbee"], ["9a72ff", "b698ff", "e8deff"], ["ff8f4f", "ffb07f", "ffe2cc"]]
+var stands := 0
+
 func bleachers(p: Vector3, rot_y := 0.0, width := 16.0) -> void:
 	var g := Node3D.new()
 	g.position = p
@@ -843,7 +846,9 @@ func bleachers(p: Vector3, rot_y := 0.0, width := 16.0) -> void:
 	soft(World.copies("common", "stand_end", [Transform3D(Basis(), Vector3(first, 0, 0)), Transform3D(Basis(), Vector3(last, 0, 0))], [pair[0], pair[1]], g))
 	for x in [lerpf(first, last, 0.2), lerpf(first, last, 0.8)]:
 		_column(Vector3(x, 0, -2.2), 0.8, -0.55, -26.0 - p.y, pair[1], g)
-	var cols := [Color("ff6fae"), Color("ffd23f"), Color("4cc9f0"), Color("3ccf7a"), Color("8b5cf6"), Color("ff8c42"), Color("fff3dc")]
+	# every stand is a fan club with a colour of its own: from far away one calm patch instead of confetti
+	var cols: Array = FANS[stands % FANS.size()]
+	stands += 1
 	var kinds: Array = {"fair": ["fan_a", "fan_b"], "alps": ["fan_w", "fan_v"]}.get(Mats.world, ["fan_a", "fan_c", "fan_b"])
 	var seats := []
 	var groups := []
@@ -853,7 +858,7 @@ func bleachers(p: Vector3, rot_y := 0.0, width := 16.0) -> void:
 		for i in per:
 			var k := row * per + i
 			var g_i := (k * 7 + row) % 5 % kinds.size()
-			groups[g_i].append(cols[(k * 5 + row) % cols.size()])
+			groups[g_i].append(Color(cols[[0, 1, 0, 0, 2, 1, 0][(k * 5 + row) % 7]]))
 			seats.append([Vector3(rows[i].origin.x, row + 1.24, -row * 2 + 0.1), randf() * 6.0, g_i, groups[g_i].size() - 1])
 	var crowd: Array[MultiMesh] = []
 	for i in kinds.size():

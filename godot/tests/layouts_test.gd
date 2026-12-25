@@ -50,7 +50,7 @@ func picks() -> void:
 	var before: Dictionary = G.data.layouts.duplicate(true)
 	G.data.layouts = {}
 	G.load_save()
-	check("the game remembers after a restart", G.data.layouts.keys() == before.keys() and before.keys().all(func(k): return Array(G.data.layouts[k]).map(func(x): return int(x)) == Array(before[k])) and G.next_layout("whirly") != int(before.whirly[-1]))
+	check("the game remembers after a restart", G.data.layouts.size() == before.size() and before.keys().all(func(k): return Array(G.data.layouts[k]).map(func(x): return int(x)) == Array(before[k])) and G.next_layout("whirly") != int(before.whirly[-1]))
 	G.data = kept
 	G.write_save()
 	var main = load("res://scenes/main.tscn").instantiate()

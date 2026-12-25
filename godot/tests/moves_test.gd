@@ -226,9 +226,8 @@ func _sec(s: float) -> void:
 
 ## Rays through a grid of 16 x 9 points: the share that meets something of the course within 150 m.
 func _flights() -> void:
-	for id: String in Courses.all():
-		if OS.has_environment("ONLY") and not id in OS.get_environment("ONLY").split(","):
-			continue
+	# ONLY=teeter,whirly:2 in front of the command looks at these rounds and layouts only
+	for id: String in (Array(OS.get_environment("ONLY").split(",")) if OS.has_environment("ONLY") else Courses.all()):
 		main.start_practice(id)
 		p = main.player
 		await _sec(0.1)

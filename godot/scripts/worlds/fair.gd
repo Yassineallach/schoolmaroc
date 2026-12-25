@@ -113,19 +113,20 @@ func _sweets() -> void:
 	toy("popcorn", at(Vector3(-52, 0.6, 88), 2.6, 1.1))
 	var stems := []
 	var tints := []
-	for p in [Vector3(60, 0, -18), Vector3(-58, 0, -34), Vector3(-26, 0, -104), Vector3(29, 0, -108), Vector3(-60, 0, -18), Vector3(70, 0, -70), Vector3(27, 0, -196), Vector3(-28, 0, -204), Vector3(36, 0, 52), Vector3(-30, 0, 66), Vector3(8, 0, 74), Vector3(54, 0, 92), Vector3(-40, 0, 108), Vector3(18, 0, 92)]:
+	# few and in groups of two or three: the eye needs empty water between them
+	for p in [Vector3(-58, 0, -30), Vector3(-63, 0, -20), Vector3(68, 0, -66), Vector3(27, 0, -196), Vector3(32, 0, -203), Vector3(-30, 0, 66), Vector3(-38, 0, 72), Vector3(54, 0, 92)]:
 		stems.append(at(p, -signf(p.x) * 0.5, 0.75 + 0.35 * fposmod(p.z * 0.37, 1.0)))
 		tints.append(SWEET[stems.size() % 6])
 	many("lolly", stems, tints)
 	var fluff := []
-	for p in [Vector3(36, 0, -30), Vector3(-37, 0, -44), Vector3(-34, 0, -120), Vector3(44, 0, -76), Vector3(-66, 0, -140), Vector3(68, 0, -140), Vector3(-44, 0, 8), Vector3(52, 0, 6), Vector3(-10, 0, 84)]:
+	for p in [Vector3(-36, 0, -128), Vector3(-43, 0, -134), Vector3(46, 0, -80), Vector3(-44, 0, 8), Vector3(52, 0, 6), Vector3(-10, 0, 84)]:
 		fluff.append(at(p, p.x, 0.85 + 0.3 * fposmod(p.z * 0.61, 1.0)))
 	fluff.shuffle()
 	many("floss", fluff, [Color("ff8ccb"), Color("7fd2ff"), Color("8ff0d0"), Color("ffe27a")]).set_meta("thin", true)
-	for k in 9:
+	for k in 5:
 		var side := -1.0 if k % 2 else 1.0
 		var n := toy("donut", Transform3D(), [Color("ff8cc6"), Color("8a5a3c"), Color("9ff0d8"), Color("ffe08a")][k % 4])
-		n.position = Vector3(side * randf_range(23, 44), 0.3, 40 - k * 27)
+		n.position = Vector3(side * randf_range(23, 44), 0.3, 36 - k * 50)
 		n.rotation = Vector3(randf_range(-0.16, 0.16), randf() * TAU, randf_range(-0.16, 0.16))
 		floats.append([n, 0.3, randf() * TAU])
 	# the orange hero takes a turn in a tea cup
@@ -152,11 +153,12 @@ func _promenade() -> void:
 	var posts := []
 	for side in [-1.0, 1.0]:
 		for i in 9:
-			posts.append(at(Vector3(side * 29.0, 0, 18 - i * 26), 0.0 if side < 0 else PI, 1.25))
+			if i % 3 < 2:                  # two lamps with a string between them, then a gap
+				posts.append(at(Vector3(side * 29.0, 0, 18 - i * 26), 0.0 if side < 0 else PI, 1.25))
 	many("lamp", posts, [Color.WHITE])
 	var ropes := []
 	for side in [-1.0, 1.0]:
-		for i in 8:
+		for i in [0, 3, 6]:
 			ropes.append(Transform3D(Basis(), Vector3(side * 29.0, 11.0, 18 - i * 26)))
 	many("garland", ropes, [Color.WHITE])
 	for k in 5:
@@ -165,7 +167,7 @@ func _promenade() -> void:
 
 func _sky() -> void:
 	var up := []
-	for k in 46:
+	for k in 20:
 		up.append(Transform3D())
 		# they rise beside the course, never in front of the camera
 		lift.append([(-1.0 if k % 2 else 1.0) * randf_range(30, 140), randf_range(-240, 90), randf_range(0.7, 1.7), randf() * 90.0, randf_range(0.8, 1.5)])
@@ -189,7 +191,7 @@ func _sky() -> void:
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
 	mm.mesh = Mats.ball(0.5, 6)
-	mm.instance_count = 3 * SPARKS
+	mm.instance_count = 2 * SPARKS
 	rockets = MultiMeshInstance3D.new()
 	rockets.multimesh = mm
 	var fm := Mats.toy()
@@ -201,10 +203,10 @@ func _sky() -> void:
 	rockets.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	rockets.custom_aabb = AABB(Vector3(-250, 0, -350), Vector3(500, 200, 250))
 	add_child(rockets)
-	for k in 3:
+	for k in 2:
 		bursts.append({"p": Vector3.ZERO, "t": 3.1, "late": 1.0 + k * 1.7, "col": GOLD, "size": 10.0})
 
-const SPARKS := 54
+const SPARKS := 40
 const MOON := """
 shader_type spatial;
 render_mode unshaded, fog_disabled, blend_add, depth_draw_never, cull_disabled;
@@ -287,7 +289,7 @@ func _fireworks(dt: float) -> void:
 	rockets.visible = not G.calm()
 	if not rockets.visible:
 		return
-	for k in 3:
+	for k in 2:
 		var b: Dictionary = bursts[k]
 		b.t += dt
 		if b.t > 3.0:
@@ -302,10 +304,10 @@ func _fireworks(dt: float) -> void:
 			var dir := Vector3(sqrt(1.0 - y * y) * cos(a), y, sqrt(1.0 - y * y) * sin(a))
 			var age: float = maxf(b.t, 0.0)
 			var p: Vector3 = b.p + dir * b.size * (1.0 - exp(-2.6 * age)) + Vector3(0, -2.2 * age * age, 0)
-			var s := 0.001 if b.t < 0.0 else 1.9 * (1.0 - smoothstep(0.9, 2.9, age + 0.4 * fposmod(i * 0.37, 1.0)))
+			var s := 0.001 if b.t < 0.0 else 2.3 * (1.0 - smoothstep(0.9, 2.9, age + 0.4 * fposmod(i * 0.37, 1.0)))
 			rockets.multimesh.set_instance_transform(k * SPARKS + i, Transform3D(Basis.from_scale(Vector3.ONE * maxf(s, 0.001)), p))
 			rockets.multimesh.set_instance_color(k * SPARKS + i, (b.col as Color).lightened(0.55 if i % 3 == 0 else 0.15))
 
 func apply_quality(q: String) -> void:
 	super(q)
-	lanterns.multimesh.visible_instance_count = 16 if q == "low" else -1
+	lanterns.multimesh.visible_instance_count = 10 if q == "low" else -1
