@@ -193,10 +193,13 @@ func _change_weather(slowly: bool) -> void:
 		_air.fog_light_color = tint.call("haze")
 		_air.ambient_light_color = tint.call("fill")
 		_air.ambient_light_energy = lerpf(from.soft, to.soft, k)
-		for key: String in ["cream", "rose", "shade", "deep", "glow"]:
+		for key: String in ["cream", "rose", "shade", "deep", "glow", "haze"]:
 			_sea.set_shader_parameter(key, tint.call(key))
-		for key: String in ["stars", "clear"]:
+		for key: String in ["stars", "clear", "veil"]:
 			_sea.set_shader_parameter(key, lerpf(from.get(key, 0.0), to.get(key, 0.0), k))
+		_air.fog_depth_begin = lerpf(from.get("near", 24.0), to.get("near", 24.0), k)
+		_air.fog_depth_end = lerpf(from.get("far", 150.0), to.get("far", 150.0), k)
+		_air.fog_depth_curve = lerpf(from.get("curve", 2.4), to.get("curve", 2.4), k)
 		_sun.light_color = tint.call("sun")
 		_sun.light_energy = lerpf(from.bright, to.bright, k)
 	if slowly:

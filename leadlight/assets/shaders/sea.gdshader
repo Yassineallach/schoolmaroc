@@ -11,6 +11,8 @@ uniform vec3 deep : source_color = vec3(0.19, 0.53, 0.73);  // the gaps
 uniform vec3 glow : source_color = vec3(1.0, 0.66, 0.36);
 uniform float drift = 1.0;
 uniform float stars = 0.0;
+uniform vec3 haze : source_color = vec3(1.0);
+uniform float veil = 0.0;  // how much of the far sky goes under in the haze
 uniform float clear = 0.0;  // how much of the cloud is gone
 varying vec3 place;
 
@@ -27,7 +29,7 @@ void vertex() {
 
 void fragment() {
 	vec2 p = place.xz * mat2(vec2(0.0128, -0.0036), vec2(0.0036, 0.0128)) + vec2(TIME * 0.0004 * drift, 0.0);
-	vec4 b = texture(banks, p, -0.6);
+	vec4 b = texture(banks, p, -0.6 + 4.0 * veil);
 	vec3 wide = texture(noise, place.xz * 0.0031 + 0.13).rgb;
 	vec3 fine = texture(noise, place.xz * 0.05).rgb;
 	// Open sky, paler where cloud is near, with long faint streaks.
@@ -41,5 +43,7 @@ void fragment() {
 	bank = mix(bank, mix(rose, cream, 0.15 + 0.75 * warm), smoothstep(0.38, 0.78, b.r + 0.18 * warm));
 	bank = mix(bank, mix(glow, cream, 0.45), 0.8 * b.a);
 	bank *= 0.96 + 0.08 * fine.r;
-	ALBEDO = mix(sky, bank, smoothstep(0.2, 0.75, b.b - clear * (0.5 + 0.9 * smoothstep(0.62, 0.4, wide.g))));
+	float soft = veil * 0.45;
+	ALBEDO = mix(sky, bank, smoothstep(0.2 - soft, 0.75 + soft, b.b + 2.0 * soft * (fine.g + wide.b - 1.0) - clear * (0.5 + 0.9 * smoothstep(0.62, 0.4, wide.g))));
+	ALBEDO = mix(ALBEDO, haze, veil * smoothstep(30.0, 110.0, -VERTEX.z));
 }

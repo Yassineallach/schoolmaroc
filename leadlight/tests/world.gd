@@ -280,6 +280,16 @@ func _drawn() -> void:
 				check(_in_sight(a, plot, a.altar(id)), "%s: pane %s can be seen from where the camera rests" % [who, id])
 		for t: Dictionary in plot.woods:
 			check(a.island_at(t.at) == i and not a.can_stand(t.at), "%s: the wood at %s is on it, and too thick to walk through" % [who, t.at - plot.centre])
+		for g: Dictionary in plot.part("greens"):
+			for t in plot.woods + plot.clumps:
+				check(not t.has("sown") or (t.at as Vector2).distance_to(plot.centre + g.at) > g.r, "%s: nothing is sown on its lawn at %s" % [who, g.at])
+		for g: Dictionary in plot.part("vistas"):
+			for o: Dictionary in g.each:
+				for j in Atlas.SPOTS.size():
+					var off: Vector2 = plot.centre + o.at - Atlas.SPOTS[j].at
+					check(off.length() > Atlas.rim(j, off.angle()) + o.r, "%s: the far island at %s keeps clear of island %d" % [who, o.at, j])
+				for b: Array in a.bridges:
+					check((plot.centre + o.at).distance_to(Geometry2D.get_closest_point_to_segment(plot.centre + o.at, b[0], b[1])) > o.r, "%s: the far island at %s lies under no bridge" % [who, o.at])
 		var taken: Array = plot.blocks()
 		for id: String in Levels.by_island[i]:
 			taken.append(Vector3(a.altar(id).x, a.altar(id).y, 0.75))
@@ -307,9 +317,9 @@ func _in_sight(a: Atlas, plot: Plot, p: Vector2) -> bool:
 		if a.height(q) > up:
 			return false
 		for g: Dictionary in plot.part("henges").filter(func(each: Dictionary) -> bool: return each.get("great", false)):
-			for n: int in g.n:
-				var foot: Vector2 = plot.centre + g.at + Vector2.from_angle(TAU * (n + 0.5) / g.n) * g.r
-				if q.distance_to(foot) < 1.0 and up < a.height(foot) + 3.4:
+			for stone in Plot.stones_of(g):
+				var foot := plot.centre + stone
+				if q.distance_to(foot) < 1.0 and up < a.height(foot) + 3.4 * g.get("tall", 1.0):
 					return false
 		for t: Dictionary in plot.woods:
 			if absf(q.y - t.at.y) < 0.16 and absf(q.x - t.at.x) < t.size and up < a.height(t.at) + 3.6 * t.size:

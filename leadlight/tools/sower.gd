@@ -14,7 +14,7 @@ var quarter := {}  # the houses that settle.gd is about to add
 var grown := 1.0  # young trees are smaller
 var sights: Array[Vector3] = []  # landmarks no tree may cover: x, z and how high to look
 
-const PLAIN: Array[String] = ["ways", "terraces", "stairs", "shafts", "rubble", "islets", "groves", "paved", "walls", "villas", "yards", "parapets", "rocks", "fences", "gates", "piers", "rinks", "solid", "hedges", "garlands", "pales", "ramparts", "rails", "drifts", "stream", "crossings", "lakes"]
+const PLAIN: Array[String] = ["ways", "terraces", "stairs", "shafts", "rubble", "islets", "groves", "paved", "walls", "villas", "yards", "parapets", "rocks", "fences", "gates", "piers", "rinks", "solid", "hedges", "garlands", "pales", "ramparts", "rails", "drifts", "stream", "crossings", "lakes", "greens", "vistas"]
 
 
 func _ready() -> void:
@@ -147,6 +147,8 @@ func _firm() -> Array[Vector3]:
 			if e is Dictionary and e.has("at"):
 				var wide: float = e.r if e.get("r") is float else 1.2
 				add.call(e.at, wide + 0.4)
+	for g: Dictionary in p.part("greens"):  # lawns that stay open
+		add.call(g.at, g.r)
 	for t: Dictionary in p.drawn.things:
 		add.call(t.at, Atlas.GIRTH[t.kind] * t.size * 0.8)
 	for t in p.woods:

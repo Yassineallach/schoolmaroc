@@ -359,6 +359,14 @@ func ring_of(g: Dictionary) -> Array[Vector3]:
 	return out
 
 
+## Where the stones of a ring stand, from its middle. "turn" is how far on the first one is, in steps.
+static func stones_of(g: Dictionary) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for k: int in g.n:
+		out.append(g.at + Vector2.from_angle(TAU * (k + g.get("turn", 0.5)) / g.n) * g.r)
+	return out
+
+
 ## Circles nobody can walk through, as (x, z, radius).
 func blocks() -> Array[Vector3]:
 	var out: Array[Vector3] = []
@@ -398,9 +406,8 @@ func blocks() -> Array[Vector3]:
 	for t: Dictionary in part("toadhouses"):
 		out.append(Vector3(centre.x + t.at.x, centre.y + t.at.y, t.r * 1.05))
 	for g: Dictionary in part("henges"):
-		for k: int in g.n:
-			var foot: Vector2 = centre + g.at + Vector2.from_angle(TAU * (k + 0.5) / g.n) * g.r
-			out.append(Vector3(foot.x, foot.y, 1.25 if g.get("great", false) else 0.5))
+		for foot in stones_of(g):
+			out.append(Vector3(centre.x + foot.x, centre.y + foot.y, 1.25 if g.get("great", false) else 0.5))
 	for g: Dictionary in part("slabs"):
 		for s in ring_of(g):
 			out.append(Vector3(s.x, s.y, s.z * 0.62))

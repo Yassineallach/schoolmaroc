@@ -74,7 +74,7 @@ func build(root: Node3D, kits: Dictionary, places: Dictionary, town: Dictionary,
 			"mounds": _mound, "huts": _hut, "turrets": _turret, "arches": _arch, "aqueducts": _aqueduct, "ferries": _ferry, "sluices": _sluice, "waders": _wader,
 			"icefalls": _icefall, "igloos": _igloo, "auroras": _aurora, "ships": _ship, "castles": _castle,
 			"mosaics": _mosaic, "dunes": _dune, "crucibles": _crucible, "ribs": _rib, "screens": _screen, "rosettes": _rosette, "easels": _easel,
-			"villas": _villa, "rocks": _outpost, "slabs": _slabs, "islets": _islets, "rubble": _rubble, "shafts": _shafts, "moorings": _mooring}
+			"villas": _villa, "rocks": _outpost, "slabs": _slabs, "islets": _islets, "vistas": _vistas, "rubble": _rubble, "shafts": _shafts, "moorings": _mooring}
 	for kind: String in one:
 		for each: Dictionary in _plot.part(kind):
 			one[kind].call(each)
@@ -378,47 +378,75 @@ func _islets(g: Dictionary) -> void:
 	var from := pivot if still else Vector3.ZERO
 	for o: Dictionary in g.each:
 		var at := from + _v(o.at - middle, 0)
-		var n := maxi(8, roundi(o.r * 5.5))
-		var long: float = o.r * o.get("deep", 1.5)
-		var shares := PackedFloat32Array()
-		for k in n:
-			shares.append(_rng.randf_range(0.8, 1.12))
-		var rings: Array = []
-		var rows := 5
-		for row in rows:
-			var high: Array[Vector3] = []
-			var low: Array[Vector3] = []
-			for k in n:
-				var way: Vector2 = Vector2.from_angle(TAU * k / n) * o.r * shares[k]
-				var f0 := float(row) / rows
-				var f1 := float(row + 1) / rows
-				high.append(at + _v(way * (1.0 - pow(f0, 1.4)) * (1.0 if row == 0 else 0.98), -long * f0))
-				var tip := row == rows - 1
-				low.append(at + _v(way * (0.0 if tip else (1.0 - pow(f0, 1.4)) * _rng.randf_range(0.86, 1.0)), -long * (f1 + (0.0 if tip else _rng.randf_range(-0.05, 0.05)))))
-			rings.append(high)
-			rings.append(low)
-		_skin(rock, rings, false, 5.0)
-		var round_ := maxi(5, roundi(o.r * 3.0))
-		for k in round_:
-			var way := Vector2.from_angle(TAU * (k + _rng.randf_range(-0.2, 0.2)) / round_)
-			_b.clad(places, Vector2(at.x, at.z) + way * o.r * 0.86, way, at.y - 0.06, o.r * _rng.randf_range(0.8, 1.3), TAU * o.r / round_ * 1.25, _rng.randf_range(0.6, 1.0), _rng)
-		for k in n:
-			grass.tri(at, rings[0][k], rings[0][(k + 1) % n], Color.WHITE)
-		for t: Array in o.get("trees", []):
-			var id: String = {"pine": "Pine_5", "tree": "CommonTree_5", "twisted": "TwistedTree_1", "bush": "Bush_Common"}[t[0]]
-			_b._put(places, id, at + _v(t[1] * o.r, -0.05), t[2] * {"bush": 0.62, "twisted": 0.2}.get(t[0], 0.42), _rng.randf() * TAU)
+		_lump(o, at, grass, rock, places)
 	if still:
 		return
 	var own: Dictionary = _b.mats[_plot.island]
 	var root := Moving.new(Transform3D(Basis.IDENTITY, pivot), {"kind": "rock", "size": 0.012, "bob": 0.22, "phase": middle.x})
-	for m: MeshInstance3D in [grass.node(own.ground, false), rock.node(_rock())]:
+	_far_off(root, {"grass": grass, "rocks": rock}, places, true)
+	_root.add_child(root)
+
+
+## Adds the meshes and models of islands that float free. Their rock casts no shadow, and their trees only if "shady".
+func _far_off(root: Node3D, kits: Dictionary, places: Dictionary, shady: bool) -> void:
+	var own: Dictionary = _b.mats[_plot.island]
+	for id: String in kits:
+		if kits[id].is_empty():
+			continue
+		var m: MeshInstance3D = kits[id].node(own.ground, false) if id == "grass" else kits[id].node(_rock() if id == "rocks" else own[id])
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(m)
 	for id: String in places:
 		var list: Array[Transform3D] = []
 		list.assign(places[id])
-		root.add_child(_b.models.many(id, list, own))
-	_root.add_child(root)
+		root.add_child(_b.models.many(id, list, own, shady))
+
+
+## Islands that nobody can reach, far below or beyond, which fade into the haze. The "ruins" on them are those of Gothic.
+func _vistas(g: Dictionary) -> void:
+	var kits := {"grass": MeshKit.new(), "rocks": MeshKit.new()}
+	for id: String in ["dressed", "slate", "brick", "glass", "light"]:
+		kits[id] = MeshKit.new()
+	var places := {}
+	for o: Dictionary in g.each:
+		var at := _v(_plot.centre + o.at, _h - o.drop)
+		_lump(o, at, kits.grass, kits.rocks, places)
+		for v: Dictionary in o.get("ruins", []):
+			Gothic.new(kits, 40 + int(o.r * 10)).build(v, Transform3D(Basis(Vector3.UP, v.turn), at + _v(v.at * o.r, v.get("up", 0.0) - 0.1)))
+	_far_off(_root, kits, places, false)
+
+
+## One small island with its rock, its grass and its trees.
+func _lump(o: Dictionary, at: Vector3, grass: MeshKit, rock: MeshKit, places: Dictionary) -> void:
+	var n := maxi(8, roundi(o.r * 5.5))
+	var long: float = o.r * o.get("deep", 1.5)
+	var shares := PackedFloat32Array()
+	for k in n:
+		shares.append(_rng.randf_range(0.8, 1.12))
+	var rings: Array = []
+	var rows := 5
+	for row in rows:
+		var high: Array[Vector3] = []
+		var low: Array[Vector3] = []
+		for k in n:
+			var way: Vector2 = Vector2.from_angle(TAU * k / n) * o.r * shares[k]
+			var f0 := float(row) / rows
+			var f1 := float(row + 1) / rows
+			high.append(at + _v(way * (1.0 - pow(f0, 1.4)) * (1.0 if row == 0 else 0.98), -long * f0))
+			var tip := row == rows - 1
+			low.append(at + _v(way * (0.0 if tip else (1.0 - pow(f0, 1.4)) * _rng.randf_range(0.86, 1.0)), -long * (f1 + (0.0 if tip else _rng.randf_range(-0.05, 0.05)))))
+		rings.append(high)
+		rings.append(low)
+	_skin(rock, rings, false, 5.0)
+	var round_ := maxi(5, roundi(o.r * 3.0))
+	for k in round_:
+		var way := Vector2.from_angle(TAU * (k + _rng.randf_range(-0.2, 0.2)) / round_)
+		_b.clad(places, Vector2(at.x, at.z) + way * o.r * 0.86, way, at.y - 0.06, o.r * _rng.randf_range(0.8, 1.3), TAU * o.r / round_ * 1.25, _rng.randf_range(0.6, 1.0), _rng)
+	for k in n:
+		grass.tri(at, rings[0][k], rings[0][(k + 1) % n], Color.WHITE)
+	for t: Array in o.get("trees", []):
+		var id: String = {"pine": "Pine_5", "tree": "CommonTree_5", "twisted": "TwistedTree_1", "bush": "Bush_Common"}[t[0]]
+		_b._put(places, id, at + _v(t[1] * o.r, -0.05), t[2] * {"bush": 0.62, "twisted": 0.2}.get(t[0], 0.42), _rng.randf() * TAU)
 
 
 ## Broken rock that floats round the rim: "n" pieces from one angle to another, as steps of 96.
@@ -858,10 +886,11 @@ func _henge(g: Dictionary) -> void:
 
 ## The same as huge rough blocks, chipped at the top and overgrown.
 func _megaliths(g: Dictionary) -> void:
+	var stones := Plot.stones_of(g)
 	for k: int in g.n:
-		var a: float = TAU * (k + 0.5) / g.n
-		var foot := _at(g.at + Vector2.from_angle(a) * g.r) - Vector3(0, 0.12, 0)
-		var tall: float = [3.5, 2.7, 3.1][k % 3]
+		var a: float = (stones[k] - g.at).angle()
+		var foot := _at(stones[k]) - Vector3(0, 0.12, 0)
+		var tall: float = [3.5, 2.7, 3.1][k % 3] * g.get("tall", 1.0)
 		_places.get_or_add("Story_Block_%d" % (1 + k % 3), []).append(Transform3D(Basis(Vector3.UP, -a + _rng.randf_range(-0.3, 0.3)).scaled_local(Vector3(3.7, tall, 3.6)), foot))
 		for j in 3:
 			_b._put(_places, "Bush_Common", foot + Vector3(cos(a + 2.1 * j), 0.1, sin(a + 2.1 * j)) * 1.35, _rng.randf_range(0.25, 0.42), a + j)
