@@ -49,6 +49,8 @@ func build(root: Node3D, kits: Dictionary, places: Dictionary, town: Dictionary,
 		root.add_child(_top(t))
 		if t.face == "rock":
 			root.add_child(_crag(t))
+		elif t.face == "white":
+			_white(t)
 		else:
 			_terrace(t)
 		await _b._breathe()
@@ -164,6 +166,47 @@ func _terrace(t: Dictionary) -> void:
 			var p := a + way * long * (j + 0.5) / caps
 			if not _plot._on_steps(p, 0.1):
 				kit.box(_v(p, _h + t.rise - 0.05), Vector3(long / caps - 0.02, 0.17, 0.56), STONE.lightened(_rng.randf_range(0.02, 0.14)), turn)
+
+
+## A white wall round a terrace, open where a stair arrives.
+func _white(t: Dictionary) -> void:
+	_built += 1
+	var made := Arcade.new(_kits, _plot.island * 1000 + _built)
+	var edge: PackedVector2Array = t.edge
+	var turning := 1.0 if Geometry2D.is_polygon_clockwise(edge) else -1.0
+	for k in edge.size():
+		var a := edge[k]
+		var b := edge[(k + 1) % edge.size()]
+		var out := (b - a).normalized().orthogonal() * -turning
+		# The wall runs along the x of its frame, which must look out along z.
+		if Vector2(out.y, -out.x).dot(b - a) < 0:
+			var swap := a
+			a = b
+			b = swap
+		var long := a.distance_to(b)
+		if long < 0.02:
+			continue
+		var way := (b - a) / long
+		var cuts: Array = [[0.0, long]]
+		for s: Dictionary in _plot.part("stairs"):
+			var top: Vector2 = _plot.centre + s.top
+			if absf(s.high - t.rise) < 0.01 and top.distance_to(Geometry2D.get_closest_point_to_segment(top, a, b)) < 0.3:
+				var x := (top - a).dot(way)
+				cuts = [[0.0, x - s.wide / 2 - 0.28], [x + s.wide / 2 + 0.28, long]]
+		for c: Array in cuts:
+			if c[1] - c[0] < 0.05:
+				continue
+			var inside: Vector2 = a + way * (c[0] + c[1]) / 2 - out * 0.6
+			var high: bool = _plot.rise(inside) > t.rise + 0.1
+			var tall: float = t.rise - t.low
+			made.wall(Transform3D(Basis(_v(way, 0), Vector3.UP, _v(out, 0)), _v(a + way * c[0], _h + t.low)), c[1] - c[0], tall, tall, not high, out.y < -0.5 or _at_rim(a, b))
+		if a.distance_to(_plot.centre) < Atlas.rim(_plot.island, (a - _plot.centre).angle()) - 0.5 and _plot.rise(a - out * 0.3 + way * 0.3) < t.rise + 0.1:
+			made.pillar(_v(a - out * 0.12, _h + t.rise), false)
+
+
+func _at_rim(a: Vector2, b: Vector2) -> bool:
+	var mid := (a + b) / 2 - _plot.centre
+	return mid.length() > Atlas.rim(_plot.island, mid.angle()) - 0.6
 
 
 ## The bare rock under a terrace: a skin of ledges that bulges out below the grass.
@@ -379,6 +422,10 @@ func _shafts(g: Dictionary) -> void:
 func _stairs(s: Dictionary) -> void:
 	var kit: MeshKit = _kits.dressed
 	var foot: Vector2 = _plot.centre + s.foot
+	if s.get("white", false):
+		_built += 1
+		Arcade.new(_kits, _plot.island * 1000 + _built).stairs(_v(foot, _h + s.get("low", 0.0)), _v(_plot.centre + s.top, _h + s.high), s.wide)
+		return
 	var way: Vector2 = s.top - s.foot
 	var low: float = _h + s.get("low", 0.0)
 	var rise: float = s.high - s.get("low", 0.0)
@@ -789,7 +836,7 @@ func _clay() -> Town:
 
 
 func _villa(v: Dictionary) -> void:
-	_raise(v, _v(_plot.centre + v.at, _h) if v.get("over", false) else _at(v.at))
+	_raise(v, _v(_plot.centre + v.at, _h + v.get("rise", 0.0)) if v.get("over", false) else _at(v.at))
 
 
 func _raise(v: Dictionary, at: Vector3) -> void:

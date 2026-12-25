@@ -116,7 +116,7 @@ func _corners(at: Vector2, span: Vector2, turn: float) -> Array[Vector2]:
 ## Whether a building fits here: on level ground, clear of everything, and hiding nothing.
 ## With "over" it may lean out over the rim by so much.
 func _fits(at: Vector2, span: Vector2, turn: float, top: float, over := -0.35) -> bool:
-	var h: float = Atlas.SPOTS[i].h if over > 0 else a.height(c + at)
+	var h: float = Atlas.SPOTS[i].h + _rise(at) if over > 0 else a.height(c + at)
 	if h == -INF:
 		return false
 	for q in _corners(at, span, turn):
@@ -131,7 +131,8 @@ func _fits(at: Vector2, span: Vector2, turn: float, top: float, over := -0.35) -
 			if absf(a.height(c + q) - h) > 0.03 or p.paved(c + q) < 0.2 or p.wet(c + q, 0.3):
 				return false
 			for t: Dictionary in p.terraces:
-				if p._by(c + q, t.edge, 0.3, true):
+				# On the rim a house stands on the wall itself.
+				if (over < 0 or past < -0.9 or t.face != "white") and p._by(c + q, t.edge, 0.3, true):
 					return false
 		elif p.wet(c + q.limit_length(q.length() - past - 0.3), 0.9):
 			return false  # a fall comes down here
@@ -148,6 +149,18 @@ func _fits(at: Vector2, span: Vector2, turn: float, top: float, over := -0.35) -
 		if not _open(q, h + top, 0.4):
 			return false
 	return true
+
+
+## How high the white terrace lies that the rim carries here.
+func _rise(at: Vector2) -> float:
+	var on := c + at.limit_length(Atlas.rim(i, at.angle()) - 0.7)
+	return p.rise(on) if p.terraces.any(func(t: Dictionary) -> bool: return t.face == "white" and Geometry2D.is_point_in_polygon(on, t.edge)) else 0.0
+
+
+## The same as an entry of a villa, if there is any.
+func _raised(v: Dictionary) -> Dictionary:
+	var high := _rise(v.at) if v.get("over", false) else 0.0
+	return v.merged({"rise": high}) if high > 0 else v
 
 
 func _of_villa(q: Vector2) -> bool:
@@ -222,7 +235,7 @@ func _perched() -> Variant:
 	var turn := snappedf(atan2(-at.x, -at.y) + rng.randf_range(-0.15, 0.15), 0.01)
 	if not _fits(at, span, turn, tall + minf(span.x, span.y) * 0.3 + 0.1, 2.3):
 		return null
-	return {"at": at, "span": span, "turn": turn, "tall": tall, "timber": tall > 2 and rng.randf() < 0.35, "over": true}
+	return _raised({"at": at, "span": span, "turn": turn, "tall": tall, "timber": tall > 2 and rng.randf() < 0.35, "over": true})
 
 
 ## The measure of a ruin.
@@ -279,7 +292,7 @@ func _tower() -> Variant:
 			return null
 	if not _fits(at, span, turn, tall + 1.2, 1.0 if over else -0.35):
 		return null
-	return {"at": at, "span": span, "turn": turn, "tall": snappedf(tall, 0.1), "round": true, "over": over}
+	return _raised({"at": at, "span": span, "turn": turn, "tall": snappedf(tall, 0.1), "round": true, "over": over})
 
 
 func _wall() -> Variant:

@@ -163,11 +163,36 @@ func _quarter(a: Atlas, plot: Plot, who: String) -> void:
 				var p: Vector2 = plot.centre + v.at + (v.span / 4 * Vector2(x, y)).rotated(-v.turn)
 				for b: Array in a.bridges:
 					check(p.distance_to(Geometry2D.get_closest_point_to_segment(p, b[0], b[1])) > StoneBridge.EDGE, "%s: the house at %s keeps off the bridge" % [who, v.at])
-				var ground: float = a.height(p) if a.island_at(p) == plot.island else Atlas.SPOTS[plot.island].h
+				var ground: float = a.height(p) if a.island_at(p) == plot.island else Atlas.SPOTS[plot.island].h + v.get("rise", 0.0)
 				for id: String in Levels.visible_ids(plot.island):
 					var off: Vector2 = p - a.altar(id)
 					var sight: float = a.height(a.altar(id)) + 1.1 + off.y * tan(0.72)
 					check(off.y < 0 or absf(off.x) > 0.3 or ground - one[1] + v.tall < sight, "%s: the house at %s does not hide pane %s" % [who, v.at, id])
+
+
+## White terraces: nothing stands in the way on their stairs, and what leans over their rim starts at the height of the wall.
+func _hill(a: Atlas, plot: Plot, who: String) -> void:
+	for s: Dictionary in plot.part("stairs"):
+		if not s.get("white", false):
+			continue
+		var kits := {}
+		for id: String in ["lime", "dressed", "light", "plank", "glass", "cloth", "clay"]:
+			kits[id] = MeshKit.new()
+		var foot := Vector3(plot.centre.x + s.foot.x, 0, plot.centre.y + s.foot.y)
+		var top := Vector3(plot.centre.x + s.top.x, s.high - s.get("low", 0.0), plot.centre.y + s.top.y)
+		Arcade.new(kits, 1).stairs(foot, top, s.wide)
+		var over := 0.0
+		for kit: MeshKit in kits.values():
+			for v in kit._verts:
+				var on := plot._on(Vector2(v.x, v.z), s.foot, s.top)
+				if on.x > -0.1 and on.x < 1.05 and on.y < s.wide / 2 - 0.05:
+					over = maxf(over, v.y - top.y * clampf(on.x, 0, 1))
+		check(over < 0.3, "%s: nothing stands on its stairs from %s (%.2f)" % [who, s.foot, over])
+		check(absf(a.height(plot.centre + s.top + (s.top - s.foot).normalized() * 0.5) - Atlas.SPOTS[plot.island].h - s.high) < 0.01, "%s: its stairs from %s lead up to a terrace" % [who, s.foot])
+	for v: Dictionary in plot.part("villas"):
+		if v.has("rise"):
+			var on: Vector2 = plot.centre + v.at.limit_length(Atlas.rim(plot.island, v.at.angle()) - 0.7)
+			check(absf(plot.rise(on) - v.rise) < 0.01, "%s: the house at %s starts at the top of its wall" % [who, v.at])
 
 
 ## Islands drawn by hand: water and houses stop the player, stairs and footbridges carry them.
@@ -190,6 +215,7 @@ func _drawn() -> void:
 						var corner: Vector2 = plot.centre + h.at + ((Plot.half(h) - Vector2(0.4, 0.4)) * Vector2(x, y)).rotated(-h.turn)
 						check(a.island_at(corner) == i, "%s: the one of its %s at %s stands on it" % [who, kind, h.at])
 		_quarter(a, plot, who)
+		_hill(a, plot, who)
 		for kind: Array in [["tents", 0.0], ["scaffolds", 0.5], ["carousels", 2.2], ["cranes", 1.1], ["mounds", 0.0], ["turrets", 0.0], ["dunes", 0.0], ["crucibles", 1.2]]:
 			for e: Dictionary in plot.part(kind[0]):
 				check(not a.can_stand(plot.centre + e.at), "%s: nobody walks through its %s" % [who, kind[0]])
