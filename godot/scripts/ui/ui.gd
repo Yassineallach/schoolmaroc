@@ -997,7 +997,7 @@ func _crew_rule(rnd: Round) -> String:
 
 func show_intro(rnd: Round, idx: int, total: int, practice: bool) -> void:
 	var parts: Dictionary = screens.intro.get_meta("parts")
-	var info := Courses.info(rnd.course.id)
+	var info := Courses.info("%s:%d" % [rnd.course.id, rnd.course.layout])
 	parts.round.get_node("L").text = "PRACTICE" if practice else ("FINAL" if rnd.is_final else "ROUND %d / %d" % [idx + 1, total])
 	var col: Color = TYPE_COLORS[info.type]
 	var t: String = info.type.to_upper() if info.type != "final" else "FINAL · " + str(info.get("mode", "race")).to_upper()

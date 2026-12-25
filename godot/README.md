@@ -41,11 +41,11 @@ font Fredoka, under the SIL Open Font License (see `assets/fonts/OFL.txt`).
   - *Cannon Cove* (Island Hop, Ferry Fire, Chain Shot): climb into a swinging cannon and fire yourself from island to island. A dotted line shows the flight and turns green when it ends on solid ground. The last one is a giant cannon aimed at a bullseye in front of the finish.
   - *Flume Frenzy* (River Run, Hairpins, Big Air): a 640 m water slide with bends, boost arrows, buoys and two gaps to fly over.
   - *Tide Rush* (Rock Steps, Coral Maze, Long Haul): run across the sea floor while the water is out, and climb a rock before it comes back.
-- **Survival:**
-  - *Honeycomb Havoc*: 3 floors of crumbling hex tiles.
-  - *Spin Zone*: a low bar to jump and a high bar to stay under, both speeding up.
-  - *Tippy Raft*: a round raft that tips towards the crowd, in growing waves, with beach balls rolling about.
-  - *Sunbeam Squeeze*: keep warm in sunbeams that wander over the ice. A crowded beam warms nobody; without warmth you freeze.
+- **Survival**, each in three layouts too. Where a layout plays differently, its card explains it (`Courses.TWISTS`).
+  - *Honeycomb Havoc* (Four Floors, Seven Blossoms, Honey Hill): four floors of crumbling cells. On Seven Blossoms, islands hang together by single cells; on Honey Hill, a hill in terraces, golden cells hold three times as long.
+  - *Spin Zone* (Two Bars, Four Tops, Turntable): a low bar to jump and a high bar to stay under, both speeding up. Four Tops: four spinning tops, each with its own bar, go under one after the other. Turntable: a turning stage with four arms, and an outer ring that falls away.
+  - *Tippy Raft* (Round Raft, Twin Rafts, Barrel Boat): a round raft that tips towards the crowd, in growing waves, with beach balls rolling about. Twin Rafts: the fuller one sinks deeper and tips further, so it pays to hop across. Barrel Boat: a long boat with barrels rolling from end to end.
+  - *Sunbeam Squeeze* (Frozen Pond, Ice Islands, Chase the Light): keep warm in sunbeams that wander over the ice. A crowded beam warms nobody; without warmth you freeze. Ice Islands: the beams wander from island to island, a jump apart. Chase the Light: they run round a lantern tower and turn back when the bell rings.
 - **Logic:**
   - *Picture Panic*: remember the pictures on the tiles, then stand on the one that is called, or keep off it when the red bar shows.
   - *Shell Shuffle*: pearls hide under shells that change places; stand on one with a pearl before the rest drops.
@@ -158,7 +158,7 @@ It leaves out the `tests/` and `tools/` folders, the Blender files, the preview 
 | `godot --headless --fixed-fps 60 --path godot res://tests/crews_test.tscn` | Checks the rules of the crew shows in every kind of round: points, ties, two sides, finals, high fives and help. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/crewflow_test.tscn` | Plays the crew shows in the real game: meeting the crew, other partners, being out while the crew plays on, a win by a partner. `-- fit` checks instead that the texts of all rounds leave room for the crew panel. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/falls_test.tscn -- teeter` | Runs a race and prints where the bots fall. Use it to find unfair spots. |
-| `godot --headless --fixed-fps 60 --path godot res://tests/layouts_test.tscn -- teeter:1 v` | 32 bots race a layout: 20 must be home within 80 s with no more than 4 falls each on average. `v` prints where they fall, `SEED=21` in front gives another run, `pick` checks only how layouts are chosen. Without a name: everything. |
+| `godot --headless --fixed-fps 60 --path godot res://tests/layouts_test.tscn -- teeter:1 v` | 32 bots try a layout. Races: 20 must be home within 80 s with no more than 4 falls each on average. Survival: played with 32, 20 and 12 racers, it must end at least 5 s before the clock, not before 14 s, and nobody may be out in the first 2 s. `v` prints where they fall, `SEED=21` in front gives another run, `pick` checks only how layouts are chosen. Without a name: everything. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/launch_test.tscn -- hammer 28 3` | Forces a hit-pause every second and reports racers thrown at impossible speeds. |
 | `godot --path godot --rendering-method mobile res://tests/light_test.tscn` | Checks that every shared material keeps its sunlight when shadows are on. New materials should start from `Mats.toy()`; toys made of many parts should use `Mats.toy_mesh()`, which costs one draw call. |
 | `godot --path godot --rendering-method mobile res://tests/draw_test.tscn -- whirly` | Counts draw calls with and without the scenery, always without the racers, whose costumes are drawn by lot. |
@@ -227,7 +227,7 @@ Give every text its size with `UIKit.label`, `UIKit.button` or `UIKit.write`, ne
 **Large text** (Settings) can change it at once. Small texts grow the most (16 becomes 23, 22 becomes 28), headlines from 60 on stay.
 Where a screen needs more room for it, use `_fit()` with `UIKit.pick(usual, roomy)`. Then run `text_test`.
 
-## New race layouts
+## New layouts
 
 `Track` (`scripts/courses/track.gd`) lays a race from the start towards the finish: `plate`, `slope`, `gap`, `pads`, `table`, `timber`.
 Each piece writes down where computer players run and jump, and `save` puts a checkpoint in front of the next piece. A course asks

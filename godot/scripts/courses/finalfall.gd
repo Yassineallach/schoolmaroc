@@ -14,7 +14,7 @@ func _init() -> void:
 	flyover = [Vector3(0, 30, 34), Vector3(26, 12, 0), Vector3(0, 4, -24), Vector3(-20, 6, 0), Vector3(0, 10, 18)]
 
 func build(k: Kit, _round) -> void:
-	arena = HexArena.new(k, [0.0, -7.0, -14.0], 6, [Color("ff7ab8"), Color("ffd23f"), Color("5fd4ff")], 0.6)
+	arena = HexArena.new(k, [{"y": 0.0, "color": Color("ff7ab8")}, {"y": -7.0, "color": Color("ffd23f")}, {"y": -14.0, "color": Color("5fd4ff")}], 6, 0.6)
 	k.sweeper(Vector3(0, 0.4, 0), 14.0, 0.55, func(t: float) -> float: return 0.9 * t + 0.004 * t * t, 1.0, 0.0, 1, 0.38, Mats.ORANGE, 6.5, true, false, true, 2.2)
 	var cols := [Color("ff6fae"), Color("ffd23f"), Color("4cc9f0")]
 	for i in 6:

@@ -1,5 +1,5 @@
 extends Node
-## Looks at race layouts from above, one picture per stretch, without buttons:
+## Looks at race layouts from above, one picture per stretch, and at arenas at three moments, without buttons:
 ##   godot --path . res://tests/over_shot.tscn -- <out_dir> <round:layout> ...
 var main
 
@@ -20,6 +20,10 @@ func _ready() -> void:
 		main.rnd.countdown = 0.05
 		main.ui.root.visible = false
 		main.set_process(false)
+		if main.rnd.course.mode != "race":
+			await arena(a[0], id)
+			main.set_process(true)
+			continue
 		# seven seconds in, so that the racers are on the way and everything turns
 		RenderingServer.render_loop_enabled = false
 		for i in 400:
@@ -42,3 +46,22 @@ func _ready() -> void:
 		print("shot ", id)
 		main.set_process(true)
 	get_tree().quit()
+
+## An arena early, later and late in the round (AT=4,20,40): from the grandstand and from low over the floor.
+func arena(out: String, id: String) -> void:
+	main.rnd.target = 1
+	main.player.brain = BotBrain.new(main.player, main.rnd, main.player.persona)
+	var times := OS.get_environment("AT").split(",") if OS.has_environment("AT") else PackedStringArray(["4", "20", "40"])
+	for when in times:
+		RenderingServer.render_loop_enabled = false
+		while main.rnd.play_time < float(when) and main.rnd.phase == "play":
+			await get_tree().process_frame
+		RenderingServer.render_loop_enabled = true
+		for v in [[Vector3(5, 24, 30), Vector3(0, -2, 1), 50.0], [Vector3(-13, 7, 15), Vector3(2, -0.5, -3), 60.0]]:
+			main.cam.fov = v[2]
+			main.cam.global_position = v[0]
+			main.cam.look_at(v[1])
+			for k in 2:
+				await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png("%s/%s_%s%s.png" % [out, id.replace(":", "_"), when, "a" if v[0].z > 20.0 else "b"])
+	print("shot ", id)

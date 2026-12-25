@@ -51,8 +51,9 @@ func check(id: String) -> void:
 	for moment in [0.4, 5.0, 11.0]:
 		while r.play_time < moment and r.phase != "over":
 			await get_tree().physics_frame
-		if r.phase == "over":
-			break
+		# a boss that has just been hit swells or trembles for a moment: look when it has its own shape again
+		while r.phase != "over" and shaken(r.course):
+			await get_tree().physics_frame
 		get_tree().paused = true
 		await scan(id, r, found)
 		get_tree().paused = false
@@ -71,6 +72,9 @@ func check(id: String) -> void:
 			print("%-11s %-42s %4d spots, e.g. %s" % [id, k, found[k].n, found[k].at])
 	if shown == 0:
 		print("%-11s clean" % id)
+
+func shaken(c: Course) -> bool:
+	return c.id == "crab" and c.claws.any(func(q): return q.shake > 0.2) or c.id == "hothead" and c.shake > 0.2
 
 func note(found: Dictionary, key: String, p: Vector3) -> void:
 	if not found.has(key):
@@ -91,6 +95,8 @@ func seen_bodies(n: Node, holder: Node3D, skip: Dictionary) -> void:
 	elif n is MultiMeshInstance3D and n.multimesh and n.multimesh.mesh:
 		for i in (n.multimesh.instance_count if n.multimesh.visible_instance_count < 0 else n.multimesh.visible_instance_count):
 			var xf: Transform3D = n.global_transform * n.multimesh.get_instance_transform(i)
+			if n.has_meta("cells") and n.get_meta("cells")[i].state == "fall":
+				continue                          # on its way down: nobody stands on it any more
 			if absf(xf.basis.determinant()) > 1e-6:
 				_copy(n.multimesh.mesh, xf, n, holder)
 	for c in n.get_children():
@@ -233,8 +239,6 @@ func scan(id: String, r: Round, found: Dictionary) -> void:
 					elif absf(eye.position.y - p.y) > 0.12:
 						note(found, "SINK %.1f %s" % [snappedf(eye.position.y - p.y, 0.1), eye.collider.get_meta("from")], p)
 					for s in see:
-						if s.collider.get_meta("from") == "many CylinderMesh":
-							continue              # tiles that are falling away
 						note(found, "GHOST " + s.collider.get_meta("from"), p)
 				elif see.is_empty() and not inside(p + Vector3(0, 0.95, 0)):
 					# stopped by something: is there anything to see within a hand's breadth?

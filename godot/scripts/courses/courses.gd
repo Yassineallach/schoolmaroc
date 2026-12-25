@@ -58,7 +58,7 @@ const INFO := {
 	"finalfall": {"mood": "aurora", "name": "Final Fall", "type": "final", "mode": "survival", "desc": "Three floors, one winner. The floors start crumbling on their own.", "tip": "Drop down on purpose before your floor runs out."},
 }
 
-## Every race comes in several layouts: the same kind of obstacles in another order, on other ways and at other
+## Every race and survival round comes in several layouts: the same kind of obstacles in another order, on other ways and at other
 ## heights. "whirly:1" means the second layout of Whirly Way; without a number it is the first one.
 const LAYOUTS := {
 	"whirly": ["Boardwalk", "Mill Yard", "Wrecking Row"],
@@ -70,6 +70,22 @@ const LAYOUTS := {
 	"cannons": ["Island Hop", "Ferry Fire", "Chain Shot"],
 	"flume": ["River Run", "Hairpins", "Big Air"],
 	"tide": ["Rock Steps", "Coral Maze", "Long Haul"],
+	"honeycomb": ["Four Floors", "Seven Blossoms", "Honey Hill"],
+	"spinzone": ["Two Bars", "Four Tops", "Turntable"],
+	"raft": ["Round Raft", "Twin Rafts", "Barrel Boat"],
+	"sunbeam": ["Frozen Pond", "Ice Islands", "Chase the Light"],
+}
+
+## Where another layout plays differently, its card says so.
+const TWISTS := {
+	"honeycomb:1": {"desc": "Seven blossoms, joined by single cells. Every cell you touch crumbles, the bridges too!", "tip": "Leave a crowded blossom early. When its stem is gone, you have to jump."},
+	"honeycomb:2": {"desc": "A hill of crumbling cells. The golden ones are full of honey and hold three times as long.", "tip": "Hop from gold to gold. A golden cell that flickers is about to go."},
+	"spinzone:1": {"desc": "Four spinning tops, each with a bar of its own, and one high bar over them all. One top after the other goes under!", "tip": "When your top starts to wobble, jump across to the next one."},
+	"spinzone:2": {"desc": "Jump the low arms, stay grounded under the high ones. The outer ring will not last, and the stage in the middle has its own bar.", "tip": "On the stage the bar comes against the turn, so it is there twice as fast."},
+	"raft:1": {"desc": "Two rafts side by side. The one with more racers sinks deeper and tips further. Hop across when yours gets too full!", "tip": "Look at the other raft now and then. The emptier one is the calmer one."},
+	"raft:2": {"desc": "A boat in rough water, and barrels rolling from end to end. Jump over them and stay on board!", "tip": "Barrels keep to their lane: stand between two lanes or jump."},
+	"sunbeam:1": {"desc": "The sunbeams wander from island to island. Jump after them, but do not slip off the ice!", "tip": "A crowded beam warms nobody. Look for one with room, even if it is two islands away."},
+	"sunbeam:2": {"desc": "The sunbeams run round and round the ice lantern. Keep up with them, over the banks of snow!", "tip": "At the ring of the bell the beams turn round. Then the last are the first."},
 }
 
 static func base(id: String) -> String:
@@ -96,7 +112,7 @@ static func by_variety() -> Array:
 	return first + rest
 
 static func info(id: String) -> Dictionary:
-	return INFO[base(id)]
+	return INFO[base(id)] if not TWISTS.has(id) else INFO[base(id)].merged(TWISTS[id], true)
 
 static func create(id: String) -> Course:
 	var script: GDScript = load("res://scripts/courses/%s.gd" % base(id))

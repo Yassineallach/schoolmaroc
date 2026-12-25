@@ -507,7 +507,7 @@ func _sunbeam() -> void:
 		b.goal = b.p
 		b.r = 4.0
 	var put := func(who: Contestant, b: Dictionary) -> void:
-		who.global_position = Vector3(b.p.x, 0.85, b.p.y)
+		who.global_position = Vector3(b.p.x + b.r * 0.6, 0.85, b.p.y)
 	var on: Array = c.beams.filter(func(b): return b.on)
 	for i in 60:
 		for b in on:

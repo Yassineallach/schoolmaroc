@@ -1,11 +1,12 @@
 extends Node3D
-## 32 computer players race every layout of the races: enough of them have to get home in time, and no single place
-## may throw so many into the water that the race turns into waiting.
+## 32 computer players try every layout of every round that has some. Races: enough of them have to get home in time, and no single place
+## may throw so many into the water that the race turns into waiting. Survival rounds: they must end well before the clock does, and not in a rush at the start.
 ##   godot --headless --fixed-fps 60 --path . res://tests/layouts_test.tscn -- [round[:layout] ...] [v]
 ## With "v" it also prints where they fell, ten metres at a time.
 const PLACES := 20
 const LATEST := 80.0            # seconds until the last place is taken
 const FALLS := 4.0              # falls for each racer on average
+const SIZES := [[32, 20], [20, 12], [12, 6]]          # survival rounds: racers and places
 
 var fails := 0
 
@@ -17,11 +18,15 @@ func _ready() -> void:
 		await picks()
 		ids.erase("pick")
 	if ids.is_empty() and fails == 0 and not OS.get_cmdline_user_args().has("pick"):
-		ids = Courses.RACES.duplicate()
+		ids = Courses.LAYOUTS.keys()
 	add_child(Fx.new())
 	for id: String in ids:
 		for one in ([id] if ":" in id else range(Courses.LAYOUTS[id].size()).map(func(i): return "%s:%d" % [id, i])):
-			await race(one, verbose)
+			if Courses.base(one) in Courses.SURVIVALS:
+				for n in SIZES:
+					await last(one, n[0], n[1], verbose)
+			else:
+				await race(one, verbose)
 	print("LAYOUTS ", "PASS" if fails == 0 else "FAIL %d" % fails)
 	get_tree().quit(1 if fails else 0)
 
@@ -36,7 +41,7 @@ func picks() -> void:
 	var fair := true
 	var twice := false
 	var turns := {}
-	for id in Courses.RACES:
+	for id in Courses.LAYOUTS:
 		var got := []
 		for i in 12:
 			got.append(G.next_layout(id))
@@ -44,8 +49,8 @@ func picks() -> void:
 		fair = fair and got[0] == 0 and range(got.size()).all(func(i): return got[i] < Courses.LAYOUTS[id].size()) and [0, 1, 2].all(func(x): return got.slice(0, 3).has(x) and got.count(x) >= 3)
 		turns[str(got)] = true
 	check("everybody starts with the first layout and sees all three in the first three turns", fair)
-	check("never the same layout twice running, and not the same order for every race", not twice and turns.size() > 1)
-	check("other rounds know only one layout", G.next_layout("honeycomb") == 0 and not G.data.layouts.has("honeycomb"))
+	check("never the same layout twice running, and not the same order for every round", not twice and turns.size() > 1)
+	check("other rounds know only one layout", G.next_layout("memory") == 0 and not G.data.layouts.has("memory"))
 	G.write_save()
 	var before: Dictionary = G.data.layouts.duplicate(true)
 	G.data.layouts = {}
@@ -59,7 +64,7 @@ func picks() -> void:
 		await get_tree().process_frame
 	var wide := 0.0
 	var names := {}
-	for id in Courses.RACES:
+	for id in Courses.LAYOUTS:
 		for i in Courses.LAYOUTS[id].size():
 			main.start_practice("%s:%d" % [id, i])
 			for f in 4:
@@ -71,18 +76,47 @@ func picks() -> void:
 			names[pill.get_node("L").text] = true
 			main.to_menu()
 			await get_tree().process_frame
-	check("the 27 names fit on the card", wide <= 0.0 and names.size() == 27, "%d names, %.0f too wide" % [names.size(), wide])
+	check("the 39 names fit on the card", wide <= 0.0 and names.size() == 39, "%d names, %.0f too wide" % [names.size(), wide])
 	main.queue_free()
 	await get_tree().process_frame
 
-func race(id: String, verbose: bool) -> void:
+func racers(n: int) -> Array:
 	seed(int(OS.get_environment("SEED")) if OS.has_environment("SEED") else 8)
 	var l := []
-	for i in 32:
+	for i in n:
 		var c := Contestant.new()
 		c.setup(i, "R%d" % i, G.random_look(), i == 0)
 		c.persona = G.make_persona("normal")
 		l.append(c)
+	return l
+
+## A survival round has to throw out enough racers before the clock runs out, but not all of them at once.
+func last(id: String, n: int, places: int, verbose: bool) -> void:
+	var l := racers(n)
+	var r := Round.new()
+	r.setup(id, l, places, false, null, true)
+	add_child(r)
+	r.build()
+	r.start_countdown()
+	r.countdown = 0.05
+	var out := []
+	while r.phase != "over" and r.play_time < r.course.duration + 5.0:
+		await get_tree().physics_frame
+		while out.size() < r.eliminated.size():
+			out.append(r.play_time)
+	var knocks := 0
+	for c in l:
+		knocks += c.stats.knocks
+	var ok: bool = out.size() == n - places and r.play_time < r.course.duration - 5.0 and r.play_time > 14.0 and out[0] > 2.0
+	fails += 0 if ok else 1
+	print("%s %-13s %-15s %2d to %2d: first out %5.1f s, half %5.1f s, over %5.1f s of %d, knocks %.1f" % ["ok  " if ok else "FAIL", id, Courses.layout_name(id, r.course.layout), n, places, out[0] if out.size() else -1.0, out[(n - places) / 2] if out.size() > (n - places) / 2 else -1.0, r.play_time, r.course.duration, knocks / float(n)])
+	if verbose:
+		print("     out at %s" % str(out.map(func(x): return snappedf(x, 0.1))))
+	r.queue_free()
+	await get_tree().process_frame
+
+func race(id: String, verbose: bool) -> void:
+	var l := racers(32)
 	var r := Round.new()
 	r.setup(id, l, PLACES, false, null, true)
 	add_child(r)

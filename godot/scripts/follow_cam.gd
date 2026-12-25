@@ -42,6 +42,7 @@ var settle := 0.0
 ## Unseen fences, and frames that drop out of the picture by themselves, do not count.
 var ignore: Array[RID] = []
 var dodge := true
+var under := 0.0                  # how far the camera has come down because of a floor overhead
 var reach := 1.0
 var lift := 0.0
 var behind_t := 0.0
@@ -173,6 +174,11 @@ func _seen(head: Vector3, pos: Vector3) -> float:
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	return 1.0 if hit.is_empty() else clampf(head.distance_to(hit.position) / head.distance_to(pos) - 0.06, 0.0, 0.99)
 
+## Is there a floor between the racer and the camera, higher than the racer's head?
+func _roofed(head: Vector3, pos: Vector3) -> bool:
+	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(head, pos, Kit.L_WORLD, ignore))
+	return not hit.is_empty() and hit.position.y > head.y + 0.9
+
 func _in_solid(p: Vector3, mask: int) -> bool:
 	var q := PhysicsPointQueryParameters3D.new()
 	q.position = p
@@ -271,10 +277,16 @@ func follow(dt: float, target: Vector3, instant := false, moving := false, vel :
 	if reach < 1.0:
 		pos = head.lerp(pos, reach)
 	if not dodge:
-		# floors above floors: stay below the one overhead
-		var top := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(pos - Vector3(0, 1.6, 0), pos + Vector3(0, 0.3, 0), Kit.L_WORLD, ignore))
-		if not top.is_empty() and smooth.y < top.position.y:
-			pos.y = top.position.y - 0.3
+		# floors above floors: stay below the one overhead, and near its edge look in under it
+		var down := 0.0
+		var top := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(pos.x, smooth.y + 0.6, pos.z), pos + Vector3(0, 0.3, 0), Kit.L_WORLD, ignore))
+		if not top.is_empty() and top.normal.y < -0.5:
+			down = pos.y - top.position.y + 0.3
+		var room := down
+		while down < pos.y - smooth.y - 1.0 and _roofed(head, pos - Vector3(0, down, 0)):
+			down += 0.5
+		under = down if instant else maxf(room, lerpf(under, down, 1.0 - exp(-dt * 9.0)))
+		pos.y -= under
 	if shake_amt > 0.0:
 		shake_amt = maxf(0.0, shake_amt - dt * 1.7)
 	global_position = pos + Vector3(0, dip, 0)
