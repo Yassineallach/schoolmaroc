@@ -363,7 +363,7 @@ static func belt_at(p: Vector3) -> float:
 
 func _pack(q: Dictionary) -> void:
 	q.kind = randi() % 4
-	q.gold = randf() < 0.09
+	q.gold = time > 12.0 and randf() < 0.09
 	q.node.mesh = meshes[4 if q.gold else q.kind]
 	q.state = "fly"
 	q.by = null

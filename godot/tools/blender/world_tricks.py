@@ -233,5 +233,27 @@ if wants("fort"):
         p.append(join(side).turn("z", q * math.pi / 2))
     done("fort", p, reach=1.6, sharp=50, dark=0.55)
 
+# ================================================================== Brolly Drop: round towers up into the sky. A storey is 6 high and 3.3 in radius, the crown 2.4 high and 5.1 in radius
+if wants("storey"):
+    p = [lathe([(3.30, 0.0), (3.22, 0.5), (3.18, 3.0), (3.22, 5.5), (3.30, 6.0)], 28, col=lambda i, j: ("fff3e2", "ffe6cd")[(j // 7 + i // 2) % 2])]
+    p.append(ring(3.30, 0.30, 30, 8, col=WHITE, dye=1.0).move(0, 0, 0.0))
+    for q in range(4):
+        a = TAU * q / 4 + 0.4
+        w = [ball(0.80, 18, 8, col="3f3a8c").size(1, 0.16, 1).move(0, -3.16, 3.2), ring(0.84, 0.17, 20, 7, col=GOLD).turn("x", math.pi / 2).move(0, -3.20, 3.2),
+             box(0.10, 0.12, 1.6, 0.04, 1, col=GOLD).move(0, -3.30, 3.2), box(1.6, 0.12, 0.10, 0.04, 1, col=GOLD).move(0, -3.30, 3.2),
+             box(1.9, 0.62, 0.34, 0.10, 2, col=WHITE, dye=1.0).move(0, -3.44, 2.02)]
+        w += [ball(0.23, 9, 6, col=("ff6fae", "ffd23f", "ffffff", "ff8c33")[(k + q) % 4]).move(-0.72 + 0.48 * k, -3.50, 2.30) for k in range(4)]
+        w += [ball(0.20, 8, 5, col="4ccf88").move(-0.50 + 0.48 * k, -3.58, 2.16) for k in range(3)]
+        p.append(join(w).turn("z", a))
+    done("storey", p, reach=0.9, sharp=45)
+
+if wants("crown"):
+    p = [lathe([(3.30, 0.0), (3.50, 0.4), (4.20, 1.3), (4.95, 1.9), (5.05, 2.4)], 32, col=lambda i, j: ("fff3e2", "ffe6cd")[(j // 4) % 2])]
+    p.append(ring(3.34, 0.26, 30, 8, col=GOLD).move(0, 0, 0.1))
+    for i in range(16):
+        a = TAU * i / 16
+        p.append(ball(0.62, 11, 7, col=WHITE, dye=(1.0, 0.0)[i % 2]).size(1.0, 0.5, 1.15).turn("z", a + math.pi / 2).move(4.95 * math.cos(a), 4.95 * math.sin(a), 1.95))
+    done("crown", p, reach=0.9, sharp=45)
+
 print("TOTAL", total)
 export(os.path.abspath(argv[0]))

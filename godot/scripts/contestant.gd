@@ -587,7 +587,10 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 			state = "normal"
 
 	if not grounded and wind != Vector3.ZERO:
-		v += wind * 2.4 * dt
+		if gliding:
+			gv = Vector3(wind.x, 0, wind.z)      # an umbrella goes where the air goes
+		else:
+			v += wind * 2.4 * dt
 
 	var course: Course = round_ref.course if round_ref else null
 	var was_gliding := gliding

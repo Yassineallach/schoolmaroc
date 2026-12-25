@@ -1,6 +1,8 @@
 extends Course
 ## Gliding race: hold jump in the air to open an umbrella. Ride the rising air, duck through the windmills,
 ## keep out of the rain clouds and fly through the hoops for speed.
+## Layout 1: upwards. Rising air leads from tower to tower, and from the highest one it is a long way down to the finish.
+## Layout 2: giant fans blow across the way, first from the left, then from the right.
 
 const DECK1 := 11.0
 const DECK2 := 2.0
@@ -26,6 +28,31 @@ const ROUTE := [[-31.0, [-9.0, 0.0, 9.0], 20.0], [-50.0, [-6.0, 0.0, 0.0, 6.0], 
 	[-122.0, [-7.5, 7.5], 12.0], [-139.0, [-5.0, 5.0], null], [-150.0, [5.0, -3.0], null], [-165.0, [-6.0, 0.0, 6.0], DECK2], [-187.0, [-6.0, 6.0], null], [-198.0, [-8.0, -3.5, 3.5, 8.0], null], [-206.0, [0.0], null],
 	[-219.0, [-6.0, 4.0], null], [-232.0, [5.0, -5.0], null], [-256.0, [-5.0, 0.0, 5.0], LAST]]
 
+## Up and Away: the towers { x, height, z, radius }, and all the rest in the same order as above.
+const TOWERS := [[-11.5, 14.0, -35.0, 5.3], [0.0, 14.0, -35.0, 5.3], [11.5, 14.0, -35.0, 5.3], [-8.0, 26.0, -78.0, 6.6], [8.0, 26.0, -78.0, 6.6], [0.0, 40.0, -124.0, 10.0]]
+const UP_DRAFTS := [[-8.6, -16.8, 4.6, -7.0, 24.0], [0.0, -16.8, 4.6, -7.0, 24.0], [8.6, -16.8, 4.6, -7.0, 24.0],
+	[-9.5, -53.5, 3.8, 2.0, 37.0], [0.0, -53.5, 3.8, 2.0, 37.0], [9.5, -53.5, 3.8, 2.0, 37.0], [-6.5, -98.0, 4.2, 14.0, 52.0], [6.5, -98.0, 4.2, 14.0, 52.0],
+	[0.0, -219.0, 5.0, -8.0, 14.0]]          # the last one catches whoever got rained on
+const UP_HOOPS := [[0.0, 38.0, -150.0], [-6.5, 32.5, -168.0], [6.5, 32.5, -168.0], [0.0, 26.0, -188.0], [-5.5, 19.0, -211.0], [5.5, 17.5, -221.0], [0.0, 10.0, -246.0]]
+const UP_CLOUDS := [[0.0, 31.5, -66.0, 6.5, 0.9, 0.0], [0.0, 45.5, -110.0, 7.0, 0.8, 2.0], [0.0, 29.5, -178.0, 7.5, 0.9, 1.0], [0.0, 22.5, -200.0, 7.0, 1.1, 3.0]]
+const UP_FLOATS := [[-11.0, 7.0, -26.0], [0.0, 7.0, -26.0], [11.0, 7.0, -26.0], [-8.0, 19.0, -67.0], [8.0, 19.0, -67.0], [-6.0, 33.0, -109.5], [6.0, 33.0, -109.5], [-6.5, -9.5, -269.0], [0.0, -9.5, -271.0], [6.5, -9.5, -269.0]]
+const UP_ROUTE := [[-16.5, [-8.5, 0.0, 8.5], null], [-35.0, [-11.5, 0.0, 11.5], 14.0], [-53.5, [-9.5, 0.0, 9.5], null], [-78.0, [-8.0, 8.0], 26.0], [-98.0, [-6.5, 6.5], null], [-124.0, [-4.0, 0.0, 4.0], 40.0],
+	[-150.0, [0.0], null, 38.0], [-168.0, [-6.5, 6.5], null, 32.5], [-188.0, [0.0], null, 26.0], [-211.0, [-5.5], null, 19.0], [-221.0, [5.5, -4.0], null, 17.5], [-246.0, [0.0], null, 10.0], [-286.0, [-5.0, 0.0, 5.0], LAST]]
+## Crosswind: the places where it blows { from z, to z, towards x and how hard, middle height }. Decks are { height, z, length, x }.
+const WINDS := [[-16.0, -50.0, 5.2, 20.0], [-98.0, -131.0, -5.6, 14.0], [-187.0, -208.0, 5.6, 11.0], [-208.0, -232.0, -5.6, 6.0]]
+const LANDINGS := [[13.0, -60.0, 15.0, 8.0], [4.0, -145.0, 15.0, -8.0]]
+const SIDE_DRAFTS := [[1.0, -87.0, 3.7, 2.0, 29.0], [9.0, -89.0, 3.7, 2.0, 29.0], [17.0, -87.0, 3.7, 2.0, 29.0], [-14.0, -173.0, 3.9, -6.0, 24.0], [-4.0, -173.0, 3.9, -6.0, 24.0]]
+const SIDE_HOOPS := [[-3.0, 25.0, -20.0], [3.0, 21.0, -36.0], [8.0, 17.0, -50.0], [10.0, 21.5, -102.0], [2.0, 17.5, -116.0], [-6.0, 12.5, -130.0], [-6.0, 16.0, -190.0], [3.0, 13.0, -203.0], [-2.0, 8.0, -221.0], [0.0, 4.5, -233.0]]
+const SIDE_CLOUDS := [[2.0, 22.5, -28.0, 6.0, 0.8, 0.0], [-2.0, 16.0, -122.0, 7.0, 0.9, 2.0], [0.0, 10.5, -213.0, 7.0, 1.0, 1.0]]
+const SIDE_FLOATS := [[1.0, 5.0, -54.5], [8.0, 5.0, -56.5], [15.0, 5.0, -54.5], [-15.0, -3.5, -138.5], [-8.0, -3.5, -140.5], [-1.0, -3.5, -138.5], [-6.5, -9.5, -240.0], [0.0, -9.5, -242.0], [6.5, -9.5, -240.0]]
+const SIDE_ROUTE := [[-20.0, [-3.0, -7.0, 2.0], null, 25.0], [-36.0, [3.0, -2.0], null, 21.0], [-50.0, [8.0, 3.0], null, 17.0], [-66.0, [2.0, 8.0, 14.0], 13.0], [-87.5, [1.0, 9.0, 17.0], null], [-102.0, [10.0, 6.0], null, 21.5], [-116.0, [2.0, 6.0], null, 17.5], [-130.0, [-6.0, -9.0], null, 12.5],
+	[-151.0, [-13.0, -8.0, -3.0], 4.0], [-173.0, [-14.0, -4.0], null], [-190.0, [-6.0, -9.0], null, 16.0], [-203.0, [3.0, -1.0], null, 13.0], [-221.0, [-2.0, 3.0], null, 8.0], [-233.0, [0.0, -4.0], null, 4.5], [-256.0, [-5.0, 0.0, 5.0], LAST]]
+
+var drafts: Array = DRAFTS
+var all_hoops: Array = HOOPS
+var all_clouds: Array = CLOUDS
+var floats: Array = FLOATS
+var route: Array = ROUTE
 var time := 0.0
 var brollies := {}                # racer -> its umbrella
 var opened := {}
@@ -33,6 +60,7 @@ var hoops: Array = []
 var clouds: Array = []
 var boosted := {}
 var swirls: Array = []
+var streaks: Array = []           # Crosswind: what one sees of the wind { "node", "u", "v", "at" }
 
 func _init() -> void:
 	mode = "race"
@@ -49,7 +77,43 @@ func _init() -> void:
 		{"test": func(p: Vector3) -> bool: return p.z < -116.0 and p.z > -128.0 and p.y > 11.5, "spawn": {"x": [5.5, 9.5], "y": 13.4, "z": [-124.0, -120.0]}},
 		{"test": func(p: Vector3) -> bool: return p.z < -158.0 and p.z > -175.0 and p.y > DECK2, "spawn": {"x": [-9.0, 9.0], "y": DECK2 + 1.2, "z": [-170.0, -162.0]}}]
 
+func arrange() -> void:
+	if layout == 1:
+		drafts = UP_DRAFTS
+		all_hoops = UP_HOOPS
+		all_clouds = UP_CLOUDS
+		floats = UP_FLOATS
+		route = UP_ROUTE
+		finish_z = -282.0
+		time_limit = 170.0
+		flyover = [Vector3(0, 9, -294), Vector3(27, 26, -215), Vector3(-26, 49, -128), Vector3(24, 34, -60), Vector3(0, 13, 24)]
+		checkpoints = [
+			{"test": func(p: Vector3) -> bool: return p.z < -30.0 and p.z > -41.0 and p.y > 14.0, "spawn": {"x": [-3.0, 3.0], "y": 15.2, "z": [-38.0, -33.0]}},
+			{"test": func(p: Vector3) -> bool: return p.z < -72.0 and p.z > -85.0 and p.y > 26.0, "spawn": {"x": [5.0, 11.0], "y": 27.2, "z": [-81.0, -75.0]}},
+			{"test": func(p: Vector3) -> bool: return p.z < -115.0 and p.z > -134.0 and p.y > 40.0, "spawn": {"x": [-5.0, 5.0], "y": 41.2, "z": [-129.0, -120.0]}}]
+	elif layout == 2:
+		drafts = SIDE_DRAFTS
+		all_hoops = SIDE_HOOPS
+		all_clouds = SIDE_CLOUDS
+		floats = SIDE_FLOATS
+		route = SIDE_ROUTE
+		checkpoints = [
+			{"test": func(p: Vector3) -> bool: return p.z < -59.0 and p.z > -76.0 and p.y > 13.0, "spawn": {"x": [0.0, 16.0], "y": 14.2, "z": [-70.0, -63.0]}},
+			{"test": func(p: Vector3) -> bool: return p.z < -144.0 and p.z > -161.0 and p.y > 4.0, "spawn": {"x": [-16.0, 0.0], "y": 5.2, "z": [-155.0, -148.0]}}]
+
 func sights() -> Array:
+	if layout == 1:
+		return [
+			[Vector3(16, 9, -2), Vector3(0, 14, -34), Vector3(12, 17, -14), Vector3(0, 15, -40)],
+			[Vector3(-15, 28, -44), Vector3(0, 30, -78), Vector3(-10, 34, -58), Vector3(6, 28, -80)],
+			[Vector3(0, 54, -98), Vector3(0, 40, -124), Vector3(0, 49, -112), Vector3(0, 34, -160)],
+			[Vector3(5, 8, -266), Vector3(0, 4, -276), Vector3(0, -3, -280), Vector3(0, -2, -289)]]
+	if layout == 2:
+		return [
+			[Vector3(0, 32, -5), Vector3(0, 24, -30), Vector3(4, 25, -22), Vector3(8, 16, -60)],
+			[Vector3(18, 27, -84), Vector3(0, 16, -118), Vector3(10, 21, -98), Vector3(-8, 8, -146)],
+			[Vector3(-8, 18, -180), Vector3(0, 10, -212), Vector3(0, 14, -192), Vector3(0, 2, -240)],
+			[Vector3(5, 7, -236), Vector3(0, 4, -246), Vector3(0, -3, -250), Vector3(0, -2, -259)]]
 	return [
 		[Vector3(0, 32, -5), Vector3(0, 28, -16), Vector3(0, 21, -24), Vector3(0, 19, -36)],
 		[Vector3(0, 24, -29), Vector3(0, 18, -54), Vector3(0, 17, -45), Vector3(0, 11, -66)],
@@ -57,34 +121,170 @@ func sights() -> Array:
 		[Vector3(5, 7, -236), Vector3(0, 4, -246), Vector3(0, -3, -250), Vector3(0, -2, -259)]]
 
 func spawns(n: int) -> Array:
-	return Course.spawn_grid(n, 5.0, 19.0, 2.6, 27.2)
+	return Course.spawn_grid(n, 5.0, 19.0, 2.6, 27.2 if layout != 1 else 5.2)
 
 func build(k: Kit, rnd) -> void:
-	start_area(k, 24.0, 18.0, 0.0, 26.0)
+	start_area(k, 24.0, 18.0, 0.0, 26.0 if layout != 1 else 4.0)
+	match layout:
+		0:
+			_windmill_way(k)
+		1:
+			_towers(k)
+		2:
+			_crosswind(k)
+	for d in drafts:
+		_draft(k, d)
+	finish_zone(k, finish_z + 5.0, LAST, 24.0, 26.0, finish_z)
+	for f in floats:
+		_float(k, Vector3(f[0], f[1], f[2]))
+	for h in all_hoops:
+		_hoop(k, Vector3(h[0], h[1], h[2]))
+	for c in all_clouds:
+		_cloud(k, c)
+	_umbrellas(k, rnd)
+
+func _towers(k: Kit) -> void:
+	for i in TOWERS.size():
+		var t: Array = TOWERS[i]
+		var p := Vector3(t[0], t[1], t[2])
+		var r: float = t[3]
+		var col: Color = [Mats.BLUE, Mats.EDGE, Mats.MINT, Mats.PURPLE, Mats.ORANGE, Mats.HOT][i]
+		k.cyl_plat(p + Vector3(0, -0.5, 0), r, 1.0, Color("fff0d2"), Color("ffe3b0"), col, 40)
+		var s := r / 5.3
+		var y := t[1] - 0.9 - 2.4 * s as float
+		k.solid([[Mats.tube(3.4 * s, 3.4 * s, 60.0, 20), Transform3D(Basis(), Vector3(t[0], y - 30.0, t[2]))], [Mats.tube(3.4 * s, 5.0 * s, 2.4 * s, 20), Transform3D(Basis(), Vector3(t[0], y + 1.2 * s, t[2]))]])
+		var crown := World.prop("tricks", "crown", col)
+		crown.position = Vector3(t[0], y, t[2])
+		crown.scale = Vector3.ONE * s
+		k.root.add_child(crown)
+		while y > sea_y - 1.0:
+			y -= 6.0 * s
+			var part := World.prop("tricks", "storey", col)
+			part.position = Vector3(t[0], y, t[2])
+			part.scale = Vector3.ONE * s
+			part.rotation.y = y
+			k.root.add_child(part)
+		k.floor_ring(p + Vector3(0, 0.02, 0), r * 0.55, 0.35, Color.WHITE)
+	for s in [-1.0, 1.0]:
+		_windmill(k, Vector3(s * 11.0, 9.0, -240.0), 7.6, 0.8 * s, 0.4 + s, Mats.PURPLE if s < 0.0 else Mats.EDGE)
+	# somewhere to land for whoever shuts the umbrella too long
+	for i in 2:
+		_island(k, Vector3(-9.0 + i * 18.0, 11.0, -204.0), 4.2, [Mats.MINT, Mats.ORANGE][i])
+	for i in 4:
+		k.balloon(Vector3(19 if i % 2 else -19, [16, 30, 44, 24][i], [-40, -84, -132, -200][i]), [Mats.YELLOW, Mats.EDGE, Mats.BLUE, Mats.MINT][i])
+
+func _crosswind(k: Kit) -> void:
+	for d in LANDINGS:
+		_deck(k, d[0], d[1], d[2], Mats.PURPLE if d[3] > 0.0 else Mats.BLUE, d[3])
+	for w in WINDS:
+		_gale(k, w)
+	# islands that swing to and fro under the wind
+	for i in 3:
+		_drifter(k, Vector3(0, 17.5 - i * 1.5, -33.0 - i * 8.0), 3.4, 7.0, 0.55 + 0.08 * i, i * 2.1, [Mats.BLUE, Mats.EDGE, Mats.MINT][i])
+	for i in 2:
+		_drifter(k, Vector3(0, 9.0, -112.0 - i * 12.0), 3.6, 8.0, 0.5, i * PI, [Mats.YELLOW, Mats.EDGE][i])
+	for i in 2:
+		_drifter(k, Vector3(0, 3.5 - i * 2.0, -202.0 - i * 20.0), 3.6, 7.5, 0.5, i * PI, [Mats.ORANGE, Mats.MINT][i])
+
+## One stretch of wind: two giant fans on the side it comes from, streaks in the air and ribbons on tall poles.
+func _gale(k: Kit, w: Array) -> void:
+	var way := signf(w[2])
+	var z: float = (w[0] + w[1]) / 2.0
+	var long: float = w[0] - w[1]
+	var half := Vector3(19.0, 15.0, long / 2.0)
+	k.winds.append({"center": Vector3(0, w[3], z), "half": half, "push": Vector3(w[2], 0, 0), "power": 1.0})
+	for s in [-1.0, 1.0]:
+		var at := Vector3(-way * 23.0, w[3] - 1.0, z + s * long * 0.27)
+		var g := Node3D.new()
+		g.transform = Transform3D(Basis.looking_at(Vector3(-way, 0, 0)).scaled(Vector3.ONE * 2.3), at)
+		k.root.add_child(g)
+		k.toy("fan_frame", Vector3.ZERO, Mats.RED if way > 0.0 else Mats.BLUE, g)
+		var blades := k.toy("fan_blades", Vector3.ZERO, Mats.RED if way > 0.0 else Mats.BLUE, g)
+		k._strut(Vector3(at.x, sea_y - 1.0, at.z), at + Vector3(0, -5.2, 0), 0.8)
+		k.updaters.append(func(_t: float, dt: float) -> void: blades.rotate_object_local(Vector3.BACK, dt * 11.0))
+		# ribbons on both sides of the flight
+		for e in [0, 1]:
+			var top := Vector3(way * (13.5 if e else -13.5), w[3] + 5.0, z + s * long * 0.42)
+			k._strut(Vector3(top.x, sea_y - 1.0, top.z), top, 0.22)
+			k.soft(k._mesh(Mats.ball(0.42, 12), Mats.mat(Mats.YELLOW), Transform3D(Basis(), top + Vector3(0, 0.3, 0))))
+			for j in 3:
+				var r := k._mesh(_ribbon(way), _silk([Mats.HOT, Color("fff6e0"), Mats.BLUE][j], j * 1.7), Transform3D(Basis(), top - Vector3(0, 0.35 + j * 0.62, 0)))
+				r.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				k.soft(r)
+	var air := Mats.glow(Color(1, 1, 1, 0.34))
+	for i in 26:
+		var bar := k._mesh(Mats.rbox(Vector3(3.4, 0.07, 0.07), 0.03), air)
+		bar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		k.soft(bar)
+		streaks.append({"node": bar, "u": randf(), "v": w[2] * randf_range(2.0, 2.8), "at": Vector3(0, w[3] + randf_range(-9.0, 11.0), z + randf_range(-0.48, 0.48) * long)})
+
+## A strip of cloth, 5 m long, that starts at the pole.
+static func _ribbon(way: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 15:
+		var u := i / 14.0
+		for e in [0.0, 1.0]:
+			st.set_normal(Vector3.BACK)
+			st.set_uv(Vector2(u, e))
+			st.add_vertex(Vector3(way * u * 5.0, (e - 0.5) * 0.5 * (1.0 - u * 0.5), 0))
+	for i in 14:
+		for v in [0, 1, 2, 1, 3, 2]:
+			st.add_index(i * 2 + v)
+	return st.commit()
+
+static func _silk(color: Color, phase: float) -> ShaderMaterial:
+	var sh := Shader.new()
+	sh.code = """shader_type spatial;
+render_mode cull_disabled, shadows_disabled;
+uniform vec4 tint : source_color;
+uniform float phase;
+void vertex() {
+	float u = UV.x;
+	VERTEX.y += sin(u * 7.0 - TIME * 9.0 + phase) * 0.42 * u - u * u * 0.35;
+	VERTEX.z += sin(u * 5.0 - TIME * 7.0 + phase * 1.7) * 0.75 * u;
+}
+void fragment() {
+	ALBEDO = tint.rgb * (0.86 + 0.14 * sin(UV.x * 9.0 - TIME * 9.0 + phase));
+	EMISSION = tint.rgb * 0.18;
+	ROUGHNESS = 0.6;
+}"""
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	m.set_shader_parameter("tint", color)
+	m.set_shader_parameter("phase", phase)
+	return m
+
+## An island on a balloon that swings from side to side.
+func _drifter(k: Kit, p: Vector3, r: float, sway: float, speed: float, phase: float, color: Color) -> void:
+	var parts := [[Mats.tube(r, r, 0.4, 32), Transform3D(Basis(), Vector3(0, -0.2, 0)), Color("fff0d2")], [Mats.tube(r * 0.62, r * 0.62, 0.04, 28), Transform3D(Basis(), Vector3(0, 0.005, 0)), Color("ffe3b0")],
+		[Mats.ball(r * 0.62, 20), Transform3D(Basis.from_scale(Vector3(1.25, 0.9, 1.25)), Vector3(0, -0.65 - r * 0.558, 0)), color], [Mats.ball(r * 0.36, 16), Transform3D(Basis(), Vector3(0, -1.0 - r * 1.1, 0)), color.lightened(0.25)]]
+	for i in 18:
+		var a := TAU * i / 18.0
+		parts.append([Mats.ball(r * 0.19, 10), Transform3D(Basis(), Vector3(cos(a) * r * 0.96, -0.62, sin(a) * r * 0.96)), color if i % 2 else Color("fffaf0")])
+	var g := Node3D.new()
+	k._mesh(Mats.toy_mesh(parts), Mats.paint(), Transform3D.IDENTITY, g)
+	var cyl := CylinderShape3D.new()
+	cyl.radius = r
+	cyl.height = 1.0
+	k.mover(g, [{"shape": cyl, "xf": Transform3D(Basis(), Vector3(0, -0.5, 0))}], func(t: float) -> Transform3D:
+		return Transform3D(Basis(), p + Vector3(sin(t * speed + phase) * sway, 0, 0)))
+
+func _windmill_way(k: Kit) -> void:
 	for i in 3:
 		_island(k, Vector3((i - 1) * 9.0, 20.0 + (0.6 if i == 1 else 0.0), -31.0), 4.2, [Mats.BLUE, Mats.EDGE, Mats.MINT][i])
 	for s in [-1.0, 1.0]:
 		_windmill(k, Vector3(s * 10.8, 17.0, -50.0), 7.6, 0.8 * s, 0.4 + s, Mats.HOT if s < 0 else Mats.ORANGE)
 	_deck(k, DECK1, -61.0, 14.0, Mats.PURPLE)
-	for d in DRAFTS:
-		_draft(k, d)
 	for i in 2:
 		_island(k, Vector3(-7.5 + i * 15.0, 12.0, -122.0), 5.0, [Mats.YELLOW, Mats.EDGE][i])
 	_deck(k, DECK2, -159.0, 14.0, Mats.BLUE)
 	_windmill(k, Vector3(0, 15.0, -199.0), 7.0, 1.05, 0.0, Mats.PURPLE)
 	for i in 2:
 		_island(k, Vector3(-10.0 + i * 20.0, 3.0, -224.0), 3.6, [Mats.MINT, Mats.ORANGE][i])
-	finish_zone(k, -247.0, LAST, 24.0, 26.0, finish_z)
-	for f in FLOATS:
-		_float(k, Vector3(f[0], f[1], f[2]))
-	for h in HOOPS:
-		_hoop(k, Vector3(h[0], h[1], h[2]))
-	for c in CLOUDS:
-		_cloud(k, c)
 	for i in 5:
 		k.bunting(Vector3(-14, 27 - i * 5.0, -16 - i * 45.0), Vector3(-14, 25 - i * 5.0, -40 - i * 45.0), 2.0)
 		k.balloon(Vector3(16, 26 - i * 5.0, -25 - i * 46.0), [Mats.YELLOW, Mats.EDGE, Mats.BLUE][i % 3])
-	_umbrellas(k, rnd)
 
 func _island(k: Kit, p: Vector3, r: float, color: Color) -> void:
 	k.cyl_plat(p + Vector3(0, -0.5, 0), r, 1.0, Color("fff0d2"), Color("ffe3b0"), color, 30)
@@ -102,13 +302,13 @@ func _float(k: Kit, p: Vector3) -> void:
 	cyl.height = 0.5
 	k._add_shape(body, cyl, Transform3D(Basis(), p + Vector3(0, -0.15, 0)))
 
-func _deck(k: Kit, y: float, z: float, length: float, color: Color) -> void:
-	k.plat(Vector3(0, y - 0.6, z - length / 2), Vector3(24, 1.2, length), Color("fff0d2"), Color("ffdca3"), color)
+func _deck(k: Kit, y: float, z: float, length: float, color: Color, x := 0.0) -> void:
+	k.plat(Vector3(x, y - 0.6, z - length / 2), Vector3(24, 1.2, length), Color("fff0d2"), Color("ffdca3"), color)
 	for s in [-1, 1]:
-		k.pillar(Vector3(s * 8.0, 0, z - length / 2), 1.3, y - 1.2, -24, color)
-		k.floor_ring(Vector3(s * 7.0, y + 0.02, z - length / 2), 2.4, 0.4, Color.WHITE)
-	k.bleachers(Vector3(-15.0, y - 1, z - length / 2), PI / 2, length - 3)
-	k.bleachers(Vector3(15.0, y - 1, z - length / 2), -PI / 2, length - 3)
+		k.pillar(Vector3(x + s * 8.0, 0, z - length / 2), 1.3, y - 1.2, -24, color)
+		k.floor_ring(Vector3(x + s * 7.0, y + 0.02, z - length / 2), 2.4, 0.4, Color.WHITE)
+	k.bleachers(Vector3(x - 15.0, y - 1, z - length / 2), PI / 2, length - 3)
+	k.bleachers(Vector3(x + 15.0, y - 1, z - length / 2), -PI / 2, length - 3)
 
 func _windmill(k: Kit, hub: Vector3, sail: float, speed: float, phase: float, color: Color) -> void:
 	var parts := [[Mats.ball(1.15, 18), Transform3D(Basis(), Vector3.ZERO), Mats.YELLOW]]
@@ -228,11 +428,11 @@ static func _brolly(a: Color, b: Color) -> ArrayMesh:
 	return Mats.toy_mesh(parts)
 
 func cloud_at(i: int, t: float) -> Vector3:
-	var c: Array = CLOUDS[i]
+	var c: Array = all_clouds[i]
 	return Vector3(c[0] + sin(t * c[4] + c[5]) * c[3], c[1] + sin(t * 1.3 + c[5]) * 0.4, c[2])
 
 func lift_at(p: Vector3) -> float:
-	for d in DRAFTS:
+	for d in drafts:
 		if p.y > d[3] - 6.0 and p.y < d[4] and Vector2(p.x - d[0], p.z - d[1]).length() < d[2]:
 			return RISE * clampf((d[4] - p.y) / 3.0, 0.12, 1.0)
 	return 0.0
@@ -245,6 +445,10 @@ func update(t: float, dt: float, rnd) -> void:
 		s[0].position = Vector3(d[0], lerpf(d[3], d[4], k), d[1])
 		var r: float = d[2] * (0.75 + 0.3 * k) * minf(1.0, minf(k, 1.0 - k) * 8.0)
 		s[0].scale = Vector3(r, r, r)
+	for s in streaks:
+		s.u = fposmod(s.u + s.v * dt / 38.0, 1.0)
+		s.node.position = (s.at as Vector3) + Vector3(s.u * 38.0 - 19.0, sin(s.u * 9.0 + s.at.z) * 0.5, 0)
+		s.node.scale.x = clampf(minf(s.u, 1.0 - s.u) * 8.0, 0.05, 1.0)
 	for i in clouds.size():
 		var c: Dictionary = clouds[i]
 		c.p = cloud_at(i, t)
@@ -281,7 +485,7 @@ func _fly(c: Contestant, dt: float, rnd) -> void:
 		return
 	for cl in clouds:
 		if p.distance_to(cl.p) < CLOUD_R + 0.4 and c.soaked <= 0.0 and c.state == "normal":
-			c.soaked = 1.0
+			c.soaked = 1.0 if layout == 0 else 0.6          # over a long drop a whole second would be the end
 			c.linear_velocity = Vector3(c.linear_velocity.x * 0.5, minf(c.linear_velocity.y, -3.0), c.linear_velocity.z * 0.5)
 			Fx.splash(p, Color("8fd4ff"))
 			Sfx.play("splash", p, 0.6, 0.1, 1.4)
@@ -306,19 +510,22 @@ func bot_think(b, _dt: float, t: float, think: bool) -> Vector2:
 	var c: Contestant = b.c
 	var p := c.global_position
 	var i := 0
-	while i < ROUTE.size() - 1 and p.z < ROUTE[i][0] + (1.5 if ROUTE[i][2] == null else 0.0):
+	while i < route.size() - 1 and p.z < route[i][0] + (1.5 if route[i][2] == null else 0.0):
 		i += 1
 	if b.memo.get("leg", -1) != i:
 		b.memo.leg = i
-		var xs: Array = ROUTE[i][1]
+		var xs: Array = route[i][1]
 		b.memo.x = float(xs.pick_random()) if randf() < 0.75 else float(xs.reduce(func(m, x): return x if absf(x - p.x) < absf(m - p.x) else m))
 		b.memo.x += b.gauss() * (1.7 - b.p.skill)
-	var leg: Array = ROUTE[i]
+	var leg: Array = route[i]
 	var to := Vector2(b.memo.x - p.x, leg[0] - p.z)
+	# how much of the side wind it steers against
+	var drift: float = b.c.wind.x * (0.75 + 0.25 * b.p.skill) / Contestant.GLIDE_SPEED if not c.grounded else b.c.wind.x / 8.2
 	# off a deck the next stop may be a long way to the side: go forward first
 	var m := Vector2(clampf(to.x * 0.3, -0.75, 0.75), -1.0)
 	if leg[2] != null and to.length() < 3.0 and c.grounded == false:
 		m = to * 0.5
+	m.x -= drift
 	m = m.limit_length(1.0) * b.p.speed
 	if c.grounded:
 		c.input.hold = true
@@ -328,15 +535,26 @@ func bot_think(b, _dt: float, t: float, think: bool) -> Vector2:
 	# rising air: stay inside until there is enough height for the next flight
 	var lift := lift_at(p)
 	if lift > 0.0:
-		for d in DRAFTS:
+		for d in drafts:
 			if Vector2(p.x - d[0], p.z - d[1]).length() < d[2] and p.y < d[4] - 7.0 + 3.5 * b.p.skill:
 				return (Vector2(d[0] - p.x, d[1] - p.z) - Vector2(c.linear_velocity.x, c.linear_velocity.z) * 0.35).limit_length(1.0)
+	# too low to reach the next deck: any rising air ahead is welcome
+	if leg[2] == null and t > b.memo.get("up", 0.0):
+		var j := i
+		while route[j][2] == null:
+			j += 1
+		if p.y - (p.z - route[j][0]) * 0.19 < route[j][2]:
+			for d in drafts:
+				var way := Vector2(d[0] - p.x, d[1] - p.z)
+				if way.y < 0.0 and way.y > -45.0 and p.y - way.length() * 0.19 > d[3] - 5.0 and absf(way.x) < 4.0 - way.y * 0.8:
+					c.input.hold = true
+					return (way.normalized() - Vector2(drift, 0)).limit_length(1.0)
 	# too low for the next landing: make for a trampoline
 	if c.launched:
 		b.memo.up = t + 2.2          # just thrown up: forward now, not back onto it
 	if leg[2] != null and t > b.memo.get("up", 0.0) and p.y - 0.9 - maxf(0.0, to.length() - 6.0) * 0.26 < leg[2]:
 		var best = null
-		for f in FLOATS:
+		for f in floats:
 			var way := Vector2(f[0] - p.x, f[2] - p.z)
 			if f[2] > leg[0] and way.y < 1.0 and p.y > f[1] and way.length() * 0.24 < p.y - f[1] and (best == null or way.length() < best.length()):
 				best = way
@@ -355,4 +573,7 @@ func bot_think(b, _dt: float, t: float, think: bool) -> Vector2:
 		# far above the landing spot: shut the umbrella for a moment
 		var spare: float = p.y - 0.9 - (leg[2] if leg[2] != null else -99.0) - maxf(0.0, to.length() - 2.5) * 0.3
 		c.input.hold = not (leg[2] != null and spare > 2.4 and to.length() < 14.0)
+		# a hoop lies lower: drop to its height, open again in time
+		if leg.size() > 3 and p.y > leg[3] + 1.2 + to.length() * 0.18 and randf() < 0.3 + b.p.skill:
+			c.input.hold = c.linear_velocity.y < -9.0
 	return b.memo.get("dodge", m)

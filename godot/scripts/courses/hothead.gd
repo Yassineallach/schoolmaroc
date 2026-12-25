@@ -1,7 +1,10 @@
 extends Course
 ## Boss: a giant kettle in a rage. Everybody fetches ice from the edge and brings it to him. He pours hot cocoa over
 ## everything in the red, throws marshmallows and boils over. Cooled right down he freezes solid and can be bopped.
+## Layout 1: the floor is two hot plates that turn against each other, and change round every time he thaws.
+## Layout 2: when he boils over, cocoa floods the floor. Only on a sugar cube are feet dry, and sugar melts.
 
+const Merry := preload("res://scripts/courses/merry.gd")
 const R := 16.0
 const BIG := 0.85
 const STOVE := 3.8
@@ -10,6 +13,17 @@ const SWEEP := 1.05               # how far round he pours
 const DROPS := 7
 const BLAST := 1.7
 const CUBES := 16
+## Hot Plates: where the inner one ends, and how fast they turn (rad/s).
+const SEAM := 9.4
+const SPIN_IN := 0.24
+const SPIN_OUT := -0.15
+## Cocoa Flood: the sugar cubes, how far out they stand, how high; how long he boils first and the flood stays.
+const SUGAR := 6
+const SUGAR_R := 9.9
+const SUGAR_H := 1.5
+const SUGAR_W := 3.4
+const RISE_T := 2.9
+const FLOOD_T := 3.0
 
 var now := 0.0
 var act := "rest"                 # rest, aim, pour, lid, boil, frozen
@@ -42,6 +56,11 @@ var blocks: MultiMesh
 var steam_t := 0.0
 var look := Vector2(0, 1)
 var shake := 0.0
+var plates: Array = []            # { "a", "w": how fast it wants to turn, "v": how fast it does }
+var flood := -1.0                 # seconds since the cocoa came
+var flood_t := 13.0
+var cocoa: Node3D
+var sugar: Array = []             # { "p", "a", "node", "shape", "size", "want" }
 
 func _init() -> void:
 	mode = "points"
@@ -54,10 +73,19 @@ func _init() -> void:
 	flyover = [Vector3(0, 20, 38), Vector3(24, 9, 14), Vector3(2, 7, 25), Vector3(-22, 10, 14), Vector3(0, 13, 33)]
 	finish_area = {"x": [-7.0, 7.0], "z": [8.0, 13.0]}
 
+func arrange() -> void:
+	if layout == 2:
+		points_goal = 16
+
 func build(k: Kit, _round) -> void:
-	k.cyl_plat(Vector3(0, -0.5, 0), R, 1.0, Color("e8f3ff"), Color("f8fcff"), Mats.BLUE, 60)
-	k.floor_ring(Vector3(0, 0.01, 0), 5.6, 0.5, Color("ffc9a0"))
-	k.floor_ring(Vector3(0, 0.01, 0), 12.0, 0.4, Color("bcd8ff"))
+	if layout == 1:
+		_plates(k)
+	else:
+		k.cyl_plat(Vector3(0, -0.5, 0), R, 1.0, Color("e8f3ff"), Color("f8fcff"), Mats.BLUE, 60)
+		k.floor_ring(Vector3(0, 0.01, 0), 5.6, 0.5, Color("ffc9a0"))
+		k.floor_ring(Vector3(0, 0.01, 0), 12.0 if layout == 0 else 12.9, 0.4, Color("bcd8ff"))
+	if layout == 2:
+		_sugar(k)
 	k.pillar(Vector3.ZERO, 5.0, -1, -20, Mats.BLUE)
 	for s in [-1, 1]:
 		k.bleachers(Vector3(s * (R + 7), -2, 3), -PI / 2 * s, 22)
@@ -80,6 +108,119 @@ func build(k: Kit, _round) -> void:
 	for i in CUBES:
 		ice.append({"p": Vector3.ZERO, "t": 0.0, "turn": randf() * TAU})
 		_lay(ice[i])
+
+## Two rings of floor. The inner one glows like a hob, the outer one is cool.
+func _plates(k: Kit) -> void:
+	for ring_ in 2:
+		var g := Node3D.new()
+		var parts := []
+		var r0 := 2.6 if ring_ == 0 else SEAM + 0.05
+		var r1 := SEAM - 0.05 if ring_ == 0 else R
+		var n := 10 if ring_ == 0 else 20
+		for i in n:
+			var a := TAU * i / n
+			var b := TAU * (i + 1) / n
+			parts.append([Merry._slice(r0, r1 - 0.4, a, b), Transform3D(), [Color("ffc4a6"), Color("ff9f86")][i % 2] if ring_ == 0 else [Color("f8fcff"), Color("cfe5ff")][i % 2]])
+			parts.append([Merry._slice(r1 - 0.4, r1, a, b), Transform3D(), Color("ff5b4a") if ring_ == 0 else Mats.BLUE])
+			# arrows that show which way it turns
+			if i % 5 == 0:
+				for s in [-1.0, 1.0]:
+					var way := 1.0 if ring_ == 0 else -1.0
+					parts.append([Mats.rbox(Vector3(1.5, 0.04, 0.4), 0.02), Transform3D(Basis(Vector3.UP, -a) * Basis(Vector3.UP, way * s * 0.7 + PI / 2), Vector3(cos(a), 0, sin(a)) * ((7.6 if ring_ == 0 else 11.2) + s * 0.48)), Mats.YELLOW])
+		if ring_ == 0:
+			parts.append([Mats.tube(SEAM - 0.05, SEAM - 0.05, 0.5, 48), Transform3D(Basis(), Vector3(0, -0.26, 0)), Color("c23b3f")])
+			# the coils of the hob
+			for e in 2:
+				var coil := TorusMesh.new()
+				coil.inner_radius = [4.6, 6.5][e] - 0.12
+				coil.outer_radius = [4.6, 6.5][e] + 0.12
+				coil.rings = 48
+				coil.ring_segments = 6
+				parts.append([coil, Transform3D(Basis.from_scale(Vector3(1, 0.3, 1)), Vector3.ZERO), Color("ff7a4d")])
+		else:
+			parts.append([Mats.tube(R * 0.55, R * 0.96, 1.9, 48), Transform3D(Basis(), Vector3(0, -1.5, 0)), Color("4d7fe8")])
+			parts.append([Mats.tube(R, R, 0.52, 64), Transform3D(Basis(), Vector3(0, -0.29, 0)), Mats.BLUE])
+			for i in 32:
+				var a := TAU * i / 32.0
+				parts.append([Mats.ball(0.62, 12), Transform3D(Basis.from_scale(Vector3(1, 1.25, 0.35)).rotated(Vector3.UP, -a + PI / 2.0), Vector3(cos(a), 0, sin(a)) * (R * 0.985) + Vector3(0, -0.72, 0)), Mats.BLUE if i % 2 else Color("fffaf0")])
+		k._mesh(Mats.toy_mesh(parts), Mats.paint(), Transform3D.IDENTITY, g)
+		var cols := []
+		if ring_ == 0:
+			var disc := CylinderShape3D.new()
+			disc.radius = SEAM
+			disc.height = 1.0
+			cols.append({"shape": disc, "xf": Transform3D(Basis(), Vector3(0, -0.5, 0))})
+		else:
+			for i in 24:
+				var hull := ConvexPolygonShape3D.new()
+				var pts := PackedVector3Array()
+				for y in [-1.0, 0.0]:
+					for e: float in [0.0, 0.5, 1.0]:
+						var a := TAU * (i + e) / 24.0
+						pts.append(Vector3(cos(a) * R, y, sin(a) * R))
+						pts.append(Vector3(cos(a) * SEAM, y, sin(a) * SEAM))
+				hull.points = pts
+				cols.append({"shape": hull, "xf": Transform3D.IDENTITY})
+		var plate := {"a": 0.0, "v": 0.0, "w": SPIN_IN if ring_ == 0 else SPIN_OUT}
+		plates.append(plate)
+		k.mover(g, cols, func(t: float) -> Transform3D: return Transform3D(Basis(Vector3.UP, plate.a + plate.v * (t - now)), Vector3.ZERO))
+
+## How fast the floor turns at this distance from the middle.
+func _turning(r: float) -> float:
+	return 0.0 if plates.is_empty() else plates[0 if r < SEAM else 1].v
+
+func _sugar(k: Kit) -> void:
+	for i in SUGAR:
+		var a := TAU * (i + 0.5) / SUGAR
+		var p := Vector2(sin(a), cos(a)) * SUGAR_R
+		var n := World.prop("tricks", "sugar", Color.WHITE)
+		n.transform = Transform3D(Basis(Vector3.UP, a), Vector3(p.x, 0, p.y))
+		k.root.add_child(n)
+		var body_ := k._surface_body({})
+		var box := k._box(Vector3(SUGAR_W, SUGAR_H, SUGAR_W))
+		k._add_shape(body_, box, Transform3D(Basis(Vector3.UP, a), Vector3(p.x, SUGAR_H / 2.0, p.y)))
+		sugar.append({"p": p, "a": a, "node": n, "shape": box, "size": 1.0, "want": 1.0})
+	cocoa = Node3D.new()
+	k.root.add_child(cocoa)
+	var gloss := Mats.mat(Color("8a4b2e"), 0.12)
+	k._mesh(Mats.tube(1.0, 1.0, 0.5, 64), gloss, Transform3D.IDENTITY, cocoa).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var foam := []
+	for i in 40:
+		var a := TAU * i / 40.0
+		foam.append([Mats.ball(1.0, 10), Transform3D(Basis.from_scale(Vector3(0.062 + 0.02 * (i % 3), 0.34, 0.062)), Vector3(cos(a) * 0.985, 0.1, sin(a) * 0.985)), Color("fff1dc") if i % 2 else Color("e9c39c")])
+	for i in 60:
+		var a := i * 2.399963
+		var r := sqrt((i + 8.0) / 70.0) * 0.92
+		foam.append([Mats.ball(1.0, 8), Transform3D(Basis.from_scale(Vector3(0.02 + 0.012 * (i % 4), 0.1, 0.02 + 0.012 * (i % 4))), Vector3(cos(a) * r, 0.24, sin(a) * r)), Color("a9623d") if i % 3 else Color("fff1dc")])
+	k._mesh(Mats.toy_mesh(foam), Mats.paint(), Transform3D.IDENTITY, cocoa).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	k.soft(cocoa)
+	cocoa.visible = false
+
+## How far out the cocoa has come, and how deep it is.
+func _reach() -> float:
+	return lerpf(STOVE, R + 0.5, smoothstep(0.0, 1.0, flood))
+
+func _deep() -> float:
+	return 0.42 * smoothstep(0.0, 0.5, flood) * (1.0 - smoothstep(FLOOD_T - 0.7, FLOOD_T, flood))
+
+func _flood(dt: float, racers: Array, rnd) -> void:
+	for q in sugar:
+		q.size = move_toward(q.size, q.want, dt * 0.06)
+		q.shape.size = Vector3(SUGAR_W * q.size, SUGAR_H, SUGAR_W * q.size)
+		q.node.scale = Vector3(q.size, 1.0, q.size)
+	cocoa.visible = flood >= 0.0
+	if flood < 0.0:
+		return
+	flood += dt
+	cocoa.transform = Transform3D(Basis.from_scale(Vector3(minf(_reach(), R - 0.05), 1.0, minf(_reach(), R - 0.05))).rotated(Vector3.UP, flood * 0.3), Vector3(0, _deep() - 0.25, 0))
+	for c in racers:
+		var p: Vector3 = c.global_position
+		if _deep() > 0.15 and p.y - 0.85 < _deep() - 0.1 and Vector2(p.x, p.z).length() < _reach() and now > cool.get(c, 0.0):
+			cool[c] = now + 1.3
+			_scald(c, Vector3(p.x, 0, p.z).normalized() * 3.0 + Vector3(0, 7.5, 0), rnd)
+			Fx.splash(Vector3(p.x, 0.4, p.z), Color("a9623d"))
+	if flood > FLOOD_T:
+		flood = -1.0
 
 static func _flat(c: Color) -> StandardMaterial3D:
 	var m := Mats.toy()
@@ -234,6 +375,18 @@ func update(t: float, dt: float, rnd) -> void:
 	if rnd.phase == "play":
 		_direct(dt, racers, rnd)
 		_carry(dt, racers, rnd)
+	for q in plates:
+		q.v = move_toward(q.v, q.w * (1.0 + 0.12 * anger) if rnd.phase == "play" else 0.0, dt * 0.25)
+		q.a += q.v * dt
+	if layout == 1:
+		# ice and marshmallows ride along
+		for q in ice:
+			q.p = (q.p as Vector3).rotated(Vector3.UP, _turning(Vector2(q.p.x, q.p.z).length()) * dt)
+		for d in drops:
+			if d.down:
+				d.p = (d.p as Vector2).rotated(-_turning(d.p.length()) * dt)
+	elif layout == 2:
+		_flood(dt, racers, rnd)
 	for d in drops:
 		_drop(d, dt, racers, rnd)
 	drops = drops.filter(func(d): return d.rest > 0.0)
@@ -245,6 +398,8 @@ func _say(rnd, text: String, c: Color) -> void:
 
 func _direct(dt: float, racers: Array, rnd) -> void:
 	act_t -= dt
+	if act != "frozen" and flood < 0.0:
+		flood_t -= dt
 	if act != "frozen":
 		if heat <= 0.0 and act in ["rest", "aim", "lid"]:
 			_freeze(rnd)
@@ -258,11 +413,13 @@ func _direct(dt: float, racers: Array, rnd) -> void:
 				var q: Vector3 = rnd.watch.global_position
 				look = look.slerp(Vector2(q.x, q.z).normalized(), minf(1.0, dt * 2.0)) if Vector2(q.x, q.z).length() > 1.0 and look.length() > 0.1 else look
 			if act_t <= 0.0:
-				if heat >= 1.0:
+				if heat >= 1.0 or layout == 2 and flood_t <= 0.0:
 					act = "boil"
-					act_t = 1.5
+					act_t = 1.5 if layout != 2 else maxf(2.1, RISE_T - 0.2 * anger)
 					Sfx.play("kettle", null, 1.0, 0.0)
-					_say(rnd, "HE BOILS OVER!\nJUMP!", Mats.ORANGE)
+					_say(rnd, "HE BOILS OVER!\nJUMP!" if layout != 2 else "HE BOILS OVER!\nUP ON THE SUGAR!", Mats.ORANGE)
+				elif flood >= 0.0:
+					act_t = 0.3
 				elif last == "pour" and randf() < 0.75 or racers.is_empty():
 					_throw_lid(racers, rnd)
 				else:
@@ -292,9 +449,16 @@ func _direct(dt: float, racers: Array, rnd) -> void:
 				_rest()
 		"boil":
 			if act_t <= 0.0:
-				wave = STOVE + 0.5
 				hit_by = {}
-				heat = 0.6
+				if layout == 2:
+					flood = 0.0
+					flood_t = randf_range(13.0, 17.0)
+					heat = maxf(0.3, heat - 0.15)
+					for q in sugar:
+						q.want = maxf(0.66, q.want - 0.09)
+				else:
+					wave = STOVE + 0.5
+					heat = 0.6
 				Sfx.play("boom", null, 0.9, 0.05, 0.8)
 				Sfx.play("steam", null, 1.0)
 				rnd.jolt("land", 0.9)
@@ -308,6 +472,8 @@ func _direct(dt: float, racers: Array, rnd) -> void:
 				Sfx.play("growl", null, 0.9, 0.0, 1.2)
 				Fx.confetti(Vector3(0, 7, 0), 30, 7.0)
 				_say(rnd, "NOW HE IS FURIOUS!", Mats.RED)
+				for q in plates:
+					q.w = -q.w
 				_rest()
 
 func _rest() -> void:
@@ -344,6 +510,10 @@ func _throw_lid(racers: Array, rnd) -> void:
 			var c: Contestant = racers.pick_random()
 			p = Vector2(c.global_position.x + c.linear_velocity.x * 0.5, c.global_position.z + c.linear_velocity.z * 0.5)
 			p = p.normalized() * clampf(p.length(), 7.4, R - 1.6)
+		for q in sugar:
+			# not on the sugar: nobody would see the mark
+			if p.distance_to(q.p) < 2.9:
+				p = p.normalized().rotated(0.36 if p.cross(q.p) < 0.0 else -0.36) * p.length()
 		drops.append({"p": p, "t": 1.25 + i * 0.09, "rest": 1.0, "whole": 1.25 + i * 0.09, "down": false})
 	if drops.size() > DROPS:
 		drops = drops.slice(-DROPS)
@@ -561,6 +731,10 @@ func bot_think(b, dt: float, t: float, think: bool) -> Vector2:
 	var p := c.global_position
 	var me := Vector2(p.x, p.z)
 	var pace: float = b.p.speed
+	if layout == 2 and (act == "boil" or flood >= 0.0):
+		var dry = _to_the_sugar(b, me, think)
+		if dry != null:
+			return dry
 	# the steam ring: jump it
 	if wave > 0.0 and c.grounded and me.length() - wave > 0.0 and me.length() - wave < 2.6 + b.gauss() * (1.1 - b.p.skill) * 2.0:
 		b.jump()
@@ -613,6 +787,43 @@ func bot_think(b, dt: float, t: float, think: bool) -> Vector2:
 			var by := me.orthogonal().normalized()
 			way = by * signf(by.dot(way) + 0.001) + me.normalized() * (0.4 if me.length() < STOVE + 1.6 else 0.0)
 	var m := way.normalized() * pace
+	for q in sugar:
+		# round the sugar cubes
+		var off: Vector2 = q.p - me
+		if off.length() < 2.9 and m.dot(off) > 0.0 and c.global_position.y < 1.6:
+			var by: Vector2 = off.normalized().orthogonal()
+			m = by * signf(m.dot(by) + 0.001) * pace
 	if think:
 		b.hop(m, t)
 	return m
+
+## He is about to boil over: up on the nearest cube that has room, as soon as this one has noticed.
+func _to_the_sugar(b, me: Vector2, think: bool) -> Variant:
+	var c: Contestant = b.c
+	if not b.memo.has("late") or act == "boil" and act_t > maxf(2.1, RISE_T - 0.2 * anger) - 0.1:
+		b.memo.late = randf_range(0.0, 0.5) + 1.1 * (1.0 - b.p.skill) * randf()
+		b.memo.erase("lump")
+	if act == "boil" and maxf(2.1, RISE_T - 0.2 * anger) - act_t < b.memo.late:
+		return null
+	if think and (not b.memo.has("lump") or c.global_position.y < 1.6 and randf() < 0.06):
+		var cost := INF
+		for i in sugar.size():
+			var k: float = me.distance_to(sugar[i].p)
+			for o in c.round_ref.contestants:
+				if o != c and not o.hidden_out and o.global_position.y > 1.6 and Vector2(o.global_position.x, o.global_position.z).distance_to(sugar[i].p) < 2.2:
+					k += 1.3
+			if k < cost:
+				cost = k
+				b.memo.lump = i
+	if not b.memo.has("lump"):
+		return null
+	var q: Dictionary = sugar[b.memo.lump]
+	var off: Vector2 = q.p - me
+	if c.global_position.y > SUGAR_H + 0.5:
+		return (off * 0.6 if off.length() > 0.5 else Vector2.ZERO).limit_length(0.8)
+	var way := off.normalized()
+	if (me + off * 0.5).length() < STOVE + 1.4:
+		way = me.orthogonal().normalized() * signf(me.orthogonal().dot(off) + 0.001)
+	if think and c.grounded and off.length() < SUGAR_W * 0.5 * q.size + 1.9:
+		b.jump()
+	return way * float(b.p.speed)
