@@ -15,6 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 P = os.path.abspath(os.environ.get('VOX_PROJECT', os.getcwd()))
 F = os.path.join(P, 'out', 'final')
 FILM = os.path.join(F, 'film.mp4')
+SOUND = os.path.join(F, 'film_sound.m4a')
 RUN = ("import sys,importlib,vox;n=sys.argv[1];m=importlib.import_module('act'+n);"
        "vox.render_video(m.frame,m.END,m.CLIPS,sys.argv[2],sys.argv[3])")
 
@@ -62,9 +63,10 @@ def mix(bed, cards):
     # aresample fills the few ms of sound missing at the end of each act: without it the voice drifts early, act after act
     g = ('[0:a]aresample=async=1:min_hard_comp=0.003:first_pts=0,asplit=2[v][k];[1:a]volume=-1.5dB[b];'
          '[b][k]sidechaincompress=threshold=0.02:ratio=3:attack=40:release=600[bd];'
-         '[v][bd][2:a]amix=inputs=3:normalize=0:duration=first,alimiter=limit=0.89:level=false[a]')
+         '[v][bd][2:a]amix=inputs=3:normalize=0:duration=first,alimiter=limit=0.89:level=false,asplit=2[a][s]')
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', lst, '-i', bed, '-i', cards, '-filter_complex', g,
-                    '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '320k', '-movflags', '+faststart', FILM], check=True)
+                    '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '320k', '-movflags', '+faststart', FILM,
+                    '-map', '[s]', '-c:a', 'aac', '-b:a', '320k', SOUND], check=True)      # the sound alone: quick to measure
     print(FILM, os.path.getsize(FILM) // 10 ** 6, 'MB')
 
 
@@ -86,7 +88,7 @@ def check():
         return f'act {n} at {starts[n]:.0f} s: voice {ms:+.0f} ms' + ('   <-- OUT OF SYNC' if abs(ms) > 60 else '')
 
     def loud():
-        e = subprocess.run(['ffmpeg', '-nostats', '-i', FILM, '-vn', '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr
+        e = subprocess.run(['ffmpeg', '-nostats', '-i', SOUND if os.path.exists(SOUND) else FILM, '-vn', '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr
         return f"loudness {re.findall(r'I:\s+(-?[\d.]+) LUFS', e)[-1]} LUFS (-17 to -15), peak {re.findall(r'Peak:\s+(-?[\d.]+)', e)[-1]} dBFS"
     with ThreadPoolExecutor(4) as pool:               # an even offset of about 26 ms is normal; a growing one is not
         jobs = [pool.submit(loud)] + [pool.submit(sync, n) for n in sorted(pick) if D[n] > 24]

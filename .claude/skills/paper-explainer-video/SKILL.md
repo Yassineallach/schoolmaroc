@@ -1006,7 +1006,7 @@ Built on *Samouraïs* (French, 315 clips, 31 acts, about 420 paintings, 42:48, D
 2. `long_film.py render` in the background. It takes several hours for 40 minutes of film. Finished acts are kept, so run it again after any stop. A background waiter ends after 2 h: check that the render is still going and start another waiter. The act that follows a corrected act must be redone too when it opens on that act's last picture.
 3. `check_words.py` again on the finished acts. Look at every sheet.
 4. The score from the finished acts' real lengths, then `long_film.py mix bed.wav cards.wav`. Joining 31 acts without its `aresample` step let the voice drift by more than 0.1 s.
-5. `long_film.py check`: a steady offset (about 26 ms) is fine, a growing one is not; loudness −17 to −15 LUFS. A few minutes when the film is not in memory.
+5. `long_film.py check`: a steady offset (about 26 ms) is fine, a growing one is not; loudness −17 to −15 LUFS. It measures the sound file that `mix` saves beside the film; reading the 15 GB film itself for that took over 10 minutes.
 6. **Disk:** a 43-minute film at CRF 12 is 15.5 GB and its acts as much again: about 32 GB free. Delete your own superseded renders first.
 7. The page (`examples/samurai_youtube_page.py`) after the last render, so the chapters use the real lengths. `long_film.py copy 1450` makes a viewing copy (about 30 minutes) for the user's Drive.
 
