@@ -457,8 +457,8 @@ func _clad_rim(places: Dictionary, i: int, rng: RandomNumberGenerator) -> void:
 
 func _altar(kits: Dictionary, places: Dictionary, at: Vector3, rng: RandomNumberGenerator) -> void:
 	var kit: MeshKit = kits.dressed
-	kit.lathe(at, [Vector2(0.78, -0.05), Vector2(0.78, 0.09), Vector2(0.73, 0.14), Vector2(0.55, 0.14)], STONE.darkened(0.12), 8, false, PI / 8)
-	kit.lathe(at, [Vector2(0.58, 0.14), Vector2(0.58, 0.22), Vector2(0.4, 0.32), Vector2(0.34, 0.6), Vector2(0.48, 0.74), Vector2(0.48, 0.78)], STONE, 8, false, PI / 8)
+	kit.lathe(at, [Vector2(0.78, -0.05), Vector2(0.78, 0.09), Vector2(0.73, 0.14), Vector2(0.55, 0.14)], STONE.darkened(0.12), 8, MeshKit.fine, PI / 8)
+	kit.lathe(at, [Vector2(0.58, 0.14), Vector2(0.58, 0.22), Vector2(0.4, 0.32), Vector2(0.34, 0.6), Vector2(0.48, 0.74), Vector2(0.48, 0.78)], STONE, 8, MeshKit.fine, PI / 8)
 	kit.box(at + Vector3(0, 0.76, -0.02), Vector3(1.0, 0.13, 0.74), STONE.lightened(0.15))
 	for k in 3:
 		var a := rng.randf() * TAU
@@ -598,7 +598,7 @@ func _prop(kits: Dictionary, places: Dictionary, p: Dictionary, i: int, rng: Ran
 				dressed.rod(last, next, 0.065, iron, 6)
 				last = next
 		"vane":
-			dressed.lathe(at, [Vector2(0.4, -0.05), Vector2(0.4, 0.15), Vector2(0.26, 0.2), Vector2(0.2, 0.85), Vector2(0.28, 0.92), Vector2(0.0, 1.0)], STONE, 8, false)
+			dressed.lathe(at, [Vector2(0.4, -0.05), Vector2(0.4, 0.15), Vector2(0.26, 0.2), Vector2(0.2, 0.85), Vector2(0.28, 0.92), Vector2(0.0, 1.0)], STONE, 8, MeshKit.fine)
 			dressed.rod(at + Vector3(0, 0.9, 0), at + Vector3(0, 3.1, 0) * s, 0.045, Color("5d666f"), 6)
 			var top := at + Vector3(0, 3.1, 0) * s
 			for k in 4:
@@ -1130,9 +1130,10 @@ func live_heron(kits: Dictionary, t: Transform3D) -> void:
 func cask(kits: Dictionary, t: Transform3D, r: float, tall: float) -> void:
 	var kit: MeshKit = kits.plank
 	var rings := [[0.0, 0.82], [0.25, 0.97], [0.5, 1.02], [0.75, 0.97], [1.0, 0.82]]
-	for k in 12:
-		var a := Vector3(cos(TAU * k / 12), 0, sin(TAU * k / 12)) * r
-		var b := Vector3(cos(TAU * (k + 1) / 12), 0, sin(TAU * (k + 1) / 12)) * r
+	var staves := 20 if MeshKit.fine and r > 0.4 else 12
+	for k in staves:
+		var a := Vector3(cos(TAU * k / staves), 0, sin(TAU * k / staves)) * r
+		var b := Vector3(cos(TAU * (k + 1) / staves), 0, sin(TAU * (k + 1) / staves)) * r
 		for j in 4:
 			var low := Vector3(0, rings[j][0] * tall, 0)
 			var high := Vector3(0, rings[j + 1][0] * tall, 0)
@@ -1261,7 +1262,7 @@ func _mark(kits: Dictionary, places: Dictionary, at: Vector3, kind: String, rng:
 				stone.box(at + Vector3(cos(a) * 0.85, 1.9 + sin(a) * 0.95, 0), Vector3(0.44, 0.44, 0.8), STONE.lightened(0.08 * (k % 2)))
 			kits.brick.box(at + Vector3(0, 3.0, 0), Vector3(1.7, 0.55, 0.7), BRICK)
 		"heron":
-			stone.lathe(at, [Vector2(1.2, -0.05), Vector2(1.2, 0.3), Vector2(1.0, 0.36), Vector2(0.92, 0.95), Vector2(1.06, 1.05), Vector2(1.06, 1.2), Vector2(0.0, 1.2)], STONE.darkened(0.04), 8, false, PI / 8)
+			stone.lathe(at, [Vector2(1.2, -0.05), Vector2(1.2, 0.3), Vector2(1.0, 0.36), Vector2(0.92, 0.95), Vector2(1.06, 1.05), Vector2(1.06, 1.2), Vector2(0.0, 1.2)], STONE.darkened(0.04), 8, MeshKit.fine, PI / 8)
 			var facing := 1.0 if at.x < Atlas.SPOTS[atlas.island_at(Vector2(at.x, at.z))].at.x else -1.0
 			heron(stone, stone, Transform3D(Basis(Vector3.UP, facing * 0.9).scaled(Vector3.ONE * 3.3), at + Vector3(0, 1.15, 0)), STONE.lightened(0.2))
 		"scales":
@@ -1354,7 +1355,7 @@ func _mark(kits: Dictionary, places: Dictionary, at: Vector3, kind: String, rng:
 				kits.plank.rod(at + out * 1.35, at + out * 0.95 + Vector3(0, 1.4, 0), 0.13, Color("4a525c"), 7)
 			_kettle(kits, Transform3D(Basis(Vector3.UP, 0.35).scaled(Vector3.ONE * 1.3), at + Vector3(0, 1.3, 0)), Color("d69a68"))
 		"moon":
-			stone.lathe(at, [Vector2(1.1, -0.05), Vector2(1.1, 0.25), Vector2(0.9, 0.32), Vector2(0.5, 0.9), Vector2(0.42, 1.5), Vector2(0.7, 1.75), Vector2(0.0, 1.8)], STONE.darkened(0.05), 8, false, PI / 8)
+			stone.lathe(at, [Vector2(1.1, -0.05), Vector2(1.1, 0.25), Vector2(0.9, 0.32), Vector2(0.5, 0.9), Vector2(0.42, 1.5), Vector2(0.7, 1.75), Vector2(0.0, 1.8)], STONE.darkened(0.05), 8, MeshKit.fine, PI / 8)
 			var t := Transform3D(Basis(Vector3.UP, 0.2) * Basis(Vector3.BACK, 0.35), at + Vector3(0, 3.5, 0))
 			var spots: Array = []
 			for k in 19:
@@ -1387,7 +1388,7 @@ func _mark(kits: Dictionary, places: Dictionary, at: Vector3, kind: String, rng:
 			for y: float in [1.35, 4.3]:
 				kits.steam.tube([at + glint * 0.97 + Vector3(0, y, 0), at + glint * 1.03 + Vector3(0, y + 0.3, 0), at + glint * 0.95 + Vector3(0, y + 0.7, 0)], [0.0, 0.07, 0.0], Color.WHITE, 6)
 		"plume":
-			stone.lathe(at, [Vector2(1.5, -0.05), Vector2(1.5, 0.25), Vector2(1.3, 0.32), Vector2(1.2, 0.8), Vector2(1.35, 0.9), Vector2(1.35, 1.05), Vector2(0.0, 1.1)], STONE.darkened(0.04), 8, false, PI / 8)
+			stone.lathe(at, [Vector2(1.5, -0.05), Vector2(1.5, 0.25), Vector2(1.3, 0.32), Vector2(1.2, 0.8), Vector2(1.35, 0.9), Vector2(1.35, 1.05), Vector2(0.0, 1.1)], STONE.darkened(0.04), 8, MeshKit.fine, PI / 8)
 			for k in 44:
 				var f := k / 43.0
 				var a := k * 2.4
@@ -1461,7 +1462,7 @@ func _mark(kits: Dictionary, places: Dictionary, at: Vector3, kind: String, rng:
 			stone.rod(tap + Vector3(-0.14, 0.18, 0.1).rotated(Vector3.UP, 0.35), tap + Vector3(0.14, 0.18, 0.1).rotated(Vector3.UP, 0.35), 0.04, BRASS, 6)
 			_put(places, "Bucket_Wooden_1", tap + Vector3(0.1, -0.85, 0.32), 1.0)
 		"key":
-			stone.lathe(at, [Vector2(1.0, -0.05), Vector2(1.0, 0.2), Vector2(0.8, 0.26), Vector2(0.72, 0.85), Vector2(0.86, 0.95), Vector2(0.86, 1.08), Vector2(0.0, 1.08)], STONE.darkened(0.04), 8, false, PI / 8)
+			stone.lathe(at, [Vector2(1.0, -0.05), Vector2(1.0, 0.2), Vector2(0.8, 0.26), Vector2(0.72, 0.85), Vector2(0.86, 0.95), Vector2(0.86, 1.08), Vector2(0.0, 1.08)], STONE.darkened(0.04), 8, MeshKit.fine, PI / 8)
 			stone.rod(at + Vector3(0, 1.0, 0), at + Vector3(0, 4.0, 0), 0.17, BRASS, 10)
 			for y: float in [1.35, 3.5, 3.85]:
 				stone.lathe(at + Vector3(0, y, 0), [Vector2(0.17, 0), Vector2(0.28, 0.06), Vector2(0.28, 0.16), Vector2(0.17, 0.22)], BRASS.lightened(0.15), 10)
@@ -1473,7 +1474,7 @@ func _mark(kits: Dictionary, places: Dictionary, at: Vector3, kind: String, rng:
 			stone.lathe(at + Vector3(0, 3.95, 0), [Vector2(0.24, 0.0), Vector2(0.34, 0.2), Vector2(0.3, 0.42), Vector2(0.0, 0.6)], BRASS, 10)
 		"candle":
 			for k in 3:
-				stone.lathe(at, [Vector2(1.4 - k * 0.3, k * 0.22 - 0.05), Vector2(1.4 - k * 0.3, k * 0.22 + 0.2), Vector2(1.0 - k * 0.3, k * 0.22 + 0.2)], STONE.darkened(0.1 - k * 0.05), 12, false)
+				stone.lathe(at, [Vector2(1.4 - k * 0.3, k * 0.22 - 0.05), Vector2(1.4 - k * 0.3, k * 0.22 + 0.2), Vector2(1.0 - k * 0.3, k * 0.22 + 0.2)], STONE.darkened(0.1 - k * 0.05), 12, MeshKit.fine)
 			_candle(kits, at + Vector3(0, 0.6, 0), 0.62, 4.6, Color("fff0cf"))
 		"dovecote":
 			stone.lathe(at, [Vector2(1.1, -0.05), Vector2(1.1, 0.25), Vector2(0.95, 0.35)], STONE.darkened(0.1), 14)

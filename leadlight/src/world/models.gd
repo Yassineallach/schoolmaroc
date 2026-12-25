@@ -25,6 +25,7 @@ const LEAFY: Array[String] = ["Story_Leaf", "Story_Bloom", "Story_Shrub", "Story
 
 var _meshes := {}
 var _parts := {}
+var _cores := {}
 var _pictures := {}
 var _shaders := {}
 
@@ -161,12 +162,31 @@ func told(id: String) -> Array:
 	return [id, 1.0]
 
 
-## One model in many places. Places are transforms, each with a number from 0 to 1 that varies its colour.
-func many(id: String, places: Array[Transform3D], mats: Dictionary, shadow := true) -> MultiMeshInstance3D:
-	var shape: Mesh = mesh(id).duplicate()
+func _dressed(id: String, mats: Dictionary) -> ArrayMesh:
+	var shape: ArrayMesh = mesh(id).duplicate()
 	for s in shape.get_surface_count():
 		var kind := shape.surface_get_material(s).resource_name
 		shape.surface_set_material(s, mats[id.get_slice(" ", 1) if kind == "Story_Leaf" and " " in id else kind])
+	return shape
+
+
+## The light shape, a little smaller. It casts the shadow of the sculpted one without darkening its faces.
+func _core(id: String) -> ArrayMesh:
+	if not _cores.has(id):
+		var a := mesh(id).surface_get_arrays(0)
+		var middle := mesh(id).get_aabb().get_center()
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = Transform3D(Basis.from_scale(Vector3.ONE * 0.9), middle * 0.1) * (a[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+		arrays[Mesh.ARRAY_INDEX] = a[Mesh.ARRAY_INDEX]
+		_cores[id] = ArrayMesh.new()
+		_cores[id].add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return _cores[id]
+
+
+## One model in many places. Places are transforms, each with a number from 0 to 1 that varies its colour.
+func many(id: String, places: Array[Transform3D], mats: Dictionary, shadow := true) -> MultiMeshInstance3D:
+	var shape := _dressed(id, mats)
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
@@ -182,6 +202,10 @@ func many(id: String, places: Array[Transform3D], mats: Dictionary, shadow := tr
 	var out := MultiMeshInstance3D.new()
 	out.name = id
 	out.multimesh = mm
+	if _meshes.has(id + "_Rich"):
+		var rich := _dressed(id + "_Rich", mats)
+		rich.shadow_mesh = _core(id)
+		out.set_meta("shapes", [shape, rich])
 	out.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return out
 

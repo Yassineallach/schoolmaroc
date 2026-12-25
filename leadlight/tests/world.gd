@@ -454,11 +454,17 @@ func _springs() -> void:
 	h.queue_free()
 
 
+func _sculpted(w: World, i: int) -> bool:
+	var rocks: Array = w._lands[i].find_children("*", "MultiMeshInstance3D", true, false).filter(func(m: Node) -> bool: return m.has_meta("shapes"))
+	return not rocks.is_empty() and rocks.all(func(m: MultiMeshInstance3D) -> bool: return m.multimesh.mesh == m.get_meta("shapes")[1])
+
+
 ## Battery has neither depth nor bloom, and a phone that falls behind gives up one thing at a time.
 func _effects(w: World) -> void:
 	var was: String = Save.settings.quality
 	for q: String in ["battery", "balanced", "best"]:
 		w.set_quality(q)
+		check(_sculpted(w, w.island) == (q != "battery") and MeshKit.fine == (q != "battery"), "rocks near the player are sculpted on " + q)
 		check((w._relief > 0) == (q != "battery") and w._air.glow_enabled == (q != "battery"), "depth and bloom fit the quality " + q)
 	Save.settings.quality = "balanced"
 	w.set_quality("balanced")

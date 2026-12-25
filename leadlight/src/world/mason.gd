@@ -486,7 +486,10 @@ func _wild_stairs(s: Dictionary) -> void:
 		var p := foot + way * (k + 0.5) / steps
 		var high := rise * (k + 1) / steps
 		_kits.dressed.box(_v(p, low - 0.05), Vector3(deep + 0.05, high - 0.04, s.wide - 0.1), STONE.darkened(0.22), turn)
-		_kits.dressed.box(_v(p + across * _rng.randf_range(-0.06, 0.06) - way.normalized() * 0.05, low + high - 0.09), Vector3(deep + 0.12, 0.12, s.wide + _rng.randf_range(-0.14, 0.12)),
+		var front: Array[Vector2] = [Vector2(0.5, 0.5), Vector2(-0.5, 0.5), Vector2(-0.5, 0.17), Vector2(-0.5, -0.17), Vector2(-0.5, -0.5), Vector2(0.5, -0.5)]
+		for j in range(1, 5):
+			front[j] += Vector2(sin(k * 7.3 + j * 2.9) * 0.11, sin(k * 3.1 + j * 5.7) * 0.05 if j in [2, 3] else 0.0)
+		_kits.dressed.prism(_v(p + across * _rng.randf_range(-0.06, 0.06) - way.normalized() * 0.05, low + high - 0.09), front, Vector3(deep + 0.12, 0.12, s.wide + _rng.randf_range(-0.14, 0.12)),
 				STONE.lerp(Color("a9b58a"), _rng.randf_range(0.0, 0.35)).lightened(_rng.randf_range(0.0, 0.1)), turn + _rng.randf_range(-0.03, 0.03))
 	for side: int in [-1, 1]:
 		var n := roundi(way.length() / 0.62)
@@ -834,7 +837,7 @@ func _henge(g: Dictionary) -> void:
 		if k % 4 == 0:
 			var mid := _at(g.at + Vector2.from_angle(TAU * (k + 1.0) / g.n) * g.r * cos(PI / g.n))
 			kit.box(mid + Vector3(0, 2.18, 0), Vector3(0.5, 0.36, TAU * g.r / g.n + 0.85), STONE.darkened(0.04), TAU * (k + 1.0) / g.n)
-	kit.lathe(_at(g.at), [Vector2(0.85, -0.05), Vector2(0.8, 0.34), Vector2(0.0, 0.4)], STONE.darkened(0.06), 9, false)
+	kit.lathe(_at(g.at), [Vector2(0.85, -0.05), Vector2(0.8, 0.34), Vector2(0.0, 0.4)], STONE.darkened(0.06), 9, MeshKit.fine)
 
 
 ## The same as huge rough blocks, chipped at the top and overgrown.
@@ -890,7 +893,7 @@ func _compass(c: Dictionary) -> void:
 func _fountain(f: Dictionary) -> void:
 	var at := _at(f.at)
 	var kit: MeshKit = _kits.dressed
-	kit.lathe(at, [Vector2(1.34, -0.05), Vector2(1.34, 0.1), Vector2(1.2, 0.14), Vector2(1.16, 0.42), Vector2(1.28, 0.48), Vector2(1.28, 0.6), Vector2(1.02, 0.6), Vector2(1.0, 0.3)], STONE.darkened(0.04), 12, false)
+	kit.lathe(at, [Vector2(1.34, -0.05), Vector2(1.34, 0.1), Vector2(1.2, 0.14), Vector2(1.16, 0.42), Vector2(1.28, 0.48), Vector2(1.28, 0.6), Vector2(1.02, 0.6), Vector2(1.0, 0.3)], STONE.darkened(0.04), 12, MeshKit.fine)
 	kit.lathe(at, [Vector2(0.3, 0.2), Vector2(0.3, 0.6), Vector2(0.15, 0.7), Vector2(0.13, 1.2), Vector2(0.6, 1.42), Vector2(0.62, 1.52), Vector2(0.5, 1.5), Vector2(0.1, 1.4)], STONE.lightened(0.08), 12)
 	kit.lathe(at, [Vector2(0.12, 1.4), Vector2(0.09, 1.75), Vector2(0.18, 1.85), Vector2(0.16, 2.0), Vector2(0.0, 2.15)], STONE.lightened(0.14), 8)
 	_disc(at + Vector3(0, 0.47, 0), 1.01)
@@ -1152,7 +1155,7 @@ func _orrery(o: Dictionary) -> void:
 	var at := _at(o.at)
 	var kit: MeshKit = _kits.dressed
 	var gold := IslandBuilder.BRASS
-	kit.lathe(at, [Vector2(0.95, -0.05), Vector2(0.95, 0.18), Vector2(0.75, 0.18), Vector2(0.75, 0.36), Vector2(0.4, 0.5), Vector2(0.32, 0.95), Vector2(0.44, 1.05), Vector2(0.44, 1.14), Vector2(0.0, 1.14)], STONE, 8, false, PI / 8)
+	kit.lathe(at, [Vector2(0.95, -0.05), Vector2(0.95, 0.18), Vector2(0.75, 0.18), Vector2(0.75, 0.36), Vector2(0.4, 0.5), Vector2(0.32, 0.95), Vector2(0.44, 1.05), Vector2(0.44, 1.14), Vector2(0.0, 1.14)], STONE, 8, MeshKit.fine, PI / 8)
 	var sun := at + Vector3(0, 2.55, 0)
 	kit.rod(at + Vector3(0, 1.1, 0), sun, 0.06, gold.darkened(0.2), 8)
 	_kits.light.lathe(sun, _ball(0.3), Color.WHITE, 12)

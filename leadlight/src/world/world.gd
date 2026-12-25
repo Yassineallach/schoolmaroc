@@ -230,6 +230,7 @@ func _build(i: int) -> void:
 		_bridges[i] = _builder.bridge(i)
 		add_child(_bridges[i])
 	_thin_out(l)
+	_refine()
 	_dress(i)
 
 
@@ -390,6 +391,7 @@ func _leap() -> float:
 
 
 func set_quality(q: String) -> void:
+	MeshKit.fine = q != "battery"
 	_builder.set_wind(0.0 if Motion.still() else 1.0)
 	_sea.set_shader_parameter("drift", 0.0 if Motion.still() else 1.0)
 	var port := get_viewport()
@@ -400,6 +402,7 @@ func set_quality(q: String) -> void:
 	set_relief({"battery": 0.0, "balanced": 8.0, "best": 14.0}[q])
 	for i: int in _lands:
 		_thin_out(_lands[i])
+	_refine()
 
 
 ## How finely the depth of paving, turf and rock is worked out. 0 leaves them flat.
@@ -411,6 +414,18 @@ func set_relief(steps: float) -> void:
 func set_bloom(on: bool) -> void:
 	_air.glow_enabled = on
 	RenderingServer.global_shader_parameter_set("bloom", float(on))
+
+
+## Rocks close to the player are sculpted, those of islands farther off have few faces.
+func _refine() -> void:
+	for i: int in _lands:
+		var rich: bool = _relief > 0.0 and me.distance_to(Atlas.SPOTS[i].at) < Atlas.SPOTS[i].r + 14.0
+		if _lands[i].get_meta("rich", false) == rich:
+			continue
+		_lands[i].set_meta("rich", rich)
+		for m: Node in _lands[i].find_children("*", "MultiMeshInstance3D", true, false):
+			if m.has_meta("shapes"):
+				m.multimesh.mesh = m.get_meta("shapes")[int(rich)]
 
 
 ## Less grass to save the battery.
@@ -679,8 +694,8 @@ func _process(dt: float) -> void:
 	_look(1.0 - exp(-dt * 5))
 
 
-## On balanced quality a phone that falls behind loses the depth of its surfaces, then gets a coarser picture,
-## then loses the bloom and last the shadows.
+## On balanced quality a phone that falls behind loses the depth of its surfaces and the sculpted rocks,
+## then gets a coarser picture, then loses the bloom and last the shadows.
 func _keep_pace(dt: float) -> void:
 	if Save.settings.quality != "balanced" or dt > 0.8 or _building >= 0:
 		return
@@ -697,6 +712,7 @@ func _keep_pace(dt: float) -> void:
 	var port := get_viewport()
 	if _relief > 0:
 		set_relief(0.0)
+		_refine()
 	elif port.scaling_3d_scale > 0.65:
 		port.scaling_3d_scale -= 0.12
 	elif _air.glow_enabled:
@@ -772,6 +788,7 @@ func _place() -> void:
 	var h := atlas.height(me)
 	_figure.position = Vector3(me.x, (h if h > -INF else 0.0) + _leap(), me.y)
 	_dust.position = Vector3(me.x, h + 0.08 if h > -INF else 0.0, me.y)
+	_refine()
 	var now := atlas.island_at(me)
 	if now >= 0 and now != island:
 		island = now

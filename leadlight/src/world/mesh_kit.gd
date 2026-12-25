@@ -1,6 +1,8 @@
 class_name MeshKit
 ## Collects vertex-coloured triangles into one mesh. Pictures run in units along each face.
 
+static var fine := true  ## Rounded edges and more sides. Off when saving the battery.
+
 var _verts := PackedVector3Array()
 var _normals := PackedVector3Array()
 var _colours := PackedColorArray()
@@ -73,42 +75,142 @@ func prism(base: Vector3, outline: Array, size: Vector3, colour: Color, turn := 
 		var q := Vector2(p.x * size.x, p.y * size.z).rotated(turn)
 		low.append(base + Vector3(q.x, 0, q.y))
 		high.append(base + Vector3(q.x * taper, size.y, q.y * taper))
+	var least := minf(minf(size.x, size.z) * minf(taper, 1.0), size.y)
+	if fine and least > 0.1 and low.size() < 7:
+		_worn_prism(base, low, high, clampf(least * 0.16, 0.014, 0.05), colour, size.y < 0.3 * minf(size.x, size.z))
+		return
 	var n := low.size()
 	for i in n:
 		var j := (i + 1) % n
 		quad(low[i], low[j], high[j], high[i], colour.darkened(0.06 * (i % 2)))
 	# The grain of a plank runs along its longer side.
-	var along := high[1] - high[0]
-	if high[2].distance_to(high[1]) > along.length():
-		along = high[2] - high[1]
-	along = along.normalized()
+	var along := _grain(high)
 	for i in range(1, n - 1):
 		for v: Vector3 in [high[0], high[i], high[i + 1]]:
 			point(v, Vector3.UP, colour.lightened(0.05), Vector2((v - base).dot(along), (v - base).dot(along.cross(Vector3.UP))))
 
 
+func _grain(top: Array[Vector3]) -> Vector3:
+	var along := top[1] - top[0]
+	if top[2].distance_to(top[1]) > along.length():
+		along = top[2] - top[1]
+	return along.normalized()
+
+
+## The same with its edges rubbed round. The light rolls over a narrow strip, which is worn a little paler.
+## A slab is rubbed only along its top.
+func _worn_prism(base: Vector3, low: Array[Vector3], high: Array[Vector3], r: float, colour: Color, slab: bool) -> void:
+	var n := low.size()
+	var cut := 0.0 if slab else r
+	var pale := colour.lightened(0.16)
+	var top := colour.lightened(0.05)
+	var along := _grain(high)
+	var across := along.cross(Vector3.UP)
+	var out: Array[Vector3] = []
+	var way: Array[Vector3] = []
+	for i in n:
+		var j := (i + 1) % n
+		way.append((low[j] - low[i]).normalized())
+		out.append((high[i] - low[i]).cross(low[j] - low[i]).normalized())
+	var inner: Array[Vector3] = []
+	for i in n:
+		inner.append(high[i] + (way[i] - way[i - 1]) * r)
+	var down := Vector3(0, r, 0)
+	for i in n:
+		var j := (i + 1) % n
+		var a0 := low[i] + way[i] * cut
+		var b0 := low[j] - way[i] * cut
+		var a1 := high[i] + way[i] * cut - down
+		var b1 := high[j] - way[i] * cut - down
+		var side := colour.darkened(0.06 * (i % 2))
+		var mid := b1.distance_to(a1)
+		var tall := a1.distance_to(a0)
+		_strip([a0, b0, b1, a1], [out[i], out[i], out[i], out[i]], side, [Vector2.ZERO, Vector2(mid, 0), Vector2(mid, -tall), Vector2(0, -tall)])
+		var flat := Vector2((a1 - base).dot(along), (a1 - base).dot(across))
+		var far := Vector2((b1 - base).dot(along), (b1 - base).dot(across))
+		_strip([a1, b1, inner[j], inner[i]], [out[i], out[i], Vector3.UP, Vector3.UP], pale, [flat, far, far, flat])
+		if slab:
+			continue
+		var c0 := low[j] + way[j] * r
+		var c1 := high[j] + way[j] * r - down
+		_strip([b0, c0, c1, b1], [out[i], out[j], out[j], out[i]], pale, [Vector2.ZERO, Vector2(r, 0), Vector2(r, -tall), Vector2(0, -tall)])
+		for v: Array in [[b1, out[i]], [c1, out[j]], [inner[j], Vector3.UP]]:
+			point(v[0], v[1], pale, far)
+	for i in range(1, n - 1):
+		for v: Vector3 in [inner[0], inner[i], inner[i + 1]]:
+			point(v, Vector3.UP, top, Vector2((v - base).dot(along), (v - base).dot(across)))
+
+
+## A quad with a normal and a place in the picture for each corner.
+func _strip(c: Array, normals: Array, colour: Color, uvs: Array) -> void:
+	for k: int in [0, 1, 2, 0, 2, 3]:
+		_verts.append(c[k])
+		_normals.append(normals[k])
+		_colours.append(colour)
+		_uvs.append(uvs[k])
+
+
 ## Turns an outline of (radius, height) pairs, from the bottom up, about the vertical.
 func lathe(base: Vector3, outline: Array, colour: Color, sides := 16, smooth := true, turn := 0.0) -> void:
-	for k in outline.size() - 1:
-		var a: Vector2 = outline[k]
-		var b: Vector2 = outline[k + 1]
-		var slope := Vector2(b.y - a.y, a.x - b.x).normalized()
+	var line: Array[Vector2] = []
+	line.assign(outline)
+	var bent := {}  # rows that lead round a corner
+	if fine and smooth:
+		var most := 0.0
+		for p in line:
+			most = maxf(most, p.x)
+		sides = maxi(sides, clampi(roundi(8.0 + most * 11.0), 8, 28))
+		line = _rounded(line, bent)
+	var slopes: Array[Vector2] = []
+	for k in line.size() - 1:
+		slopes.append(Vector2(line[k + 1].y - line[k].y, line[k].x - line[k + 1].x).normalized())
+	for k in line.size() - 1:
+		var a := line[k]
+		var b := line[k + 1]
+		var sa := slopes[k - 1] if bent.has(k) else slopes[k]
+		var sb := slopes[k + 1] if bent.has(k) else slopes[k]
 		var wide := maxf(a.x, b.x)
 		var length := a.distance_to(b)
+		var tone := colour.lightened(0.1) if bent.has(k) else colour
 		for i in sides:
 			var t0 := TAU * i / sides + turn
 			var t1 := TAU * (i + 1) / sides + turn
-			var mid := (t0 + t1) / 2
-			var put := func(t: float, p: Vector2, v: float) -> void:
-				var face := t if smooth else mid
-				point(base + Vector3(cos(t) * p.x, p.y, sin(t) * p.x), Vector3(cos(face) * slope.x, slope.y, sin(face) * slope.x),
-						colour, Vector2((t - turn) * wide, -a.y - v))
-			for c: Array in [[t0, a, 0.0], [t1, a, 0.0], [t1, b, length], [t0, a, 0.0], [t1, b, length], [t0, b, length]]:
-				put.call(c[0], c[1], c[2])
+			var w0 := Vector3(cos(t0), 0, sin(t0))
+			var w1 := Vector3(cos(t1), 0, sin(t1))
+			var f0 := w0
+			var f1 := w1
+			if not smooth:
+				f0 = Vector3(cos((t0 + t1) / 2), 0, sin((t0 + t1) / 2))
+				f1 = f0
+			var u0 := (t0 - turn) * wide
+			var u1 := (t1 - turn) * wide
+			var ya := base + Vector3(0, a.y, 0)
+			var yb := base + Vector3(0, b.y, 0)
+			_strip([ya + w0 * a.x, ya + w1 * a.x, yb + w1 * b.x, yb + w0 * b.x],
+					[f0 * sa.x + Vector3(0, sa.y, 0), f1 * sa.x + Vector3(0, sa.y, 0), f1 * sb.x + Vector3(0, sb.y, 0), f0 * sb.x + Vector3(0, sb.y, 0)],
+					tone, [Vector2(u0, -a.y), Vector2(u1, -a.y), Vector2(u1, -a.y - length), Vector2(u0, -a.y - length)])
+
+
+## Cuts off the sharp corners of an outline. "bent" gets the number of each piece that takes the place of one.
+static func _rounded(line: Array[Vector2], bent: Dictionary) -> Array[Vector2]:
+	var out: Array[Vector2] = [line[0]]
+	for k in range(1, line.size() - 1):
+		var back := line[k - 1] - line[k]
+		var on := line[k + 1] - line[k]
+		if absf((-back).angle_to(on)) < 0.5 or minf(back.length(), on.length()) < 0.04 or line[k].x < 0.16:
+			out.append(line[k])
+			continue
+		bent[out.size()] = true
+		out.append(line[k] + back.limit_length(minf(0.03, back.length() * 0.3)))
+		out.append(line[k] + on.limit_length(minf(0.03, on.length() * 0.3)))
+	out.append(line[-1])
+	return out
 
 
 ## A round stick between two points.
 func rod(a: Vector3, b: Vector3, r: float, colour: Color, sides := 6) -> void:
+	if fine and r > 0.03:
+		sides = maxi(sides, 9)
 	var way := (b - a).normalized()
 	var x := way.cross(Vector3.UP if absf(way.y) < 0.9 else Vector3.RIGHT).normalized()
 	var y := way.cross(x)
@@ -123,6 +225,8 @@ func rod(a: Vector3, b: Vector3, r: float, colour: Color, sides := 6) -> void:
 ## A closed ring of round section in the plane of "u" and "v", whose lengths are its radii.
 ## "part" less than 1 leaves an arch that starts at "u".
 func torus(at: Vector3, u: Vector3, v: Vector3, thick: float, colour: Color, n := 16, sides := 7, part := 1.0) -> void:
+	if fine and u.length() > 0.3:
+		n = maxi(n, roundi(28 * part))
 	var up := u.cross(v).normalized() * thick
 	for k in n:
 		var a := u * cos(TAU * part * k / n) + v * sin(TAU * part * k / n)
@@ -140,6 +244,8 @@ func torus(at: Vector3, u: Vector3, v: Vector3, thick: float, colour: Color, n :
 
 ## A tube along a path, with its own radius at each place.
 func tube(path: Array, radii: Array, colour: Color, sides := 7) -> void:
+	if fine:
+		sides = maxi(sides, 9)
 	var most := Vector3.ZERO
 	for k in path.size() - 1:
 		most += (path[k + 1] - path[k]).abs()
@@ -168,7 +274,6 @@ static func ring(sides: int, wobble := 0.0, rng: RandomNumberGenerator = null) -
 	return out
 
 
-## A lumpy ball for bushes and rocks.
 ## Moves everything so far.
 func shift(by: Transform3D) -> void:
 	_verts = by * _verts
