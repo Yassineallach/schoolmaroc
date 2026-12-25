@@ -171,3 +171,19 @@ To colour an existing black-and-white drawing instead, send in the same chat:
 Same drawing, same composition. Colour it with flat, light colours, like a colouring book. Keep every black outline and hatching line exactly as it is. No shading, no gradients, no black areas. Do not use red. Keep the background plain white, and keep every empty area of the picture white (do not colour the sky or the space above the figures).
 ```
 Fixes are one change per message: « Same picture. Remove the wings from the dragon completely. … Change nothing else. »
+
+## Visual thinking: seven steps before every prompt (*Samouraïs*, the user's rule)
+
+Length does not make a good prompt. For every passage of narration:
+
+1. **Understand:** the exact information, event, person, place or idea being told.
+2. **Visualize:** what the viewer should see for this sentence, not a generic picture of the subject.
+3. **Verify:** people, clothing, buildings, objects and activities fit the place and the period; no false precision where history is unsure.
+4. **Compose:** positions, scale, what each person does, foreground, middle ground, background, one focal point.
+5. **Keep continuity:** recurring people and places are described in full, in the same words, in every prompt where they appear.
+6. **Describe precisely:** leave no important decision to the image tool, and no detail without a purpose.
+7. **Review:** imagine the result. Would a viewer see why it goes with this sentence? Is anything wrong? If so, rewrite.
+
+Give each prompt a code, a short title and one *Idea* line saying why this picture tells this sentence, then the complete text in its own code block with the full style block, ready to copy. Never shorten a prompt with « same as before »: the user asks for « full prompts ». Say which reference image to attach. Model: `examples/samurai_PROMPTS.md`.
+
+If words will be written on the painting, ask for the empty area by its place (« keep the upper-left sky empty and pale »).
