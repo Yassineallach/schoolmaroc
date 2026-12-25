@@ -311,18 +311,34 @@ func _drawn() -> void:
 
 ## Whether neither a crag, a great stone nor a wood stands between a pane and the camera.
 func _in_sight(a: Atlas, plot: Plot, p: Vector2) -> bool:
+	var near := func(at: Vector2) -> bool: return absf(at.x - p.x) < 5.0 and at.y > p.y - 4.0 and at.y < p.y + 17.0
+	var stones: Array = []
+	for g: Dictionary in plot.part("henges"):
+		if g.get("great", false):
+			for stone in Plot.stones_of(g):
+				if near.call(plot.centre + stone):
+					stones.append([plot.centre + stone, a.height(plot.centre + stone) + 3.4 * g.get("tall", 1.0)])
+	var woods := plot.woods.filter(func(t: Dictionary) -> bool: return near.call(t.at))
+	var caps := plot.part("toadhouses").filter(func(h: Dictionary) -> bool: return near.call(plot.centre + h.at))
+	var houses := plot.part("houses").filter(func(h: Dictionary) -> bool: return near.call(plot.centre + h.at))
 	for k in range(1, 46):
 		var q := p + Vector2(0, k * 0.3)
 		var up := a.height(p) + 1.0 + k * 0.3 * tan(0.72)
 		if a.height(q) > up:
 			return false
-		for g: Dictionary in plot.part("henges").filter(func(each: Dictionary) -> bool: return each.get("great", false)):
-			for stone in Plot.stones_of(g):
-				var foot := plot.centre + stone
-				if q.distance_to(foot) < 1.0 and up < a.height(foot) + 3.4 * g.get("tall", 1.0):
-					return false
-		for t: Dictionary in plot.woods:
+		for stone: Array in stones:
+			if q.distance_to(stone[0]) < 1.0 and up < stone[1]:
+				return false
+		for t: Dictionary in woods:
 			if absf(q.y - t.at.y) < 0.16 and absf(q.x - t.at.x) < t.size and up < a.height(t.at) + 3.6 * t.size:
+				return false
+		for h: Dictionary in caps:
+			if q.distance_to(plot.centre + h.at) < 1.35 * h.r and up < a.height(plot.centre + h.at) + 2.2 * h.r:
+				return false
+		for h: Dictionary in houses:
+			var off: Vector2 = (q - plot.centre - h.at).rotated(h.turn).abs()
+			var half := Plot.half(h)
+			if off.x < half.x and off.y < half.y and up < a.height(plot.centre + h.at) + 1.0 + 1.15 * h.floors.size():
 				return false
 	return true
 
