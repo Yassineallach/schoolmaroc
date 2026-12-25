@@ -5,7 +5,10 @@ extends RefCounted
 
 const AT := "res://assets/wear/wear.glb"
 ## Which bone each one follows. Everything that is not listed sits on the head.
-const ON_TORSO := ["scarf", "bowtie", "backpack", "cape", "medal", "swimring", "wings", "ukulele", "balloon", "jetpack", "snowboard"]
+const ON_TORSO := ["scarf", "bowtie", "backpack", "cape", "medal", "swimring", "wings", "ukulele", "balloon", "jetpack", "snowboard", "sash", "banner", "rosette"]
+
+## These would look unfinished in plain white, so with a white accent they come in a colour of their own.
+const FESTIVE := {"balloon": "red", "beacon": "red", "sash": "purple", "banner": "hotpink", "rosette": "blue"}
 
 static var _toys := {}
 static var _mats := {}
@@ -54,6 +57,8 @@ static func accent(look: Dictionary) -> Color:
 static func build(id: String, look: Dictionary, loose: Dictionary) -> Node3D:
 	var g := Node3D.new()
 	var tint := accent(look)
+	if tint == G.color("white"):
+		tint = G.color(FESTIVE.get(id, "white"))
 	match id:
 		"cat", "bunny":
 			g.add_child(piece(id, G.color(look.upper)))
@@ -79,9 +84,13 @@ static func build(id: String, look: Dictionary, loose: Dictionary) -> Node3D:
 				g.add_child(w)
 			g.add_child(piece("balloon_knot", tint))
 		"balloon":
-			loose.sway = piece(id, G.color("red") if tint == G.color("white") else tint, Vector3(0, 0.5, -0.335))
+			loose.sway = piece(id, tint, Vector3(0, 0.5, -0.335))
 			g.add_child(loose.sway)
 			g.add_child(piece("balloon_knot", tint))
+		"banner":
+			loose.flag = piece(id, tint, Vector3(0, 0.5, -0.37))
+			g.add_child(loose.flag)
+			g.add_child(piece("banner_strap", tint))
 		"jetpack":
 			g.add_child(piece(id, tint))
 			loose.flame = piece("jet_flame", tint, Vector3(0, 0.25, -0.437))

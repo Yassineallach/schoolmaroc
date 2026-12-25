@@ -93,7 +93,9 @@ func _back() -> void:
 		ui.show_screen("pause")
 	elif state == "crew":
 		to_menu()
-	elif ui.current in ["shows", "practice", "settings"]:
+	elif ui.current == "cabinet" or (ui.current == "standings" and state == "menu"):
+		ui.show_screen("league")
+	elif ui.current in ["shows", "practice", "settings", "goals", "league"]:
 		ui.show_screen("menu")
 	elif ui.current == "customize":
 		close_customize()
@@ -293,13 +295,19 @@ func _end_scene() -> void:
 		scene.end()
 		scene = null
 
-func _make_bots(n: int) -> Array:
+## The computer players; `rivals` of them are the ones from the league.
+func _make_bots(n: int, rivals := []) -> Array:
 	var names := G.random_names(n + 1).filter(func(x): return x != G.data.name)
 	var out := []
 	for i in n:
 		var c := Contestant.new()
-		c.setup(i + 1, names[i], G.random_look())
-		c.persona = G.make_persona()
+		if i < rivals.size():
+			c.setup(i + 1, rivals[i].name, League.look(rivals[i]))
+			c.persona = League.persona(rivals[i])
+			c.rival = rivals[i].id
+		else:
+			c.setup(i + 1, names[i], G.random_look())
+			c.persona = G.make_persona()
 		out.append(c)
 	return out
 
@@ -316,7 +324,21 @@ func start_show(kind: String) -> void:
 	var s := {"kind": kind, "practice": false, "plan": G.plan_show(kind)}
 	if G.crew_size(kind) > 1:
 		s.crew = G.crew_size(kind)
+	else:
+		# some of the rivals drop in on every show where everybody plays alone
+		var some := League.RIVALS.duplicate()
+		some.shuffle()
+		s.rivals = some.slice(0, 3)
 	_start(s)
+
+## The next show of this week's cup, against all the rivals.
+func start_cup() -> void:
+	League.cup()
+	if not League.open() or League.finished():
+		ui.show_screen("league")
+		return
+	var no := League.shows_done()
+	_start({"kind": "cup", "practice": false, "plan": League.plan(no), "cup": League.cup().week, "cup_show": no, "theme": League.theme(), "rivals": League.RIVALS.duplicate()})
 
 func start_practice(id: String) -> void:
 	var t: String = Courses.info(id).type
@@ -345,14 +367,18 @@ func _start(s: Dictionary) -> void:
 	_free_bots()
 	player.setup(0, G.data.name, G.data.look.duplicate(), true)
 	player.display_name = G.data.name
-	var bots := _make_coach() if s.has("school") else _make_bots(s.get("field", 32) - 1)
+	var bots := _make_coach() if s.has("school") else _make_bots(s.get("field", 32) - 1, s.get("rivals", []))
 	var all := [player] + bots
 	player.crew = null
 	if s.has("crew"):
 		for c in bots.slice(0, s.crew - 1):
 			c.persona = G.make_persona("", true)
 		Crew.split(all, s.crew)
-	s.merge({"idx": 0, "alive": all.duplicate(), "all": all, "qualified_rounds": 0, "won": false, "reached_final": false, "out": false})
+	if not s.practice:
+		var stars: int = League.state().stars
+		for c in bots:
+			League.sharpen(c.persona, stars)
+	s.merge({"places": {}, "idx": 0, "alive": all.duplicate(), "all": all, "qualified_rounds": 0, "won": false, "reached_final": false, "out": false})
 	show = s
 	if s.has("crew") and not autoplay:
 		_meet_crew()
@@ -437,10 +463,16 @@ func _free_pals() -> void:
 			m.visible = true
 	ui.tags.list = _mate_tags
 
-## The partners of the player, for the names above their heads.
+## The partners of the player, or the rivals close by, for the names above their heads.
 func _mate_tags() -> Array:
 	var out := []
-	if state != "round" or rnd == null or rnd.crews.is_empty() or scene:
+	if state != "round" or rnd == null or scene:
+		return out
+	if rnd.crews.is_empty():
+		if rnd.phase == "play" or rnd.phase == "countdown":
+			for c in rnd.contestants:
+				if c.rival != "" and not c.hidden_out and c.fall_t == 0.0 and c.status == "active" and c.global_position.distance_to(player.global_position) < 24.0:
+					out.append({"p": c.global_position + Vector3(0, 1.62 if c.look.get("hat", "none") == "none" and c.look.get("skin", "classic") == "classic" else 2.05, 0), "text": c.display_name, "color": UIKit.YELLOW, "edge": false, "most": 18})
 		return out
 	for c in player.crew.members:
 		if c != player and not c.hidden_out and c.fall_t == 0.0:
@@ -658,6 +690,7 @@ func _on_round_end() -> void:
 		ui.school_done()
 		return
 	_tally_round()
+	_note_places()
 	var player_q := player.status == "qualified"
 	if rnd.is_final and player_q:
 		_start_victory()
@@ -672,7 +705,7 @@ func _on_round_end() -> void:
 	ui.set_hud(false)
 	var next := "CONTINUE"
 	if show.practice or show.out or rnd.is_final:
-		next = "SEE REWARDS"
+		next = "SEE REWARDS" if not show.has("cup") else "CUP TABLE"
 	elif show.idx + 1 < show.plan.size():
 		next = "FINAL ROUND" if show.plan[show.idx + 1].final else "NEXT ROUND"
 	_stage_scene().begin_stand(rnd.contestants, rnd.qualified, player, cam, rnd.crews)
@@ -743,15 +776,121 @@ func _tally_round() -> void:
 	if player.placement >= 1 and player.placement <= 8:
 		add.call("top")
 
+## The place in the whole show for everybody who went out in this round.
+func _note_places() -> void:
+	var gone: Array = rnd.eliminated.duplicate()
+	gone.reverse()
+	for i in gone.size():
+		show.places[gone[i]] = rnd.qualified.size() + i + 1
+	if rnd.is_final and not rnd.qualified.is_empty():
+		show.places[rnd.qualified[0]] = 1
+
+## The show goes on without the player: who comes in where is drawn, and good racers have the better chances.
+func _finish_places() -> void:
+	var left: Array = show.all.filter(func(c): return not show.places.has(c))
+	if left.is_empty():
+		return
+	if left.has(player) and rnd and player.status == "eliminated":
+		# out of a round that is still running: behind everybody who is in it, in front of those who went before
+		show.places[player] = clampi(rnd.contestants.size() - rnd.eliminated.find(player), 1, show.all.size())
+		left.erase(player)
+	var luck := {}
+	for c in left:
+		var gone: int = rnd.eliminated.find(c) if rnd else -1
+		luck[c] = -100.0 + gone if gone >= 0 else (-50.0 if c == player else League.strength(c.persona) + randf_range(-0.35, 0.35))
+	left.sort_custom(func(a, b): return luck[a] > luck[b])
+	var place := 0
+	for c in left:
+		place += 1
+		while show.places.values().has(place):
+			place += 1
+		show.places[c] = place
+
+## The table of the cup after a show. After the third one follows the podium.
+func to_table() -> void:
+	show.tabled = true
+	_set_fast(false)
+	Sfx.want_muffled = false
+	_finish_places()
+	var places := {}
+	for c in show.all:
+		if c.rival != "":
+			places[c.rival] = show.places[c]
+	var before := League.table()
+	if G.data.league.cup.week == show.cup and League.table()[0].points.size() == show.cup_show:
+		League.count(show.places[player], places)
+	G.write_save()
+	state = "table"
+	if scene == null and rnd:
+		rnd.process_mode = Node.PROCESS_MODE_DISABLED
+	ui.controls.enabled = false
+	ui.set_hud(false)
+	ui.set_spectate(false)
+	ui.show_eliminated(false)
+	ui.clear_toasts()
+	Sfx.play("whoosh")
+	ui.show_table(before, show.places[player])
+
+func table_continue() -> void:
+	if state != "table":
+		return
+	if League.finished() and show.cup_show == League.SHOWS - 1:
+		League.settle()
+		show.medal = G.data.league.last
+		show.medal.seen = true
+		G.write_save()
+		_start_podium()
+	else:
+		to_rewards()
+
+## The three best of the cup climb the podium.
+func _start_podium() -> void:
+	state = "podium"
+	Sfx.stop_music()
+	Sfx.set_crowd(0.5)
+	stage.set_mood("sunset")
+	var who := {"you": player}
+	for c in show.all:
+		if c.rival != "":
+			who[c.rival] = c
+	var order: Array = League.table().map(func(r): return who[r.id])
+	_stage_scene().begin_podium(order, player, cam, show.theme)
+	scene.stepped.connect(ui.podium_step)
+	scene.verdict.connect(func() -> void:
+		Sfx.play("victory")
+		Sfx.play("cheer", null, 1.0)
+		Sfx.set_crowd(0.8)
+		_buzz(120)
+		ui.podium_verdict()
+		get_tree().create_timer(3.2).timeout.connect(func() -> void:
+			if state == "podium":
+				Sfx.play_music("results")))
+	ui.show_podium(show.theme, League.table())
+
+## What the show brought in the league: stars for the usual shows, and for a medal in the cup.
+func _league_result() -> Dictionary:
+	if show.has("cup"):
+		var place: int = show.get("medal", {}).get("place", 99)
+		return League.move(League.MEDAL_STARS[place - 1]) if place <= 3 else {}
+	var of: int = show.plan.size() - 1
+	return League.move(League.worth(League.state().stars, show.qualified_rounds, of, show.reached_final, show.won))
+
 func to_rewards() -> void:
+	if show.has("cup") and not show.has("tabled"):
+		to_table()
+		return
 	var lines := []
 	var xp := 0
 	var unlocked := []
 	var levels := 0
+	var league := {}
 	var p: Dictionary = G.data.progress
-	if show.get("left", false):
+	var before := G.earned()
+	var played: bool = not show.is_empty() and not show.practice
+	var left: bool = show.get("left", false)
+	if left:
 		lines.append(["Left early (no XP)", 0])
-	elif not show.is_empty() and not show.practice:
+	elif played:
 		lines.append(["Show played", 40])
 		if show.qualified_rounds > 0:
 			lines.append(["Rounds qualified x%d" % show.qualified_rounds, show.qualified_rounds * 60])
@@ -769,22 +908,29 @@ func to_rewards() -> void:
 			lines.append(["%d goals reached" % reached.size(), reached.reduce(func(a, g): return a + g[1], 0), "daily"])
 		else:
 			lines += reached
-		for l in lines:
-			xp += l[1]
-		var before := {"level": p.level, "wins": p.wins}
 		p.shows += 1
 		p.rounds_qualified += show.qualified_rounds
 		if show.won:
 			p.wins += 1
-		levels = G.add_xp(xp)
-		for r in G.rewards():
-			if not G.is_unlocked(r.item, before.level, before.wins) and G.is_unlocked(r.item):
-				unlocked.append(r)
-				G.data.fresh.append(r.item.id)
-		if levels > 0 or not unlocked.is_empty():
-			Sfx.play("unlock")
 	else:
 		lines.append(["Practice run (no XP)", 0])
+	if played:
+		if show.get("medal", {}).get("place", 99) <= 3:
+			var m: int = show.medal.place - 1
+			lines.insert(mini(lines.size(), 1), ["%s medal: %s" % [League.MEDALS[m].capitalize(), show.theme.name.capitalize()], League.MEDAL_XP[m]])
+		for l in lines:
+			xp += l[1]
+		levels = G.add_xp(xp)
+		league = _league_result()
+		var now := G.earned()
+		for r in G.rewards():
+			if not G.is_unlocked(r.item, before) and G.is_unlocked(r.item, now):
+				unlocked.append(r)
+				G.data.fresh.append(r.item.id)
+		# the rare ones first
+		unlocked.sort_custom(func(a, b): return a.at > b.at)
+		if levels > 0 or not unlocked.is_empty() or league.get("up", false):
+			Sfx.play("unlock")
 	G.write_save()
 	_set_fast(false)
 	state = "rewards"
@@ -800,11 +946,18 @@ func to_rewards() -> void:
 	ui.set_spectate(false)
 	ui.show_eliminated(false)
 	Sfx.play_music("menu")
-	ui.show_rewards({"lines": lines, "xp": xp, "level": p.level, "xp_now": p.xp, "levels": levels, "unlocked": unlocked, "won": show.get("won", false), "practice": show.get("practice", false)})
+	ui.show_rewards({"lines": lines, "xp": xp, "level": p.level, "xp_now": p.xp, "levels": levels, "unlocked": unlocked, "won": show.get("won", false), "practice": show.get("practice", false),
+		"league": league, "place": show.get("places", {}).get(player, 0) if not show.get("practice", false) else 0, "cup": show.has("cup"), "field": show.get("all", []).size()})
 
 func play_again() -> void:
 	if show.get("practice", false):
 		start_practice(show.practice_id)
+	elif show.get("kind", "") == "cup":
+		if League.shows_done() < League.SHOWS and League.open():
+			start_cup()
+		else:
+			to_menu()
+			ui.show_screen("league")
 	else:
 		start_show(show.get("kind", "classic"))
 
@@ -821,6 +974,32 @@ func resume() -> void:
 	get_tree().paused = false
 	ui.show_screen("" if state == "round" else "intro")
 
+## What leaving now would mean.
+func quit_text() -> String:
+	if show.has("cup"):
+		return "This show counts for the cup with the place you have now."
+	if show.idx == 0 and player.status == "active" and League.tier(League.state().stars) > 0:
+		return "Leaving in the first round brings no XP and costs a star."
+	return "You will get XP for the rounds you completed."
+
+## The medal of a cup that ended while the player was away. Returns { xp }.
+func cash_last_cup() -> Dictionary:
+	var last: Dictionary = League.state().last
+	if last.get("seen", true):
+		return {"xp": 0}
+	last.seen = true
+	var xp := 0
+	if last.place <= 3:
+		xp = League.MEDAL_XP[last.place - 1]
+		var before := G.earned()
+		G.add_xp(xp)
+		League.move(League.MEDAL_STARS[last.place - 1])
+		for r in G.rewards():
+			if not G.is_unlocked(r.item, before) and G.is_unlocked(r.item):
+				G.data.fresh.append(r.item.id)
+	G.write_save()
+	return {"xp": xp}
+
 func quit_show() -> void:
 	get_tree().paused = false
 	if show.is_empty() or show.practice:
@@ -829,6 +1008,7 @@ func quit_show() -> void:
 	# walking out before the first round is over earns nothing
 	show.left = show.idx == 0 and player.status == "active"
 	show.out = true
+	Sfx.hurry(false)
 	to_rewards()
 
 func spec_cycle(dir: int) -> void:
@@ -974,6 +1154,8 @@ func _process(dt: float) -> void:
 	if rnd == null or state in ["menu", "rewards", "boot"]:
 		if menu_stage and menu_stage.visible:
 			_update_menu_stage(real_dt)
+		return
+	if state == "table" and scene == null:
 		return
 	if state == "intro":
 		intro_t -= real_dt

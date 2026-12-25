@@ -10,6 +10,7 @@ var root: Control
 var screens := {}
 var current := ""
 var controls: TouchControls
+var league: LeagueUI            # the screens of the league and the cup
 
 # HUD bits
 var hud: Control
@@ -54,9 +55,10 @@ func _ready() -> void:
 	UIKit.full(root)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
+	league = LeagueUI.new(self)
 	_build_hud()
-	for n in ["loading", "menu", "goals", "shows", "practice", "customize", "settings", "keys", "intro", "pause", "results", "victory", "rewards", "confirm", "crew"]:
-		var c: Control = call("_build_" + n)
+	for n in ["loading", "menu", "goals", "shows", "practice", "customize", "settings", "keys", "intro", "pause", "results", "victory", "rewards", "confirm", "crew", "league", "cabinet", "standings", "podium"]:
+		var c: Control = call("_build_" + n) if has_method("_build_" + n) else league.call("build_" + n)
 		c.name = n
 		c.visible = false
 		root.add_child(c)
@@ -204,9 +206,11 @@ func _build_menu() -> Control:
 	v.anchor_bottom = 0.5
 	v.offset_left = -400
 	v.offset_right = -44
-	v.offset_top = -210
-	v.offset_bottom = 210
+	v.offset_top = -245
+	v.offset_bottom = 245
 	v.add_child(UIKit.button("PLAY", func() -> void: show_screen("shows"), UIKit.YELLOW, 46, Vector2(340, 110)))
+	var climb := league.menu_button()
+	v.add_child(climb)
 	v.add_child(UIKit.button("PRACTICE", func() -> void: show_screen("practice"), UIKit.SKY, 28, Vector2(340, 72)))
 	var dress := UIKit.button("CUSTOMIZE", func() -> void: main.open_customize(), UIKit.PINK, 28, Vector2(340, 72))
 	v.add_child(dress)
@@ -224,6 +228,7 @@ func _build_menu() -> Control:
 		news.visible = not G.data.fresh.is_empty()
 		news.get_child(0).text = "%d NEW" % G.data.fresh.size()
 		_fill_goals_card()
+		climb.get_meta("fill").call()
 		lvl.text = "Level %d  ·  %d / %d XP" % [p.level, p.xp, G.xp_for_level(p.level)]
 		bar.max_value = G.xp_for_level(p.level)
 		bar.value = p.xp
@@ -693,11 +698,11 @@ func _build_goals() -> Control:
 		sc.scroll_horizontal = maxi(0, at * UIKit.pick(140, 166) - 380))
 	return c
 
-func _reward_tile(r: Dictionary, next := false, small := false) -> Control:
+func _reward_tile(r: Dictionary, next := false, small := false, wide := 0) -> Control:
 	var have := G.is_unlocked(r.item)
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", UIKit.box(Color("e4fbe9") if have else (Color("fff3c4") if next else UIKit.SOFT), 18, 5 if next else 3, UIKit.INK, 0, 8))
-	p.custom_minimum_size = Vector2(UIKit.pick(130, 156), 142 if small else 178)
+	p.custom_minimum_size = Vector2(wide if wide > 0 else UIKit.pick(130, 156), 142 if small else 178)
 	p.mouse_filter = Control.MOUSE_FILTER_PASS
 	var v := UIKit.vbox(3)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -717,7 +722,7 @@ func _reward_tile(r: Dictionary, next := false, small := false) -> Control:
 	v.add_child(t)
 	var n := UIKit.label(r.item.name, 15, UIKit.INK, UIKit.medium_font, HORIZONTAL_ALIGNMENT_CENTER)
 	n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	n.custom_minimum_size = Vector2(110, 0)
+	n.custom_minimum_size = Vector2(110 if wide == 0 else wide - 24, 0)
 	v.add_child(n)
 	p.add_child(v)
 	return p
@@ -938,6 +943,8 @@ func confirm(title: String, desc: String, cb: Callable, yes := "YES", no := "CAN
 	two[1].text = yes
 	for k in [["normal", 0.0, 6], ["hover", 0.15, 6], ["pressed", -0.12, 2]]:
 		two[1].add_theme_stylebox_override(k[0], UIKit.box(color.lightened(k[1]) if k[1] >= 0.0 else color.darkened(-k[1]), 26, 4, UIKit.INK, k[2], 22))
+	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		two[1].add_theme_color_override(k, UIKit.INK if color.get_luminance() > 0.35 else Color.WHITE)
 	c.get_meta("t").text = title
 	c.get_meta("d").text = desc
 	confirm_cb = cb
@@ -998,7 +1005,7 @@ func _crew_rule(rnd: Round) -> String:
 func show_intro(rnd: Round, idx: int, total: int, practice: bool) -> void:
 	var parts: Dictionary = screens.intro.get_meta("parts")
 	var info := Courses.info("%s:%d" % [rnd.course.id, rnd.course.layout])
-	parts.round.get_node("L").text = "PRACTICE" if practice else ("FINAL" if rnd.is_final else "ROUND %d / %d" % [idx + 1, total])
+	parts.round.get_node("L").text = "PRACTICE" if practice else ("SHOW %d  ·  " % (main.show.cup_show + 1) if main.show.has("cup") else "") + ("FINAL" if rnd.is_final else "ROUND %d / %d" % [idx + 1, total])
 	var col: Color = TYPE_COLORS[info.type]
 	var t: String = info.type.to_upper() if info.type != "final" else "FINAL · " + str(info.get("mode", "race")).to_upper()
 	parts.type.get_node("L").text = t
@@ -1412,7 +1419,7 @@ func _build_pause() -> Control:
 		if main.show.get("practice", false):
 			main.quit_show()
 		else:
-			confirm("Quit this show?", "You will get XP for the rounds you completed.", func() -> void: main.quit_show()), UIKit.RED, 26, Vector2(380, 70)))
+			confirm("Quit this show?", main.quit_text(), func() -> void: main.quit_show()), UIKit.RED, 26, Vector2(380, 70)))
 	c.add_child(UIKit.center(v))
 	return c
 
@@ -1701,18 +1708,25 @@ func _build_rewards() -> Control:
 	v.add_child(unl)
 	var h := UIKit.hbox(16)
 	h.add_child(UIKit.expand(UIKit.button("MENU", func() -> void: main.to_menu(), Color.WHITE, 28)))
-	h.add_child(UIKit.expand(UIKit.button("PLAY AGAIN", func() -> void: main.play_again(), UIKit.GREEN, 28)))
+	var again := UIKit.button("PLAY AGAIN", func() -> void: main.play_again(), UIKit.GREEN, 28)
+	h.add_child(UIKit.expand(again))
 	v.add_child(h)
 	p.add_child(v)
 	var side := UIKit.center(p)
 	_fit(func() -> void: side.anchor_left = UIKit.pick(0.40, 0.38))
 	c.add_child(side)
-	c.set_meta("parts", {"head": head, "lines": lines, "lvl": lvl, "bar": bar, "unl": unl, "next": next, "panel": p})
+	var card := league.build_card()
+	c.add_child(card)
+	c.set_meta("parts", {"card": card, "again": again, "head": head, "lines": lines, "lvl": lvl, "bar": bar, "unl": unl, "next": next, "panel": p})
 	return c
 
 func show_rewards(r: Dictionary) -> void:
 	var parts: Dictionary = screens.rewards.get_meta("parts")
 	parts.head.text = "YOU WON THE SHOW!" if r.won else ("PRACTICE DONE" if r.practice else "SHOW COMPLETE")
+	parts.again.text = "PLAY AGAIN"
+	if r.get("cup", false):
+		var left := League.SHOWS - League.shows_done()
+		parts.again.text = "SHOW %d OF %d" % [League.SHOWS - left + 1, League.SHOWS] if left > 0 and League.open() else "LEAGUE"
 	for ch in parts.lines.get_children():
 		ch.queue_free()
 	var k := 0
@@ -1755,6 +1769,22 @@ func show_rewards(r: Dictionary) -> void:
 		parts.next.text = "Next reward: %s at level %d" % [close.item.name, close.item.level]
 	show_screen("rewards")
 	UIKit.pop_in(parts.panel)
+	league.show_card(parts.card, r.get("league", {}), r.get("place", 0), r.get("field", 32))
+
+# ------------------------------------------------------------------ the cup, called by main
+
+func show_table(before: Array, place: int) -> void:
+	league.fill_table(before, place)
+	show_screen("standings")
+
+func show_podium(theme: Dictionary, table: Array) -> void:
+	league.show_podium(theme, table)
+
+func podium_step(place: int) -> void:
+	league.podium_step(place)
+
+func podium_verdict() -> void:
+	league.podium_verdict()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE:
@@ -1766,7 +1796,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			show_screen("settings")
 		elif current == "crew":
 			main.to_menu()
-		elif current in ["shows", "practice", "settings", "goals"]:
+		elif current == "cabinet" or (current == "standings" and main.state == "menu"):
+			show_screen("league")
+		elif current in ["shows", "practice", "settings", "goals", "league"]:
 			if current == "settings" and settings_return == "pause":
 				show_screen("pause")
 			else:

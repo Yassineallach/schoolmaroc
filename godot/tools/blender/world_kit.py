@@ -257,6 +257,34 @@ def pillow_star(r, thick, inner=0.55, points=5, **kw):
     return Part(v, f, **kw)
 
 
+def scallop(r, ribs=9, spread=1.22, depth=0.30, rows=9, fine=4, thin=0.05, **kw):
+    """A fan shell that stands on its hinge at the origin, in the x-z plane, with its round side to the front (-y)."""
+    n = ribs * fine
+    v, f = [], []
+    for side in (0, 1):
+        for i in range(rows + 1):
+            t = i / rows
+            for j in range(n + 1):
+                u = 2 * j / n - 1
+                rib = abs(math.cos(u * ribs * math.pi / 2)) ** 0.7
+                out = r * (1 - 0.13 * u * u) * (0.965 + 0.06 * rib * t)
+                q = out * (0.06 + 0.94 * t)
+                y = -depth * r * math.sin(math.pi * min(1, t * 0.93 + 0.05)) ** 0.75 * (1 - 0.72 * abs(u) ** 2.6) - 0.055 * r * rib * t ** 0.7 * (1 - 0.35 * t)
+                if side:
+                    y = y * 0.35 + thin * r * (1 if 0 < i < rows and 0 < j < n else 0.4)
+                v.append((q * math.sin(u * spread), y, q * math.cos(u * spread)))
+    k = (rows + 1) * (n + 1)
+    at = lambda s, i, j: s * k + i * (n + 1) + j
+    for i in range(rows):
+        for j in range(n):
+            q = (at(0, i, j), at(0, i, j + 1), at(0, i + 1, j + 1), at(0, i + 1, j))
+            f += [q, tuple(x + k for x in q[::-1])]
+    edge = [(0, j) for j in range(n + 1)] + [(i, n) for i in range(1, rows + 1)] + [(rows, j) for j in range(n - 1, -1, -1)] + [(i, 0) for i in range(rows - 1, 0, -1)]
+    for a, b in zip(edge, edge[1:] + edge[:1]):
+        f.append((at(0, *b), at(0, *a), at(1, *a), at(1, *b)))
+    return Part(v, f, **kw)
+
+
 def bulbs(points, r=0.35, col="fff0b8", kind=CHASE, phase=None, seg=6):
     """Light bulbs; phase(i, n) says when each one blinks."""
     out = []

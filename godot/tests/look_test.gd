@@ -47,6 +47,11 @@ func _ready() -> void:
 	await _sheet("costumes_dyed", costumes.map(func(c): return c.merged({"suit": ["hotpink", "teal", "yellow", "sky", "purple", "red", "orange", "white"].pick_random(), "upper": ["pink", "sky", "white", "green"].pick_random()})), [], 0.4, 0.3, 4)
 	await _sheet("emotes", G.EMOTES.map(func(e): return {"skin": {"Wave": "dino", "Dance": "octopus", "Victory": "bumble", "Twirl": "axolotl", "Giggle": "toadstool", "Drums": "cactus", "Flex": "shark", "Nap": "dino", "Backflip": "diver", "Rocket": "toucan"}[e.id], "suit": "purple" if e.id == "Nap" else "suit_green"}),
 		G.EMOTES.map(func(e): return {"fidget": e.id}), 0.4, 1.1, 5, true)
+	var prizes: Array = [{"hat": "laurel", "pattern_color": "red"}, {"hat": "tiara", "upper": "lilac", "lower": "lilac"}, {"hat": "beacon", "upper": "sky", "lower": "sky"}, {"accessory": "sash"},
+		{"accessory": "banner", "upper": "yellow", "lower": "yellow"}, {"accessory": "rosette", "upper": "mint", "lower": "mint"}, {"pattern": "argyle", "lower_pattern": "argyle", "upper": "teal", "lower": "teal"}, {"skin": "peacock"}]
+	await _sheet("prizes_front", prizes, [], 0.4, 0.3, 4, true)
+	await _sheet("prizes_back", prizes, [], 2.7, 0.3, 4, true)
+	await _sheet("rivals", League.RIVALS.map(func(r): return League.look(r)), [], 0.4, 0.3, 4, true)
 	await _sheet("bots", range(24).map(func(_i): return G.random_look()), [], 0.35)
 	get_tree().quit()
 

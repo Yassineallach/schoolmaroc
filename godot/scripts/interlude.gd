@@ -3,6 +3,7 @@ extends Node3D
 ## The scenes between rounds, played with the racers' own models.
 ##   stand: everybody waits on a floating grandstand. Whoever is out drifts home in a soap bubble, the rest cheer.
 ##   crown: the winner rides up on a whale's water spout and catches the golden starfish.
+##   podium: after the last show of a weekly cup the best three hop onto the podium and get their cups.
 ## main.gd calls begin_...(), then tick() every frame, and end() before anything else happens to the racers.
 
 const ROW := 8                 # racers per row of the stand
@@ -100,7 +101,8 @@ var step_y := STEP_Y
 var boards: Array = []         # { "crew", "node", "size" }
 var centre := Vector3.ZERO     # where the own crew stands
 
-signal verdict                 # stand: every bubble has left. crown: the trophy is in the winner's hands
+signal verdict                 # stand: every bubble has left. crown, podium: the trophy is in the winner's hands
+signal stepped(place: int)     # podium: this one is up
 
 # ------------------------------------------------------------------ borrowing the racers
 func _borrow(c: Contestant) -> MascotModel:
@@ -744,6 +746,159 @@ func _crown_camera() -> void:
 	cam.global_transform = x.interpolate_with(all, smoothstep(0.0, 1.0, k3))
 	cam.fov = lerpf(46.0, 53.0, k3) + cam.fov_kick
 
+# ------------------------------------------------------------------ the podium
+const TOPS := [Vector3(0, 1.31, 0), Vector3(-2.55, 0.91, 0), Vector3(2.55, 0.56, 0)]
+const CALLS := [5.2, 3.1, 1.2]       # when first, second and third place start to jump
+const LEAP := 0.95                   # seconds in the air
+const HAND := 0.75                   # from landing to the cup in the hands
+const CUP_SIZE := [0.86, 0.68, 0.60]
+
+## best: the racers of the table, first place first.
+func begin_podium(best: Array, who: Contestant, camera: FollowCam, theme: Dictionary) -> void:
+	kind = "podium"
+	cam = camera
+	player = who
+	kit = Kit.new(self)
+	var col := Color(theme.color)
+	add_child(Prizes.piece("podium"))
+	kit._mesh(Mats.tube(1.0, 1.0, 0.5, 48), Mats.tex_mat(Mats.stripe_tex(Color("ffe9b8"), Color("fff6dc"), 8), 0.5), Transform3D(Basis.from_scale(Vector3(9.4, 1, 4.6)), Vector3(0, -0.27, 0.4)))
+	kit._mesh(_raft_mesh(9.6, 4.8, col), Mats.paint(), Transform3D(Basis(), Vector3(0, -0.45, 0.4)))
+	for i in 3:
+		var l := Label3D.new()
+		l.text = str(i + 1)
+		l.font = UIKit.title_font
+		l.font_size = 128
+		l.pixel_size = [0.0040, 0.0032, 0.0024][i]
+		l.modulate = UIKit.INK
+		l.outline_size = 0
+		l.position = Vector3(TOPS[i].x, [0.72, 0.46, 0.29][i], 1.285)
+		add_child(l)
+	for s in [-1.0, 1.0]:
+		_palm(Vector3(s * 7.4, -0.2, -2.2), s)
+		for i in 4:
+			kit.balloon(Vector3(s * (4.6 + i * 1.5), 5.2 + (i % 2) * 1.1, -3.6 + i * 0.5), [col, Color.WHITE, Mats.YELLOW, Mats.EDGE][i])
+	kit.bunting(Vector3(-7.4, 5.0, -2.8), Vector3(7.4, 5.0, -2.8), 1.1)
+	# where they wait: four on each side, turned to the podium
+	var spots := range(best.size())
+	spots.shuffle()
+	for i in best.size():
+		var k: int = spots[i]
+		var s := -1.0 if k % 2 else 1.0
+		var home := Vector3(s * (4.35 + (k / 2) * 1.45), -MascotModel.FEET, 1.9 - (k / 2) * 0.45)
+		var a := {"c": best[i], "m": _borrow(best[i]), "home": home, "at": home, "place": i, "s": s, "up": false, "cup": null, "caught": false, "ph": randf() * 3.0}
+		a.m.position = home
+		a.m.rotation.y = -s * 0.75
+		if i < 3:
+			a.cup = Prizes.cup(theme.id, i)
+			a.cup.visible = false
+			a.cup.scale = Vector3.ONE * CUP_SIZE[i]
+			add_child(a.cup)
+		if best[i] == who:
+			me = a
+		cast.append(a)
+	_tick_podium(0.0)
+
+static func _raft_mesh(wide: float, deep: float, col: Color) -> ArrayMesh:
+	var parts := []
+	var n := 40
+	for i in n:
+		var a := TAU * i / n
+		parts.append([Mats.ball(0.72, 14), Transform3D(Basis.from_scale(Vector3(1, 0.8, 1)), Vector3(cos(a) * wide, 0, sin(a) * deep)), Color("fffaf0") if i % 2 else col])
+	return Mats.toy_mesh(parts)
+
+func _tick_podium(dt: float) -> void:
+	var over: float = CALLS[0] + LEAP + HAND
+	for a in cast:
+		var m: MascotModel = a.m
+		var st := {"speed": 0.0, "grounded": true, "state": "normal", "fidget": ["LookAround", "Worry", "Ready", "Stretch"][a.place % 4]}
+		if a.place < 3:
+			var s: float = t - CALLS[a.place]
+			var top: Vector3 = TOPS[a.place] + Vector3(0, -MascotModel.FEET, 0)
+			if s > -0.45 and s <= 0.0:
+				st.fidget = "Reach"                        # that is me!
+			elif s > 0.0 and s < LEAP:
+				if _once("leap%d" % a.place):
+					Sfx.play("jump", null, 1.0)
+					Sfx.voice("yay" if a.place == 0 else "jump", a.c, 0.9)
+				var k := s / LEAP
+				m.position = a.home.lerp(top, k) + Vector3(0, sin(PI * k) * 2.3, 0)
+				m.rotation = Vector3(0, lerp_angle(-a.s * 0.75, 0.0, k) + TAU * a.s * smoothstep(0.1, 0.9, k), 0)
+				st = {"speed": 4.0, "grounded": false, "vy": cos(PI * k) * 7.0, "state": "normal"}
+			elif s >= LEAP:
+				m.position = top
+				m.rotation = Vector3.ZERO
+				if not a.up:
+					a.up = true
+					m.kick(5.0)
+					Sfx.play("land", null, 1.0)
+					Sfx.play("stamp", null, 0.55 + 0.2 * (2 - a.place), 0.0, 1.0 + 0.12 * (2 - a.place))
+					Fx.ring(TOPS[a.place], Prizes.METALS[a.place], 2.6, 0.35)
+					Fx.poof(self, TOPS[a.place])
+					cam.shake(0.12 + 0.1 * (2 - a.place))
+					stepped.emit(a.place + 1)
+				# the cup drops into the hands
+				var hold := over_hands(m) - Vector3(0, 0.60 if m.look.hat != "none" or m.tall < 0.05 else 0.46, 0)
+				var k := clampf((s - LEAP) / HAND, 0.0, 1.0)
+				a.cup.visible = true
+				a.cup.global_position = hold + Vector3(0, 5.0 * (1.0 - k) * (1.0 - k * 0.6), 0)
+				a.cup.rotation = Vector3(0, sin(t * 1.3 + a.place) * 0.35 + (1.0 - k) * 9.0, sin(t * 3.1 + a.place) * 0.05 * k)
+				st.fidget = "Reach" if k < 1.0 else "Hoist"
+				if k >= 1.0 and not a.caught:
+					a.caught = true
+					Fx.impact(a.cup.global_position + Vector3(0, 0.5, 0), 0.8 + 0.35 * (2 - a.place))
+					Sfx.play("star" if a.place else "chime", null, 1.0, 0.0, [1.0, 1.12, 1.0][a.place])
+					Sfx.play("cheer", null, [1.0, 0.5, 0.4][a.place])
+					Fx.confetti(TOPS[a.place] + Vector3(0, 2.0, 0.6), [70, 26, 20][a.place], 4.0)
+					if a.place == 0:
+						_applause()
+		elif t > over:
+			st = {"speed": 0.0, "grounded": true, "state": "normal", "celebrate": fmod(t + a.ph, 5.0) < 3.4, "fidget": "Wave"}
+		elif t > CALLS[2] + LEAP and fmod(t + a.ph, 3.0) < 1.2:
+			st.fidget = "Wave"
+		m.animate(dt, st)
+	if me and me.m.marker:
+		me.m.marker.visible = me.place > 2 or t < CALLS[me.place]
+	if caught and int(t * 1.2) != int((t - dt) * 1.2):
+		Fx.confetti(Vector3(randf_range(-3.0, 3.0), 4.6, 0.8), 20, 5.0)
+	_podium_camera()
+
+func _applause() -> void:
+	caught = true
+	for s in [-1.0, 1.0]:
+		Fx.cannon(Vector3(s * 5.2, 0.3, 1.6), Vector3(-s * 0.3, 1.0, 0.0), 46)
+	cam.kick(-60.0)
+	verdict.emit()
+
+## Everybody first, then whoever is called, and in the end the winner, the player and all together in turn.
+func _podium_camera() -> void:
+	var vp := get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(16, 9)
+	var far := 13.6 * maxf(1.0, 1.72 / (vp.x / vp.y))
+	var all := _look(Vector3(sin(t * 0.3) * 1.2, 2.9, far), Vector3(0, 1.75, 0))
+	if G.calm():
+		cam.global_transform = all
+		cam.fov = 46.0
+		return
+	var at := all
+	for i in [2, 1, 0]:
+		var s: float = t - CALLS[i]
+		var close := _look(TOPS[i] + Vector3([0.9, 1.5, -1.5][i], 1.25, 6.3), TOPS[i] + Vector3(0, 1.45, 0))
+		at = at.interpolate_with(close, smoothstep(0.35, 1.05, s))
+		if i > 0:
+			at = at.interpolate_with(all, smoothstep(LEAP + HAND - 0.05, LEAP + HAND + 0.35, s) * 0.55)
+	var since := t - (CALLS[0] + LEAP + HAND)
+	if since > 2.2:
+		# round and round: all, the player, all, the winner
+		var views := [all, all, _look(TOPS[0] + Vector3(sin(t * 0.4) * 1.6, 1.3, 6.3), TOPS[0] + Vector3(0, 1.45, 0))]
+		if me:
+			var p: Vector3 = me.m.position
+			views[1] = _look(p + Vector3((1.3 if me.place < 3 else -signf(p.x) * 1.8) + sin(t * 0.4) * 0.5, 0.95, 5.2), p + Vector3(0, 0.75 if me.place < 3 else 0.35, 0))
+		var turn := (since - 2.2) / 4.2
+		var k := int(turn)
+		var from: Transform3D = at if k == 0 else views[(k - 1) % 3]
+		at = from.interpolate_with(views[k % 3], smoothstep(0.0, 0.28, turn - k))
+	cam.global_transform = at
+	cam.fov = 46.0 + cam.fov_kick
+
 # ------------------------------------------------------------------
 func tick(dt: float) -> void:
 	t += dt
@@ -751,5 +906,7 @@ func tick(dt: float) -> void:
 		kit.update(t, dt)
 	if kind == "stand":
 		_tick_stand(dt)
+	elif kind == "podium":
+		_tick_podium(dt)
 	else:
 		_tick_crown(dt)

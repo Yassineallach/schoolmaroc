@@ -83,6 +83,7 @@ var stats := {"knocks": 0, "falls": 0, "jumps": 0, "dives": 0, "emotes": 0, "fiv
 var score := 0
 var score_t := 0.0           # when the last point came in: settles ties
 var team := -1
+var rival := ""               # one of League.RIVALS
 var crew: Crew = null         # the partners in a crew show; stays from round to round
 var worth := 0                # what this racer brings the crew in this round
 var pep_t := 0.0              # a high five makes both a little faster for a moment

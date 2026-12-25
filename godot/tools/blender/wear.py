@@ -621,11 +621,175 @@ def snowboard():
     done("snowboard", p + [strap(0.34, 0.64, "4a4668", 0.017), box(0.05, 0.022, 0.04, 0.008, 2, col=GOLD).turn("y", 0.4).move(*on(0, 0.49, 0.022))])
 
 
+# ------------------------------------------------------------------ for the league and the cups
+
+def laurel():
+    p = []
+    for s in (1, -1):
+        for i, a in enumerate(np.linspace(PI * 0.97, 0.36, 12)):
+            z = 0.955 + 0.045 * math.sin(a * 0.5) + 0.012 * (i % 2)
+            for row, (up, lean, l) in enumerate(((-0.85, -0.42, 0.125), (-1.55, -0.16, 0.115))):
+                l *= 1.0 - 0.25 * max(0, i - 8) / 3
+                leaf = blade(l, l * 0.29, 0.30, 10, 8, 0.46, col=lambda i_, j, r=row: "ffd658" if (i_ + r) % 7 else "fff0a8")
+                p.append(leaf.turn("y", up * s).turn("x", lean).turn("z", a * s).move(*on(a * s, z + (0.018 if row == 0 else -0.012), 0.022)))
+            if i % 3 == 1:
+                p.append(ball(0.017, 10, col="ff5d6c").move(*on(a * s, z, 0.045)))
+        p.append(sweep([on(a * s, 0.955 + 0.045 * math.sin(a * 0.5), 0.012) for a in np.linspace(PI, 0.42, 26)], 0.011, 7, col="d99a1c"))
+    k = on(PI, 0.955 + 0.045, 0.045)
+    for s in (1, -1):                                   # a bow at the back, where the player looks at it
+        p.append(blade(0.115, 0.042, 0.55, 12, 8, 0.6, col=WHITE, dye=1.0).turn("y", 1.15 * s).move(*k))
+        p.append(slab([(-0.024, 0), (0.024, 0), (0.030, -0.15), (0.0, -0.125), (-0.030, -0.15)], 0.012, 0.004, 1, col=WHITE, dye=1.0).turn("y", -0.32 * s).move(*k))
+    p.append(ball(0.026, 12, col=GOLD).move(*k))
+    done("laurel", p)
+
+
+def tiara():
+    p = [band(0.935, 0.975, 0.026, 64, col=GOLD)]
+    p.append(sweep(around(0.984, 0.026, 60), 0.0075, 6, closed=True, col="fff4c2"))
+    for i, a in enumerate((0.0, 0.52, -0.52, 1.0, -1.0, 1.45, -1.45)):
+        k = 1.0 - 0.30 * abs(a) / 1.45
+        r = 0.205 * k if i == 0 else 0.15 * k
+        o = on(a, 0.965, 0.022)
+        shell = scallop(r, 7, 1.12, 0.22, 7, 4)
+        shell.c = [rgb("ffd9ea") if i % 2 == 0 else rgb("bff3ea")] * len(shell.f)
+        p.append(shell.turn("x", 0.22).turn("z", a).move(*o))
+        rim = [(r * 1.02 * (1 - 0.13 * (u / 1.12) ** 2) * math.sin(u), -0.012, r * 1.02 * (1 - 0.13 * (u / 1.12) ** 2) * math.cos(u)) for u in np.linspace(-1.12, 1.12, 24)]
+        p.append(sweep(rim, 0.0085, 6, col=GOLD).turn("x", 0.22).turn("z", a).move(*o))
+        p.append(ball(0.040 * k if i else 0.056, 18, col="fffaf2").move(0, -0.045 * k if i else -0.066, 0.052 * k if i else 0.072).turn("x", 0.22).turn("z", a).move(*o))
+    for a in np.linspace(1.9, TAU - 1.9, 9):
+        p.append(ball(0.021, 12, col="fffaf2").move(*on(a, 0.995, 0.028)))
+    done("tiara", p)
+
+
+def beacon():
+    z = 1.075
+    g = np.random.default_rng(8)
+    rock = [ball(q, 12, col=c).size(1, 0.95, 0.72).move(x, y, zz) for x, y, zz, q, c in
+            ((0, 0.01, z, 0.15, "9aa6b8"), (0.11, -0.03, z - 0.02, 0.085, "8592a6"), (-0.12, -0.01, z - 0.025, 0.09, "a9b4c4"), (0.02, -0.12, z - 0.03, 0.08, "8c98ac"), (-0.03, 0.13, z - 0.03, 0.09, "97a3b6"), (0.09, 0.09, z - 0.03, 0.075, "a9b4c4"))]
+    grass = [ball(0.128, 16, col="6fd06a").size(1, 0.95, 0.42).move(0, 0.01, z + 0.075)]
+    prof = [(0.085, 0.0), (0.083, 0.02), (0.079, 0.066), (0.0755, 0.066), (0.072, 0.132), (0.0705, 0.132), (0.066, 0.198), (0.064, 0.198), (0.060, 0.264), (0.062, 0.272)]
+    tower = lathe(prof, 28, col=lambda i, j: WHITE if i in (3, 4, 7, 8) else "ffffff", dye=lambda i, j: 0.0 if i in (3, 4, 7, 8) else 1.0).move(0, 0.01, z + 0.105)
+    t = z + 0.105 + 0.27
+    p = rock + grass + [tower, tube(0.095, 0.095, 0.022, 28, 0.008, col=WHITE).move(0, 0.01, t), ring(0.088, 0.006, 28, 6, col="4a4668").move(0, 0.01, t + 0.058)]
+    p += [tube(0.005, 0.005, 0.06, 6, col="4a4668").move(0.088 * math.cos(a), 0.01 + 0.088 * math.sin(a), t) for a in np.linspace(0, TAU, 10, endpoint=False)]
+    p += [tube(0.044, 0.044, 0.085, 18, col="ffef9a", glow=(0, STEADY)).move(0, 0.01, t + 0.02)]
+    p += [tube(0.0055, 0.0055, 0.09, 6, col="4a4668").move(0.047 * math.cos(a), 0.01 + 0.047 * math.sin(a), t + 0.018) for a in np.linspace(0, TAU, 6, endpoint=False)]
+    p += [lathe([(0.074, 0), (0.070, 0.012), (0.046, 0.05), (0.018, 0.078), (0, 0.082)], 24, col=WHITE, dye=1.0).move(0, 0.01, t + 0.10), ball(0.017, 12, col=GOLD).move(0, 0.01, t + 0.195)]
+    p += [box(0.034, 0.02, 0.055, 0.008, 2, col="6b4a35").move(0, -0.072, z + 0.135), ball(0.010, 8, col="ffef9a", glow=(0, STEADY)).size(1, 0.5, 1.3).move(0, -0.062, z + 0.275)]
+    for a in (0.6, 2.4, 4.1):                           # gulls
+        c = np.array((math.sin(a) * 0.17, -math.cos(a) * 0.17, t + 0.05 + 0.03 * math.sin(a * 3)))
+        for s in (1, -1):
+            p.append(blade(0.055, 0.016, 0.4, 8, 6, 0.4, col=WHITE).turn("y", 1.05 * s).turn("z", a).move(*c))
+        p.append(ball(0.013, 8, col=WHITE).size(1, 1.7, 1).turn("z", a).move(*c))
+    done("beacon", p)
+
+
+def pleats(r, thick, folds, col, dye):
+    """A round of pleated ribbon that faces the front."""
+    v, f = [(0, -thick, 0), (0, 0, 0)], []
+    n = folds * 4
+    for u, h in ((0.45, 1.0), (0.97, 0.8), (1.0, 0.45)):
+        for i in range(n):
+            a = TAU * i / n
+            w = math.cos(TAU * i / 4)
+            q = r * u * (1 + 0.05 * w)
+            v.append((q * math.sin(a), -thick * h - 0.10 * r * w * u, q * math.cos(a)))
+    for i in range(n):
+        j = (i + 1) % n
+        f.append((0, 2 + i, 2 + j))
+        for k in (0, 1):
+            f.append((2 + k * n + i, 2 + (k + 1) * n + i, 2 + (k + 1) * n + j, 2 + k * n + j))
+        f.append((2 + 2 * n + i, 1, 2 + 2 * n + j))
+    return Part(v, [q[::-1] for q in f], col, dye)
+
+
+def rosette_parts(k=1.0, tails=True):
+    p = [pleats(0.105 * k, 0.020 * k, 16, WHITE, 1.0), pleats(0.082 * k, 0.034 * k, 14, "fff3df", 0.0),
+         tube(0.052 * k, 0.050 * k, 0.018 * k, 28, 0.006 * k, col=GOLD).turn("x", PI / 2).move(0, -0.032 * k, 0), pillow_star(0.036 * k, 0.022 * k, 0.55, 5, col="fffbe8").move(0, -0.052 * k, 0)]
+    if tails:
+        for s, c, d in ((1, WHITE, 1.0), (-1, WHITE, 1.0), (0, "fff3df", 0.0)):
+            w = 0.030 * k
+            p.append(slab([(-w, 0), (w, 0), (w * 1.12, -0.22 * k), (0, -0.185 * k), (-w * 1.12, -0.22 * k)], 0.010 * k, 0.003 * k, 1, col=c, dye=d).turn("y", -0.30 * s).turn("x", -0.13).move(0, -0.006 - 0.005 * (s == 0), -0.03 * k))
+    return p
+
+
+def rosette():
+    a, z = 0.42, 0.50
+    done("rosette", [q.turn("z", a).move(*on(a, z, 0.012)) for q in rosette_parts()])
+
+
+def sash():
+    rows = [(-1.0, 0.001), (-0.93, 0.013), (-0.80, 0.017), (-0.76, 0.017), (-0.4, 0.018), (0.0, 0.018), (0.4, 0.018), (0.76, 0.017), (0.80, 0.017), (0.93, 0.013), (1.0, 0.001)]
+    n, w = 84, 0.062
+    v, f, c, d = [], [], [], []
+    for i in range(n):
+        a = TAU * i / n
+        mid = 0.50 - math.sin(a) * 0.155
+        lean = 1.0 + 0.5 * abs(math.cos(a))            # as wide on the chest as on the hips
+        for u, h in rows:
+            v.append(on(a, mid + u * w * lean, h))
+    m = len(rows)
+    for i in range(n):
+        for j in range(m - 1):
+            f.append((i * m + j, ((i + 1) % n) * m + j, ((i + 1) % n) * m + j + 1, i * m + j + 1))
+            gold = j in (1, 2, 7, 8)
+            c.append(GOLD if gold else WHITE)
+            d.append(0.0 if gold else 1.0)
+    p = [Part(v, f, c, d)]
+    a = PI / 2 * 0.80                                    # the knot sits on the left hip
+    z = 0.50 - math.sin(a) * 0.155
+    for s in (0.35, -0.12):
+        tail = slab([(-0.045, 0.02), (0.045, 0.02), (0.052, -0.20), (0.0, -0.17), (-0.052, -0.20)], 0.014, 0.004, 1, col=WHITE, dye=1.0)
+        p.append(tail.turn("y", s).turn("x", 0.10).turn("z", a).move(*on(a, z, 0.022)))
+    p += [q.turn("z", a).move(*on(a, z, 0.02)) for q in rosette_parts(0.80, False)]
+    for q, col in ((0.0, GOLD), (0.42, "fffbe8"), (-0.42, "fffbe8")):
+        zz = 0.50 - math.sin(q) * 0.155
+        p.append(pillow_star(0.036 if q == 0 else 0.026, 0.018, 0.55, 5, col=col).turn("y", 0.35).turn("z", q).move(*on(q, zz, 0.024)))
+    done("sash", p, dark=0.5)
+
+
+def banner():
+    y = reach(0.5, 3) + 0.055
+    p = [tube(0.013, 0.013, 1.10, 12, col="b9773f").move(0, 0, -0.12), ball(0.030, 14, col=GOLD).move(0, 0, 1.0), sweep([(-0.20, 0, 0.93), (0.20, 0, 0.93)], 0.011, 10, col="b9773f"),
+         ball(0.018, 10, col=GOLD).move(0.205, 0, 0.93), ball(0.018, 10, col=GOLD).move(-0.205, 0, 0.93)]
+    wave = lambda v: v + np.stack([0 * v[:, 0], 0.018 * np.sin(v[:, 0] * 16 + v[:, 2] * 9) * np.clip((0.93 - v[:, 2]) * 4, 0, 1), 0 * v[:, 0]], 1)
+    grid = lambda x0, x1, z0, z1, dy, col, dye, tip=0.0: _cloth(x0, x1, z0, z1, dy, col, dye, tip)
+    cloth = [grid(-0.18, 0.18, 0.44, 0.935, 0.009, WHITE, 1.0, 0.10), grid(-0.18, -0.158, 0.44, 0.935, 0.012, GOLD, 0.0, 0.0), grid(0.158, 0.18, 0.44, 0.935, 0.012, GOLD, 0.0, 0.0), grid(-0.18, 0.18, 0.90, 0.935, 0.013, GOLD, 0.0, 0.0)]
+    cloth += [pillow_star(0.105, 0.045, 0.55, 5, col="fffbe8").move(0, 0, 0.71)]
+    cloth += [ball(0.016, 10, col=GOLD).move(x, 0, 0.44 - (0.10 if x else 0.0) - 0.012) for x in (-0.18, 0.18)]
+    p[2:5] = [q.move(0, 0.022, 0) for q in p[2:5]]
+    p += [q.warp(wave).move(0, 0.034, 0) for q in cloth]
+    done("banner", p)
+    done("banner_strap", [strap(0.36, 0.62, "6a4fd8", 0.015), tube(0.030, 0.030, 0.15, 14, 0.008, col="4a4668").move(0, y - 0.004, 0.37)])
+
+
+def _cloth(x0, x1, z0, z1, dy, col, dye, tip):
+    """Hanging cloth, a little thicker than nothing; tip = how much longer the corners are than the middle."""
+    nx, nz = max(2, int((x1 - x0) / 0.03)), max(2, int((z1 - z0) / 0.035))
+    v, f = [], []
+    for s in (-1, 1):
+        for i in range(nz + 1):
+            for j in range(nx + 1):
+                x = x0 + (x1 - x0) * j / nx
+                low = z0 - tip * abs(x) / max(abs(x0), abs(x1))
+                v.append((x, s * dy, low + (z1 - low) * i / nz))
+    k = (nx + 1) * (nz + 1)
+    at = lambda s, i, j: s * k + i * (nx + 1) + j
+    for i in range(nz):
+        for j in range(nx):
+            q = (at(0, i, j), at(0, i, j + 1), at(0, i + 1, j + 1), at(0, i + 1, j))
+            f += [q, tuple(x + k for x in q[::-1])]
+    edge = [(0, j) for j in range(nx + 1)] + [(i, nx) for i in range(1, nz + 1)] + [(nz, j) for j in range(nx - 1, -1, -1)] + [(i, 0) for i in range(nz - 1, 0, -1)]
+    for a, b in zip(edge, edge[1:] + edge[:1]):
+        f.append((at(0, *b), at(0, *a), at(1, *a), at(1, *b)))
+    return Part(v, f, col, dye)
+
+
 fresh()
-for make in (beanie, propeller, cone, party, ears, tophat, chef, sprout, antenna, viking, halo, crown, bucket, ufo, flowers, cake, snail, sandcastle, volcano, wizard, pancakes, trophy):
+for make in (beanie, propeller, cone, party, ears, tophat, chef, sprout, antenna, viking, halo, crown, bucket, ufo, flowers, cake, snail, sandcastle, volcano, wizard, pancakes, trophy, laurel, tiara, beacon):
     make()
 shape[0] = BODY
-for make in (scarf, bowtie, specs, mustache, backpack, headphones, cape, medal, swimring, wings, ukulele, balloon, jetpack, snowboard):
+for make in (scarf, bowtie, specs, mustache, backpack, headphones, cape, medal, swimring, wings, ukulele, balloon, jetpack, snowboard, sash, banner, rosette):
     make()
 out = os.path.abspath(sys.argv[sys.argv.index("--") + 1])
 os.makedirs(os.path.dirname(out), exist_ok=True)

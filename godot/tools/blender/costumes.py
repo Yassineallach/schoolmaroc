@@ -671,6 +671,74 @@ def yeti():
     return c
 
 
+# ------------------------------------------------------------------ peacock
+@costume
+def peacock():
+    BLUE, SEA, SUN, LEAF, DEEP = "1c86d8", "35d0c4", "ffd24a", "2fb57c", "1f2f8f"
+    c = Costume("peacock", lambda p: smin(torso(p), ell(p, (0, 10, 462), (136, 126, 88)), 34))
+
+    def coat(P, u, v):
+        k = Coat(len(P), BLUE, True)
+        front = np.where(P[:, 1] > 0, oval(P, 0, 150, 122, 118, 2.3), 60)
+        k.lay(front, SEA)
+        # little feathers like roof tiles, lighter towards the tummy
+        row = np.floor(P[:, 2] / 21.0)
+        for dz in (0, 1):
+            r = row + dz
+            x = P[:, 0] / 30.0 + 0.5 * (r % 2)
+            cx = (np.round(x) - 0.5 * (r % 2)) * 30.0
+            d = np.hypot(P[:, 0] - cx, (P[:, 2] - (r * 21.0 + 12.0)) * 1.05)
+            k.lay(np.maximum(np.abs(d - 15.5) - 1.5, np.maximum(front + 7, P[:, 2] - (r * 21.0 + 12.0))), "1aa79f")
+        k.lay(np.abs(front) - 3.4, SUN)
+        for s in (-1, 1):
+            k.lay(np.where(P[:, 1] > 0, oval(P, 82 * s, 483, 28, 22), 60), "ffffff")
+        return k
+    c.body(coat)
+    c.window(SUN, r=12.5)
+    c.dot_eye(82, 484, 12.0, tall=1.15)
+    beak = lambda P, u, v: Coat(len(P), "ff9d2e").lay((np.abs(u - 0.5) - 0.14) * 200, SUN).lay(np.abs(np.abs(u - 0.5) - 0.33) * 200 - 1.6, "b8620c")
+    c.tube("Beak", [(0, 104, 470), (0, 146, 470), (0, 176, 452), (0, 184, 434)], [30, 27, 17, 7], "head", beak, n=20, m=18, ends=(0, 0.2), gloss=0.6)
+    # the crown: five stalks with a drop at the end
+    c.bone("sw_crest", (0, -10, 530), (0, -26, 612), "head")
+    for i, (x, h, back) in enumerate([(0, 96, 0.0), (22, 88, 4.0), (-22, 88, 4.0), (43, 72, 10.0), (-43, 72, 10.0)]):
+        top = A(x * 1.55, -14 - back, 520 + h)
+        c.tube("Stalk%d" % i, [A(x * 0.35, -4, 520), A(x * 0.8, -8 - back * 0.5, 520 + h * 0.5), top], [5.0, 4.2, 3.6], "sw_crest", plain(DEEP), n=7, m=8, keep=0.4)
+        drop = lambda P, u, v, o=top: Coat(len(P), SEA).lay(ball_d(P, o + A(0, 9, 6), 11.5), SUN).lay(ball_d(P, o + A(0, 13, 6), 6.0), DEEP)
+        c.ball("Drop%d" % i, top + A(0, 0, 8), (15, 9, 18), "sw_crest", drop, n=6, keep=0.45)
+
+    # the fan: every feather ends in an eye
+    def quill(l, w):
+        return [(0, 5), (l * 0.42, 9), (l * 0.60, w * 0.62), (l * 0.76, w), (l * 0.91, w * 0.86), (l, 0), (l * 0.91, -w * 0.86), (l * 0.76, -w), (l * 0.60, -w * 0.62), (l * 0.42, -9), (0, -5)]
+
+    def eye(l, w, base, suit):
+        def go(P, a, b):
+            k = Coat(len(P), base, suit)
+            k.tint(np.clip(np.sin((a - np.abs(b) * 1.1) / 4.6) - 0.25, 0, 1) * 0.55, "17795f" if not suit else DEEP)
+            k.lay(np.maximum(np.abs(b) - 2.2, a - l * 0.70), "ffe9a0")
+            o = np.hypot((a - l * 0.775) / 1.16, b)
+            k.lay(o - w * 0.70, SUN).lay(o - w * 0.56, "ff9a3d").lay(o - w * 0.47, SEA)
+            return k.lay(np.maximum(np.hypot(a - l * 0.80, b) - w * 0.30, -np.hypot(a - l * 0.885, b) + w * 0.19), DEEP)
+        return go
+    c.bone("sw_fan", (0, -112, 150), (0, -150, 330), "torso")
+    n = 0
+    for num, l, w, spread, lean, dy, base, suit in ((9, 425, 50, 61, 0.24, 0, LEAF, False), (8, 318, 44, 55, 0.13, 13, BLUE, True)):
+        for i in range(num):
+            a = math.radians(spread * (2 * i / (num - 1) - 1))
+            up = unit(A(math.sin(a), -lean, math.cos(a)))
+            side = unit(A(math.cos(a), 0, -math.sin(a)))
+            s = l * (1.0 - 0.10 * abs(2 * i / (num - 1) - 1))
+            c.puff("Fan%d" % n, quill(s, w), 8, A(math.sin(a) * 22, -118 + dy + (4.5 if i % 2 else -4.5), 138 + math.cos(a) * 14), up, side, "sw_fan", eye(s, w, base, suit), n=36, k=3, keep=0.45, bend=-2.0, mid=(s * 0.62, 0))
+            n += 1
+    c.ball("FanRoot", (0, -112, 142), (52, 26, 40), "torso", plain(BLUE, True), n=7, hidden=A(0, 1, 0), keep=0.4)
+    for i, (o, d, ln, w) in enumerate([((202, 4, 262), (0.42, -0.62, -0.66), 92, 25), ((206, 16, 236), (0.36, -0.58, -0.73), 84, 24), ((204, 34, 212), (0.30, -0.50, -0.80), 72, 22)]):
+        d = unit(A(*d))
+        c.puff("Feather%d" % i, leaf(ln, w, 0.8), 8, A(*o) - d * 14, d, np.cross(d, (0.85, 0.3, 0.3)), "forearm.L" if i else "upper_arm.L",
+               lambda P, a, b, ln=ln: Coat(len(P), BLUE, True).lay(ln * 0.60 - a, SEA).lay(np.maximum(np.abs(b) - 1.5, a - ln * 0.9), DEEP), both=True, limb=True, n=32, k=4)
+    c.arms(plain(BLUE, True))
+    c.feet(plain("ff9d2e"), toes="ffc46b")
+    return c
+
+
 if __name__ == "__main__":
     argv = sys.argv[sys.argv.index("--") + 1:]
     os.makedirs(argv[0], exist_ok=True)

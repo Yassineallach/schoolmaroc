@@ -1,6 +1,7 @@
 extends Node
 ## Plays whole shows with the player on autopilot and checks the tournament flow.
 ## godot --headless --fixed-fps 60 --path . res://tests/show_test.tscn -- [shows] [show kind, or round ids with commas]
+## or a weekly cup up to the podium:  -- 3 cup:<number of the theme> [stars in the league]
 
 var main
 var shows := 1
@@ -16,7 +17,14 @@ func _ready() -> void:
 	if args.size() > 0:
 		shows = int(args[0])
 	if args.size() > 1:
-		if G.SHOWS.has(args[1]):
+		if args[1].begins_with("cup"):
+			kind = "cup"
+			var d := 20300 + 7 * int(args[1].get_slice(":", 1))
+			while Goals.week_of(d) == Goals.week_of(d - 1):
+				d += 1
+			Goals.day_is = d + 5
+			G.data.league = {"stars": int(args[2]) if args.size() > 2 else 0}
+		elif G.SHOWS.has(args[1]):
 			kind = args[1]
 		else:
 			plan_ids = args[1].split(",")
@@ -63,7 +71,10 @@ func _process(dt: float) -> void:
 			return
 		done += 1
 		if plan_ids.is_empty():
-			main.start_show(kind)
+			if kind == "cup":
+				main.start_cup()
+			else:
+				main.start_show(kind)
 			print("PLAN ", main.show.plan.map(func(p): return "%s>%d" % [p.id, p.target]))
 		else:
 			var targets := [20, 12, 6, 1]
@@ -79,8 +90,14 @@ func _process(dt: float) -> void:
 	elif main.state == "victory" and state_t > 3.0:
 		print("  VICTORY screen reached")
 		main.to_rewards()
+	elif main.state == "table" and state_t > 1.0:
+		print("TABLE after show %d, player %d. of the show:  " % [League.table()[0].points.size(), main.show.places[main.player]], ", ".join(League.table().map(func(r): return "%s %d" % [r.name, r.sum])))
+		main.table_continue()
+	elif main.state == "podium" and state_t > 9.0:
+		print("  PODIUM reached: ", main.ui.screens.podium.get_meta("parts").head.text)
+		main.to_rewards()
 	elif main.state == "rewards" and state_t > 1.0:
-		print("  rewards ok")
+		print("  rewards ok, %d stars" % League.state().stars)
 		main.to_menu()
 	if t > 3000:
 		print("TIMEOUT state=", main.state)

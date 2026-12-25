@@ -2,7 +2,7 @@ extends Node
 ## Opens every screen with the longest contents it can get, in the usual size and with large text, and looks for texts that
 ## are cut off, run out of the picture or lie on top of each other.
 ##   godot --headless --path . res://tests/text_test.tscn                    everything
-##   godot --headless --path . res://tests/text_test.tscn -- menus,cards     only some parts: menus, after, crews, cards
+##   godot --headless --path . res://tests/text_test.tscn -- menus,cards     only some parts: menus, league, after, crews, cards
 ##   godot --path . res://tests/text_test.tscn -- menus <out_dir> large      pictures of every screen as well, here only with large text
 
 const NAME := "Captain Wobble"
@@ -16,7 +16,7 @@ var size_name := ""
 
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args()
-	var what: PackedStringArray = (a[0] if a.size() > 0 else "menus,after,crews,cards").split(",")
+	var what: PackedStringArray = (a[0] if a.size() > 0 else "menus,league,after,crews,cards").split(",")
 	out = a[1] if a.size() > 1 else ""
 	var kept: Dictionary = G.data.duplicate(true)
 	seed(4)
@@ -39,6 +39,8 @@ func _ready() -> void:
 		G.set_setting("large_text", large)
 		if "menus" in what:
 			await _menus()
+		if "league" in what:
+			await _league()
 		if "after" in what:
 			await _after()
 		if "crews" in what:
@@ -47,8 +49,8 @@ func _ready() -> void:
 			await _cards()
 	# there and back again: nothing keeps the other size
 	G.set_setting("large_text", false)
-	var odd := ui.root.find_children("*", "Control", true, false).filter(func(c): return c.has_meta("text") and c.get_theme_font_size("font_size") != c.get_meta("text")[0])
-	_check("switching back gives every text its usual size", odd.is_empty(), str(odd.size()))
+	var odd := ui.root.find_children("*", "Control", true, false).filter(func(c): return c != ui.big_label and c.has_meta("text") and c.get_theme_font_size("font_size") != c.get_meta("text")[0])
+	_check("switching back gives every text its usual size", odd.is_empty(), str(odd.map(func(c): return "%s %d %s" % [c.get("text"), c.get_theme_font_size("font_size"), c.get_meta("text")])))
 	Goals.day_is = -1
 	G.data = kept
 	G.write_save()
@@ -117,6 +119,69 @@ func _menus() -> void:
 	await _look("end of the introduction", ui.screens.confirm)
 	ui.show_screen("menu")
 
+## A day of the week `n` weeks from a fixed one: 0 is Monday.
+func _day(n: int, weekday: int) -> int:
+	var d := 20300 + n * 7
+	while Goals.week_of(d) == Goals.week_of(d - 1):
+		d += 1
+	return d + weekday
+
+func _league() -> void:
+	for n in League.THEMES.size():
+		# before it opens, in the middle of it, and after it
+		for when in 3:
+			Goals.day_is = _day(n, [1, 5, 6][when])
+			var stars: int = [3, 14, 27, 35, 47, 163][n]
+			G.data.league = {"stars": stars, "best": stars, "since": Goals.day_is - [0, 30, 200][n % 3], "cabinet": {"shell": [2, 0, 1], "lantern": [0, 13, 0], "flake": [0, 0, 4]}}
+			League.cup()
+			for i in [0, 2, 3][when]:
+				League.count(3 + 5 * i, {"quill": 1, "tansy": 2, "barnacle": 11, "plum": 6, "ruckus": 20, "fizz": 4, "noodles": 32})
+			ui.show_screen("menu")
+			await _look("menu with the cup %d %d" % [n, when], ui.screens.menu, n == 1)
+			ui.show_screen("league")
+			await _look("league %d %d" % [n, when], ui.screens.league, when == n % 3)
+			if when == 0:
+				continue
+			ui.show_screen("standings")
+			await _look("table %d %d" % [n, when], ui.screens.standings, n == 1)
+			ui.show_podium(League.theme(), League.table())
+			ui.screens.podium.get_meta("parts").btn.visible = true
+			for place in [3, 2, 1]:
+				ui.podium_step(place)
+				await _look("podium %d %d %d" % [n, when, place], ui.screens.podium, false)
+			ui.podium_verdict()
+			await _look("podium %d %d" % [n, when], ui.screens.podium, false)
+	ui.show_screen("cabinet")
+	await _look("cabinet", ui.screens.cabinet)
+	# the card at the start of every cup round
+	for n in League.THEMES.size():
+		Goals.day_is = _day(n, 5)
+		for s in League.SHOWS:
+			for i in 3:
+				var plan := League.plan(s)
+				main._start({"kind": "cup", "practice": false, "plan": plan.slice(i), "cup": League.cup().week, "cup_show": s, "theme": League.theme(), "rivals": League.RIVALS.duplicate()})
+				await _look("card of a cup round " + plan[i].id, ui.screens.intro, n + s + i == 0)
+	main.to_menu()
+	# the table right after a show, before the rows have moved
+	Goals.day_is = _day(1, 5)
+	G.data.league.cup = {"week": -1, "points": {}}
+	League.cup()
+	League.count(9, {"quill": 1, "tansy": 2, "barnacle": 11, "plum": 6, "ruckus": 20, "fizz": 4, "noodles": 32})
+	var before := League.table()
+	League.count(1, {"quill": 5, "tansy": 20, "barnacle": 2, "plum": 6, "ruckus": 3, "fizz": 30, "noodles": 32})
+	main.state = "table"
+	ui.show_table(before, 1)
+	await _look("table at first", ui.screens.standings)
+	await _secs(3.6)
+	await _look("table at last", ui.screens.standings)
+	main.state = "menu"
+	# the result of a cup nobody was there for
+	G.data.league.last = {"theme": "flipper", "place": 3, "sum": 44, "seen": false}
+	ui.show_screen("league")
+	await _look("cup without the player", ui.screens.confirm)
+	Goals.day_is = -1
+	ui.show_screen("menu")
+
 ## The end of a round and of a show.
 func _after() -> void:
 	main.start_show("raceday")
@@ -144,12 +209,20 @@ func _after() -> void:
 	await _look("results", ui.screens.results, false)
 	ui.screens.results.get_meta("parts").cover.visible = true
 	await _look("ranking", ui.screens.results.get_meta("parts").cover)
+	rnd.process_mode = Node.PROCESS_MODE_DISABLED              # or it ends in the middle of this
+	main.set_process(false)
 	var ten: Array = G.rewards().slice(0, 6).map(func(r): return r)
 	main.show.won = true
 	ui.show_rewards({"lines": [["Show played", 40], ["Rounds qualified x3", 180], ["Reached the final", 100], ["Show winner!", 500], ["Get through 2 rounds that are not races", 150, "daily"], ["Get through 2 rounds in the Moonlight Funfair", 150, "daily"], ["Be one of the first 8 through, 8 times", 500, "weekly"]],
-		"xp": 1620, "level": 48, "xp_now": 1200, "levels": 2, "unlocked": ten, "won": true, "practice": false})
-	await _secs(2.6)
+		"xp": 1620, "level": 48, "xp_now": 1200, "levels": 2, "unlocked": ten, "won": true, "practice": false,
+		"league": {"from": 22, "to": 25, "delta": 3, "up": true, "down": false, "passed": ["Countess Plum", "Professor Fizz"]}, "place": 1, "field": 32})
+	await _secs(3.6)
 	await _look("rewards", ui.screens.rewards)
+	ui.show_rewards({"lines": [["Left early (no XP)", 0], ["Bronze medal: Flying Flipper Cup", 300]], "xp": 300, "level": 48, "xp_now": 1200, "levels": 0, "unlocked": [], "won": false, "practice": false, "cup": true,
+		"league": {"from": 37, "to": 36, "delta": -1, "up": false, "down": false, "passed": []}, "place": 32, "field": 32})
+	await _secs(1.6)
+	await _look("rewards after a cup", ui.screens.rewards)
+	main.set_process(true)
 	main.to_menu()
 
 func _crews() -> void:

@@ -17,6 +17,7 @@ const SKINS := {
 	"axolotl": "res://assets/characters/mascot/skins/axolotl",
 	"bumble": "res://assets/characters/mascot/skins/bumble",
 	"toadstool": "res://assets/characters/mascot/skins/toadstool",
+	"peacock": "res://assets/characters/mascot/skins/peacock",
 	"toucan": "res://assets/characters/mascot/skins/toucan",
 	"diver": "res://assets/characters/mascot/skins/diver",
 	"cactus": "res://assets/characters/mascot/skins/cactus",
@@ -26,7 +27,7 @@ const LOOPS: Array[String] = ["Idle", "LookAround", "Walk", "Run", "Fall", "Wave
 ## Use the detailed model (menus, podium). Off: the light model for gameplay.
 @export var high_quality := true
 @export var autoplay := "Idle"
-@export_enum("orange", "dino", "shark", "octopus", "axolotl", "bumble", "toadstool", "toucan", "diver", "cactus") var skin := "orange"
+@export_enum("orange", "dino", "shark", "octopus", "axolotl", "bumble", "toadstool", "toucan", "diver", "cactus", "peacock") var skin := "orange"
 
 var player: AnimationPlayer
 var skeleton: Skeleton3D

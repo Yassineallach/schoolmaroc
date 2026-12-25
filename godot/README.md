@@ -25,6 +25,12 @@ font Fredoka, under the SIL Open Font License (see `assets/fonts/OFL.txt`).
 
   The director draws rounds by weight, never plays a round twice in a show, and never plays the same kind of round
   twice in a row when the show has more than one kind. Qualifying spots can be Generous, Normal or Tight.
+- **League** (`scripts/league.gd`), all on the device and without a connection: Bronze, Silver, Gold and Pearl, three steps each up to Pearl, four stars a step.
+  - A won show brings 3 stars, reaching the final 2, getting through half of the rounds 1. From Silver on, going out in the first round costs one, but a league you have reached is never lost. The computer players get a little better with every league.
+  - Seven rivals with names, looks and manners of their own climb the same ladder. Three of them drop in on every show in which you play alone; their names float over their heads when they are near.
+- **Weekly cup:** from Friday to Sunday, three shows with one theme, and points for your place in each. The table shows you among the seven rivals, the best three climb the podium. The week decides which of the six themes it is, the rounds and their layouts, so a show can be played again after a break but not chosen.
+  - Medals bring XP and stars and stand in the cabinet. A cup that was started and not finished ends without you, and you are told the result.
+  - Only from here: a peacock costume, three hats, three extras, a pattern and a colour.
 - **Crews** (`scripts/crew.gd`, rules in `scripts/round.gd`): in the Pairs Show and the Crew Show whole crews go on or go home together, whoever of them was out early.
   - Races: the first place is worth as many points as there are racers, the next one less, and the best crews go on. Survival: whoever holds out longer earns more. Collecting: everybody's points go into one pot. Two sides: a crew stays on one side.
   - Finals: the first at the top wins for the crew, and so does the last crew with somebody still standing.
@@ -102,7 +108,7 @@ font Fredoka, under the SIL Open Font License (see `assets/fonts/OFL.txt`).
 - **Bots:** five personalities: speedy, steady, bully, chaotic and clumsy. They have skill, caution and mistakes, plan routes, time hazards, grab rivals and pick lanes.
 - **Scenes** (`scripts/interlude.gd`): between rounds everybody waits on a floating grandstand, and whoever is out drifts home in a soap bubble. The winner rides up on a whale's water spout and catches the golden starfish, which also stands beside the rewards. The button to go on is there after a second.
 - **Spectating:** after you qualify or are eliminated you can watch the others, cycle between them or fast-forward.
-- **Customization:** the original character or one of eleven costumes (dinosaur, shark, octopus, axolotl, bumblebee, toadstool, toucan, deep-sea diver, potted cactus, popcorn box, yeti). Every costume can be recoloured, and tails, fins, tentacles and wings swing along. Also colours, 17 patterns, 23 hats and 15 extras, each with its own picture in the wardrobe; new things carry a NEW tag. Progress is saved locally in `user://save.json`, and the save before it is kept in case the app is closed in the middle of saving.
+- **Customization:** the original character or one of twelve costumes (dinosaur, shark, octopus, axolotl, bumblebee, toadstool, toucan, deep-sea diver, potted cactus, popcorn box, yeti, peacock). Every costume can be recoloured, and tails, fins, tentacles and wings swing along. Also colours, 17 patterns, 26 hats and 18 extras, each with its own picture in the wardrobe; new things carry a NEW tag. Progress is saved locally in `user://save.json`, and the save before it is kept in case the app is closed in the middle of saving.
 - **Goals** (`scripts/goals.gd`): three for the day and three for the week, chosen by the date of the device, so they need no connection. They pay XP after a show; practice does not count.
 - **Rewards:** every level from 2 to 40 brings something new, and trophies bring a few more. The screen *Goals and Rewards* shows what is yours and what comes next.
 - **Settings:** music, game and menu volume, reduced motion (no camera shake or flights, less confetti), changeable keys, camera sensitivity, inverted camera, auto-centre camera, touch-control size, left-handed layout, graphics (Auto, Low, Medium, High), large text, bot skill, qualifying spots, FPS counter and reset progress.
@@ -148,7 +154,7 @@ It leaves out the `tests/` and `tools/` folders, the Blender files, the preview 
 | Command | What it does |
 |---|---|
 | `godot --headless --fixed-fps 60 --path godot res://tests/sim_test.tscn -- hammer 90 32` | Runs a course with 32 bots for 90 s and prints progress. Use it to tune obstacles and the AI. |
-| `godot --headless --path godot res://tests/show_test.tscn -- 1 teeter,honeycomb,hammer,summit` | Plays a full show (intro, rounds, results, final, victory, rewards) with the player on autopilot. Give a show name (`classic`, `quick`, `raceday`, `mixup`) to let the director choose. |
+| `godot --headless --path godot res://tests/show_test.tscn -- 1 teeter,honeycomb,hammer,summit` | Plays a full show (intro, rounds, results, final, victory, rewards) with the player on autopilot. Give a show name (`classic`, `quick`, `raceday`, `mixup`) to let the director choose, or `-- 3 cup:2` for a weekly cup from the first show to the podium. |
 | `godot --path godot --rendering-driver opengl3 res://tests/look_test.tscn -- /tmp/shots` | Saves sheets of the player character: moves, hats, extras, patterns, costume colours. |
 | `godot --path godot --rendering-driver opengl3 res://tests/shots.tscn -- /tmp/shots menu` | Saves screenshots of the menu screens. Pass `flow`, `pause` or a course id for other scenes, `at <course id> 8 20 30` for pictures at chosen seconds, or `crews` and `pairs` for a crew show from the choice to the winner (`crews "stand crown" whirly` for only some parts and a round of your choice). |
 | `godot --headless --fixed-fps 60 --path godot res://tests/feel_test.tscn` | Checks every move (short hop, climb, slide jump, knock-down and get-up, braking, emotes, bounce, lean) and that every sound exists. |
@@ -171,10 +177,11 @@ It leaves out the `tests/` and `tools/` folders, the Blender files, the preview 
 | `godot --headless --fixed-fps 60 --path godot res://tests/moves_test.tscn -- moves.csv` | Plays every move once through the game camera and writes down pose, size and place on the screen (`-- x.csv flights` checks the flights at the start instead). Results: `docs/MOVES.md`. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/skins_test.tscn` | Checks every costume (files, triangles, recolouring, swinging parts), every emote and every wardrobe picture. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/goals_test.tscn` | Checks the goals (new day, new week, counting, never paid twice), damaged save files and the rewards of every level. |
+| `godot --headless --fixed-fps 60 --path godot res://tests/league_test.tscn` | Checks the ladder, the plans of 60 weekly cups, damaged saves, cups that were left behind, and plays a cup up to the podium. `-- podium out.png 1 3,6,8` takes pictures (needs a renderer). |
 | `godot --path godot --rendering-driver opengl3 res://tools/portraits.tscn` | Takes the wardrobe pictures in `assets/ui/portraits/` again. Run it after changing a costume, hat, extra, pattern or emote; add names (`-- hat_cone extra`) for only some. |
 | `godot --headless --path godot res://tests/worlds_test.tscn -- 5` | Builds every round in its world and checks that no scenery stands in a course, that only one world is shown, and that shows travel. The number is the seed of the scenery: try a few. |
 | `godot --headless --path godot res://tests/settings_test.tscn` | Checks keys, reduced motion and the show planner. |
-| `godot --headless --fixed-fps 60 --path godot res://tests/text_test.tscn` | Opens every screen with the longest contents it can get, in the usual size and with large text, and looks for texts that are cut off, broken inside a word, out of the picture or on top of each other. `-- menus,after,crews,cards` picks parts, `-- menus <folder> large` saves pictures too (needs a renderer). |
+| `godot --headless --fixed-fps 60 --path godot res://tests/text_test.tscn` | Opens every screen with the longest contents it can get, in the usual size and with large text, and looks for texts that are cut off, broken inside a word, out of the picture or on top of each other. `-- menus,league,after,crews,cards` picks parts, `-- menus <folder> large` saves pictures too (needs a renderer). |
 | `python3 godot/tools/make_audio.py` | Regenerates every music track and sound effect into `assets/audio/`. Needs numpy, scipy and ffmpeg. Pass names (`menu sfx`) for only some of them. |
 
 Set `WOB_DEBUG=1` to print every hazard hit and fall.
@@ -240,6 +247,10 @@ layout: `whirly:2`. Then run `layouts_test`, `solid_test`, `monkey_test` and `ca
 `blender -b -P godot/tools/blender/wear.py -- godot/assets/wear/wear.glb` models all of them. `scripts/wear.gd` puts them on the character and
 hands the loose parts (propeller, wings, balloon, flame) to `mascot_model.gd`, which moves them.
 
+## Cups and badges
+
+`blender -b -P godot/tools/blender/league.py -- godot/assets/league/league.glb` models the six cups, the badges and the podium. `scripts/prizes.gd` paints a cup in gold, silver or bronze. Their pictures come from `tools/portraits.tscn` (`-- cup badge rival`).
+
 ## Layout
 
 ```
@@ -251,6 +262,8 @@ scripts/
   mascot_model.gd  the visible character: skins, colours, patterns, hats, animation
   wear.gd          hats and extras
   crew.gd          crews of two or four: names, colours, points, ranking
+  league.gd        the league, the rivals and the weekly cup
+  prizes.gd        cups, badges and the podium
   goals.gd         goals of the day and the week
   kit.gd, mover.gd obstacle building blocks (platforms, sweepers, hammers, bouncers...)
   courses/         one script per course, plus a shared hex-floor arena; track.gd lays a race piece by piece
@@ -258,9 +271,9 @@ scripts/
   worlds/          the lagoon, the funfair and the mountains
   trim.gd          awnings and light bulbs, snow and icicles on the edges of platforms
   mats.gd          colours, surfaces per world, rounded shapes
-  interlude.gd     the scenes between rounds and for the winner
+  interlude.gd     the scenes between rounds, for the winner and on the podium
   follow_cam.gd    follow, flyover and orbit camera; rises over whatever hides the racer
   fx.gd, audio.gd  particles, music and sound
   g.gd             save data, cosmetics catalogue, progression, show director
-  ui/              theme kit, touch controls, every screen and the HUD, names over partners, crew panel
+  ui/              theme kit, touch controls, every screen and the HUD, names over partners, crew panel, league screens
 ```

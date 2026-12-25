@@ -10,10 +10,11 @@ const COLORS := {
 	"navy": Color("3a3f8f"), "purple": Color("8b5cf6"), "lilac": Color("c9a2ff"), "white": Color("f7f7ff"),
 	"black": Color("2b2d42"), "brown": Color("a8673f"), "gold": Color("ffc83d"),
 	"coral": Color("ff7d66"), "turquoise": Color("2fe0d6"), "ice": Color("bfe9ff"), "plum": Color("8a3b9e"), "forest": Color("1f7f56"), "silver": Color("b4bfd6"),
-	"suit_green": Color("55aa2b"), "team_a": Color("ff7a1a"), "team_b": Color("3d7dff"),
+	"rosegold": Color("eaa48e"), "suit_green": Color("55aa2b"), "team_a": Color("ff7a1a"), "team_b": Color("3d7dff"),
 }
 
-# unlock: {} available from the start, {"level": n} or {"wins": n}
+# unlock: {} available from the start, {"level": n}, {"wins": n}, {"league": step on the ladder, see League.step},
+# {"places": medals won in weekly cups} or {"cups": cups won}
 var COLOR_ITEMS := [
 	{"id": "orange", "name": "Original"}, {"id": "pink", "name": "Bubblegum"}, {"id": "sky", "name": "Sky"}, {"id": "yellow", "name": "Lemon"},
 	{"id": "green", "name": "Apple"}, {"id": "purple", "name": "Grape"},
@@ -23,7 +24,7 @@ var COLOR_ITEMS := [
 	{"id": "navy", "name": "Midnight", "level": 7}, {"id": "black", "name": "Liquorice", "level": 8}, {"id": "brown", "name": "Cocoa", "level": 9},
 	{"id": "coral", "name": "Coral", "level": 12}, {"id": "turquoise", "name": "Turquoise", "level": 17}, {"id": "ice", "name": "Ice", "level": 23},
 	{"id": "plum", "name": "Plum", "level": 27}, {"id": "forest", "name": "Forest", "level": 33}, {"id": "silver", "name": "Silver", "level": 37},
-	{"id": "gold", "name": "Gold", "wins": 1},
+	{"id": "gold", "name": "Gold", "wins": 1}, {"id": "rosegold", "name": "Rose Gold", "cups": 2},
 ]
 var PATTERNS := [
 	{"id": "solid", "name": "Plain"}, {"id": "stripes", "name": "Stripes"}, {"id": "dots", "name": "Polka Dots"},
@@ -32,7 +33,7 @@ var PATTERNS := [
 	{"id": "waves", "name": "Waves", "level": 13}, {"id": "patches", "name": "Patches", "level": 16}, {"id": "candy", "name": "Candy Cane", "level": 21},
 	{"id": "confetti", "name": "Confetti", "level": 26}, {"id": "scales", "name": "Scales", "level": 31}, {"id": "marble", "name": "Marble", "level": 36},
 	{"id": "sunrise", "name": "Sunrise", "level": 39},
-	{"id": "sparkle", "name": "Sparkles", "wins": 2},
+	{"id": "sparkle", "name": "Sparkles", "wins": 2}, {"id": "argyle", "name": "Argyle", "league": 1},
 ]
 var HATS := [
 	{"id": "none", "name": "No Hat"}, {"id": "beanie", "name": "Pom Beanie"}, {"id": "propeller", "name": "Propeller Cap"},
@@ -43,6 +44,7 @@ var HATS := [
 	{"id": "snail", "name": "Snail Friend", "level": 22}, {"id": "ufo", "name": "Tiny Saucer", "level": 25}, {"id": "sandcastle", "name": "Sandcastle", "level": 29},
 	{"id": "cake", "name": "Birthday Cake", "level": 32}, {"id": "wizard", "name": "Wizard Hat", "level": 35}, {"id": "volcano", "name": "Volcano", "level": 38},
 	{"id": "halo", "name": "Halo", "wins": 2}, {"id": "crown", "name": "Champion Crown", "wins": 1}, {"id": "trophy", "name": "Trophy Topper", "wins": 5},
+	{"id": "laurel", "name": "Laurel Wreath", "league": 5}, {"id": "tiara", "name": "Pearl Tiara", "league": 9}, {"id": "beacon", "name": "Little Lighthouse", "places": 3},
 ]
 var ACCESSORIES := [
 	{"id": "none", "name": "Nothing"}, {"id": "scarf", "name": "Scarf"}, {"id": "bowtie", "name": "Bow Tie"},
@@ -52,6 +54,7 @@ var ACCESSORIES := [
 	{"id": "swimring", "name": "Whale Ring", "level": 14}, {"id": "ukulele", "name": "Ukulele", "level": 18}, {"id": "snowboard", "name": "Snowboard", "level": 24},
 	{"id": "wings", "name": "Butterfly Wings", "level": 28}, {"id": "jetpack", "name": "Toy Jetpack", "level": 30}, {"id": "balloon", "name": "Happy Balloon", "level": 34},
 	{"id": "medal", "name": "Gold Medal", "wins": 3},
+	{"id": "sash", "name": "Honour Sash", "league": 3}, {"id": "banner", "name": "Victory Banner", "league": 6}, {"id": "rosette", "name": "Prize Rosette", "places": 1},
 ]
 ## Whole-body costumes. A costume covers hats and extras, and only its suit colour can be changed.
 var SKINS := [
@@ -60,6 +63,7 @@ var SKINS := [
 	{"id": "axolotl", "name": "Axolotl", "level": 3}, {"id": "cactus", "name": "Potted Cactus", "level": 4},
 	{"id": "toucan", "name": "Toucan", "level": 5}, {"id": "popcorn", "name": "Popcorn", "level": 20},
 	{"id": "yeti", "name": "Yeti", "level": 40}, {"id": "diver", "name": "Deep-Sea Diver", "wins": 1},
+	{"id": "peacock", "name": "Peacock", "cups": 1},
 ]
 ## Moves to show off with. Four are at hand during a round, and any one of them can be the way to celebrate.
 var EMOTES := [
@@ -78,6 +82,7 @@ var data := {
 	"look": DEFAULT_LOOK.duplicate(),
 	"progress": {"xp": 0, "level": 1, "wins": 0, "shows": 0, "rounds_qualified": 0, "learned": false},        # learned: was offered the introduction
 	"goals": {},                    # see Goals
+	"league": {},                   # see League
 	"layouts": {},                  # race -> the layouts seen in this turn, see next_layout()
 	"fresh": [],                    # unlocked, but not looked at yet
 	"settings": {"music": 0.6, "sfx": 0.8, "quality": "auto", "difficulty": "normal", "qualify": "normal",
@@ -121,7 +126,7 @@ func load_save() -> void:
 		parsed = _read(SAVE_PATH + ".old")        # closed in the middle of saving: the one before is still there
 	if parsed == null:
 		return
-	for k in ["look", "progress", "settings", "goals", "layouts"]:
+	for k in ["look", "progress", "settings", "goals", "layouts", "league"]:
 		if parsed.has(k) and typeof(parsed[k]) == TYPE_DICTIONARY:
 			for kk in parsed[k]:
 				var v = parsed[k][kk]
@@ -187,38 +192,47 @@ func reset_progress() -> void:
 	data.progress = {"xp": 0, "level": 1, "wins": 0, "shows": 0, "rounds_qualified": 0, "learned": true}
 	data.look = DEFAULT_LOOK.duplicate()
 	data.goals = {}
+	data.league = {}
 	data.layouts = {}
 	data.fresh = []
 	write_save()
 
-func is_unlocked(item: Dictionary, level := -1, wins := -1) -> bool:
-	if level < 0:
-		level = data.progress.level
-	if wins < 0:
-		wins = data.progress.wins
-	if item.has("level") and level < item.level:
-		return false
-	if item.has("wins") and wins < item.wins:
-		return false
-	return true
+## Everything that can unlock an item, as it is now.
+func earned() -> Dictionary:
+	var l := League.state()
+	return {"level": int(data.progress.level), "wins": int(data.progress.wins), "league": League.step(l.best), "places": l.places, "cups": l.cups}
+
+func is_unlocked(item: Dictionary, with := {}) -> bool:
+	if with.is_empty():
+		with = earned()
+	return UNLOCKS.all(func(k): return not item.has(k) or with.get(k, 0) >= item[k])
+
+const UNLOCKS := ["level", "wins", "league", "places", "cups"]
 
 func unlock_text(item: Dictionary) -> String:
 	if item.has("level"):
 		return "Lv %d" % item.level
 	if item.has("wins"):
 		return "%d win%s" % [item.wins, "s" if item.wins > 1 else ""]
+	if item.has("league"):
+		return League.step_name(item.league).capitalize()
+	if item.has("places"):
+		return "%d cup medal%s" % [item.places, "s" if item.places > 1 else ""]
+	if item.has("cups"):
+		return "%d cup%s won" % [item.cups, "s" if item.cups > 1 else ""]
 	return ""
 
 func all_items() -> Array:
 	return COLOR_ITEMS + PATTERNS + HATS + ACCESSORIES + SKINS + EMOTES
 
-## Everything there is to earn, in the order it comes: first by level, then by wins. Each with its `kind`.
+## Everything there is to earn, in the order it comes: by level, then by wins, then in the league and the cups. Each with its `kind`.
 func rewards() -> Array:
 	var out := []
 	for g in [["color", COLOR_ITEMS], ["pattern", PATTERNS], ["hat", HATS], ["extra", ACCESSORIES], ["skin", SKINS], ["emote", EMOTES]]:
 		for it in g[1]:
-			if it.has("level") or it.has("wins"):
-				out.append({"kind": g[0], "item": it, "at": it.get("level", 1000 + it.get("wins", 0))})
+			for i in UNLOCKS.size():
+				if it.has(UNLOCKS[i]):
+					out.append({"kind": g[0], "item": it, "at": i * 1000 + int(it[UNLOCKS[i]]), "by": UNLOCKS[i]})
 	out.sort_custom(func(a, b): return a.at < b.at)
 	return out
 
@@ -233,7 +247,7 @@ func color(id: String) -> Color:
 	return COLORS.get(id, COLORS.pink)
 
 ## Look for a computer player. They leave the original orange and the green dinosaur to the player.
-const COSTUMES := ["dino", "shark", "octopus", "axolotl", "bumble", "toadstool", "toucan", "diver", "cactus", "popcorn", "yeti"]
+const COSTUMES := ["dino", "shark", "octopus", "axolotl", "bumble", "toadstool", "toucan", "diver", "cactus", "popcorn", "yeti", "peacock"]
 
 func random_look() -> Dictionary:
 	var cols: Array = COLOR_ITEMS.map(func(c): return c.id).filter(func(c): return c not in ["orange", "gold", "black"])

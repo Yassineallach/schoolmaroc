@@ -12,7 +12,7 @@ const SKINS_AT := "res://assets/characters/mascot/skins/"
 ## The costumes of tools/blender/costumes.py share the dinosaur's bones and clips. The number is how bright their main
 ## colour is, so that any other colour can take its place without losing the shading.
 const COSTUMES := {"shark": "3f86cf", "octopus": "8a55dd", "axolotl": "ff94bd", "bumble": "ffc21e", "toadstool": "e5322d", "popcorn": "e8394a", "yeti": "f2f8ff",
-	"toucan": "2c3563", "diver": "23a79a", "cactus": "43b45c"}
+	"toucan": "2c3563", "diver": "23a79a", "cactus": "43b45c", "peacock": "1c86d8"}
 const LOOPS := ["Idle", "LookAround", "Walk", "Run", "Fall", "Wave", "Victory", "Dance", "Hold", "Carry", "Tumble", "Slide", "Ready", "Stretch", "Worry", "Float", "Reach", "Hoist", "Twirl", "Flex", "Backflip", "Drums", "Nap", "Giggle", "Rocket"]
 const IN_PLACE := ["JumpStart", "Jump", "Fall", "Tumble"]     # the physics does the jumping, so the clip must not rise
 const ARMS := ["shoulder", "upper_arm", "forearm", "hand"]
@@ -105,7 +105,7 @@ void fragment() {
 ## Loose parts swing by themselves: pull back into place, damping, wind, furthest angle, weight.
 const LOOSE := {"sw_fin": [150.0, 8.0, 1.2, 0.30, 0.0], "sw_Tent": [70.0, 5.0, 1.0, 0.55, 0.0], "sw_gill": [95.0, 5.0, 1.6, 0.60, 0.0],
 	"sw_ant": [105.0, 4.0, 1.2, 0.75, 0.0], "sw_wing": [190.0, 9.0, 1.0, 0.35, 0.0], "sw_cap": [240.0, 10.0, 1.2, 0.15, 0.0],
-	"sw_crest": [130.0, 6.0, 1.8, 0.55, 0.0], "sw_gauge": [30.0, 2.6, 0.5, 1.2, 9.0], "sw_flower": [115.0, 4.5, 1.6, 0.50, 0.0],
+	"sw_crest": [130.0, 6.0, 1.8, 0.55, 0.0], "sw_fan": [150.0, 9.0, 1.0, 0.22, 0.0], "sw_gauge": [30.0, 2.6, 0.5, 1.2, 9.0], "sw_flower": [115.0, 4.5, 1.6, 0.50, 0.0],
 	"tail.1": [110.0, 8.0, 0.7, 0.35, 0.0], "tail.2": [80.0, 6.0, 0.7, 0.45, 0.0]}
 
 static var _shaders := {}
@@ -410,6 +410,19 @@ static func _pattern(img: Image, kind: String, col: Color, y0: int, h: int) -> v
 					_disc(img, x, y0 + row * 11 - 4, 7.5, 9.5, base)
 					x += 16
 				row -= 1
+		"argyle":
+			var base := img.get_pixel(0, y0)
+			var step := W / 8.0
+			for y in range(y0, y0 + h):
+				for x in W:
+					var u := absf(fposmod(x / step, 1.0) - 0.5)
+					var v := absf(fposmod((y - y0) / (step * 1.35), 1.0) - 0.5)
+					var c := base.lerp(col, 0.82 * smoothstep(0.52, 0.47, u + v))
+					# fine dashed lines run through the middle of the diamonds
+					var dash := fposmod((x + y) / 6.0, 1.0) < 0.62 if fposmod(x / step, 1.0) > 0.5 == (fposmod((y - y0) / (step * 1.35), 1.0) > 0.5) else fposmod((x - y) / 6.0, 1.0) < 0.62
+					if absf(u - v) < 0.030 and dash:
+						c = c.lerp(base.darkened(0.45) if base.get_luminance() > 0.35 else base.lightened(0.55), 0.8)
+					img.set_pixel(x, y, c)
 		"marble":
 			var base := img.get_pixel(0, y0)
 			for y in range(y0, y0 + h):
@@ -560,7 +573,7 @@ func _build_body() -> void:
 			if n.begins_with(k):
 				loose.append({"bone": b, "parent": skeleton.get_bone_parent(b), "len": 0.22, "how": LOOSE[k], "own": k.begins_with("sw_"), "at": Vector3.INF, "v": Vector3.ZERO, "to": Vector3.ZERO,
 					"wing": 0.0 if k != "sw_wing" else (1.0 if n.ends_with(".L") else -1.0)})
-	tall = {"bumble": 0.42, "toadstool": 0.16, "toucan": 0.2, "diver": 0.2, "cactus": 0.3, "octopus": 0.12, "popcorn": 0.3, "yeti": 0.25}.get(skin, 0.0)
+	tall = {"bumble": 0.42, "toadstool": 0.16, "toucan": 0.2, "diver": 0.2, "cactus": 0.3, "octopus": 0.12, "popcorn": 0.3, "yeti": 0.25, "peacock": 0.3}.get(skin, 0.0)
 	_play("Idle", 1.0, 0.0)
 	player.advance(randf() * 3.0)
 	set_shadows(shadows)
@@ -830,6 +843,9 @@ func _move_parts(dt: float, speed: float, grounded: bool) -> void:
 	if parts.has("sway"):
 		var to := Vector3(run * 0.55 + (0.0 if grounded else -0.25) + sin(t * 1.9) * 0.05, 0, sin(t * 1.3) * 0.07)
 		parts.sway.rotation = parts.sway.rotation.lerp(to, 1.0 - exp(-dt * 4.0))
+	if parts.has("flag"):
+		var lean := Vector3(-run * 0.20 - (0.0 if grounded else 0.10), sin(t * 2.3) * 0.10 * (0.4 + run), sin(t * 1.6) * 0.05 + sin(t * 7.0) * 0.03 * run)
+		parts.flag.rotation = parts.flag.rotation.lerp(lean, 1.0 - exp(-dt * 6.0))
 	if parts.has("flame"):
 		var f: Node3D = parts.flame
 		var to := 0.0 if grounded else 1.0 + 0.18 * sin(t * 47.0)

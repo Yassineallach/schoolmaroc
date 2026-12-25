@@ -38,7 +38,7 @@ func _items() -> void:
 			_ok_quiet("no picture for " + it.id, it.id == "none" or UIKit.portrait(list[0] + it.id) != null)
 	for slot in ["emote1", "emote2", "emote3", "emote4", "cheer"]:
 		var it: Array = G.EMOTES.filter(func(e): return e.id == G.DEFAULT_LOOK[slot])
-		_ok_quiet("%s is locked at the start" % slot, it.size() == 1 and G.is_unlocked(it[0], 1, 0))
+		_ok_quiet("%s is locked at the start" % slot, it.size() == 1 and G.is_unlocked(it[0], {"level": 1}))
 	_ok("%d skins, %d emotes: names, pictures, unlocks" % [G.SKINS.size(), G.EMOTES.size()], true)
 
 func _ok_quiet(what: String, good: bool) -> void:

@@ -888,7 +888,22 @@ def victory():
     print('victory done')
 
 
-JOBS = {**{k: functools.partial(song, k) for k in SONGS}, 'sfx': sfx, 'toys': toys, 'party': party, 'fair': fair, 'worlds': worlds, 'rounds': rounds, 'crew': crew, 'victory': victory}
+def league():
+    """A step up in the league: five bells run upstairs, brass answers. A star of the league: one bright knock. A rival left behind."""
+    st = 60 / 150 / 4
+    parts = [(i * st, bell(m, 0.8, 0.7)) for i, m in enumerate([67, 71, 74, 79, 83])]
+    for s, ch, ln in ((6, (62, 67, 71), 2), (8, (64, 69, 72), 2), (10, (67, 71, 74, 79), 9)):
+        parts.append((s * st, stab(ch, round(ln * st, 4), 4400).sum(0) * (1.0 if s < 10 else 1.35)))
+        parts.append((s * st, DR['k'] * 0.7))
+    parts += [((10 + i) * st, bell(86 + m, 0.9, 0.4)) for i, m in enumerate([0, 5, 9, 12, 17])]
+    parts += [(10 * st, DR['x'] * 0.8), (10 * st, slap(43, 0.5) * 0.8)]
+    write('rankup', mix(*parts), 0.85)
+    write('league_star', mix((0, bell(81, 0.6)), (0.02, bell(88, 0.6, 0.6)), (0, DR['w'] * 0.5), (0, thump(420, 260, 0.1, 0.03) * 0.5)), 0.7)
+    write('rankdown', mix((0, bell(74, 0.5, 0.8)), (0.16, bell(70, 0.5, 0.8)), (0.32, bell(65, 0.8, 0.8)), (0.32, honk(41, 0.4) * 0.4)), 0.6)
+    print('league done')
+
+
+JOBS = {**{k: functools.partial(song, k) for k in SONGS}, 'sfx': sfx, 'toys': toys, 'party': party, 'fair': fair, 'worlds': worlds, 'rounds': rounds, 'crew': crew, 'victory': victory, 'league': league}
 
 
 def _job(k):
