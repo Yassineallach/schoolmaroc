@@ -789,6 +789,8 @@ func balloon(p: Vector3, color := Color("ff6fae")) -> void:
 	var s := SphereMesh.new()
 	s.radius = 1.0
 	s.height = 2.4
+	s.radial_segments = 28
+	s.rings = 14
 	match Mats.world:
 		"fair":
 			var star := _mesh(World.pick("fair", "star_balloon"), null, Transform3D(Basis.from_scale(Vector3.ONE * 1.35), Vector3(0, -0.1, 0)), g)
@@ -814,12 +816,13 @@ func bunting(from: Vector3, to: Vector3, sag := 1.5) -> void:
 	var n := maxi(4, int(from.distance_to(to) / 1.3))
 	var flag := PrismMesh.new()
 	flag.size = Vector3(0.7, 0.8, 0.05)
+	var line := []                                   # all flags of a line are drawn in one go
 	for i in n + 1:
 		var t := float(i) / n
 		var p := from.lerp(to, t)
 		p.y -= sin(t * PI) * sag + 0.4
-		var mi := _mesh(flag, Mats.mat(cols[i % cols.size()], 0.7), Transform3D(Basis(Vector3.UP, atan2(to.x - from.x, to.z - from.z) + PI / 2) * Basis(Vector3.FORWARD, PI), p))
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		line.append([flag, Transform3D(Basis(Vector3.UP, atan2(to.x - from.x, to.z - from.z) + PI / 2) * Basis(Vector3.FORWARD, PI), p), cols[i % cols.size()]])
+	_mesh(Mats.toy_mesh(line), Mats.paint()).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for p in [from, to]:
 		var pole := CylinderMesh.new()
 		pole.top_radius = 0.12

@@ -60,7 +60,7 @@ var hoops: Array = []
 var clouds: Array = []
 var boosted := {}
 var swirls: Array = []
-var streaks: Array = []           # Crosswind: what one sees of the wind { "node", "u", "v", "at" }
+var streaks: Array = []           # Crosswind: what one sees of the wind { "sheet", "nr", "u", "v", "at" }
 
 func _init() -> void:
 	mode = "race"
@@ -193,6 +193,8 @@ func _gale(k: Kit, w: Array) -> void:
 	var long: float = w[0] - w[1]
 	var half := Vector3(19.0, 15.0, long / 2.0)
 	k.winds.append({"center": Vector3(0, w[3], z), "half": half, "push": Vector3(w[2], 0, 0), "power": 1.0})
+	var strips := _ribbons(way)
+	var silk := _silk()
 	for s in [-1.0, 1.0]:
 		var at := Vector3(-way * 23.0, w[3] - 1.0, z + s * long * 0.27)
 		var g := Node3D.new()
@@ -207,52 +209,60 @@ func _gale(k: Kit, w: Array) -> void:
 			var top := Vector3(way * (13.5 if e else -13.5), w[3] + 5.0, z + s * long * 0.42)
 			k._strut(Vector3(top.x, sea_y - 1.0, top.z), top, 0.22)
 			k.soft(k._mesh(Mats.ball(0.42, 12), Mats.mat(Mats.YELLOW), Transform3D(Basis(), top + Vector3(0, 0.3, 0))))
-			for j in 3:
-				var r := k._mesh(_ribbon(way), _silk([Mats.HOT, Color("fff6e0"), Mats.BLUE][j], j * 1.7), Transform3D(Basis(), top - Vector3(0, 0.35 + j * 0.62, 0)))
-				r.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				k.soft(r)
-	var air := Mats.glow(Color(1, 1, 1, 0.34))
-	for i in 26:
-		var bar := k._mesh(Mats.rbox(Vector3(3.4, 0.07, 0.07), 0.03), air)
-		bar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		k.soft(bar)
-		streaks.append({"node": bar, "u": randf(), "v": w[2] * randf_range(2.0, 2.8), "at": Vector3(0, w[3] + randf_range(-9.0, 11.0), z + randf_range(-0.48, 0.48) * long)})
+			var r := k._mesh(strips, silk, Transform3D(Basis(), top - Vector3(0, 0.35, 0)))
+			r.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			k.soft(r)
+	# the streaks of one wind are one sheet of bars, moved together
+	var bars := MultiMesh.new()
+	bars.transform_format = MultiMesh.TRANSFORM_3D
+	bars.mesh = Mats.rbox(Vector3(3.4, 0.07, 0.07), 0.03)
+	bars.instance_count = 26
+	var air := MultiMeshInstance3D.new()
+	air.multimesh = bars
+	air.material_override = Mats.glow(Color(1, 1, 1, 0.34))
+	air.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	air.custom_aabb = AABB(Vector3(-22, w[3] - 11.0, z - long / 2.0), Vector3(44, 24, long))
+	k.root.add_child(air)
+	k.soft(air)
+	for i in bars.instance_count:
+		streaks.append({"sheet": bars, "nr": i, "u": randf(), "v": w[2] * randf_range(2.0, 2.8), "at": Vector3(0, w[3] + randf_range(-9.0, 11.0), z + randf_range(-0.48, 0.48) * long)})
 
-## A strip of cloth, 5 m long, that starts at the pole.
-static func _ribbon(way: float) -> ArrayMesh:
+## Three strips of cloth, 5 m long, that start at the pole, one under the other.
+static func _ribbons(way: float) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in 15:
-		var u := i / 14.0
-		for e in [0.0, 1.0]:
-			st.set_normal(Vector3.BACK)
-			st.set_uv(Vector2(u, e))
-			st.add_vertex(Vector3(way * u * 5.0, (e - 0.5) * 0.5 * (1.0 - u * 0.5), 0))
-	for i in 14:
-		for v in [0, 1, 2, 1, 3, 2]:
-			st.add_index(i * 2 + v)
+	for j in 3:
+		for i in 15:
+			var u := i / 14.0
+			for e in [0.0, 1.0]:
+				st.set_normal(Vector3.BACK)
+				st.set_uv(Vector2(u, j * 1.7))          # how far from the pole, and its own rhythm
+				st.set_color([Mats.HOT, Color("fff6e0"), Mats.BLUE][j])
+				st.add_vertex(Vector3(way * u * 5.0, (e - 0.5) * 0.5 * (1.0 - u * 0.5) - j * 0.62, 0))
+		for i in 14:
+			for v in [0, 1, 2, 1, 3, 2]:
+				st.add_index(j * 30 + i * 2 + v)
 	return st.commit()
 
-static func _silk(color: Color, phase: float) -> ShaderMaterial:
+static func _silk() -> ShaderMaterial:
 	var sh := Shader.new()
 	sh.code = """shader_type spatial;
 render_mode cull_disabled, shadows_disabled;
-uniform vec4 tint : source_color;
-uniform float phase;
+varying vec3 tint;
 void vertex() {
 	float u = UV.x;
+	float phase = UV.y;
+	tint = mix(pow((COLOR.rgb + 0.055) / 1.055, vec3(2.4)), COLOR.rgb / 12.92, lessThan(COLOR.rgb, vec3(0.04045)));
 	VERTEX.y += sin(u * 7.0 - TIME * 9.0 + phase) * 0.42 * u - u * u * 0.35;
 	VERTEX.z += sin(u * 5.0 - TIME * 7.0 + phase * 1.7) * 0.75 * u;
 }
 void fragment() {
-	ALBEDO = tint.rgb * (0.86 + 0.14 * sin(UV.x * 9.0 - TIME * 9.0 + phase));
-	EMISSION = tint.rgb * 0.18;
+	ALBEDO = tint * (0.86 + 0.14 * sin(UV.x * 9.0 - TIME * 9.0 + UV.y));
+	EMISSION = tint * 0.4;
 	ROUGHNESS = 0.6;
 }"""
 	var m := ShaderMaterial.new()
 	m.shader = sh
-	m.set_shader_parameter("tint", color)
-	m.set_shader_parameter("phase", phase)
 	return m
 
 ## An island on a balloon that swings from side to side.
@@ -447,8 +457,7 @@ func update(t: float, dt: float, rnd) -> void:
 		s[0].scale = Vector3(r, r, r)
 	for s in streaks:
 		s.u = fposmod(s.u + s.v * dt / 38.0, 1.0)
-		s.node.position = (s.at as Vector3) + Vector3(s.u * 38.0 - 19.0, sin(s.u * 9.0 + s.at.z) * 0.5, 0)
-		s.node.scale.x = clampf(minf(s.u, 1.0 - s.u) * 8.0, 0.05, 1.0)
+		s.sheet.set_instance_transform(s.nr, Transform3D(Basis.from_scale(Vector3(clampf(minf(s.u, 1.0 - s.u) * 8.0, 0.05, 1.0), 1, 1)), (s.at as Vector3) + Vector3(s.u * 38.0 - 19.0, sin(s.u * 9.0 + s.at.z) * 0.5, 0)))
 	for i in clouds.size():
 		var c: Dictionary = clouds[i]
 		c.p = cloud_at(i, t)

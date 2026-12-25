@@ -87,7 +87,7 @@ const LAYOUTS := {
 	"pinata": ["Market Square", "On Parade", "Sweet Factory"],
 	"ducks": ["Flower Beds", "Cross Goose", "Duck Picnic"],
 	"marmots": ["Snowy Meadow", "Sledging Day", "Snow Doubles"],
-	"memory": ["Picture Floor", "Turntable", "Lamplight"],
+	"memory": ["Picture Floor", "Picture Wheel", "Lamplight"],
 	"shells": ["Five in a Row", "Pearl Circle", "Pearl Thief"],
 	"glide": ["Windmill Way", "Up and Away", "Crosswind"],
 	"crab": ["Royal Beach", "Round the Beach", "Little Crabs"],
