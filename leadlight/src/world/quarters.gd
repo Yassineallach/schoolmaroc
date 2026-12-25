@@ -248,14 +248,12 @@ const OF := {
 	},
 	30: {
 		"villas": [
-			{"style": "spire", "span": Vector2(1.7, 1.7), "tall": 5.0, "at": Vector2(17.27, 0.38), "turn": -1.67, "over": true},
+			{"style": "spire", "span": Vector2(1.7, 1.7), "tall": 5.0, "at": Vector2(17.1, 1.35), "turn": -1.67, "over": true},
 			{"style": "spire", "span": Vector2(1.9, 1.9), "tall": 5.2, "at": Vector2(-17.12, 4.32), "turn": 1.93, "over": true},
-			{"style": "spire", "span": Vector2(2.0, 2.0), "tall": 4.5, "at": Vector2(2.11, -12.46), "turn": -0.09, "over": false},
 			{"style": "arcade", "span": Vector2(5.6, 0.8), "tall": 3.2, "at": Vector2(-11.36, 13.26), "turn": -0.64, "over": true},
 			{"style": "arcade", "span": Vector2(5.3, 0.8), "tall": 2.8, "at": Vector2(9.02, 12.34), "turn": 0.7, "over": true},
 			{"style": "arch", "span": Vector2(3.1, 0.9), "tall": 3.4, "at": Vector2(9.84, 12.77), "turn": -2.46, "over": true},
 			{"style": "arch", "span": Vector2(3.1, 0.9), "tall": 3.3, "at": Vector2(-4.04, 16.83), "turn": 2.79, "over": true},
-			{"style": "arch", "span": Vector2(3.4, 0.9), "tall": 4.0, "at": Vector2(6.7, -0.34), "turn": -1.44, "over": false},
 		],
 		"yards": [],
 		"parapets": [
@@ -267,7 +265,7 @@ const OF := {
 		"rocks": [
 			{"at": Vector2(-7.0, 16.8), "r": 2.5, "drop": 1.6, "villas": [{"style": "arch", "span": Vector2(3.0, 0.9), "tall": 3.1, "at": Vector2(-7.11, 16.94), "turn": 0.6}]},
 			{"at": Vector2(-22.1, 6.9), "r": 2.7, "drop": 0.6, "villas": [{"style": "arch", "span": Vector2(3.1, 0.9), "tall": 3.3, "at": Vector2(-21.54, 6.28), "turn": 0.6}, {"style": "arch", "span": Vector2(3.3, 0.9), "tall": 3.8, "at": Vector2(-22.03, 7.78), "turn": 0.6}]},
-			{"at": Vector2(-11.0, -19.4), "r": 3.2, "drop": 1.3, "villas": [{"style": "chapel", "span": Vector2(4.1, 2.1), "tall": 5.7, "at": Vector2(-11.76, -19.29), "turn": 0.44}, {"style": "arch", "span": Vector2(3.3, 0.9), "tall": 3.8, "at": Vector2(-12.19, -21.05), "turn": 0.44}, {"style": "arch", "span": Vector2(3.2, 0.9), "tall": 3.5, "at": Vector2(-9.76, -18.38), "turn": 0.44}]},
+			{"at": Vector2(-11.0, -19.4), "r": 3.2, "drop": -1.6, "villas": [{"style": "chapel", "span": Vector2(4.1, 2.1), "tall": 5.7, "at": Vector2(-11.76, -19.29), "turn": 0.44}, {"style": "arch", "span": Vector2(3.3, 0.9), "tall": 3.8, "at": Vector2(-12.19, -21.05), "turn": 0.44}, {"style": "arch", "span": Vector2(3.2, 0.9), "tall": 3.5, "at": Vector2(-9.76, -18.38), "turn": 0.44}]},
 			{"at": Vector2(-12.5, 18.8), "r": 2.4, "drop": 3.4, "villas": [{"style": "spire", "span": Vector2(1.7, 1.7), "tall": 4.1, "at": Vector2(-12.5, 18.69), "turn": 0.6}]},
 			{"at": Vector2(21.6, 8.5), "r": 2.2, "drop": 2.2, "villas": [{"style": "spire", "span": Vector2(1.8, 1.8), "tall": 5.7, "at": Vector2(21.14, 9.04), "turn": -0.6}]},
 			{"at": Vector2(16.8, -12.7), "r": 2.8, "drop": 3.1, "villas": [{"style": "spire", "span": Vector2(1.7, 1.7), "tall": 4.2, "at": Vector2(16.04, -11.52), "turn": -0.6}, {"style": "arch", "span": Vector2(3.2, 0.9), "tall": 3.5, "at": Vector2(17.4, -12.4), "turn": -0.6}]},
