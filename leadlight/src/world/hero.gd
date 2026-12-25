@@ -36,6 +36,7 @@ func _process(dt: float) -> void:
 	# No work for the phone while a pane covers the islands.
 	_moves.active = is_visible_in_tree()
 	_loose.active = _moves.active
+	_loose.stands = move_toward(_loose.stands, float(_moves.current_animation == "Idle"), dt * 5.0)
 	_loose.calm = Motion.still()
 	if not _moves.active:
 		_loose.rest()

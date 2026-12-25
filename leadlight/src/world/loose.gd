@@ -53,6 +53,7 @@ var _before := Transform3D()
 var _fresh := true
 var _time := 0.0
 var calm := false  # nothing swings, the coat only gives way to the legs
+var stands := 0.0  # 1 while he stands: the coat then keeps the shape of the clip, though his free leg is bent
 
 
 func _ready() -> void:
@@ -127,7 +128,7 @@ func _process_modification_with_delta(dt: float) -> void:
 	var bent: Array[float] = []
 	for k in 2:
 		var turn := s.get_bone_global_pose(_legs[k].x).basis.y.angle_to(hips * _stand[k])
-		bent.append(smoothstep(BENT.x, BENT.y, turn))
+		bent.append(smoothstep(BENT.x, BENT.y, turn) * (1.0 - stands))
 	for l in _links:
 		l.pose = s.get_bone_global_pose(l.bone)
 		if l.leg > 0.0:

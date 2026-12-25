@@ -12,6 +12,7 @@ import drape
 import gait as G
 import lining
 import skeleton as S
+import standing
 from looks import FOOT_ENDS
 
 FPS = 30
@@ -25,9 +26,6 @@ REST = dict(
     Blink=0, Smile=0, Jaw_Open=0, Brows_Up=0, Brows_Down=0, Eyes_Wide=0, Eyes_Squint=0, Pout=0, Brows_Angry=0, Brows_Sad=0, look_x=0, look_z=0)
 TAU = 2 * np.pi
 CURVE = dict(pelvis=2.5, spine_01=-5, spine_02=1, spine_03=5, neck_01=6, head=-9)  # the back in an upright S, in degrees
-# At ease: the weight on his left leg, that hip higher and the shoulder over it lower, the other foot out and ahead.
-STAND = {**REST, **dict(px=9, pz=-2, pry=-3, prz=2.6, sz=-4.2, sy=4, hz=2.4, hy=-2, sx=.5, lx=-1, ly=3, rx=5, ry=-11, lyaw=4, ryaw=11, kr=4,
-                        lux=.34, luy=.09, lfx=.16, lfy=-.30, rux=.38, ruy=.0, rfx=.17, rfy=-.44, lc=.30, rc=.38)}
 
 
 def arm(side, swing, out, elbow, inward):
@@ -38,6 +36,23 @@ def arm(side, swing, out, elbow, inward):
     w = w - u * (w @ u)
     f = np.cos(e) * u + np.sin(e) * w / np.linalg.norm(w)
     return {side + a + c: float(v) for a, d in (("u", u), ("f", f)) for c, v in zip("xyz", d)}
+
+
+def tall(p, knee=9):
+    """Lifts or lowers the pelvis until the straighter leg is bent by so many degrees at the knee."""
+    long = np.sqrt(G.L1 ** 2 + G.L2 ** 2 + 2 * G.L1 * G.L2 * np.cos(np.radians(knee)))
+    up = []
+    for s, m in (("l", 1), ("r", -1)):
+        foot = (B.ANKLE + [p[s + "x"] - S.NARROW, 0, 0]) * [m, 1, 1] + [0, p[s + "y"], 0]
+        to = G.hip({**p, "pz": 0, "prx": p["prx"] + CURVE["pelvis"]}, m) - foot
+        up.append(np.sqrt(long ** 2 - to[0] ** 2 - to[1] ** 2) - to[2])
+    return {**p, "pz": float(min(up))}
+
+
+# At ease: the hips over his left leg, that hip higher and the shoulder over it lower, the other foot out, ahead and turned.
+# The arms hang a little behind the hips, where the belt, the coat and the pouch leave room for them.
+STAND = tall({**REST, **dict(px=20, prx=-3, pry=-6, prz=6, sx=4, sy=9, sz=-9.5, hx=-.5, hy=-5, hz=4.5, lx=-6, ly=3, lyaw=4, rx=10, ry=-23, ryaw=31, kr=13,
+                             lcl=-4, rcl=-4, lc=.2, rc=.24, lhx=-7, rhx=-7), **arm("l", -18, 29, 14, 65), **arm("r", -19, 22, 17, 60)})
 
 
 def ease(t):
@@ -57,13 +72,35 @@ def keyed(keys):
     return f
 
 
+MORE = 1.35  # he is small on the screen, so he moves a little more than the man who was measured
+
+
+def there(t, go, back, takes):
+    """0, then 1 between two times, with a soft way there and back."""
+    return ease(np.clip((t - go) / takes, 0, 1)) * (1 - ease(np.clip((t - back) / (1.5 * takes), 0, 1)))
+
+
 def idle(t):
-    w, slow = np.sin(TAU * t), np.sin(TAU * t + 1)
-    blink = np.exp(-((t - 0.62) / 0.018) ** 2)
-    k = STAND
-    return {**k, "pz": k["pz"] - .5 + .6 * w, "px": k["px"] + 1.4 * slow, "prz": k["prz"] + .3 * slow, "sx": k["sx"] - 1.3 * w, "sz": k["sz"] - .4 * slow, "hx": 1.0 * np.sin(TAU * t - .6),
-            "hz": k["hz"] + 1.2 * np.sin(TAU * t + 2), "hy": k["hy"] + 1.5 * np.sin(TAU * t + 2.4), "lcl": 1.6 * w, "rcl": 1.6 * w, "luy": k["luy"] + .02 * slow, "ruy": k["ruy"] - .02 * slow,
-            "lfy": k["lfy"] - .02 * w, "rfy": k["rfy"] - .02 * w, "Blink": float(blink), "Smile": .25}
+    """Breath and sway of a real man. Once he looks aside, and once he eases some weight onto his other leg."""
+    k, m = STAND, {n: v * MORE for n, v in standing.at(t).items()}
+    look, shift = there(t, .16, .34, .07), there(t, .5, .78, .12)
+    blink = sum(np.exp(-((t - at) / .006) ** 2) for at in (.08, .17, .37, .62, .9))
+    p = {n: k[n] + v * (((G.L1 + G.L2) / 100) if n in ("px", "py") else 1) for n, v in m.items()}
+    p["px"] -= 6 * shift
+    p["prz"] -= 2.2 * shift
+    p["sz"] += 3 * shift
+    p["hz"] += -2 * look - 1.2 * shift
+    p["hy"] += 15 * look - 3 * shift
+    p["sy"] += 2.5 * look
+    p["hx"] -= 1.5 * look
+    p.update(look_x=5 * look, Blink=float(blink), Smile=.25, lcl=k["lcl"] - .6 * m["sx"], rcl=k["rcl"] - .6 * m["sx"])
+    # The arms hang straight down while the chest leans under them.
+    lean, roll = (np.radians(p["pr" + a] + p["s" + a] - k["pr" + a] - k["s" + a]) for a in "xz")
+    for s, side in (("l", 1), ("r", -1)):
+        for part in "uf":
+            p[s + part + "y"] = k[s + part + "y"] - lean
+            p[s + part + "x"] = k[s + part + "x"] - roll * side
+    return tall({**k, **p})
 
 
 def upper(t, lag, swing, ahead, out, elbow, more, inward, shoulder):
@@ -218,7 +255,7 @@ inspect = keyed([(0, {}), (.3, LOOK), (.6, {**LOOK, "hz": -7, "hy": 9, "look_x":
 crouch = keyed([(0, {}), (.45, CROUCH), (1, CROUCH)])
 
 ACTIONS = {  # name -> function of time, frames, loops
-    "Idle": (idle, 90, True), "Walk": (walk, 28, True), "Run": (run, 20, True), "Sprint": (sprint, 15, True), "Jump": (jump, 26, False), "Land": (land, 26, False), "Turn_Left": (turn, 30, False), "Crouch": (crouch, 30, False),
+    "Idle": (idle, standing.SECONDS * FPS, True), "Walk": (walk, 28, True), "Run": (run, 20, True), "Sprint": (sprint, 15, True), "Jump": (jump, 26, False), "Land": (land, 26, False), "Turn_Left": (turn, 30, False), "Crouch": (crouch, 30, False),
     "Climb": (climb, 40, True), "Reach": (reach, 50, False), "Pick_Up": (pick_up, 56, False), "Push": (push, 40, True), "Pull_Lever": (pull_lever, 60, False), "Inspect": (inspect, 80, False)}
 
 
@@ -442,7 +479,7 @@ class Cloth:
     def run(self, pose, frames, loop):
         """The points for each frame of an action. pose(i) puts the body in frame i."""
         self.x, xs, back, below, last = None, [], [], [], (None, None)
-        warm = max(2 * frames, 50) if loop else 20
+        warm = max(min(2 * frames, frames + 60), 50) if loop else 20
         for i in range(-warm, frames + 1):
             pose(i)
             now = self.targets(), self.spheres()
@@ -605,7 +642,7 @@ def make(rig, parts, only=None):
         rig.animation_data.action = act
         body = lambda i: pup.body(give(beats[name](i), room, i % frames if loop else max(i, 0)))
         xs = cloth.run(body, frames, loop)
-        warm = max(2 * frames, 50) if loop else 14
+        warm = max(min(2 * frames, frames + 60), 50) if loop else 14
         state = None
         poses, backs = [], []
         for i in range(-warm, frames + 1):

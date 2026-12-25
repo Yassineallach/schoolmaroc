@@ -471,6 +471,12 @@ func _planted(h: Hero) -> void:
 				side = maxf(side, absf(at.call("calf" + foot).x - hip.x))
 		check(stood > 16 and slip < 0.025, "%s: a foot on the ground does not slide: %.3f in %d looks" % [clip, slip, stood])
 		check(side < 0.09, "%s: the knees stay before the hips: %.3f" % [clip, side])
+	h._moves.play("Idle", 0)
+	h._moves.seek(0.0, true)
+	for side: String in ["_l", "_r"]:
+		var arm: Vector3 = at.call("hand" + side) - at.call("upperarm" + side)
+		var out := rad_to_deg(atan2(absf(arm.x), -arm.y))
+		check(out < 30, "Idle: an arm at rest hangs down: %.0f degrees" % out)
 	h._moves.stop()
 	h.stand()
 

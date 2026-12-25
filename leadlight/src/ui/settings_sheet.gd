@@ -2,6 +2,9 @@ class_name SettingsSheet
 ## Every setting, in groups. It sits on the main scene, so a new text size can rebuild the
 ## page behind it.
 
+# The licence of the motion capture asks for its makers, its licence and what was changed.
+const CREDITS := "Island models by Quaternius. The hero's breathing is adapted from the 100STYLE motion capture by Ian Mason, Sebastian Starke and Taku Komura, licensed under CC BY 4.0 (doi.org/10.5281/zenodo.8127870). It was shortened and smoothed to loop."
+
 
 static func open(from: Node, at := 0, at_once := false) -> Sheet:
 	var main := from.get_tree().root.get_node("Main") as Control
@@ -32,6 +35,8 @@ static func open(from: Node, at := 0, at_once := false) -> Sheet:
 	_group(s, "Your progress", [
 		_action("Copy a backup", _copy.bind(main)), _action("Restore a backup", _paste.bind(main)),
 		_action("Clear progress", _ask_clear.bind(main))])
+	_group(s, "Credits", [])
+	s.body.add_child(Kit.paragraph(CREDITS, 28))
 	if at:
 		s.scroll_to(at)
 	return s
