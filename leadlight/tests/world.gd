@@ -320,7 +320,7 @@ func _in_sight(a: Atlas, plot: Plot, p: Vector2) -> bool:
 ## The grass over a stream that ends in a lake is cut out, though it reaches no rim.
 func _cut() -> void:
 	var a: Atlas = get_tree().root.get_node("Main").world.atlas
-	for i: int in [20, 24]:
+	for i: int in [20, 24, 33]:
 		var plot: Plot = a.plots[i]
 		check(plot.inland(), "the stream of island %d ends in its lake" % (i + 1))
 		var kit := MeshKit.new()

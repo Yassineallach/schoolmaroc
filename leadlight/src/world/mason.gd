@@ -125,7 +125,7 @@ static func cut(kit: MeshKit, edge: PackedVector2Array, water: PackedVector2Arra
 		# A stream that ends in a lake is a hole, which triangles can't have. So the ground is cut in two along it.
 		var x := (water[0].x + water[-1].x) / 2
 		for side: int in [-1, 1]:
-			var half := PackedVector2Array([Vector2(x, -999), Vector2(x + 999 * side, -999), Vector2(x + 999 * side, 999), Vector2(x, 999)])
+			var half := PackedVector2Array([Vector2(x, -9999), Vector2(x + 9999 * side, -9999), Vector2(x + 9999 * side, 9999), Vector2(x, 9999)])
 			for piece in Geometry2D.intersect_polygons(edge, half):
 				cut(kit, piece, water, y)
 		return
