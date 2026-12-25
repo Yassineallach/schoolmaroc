@@ -48,7 +48,7 @@ void fragment() {
 	vec3 c = mix(low * 0.5, low, smoothstep(0.0, 0.34, tone));
 	c = mix(c, high, smoothstep(0.34, 0.95, tone));
 	c = mix(c, bloom * (0.45 + 0.8 * smoothstep(0.1, 0.9, tone)), flower * smoothstep(0.3, 0.5, t.r));
-	c = mix(c, vec3(0.78, 0.86, 0.96), snow * smoothstep(0.62, 0.8, up_ * own.r + (t.r - 0.4) * 0.5));
+	c = mix(c, vec3(0.64, 0.73, 0.84), snow * smoothstep(0.62, 0.8, up_ * own.r + (t.r - 0.4) * 0.5));
 	ALBEDO = dim(c);
 	EMISSION = c * lamplight((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
 	ROUGHNESS = 1.0;
