@@ -82,7 +82,7 @@ var data := {
 	"fresh": [],                    # unlocked, but not looked at yet
 	"settings": {"music": 0.6, "sfx": 0.8, "quality": "auto", "difficulty": "normal", "qualify": "normal",
 		"sensitivity": 1.0, "auto_cam": true, "invert_cam": false, "control_size": 1.0, "left_handed": false, "show_fps": false,
-		"reduce_motion": false, "vibration": true, "menu_sfx": 0.8, "keys": {}},
+		"reduce_motion": false, "large_text": false, "vibration": true, "menu_sfx": 0.8, "keys": {}},
 }
 
 ## Keyboard actions and their usual keys. Arrow keys always move as well.

@@ -14,7 +14,6 @@ var last_place := 0
 func _init() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	add_theme_stylebox_override("panel", UIKit.box(Color(1, 1, 1, 0.92), 22, 4, UIKit.INK, 4, 9))
-	custom_minimum_size = Vector2(W, 0)
 	var v := UIKit.vbox(5)
 	v.mouse_filter = MOUSE_FILTER_IGNORE
 	head_box = PanelContainer.new()
@@ -40,6 +39,7 @@ func _init() -> void:
 	add_child(v)
 
 func refresh(rnd: Round) -> void:
+	custom_minimum_size = Vector2(W * UIKit.pick(1.0, 1.24), 0)
 	var crew: Crew = rnd.player.crew
 	var table := rnd.count_crews() if rnd.phase in ["play", "countdown"] else rnd.crews
 	head.text = crew.name

@@ -47,11 +47,11 @@ func _draw() -> void:
 				var g: float = w[1]
 				draw_circle(at, 15.0 + g, w[0])
 				draw_colored_polygon(PackedVector2Array([at + d * (31.0 + g * 1.5), at + side * (13.0 + g) + d * 7.0, at - side * (13.0 + g) + d * 7.0]), w[0])
-			_word(f, e.text, at + Vector2(0, 38.0 if at.y < room.end.y - 30.0 else -26.0), 16, e.color)
+			_word(f, e.text, at + Vector2(0, 38.0 if at.y < room.end.y - 30.0 else -26.0), UIKit.fs(16), e.color)
 			continue
 		# further away: smaller, but always readable
 		var far := cam.global_position.distance_to(p)
-		var s := int(clampf(330.0 / maxf(far, 1.0), 15.0, e.get("most", 22)))
+		var s := UIKit.fs(int(clampf(330.0 / maxf(far, 1.0), 15.0, e.get("most", 22))))
 		if e.get("under", false):
 			_word(f, e.text, at + Vector2(0, s), s, e.color)
 			continue

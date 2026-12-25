@@ -105,7 +105,7 @@ font Fredoka, under the SIL Open Font License (see `assets/fonts/OFL.txt`).
 - **Customization:** the original character or one of eleven costumes (dinosaur, shark, octopus, axolotl, bumblebee, toadstool, toucan, deep-sea diver, potted cactus, popcorn box, yeti). Every costume can be recoloured, and tails, fins, tentacles and wings swing along. Also colours, 17 patterns, 23 hats and 15 extras, each with its own picture in the wardrobe; new things carry a NEW tag. Progress is saved locally in `user://save.json`, and the save before it is kept in case the app is closed in the middle of saving.
 - **Goals** (`scripts/goals.gd`): three for the day and three for the week, chosen by the date of the device, so they need no connection. They pay XP after a show; practice does not count.
 - **Rewards:** every level from 2 to 40 brings something new, and trophies bring a few more. The screen *Goals and Rewards* shows what is yours and what comes next.
-- **Settings:** music, game and menu volume, reduced motion (no camera shake or flights, less confetti), changeable keys, camera sensitivity, inverted camera, auto-centre camera, touch-control size, left-handed layout, graphics (Auto, Low, Medium, High), bot skill, qualifying spots, FPS counter and reset progress.
+- **Settings:** music, game and menu volume, reduced motion (no camera shake or flights, less confetti), changeable keys, camera sensitivity, inverted camera, auto-centre camera, touch-control size, left-handed layout, graphics (Auto, Low, Medium, High), large text, bot skill, qualifying spots, FPS counter and reset progress.
 - **Mobile:**
   - Floating joystick, JUMP, DIVE and GRAB buttons, and drag-to-look.
   - Auto quality lowers resolution scale, shadows and MSAA when the frame rate drops.
@@ -174,6 +174,7 @@ It leaves out the `tests/` and `tools/` folders, the Blender files, the preview 
 | `godot --path godot --rendering-driver opengl3 res://tools/portraits.tscn` | Takes the wardrobe pictures in `assets/ui/portraits/` again. Run it after changing a costume, hat, extra, pattern or emote; add names (`-- hat_cone extra`) for only some. |
 | `godot --headless --path godot res://tests/worlds_test.tscn -- 5` | Builds every round in its world and checks that no scenery stands in a course, that only one world is shown, and that shows travel. The number is the seed of the scenery: try a few. |
 | `godot --headless --path godot res://tests/settings_test.tscn` | Checks keys, reduced motion and the show planner. |
+| `godot --headless --fixed-fps 60 --path godot res://tests/text_test.tscn` | Opens every screen with the longest contents it can get, in the usual size and with large text, and looks for texts that are cut off, broken inside a word, out of the picture or on top of each other. `-- menus,after,crews,cards` picks parts, `-- menus <folder> large` saves pictures too (needs a renderer). |
 | `python3 godot/tools/make_audio.py` | Regenerates every music track and sound effect into `assets/audio/`. Needs numpy, scipy and ffmpeg. Pass names (`menu sfx`) for only some of them. |
 
 Set `WOB_DEBUG=1` to print every hazard hit and fall.
@@ -219,6 +220,12 @@ Something that knocks racers over is ignored by the camera, because it is gone i
 `body.set_meta("stays", true)` if it can roll along with a racer.
 
 `Mats.world` decides which patterns floors and walls get, and `Trim.dress` adds awnings or snow to the edges of every platform.
+
+## Texts on the screen
+
+Give every text its size with `UIKit.label`, `UIKit.button` or `UIKit.write`, never with a theme override: they remember it, so that
+**Large text** (Settings) can change it at once. Small texts grow the most (16 becomes 23, 22 becomes 28), headlines from 60 on stay.
+Where a screen needs more room for it, use `_fit()` with `UIKit.pick(usual, roomy)`. Then run `text_test`.
 
 ## New race layouts
 

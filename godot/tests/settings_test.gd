@@ -37,6 +37,12 @@ func _ready() -> void:
 	G.load_save()
 	check(G.key_for("dive") == KEY_J, "keys survive saving and loading")
 
+	G.set_setting("large_text", true)
+	G.data.settings.large_text = false
+	G.load_save()
+	check(G.setting("large_text"), "large text survives saving and loading")
+	G.set_setting("large_text", false)
+
 	var cam := FollowCam.new()
 	add_child(cam)
 	G.set_setting("reduce_motion", true)

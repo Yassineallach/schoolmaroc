@@ -48,6 +48,7 @@ func _init(m) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 func _ready() -> void:
+	UIKit.large = bool(G.setting("large_text"))
 	root = Control.new()
 	root.theme = UIKit.build_theme()
 	UIKit.full(root)
@@ -70,6 +71,18 @@ func _ready() -> void:
 
 func _on_settings() -> void:
 	fps_label.visible = bool(G.setting("show_fps"))
+	if UIKit.large != bool(G.setting("large_text")):
+		UIKit.large = bool(G.setting("large_text"))
+		UIKit.rewrite(root)
+		for f in fits:
+			f.call()
+
+var fits: Array[Callable] = []
+
+## Something that needs other measures with large text: done now, and again whenever the setting changes.
+func _fit(f: Callable) -> void:
+	fits.append(f)
+	f.call()
 
 # ------------------------------------------------------------------ screen switching
 
@@ -162,10 +175,11 @@ func _build_menu() -> Control:
 	card.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	card.anchor_top = 1.0
 	card.anchor_bottom = 1.0
-	card.offset_top = -170
 	card.offset_bottom = -30
 	card.offset_left = 36
-	card.offset_right = 444
+	_fit(func() -> void:
+		card.offset_top = UIKit.pick(-170, -204)
+		card.offset_right = UIKit.pick(444, 576))
 	var cv := UIKit.vbox(6)
 	var name_l := UIKit.label("", 30, UIKit.INK, UIKit.title_font)
 	var lvl := UIKit.label("", 22, UIKit.PURPLE)
@@ -213,7 +227,7 @@ func _build_menu() -> Control:
 		lvl.text = "Level %d  ·  %d / %d XP" % [p.level, p.xp, G.xp_for_level(p.level)]
 		bar.max_value = G.xp_for_level(p.level)
 		bar.value = p.xp
-		wins.text = "Trophies: %d   ·   Shows played: %d" % [p.wins, p.shows]
+		wins.text = "Trophies: %d   ·   Shows: %d" % [p.wins, p.shows]
 		UIKit.pop_in(v))
 	return c
 
@@ -223,11 +237,15 @@ func _build_shows() -> Control:
 	var c := _screen()
 	c.add_child(_back_btn(func() -> void: show_screen("menu")))
 	var v := UIKit.vbox(22)
-	v.add_child(UIKit.title("CHOOSE A SHOW", 60))
+	var head := UIKit.title("CHOOSE A SHOW", 60)
+	UIKit.write(head, 60, 48)
+	v.add_child(head)
 	var h := GridContainer.new()
 	h.columns = 3
-	h.add_theme_constant_override("h_separation", 20)
-	h.add_theme_constant_override("v_separation", 18)
+	_fit(func() -> void:
+		v.add_theme_constant_override("separation", UIKit.pick(22, 8))
+		h.add_theme_constant_override("h_separation", UIKit.pick(20, 12))
+		h.add_theme_constant_override("v_separation", UIKit.pick(18, 10)))
 	for kind in G.SHOWS:
 		h.add_child(_show_card(kind))
 	v.add_child(h)
@@ -242,15 +260,19 @@ func _show_card(kind: String) -> Control:
 	var show: Dictionary = G.SHOWS[kind]
 	var col: Color = {"yellow": UIKit.YELLOW, "sky": UIKit.SKY, "pink": UIKit.PINK, "green": UIKit.GREEN, "lilac": Color("c9a2ff"), "orange": Color("ffa24a")}[show.color]
 	var p := UIKit.panel(Color.WHITE, 26, 5, 18)
-	p.custom_minimum_size = Vector2(386, 0)
 	var v := UIKit.vbox(8)
 	v.add_child(UIKit.pill(show.name, col, UIKit.INK, 26))
 	var about := UIKit.label(show.desc, 20, UIKit.INK, UIKit.medium_font, HORIZONTAL_ALIGNMENT_CENTER)
 	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	about.custom_minimum_size = Vector2(0, 54)          # two lines, so all cards are the same height
+	_fit(func() -> void:
+		p.custom_minimum_size = Vector2(UIKit.pick(386, 408), 0)
+		v.add_theme_constant_override("separation", UIKit.pick(8, 5))
+		about.custom_minimum_size = Vector2(0, UIKit.pick(54, 66)))          # two lines, so all cards are the same height
 	about.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	about.size_flags_vertical = Control.SIZE_EXPAND_FILL          # the buttons of a row stay level
 	v.add_child(about)
 	var d := UIKit.label("", 20, UIKit.PURPLE, UIKit.body_font, HORIZONTAL_ALIGNMENT_CENTER)
+	UIKit.write(d, 20, 22)
 	v.add_child(d)
 	var b := UIKit.button("START", func() -> void: main.start_show(kind), UIKit.GREEN, 26, Vector2(0, 60))
 	v.add_child(b)
@@ -280,10 +302,11 @@ func _build_practice() -> Control:
 	learn.offset_top = 20
 	c.add_child(learn)
 	var sc := ScrollContainer.new()
-	sc.custom_minimum_size = Vector2(1100, 470)
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	var grid := GridContainer.new()
-	grid.columns = 3
+	_fit(func() -> void:
+		sc.custom_minimum_size = Vector2(UIKit.pick(1100, 1160), UIKit.pick(470, 510))
+		grid.columns = UIKit.pick(3, 2))
 	grid.add_theme_constant_override("h_separation", 18)
 	grid.add_theme_constant_override("v_separation", 18)
 	for id in Courses.by_variety():
@@ -297,7 +320,6 @@ func _course_card(id: String) -> Control:
 	var info := Courses.info(id)
 	var col: Color = TYPE_COLORS[info.type]
 	var p := UIKit.panel(Color.WHITE, 24, 5, 18)
-	p.custom_minimum_size = Vector2(350, 220)
 	var v := UIKit.vbox(8)
 	var h := UIKit.hbox(8)
 	h.add_child(UIKit.expand(UIKit.label(info.name, 28, UIKit.INK, UIKit.title_font)))
@@ -307,7 +329,9 @@ func _course_card(id: String) -> Control:
 	v.add_child(UIKit.label(Stage.PLACES[Stage.world_of(info.mood)].name + ("  ·  %d layouts" % ways if ways > 1 else ""), 16, UIKit.PURPLE, UIKit.body_font))
 	var d := UIKit.label(info.desc, 19, Color(UIKit.INK, 0.85), UIKit.medium_font)
 	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	d.custom_minimum_size = Vector2(310, 70)
+	_fit(func() -> void:
+		p.custom_minimum_size = Vector2(UIKit.pick(350, 566), 220)
+		d.custom_minimum_size = Vector2(UIKit.pick(310, 520), 70))
 	v.add_child(d)
 	v.add_child(UIKit.button("PLAY", func() -> void: main.start_practice(id), col, 24, Vector2(0, 56)))
 	p.add_child(v)
@@ -327,7 +351,7 @@ func _build_customize() -> Control:
 	p.anchor_right = 1.0
 	p.anchor_top = 0.0
 	p.anchor_bottom = 1.0
-	p.offset_left = -660
+	_fit(func() -> void: p.offset_left = UIKit.pick(-660, -724))
 	p.offset_right = -24
 	p.offset_top = 20
 	p.offset_bottom = -20
@@ -337,6 +361,7 @@ func _build_customize() -> Control:
 	name_edit.max_length = 14
 	name_edit.placeholder_text = "Your name"
 	name_edit.custom_minimum_size = Vector2(300, 56)
+	UIKit.write(name_edit, 26)
 	name_edit.text_changed.connect(func(t: String) -> void:
 		G.data.name = t.strip_edges() if t.strip_edges() != "" else "You")
 	top.add_child(UIKit.expand(name_edit))
@@ -350,6 +375,7 @@ func _build_customize() -> Control:
 		var b := UIKit.button(t[1], func() -> void:
 			cust_tab = tid
 			_fill_customize(), Color.WHITE, 18, Vector2(0, 50))
+		UIKit.write(b, 18, 21)
 		b.name = "tab_" + tid
 		b.toggle_mode = false
 		tabs.add_child(UIKit.expand(b))
@@ -437,7 +463,7 @@ func _fill_customize() -> void:
 		elif dot:
 			dot.visible = news
 	var is_color: bool = slot in ["suit", "upper", "lower", "pattern_color"]
-	cust_grid.columns = 5 if is_color else (3 if slot == "skin" or cust_tab == "emotes" else 4)
+	cust_grid.columns = UIKit.pick(5, 4) if is_color else (3 if slot == "skin" or cust_tab == "emotes" else UIKit.pick(4, 3))
 	for it in items:
 		cust_grid.add_child(_item_tile(it, slot, is_color))
 
@@ -462,7 +488,7 @@ func _item_tile(it: Dictionary, slot: String, is_color: bool) -> Control:
 	var unlocked := G.is_unlocked(it)
 	var selected: bool = G.data.look.get(slot, "") == it.id
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(108, 108) if is_color else Vector2(140, 96)
+	b.custom_minimum_size = Vector2(UIKit.pick(108, 150), 108) if is_color else Vector2(140, 96)
 	var bg := Color.WHITE
 	if is_color:
 		bg = G.color(it.id)
@@ -470,7 +496,7 @@ func _item_tile(it: Dictionary, slot: String, is_color: bool) -> Control:
 	b.add_theme_stylebox_override("hover", UIKit.box(bg.lightened(0.1), 20, 6 if selected else 3, UIKit.PINK if selected else UIKit.INK, 3, 6))
 	b.add_theme_stylebox_override("pressed", UIKit.box(bg.darkened(0.1), 20, 6, UIKit.PINK, 1, 6))
 	b.add_theme_font_override("font", UIKit.body_font)
-	b.add_theme_font_size_override("font_size", 17 if not is_color else 15)
+	UIKit.write(b, 17 if not is_color else 15, 23 if not is_color else 20)
 	var fc := UIKit.INK if bg.get_luminance() > 0.45 else Color.WHITE
 	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		b.add_theme_color_override(k, fc)
@@ -479,7 +505,7 @@ func _item_tile(it: Dictionary, slot: String, is_color: bool) -> Control:
 	b.clip_text = false
 	var move: bool = slot.begins_with("emote") or slot == "cheer"
 	if not is_color:
-		b.custom_minimum_size = Vector2(188, 200 if slot == "skin" else 176) if slot == "skin" or move else Vector2(140, 150)
+		b.custom_minimum_size = Vector2(UIKit.pick(188, 205), 200 if slot == "skin" else 176) if slot == "skin" or move else Vector2(UIKit.pick(140, 205), UIKit.pick(150, 170))
 		b.expand_icon = true
 		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -529,9 +555,10 @@ func _goals_card() -> Control:
 	b.anchor_top = 1.0
 	b.anchor_bottom = 1.0
 	b.offset_left = 36
-	b.offset_right = 444
-	b.offset_top = -398
-	b.offset_bottom = -200
+	_fit(func() -> void:
+		b.offset_right = UIKit.pick(444, 576)
+		b.offset_top = UIKit.pick(-398, -444)
+		b.offset_bottom = UIKit.pick(-200, -220))
 	b.pressed.connect(func() -> void:
 		Sfx.play("click")
 		show_screen("goals"))
@@ -552,19 +579,28 @@ func _goals_card() -> Control:
 		v.add_child(_goal_row("menu", 16, 14))
 	return b
 
-## One goal: what to do, how far it is, what it pays.
+## One goal: what to do, how far it is, what it pays. On the menu the numbers stand behind the text, else behind the bar.
 func _goal_row(where: String, size: int, thick: int) -> Control:
 	var v := UIKit.vbox(3)
 	var h := UIKit.hbox(8)
 	var text := UIKit.label("", size, UIKit.INK, UIKit.medium_font)
+	UIKit.write(text, size, 21 if where == "menu" else 26)
 	text.clip_text = true
 	text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	var much := UIKit.label("", size, UIKit.PURPLE, UIKit.title_font, HORIZONTAL_ALIGNMENT_RIGHT)
-	h.add_child(UIKit.expand(text))
-	h.add_child(much)
-	v.add_child(h)
 	var bar := UIKit.bar(Vector2(100, thick), UIKit.GREEN)
-	v.add_child(bar)
+	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if where == "menu":
+		h.add_child(UIKit.expand(text))
+		h.add_child(much)
+		v.add_child(h)
+		v.add_child(bar)
+	else:
+		UIKit.write(much, size, 25)
+		v.add_child(text)
+		h.add_child(UIKit.expand(bar))
+		h.add_child(much)
+		v.add_child(h)
 	for x in [v, h]:
 		x.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	goal_rows.get_or_add(where, []).append({"text": text, "much": much, "bar": bar})
@@ -595,7 +631,7 @@ func _build_goals() -> Control:
 	var left := {}
 	for k in [["daily", "TODAY", UIKit.YELLOW], ["weekly", "THIS WEEK", UIKit.SKY]]:
 		var p := UIKit.panel(Color.WHITE, 26, 5, 20)
-		p.custom_minimum_size = Vector2(590, 0)
+		p.custom_minimum_size = Vector2(600, 0)
 		var pv := UIKit.vbox(10)
 		var h := UIKit.hbox(10)
 		h.add_child(UIKit.pill(k[1], k[2], UIKit.INK, 24))
@@ -621,7 +657,7 @@ func _build_goals() -> Control:
 	th.add_child(xp)
 	tv.add_child(th)
 	var sc := ScrollContainer.new()
-	sc.custom_minimum_size = Vector2(0, 196)
+	_fit(func() -> void: sc.custom_minimum_size = Vector2(0, UIKit.pick(196, 226)))
 	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	var track := UIKit.hbox(10)
 	sc.add_child(track)
@@ -635,7 +671,7 @@ func _build_goals() -> Control:
 		_fill_goals("daily", "daily", true)
 		_fill_goals("weekly", "weekly", true)
 		var hours := Goals.hours_left()
-		left.daily.text = "All three: +%d XP  ·  new in %s" % [Goals.ALL_XP, "%d hours" % hours if hours > 1 else "an hour"]
+		left.daily.text = "All 3: +%d XP  ·  new in %s" % [Goals.ALL_XP, "%d hours" % hours if hours > 1 else "an hour"]
 		left.weekly.text = "New in %s" % ("%d days" % Goals.days_left() if Goals.days_left() > 1 else "a day")
 		lvl.text = "LEVEL %d" % p.level
 		bar.max_value = G.xp_for_level(p.level)
@@ -654,14 +690,14 @@ func _build_goals() -> Control:
 				at = i
 			i += 1
 		await get_tree().process_frame
-		sc.scroll_horizontal = maxi(0, at * 140 - 380))
+		sc.scroll_horizontal = maxi(0, at * UIKit.pick(140, 166) - 380))
 	return c
 
 func _reward_tile(r: Dictionary, next := false, small := false) -> Control:
 	var have := G.is_unlocked(r.item)
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", UIKit.box(Color("e4fbe9") if have else (Color("fff3c4") if next else UIKit.SOFT), 18, 5 if next else 3, UIKit.INK, 0, 8))
-	p.custom_minimum_size = Vector2(130, 142 if small else 178)
+	p.custom_minimum_size = Vector2(UIKit.pick(130, 156), 142 if small else 178)
 	p.mouse_filter = Control.MOUSE_FILTER_PASS
 	var v := UIKit.vbox(3)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -697,7 +733,7 @@ func open_settings(from: String) -> void:
 func _build_settings() -> Control:
 	var c := _screen()
 	var p := UIKit.panel(Color.WHITE, 30, 5, 26)
-	p.custom_minimum_size = Vector2(980, 0)
+	_fit(func() -> void: p.custom_minimum_size = Vector2(UIKit.pick(980, 1200), 0))
 	var v := UIKit.vbox(10)
 	var head := UIKit.hbox()
 	head.add_child(UIKit.expand(UIKit.label("SETTINGS", 44, UIKit.PURPLE, UIKit.title_font)))
@@ -722,18 +758,21 @@ func _build_settings() -> Control:
 	b.add_child(_choice("Graphics", "quality", [["auto", "Auto"], ["low", "Low"], ["medium", "Medium"], ["high", "High"]]))
 	b.add_child(_choice("Bot skill", "difficulty", [["easy", "Easy"], ["normal", "Normal"], ["hard", "Hard"]]))
 	b.add_child(_choice("Qualifying spots", "qualify", [["generous", "Generous"], ["normal", "Normal"], ["tight", "Tight"]]))
+	b.add_child(_toggle("Large text", "large_text"))
 	b.add_child(_toggle("Reduce motion", "reduce_motion"))
 	b.add_child(_toggle("Vibration", "vibration"))
 	b.add_child(_toggle("Show FPS", "show_fps"))
-	b.add_child(UIKit.button("CHANGE KEYS", func() -> void: show_screen("keys"), UIKit.SKY, 20, Vector2(0, 50)))
+	var last := UIKit.hbox(10)
+	last.add_child(UIKit.expand(UIKit.button("CHANGE KEYS", func() -> void: show_screen("keys"), UIKit.SKY, 19, Vector2(0, 52))))
 	var rst := UIKit.button("RESET PROGRESS", func() -> void:
 		confirm("Reset all progress?", "Levels, trophies and unlocked items will be lost.", func() -> void:
 			G.reset_progress()
 			main.preview_look()
 			toast("Progress reset")
-			show_screen("settings")), UIKit.RED, 20, Vector2(0, 54))
+			show_screen("settings")), UIKit.RED, 19, Vector2(0, 52))
 	rst.name = "Reset"
-	b.add_child(rst)
+	last.add_child(UIKit.expand(rst))
+	b.add_child(last)
 	cols.add_child(UIKit.expand(a))
 	cols.add_child(UIKit.expand(b))
 	v.add_child(cols)
@@ -770,17 +809,17 @@ func _toggle(text: String, key: String) -> Control:
 	h.add_child(UIKit.expand(UIKit.label(text, 22)))
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(110, 48)
-	b.add_theme_font_size_override("font_size", 20)
+	UIKit.write(b, 20)
 	var refresh := func() -> void:
 		var on := bool(G.setting(key))
 		b.text = "ON" if on else "OFF"
 		b.add_theme_stylebox_override("normal", UIKit.box(UIKit.GREEN if on else UIKit.SOFT, 24, 4, UIKit.INK, 3, 10))
 		b.add_theme_stylebox_override("hover", UIKit.box(UIKit.GREEN.lightened(0.1) if on else Color.WHITE, 24, 4, UIKit.INK, 3, 10))
 	refresh.call()
+	G.settings_changed.connect(refresh)
 	b.pressed.connect(func() -> void:
 		G.set_setting(key, not bool(G.setting(key)))
-		Sfx.play("click", null, 0.6)
-		refresh.call())
+		Sfx.play("click", null, 0.6))
 	h.add_child(b)
 	return h
 
@@ -799,7 +838,7 @@ func _choice(text: String, key: String, opts: Array) -> Control:
 		var b := Button.new()
 		b.text = o[1]
 		b.custom_minimum_size = Vector2(0, 46)
-		b.add_theme_font_size_override("font_size", 19)
+		UIKit.write(b, 19)
 		b.pressed.connect(func() -> void:
 			G.set_setting(key, val)
 			Sfx.play("click", null, 0.6)
@@ -818,7 +857,7 @@ var waiting_key := ""
 func _build_keys() -> Control:
 	var c := _screen()
 	var p := UIKit.panel(Color.WHITE, 30, 5, 26)
-	p.custom_minimum_size = Vector2(760, 0)
+	_fit(func() -> void: p.custom_minimum_size = Vector2(UIKit.pick(900, 1000), 0))
 	var v := UIKit.vbox(10)
 	var head := UIKit.hbox()
 	head.add_child(UIKit.expand(UIKit.label("KEYS", 44, UIKit.PURPLE, UIKit.title_font)))
@@ -838,9 +877,12 @@ func _build_keys() -> Control:
 			waiting_key = id
 			refresh.call(), UIKit.SOFT, 20, Vector2(260, 50))
 		btns[id].focus_mode = Control.FOCUS_NONE
+		UIKit.write(btns[id], 20, 22)
 		h.add_child(btns[id])
 		v.add_child(h)
-	v.add_child(UIKit.label("The arrow keys always move too, 1 to 4 play your emotes. Drag with the mouse to look around, Esc pauses.", 18, Color(UIKit.INK, 0.7), UIKit.medium_font, HORIZONTAL_ALIGNMENT_CENTER))
+	var also := UIKit.label("The arrow keys always move too, 1 to 4 play your emotes. Drag with the mouse to look around, Esc pauses.", 18, Color(UIKit.INK, 0.7), UIKit.medium_font, HORIZONTAL_ALIGNMENT_CENTER)
+	also.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(also)
 	v.add_child(UIKit.button("USUAL KEYS", func() -> void:
 		waiting_key = ""
 		G.set_setting("keys", {})
@@ -867,7 +909,7 @@ var confirm_cb: Callable
 func _build_confirm() -> Control:
 	var c := _screen()
 	var p := UIKit.panel(Color.WHITE, 30, 5, 30)
-	p.custom_minimum_size = Vector2(620, 0)
+	_fit(func() -> void: p.custom_minimum_size = Vector2(UIKit.pick(620, 740), 0))
 	var v := UIKit.vbox(16)
 	var t := UIKit.label("", 34, UIKit.PURPLE, UIKit.title_font, HORIZONTAL_ALIGNMENT_CENTER)
 	var d := UIKit.label("", 22, UIKit.INK, UIKit.medium_font, HORIZONTAL_ALIGNMENT_CENTER)
@@ -910,10 +952,12 @@ func _build_intro() -> Control:
 	p.anchor_right = 0.5
 	p.anchor_top = 1.0
 	p.anchor_bottom = 1.0
-	p.offset_left = -430
-	p.offset_right = 430
+	_fit(func() -> void:
+		p.offset_left = UIKit.pick(-430, -540)
+		p.offset_right = UIKit.pick(430, 540))
 	p.offset_top = -300
 	p.offset_bottom = -40
+	p.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	var v := UIKit.vbox(8)
 	var top := UIKit.hbox(10)
 	var round_l := UIKit.pill("ROUND 1", UIKit.PURPLE, Color.WHITE, 22)
@@ -1013,6 +1057,7 @@ func _build_hud() -> void:
 	top.offset_left = -300
 	top.offset_right = 300
 	top.offset_top = 14
+	top.grow_horizontal = Control.GROW_DIRECTION_BOTH          # long texts stay in the middle
 	top.alignment = BoxContainer.ALIGNMENT_CENTER
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	status_icon = TextureRect.new()
@@ -1043,7 +1088,7 @@ func _build_hud() -> void:
 	round_label.anchor_right = 0.5
 	round_label.offset_left = -300
 	round_label.offset_right = 300
-	round_label.offset_top = 78
+	_fit(func() -> void: round_label.offset_top = UIKit.pick(78, 80))
 	hud.add_child(round_label)
 	crew_panel = CrewPanel.new()
 	crew_panel.position = Vector2(20, 94)
@@ -1073,6 +1118,7 @@ func _build_hud() -> void:
 	toast_box.offset_left = -360
 	toast_box.offset_right = 360
 	toast_box.offset_top = 120
+	toast_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	toast_box.alignment = BoxContainer.ALIGNMENT_BEGIN
 	toast_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(toast_box)
@@ -1086,6 +1132,7 @@ func _build_hud() -> void:
 	spec_bar.offset_right = 390
 	spec_bar.offset_top = -100
 	spec_bar.offset_bottom = -24
+	spec_bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	spec_bar.alignment = BoxContainer.ALIGNMENT_CENTER
 	spec_bar.add_child(UIKit.button("<", func() -> void: main.spec_cycle(-1), Color.WHITE, 30, Vector2(80, 70)))
 	var np := UIKit.pill("", UIKit.PURPLE, Color.WHITE, 26)
@@ -1157,7 +1204,7 @@ func update_hud(rnd: Round, idx: int, total: int, practice: bool) -> void:
 	var teach: bool = main.show.has("school")
 	top_row.visible = not teach
 	round_label.visible = not teach
-	toast_box.offset_top = 176.0 if teach else 120.0          # below the card
+	toast_box.offset_top = UIKit.pick(176.0, 206.0) if teach else 120.0          # below the card
 	_teach(rnd if teach else null)
 	if teach:
 		return
@@ -1203,8 +1250,9 @@ func _build_school() -> void:
 	var p := UIKit.panel(Color(1, 1, 1, 0.96), 28, 5, 16)
 	p.anchor_left = 0.5
 	p.anchor_right = 0.5
-	p.offset_left = -330
-	p.offset_right = 330
+	_fit(func() -> void:
+		p.offset_left = UIKit.pick(-330, -440)
+		p.offset_right = UIKit.pick(330, 440))
 	p.offset_top = 14
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var h := UIKit.hbox(18)
@@ -1228,6 +1276,7 @@ func _build_school() -> void:
 	var text := UIKit.label("", 22, UIKit.INK, UIKit.medium_font)
 	v.add_child(text)
 	var more := UIKit.label("", 19, UIKit.PURPLE, UIKit.body_font)
+	UIKit.write(more, 19, 24)
 	v.add_child(more)
 	h.add_child(UIKit.expand(v))
 	p.add_child(h)
@@ -1275,7 +1324,7 @@ func _teach(rnd: Round) -> void:
 	var use: String = s.use
 	var col: Color = {"jump": UIKit.YELLOW, "dive": UIKit.SKY, "grab": UIKit.PINK, "stick": Color.WHITE}.get(use, UIKit.RED)
 	parts.word.text = {"stick": "RUN", "": "!"}.get(use, names.get(use, ""))
-	parts.word.add_theme_font_size_override("font_size", 60 if use == "" else (28 if parts.word.text.length() < 6 else 20))
+	UIKit.write(parts.word, 60 if use == "" else (28 if parts.word.text.length() < 6 else 20), 60 if use == "" else 28)
 	parts.word.add_theme_color_override("font_color", Color.WHITE if use == "" else UIKit.INK)
 	parts.sign.add_theme_stylebox_override("panel", UIKit.box(col, 48 if how != "keys" or use in ["", "stick"] else 20, 5, UIKit.INK, 8 if how == "keys" else 4, 8))
 	for d in parts.dots.get_children():
@@ -1329,6 +1378,14 @@ func clear_toasts() -> void:
 func toast(text: String, dur := 2.4) -> void:
 	var p := UIKit.pill(text, UIKit.INK, Color.WHITE, 20)
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# a long tip breaks into two lines instead of reaching under the crew panel
+	var edge := crew_panel.position.x + crew_panel.get_combined_minimum_size().x + 20.0 if crew_panel.visible and hud.visible else 130.0
+	var room := root.size.x - 2.0 * edge - 40.0
+	var wide := UIKit.body_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, UIKit.fs(20)).x
+	if wide > room:
+		var l: Label = p.get_node("L")
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = minf(room, wide / ceilf(wide / room) * 1.15)
 	var cc := CenterContainer.new()
 	cc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cc.add_child(p)
@@ -1398,7 +1455,7 @@ func _build_results() -> Control:
 	UIKit.full(bg)
 	cover.add_child(bg)
 	var p := UIKit.panel(Color.WHITE, 30, 5, 26)
-	p.custom_minimum_size = Vector2(1040, 560)
+	_fit(func() -> void: p.custom_minimum_size = Vector2(UIKit.pick(1040, 1210), 560))
 	var v := UIKit.vbox(10)
 	var title := UIKit.label("", 34, UIKit.INK, UIKit.title_font, HORIZONTAL_ALIGNMENT_CENTER)
 	v.add_child(title)
@@ -1449,7 +1506,7 @@ func show_results(rnd: Round, player_q: bool, next_text: String) -> void:
 	var grid: GridContainer = parts.grid
 	for ch in grid.get_children():
 		ch.queue_free()
-	grid.columns = 1 if crews else 4
+	grid.columns = 1 if crews else UIKit.pick(4, 3)
 	if crews:
 		_crew_rows(grid, rnd)
 		show_screen("results")
@@ -1467,7 +1524,7 @@ func show_results(rnd: Round, player_q: bool, next_text: String) -> void:
 			bg = UIKit.YELLOW
 		var cell := PanelContainer.new()
 		cell.add_theme_stylebox_override("panel", UIKit.box(bg, 14, 3 if c.is_player else 2, UIKit.INK, 0, 10))
-		cell.custom_minimum_size = Vector2(238, 0)
+		cell.custom_minimum_size = Vector2(UIKit.pick(238, 376), 0)
 		var h := UIKit.hbox(6)
 		var rank := UIKit.label(("%d." % (i + 1)) if q else "x", 18, UIKit.INK if q else UIKit.RED, UIKit.title_font)
 		rank.custom_minimum_size = Vector2(38, 0)
@@ -1502,7 +1559,7 @@ func _crew_rows(grid: GridContainer, rnd: Round) -> void:
 		var mine: bool = q == rnd.player.crew
 		var cell := PanelContainer.new()
 		cell.add_theme_stylebox_override("panel", UIKit.box(UIKit.YELLOW if mine else (UIKit.GREEN.lightened(0.55) if q.through else Color("ffd6de")), 14, 3 if mine else 2, UIKit.INK, 0, 9))
-		cell.custom_minimum_size = Vector2(976, 0)
+		cell.custom_minimum_size = Vector2(UIKit.pick(976, 1146), 0)
 		var h := UIKit.hbox(10)
 		var rank := UIKit.label(Crew.nth(q.place), 20, UIKit.INK if q.through else UIKit.RED, UIKit.title_font)
 		rank.custom_minimum_size = Vector2(56, 0)
@@ -1518,6 +1575,8 @@ func _crew_rows(grid: GridContainer, rnd: Round) -> void:
 			nm.clip_text = true
 			one.add_child(UIKit.expand(nm))
 			one.add_child(UIKit.label("+%d" % c.worth, 17, UIKit.PURPLE, UIKit.title_font))
+			for t in one.get_children():
+				UIKit.write(t, 17, 21)
 			h.add_child(UIKit.expand(one))
 		var sum := UIKit.label(str(q.points), 24, UIKit.INK, UIKit.title_font, HORIZONTAL_ALIGNMENT_RIGHT)
 		sum.custom_minimum_size = Vector2(64, 0)
@@ -1646,7 +1705,7 @@ func _build_rewards() -> Control:
 	v.add_child(h)
 	p.add_child(v)
 	var side := UIKit.center(p)
-	side.anchor_left = 0.40
+	_fit(func() -> void: side.anchor_left = UIKit.pick(0.40, 0.38))
 	c.add_child(side)
 	c.set_meta("parts", {"head": head, "lines": lines, "lvl": lvl, "bar": bar, "unl": unl, "next": next, "panel": p})
 	return c
@@ -1664,6 +1723,9 @@ func show_rewards(r: Dictionary) -> void:
 			h.add_child(UIKit.label("GOAL", 18, Color("d98200") if l[2] == "daily" else Color("2f6fe0"), UIKit.title_font))
 		h.add_child(UIKit.expand(UIKit.label(l[0], 22, UIKit.INK, UIKit.medium_font)))
 		h.add_child(UIKit.label("+%d XP" % l[1] if l[1] > 0 else "", 22, UIKit.PURPLE, UIKit.title_font))
+		if r.lines.size() > 6:                    # a long list has to fit as well
+			for t in [h.get_child(-1), h.get_child(-2)]:
+				UIKit.write(t, 22, 24)
 		parts.lines.add_child(h)
 		h.modulate.a = 0.0
 		h.create_tween().tween_property(h, "modulate:a", 1.0, 0.25).set_delay(0.25 + k * 0.25)
@@ -1680,12 +1742,13 @@ func show_rewards(r: Dictionary) -> void:
 	for ch in parts.unl.get_children():
 		ch.queue_free()
 	# what the levels brought; the wardrobe shows the rest
-	for i in mini(4, r.unlocked.size()):
+	var most: int = UIKit.pick(4, 3)
+	for i in mini(most, r.unlocked.size()):
 		var t := _reward_tile(r.unlocked[i], false, true)
 		parts.unl.add_child(t)
 		UIKit.pop_in(t, 0.5 + k * 0.25 + i * 0.15)
-	if r.unlocked.size() > 4:
-		parts.unl.add_child(UIKit.label("+%d" % (r.unlocked.size() - 4), 30, UIKit.PURPLE, UIKit.title_font))
+	if r.unlocked.size() > most:
+		parts.unl.add_child(UIKit.label("+%d" % (r.unlocked.size() - most), 30, UIKit.PURPLE, UIKit.title_font))
 	var close: Dictionary = G.next_reward()
 	parts.next.visible = r.unlocked.is_empty() and not close.is_empty() and not r.practice
 	if parts.next.visible:

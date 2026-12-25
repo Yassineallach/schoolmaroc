@@ -16,6 +16,26 @@ static var title_font: FontFile
 static var body_font: FontFile
 static var medium_font: FontFile
 static var theme: Theme
+static var large := false          # Settings > Large text
+
+## The size of a text for this player. Small texts grow the most, headlines are big enough already.
+static func fs(size: int, most := 999) -> int:
+	return mini(most, roundi(size + maxf(0.0, 60.0 - size) * 0.17)) if large else size
+
+## Gives a text its size and remembers it, so that rewrite() can change it later. most: no larger than this with large text.
+static func write(c: Control, size: int, most := 999) -> void:
+	c.set_meta("text", [size, most])
+	c.add_theme_font_size_override("font_size", fs(size, most))
+
+## Large text was switched on or off.
+static func rewrite(root: Node) -> void:
+	for c: Control in root.find_children("*", "Control", true, false):
+		if c.has_meta("text"):
+			c.add_theme_font_size_override("font_size", fs(c.get_meta("text")[0], c.get_meta("text")[1]))
+
+## One value for the usual size, one for large text.
+static func pick(usual, roomy):
+	return roomy if large else usual
 
 static func load_fonts() -> void:
 	if title_font:
@@ -110,7 +130,7 @@ static func _circle_tex(size: int, fill_c: Color, rim: Color) -> ImageTexture:
 static func label(text: String, size := 24, color := INK, font: Font = null, align := HORIZONTAL_ALIGNMENT_LEFT) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_size_override("font_size", size)
+	write(l, size)
 	l.add_theme_color_override("font_color", color)
 	if font:
 		l.add_theme_font_override("font", font)
@@ -133,7 +153,7 @@ static func button(text: String, cb: Callable, color := YELLOW, size := 28, min_
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = min_size
-	b.add_theme_font_size_override("font_size", size)
+	write(b, size)
 	if color != YELLOW:
 		b.add_theme_stylebox_override("normal", box(color, 26, 4, INK, 6, 22))
 		b.add_theme_stylebox_override("hover", box(color.lightened(0.15), 26, 4, INK, 6, 22))

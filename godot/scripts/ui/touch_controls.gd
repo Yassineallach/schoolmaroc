@@ -286,7 +286,7 @@ func _draw() -> void:
 			elif icons.size() == 4 and icons[int(k[-1]) - 1]:
 				draw_texture_rect(icons[int(k[-1]) - 1], Rect2(c - Vector2(rad, rad) * 0.86, Vector2(rad, rad) * 1.72), false)
 			continue
-		var fs := int((26 if k == "jump" else 20) * scale_k)
+		var fs := int(UIKit.fs(26 if k == "jump" else 20) * scale_k)
 		var tw := font.get_string_size(b.label, HORIZONTAL_ALIGNMENT_CENTER, -1, fs).x
 		draw_string(font, c + Vector2(-tw / 2, fs * 0.36), b.label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UIKit.INK)
 

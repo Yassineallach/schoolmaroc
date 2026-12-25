@@ -59,7 +59,10 @@ func _ready() -> void:
 	add_child(main)
 	await get_tree().create_timer(0.6).timeout
 	if "fit" in OS.get_cmdline_user_args():
-		await _fit()
+		for large in [false, true]:
+			G.data.settings.large_text = large
+			G.settings_changed.emit()
+			await _fit()
 		G.data = saved
 		get_tree().quit(1 if bad else 0)
 		return
