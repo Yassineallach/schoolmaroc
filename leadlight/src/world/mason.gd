@@ -51,6 +51,8 @@ func build(root: Node3D, kits: Dictionary, places: Dictionary, town: Dictionary,
 			root.add_child(_crag(t))
 		elif t.face == "white":
 			_white(t)
+		elif t.face == "cliff":
+			_tor(t)
 		else:
 			_terrace(t)
 		await _b._breathe()
@@ -72,7 +74,7 @@ func build(root: Node3D, kits: Dictionary, places: Dictionary, town: Dictionary,
 			"mounds": _mound, "huts": _hut, "turrets": _turret, "arches": _arch, "aqueducts": _aqueduct, "ferries": _ferry, "sluices": _sluice, "waders": _wader,
 			"icefalls": _icefall, "igloos": _igloo, "auroras": _aurora, "ships": _ship, "castles": _castle,
 			"mosaics": _mosaic, "dunes": _dune, "crucibles": _crucible, "ribs": _rib, "screens": _screen, "rosettes": _rosette, "easels": _easel,
-			"villas": _villa, "rocks": _outpost, "slabs": _slabs, "islets": _islets, "rubble": _rubble, "shafts": _shafts}
+			"villas": _villa, "rocks": _outpost, "slabs": _slabs, "islets": _islets, "rubble": _rubble, "shafts": _shafts, "moorings": _mooring}
 	for kind: String in one:
 		for each: Dictionary in _plot.part(kind):
 			one[kind].call(each)
@@ -260,7 +262,7 @@ func _rock() -> ShaderMaterial:
 	return _b.mats[_plot.island].crags
 
 
-## A crag that nobody climbs: walls of broken blocks, each course standing out a little from the one above.
+## The sides of a crag that nobody climbs, or of a green hill: walls of broken blocks, each course standing out a little from the one above.
 func _tor(t: Dictionary) -> void:
 	var edge: PackedVector2Array = t.edge
 	var n := edge.size()
@@ -273,6 +275,8 @@ func _tor(t: Dictionary) -> void:
 		var off := edge[k] - _plot.centre
 		# At the rim it goes on down the cliff.
 		foot.append(-2.4 if off.length() > Atlas.rim(_plot.island, off.angle()) - 0.8 else t.low - 0.15)
+	var hill: bool = t.face == "cliff"
+	var flat: Array = Array(edge).map(func(p: Vector2) -> bool: return hill and (_by_stair(p, 0.5) or _by_fall(p, 0.35)))
 	var rings: Array = []  # a wall between each two, and a ledge between the walls
 	var far := PackedFloat32Array()
 	far.resize(n)
@@ -288,9 +292,10 @@ func _tor(t: Dictionary) -> void:
 				step = 0.0
 			elif k % 2 == 0:
 				step = _rng.randf_range(-0.3, 0.55)
-			far[k] = clampf(far[k] + step, 0.03, 0.25 + 0.65 * row / rows)
+			far[k] = 0.04 if flat[k] else clampf(far[k] + step, 0.03, 0.25 + 0.65 * row / rows)
 			high.append(_v(edge[k] + out[k] * far[k], _h + ys[k]))
-			far[k] += _rng.randf_range(0.0, 0.07)
+			if not flat[k]:
+				far[k] += _rng.randf_range(0.0, 0.07)
 			var f := float(row + 1) / rows
 			ys[k] = lerpf(t.rise, foot[k], f) + (_rng.randf_range(-0.34, 0.34) if row < rows - 1 else 0.0)
 			low.append(_v(edge[k] + out[k] * far[k], _h + ys[k]))
@@ -298,17 +303,27 @@ func _tor(t: Dictionary) -> void:
 		rings.append(low)
 	var tiers := maxi(1, roundi((t.rise - t.low) / 4.4))
 	for k in range(0, n, 2):
-		if _plot.part("falls").any(func(f: Dictionary) -> bool: return edge[k].distance_to(_plot.centre + f.at) < f.wide / 2 + 0.8):
+		if _by_fall(edge[k], 0.8):
+			continue
+		if hill and _by_stair(edge[k], 1.4):
 			continue
 		for tier in tiers + (1 if foot[k] < -1.0 else 0):
 			var high: float = (t.rise - t.low) / tiers
-			_b.clad(_places, edge[k] + out[k] * (0.2 * tier - 0.1), out[k], _h + t.rise - high * tier + (_rng.randf_range(-0.05, 0.35) if tier == 0 else 0.0), high + 0.9, _rng.randf_range(2.9, 4.0), _rng.randf_range(1.2, 1.9), _rng)
+			_b.clad(_places, edge[k] + out[k] * (0.2 * tier - 0.1), out[k], _h + t.rise - high * tier + (_rng.randf_range(-0.05, 0.35) if tier == 0 else 0.0), high + (0.4 if hill else 0.9), _rng.randf_range(1.7, 2.6) if hill else _rng.randf_range(2.9, 4.0), _rng.randf_range(1.2, 1.9), _rng)
 	# Fallen blocks at its foot.
 	for k in range(0, n, 2):
-		if foot[k] > -1.0 and _rng.randf() < 0.75:
+		if foot[k] > -1.0 and not (hill and (_by_stair(edge[k], 0.6) or _by_fall(edge[k], 0.5))) and _rng.randf() < 0.75:
 			var size := _rng.randf_range(0.16, 0.4)
 			_b._put(_places, "Rock_Medium_%d" % _rng.randi_range(1, 3), _v(edge[k] + out[k] * (far[k] - 0.1), _h + t.low - size * 0.5), size, k * 1.7)
 	_skin(_rocks, rings, turning > 0, (t.rise - t.low) * 1.9)
+
+
+func _by_stair(p: Vector2, gap: float) -> bool:
+	return _plot.part("stairs").any(func(s: Dictionary) -> bool: return p.distance_to(_plot.centre + s.top) < s.wide / 2 + gap)
+
+
+func _by_fall(p: Vector2, gap: float) -> bool:
+	return _plot.part("falls").any(func(f: Dictionary) -> bool: return p.distance_to(_plot.centre + f.at) < f.wide / 2 + gap)
 
 
 ## Closes the space between each ring of corners and the next one. "deep" is what the rock's paint counts as its depth.
@@ -426,6 +441,9 @@ func _stairs(s: Dictionary) -> void:
 		_built += 1
 		Arcade.new(_kits, _plot.island * 1000 + _built).stairs(_v(foot, _h + s.get("low", 0.0)), _v(_plot.centre + s.top, _h + s.high), s.wide)
 		return
+	if s.get("wild", false):
+		_wild_stairs(s)
+		return
 	var way: Vector2 = s.top - s.foot
 	var low: float = _h + s.get("low", 0.0)
 	var rise: float = s.high - s.get("low", 0.0)
@@ -441,6 +459,75 @@ func _stairs(s: Dictionary) -> void:
 			var p := foot + way * (k + 0.5) / 3 + out
 			kit.box(_v(p, low - 0.05), Vector3(way.length() / 3 - 0.02, rise * (k + 1) / 3 + 0.22, 0.32), _grey(), turn)
 		_post(_v(foot + out - way.normalized() * 0.12, low), 0.62)
+
+
+## Worn slabs that climb between boulders and flowers.
+func _wild_stairs(s: Dictionary) -> void:
+	var foot: Vector2 = _plot.centre + s.foot
+	var way: Vector2 = s.top - s.foot
+	var low: float = _h + s.get("low", 0.0)
+	var rise: float = s.high - s.get("low", 0.0)
+	var steps := maxi(5, roundi(rise / 0.24))
+	var turn := way.angle()
+	var across := way.normalized().orthogonal()
+	for k in steps:
+		var deep := way.length() / steps
+		var p := foot + way * (k + 0.5) / steps
+		var high := rise * (k + 1) / steps
+		_kits.dressed.box(_v(p, low - 0.05), Vector3(deep + 0.05, high - 0.04, s.wide - 0.1), STONE.darkened(0.22), turn)
+		_kits.dressed.box(_v(p + across * _rng.randf_range(-0.06, 0.06) - way.normalized() * 0.05, low + high - 0.09), Vector3(deep + 0.12, 0.12, s.wide + _rng.randf_range(-0.14, 0.12)),
+				STONE.lerp(Color("a9b58a"), _rng.randf_range(0.0, 0.35)).lightened(_rng.randf_range(0.0, 0.1)), turn + _rng.randf_range(-0.03, 0.03))
+	for side: int in [-1, 1]:
+		var n := roundi(way.length() / 0.62)
+		for k in n + 1:
+			var f := clampf(float(k) / n, 0.0, 1.0)
+			var size := _rng.randf_range(0.36, 0.52)
+			var p: Vector2 = foot + way * f + across * side * (s.wide / 2 + size * 0.62)
+			var at := _v(p, low + rise * f)
+			# The boulders carry each other, down to the ground.
+			for j in range(0, ceili((rise * f + 0.2) / 0.6)):
+				_places.get_or_add("Story_Stone_%d" % _rng.randi_range(1, 3), []).append(Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3(1.15, 1.05, 1.15) * size), at - Vector3(0, 0.24 + j * 0.6, 0)))
+			if k % 2 == (side + 1) / 2:
+				_b._put(_places, ["Fern_1", "Flower_3_Group", "Flower_4_Group"][_rng.randi() % 3], at + _v(across * side * 0.3, 0.05), 0.12 if _rng.randf() < 0.3 else 0.3, _rng.randf() * TAU)
+
+
+## A wooden stage at the rim, and the balloon boat that is moored beside it.
+func _mooring(m: Dictionary) -> void:
+	var out: Vector2 = m.to - m.from
+	var side := out.normalized().orthogonal() * -signf(m.boat.x - m.to.x)
+	_pier(m)
+	for k: int in [-1, 1]:
+		var edge: Vector2 = _plot.centre + m.to - out * 0.12 + side * m.wide * 0.4 * k
+		_kits.plank.rod(_v(edge, _h - 0.1), _v(edge - out * 0.55, _h - 1.7), 0.08, WOOD.darkened(0.35))
+	var post := _v(_plot.centre + m.to - out.normalized() * 0.1 - side * m.wide * 0.5, _h)
+	_kits.plank.rod(post, post + Vector3(0, 1.5, 0), 0.07, WOOD.darkened(0.3))
+	_kits.light.box(post + Vector3(0, 1.45, 0), Vector3(0.2, 0.28, 0.2), Color.WHITE)
+	_kits.dressed.box(post + Vector3(0, 1.73, 0), Vector3(0.34, 0.16, 0.34), Color("4a4652"), 0.0, 0.1)
+	var t := Transform3D(Basis(Vector3.UP, m.turn).scaled(Vector3.ONE * 1.3), _v(_plot.centre + m.boat, _h - 0.9))
+	var bow := t * Vector3(0, 0.4, -1.0)
+	var sag := (post + bow) / 2 + Vector3(0, 0.25, 0)
+	_kits.cloth.rod(post + Vector3(0, 1.1, 0), sag, 0.025, Color("6b4a35"), 4)
+	_kits.cloth.rod(sag, bow, 0.025, Color("6b4a35"), 4)
+	_apart(t.orthonormalized(), {"kind": "rock", "size": 0.03, "bob": 0.1, "phase": 1.0}, _balloon_boat.bind(m, t))
+
+
+func _balloon_boat(m: Dictionary, t: Transform3D) -> void:
+	_hull({"paint": "3f7fb8", "turn": m.turn}, t)
+	var mid := t.origin + Vector3(0, 2.35, 0)
+	var r := 1.25
+	var line: Array = []
+	for k in 9:
+		var a := PI * k / 8
+		line.append(Vector2(sin(a) * r * (0.86 if k < 4 else 1.0), -cos(a) * r * 1.02 + r))
+	line[0].x = 0.24
+	_striped(mid, line, 16, Color("d9483c"), Color("fff0d2"))
+	_kits.plank.lathe(mid + Vector3(0, -0.12, 0), [Vector2(0.27, 0), Vector2(0.27, 0.14)], WOOD.darkened(0.2), 10)
+	_kits.light.box(mid - Vector3(0, 0.42, 0), Vector3(0.16, 0.2, 0.16), Color.WHITE)
+	for x: int in [-1, 1]:
+		for z: int in [-1, 1]:
+			_kits.cloth.rod(t * Vector3(x * 0.34, 0.36, z * 0.75), mid + (t.basis * Vector3(x * 0.72, 0, z * 0.62)).normalized() * r * 0.8 + Vector3(0, 0.55, 0), 0.018, Color("6b4a35"), 4)
+	for x: int in [-1, 1]:
+		_kits.cloth.lathe(t * Vector3(x * 0.52, 0.02, 0.25), [Vector2(0.0, -0.16), Vector2(0.13, -0.1), Vector2(0.15, 0.08), Vector2(0.0, 0.2)], Color("d9b06a"), 8)
 
 
 ## A short pillar with a ball on it.
@@ -552,15 +639,16 @@ func _fall(f: Dictionary) -> void:
 	var rows: Array = []
 	for drop: Array in [[-1.3, 0.05, 0.0, 0.15], [-0.7, 0.05, 0.1, 0.8], [0.0, 0.03, 0.5, 1.0], [0.3, -0.15, 1.0, 1.0], [0.42, -0.6, 1.0, 1.0]]:
 		rows.append([_v(at + way * drop[0], _h + f.high + drop[1]), across * drop[3], drop[2], 0.0])
+	var low: float = f.get("low", 0.0)
 	if f.has("lean"):
 		rows.append([_v(at + way * lerpf(0.5, f.lean, 0.6), _h + f.high * 0.45), across, 1.0, 0.0])
-	rows.append([_v(at + way * f.get("lean", 0.55), _h - Plot.SUNK), across * 1.1, 1.0, 0.0])
+	rows.append([_v(at + way * f.get("lean", 0.55), _h + low - (0.0 if low > 0 else Plot.SUNK)), across * 1.1, 1.0, 0.0])
 	_ribbon(rows)
 	for side: int in [-1, 1]:
 		var out := way.orthogonal() * side
 		_b._put(_places, "Rock_Medium_3", _v(at + out * (f.wide / 2 + 0.3) - way * 0.2, _h + f.high - 0.35), 0.36, side)
 		_b._put(_places, "Rock_Medium_1", _v(at + out * (f.wide / 2 + 0.05) - way * 1.2, _h + f.high - 0.15), 0.22, side * 2.0)
-		_b._put(_places, "Rock_Medium_2", _v(at + out * (f.wide / 2 + 0.45) + way * 0.6, _h - 0.25), 0.34, side * 3.0)
+		_b._put(_places, "Rock_Medium_2", _v(at + out * (f.wide / 2 + 0.45) + way * 0.6, _h + low - 0.25), 0.34, side * 3.0)
 
 
 func _pool(p: Dictionary) -> void:

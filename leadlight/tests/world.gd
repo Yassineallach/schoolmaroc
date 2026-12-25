@@ -173,6 +173,8 @@ func _quarter(a: Atlas, plot: Plot, who: String) -> void:
 ## White terraces: nothing stands in the way on their stairs, and what leans over their rim starts at the height of the wall.
 func _hill(a: Atlas, plot: Plot, who: String) -> void:
 	for s: Dictionary in plot.part("stairs"):
+		if s.get("white", false) or s.get("wild", false):
+			check(absf(a.height(plot.centre + s.top + (s.top - s.foot).normalized() * 0.5) - Atlas.SPOTS[plot.island].h - s.high) < 0.01, "%s: its stairs from %s lead up to a terrace" % [who, s.foot])
 		if not s.get("white", false):
 			continue
 		var kits := {}
@@ -188,7 +190,6 @@ func _hill(a: Atlas, plot: Plot, who: String) -> void:
 				if on.x > -0.1 and on.x < 1.05 and on.y < s.wide / 2 - 0.05:
 					over = maxf(over, v.y - top.y * clampf(on.x, 0, 1))
 		check(over < 0.3, "%s: nothing stands on its stairs from %s (%.2f)" % [who, s.foot, over])
-		check(absf(a.height(plot.centre + s.top + (s.top - s.foot).normalized() * 0.5) - Atlas.SPOTS[plot.island].h - s.high) < 0.01, "%s: its stairs from %s lead up to a terrace" % [who, s.foot])
 	for v: Dictionary in plot.part("villas"):
 		if v.has("rise"):
 			var on: Vector2 = plot.centre + v.at.limit_length(Atlas.rim(plot.island, v.at.angle()) - 0.7)

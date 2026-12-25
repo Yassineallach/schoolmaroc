@@ -34,8 +34,8 @@ func _init(i: int) -> void:
 		var edge := PackedVector2Array()
 		for p: Vector2 in t.edge:
 			edge.append(centre + p)
-		if t.get("face") == "tor":
-			edge = _ragged(edge)
+		if t.get("face") in ["tor", "cliff"]:
+			edge = _ragged(edge, part("falls") if t.face == "cliff" else [])
 		for piece in Geometry2D.intersect_polygons(edge, rim):
 			terraces.append({"rise": t.rise, "low": t.get("low", 0.0), "face": t.get("face", "stone"), "edge": piece})
 	for g: Dictionary in part("groves"):
@@ -70,7 +70,7 @@ func part(kind: String) -> Array:
 
 
 ## Breaks long sides into short ones, as rock does.
-func _ragged(edge: PackedVector2Array) -> PackedVector2Array:
+func _ragged(edge: PackedVector2Array, falls: Array) -> PackedVector2Array:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 300 + island
 	var out := PackedVector2Array()
@@ -79,7 +79,12 @@ func _ragged(edge: PackedVector2Array) -> PackedVector2Array:
 		var n := maxi(1, roundi(edge[k].distance_to(to) / 1.25))
 		var aside := (to - edge[k]).normalized().orthogonal()
 		for j in n:
-			out.append(edge[k].lerp(to, float(j) / n) + aside * (rng.randf_range(-0.38, 0.38) if j else 0.0))
+			var p := edge[k].lerp(to, float(j) / n)
+			# Where a stair arrives or water falls, the edge stays where it was drawn.
+			var held := part("stairs").any(func(s: Dictionary) -> bool: return p.distance_to(centre + s.top) < s.wide / 2 + 0.7)
+			for f: Dictionary in falls:
+				held = held or p.distance_to(centre + f.at) < f.wide / 2 + 0.5
+			out.append(p + aside * (rng.randf_range(-0.38, 0.38) if j and not held else 0.0))
 	return out
 
 
@@ -261,7 +266,8 @@ func walkable(p: Vector2) -> bool:
 		return false
 	for t: Dictionary in terraces:
 		var tor: bool = t.face == "tor"
-		if _by(p, t.edge, 0.95 if tor else 0.45, true) or (tor and Geometry2D.is_point_in_polygon(p, t.edge)):
+		var below: bool = t.face == "cliff" and not Geometry2D.is_point_in_polygon(p, t.edge)
+		if _by(p, t.edge, 0.95 if tor or below else 0.45, true) or (tor and Geometry2D.is_point_in_polygon(p, t.edge)):
 			return false
 	for g: Dictionary in part("groves"):
 		if Geometry2D.is_point_in_polygon(p - centre, PackedVector2Array(g.edge)):
