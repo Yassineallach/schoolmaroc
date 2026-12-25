@@ -252,6 +252,9 @@ func _cup() -> void:
 		check("show %d: everybody has a place of their own" % (s + 1), places == range(1, 33) , str(main.show.places[main.player]))
 		check("show %d: counted" % (s + 1), League.shows_done() == s + 1 and G.data.league.cup.points.you[-1] == League.pay(main.show.places[main.player]))
 		await get_tree().create_timer(0.3).timeout
+		if s == 2:
+			for c in main.show.all:                  # as after a round with two sides
+				c.model.set_team("team_a")
 		main.table_continue()
 		if s < 2:
 			check("show %d: on to the rewards" % (s + 1), main.state == "rewards" and main.scene == null and main.ui.screens.rewards.get_meta("parts").again.text == "SHOW %d OF 3" % (s + 2), main.ui.screens.rewards.get_meta("parts").again.text)
@@ -259,6 +262,7 @@ func _cup() -> void:
 	check("after the third: the podium", main.state == "podium" and main.ui.current == "podium" and main.scene.kind == "podium", main.state)
 	var sc: Interlude = main.scene
 	check("eight racers around it", sc.cast.size() == 8)
+	check("in their own colours", sc.cast.all(func(a): return a.m.team == null and a.m.badge == null))
 	var told := []
 	sc.stepped.connect(func(p): told.append(p))
 	var in_air := true

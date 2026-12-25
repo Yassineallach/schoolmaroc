@@ -854,6 +854,8 @@ func _start_podium() -> void:
 		if c.rival != "":
 			who[c.rival] = c
 	var order: Array = League.table().map(func(r): return who[r.id])
+	for c in order:
+		c.model.set_team(null)               # the last round may have been one with two sides
 	_stage_scene().begin_podium(order, player, cam, show.theme)
 	scene.stepped.connect(ui.podium_step)
 	scene.verdict.connect(func() -> void:
