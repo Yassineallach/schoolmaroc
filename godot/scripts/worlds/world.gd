@@ -148,7 +148,7 @@ static var _scenes := {}
 
 ## Reads the toys of all worlds during the loading screen, so the first round there starts without a wait.
 static func fetch() -> void:
-	for k in ["common", "props", "arenas", "finals", "giants", "lagoon", "fair", "alps"]:
+	for k in ["common", "props", "arenas", "finals", "games", "giants", "lagoon", "fair", "alps"]:
 		scene_of(k)
 
 static func scene_of(k: String) -> PackedScene:

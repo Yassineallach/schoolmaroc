@@ -58,8 +58,8 @@ const INFO := {
 	"finalfall": {"mood": "aurora", "name": "Final Fall", "type": "final", "mode": "survival", "desc": "Three floors, one winner. The floors start crumbling on their own.", "tip": "Drop down on purpose before your floor runs out."},
 }
 
-## Every race, survival round and final comes in several layouts: the same kind of obstacles in another order, on other ways and at other
-## heights. "whirly:1" means the second layout of Whirly Way; without a number it is the first one.
+## Most rounds come in several layouts: the same kind of obstacles in another order, on other ways and at other heights, or the same game
+## with another twist. "whirly:1" means the second layout of Whirly Way; without a number it is the first one.
 const LAYOUTS := {
 	"whirly": ["Boardwalk", "Mill Yard", "Wrecking Row"],
 	"teeter": ["Seesaw Street", "Crumble Corner", "Tilt Town"],
@@ -80,6 +80,13 @@ const LAYOUTS := {
 	"clockout": ["Twelve Hours", "The Pendulum", "Turning Rings"],
 	"whale": ["Old Grump", "Mother and Calf", "Barnacle Back"],
 	"conch": ["Three Steps", "Whirl Hill", "Two Hills"],
+	"tussle": ["One Big Floor", "Paint Rollers", "Golden Isles"],
+	"harbour": ["Three Berths", "The Ferry", "Container Yard"],
+	"pumps": ["Two Halves", "Pump Carousel", "Big Bellows"],
+	"starfall": ["Three Decks", "Comet Chase", "Trampoline Sky"],
+	"pinata": ["Market Square", "On Parade", "Sweet Factory"],
+	"ducks": ["Flower Beds", "Cross Goose", "Duck Picnic"],
+	"marmots": ["Snowy Meadow", "Sledging Day", "Snow Doubles"],
 }
 
 ## Where another layout plays differently, its card says so.
@@ -104,6 +111,20 @@ const TWISTS := {
 	"whale:2": {"desc": "When this whale dives, the sea washes over its back. Barnacle rocks come up just in time, but fewer and fewer of them!", "tip": "No room on a rock? Run to the head and against the stream."},
 	"conch:1": {"desc": "Hold the golden conch while the hill turns under you, the outside one way and the inside the other. A second is a point, on top it is two.", "tip": "Run with the turning floor and nobody catches you. Run against it and you stand still."},
 	"conch:2": {"desc": "Two hills and one golden conch. Two points a second on the hill that shines, one point everywhere else, and the light keeps changing hills!", "tip": "Be on the bridge when the bell rings: the light is about to change."},
+	"tussle:1": {"desc": "Two teams, and two giant paint rollers on their way round. Touch a roller and it paints a whole lane for your team!", "tip": "A roller keeps painting for whoever touched it last. Take it back as soon as you can."},
+	"tussle:2": {"desc": "Two teams on islands. The tiles on the golden island in the middle count three times.", "tip": "Jump up to the golden island, but mind the bar that turns there."},
+	"harbour:1": {"desc": "Two teams, three flags. The middle flag is on a ferry that sails to and fro, and it counts double.", "tip": "Get on while the ferry is at your quay. Then stay in the ring for the whole trip."},
+	"harbour:2": {"desc": "Two teams, three flags high up on the containers. The middle one counts double, and a crane swings its load across.", "tip": "The yellow pads throw you up. Step aside when the load comes by."},
+	"pumps:1": {"desc": "Two teams and one big carousel. A pump works for the side it is on right now, and it never stays there for long!", "tip": "Do not ride over to the other side. Hop back to the next pump that comes round."},
+	"pumps:2": {"desc": "Two teams with big bellows. One alone hardly moves them. Jump together and your fish grows in leaps!", "tip": "Watch your friends and land when they land. Three at once do far more than three in turn."},
+	"starfall:1": {"desc": "Two comets race round the planet and lose stars on their way. Gold stars count three times.", "tip": "Do not chase the comet. Cut across the middle and wait where it comes by next."},
+	"starfall:2": {"desc": "The stars hang high in the air, right above the trampolines. Bounce up and grab them! Gold stars count three times.", "tip": "Steer while you fly: with one good bounce you reach the next trampoline too."},
+	"pinata:1": {"desc": "The piñatas ride round on a rail. Hit them until they burst, then grab the sweets. The golden one is on the move too!", "tip": "The pads throw you up to the rail. At the whistle the parade turns round."},
+	"pinata:2": {"desc": "The sweet machine spits sweets onto four belts, and the belts carry them over the edge. Be quicker! There are piñatas in the corners as well.", "tip": "Run ahead of the sweets, not behind them. The belt carries you off too."},
+	"ducks:1": {"desc": "Catch the ducklings, but keep an eye on their mother! Take one near her and she runs after you.", "tip": "Her spring runs down after a few steps. Then the ducklings are easy to get."},
+	"ducks:2": {"desc": "The ducks hide under the picnic tables, and nobody gets them there. Jump on top and they all run out!", "tip": "Let somebody else jump on the table and wait beside it."},
+	"marmots:1": {"desc": "Marmots race down the hill on sledges. Catch them before they are gone over the edge, and mind the snowballs! Golden helmets count three times.", "tip": "Do not run behind them. Stand where they will pass, a little further down."},
+	"marmots:2": {"desc": "Some of these marmots are only made of snow. Grab one of those and it throws you over!", "tip": "Look for the carrot and the twigs. Jump on a snow marmot and it just falls to pieces."},
 }
 
 static func base(id: String) -> String:

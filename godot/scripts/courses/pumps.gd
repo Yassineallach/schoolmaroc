@@ -1,12 +1,19 @@
 extends Course
 ## Team round: jump on your own pumps to blow up your balloon fish. The first fish to burst wins the round for its team.
 ## Whoever stands on the other side's valve lets their air out, and the golden pump in the middle gives four times as much.
+## Layouts: six pumps in each half; pumps on a turning floor that belong to whichever side they are on; and two giant bellows for each
+## side that give the more, the more friends come down on them together.
 
 const HALF := Vector2(21.0, 12.5)
 const PUMPS := [[5.6, -8.2], [5.6, 8.2], [11.4, -4.4], [11.4, 4.4], [16.8, -9.2], [16.8, 9.2]]
 const VALVE := Vector2(17.6, 0.0)
 const VALVE_R := 2.5
 const LEAK := 0.6
+const TURN_R := 7.7               # Pump Carousel: how far from the middle the pumps stand
+const DISC := 0.3
+const BIG := [[8.4, -7.4], [8.4, 7.4]]
+const BIG_R := 3.35
+const TOGETHER := 0.42            # Big Bellows: whoever lands within this time after the first one counts too
 
 var counts := [0, 0]
 var air := [0.0, 0.0]
@@ -29,6 +36,9 @@ func _init() -> void:
 	flyover = [Vector3(0, 27, 37), Vector3(32, 15, 10), Vector3(0, 12, -28), Vector3(-30, 11, 8), Vector3(0, 12, 27)]
 	finish_area = {"x": [-14.0, 14.0], "z": [-9.0, 9.0]}
 
+static func turn(t: float) -> float:
+	return 0.15 * t + 0.0011 * t * t
+
 func build(k: Kit, rnd) -> void:
 	sizes = [ceili(rnd.contestants.size() / 2.0), rnd.contestants.size() / 2]
 	for team in 2:
@@ -38,40 +48,99 @@ func build(k: Kit, rnd) -> void:
 		k.pillar(Vector3(s * 11, 0, 0), 2.2, -1, -22, col)
 		# hoses painted from the pumps to the fish
 		var hose := []
-		for d in PUMPS:
+		var mine: Array = [PUMPS, [[12.8, -4.0], [12.8, 4.0]], BIG][layout]
+		for d in mine:
 			var a := Vector2(d[0] * s, d[1])
 			var b := Vector2(HALF.x * s, signf(d[1]) * 2.0)
 			for i in 9:
 				var q := a.lerp(b, i / 8.0)
 				hose.append([Mats.ball(0.3, 8), Transform3D(Basis.from_scale(Vector3(1, 0.3, 1)), Vector3(q.x, 0.03, q.y)), Color.WHITE if i % 2 else col])
 		k._mesh(Mats.toy_mesh(hose), Mats.paint()).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		for d in PUMPS:
-			_pump(k, Vector3(d[0] * s, 0, d[1]), team, col)
+		if layout != 1:
+			for d in mine:
+				_pump(k, Vector3(d[0] * s, 0, d[1]), team, col, layout == 2)
 		_valve(k, Vector3(VALVE.x * s, 0, VALVE.y), col)
 		_fish(k, team, s, col)
 	for s in [-1, 1]:
 		k.bleachers(Vector3(0, -2, s * 21), 0.0 if s < 0 else PI, 30)
+		if layout == 1:
+			continue
 		# a soft wall in the middle that anybody can hop over
 		var parts := []
 		for i in 8:
 			parts.append([Mats.ball(0.66, 14), Transform3D(Basis(), Vector3(0, 0.5, s * (3.4 + i * 1.18))), Mats.YELLOW if i % 2 else Color.WHITE])
 		k._mesh(Mats.toy_mesh(parts), Mats.paint())
 		k.solid(parts)
-	_pump(k, Vector3.ZERO, -1, Mats.YELLOW)
+	if layout == 1:
+		_carousel(k)
+	_pump(k, Vector3(0, DISC if layout == 1 else 0.0, 0), -1, Mats.YELLOW)
 
-func _pump(k: Kit, p: Vector3, team: int, col: Color) -> void:
+## A turning floor with eight pumps. A pump that crosses the middle takes the colour of the other side.
+func _carousel(k: Kit) -> void:
+	var g := Node3D.new()
+	g.add_child(World.prop("games", "carousel"))
+	k.root.add_child(World.prop("games", "carousel_rim"))
+	var cols := []
+	for i in 24:
+		cols.append({"shape": _wedge([[2.92, -0.2], [2.92, DISC], [11.0, -0.2], [11.0, DISC]], TAU * i / 24.0, TAU / 24.0)})
+		k._add_shape(k.statics, _wedge([[11.04, -0.2], [11.04, DISC], [11.2, DISC], [12.4, 0.0], [12.4, -0.2]], TAU * i / 24.0, TAU / 24.0), Transform3D.IDENTITY)
+	k.mover(g, cols, func(t: float) -> Transform3D: return Transform3D(Basis(Vector3.UP, turn(t)), Vector3.ZERO))
+	k.cyl_plat(Vector3(0, DISC / 2.0 - 0.1, 0), 2.88, DISC + 0.2, Color("ffe08a"), Color("fff5c9"), Mats.ORANGE, 48)
+	for i in 8:
+		var a := TAU * (i + 0.5) / 8.0
+		var p := Vector3(cos(a) * TURN_R, DISC, sin(a) * TURN_R)
+		_pump(k, p, 0 if p.x < 0.0 else 1, Color.WHITE, false, g)
+	# where the middle is: a string of flags high above it
+	for s in [-1.0, 1.0]:
+		k._strut(Vector3(0, -3.0, s * 13.3), Vector3(0, 7.6, s * 13.3), 0.35)
+		k._post(Vector3(0, 2.3, s * 13.3), 0.35, 10.6)
+	k.bunting(Vector3(0, 7.4, -13.3), Vector3(0, 7.4, 13.3), 1.2)
+
+## A piece of a ring with this profile [(radius, height)].
+static func _wedge(profile: Array, from: float, long: float) -> ConvexPolygonShape3D:
+	var pts := PackedVector3Array()
+	for e in [0.0, 0.5, 1.0]:
+		var a: float = from + long * e
+		for q in profile:
+			pts.append(Vector3(cos(a) * q[0], q[1], sin(a) * q[0]))
+	var shape := ConvexPolygonShape3D.new()
+	shape.points = pts
+	return shape
+
+func _pump(k: Kit, p: Vector3, team: int, col: Color, big := false, disc: Node3D = null) -> void:
 	var gold := team < 0
-	var q := {"p": p, "team": team, "lift": 1.0, "rate": 0.32 if gold else 1.05, "by": -1}
-	k.toy("pump_base", p)
+	var q := {"p": p, "team": team, "lift": 1.0, "rate": 0.32 if gold else (0.45 if big else (1.6 if disc else 1.05)), "by": -1, "big": big, "r": BIG_R if big else 1.55, "win": 0.0, "who": [], "told": false, "home": p, "rides": disc != null, "skins": []}
+	var wide := BIG_R / 1.6 if big else 1.0
+	if disc:
+		k.toy("pump_base", p, Color.WHITE, disc)
+		var both := Node3D.new()
+		both.position = p
+		disc.add_child(both)
+		var g := Node3D.new()
+		for side in 2:
+			var tint: Color = G.COLORS.team_a if side == 0 else G.COLORS.team_b
+			q.skins.append([k.toy("pump_folds", Vector3.ZERO, tint, both), k.toy("pump_pedal", Vector3.ZERO, tint, g)])
+			for n in q.skins[side]:
+				n.visible = side == team
+		q.folds = both
+		var plate := CylinderShape3D.new()
+		plate.radius = 1.55
+		plate.height = 0.3
+		q.body = k.mover(g, [{"shape": plate, "xf": Transform3D(Basis(), Vector3(0, -0.15, 0))}], func(t: float) -> Transform3D:
+			var way := Basis(Vector3.UP, turn(t))
+			return Transform3D(way, way * p + Vector3(0, 0.36 + 0.72 * q.lift, 0)))
+		pumps.append(q)
+		return
+	k.toy("pump_base", p).scale = Vector3(wide, 1, wide)
 	var folds := Node3D.new()
 	folds.position = p
 	k.root.add_child(folds)
-	k.toy("pump_folds", Vector3.ZERO, col, folds)
+	k.toy("pump_folds", Vector3.ZERO, col, folds).scale = Vector3(wide, 1, wide)
 	q.folds = folds
 	var g := Node3D.new()
-	k.toy("pump_pedal", Vector3.ZERO, Color("ffd64a") if gold else col, g)
+	k.toy("pump_pedal", Vector3.ZERO, Color("ffd64a") if gold else col, g).scale = Vector3(wide, 1, wide)
 	var cyl := CylinderShape3D.new()
-	cyl.radius = 1.55
+	cyl.radius = BIG_R - 0.05 if big else 1.55
 	cyl.height = 0.3
 	q.body = k.mover(g, [{"shape": cyl, "xf": Transform3D(Basis(), Vector3(0, -0.15, 0))}], func(_t: float) -> Transform3D: return Transform3D(Basis(), p + Vector3(0, 0.36 + 0.72 * q.lift, 0)))
 	pumps.append(q)
@@ -98,6 +167,9 @@ func spawns(n: int) -> Array:
 	for i in n:
 		var side := -1.0 if i % 2 == 0 else 1.0
 		var j := i / 2
+		if layout > 0:
+			out.append({"pos": Vector3(side * (13.4 + (j / 4) * 2.0), 1.2, [-5.4, 5.4, -9.8, 9.8][j % 4]), "yaw": PI / 2 * side})
+			continue
 		out.append({"pos": Vector3(side * (8.6 + (j / 4) * 2.1), 1.2, [-1.6, 1.6, -9.6, 9.6][j % 4] + 0.5 * (j / 4 % 2)), "yaw": PI / 2 * side})
 	return out
 
@@ -107,6 +179,13 @@ func gain(team: int) -> float:
 func press(q: Dictionary, c: Contestant, rnd) -> void:
 	var team: int = c.team
 	if q.lift < 0.72 or (q.team >= 0 and q.team != team):
+		return
+	if q.big:
+		if q.win <= 0.0:
+			q.win = TOGETHER
+			q.who = []
+		if not q.who.has(c):
+			q.who.append(c)
 		return
 	q.lift = 0.0
 	var worth: float = gain(team) * (4.0 if q.team < 0 else 1.0)
@@ -123,11 +202,52 @@ func press(q: Dictionary, c: Contestant, rnd) -> void:
 		if q.team < 0:
 			rnd.announce.emit("GOLDEN PUMP!", Mats.YELLOW)
 
+## Everybody who came down on the big bellows together: the more, the better each of them counts.
+func heave(q: Dictionary, rnd) -> void:
+	var n: int = q.who.size()
+	var team: int = q.team
+	q.lift = 0.0
+	q.told = false
+	air[team] = minf(100.0, air[team] + gain(team) * n * (1.0 + 0.15 * (n - 1)))
+	fish[team].jig = 1.0
+	Sfx.play("pump", q.p, 1.0, 0.05, 1.15 - 0.05 * mini(n, 8))
+	Fx.ring(q.p + Vector3(0, 0.3, 0), G.COLORS.team_a if team == 0 else G.COLORS.team_b, 3.4 + 0.35 * n, 0.35)
+	Fx.puff(q.p + Vector3(0, 0.4, 0), mini(16, 4 + 2 * n))
+	for c in q.who:
+		c.score += n
+		c.score_t = rnd.play_time
+		c.model.kick(-3.5)
+		if c == rnd.watch:
+			rnd.jolt("land", minf(1.0, 0.4 + 0.1 * n))
+			if n > 1:
+				rnd.announce.emit("HEAVE HO! x%d" % n, Mats.YELLOW)
+	q.who = []
+
 func update(t: float, dt: float, rnd) -> void:
 	time = t
 	var live: bool = rnd.phase == "play"
 	for q in pumps:
-		q.lift = minf(1.0, q.lift + dt * q.rate)
+		if q.win > 0.0:
+			q.win -= dt
+			if q.win <= 0.0:
+				heave(q, rnd)
+		else:
+			q.lift = minf(1.0, q.lift + dt * q.rate)
+		if q.big and q.lift >= 1.0 and not q.told and live:
+			q.told = true          # full: this is the moment to jump
+			Fx.ring(q.p + Vector3(0, 1.2, 0), Color.WHITE, BIG_R + 0.8, 0.4)
+			Sfx.play("horn", q.p, 0.35, 0.02, 1.5)
+		if q.rides:
+			q.p = Basis(Vector3.UP, turn(t)) * q.home
+			var side := 0 if q.p.x < 0.0 else 1
+			if side != q.team:
+				q.team = side
+				for i in 2:
+					for n in q.skins[i]:
+						n.visible = i == side
+				Fx.puff(q.p + Vector3(0, 1.0, 0), 8)
+				if live:
+					Sfx.play("pop", q.p, 0.5, 0.05, 1.3)
 		q.folds.scale = Vector3(1.0 + 0.16 * (1.0 - q.lift), 0.32 + 0.68 * q.lift, 1.0 + 0.16 * (1.0 - q.lift))
 	for v in valves:
 		v.n = 0
@@ -208,6 +328,8 @@ func bot_think(b, dt: float, t: float, think: bool) -> Vector2:
 	if job != "raid" and valves[team].n > 0 and me.distance_to(Vector2(VALVE.x * s, 0)) < 9.0 and randf() < 0.9:
 		job = "guard"
 	var goal := Vector2.ZERO
+	if job == "pump" and layout == 2:
+		return _heave_think(b, me, dt, think)
 	match job:
 		"raid":
 			goal = Vector2(-VALVE.x * s, 0)
@@ -225,7 +347,7 @@ func bot_think(b, dt: float, t: float, think: bool) -> Vector2:
 							return (q - me).normalized()
 						break
 		_:
-			if not b.memo.has("pump") or (think and c.grounded and pumps[b.memo.pump].lift < 0.35 and randf() < 0.5):
+			if not b.memo.has("pump") or pumps[b.memo.pump].team == 1 - team or (think and c.grounded and pumps[b.memo.pump].lift < 0.35 and randf() < 0.5):
 				var best := 0
 				var cost := INF
 				for i in pumps.size():
@@ -233,6 +355,11 @@ func bot_think(b, dt: float, t: float, think: bool) -> Vector2:
 					if q.team != team and q.team >= 0:
 						continue
 					var far := me.distance_to(Vector2(q.p.x, q.p.z))
+					if q.rides:
+						# is there time left before it changes sides?
+						var after: Vector3 = Basis(Vector3.UP, turn(t + far / 7.0 + 1.0)) * q.home
+						if (0 if after.x < 0.0 else 1) != team:
+							continue
 					var ready: float = maxf(0.0, (1.0 - q.lift) / q.rate - far / 7.5)
 					var k: float = far + ready * 6.0 + randf() * 4.0 - (2.5 if q.team < 0 else 0.0)
 					if k < cost:
@@ -249,6 +376,43 @@ func bot_think(b, dt: float, t: float, think: bool) -> Vector2:
 			if far > 1.7 and far < 2.7 and q.lift < 0.4 and c.grounded:
 				return Vector2.ZERO
 	var m: Vector2 = b.seek(goal.x, goal.y, b.p.speed)
-	if think and c.grounded and absf(me.x) < 2.2 and m.x * me.x < 0.0:
+	if layout != 1 and think and c.grounded and absf(me.x) < 2.2 and m.x * me.x < 0.0:
 		b.jump()                     # over the soft wall
 	return m
+
+## Big Bellows: get on, wait until it is full, and jump when the ring flashes.
+func _heave_think(b, me: Vector2, dt: float, think: bool) -> Vector2:
+	var c: Contestant = b.c
+	var team: int = c.team
+	b.memo.stay = b.memo.get("stay", 0.0) - dt
+	if not b.memo.has("pump") or b.memo.stay <= 0.0:
+		b.memo.stay = randf_range(7.0, 14.0)
+		var cost := INF
+		for i in pumps.size():
+			var q: Dictionary = pumps[i]
+			if q.team == 1 - team:
+				continue
+			var there := 0
+			for o in b.round_ref.contestants:
+				if o != c and o.team == team and Vector2(o.global_position.x - q.p.x, o.global_position.z - q.p.z).length() < q.r + 1.0:
+					there += 1
+			var k: float = me.distance_to(Vector2(q.p.x, q.p.z)) + randf() * 6.0 - (minf(there, 4) * 0.8 if q.big else 1.0 - 2.5 * there)
+			if k < cost:
+				cost = k
+				b.memo.pump = i
+	var q: Dictionary = pumps[b.memo.pump]
+	var goal := Vector2(q.p.x, q.p.z)
+	if q.big:
+		if not b.memo.has("place"):
+			b.memo.place = Vector2.from_angle(randf() * TAU) * randf_range(0.5, 2.2)
+		goal += b.memo.place
+	var far := me.distance_to(Vector2(q.p.x, q.p.z))
+	if far < q.r:
+		b.memo.ready = b.memo.get("ready", 0.0) - dt if q.lift >= 0.99 else randf_range(0.05, 0.15 + 0.5 * (1.1 - b.p.skill))
+		if c.grounded and q.lift >= 0.99 and b.memo.ready <= 0.0:
+			b.jump()
+	elif far < q.r + 1.1 and c.grounded and think:
+		b.jump()
+	if think and c.grounded and absf(me.x) < 2.2 and (goal.x - me.x) * me.x < 0.0:
+		b.jump()                     # over the soft wall
+	return b.seek(goal.x, goal.y, b.p.speed) if me.distance_to(goal) > 0.6 else Vector2.ZERO

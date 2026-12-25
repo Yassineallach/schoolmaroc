@@ -1,6 +1,7 @@
 extends Node3D
 ## 32 computer players try every layout of every round that has some. Races: enough of them have to get home in time, and no single place
 ## may throw so many into the water that the race turns into waiting. Survival rounds: they must end well before the clock does, and not in a rush at the start.
+## Points, chases and teams: places are won by reaching the goal, and the game between two teams is close.
 ##   godot --headless --fixed-fps 60 --path . res://tests/layouts_test.tscn -- [round[:layout] ...] [v]
 ## With "v" it also prints where they fell, ten metres at a time.
 const PLACES := 20
@@ -31,8 +32,11 @@ func _ready() -> void:
 			elif Courses.base(one) in Courses.FINALS:
 				for n in FINALISTS:
 					await crown(one, n, verbose)
-			else:
+			elif Courses.base(one) in Courses.RACES:
 				await race(one, verbose)
+			else:
+				for n in SIZES:
+					await gather(one, n[0], n[1], verbose)
 	print("LAYOUTS ", "PASS" if fails == 0 else "FAIL %d" % fails)
 	get_tree().quit(1 if fails else 0)
 
@@ -82,7 +86,7 @@ func picks() -> void:
 			names[pill.get_node("L").text] = true
 			main.to_menu()
 			await get_tree().process_frame
-	check("the 57 names fit on the card", wide <= 0.0 and names.size() == 57, "%d names, %.0f too wide" % [names.size(), wide])
+	check("the 78 names fit on the card", wide <= 0.0 and names.size() == 78, "%d names, %.0f too wide" % [names.size(), wide])
 	main.queue_free()
 	await get_tree().process_frame
 
@@ -118,6 +122,51 @@ func last(id: String, n: int, places: int, verbose: bool) -> void:
 	print("%s %-13s %-15s %2d to %2d: first out %5.1f s, half %5.1f s, over %5.1f s of %d, knocks %.1f" % ["ok  " if ok else "FAIL", id, Courses.layout_name(id, r.course.layout), n, places, out[0] if out.size() else -1.0, out[(n - places) / 2] if out.size() > (n - places) / 2 else -1.0, r.play_time, r.course.duration, knocks / float(n)])
 	if verbose:
 		print("     out at %s" % str(out.map(func(x): return snappedf(x, 0.1))))
+	r.queue_free()
+	await get_tree().process_frame
+
+## Points and chases: most places have to go to racers who reached the goal, not to whoever leads when the clock runs out. Teams: a close
+## game with a clear result.
+func gather(id: String, n: int, places: int, verbose: bool) -> void:
+	var l := racers(n)
+	var r := Round.new()
+	r.setup(id, l, places, false, null, true)
+	add_child(r)
+	r.build()
+	r.start_countdown()
+	r.countdown = 0.05
+	var clock: float = r.course.duration
+	var team: bool = r.course.mode == "team"
+	var home := []
+	var lead := []
+	while r.phase != "over" and r.play_time < clock + 20.0:
+		await get_tree().physics_frame
+		while r.phase == "play" and home.size() < r.qualified.size():
+			home.append(snappedf(r.play_time, 0.1))
+		if team and verbose and r.play_time > 10.0 * (lead.size() + 1):
+			lead.append("%d:%d" % r.course.counts)
+	var falls := 0
+	var knocks := 0
+	for c in l:
+		falls += c.stats.falls
+		knocks += c.stats.knocks
+	var ok := false
+	var tale := ""
+	var points := l.map(func(c): return c.score)
+	points.sort()
+	points.reverse()
+	if team:
+		var a: int = r.course.counts[0]
+		var b: int = r.course.counts[1]
+		ok = a != b and mini(a, b) >= maxi(a, b) * 0.35 and mini(a, b) > 5 and r.play_time > 25.0
+		tale = "%d : %d" % [a, b]
+	else:
+		ok = home.size() >= places * 0.6 and r.play_time > 25.0 and home[0] > 9.0
+		tale = "first %.1f s, %d reached the goal" % [home[0] if home.size() else -1.0, home.size()]
+	fails += 0 if ok else 1
+	print("%s %-10s %-15s %2d to %2d: over %5.1f s of %d, %s, falls %.1f, knocks %.1f, points %s" % ["ok  " if ok else "FAIL", id, Courses.layout_name(id, r.course.layout), n, places, r.play_time, clock, tale, falls / float(n), knocks / float(n), str(points.slice(0, 3) + points.slice(-3))])
+	if verbose:
+		print("     out at %s" % str(lead if team else home))
 	r.queue_free()
 	await get_tree().process_frame
 
