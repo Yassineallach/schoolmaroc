@@ -530,7 +530,8 @@ func _stream() -> void:
 
 ## An arched mouth in the terrace wall that feeds the stream.
 func _spout(s: Dictionary) -> void:
-	var at := _v(_plot.centre + s.at, _h)
+	var up: float = s.get("high", 0.0)  # of the mouth over the water
+	var at := _v(_plot.centre + s.at, _h + s.get("low", 0.0) + up)
 	var kit: MeshKit = _kits.dressed
 	kit.box(at + Vector3(0, 0.38, 0.24), Vector3(0.62, 0.6, 0.06), Color("1c232b"))
 	for k in 7:
@@ -538,7 +539,7 @@ func _spout(s: Dictionary) -> void:
 		kit.box(at + Vector3(cos(a) * 0.44, 0.62 + sin(a) * 0.42, 0.24), Vector3(0.24, 0.24, 0.26), STONE.lightened(0.05 + 0.08 * (k % 2)), 0.0)
 	kit.box(at + Vector3(0, 0.28, 0.32), Vector3(1.15, 0.16, 0.5), STONE.lightened(0.12))
 	var rows: Array = []
-	for drop: Array in [[0.24, 0.5, 0.0], [0.5, 0.49, 0.4], [0.62, 0.4, 1.0], [0.7, 0.1, 1.0], [0.74, -0.18, 1.0]]:
+	for drop: Array in [[0.24, 0.5, 0.0], [0.5, 0.49, 0.4], [0.62, 0.4, 1.0], [0.7, 0.1, 1.0], [0.74 + up * 0.12, -0.18 - up, 1.0]]:
 		rows.append([at + Vector3(0, drop[1], drop[0]), Vector3(-0.27, 0, 0), drop[2], 0.0])
 	_ribbon(rows)
 

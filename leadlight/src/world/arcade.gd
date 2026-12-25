@@ -164,17 +164,17 @@ func stairs(foot: Vector3, top: Vector3, wide: float) -> void:
 		var x := way.normalized() * (1 if up else -1)
 		var start := (foot if up else Vector3(top.x, foot.y, top.z)) + out * (wide / 2 + 0.28)
 		wall(Transform3D(Basis(x, Vector3.UP, out), start), long, 0.06 if up else rise + 0.06, rise + 0.06 if up else 0.06, true, false, 0.24)
-		pillar(foot + out * (wide / 2 + 0.3) - way.normalized() * 0.16, true)
-		pillar(top + out * (wide / 2 + 0.3) + way.normalized() * 0.1, false)
+		pillar(foot + out * (wide / 2 + 0.3) - way.normalized() * 0.16, true, turn)
+		pillar(top + out * (wide / 2 + 0.3) + way.normalized() * 0.1, false, turn)
 
 
 ## Where a stair or a wall ends.
-func pillar(at: Vector3, lamp: bool) -> void:
-	_kits.dressed.box(at - Vector3(0, 0.1, 0), Vector3(0.56, 0.3, 0.56), STONE.darkened(0.05))
-	_kits.lime.box(at, Vector3(0.44, 0.92, 0.44), LIME)
-	_kits.dressed.box(at + Vector3(0, 0.92, 0), Vector3(0.58, 0.12, 0.58), STONE.lightened(0.1))
+func pillar(at: Vector3, lamp: bool, turn := 0.0) -> void:
+	_kits.dressed.box(at - Vector3(0, 0.1, 0), Vector3(0.56, 0.3, 0.56), STONE.darkened(0.05), turn)
+	_kits.lime.box(at, Vector3(0.44, 0.92, 0.44), LIME, turn)
+	_kits.dressed.box(at + Vector3(0, 0.92, 0), Vector3(0.58, 0.12, 0.58), STONE.lightened(0.1), turn)
 	if lamp:
-		_kits.light.box(at + Vector3(0, 1.04, 0), Vector3(0.24, 0.32, 0.24), Color.WHITE)
-		_kits.dressed.box(at + Vector3(0, 1.36, 0), Vector3(0.42, 0.2, 0.42), TILES[3], 0.0, 0.12)
+		_kits.light.box(at + Vector3(0, 1.04, 0), Vector3(0.24, 0.32, 0.24), Color.WHITE, turn)
+		_kits.dressed.box(at + Vector3(0, 1.36, 0), Vector3(0.42, 0.2, 0.42), TILES[3], turn, 0.12)
 	else:
 		_kits.dressed.lathe(at + Vector3(0, 1.04, 0), [Vector2(0.09, 0), Vector2(0.18, 0.12), Vector2(0.18, 0.22), Vector2(0.0, 0.36)], STONE.lightened(0.06), 8)
