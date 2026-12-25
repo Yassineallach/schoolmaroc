@@ -986,7 +986,7 @@ func _other_skies() -> void:
 	var c = rnd.course
 	var far := [0.0, 0, 0]
 	var seen := {}
-	run(20.0, func() -> void:
+	run(30.0, func() -> void:
 		for s in c.stars:
 			if seen.has(s.pos):
 				continue

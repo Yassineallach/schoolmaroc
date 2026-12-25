@@ -6,6 +6,7 @@ extends Course
 const LIFE := 9.0
 const FALL := 1.6
 const HALF := 17.0
+const GOLD_FROM := 12.0           # no golden stars before this time: right at the start they would only be luck
 
 ## Raised decks: centre x, z and top height. Two bounce pads lead up to each.
 const DECKS := [[-10.0, 0.0, 3.2], [10.0, 0.0, 3.2], [0.0, 0.0, 5.2]]
@@ -175,7 +176,7 @@ func _drop_star(gold: bool, from := Vector3.ZERO) -> void:
 	var ring := kit._mesh(tm, Mats.mat(col, 0.6, 0.0, col, 0.5), Transform3D(Basis(), Vector3(p.x, ground(p.x, p.z), p.z) if layout == 2 else p + Vector3(0, 0.08, 0)))
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	kit.soft(ring)
-	stars.append({"pos": p, "gold": gold, "t": 0.0 if layout != 1 else FALL * 0.7, "node": node, "ring": ring})
+	stars.append({"pos": p, "gold": gold, "t": 0.0 if layout != 1 else FALL * 0.7, "node": node, "ring": ring, "after": 0})
 
 ## Height of the floor or of the trampoline at this place.
 static func ground(x: float, z: float) -> float:
@@ -185,7 +186,7 @@ static func ground(x: float, z: float) -> float:
 	return 0.08
 
 ## The comets sow stars behind them, more of them the more racers there are. Every ninth is a golden one.
-func _sow(t: float, dt: float, active: int) -> void:
+func _sow(t: float, dt: float, active: int, gold: bool) -> void:
 	for i in comets.size():
 		var q: Dictionary = comets[i]
 		q.at = orbit(i, t)
@@ -193,18 +194,18 @@ func _sow(t: float, dt: float, active: int) -> void:
 		if q.wait <= 0.0:
 			q.wait = clampf(8.0 / maxf(4.0, active), 0.26, 0.8)
 			q.no += 1
-			_drop_star(q.no % 9 == 0, orbit(i, t - 0.62) + Vector3(randf_range(-0.8, 0.8), 0, randf_range(-0.8, 0.8)))
+			_drop_star(q.no % 9 == 0 and gold, orbit(i, t - 0.62) + Vector3(randf_range(-0.8, 0.8), 0, randf_range(-0.8, 0.8)))
 
 func update(t: float, dt: float, rnd) -> void:
 	time += dt
 	if rnd.phase == "play" and layout == 1:
-		_sow(t, dt, rnd.alive_count())
+		_sow(t, dt, rnd.alive_count(), rnd.play_time > GOLD_FROM)
 	elif rnd.phase == "play":
 		var active: int = rnd.alive_count()
 		next_star -= dt
 		if next_star <= 0.0 and stars.size() < 10 + active:
 			next_star = clampf(5.0 / maxf(4.0, active), 0.14, 0.9)
-			_drop_star(randf() < 0.14)
+			_drop_star(randf() < 0.15 and rnd.play_time > GOLD_FROM)
 	var keep := []
 	for s in stars:
 		s.t += dt
@@ -243,6 +244,8 @@ func bot_think(b, dt: float, t: float, think: bool) -> Vector2:
 	if think and (b.memo.hold <= 0.0 or not stars.has(b.memo.get("star"))):
 		var best = null
 		var best_cost := INF
+		if b.memo.get("star") != null:
+			b.memo.star.after -= 1
 		for s in stars:
 			var d := Vector2(s.pos.x - p.x, s.pos.z - p.z).length()
 			var cost: float = d + randf() * 6.0 * (1.2 - b.p.skill)
@@ -250,11 +253,14 @@ func bot_think(b, dt: float, t: float, think: bool) -> Vector2:
 				cost *= 0.65 if s.gold else 1.0
 			elif s.gold:
 				cost = cost * 0.7 + (0.0 if absf(p.y - 0.85 - s.pos.y) < 1.5 else 9.0)
+			cost += 1.7 * s.after          # others are after that one already
 			if FALL + LIFE - s.t < d / 7.5:
 				continue
 			if cost < best_cost:
 				best_cost = cost
 				best = s
+		if best != null:
+			best.after += 1
 		b.memo.star = best
 		b.memo.hold = randf_range(0.5, 1.4)
 	var star = b.memo.get("star")
