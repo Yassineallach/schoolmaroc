@@ -35,7 +35,7 @@ func arrange() -> void:
 	elif layout == 2:
 		# wide, quick curves and five gaps to fly over
 		long = 660.0
-		waves = [[46.0, 20.0], [110.0, 10.0]]
+		waves = [[46.0, 17.0], [110.0, 9.0]]
 		fall = 0.036
 		drop = 1.7
 		gaps = [[104.0, 110.0], [214.0, 220.5], [330.0, 336.5], [446.0, 452.5], [566.0, 572.5]]

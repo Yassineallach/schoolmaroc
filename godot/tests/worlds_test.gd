@@ -20,7 +20,12 @@ func _ready() -> void:
 	for w in Stage.PLACES:
 		check("rounds in " + Stage.PLACES[w].name, where.get(w, []).size() >= 8, "%d: %s" % [where.get(w, []).size(), ", ".join(where.get(w, []))])
 	var black := []
-	for id in Courses.all():
+	var every := []                                 # each layout of a race lies somewhere else
+	for id: String in Courses.all():
+		every.append(id)
+		for k in range(1, Courses.LAYOUTS.get(id, []).size()):
+			every.append("%s:%d" % [id, k])
+	for id: String in every:
 		var info := Courses.info(id)
 		check("mood of " + id, Stage.MOODS.has(info.mood), info.mood)
 		var w := Stage.world_of(info.mood)
