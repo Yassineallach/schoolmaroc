@@ -9,7 +9,7 @@ const REACH := 1.45
 const PACK := 13
 const ROCKS := [[-5.4, 4.4, 1.5], [6.2, -4.6, 1.7], [4.6, 7.4, 1.2], [-6.8, -6.0, 1.3]]
 const SLOPE_ROCKS := [[-7.4, -4.0, 1.4], [6.6, 2.5, 1.6], [-4.0, 10.5, 1.3], [12.0, 12.0, 1.3], [-13.0, 5.0, 1.3]]
-const DOUBLE_ROCKS := [[0.0, 4.6, 1.5], [-9.6, 0.2, 1.4], [9.4, -0.8, 1.6], [0.6, -9.0, 1.3]]
+const DOUBLE_ROCKS := [[0.0, 4.6, 1.5], [-11.4, -0.6, 1.4], [11.0, -0.2, 1.6], [0.6, -9.0, 1.3]]
 ## Sledging Day: how steep, how far down from the middle, and where the tunnels are
 const STEEP := 0.13
 const HILL := 22.0
@@ -143,7 +143,9 @@ func _hill(k: Kit) -> void:
 	var bank := World.prop("games", "tunnels")
 	bank.position = Vector3(0, ground(-18.4), -20.6)
 	k.root.add_child(bank)
-	k._add_shape(k.statics, bank.mesh.create_trimesh_shape(), bank.transform)
+	var snow: ConcavePolygonShape3D = bank.mesh.create_trimesh_shape()
+	snow.backface_collision = true
+	k._add_shape(k.statics, snow, bank.transform)
 	for r in rocks:
 		_boulder(k, Vector3(r[0], ground(r[1]), r[1]), r[2])
 	for i in 3:

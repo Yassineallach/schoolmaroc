@@ -49,16 +49,16 @@ font Fredoka, under the SIL Open Font License (see `assets/fonts/OFL.txt`).
 - **Logic:**
   - *Picture Panic*: remember the pictures on the tiles, then stand on the one that is called, or keep off it when the red bar shows.
   - *Shell Shuffle*: pearls hide under shells that change places; stand on one with a pearl before the rest drops.
-- **Points:**
-  - *Starfall Garden*: catch falling stars. The first players to reach 10 qualify, gold stars count three times.
-  - *Piñata Plaza*: run, jump or dive into paper piñatas until they burst, and collect the sweets. The big golden one over the stage holds the most.
-- **Chase:**
-  - *Runaway Ducks*: wind-up ducks run from everybody. The first players to catch 7 qualify, gold ducks count three times.
-  - *Marmot Meadow*: marmots dash from burrow to burrow as bumps under the snow. Catch them when they peek out, or jump on the bump to make one dizzy.
-- **Team:**
-  - *Tile Tussle*: every tile you step on takes your team's sign, and bells flip a whole patch.
-  - *Harbour Hold*: three flags; the side with more racers in a ring raises its flag and earns points. The middle counts double.
-  - *Pump Party*: jump on pumps to blow up your balloon fish. Standing on the other side's valve lets their air out.
+- **Points**, each in three layouts too:
+  - *Starfall Garden* (Three Decks, Comet Chase, Trampoline Sky): catch falling stars. The first players to reach 12 qualify, gold stars count three times. Comet Chase: two comets race round a planet and lose stars on their way, first to 18. Trampoline Sky: the stars hang in the air over thirteen trampolines.
+  - *Piñata Plaza* (Market Square, On Parade, Sweet Factory): run, jump or dive into paper piñatas until they burst, and collect the sweets. The big golden one over the stage holds the most. On Parade: they ride round on a rail and turn back when it whistles. Sweet Factory: a machine spits sweets onto four belts that carry them over the edge.
+- **Chase**, each in three layouts too:
+  - *Runaway Ducks* (Flower Beds, Cross Goose, Duck Picnic): wind-up ducks run from everybody. The first players to catch 7 qualify, gold ducks count three times. Cross Goose: take a duckling near its mother and she runs after you until her spring has run down. Duck Picnic: they hide under tables until somebody jumps on top, first to 8.
+  - *Marmot Meadow* (Snowy Meadow, Sledging Day, Snow Doubles): marmots dash from burrow to burrow as bumps under the snow. Catch them when they peek out, or jump on the bump to make one dizzy. Sledging Day: they come down a hill on sledges, with giant snowballs between them. Snow Doubles: a third of them are only made of snow and throw over whoever grabs them.
+- **Team**, each in three layouts too:
+  - *Tile Tussle* (One Big Floor, Paint Rollers, Golden Isles): every tile you step on takes your team's sign, and bells flip a whole patch. Paint Rollers: two giant rollers paint for whoever touched them last. Golden Isles: islands, with golden tiles in the middle that count three times.
+  - *Harbour Hold* (Three Berths, The Ferry, Container Yard): three flags; the side with more racers in a ring raises its flag and earns points. The middle counts double. The Ferry: the double flag sails to and fro. Container Yard: the flags stand on stacked containers, and a crane swings its load over the middle.
+  - *Pump Party* (Two Halves, Pump Carousel, Big Bellows): jump on pumps to blow up your balloon fish. Standing on the other side's valve lets their air out. Pump Carousel: the pumps turn round and work for the side they are on. Big Bellows: two bellows for each side that do far more when friends land on them together.
   - The whole winning team qualifies.
 - **Glide:** *Brolly Drop*: jump off and float down under an umbrella. Rising air lifts you, hoops give speed, and rain clouds shut the umbrella for a moment.
 - **Boss:**
@@ -158,7 +158,7 @@ It leaves out the `tests/` and `tools/` folders, the Blender files, the preview 
 | `godot --headless --fixed-fps 60 --path godot res://tests/crews_test.tscn` | Checks the rules of the crew shows in every kind of round: points, ties, two sides, finals, high fives and help. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/crewflow_test.tscn` | Plays the crew shows in the real game: meeting the crew, other partners, being out while the crew plays on, a win by a partner. `-- fit` checks instead that the texts of all rounds leave room for the crew panel. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/falls_test.tscn -- teeter` | Runs a race and prints where the bots fall. Use it to find unfair spots. |
-| `godot --headless --fixed-fps 60 --path godot res://tests/layouts_test.tscn -- teeter:1 v` | 32 bots try a layout. Races: 20 must be home within 80 s with no more than 4 falls each on average. Survival: played with 32, 20 and 12 racers, it must end at least 5 s before the clock, not before 14 s, and nobody may be out in the first 2 s. Finals: played with 10 and 6 racers, they must end between 16 and 110 s and at least 5 s before the clock; only in Golden Conch may the clock decide. `v` prints where they fall, `SEED=21` in front gives another run, `pick` checks only how layouts are chosen. Without a name: everything. |
+| `godot --headless --fixed-fps 60 --path godot res://tests/layouts_test.tscn -- teeter:1 v` | 32 bots try a layout. Races: 20 must be home within 80 s with no more than 4 falls each on average. Survival: played with 32, 20 and 12 racers, it must end at least 5 s before the clock, not before 14 s, and nobody may be out in the first 2 s. Finals: played with 10 and 6 racers, they must end between 16 and 110 s and at least 5 s before the clock; only in Golden Conch may the clock decide. Points and chase rounds: at least 60 % of the places must be won by reaching the goal, nobody within the first 9 s. Team rounds: never level, and the smaller side needs at least 35 % of the points of the bigger one. `v` prints where they fall, `SEED=21` in front gives another run, `pick` checks only how layouts are chosen. Without a name: everything. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/launch_test.tscn -- hammer 28 3` | Forces a hit-pause every second and reports racers thrown at impossible speeds. |
 | `godot --path godot --rendering-method mobile res://tests/light_test.tscn` | Checks that every shared material keeps its sunlight when shadows are on. New materials should start from `Mats.toy()`; toys made of many parts should use `Mats.toy_mesh()`, which costs one draw call. |
 | `godot --path godot --rendering-method mobile res://tests/draw_test.tscn -- whirly` | Counts draw calls with and without the scenery, always without the racers, whose costumes are drawn by lot. |
@@ -212,7 +212,7 @@ The obstacles come from the same workshop: `tools/blender/world_props.py` builds
 (`blender -b --factory-startup --python tools/blender/world_props.py -- assets/worlds/props.glb`), and `kit.toy("cannon", place, tint)`
 puts one of them into a round. The biggest ones, the whale, the parcel houses, the snowmen, the wheels and the seesaws, are in
 `world_giants.py` and `giants.glb` (`World.prop("giants", "whale")`).
-What only the finals need (snowball, calf, barnacle rocks, pendulum, tower, turning floors) is in `world_finals.py` and `finals.glb`. A model with `dye=1.0` takes the tint. `World.pulled()` gives a model another length and `World.widened()`
+What only the finals need (snowball, calf, barnacle rocks, pendulum, tower, turning floors) is in `world_finals.py` and `finals.glb`; what the layouts of the team, points and chase rounds need (ferry, crane, containers, paint rollers, carousel, comets, planet, trampolines, sweet machine, mother goose, picnic table, sledge, tunnels) is in `world_games.py` and `games.glb`. A model with `dye=1.0` takes the tint. `World.pulled()` gives a model another length and `World.widened()`
 another radius without squashing its ends. What you see and what stops a racer are two things: run `solid_test` after every change to
 a model. To look at the obstacles of a round from close by:
 `godot --path godot --fixed-fps 15 --rendering-method gl_compatibility res://tests/close_shot.tscn -- <folder> cannons drums`,

@@ -79,6 +79,11 @@ func _ready() -> void:
 	_other_clocks()
 	_other_falls()
 	_two_hills()
+	_other_teams()
+	_other_skies()
+	_other_pinatas()
+	_other_ducks()
+	_other_marmots()
 	print("ROUNDS TEST ", "PASS" if bad == 0 else "FAILED: %d" % bad)
 	get_tree().quit(1 if bad else 0)
 
@@ -893,3 +898,244 @@ func _two_hills() -> void:
 	check("two hills: two points a second in the light, one on the dark hill", c.lit == 0 and bright == 4 and l[1].score == 6, "%d %d" % [bright, l[1].score])
 	run(8.5)
 	check("two hills: the light goes over to the other hill", c.lit == 1 and c.lamp.position.x > 0.0)
+
+const FAR := Vector3(0, 40, 60)
+
+## Rollers, golden tiles, a flag on a ferry, flags on containers, pumps that change sides and bellows for many.
+func _other_teams() -> void:
+	var l := make("tussle:1", 8, 4)
+	var c = rnd.course
+	for x in l:
+		x.team = x.cid % 2
+	run(0.1)
+	var idle: bool = c.drums.size() == 2 and c.drums[0].team == -1 and c.counts == [0, 0]
+	l[2].global_position = c.drums[0].at.origin + Vector3(0, 0.6, 0)
+	run(0.05)
+	l[2].global_position = FAR
+	run(4.0)
+	var first: int = c.counts[0]
+	check("tussle, rollers: it paints for whoever touches it", idle and c.drums[0].team == 0 and c.drums[1].team == -1 and first > 6 and l[2].score == first, "%s score %d" % [c.counts, l[2].score])
+	l[3].global_position = c.drums[0].at.origin + Vector3(0, 0.6, 0)
+	run(0.05)
+	l[3].global_position = FAR
+	run(3.0)
+	check("tussle, rollers: the other side can take it over", c.drums[0].team == 1 and c.counts[1] > 4, str(c.counts))
+	l = make("tussle:2", 8, 4)
+	c = rnd.course
+	l[0].team = 0
+	var gold := -1
+	for i in c.worth.size():
+		if c.worth[i] == c.GOLD_WORTH:
+			gold = i
+	l[0].global_position = c.tile_pos(gold) + Vector3(0, 0.85, 0)
+	l[0].grounded = true
+	run(0.05)
+	check("tussle, isles: a golden tile counts three times, and there is none in the gaps", c.counts == [3, 0] and l[0].score == 3 and c.tile_at(Vector3(-5.2, 0, 13)) == -1, str(c.counts))
+
+	l = make("harbour:1", 8, 4)
+	c = rnd.course
+	for x in l:
+		x.team = x.cid % 2
+	run(0.1)
+	var quay: Vector3 = c.spots[1].pos
+	run(12.0, func() -> void: l[0].global_position = c.spots[1].pos + Vector3(1.5, 0.85, 0))
+	check("harbour, ferry: the flag sails with whoever is on board", c.spots[1].owner == 0 and c.sum[0] > 10.0 and c.spots[1].pos.distance_to(quay) > 8.0 and not c.inside(c.spots[1], quay + Vector3(0, 0.85, 0)), "%s, %.1f m away" % [c.counts, c.spots[1].pos.distance_to(quay)])
+	l = make("harbour:2", 8, 4)
+	c = rnd.course
+	var tops := true
+	for s in c.spots:
+		tops = tops and not c.inside(s, Vector3(s.pos.x, 0.85, s.pos.z)) and c.inside(s, s.pos + Vector3(1, 0.85, 0)) and absf(c.top_at(s.pos.x + 1.0, s.pos.z) - s.pos.y) < 0.05
+	check("harbour, yard: a flag counts on top of the containers, not below", tops)
+
+	l = make("pumps:1", 8, 4)
+	c = rnd.course
+	var swaps := [0, 0]
+	var sides := {}
+	run(25.0, func() -> void:
+		for i in c.pumps.size():
+			var q: Dictionary = c.pumps[i]
+			if q.team >= 0:
+				if q.team != (0 if q.p.x < 0.0 else 1):
+					swaps[1] += 1
+				if sides.get(i, q.team) != q.team:
+					swaps[0] += 1
+				sides[i] = q.team)
+	check("pumps, carousel: a pump works for the side it is on", swaps[0] >= 6 and swaps[1] == 0, "%d changes, %d wrong" % swaps)
+	l = make("pumps:2", 8, 4)
+	c = rnd.course
+	for x in l:
+		x.team = x.cid % 2
+	run(2.5)
+	var big: Dictionary = c.pumps.filter(func(q): return q.team == 0)[0]
+	c.press(big, l[0], rnd)
+	run(0.6)
+	var one: float = c.air[0]
+	run(2.6)
+	for i in [0, 2, 4]:
+		c.press(big, l[i], rnd)
+		run(0.08)
+	run(0.6)
+	var three: float = c.air[0] - one
+	c.press(big, l[6], rnd)
+	run(0.6)
+	check("pumps, bellows: three together do more than three alone, and it has to rise again", one > 0.0 and three > one * 3.3 and absf(c.air[0] - one - three) < 0.001 and l[2].score == 3, "%.2f alone, %.2f together" % [one, three])
+
+## Stars from a comet, and stars up in the air.
+func _other_skies() -> void:
+	var l := make("starfall:1", 8, 4)
+	var c = rnd.course
+	var far := [0.0, 0, 0]
+	var seen := {}
+	run(20.0, func() -> void:
+		for s in c.stars:
+			if seen.has(s.pos):
+				continue
+			seen[s.pos] = true
+			far[1] += 1
+			far[2] += 1 if s.gold else 0
+			var d := INF
+			for i in 2:
+				d = minf(d, Vector2(s.pos.x, s.pos.z).distance_to(Vector2(c.orbit(i, clock - 0.62).x, c.orbit(i, clock - 0.62).z)))
+			far[0] = maxf(far[0], d))
+	check("starfall, comets: they lose their stars on their way, some of them golden", far[1] > 30 and far[0] < 2.2 and far[2] >= 2, "%d stars, %d golden, at most %.1f m beside the way" % [far[1], far[2], far[0]])
+	l = make("starfall:2", 4, 2)
+	c = rnd.course
+	c._drop_star(false)
+	var s: Dictionary = c.stars[0]
+	s.pos = Vector3(4, 3.6, 0)
+	s.t = 3.0
+	c.next_star = 99.0
+	l[1].global_position = Vector3(4, 0.85, 0)
+	run(0.1)
+	var low: int = l[1].score
+	l[2].global_position = Vector3(4.6, 4.4, 0)
+	run(0.05)
+	check("starfall, trampolines: only who flies up gets the star", low == 0 and l[1].score == 0 and l[2].score == 1, "%d %d" % [low, l[2].score])
+
+## Piñatas on a rail, and sweets on belts.
+func _other_pinatas() -> void:
+	var l := make("pinata:1", 4, 1)
+	var c = rnd.course
+	run(6.0)
+	var from: float = c.round_a
+	var way: float = c.round_way
+	var off := [0.0]
+	run(3.0, func() -> void:
+		for d in c.toys:
+			off[0] = maxf(off[0], absf(Vector2(d.hook.x, d.hook.z).length() - c.RAIL)))
+	check("piñata parade: they ride round on the rail", c.toys.size() == 8 and c.toys.filter(func(d): return d.gold).size() == 1 and absf(c.round_a - from) > 0.4 and off[0] < 0.05, "%.2f turned" % (c.round_a - from))
+	c.turn_in = 0.0
+	run(4.0)
+	check("piñata parade: at the whistle it turns round", c.round_way == -way and signf(c.round_v) == -signf(way), "%.2f" % c.round_v)
+	l = make("pinata:2", 6, 1)
+	c = rnd.course
+	c.spit_in = 99.0
+	var sweet := func(p: Vector3) -> Dictionary: return {"p": p, "v": Vector3.ZERO, "gold": false, "t": 1.0, "tint": Color.RED, "turn": 0.0}
+	c.sweets = [sweet.call(Vector3(0, 0.3, 6)), sweet.call(Vector3(9, 0.3, 9))]
+	run(2.0)
+	var moved: float = c.sweets[0].p.z - 6.0
+	check("sweet factory: a belt takes the sweets along, beside it they stay", absf(moved - 6.8) < 0.7 and Vector2(c.sweets[1].p.x - 9.0, c.sweets[1].p.z - 9.0).length() < 0.1, "%.1f m" % moved)
+	run(6.0)
+	check("sweet factory: at the edge they are gone", c.sweets.size() == 1, str(c.sweets.size()))
+	c.spit_in = 0.0
+	run(0.05)
+	var many: int = c.sweets.size()
+	check("sweet factory: the machine spits onto all four belts", many == 9 and c.sweets.filter(func(q): return q.gold).size() == 2, str(many))
+
+## The mother goose, and ducks under tables.
+func _other_ducks() -> void:
+	var l := make("ducks:1", 6, 3)
+	run(0.5)
+	var c = rnd.course
+	var calm: bool = c.goose.state == "walk"
+	c.goose.p = Vector2(0, 0)
+	c._rouse(l[1], rnd)
+	var far: bool = c.goose.state == "walk"
+	l[1].global_position = Vector3(0, 0.85, 11.5)
+	c._rouse(l[1], rnd)
+	var cross: bool = c.goose.state == "cross" and c.goose.prey == l[1]
+	var near := [INF]
+	run(c.SPRING + 0.2, func() -> void: near[0] = minf(near[0], c.goose.p.distance_to(Vector2(0, 11.5))))
+	check("ducks, goose: she runs after whoever takes a duckling near her, and only then", calm and far and cross and near[0] < 2.5, "%.1f m" % near[0])
+	var tired: bool = c.goose.state == "still" and c.goose.body.hit_power == 0.0
+	var at: Vector2 = c.goose.p
+	c._rouse(l[1], rnd)
+	run(1.5)
+	var rests: bool = c.goose.state == "still" and at.distance_to(c.goose.p) < 1.2
+	run(2.0)
+	check("ducks, goose: then her spring has run down and she has to wind up", tired and rests and c.goose.state == "walk")
+	l = make("ducks:2", 6, 3)
+	run(0.5)
+	c = rnd.course
+	var t: Array = c.TABLES[0]
+	var d: Dictionary = c.ducks[0]
+	for o in c.ducks:
+		o.gold = false
+	d.p = Vector2(t[0], t[1])
+	d.away = 0.0
+	d.hid = 0.0
+	d.fright = 0.0
+	l[1].global_position = Vector3(t[0] + 0.3, 2.2, t[1])
+	l[1].grounded = true
+	c.landed[l[1]] = false
+	run(0.5)
+	var safe: bool = l[1].score == 0 and c.table_at(d.p) == 0
+	l[1].grounded = false
+	run(0.05)
+	l[1].grounded = true
+	run(0.05)
+	var scared: bool = d.fright > 2.0
+	l[1].global_position = FAR
+	run(1.5)
+	check("ducks, picnic: safe under the table until somebody jumps on it", safe and scared and c.table_at(d.p) == -1, "%s %s" % [safe, scared])
+
+## Marmots on sledges, and marmots made of snow.
+func _other_marmots() -> void:
+	var l := make("marmots:1", 12, 6)
+	var c = rnd.course
+	var seen := [0, 0.0]
+	run(12.0, func() -> void:
+		for d in c.sleds:
+			if d.gone:
+				continue
+			seen[0] += 1
+			var at: Vector2 = c.sled_at(d, d.s)
+			for r in c.rocks:
+				if at.y < c.HILL:
+					seen[1] = maxf(seen[1], r[2] + 0.5 - at.distance_to(Vector2(r[0], r[1]))))
+	check("marmots, sledges: they come down the hill and round the rocks", seen[0] > 500 and seen[1] <= 0.0, "%.2f m into a rock" % seen[1])
+	var some: Array = c.sleds.filter(func(q): return not q.gone and q.s > 6.0 and c.sled_at(q, q.s).y < 14.0)
+	var e: Dictionary = some[0]
+	e.gold = true
+	var to: Vector2 = c.sled_at(e, e.s + e.v / 60.0)
+	l[1].global_position = Vector3(to.x, c.ground(to.y) + 0.85, to.y)
+	run(1.0 / 60.0)
+	l[1].global_position = FAR
+	check("marmots, sledges: caught on the way, a golden helmet counts three", l[1].score == 3 and e.gone, str(l[1].score))
+	l = make("marmots:2", 6, 1)
+	c = rnd.course
+	run(0.1)
+	var d: Dictionary = c.pack[0]
+	d.state = "up"
+	d.t = 9.0
+	d.snow = true
+	d.gold = false
+	d.rise = 1.0
+	l[1].global_position = Vector3(d.p.x + 0.8, 0.85, d.p.y)
+	run(1.0 / 60.0)
+	check("marmots, snow doubles: whoever grabs one falls over and gets nothing", l[1].score == 0 and l[1].state == "tumble" and d.state == "gone")
+	l[1].global_position = FAR
+	var q: Dictionary = c.pack[1]
+	q.state = "run"
+	q.snow = true
+	q.p = Vector2(0, 0)
+	q.to = 0
+	l[2].global_position = Vector3(0, 1.3, 0)
+	l[2].linear_velocity = Vector3(0, -6, 0)
+	run(1.0 / 60.0)
+	check("marmots, snow doubles: a jump on one breaks it and does no harm", q.state == "gone" and l[2].state != "tumble" and l[2].linear_velocity.y > 0.0)
+	var free := true
+	for h in c.holes:
+		for r in c.rocks:
+			free = free and h.distance_to(Vector2(r[0], r[1])) > r[2] + 1.0
+	check("marmots, snow doubles: no rock on a burrow", free and c.holes.size() == 17)

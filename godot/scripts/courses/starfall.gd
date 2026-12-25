@@ -75,6 +75,9 @@ func _sky(k: Kit) -> void:
 	for i in ORBITS.size():
 		var g := Node3D.new()
 		g.add_child(World.prop("games", "comet"))
+		var tail := World.prop("games", "comet_tail")
+		k.soft(tail)
+		g.add_child(tail)
 		var head := SphereShape3D.new()
 		head.radius = COMET_R
 		var motion := func(t: float) -> Transform3D:
@@ -178,7 +181,7 @@ func _drop_star(gold: bool, from := Vector3.ZERO) -> void:
 static func ground(x: float, z: float) -> float:
 	for d in TRAMPS:
 		if Vector2(x - d[0], z - d[1]).length() < 2.36 * d[2]:
-			return 0.3
+			return 0.23
 	return 0.08
 
 ## The comets sow stars behind them, more of them the more racers there are. Every ninth is a golden one.

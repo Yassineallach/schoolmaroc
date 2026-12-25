@@ -151,7 +151,10 @@ func _ride(dt: float, rnd) -> void:
 func _factory(k: Kit) -> void:
 	machine = World.prop("games", "sweet_machine")
 	k.root.add_child(machine)
-	k.solid([[Mats.tube(3.02, 2.66, 0.6, 32), Transform3D(Basis(), Vector3(0, 0.3, 0))], [Mats.tube(2.62, 2.62, 1.5, 32), Transform3D(Basis(), Vector3(0, 1.3, 0))], [Mats.ball(2.35, 24), Transform3D(Basis(), Vector3(0, 3.7, 0))],
+	var chutes := []
+	for i in 4:
+		chutes.append([Mats.tube(0.72, 0.72, 0.6, 18), Transform3D(Basis(Vector3.UP, i * PI / 2.0) * Basis(Vector3.BACK, PI / 2.0), Vector3(2.65, 1.05, 0).rotated(Vector3.UP, i * PI / 2.0))])
+	k.solid(chutes + [[Mats.tube(1.64, 1.64, 0.5, 24), Transform3D(Basis(), Vector3(0, 5.68, 0))], [Mats.tube(0.42, 0.42, 0.6, 16), Transform3D(Basis(), Vector3(0, 6.7, 0))], [Mats.tube(3.02, 2.66, 0.6, 32), Transform3D(Basis(), Vector3(0, 0.3, 0))], [Mats.tube(2.62, 2.62, 1.5, 32), Transform3D(Basis(), Vector3(0, 1.3, 0))], [Mats.ball(2.35, 24), Transform3D(Basis(), Vector3(0, 3.7, 0))],
 		[Mats.tube(1.6, 0.5, 0.9, 24), Transform3D(Basis(), Vector3(0, 6.0, 0))]], Transform3D.IDENTITY, true)
 	for i in 4:
 		var d := Vector2.DOWN.rotated(-i * PI / 2.0).round()

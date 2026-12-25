@@ -145,16 +145,18 @@ if wants("carousel_rim"):
     done("carousel_rim", [rim], reach=0.6, sharp=25)
 
 # ================================================================== Starfall Garden: a comet with a long tail (flies along -y), a planet, a trampoline (radius 2.4)
-if wants("comet"):
+if wants("comet", "comet_tail"):
     core = pillow_star(1.25, 1.25, inner=0.60, col="ffd23f")
     p = [core]
     for s in (-1, 1):
         p += [ball(0.13, 12, 8, col=INK).size(0.8, 0.5, 1.5).move(s * 0.27, -0.64, 0.12), ball(0.045, 6, 4, col=WHITE).move(s * 0.27 + 0.03, -0.70, 0.24), ball(0.13, 10, 6, col="ff8fb0").size(1.2, 0.4, 0.8).move(s * 0.52, -0.52, -0.12)]
     p.append(sweep(curve([(-0.20, -0.63, -0.12), (0, -0.66, -0.22), (0.20, -0.63, -0.12)], 8), 0.04, 6, col=INK))
+    done("comet", p, reach=0.8, sharp=60)
+    p = []                                                                # the tail is only light: one runs through it
     for k, (c, up, side, long) in enumerate((("ff5fa2", 0.55, 0.0, 5.2), ("ff9f3f", 0.12, 0.42, 4.4), ("ff9f3f", 0.12, -0.42, 4.4), ("8a6bff", -0.35, 0.2, 3.7), ("39c6f0", -0.35, -0.2, 3.7))):
         P = [(side + 0.22 * math.sin(t * 5.0 + k) * t, 0.3 + long * t, up + 0.20 * math.sin(t * 6.0 + k * 1.7) * t) for t in np.linspace(0, 1, 16)]
         p.append(sweep(P, [0.50 * (1 - t) ** 0.8 + 0.03 for t in np.linspace(0, 1, 16)], 9, col=lambda i, j, c=c: mixc(c, "ffffff", 0.28 * (i % 3 == 0))))
-    done("comet", p, reach=0.8, sharp=60)
+    done("comet_tail", p, reach=0.8, sharp=60)
 if wants("planet"):
     q = lambda z: 0.5 * math.sin(z * 3.1) + 0.5 * math.sin(z * 5.3 + 1)
     b = ball(2.6, 48, 26, col=lambda i, j: "ffffff")

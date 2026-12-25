@@ -50,6 +50,8 @@ func build(k: Kit, _round) -> void:
 	for i in 3:
 		if layout != 1 or i != 1:
 			_spot(k, PLACES[layout][i], k.root)
+	if layout == 1:
+		spots.insert(1, spots.pop_front())          # the ferry is the one in the middle
 
 ## Three rings in a row, the middle one on a round stage.
 func _row(k: Kit) -> void:
@@ -80,9 +82,10 @@ func _basin(k: Kit) -> void:
 	var post := CylinderShape3D.new()
 	post.radius = 0.4
 	post.height = 7.0
-	k.mover(g, [{"shape": hull, "xf": Transform3D(Basis(), Vector3(0, -0.8, 0))}, {"shape": post, "xf": Transform3D(Basis(), Vector3(0, 3.5, 0))}], func(t: float) -> Transform3D: return Transform3D(Basis(), ferry_at(t)))
+	var knob := SphereShape3D.new()
+	knob.radius = 0.42
+	k.mover(g, [{"shape": hull, "xf": Transform3D(Basis(), Vector3(0, -0.8, 0))}, {"shape": post, "xf": Transform3D(Basis(), Vector3(0, 3.5, 0))}, {"shape": knob, "xf": Transform3D(Basis(), Vector3(0, 7.2, 0))}], func(t: float) -> Transform3D: return Transform3D(Basis(), ferry_at(t)))
 	_spot(k, PLACES[1][1], g)
-	spots.push_front(spots.pop_back())
 
 static func ferry_at(t: float) -> Vector3:
 	return Vector3(SAIL * sin(PI / 2.0 * sin(0.21 * t)), 0, 0)
@@ -121,7 +124,12 @@ func _yard(k: Kit) -> void:
 	var crate := BoxShape3D.new()
 	crate.size = Vector3(2.66, 1.7, 2.66)
 	var motion := func(t: float) -> Transform3D: return Transform3D(Basis(Vector3.RIGHT, 0.85 * sin(1.25 * t)), Vector3(CRANE_X, 11.05, 0))
-	k.mover(g, [{"shape": crate, "xf": Transform3D(Basis(), Vector3(0, -6.6, 0))}], motion, {"power": 9.0, "up": 0.45})
+	var ropes := ConvexPolygonShape3D.new()
+	ropes.points = PackedVector3Array([Vector3(1.1, -5.76, 1.1), Vector3(-1.1, -5.76, 1.1), Vector3(1.1, -5.76, -1.1), Vector3(-1.1, -5.76, -1.1), Vector3(0.1, -4.0, 0), Vector3(-0.1, -4.0, 0), Vector3(0, -4.0, 0.1)])
+	var hook := CapsuleShape3D.new()
+	hook.radius = 0.2
+	hook.height = 4.2
+	k.mover(g, [{"shape": crate, "xf": Transform3D(Basis(), Vector3(0, -6.6, 0))}, {"shape": ropes, "xf": Transform3D.IDENTITY}, {"shape": hook, "xf": Transform3D(Basis(), Vector3(0, -2.1, 0))}], motion, {"power": 9.0, "up": 0.45})
 	k.add_hazard(motion, [{"c": Vector3(0, -6.6, 0), "h": Vector3(1.33, 0.85, 1.33)}], Vector3(CRANE_X, 3.2, 0), 9.0)
 
 func _container(k: Kit, p: Vector3, tint: Color, across := false) -> void:

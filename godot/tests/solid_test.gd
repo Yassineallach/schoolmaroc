@@ -80,6 +80,8 @@ func note(found: Dictionary, key: String, p: Vector3) -> void:
 	if not found.has(key):
 		found[key] = {"n": 0, "at": "(%.1f, %.1f, %.1f)" % [p.x, p.y, p.z]}
 	found[key].n += 1
+	if verbose and found[key].n % 5 == 0 and found[key].n < 100:
+		found[key].at += " (%.1f, %.1f, %.1f)" % [p.x, p.y, p.z]
 
 ## A copy of every solid-looking mesh, for the physics engine to feel.
 func seen_bodies(n: Node, holder: Node3D, skip: Dictionary) -> void:
@@ -126,6 +128,7 @@ func _copy(mesh: Mesh, xf: Transform3D, from: Node, holder: Node3D) -> void:
 	cs.shape = s
 	b.add_child(cs)
 	b.set_meta("from", label(from))
+	b.set_meta("xf", xf)
 	holder.add_child(b)
 
 func label(n: Node) -> String:
@@ -239,7 +242,8 @@ func scan(id: String, r: Round, found: Dictionary) -> void:
 					elif absf(eye.position.y - p.y) > 0.12:
 						note(found, "SINK %.1f %s" % [snappedf(eye.position.y - p.y, 0.1), eye.collider.get_meta("from")], p)
 					for s in see:
-						note(found, "GHOST " + s.collider.get_meta("from"), p)
+						# with v: the place as the model sees it, which is easier to find on something that moves
+						note(found, "GHOST " + s.collider.get_meta("from"), s.collider.get_meta("xf").affine_inverse() * p if verbose else p)
 				elif see.is_empty() and not inside(p + Vector3(0, 0.95, 0)):
 					# stopped by something: is there anything to see within a hand's breadth?
 					probe.radius = 0.55

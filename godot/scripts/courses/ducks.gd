@@ -87,9 +87,11 @@ func _goose(k: Kit) -> void:
 	var tail := CapsuleShape3D.new()
 	tail.radius = 0.42
 	tail.height = 1.5
+	var wings := BoxShape3D.new()
+	wings.size = Vector3(2.5, 0.9, 1.7)
 	var motion := func(_t: float) -> Transform3D: return _goose_xf()
 	var m := k.mover(g, [{"shape": body, "xf": Transform3D(Basis(), Vector3(0, 1.12, -0.1))}, {"shape": neck, "xf": Transform3D(Basis(), Vector3(0, 2.05, 0.8))}, {"shape": top, "xf": Transform3D(Basis(), Vector3(0, 3.35, 0.85))},
-		{"shape": tail, "xf": Transform3D(Basis(Vector3.RIGHT, -0.75), Vector3(0, 1.5, -1.2))}], motion, {"power": 9.5, "up": 0.5}, {"bounce": 9.5, "push": Vector2.ZERO, "off": Vector3.ZERO, "climb": false})
+		{"shape": tail, "xf": Transform3D(Basis(Vector3.RIGHT, -0.75), Vector3(0, 1.5, -1.2))}, {"shape": wings, "xf": Transform3D(Basis(Vector3.RIGHT, 0.42), Vector3(0, 1.45, -0.3))}], motion, {"power": 9.5, "up": 0.5}, {"bounce": 9.5, "push": Vector2.ZERO, "off": Vector3.ZERO, "climb": false})
 	goose.body = m
 	k.add_hazard(motion, [{"c": Vector3(0, 1.4, 0.1), "h": Vector3(1.0, 1.4, 1.3)}], Vector3.ZERO, 30.0)
 
@@ -158,7 +160,7 @@ func _table(k: Kit, d: Array) -> void:
 	t.transform = xf
 	k.root.add_child(t)
 	var top := BoxShape3D.new()
-	top.size = Vector3(6.4, 0.2, 2.8)
+	top.size = Vector3(6.4, 0.2, 3.0)
 	k._add_shape(k.statics, top, xf * Transform3D(Basis(), Vector3(0, 1.15, 0)))
 	for x in [-2.75, 2.75]:
 		for z in [-1.0, 1.0]:
