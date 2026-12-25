@@ -5,6 +5,7 @@ from weighting import (Bones, core, FWD, BACK, spine, mix, sided, trunk, arm, ha
 import body as B
 import cloth as K
 import scarf as F
+from looks import under_him
 
 CAPE = ("cape_r", "cape_m", "cape_l")  # columns of bones down the tail of the scarf
 CAPE_U, CAPE_V = (0.10, 0.5, 0.90), (0.04, 0.17, 0.32, 0.47, 0.63, 0.80, 0.98)
@@ -111,10 +112,11 @@ HAIR_SWAY = {"hair_top": .35, "hair_back": .6, "hair_side_l": .7, "hair_side_r":
 # Balls the cloth keeps clear of: place at rest, the bones that carry it, radius.
 SOLIDS = [((34, 2, 240), {"thigh": .45, "pelvis": .55}, 48), ((44, 2, 200), {"thigh": .85, "pelvis": .15}, 50), ((51, 2, 165), {"thigh": .75, "calf": .25}, 50), ((55, 4, 140), {"calf": .6, "thigh": .4}, 43),
           ((62, 12, 95), {"calf": 1}, 30), ((70, 8, 40), {"foot": 1}, 28)]
+SOLIDS = [(tuple(under_him(p)), by, r) for p, by, r in SOLIDS]
 NEAR_HANDS = ("Pouch", "Coat_Front", "Coat_Back", "Banner", "Trousers", "Belts", "Shirt", "Vest")
 UNDER, PANELS = "Trousers", {"Coat_Front": "skirt_", "Coat_Back": "tail", "Banner": "skirt_front"}  # what lies on what, by which chains
 BEHIND = ("Coat_Back", "Belts", "Vest")  # what the tail of the scarf lies on
 SIDEWAYS = 10  # how far a panel may swing to the side of where its thigh takes it
-STRAIGHT = 9  # degrees the feet turn in from the rest pose when he moves
-NARROW = 18  # how much closer the feet stand in the actions than in the rest pose
+STRAIGHT = 7  # degrees the feet turn in from the rest pose when he moves
+NARROW = 16  # how much closer the feet stand in the actions than in the rest pose
 LOOSE = "tail of the scarf, coat, banner, pouch, hair"

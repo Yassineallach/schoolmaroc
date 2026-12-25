@@ -2,7 +2,7 @@
 import numpy as np
 from lib import Mesh, smooth, spline, even, unit, normals, tube
 from sew import cast, triangles, around
-from body import WRIST, ELBOW, HAND, ANKLE
+from body import WRIST, ELBOW, HAND
 import body as B
 import cloth as K
 from cloth import on, rounded, TAU

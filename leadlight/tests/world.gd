@@ -424,8 +424,11 @@ func _hero() -> void:
 	check(now.call() == "Idle", "the hero stands at first")
 	h.sprint(5.2)
 	check(now.call() == "Sprint" and h._moves.speed_scale > 1.0, "the hero runs as fast as he goes")
+	h.sprint(2.4)
+	check(now.call() == "Run" and is_equal_approx(h._moves.speed_scale, 1.0), "the hero jogs when he goes slower")
 	h.stand()
 	check(now.call() == "Idle", "the hero stops")
+	_planted(h)
 	h.leap(0.3, 0.62)
 	check(now.call() == "Jump", "the hero jumps")
 	h.leap(0.9, 0.62)
@@ -440,6 +443,36 @@ func _hero() -> void:
 	h.stand()
 	check(not h._moves.is_playing(), "the hero rests with reduced motion")
 	h.queue_free()
+
+
+## While he runs, the ball of a foot that bears him keeps its place on the ground, and his knees fold forward.
+func _planted(h: Hero) -> void:
+	var s: Skeleton3D = h._body.find_child("Skeleton3D", true, false)
+	var at := func(id: String) -> Vector3: return s.global_transform * s.get_bone_global_pose(s.find_bone(id)).origin
+	for clip: String in Hero.GROUND:
+		var slip := 0.0
+		var stood := 0
+		var side := 0.0
+		for foot: String in ["_l", "_r"]:
+			var landed := Vector3.INF
+			for i in 60:
+				var t := h._moves.get_animation(clip).length * i / 60.0
+				h._moves.play(clip, 0)
+				h._moves.seek(t, true)
+				var ball: Vector3 = at.call("ball" + foot) + Vector3(0, 0, Hero.GROUND[clip] * t)
+				if ball.y > 0.04:
+					landed = Vector3.INF
+				elif landed == Vector3.INF:
+					landed = ball
+				else:
+					slip = maxf(slip, Vector2(ball.x, ball.z).distance_to(Vector2(landed.x, landed.z)))
+					stood += 1
+				var hip: Vector3 = at.call("thigh" + foot)
+				side = maxf(side, absf(at.call("calf" + foot).x - hip.x))
+		check(stood > 16 and slip < 0.025, "%s: a foot on the ground does not slide: %.3f in %d looks" % [clip, slip, stood])
+		check(side < 0.09, "%s: the knees stay before the hips: %.3f" % [clip, side])
+	h._moves.stop()
+	h.stand()
 
 
 ## Hair and cloth lag behind a sudden stop, keep within bounds, stay off the arms and come to rest.

@@ -1,6 +1,7 @@
 """The body under the clothes: trunk, arms and legs in a plain base layer, and the hands."""
 import functools
 import numpy as np
+import looks
 from lib import Mesh, smooth, spline, subdivided, tube, unit
 from sew import cast, triangles
 from looks import BALL as BALL_EYE, HIP, KNEE, ANKLE, BALL_JOINT as BALL, TOE, CLAV, SHOULDER, ELBOW, WRIST, HAND, HAND_SIZE, TRUNK, ARM_R, LEG_R
@@ -38,8 +39,11 @@ def arm():
 
 
 def leg():
-    return limb([HIP + [0, 0, 6], HIP + [2, 0, -10], (HIP + KNEE) / 2, KNEE, (KNEE + ANKLE) / 2 + [0, 3, 6], ANKLE, ANKLE + [1, -2, -20]],
-                LEG_R)
+    end = getattr(looks, "LEG_END", None)
+    low = [ANKLE, ANKLE + [1, -2, -20]]
+    if end:  # inside tall boots it stops above the ankle, or it would show there when the foot bends
+        low = [ANKLE + (KNEE - ANKLE) * (z - ANKLE[2]) / (KNEE[2] - ANKLE[2]) for z in (end + 8, end)]
+    return limb([HIP + [0, 0, 6], HIP + [2, 0, -10], (HIP + KNEE) / 2, KNEE, (KNEE + ANKLE) / 2 + [0, 3, 6], *low], LEG_R)
 
 
 def facing(m):

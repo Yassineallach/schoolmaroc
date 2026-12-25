@@ -5,11 +5,11 @@ import os
 import bpy
 import numpy as np
 from mathutils import Matrix, Quaternion, Vector
-from scipy.interpolate import CubicSpline
 from lib import SCALE, calm, slowed, smooth
 import body as B
 import clearance
 import drape
+import gait as G
 import lining
 import skeleton as S
 from looks import FOOT_ENDS
@@ -18,12 +18,26 @@ FPS = 30
 REST = dict(
     px=0, py=0, pz=0, prx=0, pry=0, prz=0,  # pelvis: place in pixels, then lean, turn, tilt in degrees
     sx=0, sy=0, sz=0, hx=0, hy=0, hz=0,  # spine and head
-    lux=.50, luy=.03, luz=-.86, lfx=.36, lfy=-.22, lfz=-.90, lhx=8, lc=.25, lcl=0,  # left arm: upper, lower, hand, curl, collarbone
-    rux=.50, ruy=.03, ruz=-.86, rfx=.36, rfy=-.22, rfz=-.90, rhx=8, rc=.25, rcl=0,  # right arm, as if it were the left
+    lux=.36, luy=.05, luz=-.93, lfx=.20, lfy=-.34, lfz=-.92, lhx=6, lc=.32, lcl=0, lcf=0,  # left arm: upper, lower, hand, curl, collarbone up and forward
+    rux=.36, ruy=.05, ruz=-.93, rfx=.20, rfy=-.34, rfz=-.92, rhx=6, rc=.32, rcl=0, rcf=0,  # right arm, as if it were the left
     lx=0, ly=0, lz=0, lp=0, lt=0, lyaw=0, rx=0, ry=0, rz=0, rp=0, rt=0, ryaw=0,  # feet: place, pitch, toes, turn
     kl=0, kr=0,  # knees outward
     Blink=0, Smile=0, Jaw_Open=0, Brows_Up=0, Brows_Down=0, Eyes_Wide=0, Eyes_Squint=0, Pout=0, Brows_Angry=0, Brows_Sad=0, look_x=0, look_z=0)
 TAU = 2 * np.pi
+CURVE = dict(pelvis=2.5, spine_01=-5, spine_02=1, spine_03=5, neck_01=6, head=-9)  # the back in an upright S, in degrees
+# At ease: the weight on his left leg, that hip higher and the shoulder over it lower, the other foot out and ahead.
+STAND = {**REST, **dict(px=9, pz=-2, pry=-3, prz=2.6, sz=-4.2, sy=4, hz=2.4, hy=-2, sx=.5, lx=-1, ly=3, rx=5, ry=-11, lyaw=4, ryaw=11, kr=4,
+                        lux=.34, luy=.09, lfx=.16, lfy=-.30, rux=.38, ruy=.0, rfx=.17, rfy=-.44, lc=.30, rc=.38)}
+
+
+def arm(side, swing, out, elbow, inward):
+    """An arm by its angles: the upper arm forward and away from the body, the elbow, and the forearm across the chest."""
+    s, o, e, i = np.radians((swing, out, elbow, inward))
+    u = np.array([np.sin(o), -np.sin(s) * np.cos(o), -np.cos(s) * np.cos(o)])
+    w = np.cos(i) * np.array([0, -np.cos(s), np.sin(s)]) - np.sin(i) * np.array([1.0, 0, 0])
+    w = w - u * (w @ u)
+    f = np.cos(e) * u + np.sin(e) * w / np.linalg.norm(w)
+    return {side + a + c: float(v) for a, d in (("u", u), ("f", f)) for c, v in zip("xyz", d)}
 
 
 def ease(t):
@@ -32,7 +46,7 @@ def ease(t):
 
 def keyed(keys):
     """keys: list of (time from 0 to 1, pose). Gives a function of time."""
-    ks = [(t, {**REST, **p}) for t, p in keys]
+    ks = [(t, {**REST, **p} if p else STAND) for t, p in keys]
 
     def f(t):
         for (a, p), (b, q) in zip(ks[:-1], ks[1:]):
@@ -44,10 +58,55 @@ def keyed(keys):
 
 
 def idle(t):
-    w = np.sin(TAU * t)
+    w, slow = np.sin(TAU * t), np.sin(TAU * t + 1)
     blink = np.exp(-((t - 0.62) / 0.018) ** 2)
-    return {**REST, "pz": -1.5 + 0.9 * w, "sx": 1.2 - 1.4 * w, "hx": -0.8 + 1.0 * np.sin(TAU * t - 0.6), "hz": 1.5 * np.sin(TAU * t + 1), "lcl": 1.5 * w, "rcl": 1.5 * w,
-            "lux": .47 + .015 * w, "rux": .47 + .015 * w, "Blink": float(blink), "Smile": 0.25, "px": 1.2 * np.sin(TAU * t + 0.5)}
+    k = STAND
+    return {**k, "pz": k["pz"] - .5 + .6 * w, "px": k["px"] + 1.4 * slow, "prz": k["prz"] + .3 * slow, "sx": k["sx"] - 1.3 * w, "sz": k["sz"] - .4 * slow, "hx": 1.0 * np.sin(TAU * t - .6),
+            "hz": k["hz"] + 1.2 * np.sin(TAU * t + 2), "hy": k["hy"] + 1.5 * np.sin(TAU * t + 2.4), "lcl": 1.6 * w, "rcl": 1.6 * w, "luy": k["luy"] + .02 * slow, "ruy": k["ruy"] - .02 * slow,
+            "lfy": k["lfy"] - .02 * w, "rfy": k["rfy"] - .02 * w, "Blink": float(blink), "Smile": .25}
+
+
+def upper(t, lag, swing, ahead, out, elbow, more, inward, shoulder):
+    """Both arms against the legs: how far they swing, about which angle, and how the elbow closes in front."""
+    p = {}
+    for s, k in (("l", -np.cos(TAU * (t - lag))), ("r", np.cos(TAU * (t - lag)))):
+        p.update(arm(s, ahead + swing * k, out, elbow + more * k, inward * (.6 + .4 * k)))
+        p[s + "cf"] = shoulder * k
+    return p
+
+
+def walking(t):
+    w, c = np.cos(TAU * (t - .02)), np.cos(2 * TAU * (t - .08))
+    side = np.sin(TAU * (t - .04))  # 1 over the left foot
+    p = {**REST, **upper(t, .03, 21, 2, 18, 24, 8, 12, 4)}
+    p.update(pz=-4 - 1.8 * c, px=5 * side, prx=2.5, pry=-6 * w, prz=2.6 * side, sx=2, sy=10 * w, sz=-3.4 * side, hx=-1.5 + .8 * c, hy=-4 * w, hz=.8 * side, Smile=.2)
+    return p
+
+
+def jogging(t):
+    w, bob, side = np.cos(TAU * (t - .02)), -np.cos(2 * TAU * (t - .165)), np.sin(TAU * (t - .02))
+    p = {**REST, **upper(t, .04, 28, -4, 19, 78, 10, 24, 6)}
+    p.update(pz=-6 + 6.5 * bob, px=3.5 * side, prx=5, pry=-7 * w, prz=2.6 * side, sx=4 - bob, sy=14 * w, sz=-3 * side, hx=-6 + bob, hy=-7 * w, hz=.4 * side, lc=.7, rc=.7, Jaw_Open=.08)
+    return p
+
+
+def sprinting(t):
+    w, bob, side = np.cos(TAU * (t - .02)), -np.cos(2 * TAU * (t - .125)), np.sin(TAU * (t - .0))
+    p = {**REST, **upper(t, .03, 38, -9, 19, 82, 14, 24, 9)}
+    p.update(pz=-4 + 7 * bob, px=3 * side, prx=6.5, pry=-9 * w, prz=3 * side, sx=6 - 1.5 * bob, sy=18 * w, sz=-3.4 * side, hx=-11 + 1.5 * bob, hy=-9 * w, hz=.4 * side, lc=.75, rc=.75, Smile=.25, Brows_Down=.1)
+    return p
+
+
+# The ground they cover in one round, in pixels. Hero.gd knows the last two in metres.
+PACE = dict(Walk=270, Run=490, Sprint=704)
+TILT = CURVE["pelvis"]
+WALK = G.Gait(walking, PACE["Walk"], .60, -69, 40, [(0, -17), (.16, 0), (.50, 0), (.76, 14), (1, 48)],
+              [(.70, 9, 62, 6), (.80, 27, 58, 1), (.91, 31, 25, 1)], TILT)
+RUN = G.Gait(jogging, PACE["Run"], .33, -54, 37, [(0, -8), (.16, 0), (.44, 0), (.72, 20), (1, 54)],
+             [(.46, -6, 80, 14), (.60, 19, 96, 4), (.76, 42, 70, 2), (.90, 40, 30, 3)], TILT)
+SPRINT = G.Gait(sprinting, PACE["Sprint"], .24, -49, 36, [(0, -5), (.14, 0), (.40, 0), (.70, 22), (1, 58)],
+                [(.36, -12, 84, 18), (.48, 8, 114, 10), (.61, 38, 108, 4), (.75, 56, 74, 3), (.88, 47, 34, 5)], TILT)
+walk, run, sprint = WALK.pose, RUN.pose, SPRINT.pose
 
 
 def step(t, reach, lift, hold):
@@ -61,85 +120,39 @@ def step(t, reach, lift, hold):
 
 
 def gait(t, reach, lift, hold, toe, heel):
+    """The short steps of someone who pushes."""
     y, z, k = step(t, reach, lift, hold)
     if k < 1:
         pitch = -heel * np.clip(1 - k / 0.18, 0, 1) + toe * ease(np.clip((k - 0.62) / 0.38, 0, 1))
-        toes = pitch if k > 0.6 else 0
-        # On the ball of the foot the ankle rises.
-        z = 0.52 * max(pitch, 0)
-    else:
-        j = k - 1
-        pitch = toe * (1 - ease(np.clip(j / 0.55, 0, 1))) - heel * ease(np.clip((j - 0.55) / 0.45, 0, 1))
-        toes, z = 0, z + 0.52 * toe * (1 - ease(np.clip(j / 0.4, 0, 1)))
-    return y, z, pitch, toes
+        return G.rolled(np.array([0, y, B.ANKLE[2]]), pitch)[1], 0.0, pitch, max(pitch, 0)
+    j = k - 1
+    pitch = toe * (1 - ease(np.clip(j / 0.55, 0, 1))) - heel * ease(np.clip((j - 0.55) / 0.45, 0, 1))
+    return G.rolled(np.array([0, y, B.ANKLE[2]]), pitch)[1], z, pitch, toe * (1 - smooth(0, .4, j))
 
 
-def walk(t):
-    p = dict(REST)
-    for s, off in (("l", 0.0), ("r", 0.5)):
-        y, z, pit, toe = gait(t + off, 30, 15, 0.58, 34, 18)
-        p.update({s + "x": -9, s + "y": y, s + "z": z, s + "p": pit, s + "t": toe})
-    w, c = np.cos(TAU * t), np.cos(2 * TAU * t)
-    p.update(pz=-6.5 - 2.2 * np.cos(2 * TAU * (t - 0.02)), px=2.5 * np.sin(TAU * t + 0.3), prx=2, pry=-6 * w, prz=2.0 * np.sin(TAU * t), sx=2, sy=11 * w, hy=-5 * w, hx=1 + 1.2 * c, Smile=0.2)
-    p.update(lux=.46, luy=.02 - .40 * -w, luz=-.88, lfx=.30, lfy=-.32 + .28 * w, lfz=-.86)
-    p.update(rux=.46, ruy=.02 - .40 * w, ruz=-.88, rfx=.30, rfy=-.32 - .28 * w, rfz=-.86)
-    return p
+FEET = {k: STAND[k] for k in ("lx", "ly", "lyaw", "rx", "ry", "ryaw")}
 
 
-def run(t):
-    p = dict(REST)
-    for s, off in (("l", 0.0), ("r", 0.5)):
-        y, z, pit, toe = gait(t + off, 46, 44, 0.40, 52, 6)
-        p.update({s + "x": -12, s + "y": y - 4, s + "z": z, s + "p": pit, s + "t": toe})
-    w = np.cos(TAU * t)
-    air = np.cos(2 * TAU * (t - 0.45))
-    p.update(pz=-9 + 6 * air, prx=9, pry=-9 * w, sx=8, sy=17 * w, hx=-9, hy=-7 * w, lc=.75, rc=.75, Eyes_Squint=0.1, Jaw_Open=0.12, Brows_Down=0.3)
-    p.update(lux=.44, luy=.06 + .52 * w, luz=-.80, lfx=.10, lfy=-.80 + .25 * w, lfz=-.10 - .50 * w - .1)
-    p.update(rux=.44, ruy=.06 - .52 * w, ruz=-.80, rfx=.10, rfy=-.80 - .25 * w, rfz=-.10 + .50 * w - .1)
-    return p
+def heel(side, deg):
+    """The heel comes up and the ball of the foot stays where it is."""
+    y = G.rolled(np.array([0, 0, B.ANKLE[2]]), deg)[1]
+    return {side + "y": STAND[side + "y"] + y, side + "p": deg, side + "t": deg}
 
 
-# The foot of a running leg from landing to landing: when, how far back, how high, pitch. It lands ahead of
-# him, pushes off behind, kicks up its heel, and the knee brings it through high.
-HOLD_RUN, LAND, OFF = 0.25, -66, 96
-PUSH = (OFF - LAND) / HOLD_RUN
-SWING = np.array([(HOLD_RUN, OFF, 0, 50), (.36, 122, 52, 78), (.50, 70, 88, 72), (.64, -22, 84, 34), (.78, -86, 58, 4), (.90, -98, 24, -10), (1, LAND, 0, -4)])
-THROUGH = CubicSpline(SWING[:, 0], SWING[:, 1:], bc_type=((1, (PUSH, 200, 260)), (1, (PUSH, -120, 40))))
-
-
-def stride(t):
-    t = t % 1
-    if t > HOLD_RUN:
-        y, z, pitch = THROUGH(t)
-        return y, max(z, 0), pitch, max(0, 50 * (1 - (t - HOLD_RUN) / .10))
-    pitch = -4 * max(0, 1 - t / .05) + 50 * ease(np.clip((t - .12) / (HOLD_RUN - .12), 0, 1))
-    return LAND + PUSH * t, 0, pitch, max(pitch, 0)
-
-
-def sprint(t):
-    """The run of the game, at the pace he crosses the islands."""
-    p = run(t)
-    for s, off in (("l", 0.0), ("r", 0.5)):
-        y, z, pit, toe = stride(t + off)
-        p.update({s + "x": -19, s + "y": y, s + "z": z, s + "p": pit, s + "t": toe})
-    w = np.cos(TAU * (t + .07))
-    bob = -np.cos(2 * TAU * (t - .13))
-    p.update(pz=-13 + 13 * bob, px=4 * np.sin(TAU * (t + .12)), prx=11, pry=-10 * w, prz=2.5 * np.sin(TAU * (t + .12)), sx=9 - 2 * bob, sy=20 * w, hx=-13 + 2 * bob, hy=-9 * w, Smile=.25, Brows_Down=.1)
-    p.update(luy=.02 + .62 * w, lfy=-.74 + .30 * w, lfz=-.12 - .52 * w, ruy=.02 - .62 * w, rfy=-.74 - .30 * w, rfz=-.12 + .52 * w)
-    return p
-
-
-CROUCH = dict(pz=-62, py=8, prx=24, sx=18, hx=-26, lx=2, rx=2, ly=-8, ry=16, rp=26, rt=26, rz=12, kl=26, kr=26, lux=.42, luy=-.35, luz=-.80, lfx=.02, lfy=-.72, lfz=-.60, rux=.50, ruy=-.10, ruz=-.80,
-              rfx=.10, rfy=-.62, rfz=-.72)
-AIR = dict(pz=34, prx=6, sx=-2, hx=-8, ly=-26, lz=52, lp=14, ry=22, rz=30, rp=40, lux=.80, luy=-.15, luz=.12, lfx=.66, lfy=-.40, lfz=.45, rux=.80, ruy=.15, ruz=.05, rfx=.70, rfy=-.35, rfz=.40, lc=.1,
-           rc=.1, Eyes_Wide=.4, Jaw_Open=.35, Smile=.3, Brows_Up=.5)
-DIP = dict(pz=-34, prx=20, sx=12, hx=-14, py=6, kl=8, kr=8, lux=.45, luy=.60, luz=-.68, lfx=.30, lfy=.40, lfz=-.86, rux=.45, ruy=.60, ruz=-.68, rfx=.30, rfy=.40, rfz=-.86, Brows_Down=.4)
+CROUCH = {**FEET, **heel("l", 34), **heel("r", 12), **dict(pz=-66, py=7, px=2, prx=15, sx=13, hx=-16, kl=17, kr=16, lux=.42, luy=-.35, luz=-.80, lfx=.02, lfy=-.72, lfz=-.60, rux=.50, ruy=-.10, ruz=-.80,
+                                                           rfx=.10, rfy=-.62, rfz=-.72)}
+# In the air one knee is up and the other leg trails, the arms against them.
+AIR = {**arm("l", -30, 58, 46, -10), **arm("r", 98, 36, 48, 6),
+       **dict(pz=34, prx=7, pry=8, sx=3, sy=-12, hx=-9, hy=4, lx=2, ly=-56, lz=82, lp=18, rx=0, ry=60, rz=56, rp=62, rt=8, lcf=-6, rcf=8, rcl=5, lc=.2, rc=.2, Eyes_Wide=.4, Jaw_Open=.35, Smile=.3, Brows_Up=.5)}
+DIP = {**FEET, **dict(pz=-34, prx=16, sx=9, hx=-12, py=9, kl=6, kr=6, lux=.45, luy=.60, luz=-.68, lfx=.30, lfy=.40, lfz=-.86, rux=.45, ruy=.60, ruz=-.68, rfx=.30, rfy=.40, rfz=-.86, Brows_Down=.4)}
 # Arms that swing far back would hook the cape on the way up.
-WIND = {**DIP, "luy": -.10, "ruy": -.10, "luz": -.86, "ruz": -.86, "lux": .44, "rux": .44, "lfy": -.10, "rfy": -.10}
-jump = keyed([(0, {}), (.32, WIND), (.60, {**AIR, "pz": 16, "lz": 6, "rz": 2, "lp": 42, "rp": 46, "ly": 4, "ry": 10}), (.82, AIR), (1, {**AIR, "pz": 38})])
+WIND = {**DIP, **arm("l", -14, 25, 30, 0), **arm("r", -14, 25, 30, 0)}
+RISE = {**AIR, **heel("l", 42), **heel("r", 48), **dict(pz=15, lz=0, rz=0, lx=STAND["lx"], rx=STAND["rx"], sx=0, prx=5)}
+jump = keyed([(0, {}), (.32, WIND), (.58, RISE), (.84, AIR), (1, {**AIR, "pz": 38})])
 FRONT = dict(luy=-.42, ruy=-.34, lux=.62, rux=.62, luz=-.62, ruz=-.62, lfx=.30, rfx=.30, lfy=-.62, rfy=-.58, lfz=-.62, rfz=-.62)  # hands inside the opening of the cape
-land = keyed([(0, {**AIR, "pz": 30, "lz": 24, "rz": 22, "ry": 6, "ly": -8, "rp": 24}), (.25, {**DIP, **FRONT, "pz": -8, "lux": .8, "luz": -.25, "rux": .8, "ruz": -.25}),
-              (.45, {**DIP, **FRONT, "pz": -46, "Blink": .5}), (.75, dict(pz=-10, prx=5, sx=4)), (1, {})])
+DROP = {**AIR, **FEET, **dict(pz=30, lz=38, rz=36, lp=16, rp=14, rt=0, pry=0, sy=0, hy=0, kl=4, kr=4)}
+land = keyed([(0, DROP), (.25, {**DIP, **arm("l", 30, 48, 45, 10), **arm("r", 38, 46, 45, 10), "pz": -10}),
+              (.45, {**DIP, **FRONT, "pz": -46, "Blink": .5}), (.75, {**STAND, "pz": -9, "prx": 4, "sx": 3}), (1, {})])
 
 
 def turn(t):
@@ -176,11 +189,11 @@ def climb(t):
     return p
 
 
-REACH = dict(rux=.30, ruy=-.86, ruz=.42, rfx=.05, rfy=-.88, rfz=.46, rhx=-6, rc=.08, rcl=14, sx=4, sy=16, hy=-8, hx=-14, prx=5, ly=-14, ry=12, rp=14, rt=14, rz=6, pz=-3, Eyes_Wide=.3, Jaw_Open=.12, look_z=8,
-             lux=.55, luy=.22, luz=-.80)
+REACH = dict(rux=.30, ruy=-.86, ruz=.42, rfx=.05, rfy=-.88, rfz=.46, rhx=-6, rc=.08, rcl=14, sx=4, sy=16, hy=-8, hx=-14, prx=5, pz=-3, px=-3, Eyes_Wide=.3, Jaw_Open=.12, look_z=8,
+             lux=.45, luy=.22, luz=-.86, **{**FEET, **heel("l", 14)})
 reach = keyed([(0, {}), (.45, REACH), (.7, {**REACH, "rfy": -.92, "sy": 18}), (1, {})])
-DOWN = {**CROUCH, "pz": -80, "prx": 33, "sx": 34, "hx": -10, "rux": .26, "ruy": -.88, "ruz": -.55, "rfx": -.05, "rfy": -.80, "rfz": -.62, "rhx": 0, "rc": .1, "lux": .5, "luy": -.45, "luz": -.74, "lfx": -.3, "lfy": -.8, "lfz": -.5}
-HOLD = dict(rux=.34, ruy=-.45, ruz=-.82, rfx=-.10, rfy=-.92, rfz=.30, rhx=-10, rc=.7, hx=16, hy=-6, look_z=-6, Smile=.5, Brows_Up=.4)
+DOWN = {**CROUCH, "pz": -80, "py": 12, "prx": 30, "sx": 32, "hx": -10, "rux": .26, "ruy": -.88, "ruz": -.55, "rfx": -.05, "rfy": -.80, "rfz": -.62, "rhx": 0, "rc": .1, "lux": .5, "luy": -.45, "luz": -.74, "lfx": -.3, "lfy": -.8, "lfz": -.5}
+HOLD = dict(**FEET, rux=.34, ruy=-.45, ruz=-.82, rfx=-.10, rfy=-.92, rfz=.30, rhx=-10, rc=.7, hx=16, hy=-6, look_z=-6, Smile=.5, Brows_Up=.4)
 pick_up = keyed([(0, {}), (.38, DOWN), (.5, {**DOWN, "rc": .8}), (.85, HOLD), (1, HOLD)])
 
 
@@ -196,16 +209,16 @@ def push(t):
     return p
 
 
-GRAB = dict(rux=.24, ruy=-.88, ruz=.30, rfx=-.16, rfy=-.90, rfz=.34, rc=.9, rhx=0, lux=.16, luy=-.90, luz=.22, lfx=-.24, lfy=-.90, lfz=.30, lc=.9, lhx=0, prx=8, sx=6, ly=-16, ry=16, rp=10, rt=10, rz=4, pz=-5, hx=-8)
-PULL = {**GRAB, **dict(ruy=-.30, ruz=-.86, rux=.42, rfx=-.20, rfy=-.90, rfz=-.12, luy=-.34, luz=-.84, lux=.36, lfx=-.28, lfy=-.90, lfz=-.12, prx=-8, py=16, pz=-26, sx=2, hx=2, Brows_Angry=.5, Eyes_Squint=.3)}
+GRAB = dict(rux=.24, ruy=-.88, ruz=.30, rfx=-.16, rfy=-.90, rfz=.34, rc=.9, rhx=0, lux=.16, luy=-.90, luz=.22, lfx=-.24, lfy=-.90, lfz=.30, lc=.9, lhx=0, prx=8, sx=6, pz=-5, hx=-8, **{**FEET, **heel("l", 10)})
+PULL = {**GRAB, **FEET, "lp": 0, "lt": 0, **dict(ruy=-.30, ruz=-.86, rux=.42, rfx=-.20, rfy=-.90, rfz=-.12, luy=-.34, luz=-.84, lux=.36, lfx=-.28, lfy=-.90, lfz=-.12, prx=-8, py=16, pz=-26, sx=2, hx=2, Brows_Angry=.5, Eyes_Squint=.3)}
 pull_lever = keyed([(0, {}), (.28, GRAB), (.38, GRAB), (.68, PULL), (.8, PULL), (1, {})])
-LOOK = dict(prx=16, sx=16, hx=4, hz=8, pz=-10, py=8, ly=-14, ry=12, rp=10, rt=10, rz=5, rux=.30, ruy=-.50, ruz=-.80, rfx=-.52, rfy=-.52, rfz=.68, rhx=22, rc=.55, lux=.50, luy=-.06, luz=-.85, lfx=.05, lfy=-.35, lfz=-.92,
+LOOK = dict(prx=16, sx=16, hx=4, hz=8, pz=-10, py=4, **{**FEET, **heel("l", 10)}, rux=.30, ruy=-.50, ruz=-.80, rfx=-.52, rfy=-.52, rfz=.68, rhx=22, rc=.55, lux=.50, luy=-.06, luz=-.85, lfx=.05, lfy=-.35, lfz=-.92,
             Eyes_Squint=.2, Brows_Down=.3, look_z=-10)
 inspect = keyed([(0, {}), (.3, LOOK), (.6, {**LOOK, "hz": -7, "hy": 9, "look_x": -8, "Brows_Down": 0, "Brows_Up": .7, "Eyes_Squint": 0}), (1, {**LOOK, "hz": 4})])
 crouch = keyed([(0, {}), (.45, CROUCH), (1, CROUCH)])
 
 ACTIONS = {  # name -> function of time, frames, loops
-    "Idle": (idle, 90, True), "Walk": (walk, 30, True), "Run": (run, 20, True), "Sprint": (sprint, 15, True), "Jump": (jump, 26, False), "Land": (land, 26, False), "Turn_Left": (turn, 30, False), "Crouch": (crouch, 30, False),
+    "Idle": (idle, 90, True), "Walk": (walk, 28, True), "Run": (run, 20, True), "Sprint": (sprint, 15, True), "Jump": (jump, 26, False), "Land": (land, 26, False), "Turn_Left": (turn, 30, False), "Crouch": (crouch, 30, False),
     "Climb": (climb, 40, True), "Reach": (reach, 50, False), "Pick_Up": (pick_up, 56, False), "Push": (push, 40, True), "Pull_Lever": (pull_lever, 60, False), "Inspect": (inspect, 80, False)}
 
 
@@ -244,29 +257,37 @@ class Puppet:
         q = par.to_3x3().col[1].rotation_difference(d)
         b.rotation_quaternion = (par.to_3x3().normalized().inverted() @ q.to_matrix() @ par.to_3x3().normalized()).to_quaternion()
 
+    def knee(self, p, s, m, ankle):
+        """A place before the knee, square to the line from hip to ankle, so that the leg folds the way the foot looks."""
+        h = G.hip({**p, "prx": p["prx"] + CURVE["pelvis"]}, m)
+        out = np.radians((3 + 1.2 * p["k" + s] + .5 * p[s + "yaw"]) * m + p["pry"] * .5)
+        look, d = np.array([np.sin(out), -np.cos(out), 0]), ankle - h
+        d = d / np.linalg.norm(d)
+        to = look - d * (look @ d)
+        return h + d * G.L1 + 110 * to / np.linalg.norm(to)
+
     def body(self, p):
         pb, r = self.pb, np.radians
         pb["pelvis"].location = (p["px"] * SCALE, p["pz"] * SCALE, -p["py"] * SCALE)
-        pb["pelvis"].rotation_euler = (r(p["prx"]), r(p["pry"]), r(p["prz"]))
+        pb["pelvis"].rotation_euler = (r(p["prx"] + CURVE["pelvis"]), r(p["pry"]), r(p["prz"]))
         for n, k in (("spine_01", .3), ("spine_02", .35), ("spine_03", .35)):
-            pb[n].rotation_euler = (r(p["sx"] * k), r(p["sy"] * k), r(p["sz"] * k))
+            pb[n].rotation_euler = (r(p["sx"] * k + CURVE[n]), r(p["sy"] * k), r(p["sz"] * k))
         for n, k in (("neck_01", .4), ("head", .6)):
-            pb[n].rotation_euler = (r(p["hx"] * k), r(p["hy"] * k), r(p["hz"] * k))
+            pb[n].rotation_euler = (r(p["hx"] * k + CURVE[n]), r(p["hy"] * k), r(p["hz"] * k))
         face = pb["ctrl_face"]
         for k in ("Blink", "Smile", "Jaw_Open", "Brows_Up", "Brows_Down", "Eyes_Wide", "Eyes_Squint", "Pout", "Brows_Angry", "Brows_Sad"):
             face[k] = float(np.clip(p[k], 0, 1))
         pb["ctrl_eyes"].location = (p["look_x"] * 6 * SCALE, 0, p["look_z"] * 4 * SCALE)
         for s, e in (("l", "_l"), ("r", "_r")):
             m = 1 if s == "l" else -1
-            pb["clavicle" + e].rotation_euler = (0, 0, r(p[s + "cl"]) * m)
+            pb["clavicle" + e].rotation_euler = (r(p[s + "cf"]), 0, r(p[s + "cl"]) * m)
             bone = self.rest["ctrl_foot" + e]
             at = Vector(((p[s + "x"] - S.NARROW) * m * SCALE, p[s + "y"] * SCALE, clear(p[s + "z"], r(p[s + "p"]), r(p[s + "t"])) * SCALE))
             turn = Matrix.Rotation(r(p[s + "yaw"] - S.STRAIGHT) * m, 3, "Z") @ Matrix.Rotation(r(p[s + "p"]), 3, "X")
             pb["ctrl_foot" + e].matrix_basis = bone.inverted() @ (Matrix.Translation(at + bone.translation) @ turn.to_4x4() @ bone.to_3x3().to_4x4())
             pb["ball" + e].rotation_euler = (r(p[s + "t"]), 0, 0)
             pole = self.rest["ctrl_knee" + e]
-            yaw = Matrix.Rotation(r(p["pry"] * 0.5 + p[s + "yaw"] * m * 0.5), 3, "Z")
-            q = yaw @ (pole.translation + Vector(((p["k" + s] * 2.2 + (p[s + "x"] - S.NARROW) * .5) * m * SCALE, p[s + "y"] * .5 * SCALE - .1, p[s + "z"] * .6 * SCALE)))
+            q = Vector((self.knee(p, s, m, np.array(at + bone.translation) / SCALE) * SCALE).tolist())
             pb["ctrl_knee" + e].matrix_basis = pole.inverted() @ Matrix.Translation(q) @ pole.to_3x3().to_4x4()
         self.update()
         for part, keys in (("upperarm", "u"), ("lowerarm", "f")):
@@ -520,9 +541,9 @@ def give(p, room, i):
     """Swings the arms away from the clothes as clearance.py asks for frame i."""
     p = dict(p)
     for s, (way, w) in room.items():
-        for c, k in zip("xyz", way):
-            p[s + "u" + c] += k * w[i]
-            p[s + "f" + c] += k * w[i] * clearance.FOREARM
+        for c, u, f in zip("xyz", *way):
+            p[s + "u" + c] += u * w[i]
+            p[s + "f" + c] += f * w[i]
     return p
 
 
@@ -578,7 +599,7 @@ def make(rig, parts, only=None):
     rooms = side_by_side(arms.solve, looks) if S.NEAR_HANDS else [{}] * len(looks)
     jobs = []
     for (name, (_, frames, loop)), room in zip(todo.items(), rooms):
-        print("%-10s arms give way by %s" % (name, ", ".join("%s %.2f %s" % (s, w.max(), way) for s, (way, w) in room.items())), flush=True)
+        print("%-10s arms give way by %s" % (name, ", ".join("%s %.2f %s" % (s, w.max(), way.tolist()) for s, (way, w) in room.items())), flush=True)
         act = bpy.data.actions.new(name)
         act.use_fake_user = True
         rig.animation_data.action = act

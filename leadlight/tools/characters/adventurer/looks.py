@@ -1,6 +1,6 @@
 """The measures of the Adventurer's head and body. One pixel of his sheet is 1.2876 of these units."""
 import numpy as np
-from lib import bump, unit
+from lib import bump, smooth, unit
 
 # Rings from the crown to below the collar: front y z, side x y z, back y z, squareness of the front.
 RINGS = np.array([
@@ -41,9 +41,13 @@ BLUSH = [((29, -42, 464), (14, 30, 9.5), .5), ((0, -74, 465), (11, 26, 7.5), .8)
 LASH, LASH_LOW, WING = 0.9, 0.7, 0.4
 EAR_DEEP, SMILE = 2.0, 3.0
 
-# Joints of the character's left side. The rig uses the same numbers.
-HIP, KNEE, ANKLE = np.array([22.0, 4, 205]), np.array([56.0, 6, 128]), np.array([69.5, 17, 50])
-BALL_JOINT, TOE = np.array([90.0, -22, 11]), np.array([97.5, -46.5, 9])
+# Joints of the character's left side. The rig uses the same numbers. The knee lies on the line from hip to
+# ankle seen from the front, and before it seen from the side, so that the leg folds forward.
+HIP, KNEE, ANKLE = np.array([32.0, 4, 205]), np.array([43.7, -1.5, 126]), np.array([56.0, 17, 43])
+BALL_JOINT, TOE = np.array([73.0, -23.6, 11]), np.array([78.4, -48.7, 9])
+DRAWN_ANKLE = np.array([69.5, 17, 50])  # where the sheet has it: he stands there with his legs apart
+INWARD, TURNED = DRAWN_ANKLE[0] - ANKLE[0], np.radians(5)
+LEG_END = 62  # height at which the bare leg stops inside the boot
 FOOT_ENDS = 34, 35  # the tip of the toes ahead of the ball, the heel behind the ankle
 CLAV, SHOULDER = np.array([9.0, -4, 396]), np.array([46.0, 5, 384])
 ELBOW, WRIST = np.array([91.0, 9, 332]), np.array([128.0, 7, 290])
@@ -74,3 +78,15 @@ def relief(x, z):
     d += -2.2 * bump(x, z, 19, 488, 12, 11) + 2.6 * bump(x, z, 27, 463, 12, 9) + 1.0 * bump(x, z, 21, 503, 14, 5)
     d += 1.8 * bump(x, z, 0, 452, 12, 7) + 0.9 * bump(x, z, 3, 455.0, 6.0, 1.8) + 1.5 * bump(x, z, 0, 448.6, 7, 2.2)
     return d - 1.3 * bump(x, z, 0, 444.2, 8, 2.2) + 1.6 * bump(x, z, 0, 437.0, 10, 4) - 0.5 * bump(x, z, 0, 459.0, 1.6, 1.8)
+
+
+def under_him(p, foot=False):
+    """Brings what is worn on the legs from the wide stand of the sheet in under the hips. A foot turns forward too."""
+    p = np.array(p, float)
+    side = np.where(p[..., 0] < 0, -1.0, 1.0)
+    x, y = np.abs(p[..., 0]), p[..., 1]
+    if foot:
+        u, v, c, s = x - DRAWN_ANKLE[0], y - DRAWN_ANKLE[1], np.cos(TURNED), np.sin(TURNED)
+        x, y = DRAWN_ANKLE[0] + u * c + v * s, DRAWN_ANKLE[1] - u * s + v * c
+    x = x - INWARD * smooth(203, 140, p[..., 2]) * smooth(0, 22, x)
+    return np.stack([x * side, y, p[..., 2]], -1)

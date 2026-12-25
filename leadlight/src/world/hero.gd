@@ -4,7 +4,7 @@ extends Node3D
 ## His body gives way to every start, stop, turn and landing, and Loose does the same for cloth and hair.
 
 const SIZE := 1.42
-const GROUND := 4.6  # how far the sprint carries him in a second at this size
+const GROUND := {"Run": 2.4, "Sprint": 4.6}  # how far each clip carries him in a second at this size
 
 var _body: Node3D
 var _moves: AnimationPlayer
@@ -73,12 +73,16 @@ func _give(dt: float) -> void:
 	_body.scale = Vector3(1 / sqrt(tall), tall, 1 / sqrt(tall)) * SIZE
 
 
-## The clip keeps to the speed over the ground, so the boots do not slide.
+## The clip keeps to the speed over the ground, so the boots do not slide. Below a sprint he jogs.
 func sprint(speed: float) -> void:
-	if _moves.current_animation != "Sprint":
-		_moves.play("Sprint", 0.12)
-	# Never in slow motion, not even on his first and last step.
-	_moves.speed_scale = maxf(speed / GROUND, 0.8)
+	var now := _moves.current_animation
+	var clip := "Sprint" if speed > (3.1 if now == "Sprint" else 3.5) else "Run"
+	if now != clip:
+		# The same foot stays in front from one clip to the other.
+		var at := _moves.current_animation_position / _moves.current_animation_length if now in GROUND else 0.0
+		_moves.play(clip, 0.12)
+		_moves.seek(at * _moves.current_animation_length)
+	_moves.speed_scale = maxf(speed / GROUND[clip], 0.6)
 
 
 ## Lets a landing or a reach come to its end first.
@@ -88,7 +92,7 @@ func stand() -> void:
 		_moves.play("Idle")
 		_moves.seek(0, true)
 		_moves.pause()
-	elif not _moves.is_playing() or _moves.current_animation in ["Sprint", "Jump"]:
+	elif not _moves.is_playing() or _moves.current_animation in ["Run", "Sprint", "Jump"]:
 		_moves.play("Idle", 0.2)
 
 

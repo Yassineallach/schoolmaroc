@@ -7,11 +7,12 @@ from capsules import arm_shapes
 import body as B
 import skeleton as S
 
-WAYS = np.array([[1, 0, 0], [0.75, -0.65, 0], [0, -1, 0], [0.75, 0.65, 0], [0.6, -0.4, 0.7], [0, -0.7, 0.7]], float)  # directions an arm may give way in, for the left
+# Ways for the upper and the lower arm to give, for the left: the whole arm swings, or mostly the forearm.
+WAYS = [(np.array(u, float), np.array(u, float) * 0.85) for u in ([1, 0, 0], [0.75, -0.65, 0], [0, -1, 0], [0.75, 0.65, 0], [0.6, -0.4, 0.7], [0, -0.7, 0.7])]
+WAYS += [(np.array(f, float) * 0.35, np.array(f, float)) for f in ([1, 0, 0], [0.85, -0.55, 0], [0.4, -0.9, 0])]
 STEP = 0.1
 STEPS = np.arange(0, 1.21, STEP)
 DEEP = 24.0  # further from the cloth than this counts as outside
-FOREARM = 0.85  # how much of it the lower arm follows
 GAP = 0.8
 
 
@@ -55,8 +56,8 @@ class Arms:
         m, e = (1, "_l") if side == "l" else (-1, "_r")
         k = np.array([m, 1, 1.0])
         chest = pose["spine_03"][0]
-        u = unit(np.array([aim[side + "u" + c] for c in "xyz"]) + steps[:, None] * way) * k @ chest.T
-        f = unit(np.array([aim[side + "f" + c] for c in "xyz"]) + steps[:, None] * way * FOREARM) * k @ chest.T
+        u = unit(np.array([aim[side + "u" + c] for c in "xyz"]) + steps[:, None] * way[0]) * k @ chest.T
+        f = unit(np.array([aim[side + "f" + c] for c in "xyz"]) + steps[:, None] * way[1]) * k @ chest.T
         Rc, tc = pose["clavicle" + e]
         U = turn(Rc @ unit((B.ELBOW - B.SHOULDER) * k), u) @ Rc
         elbow = Rc @ (B.SHOULDER * k) + tc + U @ ((B.ELBOW - B.SHOULDER) * k)
@@ -85,7 +86,7 @@ class Arms:
         for side in "lr":
             best = None
             if max(self.depth(p, side, a, WAYS[0], sc, STEPS[:1])[0] for p, a, sc in zip(poses, aims, scenes)) <= 0:
-                out[side] = WAYS[0], np.zeros(len(poses))
+                out[side] = np.array(WAYS[0]), np.zeros(len(poses))
                 continue
             for way in WAYS:
                 w = []
@@ -99,14 +100,14 @@ class Arms:
                         w.append(STEPS[i - 1] + STEP * d[i - 1] / (d[i - 1] - d[i]))
                     else:
                         w.append(STEPS[np.argmin(d)] + 1)
-                cost = np.sum(np.square(w)) * (1 + 2.5 * max(way[2], 0))  # lifted elbows look tense
+                cost = np.sum(np.square(w)) * (way[0] @ way[0] + 0.45 * way[1] @ way[1]) * (1 + 2.5 * max(way[0][2], 0))  # lifted elbows look tense
                 if best is None or cost < best[0] - 1e-6:
                     best = cost, way, np.array(w)
             _, way, w = best
             mode = "wrap" if loop else "nearest"
             w = w[:-1] if loop else w
             w = gaussian_filter1d(maximum_filter1d(w, 5, mode=mode), 1.6, mode=mode)
-            out[side] = way, np.append(w, w[0]) if loop else w
+            out[side] = np.array(way), np.append(w, w[0]) if loop else w
         return out
 
 

@@ -6,12 +6,15 @@ import cloth as K
 import hair as R
 import leather as L
 import scarf as F
+from looks import under_him
 
 
 def parts():
     out = []
 
     def add(name, shape, where, mats, paint, move, sub=1, keys=None):
+        if move in ("trousers", "shin", "boot"):
+            shape.v = [under_him(shape.all(), move != "trousers")]
         out.append(dict(name=name, shape=shape, where="CHARACTER/" + where, mats=mats, paint=paint, move=move, sub=sub, keys=keys))
     add_all(add, True, "Fabric_Slate", 300)
     add("Hair_Cap", R.cap(), "HAIR", ["Hair_Under"], FINE, "skull")
