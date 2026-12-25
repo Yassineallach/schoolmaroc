@@ -21,13 +21,17 @@ void vertex() {
 	flower = step(fract(COLOR.a * 17.0) + 0.001, blooming) * COLOR.g;
 	up_ = (MODEL_NORMAL_MATRIX * NORMAL).y * 0.5 + 0.5;
 	vec4 at = MODELVIEW_MATRIX * vec4(blow(VERTEX, MODEL_MATRIX), 1.0);
+	vec3 out_ = normalize(MODELVIEW_NORMAL_MATRIX * NORMAL);
+	vec3 heart = at.xyz + out_ * 0.3;
 	if (puffs * COLOR.g > 0.5) {
 		float turn = COLOR.a * TAU;
 		vec2 c = (UV - 0.5) * 2.0 * COLOR.b * length(MODEL_MATRIX[1].xyz);
 		at.xy += vec2(c.x * cos(turn) - c.y * sin(turn), c.x * sin(turn) + c.y * cos(turn));
 	}
-	VERTEX = at.xyz;
-	NORMAL = normalize(MODELVIEW_NORMAL_MATRIX * NORMAL);
+	POSITION = PROJECTION_MATRIX * at;
+	// A shadow would cut flat leaves along straight lines, so a whole puff takes the shade of its middle.
+	VERTEX = mix(at.xyz, heart, 0.88 * puffs);
+	NORMAL = out_;
 	own.a = INSTANCE_CUSTOM.r;
 }
 

@@ -535,6 +535,8 @@ const OF := {
 		"marks": [{"at": Vector2(0.4, 12), "kind": "barrow"}],
 		"ways": [[Vector2(5.3, 14.2), Vector2(5.4, 8), Vector2(6, 0), Vector2(5.8, -7), Vector2(4.9, -13.7)], [Vector2(5.4, 8.4), Vector2(-2.6, 8.2)], [Vector2(-2.8, 8.2), Vector2(-6.7, 8.2)], [Vector2(-2.6, 4), Vector2(-4, 1), Vector2(-4.4, -1)], [Vector2(-3.8, -3.6), Vector2(-1.4, -6.5)], [Vector2(-1.4, -10.1), Vector2(-3.6, -10.8)], [Vector2(6, 1), Vector2(11.6, 0.8)], [Vector2(11.6, -3.2), Vector2(11.2, -5.4)]],
 		"groves": [
+			{"edge": [Vector2(-17, -4.6), Vector2(-14.4, -5.4), Vector2(-14.2, -3), Vector2(-14.6, 1), Vector2(-17, 1)], "n": 4, "kinds": ["pine", "pine", "tree"], "size": Vector2(0.9, 1.2)},
+			{"edge": [Vector2(17, 2.4), Vector2(14, 2.6), Vector2(13.4, 3.6), Vector2(14, 5), Vector2(17, 5.6)], "n": 3, "kinds": ["pine"], "size": Vector2(0.8, 1.05)},
 			{"edge": [Vector2(-18, 3.0), Vector2(-14.0, 3.4), Vector2(-13.4, 6.4), Vector2(-14.0, 9.0), Vector2(-18, 9.0)], "n": 5, "kinds": ["tree", "tree", "pine"], "size": Vector2(0.9, 1.2)},
 			{"edge": [Vector2(12.0, 8.0), Vector2(18, 7.6), Vector2(14, 14), Vector2(9.6, 12.8)], "n": 6, "kinds": ["tree"], "size": Vector2(0.85, 1.15)},
 		],
@@ -546,6 +548,12 @@ const OF := {
 		"rubble": [{"from": -12, "to": 16, "n": 14}, {"from": 21, "to": 62, "n": 18}],
 		"shafts": [{"each": [Vector3(-7.0, 3.0, 4.2), Vector3(3.0, 1.0, 6.5), Vector3(9.5, -5.0, 3.6), Vector3(12.0, 9.0, 4.8), Vector3(-15.0, 22.0, 7.0), Vector3(-22.0, 17.0, 3.0), Vector3(25.0, 6.0, 6.0)]}],
 		"things": [
+			{"kind": "pine", "at": Vector2(-14.9, -7.1), "size": 1.15, "turn": 0.0},
+			{"kind": "pine", "at": Vector2(-13.9, -7.8), "size": 1.4, "turn": 1.7},
+			{"kind": "pine", "at": Vector2(-13.0, -8.4), "size": 1.2, "turn": 3.4},
+			{"kind": "pine", "at": Vector2(-12.2, -9.3), "size": 1.0, "turn": 5.1},
+			{"kind": "pine", "at": Vector2(12.2, -11.0), "size": 1.3, "turn": 0.5},
+			{"kind": "pine", "at": Vector2(13.2, -9.9), "size": 1.1, "turn": 2.2},
 			{"kind": "lamp", "at": Vector2(6.4, 11.7), "size": 1.0}, {"kind": "lamp", "at": Vector2(1.5, -4.6), "size": 1.0}, {"kind": "lamp", "at": Vector2(-2, 2.8), "size": 1.0}, {"kind": "lamp", "at": Vector2(2.2, -9.3), "size": 1.0},
 			{"kind": "sign", "at": Vector2(4.2, 6.1), "size": 1.0}, {"kind": "bush", "at": Vector2(-12.2, 1.7), "size": 0.95}, {"kind": "bush", "at": Vector2(14.7, 1.3), "size": 0.95}, {"kind": "bush", "at": Vector2(-10.4, 7.8), "size": 0.9},
 			{"kind": "bush", "at": Vector2(11.8, -9.2), "size": 0.85}, {"kind": "bush", "at": Vector2(3.4, -12.3), "size": 1.05}, {"kind": "bush", "at": Vector2(13.2, -1.4), "size": 0.85}, {"kind": "bush", "at": Vector2(-6.9, -9.1), "size": 0.7},
