@@ -30,4 +30,6 @@ func _ready() -> void:
 		print("DRAW %-11s %4d calls, %4d thousand triangles; the course alone %4d and %4d" % ([id] + all))
 		main.to_menu()
 		await get_tree().process_frame
+	# the engine locks up when it is told to quit while it still prepares materials in the background
+	await get_tree().create_timer(3.0).timeout
 	get_tree().quit()
