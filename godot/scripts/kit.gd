@@ -618,9 +618,13 @@ func wind_at(p: Vector3) -> Vector3:
 	return out
 
 ## Big ball that rolls along `from` -> `to` again and again, weaving a little from side to side.
-func roller(from: Vector3, to: Vector3, r := 1.6, speed := 9.0, phase := 0.0, weave := 1.2, color := Mats.RED, power := 11.0) -> Mover:
+func roller(from: Vector3, to: Vector3, r := 1.6, speed := 9.0, phase := 0.0, weave := 1.2, color := Mats.RED, power := 11.0, look: Node3D = null) -> Mover:
 	var g := Node3D.new()
-	toy("beach_ball", Vector3.ZERO, color, g).scale = Vector3.ONE * r
+	if look:
+		g.add_child(look)
+	else:
+		look = toy("beach_ball", Vector3.ZERO, color, g)
+	look.scale = Vector3.ONE * r
 	var length := from.distance_to(to)
 	var way := (to - from) / length
 	var spin := way.cross(Vector3.UP).normalized() * -1.0

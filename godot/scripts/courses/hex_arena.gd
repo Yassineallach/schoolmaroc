@@ -13,6 +13,10 @@ var tiles: Array = []
 var shake := 0.5
 var radius := 0.0
 var dirty := {}
+## The floors are the turns of one long ramp: the way leads from each into the next, see wind().
+var ramp := false
+## What a clever racer knows about this arena: (tile) -> how good a place it is, added to what everybody sees.
+var bias := Callable()
 
 ## How many steps a cell is away from the middle.
 static func ring_of(c: Vector2i) -> int:
@@ -29,7 +33,7 @@ static func middle_of(c: Vector2i) -> Vector2:
 	return Vector2(sqrt(3.0) * SIZE * (c.x + c.y / 2.0), 1.5 * SIZE * c.y)
 
 ## A floor is { "y", "color" } and, where it is no plain disc: "cells" (Array of Vector2i), "lift" (Vector2i -> metres
-## above y), "gold" (Vector2i -> bool: a cell that holds longer) and "tone" (Vector2i -> Color).
+## above y), "gold" (Vector2i -> bool: a cell that holds longer), "tone" (Vector2i -> Color) and "bare" (no rope round it).
 func _init(k: Kit, floors: Array, rings := 6, shake_time := 0.5) -> void:
 	shake = shake_time
 	var hull := PackedVector3Array()
@@ -88,6 +92,8 @@ func _init(k: Kit, floors: Array, rings := 6, shake_time := 0.5) -> void:
 				for tile in kinds[i].of:
 					tile.mm = many.multimesh
 		layers.append(layer)
+		if plan.get("bare", false):
+			continue
 		var rim_r := sqrt(3.0) * SIZE * rings + 1.6
 		var rim := TorusMesh.new()
 		rim.inner_radius = rim_r - 0.35
@@ -95,6 +101,27 @@ func _init(k: Kit, floors: Array, rings := 6, shake_time := 0.5) -> void:
 		rim.rings = 48
 		k._mesh(rim, Mats.tex_mat(Mats.stripe_tex(base, Color.WHITE, 8, true), 0.4), Transform3D(Basis(), Vector3(0, plan.y - 0.3, 0)))
 	radius = sqrt(3.0) * SIZE * rings + TILE_R
+
+## Joins the floors to one ramp: neighbours are the cells beside each other that are no more than a step apart.
+func wind(step := 1.3) -> void:
+	ramp = true
+	for tile in tiles:
+		tile.neighbors = []
+		for d in AROUND:
+			for l in layers:
+				var other = l.map.get(Vector2i(tile.q, tile.r) + d)
+				if other != null and absf(other.y - tile.y) < step:
+					tile.neighbors.append(other)
+
+## This cell goes by itself, after a warning everybody can see.
+func doom(tile: Dictionary, after: float) -> void:
+	if tile.state != "idle":
+		return
+	tile.doomed = true
+	tile.lasts = after
+	tile.state = "shake"
+	tile.t = 0.0
+	dirty[tile.key] = tile
 
 func touch(tile: Dictionary) -> void:
 	if tile.state != "idle":
@@ -113,7 +140,7 @@ func update(dt: float) -> void:
 		var x: float = tile.x
 		if tile.state == "shake":
 			var k := minf(1.0, tile.t / tile.lasts)
-			mm.set_instance_custom_data(tile.idx, tile.col.lerp(Color.WHITE, 0.35 + k * 0.5) if not tile.gold else tile.col.lerp(Color("fff1c9") if fmod(tile.t, 0.36) < 0.12 else Color("e06a1a"), 0.25 + k * 0.6))
+			mm.set_instance_custom_data(tile.idx, tile.col.lerp(Color("ff3d6e"), 0.25 if fmod(tile.t, 0.4) > 0.24 else 0.75 + 0.25 * k) if tile.has("doomed") else tile.col.lerp(Color.WHITE, 0.35 + k * 0.5) if not tile.gold else tile.col.lerp(Color("fff1c9") if fmod(tile.t, 0.36) < 0.12 else Color("e06a1a"), 0.25 + k * 0.6))
 			x += sin(tile.t * 70) * 0.05
 			y -= k * 0.12
 			if tile.t > tile.lasts:
@@ -184,17 +211,19 @@ func pick_target(b: BotBrain, layer: int, on):
 	var bs := -INF
 	var near: Array = on.neighbors if on != null else []
 	for far in 2:
-		for t in (near if far == 0 else layers[layer].tiles):
+		for t in (near if far == 0 else (tiles if ramp else layers[layer].tiles)):
 			if t.state != "idle" or t == on:
 				continue
 			var d := Vector2(t.x, t.z).distance_to(me)
-			if far == 1 and (d < 1.2 or d > 7.0):
+			if far == 1 and (d < 1.2 or d > 7.0 or absf(t.y + 1.25 - p.y) > 2.4):
 				continue
 			var ways := 0
 			for n in t.neighbors:
 				if n.state == "idle":
 					ways += 1
 			var s: float = ways * (0.35 + 0.35 * b.p.caution) + (2.6 * clever if t.gold else 0.0) - Vector2(t.x, t.z).length() * 0.05 * b.p.caution + randf() * 2.4
+			if bias.is_valid():
+				s += bias.call(t) * clever
 			if far == 1:
 				s -= d * 0.6
 			if s > bs:
@@ -205,6 +234,10 @@ func pick_target(b: BotBrain, layer: int, on):
 	return best
 
 func random_idle_on_top():
+	if ramp:
+		var left := tiles.filter(func(t): return t.state == "idle")
+		left.sort_custom(func(a, b): return a.y > b.y)
+		return left.slice(0, 10).pick_random() if left.size() else null
 	for l in layers:
 		var idle: Array = l.tiles.filter(func(t): return t.state == "idle")
 		if not idle.is_empty():
@@ -216,13 +249,13 @@ func bot_think(b: BotBrain, _dt: float, _t: float, think: bool) -> Vector2:
 	var c := b.c
 	var p := c.global_position
 	var on = c.ground_collider.get_meta("tile") if c.grounded and c.ground_collider and is_instance_valid(c.ground_collider) and c.ground_collider.has_meta("tile") else null
-	var layer: int = on.layer if on != null else layer_at(p.y)
+	var layer: int = on.layer if on != null else (0 if ramp else layer_at(p.y))
 	if layer < 0:
 		return Vector2.ZERO
 	var tg = b.target
 	if think:
 		b.retarget_t -= 0.1
-		var bad: bool = not (tg is Dictionary) or tg.layer != layer or tg.state == "fall" or tg.state == "gone" or (tg.state == "shake" and on != tg)
+		var bad: bool = not (tg is Dictionary) or (absf(tg.y + 1.25 - p.y) > 3.0 if ramp else tg.layer != layer) or tg.state == "fall" or tg.state == "gone" or (tg.state == "shake" and on != tg)
 		if not bad and on == tg:
 			# clever feet stay until the cell is nearly through, nervous ones leave at once
 			if not b.memo.has("stay"):

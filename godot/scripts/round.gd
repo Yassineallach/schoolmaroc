@@ -35,6 +35,7 @@ var autoplay := false
 var watch: Contestant
 var stage: Stage
 var crews: Array = []         # crew shows only: every crew of this round
+var extra := false             # a points final that plays on after the clock
 var crews_on := 1             # and how many of them go on
 
 const TEAM_NAMES := ["TRIANGLE", "CIRCLE"]
@@ -371,7 +372,7 @@ func _rules(dt: float) -> void:
 		if qualified.size() >= target or play_time >= course.time_limit:
 			end()
 	elif mode == "points":
-		if qualified.size() >= target or play_time >= course.duration:
+		if qualified.size() >= target or play_time >= course.duration and not _plays_on():
 			end()
 	elif mode == "team":
 		# a draw plays on until somebody paints one more tile
@@ -379,6 +380,19 @@ func _rules(dt: float) -> void:
 			end()
 	elif alive_count() <= target or play_time >= course.duration:
 		end()
+
+## No final ends level: when the time is up, the next point decides. After twenty seconds more it goes to whoever got there first.
+func _plays_on() -> bool:
+	if not is_final or play_time > course.duration + 20.0:
+		return false
+	var s: Array = contestants.map(func(c): return c.score) if crews.is_empty() else crews.map(func(q): return q.score())
+	s.sort()
+	if s.size() < 2 or s[-1] != s[-2]:
+		return false
+	if not extra:
+		extra = true
+		announce.emit("LEVEL! NEXT POINT WINS", Color("ffd23f"))
+	return true
 
 ## Crews reach the goal of a points round together. In a final the last crew standing wins, not the last racer.
 ## True when the round is over.

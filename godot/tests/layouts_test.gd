@@ -8,6 +8,9 @@ const LATEST := 80.0            # seconds until the last place is taken
 const FALLS := 4.0              # falls for each racer on average
 const SIZES := [[32, 20], [20, 12], [12, 6]]          # survival rounds: racers and places
 
+const FINALISTS := [10, 6]
+const CROWN := [16.0, 110.0]    # a final decides itself between these two moments
+
 var fails := 0
 
 func _ready() -> void:
@@ -25,6 +28,9 @@ func _ready() -> void:
 			if Courses.base(one) in Courses.SURVIVALS:
 				for n in SIZES:
 					await last(one, n[0], n[1], verbose)
+			elif Courses.base(one) in Courses.FINALS:
+				for n in FINALISTS:
+					await crown(one, n, verbose)
 			else:
 				await race(one, verbose)
 	print("LAYOUTS ", "PASS" if fails == 0 else "FAIL %d" % fails)
@@ -76,7 +82,7 @@ func picks() -> void:
 			names[pill.get_node("L").text] = true
 			main.to_menu()
 			await get_tree().process_frame
-	check("the 39 names fit on the card", wide <= 0.0 and names.size() == 39, "%d names, %.0f too wide" % [names.size(), wide])
+	check("the 57 names fit on the card", wide <= 0.0 and names.size() == 57, "%d names, %.0f too wide" % [names.size(), wide])
 	main.queue_free()
 	await get_tree().process_frame
 
@@ -112,6 +118,66 @@ func last(id: String, n: int, places: int, verbose: bool) -> void:
 	print("%s %-13s %-15s %2d to %2d: first out %5.1f s, half %5.1f s, over %5.1f s of %d, knocks %.1f" % ["ok  " if ok else "FAIL", id, Courses.layout_name(id, r.course.layout), n, places, out[0] if out.size() else -1.0, out[(n - places) / 2] if out.size() > (n - places) / 2 else -1.0, r.play_time, r.course.duration, knocks / float(n)])
 	if verbose:
 		print("     out at %s" % str(out.map(func(x): return snappedf(x, 0.1))))
+	r.queue_free()
+	await get_tree().process_frame
+
+## A final needs a winner before the clock decides, and nobody may win while the others are still at the start.
+func crown(id: String, n: int, verbose: bool) -> void:
+	var l := racers(n)
+	var r := Round.new()
+	r.setup(id, l, 1, true, null, true)
+	add_child(r)
+	r.build()
+	r.start_countdown()
+	r.countdown = 0.05
+	var kind: String = r.course.mode
+	var clock: float = r.course.time_limit if kind == "race" else r.course.duration
+	var out := []
+	var last := {}
+	var count := {}
+	var where := {}
+	while r.phase != "over" and r.play_time < clock + (21.0 if kind == "points" else 5.0):
+		await get_tree().physics_frame
+		while kind == "survival" and out.size() < r.eliminated.size():
+			out.append(snappedf(r.play_time, 0.1))
+		for c in l:
+			if c.grounded:
+				last[c] = c.global_position.z
+			if c.stats.falls > count.get(c, 0):
+				count[c] = c.stats.falls
+				var bin := int(last.get(c, 0.0) / -10.0)
+				where[bin] = where.get(bin, 0) + 1
+	var falls := 0
+	var knocks := 0
+	for c in l:
+		falls += c.stats.falls
+		knocks += c.stats.knocks
+	var ok: bool = r.play_time > CROWN[0] and r.play_time < minf(CROWN[1], clock - 5.0) and (kind != "race" or falls / float(n) <= FALLS) and (out.is_empty() or out[0] > 2.0)
+	if kind == "points":
+		# here the clock may decide, as long as somebody is clearly ahead
+		var best := l.map(func(c): return c.score)
+		best.sort()
+		ok = r.play_time > CROWN[0] and r.qualified.size() == 1 and best[-1] >= r.course.points_goal * 0.6 and best[-1] > best[-2]
+	fails += 0 if ok else 1
+	var tale := ""
+	match kind:
+		"race":
+			tale = "falls %.1f" % (falls / float(n))
+		"survival":
+			tale = "first out %.1f s, half %.1f s" % [out[0] if out.size() else -1.0, out[out.size() / 2] if out.size() else -1.0]
+		"points":
+			var points := l.map(func(c): return c.score)
+			points.sort()
+			points.reverse()
+			tale = "points %s" % str(points.slice(0, 5))
+	print("%s %-11s %-15s %2d racers: over %5.1f s of %d, %s, knocks %.1f" % ["ok  " if ok else "FAIL", id, Courses.layout_name(id, r.course.layout), n, r.play_time, clock, tale, knocks / float(n)])
+	if verbose:
+		if kind == "race":
+			var bins := where.keys()
+			bins.sort()
+			print("     falls at " + ", ".join(bins.map(func(b): return "%d m: %d" % [b * 10, where[b]])) + "; at the end " + str(l.map(func(c): return snappedi(int(-c.global_position.z), 5))))
+		elif out.size():
+			print("     out at %s" % str(out))
 	r.queue_free()
 	await get_tree().process_frame
 

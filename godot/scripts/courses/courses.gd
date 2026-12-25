@@ -58,7 +58,7 @@ const INFO := {
 	"finalfall": {"mood": "aurora", "name": "Final Fall", "type": "final", "mode": "survival", "desc": "Three floors, one winner. The floors start crumbling on their own.", "tip": "Drop down on purpose before your floor runs out."},
 }
 
-## Every race and survival round comes in several layouts: the same kind of obstacles in another order, on other ways and at other
+## Every race, survival round and final comes in several layouts: the same kind of obstacles in another order, on other ways and at other
 ## heights. "whirly:1" means the second layout of Whirly Way; without a number it is the first one.
 const LAYOUTS := {
 	"whirly": ["Boardwalk", "Mill Yard", "Wrecking Row"],
@@ -74,6 +74,12 @@ const LAYOUTS := {
 	"spinzone": ["Two Bars", "Four Tops", "Turntable"],
 	"raft": ["Round Raft", "Twin Rafts", "Barrel Boat"],
 	"sunbeam": ["Frozen Pond", "Ice Islands", "Chase the Light"],
+	"summit": ["Hammer Pass", "Snowball Run", "Sky Ladder"],
+	"wheels": ["Moon Ride", "Swing Time", "Teacup Mile"],
+	"finalfall": ["Three Floors", "Corkscrew", "Closing In"],
+	"clockout": ["Twelve Hours", "The Pendulum", "Turning Rings"],
+	"whale": ["Old Grump", "Mother and Calf", "Barnacle Back"],
+	"conch": ["Three Steps", "Whirl Hill", "Two Hills"],
 }
 
 ## Where another layout plays differently, its card says so.
@@ -86,6 +92,18 @@ const TWISTS := {
 	"raft:2": {"desc": "A boat in rough water, and barrels rolling from end to end. Jump over them and stay on board!", "tip": "Barrels keep to their lane: stand between two lanes or jump."},
 	"sunbeam:1": {"desc": "The sunbeams wander from island to island. Jump after them, but do not slip off the ice!", "tip": "A crowded beam warms nobody. Look for one with room, even if it is two islands away."},
 	"sunbeam:2": {"desc": "The sunbeams run round and round the ice lantern. Keep up with them, over the banks of snow!", "tip": "At the ring of the bell the beams turn round. Then the last are the first."},
+	"summit:1": {"desc": "Up the mountain while giant snowballs come down it. First racer on the golden pad wins the show!", "tip": "Snowballs keep to their lane. The safe way lies between two of them."},
+	"summit:2": {"desc": "Four floors into the sky, and only bounce pads lead from one to the next. First racer on the golden pad wins the show!", "tip": "Run straight onto the middle of a pad. On a belt, walk against it and jump in between."},
+	"wheels:1": {"desc": "The giant wheel comes first, then a small one that turns against you, and swing boats sweep every deck between them. First on the golden pad wins the show!", "tip": "Wait for a swing boat to pass, then run right behind it."},
+	"wheels:2": {"desc": "A long way over spinning teacups, on and on, and two wheels up to the moon. First on the golden pad wins the show!", "tip": "Let the saucer carry you round the cup, then hop to the next one."},
+	"finalfall:1": {"desc": "One long ramp winds down round a tower, and every cell you touch crumbles. Keep going down, but not too fast: at the bottom there is only snow!", "tip": "A hole is no disaster: the next turn of the ramp is right below."},
+	"finalfall:2": {"desc": "Ring after ring drops away, from the outside in, and what is left crumbles under your feet. Last one standing wins!", "tip": "A ring that flashes falls next. Move inwards, but look out for the bar."},
+	"clockout:1": {"desc": "A heavy pendulum swings right across the clock face, a little further round each time, while the hours drop. Last racer standing wins!", "tip": "The pendulum is low in the middle and high at the rim. Let it pass, then cross."},
+	"clockout:2": {"desc": "The outer hours turn one way and the inner hours the other, holes and all. Last racer standing wins!", "tip": "A hole in your ring travels with you. A hole in the other one comes round to you."},
+	"whale:1": {"desc": "The whale has brought her calf, and it wants to play: it leaps right across her back. Look out for the pink spot, that is where it lands!", "tip": "Stay off the line between the pink spot and the calf, and hold on when the big one rolls."},
+	"whale:2": {"desc": "When this whale dives, the sea washes over its back. Barnacle rocks come up just in time, but fewer and fewer of them!", "tip": "No room on a rock? Run to the head and against the stream."},
+	"conch:1": {"desc": "Hold the golden conch while the hill turns under you, the outside one way and the inside the other. A second is a point, on top it is two.", "tip": "Run with the turning floor and nobody catches you. Run against it and you stand still."},
+	"conch:2": {"desc": "Two hills and one golden conch. Two points a second on the hill that shines, one point everywhere else, and the light keeps changing hills!", "tip": "Be on the bridge when the bell rings: the light is about to change."},
 }
 
 static func base(id: String) -> String:

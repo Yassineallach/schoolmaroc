@@ -71,13 +71,13 @@ font Fredoka, under the SIL Open Font License (see `assets/fonts/OFL.txt`).
 - **Tag:** *Clam Jam*: pass on the ticking clam by touching somebody before it snaps shut.
 - **Splash:** *Balloon Bash*: a water balloon fight. The GRAB button becomes THROW, tubs hand out balloons, sand walls give cover. First to soak 14.
 - **Delivery:** *Parcel Post*: carry parcels to the house with the same colour and shape. A hit makes you drop yours, and the houses change places. First to 4.
-- **Finals:**
-  - *Summit Scramble*: first to the golden pad wins.
-  - *Moon Wheels*: a race over a night funfair. Ride three giant wheels, cross spinning teacups, pass the swing boat and be the first on the moon.
-  - *Final Fall*: last one standing on collapsing floors.
-  - *Clock Out*: last one standing on a giant clock face whose hours drop out.
-  - *Whale Rodeo*: last one on the back of a whale that rolls, spouts, slaps its tail and gets the hiccups.
-  - *Golden Conch*: hold the conch to earn points, double on the hilltop. It slips away after 6 seconds, and a dive steals it.
+- **Finals**, each in three layouts too. A final that is played for practice has 8 racers, as many as get there in a show.
+  - *Summit Scramble* (Hammer Pass, Snowball Run, Sky Ladder): first to the golden pad wins. Snowball Run: slopes with giant snowballs rolling down them. Sky Ladder: four floors in the sky, and only bounce pads lead from one to the next.
+  - *Moon Wheels* (Moon Ride, Swing Time, Teacup Mile): a race over a night funfair, on giant wheels, spinning teacups and past swing boats up to the moon. Swing Time: the giant wheel first, a small one that turns against you, and a swing boat across every deck. Teacup Mile: two long rows of teacups and two wheels.
+  - *Final Fall* (Three Floors, Corkscrew, Closing In): last one standing on collapsing floors. Corkscrew: one long ramp of crumbling cells, three times round a tower. Closing In: ring after ring falls, upstairs from the outside in and downstairs from the inside out.
+  - *Clock Out* (Twelve Hours, The Pendulum, Turning Rings): last one standing on a giant clock face whose hours drop out. The Pendulum: a heavy weight swings across the face, a little further round each time. Turning Rings: the two rings of hours turn against each other, holes and all.
+  - *Whale Rodeo* (Old Grump, Mother and Calf, Barnacle Back): last one on the back of a whale that rolls, spouts, slaps its tail and gets the hiccups. Mother and Calf: her calf leaps across her back and lands on the pink spot. Barnacle Back: this whale dives, and only the rocks on its back stay above the sea, fewer every time and in the end none.
+  - *Golden Conch* (Three Steps, Whirl Hill, Two Hills): hold the conch to earn points, double on the hilltop, first to 15. It slips away after 6 seconds, and a dive steals it. Whirl Hill: the two lower floors turn against each other. Two Hills: only the hill that shines counts double, and the light changes hills every 12 seconds.
 - **Movement:** run, jump, dive, grab and pull. Hits cause knockback, tumbling and get-ups. Riding moving platforms, conveyors and bouncers all work.
   - Hold jump to go higher, tap it for a short hop. Falling is a little heavier than rising.
   - Hold grab at a ledge that is too high to jump onto, and you climb it.
@@ -85,7 +85,7 @@ font Fredoka, under the SIL Open Font License (see `assets/fonts/OFL.txt`).
   - Bodies lean and flop with every start, stop and shove; bumping into somebody makes both wobble.
 - **Fair rules:**
   - A round never sends on more racers than promised. In a photo finish the one further ahead gets the place; when several fall together, the lowest is out first.
-  - Points ties go to whoever got there first. In team rounds the whole winning team goes on, and a draw plays on.
+  - Points ties go to whoever got there first, but a final plays on: the next point wins. In team rounds the whole winning team goes on, and a draw plays on.
   - When time runs out, only finishers go through. If hardly anyone finished, the leaders fill up half the places so the show can go on.
   - Skipping ahead after qualifying gives the open places to whoever is in front.
   - Qualified racers block nobody. Coming back after a fall gives a moment of protection in a free spot.
@@ -158,7 +158,7 @@ It leaves out the `tests/` and `tools/` folders, the Blender files, the preview 
 | `godot --headless --fixed-fps 60 --path godot res://tests/crews_test.tscn` | Checks the rules of the crew shows in every kind of round: points, ties, two sides, finals, high fives and help. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/crewflow_test.tscn` | Plays the crew shows in the real game: meeting the crew, other partners, being out while the crew plays on, a win by a partner. `-- fit` checks instead that the texts of all rounds leave room for the crew panel. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/falls_test.tscn -- teeter` | Runs a race and prints where the bots fall. Use it to find unfair spots. |
-| `godot --headless --fixed-fps 60 --path godot res://tests/layouts_test.tscn -- teeter:1 v` | 32 bots try a layout. Races: 20 must be home within 80 s with no more than 4 falls each on average. Survival: played with 32, 20 and 12 racers, it must end at least 5 s before the clock, not before 14 s, and nobody may be out in the first 2 s. `v` prints where they fall, `SEED=21` in front gives another run, `pick` checks only how layouts are chosen. Without a name: everything. |
+| `godot --headless --fixed-fps 60 --path godot res://tests/layouts_test.tscn -- teeter:1 v` | 32 bots try a layout. Races: 20 must be home within 80 s with no more than 4 falls each on average. Survival: played with 32, 20 and 12 racers, it must end at least 5 s before the clock, not before 14 s, and nobody may be out in the first 2 s. Finals: played with 10 and 6 racers, they must end between 16 and 110 s and at least 5 s before the clock; only in Golden Conch may the clock decide. `v` prints where they fall, `SEED=21` in front gives another run, `pick` checks only how layouts are chosen. Without a name: everything. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/launch_test.tscn -- hammer 28 3` | Forces a hit-pause every second and reports racers thrown at impossible speeds. |
 | `godot --path godot --rendering-method mobile res://tests/light_test.tscn` | Checks that every shared material keeps its sunlight when shadows are on. New materials should start from `Mats.toy()`; toys made of many parts should use `Mats.toy_mesh()`, which costs one draw call. |
 | `godot --path godot --rendering-method mobile res://tests/draw_test.tscn -- whirly` | Counts draw calls with and without the scenery, always without the racers, whose costumes are drawn by lot. |
@@ -211,7 +211,8 @@ build only those models, to try something out.
 The obstacles come from the same workshop: `tools/blender/world_props.py` builds `assets/worlds/props.glb`
 (`blender -b --factory-startup --python tools/blender/world_props.py -- assets/worlds/props.glb`), and `kit.toy("cannon", place, tint)`
 puts one of them into a round. The biggest ones, the whale, the parcel houses, the snowmen, the wheels and the seesaws, are in
-`world_giants.py` and `giants.glb` (`World.prop("giants", "whale")`). A model with `dye=1.0` takes the tint. `World.pulled()` gives a model another length and `World.widened()`
+`world_giants.py` and `giants.glb` (`World.prop("giants", "whale")`).
+What only the finals need (snowball, calf, barnacle rocks, pendulum, tower, turning floors) is in `world_finals.py` and `finals.glb`. A model with `dye=1.0` takes the tint. `World.pulled()` gives a model another length and `World.widened()`
 another radius without squashing its ends. What you see and what stops a racer are two things: run `solid_test` after every change to
 a model. To look at the obstacles of a round from close by:
 `godot --path godot --fixed-fps 15 --rendering-method gl_compatibility res://tests/close_shot.tscn -- <folder> cannons drums`,
@@ -232,7 +233,7 @@ Where a screen needs more room for it, use `_fit()` with `UIKit.pick(usual, room
 `Track` (`scripts/courses/track.gd`) lays a race from the start towards the finish: `plate`, `slope`, `gap`, `pads`, `table`, `timber`.
 Each piece writes down where computer players run and jump, and `save` puts a checkpoint in front of the next piece. A course asks
 `layout` in `arrange()`, which runs before anything is built; add the new name to `Courses.LAYOUTS`. Every round id can carry a
-layout: `whirly:2`. Then run `layouts_test`, `solid_test`, `monkey_test` and `camera_test` on it.
+layout: `whirly:2`. Then run `layouts_test`, `solid_test`, `monkey_test` and `camera_test` on it, and `text_test`, because its card must fit in both text sizes.
 
 ## Hats and extras
 

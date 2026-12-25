@@ -146,6 +146,20 @@ func _ready() -> void:
 	rnd.play_time = rnd.course.duration + 1.0
 	rnd._rules(0.016)
 	check("points: a tie goes to whoever got there first", ids(rnd.qualified) == [3, 1], str(ids(rnd.qualified)))
+	l = make("conch", 4, 1, true)
+	rnd.play_time = 30.0
+	rnd.add_points(l[2], 7)
+	rnd.add_points(l[1], 7)
+	rnd.play_time = rnd.course.duration + 1.0
+	rnd._rules(0.016)
+	var on: bool = rnd.phase == "play"
+	rnd.add_points(l[1], 1)
+	rnd._rules(0.016)
+	check("points final: level at the end plays on, the next point wins", on and rnd.phase == "over" and ids(rnd.qualified) == [1], "%s %s" % [on, ids(rnd.qualified)])
+	l = make("conch", 4, 1, true)
+	rnd.play_time = rnd.course.duration + 21.0
+	rnd._rules(0.016)
+	check("points final: but not for ever", rnd.phase == "over" and rnd.qualified.size() == 1)
 	l = make("starfall", 3, 2)
 	at(l[0], Vector3(0.9, 0.95, 0))
 	at(l[1], Vector3(0.2, 0.95, 0))

@@ -75,6 +75,10 @@ func _ready() -> void:
 	_pinata()
 	_marmots()
 	_hothead()
+	_other_whales()
+	_other_clocks()
+	_other_falls()
+	_two_hills()
 	print("ROUNDS TEST ", "PASS" if bad == 0 else "FAILED: %d" % bad)
 	get_tree().quit(1 if bad else 0)
 
@@ -647,28 +651,29 @@ func _conch() -> void:
 	check("conch: the first to fill the bar wins the round", rnd.qualified.size() == 1 and rnd.qualified[0] == l[4], str(rnd.qualified.size()))
 
 func _wheels() -> void:
-	var l := make("wheels", 3, 1)
-	var c = rnd.course
-	var wide := []
-	for w in c.WHEELS.size():
-		var q: Dictionary = c.WHEELS[w]
-		# the gap between deck and gondola when both are level
-		var near := INF
-		var far := INF
-		for i in 1200:
-			var p: Vector3 = c.seat_at(w, 0, i * 0.03)
-			if absf(p.y - q.from) < 0.4 and p.z > q.z:
-				near = minf(near, q.near - (p.z + q.l))
-			if absf(p.y - q.to) < 0.4 and p.z < q.z:
-				far = minf(far, (p.z - q.l) - q.far)
-		wide.append_array([snappedf(near, 0.1), snappedf(far, 0.1)])
-	check("wheels: decks and gondolas come close, but never touch", wide.all(func(g): return g > 0.1 and g < 4.6), str(wide))
-	l[1].global_position = c.GOAL + Vector3(4.0, 0.85, 0)
-	rnd._rules(1.0 / 60.0)
-	var beside: bool = rnd.qualified.is_empty()
-	l[1].global_position = c.GOAL + Vector3(0.5, 0.85, 0)
-	rnd._rules(1.0 / 60.0)
-	check("wheels: only the golden pad on the moon wins", beside and rnd.qualified == [l[1]], "%s %d" % [beside, rnd.qualified.size()])
+	for lay in Courses.LAYOUTS.wheels.size():
+		var l := make("wheels:%d" % lay, 3, 1)
+		var c = rnd.course
+		var wide := []
+		for w in c.wheels.size():
+			var q: Dictionary = c.wheels[w]
+			# the gap between deck and gondola when both are level
+			var near := INF
+			var far := INF
+			for i in 1200:
+				var p: Vector3 = c.seat_at(w, 0, i * 0.03)
+				if absf(p.y - q.from) < 0.4 and p.z > q.z:
+					near = minf(near, q.near - (p.z + q.l))
+				if absf(p.y - q.to) < 0.4 and p.z < q.z:
+					far = minf(far, (p.z - q.l) - q.far)
+			wide.append_array([snappedf(near, 0.1), snappedf(far, 0.1)])
+		check("wheels: decks and gondolas come close, but never touch", wide.all(func(g): return g > 0.1 and g < 4.6), "%d %s" % [lay, wide])
+		l[1].global_position = c.goal + Vector3(4.0, 0.85, 0)
+		rnd._rules(1.0 / 60.0)
+		var beside: bool = rnd.qualified.is_empty()
+		l[1].global_position = c.goal + Vector3(0.5, 0.85, 0)
+		rnd._rules(1.0 / 60.0)
+		check("wheels: only the golden pad on the moon wins", beside and rnd.qualified == [l[1]], "%d %s %d" % [lay, beside, rnd.qualified.size()])
 
 func _merry() -> void:
 	var l := make("merry", 12, 6)
@@ -792,3 +797,99 @@ func _hothead() -> void:
 	l[1].global_position = Vector3(0, 40, 60)
 	run(6.0)
 	check("hothead: then he is angrier than before", c.act != "frozen" and c.anger == 1)
+
+## Mother and Calf, and Barnacle Back.
+func _other_whales() -> void:
+	var l := make("whale:1", 6, 1)
+	var c = rnd.course
+	c.act_t = 999.0
+	c.next_leap = 0.0
+	run(0.03)
+	c.next_leap = 99.0
+	c.leap.to = Vector2(4, 0)
+	l[1].global_position = Vector3(4, 0.85, 0)
+	l[2].global_position = Vector3(0, 0.85, -8)
+	run(1.0)
+	var warned: bool = c.mark.visible and l[1].state == "normal"
+	run(3.0)
+	check("whale: the calf shows where it lands, and hits who stays there", warned and l[1].state == "tumble" and l[2].state == "normal")
+	check("whale: and then it is gone", not c.calf.visible and not c.mark.visible)
+
+	l = make("whale:2", 6, 1)
+	c = rnd.course
+	var many := []
+	var safe := [true]
+	var wet := [0]
+	for i in 6:
+		c.phase_ = "rest"
+		c.act_t = 999.0
+		run(0.6)
+		c.start("dive")
+		many.append(c.rocks.filter(func(o): return o.want > 0.0).size())
+		run(8.2, func() -> void:
+			if c.wet:
+				wet[0] += 1
+				var up: Array = c.rocks.filter(func(o): return o.up > 0.9 and not o.shape.disabled)
+				if up.size() != many[-1] or c.deck.conveyor.z < 7.0:
+					safe[0] = false)
+	check("whale: fewer rocks with every dive, but always one", many == [4, 3, 2, 1, 1, 1], str(many))
+	check("whale: under water the stream pulls, and the rocks are up", safe[0] and wet[0] > 300, str(wet[0]))
+	c.play = c.LAST_ROCK + 1.0
+	c.phase_ = "rest"
+	c.act_t = 999.0
+	c.start("dive")
+	check("whale: in the end it dives without any rocks", c.rocks.all(func(o): return o.want < 0.5))
+	run(8.2)
+	check("whale: it comes up again", c.sink == 0.0 and not c.wet and c.rocks.all(func(o): return o.up < 0.1), str(c.sink))
+
+## The Pendulum and Turning Rings.
+func _other_clocks() -> void:
+	for n in [1, 2]:
+		make("clockout:%d" % n, 4, 1)
+		var c = rnd.course
+		var fewest := [24]
+		run(28.0, func() -> void: fewest[0] = mini(fewest[0], c._alive_tiles().size()))
+		var right := true
+		for tile in c._alive_tiles():
+			right = right and c.tile_at(c.place(tile, 0.0, 5.7 if tile.ring == 0 else 10.6)) == tile
+		check("clock %d: enough floor in the first half minute, and everybody knows which piece is where" % n, fewest[0] >= 8 and right, str(fewest[0]))
+		if n == 1:
+			var low := 99.0
+			for i in 600:
+				low = minf(low, c.bob_at(i * 0.05).y - c.BOB)
+			check("clock: the weight passes close over the floor", low > 0.02 and low < 0.5, "%.2f" % low)
+		else:
+			check("clock: the rings turn against each other", c.turn[0] * c.turn[1] < 0.0 and absf(c.turn[0]) > 2.0 and absf(c.turn[1]) > 2.0, str(c.turn))
+		run(130.0)
+		var left: int = c.tiles.reduce(func(sum, pair): return sum + pair.filter(func(t): return not t.last).size(), 0)
+		check("clock %d: it cannot go on for ever" % n, left <= 4 and (n == 2 or c.core.state != "idle"), "%d pieces still come back" % left)
+
+## Corkscrew and Closing In.
+func _other_falls() -> void:
+	make("finalfall:1", 8, 1)
+	var c = rnd.course
+	var bare: Array = c.spawns(32).filter(func(s): return c.arena.tile_at(c.arena.layer_at(s.pos.y), s.pos.x, s.pos.z) == null)
+	check("corkscrew: everybody starts on a tile", bare.is_empty(), str(bare.size()))
+	make("finalfall:2", 8, 1)
+	c = rnd.course
+	var order := []
+	run(75.0, func() -> void:
+		for tile in c.arena.tiles:
+			var key := "%d:%d" % [tile.layer, tile.ring]
+			if tile.state != "idle" and not order.has(key):
+				order.append(key))
+	check("closing in: upstairs from the outside in, then downstairs from the inside out", order == ["0:6", "0:5", "0:4", "0:3", "0:2", "0:1", "0:0", "1:0", "1:1", "1:2", "1:3", "1:4", "1:5", "1:6"], str(order))
+
+## Two Hills: the light doubles the points, and it moves.
+func _two_hills() -> void:
+	var l := make("conch:2", 5, 1)
+	var c = rnd.course
+	c.p = c.hill(0) + Vector3(0, 4.0, 0)
+	l[1].global_position = c.hill(0) + Vector3(0, 3.85, 0)
+	run(2.2)
+	var bright: int = l[1].score
+	l[1].global_position = c.hill(1) + Vector3(0, 3.85, 0)
+	run(2.0)
+	check("two hills: two points a second in the light, one on the dark hill", c.lit == 0 and bright == 4 and l[1].score == 6, "%d %d" % [bright, l[1].score])
+	run(8.5)
+	check("two hills: the light goes over to the other hill", c.lit == 1 and c.lamp.position.x > 0.0)

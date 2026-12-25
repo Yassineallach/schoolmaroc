@@ -321,7 +321,8 @@ func start_show(kind: String) -> void:
 func start_practice(id: String) -> void:
 	var t: String = Courses.info(id).type
 	var target := 1 if t == "final" else (20 if t in ["race", "glide"] else 16)
-	_start({"kind": "practice", "practice": true, "practice_id": id, "plan": [{"id": id, "target": target, "final": t == "final"}]})
+	# a final is practised with as many racers as get there in a show
+	_start({"kind": "practice", "practice": true, "practice_id": id, "field": FINALISTS if t == "final" else 32, "plan": [{"id": id, "target": target, "final": t == "final"}]})
 
 ## The introduction: the player and a coach, nobody else.
 func start_school() -> void:
@@ -344,7 +345,7 @@ func _start(s: Dictionary) -> void:
 	_free_bots()
 	player.setup(0, G.data.name, G.data.look.duplicate(), true)
 	player.display_name = G.data.name
-	var bots := _make_coach() if s.has("school") else _make_bots(31)
+	var bots := _make_coach() if s.has("school") else _make_bots(s.get("field", 32) - 1)
 	var all := [player] + bots
 	player.crew = null
 	if s.has("crew"):
@@ -553,6 +554,7 @@ func _begin_play() -> void:
 	ui.set_hud(true)
 	ui.update_hud(rnd, show.idx, show.plan.size(), show.practice)
 
+const FINALISTS := 8               # racers in a final that is played for practice
 const MOVE_TIPS := ["Hold JUMP to jump higher, tap it for a short hop", "Hold GRAB at a ledge to climb up", "Knocked over? Press JUMP to get up sooner", "Press JUMP while sliding on your belly to spring up", "Somebody holding you? Tap JUMP to wriggle free", "Waiting for GO? JUMP, DIVE and GRAB play your emotes"]
 
 const CREW_TIPS := ["GRAB next to a partner is a high five: both of you run faster", "Knocked over? A partner nearby gets you up sooner", "Fallen? Your crew can still take you through"]
