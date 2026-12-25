@@ -28,6 +28,7 @@ func _run() -> void:
 	_paths()
 	_drawn()
 	_panes()
+	_cut()
 	await _stream()
 	await _moves()
 	_hero()
@@ -314,6 +315,24 @@ func _in_sight(a: Atlas, plot: Plot, p: Vector2) -> bool:
 			if absf(q.y - t.at.y) < 0.16 and absf(q.x - t.at.x) < t.size and up < a.height(t.at) + 3.6 * t.size:
 				return false
 	return true
+
+
+## The grass over a stream that ends in a lake is cut out, though it reaches no rim.
+func _cut() -> void:
+	var a: Atlas = get_tree().root.get_node("Main").world.atlas
+	for i: int in [20, 24]:
+		var plot: Plot = a.plots[i]
+		check(plot.inland(), "the stream of island %d ends in its lake" % (i + 1))
+		var kit := MeshKit.new()
+		Mason.cut(kit, plot.outline(0.45), plot.water, 0.0)
+		var at: PackedVector3Array = kit.node(StandardMaterial3D.new()).mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var over := 0
+		for k in range(0, at.size() - 2, 3):
+			for s in plot.stream.slice(1, -1):
+				if Geometry2D.point_is_inside_triangle(Vector2(s.x, s.y), Vector2(at[k].x, at[k].z), Vector2(at[k + 1].x, at[k + 1].z), Vector2(at[k + 2].x, at[k + 2].z)):
+					over += 1
+		check(at.size() > 9 and over == 0, "no grass lies over the stream of island %d" % (i + 1))
+	check(not a.plots[25].inland(), "the ferry's river runs over the rim")
 
 
 func _stream() -> void:

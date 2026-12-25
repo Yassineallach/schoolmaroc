@@ -120,7 +120,16 @@ func _v(p: Vector2, y: float) -> Vector3:
 
 ## Flat ground inside an outline, without the water.
 static func cut(kit: MeshKit, edge: PackedVector2Array, water: PackedVector2Array, y: float) -> void:
-	for part in Geometry2D.clip_polygons(edge, water):
+	var parts := Geometry2D.clip_polygons(edge, water)
+	if not water.is_empty() and parts.any(func(p: PackedVector2Array) -> bool: return Geometry2D.is_polygon_clockwise(p)):
+		# A stream that ends in a lake is a hole, which triangles can't have. So the ground is cut in two along it.
+		var x := (water[0].x + water[-1].x) / 2
+		for side: int in [-1, 1]:
+			var half := PackedVector2Array([Vector2(x, -999), Vector2(x + 999 * side, -999), Vector2(x + 999 * side, 999), Vector2(x, 999)])
+			for piece in Geometry2D.intersect_polygons(edge, half):
+				cut(kit, piece, water, y)
+		return
+	for part in parts:
 		var tris := Geometry2D.triangulate_polygon(part)
 		for k in range(0, tris.size(), 3):
 			var a := part[tris[k]]
@@ -561,6 +570,8 @@ func _banks() -> MeshInstance3D:
 			var b := Vector2(_plot.stream[k + 1].x, _plot.stream[k + 1].y) + _plot.across(k + 1) * _plot.stream[k + 1].z * side
 			if a.distance_to(_plot.centre) > Atlas.rim(_plot.island, (a - _plot.centre).angle()) - 0.1:
 				continue
+			if _plot.lakes.any(func(shore: PackedVector2Array) -> bool: return Geometry2D.is_point_in_polygon(b, shore)):
+				continue
 			var quad: Array[Vector3] = [_v(a, _h), _v(b, _h), _v(b, _h - 0.5), _v(a, _h - 0.5)]
 			if side < 0:
 				quad.reverse()
@@ -617,9 +628,14 @@ func _stream() -> void:
 	var last := _plot.stream.size() - 1
 	for k in last + 1:
 		var s := _plot.stream[k]
-		if k == last:
+		if k == last and not _plot.inland():
 			break
-		rows.append([Vector3(s.x, _h - Plot.SUNK, s.y), _v(_plot.across(k) * (s.z + 0.05), 0), 0.0, 0.0])
+		# It comes level with the lake it runs into.
+		var up := smoothstep(last - 6, last - 2, k) * (Plot.SUNK + 0.04) if _plot.inland() else 0.0
+		rows.append([Vector3(s.x, _h - Plot.SUNK + up, s.y), _v(_plot.across(k) * (s.z + 0.05), 0), 0.0, 0.0])
+	if _plot.inland():
+		_ribbon(rows)
+		return
 	var end := Vector2(_plot.stream[last].x, _plot.stream[last].y) - _plot.centre
 	var way := end.normalized()
 	var lip := _plot.centre + way * Atlas.rim(_plot.island, end.angle())
@@ -1220,6 +1236,8 @@ func _lake(shore: PackedVector2Array, frozen := false) -> void:
 	for k in n:
 		var a := shore[k]
 		var b := shore[(k + 1) % n]
+		if [a, b, (a + b) / 2].any(func(p: Vector2) -> bool: return Geometry2D.is_point_in_polygon(p, _plot.water)):
+			continue
 		var out_a := (b - shore[k - 1]).normalized().orthogonal() * way
 		var out_b := (shore[(k + 2) % n] - a).normalized().orthogonal() * way
 		for strip: Array in [[-0.14, 0.03, 0.05, 0.12], [0.05, 0.12, 0.34, -0.02]]:

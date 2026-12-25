@@ -171,6 +171,12 @@ func _lay_stream(marks: Array) -> void:
 	water.append_array(right)
 
 
+## Whether the stream ends in a lake and not at the rim.
+func inland() -> bool:
+	var end := Vector2(stream[-1].x, stream[-1].y) - centre
+	return end.length() < Atlas.rim(island, end.angle()) - 1.0
+
+
 ## The direction from bank to bank.
 func across(k: int) -> Vector2:
 	var a := stream[maxi(0, k - 1)]
