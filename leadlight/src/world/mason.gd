@@ -307,15 +307,26 @@ func _tor(t: Dictionary) -> void:
 			continue
 		if hill and _by_stair(edge[k], 1.4):
 			continue
+		var broad := _broad(edge, k, out[k])
 		for tier in tiers + (1 if foot[k] < -1.0 else 0):
 			var high: float = (t.rise - t.low) / tiers
-			_b.clad(_places, edge[k] + out[k] * (0.2 * tier - 0.1), out[k], _h + t.rise - high * tier + (_rng.randf_range(-0.05, 0.35) if tier == 0 else 0.0), high + (0.4 if hill else 0.9), _rng.randf_range(1.7, 2.6) if hill else _rng.randf_range(2.9, 4.0), _rng.randf_range(1.2, 1.9), _rng)
+			_b.clad(_places, edge[k] + out[k] * (0.2 * tier - 0.1), out[k], _h + t.rise - high * tier + (_rng.randf_range(-0.05, 0.35) if tier == 0 else 0.0), high + (0.4 if hill else 0.9), minf(broad, _rng.randf_range(1.7, 2.6) if hill else _rng.randf_range(2.9, 4.0)), _rng.randf_range(1.2, 1.9), _rng)
 	# Fallen blocks at its foot.
 	for k in range(0, n, 2):
 		if foot[k] > -1.0 and not (hill and (_by_stair(edge[k], 0.6) or _by_fall(edge[k], 0.5))) and _rng.randf() < 0.75:
 			var size := _rng.randf_range(0.16, 0.4)
 			_b._put(_places, "Rock_Medium_%d" % _rng.randi_range(1, 3), _v(edge[k] + out[k] * (far[k] - 0.1), _h + t.low - size * 0.5), size, k * 1.7)
 	_skin(_rocks, rings, turning > 0, (t.rise - t.low) * 1.9)
+
+
+## How wide a slab may stand at a corner before its ends hang in the air.
+func _broad(edge: PackedVector2Array, k: int, out: Vector2) -> float:
+	var broad := 9.0
+	for j in range(k - 4, k + 5):
+		var off := edge[posmod(j, edge.size())] - edge[k]
+		if -off.dot(out) > 0.55:
+			broad = minf(broad, maxf(1.3, 2.0 * absf(off.dot(out.orthogonal()))))
+	return broad
 
 
 func _by_stair(p: Vector2, gap: float) -> bool:

@@ -36,7 +36,10 @@ func _init(i: int) -> void:
 			edge.append(centre + p)
 		if t.get("face") in ["tor", "cliff"]:
 			edge = _ragged(edge, part("falls") if t.face == "cliff" else [])
-		for piece in Geometry2D.intersect_polygons(edge, rim):
+		var pieces := Geometry2D.intersect_polygons(edge, rim)
+		if t.get("face") in ["tor", "cliff"]:
+			pieces = _trim(pieces)
+		for piece in pieces:
 			terraces.append({"rise": t.rise, "low": t.get("low", 0.0), "face": t.get("face", "stone"), "edge": piece})
 	for g: Dictionary in part("groves"):
 		_plant(g)
@@ -67,6 +70,22 @@ func _shore(marks: Array) -> PackedVector2Array:
 
 func part(kind: String) -> Array:
 	return drawn.get(kind, [])
+
+
+## Takes off spurs too thin for rock, which the rim leaves where it cuts a crag at a slant.
+func _trim(pieces: Array[PackedVector2Array]) -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	for piece in pieces:
+		var thin := range(piece.size()).any(func(k: int) -> bool:
+			var a := piece[k - 1] - piece[k]
+			var b := piece[(k + 1) % piece.size()] - piece[k]
+			return absf(a.angle_to(b)) < 0.7)
+		if not thin:
+			out.append(piece)
+			continue
+		for core in Geometry2D.offset_polygon(piece, -0.35, Geometry2D.JOIN_MITER):
+			out.append_array(Geometry2D.offset_polygon(core, 0.35, Geometry2D.JOIN_MITER))
+	return out
 
 
 ## Breaks long sides into short ones, as rock does.
