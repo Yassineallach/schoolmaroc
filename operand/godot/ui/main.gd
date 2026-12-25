@@ -253,11 +253,15 @@ func _fit_notch() -> bool:
 	return true
 
 
-## Sets the interface to exactly the screen's size. When the margins change, the container that
-## holds them grows with the old contents and Godot does not shrink it again for the new ones, which
-## left the right column off the screen after the phone was turned round.
-func _fill_screen() -> void:
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+## Keeps the interface exactly the screen's size. The container that holds it grows when its contents
+## are too big for a moment (new margins around the old screen), and Godot does not always shrink it
+## again, which left the right column off the screen after the phone was turned round. Checked every
+## frame, and only corrected once the contents fit: before that it would grow again.
+func _process(_delta: float) -> void:
+	if margin.size != table.size:
+		var least := margin.get_combined_minimum_size()
+		if least.x <= table.size.x and least.y <= table.size.y:
+			margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
 # ── Settings ────────────────────────────────────────────────────────────────────
@@ -377,7 +381,6 @@ func _step(base := 0.32) -> float:
 # ── Routing ─────────────────────────────────────────────────────────────────────
 
 func refresh() -> void:
-	_fill_screen.call_deferred()
 	for c in root.get_children():
 		root.remove_child(c)
 		c.queue_free()

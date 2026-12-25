@@ -105,6 +105,8 @@ func _ready() -> void:
 			moved.append("starts at %s" % home)
 		if home.x + size.x > ui.get_viewport_rect().size.x - 9.0 - cutout.y:
 			moved.append("too wide with cutout %s: %s" % [cutout, size.x])
+		if ui.margin.size != ui.get_viewport_rect().size:
+			moved.append("not the screen's size with cutout %s: %s" % [cutout, ui.margin.size])
 		for how in ["tap", "shake", "both", "many"]:
 			match how:
 				"tap": ui.K.on_press.call()
