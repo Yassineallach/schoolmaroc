@@ -149,7 +149,11 @@ func _ready() -> void:
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	for side in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 10)
-	add_child(margin)
+	table = Control.new()
+	table.set_anchors_preset(Control.PRESET_FULL_RECT)
+	table.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(table)
+	table.add_child(margin)
 	_fit_notch()
 	var watch := Timer.new()         # turning the phone round moves the notch to the other side
 	watch.wait_time = 0.5
@@ -247,6 +251,13 @@ func _fit_notch() -> bool:
 	margin.add_theme_constant_override("margin_left", 10 + int(edge_l))
 	margin.add_theme_constant_override("margin_right", 10 + int(edge_r))
 	return true
+
+
+## Sets the interface to exactly the screen's size. When the margins change, the container that
+## holds them grows with the old contents and Godot does not shrink it again for the new ones, which
+## left the right column off the screen after the phone was turned round.
+func _fill_screen() -> void:
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
 # ── Settings ────────────────────────────────────────────────────────────────────
@@ -366,6 +377,7 @@ func _step(base := 0.32) -> float:
 # ── Routing ─────────────────────────────────────────────────────────────────────
 
 func refresh() -> void:
+	_fill_screen.call_deferred()
 	for c in root.get_children():
 		root.remove_child(c)
 		c.queue_free()
@@ -837,23 +849,31 @@ func _pop(c: Control, amount := 1.25) -> void:
 
 
 func _shake(strength := 8.0) -> void:
-	strength *= float(_setting("screenshake", 100)) / 100.0
-	if Token.reduced_motion or strength <= 0.0:
-		return
-	var tw := create_tween()
-	for i in 6:
-		tw.tween_property(root, "position", Vector2(randf_range(-1, 1), randf_range(-1, 1)) * strength, 0.04)
-	tw.tween_property(root, "position", Vector2.ZERO, 0.05)
+	_wobble(strength, 6, 0.04, 0.05)
 
 
-## A small wobble of the whole table on every button press (scaled by Screen shake).
+## A small wobble of the whole table on every button press.
 func _jiggle(amount: float) -> void:
-	var px := amount * 3.0 * float(_setting("screenshake", 100)) / 100.0
-	if Token.reduced_motion or px <= 0.0 or not is_instance_valid(root):
+	_wobble(amount * 3.0, 1, 0.04, 0.08)
+
+
+var table: Control               # holds the whole interface; only the wobble moves it
+var _wobble_tween: Tween = null
+
+
+## Moves the whole table about and back, scaled by the Screen shake setting. It moves `table`,
+## a plain holder that rests at zero and has no layout of its own. Moving `root` instead (it rests
+## inside the margins, further in beside a camera cutout) left the interface off centre.
+func _wobble(px: float, moves: int, step: float, back: float) -> void:
+	px *= float(_setting("screenshake", 100)) / 100.0
+	if Token.reduced_motion or px <= 0.0 or not is_instance_valid(table):
 		return
-	var tw := root.create_tween()
-	tw.tween_property(root, "position", Vector2(randf_range(-1, 1), randf_range(-1, 1)) * px, 0.04)
-	tw.tween_property(root, "position", Vector2.ZERO, 0.08)
+	if _wobble_tween != null:
+		_wobble_tween.kill()
+	_wobble_tween = table.create_tween()
+	for i in moves:
+		_wobble_tween.tween_property(table, "position", Vector2(randf_range(-1, 1), randf_range(-1, 1)) * px, step)
+	_wobble_tween.tween_property(table, "position", Vector2.ZERO, back)
 
 
 ## Rises a control from below when a panel first appears.

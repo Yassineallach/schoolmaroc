@@ -88,6 +88,44 @@ func _ready() -> void:
 	ui._close_overlay(false)
 	Game.run = null
 	ui.refresh()
+	# The interface stays where it was after every tap and shake, beside a camera cutout too.
+	Game.new_run("draft", "CHECKPOS")
+	Game.run.start_blind()
+	ui._reset_round_ui()
+	var moved := []
+	var wobbled := false
+	for cutout in [Vector2.ZERO, Vector2(50, 0), Vector2(0, 50)]:
+		ui.test_edges = cutout
+		ui._fit_notch()
+		ui.refresh()
+		await wait(0.3)
+		var home: Vector2 = ui.root.global_position
+		var size: Vector2 = ui.root.size
+		if absf(home.x - 10.0 - cutout.x) > 0.5:
+			moved.append("starts at %s" % home)
+		if home.x + size.x > ui.get_viewport_rect().size.x - 9.0 - cutout.y:
+			moved.append("too wide with cutout %s: %s" % [cutout, size.x])
+		for how in ["tap", "shake", "both", "many"]:
+			match how:
+				"tap": ui.K.on_press.call()
+				"shake": ui._shake(8.0)
+				"both":
+					ui._shake(8.0)
+					ui.K.on_press.call()
+				"many":
+					for i in 8:
+						ui.K.on_press.call()
+						await get_tree().process_frame
+			await wait(0.03)
+			wobbled = wobbled or ui.root.global_position != home
+			await wait(0.5)
+			if ui.root.global_position != home or ui.root.size != size:
+				moved.append("%s with cutout %s: %s %s, not %s %s; minimum %s" % [how, cutout, ui.root.global_position, ui.root.size, home, size, ui.root.get_combined_minimum_size()])
+	ui.test_edges = Vector2(-1, -1)
+	ui._fit_notch()
+	check(wobbled and moved.is_empty(), "taps and shakes leave the interface in its place %s" % [moved])
+	Game.run = null
+	ui.refresh()
 	# The phone's Back button while a line scores.
 	Game.new_run("draft", "CHECK3")
 	run = Game.run
@@ -192,6 +230,6 @@ func _ready() -> void:
 	await wait(0.2)
 	var side: Control = ui.root.get_child(0)
 	check(side.global_position.x >= 80.0, "the sidebar clears a cutout")
-	check(ui.right_rail.get_global_rect().end.x <= ui.get_viewport_rect().size.x - 49.0, "the right column clears a cutout")
+	check(ui.right_rail.get_global_rect().end.x <= ui.get_viewport_rect().size.x - 49.0, "the right column clears a cutout (ends at %s, margin %s, screen %s)" % [ui.right_rail.get_global_rect().end.x, ui.margin.size, ui.get_viewport_rect().size])
 	print("%d failures" % bad)
 	get_tree().quit(1 if bad else 0)

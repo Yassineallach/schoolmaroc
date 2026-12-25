@@ -2302,7 +2302,7 @@ func leave_shop() -> Dictionary:
 ## One more try at a lost Challenge, with extra Plays and Rewrites. Not in Trials (fixed rules),
 ## nor when the grid has no lines left to play.
 func can_continue() -> bool:
-	return phase == "lost" and trial_id == "" and not open_lines().is_empty()
+	return phase == "lost" and trial_id == "" and grid != null and not open_lines().is_empty()
 
 
 func continue_lost(plays: int, rewrites: int) -> Dictionary:
