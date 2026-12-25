@@ -40,12 +40,12 @@ const UP_ROUTE := [[-16.5, [-8.5, 0.0, 8.5], null], [-35.0, [-11.5, 0.0, 11.5], 
 	[-150.0, [0.0], null, 38.0], [-168.0, [-6.5, 6.5], null, 32.5], [-188.0, [0.0], null, 26.0], [-211.0, [-5.5], null, 19.0], [-221.0, [5.5, -4.0], null, 17.5], [-246.0, [0.0], null, 10.0], [-286.0, [-5.0, 0.0, 5.0], LAST]]
 ## Crosswind: the places where it blows { from z, to z, towards x and how hard, middle height }. Decks are { height, z, length, x }.
 const WINDS := [[-16.0, -50.0, 5.2, 20.0], [-98.0, -131.0, -5.6, 14.0], [-187.0, -208.0, 5.6, 11.0], [-208.0, -232.0, -5.6, 6.0]]
-const LANDINGS := [[13.0, -60.0, 15.0, 8.0], [4.0, -145.0, 15.0, -8.0]]
-const SIDE_DRAFTS := [[1.0, -87.0, 3.7, 2.0, 29.0], [9.0, -89.0, 3.7, 2.0, 29.0], [17.0, -87.0, 3.7, 2.0, 29.0], [-14.0, -173.0, 3.9, -6.0, 24.0], [-4.0, -173.0, 3.9, -6.0, 24.0]]
+const LANDINGS := [[12.0, -60.0, 15.0, 8.0], [4.0, -145.0, 15.0, -8.0]]
+const SIDE_DRAFTS := [[1.0, -87.0, 3.7, 2.0, 29.0], [9.0, -89.0, 3.7, 2.0, 29.0], [17.0, -87.0, 3.7, 2.0, 29.0], [-14.0, -173.0, 3.9, -6.0, 26.0], [-4.0, -173.0, 3.9, -6.0, 26.0]]
 const SIDE_HOOPS := [[-3.0, 25.0, -20.0], [3.0, 21.0, -36.0], [8.0, 17.0, -50.0], [10.0, 21.5, -102.0], [2.0, 17.5, -116.0], [-6.0, 12.5, -130.0], [-6.0, 16.0, -190.0], [3.0, 13.0, -203.0], [-2.0, 8.0, -221.0], [0.0, 4.5, -233.0]]
 const SIDE_CLOUDS := [[2.0, 22.5, -28.0, 6.0, 0.8, 0.0], [-2.0, 16.0, -122.0, 7.0, 0.9, 2.0], [0.0, 10.5, -213.0, 7.0, 1.0, 1.0]]
 const SIDE_FLOATS := [[1.0, 5.0, -54.5], [8.0, 5.0, -56.5], [15.0, 5.0, -54.5], [-15.0, -3.5, -138.5], [-8.0, -3.5, -140.5], [-1.0, -3.5, -138.5], [-6.5, -9.5, -240.0], [0.0, -9.5, -242.0], [6.5, -9.5, -240.0]]
-const SIDE_ROUTE := [[-20.0, [-3.0, -7.0, 2.0], null, 25.0], [-36.0, [3.0, -2.0], null, 21.0], [-50.0, [8.0, 3.0], null, 17.0], [-66.0, [2.0, 8.0, 14.0], 13.0], [-87.5, [1.0, 9.0, 17.0], null], [-102.0, [10.0, 6.0], null, 21.5], [-116.0, [2.0, 6.0], null, 17.5], [-130.0, [-6.0, -9.0], null, 12.5],
+const SIDE_ROUTE := [[-20.0, [-3.0, -7.0, 2.0], null, 25.0], [-36.0, [3.0, -2.0], null, 21.0], [-50.0, [8.0, 3.0], null, 17.0], [-66.0, [2.0, 8.0, 14.0], 12.0], [-87.5, [1.0, 9.0, 17.0], null], [-102.0, [10.0, 6.0], null, 21.5], [-116.0, [2.0, 6.0], null, 17.5], [-130.0, [-6.0, -9.0], null, 12.5],
 	[-151.0, [-13.0, -8.0, -3.0], 4.0], [-173.0, [-14.0, -4.0], null], [-190.0, [-6.0, -9.0], null, 16.0], [-203.0, [3.0, -1.0], null, 13.0], [-221.0, [-2.0, 3.0], null, 8.0], [-233.0, [0.0, -4.0], null, 4.5], [-256.0, [-5.0, 0.0, 5.0], LAST]]
 
 var drafts: Array = DRAFTS
@@ -98,7 +98,7 @@ func arrange() -> void:
 		floats = SIDE_FLOATS
 		route = SIDE_ROUTE
 		checkpoints = [
-			{"test": func(p: Vector3) -> bool: return p.z < -59.0 and p.z > -76.0 and p.y > 13.0, "spawn": {"x": [0.0, 16.0], "y": 14.2, "z": [-70.0, -63.0]}},
+			{"test": func(p: Vector3) -> bool: return p.z < -59.0 and p.z > -76.0 and p.y > 12.0, "spawn": {"x": [0.0, 16.0], "y": 13.2, "z": [-70.0, -63.0]}},
 			{"test": func(p: Vector3) -> bool: return p.z < -144.0 and p.z > -161.0 and p.y > 4.0, "spawn": {"x": [-16.0, 0.0], "y": 5.2, "z": [-155.0, -148.0]}}]
 
 func sights() -> Array:
@@ -325,9 +325,9 @@ func _windmill(k: Kit, hub: Vector3, sail: float, speed: float, phase: float, co
 	var motion := func(t: float) -> Transform3D: return Transform3D(Basis(Vector3.BACK, speed * t + phase), hub)
 	k.mover(g, k.fit(parts), motion, {"power": 9.0, "up": 0.3})
 	k.add_hazard(motion, boxes, hub, sail + 2.0)
-	var tower := [[Mats.tube(2.6, 1.1, hub.y + 14.0, 24), Transform3D(Basis(), Vector3(hub.x, (hub.y - 14.0) / 2.0, hub.z - 2.2)), Color("fff3e2")], [Mats.ball(1.7, 20), Transform3D(Basis.from_scale(Vector3(1, 0.9, 1)), hub + Vector3(0, 0.1, -2.2)), color]]
+	var tower := [[Mats.tube(2.72, 1.22, hub.y + 14.0, 24), Transform3D(Basis(), Vector3(hub.x, (hub.y - 14.0) / 2.0, hub.z - 2.2)), Color("fff3e2")], [Mats.ball(1.7, 20), Transform3D(Basis.from_scale(Vector3(1, 0.9, 1)), hub + Vector3(0, 0.1, -2.2)), color]]
 	for i in 3:
-		tower.append([Mats.tube(2.35 - i * 0.3, 2.3 - i * 0.3, 1.2, 24), Transform3D(Basis(), Vector3(hub.x, hub.y - 13.0 + i * 4.0, hub.z - 2.2)), color])
+		tower.append([Mats.tube(2.35 - i * 0.3, 2.3 - i * 0.3, 1.2, 24), Transform3D(Basis(), Vector3(hub.x, -14.0 + (18.0 + i * 4.0) / 31.0 * (hub.y + 14.0), hub.z - 2.2)), color])
 	k.toy("mill_tower", Vector3(hub.x, -14.0, hub.z - 2.2), color).scale.y = (hub.y + 14.0) / 30.0
 	k.toy("mill_cap", hub + Vector3(0, 0.1, -2.2), color)
 	k.solid(tower)

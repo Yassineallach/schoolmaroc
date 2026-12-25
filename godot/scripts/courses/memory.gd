@@ -280,7 +280,7 @@ func update(_t: float, dt: float, rnd) -> void:
 	for t in tiles:
 		var goal := 1.0 if step == "drop" and not safe(t.kind) else 0.0
 		t.drop = move_toward(t.drop, goal, dt * (2.2 if goal > 0.0 else 1.4))
-		t.node.position.y = -14.0 * t.drop * t.drop
+		t.node.position.y = (-0.5 if layout == 1 else 0.0) - 14.0 * t.drop * t.drop
 		t.node.visible = t.drop < 0.98
 	if rnd.phase != "play":
 		return

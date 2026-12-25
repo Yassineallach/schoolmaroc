@@ -84,6 +84,14 @@ func _ready() -> void:
 	_other_pinatas()
 	_other_ducks()
 	_other_marmots()
+	_memory_and_shells()
+	_drums_and_merry()
+	_other_tables()
+	_other_clams()
+	_other_splashes()
+	_other_streets()
+	_other_flights()
+	_other_bosses()
 	print("ROUNDS TEST ", "PASS" if bad == 0 else "FAILED: %d" % bad)
 	get_tree().quit(1 if bad else 0)
 
@@ -1139,3 +1147,336 @@ func _other_marmots() -> void:
 		for r in c.rocks:
 			free = free and h.distance_to(Vector2(r[0], r[1])) > r[2] + 1.0
 	check("marmots, snow doubles: no rock on a burrow", free and c.holes.size() == 17)
+
+## Turntable, Lamplight, Pearl Circle and Pearl Thief.
+func _memory_and_shells() -> void:
+	make("memory:1", 6, 1)
+	var c = rnd.course
+	var was := {}
+	var bad_tiles := [0, 0, 0]
+	var turned := [0, 0.0]
+	run(75.0, func() -> void:
+		if c.step == "hide" and c.left > 0.05:
+			for i in c.tiles.size():
+				was[i] = c.tiles[i].kind
+		turned[1] = maxf(turned[1], absf(c.turns[1]))
+		if c.step == "call" and c.left > 3.0:
+			turned[0] = maxi(turned[0], c.wave)
+			for i in c.tiles.size():
+				bad_tiles[0] += 0 if was.get(i, -1) == c.tiles[i].kind else 1
+			bad_tiles[1] += 0 if c.tiles.any(func(t): return c.safe(t.kind)) else 1
+		if c.step == "drop" and c.left < 1.0:
+			for t in c.tiles:
+				bad_tiles[2] += 0 if c.safe(t.kind) == (t.node.position.y > -0.6) else 1)
+	check("memory, turntable: the pictures stay on their tiles while everything turns", bad_tiles[0] == 0 and turned[0] >= 4 and turned[1] > 0.5, "%d waves, %d wrong, %.1f" % [turned[0], bad_tiles[0], turned[1]])
+	check("memory, turntable: a right tile every time, and only wrong ones fall", bad_tiles[1] == 0 and bad_tiles[2] == 0, "%d %d" % [bad_tiles[1], bad_tiles[2]])
+	make("memory:2", 6, 1)
+	c = rnd.course
+	var lit := {}
+	var dark := [0]
+	run(2.0 + c.show_time() + 1.0, func() -> void:
+		if c.step == "show":
+			for i in c.tiles.size():
+				if c.tiles[i].card.visible:
+					lit[i] = true
+		elif c.step == "hide":
+			dark[0] += c.tiles.filter(func(t): return t.card.visible).size())
+	check("memory, lamplight: the lamps shine on every tile once, then it is dark", lit.size() == c.tiles.size() and dark[0] <= c.tiles.size(), "%d of %d" % [lit.size(), c.tiles.size()])
+	make("shells:1", 20, 5)
+	c = rnd.course
+	var broken := [0, 0]
+	var waves := [0]
+	run(80.0, func() -> void:
+		var slots := {}
+		for s in c.shells:
+			slots[s.slot] = true
+			if c.step == "drop" and c.left < 0.5 and s.pearl != (s.pos.y > -1.0):
+				broken[1] += 1
+		broken[0] += 0 if slots.size() == c.CIRCLE else 1
+		waves[0] = c.wave)
+	check("shells, circle: seven places for seven shells, and the pearls stay up", broken == [0, 0] and waves[0] >= 4, "%s, %d waves" % [broken, waves[0]])
+	make("shells:2", 20, 5)
+	c = rnd.course
+	var pearls := {}
+	var stolen := [0]
+	var before := [[]]
+	run(80.0, func() -> void:
+		var now: Array = c.shells.map(func(s): return s.pearl)
+		if c.step in ["swap", "drop"] and c.heist.get("did", 2) == 2:
+			pearls[now.count(true)] = true
+		if c.step == "swap" and not before[0].is_empty() and now != before[0]:
+			stolen[0] += 1
+		before[0] = now)
+	check("shells, thief: he moves pearls about but never keeps one", stolen[0] >= 2 and pearls.size() == 1, "%d %s" % [stolen[0], pearls.keys()])
+
+## Left and Right, Seven Drums, Two Rings and Runaway Herd.
+func _drums_and_merry() -> void:
+	var l := make("drums:1", 6, 1)
+	var c = rnd.course
+	for x in l:
+		x.global_position = Vector3(-4.0 if x.cid % 2 else 4.0, 0.85, x.cid)
+		x.grounded = true
+	c.bar = "answer"
+	c.round_no = 0
+	c.tune = "A......."
+	c.shown = "........"
+	c.clock = 0.0
+	c.last_step = -1
+	run(0.3)
+	check("drums, two halves: the beat takes a heart from everybody on its own half", c.hearts[l[1]] == 2 and c.hearts[l[3]] == 2 and c.hearts[l[2]] == 3 and c.hearts[l[4]] == 3, str(l.map(func(x): return c.hearts[x])))
+	make("drums:2", 6, 1)
+	c = rnd.course
+	var stuck := 0
+	for i in 60:
+		c.round_no = i % 12
+		c._compose_seven()
+		for b in 4:
+			if c.hot_at(b).size() > 5:
+				stuck += 1
+	check("drums, seven: at least two quiet ones for every beat", stuck == 0 and c.pans.size() == 7)
+	l = make("merry:1", 14, 6)
+	c = rnd.course
+	c.part_t = 0.0
+	run(0.3)
+	check("merry, two rings: they turn against each other, and no seat stands across the groove", c.turn * c.turn_in < 0.0 and c.seats.all(func(s): return absf(s.r - c.SEAM) >= 1.0))
+	Sfx.halt(false)
+	l = make("merry:2", 14, 6)
+	c = rnd.course
+	c.part_t = 0.0
+	run(1.0)
+	var from: Array = c.seats.map(func(s): return s.a)
+	run(0.5)
+	var ran: bool = range(c.seats.size()).all(func(i): return absf(c.seats[i].a - from[i]) * c.seats[i].r > 0.4)
+	l[1].global_position = c.place_of(c.seats[0]) + Vector3(0, 0.9, 0)
+	run(1.0 / 60.0)
+	check("merry, herd: the seats run, and can be mounted on the way", ran and c.saddled.has(l[1]) and c.seats.size() >= 6)
+	Sfx.halt(false)
+
+## Whirlpool and Top Table.
+func _other_tables() -> void:
+	var l := make("bumper:1", 6, 3)
+	var c = rnd.course
+	c.lit_t = 99.0
+	run(3.0)
+	c.lit = c.pads.size() - 1
+	var near := 99.0
+	for i in 4:
+		for j in range(4, c.pads.size()):
+			near = minf(near, c.pads[i].p.distance_to(c.pads[j].p) - c.pads[i].r - c.pads[j].r)
+	var inner: Dictionary = c.pads[0]
+	var outer: Dictionary = c.pads[5]
+	l[1].global_position = Vector3(inner.p.x, 0.85, inner.p.y + inner.r + 0.4)
+	l[2].global_position = Vector3(outer.p.x, 0.85, outer.p.y + outer.r + 0.4)
+	run(1.0 / 60.0)
+	check("bumper, whirlpool: the inner ones give two, the outer ones one", l[1].score == 2 and l[2].score == 1, "%d %d" % [l[1].score, l[2].score])
+	check("bumper, whirlpool: always room between the two circles", near > 1.6 and c.CIRCLES[0][1] - c.CIRCLES[0][2] - c.HOLE > 1.5, "%.1f m" % near)
+	l = make("bumper:2", 6, 3)
+	c = rnd.course
+	c.lit_t = 99.0
+	run(0.05)
+	c.lit = 0
+	var up: Dictionary = c.pads[2]
+	var low: Dictionary = c.pads[8]
+	l[1].global_position = Vector3(up.p.x, up.y + 0.85, up.p.y + up.r + 0.4)
+	l[2].global_position = Vector3(low.p.x, 0.85, low.p.y + low.r + 0.4)
+	l[3].global_position = Vector3(up.p.x, -1.0, up.p.y + up.r + 0.4)
+	run(1.0 / 60.0)
+	check("bumper, top table: double points up there, nothing from below", l[1].score == 2 and l[2].score == 1 and l[3].score == 0, "%d %d %d" % [l[1].score, l[2].score, l[3].score])
+
+## Shallow Lagoon and Bubble Shelter.
+func _other_clams() -> void:
+	var l := make("clam:1", 12, 9)
+	var c = rnd.course
+	for x in l:
+		x.global_position = FAR + Vector3(x.cid * 3, 0, 0)
+	c.pause = 99.0
+	l[1].global_position = Vector3(0, c.DEEP + 0.86, 10)
+	l[2].global_position = Vector3(10, 0.86, 7)
+	l[1].grounded = true
+	l[2].grounded = true
+	run(0.1)
+	var slow: bool = l[1].speed_mul < 0.7 and l[2].speed_mul == 1.0
+	l[1].global_position = Vector3(10, 0.86, 7)
+	run(0.1)
+	check("clam, lagoon: slow in the water, as fast as ever on land", slow and l[1].speed_mul == 1.0)
+	l = make("clam:2", 12, 9)
+	c = rnd.course
+	for x in l:
+		x.global_position = Vector3(-13 + x.cid * 2.3, 0.85, 13.2)
+	run(4.0)
+	var worn: Array = c.clams.filter(func(q): return q.who != null)
+	var a: Contestant = worn[0].who
+	var b: Contestant = l.filter(func(x): return c.holder(x).is_empty())[0]
+	for x in l:
+		x.global_position = FAR + Vector3(x.cid * 3, 0, 0)
+	c.fuse = 99.0
+	c.shield[b] = c.time + c.SAFE
+	a.global_position = Vector3(0, 0.85, -14)
+	b.global_position = Vector3(1.0, 0.85, -14)
+	run(1.2)
+	var held: bool = not c.holder(a).is_empty() and c.holder(b).is_empty()
+	run(2.6)
+	check("clam, bubble: nobody can be given one inside a bubble, for three seconds", held and not c.holder(b).is_empty())
+	for x in l:
+		x.global_position = FAR + Vector3(x.cid * 3, 0, 0)
+	run(3.0)
+	var soap: Dictionary = c.bubbles.filter(func(q): return q.live and q.age > 1.8)[0]
+	var d: Contestant = l.filter(func(x): return c.holder(x).is_empty() and not c.safe(x))[0]
+	d.global_position = soap.node.position
+	run(1.0 / 60.0)
+	check("clam, bubble: popping into one protects, and it is used up", c.safe(d) and not soap.live)
+
+## Water Castle and Moving Walls.
+func _other_splashes() -> void:
+	var l := make("splash:1", 5, 2)
+	var c = rnd.course
+	l[1].global_position = Vector3(1.5, c.TALL + 0.85, 0)
+	l[2].global_position = Vector3(1.5, 0.85, 0)
+	l[3].global_position = Vector3(-13.4, 0.85, 13.4)
+	run(0.6)
+	check("splash, castle: the tub on the roof fills faster, and not from below", c.ammo[l[1]] > c.ammo[l[3]] and c.ammo[l[2]] == 0, "%d %d %d" % [c.ammo[l[1]], c.ammo[l[2]], c.ammo[l[3]]])
+	l = make("splash:2", 5, 2)
+	c = rnd.course
+	var close := [99.0, 99.0]
+	run(40.0, func() -> void:
+		for i in c.turning.size():
+			for j in i:
+				if c.turning[i].r != c.turning[j].r:
+					var p: Vector2 = Vector2.from_angle(c.turning[i].a + c.turning[i].w * c.time) * c.turning[i].r
+					var q: Vector2 = Vector2.from_angle(c.turning[j].a + c.turning[j].w * c.time) * c.turning[j].r
+					close[0] = minf(close[0], p.distance_to(q))
+		for t in c.tubs:
+			close[1] = minf(close[1], c.DISC - Vector2(t[0], t[1]).length()))
+	check("splash, moving walls: nothing that moves closes in on something else", close[0] > 3.4 and close[1] > 3.0, "%.1f %.1f" % close)
+	var tub: Array = c.tubs[1]
+	l[1].global_position = Vector3(tub[0] * 0.85, 0.85, tub[1] * 0.85)
+	run(1.5, func() -> void: l[1].global_position = Vector3(c.tubs[1][0] * 0.85, 0.85, c.tubs[1][1] * 0.85))
+	check("splash, moving walls: a tub on wheels hands out balloons too", c.ammo[l[1]] == 3, str(c.ammo[l[1]]))
+
+## Belt Street and House Parade.
+func _other_streets() -> void:
+	make("parcels:1", 12, 3)
+	var c = rnd.course
+	var most := [0, 0]
+	var gone := [0]
+	var state := {}
+	run(30.0, func() -> void:
+		var on: Array = c.parcels.filter(func(q): return q.state != "gone")
+		most[0] = maxi(most[0], on.size())
+		for i in c.parcels.size():
+			var q: Dictionary = c.parcels[i]
+			if state.get(i, "gone") != "gone" and q.state == "gone":
+				gone[0] += 1
+			state[i] = q.state
+			if q.state == "ground" and c.belt_at(q.p) == 0.0:
+				most[1] += 1)
+	check("parcels, belts: they ride in, along and out again", most[0] >= 6 and gone[0] >= 8, "%d at once, %d gone" % [most[0], gone[0]])
+	var l := make("parcels:2", 6, 3)
+	c = rnd.course
+	run(3.0)
+	var one: Vector2 = c.door(0)
+	run(2.0)
+	var two: Vector2 = c.door(0)
+	var q: Dictionary = c.parcels.filter(func(x): return x.state == "ground")[0]
+	q.gold = false
+	q.kind = 0
+	l[1].global_position = q.p + Vector3(0.3, 0.4, 0)
+	run(0.05)
+	l[1].global_position = Vector3(two.x, 0.85, two.y)
+	run(0.1)
+	check("parcels, parade: the doors roll along and take what is theirs", one.distance_to(two) > 1.0 and l[1].score == 1, "%.1f m, %d" % [one.distance_to(two), l[1].score])
+	var way: float = c.pace
+	c.swap_t = 0.05
+	run(3.0)
+	check("parcels, parade: at the whistle everything rolls the other way", way * c.pace < 0.0 and c.houses.size() == 4)
+
+## Up and Away and Crosswind: every flight must be possible without hoops and trampolines.
+func _other_flights() -> void:
+	make("glide:1", 4, 2)
+	var c = rnd.course
+	var fall: float = (absf(Contestant.GLIDE_SINK) + 0.5) / (Contestant.GLIDE_SPEED * 0.93)
+	var worst := INF
+	# out of the rising air three metres below its top: { from z, height, to z, floor }
+	for f in [[-20.5, 21.0, -29.8, 14.0], [-56.5, 34.0, -71.5, 26.0], [-101.5, 49.0, -114.2, 40.0], [-133.8, 41.7, -277.0, c.LAST]]:
+		worst = minf(worst, f[1] - (f[0] - f[2]) * fall - f[3])
+	check("glide, towers: every tower and the finish can be reached by floating", worst > 0.5, "%.1f m to spare" % worst)
+	make("glide:2", 4, 2)
+	c = rnd.course
+	worst = INF
+	for w in c.WINDS:
+		# steering against the wind costs this much of the speed forward
+		var ahead := sqrt(1.0 - pow(absf(w[2]) / Contestant.GLIDE_SPEED, 2.0))
+		worst = minf(worst, ahead)
+	var slow: float = (absf(Contestant.GLIDE_SINK) + 0.5) / (Contestant.GLIDE_SPEED * worst)
+	var room := INF
+	for f in [[-9.0, 27.7, -60.0, c.LANDINGS[0][0]], [-92.0, 26.0, -145.0, c.LANDINGS[1][0]], [-177.0, 23.0, -247.0, c.LAST]]:
+		room = minf(room, f[1] - (f[0] - f[2]) * slow - f[3])
+	check("glide, crosswind: whoever steers against the wind still gets across", worst > 0.7 and room > 0.5, "%.0f %% of the speed, %.1f m to spare" % [worst * 100.0, room])
+	check("glide, crosswind: it blows from the left first, then from the right, and not over the decks", rnd.kit.wind_at(Vector3(0, 20, -30)).x > 3.0 and rnd.kit.wind_at(Vector3(0, 14, -115)).x < -3.0 and c.LANDINGS.all(func(d): return rnd.kit.wind_at(Vector3(d[3], d[0] + 1.0, d[1] - 7.0)) == Vector3.ZERO))
+
+## Round the Beach, Little Crabs, Hot Plates and Cocoa Flood.
+func _other_bosses() -> void:
+	var l := make("crab:1", 8, 4)
+	var c = rnd.course
+	for x in l:
+		x.global_position = FAR + Vector3(x.cid * 3, 0, 0)
+	var most := [0.0, 0.0]
+	run(40.0, func() -> void:
+		c.boom.on = false
+		most[0] = maxf(most[0], c.turn)
+		most[1] = minf(most[1], c.turn))
+	check("crab, round the beach: he comes round on both sides, never behind the players' backs", most[0] > 0.6 and most[1] < -0.6 and most[0] <= c.FAR and most[1] >= -c.FAR, "%.1f to %.1f" % [most[1], most[0]])
+	c.dizzy = 6.0
+	run(1.0)
+	l[1].global_position = c._here(Vector3(0, 0.85, -10.5))
+	run(0.1)
+	check("crab, round the beach: his face is where he is", l[1].score == 2, str(l[1].score))
+	l = make("crab:2", 8, 4)
+	c = rnd.course
+	for x in l:
+		x.global_position = FAR + Vector3(x.cid * 3, 0, 0)
+	c.next_t = 99.0
+	run(9.0)
+	var q: Dictionary = c.little.filter(func(x): return x.state == "run")[0]
+	l[1].global_position = Vector3(q.p.x + 0.5, 0.85, q.p.y)
+	run(1.0 / 60.0)
+	var pinched: bool = l[1].score == 0 and c.ouch.has(l[1])
+	l[1].global_position = FAR
+	c.waves[0].t = 0.0
+	c.waves[0].p = Vector3(q.p.x, 0, q.p.y)
+	c.waves[0].hit = {}
+	run(0.8)
+	var over: bool = q.state == "back"
+	l[2].global_position = Vector3(q.p.x, 0.85, q.p.y)
+	run(1.0 / 60.0)
+	check("crab, little ones: they pinch, a thump turns them over, and then they count two", pinched and over and l[2].score == 2 and q.state == "gone", "%s %s %d" % [pinched, over, l[2].score])
+	l = make("hothead:1", 6, 1)
+	c = rnd.course
+	for x in l:
+		x.global_position = FAR
+	c.act_t = 99.0
+	run(3.0)
+	var ice: Vector3 = c.ice[0].p
+	run(1.0)
+	var rode: float = Vector2(ice.x, ice.z).angle_to(Vector2(c.ice[0].p.x, c.ice[0].p.z))
+	check("hothead, plates: they turn against each other and carry the ice", c.plates[0].v * c.plates[1].v < 0.0 and absf(rode) > 0.1 and rode * c.plates[1].v < 0.0, "%.2f" % rode)
+	l = make("hothead:2", 6, 1)
+	c = rnd.course
+	for x in l:
+		x.global_position = FAR
+	run(0.1)
+	c.act = "boil"
+	c.act_t = 0.05
+	var top: Vector2 = c.sugar[0].p
+	l[1].global_position = Vector3(top.x, c.SUGAR_H + 0.86, top.y)
+	l[2].global_position = Vector3(0, 0.86, 13.4)
+	run(1.6)
+	var wet: bool = l[2].stats.knocks == 1 and l[1].stats.knocks == 0
+	l[2].global_position = FAR
+	run(6.0)
+	check("hothead, flood: only the sugar keeps dry, and it melts a little", wet and c.flood < 0.0 and c.sugar[0].size < 0.95 and c.sugar[0].size > 0.6, "%s %.2f" % [wet, c.sugar[0].size])
+	var room_ := true
+	for i in c.ice.size():
+		for s in c.sugar:
+			room_ = room_ and Vector2(c.ice[i].p.x, c.ice[i].p.z).distance_to(s.p) > 1.7
+	check("hothead, flood: no ice inside the sugar", room_)

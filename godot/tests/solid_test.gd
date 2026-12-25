@@ -74,7 +74,7 @@ func check(id: String) -> void:
 		print("%-11s clean" % id)
 
 func shaken(c: Course) -> bool:
-	return c.id == "crab" and c.claws.any(func(q): return q.shake > 0.2) or c.id == "hothead" and c.shake > 0.2
+	return c.id == "crab" and c.claws.any(func(q): return q.shake > 0.2) or c.id == "hothead" and c.shake > 0.2 or c.id == "shells" and c.step == "swap"          # shells fly past each other too fast to be copied
 
 func note(found: Dictionary, key: String, p: Vector3) -> void:
 	if not found.has(key):

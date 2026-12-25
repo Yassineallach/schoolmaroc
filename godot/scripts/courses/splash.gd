@@ -182,7 +182,7 @@ func _turntable(k: Kit) -> void:
 		g.add_child(cart)
 		k.toy("balloon_tub", Vector3(0, 0.42, 0), Color.WHITE, g)
 		var solid := k.fit(_tub_parts(Vector3(0, 0.42, 0)), Transform3D.IDENTITY, 0.4)
-		solid.append({"shape": k._box(Vector3(4.05, 0.42, 3.85)), "xf": Transform3D(Basis(), Vector3(0, 0.25, 0))})
+		solid.append({"shape": k._box(Vector3(4.3, 0.5, 4.2)), "xf": Transform3D(Basis(), Vector3(0, 0.25, 0))})
 		k.mover(g, solid, func(t: float) -> Transform3D:
 			var p := _cart(i, t)
 			return Transform3D(Basis(Vector3.UP, -Vector2(p[0], p[1]).angle() + PI / 2.0), Vector3(p[0], 0, p[1])))
@@ -231,7 +231,7 @@ static func _wall_parts(long: float, at: Vector3, along: bool) -> Array:
 	var n := int(w[2] / 1.25)
 	for i in n:
 		var off: float = (i - (n - 1) / 2.0) * 1.25
-		parts.append([Mats.rbox(Vector3(0.75, 0.5, 0.75), 0.16), Transform3D(Basis(), p + Vector3(off if w[3] else 0.0, 0.92, 0.0 if w[3] else off)), Color("ffdca3")])
+		parts.append([Mats.rbox(Vector3(0.95, 0.5, 0.9), 0.16), Transform3D(Basis(), p + Vector3(off if w[3] else 0.0, 0.92, 0.0 if w[3] else off)), Color("ffdca3")])
 	for i in 3:
 		var off: float = (i - 1) * w[2] * 0.3
 		for s in [-1.0, 1.0]:
@@ -253,6 +253,9 @@ static func _tub_parts(p: Vector3) -> Array:
 		var a := i * 2.4
 		var r := 0.32 * sqrt(i) * 1.15
 		parts.append([Mats.ball(0.42, 12), Transform3D(Basis.from_scale(Vector3(1, 1.1, 1)), p + Vector3(cos(a) * r, 1.32 - r * 0.32, sin(a) * r)), cols[i % 5]])
+		parts.append([Mats.ball(0.22, 8), Transform3D(Basis(), p + Vector3(cos(a) * r * 1.24, 1.78 - r * 0.42, sin(a) * r * 1.24)), cols[i % 5]])          # its knot
+	# close the gaps between the padded edge and the balloons, so that nobody finds a foothold in them
+	parts.append([Mats.tube(1.45, 1.62, 0.16, 26), Transform3D(Basis(), p + Vector3(0, 0.98, 0)), Color.WHITE])
 	return parts
 
 func spawns(n: int) -> Array:

@@ -52,6 +52,11 @@ func arena(out: String, id: String) -> void:
 	main.rnd.target = 1
 	main.player.brain = BotBrain.new(main.player, main.rnd, main.player.persona)
 	var times := OS.get_environment("AT").split(",") if OS.has_environment("AT") else PackedStringArray(["4", "20", "40"])
+	RenderingServer.render_loop_enabled = false
+	for i in 400:
+		if main.rnd.phase == "play":
+			break
+		await get_tree().process_frame
 	for when in times:
 		RenderingServer.render_loop_enabled = false
 		while main.rnd.play_time < float(when) and main.rnd.phase == "play":

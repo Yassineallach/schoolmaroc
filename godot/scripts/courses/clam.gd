@@ -108,8 +108,8 @@ func _lagoon(k: Kit) -> void:
 	k.soft(water)
 	for i in ISLANDS:
 		k.cyl_plat(Vector3(i[0], -0.3, i[1]), ISLAND_R, 0.6, Color("fff0cf"), Color("ffe2ac"), Color("ffc877"), 40)
-		k.floor_ring(Vector3(i[0], -0.09, i[1]), ISLAND_R + 0.22, 0.42, Color("f4fdff"))
-	k.floor_ring(Vector3(0, -0.09, 0), WHEEL + 0.7, 0.42, Color("f4fdff"))
+		_foam(k, Vector3(i[0], -0.09, i[1]), ISLAND_R + 0.22)
+	_foam(k, Vector3(0, -0.09, 0), WHEEL + 0.7)
 	k.cyl_plat(Vector3(0, -0.3, 0), WHEEL + 0.5, 0.6, Color("fff0cf"), Color("ffe2ac"), Color("ffc877"), 40)
 	for b in _planks():
 		var from: Vector2 = b[0]
@@ -123,9 +123,20 @@ func _lagoon(k: Kit) -> void:
 		for s in [-1.0, 1.0]:
 			for e in [0.06, 0.5, 0.94]:
 				var at := from.lerp(to, e)
-				parts.append([Mats.tube(0.2, 0.17, 0.62, 10), Transform3D(Basis(), Vector3(at.x, -0.12, at.y) + turn * Vector3(0, 0, s * (PLANK / 2.0 - 0.05))), Color("fff6e6")])
+				parts.append([Mats.tube(0.2, 0.17, 0.42, 10), Transform3D(Basis(), Vector3(at.x, -0.12, at.y) + turn * Vector3(0, 0, s * (PLANK / 2.0 - 0.26))), Color("fff6e6")])
 		k._mesh(Mats.toy_mesh(parts), Mats.paint())
-		k._add_shape(k.statics, k._box(Vector3(from.distance_to(to), 0.3, PLANK)), Transform3D(turn, Vector3((from.x + to.x) / 2.0, -0.15, (from.y + to.y) / 2.0)))
+		k._add_shape(k.statics, k._box(Vector3(from.distance_to(to) + 0.1, 0.3, PLANK + 0.24)), Transform3D(turn, Vector3((from.x + to.x) / 2.0, -0.15, (from.y + to.y) / 2.0)))
+
+## Where the water laps against an island.
+func _foam(k: Kit, p: Vector3, r: float) -> void:
+	var m := TorusMesh.new()
+	m.inner_radius = r - 0.21
+	m.outer_radius = r + 0.21
+	m.rings = 48
+	m.ring_segments = 6
+	var n := k._mesh(m, Mats.mat(Color("f4fdff"), 0.5), Transform3D(Basis.from_scale(Vector3(1, 0.07, 1)), p))
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	k.soft(n)
 
 ## From island to island, and from each of them to the middle.
 static func _planks() -> Array:
@@ -155,7 +166,7 @@ func _wade(rnd) -> void:
 func _soap(k: Kit, rnd) -> void:
 	pump = World.prop("tricks", "soap_machine")
 	k.root.add_child(pump)
-	k.solid([[Mats.tube(1.95, 1.95, 1.7, 28), Transform3D(Basis(), Vector3(0, 0.85, 0))], [Mats.tube(0.34, 0.34, 1.2, 12), Transform3D(Basis(), Vector3(0, 2.0, 0))], [Mats.ball(1.1, 18), Transform3D(Basis.from_scale(Vector3(1, 1, 0.2)), Vector3(0, 3.5, 0))]], Transform3D.IDENTITY, true)
+	k.solid([[Mats.tube(2.02, 2.02, 1.46, 28), Transform3D(Basis(), Vector3(0, 0.73, 0))], [Mats.tube(2.2, 2.2, 1.0, 28), Transform3D(Basis(), Vector3(0, 1.0, 0))], [Mats.ball(1.9, 24), Transform3D(Basis.from_scale(Vector3(1, 0.44, 1)), Vector3(0, 1.4, 0))], [Mats.tube(0.34, 0.34, 1.2, 12), Transform3D(Basis(), Vector3(0, 2.0, 0))], [Mats.ball(1.1, 18), Transform3D(Basis.from_scale(Vector3(1, 1, 0.2)), Vector3(0, 3.5, 0))]], Transform3D.IDENTITY, true)
 	k.floor_ring(Vector3(0, 0.02, 0), 3.2, 0.4, Color("bff2e2"))
 	for s in [-1.0, 1.0]:
 		k.bounce_pad(Vector3(s * 5.6, 0.05, 2.4), Vector2(2.6, 2.6), 15.0, Vector2.ZERO, Mats.MINT if s < 0 else Mats.YELLOW)
