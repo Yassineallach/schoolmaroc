@@ -1,0 +1,10 @@
+# Godot cache and build output
+.godot/
+/android/
+*.apk
+*.aab
+*.idsig
+/build/
+# keystores never go in git
+*.keystore
+*.jks
