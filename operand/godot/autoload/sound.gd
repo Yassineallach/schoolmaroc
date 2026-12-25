@@ -294,11 +294,27 @@ func release_idle() -> void:
 ## Pause all audio while the app is in the background (Android).
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED:
-		for p in get_children():
-			p.stream_paused = true
+		_app_paused = true
 	elif what == NOTIFICATION_APPLICATION_RESUMED:
-		for p in get_children():
-			p.stream_paused = false
+		_app_paused = false
+	else:
+		return
+	_pause_streams()
+
+
+var _app_paused := false
+var _held := false
+
+
+## Silence while an ad is open; everything goes on from where it was afterwards.
+func hold(on: bool) -> void:
+	_held = on
+	_pause_streams()
+
+
+func _pause_streams() -> void:
+	for p in get_children():
+		p.stream_paused = _app_paused or _held
 
 
 ## How loud the score swell is for a line worth `earned` against a requirement: silent until

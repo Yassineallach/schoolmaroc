@@ -3553,6 +3553,25 @@ func test_bosses_and_bags(catalog: Dictionary) -> void:
 
 ## Bugs found in the full read-through of the rules, each with the case that showed it.
 func test_audit(catalog: Dictionary) -> void:
+	# One more try at a lost Challenge (the rewarded ad).
+	var lost = Run.new_run(catalog, "CONT1")
+	lost.start_blind()
+	eq(lost.continue_lost(2, 1).get("ok", false), false, "continue: only after a loss")
+	var plays_then: int = lost.rules["plays"]
+	lost.score = 7
+	lost.plays_left = 0
+	lost._check_round_end()
+	eq([lost.phase, lost.can_continue()], ["lost", true], "continue: possible after a loss")
+	var rw: int = lost.rewrites_left
+	is_true(lost.continue_lost(2, 1)["ok"], "continue: works")
+	eq([lost.phase, lost.plays_left, lost.rewrites_left, lost.score], ["round", 2, rw + 1, 7], "continue: +2 Plays, +1 Rewrite, score kept")
+	eq(lost.rules["plays"] - lost.plays_left, plays_then, "continue: Plays used so far still count")
+	is_true(not lost.stats.has("defeated_by"), "continue: no longer defeated")
+	var again = Run.from_dict(catalog, JSON.parse_string(JSON.stringify(lost.to_dict())))
+	eq([again.phase, again.plays_left, again.rewrites_left, again.rules["plays"], again.score], ["round", 2, rw + 1, plays_then + 2, 7], "continue: survives saving and loading")
+	lost.score = lost.requirement
+	lost._check_round_end()
+	eq(lost.phase, "cash_out", "continue: the Challenge can still be won")
 	var boss_run := func(id: String, seed: String, relics := []):
 		var x = Run.new_run(catalog, seed)
 		x.blind = 2

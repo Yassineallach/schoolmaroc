@@ -2299,6 +2299,24 @@ func leave_shop() -> Dictionary:
 
 
 ## After a win: keep going in Endless mode.
+## One more try at a lost Challenge, with extra Plays and Rewrites. Not in Trials (fixed rules),
+## nor when the grid has no lines left to play.
+func can_continue() -> bool:
+	return phase == "lost" and trial_id == "" and not open_lines().is_empty()
+
+
+func continue_lost(plays: int, rewrites: int) -> Dictionary:
+	if not can_continue():
+		return _err("this run cannot go on")
+	rules["plays"] += plays            # so Plays used so far are still counted right
+	rules["rewrites"] += rewrites
+	plays_left += plays
+	rewrites_left += rewrites
+	stats.erase("defeated_by")
+	phase = "round"
+	return {"ok": true}
+
+
 func continue_endless() -> void:
 	if phase == "won":
 		choose_boss()

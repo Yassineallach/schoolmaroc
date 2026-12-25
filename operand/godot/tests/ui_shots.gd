@@ -168,6 +168,7 @@ func _ready() -> void:
 	ui._seeded_on = false
 	print("music: ", Sound.desired_track, " players: ", Sound.music.size())
 	await _extra_screens()
+	await _ad_screens()
 	var f := FileAccess.open(out_dir.path_join("layout.txt"), FileAccess.WRITE)
 	f.store_string("\n".join(faults) + "\n")
 	print("LAYOUT FAULTS: %d" % faults.size())
@@ -584,6 +585,37 @@ func _mascot():
 		if c.has_meta("mascot"):
 			return c
 	return null
+
+
+## The three places where ads show in the interface, with a pretend ad SDK.
+func _ad_screens() -> void:
+	var fake = preload("res://tests/fake_ads.gd").new()
+	fake.privacy = true
+	Ads.start(fake, "user://ads_shots.json")
+	ui._close_overlay(false)
+	Game.run = null
+	ui.refresh()
+	Game.new_run("draft", "ADSHOT")
+	ui._reset_round_ui()
+	var run = Game.run
+	run.start_blind()
+	ui.refresh()
+	run.plays_left = 0
+	run._check_round_end()
+	ui._act({"ok": true})
+	await get_tree().create_timer(1.0).timeout
+	await _shot("ad_1_continue")
+	ui._on_back.call()
+	ui._close_overlay(false)
+	run.phase = "round"
+	run.score = run.requirement
+	run._check_round_end()
+	run.cash_out()
+	ui.refresh()
+	await get_tree().create_timer(0.8).timeout
+	await _shot("ad_2_shop")
+	ui._open_settings(0)
+	await _shot("ad_3_settings")
 
 
 func _shot(name: String) -> void:

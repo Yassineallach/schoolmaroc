@@ -297,6 +297,21 @@ func finish_run(replaced := false) -> void:
 	store.put(META_PATH, meta)
 
 
+## What finish_run() is about to change, taken before a loss is recorded.
+func loss_snapshot() -> Dictionary:
+	return {"profile": profile.duplicate(true), "stats": run.stats.duplicate(true)}
+
+
+## Takes back a recorded loss: the player continues the run. Anything the loss unlocked stays.
+func undo_loss(before: Dictionary) -> void:
+	var now := profile
+	profile = before["profile"]
+	for key in ["unlocked", "achievements"]:
+		if now.has(key):
+			profile[key] = now[key]
+	run.stats = before["stats"]
+
+
 ## A typed or pasted seed: capital letters and digits only, at most 16 ("" means random).
 static func normalize_seed(text: String) -> String:
 	var out := ""

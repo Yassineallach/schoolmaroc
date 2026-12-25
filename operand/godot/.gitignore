@@ -4,3 +4,5 @@ export/
 *.apk
 *.aab
 *.keystore
+# Made by Project > Install Android Build Template
+android/

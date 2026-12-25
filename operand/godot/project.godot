@@ -7,7 +7,7 @@ config_version=5
 
 config/name="OPERAND"
 config/description="A mathematical roguelike on a Kakuro-style grid."
-config/version="0.39.0"
+config/version="0.40.0"
 config/features=PackedStringArray("4.7", "Mobile")
 run/main_scene="res://ui/main.tscn"
 config/icon="res://icon.png"
@@ -16,6 +16,7 @@ config/icon="res://icon.png"
 
 Game="*res://autoload/game.gd"
 Sound="*res://autoload/sound.gd"
+Ads="*res://ads/ads.gd"
 
 [display]
 
@@ -25,6 +26,10 @@ window/size/mode=2
 window/handheld/orientation=4
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/operand_ads/plugin.cfg")
 
 [input_devices]
 

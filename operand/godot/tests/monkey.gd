@@ -1,6 +1,7 @@
 ## A random tapper on the real interface: presses visible buttons and tokens, types digits
 ## (often the solution, so runs move on), and checks after every tap that the state is sane.
-##   godot --path . res://tests/monkey.tscn -- <seed> <seconds>
+##   godot --path . res://tests/monkey.tscn -- <seed> <seconds> [ads]
+## "ads": with a pretend ad SDK whose ads load, fail, open and close at random.
 ## Prints FAULT lines; script errors show in the engine log.
 extends Node
 
@@ -24,6 +25,10 @@ func _ready() -> void:
 	ui = load("res://ui/main.tscn").instantiate()
 	add_child(ui)
 	await get_tree().create_timer(0.5).timeout
+	if a.size() > 2 and a[2] == "ads":
+		_fake = preload("res://tests/fake_ads.gd").new()
+		Ads.start(_fake, "user://ads_monkey.json")
+		Ads.set_process(true)
 	var end := Time.get_ticks_msec() + int(secs * 1000)
 	var busy_since := 0
 	while Time.get_ticks_msec() < end:
@@ -40,11 +45,29 @@ func _ready() -> void:
 		for i in 3:
 			await get_tree().process_frame
 		_check()
+	if _fake != null:
+		print("ADS shown: ", _fake.shows, ", requests: ", _fake.requests.values().map(func(r): return r.size()), ", two at once: ", _fake.overlapped)
 	print("MONKEY seed %d: %d taps, phases %s, %d faults" % [rng.seed, taps, phases, faults.size()])
 	get_tree().quit()
 
 
+var _fake = null
+
+
 func _act() -> void:
+	if _fake != null:
+		_fake.time += rng.randi() % 60000
+		_fake.fill = rng.randf() < 0.8
+		_fake.outcome = ["watch", "early", "fail", "silent", "lost"][rng.randi() % 5]
+		Ads.limits.data["first_open"] = 0.0
+		Ads.limits.data["day"] = ""
+		Ads.limits.session_shown = 0
+		if Ads.showing():
+			Ads._notification(NOTIFICATION_APPLICATION_RESUMED)
+			_fake.time += 9000
+			Ads.tick()
+			if Ads.showing() or get_tree().paused:
+				_fault("stuck in an ad")
 	var run = Game.run
 	phases[run.phase if run else "menu"] = int(phases.get(run.phase if run else "menu", 0)) + 1
 	if run and run.phase == "round" and ui.overlay == null and ui.targeting.is_empty() and rng.randf() < 0.6:

@@ -202,6 +202,11 @@ func _notification(what: int) -> void:
 		if what == NOTIFICATION_WM_CLOSE_REQUEST:
 			get_tree().quit()     # the window's X: the run is saved, so just leave
 			return
+		if Ads.showing():
+			return
+		if _on_back.is_valid():
+			_on_back.call()
+			return
 		if busy or _wiping:
 			return                # a line is scoring or the screen is changing: not now
 		if overlay != null and Game.run and Game.run.phase in ["lost", "won"]:
@@ -409,6 +414,8 @@ func refresh() -> void:
 		_round(main)
 		_after_layout.call_deferred()
 		return
+	if entering and _last_phase != "" and run.phase in ["cash_out", "lost"]:
+		Ads.note_round("%s/%s" % [_run_key(), _shop_key()])
 	match run.phase:
 		"blind_select": _blind_select(main, entering)
 		"round": _round(main)
@@ -417,7 +424,9 @@ func refresh() -> void:
 		"lost", "won":
 			if run.grid:
 				_round(main)
-			if entering:
+			if entering and not _loss.is_empty():
+				_open_continue()
+			elif entering:
 				_open_end(run.phase == "won")
 	if run.phase == "round" and entering and overlay == null and not _setting("intro_done", false):
 		_open_intro.call_deferred()
@@ -602,8 +611,91 @@ func _act(result: Dictionary) -> void:
 	_check_best_ante()
 	Game.save()
 	if Game.run and Game.run.phase in ["lost", "won"]:
-		Game.finish_run()
+		if Game.run.can_continue() and Ads.can_reward("continue", _run_key()):
+			_loss = Game.loss_snapshot()
+		Game.finish_run()       # recorded now, so closing the game at the offer changes nothing
 	refresh()
+
+
+# ── Ads (ads/ads.gd; all of this is idle on desktop) ────────────────────────────
+
+const AdsConfig = preload("res://ads/ads_config.gd")
+var _loss := {}                  # what to put back if the player continues a lost run
+var _on_back := Callable()       # what the Back button does in the open pop-up
+
+
+func _run_key() -> String:
+	return "%s#%d" % [Game.run.seed_text, int(Game.profile["runs"])]
+
+
+func _shop_key() -> String:
+	return "%d/%d" % [Game.run.ante, Game.run.blind]
+
+
+func _first_run() -> bool:
+	return int(Game.profile["runs"]) <= 1
+
+
+## Lost, but an ad can buy one more try. Every way out leads to the run or to Game Over.
+func _open_continue() -> void:
+	var v := _overlay_box("Out of moves!", 640, [], 0, Callable(), false)
+	v.add_child(K.para("Keep going in this Challenge? Once per run.", 22, K.WHITE))
+	var no := func():
+		_on_back = Callable()
+		_loss = {}
+		_close_overlay(false)
+		_open_end(false)
+	var yes := func():
+		_on_back = Callable()
+		Ads.reward("continue", _run_key(), "", func(earned: bool):
+			if earned:
+				_continue_run()
+			else:
+				no.call())
+	var w := K.button("Watch ad: +%d Plays, +%d Rewrite" % [AdsConfig.CONTINUE_PLAYS, AdsConfig.CONTINUE_REWRITES], K.GREEN, 28, Vector2(0, 76))
+	w.one_press = true
+	w.pressed.connect(yes)
+	v.add_child(w)
+	var n := K.button("No thanks", K.RED, 26, Vector2(0, 60))
+	n.one_press = true
+	n.pressed.connect(no)
+	v.add_child(n)
+	for b in [w, n]:
+		b.arm(0.8)               # a tap meant for the grid must not choose
+	_while_shown(w, func(): w.visible = Ads.showing() or Ads.can_reward("continue", _run_key()))
+	_on_back = no
+
+
+func _continue_run() -> void:
+	Game.undo_loss(_loss)
+	_loss = {}
+	Game.run.continue_lost(AdsConfig.CONTINUE_PLAYS, AdsConfig.CONTINUE_REWRITES)
+	_close_overlay(false)
+	_act({"ok": true})
+	toast("+%d Plays, +%d Rewrite" % [AdsConfig.CONTINUE_PLAYS, AdsConfig.CONTINUE_REWRITES])
+
+
+## Calls `f` whenever ads become ready or not, as long as `node` is on screen.
+func _while_shown(node: Node, f: Callable) -> void:
+	Ads.changed.connect(f)
+	node.tree_exiting.connect(func(): Ads.changed.disconnect(f), CONNECT_ONE_SHOT)
+
+
+## The shop's free reroll: the button is there only while an ad is ready.
+func _reroll_ad_button() -> Button:
+	var b := K.button("Watch ad:\nfree reroll", K.PURPLE, 20, Vector2(170, 62))
+	b.one_press = true
+	b.pressed.connect(func(): Ads.reward("reroll", _run_key(), _shop_key(), func(earned: bool):
+		if earned:
+			var run = Game.run
+			run.shop["free_rerolls"] = int(run.shop.get("free_rerolls", 0)) + 1
+			var r: Dictionary = run.reroll()
+			Sound.play("reroll")
+			_act(r)
+		else:
+			refresh()
+			toast("No reroll: the ad was not finished")))
+	return b
 
 
 func toast(text: String) -> void:
@@ -3024,7 +3116,10 @@ func _cash_out(main: VBoxContainer, entering: bool) -> void:
 	var cash := K.button("Cash Out: $%d" % total, K.ORANGE, 36, Vector2(0, 80))
 	cash.one_press = true
 	cash.set_meta("sfx", "coin")
-	cash.pressed.connect(func(): _act(run.cash_out()))
+	cash.pressed.connect(func():
+		var r: Dictionary = run.cash_out()
+		Game.save()              # the money is safe before any ad opens
+		Ads.interstitial("round", _first_run(), func(): _act(r)))
 	v.add_child(cash)
 	var rows: Array = run.last_cash_out["rows"]
 	var dollar_labels := []
@@ -3170,6 +3265,14 @@ func _shop(main: VBoxContainer, entering: bool) -> void:
 			Sound.play("reroll")
 		_act(r))
 	bcol.add_child(rr)
+	var ad := _reroll_ad_button()
+	var fit := func():          # the column keeps its height with or without the ad button
+		ad.visible = Ads.can_reward("reroll", _run_key(), _shop_key())
+		nx.custom_minimum_size.y = 90 if ad.visible else 126
+		rr.custom_minimum_size.y = 76 if ad.visible else 112
+	fit.call()
+	_while_shown(ad, fit)
+	bcol.add_child(ad)
 	top.add_child(bcol)
 	var items := K.hbox(22)
 	items.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -3628,21 +3731,21 @@ func _open_end(victory: bool) -> void:
 			_act({"ok": true}))
 		h.add_child(K.grow(endless))
 	var nr := K.button("Start New Run", K.RED, 26, Vector2(0, 60))
-	nr.pressed.connect(func():
+	nr.pressed.connect(func(): Ads.interstitial("run_end", _first_run(), func():
 		_close_overlay(false)
 		Game.run = null
 		refresh()
-		_open_run_setup())
+		_open_run_setup()))
 	h.add_child(K.grow(nr))
 	var mm := K.button("Main Menu", K.RED, 26, Vector2(0, 60))
 	for b in h.get_children() + [mm]:
 		if b is Button:
 			(b as Button).arm(1.2)
-	mm.pressed.connect(func():
+	mm.pressed.connect(func(): Ads.interstitial("run_end", _first_run(), func():
 		_close_overlay(false)
 		_wipe(func():
 			Game.run = null
-			refresh()))
+			refresh())))
 	h.add_child(K.grow(mm))
 	v.add_child(h)
 	_end_quip(victory)
@@ -3891,6 +3994,10 @@ func _open_settings(tab := 0) -> void:
 			v.add_child(_toggle_row("Reduced motion", _setting("reduced_motion", false), func(on: bool):
 				_set_setting("reduced_motion", on)
 				Token.reduced_motion = on))
+			if Ads.privacy_needed():
+				var pc := K.button("Privacy choices", K.BLUE, 24, Vector2(0, 56))
+				pc.pressed.connect(Ads.open_privacy)
+				v.add_child(pc)
 		"Video":
 			var modes := ["Windowed", "Fullscreen", "Borderless"]
 			var cur_mode: String = _setting("window_mode", "Fullscreen" if _setting("fullscreen", false) else "Windowed")

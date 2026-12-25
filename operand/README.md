@@ -10,6 +10,7 @@ Platform: **Godot 4.7, Android** (landscape, touch). No cards: players write dig
 | [docs/02-design.md](docs/02-design.md) | Game design: grid, expression rules, hands, scoring, economy, architecture, open issues, milestones |
 | [docs/03-catalog.md](docs/03-catalog.md) | Master adaptation catalog: every item, reference vs OPERAND (generated) |
 | [docs/04-checklist.md](docs/04-checklist.md) | Progress by category (generated, never hand-edited) |
+| [docs/11-ads.md](docs/11-ads.md) | Ads: IDs, limits, Android build steps, AdMob and Play checklists |
 
 Commands:
 
