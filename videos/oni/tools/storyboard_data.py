@@ -7,7 +7,7 @@ ACTS = [
  (4, "La tête du démon", 33, 41, "Raikô climbs the mountain, the head keeps biting, and the oni ends up protecting houses."),
 ]
 CAST = [
- ("The oni", "A giant: a man reaches only his thigh. Two short horns, wild mane, tusks, claws, a tiger-skin loincloth, a studded iron club. The one we follow is blue, broad and heavy. The red one of G03 and G04 is lean and bony."),
+ ("The oni", "A giant: a man reaches only his knee. Two short horns, wild mane, tusks, claws, a tiger-skin loincloth, a studded iron club. The one we follow is blue, broad and heavy. The red one of G03 and G04 is lean and bony."),
  ("Enma", "King of the hells: huge, bearded, glaring, in a Chinese judge's robe and square hat, a flat wooden tablet in his hand."),
  ("Shuten-dôji", "One face at four ages: orphan of ten, novice monk, masked young man, giant demon. After the mask he keeps its horns, brows and tusks for good."),
  ("The mask", "The film's motif. A carved wooden oni mask: two horns, thick brows, tusks, a wide grin. It closes over a man's face in act 3 and guards a house in the last picture."),
@@ -16,7 +16,7 @@ CAST = [
 ]
 SHOTS = [
  ("G01",1,None,"The giant above the roofs","Dusk, the village at the foot of the mountain. An oni rises behind the thatched roofs, his chest above their ridges, looking down. A family runs out with one torch.","Oni",""),
- ("G02",2,None,"Bigger than any man","A temple gate. An oni stoops to pass under a roof made for riders. A woodcutter stands in front of it and reaches only its thigh.","",""),
+ ("G02",2,None,"Bigger than any man","A temple gate. An oni stoops to pass under a roof made for riders. A woodcutter stands in front of it and reaches only its knee.","",""),
  ("G03",3,None,"Red or blue","Two oni side by side, waist up, staring at us: the lean one in red on the left, the heavy one in blue on the right, each with two horns.","","skin"),
  ("G04",3,"et de longues dents","The ogre's grin","Very close on the red one's face: long tusks rising from the lower jaw, small eyes, tangled mane, a wide grin.","","skin"),
  ("G05",4,None,"Never twice the same","A painter kneels before a long picture scroll. On it, five different oni in a row: one horn, three horns, three eyes, one eye, three fingers.","",""),
