@@ -129,7 +129,7 @@ Obojí
 Olovo
 Štětec
 Poznámka
-Zpět
+Vrátit
 Znovu
 Ověřit
 Ověřit postup

@@ -29,6 +29,8 @@ func _run() -> void:
 			english = Words._table.keys()
 		check(Words._table.keys() == english, "%s has the same texts as the others" % language)
 		_slots(language)
+		var side_by_side := ["Back", "Undo", "Redo"].map(Words.of)
+		check(side_by_side[0] != side_by_side[1] and side_by_side[1] != side_by_side[2], "%s tells Back, Undo and Redo apart" % language)
 		for font: Font in [Kit.body, Kit.bold, Kit.display()]:
 			_letters(language, font)
 	_sources(english)

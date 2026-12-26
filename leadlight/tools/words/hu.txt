@@ -129,7 +129,7 @@ Mindkettő
 Ólom
 Ecset
 Jegyzet
-Vissza
+Visszavonás
 Újra
 Ellenőrzés
 Haladás ellenőrzése
