@@ -369,7 +369,11 @@ def nib(text, size, dx, dy, at, dur=None, frac=False, anchor='m', colour=None):
             solid = a[..., 3]
             if BD.BRUSH:                       # one path through each broad stroke, not one per bristle
                 solid = (ndi.gaussian_filter(solid.astype(np.float32), size * 0.035) > 80) * np.uint8(255)
-            Tp = _pen_path(solid)
+            if text == '鬼':
+                import brushfont
+                Tp = brushfont.kanji_clock(solid)
+            else:
+                Tp = _pen_path(solid)
             if BD.BRUSH:                       # the stray bristle marks take the time of the stroke beside them
                 far = Tp >= 9
                 ix = ndi.distance_transform_edt(far, return_distances=False, return_indices=True)

@@ -97,3 +97,41 @@ def mask(text, size, pad=20):
         x += adv + TRACK * size
     b = _crop(out)
     return Image.fromarray(np.pad(b, pad))
+
+
+# 鬼 in the order a hand writes it: ten strokes, their middle lines in fractions of the character
+STROKES = [
+    [(.29, .01), (.32, .07), (.25, .18)],
+    [(.10, .20), (.17, .27), (.20, .45), (.20, .56)],
+    [(.22, .20), (.62, .15), (.77, .19), (.69, .28), (.66, .50), (.64, .56)],
+    [(.24, .37), (.42, .335), (.56, .355)],
+    [(.41, .22), (.41, .47)],
+    [(.24, .53), (.42, .505), (.59, .49)],
+    [(.32, .57), (.24, .72), (.13, .87), (.02, .97)],
+    [(.46, .55), (.465, .75), (.47, .85), (.60, .94), (.88, .95), (.93, .89), (.86, .68)],
+    [(.58, .57), (.62, .62), (.54, .77), (.70, .76)],
+    [(.65, .61), (.71, .67), (.735, .79)],
+]
+
+
+def kanji_clock(alpha):
+    """When each pixel of 鬼 is inked, 0-1: stroke after stroke, along each stroke (9 outside the ink)."""
+    ys, xs = np.nonzero(alpha > 0)
+    x0, y0, w, h = xs.min(), ys.min(), np.ptp(xs) + 1, np.ptp(ys) + 1
+    P = np.stack([(xs - x0) / w, (ys - y0) / h], 1)
+    best, T = np.full(len(P), 9.0), np.zeros(len(P))
+    L = [sum(np.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(q, q[1:])) + 0.10 for q in STROKES]   # +: the brush lifts
+    t0 = 0.0
+    for q, l in zip(STROKES, L):
+        run = 0.0
+        for a, b in zip(q, q[1:]):
+            a, b = np.array(a), np.array(b); d = b - a; n = np.hypot(*d)
+            u = np.clip(((P - a) @ d) / n ** 2, 0, 1)
+            dist = np.hypot(*(P - a - u[:, None] * d).T)
+            k = dist < best - 1e-6
+            best[k], T[k] = dist[k], (t0 + run + u[k] * n) / sum(L)
+            run += n
+        t0 += l
+    out = np.full(alpha.shape, 9.0, np.float32)
+    out[ys, xs] = T / T.max() * 0.985
+    return out

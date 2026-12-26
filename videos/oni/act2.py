@@ -65,8 +65,8 @@ KEYS = fit(KEYS, scales=SCALE)
 BOARD = BD.Board(ENTRIES, before=act1.ENTRIES, end=END, cam=BD.Camera(KEYS))
 G, chain = chainer(ENTRIES)
 chain('G12', [(lambda at: write('Enma', 150, 0.225, 0.22, at, dur=0.9, frac='box'), t(9, 'Ènnma,'))])
-chain('G20', [(lambda at: write('鬼', 230, 0.225, 0.26, at, dur=0.9, frac='box'), t(16, 'caractère')),
-              (lambda at: write('Chine', 88, 0.225, 0.52, at, dur=0.8, frac='box'), t(16, 'Chine'))])
+chain('G20', [(lambda at: write('鬼', 300, 0.496, 0.46, at, dur=1.1, frac='box'), t(16, 'caractère')),
+              (lambda at: write('Chine', 100, 0.165, 0.46, at, dur=0.8, frac='box'), t(16, 'Chine'))])
 # clip 17 is about texts: the scroll's real writing (the user: « it's just generating drawing of monsters »)
 chain('G21', [(lambda at: sutra.write(at, 1.7, t(17, 'fantômes,')), t(17, 'textes'))])
 # and the word's last meaning: the same character on the ogre's sheet
