@@ -61,7 +61,27 @@ def layers():
     return pale * keep, dark * keep, T
 
 
-def write(at, dur, dark_at):
+# G24: the drawers' labels (tools/fix_g24.py), each kind of spirit under its own name (the word 鬼 itself on none of them)
+DRAWERS = [((238, 212), '幽靈'), ((459, 212), '河童'), ((673, 212), '天狗'), ((897, 210), '雪女'), ((238, 406), '山姥'),
+           ((458, 406), '猫又'), ((671, 404), '妖狐'), ((238, 602), '木靈'), ((458, 602), '大蛇'), ((671, 602), '人魂')]
+
+
+def drawers():
+    """The names on the drawers, one label after another: (ink, nothing darker, clock)."""
+    pale, dark, T = (np.zeros((1024, 1536), np.float32) for _ in range(3))
+    px = 34
+    for i, ((x, y), name) in enumerate(DRAWERS):
+        for j, ch in enumerate(name):
+            g = _char(ch, px).astype(np.float32) / 255
+            ys, xs = int(y - 17 + 33 * j - 3) - px, int(x) - px
+            pale[ys:ys + 2 * px, xs:xs + 2 * px] = np.maximum(pale[ys:ys + 2 * px, xs:xs + 2 * px], g)
+            yy = np.clip((np.arange(2 * px) - px / 2) / px, 0, 1)[:, None]
+            w = g > 0
+            T[ys:ys + 2 * px, xs:xs + 2 * px][w] = np.broadcast_to((i + (j + yy) / 2) / len(DRAWERS), g.shape)[w]
+    return pale, dark, T
+
+
+def write(at, dur, dark_at, layers=layers, pale=PALE, strength=0.66):
     """The scroll's writing as a drawing's extra: starts at `at`, takes `dur`, 鬼 darkens at `dark_at`."""
     st = {}
 
@@ -80,10 +100,10 @@ def write(at, dur, dark_at):
         s = np.clip(((t - at) / dur - st['T']) / 0.012, 0, 1)
         q = float(np.clip((t - dark_at) / 0.6, 0, 1)); q = q * q * (3 - 2 * q)
         k = st['k']
-        alpha = np.maximum(st['p'] * 0.66, k * (0.66 + 0.34 * q)) * s
+        alpha = np.maximum(st['p'] * strength, k * (0.66 + 0.34 * q)) * s
         rgb = np.empty(alpha.shape + (4,), np.uint8)
         dk = (k > st['p'])[..., None]
-        rgb[..., :3] = np.where(dk, np.array(PALE) * (1 - q) + np.array(INK) * q, PALE)
+        rgb[..., :3] = np.where(dk, np.array(pale) * (1 - q) + np.array(INK) * q, pale)
         rgb[..., 3] = alpha * 255
         im = Image.fromarray(rgb, 'RGBA')
         if done:
