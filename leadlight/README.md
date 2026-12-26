@@ -110,6 +110,9 @@ The build uses Gradle, which downloads its parts the first time. Godot's ready-m
 be used, because `addons/read_aloud` adds a manifest entry without which Android 11 and later hide
 the speech engine from the game.
 
+`store/privacy-policy.html` is the privacy policy for the website. Fill in its three marked places before
+publishing it, and keep it true when the game starts to handle data differently.
+
 Before a store release, fill in the IDs in `src/ads/ad_config.gd` and set `TEST_ADS` to false, choose the final package name in `export_presets.cfg` (it is
 `org.leadlight.game` for now, and cannot change after publishing), create a release keystore
 and keep it out of this repository, and set the export format to AAB.
