@@ -1,5 +1,5 @@
 """Acte 2 : D'où viennent-ils ? Narration clips 7-19, paintings G09-G24. Paintings soak in; words: « Enma »,
-the character 鬼 (on « caractère », asked for by the user), « Chine », then 鬼 in the old scroll (sutra.py) and on the ogre's drawer.
+the character 鬼 (on « caractère », asked for by the user), « Chine », then 鬼 in the old scroll (sutra.py) and on the sheet of G20 again (shadow.py).
 Camera: Himiko act 1's spread (tools/plan_act2.py, tools/separate.py), one 'go' per painting then a slow drift."""
 import sys
 import importlib.util
@@ -9,6 +9,7 @@ import board as BD
 import soak as SK
 import act1
 import sutra
+import shadow
 from ta import chainer, fit
 from soak import nib as write             # only places, dates and names
 
@@ -46,7 +47,7 @@ SEGS = [
     ('G21', 'les textes bouddhiques', t(17, 'On'), 0, 0, 1.05),
     ('G22', 'seulement des yeux', t(18, 'Il'), 0, 0, 1.06),
     ('G23', "tout ce qui fait peur", t(18, 'oni'), 0, 0, 1.05),
-    ('G24', 'un nom, un tiroir', t(19, 'Peu'), 0, 0, 1.05),
+    ('G24', "l'ombre change", t(19, 'Peu'), 0, 0, 1.05),
 ]
 
 ENTRIES = []
@@ -69,9 +70,9 @@ chain('G20', [(lambda at: write('鬼', 300, 0.496, 0.46, at, dur=1.1, frac='box'
               (lambda at: write('Chine', 100, 0.165, 0.46, at, dur=0.8, frac='box'), t(16, 'Chine'))])
 # clip 17 is about texts: the scroll's real writing (the user: « it's just generating drawing of monsters »)
 chain('G21', [(lambda at: sutra.write(at, 1.7, t(17, 'fantômes,')), t(17, 'textes'))])
-# clip 19 is about names: one on each drawer, then 鬼 on a single one, the ogre's
-chain('G24', [(lambda at: sutra.write(at, 1.1, at, layers=sutra.drawers, pale=(18, 58, 130), strength=0.92), t(19, 'chaque')),
-              (lambda at: write('鬼', 58, 0.5945, 0.4932, at, dur=0.8, frac='box'), t(19, 'sens'))])
+# clip 19: the word is written again on the sheet of G20, and the shadow behind it, a ghost, becomes the ogre
+chain('G24', [(lambda at: write('鬼', 270, 0.549, 0.50, at, dur=0.95, frac='box'), t(19, 'mot'))])
+G['G24'].extras.insert(1, shadow.morph(t(19, 'étroit,') + 0.15, 1.5))      # after the painting, under the word
 
 SHOTS = [(0.0, BOARD.scene)]
 
