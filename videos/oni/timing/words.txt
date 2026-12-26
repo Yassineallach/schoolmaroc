@@ -1,0 +1,82 @@
+== 1
+Parmi@0.00 les@0.54 figures@0.66 les@0.94 plus@1.12 célèbres@1.26 du@1.70 folklore@1.82 japonais@2.14 se@2.66 trouve@2.78 l@3.08 'oni.@3.22 Ce@3.90 mot@4.04 se@4.20 traduit@4.32 à@4.64 peu@4.72 près@4.80 par@4.98 «@5.14 ogre@5.26 »@5.56 ou@5.60 «@5.68 démon@5.82 ».@6.08
+== 2
+L@0.00 'oni@0.52 est@0.66 une@0.82 créature@0.94 massive@1.34 et@1.80 imposante,@1.92 bien@2.84 plus@2.94 grande@3.16 que@3.40 n@3.56 'importe@3.70 quel@3.92 homme.@4.20
+== 3
+Son@0.00 apparence@0.40 varie.@0.82 Le@1.48 plus@1.64 souvent,@1.84 on@2.38 le@2.48 représente@2.60 avec@3.08 la@3.22 peau@3.40 rouge@3.62 ou@3.82 bleue,@3.90 deux@4.50 cornes@4.72 et@5.16 de@5.28 longues@5.40 dents@5.68 semblables@5.80 à@6.24 des@6.44 crocs.@6.56 Il@7.14 ressemble@7.30 beaucoup@7.68 à@7.98 un@8.18 ogre.@8.28
+== 4
+Le@0.00 nombre@0.56 de@0.76 cornes,@0.92 d@1.42 'yeux@1.48 et@1.66 de@1.76 doigts,@1.86 tout@2.48 comme@2.66 la@2.86 couleur@2.98 de@3.18 la@3.36 peau,@3.48 change@3.94 sans@4.20 cesse@4.44 d@4.78 'une@4.84 histoire@4.94 à@5.22 l@5.38 'autre.@5.44
+== 5
+Ses@0.00 vêtements@0.26 sont@0.66 rudimentaires.@0.84 Il@1.98 ne@2.08 porte@2.22 que@2.42 les@2.62 peaux@2.76 et@3.08 les@3.18 fourrures@3.26 des@3.84 bêtes@3.94 qu@4.30 'il@4.44 a@4.52 tuées.@4.60
+== 6
+Sa@0.00 taille@0.28 laisse@0.52 deviner@0.68 une@1.04 force@1.18 immense.@1.46 Les@2.40 oni@2.60 sont@2.88 des@3.04 démons@3.18 extrêmement@3.46 dangereux.@3.86 Partout@5.06 où@5.40 ils@5.50 passent,@5.58 la@6.34 maladie@6.42 et@6.90 le@7.00 malheur@7.12 se@7.40 répandent.@7.56
+== 7
+Pourtant,@0.00 certains@0.88 oni@1.22 étaient@1.64 autrefois@1.86 des@2.34 êtres@2.46 humains.@2.72 On@3.74 raconte@3.88 qu@4.26 'ils@4.38 naissent@4.44 à@4.78 la@4.88 mort@4.96 d@5.14 'une@5.26 personne@5.32 profondément@5.64 mauvaise.@6.28
+== 8
+Celle@0.00 -ci@0.46 est@0.64 envoyée@0.76 dans@1.18 l@1.28 'un@1.42 des@1.46 nombreux@1.58 enfers@1.86 bouddhiques,@2.24 où@3.06 elle@3.28 finit@3.38 par@3.74 se@3.88 transformer@4.02 en@4.50 oni.@4.74
+== 9
+Ces@0.00 démons@0.30 sont@0.68 les@0.78 serviteurs@0.92 du@1.48 grand@1.60 seigneur@1.76 Ènnma,@2.18 le@2.74 maître@2.84 des@3.18 enfers.@3.36
+== 10
+Armés@0.00 d@0.66 'énormes@0.70 massues@1.02 de@1.34 fer,@1.44 ils@2.20 écrasent@2.34 par@2.82 plaisir@2.94 tout@3.16 humain@3.52 qui@3.84 croise@3.96 leur@4.26 chemin.@4.38
+== 11
+Ils@0.00 sont@0.42 aussi@0.60 chargés@0.86 de@1.26 punir@1.34 les@1.70 damnés,@1.80 ceux@2.46 que@2.74 leur@2.88 cruauté@2.98 pourrait@3.56 un@3.84 jour@4.06 changer@4.24 en@4.60 démons@4.80 semblables@5.16 à@5.58 eux.@5.68
+== 12
+Parmi@0.00 leurs@0.54 supplices,@0.68 ils@1.50 broient@1.70 les@1.94 os@2.06 de@2.22 leurs@2.32 victimes@2.44 et@3.08 leur@3.24 arrachent@3.38 la@3.72 peau.@3.82
+== 13
+Les@0.00 oni@0.52 forment@0.72 ainsi@1.08 les@1.28 troupes@1.44 des@1.80 grands@1.90 généraux@2.14 du@2.64 monde@2.74 souterrain.@3.00
+== 14
+Mais@0.00 il@0.22 arrive@0.36 qu@0.54 'une@0.72 âme@0.84 humaine@1.04 soit@1.36 si@1.56 mauvaise,@1.78 si@2.46 éloignée@2.58 de@3.16 toute@3.28 rédemption,@3.52 qu@4.38 'elle@4.44 se@4.52 transforme@4.66 en@5.18 oni@5.24 de@5.48 son@5.60 vivant.@5.76
+== 15
+Ce@0.00 démon@0.28 reste@0.60 alors@0.86 sur@1.06 terre@1.32 et@1.86 terrorise@1.98 les@2.60 vivants.@2.72 C@3.52 'est@3.68 de@3.76 ces@3.86 oni@4.00 que@4.26 parlent@4.44 le@4.80 plus@4.88 souvent@5.06 les@5.34 récits,@5.52 car@5.98 on@6.12 les@6.24 considérait@6.32 comme@6.90 les@7.08 plus@7.22 dangereux.@7.36
+== 16
+Le@0.00 mot@0.48 «@0.66 oni@0.76 »@0.94 n@1.10 'a@1.16 pas@1.20 toujours@1.32 eu@1.54 ce@1.68 sens@1.80 précis.@1.96 Il@2.66 s@2.74 'écrit@2.88 avec@3.12 un@3.28 caractère@3.42 venu@3.88 de@4.12 Chine@4.22 qui,@4.58 en@4.88 chinois,@4.98 désigne@5.46 un@5.76 fantôme.@5.86
+== 17
+On@0.00 retrouve@0.74 aussi@0.98 ce@1.22 caractère@1.38 dans@1.84 des@1.94 textes@2.08 bouddhiques,@2.38 pour@2.92 parler@3.12 de@3.38 fantômes,@3.50 d@4.30 'esprits@4.36 et@4.80 de@5.06 monstres.@5.20
+== 18
+Il@0.00 en@0.42 allait@0.52 de@0.72 même@0.80 dans@0.98 l@1.16 'ancien@1.28 folklore@1.58 japonais.@1.94 Avant@2.90 que@3.12 les@3.30 esprits@3.42 ne@3.82 soient@3.92 classés@4.08 par@4.50 catégories,@4.68 «@5.76 oni@5.76 »@5.96 pouvait@6.36 désigner@6.56 presque@7.02 n@7.36 'importe@7.66 quel@7.86 être@8.20 surnaturel@8.44 effrayant.@9.12
+== 19
+Peu@0.00 à@0.28 peu,@0.40 chaque@0.82 type@0.96 d@1.20 'esprit@1.32 a@1.60 été@1.70 mieux@1.86 défini.@2.02 Le@2.78 mot@2.96 a@3.12 pris@3.24 un@3.36 sens@3.48 plus@3.66 étroit,@3.86 celui@4.52 d@4.66 'un@4.78 démon@4.86 proche@5.10 de@5.40 l@5.50 'ogre.@5.58
+== 20
+Parmi@0.00 toutes@0.64 les@0.88 histoires@0.96 d@1.30 'oni,@1.40 l@2.04 'une@2.12 des@2.22 plus@2.34 célèbres@2.50 est@2.96 celle@3.12 de@3.28 Chou@3.44 -tèn@3.70 Dôdji.@3.88
+== 21
+Selon@0.00 une@0.38 version@0.50 de@0.72 la@0.86 légende,@0.94 c@1.64 'était@1.80 un@1.90 orphelin@2.08 très@2.46 intelligent,@2.82 mais@3.62 tourmenté.@3.72
+== 22
+Il@0.00 devint@0.44 moine@0.70 très@1.00 jeune,@1.20 sans@1.84 jamais@2.04 s@2.32 'habituer@2.46 à@2.82 cette@2.92 vie.@3.04 Il@3.66 se@3.78 battait@3.94 souvent@4.22 avec@4.50 les@4.82 autres@5.00 moines@5.20 et@5.68 n@6.12 'avait@6.22 aucun@6.34 respect@6.64 pour@7.04 ses@7.24 compagnons.@7.36
+== 23
+Paresseux,@0.44 il@0.90 préférait@0.94 boire@1.34 plutôt@1.58 qu@1.78 'étudier.@1.92 Cela@2.54 lui@2.60 valut@2.78 le@3.02 surnom@3.12 de@3.48 Chou@3.58 -tèn@3.84 Dôdji,@3.98 «@4.82 l@4.86 'enfant@4.90 ivrogne@5.16 ».@5.70
+== 24
+Un@0.00 jour@0.58 de@0.72 fête,@0.84 il@1.16 décida@1.34 de@1.70 jouer@1.84 un@1.96 tour@2.08 aux@2.24 autres.@2.36 Il@3.08 mit@3.18 un@3.34 masque@3.46 d@3.84 'oni@3.94 et@4.18 se@4.42 cacha@4.56 dans@4.86 l@5.00 'obscurité,@5.06 pour@5.78 effrayer@5.92 les@6.26 participants.@6.34
+== 25
+La@0.00 fête@0.30 terminée,@0.54 il@1.12 voulut@1.18 retirer@1.44 son@1.82 masque.@1.94 Impossible,@2.66 il@3.32 s@3.34 'était@3.46 soudé@3.56 à@3.94 son@4.02 visage.@4.14
+== 26
+Il@0.00 chercha@0.54 de@0.86 l@0.98 'aide,@1.10 mais@1.34 tous@1.42 refusèrent.@1.64 On@2.68 se@2.90 moqua@3.06 de@3.30 lui@3.44 et@3.64 on@3.90 lui@3.98 rappela@4.08 comment@4.46 il@4.74 s@4.88 'était@5.00 comporté@5.10 avec@5.62 les@5.74 autres.@5.94
+== 27
+La@0.00 colère@0.44 l@0.72 'envahit,@0.82 et@1.46 son@1.52 cœur@1.66 commença@1.92 à@2.36 ressembler@2.44 à@2.86 celui@2.96 d@3.08 'un@3.24 oni.@3.30
+== 28
+Il@0.00 quitta@0.38 le@0.64 monastère@0.72 et@1.32 s@1.42 'enfuit@1.52 dans@1.76 les@1.86 montagnes,@1.94 où@2.60 il@2.68 vécut@2.78 en@3.06 ermite.@3.20
+== 29
+Dans@0.00 cette@0.26 solitude,@0.44 sa@1.18 haine@1.40 du@1.66 monde@1.78 grandissait@1.96 chaque@2.48 jour.@2.62 Il@3.32 s@3.56 'abandonna@3.70 à@4.10 la@4.18 cruauté@4.26 et@4.78 se@4.92 mit@5.06 à@5.18 étudier@5.30 la@5.68 magie@5.78 noire.@6.08
+== 30
+Il@0.40 enlevait@0.80 les@1.12 jeunes@1.24 hommes@1.44 et@1.78 les@1.96 jeunes@2.08 femmes@2.20 qui@2.52 croisaient@2.70 sa@3.12 route@3.26 et@3.50 les@3.80 emmenait@3.92 dans@4.24 son@4.36 repaire.@4.50 Là,@5.62 il@5.92 buvait@6.02 leur@6.28 sang@6.40 et@6.68 dévorait@6.96 leurs@7.34 organes.@7.48
+== 31
+D@0.00 'année@0.24 en@0.38 année,@0.54 il@0.96 devenait@1.08 plus@1.48 fort@1.66 et@1.92 plus@2.06 violent.@2.20 Sa@2.94 réputation@3.12 de@3.62 mal@3.74 absolu@3.90 se@4.28 répandit,@4.40 et@5.32 d@5.40 'autres@5.46 êtres@5.60 malfaisants@5.98 vinrent@6.58 se@7.02 joindre@7.14 à@7.42 lui.@7.54
+== 32
+Chou@0.00 -tèn@0.38 Dôdji@0.54 se@0.92 retrouva@1.06 bientôt@1.42 à@1.68 la@1.86 tête@1.92 d@2.16 'une@2.38 petite@2.52 armée@2.80 de@3.22 démons.@3.30
+== 33
+Cette@0.00 armée@0.26 devint@0.64 si@0.90 importante@1.06 qu@1.60 'elle@1.92 attira@2.00 l@2.38 'attention@2.74 de@3.10 l@3.26 'empereur.@3.32 Il@4.10 ne@4.22 pouvait@4.34 plus@4.54 laisser@4.80 son@5.10 peuple@5.30 subir@5.54 de@5.96 tels@6.16 ravages.@6.32
+== 34
+Il@0.00 ordonna@0.56 à@0.90 son@1.00 plus@1.10 puissant@1.28 guerrier,@1.58 Raïkô,@2.16 de@2.94 gravir@3.02 la@3.36 montagne@3.48 et@3.88 de@3.96 lui@4.02 rapporter@4.10 la@4.50 tête@4.64 de@4.84 Chou@5.00 -tèn@5.20 Dôdji.@5.32
+== 35
+Raïkô@0.48 et@0.84 ses@0.92 hommes@1.04 parvinrent@1.26 jusqu@1.84 'au@2.00 château@2.18 du@2.50 démon.@2.60 Ils@3.20 y@3.34 trouvèrent@3.48 son@3.90 armée@4.02 en@4.44 train@4.66 de@4.82 boire@4.96 du@5.24 saké.@5.36
+== 36
+Ils@0.00 réussirent@0.56 à@1.06 empoisonner@1.12 la@1.58 boisson,@1.68 et@2.38 les@2.60 oni@2.72 sombrèrent@2.96 dans@3.54 un@3.66 sommeil@3.82 d@4.16 'ivrogne.@4.26 Les@5.02 guerriers@5.10 les@5.44 tuèrent@5.56 alors@5.92 un@6.12 par@6.54 un@6.76 dans@6.90 leur@7.00 sommeil.@7.12
+== 37
+Quand@0.00 ils@0.62 arrivèrent@0.78 enfin@1.10 devant@1.34 Chou@1.64 -tèn@1.90 Dôdji,@2.04 Raïkô@2.76 leva@3.10 son@3.24 sabre@3.44 et@3.82 lui@3.88 trancha@3.96 la@4.28 tête.@4.42
+== 38
+Mais@0.00 le@0.54 démon@0.66 était@0.92 devenu@1.10 si@1.50 puissant@1.64 que@2.04 cela@2.22 ne@2.46 suffit@2.64 pas@3.04 à@3.24 le@3.40 tuer.@3.50 Sa@4.26 tête@4.36 continuait@4.54 de@5.00 bouger@5.08 et@5.44 tentait@5.64 de@5.92 mordre@6.00 Raïkô@6.20 et@6.64 ses@6.78 hommes.@6.92
+== 39
+On@0.00 l@0.54 'emporta@0.62 dans@0.98 un@1.10 lieu@1.28 où@1.48 personne@1.62 ne@1.92 pourrait@2.16 la@2.38 trouver,@2.50 et@3.38 on@3.46 l@3.56 'enterra@3.66 là@3.98 où@4.14 elle@4.24 ne@4.34 causerait@4.48 plus@4.92 aucun@5.02 mal.@5.36
+== 40
+Les@0.00 oni@0.64 étaient@0.86 des@1.06 figures@1.24 terrifiantes,@1.48 parmi@2.42 les@2.66 plus@2.78 redoutables@2.92 du@3.42 folklore@3.58 japonais.@3.94 Mais@4.94 leur@5.10 image@5.22 a@5.54 changé@5.68 au@6.08 fil@6.18 du@6.32 temps.@6.48
+== 41
+Aujourd@0.00 'hui,@0.68 ils@1.24 sont@1.32 aussi@1.50 devenus@1.80 d@2.36 'une@2.46 certaine@2.54 manière@2.90 des@3.20 porte@3.38 bonheur.@3.72 On@4.64 utilise@4.86 des@5.16 masques@5.40 d'oni@5.70 pour@6.04 éloigner@6.20 les@6.56 mauvais@6.68 esprits.@6.86
