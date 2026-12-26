@@ -869,3 +869,17 @@ Cálice
 Raios de sol
 Cordeiro
 Porta grande
+# ads
+Ver anúncio
+Não, obrigado
+O anúncio foi fechado antes da hora, então não há recompensa.
+Nenhum anúncio está pronto agora. Tente mais tarde.
+Anúncio: colocar peça
+Colocar uma peça certa?
+Veja um anúncio e uma peça certa será colocada no painel para você. “Desfazer” a retira de novo.
+Uma peça certa está no lugar.
+Anúncio: mostrar painel escondido
+Mostrar um painel escondido?
+Veja um anúncio e um painel escondido de “{island}” aparece aqui e na ilha.
+Privacidade
+Opções de privacidade

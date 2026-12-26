@@ -869,3 +869,17 @@ Albero della vita
 Raggiera
 Agnello
 Grande portone
+# ads
+Guarda un annuncio
+No, grazie
+L'annuncio è stato chiuso troppo presto, quindi niente ricompensa.
+Nessun annuncio pronto al momento. Riprova più tardi.
+Annuncio: metti un pezzo
+Mettere un pezzo giusto?
+Guarda un annuncio e un pezzo giusto viene messo nel pannello per te. «Annulla» lo toglie di nuovo.
+Un pezzo giusto è al suo posto.
+Annuncio: mostra un pannello nascosto
+Mostrare un pannello nascosto?
+Guarda un annuncio e un pannello nascosto di «{island}» appare qui e sull'isola.
+Privacy
+Opzioni sulla privacy

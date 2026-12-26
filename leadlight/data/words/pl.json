@@ -825,5 +825,18 @@
 "Tree of life": "Drzewo życia",
 "Sunburst": "Promienie słońca",
 "Lamb": "Baranek",
-"Great door": "Wielkie drzwi"
+"Great door": "Wielkie drzwi",
+"Watch an ad": "Obejrzyj reklamę",
+"No thanks": "Nie, dziękuję",
+"The ad was closed early, so there is no reward.": "Reklama została zamknięta za wcześnie, więc nie ma nagrody.",
+"No ad is ready just now. Try again later.": "Żadna reklama nie jest teraz gotowa. Spróbuj później.",
+"Ad: place a piece": "Reklama: wstaw szkło",
+"Place one correct piece?": "Wstawić jedno właściwe szkło?",
+"Watch an ad, and one correct piece is set into the pane for you. Undo takes it out again.": "Obejrzyj reklamę, a jedno właściwe szkło trafi do kwatery. „Cofnij” znów je wyjmie.",
+"One correct piece is in place.": "Jedno właściwe szkło jest na miejscu.",
+"Ad: show a hidden pane": "Reklama: pokaż ukrytą kwaterę",
+"Show a hidden pane?": "Pokazać ukrytą kwaterę?",
+"Watch an ad, and a hidden pane of {island} appears here and on the island.": "Obejrzyj reklamę, a ukryta kwatera pojawi się tutaj i na wyspie: {island}.",
+"Privacy": "Prywatność",
+"Privacy choices": "Opcje prywatności"
 }

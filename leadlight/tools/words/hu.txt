@@ -869,3 +869,17 @@ Kehely
 Sugárkoszorú
 Bárány
 Nagy ajtó
+# ads
+Hirdetés megnézése
+Köszönöm, nem
+A hirdetés túl korán bezárult, ezért nincs jutalom.
+Most nincs kész hirdetés. Próbáld újra később.
+Hirdetés: egy darab
+Kerüljön be egy helyes darab?
+Nézz meg egy hirdetést, és egy helyes darab bekerül a táblába. A „Visszavonás” újra kiveszi.
+Egy helyes darab a helyén van.
+Hirdetés: rejtett tábla mutatása
+Mutassunk egy rejtett táblát?
+Nézz meg egy hirdetést, és megjelenik egy rejtett tábla itt és a szigeten: {island}.
+Adatvédelem
+Adatvédelmi beállítások

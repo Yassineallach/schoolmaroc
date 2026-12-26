@@ -825,5 +825,18 @@
 "Tree of life": "Baum des Lebens",
 "Sunburst": "Strahlenkranz",
 "Lamb": "Lamm",
-"Great door": "Große Tür"
+"Great door": "Große Tür",
+"Watch an ad": "Werbung ansehen",
+"No thanks": "Nein danke",
+"The ad was closed early, so there is no reward.": "Die Werbung wurde zu früh geschlossen, darum gibt es keine Belohnung.",
+"No ad is ready just now. Try again later.": "Gerade ist keine Werbung bereit. Versuche es später noch einmal.",
+"Ad: place a piece": "Werbung: Stück einsetzen",
+"Place one correct piece?": "Ein richtiges Stück einsetzen?",
+"Watch an ad, and one correct piece is set into the pane for you. Undo takes it out again.": "Sieh dir eine Werbung an, dann wird ein richtiges Stück für dich eingesetzt. „Rückgängig“ nimmt es wieder heraus.",
+"One correct piece is in place.": "Ein richtiges Stück ist eingesetzt.",
+"Ad: show a hidden pane": "Werbung: versteckte Scheibe zeigen",
+"Show a hidden pane?": "Eine versteckte Scheibe zeigen?",
+"Watch an ad, and a hidden pane of {island} appears here and on the island.": "Sieh dir eine Werbung an, dann erscheint eine versteckte Scheibe von „{island}“ hier und auf der Insel.",
+"Privacy": "Datenschutz",
+"Privacy choices": "Datenschutzoptionen"
 }

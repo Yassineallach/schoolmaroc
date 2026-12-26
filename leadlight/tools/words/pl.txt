@@ -869,3 +869,17 @@ Drzewo życia
 Promienie słońca
 Baranek
 Wielkie drzwi
+# ads
+Obejrzyj reklamę
+Nie, dziękuję
+Reklama została zamknięta za wcześnie, więc nie ma nagrody.
+Żadna reklama nie jest teraz gotowa. Spróbuj później.
+Reklama: wstaw szkło
+Wstawić jedno właściwe szkło?
+Obejrzyj reklamę, a jedno właściwe szkło trafi do kwatery. „Cofnij” znów je wyjmie.
+Jedno właściwe szkło jest na miejscu.
+Reklama: pokaż ukrytą kwaterę
+Pokazać ukrytą kwaterę?
+Obejrzyj reklamę, a ukryta kwatera pojawi się tutaj i na wyspie: {island}.
+Prywatność
+Opcje prywatności

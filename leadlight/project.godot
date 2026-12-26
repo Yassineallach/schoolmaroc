@@ -4,7 +4,7 @@ config_version=5
 
 config/name="Leadlight"
 config/description="A calm stained-glass logic puzzle game."
-config/version="0.60.0"
+config/version="0.61.0"
 run/main_scene="res://src/main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://assets/icon/icon.png"
@@ -18,6 +18,7 @@ Levels="*res://src/core/levels.gd"
 Save="*res://src/core/save.gd"
 Sound="*res://src/core/sound.gd"
 Reader="*res://src/ui/reader.gd"
+Ads="*res://src/ads/ads.gd"
 
 [audio]
 
@@ -52,7 +53,7 @@ environment/defaults/default_clear_color=Color(0.114, 0.137, 0.161, 1)
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/read_aloud/plugin.cfg")
+enabled=PackedStringArray("res://addons/ads/plugin.cfg", "res://addons/read_aloud/plugin.cfg")
 
 [shader_globals]
 

@@ -436,6 +436,65 @@ func go_back(step: int) -> void:
 		undo()
 
 
+## How many pieces of the answer the lead does not cut out exactly yet.
+func missing(answer: PackedInt32Array, lead := cuts) -> int:
+	var open := {}
+	for e in lead.size():
+		var p := pane.edges[e]
+		if (lead[e] == 1) == (answer[p.x] == answer[p.y]):
+			open[answer[p.x]] = true
+			open[answer[p.y]] = true
+	return open.size()
+
+
+## The piece of the answer to give away: one that is missing and leaves at least two others
+## to find. The one that settles the least comes first. -1 when there is none.
+func spare_piece(answer: PackedInt32Array) -> int:
+	var before := missing(answer)
+	var best := -1
+	var most := 1
+	if before < 3:
+		return best
+	for r in Array(answer).max() + 1:
+		var left := missing(answer, _cut_out(answer, r))
+		if left < before and left > most:
+			most = left
+			best = r
+	return best
+
+
+func _cut_out(answer: PackedInt32Array, piece: int) -> PackedByteArray:
+	var lead := cuts.duplicate()
+	for e in lead.size():
+		var p := pane.edges[e]
+		if answer[p.x] == piece or answer[p.y] == piece:
+			lead[e] = int(answer[p.x] != answer[p.y])
+	return lead
+
+
+## Sets one piece of the answer as a single step that can be undone.
+func place_piece(answer: PackedInt32Array, piece: int) -> void:
+	begin()
+	var members: Array[int] = []
+	for i in answer.size():
+		if answer[i] == piece:
+			members.append(i)
+	for i in members:
+		_loosen(i)
+		brushed[i] = true
+	cuts = _cut_out(answer, piece)
+	for i in members:
+		for e: int in pane.cell_edges[i]:
+			if e >= 0:
+				auto.erase(e)
+				if cuts[e] == 0:
+					joined[e] = true
+	var colour := _fresh(members)
+	for i in members:
+		colours[i] = colour
+	commit()
+
+
 func to_dict() -> Dictionary:
 	var notes := {}
 	for k in cell_notes:

@@ -825,5 +825,18 @@
 "Tree of life": "命の木",
 "Sunburst": "太陽の光",
 "Lamb": "子羊",
-"Great door": "大きな扉"
+"Great door": "大きな扉",
+"Watch an ad": "広告を見る",
+"No thanks": "やめておく",
+"The ad was closed early, so there is no reward.": "広告が途中で閉じられたため、報酬はありません。",
+"No ad is ready just now. Try again later.": "今は表示できる広告がありません。あとでもう一度お試しください。",
+"Ad: place a piece": "広告：1ピース置く",
+"Place one correct piece?": "正しいピースを1つ置きますか？",
+"Watch an ad, and one correct piece is set into the pane for you. Undo takes it out again.": "広告を見ると、正しいピースが1つパネルに置かれます。「元に戻す」で取り消せます。",
+"One correct piece is in place.": "正しいピースを1つ置きました。",
+"Ad: show a hidden pane": "広告：隠しパネルを表示",
+"Show a hidden pane?": "隠しパネルを表示しますか？",
+"Watch an ad, and a hidden pane of {island} appears here and on the island.": "広告を見ると、「{island}」の隠しパネルが1枚、ここと島に表示されます。",
+"Privacy": "プライバシー",
+"Privacy choices": "プライバシーの設定"
 }

@@ -869,3 +869,17 @@ Baum des Lebens
 Strahlenkranz
 Lamm
 Große Tür
+# ads
+Werbung ansehen
+Nein danke
+Die Werbung wurde zu früh geschlossen, darum gibt es keine Belohnung.
+Gerade ist keine Werbung bereit. Versuche es später noch einmal.
+Werbung: Stück einsetzen
+Ein richtiges Stück einsetzen?
+Sieh dir eine Werbung an, dann wird ein richtiges Stück für dich eingesetzt. „Rückgängig“ nimmt es wieder heraus.
+Ein richtiges Stück ist eingesetzt.
+Werbung: versteckte Scheibe zeigen
+Eine versteckte Scheibe zeigen?
+Sieh dir eine Werbung an, dann erscheint eine versteckte Scheibe von „{island}“ hier und auf der Insel.
+Datenschutz
+Datenschutzoptionen

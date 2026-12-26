@@ -869,3 +869,17 @@ Cáliz
 Resplandor
 Cordero
 Gran puerta
+# ads
+Ver anuncio
+No, gracias
+El anuncio se cerró antes de tiempo, así que no hay recompensa.
+Ahora no hay ningún anuncio listo. Inténtalo más tarde.
+Anuncio: colocar pieza
+¿Colocar una pieza correcta?
+Mira un anuncio y se colocará una pieza correcta en el panel. «Deshacer» la quita otra vez.
+Una pieza correcta está en su sitio.
+Anuncio: mostrar un panel oculto
+¿Mostrar un panel oculto?
+Mira un anuncio y un panel oculto de «{island}» aparecerá aquí y en la isla.
+Privacidad
+Opciones de privacidad

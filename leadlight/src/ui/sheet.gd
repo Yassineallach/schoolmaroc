@@ -1,11 +1,13 @@
 class_name Sheet
 extends Control
-## A sheet of paper that unrolls from the bottom. Tapping outside, Back or Escape closes it.
+## A sheet of paper that unrolls from the bottom. Tapping outside, Back or Escape closes it,
+## but one that asks a question ignores taps outside.
 
 signal closed
 
 var body: VBoxContainer
 var widest := 760.0
+var asks := false  # a tap outside is no answer
 var _panel: PanelContainer
 var _scroll: ScrollContainer
 var at_once := false  # no unrolling, for a sheet that is built again
@@ -37,7 +39,7 @@ func _build(title: String) -> void:
 	_dim.color = Color(0.04, 0.05, 0.06, DIM)
 	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_dim.gui_input.connect(func(e: InputEvent) -> void:
-		if e is InputEventMouseButton and e.pressed:
+		if e is InputEventMouseButton and e.pressed and not asks:
 			close())
 	add_child(_dim)
 	_window = Control.new()

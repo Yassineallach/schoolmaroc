@@ -55,6 +55,7 @@ func _run() -> void:
 		print("FAIL %s  (%d times, first at %s)" % [f, faults[f][0], faults[f][1]])
 	print("layout %d: %d controls checked, %d faults" % [part[0], checked, faults.size()])
 	DirAccess.remove_absolute(save.path)
+	DirAccess.remove_absolute(save.path + ".ads")
 	get_tree().quit(1 if faults.size() else 0)
 
 
@@ -101,6 +102,18 @@ func _screens(shape: Vector2i, text: float, left: bool) -> void:
 		"editor clues": func() -> void: main._page._mode("clue"),
 		"editor outline": func() -> void: main._page._mode("hole"),
 		"editor rules": func() -> void: main._page._open_rules(),
+		"puzzle ad": func() -> void:
+			_bring_ads()
+			main.open_pane(hard),
+		"puzzle ad lead": func() -> void: main._page._pick_tool("cut"),
+		"puzzle ad bank": func() -> void: main.open_pane("15-4"),
+		"puzzle ad crowded": func() -> void: main.open_pane("35-12"),
+		"ad offer": func() -> void: main._page._on_hint(),
+		"ad refused": func() -> void: main._page._say(AdOffer.excuse(Ads.EARLY)),
+		"journal ad": func() -> void: main._open_journal(),
+		"journal ad offer": func() -> void: main._page._ask_reveal(3),
+		"journal ad refused": func() -> void: main._page._after_reveal(Ads.EARLY, 3),
+		"settings privacy": func() -> void: SettingsSheet.open(main),
 	}
 	if save.settings.language != "en":
 		for rule: String in RuleBook.ORDER:
@@ -114,6 +127,18 @@ func _screens(shape: Vector2i, text: float, left: bool) -> void:
 			s.remove_from_group("sheets")
 			s.free()
 	main._show_world()
+	Ads.use(AdProvider.new(), save.path + ".ads")
+
+
+## Fills every placement, so that all buttons for ads are there.
+func _bring_ads() -> void:
+	var fake: AdProvider = preload("res://tests/fake_ads.gd").new()
+	fake.takes = 0.0
+	fake.needs_privacy = true
+	Ads.use(fake, save.path + ".ads")
+	fake.event.emit("started", "")
+	Ads._process(0.0)
+	fake.answer()
 
 
 func _fault(what: String, where: String) -> void:

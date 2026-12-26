@@ -825,5 +825,18 @@
 "Tree of life": "Levensboom",
 "Sunburst": "Zonnestralen",
 "Lamb": "Lam",
-"Great door": "Grote deur"
+"Great door": "Grote deur",
+"Watch an ad": "Advertentie bekijken",
+"No thanks": "Nee, bedankt",
+"The ad was closed early, so there is no reward.": "De advertentie is te vroeg gesloten, dus er is geen beloning.",
+"No ad is ready just now. Try again later.": "Er is nu geen advertentie klaar. Probeer het later opnieuw.",
+"Ad: place a piece": "Advertentie: stuk leggen",
+"Place one correct piece?": "Eén goed stuk leggen?",
+"Watch an ad, and one correct piece is set into the pane for you. Undo takes it out again.": "Bekijk een advertentie en er wordt één goed stuk voor je in het paneel gelegd. ‘Ongedaan’ haalt het weer weg.",
+"One correct piece is in place.": "Er ligt één goed stuk op zijn plek.",
+"Ad: show a hidden pane": "Advertentie: verborgen paneel tonen",
+"Show a hidden pane?": "Een verborgen paneel tonen?",
+"Watch an ad, and a hidden pane of {island} appears here and on the island.": "Bekijk een advertentie en een verborgen paneel van ‘{island}’ verschijnt hier en op het eiland.",
+"Privacy": "Privacy",
+"Privacy choices": "Privacykeuzes"
 }

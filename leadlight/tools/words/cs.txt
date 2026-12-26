@@ -869,3 +869,17 @@ Strom života
 Sluneční paprsky
 Beránek
 Velké dveře
+# ads
+Zhlédnout reklamu
+Ne, děkuji
+Reklama byla zavřena příliš brzy, takže odměna není.
+Teď není připravená žádná reklama. Zkus to později.
+Reklama: vložit sklo
+Vložit jedno správné sklo?
+Zhlédni reklamu a jedno správné sklo se vloží do tabule. „Vrátit“ ho zase vyjme.
+Jedno správné sklo je na místě.
+Reklama: ukázat skrytou tabuli
+Ukázat skrytou tabuli?
+Zhlédni reklamu a skrytá tabule se objeví tady i na ostrově: {island}.
+Soukromí
+Možnosti soukromí

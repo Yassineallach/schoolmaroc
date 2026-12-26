@@ -825,5 +825,18 @@
 "Tree of life": "Arbre de vie",
 "Sunburst": "Soleil rayonnant",
 "Lamb": "Agneau",
-"Great door": "Grande porte"
+"Great door": "Grande porte",
+"Watch an ad": "Voir une pub",
+"No thanks": "Non merci",
+"The ad was closed early, so there is no reward.": "La publicité a été fermée trop tôt : pas de récompense.",
+"No ad is ready just now. Try again later.": "Aucune publicité n'est prête pour l'instant. Réessayez plus tard.",
+"Ad: place a piece": "Pub : placer une pièce",
+"Place one correct piece?": "Placer une pièce correcte ?",
+"Watch an ad, and one correct piece is set into the pane for you. Undo takes it out again.": "Regardez une publicité, et une pièce correcte est placée dans le panneau pour vous. « Annuler » la retire.",
+"One correct piece is in place.": "Une pièce correcte est en place.",
+"Ad: show a hidden pane": "Pub : montrer un panneau caché",
+"Show a hidden pane?": "Montrer un panneau caché ?",
+"Watch an ad, and a hidden pane of {island} appears here and on the island.": "Regardez une publicité, et un panneau caché de « {island} » apparaît ici et sur l'île.",
+"Privacy": "Confidentialité",
+"Privacy choices": "Choix de confidentialité"
 }

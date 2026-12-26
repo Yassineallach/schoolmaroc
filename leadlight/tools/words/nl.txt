@@ -869,3 +869,17 @@ Levensboom
 Zonnestralen
 Lam
 Grote deur
+# ads
+Advertentie bekijken
+Nee, bedankt
+De advertentie is te vroeg gesloten, dus er is geen beloning.
+Er is nu geen advertentie klaar. Probeer het later opnieuw.
+Advertentie: stuk leggen
+Eén goed stuk leggen?
+Bekijk een advertentie en er wordt één goed stuk voor je in het paneel gelegd. ‘Ongedaan’ haalt het weer weg.
+Er ligt één goed stuk op zijn plek.
+Advertentie: verborgen paneel tonen
+Een verborgen paneel tonen?
+Bekijk een advertentie en een verborgen paneel van ‘{island}’ verschijnt hier en op het eiland.
+Privacy
+Privacykeuzes

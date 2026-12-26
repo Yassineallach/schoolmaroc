@@ -869,3 +869,17 @@ Hayat ağacı
 Güneş ışınları
 Kuzu
 Büyük kapı
+# ads
+Reklam izle
+Hayır, teşekkürler
+Reklam erken kapatıldı, bu yüzden ödül yok.
+Şu anda hazır reklam yok. Daha sonra tekrar dene.
+Reklam: parça yerleştir
+Doğru bir parça yerleştirilsin mi?
+Bir reklam izle, doğru bir parça senin için vitraya yerleştirilsin. “Geri al” onu yeniden çıkarır.
+Doğru bir parça yerinde.
+Reklam: gizli vitrayı göster
+Gizli bir vitray gösterilsin mi?
+Bir reklam izle, gizli bir vitray burada ve adada görünsün: {island}.
+Gizlilik
+Gizlilik seçenekleri

@@ -825,5 +825,18 @@
 "Tree of life": "Hayat ağacı",
 "Sunburst": "Güneş ışınları",
 "Lamb": "Kuzu",
-"Great door": "Büyük kapı"
+"Great door": "Büyük kapı",
+"Watch an ad": "Reklam izle",
+"No thanks": "Hayır, teşekkürler",
+"The ad was closed early, so there is no reward.": "Reklam erken kapatıldı, bu yüzden ödül yok.",
+"No ad is ready just now. Try again later.": "Şu anda hazır reklam yok. Daha sonra tekrar dene.",
+"Ad: place a piece": "Reklam: parça yerleştir",
+"Place one correct piece?": "Doğru bir parça yerleştirilsin mi?",
+"Watch an ad, and one correct piece is set into the pane for you. Undo takes it out again.": "Bir reklam izle, doğru bir parça senin için vitraya yerleştirilsin. “Geri al” onu yeniden çıkarır.",
+"One correct piece is in place.": "Doğru bir parça yerinde.",
+"Ad: show a hidden pane": "Reklam: gizli vitrayı göster",
+"Show a hidden pane?": "Gizli bir vitray gösterilsin mi?",
+"Watch an ad, and a hidden pane of {island} appears here and on the island.": "Bir reklam izle, gizli bir vitray burada ve adada görünsün: {island}.",
+"Privacy": "Gizlilik",
+"Privacy choices": "Gizlilik seçenekleri"
 }

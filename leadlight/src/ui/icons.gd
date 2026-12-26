@@ -78,6 +78,9 @@ static func draw(ci: CanvasItem, id: String, centre: Vector2, size: float, c: Co
 		"bench":  # a glazier's hammer
 			line.call([4, 20, 13, 11])
 			fill.call([10, 6, 14, 2.5, 21.5, 10, 18, 14])
+		"ad":  # a film on a screen
+			line.call([4, 5, 20, 5, 20, 19, 4, 19, 4, 5])
+			fill.call([9.5, 8, 16, 12, 9.5, 16])
 		"check":
 			line.call([4, 13, 9.5, 18.5, 20, 6])
 		"close":

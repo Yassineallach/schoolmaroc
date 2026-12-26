@@ -328,8 +328,9 @@ func _open_puzzle(p: Pane, title: String, place: String, custom: bool, kept: Boa
 	_cover(s, dived)
 	s.solved.connect(func(id: String) -> void:
 		if not custom:
-			_won.append(id))
-	s.next_wanted.connect(open_pane)
+			_won.append(id)
+			Ads.round_done())
+	s.next_wanted.connect(func(id: String) -> void: _past_results(open_pane.bind(id)))
 	s.left.connect(func() -> void: _leave_page())
 	s.enter(kept == null, dived)
 	if kept == null:
@@ -384,7 +385,23 @@ func _play_custom(d: Dictionary) -> void:
 	_open_puzzle(p, p.title if p.title else Words.of("Untitled pane"), "", true)
 
 
+## Leaves the results of a pane restored just now, after an ad where one is due.
+func _past_results(go: Callable) -> void:
+	var page := _page as PuzzleScreen
+	if page == null or not page.fresh:
+		go.call()
+		return
+	page.fresh = false
+	var id := page.pane.id
+	var finished := page._new_stage and not page.pane.hidden
+	Ads.interstitial("island_done" if finished else "after_pane", Levels.stage(0, [id]) == 0, go)
+
+
 func _leave_page() -> void:
+	_past_results(_leave)
+
+
+func _leave() -> void:
 	if _page is WindowView:
 		_window_back.call()
 	elif _page is Editor:
@@ -407,6 +424,8 @@ func _remember_place() -> void:
 
 
 func _go_back() -> void:
+	if Ads.is_showing():
+		return
 	var sheets := get_tree().get_nodes_in_group("sheets")
 	if not sheets.is_empty():
 		(sheets[-1] as Sheet).close()

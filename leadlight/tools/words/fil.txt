@@ -869,3 +869,17 @@ Puno ng buhay
 Sinag ng araw
 Tupa
 Malaking pinto
+# ads
+Manood ng ad
+Huwag na lang
+Maagang isinara ang ad, kaya walang gantimpala.
+Wala pang handang ad ngayon. Subukan ulit mamaya.
+Ad: maglagay ng piraso
+Maglagay ng isang tamang piraso?
+Manood ng ad at maglalagay ng isang tamang piraso sa panel para sa iyo. Aalisin ito ng “I-undo”.
+Nakalagay na ang isang tamang piraso.
+Ad: ipakita ang nakatagong panel
+Ipakita ang isang nakatagong panel?
+Manood ng ad at lalabas dito at sa isla ang isang nakatagong panel ng “{island}”.
+Privacy
+Mga opsyon sa privacy

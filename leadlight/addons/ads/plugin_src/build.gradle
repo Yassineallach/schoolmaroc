@@ -1,0 +1,23 @@
+plugins {
+    id 'com.android.library'
+}
+
+android {
+    namespace 'org.leadlight.ads'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+    defaultConfig {
+        minSdk 24
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    // The versions in ../plugin.gd have to be the same.
+    compileOnly 'com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.7.0'
+    compileOnly 'com.google.android.ump:user-messaging-platform:4.0.0'
+    compileOnly files(godotJar)
+}

@@ -16,6 +16,8 @@ static var _at := -1  # the island that was unfolded last
 var _open := Levels.open_count()
 var _next := Levels.next_id()
 var _here := 0
+var _reveal: Button  # a hidden pane for a rewarded ad
+var _told: Label
 
 
 func _init(here := 0) -> void:
@@ -32,6 +34,8 @@ func _init(here := 0) -> void:
 
 func _ready() -> void:
 	super()
+	Ads.changed.connect(_offer)
+	_offer()
 	if _at > Isles.span(Isles.chapter(_at)).x:
 		_unfold(_at)
 
@@ -172,6 +176,16 @@ func _island(i: int) -> Control:
 			missing += 1
 	if missing:
 		col.add_child(Kit.paragraph(Words.count("{n} hidden pane not found yet.|{n} hidden panes not found yet.", missing), 27, Kit.INK_SOFT))
+		_reveal = Kit.wrapped(Kit.button("Ad: show a hidden pane"))
+		_reveal.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		_reveal.custom_minimum_size.x = 420
+		_reveal.pressed.connect(_ask_reveal.bind(i))
+		_reveal.set_meta("island", i)
+		col.add_child(_reveal)
+	_told = Kit.paragraph("", 27)
+	_told.visible = false
+	col.add_child(_told)
+	_offer()
 	if i != _here:
 		var go := Kit.wrapped(Kit.button("Go here"))
 		go.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -180,6 +194,30 @@ func _island(i: int) -> Control:
 		go.pressed.connect(func() -> void: visit_wanted.emit(i))
 		col.add_child(go)
 	return panel
+
+
+## The button is there only while its ad is loaded.
+func _offer() -> void:
+	if is_instance_valid(_reveal) and not _reveal.is_queued_for_deletion():
+		_reveal.visible = Ads.offers("find_hidden", str(_reveal.get_meta("island")))
+
+
+func _ask_reveal(i: int) -> void:
+	AdOffer.ask(self, "Show a hidden pane?", Words.fill("Watch an ad, and a hidden pane of {island} appears here and on the island.", {"island": Levels.island_name(i)}),
+			"find_hidden", str(i), _after_reveal.bind(i))
+
+
+func _after_reveal(result: int, i: int) -> void:
+	if result == Ads.EARNED:
+		for id in Levels.hidden_ids(i):
+			if not Save.found.has(id) and not Save.is_solved(id):
+				Save.found[id] = true
+				Save.write()
+				break
+		_fill()
+	_told.text = Words.of("You found a hidden pane." if result == Ads.EARNED else AdOffer.excuse(result))
+	_told.visible = true
+	Reader.say(_told.text)
 
 
 ## A small picture of the great window that opens the large one.

@@ -16,8 +16,8 @@ pane into pieces that obey its rules, and restore the windows of forty floating 
   its island, and mist lifts from the next one. Any touch cuts these short and still counts.
 - Text up to 200%, a left-handed layout, high contrast, and a voice that reads the screen aloud.
 - 19 languages. The game starts in the phone's own and can be changed under Settings.
-- No accounts, ads or network access. Progress stays on the phone, and can be copied out and
-  restored as text.
+- No accounts. Progress stays on the phone, and can be copied out and restored as text.
+- The game needs no network. Only its ads use one, and without them everything still works.
 
 `DESIGN.md` records the look, the layout and where the game differs from the analysis document.
 
@@ -82,6 +82,24 @@ meant to turn itself on the first time the game starts with TalkBack running.
 With Both or the Brush, two taps paint the cell. The next cell beside it joins the same piece, and two
 taps on the piece itself finish it. With Lead, the finger reads lines and two taps lay or lift one.
 
+## Ads
+
+- `src/ads/ad_config.gd` holds all AdMob IDs and the switch for Google's test ads, which are on.
+- `src/ads/ad_limits.gd` holds every time and count.
+
+| Ad unit | Kind | Where |
+|---|---|---|
+| `hint_piece` | Rewarded | On a pane: sets one correct piece, twice for each pane and never the last two |
+| `find_hidden` | Rewarded | In the journal: shows one hidden pane, once for each island |
+| `after_pane` | Interstitial | Leaving the results of a pane restored just now |
+| `island_done` | Interstitial | The same, when that pane restored the island's window or was its last in sight |
+
+`Ads` (`src/ads/ads.gd`) decides when to load and show, and always lets the game go on. It talks to an
+`AdProvider`: none on desktop, `addons/ads` on Android, `tests/fake_ads.gd` in the tests. What it
+counts lies in `user://ads.json`, apart from the saved game.
+
+The Android part is `addons/ads/plugin_src`. After a change there, run its `build.sh`.
+
 ## Build the Android app
 
 1. Install the Godot 4.7 Android export templates, a JDK 17 or later and the Android SDK.
@@ -92,7 +110,7 @@ The build uses Gradle, which downloads its parts the first time. Godot's ready-m
 be used, because `addons/read_aloud` adds a manifest entry without which Android 11 and later hide
 the speech engine from the game.
 
-Before a store release, choose the final package name in `export_presets.cfg` (it is
+Before a store release, fill in the IDs in `src/ads/ad_config.gd` and set `TEST_ADS` to false, choose the final package name in `export_presets.cfg` (it is
 `org.leadlight.game` for now, and cannot change after publishing), create a release keystore
 and keep it out of this repository, and set the export format to AAB.
 
@@ -113,6 +131,8 @@ and keep it out of this repository, and set the export format to AAB.
 - `tests/play.gd`: plays the real game by touch with Read aloud, changes settings in the middle of a
   pane, checks the palettes and what lies on the bench, touches
   the game in the middle of its animations, and tries good and damaged backups. `run_all.sh` includes it.
+- `tests/ads.gd`: requests, waits, limits and rewards with a made-up ad network and clock, and that the
+  real game goes on after every way an ad can end. `run_all.sh` includes it.
 - `tests/drive.sh steps.jsonl 1560x720`: plays the real game with scripted touches and saves
   screenshots. Needs `xvfb-run`. `tests/driver.gd` lists the steps.
 

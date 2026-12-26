@@ -36,6 +36,8 @@ static func open(from: Node, at := 0, at_once := false) -> Sheet:
 	_group(s, "Your progress", [
 		_action("Copy a backup", _copy.bind(main)), _action("Restore a backup", _paste.bind(main)),
 		_action("Clear progress", _ask_clear.bind(main))])
+	if Ads.privacy_required():
+		_group(s, "Privacy", [_action("Privacy choices", Ads.show_privacy)])
 	_group(s, "Credits", [])
 	s.body.add_child(Kit.paragraph(CREDITS, 28))
 	if at:
@@ -170,6 +172,7 @@ static func _ask_clear(main: Control) -> void:
 	var yes := Kit.button("Clear it")
 	yes.pressed.connect(func() -> void:
 		Save.clear_progress()
+		Ads.log.forget_rewards()
 		main.start_again())
 	s.body.add_child(yes)
 	s.body.add_child(no)

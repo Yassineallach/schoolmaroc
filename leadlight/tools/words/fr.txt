@@ -869,3 +869,17 @@ Arbre de vie
 Soleil rayonnant
 Agneau
 Grande porte
+# ads
+Voir une pub
+Non merci
+La publicité a été fermée trop tôt : pas de récompense.
+Aucune publicité n'est prête pour l'instant. Réessayez plus tard.
+Pub : placer une pièce
+Placer une pièce correcte ?
+Regardez une publicité, et une pièce correcte est placée dans le panneau pour vous. « Annuler » la retire.
+Une pièce correcte est en place.
+Pub : montrer un panneau caché
+Montrer un panneau caché ?
+Regardez une publicité, et un panneau caché de « {island} » apparaît ici et sur l'île.
+Confidentialité
+Choix de confidentialité

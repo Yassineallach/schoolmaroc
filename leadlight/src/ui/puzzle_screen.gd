@@ -16,6 +16,7 @@ var pane: Pane
 var state: BoardState
 var custom := false
 var heading := ""
+var fresh := false  # restored for the first time, and its results not left yet
 var place := ""
 
 var _plate: NamePlate
@@ -23,6 +24,8 @@ var _rules: VBoxContainer
 var _rule_scroll: ScrollContainer
 var _status: Label
 var _check: Tag
+var _hint: Tag  # a piece for a rewarded ad, there only while an ad is ready
+var _asked: Control  # the row of both
 var _shelf: Control  # swatches, stamps or help, depending on the tool
 var _tools := {}
 var _undo: Tag
@@ -83,6 +86,10 @@ func _init() -> void:
 	Save.settings_changed.connect(_apply_settings)
 	board.lifted.connect(func() -> void: _pause.start())
 
+	_hint = Tag.make("ad", "Ad: place a piece")
+	_hint.visible = false
+	_hint.pressed.connect(_on_hint)
+	Ads.changed.connect(_offer_hint)
 	_check = Tag.make("eye", _ask())
 	_check.pressed.connect(_on_check)
 	_undo = Tag.make("undo", "Undo")
@@ -116,7 +123,7 @@ func _init() -> void:
 
 
 func _ask() -> String:
-	return "Check" if Kit.big() else "Check progress"
+	return "Check" if Kit.big() or _hint.visible else "Check progress"
 
 
 func _name_check(word: String) -> void:
@@ -133,7 +140,8 @@ func _arrange() -> void:
 		var all := VBoxContainer.new()
 		all.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		all.add_theme_constant_override("separation", 10)
-		for part: Control in [_plate, _rules, _status, _done]:
+		Kit.wrapped(_hint)
+		for part: Control in [_plate, _rules, _status, _hint, _done]:
 			all.add_child(part)
 		_rule_scroll.add_child(all)
 		_acts = Kit.flow(6)
@@ -149,8 +157,11 @@ func _arrange() -> void:
 	tools.add_child(_acts)
 	_rule_scroll.add_child(_rules)
 	_plate.size_flags_horizontal = outer
-	_check.size_flags_horizontal = outer
-	for part: Control in [_check, _rule_scroll, _status, _done, _plate]:
+	_asked = Kit.flow(8)
+	_asked.alignment = FlowContainer.ALIGNMENT_BEGIN if Save.settings.left_handed else FlowContainer.ALIGNMENT_END
+	for b: Tag in [_check, _hint] if Save.settings.left_handed else [_hint, _check]:
+		_asked.add_child(b)
+	for part: Control in [_asked, _rule_scroll, _status, _done, _plate]:
 		words.add_child(part)
 
 
@@ -176,6 +187,7 @@ func _share_height() -> void:
 	if need > _rule_scroll.size.y + 8 and not Kit.big():
 		for r: RuleRow in _rules.get_children():
 			r.close = true
+	_rules.queue_sort()  # rows that opened and folded in one frame have kept the larger size
 
 
 ## "kept" carries the undo history over when the screen is built again.
@@ -371,6 +383,7 @@ func _refresh_status() -> void:
 		Motion.bump(_status, 0.05, Vector2(0, 0.5))
 	_fit_before = now.fit
 	_calm_rules()
+	_offer_hint()
 
 
 func _say(text: String) -> void:
@@ -510,6 +523,43 @@ func _find_answer() -> bool:
 	return not _answer.is_empty()
 
 
+## Shows the button only while its ad is loaded and there is a piece to give.
+func _offer_hint() -> void:
+	if state == null:
+		return
+	var offer := not custom and not _done.visible and Ads.offers("hint_piece", pane.id) and _hint_piece() >= 0
+	if offer == _hint.visible:
+		return
+	_hint.visible = offer
+	if _hunt == 0:
+		_check.set_word(_ask())
+
+
+func _hint_piece() -> int:
+	if pane.solution.size() != pane.height:
+		return -1
+	return state.spare_piece(pane.regions(pane.solution_cuts()))
+
+
+func _on_hint() -> void:
+	AdOffer.ask(self, "Place one correct piece?", "Watch an ad, and one correct piece is set into the pane for you. Undo takes it out again.",
+			"hint_piece", pane.id, _after_hint)
+
+
+func _after_hint(result: int) -> void:
+	var piece := _hint_piece()
+	if result != Ads.EARNED or piece < 0:
+		_say(AdOffer.excuse(result))
+		return
+	state.place_piece(pane.regions(pane.solution_cuts()), piece)
+	board.clear_marks()
+	board.refresh()
+	board.remember()
+	Sound.play("lay")
+	_on_changed()
+	_say("One correct piece is in place.")
+
+
 func _exit_tree() -> void:
 	Save.settings_changed.disconnect(_apply_settings)
 	if _thread:
@@ -532,6 +582,7 @@ func _finish() -> void:
 	Sound.hush()
 	Sound.play("solve")
 	var first := not Save.is_solved(pane.id)
+	fresh = first and not custom
 	Save.solved[pane.id] = true
 	_new_stage = first and not custom and Levels.stage(pane.island) > Levels.stage(pane.island, [pane.id])
 	Reader.say(Words.sentences([Words.of("Pane restored"), _progress_note()]))
@@ -580,6 +631,7 @@ func _show_done(on: bool) -> void:
 	for part: Control in [chest, _acts, _rules if Kit.big() else _rule_scroll]:
 		part.visible = not on
 	_check.visible = not on and Save.settings.show_check
+	_offer_hint()
 	_done.size_flags_vertical = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
 	_light()
 	if not on:

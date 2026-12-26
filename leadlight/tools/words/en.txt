@@ -869,3 +869,17 @@ Tree of life
 Sunburst
 Lamb
 Great door
+# ads
+Watch an ad
+No thanks
+The ad was closed early, so there is no reward.
+No ad is ready just now. Try again later.
+Ad: place a piece
+Place one correct piece?
+Watch an ad, and one correct piece is set into the pane for you. Undo takes it out again.
+One correct piece is in place.
+Ad: show a hidden pane
+Show a hidden pane?
+Watch an ad, and a hidden pane of {island} appears here and on the island.
+Privacy
+Privacy choices

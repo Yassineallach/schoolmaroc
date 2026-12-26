@@ -149,6 +149,14 @@ The air over the bench moves while a pane is open: the shadow of a branch sways,
 a candle its light flickers, and dust drifts through. It is slow, low in contrast and never crosses
 the glass or the paper. Pages for reading keep a still bench.
 
+## Ads
+
+- Rewarded ads are offers: the button names the reward, is there only while an ad is loaded, and asks first.
+  Check, Show me and Go back stay free.
+- Interstitials come only when the results of a pane are left, before the walk back, so nothing cuts into
+  a window lighting up or mist lifting. None before the first island is restored, and none in the workshop.
+- A question about an ad ignores taps outside. Back means "No thanks".
+
 ## Touch rules
 
 - Buttons are at least 48 dp (96 units). Three things are smaller so that they fit without

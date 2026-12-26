@@ -825,5 +825,18 @@
 "Tree of life": "Életfa",
 "Sunburst": "Sugárkoszorú",
 "Lamb": "Bárány",
-"Great door": "Nagy ajtó"
+"Great door": "Nagy ajtó",
+"Watch an ad": "Hirdetés megnézése",
+"No thanks": "Köszönöm, nem",
+"The ad was closed early, so there is no reward.": "A hirdetés túl korán bezárult, ezért nincs jutalom.",
+"No ad is ready just now. Try again later.": "Most nincs kész hirdetés. Próbáld újra később.",
+"Ad: place a piece": "Hirdetés: egy darab",
+"Place one correct piece?": "Kerüljön be egy helyes darab?",
+"Watch an ad, and one correct piece is set into the pane for you. Undo takes it out again.": "Nézz meg egy hirdetést, és egy helyes darab bekerül a táblába. A „Visszavonás” újra kiveszi.",
+"One correct piece is in place.": "Egy helyes darab a helyén van.",
+"Ad: show a hidden pane": "Hirdetés: rejtett tábla mutatása",
+"Show a hidden pane?": "Mutassunk egy rejtett táblát?",
+"Watch an ad, and a hidden pane of {island} appears here and on the island.": "Nézz meg egy hirdetést, és megjelenik egy rejtett tábla itt és a szigeten: {island}.",
+"Privacy": "Adatvédelem",
+"Privacy choices": "Adatvédelmi beállítások"
 }

@@ -825,5 +825,18 @@
 "Tree of life": "Puno ng buhay",
 "Sunburst": "Sinag ng araw",
 "Lamb": "Tupa",
-"Great door": "Malaking pinto"
+"Great door": "Malaking pinto",
+"Watch an ad": "Manood ng ad",
+"No thanks": "Huwag na lang",
+"The ad was closed early, so there is no reward.": "Maagang isinara ang ad, kaya walang gantimpala.",
+"No ad is ready just now. Try again later.": "Wala pang handang ad ngayon. Subukan ulit mamaya.",
+"Ad: place a piece": "Ad: maglagay ng piraso",
+"Place one correct piece?": "Maglagay ng isang tamang piraso?",
+"Watch an ad, and one correct piece is set into the pane for you. Undo takes it out again.": "Manood ng ad at maglalagay ng isang tamang piraso sa panel para sa iyo. Aalisin ito ng “I-undo”.",
+"One correct piece is in place.": "Nakalagay na ang isang tamang piraso.",
+"Ad: show a hidden pane": "Ad: ipakita ang nakatagong panel",
+"Show a hidden pane?": "Ipakita ang isang nakatagong panel?",
+"Watch an ad, and a hidden pane of {island} appears here and on the island.": "Manood ng ad at lalabas dito at sa isla ang isang nakatagong panel ng “{island}”.",
+"Privacy": "Privacy",
+"Privacy choices": "Mga opsyon sa privacy"
 }
