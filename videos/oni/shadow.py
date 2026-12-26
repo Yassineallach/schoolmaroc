@@ -6,8 +6,8 @@ from PIL import Image
 from scipy import ndimage as ndi
 from vox import asset
 
-GHOST = (531, 96, 994, 856)          # the paper's inside in G20.png
-SHEET = (604, 79, 1082, 831)         # and in G24ogre.png
+GHOST = (519, 96, 1003, 856)          # the paper and its edges, up to the frame's posts, in G20.png
+SHEET = (592, 79, 1091, 831)         # and in G24ogre.png
 SRC = 'aquarelle/src/%s.png'
 
 
@@ -23,8 +23,8 @@ def _feather(w, h, r=5):
 def make():
     a = _open('G24ogre'); w, h = SHEET[2] - SHEET[0], SHEET[3] - SHEET[1]
     g20 = _open('G20')                    # the master's brush tip lies over the paper there: clean paper from below it
-    m = Image.fromarray((_feather(72, 110, 6)[:, :36, 0] * 255).astype(np.uint8))      # soft on its left, top and bottom
-    g20.paste(g20.crop((960, 645, 996, 755)), (960, 522), m)
+    m = Image.fromarray((_feather(92, 110, 6)[:, :46, 0] * 255).astype(np.uint8))      # soft on its left, top and bottom
+    g20.paste(g20.crop((960, 645, 1006, 755)), (960, 522), m)
     g = np.asarray(g20.crop(GHOST).resize((w, h), Image.LANCZOS), np.float32)
     o = np.asarray(a.crop(SHEET), np.float32); f = _feather(w, h)
     a.paste(Image.fromarray((o * (1 - f) + g * f).clip(0, 255).astype(np.uint8)), SHEET[:2])
