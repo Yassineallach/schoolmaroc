@@ -49,6 +49,19 @@ Traits that worked when this was the user's reference:
 
 The reference sheets were book-cover cards with circles, triangles, dot-lines and a bookmark icon. Tell the model to ignore all of these.
 
+### Style: black pen-and-ink engraving (user's third style, *Histoire des armes*)
+
+Reference: a crop of one engraved line drawing (a helmet) from a sheet on grid paper. Two style lines, then one line per asset:
+
+```
+Use ONLY the drawing style of the attached image: black pen-and-ink engraving, confident clean contours, shading only with fine parallel hatching and cross-hatching, solid black only in the deepest shadows. No colour, no grey wash, no gradients.
+Ignore the grid paper, the watermark and the object itself; do not copy it.
+
+Draw: <scene or object>. Fill the whole 16:9 frame edge to edge, on plain white paper, no border, no frame. No text.
+```
+
+Cut-outs end with `One object only, fully visible, closed outline, on plain white paper. No grid, no shadow on the ground, no text.` Cut them with `cutout.py --mode ink` (the white paper turns transparent and the lines take the identity's ink, so the drawing looks printed on the film's parchment); add `--backed` when the object overlaps other things. Public-domain engravings from Commons (Wellcome, old catalogues) match this style and go through the same `ink` cut.
+
 ### Ready-to-copy prompt shape (used on A Brief History of Time, ChatGPT)
 
 Two style lines, then one line per asset. Give each asset as its own complete code block.
@@ -144,3 +157,33 @@ Ask the user for these:
 - **real people**, such as the author's portrait.
 
 For a real person, ask the user for a photo they have rights to use. Never generate a likeness.
+
+## Direct colour prompts (board films coloured by the user, *Les Anunnaki*)
+
+Attach the approved coloured G01 to every prompt. Start every prompt with:
+```
+Use ONLY the drawing style of the attached image: hand-drawn ink sketch with bold uneven black contour lines and quick hatching strokes, coloured with flat, light, warm colours like a colouring book. No gradients, no heavy shading, no black areas, no red. No letters or numbers anywhere.
+```
+Then `Draw:` the subject with its period details, **name the colours of the main parts** (« robes in cream, ochre and pale blue; crowns gold; skin warm tan; the tablet beige clay »), and end with the empty space the motif needs (« The upper third … left completely empty and white: no sky, no stars, no sun ») and `Isolated on a plain white background.` Night scenes stay on white (« Keep the background white: no night sky, no moon, no stars »). No blood: red is the motif's.
+
+To colour an existing black-and-white drawing instead, send in the same chat:
+```
+Same drawing, same composition. Colour it with flat, light colours, like a colouring book. Keep every black outline and hatching line exactly as it is. No shading, no gradients, no black areas. Do not use red. Keep the background plain white, and keep every empty area of the picture white (do not colour the sky or the space above the figures).
+```
+Fixes are one change per message: « Same picture. Remove the wings from the dragon completely. … Change nothing else. »
+
+## Visual thinking: seven steps before every prompt (*Samouraïs*, the user's rule)
+
+Length does not make a good prompt. For every passage of narration:
+
+1. **Understand:** the exact information, event, person, place or idea being told.
+2. **Visualize:** what the viewer should see for this sentence, not a generic picture of the subject.
+3. **Verify:** people, clothing, buildings, objects and activities fit the place and the period; no false precision where history is unsure.
+4. **Compose:** positions, scale, what each person does, foreground, middle ground, background, one focal point.
+5. **Keep continuity:** recurring people and places are described in full, in the same words, in every prompt where they appear.
+6. **Describe precisely:** leave no important decision to the image tool, and no detail without a purpose.
+7. **Review:** imagine the result. Would a viewer see why it goes with this sentence? Is anything wrong? If so, rewrite.
+
+Give each prompt a code, a short title and one *Idea* line saying why this picture tells this sentence, then the complete text in its own code block with the full style block, ready to copy. Never shorten a prompt with « same as before »: the user asks for « full prompts ». Say which reference image to attach. Model: `examples/samurai_PROMPTS.md`.
+
+If words will be written on the painting, ask for the empty area by its place (« keep the upper-left sky empty and pale »).

@@ -1,0 +1,104 @@
+"""Maps for Les Aïnous, painted in code in the film's blue watercolour (no pen: they soak in like the
+paintings). Natural Earth 1:110m (public domain, bundled with the skill).
+
+Each map is written twice, like an imported painting:
+  assets/aquarelle/src/Mxx.png   the painting (blue lines and washes on white), what soaks in
+  assets/aquarelle/Mxx.png       its lines, black on white (the board measures the drawn part from it)
+  assets/Mxx.json                places on the map, as fractions of the picture (labels, routes)
+
+    python tools/make_maps.py
+"""
+import json, math, os, sys
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy import ndimage as ndi
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PROJ = os.path.dirname(HERE)
+sys.path.insert(0, PROJ)
+SK = os.path.join(PROJ, '..', '..', '.claude', 'skills', 'paper-explainer-video')
+GEO = json.load(open(os.path.join(SK, 'assets', 'geo', 'countries_110m.json')))
+LINE = (34, 70, 112)
+
+
+def _noise(shape, rng, sigma):
+    n = ndi.gaussian_filter(rng.normal(0, 1, shape), sigma)
+    return n / (n.std() + 1e-6)
+
+
+def chaikin(pts, n=3):
+    """Round off the coarse 1:110m coasts so they read as drawn, not plotted."""
+    for _ in range(n):
+        out = []
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]):
+            out += [(0.75 * x0 + 0.25 * x1, 0.75 * y0 + 0.25 * y1), (0.25 * x0 + 0.75 * x1, 0.25 * y0 + 0.75 * y1)]
+        pts = out
+    return pts
+
+
+def paint(path_code, box, shade, Wd=1500, Hd=1000, pad=50, places=None, seed=7):
+    """Coasts of every country inside box (lon0, lon1, lat0, lat1); land in a pale wash, the rings
+    chosen by shade(iso, index, ring) in a deeper one; places {name: (lon, lat)} saved as fractions."""
+    lon0, lon1, lat0, lat1 = box
+    latm = math.radians((lat0 + lat1) / 2)
+    k = min((Wd - 2 * pad) / ((lon1 - lon0) * math.cos(latm)), (Hd - 2 * pad) / (lat1 - lat0))
+    ox = (Wd - (lon1 - lon0) * math.cos(latm) * k) / 2
+    oy = (Hd - (lat1 - lat0) * k) / 2
+
+    def P(lon, lat):
+        return (ox + (lon - lon0) * math.cos(latm) * k, oy + (lat1 - lat) * k)
+    land = Image.new('L', (Wd, Hd), 0)
+    deep = Image.new('L', (Wd, Hd), 0)
+    dl, dd = ImageDraw.Draw(land), ImageDraw.Draw(deep)
+    for c in GEO:
+        for i, poly in enumerate(c['polys']):
+            for j, ring in enumerate(poly):
+                if not any(lon0 - 5 < x < lon1 + 5 and lat0 - 5 < y < lat1 + 5 for x, y in ring):
+                    continue
+                pts = chaikin([P(x, y) for x, y in ring])
+                dl.polygon(pts, fill=0 if j else 255)
+                if not j and shade(c['iso'], i, ring):
+                    dd.polygon(pts, fill=255)
+    L = np.asarray(land) > 0
+    D = np.asarray(deep) > 0
+    rng = np.random.default_rng(seed)
+    # the wash: pale on all land, mid-blue where shaded; blotchy, pooled at the coast
+    t = np.where(D, 0.42, 0.12) + 0.05 * _noise((Hd, Wd), rng, 30) + 0.02 * _noise((Hd, Wd), rng, 4)
+    inside = ndi.distance_transform_edt(L)
+    t = t + 0.10 * np.exp(-inside / 5.0) * L
+    t = np.clip(t, 0, 1) * L
+    soft = ndi.gaussian_filter(L.astype(np.float32), 1.2)
+    # land cut by the picture's edge fades out like a wash running dry, never a straight cut
+    yy, xx = np.mgrid[:Hd, :Wd]
+    de = np.minimum(np.minimum(xx, Wd - 1 - xx), np.minimum(yy, Hd - 1 - yy)).astype(np.float32)
+    fade = np.clip((de + 30 * _noise((Hd, Wd), rng, 45) - 20) / 90, 0, 1) ** 1.5
+    soft = soft * fade
+    pale, mid, dp = np.array([206, 226, 242.]), np.array([112, 160, 210.]), np.array([34, 74, 126.])
+    tt = t[..., None]
+    col = np.where(tt < 0.5, pale + (mid - pale) * (tt / 0.5), mid + (dp - mid) * ((tt - 0.5) / 0.5))
+    g = rng.random((Hd, Wd))
+    col = col * (1 - ((g < 0.05) * 0.15)[..., None]) + (255 - col) * ((g > 0.96) * 0.3)[..., None]
+    img = 255 * (1 - soft[..., None]) + col * soft[..., None]
+    # the coast in the line ink, a little uneven like a dip pen
+    edge = L ^ ndi.binary_erosion(L, iterations=3)
+    ink = ndi.gaussian_filter(edge.astype(np.float32), 0.8) * fade
+    ink = np.clip(ink * (0.85 + 0.15 * _noise((Hd, Wd), rng, 6)) * 1.6, 0, 1)
+    img = img * (1 - ink[..., None]) + np.array(LINE, float) * ink[..., None]
+    os.makedirs(os.path.join(PROJ, 'assets', 'aquarelle', 'src'), exist_ok=True)
+    Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).save(os.path.join(PROJ, 'assets', 'aquarelle', 'src', path_code + '.png'))
+    Image.fromarray((255 - ink * 255).astype(np.uint8)).convert('RGB').save(os.path.join(PROJ, 'assets', 'aquarelle', path_code + '.png'))
+    meta = {n: [P(*ll)[0] / Wd, P(*ll)[1] / Hd] for n, ll in (places or {}).items()}
+    json.dump(meta, open(os.path.join(PROJ, 'assets', path_code + '.json'), 'w'), indent=1)
+    print(path_code)
+
+
+def m01():
+    """M01, act 1: the archipelago, Hokkaido in the deeper blue; the route of « l'expansion japonaise »
+    climbs from Kyushu to the south of Hokkaido."""
+    paint('M01', (127.5, 150.5, 29.5, 48.6), lambda iso, i, r: iso == 'JPN' and i == 1,
+          places={'Hokkaido': (143.2, 43.4), 'Kyushu': (130.8, 32.6), 'Kyoto': (135.8, 35.0),
+                  'Tohoku': (140.8, 39.2), 'Hakodate': (140.7, 41.8)})
+
+
+if __name__ == '__main__':
+    m01()

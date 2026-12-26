@@ -17,7 +17,7 @@ import math
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 import vox
-from vox import W, H, FPS, INK, RED, CREAM, F_HEAD, F_TYPE, F_SERIF, spring, ease, ease_out_cubic, lerp, shadow_of, alpha_mul, torn_mask, finish
+from vox import W, H, FPS, INK, RED, CREAM, F_HEAD, F_TYPE, F_SERIF, F_BODY, spring, ease, ease_out_cubic, lerp, shadow_of, alpha_mul, torn_mask, finish
 import bg_motion
 
 from palette import ACTIVE as PAL
@@ -225,7 +225,7 @@ def _tear(a, b, p, kind):
 def make_frame(shots, end, t, clips, pre=0.38, post=0.17):
     """shots: list of (start, fn) or (start, fn, kind). fn(t, D) -> Shot. T for the background
     runs continuously across the whole film."""
-    T = sum(vox._DUR[c] for c in vox._DUR if c < min(clips)) + t
+    T = (sum(vox._DUR[c] for c in vox._DUR if c < min(clips)) + t) if clips else t   # no clips: a segment before the narration
     starts = [s[0] for s in shots] + [end]
     import transitions as TR
 
@@ -234,28 +234,70 @@ def make_frame(shots, end, t, clips, pre=0.38, post=0.17):
         return (k, {}) if isinstance(k, str) else (k[0], k[1] if len(k) > 1 else {})
     for j in range(1, len(shots)):            # transition sounds, at the cut
         kind, opts = cut(j)
+        if kind == 'cut':                     # a plain cut: no wipe, no sound
+            continue
         if kind in TR.KINDS:
             event(TR.SOUND[kind], starts[j] - TR.DUR[kind][0] * 0.4, opts.get('at', (W / 2, 0))[0], dur=sum(TR.DUR[kind]))
         else:
             event('sheet' if kind == 'up' else 'wipe', starts[j], W * (0.3 if kind == 'lr' else 0.7 if kind == 'rl' else 0.5))
 
+    cur = {}
+
     def render(j, tt):
         s0, fn = shots[j][0], shots[j][1]
         vox._SCENE_START = s0
-        return compose(fn(tt - s0, starts[j + 1] - s0), T)
+        shot = fn(tt - s0, starts[j + 1] - s0)
+        cur['j'], cur['shot'] = j, shot
+        return compose(shot, T)
+
+    def branded(frame):
+        # channel branding (brand.py): watermark and planned CTAs on the finished frame. Off unless
+        # the official logo exists; a video turns it off with episode.json {"brand": {"enabled": false}}
+        try:
+            import brand
+        except Exception:
+            return frame
+        if not brand.ACTIVE:
+            return frame
+        j = cur.get('j', 0)
+        off = T - t
+        return brand.overlay(frame, T, cur.get('shot'), (starts[j] + off, starts[j + 1] + off),
+                             (_env_of(shots, starts, j - 1), _env_of(shots, starts, j + 1)))
 
     i = max(j for j in range(len(shots)) if starts[j] <= t)
     for j in (i, i + 1):
         if not 0 < j < len(shots):
             continue
         kind, opts = cut(j)
+        if kind == 'cut':
+            continue
         a_, b_ = TR.DUR[kind] if kind in TR.KINDS else (pre, post)
         if starts[j] - a_ <= t < starts[j] + b_:
             p = (t - (starts[j] - a_)) / (a_ + b_)
             if kind in TR.KINDS:
-                return TR.apply(kind, render(j - 1, t), render(j, t), p, opts)
-            return _tear(render(j - 1, t), render(j, t), p, kind)
-    return render(i, t)
+                return branded(TR.apply(kind, render(j - 1, t), render(j, t), p, opts))
+            return branded(_tear(render(j - 1, t), render(j, t), p, kind))
+    return branded(render(i, t))
+
+
+_ENVS = {}
+
+
+def _env_of(shots, starts, j):
+    """The environment a shot uses (probed once, cached), so the watermark can fade only where
+    its visibility changes between neighbouring shots."""
+    if not 0 <= j < len(shots):
+        return None
+    key = (id(shots), j)
+    if key not in _ENVS:
+        keep = vox._SCENE_START
+        vox._SCENE_START = starts[j]
+        try:
+            _ENVS[key] = getattr(shots[j][1](0.5, starts[j + 1] - starts[j]), 'env', 'theme')
+        except Exception:
+            _ENVS[key] = 'theme'
+        vox._SCENE_START = keep
+    return _ENVS[key]
 
 
 # ---------------------------------------------------------------- elements
@@ -353,6 +395,32 @@ def underline(layer, x0, x1, y, t, start, width=9, seed=0):
 
 
 KICKER_XY = (64, 925)          # per-episode override: style.KICKER_XY = (x, y) where the theme has a clear rule
+
+
+def caption(layer, s, t, start=0.0, corner='br', on_dark=False, size=24, margin=36):
+    """What the image is, small, in a corner: 'Lance VII, Schöningen, 1997' or 'Illustration'.
+    Sentence case, label face, no sound, fades in quietly. Goes on shot.hud so camera moves never
+    push it off frame. on_dark=True for full-bleed photos and dark grounds (cream type on a soft
+    dark backing); otherwise ink type with no backing."""
+    if t < start or not s:
+        return
+    op = fade(t, start, 0.6)
+    f = F_BODY(size)
+    d0 = ImageDraw.Draw(Image.new('L', (1, 1)))
+    l, tp, r, b = d0.textbbox((0, 0), s, font=f)
+    pad = 10
+    w_, h_ = r - l + 2 * pad, b - tp + 2 * pad
+    tile = Image.new('RGBA', (w_, h_), (0, 0, 0, 0))
+    d = ImageDraw.Draw(tile)
+    if on_dark:
+        d.rounded_rectangle((0, 0, w_ - 1, h_ - 1), radius=4, fill=(20, 16, 12, 150))
+        col = CREAM
+    else:
+        col = INK
+    d.text((pad - l, pad - tp), s, font=f, fill=col + (230,))
+    x = margin if corner in ('bl', 'tl') else W - margin - w_
+    y = margin if corner in ('tl', 'tr') else H - margin - h_
+    layer.alpha_composite(alpha_mul(tile, op), (int(x), int(y)))
 
 
 def kicker(layer, t, n, title, start=0.4, hold=5.5, xy=None):

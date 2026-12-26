@@ -427,7 +427,11 @@ def make_frame(shots, end, t, xf=0.2):
 
 
 def master_audio(clips, out_wav):
-    """Concatenate narration clips and apply the vox-skill mastering chain."""
+    """Concatenate narration clips and apply the vox-skill mastering chain. No clips (a brand intro
+    or any segment without narration): silence, trimmed to the picture by -shortest."""
+    if not clips:
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-t', '60', out_wav], check=True)
+        return
     lst = out_wav + '.txt'
     with open(lst, 'w') as fh:
         for n in clips:
@@ -471,6 +475,9 @@ def render_video(frame_fn, end, clips, out, workdir):
     os.makedirs(workdir, exist_ok=True)
     wav = os.path.join(workdir, 'mastered.wav')
     master_audio(clips, wav)
+    padded = os.path.join(workdir, 'mastered_full.wav')        # silence up to END: acts that run past the narration
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', wav, '-af', f'apad=whole_dur={end + 0.5:.3f}', padded], check=True)   # (an end hold, the outro) keep their picture
+    wav = padded
     n = int(round(end * FPS))
     wav = _with_sfx(frame_fn, end, wav, workdir)
     p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
@@ -507,7 +514,10 @@ for _f in os.listdir(AUD) if os.path.isdir(AUD) else []:
 
 
 def _norm(s):
-    return _re.sub(r"[^a-z0-9']", '', s.lower().replace('’', "'"))
+    import unicodedata
+    s = unicodedata.normalize('NFKD', s.lower().replace('’', "'"))
+    s = ''.join(c for c in s if not unicodedata.combining(c))      # é -> e, so French/Spanish words keep their letters
+    return _re.sub(r"[^a-z0-9']", '', s)
 
 
 def make_cue(clips):
