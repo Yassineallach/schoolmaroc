@@ -97,3 +97,21 @@ His other hand hangs at his side, open, and also has exactly three thick clawed 
 
 Keep everything else exactly as it is: the same five oni in the same order, poses, sizes and shades of blue (one horn, three horns, three eyes, one eye, three fingers), the same faces and loincloths, the same unrolled scroll, the same old painter seen from behind with his brush, the same inkstone, bowl and brushes, the same wooden floor and window, the same framing, the same blue watercolour with fine blue ink outlines, and the same white background. One blue pigment only, no other colour. No text, no letters, no signature. Same landscape format, 1536 × 1024.
 ```
+
+### G03, one change: the blue oni's club (attach the current G03)
+
+*Why:* the handle and the studded end point in two different directions, so the club looks broken behind his hair. Held upright, flat to the picture, it is one straight object seen whole.
+
+```text
+Edit the attached image. Change ONE thing only: the iron club of the blue oni on the right, and the hand that holds it.
+
+At the moment the club is wrong: the handle goes up behind his neck and the studded end comes out of his hair in another direction, so the club looks broken in two. Remove this club completely, including the part behind his hair and the ring in front of his arm, and draw it again as ONE single, straight, rigid object, seen whole from one end to the other.
+
+The new club: he holds it upright in front of his shoulder on the right side of the picture, like a guard holding a mace. It is seen exactly from the side, flat to the picture, with no foreshortening: no part of it points towards us or away from us. One straight line runs through the middle of the whole club: it starts at the bottom right of his chest, passes through the middle of his closed fist, and rises to the upper right of the picture, leaning only slightly to the right. From bottom to top: a small round iron ring at the very end of the handle, just below the fist; a plain, narrow, round handle; the fist closed around the handle; then the shaft, which widens smoothly and evenly into a thick, heavy, round iron head covered with round, domed studs, with a smooth rounded end. The head is about twice as thick as the handle. The top of the club reaches the height of his horns, and stays completely inside the picture, with a little white paper above it and to its right.
+
+The whole club is IN FRONT of him: nothing hides it except his fingers. It does not go behind his head, his hair or his shoulder. It stands clear of his face and of his horns, and the studded head has plain white paper behind it.
+
+His hand: one large closed fist, seen from the front, at the height of his chest: four thick clawed fingers wrapped around the handle, the thumb closed over them, the wrist straight. His elbow is bent and close to his side, and his forearm rises naturally from the elbow to the fist. Where the old club was, complete his wild dark hair, his neck, his shoulder and his arm, and leave plain white paper beside them.
+
+Keep everything else exactly as it is: the red oni on the left with his crossed arms, his long narrow face, his thin horns and his brick red skin; the face, the two ringed horns, the tusks, the short beard, the mane and the broad chest of the blue oni; the size and place of both of them; the same framing; the same blue watercolour with fine blue ink outlines; the same white background. The brick red is only on the skin of the red oni; everything else, the club included, is in the one blue pigment. No text, no letters, no signature. Same landscape format, 1536 × 1024.
+```
