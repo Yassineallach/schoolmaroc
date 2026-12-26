@@ -3,7 +3,7 @@
 **Narration:** 41 clips (4 min 12 s), all complete. **Paintings:** 55. Style: *Samouraïs* (skill section 23).
 
 ## Recurring people, places and objects
-- **The oni:** A giant, twice a man's height: two short horns, wild mane, tusks, claws, a tiger-skin loincloth, an iron club with studs. Always the same two: a dark, heavy one and a pale, lean one.
+- **The oni:** A giant: a man reaches only his thigh. Two short horns, wild mane, tusks, claws, a tiger-skin loincloth, a studded iron club. The one we follow is blue, broad and heavy. The red one of G03 and G04 is lean and bony.
 - **Enma:** King of the hells: huge, bearded, glaring, in a Chinese judge's robe and square hat, a flat wooden tablet in his hand.
 - **Shuten-dôji:** One face at four ages: orphan of ten, novice monk, masked young man, giant demon. After the mask he keeps its horns, brows and tusks for good.
 - **The mask:** The film's motif. A carved wooden oni mask: two horns, thick brows, tusks, a wide grin. It closes over a man's face in act 3 and guards a house in the last picture.
@@ -15,10 +15,10 @@ What an oni is, and why people fear it.
 
 | Code | Clip | Voice | Painting | Words |
 |---|---|---|---|---|
-| G01 | 1 (6.3 s) | Parmi les figures les plus célèbres du folklore japonais se trouve l'oni. Ce mot se traduit à peu près par « ogre » ou « démon ». | **The giant above the roofs.** Dusk, the village at the foot of the mountain. An oni rises behind the thatched roofs, twice their height, looking down. A family runs out with one lantern. | *Oni* |
+| G01 | 1 (6.3 s) | Parmi les figures les plus célèbres du folklore japonais se trouve l'oni. Ce mot se traduit à peu près par « ogre » ou « démon ». | **The giant above the roofs.** Dusk, the village at the foot of the mountain. An oni rises behind the thatched roofs, his chest above their ridges, looking down. A family runs out with one torch. | *Oni* |
 | G02 | 2 (4.7 s) | L'oni est une créature massive et imposante, bien plus grande que n'importe quel homme. | **Bigger than any man.** A temple gate. An oni stoops to pass under a roof made for riders. A woodcutter stands in front of it and reaches only its thigh. | — |
-| G03 | 3 (5.2 s) | Son apparence varie. Le plus souvent, on le représente avec la peau rouge ou bleue, deux cornes | **Red or blue.** Two oni side by side, waist up, staring at us: one heavy, one lean, each with two horns. The one named « rouge » is on the left, « bleue » on the right. | — |
-| G04 | 3 (3.6 s) | et de longues dents semblables à des crocs. Il ressemble beaucoup à un ogre. | **The ogre's grin.** Very close on the heavy one's face: long tusks rising from the lower jaw, small eyes, tangled mane, a wide grin. | — |
+| G03 | 3 (5.2 s) | Son apparence varie. Le plus souvent, on le représente avec la peau rouge ou bleue, deux cornes | **Red or blue.** Two oni side by side, waist up, staring at us: the lean one in red on the left, the heavy one in blue on the right, each with two horns. | — |
+| G04 | 3 (3.6 s) | et de longues dents semblables à des crocs. Il ressemble beaucoup à un ogre. | **The ogre's grin.** Very close on the red one's face: long tusks rising from the lower jaw, small eyes, tangled mane, a wide grin. | — |
 | G05 | 4 (5.9 s) | Le nombre de cornes, d'yeux et de doigts, tout comme la couleur de la peau, change sans cesse d'une histoire à l'autre. | **Never twice the same.** A painter kneels before a long picture scroll. On it, five different oni in a row: one horn, three horns, three eyes, one eye, three fingers. | — |
 | G06 | 5 (5.1 s) | Ses vêtements sont rudimentaires. Il ne porte que les peaux et les fourrures des bêtes qu'il a tuées. | **Dressed in his kills.** In a cave, an oni knots a tiger skin at his waist, a bear's fur on his shoulders. Other hides hang from the rock behind him. | — |
 | G07 | 6 (5.1 s) | Sa taille laisse deviner une force immense. Les oni sont des démons extrêmement dangereux. | **Immense strength.** An oni tears a great cedar out of the ground, roots and all. Two woodcutters run, small, at the bottom right. | — |

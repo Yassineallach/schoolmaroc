@@ -6,7 +6,7 @@
    "on": null,
    "pos": 0,
    "title": "The giant above the roofs",
-   "paint": "Dusk, the village at the foot of the mountain. An oni rises behind the thatched roofs, twice their height, looking down. A family runs out with one lantern.",
+   "paint": "Dusk, the village at the foot of the mountain. An oni rises behind the thatched roofs, his chest above their ridges, looking down. A family runs out with one torch.",
    "said": "Oni",
    "mark": "",
    "start": 0.0,
@@ -32,7 +32,7 @@
    "on": null,
    "pos": 0,
    "title": "Red or blue",
-   "paint": "Two oni side by side, waist up, staring at us: one heavy, one lean, each with two horns. The one named « rouge » is on the left, « bleue » on the right.",
+   "paint": "Two oni side by side, waist up, staring at us: the lean one in red on the left, the heavy one in blue on the right, each with two horns.",
    "said": "",
    "mark": "skin",
    "start": 11.03,
@@ -45,7 +45,7 @@
    "on": "et de longues dents",
    "pos": 96,
    "title": "The ogre's grin",
-   "paint": "Very close on the heavy one's face: long tusks rising from the lower jaw, small eyes, tangled mane, a wide grin.",
+   "paint": "Very close on the red one's face: long tusks rising from the lower jaw, small eyes, tangled mane, a wide grin.",
    "said": "",
    "mark": "skin",
    "start": 16.189999999999998,
@@ -749,7 +749,7 @@
  "cast": [
   [
    "The oni",
-   "A giant, twice a man's height: two short horns, wild mane, tusks, claws, a tiger-skin loincloth, an iron club with studs. Always the same two: a dark, heavy one and a pale, lean one."
+   "A giant: a man reaches only his thigh. Two short horns, wild mane, tusks, claws, a tiger-skin loincloth, a studded iron club. The one we follow is blue, broad and heavy. The red one of G03 and G04 is lean and bony."
   ],
   [
    "Enma",
