@@ -1,0 +1,93 @@
+"""The film's lettering: the Gingsul brush (the user: « Use this font from now on »), drawn letter by letter.
+
+The demo has only A-Z and a-z: its accents are blank and its digits and punctuation print a stamp. So: the small n
+loses its top bar (it read « Oñi »), the bar is the hyphen, a small arch is the circumflex. Anything else the demo
+cannot write raises an error instead of printing a stamp.
+The font file is personal-use licensed: assets/fonts/private/ stays out of git (this repository is public)."""
+import os
+from functools import lru_cache
+import numpy as np
+from PIL import Image, ImageFont
+from scipy import ndimage as ndi
+
+FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets', 'fonts', 'private', 'Gingsul.ttf')
+CIRC = {'â': 'a', 'ê': 'e', 'î': 'i', 'ô': 'o', 'û': 'u'}
+TRACK = 0.02
+
+
+@lru_cache(maxsize=4)
+def _font(size):
+    if not os.path.exists(FILE):
+        raise FileNotFoundError('Gingsul is not in git (personal-use licence): put the user\'s « Gingsul Demo.ttf » at ' + FILE)
+    return ImageFont.truetype(FILE, size)
+
+
+def _raw(ch, size):
+    """One glyph on a canvas 2 x size high, its baseline at 1.4 x size; returns (array, advance, left)."""
+    f = _font(size)
+    pad = size // 2
+    im = Image.new('L', (int(f.getlength(ch)) + 2 * pad, 2 * size), 0)
+    from PIL import ImageDraw
+    ImageDraw.Draw(im).text((pad, int(1.4 * size)), ch, font=f, fill=255, anchor='ls')
+    return np.asarray(im).copy(), f.getlength(ch), pad
+
+
+@lru_cache(maxsize=8)
+def _n(size):
+    """The small n in two: the arch (the letter) and the bar above it."""
+    a, adv, pad = _raw('n', size)
+    row = (a > 90).sum(1)
+    ys = np.nonzero(row)[0]
+    lab, k = ndi.label(ndi.binary_dilation(a > 60, iterations=max(1, size // 60)))
+    cy = ndi.center_of_mass(a, lab, range(1, k + 1))
+    big = sorted(range(k), key=lambda i: -int((a * (lab == i + 1)).sum(dtype=np.int64)))[:2]
+    top = min(big, key=lambda i: cy[i][0]) + 1
+    low = max(big, key=lambda i: cy[i][0]) + 1
+    mid = (cy[top - 1][0] + cy[low - 1][0]) / 2
+    up = np.isin(lab, [i + 1 for i in range(k) if cy[i][0] < mid])
+    return a * ~up, a * up, adv, pad
+
+
+def _crop(a):
+    ys, xs = np.nonzero(a > 20)
+    return a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+
+
+def _glyph(ch, size):
+    if ch == 'n':
+        arch, _, adv, pad = _n(size)
+        return arch, adv, pad
+    if ch == '-':
+        _, bar, adv, pad = _n(size)
+        b = _crop(bar)
+        out = np.zeros((2 * size, b.shape[1] + 2 * pad), np.uint8)
+        y = int(1.4 * size) - int(0.27 * size)
+        out[y:y + b.shape[0], pad:pad + b.shape[1]] = b
+        return out, b.shape[1] + 0.04 * size, pad
+    if ch in CIRC:
+        a, adv, pad = _glyph(CIRC[ch], size)
+        ys, xs = np.nonzero(a > 90)
+        c = Image.fromarray(_crop(_n(size)[0]))
+        w = int(0.72 * (xs.max() - xs.min()))
+        c = np.asarray(c.resize((w, int(c.height * w / c.width * 1.05)), Image.LANCZOS))
+        y0, x0 = ys.min() - c.shape[0] - int(0.03 * size), (xs.min() + xs.max() - w) // 2
+        a[y0:y0 + c.shape[0], x0:x0 + w] = np.maximum(a[y0:y0 + c.shape[0], x0:x0 + w], c)
+        return a, adv, pad
+    if ch == ' ':
+        return np.zeros((2 * size, size), np.uint8), 0.30 * size, 0
+    if not ('a' <= ch <= 'z' or 'A' <= ch <= 'Z'):
+        raise ValueError(f'the Gingsul demo cannot write « {ch} »')
+    return _raw(ch, size)
+
+
+def mask(text, size, pad=20):
+    """The word as an ink mask (L image), cropped with a margin."""
+    out = np.zeros((2 * size, int((len(text) + 2) * size * 1.2)), np.uint8)
+    x = float(size)
+    for ch in text:
+        a, adv, lp = _glyph(ch, size)
+        x0 = int(round(x)) - lp
+        out[:, x0:x0 + a.shape[1]] = np.maximum(out[:, x0:x0 + a.shape[1]], a)
+        x += adv + TRACK * size
+    b = _crop(out)
+    return Image.fromarray(np.pad(b, pad))

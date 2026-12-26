@@ -55,7 +55,7 @@ for i, (code, label, at, dx, dy, zm) in enumerate(SEGS):
 KEYS = fit(KEYS, scales=SCALE)
 BOARD = BD.Board(ENTRIES, end=END, cam=BD.Camera(KEYS))
 G, chain = chainer(ENTRIES)
-chain('G01', [(lambda at: write('Oni', 150, 0.24, 0.16, at, frac='box'), t(1, "'oni"))])
+chain('G01', [(lambda at: write('Oni', 180, 0.24, 0.17, at, dur=0.9, frac='box'), t(1, "'oni"))])
 
 
 SHOTS = [(0.0, BOARD.scene)]

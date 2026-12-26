@@ -206,6 +206,7 @@ def ground(cx, cy, z):
 
 # ------------------------------------------------------------------ words written by the pen
 # the user: « cursive »: a copperplate script (Great Vibes, OFL), scaled up to read like the old italic
+BRUSH = 1.25          # Oni: the user's brush font, its size against Great Vibes' (0: Great Vibes)
 TEXT_FONT = (os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets', 'fonts', 'GreatVibes-Regular.ttf'), 1.45)
 
 
@@ -214,6 +215,13 @@ def _text_ink(text, size, colour=None):
     """A word as ink lines on transparent paper, with its pen order (centre lines, one pen).
     colour: the film's ink by default; the accent only for the motif (the last « ? »)."""
     import vox
+    if BRUSH:                                     # Oni: the Gingsul brush (brushfont.py)
+        import brushfont
+        a = np.asarray(brushfont.mask(text, int(size * BRUSH)))
+        rgba = np.zeros(a.shape + (4,), np.uint8)
+        rgba[..., :3] = colour or TEXT_INK or S.PAL.ink
+        rgba[..., 3] = a
+        return Image.fromarray(rgba, 'RGBA'), None, ((0.0, 1.0),)      # soak.nib finds the brush's path itself
     if TEXT_FONT:                                 # the project's own hand (Les Aïnous: a cursive written with a nib)
         f = ImageFont.truetype(TEXT_FONT[0], int(size * TEXT_FONT[1]))
     else:

@@ -366,7 +366,15 @@ def nib(text, size, dx, dy, at, dur=None, frac=False, anchor='m', colour=None):
             pad = 10
             a = np.zeros((ink.height + 2 * pad, ink.width + 2 * pad, 4), np.uint8)
             a[pad:pad + ink.height, pad:pad + ink.width] = np.asarray(ink)
-            Tp = _pen_path(a[..., 3])          # the nib follows the script's own line (the user: « the hand writing effect »)
+            solid = a[..., 3]
+            if BD.BRUSH:                       # one path through each broad stroke, not one per bristle
+                solid = (ndi.gaussian_filter(solid.astype(np.float32), size * 0.035) > 80) * np.uint8(255)
+            Tp = _pen_path(solid)
+            if BD.BRUSH:                       # the stray bristle marks take the time of the stroke beside them
+                far = Tp >= 9
+                ix = ndi.distance_transform_edt(far, return_distances=False, return_indices=True)
+                Tp = np.where(a[..., 3] > 0, Tp[tuple(ix)], 9.0).astype(np.float32)
+            #          # the nib follows the script's own line (the user: « the hand writing effect »)
             st.update(ink=a.astype(np.float32), T=Tp, pad=pad, final=Image.fromarray(a, 'RGBA'))
         a, T, pad = st['ink'], st['T'], st['pad']
         p = lt0 / dur
