@@ -1060,6 +1060,8 @@ Read each run of sentences together: when several are about one thing, that thin
 - **One state that turns into another** (a shadow, a face, a season, a map, a building and its ruin): `scripts/living.py`, `turn(before, after, box, at, dur)`. The new state grows out of the old one like wet paint. It starts on the word that announces the change and is complete just before the word that names the result.
 - **A scene that comes back changed**, so the viewer compares by themselves: same object, same frame, one difference. `living.set_in()` puts the first scene's paper into the second painting, so the change starts from exactly what was seen before.
 
+**Always give the ideas first** (the user: « always give idea how we could make the scene or animate the scene »). Before the prompts of an act, send a table with one line for each scene: what we see, and how it is made or animated (what changes, on which spoken word; or how it soaks in and where the camera pushes, when plain is best). Mark the few living paintings recommended and say how many images they add. The prompts follow the ideas the user keeps.
+
 **Prompts for a living painting.**
 - The surface that will change or be written on is asked for blank, « seen exactly from the front (or from directly above), without any perspective », edges straight and parallel, with its size in the picture, and « it is written later ». Real letters are never asked from ChatGPT.
 - The second state is a new full prompt with the finished first painting attached: « the same … in the same … as in the second attached image: same shape, same size », then the one difference, described exactly.
@@ -1155,3 +1157,4 @@ Read each run of sentences together: when several are about one thing, that thin
 70. **Bring a scene back changed** to show that a meaning, a person or a place has changed: the same object, one difference (section 25).
 71. **Two refusals, then a choice.** After an idea has been refused twice, offer two or three concrete ideas and let the user pick before any new image is made (section 25).
 72. **Upcoming watercolour films follow *Les oni***: its engine, its lettering, its order of work, its prompts (section 25).
+73. **Always propose how each scene could be made and animated**, act by act, before its prompts (section 25).
