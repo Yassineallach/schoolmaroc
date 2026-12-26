@@ -40,9 +40,9 @@ func _init(d: Dictionary) -> void:
 				"rules": [], "clues": [], "solution": []}
 	_name = LineEdit.new()
 	_name.text = data.title
-	_name.placeholder_text = "Name this pane"
+	_name.placeholder_text = Words.of("Name this pane")
 	_name.max_length = 32
-	_name.accessibility_name = "Pane name"
+	_name.accessibility_name = Words.of("Pane name")
 	_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_name.custom_minimum_size.y = 96
 	_name.text_changed.connect(func(t: String) -> void: data.title = t)
@@ -107,7 +107,7 @@ func _init(d: Dictionary) -> void:
 		ends.add_child(b)
 	_load_pane()
 	_mode("cut")
-	_status.text = "Draw the finished pane first. Clues read their values from it."
+	_status.text = Words.of("Draw the finished pane first. Clues read their values from it.")
 
 
 func _load_pane() -> void:
@@ -134,11 +134,11 @@ func _mode(m: String) -> void:
 	match m:
 		"cut":
 			board.tool = "cut"
-			_help.text = "Drag along the grid to lay lead. Tap a line to add or lift one."
+			_help.text = Words.of(PuzzleScreen.HELP)
 		"hole":
 			board.tool = "pick"
 			board.pick_kind = "cell"
-			_help.text = "Tap a cell to leave it out of the window."
+			_help.text = Words.of("Tap a cell to leave it out of the window.")
 			var wide := HBoxContainer.new()
 			_stepper(wide, "Wide", func() -> int: return _pane.width, func(v: int) -> void: _resize(v, _pane.height), 2, Pane.MAX_SIDE)
 			var high := HBoxContainer.new()
@@ -147,7 +147,7 @@ func _mode(m: String) -> void:
 				_shelf.add_child(row)
 		"clue":
 			board.tool = "pick"
-			_help.text = "Tap the pane to place a clue. Tap it again to take it away."
+			_help.text = Words.of("Tap the pane to place a clue. Tap it again to take it away.")
 			var plate := PanelContainer.new()
 			plate.add_theme_stylebox_override("panel", Kit.box(Kit.IVORY, Vector2(4, 4)))
 			_shelf.add_child(plate)
@@ -160,8 +160,8 @@ func _mode(m: String) -> void:
 			for c: Array in CLUES:
 				var b := ClueButton.new()
 				b.type = c[0]
-				b.caption = c[1]
-				b.accessibility_name = c[1]
+				b.caption = Words.of(c[1])
+				b.accessibility_name = b.caption
 				b.button_group = group
 				b.button_pressed = c[0] == _clue
 				b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -171,12 +171,13 @@ func _mode(m: String) -> void:
 
 
 func _stepper(row: HBoxContainer, text: String, read: Callable, write: Callable, lo: int, hi: int, ink := Kit.IVORY) -> void:
+	text = Words.of(text)
 	var value := Kit.label("", 30, ink)
 	value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var update := func() -> void: value.text = "%s %d" % [text, read.call()]
 	for k: Array in [["minus", -1, "Less"], ["plus", 1, "More"]]:
-		var b := IconButton.make(k[0], "%s: %s" % [text, k[2].to_lower()], false)
+		var b := IconButton.make(k[0], "%s: %s" % [text, Words.of(k[2])], false)
 		b.ink = ink
 		b.pressed.connect(func() -> void:
 			var v: int = clampi(read.call() + k[1], lo, hi)
@@ -203,7 +204,7 @@ func _resize(w: int, h: int) -> void:
 		count += row.count(".")
 		rows.append(row)
 	if count > Pane.MAX_CELLS:
-		_status.text = "A pane holds up to %d cells." % Pane.MAX_CELLS
+		_status.text = Words.fill("A pane holds up to {n} cells.", {"n": Pane.MAX_CELLS})
 		return
 	_set_rows(rows)
 
@@ -211,7 +212,7 @@ func _resize(w: int, h: int) -> void:
 func _set_rows(rows: Array[String]) -> void:
 	var trial := Pane.from_dict({"rows": rows})
 	if trial.cells.size() < 2 or not trial.is_connected_board():
-		_status.text = "The window has to stay in one part."
+		_status.text = Words.of("The window has to stay in one part.")
 		return
 	data.rows = rows
 	data.clues = data.clues.filter(func(c: Dictionary) -> bool: return _fits_outline(c, trial))
@@ -255,7 +256,7 @@ func _follow_lead() -> void:
 	data.clues = kept
 	_load_pane()
 	if lost:
-		_status.text = "%d %s no longer true, so I took %s away." % [lost, "clue was" if lost == 1 else "clues were", "it" if lost == 1 else "them"]
+		_status.text = Words.count("{n} clue was no longer true, so I took it away.|{n} clues were no longer true, so I took them away.", lost)
 
 
 ## The clue of this type at this spot that is true of the drawn lead, or empty.
@@ -320,7 +321,7 @@ func _on_pick(kind: String, at: Vector3i) -> void:
 		rows.assign(_pane.rows)
 		rows[at.y][at.x] = "." if rows[at.y][at.x] == "#" else "#"
 		if "".join(rows).count(".") > Pane.MAX_CELLS:
-			_status.text = "A pane holds up to %d cells." % Pane.MAX_CELLS
+			_status.text = Words.fill("A pane holds up to {n} cells.", {"n": Pane.MAX_CELLS})
 			return
 		Sound.play("note")
 		_set_rows(rows)
@@ -338,9 +339,9 @@ func _on_pick(kind: String, at: Vector3i) -> void:
 			break
 	var made := _read_clue(type, at, int(_clue.right(1)) if type == "symbol" else 0)
 	if made.is_empty():
-		_status.text = {"gemini": "Gemini needs lead between two pieces of the same shape.", "delta": "Delta needs lead between two different shapes.",
+		_status.text = Words.of({"gemini": "Gemini needs lead between two pieces of the same shape.", "delta": "Delta needs lead between two different shapes.",
 				"ineq": "This sign needs lead between pieces of different sizes.", "diff": "This sign needs lead between two pieces.",
-				"poly": "Shapes can show pieces of up to 8 cells."}.get(type, "A corner number needs glass on all four sides.")
+				"poly": "Shapes can show pieces of up to 8 cells."}.get(type, "A corner number needs glass on all four sides."))
 		Sound.play("deny")
 		return
 	data.clues.append(made)
@@ -375,8 +376,8 @@ func _open_rules() -> void:
 		_load_pane()
 		var names := PackedStringArray()
 		for r: Dictionary in data.rules:
-			names.append(RuleBook.NAMES[r.t])
-		_status.text = "Rules: %s." % ", ".join(names) if names else "No rules set. Clues alone can be enough.")
+			names.append(Words.of(RuleBook.NAMES[r.t]))
+		_status.text = Words.fill("Rules: {rules}.", {"rules": ", ".join(names)}) if names else Words.of("No rules set. Clues alone can be enough."))
 
 
 func _fill_rules(s: Sheet) -> void:
@@ -411,7 +412,7 @@ func _shape_picker(rule: Dictionary) -> Control:
 	for text: String in SHAPES:
 		var b := ShapeButton.new()
 		b.shape = text
-		b.accessibility_name = "Shape " + text
+		b.accessibility_name = Tokens.words({"t": "poly", "shape": text})
 		b.button_pressed = rule.shapes.has(text)
 		b.toggled.connect(func(on: bool) -> void:
 			if on and rule.shapes.size() >= 8:
@@ -427,12 +428,12 @@ func _shape_picker(rule: Dictionary) -> Control:
 
 func _first_problem() -> String:
 	if board.tally().all < 2:
-		return "Draw lead first, so the pane has at least two pieces."
+		return Words.of("Draw lead first, so the pane has at least two pieces.")
 	var problems := Checker.problems(_pane, _state.cuts)
 	if problems.is_empty():
 		return ""
 	board.mark_problems([problems[0]])
-	return "Your lead breaks a rule. %s: %s" % [RuleBook.NAMES[problems[0].rule], RuleBook.explain(problems[0])]
+	return "%s %s: %s" % [Words.of("Your lead breaks a rule."), Words.of(RuleBook.NAMES[problems[0].rule]), RuleBook.explain(problems[0])]
 
 
 func _ready_to_play() -> bool:
@@ -470,8 +471,8 @@ func _run_test() -> void:
 	if _thread or not _ready_to_play():
 		return
 	_test.disabled = true
-	_test.text = "Testing"
-	_status.text = "Looking for a second solution."
+	_test.text = Words.of("Testing")
+	_status.text = Words.of("Looking for a second solution.")
 	_solver = Solver.new(Pane.from_dict(data.duplicate(true)), 12000)
 	_thread = Thread.new()
 	_thread.start(_solver.run)
@@ -483,13 +484,13 @@ func _process(_dt: float) -> void:
 	var result: Solver.Result = _thread.wait_to_finish()
 	_thread = null
 	_test.disabled = false
-	_test.text = "Test it"
+	_test.text = Words.of("Test it")
 	if not _solver.cancelled:
 		data["verified"] = result == Solver.Result.UNIQUE
-		_status.text = VERDICT[result]
+		_status.text = Words.of(VERDICT[result])
 		Sound.play("solve" if data.verified else "deny")
 	else:
-		_status.text = "The pane changed, so the test stopped."
+		_status.text = Words.of("The pane changed, so the test stopped.")
 
 
 func _cancel_test() -> void:
@@ -519,7 +520,10 @@ class ClueButton:
 		pressed.connect(func() -> void: Sound.play("tap"))
 
 	static func widest() -> float:
-		return maxf(TARGET, Kit.bold.get_string_size("Compass", HORIZONTAL_ALIGNMENT_LEFT, -1, Kit.fs(23)).x + 4)
+		var wide := TARGET
+		for c: Array in CLUES:
+			wide = maxf(wide, Kit.bold.get_string_size(Words.of(c[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, Kit.fs(23)).x + 4)
+		return wide
 
 	func _draw() -> void:
 		if button_pressed:

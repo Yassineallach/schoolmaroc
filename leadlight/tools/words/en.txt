@@ -1,0 +1,871 @@
+# title and settings
+The windows above the clouds are broken. Cut new glass and set it in lead.
+Continue restoring
+Restore the first pane
+Workshop
+Settings
+Journal
+Language
+Sound
+Music
+Sounds
+Wind
+Vibration
+A short tick as you draw.
+Less
+More
+On
+Off
+# help
+Help
+Show mistakes
+After a short pause.
+On the pane
+Rules only
+Light pieces that fit
+Good pieces glow and rules that hold get a tick.
+Check button
+Tells you if you are still on track.
+Count cells
+The size of a piece floats above your finger.
+Colour new pieces
+Each piece you cut gets its own glass.
+Glass
+Colours
+Clear suits colour-blind eyes.
+Patterns on glass
+Each colour gets a mark of its own.
+# comfort
+Comfort
+Text size
+Left-handed
+Swaps the two sides of every screen.
+Reduce motion
+Stops sliding, shimmer and drift.
+High contrast
+Brighter lines and a frame round every button.
+Read aloud
+The game speaks. Slide a finger to hear what is there, tap twice to use it.
+Performance
+Island quality
+Lower saves battery.
+Battery
+Balanced
+Best
+Frames per second
+Screen limit
+# progress
+Your progress
+Copy a backup
+Restore a backup
+Clear progress
+Credits
+Island models by Quaternius. The hero's breathing is adapted from the 100STYLE motion capture by Ian Mason, Sebastian Starke and Taku Komura, licensed under CC BY 4.0 (doi.org/10.5281/zenodo.8127870). It was shortened and smoothed to loop.
+Backup copied
+Paste it into a note or a message to yourself. It holds your panes and colours, not your settings.
+Copy your backup text first, then paste it here. It replaces the progress on this phone.
+Backup text
+Replace my progress
+That is not a whole backup. The text starts with {start} and has no gaps.
+Clear progress?
+Every restored pane goes back to blank, and you start on the first island. Your own workshop panes and these settings stay. Copy a backup first if you may want it back.
+Keep it
+Clear it
+Close
+Back
+# map and journal
+Walk to next pane
+You found a hidden pane.
+{have} of {n} pane|{have} of {n} panes
+The great window of {island}
+Island
+Pane {n}
+Hidden pane
+Difficulty: {rating}
+number {number}
+Number {number}
+Restored, number {number}
+restored
+started
+not started
+Not started
+In progress
+Shining again
+Silver
+Gold
+Silver: every pane in sight.
+Gold: hidden panes included.
+# journal
+Back to the island
+Next unsolved
+{chapter}: {have} of {n} pane restored.|{chapter}: {have} of {n} panes restored.
+{have} of {all} in all.
+{n} more island lies beyond it in this chapter.|{n} more islands lie beyond it in this chapter.
+Restore {n} more pane in {island} to open its bridge.|Restore {n} more panes in {island} to open its bridge.
+Show panes
+Show the panes of {island}
+Clear, 1 and 2
+Amber, 3 to 5
+Ruby, 6 and 7
+{n} hidden pane not found yet.|{n} hidden panes not found yet.
+Go here
+Go to {island}
+See the window of {island}
+See the window
+Next window
+# news
+The bridge to {island} is open.
+The bridge to {island} is open. A new chapter begins: {chapter}.
+The great window of {island} shines again.
+Every pane in sight is set. The window of {island} turns silver.
+The hidden panes are in. The window of {island} turns gold.
+Every great window is lit. Thank you for your work, glazier.
+# pane
+Drag along the grid to lay lead. Tap a line to add or lift one.
+Drag across cells to paint a piece, or along a line to lay lead.
+Pinch to zoom.
+Show glass colours
+Both
+Lead
+Brush
+Note
+Undo
+Redo
+Check
+Check progress
+Mark {mark}
+New colour for each piece
+Eraser
+Show the whole pane
+More about {pane}
+{have} of {n} piece fits so far.|{have} of {n} pieces fit so far.
+# check
+Nothing to check yet.
+This pane is too open to check. Mistakes against its rules still show.
+Everything so far is right.
+Show me
+Something is not right.
+Go back
+This lead does not belong here.
+These leads do not belong here.
+These cells belong to different pieces.
+Go back undoes it and all that followed.
+Back to before the mistake. Redo brings it all back.
+Working out the answer.
+# solved
+Pane restored
+Tap a piece to change its glass.
+Next pane
+Back to the workshop
+The whole window is lit. One pane is still hidden on this island.|The whole window is lit. {n} panes are still hidden on this island.
+The whole window is lit, hidden panes included.
+{n} more opens the bridge to {island}.|{n} more open the bridge to {island}.
+The great window shines again.
+Its number is {number}. Anyone with the same number has the same pane.
+Start this pane over
+You can undo this.
+New rule
+Obeys it
+Breaks it
+Back to the pane
+Show an example
+Holds so far
+Broken
+# workshop
+New pane
+Paste a code
+No panes of your own yet. Make one, or paste a code that someone sent you.
+One solution, tested.
+Not tested yet.
+You restored it.
+Play
+Edit
+Share
+Delete
+Untitled pane
+Code copied
+Send it to a friend. They paste it in their own Workshop to get this pane.
+Pane code
+Add this pane
+That is not a complete pane code. Codes start with LEAD1. and have no gaps.
+Delete this pane?
+"{pane}" will be gone from this phone. Copies you shared keep working.
+Delete it
+# editor
+Name this pane
+Pane name
+Outline
+Clues
+Rules
+Test it
+Testing
+Save and play
+Draw the finished pane first. Clues read their values from it.
+Tap a cell to leave it out of the window.
+Wide
+High
+Cells
+From
+To
+Tap the pane to place a clue. Tap it again to take it away.
+A pane holds up to {n} cells.
+The window has to stay in one part.
+{n} clue was no longer true, so I took it away.|{n} clues were no longer true, so I took them away.
+# editor says
+Gemini needs lead between two pieces of the same shape.
+Delta needs lead between two different shapes.
+This sign needs lead between pieces of different sizes.
+This sign needs lead between two pieces.
+Shapes can show pieces of up to 8 cells.
+A corner number needs glass on all four sides.
+Rules: {rules}.
+No rules set. Clues alone can be enough.
+Draw lead first, so the pane has at least two pieces.
+Your lead breaks a rule.
+Looking for a second solution.
+The pane changed, so the test stopped.
+Exactly one solution. This pane is ready to share.
+More than one solution. Add a clue or a rule.
+No solution fits these rules.
+Too many possibilities to test on this phone. Limit the piece size with Precision or Range.
+# clue buttons
+Number
+Shape
+Corner
+Bigger
+Gap
+Circle
+Square
+Triangle
+Diamond
+# read aloud
+Reading aloud. Slide a finger to hear what is there. Tap twice to use it. Flick right or left to move. You can turn this off in Settings, under Comfort.
+Not available now
+Pane
+Pane, {wide} wide and {high} high. Slide a finger over it to hear each cell.
+empty
+text field
+chosen
+not chosen
+button
+# read cells
+right
+below
+left
+above
+top left
+top right
+bottom left
+bottom right
+Row {row}, column {column}
+{glass}, piece of {n} cell|{glass}, piece of {n} cells
+Blank
+Lead {sides}
+Note {mark}
+Marked as a mistake
+Line right of row {row}, column {column}
+Line below row {row}, column {column}
+Fixed lead
+No lead
+Outside the pane
+This lead is fixed
+Piece finished with {n} cell|Piece finished with {n} cells
+Fixed lead is in between, so this is a new piece.
+# read clues
+Symbol: {symbol}
+Small shape: {rows}
+cell
+gap
+Lead mark, {n}
+Compass: {counts}
+Corner number {n}
+Same-shape sign, {side}
+Different-shape sign, {side}
+Size sign, {side}: the bigger piece is on this side
+Size sign, {side}: the bigger piece is across it
+Size difference {n}, {side}
+to its right
+below it
+to its left
+above it
+# glass: level names, then palettes
+Clear
+Amber
+Ruby
+Jewel
+Dusk
+Meadow
+# jewel, dusk, meadow and clear glass
+Sapphire
+Emerald
+Amethyst
+Teal
+Rose
+Moss
+Rust
+Slate
+Honey
+Fern
+Plum
+Lagoon
+Clay
+Lichen
+Poppy
+Cornflower
+Buttercup
+Clover
+Lilac
+Mint
+Blossom
+Lime
+Brick
+Cobalt
+Copper
+Pine
+Aubergine
+Sky
+Pink
+Lemon
+# rule names
+Precision
+Range
+Minimum
+Maximum
+Boxy
+Non-Boxy
+Shape Bank
+Mingle
+Rose Window
+Solitude
+Match
+Mismatch
+Size Separation
+Bricky
+Loopy
+Compass
+Area Number
+Polyomino
+Palisade
+Watchtower
+Gemini
+Delta
+Inequality
+Difference
+Loose lead
+# rules
+Every piece has exactly {n} cell.|Every piece has exactly {n} cells.
+Every piece has {lo} to {hi} cells.
+Every piece has {n} cell or more.|Every piece has {n} cells or more.
+Every piece has {n} cell.|Every piece has {n} cells or fewer.
+Every piece is a rectangle.
+No piece is a rectangle.
+Every piece is one of these shapes, turned or flipped.
+Touching pieces have different shapes.
+Every piece holds one of each symbol.
+Every piece holds just one symbol, number or mark.
+All pieces have the same shape.
+No two pieces have the same shape.
+Touching pieces differ in size.
+Lead lines never cross. Three can meet, not four.
+Two or four leads meet at a point, never three. The frame counts.
+A number is the size of its piece.
+A small shape is the shape of its piece.
+Each number counts the cells of its piece that lie further that way.
+The mark shows the lead around its cell, in any turn.
+A corner number counts the pieces meeting there.
+Same shape on both sides of the sign.
+Different shapes on each side of the sign.
+The wide end of the sign faces the bigger piece.
+The number is the size difference across the lead.
+# why a piece fails
+This lead stops short. It has to separate two pieces.
+This piece has {have} cell and needs {n}.|This piece has {have} cells and needs {n}.
+This piece has {have} cell. It needs {lo} to {hi}.|This piece has {have} cells. It needs {lo} to {hi}.
+This piece has {have} cell and needs at least {n}.|This piece has {have} cells and needs at least {n}.
+This piece has {have} cell and can have {n} at most.|This piece has {have} cells and can have {n} at most.
+This piece is not a rectangle.
+This piece is a rectangle.
+This shape is not in the bank.
+These two touch and have the same shape.
+This piece needs exactly one of each symbol.
+This piece holds {have} symbol or mark and needs one.|This piece holds {have} symbols or marks and needs one.
+These two pieces have different shapes.
+These two pieces have the same shape.
+These two touch and have the same size.
+Four leads cross at this corner.
+Three leads meet at this point.
+This piece has {have} cell and its number says {n}.|This piece has {have} cells and its number says {n}.
+This piece does not match its small shape.
+The compass says {n} {side}. This piece has {have}.
+The lead around this cell does not match its mark.
+{have} piece meets here and the corner says {n}.|{have} pieces meet here and the corner says {n}.
+These two need the same shape.
+These two need different shapes.
+The wide end has to face the bigger piece.
+These differ by {have} and the lead says {n}.
+# tips
+Count one kind of symbol and you know how many pieces the pane has.
+Everything drawn inside a cell counts, so you know how many pieces the pane has. Signs on the lead and at corners do not count.
+Count the frame as lead. The mark tells you how many sides are closed and whether two closed sides touch or face each other. It never tells you which way it is turned.
+Turned and flipped copies count as the same shape. Pieces that do not touch along an edge may repeat.
+The lead under the sign is fixed. Turned and flipped copies count as the same shape.
+The lead under the sign is fixed. The pieces may still have the same size.
+The lead under the sign is fixed.
+The lead under the sign is fixed. A zero means equal size.
+Four cells touch a corner, so the count is between 1 and 4.
+Think of a brick wall: seams stop at the next course. Where the window has an inner corner, its frame counts as two leads.
+A lead can never stop against the frame, so every line closes into a loop.
+One cell alone is a rectangle, and so is a straight bar.
+The top number counts every cell of the piece in a higher row, not only the ones straight above. A side with no number can hold any count.
+Turned and flipped copies count as the same shape.
+# chapters
+The First Isles
+The Green Shallows
+The Old Town
+The Wild Reach
+The Winter Shelf
+The High Glassworks
+# islands
+The Landing
+Rose Garden
+Palisade Cliffs
+Twin Spires
+The Observatory
+Crown Cathedral
+Minnow Quay
+Thimble Hill
+Crookback Wood
+Weathervane Moor
+Ringstone Isle
+Orchard Steps
+The Wren Gardens
+Cooper's Row
+Slate Market
+Locksmith's Yard
+Masons' Terrace
+Candle Street
+The Mirror House
+The Motley Fair
+Twin Herons
+Odd Stones
+Fenwatch
+The Broken Weir
+Tipping Marsh
+Ferryman's Count
+Hollow Barrow
+The Quarrelling Pines
+Frostfall
+Kettle Ridge
+The Long Night
+Ice Harbour
+The Frozen Fair
+Sandmelt
+The Blowing House
+Lead Street
+The Drawing Loft
+Ruby Kiln
+The Scaffold
+The Last Window
+# what an island is about
+Size and rectangles
+Symbols
+Outlines and shapes
+Same and different
+Comparing pieces
+Everything together
+Pieces with a least size
+Pieces with a greatest size
+No rectangles
+The compass
+Lead in loops
+Numbers that count
+One of each symbol
+Rectangles only
+Shapes from the bank
+Shapes in sight
+No crossed leads
+One mark to a piece
+All pieces alike
+No two alike
+Pairs across the lead
+Strangers across the lead
+Corners and towers
+Outlines
+Larger and smaller
+The difference
+Neighbours of other sizes
+Neighbours of other shapes
+An exact size
+Between two sizes
+Lone marks and corners
+Compass, loops and scales
+Alike and unlike
+Numbers against each other
+Crooked shapes and symbols
+How the leads may meet
+Shapes and their likeness
+Every size, no two alike
+The largest panes
+All that you have learned
+# pictures 1
+Pinwheel
+Windmill
+Whirligig
+Compass rose
+Four beds
+One mark
+Brick wall
+Butterfly
+Four gates
+Castle
+Four boots
+Twins
+One of each
+Two spires
+Shield
+Downhill
+Two apart
+Crescent
+Eclipse
+Crossroads
+# pictures 2
+Chapel door
+Quilt
+Rose window
+Nave
+Cloister
+Anchor
+Pier
+Crab
+Scallop
+Lifebuoy
+Full nets
+Starfish
+Trout
+Old light
+Breakwater
+Thimble
+Spool
+Mitten
+Cotton reel
+Four pockets
+# pictures 3
+Shirt
+Pincushion
+Bow tie
+Button
+Four buttons
+Scissors
+Brambles
+Snail
+Oak leaf
+Bent twigs
+Acorn
+Crooked tree
+Toadstool
+Hatchet
+Hedgehog
+Barn owl
+Root and branch
+Arrow
+Compass box
+Kite
+# pictures 4
+Four winds
+One needle
+Two needles
+Signpost
+Turnstile
+North and south
+Weathercock
+Cockerel
+Cloud
+Eye
+Handbell
+Two pools
+Staircase
+Cider press
+Ladder
+Apple
+Apple tree
+Orchard gate
+Pear
+Seed tray
+# pictures 5
+Jug
+Windfall
+Beehive
+Cherries
+Heart
+Snowdrop
+Wren
+Ladybird
+Watering can
+Tulip
+Wreath
+Garden gate
+Bird bath
+Barrel stack
+Workbench
+Tankard
+Barrel
+Handcart
+Chest
+Shutters
+# pictures 6
+Hoops
+Plank floor
+Four crates
+Loaf
+Awning
+Long and short
+Domino table
+Bread and buns
+Cheese
+Four stalls
+Brass weights
+Fishmonger
+Market stall
+Key
+Cogwheel
+Double lock
+Latch
+Padlock
+Master key
+Tumblers
+# pictures 7
+Skeleton key
+Hinge
+Keyhole
+Keyring
+Four keys
+Bolt
+Chimney
+Chapel
+Stone bridge
+Buttress
+Dry wall
+Battlement
+Herringbone
+Keep
+Gatehouse
+Candle
+Snuffer
+Street lamp
+Lantern
+Candle ring
+# pictures 8
+Chandelier
+Flame
+Lit windows
+Window seat
+Wax and wick
+Night watch
+Matching cups
+Hourglass
+Reflection
+Hand mirror
+Looking glass
+Folding screen
+Mask
+Hall of mirrors
+Echo
+Eight mirrors
+Lollipop
+Drum
+Skittle
+Coconut shy
+# pictures 9
+Harlequin
+Carousel horse
+Balloon
+Tent
+Heron
+Four eggs
+Pond
+Egg
+Two hills
+Bulrush
+Reed pair
+Wingbeat
+Twin nests
+Mirror lake
+Boulder field
+Rune
+Pebble
+Two circles
+Cairn
+Odd neighbours
+# pictures 10
+Standing stone
+Broken circle
+Trilithon
+Four strangers
+Spyglass
+Lighthouse
+Beacon
+Owl
+Crow's nest
+Reed hut
+Causeway
+Eel
+Eddy
+Broken dam
+Mill race
+Sluice
+Spillway
+Water wheel
+Frog
+Weir
+# pictures 11
+Dragonfly
+Sinking stones
+Tipping scales
+Marsh lamp
+Balance
+Seesaw
+Uphill
+Toad
+Dragon wings
+Heavy middle
+Otter
+Oar
+Mooring
+Jetty
+Coin
+Even keel
+Water lily
+Ripple
+Four more
+Ferry
+# pictures 12
+Toll bridge
+Ticket booth
+Two oars
+Pickaxe
+Cavern
+Badger
+Bat
+Crystal
+Mound
+Bone box
+Lamp-moth
+Tall firs
+Cone
+Two pines
+Snowy boughs
+Squirrel
+Sledge
+Star
+Frost fern
+Skate
+# pictures 13
+First flake
+Snowman
+Mitten pair
+Eaves
+Hoarfrost
+Threes
+Goose
+Chimney smoke
+Bowl
+Three or four
+Tea tray
+Ham
+Stove
+Kettle
+Ridge path
+Hot plates
+Night owl
+Seven stars
+Comet
+Sleeping house
+# pictures 14
+Lone star
+Aurora
+Full moon
+Twin lamps
+Moonrise
+Pilot boat
+Mooring line
+Seal
+Pack ice
+Wind rose
+Harbour light
+Floe
+Whale
+Compass needle
+Loading dock
+Icebound ship
+Frozen wheel
+Four mittens
+Toy horse
+Fairground ring
+# pictures 15
+Bandstand
+Paper crown
+Paper lanterns
+Snow globe
+Helter skelter
+Ice slide
+Ice mask
+Skittles
+Carousel
+Furnace
+Bellows
+Melting ring
+Tall glass
+Shovel
+Sandpile
+Four dunes
+Double measure
+Bottle
+Blowpipe
+Vase
+# pictures 16
+Decanter
+Goblet
+Flask
+Four breaths
+Glass marbles
+Bubble
+Paired bottles
+Lead cross
+Trefoil
+Quarry glass
+Quatrefoil
+Knotwork
+Running bond
+Lattice
+Quill
+Paper fan
+Paintbrush
+Inkwell
+Open book
+Blot
+# pictures 17
+Scroll
+Tracing
+Rolled plans
+Sword
+Cut gem
+Kiln door
+Phoenix
+Crown
+Crossbeams
+Pulley
+Winding stair
+Scaffold
+Stag
+Minster
+Lion
+High window
+Keepsake
+Dove
+Stone tracery
+Chalice
+# pictures 18
+Tree of life
+Sunburst
+Lamb
+Great door

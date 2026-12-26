@@ -3,7 +3,6 @@ extends Button
 ## The small scroll in the corner: how hard the pane is and its name. Opens the sheet with the rest.
 
 const TITLE_SIZE := 36
-const TITLE_LEAST := 26
 const TRIM := 12.0
 
 var _title: Label
@@ -13,8 +12,8 @@ var _badge: Badge
 static func make() -> NamePlate:
 	var n := NamePlate.new()
 	n.custom_minimum_size = Vector2(96, 96)
-	n.tooltip_text = "More"
-	n.accessibility_name = "More"
+	n.tooltip_text = Words.of("More")
+	n.accessibility_name = Words.of("More")
 	n.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	n.mouse_filter = Control.MOUSE_FILTER_PASS
 	for state in ["normal", "hover", "pressed"]:
@@ -40,7 +39,9 @@ func show_pane(title: String, difficulty: int) -> void:
 	_badge.visible = difficulty > 0
 	_badge.difficulty = maxi(1, difficulty)
 	_badge.queue_redraw()
-	accessibility_name = "More about %s%s" % [title, ". Difficulty: " + Levels.rating_text(difficulty) if difficulty > 0 else ""]
+	accessibility_name = Words.fill("More about {pane}", {"pane": title})
+	if difficulty > 0:
+		accessibility_name = Words.sentences([accessibility_name, Words.fill("Difficulty: {rating}", {"rating": Levels.rating_text(difficulty)})])
 	_fit()
 
 
@@ -48,14 +49,14 @@ func _left() -> float:
 	return ScrollBox.ROLL + 12 + (_badge.custom_minimum_size.x + 10 if _badge.visible else 0.0)
 
 
-## A long name gets smaller letters before it is cut.
+## A long or high name gets smaller letters before it is cut.
 func _fit() -> void:
 	var font := Kit.display()
 	var wide := func(s: int) -> float: return font.get_string_size(_title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x + 4
 	var ends := _left() + ScrollBox.ROLL + 34
 	custom_minimum_size.y = maxf(96, Kit.fs(TITLE_SIZE) * 1.3 + 2 * TRIM + 12)
 	var s := Kit.fs(TITLE_SIZE)
-	while s > Kit.fs(TITLE_LEAST) and wide.call(s) + ends > size.x:
+	while s > Kit.TITLE_LEAST and (wide.call(s) + ends > size.x or font.get_height(s) > custom_minimum_size.y - 2 * TRIM + 6):
 		s -= 1
 	_title.add_theme_font_size_override("font_size", s)
 	_badge.size = _badge.custom_minimum_size

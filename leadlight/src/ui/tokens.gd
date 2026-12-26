@@ -168,33 +168,34 @@ static func shape(ci: CanvasItem, cells: Array[Vector2i], at: Vector2, extent: f
 ## A clue in words, for the reader. "side" is where its line lies, seen from the cell.
 static func words(clue: Dictionary, side := "") -> String:
 	var n := int(clue.get("n", 0))
+	var data := {"n": n, "side": Words.of(side)}
 	match clue.t:
 		"area":
-			return "Number %d" % n
+			return Words.fill("Number {number}", {"number": n})
 		"symbol":
-			return "Symbol: " + SYMBOL_NAMES[n].to_lower()
+			return Words.fill("Symbol: {symbol}", {"symbol": Words.of(SYMBOL_NAMES[n])})
 		"poly":
 			var lines := PackedStringArray()
 			for row: String in str(clue.shape).split("/"):
-				lines.append(", ".join(Array(row.split("")).map(func(ch: String) -> String: return "cell" if ch == "X" else "gap")))
-			return "Small shape: " + "; then ".join(lines)
+				lines.append(", ".join(Array(row.split("")).map(func(ch: String) -> String: return Words.of("cell" if ch == "X" else "gap"))))
+			return Words.fill("Small shape: {rows}", {"rows": "; ".join(lines)})
 		"palisade":
-			return "Lead mark, %d" % n
+			return Words.fill("Lead mark, {n}", data)
 		"compass":
 			var parts := PackedStringArray()
 			for d in 4:
 				if int(clue.reach[d]) >= 0:
-					parts.append("%s %d" % [["right", "down", "left", "up"][d], int(clue.reach[d])])
-			return "Compass: " + ", ".join(parts)
+					parts.append("%s %d" % [Words.of(["right", "below", "left", "above"][d]), int(clue.reach[d])])
+			return Words.fill("Compass: {counts}", {"counts": ", ".join(parts)})
 		"watch":
-			return "Corner number %d" % n
+			return Words.fill("Corner number {n}", data)
 		"gemini":
-			return "Same-shape sign %s" % side
+			return Words.fill("Same-shape sign, {side}", data)
 		"delta":
-			return "Different-shape sign %s" % side
+			return Words.fill("Different-shape sign, {side}", data)
 		"ineq":
 			var here := (n == 1) == (side in ["right", "below"])
-			return "Size sign %s: the bigger piece is %s" % [side, "on this side" if here else "across it"]
+			return Words.fill("Size sign, {side}: the bigger piece is on this side" if here else "Size sign, {side}: the bigger piece is across it", data)
 		"diff":
-			return "Size difference %d %s" % [n, side]
+			return Words.fill("Size difference {n}, {side}", data)
 	return ""

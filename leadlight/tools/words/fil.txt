@@ -1,0 +1,871 @@
+#
+Basag ang mga bintana sa itaas ng ulap. Maghiwa ng bagong salamin at ikabit ito sa tingga.
+Ituloy ang pag-aayos
+Ayusin ang unang panel
+Pagawaan
+Mga Setting
+Talaarawan
+Wika
+Tunog
+Musika
+Mga tunog
+Hangin
+Vibration
+Maikling pitik habang gumuguhit ka.
+Bawasan
+Dagdagan
+Bukas
+Sarado
+#
+Tulong
+Ipakita ang mali
+Pagkatapos ng sandaling paghinto.
+Sa panel
+Sa tuntunin lang
+Pailawin ang tamang piraso
+Umiilaw ang tamang piraso at may tsek ang tuntuning nasusunod.
+Button na Suriin
+Sinasabi kung nasa tamang daan ka pa.
+Bilangin ang kahon
+Lumulutang sa itaas ng daliri mo ang laki ng piraso.
+Kulayan ang bagong piraso
+May sariling salamin ang bawat pirasong hinihiwa mo.
+Salamin
+Mga kulay
+Bagay ang Malinaw sa may color blindness.
+Disenyo sa salamin
+May sariling marka ang bawat kulay.
+#
+Ginhawa
+Laki ng teksto
+Kaliwete
+Pinagpapalit ang dalawang gilid ng bawat screen.
+Bawasan ang galaw
+Walang pagdulas, pagkislap at pag-anod.
+Mataas na contrast
+Mas maliwanag na linya at balangkas sa bawat button.
+Basahin nang malakas
+Nagsasalita ang laro. I-slide ang daliri para marinig ang naroon, mag-tap nang dalawang beses para gamitin.
+Pagganap
+Kalidad ng isla
+Mas mababa, mas tipid sa baterya.
+Baterya
+Balanse
+Pinakamaganda
+Frame bawat segundo
+Limit ng screen
+#
+Ang progreso mo
+Kopyahin ang backup
+Ibalik ang backup
+Burahin ang progreso
+Mga Kredito
+Mga modelo ng isla ni Quaternius. Ang paghinga ng bida ay hango sa motion capture na 100STYLE nina Ian Mason, Sebastian Starke at Taku Komura, may lisensyang CC BY 4.0 (doi.org/10.5281/zenodo.8127870). Pinaikli ito at pinakinis para umulit.
+Nakopya ang backup
+I-paste ito sa isang tala o mensahe sa sarili mo. Laman nito ang mga panel at kulay mo, hindi ang mga setting.
+Kopyahin muna ang teksto ng backup, saka i-paste dito. Papalitan nito ang progreso sa teleponong ito.
+Teksto ng backup
+Palitan ang progreso ko
+Hindi iyan buong backup. Nagsisimula ang teksto sa {start} at walang puwang.
+Burahin ang progreso?
+Magiging blangko ulit ang bawat naayos na panel, at magsisimula ka sa unang isla. Mananatili ang sarili mong mga panel sa pagawaan at ang mga setting na ito. Kumopya muna ng backup kung baka gusto mo itong ibalik.
+Itira
+Burahin
+Isara
+Bumalik
+#
+Pumunta sa susunod na panel
+May nahanap kang nakatagong panel.
+{have} sa {n} panel
+Ang malaking bintana ng “{island}”
+Isla
+Panel {n}
+Nakatagong panel
+Hirap: {rating}
+numero {number}
+Numero {number}
+Naayos na, numero {number}
+naayos na
+nasimulan
+hindi pa nasisimulan
+Hindi pa nasisimulan
+Ginagawa pa
+Muling nagniningning
+Pilak
+Ginto
+Pilak: lahat ng nakikitang panel.
+Ginto: kasama ang mga nakatago.
+#
+Bumalik sa isla
+Susunod na hindi pa lutas
+{chapter}: {have} sa {n} panel ang naayos na.
+{have} sa {all} sa kabuuan.
+May {n} pang isla sa dako pa roon sa kabanatang ito.
+Mag-ayos ng {n} pang panel sa “{island}” para mabuksan ang tulay nito.
+Ipakita ang mga panel
+Ipakita ang mga panel ng “{island}”
+Malinaw, 1 at 2
+Amber, 3 hanggang 5
+Rubi, 6 at 7
+{n} nakatagong panel ang hindi pa nahahanap.
+Pumunta rito
+Pumunta sa “{island}”
+Tingnan ang bintana ng “{island}”
+Tingnan ang bintana
+Susunod na bintana
+#
+Bukas na ang tulay papunta sa “{island}”.
+Bukas na ang tulay papunta sa “{island}”. Nagsisimula ang bagong kabanata: {chapter}.
+Muling nagniningning ang malaking bintana ng “{island}”.
+Nakakabit na ang lahat ng nakikitang panel. Naging pilak ang bintana ng “{island}”.
+Nakakabit na ang mga nakatagong panel. Naging ginto ang bintana ng “{island}”.
+Maliwanag na ang lahat ng malaking bintana. Salamat sa gawa mo, manggagawa ng salamin.
+#
+Mag-drag sa grid para maglatag ng tingga. Mag-tap sa linya para magdagdag o mag-alis.
+Mag-drag sa mga kahon para magpinta ng piraso, o sa isang linya para maglatag ng tingga.
+Mag-pinch para mag-zoom.
+Ipakita ang kulay ng salamin
+Pareho
+Tingga
+Brotsa
+Tala
+I-undo
+I-redo
+Suriin
+Suriin ang progreso
+Marka {mark}
+Bagong kulay sa bawat piraso
+Pambura
+Ipakita ang buong panel
+Higit pa tungkol sa {pane}
+{have} sa {n} piraso ang tama sa ngayon.
+#
+Wala pang susuriin.
+Masyadong bukas ang panel na ito para suriin. Lalabas pa rin ang mga mali laban sa mga tuntunin nito.
+Tama ang lahat sa ngayon.
+Ipakita sa akin
+May hindi tama.
+Umatras
+Hindi dito ang tinggang ito.
+Hindi dito ang mga tinggang ito.
+Nasa magkaibang piraso ang mga kahong ito.
+Binabawi ng Umatras ito at ang lahat ng sumunod.
+Balik sa bago ang mali. Ibinabalik ng I-redo ang lahat.
+Hinahanap ang sagot.
+#
+Naayos ang panel
+Mag-tap sa piraso para palitan ang salamin nito.
+Susunod na panel
+Bumalik sa pagawaan
+Maliwanag na ang buong bintana. {n} panel pa ang nakatago sa islang ito.
+Maliwanag na ang buong bintana, kasama ang mga nakatagong panel.
+{n} pa para mabuksan ang tulay papunta sa “{island}”.
+Muling nagniningning ang malaking bintana.
+Ang numero nito ay {number}. Pareho ang panel ng lahat ng may parehong numero.
+Ulitin ang panel na ito
+Puwede mo itong i-undo.
+Bagong tuntunin
+Sumusunod
+Lumalabag
+Bumalik sa panel
+Magpakita ng halimbawa
+Nasusunod sa ngayon
+Nalabag
+#
+Bagong panel
+Mag-paste ng code
+Wala ka pang sariling panel. Gumawa ng isa, o mag-paste ng code na ipinadala sa iyo.
+Isang solusyon, nasubok na.
+Hindi pa nasusubok.
+Naayos mo na ito.
+Maglaro
+I-edit
+Ibahagi
+Burahin
+Panel na walang pangalan
+Nakopya ang code
+Ipadala ito sa kaibigan. Ipe-paste nila ito sa sarili nilang Pagawaan para makuha ang panel na ito.
+Code ng panel
+Idagdag ang panel na ito
+Hindi iyan buong code ng panel. Nagsisimula ang mga code sa LEAD1. at walang puwang.
+Burahin ang panel na ito?
+Mawawala ang “{pane}” sa teleponong ito. Gagana pa rin ang mga kopyang ibinahagi mo.
+Burahin ito
+#
+Pangalanan ang panel
+Pangalan ng panel
+Balangkas
+Pahiwatig
+Tuntunin
+Subukin
+Sinusubok
+I-save at maglaro
+Iguhit muna ang tapos na panel. Doon kinukuha ng mga pahiwatig ang halaga nila.
+Mag-tap sa kahon para alisin ito sa bintana.
+Lapad
+Taas
+Mga kahon
+Mula
+Hanggang
+Mag-tap sa panel para maglagay ng pahiwatig. Mag-tap ulit para alisin ito.
+Hanggang {n} kahon ang kasya sa panel.
+Kailangang manatiling iisang buo ang bintana.
+{n} pahiwatig ang hindi na totoo, kaya inalis ko.
+#
+Kailangan ng Kambal ng tingga sa pagitan ng dalawang pirasong pareho ang hugis.
+Kailangan ng Delta ng tingga sa pagitan ng dalawang magkaibang hugis.
+Kailangan ng tandang ito ng tingga sa pagitan ng mga pirasong magkaiba ang laki.
+Kailangan ng tandang ito ng tingga sa pagitan ng dalawang piraso.
+Hanggang 8 kahon ang pirasong maipapakita ng hugis.
+Kailangan ng numero sa sulok ng salamin sa lahat ng apat na gilid.
+Mga tuntunin: {rules}.
+Walang tuntunin. Maaaring sapat na ang mga pahiwatig.
+Maglatag muna ng tingga, para may dalawang piraso man lang ang panel.
+May nilalabag na tuntunin ang tingga mo.
+Naghahanap ng pangalawang solusyon.
+Nagbago ang panel, kaya huminto ang pagsubok.
+Iisang solusyon lang. Handa nang ibahagi ang panel na ito.
+Higit sa isang solusyon. Magdagdag ng pahiwatig o tuntunin.
+Walang solusyong tugma sa mga tuntuning ito.
+Napakaraming posibilidad para subukin sa teleponong ito. Limitahan ang laki ng piraso gamit ang Eksakto o Saklaw.
+#
+Numero
+Hugis
+Sulok
+Mas malaki
+Agwat
+Bilog
+Parisukat
+Tatsulok
+Diyamante
+#
+Nagbabasa nang malakas. I-slide ang daliri para marinig ang naroon. Mag-tap nang dalawang beses para gamitin. Mag-flick pakanan o pakaliwa para lumipat. Mapapatay mo ito sa Mga Setting, sa ilalim ng Ginhawa.
+Hindi magagamit ngayon
+Panel
+Panel na {wide} ang lapad at {high} ang taas. I-slide ang daliri rito para marinig ang bawat kahon.
+walang laman
+kahon ng teksto
+napili
+hindi napili
+button
+#
+kanan
+ibaba
+kaliwa
+itaas
+itaas sa kaliwa
+itaas sa kanan
+ibaba sa kaliwa
+ibaba sa kanan
+Hilera {row}, hanay {column}
+{glass}, piraso na may {n} kahon
+Blangko
+Tingga {sides}
+Tala {mark}
+Minarkahang mali
+Linya sa kanan ng hilera {row}, hanay {column}
+Linya sa ibaba ng hilera {row}, hanay {column}
+Nakapirming tingga
+Walang tingga
+Labas ng panel
+Nakapirmi ang tinggang ito
+Tapos ang piraso na may {n} kahon
+May nakapirming tingga sa pagitan, kaya bagong piraso ito.
+#
+Simbolo: {symbol}
+Maliit na hugis: {rows}
+kahon
+puwang
+Marka ng tingga, {n}
+Kompas: {counts}
+Numero sa sulok {n}
+Tanda ng parehong hugis, {side}
+Tanda ng magkaibang hugis, {side}
+Tanda ng laki, {side}: nasa panig na ito ang mas malaking piraso
+Tanda ng laki, {side}: nasa kabila ang mas malaking piraso
+Agwat ng laki {n}, {side}
+sa kanan nito
+sa ibaba nito
+sa kaliwa nito
+sa itaas nito
+#
+Malinaw
+Amber
+Rubi
+Hiyas
+Takipsilim
+Parang
+#
+Sapiro
+Esmeralda
+Amatista
+Luntiang asul
+Rosas
+Lumot
+Kalawang
+Pisara
+Pulot
+Pako
+Sirwelas
+Lagoon
+Luwad
+Liken
+Poppy
+Cornflower
+Buttercup
+Clover
+Lila
+Menta
+Bulaklak
+Dayap
+Ladrilyo
+Kobalto
+Tanso
+Pino
+Talong
+Langit
+Kulay-rosas
+Limon
+#
+Eksakto
+Saklaw
+Pinakakaunti
+Pinakamarami
+Parihaba
+Hindi parihaba
+Bangko ng hugis
+Halo-halo
+Bintanang rosas
+Pag-iisa
+Magkakatulad
+Magkakaiba
+Hiwalay na laki
+Ladrilyuhan
+Paikot
+Kompas
+Numero ng laki
+Polyomino
+Bakuran
+Bantayan
+Kambal
+Delta
+Di-pantay
+Pagkakaiba
+Putol na tingga
+#
+May eksaktong {n} kahon ang bawat piraso.
+May {lo} hanggang {hi} kahon ang bawat piraso.
+May {n} kahon o higit pa ang bawat piraso.
+May {n} kahon o mas kaunti ang bawat piraso.
+Parihaba ang bawat piraso.
+Walang pirasong parihaba.
+Isa sa mga hugis na ito ang bawat piraso, inikot man o binaligtad.
+Magkaiba ang hugis ng mga pirasong magkadikit.
+May tig-iisang simbolo ng bawat uri ang bawat piraso.
+Iisang simbolo, numero o marka lang ang laman ng bawat piraso.
+Pareho ang hugis ng lahat ng piraso.
+Walang dalawang pirasong pareho ang hugis.
+Magkaiba ang laki ng mga pirasong magkadikit.
+Hindi nagkukrus ang mga linya ng tingga. Puwedeng magtagpo ang tatlo, hindi ang apat.
+Dalawa o apat na tingga ang nagtatagpo sa isang punto, hindi kailanman tatlo. Kasama ang gilid.
+Ang numero ay ang laki ng piraso nito.
+Ang maliit na hugis ay ang hugis ng piraso nito.
+Binibilang ng bawat numero ang mga kahon ng piraso nito na mas malayo sa direksiyong iyon.
+Ipinapakita ng marka ang tingga sa paligid ng kahon nito, saanman nakaikot.
+Binibilang ng numero sa sulok ang mga pirasong nagtatagpo roon.
+Parehong hugis sa magkabilang panig ng tanda.
+Magkaibang hugis sa bawat panig ng tanda.
+Nakaharap sa mas malaking piraso ang malapad na dulo ng tanda.
+Ang numero ay ang agwat ng laki sa magkabilang panig ng tingga.
+#
+Kulang ang tinggang ito. Kailangan nitong paghiwalayin ang dalawang piraso.
+May {have} kahon ang pirasong ito at kailangan ay {n}.
+May {have} kahon ang pirasong ito. Kailangan ay {lo} hanggang {hi}.
+May {have} kahon ang pirasong ito at kailangan ay {n} man lang.
+May {have} kahon ang pirasong ito at hanggang {n} lang dapat.
+Hindi parihaba ang pirasong ito.
+Parihaba ang pirasong ito.
+Wala sa bangko ang hugis na ito.
+Magkadikit ang dalawang ito at pareho ang hugis.
+Kailangan ng pirasong ito ng tig-iisa ng bawat simbolo.
+May {have} simbolo o marka ang pirasong ito at isa lang dapat.
+Magkaiba ang hugis ng dalawang pirasong ito.
+Pareho ang hugis ng dalawang pirasong ito.
+Magkadikit ang dalawang ito at pareho ang laki.
+Apat na tingga ang nagkukrus sa sulok na ito.
+Tatlong tingga ang nagtatagpo sa puntong ito.
+May {have} kahon ang pirasong ito at {n} ang sabi ng numero nito.
+Hindi tugma ang pirasong ito sa maliit na hugis nito.
+Sabi ng kompas ay {n} {side}. May {have} ang pirasong ito.
+Hindi tugma sa marka ang tingga sa paligid ng kahong ito.
+{have} piraso ang nagtatagpo rito at {n} ang sabi ng sulok.
+Kailangang pareho ang hugis ng dalawang ito.
+Kailangang magkaiba ang hugis ng dalawang ito.
+Dapat nakaharap sa mas malaking piraso ang malapad na dulo.
+{have} ang agwat ng mga ito at {n} ang sabi ng tingga.
+#
+Bilangin ang isang uri ng simbolo at malalaman mo kung ilan ang piraso ng panel.
+Binibilang ang lahat ng nakaguhit sa loob ng kahon, kaya alam mo kung ilan ang piraso ng panel. Hindi kasama ang mga tanda sa tingga at sa mga sulok.
+Bilangin ang gilid bilang tingga. Sinasabi ng marka kung ilang panig ang sarado at kung magkadikit o magkaharap ang dalawang saradong panig. Hindi nito sinasabi kung saan ito nakaikot.
+Parehong hugis ang bilang ng mga inikot at binaligtad na kopya. Puwedeng umulit ang mga pirasong hindi magkadikit sa gilid.
+Nakapirmi ang tingga sa ilalim ng tanda. Parehong hugis ang bilang ng mga inikot at binaligtad na kopya.
+Nakapirmi ang tingga sa ilalim ng tanda. Puwede pa ring magkapareho ang laki ng mga piraso.
+Nakapirmi ang tingga sa ilalim ng tanda.
+Nakapirmi ang tingga sa ilalim ng tanda. Ang sero ay nangangahulugang pareho ang laki.
+Apat na kahon ang nakadikit sa isang sulok, kaya nasa pagitan ng 1 at 4 ang bilang.
+Isipin ang pader na ladrilyo: humihinto ang dugtungan sa susunod na patong. Kung may panloob na sulok ang bintana, dalawang tingga ang bilang ng gilid nito.
+Hindi puwedeng huminto ang tingga sa gilid, kaya nagsasara paikot ang bawat linya.
+Parihaba ang nag-iisang kahon, pati ang tuwid na bareta.
+Binibilang ng numero sa itaas ang bawat kahon ng piraso sa mas mataas na hilera, hindi lang ang nasa tapat nito. Kahit ilan ang puwede sa panig na walang numero.
+Parehong hugis ang bilang ng mga inikot at binaligtad na kopya.
+#
+Ang Unang mga Isla
+Ang Luntiang Babaw
+Ang Lumang Bayan
+Ang Ilang na Dako
+Ang Pasamano ng Taglamig
+Ang Mataas na Gawaan ng Salamin
+#
+Ang Daungan
+Hardin ng Rosas
+Bangin ng Bakuran
+Kambal na Tore
+Ang Obserbatoryo
+Katedral ng Korona
+Pantalan ng Dilis
+Burol ng Didal
+Gubat na Baluktot
+Kaparangan ng Banoglawin
+Isla ng Singsing na Bato
+Baitang ng Halamanan
+Hardin ng Ibong Wren
+Hanay ng Mambabarilis
+Pamilihan ng Pisara
+Bakuran ng Panday-kandado
+Terasa ng mga Kantero
+Kalye ng Kandila
+Ang Bahay ng Salamin
+Ang Makulay na Perya
+Kambal na Tagak
+Kakaibang mga Bato
+Bantay ng Latian
+Ang Sirang Saplad
+Nakakiling na Latian
+Bilang ng Bangkero
+Hungkag na Punso
+Ang mga Nag-aaway na Pino
+Bagsak ng Yelo
+Tagaytay ng Takure
+Ang Mahabang Gabi
+Daungan ng Yelo
+Ang Nagyelong Perya
+Tunaw na Buhangin
+Ang Bahay ng Ihipan
+Kalye ng Tingga
+Ang Silid-Guhitan
+Hurno ng Rubi
+Ang Andamyo
+Ang Huling Bintana
+#
+Laki at parihaba
+Mga simbolo
+Balangkas at hugis
+Pareho at magkaiba
+Paghahambing ng piraso
+Lahat nang sabay
+Pirasong may pinakakaunti
+Pirasong may pinakamarami
+Walang parihaba
+Ang kompas
+Tinggang paikot
+Mga numerong bumibilang
+Tig-iisa ng bawat simbolo
+Parihaba lang
+Mga hugis sa bangko
+Mga hugis na nakikita
+Walang nagkukrus na tingga
+Isang marka bawat piraso
+Magkakatulad ang lahat
+Walang magkatulad
+Magkapares sa kabila ng tingga
+Magkaiba sa kabila ng tingga
+Mga sulok at tore
+Mga balangkas
+Mas malaki at mas maliit
+Ang pagkakaiba
+Kapitbahay na iba ang laki
+Kapitbahay na iba ang hugis
+Eksaktong laki
+Sa pagitan ng dalawang laki
+Nag-iisang marka at sulok
+Kompas, paikot at timbangan
+Tulad at di-tulad
+Numero laban sa numero
+Baluktot na hugis at simbolo
+Paano nagtatagpo ang tingga
+Mga hugis at katulad nila
+Lahat ng laki, walang magkatulad
+Ang pinakamalalaking panel
+Lahat ng natutuhan mo
+#
+Elesi
+Windmill
+Trumpo
+Rosas ng kompas
+Apat na taniman
+Isang marka
+Pader na ladrilyo
+Paruparo
+Apat na tarangkahan
+Kastilyo
+Apat na bota
+Magkakambal
+Isa sa bawat uri
+Dalawang tore
+Kalasag
+Pababa
+Dalawang magkalayo
+Gasuklay
+Eklipse
+Sangandaan
+#
+Pinto ng kapilya
+Kubrekama
+Malaking bintanang rosas
+Nabe ng simbahan
+Klaustro
+Angkla
+Piyer
+Alimango
+Kabibe
+Salbabida
+Punong mga lambat
+Isdang-bituin
+Trout
+Lumang ilaw
+Pambasag-alon
+Didal
+Ikiran
+Guwantes
+Karete ng sinulid
+Apat na bulsa
+#
+Kamisa
+Tusukan ng aspili
+Bow tie
+Butones
+Apat na butones
+Gunting
+Tinikan
+Suso
+Dahon ng ensina
+Baluktot na sanga
+Bunga ng ensina
+Punong baluktot
+Kabute
+Palataw
+Hedgehog
+Kuwagong kamalig
+Ugat at sanga
+Palaso
+Kahon ng kompas
+Saranggola
+#
+Apat na hangin
+Isang karayom
+Dalawang karayom
+Karatula sa daan
+Turnstile
+Hilaga at timog
+Banoglawin
+Tandang
+Ulap
+Mata
+Kampanilya
+Dalawang sanaw
+Hagdanan
+Pisaan ng cider
+Hagdan
+Mansanas
+Puno ng mansanas
+Tarangkahan ng halamanan
+Peras
+Punlaan
+#
+Pitsel
+Nalaglag na prutas
+Bahay-pukyutan
+Seresa
+Puso
+Snowdrop
+Ibong wren
+Kulisap na ladybug
+Regadera
+Tulipan
+Korona ng bulaklak
+Tarangkahan ng hardin
+Paliguan ng ibon
+Salansan ng bariles
+Mesang gawaan
+Tangke ng serbesa
+Bariles
+Kariton
+Baul
+Mga persiyana
+#
+Mga aro
+Sahig na tabla
+Apat na kahon
+Tinapay
+Lona
+Mahaba at maikli
+Mesa ng domino
+Tinapay at monay
+Keso
+Apat na puwesto
+Pabigat na tanso
+Tindero ng isda
+Puwesto sa palengke
+Susi
+Gulong na may ngipin
+Dobleng kandado
+Trangka
+Kandado
+Pangunahing susi
+Mga pin ng kandado
+#
+Susing pangkalahatan
+Bisagra
+Butas ng susi
+Sabitan ng susi
+Apat na susi
+Barena
+Tsimenea
+Kapilya
+Tulay na bato
+Suhay
+Pader na salansang-bato
+Almena
+Buto ng isda
+Muog
+Bahay-tarangkahan
+Kandila
+Pamatay ng kandila
+Ilaw sa kalye
+Parol
+Bilog ng kandila
+#
+Aranya
+Apoy
+Mga bintanang may ilaw
+Upuan sa bintana
+Pagkit at mitsa
+Bantay sa gabi
+Magkaternong tasa
+Orasang buhangin
+Repleksiyon
+Salaming hawak
+Lumang salamin
+Biyombo
+Maskara
+Bulwagan ng salamin
+Alingawngaw
+Walong salamin
+Lollipop
+Tambol
+Pin ng boling
+Batuhan ng niyog
+#
+Arlekin
+Kabayo ng tiyubibo
+Lobo
+Tolda
+Tagak
+Apat na itlog
+Lawa-lawaan
+Itlog
+Dalawang burol
+Tipha
+Pares ng tambo
+Pagaspas
+Kambal na pugad
+Lawang salamin
+Parang ng malalaking bato
+Runa
+Graba
+Dalawang bilog
+Bunton ng bato
+Di-magkatugmang kapitbahay
+#
+Nakatayong bato
+Sirang bilog
+Trilithon
+Apat na estranghero
+Largabista
+Parola
+Hudyat na apoy
+Kuwago
+Pugad ng uwak
+Kubong tambo
+Daang nakaangat
+Igat
+Ipu-ipo sa tubig
+Sirang dam
+Agusan ng gilingan
+Tarangkahan ng tubig
+Apawan
+Gulong ng tubig
+Palaka
+Saplad
+#
+Tutubi
+Lumulubog na bato
+Kumikiling na timbangan
+Ilaw sa latian
+Balanse ng timbang
+Siso
+Paakyat
+Palakang kati
+Pakpak ng dragon
+Mabigat na gitna
+Oter
+Sagwan
+Himpilan ng bangka
+Pantalan
+Barya
+Pantay na kilya
+Liryo ng tubig
+Munting alon
+Apat pa
+Lantsa
+#
+Tulay na may bayad
+Bilihan ng tiket
+Dalawang sagwan
+Piko
+Yungib
+Badger
+Paniki
+Kristal
+Punso
+Kahon ng buto
+Gamu-gamo
+Matataas na abeto
+Bunga ng pino
+Dalawang pino
+Sangang may niyebe
+Ardilya
+Paragos
+Bituin
+Pakong yelo
+Isketing
+#
+Unang niyebe
+Taong niyebe
+Pares ng guwantes
+Sulambi
+Andap
+Tatluhan
+Gansa
+Usok ng tsimenea
+Mangkok
+Tatlo o apat
+Bandeha ng tsaa
+Hamon
+Kalan
+Takure
+Landas sa tagaytay
+Mainit na plato
+Kuwago sa gabi
+Pitong bituin
+Kometa
+Natutulog na bahay
+#
+Nag-iisang bituin
+Aurora
+Kabilugan ng buwan
+Kambal na ilawan
+Pagsikat ng buwan
+Bangkang piloto
+Lubid ng bangka
+Poka
+Tinipong yelo
+Rosas ng hangin
+Ilaw ng daungan
+Tipak ng yelo
+Balyena
+Karayom ng kompas
+Kargahan
+Barkong naipit sa yelo
+Nagyelong gulong
+Apat na guwantes
+Laruang kabayo
+Singsing sa perya
+#
+Tugtugan
+Koronang papel
+Parol na papel
+Bolang niyebe
+Padulasang tore
+Padulasang yelo
+Maskarang yelo
+Boling
+Tiyubibo
+Pugon
+Bulusan
+Singsing na tunaw
+Mataas na baso
+Pala
+Tambak ng buhangin
+Apat na buhanginan
+Dobleng sukat
+Bote
+Tubong ihipan
+Plorera
+#
+Dekanter
+Kopa
+Prasko
+Apat na hininga
+Mga holen
+Bula
+Pares ng bote
+Krus na tingga
+Tatlong dahon
+Salaming diyamante
+Apat na dahon
+Buhol-buhol
+Salit-salit na ladrilyo
+Sala-sala
+Panulat na pakpak
+Abanikong papel
+Brotsang pangpinta
+Lalagyan ng tinta
+Bukas na aklat
+Mantsa ng tinta
+#
+Balumbon
+Pagbakat
+Nakarolyong plano
+Espada
+Tinapyas na hiyas
+Pinto ng hurno
+Penix
+Korona
+Mga barakilan
+Kalo
+Hagdang paikot
+Andamyo
+Usang lalaki
+Malaking simbahan
+Leon
+Mataas na bintana
+Alaala
+Kalapati
+Lilok na bato
+Kalis
+#
+Puno ng buhay
+Sinag ng araw
+Tupa
+Malaking pinto

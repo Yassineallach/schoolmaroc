@@ -25,12 +25,31 @@ func _ready() -> void:
 		p.island = int(d.island) - 1
 		p.difficulty = rate(float(d.score))
 		var group := (_secret if p.hidden else _seen)[p.island] as Array[String]
-		p.title = "Hidden pane" if p.hidden else "Pane %d" % (group.size() + 1)
 		panes[p.id] = p
 		group.append(p.id)
 	for i in ISLANDS.size():
 		by_island[i].append_array(_seen[i])
 		by_island[i].append_array(_secret[i])
+	name_panes()
+
+
+## Done again when the language changes.
+func name_panes() -> void:
+	for i in ISLANDS.size():
+		for k in _seen[i].size():
+			panes[_seen[i][k]].title = Words.fill("Pane {n}", {"n": k + 1})
+		for id: String in _secret[i]:
+			panes[id].title = Words.of("Hidden pane")
+
+
+static func island_name(i: int) -> String:
+	return Words.of(ISLANDS[i].name)
+
+
+## Its number on the island and what it shows, such as "Pane 4, Windmill".
+func full_title(id: String) -> String:
+	var p: Pane = panes[id]
+	return "%s, %s" % [p.title, Words.of(p.nick)] if p.nick else p.title
 
 
 ## The first six islands share a file, every later one has its own.
@@ -58,7 +77,7 @@ static func tier(difficulty: int) -> int:
 
 
 static func rating_text(difficulty: int) -> String:
-	return "%s %d" % [TIERS[tier(difficulty)], difficulty]
+	return "%s %d" % [Words.of(TIERS[tier(difficulty)]), difficulty]
 
 
 ## "restored", "started" or "open".
@@ -71,8 +90,8 @@ func pane_state(id: String) -> String:
 
 
 func pane_text(id: String) -> String:
-	return "%s, %s, number %s, %s" % [", ".join([panes[id].title, panes[id].nick].filter(func(t: String) -> bool: return t != "")), rating_text(panes[id].difficulty), panes[id].number(),
-			{"restored": "restored", "started": "started", "open": "not started"}[pane_state(id)]]
+	return ", ".join([full_title(id), rating_text(panes[id].difficulty), Words.fill("number {number}", {"number": panes[id].number()}),
+			Words.of({"restored": "restored", "started": "started", "open": "not started"}[pane_state(id)])])
 
 
 func visible_ids(island: int) -> Array[String]:

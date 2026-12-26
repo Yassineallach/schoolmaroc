@@ -49,12 +49,8 @@ func _sign(s: Dictionary) -> void:
 	var pane: Pane = Levels.panes[s.id]
 	var big := Kit.fs(30)
 	var small := Kit.fs(25)
-	var note := "Number " + pane.number()
-	if Save.is_solved(s.id):
-		note = "Restored, number " + pane.number()
-	var big_text := pane.title
-	if pane.nick:
-		big_text = "%s, %s" % [pane.title, pane.nick]
+	var note := Words.fill("Restored, number {number}" if Save.is_solved(s.id) else "Number {number}", {"number": pane.number()})
+	var big_text := Levels.full_title(s.id)
 	var wide := maxf(Kit.bold.get_string_size(big_text, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x, Kit.body.get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, small).x)
 	var r := big * 0.85
 	var box := Vector2(wide + r * 2 + 48, big + small + 34)

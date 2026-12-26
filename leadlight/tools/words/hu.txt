@@ -1,0 +1,871 @@
+#
+A felhők feletti ablakok összetörtek. Vágj új üveget, és foglald ólomba.
+Felújítás folytatása
+Az első tábla felújítása
+Műhely
+Beállítások
+Napló
+Nyelv
+Hang
+Zene
+Hangok
+Szél
+Rezgés
+Rövid koppanás rajzolás közben.
+Kevesebb
+Több
+Be
+Ki
+#
+Segítség
+Hibák mutatása
+Rövid szünet után.
+A táblán
+Csak szabályok
+Jó darabok kiemelése
+A jó darabok ragyognak, a teljesült szabályok pipát kapnak.
+Ellenőrzés gomb
+Megmondja, jó úton jársz-e még.
+Mezők számolása
+A darab mérete az ujjad fölött lebeg.
+Új darabok színezése
+Minden kivágott darab saját üveget kap.
+Üveg
+Színek
+A Tiszta színtévesztőknek is jó.
+Minták az üvegen
+Minden szín saját jelet kap.
+#
+Kényelem
+Szövegméret
+Balkezes
+Felcseréli minden képernyő két oldalát.
+Kevesebb mozgás
+Nincs csúszás, csillogás és lebegés.
+Erős kontraszt
+Világosabb vonalak és keret minden gomb körül.
+Felolvasás
+A játék beszél. Húzd az ujjad, hogy halld, mi van ott, és koppints kétszer a használatához.
+Teljesítmény
+Szigetek minősége
+Az alacsonyabb kíméli az akkut.
+Akku
+Kiegyensúlyozott
+Legjobb
+Képkocka másodpercenként
+Képernyő szerint
+#
+A haladásod
+Mentés másolása
+Mentés visszaállítása
+Haladás törlése
+Köszönet
+A szigetek modelljeit a Quaternius készítette. A hős légzése a 100STYLE mozgásfelvételen alapul (Ian Mason, Sebastian Starke és Taku Komura), CC BY 4.0 licenccel (doi.org/10.5281/zenodo.8127870). Lerövidítve és ismétlődővé simítva.
+Mentés kimásolva
+Illeszd be egy jegyzetbe vagy egy magadnak írt üzenetbe. A tábláidat és színeidet tartalmazza, a beállításokat nem.
+Előbb másold ki a mentés szövegét, aztán illeszd be ide. Lecseréli a haladást ezen a telefonon.
+A mentés szövege
+Haladásom lecserélése
+Ez nem teljes mentés. A szöveg így kezdődik: {start}, és nincs benne szóköz.
+Törlöd a haladást?
+Minden felújított tábla újra üres lesz, és az első szigeten kezdesz. A saját műhelytábláid és ezek a beállítások megmaradnak. Előbb másolj ki egy mentést, ha később vissza szeretnéd kapni.
+Megtartom
+Törlöm
+Bezárás
+Vissza
+#
+Tovább a következő táblához
+Találtál egy rejtett táblát.
+{have} / {n} tábla
+A nagy ablak: {island}
+Sziget
+{n}. tábla
+Rejtett tábla
+Nehézség: {rating}
+száma: {number}
+Száma: {number}
+Felújítva, száma: {number}
+felújítva
+elkezdve
+nincs elkezdve
+Nincs elkezdve
+Folyamatban
+Újra ragyog
+Ezüst
+Arany
+Ezüst: minden látható tábla.
+Arany: a rejtett táblákkal együtt.
+#
+Vissza a szigetre
+Következő megoldatlan
+{chapter}: {have} / {n} tábla felújítva.
+Összesen {have} / {all}.
+Ebben a fejezetben még {n} sziget van odébb.
+{island}: újíts fel még {n} táblát, és megnyílik a híd.
+Táblák mutatása
+Táblák mutatása: {island}
+Tiszta, 1 és 2
+Borostyán, 3–5
+Rubin, 6 és 7
+Még {n} rejtett tábla vár megtalálásra.
+Menj ide
+Menj ide: {island}
+Ablak megtekintése: {island}
+Ablak megtekintése
+Következő ablak
+#
+Megnyílt a híd: {island}.
+Megnyílt a híd: {island}. Új fejezet kezdődik: {chapter}.
+Újra ragyog a nagy ablak: {island}.
+Minden látható tábla a helyén van. Ezüstté válik az ablak: {island}.
+A rejtett táblák is a helyükön vannak. Arannyá válik az ablak: {island}.
+Minden nagy ablak ragyog. Köszönjük a munkádat, üveges mester.
+#
+Húzd az ujjad a rácson, hogy ólmot fektess. Koppints egy vonalra, hogy hozzáadd vagy felvedd.
+Húzd az ujjad a mezőkön, hogy darabot fess, vagy egy vonalon, hogy ólmot fektess.
+Két ujjal nagyíthatsz.
+Üvegszínek mutatása
+Mindkettő
+Ólom
+Ecset
+Jegyzet
+Vissza
+Újra
+Ellenőrzés
+Haladás ellenőrzése
+{mark}. jel
+Új szín minden darabnak
+Radír
+Teljes tábla mutatása
+Erről bővebben: {pane}
+Eddig {have} / {n} darab jó.
+#
+Még nincs mit ellenőrizni.
+Ez a tábla túl nyitott az ellenőrzéshez. A szabályok elleni hibák így is látszanak.
+Eddig minden helyes.
+Mutasd
+Valami nem stimmel.
+Visszalépés
+Ez az ólom nem ide való.
+Ezek az ólmok nem ide valók.
+Ezek a mezők különböző darabokhoz tartoznak.
+A Visszalépés ezt és minden későbbit visszavon.
+A hiba előtti állapot. Az Újra gomb mindent visszahoz.
+Keresem a megoldást.
+#
+Tábla felújítva
+Koppints egy darabra, hogy másik üveget kapjon.
+Következő tábla
+Vissza a műhelybe
+Az egész ablak világít. Ezen a szigeten még {n} tábla rejtőzik.
+Az egész ablak világít, a rejtett táblák is.
+Még {n}, és megnyílik a híd: {island}.
+Újra ragyog a nagy ablak.
+A száma: {number}. Akinek ugyanez a száma, annak ugyanez a táblája.
+Tábla újrakezdése
+Ezt visszavonhatod.
+Új szabály
+Megfelel
+Megszegi
+Vissza a táblához
+Példa mutatása
+Eddig teljesül
+Megszegve
+#
+Új tábla
+Kód beillesztése
+Még nincs saját táblád. Készíts egyet, vagy illessz be egy kódot, amit valaki küldött.
+Egy megoldás, kipróbálva.
+Még nincs kipróbálva.
+Már felújítottad.
+Játék
+Szerkesztés
+Megosztás
+Törlés
+Névtelen tábla
+Kód kimásolva
+Küldd el valakinek. Ha beilleszti a saját Műhelyébe, megkapja ezt a táblát.
+Tábla kódja
+Tábla hozzáadása
+Ez nem teljes táblakód. A kódok eleje LEAD1. és nincs bennük szóköz.
+Törlöd ezt a táblát?
+A(z) „{pane}” eltűnik erről a telefonról. A megosztott másolatok továbbra is működnek.
+Törlés
+#
+Nevezd el a táblát
+A tábla neve
+Körvonal
+Nyomok
+Szabályok
+Próba
+Próba folyik
+Mentés és játék
+Előbb rajzold meg a kész táblát. A nyomok onnan veszik az értéküket.
+Koppints egy mezőre, hogy kihagyd az ablakból.
+Szélesség
+Magasság
+Mezők
+Ettől
+Eddig
+Koppints a táblára, hogy nyomot tegyél le. Koppints újra, hogy elvedd.
+Egy táblán legfeljebb {n} mező fér el.
+Az ablaknak egyben kell maradnia.
+{n} nyom már nem volt igaz, ezért elvettem.
+#
+Az Ikrek két azonos alakú darab közé kér ólmot.
+A Delta két különböző alak közé kér ólmot.
+Ez a jel eltérő méretű darabok közé kér ólmot.
+Ez a jel két darab közé kér ólmot.
+Az alakok legfeljebb 8 mezős darabot mutathatnak.
+A sarokszám mind a négy oldalán üveget kér.
+Szabályok: {rules}.
+Nincs szabály. A nyomok önmagukban is elegek lehetnek.
+Előbb fektess ólmot, hogy a táblának legalább két darabja legyen.
+Az ólmod megszeg egy szabályt.
+Második megoldást keresek.
+A tábla megváltozott, ezért a próba leállt.
+Pontosan egy megoldás. Ez a tábla megosztható.
+Több megoldás is van. Adj hozzá nyomot vagy szabályt.
+Ezekhez a szabályokhoz nincs megoldás.
+Túl sok a lehetőség ehhez a telefonhoz. Korlátozd a darabok méretét: Pontosság vagy Tartomány.
+#
+Szám
+Alak
+Sarok
+Nagyobb
+Eltérés
+Kör
+Négyzet
+Háromszög
+Rombusz
+#
+A felolvasás be van kapcsolva. Húzd az ujjad, hogy halld, mi van ott. Koppints kétszer a használatához. Pöccints jobbra vagy balra a lépkedéshez. Kikapcsolhatod a Beállításokban, a Kényelem résznél.
+Most nem elérhető
+Tábla
+Tábla, szélessége {wide}, magassága {high}. Húzd rajta az ujjad, hogy minden mezőt halld.
+üres
+szövegmező
+kiválasztva
+nincs kiválasztva
+gomb
+#
+jobbra
+lent
+balra
+fent
+balra fent
+jobbra fent
+balra lent
+jobbra lent
+{row}. sor, {column}. oszlop
+{glass}, {n} mezős darab
+Üres
+Ólom: {sides}
+{mark}. jegyzet
+Hibaként megjelölve
+Vonal jobbra innen: {row}. sor, {column}. oszlop
+Vonal ez alatt: {row}. sor, {column}. oszlop
+Rögzített ólom
+Nincs ólom
+A táblán kívül
+Ez az ólom rögzített
+Kész darab, {n} mező
+Rögzített ólom van köztük, ezért ez új darab.
+#
+Jelkép: {symbol}
+Kis alak: {rows}
+mező
+hézag
+Ólomjel, {n}
+Iránytű: {counts}
+Sarokszám: {n}
+Azonos alak jele, {side}
+Eltérő alak jele, {side}
+Méretjel, {side}: a nagyobb darab ezen az oldalon van
+Méretjel, {side}: a nagyobb darab a túloldalon van
+Méretkülönbség: {n}, {side}
+tőle jobbra
+alatta
+tőle balra
+fölötte
+#
+Tiszta
+Borostyán
+Rubin
+Ékkő
+Alkony
+Rét
+#
+Zafír
+Smaragd
+Ametiszt
+Türkiz
+Rózsa
+Moha
+Rozsda
+Pala
+Méz
+Páfrány
+Szilva
+Lagúna
+Agyag
+Zuzmó
+Pipacs
+Búzavirág
+Boglárka
+Lóhere
+Orgona
+Menta
+Virág
+Zöldcitrom
+Tégla
+Kobalt
+Réz
+Fenyő
+Padlizsán
+Ég
+Rózsaszín
+Citrom
+#
+Pontosság
+Tartomány
+Minimum
+Maximum
+Téglalapok
+Nem téglalapok
+Alaktár
+Elegy
+Rózsaablak
+Magány
+Egyezés
+Eltérés mind
+Méretek külön
+Téglafal
+Hurkok
+Iránytű
+Területszám
+Poliominó
+Cölöpfal
+Őrtorony
+Ikrek
+Delta
+Egyenlőtlenség
+Különbség
+Laza ólom
+#
+Minden darab pontosan {n} mezős.
+Minden darab {lo}–{hi} mezős.
+Minden darab legalább {n} mezős.
+Minden darab legfeljebb {n} mezős.
+Minden darab téglalap.
+Egyik darab sem téglalap.
+Minden darab ezek egyike, elforgatva vagy tükrözve.
+Az érintkező darabok alakja különböző.
+Minden darabban minden jelképből egy van.
+Minden darabban csak egy jelkép, szám vagy jel van.
+Minden darab azonos alakú.
+Nincs két azonos alakú darab.
+Az érintkező darabok mérete eltér.
+Az ólmok sosem keresztezik egymást. Három találkozhat, négy nem.
+Egy pontban két vagy négy ólom találkozik, sosem három. A keret is számít.
+A szám a darabjának mérete.
+A kis alak a darabjának alakja.
+Minden szám a darabjának azon mezőit számolja, amelyek arrafelé távolabb vannak.
+A jel a mezője körüli ólmot mutatja, bármilyen elforgatásban.
+A sarokszám az ott találkozó darabokat számolja.
+A jel két oldalán azonos az alak.
+A jel két oldalán különböző az alak.
+A jel széles vége a nagyobb darab felé néz.
+A szám az ólom két oldalának méretkülönbsége.
+#
+Ez az ólom hamar véget ér. Két darabot kell elválasztania.
+Ez a darab {have} mezős, de {n} kell.
+Ez a darab {have} mezős. {lo}–{hi} mező kell.
+Ez a darab {have} mezős, de legalább {n} kell.
+Ez a darab {have} mezős, de legfeljebb {n} lehet.
+Ez a darab nem téglalap.
+Ez a darab téglalap.
+Ez az alak nincs az alaktárban.
+Ez a kettő érintkezik, és azonos alakú.
+Ebben a darabban minden jelképből pontosan egy kell.
+Ebben a darabban {have} jelkép vagy jel van, de egy kell.
+Ennek a két darabnak különböző az alakja.
+Ennek a két darabnak azonos az alakja.
+Ez a kettő érintkezik, és azonos méretű.
+Ebben a sarokban négy ólom keresztezi egymást.
+Ebben a pontban három ólom találkozik.
+Ez a darab {have} mezős, de a száma {n}.
+Ez a darab nem egyezik a kis alakjával.
+Az iránytű szerint {n} {side}. Itt {have} van.
+A mező körüli ólom nem egyezik a jellel.
+Itt {have} darab találkozik, a sarok szerint {n}.
+Ennek a kettőnek azonos alak kell.
+Ennek a kettőnek különböző alak kell.
+A széles végnek a nagyobb darab felé kell néznie.
+Az eltérés {have}, az ólom szerint {n}.
+#
+Számold meg az egyik jelképet, és tudod, hány darabból áll a tábla.
+Minden számít, ami mezőben van, így tudod, hány darabból áll a tábla. Az ólmon és a sarkokon lévő jelek nem számítanak.
+A keretet is ólomnak számold. A jel megmutatja, hány oldal zárt, és hogy két zárt oldal érintkezik-e vagy szemben áll. Azt sosem mondja meg, merre van elforgatva.
+Az elforgatott és tükrözött másolat azonos alaknak számít. Az éllel nem érintkező darabok ismétlődhetnek.
+A jel alatti ólom rögzített. Az elforgatott és tükrözött másolat azonos alaknak számít.
+A jel alatti ólom rögzített. A darabok mérete ettől még lehet azonos.
+A jel alatti ólom rögzített.
+A jel alatti ólom rögzített. A nulla azonos méretet jelent.
+Egy sarkot négy mező érint, ezért a szám 1 és 4 közötti.
+Gondolj egy téglafalra: a fugák a következő sornál megállnak. Ahol az ablaknak belső sarka van, a keret két ólomnak számít.
+Az ólom sosem állhat meg a keretnél, ezért minden vonal hurokká zárul.
+Egyetlen mező is téglalap, és az egyenes sáv is.
+A felső szám a darab összes magasabb sorban lévő mezőjét számolja, nem csak a közvetlenül fölötte lévőket. Szám nélküli oldalon bármennyi lehet.
+Az elforgatott és tükrözött másolat azonos alaknak számít.
+#
+Az Első Szigetek
+A Zöld Sekélyek
+Az Óváros
+A Vad Vidék
+A Téli Párkány
+A Magas Üveghuta
+#
+A Kikötőhely
+Rózsakert
+Cölöpfal-sziklák
+Ikertornyok
+A Csillagvizsgáló
+Koronás Katedrális
+Pisztrángrakpart
+Gyűszűdomb
+Görbe Erdő
+Szélkakasláp
+Kőkörsziget
+Gyümölcsös Lépcsők
+Ökörszemkertek
+Kádárok Sora
+Palapiac
+Lakatosudvar
+Kőművesterasz
+Gyertya Utca
+A Tükörház
+A Tarka Vásár
+Ikergémek
+Furcsa Kövek
+Lápőrség
+Az Áttört Gát
+Billenőmocsár
+A Révész Számadása
+Üreges Halom
+A Civódó Fenyők
+Dérhullás
+Kannagerinc
+A Hosszú Éjszaka
+Jégkikötő
+A Befagyott Vásár
+Homokolvadék
+A Fúvóház
+Ólom Utca
+A Rajzpadlás
+Rubinkemence
+Az Állványzat
+Az Utolsó Ablak
+#
+Méret és téglalapok
+Jelképek
+Körvonalak és alakok
+Azonos és eltérő
+Darabok összevetése
+Minden együtt
+Darabok alsó határral
+Darabok felső határral
+Nincs téglalap
+Az iránytű
+Ólom hurkokban
+Számok, amelyek számolnak
+Minden jelképből egy
+Csak téglalapok
+Alakok az alaktárból
+Látható alakok
+Nincs kereszteződő ólom
+Darabonként egy jel
+Minden darab egyforma
+Nincs két egyforma
+Párok az ólom két oldalán
+Idegenek az ólom két oldalán
+Sarkok és tornyok
+Körvonalak
+Nagyobb és kisebb
+A különbség
+Más méretű szomszédok
+Más alakú szomszédok
+Pontos méret
+Két méret között
+Magányos jelek és sarkok
+Iránytű, hurkok és mérlegek
+Hasonló és eltérő
+Számok egymás ellen
+Görbe alakok és jelképek
+Hogyan találkozhat az ólom
+Alakok és hasonmásaik
+Minden méret, nincs két egyforma
+A legnagyobb táblák
+Minden, amit megtanultál
+#
+Papírforgó
+Szélmalom
+Búgócsiga
+Szélrózsa
+Négy ágyás
+Egy jel
+Téglafal rajza
+Pillangó
+Négy kapu
+Vár
+Négy csizma
+Ikerpár
+Mindenből egy
+Két torony
+Pajzs
+Lejtőn le
+Kettő külön
+Holdsarló
+Napfogyatkozás
+Útkereszteződés
+#
+Kápolnaajtó
+Foltvarrott takaró
+Nagy rózsaablak
+Templomhajó
+Kerengő
+Horgony
+Móló
+Rák
+Fésűkagyló
+Mentőgyűrű
+Teli hálók
+Tengeri csillag
+Pisztráng
+Régi fény
+Hullámtörő
+Gyűszű
+Orsó
+Ujjatlan kesztyű
+Cérnaorsó
+Négy zseb
+#
+Ing
+Tűpárna
+Csokornyakkendő
+Inggomb
+Négy gomb
+Olló
+Szederbokor
+Csiga
+Tölgylevél
+Görbe ágak
+Makk
+Görbe fa
+Bolondgomba
+Kisbalta
+Sün
+Gyöngybagoly
+Gyökér és ág
+Nyíl
+Iránytűdoboz
+Papírsárkány
+#
+Négy szél
+Egy tű
+Két tű
+Útjelző
+Forgókereszt
+Észak és dél
+Szélkakas
+Kakas
+Felhő
+Szem
+Kézicsengő
+Két tavacska
+Lépcső
+Almaprés
+Létra
+Alma
+Almafa
+Gyümölcsöskapu
+Körte
+Palántatálca
+#
+Korsó
+Hullott gyümölcs
+Kaptár
+Cseresznye
+Szív
+Hóvirág
+Ökörszem
+Katicabogár
+Öntözőkanna
+Tulipán
+Koszorú
+Kertkapu
+Madárfürdő
+Hordórakás
+Munkapad
+Söröskorsó
+Hordó
+Kézikocsi
+Láda
+Zsalugáterek
+#
+Abroncsok
+Deszkapadló
+Négy láda
+Cipó
+Napellenző
+Hosszú és rövid
+Dominóasztal
+Kenyér és zsemle
+Sajt
+Négy bódé
+Rézsúlyok
+Halárus
+Piaci bódé
+Kulcs
+Fogaskerék
+Dupla zár
+Kilincs
+Lakat
+Mesterkulcs
+Zárnyelvek
+#
+Álkulcs
+Zsanér
+Kulcslyuk
+Kulcstartó
+Négy kulcs
+Retesz
+Kémény
+Kápolna
+Kőhíd
+Támpillér
+Szárazfal
+Oromzat
+Halszálka
+Lakótorony
+Kaputorony
+Gyertya
+Koppantó
+Utcai lámpa
+Lámpás
+Gyertyakör
+#
+Csillár
+Láng
+Kivilágított ablakok
+Ablakülés
+Viasz és kanóc
+Éjjeli őrség
+Összeillő csészék
+Homokóra
+Tükröződés
+Kézitükör
+Régi tükör
+Paraván
+Álarc
+Tükörterem
+Visszhang
+Nyolc tükör
+Nyalóka
+Dob
+Tekebábu
+Kókuszdobáló
+#
+Harlekin
+Körhintaló
+Léggömb
+Sátor
+Gém
+Négy tojás
+Tó
+Tojás
+Két domb
+Gyékény
+Nádpár
+Szárnycsapás
+Ikerfészkek
+Tükörtó
+Sziklamező
+Rúna
+Kavics
+Két kör
+Kőrakás
+Össze nem illő szomszédok
+#
+Állókő
+Megtört kör
+Trilit
+Négy idegen
+Távcső
+Világítótorony
+Jelzőtűz
+Bagoly
+Árbockosár
+Nádkunyhó
+Töltésút
+Angolna
+Örvény
+Átszakadt gát
+Malomárok
+Zsilip
+Túlfolyó
+Vízikerék
+Béka
+Duzzasztó
+#
+Szitakötő
+Süllyedő kövek
+Billenő mérleg
+Lápi lámpás
+Egyensúly
+Mérleghinta
+Hegynek fel
+Varangy
+Sárkányszárnyak
+Nehéz közép
+Vidra
+Evező
+Kikötőbak
+Stég
+Érme
+Egyenes gerinc
+Tavirózsa
+Fodrozódás
+Még négy
+Komp
+#
+Vámhíd
+Jegypénztár
+Két evező
+Csákány
+Barlang
+Borz
+Denevér
+Kristály
+Földhalom
+Csontdoboz
+Lámpamoly
+Magas fenyők
+Toboz
+Két fenyő
+Havas ágak
+Mókus
+Szánkó
+Csillag
+Jégpáfrány
+Korcsolya
+#
+Első hópehely
+Hóember
+Pár kesztyű
+Eresz
+Zúzmara
+Hármasok
+Liba
+Kéményfüst
+Tál
+Három vagy négy
+Teástálca
+Sonka
+Kályha
+Teáskanna
+Gerincösvény
+Forró lapok
+Éji bagoly
+Hét csillag
+Üstökös
+Alvó ház
+#
+Magányos csillag
+Sarki fény
+Telihold
+Ikerlámpák
+Holdkelte
+Révkalauzhajó
+Kikötőkötél
+Fóka
+Zajló jég
+Szélcsillag
+Kikötőfény
+Jégtábla
+Bálna
+Iránytű mutatója
+Rakodópart
+Jégbe fagyott hajó
+Befagyott kerék
+Négy kesztyű
+Játékló
+Vásári karika
+#
+Zenepavilon
+Papírkorona
+Papírlámpások
+Hógömb
+Toronycsúszda
+Jégcsúszda
+Jégálarc
+Tekebábuk
+Körhinta
+Olvasztókemence
+Fújtató
+Olvadt gyűrű
+Magas pohár
+Lapát
+Homokkupac
+Négy dűne
+Dupla mérce
+Palack
+Üvegfúvó pipa
+Váza
+#
+Dekanter
+Serleg
+Lombik
+Négy lehelet
+Üveggolyók
+Buborék
+Palackpár
+Ólomkereszt
+Háromkaréj
+Rombuszüveg
+Négykaréj
+Csomóminta
+Futókötés
+Rács
+Lúdtoll
+Papírlegyező
+Festőecset
+Tintatartó
+Nyitott könyv
+Paca
+#
+Tekercs
+Átrajzolás
+Feltekert tervek
+Kard
+Csiszolt drágakő
+Kemenceajtó
+Főnix
+Korona
+Keresztgerendák
+Emelőcsiga
+Csigalépcső
+Állvány
+Szarvas
+Nagytemplom
+Oroszlán
+Magas ablak
+Emléktárgy
+Galamb
+Kőrácsozat
+Kehely
+#
+Életfa
+Sugárkoszorú
+Bárány
+Nagy ajtó

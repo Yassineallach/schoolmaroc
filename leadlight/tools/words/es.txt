@@ -1,0 +1,871 @@
+#
+Los vitrales sobre las nubes están rotos. Corta vidrio nuevo y engárzalo en plomo.
+Seguir restaurando
+Restaurar el primer panel
+Taller
+Ajustes
+Diario
+Idioma
+Sonido
+Música
+Efectos
+Viento
+Vibración
+Un toque breve al dibujar.
+Menos
+Más
+Sí
+No
+#
+Ayuda
+Mostrar errores
+Tras una breve pausa.
+En el panel
+Solo en reglas
+Iluminar piezas que encajan
+Las piezas buenas brillan y las reglas que se cumplen llevan una marca.
+Botón Revisar
+Te dice si vas por buen camino.
+Contar casillas
+El tamaño de la pieza flota sobre tu dedo.
+Colorear piezas nuevas
+Cada pieza que cortas recibe su propio vidrio.
+Vidrio
+Colores
+Claro es apto para el daltonismo.
+Dibujos en el vidrio
+Cada color lleva su propia marca.
+#
+Comodidad
+Tamaño del texto
+Para zurdos
+Intercambia los dos lados de cada pantalla.
+Reducir movimiento
+Sin deslizamientos, destellos ni vaivenes.
+Alto contraste
+Líneas más claras y un marco en cada botón.
+Leer en voz alta
+El juego habla. Desliza un dedo para oír lo que hay y toca dos veces para usarlo.
+Rendimiento
+Calidad de las islas
+Menos calidad ahorra batería.
+Batería
+Equilibrada
+Óptima
+Imágenes por segundo
+Límite de pantalla
+#
+Tu progreso
+Copiar respaldo
+Restaurar respaldo
+Borrar progreso
+Créditos
+Modelos de las islas: Quaternius. La respiración del héroe está adaptada de la captura de movimiento 100STYLE de Ian Mason, Sebastian Starke y Taku Komura, con licencia CC BY 4.0 (doi.org/10.5281/zenodo.8127870). Se acortó y se suavizó para repetirse.
+Respaldo copiado
+Pégalo en una nota o en un mensaje para ti. Guarda tus paneles y colores, no tus ajustes.
+Copia primero el texto de tu respaldo y pégalo aquí. Reemplaza el progreso de este teléfono.
+Texto del respaldo
+Reemplazar mi progreso
+Ese respaldo no está completo. El texto empieza con {start} y no tiene espacios.
+¿Borrar el progreso?
+Todos los paneles restaurados quedan en blanco y empiezas en la primera isla. Se conservan tus paneles del taller y estos ajustes. Copia antes un respaldo por si quieres recuperarlo.
+Conservar
+Borrar
+Cerrar
+Atrás
+#
+Ir al siguiente panel
+Encontraste un panel oculto.
+{have} de {n} panel|{have} de {n} paneles
+El gran vitral de «{island}»
+Isla
+Panel {n}
+Panel oculto
+Dificultad: {rating}
+número {number}
+Número {number}
+Restaurado, número {number}
+restaurado
+empezado
+sin empezar
+Sin empezar
+En curso
+Brilla de nuevo
+Plata
+Oro
+Plata: todos los paneles a la vista.
+Oro: también los paneles ocultos.
+#
+Volver a la isla
+Siguiente sin resolver
+{chapter}: {have} de {n} panel restaurado.|{chapter}: {have} de {n} paneles restaurados.
+{have} de {all} en total.
+Más allá queda {n} isla en este capítulo.|Más allá quedan {n} islas en este capítulo.
+Restaura {n} panel más en «{island}» para abrir su puente.|Restaura {n} paneles más en «{island}» para abrir su puente.
+Ver paneles
+Ver los paneles de «{island}»
+Claro, 1 y 2
+Ámbar, 3 a 5
+Rubí, 6 y 7
+Falta encontrar {n} panel oculto.|Falta encontrar {n} paneles ocultos.
+Ir aquí
+Ir a «{island}»
+Ver el vitral de «{island}»
+Ver el vitral
+Siguiente vitral
+#
+El puente a «{island}» está abierto.
+El puente a «{island}» está abierto. Empieza un nuevo capítulo: {chapter}.
+El gran vitral de «{island}» brilla de nuevo.
+Todos los paneles a la vista están puestos. El vitral de «{island}» se vuelve de plata.
+Los paneles ocultos están puestos. El vitral de «{island}» se vuelve de oro.
+Todos los grandes vitrales brillan. Gracias por tu trabajo, vidriero.
+#
+Arrastra por la cuadrícula para poner plomo. Toca una línea para añadirlo o quitarlo.
+Arrastra por las casillas para pintar una pieza, o por una línea para poner plomo.
+Pellizca para ampliar.
+Mostrar colores del vidrio
+Ambos
+Plomo
+Pincel
+Nota
+Deshacer
+Rehacer
+Revisar
+Revisar avance
+Marca {mark}
+Color nuevo para cada pieza
+Borrador
+Mostrar el panel entero
+Más sobre {pane}
+{have} de {n} pieza encaja hasta ahora.|{have} de {n} piezas encajan hasta ahora.
+#
+Aún no hay nada que revisar.
+Este panel es demasiado abierto para revisarlo. Aun así se muestran los errores contra sus reglas.
+Todo va bien hasta ahora.
+Muéstrame
+Algo no está bien.
+Retroceder
+Este plomo no va aquí.
+Estos plomos no van aquí.
+Estas casillas son de piezas distintas.
+Retroceder deshace esto y todo lo que siguió.
+De vuelta a antes del error. Rehacer lo recupera todo.
+Buscando la solución.
+#
+Panel restaurado
+Toca una pieza para cambiar su vidrio.
+Siguiente panel
+Volver al taller
+Todo el vitral está iluminado. Queda un panel oculto en esta isla.|Todo el vitral está iluminado. Quedan {n} paneles ocultos en esta isla.
+Todo el vitral está iluminado, con los paneles ocultos.
+{n} más abre el puente a «{island}».|{n} más abren el puente a «{island}».
+El gran vitral brilla de nuevo.
+Su número es {number}. Quien tenga el mismo número tiene el mismo panel.
+Empezar de nuevo este panel
+Esto se puede deshacer.
+Regla nueva
+La cumple
+La rompe
+Volver al panel
+Ver un ejemplo
+Se cumple hasta ahora
+Incumplida
+#
+Panel nuevo
+Pegar un código
+Aún no tienes paneles propios. Crea uno o pega un código que te hayan enviado.
+Una solución, probado.
+Sin probar.
+Lo restauraste.
+Jugar
+Editar
+Compartir
+Borrar
+Panel sin nombre
+Código copiado
+Envíaselo a alguien. Si lo pega en su propio Taller, tendrá este panel.
+Código del panel
+Añadir este panel
+Ese código no está completo. Los códigos empiezan con LEAD1. y no tienen espacios.
+¿Borrar este panel?
+«{pane}» desaparecerá de este teléfono. Las copias que compartiste seguirán funcionando.
+Borrarlo
+#
+Nombra este panel
+Nombre del panel
+Contorno
+Pistas
+Reglas
+Probar
+Probando
+Guardar y jugar
+Dibuja primero el panel terminado. Las pistas toman de ahí sus valores.
+Toca una casilla para dejarla fuera del vitral.
+Ancho
+Alto
+Casillas
+De
+A
+Toca el panel para poner una pista. Tócala otra vez para quitarla.
+Un panel admite hasta {n} casillas.
+El vitral debe quedar en una sola parte.
+{n} pista dejó de ser cierta y la quité.|{n} pistas dejaron de ser ciertas y las quité.
+#
+Géminis necesita plomo entre dos piezas de la misma forma.
+Delta necesita plomo entre dos formas distintas.
+Este signo necesita plomo entre piezas de distinto tamaño.
+Este signo necesita plomo entre dos piezas.
+Las formas pueden mostrar piezas de hasta 8 casillas.
+Un número de esquina necesita vidrio en los cuatro lados.
+Reglas: {rules}.
+Sin reglas. Las pistas solas pueden bastar.
+Pon plomo primero, para que el panel tenga al menos dos piezas.
+Tu plomo rompe una regla.
+Buscando una segunda solución.
+El panel cambió y la prueba se detuvo.
+Exactamente una solución. Este panel está listo para compartir.
+Más de una solución. Añade una pista o una regla.
+Ninguna solución cumple estas reglas.
+Demasiadas posibilidades para probarlo en este teléfono. Limita el tamaño de las piezas con Precisión o Rango.
+#
+Número
+Forma
+Esquina
+Mayor
+Resta
+Círculo
+Cuadrado
+Triángulo
+Rombo
+#
+Lectura en voz alta. Desliza un dedo para oír lo que hay. Toca dos veces para usarlo. Pasa el dedo rápido a la derecha o a la izquierda para moverte. Puedes desactivarlo en Ajustes, en Comodidad.
+No disponible ahora
+Panel
+Panel de {wide} de ancho y {high} de alto. Desliza un dedo sobre él para oír cada casilla.
+vacío
+campo de texto
+elegido
+no elegido
+botón
+#
+derecha
+abajo
+izquierda
+arriba
+arriba a la izquierda
+arriba a la derecha
+abajo a la izquierda
+abajo a la derecha
+Fila {row}, columna {column}
+{glass}, pieza de {n} casilla|{glass}, pieza de {n} casillas
+En blanco
+Plomo {sides}
+Nota {mark}
+Marcada como error
+Línea a la derecha de fila {row}, columna {column}
+Línea debajo de fila {row}, columna {column}
+Plomo fijo
+Sin plomo
+Fuera del panel
+Este plomo es fijo
+Pieza terminada con {n} casilla|Pieza terminada con {n} casillas
+Hay plomo fijo en medio, así que es una pieza nueva.
+#
+Símbolo: {symbol}
+Forma pequeña: {rows}
+casilla
+hueco
+Marca de plomo, {n}
+Brújula: {counts}
+Número de esquina {n}
+Signo de misma forma, {side}
+Signo de forma distinta, {side}
+Signo de tamaño, {side}: la pieza mayor está de este lado
+Signo de tamaño, {side}: la pieza mayor está del otro lado
+Diferencia de tamaño {n}, {side}
+a su derecha
+debajo
+a su izquierda
+encima
+#
+Claro
+Ámbar
+Rubí
+Joya
+Ocaso
+Pradera
+#
+Zafiro
+Esmeralda
+Amatista
+Turquesa
+Rosa
+Musgo
+Óxido
+Pizarra
+Miel
+Helecho
+Ciruela
+Laguna
+Arcilla
+Liquen
+Amapola
+Aciano
+Botón de oro
+Trébol
+Lila
+Menta
+Flor
+Lima
+Ladrillo
+Cobalto
+Cobre
+Pino
+Berenjena
+Cielo
+Rosado
+Limón
+#
+Precisión
+Rango
+Mínimo
+Máximo
+Rectangular
+No rectangular
+Banco de formas
+Mezcla
+Rosetón
+Soledad
+Iguales
+Distintas
+Tamaños separados
+Ladrillos
+Bucles
+Brújula
+Número de área
+Poliominó
+Empalizada
+Atalaya
+Géminis
+Delta
+Desigualdad
+Diferencia
+Plomo suelto
+#
+Cada pieza tiene exactamente {n} casilla.|Cada pieza tiene exactamente {n} casillas.
+Cada pieza tiene de {lo} a {hi} casillas.
+Cada pieza tiene {n} casilla o más.|Cada pieza tiene {n} casillas o más.
+Cada pieza tiene {n} casilla.|Cada pieza tiene {n} casillas o menos.
+Cada pieza es un rectángulo.
+Ninguna pieza es un rectángulo.
+Cada pieza es una de estas formas, girada o volteada.
+Las piezas que se tocan tienen formas distintas.
+Cada pieza contiene uno de cada símbolo.
+Cada pieza contiene un solo símbolo, número o marca.
+Todas las piezas tienen la misma forma.
+No hay dos piezas con la misma forma.
+Las piezas que se tocan tienen distinto tamaño.
+Las líneas de plomo nunca se cruzan. Pueden unirse tres, no cuatro.
+En un punto se unen dos o cuatro plomos, nunca tres. El marco cuenta.
+Un número es el tamaño de su pieza.
+Una forma pequeña es la forma de su pieza.
+Cada número cuenta las casillas de su pieza que están más allá en esa dirección.
+La marca muestra el plomo alrededor de su casilla, en cualquier giro.
+Un número de esquina cuenta las piezas que se unen ahí.
+La misma forma a ambos lados del signo.
+Formas distintas a cada lado del signo.
+El lado ancho del signo mira a la pieza mayor.
+El número es la diferencia de tamaño a través del plomo.
+#
+Este plomo se queda corto. Debe separar dos piezas.
+Esta pieza tiene {have} casilla y necesita {n}.|Esta pieza tiene {have} casillas y necesita {n}.
+Esta pieza tiene {have} casilla. Necesita de {lo} a {hi}.|Esta pieza tiene {have} casillas. Necesita de {lo} a {hi}.
+Esta pieza tiene {have} casilla y necesita al menos {n}.|Esta pieza tiene {have} casillas y necesita al menos {n}.
+Esta pieza tiene {have} casilla y puede tener {n} como máximo.|Esta pieza tiene {have} casillas y puede tener {n} como máximo.
+Esta pieza no es un rectángulo.
+Esta pieza es un rectángulo.
+Esta forma no está en el banco.
+Estas dos se tocan y tienen la misma forma.
+Esta pieza necesita exactamente uno de cada símbolo.
+Esta pieza contiene {have} símbolo o marca y necesita uno.|Esta pieza contiene {have} símbolos o marcas y necesita uno.
+Estas dos piezas tienen formas distintas.
+Estas dos piezas tienen la misma forma.
+Estas dos se tocan y tienen el mismo tamaño.
+Cuatro plomos se cruzan en esta esquina.
+Tres plomos se unen en este punto.
+Esta pieza tiene {have} casilla y su número dice {n}.|Esta pieza tiene {have} casillas y su número dice {n}.
+Esta pieza no coincide con su forma pequeña.
+La brújula dice {n} {side}. Esta pieza tiene {have}.
+El plomo alrededor de esta casilla no coincide con su marca.
+Aquí se une {have} pieza y la esquina dice {n}.|Aquí se unen {have} piezas y la esquina dice {n}.
+Estas dos necesitan la misma forma.
+Estas dos necesitan formas distintas.
+El lado ancho debe mirar a la pieza mayor.
+Estas se diferencian en {have} y el plomo dice {n}.
+#
+Cuenta un tipo de símbolo y sabrás cuántas piezas tiene el panel.
+Todo lo dibujado dentro de una casilla cuenta, así sabes cuántas piezas tiene el panel. Los signos sobre el plomo y en las esquinas no cuentan.
+Cuenta el marco como plomo. La marca dice cuántos lados están cerrados y si dos lados cerrados se tocan o están enfrentados. Nunca dice hacia dónde está girada.
+Las copias giradas y volteadas cuentan como la misma forma. Las piezas que no comparten un borde pueden repetirse.
+El plomo bajo el signo es fijo. Las copias giradas y volteadas cuentan como la misma forma.
+El plomo bajo el signo es fijo. Las piezas pueden tener el mismo tamaño.
+El plomo bajo el signo es fijo.
+El plomo bajo el signo es fijo. Un cero significa igual tamaño.
+Cuatro casillas tocan una esquina, así que la cuenta va de 1 a 4.
+Piensa en un muro de ladrillos: las juntas terminan en la hilera siguiente. Donde el vitral tiene una esquina interior, su marco cuenta como dos plomos.
+Un plomo nunca puede terminar en el marco, así que cada línea se cierra en un bucle.
+Una casilla sola es un rectángulo, y también una barra recta.
+El número de arriba cuenta todas las casillas de la pieza en filas más altas, no solo las que están justo encima. Un lado sin número admite cualquier cantidad.
+Las copias giradas y volteadas cuentan como la misma forma.
+#
+Las Primeras Islas
+Los Bajíos Verdes
+El Casco Viejo
+El Confín Salvaje
+La Cornisa Invernal
+La Alta Vidriería
+#
+El Desembarco
+Jardín de Rosas
+Riscos de la Empalizada
+Agujas Gemelas
+El Observatorio
+Catedral de la Corona
+Muelle del Pececillo
+Colina del Dedal
+Bosque Torcido
+Páramo de la Veleta
+Isla del Anillo de Piedra
+Peldaños del Huerto
+Jardines del Chochín
+Calle de los Toneleros
+Mercado de Pizarra
+Patio del Cerrajero
+Terraza de los Canteros
+Calle de las Velas
+La Casa de los Espejos
+La Feria Multicolor
+Garzas Gemelas
+Piedras Dispares
+Vigía del Pantano
+La Presa Rota
+Marisma Inclinada
+La Cuenta del Barquero
+Túmulo Hueco
+Los Pinos Pendencieros
+Caída de Escarcha
+Cresta de la Tetera
+La Larga Noche
+Puerto de Hielo
+La Feria Helada
+Arena Fundida
+La Casa del Soplado
+Calle del Plomo
+El Desván de Dibujo
+Horno de Rubí
+El Andamio
+El Último Vitral
+#
+Tamaño y rectángulos
+Símbolos
+Contornos y formas
+Igual y distinto
+Comparar piezas
+Todo junto
+Piezas de tamaño mínimo
+Piezas de tamaño máximo
+Sin rectángulos
+La brújula
+Plomo en bucles
+Números que cuentan
+Uno de cada símbolo
+Solo rectángulos
+Formas del banco
+Formas a la vista
+Sin plomos cruzados
+Una marca por pieza
+Todas las piezas iguales
+No hay dos iguales
+Parejas a través del plomo
+Extraños a través del plomo
+Esquinas y torres
+Contornos
+Mayor y menor
+La diferencia
+Vecinas de otro tamaño
+Vecinas de otra forma
+Un tamaño exacto
+Entre dos tamaños
+Marcas solas y esquinas
+Brújula, bucles y balanzas
+Parecidas y distintas
+Números enfrentados
+Formas torcidas y símbolos
+Cómo se unen los plomos
+Las formas y sus semejantes
+Todos los tamaños, ninguna igual
+Los paneles más grandes
+Todo lo que has aprendido
+#
+Molinillo
+Molino de viento
+Peonza
+Rosa de los vientos
+Cuatro arriates
+Una marca
+Muro de ladrillo
+Mariposa
+Cuatro puertas
+Castillo
+Cuatro botas
+Gemelos
+Uno de cada
+Dos agujas
+Escudo
+Cuesta abajo
+Dos aparte
+Media luna
+Eclipse
+Encrucijada
+#
+Puerta de capilla
+Colcha
+Gran rosetón
+Nave
+Claustro
+Ancla
+Embarcadero
+Cangrejo
+Vieira
+Salvavidas
+Redes llenas
+Estrella de mar
+Trucha
+Vieja luz
+Rompeolas
+Dedal
+Bobina
+Mitón
+Carrete de hilo
+Cuatro bolsillos
+#
+Camisa
+Alfiletero
+Corbatín
+Botón
+Cuatro botones
+Tijeras
+Zarzas
+Caracol
+Hoja de roble
+Ramitas torcidas
+Bellota
+Árbol torcido
+Seta
+Hachuela
+Erizo
+Lechuza
+Raíz y rama
+Flecha
+Caja de brújula
+Cometa de papel
+#
+Cuatro vientos
+Una aguja
+Dos agujas
+Poste indicador
+Torniquete
+Norte y sur
+Veleta de gallo
+Gallo
+Nube
+Ojo
+Campanilla
+Dos estanques
+Escalera de piedra
+Prensa de sidra
+Escalera
+Manzana
+Manzano
+Puerta del huerto
+Pera
+Semillero
+#
+Jarra
+Fruta caída
+Colmena
+Cerezas
+Corazón
+Campanilla de invierno
+Chochín
+Mariquita
+Regadera
+Tulipán
+Corona de flores
+Puerta del jardín
+Baño de pájaros
+Pila de barriles
+Banco de trabajo
+Pichel
+Barril
+Carretilla
+Cofre
+Postigos
+#
+Aros
+Suelo de tablas
+Cuatro cajas
+Hogaza
+Toldo
+Largo y corto
+Mesa de dominó
+Pan y bollos
+Queso
+Cuatro puestos
+Pesas de latón
+Pescadería
+Puesto de mercado
+Llave
+Engranaje
+Cerradura doble
+Pestillo
+Candado
+Llave maestra
+Gorjas
+#
+Ganzúa
+Bisagra
+Ojo de la cerradura
+Llavero
+Cuatro llaves
+Cerrojo
+Chimenea
+Capilla
+Puente de piedra
+Contrafuerte
+Muro seco
+Almenas
+Espiga
+Torreón
+Casa del portón
+Vela
+Apagavelas
+Farola
+Farol
+Anillo de velas
+#
+Araña de luces
+Llama
+Ventanas encendidas
+Asiento de ventana
+Cera y mecha
+Ronda nocturna
+Tazas a juego
+Reloj de arena
+Reflejo
+Espejo de mano
+Espejo antiguo
+Biombo
+Máscara
+Sala de espejos
+Eco
+Ocho espejos
+Piruleta
+Tambor
+Bolo
+Tiro al coco
+#
+Arlequín
+Caballo de carrusel
+Globo
+Carpa
+Garza
+Cuatro huevos
+Estanque
+Huevo
+Dos colinas
+Espadaña
+Par de juncos
+Aleteo
+Nidos gemelos
+Lago espejo
+Campo de rocas
+Runa
+Guijarro
+Dos círculos
+Hito de piedras
+Vecinas dispares
+#
+Piedra erguida
+Círculo roto
+Trilito
+Cuatro extraños
+Catalejo
+Faro
+Almenara
+Búho
+Cofa
+Choza de juncos
+Calzada
+Anguila
+Remolino
+Dique roto
+Canal del molino
+Esclusa
+Aliviadero
+Rueda de agua
+Rana
+Presa
+#
+Libélula
+Piedras que se hunden
+Balanza inclinada
+Lámpara del pantano
+Equilibrio
+Balancín
+Cuesta arriba
+Sapo
+Alas de dragón
+Centro pesado
+Nutria
+Remo
+Amarre
+Muelle
+Moneda
+Quilla estable
+Nenúfar
+Onda
+Cuatro más
+Transbordador
+#
+Puente de peaje
+Taquilla
+Dos remos
+Pico
+Caverna
+Tejón
+Murciélago
+Cristal
+Montículo
+Caja de huesos
+Polilla
+Abetos altos
+Piña
+Dos pinos
+Ramas nevadas
+Ardilla
+Trineo
+Estrella
+Helecho de escarcha
+Patín
+#
+Primer copo
+Muñeco de nieve
+Par de mitones
+Alero
+Escarcha
+De tres en tres
+Ganso
+Humo de chimenea
+Cuenco
+Tres o cuatro
+Bandeja de té
+Jamón
+Estufa
+Tetera
+Sendero de la cresta
+Hornillas
+Ave nocturna
+Siete estrellas
+Cometa
+Casa dormida
+#
+Estrella solitaria
+Aurora
+Luna llena
+Lámparas gemelas
+Salida de la luna
+Bote del práctico
+Cabo de amarre
+Foca
+Banquisa
+Estrella de vientos
+Luz del puerto
+Témpano
+Ballena
+Aguja de brújula
+Muelle de carga
+Barco atrapado en hielo
+Rueda helada
+Cuatro mitones
+Caballo de juguete
+Anillo de feria
+#
+Quiosco de música
+Corona de papel
+Faroles de papel
+Bola de nieve
+Tobogán de feria
+Tobogán de hielo
+Máscara de hielo
+Bolos
+Carrusel
+Horno de fundición
+Fuelle
+Anillo de fusión
+Vaso alto
+Pala
+Montón de arena
+Cuatro dunas
+Doble medida
+Botella
+Caña de soplar
+Jarrón
+#
+Decantador
+Copa
+Matraz
+Cuatro soplos
+Canicas de vidrio
+Burbuja
+Botellas pareadas
+Cruz de plomo
+Trifolio
+Vidrio en rombos
+Cuadrifolio
+Lacería
+Aparejo a soga
+Celosía
+Pluma
+Abanico de papel
+Brocha
+Tintero
+Libro abierto
+Mancha de tinta
+#
+Pergamino
+Calco
+Planos enrollados
+Espada
+Gema tallada
+Puerta del horno
+Fénix
+Corona
+Travesaños
+Polea
+Escalera de caracol
+Andamio
+Ciervo
+Catedral
+León
+Ventana alta
+Recuerdo
+Paloma
+Tracería de piedra
+Cáliz
+#
+Árbol de la vida
+Resplandor
+Cordero
+Gran puerta

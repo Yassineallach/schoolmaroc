@@ -50,7 +50,7 @@ func _talkback_runs() -> bool:
 
 
 func greet() -> void:
-	say("Reading aloud. Slide a finger to hear what is there. Tap twice to use it. Flick right or left to move. You can turn this off in Settings, under Comfort.")
+	say(Words.of("Reading aloud. Slide a finger to hear what is there. Tap twice to use it. Flick right or left to move. You can turn this off in Settings, under Comfort."))
 
 
 func say(text: String) -> void:
@@ -58,10 +58,27 @@ func say(text: String) -> void:
 		return
 	spoke.emit(text)
 	if _voice == "" and DisplayServer.get_name() != "headless":
-		var voices := DisplayServer.tts_get_voices_for_language("en")
-		_voice = voices[0] if not voices.is_empty() else ""
+		_voice = _find_voice()
 	if _voice:
 		DisplayServer.tts_speak(text, _voice, 80, 1.0, 1.1, VOICE_ID, true)
+
+
+func change_voice() -> void:
+	_voice = ""
+
+
+## A voice of the game's language, from the right country if there is one.
+func _find_voice() -> String:
+	var parts := Words.tongue.split("_")
+	var land: String = {"pt": "BR", "es": "MX"}.get(parts[0], parts[1] if parts.size() > 1 else "")
+	var best := ""
+	for v: Dictionary in DisplayServer.tts_get_voices():
+		var speaks := str(v.language).replace("-", "_")
+		if speaks.get_slice("_", 0) == parts[0] or (parts[0] == "fil" and speaks.begins_with("tl")):
+			if land and speaks.contains(land):
+				return v.id
+			best = best if best else str(v.id)
+	return best
 
 
 ## Reads a new page or sheet: its title and, when it is short, all of its words.
@@ -73,8 +90,8 @@ func enter(page: Control, title := "") -> void:
 	var buttons := page.find_children("*", "Button", true, false).size()
 	for l: Label in page.find_children("*", "Label", true, false):
 		if l.text and l.is_visible_in_tree() and not _in_button(l) and (lines.is_empty() or (title == "" and buttons < 5)):
-			lines.append(l.text.trim_suffix("."))
-	say(". ".join(lines))
+			lines.append(l.text)
+	say(Words.sentences(lines))
 
 
 func forget() -> void:
@@ -262,7 +279,7 @@ func _use() -> void:
 		item.edit()
 	elif item is Button:
 		if item.disabled:
-			say("Not available now")
+			say(Words.of("Not available now"))
 			return
 		var b: Button = item
 		_own = true
@@ -297,20 +314,20 @@ func describe(c: Control) -> String:
 	if c is Label:
 		return c.text
 	if c is BoardView:
-		return "Pane, %d wide and %d high. Slide a finger over it to hear each cell." % [c.pane.width, c.pane.height]
+		return Words.fill("Pane, {wide} wide and {high} high. Slide a finger over it to hear each cell.", {"wide": c.pane.width, "high": c.pane.height})
 	var words := PackedStringArray([c.accessibility_name if c.accessibility_name else c.get("text")])
 	if c is LineEdit:
-		words.append(c.text if c.text else "empty")
-		words.append("text field")
+		words.append(c.text if c.text else Words.of("empty"))
+		words.append(Words.of("text field"))
 		return ", ".join(words)
 	if c is Button:
 		if c.toggle_mode and c.button_group:
-			words.append("chosen" if c.button_pressed else "not chosen")
+			words.append(Words.of("chosen" if c.button_pressed else "not chosen"))
 		elif c.toggle_mode:
-			words.append("on" if c.button_pressed else "off")
+			words.append(Words.of("On" if c.button_pressed else "Off"))
 		else:
-			words.append("button")
+			words.append(Words.of("button"))
 		if c.disabled:
-			words.append("not available now")
+			words.append(Words.of("Not available now"))
 	var text := ", ".join(words)
-	return text + ". " + c.accessibility_description if c.accessibility_description else text
+	return Words.sentences([text, c.accessibility_description]) if c.accessibility_description else text

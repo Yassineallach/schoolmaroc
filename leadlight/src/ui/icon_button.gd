@@ -13,7 +13,7 @@ var tile := false:  # drawn in ink on a square of paper
 		tile = v
 		ink = Kit.INK if v else Kit.IVORY
 		if caption and v:
-			custom_minimum_size.y = maxf(96, 78 + Kit.fs(CAPTION))
+			custom_minimum_size = Vector2(96, maxf(96, 78 + Kit.fs(CAPTION)))
 var quiet := false  # a toggle that shows its state in the icon alone
 var grows := false  # the tool in hand is drawn larger
 var dip := Color.TRANSPARENT:  # colour on the tip of a brush
@@ -29,6 +29,7 @@ var _nod := 0.0
 static func make(icon_id: String, text: String, show_text := true, toggles := false) -> IconButton:
 	var b := IconButton.new()
 	b.icon_name = icon_id
+	text = Words.of(text)
 	b.caption = text if show_text else ""
 	b.tooltip_text = text
 	b.accessibility_name = text
@@ -73,8 +74,14 @@ func _inset() -> float:
 	return TILE * (1.0 - clampf((_grown - 1.0) / (Motion.TOOL - 1.0), 0, 1)) if grows else TILE
 
 
-func _caption_width() -> float:
-	return Kit.bold.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, Kit.fs(CAPTION)).x
+func _caption_width(s := Kit.fs(CAPTION)) -> float:
+	return Kit.bold.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x
+
+
+## The size of its name: smaller where a tile is narrower than the word.
+func caption_size() -> int:
+	var s := Kit.fs(CAPTION)
+	return s if not tile else mini(s, int(s * (size.x - 2 * TILE - 6) / maxf(1, _caption_width())))
 
 
 func _draw() -> void:
@@ -94,10 +101,10 @@ func _draw() -> void:
 	var rim := 3 if Save.settings.high_contrast else 0
 	if fill.a > 0 or rim:
 		draw_style_box(Kit.box(fill, Vector2.ZERO, line, rim), Rect2(Vector2.ZERO, size).grow(-_inset()))
-	var s := Kit.fs(CAPTION)
+	var s := caption_size()
 	var centre := Vector2(size.x / 2, (size.y - (s + (4 if tile else 8) if caption else 0)) / 2)
 	draw_set_transform(centre, turns * _nod, Vector2.ONE * (1.0 + (0.0 if turns else 0.2 * _nod)))
 	Icons.draw(self, icon_name + ("_off" if quiet and not button_pressed else ""), Vector2.ZERO, 44 * _grown, line, dip if on else Color.TRANSPARENT)
 	draw_set_transform(Vector2.ZERO)
 	if caption:
-		draw_string(Kit.bold, Vector2((size.x - _caption_width()) / 2, size.y - (12 if tile else 8) - s * 0.25), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, s, line)
+		draw_string(Kit.bold, Vector2((size.x - _caption_width(s)) / 2, size.y - (12 if tile else 8) - s * 0.25), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, s, line)

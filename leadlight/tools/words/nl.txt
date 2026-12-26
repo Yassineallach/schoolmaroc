@@ -1,0 +1,871 @@
+#
+De ramen boven de wolken zijn gebroken. Snijd nieuw glas en zet het in lood.
+Verder restaureren
+Eerste paneel restaureren
+Werkplaats
+Instellingen
+Dagboek
+Taal
+Geluid
+Muziek
+Geluiden
+Wind
+Trillen
+Een korte tik terwijl je tekent.
+Minder
+Meer
+Aan
+Uit
+#
+Hulp
+Fouten tonen
+Na een korte pauze.
+Op het paneel
+Alleen regels
+Passende stukken oplichten
+Goede stukken gloeien en regels die kloppen krijgen een vinkje.
+Knop Controleren
+Zegt of je nog goed zit.
+Vakjes tellen
+De grootte van een stuk zweeft boven je vinger.
+Nieuwe stukken kleuren
+Elk gesneden stuk krijgt eigen glas.
+Glas
+Kleuren
+Helder is geschikt bij kleurenblindheid.
+Patronen op glas
+Elke kleur krijgt een eigen teken.
+#
+Comfort
+Tekstgrootte
+Linkshandig
+Wisselt de twee kanten van elk scherm.
+Minder beweging
+Geen schuiven, glinsteren en zweven.
+Hoog contrast
+Lichtere lijnen en een rand om elke knop.
+Voorlezen
+Het spel praat. Schuif met een vinger om te horen wat er is, tik twee keer om het te gebruiken.
+Prestaties
+Kwaliteit van eilanden
+Lager spaart de batterij.
+Batterij
+Gemiddeld
+Beste
+Beelden per seconde
+Schermlimiet
+#
+Je voortgang
+Reservekopie kopiëren
+Reservekopie terugzetten
+Voortgang wissen
+Met dank aan
+Eilandmodellen van Quaternius. De ademhaling van de held is bewerkt naar de bewegingsopname 100STYLE van Ian Mason, Sebastian Starke en Taku Komura, met licentie CC BY 4.0 (doi.org/10.5281/zenodo.8127870). Die is ingekort en tot een lus gemaakt.
+Reservekopie gekopieerd
+Plak hem in een notitie of een bericht aan jezelf. Hij bevat je panelen en kleuren, niet je instellingen.
+Kopieer eerst de tekst van je reservekopie en plak hem hier. Hij vervangt de voortgang op deze telefoon.
+Tekst van de reservekopie
+Mijn voortgang vervangen
+Dat is geen volledige reservekopie. De tekst begint met {start} en heeft geen spaties.
+Voortgang wissen?
+Elk gerestaureerd paneel wordt weer leeg en je begint op het eerste eiland. Je eigen panelen uit de werkplaats en deze instellingen blijven. Maak eerst een reservekopie als je alles misschien terug wilt.
+Behouden
+Wissen
+Sluiten
+Terug
+#
+Naar het volgende paneel
+Je hebt een verborgen paneel gevonden.
+{have} van {n} paneel|{have} van {n} panelen
+Het grote raam van ‘{island}’
+Eiland
+Paneel {n}
+Verborgen paneel
+Moeilijkheid: {rating}
+nummer {number}
+Nummer {number}
+Gerestaureerd, nummer {number}
+gerestaureerd
+begonnen
+niet begonnen
+Niet begonnen
+Bezig
+Straalt weer
+Zilver
+Goud
+Zilver: elk zichtbaar paneel.
+Goud: ook de verborgen panelen.
+#
+Terug naar het eiland
+Volgende onopgeloste
+{chapter}: {have} van {n} paneel gerestaureerd.|{chapter}: {have} van {n} panelen gerestaureerd.
+{have} van {all} in totaal.
+Daarachter ligt nog {n} eiland in dit hoofdstuk.|Daarachter liggen nog {n} eilanden in dit hoofdstuk.
+Restaureer nog {n} paneel op ‘{island}’ om de brug te openen.|Restaureer nog {n} panelen op ‘{island}’ om de brug te openen.
+Panelen tonen
+Panelen van ‘{island}’ tonen
+Helder, 1 en 2
+Barnsteen, 3 tot 5
+Robijn, 6 en 7
+{n} verborgen paneel nog niet gevonden.|{n} verborgen panelen nog niet gevonden.
+Hierheen gaan
+Ga naar ‘{island}’
+Bekijk het raam van ‘{island}’
+Bekijk het raam
+Volgende raam
+#
+De brug naar ‘{island}’ is open.
+De brug naar ‘{island}’ is open. Er begint een nieuw hoofdstuk: {chapter}.
+Het grote raam van ‘{island}’ straalt weer.
+Elk zichtbaar paneel zit erin. Het raam van ‘{island}’ wordt zilver.
+De verborgen panelen zitten erin. Het raam van ‘{island}’ wordt goud.
+Elk groot raam is verlicht. Bedankt voor je werk, glazenier.
+#
+Sleep langs het raster om lood te leggen. Tik op een lijn om lood te leggen of weg te halen.
+Sleep over vakjes om een stuk te schilderen, of langs een lijn om lood te leggen.
+Knijp om te zoomen.
+Glaskleuren tonen
+Beide
+Lood
+Kwast
+Notitie
+Ongedaan
+Opnieuw
+Controleren
+Voortgang controleren
+Teken {mark}
+Nieuwe kleur per stuk
+Gum
+Hele paneel tonen
+Meer over {pane}
+{have} van {n} stuk past tot nu toe.|{have} van {n} stukken passen tot nu toe.
+#
+Nog niets te controleren.
+Dit paneel is te open om te controleren. Fouten tegen de regels worden wel getoond.
+Alles klopt tot nu toe.
+Laat zien
+Er klopt iets niet.
+Teruggaan
+Dit lood hoort hier niet.
+Deze loodlijnen horen hier niet.
+Deze vakjes horen bij verschillende stukken.
+Teruggaan maakt dit en alles erna ongedaan.
+Terug tot vóór de fout. Opnieuw brengt alles terug.
+Het antwoord wordt gezocht.
+#
+Paneel gerestaureerd
+Tik op een stuk om het glas te wijzigen.
+Volgend paneel
+Terug naar de werkplaats
+Het hele raam is verlicht. Op dit eiland is nog één paneel verborgen.|Het hele raam is verlicht. Op dit eiland zijn nog {n} panelen verborgen.
+Het hele raam is verlicht, ook de verborgen panelen.
+Nog {n} opent de brug naar ‘{island}’.|Nog {n} openen de brug naar ‘{island}’.
+Het grote raam straalt weer.
+Het nummer is {number}. Wie hetzelfde nummer heeft, heeft hetzelfde paneel.
+Dit paneel opnieuw beginnen
+Je kunt dit ongedaan maken.
+Nieuwe regel
+Klopt
+Klopt niet
+Terug naar het paneel
+Voorbeeld tonen
+Klopt tot nu toe
+Verbroken
+#
+Nieuw paneel
+Code plakken
+Nog geen eigen panelen. Maak er een, of plak een code die iemand je stuurde.
+Eén oplossing, getest.
+Nog niet getest.
+Je hebt het gerestaureerd.
+Spelen
+Bewerken
+Delen
+Verwijderen
+Naamloos paneel
+Code gekopieerd
+Stuur hem naar iemand. Wie hem in de eigen Werkplaats plakt, krijgt dit paneel.
+Paneelcode
+Dit paneel toevoegen
+Dat is geen volledige paneelcode. Codes beginnen met LEAD1. en hebben geen spaties.
+Dit paneel verwijderen?
+‘{pane}’ verdwijnt van deze telefoon. Gedeelde kopieën blijven werken.
+Verwijderen
+#
+Geef dit paneel een naam
+Naam van het paneel
+Omtrek
+Hints
+Regels
+Testen
+Bezig met testen
+Opslaan en spelen
+Teken eerst het voltooide paneel. Aanwijzingen lezen daar hun waarden uit.
+Tik op een vakje om het uit het raam te laten.
+Breed
+Hoog
+Vakjes
+Van
+Tot
+Tik op het paneel om een aanwijzing te plaatsen. Tik nog eens om hem weg te halen.
+Een paneel heeft hoogstens {n} vakjes.
+Het raam moet uit één deel blijven bestaan.
+{n} aanwijzing klopte niet meer en is weggehaald.|{n} aanwijzingen klopten niet meer en zijn weggehaald.
+#
+Tweeling heeft lood nodig tussen twee stukken met dezelfde vorm.
+Delta heeft lood nodig tussen twee verschillende vormen.
+Dit teken heeft lood nodig tussen stukken van verschillende grootte.
+Dit teken heeft lood nodig tussen twee stukken.
+Vormen kunnen stukken tot 8 vakjes tonen.
+Een hoekgetal heeft aan alle vier de kanten glas nodig.
+Regels: {rules}.
+Geen regels ingesteld. Alleen aanwijzingen kan genoeg zijn.
+Leg eerst lood, zodat het paneel minstens twee stukken heeft.
+Je lood breekt een regel.
+Er wordt naar een tweede oplossing gezocht.
+Het paneel is gewijzigd, dus de test is gestopt.
+Precies één oplossing. Dit paneel is klaar om te delen.
+Meer dan één oplossing. Voeg een aanwijzing of regel toe.
+Geen enkele oplossing past bij deze regels.
+Te veel mogelijkheden om op deze telefoon te testen. Beperk de grootte van de stukken met Precies of Bereik.
+#
+Getal
+Vorm
+Hoek
+Groter
+Verschil in grootte
+Cirkel
+Vierkant
+Driehoek
+Ruit
+#
+Voorlezen staat aan. Schuif met een vinger om te horen wat er is. Tik twee keer om het te gebruiken. Veeg naar rechts of links om verder te gaan. Je kunt dit uitzetten in Instellingen, onder Comfort.
+Nu niet beschikbaar
+Paneel
+Paneel, {wide} breed en {high} hoog. Schuif er met een vinger over om elk vakje te horen.
+leeg
+tekstveld
+gekozen
+niet gekozen
+knop
+#
+rechts
+onder
+links
+boven
+linksboven
+rechtsboven
+linksonder
+rechtsonder
+Rij {row}, kolom {column}
+{glass}, stuk van {n} vakje|{glass}, stuk van {n} vakjes
+Leeg
+Lood {sides}
+Notitie {mark}
+Gemarkeerd als fout
+Lijn rechts van rij {row}, kolom {column}
+Lijn onder rij {row}, kolom {column}
+Vast lood
+Geen lood
+Buiten het paneel
+Dit lood zit vast
+Stuk klaar met {n} vakje|Stuk klaar met {n} vakjes
+Er zit vast lood tussen, dus dit is een nieuw stuk.
+#
+Symbool: {symbol}
+Kleine vorm: {rows}
+vakje
+gat
+Loodteken, {n}
+Kompas: {counts}
+Hoekgetal {n}
+Teken voor dezelfde vorm, {side}
+Teken voor andere vorm, {side}
+Grootteteken, {side}: het grotere stuk ligt aan deze kant
+Grootteteken, {side}: het grotere stuk ligt aan de overkant
+Verschil in grootte {n}, {side}
+rechts ervan
+eronder
+links ervan
+erboven
+#
+Helder
+Barnsteen
+Robijn
+Juweel
+Schemering
+Weide
+#
+Saffier
+Smaragd
+Amethist
+Blauwgroen
+Roze
+Mos
+Roest
+Leisteen
+Honing
+Varen
+Pruim
+Lagune
+Klei
+Korstmos
+Klaproos
+Korenbloem
+Boterbloem
+Klaver
+Sering
+Munt
+Bloesem
+Limoen
+Baksteen
+Kobalt
+Koper
+Den
+Aubergine
+Hemel
+Felroze
+Citroen
+#
+Precies
+Bereik
+Minimum
+Maximum
+Rechthoekig
+Niet rechthoekig
+Vormenbank
+Mengeling
+Roosvenster
+Eenzaamheid
+Gelijk
+Verschillend
+Groottes gescheiden
+Bakstenen
+Lussen
+Kompas
+Oppervlaktegetal
+Polyomino
+Palissade
+Wachttoren
+Tweeling
+Delta
+Ongelijkheid
+Verschil
+Los lood
+#
+Elk stuk heeft precies {n} vakje.|Elk stuk heeft precies {n} vakjes.
+Elk stuk heeft {lo} tot {hi} vakjes.
+Elk stuk heeft {n} vakje of meer.|Elk stuk heeft {n} vakjes of meer.
+Elk stuk heeft {n} vakje.|Elk stuk heeft {n} vakjes of minder.
+Elk stuk is een rechthoek.
+Geen enkel stuk is een rechthoek.
+Elk stuk is een van deze vormen, gedraaid of gespiegeld.
+Stukken die elkaar raken hebben verschillende vormen.
+Elk stuk bevat één van elk symbool.
+Elk stuk bevat precies één symbool, getal of teken.
+Alle stukken hebben dezelfde vorm.
+Geen twee stukken hebben dezelfde vorm.
+Stukken die elkaar raken verschillen in grootte.
+Loodlijnen kruisen elkaar nooit. Drie mogen samenkomen, vier niet.
+In een punt komen twee of vier loodlijnen samen, nooit drie. De rand telt mee.
+Een getal is de grootte van zijn stuk.
+Een kleine vorm is de vorm van zijn stuk.
+Elk getal telt de vakjes van zijn stuk die verder in die richting liggen.
+Het teken toont het lood om zijn vakje, in elke draaiing.
+Een hoekgetal telt de stukken die daar samenkomen.
+Dezelfde vorm aan beide kanten van het teken.
+Verschillende vormen aan weerszijden van het teken.
+De brede kant van het teken wijst naar het grotere stuk.
+Het getal is het verschil in grootte over het lood heen.
+#
+Dit lood stopt te vroeg. Het moet twee stukken scheiden.
+Dit stuk heeft {have} vakje en moet er {n} hebben.|Dit stuk heeft {have} vakjes en moet er {n} hebben.
+Dit stuk heeft {have} vakje. Het moeten er {lo} tot {hi} zijn.|Dit stuk heeft {have} vakjes. Het moeten er {lo} tot {hi} zijn.
+Dit stuk heeft {have} vakje en moet er minstens {n} hebben.|Dit stuk heeft {have} vakjes en moet er minstens {n} hebben.
+Dit stuk heeft {have} vakje en mag er hoogstens {n} hebben.|Dit stuk heeft {have} vakjes en mag er hoogstens {n} hebben.
+Dit stuk is geen rechthoek.
+Dit stuk is een rechthoek.
+Deze vorm zit niet in de bank.
+Deze twee raken elkaar en hebben dezelfde vorm.
+Dit stuk moet precies één van elk symbool hebben.
+Dit stuk bevat {have} symbool of teken en moet er één hebben.|Dit stuk bevat {have} symbolen of tekens en moet er één hebben.
+Deze twee stukken hebben verschillende vormen.
+Deze twee stukken hebben dezelfde vorm.
+Deze twee raken elkaar en zijn even groot.
+In deze hoek kruisen vier loodlijnen elkaar.
+In dit punt komen drie loodlijnen samen.
+Dit stuk heeft {have} vakje en zijn getal zegt {n}.|Dit stuk heeft {have} vakjes en zijn getal zegt {n}.
+Dit stuk past niet bij zijn kleine vorm.
+Het kompas zegt {n} {side}. Dit stuk heeft er {have}.
+Het lood om dit vakje past niet bij zijn teken.
+Hier komt {have} stuk samen en de hoek zegt {n}.|Hier komen {have} stukken samen en de hoek zegt {n}.
+Deze twee moeten dezelfde vorm hebben.
+Deze twee moeten verschillende vormen hebben.
+De brede kant moet naar het grotere stuk wijzen.
+Deze verschillen {have} en het lood zegt {n}.
+#
+Tel één soort symbool en je weet hoeveel stukken het paneel heeft.
+Alles wat in een vakje getekend is telt, dus je weet hoeveel stukken het paneel heeft. Tekens op het lood en op hoeken tellen niet.
+Tel de rand als lood. Het teken zegt hoeveel kanten dicht zijn en of twee dichte kanten elkaar raken of tegenover elkaar liggen. Het zegt nooit hoe het gedraaid is.
+Gedraaide en gespiegelde kopieën gelden als dezelfde vorm. Stukken die elkaar niet langs een rand raken mogen zich herhalen.
+Het lood onder het teken zit vast. Gedraaide en gespiegelde kopieën gelden als dezelfde vorm.
+Het lood onder het teken zit vast. De stukken mogen wel even groot zijn.
+Het lood onder het teken zit vast.
+Het lood onder het teken zit vast. Een nul betekent even groot.
+Vier vakjes raken een hoek, dus het aantal ligt tussen 1 en 4.
+Denk aan een bakstenen muur: voegen stoppen bij de volgende laag. Waar het raam een binnenhoek heeft, telt de rand als twee loodlijnen.
+Lood mag nooit tegen de rand stoppen, dus elke lijn sluit zich tot een lus.
+Eén los vakje is een rechthoek, en een rechte balk ook.
+Het bovenste getal telt elk vakje van het stuk in een hogere rij, niet alleen die er recht boven. Een kant zonder getal mag elk aantal hebben.
+Gedraaide en gespiegelde kopieën gelden als dezelfde vorm.
+#
+De Eerste Eilanden
+De Groene Ondiepten
+De Oude Stad
+De Wilde Verte
+De Winterrichel
+De Hoge Glasblazerij
+#
+De Aanlegplaats
+Rozentuin
+Palissadekliffen
+Tweelingspitsen
+Het Observatorium
+Kroonkathedraal
+Stekelbaarskade
+Vingerhoedheuvel
+Krombos
+Windwijzerheide
+Steenkringeiland
+Boomgaardtreden
+Winterkoningtuinen
+Kuipersrij
+Leisteenmarkt
+Slotenmakershof
+Steenhouwersterras
+Kaarsenstraat
+Het Spiegelhuis
+De Bonte Kermis
+Tweelingreigers
+Vreemde Stenen
+Moeraswacht
+De Gebroken Stuw
+Kantelmoeras
+Veermansrekening
+Holle Grafheuvel
+De Kibbelende Dennen
+Vorstval
+Ketelkam
+De Lange Nacht
+IJshaven
+De Bevroren Kermis
+Zandsmelt
+Het Blaashuis
+Loodstraat
+De Tekenzolder
+Robijnoven
+De Steiger
+Het Laatste Raam
+#
+Grootte en rechthoeken
+Symbolen
+Omtrekken en vormen
+Gelijk en verschillend
+Stukken vergelijken
+Alles samen
+Stukken met een minimum
+Stukken met een maximum
+Geen rechthoeken
+Het kompas
+Lood in lussen
+Getallen die tellen
+Eén van elk symbool
+Alleen rechthoeken
+Vormen uit de bank
+Vormen in zicht
+Geen gekruist lood
+Eén teken per stuk
+Alle stukken gelijk
+Geen twee gelijk
+Paren over het lood
+Vreemden over het lood
+Hoeken en torens
+Omtrekken
+Groter en kleiner
+Het verschil
+Buren van andere grootte
+Buren van andere vorm
+Een exacte grootte
+Tussen twee groottes
+Losse tekens en hoeken
+Kompas, lussen en weegschalen
+Gelijkend en verschillend
+Getallen tegenover elkaar
+Kromme vormen en symbolen
+Hoe lood mag samenkomen
+Vormen en hun gelijken
+Elke grootte, geen twee gelijk
+De grootste panelen
+Alles wat je geleerd hebt
+#
+Windmolentje
+Windmolen
+Draaitol
+Windroos
+Vier perken
+Eén teken
+Bakstenen muur
+Vlinder
+Vier poorten
+Kasteel
+Vier laarzen
+Twee gelijken
+Eén van elk
+Twee spitsen
+Schild
+Bergaf
+Twee apart
+Maansikkel
+Verduistering
+Kruispunt
+#
+Kapeldeur
+Quilt
+Groot roosvenster
+Schip van de kerk
+Kloostergang
+Anker
+Pier
+Krab
+Sint-jakobsschelp
+Reddingsboei
+Volle netten
+Zeester
+Forel
+Oud licht
+Golfbreker
+Vingerhoed
+Klos
+Want
+Garenklos
+Vier zakken
+#
+Overhemd
+Speldenkussen
+Vlinderdas
+Knoop
+Vier knopen
+Schaar
+Bramen
+Slak
+Eikenblad
+Kromme twijgen
+Eikel
+Kromme boom
+Paddenstoel
+Bijltje
+Egel
+Kerkuil
+Wortel en tak
+Pijl
+Kompasdoos
+Vlieger
+#
+Vier winden
+Eén naald
+Twee naalden
+Wegwijzer
+Tourniquet
+Noord en zuid
+Weerhaan
+Haan
+Wolk
+Oog
+Handbel
+Twee poelen
+Trap
+Ciderpers
+Ladder
+Appel
+Appelboom
+Boomgaardhek
+Peer
+Zaaibak
+#
+Kruik
+Valfruit
+Bijenkorf
+Kersen
+Hart
+Sneeuwklokje
+Winterkoning
+Lieveheersbeestje
+Gieter
+Tulp
+Krans
+Tuinhek
+Vogelbad
+Stapel vaten
+Werkbank
+Bierpul
+Vat
+Handkar
+Kist
+Luiken
+#
+Hoepels
+Plankenvloer
+Vier kratten
+Brood
+Zonnescherm
+Lang en kort
+Dominotafel
+Brood en broodjes
+Kaas
+Vier kramen
+Koperen gewichten
+Visboer
+Marktkraam
+Sleutel
+Tandwiel
+Dubbel slot
+Klink
+Hangslot
+Hoofdsleutel
+Slotpennen
+#
+Loper
+Scharnier
+Sleutelgat
+Sleutelbos
+Vier sleutels
+Grendel
+Schoorsteen
+Kapel
+Stenen brug
+Steunbeer
+Stapelmuur
+Kantelen
+Visgraat
+Donjon
+Poortgebouw
+Kaars
+Kaarsendover
+Straatlantaarn
+Lantaarn
+Kaarsenring
+#
+Kroonluchter
+Vlam
+Verlichte ramen
+Vensterbank
+Was en lont
+Nachtwacht
+Bijpassende kopjes
+Zandloper
+Weerspiegeling
+Handspiegel
+Oude spiegel
+Kamerscherm
+Masker
+Spiegelzaal
+Echo
+Acht spiegels
+Lolly
+Trommel
+Kegel
+Kokosnoten gooien
+#
+Harlekijn
+Draaimolenpaard
+Ballon
+Tent
+Reiger
+Vier eieren
+Vijver
+Ei
+Twee heuvels
+Lisdodde
+Paar riet
+Vleugelslag
+Tweelingnesten
+Spiegelmeer
+Keienveld
+Rune
+Kiezel
+Twee cirkels
+Steenmannetje
+Ongelijke buren
+#
+Staande steen
+Gebroken cirkel
+Triliet
+Vier vreemden
+Verrekijker
+Vuurtoren
+Baken
+Uil
+Kraaiennest
+Riethut
+Dam
+Paling
+Draaikolk
+Gebroken dam
+Molenbeek
+Sluis
+Overlaat
+Waterrad
+Kikker
+Stuw
+#
+Libel
+Zinkende stenen
+Kantelende weegschaal
+Moeraslamp
+Evenwicht
+Wip
+Bergop
+Pad
+Drakenvleugels
+Zwaar midden
+Otter
+Roeiriem
+Ligplaats
+Steiger aan het water
+Munt
+Vlakke kiel
+Waterlelie
+Rimpeling
+Nog vier
+Veerpont
+#
+Tolbrug
+Kaartjeshokje
+Twee roeiriemen
+Houweel
+Grot
+Das
+Vleermuis
+Kristal
+Terp
+Bottenkist
+Lampmot
+Hoge sparren
+Dennenappel
+Twee dennen
+Besneeuwde takken
+Eekhoorn
+Slee
+Ster
+Vorstvaren
+Schaats
+#
+Eerste vlok
+Sneeuwpop
+Paar wanten
+Dakrand
+Rijp
+Drietallen
+Gans
+Schoorsteenrook
+Kom
+Drie of vier
+Dienblad
+Ham
+Kachel
+Ketel
+Kampad
+Kookplaten
+Nachtuil
+Zeven sterren
+Komeet
+Slapend huis
+#
+Eenzame ster
+Poollicht
+Volle maan
+Tweelinglampen
+Maansopgang
+Loodsboot
+Meertouw
+Zeehond
+Pakijs
+Windster
+Havenlicht
+IJsschots
+Walvis
+Kompasnaald
+Laadkade
+Ingevroren schip
+Bevroren wiel
+Vier wanten
+Speelgoedpaard
+Kermisring
+#
+Muziektent
+Papieren kroon
+Papieren lampionnen
+Sneeuwbol
+Torenglijbaan
+IJsglijbaan
+IJsmasker
+Kegelspel
+Draaimolen
+Smeltoven
+Blaasbalg
+Smeltring
+Hoog glas
+Schep
+Zandhoop
+Vier duinen
+Dubbele maat
+Fles
+Blaaspijp
+Vaas
+#
+Karaf
+Bokaal
+Flacon
+Vier ademtochten
+Glazen knikkers
+Bel
+Flessenpaar
+Loden kruis
+Driepas
+Ruitjesglas
+Vierpas
+Vlechtwerk
+Halfsteensverband
+Traliewerk
+Ganzenveer
+Papieren waaier
+Penseel
+Inktpot
+Open boek
+Vlek
+#
+Boekrol
+Overtrek
+Opgerolde plannen
+Zwaard
+Geslepen steen
+Ovendeur
+Feniks
+Kroon
+Dwarsbalken
+Katrol
+Wenteltrap
+Bouwsteiger
+Hert
+Munsterkerk
+Leeuw
+Hoog raam
+Aandenken
+Duif
+Stenen maaswerk
+Miskelk
+#
+Levensboom
+Zonnestralen
+Lam
+Grote deur

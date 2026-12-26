@@ -17,6 +17,7 @@ var words: VBoxContainer
 var board: BoardView
 var corner: HBoxContainer  # beside the back button
 var chest: BoxContainer  # the tools and what belongs to the one in hand
+var _back: Tag
 var _grid: GridContainer
 var _bench: BenchTop
 var _untidy := false
@@ -39,9 +40,9 @@ func build(back_text: String) -> void:
 	tools.add_theme_constant_override("separation", 10)
 	corner = HBoxContainer.new()
 	tools.add_child(corner)
-	var back := Tag.make("back", "Back", back_text)
-	back.pressed.connect(func() -> void: left.emit())
-	corner.add_child(back)
+	_back = Tag.make("back", "Back", back_text)
+	_back.pressed.connect(func() -> void: left.emit())
+	corner.add_child(_back)
 	corner.add_child(Kit.spacer())
 	chest = BoxContainer.new()
 	chest.vertical = true
@@ -87,6 +88,7 @@ func fit() -> void:
 		return
 	var room := Kit.fit_margins(_margins, self)
 	tools.custom_minimum_size.x = _tools_wide()
+	_back.fit_in(_tools_wide() - corner.get_theme_constant("separation") * 2 - 96)
 	chest.vertical = not beside()
 	if _grid:
 		_grid.columns = 1 if beside() else 2

@@ -1,0 +1,871 @@
+#
+Witraże ponad chmurami są rozbite. Wytnij nowe szkło i osadź je w ołowiu.
+Odnawiaj dalej
+Odnów pierwszą kwaterę
+Warsztat
+Ustawienia
+Dziennik
+Język
+Dźwięk
+Muzyka
+Odgłosy
+Wiatr
+Wibracje
+Krótkie stuknięcie podczas rysowania.
+Mniej
+Więcej
+Wł.
+Wył.
+#
+Pomoc
+Pokazuj błędy
+Po krótkiej chwili.
+Na kwaterze
+Tylko reguły
+Podświetlaj pasujące szkła
+Dobre szkła świecą, a spełnione reguły dostają znaczek.
+Przycisk Sprawdź
+Mówi, czy nadal idzie dobrze.
+Licz pola
+Wielkość szkła unosi się nad palcem.
+Koloruj nowe szkła
+Każdy wycięty kawałek dostaje własny kolor.
+Szkło
+Kolory
+Jasny pasuje osobom ze ślepotą barw.
+Wzory na szkle
+Każdy kolor dostaje własny znak.
+#
+Wygoda
+Wielkość tekstu
+Dla leworęcznych
+Zamienia strony każdego ekranu.
+Mniej ruchu
+Bez przesuwania, migotania i unoszenia.
+Wysoki kontrast
+Jaśniejsze linie i ramka wokół przycisków.
+Czytanie na głos
+Gra mówi. Przesuń palcem, by usłyszeć, co tam jest, i stuknij dwa razy, by użyć.
+Wydajność
+Jakość wysp
+Niższa oszczędza baterię.
+Bateria
+Pośrednia
+Najlepsza
+Klatki na sekundę
+Limit ekranu
+#
+Twoje postępy
+Skopiuj kopię zapasową
+Przywróć kopię zapasową
+Wyczyść postępy
+Autorzy
+Modele wysp: Quaternius. Oddech postaci opracowano na podstawie nagrania ruchu 100STYLE, którego autorami są Ian Mason, Sebastian Starke i Taku Komura, na licencji CC BY 4.0 (doi.org/10.5281/zenodo.8127870). Skrócono je i wygładzono w pętlę.
+Skopiowano kopię zapasową
+Wklej ją do notatki lub wiadomości do siebie. Zawiera kwatery i kolory, bez ustawień.
+Najpierw skopiuj tekst kopii, a potem wklej go tutaj. Zastąpi postępy na tym telefonie.
+Tekst kopii zapasowej
+Zastąp moje postępy
+To nie jest pełna kopia. Tekst zaczyna się od {start} i nie ma przerw.
+Wyczyścić postępy?
+Każda odnowiona kwatera znów będzie pusta, a gra zacznie się od pierwszej wyspy. Kwatery z warsztatu i te ustawienia zostaną. Jeśli możesz chcieć je odzyskać, skopiuj najpierw kopię zapasową.
+Zostaw
+Wyczyść
+Zamknij
+Wstecz
+#
+Idź do następnej kwatery
+Znaleziono ukrytą kwaterę.
+{have} z {n} kwatery|{have} z {n} kwater|{have} z {n} kwater
+Wielki witraż: {island}
+Wyspa
+Kwatera {n}
+Ukryta kwatera
+Trudność: {rating}
+numer {number}
+Numer {number}
+Odnowiona, numer {number}
+odnowiona
+rozpoczęta
+nierozpoczęta
+Nierozpoczęta
+W toku
+Znów świeci
+Srebro
+Złoto
+Srebro: wszystkie widoczne kwatery.
+Złoto: także ukryte kwatery.
+#
+Wróć na wyspę
+Następna nieodnowiona
+{chapter}: odnowiono {have} z {n} kwatery.|{chapter}: odnowiono {have} z {n} kwater.|{chapter}: odnowiono {have} z {n} kwater.
+Łącznie {have} z {all}.
+Dalej w tym rozdziale jest jeszcze {n} wyspa.|Dalej w tym rozdziale są jeszcze {n} wyspy.|Dalej w tym rozdziale jest jeszcze {n} wysp.
+{island}: odnów jeszcze {n} kwaterę, by otworzyć most.|{island}: odnów jeszcze {n} kwatery, by otworzyć most.|{island}: odnów jeszcze {n} kwater, by otworzyć most.
+Pokaż kwatery
+Pokaż kwatery: {island}
+Jasny, 1 i 2
+Bursztyn, od 3 do 5
+Rubin, 6 i 7
+Została do znalezienia {n} ukryta kwatera.|Zostały do znalezienia {n} ukryte kwatery.|Zostało do znalezienia {n} ukrytych kwater.
+Idź tutaj
+Idź: {island}
+Zobacz witraż: {island}
+Zobacz witraż
+Następny witraż
+#
+Most otwarty: {island}.
+Most otwarty: {island}. Zaczyna się nowy rozdział: {chapter}.
+Wielki witraż znów świeci: {island}.
+Wszystkie widoczne kwatery są na miejscu. Witraż staje się srebrny: {island}.
+Ukryte kwatery są na miejscu. Witraż staje się złoty: {island}.
+Wszystkie wielkie witraże świecą. Dziękujemy za twoją pracę w szkle.
+#
+Przeciągnij wzdłuż siatki, by położyć ołów. Stuknij linię, by go dodać lub zdjąć.
+Przeciągnij po polach, by pomalować szkło, albo wzdłuż linii, by położyć ołów.
+Rozsuń palce, by przybliżyć.
+Pokaż kolory szkła
+Oba
+Ołów
+Pędzel
+Notatka
+Cofnij
+Ponów
+Sprawdź
+Sprawdź postępy
+Znak {mark}
+Nowy kolor dla każdego szkła
+Gumka
+Pokaż całą kwaterę
+Więcej: {pane}
+Na razie pasuje {have} z {n} szkła.|Na razie pasuje {have} z {n} szkieł.|Na razie pasuje {have} z {n} szkieł.
+#
+Nie ma jeszcze czego sprawdzać.
+Ta kwatera jest zbyt otwarta, by ją sprawdzić. Błędy wobec reguł nadal będą widoczne.
+Na razie wszystko się zgadza.
+Pokaż mi
+Coś się nie zgadza.
+Wróć
+Ten ołów tu nie pasuje.
+Te ołowie tu nie pasują.
+Te pola należą do różnych szkieł.
+Wróć cofnie to i wszystko, co było później.
+Cofnięto do chwili przed błędem. Ponów przywróci wszystko.
+Szukam rozwiązania.
+#
+Kwatera odnowiona
+Stuknij szkło, by zmienić jego kolor.
+Następna kwatera
+Wróć do warsztatu
+Cały witraż świeci. Na tej wyspie jest jeszcze jedna ukryta kwatera.|Cały witraż świeci. Na tej wyspie są jeszcze {n} ukryte kwatery.|Cały witraż świeci. Na tej wyspie jest jeszcze {n} ukrytych kwater.
+Cały witraż świeci, także ukryte kwatery.
+Jeszcze {n}, a otworzy się most: {island}.
+Wielki witraż znów świeci.
+Numer tej kwatery to {number}. Każdy z tym samym numerem ma tę samą kwaterę.
+Zacznij tę kwaterę od nowa
+Możesz to cofnąć.
+Nowa reguła
+Spełnia ją
+Łamie ją
+Wróć do kwatery
+Pokaż przykład
+Na razie spełniona
+Złamana
+#
+Nowa kwatera
+Wklej kod
+Nie masz jeszcze własnych kwater. Zrób jedną albo wklej otrzymany kod.
+Jedno rozwiązanie, sprawdzono.
+Jeszcze niesprawdzona.
+Już odnowiona przez ciebie.
+Graj
+Edytuj
+Udostępnij
+Usuń
+Kwatera bez nazwy
+Skopiowano kod
+Wyślij go komuś. Po wklejeniu w swoim Warsztacie ta osoba dostanie tę kwaterę.
+Kod kwatery
+Dodaj tę kwaterę
+To nie jest pełny kod kwatery. Kody zaczynają się od LEAD1. i nie mają przerw.
+Usunąć tę kwaterę?
+„{pane}” zniknie z tego telefonu. Udostępnione kopie będą nadal działać.
+Usuń
+#
+Nazwij tę kwaterę
+Nazwa kwatery
+Obrys
+Wskazówki
+Reguły
+Sprawdź
+Sprawdzam
+Zapisz i graj
+Najpierw narysuj gotową kwaterę. Wskazówki odczytają z niej swoje wartości.
+Stuknij pole, by usunąć je z witraża.
+Szerokość
+Wysokość
+Pola
+Od
+Do
+Stuknij kwaterę, by położyć wskazówkę. Stuknij ponownie, by ją zabrać.
+Kwatera mieści najwyżej tyle pól: {n}.
+Witraż musi pozostać w jednym kawałku.
+{n} wskazówka przestała być prawdziwa i została usunięta.|{n} wskazówki przestały być prawdziwe i zostały usunięte.|{n} wskazówek przestało być prawdziwych i zostało usuniętych.
+#
+Bliźnięta wymagają ołowiu między dwoma szkłami o tym samym kształcie.
+Delta wymaga ołowiu między dwoma różnymi kształtami.
+Ten znak wymaga ołowiu między szkłami różnej wielkości.
+Ten znak wymaga ołowiu między dwoma szkłami.
+Kształty mogą pokazywać szkła do 8 pól.
+Liczba narożna wymaga szkła ze wszystkich czterech stron.
+Reguły: {rules}.
+Brak reguł. Same wskazówki mogą wystarczyć.
+Najpierw połóż ołów, by kwatera miała co najmniej dwa szkła.
+Twój ołów łamie regułę.
+Szukam drugiego rozwiązania.
+Kwatera się zmieniła, więc sprawdzanie przerwano.
+Dokładnie jedno rozwiązanie. Tę kwaterę można udostępnić.
+Więcej niż jedno rozwiązanie. Dodaj wskazówkę lub regułę.
+Żadne rozwiązanie nie spełnia tych reguł.
+Zbyt wiele możliwości, by sprawdzić je na tym telefonie. Ogranicz wielkość szkieł: Dokładność lub Zakres.
+#
+Liczba
+Kształt
+Narożnik
+Większe
+Różnica pól
+Koło
+Kwadrat
+Trójkąt
+Romb
+#
+Czytanie na głos jest włączone. Przesuń palcem, by usłyszeć, co tam jest. Stuknij dwa razy, by użyć. Machnij w prawo lub w lewo, by przejść dalej. Wyłączysz to w Ustawieniach, w części Wygoda.
+Teraz niedostępne
+Kwatera
+Kwatera, szerokość {wide}, wysokość {high}. Przesuń po niej palcem, by usłyszeć każde pole.
+puste
+pole tekstowe
+wybrane
+niewybrane
+przycisk
+#
+po prawej
+na dole
+po lewej
+na górze
+na górze po lewej
+na górze po prawej
+na dole po lewej
+na dole po prawej
+Rząd {row}, kolumna {column}
+{glass}, szkło z {n} pola|{glass}, szkło z {n} pól|{glass}, szkło z {n} pól
+Puste
+Ołów {sides}
+Notatka {mark}
+Oznaczone jako błąd
+Linia na prawo od: rząd {row}, kolumna {column}
+Linia pod: rząd {row}, kolumna {column}
+Stały ołów
+Brak ołowiu
+Poza kwaterą
+Ten ołów jest stały
+Szkło gotowe, {n} pole|Szkło gotowe, {n} pola|Szkło gotowe, {n} pól
+Między nimi jest stały ołów, więc to nowe szkło.
+#
+Symbol: {symbol}
+Mały kształt: {rows}
+pole
+luka
+Znak ołowiu, {n}
+Kompas: {counts}
+Liczba narożna {n}
+Znak tego samego kształtu, {side}
+Znak różnych kształtów, {side}
+Znak wielkości, {side}: większe szkło jest po tej stronie
+Znak wielkości, {side}: większe szkło jest po drugiej stronie
+Różnica wielkości {n}, {side}
+na prawo od niego
+pod nim
+na lewo od niego
+nad nim
+#
+Jasny
+Bursztyn
+Rubin
+Klejnot
+Zmierzch
+Łąka
+#
+Szafir
+Szmaragd
+Ametyst
+Morski
+Róża
+Mech
+Rdza
+Łupek
+Miód
+Paproć
+Śliwka
+Laguna
+Glina
+Porost
+Mak
+Chaber
+Jaskier
+Koniczyna
+Bez
+Mięta
+Kwiat
+Limonka
+Cegła
+Kobalt
+Miedź
+Sosna
+Bakłażan
+Niebo
+Jasny róż
+Cytryna
+#
+Dokładność
+Zakres
+Minimum
+Maksimum
+Prostokąty
+Nieprostokąty
+Bank kształtów
+Mieszanka
+Rozeta
+Samotność
+Zgodność
+Niezgodność
+Rozdział wielkości
+Cegły
+Pętle
+Kompas
+Liczba pól
+Poliomino
+Palisada
+Strażnica
+Bliźnięta
+Delta
+Nierówność
+Różnica
+Luźny ołów
+#
+Każde szkło ma dokładnie {n} pole.|Każde szkło ma dokładnie {n} pola.|Każde szkło ma dokładnie {n} pól.
+Każde szkło ma od {lo} do {hi} pól.
+Każde szkło ma co najmniej {n} pole.|Każde szkło ma co najmniej {n} pola.|Każde szkło ma co najmniej {n} pól.
+Każde szkło ma {n} pole.|Każde szkło ma najwyżej {n} pola.|Każde szkło ma najwyżej {n} pól.
+Każde szkło jest prostokątem.
+Żadne szkło nie jest prostokątem.
+Każde szkło ma jeden z tych kształtów, obrócony lub odbity.
+Stykające się szkła mają różne kształty.
+Każde szkło zawiera po jednym z każdego symbolu.
+Każde szkło zawiera tylko jeden symbol, liczbę lub znak.
+Wszystkie szkła mają ten sam kształt.
+Żadne dwa szkła nie mają tego samego kształtu.
+Stykające się szkła mają różną wielkość.
+Linie ołowiu nigdy się nie krzyżują. Mogą się spotkać trzy, ale nie cztery.
+W jednym punkcie spotykają się dwa lub cztery ołowie, nigdy trzy. Rama się liczy.
+Liczba to wielkość szkła, w którym stoi.
+Mały kształt to kształt szkła, w którym stoi.
+Każda liczba podaje, ile pól tego szkła leży dalej w tę stronę.
+Znak pokazuje ołów wokół swojego pola, w dowolnym obrocie.
+Liczba narożna podaje, ile szkieł się tam spotyka.
+Ten sam kształt po obu stronach znaku.
+Różne kształty po obu stronach znaku.
+Szeroki koniec znaku zwrócony jest do większego szkła.
+Liczba to różnica wielkości po obu stronach ołowiu.
+#
+Ten ołów urywa się. Musi rozdzielać dwa szkła.
+To szkło ma {have} pole, a powinno mieć {n}.|To szkło ma {have} pola, a powinno mieć {n}.|To szkło ma {have} pól, a powinno mieć {n}.
+To szkło ma {have} pole. Powinno mieć od {lo} do {hi}.|To szkło ma {have} pola. Powinno mieć od {lo} do {hi}.|To szkło ma {have} pól. Powinno mieć od {lo} do {hi}.
+To szkło ma {have} pole, a powinno mieć co najmniej {n}.|To szkło ma {have} pola, a powinno mieć co najmniej {n}.|To szkło ma {have} pól, a powinno mieć co najmniej {n}.
+To szkło ma {have} pole, a może mieć najwyżej {n}.|To szkło ma {have} pola, a może mieć najwyżej {n}.|To szkło ma {have} pól, a może mieć najwyżej {n}.
+To szkło nie jest prostokątem.
+To szkło jest prostokątem.
+Tego kształtu nie ma w banku.
+Te dwa się stykają i mają ten sam kształt.
+To szkło musi mieć dokładnie jeden z każdego symbolu.
+To szkło zawiera {have} symbol lub znak, a powinien być jeden.|To szkło zawiera {have} symbole lub znaki, a powinien być jeden.|To szkło zawiera {have} symboli lub znaków, a powinien być jeden.
+Te dwa szkła mają różne kształty.
+Te dwa szkła mają ten sam kształt.
+Te dwa się stykają i mają tę samą wielkość.
+W tym narożniku krzyżują się cztery ołowie.
+W tym punkcie spotykają się trzy ołowie.
+To szkło ma {have} pole, a liczba mówi {n}.|To szkło ma {have} pola, a liczba mówi {n}.|To szkło ma {have} pól, a liczba mówi {n}.
+To szkło nie pasuje do swojego małego kształtu.
+Kompas mówi {n} {side}. To szkło ma {have}.
+Ołów wokół tego pola nie pasuje do znaku.
+Spotyka się tu {have} szkło, a narożnik mówi {n}.|Spotykają się tu {have} szkła, a narożnik mówi {n}.|Spotyka się tu {have} szkieł, a narożnik mówi {n}.
+Te dwa muszą mieć ten sam kształt.
+Te dwa muszą mieć różne kształty.
+Szeroki koniec musi być zwrócony do większego szkła.
+Różnica wynosi {have}, a ołów mówi {n}.
+#
+Policz symbole jednego rodzaju, a dowiesz się, ile szkieł ma kwatera.
+Liczy się wszystko, co narysowano w polu, więc wiesz, ile szkieł ma kwatera. Znaki na ołowiu i w narożnikach się nie liczą.
+Licz ramę jak ołów. Znak mówi, ile boków jest zamkniętych i czy dwa zamknięte boki się stykają, czy leżą naprzeciw siebie. Nigdy nie mówi, jak jest obrócony.
+Obrócone i odbite kopie to ten sam kształt. Szkła, które nie stykają się bokiem, mogą się powtarzać.
+Ołów pod znakiem jest stały. Obrócone i odbite kopie to ten sam kształt.
+Ołów pod znakiem jest stały. Szkła mogą mieć tę samą wielkość.
+Ołów pod znakiem jest stały.
+Ołów pod znakiem jest stały. Zero oznacza równą wielkość.
+Narożnika dotykają cztery pola, więc liczba wynosi od 1 do 4.
+Pomyśl o ceglanym murze: spoiny kończą się na następnej warstwie. Tam, gdzie witraż ma wewnętrzny narożnik, rama liczy się jak dwa ołowie.
+Ołów nigdy nie może się kończyć na ramie, więc każda linia zamyka się w pętlę.
+Pojedyncze pole jest prostokątem, prosty pasek też.
+Górna liczba podaje wszystkie pola szkła leżące w wyższych rzędach, nie tylko te wprost powyżej. Strona bez liczby może mieć ich dowolnie wiele.
+Obrócone i odbite kopie to ten sam kształt.
+#
+Pierwsze Wyspy
+Zielone Płycizny
+Stare Miasto
+Dzikie Rubieże
+Zimowa Półka
+Wysoka Huta Szkła
+#
+Przystań
+Różany Ogród
+Klify Palisady
+Bliźniacze Iglice
+Obserwatorium
+Katedra Korony
+Nabrzeże Strzebli
+Wzgórze Naparstka
+Krzywy Las
+Wrzosowisko Kurka
+Wyspa Kamiennego Kręgu
+Schody w Sadzie
+Ogrody Strzyżyka
+Zaułek Bednarzy
+Targ Łupkowy
+Podwórze Ślusarza
+Taras Kamieniarzy
+Ulica Świec
+Dom Luster
+Pstry Jarmark
+Bliźniacze Czaple
+Dziwne Kamienie
+Straż na Mokradłach
+Pęknięty Jaz
+Przechylone Bagno
+Rachunek Przewoźnika
+Pusty Kurhan
+Kłótliwe Sosny
+Szronowy Spad
+Grań Kociołka
+Długa Noc
+Lodowy Port
+Zamarznięty Jarmark
+Stopiony Piasek
+Dom Dmuchacza
+Ulica Ołowiana
+Kreślarski Strych
+Rubinowy Piec
+Rusztowanie
+Ostatni Witraż
+#
+Wielkości i prostokąty
+Symbole
+Obrysy i kształty
+Takie same i różne
+Porównywanie szkieł
+Wszystko razem
+Szkła o najmniejszej wielkości
+Szkła o największej wielkości
+Bez prostokątów
+Kompas
+Ołów w pętlach
+Liczby, które liczą
+Po jednym z każdego symbolu
+Tylko prostokąty
+Kształty z banku
+Kształty na widoku
+Bez krzyżowania ołowiu
+Jeden znak na szkło
+Wszystkie szkła takie same
+Żadne dwa takie same
+Pary po obu stronach ołowiu
+Obcy po obu stronach ołowiu
+Narożniki i wieże
+Obrysy
+Większe i mniejsze
+Różnica
+Sąsiedzi innej wielkości
+Sąsiedzi innego kształtu
+Dokładna wielkość
+Między dwiema wielkościami
+Samotne znaki i narożniki
+Kompas, pętle i wagi
+Podobne i różne
+Liczby naprzeciw siebie
+Krzywe kształty i symbole
+Jak mogą się spotkać ołowie
+Kształty i im podobne
+Każda wielkość, żadne dwa takie same
+Największe kwatery
+Wszystko, czego się uczysz
+#
+Wiatraczek
+Wiatrak
+Bączek
+Róża wiatrów
+Cztery grządki
+Jeden znak
+Ceglany mur
+Motyl
+Cztery bramy
+Zamek
+Cztery buty
+Bliźniaki
+Po jednym z każdego
+Dwie iglice
+Tarcza
+W dół zbocza
+Dwa osobno
+Półksiężyc
+Zaćmienie
+Rozdroże
+#
+Drzwi kaplicy
+Narzuta
+Wielka rozeta
+Nawa
+Krużganek
+Kotwica
+Molo
+Krab
+Przegrzebek
+Koło ratunkowe
+Pełne sieci
+Rozgwiazda
+Pstrąg
+Stare światło
+Falochron
+Naparstek
+Szpula
+Rękawica
+Szpulka nici
+Cztery kieszenie
+#
+Koszula
+Poduszka do szpilek
+Mucha
+Guzik
+Cztery guziki
+Nożyczki
+Jeżyny
+Ślimak
+Liść dębu
+Krzywe gałązki
+Żołądź
+Krzywe drzewo
+Muchomor
+Toporek
+Jeż
+Płomykówka
+Korzeń i gałąź
+Strzała
+Skrzynka kompasu
+Latawiec
+#
+Cztery wiatry
+Jedna igła
+Dwie igły
+Drogowskaz
+Kołowrót
+Północ i południe
+Kurek na dachu
+Kogut
+Chmura
+Oko
+Dzwonek
+Dwa stawy
+Schody
+Prasa do cydru
+Drabina
+Jabłko
+Jabłoń
+Brama sadu
+Gruszka
+Skrzynka z siewkami
+#
+Dzban
+Spady
+Ul
+Wiśnie
+Serce
+Przebiśnieg
+Strzyżyk
+Biedronka
+Konewka
+Tulipan
+Wianek
+Furtka ogrodu
+Poidło dla ptaków
+Stos beczek
+Stół warsztatowy
+Kufel
+Beczka
+Wózek
+Skrzynia
+Okiennice
+#
+Obręcze
+Podłoga z desek
+Cztery skrzynki
+Bochenek
+Markiza
+Długie i krótkie
+Stół do domina
+Chleb i bułki
+Ser
+Cztery stragany
+Mosiężne odważniki
+Sprzedawca ryb
+Stragan
+Klucz
+Koło zębate
+Podwójny zamek
+Zasuwka
+Kłódka
+Klucz główny
+Zapadki
+#
+Wytrych
+Zawias
+Dziurka od klucza
+Pęk kluczy
+Cztery klucze
+Rygiel
+Komin
+Kaplica
+Kamienny most
+Przypora
+Suchy mur
+Blanki
+Jodełka
+Donżon
+Dom bramny
+Świeca
+Gasidło
+Latarnia uliczna
+Lampion
+Wieniec świec
+#
+Żyrandol
+Płomień
+Oświetlone okna
+Siedzisko w oknie
+Wosk i knot
+Nocna straż
+Filiżanki do pary
+Klepsydra
+Odbicie
+Lusterko
+Stare lustro
+Parawan
+Maska
+Sala luster
+Echo
+Osiem luster
+Lizak
+Bęben
+Kręgiel
+Rzut do kokosa
+#
+Arlekin
+Koń z karuzeli
+Balon
+Namiot
+Czapla
+Cztery jaja
+Staw
+Jajko
+Dwa wzgórza
+Pałka wodna
+Para trzcin
+Uderzenie skrzydeł
+Bliźniacze gniazda
+Lustrzane jezioro
+Pole głazów
+Runa
+Kamyk
+Dwa kręgi
+Kopczyk kamieni
+Niedobrani sąsiedzi
+#
+Menhir
+Przerwany krąg
+Trylit
+Czworo obcych
+Luneta
+Latarnia morska
+Ogień sygnałowy
+Sowa
+Bocianie gniazdo
+Chata z trzciny
+Grobla
+Węgorz
+Wir
+Pęknięta tama
+Młynówka
+Śluza
+Przelew
+Koło wodne
+Żaba
+Jaz
+#
+Ważka
+Tonące kamienie
+Przechylona waga
+Bagienna lampa
+Równowaga
+Huśtawka
+Pod górę
+Ropucha
+Skrzydła smoka
+Ciężki środek
+Wydra
+Wiosło
+Cumowisko
+Pomost
+Moneta
+Równa stępka
+Lilia wodna
+Zmarszczka na wodzie
+Jeszcze cztery
+Prom
+#
+Most płatny
+Budka z biletami
+Dwa wiosła
+Kilof
+Jaskinia
+Borsuk
+Nietoperz
+Kryształ
+Kopiec
+Skrzynka z kośćmi
+Ćma
+Wysokie jodły
+Szyszka
+Dwie sosny
+Ośnieżone gałęzie
+Wiewiórka
+Sanki
+Gwiazda
+Szronowa paproć
+Łyżwa
+#
+Pierwszy płatek
+Bałwan
+Para rękawic
+Okap
+Szron
+Trójki
+Gęś
+Dym z komina
+Miska
+Trzy lub cztery
+Taca do herbaty
+Szynka
+Piec
+Czajnik
+Ścieżka granią
+Gorące płyty
+Nocny marek
+Siedem gwiazd
+Kometa
+Śpiący dom
+#
+Samotna gwiazda
+Zorza polarna
+Pełnia księżyca
+Bliźniacze lampy
+Wschód księżyca
+Łódź pilota
+Cuma
+Foka
+Pak lodowy
+Gwiazda wiatrów
+Światło portu
+Kra
+Wieloryb
+Igła kompasu
+Rampa
+Statek w lodzie
+Zamarznięte koło
+Cztery rękawice
+Konik zabawka
+Jarmarczny krąg
+#
+Estrada
+Papierowa korona
+Papierowe lampiony
+Śnieżna kula
+Zjeżdżalnia
+Lodowa zjeżdżalnia
+Lodowa maska
+Kręgle
+Karuzela
+Palenisko
+Miechy
+Topiony pierścień
+Wysoka szklanka
+Szufla
+Sterta piasku
+Cztery wydmy
+Podwójna miara
+Butelka
+Piszczel hutnicza
+Wazon
+#
+Karafka
+Puchar
+Flakon
+Cztery oddechy
+Szklane kulki
+Bańka
+Para butelek
+Ołowiany krzyż
+Trójliść
+Szkło w romby
+Czteroliść
+Plecionka
+Wiązanie wozówkowe
+Krata
+Gęsie pióro
+Papierowy wachlarz
+Pędzel malarski
+Kałamarz
+Otwarta książka
+Kleks
+#
+Zwój
+Kalka
+Zwinięte plany
+Miecz
+Oszlifowany klejnot
+Drzwi pieca
+Feniks
+Korona
+Belki poprzeczne
+Bloczek
+Kręte schody
+Rusztowania
+Jeleń
+Kościół klasztorny
+Lew
+Wysokie okno
+Pamiątka
+Gołąb
+Kamienny maswerk
+Kielich
+#
+Drzewo życia
+Promienie słońca
+Baranek
+Wielkie drzwi

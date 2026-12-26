@@ -16,6 +16,7 @@ var _swallow := false  # the finger that cut the dive short does not also paint
 
 
 func _ready() -> void:
+	_speak()
 	theme = Kit.theme()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	world = World.new()
@@ -31,6 +32,13 @@ func _ready() -> void:
 	Save.look_changed.connect(_change_look, CONNECT_DEFERRED)
 	_apply_quality()
 	Reader.enter.call_deferred(_title)
+
+
+func _speak() -> void:
+	Words.speak(Save.settings.language)
+	Kit.dress()
+	Levels.name_panes()
+	Reader.change_voice()
 
 
 func _make_hud() -> void:
@@ -65,6 +73,8 @@ func _apply_quality() -> void:
 ## Builds what is on screen again with the new text size, hand or contrast. A pane keeps
 ## its undo history, and the settings stay open where they were.
 func _change_look() -> void:
+	if Words.tongue != Save.settings.language:
+		_speak()
 	theme = Kit.theme()
 	var at := -1
 	for s: Sheet in get_tree().get_nodes_in_group("sheets"):
@@ -83,7 +93,8 @@ func _change_look() -> void:
 		_make_title()
 	elif _page is PuzzleScreen:
 		var old := _page as PuzzleScreen
-		_open_puzzle(old.pane, old.heading, old.place, old.custom, old.state)
+		var title := old.heading if old.custom else Levels.island_name(old.pane.island)
+		_open_puzzle(old.pane, title, old.pane.title, old.custom, old.state)
 	if at >= 0:
 		SettingsSheet.open(self, at, true)
 
@@ -207,7 +218,7 @@ func _dive_to(id: String) -> void:
 		return
 	world.active = false
 	hud.visible = false
-	_coming = _ready_page(Levels.pane(id), false, Levels.ISLANDS[Levels.panes[id].island].name, Levels.panes[id].title)
+	_coming = _ready_page(Levels.pane(id), false, Levels.island_name(Levels.panes[id].island), Levels.panes[id].title)
 	_coming.modulate.a = 0.0
 	_coming.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
 	_diving = id
@@ -291,13 +302,13 @@ func _show_world() -> void:
 	hud.visible = true
 	hud.refresh()
 	Sound.outside(true)
-	Reader.enter(hud, "%s. %s" % [hud._place.text, hud._count.text])
+	Reader.enter(hud, Words.sentences([hud._place.text, hud._count.text]))
 	_remember_place()
 	if opening >= 0:
 		Save.write()
 	world.show_.play(here, won, stage, opening if opening == here + 1 else -1, finale)
 	if opening >= 0 and opening != here + 1:
-		hud.say("The bridge to %s is open." % Levels.ISLANDS[opening].name, 5.0)
+		hud.say(Words.fill("The bridge to {island} is open.", {"island": Levels.island_name(opening)}), 5.0)
 
 
 func open_pane(id: String) -> void:
@@ -305,7 +316,7 @@ func open_pane(id: String) -> void:
 	_last_pane = id
 	if p.hidden:
 		Save.found[id] = true
-	_open_puzzle(p, Levels.ISLANDS[p.island].name, p.title, false)
+	_open_puzzle(p, Levels.island_name(p.island), p.title, false)
 
 
 func _open_puzzle(p: Pane, title: String, place: String, custom: bool, kept: BoardState = null) -> void:
@@ -323,7 +334,7 @@ func _open_puzzle(p: Pane, title: String, place: String, custom: bool, kept: Boa
 	s.enter(kept == null, dived)
 	if kept == null:
 		var rules := p.active_types().map(func(t: String) -> String: return RuleBook.describe(t, p.rule(t)))
-		Reader.enter(s, "%s. %s. %s" % [title, Levels.pane_text(p.id) if not custom else "Number " + p.number(), " ".join(rules)])
+		Reader.enter(s, Words.sentences([title, Levels.pane_text(p.id) if not custom else Words.fill("Number {number}", {"number": p.number()})] + rules))
 
 
 ## Builds the page of a pane, with the island that lies round it.
@@ -370,7 +381,7 @@ func _open_editor(d: Dictionary) -> void:
 
 func _play_custom(d: Dictionary) -> void:
 	var p := Pane.from_dict(d)
-	_open_puzzle(p, p.title if p.title else "Untitled pane", "", true)
+	_open_puzzle(p, p.title if p.title else Words.of("Untitled pane"), "", true)
 
 
 func _leave_page() -> void:

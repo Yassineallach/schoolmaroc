@@ -57,6 +57,7 @@ func _build(title: String) -> void:
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_label.clip_text = true
 	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	name_label.resized.connect(func() -> void: Kit.fit_words(name_label, 48, name_label.size.x))
 	head.add_child(name_label)
 	var x := IconButton.make("close", "Close", false)
 	x.ink = Kit.INK

@@ -1,0 +1,871 @@
+#
+Bulutların üstündeki pencereler kırık. Yeni cam kes ve kurşunla çerçevele.
+Onarmaya devam et
+İlk vitrayı onar
+Atölye
+Ayarlar
+Günlük
+Dil
+Ses
+Müzik
+Sesler
+Rüzgâr
+Titreşim
+Çizerken kısa bir tık.
+Azalt
+Artır
+Açık
+Kapalı
+#
+Yardım
+Hataları göster
+Kısa bir aradan sonra.
+Vitrayda
+Yalnız kurallar
+Uyan parçaları aydınlat
+Doğru parçalar parlar, tutan kurallar işaret alır.
+Denetle düğmesi
+Hâlâ doğru yolda olup olmadığını söyler.
+Kareleri say
+Parçanın boyu parmağının üstünde belirir.
+Yeni parçaları renklendir
+Kestiğin her parça kendi camını alır.
+Cam
+Renkler
+Berrak, renk körlüğüne uygundur.
+Cam üstünde desenler
+Her renk kendi işaretini alır.
+#
+Rahatlık
+Yazı boyu
+Solak
+Her ekranın iki yanını değiştirir.
+Hareketi azalt
+Kayma, parıltı ve süzülme olmaz.
+Yüksek kontrast
+Daha parlak çizgiler ve düğme çerçeveleri.
+Sesli oku
+Oyun konuşur. Orada ne olduğunu duymak için parmağını kaydır, kullanmak için iki kez dokun.
+Performans
+Ada kalitesi
+Düşük olan pili korur.
+Pil
+Dengeli
+En iyi
+Saniyedeki kare
+Ekran sınırı
+#
+İlerlemen
+Yedek kopyala
+Yedeği geri yükle
+İlerlemeyi sil
+Emeği geçenler
+Ada modelleri: Quaternius. Kahramanın nefes alışı, Ian Mason, Sebastian Starke ve Taku Komura'nın 100STYLE hareket kaydından CC BY 4.0 lisansıyla uyarlandı (doi.org/10.5281/zenodo.8127870). Kısaltıldı ve döngü olacak şekilde yumuşatıldı.
+Yedek kopyalandı
+Onu bir nota ya da kendine bir mesaja yapıştır. Vitraylarını ve renklerini tutar, ayarlarını tutmaz.
+Önce yedek metnini kopyala, sonra buraya yapıştır. Bu telefondaki ilerlemenin yerini alır.
+Yedek metni
+İlerlememi değiştir
+Bu tam bir yedek değil. Metin {start} ile başlar ve boşluk içermez.
+İlerleme silinsin mi?
+Onarılan her vitray yeniden boşalır ve ilk adada başlarsın. Kendi atölye vitrayların ve bu ayarlar kalır. Geri isteyebileceksen önce bir yedek kopyala.
+Kalsın
+Sil
+Kapat
+Geri
+#
+Sonraki vitraya git
+Gizli bir vitray buldun.
+{have}/{n} vitray
+Büyük pencere: {island}
+Ada
+Vitray {n}
+Gizli vitray
+Zorluk: {rating}
+numara {number}
+Numara {number}
+Onarıldı, numara {number}
+onarıldı
+başlandı
+başlanmadı
+Başlanmadı
+Sürüyor
+Yeniden parlıyor
+Gümüş
+Altın
+Gümüş: görünen her vitray.
+Altın: gizli vitraylar da dâhil.
+#
+Adaya dön
+Sıradaki çözülmemiş
+{chapter}: {have}/{n} vitray onarıldı.
+Toplam {have}/{all}.
+Bu bölümde ötede {n} ada daha var.
+{island}: köprüyü açmak için {n} vitray daha onar.
+Vitrayları göster
+Vitrayları göster: {island}
+Berrak, 1 ve 2
+Kehribar, 3 ile 5 arası
+Yakut, 6 ve 7
+{n} gizli vitray henüz bulunmadı.
+Buraya git
+Git: {island}
+Pencereyi gör: {island}
+Pencereyi gör
+Sonraki pencere
+#
+Köprü açıldı: {island}.
+Köprü açıldı: {island}. Yeni bir bölüm başlıyor: {chapter}.
+Büyük pencere yeniden parlıyor: {island}.
+Görünen her vitray yerinde. Pencere gümüşe dönüyor: {island}.
+Gizli vitraylar da yerinde. Pencere altına dönüyor: {island}.
+Bütün büyük pencereler aydınlandı. Emeğin için teşekkürler, cam ustası.
+#
+Kurşun döşemek için ızgara boyunca sürükle. Eklemek ya da kaldırmak için bir çizgiye dokun.
+Parça boyamak için kareler üzerinde, kurşun döşemek için bir çizgi boyunca sürükle.
+Yakınlaştırmak için iki parmağını aç.
+Cam renklerini göster
+İkisi
+Kurşun
+Fırça
+Not
+Geri al
+Yinele
+Denetle
+İlerlemeyi denetle
+İşaret {mark}
+Her parçaya yeni renk
+Silgi
+Bütün vitrayı göster
+Daha fazlası: {pane}
+Şimdilik {have}/{n} parça uyuyor.
+#
+Henüz denetlenecek bir şey yok.
+Bu vitray denetlenemeyecek kadar açık. Kurallara aykırı hatalar yine de görünür.
+Şimdiye kadar her şey doğru.
+Göster
+Bir şey doğru değil.
+Geri dön
+Bu kurşunun yeri burası değil.
+Bu kurşunların yeri burası değil.
+Bu kareler farklı parçalara ait.
+Geri dön, bunu ve ardından gelen her şeyi geri alır.
+Hatadan öncesine dönüldü. Yinele hepsini geri getirir.
+Çözüm aranıyor.
+#
+Vitray onarıldı
+Camını değiştirmek için bir parçaya dokun.
+Sonraki vitray
+Atölyeye dön
+Bütün pencere aydınlandı. Bu adada {n} gizli vitray daha var.
+Bütün pencere aydınlandı, gizli vitraylar da.
+{n} tane daha, köprü açılacak: {island}.
+Büyük pencere yeniden parlıyor.
+Numarası {number}. Aynı numara herkese aynı vitrayı verir.
+Bu vitraya baştan başla
+Bunu geri alabilirsin.
+Yeni kural
+Uyuyor
+Bozuyor
+Vitraya dön
+Örnek göster
+Şimdilik tutuyor
+Bozuldu
+#
+Yeni vitray
+Kod yapıştır
+Henüz kendi vitrayın yok. Bir tane yap ya da sana gönderilen bir kodu yapıştır.
+Tek çözüm, sınandı.
+Henüz sınanmadı.
+Onu onardın.
+Oyna
+Düzenle
+Paylaş
+Sil
+Adsız vitray
+Kod kopyalandı
+Onu birine gönder. Kendi Atölyesine yapıştırınca bu vitrayı alır.
+Vitray kodu
+Bu vitrayı ekle
+Bu tam bir vitray kodu değil. Kodlar LEAD1. ile başlar ve boşluk içermez.
+Bu vitray silinsin mi?
+“{pane}” bu telefondan silinecek. Paylaştığın kopyalar çalışmayı sürdürür.
+Sil
+#
+Vitraya ad ver
+Vitray adı
+Dış hat
+İpuçları
+Kurallar
+Sına
+Sınanıyor
+Kaydet ve oyna
+Önce bitmiş vitrayı çiz. İpuçları değerlerini ondan okur.
+Pencerenin dışında bırakmak için bir kareye dokun.
+En
+Boy
+Kareler
+En az
+En çok
+İpucu koymak için vitraya dokun. Kaldırmak için yeniden dokun.
+Bir vitray en çok {n} kare alır.
+Pencere tek parça kalmalı.
+{n} ipucu artık doğru değildi, kaldırdım.
+#
+İkizler, aynı biçimde iki parça arasında kurşun ister.
+Delta, iki farklı biçim arasında kurşun ister.
+Bu işaret, farklı boyda parçalar arasında kurşun ister.
+Bu işaret, iki parça arasında kurşun ister.
+Biçimler en çok 8 karelik parçaları gösterebilir.
+Köşe sayısı dört yanında da cam ister.
+Kurallar: {rules}.
+Kural yok. İpuçları tek başına yetebilir.
+Önce kurşun döşe, vitrayın en az iki parçası olsun.
+Kurşunun bir kuralı bozuyor.
+İkinci bir çözüm aranıyor.
+Vitray değişti, sınama durdu.
+Tam olarak tek çözüm. Bu vitray paylaşılmaya hazır.
+Birden çok çözüm var. Bir ipucu ya da kural ekle.
+Bu kurallara uyan çözüm yok.
+Bu telefonda sınamak için çok fazla olasılık var. Parça boyunu Kesinlik ya da Aralık ile sınırla.
+#
+Sayı
+Biçim
+Köşe
+Daha büyük
+Boy farkı
+Daire
+Kare biçimi
+Üçgen
+Baklava
+#
+Sesli okuma açık. Orada ne olduğunu duymak için parmağını kaydır. Kullanmak için iki kez dokun. İlerlemek için sağa ya da sola hızlıca kaydır. Bunu Ayarlar'da, Rahatlık altında kapatabilirsin.
+Şu anda kullanılamıyor
+Vitray
+Vitray, eni {wide}, boyu {high}. Her kareyi duymak için parmağını üzerinde kaydır.
+boş
+metin alanı
+seçili
+seçili değil
+düğme
+#
+sağ
+alt
+sol
+üst
+sol üst
+sağ üst
+sol alt
+sağ alt
+Satır {row}, sütun {column}
+{glass}, {n} karelik parça
+Boş
+Kurşun: {sides}
+Not {mark}
+Hata olarak işaretli
+Şunun sağındaki çizgi: satır {row}, sütun {column}
+Şunun altındaki çizgi: satır {row}, sütun {column}
+Sabit kurşun
+Kurşun yok
+Vitrayın dışı
+Bu kurşun sabit
+Parça bitti, {n} kare
+Arada sabit kurşun var, bu yüzden bu yeni bir parça.
+#
+Simge: {symbol}
+Küçük biçim: {rows}
+kare
+boşluk
+Kurşun işareti, {n}
+Pusula: {counts}
+Köşe sayısı {n}
+Aynı biçim işareti, {side}
+Farklı biçim işareti, {side}
+Boy işareti, {side}: büyük parça bu yanda
+Boy işareti, {side}: büyük parça öteki yanda
+Boy farkı {n}, {side}
+sağında
+altında
+solunda
+üstünde
+#
+Berrak
+Kehribar
+Yakut
+Mücevher
+Alacakaranlık
+Çayır
+#
+Safir
+Zümrüt
+Ametist
+Petrol mavisi
+Gül
+Yosun
+Pas
+Arduvaz
+Bal
+Eğrelti
+Erik
+Lagün
+Kil
+Liken
+Gelincik
+Peygamber çiçeği
+Düğün çiçeği
+Yonca
+Leylak
+Nane
+Çiçek
+Misket limonu
+Tuğla
+Kobalt
+Bakır
+Çam
+Patlıcan
+Gökyüzü
+Pembe
+Limon
+#
+Kesinlik
+Aralık
+En az boy
+En çok boy
+Dikdörtgen
+Dikdörtgen değil
+Biçim bankası
+Karışım
+Gül pencere
+Yalnızlık
+Eş
+Eş değil
+Boy ayrımı
+Tuğla örgü
+Halkalar
+Pusula
+Alan sayısı
+Poliomino
+Şarampol
+Gözcü kulesi
+İkizler
+Delta
+Eşitsizlik
+Fark
+Gevşek kurşun
+#
+Her parça tam {n} karedir.
+Her parça {lo} ile {hi} kare arasındadır.
+Her parça en az {n} karedir.
+Her parça en çok {n} karedir.
+Her parça bir dikdörtgendir.
+Hiçbir parça dikdörtgen değildir.
+Her parça bu biçimlerden biridir, dönmüş ya da ters çevrilmiş olabilir.
+Birbirine değen parçaların biçimi farklıdır.
+Her parçada her simgeden bir tane bulunur.
+Her parçada yalnız bir simge, sayı ya da işaret bulunur.
+Bütün parçaların biçimi aynıdır.
+Hiçbir iki parçanın biçimi aynı değildir.
+Birbirine değen parçaların boyu farklıdır.
+Kurşun çizgileri asla kesişmez. Üçü buluşabilir, dördü buluşamaz.
+Bir noktada iki ya da dört kurşun buluşur, asla üç değil. Çerçeve de sayılır.
+Bir sayı, parçasının boyudur.
+Küçük bir biçim, parçasının biçimidir.
+Her sayı, parçasının o yönde daha ötede kalan karelerini sayar.
+İşaret, karesinin çevresindeki kurşunu herhangi bir dönüşle gösterir.
+Köşe sayısı, orada buluşan parçaları sayar.
+İşaretin iki yanında aynı biçim vardır.
+İşaretin iki yanında farklı biçimler vardır.
+İşaretin geniş ucu büyük parçaya bakar.
+Sayı, kurşunun iki yanı arasındaki boy farkıdır.
+#
+Bu kurşun yarıda kalıyor. İki parçayı ayırmalı.
+Bu parça {have} kare, {n} olmalı.
+Bu parça {have} kare. {lo} ile {hi} arasında olmalı.
+Bu parça {have} kare, en az {n} olmalı.
+Bu parça {have} kare, en çok {n} olabilir.
+Bu parça dikdörtgen değil.
+Bu parça bir dikdörtgen.
+Bu biçim bankada yok.
+Bu ikisi birbirine değiyor ve biçimleri aynı.
+Bu parçada her simgeden tam bir tane olmalı.
+Bu parçada {have} simge ya da işaret var, bir tane olmalı.
+Bu iki parçanın biçimi farklı.
+Bu iki parçanın biçimi aynı.
+Bu ikisi birbirine değiyor ve boyları aynı.
+Bu köşede dört kurşun kesişiyor.
+Bu noktada üç kurşun buluşuyor.
+Bu parça {have} kare, sayısı {n} diyor.
+Bu parça küçük biçimine uymuyor.
+Pusula diyor ki: {n} {side}. Bu parçada {have} var.
+Bu karenin çevresindeki kurşun işaretine uymuyor.
+Burada {have} parça buluşuyor, köşe {n} diyor.
+Bu ikisinin biçimi aynı olmalı.
+Bu ikisinin biçimi farklı olmalı.
+Geniş uç büyük parçaya bakmalı.
+Aralarındaki fark {have}, kurşun {n} diyor.
+#
+Bir tür simgeyi say, vitrayın kaç parça olduğunu bilirsin.
+Kare içine çizilen her şey sayılır, böylece vitrayın kaç parça olduğunu bilirsin. Kurşundaki ve köşelerdeki işaretler sayılmaz.
+Çerçeveyi kurşun say. İşaret, kaç kenarın kapalı olduğunu ve iki kapalı kenarın değdiğini mi yoksa karşılıklı mı durduğunu söyler. Ne yöne döndüğünü asla söylemez.
+Dönmüş ve ters çevrilmiş kopyalar aynı biçim sayılır. Kenardan değmeyen parçalar tekrar edebilir.
+İşaretin altındaki kurşun sabittir. Dönmüş ve ters çevrilmiş kopyalar aynı biçim sayılır.
+İşaretin altındaki kurşun sabittir. Parçaların boyu yine de aynı olabilir.
+İşaretin altındaki kurşun sabittir.
+İşaretin altındaki kurşun sabittir. Sıfır, eşit boy demektir.
+Bir köşeye dört kare değer, bu yüzden sayı 1 ile 4 arasındadır.
+Bir tuğla duvar düşün: derzler sonraki sırada durur. Pencerenin iç köşesi olan yerde çerçeve iki kurşun sayılır.
+Bir kurşun asla çerçevede bitemez, bu yüzden her çizgi bir halkaya kapanır.
+Tek bir kare dikdörtgendir, düz bir çubuk da öyle.
+Üstteki sayı, parçanın daha yüksek satırlardaki bütün karelerini sayar, yalnız tam üstündekileri değil. Sayısız bir yan herhangi bir sayı alabilir.
+Dönmüş ve ters çevrilmiş kopyalar aynı biçim sayılır.
+#
+İlk Adalar
+Yeşil Sığlıklar
+Eski Şehir
+Yaban Diyarı
+Kış Sekisi
+Yüksek Camhane
+#
+İskele
+Gül Bahçesi
+Şarampol Kayalıkları
+İkiz Kuleler
+Gözlemevi
+Taç Katedrali
+Golyan Rıhtımı
+Yüksük Tepesi
+Eğribüğrü Koru
+Rüzgârgülü Kırı
+Taş Halka Adası
+Meyvelik Basamakları
+Çıtkuşu Bahçeleri
+Fıçıcılar Sokağı
+Arduvaz Pazarı
+Çilingir Avlusu
+Taşçılar Terası
+Mum Sokağı
+Aynalı Ev
+Alacalı Panayır
+İkiz Balıkçıllar
+Tuhaf Taşlar
+Bataklık Nöbeti
+Kırık Bent
+Yatık Bataklık
+Kayıkçının Hesabı
+Oyuk Höyük
+Kavgacı Çamlar
+Kırağı Düşü
+Çaydanlık Sırtı
+Uzun Gece
+Buz Limanı
+Donmuş Panayır
+Kumeriği
+Üfleme Evi
+Kurşun Sokağı
+Çizim Tavanarası
+Yakut Ocağı
+Yapı İskelesi
+Son Pencere
+#
+Boylar ve dikdörtgenler
+Simgeler
+Dış hatlar ve biçimler
+Aynı ve farklı
+Parçaları karşılaştırma
+Hepsi bir arada
+En az boyu olan parçalar
+En çok boyu olan parçalar
+Dikdörtgen yok
+Pusula işi
+Halka olan kurşun
+Sayan sayılar
+Her simgeden bir tane
+Yalnız dikdörtgenler
+Bankadan biçimler
+Görünen biçimler
+Kesişen kurşun yok
+Parça başına bir işaret
+Bütün parçalar eş
+Hiçbir ikisi eş değil
+Kurşunun iki yanında çiftler
+Kurşunun iki yanında yabancılar
+Köşeler ve kuleler
+Dış hatlar
+Büyük ve küçük
+Fark hesabı
+Başka boyda komşular
+Başka biçimde komşular
+Kesin bir boy
+İki boy arasında
+Yalnız işaretler ve köşeler
+Pusula, halkalar ve teraziler
+Benzer ve benzemez
+Sayılara karşı sayılar
+Eğri biçimler ve simgeler
+Kurşunlar nasıl buluşur
+Biçimler ve benzerleri
+Her boy, hiçbir ikisi eş değil
+En büyük vitraylar
+Öğrendiğin her şey
+#
+Fırıldak
+Yel değirmeni
+Topaç
+Rüzgâr gülü
+Dört tarh
+Tek işaret
+Tuğla duvar
+Kelebek
+Dört kapı
+Kale
+Dört çizme
+Bir çift ikiz
+Her birinden bir
+İki kule
+Kalkan
+Yokuş aşağı
+İkisi ayrı
+Hilal
+Tutulma
+Yol ağzı
+#
+Şapel kapısı
+Yorgan
+Büyük gül pencere
+Kilise orta nefi
+Revak
+Çapa
+Dalgakıran ucu
+Yengeç
+Tarak kabuğu
+Can simidi
+Dolu ağlar
+Denizyıldızı
+Alabalık
+Eski ışık
+Dalgakıran
+Yüksük
+Bobin
+Kışlık eldiven
+İplik makarası
+Dört cep
+#
+Gömlek
+İğnelik
+Papyon
+Düğme
+Dört düğme
+Makas
+Böğürtlenler
+Salyangoz
+Meşe yaprağı
+Eğri dallar
+Meşe palamudu
+Eğri ağaç
+Zehirli mantar
+Küçük balta
+Kirpi
+Peçeli baykuş
+Kök ve dal
+Ok
+Pusula kutusu
+Uçurtma
+#
+Dört rüzgâr
+Tek ibre
+İki ibre
+Yol levhası
+Turnike
+Kuzey ve güney
+Çatı horozu
+Horoz
+Bulut
+Göz
+El çanı
+İki gölcük
+Merdivenler
+Elma presi
+El merdiveni
+Elma
+Elma ağacı
+Meyvelik kapısı
+Armut
+Fide tepsisi
+#
+Testi
+Yere düşen meyve
+Arı kovanı
+Kirazlar
+Kalp
+Kardelen
+Çıtkuşu
+Uğur böceği
+Sulama kabı
+Lale
+Çelenk
+Bahçe kapısı
+Kuş banyosu
+Fıçı yığını
+Çalışma tezgâhı
+Bira kupası
+Fıçı
+El arabası
+Sandık
+Panjurlar
+#
+Çemberler
+Tahta döşeme
+Dört kasa
+Somun
+Tente
+Uzun ve kısa
+Domino masası
+Ekmek ve çörekler
+Peynir
+Dört tezgâh
+Pirinç ağırlıklar
+Balıkçı
+Pazar tezgâhı
+Anahtar
+Dişli çark
+Çifte kilit
+Mandal
+Asma kilit
+Ana anahtar
+Kilit pimleri
+#
+Maymuncuk
+Menteşe
+Anahtar deliği
+Anahtarlık
+Dört anahtar
+Sürgü
+Baca
+Şapel
+Taş köprü
+Payanda
+Kuru duvar
+Mazgallar
+Balıksırtı
+Baş kule
+Kapı kulesi
+Mum
+Mum söndürgeci
+Sokak lambası
+Fener
+Mum halkası
+#
+Avize
+Alev
+Işıklı pencereler
+Pencere önü
+Balmumu ve fitil
+Gece nöbeti
+Eş fincanlar
+Kum saati
+Yansıma
+El aynası
+Eski ayna
+Paravan
+Maske
+Aynalı salon
+Yankı
+Sekiz ayna
+Lolipop
+Davul
+Kuka
+Hindistancevizi atışı
+#
+Harlequin
+Atlıkarınca atı
+Balon
+Çadır
+Balıkçıl
+Dört yumurta
+Gölet
+Yumurta
+İki tepe
+Hasırotu
+Bir çift kamış
+Kanat çırpışı
+İkiz yuvalar
+Ayna göl
+Kaya tarlası
+Runik harf
+Çakıl
+İki halka
+Taş yığını
+Uyumsuz komşular
+#
+Dikili taş
+Kırık halka
+Üç taş anıtı
+Dört yabancı
+Dürbün
+Deniz feneri
+İşaret ateşi
+Baykuş
+Gözcü sepeti
+Kamış kulübe
+Set yolu
+Yılan balığı
+Girdap
+Yıkık baraj
+Değirmen arkı
+Savak
+Taşma kanalı
+Su çarkı
+Kurbağa
+Bent
+#
+Yusufçuk
+Batan taşlar
+Yatık terazi
+Bataklık lambası
+Denge
+Tahterevalli
+Yokuş yukarı
+Kara kurbağası
+Ejderha kanatları
+Ağır orta
+Su samuru
+Kürek
+Bağlama yeri
+Küçük iskele
+Madeni para
+Düz omurga
+Nilüfer
+Dalgacık
+Dört tane daha
+Feribot
+#
+Paralı köprü
+Bilet gişesi
+İki kürek
+Kazma
+Mağara
+Porsuk
+Yarasa
+Kristal
+Höyük
+Kemik kutusu
+Lamba güvesi
+Uzun köknarlar
+Kozalak
+İki çam
+Karlı dallar
+Sincap
+Kızak
+Yıldız
+Buz eğreltisi
+Buz pateni
+#
+İlk kar tanesi
+Kardan adam
+Eldiven çifti
+Saçak
+Kırağı
+Üçerli
+Kaz
+Baca dumanı
+Kâse
+Üç ya da dört
+Çay tepsisi
+Jambon
+Soba
+Çaydanlık
+Sırt yolu
+Sıcak ocaklar
+Gece kuşu
+Yedi yıldız
+Kuyruklu yıldız
+Uyuyan ev
+#
+Yalnız yıldız
+Kutup ışığı
+Dolunay
+İkiz lambalar
+Ay doğuşu
+Kılavuz teknesi
+Palamar
+Fok
+Buz tarlası
+Rüzgâr yıldızı
+Liman ışığı
+Yüzen buz
+Balina
+Pusula ibresi
+Yükleme rıhtımı
+Buza sıkışan gemi
+Donmuş çark
+Dört eldiven
+Oyuncak at
+Panayır halkası
+#
+Bando köşkü
+Kâğıt taç
+Kâğıt fenerler
+Kar küresi
+Kule kaydırağı
+Buz kaydırağı
+Buz maskesi
+Kukalar
+Atlıkarınca
+Eritme ocağı
+Körük
+Erimiş halka
+Uzun bardak
+Kum küreği
+Kum yığını
+Dört kumul
+Çifte ölçek
+Şişe
+Üfleme çubuğu
+Vazo
+#
+Sürahi
+Kadeh
+Matara
+Dört nefes
+Cam misketler
+Baloncuk
+Şişe çifti
+Kurşun haç
+Üç yapraklı süs
+Baklava cam
+Dört yapraklı süs
+Düğüm örgüsü
+Düz örgü
+Kafes
+Tüy kalem
+Kâğıt yelpaze
+Boya fırçası
+Mürekkep hokkası
+Açık kitap
+Leke
+#
+Tomar
+Kopya çizim
+Rulo planlar
+Kılıç
+Yontulmuş mücevher
+Ocak kapısı
+Anka kuşu
+Taç
+Çapraz kirişler
+Makara
+Döner merdiven
+İskele kurulumu
+Erkek geyik
+Manastır kilisesi
+Aslan
+Yüksek pencere
+Hatıra
+Güvercin
+Taş oymalar
+Ayin kadehi
+#
+Hayat ağacı
+Güneş ışınları
+Kuzu
+Büyük kapı

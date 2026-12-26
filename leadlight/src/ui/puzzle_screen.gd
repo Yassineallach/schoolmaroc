@@ -171,6 +171,7 @@ func _share_height() -> void:
 	var need := 0.0
 	for r: RuleRow in _rules.get_children():
 		r.close = false
+		r.size.x = _rule_scroll.size.x  # its height follows from its width
 		need += r.custom_minimum_size.y + 8
 	if need > _rule_scroll.size.y + 8 and not Kit.big():
 		for r: RuleRow in _rules.get_children():
@@ -287,7 +288,7 @@ func _pick_tool(t: String) -> void:
 	var group := ButtonGroup.new()
 	if t == "note":
 		for text in STAMPS:
-			var b := _swatch(grid, group, "Mark " + text, text == board.stamp, func() -> void: board.stamp = text)
+			var b := _swatch(grid, group, Words.fill("Mark {mark}", {"mark": text}), text == board.stamp, func() -> void: board.stamp = text)
 			b.text_mark = text
 		return
 	for c: int in RING:
@@ -297,7 +298,7 @@ func _pick_tool(t: String) -> void:
 			grid.add_child(gap)
 			continue
 		var text: String = {BoardView.AUTO: "New colour for each piece", BoardView.ERASER: "Eraser"}.get(c, "")
-		var b := _swatch(grid, group, text if text else Kit.glass_name(c), c == board.colour, func() -> void:
+		var b := _swatch(grid, group, Words.of(text) if text else Kit.glass_name(c), c == board.colour, func() -> void:
 			board.colour = c
 			_dip())
 		if c >= 0:
@@ -360,9 +361,9 @@ func _refresh_status() -> void:
 	var now := board.tally()
 	if not state.can_undo() and not state.cuts.has(1) and state.brushed.is_empty():
 		# After a few panes everybody knows how, and the rules need the room more.
-		_status.text = ((START if Save.solved.size() < 8 else "") + (" Pinch to zoom." if board.cell_size() < 80 else "")).strip_edges()
+		_status.text = ((Words.of(START) if Save.solved.size() < 8 else "") + (" " + Words.of("Pinch to zoom.") if board.cell_size() < 80 else "")).strip_edges()
 	elif Save.settings.live_check and now.all > 1:
-		_status.text = "%d of %d pieces fit so far." % [now.fit, now.all]
+		_status.text = Words.count("{have} of {n} piece fits so far.|{have} of {n} pieces fit so far.", now.all, {"have": now.fit})
 	else:
 		_status.text = ""
 	_status.visible = _status.text != "" and not _was_solved
@@ -373,6 +374,7 @@ func _refresh_status() -> void:
 
 
 func _say(text: String) -> void:
+	text = Words.of(text)
 	_status.text = text
 	_status.visible = true
 	if get_tree().get_nodes_in_group("sheets").is_empty():
@@ -424,7 +426,7 @@ func _show_marks() -> void:
 		if turn.has(r.type):
 			_frame_rule(r, turn[r.type])
 	if _hunt == 0:
-		_say("%s: %s" % [RuleBook.NAMES[wrong[0].rule], RuleBook.explain(wrong[0])])
+		_say("%s: %s" % [Words.of(RuleBook.NAMES[wrong[0].rule]), RuleBook.explain(wrong[0])])
 
 
 func _frame_rule(r: RuleRow, wait: float) -> void:
@@ -470,7 +472,7 @@ func _on_check() -> void:
 			var what := "This lead does not belong here." if _wrong.edges.size() == 1 else "These leads do not belong here."
 			if _wrong.joined:
 				what = "These cells belong to different pieces."
-			_say(what + (" Go back undoes it and all that followed." if _wrong.step > 0 else ""))
+			_say(Words.sentences([Words.of(what), Words.of("Go back undoes it and all that followed.") if _wrong.step > 0 else ""]))
 		2:
 			var step: int = _wrong.step
 			_drop_hunt()
@@ -532,7 +534,7 @@ func _finish() -> void:
 	var first := not Save.is_solved(pane.id)
 	Save.solved[pane.id] = true
 	_new_stage = first and not custom and Levels.stage(pane.island) > Levels.stage(pane.island, [pane.id])
-	Reader.say("Pane restored. " + _progress_note())
+	Reader.say(Words.sentences([Words.of("Pane restored"), _progress_note()]))
 	glow(1.0, true)
 	_show_done(true)
 	Motion.play(self, "rise", func(k: float) -> void:
@@ -630,18 +632,19 @@ func _progress_note() -> String:
 	if have == ids.size():
 		var secrets := Levels.hidden_ids(i).size() - Levels.solved_count(Levels.hidden_ids(i))
 		if secrets > 0:
-			return "The whole window is lit. %s still hidden on this island." % ("One pane is" if secrets == 1 else "%d panes are" % secrets)
-		return "The whole window is lit, hidden panes included."
+			return Words.count("The whole window is lit. One pane is still hidden on this island.|The whole window is lit. {n} panes are still hidden on this island.", secrets)
+		return Words.of("The whole window is lit, hidden panes included.")
+	var tally := Words.count("{have} of {n} pane|{have} of {n} panes", ids.size(), {"have": have})
 	if have < need and i + 1 < Levels.ISLANDS.size():
-		return "%d of %d panes. %d more open the bridge to %s." % [have, ids.size(), need - have, Levels.ISLANDS[i + 1].name]
-	return ("%d of %d panes. The great window shines again." if _new_stage else "%d of %d panes on this island.") % [have, ids.size()]
+		return Words.sentences([tally, Words.count("{n} more opens the bridge to {island}.|{n} more open the bridge to {island}.", need - have, {"island": Levels.island_name(i + 1)})])
+	return Words.sentences([tally, Words.of("The great window shines again.") if _new_stage else ""])
 
 
 func _open_more() -> void:
 	var s := Sheet.open(self, heading)
 	if not custom:
-		s.body.add_child(Kit.paragraph("%s. Difficulty: %s." % [pane.nick if pane.nick else place, Levels.rating_text(maxi(1, pane.difficulty))], 28))
-	s.body.add_child(Kit.paragraph("Its number is %s. Anyone with the same number has the same pane." % pane.number(), 28, Kit.INK_SOFT))
+		s.body.add_child(Kit.paragraph(Words.sentences([Words.of(pane.nick) if pane.nick else place, Words.fill("Difficulty: {rating}", {"rating": Levels.rating_text(maxi(1, pane.difficulty))})]), 28))
+	s.body.add_child(Kit.paragraph(Words.fill("Its number is {number}. Anyone with the same number has the same pane.", {"number": pane.number()}), 28, Kit.INK_SOFT))
 	var again := Kit.button("Start this pane over")
 	again.pressed.connect(func() -> void:
 		s.close()

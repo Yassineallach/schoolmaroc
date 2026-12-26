@@ -88,7 +88,7 @@ func _init(w: World) -> void:
 		Motion.deal(self, [_place, _count]))
 	world.pane_found.connect(func(_id: String) -> void:
 		refresh()
-		say("You found a hidden pane."))
+		say(Words.of("You found a hidden pane.")))
 	resized.connect(_fit)
 
 
@@ -118,8 +118,8 @@ func _fit() -> void:
 func refresh() -> void:
 	var i := world.island
 	var ids := Levels.visible_ids(i)
-	_place.text = Levels.ISLANDS[i].name
-	_count.text = "%d of %d panes" % [Levels.solved_count(ids, in_flight), ids.size()]
+	_place.text = Levels.island_name(i)
+	_count.text = Words.count("{have} of {n} pane|{have} of {n} panes", ids.size(), {"have": Levels.solved_count(ids, in_flight)})
 	_next.visible = Levels.next_id() != ""
 
 
@@ -130,7 +130,7 @@ func read_at(at: Vector2) -> String:
 	if id:
 		return Levels.pane_text(id)
 	var i := world.window_at(at)
-	return "The great window of " + Levels.ISLANDS[i].name if i >= 0 else "Island"
+	return Words.fill("The great window of {island}", {"island": Levels.island_name(i)}) if i >= 0 else Words.of("Island")
 
 
 func read_act() -> void:

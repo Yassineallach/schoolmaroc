@@ -11,6 +11,7 @@ static func open(from: Node, at := 0, at_once := false) -> Sheet:
 	var s := Sheet.open(main, "Settings", 1160)
 	s.set_meta("settings", true)
 	s.at_once = at_once
+	_group(s, "Language", [_language(main)])
 	_group(s, "Sound", [
 		_volume("Music", "music"), _volume("Sounds", "sounds"), _volume("Wind", "ambience"),
 		_switch("Vibration", "A short tick as you draw.", "vibration")])
@@ -66,14 +67,14 @@ static func _volume(text: String, key: String) -> Control:
 	value.custom_minimum_size.x = Kit.fs(30) * 2.6
 	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var show_value := func() -> void:
-		value.text = "%d%%" % roundi(Save.settings[key] * 100) if Save.settings[key] > 0.01 else "Off"
-	for step: Array in [["minus", -0.1, "Lower "], ["plus", 0.1, "Raise "]]:
-		var b := IconButton.make(step[0], step[2] + text.to_lower(), false)
+		value.text = "%d%%" % roundi(Save.settings[key] * 100) if Save.settings[key] > 0.01 else Words.of("Off")
+	for step: Array in [["minus", -0.1, "Less"], ["plus", 0.1, "More"]]:
+		var b := IconButton.make(step[0], "%s: %s" % [Words.of(text), Words.of(step[2])], false)
 		b.ink = Kit.INK
 		b.pressed.connect(func() -> void:
 			Save.set_setting(key, clampf(snappedf(Save.settings[key] + step[1], 0.1), 0, 1))
 			show_value.call()
-			Reader.say("%s %s" % [text, value.text]))
+			Reader.say("%s %s" % [Words.of(text), value.text]))
 		row.add_child(b)
 		if step[0] == "minus":
 			row.add_child(value)
@@ -97,6 +98,31 @@ static func _reader() -> Control:
 		Reader.greet())
 
 
+static func _language(main: Control) -> Control:
+	var b := Kit.button("")
+	b.text = Words.TONGUES[Words.tongue]
+	b.accessibility_name = "%s: %s" % [Words.of("Language"), b.text]
+	b.pressed.connect(_choose_language.bind(main))
+	return b
+
+
+## Every language under its own name, so that nobody has to read a wrong one to find theirs.
+static func _choose_language(main: Control) -> void:
+	var s := Sheet.open(main, "Language", 1160)
+	var flow := Kit.flow(12)
+	s.body.add_child(flow)
+	for id: String in Words.TONGUES:
+		var b := Kit.button("", "main" if id == Words.tongue else "plain")
+		b.text = Words.TONGUES[id]
+		b.add_theme_font_override("font", Kit.bold_in(id))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size.x = 250
+		b.pressed.connect(func() -> void:
+			s.close()
+			Save.set_setting("language", id))
+		flow.add_child(b)
+
+
 static func _action(text: String, act: Callable) -> Control:
 	var b := Kit.button(text)
 	b.pressed.connect(act)
@@ -113,7 +139,7 @@ static func _paste(main: Control) -> void:
 	var s := Sheet.open(main, "Restore a backup")
 	s.body.add_child(Kit.paragraph("Copy your backup text first, then paste it here. It replaces the progress on this phone."))
 	var box := LineEdit.new()
-	box.accessibility_name = "Backup text"
+	box.accessibility_name = Words.of("Backup text")
 	box.placeholder_text = Save.BACKUP + "..."
 	box.custom_minimum_size.y = 96
 	var clip := DisplayServer.clipboard_get().strip_edges()
@@ -127,7 +153,7 @@ static func _paste(main: Control) -> void:
 	go.pressed.connect(func() -> void:
 		var data := Save.read_backup(box.text)
 		if data.is_empty():
-			error.text = "That is not a whole backup. The text starts with %s and has no gaps." % Save.BACKUP
+			error.text = Words.fill("That is not a whole backup. The text starts with {start} and has no gaps.", {"start": Save.BACKUP})
 			error.visible = true
 			Reader.say(error.text)
 			return

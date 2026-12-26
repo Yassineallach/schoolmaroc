@@ -13,8 +13,8 @@ static func make(title: String, detail: String, on: bool, changed: Callable) -> 
 	t.toggle_mode = true
 	t.button_pressed = on
 	t._slid = 1.0 if on else 0.0
-	t.accessibility_name = title
-	t.accessibility_description = detail
+	t.accessibility_name = Words.of(title)
+	t.accessibility_description = Words.of(detail)
 	t.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	for state in ["normal", "pressed", "hover_pressed"]:
 		t.add_theme_stylebox_override(state, StyleBoxEmpty.new())
@@ -23,7 +23,7 @@ static func make(title: String, detail: String, on: bool, changed: Callable) -> 
 	t._title = Kit.paragraph(title, 30)
 	t._title.add_theme_font_override("font", Kit.bold)
 	t._detail = Kit.paragraph(detail, 25, Kit.INK_SOFT)
-	t._switch = Vector2(44 + Kit.bold.get_string_size("Off", HORIZONTAL_ALIGNMENT_LEFT, -1, Kit.fs(27)).x + 34, maxf(52, Kit.fs(27) * 1.4))
+	t._switch = Vector2(44 + maxf(_wide("On"), _wide("Off")) + 34, maxf(52, Kit.fs(27) * 1.4))
 	for l: Label in [t._title, t._detail]:
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		l.clip_text = true  # or the label keeps the height of an earlier, narrower layout
@@ -35,6 +35,10 @@ static func make(title: String, detail: String, on: bool, changed: Callable) -> 
 		t._slide(v)
 		changed.call(v))
 	return t
+
+
+static func _wide(word: String) -> float:
+	return Kit.bold.get_string_size(Words.of(word), HORIZONTAL_ALIGNMENT_LEFT, -1, Kit.fs(27)).x
 
 
 func _slide(on: bool) -> void:
@@ -67,4 +71,4 @@ func _draw() -> void:
 	draw_style_box(Kit.box(Kit.AMBER if on else Kit.INK, Vector2.ZERO), knob)
 	var c := Kit.IVORY if on else Kit.INK
 	var s := Kit.fs(27)
-	draw_string(Kit.bold, Vector2(r.position.x + (16 if on else 54), size.y / 2 + s * 0.34), "On" if on else "Off", HORIZONTAL_ALIGNMENT_LEFT, -1, s, c)
+	draw_string(Kit.bold, Vector2(r.position.x + (16 if on else 54), size.y / 2 + s * 0.34), Words.of("On" if on else "Off"), HORIZONTAL_ALIGNMENT_LEFT, -1, s, c)

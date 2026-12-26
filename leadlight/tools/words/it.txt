@@ -1,0 +1,871 @@
+#
+Le vetrate sopra le nuvole sono infrante. Taglia vetro nuovo e legalo con il piombo.
+Continua il restauro
+Restaura il primo pannello
+Laboratorio
+Impostazioni
+Diario
+Lingua
+Audio
+Musica
+Suoni
+Vento
+Vibrazione
+Un breve tocco mentre disegni.
+Meno
+Più
+Sì
+No
+#
+Aiuto
+Mostra gli errori
+Dopo una breve pausa.
+Sul pannello
+Solo regole
+Illumina i pezzi giusti
+I pezzi giusti brillano e le regole rispettate ricevono una spunta.
+Pulsante Controlla
+Ti dice se sei sulla strada giusta.
+Conta le caselle
+La grandezza del pezzo appare sopra il dito.
+Colora i pezzi nuovi
+Ogni pezzo tagliato riceve il suo vetro.
+Vetro
+Colori
+Chiaro è adatto al daltonismo.
+Motivi sul vetro
+Ogni colore ha un suo segno.
+#
+Comodità
+Dimensione del testo
+Per mancini
+Scambia i due lati di ogni schermata.
+Meno movimento
+Niente scorrimenti, luccichii e ondeggiamenti.
+Contrasto elevato
+Linee più chiare e una cornice attorno ai pulsanti.
+Lettura ad alta voce
+Il gioco parla. Scorri un dito per sentire cosa c'è, tocca due volte per usarlo.
+Prestazioni
+Qualità delle isole
+Più bassa risparmia batteria.
+Batteria
+Equilibrata
+Massima
+Immagini al secondo
+Limite schermo
+#
+I tuoi progressi
+Copia un backup
+Ripristina un backup
+Cancella i progressi
+Riconoscimenti
+Modelli delle isole di Quaternius. Il respiro dell'eroe è adattato dalla motion capture 100STYLE di Ian Mason, Sebastian Starke e Taku Komura, con licenza CC BY 4.0 (doi.org/10.5281/zenodo.8127870). È stata accorciata e resa continua.
+Backup copiato
+Incollalo in una nota o in un messaggio a te stesso. Contiene i tuoi pannelli e colori, non le impostazioni.
+Copia prima il testo del backup, poi incollalo qui. Sostituisce i progressi su questo telefono.
+Testo del backup
+Sostituisci i miei progressi
+Il backup non è completo. Il testo inizia con {start} e non ha spazi.
+Cancellare i progressi?
+Ogni pannello restaurato torna vuoto e ricominci dalla prima isola. I pannelli del tuo laboratorio e queste impostazioni restano. Copia prima un backup se pensi di volerli riavere.
+Mantieni
+Cancella
+Chiudi
+Indietro
+#
+Vai al prossimo pannello
+Hai trovato un pannello nascosto.
+{have} di {n} pannello|{have} di {n} pannelli
+La grande vetrata di «{island}»
+Isola
+Pannello {n}
+Pannello nascosto
+Difficoltà: {rating}
+numero {number}
+Numero {number}
+Restaurato, numero {number}
+restaurato
+iniziato
+non iniziato
+Non iniziata
+In corso
+Splende di nuovo
+Argento
+Oro
+Argento: tutti i pannelli in vista.
+Oro: compresi i pannelli nascosti.
+#
+Torna all'isola
+Prossimo irrisolto
+{chapter}: {have} di {n} pannello restaurato.|{chapter}: {have} di {n} pannelli restaurati.
+{have} di {all} in tutto.
+Più in là c'è ancora {n} isola in questo capitolo.|Più in là ci sono ancora {n} isole in questo capitolo.
+Restaura ancora {n} pannello su «{island}» per aprire il suo ponte.|Restaura ancora {n} pannelli su «{island}» per aprire il suo ponte.
+Mostra i pannelli
+Mostra i pannelli di «{island}»
+Chiaro, 1 e 2
+Ambra, da 3 a 5
+Rubino, 6 e 7
+{n} pannello nascosto ancora da trovare.|{n} pannelli nascosti ancora da trovare.
+Vai qui
+Vai a «{island}»
+Guarda la vetrata di «{island}»
+Guarda la vetrata
+Prossima vetrata
+#
+Il ponte per «{island}» è aperto.
+Il ponte per «{island}» è aperto. Inizia un nuovo capitolo: {chapter}.
+La grande vetrata di «{island}» splende di nuovo.
+Tutti i pannelli in vista sono a posto. La vetrata di «{island}» diventa d'argento.
+I pannelli nascosti sono a posto. La vetrata di «{island}» diventa d'oro.
+Tutte le grandi vetrate sono accese. Grazie per il tuo lavoro, mastro vetraio.
+#
+Trascina lungo la griglia per posare il piombo. Tocca una linea per aggiungerlo o toglierlo.
+Trascina sulle caselle per dipingere un pezzo, o lungo una linea per posare il piombo.
+Pizzica per ingrandire.
+Mostra i colori del vetro
+Entrambi
+Piombo
+Pennello
+Nota
+Annulla
+Ripeti
+Controlla
+Controlla i progressi
+Segno {mark}
+Nuovo colore per ogni pezzo
+Gomma
+Mostra tutto il pannello
+Altro su {pane}
+{have} di {n} pezzo va bene finora.|{have} di {n} pezzi vanno bene finora.
+#
+Ancora niente da controllare.
+Questo pannello è troppo aperto per controllarlo. Gli errori contro le sue regole si vedono comunque.
+Finora è tutto giusto.
+Fammi vedere
+C'è qualcosa che non va.
+Torna indietro
+Questo piombo non va qui.
+Questi piombi non vanno qui.
+Queste caselle sono di pezzi diversi.
+Torna indietro annulla questo e tutto ciò che è seguito.
+Tornato a prima dell'errore. Ripeti riporta tutto.
+Cerco la soluzione.
+#
+Pannello restaurato
+Tocca un pezzo per cambiare il suo vetro.
+Prossimo pannello
+Torna al laboratorio
+Tutta la vetrata è accesa. Un pannello è ancora nascosto su quest'isola.|Tutta la vetrata è accesa. {n} pannelli sono ancora nascosti su quest'isola.
+Tutta la vetrata è accesa, compresi i pannelli nascosti.
+Ancora {n} per aprire il ponte verso «{island}».
+La grande vetrata splende di nuovo.
+Il suo numero è {number}. Chi ha lo stesso numero ha lo stesso pannello.
+Ricomincia questo pannello
+Puoi annullare.
+Nuova regola
+La rispetta
+La infrange
+Torna al pannello
+Mostra un esempio
+Rispettata finora
+Infranta
+#
+Nuovo pannello
+Incolla un codice
+Ancora nessun pannello tuo. Creane uno, o incolla un codice che ti hanno mandato.
+Una soluzione, provato.
+Non ancora provato.
+L'hai restaurato.
+Gioca
+Modifica
+Condividi
+Elimina
+Pannello senza nome
+Codice copiato
+Mandalo a qualcuno. Incollandolo nel proprio Laboratorio avrà questo pannello.
+Codice del pannello
+Aggiungi questo pannello
+Il codice del pannello non è completo. I codici iniziano con LEAD1. e non hanno spazi.
+Eliminare questo pannello?
+«{pane}» sparirà da questo telefono. Le copie condivise continuano a funzionare.
+Elimina
+#
+Dai un nome al pannello
+Nome del pannello
+Contorno
+Indizi
+Regole
+Prova
+Prova in corso
+Salva e gioca
+Disegna prima il pannello finito. Gli indizi ne leggono i valori.
+Tocca una casella per toglierla dalla vetrata.
+Largo
+Alto
+Caselle
+Da
+A
+Tocca il pannello per mettere un indizio. Toccalo ancora per toglierlo.
+Un pannello contiene al massimo {n} caselle.
+La vetrata deve restare in un solo blocco.
+{n} indizio non era più vero e l'ho tolto.|{n} indizi non erano più veri e li ho tolti.
+#
+Gemelli vuole il piombo tra due pezzi della stessa forma.
+Delta vuole il piombo tra due forme diverse.
+Questo segno vuole il piombo tra pezzi di grandezza diversa.
+Questo segno vuole il piombo tra due pezzi.
+Le forme possono mostrare pezzi fino a 8 caselle.
+Un numero d'angolo vuole il vetro su tutti e quattro i lati.
+Regole: {rules}.
+Nessuna regola. Gli indizi da soli possono bastare.
+Posa prima il piombo, così il pannello ha almeno due pezzi.
+Il tuo piombo infrange una regola.
+Cerco una seconda soluzione.
+Il pannello è cambiato e la prova si è fermata.
+Esattamente una soluzione. Questo pannello è pronto da condividere.
+Più di una soluzione. Aggiungi un indizio o una regola.
+Nessuna soluzione rispetta queste regole.
+Troppe possibilità da provare su questo telefono. Limita la grandezza dei pezzi con Precisione o Intervallo.
+#
+Numero
+Forma
+Angolo
+Maggiore
+Scarto
+Cerchio
+Quadrato
+Triangolo
+Rombo
+#
+Lettura ad alta voce. Scorri un dito per sentire cosa c'è. Tocca due volte per usarlo. Scorri veloce a destra o a sinistra per spostarti. Puoi disattivarla nelle Impostazioni, sotto Comodità.
+Non disponibile ora
+Pannello
+Pannello largo {wide} e alto {high}. Scorri un dito sopra per sentire ogni casella.
+vuoto
+campo di testo
+scelto
+non scelto
+pulsante
+#
+a destra
+sotto
+a sinistra
+sopra
+in alto a sinistra
+in alto a destra
+in basso a sinistra
+in basso a destra
+Riga {row}, colonna {column}
+{glass}, pezzo di {n} casella|{glass}, pezzo di {n} caselle
+Vuota
+Piombo {sides}
+Nota {mark}
+Segnata come errore
+Linea a destra di riga {row}, colonna {column}
+Linea sotto riga {row}, colonna {column}
+Piombo fisso
+Nessun piombo
+Fuori dal pannello
+Questo piombo è fisso
+Pezzo finito con {n} casella|Pezzo finito con {n} caselle
+C'è un piombo fisso in mezzo, quindi è un pezzo nuovo.
+#
+Simbolo: {symbol}
+Forma piccola: {rows}
+casella
+vuoto qui
+Segno di piombo, {n}
+Bussola: {counts}
+Numero d'angolo {n}
+Segno di stessa forma, {side}
+Segno di forma diversa, {side}
+Segno di grandezza, {side}: il pezzo maggiore è da questa parte
+Segno di grandezza, {side}: il pezzo maggiore è dall'altra parte
+Differenza di grandezza {n}, {side}
+alla sua destra
+sotto di sé
+alla sua sinistra
+sopra di sé
+#
+Chiaro
+Ambra
+Rubino
+Gioiello
+Crepuscolo
+Prato
+#
+Zaffiro
+Smeraldo
+Ametista
+Ottanio
+Rosa
+Muschio
+Ruggine
+Ardesia
+Miele
+Felce
+Prugna
+Laguna
+Argilla
+Lichene
+Papavero
+Fiordaliso
+Ranuncolo
+Trifoglio
+Lillà
+Menta
+Fiore
+Lime
+Mattone
+Cobalto
+Rame
+Pino
+Melanzana
+Cielo
+Rosa acceso
+Limone
+#
+Precisione
+Intervallo
+Minimo
+Massimo
+Rettangolare
+Non rettangolare
+Banco di forme
+Miscuglio
+Rosone
+Solitudine
+Uguali
+Diversi
+Grandezze separate
+Mattoni
+Anelli
+Bussola
+Numero d'area
+Polimino
+Palizzata
+Torre di guardia
+Gemelli
+Delta
+Disuguaglianza
+Differenza
+Piombo sciolto
+#
+Ogni pezzo ha esattamente {n} casella.|Ogni pezzo ha esattamente {n} caselle.
+Ogni pezzo ha da {lo} a {hi} caselle.
+Ogni pezzo ha {n} casella o più.|Ogni pezzo ha {n} caselle o più.
+Ogni pezzo ha {n} casella.|Ogni pezzo ha {n} caselle o meno.
+Ogni pezzo è un rettangolo.
+Nessun pezzo è un rettangolo.
+Ogni pezzo è una di queste forme, girata o capovolta.
+I pezzi che si toccano hanno forme diverse.
+Ogni pezzo contiene uno di ogni simbolo.
+Ogni pezzo contiene un solo simbolo, numero o segno.
+Tutti i pezzi hanno la stessa forma.
+Non ci sono due pezzi con la stessa forma.
+I pezzi che si toccano hanno grandezze diverse.
+Le linee di piombo non si incrociano mai. Tre possono incontrarsi, quattro no.
+In un punto si incontrano due o quattro piombi, mai tre. La cornice conta.
+Un numero è la grandezza del suo pezzo.
+Una forma piccola è la forma del suo pezzo.
+Ogni numero conta le caselle del suo pezzo che stanno più in là in quella direzione.
+Il segno mostra il piombo attorno alla sua casella, comunque girato.
+Un numero d'angolo conta i pezzi che si incontrano lì.
+Stessa forma sui due lati del segno.
+Forme diverse sui due lati del segno.
+Il lato largo del segno guarda il pezzo maggiore.
+Il numero è la differenza di grandezza attraverso il piombo.
+#
+Questo piombo si ferma prima. Deve separare due pezzi.
+Questo pezzo ha {have} casella e ne vuole {n}.|Questo pezzo ha {have} caselle e ne vuole {n}.
+Questo pezzo ha {have} casella. Ne vuole da {lo} a {hi}.|Questo pezzo ha {have} caselle. Ne vuole da {lo} a {hi}.
+Questo pezzo ha {have} casella e ne vuole almeno {n}.|Questo pezzo ha {have} caselle e ne vuole almeno {n}.
+Questo pezzo ha {have} casella e può averne al massimo {n}.|Questo pezzo ha {have} caselle e può averne al massimo {n}.
+Questo pezzo non è un rettangolo.
+Questo pezzo è un rettangolo.
+Questa forma non è nel banco.
+Questi due si toccano e hanno la stessa forma.
+Questo pezzo vuole esattamente uno di ogni simbolo.
+Questo pezzo contiene {have} simbolo o segno e ne vuole uno.|Questo pezzo contiene {have} simboli o segni e ne vuole uno.
+Questi due pezzi hanno forme diverse.
+Questi due pezzi hanno la stessa forma.
+Questi due si toccano e hanno la stessa grandezza.
+Quattro piombi si incrociano in questo angolo.
+Tre piombi si incontrano in questo punto.
+Questo pezzo ha {have} casella e il suo numero dice {n}.|Questo pezzo ha {have} caselle e il suo numero dice {n}.
+Questo pezzo non corrisponde alla sua forma piccola.
+La bussola dice {n} {side}. Questo pezzo ne ha {have}.
+Il piombo attorno a questa casella non corrisponde al segno.
+Qui si incontra {have} pezzo e l'angolo dice {n}.|Qui si incontrano {have} pezzi e l'angolo dice {n}.
+Questi due vogliono la stessa forma.
+Questi due vogliono forme diverse.
+Il lato largo deve guardare il pezzo maggiore.
+Questi differiscono di {have} e il piombo dice {n}.
+#
+Conta un tipo di simbolo e saprai quanti pezzi ha il pannello.
+Tutto ciò che è disegnato in una casella conta, così sai quanti pezzi ha il pannello. I segni sul piombo e agli angoli non contano.
+Conta la cornice come piombo. Il segno dice quanti lati sono chiusi e se due lati chiusi si toccano o stanno di fronte. Non dice mai come è girato.
+Le copie girate e capovolte contano come la stessa forma. I pezzi che non si toccano lungo un lato possono ripetersi.
+Il piombo sotto il segno è fisso. Le copie girate e capovolte contano come la stessa forma.
+Il piombo sotto il segno è fisso. I pezzi possono avere la stessa grandezza.
+Il piombo sotto il segno è fisso.
+Il piombo sotto il segno è fisso. Uno zero vuol dire stessa grandezza.
+Quattro caselle toccano un angolo, quindi il conto va da 1 a 4.
+Pensa a un muro di mattoni: le fughe si fermano alla fila successiva. Dove la vetrata ha un angolo interno, la cornice conta come due piombi.
+Un piombo non può mai fermarsi contro la cornice, quindi ogni linea si chiude in un anello.
+Una casella sola è un rettangolo, e anche una barra dritta.
+Il numero in alto conta tutte le caselle del pezzo nelle righe più alte, non solo quelle proprio sopra. Un lato senza numero può averne quante vuole.
+Le copie girate e capovolte contano come la stessa forma.
+#
+Le Prime Isole
+Le Secche Verdi
+La Città Vecchia
+Le Terre Selvagge
+La Cengia d'Inverno
+L'Alta Vetreria
+#
+L'Approdo
+Giardino delle Rose
+Scogliere della Palizzata
+Guglie Gemelle
+L'Osservatorio
+Cattedrale della Corona
+Molo del Pesciolino
+Colle del Ditale
+Bosco Storto
+Brughiera della Banderuola
+Isola del Cerchio di Pietre
+Gradini del Frutteto
+Giardini dello Scricciolo
+Via dei Bottai
+Mercato dell'Ardesia
+Cortile del Fabbro
+Terrazza degli Scalpellini
+Via delle Candele
+La Casa degli Specchi
+La Fiera Variopinta
+Aironi Gemelli
+Pietre Spaiate
+Guardia della Palude
+La Chiusa Rotta
+Palude Pendente
+Il Conto del Traghettatore
+Tumulo Cavo
+I Pini Litigiosi
+Brinafredda
+Cresta del Bollitore
+La Lunga Notte
+Porto di Ghiaccio
+La Fiera Gelata
+Sabbiafusa
+La Casa del Soffiatore
+Via del Piombo
+La Soffitta dei Disegni
+Fornace di Rubino
+L'Impalcatura
+L'Ultima Vetrata
+#
+Grandezze e rettangoli
+Simboli
+Contorni e forme
+Uguale e diverso
+Confrontare i pezzi
+Tutto insieme
+Pezzi con un minimo
+Pezzi con un massimo
+Niente rettangoli
+La bussola
+Piombo ad anelli
+Numeri che contano
+Uno di ogni simbolo
+Solo rettangoli
+Forme dal banco
+Forme in vista
+Niente piombi incrociati
+Un segno per pezzo
+Tutti i pezzi uguali
+Mai due uguali
+Coppie attraverso il piombo
+Estranei attraverso il piombo
+Angoli e torri
+Contorni
+Più grande e più piccolo
+La differenza
+Vicini di altra grandezza
+Vicini di altra forma
+Una grandezza esatta
+Tra due grandezze
+Segni soli e angoli
+Bussola, anelli e bilance
+Simili e diversi
+Numeri a confronto
+Forme storte e simboli
+Come si incontrano i piombi
+Le forme e i loro simili
+Ogni grandezza, mai due uguali
+I pannelli più grandi
+Tutto ciò che hai imparato
+#
+Girandola
+Mulino a vento
+Trottola
+Rosa dei venti
+Quattro aiuole
+Un segno
+Muro di mattoni
+Farfalla
+Quattro cancelli
+Castello
+Quattro stivali
+Due gemelli
+Uno di ognuno
+Due guglie
+Scudo
+In discesa
+Due in disparte
+Falce di luna
+Eclissi
+Crocevia
+#
+Porta della cappella
+Trapunta
+Grande rosone
+Navata
+Chiostro
+Ancora
+Pontile
+Granchio
+Capasanta
+Salvagente
+Reti piene
+Stella marina
+Trota
+Vecchia luce
+Frangiflutti
+Ditale
+Rocchetto
+Muffola
+Rocchetto di cotone
+Quattro tasche
+#
+Camicia
+Puntaspilli
+Papillon
+Bottone
+Quattro bottoni
+Forbici
+Rovi
+Lumaca
+Foglia di quercia
+Rametti storti
+Ghianda
+Albero storto
+Fungo
+Accetta
+Riccio
+Barbagianni
+Radice e ramo
+Freccia
+Scatola della bussola
+Aquilone
+#
+Quattro venti
+Un ago
+Due aghi
+Cartello stradale
+Tornello
+Nord e sud
+Banderuola
+Gallo
+Nuvola
+Occhio
+Campanella
+Due pozze
+Scala di pietra
+Torchio per sidro
+Scala a pioli
+Mela
+Melo
+Cancello del frutteto
+Pera
+Semenzaio
+#
+Brocca
+Frutta caduta
+Alveare
+Ciliegie
+Cuore
+Bucaneve
+Scricciolo
+Coccinella
+Annaffiatoio
+Tulipano
+Ghirlanda
+Cancello del giardino
+Vasca per uccelli
+Pila di botti
+Banco da lavoro
+Boccale
+Botte
+Carretto
+Baule
+Imposte
+#
+Cerchi
+Pavimento di assi
+Quattro casse
+Pagnotta
+Tenda da sole
+Lungo e corto
+Tavolo del domino
+Pane e panini
+Formaggio
+Quattro bancarelle
+Pesi d'ottone
+Pescivendolo
+Bancarella
+Chiave
+Ruota dentata
+Doppia serratura
+Chiavistello a scatto
+Lucchetto
+Chiave maestra
+Pistoncini
+#
+Passepartout
+Cardine
+Buco della serratura
+Portachiavi
+Quattro chiavi
+Catenaccio
+Camino
+Cappella
+Ponte di pietra
+Contrafforte
+Muro a secco
+Merli
+Spina di pesce
+Mastio
+Casa del portone
+Candela
+Spegnicandela
+Lampione
+Lanterna
+Corona di candele
+#
+Lampadario
+Fiamma
+Finestre illuminate
+Sedile alla finestra
+Cera e stoppino
+Ronda di notte
+Tazze abbinate
+Clessidra
+Riflesso
+Specchio a mano
+Specchio antico
+Paravento
+Maschera
+Sala degli specchi
+Eco
+Otto specchi
+Lecca-lecca
+Tamburo
+Birillo
+Tiro al cocco
+#
+Arlecchino
+Cavallo da giostra
+Palloncino
+Tendone
+Airone
+Quattro uova
+Stagno
+Uovo
+Due colline
+Tifa
+Coppia di canne
+Battito d'ali
+Nidi gemelli
+Lago specchio
+Campo di massi
+Runa
+Ciottolo
+Due cerchi
+Ometto di pietre
+Vicini spaiati
+#
+Pietra eretta
+Cerchio spezzato
+Trilite
+Quattro estranei
+Cannocchiale
+Faro
+Falò di segnale
+Gufo
+Coffa
+Capanna di canne
+Strada rialzata
+Anguilla
+Mulinello
+Diga rotta
+Gora del mulino
+Paratoia
+Sfioratore
+Ruota ad acqua
+Rana
+Chiusa
+#
+Libellula
+Pietre che affondano
+Bilancia inclinata
+Lampada di palude
+Equilibrio
+Altalena
+In salita
+Rospo
+Ali di drago
+Centro pesante
+Lontra
+Remo
+Ormeggio
+Imbarcadero
+Moneta
+Chiglia dritta
+Ninfea
+Increspatura
+Altri quattro
+Traghetto
+#
+Ponte a pedaggio
+Biglietteria
+Due remi
+Piccone
+Caverna
+Tasso
+Pipistrello
+Cristallo
+Collinetta
+Scatola d'ossa
+Falena
+Abeti alti
+Pigna
+Due pini
+Rami innevati
+Scoiattolo
+Slitta
+Stella
+Felce di brina
+Pattino
+#
+Primo fiocco
+Pupazzo di neve
+Paio di muffole
+Gronda
+Galaverna
+A tre a tre
+Oca
+Fumo del camino
+Ciotola
+Tre o quattro
+Vassoio da tè
+Prosciutto
+Stufa
+Bollitore
+Sentiero di cresta
+Piastre calde
+Uccello notturno
+Sette stelle
+Cometa
+Casa addormentata
+#
+Stella solitaria
+Aurora
+Luna piena
+Lampade gemelle
+Sorgere della luna
+Barca del pilota
+Cima d'ormeggio
+Foca
+Banchisa
+Stella dei venti
+Luce del porto
+Lastra di ghiaccio
+Balena
+Ago della bussola
+Banchina di carico
+Nave tra i ghiacci
+Ruota gelata
+Quattro muffole
+Cavallo giocattolo
+Anello della fiera
+#
+Palco della banda
+Corona di carta
+Lanterne di carta
+Palla di neve
+Grande scivolo
+Scivolo di ghiaccio
+Maschera di ghiaccio
+Birilli
+Giostra
+Fornace
+Mantice
+Anello di fusione
+Bicchiere alto
+Pala
+Mucchio di sabbia
+Quattro dune
+Doppia misura
+Bottiglia
+Canna da soffio
+Vaso
+#
+Decanter
+Calice da vino
+Fiasca
+Quattro soffi
+Biglie di vetro
+Bolla
+Bottiglie in coppia
+Croce di piombo
+Trilobo
+Vetro a losanghe
+Quadrilobo
+Intreccio
+Corsi sfalsati
+Traliccio
+Penna d'oca
+Ventaglio di carta
+Pennello da pittore
+Calamaio
+Libro aperto
+Macchia d'inchiostro
+#
+Pergamena
+Ricalco
+Progetti arrotolati
+Spada
+Gemma tagliata
+Porta della fornace
+Fenice
+Corona
+Traverse
+Carrucola
+Scala a chiocciola
+Impalcatura
+Cervo
+Duomo
+Leone
+Finestra alta
+Ricordo
+Colomba
+Traforo di pietra
+Calice
+#
+Albero della vita
+Raggiera
+Agnello
+Grande portone

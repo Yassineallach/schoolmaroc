@@ -1,7 +1,8 @@
 extends Node
 ## Lays out every screen at each text size, for both hands and four screen shapes, and
 ## checks that nothing is cut off, off screen, overlapping or too small to touch.
-## Run: godot --headless -s tests/drive_main.gd -- node=layout [part=0/2]
+## Run: godot --headless -s tests/drive_main.gd -- node=layout [part=0/2] [lang=all|de,fr,...] [text=1,2]
+## With lang= it takes other languages, on the two narrowest shapes and for the right hand only.
 
 const SHAPES: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1600, 720), Vector2i(1680, 720), Vector2i(1280, 960)]
 const TOUCH := 96.0  # 48 dp
@@ -32,16 +33,24 @@ func _run() -> void:
 		save.rules_seen[t] = true
 	save.custom = [{"id": "my-1", "title": "A long name for a pane to share", "rows": ["....", "...."], "rules": [], "clues": [], "solution": ["aabb", "aabb"]}]
 	var part := [0, 1]
+	var tongues := ["en"]
+	var sizes: Array = save.CHOICES.text_size
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("part="):
 			part = Array(a.substr(5).split("/")).map(func(n: String) -> int: return int(n))
+		if a.begins_with("lang="):
+			tongues = Words.TONGUES.keys().slice(1) if a == "lang=all" else Array(a.substr(5).split(","))
+		if a.begins_with("text="):
+			sizes = Array(a.substr(5).split(",")).map(func(t: String) -> float: return float(t))
 	var n := 0
-	for shape in SHAPES:
-		for text: float in save.CHOICES.text_size:
-			for left: bool in [false, true]:
-				n += 1
-				if n % part[1] == part[0]:
-					await _screens(shape, text, left)
+	for language: String in tongues:
+		save.settings.language = language
+		for shape in SHAPES if language == "en" else [SHAPES[0], SHAPES[3]]:
+			for text: float in sizes:
+				for left: bool in [false, true] if language == "en" else [false]:
+					n += 1
+					if n % part[1] == part[0]:
+						await _screens(shape, text, left)
 	for f: String in faults:
 		print("FAIL %s  (%d times, first at %s)" % [f, faults[f][0], faults[f][1]])
 	print("layout %d: %d controls checked, %d faults" % [part[0], checked, faults.size()])
@@ -53,16 +62,20 @@ func _screens(shape: Vector2i, text: float, left: bool) -> void:
 	get_tree().root.size = shape
 	save.settings.text_size = text
 	save.settings.left_handed = left
-	var where := "%dx%d, %d%%%s" % [shape.x, shape.y, text * 100, ", left" if left else ""]
+	var where := "%s %dx%d, %d%%%s" % [save.settings.language, shape.x, shape.y, text * 100, ", left" if left else ""]
 	main = get_tree().root.get_node("Main")
 	main._change_look()
 	var hard := "6-6"
 	var steps := {
-		"title": func() -> void: main._make_title(),
+		"title": func() -> void:
+			if main._title:
+				main._title.free()
+			main._make_title(),
 		"map": func() -> void:
 			main._drop_title()
 			main._show_world(),
 		"settings": func() -> void: SettingsSheet.open(main),
+		"language": func() -> void: SettingsSheet._choose_language(main),
 		"clear": func() -> void: SettingsSheet._ask_clear(main),
 		"restore": func() -> void: SettingsSheet._paste(main),
 		"journal": func() -> void: main._open_journal(),
@@ -71,13 +84,16 @@ func _screens(shape: Vector2i, text: float, left: bool) -> void:
 		"puzzle": func() -> void: main.open_pane(hard),
 		"puzzle lead": func() -> void: main._page._pick_tool("cut"),
 		"puzzle notes": func() -> void: main._page._pick_tool("note"),
-		"puzzle says": func() -> void: main._page._say("These leads do not belong here. Go back undoes it and all that followed."),
+		"puzzle says": func() -> void: main._page._say(Words.sentences([Words.of("These leads do not belong here."), Words.of("Go back undoes it and all that followed.")])),
 		"puzzle bank": func() -> void: main.open_pane("15-4"),
 		"puzzle crowded": func() -> void: main.open_pane("35-12"),
 		"puzzle named": func() -> void: main.open_pane("2-7"),
 		"puzzle again": func() -> void: main.open_pane(hard),
 		"rule card": func() -> void: RuleCard.open(main._page, "compass", {}, true),
 		"more": func() -> void: main._page._open_more(),
+		"map says": func() -> void:
+			main._show_world()
+			main.hud.say(Words.fill("Every pane in sight is set. The window of {island} turns silver.", {"island": Levels.island_name(3)}), 5.0),
 		"solved": func() -> void:
 			main.open_pane("3-1")
 			main._page._show_done(true),
@@ -86,6 +102,9 @@ func _screens(shape: Vector2i, text: float, left: bool) -> void:
 		"editor outline": func() -> void: main._page._mode("hole"),
 		"editor rules": func() -> void: main._page._open_rules(),
 	}
+	if save.settings.language != "en":
+		for rule: String in RuleBook.ORDER:
+			steps["card " + rule] = func() -> void: RuleCard.open(main, rule, {"n": 12, "lo": 10, "hi": 12}, true)
 	for name: String in steps:
 		steps[name].call()
 		for _i in 4:
@@ -133,6 +152,7 @@ func _check(screen: String, where: String) -> void:
 		var who := "%s: %s" % [screen, _name_of(c)]
 		var s := _scroller(c)
 		var room := view if s == null else s.get_global_rect().grow(1)
+		_check_spoken(c, who, where)
 		if r.position.x < room.position.x or r.end.x > room.end.x:
 			_fault(who + " is cut off at the side", where)
 		if s == null and (r.position.y < room.position.y or r.end.y > room.end.y):
@@ -147,6 +167,8 @@ func _check(screen: String, where: String) -> void:
 				_fault(who + " has under 300 units", where)
 			continue
 		buttons.append(c)
+		if c is IconButton and c.caption and c.caption_size() < 18:
+			_fault("%s has a name of only %d units" % [who, c.caption_size()], where)
 		# A colour on the ring has others only beside it, so it may be smaller.
 		var least := Vector2(72, 60) if c is Swatch else Vector2(TOUCH, 56.0 if c is RuleRow else TOUCH)
 		if r.size.x < least.x - 0.5 or r.size.y < least.y - 0.5:
@@ -164,6 +186,17 @@ func _check(screen: String, where: String) -> void:
 				_fault("%s: %s covers %s" % [screen, _name_of(a), _name_of(b)], where)
 
 
+## In another script, English that was left over shows by its letters.
+func _check_spoken(c: Control, who: String, where: String) -> void:
+	if not save.settings.language in ["ru", "uk", "th", "ja", "ko", "zh_CN", "zh_TW"] or c is LineEdit or Words.TONGUES.values().has(c.get("text")):
+		return
+	var latin := RegEx.create_from_string("[A-Za-z]{2,}")
+	for text: Variant in [c.get("text"), c.accessibility_name, c.tooltip_text]:
+		if text and latin.search(text) and not text.contains("Leadlight") and not text.contains("Quaternius") and not save.custom.any(func(p: Dictionary) -> bool: return p.title == text):
+			_fault("%s is not translated: %s" % [who, text], where)
+			return
+
+
 func _check_label(l: Label, who: String, where: String) -> void:
 	var up := l.get_parent()
 	if up is Button and not up.get_global_rect().grow(2).encloses(l.get_global_rect()):
@@ -174,6 +207,8 @@ func _check_label(l: Label, who: String, where: String) -> void:
 		if wide > l.size.x + 2:
 			_fault("%s is cut short" % who, where)
 		return
+	if ["th", "ja", "zh_CN", "zh_TW"].has(save.settings.language):
+		return  # written without spaces
 	# A word longer than its line gets broken in the middle.
 	for word in l.text.split(" "):
 		var wide := l.get_theme_font("font").get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x

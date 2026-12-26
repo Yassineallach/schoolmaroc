@@ -115,7 +115,7 @@ var _read_cell := -1  # the piece being painted by double taps holds this cell
 
 func _init() -> void:
 	focus_mode = Control.FOCUS_ALL
-	accessibility_name = "Pane"
+	accessibility_name = Words.of("Pane")
 	_glass = ColorRect.new()
 	_glass.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_shader = ShaderMaterial.new()
@@ -1535,38 +1535,38 @@ func _key_line(e: int) -> void:
 ## A cell in words: place, paint, lead, clues, note and mistake.
 func cell_text(c: int) -> String:
 	const SIDES: Array[String] = ["right", "below", "left", "above"]
-	var out := PackedStringArray(["Row %d, column %d" % [pane.cells[c].y + 1, pane.cells[c].x + 1]])
+	const CORNERS := {Vector2i(0, 0): "top left", Vector2i(1, 0): "top right", Vector2i(0, 1): "bottom left", Vector2i(1, 1): "bottom right"}
+	var out := PackedStringArray([Words.fill("Row {row}, column {column}", {"row": pane.cells[c].y + 1, "column": pane.cells[c].x + 1})])
 	if state.colours[c] >= 0:
-		var n := state.group_size(c)
-		out.append("%s, piece of %d %s" % [Kit.glass_name(state.colours[c]), n, "cell" if n == 1 else "cells"])
+		out.append(Words.count("{glass}, piece of {n} cell|{glass}, piece of {n} cells", state.group_size(c), {"glass": Kit.glass_name(state.colours[c])}))
 	else:
-		out.append("Blank")
+		out.append(Words.of("Blank"))
 	var lead := PackedStringArray()
 	for d in 4:
 		var e: int = pane.cell_edges[c][d]
 		if e < 0 or state.cuts[e]:
-			lead.append(SIDES[d])
+			lead.append(Words.of(SIDES[d]))
 	if not lead.is_empty():
-		out.append("Lead " + ", ".join(lead))
+		out.append(Words.fill("Lead {sides}", {"sides": ", ".join(lead)}))
 	if pane.cell_clue.has(c):
 		out.append(Tokens.words(pane.cell_clue[c]))
 	for d in 4:
 		if pane.edge_clue.has(pane.cell_edges[c][d]):
 			out.append(Tokens.words(pane.edge_clue[pane.cell_edges[c][d]], SIDES[d]))
-	for k: Array in [[Vector2i(0, 0), "top left"], [Vector2i(1, 0), "top right"], [Vector2i(0, 1), "bottom left"], [Vector2i(1, 1), "bottom right"]]:
-		if pane.corner_clue.has(pane.cells[c] + k[0]):
-			out.append("%s at the %s" % [Tokens.words(pane.corner_clue[pane.cells[c] + k[0]]), k[1]])
+	for k: Vector2i in CORNERS:
+		if pane.corner_clue.has(pane.cells[c] + k):
+			out.append("%s, %s" % [Tokens.words(pane.corner_clue[pane.cells[c] + k]), Words.of(CORNERS[k])])
 	if state.cell_notes.has(c):
-		out.append("Note " + state.cell_notes[c])
+		out.append(Words.fill("Note {mark}", {"mark": state.cell_notes[c]}))
 	if _marked and _broken.get(c, 0.0) == 1.0:
-		out.append("Marked as a mistake")
-	return ". ".join(out)
+		out.append(Words.of("Marked as a mistake"))
+	return Words.sentences(out)
 
 
 func _edge_text(e: int) -> String:
 	var p := pane.edge_pos[e]
-	return "Line %s row %d, column %d. %s" % ["right of" if p.z == 0 else "below", p.y + 1, p.x + 1,
-			"Fixed lead" if pane.locked.has(e) else ("Lead" if state.cuts[e] else "No lead")]
+	return Words.sentences([Words.fill("Line right of row {row}, column {column}" if p.z == 0 else "Line below row {row}, column {column}", {"row": p.y + 1, "column": p.x + 1}),
+			Words.of("Fixed lead" if pane.locked.has(e) else ("Lead" if state.cuts[e] else "No lead"))])
 
 
 ## What the reader says about a point on the screen, which read_act() then acts on.
@@ -1580,7 +1580,7 @@ func read_at(at: Vector2) -> String:
 	_paper.queue_redraw()
 	if _read_edge >= 0:
 		return _edge_text(_read_edge)
-	return cell_text(c) if c >= 0 else "Outside the pane"
+	return cell_text(c) if c >= 0 else Words.of("Outside the pane")
 
 
 ## Does what a finger would do there, and says how it went. Cells painted one after another
@@ -1596,7 +1596,7 @@ func read_act() -> String:
 		var stuck := state.cuts[_read_edge] == was
 		_commit()
 		lifted.emit()
-		return "This lead is fixed" if stuck else _edge_text(_read_edge)
+		return Words.of("This lead is fixed") if stuck else _edge_text(_read_edge)
 	var c := _cell_at(_read_spot)
 	if c < 0 or tool in ["", "cut"]:
 		return ""
@@ -1612,7 +1612,7 @@ func read_act() -> String:
 	var on := _read_cell >= 0 and state.brushed.has(_read_cell) and colour != ERASER
 	if on and g[_read_cell] == g[c]:
 		_read_cell = -1
-		return "Piece finished with %d cells" % state.group_size(c)
+		return Words.count("Piece finished with {n} cell|Piece finished with {n} cells", state.group_size(c))
 	_key_begin("brush")
 	if colour == ERASER:
 		_wipe(c)
@@ -1633,7 +1633,7 @@ func read_act() -> String:
 		if barred and from < 0:
 			_commit()
 			lifted.emit()
-			return "Fixed lead is in between, so this is a new piece. " + cell_text(c)
+			return Words.of("Fixed lead is in between, so this is a new piece.") + " " + cell_text(c)
 	_commit()
 	lifted.emit()
 	return cell_text(c)

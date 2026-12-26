@@ -179,9 +179,9 @@ func reading() -> void:
 	await _twice(Vector2(1000, 600))
 	check(_puzzle().board.tool == "cut" and heard[-1] == "Lead, chosen", "two taps choose the tool")
 	var line := await _hear(_spot(2.5, 2.0))
-	check("Line below row 2, column 3. No lead" == line, "the lead tool reads lines")
+	check("Line below row 2, column 3. No lead." == line, "the lead tool reads lines")
 	await _twice(Vector2(1000, 600))
-	check(heard[-1].ends_with(". Lead"), "two taps lay the lead")
+	check(heard[-1].ends_with(". Lead."), "two taps lay the lead")
 	await _hear(_button("Undo").get_global_rect().get_center())
 	var next := await _flick(Vector2(200, 0))
 	check(next.begins_with("Redo"), "a flick right goes to the next thing")
@@ -231,6 +231,17 @@ func looks() -> void:
 	Save.set_setting("show_check", true)
 	Save.set_setting("text_size", 1.0)
 	await _frames()
+	var before := _puzzle().board.state
+	SettingsSheet.open(_puzzle())
+	Save.set_setting("language", "ja")
+	await _frames(4)
+	check(_puzzle().board.state == before, "another language keeps the pane as it was")
+	check(_puzzle()._undo._word == "元に戻す", "and changes the words on the page")
+	check(get_tree().get_nodes_in_group("sheets").size() == 1, "the settings stay open for another language")
+	(get_tree().get_nodes_in_group("sheets")[0] as Sheet).close()
+	Save.set_setting("language", "en")
+	await _frames(4)
+	check(_puzzle()._undo._word == "Undo", "English comes back")
 
 
 ## Linear RGB as an eye without one kind of cone sees it (Machado and others, 2009).

@@ -1,0 +1,871 @@
+#
+Les vitraux au-dessus des nuages sont brisés. Taillez du verre neuf et sertissez-le de plomb.
+Continuer à restaurer
+Restaurer le premier panneau
+Atelier
+Réglages
+Journal
+Langue
+Son
+Musique
+Effets
+Vent
+Vibration
+Un petit battement quand vous tracez.
+Moins
+Plus
+Oui
+Non
+#
+Aide
+Montrer les erreurs
+Après une courte pause.
+Sur le panneau
+Règles seules
+Éclairer les pièces justes
+Les bonnes pièces brillent et les règles respectées sont cochées.
+Bouton Vérifier
+Dit si vous êtes toujours sur la bonne voie.
+Compter les cases
+La taille de la pièce flotte au-dessus du doigt.
+Colorer les pièces
+Chaque pièce découpée reçoit son propre verre.
+Verre
+Couleurs
+Clair convient aux daltoniens.
+Motifs sur le verre
+Chaque couleur porte sa propre marque.
+#
+Confort
+Taille du texte
+Gaucher
+Échange les deux côtés de chaque écran.
+Moins de mouvement
+Ni glissements, ni reflets, ni flottements.
+Contraste élevé
+Lignes plus vives et cadre autour des boutons.
+Lecture à voix haute
+Le jeu parle. Glissez un doigt pour entendre ce qui s'y trouve, touchez deux fois pour l'utiliser.
+Performances
+Qualité des îles
+Moins de qualité économise la batterie.
+Batterie
+Équilibrée
+Maximale
+Images par seconde
+Limite de l'écran
+#
+Votre progression
+Copier la sauvegarde
+Restaurer la sauvegarde
+Effacer la progression
+Crédits
+Modèles des îles : Quaternius. La respiration du héros est adaptée de la capture de mouvement 100STYLE d'Ian Mason, Sebastian Starke et Taku Komura, sous licence CC BY 4.0 (doi.org/10.5281/zenodo.8127870). Elle a été raccourcie et lissée pour tourner en boucle.
+Sauvegarde copiée
+Collez-la dans une note ou un message à vous-même. Elle contient vos panneaux et vos couleurs, pas vos réglages.
+Copiez d'abord le texte de la sauvegarde, puis collez-le ici. Il remplace la progression sur ce téléphone.
+Texte de la sauvegarde
+Remplacer ma progression
+Cette sauvegarde est incomplète. Le texte commence par {start} et ne contient aucun espace.
+Effacer la progression ?
+Tous les panneaux restaurés redeviennent vides et vous repartez de la première île. Vos panneaux d'atelier et ces réglages sont conservés. Copiez d'abord une sauvegarde si vous voulez pouvoir revenir en arrière.
+Garder
+Effacer
+Fermer
+Retour
+#
+Aller au panneau suivant
+Vous avez trouvé un panneau caché.
+{have} sur {n} panneau|{have} sur {n} panneaux
+Le grand vitrail de « {island} »
+Île
+Panneau {n}
+Panneau caché
+Difficulté : {rating}
+numéro {number}
+Numéro {number}
+Restauré, numéro {number}
+restauré
+commencé
+pas commencé
+Pas commencé
+En cours
+Brille à nouveau
+Argent
+Or
+Argent : tous les panneaux visibles.
+Or : panneaux cachés compris.
+#
+Retour à l'île
+Prochain à résoudre
+{chapter} : {have} sur {n} panneau restauré.|{chapter} : {have} sur {n} panneaux restaurés.
+{have} sur {all} au total.
+{n} autre île se trouve au-delà dans ce chapitre.|{n} autres îles se trouvent au-delà dans ce chapitre.
+Restaurez encore {n} panneau sur « {island} » pour ouvrir son pont.|Restaurez encore {n} panneaux sur « {island} » pour ouvrir son pont.
+Voir les panneaux
+Voir les panneaux de « {island} »
+Clair, 1 et 2
+Ambre, 3 à 5
+Rubis, 6 et 7
+{n} panneau caché reste à trouver.|{n} panneaux cachés restent à trouver.
+Y aller
+Aller à « {island} »
+Voir le vitrail de « {island} »
+Voir le vitrail
+Vitrail suivant
+#
+Le pont vers « {island} » est ouvert.
+Le pont vers « {island} » est ouvert. Un nouveau chapitre commence : {chapter}.
+Le grand vitrail de « {island} » brille à nouveau.
+Tous les panneaux visibles sont posés. Le vitrail de « {island} » devient argent.
+Les panneaux cachés sont posés. Le vitrail de « {island} » devient or.
+Tous les grands vitraux sont illuminés. Merci pour votre travail, maître verrier.
+#
+Glissez le long de la grille pour poser du plomb. Touchez une ligne pour l'ajouter ou l'enlever.
+Glissez sur les cases pour peindre une pièce, ou le long d'une ligne pour poser du plomb.
+Pincez pour zoomer.
+Montrer les couleurs du verre
+Les deux
+Plomb
+Pinceau
+Note
+Annuler
+Rétablir
+Vérifier
+Vérifier l'avancée
+Marque {mark}
+Nouvelle couleur par pièce
+Gomme
+Montrer tout le panneau
+En savoir plus : {pane}
+{have} pièce sur {n} convient pour l'instant.|{have} pièces sur {n} conviennent pour l'instant.
+#
+Rien à vérifier pour l'instant.
+Ce panneau est trop ouvert pour être vérifié. Les erreurs contre ses règles s'affichent quand même.
+Tout est juste jusqu'ici.
+Montrez-moi
+Quelque chose ne va pas.
+Revenir
+Ce plomb n'a pas sa place ici.
+Ces plombs n'ont pas leur place ici.
+Ces cases appartiennent à des pièces différentes.
+Revenir l'annule, avec tout ce qui a suivi.
+Retour juste avant l'erreur. Rétablir ramène tout.
+Recherche de la solution.
+#
+Panneau restauré
+Touchez une pièce pour changer son verre.
+Panneau suivant
+Retour à l'atelier
+Tout le vitrail est illuminé. Un panneau est encore caché sur cette île.|Tout le vitrail est illuminé. {n} panneaux sont encore cachés sur cette île.
+Tout le vitrail est illuminé, panneaux cachés compris.
+Encore {n} pour ouvrir le pont vers « {island} ».
+Le grand vitrail brille à nouveau.
+Son numéro est {number}. Le même numéro donne le même panneau à tout le monde.
+Recommencer ce panneau
+Vous pouvez l'annuler.
+Nouvelle règle
+Respectée
+Enfreinte
+Retour au panneau
+Voir un exemple
+Respectée jusqu'ici
+Enfreinte
+#
+Nouveau panneau
+Coller un code
+Vous n'avez pas encore de panneaux. Créez-en un, ou collez un code reçu de quelqu'un.
+Une seule solution, testé.
+Pas encore testé.
+Vous l'avez restauré.
+Jouer
+Modifier
+Partager
+Supprimer
+Panneau sans nom
+Code copié
+Envoyez-le à quelqu'un. En le collant dans son propre Atelier, cette personne aura ce panneau.
+Code du panneau
+Ajouter ce panneau
+Ce code est incomplet. Les codes commencent par LEAD1. et ne contiennent aucun espace.
+Supprimer ce panneau ?
+« {pane} » disparaîtra de ce téléphone. Les copies partagées continueront de fonctionner.
+Supprimer
+#
+Nommer ce panneau
+Nom du panneau
+Contour
+Indices
+Règles
+Tester
+Test en cours
+Enregistrer et jouer
+Dessinez d'abord le panneau fini. Les indices y lisent leurs valeurs.
+Touchez une case pour la retirer du vitrail.
+Largeur
+Hauteur
+Cases
+De
+À
+Touchez le panneau pour poser un indice. Touchez-le encore pour l'enlever.
+Un panneau contient au plus {n} cases.
+Le vitrail doit rester d'un seul tenant.
+{n} indice n'était plus vrai, je l'ai retiré.|{n} indices n'étaient plus vrais, je les ai retirés.
+#
+Gémeaux demande du plomb entre deux pièces de même forme.
+Delta demande du plomb entre deux formes différentes.
+Ce signe demande du plomb entre des pièces de tailles différentes.
+Ce signe demande du plomb entre deux pièces.
+Les formes montrent des pièces de 8 cases au plus.
+Un nombre d'angle demande du verre des quatre côtés.
+Règles : {rules}.
+Aucune règle. Les indices seuls peuvent suffire.
+Posez d'abord du plomb, pour que le panneau ait au moins deux pièces.
+Votre plomb enfreint une règle.
+Recherche d'une deuxième solution.
+Le panneau a changé, le test s'est arrêté.
+Exactement une solution. Ce panneau est prêt à être partagé.
+Plus d'une solution. Ajoutez un indice ou une règle.
+Aucune solution ne respecte ces règles.
+Trop de possibilités à tester sur ce téléphone. Limitez la taille des pièces avec Précision ou Intervalle.
+#
+Nombre
+Forme
+Angle
+Plus grand
+Écart
+Cercle
+Carré
+Triangle
+Losange
+#
+Lecture à voix haute. Glissez un doigt pour entendre ce qui s'y trouve. Touchez deux fois pour l'utiliser. Balayez à droite ou à gauche pour vous déplacer. Vous pouvez l'arrêter dans Réglages, sous Confort.
+Indisponible pour l'instant
+Panneau
+Panneau de {wide} de large et {high} de haut. Glissez un doigt dessus pour entendre chaque case.
+vide
+champ de texte
+choisi
+non choisi
+bouton
+#
+à droite
+en bas
+à gauche
+en haut
+en haut à gauche
+en haut à droite
+en bas à gauche
+en bas à droite
+Ligne {row}, colonne {column}
+{glass}, pièce de {n} case|{glass}, pièce de {n} cases
+Vide
+Plomb {sides}
+Note {mark}
+Marquée comme erreur
+Trait à droite de ligne {row}, colonne {column}
+Trait sous ligne {row}, colonne {column}
+Plomb fixe
+Pas de plomb
+Hors du panneau
+Ce plomb est fixe
+Pièce terminée avec {n} case|Pièce terminée avec {n} cases
+Un plomb fixe les sépare, c'est donc une nouvelle pièce.
+#
+Symbole : {symbol}
+Petite forme : {rows}
+case
+trou
+Marque de plomb, {n}
+Boussole : {counts}
+Nombre d'angle {n}
+Signe de même forme, {side}
+Signe de forme différente, {side}
+Signe de taille, {side} : la plus grande pièce est de ce côté
+Signe de taille, {side} : la plus grande pièce est de l'autre côté
+Écart de taille {n}, {side}
+à sa droite
+en dessous
+à sa gauche
+au-dessus
+#
+Clair
+Ambre
+Rubis
+Joyau
+Crépuscule
+Prairie
+#
+Saphir
+Émeraude
+Améthyste
+Turquoise
+Rose
+Mousse
+Rouille
+Ardoise
+Miel
+Fougère
+Prune
+Lagon
+Argile
+Lichen
+Coquelicot
+Bleuet
+Bouton d'or
+Trèfle
+Lilas
+Menthe
+Fleur
+Citron vert
+Brique
+Cobalt
+Cuivre
+Pin
+Aubergine
+Ciel
+Rose vif
+Citron
+#
+Précision
+Intervalle
+Minimum
+Maximum
+Rectangulaire
+Non rectangulaire
+Banque de formes
+Mélange
+Rosace
+Solitude
+Pareilles
+Différentes
+Tailles séparées
+Briques
+Boucles
+Boussole
+Nombre d'aire
+Polyomino
+Palissade
+Tour de guet
+Gémeaux
+Delta
+Inégalité
+Différence
+Plomb perdu
+#
+Chaque pièce compte exactement {n} case.|Chaque pièce compte exactement {n} cases.
+Chaque pièce compte de {lo} à {hi} cases.
+Chaque pièce compte {n} case ou plus.|Chaque pièce compte {n} cases ou plus.
+Chaque pièce compte {n} case.|Chaque pièce compte {n} cases ou moins.
+Chaque pièce est un rectangle.
+Aucune pièce n'est un rectangle.
+Chaque pièce est l'une de ces formes, tournée ou retournée.
+Les pièces qui se touchent ont des formes différentes.
+Chaque pièce contient un exemplaire de chaque symbole.
+Chaque pièce contient un seul symbole, nombre ou marque.
+Toutes les pièces ont la même forme.
+Deux pièces n'ont jamais la même forme.
+Les pièces qui se touchent n'ont pas la même taille.
+Les plombs ne se croisent jamais. Trois peuvent se rejoindre, pas quatre.
+Deux ou quatre plombs se rejoignent en un point, jamais trois. Le cadre compte.
+Un nombre est la taille de sa pièce.
+Une petite forme est la forme de sa pièce.
+Chaque nombre compte les cases de sa pièce situées plus loin dans ce sens.
+La marque montre le plomb autour de sa case, dans n'importe quel sens.
+Un nombre d'angle compte les pièces qui s'y rejoignent.
+Même forme des deux côtés du signe.
+Formes différentes de chaque côté du signe.
+Le côté large du signe fait face à la plus grande pièce.
+Le nombre est l'écart de taille de part et d'autre du plomb.
+#
+Ce plomb s'arrête trop tôt. Il doit séparer deux pièces.
+Cette pièce compte {have} case, il en faut {n}.|Cette pièce compte {have} cases, il en faut {n}.
+Cette pièce compte {have} case. Il en faut de {lo} à {hi}.|Cette pièce compte {have} cases. Il en faut de {lo} à {hi}.
+Cette pièce compte {have} case, il en faut au moins {n}.|Cette pièce compte {have} cases, il en faut au moins {n}.
+Cette pièce compte {have} case, le maximum est {n}.|Cette pièce compte {have} cases, le maximum est {n}.
+Cette pièce n'est pas un rectangle.
+Cette pièce est un rectangle.
+Cette forme n'est pas dans la banque.
+Ces deux pièces se touchent et ont la même forme.
+Cette pièce doit contenir chaque symbole une seule fois.
+Cette pièce contient {have} symbole ou marque, il en faut un.|Cette pièce contient {have} symboles ou marques, il en faut un.
+Ces deux pièces ont des formes différentes.
+Ces deux pièces ont la même forme.
+Ces deux pièces se touchent et ont la même taille.
+Quatre plombs se croisent à cet angle.
+Trois plombs se rejoignent en ce point.
+Cette pièce compte {have} case et son nombre dit {n}.|Cette pièce compte {have} cases et son nombre dit {n}.
+Cette pièce ne correspond pas à sa petite forme.
+La boussole dit {n} {side}. Cette pièce en a {have}.
+Le plomb autour de cette case ne correspond pas à sa marque.
+{have} pièce se rejoint ici et l'angle dit {n}.|{have} pièces se rejoignent ici et l'angle dit {n}.
+Ces deux pièces doivent avoir la même forme.
+Ces deux pièces doivent avoir des formes différentes.
+Le côté large doit faire face à la plus grande pièce.
+L'écart est de {have} et le plomb dit {n}.
+#
+Comptez un seul type de symbole et vous saurez combien de pièces a le panneau.
+Tout ce qui est dessiné dans une case compte, vous savez donc combien de pièces a le panneau. Les signes sur le plomb et aux angles ne comptent pas.
+Comptez le cadre comme du plomb. La marque dit combien de côtés sont fermés et si deux côtés fermés se touchent ou se font face. Elle ne dit jamais dans quel sens elle est tournée.
+Les copies tournées et retournées comptent comme la même forme. Les pièces qui ne se touchent pas par un bord peuvent se répéter.
+Le plomb sous le signe est fixe. Les copies tournées et retournées comptent comme la même forme.
+Le plomb sous le signe est fixe. Les pièces peuvent avoir la même taille.
+Le plomb sous le signe est fixe.
+Le plomb sous le signe est fixe. Un zéro signifie même taille.
+Quatre cases touchent un angle, le compte va donc de 1 à 4.
+Pensez à un mur de briques : les joints s'arrêtent à la rangée suivante. Là où le vitrail a un angle rentrant, son cadre compte pour deux plombs.
+Un plomb ne peut jamais s'arrêter contre le cadre, chaque ligne se referme donc en boucle.
+Une case seule est un rectangle, une barre droite aussi.
+Le nombre du haut compte toutes les cases de la pièce situées dans une ligne plus haute, pas seulement celles juste au-dessus. Un côté sans nombre peut en avoir autant qu'il veut.
+Les copies tournées et retournées comptent comme la même forme.
+#
+Les Premières Îles
+Les Hauts-Fonds Verts
+La Vieille Ville
+Les Confins Sauvages
+La Corniche d'Hiver
+La Haute Verrerie
+#
+Le Débarcadère
+Jardin des Roses
+Falaises de la Palissade
+Flèches Jumelles
+L'Observatoire
+Cathédrale de la Couronne
+Quai du Vairon
+Colline du Dé
+Bois Tordu
+Lande de la Girouette
+Île du Cercle de Pierres
+Marches du Verger
+Jardins du Troglodyte
+Rue des Tonneliers
+Marché aux Ardoises
+Cour du Serrurier
+Terrasse des Maçons
+Rue des Chandelles
+La Maison des Miroirs
+La Foire Bigarrée
+Hérons Jumeaux
+Pierres Étranges
+Guet du Marais
+Le Barrage Rompu
+Marais Penché
+Le Compte du Passeur
+Tumulus Creux
+Les Pins Querelleurs
+Chute de Givre
+Crête de la Bouilloire
+La Longue Nuit
+Port de Glace
+La Foire Gelée
+Sablefondu
+La Maison du Souffleur
+Rue du Plomb
+Le Grenier à Dessin
+Four à Rubis
+L'Échafaudage
+Le Dernier Vitrail
+#
+Tailles et rectangles
+Symboles
+Contours et formes
+Pareil et différent
+Comparer les pièces
+Tout ensemble
+Pièces à taille minimale
+Pièces à taille maximale
+Pas de rectangles
+La boussole
+Plomb en boucles
+Des nombres qui comptent
+Un de chaque symbole
+Rectangles seulement
+Formes de la banque
+Formes visibles
+Pas de plombs croisés
+Une marque par pièce
+Toutes les pièces pareilles
+Jamais deux pareilles
+Paires de part et d'autre du plomb
+Étrangères de part et d'autre du plomb
+Angles et tours
+Contours
+Plus grand et plus petit
+La différence
+Voisines d'une autre taille
+Voisines d'une autre forme
+Une taille exacte
+Entre deux tailles
+Marques seules et angles
+Boussole, boucles et balances
+Semblables et différentes
+Nombres face à face
+Formes tordues et symboles
+Comment les plombs se rejoignent
+Les formes et leurs semblables
+Toutes les tailles, jamais deux pareilles
+Les plus grands panneaux
+Tout ce que vous avez appris
+#
+Moulinet
+Moulin à vent
+Tourniquet d'enfant
+Rose des vents
+Quatre parterres
+Une marque
+Mur de briques
+Papillon
+Quatre portes
+Château
+Quatre bottes
+Jumeaux
+Un de chaque
+Deux flèches
+Bouclier
+En descente
+Deux à part
+Croissant
+Éclipse
+Carrefour
+#
+Porte de chapelle
+Courtepointe
+Grande rosace
+Nef
+Cloître
+Ancre
+Jetée
+Crabe
+Coquille Saint-Jacques
+Bouée
+Filets pleins
+Étoile de mer
+Truite
+Vieux feu
+Brise-lames
+Dé à coudre
+Bobine
+Moufle
+Bobine de coton
+Quatre poches
+#
+Chemise
+Pelote à épingles
+Nœud papillon
+Bouton
+Quatre boutons
+Ciseaux
+Ronces
+Escargot
+Feuille de chêne
+Brindilles tordues
+Gland
+Arbre tordu
+Champignon
+Hachette
+Hérisson
+Effraie
+Racine et branche
+Flèche
+Boîte à boussole
+Cerf-volant
+#
+Quatre vents
+Une aiguille
+Deux aiguilles
+Poteau indicateur
+Tourniquet
+Nord et sud
+Girouette
+Coq
+Nuage
+Œil
+Clochette
+Deux mares
+Escalier
+Pressoir à cidre
+Échelle
+Pomme
+Pommier
+Portail du verger
+Poire
+Bac à semis
+#
+Cruche
+Fruits tombés
+Ruche
+Cerises
+Cœur
+Perce-neige
+Troglodyte
+Coccinelle
+Arrosoir
+Tulipe
+Couronne de fleurs
+Portail du jardin
+Bain d'oiseaux
+Pile de tonneaux
+Établi
+Chope
+Tonneau
+Charrette à bras
+Coffre
+Volets
+#
+Cerceaux
+Plancher
+Quatre caisses
+Miche
+Auvent
+Long et court
+Table de dominos
+Pain et brioches
+Fromage
+Quatre étals
+Poids en laiton
+Poissonnier
+Étal de marché
+Clé
+Roue dentée
+Double serrure
+Loquet
+Cadenas
+Passe-partout
+Gorges de serrure
+#
+Crochet
+Charnière
+Trou de serrure
+Trousseau
+Quatre clés
+Verrou
+Cheminée
+Chapelle
+Pont de pierre
+Contrefort
+Mur de pierres sèches
+Créneaux
+Chevrons
+Donjon
+Châtelet
+Bougie
+Éteignoir
+Réverbère
+Lanterne
+Couronne de bougies
+#
+Lustre
+Flamme
+Fenêtres éclairées
+Banquette de fenêtre
+Cire et mèche
+Veille de nuit
+Tasses assorties
+Sablier
+Reflet
+Miroir à main
+Grand miroir
+Paravent
+Masque
+Galerie des glaces
+Écho
+Huit miroirs
+Sucette
+Tambour
+Quille
+Jeu de massacre
+#
+Arlequin
+Cheval de manège
+Ballon
+Tente
+Héron
+Quatre œufs
+Étang
+Œuf
+Deux collines
+Massette
+Paire de roseaux
+Coup d'aile
+Nids jumeaux
+Lac miroir
+Champ de rochers
+Rune
+Galet
+Deux cercles
+Cairn
+Voisines dépareillées
+#
+Menhir
+Cercle brisé
+Trilithe
+Quatre étrangers
+Longue-vue
+Phare
+Fanal
+Hibou
+Nid-de-pie
+Hutte de roseaux
+Chaussée
+Anguille
+Tourbillon
+Digue rompue
+Bief du moulin
+Écluse
+Déversoir
+Roue à eau
+Grenouille
+Barrage
+#
+Libellule
+Pierres qui s'enfoncent
+Balance penchée
+Lampe des marais
+Équilibre
+Bascule
+En montée
+Crapaud
+Ailes de dragon
+Milieu lourd
+Loutre
+Rame
+Mouillage
+Ponton
+Pièce de monnaie
+Quille droite
+Nénuphar
+Ride
+Quatre de plus
+Bac
+#
+Pont à péage
+Guichet
+Deux rames
+Pioche
+Caverne
+Blaireau
+Chauve-souris
+Cristal
+Tertre
+Boîte à os
+Papillon de lampe
+Grands sapins
+Pomme de pin
+Deux pins
+Branches enneigées
+Écureuil
+Luge
+Étoile
+Fougère de givre
+Patin
+#
+Premier flocon
+Bonhomme de neige
+Paire de moufles
+Avant-toit
+Givre
+Par trois
+Oie
+Fumée de cheminée
+Bol
+Trois ou quatre
+Plateau à thé
+Jambon
+Poêle
+Bouilloire
+Sentier de crête
+Plaques chaudes
+Oiseau de nuit
+Sept étoiles
+Comète
+Maison endormie
+#
+Étoile solitaire
+Aurore
+Pleine lune
+Lampes jumelles
+Lever de lune
+Bateau-pilote
+Amarre
+Phoque
+Banquise
+Étoile des vents
+Feu du port
+Glace flottante
+Baleine
+Aiguille de boussole
+Quai de chargement
+Navire pris dans la glace
+Roue gelée
+Quatre moufles
+Cheval de bois
+Anneau de foire
+#
+Kiosque à musique
+Couronne de papier
+Lampions
+Boule à neige
+Grand toboggan
+Toboggan de glace
+Masque de glace
+Quilles
+Manège
+Fournaise
+Soufflet
+Anneau de fonte
+Grand verre
+Pelle
+Tas de sable
+Quatre dunes
+Double mesure
+Bouteille
+Canne à souffler
+Vase
+#
+Carafe
+Verre à pied
+Flacon
+Quatre souffles
+Billes de verre
+Bulle
+Bouteilles par deux
+Croix de plomb
+Trèfle gothique
+Verre en losanges
+Quadrilobe
+Entrelacs
+Appareil en panneresse
+Treillis
+Plume
+Éventail
+Brosse
+Encrier
+Livre ouvert
+Tache d'encre
+#
+Parchemin
+Calque
+Plans roulés
+Épée
+Gemme taillée
+Porte du four
+Phénix
+Couronne
+Traverses
+Poulie
+Escalier en colimaçon
+Échafaudage
+Cerf
+Abbatiale
+Lion
+Fenêtre haute
+Souvenir
+Colombe
+Remplage de pierre
+Calice
+#
+Arbre de vie
+Soleil rayonnant
+Agneau
+Grande porte

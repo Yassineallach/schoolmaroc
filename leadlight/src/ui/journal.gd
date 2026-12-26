@@ -8,7 +8,8 @@ signal window_wanted(island: int)
 signal visit_wanted(island: int)
 
 const STATE_TEXT := {"unvisited": "Not started", "in progress": "In progress", "restored": "Shining again",
-	"silver": "Silver: every pane in sight", "gold": "Gold: hidden panes included"}
+	"silver": "Silver", "gold": "Gold"}
+const STATE_MORE := {"silver": "Silver: every pane in sight.", "gold": "Gold: hidden panes included."}
 
 static var _at := -1  # the island that was unfolded last
 
@@ -43,8 +44,8 @@ func _fill() -> void:
 	var span := Isles.span(c)
 	var have := Levels.tally(span.x, span.y)
 	var all := Levels.tally()
-	var sums := "%s: %d of %d panes restored" % [Isles.CHAPTERS[c].name, have.x, have.y]
-	body.add_child(Kit.paragraph("%s. %d of %d in all." % [sums, all.x, all.y] if _open > span.y or c > 0 else sums + ".", 28, Kit.PALE))
+	var sums := Words.count("{chapter}: {have} of {n} pane restored.|{chapter}: {have} of {n} panes restored.", have.y, {"chapter": Words.of(Isles.CHAPTERS[c].name), "have": have.x})
+	body.add_child(Kit.paragraph(sums + " " + Words.fill("{have} of {all} in all.", {"have": all.x, "all": all.y}) if _open > span.y or c > 0 else sums, 28, Kit.PALE))
 	body.add_child(_key())
 	for i in range(span.x, mini(span.y, _open)):
 		body.add_child(_island(i) if i == _at else _folded(i))
@@ -52,7 +53,7 @@ func _fill() -> void:
 		body.add_child(_shut())
 		var beyond := span.y - _open - 1
 		if beyond > 0:
-			body.add_child(Kit.paragraph("%d more %s beyond it in this chapter." % [beyond, "island lies" if beyond == 1 else "islands lie"], 28, Kit.PALE))
+			body.add_child(Kit.paragraph(Words.count("{n} more island lies beyond it in this chapter.|{n} more islands lie beyond it in this chapter.", beyond), 28, Kit.PALE))
 
 
 func _unfold(i: int) -> void:
@@ -65,6 +66,18 @@ func _unfold(i: int) -> void:
 	for n in body.get_children():
 		if n.has_meta("unfolded"):
 			scroll.scroll_vertical = int(n.position.y) - 12
+
+
+## How far an island is, such as "In progress. 4 of 12 panes."
+static func tally(i: int) -> String:
+	var ids := Levels.visible_ids(i)
+	return Words.sentences([Words.of(STATE_TEXT[Levels.window_state(i)]),
+			Words.count("{have} of {n} pane|{have} of {n} panes", ids.size(), {"have": Levels.solved_count(ids)})])
+
+
+static func _state_of(i: int) -> String:
+	var state := Levels.window_state(i)
+	return Words.of(STATE_MORE[state]) if STATE_MORE.has(state) else Words.of(STATE_TEXT[state])
 
 
 ## One button for each chapter that has been reached.
@@ -93,7 +106,7 @@ func _shut() -> Control:
 	var col := VBoxContainer.new()
 	shut.add_child(col)
 	col.add_child(Kit.label(Levels.ISLANDS[_open].name, 42, Kit.IVORY, Kit.display()))
-	col.add_child(Kit.paragraph("Restore %d more %s in %s to open its bridge." % [need, "pane" if need == 1 else "panes", Levels.ISLANDS[_open - 1].name], 28, Kit.PALE))
+	col.add_child(Kit.paragraph(Words.count("Restore {n} more pane in {island} to open its bridge.|Restore {n} more panes in {island} to open its bridge.", need, {"island": Levels.island_name(_open - 1)}), 28, Kit.PALE))
 	return shut
 
 
@@ -111,11 +124,11 @@ func _folded(i: int) -> Control:
 	row.add_child(col)
 	col.add_child(Kit.wrapped_label(Levels.ISLANDS[i].name, 40, Kit.INK, Kit.display()))
 	var ids := Levels.visible_ids(i)
-	col.add_child(Kit.paragraph("%s. %d of %d panes." % [STATE_TEXT[Levels.window_state(i)].get_slice(":", 0), Levels.solved_count(ids), ids.size()], 27, Kit.INK_SOFT))
+	col.add_child(Kit.paragraph(tally(i), 27, Kit.INK_SOFT))
 	var b := Kit.wrapped(Kit.button("Show panes"))
 	b.custom_minimum_size.x = 220
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	b.accessibility_name = "Show the panes of " + Levels.ISLANDS[i].name
+	b.accessibility_name = Words.fill("Show the panes of {island}", {"island": Levels.island_name(i)})
 	b.pressed.connect(_unfold.bind(i))
 	row.add_child(b)
 	return panel
@@ -145,7 +158,7 @@ func _island(i: int) -> Control:
 	col.add_theme_constant_override("separation", 8)
 	row.add_child(col)
 	col.add_child(Kit.label(Levels.ISLANDS[i].name, 44, Kit.INK, Kit.display()))
-	col.add_child(Kit.paragraph("%s. %s." % [Levels.ISLANDS[i].intro, STATE_TEXT[Levels.window_state(i)]], 27, Kit.INK_SOFT))
+	col.add_child(Kit.paragraph(Words.sentences([Words.of(Levels.ISLANDS[i].intro), _state_of(i)]), 27, Kit.INK_SOFT))
 	var tiles := Kit.flow(10)
 	col.add_child(tiles)
 	var ids := Levels.visible_ids(i)
@@ -158,12 +171,12 @@ func _island(i: int) -> Control:
 		else:
 			missing += 1
 	if missing:
-		col.add_child(Kit.paragraph("%d hidden %s not found yet." % [missing, "pane" if missing == 1 else "panes"], 27, Kit.INK_SOFT))
+		col.add_child(Kit.paragraph(Words.count("{n} hidden pane not found yet.|{n} hidden panes not found yet.", missing), 27, Kit.INK_SOFT))
 	if i != _here:
 		var go := Kit.wrapped(Kit.button("Go here"))
 		go.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		go.custom_minimum_size.x = 240
-		go.accessibility_name = "Go to " + Levels.ISLANDS[i].name
+		go.accessibility_name = Words.fill("Go to {island}", {"island": Levels.island_name(i)})
 		go.pressed.connect(func() -> void: visit_wanted.emit(i))
 		col.add_child(go)
 	return panel
@@ -175,8 +188,8 @@ func _window(i: int, wide: float) -> Button:
 	see.flat = true
 	see.mouse_filter = Control.MOUSE_FILTER_PASS
 	see.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	see.accessibility_name = "See the window of " + Levels.ISLANDS[i].name
-	see.tooltip_text = "See the window"
+	see.accessibility_name = Words.fill("See the window of {island}", {"island": Levels.island_name(i)})
+	see.tooltip_text = Words.of("See the window")
 	see.custom_minimum_size = Vector2(wide, maxf(96, wide * WindowArt.shape(i)))
 	see.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	see.pressed.connect(func() -> void:

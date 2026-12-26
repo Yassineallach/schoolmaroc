@@ -1,0 +1,871 @@
+#
+Die Fenster über den Wolken sind zerbrochen. Schneide neues Glas und fasse es in Blei.
+Weiter restaurieren
+Erste Scheibe restaurieren
+Werkstatt
+Einstellungen
+Tagebuch
+Sprache
+Ton
+Musik
+Geräusche
+Wind
+Vibration
+Ein kurzes Ticken beim Zeichnen.
+Weniger
+Mehr
+An
+Aus
+#
+Hilfe
+Fehler zeigen
+Nach einer kurzen Pause.
+Auf der Scheibe
+Nur bei Regeln
+Passende Stücke leuchten
+Gute Stücke glühen, und erfüllte Regeln bekommen einen Haken.
+Prüfen-Knopf
+Sagt dir, ob du noch richtig liegst.
+Felder zählen
+Die Größe eines Stücks schwebt über deinem Finger.
+Neue Stücke färben
+Jedes Stück bekommt sein eigenes Glas.
+Glas
+Farben
+Klar eignet sich bei Farbenblindheit.
+Muster im Glas
+Jede Farbe bekommt ihr eigenes Zeichen.
+#
+Komfort
+Textgröße
+Linkshändig
+Tauscht die beiden Seiten jeder Ansicht.
+Weniger Bewegung
+Kein Gleiten, Schimmern und Schweben.
+Hoher Kontrast
+Hellere Linien und ein Rahmen um jeden Knopf.
+Vorlesen
+Das Spiel spricht. Fahre mit dem Finger, um zu hören, was da ist, und tippe zweimal, um es zu benutzen.
+Leistung
+Inselqualität
+Weniger schont den Akku.
+Akku
+Ausgewogen
+Beste
+Bilder pro Sekunde
+Wie der Bildschirm
+#
+Dein Fortschritt
+Sicherung kopieren
+Sicherung einspielen
+Fortschritt löschen
+Mitwirkende
+Inselmodelle von Quaternius. Der Atem des Helden beruht auf der Bewegungsaufnahme 100STYLE von Ian Mason, Sebastian Starke und Taku Komura, lizenziert unter CC BY 4.0 (doi.org/10.5281/zenodo.8127870). Sie wurde gekürzt und zu einer Schleife geglättet.
+Sicherung kopiert
+Füge sie in eine Notiz oder eine Nachricht an dich selbst ein. Sie enthält deine Scheiben und Farben, nicht deine Einstellungen.
+Kopiere zuerst deinen Sicherungstext und füge ihn hier ein. Er ersetzt den Fortschritt auf diesem Handy.
+Sicherungstext
+Meinen Fortschritt ersetzen
+Das ist keine vollständige Sicherung. Der Text beginnt mit {start} und hat keine Lücken.
+Fortschritt löschen?
+Jede restaurierte Scheibe wird wieder leer, und du beginnst auf der ersten Insel. Deine eigenen Scheiben aus der Werkstatt und diese Einstellungen bleiben. Kopiere vorher eine Sicherung, falls du alles zurückhaben möchtest.
+Behalten
+Löschen
+Schließen
+Zurück
+#
+Zur nächsten Scheibe
+Du hast eine versteckte Scheibe gefunden.
+{have} von {n} Scheibe|{have} von {n} Scheiben
+Das große Fenster von „{island}“
+Insel
+Scheibe {n}
+Versteckte Scheibe
+Schwierigkeit: {rating}
+Nummer {number}
+Nummer {number}
+Restauriert, Nummer {number}
+restauriert
+begonnen
+nicht begonnen
+Nicht begonnen
+In Arbeit
+Leuchtet wieder
+Silber
+Gold
+Silber: jede sichtbare Scheibe.
+Gold: auch die versteckten Scheiben.
+#
+Zurück zur Insel
+Nächste ungelöste
+{chapter}: {have} von {n} Scheibe restauriert.|{chapter}: {have} von {n} Scheiben restauriert.
+Insgesamt {have} von {all}.
+Dahinter liegt noch {n} Insel dieses Kapitels.|Dahinter liegen noch {n} Inseln dieses Kapitels.
+Restauriere noch {n} Scheibe auf „{island}“, um die Brücke zu öffnen.|Restauriere noch {n} Scheiben auf „{island}“, um die Brücke zu öffnen.
+Scheiben zeigen
+Scheiben von „{island}“ zeigen
+Klar, 1 und 2
+Bernstein, 3 bis 5
+Rubin, 6 und 7
+{n} versteckte Scheibe noch nicht gefunden.|{n} versteckte Scheiben noch nicht gefunden.
+Hierhin gehen
+Gehe nach „{island}“
+Fenster von „{island}“ ansehen
+Fenster ansehen
+Nächstes Fenster
+#
+Die Brücke nach „{island}“ ist offen.
+Die Brücke nach „{island}“ ist offen. Ein neues Kapitel beginnt: {chapter}.
+Das große Fenster von „{island}“ leuchtet wieder.
+Jede sichtbare Scheibe sitzt. Das Fenster von „{island}“ wird silbern.
+Die versteckten Scheiben sitzen. Das Fenster von „{island}“ wird golden.
+Jedes große Fenster leuchtet. Danke für deine Arbeit, Glaser.
+#
+Ziehe am Gitter entlang, um Blei zu legen. Tippe auf eine Linie, um Blei zu setzen oder zu lösen.
+Ziehe über Felder, um ein Stück zu malen, oder an einer Linie entlang, um Blei zu legen.
+Zum Zoomen zwei Finger spreizen.
+Glasfarben zeigen
+Beides
+Blei
+Pinsel
+Notiz
+Rückgängig
+Wiederholen
+Prüfen
+Stand prüfen
+Zeichen {mark}
+Neue Farbe für jedes Stück
+Radierer
+Ganze Scheibe zeigen
+Mehr über {pane}
+{have} von {n} Stück passt bisher.|{have} von {n} Stücken passen bisher.
+#
+Noch nichts zu prüfen.
+Diese Scheibe ist zu offen, um sie zu prüfen. Verstöße gegen ihre Regeln werden trotzdem gezeigt.
+Bisher ist alles richtig.
+Zeig es mir
+Etwas stimmt nicht.
+Zurückgehen
+Dieses Blei gehört nicht hierher.
+Diese Bleie gehören nicht hierher.
+Diese Felder gehören zu verschiedenen Stücken.
+„Zurückgehen“ nimmt es und alles Spätere zurück.
+Zurück vor dem Fehler. „Wiederholen“ bringt alles wieder.
+Die Lösung wird gesucht.
+#
+Scheibe restauriert
+Tippe auf ein Stück, um sein Glas zu ändern.
+Nächste Scheibe
+Zurück zur Werkstatt
+Das ganze Fenster leuchtet. Eine Scheibe ist auf dieser Insel noch versteckt.|Das ganze Fenster leuchtet. {n} Scheiben sind auf dieser Insel noch versteckt.
+Das ganze Fenster leuchtet, auch die versteckten Scheiben.
+Noch {n} öffnet die Brücke nach „{island}“.|Noch {n} öffnen die Brücke nach „{island}“.
+Das große Fenster leuchtet wieder.
+Ihre Nummer ist {number}. Wer dieselbe Nummer hat, hat dieselbe Scheibe.
+Scheibe neu beginnen
+Das lässt sich rückgängig machen.
+Neue Regel
+Richtig
+Falsch
+Zurück zur Scheibe
+Beispiel zeigen
+Bisher erfüllt
+Verletzt
+#
+Neue Scheibe
+Code einfügen
+Noch keine eigenen Scheiben. Mach eine oder füge einen Code ein, den dir jemand geschickt hat.
+Eine Lösung, geprüft.
+Noch nicht geprüft.
+Du hast sie restauriert.
+Spielen
+Ändern
+Teilen
+Löschen
+Scheibe ohne Namen
+Code kopiert
+Schicke ihn an jemanden, der ihn in der eigenen Werkstatt einfügt und so diese Scheibe bekommt.
+Scheibencode
+Diese Scheibe hinzufügen
+Das ist kein vollständiger Scheibencode. Codes beginnen mit LEAD1. und haben keine Lücken.
+Diese Scheibe löschen?
+„{pane}“ verschwindet von diesem Handy. Geteilte Kopien funktionieren weiter.
+Löschen
+#
+Scheibe benennen
+Name der Scheibe
+Umriss
+Hinweise
+Regeln
+Testen
+Test läuft
+Sichern und spielen
+Zeichne zuerst die fertige Scheibe. Hinweise lesen ihre Werte daraus ab.
+Tippe auf ein Feld, um es aus dem Fenster zu nehmen.
+Breite
+Höhe
+Felder
+Von
+Bis
+Tippe auf die Scheibe, um einen Hinweis zu setzen. Tippe noch einmal, um ihn zu entfernen.
+Eine Scheibe fasst bis zu {n} Felder.
+Das Fenster muss zusammenhängen.
+{n} Hinweis stimmte nicht mehr und wurde entfernt.|{n} Hinweise stimmten nicht mehr und wurden entfernt.
+#
+Zwilling braucht Blei zwischen zwei Stücken gleicher Form.
+Delta braucht Blei zwischen zwei verschiedenen Formen.
+Dieses Zeichen braucht Blei zwischen Stücken verschiedener Größe.
+Dieses Zeichen braucht Blei zwischen zwei Stücken.
+Formen können Stücke mit bis zu 8 Feldern zeigen.
+Eine Eckzahl braucht Glas auf allen vier Seiten.
+Regeln: {rules}.
+Keine Regeln gesetzt. Hinweise allein können genügen.
+Lege zuerst Blei, sodass die Scheibe mindestens zwei Stücke hat.
+Dein Blei bricht eine Regel.
+Eine zweite Lösung wird gesucht.
+Die Scheibe wurde geändert, daher endete der Test.
+Genau eine Lösung. Diese Scheibe kann geteilt werden.
+Mehr als eine Lösung. Füge einen Hinweis oder eine Regel hinzu.
+Keine Lösung passt zu diesen Regeln.
+Zu viele Möglichkeiten für einen Test auf diesem Handy. Begrenze die Größe der Stücke mit Genau oder Spanne.
+#
+Zahl
+Form
+Ecke
+Größer
+Abstand
+Kreis
+Quadrat
+Dreieck
+Raute
+#
+Vorlesen ist an. Fahre mit dem Finger, um zu hören, was da ist. Tippe zweimal, um es zu benutzen. Wische nach rechts oder links, um weiterzugehen. Ausschalten kannst du es in den Einstellungen unter Komfort.
+Gerade nicht verfügbar
+Scheibe
+Scheibe, {wide} breit und {high} hoch. Fahre mit dem Finger darüber, um jedes Feld zu hören.
+leer
+Textfeld
+gewählt
+nicht gewählt
+Knopf
+#
+rechts
+unten
+links
+oben
+oben links
+oben rechts
+unten links
+unten rechts
+Reihe {row}, Spalte {column}
+{glass}, Stück mit {n} Feld|{glass}, Stück mit {n} Feldern
+Leer
+Blei {sides}
+Notiz {mark}
+Als Fehler markiert
+Linie rechts von Reihe {row}, Spalte {column}
+Linie unter Reihe {row}, Spalte {column}
+Festes Blei
+Kein Blei
+Außerhalb der Scheibe
+Dieses Blei ist fest
+Stück fertig mit {n} Feld|Stück fertig mit {n} Feldern
+Dazwischen liegt festes Blei, also ist das ein neues Stück.
+#
+Symbol: {symbol}
+Kleine Form: {rows}
+Feld
+Lücke
+Bleizeichen, {n}
+Kompass: {counts}
+Eckzahl {n}
+Zeichen für gleiche Form, {side}
+Zeichen für verschiedene Form, {side}
+Größenzeichen, {side}: das größere Stück liegt auf dieser Seite
+Größenzeichen, {side}: das größere Stück liegt gegenüber
+Größenunterschied {n}, {side}
+rechts davon
+darunter
+links davon
+darüber
+#
+Klar
+Bernstein
+Rubin
+Juwel
+Dämmerung
+Wiese
+#
+Saphir
+Smaragd
+Amethyst
+Petrol
+Rosa
+Moos
+Rost
+Schiefer
+Honig
+Farn
+Pflaume
+Lagune
+Ton
+Flechte
+Mohn
+Kornblume
+Butterblume
+Klee
+Flieder
+Minze
+Blüte
+Limette
+Ziegel
+Kobalt
+Kupfer
+Kiefer
+Aubergine
+Himmel
+Pink
+Zitrone
+#
+Genau
+Spanne
+Mindestens
+Höchstens
+Rechteckig
+Kein Rechteck
+Formenbank
+Gemisch
+Rosenfenster
+Einsamkeit
+Gleich
+Verschieden
+Größentrennung
+Ziegelwand
+Schleifen
+Kompass
+Flächenzahl
+Polyomino
+Palisade
+Wachturm
+Zwilling
+Delta
+Ungleichung
+Differenz
+Loses Blei
+#
+Jedes Stück hat genau {n} Feld.|Jedes Stück hat genau {n} Felder.
+Jedes Stück hat {lo} bis {hi} Felder.
+Jedes Stück hat mindestens {n} Feld.|Jedes Stück hat mindestens {n} Felder.
+Jedes Stück hat {n} Feld.|Jedes Stück hat höchstens {n} Felder.
+Jedes Stück ist ein Rechteck.
+Kein Stück ist ein Rechteck.
+Jedes Stück hat eine dieser Formen, gedreht oder gespiegelt.
+Stücke, die sich berühren, haben verschiedene Formen.
+Jedes Stück enthält jedes Symbol einmal.
+Jedes Stück enthält genau ein Symbol, eine Zahl oder ein Zeichen.
+Alle Stücke haben dieselbe Form.
+Keine zwei Stücke haben dieselbe Form.
+Stücke, die sich berühren, sind verschieden groß.
+Bleilinien kreuzen sich nie. Drei dürfen sich treffen, vier nicht.
+An einem Punkt treffen sich zwei oder vier Bleie, nie drei. Der Rahmen zählt mit.
+Eine Zahl nennt die Größe ihres Stücks.
+Eine kleine Form zeigt die Form ihres Stücks.
+Jede Zahl zählt die Felder ihres Stücks, die weiter in dieser Richtung liegen.
+Das Zeichen zeigt das Blei um sein Feld, beliebig gedreht.
+Eine Eckzahl zählt die Stücke, die sich dort treffen.
+Gleiche Form auf beiden Seiten des Zeichens.
+Verschiedene Formen auf den Seiten des Zeichens.
+Das offene Ende des Zeichens zeigt zum größeren Stück.
+Die Zahl ist der Größenunterschied über das Blei hinweg.
+#
+Dieses Blei endet zu früh. Es muss zwei Stücke trennen.
+Dieses Stück hat {have} Feld und braucht {n}.|Dieses Stück hat {have} Felder und braucht {n}.
+Dieses Stück hat {have} Feld. Es braucht {lo} bis {hi}.|Dieses Stück hat {have} Felder. Es braucht {lo} bis {hi}.
+Dieses Stück hat {have} Feld und braucht mindestens {n}.|Dieses Stück hat {have} Felder und braucht mindestens {n}.
+Dieses Stück hat {have} Feld und darf höchstens {n} haben.|Dieses Stück hat {have} Felder und darf höchstens {n} haben.
+Dieses Stück ist kein Rechteck.
+Dieses Stück ist ein Rechteck.
+Diese Form ist nicht in der Bank.
+Diese beiden berühren sich und haben dieselbe Form.
+Dieses Stück braucht jedes Symbol genau einmal.
+Dieses Stück enthält {have} Symbol oder Zeichen und braucht eines.|Dieses Stück enthält {have} Symbole oder Zeichen und braucht eines.
+Diese beiden Stücke haben verschiedene Formen.
+Diese beiden Stücke haben dieselbe Form.
+Diese beiden berühren sich und sind gleich groß.
+An dieser Ecke kreuzen sich vier Bleie.
+An diesem Punkt treffen sich drei Bleie.
+Dieses Stück hat {have} Feld, und seine Zahl sagt {n}.|Dieses Stück hat {have} Felder, und seine Zahl sagt {n}.
+Dieses Stück passt nicht zu seiner kleinen Form.
+Der Kompass sagt {n} {side}. Dieses Stück hat {have}.
+Das Blei um dieses Feld passt nicht zu seinem Zeichen.
+Hier trifft sich {have} Stück, und die Ecke sagt {n}.|Hier treffen sich {have} Stücke, und die Ecke sagt {n}.
+Diese beiden brauchen dieselbe Form.
+Diese beiden brauchen verschiedene Formen.
+Das offene Ende muss zum größeren Stück zeigen.
+Diese beiden unterscheiden sich um {have}, und das Blei sagt {n}.
+#
+Zähle eine Sorte Symbole, und du weißt, wie viele Stücke die Scheibe hat.
+Alles, was in einem Feld steht, zählt. So weißt du, wie viele Stücke die Scheibe hat. Zeichen auf dem Blei und an Ecken zählen nicht.
+Zähle den Rahmen als Blei. Das Zeichen sagt dir, wie viele Seiten geschlossen sind und ob zwei geschlossene Seiten sich berühren oder gegenüberliegen. Wie es gedreht ist, sagt es nie.
+Gedrehte und gespiegelte Kopien gelten als dieselbe Form. Stücke, die sich nicht an einer Kante berühren, dürfen sich wiederholen.
+Das Blei unter dem Zeichen ist fest. Gedrehte und gespiegelte Kopien gelten als dieselbe Form.
+Das Blei unter dem Zeichen ist fest. Die Stücke dürfen trotzdem gleich groß sein.
+Das Blei unter dem Zeichen ist fest.
+Das Blei unter dem Zeichen ist fest. Eine Null bedeutet gleiche Größe.
+Vier Felder berühren eine Ecke, also liegt die Zahl zwischen 1 und 4.
+Denke an eine Ziegelwand: Fugen enden an der nächsten Reihe. Wo das Fenster eine innere Ecke hat, zählt sein Rahmen als zwei Bleie.
+Ein Blei darf nie am Rahmen enden, also schließt sich jede Linie zu einer Schleife.
+Ein einzelnes Feld ist ein Rechteck, ein gerader Balken auch.
+Die obere Zahl zählt jedes Feld des Stücks in einer höheren Reihe, nicht nur die direkt darüber. Eine Seite ohne Zahl darf jede Anzahl haben.
+Gedrehte und gespiegelte Kopien gelten als dieselbe Form.
+#
+Die Ersten Inseln
+Die Grünen Untiefen
+Die Altstadt
+Die Wilde Weite
+Der Wintersims
+Die Hohe Glashütte
+#
+Der Landeplatz
+Rosengarten
+Palisadenklippen
+Zwillingstürme
+Die Sternwarte
+Kronenkathedrale
+Elritzenkai
+Fingerhuthügel
+Krummholzwald
+Wetterfahnenmoor
+Ringsteininsel
+Obstgartenstufen
+Zaunkönigsgärten
+Böttchergasse
+Schiefermarkt
+Schlosserhof
+Steinmetzterrasse
+Kerzenstraße
+Das Spiegelhaus
+Der Bunte Jahrmarkt
+Zwillingsreiher
+Seltsame Steine
+Moorwacht
+Das Geborstene Wehr
+Kippmarsch
+Fährmannsrechnung
+Hohler Grabhügel
+Die Zankenden Kiefern
+Frostfall
+Kesselkamm
+Die Lange Nacht
+Eishafen
+Der Gefrorene Jahrmarkt
+Sandschmelze
+Das Blashaus
+Bleistraße
+Der Zeichenboden
+Rubinofen
+Das Gerüst
+Das Letzte Fenster
+#
+Größe und Rechtecke
+Symbole
+Umrisse und Formen
+Gleich und verschieden
+Stücke vergleichen
+Alles zusammen
+Stücke mit Mindestgröße
+Stücke mit Höchstgröße
+Keine Rechtecke
+Der Kompass
+Blei in Schleifen
+Zahlen, die zählen
+Jedes Symbol einmal
+Nur Rechtecke
+Formen aus der Bank
+Formen im Blick
+Keine gekreuzten Bleie
+Ein Zeichen je Stück
+Alle Stücke gleich
+Keine zwei gleich
+Paare über das Blei hinweg
+Fremde über das Blei hinweg
+Ecken und Türme
+Umrisse
+Größer und kleiner
+Der Unterschied
+Nachbarn anderer Größe
+Nachbarn anderer Form
+Eine genaue Größe
+Zwischen zwei Größen
+Einzelne Zeichen und Ecken
+Kompass, Schleifen und Waagen
+Gleich und ungleich
+Zahlen gegen Zahlen
+Schiefe Formen und Symbole
+Wie Bleie sich treffen dürfen
+Formen und ihresgleichen
+Jede Größe, keine zwei gleich
+Die größten Scheiben
+Alles, was du gelernt hast
+#
+Windrad
+Windmühle
+Kreisel
+Windrose
+Vier Beete
+Ein Zeichen
+Ziegelmauer
+Schmetterling
+Vier Tore
+Burg
+Vier Stiefel
+Zwillinge
+Von jedem eins
+Zwei Türme
+Schild
+Bergab
+Zwei getrennt
+Mondsichel
+Finsternis
+Wegkreuzung
+#
+Kapellentür
+Steppdecke
+Fensterrose
+Kirchenschiff
+Kreuzgang
+Anker
+Pier
+Krabbe
+Jakobsmuschel
+Rettungsring
+Volle Netze
+Seestern
+Forelle
+Altes Licht
+Wellenbrecher
+Fingerhut
+Spule
+Fäustling
+Garnrolle
+Vier Taschen
+#
+Hemd
+Nadelkissen
+Fliege
+Knopf
+Vier Knöpfe
+Schere
+Brombeeren
+Schnecke
+Eichenblatt
+Krumme Zweige
+Eichel
+Krummer Baum
+Giftpilz
+Beil
+Igel
+Schleiereule
+Wurzel und Ast
+Pfeil
+Kompassdose
+Drachen
+#
+Vier Winde
+Eine Nadel
+Zwei Nadeln
+Wegweiser
+Drehkreuz
+Nord und Süd
+Wetterhahn
+Hahn
+Wolke
+Auge
+Handglocke
+Zwei Teiche
+Treppe
+Mostpresse
+Leiter
+Apfel
+Apfelbaum
+Gartentor am Hain
+Birne
+Saatschale
+#
+Krug
+Fallobst
+Bienenstock
+Kirschen
+Herz
+Schneeglöckchen
+Zaunkönig
+Marienkäfer
+Gießkanne
+Tulpe
+Kranz
+Gartentor
+Vogelbad
+Fassstapel
+Werkbank
+Humpen
+Fass
+Handkarren
+Truhe
+Fensterläden
+#
+Reifen
+Dielenboden
+Vier Kisten
+Brotlaib
+Markise
+Lang und kurz
+Dominotisch
+Brot und Brötchen
+Käse
+Vier Stände
+Messinggewichte
+Fischhändler
+Marktstand
+Schlüssel
+Zahnrad
+Doppelschloss
+Klinke
+Vorhängeschloss
+Hauptschlüssel
+Zuhaltungen
+#
+Dietrich
+Scharnier
+Schlüsselloch
+Schlüsselbund
+Vier Schlüssel
+Riegel
+Schornstein
+Kapelle
+Steinbrücke
+Strebepfeiler
+Trockenmauer
+Zinnen
+Fischgrät
+Bergfried
+Torhaus
+Kerze
+Löschhütchen
+Straßenlaterne
+Laterne
+Kerzenkranz
+#
+Kronleuchter
+Flamme
+Erleuchtete Fenster
+Fensterbank
+Wachs und Docht
+Nachtwache
+Passende Tassen
+Sanduhr
+Spiegelbild
+Handspiegel
+Großer Spiegel
+Wandschirm
+Maske
+Spiegelsaal
+Echo
+Acht Spiegel
+Lutscher
+Trommel
+Kegel
+Kokoswerfen
+#
+Harlekin
+Karussellpferd
+Ballon
+Zelt
+Reiher
+Vier Eier
+Teich
+Ei
+Zwei Hügel
+Rohrkolben
+Schilfpaar
+Flügelschlag
+Zwillingsnester
+Spiegelsee
+Blockfeld
+Rune
+Kiesel
+Zwei Kreise
+Steinmännchen
+Ungleiche Nachbarn
+#
+Menhir
+Zerbrochener Kreis
+Trilith
+Vier Fremde
+Fernrohr
+Leuchtturm
+Leuchtfeuer
+Eule
+Krähennest
+Schilfhütte
+Damm
+Aal
+Strudel
+Gebrochener Damm
+Mühlgraben
+Schleuse
+Überlauf
+Wasserrad
+Frosch
+Wehr
+#
+Libelle
+Sinkende Steine
+Kippende Waage
+Sumpflampe
+Gleichgewicht
+Wippe
+Bergauf
+Kröte
+Drachenflügel
+Schwere Mitte
+Otter
+Ruder
+Liegeplatz
+Steg
+Münze
+Ruhige Lage
+Seerose
+Kräuselwelle
+Vier mehr
+Fähre
+#
+Zollbrücke
+Fahrkartenbude
+Zwei Ruder
+Spitzhacke
+Höhle
+Dachs
+Fledermaus
+Kristall
+Erdhügel
+Beinkiste
+Lampenfalter
+Hohe Tannen
+Zapfen
+Zwei Kiefern
+Verschneite Äste
+Eichhörnchen
+Schlitten
+Stern
+Eisfarn
+Schlittschuh
+#
+Erste Flocke
+Schneemann
+Fäustlingspaar
+Dachtraufe
+Raureif
+Dreier
+Gans
+Schornsteinrauch
+Schale
+Drei oder vier
+Teetablett
+Schinken
+Ofen
+Kessel
+Gratweg
+Herdplatten
+Nachteule
+Sieben Sterne
+Komet
+Schlafendes Haus
+#
+Einsamer Stern
+Polarlicht
+Vollmond
+Zwillingslampen
+Mondaufgang
+Lotsenboot
+Festmacherleine
+Robbe
+Packeis
+Windstern
+Hafenlicht
+Eisscholle
+Wal
+Kompassnadel
+Ladekai
+Eingefrorenes Schiff
+Gefrorenes Rad
+Vier Fäustlinge
+Spielzeugpferd
+Jahrmarktsring
+#
+Musikpavillon
+Papierkrone
+Papierlaternen
+Schneekugel
+Turmrutsche
+Eisrutsche
+Eismaske
+Kegelspiel
+Karussell
+Schmelzofen
+Blasebalg
+Schmelzring
+Hohes Glas
+Schaufel
+Sandhaufen
+Vier Dünen
+Doppeltes Maß
+Flasche
+Glasmacherpfeife
+Vase
+#
+Karaffe
+Kelchglas
+Kolben
+Vier Atemzüge
+Glasmurmeln
+Blase
+Flaschenpaar
+Bleikreuz
+Dreipass
+Rautenglas
+Vierpass
+Flechtwerk
+Läuferverband
+Gitter
+Feder
+Papierfächer
+Malpinsel
+Tintenfass
+Offenes Buch
+Klecks
+#
+Schriftrolle
+Durchzeichnung
+Gerollte Pläne
+Schwert
+Geschliffener Stein
+Ofentür
+Phönix
+Krone
+Querbalken
+Flaschenzug
+Wendeltreppe
+Gerüst
+Hirsch
+Münster
+Löwe
+Hohes Fenster
+Andenken
+Taube
+Steinmaßwerk
+Kelch
+#
+Baum des Lebens
+Strahlenkranz
+Lamm
+Große Tür

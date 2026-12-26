@@ -7,8 +7,8 @@ extends Node3D
 signal landed(id: String)
 signal told(text: String)
 
-const STAGES: Array[String] = ["", "The great window of %s shines again.", "Every pane in sight is set. The window of %s turns silver.",
-	"The hidden panes are in. The window of %s turns gold."]
+const STAGES: Array[String] = ["", "The great window of {island} shines again.", "Every pane in sight is set. The window of {island} turns silver.",
+	"The hidden panes are in. The window of {island} turns gold."]
 
 var world: World
 var _run: Tween
@@ -127,7 +127,7 @@ func _fly(won: Array[String]) -> void:
 
 func _window(island: int, stage: int) -> void:
 	_run.tween_callback(func() -> void:
-		_tell(STAGES[stage] % Levels.ISLANDS[island].name)
+		_tell(Words.fill(STAGES[stage], {"island": Levels.island_name(island)}))
 		if _hurried:
 			return
 		Sound.chord("window%d" % stage)
@@ -166,7 +166,8 @@ func _glow_halo(v: float) -> void:
 func _uncover(island: int) -> void:
 	_run.tween_callback(func() -> void:
 		var chapter := Isles.chapter(island)
-		_tell(("The bridge to %s is open." if Isles.CHAPTERS[chapter].from != island else "The bridge to %s is open. A new chapter begins: " + Isles.CHAPTERS[chapter].name + ".") % Levels.ISLANDS[island].name)
+		_tell(Words.fill("The bridge to {island} is open." if Isles.CHAPTERS[chapter].from != island else "The bridge to {island} is open. A new chapter begins: {chapter}.",
+				{"island": Levels.island_name(island), "chapter": Words.of(Isles.CHAPTERS[chapter].name)}))
 		if _hurried:
 			return
 		Sound.play("mist")
@@ -189,7 +190,7 @@ func _finale() -> void:
 			Sound.ring([0, 4, 7, 9, 12, 16][i % 6]))
 		Motion.add(_run, "visit", func(k: float) -> void: _glow_halo(sin(PI * k)))
 	_run.tween_callback(func() -> void:
-		_tell("Every great window is lit. Thank you for your work, glazier.")
+		_tell(Words.of("Every great window is lit. Thank you for your work, glazier."))
 		if not _hurried:
 			Sound.chord("window3"))
 

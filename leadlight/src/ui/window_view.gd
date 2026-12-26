@@ -57,9 +57,8 @@ func _show(i: int) -> void:
 	island = i
 	_art.show_island(i)
 	Kit.clear(_words)
-	var ids := Levels.visible_ids(i)
 	_words.add_child(Kit.wrapped_label(Levels.ISLANDS[i].name, 52, Kit.IVORY, Kit.display()))
-	_words.add_child(Kit.paragraph("%s. %d of %d panes." % [Journal.STATE_TEXT[Levels.window_state(i)].get_slice(":", 0), Levels.solved_count(ids), ids.size()], 28, Kit.PALE))
+	_words.add_child(Kit.paragraph(Journal.tally(i), 28, Kit.PALE))
 	var open := Levels.open_count()
 	if open > 1:
 		var b := Kit.wrapped(Kit.button("Next window", "stone"))

@@ -14,7 +14,7 @@ static func make(d: int) -> Badge:
 	b.custom_minimum_size = Vector2.ONE * (Kit.fs(24) * 1.9)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	b.accessibility_name = "Difficulty: " + Levels.rating_text(d)
+	b.accessibility_name = Words.fill("Difficulty: {rating}", {"rating": Levels.rating_text(d)})
 	return b
 
 

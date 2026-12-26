@@ -15,6 +15,7 @@ pane into pieces that obey its rules, and restore the windows of forty floating 
 - A solved pane glows along its seams, then flies to its great window. A finished window lights
   its island, and mist lifts from the next one. Any touch cuts these short and still counts.
 - Text up to 200%, a left-handed layout, high contrast, and a voice that reads the screen aloud.
+- 19 languages. The game starts in the phone's own and can be changed under Settings.
 - No accounts, ads or network access. Progress stays on the phone, and can be copied out and
   restored as text.
 
@@ -107,6 +108,8 @@ and keep it out of this repository, and set the export format to AAB.
 - `tests/touch.gd`: strokes, taps, pinches and keys on the board. `run_all.sh` includes it.
 - `tests/layout.gd`: opens every screen at four text sizes, for both hands and in four screen
   shapes, and looks for anything cut off, overlapping or too small. `run_all.sh` includes it.
+  It then opens them in every language at the smallest and largest text, and finds English that was left over.
+- `tests/words.gd`: the forms for one and many, and that the fonts hold every letter of every language.
 - `tests/play.gd`: plays the real game by touch with Read aloud, changes settings in the middle of a
   pane, checks the palettes and what lies on the bench, touches
   the game in the middle of its animations, and tries good and damaged backups. `run_all.sh` includes it.
@@ -125,6 +128,9 @@ and keep it out of this repository, and set the export format to AAB.
 - Panes of the first six islands are listed in `specs.txt`, because their order teaches the rules. Run
   `gen specs.txt 3-14 10 1` to print the best few for a line with `fold=` and pick one. `build.sh 60 1 2-1` remakes
   the others.
+- Languages: `tools/words/en.txt` lists every text and `tools/words/de.txt` and the others hold the same lines in their
+  language. Forms for one and many stand side by side with `|`. `python3 tools/words/build.py` checks them and writes
+  `data/words`. Then `python3 tools/words/fonts.py DIR` cuts the Asian fonts down to the letters in use (needs fonttools).
 - When a pane changes, raise `VERSION` in `src/core/save.gd` and add its id to `REMADE`, or raise `REDESIGNED`.
 - Islands: names, looks, scenery and landmarks are listed in `src/core/isles.gd`.
 - Sounds, and the music of the first chapter: `python3 tools/audio/synth.py assets/audio` (needs numpy and ffmpeg).
@@ -150,3 +156,4 @@ and keep it out of this repository, and set the export format to AAB.
 
 The island models are CC0 kits by Quaternius, listed in `assets/models/CREDITS.md`.
 Fonts are Alegreya Sans and Grenze Gotisch, under the SIL Open Font License in `assets/fonts`.
+The fonts for other scripts are in `assets/fonts/words`, each under the same licence.

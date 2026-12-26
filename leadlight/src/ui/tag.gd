@@ -17,8 +17,8 @@ static func make(icon_id: String, word: String, hint := "") -> Tag:
 	var t := Tag.new()
 	t.icon_name = icon_id
 	t.custom_minimum_size = Vector2(96, 96)
-	t.tooltip_text = hint if hint else word
-	t.accessibility_name = hint if hint else word
+	t.tooltip_text = Words.of(hint if hint else word)
+	t.accessibility_name = t.tooltip_text
 	t.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	t.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	t.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -34,8 +34,8 @@ static func make(icon_id: String, word: String, hint := "") -> Tag:
 
 
 func set_word(word: String) -> void:
-	_word = word
-	text = word
+	_word = Words.of(word)
+	text = _word
 	_cut()
 
 

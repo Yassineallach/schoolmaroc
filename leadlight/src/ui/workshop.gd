@@ -46,13 +46,14 @@ func _entry(d: Dictionary) -> Control:
 	var col := VBoxContainer.new()
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(col)
-	var name_label := Kit.label(d.title if d.title else "Untitled pane", 38, Kit.INK, Kit.display())
+	var name_label := Kit.label("", 38, Kit.INK, Kit.display())
+	name_label.text = _title_of(d)
 	name_label.clip_text = true
 	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	col.add_child(name_label)
-	var note := "One solution, tested." if d.get("verified", false) else "Not tested yet."
+	var note := Words.of("One solution, tested." if d.get("verified", false) else "Not tested yet.")
 	if Save.is_solved(d.id):
-		note += " You restored it."
+		note += " " + Words.of("You restored it.")
 	col.add_child(Kit.paragraph(note, 27, Kit.INK_SOFT))
 	var buttons := HFlowContainer.new()
 	buttons.add_theme_constant_override("h_separation", 10)
@@ -63,6 +64,10 @@ func _entry(d: Dictionary) -> Control:
 		k.pressed.connect(b[1])
 		buttons.add_child(k)
 	return panel
+
+
+static func _title_of(d: Dictionary) -> String:
+	return d.title if d.title else Words.of("Untitled pane")
 
 
 func _share(d: Dictionary) -> void:
@@ -95,7 +100,7 @@ func _paste() -> void:
 	add.pressed.connect(func() -> void:
 		var pane := Pane.from_code(box.text)
 		if pane == null:
-			error.text = "That is not a complete pane code. Codes start with LEAD1. and have no gaps."
+			error.text = Words.of("That is not a complete pane code. Codes start with LEAD1. and have no gaps.")
 			return
 		var d := pane.to_dict()
 		d["id"] = Save.new_custom_id()
@@ -108,7 +113,7 @@ func _paste() -> void:
 
 func _ask_delete(d: Dictionary) -> void:
 	var s := Sheet.open(self, "Delete this pane?")
-	s.body.add_child(Kit.paragraph("\"%s\" will be gone from this phone. Copies you shared keep working." % (d.title if d.title else "Untitled pane")))
+	s.body.add_child(Kit.paragraph(Words.fill("\"{pane}\" will be gone from this phone. Copies you shared keep working.", {"pane": _title_of(d)})))
 	var yes := Kit.button("Delete it")
 	yes.pressed.connect(func() -> void:
 		Save.remove_custom(d.id)

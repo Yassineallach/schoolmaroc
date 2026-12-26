@@ -37,6 +37,7 @@ const GRAIN: Texture2D = preload("res://assets/glass/glass.png")
 static var body: Font = preload("res://assets/fonts/AlegreyaSans-Medium.ttf")
 static var bold: Font = preload("res://assets/fonts/AlegreyaSans-Bold.ttf")
 static var title_font: Font
+const TITLE_LEAST := 22
 static var _sheet_glass: ShaderMaterial
 
 
@@ -45,7 +46,7 @@ static func glass(i: int) -> Color:
 
 
 static func glass_name(i: int) -> String:
-	return PALETTES[Save.settings.palette].names[i]
+	return Words.of(PALETTES[Save.settings.palette].names[i])
 
 
 ## Mip level of the glass texture when a cell is this many pixels wide.
@@ -94,6 +95,33 @@ static func display() -> Font:
 		v.variation_opentype = {"wght": 500}
 		title_font = v
 	return title_font
+
+
+## Adds the letters of the player's language to the fonts of the game.
+static func dress() -> void:
+	body.fallbacks = _letters(Words.tongue, "text")
+	bold.fallbacks = _letters(Words.tongue, "bold")
+	display().fallbacks = _letters(Words.tongue, "title")
+	# The gap between words is cut for Latin letters and too thin for Cyrillic ones.
+	var wide := ["ru", "uk"].has(Words.tongue)
+	for f: FontFile in [body, bold]:
+		f.set_extra_spacing(0, TextServer.SPACING_SPACE, 2 if wide else 0)
+	title_font.spacing_space = 7 if wide else 0
+
+
+## The bold font with the letters of one language, to write its name while the game speaks another.
+static func bold_in(language: String) -> Font:
+	var v := FontVariation.new()
+	v.base_font = bold
+	v.fallbacks = _letters(language, "bold")
+	return v
+
+
+static func _letters(language: String, use: String) -> Array[Font]:
+	if use == "title" and ["ru", "uk"].has(language):
+		return [load("res://assets/fonts/words/RuslanDisplay.ttf")]
+	var path := "res://assets/fonts/words/%s-%s.ttf" % [language, use]
+	return [load(path)] if ResourceLoader.exists(path) else []
 
 
 ## A type size at the player's text setting. Titles are large already, so they grow less.
@@ -159,7 +187,7 @@ static func theme() -> Theme:
 
 static func label(text: String, size := 30, colour := IVORY, font: Font = null) -> Label:
 	var l := Label.new()
-	l.text = text
+	l.text = Words.of(text)
 	l.add_theme_font_size_override("font_size", fs(size))
 	l.add_theme_color_override("font_color", colour)
 	if font:
@@ -177,13 +205,33 @@ static func wrapped_label(text: String, size := 30, colour := INK, font: Font = 
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.custom_minimum_size.x = 10
+	if font == display():
+		l.resized.connect(func() -> void: fit_words(l, size, l.size.x))
 	return l
+
+
+## Sets a title smaller until its longest word fits, or all of it where it does not wrap.
+static func fit_words(l: Label, size: int, room: float) -> void:
+	var wraps := l.autowrap_mode != TextServer.AUTOWRAP_OFF
+	if wraps and unspaced():
+		return
+	var s := fs(size)
+	for part in l.text.split(" ") if wraps else PackedStringArray([l.text]):
+		while s > TITLE_LEAST and l.get_theme_font("font").get_string_size(part, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x > room - 1:
+			s -= 1
+	if l.get_theme_font_size("font_size") != s:
+		l.add_theme_font_size_override("font_size", s)
+
+
+## Languages that write without spaces and may break a line at nearly any letter.
+static func unspaced() -> bool:
+	return Words.tongue in ["th", "ja", "zh_CN", "zh_TW"]
 
 
 ## "main" is the amber action, "plain" sits on ivory, "stone" on the dark wall.
 static func button(text: String, kind := "plain") -> Button:
 	var b := Button.new()
-	b.text = text
+	b.text = Words.of(text)
 	b.custom_minimum_size = Vector2(96, 96)
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	paint(b, kind)

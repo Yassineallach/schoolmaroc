@@ -38,8 +38,8 @@ static func make(t: String, pane: Pane) -> RuleRow:
 	r.type = t
 	r.rule = pane.rule(t)
 	r._shapes = r.rule.get("shapes", [])
-	r.accessibility_name = "%s. %s" % [RuleBook.NAMES[t], RuleBook.describe(t, r.rule)]
-	r.tooltip_text = "Show an example"
+	r.accessibility_name = Words.sentences([Words.of(RuleBook.NAMES[t]), RuleBook.describe(t, r.rule)])
+	r.tooltip_text = Words.of("Show an example")
 	r.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	for state in ["normal", "hover", "pressed"]:
 		var s := ScrollBox.make()
@@ -79,7 +79,7 @@ func set_state(to: String) -> void:
 		Motion.play(self, "pen" if to == "broken" else "tick", _draw_on)
 	if was == "broken":
 		Motion.play(self, "rub_out", _rub_out)
-	accessibility_description = {"held": "Holds so far", "broken": "Broken"}.get(to, "")
+	accessibility_description = Words.of({"held": "Holds so far", "broken": "Broken"}.get(to, ""))
 	_ink.queue_redraw()
 
 
@@ -113,6 +113,7 @@ func _fit() -> void:
 	var y := pad
 	if not close:
 		_name.position = Vector2(left, y)
+		Kit.fit_words(_name, NAME, room)
 		_name.size = Vector2(room, 0)
 		_name.size.y = Kit.text_height(_name)
 		y += _name.size.y - 1

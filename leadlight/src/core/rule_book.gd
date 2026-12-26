@@ -16,10 +16,10 @@ const NAMES := {
 }
 
 const TEXT := {
-	"precision": "Every piece has exactly {n} cells.",
+	"precision": "Every piece has exactly {n} cell.|Every piece has exactly {n} cells.",
 	"range": "Every piece has {lo} to {hi} cells.",
-	"minimum": "Every piece has {n} cells or more.",
-	"maximum": "Every piece has {n} cells or fewer.",
+	"minimum": "Every piece has {n} cell or more.|Every piece has {n} cells or more.",
+	"maximum": "Every piece has {n} cell.|Every piece has {n} cells or fewer.",
 	"boxy": "Every piece is a rectangle.",
 	"nonboxy": "No piece is a rectangle.",
 	"bank": "Every piece is one of these shapes, turned or flipped.",
@@ -42,29 +42,30 @@ const TEXT := {
 	"diff": "The number is the size difference across the lead.",
 }
 
+## The form for one or many goes by {have}, or by {hi} or {n} above.
 ## Why a piece fails, shown when the player asks for a check.
 const BROKEN := {
 	"loose": "This lead stops short. It has to separate two pieces.",
-	"precision": "This piece has {have} cells and needs {n}.",
-	"range": "This piece has {have} cells. It needs {lo} to {hi}.",
-	"minimum": "This piece has {have} cells and needs at least {n}.",
-	"maximum": "This piece has {have} cells and can have {n} at most.",
+	"precision": "This piece has {have} cell and needs {n}.|This piece has {have} cells and needs {n}.",
+	"range": "This piece has {have} cell. It needs {lo} to {hi}.|This piece has {have} cells. It needs {lo} to {hi}.",
+	"minimum": "This piece has {have} cell and needs at least {n}.|This piece has {have} cells and needs at least {n}.",
+	"maximum": "This piece has {have} cell and can have {n} at most.|This piece has {have} cells and can have {n} at most.",
 	"boxy": "This piece is not a rectangle.",
 	"nonboxy": "This piece is a rectangle.",
 	"bank": "This shape is not in the bank.",
 	"mingle": "These two touch and have the same shape.",
 	"rose": "This piece needs exactly one of each symbol.",
-	"solitude": "This piece holds {have} symbols or marks and needs one.",
+	"solitude": "This piece holds {have} symbol or mark and needs one.|This piece holds {have} symbols or marks and needs one.",
 	"match": "These two pieces have different shapes.",
 	"mismatch": "These two pieces have the same shape.",
 	"sizesep": "These two touch and have the same size.",
 	"bricky": "Four leads cross at this corner.",
 	"loopy": "Three leads meet at this point.",
-	"area": "This piece has {have} cells and its number says {n}.",
+	"area": "This piece has {have} cell and its number says {n}.|This piece has {have} cells and its number says {n}.",
 	"poly": "This piece does not match its small shape.",
 	"compass": "The compass says {n} {side}. This piece has {have}.",
 	"palisade": "The lead around this cell does not match its mark.",
-	"watch": "{have} pieces meet here and the corner says {n}.",
+	"watch": "{have} piece meets here and the corner says {n}.|{have} pieces meet here and the corner says {n}.",
 	"gemini": "These two need the same shape.",
 	"delta": "These two need different shapes.",
 	"ineq": "The wide end has to face the bigger piece.",
@@ -132,20 +133,20 @@ const TIPS := {
 ## The name with the sizes it is about, such as "Range (3-6)".
 static func heading(type: String, rule: Dictionary) -> String:
 	if type == "range":
-		return "%s (%d\u2013%d)" % [NAMES[type], rule.lo, rule.hi]
-	return "%s (%d)" % [NAMES[type], rule.n] if type in ["precision", "minimum", "maximum"] else NAMES[type]
+		return "%s (%d\u2013%d)" % [Words.of(NAMES[type]), rule.lo, rule.hi]
+	return "%s (%d)" % [Words.of(NAMES[type]), rule.n] if type in ["precision", "minimum", "maximum"] else Words.of(NAMES[type])
 
 
 static func describe(type: String, rule: Dictionary) -> String:
-	return _one(TEXT[type].format(_ints(rule)))
+	var data := _ints(rule)
+	return Words.count(TEXT[type], data.get("hi", data.get("n", 0)), data)
 
 
 static func explain(problem: Dictionary) -> String:
-	return _one(BROKEN[problem.rule].format(_ints(problem.get("data", {}))))
-
-
-static func _one(text: String) -> String:
-	return text.replace(" 1 cells", " 1 cell")
+	var data := _ints(problem.get("data", {}))
+	if data.has("side"):
+		data.side = Words.of(data.side)
+	return Words.count(BROKEN[problem.rule], data.get("have", 0), data)
 
 
 static func _ints(d: Dictionary) -> Dictionary:

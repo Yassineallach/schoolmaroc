@@ -1,0 +1,871 @@
+#
+Vitráže nad mraky jsou rozbité. Nařež nové sklo a zasaď ho do olova.
+Pokračovat v opravách
+Opravit první tabuli
+Dílna
+Nastavení
+Deník
+Jazyk
+Zvuk
+Hudba
+Zvuky
+Vítr
+Vibrace
+Krátké ťuknutí při kreslení.
+Méně
+Více
+Zap.
+Vyp.
+#
+Nápověda
+Ukazovat chyby
+Po krátké chvilce.
+Na tabuli
+Jen pravidla
+Rozsvítit správná skla
+Dobrá skla září a splněná pravidla dostanou fajfku.
+Tlačítko Ověřit
+Řekne ti, zda jsi stále na dobré cestě.
+Počítat pole
+Velikost skla se vznáší nad prstem.
+Barvit nová skla
+Každý vyříznutý kus dostane vlastní barvu.
+Sklo
+Barvy
+Čirá se hodí pro barvoslepé.
+Vzory na skle
+Každá barva dostane vlastní značku.
+#
+Pohodlí
+Velikost textu
+Pro leváky
+Prohodí obě strany každé obrazovky.
+Méně pohybu
+Bez posouvání, třpytu a vznášení.
+Vysoký kontrast
+Jasnější čáry a rámeček kolem tlačítek.
+Číst nahlas
+Hra mluví. Přejeď prstem a uslyšíš, co tam je, dvakrát ťukni a použiješ to.
+Výkon
+Kvalita ostrovů
+Nižší šetří baterii.
+Baterie
+Vyvážená
+Nejlepší
+Snímky za sekundu
+Limit displeje
+#
+Tvůj postup
+Zkopírovat zálohu
+Obnovit zálohu
+Smazat postup
+Poděkování
+Modely ostrovů: Quaternius. Dech hrdiny vychází ze záznamu pohybu 100STYLE, jehož autory jsou Ian Mason, Sebastian Starke a Taku Komura, s licencí CC BY 4.0 (doi.org/10.5281/zenodo.8127870). Záznam byl zkrácen a vyhlazen do smyčky.
+Záloha zkopírována
+Vlož ji do poznámky nebo zprávy sobě. Obsahuje tabule a barvy, ne nastavení.
+Nejdřív zkopíruj text zálohy a pak ho vlož sem. Nahradí postup v tomto telefonu.
+Text zálohy
+Nahradit můj postup
+Tohle není celá záloha. Text začíná {start} a nemá mezery.
+Smazat postup?
+Každá opravená tabule bude zase prázdná a začneš na prvním ostrově. Tabule z tvé dílny a toto nastavení zůstanou. Pokud bys je mohl chtít zpět, zkopíruj si nejdřív zálohu.
+Ponechat
+Smazat
+Zavřít
+Zpět
+#
+Jít k další tabuli
+Skrytá tabule nalezena.
+{have} z {n} tabule|{have} ze {n} tabulí|{have} z {n} tabulí
+Velká vitráž: {island}
+Ostrov
+Tabule {n}
+Skrytá tabule
+Obtížnost: {rating}
+číslo {number}
+Číslo {number}
+Opraveno, číslo {number}
+opraveno
+rozděláno
+nezačato
+Nezačato
+Rozděláno
+Znovu září
+Stříbro
+Zlato
+Stříbro: všechny viditelné tabule.
+Zlato: i skryté tabule.
+#
+Zpět na ostrov
+Další nevyřešená
+{chapter}: opraveno {have} z {n} tabule.|{chapter}: opraveno {have} ze {n} tabulí.|{chapter}: opraveno {have} z {n} tabulí.
+Celkem {have} z {all}.
+Dál v této kapitole leží ještě {n} ostrov.|Dál v této kapitole leží ještě {n} ostrovy.|Dál v této kapitole leží ještě {n} ostrovů.
+{island}: oprav ještě {n} tabuli a most se otevře.|{island}: oprav ještě {n} tabule a most se otevře.|{island}: oprav ještě {n} tabulí a most se otevře.
+Ukázat tabule
+Ukázat tabule: {island}
+Čirá, 1 a 2
+Jantar, 3 až 5
+Rubín, 6 a 7
+Zbývá najít {n} skrytou tabuli.|Zbývá najít {n} skryté tabule.|Zbývá najít {n} skrytých tabulí.
+Jít sem
+Jít na: {island}
+Prohlédnout vitráž: {island}
+Prohlédnout vitráž
+Další vitráž
+#
+Most je otevřený: {island}.
+Most je otevřený: {island}. Začíná nová kapitola: {chapter}.
+Velká vitráž znovu září: {island}.
+Všechny viditelné tabule jsou na místě. Vitráž se mění ve stříbro: {island}.
+Skryté tabule jsou na místě. Vitráž se mění ve zlato: {island}.
+Všechny velké vitráže září. Děkujeme za tvou sklenářskou práci.
+#
+Táhni po mřížce a pokládej olovo. Ťuknutím na čáru ho přidáš nebo zvedneš.
+Táhni přes pole a maluj sklo, nebo po čáře a pokládej olovo.
+Roztažením prstů přiblížíš.
+Ukázat barvy skla
+Obojí
+Olovo
+Štětec
+Poznámka
+Zpět
+Znovu
+Ověřit
+Ověřit postup
+Značka {mark}
+Nová barva pro každé sklo
+Guma
+Ukázat celou tabuli
+Víc o tabuli: {pane}
+Zatím sedí {have} z {n} skla.|Zatím sedí {have} ze {n} skel.|Zatím sedí {have} z {n} skel.
+#
+Zatím není co ověřovat.
+Tahle tabule je pro ověření příliš volná. Chyby proti pravidlům se ukážou i tak.
+Zatím je všechno správně.
+Ukaž mi to
+Něco tu nesedí.
+Vrátit se
+Tohle olovo sem nepatří.
+Tahle olova sem nepatří.
+Tahle pole patří k různým sklům.
+Vrátit se zruší tohle i vše, co následovalo.
+Zpět před chybou. Znovu vrátí všechno.
+Hledám řešení.
+#
+Tabule opravena
+Ťukni na sklo a změň jeho barvu.
+Další tabule
+Zpět do dílny
+Celá vitráž svítí. Na tomto ostrově je ještě jedna skrytá tabule.|Celá vitráž svítí. Na tomto ostrově jsou ještě {n} skryté tabule.|Celá vitráž svítí. Na tomto ostrově je ještě {n} skrytých tabulí.
+Celá vitráž svítí, i skryté tabule.
+Ještě {n} a most se otevře: {island}.
+Velká vitráž znovu září.
+Její číslo je {number}. Kdo má stejné číslo, má stejnou tabuli.
+Začít tabuli znovu
+Můžeš to vrátit zpět.
+Nové pravidlo
+Splňuje ho
+Porušuje ho
+Zpět k tabuli
+Ukázat příklad
+Zatím splněno
+Porušeno
+#
+Nová tabule
+Vložit kód
+Zatím nemáš vlastní tabule. Vytvoř si ji, nebo vlož kód, který ti někdo poslal.
+Jedno řešení, ověřeno.
+Zatím neověřeno.
+Už máš opraveno.
+Hrát
+Upravit
+Sdílet
+Smazat
+Tabule bez názvu
+Kód zkopírován
+Pošli ho někomu. Vloží ho ve své Dílně a dostane tuto tabuli.
+Kód tabule
+Přidat tuto tabuli
+Tohle není celý kód tabule. Kódy začínají LEAD1. a nemají mezery.
+Smazat tuto tabuli?
+„{pane}“ zmizí z tohoto telefonu. Sdílené kopie budou fungovat dál.
+Smazat
+#
+Pojmenovat tabuli
+Název tabule
+Obrys
+Nápovědy
+Pravidla
+Vyzkoušet
+Zkouším
+Uložit a hrát
+Nejdřív nakresli hotovou tabuli. Nápovědy z ní čtou své hodnoty.
+Ťuknutím na pole ho z vitráže vynecháš.
+Šířka
+Výška
+Pole
+Od
+Do
+Ťukni na tabuli a polož nápovědu. Dalším ťuknutím ji odebereš.
+Tabule má nejvýš tolik polí: {n}.
+Vitráž musí zůstat vcelku.
+{n} nápověda už neplatila, a tak zmizela.|{n} nápovědy už neplatily, a tak zmizely.|{n} nápověd už neplatilo, a tak zmizely.
+#
+Blíženci potřebují olovo mezi dvěma skly stejného tvaru.
+Delta potřebuje olovo mezi dvěma různými tvary.
+Tohle znaménko potřebuje olovo mezi skly různé velikosti.
+Tohle znaménko potřebuje olovo mezi dvěma skly.
+Tvary mohou ukázat skla nejvýš s 8 poli.
+Rohové číslo potřebuje sklo ze všech čtyř stran.
+Pravidla: {rules}.
+Žádná pravidla. Samotné nápovědy mohou stačit.
+Nejdřív polož olovo, aby tabule měla aspoň dvě skla.
+Tvoje olovo porušuje pravidlo.
+Hledám druhé řešení.
+Tabule se změnila, a tak zkouška skončila.
+Přesně jedno řešení. Tabuli můžeš sdílet.
+Víc než jedno řešení. Přidej nápovědu nebo pravidlo.
+Těmto pravidlům nevyhovuje žádné řešení.
+Příliš mnoho možností na zkoušku v tomto telefonu. Omez velikost skel pravidlem Přesnost nebo Rozsah.
+#
+Číslo
+Tvar
+Roh
+Větší
+Rozdíl polí
+Kruh
+Čtverec
+Trojúhelník
+Kosočtverec
+#
+Čtení nahlas je zapnuté. Přejeď prstem a uslyšíš, co tam je. Dvakrát ťukni a použiješ to. Švihnutím doprava nebo doleva se posuneš. Vypneš to v Nastavení, v části Pohodlí.
+Teď není dostupné
+Tabule
+Tabule, šířka {wide}, výška {high}. Přejížděj po ní prstem a uslyšíš každé pole.
+prázdné
+textové pole
+vybráno
+nevybráno
+tlačítko
+#
+vpravo
+dole
+vlevo
+nahoře
+nahoře vlevo
+nahoře vpravo
+dole vlevo
+dole vpravo
+Řada {row}, sloupec {column}
+{glass}, sklo s {n} polem|{glass}, sklo se {n} poli|{glass}, sklo s {n} poli
+Prázdné
+Olovo {sides}
+Poznámka {mark}
+Označeno jako chyba
+Čára vpravo od: řada {row}, sloupec {column}
+Čára pod: řada {row}, sloupec {column}
+Pevné olovo
+Bez olova
+Mimo tabuli
+Tohle olovo je pevné
+Sklo hotové, {n} pole|Sklo hotové, {n} pole|Sklo hotové, {n} polí
+Mezi nimi je pevné olovo, takže je to nové sklo.
+#
+Symbol: {symbol}
+Malý tvar: {rows}
+pole
+mezera
+Značka olova, {n}
+Kompas: {counts}
+Rohové číslo {n}
+Znaménko stejného tvaru, {side}
+Znaménko různého tvaru, {side}
+Znaménko velikosti, {side}: větší sklo je na této straně
+Znaménko velikosti, {side}: větší sklo je na druhé straně
+Rozdíl velikosti {n}, {side}
+vpravo od něj
+pod ním
+vlevo od něj
+nad ním
+#
+Čirá
+Jantar
+Rubín
+Klenot
+Soumrak
+Louka
+#
+Safír
+Smaragd
+Ametyst
+Petrolej
+Růže
+Mech
+Rez
+Břidlice
+Med
+Kapradí
+Švestka
+Laguna
+Hlína
+Lišejník
+Mák
+Chrpa
+Pryskyřník
+Jetel
+Šeřík
+Máta
+Květ
+Limetka
+Cihla
+Kobalt
+Měď
+Borovice
+Lilek
+Obloha
+Růžová
+Citron
+#
+Přesnost
+Rozsah
+Minimum
+Maximum
+Obdélníky
+Bez obdélníků
+Banka tvarů
+Směs
+Rozeta
+Samota
+Shoda
+Neshoda
+Oddělené velikosti
+Cihly
+Smyčky
+Kompas
+Počet polí
+Polyomino
+Palisáda
+Strážní věž
+Blíženci
+Delta
+Nerovnost
+Rozdíl
+Volné olovo
+#
+Každé sklo má přesně {n} pole.|Každé sklo má přesně {n} pole.|Každé sklo má přesně {n} polí.
+Každé sklo má {lo} až {hi} polí.
+Každé sklo má aspoň {n} pole.|Každé sklo má aspoň {n} pole.|Každé sklo má aspoň {n} polí.
+Každé sklo má {n} pole.|Každé sklo má nejvýš {n} pole.|Každé sklo má nejvýš {n} polí.
+Každé sklo je obdélník.
+Žádné sklo není obdélník.
+Každé sklo má jeden z těchto tvarů, otočený nebo převrácený.
+Skla, která se dotýkají, mají různé tvary.
+Každé sklo obsahuje po jednom z každého symbolu.
+Každé sklo obsahuje jen jeden symbol, číslo nebo značku.
+Všechna skla mají stejný tvar.
+Žádná dvě skla nemají stejný tvar.
+Skla, která se dotýkají, mají různou velikost.
+Olova se nikdy nekříží. Tři se potkat smějí, čtyři ne.
+V jednom bodě se potkají dvě nebo čtyři olova, nikdy tři. Rám se počítá.
+Číslo je velikost svého skla.
+Malý tvar je tvarem svého skla.
+Každé číslo počítá pole svého skla, která leží dál tím směrem.
+Značka ukazuje olovo kolem svého pole, v libovolném otočení.
+Rohové číslo počítá skla, která se tam potkají.
+Stejný tvar na obou stranách znaménka.
+Různé tvary na obou stranách znaménka.
+Široký konec znaménka míří k většímu sklu.
+Číslo je rozdíl velikostí přes olovo.
+#
+Tohle olovo končí moc brzy. Musí oddělit dvě skla.
+Tohle sklo má {have} pole a potřebuje {n}.|Tohle sklo má {have} pole a potřebuje {n}.|Tohle sklo má {have} polí a potřebuje {n}.
+Tohle sklo má {have} pole. Potřebuje {lo} až {hi}.|Tohle sklo má {have} pole. Potřebuje {lo} až {hi}.|Tohle sklo má {have} polí. Potřebuje {lo} až {hi}.
+Tohle sklo má {have} pole a potřebuje aspoň {n}.|Tohle sklo má {have} pole a potřebuje aspoň {n}.|Tohle sklo má {have} polí a potřebuje aspoň {n}.
+Tohle sklo má {have} pole a smí mít nejvýš {n}.|Tohle sklo má {have} pole a smí mít nejvýš {n}.|Tohle sklo má {have} polí a smí mít nejvýš {n}.
+Tohle sklo není obdélník.
+Tohle sklo je obdélník.
+Tento tvar není v bance.
+Tahle dvě se dotýkají a mají stejný tvar.
+Tohle sklo potřebuje přesně jeden z každého symbolu.
+Tohle sklo má {have} symbol nebo značku a potřebuje jeden.|Tohle sklo má {have} symboly nebo značky a potřebuje jeden.|Tohle sklo má {have} symbolů nebo značek a potřebuje jeden.
+Tahle dvě skla mají různé tvary.
+Tahle dvě skla mají stejný tvar.
+Tahle dvě se dotýkají a mají stejnou velikost.
+V tomto rohu se kříží čtyři olova.
+V tomto bodě se potkávají tři olova.
+Tohle sklo má {have} pole a jeho číslo říká {n}.|Tohle sklo má {have} pole a jeho číslo říká {n}.|Tohle sklo má {have} polí a jeho číslo říká {n}.
+Tohle sklo neodpovídá svému malému tvaru.
+Kompas říká {n} {side}. Tohle sklo má {have}.
+Olovo kolem tohoto pole neodpovídá značce.
+Potkává se tu {have} sklo a roh říká {n}.|Potkávají se tu {have} skla a roh říká {n}.|Potkává se tu {have} skel a roh říká {n}.
+Tahle dvě potřebují stejný tvar.
+Tahle dvě potřebují různé tvary.
+Široký konec musí mířit k většímu sklu.
+Rozdíl je {have} a olovo říká {n}.
+#
+Spočítej jeden druh symbolu a víš, kolik skel tabule má.
+Počítá se vše nakreslené v poli, takže víš, kolik skel tabule má. Znaménka na olovu a v rozích se nepočítají.
+Rám počítej jako olovo. Značka říká, kolik stran je zavřených a jestli se dvě zavřené strany dotýkají, nebo leží naproti sobě. Nikdy neříká, jak je otočená.
+Otočené a převrácené kopie jsou stejný tvar. Skla, která se nedotýkají hranou, se mohou opakovat.
+Olovo pod znaménkem je pevné. Otočené a převrácené kopie jsou stejný tvar.
+Olovo pod znaménkem je pevné. Skla přesto mohou mít stejnou velikost.
+Olovo pod znaménkem je pevné.
+Olovo pod znaménkem je pevné. Nula znamená stejnou velikost.
+Rohu se dotýkají čtyři pole, takže počet je mezi 1 a 4.
+Představ si cihlovou zeď: spáry končí u další řady. Kde má vitráž vnitřní roh, počítá se rám jako dvě olova.
+Olovo nikdy nesmí končit u rámu, takže se každá čára uzavře do smyčky.
+Jedno samotné pole je obdélník a rovný pruh taky.
+Horní číslo počítá všechna pole skla ve vyšších řadách, nejen ta přímo nad ním. Strana bez čísla může mít jakýkoli počet.
+Otočené a převrácené kopie jsou stejný tvar.
+#
+První ostrovy
+Zelené mělčiny
+Staré Město
+Divoké končiny
+Zimní římsa
+Vysoká sklárna
+#
+Přístaviště
+Růžová zahrada
+Útesy Palisády
+Dvojice věží
+Hvězdárna
+Korunní katedrála
+Střevlí nábřeží
+Náprstkový vrch
+Křivý les
+Vřesoviště korouhví
+Ostrov kamenného kruhu
+Sadové schody
+Střízlíčí zahrady
+Bednářská ulička
+Břidlicový trh
+Zámečníkův dvůr
+Kamenická terasa
+Svíčková ulice
+Dům zrcadel
+Pestrý jarmark
+Volavčí dvojčata
+Podivné kameny
+Hlídka v močálu
+Prolomený jez
+Nakloněná bažina
+Převozníkův účet
+Dutá mohyla
+Hašteřivé borovice
+Mrazopád
+Kotlíkový hřeben
+Dlouhá noc
+Ledový přístav
+Zamrzlý jarmark
+Písková tavba
+Foukačův dům
+Olovnatá ulice
+Rýsovací půda
+Rubínová pec
+Lešení
+Poslední vitráž
+#
+Velikosti a obdélníky
+Symboly
+Obrysy a tvary
+Stejné a různé
+Porovnávání skel
+Všechno dohromady
+Skla s nejmenší velikostí
+Skla s největší velikostí
+Bez obdélníků
+Kompas
+Olovo ve smyčkách
+Čísla, která počítají
+Po jednom z každého symbolu
+Jen obdélníky
+Tvary z banky
+Tvary na očích
+Žádná křížená olova
+Jedna značka na sklo
+Všechna skla stejná
+Žádná dvě stejná
+Páry přes olovo
+Cizinci přes olovo
+Rohy a věže
+Obrysy
+Větší a menší
+Rozdíl
+Sousedé jiné velikosti
+Sousedé jiného tvaru
+Přesná velikost
+Mezi dvěma velikostmi
+Osamělé značky a rohy
+Kompas, smyčky a váhy
+Podobné a různé
+Čísla proti sobě
+Křivé tvary a symboly
+Jak se olova smějí potkat
+Tvary a jejich podoby
+Všechny velikosti, žádná dvě stejná
+Největší tabule
+Všechno, co už umíš
+#
+Větrník
+Větrný mlýn
+Káča
+Větrná růžice
+Čtyři záhony
+Jedna značka
+Cihlová zeď
+Motýl
+Čtyři brány
+Hrad
+Čtyři boty
+Dvojčata
+Od každého jeden
+Dvě věže
+Štít
+Z kopce
+Dva stranou
+Půlměsíc
+Zatmění
+Křižovatka
+#
+Dveře kaple
+Prošívaná deka
+Velká rozeta
+Chrámová loď
+Křížová chodba
+Kotva
+Molo
+Krab
+Hřebenatka
+Záchranný kruh
+Plné sítě
+Hvězdice
+Pstruh
+Staré světlo
+Vlnolam
+Náprstek
+Špulka
+Palčák
+Cívka nití
+Čtyři kapsy
+#
+Košile
+Jehelníček
+Motýlek
+Knoflík
+Čtyři knoflíky
+Nůžky
+Ostružiní
+Hlemýžď
+Dubový list
+Křivé větvičky
+Žalud
+Křivý strom
+Muchomůrka
+Sekyrka
+Ježek
+Sova pálená
+Kořen a větev
+Šíp
+Krabička s kompasem
+Papírový drak
+#
+Čtyři větry
+Jedna střelka
+Dvě střelky
+Rozcestník
+Turniket
+Sever a jih
+Kohout na věži
+Kohout
+Mrak
+Oko
+Zvonek
+Dvě tůně
+Schodiště
+Lis na mošt
+Žebřík
+Jablko
+Jabloň
+Vrata do sadu
+Hruška
+Sadbovač
+#
+Džbán
+Padané ovoce
+Úl
+Třešně
+Srdce
+Sněženka
+Střízlík
+Beruška
+Konev
+Tulipán
+Věnec
+Zahradní branka
+Ptačí koupel
+Hromada sudů
+Pracovní stůl
+Korbel
+Sud
+Ruční vozík
+Truhla
+Okenice
+#
+Obruče
+Prkenná podlaha
+Čtyři bedny
+Bochník
+Markýza
+Dlouhé a krátké
+Stůl na domino
+Chléb a housky
+Sýr
+Čtyři stánky
+Mosazná závaží
+Rybář na trhu
+Tržní stánek
+Klíč
+Ozubené kolo
+Dvojitý zámek
+Západka
+Visací zámek
+Hlavní klíč
+Stavítka
+#
+Paklíč
+Pant
+Klíčová dírka
+Svazek klíčů
+Čtyři klíče
+Závora
+Komín
+Kaple
+Kamenný most
+Opěrný pilíř
+Suchá zídka
+Cimbuří
+Rybí kost
+Donjon
+Brána s věží
+Svíčka
+Zhášedlo
+Pouliční lampa
+Lucerna
+Kruh svíček
+#
+Lustr
+Plamen
+Rozsvícená okna
+Sedátko v okně
+Vosk a knot
+Noční hlídka
+Hrnky do páru
+Přesýpací hodiny
+Odraz
+Ruční zrcátko
+Staré zrcadlo
+Paraván
+Maska
+Zrcadlový sál
+Ozvěna
+Osm zrcadel
+Lízátko
+Buben
+Kuželka
+Hod na kokos
+#
+Harlekýn
+Kůň z kolotoče
+Balon
+Stan
+Volavka
+Čtyři vejce
+Rybník
+Vejce
+Dva kopce
+Orobinec
+Pár rákosů
+Mávnutí křídel
+Dvojice hnízd
+Zrcadlové jezero
+Balvanové pole
+Runa
+Oblázek
+Dva kruhy
+Kamenný mužík
+Nesourodí sousedé
+#
+Menhir
+Přerušený kruh
+Trilit
+Čtyři cizinci
+Dalekohled
+Maják
+Signální oheň
+Sova
+Strážní koš
+Rákosová chýše
+Hráz přes vodu
+Úhoř
+Vír
+Protržená hráz
+Náhon
+Stavidlo
+Přepad
+Vodní kolo
+Žába
+Jez
+#
+Vážka
+Potápějící se kameny
+Nakloněné váhy
+Bažinná lampa
+Rovnováha
+Houpačka
+Do kopce
+Ropucha
+Dračí křídla
+Těžký střed
+Vydra
+Veslo
+Kotviště
+Lávka
+Mince
+Rovný kýl
+Leknín
+Vlnka
+Ještě čtyři
+Přívoz
+#
+Most s mýtem
+Budka s lístky
+Dvě vesla
+Krumpáč
+Jeskyně
+Jezevec
+Netopýr
+Krystal
+Mohyla
+Skříňka s kostmi
+Lampová můra
+Vysoké jedle
+Šiška
+Dvě borovice
+Zasněžené větve
+Veverka
+Sáňky
+Hvězda
+Mrazivé kapradí
+Brusle
+#
+První vločka
+Sněhulák
+Pár palčáků
+Okap
+Jinovatka
+Trojice
+Husa
+Kouř z komína
+Miska
+Tři nebo čtyři
+Čajový tác
+Šunka
+Kamna
+Konvice
+Hřebenová stezka
+Horké plotny
+Noční sova
+Sedm hvězd
+Kometa
+Spící dům
+#
+Osamělá hvězda
+Polární záře
+Úplněk
+Dvojice lamp
+Východ měsíce
+Lodivodův člun
+Vyvazovací lano
+Tuleň
+Ledové pole
+Hvězda větrů
+Světlo přístavu
+Kra
+Velryba
+Střelka kompasu
+Nakládací rampa
+Loď v ledu
+Zamrzlé kolo
+Čtyři palčáky
+Hračka koník
+Jarmareční kruh
+#
+Hudební altán
+Papírová koruna
+Papírové lampiony
+Sněžítko
+Skluzavka z věže
+Ledová skluzavka
+Ledová maska
+Kuželky
+Kolotoč
+Výheň
+Měchy
+Tavený prsten
+Vysoká sklenice
+Lopata
+Hromada písku
+Čtyři duny
+Dvojitá míra
+Láhev
+Sklářská píšťala
+Váza
+#
+Karafa
+Pohár
+Baňka
+Čtyři dechy
+Skleněné kuličky
+Bublina
+Pár lahví
+Olověný kříž
+Trojlist
+Kosočtvercové sklo
+Čtyřlist
+Uzlovina
+Běhounová vazba
+Mřížka
+Brk
+Papírový vějíř
+Malířský štětec
+Kalamář
+Otevřená kniha
+Kaňka
+#
+Svitek
+Průsvitka
+Srolované plány
+Meč
+Broušený drahokam
+Dvířka pece
+Fénix
+Koruna
+Příčné trámy
+Kladka
+Točité schody
+Lešení u zdi
+Jelen
+Klášterní chrám
+Lev
+Vysoké okno
+Památka
+Holubice
+Kamenná kružba
+Kalich
+#
+Strom života
+Sluneční paprsky
+Beránek
+Velké dveře

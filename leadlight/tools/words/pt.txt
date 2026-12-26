@@ -1,0 +1,871 @@
+#
+Os vitrais acima das nuvens estão quebrados. Corte vidro novo e prenda-o com chumbo.
+Continuar restaurando
+Restaurar o primeiro painel
+Oficina
+Ajustes
+Diário
+Idioma
+Som
+Música
+Efeitos
+Vento
+Vibração
+Um toque curto ao desenhar.
+Menos
+Mais
+Sim
+Não
+#
+Ajuda
+Mostrar erros
+Depois de uma breve pausa.
+No painel
+Só nas regras
+Iluminar peças que encaixam
+Peças certas brilham e regras cumpridas ganham um visto.
+Botão Conferir
+Diz se você ainda está no caminho certo.
+Contar casas
+O tamanho da peça flutua acima do dedo.
+Colorir peças novas
+Cada peça cortada ganha seu próprio vidro.
+Vidro
+Cores
+Claro é bom para daltônicos.
+Padrões no vidro
+Cada cor ganha uma marca própria.
+#
+Conforto
+Tamanho do texto
+Canhoto
+Troca os dois lados de cada tela.
+Menos movimento
+Sem deslizes, brilhos nem balanços.
+Alto contraste
+Linhas mais claras e moldura em cada botão.
+Ler em voz alta
+O jogo fala. Deslize um dedo para ouvir o que há ali e toque duas vezes para usar.
+Desempenho
+Qualidade das ilhas
+Menor economiza bateria.
+Bateria
+Equilibrada
+Máxima
+Quadros por segundo
+Limite da tela
+#
+Seu progresso
+Copiar backup
+Restaurar backup
+Apagar progresso
+Créditos
+Modelos das ilhas: Quaternius. A respiração do herói foi adaptada da captura de movimento 100STYLE, de Ian Mason, Sebastian Starke e Taku Komura, sob licença CC BY 4.0 (doi.org/10.5281/zenodo.8127870). Ela foi encurtada e suavizada para se repetir.
+Backup copiado
+Cole em uma nota ou em uma mensagem para você. Ele guarda seus painéis e cores, não seus ajustes.
+Copie primeiro o texto do backup e cole aqui. Ele substitui o progresso neste celular.
+Texto do backup
+Substituir meu progresso
+Esse backup não está completo. O texto começa com {start} e não tem espaços.
+Apagar o progresso?
+Todos os painéis restaurados voltam a ficar vazios e você começa na primeira ilha. Seus painéis da oficina e estes ajustes ficam. Copie um backup antes se quiser tudo de volta.
+Manter
+Apagar
+Fechar
+Voltar
+#
+Ir ao próximo painel
+Você achou um painel escondido.
+{have} de {n} painel|{have} de {n} painéis
+O grande vitral de “{island}”
+Ilha
+Painel {n}
+Painel escondido
+Dificuldade: {rating}
+número {number}
+Número {number}
+Restaurado, número {number}
+restaurado
+começado
+não começado
+Não começada
+Em andamento
+Brilha de novo
+Prata
+Ouro
+Prata: todos os painéis à vista.
+Ouro: com os painéis escondidos.
+#
+Voltar à ilha
+Próximo sem solução
+{chapter}: {have} de {n} painel restaurado.|{chapter}: {have} de {n} painéis restaurados.
+{have} de {all} no total.
+Mais {n} ilha fica adiante neste capítulo.|Mais {n} ilhas ficam adiante neste capítulo.
+Restaure mais {n} painel em “{island}” para abrir a ponte.|Restaure mais {n} painéis em “{island}” para abrir a ponte.
+Ver painéis
+Ver os painéis de “{island}”
+Claro, 1 e 2
+Âmbar, 3 a 5
+Rubi, 6 e 7
+Falta achar {n} painel escondido.|Falta achar {n} painéis escondidos.
+Ir para cá
+Ir para “{island}”
+Ver o vitral de “{island}”
+Ver o vitral
+Próximo vitral
+#
+A ponte para “{island}” está aberta.
+A ponte para “{island}” está aberta. Começa um novo capítulo: {chapter}.
+O grande vitral de “{island}” brilha de novo.
+Todos os painéis à vista estão no lugar. O vitral de “{island}” vira prata.
+Os painéis escondidos estão no lugar. O vitral de “{island}” vira ouro.
+Todos os grandes vitrais estão acesos. Obrigado pelo seu trabalho, vidraceiro.
+#
+Arraste pela grade para pôr chumbo. Toque em uma linha para pôr ou tirar.
+Arraste pelas casas para pintar uma peça, ou por uma linha para pôr chumbo.
+Faça uma pinça para ampliar.
+Mostrar as cores do vidro
+Ambos
+Chumbo
+Pincel
+Nota
+Desfazer
+Refazer
+Conferir
+Conferir progresso
+Marca {mark}
+Cor nova para cada peça
+Borracha
+Mostrar o painel inteiro
+Mais sobre {pane}
+{have} de {n} peça encaixa até agora.|{have} de {n} peças encaixam até agora.
+#
+Ainda não há nada para conferir.
+Este painel é aberto demais para conferir. Os erros contra as regras ainda aparecem.
+Tudo certo até agora.
+Mostre
+Algo não está certo.
+Retroceder
+Este chumbo não é daqui.
+Estes chumbos não são daqui.
+Estas casas são de peças diferentes.
+Retroceder desfaz isto e tudo o que veio depois.
+De volta a antes do erro. Refazer traz tudo de novo.
+Buscando a resposta.
+#
+Painel restaurado
+Toque em uma peça para trocar o vidro.
+Próximo painel
+Voltar à oficina
+O vitral inteiro está aceso. Um painel ainda está escondido nesta ilha.|O vitral inteiro está aceso. {n} painéis ainda estão escondidos nesta ilha.
+O vitral inteiro está aceso, com os painéis escondidos.
+Mais {n} abre a ponte para “{island}”.|Mais {n} abrem a ponte para “{island}”.
+O grande vitral brilha de novo.
+O número dele é {number}. Quem tem o mesmo número tem o mesmo painel.
+Recomeçar este painel
+Você pode desfazer isto.
+Nova regra
+Cumpre
+Quebra
+Voltar ao painel
+Ver um exemplo
+Cumprida até agora
+Quebrada
+#
+Novo painel
+Colar um código
+Você ainda não tem painéis. Faça um ou cole um código que alguém mandou.
+Uma solução, testado.
+Ainda não testado.
+Você o restaurou.
+Jogar
+Editar
+Compartilhar
+Excluir
+Painel sem nome
+Código copiado
+Mande para alguém. Quem colar na própria Oficina recebe este painel.
+Código do painel
+Adicionar este painel
+Esse código não está completo. Os códigos começam com LEAD1. e não têm espaços.
+Excluir este painel?
+“{pane}” vai sumir deste celular. As cópias que você compartilhou continuam funcionando.
+Excluir
+#
+Dê um nome ao painel
+Nome do painel
+Contorno
+Pistas
+Regras
+Testar
+Testando
+Salvar e jogar
+Desenhe primeiro o painel pronto. As pistas tiram dele os seus valores.
+Toque em uma casa para deixá-la fora do vitral.
+Largura
+Altura
+Casas
+De
+Até
+Toque no painel para pôr uma pista. Toque de novo para tirar.
+Um painel comporta até {n} casas.
+O vitral precisa ficar em uma só parte.
+{n} pista deixou de valer e foi retirada.|{n} pistas deixaram de valer e foram retiradas.
+#
+Gêmeos precisa de chumbo entre duas peças da mesma forma.
+Delta precisa de chumbo entre duas formas diferentes.
+Este sinal precisa de chumbo entre peças de tamanhos diferentes.
+Este sinal precisa de chumbo entre duas peças.
+As formas mostram peças de até 8 casas.
+Um número de canto precisa de vidro nos quatro lados.
+Regras: {rules}.
+Nenhuma regra. Só as pistas podem bastar.
+Ponha chumbo primeiro, para o painel ter pelo menos duas peças.
+Seu chumbo quebra uma regra.
+Buscando uma segunda solução.
+O painel mudou e o teste parou.
+Exatamente uma solução. Este painel está pronto para compartilhar.
+Mais de uma solução. Adicione uma pista ou uma regra.
+Nenhuma solução cumpre estas regras.
+Possibilidades demais para testar neste celular. Limite o tamanho das peças com Precisão ou Intervalo.
+#
+Número
+Forma
+Canto
+Maior
+Resto
+Círculo
+Quadrado
+Triângulo
+Losango
+#
+Lendo em voz alta. Deslize um dedo para ouvir o que há ali. Toque duas vezes para usar. Deslize rápido para a direita ou para a esquerda para mudar de item. Você pode desligar isto em Ajustes, em Conforto.
+Indisponível agora
+Painel
+Painel de {wide} de largura e {high} de altura. Deslize um dedo sobre ele para ouvir cada casa.
+vazio
+campo de texto
+escolhido
+não escolhido
+botão
+#
+à direita
+abaixo
+à esquerda
+acima
+no alto à esquerda
+no alto à direita
+embaixo à esquerda
+embaixo à direita
+Linha {row}, coluna {column}
+{glass}, peça de {n} casa|{glass}, peça de {n} casas
+Em branco
+Chumbo {sides}
+Nota {mark}
+Marcada como erro
+Traço à direita da linha {row}, coluna {column}
+Traço abaixo da linha {row}, coluna {column}
+Chumbo fixo
+Sem chumbo
+Fora do painel
+Este chumbo é fixo
+Peça pronta com {n} casa|Peça pronta com {n} casas
+Há chumbo fixo no meio, então esta é uma peça nova.
+#
+Símbolo: {symbol}
+Forma pequena: {rows}
+casa
+vão
+Marca de chumbo, {n}
+Bússola: {counts}
+Número de canto {n}
+Sinal de mesma forma, {side}
+Sinal de forma diferente, {side}
+Sinal de tamanho, {side}: a peça maior está deste lado
+Sinal de tamanho, {side}: a peça maior está do outro lado
+Diferença de tamanho {n}, {side}
+à sua direita
+abaixo dela
+à sua esquerda
+acima dela
+#
+Claro
+Âmbar
+Rubi
+Joia
+Crepúsculo
+Campina
+#
+Safira
+Esmeralda
+Ametista
+Turquesa
+Rosa
+Musgo
+Ferrugem
+Ardósia
+Mel
+Samambaia
+Ameixa
+Lagoa
+Argila
+Líquen
+Papoula
+Centáurea
+Botão-de-ouro
+Trevo
+Lilás
+Menta
+Flor
+Limão-verde
+Tijolo
+Cobalto
+Cobre
+Pinheiro
+Berinjela
+Céu
+Rosa-choque
+Limão
+#
+Precisão
+Intervalo
+Mínimo
+Máximo
+Retangular
+Não retangular
+Banco de formas
+Mistura
+Rosácea
+Solidão
+Iguais
+Diferentes
+Tamanhos separados
+Tijolos
+Laços
+Bússola
+Número de área
+Poliminó
+Paliçada
+Torre de vigia
+Gêmeos
+Delta
+Desigualdade
+Diferença
+Chumbo solto
+#
+Cada peça tem exatamente {n} casa.|Cada peça tem exatamente {n} casas.
+Cada peça tem de {lo} a {hi} casas.
+Cada peça tem {n} casa ou mais.|Cada peça tem {n} casas ou mais.
+Cada peça tem {n} casa.|Cada peça tem {n} casas ou menos.
+Cada peça é um retângulo.
+Nenhuma peça é um retângulo.
+Cada peça é uma destas formas, girada ou virada.
+Peças que se tocam têm formas diferentes.
+Cada peça contém um de cada símbolo.
+Cada peça contém só um símbolo, número ou marca.
+Todas as peças têm a mesma forma.
+Não há duas peças com a mesma forma.
+Peças que se tocam têm tamanhos diferentes.
+As linhas de chumbo nunca se cruzam. Três podem se encontrar, quatro não.
+Dois ou quatro chumbos se encontram em um ponto, nunca três. A moldura conta.
+Um número é o tamanho da sua peça.
+Uma forma pequena é a forma da sua peça.
+Cada número conta as casas da sua peça que ficam mais além naquela direção.
+A marca mostra o chumbo em volta da casa, em qualquer giro.
+Um número de canto conta as peças que se encontram ali.
+A mesma forma dos dois lados do sinal.
+Formas diferentes de cada lado do sinal.
+O lado largo do sinal aponta para a peça maior.
+O número é a diferença de tamanho através do chumbo.
+#
+Este chumbo para antes da hora. Ele precisa separar duas peças.
+Esta peça tem {have} casa e precisa de {n}.|Esta peça tem {have} casas e precisa de {n}.
+Esta peça tem {have} casa. Ela precisa de {lo} a {hi}.|Esta peça tem {have} casas. Ela precisa de {lo} a {hi}.
+Esta peça tem {have} casa e precisa de pelo menos {n}.|Esta peça tem {have} casas e precisa de pelo menos {n}.
+Esta peça tem {have} casa e pode ter no máximo {n}.|Esta peça tem {have} casas e pode ter no máximo {n}.
+Esta peça não é um retângulo.
+Esta peça é um retângulo.
+Esta forma não está no banco.
+Estas duas se tocam e têm a mesma forma.
+Esta peça precisa de exatamente um de cada símbolo.
+Esta peça contém {have} símbolo ou marca e precisa de um.|Esta peça contém {have} símbolos ou marcas e precisa de um.
+Estas duas peças têm formas diferentes.
+Estas duas peças têm a mesma forma.
+Estas duas se tocam e têm o mesmo tamanho.
+Quatro chumbos se cruzam neste canto.
+Três chumbos se encontram neste ponto.
+Esta peça tem {have} casa e seu número diz {n}.|Esta peça tem {have} casas e seu número diz {n}.
+Esta peça não combina com a sua forma pequena.
+A bússola diz {n} {side}. Esta peça tem {have}.
+O chumbo em volta desta casa não combina com a marca.
+{have} peça se encontra aqui e o canto diz {n}.|{have} peças se encontram aqui e o canto diz {n}.
+Estas duas precisam da mesma forma.
+Estas duas precisam de formas diferentes.
+O lado largo precisa apontar para a peça maior.
+Estas diferem em {have} e o chumbo diz {n}.
+#
+Conte um tipo de símbolo e você saberá quantas peças o painel tem.
+Tudo o que está desenhado em uma casa conta, então você sabe quantas peças o painel tem. Sinais no chumbo e nos cantos não contam.
+Conte a moldura como chumbo. A marca diz quantos lados estão fechados e se dois lados fechados se tocam ou ficam frente a frente. Ela nunca diz para onde está girada.
+Cópias giradas e viradas contam como a mesma forma. Peças que não se tocam por um lado podem se repetir.
+O chumbo sob o sinal é fixo. Cópias giradas e viradas contam como a mesma forma.
+O chumbo sob o sinal é fixo. As peças ainda podem ter o mesmo tamanho.
+O chumbo sob o sinal é fixo.
+O chumbo sob o sinal é fixo. Um zero quer dizer tamanho igual.
+Quatro casas tocam um canto, então a conta fica entre 1 e 4.
+Pense em um muro de tijolos: as juntas param na fileira seguinte. Onde o vitral tem um canto interno, a moldura conta como dois chumbos.
+Um chumbo nunca pode parar na moldura, então cada linha se fecha em um laço.
+Uma casa sozinha é um retângulo, e uma barra reta também.
+O número de cima conta todas as casas da peça em linhas mais altas, não só as que ficam logo acima. Um lado sem número pode ter qualquer quantidade.
+Cópias giradas e viradas contam como a mesma forma.
+#
+As Primeiras Ilhas
+Os Baixios Verdes
+A Cidade Velha
+Os Confins Selvagens
+A Encosta de Inverno
+A Alta Vidraria
+#
+O Desembarque
+Jardim das Rosas
+Penhascos da Paliçada
+Torres Gêmeas
+O Observatório
+Catedral da Coroa
+Cais do Peixinho
+Colina do Dedal
+Bosque Torto
+Charneca do Cata-vento
+Ilha do Círculo de Pedras
+Degraus do Pomar
+Jardins da Corruíra
+Rua dos Tanoeiros
+Mercado da Ardósia
+Pátio do Chaveiro
+Terraço dos Pedreiros
+Rua das Velas
+A Casa dos Espelhos
+A Feira Colorida
+Garças Gêmeas
+Pedras Desiguais
+Vigia do Pântano
+A Represa Rompida
+Brejo Inclinado
+A Conta do Barqueiro
+Túmulo Oco
+Os Pinheiros Briguentos
+Queda da Geada
+Serra da Chaleira
+A Longa Noite
+Porto de Gelo
+A Feira Congelada
+Areia Fundida
+A Casa do Sopro
+Rua do Chumbo
+O Sótão dos Desenhos
+Forno de Rubi
+O Andaime
+O Último Vitral
+#
+Tamanhos e retângulos
+Símbolos
+Contornos e formas
+Igual e diferente
+Comparar peças
+Tudo junto
+Peças com tamanho mínimo
+Peças com tamanho máximo
+Sem retângulos
+A bússola
+Chumbo em laços
+Números que contam
+Um de cada símbolo
+Só retângulos
+Formas do banco
+Formas à vista
+Sem chumbos cruzados
+Uma marca por peça
+Todas as peças iguais
+Nunca duas iguais
+Pares através do chumbo
+Estranhas através do chumbo
+Cantos e torres
+Contornos
+Maior e menor
+A diferença
+Vizinhas de outro tamanho
+Vizinhas de outra forma
+Um tamanho exato
+Entre dois tamanhos
+Marcas sozinhas e cantos
+Bússola, laços e balanças
+Parecidas e diferentes
+Números frente a frente
+Formas tortas e símbolos
+Como os chumbos se encontram
+As formas e suas semelhantes
+Todos os tamanhos, nunca duas iguais
+Os maiores painéis
+Tudo o que você aprendeu
+#
+Cata-vento de papel
+Moinho de vento
+Pião
+Rosa dos ventos
+Quatro canteiros
+Uma marca
+Muro de tijolos
+Borboleta
+Quatro portões
+Castelo
+Quatro botas
+Dois gêmeos
+Um de cada
+Duas torres
+Escudo
+Ladeira abaixo
+Dois à parte
+Lua crescente
+Eclipse
+Encruzilhada
+#
+Porta da capela
+Colcha
+Grande rosácea
+Nave
+Claustro
+Âncora
+Píer
+Caranguejo
+Vieira
+Boia
+Redes cheias
+Estrela-do-mar
+Truta
+Velha luz
+Quebra-mar
+Dedal
+Bobina
+Luva
+Carretel de linha
+Quatro bolsos
+#
+Camisa
+Alfineteiro
+Gravata-borboleta
+Botão
+Quatro botões
+Tesoura
+Amoreiras
+Caracol
+Folha de carvalho
+Gravetos tortos
+Bolota
+Árvore torta
+Cogumelo
+Machadinha
+Ouriço
+Coruja-das-torres
+Raiz e galho
+Flecha
+Caixa da bússola
+Pipa
+#
+Quatro ventos
+Uma agulha
+Duas agulhas
+Placa de caminho
+Catraca
+Norte e sul
+Galo dos ventos
+Galo
+Nuvem
+Olho
+Sineta
+Dois poços
+Escadaria
+Prensa de sidra
+Escada
+Maçã
+Macieira
+Portão do pomar
+Pera
+Sementeira
+#
+Jarro
+Frutas caídas
+Colmeia
+Cerejas
+Coração
+Galanto
+Corruíra
+Joaninha
+Regador
+Tulipa
+Guirlanda
+Portão do jardim
+Banho de pássaros
+Pilha de barris
+Bancada
+Caneco
+Barril
+Carrinho de mão
+Baú
+Venezianas
+#
+Aros
+Piso de tábuas
+Quatro caixotes
+Pão caseiro
+Toldo
+Longo e curto
+Mesa de dominó
+Pão e pãezinhos
+Queijo
+Quatro barracas
+Pesos de latão
+Peixeiro
+Barraca da feira
+Chave
+Engrenagem
+Fechadura dupla
+Trinco
+Cadeado
+Chave mestra
+Pinos da fechadura
+#
+Gazua
+Dobradiça
+Buraco da fechadura
+Chaveiro
+Quatro chaves
+Ferrolho
+Chaminé
+Capela
+Ponte de pedra
+Contraforte
+Muro de pedra seca
+Ameias
+Espinha de peixe
+Torre de menagem
+Casa do portão
+Vela
+Apagador de velas
+Poste de luz
+Lanterna
+Anel de velas
+#
+Lustre
+Chama
+Janelas acesas
+Banco da janela
+Cera e pavio
+Ronda noturna
+Xícaras iguais
+Ampulheta
+Reflexo
+Espelho de mão
+Espelho antigo
+Biombo
+Máscara
+Sala de espelhos
+Eco
+Oito espelhos
+Pirulito
+Tambor
+Pino de boliche
+Tiro ao coco
+#
+Arlequim
+Cavalo de carrossel
+Balão
+Tenda
+Garça
+Quatro ovos
+Lago pequeno
+Ovo
+Duas colinas
+Taboa
+Par de juncos
+Bater de asas
+Ninhos gêmeos
+Lago espelhado
+Campo de rochas
+Runa
+Seixo
+Dois círculos
+Monte de pedras
+Vizinhas desiguais
+#
+Pedra em pé
+Círculo quebrado
+Trílito
+Quatro estranhos
+Luneta
+Farol
+Fogueira de sinal
+Coruja
+Cesto da gávea
+Cabana de juncos
+Calçada elevada
+Enguia
+Redemoinho
+Dique rompido
+Canal do moinho
+Comporta
+Vertedouro
+Roda-d'água
+Rã
+Represa
+#
+Libélula
+Pedras que afundam
+Balança inclinada
+Lâmpada do brejo
+Equilíbrio
+Gangorra
+Ladeira acima
+Sapo
+Asas de dragão
+Meio pesado
+Lontra
+Remo
+Ancoradouro
+Trapiche
+Moeda
+Quilha firme
+Vitória-régia
+Ondulação
+Mais quatro
+Balsa
+#
+Ponte do pedágio
+Bilheteria
+Dois remos
+Picareta
+Caverna
+Texugo
+Morcego
+Cristal
+Montículo
+Caixa de ossos
+Mariposa
+Abetos altos
+Pinha
+Dois pinheiros
+Galhos nevados
+Esquilo
+Trenó
+Estrela
+Samambaia de gelo
+Patim
+#
+Primeiro floco
+Boneco de neve
+Par de luvas
+Beiral
+Geada
+De três em três
+Ganso
+Fumaça da chaminé
+Tigela
+Três ou quatro
+Bandeja de chá
+Presunto
+Fogão
+Chaleira
+Trilha da serra
+Chapas quentes
+Ave noturna
+Sete estrelas
+Cometa
+Casa adormecida
+#
+Estrela solitária
+Aurora
+Lua cheia
+Lâmpadas gêmeas
+Nascer da lua
+Barco do prático
+Cabo de amarração
+Foca
+Banquisa
+Estrela dos ventos
+Luz do porto
+Placa de gelo
+Baleia
+Agulha da bússola
+Doca de carga
+Navio preso no gelo
+Roda congelada
+Quatro luvas
+Cavalo de brinquedo
+Anel da feira
+#
+Coreto
+Coroa de papel
+Lanternas de papel
+Globo de neve
+Escorregador gigante
+Escorregador de gelo
+Máscara de gelo
+Boliche
+Carrossel
+Fornalha
+Fole
+Anel de fusão
+Copo alto
+Pá
+Monte de areia
+Quatro dunas
+Medida dupla
+Garrafa
+Cana de sopro
+Vaso
+#
+Decantador
+Taça
+Frasco
+Quatro sopros
+Bolinhas de gude
+Bolha
+Par de garrafas
+Cruz de chumbo
+Trifólio
+Vidro em losangos
+Quadrifólio
+Entrelaçado
+Fiadas alternadas
+Treliça
+Pena de escrever
+Leque de papel
+Pincel de pintor
+Tinteiro
+Livro aberto
+Borrão
+#
+Pergaminho
+Decalque
+Plantas enroladas
+Espada
+Gema lapidada
+Porta do forno
+Fênix
+Coroa
+Vigas cruzadas
+Polia
+Escada em caracol
+Andaime
+Cervo
+Catedral
+Leão
+Janela alta
+Lembrança
+Pomba
+Rendilhado de pedra
+Cálice
+#
+Árvore da vida
+Raios de sol
+Cordeiro
+Porta grande
