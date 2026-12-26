@@ -1,5 +1,5 @@
-"""Acte 2 : D'où viennent-ils ? Narration clips 7-19, paintings G09-G24. Paintings soak in; three words: « Enma »,
-the character 鬼 (on « caractère », asked for by the user) and « Chine ».
+"""Acte 2 : D'où viennent-ils ? Narration clips 7-19, paintings G09-G24. Paintings soak in; words: « Enma »,
+the character 鬼 (on « caractère », asked for by the user), « Chine », then 鬼 in the old scroll (sutra.py) and on the ogre's sheet.
 Camera: Himiko act 1's spread (tools/plan_act2.py, tools/separate.py), one 'go' per painting then a slow drift."""
 import sys
 import importlib.util
@@ -8,6 +8,7 @@ import style as st
 import board as BD
 import soak as SK
 import act1
+import sutra
 from ta import chainer, fit
 from soak import nib as write             # only places, dates and names
 
@@ -42,7 +43,7 @@ SEGS = [
     ('G18', 'parmi les vivants', t(15, 'Ce'), 0, 0, 1.05),
     ('G19', 'le récit au coin du feu', t(15, "C"), 0, 0, 1.05),
     ('G20', 'venu de Chine', t(16, 'Le'), 0, 0, 1.03),
-    ('G21', 'les textes bouddhiques', t(17, 'On'), 150, 0, 1.03),
+    ('G21', 'les textes bouddhiques', t(17, 'On'), 0, 0, 1.05),
     ('G22', 'seulement des yeux', t(18, 'Il'), 0, 0, 1.06),
     ('G23', "tout ce qui fait peur", t(18, 'oni'), 0, 0, 1.05),
     ('G24', 'chacun à sa place', t(19, 'Peu'), 0, 0, 1.05),
@@ -56,16 +57,20 @@ for i, (code, label, at, dx, dy, zm) in enumerate(SEGS):
     x, y = POS[code]
     nxt = SEGS[i + 1][2] - 0.2 if i + 1 < len(SEGS) else END
     late = 0.3 if i == 0 else 0.0              # the act opens on act 1's last painting
-    ENTRIES.append(SK.soak(E(code, label, at + 1.0 + late, scale=s), dur=2.2 if nxt - at > 4.8 else 1.4))
+    ENTRIES.append(SK.soak(E(code, label, at + 1.0 + late, scale=s), dur=2.2 if nxt - at > 4.8 and code != 'G21' else 1.4))
     KEYS.append((at + 1.4 + late, x - dx // 2, y - dy // 2, ZF / s, 'go'))
     # the push leans up, so the horns and heads at the top of the paintings are never cropped (fit holds it there)
-    KEYS.append((nxt, x + dx // 2, y + dy // 2 - (0 if code in ('G10', 'G22') else 440 * s), ZF / s * zm, 'drift'))
+    KEYS.append((nxt, x + dx // 2, y + dy // 2 - (0 if code in ('G10', 'G21', 'G22') else 440 * s), ZF / s * zm, 'drift'))
 KEYS = fit(KEYS, scales=SCALE)
 BOARD = BD.Board(ENTRIES, before=act1.ENTRIES, end=END, cam=BD.Camera(KEYS))
 G, chain = chainer(ENTRIES)
 chain('G12', [(lambda at: write('Enma', 150, 0.225, 0.22, at, dur=0.9, frac='box'), t(9, 'Ènnma,'))])
 chain('G20', [(lambda at: write('鬼', 230, 0.225, 0.26, at, dur=0.9, frac='box'), t(16, 'caractère')),
               (lambda at: write('Chine', 88, 0.225, 0.52, at, dur=0.8, frac='box'), t(16, 'Chine'))])
+# clip 17 is about texts: the scroll's real writing (the user: « it's just generating drawing of monsters »)
+chain('G21', [(lambda at: sutra.write(at, 1.7, t(17, 'fantômes,')), t(17, 'textes'))])
+# and the word's last meaning: the same character on the ogre's sheet
+chain('G24', [(lambda at: write('鬼', 60, 0.4167, 0.2686, at, dur=0.7, frac='box'), t(19, 'mot'))])
 
 SHOTS = [(0.0, BOARD.scene)]
 
