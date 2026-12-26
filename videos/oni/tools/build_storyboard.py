@@ -31,7 +31,7 @@ json.dump(dict(rows=rows, acts=ACTS, cast=CAST, total=total), open(P + '/tools/s
 print(f'{len(rows)} paintings, {total:.1f}s, mean {total/len(rows):.1f}s'); 
 for r in rows:
     if r['dur'] < 2.8 or r['dur'] > 8.2: print(r['code'], round(r['dur'], 1), r['voice'][:60])
-o = ['# Oni — storyboard (approved December 2026)', '', f'**Narration:** 41 clips ({int(total//60)} min {total%60:.0f} s), all complete. **Paintings:** {len(rows)}. Style: *Samouraïs* (skill section 23), plus one red, only for the red oni (G03, G04) and Shuten-dôji's mask and face; 鬼 written once in G20 on « caractère ».', '']
+o = ['# Oni — storyboard (approved December 2026)', '', f'**Narration:** 41 clips ({int(total//60)} min {total%60:.0f} s), all complete. **Paintings:** {len(rows)}. Style: *Samouraïs* (skill section 23), plus one red, only for the red oni (G03, G04) and Shuten-dôji’s mask and face; 鬼 written once in G20 on « caractère ».', '']
 o += ['## Recurring people, places and objects'] + [f'- **{a}:** {b}' for a, b in CAST] + ['']
 for n, name, a, b, line in ACTS:
     rs = [r for r in rows if a <= r['clip'] <= b]

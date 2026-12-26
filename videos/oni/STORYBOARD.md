@@ -1,6 +1,6 @@
-# Oni — storyboard (draft for approval)
+# Oni — storyboard (approved December 2026)
 
-**Narration:** 41 clips (4 min 12 s), all complete. **Paintings:** 55. Style: *Samouraïs* (skill section 23).
+**Narration:** 41 clips (4 min 12 s), all complete. **Paintings:** 55. Style: *Samouraïs* (skill section 23), plus one red, only for the red oni (G03, G04) and Shuten-dôji’s mask and face; 鬼 written once in G20 on « caractère ».
 
 ## Recurring people, places and objects
 - **The oni:** A giant: a man reaches only his thigh. Two short horns, wild mane, tusks, claws, a tiger-skin loincloth, a studded iron club. The one we follow is blue, broad and heavy. The red one of G03 and G04 is lean and bony.
