@@ -13,6 +13,7 @@ from scipy import ndimage as ndi
 FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets', 'fonts', 'private', 'Gingsul.ttf')
 CIRC = {'â': 'a', 'ê': 'e', 'î': 'i', 'ô': 'o', 'û': 'u'}
 TRACK = 0.02
+KANJI = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets', 'fonts', 'OniKanji-subset.ttf')
 
 
 @lru_cache(maxsize=4)
@@ -82,6 +83,11 @@ def _glyph(ch, size):
 
 def mask(text, size, pad=20):
     """The word as an ink mask (L image), cropped with a margin."""
+    if text == '鬼':                      # the one Japanese character: Yuji Syuku (free, OFL), cut down to it
+        im = Image.new('L', (2 * size, 2 * size), 0)
+        from PIL import ImageDraw
+        ImageDraw.Draw(im).text((size // 2, size // 4), text, font=ImageFont.truetype(KANJI, size), fill=255)
+        return Image.fromarray(np.pad(_crop(np.asarray(im)), pad))
     out = np.zeros((2 * size, int((len(text) + 2) * size * 1.2)), np.uint8)
     x = float(size)
     for ch in text:
