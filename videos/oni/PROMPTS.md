@@ -81,3 +81,19 @@ Draw: « Partout où ils passent, la maladie et le malheur se répandent ». Jap
 MIDDLE GROUND, on the road, seen from behind, walking away, his face not visible: THE BLUE ONI (the giant of the attached image, from the back): a broad, heavy blue back, thick arms, a long wild dark mane falling over his shoulders, exactly TWO ringed, slightly curved horns above it, a tiger-skin loincloth; he drags a long iron club with round studs and a ring at the end of its handle behind him, and it leaves a long furrow in the road. A dark, heavy mist trails from his steps and spreads over both sides of the road. FOREGROUND, the focal point, large: in front of an open thatched farmhouse on the left, a sick man lies on a straw mat under a thin cover, eyes closed; his wife kneels beside him, worried, and holds a bowl to his lips. RIGHT: the rice, bent, dry and dead under the mist. FAR AWAY, ahead of the oni: the rice still stands straight and the sky is clear. No blood, no wounds.
 Isolated on a plain white background.
 ```
+
+---
+
+## Retouches (act 1)
+
+### G05, one change: the fifth oni's hand (attach the current G05)
+
+```text
+Edit the attached image. Change ONE thing only: the raised hand of the fifth oni, the one on the far right of the scroll.
+
+At the moment he has a normal hand and is holding up three fingers, like someone counting to three. Instead, his hand itself must be made with only three fingers in total. Draw the raised hand wide open, palm facing us, with exactly three thick, long, widely spread fingers, each ending in a short claw. These three fingers fill the whole width of the hand. There is no thumb, no folded finger, and no finger curled against the palm: the palm is flat, broad and empty. Make this hand about one and a half times larger than it is now, so that its three fingers can be counted at a glance. The hand stays inside the scroll, on plain unpainted white paper, and does not touch the fourth oni.
+
+His other hand hangs at his side, open, and also has exactly three thick clawed fingers.
+
+Keep everything else exactly as it is: the same five oni in the same order, poses, sizes and shades of blue (one horn, three horns, three eyes, one eye, three fingers), the same faces and loincloths, the same unrolled scroll, the same old painter seen from behind with his brush, the same inkstone, bowl and brushes, the same wooden floor and window, the same framing, the same blue watercolour with fine blue ink outlines, and the same white background. One blue pigment only, no other colour. No text, no letters, no signature. Same landscape format, 1536 × 1024.
+```

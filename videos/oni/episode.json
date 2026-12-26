@@ -1,1 +1,11 @@
-{"subject": "L'oni, le démon du folklore japonais, et la légende de Shuten-dôji", "style": "custom", "style_reference": "Samouraïs (skill section 23), blue watercolour, G01"}
+{
+  "subject": "Oni, the ogres and demons of Japanese folklore: Enma and the Buddhist hells, the legend of Shuten-doji and Raiko",
+  "lang": "fr",
+  "style": "board",
+  "style_reference": "Samouraïs (skill section 23), blue watercolour, plus one red",
+  "drawings": "chatgpt",
+  "palette": "history_archive",
+  "look": "aquarelle",
+  "brand": {"watermark": {"hide_env": []}, "cta": {"like": {"enabled": false}, "comment": {"enabled": false}}, "outro": {"comment_card": false}},
+  "story_clips": [1, 41]
+}
