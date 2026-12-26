@@ -132,15 +132,17 @@ Offer these, in this order, each in one line:
 1. **Infinite canvas (board drawn by a pen)** — one parchment board, a single pen draws ChatGPT ink sketches, handwritten words, no cuts, and a **directed camera** that explores the board with one purposeful move per sentence (section 19, *La traite atlantique*).
 2. **Paper collage** — real photographs and documents as torn prints, physical paper animations, editorial grounds and cuts (sections 6-12, *Histoire des armes*, *Les très grands nombres*).
 3. **Red storybook** — dark surrealist storybook illustrations in flat colour (the user's master prompt) on a distressed red board, the same infinite-canvas camera, an entrance animation instead of the pen (section 20, *La traite atlantique*, act 1).
-4. **Another style** — the user describes it or sends a reference image; match the reference (rule 13).
+4. **Blue watercolour with living paintings** — ChatGPT paintings in one blue soak into the parchment, a word or a shadow changes inside the picture as it is said, the infinite-canvas camera (sections 22–25, *Les Aïnous*, *Samouraïs*, *Les oni*). The user's most recent films; recommend it.
+5. **Another style** — the user describes it or sends a reference image; match the reference (rule 13).
 
 Then, in the same question round, ask only what the chosen style needs:
 - **Infinite canvas:** the drawing reference (their image, or `examples/sel_style_reference.png`), and whether they generate the drawings in ChatGPT.
 - **Red storybook:** whether they generate the illustrations in ChatGPT from the master prompt (`examples/storybook_PROMPTS.md`), and which entrance animation (show `storybook_anim_test.py`'s reel first).
 - **Paper collage:** real images first (Commons) or generated drawings, and a background reference if they have one.
-- **Both:** music (theirs, or an original bed composed in code) and how much text they want on screen.
+- **Blue watercolour:** whether one accent colour is wanted and for whom (*Les oni*: one red, for one character), and the lettering font file (Gingsul is not in git).
+- **All:** music (theirs, or an original bed composed in code) and how much text they want on screen.
 
-Write the answers into `episode.json` (`"style": "board" | "collage" | "storybook" | "custom"`, plus any reference path) and follow that style's sections for the whole film. If the user changes style mid-film, ask again before rebuilding.
+Write the answers into `episode.json` (`"style": "board" | "collage" | "storybook" | "aquarelle" | "custom"`, plus any reference path) and follow that style's sections for the whole film. If the user changes style mid-film, ask again before rebuilding.
 
 ### 1. Script → acts
 
@@ -976,7 +978,7 @@ Built on *Les Aïnous* (French, 127 story clips, 18 min, Dec 2026, `videos/ainu/
 
 ### 23. Long films in the watercolour style (*Samouraïs*)
 
-Built on *Samouraïs* (French, 315 clips, 31 acts, about 420 paintings, 42:48, Dec 2026, `videos/samurai/`): section 22's style, carried over 40 minutes. Model act `examples/samurai_act29.py`; engine `examples/samurai_board.py` (as `board.py`; the ground and the paintings are drawn faster than in the Aïnous version, with the same picture) and `examples/samurai_soak.py` (as `soak.py`). **Start a new film of this kind from these, not from the Aïnous files.**
+Built on *Samouraïs* (French, 315 clips, 31 acts, about 420 paintings, 42:48, Dec 2026, `videos/samurai/`): section 22's style, carried over 40 minutes. Model act `examples/samurai_act29.py`; engine `examples/samurai_board.py` (as `board.py`; the ground and the paintings are drawn faster than in the Aïnous version, with the same picture) and `examples/samurai_soak.py` (as `soak.py`). **Start a new film of this kind from the `oni_*` files of section 25, which continue these; the Samouraïs files remain the reference for long films.**
 
 **Order of work.** Storyboard the whole film into chapters and acts first (table: code, clip, painting, words). Then 2–3 acts at a time: prompts, the user's images, import, build, contact sheet, draft, approval. Nothing is rendered at full quality until every act is approved.
 
@@ -1035,6 +1037,49 @@ The film goes from this machine (about 20 MB/s: 15.5 GB in 14 minutes), so the u
 - The description: what the film answers, chapters, sources, one line saying the pictures are AI illustrations and the music is original.
 - What is left for the user in Studio: the end-screen « S'abonner » element on the logo circle, the Restrictions column, the « Contenu modifié » answer (their declaration), deleting the test video.
 - Publish when the viewers are free, not the moment the upload ends: the time that counts is when it goes public. Their own « Quand vos spectateurs sont sur YouTube » beats any general advice; say what is a guess.
+
+### 25. Living paintings: the picture changes as it is said (*Les oni*)
+
+Built on *Les oni* (French, 41 clips, 55 paintings, Dec 2026, `videos/oni/`), in the style of sections 22–23. The user, on the scene where the shadow behind a written word turns from a ghost into an ogre: « Make sure you use this kind of animation you did whenever it's good to … and make sure you follow in the upcoming videos what we did here. » **For a new watercolour film, start from the `examples/oni_*.py` files** (`oni_act2.py` is the model act; `oni_board.py`, `oni_soak.py`, `oni_brushfont.py` are the engine) and follow this section.
+
+**First, what is the sentence about?** Before a prompt, name the sentence's subject in one word: a text, a word, a place, a person, an object, an event, a change, a creature. That subject is the largest thing in the picture. On act 2 the narrator spent four clips on a *word* (its character, the old texts that use it, its meaning getting narrower), and the first prompts drew one monster after another. The user: « it's just generating drawing of monsters. Doesn't look right, just always about the drawing. » What was approved instead:
+
+| The sentence says | Refused | Approved |
+|---|---|---|
+| the word is written with a character from China that means « ghost » | a ghost rising from an ink stain | a master's great sheet of paper, the character written on it, the ghost only a pale shadow behind the paper |
+| the character is found in Buddhist texts | monsters climbing out of a scroll | the scroll from above, its real text writing itself, the one character turning dark |
+| the word's meaning narrowed to the ogre | a scholar showing drawings of monsters; then a cabinet with a labelled drawer for each spirit (« I still don't think this is a good idea ») | the same sheet comes back, and the shadow behind the same word becomes the ogre's |
+
+Read each run of sentences together: when several are about one thing, that thing is the thread, seen again each time and changed each time.
+
+**When an idea is refused twice, stop making prompts.** Ask the user to choose between two or three concrete ideas, each in two plain sentences, one recommended (plus « something else is wrong »). A chosen idea was approved at the first image.
+
+**The animations to reach for.** One idea for each animated scene, and only where the sentence itself says that something is written, named, found, revealed or changed. The other paintings simply soak in; two to four living paintings in an act of sixteen is right.
+- **A word written inside the scene**, on paper that belongs to the picture (a sheet, a scroll, a label, a sign), in the real order of its strokes, on its spoken word: `write('鬼', 300, fx, fy, at, dur=1.1, frac='box')`; stroke paths in `oni_brushfont.py` (`STROKES`, `kanji_clock`).
+- **A real text that writes itself**, column by column in its own reading direction, pale, then the one word that matters turns to the film's dark ink: `oni_sutra.py`.
+- **One state that turns into another** (a shadow, a face, a season, a map, a building and its ruin): `scripts/living.py`, `turn(before, after, box, at, dur)`. The new state grows out of the old one like wet paint. It starts on the word that announces the change and is complete just before the word that names the result.
+- **A scene that comes back changed**, so the viewer compares by themselves: same object, same frame, one difference. `living.set_in()` puts the first scene's paper into the second painting, so the change starts from exactly what was seen before.
+
+**Prompts for a living painting.**
+- The surface that will change or be written on is asked for blank, « seen exactly from the front (or from directly above), without any perspective », edges straight and parallel, with its size in the picture, and « it is written later ». Real letters are never asked from ChatGPT.
+- The second state is a new full prompt with the finished first painting attached: « the same … in the same … as in the second attached image: same shape, same size », then the one difference, described exactly.
+- Every prompt ends with: « On the left and right sides, all the lines and washes stop before the edge of the picture, in an uneven, ragged border: nothing is cut off by the sides. » (Two paintings had come back with an arm or a rock cut straight by the edge.)
+- Always the full prompt, ready to copy, in the chat, even for one change, with what to attach and in which order, and two or three things to check when it comes back.
+
+**Writing real text on screen.**
+- Copy it from a published edition, find the passage again in that edition by program, and give the source to the user. Say what was adapted (seven characters in a column instead of seventeen, so it reads on a phone).
+- Anything the painting shows in front of the paper (a head, a hand, a stick) hides the writing: mask it.
+- It belongs to the object, so it does not break « places, dates and names only »; free-standing words still follow that rule.
+
+**The lettering.** Since *Les oni* the user's font is **Gingsul** (« Use this font from now on »). The demo writes only A–Z and a–z: `oni_brushfont.py` repairs the n, draws the hyphen and the circumflex, and raises an error for digits and other accents instead of printing the demo's stamp. It is licensed for personal use and the repository is public: the file stays out of git (`assets/fonts/private/`), the user sends it in each new session, and the paid licence is needed before a monetised upload. Other scripts use a free brush font cut down to the characters needed, with its OFL text beside it.
+
+**Camera.** Rule 58 still holds. When the slow push would cut heads or horns at the top of a painting, let the push lean up (`y - 440 * scale`, held by `fit`), except where the subject is low in the picture. A painting shown for less than about 4.8 s soaks in 1.4 s instead of 2.2.
+
+**Building and checking.**
+1. Look at every image when it arrives, at full size, and give a verdict for each: approved, repaired in code (an extra mole, a cut edge; keep the `.orig.png`), or a new full prompt. Correct a costume or an object that reads as modern (a judge's flat cap that looked like a graduation cap).
+2. Look at a living painting before, during and after its change, one still at full size for each: this is where the stray marks show (the tip of the first scene's brush, the second state's elbow outside the box).
+3. `draft_parts.py N 4` renders the act in four parts at once (80 s of film in about 3 minutes on 4 cores), then: every clip at its place in the sound, words on time, no jump where the parts join, one contact sheet.
+4. Send the draft with a short table of what is new and the exact times to look at, and wait for the approval of the act.
 
 ## Rules learned from the user (keep them)
 
@@ -1105,3 +1150,8 @@ The film goes from this machine (about 20 MB/s: 15.5 GB in 14 minutes), so the u
 65. **Every chapter card has its own music**, in keeping with its subject (section 23).
 66. **The music level is approved on one act, then locked** for the whole film.
 67. **The film is not finished until it is on the channel**, private, checked, with its page and thumbnail (section 24). Never promise an upload time as certain: say what could stop it.
+68. **Draw what the sentence is about.** A sentence about a text shows the text, about a word shows the word, about a change shows the change; a creature is the subject only when the sentence is about the creature (section 25).
+69. **Let the painting live when the story asks for it.** Something in the picture is written, revealed or turns into something else on the spoken word, wherever the sentence says so, and nowhere as decoration (section 25, `living.py`).
+70. **Bring a scene back changed** to show that a meaning, a person or a place has changed: the same object, one difference (section 25).
+71. **Two refusals, then a choice.** After an idea has been refused twice, offer two or three concrete ideas and let the user pick before any new image is made (section 25).
+72. **Upcoming watercolour films follow *Les oni***: its engine, its lettering, its order of work, its prompts (section 25).

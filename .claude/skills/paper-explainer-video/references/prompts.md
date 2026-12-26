@@ -176,7 +176,7 @@ Fixes are one change per message: « Same picture. Remove the wings from the dra
 
 Length does not make a good prompt. For every passage of narration:
 
-1. **Understand:** the exact information, event, person, place or idea being told.
+1. **Understand:** the exact information, event, person, place or idea being told. Then name its subject in one word (a text, a word, a place, a person, an object, a change, a creature): that is the largest thing in the picture. A sentence about an old text shows the text, not the monsters the text talks about (SKILL.md, section 25; full examples in `examples/oni_prompts_act2.py`, G20, G21, G24).
 2. **Visualize:** what the viewer should see for this sentence, not a generic picture of the subject.
 3. **Verify:** people, clothing, buildings, objects and activities fit the place and the period; no false precision where history is unsure.
 4. **Compose:** positions, scale, what each person does, foreground, middle ground, background, one focal point.
