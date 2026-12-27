@@ -35,6 +35,7 @@ sound, wording and the art of the bench are original. The island models are CC0 
 | No crag and no wood stands between a pane and the resting camera. A test looks along the line | Height must never hide what there is to do. |
 | Things on the islands move by themselves: wheels, windmills, a carousel, boats, a ferry, herons, steam, flames, flags and northern lights. All of it is slow and small, and Reduce motion stops it | An island feels lived in, and nothing pulls the eye from the panes. |
 | Every island from the seventh on has one landmark, and every chapter a sky | With forty islands, a tower or a windmill is remembered better than a name. |
+| The sea of cloud has real heaps and bends away below the horizon. The sky, the sea and the clouds take their colours from one file (`heaven.gdshaderinc`), and clouds with a body float beside the islands and lie over the closed ones | A flat painted sheet with an edge looked like a wall round the world. A sea that bends away melts into the sky, and light and shade on the clouds show how far down it is. |
 | Light from the upper left, everywhere | Lead, solder, jewels, paper and props share one light, so they lie on one bench. |
 | Lead turns to brass when a pane is solved, and a whole window to silver, then gold | The reward is a change of material, seen at once and without words. |
 | Paper, wax and slate for every panel and button | Paper holds words, wax is the main action or the active tool, slate holds tools. Edges wander by a unit or two, as if cut by hand. |

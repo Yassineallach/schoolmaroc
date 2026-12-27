@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Paints the pictures of the storybook islands: granite, turf, leaves, needles and a field of clouds.
+"""Paints the pictures of the storybook islands: granite, turf, leaves, needles and heaps of cloud.
 
 All but the leaves repeat without a seam. Usage: story_paint.py folder [names...]
 """
@@ -161,40 +161,20 @@ def billow(side, n, octaves, gain=0.5):
     return (out - out.min()) / (out.max() - out.min())
 
 
-def clouds():
-    """Heaps of cloud in two layers. Red is the light on them, green the layer, blue the cover, alpha the bright rims."""
+def heaps():
+    """The shape of the sea of cloud. Red is how high it stands, green and blue the slope of the lumps upon it, alpha their height."""
     side = 1024
     y, x = np.mgrid[0:side, 0:side]
-    light, layer = np.full((side, side), 0.5), np.zeros((side, side))
-    cover, rims = np.zeros((side, side)), np.zeros((side, side))
-    for k, (cells, least, heap) in enumerate(((2, 0.54, 26), (3, 0.63, 40))):
-        wx, wy = (fog(side, 5, 4) - 0.5) * 46, (fog(side, 5, 4) - 0.5) * 46
-        at = [(y + wy) % side, (x + wx) % side]
-        mass = ndimage.map_coordinates(fog(side, cells, 2), at, order=1, mode="grid-wrap")
-        lumps = ndimage.map_coordinates(billow(side, heap, 5), at, order=1, mode="grid-wrap")
-        high = mass + 0.34 * (lumps - 0.55)
-        here = smooth(high, least, least + 0.012)
-        body = np.clip(high - least, 0, None)
-        # Lit from the upper left, in broad masses first and in small lumps last.
-        h = (np.sqrt(body) * 0.5 + 0.42 * lumps) * 170
-        lit = np.zeros((side, side))
-        for blur, much in ((2, 0.2), (7, 0.34), (22, 0.46)):
-            gy, gx = np.gradient(ndimage.gaussian_filter(h, blur, mode="wrap"))
-            lit += much * (gy * 0.75 + gx * 0.5) / np.sqrt(1.0 + gx ** 2 + gy ** 2)
-        lo, hi = np.percentile(lit[here > 0.5], (3, 97))
-        lit = np.clip((lit - lo) / (hi - lo), 0, 1) * 0.8 + 0.2 * lumps
-        gy, gx = np.gradient(ndimage.gaussian_filter(high, 2, mode="wrap"))
-        towards = np.clip((gy * 0.75 + gx * 0.5) / (np.hypot(gx, gy) + 1e-6), 0, 1)
-        rim = (1 - smooth(body, 0.004, 0.022)) * here * smooth(towards, 0.1, 0.8)
-        light = light * (1 - here) + lit * here
-        layer = layer * (1 - here) + (0.3 + 0.6 * k) * here
-        rims = rims * (1 - here) + rim * here
-        cover = np.maximum(cover, here)
-    # A few thin shreds in the open.
-    shreds = smooth(billow(side, 60, 3) * fog(side, 4, 2), 0.66, 0.8) * (1 - cover)
-    cover = np.maximum(cover, shreds * 0.7)
-    soft = [ndimage.gaussian_filter(a, 0.7, mode="wrap") for a in (light, layer, cover, rims)]
-    save("story_clouds.png", *soft)
+    bend = [(fog(side, 6, 3) - 0.5) * 26 for _ in "yx"]
+    at = [(y + bend[0]) % side, (x + bend[1]) % side]
+    mass = ndimage.map_coordinates(fog(side, 5, 2), at, order=1, mode="grid-wrap")
+    lumps = ndimage.map_coordinates(billow(side, 40, 2, 0.4), at, order=1, mode="grid-wrap")
+    lo, hi = np.percentile(mass, (4, 97))
+    mass = smooth(mass, lo, hi)
+    high = ndimage.gaussian_filter(mass * 0.42 + lumps * (0.08 + 0.75 * mass), 4, mode="wrap")
+    fine = ndimage.gaussian_filter(ndimage.map_coordinates(billow(side, 70, 3, 0.42), at, order=1, mode="grid-wrap"), 2.0, mode="wrap")
+    gy, gx = np.gradient(fine * 75)
+    save("heaps.png", (high - high.min()) / np.ptp(high), gx * 0.25 + 0.5, gy * 0.25 + 0.5, fine)
 
 
 def flags():
@@ -223,6 +203,6 @@ def flags():
     save("story_flags.png", joint, shade, np.zeros_like(joint))
 
 
-MAKE = {f.__name__: f for f in (flags, granite, heights, turf, leaves, needles, clouds)}
+MAKE = {f.__name__: f for f in (flags, granite, heights, turf, leaves, needles, heaps)}
 for name in sys.argv[2:] or MAKE:
     MAKE[name]()

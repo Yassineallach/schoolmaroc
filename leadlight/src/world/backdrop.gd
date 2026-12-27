@@ -35,7 +35,7 @@ func _init() -> void:
 	add_child(_scene)
 	_eye = Camera3D.new()
 	_eye.fov = 42
-	_eye.far = 160
+	_eye.far = World.FAR
 	_scene.add_child(_eye)
 	if _soft == null:
 		_soft = ShaderMaterial.new()

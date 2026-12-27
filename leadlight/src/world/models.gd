@@ -2,7 +2,7 @@ class_name Models
 ## Shapes from the model kits, and the materials of one island.
 ## Each island has its own materials, so its season and its daylight are its own.
 
-const KITS: Array[String] = ["nature", "village", "props", "story"]
+const KITS: Array[String] = ["nature", "village", "props", "story", "clouds"]
 const SOLID := {  # surface name -> picture, tint, tones
 	"PathRocks": ["path", "ffffff", 5.0], "Mushrooms": ["mushroom", "ffffff", 5.0],
 	"MI_WoodTrim": ["wood", "ffffff", 5.0], "MI_WoodTrim_Wear": ["wood", "ffffff", 5.0],
