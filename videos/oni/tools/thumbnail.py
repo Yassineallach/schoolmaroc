@@ -21,13 +21,13 @@ def poly(*p):
 # what is surely the oni (horns, face, trunk): kept whole, its white tusks and eyes too; the rest by how dark the paint is
 line = ndi.binary_closing(R < 165, iterations=1)
 near = poly((300, 200), (328, 20), (384, 20), (402, 100), (520, 100), (556, 20), (604, 20), (610, 200), (640, 330), (650, 470), (790, 490), (860, 560), (860, 1009),
-            (30, 1009), (70, 600), (120, 515), (200, 480), (290, 440), (300, 330))
+            (30, 1009), (80, 600), (90, 545), (110, 516), (133, 498), (175, 480), (240, 463), (290, 440), (300, 330))
 body = ndi.binary_fill_holes(line) & near
 lab, n = ndi.label(body); body = lab == (1 + np.argmax(ndi.sum(body, lab, range(1, n + 1))))
 hair = np.clip((188 - ndi.gaussian_filter(R, .5)) / 62, 0, 1)
 alpha = np.maximum(hair, ndi.gaussian_filter(ndi.binary_erosion(body, iterations=1).astype(np.float32), .7))
-core = poly((352, 178), (345, 90), (352, 40), (366, 36), (385, 80), (408, 160), (440, 190), (520, 180), (522, 160), (553, 110), (566, 40), (580, 38), (588, 90), (580, 170),
-            (600, 250), (600, 400), (620, 470), (860, 500), (860, 1009), (30, 1009), (70, 600), (125, 505), (330, 480), (338, 300))
+core = poly((352, 178), (345, 90), (352, 40), (366, 36), (385, 80), (408, 160), (440, 150), (520, 150), (522, 140), (553, 110), (566, 40), (580, 38), (588, 90), (580, 170),
+            (600, 250), (600, 400), (620, 470), (860, 500), (860, 1009), (30, 1009), (80, 600), (90, 545), (110, 516), (133, 498), (175, 480), (240, 463), (330, 430), (338, 300))
 core |= poly((335, 25), (380, 25), (384, 90), (408, 172), (350, 182), (332, 90)) | poly((600, 25), (558, 25), (508, 178), (592, 188), (606, 90))
 alpha[~core & ~(R < 150)] = np.minimum(alpha, hair)[~core & ~(R < 150)]            # paper seen between the hairs is not the oni
 redarm = ndi.binary_dilation((R > B + 10) & (R - G > 40), iterations=5)
@@ -60,9 +60,7 @@ Z = 1.27 * S; OX, OY = 1068 * S - 465 * Z, 8 * S - 30 * Z            # the face'
 im = Image.fromarray(np.dstack([C, alpha * 255]).clip(0, 255).astype(np.uint8), 'RGBA')
 pre = np.asarray(im, np.float32); pre[..., :3] *= pre[..., 3:] / 255
 big = np.stack([np.asarray(Image.fromarray(pre[..., i]).transform((W, H), Image.AFFINE, (1 / Z, 0, -OX / Z, 0, 1 / Z, -OY / Z), Image.BICUBIC)) for i in range(3)], -1)
-Y, X = np.mgrid[:H, :W] / S
-fade = np.clip((X - 590 - .9 * np.clip(Y - 470, 0, None)) / 150, 0, 1); fade = fade * fade * (3 - 2 * fade)       # into the dark at the lower left
-out = Image.fromarray((big.clip(0, 255) * fade[..., None]).astype(np.uint8))
+out = Image.fromarray(big.clip(0, 255).astype(np.uint8))          # no fade: the shoulder keeps its own painted edge
 
 
 def line_of(text, width, x, y):

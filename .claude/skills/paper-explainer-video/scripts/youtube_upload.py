@@ -2,6 +2,8 @@
 
   python SK/scripts/youtube_upload.py channel                                    who the token belongs to: check it first
   python SK/scripts/youtube_upload.py upload FILM.mp4 YOUTUBE.md CHANNEL_ID      title, description, tags from the page; prints the id
+  python SK/scripts/youtube_upload.py open YOUTUBE.md CHANNEL_ID --to URL_FILE [--at 2026-12-30T19:00:00Z]
+        opens the upload while the token lives, before the render is done; then resumable_upload.py FILM URL_FILE, even after the hour
   python SK/scripts/youtube_upload.py finish VIDEO_ID [--thumb T.jpg] [--at 2026-12-26T15:00:00Z]
   python SK/scripts/youtube_upload.py status VIDEO_ID
   python SK/scripts/youtube_upload.py upload TEST.mp4 --test "Test (à supprimer)" CHANNEL_ID      a short first test
@@ -50,6 +52,20 @@ def upload(film, sn, want):
     if subprocess.run([sys.executable, os.path.join(HERE, 'resumable_upload.py'), film, u]).returncode == 0: os.remove(u)
 
 
+def open_only(sn, want, to, at=None):
+    cid, name = channel()
+    if cid != want: sys.exit(f'STOP: the token is for {name} ({cid}), not {want}. Ask the user.')
+    if os.path.exists(to): sys.exit(f'{to} exists: an upload is already open')
+    lang = os.environ.get('VOX_LANG', 'fr')
+    st = {'privacyStatus': 'private', 'selfDeclaredMadeForKids': False, 'license': 'youtube', 'embeddable': True, 'publicStatsViewable': True}
+    if at: st['publishAt'] = at
+    a = call('POST', 'upload/youtube/v3/videos?uploadType=resumable&part=snippet,status',
+             json.dumps({'snippet': dict(sn, categoryId='27', defaultLanguage=lang, defaultAudioLanguage=lang), 'status': st}).encode(),
+             {'Content-Type': 'application/json', 'X-Upload-Content-Type': 'video/mp4'}, raw=True)
+    os.close(os.open(to, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)); open(to, 'w').write(a.headers['location'])      # a secret
+    print(name, '- upload opened, scheduled', at)
+
+
 def finish(v, thumb=None, at=None):
     if at:
         st = {'privacyStatus': 'private', 'publishAt': at, 'selfDeclaredMadeForKids': False, 'license': 'youtube', 'embeddable': True, 'publicStatsViewable': True}
@@ -69,6 +85,7 @@ if __name__ == '__main__':
     opt = lambda k: a[a.index(k) + 1] if k in a else None
     if a[0] == 'channel': print(*channel())
     elif a[0] == 'upload': upload(a[1], {'title': opt('--test')} if '--test' in a else page(a[2]), a[-1])
+    elif a[0] == 'open': open_only(page(a[1]), a[2], opt('--to'), opt('--at'))
     elif a[0] == 'finish': finish(a[1], opt('--thumb'), opt('--at')); status(a[1])
     elif a[0] == 'status': status(a[1])
     else: print(__doc__)
