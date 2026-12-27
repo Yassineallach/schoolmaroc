@@ -54,7 +54,35 @@ def _crop(a):
     return a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
 
 
+def _part(a, size, poly, zoom=1.0, about=(0, 0), move=(0, 0)):
+    """A piece of a glyph (polygon in 300ths of the size), enlarged about a point and moved."""
+    from PIL import ImageDraw
+    k = size / 300
+    m = Image.new('L', a.shape[::-1], 0); ImageDraw.Draw(m).polygon([(x * k, y * k) for x, y in poly], fill=255)
+    im = Image.fromarray(np.where(np.asarray(m) > 0, a, 0).astype(np.uint8))
+    z = 1 / zoom; ax, ay = about[0] * k, about[1] * k
+    return np.asarray(im.transform(im.size, Image.AFFINE, (z, 0, ax - z * (ax + move[0] * k), 0, z, ay - z * (ay + move[1] * k)), Image.BICUBIC))
+
+
+def _R(size):
+    """The demo's R reads « Th »: its P, with the right leg of its A."""
+    p, adv, pad = _raw('P', size); a = _raw('A', size)[0]
+    leg = _part(a, size, [(226, 300), (262, 290), (330, 425), (300, 440), (262, 400), (233, 343)], 1.08, (240, 330), (0, 14))
+    w = max(p.shape[1], leg.shape[1]); f = lambda q: np.pad(q, ((0, 0), (0, w - q.shape[1])))
+    return np.maximum(f(p), f(leg)), adv * 1.06, pad
+
+
+def _k(size):
+    """The demo's k reads « p »: its arms are made longer, and the hook on its stem goes."""
+    a, adv, pad = _raw('k', size)
+    stem = _part(a, size, [(171, 255), (240, 255), (220, 345), (214, 500), (130, 500), (155, 400), (165, 300)])
+    arms = _part(a, size, [(221, 325), (340, 325), (340, 430), (218, 430)], 1.42, (222, 396))
+    return np.maximum(stem, arms), adv * 1.2, pad
+
+
 def _glyph(ch, size):
+    if ch in 'Rk':
+        return {'R': _R, 'k': _k}[ch](size)
     if ch == 'n':
         arch, _, adv, pad = _n(size)
         return arch, adv, pad

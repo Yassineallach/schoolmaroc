@@ -1069,6 +1069,14 @@ Read each run of sentences together: when several are about one thing, that thin
 - **Two images that should match:** measure it before building (SIFT and an affine fit: within 2 px, use them as they are). When the second came back at another size, take only what changes (the shadow) from it and set it on the first one's wall (`g34`); do not send the user back to ChatGPT for it.
 - A change never starts before its painting has finished soaking in: print both times and compare.
 
+**And on act 4** (`examples/oni_act4.py`, `examples/oni_fix_act4.py`):
+- **A thing that leaves its picture and becomes another** (a terrible face on a wall shrinks and becomes a roof tile): `living.become(...)`. ChatGPT rarely keeps « the same place, the same size » between two images: do not ask for it again, cut the thing out of both (`g53`, `g54`) and let it travel while the frame stays still. The old figure and the new one stand at the same spot, so nothing reads as a zoom.
+- **Lights that go out**: `living.lights` with the lit painting first. **A night that closes in**: `turn` with seeds all along the picture's edge, the torch last (`g52`: the same painting put on a darker scale of the film's blues; multiplying it turned violet or grey).
+- **Eyes that open**: two images; take only the eyes from the second (`g50`).
+- **To paint something out**: `membrane` for the tone, `tiles` (spot noise) for plain paint grain, `quilt` for foliage, from the film's own paintings. Mirrored tiles show a pattern.
+- **Check each new image for** a warm tint on lit paper (`blue`), a companion dressed differently from the others, a modern tool.
+- **Read every word the font draws** before rendering: the Gingsul demo's R and k read « Th » and « p »; `brushfont.py` builds them from its P, A and k.
+
 **Always give the ideas first** (the user: « always give idea how we could make the scene or animate the scene »). Before the prompts of an act, send a table with one line for each scene: what we see, and how it is made or animated (what changes, on which spoken word; or how it soaks in and where the camera pushes, when plain is best). Mark the few living paintings recommended and say how many images they add. The prompts follow the ideas the user keeps.
 
 **Prompts for a living painting.**

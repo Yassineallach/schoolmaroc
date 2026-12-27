@@ -116,3 +116,52 @@ def lights(before, after, points, at, gap, radius=62, dur=0.45, seed=5):
     fn.sound = (at, gap * (len(points) - 1) + dur, lambda: ((0.0, 1.0),))
     fn.scratches = lambda: []
     return fn
+
+
+def become(before, wall, after, face, thing, src, dst, at, dur, seed=11):
+    """One thing leaves its picture and becomes another thing in the next one, while the frame stays still (a face painted on
+    a wall shrinks and turns into a roof tile). before: the first painting; wall: the same without the face; after: the second
+    painting, whole; face, thing: the two alone, as transparent PNG in the frames of their paintings. src, dst: the same point
+    on both (between the eyes) and the size ratio, (x, y, 1.0) and (x, y, 0.54). The new picture grows from the edges inward,
+    so the place where the thing lands is painted last, under it."""
+    st = {}
+
+    def fn(c, lt, e):
+        p = (lt + e.start - at) / dur
+        if p <= 0:
+            return
+        if p >= 1 and 'final' in st:
+            c.paste(st['final'], st['xy']); return
+        import cv2
+        if not st:
+            bx, by, bw, bh = [int(round(v)) for v in e.d.box]
+            k = bw / _open(before).width
+            z = lambda n: np.asarray(_open(n).resize((bw, bh), Image.LANCZOS), np.float32) / 255
+            Y, X = np.mgrid[:bh, :bw].astype(np.float32)
+            d = 1 - np.hypot(X - dst[0] * k, Y - dst[1] * k) / np.hypot(bw * 0.62, bh * 0.82)
+            n = ndi.gaussian_filter(np.random.default_rng(seed).normal(0, 1, d.shape), 26)
+            d = np.clip(d, 0, 1) * 0.92 + 0.05 * n / n.std()
+            rgba = lambda q: np.asarray(Image.open(asset(SRC % q)).convert('RGBA'), np.float32) / 255
+            pre = lambda q: np.dstack([q[..., :3] * q[..., 3:], q[..., 3]])
+            st.update(b=z(before), w=z(wall), o=z(after), d=d, k=k, xy=(bx, by), f=pre(rgba(face)), t=pre(rgba(thing)), size=(bw, bh))
+        q = min(1.0, p); u = q * q * (3 - 2 * q); k = st['k']
+        M = np.clip((q * 1.3 - st['d']) / 0.3, 0, 1)[..., None]
+        A = st['w'] * (1 - M) + st['o'] * M
+        s = (dst[2] / src[2]) ** u
+        cx, cy = src[0] + (dst[0] - src[0]) * u, src[1] + (dst[1] - src[1]) * u
+        put = lambda im, o, z: cv2.warpAffine(im, np.float32([[z * k, 0, (cx - o[0] * z) * k], [0, z * k, (cy - o[1] * z) * k]]), st['size'], flags=cv2.INTER_AREA if z * k < 1 else cv2.INTER_LINEAR)
+        m = np.clip((u - 0.3) / 0.5, 0, 1); m = m * m * (3 - 2 * m)
+        L = put(st['f'], src, s) * (1 - m) + put(st['t'], dst, s * src[2] / dst[2]) * m
+        A = A * (1 - L[..., 3:]) + L[..., :3]
+        h = min(1.0, q / 0.08); A = st['b'] * (1 - h) + A * h
+        h = max(0.0, (q - 0.94) / 0.06); A = A * (1 - h) + st['o'] * h
+        A = np.clip(A, 0, 1); a = np.clip((1 - A.min(2) - 0.035) / 0.965, 0, 1)
+        rgb = np.where(a[..., None] > 1e-3, 1 - (1 - A) / np.maximum(a[..., None], 1e-3), 1)
+        im = Image.fromarray((np.dstack([np.clip(rgb, 0, 1), a]) * 255).astype(np.uint8), 'RGBA')
+        if p >= 1:
+            st['final'] = im
+        c.paste(im, st['xy'])
+
+    fn.sound = (at, dur, lambda: ((0.0, 1.0),))
+    fn.scratches = lambda: []
+    return fn
