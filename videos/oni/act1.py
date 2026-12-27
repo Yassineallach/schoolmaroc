@@ -6,7 +6,7 @@ from vox import *  # noqa: F401,F403
 import style as st
 import board as BD
 import soak as SK
-from ta import chainer, fit
+from ta import chainer, level
 from soak import nib as write             # only places, dates and names (the user: « use minimum text »)
 
 CLIPS = tuple(range(1, 7))
@@ -52,7 +52,7 @@ for i, (code, label, at, dx, dy, zm) in enumerate(SEGS):
     ENTRIES.append(SK.soak(E(code, label, at + 1.0, scale=s), dur=2.2 if nxt - at > 4.8 else 1.4))
     KEYS.append((at + 1.4, x - dx // 2, y - dy // 2, ZF / s, 'go'))
     KEYS.append((nxt, x + dx // 2, y + dy // 2, ZF / s * zm, 'drift'))
-KEYS = fit(KEYS, scales=SCALE)
+KEYS = level(KEYS, POS, ZF / SCALE['G01'])
 BOARD = BD.Board(ENTRIES, end=END, cam=BD.Camera(KEYS))
 G, chain = chainer(ENTRIES)
 chain('G01', [(lambda at: write('Oni', 180, 0.24, 0.17, at, dur=0.9, frac='box'), t(1, "'oni"))])

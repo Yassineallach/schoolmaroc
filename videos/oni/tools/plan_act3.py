@@ -7,5 +7,5 @@ _notes = ['the most famous of all', 'the orphan', 'a monk too young', 'always fi
           'it will not come off', 'no one helps', 'the heart of an oni', 'into the mountains', 'alone with his hatred', 'black magic', 'taken on the road',
           'the lair', 'stronger every year', 'the others come', 'an army of demons']
 _codes = [f'G{n}' for n in range(25, 43)]
-_x, _y, _ = _p2.spread(_p2._codes, (_p2._x + 2145, _p2._y - 330))['G24']
-PLAN = {c: v + (n,) for (c, v), n in zip(spread(_codes, (_x + 2145, _y - 330)).items(), _notes)}
+_x, _y, _ = _p2.spread(_p2._codes, (_p2._x + 1749, _p2._y - 330))['G24']
+PLAN = {c: v + (n,) for (c, v), n in zip(spread(_codes, (_x + 1749, _y - 330)).items(), _notes)}

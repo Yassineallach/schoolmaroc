@@ -29,6 +29,7 @@ SCALE = 1.00                  # drawings are drawn smaller than the frame, so th
 ZOOM = 0.90                   # camera framing at rest (the user: the framing in each view; drawings were too small)
 PUSH = float(os.environ.get('VOX_PUSH', 0.08))   # a very slow zoom in on every view (the user), from the moment the camera lands
 NEIGHBOURS = os.environ.get('VOX_NEIGHBOURS', '1') == '1'  # 0: fade the neighbours while resting (off: the paintings are spaced apart instead, tools/separate.py)
+SHUTTER = 0.5     # the travels' motion blur, in frames
 REST_FADE = 0.7   # seconds for the neighbours to fade out after the camera lands, and back in before it leaves
 NOLOCK = os.environ.get('VOX_NOLOCK', '1') == '1'  # every view zooms, none locked off (the user)
 DIP = 1 / 5200                # on a travel the camera pulls back with the distance (an infinite canvas)
@@ -184,7 +185,9 @@ def ground(cx, cy, z):
     gx = np.maximum(_lines(xs, 120, 1.0 / z) * 0.5, _lines(xs, 600, 1.3 / z))
     gy = np.maximum(_lines(ys, 120, 1.0 / z) * 0.5, _lines(ys, 600, 1.3 / z))
     sx = np.sin(xs / 900.0 + 1.3).astype(np.float32) * 0.18
-    xi, yi, g, vig = xs.astype(np.int64) % 1024, ys.astype(np.int64) % 1024, _grain(), _vignette(k)
+    g, vig = _grain(), _vignette(k)              # the grain glides with the board, between pixels too
+    xi, yi, xf, yf = np.floor(xs).astype(np.int64), np.floor(ys).astype(np.int64), xs - np.floor(xs), (ys - np.floor(ys))[:, None]
+    g = (g[:, xi % 1024] * (1 - xf) + g[:, (xi + 1) % 1024] * xf).astype(np.float32)
     out = np.empty((H, W, 3), np.uint8)
     B = 40                                      # a few rows at a time stay in the processor's cache: same sums, faster
     for r in range(0, H, B):
@@ -193,7 +196,7 @@ def ground(cx, cy, z):
               + 0.10 * np.sin((xs[None, :] + y[:, None]) / 1500.0)).astype(np.float32)
         lf = np.clip(lf, 0, 1, out=lf) * np.float32(0.35)
         grid = (np.maximum(gx[None, :], gy[r:r + B][:, None]) * 0.11 * (1 - 0.45 * k)).astype(np.float32)
-        gr = g[yi[r:r + B]][:, xi] * np.float32(3.0)
+        gr = (g[yi[r:r + B] % 1024] * (1 - yf[r:r + B]) + g[(yi[r:r + B] + 1) % 1024] * yf[r:r + B]).astype(np.float32) * np.float32(3.0)
         v = vig[r:r + B, :, 0].astype(np.float32)
         for c in range(3):
             a = base[c] + (deep[c] - base[c]) * lf
@@ -546,27 +549,27 @@ class Board:
                 last = max([e.start + PL.draw_time(e)] + [fn.sound[0] + fn.sound[1] for fn in e.extras if hasattr(fn, 'sound')])
                 c = self.cell(e, t, final=t > last + 0.3)
             # only the part of the cell that is painted and on screen is resized (same pixels, much faster)
-            w, h = max(1, int(CW * dz)), max(1, int(CH * dz))
-            ox, oy = int(round(sx - w / 2)), int(round(sy - h / 2))
+            # placed at its exact position, not on whole pixels: rounding made every slow move tremble by up to
+            # a pixel a frame (the user: « camera shaking … is too disturbing »)
             bb = c.getbbox()
             if bb is None:
                 continue
-            fx, fy = c.width / w, c.height / h
-            x0, y0 = max(0, -ox, int(bb[0] / fx) - 3), max(0, -oy, int(bb[1] / fy) - 3)
-            x1, y1 = min(w, W - ox, int(bb[2] / fx) + 4), min(h, H - oy, int(bb[3] / fy) + 4)
+            ox, oy, f = sx - CW * dz / 2, sy - CH * dz / 2, c.width / (CW * dz)
+            x0, y0 = max(0, math.ceil(ox), math.floor(ox + bb[0] / f) - 3), max(0, math.ceil(oy), math.floor(oy + bb[1] / f) - 3)
+            x1, y1 = min(W, math.floor(ox + CW * dz), math.ceil(ox + bb[2] / f) + 3), min(H, math.floor(oy + CH * dz), math.ceil(oy + bb[3] / f) + 3)
             if x1 <= x0 or y1 <= y0:
                 continue
-            X0, Y0, X1, Y1 = max(0, x0 - 4), max(0, y0 - 4), min(w, x1 + 4), min(h, y1 + 4)
-            c = c.resize((X1 - X0, Y1 - Y0), Image.BILINEAR, box=(X0 * fx, Y0 * fy, min(c.width, X1 * fx), min(c.height, Y1 * fy)))
-            c = c.crop((x0 - X0, y0 - Y0, x1 - X0, y1 - Y0))
+            c = c.resize((x1 - x0, y1 - y0), Image.BILINEAR, box=((x0 - ox) * f, (y0 - oy) * f, min(c.width, (x1 - ox) * f), min(c.height, (y1 - oy) * f)))
             if rest > 0 and src.code != focus:
                 c.putalpha(c.getchannel('A').point(lambda v, f=1 - rest: int(v * f)))
-            frame.alpha_composite(c, (ox + x0, oy + y0))
+            frame.alpha_composite(c, (x0, y0))
         for m in self.before_marks:
             m.draw(frame, 1e6, cx, cy, z)
         for m in self.marks:
             m.draw(frame, t, cx, cy, z)
             m.sound()
+        if self.cam is not None:
+            frame = self.blur(frame, t)
         frame = grade(frame, self.mood_at(t))
         if abs(rot) > 0.01:
             frame = frame.rotate(rot, Image.BICUBIC)
@@ -588,6 +591,22 @@ class Board:
                     at, dur, sp = fn.sound
                     sfx('draw', at, W / 2, dur=dur, gate=PL.gate(sp(), dur))
         return s
+
+    def blur(self, frame, t):
+        """A travel's motion blur (a camera's half-open shutter): without it a fast travel is a row of
+        sharp, separate pictures that flicker past. Nothing while the camera rests."""
+        a, b = self.cam(t - 0.5 / 30), self.cam(t + 0.5 / 30)
+        dx, dy = (b[0] - a[0]) * a[2] * SHUTTER, (b[1] - a[1]) * a[2] * SHUTTER
+        n = int(math.ceil(math.hypot(dx, dy)))
+        if n < 3:
+            return frame
+        import cv2
+        r = n // 2 + 1
+        k = np.zeros((2 * r + 1, 2 * r + 1), np.float32)
+        for u in np.linspace(-0.5, 0.5, 4 * n + 1):
+            k[int(round(r + u * dy)), int(round(r + u * dx))] += 1
+        out = cv2.filter2D(np.asarray(frame)[..., :3], -1, k / k.sum(), borderType=cv2.BORDER_REPLICATE)
+        return Image.fromarray(out, 'RGB').convert('RGBA')
 
     def rest(self, t):
         """How far the neighbours have faded away (0 shown, 1 gone) while the camera rests on one

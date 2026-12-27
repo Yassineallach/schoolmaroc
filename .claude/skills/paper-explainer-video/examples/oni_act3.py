@@ -12,7 +12,7 @@ import board as BD
 import soak as SK
 import act2
 import living
-from ta import chainer, fit
+from ta import chainer, level
 from soak import nib as write             # only places, dates and names
 
 CLIPS = tuple(range(20, 33))
@@ -78,6 +78,7 @@ for i, (code, label, at, wait, dur, seeds, cam) in enumerate(SEGS):
     KEYS.append((at + 1.4 + late,) + view(code, *cam[0]) + ('go',))
     for when, px, py, zm in cam[1:]:
         KEYS.append((nxt if when is None else when,) + view(code, px, py, zm) + ('go' if when else 'drift',))
+KEYS = level(KEYS, POS, ZF / SCALE['G25'], skip=2)
 BOARD = BD.Board(ENTRIES, before=act2.ENTRIES, end=END, cam=BD.Camera(KEYS))
 G, chain = chainer(ENTRIES)
 

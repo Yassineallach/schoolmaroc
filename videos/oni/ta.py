@@ -114,3 +114,22 @@ def fit(keys, skip=2, pw=1320, ph=880, scales=None):
         y = min(max(y, cy - ay), cy + ay)
         out.append((t, x, y, z) + tuple(k[4:]))
     return out
+
+
+GLIDE = float(__import__('os').environ.get('VOX_GLIDE', '0'))   # px a second, sideways, while the camera rests (0: still)
+
+
+def level(keys, pos, z, skip=0):
+    """One camera height for the whole film: no zoom, no push, no wandering inside a painting. The camera slides
+    level from one painting to the next and rests on its centre (the user, on the oni: « Camera shaking, zooming
+    in and out is too disturbing »). The travels keep their times. skip: opening keys taken from the act before."""
+    out, last = list(keys[:skip]), None
+    at = [min(pos, key=lambda c: (pos[c][0] - k[1]) ** 2 + (pos[c][1] - k[2]) ** 2) for k in keys]
+    for i in range(skip, len(keys)):
+        k, c = keys[i], at[i]
+        same = [j for j in range(skip, len(keys)) if at[j] == c]
+        a, b = keys[same[0]][0], keys[same[-1]][0]
+        d = GLIDE * (b - a) / 2 / z
+        u = (k[0] - a) / max(1e-6, b - a) * 2 - 1
+        out.append((k[0], pos[c][0] + d * u, pos[c][1], z) + (('go' if i == same[0] else 'drift',) if len(k) > 4 else ()))
+    return out

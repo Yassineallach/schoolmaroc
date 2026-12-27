@@ -10,7 +10,7 @@ import soak as SK
 import act1
 import sutra
 import shadow
-from ta import chainer, fit
+from ta import chainer, level
 from soak import nib as write             # only places, dates and names
 
 CLIPS = tuple(range(7, 20))
@@ -62,7 +62,7 @@ for i, (code, label, at, dx, dy, zm) in enumerate(SEGS):
     KEYS.append((at + 1.4 + late, x - dx // 2, y - dy // 2, ZF / s, 'go'))
     # the push leans up, so the horns and heads at the top of the paintings are never cropped (fit holds it there)
     KEYS.append((nxt, x + dx // 2, y + dy // 2 - (0 if code in ('G10', 'G21', 'G22') else 440 * s), ZF / s * zm, 'drift'))
-KEYS = fit(KEYS, scales=SCALE)
+KEYS = level(KEYS, POS, ZF / SCALE['G09'], skip=2)
 BOARD = BD.Board(ENTRIES, before=act1.ENTRIES, end=END, cam=BD.Camera(KEYS))
 G, chain = chainer(ENTRIES)
 chain('G12', [(lambda at: write('Enma', 150, 0.225, 0.22, at, dur=0.9, frac='box'), t(9, 'Ènnma,'))])

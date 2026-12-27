@@ -8,4 +8,4 @@ _notes = ['the horned shadow', 'a wicked man dies', 'changed in hell', 'Enma', '
 _codes = [f'G{n:02d}' for n in range(9, 25)]
 _x, _y, _ = spread([f'G{n:02d}' for n in range(1, 9)], (0, 0))['G08']
 # starts one Himiko act 1 first step (1950, -300) x1.1 after act 1's last painting
-PLAN = {c: v + (n,) for (c, v), n in zip(spread(_codes, (_x + 2145, _y - 330)).items(), _notes)}
+PLAN = {c: v + (n,) for (c, v), n in zip(spread(_codes, (_x + 1749, _y - 330)).items(), _notes)}

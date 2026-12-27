@@ -4,8 +4,10 @@ first joins the repeats), everything ×1.1 (steps and sizes together), so the sp
 the paintings as big next to each other as Himiko's drawings (the user: « update scale »)."""
 STEPS = [(1950, -300), (-600, 1450), (1900, -100), (1350, -1070), (120, 950), (1530, -160 - 590),
          (1530, 240), (-300, 1280), (1800, -100), (1850, -100)]
-SIZES = [1.35, 1.0, 1.0, 0.95, 1.3, 0.85, 1.2, 1.1, 1.0, 1.0]
+SIZES = [1.0] * 10      # Himiko's were 0.85 to 1.35: the camera zoomed by up to 48 % between two paintings (the user, on the
+#                         oni: « zooming in and out is too disturbing »). One size: the camera keeps one height for the whole film
 SPREAD = 1.1
+STEPS = [(min(dx, 1590), dy) for dx, dy in STEPS]   # with one size, longer steps only made the travels faster
 
 
 def spread(codes, start):
