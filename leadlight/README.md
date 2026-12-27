@@ -169,6 +169,8 @@ is `com.mardev.glazaria`. It cannot change after publishing.
   one file, with fewer and larger leaves and the smooth normals that the ink lines need. `Name:0.4` keeps 40% of a
   model's triangles.
   `tools/models/cobble.py` makes the paving of the squares.
+- Rocks, trees and bushes: `tools/models/rocks.py assets/models/rocks.glb` and `tools/models/story.py assets/models/story.glb` (Blender's
+  Python module). `tools/models/story_paint.py assets/models granite heights` paints the stone.
 - Sky: `python3 tools/sky/paint.py assets/models/heaven.png` (needs numpy, scipy and Pillow) paints the sky as numbers, and
   `heaven.gdshaderinc` gives them the colours of the weather. The clouds over closed islands come from
   `tools/models/clouds.py assets/models/clouds.glb` (Blender's Python module) and `tools/models/story_paint.py assets/models heaps`.

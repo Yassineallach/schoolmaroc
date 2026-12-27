@@ -259,7 +259,7 @@ func _crag(t: Dictionary) -> MeshInstance3D:
 	for k in range(0, n, 4):
 		var out := (line[(k + 1) % n] - line[k - 1]).normalized().orthogonal() * -turning
 		if not _plot._on_steps(line[k], -0.9) and line[k].distance_to(_plot.centre) < Atlas.rim(_plot.island, (line[k] - _plot.centre).angle()) - 0.45:
-			_b.clad(_places, line[k] - out * 0.12, out, _h + t.rise - 0.04, tall + 0.5, _rng.randf_range(2.2, 3.0), 1.1, _rng)
+			_b.clad(_places, line[k] - out * 0.12, out, _h + t.rise - 0.04, tall + 0.5, _rng.randf_range(2.2, 3.0), 1.1, _rng, true)
 	var m := MeshInstance3D.new()
 	m.mesh = tool.commit()
 	m.material_override = _rock()
@@ -285,7 +285,7 @@ func _tor(t: Dictionary) -> void:
 		# At the rim it goes on down the cliff.
 		foot.append(-2.4 if off.length() > Atlas.rim(_plot.island, off.angle()) - 0.8 else t.low - 0.15)
 	var hill: bool = t.face == "cliff"
-	var flat: Array = Array(edge).map(func(p: Vector2) -> bool: return hill and (_by_stair(p, 0.5) or _by_fall(p, 0.35)))
+	var flat: Array = Array(edge).map(func(p: Vector2) -> bool: return _by_fall(p, 0.9) or (hill and _by_stair(p, 1.5)))
 	var rings: Array = []  # a wall between each two, and a ledge between the walls
 	var far := PackedFloat32Array()
 	far.resize(n)
@@ -312,14 +312,12 @@ func _tor(t: Dictionary) -> void:
 		rings.append(low)
 	var tiers := maxi(1, roundi((t.rise - t.low) / 4.4))
 	for k in range(0, n, 2):
-		if _by_fall(edge[k], 0.8):
-			continue
-		if hill and _by_stair(edge[k], 1.4):
-			continue
+		# Behind water and beside steps the rock only just stands out of the wall.
+		var shy: bool = flat[k]
 		var broad := _broad(edge, k, out[k])
 		for tier in tiers + (1 if foot[k] < -1.0 else 0):
 			var high: float = (t.rise - t.low) / tiers
-			_b.clad(_places, edge[k] + out[k] * (0.2 * tier - 0.1), out[k], _h + t.rise - high * tier + (_rng.randf_range(-0.05, 0.35) if tier == 0 else 0.0), high + (0.4 if hill else 0.9), minf(broad, _rng.randf_range(1.7, 2.6) if hill else _rng.randf_range(2.9, 4.0)), _rng.randf_range(1.2, 1.9), _rng)
+			_b.clad(_places, edge[k] + out[k] * (-0.26 if shy else 0.2 * tier - 0.1), out[k], _h + t.rise - high * tier + (_rng.randf_range(-0.05, 0.35) if tier == 0 and not shy else 0.0), high + (0.4 if hill else 0.9), minf(broad, _rng.randf_range(1.7, 2.6) if hill else _rng.randf_range(2.9, 4.0)), 1.0 if shy else _rng.randf_range(1.2, 1.9), _rng, true)
 	# Fallen blocks at its foot.
 	for k in range(0, n, 2):
 		if foot[k] > -1.0 and not (hill and (_by_stair(edge[k], 0.6) or _by_fall(edge[k], 0.5))) and _rng.randf() < 0.75:

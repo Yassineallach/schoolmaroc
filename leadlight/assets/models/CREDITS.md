@@ -9,7 +9,7 @@ The island models are CC0 1.0 (public domain). Credit is not required, and is gi
 | `props.glb`, `furniture`, `metal` | [Fantasy Props MegaKit](https://opengameart.org/content/fantasy-props-megakit) | Quaternius |
 
 `dressed`, `slate` and `plank` are recoloured from those pictures. `noise`, `heaven`, `heaps`, `clouds.glb`, `cobble` and
-`grass_blade` were made for this game, and so were `story.glb` and `story_*` (`tools/models/story.py` and `story_paint.py`). The materials and islands are its own too.
+`grass_blade` were made for this game, and so were `story.glb`, `rocks.glb` and `story_*` (`tools/models/story.py`, `rocks.py` and `story_paint.py`). The materials and islands are its own too.
 
 The hero is this game's own. How he breathes and sways while he stands is adapted from the motion capture `Neutral_ID` of the
 [100STYLE dataset](https://doi.org/10.5281/zenodo.8127870) by Ian Mason, Sebastian Starke and Taku Komura, under

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Builds the rocks and trees of the storybook islands with Blender's Python module.
+"""Builds the trees and bushes of the storybook islands with Blender's Python module.
 
-Vertex colour: red is the shade between the parts, green how much of an edge a corner is.
+Vertex colour: red is the shade between the parts, green 1 on leaves, blue the size and alpha the turn of a leaf.
 Usage: story.py out.glb
 """
 import math
@@ -11,11 +11,10 @@ import sys
 import bpy
 import bmesh  # only there once bpy is loaded
 from mathutils import Vector, noise
-from mathutils.kdtree import KDTree
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 rng = random.Random(5)
-MATS = {n: bpy.data.materials.new(n) for n in ("Story_Rock", "Story_Bark", "Story_Leaf", "Story_Fir")}
+MATS = {n: bpy.data.materials.new(n) for n in ("Story_Bark", "Story_Leaf", "Story_Fir")}
 
 
 def emit(name, bm, mats, normals=None):
@@ -36,155 +35,6 @@ def emit(name, bm, mats, normals=None):
 
 def clouded(p, scale, seed):
     return noise.noise(p * scale + Vector((seed * 7.3, seed * 3.1, seed * 5.7)))
-
-
-def worn(bm, name, bevel, shade):
-    """Bevels every sharp edge. Light rolls over the bevels, while the large faces stay flat."""
-    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.03)
-    bmesh.ops.dissolve_limit(bm, angle_limit=0.16, verts=bm.verts, edges=bm.edges)
-    bm.normal_update()
-    sharp = [e for e in bm.edges if len(e.link_faces) == 2 and e.calc_face_angle() > 0.25]
-    edge = set(bmesh.ops.bevel(bm, geom=sharp, offset=bevel, segments=1, profile=0.6, affect="EDGES", clamp_overlap=True)["faces"])
-    mark = bm.faces.layers.int.new("edge")
-    for f in bm.faces:
-        f[mark] = int(f in edge)
-    bmesh.ops.triangulate(bm, faces=bm.faces)
-    bm.normal_update()
-    layer = bm.loops.layers.float_color.new("Color")
-    for f in bm.faces:
-        f.smooth = True
-        for l in f.loops:
-            l[layer] = (shade(l.vert.co), float(f[mark]), 0, 1)
-    bm.verts.index_update()
-    lit = {}
-    for v in bm.verts:
-        n = sum((f.normal * f.calc_area() * (0.02 if f[mark] else 1.0) for f in v.link_faces), Vector())
-        lit[v.index] = tuple(n.normalized()) if n.length > 0 else (0, 0, 1)
-    emit(name, bm, ["Story_Rock"], lambda v, l: lit[v])
-
-
-def cut(bm, n, reach):
-    """Slices off what lies past a plane, "reach" below the farthest corner."""
-    n = n.normalized()
-    at = n * (max(n.dot(v.co) for v in bm.verts) - reach)
-    g = bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=at, plane_no=n, clear_outer=True)
-    rim = [e for e in g["geom_cut"] if isinstance(e, bmesh.types.BMEdge)]
-    if len(rim) > 2:
-        bmesh.ops.contextual_create(bm, geom=rim)
-
-
-def carve(bm, name, bevel, shade, tris, seed, back=False):
-    """The same rock for a close look: rounded and chipped in many small faces, whose light a mesh of "tris" takes over."""
-    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.03)
-    bmesh.ops.dissolve_limit(bm, angle_limit=0.16, verts=bm.verts, edges=bm.edges)
-    bm.normal_update()
-    sharp = [e for e in bm.edges if len(e.link_faces) == 2 and e.calc_face_angle() > 0.25]
-    bmesh.ops.bevel(bm, geom=sharp, offset=bevel * 1.3, segments=3, profile=0.5, affect="EDGES", clamp_overlap=True)
-    bmesh.ops.triangulate(bm, faces=bm.faces)
-    for _ in range(9):
-        far = [e for e in bm.edges if e.calc_length() > 0.05]
-        if not far:
-            break
-        bmesh.ops.subdivide_edges(bm, edges=far, cuts=1)
-        bmesh.ops.triangulate(bm, faces=bm.faces)
-    bm.normal_update()
-    moves = []
-    for v in bm.verts:
-        p = v.co * 1.5 + Vector((clouded(v.co, 2.0, seed), clouded(v.co, 2.0, seed + 5), clouded(v.co, 2.0, seed + 9))) * 0.3 + Vector((seed, 0, 0))
-        near, spots = noise.voronoi(p)
-        cell = noise.cell_vector(spots[0] * 17.0)
-        step = min(1.0, (near[1] - near[0]) / 0.12)
-        moves.append(v.normal * ((cell.x - 0.7) * 0.09 * step - 0.05 * (1 - step) + 0.02 * clouded(v.co, 4.0, seed)))
-    for v, by in zip(bm.verts, moves):
-        v.co += by
-    for _ in range(3):
-        bmesh.ops.smooth_vert(bm, verts=bm.verts, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
-    bm.normal_update()
-    tree = KDTree(len(bm.verts))
-    dense = []
-    for k, v in enumerate(bm.verts):
-        out = [e.calc_face_angle_signed() for e in v.link_edges if len(e.link_faces) == 2]
-        dense.append((v.normal.copy(), sum(out) / max(1, len(out))))
-        tree.insert(v.co, k)
-    tree.balance()
-    if back:
-        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.y > 0.8 and f.calc_center_median().y > 0.08], context="FACES")
-    bmesh.ops.dissolve_degenerate(bm, dist=0.004, edges=bm.edges)
-    bmesh.ops.triangulate(bm, faces=bm.faces)
-    me = bpy.data.meshes.new("rough")
-    bm.to_mesh(me)
-    bm.free()
-    me.validate()
-    ob = bpy.data.objects.new("rough", me)
-    bpy.context.collection.objects.link(ob)
-    thin = ob.modifiers.new("thin", "DECIMATE")
-    thin.ratio = tris / len(me.polygons)
-    bpy.context.view_layer.update()
-    done = bmesh.new()
-    done.from_mesh(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh())
-    bpy.data.objects.remove(ob)
-    # Thinning can leave two faces back to back.
-    seen = set()
-    twins = [f for f in done.faces if (k := frozenset(v.co.to_tuple(4) for v in f.verts)) in seen or len(k) < 3 or seen.add(k)]
-    bmesh.ops.delete(done, geom=twins, context="FACES")
-    done.verts.index_update()
-    layer = done.loops.layers.float_color.new("Color")
-    lit = {}
-    worn_ = {}
-    for v in done.verts:
-        by = [(dense[k], 1.0 / (d + 0.01)) for _, k, d in tree.find_n(v.co, 7)]
-        lit[v.index] = tuple(sum((n * w for (n, _), w in by), Vector()).normalized())
-        worn_[v.index] = max(0.0, min(1.0, (sum(c * w for (_, c), w in by) / sum(w for _, w in by) - 0.05) / 0.16))
-    for f in done.faces:
-        f.smooth = True
-        for l in f.loops:
-            l[layer] = (shade(l.vert.co), worn_[l.vert.index], 0, 1)
-    emit(name, done, ["Story_Rock"], lambda v, l: lit[v])
-
-
-def rock(name, size, seed, taper=0.12, bevel=0.07, chips=5, tris=240):
-    """A block with corners broken off, worn at its edges. It stands on the ground and is one unit high."""
-    r = random.Random(seed)
-    bm = bmesh.new()
-    bmesh.ops.create_cube(bm, size=1.0)
-    for v in bm.verts:
-        k = 1 - taper * (v.co.z + 0.5)
-        v.co = Vector((v.co.x * size[0] * k, v.co.y * size[1] * k, v.co.z + 0.5))
-        v.co += Vector((r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-0.6, 0.6) if v.co.z > 0.5 else 0)) * 0.09 * min(size)
-    for _ in range(chips):
-        a = r.uniform(0, math.tau)
-        cut(bm, Vector((math.cos(a), math.sin(a), r.choice((-0.15, 0.25, 0.9, 1.4)))), r.uniform(0.05, 0.15) * min(size))
-    rich = bm.copy()
-    worn(bm, name, bevel * min(size), lambda p: min(1.0, 0.45 + p.z * 1.3))
-    carve(rich, name + "_Rich", bevel * min(size), lambda p: min(1.0, 0.45 + p.z * 1.3), tris, seed)
-
-
-def crag(name, seed, parts):
-    """Broken blocks that hang from the edge of an island, one unit high and wide, narrow at the foot."""
-    r = random.Random(seed)
-    bm = bmesh.new()
-    for x, wide, top, foot, out in parts:
-        one = bmesh.new()
-        bmesh.ops.create_cube(one, size=1.0)
-        lean = r.uniform(-0.12, 0.12)
-        for v in one.verts:
-            up = v.co.z + 0.5
-            k = 0.42 + 0.58 * up ** 0.7
-            v.co = Vector((x + lean * (1 - up) + v.co.x * wide * k, 0.18 + (v.co.y - 0.5) * out * (0.45 + 0.55 * up), foot + (top - foot) * up))
-            v.co += Vector((r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-1, 1))) * 0.05
-        for _ in range(4):
-            a = r.uniform(math.pi * 1.05, math.pi * 1.95)
-            cut(one, Vector((math.cos(a), math.sin(a), r.choice((-0.9, -0.5, -0.2, 0.4)))), r.uniform(0.05, 0.13))
-        me = bpy.data.meshes.new("part")
-        one.to_mesh(me)
-        one.free()
-        bm.from_mesh(me)
-    rich = bm.copy()
-    # Nobody sees the back.
-    bm.normal_update()
-    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.y > 0.9], context="FACES")
-    worn(bm, name, 0.05, lambda p: 0.2 + 0.8 * max(0.0, min(1.0, p.z)) ** 1.2)
-    carve(rich, name + "_Rich", 0.05, lambda p: 0.2 + 0.8 * max(0.0, min(1.0, p.z)) ** 1.2, 300, seed, True)
 
 
 def ball(bm, at, r, layer, uv, seed, mat, tone, squash=0.9, detail=1):
@@ -344,16 +194,6 @@ def fir(name, seed, tall, wide):
     emit(name, bm, ["Story_Bark", "Story_Fir"], lambda v, l: lit[v])
 
 
-rock("Story_Block_1", (0.56, 0.52), 3, tris=520)
-rock("Story_Block_2", (0.6, 0.5), 11, chips=6, tris=520)
-rock("Story_Block_3", (0.5, 0.56), 21, taper=0.2, tris=520)
-rock("Story_Stone_1", (1.5, 0.95), 31, taper=0.2, bevel=0.1)
-rock("Story_Stone_2", (1.1, 0.9), 44, taper=0.25, bevel=0.1, chips=7)
-rock("Story_Stone_3", (1.9, 1.2), 52, taper=0.15, bevel=0.09, chips=6)
-crag("Story_Crag_1", 2, [(-0.18, 0.72, 1.0, 0.1, 0.62), (0.3, 0.52, 0.9, 0.36, 0.5)])
-crag("Story_Crag_2", 9, [(0.16, 0.7, 1.0, 0.0, 0.7), (-0.32, 0.46, 0.94, 0.42, 0.52)])
-crag("Story_Crag_3", 17, [(-0.3, 0.5, 0.96, 0.22, 0.55), (0.05, 0.5, 1.0, 0.0, 0.72), (0.36, 0.42, 0.9, 0.44, 0.5)])
-crag("Story_Crag_4", 23, [(0.0, 1.0, 1.0, 0.3, 0.66)])
 oak("Story_Oak_1", 1, 5.4, 1.75)
 oak("Story_Oak_2", 6, 6.6, 1.7)
 twist("Story_Twist_1", 4, 4.6, 1.9)

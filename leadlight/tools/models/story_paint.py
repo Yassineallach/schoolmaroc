@@ -50,32 +50,36 @@ def save(name, *channels):
     Image.fromarray((a * 255).astype("uint8")).save(OUT / name, **({"quality": 90} if name.endswith("jpg") else {}))
 
 
+def plates(side):
+    """Large plates of rock with long cracks between them, and the strokes of a broad brush. The same each time."""
+    global rng
+    rng = np.random.default_rng(8)
+    far, shade = cracks(side, 9, 0.12)
+    open_ = smooth(fog(side, 4, 3), 0.42, 0.62)
+    strokes = ndimage.gaussian_filter(rng.random((side, side)), (9, 1.6), mode="wrap") + ndimage.gaussian_filter(rng.random((side, side)), (3, 14), mode="wrap") * 1.6
+    strokes = (strokes - strokes.min()) / np.ptp(strokes)
+    return far, shade, open_, strokes
+
+
 def granite():
     side = 512
-    far, shade = cracks(side, 26, 0.16)
-    fine, _ = cracks(side, 90, 0.1)
+    far, shade, open_, strokes = plates(side)
+    fine, _ = cracks(side, 26, 0.1)
     broad = fog(side, 3, 4)
-    grain = fog(side, 40, 3, 0.7)
-    veins = (1 - smooth(far, 0.0, 0.07)) * smooth(fog(side, 5, 2), 0.35, 0.6)
-    hair = (1 - smooth(fine, 0.0, 0.05)) * smooth(fog(side, 7, 2), 0.5, 0.75) * 0.5
-    tone = 0.32 + 0.3 * broad + 0.14 * shade + 0.16 * (grain - 0.5) + 0.42 * np.maximum(veins, hair)
-    # Dark pits beside the veins.
-    tone -= 0.16 * smooth(ndimage.gaussian_filter(veins, 3, mode="wrap"), 0.1, 0.4) * (1 - veins)
-    save("story_granite.jpg", tone, broad, fog(side, 9, 3))
+    lines = (1 - smooth(far, 0.0, 0.035)) * open_
+    hair = (1 - smooth(fine, 0.0, 0.03)) * smooth(fog(side, 5, 3), 0.52, 0.7)
+    halo = ndimage.gaussian_filter(np.maximum(lines, hair), 4, mode="wrap")
+    tone = 0.5 + 0.3 * (broad - 0.5) + 0.1 * (shade - 0.5) + 0.34 * (strokes - 0.5) + 0.24 * np.maximum(lines, 0.6 * hair) + 0.25 * halo
+    save("story_granite.jpg", tone, broad, fog(side, 6, 3))
 
 
 def heights():
-    """How far the plates of a rock stand out between its cracks. Its cracks are those of granite, so both start alike."""
-    global rng
-    rng = np.random.default_rng(8)
+    """How far the plates of a rock stand out between its cracks."""
     side = 512
-    far, shade = cracks(side, 26, 0.16)
-    fine, chip = cracks(side, 90, 0.1)
-    broad = fog(side, 3, 4)
-    grain = fog(side, 40, 3, 0.7)
-    lean = ndimage.gaussian_filter(shade, 9, mode="wrap")
-    high = smooth(far, 0.0, 0.2) * (0.5 + 0.3 * shade + 0.12 * lean) + 0.1 * smooth(fine, 0.0, 0.1) * (0.4 + 0.6 * chip) + 0.1 * (grain - 0.5) + 0.08 * broad
-    high = ndimage.gaussian_filter(high, 0.8, mode="wrap")
+    far, shade, open_, strokes = plates(side)
+    broad = fog(side, 4, 3)
+    high = 0.42 * smooth(far, 0.0, 0.07) * open_ + 0.42 * (1 - open_) + 0.16 * shade * smooth(far, 0.0, 0.2) + 0.2 * broad + 0.1 * (strokes - 0.5)
+    high = ndimage.gaussian_filter(high, 1.6, mode="wrap")
     save("story_heights.png", (high - high.min()) / (high.max() - high.min()))
 
 

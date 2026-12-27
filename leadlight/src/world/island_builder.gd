@@ -7,7 +7,7 @@ const WOOD := Color("d6bd9c")
 const SLATE := Color("d5dde2")
 const BRASS := Color("f0c25c")
 ## Too flat, too small or too low down for a shadow that anyone would miss. Crags lean on rock that casts it for them.
-const NO_SHADOW: Array[String] = ["Story_Crag", "Story_Bush", "Pebble", "Fern", "Plant", "Flower", "Prop_Vine", "Window", "Door", "Bucket"]
+const NO_SHADOW: Array[String] = ["Story_Crag", "Story_Wall", "Story_Bush", "Pebble", "Fern", "Plant", "Flower", "Prop_Vine", "Window", "Door", "Bucket"]
 const GLASS: Array[Color] = [Color("ee6a56"), Color("ffc452"), Color("66aeee"), Color("7ccf92"), Color("b98ae6"), Color("ffa2c0"), Color("66d0cc")]
 const RIM := 96  # steps around the edge of an island
 
@@ -199,10 +199,10 @@ func _young(places: Dictionary, kind: String, at: Vector3, s: float, turn: float
 	places.get_or_add(id, []).append(Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * s * tall / models.mesh(id.get_slice(" ", 0)).get_aabb().size.y), at))
 
 
-## Clads a wall of rock with broken columns, from "top" down. "out" points away from the wall.
-func clad(places: Dictionary, at: Vector2, out: Vector2, top: float, tall: float, wide: float, deep: float, rng: RandomNumberGenerator) -> void:
+## Clads rock with broken columns, from "top" down. "out" points away from it. Those of a wall reach the ground, others taper off.
+func clad(places: Dictionary, at: Vector2, out: Vector2, top: float, tall: float, wide: float, deep: float, rng: RandomNumberGenerator, wall := false) -> void:
 	var turn := atan2(out.x, out.y) + rng.randf_range(-0.12, 0.12)
-	places.get_or_add("Story_Crag_%d" % rng.randi_range(1, 4), []).append(
+	places.get_or_add("Story_Wall_%d" % rng.randi_range(1, 3) if wall else "Story_Crag_%d" % rng.randi_range(1, 6), []).append(
 			Transform3D(Basis(Vector3.UP, turn).scaled_local(Vector3(wide, tall, deep)), _v(at, top - tall)))
 
 
@@ -396,7 +396,7 @@ func _lit_ruins(plot: Plot) -> Array:
 func _cliff(i: int) -> MeshInstance3D:
 	var centre: Vector2 = Atlas.SPOTS[i].at
 	var h := _h(i)
-	var depth: float = Atlas.SPOTS[i].r * 0.72
+	var depth: float = Atlas.SPOTS[i].r * 0.8
 	var plot: Plot = atlas.plots[i]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 40 + i
@@ -414,7 +414,7 @@ func _cliff(i: int) -> MeshInstance3D:
 			var a := TAU * s / RIM
 			var out := Vector2.from_angle(a)
 			var edge := Atlas.rim(i, a)
-			var deep := depth * (0.8 + 0.75 * teeth.get_noise_2d(out.x * 1.6, out.y * 1.6))
+			var deep := depth * (0.8 + 1.0 * teeth.get_noise_2d(out.x * 1.6, out.y * 1.6))
 			if s % 3 == 0:
 				step = rng.randf_range(-0.13, 0.04) if l else 0.0
 			var ends: Array[Vector3] = []
@@ -438,10 +438,13 @@ func _cliff(i: int) -> MeshInstance3D:
 	return kit.node(mats[i].crags)
 
 
-## Broken blocks that hang from the edge of the grass, in rows that draw in towards the bottom.
+## Tall slabs that hang from the edge of the grass, in rows that draw in towards the bottom. Neighbours end together, in a few points.
 func _clad_rim(places: Dictionary, i: int, rng: RandomNumberGenerator) -> void:
 	var centre: Vector2 = Atlas.SPOTS[i].at
-	for row: Array in [[0.985, 0.03, 2.4, 6.0, 1.5, 4.6], [0.88, 1.2, 3.4, 6.4, 2.6, 4.6], [0.64, 3.4, 3.6, 6.4, 3.2, 5.0]]:
+	var points := FastNoiseLite.new()
+	points.seed = 70 + i
+	points.frequency = 0.9
+	for row: Array in [[0.985, 0.03, 3.0, 8.0, 2.2, 5.0], [0.84, 2.4, 4.0, 10.0, 3.4, 5.8], [0.52, 5.0, 4.0, 10.0, 3.6, 5.6]]:
 		var a := rng.randf() * 0.1
 		var end := a + TAU - 0.04
 		while a < end:
@@ -451,7 +454,7 @@ func _clad_rim(places: Dictionary, i: int, rng: RandomNumberGenerator) -> void:
 			var out := (ahead - here).normalized().orthogonal()
 			var wide := rng.randf_range(row[4], row[5])
 			if row[1] > 1.0 or not atlas.plots[i].wet(centre + here, 0.8):
-				clad(places, centre + here * row[0] - out * 0.25, out, _h(i) - row[1] - rng.randf() * (0.7 if rng.randf() < 0.5 else 0.12), lerpf(row[2], row[3], rng.randf() * rng.randf_range(0.4, 1.0)), wide, rng.randf_range(1.6, 3.0), rng)
+				clad(places, centre + here * row[0] - out * 0.25, out, _h(i) - row[1] - rng.randf() * (0.7 if rng.randf() < 0.5 else 0.12), lerpf(row[2], row[3], clampf(0.42 + 1.3 * points.get_noise_2d(cos(a), sin(a)) + rng.randf_range(-0.16, 0.16), 0.0, 1.0)), wide, rng.randf_range(2.0, 3.4), rng)
 			a += wide * rng.randf_range(0.5, 0.72) / (edge * row[0])
 
 
