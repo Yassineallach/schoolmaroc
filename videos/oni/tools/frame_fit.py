@@ -14,8 +14,8 @@ def overshoot(k):
     code, (cx, cy) = nearest(x, y)
     sc = getattr(MOD, 'SCALE', {}).get(code, 1.0)
     PW, PH = 1320 * sc, 880 * sc
-    ax = max(0.0, (1920 / z - PW) / 2)        # the painting stays whole across the frame
-    ay = max(0.0, (PH - 1080 / z) / 2)        # and covers it top to bottom
+    ax = abs(1920 / z - PW) / 2               # whole across the frame, or (a close view) filling it
+    ay = abs(PH - 1080 / z) / 2               # and covers it top to bottom
     if 1080 / z > PH:
         ay = (1080 / z - PH) / 2
     return code, max(0.0, abs(x - cx) - ax), max(0.0, abs(y - cy) - ay)

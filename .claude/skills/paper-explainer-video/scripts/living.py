@@ -36,8 +36,9 @@ def set_in(base, other, src_box, dst_box, out, soft=5):
     a.save(asset(SRC % out))
 
 
-def turn(before, after, box, at, dur, threshold=0.16, edge=0.30, seed=24):
-    """The second state grows out of the first one's darkest shape, like wet paint spreading (board time `at`)."""
+def turn(before, after, box, at, dur, threshold=0.16, edge=0.30, seed=24, seeds=None):
+    """The second state grows out of the first one's darkest shape, like wet paint spreading (board time `at`).
+    seeds: points of the painting (px) it grows from instead: a face, a mask's edge, a bowl the smoke rises from."""
     st = {}
 
     def fn(c, lt, e):
@@ -49,10 +50,16 @@ def turn(before, after, box, at, dur, threshold=0.16, edge=0.30, seed=24):
             k = bw / _open(before).width
             x0, y0, x1, y1 = [int(round(v * k)) for v in box]
             g, o = [np.asarray(_open(n).resize((bw, bh), Image.LANCZOS), np.float32)[y0:y1, x0:x1] / 255 for n in (before, after)]
-            d = ndi.distance_transform_edt(~(ndi.gaussian_filter(1 - g.min(2), 6) > threshold))
+            if seeds is None:
+                d = ndi.distance_transform_edt(~(ndi.gaussian_filter(1 - g.min(2), 6) > threshold))
+            else:
+                far = np.ones(g.shape[:2], bool)
+                for px, py in seeds:
+                    far[min(far.shape[0] - 1, max(0, int(py * k) - y0)), min(far.shape[1] - 1, max(0, int(px * k) - x0))] = False
+                d = ndi.distance_transform_edt(far)
             rng = np.random.default_rng(seed)
             n1, n2 = [ndi.gaussian_filter(rng.normal(0, 1, d.shape), s) for s in (30, 7)]
-            d = d / max(1.0, d[(1 - o.min(2)) > 0.2].max()) + 0.10 * n1 / n1.std() + 0.03 * n2 / n2.std()
+            d = d / max(1.0, d[np.abs(o - g).max(2) > 0.06].max() if seeds else d[(1 - o.min(2)) > 0.2].max()) + 0.10 * n1 / n1.std() + 0.03 * n2 / n2.std()
             st.update(g=g, o=o, d=(d - d.min()) / np.ptp(d), xy=(bx + x0, by + y0))
         if p >= 1 and 'final' in st:
             c.paste(st['final'], st['xy']); return
@@ -68,4 +75,44 @@ def turn(before, after, box, at, dur, threshold=0.16, edge=0.30, seed=24):
 
     fn.sound = (at, dur, lambda: ((0.0, 1.0),))
     fn.scratches = lambda: []                     # silent
+    return fn
+
+
+def lights(before, after, points, at, gap, radius=62, dur=0.45, seed=5):
+    """Lights come on one after the other: `before` is the painting with its lights out, `after` with all of them lit, `points`
+    the flames in painting pixels, in the order they are lit, one every `gap` seconds. The two paintings must be the same
+    everywhere else than within `radius` of a flame."""
+    st = {}
+
+    def fn(c, lt, e):
+        t = lt + e.start - at
+        if t <= 0:
+            return
+        if t >= gap * (len(points) - 1) + dur and 'final' in st:
+            c.paste(st['final'], st['xy']); return
+        if not st:
+            bx, by, bw, bh = [int(round(v)) for v in e.d.box]
+            k = bw / _open(before).width
+            xs, ys = [p[0] * k for p in points], [p[1] * k for p in points]
+            r = radius * k + 2
+            x0, y0, x1, y1 = [int(v) for v in (max(0, min(xs) - r), max(0, min(ys) - r), min(bw, max(xs) + r), min(bh, max(ys) + r))]
+            g, o = [np.asarray(_open(n).resize((bw, bh), Image.LANCZOS), np.float32)[y0:y1, x0:x1] / 255 for n in (before, after)]
+            Y, X = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+            own = np.argmin([np.hypot(X - x, Y - y) for x, y in zip(xs, ys)], 0)       # each pixel belongs to its nearest flame
+            d = np.min([np.hypot(X - x, Y - y) for x, y in zip(xs, ys)], 0) / r
+            st.update(g=g, o=o, own=own, d=d, xy=(bx + x0, by + y0))
+        q = np.clip((t - gap * np.arange(len(points))) / dur, 0, 1)
+        q = 1 - (1 - q) ** 2
+        M = np.clip((q[st['own']] * 1.5 - st['d']) / 0.5, 0, 1)
+        M = ndi.gaussian_filter(np.where(q[st['own']] >= 1, 1, M), 2)[..., None]
+        A = st['g'] * (1 - M) + st['o'] * M
+        a = np.clip((1 - A.min(2) - 0.035) / 0.965, 0, 1)
+        rgb = np.where(a[..., None] > 1e-3, 1 - (1 - A) / np.maximum(a[..., None], 1e-3), 1)
+        im = Image.fromarray((np.dstack([np.clip(rgb, 0, 1), a]) * 255).astype(np.uint8), 'RGBA')
+        if (q >= 1).all():
+            st['final'] = im
+        c.paste(im, st['xy'])
+
+    fn.sound = (at, gap * (len(points) - 1) + dur, lambda: ((0.0, 1.0),))
+    fn.scratches = lambda: []
     return fn

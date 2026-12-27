@@ -1060,6 +1060,15 @@ Read each run of sentences together: when several are about one thing, that thin
 - **One state that turns into another** (a shadow, a face, a season, a map, a building and its ruin): `scripts/living.py`, `turn(before, after, box, at, dur)`. The new state grows out of the old one like wet paint. It starts on the word that announces the change and is complete just before the word that names the result.
 - **A scene that comes back changed**, so the viewer compares by themselves: same object, same frame, one difference. `living.set_in()` puts the first scene's paper into the second painting, so the change starts from exactly what was seen before.
 
+**More of them, made on act 3** (`examples/oni_act3.py`, `examples/oni_fix_act3.py`):
+- **A colour that arrives with a name**: the first state is the same painting with that one colour turned back to the film's blue (`g25`: a ramp of the painting's own blues, read by lightness), then `turn(..., seeds=[the face])`.
+- **An object that becomes skin, a man who becomes a giant**: `turn(..., seeds=[...])` grows from the points you give (the edge of the mask, the man's place).
+- **Lights that come on one by one**: `living.lights(before, after, points, at, gap)`; the painting is made with every light on and `g41` puts them out.
+- **Something that comes last** (a hand out of the trees, smoke from a bowl): the first state is the painting with that thing painted out (`g37`, `g38`), so no second image is needed.
+- **A camera that follows something in the picture** (a scroll across the floor, footprints up a mountain): arrive close, `view(code, x, y, 1.5)`, move along it as it is said, then widen.
+- **Two images that should match:** measure it before building (SIFT and an affine fit: within 2 px, use them as they are). When the second came back at another size, take only what changes (the shadow) from it and set it on the first one's wall (`g34`); do not send the user back to ChatGPT for it.
+- A change never starts before its painting has finished soaking in: print both times and compare.
+
 **Always give the ideas first** (the user: « always give idea how we could make the scene or animate the scene »). Before the prompts of an act, send a table with one line for each scene: what we see, and how it is made or animated (what changes, on which spoken word; or how it soaks in and where the camera pushes, when plain is best). Mark the few living paintings recommended and say how many images they add. The prompts follow the ideas the user keeps.
 
 **Prompts for a living painting.**

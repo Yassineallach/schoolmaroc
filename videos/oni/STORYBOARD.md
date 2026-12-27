@@ -89,7 +89,7 @@ Raikô climbs the mountain, the head keeps biting, and the oni ends up protectin
 | G54 | 40 (6.6 s) | Mais leur image a changé au fil du temps. Aujourd'hui, ils sont aussi devenus, d'une certaine manière, des porte-bonheur. | **A lucky face on the roof.** Today, a bright morning, a family house. At the end of its roof ridge, a tile shaped like an oni's face looks out over the street. A little girl waves up at it. | — |
 | G55 | 41 (2.9 s) | On utilise des masques d'oni pour éloigner les mauvais esprits. | **The guardian of the house.** The village of G01, same dusk, same mountain. The mask hangs over a door, a family eats inside, and the grey spirits turn back at the gate. | — |
 
-## Act 3: animation ideas (proposed 26 Dec 2026, waiting for the user's choice)
+## Act 3: animation ideas (all chosen by the user, 26 Dec 2026: « keep all the ideas »; built in act3.py)
 
 - **G25** (small touch): the painting soaks in all blue; the red reaches his face on « Chou-tèn Dôdji ».
 - **G32** (living): first the wooden mask with its cord and edge; on « soudé » the edge melts into the skin and the painted eyes become real. Two images.
