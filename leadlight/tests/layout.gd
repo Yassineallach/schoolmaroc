@@ -217,7 +217,7 @@ func _check_spoken(c: Control, who: String, where: String) -> void:
 		return
 	var latin := RegEx.create_from_string("[A-Za-z]{2,}")
 	for text: Variant in [c.get("text"), c.accessibility_name, c.tooltip_text]:
-		if text and latin.search(text) and not text.contains("Leadlight") and not text.contains("Quaternius") and not save.custom.any(func(p: Dictionary) -> bool: return p.title == text):
+		if text and latin.search(text) and not text.contains("Glazaria") and not text.contains("Quaternius") and not save.custom.any(func(p: Dictionary) -> bool: return p.title == text):
 			_fault("%s is not translated: %s" % [who, text], where)
 			return
 

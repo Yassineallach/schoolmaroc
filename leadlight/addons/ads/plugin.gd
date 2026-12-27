@@ -30,7 +30,7 @@ class AdsExport:
 			push_error("APP_ID is missing in src/ads/ad_config.gd. The app would close as soon as it starts.")
 
 	func _get_android_libraries(_platform: EditorExportPlatform, _debug: bool) -> PackedStringArray:
-		return ["ads/bin/leadlight-ads.aar"]
+		return ["ads/bin/glazaria-ads.aar"]
 
 	func _get_android_dependencies(_platform: EditorExportPlatform, _debug: bool) -> PackedStringArray:
 		return ["com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.7.0",

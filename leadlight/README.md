@@ -1,4 +1,4 @@
-# Leadlight
+# Glazaria
 
 A calm stained-glass logic puzzle game for Android, made in Godot 4.7. Lay lead to cut each
 pane into pieces that obey its rules, and restore the windows of forty floating islands.
@@ -104,7 +104,7 @@ The Android part is `addons/ads/plugin_src`. After a change there, run its `buil
 
 1. Install the Godot 4.7 Android export templates, a JDK 17 or later and the Android SDK.
 2. Set their paths and a debug keystore in Editor Settings, under Export > Android.
-3. `mkdir -p build && godot --headless --install-android-build-template --export-debug Android build/leadlight.apk`
+3. `mkdir -p build && godot --headless --install-android-build-template --export-debug Android build/glazaria.apk`
 
 The build uses Gradle, which downloads its parts the first time. Godot's ready-made package cannot
 be used, because `addons/read_aloud` adds a manifest entry without which Android 11 and later hide
@@ -113,9 +113,9 @@ the speech engine from the game.
 `store/privacy-policy.html` is the privacy policy for the website. Fill in its three marked places before
 publishing it, and keep it true when the game starts to handle data differently.
 
-Before a store release, fill in the IDs in `src/ads/ad_config.gd` and set `TEST_ADS` to false, choose the final package name in `export_presets.cfg` (it is
-`org.leadlight.game` for now, and cannot change after publishing), create a release keystore
-and keep it out of this repository, and set the export format to AAB.
+Before a store release, fill in the IDs in `src/ads/ad_config.gd` and set `TEST_ADS` to false, create a
+release keystore and keep it out of this repository, and set the export format to AAB. The package name
+is `com.mardev.glazaria`. It cannot change after publishing.
 
 ## Tests
 

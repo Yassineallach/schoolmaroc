@@ -13,7 +13,7 @@ A playable hero, built in Blender 5.3 from the reference sheet. "Adventurer" is 
 
 Clips: Idle, Walk, Run, Sprint, Jump, Land, Turn_Left, Crouch, Climb, Reach, Pick_Up, Push, Pull_Lever, Inspect.
 
-Leadlight uses the light meshes with Idle, Run, Sprint, Jump, Land and Reach. `tools/models/hero.py` packs them into `assets/models`.
+Glazaria uses the light meshes with Idle, Run, Sprint, Jump, Land and Reach. `tools/models/hero.py` packs them into `assets/models`.
 
 ## Build it again
 
@@ -32,7 +32,7 @@ A build replaces the `.blend`, so save hand edits under another name.
 ## Choices and limits
 
 - The sheet draws him with his legs wide apart. The model stands with the feet under the hips: `under_him` in `looks.py` brings the boots and trousers in, and the knee lies on the line from hip to ankle so that it folds forward.
-- `gait.py` makes the walk, the jog and the run. A foot on the ground keeps its place there, so a clip fits one speed: at the size in Leadlight 0.95 m/s for Walk, 2.4 for Run, 4.6 for Sprint.
+- `gait.py` makes the walk, the jog and the run. A foot on the ground keeps its place there, so a clip fits one speed: at the size in Glazaria 0.95 m/s for Walk, 2.4 for Run, 4.6 for Sprint.
 - He stands with his weight on his left leg. `standing.py` holds the breath and sway of a real man, measured from the 100STYLE motion capture by Ian Mason, Sebastian Starke and Taku Komura (CC BY 4.0). Who uses the model has to credit them.
 - The back view of the sheet is a mirror image of the front view: pouch and scarf tail change sides. The model follows the front view.
 - The scarf tail, coat, banner, pouch and hair move by keys from a small simulation. A new action needs them keyed by hand, or its pose added to `anim.py`.

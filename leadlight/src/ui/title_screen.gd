@@ -37,7 +37,7 @@ func _init() -> void:
 	_col.alignment = BoxContainer.ALIGNMENT_CENTER
 	_col.add_theme_constant_override("separation", 20)
 	scroll.add_child(_col)
-	_name = Kit.label("Leadlight", 148, Kit.IVORY, Kit.display())
+	_name = Kit.label("Glazaria", 148, Kit.IVORY, Kit.display())
 	_name.material = ShaderMaterial.new()
 	_name.material.shader = preload("res://assets/shaders/title.gdshader")
 	_col.add_child(_name)

@@ -5,7 +5,7 @@ set -e
 cd "$(dirname "$0")"
 SECS=${1:-60}; SEED=${2:-1}
 [ $# -ge 2 ] && shift 2 || shift $#
-OUT=${OUT:-${TMPDIR:-/tmp}/leadlight-levels}
+OUT=${OUT:-${TMPDIR:-/tmp}/glazaria-levels}
 mkdir -p "$OUT"
 rm -f "$OUT"/*.json
 g++ -O2 -std=c++17 -o "$OUT/gen" gen.cpp

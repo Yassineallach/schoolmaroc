@@ -2,7 +2,7 @@ class_name AndroidAds
 extends AdProvider
 ## Passes calls on to the Android plugin in addons/ads.
 
-const SINGLETON := "LeadlightAds"
+const SINGLETON := "GlazariaAds"
 
 var _sdk: Object
 

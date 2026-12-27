@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace 'org.leadlight.ads'
+    namespace 'com.mardev.glazaria.ads'
     compileSdk 36
     buildToolsVersion '36.0.0'
     defaultConfig {

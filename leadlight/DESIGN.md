@@ -1,4 +1,4 @@
-# Leadlight: design direction
+# Glazaria: design direction
 
 Reading this as: a landscape phone puzzle game for people who like calm logic, in the
 visual language of a leaded-glass workshop, dial ENERGY 2 / RHYTHM 2 / MOTION 3.

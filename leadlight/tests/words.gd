@@ -104,7 +104,7 @@ func _sources(english: Array) -> void:
 		if Levels.panes[id].nick:
 			texts[Levels.panes[id].nick] = "panes"
 	for text: String in texts:
-		if RegEx.create_from_string("[A-Za-z]{2}").search(text) and text != "Leadlight":
+		if RegEx.create_from_string("[A-Za-z]{2}").search(text) and text != "Glazaria":
 			check(english.has(text), "no translation of '%s' in %s" % [text, texts[text]])
 
 

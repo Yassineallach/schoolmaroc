@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
         <meta-data
-            android:name="org.godotengine.plugin.v2.LeadlightAds"
-            android:value="org.leadlight.ads.LeadlightAds" />
+            android:name="org.godotengine.plugin.v2.GlazariaAds"
+            android:value="com.mardev.glazaria.ads.GlazariaAds" />
     </application>
 </manifest>

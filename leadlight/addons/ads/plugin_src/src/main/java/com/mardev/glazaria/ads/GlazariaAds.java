@@ -1,4 +1,4 @@
-package org.leadlight.ads;
+package com.mardev.glazaria.ads;
 
 import android.app.Activity;
 import android.os.SystemClock;
@@ -32,7 +32,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /** Consent, loading and showing. When to do any of it is decided in src/ads of the game. */
-public class LeadlightAds extends GodotPlugin {
+public class GlazariaAds extends GodotPlugin {
     private static final SignalInfo EVENT = new SignalInfo("ad_event", String.class, String.class);
 
     private final Map<String, Object> ads = new ConcurrentHashMap<>();
@@ -42,14 +42,14 @@ public class LeadlightAds extends GodotPlugin {
     private String appId = "";
     private String mostMature = "";
 
-    public LeadlightAds(Godot godot) {
+    public GlazariaAds(Godot godot) {
         super(godot);
     }
 
     @NonNull
     @Override
     public String getPluginName() {
-        return "LeadlightAds";
+        return "GlazariaAds";
     }
 
     @NonNull

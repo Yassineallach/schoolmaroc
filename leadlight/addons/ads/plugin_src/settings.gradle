@@ -13,4 +13,4 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = 'leadlight-ads'
+rootProject.name = 'glazaria-ads'

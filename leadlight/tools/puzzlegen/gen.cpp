@@ -1,4 +1,4 @@
-// Offline puzzle generator for Leadlight.
+// Offline puzzle generator for Glazaria.
 //
 // Usage: gen <specs.txt> <level-id> <seconds> <seed>   prints one level as JSON.
 //        gen walk <file>   see walk.py.
