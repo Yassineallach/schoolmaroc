@@ -18,6 +18,7 @@ uniform float grain = 0.55;  // how much single leaves stand out
 uniform float even = 0.7;  // the tone of a common leaf
 global uniform vec3 sun_way;
 uniform float warm = 0.0;  // how much the sunny side takes the colour of the sun
+uniform float twigs = 0.0;  // 1 for firs, whose picture has the wood in its blue
 varying vec4 own;
 varying float flower;
 varying vec2 spin;  // the turn of a puff, or where the core of a crown takes its leaves from
@@ -38,13 +39,13 @@ void vertex() {
 	}
 	POSITION = PROJECTION_MATRIX * at;
 	// A shadow would cut flat leaves along straight lines, so a whole puff takes the shade of its middle.
-	VERTEX = mix(at.xyz, heart, mix(0.66, 0.88, round_) * puffs);
+	VERTEX = mix(at.xyz, heart, max(mix(0.66, 0.88, round_) * puffs, 0.7 * twigs));
 	NORMAL = out_;
 	own.a = INSTANCE_CUSTOM.r;
 }
 
 void fragment() {
-	vec4 t = own.g > 0.5 ? texture(skin, UV, -0.8) : vec4(texture(skin, spin).rgb, 1.0);
+	vec4 t = own.g > 0.5 ? texture(skin, UV, -0.8) : vec4(mix(texture(skin, spin).rgb, vec3(0.16), twigs), 1.0);
 	if (t.a < 0.4) {
 		discard;
 	}
@@ -59,12 +60,13 @@ void fragment() {
 	}
 	float up_ = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y * 0.5 + 0.5;
 	float tone = own.r * mix(0.55 + 0.45 * up_, 0.16 + 0.88 * up_, round_) + (sqrt(t.r) - even) * grain + (own.a - 0.5) * 0.16;
-	vec3 c = mix(low * mix(0.5, 0.85, round_), low, smoothstep(0.0, 0.34, tone));
-	c = mix(c, high, smoothstep(0.34, mix(1.25, 0.95, max(round_, 1.0 - puffs)), tone));
+	vec3 c = mix(low * mix(mix(0.78, 0.9, round_), 0.62, twigs), low, smoothstep(0.0, 0.34, tone));
+	c = mix(c, high, smoothstep(0.34, mix(1.25, 0.95, 1.0 - puffs), tone));
 	// Leaves in full sun turn warm.
 	float sunny = dot(NORMAL, (VIEW_MATRIX * vec4(sun_way, 0.0)).xyz) + (sqrt(t.r) - even) * 2.6 + (own.r - 0.8) * 0.8;
-	c = mix(c, high * vec3(1.5, 1.3, 0.95), warm * smoothstep(0.6, 1.2, sunny));
-	c = mix(c, blossom * (0.42 + 0.6 * smoothstep(0.1, 0.9, tone)), flower * smoothstep(0.3, 0.5, t.r));
+	c = mix(c, high * vec3(1.22, 1.26, 1.0), warm * smoothstep(0.6, 1.2, sunny));
+	c = mix(c, vec3(0.2, 0.105, 0.05) * (0.6 + tone), twigs * own.g * t.b * 0.8);
+	c = mix(c, blossom * (0.36 + 0.66 * smoothstep(0.1, 1.15, tone)), flower * smoothstep(0.03, 0.12, t.r));
 	c = mix(c, vec3(0.64, 0.73, 0.84), snow * smoothstep(0.62, 0.8, up_ * own.r + (t.r - 0.4) * 0.5));
 	ALBEDO = dim(c);
 	EMISSION = veiled(c * lamplight((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz));

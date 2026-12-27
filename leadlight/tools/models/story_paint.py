@@ -139,31 +139,6 @@ def carpet():
     save("story_carpet.jpg", ndimage.gaussian_filter(tone, 0.6, mode="wrap"), ndimage.gaussian_filter(high, 1.2, mode="wrap"), ndimage.gaussian_filter(flowers, 0.7, mode="wrap"))
 
 
-def leaves():
-    side = 512
-    y, x = np.mgrid[0:side, 0:side].astype(float)
-    tone, alpha = np.zeros((side, side)), np.zeros((side, side))
-    spots = []
-    for k in range(190):
-        r = np.sqrt(rng.random()) * 0.4 * side
-        a = rng.random() * 2 * np.pi
-        spots.append((r, side / 2 + np.cos(a) * r, side / 2 + np.sin(a) * r, a))
-    spots.sort(reverse=True)
-    for r, cx, cy, a in spots:
-        a += rng.normal(0, 0.5)
-        long, wide = rng.uniform(30, 46), rng.uniform(15, 21)
-        u = ((x - cx) * np.cos(a) + (y - cy) * np.sin(a)) / long
-        v = (-(x - cx) * np.sin(a) + (y - cy) * np.cos(a)) / wide
-        shape = np.abs(v) - np.sqrt(np.clip(1 - np.abs(u) ** 1.8, 0, 1)) * (1 - 0.25 * u)
-        inside = smooth(-shape * wide, 0, 1.6)
-        shade = 0.5 + 0.35 * (1 - r / (0.4 * side)) * 0.6 + rng.normal(0, 0.1) + 0.14 * v - 0.1 * np.exp(-(v * 7) ** 2)
-        tone = tone * (1 - inside) + shade * inside
-        alpha = np.maximum(alpha, inside)
-    tone = np.where(alpha > 0.02, tone, 0.5)
-    save("story_leaf.png", tone, tone, tone, alpha)
-
-
-
 def foliage():
     """A tuft of a tree's crown: small leaves over each other, dark ones below and light ones on top, with an uneven rim."""
     side = 512
@@ -191,23 +166,39 @@ def foliage():
 
 
 def needles():
-    """One hanging branch: its stem runs from the left to the right."""
+    """One hanging branch: its stem runs from the left to the right, with twigs of short needles on both sides. Blue is the wood."""
     w, h = 512, 256
     y, x = np.mgrid[0:h, 0:w].astype(float)
-    tone, alpha = np.full((h, w), 0.35), np.zeros((h, w))
-    for k in range(330):
-        t = rng.random() ** 0.8
-        side = rng.choice([-1, 1])
-        cx, cy = 14 + t * (w - 60), h / 2
-        a = side * rng.uniform(0.5, 1.05)
-        long = (1 - 0.72 * t) * rng.uniform(70, 118) + 10
+    tone, wood, alpha = np.full((h, w), 0.4), np.zeros((h, w)), np.zeros((h, w))
+
+    def stroke(cx, cy, a, long, wide, shade, bark):
+        nonlocal tone, wood, alpha
         u = ((x - cx) * np.cos(a) + (y - cy) * np.sin(a)) / long
-        v = (-(x - cx) * np.sin(a) + (y - cy) * np.cos(a)) / (5.5 * (1.2 - 0.6 * t))
-        inside = smooth(1 - np.abs(v) - np.clip(u, 0, 1) * 0.7, 0, 0.3) * (u > 0) * (u < 1)
-        shade = 0.34 + 0.4 * np.clip(u, 0, 1) + rng.normal(0, 0.08)
-        tone = tone * (1 - inside) + shade * inside
+        v = (-(x - cx) * np.sin(a) + (y - cy) * np.cos(a)) / wide
+        inside = smooth(1 - np.abs(v) - 0.8 * np.clip(u, 0, 1) ** 2, 0, 0.35) * (u > 0) * (u < 1)
+        tone = tone * (1 - inside) + (shade + 0.16 * np.clip(u, 0, 1)) * inside
+        wood = wood * (1 - inside) + bark * inside
         alpha = np.maximum(alpha, inside)
-    save("story_fir.png", tone, tone, tone, alpha)
+
+    twigs = [(0.02 + 0.9 * (k + rng.uniform(-0.25, 0.25)) / 15, 1 if k % 2 else -1) for k in range(15)]
+    # From the root to the tip, so that each twig lies over the one before.
+    for t, side in sorted(twigs):
+        t = max(t, 0.0)
+        cx, cy = 10 + t * (w - 80), h / 2
+        a = side * rng.uniform(0.62, 0.95) * (1 - 0.35 * t)
+        long = min((1.02 - 0.8 * t) * rng.uniform(116, 150), 118 / abs(np.sin(a)))
+        lift = rng.normal(0, 0.07)
+        n = int(long / 5)
+        for j in range(n):
+            u = (j + 0.5) / n
+            for s in (-1, 1):
+                stroke(cx + np.cos(a) * long * u, cy + np.sin(a) * long * u, a + s * rng.uniform(0.45, 0.8), rng.uniform(19, 27) * (1.1 - 0.4 * u), 5.4, 0.08 + 0.5 * u ** 0.8 + 0.1 * t + lift - 0.07 * s * side + rng.normal(0, 0.06), 0.0)
+        stroke(cx, cy, a, long * 0.7, 5, 0.36, 1.0)
+    for j in range(60):
+        u = j / 60
+        stroke(10 + u * (w - 60), h / 2, (1 if j % 2 else -1) * rng.uniform(0.3, 0.6), 24, 5.4, 0.34 + 0.24 * u + rng.normal(0, 0.05), 0.0)
+    stroke(0, h / 2, 0, w * 0.74, 8, 0.36, 1.0)
+    save("story_fir.png", tone, tone, wood, alpha)
 
 
 def billow(side, n, octaves, gain=0.5):
@@ -265,6 +256,6 @@ def flags():
     save("story_flags.png", joint, shade, np.zeros_like(joint))
 
 
-MAKE = {f.__name__: f for f in (flags, granite, heights, turf, carpet, leaves, foliage, needles, heaps)}
+MAKE = {f.__name__: f for f in (flags, granite, heights, turf, carpet, foliage, needles, heaps)}
 for name in sys.argv[2:] or MAKE:
     MAKE[name]()
