@@ -8,7 +8,7 @@ render_mode cull_disabled, specular_disabled, skip_vertex_transform;
 uniform sampler2D skin : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec3 low : source_color;
 uniform vec3 high : source_color;
-uniform vec3 bloom : source_color = vec3(1.0);
+uniform vec3 blossom : source_color = vec3(1.0);
 uniform float blooming = 0.0;  // the share of puffs that are flowers
 uniform float snow = 0.0;
 uniform float puffs = 1.0;
@@ -47,7 +47,7 @@ void fragment() {
 	float tone = own.r * (0.55 + 0.45 * up_) + (sqrt(t.r) - 0.7) * 0.55 + (own.a - 0.5) * 0.16;
 	vec3 c = mix(low * 0.5, low, smoothstep(0.0, 0.34, tone));
 	c = mix(c, high, smoothstep(0.34, 0.95, tone));
-	c = mix(c, bloom * (0.42 + 0.6 * smoothstep(0.1, 0.9, tone)), flower * smoothstep(0.3, 0.5, t.r));
+	c = mix(c, blossom * (0.42 + 0.6 * smoothstep(0.1, 0.9, tone)), flower * smoothstep(0.3, 0.5, t.r));
 	c = mix(c, vec3(0.64, 0.73, 0.84), snow * smoothstep(0.62, 0.8, up_ * own.r + (t.r - 0.4) * 0.5));
 	ALBEDO = dim(c);
 	EMISSION = veiled(c * lamplight((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz));

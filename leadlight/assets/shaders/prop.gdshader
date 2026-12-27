@@ -13,7 +13,6 @@ uniform float steps = 5.0;
 uniform float soft = 1.2;  // drops the finest detail of the picture
 uniform float glow = 0.0;
 uniform float shine = 0.0;  // how much more of it there is with bloom
-global uniform float bloom;  // 1 where bright things shine beyond white, for the glow to pick up
 uniform float own_normals = 0.0;  // 1 for moving figures, which have no smooth normals
 uniform float deep = 0.0;  // metres from the face of a wall to its joints, where the picture shows any
 uniform float snow = 2.0;  // snow lies where a surface points up more than this

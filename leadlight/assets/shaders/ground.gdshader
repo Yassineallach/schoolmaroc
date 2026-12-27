@@ -3,6 +3,7 @@ shader_type spatial;
 render_mode specular_disabled;
 #include "paint.gdshaderinc"
 #include "relief.gdshaderinc"
+#include "turf.gdshaderinc"
 uniform sampler2D turf : filter_linear_mipmap, repeat_enable;
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 // Distance to trodden and to paved ground, 0.5 at the edge, then how open the sky is above, and the light of lamps.
@@ -58,9 +59,7 @@ void fragment() {
 	vec3 far = texture(turf, spot.xz * 0.071 + 0.3).rgb;
 	vec3 n = texture(noise, spot.xz * 0.05).rgb;
 	t = mix(t, vec3(0.42 + 0.3 * t.g, t.g, 0.0), snow);
-	float tone = t.r * 0.85 + t.g * 0.35 + (far.g - 0.5) * 0.7;
-	vec3 c = mix(low * vec3(0.84, 0.88, 0.8), low, smoothstep(0.1, 0.42, tone));
-	c = mix(c, high, smoothstep(0.38, 1.05, tone));
+	vec3 c = turf_of(t, far, low, high);
 	c = mix(c, petals, smoothstep(0.35, 0.6, t.b) * step(0.5, n.g));
 	vec2 away = (map.rg - 0.5) * 2.0;
 	float near = away.r + (n.g - 0.5) * 0.5 + (t.r - 0.5) * 0.5;

@@ -1,4 +1,5 @@
 // The paint of the islands, and a cooler day before the window is mended.
+global uniform float bloom;  // 1 where bright things shine beyond white, for the glow to pick up
 uniform float day = 1.0;
 uniform float veil = 0.0;  // 1 on a closed island, which stands in the haze like a shadow
 uniform vec3 haze : source_color = vec3(0.94, 0.84, 0.8);
@@ -8,7 +9,8 @@ vec3 dim(vec3 c) {
 }
 
 vec3 veiled(vec3 c) {
-	return mix(c, haze * 0.72, veil);
+	// Bloom brightens the haze. Without it the paint has to.
+	return mix(c, haze * mix(1.0, 0.72, bloom), veil);
 }
 
 float grey(vec3 c) {

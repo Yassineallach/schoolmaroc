@@ -4,7 +4,6 @@ shader_type spatial;
 // The kind is 1 for water, 0 for ice and 0.75 for molten glass.
 render_mode specular_disabled, cull_disabled;
 #include "paint.gdshaderinc"
-global uniform float bloom;  // 1 where bright things shine beyond white, for the glow to pick up
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform vec3 deep : source_color = vec3(0.13, 0.5, 0.62);
 uniform vec3 shallow : source_color = vec3(0.3, 0.72, 0.78);

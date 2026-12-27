@@ -1,17 +1,19 @@
 shader_type spatial;
 // Rock with pale veins and worn edges, and moss where it faces up.
-// Vertex colour: red is the shade between the parts, green how much of an edge a corner is.
+// Vertex colour: red is the shade between the parts, green how much of an edge a corner is, blue where turf hangs over.
 render_mode specular_disabled;
 #include "paint.gdshaderinc"
 #include "lamp.gdshaderinc"
 #include "relief.gdshaderinc"
+#include "turf.gdshaderinc"
 uniform sampler2D high : filter_linear_mipmap, repeat_enable;
 uniform float deep = 0.09;  // metres from the faces of the rock to its cracks
 uniform sampler2D skin : filter_linear_mipmap, repeat_enable;
 uniform sampler2D turf : filter_linear_mipmap, repeat_enable;
 uniform vec3 light_rock : source_color;
 uniform vec3 dark_rock : source_color;
-uniform vec3 grass : source_color;
+uniform vec3 low : source_color;  // the two greens of the ground
+uniform vec3 high_ : source_color;
 uniform float size = 0.3;
 uniform float moss = 0.0;
 uniform float snow = 0.0;  // 1 puts snow in the place of moss
@@ -59,9 +61,21 @@ void fragment() {
 	c *= mix(vec3(0.31, 0.35, 0.39), vec3(1.0), own.r);
 	c = mix(c, light_rock * 1.18, 0.65 * own.g * smoothstep(0.2, 0.6, t.g + 0.3 * up_.y) * (0.3 + 0.7 * own.r));
 	float grown = up_.y * 0.8 + (far.g - 0.5) * 0.9 + (t.g - 0.5) * 0.5;
-	vec3 fur = texture(turf, place.xz * 0.45).rgb;
-	c = mix(c, grass * mix(0.55 + 0.9 * fur.r, 1.0 + 0.2 * fur.g, snow), moss * smoothstep(0.6, 0.72, grown + 0.16 * snow));
-	c *= hollow;
+	// On a steep face the turf runs down in strands.
+	vec2 along = place.xz + vec2(place.y * 0.35);
+	vec3 fur = texture(turf, along * 0.33).rgb;
+	vec3 wide = texture(turf, along * 0.071 + 0.3).rgb;
+	fur = mix(fur, vec3(0.42 + 0.3 * fur.g, fur.g, 0.0), snow);
+	// The core of a cliff has no colours, but knows how deep each spot lies.
+	float below = mix(COLOR.b, clamp(1.05 - UV.x / 0.6, 0.0, 1.0) * step(0.01, UV.y), plain);
+	float hangs = below + (fur.r - 0.45) * 0.5 + (wide.g - 0.5) * 0.7 + 0.25 * max(up_.y, 0.0);
+	float cover = max(moss * smoothstep(0.6, 0.72, grown + 0.16 * snow), smoothstep(0.62, 0.7, hangs));
+	// It throws a little shade on the stone below, and its rim catches the light.
+	c *= 1.0 - 0.35 * smoothstep(0.46, 0.62, hangs) * (1.0 - cover);
+	vec3 green = turf_of(fur, wide, low, high_);
+	green = mix(green, high_ * 1.08, 0.5 * (1.0 - smoothstep(0.66, 0.86, hangs)) * step(0.1, below));
+	c = mix(c, green, cover);
+	c *= mix(hollow, 1.0, 0.7 * cover);
 	ALBEDO = dim(c);
 	EMISSION = veiled(c * lamplight(place));
 	ROUGHNESS = 1.0;

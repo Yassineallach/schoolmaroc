@@ -2,7 +2,7 @@
 """Builds the rocks of the islands with Blender's Python module: large chiselled blocks with worn edges.
 
 Every rock is put together from stacked blocks, melted into one body, and thinned out twice: "_Rich" is for a close look.
-Vertex colour: red is how open a spot lies, green how much of an edge it is.
+Vertex colour: red is how open a spot lies, green how much of an edge it is, blue how close below a ledge, where turf hangs over.
 Usage: rocks.py out.glb
 """
 import math
@@ -72,7 +72,7 @@ def column(r, x, y, wide, deep, top, foot, parts, wedge=0.42):
     return out
 
 
-def melt(name, blocks, near, scale, back=False, voxel=0.05, edge=1, standing=True):
+def melt(name, blocks, near, scale, back=False, turf=False, voxel=0.05, edge=1, standing=True):
     """Joins the blocks, wears their edges round and saves the body at two sizes, in units of "scale" and one unit high."""
     bm = bmesh.new()
     for b in blocks:
@@ -116,6 +116,11 @@ def melt(name, blocks, near, scale, back=False, voxel=0.05, edge=1, standing=Tru
         dense.append((v.normal.copy(), bulge))
         tree.insert(v.co, k)
     tree.balance()
+    ledges = [v.co.copy() for v in bm.verts if v.normal.z > 0.72] if turf else []
+    ledge = KDTree(len(ledges))
+    for k, p in enumerate(ledges):
+        ledge.insert((p.x, p.y, 0), k)
+    ledge.balance()
     bm.to_mesh(ob.data)
     bm.free()
     for suffix, tris in (("_Rich", near), ("", near // 4)):
@@ -142,12 +147,14 @@ def melt(name, blocks, near, scale, back=False, voxel=0.05, edge=1, standing=Tru
             free = sum(bvh.ray_cast(v.co + n * 0.06, w, 1.6)[0] is None for w in seen) / max(1, len(seen))
             facing = 0.72 + 0.28 * min(1.0, max(0.0, n.z + 0.6))
             worn = max(d[1] for d, _ in by)
-            tone[v.index] = (min(1.0, (0.25 + 0.75 * free) * facing), max(0.0, min(1.0, (worn - 0.05) / 0.22)))
+            drops = [ledges[k].z - v.co.z for _, k, _ in ledge.find_range((v.co.x, v.co.y, 0), 0.24) if ledges[k].z > v.co.z - 0.06] if ledges else []
+            hang = max(0.0, 1.0 - max(0.0, min(drops)) / 0.55) if drops else 0.0
+            tone[v.index] = (min(1.0, (0.25 + 0.75 * free) * facing), max(0.0, min(1.0, (worn - 0.05) / 0.22)), hang * (0.45 + 0.55 * v.co.z / tall))
             lit[v.index] = Vector((n.x * scale[0], n.y * scale[1], n.z * tall)).normalized()
         for f in done.faces:
             f.smooth = True
             for l in f.loops:
-                l[layer] = (*tone[l.vert.index], 0, 1)
+                l[layer] = (*tone[l.vert.index], 1)
         for v in done.verts:
             v.co = Vector((v.co.x / scale[0], v.co.y / scale[1], v.co.z / tall))
         out = bpy.data.meshes.new(name + suffix)
@@ -180,11 +187,11 @@ WALLS = {
 }
 for name, (seed, parts) in WALLS.items():
     r = random.Random(seed)
-    melt(name, [b for x, y, w, d, top, foot, n in parts for b in column(r, x, y, w, d, top, foot, n, 0.98)], 440, (3.2, 2.2), True, 0.06, standing=False)
+    melt(name, [b for x, y, w, d, top, foot, n in parts for b in column(r, x, y, w, d, top, foot, n, 0.98)], 440, (3.2, 2.2), True, True, 0.06, standing=False)
 for name, (seed, parts) in CRAGS.items():
     r = random.Random(seed)
     # The front lies at about -0.5 and the back a little behind the wall.
-    melt(name, [b for x, y, w, d, top, foot, n in parts for b in column(r, x, y, w, d, top, foot, n)], 440, (3.2, 2.2), True, 0.06, standing=False)
+    melt(name, [b for x, y, w, d, top, foot, n in parts for b in column(r, x, y, w, d, top, foot, n)], 440, (3.2, 2.2), True, True, 0.06, standing=False)
 for name, seed, size, tall in (("Story_Block_1", 3, (0.6, 0.54), 3.4), ("Story_Block_2", 11, (0.62, 0.5), 3.4), ("Story_Block_3", 21, (0.54, 0.58), 3.4)):
     r = random.Random(seed)
     w, d = size[0] * 3.6, size[1] * 3.6

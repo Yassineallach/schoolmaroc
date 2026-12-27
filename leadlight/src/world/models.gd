@@ -127,7 +127,7 @@ func set_for(island: int) -> Dictionary:
 	out.dressed.set_shader_parameter("tint", Color(season.rock[0]).lerp(Color("a8a6a4"), 0.4) * Color(1.26, 1.36, 1.54))
 	out.merge(_story_set(season))
 	if Town.on(island):
-		out.Story_Rose.set_shader_parameter("bloom", Color("9a78d8"))
+		out.Story_Rose.set_shader_parameter("blossom", Color("9a78d8"))
 	if season.get("snow", false):
 		for id: String in out:
 			if out[id].shader == _shaders.prop and id not in ["PathRocks", "MI_WindowGlass", "light", "plank", "deck", "tinted", "cloth", "steam", "puff", "flame", "flag"]:
@@ -139,14 +139,13 @@ func set_for(island: int) -> Dictionary:
 func _story_set(season: Dictionary) -> Dictionary:
 	var out := {}
 	var snow := float(season.get("snow", false))
-	var grass := Color(season.ground[0]).lerp(Color(season.ground[1]), 0.8 if snow else 0.5)
 	for id: Array in [["Story_Rock", 0.3, 0.75], ["crags", 0.22, 1.0]]:
-		out[id[0]] = material("rock", {"skin": picture("story_granite"), "high": picture("story_heights"), "turf": picture("story_turf"), "size": id[1], "moss": id[2], "grass": grass, "snow": snow,
+		out[id[0]] = material("rock", {"skin": picture("story_granite"), "high": picture("story_heights"), "turf": picture("story_turf"), "size": id[1], "moss": id[2], "low": Color(season.ground[0]), "high_": Color(season.ground[1]), "snow": snow,
 				"plain": float(id[0] == "crags"), "light_rock": Color(season.rock[0]), "dark_rock": Color(season.rock[1])})
 	out.Story_Bark = material("prop", {"skin": picture("bark"), "tint": Color(0.8, 0.74, 0.72), "own_normals": 1.0})
 	for id: Array in [["Story_Leaf", season.leaf, 0.1, 6.0], ["Story_Bloom", season.bloom, 0.1, 6.0], ["Story_Shrub", season.shrub, 0.03, 1.0], ["Story_Rose", season.shrub, 0.03, 1.0], ["Story_Fir", season.pine, 0.08, 6.0]]:
 		out[id[0]] = material("crown", {"skin": picture("story_fir" if id[0] == "Story_Fir" else "story_leaf"), "low": Color(id[1][0]), "high": Color(id[1][1]), "sway": id[2], "tall": id[3],
-				"puffs": float(id[0] != "Story_Fir"), "snow": snow, "bloom": Color(season.bloom[1]), "blooming": 0.24 if id[0] == "Story_Rose" else 0.0})
+				"puffs": float(id[0] != "Story_Fir"), "snow": snow, "blossom": Color(season.bloom[1]), "blooming": 0.24 if id[0] == "Story_Rose" else 0.0})
 	return out
 
 
