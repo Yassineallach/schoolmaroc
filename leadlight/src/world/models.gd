@@ -146,10 +146,15 @@ func _story_set(season: Dictionary) -> Dictionary:
 	out.Story_Slab.set_shader_parameter("light_rock", Color(season.rock[0]).lerp(Color("cfc8b8"), 0.45))
 	for id: Array in [["Story_Posy", season.get("petals", "ffa833")], ["Story_Bed", season.get("bed", "b58ad8")]]:
 		out[id[0]] = material("posy", {"low": Color(season.ground[0]), "high": Color(season.ground[1]), "petals": Color(id[1]), "sway": 0.03, "tall": 0.3})
-	out.Story_Bark = material("prop", {"skin": picture("bark"), "tint": Color(0.8, 0.74, 0.72), "own_normals": 1.0})
+	out.Story_Bark = material("prop", {"skin": picture("bark"), "tint": Color(0.5, 0.52, 0.56), "own_normals": 1.0})
 	for id: Array in [["Story_Leaf", season.leaf, 0.1, 6.0], ["Story_Bloom", season.bloom, 0.1, 6.0], ["Story_Shrub", season.shrub, 0.03, 1.0], ["Story_Rose", season.shrub, 0.03, 1.0], ["Story_Fir", season.pine, 0.08, 6.0]]:
-		out[id[0]] = material("crown", {"skin": picture("story_fir" if id[0] == "Story_Fir" else "story_leaf"), "low": Color(id[1][0]), "high": Color(id[1][1]), "sway": id[2], "tall": id[3],
+		out[id[0]] = material("crown", {"skin": picture({"Story_Fir": "story_fir", "Story_Leaf": "story_tuft", "Story_Bloom": "story_tuft"}.get(id[0], "story_leaf")), "low": Color(id[1][0]), "high": Color(id[1][1]), "sway": id[2], "tall": id[3],
 				"puffs": float(id[0] != "Story_Fir"), "snow": snow, "blossom": Color(season.bloom[1]), "blooming": 0.24 if id[0] == "Story_Rose" else 0.0, "round_": float(id[0] in ["Story_Shrub", "Story_Rose"])})
+		if id[0] in ["Story_Leaf", "Story_Bloom"]:
+			for each: Array in [["bend", 0.95], ["grain", 1.15], ["even", 0.62], ["warm", 0.0 if snow else 0.85 if id[0] == "Story_Leaf" else 0.2]]:
+				out[id[0]].set_shader_parameter(each[0], each[1])
+		elif id[0] != "Story_Fir":
+			out[id[0]].set_shader_parameter("grain", 0.24)
 	return out
 
 

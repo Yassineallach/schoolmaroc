@@ -163,6 +163,33 @@ def leaves():
     save("story_leaf.png", tone, tone, tone, alpha)
 
 
+
+def foliage():
+    """A tuft of a tree's crown: small leaves over each other, dark ones below and light ones on top, with an uneven rim."""
+    side = 512
+    y, x = np.mgrid[0:side, 0:side].astype(float)
+    d = np.hypot(x - side / 2, y - side / 2) / side
+    lumps = fog(side, 5, 2)
+    alpha = smooth(0.33 + 0.08 * (lumps - 0.5) - d, 0, 0.004)
+    tone = np.full((side, side), 0.2)
+    n = 430
+    for k in range(n):
+        r, a = np.sqrt(rng.random()) * 0.42 * side, rng.random() * 2 * np.pi
+        cx, cy = side / 2 + np.cos(a) * r, side / 2 + np.sin(a) * r
+        # Leaves point every way inside and outwards at the rim.
+        a += rng.normal(0, 0.5 + 2.2 * (1 - r / (0.42 * side)))
+        long, wide = rng.uniform(21, 31), rng.uniform(10, 14)
+        u = ((x - cx) * np.cos(a) + (y - cy) * np.sin(a)) / long
+        v = (-(x - cx) * np.sin(a) + (y - cy) * np.cos(a)) / wide
+        shape = np.abs(v) - np.sqrt(np.clip(1 - np.abs(u) ** 1.7, 0, 1)) * (1 - 0.3 * u)
+        inside = smooth(-shape * wide, 0, 1.8)
+        shade = 0.27 + 0.4 * (k / n) ** 1.3 + 0.36 * (lumps[int(cy) % side, int(cx) % side] - 0.5) + rng.normal(0, 0.09) + 0.1 * u + 0.05 * np.sign(v) - 0.08 * np.exp(-(v * 6) ** 2)
+        tone = tone * (1 - inside) + shade * inside
+        alpha = np.maximum(alpha, inside)
+    tone = np.clip(np.where(alpha > 0.02, tone, 0.4), 0.06, 1)
+    save("story_tuft.png", tone, tone, tone, alpha)
+
+
 def needles():
     """One hanging branch: its stem runs from the left to the right."""
     w, h = 512, 256
@@ -238,6 +265,6 @@ def flags():
     save("story_flags.png", joint, shade, np.zeros_like(joint))
 
 
-MAKE = {f.__name__: f for f in (flags, granite, heights, turf, carpet, leaves, needles, heaps)}
+MAKE = {f.__name__: f for f in (flags, granite, heights, turf, carpet, leaves, foliage, needles, heaps)}
 for name in sys.argv[2:] or MAKE:
     MAKE[name]()

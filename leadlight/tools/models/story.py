@@ -73,8 +73,8 @@ def limb(bm, way, layer, uv, sides=6):
                 l[uv].uv = (l.vert.co.x + l.vert.co.y, l.vert.co.z)
 
 
-def crown(name, lobes, cards, trunk=None, size=0.42, limbs=()):
-    """A crown of leafy lobes. Each leaf is lit as a part of its lobe, and darker between the lobes."""
+def crown(name, lobes, cards, trunk=None, size=0.42, limbs=(), core=(0.8, 0.22), whole=0.35):
+    """A crown of leafy lobes. Each leaf is lit as a part of its lobe, by "whole" also as one of the crown, and darker between the lobes."""
     bm = bmesh.new()
     layer = bm.loops.layers.float_color.new("Color")
     uv = bm.loops.layers.uv.new("UVMap")
@@ -99,7 +99,7 @@ def crown(name, lobes, cards, trunk=None, size=0.42, limbs=()):
     for k, (x, y, z, r) in enumerate(lobes):
         c = Vector((x, y, z))
         old = set(bm.verts)
-        ball(bm, c, r * 0.8, layer, uv, k, 1, 0.22, detail=1)
+        ball(bm, c, r * core[0], layer, uv, k, 1, core[1], detail=1)
         for v in set(bm.verts) - old:
             owner[v] = c
         n = max(9, int(cards * r))
@@ -120,19 +120,19 @@ def crown(name, lobes, cards, trunk=None, size=0.42, limbs=()):
     lit = {}
     for v in bm.verts:
         c = owner.get(v)
-        lit[v.index] = tuple(((v.co - c).normalized() * 0.75 + (v.co - middle).normalized() * 0.35).normalized()) if c else tuple(v.normal)
+        lit[v.index] = tuple(((v.co - c).normalized() * 0.75 + (v.co - middle).normalized() * whole).normalized()) if c else tuple(v.normal)
     emit(name, bm, ["Story_Bark", "Story_Leaf"], lambda v, l: lit[v])
 
 
 def oak(name, seed, tall, wide, cards=44.0, size=0.36, young=False):
     r = random.Random(seed)
-    lobes = [(0, 0, tall * 0.62, wide * 0.78)]
-    for ring, (z, out, n, size) in enumerate(((0.42, 0.56, 3, 0.62), (0.72, 0.42, 3, 0.58)) if young else ((0.4, 0.62, 5, 0.52), (0.62, 0.6, 5, 0.5), (0.84, 0.3, 3, 0.48))):
+    lobes = [(0, 0, tall * 0.6, wide * 0.9)]
+    for ring, (z, out, n, size) in enumerate(((0.42, 0.56, 3, 0.62), (0.72, 0.42, 3, 0.58)) if young else ((0.4, 0.55, 5, 0.54), (0.61, 0.56, 5, 0.54), (0.82, 0.32, 3, 0.52))):
         for k in range(n):
             a = math.tau * (k + 0.5 * (ring % 2)) / n + r.uniform(-0.25, 0.25)
             lobes.append((math.cos(a) * wide * out, math.sin(a) * wide * out, tall * (z + r.uniform(-0.04, 0.05)), wide * size * r.uniform(0.85, 1.12)))
     lobes.append((r.uniform(-.1, .1), 0, tall * 0.96, wide * 0.36))
-    crown(name, lobes, cards, (tall * 0.42, 0.17), size)
+    crown(name, lobes, cards, (tall * 0.42, 0.17), size, (), (0.76, 0.5), 0.8)
 
 
 def twist(name, seed, tall, wide, cards=40.0, size=0.34, arms=4):
@@ -153,7 +153,7 @@ def twist(name, seed, tall, wide, cards=40.0, size=0.34, arms=4):
             b = a + math.tau * j / 3
             lobes.append((x + math.cos(b) * size * 0.8, y + math.sin(b) * size * 0.8, z - size * r.uniform(0.0, 0.3), size * r.uniform(0.55, 0.75)))
     lobes.append((fork[0] * 0.6, 0, tall * 0.9, wide * 0.42))
-    crown(name, lobes, cards, None, size, limbs)
+    crown(name, lobes, cards, None, size, limbs, (0.76, 0.5), 0.5)
 
 
 def fir(name, seed, tall, wide):

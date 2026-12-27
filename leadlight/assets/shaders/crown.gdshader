@@ -13,9 +13,14 @@ uniform float blooming = 0.0;  // the share of puffs that are flowers
 uniform float snow = 0.0;
 uniform float puffs = 1.0;
 uniform float round_ = 0.0;  // 1 for bushes, whose lobes show more than their leaves
+uniform float bend = 0.42;  // the radius of a lobe, over which the light runs on from puff to puff
+uniform float grain = 0.55;  // how much single leaves stand out
+uniform float even = 0.7;  // the tone of a common leaf
+global uniform vec3 sun_way;
+uniform float warm = 0.0;  // how much the sunny side takes the colour of the sun
 varying vec4 own;
 varying float flower;
-varying vec2 spin;
+varying vec2 spin;  // the turn of a puff, or where the core of a crown takes its leaves from
 
 void vertex() {
 	own = COLOR;
@@ -23,6 +28,7 @@ void vertex() {
 	vec4 at = MODELVIEW_MATRIX * vec4(blow(VERTEX, MODEL_MATRIX), 1.0);
 	vec3 out_ = normalize(MODELVIEW_NORMAL_MATRIX * NORMAL);
 	vec3 heart = at.xyz + out_ * 0.3;
+	spin = 0.5 + 0.27 * sin(vec2(VERTEX.x + VERTEX.z * 0.6, VERTEX.y - VERTEX.z * 0.7) * 2.6);
 	if (puffs * COLOR.g > 0.5) {
 		float turn = COLOR.a * TAU;
 		vec2 c = (UV - 0.5) * 2.0 * COLOR.b * length(MODEL_MATRIX[1].xyz);
@@ -32,13 +38,13 @@ void vertex() {
 	}
 	POSITION = PROJECTION_MATRIX * at;
 	// A shadow would cut flat leaves along straight lines, so a whole puff takes the shade of its middle.
-	VERTEX = mix(at.xyz, heart, 0.88 * puffs);
+	VERTEX = mix(at.xyz, heart, mix(0.66, 0.88, round_) * puffs);
 	NORMAL = out_;
 	own.a = INSTANCE_CUSTOM.r;
 }
 
 void fragment() {
-	vec4 t = own.g > 0.5 ? texture(skin, UV, -0.8) : vec4(0.35, 0.35, 0.35, 1.0);
+	vec4 t = own.g > 0.5 ? texture(skin, UV, -0.8) : vec4(texture(skin, spin).rgb, 1.0);
 	if (t.a < 0.4) {
 		discard;
 	}
@@ -46,15 +52,18 @@ void fragment() {
 	if (!FRONT_FACING) {
 		NORMAL = -NORMAL;
 	}
-	if (round_ * puffs * own.g > 0.5) {
-		// On a bush the light runs on across a puff as on the round lobe behind it.
-		vec2 c = (UV - 0.5) * 2.0 * own.b / 0.42;
+	if (puffs * own.g > 0.5) {
+		// The light runs on across a puff as on the round lobe behind it.
+		vec2 c = (UV - 0.5) * 2.0 * own.b / bend;
 		NORMAL = normalize(NORMAL + vec3(c.x * spin.x - c.y * spin.y, c.x * spin.y + c.y * spin.x, 0.0));
 	}
 	float up_ = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y * 0.5 + 0.5;
-	float tone = own.r * mix(0.55 + 0.45 * up_, 0.16 + 0.88 * up_, round_) + (sqrt(t.r) - 0.7) * mix(0.55, 0.24, round_) + (own.a - 0.5) * 0.16;
+	float tone = own.r * mix(0.55 + 0.45 * up_, 0.16 + 0.88 * up_, round_) + (sqrt(t.r) - even) * grain + (own.a - 0.5) * 0.16;
 	vec3 c = mix(low * mix(0.5, 0.85, round_), low, smoothstep(0.0, 0.34, tone));
-	c = mix(c, high, smoothstep(0.34, 0.95, tone));
+	c = mix(c, high, smoothstep(0.34, mix(1.25, 0.95, max(round_, 1.0 - puffs)), tone));
+	// Leaves in full sun turn warm.
+	float sunny = dot(NORMAL, (VIEW_MATRIX * vec4(sun_way, 0.0)).xyz) + (sqrt(t.r) - even) * 2.6 + (own.r - 0.8) * 0.8;
+	c = mix(c, high * vec3(1.5, 1.3, 0.95), warm * smoothstep(0.6, 1.2, sunny));
 	c = mix(c, blossom * (0.42 + 0.6 * smoothstep(0.1, 0.9, tone)), flower * smoothstep(0.3, 0.5, t.r));
 	c = mix(c, vec3(0.64, 0.73, 0.84), snow * smoothstep(0.62, 0.8, up_ * own.r + (t.r - 0.4) * 0.5));
 	ALBEDO = dim(c);
