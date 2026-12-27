@@ -1130,6 +1130,7 @@ The user: « Use those feedbacks from the comments to update the skill and make 
 The user, after three acts: « Camera shaking, zooming in and out is too disturbing. » This wins over every push, pull and follow move described in the older sections. Two causes, measured, both fixed in `examples/oni_board.py`, `oni_ta.py`, `oni_himiko_spread.py`:
 - **The shake.** `scene()` placed every painting on whole pixels, so a slow move trembled by up to 1 px a frame. The painting is now resized from its exact position (`Image.resize(box=...)` with fractions) and the paper's grain glides between pixels too. Projects that copy an older `board.py` need this change.
 - **The zooms.** Himiko's sizes (0.85 to 1.35) made the camera zoom by up to 48 % between two paintings, and each rest had its own push of 3 to 14 %. All paintings now have one size (`SIZES = [1.0] * 10`), and `KEYS = level(KEYS, POS, ZF / SCALE[...], skip=...)` puts every key at one height, on the painting's centre.
+- **Still at rest**: shown the same 24 s with a still camera and with a slow level glide (10 px a second, `VOX_GLIDE=10`), the user chose « Still, for the whole film ».
 - **Travels** keep their times. Long steps are cut to the shortest that keep neighbours out of the frame (1749 across), so they are slower and all alike, and `Board.blur` adds a half-shutter motion blur, without which a fast slide flickers.
 - **Check**: `python3 scripts/shake.py film.mp4 T0 T1` on each rest (jitter near 0), and print the set of zooms in `KEYS`: it must hold one value.
 

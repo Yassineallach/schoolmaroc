@@ -2,7 +2,7 @@
 Living paintings (living.py), all approved by the user (« keep all the ideas »): G25 the red reaches his face as his name is
 said and written; G32 the mask becomes his face on « soudé »; G34 his shadow becomes an oni's; G37 the smoke rises last; G38 the hand comes down last;
 G40 opens as G36 and the man becomes the giant on « plus fort »; G41 the torches light one by one up the path.
-The camera follows the scroll up to him (G29) and climbs the mountain with him (G35)."""
+The camera rests still on every painting (ta.level; the user: « Still, for the whole film »): the points in SEGS only give its times."""
 import os
 import sys
 import importlib.util
