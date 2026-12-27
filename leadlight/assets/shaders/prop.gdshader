@@ -63,7 +63,7 @@ void fragment() {
 	c *= mix(vec3(0.8, 0.78, 0.88), vec3(1.06, 1.03, 0.97), smoothstep(-0.6, 0.8, up));
 	NORMAL = normalize(mix(NORMAL, round_, 0.22) - clamp(side, -0.9, 0.9));
 	ALBEDO = dim(c);
-	EMISSION = c * glow + flare(c) * glow * shine * bloom + c * lamplight((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
+	EMISSION = veiled(c * glow + flare(c) * glow * shine * bloom + c * lamplight((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz));
 	ROUGHNESS = 1.0;
 }
 

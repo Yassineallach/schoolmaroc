@@ -1,8 +1,14 @@
 // The paint of the islands, and a cooler day before the window is mended.
 uniform float day = 1.0;
+uniform float veil = 0.0;  // 1 on a closed island, which stands in the haze like a shadow
+uniform vec3 haze : source_color = vec3(0.94, 0.84, 0.8);
 
 vec3 dim(vec3 c) {
-	return c * mix(vec3(0.5, 0.58, 0.74), vec3(1.0), day);
+	return c * mix(vec3(0.8, 0.85, 0.94), vec3(1.0), day) * (1.0 - 0.86 * veil);
+}
+
+vec3 veiled(vec3 c) {
+	return mix(c, haze * 0.72, veil);
 }
 
 float grey(vec3 c) {

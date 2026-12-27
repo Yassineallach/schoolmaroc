@@ -169,8 +169,9 @@ is `com.mardev.glazaria`. It cannot change after publishing.
   one file, with fewer and larger leaves and the smooth normals that the ink lines need. `Name:0.4` keeps 40% of a
   model's triangles.
   `tools/models/cobble.py` makes the paving of the squares.
-- Clouds: `tools/models/clouds.py assets/models/clouds.glb` builds the four shapes with Blender's Python module, and
-  `tools/models/story_paint.py assets/models heaps` paints the heaps of the sea of cloud below.
+- Sky: `python3 tools/sky/paint.py assets/models/heaven.png` (needs numpy, scipy and Pillow) paints the sky as numbers, and
+  `heaven.gdshaderinc` gives them the colours of the weather. The clouds over closed islands come from
+  `tools/models/clouds.py assets/models/clouds.glb` (Blender's Python module) and `tools/models/story_paint.py assets/models heaps`.
 - The hero is the Adventurer of `art/adventurer`, made by the scripts in `tools/characters`.
   `python3 tools/models/hero.py art/adventurer/game assets/models Idle Run Sprint Jump Land Reach` packs him for the game. `src/world/loose.gd` puts
   his hair and clothes on springs and lays the coat over his legs.

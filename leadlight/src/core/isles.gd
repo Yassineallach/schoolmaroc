@@ -90,30 +90,25 @@ const LOOKS := {
 	"ember": {"molten": true, "ground": ["6c4f35", "bc9664"], "leaf": ["7e3a1b", "c59f38"], "pine": ["2f3d2b", "6c7c43"], "bloom": ["9c1f2c", "ff8050"], "rock": ["a7918d", "382e36"], "shrub": ["583716", "9e7a2f"], "dust": "54302c"},
 	"ruby": {"ground": ["5e5152", "b19a88"], "leaf": ["53272f", "9a6c5e"], "pine": ["273d46", "618272"], "bloom": ["a02a5c", "ffb0c8"], "rock": ["a597a7", "372f3f"], "shrub": ["4b3227", "966d51"], "petals": "ffb0c8"},
 }
-## Sky overhead and at the horizon, haze, and the two lights with their strength. Banks of cloud lie below:
-## "cream" where the light falls on them, "rose" beside it, "shade" under them, "deep" in the gaps and "glow" at the edges. "lamps" is how brightly the lamps shine on the ground.
+## The painted sky, haze, and the two lights with their strength. The open sky goes from "low", the pale middle, over
+## "top" to "deep". Its clouds are "cream" in the light, then "rose" or gold ("glow"), and "shade". "lamps" is how brightly the lamps shine on the ground.
 const SKIES := {
-	"morning": {"top": "4f8cbc", "low": "ffdcb4", "haze": "f0cfc0", "sun": "ffe2b0", "bright": 1.0, "fill": "a8b8d8", "soft": 0.44,
-			"cream": "fff0d8", "rose": "f9a89a", "shade": "d0808e", "deep": "3f9ecb", "glow": "ffc070"},
-	"noon": {"top": "5c94c8", "low": "e4e8ea", "haze": "d6dee4", "sun": "ffeed0", "bright": 1.0, "fill": "acbcd4", "soft": 0.46,
-			"cream": "fff8ea", "rose": "d6dcee", "shade": "8ea6d2", "deep": "4c9cd2", "glow": "fff0dc",
-			"near": 24.0, "far": 122.0, "curve": 1.3},
-	"evening": {"top": "6a80b8", "low": "f4c6a4", "haze": "dfbdb4", "sun": "ffd8a0", "bright": 0.96, "fill": "aeb0d0", "soft": 0.46,
-			"cream": "ffe8cc", "rose": "f3b09c", "shade": "b67f98", "deep": "4c8ac0", "glow": "f2a878",
-			"near": 24.0, "far": 128.0, "curve": 1.3},
-	"mist": {"top": "7ba0aa", "low": "e2e8da", "haze": "cbd8d2", "sun": "f8ecc8", "bright": 0.94, "fill": "a8bec4", "soft": 0.5,
-			"cream": "f6f3e2", "rose": "cbd8d2", "shade": "86a2a8", "deep": "5aa2ae", "glow": "f4e4c0",
-			"near": 22.0, "far": 112.0, "curve": 1.25},
-	"winter": {"top": "7c9cc4", "low": "dfe6f0", "haze": "bccadd", "sun": "ffeeda", "bright": 0.72, "fill": "a6bcea", "soft": 0.46,
-			"cream": "f8f6fa", "rose": "ccd4ec", "shade": "8796c8", "deep": "6698c6", "glow": "f8dccc",
-			"near": 24.0, "far": 122.0, "curve": 1.3},
-	"night": {"top": "141c3c", "low": "4c5a8c", "haze": "4a4f9c", "sun": "93a4ff", "bright": 0.72, "fill": "6f78e4", "soft": 0.72,
-			"cream": "a294d8", "rose": "6458ae", "shade": "3a3884", "deep": "272e78", "glow": "f0b088", "lamps": 1.6, "stars": 1.0, "clear": 1.0},
-	"sunset": {"top": "6f97c4", "low": "ffd9b8", "haze": "f4d6c6", "sun": "ffe0b0", "bright": 0.98, "fill": "b0b8d0", "soft": 0.48,
-			"cream": "fff0dc", "rose": "f6bfae", "shade": "c08a9e", "deep": "4c9aca", "glow": "ffcc98",
-			"near": 24.0, "far": 112.0, "curve": 1.3},
-	"dusk": {"top": "2e2f7a", "low": "a878c0", "haze": "6c62b4", "sun": "9c98ff", "bright": 0.66, "fill": "6c62d8", "soft": 0.7,
-			"cream": "f8c89c", "rose": "8f72b8", "shade": "544ea2", "deep": "3b3f94", "glow": "ffc27c", "lamps": 1.7, "stars": 1.0, "clear": 1.0},
+	"morning": {"top": "4fb4cf", "low": "f6e4da", "haze": "f0d6ca", "sun": "ffdca0", "bright": 1.28, "fill": "b8bed4", "soft": 0.58,
+			"cream": "fff0dc", "rose": "f58f92", "shade": "b8688a", "deep": "0f56b4", "glow": "fdb468"},
+	"noon": {"top": "62bfd8", "low": "f4ece4", "haze": "e6e0de", "sun": "ffeccc", "bright": 1.26, "fill": "b8c4d8", "soft": 0.6,
+			"cream": "fff6e8", "rose": "f7b0a8", "shade": "b08aaa", "deep": "1f6cc0", "glow": "fcc888", "near": 24.0, "far": 135.0, "curve": 1.4},
+	"evening": {"top": "5aa6c8", "low": "f6dcc8", "haze": "eccbb8", "sun": "ffd090", "bright": 1.24, "fill": "bab6d0", "soft": 0.58,
+			"cream": "ffe8c8", "rose": "f08878", "shade": "a85e80", "deep": "2a55a8", "glow": "fba85c", "near": 24.0, "far": 135.0, "curve": 1.4},
+	"mist": {"top": "7fc0c4", "low": "eef0e4", "haze": "d6e0d8", "sun": "fbeac0", "bright": 1.2, "fill": "b0c4c8", "soft": 0.54,
+			"cream": "fbf6e6", "rose": "e8c4b8", "shade": "94a0a8", "deep": "3f88a8", "glow": "f4d8a8", "near": 22.0, "far": 120.0, "curve": 1.3},
+	"winter": {"top": "8cc4e0", "low": "eef0f8", "haze": "ccd8ea", "sun": "ffeeda", "bright": 0.94, "fill": "aec0ea", "soft": 0.5,
+			"cream": "fffaf4", "rose": "f0c0cc", "shade": "9a9cc8", "deep": "3a78c4", "glow": "fcd8c0", "near": 24.0, "far": 130.0, "curve": 1.4},
+	"night": {"top": "3c4a96", "low": "5f55a6", "haze": "4a4f9c", "sun": "93a4ff", "bright": 0.8, "fill": "6f78e4", "soft": 0.76,
+			"cream": "f4c8a0", "rose": "8a62b0", "shade": "3c3682", "deep": "151c4c", "glow": "f0a878", "lamps": 1.6, "stars": 1.0},
+	"sunset": {"top": "62b0cc", "low": "fbe0cc", "haze": "f2cfbe", "sun": "ffd898", "bright": 1.27, "fill": "bcc0d4", "soft": 0.6,
+			"cream": "fff0d4", "rose": "f4867e", "shade": "b0608c", "deep": "2a60b4", "glow": "ffb05c", "near": 24.0, "far": 125.0, "curve": 1.4},
+	"dusk": {"top": "5f58b4", "low": "c48cc8", "haze": "7c68b8", "sun": "a8a0ff", "bright": 0.78, "fill": "7068dc", "soft": 0.74,
+			"cream": "ffd8a8", "rose": "b878b8", "shade": "544ea2", "deep": "1f2868", "glow": "ffb878", "lamps": 1.7, "stars": 1.0},
 }
 
 

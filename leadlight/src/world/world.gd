@@ -13,8 +13,6 @@ const FIND_RANGE := 3.4
 const SIGHT := 2  # islands to be seen before and behind the player
 const SLICE := 5000  # microseconds in a frame for building what comes near
 const FAR := 330.0  # how far the camera sees
-const STEP := 3.0  # between the points of its net
-const SEA := 25.0  # how far below an island the sea of cloud lies
 
 var atlas := Atlas.new()
 var me := Vector2.ZERO
@@ -29,7 +27,6 @@ var _lands := {}  # island -> its ground and all that stands on it
 var _glass := {}  # island -> its great window
 var _tiles := {}  # island -> the panes on its altars
 var _bridges := {}  # island -> the bridge that leads on from it
-var _fleece := {}  # island -> the clouds that float round it
 var _mist := {}  # island -> the cloud over it while it is closed
 var _daylight := {}
 var _open := 1
@@ -37,11 +34,8 @@ var _building := -1
 var _dim := -1  # see refresh()
 var _misty := -1
 var _figure: Hero
-var _sea: ShaderMaterial
-var _water: MeshInstance3D
-var _middle: Vector3  # the point the sea of cloud bends away from
+var _middle: Vector3  # of the islands in sight, for the sky
 var _gliding: Tween
-var _banks: MultiMeshInstance3D  # along the horizon
 var _pane: ShaderMaterial
 var _spent := 0.0
 var _frames := 0
@@ -135,13 +129,8 @@ func _ready() -> void:
 
 func _sky() -> void:
 	var env := Environment.new()
-	env.background_mode = Environment.BG_SKY
-	var sky := Sky.new()
-	_heaven = _builder.models.material("heaven", {"noise": _builder.models.picture("noise")})
+	env.background_mode = Environment.BG_COLOR
 	_air = env
-	sky.sky_material = _heaven
-	sky.radiance_size = Sky.RADIANCE_SIZE_32
-	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	env.fog_enabled = true
@@ -149,7 +138,6 @@ func _sky() -> void:
 	env.fog_depth_begin = 24
 	env.fog_depth_end = 150
 	env.fog_depth_curve = 2.4
-	env.fog_sky_affect = 0.0
 	# Only what is brighter than sunlit paper glows: lamps, lit windows, fire and beams.
 	env.glow_enabled = true
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
@@ -162,7 +150,7 @@ func _sky() -> void:
 	holder.environment = env
 	add_child(holder)
 	var sun := DirectionalLight3D.new()
-	sun.rotation = Vector3(-0.78, 0.75, 0)
+	sun.rotation = Vector3(-0.74, -1.2, 0)
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance = 42
@@ -171,84 +159,24 @@ func _sky() -> void:
 	_sun = sun
 	RenderingServer.global_shader_parameter_set("sun_way", sun.global_basis.z)
 
-	_sea = _builder.models.material("sea", {"noise": _builder.models.picture("noise"), "heaps": _builder.models.picture("heaps")})
-	_water = MeshInstance3D.new()
-	_water.mesh = _net()
-	_water.custom_aabb = AABB(Vector3(-FAR, -60, -FAR), Vector3(FAR, 60, FAR) * 2)
-	_water.material_override = _sea
-	add_child(_water)
-	_banks = _heap_up(_banks_far(), _cloud_material({"ring": 1.0}))
-	_banks.custom_aabb = _water.custom_aabb
-	add_child(_banks)
-	_airy.append_array([_heaven, _sea])
+	_heaven = _builder.models.material("heaven", {"noise": _builder.models.picture("noise"), "heaven_map": _builder.models.picture("heaven")})
+	var dome := MeshInstance3D.new()
+	var ball := SphereMesh.new()
+	ball.radius = FAR * 0.9
+	ball.height = FAR * 1.8
+	dome.mesh = ball
+	dome.extra_cull_margin = 16384
+	dome.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	dome.material_override = _heaven
+	add_child(dome)
+	_airy.append(_heaven)
 
 
-## A net of points for the sea of cloud, tight below the player and wide towards the horizon.
-func _net() -> ArrayMesh:
-	var at := PackedFloat32Array()
-	var wide := 0.0
-	while wide < FAR:
-		at.append(wide)
-		wide += STEP * maxf(1.0, wide / 50.0)
-	var line := at.duplicate()
-	line.reverse()
-	for i in line.size():
-		line[i] = -line[i]
-	line.resize(line.size() - 1)
-	line.append_array(at)
-	var n := line.size()
-	var verts := PackedVector3Array()
-	var index := PackedInt32Array()
-	for z in n:
-		for x in n:
-			verts.append(Vector3(line[x], 0, line[z]))
-			if x < n - 1 and z < n - 1:
-				var k := z * n + x
-				index.append_array([k, k + 1, k + n, k + 1, k + n + 1, k + n])
-	var arrays := []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = verts
-	arrays[Mesh.ARRAY_INDEX] = index
-	var out := ArrayMesh.new()
-	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return out
-
-
-func _cloud_material(values := {}) -> ShaderMaterial:
-	var m := _builder.models.material("cloud", {"heaps": _builder.models.picture("heaps"), "drift": 0.0 if Motion.still() else 1.0})
-	for key: String in values:
-		m.set_shader_parameter(key, values[key])
+func _cloud_material() -> ShaderMaterial:
+	var m := _builder.models.material("cloud", {"heaps": _builder.models.picture("heaps"), "heaven_map": _builder.models.picture("heaven"), "drift": 0.0 if Motion.still() else 1.0})
 	_airy.append(m)
 	_tint(m)
 	return m
-
-
-## Towers of cloud all along the horizon.
-func _banks_far() -> Array[Transform3D]:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 5
-	var out: Array[Transform3D] = []
-	for k in 32:
-		var way := Vector2.from_angle(TAU * k / 32.0 + rng.randf_range(-0.06, 0.06)) * rng.randf_range(150, 235)
-		var size := rng.randf_range(17, 34)
-		out.append(_heap_at(Vector3(way.x, -way.length_squared() / 2600.0 - 3.0, way.y), size, rng))
-	return out
-
-
-## Clouds that float beside an island, below its rim, so none of them hides a pane.
-func _make_fleece(i: int) -> MultiMeshInstance3D:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 900 + i
-	var land: Dictionary = Atlas.SPOTS[i]
-	var places: Array[Transform3D] = []
-	for k in 11:
-		var way: Vector2 = Vector2.from_angle(TAU * (k + rng.randf_range(-0.3, 0.3)) / 11.0) * (land.r + rng.randf_range(7, 34))
-		places.append(_heap_at(Vector3(land.at.x + way.x, land.h - rng.randf_range(8, 17), land.at.y + way.y), rng.randf_range(3.5, 8.5), rng))
-	# Larger ones stand in the sea of cloud below and break its surface.
-	for k in 13:
-		var way := Vector2.from_angle(k * 2.4) * rng.randf_range(16, 80)
-		places.append(_heap_at(Vector3(land.at.x + way.x, land.h - SEA + rng.randf_range(-1, 5), land.at.y + way.y), rng.randf_range(9, 17), rng))
-	return _heap_up(places, _cloud_material())
 
 
 func _heap_at(at: Vector3, size: float, rng: RandomNumberGenerator) -> Transform3D:
@@ -271,10 +199,13 @@ func _change_weather(slowly: bool) -> void:
 			_tint(m)
 		var tint := func(key: String) -> Color: return Color(from[key]).lerp(Color(to[key]), k)
 		_air.fog_light_color = tint.call("haze")
+		_air.background_color = tint.call("low")
+		for own: Dictionary in _builder.mats.values():
+			_haze(own)
 		_air.ambient_light_color = tint.call("fill")
 		_air.ambient_light_energy = lerpf(from.soft, to.soft, k)
-		for key: String in ["stars", "clear"]:
-			_sea.set_shader_parameter(key, lerpf(from.get(key, 0.0), to.get(key, 0.0), k))
+		for key: String in ["stars"]:
+			_heaven.set_shader_parameter(key, lerpf(from.get(key, 0.0), to.get(key, 0.0), k))
 		_air.fog_depth_begin = lerpf(from.get("near", 24.0), to.get("near", 24.0), k)
 		_air.fog_depth_end = lerpf(from.get("far", 150.0), to.get("far", 150.0), k)
 		_air.fog_depth_curve = lerpf(from.get("curve", 2.4), to.get("curve", 2.4), k)
@@ -286,11 +217,17 @@ func _change_weather(slowly: bool) -> void:
 		blend.call(1.0)
 
 
+## What a closed island fades into.
+func _haze(own: Dictionary) -> void:
+	for m: ShaderMaterial in own.values():
+		m.set_shader_parameter("haze", Color(_weather_from.haze).lerp(Color(_weather.haze), _weather_share))
+
+
 ## Dresses the sky or a cloud for the weather, which may be on its way to another.
 func _tint(m: ShaderMaterial) -> void:
 	if _weather.is_empty():
 		return
-	for key: String in ["top", "low", "haze", "cream", "rose", "shade", "deep", "glow"]:
+	for key: String in ["top", "low", "cream", "rose", "shade", "deep", "glow"]:
 		m.set_shader_parameter(key, Color(_weather_from[key]).lerp(Color(_weather[key]), _weather_share))
 	m.set_shader_parameter("dark", lerpf(_weather_from.get("stars", 0.0), _weather.get("stars", 0.0), _weather_share))
 
@@ -316,9 +253,7 @@ func _build(i: int) -> void:
 	add_child(_glass[i])
 	_mist[i] = _make_mist(i)
 	add_child(_mist[i])
-	_fleece[i] = _make_fleece(i)
-	_fewer(_fleece[i])
-	add_child(_fleece[i])
+	_fewer(_mist[i])
 	if i < atlas.bridges.size():
 		_bridges[i] = _builder.bridge(i)
 		add_child(_bridges[i])
@@ -334,7 +269,7 @@ func _keep_up() -> void:
 		return
 	for i: int in _lands.keys():
 		if absi(i - island) > SIGHT + 1:
-			for part: Dictionary in [_lands, _glass, _tiles, _mist, _fleece, _bridges]:
+			for part: Dictionary in [_lands, _glass, _tiles, _mist, _bridges]:
 				if part.has(i):
 					if part[i] is MultiMeshInstance3D:
 						_airy.erase(part[i].material_override)
@@ -355,16 +290,11 @@ func _arrive(slowly := true) -> void:
 	Sound.chapter(Isles.chapter(island))
 	atlas.stand_on(island, _open)
 	var land: Dictionary = Atlas.SPOTS[island]
-	# Whole steps of the net keep its points in place. Height and bend follow without a jump.
-	_water.position.x = snappedf(land.at.x, STEP)
-	_water.position.z = snappedf(land.at.y, STEP)
 	var from := _middle
-	var to := Vector3(land.at.x, land.h - SEA, land.at.y)
+	var to := Vector3(land.at.x, land.h, land.at.y)
 	var glide := func(k: float) -> void:
 		_middle = from.lerp(to, k)
-		_water.position.y = _middle.y
-		_banks.position.y = _middle.y
-		_sea.set_shader_parameter("middle", _middle)
+		_heaven.set_shader_parameter("middle", _middle)
 	if _gliding:
 		_gliding.kill()
 	if slowly:
@@ -404,10 +334,10 @@ func _make_mist(i: int) -> MultiMeshInstance3D:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 60 + i
 	var places: Array[Transform3D] = []
-	var count := int(Atlas.SPOTS[i].r * 3.4)
+	var count := int(Atlas.SPOTS[i].r * 1.7)
 	for k in count:
-		var way := Vector2.from_angle(k * 2.4) * sqrt(float(k) / count) * float(Atlas.SPOTS[i].r) * 1.02
-		places.append(_heap_at(Vector3(way.x, rng.randf_range(-0.2, 1.2), way.y), rng.randf_range(2.0, 3.4), rng))
+		var way := Vector2.from_angle(k * 2.4) * sqrt(float(k) / count) * float(Atlas.SPOTS[i].r) * 1.1
+		places.append(_heap_at(Vector3(way.x, rng.randf_range(-1.6, 0.4), way.y), rng.randf_range(1.8, 3.4), rng))
 	return _heap_up(places, _cloud_material())
 
 
@@ -508,15 +438,14 @@ func set_quality(q: String) -> void:
 	MeshKit.fine = q != "battery"
 	_builder.set_wind(0.0 if Motion.still() else 1.0)
 	for m in _airy:
-		if m != _heaven:
-			m.set_shader_parameter("drift", 0.0 if Motion.still() else 1.0)
+		m.set_shader_parameter("drift", 0.0 if Motion.still() else 1.0)
 	var port := get_viewport()
 	port.scaling_3d_scale = 0.6 if q == "battery" else 1.0
 	port.msaa_3d = {"battery": Viewport.MSAA_DISABLED, "balanced": Viewport.MSAA_2X, "best": Viewport.MSAA_4X}[q]
 	_sun.shadow_enabled = q != "battery"
 	set_bloom(q != "battery")
 	set_relief({"battery": 0.0, "balanced": 8.0, "best": 14.0}[q])
-	for part: MultiMeshInstance3D in _fleece.values() + [_banks]:
+	for part: MultiMeshInstance3D in _mist.values():
 		_fewer(part)
 	for i: int in _lands:
 		_thin_out(_lands[i])
@@ -632,6 +561,11 @@ func lift_mist(k: float, i: int) -> void:
 		(_mist[i].material_override as ShaderMaterial).set_shader_parameter("show", 1.0 - k)
 		_mist[i].position = Vector3(Atlas.SPOTS[i].at.x, Atlas.SPOTS[i].h + k * 3.0, Atlas.SPOTS[i].at.y)
 		_mist[i].scale = Vector3(1 + 0.35 * k, 1, 1 + 0.35 * k)
+	if _builder.mats.has(i):
+		if not _weather.is_empty():
+			_haze(_builder.mats[i])
+		for m: ShaderMaterial in _builder.mats[i].values():
+			m.set_shader_parameter("veil", 0.8 * (1.0 - k))
 	if _bridges.has(i - 1):
 		_show_bridge(k, i - 1)
 

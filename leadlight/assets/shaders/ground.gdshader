@@ -59,8 +59,8 @@ void fragment() {
 	vec3 n = texture(noise, spot.xz * 0.05).rgb;
 	t = mix(t, vec3(0.42 + 0.3 * t.g, t.g, 0.0), snow);
 	float tone = t.r * 0.85 + t.g * 0.35 + (far.g - 0.5) * 0.7;
-	vec3 c = mix(low * vec3(0.62, 0.7, 0.7), low, smoothstep(0.1, 0.42, tone));
-	c = mix(c, high, smoothstep(0.48, 1.15, tone));
+	vec3 c = mix(low * vec3(0.84, 0.88, 0.8), low, smoothstep(0.1, 0.42, tone));
+	c = mix(c, high, smoothstep(0.38, 1.05, tone));
 	c = mix(c, petals, smoothstep(0.35, 0.6, t.b) * step(0.5, n.g));
 	vec2 away = (map.rg - 0.5) * 2.0;
 	float near = away.r + (n.g - 0.5) * 0.5 + (t.r - 0.5) * 0.5;
@@ -84,7 +84,7 @@ void fragment() {
 	NORMAL = normalize(mix(NORMAL, bent, smoothstep(0.9, 1.0, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y)));
 	c *= mix(vec3(0.42, 0.46, 0.6), vec3(1.0), mix(1.0, sunny, level));
 	ALBEDO = dim(c);
-	EMISSION = c * vec3(1.0, 0.55, 0.27) * map.a * lamps;
+	EMISSION = veiled(c * vec3(1.0, 0.55, 0.27) * map.a * lamps);
 	ROUGHNESS = 1.0;
 }
 

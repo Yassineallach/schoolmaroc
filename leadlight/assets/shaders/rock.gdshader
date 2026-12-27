@@ -62,7 +62,7 @@ void fragment() {
 	c = mix(c, grass * mix(0.55 + 0.9 * fur.r, 1.0 + 0.2 * fur.g, snow), moss * smoothstep(0.6, 0.72, grown + 0.16 * snow));
 	c *= hollow;
 	ALBEDO = dim(c);
-	EMISSION = c * lamplight(place);
+	EMISSION = veiled(c * lamplight(place));
 	ROUGHNESS = 1.0;
 }
 

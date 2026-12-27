@@ -8,7 +8,7 @@ The island models are CC0 1.0 (public domain). Credit is not required, and is gi
 | `village.glb`, `brick*`, `plaster`, `stone_trim`, `tiles`, `wood`, `vine` | [Medieval Village MegaKit](https://quaternius.com/packs/medievalvillagemegakit.html) | Quaternius |
 | `props.glb`, `furniture`, `metal` | [Fantasy Props MegaKit](https://opengameart.org/content/fantasy-props-megakit) | Quaternius |
 
-`dressed`, `slate` and `plank` are recoloured from those pictures. `noise`, `heaps`, `clouds.glb`, `cobble` and
+`dressed`, `slate` and `plank` are recoloured from those pictures. `noise`, `heaven`, `heaps`, `clouds.glb`, `cobble` and
 `grass_blade` were made for this game, and so were `story.glb` and `story_*` (`tools/models/story.py` and `story_paint.py`). The materials and islands are its own too.
 
 The hero is this game's own. How he breathes and sways while he stands is adapted from the motion capture `Neutral_ID` of the

@@ -64,18 +64,18 @@ func _ready() -> void:
 		lamp.omni_range = 2.4
 		add_child(lamp)
 	var models := Models.new()
-	var clouds := models.material("sea", {"noise": noise, "heaps": models.picture("heaps")})
+	var heaven := models.material("heaven", {"noise": noise, "heaven_map": models.picture("heaven")})
 	var sky: Dictionary = Isles.SKIES.noon
-	for key: String in ["top", "low", "cream", "rose", "shade", "deep", "glow", "haze"]:
-		clouds.set_shader_parameter(key, Color(sky[key]))
-	var sea := MeshInstance3D.new()
-	sea.mesh = PlaneMesh.new()
-	sea.mesh.size = Vector2(420, 420)
-	sea.mesh.subdivide_width = 160
-	sea.mesh.subdivide_depth = 160
-	sea.material_override = clouds
-	sea.position.y = -22
-	add_child(sea)
+	for key: String in ["top", "low", "cream", "rose", "shade", "deep", "glow"]:
+		heaven.set_shader_parameter(key, Color(sky[key]))
+	var dome := MeshInstance3D.new()
+	var ball := SphereMesh.new()
+	ball.radius = 90
+	ball.height = 180
+	dome.mesh = ball
+	dome.extra_cull_margin = 16384
+	dome.material_override = heaven
+	add_child(dome)
 	var hero := Hero.new(models)
 	hero.position = Vector3(1.35, 0.13, 3.1)
 	hero.rotation.y = 0.5

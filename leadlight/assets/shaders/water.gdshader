@@ -51,7 +51,7 @@ void fragment() {
 		discard;
 	}
 	ALBEDO = dim(c);
-	EMISSION = dim(c) * (hot ? 0.75 : 0.12) + (hot ? flare(c) * 0.9 * bloom : vec3(0.0));
+	EMISSION = veiled(dim(c) * (hot ? 0.75 : 0.12) + (hot ? flare(c) * 0.9 * bloom : vec3(0.0)));
 	ROUGHNESS = 1.0;
 }
 
