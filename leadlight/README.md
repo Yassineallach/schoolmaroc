@@ -159,7 +159,7 @@ is `com.mardev.glazaria`. It cannot change after publishing.
 - Sounds, and the music of the first chapter: `python3 tools/audio/synth.py assets/audio` (needs numpy and ffmpeg).
 - Music of the later chapters: `python3 tools/audio/music.py assets/audio`, or with the numbers of a few. Every track
   keeps to the notes of D major, because the bells and chords of the game have to fit all of them.
-- Icon: `python3 tools/icon/draw.py` (needs Pillow).
+- Icon, splash and `store/icon-512.png` for Google Play: `python3 tools/icon/draw.py` (needs Pillow, numpy and Chromium).
 - Glass texture, wood and the props on the bench: `python3 tools/bench/draw.py`, or with the
   names of a few (needs numpy and Pillow).
 - Palettes: `python3 tools/bench/palettes.py` measures how far apart the colours stay for people with
