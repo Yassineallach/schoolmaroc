@@ -4,6 +4,7 @@ render_mode cull_disabled, specular_disabled;
 #include "paint.gdshaderinc"
 #include "wind.gdshaderinc"
 #include "lamp.gdshaderinc"
+#include "see.gdshaderinc"
 uniform sampler2D skin : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec3 low : source_color = vec3(1.0);
 uniform vec3 high : source_color = vec3(1.0);
@@ -17,7 +18,7 @@ void vertex() {
 
 void fragment() {
 	vec4 t = texture(skin, UV, -0.7);
-	if (t.a < 0.36) {
+	if (t.a < 0.36 || (!IN_SHADOW_PASS && gone(VERTEX, FRAGCOORD.xy, VIEW_MATRIX, INV_VIEW_MATRIX))) {
 		discard;
 	}
 	if (!FRONT_FACING) {

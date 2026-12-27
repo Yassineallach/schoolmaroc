@@ -18,7 +18,9 @@ var mats := {}  # island -> its materials by name
 signal _go_on
 const AIRY := ["puff", "flame", "flag", "clay"]  # these cast no shadow; for tiles the boards below them do
 const HURRY := 1 << 50
+const CELL := 0.8
 var _until := 0  # when the work has to pause, in microseconds
+var tops := {}  # island -> how high things reach on each square of CELL metres
 var _wind := 1.0
 var _loose: Array = []  # moving parts of the island being built, as [place, how it moves, kits, places]
 
@@ -62,6 +64,7 @@ func land(i: int) -> Node3D:
 	await _breathe()
 	mats[i] = models.set_for(i)
 	_blow(i)
+	tops[i] = {}
 	var root := Node3D.new()
 	root.add_child(await _ground(i))
 	await _breathe()
@@ -92,7 +95,9 @@ func land(i: int) -> Node3D:
 		await Mason.new(self, atlas.plots[i]).build(root, kits, places, town, rng)
 	for id: String in kits:
 		if not kits[id].is_empty():
-			await _aside(kits[id].fold)
+			await _aside(func() -> void:
+				kits[id].fold()
+				_measure(i, kits[id].corners()))
 			await _breathe()
 			var m: MeshInstance3D = kits[id].node(mats[i][id])
 			if id in AIRY:
@@ -102,6 +107,10 @@ func land(i: int) -> Node3D:
 	for id: String in places:
 		var list: Array[Transform3D] = []
 		list.assign(places[id])
+		if not id.begins_with("Grass"):
+			var box := models.mesh(id.get_slice(" ", 0)).get_aabb()
+			for at in list:
+				_measure_box(i, at * box)
 		root.add_child(models.many(id, list, mats[i], not NO_SHADOW.any(func(n: String) -> bool: return id.begins_with(n))))
 		await _breathe()
 	if not town.is_empty():
@@ -134,6 +143,7 @@ func _hang(root: Node3D, i: int) -> void:
 		for id: String in part[2]:
 			var kit: MeshKit = part[2][id]
 			if not kit.is_empty():
+				_measure(i, kit.corners())
 				kit.shift(back)
 				await _aside(kit.fold)
 				await _breathe()
@@ -161,15 +171,44 @@ func _settle(root: Node3D, i: int, town: Dictionary) -> void:
 		for id: String in town:
 			for each: Array in town[id]:
 				for part: Dictionary in models.parts(id):
-					cluster.add(part, each[0], each[1]))
+					cluster.add(part, each[0], each[1])
+		for kind: String in cluster.kinds():
+			_measure(i, cluster.corners(kind)))
 	for kind: String in cluster.kinds():
 		await _breathe()
 		root.add_child(cluster.node(kind, mats[i][{"MI_Plaster": "tinted", "MI_RoundTiles": "tiled"}.get(kind, kind)]))
 
 
+## Notes how high the triangles of a mesh reach.
+func _measure(i: int, corners: PackedVector3Array) -> void:
+	var own: Dictionary = tops[i]
+	for k in range(0, corners.size() - 2, 3):
+		var a := corners[k]
+		var b := corners[k + 1]
+		var c := corners[k + 2]
+		var top := maxf(a.y, maxf(b.y, c.y))
+		var to_x := floori(maxf(a.x, maxf(b.x, c.x)) / CELL)
+		var to_z := floori(maxf(a.z, maxf(b.z, c.z)) / CELL)
+		for x in range(floori(minf(a.x, minf(b.x, c.x)) / CELL), to_x + 1):
+			for z in range(floori(minf(a.z, minf(b.z, c.z)) / CELL), to_z + 1):
+				var cell := Vector2i(x, z)
+				if top > own.get(cell, -INF):
+					own[cell] = top
+
+
+func _measure_box(i: int, box: AABB) -> void:
+	var own: Dictionary = tops[i]
+	# Crowns and rocks are round.
+	box = AABB(box.position + box.size * Vector3(0.12, 0, 0.12), box.size * Vector3(0.76, 1, 0.76))
+	for x in range(floori(box.position.x / CELL), floori(box.end.x / CELL) + 1):
+		for z in range(floori(box.position.z / CELL), floori(box.end.z / CELL) + 1):
+			own[Vector2i(x, z)] = maxf(own.get(Vector2i(x, z), -INF), box.end.y)
+
+
 ## The materials of an island that is gone.
 func forget(i: int) -> void:
 	mats.erase(i)
+	tops.erase(i)
 
 
 func _v(p: Vector2, y: float) -> Vector3:

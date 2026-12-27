@@ -4,6 +4,9 @@ shader_type spatial;
 render_mode specular_disabled;
 #include "paint.gdshaderinc"
 #include "lamp.gdshaderinc"
+#ifdef SEE
+#include "see.gdshaderinc"
+#endif
 #include "relief.gdshaderinc"
 #include "turf.gdshaderinc"
 uniform sampler2D high : filter_linear_mipmap, repeat_enable;
@@ -27,6 +30,11 @@ void vertex() {
 }
 
 void fragment() {
+#ifdef SEE
+	if (!IN_SHADOW_PASS && gone(VERTEX, FRAGCOORD.xy, VIEW_MATRIX, INV_VIEW_MATRIX)) {
+		discard;
+	}
+#endif
 	// The core of a cliff gets darker on its way down.
 	vec2 own = mix(COLOR.rg, vec2(mix(0.6, 0.22, smoothstep(0.0, 0.7, UV.x / max(UV.y, 0.01))), 0.0), plain);
 	vec3 a = abs(up_);

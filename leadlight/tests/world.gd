@@ -31,6 +31,7 @@ func _run() -> void:
 	_cut()
 	await _stream()
 	await _moves()
+	_clear()
 	_hero()
 	_springs()
 	print("world: %d passed, %d failed" % [passed, failed])
@@ -418,6 +419,47 @@ func _moves() -> void:
 		w.visit(each[0])
 		w.need(30)
 		check(is_equal_approx(w._builder.mats[30].aurora.get_shader_parameter("lit"), each[1]), "northern lights at island %d" % (each[0] + 1))
+
+
+## Whatever hides the player is cut away, and the camera looks over a hill.
+func _clear() -> void:
+	var w: World = get_tree().root.get_node("Main").world
+	var solid: Shader = w._builder.models._shaders.prop
+	var look := func(i: int, at: Vector2, yaw: float) -> void:
+		w.visit(i)
+		w.need(i)
+		w.me = at
+		w._place()
+		w._yaw = yaw
+		w._open_until.clear()
+		for k in 3:
+			w._look(1.0)
+			w._looked = 1.0
+			w._clear_view(1.0)
+	var brick := func(i: int) -> Shader: return w._builder.mats[i].brick.shader
+	look.call(0, w.atlas.windows[0] + Vector2(0, -1.5), 0.0)
+	check(w._see == 1.0 and brick.call(0) != solid, "the great window opens for the player behind it")
+	check(w._builder.mats[0].brick.get_shader_parameter("skin") != null, "brick keeps its picture when it is cut")
+	w._dive = 1.0
+	w._clear_view(1.0)
+	check(w._see == 0.0, "nothing is cut away on the way to an altar")
+	w._dive = 0.0
+	look.call(0, w.atlas.windows[0] + Vector2(0, 3.0), 0.0)
+	check(w._see == 0.0 and brick.call(0) == solid, "nothing is cut away in front of the window")
+	var tops: Dictionary = w._builder.tops[0]
+	check(tops.values().max() > Atlas.SPOTS[0].h + 4.0, "the heights of the first island are known")
+	var hills := 0
+	for id: String in Levels.by_island[14]:
+		look.call(14, w.atlas.before(id), 0.8)
+		var from := w._figure.position + Vector3(0, World.CHEST, 0)
+		var free := true
+		for k in range(1, 15):
+			var p := from + (w._camera.position - from) * k / 60.0
+			free = free and w.atlas.height(Vector2(p.x, p.z)) < p.y
+		check(free or w._pitch_now > 1.2, "no terrace of island 15 stands before the player at " + id)
+		hills += int(w._pitch_now > w._pitch + 0.01)
+	check(hills > 0, "the camera rises behind a terrace")
+	w._yaw = 0.0
 
 
 ## Each thing he does has its clip, and reduced motion leaves him standing.

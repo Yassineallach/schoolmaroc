@@ -25,6 +25,7 @@ const LEAFY: Array[String] = ["Story_Leaf", "Story_Bloom", "Story_Shrub", "Story
 
 var _meshes := {}
 var _parts := {}
+var _crowns := {}  # model -> middle and reach of its leaves
 var _cores := {}
 var _pictures := {}
 var _shaders := {}
@@ -73,6 +74,18 @@ func material(shader: String, values := {}) -> ShaderMaterial:
 	for key: String in values:
 		m.set_shader_parameter(key, values[key])
 	return m
+
+
+## Lets the camera look through the solid things of an island, or not. Phones draw them faster when nothing can be cut away.
+func see_through(mats: Dictionary, on: bool) -> void:
+	for id: String in ["prop", "rock"]:
+		if not _shaders.has(id + " see"):
+			var open := Shader.new()
+			open.code = (_shaders[id] as Shader).code.replace("render_mode", "#define SEE\nrender_mode").replace("#include \"", "#include \"res://assets/shaders/")
+			_shaders[id + " see"] = open
+		for m: ShaderMaterial in mats.values():
+			if m.shader == _shaders[id if on else id + " see"]:
+				m.shader = _shaders[id + " see" if on else id]
 
 
 ## Another material like this one. ShaderMaterial.duplicate() would reset every Color kept in a vec3, in the original too.
@@ -196,6 +209,23 @@ func _core(id: String) -> ArrayMesh:
 	return _cores[id]
 
 
+## Where the leaves of a tree are, seen from above, and how wide they reach.
+func _crown(id: String) -> Vector3:
+	if not id.begins_with("Story_"):
+		return Vector3.ZERO
+	if not _crowns.has(id):
+		_crowns[id] = Vector3.ZERO
+		for s in mesh(id).get_surface_count():
+			if mesh(id).surface_get_material(s).resource_name in ["Story_Leaf", "Story_Fir"]:
+				var corners: PackedVector3Array = mesh(id).surface_get_arrays(s)[Mesh.ARRAY_VERTEX]
+				var box := AABB(corners[0], Vector3.ZERO)
+				for v in corners:
+					box = box.expand(v)
+				var middle := box.get_center()
+				_crowns[id] = Vector3(middle.x, middle.z, (box.size.x + box.size.z) / 4)
+	return _crowns[id]
+
+
 ## One model in many places. Places are transforms, each with a number from 0 to 1 that varies its colour.
 func many(id: String, places: Array[Transform3D], mats: Dictionary, shadow := true) -> MultiMeshInstance3D:
 	var shape := _dressed(id, mats)
@@ -206,11 +236,12 @@ func many(id: String, places: Array[Transform3D], mats: Dictionary, shadow := tr
 	mm.use_colors = id.begins_with("Story_")
 	mm.mesh = shape
 	mm.instance_count = places.size()
+	var crown := _crown(id.get_slice(" ", 0))
 	for k in places.size():
 		mm.set_instance_transform(k, places[k])
 		if mm.use_colors:
 			mm.set_instance_color(k, Color.WHITE)
-		mm.set_instance_custom_data(k, Color(fposmod(places[k].origin.x * 7.31 + places[k].origin.z * 3.17, 1.0), 0, 0))
+		mm.set_instance_custom_data(k, Color(fposmod(places[k].origin.x * 7.31 + places[k].origin.z * 3.17, 1.0), crown.x, crown.y, crown.z))
 	var out := MultiMeshInstance3D.new()
 	out.name = id
 	out.multimesh = mm

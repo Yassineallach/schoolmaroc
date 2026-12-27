@@ -4,6 +4,9 @@ render_mode specular_disabled;
 #include "paint.gdshaderinc"
 #include "sway.gdshaderinc"
 #include "lamp.gdshaderinc"
+#ifdef SEE
+#include "see.gdshaderinc"
+#endif
 #include "relief.gdshaderinc"
 uniform sampler2D skin : source_color, filter_linear_mipmap, repeat_enable;
 uniform vec3 tint = vec3(1.0);
@@ -25,6 +28,11 @@ void vertex() {
 }
 
 void fragment() {
+#ifdef SEE
+	if (!IN_SHADOW_PASS && gone(VERTEX, FRAGCOORD.xy, VIEW_MATRIX, INV_VIEW_MATRIX)) {
+		discard;
+	}
+#endif
 	vec2 uv = UV * size;
 	float hollow = 1.0;
 	vec3 side = vec3(0.0);

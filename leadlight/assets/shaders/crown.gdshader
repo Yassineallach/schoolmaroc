@@ -5,6 +5,7 @@ render_mode cull_disabled, specular_disabled, skip_vertex_transform;
 #include "paint.gdshaderinc"
 #include "wind.gdshaderinc"
 #include "lamp.gdshaderinc"
+#include "see.gdshaderinc"
 uniform sampler2D skin : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec3 low : source_color;
 uniform vec3 high : source_color;
@@ -20,6 +21,7 @@ global uniform vec3 sun_way;
 uniform float warm = 0.0;  // how much the sunny side takes the colour of the sun
 uniform float twigs = 0.0;  // 1 for firs, whose picture has the wood in its blue
 varying vec4 own;
+varying float missing;
 varying float flower;
 varying vec2 spin;  // the turn of a puff, or where the core of a crown takes its leaves from
 
@@ -42,11 +44,23 @@ void vertex() {
 	VERTEX = mix(at.xyz, heart, max(mix(0.66, 0.88, round_) * puffs, 0.7 * twigs));
 	NORMAL = out_;
 	own.a = INSTANCE_CUSTOM.r;
+	// Two balls as large as the crown. The model's own data tell where its middle is and how wide it reaches.
+	vec4 it = INSTANCE_CUSTOM;
+	vec3 ball = vec3(mix(vec2(2.4, 4.3), vec2(0.4), round_), it.a * 0.95);
+	float size = length(MODEL_MATRIX[1].xyz);
+	missing = 0.0;
+	if (!IN_SHADOW_PASS && see_at.w > 0.0) {
+		missing = max(hides((MODELVIEW_MATRIX * vec4(it.g, ball.x, it.b, 1.0)).xyz, ball.z * size, VIEW_MATRIX),
+				hides((MODELVIEW_MATRIX * vec4(it.g, ball.y, it.b, 1.0)).xyz, ball.z * size, VIEW_MATRIX));
+		missing *= smoothstep(0.2, 0.7, (MODEL_MATRIX * vec4(0.0, ball.y + ball.z * 0.6, 0.0, 1.0)).y - see_at.y);
+		// A tree beside the camera may have its middle behind it.
+		missing = max(missing, see_at.w * smoothstep(0.42, 0.3, at.z / (VIEW_MATRIX * vec4(see_at.xyz, 1.0)).z));
+	}
 }
 
 void fragment() {
 	vec4 t = own.g > 0.5 ? texture(skin, UV, -0.8) : vec4(mix(texture(skin, spin).rgb, vec3(0.16), twigs), 1.0);
-	if (t.a < 0.4) {
+	if (t.a < 0.4 || missing > grit(FRAGCOORD.xy)) {
 		discard;
 	}
 	// The normals belong to the crown and not to the leaf, so they must not turn with it.

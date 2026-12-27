@@ -87,7 +87,9 @@ func build(root: Node3D, kits: Dictionary, places: Dictionary, town: Dictionary,
 			along[kind].call(line)
 			await _b._breathe()
 	if not _rocks.is_empty():
-		await _b._aside(_rocks.fold)
+		await _b._aside(func() -> void:
+			_rocks.fold()
+			_b._measure(_plot.island, _rocks.corners()))
 		root.add_child(_grass.node(_b.mats[_plot.island].ground, false))
 		root.add_child(_rocks.node(_rock()))
 	if _drops:

@@ -13,6 +13,7 @@ const FIND_RANGE := 3.4
 const SIGHT := 2  # islands to be seen before and behind the player
 const SLICE := 5000  # microseconds in a frame for building what comes near
 const FAR := 330.0  # how far the camera sees
+const CHEST := 1.0  # the height of what must never be hidden, over his feet
 
 var atlas := Atlas.new()
 var me := Vector2.ZERO
@@ -37,6 +38,7 @@ var _figure: Hero
 var _middle: Vector3  # of the islands in sight, for the sky
 var _gliding: Tween
 var _pane: ShaderMaterial
+var _lead: ShaderMaterial
 var _spent := 0.0
 var _frames := 0
 var _camera: Camera3D
@@ -80,11 +82,18 @@ var _press := Vector2.ZERO
 var _dragging := false
 var _fingers := {}
 var _pinch := 0.0
+var _hill := 0.0  # how steeply the camera has to look down to see over the hill in front of the player
+var _pitch_now := 0.72
+var _see := 0.0  # how far things in front of him are cut away
+var _in_way := false
+var _open_until := {}  # island -> when nothing on it has to be cut away any more
+var _looked := 0.0  # seconds since it was last worked out
 
 
 func _ready() -> void:
 	_builder = IslandBuilder.new(atlas)
 	_pane = _builder.models.material("pane", {"grain": Kit.GRAIN})
+	_lead = _builder.models.material("pane", {"plain": 1.0})
 	_sky()
 	_figure = Hero.new(_builder.models)
 	add_child(_figure)
@@ -125,6 +134,9 @@ func _ready() -> void:
 	_place()
 	_focus = _figure.position
 	_look(1.0)
+	# Drawn like this once at the start, or the first tree in the way would make the phone stutter.
+	_builder.models.see_through(_builder.mats[island], true)
+	_looked = -0.5
 
 
 func _sky() -> void:
@@ -734,7 +746,7 @@ func _build_glass(i: int) -> void:
 		var y0 := 0.35 + v0 * s.y
 		var y1 := 0.35 + v1 * s.y
 		lead.quad(at + Vector3(-a, y0, 0), at + Vector3(a, y0, 0), at + Vector3(b, y1, 0), at + Vector3(-b, y1, 0), metal)
-	for part: Array in [[kit, _pane], [lead, IslandBuilder.glow_material()]]:
+	for part: Array in [[kit, _pane], [lead, _lead]]:
 		var m: MeshInstance3D = part[0].node()
 		m.material_override = part[1]
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -755,6 +767,63 @@ func _process(dt: float) -> void:
 		_steer(dt)
 		_keep_pace(dt)
 	_look(1.0 - exp(-dt * 5))
+	_clear_view(dt)
+
+
+## Looks a few times a second whether something hides the player, and cuts it away or looks over it.
+func _clear_view(dt: float) -> void:
+	_looked += dt
+	if _looked > 0.15:
+		_looked = 0.0
+		_in_way = false
+		for i: int in _lands:
+			if _blocks(i):
+				_open_until[i] = Moving.clock + 0.7
+			var here: bool = _open_until.get(i, 0.0) > Moving.clock
+			_in_way = _in_way or here
+			# What was cut has to fade back first.
+			if here or _see <= 0.0:
+				_builder.models.see_through(_builder.mats[i], here)
+		_hill = _over_hill()
+	_see = move_toward(_see, float(_in_way) * (1.0 - smoothstep(0.1, 0.5, _dive)), 1.0 if Motion.still() else dt * 4.0)
+	var at := _watch if _watching else _figure.position + Vector3(0, CHEST, 0)
+	RenderingServer.global_shader_parameter_set("see_at", Vector4(at.x, at.y, at.z, _see))
+
+
+## Whether something on an island hides the player, or stands right before the camera.
+func _blocks(i: int) -> bool:
+	var tops: Dictionary = _builder.tops[i]
+	var at := _watch if _watching else _figure.position + Vector3(0, CHEST, 0)
+	var way := _camera.position - at
+	var side := _camera.basis.x
+	var n := ceili(Vector2(way.x, way.z).length() / IslandBuilder.CELL)
+	var last := Vector2i(1 << 20, 0)
+	for k in range(1, n):
+		var t := float(k) / n
+		var near := way.length() * (1.0 - t)
+		var p := at + way * t
+		# Close to the camera the whole picture counts, farther away only what covers him.
+		var wide := near * 0.7 if t > 0.64 else 0.4
+		var low := maxf(p.y - (near * 0.35 if t > 0.64 else 0.3), at.y + 0.3)
+		var steps := ceili(wide / IslandBuilder.CELL)
+		for s in range(-steps, steps + 1):
+			var q := p + side * (s * wide / steps)
+			var cell := Vector2i(floori(q.x / IslandBuilder.CELL), floori(q.z / IslandBuilder.CELL))
+			if cell != last and tops.get(cell, -INF) > low:
+				return true
+			last = cell
+	return false
+
+
+func _over_hill() -> float:
+	var out := 0.0
+	if _watching:
+		return out
+	var way := Vector2(0, 1).rotated(-_yaw)
+	var from := _figure.position.y + CHEST
+	for k in range(1, 16):
+		out = maxf(out, atan2(atlas.height(me + way * k) + 0.5 - from, k))
+	return minf(out, 1.25)
 
 
 ## On balanced quality a phone that falls behind loses the depth of its surfaces and the sculpted rocks,
@@ -871,7 +940,8 @@ func _look(k: float) -> void:
 	if steady:
 		return
 	_focus = _focus.lerp(_watch if _watching else _figure.position + lead - Vector3(0, _leap(), 0), k)
-	var back := Vector3(0, sin(_pitch), cos(_pitch)).rotated(Vector3.UP, _yaw)
+	_pitch_now = lerpf(_pitch_now, maxf(_pitch, _hill), k * 0.6 if k < 1.0 else 1.0)
+	var back := Vector3(0, sin(_pitch_now), cos(_pitch_now)).rotated(Vector3.UP, _yaw)
 	_aside = lerpf(_aside, 1.0 if beside else 0.0, k)
 	_camera.h_offset = -_aside * _distance * 0.27
 	_back = lerpf(_back, _step_back, k)

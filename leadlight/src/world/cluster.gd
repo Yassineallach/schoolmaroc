@@ -31,6 +31,15 @@ func kinds() -> Array:
 	return _parts.keys()
 
 
+## Three for each triangle.
+func corners(kind: String) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var verts: PackedVector3Array = _parts[kind].verts
+	for k: int in _parts[kind].index:
+		out.append(verts[k])
+	return out
+
+
 func node(kind: String, own: Material) -> MeshInstance3D:
 	var p: Dictionary = _parts[kind]
 	var arrays := []

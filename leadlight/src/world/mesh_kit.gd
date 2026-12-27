@@ -15,6 +15,10 @@ func is_empty() -> bool:
 	return _verts.is_empty()
 
 
+func corners() -> PackedVector3Array:
+	return _verts
+
+
 static func material() -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.vertex_color_use_as_albedo = true
