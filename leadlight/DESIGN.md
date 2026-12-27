@@ -43,7 +43,7 @@ sound, wording and the art of the bench are original. The island models are CC0 
 | Eight colours of glass in four palettes | They are content: the player's glass. Clear keeps its colours at least 12 apart (OKLab x 100) for every kind of colour blindness; Jewel falls to 2.4. The interface never uses them. |
 | Grenze Gotisch for titles | A blackletter hybrid, the lettering of old window inscriptions. |
 | Alegreya Sans for text | Drawn for long reading, warm, and clear at small sizes. |
-| The app icon is one wren of leaded glass before a sun of amber panes | Other stained glass games show dark windows of many small pieces. One bright bird with a large eye still reads at 48 pixels, and the wren is a pane in the game. |
+| The app icon is one flower of leaded glass in a Gothic quatrefoil with a pale rim, on night blue | It shows what the game is about, a finished window, as one jewel. A bird or the hero would promise another game. The pale rim keeps its shape at 48 pixels. |
 | Lead line as the motif | Dark came with a thin highlight frames the board, the samples and the window art. |
 | Small cut corners | Cut material, not plastic. Rules and the name of a pane are written on scrolls, so they never look like tools. |
 | Mistakes wait 0.45 s and leave with the next touch | A half-done stroke is never scolded. Only work that no further lead can repair is marked. |

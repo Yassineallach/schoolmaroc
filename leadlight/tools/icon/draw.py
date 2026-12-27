@@ -1,6 +1,6 @@
-"""Draws the wren of the app icon: Android layers and splash into assets/icon, the store icon into store.
+"""Draws the glass flower of the app icon: Android layers and splash into assets/icon, the store icon into store.
 
-Needs Pillow, numpy and a Chromium, whose path goes in CHROME.
+Needs Pillow, numpy, shapely and a Chromium, whose path goes in CHROME.
 """
 import base64
 import io
@@ -11,25 +11,18 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
+from shapely.affinity import rotate, translate
+from shapely.geometry import Point, Polygon, box
+from shapely.ops import unary_union
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "assets/icon"
 CHROME = os.environ.get("CHROME", "/opt/pw-browsers/chromium")
-LEAD, SHINE = "#141a24", "#8fa0b4"
-BLUE, TEAL, LIME, RED, IVORY, ORANGE = "#2563e0", "#14b1b7", "#7fd23a", "#f0363c", "#fff3d8", "#ff8a1f"
-SUN = "#ffd84a", "#ffb01f"
-
-BODY = "M 296 424 C 350 276 490 196 640 212 C 796 232 866 356 860 500 C 850 734 704 884 500 884 C 300 884 178 764 184 604 C 188 524 236 476 296 424 Z"
-TAIL = "M 296 424 L 92 352 L 66 506 L 190 580 Z"
-TAIL_TIP = "M 296 424 L 196 186 L 92 352 Z"
-BEAK = "M 842 384 C 890 400 940 430 978 470 C 940 505 895 530 850 540 C 866 490 864 434 842 384 Z"
-CAP = "M 200 430 L 296 424 C 410 486 520 440 588 344 C 640 286 740 268 900 330 L 900 120 L 200 120 Z"
-FACE = "M 532 408 C 556 388 574 366 588 344 C 640 286 740 268 900 330 L 900 590 C 780 650 590 620 532 408 Z"
-BREAST = "M 532 408 C 590 620 780 650 900 590 L 900 800 L 480 960 C 650 830 640 580 532 408 Z"
-BACK = "M 100 424 L 296 424 C 380 470 460 458 532 408 C 640 580 650 830 480 960 L 100 960 Z"
-WING = "M 456 540 C 552 548 584 640 532 716 C 470 800 340 790 244 704 C 286 690 296 656 318 610 C 346 560 392 534 456 540 Z"
-FEATHER = "M 244 704 C 340 724 452 700 552 610"
+LEAD, SHINE, RIM = "#141a24", "#8fa0b4", "#fff8e6"
+RUBY, AMBER, EMBER = ("#f0363c", "#d11f45"), ("#ffd21f", "#ffae0a"), ("#ff6a2b", "#f0363c")
+TEAL, BLUE, HEART = ("#19b8b4", "#0f8f9e"), ("#2b6cf0", "#3f8cff"), "#fff0b0"
+MID = 512
 
 # The single-colour layer is drawn white on black, and its brightness becomes its alpha.
 mono = False
@@ -63,35 +56,64 @@ def lead(d, w=32):
     return s
 
 
-def shade(d):
-    if mono:
-        return ""
-    return f'<path d="{d}" fill="#3a1200" stroke="#3a1200" stroke-width="30" stroke-linejoin="round" transform="translate(16 30)" opacity=".35" filter="url(#far)"/>'
+def disc(r, x=0, y=0):
+    return Point(MID + x, MID + y).buffer(r, 64)
 
 
-def within(d, name, inner):
-    return f'<defs><clipPath id="{name}"><path d="{d}"/></clipPath></defs><g clip-path="url(#{name})">{inner}</g>'
+# A quatrefoil with corners, as in Gothic tracery.
+FOIL = unary_union([disc(178, 232), disc(178, -232), disc(178, 0, 232), disc(178, 0, -232), box(MID - 262, MID - 262, MID + 262, MID + 262)])
 
 
-def wren(shaded=True):
-    ink = "#000" if mono else LEAD
-    s = shade(BODY) + shade(TAIL) + shade(TAIL_TIP) if shaded else ""
-    s += glass(TAIL, TEAL) + glass(TAIL_TIP, BLUE) + lead(TAIL, 34) + lead(TAIL_TIP, 34)
-    s += glass(BEAK, ORANGE, .3) + f'<path d="M 860 462 L 970 470" stroke="{ink}" stroke-width="14"/>' + lead(BEAK)
-    s += within(BODY, "body", glass(BACK, BLUE) + glass(CAP, TEAL) + glass(BREAST, RED) + glass(FACE, IVORY, .25))
-    s += glass(WING, TEAL) + within(WING, "wing", glass(FEATHER + " L 640 480 L 200 480 Z", LIME) + lead(FEATHER, 28))
-    s += within(BODY, "lines", lead(CAP) + lead(FACE) + lead(BREAST)) + lead(WING) + lead(BODY, 42)
-    s += f'<circle cx="716" cy="446" r="76" fill="{ink}"/><circle cx="742" cy="418" r="28" fill="#fff"/>'
-    return s if mono else s + '<circle cx="694" cy="478" r="13" fill="#fff" opacity=".85"/>'
+def path(shape):
+    d = ""
+    for g in getattr(shape, "geoms", [shape]):
+        # Slivers left by the cutting are smaller than the lead.
+        if g.geom_type == "Polygon" and g.area > 60:
+            d += "M " + " L ".join(f"{x:.1f} {y:.1f}" for x, y in list(g.exterior.coords)[:-1]) + " Z "
+    return d
 
 
-def sun():
-    x, y, r = 520, 560, 1300
-    at = lambda a: f"{x + r * math.cos(math.radians(a)):.0f} {y - r * math.sin(math.radians(a)):.0f}"
-    turns = range(14, 374, 36)
-    s = "".join(glass(f"M {x} {y} L {at(a)} L {at(a + 36)} Z", SUN[i % 2], .4, "#d06a00", .4) for i, a in enumerate(turns))
-    s += "".join(f'<path d="M {x} {y} L {at(a)}" stroke="#a34f06" stroke-width="18"/>' for a in turns)
-    return s + f'<circle cx="{x}" cy="{y}" r="380" fill="#fff6c0" opacity=".55" filter="url(#glow)"/>'
+def petal(turn, start, end, width, belly=.55):
+    """The two halves of a petal, cut along its rib."""
+    bend = math.log(.5) / math.log(belly)
+    edge = [(start + (end - start) * t / 24, width * math.sin(math.pi * (t / 24) ** bend) ** .85 if 0 < t < 24 else 0) for t in range(25)]
+    return [rotate(translate(Polygon([(x, side * y) for x, y in edge]).buffer(0), MID, MID), -turn, origin=(MID, MID)) for side in (1, -1)]
+
+
+def flower():
+    pieces = []
+    for i in range(8):
+        a, b = math.radians(i * 45 + 22.5), math.radians(i * 45 + 67.5)
+        far = [(MID + 900 * math.cos(k), MID + 900 * math.sin(k)) for k in (a, b)]
+        pieces.append((Polygon([(MID, MID), *far]), BLUE[i % 2]))
+    for first, start, end, width, belly, tints in ((45, 60, 356, 64, .5, TEAL), (0, 60, 392, 98, .55, RUBY), (45, 30, 196, 60, .55, EMBER), (0, 20, 235, 62, .55, AMBER)):
+        for turn in range(first, 360, 90):
+            pieces += zip(petal(turn, start, end, width, belly), tints)
+    pieces.append((disc(62), HEART))
+    s = ""
+    for shape, tint in pieces:
+        d = path(shape.intersection(FOIL))
+        s += glass(d, tint, .6, dim=.22) + lead(d, 20)
+    return s
+
+
+def emblem(size, shaded=True):
+    """The flower in its frame, scaled about the middle."""
+    rim, edge = path(FOIL.buffer(26)), path(FOIL)
+    line = 'fill="none" stroke-linejoin="round"'
+    s = ""
+    if shaded and not mono:
+        s += f'<path d="{rim}" fill="#000820" stroke="#000820" stroke-width="40" opacity=".55" transform="translate(0 22)" filter="url(#far)"/>'
+    s += f'<path d="{rim}" fill="{"#000" if mono else LEAD}"/>' + flower()
+    if not mono:
+        s += f'<circle cx="{MID}" cy="{MID}" r="215" fill="#ffd23c" opacity=".55" filter="url(#glow)" style="mix-blend-mode:soft-light"/>'
+    s += f'<path d="{edge}" {line} stroke="{"#000" if mono else LEAD}" stroke-width="34"/><path d="{rim}" {line} stroke="{RIM}" stroke-width="22"/>'
+    return f'<g transform="translate({MID * (1 - size)} {MID * (1 - size)}) scale({size})">{s}</g>'
+
+
+def night():
+    return f'''<defs><radialGradient id="night" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#1c4a86"/><stop offset="1" stop-color="#07142e"/></radialGradient></defs>
+<rect x="-256" y="-256" width="1536" height="1536" fill="url(#night)"/><circle cx="{MID}" cy="{MID}" r="420" fill="#58b7ff" opacity=".55" filter="url(#glow)"/>'''
 
 
 def grain():
@@ -124,18 +146,24 @@ def rounded(im, size, radius):
     return im
 
 
+def bloom(im):
+    """Lets the brightest glass shine over its lead."""
+    im = im.convert("RGB")
+    return ImageChops.screen(im, im.filter(ImageFilter.GaussianBlur(34)).point(lambda v: int(max(0, v - 70) * .34)))
+
+
 GRAIN = grain()
-full = render(sun() + wren())
-full.convert("RGB").resize((512, 512), Image.LANCZOS).save(ROOT / "store/icon-512.png")
+full = bloom(render(night() + emblem(1.09)))
+full.resize((512, 512), Image.LANCZOS).save(ROOT / "store/icon-512.png")
 rounded(full, 512, 96).save(OUT / "icon.png")
 rounded(full, 192, 36).save(OUT / "android_192.png")
 # A launcher shows the middle two thirds of a layer, often as a circle.
-layer, small = (-256, -256, 1536), 'transform="translate(56 50) scale(.89)"'
-render(sun(), layer).convert("RGB").resize((432, 432), Image.LANCZOS).save(OUT / "android_background.png")
-render(f"<g {small}>{wren()}</g>", layer).resize((432, 432), Image.LANCZOS).save(OUT / "android_foreground.png")
-render(wren(False), (-256, -256, 1536)).resize((512, 512), Image.LANCZOS).save(OUT / "splash.png")
+layer = (-256, -256, 1536)
+render(night(), layer).convert("RGB").resize((432, 432), Image.LANCZOS).save(OUT / "android_background.png")
+render(emblem(1.02), layer).resize((432, 432), Image.LANCZOS).save(OUT / "android_foreground.png")
+render(emblem(1.0, False), layer).resize((512, 512), Image.LANCZOS).save(OUT / "splash.png")
 mono = True
-light = render(f"<g {small}>{wren()}</g>", layer).convert("L").resize((432, 432), Image.LANCZOS)
+light = render(emblem(.94), layer).convert("L").resize((432, 432), Image.LANCZOS)
 white = Image.new("RGBA", (432, 432), "white")
 white.putalpha(light)
 white.save(OUT / "android_monochrome.png")
