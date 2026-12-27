@@ -221,6 +221,7 @@ func _change_weather(slowly: bool) -> void:
 func _haze(own: Dictionary) -> void:
 	for m: ShaderMaterial in own.values():
 		m.set_shader_parameter("haze", Color(_weather_from.haze).lerp(Color(_weather.haze), _weather_share))
+	own.aurora.set_shader_parameter("lit", _starry())
 
 
 ## Dresses the sky or a cloud for the weather, which may be on its way to another.
@@ -229,7 +230,11 @@ func _tint(m: ShaderMaterial) -> void:
 		return
 	for key: String in ["top", "low", "cream", "rose", "shade", "deep", "glow"]:
 		m.set_shader_parameter(key, Color(_weather_from[key]).lerp(Color(_weather[key]), _weather_share))
-	m.set_shader_parameter("dark", lerpf(_weather_from.get("stars", 0.0), _weather.get("stars", 0.0), _weather_share))
+	m.set_shader_parameter("dark", _starry())
+
+
+func _starry() -> float:
+	return lerpf(_weather_from.get("stars", 0.0), _weather.get("stars", 0.0), _weather_share)
 
 
 ## Builds an island at once, for when the player is about to see it.

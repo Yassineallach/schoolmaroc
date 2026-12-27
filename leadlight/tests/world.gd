@@ -413,6 +413,11 @@ func _moves() -> void:
 				check(at.is_finite() and at.distance_to(m.rest.origin) < 4.0, "island %d: a part stays near its place" % (i + 1))
 				if m.how.kind == "travel":
 					check(plot.wet(Vector2(at.x, at.z)), "the raft stays on the water")
+	# The northern lights hang where the camera stands on arrival at the next island.
+	for each: Array in [[29, 0.0], [30, 1.0], [31, 0.0], [32, 0.0]]:
+		w.visit(each[0])
+		w.need(30)
+		check(is_equal_approx(w._builder.mats[30].aurora.get_shader_parameter("lit"), each[1]), "northern lights at island %d" % (each[0] + 1))
 
 
 ## Each thing he does has its clip, and reduced motion leaves him standing.
