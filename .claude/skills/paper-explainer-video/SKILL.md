@@ -1077,6 +1077,8 @@ Read each run of sentences together: when several are about one thing, that thin
 - **Eyes that open**: two images; take only the eyes from the second (`g50`).
 - **To paint something out**: `membrane` for the tone, `tiles` (spot noise) for plain paint grain, `quilt` for foliage, from the film's own paintings. Mirrored tiles show a pattern.
 - **Check each new image for** a warm tint on lit paper (`blue`), a companion dressed differently from the others, a modern tool.
+- **The intro and the ending keep the calm camera too:** `"intro": {"push": 0}` in episode.json's brand block; the outro (`examples/oni_act5_outro.py`) has no close-up on the bell, the three icons fit one still frame.
+- **The score** (`examples/oni_film_score.py`): one mood for each turn of the story, set on a clip or on a word; at the sword stroke the drums stop dead and one blow is left. The bed 16 dB under the voice, ducking ratio 2 (3 made it swell in every pause). With the intro, five acts and the ending drawn, send one 720p preview of the whole film with its music: everything is approved at once.
 - **Read every word the font draws** before rendering: the Gingsul demo's R and k read « Th » and « p »; `brushfont.py` builds them from its P, A and k.
 
 **Always give the ideas first** (the user: « always give idea how we could make the scene or animate the scene »). Before the prompts of an act, send a table with one line for each scene: what we see, and how it is made or animated (what changes, on which spoken word; or how it soaks in and where the camera pushes, when plain is best). Mark the few living paintings recommended and say how many images they add. The prompts follow the ideas the user keeps.

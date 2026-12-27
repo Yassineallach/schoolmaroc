@@ -80,6 +80,10 @@ def _k(size):
     return np.maximum(stem, arms), adv * 1.2, pad
 
 
+def pad_(size):
+    return size // 2
+
+
 def _glyph(ch, size):
     if ch in 'Rk':
         return {'R': _R, 'k': _k}[ch](size)
@@ -101,6 +105,21 @@ def _glyph(ch, size):
         c = np.asarray(c.resize((w, int(c.height * w / c.width * 1.05)), Image.LANCZOS))
         y0, x0 = ys.min() - c.shape[0] - int(0.03 * size), (xs.min() + xs.max() - w) // 2
         a[y0:y0 + c.shape[0], x0:x0 + w] = np.maximum(a[y0:y0 + c.shape[0], x0:x0 + w], c)
+        return a, adv, pad
+    if ch in '’\'é':                      # the brush's short bar, turned: an apostrophe, an acute accent
+        b = Image.fromarray(np.pad(_crop(_n(size)[1]), size // 3))
+        up = ch == 'é'
+        b = Image.fromarray(_crop(np.asarray(b.rotate(38 if up else 68, Image.BICUBIC))))
+        w = int((0.17 if up else 0.10) * size)
+        b = np.asarray(b.resize((w, int(b.height * w / b.width)), Image.LANCZOS))
+        if not up:
+            out = np.zeros((2 * size, w + 2 * pad_(size)), np.uint8); y = int(1.4 * size) - int(0.66 * size)
+            out[y:y + b.shape[0], pad_(size):pad_(size) + w] = b
+            return out, w + 0.03 * size, pad_(size)
+        a, adv, pad = _glyph('e', size)
+        ys, xs = np.nonzero(a > 90)
+        y0, x0 = ys.min() - b.shape[0] - int(0.02 * size), (xs.min() + xs.max() - w) // 2 + int(0.03 * size)
+        a[y0:y0 + b.shape[0], x0:x0 + w] = np.maximum(a[y0:y0 + b.shape[0], x0:x0 + w], b)
         return a, adv, pad
     if ch == ' ':
         return np.zeros((2 * size, size), np.uint8), 0.30 * size, 0

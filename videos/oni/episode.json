@@ -6,6 +6,6 @@
   "drawings": "chatgpt",
   "palette": "history_archive",
   "look": "aquarelle",
-  "brand": {"watermark": {"hide_env": []}, "cta": {"like": {"enabled": false}, "comment": {"enabled": false}}, "outro": {"comment_card": false}},
+  "brand": {"intro": {"push": 0}, "watermark": {"hide_env": []}, "cta": {"like": {"enabled": false}, "comment": {"enabled": false}}, "outro": {"comment_card": false}},
   "story_clips": [1, 41]
 }

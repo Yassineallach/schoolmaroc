@@ -303,7 +303,7 @@ def card(t):
     img = Image.fromarray(g.clip(0, 255).astype(np.uint8)).convert('RGBA')
     lg, tips = _logo_layer(t)
     lg = _sweep(lg, t)
-    push = 1.0 + 0.04 * _ease(t / RESOLVE)                         # the camera pushes in, settles on the resolve
+    push = 1.0 + _push() * _ease(t / RESOLVE)                      # the camera pushes in, settles on the resolve
     settle = 1.0 - 0.015 * math.sin(math.pi * min(1.0, max(0.0, (t - RESOLVE) / 0.4))) if t > RESOLVE else 1.0
     k = push * settle
     lw, lh = lg.size
@@ -332,6 +332,12 @@ def sounds(t0=0.0, exit_kind='tear'):
         for j in range(5):
             B._sound('marker', t0 + 0.55 + span * gi + span * j / 5, W / 2 - LOGO_W / 2 + g['x0'] + (g['x1'] - g['x0']) * j / 5, 0.5)
     B._sound('wipe' if exit_kind == 'tear' else 'whoosh', t0 + EXIT + 0.05, W / 2, 0.35)
+
+
+def _push():
+    """brand.json intro.push (0 in a film with a still camera)."""
+    import brand
+    return float(brand.CFG['intro'].get('push', 0.04))
 
 
 def intro_frame(t, next_frame=None, exit_kind='tear'):
