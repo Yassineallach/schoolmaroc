@@ -1,10 +1,12 @@
 shader_type spatial;
-// Mossy turf with small flowers, soft paths of earth, and cobbled squares.
+// Mossy turf, carpets of small leaves with flowers, soft paths of earth, and cobbled squares.
 render_mode specular_disabled;
 #include "paint.gdshaderinc"
 #include "relief.gdshaderinc"
 #include "turf.gdshaderinc"
 uniform sampler2D turf : filter_linear_mipmap, repeat_enable;
+uniform sampler2D carpet : filter_linear_mipmap, repeat_enable;
+uniform float lush = 1.0;  // how much of the turf lies under small leaves
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 // Distance to trodden and to paved ground, 0.5 at the edge, then how open the sky is above, and the light of lamps.
 uniform sampler2D worn_map : filter_linear, repeat_disable;
@@ -60,11 +62,21 @@ void fragment() {
 	vec3 n = texture(noise, spot.xz * 0.05).rgb;
 	t = mix(t, vec3(0.42 + 0.3 * t.g, t.g, 0.0), snow);
 	vec3 c = turf_of(t, far, low, high);
-	c = mix(c, petals, smoothstep(0.35, 0.6, t.b) * step(0.5, n.g));
 	vec2 away = (map.rg - 0.5) * 2.0;
 	float near = away.r + (n.g - 0.5) * 0.5 + (t.r - 0.5) * 0.5;
 	vec3 earth = dust * (0.72 + 0.5 * t.r) * mix(vec3(0.86, 0.84, 0.9), vec3(1.08), n.b);
 	c = mix(c, earth, 0.9 * smoothstep(-0.02, -0.3, near));
+	// The carpet grows in patches, and creeps over the edges of the paths.
+	vec2 leafy = spot.xz * 0.6;
+	vec3 mat_ = texture(carpet, leafy).rgb;
+	float patch_ = texture(noise, spot.xz * 0.034 + 0.6).g - 0.5 + 0.5 * (n.g - 0.5) + 0.3 * smoothstep(1.0, 0.2, away.r) * smoothstep(-0.55, 0.1, away.r) - 0.08 - 0.75 * smoothstep(0.0, -0.75, away.r);
+	float grown = (patch_ * 2.2 + (mat_.g - 0.55) * 0.7) * lush - 3.0 * (1.0 - lush);
+	float over = smoothstep(0.0, 0.06, grown);
+	c *= 1.0 - 0.3 * smoothstep(-0.3, 0.0, grown) * (1.0 - over);
+	vec3 green = mix(mix(low, high, 0.12), mix(low, high, 0.74), smoothstep(0.05, 0.5, mat_.r));
+	green = mix(green, high * vec3(1.08, 1.06, 0.92), smoothstep(0.45, 0.92, mat_.r + 0.3 * (far.g - 0.5)));
+	green = mix(green, petals * (0.6 + 0.6 * mat_.b), smoothstep(0.2, 0.42, mat_.b) * smoothstep(0.0, 0.15, patch_ * 2.2 + (n.b - 0.35) * 0.8));
+	c = mix(c, green, over);
 	// Moss creeps in between the stones, most of all at the edge of a square.
 	vec3 stone = texture(cobble, spot.xz * 0.34).rgb;
 	float square = away.g + (t.r - 0.5) * 0.5;

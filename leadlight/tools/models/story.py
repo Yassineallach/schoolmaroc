@@ -14,7 +14,7 @@ from mathutils import Vector, noise
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 rng = random.Random(5)
-MATS = {n: bpy.data.materials.new(n) for n in ("Story_Bark", "Story_Leaf", "Story_Fir")}
+MATS = {n: bpy.data.materials.new(n) for n in ("Story_Bark", "Story_Leaf", "Story_Fir", "Story_Posy", "Story_Bed")}
 
 
 def emit(name, bm, mats, normals=None):
@@ -209,4 +209,59 @@ crown("Story_Bush_2", [(0, 0, 0.42, 0.54), (0.66, -0.16, 0.26, 0.4), (-0.12, 0.6
 crown("Story_Bush_3", [(0, 0, 0.24, 0.48), (0.56, 0.3, 0.18, 0.4), (-0.56, 0.18, 0.2, 0.42), (0.08, -0.56, 0.18, 0.4)], 44.0, None, 0.34)
 for ob in bpy.data.objects:
     print(ob.name, len(ob.data.polygons))
+
+
+def herb(name, mat, seed, size, leaves, flowers, tall, head, spike=1):
+    """Low leaves with small flowers above them. Vertex colour: red is the light, green 1 on petals, blue 1 in their middle."""
+    r = random.Random(seed)
+    bm = bmesh.new()
+    layer = bm.loops.layers.float_color.new("Color")
+    up = {}
+
+    def spot(k, n):
+        a, d = k * 2.39996 + r.uniform(-0.3, 0.3), math.sqrt((k + 0.5) / n) * r.uniform(0.9, 1.08)
+        return Vector((math.cos(a) * d * size[0], math.sin(a) * d * size[1], 0)), min(1.0, d)
+
+    def face(points, tones, n):
+        vs = [bm.verts.new(p) for p in points]
+        for v in vs:
+            up[v] = n
+        for l, t in zip(bm.faces.new(vs).loops, tones):
+            l[layer] = (*t, 1)
+
+    for k in range(leaves):
+        at, out = spot(k, leaves)
+        a = math.atan2(at.y, at.x) + r.uniform(-1.3, 1.3)
+        way, side = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
+        long, h = r.uniform(0.09, 0.15), tall * (1 - 0.72 * out * out) * r.uniform(0.55, 1.0)
+        t = 0.35 + 0.6 * h / tall
+        foot, mid, tip = at + Vector((0, 0, h * 0.55)), at + way * long * 0.5 + Vector((0, 0, h)), at + way * long + Vector((0, 0, h * 0.72))
+        n = (way * 0.45 + Vector((0, 0, 1))).normalized()
+        face((foot, mid + side * long * 0.3, tip, mid - side * long * 0.3), ((t * 0.55, 0, 0), (t, 0, 0), (min(1, t * 1.15), 0, 0), (t, 0, 0)), n)
+    for k in range(flowers):
+        at, out = spot(k, flowers)
+        h = tall * (1 - 0.6 * out * out) + r.uniform(0.01, 0.04)
+        for j in range(spike):
+            q = at * 0.92 + Vector((r.uniform(-1, 1) * 0.02 * j, r.uniform(-1, 1) * 0.02 * j, h + 0.05 * j))
+            wide, turn = head * r.uniform(0.8, 1.2) * (1 - 0.2 * j), r.uniform(0, math.tau)
+            lean = Vector((r.uniform(-0.5, 0.5), r.uniform(-0.5, 0.5), 1)).normalized()
+            east = lean.cross(Vector((0, 1, 0))).normalized()
+            north = lean.cross(east)
+            t = r.uniform(0.7, 1.0) * (0.8 + 0.2 * (j + 1) / spike)
+            for p in range(5):
+                b = turn + math.tau * p / 5
+                rim = [q + (east * math.cos(b + s) + north * math.sin(b + s)) * wide * f + lean * 0.012 for s, f in (((-0.5, 0.72), (0, 1.0), (0.5, 0.72)) if spike == 1 else ((-0.42, 0.95), (0.42, 0.95)))]
+                face((q, *rim), ((t, 1, 1), *((t, 1, 0),) * len(rim)), lean)
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    bm.verts.index_update()
+    lit = {v.index: tuple(up[v]) for v in bm.verts}
+    print(name, len(emit(name, bm, [mat], lambda v, l: lit[v]).polygons))
+
+
+herb("Story_Mat_1", "Story_Posy", 3, (0.52, 0.4), 62, 0, 0.13, 0)
+herb("Story_Mat_2", "Story_Posy", 8, (0.34, 0.3), 34, 0, 0.11, 0)
+herb("Story_Posy_1", "Story_Posy", 15, (0.42, 0.36), 34, 14, 0.12, 0.065)
+herb("Story_Posy_2", "Story_Posy", 21, (0.3, 0.26), 20, 9, 0.1, 0.065)
+herb("Story_Bed_1", "Story_Bed", 34, (0.62, 0.46), 40, 36, 0.24, 0.085, 2)
+herb("Story_Bed_2", "Story_Bed", 47, (0.5, 0.4), 30, 27, 0.21, 0.085, 2)
 bpy.ops.export_scene.gltf(filepath=sys.argv[-1], export_format="GLB", export_yup=True, export_vertex_color="ACTIVE", export_all_vertex_colors=False, export_materials="EXPORT")

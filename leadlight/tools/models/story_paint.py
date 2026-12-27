@@ -108,6 +108,37 @@ def turf():
     save("story_turf.jpg", tone, lumps, ndimage.gaussian_filter(flowers, 0.6, mode="wrap"))
 
 
+def carpet():
+    """Small leaves that lie over each other, seen from above: light, height, and little flowers."""
+    side = 512
+    tone, high = np.full((side, side), 0.12), np.zeros((side, side))
+    order = np.sort(rng.random(2600))
+    for lift in order:
+        x, y, a = rng.random() * side, rng.random() * side, rng.random() * 2 * np.pi
+        long, wide, k = rng.uniform(10, 17), rng.uniform(4, 6.5), rng.normal(0, 0.09)
+        r = int(long) + 1
+        j, i = np.meshgrid(np.arange(-r, r + 1), np.arange(-r, r + 1))
+        u, v = (j * np.cos(a) + i * np.sin(a)) / long, (-j * np.sin(a) + i * np.cos(a)) / wide
+        inside = np.abs(v) < np.maximum(0, 1 - np.abs(u) ** 1.6)
+        ys, xs = (int(y) + i[inside]) % side, (int(x) + j[inside]) % side
+        vein = 0.12 * (np.abs(v[inside]) < 0.16)
+        tone[ys, xs] = 0.2 + 0.62 * lift + k + 0.12 * u[inside] + vein - 0.1 * (v[inside] > 0.1)
+        high[ys, xs] = lift
+    shade = ndimage.gaussian_filter(high, 5, mode="wrap") - high
+    tone = np.clip(tone - np.clip(shade, 0, 1) * 0.5, 0, 1)
+    flowers = np.zeros((side, side))
+    where = fog(side, 3, 2)
+    for _ in range(240):
+        x, y, a = rng.random() * side, rng.random() * side, rng.random() * 2
+        if where[int(y), int(x)] > 0.5:
+            r = rng.uniform(8, 11.5)
+            j, i = np.meshgrid(np.arange(-12, 13), np.arange(-12, 13))
+            d = np.hypot(i, j)
+            inside = d < r * (0.72 + 0.28 * np.cos(5 * (np.arctan2(i, j) + a)))
+            flowers[(int(y) + i[inside]) % side, (int(x) + j[inside]) % side] = 1 - 0.4 * (d[inside] < 2)
+    save("story_carpet.jpg", ndimage.gaussian_filter(tone, 0.6, mode="wrap"), ndimage.gaussian_filter(high, 1.2, mode="wrap"), ndimage.gaussian_filter(flowers, 0.7, mode="wrap"))
+
+
 def leaves():
     side = 512
     y, x = np.mgrid[0:side, 0:side].astype(float)
@@ -207,6 +238,6 @@ def flags():
     save("story_flags.png", joint, shade, np.zeros_like(joint))
 
 
-MAKE = {f.__name__: f for f in (flags, granite, heights, turf, leaves, needles, heaps)}
+MAKE = {f.__name__: f for f in (flags, granite, heights, turf, carpet, leaves, needles, heaps)}
 for name in sys.argv[2:] or MAKE:
     MAKE[name]()

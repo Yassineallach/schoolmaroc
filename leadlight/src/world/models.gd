@@ -21,7 +21,7 @@ const LEAVES := {  # surface name -> picture, takes the season's colour, sway, h
 const TOLD: Array[Array] = [["CommonTree", ["Story_Oak_1", "Story_Oak_2"], "Story_Leaf", 1.25], ["Pine", ["Story_Fir_1", "Story_Fir_2"], "", 1.25],
 		["TwistedTree", ["Story_Twist_1", "Story_Twist_2"], "Story_Bloom", 1.1], ["Bush_Common_Flowers", ["Story_Bush_1", "Story_Bush_2"], "Story_Rose", 1.0],
 		["Bush_Common", ["Story_Bush_1", "Story_Bush_2"], "Story_Shrub", 1.0], ["Rock_Medium", ["Story_Stone_1", "Story_Stone_2", "Story_Stone_3"], "", 1.0]]
-const LEAFY: Array[String] = ["Story_Leaf", "Story_Bloom", "Story_Shrub", "Story_Rose", "Story_Fir"]
+const LEAFY: Array[String] = ["Story_Leaf", "Story_Bloom", "Story_Shrub", "Story_Rose", "Story_Fir", "Story_Posy", "Story_Bed"]
 
 var _meshes := {}
 var _parts := {}
@@ -139,9 +139,13 @@ func set_for(island: int) -> Dictionary:
 func _story_set(season: Dictionary) -> Dictionary:
 	var out := {}
 	var snow := float(season.get("snow", false))
-	for id: Array in [["Story_Rock", 0.3, 0.75], ["crags", 0.22, 1.0]]:
+	for id: Array in [["Story_Rock", 0.3, 0.75], ["crags", 0.22, 1.0], ["Story_Slab", 0.5, 0.8 * snow]]:
 		out[id[0]] = material("rock", {"skin": picture("story_granite"), "high": picture("story_heights"), "turf": picture("story_turf"), "size": id[1], "moss": id[2], "low": Color(season.ground[0]), "high_": Color(season.ground[1]), "snow": snow,
 				"plain": float(id[0] == "crags"), "light_rock": Color(season.rock[0]), "dark_rock": Color(season.rock[1])})
+	out.Story_Slab.set_shader_parameter("deep", 0.012)
+	out.Story_Slab.set_shader_parameter("light_rock", Color(season.rock[0]).lerp(Color("cfc8b8"), 0.45))
+	for id: Array in [["Story_Posy", season.get("petals", "ffa833")], ["Story_Bed", season.get("bed", "b58ad8")]]:
+		out[id[0]] = material("posy", {"low": Color(season.ground[0]), "high": Color(season.ground[1]), "petals": Color(id[1]), "sway": 0.03, "tall": 0.3})
 	out.Story_Bark = material("prop", {"skin": picture("bark"), "tint": Color(0.8, 0.74, 0.72), "own_normals": 1.0})
 	for id: Array in [["Story_Leaf", season.leaf, 0.1, 6.0], ["Story_Bloom", season.bloom, 0.1, 6.0], ["Story_Shrub", season.shrub, 0.03, 1.0], ["Story_Rose", season.shrub, 0.03, 1.0], ["Story_Fir", season.pine, 0.08, 6.0]]:
 		out[id[0]] = material("crown", {"skin": picture("story_fir" if id[0] == "Story_Fir" else "story_leaf"), "low": Color(id[1][0]), "high": Color(id[1][1]), "sway": id[2], "tall": id[3],

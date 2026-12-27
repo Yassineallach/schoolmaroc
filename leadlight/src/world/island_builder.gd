@@ -108,6 +108,7 @@ func land(i: int) -> Node3D:
 		await _settle(root, i, town)
 	await _hang(root, i)
 	await _scatter(root, i, rng)
+	await _edge_paths(root, i, rng)
 	return root
 
 
@@ -275,12 +276,13 @@ func _ground(i: int) -> MeshInstance3D:
 				kit.point(v[0], v[1], Color.WHITE)
 	var season := Isles.look(i)
 	mats[i].ground = models.material("ground", {"turf": models.picture("story_turf"), "noise": models.picture("noise"), "cobble": models.picture("story_flags" if Quarters.flagged(i) else "cobble"),
+			"carpet": models.picture("story_carpet"), "lush": 1.0 if _green(i) else 0.0,
 			"low": Color(season.ground[0]), "high": Color(season.ground[1]), "snow": float(season.get("snow", false)), "paving": Color("8390a6" if Town.on(i) else "8f8a9e") if Quarters.flagged(i) else Color(season.rock[0]).lerp(Color("a8a29a"), 0.35),
 			"worn_map": await _worn_map(i), "lamps": Isles.sky(i).get("lamps", 0.0), "area": Vector3(centre.x - _mapped(i) / 2, centre.y - _mapped(i) / 2, _mapped(i))})
 	if Isles.sky(i).has("lamps"):
 		for m: ShaderMaterial in mats[i].values():
 			# Glass has light of its own.
-			if m not in [mats[i].light, mats[i].glass] and m.shader.resource_path.get_file().get_basename() in ["prop", "rock", "crown", "leaf"]:
+			if m not in [mats[i].light, mats[i].glass] and m.shader.resource_path.get_file().get_basename() in ["prop", "rock", "crown", "leaf", "posy"]:
 				for key: String in ["worn_map", "lamps", "area"]:
 					m.set_shader_parameter(key, mats[i].ground.get_shader_parameter(key))
 				m.set_shader_parameter("ground", Atlas.SPOTS[i].h)
@@ -1602,12 +1604,12 @@ func _window_frame(kits: Dictionary, places: Dictionary, i: int) -> void:
 		kit.lathe(base, [Vector2(0.16, 3.15), Vector2(0.2, 3.3), Vector2(0.05, 3.7), Vector2(0.0, 3.75)], Color("e8c069"), 10)
 
 
-## Grass, flowers and pebbles between everything else. They cast no shadow and vanish far away.
+## Grass, flowers and stones between everything else.
 func _scatter(root: Node3D, i: int, rng: RandomNumberGenerator) -> void:
 	var r: float = Atlas.SPOTS[i].r
 	var sights: Array = Isles.LIST[i].sights
-	var kinds := [["Grass_Common_Short", 1.5, 0.18, 0.3], ["Clover_1", 0.28, 0.28, 0.42],
-			["Flower_3_Group" if i % 2 else "Flower_4_Group", 0.6 if "rose" in sights else 0.12 if "crag" in sights else 0.35, 0.2, 0.32], ["Pebble_Round_1", 0.4, 0.5, 1.0],
+	var kinds := [["Grass_Common_Short", 0.9, 0.18, 0.3], ["Flower_3_Group" if i % 2 else "Flower_4_Group", 0.3 if "rose" in sights else 0.08, 0.2, 0.32],
+			["Story_Chip_1", 0.25, 0.12, 0.3], ["Story_Mat_1", 0.4 if _green(i) else 0.0, 0.8, 1.3], ["Story_Posy_1", 0.35 if _green(i) else 0.0, 0.8, 1.2],
 			["Mushroom_Common", 0.12 if "pine" in sights or "twisted" in sights else 0.04, 0.3, 0.5]]
 	var ways := _ways(i)
 	for kind: Array in kinds:
@@ -1628,10 +1630,102 @@ func _scatter(root: Node3D, i: int, rng: RandomNumberGenerator) -> void:
 				places.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(kind[2], kind[3])), _on(p) - Vector3(0, 0.02, 0)))
 		if places.is_empty():
 			continue
-		var m := models.many(kind[0], places, mats[i], false)
-		m.visibility_range_end = 36
-		m.add_to_group("scatter")
-		root.add_child(m)
+		_low(root, kind[0], places, i)
+
+
+## Whether turf covers the island, and not snow, sand or ash.
+static func _green(i: int) -> bool:
+	return not Isles.look(i).has("dust")
+
+
+## What lines the paths: slabs in the earth, chiselled stones and ragged leaves along the edge, and beds of flowers.
+func _edge_paths(root: Node3D, i: int, rng: RandomNumberGenerator) -> void:
+	var plot: Plot = atlas.plots.get(i)
+	var taken: Array = []  # [where, how wide]
+	for id: String in Levels.by_island[i]:
+		taken.append([atlas.altar(id), 0.8])
+	for p: Dictionary in atlas.scenery(i):
+		taken.append([p.at, 0.7 * p.size])
+	if plot:
+		for c: Dictionary in plot.woods + plot.clumps:
+			taken.append([c.at, (0.45 if c in plot.woods else 0.9) * c.size])
+	var ways := _ways(i)
+	# On level turf, clear of everything, and "off" metres from the middle of every path.
+	var fits := func(p: Vector2, wide: float, off: float) -> bool:
+		if p.distance_to(Atlas.SPOTS[i].at) > Atlas.rim(i, (p - Atlas.SPOTS[i].at).angle()) - 0.3 - wide or p.distance_to(atlas.windows[i]) < 2.2:
+			return false
+		if plot and (not plot.grows(p) or plot.paved(p) < 0.1 + wide):
+			return false
+		if taken.any(func(t: Array) -> bool: return p.distance_to(t[0]) < t[1] + wide):
+			return false
+		var h := atlas.height(p)
+		for k in 4:
+			if absf(atlas.height(p + Vector2.from_angle(k * PI / 2) * maxf(wide, 0.2)) - h) > 0.03:
+				return false
+		return off <= 0.0 or ways.all(func(w: Array) -> bool: return p.distance_to(Geometry2D.get_closest_point_to_segment(p, w[0], w[1])) > off)
+	var places := {}
+	var put := func(id: String, p: Vector2, size: Vector3, turn: float, sunk: float) -> void:
+		var list: Array[Transform3D] = []
+		places.get_or_add(id, list).append(Transform3D(Basis(Vector3.UP, turn).scaled_local(size), _on(p) - Vector3(0, sunk, 0)))
+	for w: Array in ways:
+		await _breathe()
+		var along: Vector2 = (w[1] - w[0]).normalized()
+		var long: float = w[0].distance_to(w[1])
+		var turn := -along.angle()
+		# Slabs lie in short rows with gaps where the earth has covered them.
+		var s := rng.randf_range(0.2, 0.8)
+		var row := rng.randi_range(2, 5)
+		while s < long:
+			var p: Vector2 = w[0] + along * s + along.orthogonal() * rng.randf_range(-0.34, 0.34)
+			var size := rng.randf_range(0.5, 0.78)
+			if fits.call(p, size * 0.4, 0.0):
+				put.call("Story_Slab_%d" % rng.randi_range(1, 3), p, Vector3(size, 1, size), turn + rng.randf_range(-0.35, 0.35) + (PI / 2 if rng.randf() < 0.4 else 0.0), 0.085)
+			row -= 1
+			s += rng.randf_range(0.6, 0.85)
+			if row == 0:
+				s += rng.randf_range(0.8, 2.4)
+				row = rng.randi_range(2, 5)
+		for side: float in [-1.0, 1.0]:
+			var out := along.orthogonal() * side
+			s = rng.randf_range(0.0, 1.5)
+			while s < long:
+				var kind := rng.randf()
+				var run := rng.randf_range(1.6, 4.2)
+				var bed: Array[Vector2] = []
+				if kind < 0.42 and _green(i):
+					for k in roundi(run / 0.62):
+						var p: Vector2 = w[0] + along * (s + k * 0.62) + out * (1.32 + 0.12 * sin(k * 1.7))
+						if s + k * 0.62 < long and fits.call(p, 0.34, 1.1):
+							bed.append(p)
+				if bed.size() >= 2:
+					for p in bed:
+						put.call("Story_Bed_%d" % rng.randi_range(1, 2), p, Vector3.ONE * rng.randf_range(0.8, 1.05), turn + rng.randf_range(-0.3, 0.3), 0.02)
+						taken.append([p, 0.4])
+				else:
+					var t := s
+					while t < minf(s + run, long):
+						var p: Vector2 = w[0] + along * t + out * rng.randf_range(0.78, 1.08)
+						if kind < 0.75 or not _green(i):
+							var size := rng.randf_range(0.14, 0.34)
+							if fits.call(p, 0.1, 0.72):
+								put.call("Story_Chip_%d" % rng.randi_range(1, 3), p, Vector3.ONE * size, rng.randf() * TAU, 0.18 * size)
+							t += size * rng.randf_range(0.8, 1.7)
+						else:
+							if fits.call(p, 0.16, 0.75):
+								put.call(["Story_Mat_1", "Story_Mat_2", "Story_Posy_2"][rng.randi() % 3], p, Vector3.ONE * rng.randf_range(0.8, 1.2), rng.randf() * TAU, 0.02)
+							t += rng.randf_range(0.35, 0.6)
+				s += run + rng.randf_range(0.2, 1.4)
+	for id: String in places:
+		await _breathe()
+		_low(root, id, places[id], i)
+
+
+## Small things cast no shadow and vanish far away.
+func _low(root: Node3D, id: String, places: Array[Transform3D], i: int) -> void:
+	var m := models.many(id, places, mats[i], false)
+	m.visibility_range_end = 36
+	m.add_to_group("scatter")
+	root.add_child(m)
 
 
 ## Steps get closer towards the top, where the arch turns fastest.

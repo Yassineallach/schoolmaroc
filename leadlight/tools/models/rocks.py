@@ -17,6 +17,7 @@ from mathutils.kdtree import KDTree
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 ROCK = bpy.data.materials.new("Story_Rock")
+SLAB = bpy.data.materials.new("Story_Slab")
 SKY = [Vector((math.sqrt(1 - z * z) * math.cos(a), math.sqrt(1 - z * z) * math.sin(a), z)) for z, a in ((1 - 1.5 * (k + 0.5) / 48, k * 2.39996) for k in range(48))]
 
 
@@ -170,6 +171,29 @@ def melt(name, blocks, near, scale, back=False, turf=False, voxel=0.05, edge=1, 
     bpy.data.objects.remove(ob)
 
 
+def hew(name, bm, worn, mat):
+    """A small stone in a few flat faces with worn edges."""
+    bmesh.ops.bevel(bm, geom=bm.edges[:], offset=worn, segments=1, affect="EDGES", clamp_overlap=True)
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    bm.normal_update()
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.z < -0.3], context="FACES")
+    layer = bm.loops.layers.float_color.new("Color")
+    tall = max(v.co.z for v in bm.verts)
+    for f in bm.faces:
+        edge = 0.1 < f.normal.z < 0.93 and f.calc_area() < worn * 1.2
+        for l in f.loops:
+            l[layer] = (0.55 + 0.45 * min(1.0, max(0.0, l.vert.co.z / tall)), 0.9 if edge else 0.1, 0, 1)
+    out = bpy.data.meshes.new(name)
+    bm.to_mesh(out)
+    bm.free()
+    out.validate()
+    out.materials.append(mat)
+    out.color_attributes.active_color_index = 0
+    out.color_attributes.render_color_index = 0
+    bpy.context.collection.objects.link(bpy.data.objects.new(name, out))
+    print(name, len(out.polygons))
+
+
 # Columns that hang from a rim or lean on a wall: place, width, depth, top, foot, number of blocks. In metres, 3.2 wide and 4.4 high.
 CRAGS = {
     "Story_Crag_1": (2, [(-0.55, -0.1, 1.9, 2.0, 4.4, 0.2, 3), (0.85, 0.1, 1.5, 1.7, 3.9, 1.3, 2)]),
@@ -205,4 +229,11 @@ for name, seed, size, more in (("Story_Stone_1", 31, (1.6, 1.0), None), ("Story_
     if more:
         parts.append(block(r, (more[0] * 1.6, more[1] * 1.6, 0), (more[2] * 1.6, more[3] * 1.6, more[4] * 1.6), 1.1, chips=3))
     melt(name, parts, 260, (1.6, 1.6), voxel=0.05, edge=2)
+# Slabs that lie in the paths, one metre long, and the small stones beside them.
+for k, (seed, w, d) in enumerate(((5, 1.0, 0.66), (12, 0.86, 0.72), (28, 1.0, 0.5))):
+    r = random.Random(seed)
+    hew("Story_Slab_%d" % (k + 1), block(r, (0, 0, 0), (w, d, 0.13), 1.06, chips=0, tilt=0.03), 0.026, SLAB)
+for k, (seed, w, d, t) in enumerate(((7, 1.0, 0.7, 0.62), (19, 0.9, 0.8, 0.5), (33, 1.0, 0.56, 0.78))):
+    r = random.Random(seed)
+    hew("Story_Chip_%d" % (k + 1), block(r, (0, 0, 0), (w, d, t), 1.12, chips=2, tilt=0.3), 0.06, ROCK)
 bpy.ops.export_scene.gltf(filepath=sys.argv[-1], export_format="GLB", export_yup=True, export_vertex_color="ACTIVE", export_all_vertex_colors=False, export_materials="EXPORT")
