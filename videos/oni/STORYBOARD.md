@@ -102,3 +102,12 @@ Raikô climbs the mountain, the head keeps biting, and the oni ends up protectin
 - Names: `pronounce.json`, `out/names_reel.mp3` (sent to the user on 27 Dec 2026); clips with a wrong name are re-recorded before act 3 is built.
 - Description: pictures made with AI, sources, « Pour aller plus loin ».
 - Title: nothing a specialist can contradict. Shuten-dôji's story has several versions; the film follows one and says so (clip 21).
+
+## Act 4: animation ideas (proposed 27 Dec 2026, waiting for the user's choice)
+
+- **G45** (word): *Raikô* is written on his name.
+- **G48** (living): « un par un »: the hall's lamps go out one after the other. One image, lights in code.
+- **G50** (living): the head's eyes open on « ne suffit pas ». Two images: G50 closed, G50b open.
+- **G52** (living): the lantern goes away and the forest closes over the mound on « aucun mal ». One image, in code.
+- **G53 → G54** (living): on « leur image a changé » the terrifying face on the temple wall becomes the tile on the roof, same face, same place in the frame. G54 is drawn on G53's frame.
+- **G55** (living, echo of G01): the grey spirits fade away on « éloigner ». One image, spirits painted out in code.
