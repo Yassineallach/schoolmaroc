@@ -220,8 +220,8 @@ func _overgrow(places: Dictionary, plot: Plot, rng: RandomNumberGenerator) -> vo
 				places.get_or_add("Story_Bush_%d Story_Shrub" % (k + 1), []).append(
 						Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(wide, c.size * 1.7, wide)), at + Vector3(0, c.size * 0.95 * k - 0.1, 0)))
 		else:
-			var id := "Story_Bush_%d %s" % [rng.randi_range(1, 3), {"bush": "Story_Shrub", "dome": "Story_Leaf", "rose": "Story_Rose"}[c.kind]]
-			places.get_or_add(id, []).append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(1, 0.85, 1) * c.size), at - Vector3(0, 0.05, 0)))
+			var id := "Story_Bush_%d %s" % [rng.randi_range(1, 3), {"bush": "Story_Shrub", "dome": "Story_Shrub", "rose": "Story_Rose"}[c.kind]]
+			places.get_or_add(id, []).append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(1.3, 1.2, 1.3) * c.size), at - Vector3(0, 0.05, 0)))
 
 
 ## Points among the leaves of a tree where fruit can hang.

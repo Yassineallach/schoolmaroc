@@ -203,9 +203,10 @@ oak("Story_Oak_3", 13, 5.6, 1.75, 22.0, 0.52, True)
 twist("Story_Twist_3", 7, 4.7, 1.8, 20.0, 0.5, 3)
 fir("Story_Fir_1", 3, 6.0, 1.5)
 fir("Story_Fir_2", 8, 4.6, 1.3)
-crown("Story_Bush_1", [(0, 0, 0.42, 0.62), (0.55, 0.15, 0.3, 0.42), (-0.4, 0.4, 0.3, 0.45), (-0.25, -0.5, 0.28, 0.4)], 60.0, None, 0.26)
-crown("Story_Bush_2", [(0, 0, 0.36, 0.6), (0.62, -0.2, 0.26, 0.4)], 60.0, None, 0.26)
-crown("Story_Bush_3", [(0, 0, 0.2, 0.5), (0.5, 0.3, 0.14, 0.4), (-0.5, 0.15, 0.16, 0.42), (0.1, -0.5, 0.14, 0.42)], 52.0, None, 0.24)
+# Bushes are heaps of round lobes that one can count, each under a few large leaves.
+crown("Story_Bush_1", [(0, 0, 0.5, 0.56), (0.62, 0.12, 0.32, 0.44), (-0.5, 0.42, 0.34, 0.46), (-0.32, -0.55, 0.3, 0.42), (0.34, -0.56, 0.22, 0.34), (0.2, 0.66, 0.24, 0.34)], 44.0, None, 0.36)
+crown("Story_Bush_2", [(0, 0, 0.42, 0.54), (0.66, -0.16, 0.26, 0.4), (-0.12, 0.6, 0.24, 0.36)], 44.0, None, 0.36)
+crown("Story_Bush_3", [(0, 0, 0.24, 0.48), (0.56, 0.3, 0.18, 0.4), (-0.56, 0.18, 0.2, 0.42), (0.08, -0.56, 0.18, 0.4)], 44.0, None, 0.34)
 for ob in bpy.data.objects:
     print(ob.name, len(ob.data.polygons))
 bpy.ops.export_scene.gltf(filepath=sys.argv[-1], export_format="GLB", export_yup=True, export_vertex_color="ACTIVE", export_all_vertex_colors=False, export_materials="EXPORT")

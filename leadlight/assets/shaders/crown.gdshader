@@ -12,21 +12,23 @@ uniform vec3 blossom : source_color = vec3(1.0);
 uniform float blooming = 0.0;  // the share of puffs that are flowers
 uniform float snow = 0.0;
 uniform float puffs = 1.0;
+uniform float round_ = 0.0;  // 1 for bushes, whose lobes show more than their leaves
 varying vec4 own;
 varying float flower;
-varying float up_;
+varying vec2 spin;
 
 void vertex() {
 	own = COLOR;
 	flower = step(fract(COLOR.a * 17.0) + 0.001, blooming) * COLOR.g;
-	up_ = (MODEL_NORMAL_MATRIX * NORMAL).y * 0.5 + 0.5;
 	vec4 at = MODELVIEW_MATRIX * vec4(blow(VERTEX, MODEL_MATRIX), 1.0);
 	vec3 out_ = normalize(MODELVIEW_NORMAL_MATRIX * NORMAL);
 	vec3 heart = at.xyz + out_ * 0.3;
 	if (puffs * COLOR.g > 0.5) {
 		float turn = COLOR.a * TAU;
 		vec2 c = (UV - 0.5) * 2.0 * COLOR.b * length(MODEL_MATRIX[1].xyz);
-		at.xy += vec2(c.x * cos(turn) - c.y * sin(turn), c.x * sin(turn) + c.y * cos(turn));
+		spin = vec2(cos(turn), sin(turn));
+		at.xy += vec2(c.x * spin.x - c.y * spin.y, c.x * spin.y + c.y * spin.x);
+		own.r = mix(own.r, 0.93, 0.35 * round_);
 	}
 	POSITION = PROJECTION_MATRIX * at;
 	// A shadow would cut flat leaves along straight lines, so a whole puff takes the shade of its middle.
@@ -40,12 +42,18 @@ void fragment() {
 	if (t.a < 0.4) {
 		discard;
 	}
+	// The normals belong to the crown and not to the leaf, so they must not turn with it.
 	if (!FRONT_FACING) {
 		NORMAL = -NORMAL;
 	}
-	// The normals belong to the crown and not to the leaf, so they must not turn with it.
-	float tone = own.r * (0.55 + 0.45 * up_) + (sqrt(t.r) - 0.7) * 0.55 + (own.a - 0.5) * 0.16;
-	vec3 c = mix(low * 0.5, low, smoothstep(0.0, 0.34, tone));
+	if (round_ * puffs * own.g > 0.5) {
+		// On a bush the light runs on across a puff as on the round lobe behind it.
+		vec2 c = (UV - 0.5) * 2.0 * own.b / 0.42;
+		NORMAL = normalize(NORMAL + vec3(c.x * spin.x - c.y * spin.y, c.x * spin.y + c.y * spin.x, 0.0));
+	}
+	float up_ = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y * 0.5 + 0.5;
+	float tone = own.r * mix(0.55 + 0.45 * up_, 0.16 + 0.88 * up_, round_) + (sqrt(t.r) - 0.7) * mix(0.55, 0.24, round_) + (own.a - 0.5) * 0.16;
+	vec3 c = mix(low * mix(0.5, 0.85, round_), low, smoothstep(0.0, 0.34, tone));
 	c = mix(c, high, smoothstep(0.34, 0.95, tone));
 	c = mix(c, blossom * (0.42 + 0.6 * smoothstep(0.1, 0.9, tone)), flower * smoothstep(0.3, 0.5, t.r));
 	c = mix(c, vec3(0.64, 0.73, 0.84), snow * smoothstep(0.62, 0.8, up_ * own.r + (t.r - 0.4) * 0.5));

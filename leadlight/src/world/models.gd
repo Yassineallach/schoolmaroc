@@ -145,7 +145,7 @@ func _story_set(season: Dictionary) -> Dictionary:
 	out.Story_Bark = material("prop", {"skin": picture("bark"), "tint": Color(0.8, 0.74, 0.72), "own_normals": 1.0})
 	for id: Array in [["Story_Leaf", season.leaf, 0.1, 6.0], ["Story_Bloom", season.bloom, 0.1, 6.0], ["Story_Shrub", season.shrub, 0.03, 1.0], ["Story_Rose", season.shrub, 0.03, 1.0], ["Story_Fir", season.pine, 0.08, 6.0]]:
 		out[id[0]] = material("crown", {"skin": picture("story_fir" if id[0] == "Story_Fir" else "story_leaf"), "low": Color(id[1][0]), "high": Color(id[1][1]), "sway": id[2], "tall": id[3],
-				"puffs": float(id[0] != "Story_Fir"), "snow": snow, "blossom": Color(season.bloom[1]), "blooming": 0.24 if id[0] == "Story_Rose" else 0.0})
+				"puffs": float(id[0] != "Story_Fir"), "snow": snow, "blossom": Color(season.bloom[1]), "blooming": 0.24 if id[0] == "Story_Rose" else 0.0, "round_": float(id[0] in ["Story_Shrub", "Story_Rose"])})
 	return out
 
 
