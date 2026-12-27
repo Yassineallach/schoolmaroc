@@ -65,13 +65,13 @@ for i, (code, label, at, dx, dy, zm) in enumerate(SEGS):
 KEYS = level(KEYS, POS, ZF / SCALE['G09'], skip=2)
 BOARD = BD.Board(ENTRIES, before=act1.ENTRIES, end=END, cam=BD.Camera(KEYS))
 G, chain = chainer(ENTRIES)
-chain('G12', [(lambda at: write('Enma', 150, 0.225, 0.22, at, dur=0.9, frac='box'), t(9, 'Ènnma,'))])
+chain('G12', [(lambda at: write('Enma', 158, 0.225, 0.22, at, dur=0.9, frac='box'), t(9, 'Ènnma,'))])
 chain('G20', [(lambda at: write('鬼', 300, 0.496, 0.46, at, dur=1.1, frac='box'), t(16, 'caractère')),
               (lambda at: write('Chine', 100, 0.165, 0.46, at, dur=0.8, frac='box'), t(16, 'Chine'))])
 # clip 17 is about texts: the scroll's real writing (the user: « it's just generating drawing of monsters »)
 chain('G21', [(lambda at: sutra.write(at, 1.7, t(17, 'fantômes,')), t(17, 'textes'))])
 # clip 19: the word is written again on the sheet of G20, and the shadow behind it, a ghost, becomes the ogre
-chain('G24', [(lambda at: write('鬼', 270, 0.549, 0.50, at, dur=0.95, frac='box'), t(19, 'mot'))])
+chain('G24', [(lambda at: write('鬼', 318, 0.549, 0.50, at, dur=0.95, frac='box'), t(19, 'mot'))])
 G['G24'].extras.insert(1, shadow.morph(t(19, 'étroit,') + 0.15, 1.5))      # after the painting, under the word
 
 SHOTS = [(0.0, BOARD.scene)]

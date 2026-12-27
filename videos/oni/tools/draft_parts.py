@@ -19,7 +19,8 @@ if len(sys.argv) > 3:                                   # one part
         p.stdin.write(m.frame(f / vox.FPS).tobytes())
     p.stdin.close(); sys.exit(p.wait())
 
-jobs = [subprocess.Popen([sys.executable, sys.argv[0], n, str(k), str(i)]) for i in range(k)]
+only = os.environ.get('DRAFT_ONLY')                     # DRAFT_ONLY=0,2: redraw these parts, keep the others from the last run
+jobs = [subprocess.Popen([sys.executable, sys.argv[0], n, str(k), str(i)]) for i in range(k) if not only or str(i) in only.split(',')]
 wav, full = f'{work}/mastered.wav', f'{work}/mastered_full.wav'
 vox.master_audio(m.CLIPS, wav)
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', wav, '-af', f'apad=whole_dur={m.END + 0.5:.3f}', full], check=True)

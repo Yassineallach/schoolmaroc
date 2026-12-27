@@ -89,7 +89,7 @@ def live(code, make):
 
 name = t(20, 'Chou')
 live('G25', living.turn('G25', 'G25b', (890, 90, 1250, 460), name, 0.9, seeds=[(1065, 300)]))
-chain('G25', [(lambda at: write('Shuten-dôji', 128, 0.262, 0.135, at, dur=0.95, frac='box'), name)])
+chain('G25', [(lambda at: write('Shuten-dôji', 95, 0.262, 0.135, at, dur=0.95, frac='box'), name)])
 edge = [(768 + 262 * c, 470 + 300 * s) for c, s in ((1, 0), (.7, .7), (0, 1), (-.7, .7), (-1, 0), (-.7, -.7), (0, -1), (.7, -.7))]
 live('G32', living.turn('G32', 'G32b', (450, 0, 1080, 880), t(25, 'soudé') - 0.05, 1.1, seeds=edge))
 live('G34', living.turn('G34', 'G34b', (510, 0, 1536, 1024), t(27, 'commença') + 0.3, 1.35, seeds=[(640, 480), (640, 700), (640, 860)]))
