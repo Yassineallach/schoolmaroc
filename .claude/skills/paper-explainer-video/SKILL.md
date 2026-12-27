@@ -983,7 +983,7 @@ Built on *Samouraïs* (French, 315 clips, 31 acts, about 420 paintings, 42:48, D
 **Order of work.** Storyboard the whole film into chapters and acts first (table: code, clip, painting, words). Then 2–3 acts at a time: prompts, the user's images, import, build, contact sheet, draft, approval. Nothing is rendered at full quality until every act is approved.
 
 **Narration, for every act, unasked** (the user: « Always do that »).
-- `check_clips.py FIRST LAST` after aligning. It lists clips whose last words were not heard, whose sound is cut at the end, and words heard differently. Listen to what it flags: the speech recogniser misspells foreign names, so most « heard differently » lines are harmless.
+- `check_clips.py FIRST LAST` after aligning. It lists clips whose last words were not heard, whose sound is cut at the end, and words heard differently. Listen to what it flags: the speech recogniser misspells foreign names, so a « heard differently » line proves nothing by itself; the names go into `names_reel.py` for the user to hear (section 26).
 - Give the clips to re-record as text in one block, **no clip numbers, a blank line between clips**. Gain-match each new recording to the one it replaces, and align it again: an act's cues are looked up by word, so a changed text can break them.
 - A line that history contradicts stays off screen and is reported to the user, who may re-record it. Keep the list in `STORYBOARD.md` (« Claims »).
 
@@ -1034,7 +1034,7 @@ The film goes from this machine (about 20 MB/s: 15.5 GB in 14 minutes), so the u
 
 **The page and the launch.**
 - The title is the user's, used exactly. Thumbnail: the user's image exactly as sent; if it resembles a known game or film, say so once, then keep that name out of the title, description and tags.
-- The description: what the film answers, chapters, sources, one line saying the pictures are AI illustrations and the music is original.
+- The description: what the film answers, chapters, sources, « Pour aller plus loin », one line saying plainly that the pictures are made with AI and the music is original (section 26).
 - What is left for the user in Studio: the end-screen « S'abonner » element on the logo circle, the Restrictions column, the « Contenu modifié » answer (their declaration), deleting the test video.
 - Publish when the viewers are free, not the moment the upload ends: the time that counts is when it goes public. Their own « Quand vos spectateurs sont sur YouTube » beats any general advice; say what is a guess.
 
@@ -1082,6 +1082,39 @@ Read each run of sentences together: when several are about one thing, that thin
 2. Look at a living painting before, during and after its change, one still at full size for each: this is where the stray marks show (the tip of the first scene's brush, the second state's elbow outside the box).
 3. `draft_parts.py N 4` renders the act in four parts at once (80 s of film in about 3 minutes on 4 cores), then: every clip at its place in the sound, words on time, no jump where the parts join, one contact sheet.
 4. Send the draft with a short table of what is new and the exact times to look at, and wait for the approval of the act.
+
+### 26. What the viewers said (comments on *Les Aïnous*, December 2026)
+
+The user: « Use those feedbacks from the comments to update the skill and make sure to follow them in the future. » 23 comments were read; these are the points that came back, and what every new film does about them.
+
+**1. Names said right, before anything is built.** The heaviest complaint: « Jômon » and « Honshû » said wrong (« ça vous décrédibilise »), and « Jésus-Christ » said « crite », where one viewer stopped at 2:25.
+- When the clips arrive, write `pronounce.json` in the project (each name: how it is spelled on screen, how it should sound) and run `names_reel.py`: every name of the film, one after the other, in one short sound file. Send it to the user with its table and ask which ones are wrong. Claude cannot judge a pronunciation by itself: say so, never report a name as well pronounced.
+- Give the clips to re-record in one block, with the name respelled for the ear (« Djô-mon-n », « Hon-chou », « Jésus-Kri »), before the first act. A name corrected after the acts are built moves every cue behind it.
+- Look up how a foreign name is really said (long vowels, final « e » of Japanese and Ainu = « é ») before writing the respelling. In dates, « avant notre ère » avoids the word that voices get wrong.
+- `check_clips.py`'s « heard differently » lines are harmless for common words only; every line on a name goes into the reel.
+
+**2. Honest about AI.** Several viewers used « vidéo IA » as a reproach.
+- The description says it plainly: « Illustrations : images créées avec l'IA pour cette vidéo (pas des documents d'époque). » Never « peintures originales » alone.
+- Whether the voice is AI is for the user to say: ask once, and never claim that it is or is not.
+- What answers the reproach is precision: right names, listed books, no wrong object in a picture.
+
+**3. A title and claims that a specialist cannot contradict.** « Le peuple oublié » was attacked by viewers who know the Ainu from a famous manga.
+- Before proposing a title, ask who would answer « c'est faux » and why. Prefer what is surprising and true to what is dramatic and vague.
+- Read the script as someone who lives there or studies it: titles and offices at the right date, figures, « first », « only », « forgotten », « primitive ». Give the user the doubtful lines, with the source, **before** the recording when possible, and otherwise before the first act.
+- A mistake that stays in a published film is corrected in the description or a pinned comment, with the user's agreement.
+- On a disputed subject (who came first, who is indigenous, who is to blame), say what is established, by whom, and that the rest is debated.
+
+**4. Hard customs get their meaning.** The bear ceremony shocked viewers who then judged the whole people. When a film shows a sacrifice, an execution or a cruelty, one sentence and one picture say what it meant to those who did it, without excusing it. Loaded words (« barbares », « primitifs ») are always clearly someone else's words.
+
+**5. Somewhere to go next.** Viewers asked for more to read, and several named the same manga. The description has « Pour aller plus loin »: one or two books (in the film's language when they exist), a museum or place to visit, and the well-known film, manga or game on the subject. Checked, never invented.
+
+**6. Answering comments, only when the user asks.**
+- Read everything first, replies and comments held for review included; check that the channel has not answered already. Check every fact before it goes into a reply.
+- Worth an answer: a question, a correction, a personal story, a thoughtful message, the most liked comments. Not worth one: insults, long political posts, a plain « merci » (a heart from the user is enough).
+- Post friendly and factual replies when the user has asked for replies. **Show first** those that speak for the user: AI, a mistake in the film, a promise, a disputed subject.
+- Short, in the viewer's language, no flattery, no adjective that gives the user a gender. Ask something back when the viewer knows the subject.
+- A reply must agree with the film's description: if one admits something the other hides, tell the user.
+- Afterwards, tell the user what the comments teach about the next film.
 
 ## Rules learned from the user (keep them)
 
@@ -1158,3 +1191,9 @@ Read each run of sentences together: when several are about one thing, that thin
 71. **Two refusals, then a choice.** After an idea has been refused twice, offer two or three concrete ideas and let the user pick before any new image is made (section 25).
 72. **Upcoming watercolour films follow *Les oni***: its engine, its lettering, its order of work, its prompts (section 25).
 73. **Always propose how each scene could be made and animated**, act by act, before its prompts (section 25).
+74. **The user hears every name before the first act is built** (`names_reel.py`, `pronounce.json`), and the wrong ones are re-recorded (section 26).
+75. **Say plainly that the pictures are made with AI**, and claim nothing about the voice (section 26).
+76. **Nothing a specialist can contradict** in the title or the claims; doubtful lines go to the user before the recording (section 26).
+77. **A hard custom comes with what it meant** to the people who practised it (section 26).
+78. **The description tells viewers where to go next**: a book, a place, the famous work on the subject (section 26).
+79. **Replies that speak for the user are shown first**; comments are answered only when the user asks (section 26).

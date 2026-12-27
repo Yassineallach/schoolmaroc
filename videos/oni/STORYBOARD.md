@@ -96,3 +96,9 @@ Raikô climbs the mountain, the head keeps biting, and the oni ends up protectin
 - **G34** (living): his own shadow on the wall; on « son cœur commença à ressembler » it grows into the ogre of G24. Two images.
 - **G36 → G40** (scene that comes back): the same cave mouth and rock, a man in rags, then on « plus fort » the giant. G40 is drawn on G36's frame.
 - **G41** (living): the mountain is dark; torches light one after the other up the path from « se répandit ». One image, lights in code.
+
+## Viewers' feedback applied to this film (skill, section 26)
+
+- Names: `pronounce.json`, `out/names_reel.mp3` (sent to the user on 27 Dec 2026); clips with a wrong name are re-recorded before act 3 is built.
+- Description: pictures made with AI, sources, « Pour aller plus loin ».
+- Title: nothing a specialist can contradict. Shuten-dôji's story has several versions; the film follows one and says so (clip 21).
