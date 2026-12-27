@@ -40,5 +40,5 @@ oni, onis, démon japonais, démons japonais, yokai, yôkai, folklore japonais, 
 Les 10 dernières secondes, de 4:53 à la fin (5:03) : élément « S’abonner » sur le cercle du logo.
 
 ## Mise en ligne
-Privée, programmée pour le mercredi 30 décembre 2026 à 20 h (Paris) = 19:00 UTC.
+Privée, programmée pour le mercredi 30 décembre 2026 à 20 h (Paris) = 19 h (Maroc) = 19:00 UTC.
 Mise en ligne le 27 décembre 2026 : https://youtu.be/bqkoThfuGBk (miniature : Oni_miniature_rouge.jpg).

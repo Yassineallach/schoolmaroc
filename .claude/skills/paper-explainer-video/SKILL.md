@@ -81,6 +81,7 @@ Install: `pip install pillow numpy scipy faster-whisper cairosvg`, plus `ffmpeg`
 | `storybook_red_board.py`, `storybook_anim_test.py`, `storybook_PROMPTS.md`, `storybook_style_reference.png` | the red storybook style (section 20): the red board drawn in code, the entrance test reel, the user's master prompt |
 | `ainu_act1.py`, `ainu_soak.py`, `ainu_make_maps.py`, `ainu_ta.py` (`fit`), `ainu_plan_map.py`, `ainu_plan_act11.py`, `ainu_himiko_spread.py` | *Les Aïnous* (section 22): no pen, paintings and words soak into the board, full-frame paintings, watercolour maps painted in code; `ainu_ta.fit` keeps each painting whole in the frame, `ainu_plan_map.py` draws a planned act under Himiko act 1's for the user; `ainu_himiko_spread.py` copies Himiko act 1's spread for any number of paintings |
 | `samurai_act29.py`, `samurai_board.py`, `samurai_soak.py`, `samurai_separate.py`, `samurai_plan_act29.py`, `samurai_music_score.py`, `samurai_film_score.py`, `samurai_card_check.py`, `samurai_one_blue.py`, `samurai_fix_names.py`, `samurai_youtube_page.py`, `samurai_PROMPTS.md` | **the model for a long watercolour film** (*Samouraïs*, 42:48, section 23): nib-written words, paintings kept apart, chapter cards with their music, the whole film's score, the YouTube page |
+| `oni_act2.py` to `oni_act4.py`, `oni_act5_outro.py`, `oni_board.py`, `oni_shadow.py`, `oni_brushfont.py`, `oni_film_score.py`, `oni_fix_act3.py`, `oni_fix_act4.py`, `oni_plan_act2.py`, `oni_prompts_act2.py`, `oni_thumbnail.py` | *Les oni*: living paintings, still camera, brush lettering, score, thumbnail (sections 25, 27, 28): the model for the next watercolour films |
 | `brief_history_act6.py` | typed title struck and corrected, a counter, stacked covers, `page_flip` with a bookmark, crowd + unfold, end title held over the last plate |
 
 `demo_presets.py`, `demo_annotate.py`, `demo_toolkit.py`, `demo_typo.py` and `demo_scenes.py` render numbered reels of the presets, the annotations, the storytelling toolkit (maps, timeline, charts, objects, camera, transitions), the typography system and the scene environments on a project's own assets. Show one to the user when they ask what the animations look like. `demo_palettes.py <out_dir>` (or `scripts/identity_board.py --all`) renders the visual identity guide: a page per identity, an overview, and identities derived from sample topics.
@@ -112,7 +113,7 @@ Install: `pip install pillow numpy scipy faster-whisper cairosvg`, plus `ffmpeg`
 | `check_clips.py` | the narration check: clips whose end was not said, was cut off, or was heard differently from the script (section 23) |
 | `check_words.py` | photographs every word a board film writes on screen, so each spelling is read before the final mix |
 | `long_film.py` | long films: resumable full-quality render, music mix with the voice kept in sync, final checks, a lighter copy |
-| `youtube_upload.py`, `resumable_upload.py` | uploads the film to the user's channel as private, sets the thumbnail and the publishing date (section 24) |
+| `youtube_upload.py`, `resumable_upload.py` | uploads the film to the user's channel as private, sets the thumbnail and the publishing date; `open` starts the upload before the render is done (sections 24, 28) |
 | `check_empty.py` | the no-empty-screens check: flags every stretch where a shot shows only its ground |
 | `check_sync.py` | the no-early-words check: every on-screen word the narrator says appears when (or after) it is said |
 | `pauses.py` | measures the real silence at every sentence end and inserts the missing silence (full stop 0.60 s, question 0.75 s, colon 0.40 s, run-on comma 0.22 s), voice untouched, word timing shifted |
@@ -678,7 +679,7 @@ Viewers forgive simple pictures; they leave when a film feels automatic. These a
 **9. No packaging.** A professional upload is more than the file.
 - **End screen:** ask whether the user wants one; if so hold the last frame 8–10 s with the lower two thirds clear for YouTube's end-screen elements.
 - **Chapters:** give the act start times as a ready-to-paste chapter list (first at 0:00), act titles written as short promises or questions, not labels.
-- **Thumbnail:** one subject from the film, one contrast, at most four words; offer to set the words in the film's own typeface over the user's image so the thumbnail matches the video. Check it at 160×90 px.
+- **Thumbnail:** one subject from the film, one contrast, at most four words; offer to set the words in the film's own typeface over the user's image so the thumbnail matches the video. Check it at 160×90 px. For the blue watercolour films, the channel has its own thumbnail style (section 28).
 - **Description:** two lines that state the question the film answers, then the chapters; credits below (`CREDITS.txt`), never on screen unless asked.
 
 **Run before every draft:** `check_empty.py`, then `check_pacing.py` (it also reads the act sources: more than three stamps, two flips, two letterboxes or one spin-in, special cuts on more than a quarter of the cuts, an image in more than three places, a print dropped in a loop, a kicker on the film's first shot, an act with real images and no `caption()`). Read its numbers aloud to yourself: the share of text-free shots, the spread of shot lengths, repeated environments. Fix the film, not the numbers.
@@ -1023,7 +1024,7 @@ The film goes from this machine (about 20 MB/s: 15.5 GB in 14 minutes), so the u
 2. Ask for the token with `request_credential`, host **`youtube.googleapis.com`**, type bearer. **Never in the chat**, and no screenshot of the Playground. `401 invalid_token` means the wrong or a partial value was pasted: the right one starts with `ya29.` (not `1//`, `GOCSPX-` or `4/`). To tell a bad token from a bad copy, have the user send the `channels?part=snippet&mine=true` request in the Playground's Step 3.
 3. `youtube_upload.py channel`: if it is not the user's channel, stop and ask.
 4. First use of an app: upload a 10 s test (`--test`). The user sets it to « Non répertoriée » in Studio. If it changes, the app is not locked.
-5. `youtube_upload.py upload FILM.mp4 YOUTUBE.md CHANNEL_ID`, in the background, then `finish VIDEO_ID --thumb thumbnail.jpg --at DATE` before the token's hour ends. A date is set only when the user has agreed to it, in UTC (4 p.m. in Paris is 15:00Z in winter).
+5. `youtube_upload.py upload FILM.mp4 YOUTUBE.md CHANNEL_ID`, in the background, then `finish VIDEO_ID --thumb thumbnail.jpg --at DATE` before the token's hour ends (or `open` it before the render is done, section 28). A date is set only when the user has agreed to it, in UTC (4 p.m. in Paris is 15:00Z in winter).
 6. Check `status` once more a few hours later: processed, the full length, HD. If the token has expired, read it through the user's Composio connection.
 
 **The app, in the user's language** (French labels, December 2026): console.cloud.google.com → Nouveau projet → activer **YouTube Data API v3** → **Google Auth Platform** → Commencer, cible **Externe** → Audience: add their own address as **utilisateur test** → Clients → Créer un client, **Application Web**, URI de redirection autorisé `https://developers.google.com/oauthplayground`. Then developers.google.com/oauthplayground → gear → « Use your own OAuth credentials » → scope `https://www.googleapis.com/auth/youtube` → Authorize APIs → choose the channel → Exchange authorization code for tokens.
@@ -1147,6 +1148,30 @@ The user, after three acts: « Camera shaking, zooming in and out is too disturb
 - **When an older act's paintings change size, its words must follow**: a word's size is in board units, so multiply it by new scale / old scale (« Shuten-dôji » came out 35 % too big and touched the frame's edge). Look at every word's frame again.
 - **Check**: `python3 scripts/shake.py film.mp4 T0 T1` on each rest (jitter near 0), and print the set of zooms in `KEYS`: it must hold one value.
 
+### 28. Finishing a film: thumbnail, final render, launch (*Les oni*)
+
+Once the preview with its music is approved, everything below runs without another question, except the thumbnail, which the user approves.
+
+**The thumbnail, in the channel's style** (`examples/oni_thumbnail.py`; the user: « similar to the one of the last video »). Look at the last two first: `https://i.ytimg.com/vi/VIDEO_ID/maxresdefault.jpg`, side by side.
+- Black ground; one large watercolour face looking at the viewer, on the right, cut by the right edge; white serif capitals on two lines at the left, the second line larger (« LES DÉMONS / DU JAPON »).
+- The face comes from the film's own paintings: the largest one seen from the front, on white paper. Cut it by the darkness of the paint for the hair, and by a polygon that follows the inked outline for the body, so no paper is left between the hairs and there is no hole in a shoulder or a horn.
+- Its tones are pushed to near-black blue and pure white, as on the others; at its painted contrast it looks grey on black.
+- **The figure keeps its own painted edge.** A shoulder faded into the black was refused (« the fade on the shoulder is not good »). Place and scale the figure so that its real outline fits; never hide an edge with a gradient.
+- Send two versions that differ by one thing. Here all blue, and the film's red on the face with the eyes, tusks, hair and beard left as they were: the user chose **the red**.
+- Letters: Cormorant Garamond Bold (`assets/fonts/`, free licence beside it), 16 % taller and slightly thickened, the closest to the earlier thumbnails. The film's brush font is for the film, not for the thumbnail.
+- Look at it at full size, then enlarged on the hair, the horns and the shoulder, then at 300 px beside the last two.
+
+**The final of a short film.** `nproc` first: the machine can change during a session (1 core, then 4). On 4 cores, `long_film.py render --jobs 4` drew 5 min 04 in 15 minutes, while the thumbnail and the page were being made.
+- Before restarting a render, stop its acts too: stopping `long_film.py` alone leaves them running, and two processes then write the same act. `long_film.py` now refuses an act that is still being drawn.
+- One mood score without chapter cards: `film_score.py bed out/score`, then `long_film.py mix out/score/bed.wav --bed 0.5 --ratio 2`, the level the user approved.
+- Compare the final with the approved preview: its sound at ten places (0 ms apart, match above 0.99), its length, no dark frame, one sheet with a picture every 8 s.
+
+**The launch.**
+- **Open the upload while the token lives**: `youtube_upload.py open YOUTUBE.md CHANNEL_ID --to URL_FILE --at DATE` (URL_FILE outside the project), even before the render is done; then `resumable_upload.py FILM URL_FILE`, which works after the token's hour. Title, description, tags and date are fixed at the opening, so the page is written first. The thumbnail (`finish VIDEO_ID --thumb`) and `status` still need a living token.
+- 438 MB went up in under a minute, and YouTube had it in HD a minute later. Delete URL_FILE, then read the video back: private, the right `publishAt`, full length, HD, thumbnail, number of tags.
+- **« 8 pm » is not one time.** Compute the publishing hour for each country that matters, on that date, with `zoneinfo`, and say the city when confirming. Do not write a country's offset from memory: Morocco went back to GMT for good on 20 September 2026 (decree 2.26.530), so 8 pm in Paris is 7 pm there in winter and 6 pm in summer.
+- Before a scheduled film goes public, list what is still open (a source's permission, a font's licence) and say that removing the schedule keeps it private.
+
 ## Rules learned from the user (keep them)
 
 1. Base everything on the transcript.
@@ -1229,3 +1254,6 @@ The user, after three acts: « Camera shaking, zooming in and out is too disturb
 78. **The description tells viewers where to go next**: a book, a place, the famous work on the subject (section 26).
 79. **Replies that speak for the user are shown first**; comments are answered only when the user asks (section 26).
 80. **No shaking, no zooming.** One painting size, one camera height for the whole film; the camera slides level to the next painting and rests. Life comes from the paint, not from the lens (section 27).
+81. **The thumbnails are one series**: black ground, one large watercolour face at the right, white serif capitals at the left; look at the last two before making the next (section 28).
+82. **No fade on a cut-out figure**: it keeps its own painted outline (section 28).
+83. **A publishing time always comes with its city**, computed for that date (section 28).

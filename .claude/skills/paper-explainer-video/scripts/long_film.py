@@ -2,13 +2,16 @@
 
   python SK/scripts/long_film.py render [--jobs 4]     every act at full quality into out/final; finished acts are skipped,
                                                        so run it again after a stop; delete an act's file to redo it
-  python SK/scripts/long_film.py mix BED.wav CARDS.wav joins the acts and lays the music under the voice: out/final/film.mp4
+                                                       (an act that another render is still drawing is refused, not drawn twice)
+  python SK/scripts/long_film.py mix BED.wav [CARDS.wav] [--bed 0.5] [--ratio 2]
+                                                       joins the acts and lays the music under the voice: out/final/film.mp4
+                                                       « Les oni »'s approved level, no cards: --bed 0.5 --ratio 2
   python SK/scripts/long_film.py check                 length, voice sync through the film, loudness
   python SK/scripts/long_film.py copy MB               a lighter copy of about MB megabytes (Drive, viewing)
 
 Run from the project, or set VOX_PROJECT. Set VOX_LANG / VOX_LOOK as for the drafts.
 """
-import glob, os, re, subprocess, sys, time
+import fcntl, glob, os, re, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -42,8 +45,15 @@ def render(jobs):
         if os.path.exists(act(n)):
             return n, 'kept'
         part = os.path.join(F, '_part', f'act{n}.mp4')
-        with open(os.path.join(F, '_part', f'act{n}.log'), 'w') as log:
-            r = subprocess.run([sys.executable, '-c', RUN, str(n), part, os.path.join(F, f'_work_act{n}')], cwd=P, env=env, stdout=log, stderr=log)
+        # the lock is handed to the act's own process: it holds even if the render that started it was stopped and the act lives on
+        lock = open(os.path.join(F, '_part', f'act{n}.lock'), 'w')
+        try: fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            s = 'FAILED: another process is still drawing it; stop it or let it finish'
+            print(time.strftime('%H:%M'), 'act', n, s, flush=True); return n, s
+        with lock, open(os.path.join(F, '_part', f'act{n}.log'), 'w') as log:
+            r = subprocess.run([sys.executable, '-c', RUN, str(n), part, os.path.join(F, f'_work_act{n}')], cwd=P, env=env, stdout=log, stderr=log,
+                               pass_fds=[lock.fileno()])
         if r.returncode or not os.path.exists(part):
             s = 'FAILED, see out/final/_part/' + f'act{n}.log'
         else:
@@ -55,16 +65,17 @@ def render(jobs):
     sys.exit(f'failed: {bad}' if bad else print('ALL'))
 
 
-def mix(bed, cards):
+def mix(bed, cards=None, level=-1.5, ratio=3):
     gone = [n for n in acts() if not os.path.exists(act(n))]
     if gone: sys.exit(f'not joined: acts {gone} are not rendered')
     lst = os.path.join(F, 'acts.txt')                 # joined on the fly: no second full-size file on the disk
     open(lst, 'w').write(''.join(f"file '{act(n)}'\n" for n in acts()))
     # aresample fills the few ms of sound missing at the end of each act: without it the voice drifts early, act after act
-    g = ('[0:a]aresample=async=1:min_hard_comp=0.003:first_pts=0,asplit=2[v][k];[1:a]volume=-1.5dB[b];'
-         '[b][k]sidechaincompress=threshold=0.02:ratio=3:attack=40:release=600[bd];'
-         '[v][bd][2:a]amix=inputs=3:normalize=0:duration=first,alimiter=limit=0.89:level=false,asplit=2[a][s]')
-    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', lst, '-i', bed, '-i', cards, '-filter_complex', g,
+    g = ('[0:a]aresample=async=1:min_hard_comp=0.003:first_pts=0,asplit=2[v][k];[1:a]volume=%gdB[b];'
+         '[b][k]sidechaincompress=threshold=0.02:ratio=%g:attack=40:release=600[bd];'
+         '[v][bd]%samix=inputs=%d:normalize=0:duration=first,alimiter=limit=0.89:level=false,asplit=2[a][s]'
+         ) % (level, ratio, '[2:a]' if cards else '', 3 if cards else 2)
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', lst, '-i', bed, *(['-i', cards] if cards else []), '-filter_complex', g,
                     '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '320k', '-movflags', '+faststart', FILM,
                     '-map', '[s]', '-c:a', 'aac', '-b:a', '320k', SOUND], check=True)      # the sound alone: quick to measure
     print(FILM, os.path.getsize(FILM) // 10 ** 6, 'MB')
@@ -106,7 +117,9 @@ def copy(mb):
 if __name__ == '__main__':
     a = sys.argv[1:] or ['help']
     if a[0] == 'render': render(int(a[a.index('--jobs') + 1]) if '--jobs' in a else 4)
-    elif a[0] == 'mix': mix(a[1], a[2])
+    elif a[0] == 'mix':
+        opt = lambda k, d: float(a[a.index(k) + 1]) if k in a else d
+        mix(a[1], a[2] if len(a) > 2 and not a[2].startswith('--') else None, opt('--bed', -1.5), opt('--ratio', 3))
     elif a[0] == 'check': check()
     elif a[0] == 'copy': copy(a[1])
     else: print(__doc__)

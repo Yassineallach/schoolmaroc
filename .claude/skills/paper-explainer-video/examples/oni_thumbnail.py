@@ -1,5 +1,5 @@
 """The YouTube thumbnail in the channel's style (Les Aïnous, Les Guerriers du Japon): black ground, one big blue watercolour
-face bleeding off the right, white serif capitals on two lines.   python3 tools/thumbnail.py OUT.jpg [red]
+face bleeding off the right, white serif capitals on two lines.   python3 tools/thumbnail.py OUT.jpg [red]   (SKILL.md, section 28)
 The oni is the blue one of G03, cut from its paper; « red » gives him the red face of the film's Shuten-dôji."""
 import sys
 import numpy as np
