@@ -14,8 +14,10 @@ rng = np.random.default_rng(7)
 def sm(x, a=0., b=1.): x = np.clip((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x)
 def rgb(*c): return np.array(c, np.float32)
 def blur(a, s): return cv2.GaussianBlur(a, (0, 0), s)
-K = 1500 / 1536 if ST != 'fusain' else 1620 / 1536; IW, IH = round(1536 * K), round(1024 * K); X0, Y0 = (W - IW) // 2, (H - IH) // 2
-IMG = os.environ.get('PRINTS_IMG', HERE + '/../../../../videos/styles/prints/img')      # bois.png, fusain.png, gravure.png, 1536 x 1024
+FULL = os.environ.get('FULL', '1') == '1'            # the picture fills the screen (the user's wish); FULL=0 is the first test, with paper margins
+TOP = float(os.environ.get('TOP', '.5'))             # which part is kept when a 3:2 picture is cropped to 16:9: 0 its top, 1 its bottom
+K = 1920 / 1536 if FULL else 1500 / 1536 if ST != 'fusain' else 1620 / 1536; IW, IH = round(1536 * K), round(1024 * K); X0, Y0 = ((W - IW) // 2, (H - IH) // 2) if not FULL else (0, 0); PH = max(H, IH)
+IMG = os.environ.get('PRINTS_IMG', HERE + '/../../../../videos/styles/prints/img')      # bois.png, fusain.png, gravure.png, 1536 x 1024; FULL and TOP below choose the framing
 src = cv2.imread(f'{IMG}/{ST}.png')[..., ::-1].astype(np.float32); yy, xx = np.mgrid[0:1024, 0:1536].astype(np.float32)
 
 # ---- the parts of the picture
@@ -96,11 +98,12 @@ bx, by = big(xx), big(yy); RED, PAL, BLU, SRC = big(red), big(pale), big(blue), 
 dist = np.hypot(bx - 1080, by - 420) / 640 + .05 * fb; lamp = np.hypot(bx - 558, by - 665)
 
 # ---- paper, edges, wind
-def paper(c, k): n = blur(rng.standard_normal((H, W)).astype(np.float32), .9); n2 = blur(rng.standard_normal((H, W)).astype(np.float32), 40); return rgb(*c) * (1 + k * n / n.std() + .004 * n2 / n2.std())[..., None]
+def paper(c, k): n = blur(rng.standard_normal((PH, W)).astype(np.float32), .9); n2 = blur(rng.standard_normal((PH, W)).astype(np.float32), 40); return rgb(*c) * (1 + k * n / n.std() + .004 * n2 / n2.std())[..., None]
 PAP = dict(bois=lambda: paper((243, 222, 182), .016), fusain=lambda: paper((13, 12, 12), .16), gravure=lambda: paper((243, 232, 209), .012))[ST]()
 ed = np.minimum(np.minimum(np.arange(IW)[None], IW - 1 - np.arange(IW)[None]), np.minimum(np.arange(IH)[:, None], IH - 1 - np.arange(IH)[:, None])).astype(np.float32)
 ex = np.minimum(np.arange(IW), IW - 1 - np.arange(IW))[None].astype(np.float32); en = blur(rng.standard_normal((IH, IW)).astype(np.float32), 5); en /= en.std()
 EDGE = sm(ex + 14 * en, 0, 210)[..., None] * sm(ed, 0, 14)[..., None] if ST == 'fusain' else sm(ed + (1.8 if ST == 'bois' else 9) * en, 3, 6 if ST == 'bois' else 18)[..., None]
+if FULL: EDGE = np.ones((IH, IW, 1), np.float32)
 def blob(x, y, a, b): return np.exp(-((bx - x) / a) ** 2 - ((by - y) / b) ** 2)
 WIND = 3.6 * blob(1205, 95, 95, 85) + 2.2 * blob(885, 190, 32, 60) + 2.0 * blob(230, 400, 170, 150) + 1.6 * blob(370, 740, 100, 80) + 2.6 * blob(1455, 880, 60, 60)
 gx0, gy0 = np.meshgrid(np.arange(IW, dtype=np.float32), np.arange(IH, dtype=np.float32))
@@ -141,11 +144,12 @@ def frame(t):
         soak = sm((t - T) * 1.15 - .75 - .22 * fb, 0, .7)[..., None]; a = plate * (1 - soak) + a * soak; a = b * (1 - drawn * EDGE) + a * drawn * EDGE
     F = PAP.copy(); F[Y0:Y0 + IH, X0:X0 + IW] = a
     if ST == 'fusain' and t > HOMME: # sparks of dust in the lantern's light
-        ov = np.zeros((H, W), np.float32)
+        ov = np.zeros((PH, W), np.float32)
         for i in range(46):
             s = (i * 0.6180339) % 1; life = 3.5 + 3 * s; u = ((t + i * 1.37) % life) / life; x = X0 + K * (560 + 330 * math.sin(i * 2.4) + 26 * math.sin(t * .8 + i)); y = Y0 + K * (800 - 420 * u + 60 * math.cos(i)); d = math.hypot(x - X0 - K * 558, y - Y0 - K * 665); al = math.sin(math.pi * u) * math.exp(-(d / 330) ** 2) * sm(t, HOMME, HOMME + 1)
             cv2.circle(ov, (int(x * 16), int(y * 16)), int((1.3 + 1.3 * s) * 16), float(al), -1, cv2.LINE_AA, 4)
         F += blur(ov, .8)[..., None] * rgb(255, 170, 90) * .75
+    if FULL: o = round((IH - H) * TOP); F = F[o:o + H]
     if t > END - .45: F = F * (1 - sm(t, END - .45, END - .02))
     return F.clip(0, 255).astype(np.uint8)
 def one(a):

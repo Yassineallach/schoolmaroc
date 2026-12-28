@@ -1186,21 +1186,27 @@ Tested in December 2026 on one scene of *Les oni* (a giant and a traveller, 16 s
 What the user refused on the way: scenes drawn by code (« Drawing using code is low quality »), cut-out puppets, acting characters. The picture is always a ChatGPT image; code only uncovers it, recolours it and gives it air.
 
 **The prompts.** Follow section 3 and the seven steps of visual thinking; put one of these blocks first, then the scene, then the focal point.
-- *Charcoal:* « Landscape illustration, 3:2, filling the whole frame. Hand-drawn charcoal and chalk on rough black paper: smudged edges, visible paper grain, broken chalk strokes, large areas left black. Only black, soft grey, cream chalk and a little warm orange chalk. No shine, no photographic detail, no border, no text. » Name the one source of light and say what it touches, strongly, weakly, not at all.
-- *Woodcut:* « Landscape illustration, 3:2, filling the whole frame. Traditional hand-carved woodcut print: thick black shapes, visible gouge marks, slightly uneven ink, cream paper showing through. Only three colours: black, cream and one flat brick red. No grey, no gradients, no shine, no border, no text. » Change the third colour to suit the film, and keep it for the whole film.
-- *Engraving:* « Landscape illustration, 3:2, filling the whole frame. Hand-coloured engraving from a 19th-century travel book: clean black engraved lines, simple parallel hatching, pale watercolour tints slightly outside the lines, aged cream paper. Faded red, dull green, pale blue and ochre only. No shine, no photographic detail, no border, no text. » Look at the fine lines at full size: this is where ChatGPT goes wrong.
+- *Charcoal:* « Wide landscape illustration, 16:9, filling the whole frame. Hand-drawn charcoal and chalk on rough black paper: smudged edges, visible paper grain, broken chalk strokes, large areas left black. Only black, soft grey, cream chalk and a little warm orange chalk. No shine, no photographic detail, no border, no text. » Name the one source of light and say what it touches, strongly, weakly, not at all.
+- *Woodcut:* « Wide landscape illustration, 16:9, filling the whole frame. Traditional hand-carved woodcut print: thick black shapes, visible gouge marks, slightly uneven ink, cream paper showing through. Only three colours: black, cream and one flat brick red. No grey, no gradients, no shine, no border, no text. » Change the third colour to suit the film, and keep it for the whole film.
+- *Engraving:* « Wide landscape illustration, 16:9, filling the whole frame. Hand-coloured engraving from a 19th-century travel book: clean black engraved lines, simple parallel hatching, pale watercolour tints slightly outside the lines, aged cream paper. Faded red, dull green, pale blue and ochre only. No shine, no photographic detail, no border, no text. » Look at the fine lines at full size: this is where ChatGPT goes wrong.
+- **Every picture fills the screen** (section 29's rule, below). End each prompt with: « Compose for a full 16:9 screen: keep every head, horn, hand and key object well inside the picture, with a clear band of plain background, one tenth of the height, along the top and the bottom. »
 - ChatGPT kept neither the asked scale (« no taller than the oni's knee » came out at mid-thigh) nor the palette (the charcoal skin was red). Check both.
 - When something must appear, disappear or change on a word, ask for a **second image of the same scene** (« use the attached image as the exact reference; change only… »): cleaner than erasing by code.
 
+**Full screen, no margins.** The first test kept the 3:2 pictures whole, on paper with margins at the sides. The user: « Don't you think that the images need to be full screen? » Filling the screen made the same pictures far stronger, even with the feet out of the frame.
+- Width 1920, crop only the height. A 3:2 picture loses 16 % of its height: choose what goes with `TOP` in `prints_scene.py` (0 keeps the top, 1 the bottom), and look at every head and hand. Losing feet or ground is fine; losing a horn, a hand or the thing being said is not.
+- ChatGPT often answers a 16:9 request with a 3:2 picture: that is why the prompt asks for empty bands. If a picture cannot be cropped, ask for it again, wider, with the first one attached.
+- No torn edge, paper frame or black border around it. From one picture to the next, the new one fills the screen too: a level slide edge to edge, or the new picture uncovered over the old one by the style's own craft (light, gouge, ink).
+
 **How each one is uncovered** (`strokes()` makes a map that says when each point is drawn, with strokes that follow the shapes; every part has its own time):
-- *Charcoal:* the eyes in the dark, then cold moonlight on the shapes in the order they are named, then the lamp lights on its word and its warmth spreads through the picture. Afterwards the flame wavers a little and dust drifts in its light. The edges melt into black paper that fills the frame.
-- *Woodcut:* the block is solid black from the first frame, and gouge cuts let the light out (moon, hills, person). The skin stays bare paper until its colour is said, then the colour is printed. Black block with a slightly rough edge, on cream paper. Do not make the black ink arrive in soft spots: it looks like mould.
+- *Charcoal:* the eyes in the dark, then cold moonlight on the shapes in the order they are named, then the lamp lights on its word and its warmth spreads through the picture. Afterwards the flame wavers a little and dust drifts in its light. The light falls off into the black of the paper towards the sides.
+- *Woodcut:* the block is solid black from the first frame, and gouge cuts let the light out (moon, hills, person). The skin stays bare paper until its colour is said, then the colour is printed. Do not make the black ink arrive in soft spots: it looks like mould.
 - *Engraving:* the lines alone, then the colours soak in behind them about a second later, on a cream page.
 
 **Changes on the word, inside the picture:** the skin turns red, then blue (mask by hue, `tint()` keeps the lines and the grain); horns and tusks grow from their base. A person who arrives late first needs the empty landscape behind them.
 - Never leave a hole or a dark blob waiting for someone: fill it with landscape borrowed from the same picture.
 - To take a detail away, borrow texture from the same print (sky, hair, skin). `cv2.inpaint` leaves a blurred smudge.
-- Look at 2–3 times enlargement for: red left around eyes, belt and ear, colour spilling on the ground under a foot, straight edges in the reveal, a rectangle around the picture in the dark.
+- Look at 2–3 times enlargement for: red left around eyes, belt and ear, colour spilling on the ground under a foot, straight edges in the reveal.
 
 **Movement:** a still camera, no zoom, no shake (section 27). Only hair, branches, grass and a cloud move, by 2 to 4 pixels. Between pictures, slide level as in section 27.
 
@@ -1296,3 +1302,4 @@ What the user refused on the way: scenes drawn by code (« Drawing using code is
 82. **No fade on a cut-out figure**: it keeps its own painted outline (section 28).
 83. **A publishing time always comes with its city**, computed for that date (section 28).
 84. **Real images, brought to life.** No scene drawn by code, no puppets: the user's ChatGPT pictures are uncovered, recoloured and lit on the spoken word (section 29).
+85. **Images fill the screen.** No paper margins or frame around a picture in the image styles; the prompt leaves empty bands so that the crop to 16:9 costs nothing (section 29).
