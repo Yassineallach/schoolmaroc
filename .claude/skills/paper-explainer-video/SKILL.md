@@ -1,6 +1,6 @@
 ---
 name: paper-explainer-video
-description: Build a YouTube educational explainer video (book summary, history, science, biography) from the user's narration clips and transcript, in the style the user picks at the start (it always asks first) - a Vox-style editorial paper collage, or an infinite-canvas board where one pen draws ink sketches and handwritten words. Use when the user wants an explainer or summary video made from voice-over audio. It covers the storyboard, a visual identity art-directed for each topic (colour roles, textures, type, image treatment, mood arc), varied scene environments and compositions, a per-episode animated background theme, reference-image asset prompts, clean cut-outs, physical scrapbook animations (photo drops, page flips, unfolding documents, tear reveals, stamps, camera zooms into images) synced to the spoken word, contact-sheet QC, an original score composed in code, a full-quality 1080p render done by Claude in the session (films of 40 minutes and more included) and the upload to the user's YouTube channel. Triggers include "make a video like the Red Rising one", "infinite canvas / board / drawn video like L'histoire du sel", "explainer video from my narration", "paper collage / Vox style video", "book summary video", "like Les Aïnous / Samouraïs", "blue watercolour film", "upload the film to my channel".
+description: Build a YouTube educational explainer video (book summary, history, science, biography) from the user's narration clips and transcript, in the style the user picks at the start (it always shows a picture menu and asks first) - charcoal and chalk, woodcut print, hand-coloured engraving, blue watercolour, an infinite-canvas board drawn by one pen, a red storybook, or a Vox-style paper collage. Use when the user wants an explainer or summary video made from voice-over audio. It covers the storyboard, a visual identity art-directed for each topic (colour roles, textures, type, image treatment, mood arc), varied scene environments and compositions, a per-episode animated background theme, reference-image asset prompts, clean cut-outs, physical scrapbook animations (photo drops, page flips, unfolding documents, tear reveals, stamps, camera zooms into images) synced to the spoken word, contact-sheet QC, an original score composed in code, a full-quality 1080p render done by Claude in the session (films of 40 minutes and more included) and the upload to the user's YouTube channel. Triggers include "make a video like the Red Rising one", "infinite canvas / board / drawn video like L'histoire du sel", "explainer video from my narration", "paper collage / Vox style video", "book summary video", "like Les Aïnous / Samouraïs", "blue watercolour film", "charcoal / woodcut / engraving style", "upload the film to my channel".
 ---
 
 # Paper-collage explainer video
@@ -127,23 +127,30 @@ Install: `pip install pillow numpy scipy faster-whisper cairosvg`, plus `ffmpeg`
 
 ### 0. First, ask the user which style (every new video)
 
-Before reading the transcripts in detail, before any storyboard, image search or prompt, ask the user which style this video should use (AskUserQuestion when available, otherwise one short message), and wait for the answer. Never pick a style yourself.
+Before reading the transcripts in detail, before any storyboard, image search or prompt, ask the user which style this video should use, and wait for the answer. The user: « make sure when I start a new video I get to choose ». Never pick a style yourself, and never assume the last film's style, even when the narration arrives without a word about it. Skip the question only if the user names the style in the same request.
 
-Offer these, in this order, each in one line:
-1. **Infinite canvas (board drawn by a pen)** — one parchment board, a single pen draws ChatGPT ink sketches, handwritten words, no cuts, and a **directed camera** that explores the board with one purposeful move per sentence (section 19, *La traite atlantique*).
-2. **Paper collage** — real photographs and documents as torn prints, physical paper animations, editorial grounds and cuts (sections 6-12, *Histoire des armes*, *Les très grands nombres*).
-3. **Red storybook** — dark surrealist storybook illustrations in flat colour (the user's master prompt) on a distressed red board, the same infinite-canvas camera, an entrance animation instead of the pen (section 20, *La traite atlantique*, act 1).
-4. **Blue watercolour with living paintings** — ChatGPT paintings in one blue soak into the parchment, a word or a shadow changes inside the picture as it is said, the infinite-canvas camera (sections 22–25, *Les Aïnous*, *Samouraïs*, *Les oni*). The user's most recent films; recommend it.
-5. **Another style** — the user describes it or sends a reference image; match the reference (rule 13).
+**How to ask:** send the picture menu `examples/style_menu.jpg` (SendUserFile, `display: render`), then one short message with the numbered list below and one line saying which one you would take for this subject and why. Use a normal message, not AskUserQuestion: it holds four options, and the user must see them all. The numbers are the ones on the picture.
+
+1. **Charcoal and chalk**: black paper, one warm light that uncovers the scene as it is said. Legends, mysteries, wars, crime (section 29).
+2. **Woodcut print**: light carved out of a black block, then one strong colour printed on the word. Bold, readable on a phone, almost any subject (section 29).
+3. **Hand-coloured engraving**: black lines first, then faded colours soak in. History, science, exploration (section 29).
+4. **Blue watercolour with living paintings**: ChatGPT paintings in one blue soak into the parchment, a word or a shadow changes inside the picture (sections 22–25, *Les Aïnous*, *Samouraïs*, *Les oni*). In December 2026 the user found it no longer captivating enough: offer it, do not push it.
+5. **Infinite canvas**: one parchment board, a single pen draws ChatGPT ink sketches and handwritten words (section 19, *La traite atlantique*).
+6. **Red storybook**: dark surrealist storybook illustrations in flat colour on a distressed red board (section 20).
+7. **Paper collage**: real photographs and documents as torn prints, physical paper animations, editorial grounds and cuts (sections 6-12, *Histoire des armes*).
+8. **Another style**: the user describes it or sends a reference image; match the reference (rule 13), and test it on one scene with their voice before the film.
+
+A style the user adopts later joins this list, its picture goes in `examples/menu/`, and `python3 scripts/style_menu.py` redraws the menu.
 
 Then, in the same question round, ask only what the chosen style needs:
 - **Infinite canvas:** the drawing reference (their image, or `examples/sel_style_reference.png`), and whether they generate the drawings in ChatGPT.
 - **Red storybook:** whether they generate the illustrations in ChatGPT from the master prompt (`examples/storybook_PROMPTS.md`), and which entrance animation (show `storybook_anim_test.py`'s reel first).
 - **Paper collage:** real images first (Commons) or generated drawings, and a background reference if they have one.
 - **Blue watercolour:** whether one accent colour is wanted and for whom (*Les oni*: one red, for one character), and the lettering font file (Gingsul is not in git).
+- **Charcoal, woodcut, engraving:** whether one colour is kept for one person or thing in the whole film, and the lettering font file if words are wanted.
 - **All:** music (theirs, or an original bed composed in code) and how much text they want on screen.
 
-Write the answers into `episode.json` (`"style": "board" | "collage" | "storybook" | "aquarelle" | "custom"`, plus any reference path) and follow that style's sections for the whole film. If the user changes style mid-film, ask again before rebuilding.
+Write the answers into `episode.json` (`"style": "board" | "collage" | "storybook" | "aquarelle" | "charcoal" | "woodcut" | "engraving" | "custom"`, plus any reference path) and follow that style's sections for the whole film. If the user changes style mid-film, ask again before rebuilding.
 
 ### 1. Script → acts
 
@@ -1172,6 +1179,37 @@ Once the preview with its music is approved, everything below runs without anoth
 - **« 8 pm » is not one time.** Compute the publishing hour for each country that matters, on that date, with `zoneinfo`, and say the city when confirming. Do not write a country's offset from memory: Morocco went back to GMT for good on 20 September 2026 (decree 2.26.530), so 8 pm in Paris is 7 pm there in winter and 6 pm in summer.
 - Before a scheduled film goes public, list what is still open (a source's permission, a font's licence) and say that removing the schedule keeps it private.
 
+### 29. Three image styles that uncover the picture: charcoal, woodcut, engraving
+
+Tested in December 2026 on one scene of *Les oni* (a giant and a traveller, 16 s, the user's voice); the user then asked for all three in this skill. References: `examples/prints_charcoal_reference.jpg`, `prints_woodcut_reference.jpg`, `prints_engraving_reference.jpg`. Code: `examples/prints_scene.py` (pictures) and `examples/prints_sound.py` (each craft's noises). **No whole film has been made in them yet**: build one act, show it, and only then the rest.
+
+What the user refused on the way: scenes drawn by code (« Drawing using code is low quality »), cut-out puppets, acting characters. The picture is always a ChatGPT image; code only uncovers it, recolours it and gives it air.
+
+**The prompts.** Follow section 3 and the seven steps of visual thinking; put one of these blocks first, then the scene, then the focal point.
+- *Charcoal:* « Landscape illustration, 3:2, filling the whole frame. Hand-drawn charcoal and chalk on rough black paper: smudged edges, visible paper grain, broken chalk strokes, large areas left black. Only black, soft grey, cream chalk and a little warm orange chalk. No shine, no photographic detail, no border, no text. » Name the one source of light and say what it touches, strongly, weakly, not at all.
+- *Woodcut:* « Landscape illustration, 3:2, filling the whole frame. Traditional hand-carved woodcut print: thick black shapes, visible gouge marks, slightly uneven ink, cream paper showing through. Only three colours: black, cream and one flat brick red. No grey, no gradients, no shine, no border, no text. » Change the third colour to suit the film, and keep it for the whole film.
+- *Engraving:* « Landscape illustration, 3:2, filling the whole frame. Hand-coloured engraving from a 19th-century travel book: clean black engraved lines, simple parallel hatching, pale watercolour tints slightly outside the lines, aged cream paper. Faded red, dull green, pale blue and ochre only. No shine, no photographic detail, no border, no text. » Look at the fine lines at full size: this is where ChatGPT goes wrong.
+- ChatGPT kept neither the asked scale (« no taller than the oni's knee » came out at mid-thigh) nor the palette (the charcoal skin was red). Check both.
+- When something must appear, disappear or change on a word, ask for a **second image of the same scene** (« use the attached image as the exact reference; change only… »): cleaner than erasing by code.
+
+**How each one is uncovered** (`strokes()` makes a map that says when each point is drawn, with strokes that follow the shapes; every part has its own time):
+- *Charcoal:* the eyes in the dark, then cold moonlight on the shapes in the order they are named, then the lamp lights on its word and its warmth spreads through the picture. Afterwards the flame wavers a little and dust drifts in its light. The edges melt into black paper that fills the frame.
+- *Woodcut:* the block is solid black from the first frame, and gouge cuts let the light out (moon, hills, person). The skin stays bare paper until its colour is said, then the colour is printed. Black block with a slightly rough edge, on cream paper. Do not make the black ink arrive in soft spots: it looks like mould.
+- *Engraving:* the lines alone, then the colours soak in behind them about a second later, on a cream page.
+
+**Changes on the word, inside the picture:** the skin turns red, then blue (mask by hue, `tint()` keeps the lines and the grain); horns and tusks grow from their base. A person who arrives late first needs the empty landscape behind them.
+- Never leave a hole or a dark blob waiting for someone: fill it with landscape borrowed from the same picture.
+- To take a detail away, borrow texture from the same print (sky, hair, skin). `cv2.inpaint` leaves a blurred smudge.
+- Look at 2–3 times enlargement for: red left around eyes, belt and ear, colour spilling on the ground under a foot, straight edges in the reveal, a rectangle around the picture in the dark.
+
+**Movement:** a still camera, no zoom, no shake (section 27). Only hair, branches, grass and a cloud move, by 2 to 4 pixels. Between pictures, slide level as in section 27.
+
+**For a whole film:**
+- Charcoal all the way through is heavy: plan brighter scenes (fire, sunrise, snow) in every act.
+- Do not open every scene the same way. Vary what comes first (an eye, a hand, a window), and let some pictures arrive whole.
+- Drawing time on 4 cores: about 1 minute for 16 s of picture. A film of 5 minutes is about 20 minutes; use `long_film.py`.
+- `prints_scene.py` was written for one picture: its polygons (horns, tusks, traveller) belong to that scene. Reuse `strokes`, `tint`, `cloud`, the paper, the edges and the three branches of `frame()`; draw new masks for each picture.
+
 ## Rules learned from the user (keep them)
 
 1. Base everything on the transcript.
@@ -1218,7 +1256,7 @@ Once the preview with its music is approved, everything below runs without anoth
 42. **The channel logo is on every scene,** from after the intro to the last frame of the closing hold (`brand.json` watermark `hide_env: []`).
 43. **Keep animation plain unless asked.** When the user rejects an effect, simplify: on *L'histoire de GTA* letter-by-letter ragdoll physics and a stumbling card were both refused for « trébucher / tomber »; the accepted version was two ordinary labels appearing on their words. Show a short preview clip with the voice and wait for approval before re-rendering.
 44. **The board film: one pen, one place, one drawing per view.** Lines only (no fill), words handwritten left to right by the same pen, the scratch synced to the pen and far under the voice, one drawing per view at full size, the camera leaving on the sentence's first word, only the essential words placed beside the drawn part, no arrow that crosses between views, a short hold on the last drawing (no closing zoom). Show layouts and changes as previews and render only the acts that changed (section 19).
-45. **Ask the style first.** Every new video starts by asking the user which style to use (infinite canvas, paper collage, or their own reference), never by choosing one; the answer goes in `episode.json` (phase 0).
+45. **Ask the style first.** Every new video starts with the picture menu and the user's own choice among all the styles, never with yours; the answer goes in `episode.json` (phase 0).
 46. **A board film is built around a layout and one motif.** The board's layout is chosen by the user from previews (a timeline or a free walk), one motif (with the one accent ink) carries the film and is planned into the prompts, the pen's rhythm and the camera vary (some views locked off, two or three short pull-backs at the turns), the hook and the last drawing answer each other, and the ending is a short hold, not a zoom (section 19, « The next board film »).
 47. **Words on screen carry the key information.** Dates, numbers, names and the narration's claims, placed by meaning beside, over or under the drawing; never a caption for what the drawing already shows (section 19, « What *La traite atlantique* changed »).
 48. **The camera rests still on every painting** (rule 80 replaces the slow 8 % push of older films).
@@ -1257,3 +1295,4 @@ Once the preview with its music is approved, everything below runs without anoth
 81. **The thumbnails are one series**: black ground, one large watercolour face at the right, white serif capitals at the left; look at the last two before making the next (section 28).
 82. **No fade on a cut-out figure**: it keeps its own painted outline (section 28).
 83. **A publishing time always comes with its city**, computed for that date (section 28).
+84. **Real images, brought to life.** No scene drawn by code, no puppets: the user's ChatGPT pictures are uncovered, recoloured and lit on the spoken word (section 29).
