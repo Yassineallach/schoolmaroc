@@ -1,6 +1,7 @@
 #
-Basag ang mga bintana sa itaas ng ulap. Maghiwa ng bagong salamin at ikabit ito sa tingga.
+Walang salamin ang mga bintana sa itaas ng ulap. Maghiwa ng bagong salamin at ikabit ito sa tingga.
 Ituloy ang pag-aayos
+Magpatuloy
 Ayusin ang unang panel
 Pagawaan
 Mga Setting

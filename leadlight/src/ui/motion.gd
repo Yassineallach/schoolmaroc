@@ -75,6 +75,10 @@ const TABLE := {
 	"weather": [2.50, _SIN, _BOTH, 0.0],  # the sky of another chapter
 	"watch": [0.50, _SIN, _BOTH, 0.0],
 	"visit": [0.90, _SIN, _BOTH, 0.0],  # each window of the finale
+	# The ending
+	"film": [1.80, _SIN, _BOTH, 0.0],
+	"sail": [14.0, _SIN, _OUT, 0.0],
+	"ashore": [9.0, _LIN, _OUT, 0.0],  # the passengers and their names
 }
 const PRESSED := 0.94  # size of a button under a finger
 const TOOL := 1.3  # size of the icon of the tool in hand

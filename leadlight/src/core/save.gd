@@ -39,6 +39,7 @@ var custom: Array = []
 var settings := DEFAULTS.duplicate()
 var player := {}
 var opened := 1  # islands whose bridge has already been shown opening
+var told := 0  # parts of the story that were shown, see Story
 var _soon := Timer.new()
 
 
@@ -72,6 +73,7 @@ func _take(data: Dictionary) -> void:
 	rules_seen = _dict(data, "rules_seen")
 	player = _dict(data, "player")
 	opened = int(data.opened) if data.get("opened") is float else 1
+	told = int(data.told) if data.get("told") is float else 0
 	boards = {}
 	var version := VERSION if data.is_empty() else int(data.get("version", 1))
 	var kept := _dict(data, "boards")
@@ -121,7 +123,7 @@ func _dict(data: Dictionary, key: String) -> Dictionary:
 
 func _progress() -> Dictionary:
 	return {"version": VERSION, "solved": solved, "boards": boards, "found": found, "rules_seen": rules_seen,
-			"custom": custom, "player": player, "opened": opened}
+			"custom": custom, "player": player, "opened": opened, "told": told}
 
 
 ## Progress as text to keep somewhere safe. Settings stay out, because they belong to the phone.

@@ -3,6 +3,8 @@ extends Node
 ## of a pane, animations that never hold up a touch, backups and clearing.
 ## Run: godot --headless -s tests/drive_main.gd -- node=play
 
+const QUIET := Story.FIRST_NOTE + 39  # every note but the last was read
+
 var passed := 0
 var failed := 0
 var heard: Array[String] = []
@@ -56,6 +58,7 @@ func _run() -> void:
 	await answers()
 	await islands()
 	await still()
+	await story()
 	await tracks()
 	await data()
 	DirAccess.remove_absolute(Save.path)
@@ -138,6 +141,7 @@ func full() -> void:
 	check(Save.read_backup(Save.backup()).boards.size() == Levels.panes.size(), "a full backup reads back")
 	var seen := Save.rules_seen
 	Save.clear_progress()
+	Save.told = QUIET
 	Save.rules_seen = seen
 
 
@@ -664,6 +668,7 @@ func still() -> void:
 		Save.solved[id] = true
 	Save.solved.erase("40-3")
 	Save.boards = {}
+	Save.told = QUIET + 1
 	Save.opened = Isles.LIST.size()
 	_main().open_pane("40-3")
 	await _frames(3)
@@ -678,6 +683,135 @@ func still() -> void:
 	check(not world.show_.busy() and world._held.is_empty() and world._dive == 0.0, "nothing flies and the window is lit")
 	check("gold" in _main().hud._toast_text.text and "Every great window" in _main().hud._toast_text.text, "the news comes in words")
 	check(Levels.window_state(39) == "gold", "the last window is gold")
+
+
+func _solve_island(i: int, most: int) -> Array[String]:
+	var now: Array[String] = []
+	for id in Levels.visible_ids(i).slice(0, most):
+		if not Save.is_solved(id):
+			Save.solved[id] = true
+			now.append(id)
+	return now
+
+
+## The news on the islands has been read.
+func _news_over() -> void:
+	var hud: Hud = _main().hud
+	if hud._toast.visible:
+		hud._toast_tween.custom_step(60.0)
+	await _frames(2)
+
+
+## The letter, the notes, the names and the ending, each once and in its place.
+func story() -> void:
+	var main := _main()
+	var hud: Hud = main.hud
+	check(Story.NOTES.size() == Levels.ISLANDS.size() and Story.CHAPTERS.size() == Isles.CHAPTERS.size(), "a note for each island, a line for each chapter")
+	var names := Story.names().map(func(n: Array) -> String: return n[0])
+	check(names.size() == Story.ABOARD and Story.NAMES.reduce(func(sum: int, a: Array) -> int: return sum + a.size(), 0) == Story.ABOARD, "a name for each hidden pane: %d" % names.size())
+	for n: String in names:
+		check(names.count(n) == 1, "%s is on board once" % n)
+	Save.solved = {}
+	Save.boards = {}
+	await _news_over()
+	Save.told = 0
+	Save.opened = 1
+	main._won.clear()
+	main.world.visit(0)
+	main._show_world()
+	await _frames(3)
+	var sheets := get_tree().get_nodes_in_group("sheets")
+	check(sheets.size() == 1 and not hud.card._open, "it starts with the letter alone")
+	main._go_back()
+	await _frames(3)
+	check(Save.told == 2 and hud.card._open and hud.card._text.text == Story.GROUND, "then one looks at the ground")
+	hud.card.turn()
+	check(not hud.card._open, "a tap puts the card away")
+	main._show_world()
+	await _frames(3)
+	check(not hud.card._open, "and it stays away")
+
+	main._won.assign(_solve_island(0, Levels.gate_need(0)))
+	main._show_world()
+	await _frames(3)
+	check(hud._toast.visible and not hud.card._open and Save.told == 2, "news comes before a note")
+	await _news_over()
+	check(hud.card._open and hud.card._text.text == Story.NOTES[0] and Save.told == 3, "the first window brings a note")
+	main.open_pane("1-1")
+	main._leave_page()
+	await _frames(3)
+	check(hud.card._open and hud.card._text.text == Story.NOTES[0], "it waits while a pane is open")
+	hud.card.turn()
+	var hidden := Levels.hidden_ids(0)[0]
+	Save.solved[hidden] = true
+	main._won.assign([hidden])
+	main._show_world()
+	await _frames(3)
+	await _news_over()
+	check(hud.card._open and hud.card._text.text == Story.NAMES[0][0], "a hidden pane has a name in its lead: %s" % hud.card._text.text)
+	hud.card.turn()
+
+	for i in range(1, 6):
+		_solve_island(i, 99)
+	main._show_world()
+	await _frames(3)
+	await _news_over()
+	var read: Array[String] = []
+	while hud.card._open and read.size() < 20:
+		read.append(hud.card._text.text)
+		hud.card.turn()
+	check(read == Story.NOTES.slice(1, 6) + [Story.CHAPTERS[1]], "all notes come in order, and the line of the new chapter: %d" % read.size())
+	check(Save.told == Story.FIRST_NOTE + 6, "and are kept as read")
+	var code := Save.read_backup(Save.backup())
+	check(int(code.told) == Save.told, "a backup knows them")
+
+	for i in range(6, 40):
+		_solve_island(i, 99)
+	Save.solved.erase("40-3")
+	Save.told = QUIET
+	for i in 40:
+		for id in Levels.hidden_ids(i):
+			Save.solved.erase(id)
+	check(Story.ends(), "with the last great window the ferry may come")
+	for quiet: bool in [true, false]:
+		Save.settings.reduced_motion = quiet
+		if quiet:
+			main.world.visit(39)
+			main._show_world()
+		else:
+			main._open_journal()
+			main._open_letters()
+			await _frames(3)
+			(_button("Watch the ferry come home") as Button).pressed.emit()
+		await _frames(3)
+		var ending: Ending = main._ending
+		check(ending != null and not hud.visible and not main.world.active, "the ferry comes home")
+		if ending == null:
+			return
+		check(ending._text.text == Story.ENDING[0], "the ending starts with the last pane")
+		for n in range(1, Story.ENDING.size()):
+			if n == 3:
+				main._go_back()
+			else:
+				_click(Vector2(300, 200))
+			await _frames(2)
+			check(ending._text.text == Story.ENDING[n], "each tap goes on by one line, %d" % n)
+			check(ending._names.visible == (n == Ending.NAMES_AT), "the names stand on their own page")
+		var ferry: Ferry = main.world.ferry()
+		check(ferry._way == 1.0 and ferry.visible and not ferry._lights.visible, "the ferry is at its mooring")
+		_click(Vector2(300, 200))
+		_click(Vector2(300, 200))
+		await _frames(3)
+		check(main._ending == null and hud.visible and main.world.active and main.world._shot == 0.0, "then the islands are back")
+		await _news_over()
+		check(Story.ended() and hud.card._open == quiet, "and the last note comes once")
+		if quiet:
+			check(hud.card._text.text == Story.NOTES[39], "from Kettle Ridge")
+			hud.card.turn()
+	Save.settings.reduced_motion = true
+	main._show_world()
+	await _frames(3)
+	check(main._ending == null, "the ending plays by itself only once")
 
 
 func tracks() -> void:

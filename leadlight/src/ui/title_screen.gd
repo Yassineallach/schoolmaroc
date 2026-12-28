@@ -41,7 +41,7 @@ func _init() -> void:
 	_name.material = ShaderMaterial.new()
 	_name.material.shader = preload("res://assets/shaders/title.gdshader")
 	_col.add_child(_name)
-	_col.add_child(Kit.paragraph("The windows above the clouds are broken. Cut new glass and set it in lead.", 34, Kit.IVORY))
+	_col.add_child(Kit.paragraph("The windows above the clouds are empty. Cut new glass and set it in lead.", 34, Kit.IVORY))
 	_col.add_child(Kit.spacer(12))
 	var started := not Save.solved.is_empty()
 	var go := Kit.button("Continue restoring" if started else "Restore the first pane", "main")

@@ -103,7 +103,13 @@ func _sources(english: Array) -> void:
 	for id: String in Levels.panes:
 		if Levels.panes[id].nick:
 			texts[Levels.panes[id].nick] = "panes"
+	# The story is still in English everywhere. Its translation comes whole or not at all.
+	var story := Story.texts()
+	var there := story.filter(func(text: String) -> bool: return english.has(text) and not Story.LABELS.has(text) and not Isles.LIST.any(func(isle: Dictionary) -> bool: return isle.name == text))
+	check(there.is_empty() or story.all(func(text: String) -> bool: return english.has(text)), "the story is translated in part: %d texts" % there.size())
 	for text: String in texts:
+		if there.is_empty() and story.has(text):
+			continue
 		if RegEx.create_from_string("[A-Za-z]{2}").search(text) and text != "Glazaria":
 			check(english.has(text), "no translation of '%s' in %s" % [text, texts[text]])
 

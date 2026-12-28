@@ -14,6 +14,8 @@ pane into pieces that obey its rules, and restore the windows of forty floating 
 - Four palettes of glass, one of them made for colour-blind eyes, and a pattern for each colour.
 - A solved pane glows along its seams, then flies to its great window. A finished window lights
   its island, and mist lifts from the next one. Any touch cuts these short and still counts.
+- A small story: a letter at the start, a note from the islanders for each great window, a name in
+  the lead of each hidden pane, and an ending. The journal keeps all of it. It is in English only so far.
 - Text up to 200%, a left-handed layout, high contrast, and a voice that reads the screen aloud.
 - 19 languages. The game starts in the phone's own and can be changed under Settings.
 - No accounts. Progress stays on the phone, and can be copied out and restored as text.

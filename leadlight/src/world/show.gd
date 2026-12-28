@@ -6,6 +6,7 @@ extends Node3D
 
 signal landed(id: String)
 signal told(text: String)
+signal ended
 
 const STAGES: Array[String] = ["", "The great window of {island} shines again.", "Every pane in sight is set. The window of {island} turns silver.",
 	"The hidden panes are in. The window of {island} turns gold."]
@@ -76,6 +77,7 @@ func play(island: int, won: Array[String], stage: int, opening: int, finale: boo
 func _rest() -> void:
 	_halo.visible = false
 	world.unwatch()
+	ended.emit()
 
 
 func _tell(text: String) -> void:

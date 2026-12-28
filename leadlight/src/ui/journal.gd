@@ -6,6 +6,7 @@ extends Screen
 signal pane_wanted(id: String)
 signal window_wanted(island: int)
 signal visit_wanted(island: int)
+signal letters_wanted
 
 const STATE_TEXT := {"unvisited": "Not started", "in progress": "In progress", "restored": "Shining again",
 	"silver": "Silver", "gold": "Gold"}
@@ -25,6 +26,8 @@ func _init(here := 0) -> void:
 	if _at < 0 or _at >= _open or Isles.chapter(_at) != Isles.chapter(_here):
 		_at = _here
 	build("Journal", "Back to the island")
+	if not Kit.big():
+		top.add_child(_letters())
 	if _next:
 		var b := Kit.button("Next unsolved", "main")
 		b.pressed.connect(func() -> void: pane_wanted.emit(_next))
@@ -40,8 +43,16 @@ func _ready() -> void:
 		_unfold(_at)
 
 
+func _letters() -> Button:
+	var b := Kit.button("Letters", "stone")
+	b.pressed.connect(func() -> void: letters_wanted.emit())
+	return b
+
+
 func _fill() -> void:
 	Kit.clear(body)
+	if Kit.big():
+		body.add_child(_letters())
 	var c := Isles.chapter(_at)
 	if _open > Isles.span(0).y:
 		body.add_child(_chapters(c))

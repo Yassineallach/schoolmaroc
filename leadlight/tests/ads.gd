@@ -580,6 +580,7 @@ func hidden_button() -> void:
 
 ## The interstitials in the real game
 func results() -> void:
+	Save.told = Story.FIRST_NOTE
 	_launch()
 	Ads.log.first_seen -= 2 * 86400.0
 	_rounds(20)

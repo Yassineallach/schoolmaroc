@@ -288,3 +288,14 @@ place(leap, highpass(lowpass(noise(.22), 1900), 300) * np.sin(np.pi * x / .22) *
 for at in (.48, .505):
     place(leap, lowpass(noise(.1), 600) * np.exp(-t(.1) * 42) * 1.4, at)
 save("leap", leap, .2)
+
+# The bell of the ferry, struck twice, far out in the clouds: a cast bell, whose hum outlasts the strike.
+toll = np.zeros(int(6.5 * SR))
+for at, loud in ((0, 1), (1.7, .8)):
+    x = t(4.6)
+    for ratio, amp, decay in [(.5, .55, .7), (1, .8, 1.1), (1.19, .4, 1.6), (1.5, .3, 2.2), (2, .75, 1.9), (2.51, .22, 3.4), (3.01, .2, 4.2), (4.17, .12, 7)]:
+        ring = np.sin(2 * np.pi * 293.66 * ratio * x) + .5 * np.sin(2 * np.pi * 293.66 * ratio * 1.003 * x)
+        place(toll, ring * np.exp(-x * decay) * np.minimum(1, x / .004) * amp * loud, at)
+for back, loud in ((.23, .3), (.41, .22), (.67, .14)):
+    place(toll, toll[:int(6 * SR)].copy() * loud, back)
+save("ferry", lowpass(toll, 1900) * np.minimum(1, (6.5 - t(6.5)) / 1.2), .42)

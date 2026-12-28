@@ -1,6 +1,7 @@
 # title and settings
-The windows above the clouds are broken. Cut new glass and set it in lead.
+The windows above the clouds are empty. Cut new glass and set it in lead.
 Continue restoring
+Continue
 Restore the first pane
 Workshop
 Settings

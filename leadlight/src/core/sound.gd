@@ -3,7 +3,7 @@ extends Node
 
 const NAMES: Array[String] = ["cut", "join", "paint", "note", "tap", "deny", "solve", "bridge", "step",
 	"bell", "wrong", "unroll", "roll_up", "set", "window1", "window2", "window3", "mist",
-	"clink", "seal", "lay", "solder", "leap"]
+	"clink", "seal", "lay", "solder", "leap", "ferry"]
 const VOICES := 20  # a pane of many pieces rings a bell for each
 const SCALE: Array[int] = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]  # semitones above D that fit every track
 const BREATH := 0.3  # seconds the music holds back as a pane is solved

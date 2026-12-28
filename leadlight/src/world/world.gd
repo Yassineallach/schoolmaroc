@@ -13,6 +13,8 @@ const FIND_RANGE := 3.4
 const SIGHT := 2  # islands to be seen before and behind the player
 const SLICE := 5000  # microseconds in a frame for building what comes near
 const FAR := 330.0  # how far the camera sees
+const MOORED := Vector3(20.5, 3.6, 7.0)  # from the middle of the last island
+const MOORED_TURN := -1.35
 const CHEST := 1.0  # the height of what must never be hidden, over his feet
 
 var atlas := Atlas.new()
@@ -88,6 +90,8 @@ var _see := 0.0  # how far things in front of him are cut away
 var _in_way := false
 var _open_until := {}  # island -> when nothing on it has to be cut away any more
 var _looked := 0.0  # seconds since it was last worked out
+var _ferry: Ferry  # null until it has come home
+var _shot := 0.0  # 1 with the camera where the ending is seen from
 
 
 func _ready() -> void:
@@ -277,6 +281,33 @@ func _build(i: int) -> void:
 	_thin_out(l)
 	_refine()
 	_dress(i)
+	if i == Atlas.SPOTS.size() - 1 and Story.ended():
+		ferry()
+
+
+## The ferry at the last island, which goes with it when it is dropped.
+func ferry() -> Ferry:
+	var last := Atlas.SPOTS.size() - 1
+	need(last)
+	if not is_instance_valid(_ferry):
+		var ashore: Array[Vector3] = []
+		for n in Story.ABOARD:
+			var a := n * 2.4
+			var p: Vector2 = Atlas.SPOTS[last].at + (Vector2(cos(a), sin(a)) * 3.4 * sqrt((n + 1.0) / Story.ABOARD) + Vector2(0, 3.2) if n % 3 else Vector2(1.3 * cos(a), -3.0 - 0.1 * n))
+			ashore.append(Vector3(p.x, atlas.height(p) + 1.0, p.y))
+		_ferry = Ferry.new(_builder.mats[last], Transform3D(Basis(Vector3.UP, MOORED_TURN), _ending_at() + MOORED), ashore)
+		_lands[last].add_child(_ferry)
+	return _ferry
+
+
+func _ending_at() -> Vector3:
+	var land: Dictionary = Atlas.SPOTS[-1]
+	return Vector3(land.at.x, land.h, land.at.y)
+
+
+## Moves the camera to where one sees the last window and the ferry together: all the way at 1.
+func film(k: float) -> void:
+	_shot = k
 
 
 ## Goes on building the closest island that is missing, and drops one that is out of sight.
@@ -785,7 +816,7 @@ func _clear_view(dt: float) -> void:
 			if here or _see <= 0.0:
 				_builder.models.see_through(_builder.mats[i], here)
 		_hill = _over_hill()
-	_see = move_toward(_see, float(_in_way) * (1.0 - smoothstep(0.1, 0.5, _dive)), 1.0 if Motion.still() else dt * 4.0)
+	_see = move_toward(_see, float(_in_way) * (1.0 - smoothstep(0.1, 0.5, maxf(_dive, _shot))), 1.0 if Motion.still() else dt * 4.0)
 	var at := _watch if _watching else _figure.position + Vector3(0, CHEST, 0)
 	RenderingServer.global_shader_parameter_set("see_at", Vector4(at.x, at.y, at.z, _see))
 
@@ -956,6 +987,11 @@ func _look(k: float) -> void:
 		var way := (far - far * pow(near / far, _dive)) / (far - near)
 		_camera.h_offset *= 1.0 - way
 		_camera.transform = _camera.transform.interpolate_with(close, way)
+	if _shot > 0:
+		var on := _ending_at() + Vector3(6.5, 1.5, 0)
+		var from := Transform3D(Basis.IDENTITY, on + Vector3(0, sin(0.2), cos(0.2)).rotated(Vector3.UP, 0.4) * 44.0).looking_at(on)
+		_camera.h_offset *= 1.0 - _shot
+		_camera.transform = _camera.transform.interpolate_with(from, _shot)
 
 
 func watch(at: Vector3, farther: float) -> void:

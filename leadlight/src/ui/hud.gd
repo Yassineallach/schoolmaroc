@@ -14,6 +14,8 @@ var _toast_text: Label
 var _margins: MarginContainer
 var _next: Button
 var _toast_tween: Tween
+var card: NoteCard
+var _later: Array[Dictionary] = []  # pages for it that wait for the news to end
 var _read_spot := Vector2.ZERO
 var in_flight: Array[String] = []  # panes that do not count until they are in the window
 
@@ -64,6 +66,8 @@ func _init(w: World) -> void:
 	_toast_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast.add_child(_toast_text)
 	column.add_child(_toast)
+	card = NoteCard.new()
+	column.add_child(card)
 	var bottom := HBoxContainer.new()
 	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(bottom)
@@ -153,7 +157,21 @@ func say(text: String, secs := 3.5) -> void:
 		_slide_toast(1.0)
 	_toast_tween.tween_interval(secs)
 	Motion.add(_toast_tween, "heard", func(k: float) -> void: _slide_toast(1.0 - k))
-	_toast_tween.tween_callback(_toast.hide)
+	_toast_tween.tween_callback(func() -> void:
+		_toast.hide()
+		_tell_now())
+
+
+## A note of the story, once the news before it has been read.
+func tell(pages: Array[Dictionary]) -> void:
+	_later.append_array(pages)
+	if not _toast.visible:
+		_tell_now()
+
+
+func _tell_now() -> void:
+	card.tell(_later)
+	_later.clear()
 
 
 func _slide_toast(k: float) -> void:

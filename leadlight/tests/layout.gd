@@ -29,6 +29,7 @@ func _run() -> void:
 	for id: String in levels.panes:
 		if levels.panes[id].island < 5:
 			save.solved[id] = true
+	save.told = Story.FIRST_NOTE + 39
 	for t in RuleBook.ORDER:
 		save.rules_seen[t] = true
 	save.custom = [{"id": "my-1", "title": "A long name for a pane to share", "rows": ["....", "...."], "rules": [], "clues": [], "solution": ["aabb", "aabb"]}]
@@ -95,6 +96,27 @@ func _screens(shape: Vector2i, text: float, left: bool) -> void:
 		"map says": func() -> void:
 			main._show_world()
 			main.hud.say(Words.fill("Every pane in sight is set. The window of {island} turns silver.", {"island": Levels.island_name(3)}), 5.0),
+		"letter": func() -> void: main._show_letter(func() -> void: pass),
+		"note": func() -> void:
+			main.hud._toast.hide()
+			var longest: Array = Story.NOTES.duplicate()
+			longest.sort_custom(func(a: String, b: String) -> bool: return Words.of(a).length() > Words.of(b).length())
+			main.hud.card._pages.clear()
+			main.hud.card._open = false
+			main.hud.tell([{"title": "The Quarrelling Pines", "text": longest[0]}] as Array[Dictionary]),
+		"letters": func() -> void:
+			main.hud.card.turn()
+			main._open_letters(),
+		"ending": func() -> void: main._come_home(),
+		"ending words": func() -> void:
+			main._ending.next()
+			main._ending.next(),
+		"ending names": func() -> void: main._ending.next(),
+		"ending over": func() -> void:
+			for _k in 2:
+				main._ending.next()
+			main.hud.card.turn()
+			save.told = Story.FIRST_NOTE + 39,
 		"solved": func() -> void:
 			main.open_pane("3-1")
 			main._page._show_done(true),
@@ -217,6 +239,8 @@ func _check_spoken(c: Control, who: String, where: String) -> void:
 		return
 	var latin := RegEx.create_from_string("[A-Za-z]{2,}")
 	for text: Variant in [c.get("text"), c.accessibility_name, c.tooltip_text]:
+		if text and not Words._table.has(Story.GROUND) and (Story.texts().has(text) or Story.names().any(func(n: Array) -> bool: return text.contains(n[0]))):
+			continue  # the story is still in English everywhere
 		if text and latin.search(text) and not text.contains("Glazaria") and not text.contains("Quaternius") and not save.custom.any(func(p: Dictionary) -> bool: return p.title == text):
 			_fault("%s is not translated: %s" % [who, text], where)
 			return

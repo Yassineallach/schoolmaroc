@@ -12,6 +12,8 @@ var _diving := ""  # the pane that the camera is on its way to
 var _coming: PuzzleScreen  # its page, laid out but not in sight yet
 var _entry: Tween
 var _leaving: Control  # the page before, while it fades
+var _names: Array[String] = []  # found in the lead of hidden panes, not told yet
+var _ending: Ending  # while the ferry comes home
 var _swallow := false  # the finger that cut the dive short does not also paint
 
 
@@ -24,6 +26,7 @@ func _ready() -> void:
 	world.pane_wanted.connect(_dive_to)
 	world.show_.landed.connect(_on_landed)
 	world.show_.told.connect(func(text: String) -> void: hud.say(text, 5.0))
+	world.show_.ended.connect(_tell_story, CONNECT_DEFERRED)
 	world.window_wanted.connect(func(i: int) -> void: _open_window(i, _show_world))
 	world.active = false
 	_make_hud()
@@ -48,6 +51,7 @@ func _make_hud() -> void:
 	hud.next_wanted.connect(func() -> void: world.go_to(Levels.next_id()))
 	hud.journal_wanted.connect(_open_journal)
 	hud.workshop_wanted.connect(_open_workshop)
+	hud.card.shown.connect(_heard)
 
 
 func _make_title() -> void:
@@ -107,6 +111,32 @@ func start_again() -> void:
 
 func _begin() -> void:
 	_drop_title()
+	if Save.told > 0:
+		_set_out()
+	else:
+		_show_letter(_set_out)
+
+
+## The letter that starts the story. Whoever began to play before there was one finds the older notes in the journal.
+func _show_letter(then: Callable) -> void:
+	var s := Sheet.open(self, Story.TITLE, 860)
+	for l in Story.LETTER:
+		s.body.add_child(Kit.paragraph(l, 34))
+	var go := Kit.button("Continue", "main")
+	go.set_meta("first", true)
+	go.pressed.connect(s.close)
+	s.body.add_child(go)
+	s.closed.connect(func() -> void:
+		_heard(1 if Story.reached() == 0 else Story.FIRST_NOTE + mini(Story.reached(), Story.NOTES.size() - 1))
+		then.call())
+
+
+func _heard(told: int) -> void:
+	Save.told = maxi(Save.told, told)
+	Save.write_soon()
+
+
+func _set_out() -> void:
 	if Save.solved.is_empty() and Save.boards.is_empty():
 		_last_pane = Levels.next_id()
 		world.stand_by(_last_pane)
@@ -307,8 +337,53 @@ func _show_world() -> void:
 	if opening >= 0:
 		Save.write()
 	world.show_.play(here, won, stage, opening if opening == here + 1 else -1, finale)
+	_names.append_array(won.map(Story.name_in).filter(func(n: String) -> bool: return n != ""))
+	if not world.show_.busy():
+		_tell_story()
 	if opening >= 0 and opening != here + 1:
 		hud.say(Words.fill("The bridge to {island} is open.", {"island": Levels.island_name(opening)}), 5.0)
+
+
+## What the islanders have to say by now. Under a page or in a dive it waits for the next visit.
+func _tell_story() -> void:
+	if _page or _title or _diving or _ending or not world.active or world.show_.busy() or get_tree().get_nodes_in_group("sheets").any(func(s: Node) -> bool: return s.get_parent() == self):
+		return
+	if Save.told < 1:
+		_show_letter(_tell_story)
+		return
+	if Story.ends():
+		_come_home()
+		return
+	var pages := Story.due()
+	for n in _names:
+		pages.append({"title": "Scratched into the lead", "text": n})
+	_names.clear()
+	hud.tell(pages)
+
+
+## The ending. Afterwards the hero stands on the last island, and the ferry stays.
+func _come_home() -> void:
+	if world.island != Levels.ISLANDS.size() - 1:
+		world.visit(Levels.ISLANDS.size() - 1)
+	world.active = false
+	hud.visible = false
+	_ending = Ending.new(world)
+	add_child(_ending)
+	_ending.done.connect(func() -> void:
+		_ending = null
+		var first := not Story.ended()
+		_heard(Story.FIRST_NOTE + Story.NOTES.size())
+		world.active = true
+		hud.visible = true
+		hud.refresh()
+		if first:
+			hud.tell([Story.note(Story.NOTES.size() - 1)] as Array[Dictionary]))
+
+
+func _open_letters() -> void:
+	Letters.open(self, func() -> void:
+		_show_world()
+		_come_home())
 
 
 func open_pane(id: String) -> void:
@@ -355,6 +430,7 @@ func _open_journal() -> void:
 		_show_world())
 	j.left.connect(_leave_page)
 	j.pane_wanted.connect(open_pane)
+	j.letters_wanted.connect(_open_letters)
 	j.window_wanted.connect(func(i: int) -> void: _open_window(i, _open_journal))
 
 
@@ -393,6 +469,9 @@ func _past_results(go: Callable) -> void:
 		return
 	page.fresh = false
 	var id := page.pane.id
+	if Story.reached() == Story.NOTES.size() and not Story.ended():
+		go.call()  # nothing comes between the last pane and the ending
+		return
 	var finished := page._new_stage and not page.pane.hidden
 	Ads.interstitial("island_done" if finished else "after_pane", Levels.stage(0, [id]) == 0, go)
 
@@ -431,6 +510,8 @@ func _go_back() -> void:
 		(sheets[-1] as Sheet).close()
 	elif _page:
 		_leave_page()
+	elif _ending:
+		_ending.next()
 	elif _diving:
 		pass  # on the way to a pane there is nothing to leave yet
 	else:
@@ -442,7 +523,7 @@ func _go_back() -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event.pressed or event.echo:
 		return
-	if event.keycode == KEY_ESCAPE and (_page or not get_tree().get_nodes_in_group("sheets").is_empty()):
+	if event.keycode == KEY_ESCAPE and (_page or _ending or not get_tree().get_nodes_in_group("sheets").is_empty()):
 		_go_back()
 	elif event.keycode in [KEY_ENTER, KEY_KP_ENTER] and world.active:
 		var id := world.nearest_altar()
