@@ -42,7 +42,7 @@ Clip 4: « Le nombre de cornes, d'yeux et de doigts, tout comme la couleur de la
 Movement: A light passes from one oni to the next as you speak, and each one takes a different skin colour.
 
 ```
-Wide landscape illustration, 16:9, the scene fills the whole frame from edge to edge, with no border, no margin and no vignette. Use the attached image only as the reference for the drawing technique and for the look of the oni, not for the composition. Hand-drawn charcoal and chalk on rough black paper: smudged edges, visible paper grain, broken chalk strokes, large areas left black. Only black, soft grey, cream chalk, a little warm orange chalk, and brick red for the oni's skin. No shine, no photographic detail, no text.
+Wide landscape illustration, 16:9, the scene fills the whole frame from edge to edge, with no border, no margin and no vignette. Use the attached image only as the reference for the drawing technique and for the look of the oni, not for the composition. Hand-drawn charcoal and chalk on rough black paper: smudged edges, visible paper grain, broken chalk strokes, large areas left black. Only black, soft grey and cream chalk. No shine, no photographic detail, no text.
 
 Scene: five different oni stand side by side in the dark, facing the viewer, seen from the waist up, the same size, evenly spaced across the whole width with a little black between them. All have wild black hair, tusks, bare chests and light grey skin with no colour.
 
@@ -81,7 +81,7 @@ Clip 6: « Sa taille laisse deviner une force immense. Les oni sont des démons 
 Movement: The bright picture of the act, after so much night. The mist moves and earth falls from the roots.
 
 ```
-Wide landscape illustration, 16:9, the scene fills the whole frame from edge to edge, with no border, no margin and no vignette. Use the attached image only as the reference for the drawing technique and for the look of the oni, not for the composition. Hand-drawn charcoal and chalk on rough black paper: smudged edges, visible paper grain, broken chalk strokes, large areas left black. Only black, soft grey, cream chalk, a little warm orange chalk, and brick red for the oni's skin. No shine, no photographic detail, no text.
+Wide landscape illustration, 16:9, the scene fills the whole frame from edge to edge, with no border, no margin and no vignette. Use the attached image only as the reference for the drawing technique and for the look of the oni, not for the composition. Hand-drawn charcoal and chalk on rough black paper: smudged edges, visible paper grain, broken chalk strokes. Only black, soft grey, cream chalk, a little warm orange chalk, and brick red for the oni's skin. No shine, no photographic detail, no text.
 
 Scene: a mountain forest in old Japan at sunrise. This picture is brighter than the attached one: the sky behind the trees is covered with broad strokes of cream chalk, with a large pale orange sun low in the centre.
 
