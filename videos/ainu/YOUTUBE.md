@@ -35,7 +35,7 @@ Sources
 - David L. Howell, Geographies of Identity in Nineteenth-Century Japan, University of California Press, 2005.
 - Résolution de la Diète du Japon du 6 juin 2008 ; loi de 2019 sur la promotion de la culture aïnoue.
 
-Illustrations : peintures originales réalisées pour cette vidéo (illustrations, pas des documents d’époque). Musique : composition originale.
+Illustrations : images créées avec l’IA pour cette vidéo (pas des documents d’époque). Musique : composition originale.
 
 ## Tags
 Aïnous, Ainu, Hokkaido, Ezo, Sakhaline, Kouriles, peuple autochtone, Japon, histoire du Japon, Jômon, Emishi, Matsumae, Shakushain, révolte de 1669, Tokugawa, ère Meiji, assimilation, iomante, fête de l’ours, kamuy, tatouage, culture aïnoue, minorités, documentaire, histoire
