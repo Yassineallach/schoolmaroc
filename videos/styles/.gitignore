@@ -1,0 +1,6 @@
+out/
+__pycache__/
+node_modules/
+world/src/
+world/parts/
+popup/parts/

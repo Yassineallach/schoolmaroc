@@ -1,0 +1,61 @@
+<!doctype html><style>body{margin:0;background:#000}</style><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+// 3. The pop-up book: paper pieces that really fold, stand and cast shadows. The camera never moves.
+import * as T from 'three';
+const W=1280,H=720,S=.0078,P=await (await fetch('parts/parts.json')).json();
+const R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(W,H);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.12;document.body.append(R.domElement);
+const sc=new T.Scene();sc.background=new T.Color(0x07060a);sc.fog=new T.Fog(0x07060a,24,40);const B=new T.Group();sc.add(B);const cam=new T.PerspectiveCamera(35.5,W/H,.1,100);cam.position.set(0,8.6,17.6);cam.lookAt(0,2.75,0);
+const L=new T.TextureLoader(),tex=async(f,r)=>{const t=await L.loadAsync('parts/'+f);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;if(r){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(...r)}return t};
+const key=new T.SpotLight(0xffe2b8,900,60,.62,.55,1.75);key.position.set(-8,14,12);key.target.position.set(0,1.5,-.5);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.radius=5;key.shadow.bias=-.0006;key.shadow.normalBias=.03;key.shadow.camera.near=6;key.shadow.camera.far=36;sc.add(key,key.target);
+const amb=new T.HemisphereLight(0x9db8ff,0x6b4a34,.95),glow=new T.PointLight(0xff3a1c,0,22,1.6);glow.position.set(1,3,-2.6);sc.add(amb,glow);
+const M=(o)=>new T.MeshStandardMaterial({roughness:.92,...o}),sh=(m,c=true,r=true)=>{m.castShadow=c;m.receiveShadow=r;return m};
+const paper=await tex('paper.jpg'),rock=await tex('rock.jpg',[.16,.16]),wall=await tex('wall.jpg',[1/17.6,1/8.9]),cover=await tex('cover.jpg');wall.wrapS=wall.wrapT=T.MirroredRepeatWrapping;wall.offset.set(.5,0);
+const wood=sh(new T.Mesh(new T.PlaneGeometry(90,60),M({color:0x2a1a16,roughness:.7})),false);wood.rotation.x=-Math.PI/2;wood.position.y=-.62;sc.add(wood);
+// the book: two blocks of pages on red boards
+const block=(side)=>{const g=new T.Group(),pg=sh(new T.Mesh(new T.BoxGeometry(9,.4,10),M({map:paper})));pg.position.set(side*4.5,-.2,0);const bd=sh(new T.Mesh(new T.BoxGeometry(9.35,.14,10.5),M({color:0x961614,roughness:.75})));bd.position.set(side*4.62,-.47,0);g.add(pg,bd);B.add(g);return g};
+const right=block(1),left=block(-1);{const c=sh(new T.Mesh(new T.PlaneGeometry(9.35,10.5),M({map:cover,roughness:.7})),false);c.position.set(-4.62,-.545,0);c.rotation.set(Math.PI/2,0,Math.PI);c.scale.x=1;left.add(c)}
+// a piece hinged on its base line
+const piece=(mesh,x,y,z)=>{const g=new T.Group();g.add(mesh);g.position.set(x,y,z);B.add(g);return g};
+const card=async(k)=>{const [,,w,h]=P[k],t=await tex(k+'.png'),m=sh(new T.Mesh(new T.PlaneGeometry(w*S,h*S),M({map:t,alphaTest:.5,side:T.DoubleSide})));m.position.y=h*S/2;m.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:t,alphaTest:.5,side:T.DoubleSide});return m};
+const rnd=(s)=>()=>(s=(s*16807)%2147483647)/2147483647;
+const arch=(w,h,open,top,seed,tint,z,tx=wall)=>{const r=rnd(seed),s=new T.Shape(),j=(a)=>(r()-.5)*a;s.moveTo(-w,0);for(let i=0;i<=16;i++){const a=Math.PI*(1-i/16);s.lineTo(Math.cos(a)*w+j(.35),Math.sin(a)**.72*h+j(.4)+.2)}s.lineTo(w,0);if(open){s.lineTo(open,0);for(let i=0;i<=22;i++){const a=Math.PI*i/22;s.lineTo(Math.cos(a)*open+j(.32),Math.sin(a)**.62*top+j(.36))}s.lineTo(-open,0)}s.closePath();
+ const g=new T.ExtrudeGeometry(s,{depth:.07,bevelEnabled:false}),m=sh(new T.Mesh(g,[M({map:tx,color:tint}),M({color:0xf2ece0})]));return piece(m,0,0,z)};
+const A=[arch(8.7,8.2,0,0,11,0xd8e4ff,-4.6),arch(8.8,7.9,6.6,6.5,23,0xa9c0ff,-3.3),arch(8.95,7.5,7.5,6.75,37,0x7f9cf0,-1.9)];
+const step=(w,h,d,x,z,tint)=>{const m=sh(new T.Mesh(new T.BoxGeometry(w,h,d),M({map:rock,color:tint})));m.position.y=h/2;return piece(m,x,0,z)};
+const st1=step(5.4,2.15,1.1,-5.0,-1.3,0x8fa9f5),st2=step(5.2,2.35,1.1,-.6,-.55,0xa9bfff);
+const px=(k)=>(P[k][0]+P[k][2]/2-768)*S;
+const men=piece(await card('men'),-5.1,2.1,-1.0),raiko=piece(await card('raiko'),-.9,2.3,-.2),body=piece(await card('body'),px('body')+.35,-.02,1.1),sleep=piece(await card('sleep'),5.1,.55,1.25);
+const closed=piece(await card('closed'),0,0,0),opened=piece(await card('opened'),0,0,0),bite=piece(await card('bite'),0,0,0),kneel=piece(await card('kneel'),-3.3,0,3.0);
+// the cut: a crescent of white paper, and red paper scraps
+const cs=new T.Shape();cs.moveTo(-3.3,6.3);cs.quadraticCurveTo(4.6,7.6,5.3,.9);cs.quadraticCurveTo(3.6,6.4,-3.3,6.3);const slash=new T.Mesh(new T.ShapeGeometry(cs,40),new T.MeshBasicMaterial({color:0xffffff,transparent:true,side:T.DoubleSide,toneMapped:false}));slash.position.z=1.7;B.add(slash);
+const q=rnd(77),scr=[...Array(90)].map((_,i)=>{const m=sh(new T.Mesh(new T.PlaneGeometry(.1+q()*.2,.08+q()*.16),M({color:i%4?0xc81e18:0xf6ead2,side:T.DoubleSide})));B.add(m);return{m,v:[(q()-.45)*7,3+q()*6,(q()-.2)*4.5],r:[q()*9,q()*9,q()*9]}});
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ss=(t,a,b)=>{const x=cl((t-a)/(b-a));return x*x*(3-2*x)},lerp=(a,b,k)=>a+(b-a)*k,back=(t,a,b,s=1.5)=>{const x=cl((t-a)/(b-a))-1;return x*x*((s+1)*x+s)+1},inn=(t,a,b)=>cl((t-a)/(b-a))**3;
+const LEVA=3.5,SABRE=3.84,TR=4.36,DEM=7.18,PU=8.16,TU=10.02,SA=10.78,MO=12.52,END=14.22;
+const pop=(g,t,a,d=.75)=>{const k=back(t,a,a+d)*(1-ss(t,13.35,13.85));g.visible=k>.002;g.rotation.x=-(1-k)*Math.PI/2;return k};
+window.frame=(t)=>{
+ const o=ss(t,.35,1.75)*(1-inn(t,13.45,END));left.rotation.z=-(1-o)*Math.PI;B.position.x=-4.6*(1-o);
+ A.forEach((g,i)=>{pop(g,t,1.35+i*.16,.9);g.rotation.x+=.006*Math.sin(t*1.3+i)});
+ [st1,st2].forEach((g,i)=>{const k=ss(t,1.6+i*.1,2.1)*(1-ss(t,13.3,13.7));g.visible=k>.01;g.scale.y=Math.max(k,.01)});
+ pop(men,t,1.95);men.position.set(-5.1-.35*ss(t,9.6,10.6)-.5*ss(t,MO,MO+.3),2.1,-1);men.rotation.z=.10*ss(t,9.4,10.4)+.05*ss(t,MO,MO+.3)+.012*Math.sin(t*2.1);
+ pop(raiko,t,2.15);const up=ss(t,LEVA-.1,SABRE+.25),cut=1-(1-cl((t-TR+.05)/.17))**3,rs=ss(t,5.3,6.2);raiko.rotation.z=.17*up*(1-cut)-.62*cut*(1-rs)+.012*Math.sin(t*1.7);raiko.rotation.y=.28*cut*(1-rs);raiko.position.y=2.3+.35*up*(1-cut);
+ const hop=ss(t,11.0,11.55);raiko.rotation.y+=hop*Math.PI/2;raiko.visible=raiko.visible&&hop<.98;
+ pop(body,t,2.0,.8);const br=Math.sin(t*2)*(t<TR?1:0);body.scale.y=1+.025*br;body.position.y=-.02-3.7*ss(t,5.1,6.5);if(t>6.5)body.visible=false;
+ // the head
+ const hit=TR+.06,T1=1.15,u=t-hit;pop(sleep,t,2.25);sleep.scale.setScalar(1);sleep.position.set(5.1,.55+.06*br,1.25);sleep.rotation.y=0;sleep.rotation.z=.02*br;closed.visible=opened.visible=bite.visible=false;
+ if(u>0){const k=cl(u/T1),x=lerp(5.1,1.7,k),y=.55*(1-k)+15*k*(1-k),z=lerp(1.25,3.1,k),a=k*Math.PI*3;const f=k<.5?sleep:closed;sleep.visible=k<.5;f.visible=true;
+  const hb=k<1?0:Math.exp(-(u-T1)*5)*Math.abs(Math.sin((u-T1)*9))*.55;
+  const g=ss(t,PU-.3,TU+.1),op=t>DEM+.17,F=k<1?f:(op?opened:closed);closed.visible=opened.visible=false;if(k>=.5)F.visible=true;
+  const sp=ss(t,DEM-.05,DEM+.4)*2*Math.PI,ju=[11.55,11.95].reduce((s,c)=>s+Math.exp(-(((t-c)/.13)**2)),0),fly=ss(t,SA,11.5);
+  F.position.set(x+.6*g+.5*fly,y+hb+.45*g+.9*fly+.12*Math.sin(t*3)*fly+.35*ju,z-.8*g);const s=k<.5?lerp(1,.8,k*2):lerp(.62,1.02,g)+.02*Math.sin(t*5)*g;F.scale.setScalar(s);
+  F.rotation.set(0,k<1?a-(k>=.5?3*Math.PI:0):sp,k<1?-.5*Math.sin(k*Math.PI):.02*Math.sin(t*9)*g+.15*Math.sin(t*4.2)*fly);
+  if(k>=.5&&k<1)F.rotation.y=(k-1)*Math.PI*3;
+  const fl=ss(t,12.05,12.45);if(fl>0){F.rotation.y=fl*Math.PI/2*1.0;if(fl>.5){F.visible=false;bite.visible=true;bite.rotation.set(0,-(1-fl)*Math.PI,.1*Math.sin(t*4));const b=ss(t,MO-.05,MO+.32),w=ss(t,12.95,13.3);bite.position.set(lerp(4.0,1.7,b)+.35*w,lerp(2.9,1.75,b)+.4*w+.1*Math.sin(t*6),3.2);bite.scale.setScalar(lerp(.86,1.02,b))}
+   else F.rotation.y=fl*Math.PI}
+  const e=1-ss(t,13.35,13.8);if(e<1){bite.rotation.x=-(1-e)*Math.PI/2;bite.position.y=lerp(.05,bite.position.y,e);if(e<.01)bite.visible=false}}
+ const kk=back(t,11.35,11.95)*(1-ss(t,13.35,13.8));kneel.visible=kk>.002;kneel.rotation.set(-(1-kk)*Math.PI/2,0,.05*Math.sin(t*3)+.1*ss(t,MO,MO+.3));kneel.position.x=-3.1-.5*ss(t,MO,MO+.3);
+ slash.visible=t>TR-.03&&t<TR+.42;slash.material.opacity=1-ss(t,TR+.12,TR+.42);
+ scr.forEach(({m,v,r})=>{m.visible=u>0&&t<13.6;if(u>0){const y=3.3+v[1]*u-6.2*u*u,l=y<.03;const w=l?(v[1]+Math.sqrt(v[1]**2+4*6.2*3.27))/(2*6.2):u;m.position.set(4+v[0]*w,l?.03:y,1.7+v[2]*w);l?m.rotation.set(-Math.PI/2,0,r[2]):m.rotation.set(r[0]+u*6,r[1]+u*5,r[2]);if(Math.abs(m.position.x)>8.8||m.position.z>4.9)m.position.y=l?-.53:y}});
+ const rage=ss(t,DEM,TU)*(1-ss(t,13.5,14.1));key.color.setRGB(1,lerp(.78,.52,rage),lerp(.53,.30,rage));key.intensity=lerp(900,820,rage)*(1+.02*Math.sin(t*11)*Math.sin(t*3.7));amb.intensity=lerp(.95,.42,rage);glow.intensity=230*rage*(1+.12*Math.sin(t*9)+.08*Math.sin(t*23));
+ R.toneMappingExposure=1.12*ss(t,0,.35)*(1-ss(t,14.5,14.85));R.render(sc,cam);return R.domElement.toDataURL('image/jpeg',.96)};
+window.ready=true;
+</script>
