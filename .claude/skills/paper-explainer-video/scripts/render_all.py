@@ -20,6 +20,7 @@ ap.add_argument('--acts', type=int, nargs='*')
 ap.add_argument('--parallel', type=int, default=max(1, (os.cpu_count() or 2) // 2))
 ap.add_argument('--out', default=os.path.join(PROJECT, 'out'))
 args = ap.parse_args()
+args.out = os.path.abspath(args.out)          # the join list needs absolute paths
 
 env = dict(os.environ, VOX_PROJECT=PROJECT, PYTHONPATH=HERE + os.pathsep + os.environ.get('PYTHONPATH', ''))
 env.update(VOX_CRF='18', VOX_PRESET='medium', VOX_ABR='192k') if args.draft else env.update(VOX_CRF='12', VOX_PRESET='slow', VOX_ABR='320k')
