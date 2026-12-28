@@ -69,14 +69,14 @@ class S1:
         gl = np.exp(-(s.hearth / 620) ** 2); a = a * (1 + ((flick(t) - 1) * 2.4 + .05) * gl)[..., None]
         rad = 330 + 1900 * sm(t, .05, 1.7); lit = sm(rad - s.hearth + 70 * s.n, 0, 420)[..., None]
         eye = sm(t, at(1, 3.14), at(1, 3.40)); bl = 1 - math.exp(-((t - at(1, 3.98)) / .065) ** 2); r = 60 + 620 * sm(t, at(1, 4.2), at(1, 5.75)); fc = sm(r - s.face + 40 * s.n, 0, 190) * sm(t, at(1, 4.1), at(1, 4.5))
-        fc = fc * (1 - s.horn * (1 - sm(t, at(1, 5.35), at(1, 5.75)))); fc = np.maximum(fc, s.eyes * eye * bl); fc = np.maximum(fc, .75 * s.tusk * sm(t, at(1, 3.6), at(1, 4.3)))
+        fc = fc * (1 - s.horn * (1 - sm(t, at(1, 4.8), at(1, 5.25)))); fc = np.maximum(fc, s.eyes * eye * bl); fc = np.maximum(fc, .75 * s.tusk * sm(t, at(1, 3.6), at(1, 4.3)))
         show = 1 - s.dark * (1 - fc); a = PAPER * (1 - show[..., None]) + a * (show * (1 + .22 * s.dark * sm(t, at(1, 5.6), at(1, 6.0))))[..., None]
         a = PAPER * (1 - lit) + a * lit; w = s.word * sm(s.wa + 340 * K * sm(t, at(1, 3.95), at(1, 4.95)) - xx + 14 * s.n, 0, 40); w = w[..., None] * .93; a = a * (1 - w) + rgb(236, 222, 198) * flick(t) * w; return sparks(a, t, 608, 790, 34, 130, 420)
 # ---------------------------------------------------------------- 2. the giant and the traveller (the first charcoal picture, its own file)
 class S2:
     on, off = 7.0, 16.2
     def __init__(s): import giant; s.g = giant
-    def __call__(s, t): return s.g.frame(t - s.on).astype(np.float32)
+    def __call__(s, t): return s.g.frame(t - s.on).astype(np.float32) * (1.38 - .38 * sm(t, at(2, 3.9), at(2, 4.7)))
 # ---------------------------------------------------------------- 3. the ogre up close
 class S3:
     on, off = 16.0, 20.45
@@ -166,13 +166,13 @@ class S7:
     on, off = 36.55, END + 1
     def __init__(s):
         s.a = load('C06'); s.lamp = dist(840, 765); s.f = blob(840, 758, 16, 30); s.n = noise(71, 34); s.oni = dist(1400, 380, 1, 1.5); s.wind = blob(470, 380, 40, 40) * .5 + blob(210, 575, 40, 30) * .4 + blob(960, 230, 110, 60) * .4; s.moon = dist(1532, 105); s.flame = ell(840, 755, 13, 30, .5); s.T = strokes(lambda x, y: np.abs(x - 840 * K) / 1500 + np.abs(y - 765 * K) / 2600, angles(s.a), jit=.06); s.T -= s.T.min(); s.rice = blob(1050, 620, 170, 70) + blob(1620, 660, 80, 100); s.road = poly([(1350, 560), (1430, 560), (1672, 860), (1672, 941), (1060, 941)], 30)
-        s.day = s.a; s.night = moon(s.a, .58) * (1 - .75 * np.exp(-(s.lamp / 420) ** 2))[..., None]
+        s.day = s.a; s.night = moon(s.a, .98) * (1 - .55 * np.exp(-(s.lamp / 420) ** 2))[..., None]
     def __call__(s, t):
         out = sm(t, at(6, 7.12), at(6, 7.36)); fl = flick(t * 1.15, 2); dy = 0
         gust = math.exp(-((t - at(6, 7.0)) / .22) ** 2); dx, dy = fire(t, s.f, 3 + 5 * gust); q = sway(t, s.wind, 2.6) + sway(t, s.rice, 1.8, 2.4); a = bend(s.day, dx + q + 14 * gust * s.f, dy + .3 * q)
         a = a * (1 + ((fl - 1) * 2.6 - .45 * gust) * np.exp(-(s.lamp / 520) ** 2))[..., None]
         sh = sm(1500 * sm(t, at(6, 5.2), at(6, 7.7)) - s.oni + 90 * s.n, 0, 520) * np.clip(s.lamp / (900 * (1 - out) + 1), 0, 1); a = a * (1 - .50 * sh)[..., None]
-        nt = s.night * (1 - .35 * sh)[..., None]; k = out * sm(2400 * out - s.lamp, -200, 500) if out < 1 else 1.; k = np.asarray(k, np.float32); k = k[..., None] if k.ndim else k; a = a * (1 - k) + nt * k
+        nt = s.night * (1 - .20 * sh)[..., None]; k = out * sm(2400 * out - s.lamp, -200, 500) if out < 1 else 1.; k = np.asarray(k, np.float32); k = k[..., None] if k.ndim else k; a = a * (1 - k) + nt * k
         if t > at(6, 7.2):       # a thread of smoke from the dead wick
             u = t - at(6, 7.2); X, Y = P(840, 735); ov = np.zeros((H, W), np.float32); pts = [(X + (10 + .14 * j) * math.sin(j * .035 - t * 2.1) * min(1, j / 60), Y - j) for j in range(0, int(min(330, 210 * u)), 6)]
             if len(pts) > 1: cv2.polylines(ov, [np.int32(np.array(pts) * 16)], False, 1., 3, cv2.LINE_AA, 4)
@@ -183,7 +183,7 @@ def word(txt, size):
     """The film's lettering, in chalk; its font is private (videos/oni/assets/fonts/private)."""
     sys.path.insert(0, ONI)
     try:
-        import brushfont; brushfont.TRACK = -.10; a = np.asarray(brushfont.mask(txt, size), np.float32); return a / a.max()
+        import brushfont; brushfont.TRACK = -.04; a = np.asarray(brushfont.mask(txt, size), np.float32); return a / a.max()
     except Exception as e: print('no lettering:', e); return None
 SC = [S1, S2, S3, S4, S5, S6, S7]
 @functools.lru_cache(maxsize=2)
@@ -210,7 +210,9 @@ if __name__ == '__main__':
         s = np.zeros((360 * ((n + 2) // 3), 1920, 3), np.uint8)
         for i, f in enumerate(fs): s[i // 3 * 360:i // 3 * 360 + 360, i % 3 * 640:i % 3 * 640 + 640] = cv2.resize(f, (640, 360), interpolation=cv2.INTER_AREA)
         cv2.imwrite(f'{OUT}/still.png', s[..., ::-1]); sys.exit()
+    only = [int(x) for x in sys.argv[1:]]                       # python3 act1.py 3 4 : redo these parts only
     n = int(END * FPS); k = 24; jobs = [(n * i // k, n * (i + 1) // k, f'{OUT}/part_{i:02d}.mp4') for i in range(k)]
+    jobs, every = [j for i, j in enumerate(jobs) if not only or i in only], [j[2] for j in jobs]
     for j in jobs: os.path.exists(j[2]) and os.remove(j[2])
-    with Pool(4) as p: ps = p.map(one, jobs, 1)
-    open(f'{OUT}/parts.txt', 'w').write(''.join(f"file '{x}'\n" for x in ps)); subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', f'{OUT}/parts.txt', '-i', f'{OUT}/loud.wav', '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', f'{OUT}/Acte1_fusain.mp4'], check=True)
+    with Pool(4) as p: p.map(one, jobs, 1)
+    open(f'{OUT}/parts.txt', 'w').write(''.join(f"file '{x}'\n" for x in every)); subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', f'{OUT}/parts.txt', '-i', f'{OUT}/loud.wav', '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', f'{OUT}/Acte1_fusain.mp4'], check=True)

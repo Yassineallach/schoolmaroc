@@ -72,7 +72,7 @@ def strokes(when, n, L, wd, jit, seed=1):
 def region(px, py, cx, cy, rx, ry): return np.hypot((px - cx) / rx, (py - cy) / ry)
 def bg(px, py):
     """When each place appears: moon and sky, then the hills. The giant and the traveller have their own moments."""
-    return .12 + 1.5 * np.clip(np.hypot(px - 425, py - 165) / 1300, 0, 1)
+    return .02 + .85 * np.clip(np.hypot(px - 425, py - 165) / 1300, 0, 1)
 def giant(px, py): return MASSIVE - .55 + 1.45 * np.clip(py / 960, 0, 1)
 def trav(px, py): return HOMME - .30 + .50 * np.clip((py - 530) / 430, 0, 1)
 P_ = dict(bois=(26000, 44, 9, .09, .16), fusain=(22000, 52, 11, .16, .16), gravure=(26000, 40, 9, .12, .14))[ST]
