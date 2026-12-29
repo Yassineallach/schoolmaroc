@@ -137,55 +137,25 @@ room A
 over O 2 2 *
 solution drddlrruldurulddluuuuurulddddruull
 
-level walls-6
+level walls-20
 side
 room O
-#######
-###.###
-###.###
-#*Apz*#
-###w###
-###@###
-#######
+########
+#####..#
+#####*p#
+#####.y#
+#####.w#
+#####A.#
+#####..#
+########
 room A
 #####
-##..#
-##...
-##..#
 #####
-solution rrlldulllulddrurrruuddllllrrrrrldd
-
-level walls-12
-side
-room O
-#######
-###..*#
-###..p#
-#....w#
-###..A#
-###...#
-#######
-room A
-##.##
-#...#
-#.y.#
-#...#
+.###.
 #####
-over O 5 2 @
-over O 5 3 *
-solution ldrulddldrrudlurdluuurddrddluuuu
-
-level walls-8
-side
-room O
-#######
-#..#..#
-#.p#..#
-#w.w..#
-#.y#.@#
-#..#.*#
-#######
-solution lduurddrluldddrulurldrurrurdd
+##@##
+over O 6 2 *
+solution lddrddluruuldurdluuurdlddruluurdlddrudddluuuu
 
 level walls-15
 side
@@ -222,6 +192,43 @@ room A
 #####
 #####
 solution dduuruldluurldruldrrrullrrdllurddluurrrrurrdll
+
+level walls-21
+side
+room O
+#######
+###..*#
+#.w...#
+#....A#
+#....y#
+###.p.#
+#######
+room A
+##.##
+#...#
+###.#
+#*@.#
+##.##
+solution uuullrdrulurdrulddddruudluuruldddldrurdluuurddrddldduuuu
+
+level walls-22
+side
+room O
+#######
+####*w#
+####.y#
+####.A#
+####.p#
+####@.#
+#######
+room A
+##.##
+#...#
+.....
+#####
+#####
+over O 5 3 *
+solution uluurdlurddludddruluurddduulddruulurrurrdlllruruuddludddruld
 
 level walls-14
 side

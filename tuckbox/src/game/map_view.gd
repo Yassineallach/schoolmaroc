@@ -255,7 +255,7 @@ func prepare_previews() -> void:
 		var box := box_for(here, i)
 		if _previews.has(box) or not is_open(box):
 			continue
-		var view := BoardView.new()
+		var view := Dress.board(Catalog.levels(here)[i].style)
 		view.preview = true
 		view.shapes = shapes
 		view.size = Vector2(200, 200)

@@ -215,25 +215,6 @@ room A
 ###.###
 solution urrrdllllulllllurdddlurrddrrrrdluurduuu
 
-level house-8
-side
-rule extrude
-room O
-#######
-#..#..#
-#.....#
-#...pA#
-#.....#
-#@*#*.#
-#######
-room A
-#####
-#####
-...y.
-#...#
-##.##
-solution rrrrrrdlulurrurdddldrrrrrrlldlddrullulddld
-
 level house-15
 side
 rule enterfirst
@@ -324,6 +305,25 @@ room B
 #..
 #.#
 solution ddddduuudddrdluldrrdlulddddrullruruulddrrlldduuuru
+
+level house-20
+side
+rule extrude
+room O
+#######
+#..A.##
+##...##
+##...##
+##.p.##
+##.**@#
+#######
+room A
+##.##
+#.y.#
+.....
+#####
+##.##
+solution uulurrrruudrdrrdlulurrruruuddldrrrrrluluudldruurdddrdlllrrrrr
 
 level house-11
 side

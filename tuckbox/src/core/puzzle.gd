@@ -629,5 +629,38 @@ func go_to(shot: Array[Vector3i]) -> void:
 	_restore(shot)
 
 
+## Every position before this one, oldest first.
+func past() -> Array:
+	return _history.duplicate()
+
+
+## The moves since the last time it stood at the start, or "" when they are not all known.
+func route() -> String:
+	var places := past()
+	places.push_back(snapshot())
+	var from := places.rfind(_start)
+	var out := ""
+	var trial := twin()
+	for i in range(maxi(from, 0) + 1, places.size()):
+		var found := -1
+		for d in 4:
+			trial.go_to(places[i - 1])
+			if found < 0 and trial.step(d) and trial.snapshot() == places[i]:
+				found = d
+		if from < 0 or found < 0:
+			return ""
+		out += DIR_NAMES[found]
+	return out
+
+
+## Another puzzle at the same position, to try moves on. The rooms are shared, since they never change.
+func twin() -> Puzzle:
+	var p := Puzzle.new()
+	for field in ["id", "rooms", "boxes", "solution", "enter_first", "extrude", "inner_push", "_box_of", "_inf_of", "_eps_of", "_spawn", "_start"]:
+		p.set(field, get(field))
+	p.go_to(snapshot())
+	return p
+
+
 func can_resume(held: Array[Vector3i]) -> bool:
 	return held.size() == pos.size() + 1 or held.size() == pos.size()

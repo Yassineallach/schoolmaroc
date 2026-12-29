@@ -80,6 +80,19 @@ func _draw() -> void:
 		"menu":
 			for y in [-0.3, 0.0, 0.3]:
 				draw_line(c + Vector2(-0.4, y) * s, c + Vector2(0.4, y) * s, color, w)
+		"hint":
+			var font_size := int(s * 1.25)
+			var wide := Kit.DISPLAY.get_string_size("?", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+			draw_string(Kit.DISPLAY, c + Vector2(-wide.x * 0.5, font_size * 0.36), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
+		"play":
+			_shape(PackedVector2Array([Vector2(-0.28, -0.42), Vector2(0.44, 0), Vector2(-0.28, 0.42)]), c, s, 0.0, color, w)
+		"smaller", "bigger":
+			draw_line(c + Vector2(-0.4, 0) * s, c + Vector2(0.4, 0) * s, color, w * 1.15)
+			if glyph == "bigger":
+				draw_line(c + Vector2(0, -0.4) * s, c + Vector2(0, 0.4) * s, color, w * 1.15)
+		"more":
+			for x in [-0.36, 0.0, 0.36]:
+				draw_circle(c + Vector2(x, 0) * s, s * 0.12, color, true, -1.0, true)
 		"back":
 			draw_polyline(PackedVector2Array([c + Vector2(0.18, -0.4) * s, c + Vector2(-0.24, 0) * s, c + Vector2(0.18, 0.4) * s]), color, w, true)
 

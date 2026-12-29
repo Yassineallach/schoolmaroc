@@ -1,8 +1,9 @@
 extends SceneTree
 ## Works every control with real touch, mouse and key events and checks what happened.
-##   xvfb-run godot --path . --script tests/clicks.gd -- menus|map|play|pad|rules|rules2|sound|awards|proofs
+##   xvfb-run godot --path . --script tests/clicks.gd -- menus|map|play|pad|rules|rules2|sound|awards|proofs|hints|ending|maker|gallery
 
 var _main: Control
+var _mine: GDScript
 var _progress: Node
 var _failed := 0
 var _ran := 0
@@ -23,8 +24,13 @@ func _run() -> void:
 	_progress._solved = {}
 	_progress._resume = {}
 	_progress._earned = {}
+	_progress._helped = {}
+	_progress.speed = 1
 	_progress.open_all = false
 	_progress.arrows = false
+	_mine = load("res://src/core/mine.gd")
+	_mine.path = "user://test_mine_%s.cfg" % OS.get_cmdline_user_args()[0]
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(_mine.path))
 	_main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(_main)
 	await _wait(0.4)
@@ -38,6 +44,10 @@ func _run() -> void:
 		"awards": await _awards()
 		"proofs": await _proofs()
 		"pad": await _pad()
+		"hints": await _hints()
+		"ending": await _ending()
+		"maker": await _maker()
+		"gallery": await _gallery()
 		"map":
 			await _walk()
 			await _way_through()
@@ -68,6 +78,13 @@ func _menus() -> void:
 		_check("%s goes to the middle" % key, is_equal_approx(_progress.get(key), 0.5))
 		await _slide(bar, 1.0)
 		_check("%s goes all the way up" % key, _progress.get(key) == 1.0)
+	var speed := _named(_main._menu, "Speed of movement")
+	await _slide(speed, 1.0)
+	_check("speed goes up to very fast", _progress.pace() == 3.5)
+	await _slide(speed, 0.0)
+	_check("and down to slower", _progress.pace() == 0.6)
+	await _slide(speed, 0.25)
+	_check("and back to the usual", _progress.pace() == 1.0)
 	var rect := _named(_main._menu, "Music volume").get_global_rect()
 	_finger(rect.get_center() + Vector2(rect.size.x * 0.4, 0), true)
 	await _wait(0.03)
@@ -140,14 +157,14 @@ func _awards() -> void:
 	_progress._solved = {}
 	list.review()
 	_check("nothing for nothing", list.earned_count() == 0)
-	for i in 26:
+	for i in catalog.WORLDS.size():
 		for level: Dictionary in catalog.levels(i).slice(0, 4):
 			_progress._solved[level.id] = 999
 	_progress._solved["push-0"] = 1  # one that has left the game
 	list.review()
 	_check("solved levels are credited", ["in", "itself", "eat", "endless_in", "endless_out", "mirror", "eyes", "wall", "solve_25", "solve_100", "everywhere", "nut"].all(_progress.has_earned))
 	_check("only for what is certain", not ["lift", "solve_200", "extra_50", "world", "spare", "nuts", "all"].any(_progress.has_earned))
-	_check("levels that are gone do not count", list.progress("all") == Vector2i(104, 414))
+	_check("levels that are gone do not count", list.progress("all") == Vector2i(108, 423))
 	var long: Dictionary = catalog.levels(0).filter(func(level: Dictionary) -> bool: return level.solution.length() >= 20)[0]
 	_progress._solved[long.id] = long.solution.length() + 1
 	list.review()
@@ -155,18 +172,18 @@ func _awards() -> void:
 	_progress._solved[long.id] = long.solution.length()
 	list.review()
 	_check("the shortest is", _progress.has_earned("spare"))
-	for i in 26:
+	for i in catalog.WORLDS.size():
 		for level: Dictionary in catalog.levels(i):
 			_progress._solved[level.id] = 999
 	list.review()
-	_check("solving everything earns every deed", list.DEEDS.all(func(a: Dictionary) -> bool: return _progress.has_earned(a.id)))
+	_check("solving everything earns every deed that is about solving", list.DEEDS.all(func(a: Dictionary) -> bool: return _progress.has_earned(a.id) != (a.id in ["ending", "maker"])))
 
 	print("  The list")
 	await _tap(_named(_main._screen, "Menu"))
-	await _tap(_starts(_main._menu, "Achievements: %d of 24" % list.earned_count()))
+	await _tap(_starts(_main._menu, "Achievements: %d of 26" % list.earned_count()))
 	_check("the button opens the list", _main._menu._page == "awards")
 	var lines := _lines(_main._menu)
-	_check("every achievement has its line", lines.size() == 24)
+	_check("every achievement has its line", lines.size() == 26)
 	_check("an unfound surprise is not given away", lines.any(func(s: String) -> bool: return s == "Still to find. Look in Company. Not yet") and not lines.any(func(s: String) -> bool: return s.contains("friend")))
 	var scroll: ScrollContainer = _main._menu._scroll
 	Input.emulate_touch_from_mouse = true  # lists only follow a finger where there is a touchscreen
@@ -205,6 +222,355 @@ func _proofs() -> void:
 			_check("%s cannot be solved without: %s" % [id, a.how], levels.has(id) and not moments.avoidable(reader.build(levels[id]), a.id))
 			await process_frame
 	_check("a surprise that can be avoided is noticed", moments.avoidable(reader.build(levels["enter-1"]), "eat"))
+
+
+func _level(id: String) -> Vector2i:
+	var catalog: GDScript = load("res://src/core/catalog.gd")
+	for w in catalog.WORLDS.size():
+		for i in catalog.levels(w).size():
+			if catalog.levels(w)[i].id == id:
+				return Vector2i(w, i)
+	return Vector2i(-1, -1)
+
+
+func _open(id: String) -> Control:
+	_main._open_game(_level(id).x, _level(id).y, Rect2())
+	await _wait(0.5)
+	return _main._screen
+
+
+## Wait for the hint to be worked out.
+func _hint(game: Control) -> void:
+	await _tap(_named(game, "Hint"))
+	while game._guide:
+		await process_frame
+	await _wait(0.05)
+
+
+func _hints() -> void:
+	print("Hints")
+	_progress.open_all = true
+	var game: Control = await _open("carry-10")
+	await _hint(game)
+	_check("a hint says what to do", game._hint_box.visible and game._hint_words.text.begins_with("Next, "))
+	_check("it points at a box", game.board.pointed > 0)
+	_check("asking moves nothing", game.puzzle.move_count() == 0 and not game._helped)
+	_check("it lies clear of the board", game._hint_box.position.x > game.board.focus.end.x)
+	await _tap(_named(game, "Show me"))
+	await _wait(1.6)
+	_check("Show me makes the moves", game.puzzle.move_count() > 0 and game._helped)
+	_check("and then hands over", game._route == "" and not game._hint_box.visible and game.board.pointed == -1)
+	await _hint(game)
+	await _step(game, 0)
+	_check("a move of your own puts the hint away", not game._hint_box.visible)
+	for i in 80:
+		if game.done:
+			break
+		await _hint(game)
+		if game._hint_box.visible:
+			game._hint_do.call()
+		while not game.done and (game._route != "" or game.board.is_animating()):
+			await process_frame
+	_check("hints lead all the way to the end", game.done and _progress.is_solved("carry-10"))
+	_check("which is remembered as helped", _progress.was_helped("carry-10"))
+	_progress.mark_solved("carry-10", _progress.best("carry-10"))
+	_check("until it is solved alone", not _progress.was_helped("carry-10"))
+
+	print("  Lost")
+	var reader: GDScript = load("res://src/core/level_file.gd")
+	game = await _open("push-1")
+	# One push too many puts the block against the wall.
+	game.own = reader.parse("level x\ntitle Stuck\nroom O\n#######\n#.....#\n#.p.y.#\n#...*.#\n#.....#\n#######\n#######\nsolution rurdd")[0]
+	game.own.solution = "urrd"
+	game.open_level()
+	for c in "rr":
+		await _step(game, "urdl".find(c))
+	await _wait(0.2)
+	await _hint(game)
+	_check("it knows when all is lost", game._hint_words.text.begins_with("It can no longer be solved") and game._hint_go.text == "Go back there")
+	_check("and when it went wrong", game._hint_words.text.ends_with("1 move ago."))
+	await _tap(_named(game, "Go back there"))
+	_check("one tap goes back", game.puzzle.move_count() == 1)
+	await _hint(game)
+	_check("from there it can be done", _named(game, "Show me") != null)
+	await _key(KEY_ESCAPE)
+	await _wait(0.5)
+
+	print("  Speed")
+	for speed: int in [0, 4]:
+		_progress.speed = speed
+		game = await _open("push-2")
+		game._press(_first_way(game))
+		_check("a step takes as long as the setting says (%d)" % speed, is_equal_approx(game.board._duration, 0.12 / _progress.pace()))
+		await _wait(0.4)
+	_progress.speed = 1
+
+
+func _first_way(game: Control) -> int:
+	return "urdl".find(_solution(game)[0])
+
+
+func _ending() -> void:
+	print("The ending")
+	var catalog: GDScript = load("res://src/core/catalog.gd")
+	var last: Vector2i = catalog.last_lesson()
+	for w in last.x + 1:
+		for i in catalog.main_count(w):
+			_progress._solved[catalog.levels(w)[i].id] = 10
+	var id: String = catalog.levels(last.x)[last.y].id
+	_progress._solved.erase(id)
+	_check("without the last lesson the rest is shut", not range(last.x + 1, catalog.WORLDS.size()).any(catalog.is_world_open))
+	_main._open_map(Vector2i(-1, -1), false)
+	await _wait(0.5)
+	await _tap(_named(_main, "Settings"))
+	_check("nobody is told that there is an ending", _named(_main._menu, "Walk out again") == null)
+	await _tap(_named(_main._menu, "Close"))
+	_main._open_game(last.x, last.y, Rect2())
+	await _wait(0.5)
+	_progress.speed = 4
+	_main._screen.refresh()
+	await _solve(_main._screen)
+	_check("three worlds open", range(last.x + 1, catalog.WORLDS.size()).all(catalog.is_world_open))
+	await _tap(_named(_main._screen, "Now walk out"))
+	await _wait(0.5)
+	var out: Control = _main._screen
+	_check("the way out opens", out.has_method("_out") and out._out() == 0)
+	_check("with its own tune", root.get_node("Sound").now_playing() == "ending")
+	var said := {}
+	for i in 60:
+		said[out._title.text] = true
+		if out._out() == 9:
+			break
+		await _step(out, _way_out(out))
+	_check("one can walk all the way out", out._out() == 9)
+	_check("each room says something else", said.size() == 10)
+	_check("the count is the real one", said.has("%d puzzles" % _progress._solved.size()))
+	_check("the last words name the worlds that opened", ["Hard nuts", "Odds and ends", "Gallery"].all(func(s: String) -> bool: return out._words.text.contains(s)))
+	var places := {}
+	for b in out.board.puzzle.boxes.size():
+		if out.board.puzzle.boxes[b].name == "toy":
+			places[out.board.puzzle.pos[b]] = true
+	_check("there is a toy for every world", places.size() == catalog.WORLDS.size())
+	_check("reaching it is an achievement", _progress.has_earned("ending"))
+	await _tap(_named(out, "Back to the map"))
+	await _wait(0.5)
+	_check("then back to the map", _main._screen.has_signal("level_chosen"))
+	await _tap(_named(_main, "Menu") if _named(_main, "Menu") else _named(_main, "Settings"))
+	await _tap(_named(_main._menu, "Walk out again"))
+	await _wait(0.5)
+	_check("it can be seen again from the settings", _main._screen.has_method("_out"))
+	await _tap(_named(_main._screen, "Menu"))
+	await _tap(_named(_main._menu, "Back to the map"))
+	await _wait(0.5)
+	_check("and left half way", _main._screen.has_signal("level_chosen"))
+	_progress.speed = 1
+
+
+## Which way to go in the ending: first beside the door, then through it.
+func _way_out(out: Control) -> int:
+	var p: RefCounted = out.board.puzzle
+	var at: Vector3i = p.pos[p.player()]
+	var room: RefCounted = p.rooms[at.x]
+	var door: int = [1, 2, 3, 0][out._out() % 4]
+	var middle: int = room.size / 2
+	var off := (at.z if door % 2 == 1 else at.y) - middle
+	if off == 0 and p.box_at(at.x, at.y + p.DIRS[door].x, at.z + p.DIRS[door].y) < 0:
+		return door
+	# Round the box that was just left, which stands in the middle.
+	var along: int = (at.y if door % 2 == 1 else at.z) - middle
+	var ahead: int = 1 if door in [1, 2] else -1
+	if along * ahead > 0:
+		return (2 if off < 0 else 0) if door % 2 == 1 else (1 if off < 0 else 3)
+	if off == 0:
+		return 0 if door % 2 == 1 else 1
+	return door
+
+
+func _gallery() -> void:
+	print("Gallery")
+	_progress.open_all = true
+	var catalog: GDScript = load("res://src/core/catalog.gd")
+	var kinds := {}
+	var w: int = catalog.WORLDS.size() - 1
+	for i in catalog.levels(w).size():
+		_main._open_game(w, i, Rect2())
+		await _wait(0.45)
+		var game: Control = _main._screen
+		var kind: String = game.board.get_script().get_global_name()
+		kinds[kind] = kinds.get(kind, 0) + 1
+		_check("%s is drawn as %s" % [game.puzzle.id, kind], kind.to_lower().begins_with(catalog.levels(w)[i].style))
+	_check("three of each", kinds.size() == 3 and kinds.values().all(func(n: int) -> bool: return n == 3))
+	_progress.speed = 4
+	for i in [0, 3, 6]:
+		_main._open_game(w, i, Rect2())
+		await _wait(0.45)
+		await _hint(_main._screen)
+		await _solve(_main._screen)
+		_check("%s is solved by touch" % _main._screen.puzzle.id, _main._screen.done)
+	_main._open_map(Vector2i(w, -1), false)
+	await _wait(0.5)
+	_check("the map shows them that way too", _main._screen.board._previews.values().any(func(view: Control) -> bool: return view.get_script().get_global_name() == "PencilBoard"))
+	_progress.speed = 1
+
+
+func _put(cell: Vector2i) -> void:
+	var board: Control = _main._screen._board
+	await _touch(board.global_position + board.middle_of(cell))
+
+
+func _maker() -> void:
+	print("Making a puzzle")
+	var drafts: GDScript = load("res://src/core/draft.gd")
+	await _tap(_named(_main, "Settings"))
+	await _tap(_named(_main._menu, "My puzzles"))
+	await _wait(0.5)
+	_check("the list opens, empty", _main._screen.has_signal("edit_wanted") and _mine.ids().is_empty())
+	await _tap(_named(_main, "Make a puzzle"))
+	await _wait(0.5)
+	var maker: Control = _main._screen
+	_check("the maker opens", maker.has_signal("try_wanted"))
+	await _tap(maker._back)
+	await _wait(0.5)
+	_check("a puzzle nobody touched is not kept", _mine.ids().is_empty())
+	await _tap(_named(_main, "Make a puzzle"))
+	await _wait(0.5)
+	maker = _main._screen
+	var d: RefCounted = maker.draft
+	await _put(Vector2i(2, 1))
+	_check("a tap puts a wall", d.walls.has(Vector3i(0, 2, 1)))
+	var board: Control = maker._board
+	var a: Vector2 = board.global_position + board.middle_of(Vector2i(2, 4))
+	var b: Vector2 = board.global_position + board.middle_of(Vector2i(4, 4))
+	_finger(a, true)
+	await _wait(0.03)
+	for i in 5:
+		_drag(a.lerp(b, i / 4.0))
+		await _wait(0.03)
+	_finger(b, false)
+	await _wait(0.1)
+	_check("a drag draws a line of them", [2, 3, 4].all(func(x: int) -> bool: return d.walls.has(Vector3i(0, x, 4))))
+	await _tap(maker._undo)
+	_check("one undo takes the line away", not maker.draft.walls.has(Vector3i(0, 3, 4)))
+	await _tap(maker._tiles["floor"])
+	await _put(Vector2i(2, 1))
+	_check("rubbing out clears it", not maker.draft.walls.has(Vector3i(0, 2, 1)))
+	await _tap(maker._tiles["room A"])
+	await _put(Vector2i(3, 1))
+	await _put(Vector2i(5, 5))
+	_check("a second box A is a twin", maker.draft.thing_at(Vector3i(0, 5, 5)).kind == "twin")
+	await _tap(maker._tiles["flip"])
+	await _put(Vector2i(5, 5))
+	_check("it can be turned round", maker.draft.thing_at(Vector3i(0, 5, 5)).flip)
+	await _tap(maker._tiles["eyes"])
+	await _put(Vector2i(3, 1))
+	_check("and given eyes", maker.draft.thing_at(Vector3i(0, 3, 1)).eyes)
+	await _tap(maker._tiles["endless"])
+	await _put(Vector2i(1, 5))
+	_check("an endless box is for a room", maker.draft.thing_at(Vector3i(0, 1, 5)).room == "A")
+	await _tap(maker._tiles["room B"])
+	await _put(Vector2i(1, 1))
+	await _tap(maker._tiles["bottom"])
+	await _put(Vector2i(1, 1))
+	_check("a box can catch those who fall", maker.draft.thing_at(Vector3i(0, 1, 1)).bottom == "A")
+	await _tap(maker._tiles["floor"])
+	await _put(Vector2i(3, 1))
+	_check("when a box goes its twin becomes the box", maker.draft.thing_at(Vector3i(0, 5, 5)).kind == "room")
+	await _put(Vector2i(1, 1))
+	await _put(Vector2i(1, 5))
+	await _put(Vector2i(5, 5))
+	await _tap(maker._tiles["player"])
+	await _put(Vector2i(1, 2))
+	await _put(Vector2i(1, 4))
+	_check("there are never more than two of you", maker.draft.things.filter(func(t: RefCounted) -> bool: return t.kind == "player").size() == 2)
+	await _tap(maker._tiles["floor"])
+	await _put(Vector2i(1, 2))
+	await _put(Vector2i(1, 4))
+	await _tap(maker._play)
+	_check("with nobody in it, it cannot be tried", _main._screen == maker and maker._words.text == "Put yourself in it somewhere.")
+	await _tap(maker._tiles["player"])
+	await _put(Vector2i(1, 3))
+	await _tap(maker._bigger)
+	_check("rooms grow", maker.draft.sizes["O"] == 8 and maker.draft.walls.has(Vector3i(0, 7, 3)) and not maker.draft.walls.has(Vector3i(0, 6, 3)))
+	await _tap(maker._smaller)
+	_check("and shrink", maker.draft.sizes["O"] == 7 and maker.draft.walls.has(Vector3i(0, 6, 3)))
+	board.grab_focus()
+	maker._choose("wall")
+	board._cursor = Vector2i(2, 5)
+	await _key(KEY_RIGHT)
+	await _key(KEY_ENTER)
+	_check("keys can build too", maker.draft.walls.has(Vector3i(0, 3, 5)))
+	await _tap(maker._more)
+	maker._name.text = "  First   try "
+	await _tap(_named(maker._sheet, "Going in comes before pushing"))
+	await _tap(_named(maker._sheet, "Done"))
+	_check("it has a name and a house rule", maker.draft.title == "First try" and maker.draft.rules == ["enterfirst"])
+	await _tap(maker._play)
+	await _wait(0.5)
+	var game: Control = _main._screen
+	_check("it can be tried", game.has_signal("next_wanted") and game._title.text == "First try")
+	_check("without a hint, as nobody knows the way", game._hint.disabled)
+	for i in 3:
+		await _step(game, 1)
+	await _wait(0.5)
+	_check("and solved", game.done)
+	_check("which is an achievement", _progress.has_earned("maker"))
+	_check("but not one of the game's own puzzles", _progress._solved.is_empty())
+	await _tap(_named(game, "Change it"))
+	await _wait(0.5)
+	_check("Change it goes back to the maker", _main._screen.has_signal("try_wanted"))
+	await _tap(_main._screen._back)
+	await _wait(0.5)
+
+	print("  The list")
+	var id: String = _mine.ids()[0]
+	_check("its solution is known", _mine.solution(id) == "rrr" and _mine.is_solved(id))
+	await _tap(_named(_main, "Copy First try"))
+	var sent: String = _mine.to_send(id)
+	_check("copying says so", _main._screen._news.text.begins_with("Copied"))
+	await _tap(_named(_main, "Delete First try"))
+	_check("deleting asks first", _mine.ids().size() == 1)
+	await _tap(_named(_main, "Keep First try"))
+	await _tap(_named(_main, "Delete First try"))
+	await _tap(_named(_main, "Throw away First try"))
+	_check("then it is gone", _mine.ids().is_empty())
+	var got: Array = _mine.take_in("Hello!\n%s\nHave fun" % sent)
+	_check("a pasted puzzle is taken in", got[1] == "" and _mine.level(got[0]).title == "First try" and _mine.solution(got[0]) == "rrr")
+	_main._screen._fill()
+	await _wait(0.2)
+	await _tap(_named(_main, "Play First try"))
+	await _wait(0.5)
+	game = _main._screen
+	_check("and played, with hints", not game._hint.disabled)
+	await _solve(game)
+	_check("somebody else's cannot be changed", _named(game, "Change it") == null)
+	await _tap(_named(game, "My puzzles"))
+	await _wait(0.5)
+
+	print("  Nonsense")
+	_check("words are not a puzzle", _mine.take_in("Hello")[1].begins_with("There is no Tuckbox"))
+	_check("a cut one is damaged", _mine.take_in(sent.left(-5))[1].contains("damaged"))
+	var text: String = drafts.fresh().to_text("x")
+	_check("a fresh one is sound", drafts.trouble_in(text) == "")
+	_check("text and draft say the same", drafts.from_text(text).to_text("x") == text)
+	var hard := ["", "level", "level x", "level x\nroom O\n", "level x\nroom Q\n.\n", "level x\nroom O\npq\n*.\n", "level x\nroom O\np*.\n...\n",
+		"level x\ntwin a B\nroom O\npa\n*.\n", "level x\nroom O\npA\n*.\n", "level x\nroom O\np.\n*.\nover O 9 9 *", "level x\nrule none\nroom O\np.\n*.\n",
+		"level x\nroom O\np.\n*.\nsolution xx", "level x\nroom O\n%s" % ("p*..........\n" + "............\n".repeat(11)), "level x\neps A Q\nroom O\npA\n*.\nroom A\n.\n",
+		"level x\nroom O\npy\n..\n", "level x\nroom O\n.y\n*.\n", "level x\ninf a A\nroom O\npa\n*.\nroom A\n.\n", "p.\n*.\n", "level x\nroom O\npA\nA*\nroom A\n.\n"]
+	_check("broken text is turned away", hard.all(func(t: String) -> bool: return drafts.trouble_in(t) != ""))
+	var luck := RandomNumberGenerator.new()
+	luck.seed = 5
+	var sane := 0
+	for i in 1500:
+		var bytes := text.to_ascii_buffer()
+		for k in luck.randi_range(1, 4):
+			bytes[luck.randi_range(0, bytes.size() - 1)] = " \n.#pyzwAOB@*aflipred019".to_ascii_buffer()[luck.randi_range(0, 23)]
+		var spoiled := bytes.get_string_from_ascii()
+		if drafts.trouble_in(spoiled) == "":
+			sane += 1
+			var p: RefCounted = load("res://src/core/level_file.gd").build(load("res://src/core/level_file.gd").parse(spoiled)[0])
+			for d2 in 12:
+				p.step(d2 % 4)
+	_check("what gets through can be played (%d of 1500)" % sane, sane > 0)
 
 
 func _toast() -> Control:
@@ -788,5 +1154,4 @@ func _wait(sec: float) -> void:
 
 
 func _solution(game: Control) -> String:
-	var catalog: GDScript = load("res://src/core/catalog.gd")
-	return catalog.levels(game.world)[game.index].solution
+	return game.level().solution

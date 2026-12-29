@@ -1,7 +1,7 @@
 extends SceneTree
 ## Takes screenshots for a visual check, at phone sizes, by driving the real game.
 ##   xvfb-run godot --path . --script tests/shots.gd -- OUT_DIR WIDTH HEIGHT STEP...
-## Steps: arrows, calm, home, level:W:I, moves:urdl, frames:NAME:DIRECTION, wait:SECONDS, menu, awards[:SCROLL], earn:IDS, levels:W[:I], open_all, shot:NAME
+## Steps: arrows, calm, home, level:W:I, moves:urdl, frames:NAME:DIRECTION, wait:SECONDS, menu, awards[:SCROLL], ending, mine, editor[:FILE], hint, earn:IDS, levels:W[:I], open_all, shot:NAME
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -19,6 +19,7 @@ func _run() -> void:
 	progress._solved = {}
 	progress._resume = {}
 	progress._earned = {}
+	load("res://src/core/mine.gd").path = "user://test_mine_%d.cfg" % OS.get_process_id()
 	progress.open_all = false
 	progress.arrows = false
 	DisplayServer.window_set_size(Vector2i(int(args[1]), int(args[2])))
@@ -39,6 +40,17 @@ func _run() -> void:
 			"levels": main._open_map(Vector2i(int(s[1]), int(s[2]) if s.size() > 2 else -1), false)
 			"level": main._open_game(int(s[1]), int(s[2]), Rect2())
 			"menu": main._open_menu()
+			"ending": main._open_ending()
+			"mine": main._open_mine()
+			"editor":
+				main._open_editor("" if s.size() == 1 else load("res://src/core/mine.gd").keep("", FileAccess.get_file_as_string(s[1])))
+			"tool": main._screen._choose(s[1].replace("+", " "))
+			"room": main._screen._show_room(s[1])
+			"sheet": main._screen._open_sheet()
+			"hint":
+				main._screen.hint()
+				while main._screen._guide:
+					await process_frame
 			"awards":
 				main._open_menu()
 				main._menu._turn_to("awards")

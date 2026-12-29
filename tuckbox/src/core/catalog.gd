@@ -29,8 +29,9 @@ const WORLDS: Array[Dictionary] = [
 	{"file": "24_house_rules", "name": "House rules", "color": "73d4ac"},
 	{"file": "25_nuts", "name": "Hard nuts", "color": "a65394"},
 	{"file": "26_appendix", "name": "Odds and ends", "color": "c98a5a"},
+	{"file": "27_gallery", "name": "Gallery", "color": "d3c4a8"},
 ]
-const CHALLENGE := "25_nuts"
+const CHALLENGE := "25_nuts"  # the first world behind the ending
 ## Main levels open past the last solved one, so one hard puzzle never stops play.
 const LOOKAHEAD := 2
 ## Shown beside the board, because these levels bend a rule learned earlier.
@@ -43,6 +44,7 @@ const HOUSE_RULES := {
 static var _levels: Array = []
 static var _mains := {}  # world -> how many main levels, asked for many times a frame by the map
 static var _schemes := {}  # level id -> number
+static var _last := Vector2i(-1, -1)
 
 
 ## The world's own piece of music.
@@ -67,7 +69,7 @@ static func scheme_of(id: String) -> int:
 		for w in WORLDS.size():
 			for i in levels(w).size():
 				_schemes[levels(w)[i].id] = (w * 5 + i) % Palette.SCHEMES.size()
-	return _schemes.get(id, 0)
+	return _schemes.get(id, id.hash() % Palette.SCHEMES.size())
 
 
 ## Side levels are extras: nothing waits for them. Each file lists them last.
@@ -92,13 +94,26 @@ static func is_complete(world: int) -> bool:
 
 ## A world opens once two thirds of the main levels of the one before are solved.
 ## A world with solved levels stays open, so adding one before it locks nobody out.
-## Nothing waits for the final challenge: the world after it opens along with it.
+## The final challenge and the worlds after it open together, with the ending.
 static func is_world_open(world: int) -> bool:
 	if world == 0 or Progress.open_all or solved_count(world, false) + solved_count(world, true) > 0:
 		return true
-	if WORLDS[world - 1].file == CHALLENGE:
-		return is_world_open(world - 1)
+	if world > last_lesson().x:
+		return has_ended()
 	return is_world_open(world - 1) and solved_count(world - 1, false) * 3 >= main_count(world - 1) * 2
+
+
+## The end of the main path: its last level, in the world before the final challenge.
+static func last_lesson() -> Vector2i:
+	if _last.x < 0:
+		for w in WORLDS.size():
+			if WORLDS[w].file == CHALLENGE:
+				_last = Vector2i(w - 1, main_count(w - 1) - 1)
+	return _last
+
+
+static func has_ended() -> bool:
+	return Progress.is_solved(levels(last_lesson().x)[last_lesson().y].id)
 
 
 static func is_level_open(world: int, index: int) -> bool:

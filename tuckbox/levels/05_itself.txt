@@ -145,80 +145,6 @@ room A
 ###.###
 solution dluulluuuuuulurrrrrrdruurulllul
 
-level itself-13
-side
-twin T A
-room O
-#######
-###.###
-###.###
-#..pA.#
-###.###
-###.###
-#######
-room A
-#######
-#.....#
-#y....#
-.......
-#T....#
-#@...*#
-#######
-solution rrrrddlurulruuldrdlllllllulddldrlll
-
-level itself-14
-side
-room A
-#######
-#.y.A.#
-#p...B#
-......#
-#.....#
-#@...*#
-#######
-room B
-#.#
-...
-#*#
-solution urdrrrruuddulllurrrrrrrurddddlllll
-
-level itself-15
-side
-twin T A
-room O
-#######
-#.....#
-#.A.p.#
-#.....#
-#.....#
-##...##
-#######
-room A
-###.###
-###..##
-###.y##
-###@.#*
-###.T##
-###..##
-###.###
-solution ulldddddrddduuuluulururddrdluldddd
-
-level itself-7
-side
-room A
-#######
-##@..##
-#..B..#
-.p...A#
-#.....#
-##*y.##
-###.###
-room B
-###
-.*#
-###
-solution ururdldrdrruuuulurrrldruuurululduuu
-
 level itself-8
 side
 room A
@@ -230,6 +156,77 @@ room A
 #.....#
 ###.###
 solution rrdruluulullluuldduulllluldrddlrulllrddd
+
+level itself-19
+side
+room A
+#######
+#.By*@#
+#A....#
+#......
+#...p.#
+#.....#
+#######
+room B
+###
+.*#
+###
+solution ulllurrrullrrrdduullllluldldrrldrulurrrrdrru
+
+level itself-20
+side
+twin T A
+room O
+#######
+##...##
+#.A..##
+##...##
+##...##
+##..p##
+#######
+room A
+###.###
+#@...*#
+#.....#
+#T..y..
+#######
+#######
+#######
+solution uuuulldrdllulldrrrluulluudurrdlulddddrddlulurrlll
+
+level itself-21
+side
+room A
+###.###
+#**...#
+#####.#
+#@y.y.#
+#..p..#
+#..A.*#
+#######
+solution llurrdldrrurudllurdrddrrddduuullrrdddduuuulluuullll
+
+level itself-22
+side
+twin T A
+room O
+########
+###....#
+###....#
+###...A#
+###...y#
+###....#
+###...@#
+########
+room A
+#######
+#######
+#######
+*##.##.
+#.p...#
+#.T...#
+###.###
+solution rddduuuuulldrurdddlddruuuulurrrldddddruuuuuulurrdruddddd
 
 level itself-9
 side

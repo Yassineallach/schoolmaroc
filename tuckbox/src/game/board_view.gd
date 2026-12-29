@@ -36,6 +36,8 @@ var puzzle: Puzzle
 var scheme := 0  # which of the palette's coats of paint
 var shapes := true
 var calm := false  # reduce motion
+var pace := 1.0  # how much faster than usual things move
+var pointed := -1  # a box to point out, for a hint
 
 var _from := {}  # box -> Vector3 it is travelling from
 var _was_in := 0  # room the player was in before the current move
@@ -170,6 +172,12 @@ func bump(d: int) -> void:
 	queue_redraw()
 
 
+## Put a ring round a box, or round none.
+func point_at(b: int) -> void:
+	pointed = b
+	queue_redraw()
+
+
 func celebrate() -> void:
 	_happy = 0.001
 	queue_redraw()
@@ -180,6 +188,7 @@ func _start_animation(duration: float, cam: Vector3) -> void:
 	_duration = duration
 	if calm and duration > STEP_TIME:
 		_duration = STEP_TIME
+	_duration /= pace
 	_cam_from = _full_frame() if calm else cam
 	_t = 0.0
 	_busy_rooms.clear()
@@ -491,9 +500,19 @@ func _draw_room(r: int, origin: Vector2, cell: float, depth: int, mirror: bool) 
 		_draw_box(b, _box_rect(b, mirror), origin, cell, depth, mirror)
 	if n == 1 and not tray:
 		_draw_corners(full, color)
+	if pointed >= 0 and puzzle.pos[pointed].x == r and depth <= 1:
+		_draw_ring(_box_rect(pointed, mirror), origin, cell)
 	for i in room.goals.size():
 		if _t >= 1.0 and puzzle.is_covered(r, puzzle.rooms[r].goals[i]):
 			_draw_covered(origin + Vector2(room.goals[i].cell) * cell, cell)
+
+
+## Light on dark, so it shows on every paint and in every style.
+func _draw_ring(at: Vector3, origin: Vector2, cell: float) -> void:
+	var rect := Rect2(origin + Vector2(at.x, at.y) * cell, Vector2.ONE * cell * at.z)
+	var s := minf(rect.size.x, 160.0)
+	draw_rect(rect.grow(s * 0.05), Palette.INK, false, s * 0.13)
+	draw_rect(rect.grow(s * 0.05), Palette.STAR, false, s * 0.065)
 
 
 ## A box with a single cell has no room for walls, so corners show that it is one.

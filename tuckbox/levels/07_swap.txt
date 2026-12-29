@@ -192,6 +192,24 @@ room B
 ##.##
 solution dddddldrurddldrrrrdruudrrrrr
 
+level swap-12
+side
+room A
+#######
+#.....#
+#.....#
+BAp#..#
+#.....#
+#.....#
+#######
+room B
+##*##
+#.@.#
+#....
+#####
+##.##
+solution lllulldrrrrdrullrrurulddlurullul
+
 level swap-11
 side
 room A
@@ -211,24 +229,6 @@ room B
 ###*#
 ##.##
 solution rrrrrrudrrurrduludldrurdduullluldrdlllrrr
-
-level swap-12
-side
-room A
-#######
-#.....#
-#.....#
-BAp#..#
-#.....#
-#.....#
-#######
-room B
-##*##
-#.@.#
-#....
-#####
-##.##
-solution lllulldrrrrdrullrrurulddlurullul
 
 level swap-13
 side

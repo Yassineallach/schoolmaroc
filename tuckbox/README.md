@@ -4,9 +4,9 @@ A puzzle game about boxes that are also rooms, for Android. Godot 4.7, GDScript,
 
 | Where | What |
 |---|---|
-| `src/core/` | Rules (`puzzle.gd`), level reader, world list, saving, sound, achievements |
+| `src/core/` | Rules (`puzzle.gd`), level reader, world list, saving, sound, achievements, hints, player-made puzzles |
 | `src/game/` | Board drawing and colours |
-| `src/ui/` | Screens, menu, buttons |
+| `src/ui/` | Screens, menu, buttons, the ending, the puzzle maker |
 | `levels/` | The puzzles, as text. Format in `docs/LEVELS.md` |
 | `tools/levelsmith/` | C++ solver and level search |
 | `tools/audio/make_audio.py` | Synthesises the sound effects |
@@ -17,8 +17,8 @@ A puzzle game about boxes that are also rooms, for Android. Godot 4.7, GDScript,
 ## Run it
 
 Open the folder in Godot 4.7 and press Play. Keys: arrows or WASD to move, Z undo, Y redo,
-R restart, Esc menu. With a mouse, drag anywhere on the board. Controller: stick or cross to move, A choose,
-B undo or back, RB redo, Y restart, Start for the settings, Back for the map.
+R restart, H hint, Esc menu. With a mouse, drag anywhere on the board. Controller: stick or cross to move, A choose,
+B undo or back, RB redo, Y restart, X hint, Start for the settings, Back for the map.
 
 ## Test it
 
@@ -38,6 +38,10 @@ game's levels and 250 made-up ones that mix every rule. `SEED=2 tests/run.sh` ma
     xvfb-run godot --path . --script tests/clicks.gd -- sound
     xvfb-run godot --path . --script tests/clicks.gd -- awards
     xvfb-run godot --path . --script tests/clicks.gd -- proofs
+    xvfb-run godot --path . --script tests/clicks.gd -- hints
+    xvfb-run godot --path . --script tests/clicks.gd -- ending
+    xvfb-run godot --path . --script tests/clicks.gd -- maker
+    xvfb-run godot --path . --script tests/clicks.gd -- gallery
 
 These press every control with real touch and key events and check what happened. `proofs` tries every
 way through a few levels, to show that solving them earns an achievement. They keep their own save

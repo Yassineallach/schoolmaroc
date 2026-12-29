@@ -3,7 +3,7 @@ extends Control
 
 const ZOOM_TIME := 0.34
 
-var _screen: WalkScreen
+var _screen: Screen
 var _menu: MenuOverlay
 var _moving := false
 
@@ -50,8 +50,8 @@ func _notification(what: int) -> void:
 		NOTIFICATION_WM_GO_BACK_REQUEST:
 			_go_back()
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST:
+			_screen.release_all()
 			if _screen is GameScreen:
-				_screen.release_all()
 				_screen.hold_place()
 
 
@@ -74,10 +74,8 @@ func _go_back() -> void:
 	if _menu:
 		if not _menu.go_back():
 			_close_menu()
-	elif _screen is GameScreen:
-		_open_map(Vector2i(_screen.world, _screen.index), true)
-	elif _screen is MapScreen and _screen.world_here() >= 0:
-		_screen.leave_world()
+	elif _screen.go_back():
+		pass
 	elif OS.has_feature("mobile"):
 		get_tree().quit()
 
@@ -99,19 +97,61 @@ func _open_game(world: int, index: int, from: Rect2) -> void:
 	game.menu_wanted.connect(_open_menu)
 	game.levels_wanted.connect(func() -> void: _open_map(Vector2i(game.world, game.index), true))
 	game.next_wanted.connect(func(w: int, i: int) -> void: _open_game(w, i, Rect2()))
+	game.ending_wanted.connect(_open_ending)
 	_show(game, from, false)
 
 
+func _open_ending() -> void:
+	var ending := EndingScreen.new()
+	ending.menu_wanted.connect(_open_menu)
+	ending.left.connect(func() -> void: _open_map(Vector2i(Catalog.last_lesson().x + 1, -1), true))
+	_show(ending, Rect2(), false)
+
+
+func _open_mine() -> void:
+	var mine := MineScreen.new()
+	mine.left.connect(func() -> void: _open_map(Vector2i(-1, -1), true))
+	mine.edit_wanted.connect(_open_editor)
+	mine.play_wanted.connect(_open_own.bind(false))
+	_show(mine, Rect2(), _screen is EditorScreen or _screen is GameScreen)
+
+
+func _open_editor(id: String) -> void:
+	var editor := EditorScreen.new()
+	editor.id = id
+	editor.left.connect(_open_mine)
+	editor.try_wanted.connect(_open_own.bind(true))
+	_show(editor, Rect2(), _screen is GameScreen)
+
+
+## Play a puzzle of the player's own, from the list or while it is being made.
+func _open_own(id: String, being_made: bool) -> void:
+	var game := GameScreen.new()
+	game.own = Mine.level(id)
+	game.being_made = being_made
+	game.menu_wanted.connect(_open_menu)
+	game.levels_wanted.connect(_open_mine)
+	game.change_wanted.connect(_open_editor.bind(id))
+	_show(game, Rect2(), false)
+
+
 func _open_menu() -> void:
-	if _menu or _moving:
+	if _menu or _moving or _screen is MineScreen or _screen is EditorScreen:
 		return
 	Sound.set_aside("pause")
 	_menu = MenuOverlay.new()
-	_menu.in_level = _screen is GameScreen
+	_menu.in_level = not _screen is MapScreen
+	_menu.way_out = _way_out()
 	_menu.closed.connect(_close_menu)
 	_menu.levels_wanted.connect(func() -> void:
 		_close_menu()
-		_open_map(Vector2i(_screen.world, _screen.index), true))
+		_screen.go_back())
+	_menu.mine_wanted.connect(func() -> void:
+		_close_menu()
+		_open_mine())
+	_menu.ending_wanted.connect(func() -> void:
+		_close_menu()
+		_open_ending())
 	_menu.progress_cleared.connect(func() -> void:
 		if _screen is MapScreen:
 			_screen.refresh.call_deferred())
@@ -119,6 +159,12 @@ func _open_menu() -> void:
 	_screen.paused = true
 	_menu.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(_menu)
+
+
+func _way_out() -> String:
+	if _screen is GameScreen and not _screen.own.is_empty():
+		return "Back to the maker" if _screen.being_made else "My puzzles"
+	return "Choose another level" if _screen is GameScreen else "Back to the map"
 
 
 func _close_menu() -> void:
@@ -131,7 +177,7 @@ func _close_menu() -> void:
 
 ## Swap screens. Going inward the tapped box grows to fill the view; going
 ## outward the old screen shrinks away.
-func _show(next: WalkScreen, from: Rect2, outward: bool) -> void:
+func _show(next: Screen, from: Rect2, outward: bool) -> void:
 	if _moving:
 		next.free()
 		return

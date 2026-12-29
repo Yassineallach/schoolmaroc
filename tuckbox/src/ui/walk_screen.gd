@@ -1,10 +1,8 @@
 class_name WalkScreen
-extends Control
+extends Screen
 ## A board you walk on, by swiping anywhere, with keys, with a game controller, or with arrow
 ## buttons if they are switched on in the settings.
 ## The levels and the map are both this.
-
-signal menu_wanted
 
 const SWIPE := 56.0  # 28 dp of finger travel per step
 const FIRST_REPEAT := 0.25
@@ -17,7 +15,6 @@ const GAP := 12.0
 
 static var by_pad := false  # the player last used a game controller
 
-var paused := false
 var done := false  # nothing left to walk for; arrows go to the buttons
 var board: BoardView
 var _plate: PanelContainer  # words about where you are
@@ -37,11 +34,6 @@ var _button_for := 0.0
 
 ## Try to move. `fresh` is false while an arrow is only being held.
 func _press(_d: int, _fresh := true) -> void:
-	pass
-
-
-## Read settings and progress again, after the menu.
-func refresh() -> void:
 	pass
 
 
@@ -280,7 +272,7 @@ func _process(delta: float) -> void:
 	if _held_dir < 0 or paused or done:
 		return
 	_held_for += delta
-	if _held_for >= NEXT_REPEAT:
+	if _held_for >= NEXT_REPEAT / Progress.pace():
 		_held_for = 0.0
 		if not board.is_animating():
 			_press(_held_dir, false)

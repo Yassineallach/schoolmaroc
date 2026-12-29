@@ -335,65 +335,6 @@ room C
 over B 2 2 *
 solution urruuuurudlluurdruulrddluddddlddruuuuddlulll
 
-level tog-7
-side
-room O
-#########
-####.####
-####p####
-####.####
-#...A...#
-####B####
-####*####
-####*####
-#########
-room A
-#####
-#...#
-C.y.#
-#...#
-##.##
-room B
-##.##
-#..*#
-#...#
-#..@#
-##.##
-room C
-###
-.#.
-###
-over O 4 5 *
-solution ddddddldrdruuurullrdddludruuullrrdddluuddrd
-
-level tog-14
-side
-room O
-#######
-#..B.*#
-#....*#
-#..#.A#
-#.....#
-#..p..#
-#######
-room A
-#####
-#...#
-#...#
-#####
-##.##
-room B
-##.##
-#@**#
-#.yC#
-#...#
-##.##
-room C
-###
-...
-#.#
-solution uluuurrdddruuuurudlluurdruulrddldduulu
-
 level tog-17
 side
 flip A
@@ -422,6 +363,35 @@ room B
 over O 5 2 @
 solution rrdruuddrudllurrrrruuuruuldrdlddlddruuuurulddd
 
+level tog-27
+side
+room O
+#######
+#######
+#######
+#######
+#..B.*#
+#p...A#
+#######
+room A
+##.##
+#...#
+#*@.#
+#####
+##.##
+room B
+##.##
+#...#
+.Cy.#
+#...#
+##.##
+room C
+###
+*##
+###
+over O 5 5 *
+solution urrdruuruulddullldllurrrrrdrdddrdluuuuruuldddddrdl
+
 level tog-15
 side
 twin T A
@@ -447,3 +417,28 @@ room B
 #..@#
 #####
 solution rdddddllllluldldrrrrdruuulurrrrurrdlllluldldrrrdrrulllrrrd
+
+level tog-28
+side
+twin T A
+room O
+#######
+#A...p#
+#.....#
+###...#
+#*....#
+#@....#
+#######
+room A
+##*##
+#.y.#
+.....
+#.B.#
+#####
+room B
+##.##
+#...#
+...T.
+#...#
+##.##
+solution lllllldddrrrrrrddddduuldrrrrrrrdruuruulddddrullllulldrurdrrrddrdlldl

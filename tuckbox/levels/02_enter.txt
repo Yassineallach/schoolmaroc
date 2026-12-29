@@ -160,83 +160,6 @@ room A
 #######
 solution dddddrddluuuuuuluurrrllddldrrrldld
 
-level enter-13
-side
-room O
-########
-##....##
-#......#
-#p....A#
-#@.....#
-#*.....#
-##....##
-########
-room A
-#####
-#*y.#
-.....
-#.y.#
-##.##
-solution rrrrdruuuruulrdlllluldrdllluldd
-
-level enter-14
-side
-room O
-########
-#.*#####
-#A.#####
-#p.#####
-#y.#####
-#y.#####
-#..#####
-########
-room A
-##.##
-#...#
-#..@*
-#...#
-##.##
-solution rdddluuuuudrullulldrdddrddluuuulurr
-
-level enter-15
-side
-room O
-#######
-#.A.y@#
-#..p..#
-###.###
-#..y..#
-#....*#
-#######
-room A
-###.###
-##...*#
-##....#
-.#.....
-##....#
-##....#
-###.###
-solution ddldrruluurrullllrdluuurruudrrrrr
-
-level enter-7
-side
-room O
-########
-#......#
-#.....p#
-#..##..#
-#..##..#
-#..##.A#
-#..##.@#
-########
-room A
-##.##
-#...#
-#yy.#
-#**.#
-##.##
-solution ddlddruuuuuuruulduldrdddlddruuuddddd
-
 level enter-8
 side
 room O
@@ -254,21 +177,94 @@ room A
 ##.##
 solution ruuulddddldllrurddlddruuuuldruluurddldrr
 
-level enter-9
+level enter-20
+side
+room O
+#######
+#...A.#
+#y....#
+#.....#
+#y....#
+#...p.#
+#######
+room A
+##.##
+#...#
+....#
+#*@*#
+##.##
+solution uuurulllddluuuruldddrdddluuuuuruulldrurdld
+
+level enter-21
+side
+room O
+######
+#....#
+##yA.#
+##...#
+#...p#
+######
+room A
+##.##
+#..##
+...##
+#*@##
+##.##
+solution ulurulddluuulullrdruuluurddduulllrlddrulurrldruuuuldrd
+
+level enter-22
 side
 room O
 ########
-##....##
-#......#
-#p....A#
-#......#
-#......#
-##...*##
+#...#..#
+#...#..#
+#...#y.#
+#...#y.#
+#...#..#
+#...pA.#
 ########
 room A
-#####
-#.y*#
-.....
-#.y@#
 ##.##
-solution rrrrdruuurullurdlllulddddldruuurruur
+#@.##
+.*.##
+#*.##
+##.##
+solution ruruuulddrddddlllllulldrrrrrluruulddrddldllllulldrrrrrlurddl
+
+level enter-23
+side
+room O
+########
+#*.....#
+#*....y#
+#.....A#
+#.....p#
+#......#
+##....##
+########
+room A
+##.##
+#@y.#
+....#
+#...#
+##.##
+solution luuurdddduldrrdrrullllurddrdllllldlurulddluuuruulrdlrrrrddddl
+
+level enter-24
+side
+room O
+########
+#...#.*#
+#..y#.*#
+#...#y.#
+#...#..#
+#...#..#
+#...pA.#
+########
+room A
+##.##
+#..##
+...##
+#..##
+##@##
+solution luuuluurddddldrrrrrdruuuuuuuldddrdddlllllulldrrrrrrdruuuuuuddddddd

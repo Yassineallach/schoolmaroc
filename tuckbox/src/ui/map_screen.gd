@@ -260,6 +260,13 @@ func _choose(w: int, i: int, from: Rect2) -> void:
 	level_chosen.emit(w, i, from)
 
 
+func go_back() -> bool:
+	if world_here() < 0:
+		return false
+	leave_world()
+	return true
+
+
 func leave_world() -> void:
 	if world_here() < 0 or board.is_animating():
 		return

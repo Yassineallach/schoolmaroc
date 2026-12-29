@@ -28,29 +28,30 @@ pairs, and goals sit side by side. Loose wall blocks are rare.
 Counted from two published lists of solutions ([one][steamah], [two][gamepretty]). They cover all 364 levels.
 The solutions were typed in by players, so they are not always the shortest.
 
-| | Original | Tuckbox 0.8.0 | Tuckbox 0.9.0 | Tuckbox 0.10.0 | Tuckbox 0.11.0 | Tuckbox 0.12.0 | Tuckbox 0.13.0 |
-|---|---|---|---|---|---|---|---|
-| Levels | 364 | 364 | 364 | 364 | 377 | 390 | 414 |
-| Worlds | 24 places, one of them without levels. The other 23 hold 3 to 38 | 24, holding 13 to 19 | 24, holding 13 to 19 | 24, holding 13 to 19 | 25, holding 13 to 19 | 26, holding 13 to 19 | 26, holding 13 to 19, and 43 in Hard nuts |
-| Optional levels | 154 (42%) | 97 (27%) | 156 (43%) | 156 (43%) | 162 (43%) | 168 (43%) | 168 (41%) |
-| Typical main level | 39 moves as typed, not counting the Challenge world | 17 moves at best | 19 moves at best, 28 after the first four of each world | 22 moves at best, 29 after the first four of each world | 22 moves at best, 29 after the first four of each world | 22 moves at best, 29 after the first four of each world | 29.5 moves at best, 34 after the first four of each world |
-| Corners in the biggest room | about 4 to 8, judged by eye from the slides | 14.7 | 9.0 | 9.0 | 9.0 | 9.0 | 9.3 |
-| Loose wall blocks per level | almost none, judged by eye | 0.9 | 0.1 | 0.1 | 0.1 | 0.1 | 0.1 |
-| Mirrored room outline | most, judged by eye | 28% | 82% | 82% | 82% | 82% | 83% |
-| First four main levels of a world | 35 moves as typed | not counted | 9 moves at best | 14 moves at best | 14 moves at best | 14 moves at best | 24 moves at best |
-| Main levels of 10 moves or fewer | none | not counted | 31% | 12% | 12% | 12% | 9% |
-| Longest solution | 233 moves as typed | not counted | 62 moves at best | 86 moves at best | 86 moves at best | 86 moves at best | 163 moves at best |
-| Typical optional level | 57 moves as typed, not counting the Challenge world | 28 moves at best | 39 moves at best | 39 moves at best | 39 moves at best | 39 moves at best | 39 moves at best |
-| Main room is a bare rectangle | not counted | not counted | 82 levels (23%) | not counted | not counted | not counted | not counted |
-| Final challenge | 37 main levels, 96 moves as typed | none | not counted | not counted | not counted | 13 main levels, 39 moves at best | 37 main levels, 80 moves at best |
+| | Original | Tuckbox 0.8.0 | Tuckbox 0.9.0 | Tuckbox 0.10.0 | Tuckbox 0.11.0 | Tuckbox 0.12.0 | Tuckbox 0.13.0 | Tuckbox 0.15.0 |
+|---|---|---|---|---|---|---|---|---|
+| Levels | 364 | 364 | 364 | 364 | 377 | 390 | 414 | 423 |
+| Worlds | 24 places, one of them without levels. The other 23 hold 3 to 38 | 24, holding 13 to 19 | 24, holding 13 to 19 | 24, holding 13 to 19 | 25, holding 13 to 19 | 26, holding 13 to 19 | 26, holding 13 to 19, and 43 in Hard nuts | 27, as before, and 9 in the Gallery |
+| Optional levels | 154 (42%) | 97 (27%) | 156 (43%) | 156 (43%) | 162 (43%) | 168 (43%) | 168 (41%) | 177 (42%) |
+| Typical main level | 39 moves as typed, not counting the Challenge world | 17 moves at best | 19 moves at best, 28 after the first four of each world | 22 moves at best, 29 after the first four of each world | 22 moves at best, 29 after the first four of each world | 22 moves at best, 29 after the first four of each world | 29.5 moves at best, 34 after the first four of each world | as in 0.13.0 |
+| Corners in the biggest room | about 4 to 8, judged by eye from the slides | 14.7 | 9.0 | 9.0 | 9.0 | 9.0 | 9.3 | 8.8 |
+| Loose wall blocks per level | almost none, judged by eye | 0.9 | 0.1 | 0.1 | 0.1 | 0.1 | 0.1 | 0.1 |
+| Mirrored room outline | most, judged by eye | 28% | 82% | 82% | 82% | 82% | 83% | 81% |
+| First four main levels of a world | 35 moves as typed | not counted | 9 moves at best | 14 moves at best | 14 moves at best | 14 moves at best | 24 moves at best | as in 0.13.0 |
+| Main levels of 10 moves or fewer | none | not counted | 31% | 12% | 12% | 12% | 9% | as in 0.13.0 |
+| Longest solution | 233 moves as typed | not counted | 62 moves at best | 86 moves at best | 86 moves at best | 86 moves at best | 163 moves at best | 163 moves at best |
+| Typical optional level | 57 moves as typed, not counting the Challenge world | 28 moves at best | 39 moves at best | 39 moves at best | 39 moves at best | 39 moves at best | 39 moves at best | 47 moves at best |
+| Main room is a bare rectangle | not counted | not counted | 82 levels (23%) | not counted | not counted | not counted | not counted | not counted |
+| Final challenge | 37 main levels, 96 moves as typed | none | not counted | not counted | not counted | 13 main levels, 39 moves at best | 37 main levels, 80 moves at best | as in 0.13.0 |
 
 *As typed* and *at best* are not the same measure. For 17 levels of the original both are known, and the shortest solutions
 come to 82% of the typed ones. By that yardstick the original's first four levels take about 29 moves, its typical main level
 about 32, and its Challenge world about 79.
 
 Up to 0.12.0 our worlds started too gently and the last one was no challenge. In 0.13.0, 72 short main levels were replaced by
-ones of 24 to 36 moves, and Hard nuts grew by 24 levels of 60 to 163 moves. Optional levels are the gap that is left: 39.5 moves
-at best, against about 47.
+ones of 24 to 36 moves, and Hard nuts grew by 24 levels of 60 to 163 moves. Optional levels were the
+gap that was left, at 39.5 moves against about 47. In 0.15.0, 68 of them were replaced by longer ones, of 42 to 72 moves. The
+search found no better ones for Swap shop, Lost and found and Deep sky, so their optional levels are as short as before.
 
 The two lists of worlds do not match one to one, but every idea we know a world of the original is built on now has a place here.
 Three were missing until late:
@@ -60,7 +61,7 @@ Three were missing until late:
 - **Swapping a loop** from one box to another. Swap shop is our version. Before 0.11.0 no level did it.
 - **Coming in at the centre of a side.** Side doors is our version, since 0.10.0.
 
-Trays has 13 levels, about as many as Empty. Swap shop has 13 where the original has 5. With the longer final challenge the total is 414, not 364.
+Trays has 13 levels, about as many as Empty. Swap shop has 13 where the original has 5. With the longer final challenge the total was 414, not 364, and the Gallery makes it 423.
 
 ## Same ruler on both games
 
@@ -68,7 +69,7 @@ Measured 29 December 2026 on 0.14.0. The original's side is 13 of its boards, re
 published, whose every position could be searched. They are mostly from its early worlds, so this is a small sample.
 All figures are medians along a shortest solution.
 
-| | 13 original boards | Tuckbox, all 414 |
+| | 13 original boards | Tuckbox 0.14.0, all 414 |
 |---|---|---|
 | Moves | 35 | 33 |
 | Share of moves that push something | 35% | 38% |
@@ -83,11 +84,12 @@ All figures are medians along a shortest solution.
 So the levels are alike in size, length and make-up. Ours are a little tighter, and a wrong move costs more often. Half of our
 levels share the outline of their biggest room with another level in the same world, because each find is also made into a twist.
 
-What the original has and we do not, apart from languages: an ending after its 18 main worlds, with the challenge, gallery and
-bonus worlds opening behind it. A few levels drawn as text or in its early graphics. A speed setting. Cloud saves. Worlds of very different
-sizes, from 5 to 29 levels, where ours nearly all hold 13 to 18 with exactly six extras.
+Since 0.15.0 there is also an ending that opens the last three worlds, a speed setting, nine levels in three other drawing
+styles and a way to make and send puzzles. What the original has and we still do not, apart from languages: cloud saves, and worlds
+of very different sizes, from 5 to 29 levels, where ours nearly all hold 13 to 19
+with exactly six extras.
 
-What it lacks: hints. Its [Nintendo Life review][nl] names that as its one drawback.
+What it lacks: hints. Its [Nintendo Life review][nl] names that as its one drawback. Ours has had them since 0.15.0.
 
 ## What predicts difficulty
 

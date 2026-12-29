@@ -187,102 +187,72 @@ room B
 over A 4 1 @
 solution uuuuurrdluldddlddruuuuuulurrdrullur
 
-level carry-13
+level carry-22
 side
 room O
-########
-#*.....#
-#p.....#
-#..##..#
-#..##..#
-#A.....#
-#......#
-########
+######
+#.##.#
+#.A..#
+#.p..#
+#...*#
+######
 room A
 ##.##
-#..##
-...##
-#.y##
-##*##
-over O 1 2 @
-solution rddddluuuuuuluurddddrddluu
+#.@*#
+.y...
+#####
+#####
+solution lurrrruruudldrrurrdlllruruudulldrurdduldrrur
 
-level carry-14
+level carry-23
 side
 room O
 #######
+#.pAB.#
 #.....#
 #.....#
-#...pA#
-#.....#
-###...#
-#######
-room A
 ###.###
-##..###
-##..###
-.#.y###
-##.*###
-##.B###
-###@###
-room B
-###
-##.
-###
-over A 3 5 *
-solution druuuuluuurdddddldddruuuu
-
-level carry-15
-side
-room O
-########
-###..###
-###..###
-#p....A#
-#......#
-###..###
-###..###
-########
+###.###
+#######
 room A
-##.##
-#####
-@y.B*
-#####
-#####
-room B
 #####
 #...#
 .....
-#####
-#####
-over A 1 2 *
-solution rrrrrrrrrrurrdlllllllldllurrr
-
-level carry-6
-side
-room O
-########
-#......#
-#A.....#
-#......#
-#......#
-#p...###
-#....###
-########
-room A
-##.##
-#.y.#
-#@B*#
-#####
+#...#
 ##.##
 room B
 ##.##
-##..#
-##...
-##..#
+#.y##
+*@.##
+#####
+#####
+solution drrrullllluldldrrrruuddlllddrulluldldrurdddl
+
+level carry-24
+side
+room O
+########
+#.p..A.#
+#......#
+####...#
+####...#
+#......#
+#......#
+########
+room A
+#####
+#*..#
+.B..#
+#*..#
+#####
+room B
+#####
+#####
+...y.
+#...#
 ##.##
-over A 2 2 *
-solution uuruulddddddddrddluuuuldruuuruulddddld
+over A 1 2 @
+solution rrrrrurrdlllldluuurrrrrurdllldllurrrrurrddluruldl
 
 level carry-7
 side
@@ -332,3 +302,27 @@ room B
 *##
 #.#
 solution rdrrullllllddrulurrrdrrulllldlulururdldrrrdrrullllllulddld
+
+level carry-25
+side
+room O
+#######
+#.p.A.#
+#.....#
+#.....#
+#....@#
+##...##
+#######
+room A
+#######
+#*....#
+#....B#
+#......
+#....y#
+#*....#
+#######
+room B
+#.#
+.##
+#.#
+solution rdrrulllllluurdldrlddrulurrrdrrrulllllllulddrdluluurrrrdrrrrrddd

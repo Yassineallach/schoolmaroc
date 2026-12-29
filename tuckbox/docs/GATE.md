@@ -1,6 +1,6 @@
-# Delivery gate, version 0.14.0
+# Delivery gate, version 0.15.0
 
-Checked on 24 December 2026. Versions 0.3.0 to 0.14.0 were checked on the desktop build only, 0.14.0 at
+Checked on 29 December 2026. Versions 0.3.0 to 0.15.0 were checked on the desktop build only, 0.15.0 at
 1784x824, 1280x720 and 1366x1024. Version 0.2.0 was checked on an Android 10 emulator (2280x1080) and on the desktop at
 892x412 and 1600x1200. Not checked on a physical phone.
 
@@ -10,11 +10,11 @@ Checked on 24 December 2026. Versions 0.3.0 to 0.14.0 were checked on the deskto
 |---|---|---|
 | R-02 copy | PASS | Search for the long dash in source, docs and levels finds none |
 | R-03 mobile layout | PASS | No clipped text at the sizes above. Touch targets 48 dp or more |
-| R-17, R-18, R-36, R-38 honesty | PASS | The only numbers shown are the player's own moves and solved counts |
+| R-17, R-18, R-36, R-38 honesty | PASS | The only numbers shown are the player's own, in the ending too. The ending credits the fonts and the engine, and names no people |
 | R-23 assets | PASS | Name and look were chosen by the owner. The icon is marked as a draft |
 | R-24, R-26 no dead controls | PASS | `tests/clicks.gd` presses every control |
-| R-25 contrast | PASS | Lowest measured pair is 4.3:1, on large titles. Names of locked worlds are 5.1:1. Boxes and walls are at least 3:1 on every floor, held by a test, words on plates 10.4:1 |
-| R-27 states | PASS | Locked, open and solved are drawn differently, and so are achievements earned and not. Nothing is fetched, so there is no loading state. A failed save is only written to the log |
+| R-25 contrast | PASS | Lowest measured pair is 4.3:1, on large titles. Names of locked worlds are 5.1:1. Boxes and walls are at least 3:1 on every floor, held by a test, in the plain and pencil styles too, words on plates 10.4:1 |
+| R-27 states | PASS | Locked, open and solved are drawn differently, and so are achievements earned and not. Nothing is fetched, so there is no loading state. A failed save is only written to the log. My puzzles says what to do when it is empty, and a pasted text that is no puzzle is refused with a reason |
 | R-28, R-34, R-40 | n/a | No FAQ, one theme, not a web page |
 | R-32 keyboard | PASS | Level opened, solved and continued with keys only. Focus ring is visible |
 | R-33 no patch scripts | PASS | All behaviour is in `src/` |
@@ -49,12 +49,12 @@ Checked on 24 December 2026. Versions 0.3.0 to 0.14.0 were checked on the deskto
 
 ## Click-through
 
-Automated, with real touch and key events (305 checks, 0 failed): achievements earned by a step, by solving and by an
+Automated, with real touch and key events (393 checks, 0 failed): achievements earned by a step, by solving and by an
 old save, their notice, their list by finger and by controller, locked world, settings, the six
 switches and the test switch on and off, forget progress (keep, and forget), close by button, by
 tapping outside and by Escape. On the map: tap a world, tap a locked level, Back, walk into a world and
 out of it, Escape, swipe from on top of a box, bump into walls and shut boxes, push into a level, tap a
-level, hold an arrow against a level, and every level of all 26 worlds has free floor in front of it. In the
+level, hold an arrow against a level, and every level of all 27 worlds has free floor in front of it. In the
 big room of Hard nuts: the view follows the player, and a level opens with a tap. In a
 level: one swipe is one step, a finger left down keeps going and stops when lifted, the arrow buttons
 switched on in the middle of a level, four arrows, undo, redo,
@@ -64,6 +64,14 @@ Play button, keys-only run, extras locked and open, end of a world with the next
 on offer, a level with a side doorway solved, the first level of each new rule solved, and the bent rule
 shown beside the board in House rules and nowhere else. With a controller: walking the map, choosing,
 playing, undo, redo, restart, the settings and back. The volume sliders by tap and by drag.
+
+New in 0.15.0. Hints: ask, Show me, make a move of your own, follow hints to the end of a level, be told that a puzzle is lost,
+go back to where it was not. Speed: slowest, fastest, usual. The ending: opened from the last lesson, walked to the last room,
+opened again from the settings, left half way. The Gallery: all nine levels opened, one of each style solved. The maker: draw,
+drag, rub out, undo, every kind of tile, grow, shrink, by keys, name, house rule, try, solve, change, copy, delete (keep, and
+throw away), paste, play a pasted one. 1500 damaged puzzle texts were put through the check that pasted ones go through: those that were let in could be played.
+
+The clipboard itself has not been tried on a phone, nor the on-screen keyboard for the name of a puzzle.
 
 The longest title and Play button also stay on the screen at 1280x720, 1366x1024 and 1784x824, with the
 arrows on and off.

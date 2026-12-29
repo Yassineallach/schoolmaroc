@@ -201,65 +201,6 @@ room B
 .##.
 solution udldlllddrrdrrullllulddldrrrrurrd
 
-level open-11
-side
-room O
-########
-###..###
-###BA###
-#*.....#
-#@.....#
-###..###
-###..###
-########
-room A
-######
-*.yp..
-#....#
-#....#
-######
-####.#
-room B
-.#####
-......
-#....#
-#....#
-######
-#.##.#
-solution llllldllurrrllllluudurddlldl
-
-level open-9
-side
-room O
-#######
-#*.CAB#
-#.....#
-#.....#
-#.....#
-##*.@##
-#######
-room A
-####..
-#....#
-#....#
-#.py.#
-#....#
-#.####
-room B
-..####
-#....#
-#....#
-#....#
-#.....
-#####.
-room C
-###.
-####
-####
-###.
-over O 5 1 *
-solution urrdllulddduuuurrrurrldrdluuldddrdlr
-
 level open-12
 side
 room O
@@ -285,30 +226,6 @@ room B
 #...#.
 #.####
 solution rrdddddlludrruluuldduurrdddldlruuldrd
-
-level open-10
-side
-room O
-#######
-#..#*@#
-#..#..#
-#AB#..#
-#.....#
-#.....#
-#######
-room A
-######
-*....#
-#.p..#
-#.y..#
-#.....
-######
-room B
-####
-####
-####
-.##.
-solution rddluurullrrrdddrrdluurdldrrdruuuru
 
 level open-13
 side
@@ -342,6 +259,97 @@ room C
 over O 5 2 @
 over O 5 1 *
 solution urrdllulddduuuurrrurrrdrrrdddrdddulluldldrrrur
+
+level open-18
+side
+room O
+#######
+#.....#
+#..#AB#
+#..#C.#
+#..#..#
+#.@#**#
+#######
+room A
+####.#
+#....#
+#..y.#
+#..p.#
+......
+..###.
+room B
+#####.
+######
+#....#
+#....#
+.....#
+.###*#
+room C
+####
+####
+####
+####
+solution ruulddldrrrrrrrurdlllllluuuuurddduuuldduulldddd
+
+level open-19
+side
+room O
+#######
+#.....#
+#.....#
+#.C#@.#
+#..#*.#
+#..#BA#
+#######
+room A
+..####
+#....#
+#y..p#
+#....#
+....*#
+#.####
+room B
+#.####
+#.....
+#....#
+#....#
+#.....
+.###.#
+room C
+.##.
+####
+####
+####
+over O 4 5 *
+solution ulllddrdllllulldrrrrrrruuulluuuullllddrulurrurdd
+
+level open-20
+side
+room O
+########
+#B....*#
+#A.....#
+######.#
+#......#
+#......#
+#@.....#
+########
+room A
+#.##.#
+#.y..#
+#....#
+#....#
+..p...
+.#####
+room B
+..####
+.####.
+#....#
+#....#
+#....#
+.###..
+over O 1 1 *
+solution uulurrdruuuuluurdddddddldrrrrrrurdddlddruuuuddddlllll
 
 level open-14
 side

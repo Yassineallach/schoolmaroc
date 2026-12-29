@@ -464,7 +464,7 @@ inline std::vector<RawLevel> readRaw(std::istream& in) {
     else if (k == "player") { char c; ss >> c; out.back().player += c; }
     else if (k == "rule") { std::string c; ss >> c; out.back().rules.push_back(c); }
     else if (k == "over") { char r, g; int x, y; ss >> r >> x >> y >> g; out.back().over.push_back({r, x, y, g}); }
-    else if (k == "side") {}  // only the menus care
+    else if (k == "side" || k == "style" || k == "title") {}  // only the game cares
     else if (k == "solution") ss >> out.back().solution;
     else out.back().rooms.back().second.push_back(line);
   }

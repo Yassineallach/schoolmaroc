@@ -1,0 +1,224 @@
+; Gallery: puzzles in other ways of drawing. The first three are letters, then pencil, then plain squares.
+
+level gallery-1
+side
+style letters
+room O
+########
+#...A..#
+#......#
+#......#
+#......#
+#......#
+#...p..#
+########
+room A
+##.##
+#####
+..yB*
+#####
+#####
+room B
+##.##
+#...#
+.....
+#####
+#####
+over A 3 2 @
+over A 2 2 *
+solution uuuulurrrrrrrrurrdllll
+
+level gallery-2
+side
+style letters
+room O
+########
+########
+########
+########
+########
+#..p.y*#
+#.BCA.@#
+########
+room A
+#####
+#...#
+#...#
+*....
+#.#.#
+room B
+#.###
+....#
+.....
+#....
+###.#
+room C
+###
+.##
+###
+solution rrdllllldlurulddluuuuuruuldrdlrrrrrrrdr
+
+level gallery-3
+side
+style letters
+room O
+#######
+#.A.**#
+#..#..#
+#..#..#
+#..#..#
+#.p#..#
+#######
+room A
+##.##
+#...#
+#.y..
+#.B@#
+##.##
+room B
+#####
+#...#
+.....
+#...#
+#####
+solution uuuuulurrrldlddlurrrrrurdrdlllluudrdrrullrrdlld
+
+level gallery-4
+side
+style pencil
+twin T A
+room O
+########
+########
+########
+########
+#*..TyB#
+#@.....#
+#..Ap..#
+########
+room A
+##.##
+##..#
+##...
+##..#
+##.##
+room B
+#####
+#.###
+#.##*
+#.###
+#####
+solution luurdruuurrruurrddllllldluuuu
+
+level gallery-5
+side
+style pencil
+room O
+#######
+#..#..#
+#..#C.#
+#.B#..#
+#p.#..#
+#...A*#
+#######
+room A
+#####
+#####
+####.
+#####
+#####
+room B
+##.##
+#...#
+#....
+#...#
+##.##
+room C
+#.#
+.@*
+###
+over O 4 5 *
+solution rdrruuruuldddddllluluurddldrrrurddlr
+
+level gallery-6
+side
+style pencil
+eyes A
+room O
+#######
+#@*...#
+#.ypA.#
+#######
+#######
+#######
+#######
+room A
+##*##
+#...#
+#....
+#...#
+#####
+solution rrulllldrrrurdlurlllldrrulllulldrrrrdlurdlrrrrlluldlu
+
+level gallery-7
+side
+style plain
+room O
+########
+#....A.#
+#......#
+#......#
+#......#
+#......#
+#....p.#
+########
+room A
+##*##
+#.y.#
+..y..
+#...#
+#####
+over A 2 1 @
+over A 2 2 *
+solution uuuulurrrdrruludllldllurrrrur
+
+level gallery-8
+side
+style plain
+room A
+#####
+#*..#
+#B.y.
+#...#
+#####
+room B
+##*##
+#.A##
+#.p##
+#..##
+##.##
+over A 1 2 *
+over B 2 1 @
+solution uudddddruulldlludrruldluuuluurddduuu
+
+level gallery-9
+side
+style plain
+room O
+#########
+#@.....*#
+#.......#
+#p.....A#
+#.......#
+####.####
+####.####
+####.####
+#########
+room A
+#####
+#####
+#.*.#
+#y*y#
+#...#
+solution rrrrrdruuuuurdulldddlddruuuurddlddruuudlulllll
+

@@ -1,15 +1,15 @@
 class_name VolumeBar
 extends HSlider
-## A volume from silent to loud in ten steps, painted like the switches below it.
+## A setting with steps, such as a volume from silent to loud, painted like the switches below it.
 
 const KNOB := Vector2(44, 46)
 const TRACK := 56.0
 
 
-static func make(level: float, spoken: String) -> VolumeBar:
+static func make(level: float, spoken: String, steps := 10) -> VolumeBar:
 	var bar := VolumeBar.new()
 	bar.max_value = 1.0
-	bar.step = 0.1
+	bar.step = 1.0 / steps
 	bar.value = level
 	bar.accessibility_name = spoken
 	bar.custom_minimum_size.y = Kit.TOUCH

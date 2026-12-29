@@ -4,9 +4,12 @@ extends Control
 
 signal closed
 signal levels_wanted
+signal mine_wanted
+signal ending_wanted
 signal progress_cleared
 
 var in_level := false
+var way_out := ""  # what the button out of here says, when it is not the map
 var _panel: PanelContainer
 var _scroll: ScrollContainer
 var _page := ""  # "" for the settings, "ask" before forgetting, "awards" for the achievements
@@ -58,14 +61,18 @@ func _fill() -> void:
 			_turn_to("")
 			progress_cleared.emit(), true))
 	else:
-		first = Kit.button("Back to the puzzle" if in_level else "Close", func() -> void: closed.emit(), true)
+		first = Kit.button("Back to the puzzle" if in_level and way_out != "Back to the map" else "Close", func() -> void: closed.emit(), true)
 		list.add_child(first)
 		if in_level:
-			list.add_child(Kit.button("Choose another level", func() -> void: levels_wanted.emit()))
+			list.add_child(Kit.button(way_out, func() -> void: levels_wanted.emit()))
+		else:
+			list.add_child(Kit.button("My puzzles", func() -> void: mine_wanted.emit()))
+			if Catalog.has_ended():
+				list.add_child(Kit.button("Walk out again", func() -> void: ending_wanted.emit()))
 		list.add_child(Kit.button("Achievements: %d of %d" % [Achievements.earned_count(), Achievements.total()], func() -> void: _turn_to("awards")))
+		list.add_child(_switch("Arrow buttons", "arrows"))
 		if not in_level:
 			list.add_child(Kit.button("Forget my progress", func() -> void: _turn_to("ask")))
-		list.add_child(_switch("Arrow buttons", "arrows"))
 		if OS.is_debug_build():
 			list.add_child(_switch("Open all (test build)", "open_all", func() -> void: progress_cleared.emit()))
 		if not Input.get_connected_joypads().is_empty() or WalkScreen.by_pad:
@@ -75,11 +82,19 @@ func _fill() -> void:
 		var switches := _column(halves)
 		switches.add_child(_volume("Music", "music", func() -> void: Sound.refresh_music(0.12)))
 		switches.add_child(_volume("Sounds", "sounds", func() -> void: Sound.play("cover", -4.0)))
+		switches.add_child(_pace())
 		switches.add_child(_switch("Vibration", "vibration"))
 		switches.add_child(_switch("Marks on boxes", "shapes"))
 		switches.add_child(_switch("Less movement", "calm"))
 	_place.call_deferred()
 	first.grab_focus.call_deferred(true)
+	_to_top.call_deferred()
+
+
+## Taking the focus scrolls to it before the list has its size.
+func _to_top() -> void:
+	await get_tree().process_frame
+	_scroll.scroll_vertical = 0
 
 
 func _column(parent: Control) -> VBoxContainer:
@@ -173,14 +188,29 @@ func _award(a: Dictionary) -> Control:
 
 
 func _volume(text: String, key: String, after: Callable) -> Control:
-	var row := HBoxContainer.new()
-	var name_label := Kit.label(text, 32)
-	name_label.custom_minimum_size.x = 150
 	var bar := VolumeBar.make(Progress.get(key), text + " volume")
 	bar.value_changed.connect(func(to: float) -> void:
 		Progress.set(key, to)
 		Progress.save()
 		after.call())
+	return _with_bar(text, bar)
+
+
+## How fast everything moves, from slower to very fast.
+func _pace() -> Control:
+	var last := Progress.PACES.size() - 1
+	var bar := VolumeBar.make(float(Progress.speed) / last, "Speed of movement", last)
+	bar.value_changed.connect(func(to: float) -> void:
+		Progress.speed = roundi(to * last)
+		Progress.save()
+		Sound.play("step", -6.0))
+	return _with_bar("Speed", bar)
+
+
+func _with_bar(text: String, bar: VolumeBar) -> Control:
+	var row := HBoxContainer.new()
+	var name_label := Kit.label(text, 32)
+	name_label.custom_minimum_size.x = 150
 	var inset := MarginContainer.new()
 	inset.add_theme_constant_override("margin_left", 12)
 	inset.add_theme_constant_override("margin_right", 12)
@@ -198,6 +228,18 @@ func _switch(text: String, key: String, after := Callable()) -> Button:
 	b.button_pressed = Progress.get(key)
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.custom_minimum_size.y = Kit.TOUCH
+	dress_switch(b)
+	b.toggled.connect(func(on: bool) -> void:
+		Progress.set(key, on)
+		Progress.save()
+		Sound.play("tap", -4.0)
+		if after.is_valid():
+			after.call())
+	return b
+
+
+## Words on the left, a knob on the right.
+static func dress_switch(b: Button) -> void:
 	var flat := StyleBoxEmpty.new()
 	flat.content_margin_left = 12
 	for state in ["normal", "hover", "pressed", "hover_pressed"]:
@@ -209,16 +251,9 @@ func _switch(text: String, key: String, after := Callable()) -> Button:
 		b.draw_style_box(_track_style(on), track)
 		var knob := Rect2(track.position + Vector2(56.0 if on else 6.0, 5.0), Vector2(44, 46))
 		b.draw_style_box(Kit.block(Palette.BONE, true), knob))
-	b.toggled.connect(func(on: bool) -> void:
-		Progress.set(key, on)
-		Progress.save()
-		Sound.play("tap", -4.0)
-		if after.is_valid():
-			after.call())
-	return b
 
 
-func _track_style(on: bool) -> StyleBoxFlat:
+static func _track_style(on: bool) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = Palette.GREEN if on else Palette.INK_SOFT
 	s.set_corner_radius_all(14)

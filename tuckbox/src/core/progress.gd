@@ -5,10 +5,13 @@ signal achieved(ids: PackedStringArray)
 
 const MUSIC_AT_FIRST := 0.7
 const SOUNDS_AT_FIRST := 1.0
+## How fast things move, for each step of the speed bar.
+const PACES: Array[float] = [0.6, 1.0, 1.5, 2.2, 3.5]
 
 var path := "user://progress.cfg"  # tests point this elsewhere
 var music := MUSIC_AT_FIRST  # volumes, from 0 to 1
 var sounds := SOUNDS_AT_FIRST
+var speed := 1  # which of PACES
 var vibration := true
 var shapes := true
 var arrows := false  # arrow buttons on the screen, for those who would rather not swipe
@@ -17,7 +20,8 @@ var open_all := false  # debug builds only
 
 var _phone_calm := false
 var _solved := {}  # level id -> fewest moves
-var _resume := {}  # level id, positions
+var _resume := {}  # level id, positions, whether hints helped
+var _helped := {}  # level id -> true when its best was reached with a hint
 var _earned := {}  # achievement id -> true
 
 
@@ -29,6 +33,7 @@ func _ready() -> void:
 		return
 	music = _volume(file.get_value("settings", "music", true), MUSIC_AT_FIRST)
 	sounds = _volume(file.get_value("settings", "sounds", true), SOUNDS_AT_FIRST)
+	speed = clampi(file.get_value("settings", "speed", 1), 0, PACES.size() - 1)
 	vibration = file.get_value("settings", "vibration", true)
 	shapes = file.get_value("settings", "shapes", true)
 	arrows = file.get_value("settings", "arrows", false)
@@ -37,6 +42,7 @@ func _ready() -> void:
 	_solved = file.get_value("progress", "solved", {})
 	_resume = file.get_value("progress", "resume", {})
 	_earned = file.get_value("progress", "earned", {})
+	_helped = file.get_value("progress", "helped", {})
 
 
 ## Before version 0.10 these were only on or off.
@@ -66,13 +72,14 @@ func _phone_wants_calm() -> bool:
 
 func save() -> void:
 	var file := ConfigFile.new()
-	for key in ["music", "sounds", "vibration", "shapes", "arrows", "open_all"]:
+	for key in ["music", "sounds", "speed", "vibration", "shapes", "arrows", "open_all"]:
 		file.set_value("settings", key, get(key))
 	if calm != _phone_calm:
 		file.set_value("settings", "calm", calm)
 	file.set_value("progress", "solved", _solved)
 	file.set_value("progress", "resume", _resume)
 	file.set_value("progress", "earned", _earned)
+	file.set_value("progress", "helped", _helped)
 	# Write beside the old file first, so a crash never leaves half a save.
 	if file.save(path + ".new") == OK:
 		DirAccess.rename_absolute(path + ".new", path)
@@ -92,14 +99,26 @@ func best(id: String) -> int:
 	return _solved.get(id, 0)
 
 
-func mark_solved(id: String, moves: int) -> void:
-	_solved[id] = mini(moves, _solved.get(id, moves))
+## Whether the best so far was reached with the game making some of the moves.
+func was_helped(id: String) -> bool:
+	return _helped.has(id)
+
+
+func mark_solved(id: String, moves: int, helped := false) -> void:
+	if not helped and moves <= best(id):
+		_helped.erase(id)
+	if not is_solved(id) or moves < best(id):
+		_solved[id] = moves
+		if helped:
+			_helped[id] = true
+		else:
+			_helped.erase(id)
 	_resume = {}
 	save()
 
 
-func hold_place(id: String, positions: Array[Vector3i]) -> void:
-	_resume = {"id": id, "pos": positions.duplicate()}
+func hold_place(id: String, positions: Array[Vector3i], helped := false) -> void:
+	_resume = {"id": id, "pos": positions.duplicate(), "helped": helped}
 	save()
 
 
@@ -108,6 +127,10 @@ func held_place(id: String) -> Array[Vector3i]:
 	if _resume.get("id", "") == id:
 		out.assign(_resume.pos)
 	return out
+
+
+func held_with_help(id: String) -> bool:
+	return _resume.get("id", "") == id and _resume.get("helped", false)
 
 
 func held_level() -> String:
@@ -123,6 +146,7 @@ func drop_place() -> void:
 func forget_everything() -> void:
 	_solved.clear()
 	_earned.clear()
+	_helped.clear()
 	_resume = {}
 	save()
 
@@ -141,6 +165,10 @@ func earn(ids: PackedStringArray) -> void:
 	if not fresh.is_empty():
 		save()
 		achieved.emit(fresh)
+
+
+func pace() -> float:
+	return PACES[speed]
 
 
 func buzz(ms: int) -> void:

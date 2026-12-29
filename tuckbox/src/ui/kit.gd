@@ -25,6 +25,16 @@ static func theme() -> Theme:
 	_theme.set_type_variation("Primary", "Button")
 	paint(_theme, "Primary", Palette.PLAYER, Palette.BONE)
 	_theme.set_stylebox("panel", "PanelContainer", panel())
+	var field := block(Palette.BONE, true)
+	field.set_border_width_all(4)
+	field.border_color = Palette.INK_SOFT
+	field.expand_margin_top = 0.0
+	_theme.set_stylebox("normal", "LineEdit", field)
+	_theme.set_stylebox("focus", "LineEdit", focus_ring())
+	_theme.set_color("font_color", "LineEdit", Palette.INK)
+	_theme.set_color("caret_color", "LineEdit", Palette.INK)
+	_theme.set_color("font_selected_color", "LineEdit", Palette.BONE)
+	_theme.set_color("selection_color", "LineEdit", Palette.INK_SOFT)
 	return _theme
 
 

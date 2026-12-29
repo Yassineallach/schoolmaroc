@@ -47,7 +47,7 @@ Music and sounds each have a volume bar, painted like the switches, where nothin
 hit with a thumb, and the sound changes while the finger moves. A game controller reaches everything. The words on
 the board and in the settings name its buttons once one is used, since nothing else would give them away.
 
-There are 24 achievements (`src/core/achievements.gd`): 12 surprises to come across and 12 things to do. The original has
+There are 26 achievements (`src/core/achievements.gd`): 12 surprises to come across and 14 things to do. The original has
 about 20, mostly surprises too. The names, the pictures and most of the ideas are ours.
 
 - A surprise not found yet shows only the world to look in. Finding out what a box can do is the game, so the list must not tell.
@@ -57,6 +57,23 @@ about 20, mostly surprises too. The names, the pictures and most of the ideas ar
 - Undo never takes one away. Forgetting all progress does.
 - Saves from before 0.14.0 are credited for surprises only where a solved level cannot be solved without one. A test tries every way.
 - They live on the phone only. Google Play Games would need a developer account.
+
+## Added in 0.15.0
+
+| Decision | Reason |
+|---|---|
+| A hint says one thing to do next and rings the box it is about. "Show me" is a second tap | Most people want a nudge. Seeing the moves is a choice of its own |
+| Hints are worked out from where the player is, not read from a stored solution | A stored solution is no help after a wrong turn. When the puzzle is lost, the hint says so and offers the last good place |
+| A solve that used "Show me" does not count as a shortest solution | That achievement is about finding it yourself. Nothing else is held back |
+| The ending is a walk out of boxes inside boxes, starting in the last puzzle | It is the idea of the game, told once more by walking. Nothing moves until the player does |
+| The numbers in the ending are the player's own | The only ones that are true for everybody |
+| Hard nuts, Odds and ends and the Gallery open with the ending | An ending should open something. Lessons come before it, extra challenges after |
+| Three other drawing styles, in the Gallery only: letters, pencil, plain blocks | A treat for those who finish. Each still passes the contrast rule, and boxes keep their paint |
+| Speed is a bar with five places, from 0.6 to 3.5 times | Slower helps those who lose track. Faster is for replaying |
+| A puzzle can be tried at any time, and is sent as text | No account, no server and no rules for strangers' content. A pasted puzzle is checked before it is kept |
+| The maker sits on bare paper, not on a dark board | It is a workbench. One can always tell making from playing |
+
+The ending names the typefaces and the engine. It has no names of people, since the owner has not said how to be credited.
 
 Arrow buttons are a switch in the settings, off to begin with: they cover the board, and the owner found
 they made the game look worse. They stay available for anyone who cannot or would rather not swipe. When

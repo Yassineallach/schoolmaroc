@@ -31,6 +31,8 @@ const DEEDS: Array[Dictionary] = [
 	{"id": "rules", "name": "House guest", "how": "Solve a puzzle with each of the three house rules", "art": "r:5:0.6:8.6 b:2:4.4:5.2 f:3.5:6:2.6"},
 	{"id": "nut", "name": "Nutcracker", "how": "Solve a puzzle on the path of Hard nuts", "art": "a:5:5.2:3.6"},
 	{"id": "nuts", "name": "Only shells left", "how": "Solve the whole path of Hard nuts", "art": "a:5:2.9:2.3 a:2.6:7:2.3 a:7.4:7:2.3"},
+	{"id": "ending", "name": "Out of the box", "how": "Walk out at the end of the path", "art": "o:0.4:0.6:8.8 o:1.4:4:4.2 f:6.4:6.4:3"},
+	{"id": "maker", "name": "Toymaker", "how": "Make a puzzle and solve it", "art": "g:0.4:0.6:4.2 b:5.4:0.6:4.2 b:0.4:5.4:4.2 f:5.7:5.7:3.6"},
 	{"id": "all", "name": "Everything in its box", "how": "Solve every puzzle there is", "art": "o:0.2:0.2:9.6 o:1.6:1.6:6.8 o:2.8:2.8:4.4 f:3.9:3.9:2.2"},
 ]
 const LONG_ENOUGH := 20  # for a shortest solution to be worth a mention
@@ -98,6 +100,7 @@ static func progress(id: String) -> Vector2i:
 		"rules": return Vector2i(Catalog.HOUSE_RULES.keys().filter(_has_met).size(), Catalog.HOUSE_RULES.size())
 		"nut": return Vector2i(Catalog.solved_count(_challenge(), false), 1)
 		"nuts": return Vector2i(Catalog.solved_count(_challenge(), false), Catalog.main_count(_challenge()))
+		"ending", "maker": return Vector2i(0, 1)  # earned on the spot
 		"all": return Vector2i(_solved().size(), _worlds().reduce(func(n: int, w: int) -> int: return n + Catalog.levels(w).size(), 0))
 	return Vector2i(0, 1)
 
@@ -125,9 +128,9 @@ static func _is_extra(level: Dictionary) -> bool:
 	return level.side
 
 
-## Every stored solution is a shortest one.
+## Every stored solution is a shortest one. Hints play it, so they do not count.
 static func _is_shortest(level: Dictionary) -> bool:
-	return level.solution.length() >= LONG_ENOUGH and Progress.best(level.id) <= level.solution.length()
+	return level.solution.length() >= LONG_ENOUGH and Progress.best(level.id) <= level.solution.length() and not Progress.was_helped(level.id)
 
 
 static func _has_met(rule: String) -> bool:

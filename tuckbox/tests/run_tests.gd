@@ -40,6 +40,7 @@ func _check_levels(by_id: Dictionary) -> void:
 	_check_extras_last()
 	_check_resume(by_id)
 	_check_paint()
+	_check_styles()
 
 
 func check(ok: bool, what: String) -> void:
@@ -61,6 +62,23 @@ func _check_paint() -> void:
 				var other := Palette.paint(scheme, Palette.PARTS[b])
 				var apart := Vector3(color.r - other.r, color.g - other.g, color.b - other.b).length()
 				check(apart > 0.2, "scheme %d: %s and %s look alike (%.2f)" % [scheme, Palette.PARTS[a], Palette.PARTS[b], apart])
+
+
+## The Gallery's other ways of drawing keep to the same rule.
+func _check_styles() -> void:
+	var plain: Dictionary = load("res://src/game/plain_board.gd").PAINTS
+	for room: String in ["O", "A", "B", "C", "D"]:
+		var ground := Palette.deep(Color(plain[room] as String))
+		for part: String in plain:
+			var ratio := _contrast(Color(plain[part] as String), ground)
+			check(ratio >= 3.0, "plain: %s on the floor of %s has only %.1f" % [part, room, ratio])
+	var pencil: GDScript = load("res://src/game/pencil_board.gd")
+	for scheme in Palette.SCHEMES.size():
+		for part: String in Palette.PARTS:
+			var paint := Palette.paint(scheme, part)
+			for much: float in [0.1, 0.42]:  # floors, and the crayon on walls
+				var ratio := _contrast(pencil.LEAD, (pencil.PAPER as Color).lerp(paint, much).darkened(0.045))
+				check(ratio >= 3.0, "pencil: lead on %s has only %.1f" % [part, ratio])
 
 
 func _contrast(a: Color, b: Color) -> float:
@@ -85,7 +103,7 @@ func _check_shape(level: Dictionary) -> void:
 			continue
 		var boxed := p.box_of(r) >= 0
 		# Doorways away from the middle are for crossing from box to box, in their own worlds.
-		var wide: bool = level.id.get_slice("-", 0) in ["tray", "door", "next", "mirror", "deep", "open", "long", "nuts"]
+		var wide: bool = level.id.get_slice("-", 0) in ["tray", "door", "next", "mirror", "deep", "open", "long", "nuts", "app", "gallery"]
 		if room.area.size != Vector2i.ONE * room.size:
 			_check_long(level.id, room, wide)
 			continue

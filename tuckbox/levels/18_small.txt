@@ -147,23 +147,6 @@ room B
 over O 2 1 @
 solution ulurrdruuullrrrrrldludllurdruuuururrll
 
-level small-8
-side
-twin T A
-room O
-#######
-###...#
-#A...p#
-#....B#
-#y...T#
-#@*.*.#
-#######
-room A
-.
-room B
-.
-solution ddldrrdddluurururddddrrrurdrdllulddld
-
 level small-14
 side
 room O
@@ -265,3 +248,23 @@ room C
 .
 over O 1 6 *
 solution ulllluuuurrrdlulldurrdlulddlddrluurdddlrrurldlurrrdllulluurdddlr
+
+level small-18
+side
+room O
+########
+#@..*.C#
+#......#
+#####..#
+#####p.#
+#.AB...#
+#......#
+########
+room A
+*
+room B
+.
+room C
+.
+over O 6 1 *
+solution ddlllulrrdrruuurulddddlulrdruuuuurlldlrurdllulrrdrrddluuurldlulll

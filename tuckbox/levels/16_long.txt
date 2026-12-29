@@ -245,34 +245,6 @@ room B
 over B 2 2 @
 solution ddllddrulururdduurdlldluulurrrrrrdduu
 
-level long-11
-side
-room O
-#######
-#.....#
-#..#B.#
-#p.#..#
-#..#A.#
-#..#**#
-#######
-room A
-=======
-###.###
-#.....#
-....@..
-#...*.#
-#######
-=======
-room B
-=##.##=
-=#...#=
-=#...#=
-=.y..#=
-=#...#=
-=#...#=
-=##.##=
-solution uurrrdddddldrrrrrrurrdllllluld
-
 level long-14
 side
 room O
@@ -395,3 +367,29 @@ room B
 =###=
 =###=
 solution rruuldddullluurddldrrrrudddulurluurdldrrrurddddlllrrruuullldd
+
+level long-19
+side
+room O
+#######
+#.....#
+#....A#
+#..#..#
+#p.#B@#
+#..#.*#
+#######
+room A
+==###==
+==#.#==
+==#.#==
+==.*#==
+==#.#==
+==#.#==
+==###==
+room B
+=====
+##.##
+.y...
+#####
+=====
+solution uurrrdrddlurullluuurdddlurulluldldrrrllldrulurrurdddddrrrllluur

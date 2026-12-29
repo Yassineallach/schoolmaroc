@@ -187,4 +187,22 @@ SCORE = {
         chords=["0 1 0 1", "4 1 4 1"], arpeggio="0 4 8 11",
         tune=["r- 8- | r--- | 11- r- | r---", "r- 9- | r--- | 7- r- | r---"],
         drums={}, form="p pa Bpam pam"),
+    "gallery": dict(
+        bpm=80, swing=0.08, key=66, scale=LYDIAN, lead="clav", arp="felt", second="musicbox", idea="handover",
+        chords=["0 1 5 3", "3 1 4 2"], arpeggio="0 4 7 4 6 4 2 4",
+        tune=["7 4' 5' 6- | 8 5' 6' 4- | 9 7' 5' 4 2 | 3-- r", "5' 7' 9 8- | 6' 8' 10 8- | 11 9' 7' 6 4 | 4--- "],
+        drums={"tick": "x.....x...x.....", "brush": "........x.......", "kick": "x..............."},
+        form="pa pam pabmh pabms Bpabms pam Bpabmhs pabmh"),
+    "ending": dict(
+        bpm=76, key=67, scale=MAJOR, lead="musicbox", arp="kalimba", second="ocarina", idea="scraps",
+        chords=["0 4 5 3", "1 4 2 5"], arpeggio="0 2 4 7 9 7 4 2",
+        tune=["7- 4- | 8 7 4- | 9- 7 5 | 5--- ", "8. 7' 5- | 8 9 11- | 9. 7' 6 4 | 7--- "],
+        drums={"shaker": "....x.......x...", "kick": "x.......x......."},
+        form="p pa pam pabm pabmh Bpabmh pabmhs Bpabmhs pam"),
+    "workshop": dict(
+        bpm=100, swing=0.1, key=62, scale=MAJOR, up=7, lead="pluck", arp="marimba", second="kalimba", idea="",
+        chords=["0 3 1 4", "5 1 3 4"], arpeggio="0 2 4 2 7 4 2 4",
+        tune=["2' 2' 4 r 5' 4' | 5 3- r | 3' 3' 5 r 6' 5' | 4-- r", "7 5' 4' 2 0 | 3 1' 3' 5- | 7 5' 7' 8 5 | 4-- r"],
+        drums={"block": "x..x..x...x.x...", "tick": "....x.......x..x", "kick": "x.......x......."},
+        form="ab abm pabms pabmd Bpabms ab pabmhd Bpabmhd abms"),
 }

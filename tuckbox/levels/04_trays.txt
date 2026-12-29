@@ -139,24 +139,6 @@ room B
 ...
 solution rrrrrrddllllllllulldrrrrrrurrdldluulll
 
-level tray-8
-side
-room O
-#######
-#.....#
-#..p..#
-###.###
-#....@#
-#..A.*#
-#######
-room A
-#####
-y...*
-....*
-y....
-.....
-solution ddldrrrrulrdddlululldrrrrrdrulurllllur
-
 level tray-9
 side
 room O
@@ -179,49 +161,6 @@ room B
 ...
 solution rrrrrrrddllllllllulldrrrrrrurrdldluullllull
 
-level tray-10
-side
-room O
-#######
-#*BpA.#
-#####.#
-#.....#
-#.....#
-#.....#
-#######
-room A
-.....
-....y
-.....
-.....
-.....
-room B
-#####
-#@..#
-.....
-#####
-#####
-over O 2 1 *
-solution rruurrrrddddddlddruuuurullllllllulldrrrlull
-
-level tray-11
-side
-room O
-#######
-#.....#
-#..p..#
-###.###
-#....@#
-#..A.*#
-#######
-room A
-#####
-y....
-.....
-y...*
-....*
-solution ddldrrrrulrdddlululldrrrrrurrdulddldrllllur
-
 level tray-12
 side
 room O
@@ -242,6 +181,27 @@ room A
 over O 1 1 *
 solution uuuuuuuuurdddddrdddluuuuruululddurdrdldrurrrr
 
+level tray-16
+side
+room O
+#########
+#.......#
+#.......#
+#A*....p#
+#####...#
+#.......#
+#.......#
+#.......#
+#########
+room A
+....*
+y...@
+.....
+y....
+.....
+over O 1 3 *
+solution llllllddlllluuurrrrruulddldlurdrrdruruulddldrrr
+
 level tray-13
 side
 room O
@@ -259,3 +219,50 @@ room A
 .....
 .y.y.
 solution rddddlldlllldrrrurrurrdllluldldrdruururrdllldlurruuuul
+
+level tray-17
+side
+room O
+#########
+#A.....p#
+#.......#
+#.......#
+#.#######
+#.......#
+#.......#
+#*..B...#
+#########
+room A
+#####
+.....
+.....
+.....
+@...*
+room B
+.....
+.....
+.....
+.....
+..y..
+over O 1 1 *
+solution ddllllllddrrrdddddldrrrrurrdlllllldluuuuuuuuuruuldldrrlll
+
+level tray-18
+side
+room O
+########
+#....p.#
+#....@.#
+#......#
+#......#
+##....##
+##...A##
+########
+room A
+#####
+.....
+.....
+....*
+..yy*
+over O 5 6 *
+solution ddddldrrrrrddlllullulldrrrrddllulldrrrrrurrdulddldrlllluuuur

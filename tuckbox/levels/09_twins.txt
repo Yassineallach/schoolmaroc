@@ -206,50 +206,6 @@ room A
 ##.##
 solution dlluuldddldrdruluuuruulddddrrdrulurr
 
-level twins-11
-side
-twin T A
-room O
-#######
-###.###
-###.###
-#.ATBp#
-###.###
-###.###
-#######
-room A
-##.##
-#*@*#
-#....
-#.y.#
-#####
-room B
-##.##
-#...#
-#....
-#...#
-##.##
-solution lllllulduldrrdllldluruldluulurrrr
-
-level twins-12
-side
-twin T A
-room O
-#######
-#.....#
-#.y.T.#
-###.###
-#..p..#
-#....A#
-#######
-room A
-##.##
-#..##
-...##
-#.*##
-##@##
-solution uuulldrurdurrdluldddldrrrrdruuuu
-
 level twins-13
 side
 twin T A
@@ -271,6 +227,24 @@ over O 5 2 @
 over O 5 3 *
 solution rululurrrdrrulllldrullulddldrrrdruluur
 
+level twins-20
+side
+twin T A
+room O
+######
+#pyT.#
+#...A#
+#....#
+##..##
+######
+room A
+##.##
+#*..#
+.@..#
+#####
+#####
+solution drrrruruullrrddddllldlulurrurdduldrrrruldl
+
 level twins-14
 side
 twin T A
@@ -291,6 +265,27 @@ room A
 over O 5 2 @
 over O 5 3 *
 solution rrrddrululurrrdrrulllldrullulddldrrrdruluur
+
+level twins-21
+side
+twin T A
+room O
+#########
+###.#####
+#..A...@#
+#y.....*#
+#......p#
+#.......#
+#..T....#
+#########
+#########
+room A
+#####
+#...#
+....#
+#...#
+##.##
+solution ulllllurlldddrrrdlluuurruuullldrruldludllurdruuuruulddddldrrrrur
 
 level twins-15
 side

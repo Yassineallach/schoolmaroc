@@ -32,13 +32,15 @@ ignored.
 - Two `p` cells, or two `player` lines, make two players. Each needs a face goal.
 - `rule enterfirst`, `rule extrude` and `rule innerpush` bend the rules for one level.
 - Rooms inside boxes have odd sizes and open in the middle of a side. Only the levels of Trays, Side doors,
-  Next door, Open plan, Long boxes, Mirror, Deep sky and Hard nuts (`tray-`, `door-`, `next-`, `open-`, `long-`, `mirror-`, `deep-`,
-  `nuts-`) may open elsewhere, or use even sizes.
+  Next door, Open plan, Long boxes, Mirror, Deep sky, Odds and ends, Hard nuts (`tray-`, `door-`, `next-`, `open-`, `long-`, `mirror-`, `deep-`,
+  `app-`, `nuts-`) and the Gallery (`gallery-`) may open elsewhere, or use even sizes.
 - A room can be a single cell, `.`, which is entered and left through any side.
 - The map has room for 13 main levels and 6 extras in each world. A world with more gets a bigger room, for up to
   40 and 6. Only Hard nuts does.
 - `side` marks an extra: optional, numbered apart, and listed after the main levels of its file.
 - `solution` is a shortest solution in `u r d l`. Never type it: `levelsmith stamp FILE` writes it.
+- `style letters`, `style pencil` or `style plain` draws a level that way. Only the Gallery uses it.
+- `title WORDS` names a level. Only puzzles made by players have one.
 - Level ids are save keys. Reorder freely, but do not rename a published level.
 
 ## levelsmith
@@ -60,6 +62,6 @@ still has to pick.
 
 Each try starts from one room outline and keeps it. `PUZZLES.md` says why, and how a world is put in order.
 
-Nearly all of the 414 levels were chosen by script from what `make` found. About 20 are older ones that were kept.
+Nearly all of the 423 levels were chosen by script from what `make` found. About 20 are older ones that were kept.
 The script wants one easy level to open each world, a step up, then nothing under 24 moves, a mix of outlines, no rule used before the world
 that teaches it, and no two in a world whose solutions are nearly the same when turned or mirrored. They are proven solvable. Nobody has playtested them yet.

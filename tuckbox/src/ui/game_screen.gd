@@ -1,14 +1,19 @@
 class_name GameScreen
 extends WalkScreen
-## One level being played: animation order, sound, and the solved panel.
+## One level being played: animation order, sound, hints, and the solved panel.
 
 signal levels_wanted
 signal next_wanted(world: int, index: int)
+signal ending_wanted
+signal change_wanted  # of a puzzle the player made
 
 const TOAST_ROOM := 180.0
+const PATIENCE := 0.25  # a hint that takes longer than this says that it is being looked for
 
 var world := 0
 var index := 0
+var own := {}  # a puzzle the player made. The world and index mean nothing then
+var being_made := false  # it is being tried out, and the way back leads to the maker
 
 var puzzle: Puzzle
 var _title: Label
@@ -17,12 +22,21 @@ var _undo: IconButton
 var _redo: IconButton
 var _restart: IconButton
 var _menu: IconButton
+var _hint: IconButton
 var _solved_box: PanelContainer
 var _covered := 0
+var _guide: Guide  # looking for a hint
+var _guide_for := 0.0
+var _hint_box: PanelContainer
+var _hint_words: Label
+var _hint_go: Button
+var _hint_do := Callable()  # what the button under the hint does
+var _route := ""  # moves the game is making for the player
+var _helped := false
 
 
 func _ready() -> void:
-	board = BoardView.new()
+	board = Dress.board(level().style)
 	add_child(board)
 	board.settled.connect(_on_settled)
 	_title = Kit.label("", 40, true)
@@ -35,26 +49,43 @@ func _ready() -> void:
 	_redo = IconButton.make("redo", "Redo", redo, true)
 	_restart = IconButton.make("restart", "Start this puzzle again", restart)
 	_menu = IconButton.make("menu", "Menu", func() -> void: menu_wanted.emit())
-	for button in [_undo, _redo, _restart, _menu]:
+	_hint = IconButton.make("hint", "Hint", hint)
+	for button in [_undo, _redo, _restart, _menu, _hint]:
 		add_child(button)
+	_hint_words = Kit.label("", 28)
+	_hint_words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hint_go = Kit.button("", func() -> void: _hint_do.call())
+	_hint_box = Kit.plate([_hint_words, _hint_go], 12)
+	_hint_box.accessibility_live = AccessibilityServer.LIVE_POLITE
+	_hint_box.hide()
+	add_child(_hint_box)
 	_solved_box = Kit.plate([], 18)
 	add_child(_solved_box)
 	_solved_box.resized.connect(_center_solved)
+	_plate.resized.connect(_place_hint)
 	resized.connect(_layout)
 	open_level()
 
 
+func _exit_tree() -> void:
+	_drop_hint()
+
+
+func level() -> Dictionary:
+	return own if not own.is_empty() else Catalog.levels(world)[index]
+
+
 func open_level() -> void:
-	var level: Dictionary = Catalog.levels(world)[index]
-	puzzle = LevelFile.build(level)
-	var held := Progress.held_place(level.id)
+	puzzle = LevelFile.build(level())
+	var held := Progress.held_place(puzzle.id)
 	if puzzle.can_resume(held):
+		_helped = Progress.held_with_help(puzzle.id)
 		puzzle.resume(held)
 	done = false
 	_queued = -1
 	_covered = puzzle.covered_count()
 	board.show_puzzle(puzzle)
-	_title.text = "%s %s" % [Catalog.WORLDS[world].name, Catalog.level_name(world, index)]
+	_title.text = level().title if not own.is_empty() else "%s %s" % [Catalog.WORLDS[world].name, Catalog.level_name(world, index)]
 	_solved_box.hide()
 	_pick_tune()
 	refresh()
@@ -62,22 +93,25 @@ func open_level() -> void:
 
 ## Falling out of the world takes its tune away too.
 func _pick_tune() -> void:
-	Sound.set_tune("void" if puzzle.in_void() else Catalog.tune(world))
+	Sound.set_tune("void" if puzzle.in_void() else Catalog.tune(world) if own.is_empty() else "workshop")
 
 
 ## Read the settings again.
 func refresh() -> void:
 	board.shapes = Progress.shapes
 	board.calm = Progress.calm
+	board.pace = Progress.pace()
 	_layout()
 	_refresh()
 
 
 func hold_place() -> void:
+	if not own.is_empty():
+		return  # the place in one of the game's own puzzles is still held
 	if done or puzzle.move_count() == 0:
 		Progress.drop_place()
 	else:
-		Progress.hold_place(puzzle.id, puzzle.snapshot())
+		Progress.hold_place(puzzle.id, puzzle.snapshot(), _helped)
 
 
 # ---- layout ---------------------------------------------------------------------
@@ -90,7 +124,10 @@ func _layout() -> void:
 	_plate.position = side.position
 	Kit.fit(_title, 40, side.size.x - 28.0)
 	Kit.set_wide(_plate, side.size.x)
+	Kit.set_wide(_hint_box, side.size.x)
+	_place_hint()
 	put(_menu, Rect2(safe.position, Vector2(SMALL, SMALL)))
+	put(_hint, Rect2(safe.position + Vector2(0, SMALL + GAP), Vector2(SMALL, SMALL)))
 	var low := [_undo, _redo, _restart]
 	for i in low.size():
 		put(low[i], Rect2(safe.position.x, safe.end.y - SMALL - i * (SMALL + GAP), SMALL, SMALL))
@@ -108,6 +145,17 @@ func _center_solved() -> void:
 	_solved_box.position.y = maxf(0.0, maxf(low * 0.5, minf(TOAST_ROOM, low - 20.0)))
 
 
+func _place_hint() -> void:
+	_hint_box.position = _plate.position + Vector2(0, _plate.size.y + GAP)
+
+
+func free_spot() -> Vector3:
+	var spot := super()
+	if _hint_box.visible:
+		spot.y = _hint_box.position.y + _hint_box.size.y + GAP
+	return spot
+
+
 func _other_key(code: Key, echo: bool) -> void:
 	match code:
 		KEY_Z, KEY_U: undo()
@@ -115,6 +163,9 @@ func _other_key(code: Key, echo: bool) -> void:
 		KEY_R:
 			if not echo:
 				restart()
+		KEY_H:
+			if not echo:
+				hint()
 
 
 func _pad_button(button: JoyButton, echo: bool) -> bool:
@@ -125,8 +176,12 @@ func _pad_button(button: JoyButton, echo: bool) -> bool:
 			if not echo:
 				restart()
 			return false
+		JOY_BUTTON_X:
+			if not echo:
+				hint()
+			return false
 		JOY_BUTTON_BACK:
-			levels_wanted.emit()
+			go_back()
 			return false
 		_: return false
 	return true
@@ -136,14 +191,27 @@ func _controls_changed() -> void:
 	_refresh()
 
 
+func go_back() -> bool:
+	if being_made:
+		change_wanted.emit()
+	else:
+		levels_wanted.emit()
+	return true
+
+
 # ---- play -----------------------------------------------------------------------
 
 func _press(d: int, _fresh := true) -> void:
 	if done or paused:
 		return
+	_drop_hint()
 	if board.is_animating():
 		_queued = d
 		return
+	_walk(d)
+
+
+func _walk(d: int) -> void:
 	var was := puzzle.snapshot()
 	var outcome := puzzle.step(d)
 	if outcome == null:
@@ -185,6 +253,8 @@ func _on_settled() -> void:
 		var d := _queued
 		_queued = -1
 		_press(d)
+	elif _route != "" and not paused:
+		_follow()
 
 
 func undo() -> void:
@@ -202,6 +272,7 @@ func restart() -> void:
 func _travel_back(change: Callable) -> void:
 	if done or paused:
 		return
+	_drop_hint()
 	board.finish_now()
 	_queued = -1
 	var before := puzzle.snapshot()
@@ -214,7 +285,7 @@ func _travel_back(change: Callable) -> void:
 
 
 func _refresh() -> void:
-	var words := "\n".join(Catalog.levels(world)[index].rules.map(func(rule: String) -> String: return Catalog.HOUSE_RULES[rule]))
+	var words := "\n".join(level().rules.map(func(rule: String) -> String: return Catalog.HOUSE_RULES[rule]))
 	if words == "" and not Progress.arrows and not Progress.has_solved_any():
 		words = "Move with the stick or the arrows. B takes a move back." if by_pad else "Swipe anywhere to move. Leave your finger down to keep going."
 	_house_rule.text = words
@@ -222,17 +293,104 @@ func _refresh() -> void:
 	_undo.disabled = not puzzle.can_undo()
 	_redo.disabled = not puzzle.can_redo()
 	_restart.disabled = not puzzle.can_undo()
-	for button in [_undo, _redo, _restart, _menu]:
+	_hint.disabled = level().solution == ""  # a puzzle from somebody else that nobody has solved
+	for button in [_undo, _redo, _restart, _menu, _hint]:
 		button.visible = not done
 	for button in _pad:
 		button.visible = Progress.arrows and not done
 	_plate.visible = not done
 
 
+# ---- hints ----------------------------------------------------------------------
+
+## Point at what comes next. Asked again, make the moves.
+func hint() -> void:
+	if done or paused or _hint.disabled or _guide or _route != "":
+		return
+	if _hint_box.visible:
+		_hint_do.call()
+		return
+	board.finish_now()
+	if done:
+		return
+	_queued = -1
+	_guide_for = 0.0
+	_guide = Guide.new(level(), puzzle)
+	_guide.start()
+
+
+func _process(delta: float) -> void:
+	super(delta)
+	if _guide == null:
+		return
+	_guide_for += delta
+	if _guide.is_ready():
+		_guide.finish()
+		var answer := _guide
+		_guide = null
+		_tell(answer)
+	elif _guide_for > PATIENCE and not _hint_box.visible:
+		_say("Looking for a way on.", "", Callable())
+
+
+func _tell(answer: Guide) -> void:
+	if answer.found == Guide.Found.WAY:
+		var stretch := Guide.next_stretch(puzzle, answer.way)
+		board.point_at(stretch.box)
+		_say(Guide.words(stretch), "Show me", func() -> void:
+			_drop_hint()
+			_helped = true
+			_route = stretch.moves
+			_follow())
+		return
+	var words := "It can no longer be solved from here." if answer.found == Guide.Found.DEAD_END else "I found no way on from here."
+	if answer.back == 0:
+		_say(words, "", Callable())
+		return
+	var moves := answer.back
+	_say("%s The last good place was %s ago." % [words, "1 move" if moves == 1 else "%d moves" % moves], "Go back there", func() -> void:
+		_travel_back(func() -> bool:
+			for i in moves:
+				puzzle.undo()
+			return true))
+
+
+func _say(words: String, button: String, then: Callable) -> void:
+	_hint_words.text = words
+	_hint_go.text = button
+	_hint_go.visible = button != ""
+	_hint_do = then
+	Kit.fit(_hint_go, 32, _side.size.x - 84.0)
+	_hint_box.show()
+	Kit.set_wide(_hint_box, _side.size.x)
+	_place_hint()
+
+
+func _drop_hint() -> void:
+	_route = ""
+	_hint_box.hide()
+	board.point_at(-1)
+	if _guide:
+		_guide.finish()
+		_guide = null
+
+
+func _follow() -> void:
+	var d := Puzzle.DIR_NAMES.find(_route[0])
+	_route = _route.substr(1)
+	_walk(d)
+
+
+# ---- the end of it --------------------------------------------------------------
+
 func _finish() -> void:
 	done = true
 	release_all()
-	Progress.mark_solved(puzzle.id, puzzle.move_count())
+	_drop_hint()
+	if own.is_empty():
+		Progress.mark_solved(puzzle.id, puzzle.move_count(), _helped)
+	else:
+		Mine.solved(own, puzzle.route())
 	Achievements.review()
 	Sound.play("solve")
 	Progress.buzz(40)
@@ -242,7 +400,7 @@ func _finish() -> void:
 	for child in column.get_children():
 		column.remove_child(child)
 		child.queue_free()
-	var whole := Catalog.is_complete(world)
+	var whole := own.is_empty() and Catalog.is_complete(world)
 	var words := "Solved in %d moves" % puzzle.move_count()
 	if whole:
 		words = "All of %s is solved" % Catalog.WORLDS[world].name
@@ -250,25 +408,39 @@ func _finish() -> void:
 	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(line)
-	# On along the path. The last main level leads to the next world, with the extras on offer.
+	var first := _ways_from_own() if not own.is_empty() else _ways_on()
+	_solved_box.show()
+	_layout()
+	first.grab_focus.call_deferred(true)
+
+
+## On along the path. The last main level leads to the next world, with the extras on offer,
+## and the last lesson of all leads to the ending.
+func _ways_on() -> Button:
 	var here := index + 1 < Catalog.levels(world).size() and Catalog.is_level_open(world, index + 1)
 	var onward := world + 1 < Catalog.WORLDS.size() and Catalog.is_world_open(world + 1)
 	var path_ends := here and Catalog.is_side(world, index + 1) and not Catalog.is_side(world, index)
 	var forward: Button
-	if here and not (path_ends and onward):
-		forward = _way_on("Next puzzle", world, index + 1, true)
+	if Vector2i(world, index) == Catalog.last_lesson():
+		forward = _way("Now walk out", ending_wanted.emit, true)
+	elif here and not (path_ends and onward):
+		forward = _way("Next puzzle", next_wanted.emit.bind(world, index + 1), true)
 	elif onward:
-		forward = _way_on("On to %s" % Catalog.WORLDS[world + 1].name, world + 1, 0, true)
-		if path_ends:
-			_way_on("Try the extras", world, index + 1, false)
-	var levels := Kit.button("Choose a level", func() -> void: levels_wanted.emit(), forward == null)
-	column.add_child(levels)
-	_solved_box.show()
-	_layout()
-	(forward if forward else levels).grab_focus.call_deferred(true)
+		forward = _way("On to %s" % Catalog.WORLDS[world + 1].name, next_wanted.emit.bind(world + 1, 0), true)
+	if forward and path_ends and onward:
+		_way("Try the extras", next_wanted.emit.bind(world, index + 1), false)
+	var levels := _way("Choose a level", levels_wanted.emit, forward == null)
+	return forward if forward else levels
 
 
-func _way_on(text: String, to_world: int, to_index: int, main: bool) -> Button:
-	var button := Kit.button(text, func() -> void: next_wanted.emit(to_world, to_index), main)
+func _ways_from_own() -> Button:
+	var back := _way("My puzzles", levels_wanted.emit, true)
+	if Mine.is_own(own.id):
+		_way("Change it", change_wanted.emit, false)
+	return back
+
+
+func _way(text: String, then: Callable, main: bool) -> Button:
+	var button := Kit.button(text, func() -> void: then.call(), main)
 	_solved_box.get_child(0).add_child(button)
 	return button

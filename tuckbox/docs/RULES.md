@@ -156,7 +156,8 @@ below. The levels themselves are not in this repository, because they are not ou
 |---|---|
 | Crates have planks, player goals have a face and plain goals are empty frames | Readable without colour. "Marks on boxes" turns the planks off |
 | Two unsolved main levels are open at a time. The next world opens once two thirds of the main levels are solved. Extras never hold anything up | One hard puzzle never stops play |
-| Nothing waits for Hard nuts: Odds and ends opens along with it. Its extras are shorter than its main levels, and open from the start | It is the final challenge. Being stuck there should leave something else to do |
+| Hard nuts, Odds and ends and the Gallery open together, with the ending, when the last lesson is solved. Nothing waits for them. The extras of Hard nuts are shorter than its main levels, and open from the start | They are for afterwards. Being stuck in one should leave something else to do |
+| A hint looks for a way from where the player stands. If there is none, it looks for the last position that had one | The same rules as play, so a hint is never wrong about what is possible. It gives up on a position after a set number of steps, and says that it does not know |
 
 [slides]: https://media.gdcvault.com/gdc2024/Slides/GDC+slide+presentations/Traynor_Patrick_SystemCentricPuzzle.pdf
 [fmt]: https://www.patricksparabox.com/custom-levels/

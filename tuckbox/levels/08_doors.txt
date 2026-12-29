@@ -144,101 +144,6 @@ room B
 over O 4 5 *
 solution rdddddluuudddllullldruurrrddlddrulu
 
-level door-8
-side
-room O
-#######
-#.....#
-#.....#
-#.....#
-#B.p*A#
-###.###
-#######
-room A
-#####
-#...#
-...@#
-#..*#
-#####
-room B
-#..##
-....#
-#.y.#
-#.y..
-#.###
-over O 5 4 *
-solution ullddldrurdlldrrrrrrrrurrdlllrrr
-
-level door-9
-side
-room O
-#######
-#p..###
-#...###
-#.....#
-#....A#
-#...B*#
-#######
-room A
-#@*##
-#y.##
-#..##
-.y.##
-#####
-room B
-##.##
-#####
-#####
-#####
-#####
-over O 4 5 *
-solution rrddrrdddddluuudddllullldruurrrddlddrulu
-
-level door-10
-side
-room O
-#########
-###.#####
-#*A...p@#
-#.......#
-#.......#
-#.......#
-#.......#
-#########
-#########
-room A
-#####
-#..y.
-**...
-#..y.
-#####
-solution lllllllurrdlldrrrdrrrullllllrrrrrrrr
-
-level door-11
-side
-room O
-#######
-#.....#
-#.....#
-#.....#
-#B.p@A#
-###.###
-#######
-room A
-#####
-#...#
-**..#
-#...#
-#####
-room B
-#..##
-....#
-#yy.#
-#....
-#.###
-over O 5 4 *
-solution ullddrddlluuuuruulddddldrurdlldrrrrrr
-
 level door-12
 side
 room O
@@ -257,6 +162,100 @@ room A
 #.#.#
 over A 3 1 *
 solution rddluuurullldddldrdruurulllulldrdrudddddd
+
+level door-15
+side
+room O
+#######
+#..#.*#
+#.p#..#
+#..#..#
+#..#..#
+#.BA..#
+#######
+room A
+#.###
+#.y.#
+.....
+#.y*#
+#.###
+room B
+##.##
+##..#
+##..#
+##@.#
+##*##
+solution ddldrrrrrdruruldluuuluurddddrddluuuuuudddddd
+
+level door-16
+side
+room O
+#######
+#...###
+#p..###
+#B..###
+#A..###
+#*..###
+#######
+room A
+##.##
+..y..
+#...#
+#*..#
+#@###
+room B
+###.#
+#...#
+.....
+#...#
+###.#
+over O 1 4 *
+solution ddddrdluldrrdllldddurullulldrrrldddruuudldrdllddd
+
+level door-17
+side
+room O
+#########
+#......*#
+#......@#
+#.......#
+#...p..A#
+#.......#
+#.......#
+#.......#
+#########
+room A
+#.###
+.By.#
+#....
+#*..#
+##.##
+room B
+###.#
+.....
+.....
+.....
+###.#
+solution rrdruuuuuurulllldlllurrrrrrdrrudllurdruuurululdulldddd
+
+level door-18
+side
+room O
+########
+#.....##
+##p..A##
+##....##
+##....##
+##...*##
+#....*##
+########
+room A
+#y@*#
+#y.#.
+#..#.
+.####
+###.#
+solution urrrdddddddluruuuuddddluuluurdddlddruluruuuluurdddddlddruu
 
 level door-13
 side
