@@ -29,6 +29,36 @@ def chalk_word(txt, size, cx, cy, seed=23):
     X, Y = int(cx * K - m.shape[1] / 2), int(cy * K - m.shape[0] / 2); o[Y:Y + m.shape[0], X:X + m.shape[1]] = m; return o * np.clip(.86 + .16 * noise(seed, 1.1), .35, 1), X, m.shape[1]
 def write(a, w, n, k, gl=1.):
     m, x, wd = w; q = (m * sm(x - 20 + (wd + 60) * k - xx + 14 * n, 0, 40))[..., None] * .93; return a * (1 - q) + rgb(236, 222, 198) * gl * q
+def open_flame(a, glass, x, y, sc=1.15, dx=0, dy=-78, glow=.75):
+    """No glass on an oil lamp of old Japan: the glass goes, an open flame (from the army's torches, C13) burns in its place. x, y: its foot."""
+    q = poly(glass, 5, 6)[..., None]; cx, cy = np.mean(glass, 0); g = shift(a, dx, dy) * (1 + glow * blob(cx, cy, 62, 78))[..., None]; a = a * (1 - q) + g * q
+    f = load('C13'); x0, y0, x1, y1 = [int(v * K) for v in (1222, 285, 1282, 402)]; f = cv2.resize(f[y0:y1, x0:x1], None, fx=sc, fy=sc, interpolation=cv2.INTER_AREA if sc < 1 else cv2.INTER_LINEAR); h, w = f.shape[:2]; X, Y = int(x * K - w * .47), int(y * K - h)
+    fm = sm(blur(f[..., 0], 1.5), 95, 190)[..., None]; r = a[Y:Y + h, X:X + w]; r[:] = r * (1 - fm) + np.maximum(r, f * 1.08) * fm; return a
+def blank(a, quad, shade, src, clean, skip=0., n=96):
+    """A pale wall or a sheet of paper before any shadow falls on it: its light, taken round the shadow, and its grain, sewn from clean pieces of src."""
+    p = poly(quad, 1.5); w = ((poly(quad, 1, 0) > .99) & (shade < .02) & (np.asarray(skip) < .02)).astype(np.float32); q = 8; S = lambda m: cv2.resize(m, (W // q, H // q), interpolation=cv2.INTER_AREA)
+    def fill(v):
+        A, B = S(v), S(w); num, den = 0, 0
+        for sg, g in ((40, 1.), (110, .03), (260, .001)): num = num + cv2.GaussianBlur(A, (0, 0), sg / q) * g; den = den + cv2.GaussianBlur(B, (0, 0), sg / q) * g
+        den = np.maximum(den, 1e-9); return cv2.resize(num / (den[..., None] if v.ndim == 3 else den), (W, H), interpolation=cv2.INTER_CUBIC)
+    hf = lambda c: c / np.maximum(blur(c, 7), 1) - 1; base = cv2.GaussianBlur(fill(a * w[..., None]), (0, 0), 6); hp = hf(src); amp = np.sqrt(np.maximum(fill((hf(a) ** 2).mean(2) * w), 0)); rng = np.random.default_rng(6); win = np.outer(np.hanning(n), np.hanning(n)).astype(np.float32)
+    T, V = np.zeros((H, W, 3), np.float32), np.full((H, W), 1e-6, np.float32); x0, y0, x1, y1 = [int(v * K) for v in clean]; X0, X1 = [int(f(v[0] for v in quad) * K) for f in (min, max)]
+    for y in range(0, H - n, 32):
+        for x in range(max(0, X0 - 40), min(W - n, X1), 32): u, v = rng.integers(x0, x1 - n), rng.integers(y0, y1 - n); T[y:y + n, x:x + n] += hp[v:v + n, u:u + n] * win[..., None]; V[y:y + n, x:x + n] += win ** 2
+    T = T / np.sqrt(V)[..., None]; k = p * blur((shade > .02).astype(np.float32), 9); T = T / np.sqrt((T[k > .9] ** 2).mean()); k = k[..., None]; return a * (1 - k) + base * (1 + T * amp[..., None]) * k
+def fall(a, t, n, seed, size, speed, drift, ink, alpha, streak=0., box=None):
+    """What falls through a scene: snow, rain, leaves; the same grains all along, wrapped at the edges."""
+    r = np.random.default_rng(seed); x, y, z, ph = r.uniform(-60, W + 60, n), r.uniform(0, H + 80, n), r.uniform(.45, 1., n), r.uniform(0, 6.3, n); o = np.zeros((H, W), np.float32); y = (y + speed * z * t) % (H + 80) - 40; x = (x + drift * z * t + (0 if streak else 14 * np.sin(t * 1.1 + ph)) + 60) % (W + 120) - 60
+    for i in range(n):
+        p = (int(x[i] * 16), int(y[i] * 16))
+        if streak: cv2.line(o, p, (int((x[i] - drift / speed * streak * z[i]) * 16), int((y[i] - streak * z[i]) * 16)), float(z[i]), 1 if z[i] < .8 else 2, cv2.LINE_AA, 4)
+        else: cv2.circle(o, p, int(size * z[i] * 16), float(z[i]), -1, cv2.LINE_AA, 4)
+    o = (blur(o, .9) * alpha * (1 if box is None else box))[..., None]; return a * (1 - o) + rgb(*ink) * o
+def tps(P0, P1):
+    """The bend that carries the points P1 onto P0 (thin plate), as two maps over the picture: a face that changes."""
+    P0, P1 = np.float64(P0) * K, np.float64(P1) * K; n = len(P1); U = lambda d: d * np.log(d + 1e-9); D = ((P1[:, None] - P1[None]) ** 2).sum(-1); L = np.zeros((n + 3, n + 3)); L[:n, :n] = U(D) + np.eye(n) * 40; L[:n, n] = 1; L[:n, n + 1:] = P1; L[n, :n] = 1; L[n + 1:, :n] = P1.T
+    c = np.linalg.solve(L, np.vstack([P0, np.zeros((3, 2))])); gy, gx = np.mgrid[0:H:16, 0:W:16].astype(np.float64); G = np.stack([gx.ravel(), gy.ravel()], 1); d = U(((G[:, None] - P1[None]) ** 2).sum(-1)); m = d @ c[:n] + c[n] + G @ c[n + 1:]; h, w = gx.shape
+    M = np.float32([[1 / 16, 0, 0], [0, 1 / 16, 0]]); return [cv2.warpAffine(np.float32(m[:, i].reshape(h, w)), M, (W, H), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE) for i in (0, 1)]
 @functools.lru_cache(maxsize=2)
 def scene(i): return SC[i]()
 @functools.lru_cache(maxsize=2)
