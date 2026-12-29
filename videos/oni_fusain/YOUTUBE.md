@@ -42,3 +42,4 @@ Les 10 dernières secondes, de 4:53 à la fin (5:03) : élément « S’abonner 
 ## Mise en ligne
 Version au fusain, à la place de la version en aquarelle (https://youtu.be/bqkoThfuGBk). Privée, programmée pour le mercredi 30 décembre 2026 à 20 h (Paris) = 19:00 UTC, à la place de la version bleue.
 Miniature : Oni_miniature_fusain.jpg.
+Mise en ligne le 29 décembre 2026 : https://youtu.be/sid_CyWyImQ. La version bleue reste privée, sans date.
