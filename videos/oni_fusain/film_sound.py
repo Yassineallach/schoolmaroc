@@ -22,6 +22,7 @@ class Track:
     def write(s, name, fade=1.1):
         v, m = np.zeros((s.N, 2)), np.zeros((s.N, 2))
         for f, t in s.A.items(): a = rd(f'{O}/audio/{f}.wav'); i = int(round(t * SR)); a = a[:s.N - i]; v[i:i + len(a)] += a
+        if os.environ.get('STEMS'): np.savez(f'{HERE}/out/{name}_stems.npz', v=v.astype(np.float32), s=s.s.astype(np.float32)); return
         b = rd(f'{O}/out/score/bed.wav', s.bed, s.end); m[:len(b)] += b[:s.N]; env = np.convolve(np.abs(v).mean(1), np.ones(9600) / 9600, 'same'); m *= (1 - .45 * np.clip(env / .03, 0, 1))[:, None]
         x = np.tanh(v + m + s.s[:, None]); k = int(fade * SR); x[-k:] *= np.linspace(1, 0, k)[:, None] ** 1.3; raw = f'{HERE}/out/{name}_raw.wav'
         w = wave.open(raw, 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x.clip(-.95, .95) * 32767).astype('<i2').tobytes()); w.close()
