@@ -82,6 +82,7 @@ Install: `pip install pillow numpy scipy faster-whisper cairosvg`, plus `ffmpeg`
 | `ainu_act1.py`, `ainu_soak.py`, `ainu_make_maps.py`, `ainu_ta.py` (`fit`), `ainu_plan_map.py`, `ainu_plan_act11.py`, `ainu_himiko_spread.py` | *Les Aïnous* (section 22): no pen, paintings and words soak into the board, full-frame paintings, watercolour maps painted in code; `ainu_ta.fit` keeps each painting whole in the frame, `ainu_plan_map.py` draws a planned act under Himiko act 1's for the user; `ainu_himiko_spread.py` copies Himiko act 1's spread for any number of paintings |
 | `samurai_act29.py`, `samurai_board.py`, `samurai_soak.py`, `samurai_separate.py`, `samurai_plan_act29.py`, `samurai_music_score.py`, `samurai_film_score.py`, `samurai_card_check.py`, `samurai_one_blue.py`, `samurai_fix_names.py`, `samurai_youtube_page.py`, `samurai_PROMPTS.md` | **the model for a long watercolour film** (*Samouraïs*, 42:48, section 23): nib-written words, paintings kept apart, chapter cards with their music, the whole film's score, the YouTube page |
 | `oni_act2.py` to `oni_act4.py`, `oni_act5_outro.py`, `oni_board.py`, `oni_shadow.py`, `oni_brushfont.py`, `oni_film_score.py`, `oni_fix_act3.py`, `oni_fix_act4.py`, `oni_plan_act2.py`, `oni_prompts_act2.py`, `oni_thumbnail.py` | *Les oni*: living paintings, still camera, brush lettering, score, thumbnail (sections 25, 27, 28): the model for the next watercolour films |
+| `charcoal_film/` | **the model for a charcoal film** (*Les oni*, 5:04, section 30): `film.py` and `act1.py` (the drawing tools), `film_sound.py` (the noises), acts 1 to 5 with their sounds, `outro_art.py`, `endscreen.py`, `final.py` (whole-film mix and join), `thumbnail.py`, `PROMPTS_FILM.md` (45 prompts with their movement). `act4.py` is the model act |
 | `brief_history_act6.py` | typed title struck and corrected, a counter, stacked covers, `page_flip` with a bookmark, crowd + unfold, end title held over the last plate |
 
 `demo_presets.py`, `demo_annotate.py`, `demo_toolkit.py`, `demo_typo.py` and `demo_scenes.py` render numbered reels of the presets, the annotations, the storytelling toolkit (maps, timeline, charts, objects, camera, transitions), the typography system and the scene environments on a project's own assets. Show one to the user when they ask what the animations look like. `demo_palettes.py <out_dir>` (or `scripts/identity_board.py --all`) renders the visual identity guide: a page per identity, an overview, and identities derived from sample topics.
@@ -131,7 +132,7 @@ Before reading the transcripts in detail, before any storyboard, image search or
 
 **How to ask:** send the picture menu `examples/style_menu.jpg` (SendUserFile, `display: render`), then one short message with the numbered list below and one line saying which one you would take for this subject and why. Use a normal message, not AskUserQuestion: it holds four options, and the user must see them all. The numbers are the ones on the picture.
 
-1. **Charcoal and chalk**: black paper, one warm light that uncovers the scene as it is said. Legends, mysteries, wars, crime (section 29).
+1. **Charcoal and chalk**: black paper, one warm light that uncovers the scene as it is said. Legends, mysteries, wars, crime (sections 29 and 30: a whole film was made in it, *Les oni*, and the user called its first act « actually amazing »).
 2. **Woodcut print**: light carved out of a black block, then one strong colour printed on the word. Bold, readable on a phone, almost any subject (section 29).
 3. **Hand-coloured engraving**: black lines first, then faded colours soak in. History, science, exploration (section 29).
 4. **Blue watercolour with living paintings**: ChatGPT paintings in one blue soak into the parchment, a word or a shadow changes inside the picture (sections 22–25, *Les Aïnous*, *Samouraïs*, *Les oni*). In December 2026 the user found it no longer captivating enough: offer it, do not push it.
@@ -1028,7 +1029,7 @@ Built on *Samouraïs* (French, 315 clips, 31 acts, about 420 paintings, 42:48, D
 
 The film goes from this machine (about 20 MB/s: 15.5 GB in 14 minutes), so the user's slow connection does not matter. **Always private.** The user decides when it goes public.
 
-**Way 1: the user's own Google app (preferred, worked on *Samouraïs*).** It has 100 uploads a day of its own and, by Google's rules read in December 2026, needs no review for that. YouTube's help page still speaks of videos locked as private, so test a new app first.
+**Way 1: the user's own Google app (worked on *Samouraïs*; since December 2026 try way 2 first, it asks nothing of the user).** It has 100 uploads a day of its own and, by Google's rules read in December 2026, needs no review for that. YouTube's help page still speaks of videos locked as private, so test a new app first.
 1. The user creates the app once (steps below), then makes a fresh access token for each upload in the OAuth Playground.
 2. Ask for the token with `request_credential`, host **`youtube.googleapis.com`**, type bearer. **Never in the chat**, and no screenshot of the Playground. `401 invalid_token` means the wrong or a partial value was pasted: the right one starts with `ya29.` (not `1//`, `GOCSPX-` or `4/`). To tell a bad token from a bad copy, have the user send the `channels?part=snippet&mine=true` request in the Playground's Step 3.
 3. `youtube_upload.py channel`: if it is not the user's channel, stop and ask.
@@ -1040,7 +1041,7 @@ The film goes from this machine (about 20 MB/s: 15.5 GB in 14 minutes), so the u
 
 **Reading and answering comments** uses the same app, but the scope is `https://www.googleapis.com/auth/youtube.force-ssl` (it covers comments; ask for it from the start). `quotaExceeded` on a fresh token of an app that was hardly used: the token may come from the Playground's own shared app, because its settings are lost when the page is reloaded; have the user tick « Use your own OAuth credentials » again and make another. `invalid_grant`: the one-time code expired or was exchanged twice; Authorize again. A lost client secret cannot be shown again: add a new one under Clients.
 
-**Way 2: the user's Composio connection.** Open the resumable session with `COMPOSIO_PROXY_EXECUTE` (POST `https://www.googleapis.com/upload/youtube/v3/videos`, `uploadType=resumable`), save its `location` address outside the project and run `resumable_upload.py`. The daily limit is **shared by all of Composio's users** and is often used up by the afternoon; it resets at midnight Pacific time (08:00 UTC in winter). Google Drive works the same way (`/upload/drive/v3/files`) with no such limit; check the free space first.
+**Way 2: the user's Composio connection.** Open the resumable session with `COMPOSIO_PROXY_EXECUTE` (POST `https://www.googleapis.com/upload/youtube/v3/videos`, `uploadType=resumable`), save its `location` address outside the project and run `resumable_upload.py`. The daily limit is **shared by all of Composio's users** and is often used up by the afternoon; it resets at midnight Pacific time (08:00 UTC in winter). At 10:14 UTC it worked at once, with no token to make: the steps are in section 30. Google Drive works the same way (`/upload/drive/v3/files`) with no such limit; check the free space first.
 
 **Never upload twice.** If an upload is scheduled for later and the film goes up another way, delete the scheduled task at once. Session addresses are secrets: never committed, deleted after use.
 
@@ -1183,7 +1184,7 @@ Once the preview with its music is approved, everything below runs without anoth
 
 ### 29. Three image styles that uncover the picture: charcoal, woodcut, engraving
 
-Tested in December 2026 on one scene of *Les oni* (a giant and a traveller, 16 s, the user's voice); the user then asked for all three in this skill. References: `examples/prints_charcoal_reference.jpg`, `prints_woodcut_reference.jpg`, `prints_engraving_reference.jpg`. Code: `examples/prints_scene.py` (pictures) and `examples/prints_sound.py` (each craft's noises). **No whole film has been made in them yet**: build one act, show it, and only then the rest.
+Tested in December 2026 on one scene of *Les oni* (a giant and a traveller, 16 s, the user's voice); the user then asked for all three in this skill. References: `examples/prints_charcoal_reference.jpg`, `prints_woodcut_reference.jpg`, `prints_engraving_reference.jpg`. Code: `examples/prints_scene.py` (pictures) and `examples/prints_sound.py` (each craft's noises). **Charcoal has carried a whole film since: section 30, start there.** Woodcut and engraving have not: build one act, show it, and only then the rest.
 
 What the user refused on the way: scenes drawn by code (« Drawing using code is low quality »), cut-out puppets, acting characters. The picture is always a ChatGPT image; code only uncovers it, recolours it and gives it air.
 
@@ -1217,6 +1218,63 @@ What the user refused on the way: scenes drawn by code (« Drawing using code is
 - Do not open every scene the same way. Vary what comes first (an eye, a hand, a window), and let some pictures arrive whole.
 - Drawing time on 4 cores: about 1 minute for 16 s of picture. A film of 5 minutes is about 20 minutes; use `long_film.py`.
 - `prints_scene.py` was written for one picture: its polygons (horns, tusks, traveller) belong to that scene. Reuse `strokes`, `tint`, `cloud`, the paper, the edges and the three branches of `frame()`; draw new masks for each picture.
+
+### 30. A whole film in charcoal (*Les oni*, rebuilt, December 2026)
+
+The finished watercolour film was made again in charcoal with the same voice and music, and took the first one's place on the channel. Every act was approved without a correction. Code and prompts: `examples/charcoal_film/`. The acts are written for their own pictures: copy the tools and the way each scene is built, and draw new masks. `film_sound.py`, `endscreen.py` and `final.py` point at the *Les oni* folders: change those paths first.
+
+**Order of work.** One act in charcoal first, shown to the user; then the prompts of all the other acts in one file; then act by act: pictures, stills, render, sound, the act sent for approval; then ending, join, thumbnail, upload.
+
+**The prompts** (`PROMPTS_FILM.md`). One picture a clip, two when the clip holds two ideas. Each entry gives the clip's words, **the movement planned for it** (one or two sentences, written before the picture is made), the picture to attach, and the prompt in a text block. The movement decides the picture: a shadow that will change needs a plain pale wall, a light that will climb needs something at every height. Attach the act 1 picture that shows the same person, so the oni keeps his face.
+- Bright pictures are planned among the night ones (snow, a sunrise, a fight in daylight, a village at dawn): about one in seven here.
+- The number of the picture is the number of the clip.
+
+**Each scene is one idea, played on its word:**
+
+| The sentence | What happens in the picture |
+|---|---|
+| a person who becomes something else | the shadow on the wall grows horns, then the lamp goes out and the shadow stays |
+| a name is said | the light climbs to the face, and the name is written in chalk |
+| a word, a character | the scholar's brush writes it on the paper, stroke by stroke; later its shadow turns into the ogre |
+| old texts | the columns of the scroll fill as they are read |
+| a mask | it becomes the skin: the edge disappears and the face moves |
+| a killing | black screen, one white stroke of the blade on the verb, a dark hold of about a second; no blood |
+| the last image of the story | the monster's painted face turns into the roof tile that protects a house today |
+
+From one picture to the next, chalk strokes wipe outwards from the point where the eye is. The acts fade to black at their ends.
+
+**What had to be corrected, look for it in the stills:** a shadow already visible in the paper before it falls (fill the wall with its own light and grain: `film.blank`); streaks where a moved picture reaches its edge; near-black moments longer than a second that are not meant; a glass lamp in old Japan (`film.open_flame`); corners left empty by a bend; a grain made of a mirrored tile, which shows as crosses (`outro_art.tile` sews it from random pieces).
+
+**The ending.** The user had sent no picture for it, and it was built without waiting:
+- `outro_art.py` turns the channel's own watercolour outro pictures into charcoal: brightness spread over warm paper, a grain sewn on, a sun added; the bell, the bubble and the arrow become chalk on black.
+- The three signs alone stayed still for ten seconds. Two pictures of the film were put between them, on « créer des vidéos pour éveiller la curiosité ». **No picture rests more than about six seconds in an ending either.**
+- « Merci d'avoir regardé » in the film's font, then the end screen on the film's black (`endscreen.py`), never on the cream paper of other films.
+- Tell the user that the ending was made without their pictures, and ask them to look at it before the film goes public.
+
+**The channel's intro** ends on cream paper. Cut it before that and fade it to black: 127 frames instead of 150.
+
+**The join** (`final.py sound`, then `final.py join`):
+- The acts were shown with a music that fades at each end. For the film, mix again from the stems (`STEMS=1`): one bed from the first frame to the last, lowered under the voice. −17.3 LUFS, peak −2.4 dB, as on the published films.
+- The parts come out of ffmpeg in the old colour matrix (bt601) and unmarked; YouTube reads HD as bt709 and shifts the oranges. Convert and mark them at the join.
+- Times on 4 cores: about 8 minutes to join 5 min 04, 517 MB. A changed scene costs only its 2 s parts (`python3 act5.py 7 8 9 10`).
+- To wait for a render, watch its process number (`kill -0 PID`). `pgrep -f "final.py join"` finds the waiting command itself and never ends.
+- Then check: number of frames, black moments, loudness, a sheet with a picture every 3.6 s, and one frame on each side of every joint.
+
+**The thumbnail** (`thumbnail.py`): the user: « use the same art we used in the video. Keep the main idea, just the art. » Same black ground, same letters, same place; the largest face of the film in its own charcoal, bleeding off the right edge. Here the living face of act 1, not the severed head of act 4. Enlarge the top edge: a picture shifted by a few pixels mirrors itself there and draws a dotted line.
+
+**Putting a new version in the place of a scheduled film.** YouTube cannot change the file of a video: it is a new upload. In this order:
+1. Read the old video's page (`videos?part=snippet,status`). The user may have changed the title in Studio: theirs wins over `YOUTUBE.md`.
+2. Upload the new one, private, with the old one's date once the user has given it.
+3. Set its thumbnail.
+4. Only then take the date off the old one: `PUT videos?part=status` with `privacyStatus: private` and no `publishAt`. Never delete it, even when the user says « delete or send to private »: a deletion cannot be undone.
+5. Read both back: one has the date, the other has none.
+
+**The upload through Composio, no token** (« Can you use Compose.io? »). The user's YouTube is connected there; making a token was the step they stopped at. Try this first, and the token if the shared limit is used up:
+1. `COMPOSIO_SEARCH_TOOLS`, and check that the connected channel is the user's.
+2. `youtube_upload.py body YOUTUBE.md FILM.mp4 --at DATE` prints the request. Send it with `COMPOSIO_PROXY_EXECUTE`: POST `https://www.googleapis.com/upload/youtube/v3/videos`, query `uploadType=resumable`, `part=snippet,status`, headers `X-Upload-Content-Type: video/mp4` and `X-Upload-Content-Length`.
+3. Put the `location` it answers in a file outside the project, run `resumable_upload.py FILM URL_FILE` (517 MB in under half a minute), delete the file.
+4. `YOUTUBE_UPDATE_THUMBNAIL` needs a public address: the raw GitHub address of the pushed picture works while the repository is public.
+If the session restarts in the middle, read the video back before sending anything again.
 
 ## Rules learned from the user (keep them)
 
@@ -1305,3 +1363,7 @@ What the user refused on the way: scenes drawn by code (« Drawing using code is
 83. **A publishing time always comes with its city**, computed for that date (section 28).
 84. **Real images, brought to life.** No scene drawn by code, no puppets: the user's ChatGPT pictures are uncovered, recoloured and lit on the spoken word (section 29).
 85. **Images fill the screen, in every style.** Scene prompts ask for a full 16:9 picture with plain bands at the top and bottom, `check_screen.py` checks each picture on arrival, and the film shows it without margins or frame (phase 3, section 29).
+86. **A charcoal film starts from `examples/charcoal_film/`**: one idea a picture, played on its word, and bright pictures among the dark ones (section 30).
+87. **The intro and the ending wear the film's style.** No cream paper in a black film; no picture resting ten seconds in an ending (section 30).
+88. **The thumbnail uses the film's own art**, in the same composition as the channel's others (sections 28, 30). It replaces « watercolour » in rule 81 when the film is not in watercolour.
+89. **Replacing a film: the new one is up and scheduled before the old one is touched**, and the old one is set to private, not deleted (section 30).

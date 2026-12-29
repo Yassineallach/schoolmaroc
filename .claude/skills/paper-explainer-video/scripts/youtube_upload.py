@@ -6,6 +6,7 @@
         opens the upload while the token lives, before the render is done; then resumable_upload.py FILM URL_FILE, even after the hour
   python SK/scripts/youtube_upload.py finish VIDEO_ID [--thumb T.jpg] [--at 2026-12-26T15:00:00Z]
   python SK/scripts/youtube_upload.py status VIDEO_ID
+  python SK/scripts/youtube_upload.py body YOUTUBE.md [FILM.mp4] [--at DATE]     no token: the request to open an upload through Composio (section 30)
   python SK/scripts/youtube_upload.py upload TEST.mp4 --test "Test (à supprimer)" CHANNEL_ID      a short first test
 
 The access token is never in the code or the chat: the user pastes it in the secure form (request_credential for
@@ -66,6 +67,13 @@ def open_only(sn, want, to, at=None):
     print(name, '- upload opened, scheduled', at)
 
 
+def body_only(sn, film=None, at=None):
+    lang = os.environ.get('VOX_LANG', 'fr'); st = {'privacyStatus': 'private', 'selfDeclaredMadeForKids': False, 'license': 'youtube', 'embeddable': True, 'publicStatsViewable': True}
+    if at: st['publishAt'] = at
+    if film: print('X-Upload-Content-Length:', os.path.getsize(film))
+    print(json.dumps({'snippet': dict(sn, categoryId='27', defaultLanguage=lang, defaultAudioLanguage=lang), 'status': st}, ensure_ascii=False))
+
+
 def finish(v, thumb=None, at=None):
     if at:
         st = {'privacyStatus': 'private', 'publishAt': at, 'selfDeclaredMadeForKids': False, 'license': 'youtube', 'embeddable': True, 'publicStatsViewable': True}
@@ -88,4 +96,5 @@ if __name__ == '__main__':
     elif a[0] == 'open': open_only(page(a[1]), a[2], opt('--to'), opt('--at'))
     elif a[0] == 'finish': finish(a[1], opt('--thumb'), opt('--at')); status(a[1])
     elif a[0] == 'status': status(a[1])
+    elif a[0] == 'body': body_only(page(a[1]), a[2] if len(a) > 2 and not a[2].startswith('--') else None, opt('--at'))
     else: print(__doc__)
