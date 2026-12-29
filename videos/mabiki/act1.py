@@ -45,12 +45,13 @@ class S2:
 # ---------------------------------------------------------------- 3. one life in three
 class S3:
     on = at(3, -.15)
-    def __init__(s): s.a = load('M03'); s.d = [dist(x, 512) for x in (499, 1014, 1516)]; s.f = [blob(x, 508, 13, 30) for x in (499, 1014, 1516)]; s.z = sm(xx + 40 * noise(41, 40), 1050 * K, 1270 * K); s.fl = poly([(1488, 455), (1546, 455), (1546, 533), (1520, 541), (1490, 535)], 4)
+    def __init__(s):
+        s.a = load('M03'); s.d = [dist(x, 512) for x in (499, 1014, 1516)]; s.f = [blob(x, 508, 13, 30) for x in (499, 1014, 1516)]; fl = poly([(1486, 452), (1546, 452), (1546, 534), (1518, 540), (1486, 534)], 4)[..., None]; base = s.a * (1 - fl) + shift(s.a, 0, -92) * .8 * fl
+        l = (base @ GREY)[..., None] * rgb(1.06, 1.0, .92); near = np.exp(-(np.maximum(xx - 1040 * K, 0) / (330 * K)) ** 2)[..., None]; m = (sm(xx, 1060 * K, 1190 * K) * sm(yy, 400 * K, 520 * K) * (1 - .55 * sm(yy, 800 * K, 930 * K)))[..., None]; s.out = base * (1 - m) + (l * (.52 + .20 * near) + base * rgb(.16, .10, .06) * near) * m       # what is left when its lamp is out: the same drawing, without its warm light
     def __call__(s, t):
-        dx = dy = 0; g = 1.
-        for i in range(3): u, v = fire(t + 1.7 * i, s.f[i], 4 + (5 * math.exp(-((t - at(3, 3.72)) / .2) ** 2) if i == 2 else 0)); dx, dy = dx + u, dy + v; g = g * glow(t + 2.3 * i, s.d[i], 300, i)
-        a = bend(s.a, dx, dy) * g; k = lamp_out(t, at(3, 3.84), .22); z = (s.z * k)[..., None]; dead = moon(s.a, .27) * (1 - .9 * s.fl[..., None]); a = a * (1 - z) + dead * z
-        a = a + rgb(255, 110, 30) * (blob(1516, 533, 4, 3) * .8 * k * (1 - ramp(t, at(3, 4.0), at(3, 5.2))))[..., None]; return smoke(a, t, at(3, 3.92), 1516, 520, .9)
+        dx = dy = 0; k = lamp_out(t, at(3, 3.82), .30); g = 1.
+        for i in range(3): u, v = fire(t + 1.7 * i, s.f[i], 4 + (6 * math.exp(-((t - at(3, 3.70)) / .2) ** 2) if i == 2 else 0)); dx, dy = dx + u, dy + v; g = g * ((glow(t + 2.3 * i, s.d[i], 300, i) - 1) * (1 - k if i == 2 else 1) + 1)
+        a = (bend(s.a, dx, dy) * (1 - k) + bend(s.out, dx, dy) * k) * g; a = a + rgb(255, 110, 30) * (blob(1516, 533, 4, 3) * .8 * k * (1 - ramp(t, at(3, 4.0), at(3, 5.2))))[..., None]; return smoke(a, t, at(3, 3.92), 1516, 522, .9)
 # ---------------------------------------------------------------- 4. the map
 class S4:
     on = at(4, -.15)
@@ -79,11 +80,11 @@ class S5:
     on = at(5, -.15)
     def __init__(s):
         a = load('M05'); s.field = poly([(1372, 455), (1672, 455), (1672, 790), (1590, 780), (1592, 740), (1570, 630), (1470, 630), (1480, 735), (1440, 770), (1402, 640), (1398, 560)], 5) * (1 - poly([(1470, 640), (1610, 640), (1595, 840), (1480, 840)], 4)); s.field = np.maximum(s.field, poly([(1475, 640), (1610, 640), (1605, 742), (1480, 742)], 5)); a = calm(a, s.field); s.g = (green(a) * s.field)[..., None]
-        s.a, s.grey = a, dull(a) * .96; out = poly([(1120, 236), (1362, 210), (1290, 155), (1180, 80), (1090, 0), (1690, 0), (1690, 790), (1592, 775), (1590, 640), (1475, 640), (1480, 735), (1430, 740), (1392, 610), (1360, 500), (1322, 440), (1300, 335), (1240, 305), (1185, 316), (1132, 372), (1122, 430)], 9); s.house = 1 - np.maximum.reduce([out, s.field, poly([(958, 240), (986, 236), (986, 470), (958, 520)], 3), poly([(1042, 245), (1080, 238), (1080, 470), (1042, 462)], 3)]); s.n = noise(61, 44); s.sun = dist(120, 200)
+        s.a, s.grey = a, dull(a) * .96; s.n = noise(61, 44); s.sun = dist(120, 200)
         s.wind = blob(1530, 95, 150, 80) + .5 * blob(1580, 690, 90, 90) + .35 * blob(995, 480, 50, 30); s.girl = blob(705, 150, 70, 90); s.T = strokes(lambda x, y: np.hypot(x - 1530 * K, y - 640 * K) / 1100, angles(a), jit=.05, seed=12); s.T -= s.T.min()
     def __call__(s, t):
-        q = sway(t, s.wind, 4.6, 1.7); b = 1.8 * math.sin(t * 3.1) * s.girl; u = ramp(t, at(5, 4.0), at(5, 5.05)); k = sm(2600 * u - xx + 130 * s.n, 0, 520)[..., None] * s.house[..., None]; v = (.12 + 1.02 * sm((t - at(5, 4.5)) * 1.7 - s.T, 0, .3))[..., None] * s.g; g = np.clip(v, 0, 1.2)
-        a = s.a * (1 - s.g) + (s.grey * (1 - g) + s.a * g) * s.g; a = a * (1 + .16 * g * ramp(t, at(5, 4.8), at(5, 5.6))); a = a * (1 - k) + (s.grey * rgb(.34, .34, .38)) * k; a = a * (1 + (.05 * math.sin(t * .9) + .03) * np.exp(-(s.sun / 900) ** 2) * (1 - u))[..., None]; return bend(a, q, .4 * q + b)
+        q = sway(t, s.wind, 4.6, 1.7); b = 1.8 * math.sin(t * 3.1) * s.girl; v = (.12 + 1.02 * sm((t - at(5, 4.0)) * 1.15 - s.T, 0, .3))[..., None] * s.g; g = np.clip(v, 0, 1.2)
+        a = s.a * (1 - s.g) + (s.grey * (1 - g) + s.a * g) * s.g; a = a * (1 + .16 * g * ramp(t, at(5, 4.8), at(5, 5.6))); a = a * (1 + (.05 * math.sin(t * .9) + .03) * np.exp(-(s.sun / 900) ** 2))[..., None]; return bend(a, q, .4 * q + b)
 # ---------------------------------------------------------------- 6. the word
 def kanji(ch, f, size):
     """The character, and when each point of it is inked: the strokes in their order (KanjiVG)."""
@@ -102,23 +103,30 @@ class S6:
         for i, (ch, f) in enumerate((('間', 'YujiSyuku-ma'), ('引', 'YujiSyuku-biki'))): m, T = kanji(ch, f, 262); h, w = m.shape; X, Y = int(1100 * K - w / 2), int((350 + 262 * i) * K - h / 2); s.k[Y:Y + h, X:X + w] = m; s.T[Y:Y + h, X:X + w] = T * (.70 if i == 0 else .30) + .70 * i
         s.k *= np.clip(.94 + .07 * noise(72, 1.2), .7, 1); s.w = chalk_word('Mabiki', 185, 668, 486); s.wind = blob(185, 235, 90, 60)
     def __call__(s, t):
-        dx, dy = fire(t, s.f, 6); q = sway(t, s.wind, 2.6); v = ramp(t, at(6, 5.2), at(6, 5.95)); a = s.a * (1 - s.g) + (s.grey * (1 - v) + s.a * 1.12 * v) * s.g; pot = (s.pot * (1 - .70 * (1 - v)) + 1 - s.pot)[..., None]; a = bend(a * pot * (1 + .35 * v * s.pot)[..., None], dx + q, dy + .4 * q)
-        k = (s.k * sm(np.clip((t - at(6, 2.15)) / 2.35, 0, 1.05) - s.T, 0, .012) * .94)[..., None]; a = a * (1 - k) + rgb(*INK) * k; a = write(a, s.w, s.n, ramp(t, at(6, 2.36), at(6, 3.1)), 1., INK); L = sm(420 + 2000 * ramp(t, s.on, at(6, 1.2)) - s.lamp + 70 * s.n, 0, 500)[..., None]; return a * (.10 + .90 * L) * glow(t, s.lamp, 700, 6)
+        dx, dy = fire(t, s.f, 6); q = sway(t, s.wind, 2.6); v = ramp(t, at(6, 5.2), at(6, 5.95)); a = s.a * (1 - s.g) + (s.grey * (1 - v) + s.a * 1.12 * v) * s.g; a = bend(a * (1 + .22 * v * s.pot)[..., None], dx + q, dy + .4 * q)
+        k = (s.k * sm(np.clip((t - at(6, 2.15)) / 2.35, 0, 1.05) - s.T, 0, .012) * .94)[..., None]; a = a * (1 - k) + rgb(*INK) * k; a = write(a, s.w, s.n, ramp(t, at(6, 2.36), at(6, 3.1)), 1., INK); return a * glow(t, s.lamp, 700, 6)
 # ---------------------------------------------------------------- 7. too close together
 class S7:
-    on = at(7, -.15); D = 112
+    on = at(7, -.15); D = 112; UP = 150
     def __init__(s):
         a = load('M07'); plant = [(686, 442), (700, 424), (762, 427), (786, 455), (800, 420), (838, 402), (864, 408), (850, 432), (803, 468), (803, 492), (822, 532), (828, 572), (854, 582), (852, 622), (840, 694), (820, 694), (806, 645), (783, 625), (786, 572), (806, 560), (798, 520), (784, 482), (758, 472), (714, 471)]
         hand = [(738, 350), (760, 312), (828, 232), (872, 218), (1050, 202), (1120, 150), (1218, 66), (1172, 45), (1178, 28), (1215, 0), (1230, -30), (1700, -30), (1700, 40), (1534, 246), (1530, 308), (1442, 356), (1396, 332), (1306, 236), (1240, 262), (1120, 340), (1000, 408), (968, 442), (970, 470), (962, 505), (905, 548), (872, 550), (820, 535), (800, 545), (766, 520), (752, 480), (760, 425), (742, 400)]
-        skin = blur(sm(a[..., 0] / np.maximum(a[..., 1], 1), 1.30, 1.42) * sm(a[..., 0], 70, 110), 2.) * sm(566 * K - yy, 0, 8 * K); s.pl = poly(plant, 1.6, 3) * (1 - np.clip(2 * skin, 0, 1)); s.hd = poly(hand, 2, 4); gone = np.maximum(poly(plant, 4, 20), poly(hand, 5, 22))[..., None]; earth = sew(a, [(10, 815, 1660, 935)], 72) * .62; side = sm(xx, 1330 * K, 1400 * K)[..., None]; rows = shift(a, -705) * (1 - side) + shift(a, -1000) * side; low = sm(yy, 455 * K, 500 * K)[..., None]; s.bg = a * (1 - gone) + (rows * (1 - low) + earth * low) * gone; s.a = a; s.g = green(a)[..., None]; s.grey = dull(a) * .92
-        s.band = sm(yy + 22 * noise(81, 40), 470 * K, 560 * K); s.n = noise(82, 30); s.c = dist(700, 640, 1.9, 1); s.hc = dist(860, 470); s.wind = sm(yy, 510 * K, 560 * K) * sm(735 * K - yy, 0, 120 * K); s.pull = noise(83, 7)
+        skin = blur(sm(a[..., 0] / np.maximum(a[..., 1], 1), 1.30, 1.42) * sm(a[..., 0], 70, 110), 2.) * sm(566 * K - yy, 0, 8 * K); s.pl = poly(plant, 1.6, 3) * (1 - np.clip(2 * skin, 0, 1)); hd = poly(hand, 2, 4); gone = np.maximum(poly(plant, 4, 20), poly(hand, 5, 22))[..., None]
+        earth = sew(a, [(10, 815, 1660, 935)], 72) * .62; side = sm(xx, 1330 * K, 1400 * K)[..., None]; rows = shift(a, -705) * (1 - side) + shift(a, -1000) * side; low = sm(yy, 455 * K, 500 * K)[..., None]; fill = rows * (1 - low) + earth * low; near = (1 - np.clip(gone * 1.5, 0, 1)) * (1 - np.clip(green(a) * 2, 0, 1))[..., None]; lum = lambda v, k: blur(v * k, 60) / np.maximum(blur(k[..., 0], 60), 1e-3)[..., None]; fill = fill * np.clip(lum(a, near) / np.maximum(blur(fill, 60), 3), .3, 1.4); s.bg = a * (1 - gone) + fill * gone; s.a = a; s.g = green(a)[..., None]; s.grey = dull(a) * .92
+        U = s.UP; cloth = sew(a, [(1560, 5, 1668, 150)], 72, 5); top = np.zeros((U, W), np.uint8); q = np.int32(np.float32([(1222, 0), (1420, -U / K), (1690, -U / K), (1690, 0)]) * K + (0, U)); cv2.fillPoly(top, [q], 255); top = blur(top.astype(np.float32) / 255, 1.5); edge = np.zeros((U, W), np.uint8); cv2.line(edge, tuple(map(int, q[0])), tuple(map(int, q[1])), 255, 7, cv2.LINE_AA); e = blur(edge.astype(np.float32) / 255, 1.2)[..., None]
+        s.src = np.vstack([cloth[:U] * (1 - .8 * e), a]); s.hd = np.vstack([np.maximum(top, e[..., 0]), hd]); s.free = blur(cv2.dilate(s.pl, np.ones((9, 9), np.uint8)), 1.2); pts = [(744, 400), (799, 400), (797, 440), (801, 480), (801, 520), (786, 528), (772, 505), (757, 480), (750, 445)]; fg = poly(pts, 1.5); ln = np.zeros((H, W), np.uint8)
+        for q in ([(746, 405), (750, 445), (757, 480), (772, 506)], [(799, 405), (797, 440), (801, 480), (801, 520)]): cv2.polylines(ln, [np.int32(np.float32(q) * K)], False, 255, 5, cv2.LINE_AA)
+        k = (fg * s.free)[..., None]; s.whole = s.src.copy(); s.whole[U:] = a * (1 - k) + shift(a, 0, -75) * (1 - .85 * blur(ln.astype(np.float32) / 255, 1.)[..., None]) * k; s.free = s.free * (1 - fg)        # the finger, whole, while it has no leaf in front of it
+        s.pull = noise(83, 7); s.wind = sm(yy, 510 * K, 560 * K) * sm(735 * K - yy, 0, 120 * K)                    # the sleeve goes on above the picture
     def __call__(s, t):
-        up = ramp(t, at(7, 5.55), at(7, 6.05)); d = s.D * (1 - up) - 7 * math.sin(math.pi * np.clip((t - at(7, 5.35)) / .3, 0, 1)) * -1; h = ramp(t, at(7, 4.75), at(7, 5.4)); q = sway(t, s.wind, 4.2, 1.6); a = bend(s.bg, q, 0) * (1 - .85 * (1 - up) * sm(220 * K - yy, 0, 200 * K) * sm(xx, 1050 * K, 1200 * K))[..., None]; mv = lambda m: cv2.warpAffine(m, np.float32([[1, 0, 0], [0, 1, d * K]]), (W, H), borderMode=cv2.BORDER_REFLECT)
-        soil = (1 - sm(yy + 4 * s.pull, 696 * K, 712 * K) * (1 - .0 * up))[..., None]; g = ramp(t, at(7, 5.95), at(7, 6.55)); src = s.a * (1 - s.g * s.pl[..., None] * g) + s.grey * .62 * s.g * s.pl[..., None] * g; src = mv(src); p, m = mv(s.pl)[..., None] * soil, (mv(s.hd) * sm(yy, d * K - 1, d * K + 150 * (1 - up) + 1))[..., None] * h; a = a * (1 - m) + src * m; a = a * (1 - p) + src * p
+        up = ramp(t, at(7, 5.55), at(7, 6.05)); come = 1 - ramp(t, at(7, 4.0), at(7, 5.25)); d = s.D * (1 - up); q = sway(t, s.wind, 4.2, 1.6); a = bend(s.bg, q, 0); mv = lambda m, x, y: cv2.warpAffine(m, np.float32([[1, 0, x * K], [0, 1, y * K]]), (W, H), borderValue=0)
+        soil = (1 - sm(yy + 4 * s.pull, 696 * K, 712 * K))[..., None]; g = ramp(t, at(7, 5.95), at(7, 6.55)); pl = s.pl[..., None]; src = s.a * (1 - s.g * pl * g) + s.grey * .80 * s.g * pl * g
+        if come < 1: x, y = 760 * come, d - 560 * come - s.UP / K; m = (mv(s.hd, x, y) * (1 - mv(s.free, x, y + s.UP / K) * sm(come, 0, .03)))[..., None]; e = float(sm(come, 0, .03)); a = a * (1 - m) + mv(s.src * (1 - e) + s.whole * e, x, y) * m
+        sw = q * (1 - up) * float(come > 0) * come; p = mv(s.pl, 0, d)[..., None] * soil; a = a * (1 - p) + mv(src, 0, d) * p
         for i in range(16):                                      # crumbs of earth
             r = np.random.default_rng(i); u = t - at(7, 5.7) - r.uniform(0, .5)
             if 0 < u < .5: x, y = P(822 + r.uniform(-24, 24), 640 + s.D * .4 * (1 - up)); cv2.circle(a, (int(x + 40 * u * r.uniform(-1, 1)), int(y + 420 * u * u)), int(r.integers(2, 5)), [float(v) for v in rgb(92, 58, 38) * r.uniform(.6, 1.2)], -1, cv2.LINE_AA)
-        L = s.band * sm(200 + 1500 * ramp(t, s.on, at(7, 1.6)) - s.c + 60 * s.n, 0, 400); L = np.maximum(L, sm(900 * h - s.hc + 60 * s.n, 0, 420) * h); return a * (.06 + .94 * L)[..., None]
+        return a
 # ---------------------------------------------------------------- 7b. the whole field prospers
 class S7b:
     on = at(7, 6.72)
@@ -130,26 +138,30 @@ class S7b:
 class S8:
     on = at(8, .72); X = (163, 378, 603, 811, 1027, 1256, 1483)
     def __init__(s):
-        s.a = load('M08'); s.b = [np.clip(1.5 * np.exp(-((xx / K - x) / 98) ** 4 - ((yy / K - 778) / 74) ** 4), 0, 1) for x in s.X]; s.hearth = dist(1140, 630); s.f = blob(1140, 625, 90, 34) * sm(672 * K - yy, 0, 20); s.st = np.maximum.reduce([blob(603, 672, 48, 62), blob(790, 690, 40, 40), blob(1015, 668, 48, 62), .55 * blob(1165, 395, 42, 52)]); s.n = noise(101, 30); s.w = blob(805, 750, 330, 130); s.home = dist(810, 780)
+        s.a = load('M08'); a = s.a; s.hearth = dist(1140, 630); s.f = blob(1140, 625, 90, 34) * sm(672 * K - yy, 0, 20); s.st = np.maximum.reduce([blob(603, 672, 48, 62), blob(790, 690, 40, 40), blob(1015, 668, 48, 62), .55 * blob(1165, 395, 42, 52)]); s.b = [np.clip(1.5 * np.exp(-((xx / K - x) / 98) ** 4 - ((yy / K - 778) / 74) ** 4), 0, 1) for x in s.X]
+        n = np.floor((yy / K - 700) / 38); v = (yy / K - 700) % 38; v = np.where(n % 2 == 0, v, 38 - v) + 867; fill = cv2.remap(a, (xx + n * 83 * K * np.where(xx < W / 2, 1, -1) + 0 * yy).astype(np.float32), (v * K + 0 * xx).astype(np.float32), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)        # the boards under the row, turned over
+        s.sp = [poly([(x - 100, 706), (x + 100, 706), (x + 104, 800), (x + 70, 852), (x - 70, 852), (x - 104, 800)], 6) for x in s.X]; hole = np.maximum.reduce([s.sp[i] for i in (0, 1, 5, 6)]); every = np.maximum.reduce(s.sp); w = sm(yy, 690 * K, 712 * K) * (1 - every); low = lambda v, k: (lambda n, d: n / np.maximum(d, 1e-4)[..., None])(cv2.resize(blur(cv2.resize(v * k[..., None], (W // 8, H // 8)), 9), (W, H)), cv2.resize(blur(cv2.resize(k, (W // 8, H // 8)), 9), (W, H)))
+        fill = low(a, w) * np.clip(fill / np.maximum(blur(fill, 40), 6), .1, 2.8); s.bare = a * (1 - hole[..., None]) + fill * hole[..., None]; s.T = strokes(lambda x, y: x * 0 + y / 9000, np.full((H, W), -.5, np.float32), n=16000, L=70, wd=16, jit=.09, seed=14); s.T -= np.percentile(s.T, .5)
     def __call__(s, t):
-        dx, dy = fire(t, s.f, 7); u, v = fire(t * .42, s.st, 7); a = bend(s.a, dx + u, dy + .5 * v) * glow(t, s.hearth, 560, 8); D = 0.
-        for j, i in enumerate((0, 6, 1, 5)): D = np.maximum(D, s.b[i] * ramp(t, at(8, 2.62 + .24 * j), at(8, 3.05 + .24 * j)))
-        g = 1.
+        b = s.a
+        for j, i in enumerate((0, 6, 1, 5)):
+            u = t - at(8, 2.60 + .26 * j)
+            if u > 0: k = (sm(u * 1.1 - s.T, 0, .10) * sm(s.sp[i], 0, .02))[..., None]; b = b * (1 - k) + s.bare * k
+        dx, dy = fire(t, s.f, 7); u, v = fire(t * .42, s.st, 7); a = bend(b, dx + u, dy + .5 * v) * glow(t, s.hearth, 560, 8); g = 1.
         for i, w in ((2, 4.66), (3, 4.92), (4, 5.20)): g = g + s.b[i] * (.13 * ramp(t, at(8, w) - .08, at(8, w) + .18))
-        house = ramp(t, at(8, 5.7), at(8, 6.5)); dim = ramp(t, at(8, 2.6), at(8, 3.8)) * (1 - house); L = (1 - .26 * dim * sm(s.home + 60 * s.n, 300, 700)) * (1 + .16 * house); a = a * (L * g)[..., None]; q = (D * .90)[..., None]; return a * (1 - q) + moon(a, .30) * q
+        return a * ((1 + .14 * ramp(t, at(8, 5.7), at(8, 6.5))) * g)[..., None]
 # ---------------------------------------------------------------- 9. the parents
 class S9:
     on = at(9, -.12)
-    def __init__(s): s.a = load('M09'); s.n = noise(111, 40); s.low = dist(840, 1080, 1.25, 1); s.eyes = np.maximum.reduce([ell(603, 430, 34, 14), ell(690, 437, 22, 12), ell(1032, 497, 34, 15), ell(1128, 497, 32, 14)])
-    def __call__(s, t):
-        r = 420 + 1050 * ramp(t, s.on + .1, at(9, 1.0)) - 520 * ramp(t, at(9, 2.0), at(9, 2.85)); L = sm(r - s.low + 70 * s.n + 60 * (flick(t * 1.2, 9) - 1) * 8, 0, 460); a = s.a * (.05 + .95 * L)[..., None] * (1 + (flick(t, 9) - 1) * 3.2); return a * (1 + .18 * s.eyes * ramp(t, at(9, .3), at(9, .8)))[..., None]
+    def __init__(s): s.a = load('M09'); s.low = dist(840, 1000); s.eyes = np.maximum.reduce([ell(603, 430, 34, 14), ell(690, 437, 22, 12), ell(1032, 497, 34, 15), ell(1128, 497, 32, 14)])
+    def __call__(s, t): f = (flick(t, 9) - 1) * (1.4 + 2.6 * np.exp(-(s.low / 760) ** 2)); return s.a * (1.02 + f + .20 * s.eyes * ramp(t, at(9, 1.2), at(9, 1.9)))[..., None]
 # ---------------------------------------------------------------- 10. behind every window
 class S10:
     on = at(10, -.12); T = (6.36, 6.58, 6.80, 7.02, 7.36, 7.72)
     def __init__(s):
         s.a = load('M10r'); w = [[(627, 402), (694, 392), (694, 498), (627, 496)], [(721, 390), (785, 382), (785, 505), (721, 502)], [(822, 374), (900, 364), (900, 509), (822, 506)], [(957, 354), (1054, 343), (1054, 524), (957, 521)], [(1126, 336), (1266, 322), (1266, 539), (1126, 533)], [(1397, 278), (1616, 243), (1616, 552), (1397, 545)]]; ref = [(678, 635, 24, 55), (770, 660, 28, 62), (855, 745, 46, 135), (1008, 780, 58, 105), (1175, 855, 78, 100), (1460, 890, 90, 70)]
         s.w = [np.clip(np.maximum(poly(p, 1.6, 2), np.exp(-((xx / K - x) / a) ** 4 - ((yy / K - y) / b) ** 4) * sm(yy, 575 * K, 590 * K)), 0, 1) for p, (x, y, a, b) in zip(w, ref)]; s.far = np.maximum.reduce([poly(p, 2, 2) for p in ([(80, 395), (132, 395), (132, 476), (80, 476)], [(168, 408), (188, 408), (188, 464), (168, 464)], [(818, 282), (886, 270), (886, 316), (818, 322)], [(618, 332), (657, 326), (657, 358), (618, 362)])])
-        s.halo = [blob((p[0][0] + p[1][0]) / 2, (p[0][1] + p[2][1]) / 2, 1.2 * (p[1][0] - p[0][0]), .9 * (p[2][1] - p[0][1])) for p in w]; s.lamp = dist(349, 815); s.n = noise(121, 34); s.night = moon(s.a, .42); s.water = sm(yy, 580 * K, 600 * K) * sm(xx, 600 * K, 660 * K); s.all = np.maximum.reduce(s.w + [s.far]); s.face = dist(420, 260)
+        s.halo = [blob((p[0][0] + p[1][0]) / 2, (p[0][1] + p[2][1]) / 2, 1.2 * (p[1][0] - p[0][0]), .9 * (p[2][1] - p[0][1])) for p in w]; s.lamp = dist(349, 815); s.n = noise(121, 34); s.night = moon(s.a, .84); s.water = sm(yy, 580 * K, 600 * K) * sm(xx, 600 * K, 660 * K); s.all = np.maximum.reduce(s.w + [s.far]); s.face = dist(420, 260)
         s.hm = poly([(265, 60), (540, 60), (620, 560), (600, 941), (190, 941), (195, 600), (265, 330)], 14)
     def __call__(s, t):
         q = s.water * 2.2 * np.sin(yy * .16 + t * 2.4); a = bend(s.a, q, 0) * glow(t, s.lamp, 420, 10, 2.0); r = 170 + 800 * ramp(t, at(10, .05), at(10, 1.5)); L = sm(r - s.lamp + 50 * s.n, 0, 340) * (.45 + .55 * s.hm); up = [ramp(t, at(10, x), at(10, x) + .28) for x in s.T]; lit = np.maximum.reduce([w * u for w, u in zip(s.w, up)] + [s.far * up[2]]); amb = sum(.42 * h * u for h, u in zip(s.halo, up)) + .10 * sum(up) / 6
@@ -157,11 +169,11 @@ class S10:
 # ---------------------------------------------------------------- 11. the door slides open: one bundle, then two
 class S11:
     on = at(11, -.12); D = 352
-    def __init__(s): s.a = load('M11r'); s.lamp = dist(824, 385); s.f = blob(824, 378, 15, 36); s.n = noise(131, 24); s.door = sm(829 * K - yy, 0, 6); s.second = np.clip(1.25 * np.exp(-np.abs((xx / K - 1010) / 172) ** 3.4 - np.abs((yy / K - 640) / 118) ** 3), 0, 1); s.sill = sm(yy, 760 * K, 830 * K)
+    def __init__(s): s.a = load('M11r'); s.lamp = dist(824, 385); s.f = blob(824, 378, 15, 36); s.door = sm(829 * K - yy, 0, 6)
     def __call__(s, t):
-        o = ramp(t, at(11, .22), at(11, 1.75)); d = s.D * (1 - o); dx, dy = fire(t, s.f, 5); a = bend(s.a, dx, dy) * glow(t, s.lamp, 480, 11); v = ramp(t, at(11, 4.28), at(11, 4.95)); k = (s.second * (1 - v) * .93)[..., None]; a = a * (1 - k) + moon(a, .12) * k; a = a * (1 + .16 * s.second * v)[..., None]
-        l, r = shift(s.a, -d), shift(s.a, d); ml, mr = sm((486 + d) * K - xx, -1, 1), sm(xx - (1191 - d) * K, -1, 1); gap = ((1 - ml) * (1 - mr)); m = (np.maximum(ml, mr) * s.door)[..., None]; p = (l * ml[..., None] + r * mr[..., None]) * (.55 + .45 * o); a = a * (1 - m) + p * m; low = (1 - s.door)[..., None]; wide = blur(gap, 40)[..., None]; a = a * (1 - low) + a * (.22 + .78 * wide) * low
-        return a * (1 - ramp(t, END - 1.15, END - .1))
+        o1, o2 = ramp(t, at(11, .22), at(11, 1.6)), ramp(t, at(11, 3.95), at(11, 5.0)); d1, d2 = s.D * (1 - o1), s.D * (1 - o2); dx, dy = fire(t, s.f, 5); a = bend(s.a, dx, dy) * glow(t, s.lamp, 480, 11)
+        l, r = shift(s.a, -d1), shift(s.a, d2); ml, mr = sm((486 + d1) * K - xx, -1, 1), sm(xx - (1191 - d2) * K, -1, 1); m = (np.maximum(ml, mr) * s.door)[..., None]; a = a * (1 - m) + (l * ml[..., None] + r * mr[..., None]) * m
+        wide = blur((1 - ml) * (1 - mr), 46)[..., None]; low = (1 - s.door)[..., None]; a = a * (1 - low) + (a * wide + dull(s.a) * .62 * (1 - wide)) * low; return a * (1 - ramp(t, END - 1.15, END - .1))
 SC = [S1, S2, S3, S4, S5, S6, S7, S7b, S8, S9, S10, S11]
 CUTS = [(1130, 300), (499, 510), (400, 800), (700, 150), (1392, 120), (420, 640), (836, 900), (1140, 620), (840, 900), (349, 815), (840, 400)]
 if __name__ == '__main__':

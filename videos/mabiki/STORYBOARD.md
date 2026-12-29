@@ -6,6 +6,7 @@
 
 - **Nothing violent is ever shown.** A newborn is always a closed bundle of cream cloth. The act itself is a lamp that goes out, black, and silence.
 - **The first face.** We see a baby's face for the first time in clip 32, when the family has decided to keep the child.
+- **No dark patch laid over a picture.** Things change because something real happens: a lamp goes out, a door opens, a hand comes in, chalk is wiped away. The rest of the picture stays in full view.
 - **One colour, green, for the seedlings only.** A seedling stands for a child. When one is pulled up, its green goes out.
 - **The circle around the bundle** opens the film (M01), returns in a rich house (M64) and comes back by day (M86).
 - **Bright pictures** between the night ones: M02, M05, M07b, M44, M63, M71, M81.
@@ -43,7 +44,7 @@ What the practice was, and the farming word that explains it.
 
 - **Voice** (clip 3, 7.1 s): « Dans l'est du pays, l'une des régions les plus touchées, peut-être une vie sur trois s'achevait ainsi, selon l'estimation d'un historien. »
 - **We see:** Three identical straw baby baskets in a row, each lit by its own small lamp.
-- **It moves:** The three lamps burn. On « une vie sur trois », the third one goes out and its basket stays in the dark.
+- **It moves:** The three lamps burn. On « une vie sur trois », the third one goes out in a thread of smoke. Its basket stays in full view, without its warm colour.
 
 ### No new picture. The map
 
@@ -55,7 +56,7 @@ What the practice was, and the farming word that explains it.
 
 - **Voice** (clip 5, 5.8 s): « Ces parents n'étaient pourtant pas incapables d'aimer leurs enfants. Leur geste obéissait à une autre logique. »
 - **We see:** The family in daylight on the veranda: the father carries his small daughter on his back, the mother ties her son's hair.
-- **It moves:** Sunlight and moving leaves. On « une autre logique », the family falls into shade and the field behind them turns green.
+- **It moves:** Sunlight and moving leaves. On « une autre logique », the field behind them turns green. The family stays in full light.
 
 ### M06. The word
 
@@ -68,7 +69,7 @@ What the practice was, and the farming word that explains it.
 
 - **Voice** (clip 7, 8.6 s): « Quand de jeunes plants poussent trop près les uns des autres, ils manquent de place pour grandir. Il faut donc en arracher certains, pour que tout le champ prospère. »
 - **We see:** Very close to the ground: crowded seedlings, and a hand that pulls one out.
-- **It moves:** The hand lifts one seedling on « arracher », and its green goes out between the fingers.
+- **It moves:** The hand comes in from the corner and lifts one seedling on « arracher », and its green goes out between the fingers.
 
 ### M07b. The whole field prospers
 
@@ -80,7 +81,7 @@ What the practice was, and the farming word that explains it.
 
 - **Voice** (clip 8, 7.3 s): « On appliquait le même raisonnement à la famille. Avec moins d'enfants, on pouvait mieux élever chacun d'eux, et toute la maison en profitait. »
 - **We see:** Seven wooden bowls in a row by the hearth, the mother's ladle above them.
-- **It moves:** At first light falls on all seven. It leaves four of them, and the three others steam in the warm light.
+- **It moves:** Four empty bowls are wiped away like chalk, one by one. The three that are left steam in the firelight.
 
 ### M09. The parents
 
@@ -126,7 +127,7 @@ Who chose, who weighed in, and what happened that night.
 
 - **Voice** (clip 14, 5.0 s): « Les voisins eux-mêmes pouvaient donc faire pression sur un couple pour qu'il ne garde pas son enfant. »
 - **We see:** In grey daylight, two neighbours talk to the couple at their gate. The mother holds her round belly.
-- **It moves:** The neighbours' long shadows slide forward until they cover the couple.
+- **It moves:** The neighbours lean closer to each other over the gate, and dry leaves blow between them and the couple.
 
 ### M15. A load for the village
 
@@ -156,7 +157,7 @@ Who chose, who weighed in, and what happened that night.
 
 - **Voice** (clip 19, 5.8 s): « La sage-femme avait ainsi deux rôles opposés : mettre l'enfant au monde et, si on le lui demandait, lui ôter la vie. »
 - **We see:** The midwife faces us and holds out her two open hands.
-- **It moves:** Light on one hand for « mettre au monde ». It passes to the other, and goes out, on « ôter la vie ».
+- **It moves:** A small flame stands in one palm for « mettre au monde ». It leans across to the other palm, and only smoke is left on « ôter la vie ».
 
 ### M20. Alone
 
@@ -174,7 +175,7 @@ Who chose, who weighed in, and what happened that night.
 
 - **Voice** (clip 22, 8.2 s): « Le plus souvent, le nouveau-né était étouffé ou étranglé. Dans d'autres cas, on le laissait mourir faute de soins, sans couverture, sans nourriture et sans eau. »
 - **We see:** An empty room: a folded blanket, a bowl, a water jug, a lamp.
-- **It moves:** Black and silence on the first sentence. Then blanket, bowl and jug go dark one by one, on their words. The act itself is never shown.
+- **It moves:** Black and silence on the first sentence. Then the blanket, the bowl and the jug are wiped away like chalk, one by one, on their words. The act itself is never shown.
 
 ### M23. The rich man's gate
 
@@ -190,7 +191,7 @@ No funeral, the river, the floor of the house.
 
 - **Voice** (clip 24, 3.4 s): « Après un mabiki, il n'y avait généralement pas de funérailles. »
 - **We see:** A small village cemetery at dusk, a lamp and incense before each stone, and one bare patch of ground.
-- **It moves:** The lamps light up one after another. The bare patch stays dark.
+- **It moves:** The lamps light up one after another. No lamp comes to the bare patch.
 
 ### M25. The river
 
@@ -338,7 +339,7 @@ The small family as the good family.
 
 - **Voice** (clip 46, 8.3 s): « La mortalité infantile était déjà élevée. Aux yeux de ces parents, élever un enfant qui risquait de mourir jeune revenait à perdre des ressources précieuses. »
 - **We see:** Five pairs of children's straw sandals on a doorstep, from the largest to the smallest.
-- **It moves:** The two smallest pairs fade like chalk being wiped off.
+- **It moves:** The two smallest pairs are wiped away like chalk.
 
 ## Act 6. Les signes (clips 47 to 57, 1 min 15, 11 pictures)
 
@@ -461,7 +462,7 @@ The women who were paid, and a reason that was not only poverty.
 - **Voice** (clip 65, 7.0 s): « Les enfants étaient un investissement. Ce qui rendait cet acte moral à leurs yeux, c'était son but : la survie et la réussite de la maison. »
 - **Voice** (clip 66, 3.0 s): « L'essentiel n'était pas l'individu, mais la maisonnée. »
 - **We see:** A great thatched house at night, seen from the front, the family standing before it.
-- **It moves:** The people darken one after another. The house stays lit on « maisonnée ».
+- **It moves:** The people walk in through the door one after another. Every window of the house lights up on « maisonnée ».
 
 ## Act 8. Gouo Djou et les ancêtres (clips 67 to 80, 1 min 33, 13 pictures)
 
@@ -538,7 +539,7 @@ The Chinese tale, then the duty to the dead.
 
 - **Voice** (clip 78, 4.4 s): « Une famille trop pauvre pour les payer manquait à ses devoirs envers ses ancêtres. »
 - **We see:** M74 returns. No new image.
-- **It moves:** The rows of ancestors go out one by one.
+- **It moves:** The rows of ancestors are wiped away like chalk, the farthest first.
 
 ### M79. The great ceremony
 
