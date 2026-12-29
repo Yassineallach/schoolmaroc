@@ -117,7 +117,7 @@ func _describe() -> void:
 			line = _count(spot.x)
 		else:
 			var id: String = Catalog.levels(spot.x)[spot.y].id
-			line = "Solved in %d moves" % Progress.best(id) if Progress.is_solved(id) else "Not solved yet"
+			line = Kit.solved_in(Progress.best(id)) if Progress.is_solved(id) else "Not solved yet"
 	elif here >= 0:
 		title = Catalog.WORLDS[here].name
 		line = _count(here)

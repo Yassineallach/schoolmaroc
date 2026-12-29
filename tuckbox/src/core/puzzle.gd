@@ -54,6 +54,8 @@ class Travel:
 	var changed_room := false
 	var jumped := false  # went through a paradox, so there is no continuous zoom
 	var turned := false  # came out mirrored compared with the old room
+	var from_room: int
+	var into: PackedInt32Array  # the boxes it went into on the way, outermost first
 
 
 ## What one step did, for animation and sound.
@@ -92,6 +94,7 @@ var _eps_of := {}
 var _spawn := {}  # box -> where a paradox makes it appear
 var _start: Array[Vector3i] = []
 var _history: Array = []
+var _skipped := 0  # moves made before a half-played level was picked up again
 var _future: Array = []
 var _chain: PackedInt32Array
 var _outcome: Outcome
@@ -185,8 +188,16 @@ func can_redo() -> bool:
 	return not _future.is_empty()
 
 
+## How many moves it took to get here from the start, not counting what a restart threw away.
 func move_count() -> int:
-	return _history.size()
+	var from := begun_at()
+	var moves := _history.size() - from
+	return moves + _skipped if from == 0 and moves > 0 else moves
+
+
+## How many places are remembered from before it last stood at the start.
+func begun_at() -> int:
+	return _history.size() if snapshot() == _start else maxi(_history.rfind(_start), 0)
 
 
 func undo() -> bool:
@@ -263,6 +274,7 @@ class _Trip:
 	var frame: Vector3
 	var visited: Array[Vector4i] = []  # room, direction, along
 	var loops := PackedInt32Array()  # the rooms each endless way in came back to
+	var into := PackedInt32Array()  # the boxes it went into
 	var changed := false
 	var jumped := false
 
@@ -272,6 +284,7 @@ class _Trip:
 			trip.set(field, get(field))
 		trip.visited = visited.duplicate()
 		trip.loops = loops.duplicate()
+		trip.into = into.duplicate()
 		return trip
 
 	## Going through the side of a mirrored box swaps left and right.
@@ -416,6 +429,7 @@ func _enter(e: int, o: int, at: Vector3, trip: _Trip) -> int:
 		return STUCK
 	trip.rect = _inward(trip.rect, at, rooms[inner].size, is_flipped(o))
 	trip.frame = _inward(trip.frame, at, rooms[inner].size, is_flipped(o))
+	trip.into.push_back(o)
 	if is_flipped(o):
 		trip.turn()
 	if trip.has_been(inner):
@@ -512,6 +526,8 @@ func _place(e: int, trip: _Trip) -> void:
 	travel.changed_room = trip.changed
 	travel.jumped = trip.jumped
 	travel.turned = trip.flip
+	travel.from_room = pos[e].x
+	travel.into = trip.into
 	pos[e] = trip.to
 	if trip.flip and boxes[e].turns():
 		flips ^= 1 << e
@@ -612,8 +628,10 @@ func _appear(known: Dictionary, b: int, degree: int, void_room: int) -> void:
 
 
 ## Pick up a half-played level. Undo leads back to the start. Places held before
-## version 0.4 list the boxes only.
-func resume(held: Array[Vector3i]) -> void:
+## version 0.4 list the boxes only, and before 0.15.1 nobody noted how many moves had been
+## made. Those count as a whole solution, so they never pass for a short one.
+func resume(held: Array[Vector3i], moves := 0) -> void:
+	_skipped = maxi((moves if moves > 0 else solution.length()) - 1, 0)
 	_history = [_start.duplicate()]
 	_future.clear()
 	var shot := held.duplicate()

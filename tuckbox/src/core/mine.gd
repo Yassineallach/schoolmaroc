@@ -57,8 +57,16 @@ static func keep(id: String, contents: String, own := true, known := "") -> Stri
 		file.set_value(id, "solved", false)
 	file.set_value(id, "text", contents)
 	file.set_value(id, "own", own)
-	file.save(path)
+	_save()
 	return id
+
+
+## Beside the old file first, so a crash never leaves half a save.
+static func _save() -> void:
+	if _file.save(path + ".new") == OK:
+		DirAccess.rename_absolute(path + ".new", path)
+	else:
+		push_warning("Could not save the puzzles")
 
 
 static func _without_title(contents: String) -> String:
@@ -66,8 +74,9 @@ static func _without_title(contents: String) -> String:
 
 
 static func remove(id: String) -> void:
-	_load().erase_section(id)
-	_file.save(path)
+	if _load().has_section(id):
+		_file.erase_section(id)
+		_save()
 
 
 ## The player has solved one of these with these moves. The shortest way so far is kept, for hints.
@@ -79,7 +88,7 @@ static func solved(played: Dictionary, route: String) -> void:
 	if route != "" and route.length() <= Draft.LONGEST_SOLUTION and (solution(id) == "" or route.length() < solution(id).length()):
 		_file.set_value(id, "solution", route)
 		played.solution = route
-	_file.save(path)
+	_save()
 	if is_own(id):
 		Progress.earn(PackedStringArray(["maker"]))
 
@@ -107,4 +116,13 @@ static func take_in(pasted: String) -> Array:
 	var lines := contents.split("\n", false)
 	lines[0] = "level new"
 	var kept := Array(lines).filter(func(line: String) -> bool: return not line.begins_with("solution"))
-	return [keep("", "\n".join(kept) + "\n", false, known), ""]
+	var new := "\n".join(kept) + "\n"
+	for id in ids():
+		if text(id).get_slice("\n", 1) == new.get_slice("\n", 1) and _body(text(id)) == _body(new):
+			return ["", "You have that one already."]
+	return [keep("", new, false, known), ""]
+
+
+## All but the first line, which holds the id, and the title.
+static func _body(contents: String) -> String:
+	return _without_title(contents.substr(contents.find("\n") + 1))

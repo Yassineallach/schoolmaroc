@@ -47,6 +47,7 @@ var _sheet: PanelContainer
 var _shade: ColorRect
 var _name: LineEdit
 var _past: Array[Draft] = []
+var _before: Draft  # as it was when the finger came down, until something changes
 
 
 func _ready() -> void:
@@ -191,6 +192,8 @@ func _changed() -> void:
 		_tabs[r].set_pressed_no_signal(r == room)
 		_tabs[r].accessibility_name = "The big room" if r == "O" else "Room %s" % r if draft.sizes.has(r) else "Add room %s" % r
 		_tabs[r].queue_redraw()
+	if _past.size() > 100:
+		_past.pop_front()
 	_undo.disabled = _past.is_empty()
 	_smaller.disabled = draft.sizes[room] <= (3 if room == "O" else 1)
 	_bigger.disabled = draft.sizes[room] >= Draft.LARGEST
@@ -200,8 +203,6 @@ func _changed() -> void:
 
 func _remember() -> void:
 	_past.push_back(draft.copy())
-	if _past.size() > 100:
-		_past.pop_front()
 
 
 func undo() -> void:
@@ -230,8 +231,12 @@ func _on_touched(at: Vector2i, first: bool) -> void:
 		_show_room(thing.room)
 		return
 	if first:
-		_remember()
+		_before = draft.copy()
+	var was := draft.to_text(id)
 	var words := _apply(cell, thing)
+	if _before and draft.to_text(id) != was:  # one undo takes back a whole line
+		_past.push_back(_before)
+		_before = null
 	if words != "":
 		_say(words)
 	Sound.play("push" if first else "step", -8.0)
@@ -241,6 +246,8 @@ func _on_touched(at: Vector2i, first: bool) -> void:
 ## Do what the chosen tool does to a cell. Returns something to say about it, or "".
 func _apply(cell: Vector3i, thing: Draft.Thing) -> String:
 	var box := thing and thing.kind in ["room", "twin"]
+	if thing == null and draft.things.size() >= Draft.MOST_BOXES and (_tool in ["player", "block", "stubborn", "endless"] or _tool.begins_with("room ")):
+		return "There is room for %d boxes, and that is all of them." % Draft.MOST_BOXES
 	match _tool:
 		"wall":
 			draft.clear(cell)
@@ -356,6 +363,7 @@ func _make_sheet() -> void:
 	_name = LineEdit.new()
 	_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_name.max_length = Draft.LONGEST_TITLE
+	_name.select_all_on_focus = true  # the first thing typed takes the place of "My puzzle"
 	_name.custom_minimum_size.y = Kit.TOUCH
 	_name.accessibility_name = "Name of the puzzle"
 	_name.text_submitted.connect(func(_to: String) -> void: _close_sheet())

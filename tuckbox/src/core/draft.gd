@@ -268,6 +268,8 @@ func trouble() -> String:
 				return "A box leads to a room that is not there."
 		if thing.kind in ["twin", "endless"] and not _real(thing.room):
 			return "Box %s is only there as a twin or an endless box. Put in the box itself too." % thing.room
+	if LevelFile.build(LevelFile.parse(to_text("x"))[0]).is_solved():
+		return "It is solved before it begins. Move something off its place."
 	return ""
 
 

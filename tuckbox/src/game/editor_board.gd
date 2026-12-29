@@ -23,6 +23,8 @@ func _ready() -> void:
 func show_draft(p: Puzzle, which: int) -> void:
 	puzzle = p
 	room = which
+	if _cursor.x >= 0:
+		_cursor = _cursor.min(Vector2i.ONE * (_cells() - 1))  # the room may have shrunk
 	if p.boxes.is_empty() or p.boxes[p.who[0]].kind != Puzzle.Kind.PLAYER and not p.boxes[p.who[0]].eyes:
 		p.who = PackedInt32Array([-1, -1])
 	scheme = Catalog.scheme_of(p.id)

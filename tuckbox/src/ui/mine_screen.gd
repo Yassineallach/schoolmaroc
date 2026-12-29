@@ -13,6 +13,7 @@ var _news: Label
 var _plate: PanelContainer
 var _scroll: ScrollContainer
 var _asking := ""  # the puzzle that is about to be thrown away
+var _last := ""  # the one that was last asked about
 
 
 func _ready() -> void:
@@ -69,6 +70,9 @@ func free_spot() -> Vector3:
 
 
 func _fill() -> void:
+	var down := _scroll.scroll_vertical
+	var focused := get_viewport().gui_get_focus_owner()
+	var had_focus := focused != null and _scroll.is_ancestor_of(focused)
 	for child in _scroll.get_children():
 		_scroll.remove_child(child)
 		child.queue_free()
@@ -84,6 +88,26 @@ func _fill() -> void:
 		none.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		list.add_child(none)
 	_layout()
+	_settle.call_deferred(down, had_focus)
+
+
+## The list is made anew after every change. Stay where it was, and keep the focus in it.
+func _settle(down: int, had_focus: bool) -> void:
+	if had_focus:
+		var next := _button_in(_scroll, "Keep " if _asking != "" else "Delete ")
+		(next if next else _new).grab_focus(true)
+	await get_tree().process_frame
+	_scroll.scroll_vertical = down
+
+
+func _button_in(from: Node, verb: String) -> Button:
+	for child in from.get_children():
+		if child is Button and child.accessibility_name.begins_with(verb) and child.get_meta("id") == _last:
+			return child
+		var found := _button_in(child, verb)
+		if found:
+			return found
+	return null
 
 
 func _row(id: String) -> Control:
@@ -107,7 +131,7 @@ func _row(id: String) -> Control:
 	var title := Kit.label(level.title, 34, true)
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	half.add_child(title)
-	var about := "Not finished" if not ready_to_play else "Solved in %d moves" % Mine.solution(id).length() if Mine.is_solved(id) and Mine.solution(id) != "" else "Solved" if Mine.is_solved(id) else "Not solved yet"
+	var about := "Not finished" if not ready_to_play else Kit.solved_in(Mine.solution(id).length()) if Mine.is_solved(id) else "Not solved yet"
 	if not Mine.is_own(id):
 		about += ", sent to you"
 	half.add_child(Kit.label(about, 26))
@@ -136,6 +160,7 @@ func _small(text: String, id: String, verb: String, action: Callable, primary :=
 	var b := Kit.button(text, action, primary)
 	b.add_theme_font_size_override("font_size", 28)
 	b.accessibility_name = "%s %s" % [verb, Mine.level(id).title]
+	b.set_meta("id", id)
 	return b
 
 
@@ -155,6 +180,7 @@ func _picture(level: Dictionary, playable: bool) -> Control:
 
 
 func _ask(id: String) -> void:
+	_last = id if id != "" else _asking
 	_asking = id
 	_fill()
 

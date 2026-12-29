@@ -32,7 +32,7 @@ var _hint_words: Label
 var _hint_go: Button
 var _hint_do := Callable()  # what the button under the hint does
 var _route := ""  # moves the game is making for the player
-var _helped := false
+var _helped_at := 0  # how many places were remembered after the last move the game made
 
 
 func _ready() -> void:
@@ -79,8 +79,8 @@ func open_level() -> void:
 	puzzle = LevelFile.build(level())
 	var held := Progress.held_place(puzzle.id)
 	if puzzle.can_resume(held):
-		_helped = Progress.held_with_help(puzzle.id)
-		puzzle.resume(held)
+		puzzle.resume(held, Progress.held_moves(puzzle.id))
+		_helped_at = 1 if Progress.held_with_help(puzzle.id) else 0
 	done = false
 	_queued = -1
 	_covered = puzzle.covered_count()
@@ -101,8 +101,10 @@ func refresh() -> void:
 	board.shapes = Progress.shapes
 	board.calm = Progress.calm
 	board.pace = Progress.pace()
-	_layout()
 	_refresh()
+	_layout()  # after what comes and goes, since the hint sits below the title
+	if _route != "" and not board.is_animating():
+		_follow()  # the menu came in between
 
 
 func hold_place() -> void:
@@ -111,7 +113,7 @@ func hold_place() -> void:
 	if done or puzzle.move_count() == 0:
 		Progress.drop_place()
 	else:
-		Progress.hold_place(puzzle.id, puzzle.snapshot(), _helped)
+		Progress.hold_place(puzzle.id, puzzle.snapshot(), puzzle.move_count(), was_helped())
 
 
 # ---- layout ---------------------------------------------------------------------
@@ -146,7 +148,7 @@ func _center_solved() -> void:
 
 
 func _place_hint() -> void:
-	_hint_box.position = _plate.position + Vector2(0, _plate.size.y + GAP)
+	_hint_box.position = _plate.position + Vector2(0, _plate.size.y + GAP if _plate.visible else 0.0)
 
 
 func free_spot() -> Vector3:
@@ -273,8 +275,10 @@ func _travel_back(change: Callable) -> void:
 	if done or paused:
 		return
 	_drop_hint()
-	board.finish_now()
 	_queued = -1
+	board.finish_now()
+	if done:
+		return  # that was the last move, and it has just been solved
 	var before := puzzle.snapshot()
 	if not change.call():
 		return
@@ -298,7 +302,7 @@ func _refresh() -> void:
 		button.visible = not done
 	for button in _pad:
 		button.visible = Progress.arrows and not done
-	_plate.visible = not done
+	_plate.visible = not done and not (_hint_box.visible and Progress.arrows)  # there is no room for both
 
 
 # ---- hints ----------------------------------------------------------------------
@@ -310,10 +314,10 @@ func hint() -> void:
 	if _hint_box.visible:
 		_hint_do.call()
 		return
+	_queued = -1
 	board.finish_now()
 	if done:
 		return
-	_queued = -1
 	_guide_for = 0.0
 	_guide = Guide.new(level(), puzzle)
 	_guide.start()
@@ -339,7 +343,6 @@ func _tell(answer: Guide) -> void:
 		board.point_at(stretch.box)
 		_say(Guide.words(stretch), "Show me", func() -> void:
 			_drop_hint()
-			_helped = true
 			_route = stretch.moves
 			_follow())
 		return
@@ -348,7 +351,8 @@ func _tell(answer: Guide) -> void:
 		_say(words, "", Callable())
 		return
 	var moves := answer.back
-	_say("%s The last good place was %s ago." % [words, "1 move" if moves == 1 else "%d moves" % moves], "Go back there", func() -> void:
+	var where := "the start" if moves == puzzle.past().size() else "1 move ago" if moves == 1 else "%d moves ago" % moves
+	_say("%s The last good place was %s." % [words, where], "Go back there", func() -> void:
 		_travel_back(func() -> bool:
 			for i in moves:
 				puzzle.undo()
@@ -362,13 +366,16 @@ func _say(words: String, button: String, then: Callable) -> void:
 	_hint_do = then
 	Kit.fit(_hint_go, 32, _side.size.x - 84.0)
 	_hint_box.show()
+	_refresh()
 	Kit.set_wide(_hint_box, _side.size.x)
 	_place_hint()
 
 
 func _drop_hint() -> void:
 	_route = ""
-	_hint_box.hide()
+	if _hint_box.visible:
+		_hint_box.hide()
+		_plate.visible = not done
 	board.point_at(-1)
 	if _guide:
 		_guide.finish()
@@ -379,6 +386,12 @@ func _follow() -> void:
 	var d := Puzzle.DIR_NAMES.find(_route[0])
 	_route = _route.substr(1)
 	_walk(d)
+	_helped_at = puzzle.past().size()
+
+
+## Whether the game made some of the moves since the start.
+func was_helped() -> bool:
+	return _helped_at > puzzle.begun_at()
 
 
 # ---- the end of it --------------------------------------------------------------
@@ -388,7 +401,7 @@ func _finish() -> void:
 	release_all()
 	_drop_hint()
 	if own.is_empty():
-		Progress.mark_solved(puzzle.id, puzzle.move_count(), _helped)
+		Progress.mark_solved(puzzle.id, puzzle.move_count(), was_helped())
 	else:
 		Mine.solved(own, puzzle.route())
 	Achievements.review()
@@ -401,7 +414,7 @@ func _finish() -> void:
 		column.remove_child(child)
 		child.queue_free()
 	var whole := own.is_empty() and Catalog.is_complete(world)
-	var words := "Solved in %d moves" % puzzle.move_count()
+	var words := Kit.solved_in(puzzle.move_count())
 	if whole:
 		words = "All of %s is solved" % Catalog.WORLDS[world].name
 	var line := Kit.label(words, 38, true)

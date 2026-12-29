@@ -1,6 +1,6 @@
 extends SceneTree
 ## Works every control with real touch, mouse and key events and checks what happened.
-##   xvfb-run godot --path . --script tests/clicks.gd -- menus|map|play|pad|rules|rules2|sound|awards|proofs|hints|ending|maker|gallery
+##   xvfb-run godot --path . --script tests/clicks.gd -- menus|map|play|pad|rules|rules2|sound|awards|proofs|hints|ending|maker|gallery|glitches
 
 var _main: Control
 var _mine: GDScript
@@ -48,6 +48,7 @@ func _run() -> void:
 		"ending": await _ending()
 		"maker": await _maker()
 		"gallery": await _gallery()
+		"glitches": await _glitches()
 		"map":
 			await _walk()
 			await _way_through()
@@ -254,11 +255,11 @@ func _hints() -> void:
 	await _hint(game)
 	_check("a hint says what to do", game._hint_box.visible and game._hint_words.text.begins_with("Next, "))
 	_check("it points at a box", game.board.pointed > 0)
-	_check("asking moves nothing", game.puzzle.move_count() == 0 and not game._helped)
+	_check("asking moves nothing", game.puzzle.move_count() == 0 and not game.was_helped())
 	_check("it lies clear of the board", game._hint_box.position.x > game.board.focus.end.x)
 	await _tap(_named(game, "Show me"))
 	await _wait(1.6)
-	_check("Show me makes the moves", game.puzzle.move_count() > 0 and game._helped)
+	_check("Show me makes the moves", game.puzzle.move_count() > 0 and game.was_helped())
 	_check("and then hands over", game._route == "" and not game._hint_box.visible and game.board.pointed == -1)
 	await _hint(game)
 	await _step(game, 0)
@@ -571,6 +572,103 @@ func _maker() -> void:
 			for d2 in 12:
 				p.step(d2 % 4)
 	_check("what gets through can be played (%d of 1500)" % sane, sane > 0)
+
+
+## Things that went wrong once, up to version 0.15.0.
+func _glitches() -> void:
+	_progress.open_all = true
+	print("Too quick")
+	var game: Control = await _open("push-1")
+	var last := _solution(game)
+	for c in last.left(-1):
+		await _step(game, "urdl".find(c))
+	game._press("urdl".find(last[-1]))
+	game.undo()
+	await _wait(0.4)
+	_check("no undo under the solved panel", game.done and game.puzzle.is_solved() and game._solved_box.visible)
+	game = await _open("carry-10")
+	await _hint(game)
+	await _tap(_named(game, "Show me"))
+	_main._open_menu()
+	await _wait(0.6)
+	_check("the menu holds Show me up", _main._menu != null)
+	_named(game, "Undo").grab_focus()
+	_check("keys and controllers stay in the menu", not _named(game, "Undo").has_focus())
+	_main._close_menu()
+	_main._close_menu()
+	await _wait(1.6)
+	_check("closing it twice is fine, and Show me goes on", game._route == "" and _main._menu == null)
+	await _hint(game)
+	_check("so a hint can be had again", game._hint_box.visible)
+	for on in [true, false]:
+		_main._open_menu()
+		_progress.arrows = on
+		_main._close_menu()
+		await _wait(0.2)
+		_check("arrow buttons %s, the hint keeps clear of the title" % ("on" if on else "off"), not game._plate.visible or not game._plate.get_rect().intersects(game._hint_box.get_rect()))
+	game.hint()
+	var asked := Time.get_ticks_msec()
+	game._press(_first_way(game))
+	_check("a move does not wait for the search", Time.get_ticks_msec() - asked < 700)
+	await _wait(0.4)
+
+	print("  Counting")
+	game = await _open("carry-10")
+	var way := _solution(game)
+	for c in way.left(4):
+		await _step(game, "urdl".find(c))
+	game.hold_place()
+	game = await _open("carry-10")
+	_check("a level taken up again knows its moves", game.puzzle.move_count() == 4)
+	for c in way.substr(4):
+		await _step(game, "urdl".find(c))
+	await _wait(0.4)
+	_check("and counts them all when solved", game.done and _progress.best("carry-10") == way.length())
+	game = await _open("carry-10")
+	await _step(game, _first_way(game))
+	game.restart()
+	await _wait(0.3)
+	_check("a restart counts from nothing", game.puzzle.move_count() == 0)
+
+	print("  Making")
+	_main._open_editor("")
+	await _wait(0.5)
+	var maker: Control = _main._screen
+	maker._tool = "floor"
+	await _put(Vector2i(2, 1))
+	_check("a tap that changes nothing is nothing to undo", maker._past.is_empty())
+	maker._resize(1)
+	maker._resize(1)
+	for tool: String in ["room A", "endless"]:
+		maker._tool = tool
+		for y in range(1, 8):
+			for x in range(1, 8):
+				if not maker.draft.thing_at(Vector3i(0, x, y)):
+					maker._on_touched(Vector2i(x, y), true)
+	_check("there is an end to boxes", maker.draft.things.size() == load("res://src/core/draft.gd").MOST_BOXES)
+	_check("and the most of them can be written down", maker.draft.to_text("x") != "")
+	await _wait(0.1)
+	var left: Control = maker
+	_main._open_mine()
+	_check("a screen on its way out takes no more taps", left.mouse_behavior_recursive == Control.MOUSE_BEHAVIOR_DISABLED)
+	await _wait(0.5)
+
+	print("  The list")
+	var text: String = load("res://src/core/draft.gd").fresh().to_text("x")
+	for i in 9:
+		_mine.keep("", text.replace("title My puzzle", "title Number %d" % i))
+	_main._screen._fill()
+	await _wait(0.2)
+	var list: ScrollContainer = _main._screen._scroll
+	list.scroll_vertical = 300
+	await _wait(0.1)
+	var was := list.scroll_vertical
+	_main._screen._ask(_mine.ids()[4])
+	await _wait(0.2)
+	_check("asking about one leaves the list where it was", was > 0 and list.scroll_vertical == was)
+	var count: int = _mine.ids().size()
+	_mine.take_in(_mine.to_send(_mine.ids()[0]))
+	_check("the same puzzle is not taken in twice", _mine.ids().size() == count)
 
 
 func _toast() -> Control:

@@ -42,10 +42,18 @@ game's levels and 250 made-up ones that mix every rule. `SEED=2 tests/run.sh` ma
     xvfb-run godot --path . --script tests/clicks.gd -- ending
     xvfb-run godot --path . --script tests/clicks.gd -- maker
     xvfb-run godot --path . --script tests/clicks.gd -- gallery
+    xvfb-run godot --path . --script tests/clicks.gd -- glitches
 
 These press every control with real touch and key events and check what happened. `proofs` tries every
 way through a few levels, to show that solving them earns an achievement. They keep their own save
 files, so your progress is safe.
+
+    godot --headless --fixed-fps 60 --path . --script tests/monkey.gd -- 7 60 all
+    xvfb-run godot --path . --script tests/smooth.gd -- 0 9
+
+The first presses, swipes and types at random for 60 seconds, always the same way for the same number (7), and says what went wrong
+and what led to it. `fresh`, `ending` and `maker` start it elsewhere. The second plays every solution forwards and back
+and compares the pictures at both ends of every move, to catch jumps. It does part 0 of 9.
 
 ## Build for Android
 

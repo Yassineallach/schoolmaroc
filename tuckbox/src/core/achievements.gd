@@ -75,6 +75,8 @@ static func stepped(p: Puzzle, outcome: Puzzle.Outcome, was: Array[Vector3i]) ->
 
 ## After a level is solved, and once when the game starts.
 static func review() -> void:
+	for level: Dictionary in _solved():
+		Progress.doubt(level.id, level.solution.length())
 	var due := PackedStringArray()
 	for a in FINDS:
 		if a.proof.any(func(id: String) -> bool: return Progress.is_solved(id)):
@@ -130,7 +132,7 @@ static func _is_extra(level: Dictionary) -> bool:
 
 ## Every stored solution is a shortest one. Hints play it, so they do not count.
 static func _is_shortest(level: Dictionary) -> bool:
-	return level.solution.length() >= LONG_ENOUGH and Progress.best(level.id) <= level.solution.length() and not Progress.was_helped(level.id)
+	return level.solution.length() >= LONG_ENOUGH and Progress.best(level.id) == level.solution.length() and not Progress.was_helped(level.id)
 
 
 static func _has_met(rule: String) -> bool:

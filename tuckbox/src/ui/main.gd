@@ -53,6 +53,15 @@ func _notification(what: int) -> void:
 			_screen.release_all()
 			if _screen is GameScreen:
 				_screen.hold_place()
+		NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN:
+			_fill_phone()
+
+
+## Android puts its bars back over the game after a visit to another app, and Godot leaves them there.
+func _fill_phone() -> void:
+	if OS.has_feature("android"):
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -157,6 +166,7 @@ func _open_menu() -> void:
 			_screen.refresh.call_deferred())
 	_screen.release_all()
 	_screen.paused = true
+	_shut(_screen, true)
 	_menu.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(_menu)
 
@@ -168,11 +178,20 @@ func _way_out() -> String:
 
 
 func _close_menu() -> void:
+	if _menu == null:
+		return  # two ways of closing it, both at once
 	_menu.queue_free()
 	_menu = null
 	Sound.set_aside("")
 	_screen.paused = false
+	_shut(_screen, false)
 	_screen.refresh()
+
+
+## Keep fingers, keys and controllers off a screen that lies under the menu or is leaving.
+func _shut(screen: Screen, shut: bool) -> void:
+	screen.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED if shut else Control.MOUSE_BEHAVIOR_INHERITED
+	screen.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED if shut else Control.FOCUS_BEHAVIOR_INHERITED
 
 
 ## Swap screens. Going inward the tapped box grows to fill the view; going
@@ -189,6 +208,7 @@ func _show(next: Screen, from: Rect2, outward: bool) -> void:
 		return
 	_moving = true
 	old.process_mode = Node.PROCESS_MODE_DISABLED
+	_shut(old, true)  # a second tap must not reach it
 	var tween := create_tween().set_parallel()
 	next.modulate.a = 0.0
 	if Progress.calm:

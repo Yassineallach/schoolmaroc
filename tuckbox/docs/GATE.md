@@ -1,8 +1,7 @@
-# Delivery gate, version 0.15.0
+# Delivery gate, version 0.15.1
 
-Checked on 29 December 2026. Versions 0.3.0 to 0.15.0 were checked on the desktop build only, 0.15.0 at
-1784x824, 1280x720 and 1366x1024. Version 0.2.0 was checked on an Android 10 emulator (2280x1080) and on the desktop at
-892x412 and 1600x1200. Not checked on a physical phone.
+Checked on 29 December 2026, on the desktop build at 1784x824, 1280x720 and 1366x1024, and on an Android 10
+emulator (2280x1080, drawn in software, so slow). Not checked on a physical phone.
 
 ## Hard gate
 
@@ -49,7 +48,7 @@ Checked on 29 December 2026. Versions 0.3.0 to 0.15.0 were checked on the deskto
 
 ## Click-through
 
-Automated, with real touch and key events (393 checks, 0 failed): achievements earned by a step, by solving and by an
+Automated, with real touch and key events (410 checks, 0 failed): achievements earned by a step, by solving and by an
 old save, their notice, their list by finger and by controller, locked world, settings, the six
 switches and the test switch on and off, forget progress (keep, and forget), close by button, by
 tapping outside and by Escape. On the map: tap a world, tap a locked level, Back, walk into a world and
@@ -71,7 +70,18 @@ opened again from the settings, left half way. The Gallery: all nine levels open
 drag, rub out, undo, every kind of tile, grow, shrink, by keys, name, house rule, try, solve, change, copy, delete (keep, and
 throw away), paste, play a pasted one. 1500 damaged puzzle texts were put through the check that pasted ones go through: those that were let in could be played.
 
-The clipboard itself has not been tried on a phone, nor the on-screen keyboard for the name of a puzzle.
+New in 0.15.1, a hunt for glitches:
+
+- `tests/smooth.gd` compared the picture just before and after the start and the end of every move and undo along the solution of
+  every level: about 39,000 pairs, no jumps. Before the repair about one move in ten jumped, nearly all of them between rooms.
+  Two cuts are meant: the way through a paradox, behind its flash, and an undo out of a room that was inside itself.
+- `tests/monkey.gd` pressed, swiped and typed at random, more than 40,000 actions in the last seven runs. What it found is repaired.
+- All 423 levels were looked at as they are drawn at the start.
+- On the emulator, by touch: Play, swipe, hint, the first puzzle solved, Back from everywhere, settings, Home and return,
+  the app killed in the middle of a puzzle and opened at the same place, a puzzle drawn, named with the on-screen keyboard, solved, copied,
+  thrown away and pasted back. No script error or crash in the log.
+
+Not checked: a physical phone, how smooth it runs there, vibration, and how the music sounds to an ear.
 
 The longest title and Play button also stay on the screen at 1280x720, 1366x1024 and 1784x824, with the
 arrows on and off.

@@ -117,6 +117,11 @@ static func label(text: String, font_size: int, display := false) -> Label:
 	return l
 
 
+## 0 when nobody knows how many.
+static func solved_in(moves: int) -> String:
+	return "Solved" if moves <= 0 else "Solved in 1 move" if moves == 1 else "Solved in %d moves" % moves
+
+
 ## Shrink one line of text until it fits.
 static func fit(control: Control, font_size: int, width: float) -> void:
 	var font := control.get_theme_font("font")

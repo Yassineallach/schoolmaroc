@@ -7,6 +7,8 @@ signal settled  ## the running animation has finished
 
 const STEP_TIME := 0.12
 const ROOM_TIME := 0.28
+const DIM := 0.12  # how dark it is outside the room the player is in
+const TWIN_TIME := 0.6  # how far into the zoom the view leaves the twin it went in by
 const JUMP_TIME := 0.55
 const REWIND_TIME := 0.09
 const MIN_ROOM_PX := 5.0
@@ -39,9 +41,11 @@ var calm := false  # reduce motion
 var pace := 1.0  # how much faster than usual things move
 var pointed := -1  # a box to point out, for a hint
 
+var _ways := PackedInt32Array()  # the boxes the player has just gone into, innermost first, if one is a twin
+var _player_depth := 0  # how many rooms round the one the player is in are drawn too
 var _from := {}  # box -> Vector3 it is travelling from
 var _was_in := 0  # room the player was in before the current move
-var _climb_turned := false  # whether the last _climb or _frame_between went through a mirror
+var _climb_turned := false  # whether the last _frame_between went through a mirror
 var _crops := {}
 var _mirrors := {}  # room -> the same room seen in a mirror
 var _dug := {}  # long room -> itself with passages through the padding
@@ -50,6 +54,11 @@ var _busy_rooms := {}  # rooms that contain something moving
 var _t := 1.0
 var _duration := STEP_TIME
 var _cam_from := Vector3.ZERO
+var _pad_from := 0.0
+var _room_from := Vector3.ZERO  # the whole room the view was in, or z == 0 when it cuts
+var _dim_from := false  # whether anything lay outside it
+var _doors := {}  # box -> the box it is on its way into
+var _door := -1  # the box the room being drawn lies in
 var _flash := 0.0
 var _flash_color := Palette.NIGHT
 var _shake := 0.0
@@ -102,29 +111,67 @@ func play(outcome: Puzzle.Outcome, d: int) -> void:
 	var player: Puzzle.Travel
 	var changed := false
 	var jumped := false
-	for travel in outcome.travels:
+	_ways.clear()
+	_doors.clear()
+	for travel in _whole_journeys(outcome.travels):
 		if not (calm and travel.changed_room):  # nothing swells or shrinks across the view
 			_from[travel.box] = travel.from_rect
+			if not travel.into.is_empty():
+				_doors[travel.box] = puzzle.box_of(puzzle.pos[travel.box].x) if travel.jumped else travel.into[-1]
 		changed = changed or travel.changed_room
 		jumped = jumped or travel.jumped
 		if travel.box == puzzle.player():
 			player = travel
-	var frame := _full_frame()
+	if player and not player.jumped and not calm and Array(player.into).any(func(b: int) -> bool: return puzzle.boxes[b].kind == Puzzle.Kind.TWIN):
+		_ways = player.into.duplicate()
+		_ways.reverse()
+	var frame := Vector3(0, 0, puzzle.rooms[_was_in].size)
+	var turned := false
 	if player:
-		frame = _to_view(_crop_in(player.frame, _was_in, player.turned))
+		frame = player.frame
+		turned = player.turned
 	elif puzzle.player_room() != _was_in:
 		changed = true
-		frame = _frame_between(_was_in, puzzle.player_room())
-		frame = _to_view(_crop_in(frame, _was_in, _climb_turned)) if frame.z > 0.0 else _full_frame()
+		frame = _frame_between(_was_in, puzzle.player_room(), puzzle.snapshot())
+		turned = _climb_turned
 	if player and player.jumped:
 		_flash = 1.0
 		_flash_color = Palette.NIGHT if outcome.infinite_exit else Palette.BONE
-		frame = _full_frame()
-	_start_animation(JUMP_TIME if jumped else ROOM_TIME if changed else STEP_TIME, frame)
+		frame = Vector3.ZERO
+	_start_animation(JUMP_TIME if jumped else ROOM_TIME if changed else STEP_TIME, frame, turned)
 	if not calm:
 		for travel in outcome.travels:
 			if not travel.jumped:
 				_shed_chips(travel)
+
+
+## With two players one box can move twice in a step. That is one journey to look at.
+func _whole_journeys(travels: Array[Puzzle.Travel]) -> Array[Puzzle.Travel]:
+	var out: Array[Puzzle.Travel] = []
+	for travel in travels:
+		var first := out.find_custom(func(t: Puzzle.Travel) -> bool: return t.box == travel.box)
+		if first < 0:
+			out.push_back(travel)
+			continue
+		var whole := Puzzle.Travel.new()
+		var halfway := puzzle.rooms[travel.from_room].size
+		whole.box = travel.box
+		whole.from_room = out[first].from_room
+		whole.from_rect = _within(out[first].from_rect, travel, halfway)
+		whole.frame = _within(out[first].frame, travel, halfway)
+		whole.changed_room = travel.changed_room or out[first].changed_room
+		whole.jumped = travel.jumped or out[first].jumped
+		whole.turned = travel.turned != out[first].turned
+		whole.into = out[first].into + travel.into
+		out[first] = whole
+	return out
+
+
+## A rect from the room a journey began in, in the cells of the room it ended in.
+static func _within(rect: Vector3, travel: Puzzle.Travel, across: int) -> Vector3:
+	var unit := travel.frame.z / across
+	var from := _mirrored(rect, across) if travel.turned else rect
+	return Vector3(travel.frame.x + from.x * unit, travel.frame.y + from.y * unit, from.z * unit)
 
 
 ## A few chips stay behind each moving box, so it is easy to see what moved and from where.
@@ -146,23 +193,30 @@ func _shed_chips(travel: Puzzle.Travel) -> void:
 ## Slide everything from an earlier snapshot to the present positions.
 func play_from(before: Array[Vector3i], time := REWIND_TIME) -> void:
 	_from.clear()
+	_ways.clear()
+	_doors.clear()
 	_chips.clear()
 	for b in puzzle.boxes.size():
 		var was := before[b]
 		var now := puzzle.pos[b]
 		if was == now or was.x < 0 or now.x < 0:
 			continue
-		var frame := _frame_between(was.x, now.x)
+		var frame := _frame_between(was.x, now.x, before, b)
 		if frame.z > 0.0:
 			var unit := frame.z / puzzle.rooms[was.x].size
 			var x := puzzle.rooms[was.x].size - 1 - was.y if _climb_turned else was.y
-			_from[b] = Vector3(frame.x + x * unit, frame.y + was.z * unit, unit)
+			var here := Rect2(-0.01, -0.01, puzzle.rooms[now.x].size + 0.02, puzzle.rooms[now.x].size + 0.02)
+			var there := Rect2(frame.x + x * unit, frame.y + was.z * unit, unit, unit)
+			if there.grow(0.02).encloses(here.grow(-0.01)):
+				continue  # it goes back into itself, and would hide everything as it shrank
+			_from[b] = Vector3(there.position.x, there.position.y, unit)
+			if not here.encloses(there):
+				_doors[b] = puzzle.box_of(now.x)
 	var room_before := before[before.back().y].x
-	var cam := _frame_between(room_before, puzzle.player_room())
-	if cam.z > 0.0:
-		cam = _to_view(_crop_in(cam, room_before, _climb_turned))
+	var cam := _frame_between(room_before, puzzle.player_room(), before, puzzle.player())
+	_was_in = room_before
 	_happy = 0.0
-	_start_animation(time, cam if cam.z > 0.0 else _full_frame())
+	_start_animation(time, cam, _climb_turned)
 
 
 func bump(d: int) -> void:
@@ -183,13 +237,24 @@ func celebrate() -> void:
 	queue_redraw()
 
 
-func _start_animation(duration: float, cam: Vector3) -> void:
+## `frame` is the whole room the view was in, in the cells of the room it is in now.
+func _start_animation(duration: float, frame: Vector3, turned: bool) -> void:
+	if calm or frame.z <= 0.0:
+		_cam_from = _full_frame()
+		_pad_from = margin_cells
+		_room_from = Vector3.ZERO
+	else:
+		_cam_from = _to_view(_crop_in(frame, _was_in, turned))
+		_pad_from = margin_cells * _cam_from.z / _crop(_was_in).z
+		_room_from = _to_view(frame)
+	if calm and _was_in == puzzle.player_room():
+		_room_from = Vector3(0, 0, puzzle.rooms[_was_in].size)
+	_dim_from = _has_outside(_was_in)
 	_was_in = puzzle.player_room()
 	_duration = duration
 	if calm and duration > STEP_TIME:
 		_duration = STEP_TIME
 	_duration /= pace
-	_cam_from = _full_frame() if calm else cam
 	_t = 0.0
 	_busy_rooms.clear()
 	for b in _from:
@@ -206,6 +271,7 @@ func _mark_busy(r: int) -> void:
 
 func _end_animation() -> void:
 	_t = 1.0
+	_ways.clear()
 	_from.clear()
 	_busy_rooms.clear()
 	queue_redraw()
@@ -255,42 +321,58 @@ func _crop_in(whole: Vector3, r: int, turned: bool) -> Vector3:
 	return Vector3(whole.x + crop.x * unit, whole.y + crop.y * unit, crop.z * unit)
 
 
+func _has_outside(r: int) -> bool:
+	return puzzle.box_of(r) >= 0 and puzzle.pos[puzzle.box_of(r)].x >= 0
+
+
 func _is_outermost(r: int) -> bool:
 	return puzzle.box_of(r) < 0
 
 
-## Room `a` measured in the coordinates of room `b`, or z == 0 when unrelated.
-func _frame_between(a: int, b: int) -> Vector3:
-	var up := _climb(a, b)
-	if up.z > 0.0:
-		return up
-	var down := _climb(b, a)
-	if down.z > 0.0:
-		var size_a := float(puzzle.rooms[a].size)
-		var size_b := float(puzzle.rooms[b].size)
-		var k := size_b / down.z
-		var x := size_b + (down.x - size_a) * k if _climb_turned else -down.x * k
-		return Vector3(x, -down.y * k, size_a * k)
-	return Vector3.ZERO
-
-
-func _climb(a: int, b: int) -> Vector3:
-	var rect := Vector3(0, 0, puzzle.rooms[a].size)
+## Room `a` measured in the coordinates of room `b`, or z == 0 when unrelated, going by the
+## shortest way through a room they are both in. `at` is a snapshot. In a loop there is more
+## than one way: with `who`, only one that turns that box round as often as it has turned.
+func _frame_between(a: int, b: int, at: Array[Vector3i], who := -1) -> Vector3:
+	var out := Vector3.ZERO
 	_climb_turned = false
-	for i in 5:
-		if a == b:
-			return rect
-		var box := puzzle.box_of(a)
-		if box < 0 or puzzle.pos[box].x < 0:
+	var from_a := _climb(a, at)
+	var from_b := _climb(b, at)
+	var least := 99
+	var turns := who >= 0 and puzzle.boxes[who].turns()
+	var has_turned: bool = turns and (at.back().x >> who & 1 == 1) != puzzle.is_flipped(who)
+	for i in range(from_a.size() - 1, -1, -1):  # outwards first: in a loop both ways are as short
+		for j in from_b.size():
+			if from_a[i].room != from_b[j].room or i + j >= least or turns and (from_a[i].turned != from_b[j].turned) != has_turned:
+				continue
+			least = i + j
+			var outer: Vector3 = from_a[i].rect
+			var inner: Vector3 = from_b[j].rect
+			var side := float(puzzle.rooms[b].size)
+			var k := side / inner.z
+			out = Vector3((outer.x - inner.x) * k, (outer.y - inner.y) * k, outer.z * k)
+			if from_b[j].turned:
+				out = _mirrored(out, side)
+			_climb_turned = from_a[i].turned != from_b[j].turned
+	return out
+
+
+## Where room r lies in itself, in the room its box is in, in the room round that, and so on.
+func _climb(r: int, at: Array[Vector3i]) -> Array[Dictionary]:
+	var rect := Vector3(0, 0, puzzle.rooms[r].size)
+	var turned := false
+	var out: Array[Dictionary] = []
+	for i in 6:
+		out.push_back({"room": r, "rect": rect, "turned": turned})
+		var box := puzzle.box_of(r)
+		if box < 0 or at[box].x < 0:
 			break
-		var size := puzzle.rooms[a].size
-		var at := puzzle.pos[box]
-		if puzzle.is_flipped(box):
-			rect = _mirrored(rect, size)
-			_climb_turned = not _climb_turned
-		rect = Vector3(at.y + rect.x / size, at.z + rect.y / size, rect.z / size)
-		a = at.x
-	return Vector3.ZERO
+		var across := puzzle.rooms[r].size
+		if at.back().x >> box & 1:
+			rect = _mirrored(rect, across)
+			turned = not turned
+		rect = Vector3(at[box].y + rect.x / across, at[box].z + rect.y / across, rect.z / across)
+		r = at[box].x
+	return out
 
 
 func _process(delta: float) -> void:
@@ -338,15 +420,14 @@ func _draw() -> void:
 	var stage := _focus()
 	var room := puzzle.player_room()
 	var rest := _full_frame()
-	var n := rest.z
-	var cam := rest
-	if _t < 1.0:
-		var k := _ease(_t)
-		var side := _cam_from.z * pow(n / _cam_from.z, k)
-		var along := k if is_equal_approx(n, _cam_from.z) else (side - _cam_from.z) / (n - _cam_from.z)
-		cam = Vector3(lerpf(_cam_from.x, rest.x, along), lerpf(_cam_from.y, rest.y, along), side)
-	var pad := 0.0 if preview else margin_cells * cam.z / n
-	var cell := minf(stage.size.x, stage.size.y) / (cam.z + pad * 2.0)
+	var k := _ease(_t) if _t < 1.0 else 1.0
+	var cam := rest if preview else _padded(rest, margin_cells)
+	if _t < 1.0 and not preview:
+		var from := _padded(_cam_from, _pad_from)
+		var side := from.z * pow(cam.z / from.z, k)
+		var along := k if is_equal_approx(cam.z, from.z) else (side - from.z) / (cam.z - from.z)
+		cam = Vector3(lerpf(from.x, cam.x, along), lerpf(from.y, cam.y, along), side)
+	var cell := minf(stage.size.x, stage.size.y) / cam.z
 	var center := Vector2(cam.x + cam.z * 0.5, cam.y + cam.z * 0.5)
 	var origin := stage.get_center() - center * cell
 
@@ -355,6 +436,9 @@ func _draw() -> void:
 	var top := room
 	var top_origin := origin
 	var top_cell := cell
+	var by_twin := not _ways.is_empty() and _t < TWIN_TIME
+	_player_depth = 0
+	_door = _ways[0] if by_twin else puzzle.box_of(room)
 	if not preview:
 		var endless := true
 		for i in MAX_CLIMB:
@@ -362,16 +446,20 @@ func _draw() -> void:
 			if top_origin.x <= 0 and top_origin.y <= 0 and top_origin.x + span >= size.x and top_origin.y + span >= size.y:
 				endless = false
 				break
-			var b := puzzle.box_of(top)
+			var b := _door
 			if b < 0 or puzzle.pos[b].x < 0:
 				endless = false
 				break
 			mirror = mirror != puzzle.is_flipped(b)
+			_door = _ways[i + 1] if by_twin and i + 1 < _ways.size() else puzzle.box_of(puzzle.pos[b].x)
+			if _t < 1.0 and not _ways.has(b):
+				_door = _doors.get(b, _door)
 			var rect := _box_rect(b, mirror)
 			var outer_cell := top_cell * puzzle.rooms[top].size / rect.z
 			top_origin -= Vector2(rect.x, rect.y) * outer_cell
 			top_cell = outer_cell
 			top = puzzle.pos[b].x
+			_player_depth += 1
 		# A box standing in its own doorway has no outside to climb to: show the void.
 		var night := endless or puzzle.rooms[top].hidden
 		draw_rect(Rect2(Vector2.ZERO, size), Palette.NIGHT if night else _outside_color())
@@ -380,8 +468,15 @@ func _draw() -> void:
 		else:
 			_draw_offcuts()
 	_draw_room(top, top_origin, top_cell, 0, mirror)
+	if _t < 1.0 and _dim_from and _room_from.z > 0.0:
+		_dim_outside(Rect2(origin + Vector2(_room_from.x, _room_from.y) * cell, Vector2.ONE * _room_from.z * cell), DIM * (1.0 - k))
 	if top != room or top_cell != cell:
-		_dim_outside(Rect2(origin, Vector2.ONE * puzzle.rooms[room].size * cell))
+		var shade := DIM * k
+		if not _ways.is_empty():
+			# The room lies in the box itself, not in the twin that led there. What is outside
+			# goes dark for a moment, and is somewhere else when the light comes back.
+			shade = smoothstep(0.15, TWIN_TIME, _t) if by_twin else lerpf(1.0, DIM, smoothstep(TWIN_TIME, 1.0, _t))
+		_dim_outside(Rect2(origin, Vector2.ONE * puzzle.rooms[room].size * cell), shade)
 
 	if _flash > 0.0 and not calm:
 		var c := _flash_color
@@ -400,14 +495,18 @@ func _draw_offcuts() -> void:
 
 
 ## Everything beyond the current room steps back a little.
-func _dim_outside(inside: Rect2) -> void:
-	var shade := Color(Color.BLACK, 0.12 * (_ease(_t) if _t < 1.0 else 1.0))
+func _dim_outside(inside: Rect2, how_much: float) -> void:
+	var shade := Color(Color.BLACK, how_much)
 	var a := inside.position.clamp(Vector2.ZERO, size)
 	var b := inside.end.clamp(Vector2.ZERO, size)
 	draw_rect(Rect2(0, 0, size.x, a.y), shade)
 	draw_rect(Rect2(0, b.y, size.x, size.y - b.y), shade)
 	draw_rect(Rect2(0, a.y, a.x, b.y - a.y), shade)
 	draw_rect(Rect2(b.x, a.y, size.x - b.x, b.y - a.y), shade)
+
+
+static func _padded(rect: Vector3, pad: float) -> Vector3:
+	return Vector3(rect.x - pad, rect.y - pad, rect.z + pad * 2.0)
 
 
 func _ease(t: float) -> float:
@@ -419,7 +518,13 @@ func _box_rect(b: int, mirror: bool) -> Vector3:
 	var at := puzzle.pos[b]
 	var rect := Vector3(at.y, at.z, 1.0)
 	if _t < 1.0 and _from.has(b):
-		rect = (_from[b] as Vector3).lerp(rect, _ease(_t))
+		var k := _ease(_t)
+		if _doors.has(b) and _doors[b] != _door:
+			# A room with a twin is seen twice, but a box comes in by one of the two. In the
+			# other it swells up where it will be.
+			rect = Vector3(at.y + 0.5 - k * 0.5, at.z + 0.5 - k * 0.5, k)
+		else:
+			rect = (_from[b] as Vector3).lerp(rect, k)
 	return _mirrored(rect, puzzle.rooms[at.x].size) if mirror else rect
 
 
@@ -496,15 +601,26 @@ func _draw_room(r: int, origin: Vector2, cell: float, depth: int, mirror: bool) 
 			moving.push_back(b)
 		else:
 			_draw_box(b, _box_rect(b, mirror), origin, cell, depth, mirror)
+	if moving.size() > 1:  # what comes out of a box starts out small, and on top of it
+		moving.sort_custom(func(a: int, b: int) -> bool:
+			if _ways.has(a) != _ways.has(b):
+				return _ways.has(b)  # the twin the player is going into, or its neighbour would hide them
+			var from_a: float = _from[a].z if _from.has(a) else 1.0
+			var from_b: float = _from[b].z if _from.has(b) else 1.0
+			return from_a > from_b if from_a != from_b else a < b)
 	for b in moving:
 		_draw_box(b, _box_rect(b, mirror), origin, cell, depth, mirror)
 	if n == 1 and not tray:
 		_draw_corners(full, color)
-	if pointed >= 0 and puzzle.pos[pointed].x == r and depth <= 1:
+	if pointed >= 0 and puzzle.pos[pointed].x == r and (depth == _player_depth or depth == _player_depth - 1):
 		_draw_ring(_box_rect(pointed, mirror), origin, cell)
 	for i in room.goals.size():
-		if _t >= 1.0 and puzzle.is_covered(r, puzzle.rooms[r].goals[i]):
+		if puzzle.is_covered(r, puzzle.rooms[r].goals[i]) and not _just_came(r, puzzle.rooms[r].goals[i].cell):
 			_draw_covered(origin + Vector2(room.goals[i].cell) * cell, cell)
+
+
+func _just_came(r: int, cell: Vector2i) -> bool:
+	return _t < 1.0 and _from.has(puzzle.pos.find(Vector3i(r, cell.x, cell.y)))
 
 
 ## Light on dark, so it shows on every paint and in every style.
@@ -716,7 +832,7 @@ func _draw_wall_block(_b: int, rect: Rect2, color: Color) -> void:
 
 ## False when the view is inside this box, where marks on its lid would be huge.
 func _seen_from_outside(side: float) -> bool:
-	return side < minf(_focus().size.x, _focus().size.y) * 0.6
+	return side < minf(_focus().size.x, _focus().size.y) * 0.5
 
 
 ## A painted block: a darker front edge below a flat top.
@@ -731,13 +847,19 @@ func _draw_container(b: int, rect: Rect2, color: Color, depth: int, mirror: bool
 	var box := puzzle.boxes[b]
 	var n := puzzle.rooms[box.inner].size
 	var s := rect.size.x
+	var outer_door := _door
+	_door = b
 	_draw_room(box.inner, rect.position, s / n, depth + 1, mirror != puzzle.is_flipped(b))
+	_door = outer_door
 	# Rims scale with the box, so on one far bigger than the view they would hide everything.
 	if s < 14.0 or s > maxf(size.x, size.y) * 1.5:
 		return
 	if box.kind == Puzzle.Kind.TWIN:
 		# A twin is a second door into the same room: same inside, paler, double rim.
-		draw_rect(rect, Color(Palette.BONE, 0.3))
+		var veil := 0.3
+		if not _ways.is_empty() and b == _ways[0] and depth == _player_depth - 1:
+			veil *= 1.0 - smoothstep(0.0, TWIN_TIME, _t)  # the player is on the way in
+		draw_rect(rect, Color(Palette.BONE, veil))
 		draw_rect(rect.grow(-s * 0.05), color, false, s * 0.03)
 	elif box.kind == Puzzle.Kind.EPS:
 		draw_rect(rect.grow(-s * 0.02), Palette.INK, false, maxf(1.5, s * 0.04))

@@ -20,6 +20,7 @@ var _solution := ""
 var _here: Array[Vector3i]
 var _before: Array  # earlier positions, oldest first
 var _ends := 0
+var _unwanted := false
 var _task := -1
 
 
@@ -42,7 +43,7 @@ func is_ready() -> bool:
 ## Call once when it is ready, or when the answer is no longer wanted.
 func finish() -> void:
 	if _task >= 0:
-		_ends = 0  # stop looking
+		_unwanted = true  # stop looking
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
 
@@ -65,7 +66,7 @@ func look() -> void:
 		if _path.has(_key(_before[i])):
 			good = i
 			break
-	while bad - good > 1:
+	while bad - good > 1 and not _unwanted:
 		var middle := (good + bad) >> 1
 		if _way_from(_before[middle])[0] == Found.WAY:
 			good = middle
@@ -93,7 +94,7 @@ func _way_from(from: Array[Vector3i]) -> Array:
 				moves = Puzzle.DIR_NAMES[by[i]] + moves
 				i = came[i]
 			return [Found.WAY, moves + _solution.substr(at)]
-		if Time.get_ticks_msec() > _ends or places.size() > MOST:
+		if _unwanted or Time.get_ticks_msec() > _ends or places.size() > MOST:
 			return [Found.NOTHING, ""]
 		for d in 4:
 			_puzzle.go_to(places[next])

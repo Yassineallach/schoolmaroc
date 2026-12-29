@@ -95,8 +95,16 @@ func has_solved_any() -> bool:
 	return not _solved.is_empty()
 
 
+## 0 when it is not solved, or solved in a number of moves nobody knows.
 func best(id: String) -> int:
 	return _solved.get(id, 0)
+
+
+## Until version 0.15.1 a level taken up again half way counted only the moves since. Nothing
+## can be solved in fewer moves than its shortest solution, so such a number is wrong.
+func doubt(id: String, shortest: int) -> void:
+	if best(id) > 0 and best(id) < shortest:
+		_solved[id] = 0
 
 
 ## Whether the best so far was reached with the game making some of the moves.
@@ -107,7 +115,7 @@ func was_helped(id: String) -> bool:
 func mark_solved(id: String, moves: int, helped := false) -> void:
 	if not helped and moves <= best(id):
 		_helped.erase(id)
-	if not is_solved(id) or moves < best(id):
+	if best(id) == 0 or moves < best(id):
 		_solved[id] = moves
 		if helped:
 			_helped[id] = true
@@ -117,8 +125,8 @@ func mark_solved(id: String, moves: int, helped := false) -> void:
 	save()
 
 
-func hold_place(id: String, positions: Array[Vector3i], helped := false) -> void:
-	_resume = {"id": id, "pos": positions.duplicate(), "helped": helped}
+func hold_place(id: String, positions: Array[Vector3i], moves: int, helped := false) -> void:
+	_resume = {"id": id, "pos": positions.duplicate(), "moves": moves, "helped": helped}
 	save()
 
 
@@ -127,6 +135,11 @@ func held_place(id: String) -> Array[Vector3i]:
 	if _resume.get("id", "") == id:
 		out.assign(_resume.pos)
 	return out
+
+
+## How many moves led to the held place, or 0 when that is not known.
+func held_moves(id: String) -> int:
+	return _resume.get("moves", 0) if _resume.get("id", "") == id else 0
 
 
 func held_with_help(id: String) -> bool:
