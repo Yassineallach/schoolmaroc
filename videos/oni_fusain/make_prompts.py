@@ -55,7 +55,7 @@ On the right, a dirt road goes away between two flooded rice fields where the pl
 No blood. The lit faces of the couple are the focal point, and the dark shape on the road is what we see next."""),
 ]
 if __name__ == '__main__':
-    o = "# Les oni, act 1 in charcoal: prompts\n\nThe trial of the charcoal style (skill, section 29). The published film stays as it is. Attach the charcoal picture of the giant and the traveller (`videos/styles/prints/img/fusain.png`) to every prompt; that picture itself serves clips 2 and 3.\n"
+    o = "# Les oni, act 1 in charcoal: prompts\n\nThe trial of the charcoal style (skill, section 29). The published film stays as it is. Attach the charcoal picture of the giant and the traveller (`videos/styles/prints/img/fusain.png`) to every prompt; the user later made it again in full screen (img/C02_geant.png), used for clips 2 and 3.\n"
     FIX = {'C03': (", cream chalk, a little warm orange chalk, and brick red for the oni's skin.", " and cream chalk."), 'C05': (', large areas left black', '')}
     for c, n, v, m, s in P:
         top = TOP.replace(*FIX[c]) if c in FIX else TOP

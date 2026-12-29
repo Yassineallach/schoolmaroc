@@ -72,11 +72,29 @@ class S1:
         fc = fc * (1 - s.horn * (1 - sm(t, at(1, 4.8), at(1, 5.25)))); fc = np.maximum(fc, s.eyes * eye * bl); fc = np.maximum(fc, .75 * s.tusk * sm(t, at(1, 3.6), at(1, 4.3)))
         show = 1 - s.dark * (1 - fc); a = PAPER * (1 - show[..., None]) + a * (show * (1 + .22 * s.dark * sm(t, at(1, 5.6), at(1, 6.0))))[..., None]
         a = PAPER * (1 - lit) + a * lit; w = s.word * sm(s.wa + 340 * K * sm(t, at(1, 3.95), at(1, 4.95)) - xx + 14 * s.n, 0, 40); w = w[..., None] * .93; a = a * (1 - w) + rgb(236, 222, 198) * flick(t) * w; return sparks(a, t, 608, 790, 34, 130, 420)
-# ---------------------------------------------------------------- 2. the giant and the traveller (the first charcoal picture, its own file)
+# ---------------------------------------------------------------- 2. the giant and the traveller
 class S2:
     on, off = 7.0, 16.2
-    def __init__(s): import giant; s.g = giant
-    def __call__(s, t): return s.g.frame(t - s.on).astype(np.float32) * (1.38 - .38 * sm(t, at(2, 3.9), at(2, 4.7)))
+    def __init__(s):
+        s.a = load('C02_geant'); a = s.a; g = np.repeat((a @ GREY)[..., None], 3, 2); hue = blur((a[..., 0] - a[..., 1]) / np.maximum(a[..., 0], 1), 4)
+        body = poly([(985, 95), (1040, 78), (1100, 80), (1110, 150), (1200, 165), (1275, 215), (1345, 380), (1345, 590), (1262, 600), (1300, 760), (1350, 860), (1225, 862), (1205, 700), (1140, 560), (1060, 570), (1035, 820), (865, 848), (865, 815), (945, 770), (945, 600), (880, 570), (880, 480), (945, 215), (990, 200), (955, 120)], 5, 7)
+        cloth = poly([(1012, 398), (1218, 376), (1256, 478), (1150, 520), (1138, 664), (1070, 585), (1036, 480), (985, 492), (1020, 440)], 3); s.eyes = np.maximum(ell(978, 135, 11, 9), ell(1021, 122, 14, 11)); tk = np.maximum(ell(995, 174, 8, 13), ell(1040, 164, 9, 13)); m = body * (1 - cloth) * (1 - np.maximum(s.eyes, tk)) * sm(hue, .07, .20)
+        s.grey = a * (1 - m[..., None]) + (g * 1.12 * rgb(1.0, .97, .92)) * m[..., None]; s.red = a; s.blue = tint(a, m, BLUE, 205)
+        s.lamp = dist(644, 598); far = 1 - .80 * np.exp(-(s.lamp / 270) ** 2); s.man = poly([(455, 535), (480, 465), (590, 465), (600, 520), (655, 510), (685, 560), (680, 650), (600, 660), (585, 790), (580, 875), (425, 868), (400, 700), (430, 580)], 9, 5)
+        s.moonlit = moon(np.maximum(g, .9 * a), 1.0) * (np.maximum(far, .55 * s.man) * (1 - .30 * s.man))[..., None]; s.giant = poly([(900, 20), (1050, 5), (1300, 100), (1300, 210), (1370, 420), (1370, 620), (1310, 640), (1380, 880), (850, 880), (850, 800), (930, 740), (920, 600), (860, 560), (900, 330), (930, 190)], 16)
+        ang = angles(a); s.T = strokes(lambda x, y: np.hypot(x - 1030 * K, y - 60 * K) / 1000, ang, jit=.07); s.TL = strokes(lambda x, y: .05 + np.hypot(x - 525 * K, y - 145 * K) / 1500 * .6 + 1.05 * sm(x - .28 * (y - 540) + 45 * np.sin(y / 70), 700 * K, 1010 * K), ang, jit=.05, seed=4); s.n = noise(25, 28); s.wind = blob(1190, 110, 90, 80) + .5 * blob(500, 700, 90, 90) + .6 * blob(250, 260, 230, 110) + .6 * blob(1450, 760, 60, 70)
+        s.TR = strokes(lambda x, y: np.hypot(x - 950 * K, y - 760 * K) / 1700, ang, jit=.05, seed=6); s.TR -= s.TR.min()
+    def __call__(s, t):
+        q = sway(t, s.wind, 4.5); land = sm((t - s.on) * 1.25 - s.TL, 0, .2); gi = sm((t - at(2, .55)) * .95 - s.T, 0, .2); show = land * (1 - s.giant) + gi * s.giant
+        a = s.moonlit * show[..., None]; e = sm(t, at(2, .25), at(2, .55)) * (1 - math.exp(-((t - at(2, .95)) / .06) ** 2)); lit = sm(t, at(2, 3.28), at(2, 3.45)); hot = s.eyes[..., None] * e * (1 - lit)
+        a = a * (1 - hot) + rgb(255, 150, 62) * hot * np.clip(s.red.mean(2) / 130, .1, 1.15)[..., None]
+        if t > at(2, 3.2):          # the lantern: its light grows from the flame to the giant's head
+            c = s.grey
+            for t0, new in ((at(3, 3.55), s.red), (at(3, 3.95), s.blue)):
+                if t > t0: k = sm((t - t0) * 3.4 - s.TR, 0, .22)[..., None]; c = c * (1 - k) + new * k
+            r = 60 + 1500 * sm(t, at(2, 3.3), at(2, 4.5)); w = (sm(r - s.lamp + 70 * s.n, 0, 330) * sm(t, at(2, 3.28), at(2, 3.5)))[..., None]; c = c * (1 + ((flick(t, 1) - 1) * 2.2 + .10) * np.exp(-(s.lamp / 520) ** 2))[..., None]; a = a * (1 - w) + c * w
+            a = a + rgb(255, 150, 62) * (.20 * flick(t, 1) * sm(t, at(2, 3.28), at(2, 3.6)) * np.exp(-(s.lamp / 150) ** 2))[..., None]
+        return bend(a.astype(np.float32), q, .4 * q)
 # ---------------------------------------------------------------- 3. the ogre up close
 class S3:
     on, off = 16.0, 20.45

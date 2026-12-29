@@ -17,7 +17,7 @@ def fire(a, b, g):
 def at(c, t): return A[c] + t
 for t in (7.0, 16.0, 20.3, 26.2, 31.35, 36.55): hiss(t - .05, .6, .035, 1200, 7000)                    # chalk wipes from one picture to the next
 fire(0, 7.0, .035); hiss(0, .9, .03, 200, 2000); drum(at(1, 3.2), .34, 44); chalk(at(1, 3.95), at(1, 4.95), 11, .04); drum(at(1, 5.8), .40)
-drum(at(2, 1.1), .28, 46); hiss(at(2, 4.15), .8, .05, 300, 3000)
+drum(at(2, 1.1), .28, 46); hiss(at(2, 3.28), .9, .05, 300, 3000)
 for t in (at(3, 3.62), at(3, 3.9), at(3, 7.1)): hiss(t - .05, .5, .035, 1500, 8000)
 drum(at(3, 4.7), .30, 60); drum(at(3, 5.65), .32, 60); drum(at(3, 7.5), .30, 46)
 for i, t in enumerate((.35, .82, 1.32, 1.62, 1.90)): drum(at(4, t), .20, 74 - 5 * i)
