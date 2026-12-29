@@ -9,7 +9,7 @@
 - **No dark patch laid over a picture.** Things change because something real happens: a lamp goes out, a door opens, a hand comes in, chalk is wiped away. The rest of the picture stays in full view.
 - **One colour, green, for the seedlings only.** A seedling stands for a child. When one is pulled up, its green goes out.
 - **The circle around the bundle** opens the film (M01), returns in a rich house (M64) and comes back by day (M86).
-- **Bright pictures** between the night ones: M02, M05, M07b, M44, M63, M71, M81.
+- **Bright pictures** between the night ones: M02, M05, M07b, M14, M15, M28, M44, M63, M71, M81.
 - **Words on screen:** Japon, Edo, Mabiki, Guo Ju, 1850. Nothing else.
 - A star (*) marks the living pictures, where something changes into something else.
 
@@ -214,14 +214,14 @@ No funeral, the river, the floor of the house.
 ### M28. Out of reach
 
 - **Voice** (clip 28, 8.7 s): « Cette pratique était plus répandue que l'avortement. La plupart des paysans n'avaient ni les remèdes ni les instruments nécessaires pour interrompre une grossesse. »
-- **We see:** A medicine shop with a wall of small drawers, and a farmer who opens his hand on three coins.
-- **It moves:** The light climbs the drawers, then comes back down to the three coins.
+- **We see:** In daylight, a medicine shop with a wall of small drawers, and a farmer who opens his hand on three coins.
+- **It moves:** The drawers slide open one after another, higher and higher, on « remèdes » and « instruments ». Then they all shut, and only the three coins shine.
 
 ### M29. The refused packet
 
 - **Voice** (clip 29, 7.9 s): « Les moyens de contraception, eux, étaient difficiles à obtenir, ou même jugés déshonorants pour l'épouse. Le mabiki leur semblait donc plus logique. »
-- **We see:** Husband and wife sit apart, a small folded paper packet on the mat between them.
-- **It moves:** She pushes it slowly out of the light on « déshonorants ».
+- **We see:** Husband and wife sit apart. She turns her face away and pushes a small folded paper packet back to him.
+- **It moves:** Her hand and the packet slide across the floor towards him on « déshonorants ».
 
 ## Act 4. Devenir une personne (clips 30 to 38, 1 min 09, 10 pictures)
 

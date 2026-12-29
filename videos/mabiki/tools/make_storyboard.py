@@ -37,8 +37,8 @@ ACTS = [
  ('M25', [25], 'The river', 'Seen from behind, a couple on a misty bank at dawn. A small closed straw parcel drifts away.', 'The parcel leaves with the current and the mist closes over it.', '—'),
  ('M26', [26], 'The souls', 'A very wide river under the moon, going into the distance.', 'Small lights rise from the water. On « plus simplement », they go out: only dark water is left.', '—'),
  ('M27', [27], 'Under the floor', 'The house cut open from the side: the family asleep, and the earth under the floorboards.', 'A small light glows under the planks. On « revenir », it climbs and settles beside the mother.', '—'),
- ('M28', [28], 'Out of reach', 'A medicine shop with a wall of small drawers, and a farmer who opens his hand on three coins.', 'The light climbs the drawers, then comes back down to the three coins.', '—'),
- ('M29', [29], 'The refused packet', 'Husband and wife sit apart, a small folded paper packet on the mat between them.', 'She pushes it slowly out of the light on « déshonorants ».', '—')]),
+ ('M28', [28], 'Out of reach', 'In daylight, a medicine shop with a wall of small drawers, and a farmer who opens his hand on three coins.', 'The drawers slide open one after another, higher and higher, on « remèdes » and « instruments ». Then they all shut, and only the three coins shine.', '—'),
+ ('M29', [29], 'The refused packet', 'Husband and wife sit apart. She turns her face away and pushes a small folded paper packet back to him.', 'Her hand and the packet slide across the floor towards him on « déshonorants ».', '—')]),
 ('Devenir une personne', 'When does a human life begin? Each society answers differently.', [
  ('M30', [30, 31], 'Three thresholds', 'Three doorways in the dark: a pregnant woman, a mother with a newborn, a child of seven.', 'Only the outlines at first. On clip 31, each door lights up on its word: « conception », « naissance », « plus tard ».', '—'),
  ('M31', [31], 'A place among others', 'A circle of villagers around a fire, with one empty mat.', 'The firelight goes round the faces and stops on the empty mat.', '—'),
@@ -114,7 +114,7 @@ def main():
      '- **No dark patch laid over a picture.** Things change because something real happens: a lamp goes out, a door opens, a hand comes in, chalk is wiped away. The rest of the picture stays in full view.',
      '- **One colour, green, for the seedlings only.** A seedling stands for a child. When one is pulled up, its green goes out.',
      '- **The circle around the bundle** opens the film (M01), returns in a rich house (M64) and comes back by day (M86).',
-     '- **Bright pictures** between the night ones: M02, M05, M07b, M44, M63, M71, M81.',
+     '- **Bright pictures** between the night ones: M02, M05, M07b, M14, M15, M28, M44, M63, M71, M81.',
      '- **Words on screen:** Japon, Edo, Mabiki, Guo Ju, 1850. Nothing else.', '- A star (*) marks the living pictures, where something changes into something else.', '',
      '## The people', '', '- **The mother:** about 25, round face, black hair in a low knot, plain grey striped cotton kimono.', '- **The father:** about 30, lean, shaved crown and small topknot, short dark work jacket, rope belt.',
      '- **The grandmother:** about 70, small, wrinkled, white hair in a small bun, dark kimono.', '- **The grandfather:** about 70, thin white topknot, short white beard.', '- **The son**, 8, and **the daughter**, 5.', '- **The midwife:** about 50, strong, square face, cream headcloth, sleeves tied back with a cord.', '']
