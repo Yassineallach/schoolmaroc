@@ -1,7 +1,7 @@
 == 1
 Aujourd@0.00 'hui,@0.32 l@0.64 'idée@0.72 de@0.82 tuer@0.98 un@1.16 nouveau@1.26 -né@1.42 nous@1.60 paraît@1.72 inconcevable.@2.08 Au@3.18 Japon,@3.26 ce@4.02 fut@4.12 pourtant@4.28 longtemps@4.58 une@4.98 pratique@5.22 répandue.@5.52
 == 2
-Son@0.00 histoire@0.26 est@0.62 ancienne,@0.80 mais@1.70 l@2.12 'essentiel@2.22 de@2.68 ce@2.82 que@2.92 l@3.02 'on@3.06 en@3.12 sait@3.26 remonte@3.40 à@3.80 l@3.92 'époque@3.98 des@4.16 Dôts.@4.38 C@5.36 'est@5.48 surtout@5.56 dans@5.84 la@5.98 première@6.08 moitié@6.36 de@6.76 cette@6.90 période@7.04 qu@7.38 'elle@7.54 s@7.60 'est@7.74 diffusée.@7.78
+Son@0.00 histoire@0.34 est@0.68 ancienne,@0.86 mais@1.72 l@1.88 'essentiel@1.98 de@2.40 ce@2.52 que@2.62 l@2.72 'on@2.78 en@2.82 sait@2.96 remonte@3.10 à@3.64 l@3.88 'époque@3.96 des@4.14 Dômes.@4.34 C@5.00 'est@5.14 surtout@5.26 dans@5.58 la@5.74 première@5.84 moitié@6.14 de@6.62 cette@6.80 période@6.96 qu@7.42 'elle@7.74 s@7.80 'est@7.94 diffusée.@7.98
 == 3
 Dans@0.00 l@0.50 'est@0.60 du@0.64 pays,@0.80 l@1.34 'une@1.40 des@1.48 régions@1.62 les@1.96 plus@2.06 touchées,@2.22 peut@2.96 -être@3.08 une@3.24 vie@3.42 sur@3.70 trois@3.88 s@4.22 'achevait@4.28 ainsi,@4.56 selon@5.40 l@5.68 'estimation@5.80 d@6.30 'un@6.40 historien.@6.44
 == 4
@@ -115,7 +115,7 @@ Enfin,@0.00 il@0.68 y@0.80 avait@0.90 le@1.06 moment@1.18 de@1.40 la@1.54 naissa
 == 58
 Les@0.00 parents@0.68 n@0.90 'accomplissaient@1.04 pas@1.52 toujours@1.64 cet@1.96 acte@2.12 eux@2.52 -mêmes.@2.62 Des@3.44 historiens@3.64 ont@4.24 trouvé@4.54 la@4.82 trace@4.94 de@5.24 femmes@5.34 qui@5.62 s@5.86 'en@6.00 chargeaient@6.06 contre@6.50 rémunération.@6.72
 == 59
-Les@0.00 familles@0.82 venaient@1.24 les@1.58 trouver@1.62 et@1.94 les@2.12 payer@2.22 pour@2.52 renvoyer@2.80 leur@3.34 nouveau@3.44 -né.@3.68
+Les@0.00 familles@0.58 venaient@0.98 les@1.32 trouver@1.32 et@1.64 les@2.06 payer@2.18 pour@2.42 renvoyer@2.80 leur@3.32 nouveau@3.44 -né.@3.64
 == 60
 Le@1.10 mabiki@1.56 restait@2.02 un@2.38 acte@2.52 pénible,@2.84 que@3.50 beaucoup@3.66 ne@3.90 voulaient@4.12 pas@4.36 accomplir@4.44 de@5.06 leurs@5.14 propres@5.28 mains.@5.64
 == 61

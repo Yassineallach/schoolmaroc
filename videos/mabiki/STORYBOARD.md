@@ -34,7 +34,7 @@ What the practice was, and the farming word that explains it.
 
 ### M02. The age of Edo
 
-- **Voice** (clip 2, 8.5 s): « Son histoire est ancienne, mais l'essentiel de ce que l'on en sait remonte à l'époque d'Édo. C'est surtout dans la première moitié de cette période qu'elle s'est diffusée. »
+- **Voice** (clip 2, 8.7 s): « Son histoire est ancienne, mais l'essentiel de ce que l'on en sait remonte à l'époque d'Édo. C'est surtout dans la première moitié de cette période qu'elle s'est diffusée. »
 - **We see:** A bright dawn over a plain of fields, thatched farms, a road with travellers, a small castle far away.
 - **It moves:** The sun rises over the plain. On « diffusée », smoke rises from one roof, then the next, then all of them.
 - **Word on screen:** *Edo*
