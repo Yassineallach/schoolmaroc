@@ -1,13 +1,13 @@
 # Mabiki: storyboard
 
-**Narration:** 85 clips, 9 min 52. **Style:** charcoal and chalk. **Pictures:** 84, in 9 acts; 4 more scenes need no new picture.
+**Narration:** 87 clips, 10 min 03. **Style:** charcoal and chalk. **Pictures:** 85, in 9 acts; 4 more scenes need no new picture.
 
 ## The rules of this film
 
 - **Nothing violent is ever shown.** A newborn is always a closed bundle of cream cloth. The act itself is a lamp that goes out, black, and silence.
 - **The first face.** We see a baby's face for the first time in clip 32, when the family has decided to keep the child.
 - **One colour, green, for the seedlings only.** A seedling stands for a child. When one is pulled up, its green goes out.
-- **The circle around the bundle** opens the film (M01), returns in a rich house (M64) and closes it by day (M86).
+- **The circle around the bundle** opens the film (M01), returns in a rich house (M64) and comes back by day (M86).
 - **Bright pictures** between the night ones: M02, M05, M07b, M44, M63, M71, M81.
 - **Words on screen:** Japon, Edo, Mabiki, Guo Ju. Nothing else.
 - A star (*) marks the living pictures, where something changes into something else.
@@ -552,9 +552,9 @@ The Chinese tale, then the duty to the dead.
 - **We see:** A long shelf of memorial tablets, and three pairs of small sandals below it.
 - **It moves:** The light runs along the tablets, then comes down to the sandals.
 
-## Act 9. Le retournement (clips 81 to 85, 0 min 32, 5 pictures)
+## Act 9. Le retournement (clips 81 to 87, 0 min 43, 6 pictures)
 
-The children who were kept, and the campaigns.
+The children who were kept, the campaigns, and what is left of the word.
 
 ### M81. Kept
 
@@ -587,7 +587,14 @@ The children who were kept, and the campaigns.
 - **We see:** A priest shows villagers a painted wooden tablet: a young mother by a paper screen, with her shadow on it.
 - **It moves:** The painted shadow grows horns. Real temple tablets of the time used this very image.
 
-### M86. Ending (if you add the closing lines)
+### M86. The circle by day
 
-- **We see:** The circle of M01 once more, by day: the baby's face is uncovered and everyone looks at it.
-- **It moves:** The light opens as in the first picture. A green seedling stands in a pot by the door.
+- **Voice** (clip 86, 7.2 s): « Peu à peu, les familles se sont agrandies. Vers 1850, dans l'est du Japon, un couple élevait en général quatre ou cinq enfants. »
+- **We see:** The circle of M01 once more, in daylight: five children now, and in the middle a baby whose face is uncovered.
+- **It moves:** It opens like the first picture of the film. The light finds the children one after another on « quatre ou cinq enfants ».
+
+### M87. The word stays
+
+- **Voice** (clip 87, 4.2 s): « Le mot mabiki, lui, est resté. Dans les champs, on éclaircit toujours les semis. »
+- **We see:** Today: a grandmother and a child kneel in a vegetable garden and thin out seedlings.
+- **It moves:** The green comes back into the leaves. The child replants the pulled seedling in a small pot, and the light stays on it.

@@ -95,23 +95,24 @@ ACTS = [
  ('=', [78], 'The ancestors fade', 'M74 returns. No new image.', 'The rows of ancestors go out one by one.', '—'),
  ('M79', [79], 'The great ceremony', 'A rich ceremony with many priests. In a dark corner, an empty baby basket.', 'The candles light up the hall. The basket comes last.', '—'),
  ('M80', [80], 'Many dead, few children', 'A long shelf of memorial tablets, and three pairs of small sandals below it.', 'The light runs along the tablets, then comes down to the sandals.', '—')]),
-('Le retournement', 'The children who were kept, and the campaigns.', [
+('Le retournement', 'The children who were kept, the campaigns, and what is left of the word.', [
  ('M81', [81], 'Kept', 'Bright morning: a mother walks with her laughing baby on her back, a brother beside them.', 'Sun, wind in the grass. The widest and warmest picture of the film.', '—'),
  ('M82', [82], 'The night watch', 'Two parents at the bedside of a feverish child, a diary and a brush next to them.', 'The candle burns down and dawn comes through the paper door.', '—'),
  ('=', [83], 'The plain again', 'M02 returns in evening light. No new image.', 'The smoke stops above the roofs, one after another.', 'Edo'),
  ('M84', [84], 'The empty houses', 'An official and a priest bend over a register. Through the door, a farm falls into ruin.', 'Lines of the register disappear like wiped chalk.', '—'),
  ('M85', [85], 'The painted tablet *', 'A priest shows villagers a painted wooden tablet: a young mother by a paper screen, with her shadow on it.', 'The painted shadow grows horns. Real temple tablets of the time used this very image.', '—'),
- ('M86', [], 'Ending (if you add the closing lines)', 'The circle of M01 once more, by day: the baby\'s face is uncovered and everyone looks at it.', 'The light opens as in the first picture. A green seedling stands in a pot by the door.', '—')])]
+ ('M86', [86], 'The circle by day', 'The circle of M01 once more, in daylight: five children now, and in the middle a baby whose face is uncovered.', 'It opens like the first picture of the film. The light finds the children one after another on « quatre ou cinq enfants ».', '—'),
+ ('M87', [87], 'The word stays', 'Today: a grandmother and a child kneel in a vegetable garden and thin out seedlings.', 'The green comes back into the leaves. The child replants the pulled seedling in a small pot, and the light stays on it.', '—')])]
 def main():
-    pics = [r for a in ACTS for r in a[2] if r[0] != '=']; tot = sum(L(n) for n in range(1, 86))
-    seen = sorted({c for a in ACTS for r in a[2] for c in r[1]}); assert seen == list(range(1, 86)), set(range(1, 86)) - set(seen)
+    pics = [r for a in ACTS for r in a[2] if r[0] != '=']; tot = sum(L(n) for n in range(1, 88))
+    seen = sorted({c for a in ACTS for r in a[2] for c in r[1]}); assert seen == list(range(1, 88)), set(range(1, 88)) - set(seen)
     m = lambda s: f'{int(s // 60)} min {int(s % 60):02d}'
-    o = ['# Mabiki: storyboard', '', f'**Narration:** 85 clips, {m(tot)}. **Style:** charcoal and chalk. **Pictures:** {len(pics)}, in {len(ACTS)} acts; 4 more scenes need no new picture.', '',
+    o = ['# Mabiki: storyboard', '', f'**Narration:** 87 clips, {m(tot)}. **Style:** charcoal and chalk. **Pictures:** {len(pics)}, in {len(ACTS)} acts; 4 more scenes need no new picture.', '',
      '## The rules of this film', '',
      '- **Nothing violent is ever shown.** A newborn is always a closed bundle of cream cloth. The act itself is a lamp that goes out, black, and silence.',
      '- **The first face.** We see a baby\'s face for the first time in clip 32, when the family has decided to keep the child.',
      '- **One colour, green, for the seedlings only.** A seedling stands for a child. When one is pulled up, its green goes out.',
-     '- **The circle around the bundle** opens the film (M01), returns in a rich house (M64) and closes it by day (M86).',
+     '- **The circle around the bundle** opens the film (M01), returns in a rich house (M64) and comes back by day (M86).',
      '- **Bright pictures** between the night ones: M02, M05, M07b, M44, M63, M71, M81.',
      '- **Words on screen:** Japon, Edo, Mabiki, Guo Ju. Nothing else.', '- A star (*) marks the living pictures, where something changes into something else.', '',
      '## The people', '', '- **The mother:** about 25, round face, black hair in a low knot, plain grey striped cotton kimono.', '- **The father:** about 30, lean, shaved crown and small topknot, short dark work jacket, rope belt.',
