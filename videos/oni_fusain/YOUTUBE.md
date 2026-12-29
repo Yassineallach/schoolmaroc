@@ -1,7 +1,7 @@
 # Les oni, version au fusain — YouTube
 
 ## Titre
-Les Oni : les démons du Japon et la légende de Shuten-dôji
+Les Oni : la légende de Shuten-dôji
 
 ## Description
 
@@ -40,5 +40,5 @@ oni, onis, démon japonais, démons japonais, yokai, yôkai, folklore japonais, 
 Les 10 dernières secondes, de 4:53 à la fin (5:03) : élément « S’abonner » sur le cercle du logo.
 
 ## Mise en ligne
-Version au fusain, à la place de la version en aquarelle (https://youtu.be/bqkoThfuGBk). Privée ; date à choisir.
+Version au fusain, à la place de la version en aquarelle (https://youtu.be/bqkoThfuGBk). Privée, programmée pour le mercredi 30 décembre 2026 à 20 h (Paris) = 19:00 UTC, à la place de la version bleue.
 Miniature : Oni_miniature_fusain.jpg.
