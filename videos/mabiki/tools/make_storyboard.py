@@ -14,7 +14,7 @@ ACTS = [
  ('M06', [6], 'The word', 'A large blank sheet on a low desk, a brush, and a clay pot of seedlings.', 'The brush writes 間引 stroke by stroke on « mabiki ». The seedlings turn green on « semis ».', 'Mabiki'),
  ('M07', [7], 'Too close together', 'Very close to the ground: crowded seedlings, and a hand that pulls one out.', 'The hand lifts one seedling on « arracher », and its green goes out between the fingers.', '—'),
  ('M07b', [7], 'The whole field prospers', 'The same field in full sun, the plants large and well spaced.', 'Green runs along the rows to the horizon on « prospère ».', '—'),
- ('M08', [8], 'The bowls', 'Eight wooden bowls in a row by the hearth, the mother\'s ladle above them.', 'At first light falls on all eight. It leaves five of them, and the three others steam in the warm light.', '—'),
+ ('M08', [8], 'The bowls', 'Seven wooden bowls in a row by the hearth, the mother\'s ladle above them.', 'At first light falls on all seven. It leaves four of them, and the three others steam in the warm light.', '—'),
  ('M09', [9], 'The parents', 'The faces of the father and the mother, very close, lit from below by the hearth.', 'The firelight wavers on their faces and in their eyes, then sinks.', '—'),
  ('M10', [10], 'Behind every window', 'A village street at night: one woman alone with a lantern, and a row of dark paper windows.', 'Her lantern is the only light. On « le reste de la population », the windows light up one by one, a family behind each.', '—'),
  ('M11', [11], 'Two bundles', 'Through a half-open sliding door, two identical bundles side by side.', 'The lamp shows only one. On « les jumeaux », the light reaches the second, exactly the same.', '—')]),

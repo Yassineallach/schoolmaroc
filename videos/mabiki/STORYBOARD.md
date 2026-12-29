@@ -79,8 +79,8 @@ What the practice was, and the farming word that explains it.
 ### M08. The bowls
 
 - **Voice** (clip 8, 7.3 s): « On appliquait le même raisonnement à la famille. Avec moins d'enfants, on pouvait mieux élever chacun d'eux, et toute la maison en profitait. »
-- **We see:** Eight wooden bowls in a row by the hearth, the mother's ladle above them.
-- **It moves:** At first light falls on all eight. It leaves five of them, and the three others steam in the warm light.
+- **We see:** Seven wooden bowls in a row by the hearth, the mother's ladle above them.
+- **It moves:** At first light falls on all seven. It leaves four of them, and the three others steam in the warm light.
 
 ### M09. The parents
 
