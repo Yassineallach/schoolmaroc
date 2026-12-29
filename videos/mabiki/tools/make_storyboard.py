@@ -101,8 +101,8 @@ ACTS = [
  ('=', [83], 'The plain again', 'M02 returns in evening light. No new image.', 'The smoke stops above the roofs, one after another.', 'Edo'),
  ('M84', [84], 'The empty houses', 'An official and a priest bend over a register. Through the door, a farm falls into ruin.', 'Lines of the register disappear like wiped chalk.', '—'),
  ('M85', [85], 'The painted tablet *', 'A priest shows villagers a painted wooden tablet: a young mother by a paper screen, with her shadow on it.', 'The painted shadow grows horns. Real temple tablets of the time used this very image.', '—'),
- ('M86', [86], 'The circle by day', 'The circle of M01 once more, in daylight: five children now, and in the middle a baby whose face is uncovered.', 'It opens like the first picture of the film. The light finds the children one after another on « quatre ou cinq enfants ».', '—'),
- ('M87', [87], 'The word stays', 'Today: a grandmother and a child kneel in a vegetable garden and thin out seedlings.', 'The green comes back into the leaves. The child replants the pulled seedling in a small pot, and the light stays on it.', '—')])]
+ ('M86', [86], 'The circle by day', 'The circle of M01 once more, in daylight: four children sit with their parents, and in the middle lies a fifth, a baby whose face is uncovered.', 'It opens like the first picture of the film. The light finds the children one after another on « quatre ou cinq enfants ».', '1850'),
+ ('M87', [87], 'The word stays', 'Today: a grandmother and a child kneel in a vegetable garden and thin out seedlings. The child has put one pulled seedling in a small pot.'  , 'The picture starts in black and grey. The green comes back into the leaves, and last of all into the seedling in the pot.', '—')])]
 def main():
     pics = [r for a in ACTS for r in a[2] if r[0] != '=']; tot = sum(L(n) for n in range(1, 88))
     seen = sorted({c for a in ACTS for r in a[2] for c in r[1]}); assert seen == list(range(1, 88)), set(range(1, 88)) - set(seen)
@@ -114,7 +114,7 @@ def main():
      '- **One colour, green, for the seedlings only.** A seedling stands for a child. When one is pulled up, its green goes out.',
      '- **The circle around the bundle** opens the film (M01), returns in a rich house (M64) and comes back by day (M86).',
      '- **Bright pictures** between the night ones: M02, M05, M07b, M44, M63, M71, M81.',
-     '- **Words on screen:** Japon, Edo, Mabiki, Guo Ju. Nothing else.', '- A star (*) marks the living pictures, where something changes into something else.', '',
+     '- **Words on screen:** Japon, Edo, Mabiki, Guo Ju, 1850. Nothing else.', '- A star (*) marks the living pictures, where something changes into something else.', '',
      '## The people', '', '- **The mother:** about 25, round face, black hair in a low knot, plain grey striped cotton kimono.', '- **The father:** about 30, lean, shaved crown and small topknot, short dark work jacket, rope belt.',
      '- **The grandmother:** about 70, small, wrinkled, white hair in a small bun, dark kimono.', '- **The grandfather:** about 70, thin white topknot, short white beard.', '- **The son**, 8, and **the daughter**, 5.', '- **The midwife:** about 50, strong, square face, cream headcloth, sleeves tied back with a cord.', '']
     for i, (t, idea, rows) in enumerate(ACTS, 1):

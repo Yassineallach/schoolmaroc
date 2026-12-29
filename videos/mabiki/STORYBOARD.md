@@ -9,7 +9,7 @@
 - **One colour, green, for the seedlings only.** A seedling stands for a child. When one is pulled up, its green goes out.
 - **The circle around the bundle** opens the film (M01), returns in a rich house (M64) and comes back by day (M86).
 - **Bright pictures** between the night ones: M02, M05, M07b, M44, M63, M71, M81.
-- **Words on screen:** Japon, Edo, Mabiki, Guo Ju. Nothing else.
+- **Words on screen:** Japon, Edo, Mabiki, Guo Ju, 1850. Nothing else.
 - A star (*) marks the living pictures, where something changes into something else.
 
 ## The people
@@ -590,11 +590,12 @@ The children who were kept, the campaigns, and what is left of the word.
 ### M86. The circle by day
 
 - **Voice** (clip 86, 7.2 s): « Peu à peu, les familles se sont agrandies. Vers 1850, dans l'est du Japon, un couple élevait en général quatre ou cinq enfants. »
-- **We see:** The circle of M01 once more, in daylight: five children now, and in the middle a baby whose face is uncovered.
+- **We see:** The circle of M01 once more, in daylight: four children sit with their parents, and in the middle lies a fifth, a baby whose face is uncovered.
 - **It moves:** It opens like the first picture of the film. The light finds the children one after another on « quatre ou cinq enfants ».
+- **Word on screen:** *1850*
 
 ### M87. The word stays
 
 - **Voice** (clip 87, 4.2 s): « Le mot mabiki, lui, est resté. Dans les champs, on éclaircit toujours les semis. »
-- **We see:** Today: a grandmother and a child kneel in a vegetable garden and thin out seedlings.
-- **It moves:** The green comes back into the leaves. The child replants the pulled seedling in a small pot, and the light stays on it.
+- **We see:** Today: a grandmother and a child kneel in a vegetable garden and thin out seedlings. The child has put one pulled seedling in a small pot.
+- **It moves:** The picture starts in black and grey. The green comes back into the leaves, and last of all into the seedling in the pot.
