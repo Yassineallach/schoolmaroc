@@ -6,7 +6,7 @@ from multiprocessing import Pool
 cv2.setNumThreads(1)
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = HERE + '/out'; ONI = HERE + '/../oni'; os.makedirs(OUT, exist_ok=True)
 W, H, FPS = 1920, 1080, 30
-A = {1: .8, 2: 7.15, 3: 11.83, 4: 20.61, 5: 26.51, 6: 31.64}; END = 41.6      # the clips follow one another, as in the film
+A = {1: .8, 2: 7.15, 3: 11.83, 4: 20.61, 5: 26.51, 6: 31.64}; END = 40.96     # the clips follow one another, as in the film
 def at(clip, s): return A[clip] + s
 def sm(x, a=0., b=1.): x = np.clip((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x)
 def rgb(*c): return np.array(c, np.float32)
@@ -64,14 +64,15 @@ class S1:
         s.word = np.zeros((H, W), np.float32); m = word('Oni', 250)
         if m is not None: X, Y = int(735 * K - m.shape[1] / 2), int(228 * K - m.shape[0] / 2); s.word[Y:Y + m.shape[0], X:X + m.shape[1]] = m
         s.word *= np.clip(.86 + .16 * noise(23, 1.1), .35, 1); s.wa = P(735 - 150)[0]
-    def __call__(s, t):
-        dx, dy = fire(t, s.f, 6); sx, sy = fire(t * .45, s.st, 6); q = sway(t, s.wind, 3.2); h = 5 * math.sin(t * 1.5) * s.hand; a = bend(s.a, dx + sx + q + h * .4, dy + sy * .5 + .4 * q + h)
-        gl = np.exp(-(s.hearth / 620) ** 2); a = a * (1 + ((flick(t) - 1) * 2.4 + .05) * gl)[..., None]
+    def __call__(s, t, c=None):
+        c = t if c is None else c                                   # c: the fire's own clock (the scene comes back in act 2)
+        dx, dy = fire(c, s.f, 6); sx, sy = fire(c * .45, s.st, 6); q = sway(c, s.wind, 3.2); h = 5 * math.sin(c * 1.5) * s.hand; a = bend(s.a, dx + sx + q + h * .4, dy + sy * .5 + .4 * q + h)
+        gl = np.exp(-(s.hearth / 620) ** 2); a = a * (1 + ((flick(c) - 1) * 2.4 + .05) * gl)[..., None]
         rad = 330 + 1900 * sm(t, .05, 1.7); lit = sm(rad - s.hearth + 70 * s.n, 0, 420)[..., None]
         eye = sm(t, at(1, 3.14), at(1, 3.40)); bl = 1 - math.exp(-((t - at(1, 3.98)) / .065) ** 2); r = 60 + 620 * sm(t, at(1, 4.2), at(1, 5.75)); fc = sm(r - s.face + 40 * s.n, 0, 190) * sm(t, at(1, 4.1), at(1, 4.5))
         fc = fc * (1 - s.horn * (1 - sm(t, at(1, 4.8), at(1, 5.25)))); fc = np.maximum(fc, s.eyes * eye * bl); fc = np.maximum(fc, .75 * s.tusk * sm(t, at(1, 3.6), at(1, 4.3)))
         show = 1 - s.dark * (1 - fc); a = PAPER * (1 - show[..., None]) + a * (show * (1 + .22 * s.dark * sm(t, at(1, 5.6), at(1, 6.0))))[..., None]
-        a = PAPER * (1 - lit) + a * lit; w = s.word * sm(s.wa + 340 * K * sm(t, at(1, 3.95), at(1, 4.95)) - xx + 14 * s.n, 0, 40); w = w[..., None] * .93; a = a * (1 - w) + rgb(236, 222, 198) * flick(t) * w; return sparks(a, t, 608, 790, 34, 130, 420)
+        a = PAPER * (1 - lit) + a * lit; w = s.word * sm(s.wa + 340 * K * sm(t, at(1, 3.95), at(1, 4.95)) - xx + 14 * s.n, 0, 40); w = w[..., None] * .93; a = a * (1 - w) + rgb(236, 222, 198) * flick(t) * w; return sparks(a, c, 608, 790, 34, 130, 420)
 # ---------------------------------------------------------------- 2. the giant and the traveller
 class S2:
     on, off = 7.0, 16.2

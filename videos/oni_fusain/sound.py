@@ -1,6 +1,6 @@
 """The sound of act 1 in charcoal: the voice, the film's own music, and what is seen (fire, chalk, earth, wind)."""
 import os, subprocess, wave, numpy as np
-HERE = os.path.dirname(os.path.abspath(__file__)); O = HERE + '/../oni'; SR = 48000; END = 41.6; N = int(END * SR); A = {1: .8, 2: 7.15, 3: 11.83, 4: 20.61, 5: 26.51, 6: 31.64}
+HERE = os.path.dirname(os.path.abspath(__file__)); O = HERE + '/../oni'; SR = 48000; END = 40.96; N = int(END * SR); A = {1: .8, 2: 7.15, 3: 11.83, 4: 20.61, 5: 26.51, 6: 31.64}
 def rd(f, a=0, t=99): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(a), '-t', str(t), '-i', f, '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2)
 v = np.zeros((N, 2)); m = np.zeros((N, 2)); s = np.zeros(N); rng = np.random.default_rng(4)
 for f, at in A.items(): a = rd(f'{O}/audio/{f}.wav'); i = int(at * SR); a = a[:N - i]; v[i:i + len(a)] += a
@@ -29,6 +29,6 @@ for t in rng.uniform(at(6, 1.0), at(6, 4.6), 46): x = band(rng.uniform(.04, .12)
 for t in (1.1, 1.35, 1.75): x = band(.05, 300, 3500); put(x * np.linspace(1, 0, len(x)) ** 3, at(6, t), .10)
 drum(at(6, 1.46), .42, 46); x = band(4.9, 180, 900); put(x * np.sin(np.pi * np.linspace(0, 1, len(x))) ** 1.2, 36.6, .035)                          # wind over the dead rice
 hiss(at(6, 6.75), .7, .07, 250, 2500); drum(at(6, 7.2), .42, 42)
-x = np.tanh(v + m + s[:, None]); k = int(1.1 * SR); x[-k:] *= np.linspace(1, 0, k)[:, None] ** 1.3
+r = lambda q: float(np.sqrt((q ** 2).mean())); print('voice', round(r(v), 3), 'noises', round(r(s), 3)); x = np.tanh(v + m + s[:, None]); k = int(1.1 * SR); x[-k:] *= np.linspace(1, 0, k)[:, None] ** 1.3
 w = wave.open(f'{HERE}/out/act1.wav', 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x.clip(-.95, .95) * 32767).astype('<i2').tobytes()); w.close(); print('peak', round(float(np.abs(x).max()), 2), 'last word ends', round(A[6] + 8.12, 2))
 subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", f"{HERE}/out/act1.wav", "-af", "volume=5.2dB,alimiter=limit=0.76:level=false:attack=4:release=80", "-ar", "48000", "-c:a", "pcm_s16le", f"{HERE}/out/loud.wav"], check=True)   # as loud as the published film
