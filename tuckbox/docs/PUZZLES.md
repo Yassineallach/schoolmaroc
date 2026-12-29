@@ -62,6 +62,33 @@ Three were missing until late:
 
 Trays has 13 levels, about as many as Empty. Swap shop has 13 where the original has 5. With the longer final challenge the total is 414, not 364.
 
+## Same ruler on both games
+
+Measured 29 December 2026 on 0.14.0. The original's side is 13 of its boards, rebuilt privately from pictures its developer
+published, whose every position could be searched. They are mostly from its early worlds, so this is a small sample.
+All figures are medians along a shortest solution.
+
+| | 13 original boards | Tuckbox, all 414 |
+|---|---|---|
+| Moves | 35 | 33 |
+| Share of moves that push something | 35% | 38% |
+| Switches from one box to another | 3 | 3 |
+| Times the player goes into or out of a box | 2 | 3 |
+| Different rules met | 5 | 6 |
+| Boxes, the player included, and goals | 6 and 3 | 6 and 3 |
+| Positions that can be reached | 6,900 | 6,300 |
+| Positions from which the level is lost | 58% | 68% |
+| Floor of the biggest room | 29 squares | 22 squares |
+
+So the levels are alike in size, length and make-up. Ours are a little tighter, and a wrong move costs more often. Half of our
+levels share the outline of their biggest room with another level in the same world, because each find is also made into a twist.
+
+What the original has and we do not, apart from languages: an ending after its 18 main worlds, with the challenge, gallery and
+bonus worlds opening behind it. A few levels drawn as text or in its early graphics. A speed setting. Cloud saves. Worlds of very different
+sizes, from 5 to 29 levels, where ours nearly all hold 13 to 18 with exactly six extras.
+
+What it lacks: hints. Its [Nintendo Life review][nl] names that as its one drawback.
+
 ## What predicts difficulty
 
 One study timed people on classic box-pushing puzzles ([Jarušek and Pelánek 2010][study], read). Rank correlation with
@@ -102,4 +129,5 @@ neither. The levels are proven solvable and each one forces its rule. Whether th
 [steamah]: https://steamah.com/patricks-parabox-direction-input-walkthrough-for-all-levels/
 [gamepretty]: https://gamepretty.com/patricks-parabox-walkthrough-all-achievements-levels-guide/
 [study]: https://www.fi.muni.cz/~xpelanek/publications/stairs2010-final.pdf
+[nl]: https://www.nintendolife.com/reviews/switch-eshop/patricks-parabox
 [hint]: https://steamcommunity.com/sharedfiles/filedetails/?id=2799535865
