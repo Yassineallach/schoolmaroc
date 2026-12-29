@@ -108,8 +108,8 @@ Who chose, who weighed in, and what happened that night.
 ### M12. Keep or return
 
 - **Voice** (clip 12, 8.2 s): « Après l'accouchement, la sage-femme demandait à la famille si elle voulait garder l'enfant ou le renvoyer. Le renvoyer, c'est-à-dire le rendre au monde des esprits. »
-- **We see:** The midwife kneels, the bundle in her arms, and looks at the family in front of her.
-- **It moves:** The light goes from her face to theirs, waiting for the answer.
+- **We see:** The midwife kneels, the bundle in her arms, and looks at the family. Behind them, a closed paper door.
+- **It moves:** The flame trembles during her question. On « renvoyer », the door behind them slides open on white mist and the flame leans towards it.
 
 ### M12b. The world of spirits
 
@@ -120,8 +120,8 @@ Who chose, who weighed in, and what happened that night.
 ### M13. Everyone has a say
 
 - **Voice** (clip 13, 8.7 s): « La décision revenait aux parents, mais l'avis des grands-parents pesait lourd. Les autres membres de la famille donnaient aussi leur opinion, tout comme le village. »
-- **We see:** The parents in front, the grandparents behind them, then relatives, then the village in the dark.
-- **It moves:** Row after row of faces appears, each on its word.
+- **We see:** The parents in front, the grandparents behind them, then relatives, then the villagers at the open door.
+- **It moves:** The firelight widens from the parents to the grandparents, then to the relatives, then to the village, each on its word.
 
 ### M14. The neighbours
 
@@ -132,14 +132,14 @@ Who chose, who weighed in, and what happened that night.
 ### M15. A load for the village
 
 - **Voice** (clip 15, 4.3 s): « C'est qu'une famille trop nombreuse représentait une charge pour toute la communauté. »
-- **We see:** A line of villagers pulls a heavy rice cart up a muddy slope.
-- **It moves:** The rope tightens, the cart slows down and stops on « charge ».
+- **We see:** Six villagers carry a long pole loaded with rice bales up a path. At the top, a couple waits with their many children.
+- **It moves:** The pole bends lower and lower with each step. On « charge », it bends the most and dust falls from the bales.
 
 ### M16. The gifts
 
 - **Voice** (clip 16, 10.9 s): « Les cadeaux, par exemple, tenaient une grande place dans la vie sociale. Lorsqu'un enfant tombait malade ou franchissait une étape importante, les villageois apportaient à sa famille des présents de valeur. »
 - **We see:** Villagers kneel with presents (rice, cloth, dried fish, a string of coins) around a sick child.
-- **It moves:** The light goes from one gift to the next.
+- **It moves:** The gifts draw themselves in chalk on the floor, one after another, on « des présents de valeur ».
 
 ### M17. The tenth child *
 
@@ -151,7 +151,7 @@ Who chose, who weighed in, and what happened that night.
 
 - **Voice** (clip 18, 8.3 s): « Si les parents choisissaient le mabiki, l'acte avait toujours lieu juste après la naissance. Une fois l'enfant accepté, il n'était plus admissible de le tuer. »
 - **We see:** Two hands tie a cloth band around the bundle.
-- **It moves:** The band tightens. On « acceptée », the lamp grows and warms the whole picture.
+- **It moves:** The picture starts in black and grey. On « accepté », the warm colour comes into the cloth and the hands, and stays.
 
 ### M19. Two hands
 
@@ -162,26 +162,26 @@ Who chose, who weighed in, and what happened that night.
 ### M20. Alone
 
 - **Voice** (clip 20, 8.6 s): « La plupart des gens du peuple n'avaient cependant pas de sage-femme. Les femmes accouchaient souvent seules, accroupies, parfois avec leur mère dans la même pièce. »
-- **We see:** A woman gives birth crouching, seen from behind, dressed, holding a rope that hangs from a beam. Her mother is beside her.
-- **It moves:** The rope tightens and the lamp beats like a breath.
+- **We see:** A woman in labour, seen from behind, dressed, holding a rope that hangs from a beam. Her mother tends the fire at the back of the room.
+- **It moves:** The rope tightens and loosens like a breath. On « leur mère », the fire flares up and shows her mother.
 
 ### M21. Her own hands
 
 - **Voice** (clip 21, 4.5 s): « Dans ce cas, c'était la mère elle-même qui renvoyait son enfant, de ses propres mains. »
 - **We see:** The same woman alone at the end of the night, seen from behind, head bowed.
-- **It moves:** The lamp gets lower and lower. Nothing else moves.
+- **It moves:** The first light of day slowly comes through the paper window onto her back. Nothing else moves.
 
 ### M22. What was withheld
 
 - **Voice** (clip 22, 8.2 s): « Le plus souvent, le nouveau-né était étouffé ou étranglé. Dans d'autres cas, on le laissait mourir faute de soins, sans couverture, sans nourriture et sans eau. »
 - **We see:** An empty room: a folded blanket, a bowl, a water jug, a lamp.
-- **It moves:** Black and silence on the first sentence. Then the blanket, the bowl and the jug are wiped away like chalk, one by one, on their words. The act itself is never shown.
+- **It moves:** The lamp goes out in a thread of smoke on the first sentence. Then the blanket, the bowl and the jug are wiped away like chalk, one by one, on their words. The act itself is never shown.
 
 ### M23. The rich man's gate
 
 - **Voice** (clip 23, 8.2 s): « L'abandon était une autre possibilité. On déposait le bébé dans une rue passante ou devant la porte d'une maison riche, dans l'espoir que quelqu'un l'adopte. »
-- **We see:** Snow at night, a basket in front of a great gate.
-- **It moves:** Snow falls. On « l'adopte », the gate opens and a line of warm light reaches the basket.
+- **We see:** Snow at night, a basket in front of a great gate; a woman with a lantern in the opening.
+- **It moves:** Snow falls in front of the closed gate. On « l'adopte », it opens: warm light reaches the basket, and a woman stands there.
 
 ## Act 3. Rendre l'enfant (clips 24 to 29, 0 min 43, 6 pictures)
 
