@@ -30,7 +30,8 @@ def section(mood, dur, seed):
     for c, d in ((0, .013), (1, .019)): ir = rng.normal(0, 1, m) * np.exp(-tt / 1.0); ir[:int(d * SR)] = 0; ir /= np.sqrt((ir ** 2).sum()); out.append(lp(.55 * O[:, c] + .48 * fftconvolve(O[:, c], ir)[:n], 3200))
     a = np.stack(out, 1); a *= 10 ** ((-26 + gain) / 20) / np.sqrt((a[:int(dur * SR)] ** 2).mean()); f = int(1. * SR); a[:f] *= np.linspace(0, 1, f)[:, None] ** .7; f = int(5.5 * SR); a[-f:] *= np.linspace(1, 0, f)[:, None] ** 1.3; return a.astype(np.float32)
 PLAN = {'act1': [(0, 0, 'room'), (2, 0, 'dawn'), (3, 0, 'loss'), (5, 0, 'field'), (6, 0, 'word'), (7, 0, 'word'), (7, 6.7, 'field'), (8, .7, 'home'), (10, 0, 'night'), (11, 0, 'door')],
-        'act2': [(0, 0, 'room'), (13, 0, 'word'), (14, 0, 'night'), (16, 0, 'home'), (18, 0, 'room'), (19, 0, 'loss'), (20, 0, 'night'), (22, 0, 'loss'), (23, 0, 'night'), (23, 6.2, 'home')]}
+        'act2': [(0, 0, 'room'), (13, 0, 'word'), (14, 0, 'night'), (16, 0, 'home'), (18, 0, 'room'), (19, 0, 'loss'), (20, 0, 'night'), (22, 0, 'loss'), (23, 0, 'night'), (23, 6.2, 'home')],
+        'act3': [(0, 0, 'night'), (25, 0, 'loss'), (26, 0, 'dawn'), (26, 6.4, 'night'), (27, 0, 'home'), (28, 0, 'field'), (29, 0, 'word')]}
 if __name__ == '__main__':
     name = sys.argv[1]; act = importlib.import_module(name); N = int(act.END * SR); bed = np.zeros((N, 2), np.float32); T = [act.A[c] + s if c else 0. for c, s, _ in PLAN[name]] + [act.END]
     for i, (_, _, mood) in enumerate(PLAN[name]): x = section(mood, T[i + 1] - T[i], 100 + i); j = int(T[i] * SR); x = x[:N - j]; bed[j:j + len(x)] += x
