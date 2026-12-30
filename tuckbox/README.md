@@ -1,18 +1,20 @@
 # Tuckbox
 
-A puzzle game about boxes that are also rooms, for Android. Godot 4.7, GDScript, no plugins.
+A puzzle game about boxes that are also rooms, for Android. Godot 4.7 and GDScript, with one small
+Android library of its own for the ads.
 
 | Where | What |
 |---|---|
 | `src/core/` | Rules (`puzzle.gd`), level reader, world list, saving, sound, achievements, hints, player-made puzzles |
 | `src/game/` | Board drawing and colours |
 | `src/ui/` | Screens, menu, buttons, the ending, the puzzle maker |
+| `src/ads/`, `addons/tuckbox_ads/` | Ads, on Android only. **Your AdMob IDs go into `src/ads/ad_config.gd`**, see `docs/ADS.md` |
 | `levels/` | The puzzles, as text. Format in `docs/LEVELS.md` |
 | `tools/levelsmith/` | C++ solver and level search |
 | `tools/audio/make_audio.py` | Synthesises the sound effects |
 | `tools/audio/score.py`, `music.py` | The tunes, and the instruments that play them into loops |
 | `tests/` | Rules tests, click-through of every control, screenshot driver, icon painter |
-| `docs/` | `RULES.md`, `DESIGN.md`, `LEVELS.md`, `GATE.md` (what was checked) |
+| `docs/` | `RULES.md`, `DESIGN.md`, `LEVELS.md`, `ADS.md`, `GATE.md` (what was checked) |
 
 ## Run it
 
@@ -43,10 +45,17 @@ game's levels and 250 made-up ones that mix every rule. `SEED=2 tests/run.sh` ma
     xvfb-run godot --path . --script tests/clicks.gd -- maker
     xvfb-run godot --path . --script tests/clicks.gd -- gallery
     xvfb-run godot --path . --script tests/clicks.gd -- glitches
+    xvfb-run godot --path . --script tests/clicks.gd -- ads
 
 These press every control with real touch and key events and check what happened. `proofs` tries every
 way through a few levels, to show that solving them earns an achievement. They keep their own save
 files, so your progress is safe.
+
+    godot --headless --path . --script tests/ads.gd
+    godot --headless --path . --script tests/ads.gd -- real 100
+
+The rules for ads, with a fake ad network. The first moves its own clock and takes seconds. The second takes 20
+real minutes without a single ad, at a game speed of 100, and counts the requests.
 
     godot --headless --fixed-fps 60 --path . --script tests/monkey.gd -- 7 60 all
     xvfb-run godot --path . --script tests/smooth.gd -- 0 9
@@ -57,8 +66,9 @@ and compares the pictures at both ends of every move, to catch jumps. It does pa
 
 ## Build for Android
 
-One-time setup: install the Android SDK (build-tools 35 or newer) and the Godot 4.7 export
-templates, then set the SDK and Java paths in Editor Settings > Export > Android.
+One-time setup: install the Android SDK (platform 36, build-tools 36.1.0) and the Godot 4.7 export
+templates, then set the SDK and Java paths in Editor Settings > Export > Android. The ads need Godot's Gradle
+build: choose Project > Install Android Build Template once. The first export downloads Google's SDKs.
 
     godot --headless --path . --export-debug "Android" build/tuckbox-debug.apk
     adb install -r build/tuckbox-debug.apk
@@ -70,7 +80,7 @@ Debug builds have an "Open all" switch in the menu. Release builds do not.
 - `package/unique_name` is `com.tuckbox.game`. Change it in `export_presets.cfg` if you want
   your own domain in it. It can never change after the first upload.
 - Create your own release keystore, keep it out of git, and set it in the export dialog.
-- Play takes an `.aab`: install the Android build template (Project menu), turn on "Use Gradle
-  Build" and pick AAB as the format.
+- Put in your AdMob IDs and go through the two checklists in `docs/ADS.md`. You need a web page with a privacy policy.
+- Play takes an `.aab`: pick AAB as the format in the export dialog.
 - Check the name "Tuckbox" for trademarks in the countries you plan to sell in.
 - The icon in `assets/icon/` is a draft.

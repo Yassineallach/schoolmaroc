@@ -30,8 +30,13 @@ var _guide_for := 0.0
 var _hint_box: PanelContainer
 var _hint_words: Label
 var _hint_go: Button
+var _hint_ad: Button
 var _hint_do := Callable()  # what the button under the hint does
 var _route := ""  # moves the game is making for the player
+var _whole := ""  # the moves from here to the end, while they are on offer
+var _whole_paid := false  # an ad was watched for them during this visit
+var _runs_before := 0  # finished worlds, before this puzzle was solved
+var _run_done := false  # it was the last main level of its world
 var _helped_at := 0  # how many places were remembered after the last move the game made
 
 
@@ -55,7 +60,16 @@ func _ready() -> void:
 	_hint_words = Kit.label("", 28)
 	_hint_words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hint_go = Kit.button("", func() -> void: _hint_do.call())
-	_hint_box = Kit.plate([_hint_words, _hint_go], 12)
+	_hint_ad = Kit.button("", _see_it_all)
+	_hint_ad.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hint_ad.add_theme_font_size_override("font_size", 24)  # two lines, above the arrow buttons
+	for state in ["normal", "hover", "pressed"]:
+		var tight: StyleBox = Kit.theme().get_stylebox(state, "Button").duplicate()
+		tight.content_margin_left = 10
+		tight.content_margin_right = 10
+		_hint_ad.add_theme_stylebox_override(state, tight)
+	_hint_ad.hide()
+	_hint_box = Kit.plate([_hint_words, _hint_go, _hint_ad], 12)
 	_hint_box.accessibility_live = AccessibilityServer.LIVE_POLITE
 	_hint_box.hide()
 	add_child(_hint_box)
@@ -325,6 +339,7 @@ func hint() -> void:
 
 func _process(delta: float) -> void:
 	super(delta)
+	_offer_ad()
 	if _guide == null:
 		return
 	_guide_for += delta
@@ -341,10 +356,10 @@ func _tell(answer: Guide) -> void:
 	if answer.found == Guide.Found.WAY:
 		var stretch := Guide.next_stretch(puzzle, answer.way)
 		board.point_at(stretch.box)
-		_say(Guide.words(stretch), "Show me", func() -> void:
-			_drop_hint()
-			_route = stretch.moves
-			_follow())
+		_say(Guide.words(stretch), "Show me", _play_out.bind(stretch.moves))
+		if own.is_empty() and stretch.moves != answer.way:
+			_whole = answer.way
+			_offer_ad()
 		return
 	var words := "It can no longer be solved from here." if answer.found == Guide.Found.DEAD_END else "I found no way on from here."
 	if answer.back == 0:
@@ -371,8 +386,44 @@ func _say(words: String, button: String, then: Callable) -> void:
 	_place_hint()
 
 
+## The button for the whole solution is there only while it can keep its promise.
+func _offer_ad() -> void:
+	var on_offer := _whole != "" and (_whole_paid or Ads.can_watch("full_solution"))
+	if on_offer == _hint_ad.visible:
+		return
+	_hint_ad.text = "Show the whole solution" if _whole_paid else "Watch an ad: see the whole solution"
+	_hint_ad.visible = on_offer
+	Kit.set_wide(_hint_box, _side.size.x)
+
+
+func _see_it_all() -> void:
+	var moves := _whole
+	if moves == "":
+		return  # hiding a button while it is being tapped presses it again
+	if _whole_paid:
+		_play_out(moves)
+		return
+	Ads.watch("full_solution", func() -> void:
+		_whole_paid = true
+		if _whole == moves:
+			_play_out(moves), _on_ad_gone)
+
+
+func _on_ad_gone() -> void:
+	if not _whole_paid and _hint_box.visible:
+		_hint_words.text = "The ad did not play to its end, so the whole solution stays hidden."
+
+
+func _play_out(moves: String) -> void:
+	_drop_hint()
+	_route = moves
+	_follow()
+
+
 func _drop_hint() -> void:
 	_route = ""
+	_whole = ""
+	_hint_ad.hide()
 	if _hint_box.visible:
 		_hint_box.hide()
 		_plate.visible = not done
@@ -401,7 +452,10 @@ func _finish() -> void:
 	release_all()
 	_drop_hint()
 	if own.is_empty():
+		_runs_before = Catalog.finished_worlds()
 		Progress.mark_solved(puzzle.id, puzzle.move_count(), was_helped())
+		_run_done = Catalog.finished_worlds() > _runs_before
+		Ads.round_done()
 	else:
 		Mine.solved(own, puzzle.route())
 	Achievements.review()
@@ -437,13 +491,18 @@ func _ways_on() -> Button:
 	if Vector2i(world, index) == Catalog.last_lesson():
 		forward = _way("Now walk out", ending_wanted.emit, true)
 	elif here and not (path_ends and onward):
-		forward = _way("Next puzzle", next_wanted.emit.bind(world, index + 1), true)
+		forward = _way("Next puzzle", _leave.bind(next_wanted.emit.bind(world, index + 1)), true)
 	elif onward:
-		forward = _way("On to %s" % Catalog.WORLDS[world + 1].name, next_wanted.emit.bind(world + 1, 0), true)
+		forward = _way("On to %s" % Catalog.WORLDS[world + 1].name, _leave.bind(next_wanted.emit.bind(world + 1, 0)), true)
 	if forward and path_ends and onward:
-		_way("Try the extras", next_wanted.emit.bind(world, index + 1), false)
-	var levels := _way("Choose a level", levels_wanted.emit, forward == null)
+		_way("Try the extras", _leave.bind(next_wanted.emit.bind(world, index + 1)), false)
+	var levels := _way("Choose a level", _leave.bind(levels_wanted.emit), forward == null)
 	return forward if forward else levels
+
+
+## Out of a solved puzzle, by one of the buttons. This is where an ad may come in between.
+func _leave(on: Callable) -> void:
+	Ads.between_puzzles(_runs_before, _run_done, on)
 
 
 func _ways_from_own() -> Button:

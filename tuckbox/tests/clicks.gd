@@ -1,6 +1,6 @@
 extends SceneTree
 ## Works every control with real touch, mouse and key events and checks what happened.
-##   xvfb-run godot --path . --script tests/clicks.gd -- menus|map|play|pad|rules|rules2|sound|awards|proofs|hints|ending|maker|gallery|glitches
+##   xvfb-run godot --path . --script tests/clicks.gd -- menus|map|play|pad|rules|rules2|sound|awards|proofs|hints|ending|maker|gallery|glitches|ads
 
 var _main: Control
 var _mine: GDScript
@@ -49,6 +49,7 @@ func _run() -> void:
 		"maker": await _maker()
 		"gallery": await _gallery()
 		"glitches": await _glitches()
+		"ads": await _ads()
 		"map":
 			await _walk()
 			await _way_through()
@@ -305,6 +306,219 @@ func _hints() -> void:
 		_check("a step takes as long as the setting says (%d)" % speed, is_equal_approx(game.board._duration, 0.12 / _progress.pace()))
 		await _wait(0.4)
 	_progress.speed = 1
+
+
+## Ads from a fake provider, on the real screens. The rules for when are in tests/ads.gd.
+func _ads() -> void:
+	var ads := root.get_node("Ads")
+	_check("without a provider nothing is offered and nothing kept", not ads.is_processing() and not FileAccess.file_exists("user://ads.cfg"))
+	var fake: Object = load("res://tests/fake_ads.gd").new()
+	var clock: Object = load("res://tests/fake_ads.gd").Clock.new()
+	fake.clock = clock
+	var placements: Array[String] = ["puzzle_done", "world_done", "full_solution", "quiet_hour"]
+	ads.begin(fake, clock, placements)
+	_progress.open_all = true
+	_progress.speed = 4
+	var open: Array[String] = ["shown"]
+	fake.on_show = open  # it stays open until the test closes it
+
+	print("The whole solution")
+	var game: Control = await _open("carry-10")
+	await _hint(game)
+	var offer := "Watch an ad: see the whole solution"
+	_check("the button says what it gives", _named(game, offer) != null)
+	_check("Show me is still free", _named(game, "Show me") != null)
+	_check("and nothing hangs over the edge", root.get_visible_rect().encloses(game._hint_box.get_global_rect()))
+	_progress.arrows = true
+	game.refresh()
+	game._hint_words.text = "Next, move right, and the ringed box you are in moves too."  # the longest there is
+	await _wait(0.1)
+	_check("with arrow buttons it keeps clear of them", game._pad.all(func(b: Control) -> bool: return not b.get_global_rect().intersects(game._hint_box.get_global_rect())))
+	_progress.arrows = false
+	game.refresh()
+	await _wait(0.1)
+	await _tap(_named(game, offer))
+	_check("the game and its sound stand still for the ad", paused and not game.can_process() and not root.get_node("Sound").can_process())
+	await _press_anywhere()
+	_check("pressing back, Escape or anything else does nothing under it", paused and _main._screen == game and game.puzzle.move_count() == 0)
+	fake.tell("closed", "full_solution")
+	await _wait(0.2)
+	_check("closed early: no solution, and the game goes on", not paused and game.puzzle.move_count() == 0 and game._route == "" and game._hint_words.text.begins_with("The ad did not play"))
+	_check("Show me is still there", _named(game, "Show me") != null)
+	_check("and so is the next ad", _named(game, offer) != null)
+	await _tap(_named(game, offer))
+	fake.tell("show_failed", "full_solution")
+	await _wait(0.2)
+	_check("failed to show: the game goes on", not paused and game.puzzle.move_count() == 0 and _named(game, "Show me") != null)
+	await _step(game, _first_way(game))
+	_check("and can be played", game.puzzle.move_count() == 1 and not game._hint_box.visible)
+	await _hint(game)
+	await _tap(_named(game, offer))
+	fake.tell("earned", "full_solution")
+	fake.tell("closed", "full_solution")
+	await _wait(0.5)
+	_check("watched to the end: the game plays on by itself", game._route != "" and game.puzzle.move_count() > 1)
+	await _touch(Vector2(640, 360))
+	await _step(game, 0)
+	_check("a swipe takes over", game._route == "" and not game.done)
+	await _hint(game)
+	_check("for the rest of the visit it is free", _named(game, "Show the whole solution") != null or _named(game, "Go back there") != null)
+	if _named(game, "Go back there"):
+		await _tap(_named(game, "Go back there"))
+		await _hint(game)
+	var watched: int = fake.shows.size()
+	await _tap(_named(game, "Show the whole solution"))
+	for i in 200:
+		if game.done:
+			break
+		await _wait(0.05)
+	_check("to the last move", game.done and fake.shows.size() == watched)
+	_check("which counts as helped, like Show me", _progress.was_helped("carry-10"))
+	game = await _open("carry-9")
+	fake.ready.clear()
+	ads._slots["full_solution"].drop()
+	fake.auto = ""
+	await _hint(game)
+	_check("no loaded ad, no button", _named(game, offer) == null and _named(game, "Show me") != null)
+	ads._slots["full_solution"]._try_at = 0.0
+	fake.answer("full_solution", true)
+	await _wait(0.1)
+	_check("it appears when one has loaded", _named(game, offer) != null)
+	fake.auto = "load"
+	await _touch(Vector2(1000, 700))
+	_main.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await _wait(0.6)
+	_check("back leaves the puzzle as before, without an ad", _main._screen != game and fake.shows.size() == watched)
+
+	print("Between puzzles")
+	var second: String = load("res://src/core/catalog.gd").levels(0)[1].id
+	ads._diary._first_seen -= 1_000_000.0
+	clock.pass_time(3600)
+	for i in 10:
+		ads.round_done()
+	_progress._solved = {}
+	await _solved("push-1")
+	watched = fake.shows.size()
+	await _tap(_named(_main, "Next puzzle"))
+	await _wait(0.5)
+	_check("none in the first run", fake.shows.size() == watched and _is_at(second))
+	for level: Dictionary in load("res://src/core/catalog.gd").levels(0):
+		_progress._solved[level.id] = 9
+	await _solved("push-1")
+	var solved: Control = _main._screen
+	_main.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await _wait(0.6)
+	_check("none on the back button", fake.shows.size() == watched and _main._screen != solved)
+	await _solved("push-1")
+	solved = _main._screen
+	await _touch(Vector2(20, 700))
+	_check("tapping beside the solved panel does nothing", _main._screen == solved and solved._solved_box.visible)
+	await _tap(_named(_main, "Next puzzle"))
+	_check("one after Next puzzle", fake.shows.size() == watched + 1 and fake.shows[-1] == "puzzle_done" and paused)
+	await _press_anywhere()
+	_check("pressing back, Escape or anything else does nothing under it", paused and _main._screen == solved)
+	fake.tell("closed", "puzzle_done")
+	await _wait(0.6)
+	_check("then comes the next puzzle", not paused and _is_at(second))
+	await _step(_main._screen, _first_way(_main._screen))
+	_check("and it can be played", _main._screen.puzzle.move_count() == 1)
+	await _solved("push-1")
+	await _tap(_named(_main, "Next puzzle"))
+	await _wait(0.6)
+	_check("no second one right after it", fake.shows.size() == watched + 1 and _is_at(second))
+	for way: String in ["show_failed", "gone"]:
+		ads._diary._since = -INF
+		ads._diary._rounds = 50
+		await _solved("push-1")
+		if way == "gone":
+			ads._slots["puzzle_done"].drop()
+			fake.auto = "fail"
+		await _tap(_named(_main, "Choose a level"))
+		if way == "show_failed":
+			fake.tell("show_failed", "puzzle_done")
+		await _wait(0.6)
+		_check("%s: the way on is open" % ("an ad that fails to show" if way == "show_failed" else "no ad loaded"), not paused and _main._screen.get_script().resource_path.ends_with("map_screen.gd"))
+	fake.auto = "load"
+	ads._diary._since = -INF
+	ads._diary._shown = 0
+	ads._diary._rounds = 50
+	ads._diary._first_seen = clock.now()
+	for level: Dictionary in load("res://src/core/catalog.gd").levels(1):
+		if not level.side:
+			_progress._solved[level.id] = 9
+	_progress._solved.erase("enter-1")
+	await _solved("enter-1")
+	watched = fake.shows.size()
+	await _tap(_starts(_main, "Next puzzle"))
+	_check("on the first day one after the last main puzzle of a world", fake.shows.size() == watched + 1 and fake.shows[-1] == "world_done")
+	fake.tell("closed", "world_done")
+	await _wait(0.6)
+	_check("and on it goes", not paused and _main._screen.puzzle != null and not _main._screen.done)
+	ads._diary._since = -INF
+	ads._diary._rounds = 50
+	ads._diary._first_seen -= 1_000_000.0
+	var last: Vector2i = load("res://src/core/catalog.gd").last_lesson()
+	await _solved(load("res://src/core/catalog.gd").levels(last.x)[last.y].id)
+	watched = fake.shows.size()
+	await _tap(_named(_main, "Now walk out"))
+	await _wait(0.6)
+	_check("none before the ending", fake.shows.size() == watched and _main._screen.get_script().resource_path.ends_with("ending_screen.gd"))
+	_main._open_map(Vector2i(-1, -1), false)
+	await _wait(0.6)
+
+	print("The quiet hour")
+	offer = "Watch an ad: no ads between puzzles for 1 hour"
+	await _tap(_named(_main, "Settings"))
+	_check("the button says what it gives", _named(_main._menu, offer) != null)
+	_check("no privacy button where none is needed", _named(_main._menu, "Privacy choices") == null)
+	await _tap(_named(_main._menu, offer))
+	await _press_anywhere()
+	_check("nothing reaches the menu under the ad", paused and _main._menu != null)
+	fake.tell("closed", "quiet_hour")
+	await _wait(0.2)
+	_check("closed early: nothing gained, and the menu works", not paused and ads.quiet_left() == 0.0 and _main._menu._quiet_words.visible)
+	await _tap(_named(_main._menu, offer))
+	fake.tell("earned", "quiet_hour")
+	fake.tell("closed", "quiet_hour")
+	await _wait(0.2)
+	_check("watched to the end: an hour", ads.quiet_left() == 3600.0 and _main._menu._quiet_words.text == "No ads between puzzles for 60 more minutes.")
+	_check("and the button is gone", _named(_main._menu, offer) == null)
+	await _touch(Vector2(6, 6))
+	_check("tapping outside shuts the menu", _main._menu == null and not paused)
+	fake.must_choose = true
+	await _tap(_named(_main, "Settings"))
+	_named(_main._menu, "Privacy choices").grab_focus()  # the list scrolls to it
+	await _wait(0.2)
+	await _tap(_named(_main._menu, "Privacy choices"))
+	_check("the privacy button opens Google's form", fake.privacy_asked == 1)
+	_main.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await _wait(0.2)
+	_check("back shuts the menu", _main._menu == null)
+
+
+## Everything that could disturb a game that waits for an ad.
+func _press_anywhere() -> void:
+	for at in [Vector2(6, 6), Vector2(640, 360), Vector2(1270, 710), Vector2(60, 60)]:
+		await _touch(at)
+	await _swipe(Vector2(640, 360), Vector2(740, 360))
+	await _key(KEY_ESCAPE)
+	await _key(KEY_ENTER)
+	_main.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await _wait(0.1)
+
+
+func _solved(id: String) -> void:
+	var game: Control = await _open(id)
+	game._play_out(_solution(game))
+	for i in 400:
+		if game.done:
+			break
+		await _wait(0.02)
+	await _wait(0.1)
+
+
+func _is_at(id: String) -> bool:
+	return _main._screen.get("puzzle") != null and _main._screen.puzzle.id == id
 
 
 func _first_way(game: Control) -> int:

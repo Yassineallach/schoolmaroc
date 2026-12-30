@@ -1,7 +1,7 @@
 extends SceneTree
 ## Takes screenshots for a visual check, at phone sizes, by driving the real game.
 ##   xvfb-run godot --path . --script tests/shots.gd -- OUT_DIR WIDTH HEIGHT STEP...
-## Steps: arrows, calm, home, level:W:I, moves:urdl, frames:NAME:DIRECTION, wait:SECONDS, menu, awards[:SCROLL], ending, mine, editor[:FILE], hint, earn:IDS, levels:W[:I], open_all, shot:NAME
+## Steps: arrows, calm, home, level:W:I, moves:urdl, frames:NAME:DIRECTION, wait:SECONDS, menu, awards[:SCROLL], ending, mine, editor[:FILE], hint, earn:IDS, levels:W[:I], ads (fake ones, all loaded), quiet (an hour of it), open_all, shot:NAME
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -40,6 +40,15 @@ func _run() -> void:
 			"levels": main._open_map(Vector2i(int(s[1]), int(s[2]) if s.size() > 2 else -1), false)
 			"level": main._open_game(int(s[1]), int(s[2]), Rect2())
 			"menu": main._open_menu()
+			"ads":
+				var ads := root.get_node("Ads")
+				var fake: Object = load("res://tests/fake_ads.gd").new()
+				fake.clock = load("res://tests/fake_ads.gd").Clock.new()
+				fake.must_choose = true
+				var all: Array[String] = ["puzzle_done", "world_done", "full_solution", "quiet_hour"]
+				ads.begin(fake, fake.clock, all)
+				ads._diary._seen_one = true
+			"quiet": root.get_node("Ads")._diary.be_quiet()
 			"ending": main._open_ending()
 			"mine": main._open_mine()
 			"editor":

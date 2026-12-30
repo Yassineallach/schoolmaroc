@@ -78,7 +78,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _go_back() -> void:
-	if _moving:
+	if _moving or Ads.is_showing():
 		return
 	if _menu:
 		if not _menu.go_back():

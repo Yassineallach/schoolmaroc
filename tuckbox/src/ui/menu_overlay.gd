@@ -12,6 +12,9 @@ var in_level := false
 var way_out := ""  # what the button out of here says, when it is not the map
 var _panel: PanelContainer
 var _scroll: ScrollContainer
+var _quiet: Button  # the ad for an hour without ads between puzzles
+var _quiet_words: Label
+var _quiet_for := 0  # minutes left
 var _page := ""  # "" for the settings, "ask" before forgetting, "awards" for the achievements
 
 
@@ -49,6 +52,7 @@ func _fill() -> void:
 	_scroll.add_child(halves)
 	var list := _column(halves)
 
+	_quiet = null
 	var first: Button
 	if _page == "ask":
 		var ask := Kit.label("Forget every solved puzzle and every achievement? This cannot be undone.", 32)
@@ -70,9 +74,20 @@ func _fill() -> void:
 			if Catalog.has_ended():
 				list.add_child(Kit.button("Walk out again", func() -> void: ending_wanted.emit()))
 		list.add_child(Kit.button("Achievements: %d of %d" % [Achievements.earned_count(), Achievements.total()], func() -> void: _turn_to("awards")))
+		_quiet = Kit.button("Watch an ad: no ads between puzzles for 1 hour", _ask_for_quiet)
+		_quiet.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_quiet_words = Kit.label("", 28)
+		_quiet_words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_quiet_words.accessibility_live = AccessibilityServer.LIVE_POLITE
+		list.add_child(_quiet)
+		list.add_child(_quiet_words)
+		_quiet.visible = Ads.can_watch("quiet_hour")
+		_quiet_words.hide()
 		list.add_child(_switch("Arrow buttons", "arrows"))
 		if not in_level:
 			list.add_child(Kit.button("Forget my progress", func() -> void: _turn_to("ask")))
+		if Ads.needs_privacy_button():
+			list.add_child(Kit.button("Privacy choices", Ads.show_privacy))
 		if OS.is_debug_build():
 			list.add_child(_switch("Open all (test build)", "open_all", func() -> void: progress_cleared.emit()))
 		if not Input.get_connected_joypads().is_empty() or WalkScreen.by_pad:
@@ -89,6 +104,29 @@ func _fill() -> void:
 	_place.call_deferred()
 	first.grab_focus.call_deferred(true)
 	_to_top.call_deferred()
+
+
+## Ads come and go, and so does the button for one.
+func _process(_delta: float) -> void:
+	if _quiet == null:
+		return
+	var left := ceili(Ads.quiet_left() / 60.0)
+	if left > 0 or _quiet_for > 0:
+		_quiet_words.text = "" if left == 0 else "No ads between puzzles for %s." % ("1 more minute" if left == 1 else "%d more minutes" % left)
+	_quiet_for = left
+	var offer := Ads.can_watch("quiet_hour")
+	if offer != _quiet.visible or (_quiet_words.text != "") != _quiet_words.visible:
+		if _quiet.has_focus() and not offer:
+			_quiet.find_next_valid_focus().grab_focus(true)
+		_quiet.visible = offer
+		_quiet_words.visible = _quiet_words.text != ""
+		_place.call_deferred()
+
+
+func _ask_for_quiet() -> void:
+	Ads.watch("quiet_hour", Callable(), func() -> void:
+		if Ads.quiet_left() <= 0.0:
+			_quiet_words.text = "The ad did not play to its end, so nothing has changed.")
 
 
 ## Taking the focus scrolls to it before the list has its size.

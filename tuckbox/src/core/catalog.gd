@@ -88,6 +88,17 @@ static func solved_count(world: int, side: bool) -> int:
 		return level.side == side and Progress.is_solved(level.id)).size()
 
 
+## How many worlds have all their main levels solved. None before the first world has.
+static func finished_worlds() -> int:
+	var count := 0
+	for w in WORLDS.size():
+		if solved_count(w, false) == main_count(w):
+			count += 1
+		elif w == 0:
+			return 0
+	return count
+
+
 static func is_complete(world: int) -> bool:
 	return solved_count(world, false) + solved_count(world, true) == levels(world).size()
 

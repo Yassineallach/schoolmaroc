@@ -1,6 +1,7 @@
 extends SceneTree
 ## Presses anything, anywhere, in any order, and watches for things that cannot be right.
-##   godot --headless --fixed-fps 60 --path . --script tests/monkey.gd -- SEED [SECONDS] [all|fresh|ending|maker]
+##   godot --headless --fixed-fps 60 --path . --script tests/monkey.gd -- SEED [SECONDS] [all|fresh|ending|maker|ads]
+## "ads" brings in fake ones that load, fail, open and close as they please.
 ## Look for "WRONG" and "SCRIPT ERROR" in what it prints.
 
 const KEYS: Array[Key] = [KEY_UP, KEY_RIGHT, KEY_DOWN, KEY_LEFT, KEY_ENTER, KEY_ESCAPE, KEY_Z, KEY_Y, KEY_R, KEY_H, KEY_TAB, KEY_SPACE]
@@ -14,6 +15,10 @@ var _did: Array[String] = []  # the last few things done
 var _wrong := {}
 var _seen := {}
 var _steps := 0
+var _fake: Object  # the ads
+var _stuck_for := 0.0
+var _ad_at := -INF  # the last frame with an ad
+var _ended := {}  # how ads went -> how often
 
 
 func _initialize() -> void:
@@ -37,7 +42,17 @@ func _run() -> void:
 	root.add_child(_main)
 	await _frames(20)
 	var always: String = args[2] if args.size() > 2 else ""
+	if always == "ads":
+		_bring_ads()
 	while Time.get_ticks_msec() < ends:
+		if always == "ads" and _steps % 40 == 0 and not _main._menu and not _main._moving and not paused:
+			var levels: Array = load("res://src/core/catalog.gd").levels(1)
+			var i := _luck.randi() % levels.size()
+			_main._open_game(1, i, Rect2())
+			await _frames(30)
+			if _luck.randf() < 0.7 and _main._screen.get("puzzle") and _main._screen.puzzle.move_count() == 0:
+				_main._screen._play_out(levels[i].solution)
+				await _frames(200)
 		if _steps % 60 == 0 and always in ["ending", "maker"] and not _main._menu and not _main._moving:
 			if always == "ending":
 				_main._open_ending()
@@ -50,7 +65,65 @@ func _run() -> void:
 		if _steps % 6 == 0:
 			await _look()
 	print("%d things done, %d kinds of wrong, seen %s" % [_steps, _wrong.size(), _seen])
+	if _fake:
+		print("ads: %s, asked for %s times, at most %d at once" % [_ended, _fake.requests.values().map(func(a: Array) -> int: return a.size()), _fake.most_open])
 	quit(1 if _wrong else 0)
+
+
+func _bring_ads() -> void:
+	_fake = load("res://tests/fake_ads.gd").new()
+	_fake.clock = load("res://tests/fake_ads.gd").Clock.new()
+	_fake.auto = ""
+	var all: Array[String] = ["puzzle_done", "world_done", "full_solution", "quiet_hour"]
+	for level: Dictionary in load("res://src/core/catalog.gd").levels(0):
+		_progress._solved[level.id] = 9
+	root.get_node("Ads").begin(_fake, _fake.clock, all)
+	process_frame.connect(_ad_network)
+
+
+## Once a frame: answer a request, or let the ad on the screen do something.
+func _ad_network() -> void:
+	var ads := root.get_node("Ads")
+	_fake.clock.pass_time(1.0 / 60.0)
+	ads._diary._first_seen = 0.0
+	if not ads.is_showing():
+		_stuck_for = 0.0
+		_expect(not paused, "the game stands still without an ad")
+		if _luck.randf() < 0.01:  # let the limits go
+			ads._diary._since = -INF
+			ads._diary._rewarded_ticks = -INF
+			ads._diary._rewarded_at = 0.0
+			ads._diary._rounds = 50
+			ads._diary._shown = 0
+			ads._diary._between_today = 0
+			ads._diary._rewarded_today = 0
+			ads._diary._rewards_today = {}
+	for placement: String in _fake.open:
+		if _fake.open[placement] > 0 and _luck.randf() < 0.05:
+			_fake.answer(placement, _luck.randf() < 0.8)
+	if not ads.is_showing():
+		return
+	_stuck_for += 1.0 / 60.0
+	_ad_at = Engine.get_process_frames()
+	_expect(paused, "the game goes on under an ad")
+	_expect(_stuck_for < 60.0, "stuck on an ad")
+	if _stuck_for > 1.0 / 60.0:
+		return
+	# A new one. Write down what it will do.
+	var placement: String = ads._showing
+	var ends := _luck.randi() % 6
+	var name: String = ["closes", "earns and closes", "closes and then earns", "fails", "never opens", "opens and vanishes"][ends]
+	_ended[name] = _ended.get(name, 0) + 1
+	_play_ad(placement, [["shown", "closed"], ["shown", "earned", "closed"], ["shown", "closed", "earned"], ["show_failed"], [], ["shown"]][ends], ends == 5)
+
+
+func _play_ad(placement: String, news: Array, vanishes: bool) -> void:
+	for word: String in news:
+		await _frames(_luck.randi_range(1, 60))
+		_fake.tell(word, placement)
+	if vanishes:
+		await _frames(30)
+		root.propagate_notification(Node.NOTIFICATION_APPLICATION_RESUMED)
 
 
 func _note(what: String) -> void:
@@ -117,6 +190,8 @@ func _act() -> void:
 ## Give things time to come to rest, then see that they make sense.
 func _look() -> void:
 	await _frames(70)
+	if _fake and Engine.get_process_frames() - _ad_at < 60:
+		return  # an ad is there, or the game has only just gone on after it
 	var screen: Control = _main._screen
 	var kind: String = screen.get_script().get_global_name()
 	_seen[kind] = _seen.get(kind, 0) + 1

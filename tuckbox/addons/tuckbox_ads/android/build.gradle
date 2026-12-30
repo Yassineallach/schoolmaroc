@@ -1,0 +1,31 @@
+// Builds the small library between the game and Google's ads. See docs/ADS.md.
+plugins {
+    id 'com.android.library' version '8.6.1'
+}
+
+android {
+    namespace 'com.tuckbox.ads'
+    compileSdk 36
+    buildToolsVersion '36.1.0'
+    defaultConfig {
+        minSdk 24
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    // All three come with the game. The two of Google's are named in ../plugin.gd as well.
+    compileOnly 'org.godotengine:godot:4.7.0.stable'
+    compileOnly 'com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.7.0'
+    compileOnly 'com.google.android.ump:user-messaging-platform:4.0.0'
+}
+
+tasks.register('install', Copy) {
+    dependsOn 'assembleRelease'
+    from 'build/outputs/aar/tuckbox_ads-release.aar'
+    into '..'
+    rename { 'tuckbox_ads.aar' }
+}
