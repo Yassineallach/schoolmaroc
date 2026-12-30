@@ -78,3 +78,15 @@ The ending names the typefaces and the engine. It has no names of people, since 
 Arrow buttons are a switch in the settings, off to begin with: they cover the board, and the owner found
 they made the game look worse. They stay available for anyone who cannot or would rather not swipe. When
 on they are 48 dp each, in the bottom right corner, and on a wide phone the room keeps its size.
+
+## Added in 0.16.0
+
+Ads. The owner set the limits, and `docs/ADS.md` has all of it.
+
+| Decision | Reason |
+|---|---|
+| An ad comes after the tap that leaves the solved panel, never before the panel | Solving is the reward of the game. Nobody should have it cut short |
+| "Show me" stays free, and stays first in the hint box | What was free before is not sold now. The ad saves taps, not the way out |
+| Buttons for ads look like any other button and say "Watch an ad" first | The player should know the price before the prize. The one red action on a screen is never an ad |
+| No ad before the ending, and none in the player's own puzzles | The ending is one walk from the last puzzle on. The maker is a workbench |
+| An hour without ads is offered only after the first one was seen | Before that it would sell the cure for something the player has not met |

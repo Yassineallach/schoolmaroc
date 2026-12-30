@@ -1,6 +1,6 @@
-# Delivery gate, version 0.15.1
+# Delivery gate, version 0.16.0
 
-Checked on 29 December 2026, on the desktop build at 1784x824, 1280x720 and 1366x1024, and on an Android 10
+Checked on 30 December 2026, on the desktop build at 1784x824, 1280x720 and 1366x1024, and on an Android 10
 emulator (2280x1080, drawn in software, so slow). Not checked on a physical phone.
 
 ## Hard gate
@@ -13,7 +13,7 @@ emulator (2280x1080, drawn in software, so slow). Not checked on a physical phon
 | R-23 assets | PASS | Name and look were chosen by the owner. The icon is marked as a draft |
 | R-24, R-26 no dead controls | PASS | `tests/clicks.gd` presses every control |
 | R-25 contrast | PASS | Lowest measured pair is 4.3:1, on large titles. Names of locked worlds are 5.1:1. Boxes and walls are at least 3:1 on every floor, held by a test, in the plain and pencil styles too, words on plates 10.4:1 |
-| R-27 states | PASS | Locked, open and solved are drawn differently, and so are achievements earned and not. Nothing is fetched, so there is no loading state. A failed save is only written to the log. My puzzles says what to do when it is empty, and a pasted text that is no puzzle is refused with a reason |
+| R-27 states | PASS | Locked, open and solved are drawn differently, and so are achievements earned and not. The only things fetched are ads. A button for one is not there until its ad is loaded, and nothing waits for one, so there is no loading state to show. A failed save is only written to the log. My puzzles says what to do when it is empty, and a pasted text that is no puzzle is refused with a reason |
 | R-28, R-34, R-40 | n/a | No FAQ, one theme, not a web page |
 | R-32 keyboard | PASS | Level opened, solved and continued with keys only. Focus ring is visible |
 | R-33 no patch scripts | PASS | All behaviour is in `src/` |
@@ -48,7 +48,7 @@ emulator (2280x1080, drawn in software, so slow). Not checked on a physical phon
 
 ## Click-through
 
-Automated, with real touch and key events (410 checks, 0 failed): achievements earned by a step, by solving and by an
+Automated, with real touch and key events (452 checks, 0 failed): achievements earned by a step, by solving and by an
 old save, their notice, their list by finger and by controller, locked world, settings, the six
 switches and the test switch on and off, forget progress (keep, and forget), close by button, by
 tapping outside and by Escape. On the map: tap a world, tap a locked level, Back, walk into a world and
@@ -80,6 +80,21 @@ New in 0.15.1, a hunt for glitches:
 - On the emulator, by touch: Play, swipe, hint, the first puzzle solved, Back from everywhere, settings, Home and return,
   the app killed in the middle of a puzzle and opened at the same place, a puzzle drawn, named with the on-screen keyboard, solved, copied,
   thrown away and pasted back. No script error or crash in the log.
+
+New in 0.16.0, ads, all with a made-up ad network:
+
+- `tests/ads.gd`: 93 checks, 0 failed. Every limit just before and just after it ends, loading, waiting, expiry, and every way an ad can go wrong.
+- With no ad ever arriving, two runs of 20 real minutes, at normal speed and at a hundred times the speed: 6 requests for each ad unit in both,
+  at minutes 0, 0.5, 1.5, 3.5, 7.5 and 15.5.
+- `tests/clicks.gd ads`: the buttons for ads, taps outside, Back, closing early, and the game going on after each.
+- `tests/monkey.gd` with ads that end in six ways at random. It found that one tap could arrive twice. Repaired.
+
+On Android 10 and 11 emulators, with Google's real SDK and test IDs: Google's consent service answered that no form is needed here, the ad SDK
+started and sent its requests. No test ad ever loaded: the SDK reported "Internal error", most likely because the emulators are so slow and their web views old.
+So the waiting was seen for real: 6 tries for each ad unit after 30 seconds, 1, 2, 4 and 8 minutes, and then none. Meanwhile a puzzle was solved, "Next puzzle"
+went straight on, and the hint offered only "Show me".
+
+Not checked: a real ad on the screen, and so opening, closing, earning a reward and the return of the sound around a real one, the consent form itself, and "Privacy choices".
 
 Not checked: a physical phone, how smooth it runs there, vibration, and how the music sounds to an ear.
 

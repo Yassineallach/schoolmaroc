@@ -61,7 +61,7 @@ real minutes without a single ad, at a game speed of 100, and counts the request
     xvfb-run godot --path . --script tests/smooth.gd -- 0 9
 
 The first presses, swipes and types at random for 60 seconds, always the same way for the same number (7), and says what went wrong
-and what led to it. `fresh`, `ending` and `maker` start it elsewhere. The second plays every solution forwards and back
+and what led to it. `fresh`, `ending` and `maker` start it elsewhere, `ads` adds made-up ads that end in every way there is. The second plays every solution forwards and back
 and compares the pictures at both ends of every move, to catch jumps. It does part 0 of 9.
 
 ## Build for Android
