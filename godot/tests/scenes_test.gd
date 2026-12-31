@@ -106,18 +106,18 @@ func _checks() -> void:
 		await _wait(2.9)
 		var seen: int = sc.cast.filter(func(a): return _in_view(a.m.global_position)).size()
 		check("%d racers: all in the picture" % n, seen == n, str(seen))
-		await _wait(sc.bubbles_done - sc.t + 2.0)
-		check("%d racers: the bubbles take the right ones" % n, sc.told and sc.left == main.rnd.qualified.size() and out.all(func(a): return a.m.position.y > a.home.y + 1.0) and sc.cast.all(func(a): return a.out or a.m.position == a.home), "%d left after %.1f s" % [sc.left, sc.bubbles_done])
+		await _wait(sc.done_at - sc.t + 2.0)
+		check("%d racers: the plates throw off the right ones" % n, sc.told and sc.left == main.rnd.qualified.size() and out.all(func(a): return a.m.position.y > a.home.y + 1.0) and sc.cast.all(func(a): return a.out or a.m.position == a.home), "%d left after %.1f s" % [sc.left, sc.done_at])
 		check("%d racers: the player is in the picture at the end" % n, _in_view(main.player.model.global_position))
 		check("the title is up", main.ui.screens.results.get_meta("parts").head.modulate.a == 1.0)
 		main.results_continue()
 		check("%d racers: everybody has their body back" % n, main.scene == null and _whole(all) and main.state == "intro", main.state)
 		main.to_menu()
 
-	# out: the camera goes with the bubble
+	# out: the camera goes with the parachute
 	await _over("out", 32)
 	await _wait(12.0)
-	check("out: the player floats, in the picture", main.player.model.position.y > 5.0 and _in_view(main.player.model.global_position), "%.1f m up" % main.player.model.position.y)
+	check("out: the player hangs under the parachute, in the picture", main.player.model.position.y > 5.0 and _in_view(main.player.model.global_position), "%.1f m up" % main.player.model.position.y)
 	main.results_continue()
 	check("out: on to the rewards", main.state == "rewards" and main.scene == null and _whole(main.show.all))
 	main.play_again()

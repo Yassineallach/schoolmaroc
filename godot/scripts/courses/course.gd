@@ -30,7 +30,7 @@ var hud_text := ""
 var hud_icon: Texture2D
 ## Rhythm rounds: the beats to draw on the screen { "tune", "at" (step), "mine", "word" }.
 var strip := {}
-## Holding jump in the air opens an umbrella (gliding rounds). lift_at() says where the air carries it up.
+## Holding jump in the air opens a parachute (gliding rounds). lift_at() says where the air carries it up.
 var glide := false
 ## Everybody wears a rubber ring: racers bounce off each other instead of tumbling.
 var rings := false

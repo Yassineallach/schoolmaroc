@@ -285,7 +285,7 @@ func _glide() -> void:
 	l[2].global_position = c.cloud_at(0, clock)
 	l[2].grounded = false
 	run(0.02)
-	check("glide: a rain cloud shuts the umbrella for a moment", l[2].soaked > 0.5)
+	check("glide: a rain cloud shuts the parachute for a moment", l[2].soaked > 0.5)
 
 func _crab() -> void:
 	var l := make("crab", 8, 4)
@@ -1447,6 +1447,10 @@ func _other_bosses() -> void:
 	c.waves[0].hit = {}
 	run(0.8)
 	var over: bool = q.state == "back"
+	for x in c.little:                       # another one may lie right beside it, and would count as well
+		if x != q:
+			x.state = "gone"
+			x.t = 9.0
 	l[2].global_position = Vector3(q.p.x, 0.85, q.p.y)
 	run(1.0 / 60.0)
 	check("crab, little ones: they pinch, a thump turns them over, and then they count two", pinched and over and l[2].score == 2 and q.state == "gone", "%s %s %d" % [pinched, over, l[2].score])

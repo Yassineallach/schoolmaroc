@@ -1,8 +1,8 @@
 class_name Interlude
 extends Node3D
 ## The scenes between rounds, played with the racers' own models.
-##   stand: everybody waits on a floating grandstand. Whoever is out drifts home in a soap bubble, the rest cheer.
-##   crown: the winner rides up on a whale's water spout and catches the golden starfish.
+##   stand: everybody waits on the terraces, each on a plate. It turns red under whoever is out and throws them off.
+##   crown: the lift takes the winner up between jets of fire, and a drone brings the trophy.
 ##   podium: after the last show of a weekly cup the best three hop onto the podium and get their cups.
 ## main.gd calls begin_...(), then tick() every frame, and end() before anything else happens to the racers.
 
@@ -13,38 +13,28 @@ const STEP_Y := 1.0
 const STEP_CREW := 1.6         # crews have a board over their heads, so their rows are steeper
 const STEP_Z := 1.75
 const ARC := 15.0              # radius of the front row
-const VERDICT := 3.0           # the first bubble
+const VERDICT := 3.0           # the first plate goes off
 const SEA := -1.3
 
-const BUBBLE_SHADER := """
+const FLAME := """
 shader_type spatial;
-render_mode unshaded, depth_draw_never, shadows_disabled, fog_disabled;
+render_mode unshaded, shadows_disabled, cull_disabled, depth_draw_never;
+varying float up;
 void vertex() {
-	VERTEX += NORMAL * (sin(TIME * 2.3 + VERTEX.y * 4.0) + sin(TIME * 1.7 + VERTEX.x * 5.0)) * 0.018;
+	up = VERTEX.y;
+	float beat = NODE_POSITION_WORLD.x * 3.0 + NODE_POSITION_WORLD.z;
+	VERTEX.x += sin(up * 9.0 - TIME * 21.0 + beat) * 0.09 * up;
+	VERTEX.z += sin(up * 7.0 - TIME * 17.0 + beat * 2.0) * 0.09 * up;
 }
 void fragment() {
-	float rim = pow(1.0 - abs(dot(normalize(NORMAL), normalize(VIEW))), 2.2);
-	vec3 film = 0.72 + 0.28 * cos(6.2832 * (rim * 0.9 + NORMAL.y * 0.35 + TIME * 0.08) + vec3(0.0, 2.1, 4.2));
-	// one round window of light at the upper left, a small one opposite
-	float shine = smoothstep(0.955, 0.975, dot(normalize(NORMAL), normalize(vec3(-0.45, 0.55, 0.70))));
-	shine += 0.6 * smoothstep(0.985, 0.992, dot(normalize(NORMAL), normalize(vec3(0.50, -0.45, 0.74))));
-	ALBEDO = mix(film, vec3(1.0), clamp(shine, 0.0, 1.0));
-	ALPHA = clamp(0.10 + rim * 0.75 + shine * 0.85, 0.0, 0.95);
+	float core = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+	float lick = up + 0.10 * sin(TIME * 25.0 + up * 14.0) + (1.0 - core) * 0.45;
+	ALBEDO = mix(mix(vec3(1.0, 0.97, 0.72), vec3(1.0, 0.72, 0.12), smoothstep(0.15, 0.5, lick)), vec3(1.0, 0.27, 0.05), smoothstep(0.5, 1.0, lick));
+	ALPHA = clamp(1.25 - lick, 0.0, 1.0) * 0.95;
 }
 """
 
-const JET_SHADER := """
-shader_type spatial;
-render_mode unshaded, shadows_disabled;
-void vertex() {
-	float a = atan(VERTEX.z, VERTEX.x);
-	VERTEX.xz *= 1.0 + 0.09 * sin(a * 3.0 + UV.y * 14.0 + TIME * 16.0) + 0.05 * sin(UV.y * 30.0 + TIME * 23.0);
-}
-void fragment() {
-	float s = sin(UV.x * 31.4159 + sin(UV.y * 9.0 + TIME * 12.0) * 0.7);
-	ALBEDO = mix(vec3(0.42, 0.80, 0.98), vec3(1.0), smoothstep(-0.1, 0.25, s));
-}
-"""
+static var _flame_mat: ShaderMaterial
 
 ## Shapes are made once, while a round is loading, so that no scene starts with a stutter.
 static var _made := {}
@@ -52,56 +42,45 @@ static var _made := {}
 static func prepare(racers: int, crown: bool, crew := 1) -> void:
 	var shape := shape_for(racers, crew)
 	_stand_mesh(shape.x, shape.y, STEP_Y if crew == 1 else STEP_CREW)
-	if crown:
-		World.pick("giants", "whale_glad")
-		_trophy_mesh()
-		_umbrella()
-		_ring_mesh(Mats.HOT, RING_R[crew], 0.36)
-		for c in RINGS:
-			_ring_mesh(c, 0.86, 0.36)
-
-const RINGS := [Mats.EDGE, Mats.YELLOW, Mats.MINT, Mats.PURPLE]
-
-static func _umbrella() -> ArrayMesh:
-	if not _made.has("umbrella"):
-		_made.umbrella = preload("res://scripts/courses/glide.gd")._brolly(Mats.RED, Color.WHITE)
-	return _made.umbrella
+	World.pick("show", "lift" if crown else "plate")
 
 var kind := ""
 var t := 0.0
 var cam: FollowCam
 var player: Contestant
-var cast: Array = []           # {"c", "m", "home", "out", "at", "bubble", "clip", "swing"}
+var cast: Array = []           # {"c", "m", "home", "out", "at", "chute", "no", "clip", "swing"}
 var me: Dictionary = {}
 var kit: Kit
-var bubbles_done := 0.0        # when the last bubble has left
+var done_at := 0.0             # when the last one is off the stand
+var plates: MultiMesh          # one under every racer
 var told := false              # the verdict is over: the title may come
 var left := 0                  # racers who are still on the stand
 var said := {}
 var target := Transform3D()
 var view := 48.0
 # winner
-var whale: Node3D
-var lids: Array = []
+var lift: Node3D
+var columns: Array = []
 var pad: Node3D
 var ring_r := 1.12
 var my_spot := Vector2.ZERO
 var pad_y := 0.0
 var pad_v := 0.0
-var jet: MeshInstance3D
 var trophy: Node3D
-var chute: MeshInstance3D
+var drone: Node3D
+var rotors: Array = []
 var caught := false
 var aside := 0.0
-var spray := 0.0
+var fire := 0.0                # how high the jets of fire are burning
+var flames: Array = []
 var friends: Array = []
-var pals: Array = []           # partners of the winner, on the back of the whale
+var pals: Array = []           # partners of the winner, on the same plate
 var shape := Vector2i.ONE      # rows of the stand, places in a row
 var step_y := STEP_Y
 var boards: Array = []         # { "crew", "node", "size" }
 var centre := Vector3.ZERO     # where the own crew stands
 
-signal verdict                 # stand: every bubble has left. crown, podium: the trophy is in the winner's hands
+signal verdict                 # stand: everybody who is out has gone. crown, podium: the trophy is in the winner's hands
 signal stepped(place: int)     # podium: this one is up
 
 # ------------------------------------------------------------------ borrowing the racers
@@ -113,7 +92,7 @@ func _borrow(c: Contestant) -> MascotModel:
 	m.transform = Transform3D.IDENTITY
 	if m.marker:
 		m.marker.visible = false
-	m.mesh.material_overlay = null          # nothing to find here: no shape through the swim ring
+	m.mesh.material_overlay = null          # nothing to find here: no shape through the plate
 	return m
 
 ## Everybody gets their own model back. Safe to call twice.
@@ -123,6 +102,7 @@ func end() -> void:
 			remove_child(a.m)
 			a.c.add_child(a.m)
 			a.m.transform = Transform3D.IDENTITY
+			a.m.visible = true
 			a.m.happy = a.m.look.get("cheer", "Victory")
 			if a.m.marker:
 				a.m.marker.visible = true
@@ -183,7 +163,7 @@ func begin_stand(racers: Array, through: Array, who: Contestant, camera: FollowC
 	var out := 0
 	var gone := racers.size() - through.size()
 	var pause := minf(0.22, 2.0 / maxf(1.0, gone))
-	# the player's own bubble comes last
+	# the player's own plate comes last
 	var last: Array = order.filter(func(c): return not through.has(c) and c != who)
 	last.shuffle()
 	if not through.has(who):
@@ -209,7 +189,7 @@ func begin_stand(racers: Array, through: Array, who: Contestant, camera: FollowC
 	for i in n:
 		var c: Contestant = order[i]
 		var m := _borrow(c)
-		var a := {"c": c, "m": m, "home": (spot(i, n) if size == 1 else crew_spot(i / size, i % size, n / size, size)) + Vector3(0, -MascotModel.FEET, 0), "out": not through.has(c), "at": INF, "bubble": null,
+		var a := {"c": c, "m": m, "home": (spot(i, n) if size == 1 else crew_spot(i / size, i % size, n / size, size)) + Vector3(0, -MascotModel.FEET, 0), "out": not through.has(c), "at": INF, "chute": null, "no": i, "gone": false,
 			"clip": ["Worry", "LookAround", "Worry", "Ready", "Worry", "Stretch"][randi() % 6], "swing": randf() * TAU, "cheer": randf() * 0.5, "face": randf_range(-0.14, 0.14)}
 		if a.out:
 			a.at = VERDICT + last.find(c) * pause + (0.45 if c == who and gone > 1 else 0.0)
@@ -221,9 +201,10 @@ func begin_stand(racers: Array, through: Array, who: Contestant, camera: FollowC
 		m.position = a.home
 		m.rotation = Vector3(0, a.face - a.home.x * 0.045, 0)
 		cast.append(a)
+	plates = World.copies("show", "plate", cast.map(func(a): return Transform3D(Basis(), a.home + Vector3(0, MascotModel.FEET, 0))), [WAIT], self).multimesh
 	if size > 1:
 		centre = (crew_spot(0, 0, n / size, size) + crew_spot(0, size - 1, n / size, size)) / 2.0 + Vector3(0, -MascotModel.FEET, 0)
-	bubbles_done = VERDICT + (maxf(0.0, out - 1) * pause + 0.9 if out > 0 else -0.6) + (0.45 if me and me.out and gone > 1 else 0.0)
+	done_at = VERDICT + (maxf(0.0, out - 1) * pause + 0.9 if out > 0 else -0.6) + (0.45 if me and me.out and gone > 1 else 0.0)
 	_stand_camera(0.0, true)
 
 ## A board with the name of the crew above the heads.
@@ -236,10 +217,10 @@ func _sign(q: Crew, at: Vector3) -> void:
 	at = Vector3.ZERO
 	var wide := 0.62 + q.name.length() * 0.215
 	var cloth := Mats.mat(q.color, 0.55)
-	kit._mesh(Mats.rbox(Vector3(wide, 0.62, 0.16), 0.08), Mats.mat(Color("fffaf0"), 0.5), Transform3D(Basis(), at + Vector3(0, y, -0.62)), board)
+	kit._mesh(Mats.rbox(Vector3(wide, 0.62, 0.16), 0.08), Mats.mat(Mats.NAVY, 0.5), Transform3D(Basis(), at + Vector3(0, y, -0.62)), board)
 	kit._mesh(Mats.rbox(Vector3(wide - 0.12, 0.50, 0.2), 0.08), cloth, Transform3D(Basis(), at + Vector3(0, y, -0.62)), board)
 	for s in [-1.0, 1.0]:
-		kit._mesh(Mats.tube(0.05, 0.05, y + 0.4, 10), Mats.mat(Color("fffaf0"), 0.5), Transform3D(Basis(), at + Vector3(s * (wide * 0.5 - 0.22), y * 0.5 - 0.3, -0.72)), board)
+		kit._mesh(Mats.tube(0.05, 0.05, y + 0.4, 10), Mats.mat(Mats.STEEL, 0.5), Transform3D(Basis(), at + Vector3(s * (wide * 0.5 - 0.22), y * 0.5 - 0.3, -0.72)), board)
 	var l := Label3D.new()
 	l.text = q.name
 	l.font = UIKit.title_font
@@ -256,65 +237,86 @@ func _build_stand() -> void:
 	var per := shape.y
 	var half := (per * 0.5 + 0.35) * GAP
 	var back := on_arc(0, rows - 1).z
-	kit._mesh(_stand_mesh(rows, per, step_y), Mats.paint())
-	var deck := kit._mesh(Mats.tube(1.0, 1.0, 0.5, 40), Mats.tex_mat(Mats.stripe_tex(Color("5146c4"), Color("6a5cf0"), 8), 0.5), Transform3D(Basis.from_scale(Vector3(half + 2.2, 1, 3.5 - back * 0.5)), Vector3(0, -0.95, back * 0.5 + 1.0)))
-	deck.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var made := _stand_mesh(rows, per, step_y)
+	kit._mesh(made[0], Mats.paint())
+	kit._mesh(made[1], _led()).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_barge(Vector3(0, -0.70, back * 0.5 + 1.0), Vector2(half + 2.6, 3.9 - back * 0.5), Mats.YELLOW)
 	for s in [-1.0, 1.0]:
-		_palm(Vector3(s * (half + 1.7), -0.8, back * 0.5 + 0.4), s)
+		_pylon(Vector3(s * (half + 1.5), -0.7, back * 0.5 + 1.6), s)
 		for i in 3:
 			kit.mast(Vector3(s * (half + 3.4 + i * 0.9), 5.6 + (i % 2) * 1.3, back - 1.0 + i * 1.2), [Mats.YELLOW, Mats.EDGE, Mats.MINT, Mats.BLUE][(i + (0 if s < 0 else 2)) % 4])
 	var top := on_arc(0, rows - 1, step_y).y + 3.6
 	kit.lamp_line(Vector3(-half - 1.4, top, back - 1.6), Vector3(half + 1.4, top, back - 1.6), 0.9)
 
-static func _stand_mesh(rows: int, per: int, step := STEP_Y) -> ArrayMesh:
+const WAIT := Color("55c8ff")
+const STAY := Color("2fe08a")
+const LEAVE := Color("ff2a44")
+const LIPS := [Mats.HOT, Mats.YELLOW, Mats.MINT, Mats.ORANGE]
+
+## The terraces: [painted mesh, mesh of the lights]. Every row is a step with a coloured lip and a strip of light under it.
+static func _stand_mesh(rows: int, per: int, step := STEP_Y) -> Array:
 	var key := "stand%d,%d,%.1f" % [rows, per, step]
 	if _made.has(key):
 		return _made[key]
 	var half := (per * 0.5 + 0.35) * GAP
-	var back := on_arc(0, rows - 1).z
-	var cols := [Mats.EDGE, Mats.YELLOW, Mats.BLUE, Mats.MINT]
+	var n := per * 2
 	var parts := []
+	var led := []
+	var low := -0.72
 	for row in rows:
-		# every row is a stack of long striped tubes, the way pool noodles pile up
-		for low in row + 1:
-			var y := -0.93 - low * step
-			var segs := per + 1
-			for i in segs:
-				var x0 := lerpf(-half, half, i / float(segs))
-				var x1 := lerpf(-half, half, (i + 1) / float(segs))
-				var col: Color = cols[(row + low) % 4] if i % 2 == 0 else Color("fffaf0")
-				parts.append([hose(func(u: float) -> Vector3: return on_arc(lerpf(x0, x1, u), row, step) + Vector3(0, y, 0), 0.95, 4, 22), Transform3D(), col])
-				if i == 0:
-					parts.append([Mats.ball(0.95, 22), Transform3D(Basis(), on_arc(x0, row, step) + Vector3(0, y, 0)), col])
-				if i == segs - 1:
-					parts.append([Mats.ball(0.95, 22), Transform3D(Basis(), on_arc(x1, row, step) + Vector3(0, y, 0)), col])
-	# a big soft raft under it all
-	for i in 26:
-		var a := TAU * i / 26.0
-		parts.append([Mats.ball(1.15, 14), Transform3D(Basis.from_scale(Vector3(1, 0.7, 1)), Vector3(cos(a) * (half + 2.4), -1.0, sin(a) * (3.6 - back * 0.5) + back * 0.5 + 1.0)), Color.WHITE if i % 2 else Mats.EDGE])
-	_made[key] = Mats.toy_mesh(parts)
+		var r := ARC + row * STEP_Z
+		var a := half / r
+		var f := r - STEP_Z / 2.0
+		var b := r + STEP_Z / 2.0
+		var top := on_arc(0, row, step).y
+		var lip: Color = LIPS[row % 4]
+		for q in [[f, low, f, top - 0.30, Mats.NAVY], [f, top - 0.20, f - 0.10, top - 0.18, lip.darkened(0.3)], [f - 0.10, top - 0.18, f - 0.10, top - 0.03, lip], [f - 0.10, top - 0.03, f - 0.07, top, lip],
+				[f - 0.07, top, f + 0.16, top, lip], [f + 0.16, top, b + 0.02, top, Color("4d43bd") if row % 2 else Color("5a4fd0")]]:
+			parts.append([_strip(q[0], q[1], q[2], q[3], a, n), Transform3D(), q[4]])
+		led.append([_strip(f - 0.02, top - 0.30, f - 0.02, top - 0.20, a, n), Transform3D(), Color("eaf6ff")])
+		# upright bars of light between the places
+		for i in per + 1:
+			var at := lerpf(-a, a, i / float(per))
+			var high := top - 0.42 - low
+			led.append([Mats.rbox(Vector3(0.07, high * 0.62, 0.05), 0.02), Transform3D(Basis(Vector3.UP, -at), Vector3(sin(at) * (f - 0.01), low + high * 0.52, ARC - cos(at) * (f - 0.01))), lip.lightened(0.15)])
+		for s in [-1.0, 1.0]:
+			# the side of the step, closed down to the deck
+			parts.append([_cheek(f - 0.05, b, -0.72, top, a * s), Transform3D(), Color("323878")])
+		low = top
+	# a parapet behind the last row
+	var br := ARC + (rows - 0.5) * STEP_Z
+	var ba := half / (br - STEP_Z / 2.0)
+	for q in [[br, low, br, low + 0.86, Color("323878")], [br - 0.05, low + 0.86, br - 0.05, low + 1.0, Mats.YELLOW], [br - 0.05, low + 1.0, br + 0.25, low + 1.0, Mats.YELLOW], [br + 0.25, low + 1.0, br + 0.25, -0.72, Mats.NAVY]]:
+		parts.append([_strip(q[0], q[1], q[2], q[3], ba, n), Transform3D(), q[4]])
+	led.append([_strip(br - 0.02, low + 0.74, br - 0.02, low + 0.82, ba, n), Transform3D(), Color("eaf6ff")])
+	_made[key] = [Mats.toy_mesh(parts), Mats.toy_mesh(led)]
 	return _made[key]
 
-## A piece of inflated tube along a curve (u = 0..1). Pieces that share an end fit together without a seam.
-static func hose(path: Callable, r: float, steps := 4, sides := 18) -> ArrayMesh:
+## A band that bends with the terraces from -a to a, between two points (distance from the middle of the bend, height).
+static func _strip(r0: float, y0: float, r1: float, y1: float, a: float, n: int) -> ArrayMesh:
+	var out := Vector2(-(y1 - y0), r1 - r0).normalized()
 	var v := PackedVector3Array()
 	var nrm := PackedVector3Array()
 	var idx := PackedInt32Array()
-	for i in steps + 1:
-		var u := i / float(steps)
-		var p: Vector3 = path.call(u)
-		var dir: Vector3 = (path.call(u + 0.01) - path.call(u - 0.01)).normalized()
-		var across := Vector3.UP.cross(dir).normalized()
-		var up := dir.cross(across)
-		for j in sides:
-			var a := TAU * j / sides
-			var o := across * cos(a) + up * sin(a)
-			v.append(p + o * r)
-			nrm.append(o)
-			if i < steps:
-				var q := i * sides + j
-				var w := i * sides + (j + 1) % sides
-				idx.append_array([q, w, q + sides, w, w + sides, q + sides])
+	for i in n + 1:
+		var b := lerpf(-a, a, i / float(n))
+		v.append(Vector3(sin(b) * r0, y0, ARC - cos(b) * r0))
+		v.append(Vector3(sin(b) * r1, y1, ARC - cos(b) * r1))
+		var o := Vector3(sin(b) * out.x, out.y, -cos(b) * out.x)
+		nrm.append(o)
+		nrm.append(o)
+		if i < n:
+			idx.append_array([i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 2, i * 2 + 1, i * 2 + 3])
+	return _surface(v, nrm, idx)
+
+static func _cheek(r0: float, r1: float, y0: float, y1: float, b: float) -> ArrayMesh:
+	var v := PackedVector3Array()
+	for q in [[r0, y0], [r0, y1], [r1, y0], [r1, y1]]:
+		v.append(Vector3(sin(b) * q[0], q[1], ARC - cos(b) * q[0]))
+	var o := Vector3(cos(b), 0, sin(b)) * signf(b)
+	return _surface(v, PackedVector3Array([o, o, o, o]), PackedInt32Array([0, 1, 2, 2, 1, 3] if b < 0.0 else [0, 2, 1, 2, 3, 1]))
+
+static func _surface(v: PackedVector3Array, nrm: PackedVector3Array, idx: PackedInt32Array) -> ArrayMesh:
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = v
@@ -324,77 +326,94 @@ static func hose(path: Callable, r: float, steps := 4, sides := 18) -> ArrayMesh
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	return m
 
-## An inflatable palm tree made of rings.
-func _palm(p: Vector3, s: float) -> void:
-	if Mats.world != "lagoon":                       # other places, other plants
-		var plant := World.prop("fair", "flag", Mats.HOT if s > 0 else Mats.BLUE) if Mats.world == "fair" else World.prop("alps", "pine_a")
-		plant.transform = World.at(p + Vector3(s * 0.7, -0.3, -0.6), -s * 0.3, 0.36)
-		kit.root.add_child(plant)
-		return
+static func _led() -> StandardMaterial3D:
+	if not _made.has("led"):
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.vertex_color_use_as_albedo = true
+		m.vertex_color_is_srgb = true
+		_made.led = m
+	return _made.led
+
+## The oval pontoon under a scene: deck, coloured edge, a strip of light and the hull. p is the middle of the deck.
+func _barge(p: Vector3, size: Vector2, col: Color) -> void:
 	var parts := []
-	for i in 7:
-		parts.append([Mats.ball(0.42 - i * 0.022, 14), Transform3D(Basis.from_scale(Vector3(1, 0.86, 1)), Vector3(s * 0.05 * i * i * 0.35, 0.3 + i * 0.56, 0)), Mats.ORANGE if i % 2 else Mats.YELLOW])
-	var head := Vector3(s * 0.05 * 36 * 0.35, 4.2, 0)
-	for i in 7:
-		var a := TAU * i / 7.0
-		parts.append([Mats.ball(0.8, 14), Transform3D(Basis(Vector3.UP, a) * Basis(Vector3.BACK, -0.42) * Basis.from_scale(Vector3(1.35, 0.26, 0.5)), head + Vector3(cos(a) * 0.95, -0.12, -sin(a) * 0.95)), Mats.MINT if i % 2 else Color("3fbf7f")])
-	parts.append([Mats.ball(0.28, 10), Transform3D(Basis(), head + Vector3(0.2, -0.3, 0.3)), Mats.HOT])
-	parts.append([Mats.ball(0.28, 10), Transform3D(Basis(), head + Vector3(-0.25, -0.32, 0.25)), Mats.HOT])
-	kit._mesh(Mats.toy_mesh(parts), Mats.paint(), Transform3D(Basis(), p))
+	# { how far inside the edge, from, to, colour }
+	for q in [[0.42, -0.02, 0.0, Color("4d43bd")], [0.0, -0.34, 0.03, col], [0.10, -0.60, -0.34, Mats.NAVY], [0.02, -0.72, -0.60, col.darkened(0.25)], [0.30, -2.2, -0.72, Mats.NAVY]]:
+		parts.append([Mats.tube(1.0, 1.0, q[2] - q[1], 72), Transform3D(Basis.from_scale(Vector3(size.x - q[0], 1, size.y - q[0])), Vector3(0, (q[1] + q[2]) / 2.0 + (0.04 if q[0] == 0.42 else 0.0), 0)), q[3]])
+	kit._mesh(Mats.toy_mesh(parts), Mats.paint(), Transform3D(Basis(), p)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var line := kit._mesh(Mats.toy_mesh([[Mats.tube(1.0, 1.0, 0.10, 72), Transform3D(Basis.from_scale(Vector3(size.x - 0.07, 1, size.y - 0.07)), Vector3(0, -0.46, 0)), Color("eaf6ff")]]), _led(), Transform3D(Basis(), p))
+	line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
-static var _bubble_mat: ShaderMaterial
-static var _jet_mat: ShaderMaterial
+func _pylon(p: Vector3, s: float) -> void:
+	var it := World.prop("show", "pylon", Mats.HOT if s > 0 else Mats.BLUE)
+	it.transform = World.at(p, -s * 0.35)
+	kit.root.add_child(it)
 
-func _bubble() -> MeshInstance3D:
-	if _bubble_mat == null:
-		_bubble_mat = ShaderMaterial.new()
-		_bubble_mat.shader = Shader.new()
-		_bubble_mat.shader.code = BUBBLE_SHADER
-	var b := MeshInstance3D.new()
-	b.mesh = Mats.ball(1.2, 28)
-	b.material_override = _bubble_mat
-	b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(b)
-	return b
+## The parachute of somebody the camera stays with.
+func _chute(c: Contestant) -> Node3D:
+	var it := World.prop("show", "chute", c.crew.color if c.crew else Mats.HOT)
+	it.scale = Vector3.ONE * 0.01
+	add_child(it)
+	return it
+
+## The plate under this racer: how far it is tipped up, and its light.
+func _plate(a: Dictionary, tip: float, light: Color) -> void:
+	var at: Vector3 = a.home + Vector3(0, MascotModel.FEET, 0)
+	var hinge := Vector3(0, 0.0, -0.62)
+	plates.set_instance_transform(a.no, Transform3D(Basis(Vector3.RIGHT, -tip), at + hinge - Basis(Vector3.RIGHT, -tip) * hinge))
+	plates.set_instance_custom_data(a.no, light)
 
 func _tick_stand(dt: float) -> void:
-	var cheering := t > bubbles_done
+	var cheering := t > done_at
 	for a in cast:
 		var m: MascotModel = a.m
 		var st := {"speed": 0.0, "grounded": true, "state": "normal"}
 		var s: float = t - a.at
 		if s >= 0.0:
-			if a.bubble == null:
-				a.bubble = _bubble()
+			var ours: bool = a == me or a.c.is_mate(player)
+			if not a.gone:
+				a.gone = true
 				left -= 1
-				var pitch := 0.8 + 0.6 * (1.0 - left / float(cast.size()))
-				Sfx.play("pop", null, 0.9 if a == me else 0.6, 0.0, pitch)
-				Fx.ring(a.home + Vector3(0, -0.8, 0), Color("dff6ff"), 1.9, 0.3)
+				var pitch := 0.8 + 0.5 * (1.0 - left / float(cast.size()))
+				Sfx.play("bounce", null, 1.0 if a == me else 0.55, 0.0, pitch)
+				Fx.ring(a.home + Vector3(0, -0.7, 0), LEAVE, 1.9, 0.3)
 				if a == me:
 					Sfx.play("ooh", null, 0.7)
-			# the bubble closes round the racer, lifts off and is carried away by the wind
-			var grow := 1.0 - exp(-s * 9.0) * cos(s * 17.0)
-			var up := maxf(0.0, s - 0.35)
-			var speed: float = 1.6 if a == me or a.c.is_mate(player) else 2.5
-			var rise := speed * (up - 0.8 * (1.0 - exp(-up / 0.8)))
-			var ours: bool = a == me or a.c.is_mate(player)
+					Sfx.voice("fall", a.c, 0.8)
+			# the plate snaps up and throws the racer into the air
+			_plate(a, 1.15 * exp(-s * 2.2) * minf(1.0, s * 14.0), LEAVE.darkened(0.45 * minf(1.0, s)))
 			if ours:
-				rise = 7.0 * (1.0 - exp(-rise / 7.0))
-			var drift := Vector3(sin(up * 1.3 + a.swing) * 0.35 * minf(1.0, up) + (0.0 if ours else signf(a.home.x + 0.01) * up * 0.35), rise, 0.6 * (1.0 - exp(-up)) if ours else -up * 0.25)
-			m.position = a.home + drift
-			m.rotation = Vector3(sin(up * 1.1 + a.swing) * 0.16, m.rotation.y * exp(-dt * 2.0), sin(up * 0.9 + a.swing * 2.0) * 0.2)
-			a.bubble.position = m.position + Vector3(0, 0.02, 0)
-			var wob := 0.05 * exp(-up * 0.7) * sin(s * 12.0)
-			a.bubble.scale = Vector3(1.0 + wob, 1.0 - wob, 1.0 + wob) * maxf(0.01, grow)
-			st.fidget = "Fall" if s < 0.75 else "Float"
-			if rise > 26.0:
-				m.visible = false
-				a.bubble.visible = false
+				# up, the parachute opens, and then it sinks slowly
+				var open := smoothstep(0.55, 0.95, s)
+				var up := 5.6 * (1.0 - exp(-s * 2.6)) - 0.7 * smoothstep(0.9, 5.0, s)
+				var swing := sin(s * 1.5 + a.swing) * 0.22 * open
+				m.position = a.home + Vector3(sin(s * 0.9 + a.swing) * 0.3 * open, up, 1.2 * (1.0 - exp(-s)))
+				m.rotation = Vector3(-0.5 * (1.0 - open) * minf(1.0, s * 6.0), m.rotation.y * exp(-dt * 2.0), swing)
+				if a.chute == null and s > 0.5:
+					a.chute = _chute(a.c)
+					Sfx.play("flap", null, 0.8)
+				if a.chute:
+					var pop := 1.0 - exp(-(s - 0.5) * 8.0) * cos((s - 0.5) * 14.0)
+					a.chute.transform = Transform3D(Basis(Vector3.BACK, swing) * Basis.from_scale(Vector3(pop, maxf(0.2, pop), pop) * 1.15), m.position + Vector3(0, 0.22, 0))
+				st.fidget = "Fall" if s < 0.75 else "Float"
+			else:
+				var fly := minf(s, 1.9)
+				m.position = a.home + Vector3((signf(a.home.x + 0.01) * 1.6 + sin(a.swing) * 1.5) * fly, 14.5 * fly - 3.6 * fly * fly, -1.2 * fly)
+				m.rotation = Vector3(-4.6 * fly, a.swing * fly * 0.4, sin(a.swing) * 2.4 * fly)
+				m.visible = s < 1.9
+				st = {"speed": 0.0, "grounded": false, "state": "tumble"}
+		elif a.out:
+			# shortly before, the light turns red and blinks
+			st.fidget = "Worry"
+			var warn := s > -0.75
+			_plate(a, 0.0, LEAVE if warn and fmod(-s, 0.22) < 0.14 else WAIT)
 		elif cheering and not a.out:
 			st.fidget = a.clip
-			if t > bubbles_done + a.cheer:
+			if t > done_at + a.cheer:
 				if not a.get("glad", false):
 					a.glad = true
+					_plate(a, 0.0, STAY)
 					m.happy = m.look.get("cheer", "Victory")
 				st = {"speed": 0.0, "grounded": true, "state": "normal", "celebrate": true}
 		else:
@@ -403,7 +422,7 @@ func _tick_stand(dt: float) -> void:
 	for b in boards:
 		# a board goes when its crew goes, and in the end only the own one is left
 		var gone: bool = cast.any(func(a): return a.out and a.c.crew == b.crew and t > a.at)
-		b.size = move_toward(b.size, 0.0 if gone or (t > bubbles_done and b.crew != player.crew) else 1.0, dt * 3.0)
+		b.size = move_toward(b.size, 0.0 if gone or (t > done_at and b.crew != player.crew) else 1.0, dt * 3.0)
 		b.node.visible = b.size > 0.01
 		b.node.scale = Vector3.ONE * maxf(0.01, b.size)
 	if cheering and not told:
@@ -418,7 +437,7 @@ func _tick_stand(dt: float) -> void:
 			for s in [-1.0, 1.0]:
 				Fx.cannon(p + Vector3(s * 5.5, -0.5, 1.5), Vector3(-s * 0.3, 1.0, 0.0), 26)
 	if not me.is_empty() and me.m.marker:
-		me.m.marker.visible = t > 1.4 and t < bubbles_done
+		me.m.marker.visible = t > 1.4 and t < done_at
 	_stand_camera(dt, false)
 
 ## Face to face, back until everybody is in the picture, and then to where the player ends up.
@@ -440,21 +459,21 @@ func _stand_camera(dt: float, cut: bool) -> void:
 			near = _look(centre + Vector3(0.75, 0.45, 2.6 + far_off - minf(t, 1.6) * 0.3), centre + Vector3(0, 0.3, 0))
 		if me.out:
 			var at: Vector3 = me.m.position
-			close = _look(at + Vector3(1.5 + sin(t * 0.3) * 0.5, 1.5, 5.8), at + Vector3(0, -0.1, 0))
+			close = _look(at + Vector3(1.5 + sin(t * 0.3) * 0.5, 1.1, 9.0), at + Vector3(0, 1.25, 0))
 		else:
 			close = _look(me.home + Vector3(sin(t * 0.32) * 1.1, 0.75, 7.6), me.home + Vector3(0, 0.45, 0))
 		if centre != Vector3.ZERO:
-			# the whole crew in the picture, on the stand or in its bubbles
+			# the whole crew in the picture, on the stand or under its parachutes
 			var mid: Vector3 = centre + (me.m.position - me.home if me.out else Vector3.ZERO)
 			close = _look(mid + Vector3(sin(t * 0.32) * 1.1, 0.95, 9.2), mid + Vector3(0, 0.7, 0))
 	if G.calm():
 		# reduced motion: two still pictures
-		target = all if t < bubbles_done + 0.4 else close
+		target = all if t < done_at + 0.4 else close
 		cam.global_transform = target
 		cam.fov = 46.0
 		return
 	var back := smoothstep(1.35, 2.75, t)
-	var on := smoothstep(bubbles_done - (0.4 if me.get("out", false) else -0.1), bubbles_done + 1.5, t)
+	var on := smoothstep(done_at - (0.4 if me.get("out", false) else -0.1), done_at + 1.5, t)
 	var a := near.interpolate_with(all, back) if back < 1.0 else all
 	target = a.interpolate_with(close, on) if on > 0.0 else a
 	cam.global_transform = target
@@ -467,10 +486,10 @@ static func _look(from: Vector3, to: Vector3) -> Transform3D:
 const ERUPT := 1.7
 const DROP := 3.1
 const CATCH := 4.9
-const BACK_Y := 3.05           # top of the whale
+const BACK_Y := 3.05           # top of the stage
 const HIGH := 3.6
 
-## Who stands where on the ring of the spout (x, z), the player first; and how big the ring is.
+## Who stands where on the plate of the lift (x, z), the player first; and how big it is.
 const SPOTS := {1: [Vector2.ZERO], 2: [Vector2(-0.78, 0), Vector2(0.78, 0)], 4: [Vector2(-0.7, 0.4), Vector2(0.7, 0.4), Vector2(-1.85, -0.35), Vector2(1.85, -0.35)]}
 const RING_R := {1: 1.12, 2: 1.75, 4: 2.45}
 
@@ -480,7 +499,7 @@ func begin_crown(who: Contestant, finalists: Array, camera: FollowCam) -> void:
 	player = who
 	kit = Kit.new(self)
 	ring_r = RING_R[1 if who.crew == null else who.crew.members.size()]
-	_build_whale()
+	_build_lift()
 	me = {"c": who, "m": _borrow(who)}
 	cast.append(me)
 	var k := 0
@@ -497,12 +516,14 @@ func begin_crown(who: Contestant, finalists: Array, camera: FollowCam) -> void:
 	for c: Contestant in finalists:
 		if c == who or c.is_mate(who) or k >= 8:
 			continue
-		# the others watch from swim rings
+		# the others watch from hovering plates
 		var m := _borrow(c)
 		var s := -1.0 if k % 2 else 1.0
 		var i := k / 2
 		var p := Vector3(s * [5.3, 7.5, 9.6, 11.6][i], SEA, [5.0, 3.6, 2.7, 0.9][i])
-		var ring := kit._mesh(_ring_mesh(RINGS[k % 4], 0.86, 0.36), Mats.paint())
+		var ring := World.prop("show", "lift_plate")
+		ring.scale = Vector3(1.15, 1.0, 1.15)
+		add_child(ring)
 		var a := {"c": c, "m": m, "p": p, "ring": ring, "ph": k * 1.7}
 		m.happy = ["Wave", "Victory", "Dance"][k % 3]
 		cast.append(a)
@@ -511,146 +532,97 @@ func begin_crown(who: Contestant, finalists: Array, camera: FollowCam) -> void:
 	pad_y = BACK_Y
 	_tick_crown(0.0)
 
-static func _ring_mesh(col: Color, r: float, thick: float) -> ArrayMesh:
-	var key := "ring%s%.2f" % [col.to_html(), r]
-	if _made.has(key):
-		return _made[key]
-	var parts := []
-	for i in 8:
-		parts.append([hose(func(u: float) -> Vector3: return Vector3(cos(TAU * (i + u) / 8.0) * r, 0, sin(TAU * (i + u) / 8.0) * r), thick, 5, 16), Transform3D(), col if i % 2 else Color("fffaf0")])
-	_made[key] = Mats.toy_mesh(parts)
-	return _made[key]
-
-const WHALE := Color("4f86ff")
-
-func _build_whale() -> void:
-	whale = Node3D.new()
-	add_child(whale)
-	whale.add_child(World.prop("giants", "whale_glad"))
-	for s in [-1.0, 1.0]:
-		var lid := kit._mesh(Mats.ball(0.9, 20), Mats.mat(WHALE.darkened(0.12), 0.34), Transform3D(), whale)
-		lid.set_meta("s", s)
-		lids.append(lid)
-	pad = Node3D.new()
+func _build_lift() -> void:
+	lift = World.prop("show", "lift")
+	add_child(lift)
+	for i in 3:
+		var c := World.prop("show", "lift_column")
+		add_child(c)
+		columns.append(c)
+	pad = World.prop("show", "lift_plate")
 	add_child(pad)
-	kit._mesh(_ring_mesh(Mats.HOT, ring_r, 0.36), Mats.paint(), Transform3D.IDENTITY, pad)
-	kit._mesh(Mats.tube(ring_r - 0.02, ring_r - 0.02, 0.16, 36), Mats.mat(Color("fff6dc")), Transform3D(Basis(), Vector3(0, 0.12, 0)), pad)
-	if _jet_mat == null:
-		_jet_mat = ShaderMaterial.new()
-		_jet_mat.shader = Shader.new()
-		_jet_mat.shader.code = JET_SHADER
-	var col := CylinderMesh.new()
-	col.top_radius = 0.95 * lerpf(1.0, ring_r / 1.12, 0.8)
-	col.bottom_radius = 0.72 * lerpf(1.0, ring_r / 1.12, 0.45)
-	col.height = 1.0
-	col.radial_segments = 24
-	col.rings = 14
-	col.cap_top = false
-	col.cap_bottom = false
-	jet = kit._mesh(col, _jet_mat)
-	jet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	jet.visible = false
+	for i in 6:
+		var a := TAU * i / 6.0 + 0.26
+		var f := MeshInstance3D.new()
+		f.mesh = World.pick("show", "flame")
+		if not _flame_mat:
+			_flame_mat = ShaderMaterial.new()
+			_flame_mat.shader = World.shader(FLAME)
+		f.material_override = _flame_mat
+		f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		f.position = Vector3(sin(a) * 3.62, BACK_Y - 1.10, cos(a) * 3.62)
+		add_child(f)
+		flames.append(f)
 	trophy = make_trophy(kit)
 	trophy.visible = false
-	chute = kit._mesh(_umbrella(), Mats.paint(), Transform3D(Basis(), Vector3(0, 1.35, 0)), trophy)
+	drone = World.prop("show", "drone")
+	drone.position = Vector3(0, 0.66, 0)
+	trophy.add_child(drone)
+	for i in 4:
+		var r := World.prop("show", "drone_rotor")
+		r.position = Vector3(0.92 if i % 2 else -0.92, 0.66, 0.70 if i < 2 else -0.70)
+		drone.add_child(r)
+		rotors.append(r)
 	for s in [-1.0, 1.0]:
 		for i in 3:
 			kit.mast(Vector3(s * (12.0 + i * 2.2), 7.0 + (i % 2) * 2.4, -5.0 - i * 2.0), [Mats.YELLOW, Mats.EDGE, Mats.MINT, Mats.ORANGE][(i + (0 if s < 0 else 1)) % 4])
 
-static func _trophy_mesh() -> Array:
-	if _made.has("trophy"):
-		return _made.trophy
-	var gold := Color("ffc21f")
-	var parts := [[Mats.ball(0.34, 20), Transform3D(Basis.from_scale(Vector3(1, 1, 0.62)), Vector3.ZERO), gold]]
-	for i in 5:
-		var a := TAU * i / 5.0 + PI / 2
-		for j in 6:
-			var u := j / 5.0
-			parts.append([Mats.ball(lerpf(0.235, 0.105, u), 14), Transform3D(Basis.from_scale(Vector3(1, 1, 0.68)), Vector3(cos(a), sin(a), 0) * lerpf(0.2, 0.62, u)), gold.lightened(0.10 * u)])
-		for j in 3:
-			parts.append([Mats.ball(0.034, 6), Transform3D(Basis(), Vector3(cos(a) * (0.28 + j * 0.12), sin(a) * (0.28 + j * 0.12), 0.155 - j * 0.022)), Color("fff2b8")])
-	var face := []
-	for s in [-1.0, 1.0]:
-		face.append([Mats.ball(0.062, 12), Transform3D(Basis.from_scale(Vector3(0.8, 1.35, 0.6)), Vector3(s * 0.105, 0.05, 0.205)), Color("2a1f4d")])
-		face.append([Mats.ball(0.05, 8), Transform3D(Basis.from_scale(Vector3(1.2, 0.7, 0.4)), Vector3(s * 0.19, -0.055, 0.17)), Color("ff8a5c")])
-	for i in 7:
-		var u := (i - 3) / 3.0
-		face.append([Mats.ball(0.017, 6), Transform3D(Basis(), Vector3(u * 0.062, -0.075 + u * u * 0.028, 0.212)), Color("2a1f4d")])
-	_made.trophy = [Mats.toy_mesh(parts), Mats.toy_mesh(face)]
-	return _made.trophy
-
-## The prize of every show: a chubby golden starfish with a face.
+## The prize of every show: a cut golden star between two crescents.
 static func make_trophy(k: Kit, parent: Node3D = null) -> Node3D:
 	var g := Node3D.new()
 	(parent if parent else k.root).add_child(g)
-	var body := MeshInstance3D.new()
-	body.mesh = _trophy_mesh()[0]
-	var m := Mats.paint().duplicate() as StandardMaterial3D
-	m.roughness = 0.22
-	m.emission_enabled = true
-	m.emission = Color("ff9d00")
-	m.emission_energy_multiplier = 0.35
-	body.material_override = m
-	g.add_child(body)
-	var f := MeshInstance3D.new()
-	f.mesh = _trophy_mesh()[1]
-	f.material_override = Mats.paint()
-	g.add_child(f)
+	g.add_child(World.prop("show", "trophy"))
 	return g
 
 ## Where the trophy sits while the hands hold it up.
-static func over_hands(m: MascotModel) -> Vector3:
+static func over_hands(m: MascotModel, over := 0.27) -> Vector3:
 	var sk := m.skeleton
 	var l := (sk.global_transform * sk.get_bone_global_pose(sk.find_bone("hand.L"))).origin
 	var r := (sk.global_transform * sk.get_bone_global_pose(sk.find_bone("hand.R"))).origin
 	var h := sk.global_transform * sk.get_bone_global_pose(sk.find_bone("head"))
 	var top := h * Vector3(0, 0.42, 0)
 	var tall: float = 0.4 if m.hat and m.look.hat != "none" else m.tall
-	return Vector3((l.x + r.x) * 0.5, maxf(top.y + 0.44 + tall, maxf(l.y, r.y) + 0.42), (l.z + r.z) * 0.5)
+	return Vector3((l.x + r.x) * 0.5, maxf(top.y + 0.44 + tall, maxf(l.y, r.y) + 0.42) + over, (l.z + r.z) * 0.5)
 
 func _tick_crown(dt: float) -> void:
-	var sway := Vector3(0, sin(t * 1.3) * 0.16, 0)
+	# a hum before it starts, then the lift shoots up between jets of fire
 	var shiver := smoothstep(ERUPT - 0.7, ERUPT, t) * (1.0 if t < ERUPT else exp(-(t - ERUPT) * 3.0))
-	whale.position = sway + Vector3(sin(t * 47.0), sin(t * 53.0), 0) * 0.05 * shiver
-	whale.rotation = Vector3(sin(t * 1.1) * 0.02 - 0.05 * shiver, 0, sin(t * 0.8) * 0.025)
-	# eyes: a blink now and then, squeezed shut while it blows
-	var shut := maxf(shiver, maxf(0.0, 1.0 - absf(fmod(t, 3.1) - 2.0) / 0.09))
-	for lid in lids:
-		var s: float = lid.get_meta("s")
-		lid.transform = Transform3D(Basis.from_scale(Vector3(0.98, lerpf(0.02, 1.2, shut), lerpf(0.8, 1.0, shut))), Vector3(s * 2.74, lerpf(1.1, 0.4, shut), lerpf(3.4, 3.72, shut)))
-		lid.visible = shut > 0.02
-	# the spout and the ring that dances on it
-	var top := BACK_Y + sway.y
+	var shake := Vector3(sin(t * 47.0), sin(t * 53.0), 0) * 0.035 * shiver
+	lift.position = Vector3(0, BACK_Y, 0) + shake
+	var top := BACK_Y
 	if t >= ERUPT:
 		if _once("erupt"):
-			Sfx.play("splash", null, 1.0, 0.0, 0.7)
+			Sfx.play("boom", null, 0.9, 0.0, 0.8)
 			Sfx.play("whoosh", null, 1.0)
 			Sfx.voice("jump", player, 1.0)
-			Fx.splash(Vector3(0, BACK_Y, 0.6))
 			cam.shake(0.35)
-		var want := top + HIGH + sin(t * 2.4) * 0.16
+		var want := top + HIGH
 		var h := minf(dt, 0.05)
 		pad_v += ((want - pad_y) * 30.0 - pad_v * 5.2) * h
 		pad_y += pad_v * h
 	else:
 		pad_y = top
 		pad_v = 0.0
-	pad.position = Vector3(0, pad_y, 0)
-	pad.rotation = Vector3(sin(t * 3.1) * 0.05, t * 0.25, cos(t * 2.7) * 0.05) * (1.0 if t > ERUPT else 0.0)
+	pad.position = Vector3(0, pad_y, 0) + shake
+	pad.scale = Vector3(ring_r + 0.4, 1.0, ring_r + 0.4)
 	var long := pad_y - top
-	jet.visible = long > 0.1
-	jet.position = Vector3(0, top + long * 0.5 - 0.1, 0)
-	jet.scale = Vector3(1, maxf(0.05, long + 0.2), 1)
-	spray -= dt
-	if long > 0.4 and spray <= 0.0 and Fx.inst:
-		spray = 0.05
-		for i in 3:
-			var a := randf() * TAU
-			var o := Vector3(cos(a), 0, sin(a))
-			Fx.inst.spawn(pad.position + o * 1.15 + Vector3(0, -0.45, 0), o * randf_range(1.6, 3.2) + Vector3(0, randf_range(0.6, 2.6), 0), 1.0, randf_range(0.22, 0.4), Color("bdeaff") if i % 2 else Color.WHITE, -11)
+	for i in 3:
+		var thick: float = [1.15, 0.92, 0.70][i] * lerpf(1.0, ring_r / 1.12, 0.6)
+		columns[i].position = Vector3(0, top - 0.42 + long * (i + 1) / 3.0, 0) + shake
+		columns[i].scale = Vector3(thick, 1.0, thick)
+		columns[i].visible = long > 0.3
+	for i in rotors.size():
+		rotors[i].rotation.y = t * (41.0 if i % 3 else -37.0)
+	# fire: a long burst when it starts and when the trophy is caught, short ones now and then
+	var since_catch := t - CATCH
+	var burning := (t > ERUPT and t < ERUPT + 1.1) or (since_catch > 0.0 and since_catch < 0.9) or (since_catch > 3.0 and fmod(since_catch, 4.0) < 0.35)
+	fire = move_toward(fire, 1.0 if burning else 0.0, dt * (7.0 if burning else 3.5))
+	for i in flames.size():
+		flames[i].visible = fire > 0.02
+		flames[i].scale = Vector3(1.5, maxf(0.01, fire) * (3.0 + 0.35 * sin(t * 31.0 + i * 2.0)), 1.5) * (0.6 + 0.4 * fire)
 	# the winner
 	var m: MascotModel = me.m
-	m.position = pad.position + pad.basis * Vector3(my_spot.x, 0.2, my_spot.y).rotated(Vector3.UP, -pad.rotation.y) + Vector3(0, -MascotModel.FEET, 0)
+	m.position = pad.position + Vector3(my_spot.x, 0.2, my_spot.y) + Vector3(0, -MascotModel.FEET, 0)
 	m.rotation = Vector3(0, 0.0, 0)
 	var clip := "LookAround"
 	if t > CATCH:
@@ -663,7 +635,7 @@ func _tick_crown(dt: float) -> void:
 	elif t > ERUPT:
 		clip = "Fall"
 	m.animate(dt, {"speed": 0.0, "grounded": true, "state": "normal", "fidget": clip})
-	# the trophy sails down on a little umbrella
+	# a drone brings the trophy
 	if t > DROP:
 		trophy.visible = true
 		var hold := over_hands(m)
@@ -671,7 +643,7 @@ func _tick_crown(dt: float) -> void:
 			var k := (t - DROP) / (CATCH - DROP)
 			var fall := 1.0 - (1.0 - k) * (1.0 - k) * 0.35 - (1.0 - k) * 0.65
 			trophy.global_position = hold + Vector3(sin(t * 3.4) * 0.8 * (1.0 - k), 8.0 * (1.0 - fall), 0)
-			trophy.rotation = Vector3(0, 0, sin(t * 3.4 + 0.9) * 0.22 * (1.0 - k))
+			trophy.rotation = Vector3(0, 0, sin(t * 3.4 + 0.9) * 0.14 * (1.0 - k))
 			if _once("coming"):
 				Sfx.play("chime", null, 0.8, 0.0, 1.5)
 			if int(t * 14.0) != int((t - dt) * 14.0) and Fx.inst:
@@ -684,23 +656,24 @@ func _tick_crown(dt: float) -> void:
 			if not caught:
 				caught = true
 				_triumph()
-			# the umbrella flies on by itself
+			# the drone lets go and flies off
 			var gone := t - CATCH
-			chute.top_level = true
-			chute.global_position = hold + Vector3(gone * 1.6 + 0.3, 1.35 + gone * 2.4, -gone * 1.2)
-			chute.visible = gone < 4.0
+			drone.top_level = true
+			drone.global_position = hold + Vector3(gone * gone * 1.7, 0.7 + gone * 2.6, -gone * 1.6)
+			drone.rotation = Vector3(-0.12, 0, -0.32 * minf(1.0, gone * 1.5))
+			drone.visible = gone < 3.0
 	for a in pals:
 		# the partners ride along and bounce for joy
 		var since: float = t - CATCH - a.ph * 0.15
 		var hop := absf(sin(since * 5.2)) * 0.5 * exp(-since * 0.4) if since > 0.0 and since < 7.0 else 0.0
-		a.m.position = pad.position + pad.basis * Vector3(a.at.x, 0.2, a.at.y).rotated(Vector3.UP, -pad.rotation.y) + Vector3(0, hop - MascotModel.FEET, 0)
+		a.m.position = pad.position + Vector3(a.at.x, 0.2, a.at.y) + Vector3(0, hop - MascotModel.FEET, 0)
 		a.m.rotation = Vector3(0, -a.at.x * (0.3 if t < CATCH + 1.0 else 0.08), 0)
 		a.m.animate(dt, {"speed": 0.0, "grounded": hop < 0.08, "state": "normal", "celebrate": t > CATCH, "fidget": "LookAround" if t < ERUPT else ("Fall" if t < ERUPT + 1.0 else "Reach")})
 	for a in friends:
-		var y := SEA + 0.25 + sin(t * 1.5 + a.ph) * 0.12
+		var y := SEA + 1.55 + sin(t * 1.5 + a.ph) * 0.12
 		a.ring.position = Vector3(a.p.x, y, a.p.z)
-		a.ring.rotation = Vector3(sin(t * 1.2 + a.ph) * 0.06, a.ph, cos(t * 1.4 + a.ph) * 0.06)
-		a.m.position = Vector3(a.p.x, y + 0.42, a.p.z)
+		a.ring.rotation = Vector3(sin(t * 1.2 + a.ph) * 0.03, a.ph, cos(t * 1.4 + a.ph) * 0.03)
+		a.m.position = Vector3(a.p.x, y + 0.2 - MascotModel.FEET, a.p.z)
 		# they stand sideways: half to the winner, half to the camera
 		a.m.rotation = Vector3(0, -signf(a.p.x) * 0.7, 0)
 		a.m.animate(dt, {"speed": 0.0, "grounded": true, "state": "normal", "celebrate": t > CATCH, "fidget": "LookAround" if t < ERUPT else "Reach"})
@@ -725,7 +698,7 @@ func _triumph() -> void:
 	cam.kick(-70.0)
 	verdict.emit()
 
-## Low and wide for the whale and its spout, closer for the trophy, face to face, and now and then back to see it all.
+## Low and wide for the stage and its lift, closer for the trophy, face to face, and now and then back to see it all.
 func _crown_camera() -> void:
 	var top := pad_y + 1.05
 	var wide := _look(Vector3(2.6 - t * 0.5, 2.3 + (pad_y - BACK_Y) * 0.35, 16.0 - t * 0.5), Vector3(0, 2.2 + (pad_y - BACK_Y) * 0.6, 0))
@@ -761,8 +734,7 @@ func begin_podium(best: Array, who: Contestant, camera: FollowCam, theme: Dictio
 	kit = Kit.new(self)
 	var col := Color(theme.color)
 	add_child(Prizes.piece("podium"))
-	kit._mesh(Mats.tube(1.0, 1.0, 0.5, 48), Mats.tex_mat(Mats.stripe_tex(Color("5146c4"), Color("6a5cf0"), 8), 0.5), Transform3D(Basis.from_scale(Vector3(9.4, 1, 4.6)), Vector3(0, -0.27, 0.4)))
-	kit._mesh(_raft_mesh(9.6, 4.8, col), Mats.paint(), Transform3D(Basis(), Vector3(0, -0.45, 0.4)))
+	_barge(Vector3(0, -0.02, 0.4), Vector2(9.9, 5.1), col)
 	for i in 3:
 		var l := Label3D.new()
 		l.text = str(i + 1)
@@ -771,12 +743,12 @@ func begin_podium(best: Array, who: Contestant, camera: FollowCam, theme: Dictio
 		l.pixel_size = [0.0040, 0.0032, 0.0024][i]
 		l.modulate = UIKit.INK
 		l.outline_size = 0
-		l.position = Vector3(TOPS[i].x, [0.72, 0.46, 0.29][i], 1.285)
+		l.position = Vector3(TOPS[i].x, [0.72, 0.46, 0.29][i], 1.285 if i else 1.32)
 		add_child(l)
 	for s in [-1.0, 1.0]:
-		_palm(Vector3(s * 7.4, -0.2, -2.2), s)
+		_pylon(Vector3(s * 7.4, 0.0, -1.9), s)
 		for i in 4:
-			kit.mast(Vector3(s * (4.6 + i * 1.5), 5.2 + (i % 2) * 1.1, -3.6 + i * 0.5), [col, Color.WHITE, Mats.YELLOW, Mats.EDGE][i])
+			kit.mast(Vector3(s * (9.0 + i * 1.9), 5.6 + (i % 2) * 1.4, -6.5 - i * 1.4), [col, Color.WHITE, Mats.YELLOW, Mats.EDGE][i])
 	kit.lamp_line(Vector3(-7.4, 5.0, -2.8), Vector3(7.4, 5.0, -2.8), 1.1)
 	# where they wait: four on each side, turned to the podium
 	var spots := range(best.size())
@@ -797,14 +769,6 @@ func begin_podium(best: Array, who: Contestant, camera: FollowCam, theme: Dictio
 			me = a
 		cast.append(a)
 	_tick_podium(0.0)
-
-static func _raft_mesh(wide: float, deep: float, col: Color) -> ArrayMesh:
-	var parts := []
-	var n := 40
-	for i in n:
-		var a := TAU * i / n
-		parts.append([Mats.ball(0.72, 14), Transform3D(Basis.from_scale(Vector3(1, 0.8, 1)), Vector3(cos(a) * wide, 0, sin(a) * deep)), Color("fffaf0") if i % 2 else col])
-	return Mats.toy_mesh(parts)
 
 func _tick_podium(dt: float) -> void:
 	var over: float = CALLS[0] + LEAP + HAND
@@ -837,7 +801,7 @@ func _tick_podium(dt: float) -> void:
 					cam.shake(0.12 + 0.1 * (2 - a.place))
 					stepped.emit(a.place + 1)
 				# the cup drops into the hands
-				var hold := over_hands(m) - Vector3(0, 0.60 if m.look.hat != "none" or m.tall < 0.05 else 0.46, 0)
+				var hold := over_hands(m, 0.0) - Vector3(0, 0.60 if m.look.hat != "none" or m.tall < 0.05 else 0.46, 0)
 				var k := clampf((s - LEAP) / HAND, 0.0, 1.0)
 				a.cup.visible = true
 				a.cup.global_position = hold + Vector3(0, 5.0 * (1.0 - k) * (1.0 - k * 0.6), 0)

@@ -1,5 +1,5 @@
 extends Course
-## Gliding race: hold jump in the air to open an umbrella. Ride the rising air, duck through the windmills,
+## Gliding race: hold jump in the air to open a parachute. Ride the rising air, duck through the windmills,
 ## keep out of the rain clouds and fly through the hoops for speed.
 ## Layout 1: upwards. Rising air leads from tower to tower, and from the highest one it is a long way down to the finish.
 ## Layout 2: giant fans blow across the way, first from the left, then from the right.
@@ -54,8 +54,10 @@ var all_clouds: Array = CLOUDS
 var floats: Array = FLOATS
 var route: Array = ROUTE
 var time := 0.0
-var foot_z := -1e9                 # behind this nobody needs an umbrella
-var brollies := {}                # racer -> its umbrella
+const HANG := -0.1                # the harness sits this far from the middle of the racer
+
+var foot_z := -1e9                 # behind this nobody needs a parachute
+var chutes := {}                # racer -> its parachute
 var opened := {}
 var hoops: Array = []
 var clouds: Array = []
@@ -155,7 +157,7 @@ func build(k: Kit, rnd) -> void:
 		_hoop(k, Vector3(h[0], h[1], h[2]))
 	for c in all_clouds:
 		_cloud(k, c)
-	_umbrellas(k, rnd)
+	_parachutes(k, rnd)
 
 func _towers(k: Kit) -> void:
 	for i in TOWERS.size():
@@ -181,7 +183,7 @@ func _towers(k: Kit) -> void:
 		k.floor_ring(p + Vector3(0, 0.02, 0), r * 0.55, 0.35, Color.WHITE)
 	for s in [-1.0, 1.0]:
 		_windmill(k, Vector3(s * 11.0, 9.0, -240.0), 7.6, 0.8 * s, 0.4 + s, Mats.PURPLE if s < 0.0 else Mats.EDGE)
-	# somewhere to land for whoever shuts the umbrella too long
+	# somewhere to land for whoever shuts the parachute too long
 	for i in 2:
 		_island(k, Vector3(-9.0 + i * 18.0, 11.0, -204.0), 4.2, [Mats.MINT, Mats.ORANGE][i])
 
@@ -389,64 +391,22 @@ func _cloud(k: Kit, c: Array) -> void:
 	k.soft(n)
 	clouds.append({"c": c, "p": Vector3(c[0], c[1], c[2]), "node": n, "rain": rain})
 
-func _umbrellas(k: Kit, rnd) -> void:
-	var looks := [[Mats.EDGE, Color.WHITE], [Mats.YELLOW, Mats.ORANGE], [Mats.BLUE, Color.WHITE], [Mats.PURPLE, Color("ffd6f0")], [Mats.MINT, Color("fff3b8")], [Mats.RED, Color.WHITE]]
-	var meshes := looks.map(func(l): return _brolly(l[0], l[1]))
+func _parachutes(k: Kit, rnd) -> void:
+	var mesh := World.pick("show", "chute")
+	var looks := [Mats.EDGE, Mats.YELLOW, Mats.BLUE, Mats.PURPLE, Mats.MINT, Mats.HOT].map(func(c: Color) -> Material:
+		var m := World.skin(mesh.surface_get_material(0))
+		m.set_shader_parameter("tint", c)
+		return m)
 	for i in rnd.contestants.size():
 		var c: Contestant = rnd.contestants[i]
-		# the player always gets the red and white one
-		var n := k._mesh(meshes[5] if c.is_player else meshes[i % 5], Mats.paint())
+		# the last colour is kept for the player
+		var n := k._mesh(mesh, looks[5] if c.is_player else looks[i % 5])
 		k.soft(n)
 		if c.is_player:
 			k.worn(n)
 		n.visible = false
-		brollies[c] = n
+		chutes[c] = n
 		opened[c] = 0.0
-
-static func _brolly(a: Color, b: Color) -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	# eight puffy panels
-	for i in 8:
-		for j in 4:
-			var quad := []
-			for q in [[0, 0], [1, 0], [1, 1], [0, 1]]:
-				var u: float = (i + q[0]) / 8.0 * TAU
-				var w: float = (j + q[1]) / 4.0
-				var r := sin(w * PI * 0.5) * 1.35
-				quad.append(Vector3(cos(u) * r, cos(w * PI * 0.5) * 0.78, sin(u) * r))
-			for t in [[0, 1, 2], [0, 2, 3]]:
-				for v in t:
-					st.set_normal(Vector3(quad[v].x, quad[v].y * 2.0 + 0.2, quad[v].z).normalized())
-					st.add_vertex(quad[v])
-				# and the inside
-				for v in [t[0], t[2], t[1]]:
-					st.set_normal(Vector3(quad[v].x, -0.6, quad[v].z).normalized())
-					st.add_vertex(quad[v] * 0.985)
-	var canopy := st.commit()
-	# one colour per panel: split it into wedges
-	var arr := canopy.surface_get_arrays(0)
-	var pts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
-	var nrm: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
-	var parts := []
-	for half in 2:
-		var pv := PackedVector3Array()
-		var pn := PackedVector3Array()
-		var per := pts.size() / 8
-		for i in pts.size():
-			if int(i / per) % 2 == half:
-				pv.append(pts[i])
-				pn.append(nrm[i])
-		var out := []
-		out.resize(Mesh.ARRAY_MAX)
-		out[Mesh.ARRAY_VERTEX] = pv
-		out[Mesh.ARRAY_NORMAL] = pn
-		var m := ArrayMesh.new()
-		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out)
-		parts.append([m, Transform3D(), a if half == 0 else b])
-	parts.append([Mats.tube(0.045, 0.045, 1.35, 8), Transform3D(Basis(), Vector3(0, 0.1, 0)), Color("fffaf0")])
-	parts.append([Mats.ball(0.1, 8), Transform3D(Basis(), Vector3(0, 0.84, 0)), a])
-	return Mats.toy_mesh(parts)
 
 func cloud_at(i: int, t: float) -> Vector3:
 	var c: Array = all_clouds[i]
@@ -482,7 +442,7 @@ func update(t: float, dt: float, rnd) -> void:
 		_fly(c, dt, rnd)
 
 func _fly(c: Contestant, dt: float, rnd) -> void:
-	var n: MeshInstance3D = brollies[c]
+	var n: MeshInstance3D = chutes[c]
 	opened[c] = move_toward(opened[c], 1.0 if c.gliding and not c.hidden_out else 0.0, dt * 7.0)
 	n.visible = opened[c] > 0.02
 	var p: Vector3 = c.global_position
@@ -492,7 +452,7 @@ func _fly(c: Contestant, dt: float, rnd) -> void:
 		c.collision_layer = 0 if free else Kit.L_CHAR
 		c.collision_mask = Kit.L_WORLD | Kit.L_OBST if free else Kit.L_WORLD | Kit.L_CHAR | Kit.L_OBST
 	if n.visible and c != rnd.watch:
-		# somebody else's umbrella right in front of the lens hides the way
+		# somebody else's parachute right in front of the lens hides the way
 		var cam := c.get_viewport().get_camera_3d()
 		if cam and cam.global_position.distance_to(p + Vector3(0, 1.5, 0)) < 5.0:
 			n.visible = false
@@ -500,7 +460,7 @@ func _fly(c: Contestant, dt: float, rnd) -> void:
 		var o: float = opened[c]
 		var v := c.linear_velocity
 		var wide := 0.25 + 0.75 * ease(o, 0.4)
-		n.transform = Transform3D(Basis.from_euler(Vector3(clampf(v.z * 0.022, -0.35, 0.35), c.cid, clampf(-v.x * 0.022, -0.35, 0.35))).scaled_local(Vector3(wide, 1.35 - 0.35 * o, wide)), p + Vector3(0, 1.5, 0))
+		n.transform = Transform3D(Basis.from_euler(Vector3(clampf(v.z * 0.022, -0.35, 0.35), c.cid, clampf(-v.x * 0.022, -0.35, 0.35))).scaled_local(Vector3(wide, 1.35 - 0.35 * o, wide)), p + Vector3(0, HANG, 0))
 	if c.grounded or c.hidden_out or rnd.phase == "countdown":
 		return
 	for cl in clouds:
@@ -592,7 +552,7 @@ func bot_think(b, _dt: float, t: float, think: bool) -> Vector2:
 		var hz: Dictionary = b.hazard_check(p, Vector2(0, -1), 9.0, t)
 		if hz.t >= 0.0 and hz.t < 0.35 and randf() < b.p.skill:
 			b.memo.dodge = Vector2(0.0, 0.3)
-		# far above the landing spot: shut the umbrella for a moment
+		# far above the landing spot: shut the parachute for a moment
 		var spare: float = p.y - 0.9 - (leg[2] if leg[2] != null else -99.0) - maxf(0.0, to.length() - 2.5) * 0.3
 		c.input.hold = not (leg[2] != null and spare > 2.4 and to.length() < 14.0)
 		# a hoop lies lower: drop to its height, open again in time

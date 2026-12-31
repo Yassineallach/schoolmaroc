@@ -117,21 +117,6 @@ static func _touch(m: StandardMaterial3D) -> void:
 			m.roughness = 0.55
 			m.rim = 0.3
 
-## Shiny foil of the star balloons.
-static func foil(c: Color) -> StandardMaterial3D:
-	var key := "foil|" + c.to_html()
-	if not _mats.has(key):
-		var m := toy()
-		m.albedo_color = c.lightened(0.08)
-		m.roughness = 0.14
-		m.metallic_specular = 0.9
-		m.emission_enabled = true
-		m.emission = c
-		m.emission_energy_multiplier = 0.16
-		_vinyl(m)
-		_mats[key] = m
-	return _mats[key]
-
 static func white() -> ImageTexture:
 	if not _texs.has("white"):
 		var img := Image.create(4, 4, false, Image.FORMAT_RGBA8)

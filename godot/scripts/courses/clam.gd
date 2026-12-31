@@ -17,6 +17,22 @@ const PLANK := 2.7
 ## Bubble Shelter
 const DUNES := [[0.0, -10.5, 1.7], [10.0, -3.2, 1.7], [6.2, 8.5, 1.7], [-6.2, 8.5, 1.7], [-10.0, -3.2, 1.7], [0.0, 0.0, 1.95]]
 const BUBBLES := 6
+const BUBBLE_SHADER := """
+shader_type spatial;
+render_mode unshaded, depth_draw_never, shadows_disabled, fog_disabled;
+void vertex() {
+	VERTEX += NORMAL * (sin(TIME * 2.3 + VERTEX.y * 4.0) + sin(TIME * 1.7 + VERTEX.x * 5.0)) * 0.018;
+}
+void fragment() {
+	float rim = pow(1.0 - abs(dot(normalize(NORMAL), normalize(VIEW))), 2.2);
+	vec3 film = 0.72 + 0.28 * cos(6.2832 * (rim * 0.9 + NORMAL.y * 0.35 + TIME * 0.08) + vec3(0.0, 2.1, 4.2));
+	// one round window of light at the upper left, a small one opposite
+	float shine = smoothstep(0.955, 0.975, dot(normalize(NORMAL), normalize(vec3(-0.45, 0.55, 0.70))));
+	shine += 0.6 * smoothstep(0.985, 0.992, dot(normalize(NORMAL), normalize(vec3(0.50, -0.45, 0.74))));
+	ALBEDO = mix(film, vec3(1.0), clamp(shine, 0.0, 1.0));
+	ALPHA = clamp(0.10 + rim * 0.75 + shine * 0.85, 0.0, 0.95);
+}
+"""
 const SAFE := 3.0
 const POP_R := 1.15
 const REACH := 1.5
@@ -171,7 +187,7 @@ func _soap(k: Kit, rnd) -> void:
 	for s in [-1.0, 1.0]:
 		k.bounce_pad(Vector3(s * 5.6, 0.05, 2.4), Vector2(2.6, 2.6), 15.0, Vector2.ZERO, Mats.MINT if s < 0 else Mats.YELLOW)
 	var shader := Shader.new()
-	shader.code = Interlude.BUBBLE_SHADER
+	shader.code = BUBBLE_SHADER
 	var film := ShaderMaterial.new()
 	film.shader = shader
 	for i in BUBBLES:

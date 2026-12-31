@@ -191,22 +191,19 @@ def badge(name, pearl):
 
 
 def podium():
-    """Three soft drums: first in the middle, second on its right hand, third on the left. The tops are at 1.30, 0.90 and 0.55."""
-    p = []
-    for x, h, c, d in ((0.0, 1.30, "ffc83d", "ff8fb8"), (-2.55, 0.90, "c3cee4", "8fd0ff"), (2.55, 0.55, "e8a064", "ffd23f")):
-        n = max(1, round(h / 0.42))
-        k = h / n
-        for i in range(n):
-            z = k * i
-            prof = [(1.06, z)] + [(1.10 + 0.115 * math.sin(PI * t), z + k * t) for t in np.linspace(0.04, 0.96, 9)] + [(1.06, z + k)]
-            p.append(lathe(prof, 56, col=lambda i_, j, i=i, c=c: c if (j // 7 + i) % 2 else "fffaf0").move(x, 0, 0))
-        p.append(lathe([(1.08, h - 0.03), (1.02, h + 0.005), (0.90, h + 0.012), (0.0, h + 0.012)], 56, col=lambda i_, j, d=d: d if i_ > 1 else "fffaf0").move(x, 0, 0))
-        p.append(ring(1.07, 0.075, 56, 12, col=c).move(x, 0, h - 0.01))
-    for x, h, r, c in ((0.0, 0.72, 0.40, "ffc83d"), (-2.55, 0.46, 0.33, "c3cee4"), (2.55, 0.29, 0.25, "e8a064")):
-        p += [tube(r, r * 0.97, 0.10, 40, 0.03, col=c).turn("x", PI / 2).move(x, -1.14, h), tube(r * 0.80, r * 0.78, 0.05, 40, 0.01, col="fffaf0").turn("x", PI / 2).move(x, -1.21, h)]
-    # a round carpet and little flags
-    p.append(lathe([(4.55, -0.02), (4.55, 0.05), (4.45, 0.09), (0, 0.09)], 72, col=lambda i, j: "ff6fae" if (j // 6) % 2 else "ff9cc8").size(1, 0.52, 1))
-    p.append(ring(4.52, 0.11, 72, 10, col=lambda i, j: "fffaf0" if (i // 4) % 2 else "8b5cf6").size(1, 0.52, 1))
+    """Three drums of the stage in gold, silver and bronze. The steps lie at 1.31, 0.91 and 0.56."""
+    p = [lathe([(0, 0.0), (4.50, 0.0), (4.62, 0.02), (4.62, 0.10), (4.52, 0.14), (0, 0.14)], 64, col=lambda i, j: "ff3f86" if i < 4 else ("5247c6" if (j // 4) % 2 else "493fb4")),
+         ring(4.30, 0.035, 64, 6, col="eaf6ff", glow=lambda i, j: (4 * i / 64, CHASE)).move(0, 0, 0.14)]
+    for x, top, r, c, d in ((0, 1.31, 1.16, "ffc22e", "e08f0a"), (-2.55, 0.91, 1.10, "c3cdf2", "8f9bd0"), (2.55, 0.56, 1.10, "ef8a4a", "b75a22")):
+        q = [lathe([(0, 0.10), (r + 0.10, 0.10), (r + 0.12, 0.13), (r + 0.12, 0.20), (r + 0.02, 0.23), (r, 0.25), (r, top - 0.20), (r + 0.04, top - 0.17), (r + 0.10, top - 0.13), (r + 0.10, top - 0.03), (r + 0.06, top), (r - 0.12, top), (r - 0.14, top - 0.012), (0, top - 0.012)], 48,
+                   col=lambda i, j: c if i in (1, 2, 3, 7, 8, 9, 10) else ("565fae" if i == 12 else ("2f3570" if i != 5 or (j // 3) % 2 else "3b4390"))),
+             ring(r + 0.045, 0.022, 48, 6, col="eaf6ff", glow=(0, STEADY)).move(0, 0, top - 0.205), ring(r * 0.62, 0.018, 40, 5, col=c).move(0, 0, top - 0.010)]
+        q += [bolts(r + 0.02, 12, top, 0.035, col=d)]
+        # a plate for the number
+        z = {0: 0.72, -2.55: 0.46, 2.55: 0.29}[x]
+        w = {0: 0.36, -2.55: 0.29, 2.55: 0.215}[x]
+        q += [slab([(-w * 1.25, -w * 0.72), (w * 1.05, -w * 0.72), (w * 1.25, w * 0.72), (-w * 1.05, w * 0.72)], 0.10, 0.02, 1, col=c).move(0, -r - 0.045, z)]
+        p += [t.move(x, 0, 0) for t in q]
     finish("podium", p, reach=0.9, dark=0.6, shade="5a3a86")
 
 

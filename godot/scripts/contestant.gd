@@ -102,14 +102,14 @@ var step_acc := 0.0
 var step_side := 1.0
 var trail_t := 0.0
 var last_hv := Vector2.ZERO
-var gliding := false           # hanging under an open umbrella
+var gliding := false           # hanging under an open parachute
 var seat = null               # a place that carries this racer (inside a cannon), or null
 var pressed_by: Mover = null  # lets go of us for a moment
 var pressed_t := 0.0
 var squeeze_t := 0.0
 var shot_t := 0.0             # just fired, cannot land yet
 var ballistic := false        # shot from a cannon: the stick only nudges the flight
-var soaked := 0.0             # the umbrella stays shut this long
+var soaked := 0.0             # the parachute stays shut this long
 var acted := false            # the action button is still held down
 var push := Vector2.ZERO      # how hard the body is being accelerated, for the floppy lean
 
@@ -589,7 +589,7 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 
 	if not grounded and wind != Vector3.ZERO:
 		if gliding:
-			gv = Vector3(wind.x, 0, wind.z)      # an umbrella goes where the air goes
+			gv = Vector3(wind.x, 0, wind.z)      # a parachute goes where the air goes
 		else:
 			v += wind * 2.4 * dt
 

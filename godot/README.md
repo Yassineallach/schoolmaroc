@@ -6,7 +6,7 @@ You and 31 computer players go through obstacle rounds until one winner is left.
 This is an original game with its own name, characters, courses, look and sound. The orange character and its
 costumes are modelled in Blender (see `assets/characters/mascot/`), and so is the scenery of the three worlds
 (`tools/blender/world_*.py`). Courses, materials and UI are built in code, and the music and sound effects are synthesized by `tools/make_audio.py`. The only third-party asset is the
-font Fredoka, under the SIL Open Font License (see `assets/fonts/OFL.txt`).
+font Kanit, under the SIL Open Font License (see `assets/fonts/OFL.txt`).
 
 ## What's in the game
 
@@ -37,53 +37,53 @@ font Fredoka, under the SIL Open Font License (see `assets/fonts/OFL.txt`).
   - Partners do not knock each other over. Someone standing close gets a fallen partner up sooner, and GRAB next to a partner is a high five that makes both a little faster for a moment.
   - Their names float over their heads, with an arrow at the edge of the screen when they are out of sight. A panel shows how each of them is doing and whether the crew would go on right now.
   - Before the show you meet your partners and can ask for others. If you are out, you watch your partners, who can still take you to the next round.
-- **Races**, each in three layouts (`Courses.LAYOUTS`). A new player gets the first one, listed here; then all three come in turn, in an order nobody knows, and never the same one twice running. The card before the round names the layout.
-  - *Whirly Way* (Boardwalk, Mill Yard, Wrecking Row): sweepers, conveyor and stepping stones.
-  - *Teeter Trouble* (Seesaw Street, Crumble Corner, Tilt Town): seesaws, sliding walls and crumbling tiles with an island to rest on.
-  - *Hammer Heights* (Three Bridges, Punch Alley, Timber Yard): hammer bridges, rolling logs, a piston corridor and bounce pads.
-  - *Rattle Doors* (Door Street, Crosswinds, Ball Alley): five walls of doors (the real ones rattle now and then), a bridge with side winds and a climb against rolling balls.
-  - *Lighthouse Dash* (Harbour Mile, Narrow Quays, Shell Drift): walls of light roll towards you; run from shell to shell and hide behind them.
-  - *Puffer Hop* (Three Shoals, Stair School, Two Channels): hop across puffer fish that go flat and dive under the weight.
-  - *Cannon Cove* (Island Hop, Ferry Fire, Chain Shot): climb into a swinging cannon and fire yourself from island to island. A dotted line shows the flight and turns green when it ends on solid ground. The last one is a giant cannon aimed at a bullseye in front of the finish.
-  - *Flume Frenzy* (River Run, Hairpins, Big Air): a 640 m water slide with bends, boost arrows, buoys and two gaps to fly over.
-  - *Tide Rush* (Rock Steps, Coral Maze, Long Haul): run across the sea floor while the water is out, and climb a rock before it comes back.
-- **Survival**, each in three layouts too. Where a layout plays differently, its card explains it (`Courses.TWISTS`).
-  - *Honeycomb Havoc* (Four Floors, Seven Blossoms, Honey Hill): four floors of crumbling cells. On Seven Blossoms, islands hang together by single cells; on Honey Hill, a hill in terraces, golden cells hold three times as long.
-  - *Spin Zone* (Two Bars, Four Tops, Turntable): a low bar to jump and a high bar to stay under, both speeding up. Four Tops: four spinning tops, each with its own bar, go under one after the other. Turntable: a turning stage with four arms, and an outer ring that falls away.
-  - *Tippy Raft* (Round Raft, Twin Rafts, Barrel Boat): a round raft that tips towards the crowd, in growing waves, with beach balls rolling about. Twin Rafts: the fuller one sinks deeper and tips further, so it pays to hop across. Barrel Boat: a long boat with barrels rolling from end to end.
-  - *Sunbeam Squeeze* (Frozen Pond, Ice Islands, Chase the Light): keep warm in sunbeams that wander over the ice. A crowded beam warms nobody; without warmth you freeze. Ice Islands: the beams wander from island to island, a jump apart. Chase the Light: they run round a lantern tower and turn back when the bell rings.
-- **Logic**, each in three layouts too:
-  - *Picture Panic* (Picture Floor, Picture Wheel, Lamplight): remember the pictures on the tiles, then stand on the one that is called, or keep off it when the red bar shows. Picture Wheel: the tiles lie in two rings that turn against each other once the pictures are gone. Lamplight: three fireflies carry lamps over the dark floor, and a picture only shows while the light is on it.
-  - *Shell Shuffle* (Five in a Row, Pearl Circle, Pearl Thief): pearls hide under shells that change places; stand on one with a pearl before the rest drops. Pearl Circle: seven shells round a round deck, and at times the whole circle moves on. Pearl Thief: a thief leaps from shell to shell and puts a pearl somewhere else, or only pretends to.
-- **Points**, each in three layouts too:
-  - *Starfall Garden* (Three Decks, Comet Chase, Trampoline Sky): catch falling stars. The first players to reach 12 qualify, gold stars count three times. Comet Chase: two comets race round a planet and lose stars on their way, first to 18. Trampoline Sky: the stars hang in the air over thirteen trampolines.
-  - *Piñata Plaza* (Market Square, On Parade, Sweet Factory): run, jump or dive into paper piñatas until they burst, and collect the sweets. The big golden one over the stage holds the most. On Parade: they ride round on a rail and turn back when it whistles. Sweet Factory: a machine spits sweets onto four belts that carry them over the edge.
-- **Chase**, each in three layouts too:
-  - *Runaway Ducks* (Flower Beds, Cross Goose, Duck Picnic): wind-up ducks run from everybody. The first players to catch 7 qualify, gold ducks count three times. Cross Goose: take a duckling near its mother and she runs after you until her spring has run down. Duck Picnic: they hide under tables until somebody jumps on top, first to 8.
-  - *Marmot Meadow* (Snowy Meadow, Sledging Day, Snow Doubles): marmots dash from burrow to burrow as bumps under the snow. Catch them when they peek out, or jump on the bump to make one dizzy. Sledging Day: they come down a hill on sledges, with giant snowballs between them. Snow Doubles: a third of them are only made of snow and throw over whoever grabs them.
-- **Team**, each in three layouts too:
-  - *Tile Tussle* (One Big Floor, Paint Rollers, Golden Isles): every tile you step on takes your team's sign, and bells flip a whole patch. Paint Rollers: two giant rollers paint for whoever touched them last. Golden Isles: islands, with golden tiles in the middle that count three times.
-  - *Harbour Hold* (Three Berths, The Ferry, Container Yard): three flags; the side with more racers in a ring raises its flag and earns points. The middle counts double. The Ferry: the double flag sails to and fro. Container Yard: the flags stand on stacked containers, and a crane swings its load over the middle.
-  - *Pump Party* (Two Halves, Pump Carousel, Big Bellows): jump on pumps to blow up your balloon fish. Standing on the other side's valve lets their air out. Pump Carousel: the pumps turn round and work for the side they are on. Big Bellows: two bellows for each side that do far more when friends land on them together.
-  - The whole winning team qualifies.
-- **Glide:** *Brolly Drop* (Windmill Way, Up and Away, Crosswind): jump off and float down under an umbrella. Rising air lifts you, hoops give speed, and rain clouds shut the umbrella for a moment. Up and Away: from tower to tower, up to 40 m high, and one long flight down to the finish. Crosswind: giant fans blow across the way, from the left and then from the right; ribbons show where.
-- **Boss**, each in three layouts too:
-  - *King Crab* (Royal Beach, Round the Beach, Little Crabs): everybody against the King. Bop a claw while it is stuck in the sand; when he is dizzy, his face counts double. He gets angrier every time. First to 20 bops. Round the Beach: he walks round the edge and strikes from somewhere else. Little Crabs: seven small ones run about and pinch, until a claw thumps the sand and throws them on their backs; then each is worth two.
-  - *Hothead* (Kettle Corner, Hot Plates, Cocoa Flood): a giant kettle in a rage. Fetch ice and bring it to him, keep out of the cocoa and the marshmallows, jump when he boils over. Cooled right down he freezes solid and can be bopped for double points. Hot Plates: the floor is two rings that turn against each other, and change direction every time he thaws. Cocoa Flood: when he boils over, cocoa covers the floor; only six sugar cubes stay dry, and they melt a little every time.
-- **Rhythm**, each in three layouts too:
-  - *Octo Beat* (The Big Drum, Left and Right, Seven Drums): the octopus plays eight beats and you play them back by jumping or staying down. Three hearts. Left and Right: the drum has a blue and an orange half, and some beats hit only one of them. Seven Drums: seven small drums light up in turn, and the same ones kick when it is your turn.
-  - *Merry-Go-Stop* (Old Carousel, Two Rings, Runaway Herd): a carousel with music. When it stops, seahorses pop up, but fewer than there are racers. Whoever finds no seat is thrown off. Two Rings: an inner and an outer floor turn against each other. Runaway Herd: the seahorses gallop round in lanes and have to be caught.
-- **Bumper:** *Pinball Plaza* (Long Table, Whirlpool, Top Table): everybody wears a rubber ring on a giant pinball table. Bumpers give points, and knocking somebody off gives five. First to 50. Whirlpool: a round table with a hole in the middle that pulls everybody in, and bumpers that circle round it. Top Table: a smaller table stands on the big one, with four ramps up to bumpers that count double.
-- **Tag:** *Clam Jam* (Sand Castles, Shallow Lagoon, Bubble Shelter): pass on the ticking clam by touching somebody before it snaps shut. Shallow Lagoon: five islands with bridges; the water between them makes everybody slow. Bubble Shelter: whoever pops into a soap bubble cannot be given a clam for three seconds.
-- **Splash:** *Balloon Bash* (Sand Walls, Water Castle, Moving Walls): a water balloon fight. The GRAB button becomes THROW, tubs hand out balloons, sand walls give cover. First to soak 14. Water Castle: a fort in the middle with the fastest tub on its roof, up two ramps or two trampolines. Moving Walls: the walls turn round the middle, and the tubs drive round the edge on wagons.
-- **Delivery:** *Parcel Post* (Village Green, Belt Street, House Parade): carry parcels to the house with the same colour and shape. A hit makes you drop yours, and the houses change places. First to 4. Belt Street: parcels ride in on two belts and out again at the other end. House Parade: the houses roll round the green on wagons and turn back when it whistles.
-- **Finals**, each in three layouts too. A final that is played for practice has 8 racers, as many as get there in a show.
-  - *Summit Scramble* (Hammer Pass, Snowball Run, Sky Ladder): first to the golden pad wins. Snowball Run: slopes with giant snowballs rolling down them. Sky Ladder: four floors in the sky, and only bounce pads lead from one to the next.
-  - *Moon Wheels* (Moon Ride, Swing Time, Teacup Mile): a race over a night funfair, on giant wheels, spinning teacups and past swing boats up to the moon. Swing Time: the giant wheel first, a small one that turns against you, and a swing boat across every deck. Teacup Mile: two long rows of teacups and two wheels.
-  - *Final Fall* (Three Floors, Corkscrew, Closing In): last one standing on collapsing floors. Corkscrew: one long ramp of crumbling cells, three times round a tower. Closing In: ring after ring falls, upstairs from the outside in and downstairs from the inside out.
-  - *Clock Out* (Twelve Hours, The Pendulum, Turning Rings): last one standing on a giant clock face whose hours drop out. The Pendulum: a heavy weight swings across the face, a little further round each time. Turning Rings: the two rings of hours turn against each other, holes and all.
-  - *Whale Rodeo* (Old Grump, Mother and Calf, Barnacle Back): last one on the back of a whale that rolls, spouts, slaps its tail and gets the hiccups. Mother and Calf: her calf leaps across her back and lands on the pink spot. Barnacle Back: this whale dives, and only the rocks on its back stay above the sea, fewer every time and in the end none.
-  - *Golden Conch* (Three Steps, Whirl Hill, Two Hills): hold the conch to earn points, double on the hilltop, first to 15. It slips away after 6 seconds, and a dive steals it. Whirl Hill: the two lower floors turn against each other. Two Hills: only the hill that shines counts double, and the light changes hills every 12 seconds.
+- **Races**, each in three layouts (`Courses.LAYOUTS`). A new player gets the first one, listed here; then all three come in turn, in an order nobody knows, and never the same one twice running. The card before the round names the layout and explains it where it plays differently (`Courses.TWISTS`). Seven of them are 250 to 430 m long (Flume Frenzy 640 m), and the first racer needs about 40 to 60 seconds.
+  - *Turnstile Run* (Turnstiles, Mill Yard, Wrecking Row): Clear the spinning bars, ride the bouncers and get past the swinging wrecking balls.
+  - *Tilt Track* (Tilt Street, Crumble Corner, Loose Ground): Balance on the tilting decks, time your jumps and slip through the sliding walls.
+  - *Hammer Heights* (Three Bridges, Punch Alley, Roller Yard): Get past the swinging hammers, keep your footing on the rolling drums and dodge the punchers.
+  - *Rattle Doors* (Door Street, Crosswinds, Ball Alley): Walls of doors, but only some of them open. In between the wind blows you about and big balls come rolling.
+  - *Lighthouse Dash* (Harbour Mile, Narrow Quays, Shell Drift): Walls of light roll down from the lighthouse and blow you back. Run from shell to shell and hide while they pass.
+  - *Buoy Run* (Three Shoals, Stair School, Two Channels): Cross the lagoon on floating drums. They sink under your feet and come up again.
+  - *Cannon Cove* (Island Hop, Ferry Fire, Chain Shot): Climb into a cannon and fire yourself from island to island. It swings all by itself, so the moment is up to you.
+  - *Flume Frenzy* (River Run, Hairpins, Big Air): One long, winding water slide. Steer through the bends, hit the arrows and fly over the gaps.
+  - *Tide Rush* (Rock Steps, Coral Maze, Long Haul): Run across the sea floor while the water is out. When the bell rings, climb a rock before the tide washes you back.
+  - **Sections** (`scripts/courses/stretch.gd`): ten building blocks that long races are put together from: mills, cross traffic, lifts, a wave deck, wrecking balls on a slope, a slalom, revolving doors, belts, turning discs and hammers. Each one ends with a checkpoint and tells the computer players the way.
+- **Survival**
+  - *Honeycomb Havoc* (Four Floors, Seven Platforms, Golden Hill): Every tile you touch crumbles. Keep moving and do not fall into the lake.
+  - *Spin Zone* (Two Bars, Four Discs, Turntable): Jump the low bar, stay grounded under the high bar. They keep speeding up!
+  - *Rough Water* (Round Deck, Twin Decks, Barrel Boat): The deck tips towards the crowd and the waves keep growing. Stay on board and watch out for the loose buoys.
+  - *Heat Zone* (Frozen Lake, Ice Islands, Chase the Light): It is freezing! Stay in the moving beams of heat. Whoever runs out of warmth turns into a block of ice.
+- **Logic**
+  - *Picture Panic* (Picture Floor, Picture Wheel, Searchlight): Remember which tile shows which picture. When one is called, find it before the other floors drop.
+  - *Shell Shuffle* (Five in a Row, Pearl Circle, Pearl Thief): Pearls hide under the shells, then the shells change places. Stand on one with a pearl before everything else drops.
+- **Points**
+  - *Starfall* (Three Decks, Comet Chase, High Bounce): Catch falling stars. Rings show where they land. Gold stars on the high decks count three times.
+  - *Smash Plaza* (Market Square, On the Rail, Token Factory): Jump and dive into the targets until they burst, then grab the tokens that fly out. Golden tokens count three times.
+- **Chase**
+  - *Runaway Rovers* (Open Field, The Guard, Under Cover): Catch the rovers! They run when you come close. Orange ones are quicker and count three times.
+  - *Marmot Chase* (Snow Field, Downhill, Snow Doubles): Marmots dash from burrow to burrow under the snow. Catch them when they peek out! Marmots with a golden helmet count three times.
+- **Team**. The whole winning team qualifies.
+  - *Tile Tussle* (One Big Floor, Paint Rollers, Golden Isles): Two teams. Every tile you step on takes your team's sign. The team with more tiles qualifies.
+  - *Harbour Hold* (Three Berths, The Ferry, Container Yard): Two teams, three flags. Have more friends inside a ring than the others to raise your flag and earn points.
+  - *Pressure Pumps* (Two Halves, Round Trip, Big Bellows): Two teams, two giant pressure tanks. Jump on your pumps until your tank blows, before the others do it.
+- **Glide:** *Sky Glide* (Windmill Way, Up and Away, Crosswind): Jump off, hold JUMP and glide down under your canopy. Ride the rising air and fly through the hoops for a burst of speed.
+- **Boss**
+  - *King Crab* (Royal Arena, On the March, King's Guard): Everybody against the King! Stay out of the red circles. When a claw gets stuck in the sand, bop it for points.
+  - *Hothead* (Boiler Room, Hot Plates, Meltdown): The giant boiler is about to blow! Fetch ice from the edge and bring it to him. Keep out of the red, and jump when he boils over.
+- **Rhythm**
+  - *Bass Line* (Main Stage, Left and Right, Seven Drums): The sound system plays a beat, then you jump it back. Be in the air on every yellow beat and keep your feet down on every pink one.
+  - *Last Seat* (One Stage, Two Rings, Runaway Bikes): Stay on the turning stage while the music plays. When it stops, hover bikes come up. There are never enough of them!
+- **Bumper:** *Pinball Plaza* (Long Table, Whirlpool, Top Table): Everyone wears a rubber ring. Bounce off the bumpers for points and knock the others off the table for a lot more.
+- **Tag:** *Clam Jam* (Five Towers, Shallow Lagoon, Shields Up): A ticking clam is stuck on your head? Touch somebody to pass it on. When it snaps shut, whoever wears it is out.
+- **Splash:** *Splash Zone* (Cover, High Tower, Moving Walls): Water bomb fight! Pick up bombs from the tubs and press THROW. Every racer you soak is a point.
+- **Delivery:** *Parcel Post* (Ring Road, Belt Street, Moving Houses): Grab a parcel and carry it to the house with the same colour and shape. The houses like to change places!
+- **Finals**. A final that is played for practice has 8 racers, as many as get there in a show.
+  - *Summit Scramble* (Hammer Pass, Avalanche, Sky Ladder): First racer to stand on the golden pad at the top wins the show!
+  - *Moon Wheels* (Moon Ride, Swing Time, Drum Mile): Climb the giant wheels over the harbour, from deck to deck, all the way up to the moon. First on the golden pad wins the show!
+  - *Final Fall* (Three Floors, Corkscrew, Closing In): Three floors, one winner. The floors start crumbling on their own.
+  - *Clock Out* (Twelve Hours, The Pendulum, Turning Rings): A giant clock face. The big hand points at the hour that drops next, and the last racer standing wins.
+  - *Whale Rodeo* (Old Grump, Mother and Calf, Reef Back): The final takes place on the back of a whale. It rolls, spouts, slaps its tail and dives. Last one on board wins!
+  - *Golden Conch* (Three Steps, Whirl Hill, Two Hills): Hold the golden conch to earn a point every second, and two on top of the hill. It slips away after a while, and a dive takes it from you.
 - **Movement:** run, jump, dive, grab and pull. Hits cause knockback, tumbling and get-ups. Riding moving platforms, conveyors and bouncers all work.
   - Hold jump to go higher, tap it for a short hop. Falling is a little heavier than rising.
   - Hold grab at a ledge that is too high to jump onto, and you climb it.
@@ -98,15 +98,15 @@ font Fredoka, under the SIL Open Font License (see `assets/fonts/OFL.txt`).
   - Tap jump to wriggle out of a grab; the same racer cannot be grabbed again straight away.
   - Rounds are fitted to the racers who are really left, so every round sends somebody home.
 - **Impact:** hit-pause, stars, rings, streaks, camera kicks, vibration, and slow motion when you qualify or go out. *Reduce motion* switches the camera kicks, slow motion and most confetti off; vibration has its own switch.
-- **Three worlds:** each round belongs to one of them, and a show travels between them.
-  - *Sunny Lagoon* (12 rounds): islands with cliffs, beaches and palms, a rock arch and a lighthouse in a sea with shallows and foam, swim rings, boats, big pinwheels, hot-air balloons and the orange hero on a beach.
-  - *Moonlight Funfair* (14 rounds): a turning Ferris wheel, carousel, swings and roller coaster over dark water, giant sweets, cakes with icing, gumdrop hills on the shore, strings of lights, sky lanterns and fireworks. Courses are boardwalks with awnings and running bulbs.
-  - *Frosty Peaks* (11 rounds): a snowy valley with frozen lakes and woods between rocky mountains, log cabins with smoking chimneys, a cable car, falling snow and northern lights. Courses have snow lips, icicles and knitted arches.
-  - The mood of a round (`MOODS` in `scripts/stage.gd`) decides its world, light and weather. The spectators do the wave everywhere.
-- **Colour language:** hot colours with white stripes knock you over, mint pads with a ring throw you up, blue arrows carry you, soft pinks and creams are safe floor.
-- **Sound:** ten music loops with key changes (the funfair and the mountains have their own), footsteps on wood and in snow, a winner's fanfare, several takes of every common effect, a voice pitch for every character, and a crowd that cheers and sighs. The music speeds up in the last 20 seconds and is muffled while paused.
+- **Three places:** each round belongs to one of them, and a show travels between them. All of them are dressed as arenas: steel, light strips and floodlights.
+  - *Coral Bay* (12 rounds): islands with cliffs, beaches and palms, a rock arch and a lighthouse in a sea with shallows and foam, wind turbines, boats and hot-air balloons.
+  - *Skyline Arena* (14 rounds): a harbour at night with towers, piers, video walls, a big wheel, search lights and fireworks over dark water.
+  - *Summit Station* (11 rounds): a snowy valley with frozen lakes and woods between rocky mountains, a station of domes, a cable car, falling snow and northern lights. Courses have snow lips and icicles.
+  - The mood of a round (`MOODS` in `scripts/stage.gd`) decides its place, light and weather. The spectators do the wave everywhere.
+- **Colour language:** hot colours with navy bands and yellow bolts knock you over, mint pads with a ring throw you up, arrows carry you, and plain strong tones of violet, blue, green and amber are safe floor.
+- **Sound:** ten music loops with key changes (the skyline and the mountains have their own), footsteps on wood and in snow, a winner's fanfare, several takes of every common effect, a voice pitch for every character, and a crowd that cheers and sighs. The music speeds up in the last 20 seconds and is muffled while paused.
 - **Bots:** five personalities: speedy, steady, bully, chaotic and clumsy. They have skill, caution and mistakes, plan routes, time hazards, grab rivals and pick lanes.
-- **Scenes** (`scripts/interlude.gd`): between rounds everybody waits on a floating grandstand, and whoever is out drifts home in a soap bubble. The winner rides up on a whale's water spout and catches the golden starfish, which also stands beside the rewards. The button to go on is there after a second.
+- **Scenes** (`scripts/interlude.gd`): between rounds everybody waits on the terraces, each on a plate of light. It turns red under whoever is out and throws them into the air; the player and their partners come down on a parachute. The winner rides a lift up between jets of fire, and a drone brings the trophy, a cut golden star that also stands beside the rewards. The button to go on is there after a second.
 - **Spectating:** after you qualify or are eliminated you can watch the others, cycle between them or fast-forward.
 - **Customization:** the original character or one of twelve costumes (dinosaur, shark, octopus, axolotl, bumblebee, toadstool, toucan, deep-sea diver, potted cactus, popcorn box, yeti, peacock). Every costume can be recoloured, and tails, fins, tentacles and wings swing along. Also colours, 17 patterns, 26 hats and 18 extras, each with its own picture in the wardrobe; new things carry a NEW tag. Progress is saved locally in `user://save.json`, and the save before it is kept in case the app is closed in the middle of saving.
 - **Goals** (`scripts/goals.gd`): three for the day and three for the week, chosen by the date of the device, so they need no connection. They pay XP after a show; practice does not count.
@@ -164,7 +164,9 @@ It leaves out the `tests/` and `tools/` folders, the Blender files, the preview 
 | `godot --headless --fixed-fps 60 --path godot res://tests/crews_test.tscn` | Checks the rules of the crew shows in every kind of round: points, ties, two sides, finals, high fives and help. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/crewflow_test.tscn` | Plays the crew shows in the real game: meeting the crew, other partners, being out while the crew plays on, a win by a partner. `-- fit` checks instead that the texts of all rounds leave room for the crew panel. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/falls_test.tscn -- teeter` | Runs a race and prints where the bots fall. Use it to find unfair spots. |
-| `godot --headless --fixed-fps 60 --path godot res://tests/layouts_test.tscn -- teeter:1 v` | 32 bots try a layout. Races: 20 must be home within 80 s with no more than 4 falls each on average. Survival: played with 32, 20 and 12 racers, it must end at least 5 s before the clock, not before 14 s, and nobody may be out in the first 2 s. Finals: played with 10 and 6 racers, they must end between 16 and 110 s and at least 5 s before the clock; only in Golden Conch may the clock decide. Points and chase rounds: at least 60 % of the places must be won by reaching the goal, nobody within the first 9 s. The rounds with bosses, bumpers, balloons and parcels count as points rounds, memory, rhythm and tag rounds as survival, Brolly Drop as a race. Team rounds: never level, and the smaller side needs at least 35 % of the points of the bigger one. `v` prints where they fall, `SEED=21` in front gives another run, `pick` checks only how layouts are chosen. Without a name: everything. |
+| `godot --headless --fixed-fps 60 --path godot res://tests/layouts_test.tscn -- teeter:1 v` | 32 bots try a layout. Races: 20 must be home within 95 s with no more than 4 falls each on average. Survival: played with 32, 20 and 12 racers, it must end at least 5 s before the clock, not before 14 s, and nobody may be out in the first 2 s. Finals: played with 10 and 6 racers, they must end between 16 and 110 s and at least 5 s before the clock; only in Golden Conch may the clock decide. Points and chase rounds: at least 60 % of the places must be won by reaching the goal, nobody within the first 9 s. The rounds with bosses, bumpers, balloons and parcels count as points rounds, memory, rhythm and tag rounds as survival, Sky Glide as a race. Team rounds: never level, and the smaller side needs at least 35 % of the points of the bigger one. `v` prints where they fall, `SEED=21` in front gives another run, `pick` checks only how layouts are chosen. Without a name: everything. |
+| `godot --headless --fixed-fps 60 --path godot res://tests/pace_test.tscn -- whirly:1` | Runs a race with 32 bots and prints its length, when the first, the tenth and the twentieth are home, falls and knock-downs. |
+| `godot --headless --fixed-fps 60 --path godot res://tests/stretch_test.tscn -- hammers` | Runs one section of the long races on its own. `look=<folder>` takes a picture (needs a renderer). |
 | `godot --headless --fixed-fps 60 --path godot res://tests/launch_test.tscn -- hammer 28 3` | Forces a hit-pause every second and reports racers thrown at impossible speeds. |
 | `godot --path godot --rendering-method mobile res://tests/light_test.tscn` | Checks that every shared material keeps its sunlight when shadows are on. New materials should start from `Mats.toy()`; toys made of many parts should use `Mats.toy_mesh()`, which costs one draw call. |
 | `godot --path godot --rendering-method mobile res://tests/draw_test.tscn -- whirly` | Counts draw calls with and without the scenery, always without the racers, whose costumes are drawn by lot. |
@@ -172,7 +174,7 @@ It leaves out the `tests/` and `tools/` folders, the Blender files, the preview 
 | `godot --headless --fixed-fps 60 --path godot res://tests/monkey_test.tscn -- 25 hammer` | Twelve racers move at random among the bots; reports anybody stuck, squeezed into something, pushed through a wall, thrown too fast or knocked over by nothing. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/camera_test.tscn -- 18 tide` | Follows a racer with the game camera and measures how long something hides them, and whether the camera ends up inside a wall. Chance plays a part: `SEED=8` in front gives another run. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/rafts_test.tscn` | Drops 1,920 racers around the rafts of Tide Rush while the water moves: nobody may stay inside one. |
-| `godot --headless --fixed-fps 60 --path godot res://tests/scenes_test.tscn` | Plays the scenes between rounds and for the winner with 2 to 32 racers: who floats away, what the camera sees, skipping, leaving. `-- out.png crown 1,3,5 6` takes pictures (needs a renderer). |
+| `godot --headless --fixed-fps 60 --path godot res://tests/scenes_test.tscn` | Plays the scenes between rounds and for the winner with 2 to 32 racers: who is thrown off, what the camera sees, skipping, leaving. `-- out.png crown 1,3,5 6` takes pictures (needs a renderer). |
 | `godot --headless --fixed-fps 60 --path godot res://tests/school_test.tscn` | Plays the introduction with the stick and the buttons like a new player, falls on purpose, and checks the coach, the card and what is offered before and after. `-- out.png` takes pictures (needs a renderer). |
 | `godot --headless --fixed-fps 60 --path godot res://tests/moves_test.tscn -- moves.csv` | Plays every move once through the game camera and writes down pose, size and place on the screen (`-- x.csv flights` checks the flights at the start instead). Results: `docs/MOVES.md`. |
 | `godot --headless --fixed-fps 60 --path godot res://tests/skins_test.tscn` | Checks every costume (files, triangles, recolouring, swinging parts), every emote and every wardrobe picture. |
@@ -188,7 +190,7 @@ Set `WOB_DEBUG=1` to print every hazard hit and fall.
 
 ## Surfaces and solid shapes
 
-`tools/make_textures.py` bakes the vinyl patterns in `assets/textures/` (a grey picture that the game tints, and a relief). Run
+`tools/make_textures.py` bakes the surfaces of the arena (deck, hexagon deck, ramp, panels, frost) in `assets/textures/` (a grey picture that the game tints, and a relief). Run
 `godot --headless --path godot --import` afterwards. `Mats.relief("grip", colour)` puts one on an object.
 
 Everything a racer can touch must be as solid as it looks. In a course, build the visible parts as a list and use the same list for the
@@ -199,7 +201,7 @@ meant to be walked through with `kit.soft(node)`, and barriers nobody sees with 
 
 Scenery is modelled by scripts: `blender -b -P godot/tools/blender/world_fair.py -- godot/assets/worlds/fair.glb`. Each model is one mesh with
 painted vertex colours; lamps are a second surface that glows. `lagoon.gd`, `fair.gd` and `alps.gd` in `scripts/worlds/` place and move them.
-`world_common.py` holds what every world shares (clouds, spectators, grandstand) and props of the courses. Names after the output file
+`world_common.py` holds what every world shares (clouds, spectators, grandstand) and props of the courses, `world_show.py` the stage of the scenes (lift, trophy, drone, parachute). Names after the output file
 build only those models, to try something out.
 
 - `tools/blender/sculpt.py` makes round shapes that melt into each other: describe a shape as a distance, `clay()` turns it into a mesh,
@@ -217,9 +219,9 @@ build only those models, to try something out.
 
 The obstacles come from the same workshop: `tools/blender/world_props.py` builds `assets/worlds/props.glb`
 (`blender -b --factory-startup --python tools/blender/world_props.py -- assets/worlds/props.glb`), and `kit.toy("cannon", place, tint)`
-puts one of them into a round. The biggest ones, the whale, the parcel houses, the snowmen, the wheels and the seesaws, are in
+puts one of them into a round. The biggest ones, the whale, the parcel houses, the ice posts, the wheels and the tilting decks, are in
 `world_giants.py` and `giants.glb` (`World.prop("giants", "whale")`).
-What only the finals need (snowball, calf, barnacle rocks, pendulum, tower, turning floors) is in `world_finals.py` and `finals.glb`; what the layouts of the team, points and chase rounds need (ferry, crane, containers, paint rollers, carousel, comets, planet, trampolines, sweet machine, mother goose, picnic table, sledge, tunnels) is in `world_games.py` and `games.glb`; what the other layouts need (fireflies, pearl thief, little crabs, small drum, soap machine, wagon, sugar cube, sand fort, sky towers) is in `world_tricks.py` and `tricks.glb`. A model with `dye=1.0` takes the tint. `World.pulled()` gives a model another length and `World.widened()`
+What only the finals need (snowball, calf, barnacle rocks, pendulum, tower, turning floors) is in `world_finals.py` and `finals.glb`; what the layouts of the team, points and chase rounds need (ferry, crane, containers, paint rollers, rail, comets, planet, trampolines, token machine, guard, bench, sledge, tunnels) is in `world_games.py` and `games.glb`; what the other layouts need (fireflies, pearl thief, little crabs, small drum, shield machine, wagon, dry blocks, water tower, sky towers) is in `world_tricks.py` and `tricks.glb`. A model with `dye=1.0` takes the tint. `World.pulled()` gives a model another length and `World.widened()`
 another radius without squashing its ends. What you see and what stops a racer are two things: run `solid_test` after every change to
 a model. To look at the obstacles of a round from close by:
 `godot --path godot --fixed-fps 15 --rendering-method gl_compatibility res://tests/close_shot.tscn -- <folder> cannons drums`,
@@ -227,7 +229,7 @@ or from places of your own, eye and aim: `whale@20,8,10@0,0,-5`.
 Something that knocks racers over is ignored by the camera, because it is gone in a moment; give it the mark
 `body.set_meta("stays", true)` if it can roll along with a racer.
 
-`Mats.world` decides which patterns floors and walls get, and `Trim.dress` adds awnings or snow to the edges of every platform.
+`Mats.world` decides which patterns floors and walls get, and `Trim.dress` adds light strips or snow to the edges of every platform.
 
 ## Texts on the screen
 
@@ -237,7 +239,7 @@ Where a screen needs more room for it, use `_fit()` with `UIKit.pick(usual, room
 
 ## New layouts
 
-`Track` (`scripts/courses/track.gd`) lays a race from the start towards the finish: `plate`, `slope`, `gap`, `pads`, `table`, `timber`.
+`Track` (`scripts/courses/track.gd`) lays a race from the start towards the finish: `plate`, `slope`, `gap`, `pads`, `table`, `timber`; `Stretch` has whole sections (`Stretch.lifts(track, "pink")`).
 Each piece writes down where computer players run and jump, and `save` puts a checkpoint in front of the next piece. A course asks
 `layout` in `arrange()`, which runs before anything is built; add the new name to `Courses.LAYOUTS`. Every round id can carry a
 layout: `whirly:2`. Then run `layouts_test`, `solid_test`, `monkey_test` and `camera_test` on it, and `text_test`, because its card must fit in both text sizes.
@@ -267,9 +269,9 @@ scripts/
   goals.gd         goals of the day and the week
   kit.gd, mover.gd obstacle building blocks (platforms, sweepers, hammers, bouncers...)
   courses/         one script per course, plus a shared hex-floor arena; track.gd lays a race piece by piece
-  stage.gd         sky, sun, water, the lagoon, the mood of each round
-  worlds/          the lagoon, the funfair and the mountains
-  trim.gd          awnings and light bulbs, snow and icicles on the edges of platforms
+  stage.gd         sky, sun, water, the mood of each round
+  worlds/          the bay, the skyline and the mountains (files `lagoon`, `fair`, `alps`)
+  trim.gd          light strips, snow and icicles on the edges of platforms
   mats.gd          colours, surfaces per world, rounded shapes
   interlude.gd     the scenes between rounds, for the winner and on the podium
   follow_cam.gd    follow, flyover and orbit camera; rises over whatever hides the racer

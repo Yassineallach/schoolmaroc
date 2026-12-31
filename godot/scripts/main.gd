@@ -1217,7 +1217,7 @@ func _process(dt: float) -> void:
 	cam_on = tg
 	cam_moves = tg.teleports
 	var v := tg.linear_velocity
-	if tg.grounded or cam.mode != "follow":
+	if tg.grounded or rnd.course.glide or cam.mode != "follow":
 		cam.ground_y = tg.global_position.y
 	cam.follow(real_dt, tg.global_position, false, Vector2(v.x, v.z).length() > 2.0 and tg.status == "active", v)
 	cam.clear_lens(rnd.contestants, tg)

@@ -382,7 +382,7 @@ func bot_think(b, dt: float, t: float, think: bool) -> Vector2:
 			if k < cost:
 				cost = k
 				best = i
-		b.memo.duck = best
+		b.memo.rover = best
 		b.memo.hold = randf_range(0.8, 2.2)
 		mine = best
 	if mine == null:

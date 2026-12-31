@@ -1499,7 +1499,7 @@ func show_results(rnd: Round, player_q: bool, next_text: String) -> void:
 	var n: int = rnd.qualified.size()
 	var gone: int = rnd.contestants.size() - n
 	parts.sub.text = "Who goes on?" if not rnd.is_final else "And the winner is..."
-	parts.sub.set_meta("after", ("%d go on  ·  %d float home" % [n, gone]) if not rnd.is_final else "%s wins the show" % (rnd.qualified[0].display_name if n > 0 else "Nobody"))
+	parts.sub.set_meta("after", ("%d go on  ·  %d are out" % [n, gone]) if not rnd.is_final else "%s wins the show" % (rnd.qualified[0].display_name if n > 0 else "Nobody"))
 	parts.title.text = "%s  ·  %d qualified  ·  %d eliminated" % [Courses.info(rnd.course.id).name, n, rnd.eliminated.size()]
 	if crews:
 		var on: Array = rnd.crews.filter(func(q): return q.through)
@@ -1636,7 +1636,7 @@ func show_crew(crew: Crew, others: int) -> void:
 		show_screen("crew")
 	UIKit.pop_in(parts.name)
 
-## The last bubble has left.
+## The last one has left the stand.
 func results_verdict() -> void:
 	var parts: Dictionary = screens.results.get_meta("parts")
 	parts.sub.text = parts.sub.get_meta("after")

@@ -168,8 +168,8 @@ func _ready() -> void:
 	for c in l:
 		c.global_position = Vector3(0, 0, -10)
 	var pad := Vector3.ZERO
-	for y in range(4, 24):
-		for z in range(-120, -90):
+	for y in range(4, 60):
+		for z in range(int(rnd.course.finish_z) - 6, int(rnd.course.finish_z) + 6):
 			if pad == Vector3.ZERO and rnd.course.finish_test(Vector3(0, y, z)):
 				pad = Vector3(0, y, z)
 	l[5].global_position = pad

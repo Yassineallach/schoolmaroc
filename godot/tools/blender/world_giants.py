@@ -19,7 +19,7 @@ argv = sys.argv[sys.argv.index("--") + 1:]
 only = set(argv[1:])
 total = 0
 SHOW["on"] = True
-SHOW["keep"] = {"whale", "whale_mat", "whale_brow", "whale_tail", "whale_spout", "whale_wave", "whale_glad"}
+SHOW["keep"] = {"whale", "whale_mat", "whale_brow", "whale_tail", "whale_spout", "whale_wave"}
 fresh()
 
 
@@ -220,56 +220,6 @@ if wants("whale_wave"):
     g = np.random.default_rng(8)
     p = [b] + [ball(g.uniform(0.12, 0.26), 8, 5, col=WHITE).move(x, 0.30 + g.uniform(-0.18, 0.18), 0.92 + g.uniform(-0.12, 0.10)) for x in np.linspace(-10.6, 10.6, 34)]
     done("whale_wave", p, reach=0.6, sharp=80)
-
-# its cheerful cousin, who lifts up the winner: 12 m wide, the back at z = 3, looks towards -y
-if wants("whale_glad"):
-    mid, egg = np.array((0, 1.2, -1.4)), np.array((5.8, 6.1, 4.4))
-
-    def on(x, z, out=0.0):
-        """The place on its face at x, z."""
-        q = np.array((x, 0, z)) - mid
-        n = np.array((q[0] / egg[0], -math.sqrt(1 - (q[0] / egg[0]) ** 2 - (q[2] / egg[2]) ** 2), q[2] / egg[2]))
-        o = n / egg
-        return mid + n * egg + o / np.linalg.norm(o) * out, o / np.linalg.norm(o)
-
-    def glad(x, y, z):
-        ax = np.abs(x)
-        s = orb(x, y, z, mid, tuple(egg))
-        tail = smin(stick(x, y, z, (0, 5.6, -1.8), (0, 8.6, 0.0), 2.5, 1.35), stick(x, y, z, (0, 8.6, 0.0), (0, 9.4, 2.7), 1.35, 0.55), 1.0)
-        h = (y - 9.4 - 0.10 * (z - 2.7)) / 0.30                # the flukes stand up and open like a heart
-        lobe = smin(stick(ax, h, z, (0.35, 0, 2.7), (2.0, 0, 3.9), 0.95, 1.10), stick(ax, h, z, (2.0, 0, 3.9), (3.9, 0, 4.3), 1.10, 0.45), 0.5)
-        k = (z + 0.35 + 0.06 * (ax - 5) ** 2 - 0.35 * np.clip(ax - 7.4, 0, 3)) / 0.30
-        fin = smin(stick(ax, y, k, (5.0, 0.2, 0), (7.4, 1.2, 0), 1.35, 1.25), stick(ax, y, k, (7.4, 1.2, 0), (9.2, 2.9, 0), 1.25, 0.6), 0.6)
-        return smin(smin(smin(s, tail, 1.8), lobe * 0.42, 0.6), fin * 0.42, 0.6)
-
-    def throat(x, y, z):
-        return orb(x, y, z, (0, 0.75, -2.95), (5.35, 5.90, 3.0))
-    b = thin(clay(glad, (-10.2, -5.4, -6.0), (10.2, 11.0, 5.8), 0.17), 5200)
-
-    def look(v, n):
-        x, y, z = v.T
-        c = ramp(np.clip((z + 3.0) / 6.0, 0, 1), [(0, LOW), (0.4, SIDE), (1, BACK)])
-        f = np.clip(np.maximum((np.abs(x) - 6.6) / 2.4, (z - 3.0) * (y > 8) / 1.6), 0, 1)[:, None]
-        c = c * (1 - 0.6 * f) + np.array(rgb(PALE)) * 0.6 * f
-        return c
-    tint(b, look)
-    m = thin(clay(throat, (-5.8, -5.6, -5.9), (5.8, 7.0, 0.8), 0.17), 2200)
-    tint(m, lambda v, n: ramp(np.clip((v[:, 2] + 4.5) / 4.0, 0, 1), [(0, "b3c4de"), (1, "f4f8ff")]))
-    p = [b, m]
-    for s in (-1, 1):
-        e, o = on(s * 3.4, 0.10)
-        p += [ball(0.46, 20, 12, col="141a38").move(*(e - o * 0.12)), ball(0.09, 8, 6, col=WHITE).move(*(e + o * 0.32 + np.array((-0.08, 0, 0.16))))]
-    g = np.random.default_rng(6)
-    for i in range(15):                                      # freckles over the forehead and the back
-        a, q = i * 2.4, 0.30 + 0.042 * i
-        n = np.array((q * math.cos(a), q * math.sin(a), math.sqrt(1 - q * q)))
-        o = n / egg
-        r = g.uniform(0.16, 0.36)
-        if math.hypot(*(n * egg)[:2]) > 1.7:
-            p.append(lathe([(r, -0.05), (r * 0.94, 0.025), (r * 0.6, 0.045), (0, 0.05)], 13, col=PALE).aim(o / np.linalg.norm(o)).move(*(mid + n * egg)))
-    p += [q.move(0, 0, 2.96) for q in puffs(circle(1.05, 12), 0.22, cols=("35589f", "4a74bf"), sides=8, steps=4, thin=0.8, squash=0.85)]
-    p.append(lathe([(1.0, 3.02), (0.8, 2.99), (0, 2.99)], 22, col="1c2f6e"))
-    done("whale_glad", p, reach=1.4, sharp=60)
 
 # ================================================================== a house for parcels: walls 4 x 3.5 m, a square roof up to 4.8 m
 
