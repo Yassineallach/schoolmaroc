@@ -84,11 +84,11 @@ On the step, exactly five pairs of children's sandals, plaited from rice straw, 
 
 On the right end of the step, apart from the row, lies one single sandal that is not finished: it is tiny, for a baby, only half plaited, and its long loose straws spread out on the wood. A small handful of unused straw lies beside it.
 
-Warm light comes from the open door behind the step, falls between the pairs and gives each sandal a soft shadow towards us. Behind the step, the entrance is plain and dark. There is nobody, and no other object.
+Behind the step, the open doorway is plain and empty, filled with soft warm light. This light falls between the pairs and gives each sandal a soft shadow towards us. The walls on both sides are dark. There is nobody, and no other object.
 
 The row of sandals that become smaller and smaller is the focal point. The mood is silent.""")]
 def full5(c):
-    _, ref, g, b, s = next(p for p in P5 if p[0] == c); return (SIL if ref is None else style(g, b).replace(OLD, SECOND[ref])) + '\n\n' + s + '\n\n' + END
+    _, ref, g, b, s = next(p for p in P5 if p[0] == c); t = SIL if ref is None else style(g, b).replace(OLD, SECOND[ref]); t = t.replace(' Make a new composition.', '') if c == 'M44b' else t; return t + '\n\n' + s + '\n\n' + (END if ref is not None else 'Keep every animal well inside the picture, with a clear band of plain paper along the top and the bottom.')
 if __name__ == '__main__':
     o = ['# Mabiki in charcoal: prompts, act 5', '', 'Order: M44 before M44b.', '']
     for c, ref, *_ in P5:

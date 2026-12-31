@@ -66,7 +66,7 @@ Two adult dogs walk from left to right, followed by exactly seven puppies in one
 
 Each animal is a separate shape with a clear gap around it. All of them stand on the same invisible horizontal line, across the whole width of the picture, with their legs in a walking position.
 
-Keep every head, hand and important object well inside the picture, with a clear band of plain background, one tenth of the height, along the top and the bottom.
+Keep every animal well inside the picture, with a clear band of plain paper along the top and the bottom.
 ```
 
 ## M41. One or two
@@ -150,7 +150,7 @@ Animation: On « grandissent vite », the children grow where they stand and the
 Attach: reference_fusain.png, your finished M44
 
 ```
-Wide landscape illustration, 16:9, the scene fills the whole frame from edge to edge, with no border, no margin and no vignette. Use the first attached image only as the reference for the drawing technique and the colours, and the second attached image for the place, the point of view, the farmhouse, and the faces and positions of the four people: keep those the same. Make a new composition. Hand-drawn charcoal and chalk on rough cream paper, in daylight: black charcoal lines, large areas of pale paper. Only black, soft grey, cream chalk and a little warm orange chalk. No shine, no photographic detail, no text, no writing.
+Wide landscape illustration, 16:9, the scene fills the whole frame from edge to edge, with no border, no margin and no vignette. Use the first attached image only as the reference for the drawing technique and the colours, and the second attached image for the place, the point of view, the farmhouse, and the faces and positions of the four people: keep those the same. Hand-drawn charcoal and chalk on rough cream paper, in daylight: black charcoal lines, large areas of pale paper. Only black, soft grey, cream chalk and a little warm orange chalk. No shine, no photographic detail, no text, no writing.
 
 Scene: exactly the same place, seen from the same point of view, some years later, on a bright autumn day at harvest time. The same four people stand in the same places in the same order, with the same spaces between them, facing us, entirely visible.
 
@@ -209,7 +209,7 @@ On the step, exactly five pairs of children's sandals, plaited from rice straw, 
 
 On the right end of the step, apart from the row, lies one single sandal that is not finished: it is tiny, for a baby, only half plaited, and its long loose straws spread out on the wood. A small handful of unused straw lies beside it.
 
-Warm light comes from the open door behind the step, falls between the pairs and gives each sandal a soft shadow towards us. Behind the step, the entrance is plain and dark. There is nobody, and no other object.
+Behind the step, the open doorway is plain and empty, filled with soft warm light. This light falls between the pairs and gives each sandal a soft shadow towards us. The walls on both sides are dark. There is nobody, and no other object.
 
 The row of sandals that become smaller and smaller is the focal point. The mood is silent.
 
