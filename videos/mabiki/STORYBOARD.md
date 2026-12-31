@@ -1,6 +1,6 @@
 # Mabiki: storyboard
 
-**Narration:** 87 clips, 10 min 03. **Style:** charcoal and chalk. **Pictures:** 87, in 9 acts; 4 more scenes need no new picture.
+**Narration:** 87 clips, 10 min 03. **Style:** charcoal and chalk. **Pictures:** 89, in 9 acts; 4 more scenes need no new picture.
 
 ## The rules of this film
 
@@ -9,7 +9,7 @@
 - **No dark patch laid over a picture.** Things change because something real happens: a lamp goes out, a door opens, a hand comes in, chalk is wiped away. The rest of the picture stays in full view.
 - **One colour, green, for the seedlings only.** A seedling stands for a child. When one is pulled up, its green goes out.
 - **The circle around the bundle** opens the film (M01), returns in a rich house (M64) and comes back by day (M86).
-- **Bright pictures** between the night ones: M02, M05, M07b, M14, M15, M28, M34b, M35, M37b, M40, M44, M44b, M63, M71, M81.
+- **Bright pictures** between the night ones: M02, M05, M07b, M14, M15, M28, M34b, M35, M37b, M40, M44, M44b, M49, M49b, M53, M55, M63, M71, M81.
 - **Words on screen:** Japon, Edo, Mabiki, Guo Ju, 1850. Nothing else.
 - A star (*) marks the living pictures, where something changes into something else.
 
@@ -353,75 +353,87 @@ The small family as the good family.
 - **We see:** Five pairs of children's straw sandals on a wooden step, from the largest to the smallest. Beside them, a sixth, tiny one is still being plaited.
 - **It moves:** The two smallest pairs are wiped away like chalk. On « perdre des ressources », the unfinished sandal comes undone and its straw blows away.
 
-## Act 6. Les signes (clips 47 to 57, 1 min 15, 11 pictures)
+## Act 6. Les signes (clips 47 to 57, 1 min 15, 13 pictures)
 
 What the family looked for in a newborn.
 
 ### M47. Seen from the cradle
 
 - **Voice** (clip 47, 3.9 s): « Pour faire leur choix, ils s'appuyaient souvent sur les mêmes critères. »
-- **We see:** We lie where the baby lies: a ring of faces leans over us.
-- **It moves:** The faces come out of the dark one by one.
+- **We see:** We lie where the baby lies: a ring of four faces leans over us.
+- **It moves:** The faces come out of the dark one by one, then their eyes catch the light together on « les mêmes critères ».
 
 ### M48. Too early
 
 - **Voice** (clip 48, 5.9 s): « D'abord, la naissance prématurée. Ces bébés étaient jugés faibles et peu susceptibles de survivre à l'enfance. »
-- **We see:** A very small bundle in the grandmother's two palms, snow at the window.
-- **It moves:** The flame trembles and nearly goes out.
+- **We see:** A very small bundle fits in the grandmother's two palms. The straw basket beside her is much too large for it. Snow lies at the window.
+- **It moves:** Snow falls in the window. The flame trembles and nearly goes out on « faibles », then holds on.
 
 ### M49. The look
 
 - **Voice** (clip 49, 7.8 s): « Ensuite, toute particularité physique considérée comme une malformation. Un nouveau-né qui en présentait une avait très peu de chances d'être gardé. »
 - **We see:** The midwife lifts a fold of the cloth. We see only the faces of the family.
-- **It moves:** One face after another turns away.
+- **It moves:** The chalk uncovers the bundle, then the four faces that look at it.
 
-### M50. The omen
+### M49b. They look away *
+
+- **Voice** (clip 49, 7.8 s): « Ensuite, toute particularité physique considérée comme une malformation. Un nouveau-né qui en présentait une avait très peu de chances d'être gardé. »
+- **We see:** The same scene a moment later: nobody looks at the bundle any more.
+- **It moves:** On « très peu de chances d'être gardé », one face after another turns away. The mother is the last.
+
+### M50. The omen *
 
 - **Voice** (clip 50, 10.8 s): « Certains signes nous surprendraient aujourd'hui. Si le cordon ombilical entourait le cou du bébé, on y voyait l'annonce qu'il mourrait un jour pendu. Souvent, les parents préféraient alors ne pas le garder. »
-- **We see:** Through the open door, a bare tree on a hill, a cut cord in its branches.
-- **It moves:** The cord swings in the wind and the moon goes behind a cloud.
+- **We see:** Through the open door, a bare tree on a hill under the moon. Inside, a closed bundle and a loose cord on a cloth.
+- **It moves:** On « cordon », the cord glows. On « l'annonce », it leaves the cloth like a chalk line, goes out through the door and hangs on the branch, where its loose end swings in the wind. On the last sentence a cloud covers the moon.
 
 ### M51. The demon child *
 
 - **Voice** (clip 51, 3.6 s): « Les enfants nés avec des dents, eux, étaient appelés « enfants démons ». »
-- **We see:** A bundle by a lamp, its shadow very large on a pale wall.
-- **It moves:** Two small horns grow on the shadow on « enfants démons »: a wink to your film on the oni.
+- **We see:** A closed bundle by a lamp, in front of a large, empty, lit wall.
+- **It moves:** Its shadow grows on the wall. Two tiny teeth shine in it on « dents », and two small horns grow on « démons »: a wink to your film on the oni.
 
 ### M52. Twins
 
 - **Voice** (clip 52, 7.7 s): « Les jumeaux, les triplés et toutes les naissances multiples étaient particulièrement mal vus. On y voyait la preuve que la mère avait trompé son mari. »
-- **We see:** The mother holds a bundle in each arm. Her husband stands in the doorway.
-- **It moves:** The second bundle comes into the light and the husband turns his head away.
+- **We see:** The mother holds a bundle in each arm. Her husband stands in the open doorway.
+- **It moves:** The chalk uncovers the first bundle, then the second. On « trompé son mari », the paper door slides shut in front of the husband.
 
 ### M53. Animal births
 
 - **Voice** (clip 53, 6.2 s): « On parlait de « grossesses animales », car seuls les animaux, disait-on, mettaient au monde autant de petits à la fois. »
-- **We see:** A cat with six kittens in the straw; behind a paper screen, the shadow of a pregnant woman.
-- **It moves:** The kittens' eyes light up one by one.
+- **We see:** A cat and six kittens in the straw, in full sun. Behind them, on the paper screen, the shadow of a pregnant woman.
+- **It moves:** The kittens appear one after another on « autant de petits à la fois », and the straw moves around them.
 
-### M54. The fox in the water *
+### M54. The woman by the pond
 
 - **Voice** (clip 54, 7.5 s): « Certains allaient jusqu'à prétendre que les femmes qui avaient des quadruplés étaient réellement des animaux, ou des animaux déguisés en femmes. »
-- **We see:** A woman with four bundles leans over a pond in the moonlight.
-- **It moves:** On « déguisés en femmes », her reflection becomes a fox.
+- **We see:** A woman kneels by a pond in the moonlight, with four bundles in a basket. The water shows her reflection.
+- **It moves:** Small ripples cross the water.
+
+### M54b. The fox in the water *
+
+- **Voice** (clip 54, 7.5 s): « Certains allaient jusqu'à prétendre que les femmes qui avaient des quadruplés étaient réellement des animaux, ou des animaux déguisés en femmes. »
+- **We see:** The same picture, but the reflection is a fox in the same kimono.
+- **It moves:** On « déguisés en femmes », a ripple crosses the reflection, and when the water is still again it shows the fox.
 
 ### M55. The balance
 
 - **Voice** (clip 55, 7.7 s): « Le sexe de l'enfant comptait aussi. Les parents préféraient les garçons, mais ils cherchaient également un certain équilibre entre filles et garçons. »
 - **We see:** A wooden balance: a toy horse in one pan, a cloth doll in the other.
-- **It moves:** It leans to the horse on « garçons », then comes back level on « équilibre ».
+- **It moves:** It leans to the horse on « préféraient les garçons », then slowly comes back level on « équilibre ».
 
 ### M56. The third son
 
 - **Voice** (clip 56, 6.7 s): « Naître garçon ne suffisait donc pas à être épargné. Dans une famille qui avait déjà deux fils, un troisième pouvait être de trop. »
-- **We see:** Two boys sleep under one quilt. A third small pillow lies beside them.
-- **It moves:** The moonlight covers the two boys and stops before the third pillow.
+- **We see:** Two brothers sleep under one quilt. A third small pillow lies beside them, empty.
+- **It moves:** Moonlight touches the first son, then the second on « déjà deux fils ». On « de trop », the third pillow is wiped away like chalk.
 
 ### M57. The unlucky day
 
 - **Voice** (clip 57, 7.5 s): « Enfin, il y avait le moment de la naissance. Selon les croyances et les superstitions, naître un jour ou une année néfaste était de mauvais augure. »
-- **We see:** A fortune-teller bends over a wheel of the twelve animals.
-- **It moves:** The light turns around the wheel, slows, stops, and the lamp goes dim.
+- **We see:** A fortune-teller's round board with the twelve animals of the calendar, seen from above.
+- **It moves:** The light runs around the ring from animal to animal, slows down, and stops on the horse on « année néfaste ». The sticks tremble in the hand.
 
 ## Act 7. La maisonnée avant tout (clips 58 to 66, 0 min 57, 8 pictures)
 
