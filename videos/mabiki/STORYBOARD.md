@@ -9,7 +9,7 @@
 - **No dark patch laid over a picture.** Things change because something real happens: a lamp goes out, a door opens, a hand comes in, chalk is wiped away. The rest of the picture stays in full view.
 - **One colour, green, for the seedlings only.** A seedling stands for a child. When one is pulled up, its green goes out.
 - **The circle around the bundle** opens the film (M01), returns in a rich house (M64) and comes back by day (M86).
-- **Bright pictures** between the night ones: M02, M05, M07b, M14, M15, M28, M44, M63, M71, M81.
+- **Bright pictures** between the night ones: M02, M05, M07b, M14, M15, M28, M34b, M35, M37b, M44, M63, M71, M81.
 - **Words on screen:** Japon, Edo, Mabiki, Guo Ju, 1850. Nothing else.
 - A star (*) marks the living pictures, where something changes into something else.
 
@@ -237,14 +237,14 @@ When does a human life begin? Each society answers differently.
 ### M31. A place among others
 
 - **Voice** (clip 31, 8.7 s): « Devenir une personne, c'est obtenir des droits et une place parmi les autres. Selon les cultures, cette limite se situe à la conception, à la naissance ou plus tard encore. »
-- **We see:** A circle of villagers around a fire, with one empty mat.
+- **We see:** Villagers in a circle around a sunken hearth, with one empty mat facing us.
 - **It moves:** The firelight goes round the faces and stops on the empty mat.
 
 ### M32. The first face *
 
 - **Voice** (clip 32, 10.2 s): « Là où l'on pratiquait le mabiki, elle se situait quelques instants après la naissance, au moment où les parents décidaient de garder l'enfant. Alors seulement, le bébé entrait dans la communauté. »
 - **We see:** The same circle: the mat is taken, the mother sits there with her baby.
-- **It moves:** The cloth opens on « garder l'enfant ». We see a baby's face for the first time in the film.
+- **It moves:** The cloth opens on « garder l'enfant ». We see a baby's face for the first time in the film, and the villagers' faces warm up one after another.
 
 ### M34. A stone for silkworms
 
@@ -256,20 +256,20 @@ When does a human life begin? Each society answers differently.
 ### M34b. Even for insects
 
 - **Voice** (clip 34, 9.2 s): « Ceux qui produisaient la soie élevaient de petits monuments aux vers à soie morts pendant le travail. Des paysans en dressaient même pour les insectes tués en retournant la terre. »
-- **We see:** A farmer kneels at the edge of a ploughed field, rice cakes and incense in front of him.
-- **It moves:** Tiny lights rise from the turned earth.
+- **We see:** In daylight, a farmer kneels at the edge of a ploughed field, in front of a small stone with rice cakes and incense.
+- **It moves:** Dragonflies, crickets and beetles draw themselves in charcoal above the turned earth and fly away.
 
 ### M35. No stone
 
 - **Voice** (clip 35, 8.5 s): « Mais ils en élevaient rarement pour les bébés qu'ils avaient renvoyés. Cela montre qu'ils ne voyaient pas les nouveau-nés comme des êtres pleinement accomplis. »
-- **We see:** A row of little memorial stones, then a bare place in the grass.
-- **It moves:** The light goes along the stones and finds nothing at the end. Only the grass moves.
+- **We see:** On a misty morning, the stone of the silkworms, the stone of the insects, then a bare place in the grass.
+- **It moves:** The mist lifts from left to right: a stone, a stone, nothing. In the bare place, the chalk outline of a small bundle begins to draw itself, stays unfinished, and blows away.
 
 ### M36. Between two worlds
 
 - **Voice** (clip 36, 8.5 s): « On pensait aussi qu'un enfant devenait une personne peu à peu. Avant sept ans, il appartenait encore en partie au monde des humains, en partie à celui des esprits. »
 - **We see:** A child of five on a small bridge: village on one side, mist on the other.
-- **It moves:** Half of the child is only chalk dust. It becomes solid little by little.
+- **It moves:** The child is only a chalk outline at first and fills in little by little. On « esprits », the side near the mist turns back to chalk dust.
 
 ### M37. The first bath
 
@@ -280,14 +280,14 @@ When does a human life begin? Each society answers differently.
 ### M37b. The first haircut
 
 - **Voice** (clip 37, 9.8 s): « De petits rituels accompagnaient sa croissance, comme le premier bain ou la première coupe de cheveux. Chacun le rendait un peu plus humain et l'attachait davantage au monde terrestre. »
-- **We see:** The father cuts a small child's hair, the family around them.
-- **It moves:** A lock falls and the picture gets warmer.
+- **We see:** In the morning, the father cuts the hair of a one-year-old on the mother's knees.
+- **It moves:** A lock falls onto the white paper. Sunlight comes in across the floor and reaches the child.
 
 ### M38. The straw hat
 
 - **Voice** (clip 38, 5.0 s): « C'est pourquoi beaucoup jugeaient la perte d'un adolescent plus triste que celle d'un tout-petit. »
-- **We see:** A family mourns before a young man's straw hat and hoe.
-- **It moves:** The incense smoke passes over the hat, slowly.
+- **We see:** A father and a mother kneel before their grown son's straw hat on the wall, his hoe and his sandals.
+- **It moves:** On « adolescent », the incense smoke and a few chalk lines draw the young man under his hat, then he fades.
 
 ## Act 5. Deux ou trois enfants (clips 39 to 46, 0 min 56, 7 pictures)
 
