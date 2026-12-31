@@ -5,7 +5,8 @@ S = 2; W, H = 1280 * S, 720 * S; Z, CX = .90 * S, 985 * S
 a = cv2.imread('img/C25b.png').astype(np.float32); b = lambda q, s: cv2.GaussianBlur(q, (0, 0), s)
 M = np.float32([[Z, 0, CX - 834 * Z], [0, Z, -4 * S]]); a = cv2.warpAffine(a, M, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
 l = a.mean(2, keepdims=True); a = a + .45 * (a - b(a, 2.2 * S)) + .35 * (a - b(a, 30 * S)); y = a.mean(2, keepdims=True); a = y + (a - y) * 1.28; a = np.clip(a, 0, 255) / 255; a = np.clip((a - .035) / .80, 0, 1) ** .86 * 255
-x = np.arange(W, dtype=np.float32) / S; yv = np.arange(H, dtype=np.float32) / S; x0 = 520 - 400 * np.clip((yv - 490) / 60, 0, 1); a *= (np.clip((x[None] - x0[:, None]) / 170, 0, 1) ** 1.2)[..., None];      # the sleeve keeps its own edge
+x = np.arange(W, dtype=np.float32) / S; g = np.repeat((np.clip((x - 520) / 170, 0, 1) ** 1.2)[None], H, 0).astype(np.float32); m = np.zeros((H, W), np.float32)
+cv2.fillPoly(m, [np.int32(np.float32([(664, 552), (600, 574), (545, 596), (522, 606), (497, 636), (474, 664), (460, 690), (452, 722), (1280, 722), (1280, 552)]) * S)], 1.); a *= np.maximum(g, b(m, 1.6 * S))[..., None]      # the sleeve keeps its own edge; behind it, black
 a = np.clip(a, 0, 255)
 out = Image.fromarray(a[..., ::-1].astype(np.uint8))
 def line_of(text, width, x, y):
