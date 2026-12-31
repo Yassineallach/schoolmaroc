@@ -32,7 +32,8 @@ def section(mood, dur, seed):
 PLAN = {'act1': [(0, 0, 'room'), (2, 0, 'dawn'), (3, 0, 'loss'), (5, 0, 'field'), (6, 0, 'word'), (7, 0, 'word'), (7, 6.7, 'field'), (8, .7, 'home'), (10, 0, 'night'), (11, 0, 'door')],
         'act2': [(0, 0, 'room'), (13, 0, 'word'), (14, 0, 'night'), (16, 0, 'home'), (18, 0, 'room'), (19, 0, 'loss'), (20, 0, 'night'), (22, 0, 'loss'), (23, 0, 'night'), (23, 6.2, 'home')],
         'act3': [(0, 0, 'night'), (25, 0, 'loss'), (26, 0, 'dawn'), (26, 6.4, 'night'), (27, 0, 'home'), (28, 0, 'field'), (29, 0, 'word')],
-        'act4': [(0, 0, 'word'), (31, 0, 'home'), (32, 0, 'night'), (32, 6.4, 'dawn'), (34, 0, 'field'), (35, 0, 'loss'), (36, 0, 'night'), (37, 0, 'home'), (37, 3.5, 'field'), (38, 0, 'door')]}
+        'act4': [(0, 0, 'word'), (31, 0, 'home'), (32, 0, 'night'), (32, 6.4, 'dawn'), (34, 0, 'field'), (35, 0, 'loss'), (36, 0, 'night'), (37, 0, 'home'), (37, 3.5, 'field'), (38, 0, 'door')],
+        'act5': [(0, 0, 'home'), (40, 0, 'word'), (41, .8, 'room'), (42, 0, 'home'), (43, 0, 'loss'), (44, 0, 'dawn'), (45, 0, 'night'), (46, 0, 'loss')]}
 if __name__ == '__main__':
     name = sys.argv[1]; act = importlib.import_module(name); N = int(act.END * SR); bed = np.zeros((N, 2), np.float32); T = [act.A[c] + s if c else 0. for c, s, _ in PLAN[name]] + [act.END]
     for i, (_, _, mood) in enumerate(PLAN[name]): x = section(mood, T[i + 1] - T[i], 100 + i); j = int(T[i] * SR); x = x[:N - j]; bed[j:j + len(x)] += x
