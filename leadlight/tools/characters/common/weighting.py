@@ -4,15 +4,18 @@ when it turns about its x axis: legs, arms and spine forward, fingers toward the
 import numpy as np
 from lib import smooth, unit
 import body as B
+import looks
 
 FWD, BACK = (0, -1, 0), (0, 1, 0)
-SPINE = {"pelvis": 215, "spine_01": 295, "spine_02": 331, "spine_03": 366, "neck_01": 403, "head": 432}
-FINGERS = {5: "thumb", 1: "index", 2: "middle", 3: "ring", 4: "pinky"}
+SPINE = getattr(looks, "SPINE", {"pelvis": 215, "spine_01": 295, "spine_02": 331, "spine_03": 366, "neck_01": 403, "head": 432})
+FINGERS = getattr(looks, "FINGERS", {5: "thumb", 1: "index", 2: "middle", 3: "ring", 4: "pinky"})
 SPINE_Y = {"pelvis": 2, "spine_01": 1, "spine_02": 0, "spine_03": -1, "neck_01": 1, "head": -2}
 
 
 def finger_joints():
     """Four points for each finger of the left hand, from the loops of its mesh."""
+    if hasattr(B, "finger_joints"):
+        return B.finger_joints()
     h, _ = B.hand()
     p, t = h.all(), h.tags()
     out = {}

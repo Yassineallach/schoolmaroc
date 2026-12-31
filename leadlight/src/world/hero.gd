@@ -1,10 +1,10 @@
 class_name Hero
 extends Node3D
-## The figure of the player: the Adventurer with his clips, a blink now and then and a smile when he jumps.
-## His body gives way to every start, stop, turn and landing, and Loose does the same for cloth and hair.
+## The figure of the player: the Glazier with the clips, a blink now and then and a smile in a jump.
+## The body gives way to every start, stop, turn and landing, and Loose does the same for cloth and hair.
 
 const SIZE := 1.42
-const GROUND := {"Run": 2.4, "Sprint": 4.6}  # how far each clip carries him in a second at this size
+const GROUND := {"Run": 2.06, "Sprint": 4.15}  # how far each clip carries the hero in a second at this size
 
 var _body: Node3D
 var _moves: AnimationPlayer
@@ -19,8 +19,8 @@ var _pace := 0.0
 
 
 func _init(models: Models) -> void:
-	_body = load("res://assets/models/adventurer.glb").instantiate()
-	var skin := models.material("prop", {"skin": models.picture("adventurer"), "tint": Color(0.88, 0.92, 0.94), "steps": 5.0, "soft": 1.0, "glow": 0.05, "own_normals": 1.0, "rim": 0.4})
+	_body = load("res://assets/models/glazier.glb").instantiate()
+	var skin := models.material("prop", {"skin": models.picture("glazier"), "tint": Color(0.88, 0.92, 0.94), "steps": 40.0, "soft": 0.0, "glow": 0.05, "own_normals": 1.0, "rim": 0.4})
 	for m: MeshInstance3D in _body.find_children("*", "MeshInstance3D", true, false):
 		m.material_override = skin
 		if m.get_blend_shape_count():

@@ -44,7 +44,7 @@ def arm_shapes():
     cuff = add(B.WRIST + B.HAND * REACH["cuff"][0], REACH["cuff"][1], {"hand_l": .4, "lowerarm_l": .6}, len(c) - 1)
     wrist = add(B.WRIST + B.HAND * REACH["wrist"][0], REACH["wrist"][1], h, cuff)
     fj = S.finger_joints()
-    palm = add(np.mean([fj[n][0] for n in ("index", "middle", "ring", "pinky")], 0), REACH["palm"], h, wrist)
+    palm = add(np.mean([fj[n][0] for n in fj if n != "thumb"], 0), REACH["palm"], h, wrist)
     for n, j in fj.items():
         at = add(j[0], REACH["root"], h, wrist if n == "thumb" else palm)
         for k in range(3):

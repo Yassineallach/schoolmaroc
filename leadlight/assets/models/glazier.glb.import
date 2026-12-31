@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dr8r3kbarp72a"
-path="res://.godot/imported/adventurer.glb-5c04516ded686bb36496354e70f3b51e.scn"
+uid="uid://dmm3h1hvbx8ty"
+path="res://.godot/imported/glazier.glb-330cd5f44a2e23f442b849e5ed7123ec.scn"
 
 [deps]
 
-source_file="res://assets/models/adventurer.glb"
-dest_files=["res://.godot/imported/adventurer.glb-5c04516ded686bb36496354e70f3b51e.scn"]
+source_file="res://assets/models/glazier.glb"
+dest_files=["res://.godot/imported/glazier.glb-330cd5f44a2e23f442b849e5ed7123ec.scn"]
 
 [params]
 
@@ -24,7 +24,7 @@ nodes/import_as_skeleton_bones=false
 nodes/use_name_suffixes=true
 nodes/use_node_type_suffixes=true
 meshes/ensure_tangents=true
-meshes/generate_lods=true
+meshes/generate_lods=false
 meshes/create_shadow_meshes=true
 meshes/light_baking=1
 meshes/lightmap_texel_size=0.2

@@ -301,6 +301,40 @@ def subdivided(m, times=1):
     return o
 
 
+def split(m, most):
+    """The same flat triangles cut into smaller ones, with no side longer than `most`."""
+    p, t = m.all(), m.tags()
+    pts, tags, faces = [p], [t], []
+    n = len(p)
+    todo = [tuple(f) for f in m.f]
+    mids = {}
+    while todo:
+        q = np.concatenate(pts)
+        k = np.concatenate(tags)
+        nxt = []
+        new, newt = [], []
+        for f in todo:
+            d = [np.linalg.norm(q[f[i]] - q[f[(i + 1) % 3]]) for i in range(3)]
+            i = int(np.argmax(d))
+            if d[i] <= most:
+                faces.append(list(f))
+                continue
+            a, b, c = f[i], f[(i + 1) % 3], f[(i + 2) % 3]
+            e = (min(a, b), max(a, b))
+            if e not in mids:
+                mids[e] = n + len(new)
+                new.append((q[a] + q[b]) / 2), newt.append((k[a] + k[b]) / 2)
+            nxt += [(a, mids[e], c), (mids[e], b, c)]
+        if new:
+            pts.append(np.array(new)), tags.append(np.array(newt))
+            n += len(new)
+        todo = nxt
+    o = Mesh()
+    o.points(np.concatenate(pts), np.concatenate(tags))
+    o.f = faces
+    return o
+
+
 def lengths(p, closed=False):
     """UVs that keep the size of the cloth: pixels along u and v."""
     if closed:

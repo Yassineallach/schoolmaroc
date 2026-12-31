@@ -163,7 +163,8 @@ def controls(ob):
             off[a] = (pb[up].tail - ob.data.bones[up].tail_local).length
         k.pole_angle = min(off, key=off.get)
         pb[ctrl][prop] = was
-    drive(pb["skirt_drive"], "rotation_euler", "max(a, b, 0) * 0.92", {"a": (ob, "thigh_l", "ROT_X"), "b": (ob, "thigh_r", "ROT_X")}, 0)
+    if "skirt_drive" in pb:
+        drive(pb["skirt_drive"], "rotation_euler", "max(a, b, 0) * 0.92", {"a": (ob, "thigh_l", "ROT_X"), "b": (ob, "thigh_r", "ROT_X")}, 0)
 
 
 def pole_angle_of(bones, base, end, pole):

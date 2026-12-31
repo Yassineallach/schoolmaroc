@@ -5,7 +5,7 @@ import os
 import bpy
 import numpy as np
 from mathutils import Matrix, Quaternion, Vector
-from lib import SCALE, calm, slowed, smooth
+from lib import SCALE, calm, slowed, smooth, split
 import body as B
 import clearance
 import drape
@@ -13,7 +13,7 @@ import gait as G
 import lining
 import skeleton as S
 import standing
-from looks import FOOT_ENDS
+from gait import FOOT_ENDS, K
 
 FPS = 30
 REST = dict(
@@ -43,7 +43,7 @@ def tall(p, knee=9):
     long = np.sqrt(G.L1 ** 2 + G.L2 ** 2 + 2 * G.L1 * G.L2 * np.cos(np.radians(knee)))
     up = []
     for s, m in (("l", 1), ("r", -1)):
-        foot = (B.ANKLE + [p[s + "x"] - S.NARROW, 0, 0]) * [m, 1, 1] + [0, p[s + "y"], 0]
+        foot = (G.ANKLE + [p[s + "x"] - S.NARROW, 0, 0]) * [m, 1, 1] + [0, p[s + "y"], 0]
         to = G.hip({**p, "pz": 0, "prx": p["prx"] + CURVE["pelvis"]}, m) - foot
         up.append(np.sqrt(long ** 2 - to[0] ** 2 - to[1] ** 2) - to[2])
     return {**p, "pz": float(min(up))}
@@ -136,12 +136,13 @@ def sprinting(t):
 
 # The ground they cover in one round, in pixels. Hero.gd knows the last two in metres.
 PACE = dict(Walk=270, Run=490, Sprint=704)
+BOUND = {**dict(Run=1, Sprint=1), **getattr(S, "BOUND", {})}  # short legs fly further between two steps
 TILT = CURVE["pelvis"]
 WALK = G.Gait(walking, PACE["Walk"], .60, -69, 40, [(0, -17), (.16, 0), (.50, 0), (.76, 14), (1, 48)],
               [(.70, 9, 62, 6), (.80, 27, 58, 1), (.91, 31, 25, 1)], TILT)
-RUN = G.Gait(jogging, PACE["Run"], .33, -54, 37, [(0, -8), (.16, 0), (.44, 0), (.72, 20), (1, 54)],
+RUN = G.Gait(jogging, PACE["Run"] * BOUND["Run"], .33 / BOUND["Run"], -54, 37, [(0, -8), (.16, 0), (.44, 0), (.72, 20), (1, 54)],
              [(.46, -6, 80, 14), (.60, 19, 96, 4), (.76, 42, 70, 2), (.90, 40, 30, 3)], TILT)
-SPRINT = G.Gait(sprinting, PACE["Sprint"], .24, -49, 36, [(0, -5), (.14, 0), (.40, 0), (.70, 22), (1, 58)],
+SPRINT = G.Gait(sprinting, PACE["Sprint"] * BOUND["Sprint"], .24 / BOUND["Sprint"], -49, 36, [(0, -5), (.14, 0), (.40, 0), (.70, 22), (1, 58)],
                 [(.36, -12, 84, 18), (.48, 8, 114, 10), (.61, 38, 108, 4), (.75, 56, 74, 3), (.88, 47, 34, 5)], TILT)
 walk, run, sprint = WALK.pose, RUN.pose, SPRINT.pose
 
@@ -161,10 +162,10 @@ def gait(t, reach, lift, hold, toe, heel):
     y, z, k = step(t, reach, lift, hold)
     if k < 1:
         pitch = -heel * np.clip(1 - k / 0.18, 0, 1) + toe * ease(np.clip((k - 0.62) / 0.38, 0, 1))
-        return G.rolled(np.array([0, y, B.ANKLE[2]]), pitch)[1], 0.0, pitch, max(pitch, 0)
+        return G.rolled(np.array([0, y, G.ANKLE[2]]), pitch)[1], 0.0, pitch, max(pitch, 0)
     j = k - 1
     pitch = toe * (1 - ease(np.clip(j / 0.55, 0, 1))) - heel * ease(np.clip((j - 0.55) / 0.45, 0, 1))
-    return G.rolled(np.array([0, y, B.ANKLE[2]]), pitch)[1], z, pitch, toe * (1 - smooth(0, .4, j))
+    return G.rolled(np.array([0, y, G.ANKLE[2]]), pitch)[1], z, pitch, toe * (1 - smooth(0, .4, j))
 
 
 FEET = {k: STAND[k] for k in ("lx", "ly", "lyaw", "rx", "ry", "ryaw")}
@@ -172,7 +173,7 @@ FEET = {k: STAND[k] for k in ("lx", "ly", "lyaw", "rx", "ry", "ryaw")}
 
 def heel(side, deg):
     """The heel comes up and the ball of the foot stays where it is."""
-    y = G.rolled(np.array([0, 0, B.ANKLE[2]]), deg)[1]
+    y = G.rolled(np.array([0, 0, G.ANKLE[2]]), deg)[1]
     return {side + "y": STAND[side + "y"] + y, side + "p": deg, side + "t": deg}
 
 
@@ -202,7 +203,7 @@ def turn(t):
     yaw = 90
 
     def foot(side, w):
-        c = np.array([(B.ANKLE[0] - S.NARROW) * side, B.ANKLE[1]])
+        c = np.array([(G.ANKLE[0] - S.NARROW) * side, G.ANKLE[1]])
         g = np.radians(-yaw * w)
         q = np.array([c[0] * np.cos(g) + c[1] * np.sin(g), -c[0] * np.sin(g) + c[1] * np.cos(g)])
         return q - c
@@ -260,16 +261,16 @@ ACTIONS = {  # name -> function of time, frames, loops
 
 
 # How far the ball of the foot is ahead of the ankle, the tip ahead of the ball, and the heel behind.
-AHEAD, TIP, HEEL = np.linalg.norm((B.BALL - B.ANKLE)[:2]), *FOOT_ENDS
+AHEAD, TIP, HEEL = np.linalg.norm((G.BALL - G.ANKLE)[:2]), *FOOT_ENDS
 
 
 def clear(z, pitch, toes):
     """Lifts the ankle until the ball, the toes and the heel of the pitched foot are on the ground."""
-    up, low = B.ANKLE[2], B.BALL[2]
+    up, low = G.ANKLE[2], G.BALL[2]
     ball = z + up - (up - low) * np.cos(pitch) - AHEAD * np.sin(pitch)
-    toe = ball - (low - B.TOE[2]) * np.cos(pitch - toes) - TIP * np.sin(pitch - toes)
+    toe = ball - (low - G.TOE[2]) * np.cos(pitch - toes) - TIP * np.sin(pitch - toes)
     heel = z + up - up * np.cos(pitch) + HEEL * np.sin(pitch)
-    return z + max(0, low - ball, B.TOE[2] - toe, -heel)
+    return z + max(0, low - ball, G.TOE[2] - toe, -heel)
 
 
 class Puppet:
@@ -305,7 +306,7 @@ class Puppet:
 
     def body(self, p):
         pb, r = self.pb, np.radians
-        pb["pelvis"].location = (p["px"] * SCALE, p["pz"] * SCALE, -p["py"] * SCALE)
+        pb["pelvis"].location = (p["px"] * K * SCALE, p["pz"] * K * SCALE, -p["py"] * K * SCALE)
         pb["pelvis"].rotation_euler = (r(p["prx"] + CURVE["pelvis"]), r(p["pry"]), r(p["prz"]))
         for n, k in (("spine_01", .3), ("spine_02", .35), ("spine_03", .35)):
             pb[n].rotation_euler = (r(p["sx"] * k + CURVE[n]), r(p["sy"] * k), r(p["sz"] * k))
@@ -319,12 +320,12 @@ class Puppet:
             m = 1 if s == "l" else -1
             pb["clavicle" + e].rotation_euler = (r(p[s + "cf"]), 0, r(p[s + "cl"]) * m)
             bone = self.rest["ctrl_foot" + e]
-            at = Vector(((p[s + "x"] - S.NARROW) * m * SCALE, p[s + "y"] * SCALE, clear(p[s + "z"], r(p[s + "p"]), r(p[s + "t"])) * SCALE))
+            at = K * SCALE * Vector(((p[s + "x"] - S.NARROW) * m, p[s + "y"], clear(p[s + "z"], r(p[s + "p"]), r(p[s + "t"]))))
             turn = Matrix.Rotation(r(p[s + "yaw"] - S.STRAIGHT) * m, 3, "Z") @ Matrix.Rotation(r(p[s + "p"]), 3, "X")
             pb["ctrl_foot" + e].matrix_basis = bone.inverted() @ (Matrix.Translation(at + bone.translation) @ turn.to_4x4() @ bone.to_3x3().to_4x4())
             pb["ball" + e].rotation_euler = (r(p[s + "t"]), 0, 0)
             pole = self.rest["ctrl_knee" + e]
-            q = Vector((self.knee(p, s, m, np.array(at + bone.translation) / SCALE) * SCALE).tolist())
+            q = Vector((self.knee(p, s, m, np.array(at + bone.translation) / SCALE / K) * SCALE * K).tolist())
             pb["ctrl_knee" + e].matrix_basis = pole.inverted() @ Matrix.Translation(q) @ pole.to_3x3().to_4x4()
         self.update()
         for part, keys in (("upperarm", "u"), ("lowerarm", "f")):
@@ -339,6 +340,7 @@ class Puppet:
                 for k, a in ((1, 62), (2, 78), (3, 48)):
                     if f == "thumb":
                         a *= .45
+                    a *= getattr(S, "CURL", 1)
                     pb["%s_%02d%s" % (f, k, e)].rotation_euler = (r(a * (c - .15)), 0, 0)
         self.update()
 
@@ -610,6 +612,9 @@ def close(turns, rest, over=6):
 
 def make(rig, parts, only=None):
     pup = Puppet(rig)
+    if getattr(S, "FOLDED", False):  # flat paper has too few points to feel its way by them
+        near = {S.UNDER, *S.PANELS, *S.NEAR_HANDS, *S.BEHIND}
+        parts = [{**m, "shape": split(m["shape"], 9)} if m["name"] in near else m for m in parts]
     arms = clearance.Arms(parts) if S.NEAR_HANDS else None
     cape = drape.Cape(parts)
     capes = [n for k, c in S.CHAINS.items() if k.startswith("cape") for n in c]

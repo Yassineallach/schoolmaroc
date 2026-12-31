@@ -1,16 +1,20 @@
 """Legs that walk and run. While a foot stands, it rolls from heel to toe and keeps its place on the ground;
-while it swings, the thigh, the knee and the ankle turn by curves that meet both ends without a kink."""
+while it swings, the thigh, the knee and the ankle turn by curves that meet both ends without a kink.
+Lengths are written for legs of the first characters: K takes them to those of this one."""
 import numpy as np
 from scipy.interpolate import CubicSpline, PchipInterpolator
 import body as B
+import looks
 import skeleton as S
-from looks import FOOT_ENDS
 from lib import smooth
 from weighting import SPINE_Y
 
-L1, L2 = np.linalg.norm(B.KNEE - B.HIP), np.linalg.norm(B.ANKLE - B.KNEE)
-PELVIS = np.array([0, SPINE_Y["pelvis"], S.SPINE["pelvis"]], float)
-SHIN_BACK = np.degrees(np.arctan2(B.ANKLE[1] - B.KNEE[1], B.KNEE[2] - B.ANKLE[2]))  # of the shin at rest
+K = getattr(looks, "LEGS", 1.0)
+HIP, KNEE, ANKLE, BALL, TOE = (p / K for p in (B.HIP, B.KNEE, B.ANKLE, B.BALL, B.TOE))
+FOOT_ENDS = tuple(d / K for d in looks.FOOT_ENDS)
+L1, L2 = np.linalg.norm(KNEE - HIP), np.linalg.norm(ANKLE - KNEE)
+PELVIS = np.array([0, SPINE_Y["pelvis"], S.SPINE["pelvis"]], float) / K
+SHIN_BACK = np.degrees(np.arctan2(ANKLE[1] - KNEE[1], KNEE[2] - ANKLE[2]))  # of the shin at rest
 
 
 def about(axis, deg):
@@ -25,16 +29,16 @@ def about(axis, deg):
 def hip(p, side):
     """Where the hip joint of a side is once the pelvis is posed. side is 1 for the left, -1 for the right."""
     r = about(1, -p["prz"]) @ about(2, p["pry"]) @ about(0, p["prx"])
-    return r @ (B.HIP * [side, 1, 1] - PELVIS) + PELVIS + [p["px"], p["py"], p["pz"]]
+    return r @ (HIP * [side, 1, 1] - PELVIS) + PELVIS + [p["px"], p["py"], p["pz"]]
 
 
 def sole(yaw):
     """From the ankle to the ball and to the heel of a foot that stands flat."""
     c, s = np.cos(np.radians(yaw)), np.sin(np.radians(yaw))
     m = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
-    d = (B.TOE - B.ANKLE) * [1, 1, 0]
+    d = (TOE - ANKLE) * [1, 1, 0]
     d = d / np.linalg.norm(d)
-    return m @ (B.BALL - B.ANKLE), m @ (-d * FOOT_ENDS[1] - [0, 0, B.ANKLE[2]])
+    return m @ (BALL - ANKLE), m @ (-d * FOOT_ENDS[1] - [0, 0, ANKLE[2]])
 
 
 def rolled(flat, pitch, yaw=None):
@@ -76,7 +80,7 @@ class Gait:
 
     def stand(self, t):
         pitch = float(self.roll(t))
-        flat = np.array([0, self.start + self.speed * t, B.ANKLE[2]])
+        flat = np.array([0, self.start + self.speed * t, ANKLE[2]])
         return rolled(flat, pitch), pitch
 
     def angles(self, t, side):
@@ -102,5 +106,5 @@ class Gait:
         p = dict(self.body(t))
         for s, side in (("l", 1), ("r", -1)):
             a, pitch, toes = self.foot(t if side == 1 else t + 0.5, side)
-            p.update({s + "x": self.track - B.ANKLE[0] + S.NARROW, s + "y": a[1] - B.ANKLE[1], s + "z": a[2] - B.ANKLE[2], s + "p": pitch, s + "t": float(toes)})
+            p.update({s + "x": self.track + getattr(S, "WIDER", 0) - ANKLE[0] + S.NARROW, s + "y": a[1] - ANKLE[1], s + "z": a[2] - ANKLE[2], s + "p": pitch, s + "t": float(toes)})
         return p

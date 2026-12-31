@@ -13,7 +13,7 @@ A playable hero, built in Blender 5.3 from the reference sheet. "Adventurer" is 
 
 Clips: Idle, Walk, Run, Sprint, Jump, Land, Turn_Left, Crouch, Climb, Reach, Pick_Up, Push, Pull_Lever, Inspect.
 
-Glazaria uses the light meshes with Idle, Run, Sprint, Jump, Land and Reach. `tools/models/hero.py` packs them into `assets/models`.
+Glazaria used these light meshes up to version 0.74. The hero there is now the Glazier of `art/glazier`.
 
 ## Build it again
 

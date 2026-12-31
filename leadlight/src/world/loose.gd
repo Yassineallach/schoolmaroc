@@ -6,7 +6,6 @@ extends SkeletonModifier3D
 # Start of the name: swings a second, how fast they die down, share of the push, widest angle, wind.
 const KINDS := {
 	"cape": [1.6, 0.13, 0.85, 1.15, 1.0],
-	"skirt_front": [2.0, 0.24, 0.5, 0.6, 0.45],
 	"skirt": [2.3, 0.3, 0.42, 0.5, 0.3],
 	"tail": [2.1, 0.28, 0.46, 0.6, 0.4],
 	"pouch": [2.4, 0.16, 0.4, 0.5, 0.0],
@@ -20,9 +19,9 @@ const ARM := 0.085  # how near the scarf comes to the middle of an arm
 const HAND := 0.08  # how far a hand keeps the coat from its middle
 const BOB := 0.8  # how much of his bobbing chest the scarf feels
 # How far the trousers reach from the bone of a leg, with room for what hangs over them.
-const LEG := {"skirt": 0.13, "tail": 0.13, "pouch": 0.14}
+const LEG := {"skirt": 0.11, "tail": 0.1, "pouch": 0.14}
 const BENT := Vector2(0.15, 0.4)  # how far a thigh turns from where it stands, in radians, until it moves the coat
-const BAGGY := 0.045  # more of it round a leg that is bent away from where it stands
+const BAGGY := 0.035  # more of it round a leg that is bent away from where it stands
 
 ## One bone that hangs from another.
 class Link:
@@ -33,6 +32,7 @@ class Link:
 	var side: int  # 0 left, 1 right: the leg and the hand it can meet
 	var hang := Transform3D()  # its rest on the bone that holds the chain
 	var leg := 0.0  # how far it stays from the bones of the legs, 0 for what does not reach them
+	var near := INF  # how far its end is from them at rest
 	var far: float  # from the root of the chain to the end of this bone
 	var size: float
 	var phase: float
@@ -84,6 +84,14 @@ func _ready() -> void:
 		_arms.append(Vector2i(s.find_bone("lowerarm" + side), s.find_bone("hand" + side)))
 		_legs.append(Vector2i(s.find_bone("thigh" + side), s.find_bone("calf" + side)))
 		_stand.append(s.get_bone_rest(_legs[-1].x).basis.y.normalized())
+	for l in _links:
+		if l.leg > 0.0:
+			var at_rest := s.get_bone_global_rest(l.bone)
+			var hip := s.get_bone_global_rest(_legs[l.side].x).origin
+			var knee := s.get_bone_global_rest(_legs[l.side].y)
+			var end := at_rest.origin + at_rest.basis.y.normalized() * l.size
+			for part: Array in [[hip, knee.origin], [knee.origin, knee.origin + knee.basis.y.normalized() * 0.12]]:
+				l.near = minf(l.near, end.distance_to(Geometry3D.get_closest_point_to_segment(end, part[0], part[1])))
 	_hips = s.get_bone_parent(_legs[0].x)
 	_chest = s.find_bone("spine_03")
 
@@ -226,7 +234,7 @@ func _over_legs(root: Vector3, to: Vector3, l: Link, out: Vector3, up: Vector3, 
 			for k: int in [l.side * 3, l.side * 3 + 1]:
 				var near := Geometry3D.get_closest_point_to_segment(q, legs[k], legs[k + 1])
 				var gap := q - near
-				var wide := l.leg + BAGGY * bent[l.side]
+				var wide := minf(l.leg + BAGGY * bent[l.side], l.near + 0.01)
 				if gap.length_squared() >= wide * wide:
 					continue
 				# Out of a leg that hangs, and up over one that is raised.

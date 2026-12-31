@@ -7,11 +7,13 @@ import time
 import who
 import bpy
 import numpy as np
+import budget
 from budget import HIDDEN, KEEP, LINED, ORNAMENTS, ROOM
 from mathutils import Matrix, Quaternion
 
 SIZE = 2048
-FACE = {"Head", "Brows", "Eyelashes"}  # these keep their expressions
+FOLDED = getattr(budget, "FOLDED", False)  # flat paper: painted on one sheet already, and low in triangles
+FACE = getattr(budget, "FACE", {"Head", "Brows", "Eyelashes"})  # these keep their expressions
 
 
 def only(objects, active=None):
@@ -62,13 +64,17 @@ def meshes(rig):
         if o.name == LINED:
             part_lining(o)
         if o.name not in FACE and o.name not in ("Hands", "Fingernails", "Hair_Cap"):
-            reduce(o, share(o.name))
+            reduce(o, 1 if FOLDED else share(o.name))
         out.append(o)
     return out
 
 
 def atlas(obs):
     """A second set of UVs: the cloth lengths of the first, scaled by room and packed together."""
+    if FOLDED:
+        for o in obs:
+            o.data.uv_layers[0].name = "Atlas"
+        return
     for o in obs:
         uv = o.data.uv_layers
         new = uv.new(name="Atlas")
@@ -277,6 +283,15 @@ def export(new, obs, path, anim=True):
                               export_morph=True, export_morph_normal=True, export_image_format="AUTO", export_yup=True, export_influence_nb=4, export_all_influences=False)
 
 
+def sheets(folder):
+    """Writes out the painted sheets the file carries."""
+    for name, end in (("Paper", "colour"), ("Surface", "orm"), ("Bold", "phone")):  # wider lines for small screens
+        im = bpy.data.images["%s_%s" % (who.TITLE, name)]
+        a = np.empty(im.size[0] * im.size[1] * 4, "f")
+        im.pixels.foreach_get(a)
+        save(a.reshape(im.size[1], im.size[0], 4), f"{folder}/{who.NAME}_{end}.png", False)
+
+
 def textures(obs, folder):
     from scipy.ndimage import binary_erosion, distance_transform_edt
     maps = bake(obs)
@@ -315,7 +330,7 @@ def main(blend, folder, keep=False):
     face = join([bpy.data.objects[n] for n in names if n in FACE], who.TITLE + "_Face")
     body = join([bpy.data.objects[n] for n in names if n not in FACE], who.TITLE + "_Body")
     if not keep:
-        textures([face, body], folder)
+        sheets(folder) if FOLDED else textures([face, body], folder)
         say("baked")
     mat = material(folder)
     dress(face, mat)
@@ -340,7 +355,8 @@ def main(blend, folder, keep=False):
                              bake_anim_use_nla_strips=False, bake_anim_simplify_factor=0.5, path_mode="COPY", embed_textures=True, mesh_smooth_type="FACE", use_tspace=False)
     say("exported")
     bpy.ops.wm.save_as_mainfile(filepath=f"{folder}/{who.NAME}_game.blend", compress=True)
-    reduce(body, 0.36)
+    if not FOLDED:
+        reduce(body, 0.36)
     export(new, [face, body], f"{folder}/{who.NAME}_light.glb", anim=False)
     say("light", tris(face) + tris(body))
 

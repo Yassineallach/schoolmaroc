@@ -177,9 +177,9 @@ is `com.mardev.glazaria`. It cannot change after publishing.
 - Sky: `python3 tools/sky/paint.py assets/models/heaven.png` (needs numpy, scipy and Pillow) paints the sky as numbers, and
   `heaven.gdshaderinc` gives them the colours of the weather. The clouds over closed islands come from
   `tools/models/clouds.py assets/models/clouds.glb` (Blender's Python module) and `tools/models/story_paint.py assets/models heaps`.
-- The hero is the Adventurer of `art/adventurer`, made by the scripts in `tools/characters`.
-  `python3 tools/models/hero.py art/adventurer/game assets/models Idle Run Sprint Jump Land Reach` packs him for the game. `src/world/loose.gd` puts
-  his hair and clothes on springs and lays the coat over his legs.
+- The hero is the Glazier of `art/glazier`, made by the scripts in `tools/characters`.
+  `python3 tools/models/hero.py glazier assets/models Idle Run Sprint Jump Land Reach` packs the figure for the game. `src/world/loose.gd` puts
+  hair and clothes on springs and lays the tunic over the legs. `art/adventurer` and `art/wayfinder` hold two earlier characters.
 - Islands: `src/world/atlas.gd` lays them out from a seed. An island with a drawing in `src/world/drawings.gd`
   (all forty) gets terraces, water, houses and gardens where the drawing puts them. `plot.gd` says where one
   can walk on it and `mason.gd` builds it. Parts that turn, rock or travel are kept apart by `apart` and moved by

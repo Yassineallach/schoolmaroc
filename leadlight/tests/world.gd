@@ -471,7 +471,7 @@ func _hero() -> void:
 	check(now.call() == "Idle", "the hero stands at first")
 	h.sprint(5.2)
 	check(now.call() == "Sprint" and h._moves.speed_scale > 1.0, "the hero runs as fast as he goes")
-	h.sprint(2.4)
+	h.sprint(Hero.GROUND.Run)
 	check(now.call() == "Run" and is_equal_approx(h._moves.speed_scale, 1.0), "the hero jogs when he goes slower")
 	h.stand()
 	check(now.call() == "Idle", "the hero stops")
@@ -535,7 +535,7 @@ func _springs() -> void:
 	h.set_process(false)
 	var loose := h._loose
 	var s := loose.get_skeleton()
-	check(loose._links.size() == 50, "all hair and cloth hangs on springs")
+	check(loose._links.size() == 48, "all hair and cloth hangs on springs")
 	var far := 0.0
 	var spent := 0
 	for i in 300:
@@ -562,7 +562,7 @@ func _springs() -> void:
 	for l: Loose.Link in loose._links:
 		left = maxf(left, l.speed.length())
 	check(left < 1.0, "the swing dies down: %.2f" % left)
-	# A raised knee lifts the coat instead of going through it, with reduced motion too.
+	# A raised knee lifts the coat instead of going through it, with reduced motion too. The trousers under it are 0.08 thick.
 	for calm: bool in [false, true]:
 		loose.calm = calm
 		for side: String in ["_l", "_r"]:
@@ -580,7 +580,7 @@ func _springs() -> void:
 						var at := s.get_bone_global_pose(l.bone)
 						var end := at.origin + at.basis.y.normalized() * l.size
 						least = minf(least, end.distance_to(Geometry3D.get_closest_point_to_segment(end, hip, knee)))
-			check(least > 0.12, "the coat stays off a raised leg: %.3f" % least)
+			check(least > 0.08, "the coat stays off a raised leg: %.3f" % least)
 	print("world: springs take %.2f ms a frame" % (spent / 300000.0))
 	h.queue_free()
 

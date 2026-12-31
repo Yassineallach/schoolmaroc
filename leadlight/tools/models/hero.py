@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Packs the Adventurer for the game: the light meshes, only the clips and expressions in use, no materials.
+"""Packs a character for the game: the light meshes, only the clips and expressions in use, no materials.
 
-Usage: hero.py art/adventurer/game assets/models Clip [Clip ...]
+Usage: hero.py glazier assets/models Clip [Clip ...]
 """
 import json
+import os
 import struct
 import sys
 
 from PIL import Image, ImageEnhance
 
 FACES = ["Blink_L", "Blink_R", "Smile"]
+COLOUR = {"adventurer": 0.84, "glazier": 0.95}  # the paint of the islands brings out colour, and reds would glare
 
 
 def read(path):
@@ -18,9 +20,10 @@ def read(path):
     return json.loads(b[20:20 + n]), b[28 + n:]
 
 
-def main(source, out, clips):
-    d, data = read(source + "/adventurer_light.glb")
-    full, moving = read(source + "/adventurer.glb")
+def main(name, out, clips):
+    source = os.path.join(os.path.dirname(__file__), "../../art", name, "game", name)
+    d, data = read(source + "_light.glb")
+    full, moving = read(source + ".glb")
     if [n.get("name") for n in d["nodes"]] != [n.get("name") for n in full["nodes"]]:
         sys.exit("The two files have different bones.")
     blob, views, kept, moved = bytearray(), [], [], {}
@@ -70,13 +73,13 @@ def main(source, out, clips):
     d["accessors"], d["bufferViews"], d["buffers"] = kept, views, [{"byteLength": len(blob)}]
     text = json.dumps(d, separators=(",", ":")).encode()
     text += b" " * (-len(text) % 4)
-    with open(out + "/adventurer.glb", "wb") as f:
+    with open(f"{out}/{name}.glb", "wb") as f:
         f.write(struct.pack("<4sII", b"glTF", 2, 28 + len(text) + len(blob)))
         f.write(struct.pack("<I4s", len(text), b"JSON") + text)
         f.write(struct.pack("<I4s", len(blob), b"BIN\0") + blob)
-    skin = Image.open(source + "/adventurer_colour.png").convert("RGB").resize((1024, 1024), Image.LANCZOS)
-    # The paint of the islands brings out colour, and his red would glare.
-    ImageEnhance.Color(skin).enhance(0.84).save(out + "/adventurer.jpg", quality=92)
+    phone = source + "_phone.png"  # drawn with wider lines
+    skin = Image.open(phone if os.path.exists(phone) else source + "_colour.png").convert("RGB").resize((1024, 1024), Image.LANCZOS)
+    ImageEnhance.Color(skin).enhance(COLOUR.get(name, 1.0)).save(f"{out}/{name}.jpg", quality=92)
 
 
 if __name__ == "__main__":

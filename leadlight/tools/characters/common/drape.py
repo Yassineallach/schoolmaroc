@@ -166,7 +166,7 @@ class Cape:
         if WIND:  # a slow wave runs down the cloth
             v, u = self.way, np.linspace(0, 1, self.x0.shape[2])[None, None, :, None]
             ease = ease + turn[:, 1] * WIND * v * np.sin(phase - 5.0 * v + 1.6 * u) + turn[:, 0] * WIND * 0.5 * v * np.sin(phase - 3.5 * v + 1)
-        return top, ease, turn, pose["spine_03"][1] + r @ np.array([0, 0, 366.0])
+        return top, ease, turn, pose["spine_03"][1] + r @ np.array([0, 0, float(S.SPINE["spine_03"])])
 
     def step(self, now, last):
         """One frame, from the last pose to this one."""

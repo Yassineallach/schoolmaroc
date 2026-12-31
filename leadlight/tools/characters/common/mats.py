@@ -100,7 +100,7 @@ def build(name, row):
     return m
 
 
-def make():
+def make(parts=None):
     """All materials, and the material library kept in the file by family."""
     out = {}
     for family, rows in TABLE.items():
