@@ -88,7 +88,7 @@ func build(k: Kit, _round) -> void:
 		k.bleachers(Vector3(0, -3, s * side), 0.0 if s < 0 else PI, 22)
 	for i in 8:
 		var a := TAU * i / 8.0
-		k.balloon(Vector3(cos(a) * 21 * (1.25 if layout else 1.0), 7 + i % 2, sin(a) * 21), [Mats.EDGE, Mats.YELLOW, Mats.BLUE, Mats.MINT][i % 4])
+		k.mast(Vector3(cos(a) * 21 * (1.25 if layout else 1.0), 7 + i % 2, sin(a) * 21), [Mats.EDGE, Mats.YELLOW, Mats.BLUE, Mats.MINT][i % 4])
 
 ## The mast stands on the raft. Its shape is made of simple pieces, sized like the model.
 func _mast(size: float) -> Array:
@@ -98,7 +98,7 @@ func _mast(size: float) -> Array:
 func _round_raft(k: Kit, h: Hull, i: int) -> void:
 	var g := Node3D.new()
 	var small := layout == 1
-	k._mesh(Mats.tube(h.r - 0.1, h.r, 0.6, 56), Mats.mat(Color("ffdca6"), 0.6), Transform3D(Basis(), Vector3(0, -0.3, 0)), g)
+	k._mesh(Mats.tube(h.r - 0.1, h.r, 0.6, 56), Mats.mat(Color("7a5cf5"), 0.6), Transform3D(Basis(), Vector3(0, -0.3, 0)), g)
 	if small:
 		k.toy(["raft_ring_small", "raft_ring_pink"][i], Vector3(0, -0.74, 0), Color.WHITE, g, World.pick("arenas", ["raft_ring_small", "raft_ring_pink"][i]))
 	else:
@@ -110,7 +110,7 @@ func _round_raft(k: Kit, h: Hull, i: int) -> void:
 	var n := int((h.r - 1.0) / 2.3)
 	for j in range(-n, n + 1):
 		var x := j * 2.3
-		parts.append([Mats.rbox(Vector3(0.12, 0.03, 2.0 * sqrt((h.r - 0.9) * (h.r - 0.9) - x * x)), 0.01), Transform3D(Basis(), Vector3(x, 0.005, 0)), Color("e0a660")])
+		parts.append([Mats.rbox(Vector3(0.12, 0.03, 2.0 * sqrt((h.r - 0.9) * (h.r - 0.9) - x * x)), 0.01), Transform3D(Basis(), Vector3(x, 0.005, 0)), Color("4d38b8")])
 	var marks := 28 if not small else 18
 	for j in marks:
 		var a := TAU * j / marks

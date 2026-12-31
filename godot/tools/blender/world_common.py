@@ -47,34 +47,27 @@ cloud("cloud_b", [((-4.0, 0, 1.0), 2.6), ((-0.4, 0.3, 2.3), 3.7), ((3.6, -0.2, 1
 cloud("cloud_c", [((-10.5, 0, 0.5), 2.0), ((-7.2, 0.4, 1.5), 3.0), ((-3.0, -0.4, 1.2), 2.7), ((1.0, 0.5, 2.6), 4.0), ((5.2, -0.3, 1.5), 3.1), ((9.2, 0.2, 0.6), 2.2)], 8, 1700)
 
 
-# ------------------------------------------------------------------ spectators: small cousins of the racers
+# ------------------------------------------------------------------ spectators: plain figures in one colour, far away and many
 
-def fan(name, arms, extra=(), triangles=380):
+def fan(name, arms, extra=(), triangles=300):
     def shape(x, y, z):
-        body = smin(orb(x, y, z, (0, 0, -0.22), (0.47, 0.42, 0.44)), stick(x, y, z, (0, 0, -0.2), (0, 0, 0.36), 0.44, 0.39), 0.2)
+        body = smin(orb(x, y, z, (0, 0, -0.22), (0.44, 0.36, 0.46)), stick(x, y, z, (0, 0, -0.2), (0, 0, 0.34), 0.40, 0.33), 0.2)
         for s, (dx, dy, dz) in zip((-1, 1), arms):
-            body = smin(body, stick(x, y, z, (s * 0.36, 0, 0.05), (s * (0.36 + dx), dy, 0.05 + dz), 0.13, 0.155), 0.12)
-            body = smin(body, orb(x, y, z, (s * 0.2, -0.08, -0.62), (0.17, 0.23, 0.12)), 0.07)
+            body = smin(body, stick(x, y, z, (s * 0.34, 0, 0.05), (s * (0.34 + dx), dy, 0.05 + dz), 0.12, 0.135), 0.10)
+            body = smin(body, orb(x, y, z, (s * 0.2, -0.06, -0.62), (0.17, 0.21, 0.12)), 0.07)
         return body
     b = thin(clay(shape, (-1.1, -0.9, -0.8), (1.1, 0.7, 1.15), 0.05), triangles)
-    tint(b, lambda v, n: (pick(v[:, 2] < -0.52, paint("d8d2ea", len(v)), paint("ffffff", len(v))), np.ones(len(v))))
-    p = [b]
-    for s in (-1, 1):
-        p.append(ball(0.1, 7, 4, col=INK).size(0.62, 0.42, 1.25).move(s * 0.135, -0.385, 0.33))
-        p.append(ball(0.028, 5, 3, col="ffffff").move(s * 0.135 + 0.02, -0.432, 0.39))
-    done(name, p + list(extra), reach=0.6, dark=0.5, sharp=70)
+    tint(b, lambda v, n: (pick(v[:, 2] < -0.50, paint("6a74b0", len(v)), paint("ffffff", len(v))), np.ones(len(v))))
+    done(name, [b, ball(1.0, 12, 6, col="2b3470").size(0.235, 0.13, 0.115).move(0, -0.27, 0.34), *extra], reach=0.6, dark=0.5, sharp=70)
 
 
 UP = (0.24, -0.05, 0.52)
 fan("fan_a", [UP, UP])
 fan("fan_b", [(0.34, -0.16, -0.02), (0.20, -0.05, 0.55)],
-    [capsule((0.56, -0.06, 0.45), (0.62, -0.10, 1.35), 0.025, 5, col=CREAM), slab([(0, 0), (0, -0.42), (0.62, -0.21)], 0.04, 0.0, col=GOLD).move(0.62, -0.1, 1.34)])
-fan("fan_c", [(0.10, -0.42, 0.12), (0.10, -0.42, 0.12)],
-    [lathe([(0.41, 0.52), (0.60, 0.53), (0.60, 0.57), (0.40, 0.62), (0.36, 0.80), (0.24, 0.90), (0, 0.92)], 16, col=lambda i, j: "ff6f61" if i == 3 else CREAM)])
-BEANIE = [lathe([(0.42, 0.46), (0.45, 0.50), (0.45, 0.60), (0.41, 0.63), (0.38, 0.78), (0.24, 0.93), (0, 0.98)], 14, col=lambda i, j: CREAM if i < 3 else "ff5a68"), ball(0.13, 8, 5, col=CREAM).move(0, 0, 1.05),
-          ring(0.455, 0.085, 14, 5, col="4f9dff").size(1, 0.95, 1.2).move(0, 0, 0.03), box(0.15, 0.09, 0.4, 0.04, 1, col="4f9dff").move(0.2, -0.50, -0.16)]
-fan("fan_w", [UP, (0.20, -0.05, 0.55)], BEANIE)
-fan("fan_v", [(0.10, -0.42, 0.12), UP], [BEANIE[2].copy(), BEANIE[3].copy(), *[ball(0.15, 8, 5, col=CREAM).move(s * 0.43, 0, 0.32) for s in (-1, 1)], sweep([(0.44 * math.cos(t), 0, 0.32 + 0.44 * math.sin(t)) for t in np.linspace(0.1, math.pi - 0.1, 9)], 0.04, 5, col=INK)])
+    [capsule((0.56, -0.06, 0.45), (0.62, -0.10, 1.35), 0.025, 5, col="c9d2f5"), slab([(0, 0), (0, -0.46), (0.62, -0.46), (0.62, 0)], 0.04, 0.0, col=GOLD).move(0.62, -0.1, 1.34)])
+fan("fan_c", [(0.10, -0.42, 0.12), (0.10, -0.42, 0.12)])
+fan("fan_w", [UP, (0.20, -0.05, 0.55)], [box(1.05, 0.05, 0.30, 0.02, 1, col="e8ecfb").move(0.0, -0.08, 0.78)])
+fan("fan_v", [(0.10, -0.42, 0.12), UP])
 
 
 # ------------------------------------------------------------------ the stand: one seat wide, three rows deep
@@ -82,8 +75,8 @@ fan("fan_v", [(0.10, -0.42, 0.12), UP], [BEANIE[2].copy(), BEANIE[3].copy(), *[b
 p = []
 for r in range(3):
     y, z = 2.0 * r, float(r)
-    p.append(box(1.302, 2.05, 0.5, 0.12, 1, col=CREAM).move(0, y, z + 0.25))
-    p.append(slab([(-0.651, -0.3), (0.651, -0.3), (0.651, 0.3), (-0.651, 0.3)], 0.1, 0.0, col="c9b6f2").move(0, y - 0.82, z - 0.28))
+    p.append(box(1.302, 2.05, 0.5, 0.12, 1, col=NAVY).move(0, y, z + 0.25))
+    p.append(slab([(-0.651, -0.3), (0.651, -0.3), (0.651, 0.3), (-0.651, 0.3)], 0.1, 0.0, col="8fa0e8").move(0, y - 0.82, z - 0.28))
     p.append(box(1.06, 0.12, 0.42, 0.10, 1, col="ffffff", dye=1.0).move(0, y - 0.86, z - 0.22))
     # the seat: a scooped shell
 
@@ -93,18 +86,18 @@ for r in range(3):
     c = thin(clay(shell, (-0.6, y + 0.3, z + 0.4), (0.6, y + 0.95, z + 1.45), 0.05), 100)
     c.d = [1.0] * len(c.f)
     p.append(c)
-# seen from behind: striped cushions over a cream plinth
+# seen from behind: panels over a dark plinth
 p.append(box(1.302, 0.34, 3.1, 0.15, 1, col="ffffff", dye=1.0).move(0, 5.05, 1.85))
-p.append(box(1.302, 0.42, 1.3, 0.15, 1, col=CREAM).move(0, 5.05, -0.3))
-p.append(box(1.302, 0.5, 0.34, 0.15, 1, col=CREAM).move(0, 5.05, 3.45))
+p.append(box(1.302, 0.42, 1.3, 0.15, 1, col=NAVY).move(0, 5.05, -0.3))
+p.append(box(1.302, 0.5, 0.34, 0.15, 1, col=NAVY).move(0, 5.05, 3.45))
 o = [(-0.651, 0.0), (0.651, 0.0)] + [(0.651 * math.cos(t), -0.42 * math.sin(t)) for t in np.linspace(0, math.pi, 9)][1:-1]
 p.append(slab(o[:2] + o[2:], 0.12, 0.0, col="ffffff", dye=1.0).move(0, -1.0, -0.48))
 done("stand_seat", p, reach=1.2, sharp=45)
 
 o = [(-1.35, -0.95), (-1.35, 0.75), (-1.05, 1.0), (0.55, 1.05), (0.8, 1.3), (0.85, 1.75), (1.1, 2.0), (2.55, 2.05), (2.8, 2.3), (2.85, 2.75), (3.1, 3.0), (4.6, 3.05), (4.9, 3.3), (4.95, 3.8), (5.2, 4.0), (5.45, 3.8), (5.5, -0.95)]
 cheek = slab(o, 0.55, 0.16, 2, col="ffffff", dye=1.0).turn("z", math.pi / 2)
-inner = slab([(-1.0, -0.6), (-1.0, 0.5), (0.95, 0.72), (1.15, 1.6), (2.95, 1.72), (3.15, 2.6), (5.1, 2.75), (5.1, -0.6)], 0.66, 0.05, 1, col=CREAM).turn("z", math.pi / 2)
-pole = [capsule((0, 5.1, 3.5), (0, 5.1, 7.4), 0.09, 7, col=CREAM), ball(0.2, 10, col=GOLD).move(0, 5.1, 7.5)]
+inner = slab([(-1.0, -0.6), (-1.0, 0.5), (0.95, 0.72), (1.15, 1.6), (2.95, 1.72), (3.15, 2.6), (5.1, 2.75), (5.1, -0.6)], 0.66, 0.05, 1, col=NAVY).turn("z", math.pi / 2)
+pole = [capsule((0, 5.1, 3.5), (0, 5.1, 7.4), 0.09, 7, col=NAVY), ball(0.2, 10, col=GOLD).move(0, 5.1, 7.5)]
 v, f, c = [], [], []
 n = 9
 for i in range(n + 1):                                     # a long flag in the wind
@@ -142,13 +135,7 @@ def hedge(x, y, z):
 
 b = thin(clay(hedge, (-2.7, -1.0, -0.4), (2.7, 1.0, 1.45), 0.09), 1000)
 tint(b, lambda v, n: ramp(np.clip(0.30 + 0.42 * n[:, 2] + 0.30 * v[:, 2] + 0.22 * waves(v[:, 0], v[:, 1], v[:, 2], 0.5, 9, 5), 0, 1), [(0, "1c8a5c"), (0.55, "3cc47c"), (1, "8fe884")]))
-g = np.random.default_rng(6)
 p = [b]
-for k in range(15):
-    c = np.array(spots[k % 5])
-    d = np.array([g.uniform(-0.5, 0.5), g.choice([-1, 1]) * g.uniform(0.4, 1), g.uniform(0.2, 1.0)])
-    q = c + d / np.linalg.norm(d) * 0.73
-    p.append(ball(0.105, 7, 4, col=["ff8cc6", "ffffff", GOLD][k % 3]).move(*q))
 done("hedge", p, reach=0.9, sharp=80)
 
 # the bank of snow around the pond, 16.4 m from its middle
@@ -162,19 +149,18 @@ b = thin(clay(bank, (-17.8, -17.8, -1.3), (17.8, 17.8, 0.5), 0.2), 3600)
 tint(b, lambda v, n: ramp(np.clip(n[:, 2] * 0.55 + 0.45, 0, 1), [(0, "9cbcf8"), (0.5, "dfeaff"), (1, "ffffff")]))
 done("snowbank", [b], reach=0.8, sharp=80)
 
-# the machine that throws out parcels: a jolly letter box with a trumpet on top
-red, dark = "ff4d5e", "35255e"
+# the machine that throws out parcels: a sorting tower with a slot on every side and a launch tube on top
+red, dark = "ff4d3a", NAVY
 prof = [(1.60, 0.45), (1.80, 0.50), (1.87, 0.70), (1.87, 0.88), (1.78, 1.02), (1.66, 1.06)]
-prof += [(1.66 - 0.12 * t + 0.05 * math.sin(math.pi * t), 1.06 + 1.98 * t) for t in np.linspace(0, 1, 8)[1:]]
+prof += [(1.66 - 0.12 * t, 1.06 + 1.98 * t) for t in np.linspace(0, 1, 8)[1:]]
 prof += [(1.64, 3.06), (1.69, 3.18), (1.66, 3.32), (1.56, 3.42), (1.44, 3.75), (1.20, 4.08), (0.86, 4.30), (0.60, 4.38)]
-p = [lathe(prof, 32, col=lambda i, j: CREAM if i < 5 or 12 <= i < 15 else red)]
-p.append(lathe([(0.62, 4.28), (0.74, 4.34), (0.72, 4.46), (0.66, 4.56), (0.78, 4.82), (1.00, 5.02), (1.10, 5.06), (1.12, 5.15), (1.02, 5.20), (0.88, 5.14), (0.66, 4.90), (0, 4.84)], 28, col=lambda i, j: dark if i >= 9 else ("ffe08a" if i in (0, 1, 6, 7) else GOLD)))
+p = [lathe(prof, 36, col=lambda i, j: dark if i < 5 or 12 <= i < 15 or i > 18 else red), bolts(1.86, 16, 0.79, 0.08, up=False), bolts(1.66, 16, 3.18, 0.07, up=False)]
+p.append(lathe([(0.62, 4.28), (0.74, 4.34), (0.74, 4.50), (0.70, 4.56), (0.78, 4.82), (1.00, 5.02), (1.10, 5.06), (1.12, 5.15), (1.02, 5.20), (0.88, 5.14), (0.66, 4.90), (0, 4.84)], 28, col=lambda i, j: "1a2048" if i >= 9 else (dark if i < 3 else "ffb52e")))
 for k in range(4):
-    q = [box(1.42, 0.26, 0.46, 0.16, 2, col=CREAM).move(0, -1.56, 2.42), box(1.08, 0.30, 0.20, 0.08, 1, col=dark).move(0, -1.59, 2.42)]
-    for s in (-1, 1):
-        q += [ball(0.20, 12, 8, col=INK).size(0.85, 0.5, 1.25).move(s * 0.38, -1.60, 2.94), ball(0.055, 6, 4, col="ffffff").move(s * 0.38 + 0.05, -1.72, 3.04), ball(0.17, 8, 5, col="ff9aa6").size(1.2, 0.35, 0.8).move(s * 0.86, -1.42, 2.62)]
+    q = [box(1.46, 0.28, 0.56, 0.10, 2, col=dark).move(0, -1.55, 2.42), box(1.10, 0.32, 0.24, 0.05, 1, col="0f1430").move(0, -1.58, 2.42)]
+    q += [slab([(x - 0.14, 1.52), (x + 0.02, 1.52), (x + 0.16, 1.70), (x + 0.02, 1.88), (x - 0.14, 1.88), (x + 0.0, 1.70)], 0.06, 0.0, 1, col="ffb52e", glow=(i / 3, CHASE)).move(0, -1.66, 0) for i, x in enumerate((-0.40, 0.0, 0.40))]
     p += [t.turn("z", k * math.pi / 2) for t in q]
-done("post_machine", p, reach=1.6, sharp=60)
+done("post_machine", p, reach=1.6, sharp=45)
 
 print("TOTAL", total)
 export(os.path.abspath(argv[0]))

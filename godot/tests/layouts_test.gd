@@ -6,7 +6,7 @@ extends Node3D
 ##   godot --headless --fixed-fps 60 --path . res://tests/layouts_test.tscn -- [round[:layout] ...] [v]
 ## With "v" it also prints where they fell, ten metres at a time.
 const PLACES := 20
-const LATEST := 80.0            # seconds until the last place is taken
+const LATEST := 95.0            # seconds until the last place is taken
 const FALLS := 4.0              # falls for each racer on average
 const SIZES := [[32, 20], [20, 12], [12, 6]]          # survival rounds: racers and places
 

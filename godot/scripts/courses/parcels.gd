@@ -106,9 +106,9 @@ func _street(k: Kit) -> void:
 func _green(k: Kit) -> void:
 	k.cyl_plat(Vector3(0, -0.5, 0), GREEN, 1.0, Color("d9f7c8"), Color("bfeda6"), Mats.MINT, 64)
 	k.pillar(Vector3.ZERO, 5.0, -1, -20, Mats.MINT)
-	k._mesh(_ring(ROAD - 2.35, ROAD + 2.35, 80), Mats.mat(Color("fff0cf"), 0.7), Transform3D(Basis(), Vector3(0, 0.012, 0))).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	k.floor_ring(Vector3(0, 0.02, 0), ROAD - 2.35, 0.3, Color("ffc877"))
-	k.floor_ring(Vector3(0, 0.02, 0), ROAD + 2.35, 0.3, Color("ffc877"))
+	k._mesh(_ring(ROAD - 2.35, ROAD + 2.35, 80), Mats.mat(Color("4a5296"), 0.7), Transform3D(Basis(), Vector3(0, 0.012, 0))).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	k.floor_ring(Vector3(0, 0.02, 0), ROAD - 2.35, 0.3, Color.WHITE)
+	k.floor_ring(Vector3(0, 0.02, 0), ROAD + 2.35, 0.3, Color.WHITE)
 	for i in 3:
 		var a := TAU * i / 3.0
 		k.bleachers(Vector3(sin(a + PI) * 27, -2, cos(a + PI) * 27), a, 24)

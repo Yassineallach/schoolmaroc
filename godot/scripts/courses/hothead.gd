@@ -82,15 +82,15 @@ func build(k: Kit, _round) -> void:
 		_plates(k)
 	else:
 		k.cyl_plat(Vector3(0, -0.5, 0), R, 1.0, Color("e8f3ff"), Color("f8fcff"), Mats.BLUE, 60)
-		k.floor_ring(Vector3(0, 0.01, 0), 5.6, 0.5, Color("ffc9a0"))
+		k.floor_ring(Vector3(0, 0.01, 0), 5.6, 0.5, Color("ff8a2b"))
 		k.floor_ring(Vector3(0, 0.01, 0), 12.0 if layout == 0 else 12.9, 0.4, Color("bcd8ff"))
 	if layout == 2:
 		_sugar(k)
 	k.pillar(Vector3.ZERO, 5.0, -1, -20, Mats.BLUE)
 	for s in [-1, 1]:
 		k.bleachers(Vector3(s * (R + 7), -2, 3), -PI / 2 * s, 22)
-		k.balloon(Vector3(s * 21, 10, -10), [Mats.YELLOW, Mats.EDGE][(s + 1) / 2])
-		k.balloon(Vector3(s * 23, 8, 14), [Mats.BLUE, Mats.MINT][(s + 1) / 2])
+		k.mast(Vector3(s * 21, 10, -10), [Mats.YELLOW, Mats.EDGE][(s + 1) / 2])
+		k.mast(Vector3(s * 23, 8, 14), [Mats.BLUE, Mats.MINT][(s + 1) / 2])
 	_stove(k)
 	_kettle(k)
 	zone = k._mesh(_fan(5.3, R - 0.1, SWEEP + 0.3), _flat(Color(1.0, 0.16, 0.25, 0.5)))
@@ -103,7 +103,7 @@ func build(k: Kit, _round) -> void:
 	ring = k._mesh(tm, Mats.glow(Color(1.0, 0.96, 0.92, 0.85)))
 	ring.visible = false
 	marks = _many(k, Mats.tube(1.0, 1.0, 0.02, 32), DROPS, _flat(Color(1.0, 0.18, 0.28, 0.5)))
-	mallows = _many(k, Mats.toy_mesh([[Mats.tube(0.95, 0.95, 1.0, 22), Transform3D(Basis(), Vector3(0, 0.62, 0)), Color("fffafc")], [Mats.ball(0.95, 22), Transform3D(Basis.from_scale(Vector3(1, 0.2, 1)), Vector3(0, 1.12, 0)), Color("ffffff")], [Mats.ball(0.95, 22), Transform3D(Basis.from_scale(Vector3(1, 0.2, 1)), Vector3(0, 0.14, 0)), Color("ffe0ea")]]), DROPS, Mats.paint())
+	mallows = _many(k, Mats.toy_mesh([[Mats.tube(0.95, 0.95, 1.0, 22), Transform3D(Basis(), Vector3(0, 0.62, 0)), Color("3b43a0")], [Mats.ball(0.95, 22), Transform3D(Basis.from_scale(Vector3(1, 0.2, 1)), Vector3(0, 1.12, 0)), Color("ff8a2b")], [Mats.ball(0.95, 22), Transform3D(Basis.from_scale(Vector3(1, 0.2, 1)), Vector3(0, 0.14, 0)), Color("272b5c")]]), DROPS, Mats.paint())
 	blocks = _many(k, Mats.toy_mesh([[Mats.rbox(Vector3(0.95, 0.95, 0.95), 0.16), Transform3D(), Color("8fdcff")], [Mats.rbox(Vector3(0.6, 0.6, 0.98), 0.1), Transform3D(), Color("d6f5ff")], [Mats.rbox(Vector3(0.98, 0.5, 0.5), 0.1), Transform3D(), Color("b8ecff")], [Mats.ball(0.1, 8), Transform3D(Basis(), Vector3(0.28, 0.3, 0.44)), Color.WHITE]]), CUBES + 64, Mats.paint())
 	for i in CUBES:
 		ice.append({"p": Vector3.ZERO, "t": 0.0, "turn": randf() * TAU})
@@ -120,7 +120,7 @@ func _plates(k: Kit) -> void:
 		for i in n:
 			var a := TAU * i / n
 			var b := TAU * (i + 1) / n
-			parts.append([Merry._slice(r0, r1 - 0.4, a, b), Transform3D(), [Color("ffc4a6"), Color("ff9f86")][i % 2] if ring_ == 0 else [Color("f8fcff"), Color("cfe5ff")][i % 2]])
+			parts.append([Merry._slice(r0, r1 - 0.4, a, b), Transform3D(), [Color("ff8a2b"), Color("ff6f2e")][i % 2] if ring_ == 0 else [Color("6fa0ff"), Color("86b2ff")][i % 2]])
 			parts.append([Merry._slice(r1 - 0.4, r1, a, b), Transform3D(), Color("ff5b4a") if ring_ == 0 else Mats.BLUE])
 			# arrows that show which way it turns
 			if i % 5 == 0:
@@ -182,16 +182,16 @@ func _sugar(k: Kit) -> void:
 		sugar.append({"p": p, "a": a, "node": n, "shape": box, "size": 1.0, "want": 1.0})
 	cocoa = Node3D.new()
 	k.root.add_child(cocoa)
-	var gloss := Mats.mat(Color("8a4b2e"), 0.12)
+	var gloss := Mats.mat(Color("ff6a1f"), 0.2, 0.0, Color("ff4a10"), 0.55)
 	k._mesh(Mats.tube(1.0, 1.0, 0.5, 64), gloss, Transform3D.IDENTITY, cocoa).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var foam := []
 	for i in 40:
 		var a := TAU * i / 40.0
-		foam.append([Mats.ball(1.0, 10), Transform3D(Basis.from_scale(Vector3(0.062 + 0.02 * (i % 3), 0.34, 0.062)), Vector3(cos(a) * 0.985, 0.1, sin(a) * 0.985)), Color("fff1dc") if i % 2 else Color("e9c39c")])
+		foam.append([Mats.ball(1.0, 10), Transform3D(Basis.from_scale(Vector3(0.062 + 0.02 * (i % 3), 0.34, 0.062)), Vector3(cos(a) * 0.985, 0.1, sin(a) * 0.985)), Color("ffd24a") if i % 2 else Color("e9c39c")])
 	for i in 60:
 		var a := i * 2.399963
 		var r := sqrt((i + 8.0) / 70.0) * 0.92
-		foam.append([Mats.ball(1.0, 8), Transform3D(Basis.from_scale(Vector3(0.02 + 0.012 * (i % 4), 0.1, 0.02 + 0.012 * (i % 4))), Vector3(cos(a) * r, 0.24, sin(a) * r)), Color("a9623d") if i % 3 else Color("fff1dc")])
+		foam.append([Mats.ball(1.0, 8), Transform3D(Basis.from_scale(Vector3(0.02 + 0.012 * (i % 4), 0.1, 0.02 + 0.012 * (i % 4))), Vector3(cos(a) * r, 0.24, sin(a) * r)), Color("ff8a2b") if i % 3 else Color("ffd24a")])
 	k._mesh(Mats.toy_mesh(foam), Mats.paint(), Transform3D.IDENTITY, cocoa).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	k.soft(cocoa)
 	cocoa.visible = false
@@ -218,7 +218,7 @@ func _flood(dt: float, racers: Array, rnd) -> void:
 		if _deep() > 0.15 and p.y - 0.85 < _deep() - 0.1 and Vector2(p.x, p.z).length() < _reach() and now > cool.get(c, 0.0):
 			cool[c] = now + 1.3
 			_scald(c, Vector3(p.x, 0, p.z).normalized() * 3.0 + Vector3(0, 7.5, 0), rnd)
-			Fx.splash(Vector3(p.x, 0.4, p.z), Color("a9623d"))
+			Fx.splash(Vector3(p.x, 0.4, p.z), Color("ff8a2b"))
 	if flood > FLOOD_T:
 		flood = -1.0
 
@@ -300,8 +300,8 @@ func _kettle(k: Kit) -> void:
 	var parts := [
 		[Mats.ball(3.9, 40), Transform3D(Basis.from_scale(Vector3(1.0, 0.86, 1.0)), Vector3(0, 4.9, 0))],
 		[Mats.tube(3.4, 3.75, 1.4, 40), Transform3D(Basis(), Vector3(0, 2.35, 0))],
-		[Mats.tube(4.0, 4.0, 0.5, 44), Transform3D(Basis(), Vector3(0, 4.5, 0))],
-		[Mats.tube(2.2, 2.2, 0.5, 34), Transform3D(Basis(), Vector3(0, 7.95, 0))],
+		[Mats.tube(4.15, 4.15, 0.5, 44), Transform3D(Basis(), Vector3(0, 4.5, 0))],
+		[Mats.tube(2.36, 2.36, 0.5, 34), Transform3D(Basis(), Vector3(0, 7.93, 0))],
 		[Mats.tube(0.95, 0.72, 1.7, 22), Transform3D(Basis(Vector3.RIGHT, 1.15), Vector3(0, 4.5, 4.3))],
 		[Mats.tube(0.72, 0.66, 1.3, 20), Transform3D(Basis(Vector3.RIGHT, 0.7), Vector3(0, 5.2, 5.4))],
 		[Mats.tube(0.84, 0.84, 0.3, 22), Transform3D(Basis(Vector3.RIGHT, 0.7), Vector3(0, 5.72, 5.84))]]
@@ -328,7 +328,7 @@ func _kettle(k: Kit) -> void:
 	var solid := k.fit(parts, Transform3D(Basis.from_scale(Vector3(BIG, BIG, BIG)), Vector3.ZERO), 0.6)
 	body = k.mover(root, solid, func(t: float) -> Transform3D: return _stance(t), {}, {"bounce": 10.0, "push": Vector2.ZERO, "off": Vector3.ZERO, "climb": false})
 	body.set_meta("no_climb", true)
-	# a river of cocoa: out of the spout, down to the floor and on to the edge
+	# a river of melt: out of the spout, down to the floor and on to the edge
 	stream = Node3D.new()
 	k.root.add_child(stream)
 	var flow := []
@@ -336,9 +336,9 @@ func _kettle(k: Kit) -> void:
 		var u := i / 25.0
 		var r := lerpf(5.4, R + 1.0, u)
 		var y := 4.9 - 4.3 * pow(minf(1.0, u / 0.26), 1.7)
-		flow.append([Mats.ball(0.62 + 0.42 * minf(1.0, u * 3.0), 14), Transform3D(Basis.from_scale(Vector3(1.35 if u > 0.26 else 1.0, 0.8, 1.0)), Vector3(0.22 * sin(i * 2.1), y, r)), Color("8a4b2e") if i % 3 else Color("a9623d")])
+		flow.append([Mats.ball(0.62 + 0.42 * minf(1.0, u * 3.0), 14), Transform3D(Basis.from_scale(Vector3(1.35 if u > 0.26 else 1.0, 0.8, 1.0)), Vector3(0.22 * sin(i * 2.1), y, r)), Color("ff6a1f") if i % 3 else Color("ff8a2b")])
 		if i % 3 == 0 and u > 0.25:
-			flow.append([Mats.ball(0.4, 10), Transform3D(Basis.from_scale(Vector3(1.3, 0.5, 1.0)), Vector3(0.7 * sin(i * 1.3), y + 0.72, r)), Color("fff1dc")])
+			flow.append([Mats.ball(0.4, 10), Transform3D(Basis.from_scale(Vector3(1.3, 0.5, 1.0)), Vector3(0.7 * sin(i * 1.3), y + 0.72, r)), Color("ffd24a")])
 	k._mesh(Mats.toy_mesh(flow), Mats.paint(), Transform3D.IDENTITY, stream)
 	k.soft(stream)
 	stream.visible = false
@@ -677,7 +677,7 @@ func _show(dt: float, rnd) -> void:
 		var k := 1.0 + 0.06 * sin(now * 31.0)
 		stream.transform = Transform3D(Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3(k, 2.0 - k, 1.0)), Vector3.ZERO)
 		if randf() < dt * 30.0:
-			Fx.crumbs(here * randf_range(9.0, R - 1.0) + Vector3(0, 0.8, 0), Color("a9623d"))
+			Fx.crumbs(here * randf_range(9.0, R - 1.0) + Vector3(0, 0.8, 0), Color("ff8a2b"))
 	ring.visible = wave > 0.0
 	if ring.visible:
 		ring.transform = Transform3D(Basis.from_scale(Vector3(wave, 7.0, wave)), Vector3(0, 0.3, 0))

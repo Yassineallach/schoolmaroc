@@ -99,7 +99,7 @@ func _init(k: Kit, floors: Array, rings := 6, shake_time := 0.5) -> void:
 		rim.inner_radius = rim_r - 0.35
 		rim.outer_radius = rim_r + 0.35
 		rim.rings = 48
-		k._mesh(rim, Mats.tex_mat(Mats.stripe_tex(base, Color.WHITE, 8, true), 0.4), Transform3D(Basis(), Vector3(0, plan.y - 0.3, 0)))
+		k._mesh(rim, Mats.tex_mat(Mats.stripe_tex(base, Mats.NAVY, 8, true), 0.4), Transform3D(Basis(), Vector3(0, plan.y - 0.3, 0)))
 	radius = sqrt(3.0) * SIZE * rings + TILE_R
 
 ## Joins the floors to one ramp: neighbours are the cells beside each other that are no more than a step apart.

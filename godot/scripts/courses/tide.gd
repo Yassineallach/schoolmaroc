@@ -132,14 +132,14 @@ func _bank(k: Kit, s: float) -> void:
 		# the corals look to the middle of the channel
 		places[i % 3].append(xf)
 	for kind in 3:
-		World.copies("props", ["reef_a", "reef_b", "reef_c"][kind], places[kind], [Color("ff9f80"), Color("ffb48f"), Color("ff8fa8"), Color("e59aff")], k.root)
+		World.copies("props", ["reef_a", "reef_b", "reef_c"][kind], places[kind], [Color("ff6a4d"), Color("ff8a4a"), Color("ff4f7e"), Color("a765ff")], k.root)
 		k.soft(World.copies("props", ["coral_a", "coral_b", "coral_c"][kind], places[kind], [Color.WHITE], k.root))
 	k.solid(parts)
 	# above the rocks an unseen fence keeps the race in the channel
 	k.fence(Vector3(s * (HALF + 1.2), 7.0, -92.0), Vector3(1.0, 14.0, 190.0))
 
 func _rock(k: Kit, p: Vector3) -> void:
-	k.cyl_plat(p + Vector3(0, ROCK_Y / 2.0, 0), ROCK_R, ROCK_Y, Color("d8ffef"), Color("b5f5dc"), Color("ff9f80"), 36)
+	k.cyl_plat(p + Vector3(0, ROCK_Y / 2.0, 0), ROCK_R, ROCK_Y, Color("d8ffef"), Color("b5f5dc"), Mats.ORANGE, 36)
 	for s in [-1.0, 1.0]:
 		# steps on both sides, so nobody who gets washed back is stuck behind it
 		k.plat(p + Vector3(0, 0.7, s * (ROCK_R + 0.9)), Vector3(5.4, 1.4, 3.0), Color("fff0c4"), Color("ffe08a"), Mats.EDGE, "pad", Vector3.ZERO, 0.3)
@@ -155,7 +155,7 @@ func _rafts(k: Kit, a: float, b: float) -> void:
 			var g := Node3D.new()
 			var parts := []
 			for j in 5:
-				parts.append([Mats.rbox(Vector3(0.66, 0.42, 3.4), 0.2), Transform3D(Basis(), Vector3((j - 2) * 0.68, -0.21, 0)), Mats.YELLOW if j % 2 else Color("fffaf0")])
+				parts.append([Mats.rbox(Vector3(0.66, 0.42, 3.4), 0.2), Transform3D(Basis(), Vector3((j - 2) * 0.68, -0.21, 0)), Mats.YELLOW if j % 2 else Mats.NAVY])
 			k._mesh(Mats.toy_mesh(parts), Mats.paint(), Transform3D.IDENTITY, g)
 			floats.append(k.mover(g, [{"shape": k._box(Vector3(3.4, 0.42, 3.4)), "xf": Transform3D(Basis(), Vector3(0, -0.21, 0))}], func(t: float) -> Transform3D:
 				return Transform3D(Basis(Vector3.BACK, sin(t * 1.6 + i) * 0.04), at + Vector3(0, maxf(-0.25, level + 0.42 + 0.06 * sin(t * 2.2 + i * 2.0)), 0))))

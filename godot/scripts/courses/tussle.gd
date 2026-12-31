@@ -69,19 +69,19 @@ func build(k: Kit, _round) -> void:
 			var mid := (tile_pos(q[1] * COLS + q[0]) + tile_pos(q[3] * COLS + q[2])) / 2.0
 			var size := Vector3((q[2] - q[0] + 1) * PITCH, 1, (q[3] - q[1] + 1) * PITCH)
 			var rim: Color = Mats.ORANGE if q[4] else Mats.PURPLE
-			k.plat(mid - Vector3(0, 0.62, 0), size + Vector3(0.8, 0, 0.8), Color("4b3a78"), Color("4b3a78"), rim, "")
+			k.plat(mid - Vector3(0, 0.59, 0), size + Vector3(0.8, 0, 0.8), Color("4b3a78"), Color("4b3a78"), rim, "")
 			k.wall(mid - Vector3(0, 0.5, 0), size, Color.WHITE, false)
 			if q[2] - q[0] < 4 or q[3] > q[1]:
 				k.pillar(Vector3(mid.x, 0, mid.z), 1.5, mid.y - 1.0, -22, rim)
 	else:
-		k.plat(Vector3(0, -0.62, 0), Vector3(w + 0.8, 1, d + 0.8), Color("4b3a78"), Color("4b3a78"), Mats.PURPLE, "")
+		k.plat(Vector3(0, -0.59, 0), Vector3(w + 0.8, 1, d + 0.8), Color("4b3a78"), Color("4b3a78"), Mats.PURPLE, "")
 		k.wall(Vector3(0, -0.5, 0), Vector3(w, 1, d), Color.WHITE, false)
 	for s in [-1, 1]:
 		if layout != 2:
 			k.pillar(Vector3(s * 11, 0, 0), 2.0, -1, -22, Mats.PURPLE)
 		k.bleachers(Vector3(0, -2, s * (d / 2 + 6)), 0.0 if s < 0 else PI, 24)
-		k.balloon(Vector3(s * (w / 2 + 3), 8, -8), G.COLORS.team_a if s < 0 else G.COLORS.team_b)
-		k.balloon(Vector3(s * (w / 2 + 3), 9, 8), G.COLORS.team_a if s < 0 else G.COLORS.team_b)
+		k.mast(Vector3(s * (w / 2 + 3), 8, -8), G.COLORS.team_a if s < 0 else G.COLORS.team_b)
+		k.mast(Vector3(s * (w / 2 + 3), 9, 8), G.COLORS.team_a if s < 0 else G.COLORS.team_b)
 	base = _tiles(k, Mats.mat(Color("efeafd"), 0.55), Mats.rbox(Vector3(PITCH - 0.16, 0.3, PITCH - 0.16), 0.1), n)
 	var gilt := _tiles(k, Mats.mat(Color("ffcf3f"), 0.4), base.mesh, worth.count(GOLD_WORTH)) if layout == 2 else null
 	var g_no := 0
@@ -138,7 +138,7 @@ func _drum_at(no: int, t: float) -> Transform3D:
 func _drum(k: Kit, no: int) -> void:
 	var g := Node3D.new()
 	var q := {"team": -1, "by": null, "dry": 0.0, "looks": [], "signs": [], "at": _drum_at(no, 0.0)}
-	for col in [Color("fff6e6"), G.COLORS.team_a, G.COLORS.team_b]:
+	for col in [Color("cfd6f2"), G.COLORS.team_a, G.COLORS.team_b]:
 		var look := World.prop("games", "drum", col)
 		look.visible = q.looks.is_empty()
 		g.add_child(look)

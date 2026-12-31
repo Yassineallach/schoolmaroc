@@ -254,7 +254,7 @@ func _fill_ladder(steps: Control, stars: int) -> void:
 		grid.add_theme_constant_override("v_separation", 3)
 		if s == here:
 			var me := PanelContainer.new()
-			me.add_theme_stylebox_override("panel", UIKit.box(UIKit.YELLOW, px / 2, 3, UIKit.INK, 0, 0))
+			me.add_theme_stylebox_override("panel", UIKit.disc(UIKit.YELLOW, px / 2, 3, UIKit.INK, 0, 0))
 			me.custom_minimum_size = Vector2(px, px)
 			var yl := UIKit.label("YOU", 16 if px > 40 else 12, UIKit.INK, UIKit.title_font, HORIZONTAL_ALIGNMENT_CENTER)
 			UIKit.write(yl, 16 if px > 40 else 12, 18 if px > 40 else 13)
@@ -275,7 +275,7 @@ func _fill_ladder(steps: Control, stars: int) -> void:
 ## A rival in a round frame.
 static func face(id: String, px: float) -> Control:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", UIKit.box(Color("cfe6ff"), int(px / 2), 2, UIKit.INK, 0, 0))
+	p.add_theme_stylebox_override("panel", UIKit.disc(Color("cfe6ff"), int(px / 2), 2, UIKit.INK, 0, 0))
 	p.custom_minimum_size = Vector2(px, px)
 	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	p.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
@@ -347,7 +347,7 @@ func _shelf(t: Dictionary) -> Control:
 	var counts: Array = League.state().cabinet[t.id]
 	for i in 3:
 		var dot := PanelContainer.new()
-		dot.add_theme_stylebox_override("panel", UIKit.box(MEDAL_COLORS[i] if counts[i] > 0 else Color("e6def7"), 16, 2, UIKit.INK if counts[i] > 0 else Color("b9aeda"), 0, 0))
+		dot.add_theme_stylebox_override("panel", UIKit.disc(MEDAL_COLORS[i] if counts[i] > 0 else Color("e6def7"), 16, 2, UIKit.INK if counts[i] > 0 else Color("b9aeda"), 0, 0))
 		dot.custom_minimum_size = Vector2(38, 32)
 		dot.add_child(UIKit.label(str(counts[i]), 17, UIKit.INK if counts[i] > 0 else Color("8f84b3"), UIKit.title_font, HORIZONTAL_ALIGNMENT_CENTER))
 		h.add_child(dot)
@@ -439,7 +439,7 @@ func _line(r: Dictionary, was: int, moved: bool) -> Control:
 	p.add_child(medal)
 	if me:
 		var you := PanelContainer.new()
-		you.add_theme_stylebox_override("panel", UIKit.box(UIKit.YELLOW, 22, 3, UIKit.INK, 0, 0))
+		you.add_theme_stylebox_override("panel", UIKit.disc(UIKit.YELLOW, 22, 3, UIKit.INK, 0, 0))
 		you.custom_minimum_size = Vector2(44, 44)
 		var yl := UIKit.label("YOU", 15, UIKit.INK, UIKit.title_font, HORIZONTAL_ALIGNMENT_CENTER)
 		UIKit.write(yl, 15, 16)
@@ -473,7 +473,7 @@ func _line(r: Dictionary, was: int, moved: bool) -> Control:
 	return p
 
 static func _medal(p: PanelContainer, place: int, on: bool) -> void:
-	p.add_theme_stylebox_override("panel", UIKit.box(MEDAL_COLORS[place - 1] if on and place <= 3 else Color("e6def7"), 20, 2, UIKit.INK if on and place <= 3 else Color("b9aeda"), 0, 0))
+	p.add_theme_stylebox_override("panel", UIKit.disc(MEDAL_COLORS[place - 1] if on and place <= 3 else Color("e6def7"), 20, 2, UIKit.INK if on and place <= 3 else Color("b9aeda"), 0, 0))
 
 ## First the points of the show appear from the bottom to the top, then the sums, and last everybody goes to the new place.
 func _move_line(line: Control, r: Dictionary, was: int) -> void:
@@ -571,7 +571,7 @@ func show_podium(theme: Dictionary, table: Array) -> void:
 func podium_step(place: int) -> void:
 	var parts: Dictionary = ui.screens.podium.get_meta("parts")
 	var r: Dictionary = ui.screens.podium.get_meta("table")[place - 1]
-	parts.medal.add_theme_stylebox_override("panel", UIKit.box(MEDAL_COLORS[place - 1], 32, 4, UIKit.INK, 0, 0))
+	parts.medal.add_theme_stylebox_override("panel", UIKit.disc(MEDAL_COLORS[place - 1], 32, 4, UIKit.INK, 0, 0))
 	parts.num.text = str(place)
 	parts.name.text = r.name
 	parts.points.text = "%d points%s" % [r.sum, "" if r.id == "you" else "  ·  " + League.rival(r.id).line]

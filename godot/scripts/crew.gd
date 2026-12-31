@@ -3,10 +3,10 @@ extends RefCounted
 ## Racers who play a whole show together, in pairs or in fours. Every round brings points for the crew. The best crews
 ## go on with all their members, also those who fell, and in the final one winner is enough.
 
-const NAMES := ["PANCAKES", "THUNDER", "PICKLES", "COMETS", "MITTENS", "WALRUSES", "NOODLES", "SPARKS",
-	"TURNIPS", "BUBBLES", "BISCUITS", "LANTERNS", "PEBBLES", "WAFFLES", "KITES", "MUSTARD"]
-const COLORS := ["ffd23f", "4cc9f0", "7ed957", "ff7a59", "c9a2ff", "5fe3d0", "ff8fc7", "ffa62b",
-	"9be15d", "8ecbff", "e8b27a", "ffe48a", "b8c0d9", "f7b267", "7fe0b0", "f2d024"]
+const NAMES := ["RAPTORS", "THUNDER", "VIPERS", "COMETS", "RIPTIDE", "WALRUSES", "NOMADS", "SPARKS",
+	"TITANS", "ROCKETS", "BANDITS", "LANCERS", "BOULDERS", "OUTLAWS", "FALCONS", "MUSTANGS"]
+const COLORS := ["ffc91f", "2eb0ff", "5fd84a", "ff6a45", "a883ff", "2fd9c4", "ff6fb0", "ff9a1f",
+	"9be14a", "78b8ff", "e0a060", "ffe066", "a9b3d6", "f7a04a", "4fe0a0", "f2d024"]
 
 var name := ""
 var color := Color.WHITE

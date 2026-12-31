@@ -14,6 +14,10 @@ from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
 TAU = math.tau
+# The look of the show: strong plain colours, darker bands of the same colour instead of white stripes, navy for whatever
+# carries weight. A script that builds obstacles sets SHOW["on"]; names in SHOW["keep"] (snow, clouds, animals) stay as painted.
+SHOW = {"on": False, "keep": set()}
+NAVY, STEEL, BAND = "272b5c", "4a5296", "8d88b4"
 rng = np.random.default_rng(5)
 STEADY, CHASE, TWINKLE = 0.0, 0.5, 1.0
 CREAM, GOLD, INK, WHITE = "fff3dc", "ffc93a", "2a1f4d", "ffffff"
@@ -231,11 +235,15 @@ def slab(outline, depth, bevel=0.0, steps=2, **kw):
 
 
 def star(r, inner=0.5, points=5, turn=0.0):
+    if SHOW["on"]:                                       # a six-sided plate
+        return [(r * 0.86 * math.sin(TAU * (i + 0.5) / 6), r * 0.86 * math.cos(TAU * (i + 0.5) / 6)) for i in range(6)]
     return [((r if i % 2 == 0 else r * inner) * math.sin(TAU * i / (2 * points) + turn), (r if i % 2 == 0 else r * inner) * math.cos(TAU * i / (2 * points) + turn)) for i in range(2 * points)]
 
 
 def pillow_star(r, thick, inner=0.55, points=5, **kw):
     """A foil balloon in the shape of a star, in the x-z plane."""
+    if SHOW["on"]:
+        return slab(star(r), thick, thick * 0.3, 2, **kw)
     n, rings = points * 8, 5
     v, f = [(0, -thick / 2, 0), (0, thick / 2, 0)], []
     for s in (-1, 1):
@@ -358,11 +366,15 @@ def wobble(P, size, scale, seed=0):
 
 def fat(r0, z0, r1, z1, bulge, n=6):
     """The side of one blown-up link between two seams, as a piece of a lathe profile."""
+    if SHOW["on"]:
+        bulge *= 0.2
     return [(r0 + (r1 - r0) * t + bulge * math.sqrt(max(0.0, math.sin(math.pi * t))), z0 + (z1 - z0) * t) for t in np.linspace(0, 1, n)]
 
 
 def puffs(centres, r, up=(0, 0, 1), cols=(WHITE,), dyes=(0.0,), sides=10, steps=5, thin=0.80, closed=True, squash=1.0):
     """A chain of blown-up links along a closed or open line of points; colours take turns."""
+    if SHOW["on"]:
+        thin = max(thin, 0.96)
     P = np.asarray(centres, float)
     n = len(P) if closed else len(P) - 1
     out = []
@@ -403,6 +415,74 @@ def button(r, thick, col=GOLD, dye=0.0, star_col=WHITE):
             slab(star(r * 0.56, 0.5), thick * 0.5, thick * 0.12, 1, col=star_col).turn("x", -math.pi / 2).move(0, 0, thick * 0.95)]
 
 
+# ------------------------------------------------------------------ hardware of the arena: lamps, bolts, frames, loudspeakers
+
+RIM = "3a4384"
+
+
+def lamp(r, deep=None, light="fff2c0", rim=NAVY, phase=0.0, kind=None):
+    """A floodlight at the origin that shines towards -y: housing, ring and a glowing lens."""
+    deep = deep or r * 0.9
+    return [lathe([(0, 0), (r * 0.55, 0), (r * 0.78, deep * 0.25), (r * 0.98, deep * 0.80), (r * 1.06, deep * 0.84), (r * 1.06, deep), (r * 0.88, deep), (r * 0.84, deep * 0.90)], 24, col=rim).turn("x", math.pi / 2),
+            lathe([(r * 0.85, deep * 0.90), (r * 0.55, deep * 1.00), (0, deep * 1.04)], 24, col=light, glow=(phase, STEADY if kind is None else kind)).turn("x", math.pi / 2)]
+
+
+def bolts(r, n, z, size=0.10, col=GOLD, up=True, turn=0.0):
+    """Hexagon bolts on a circle; up: heads look upwards, otherwise outwards."""
+    out = []
+    for i in range(n):
+        a = TAU * i / n + turn
+        b = lathe([(size, 0), (size, size * 0.7), (size * 0.82, size * 0.9), (0, size * 0.9)], 6, col=col)
+        b = b if up else b.turn("y", math.pi / 2).turn("z", a)
+        out.append(b.move(r * math.cos(a), r * math.sin(a), z))
+    return join(out)
+
+
+def truss(a, b, w, r=0.07, n=None, col=STEEL, up=(0, 0, 1)):
+    """A square lattice girder from a to b, w wide."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    d = b - a
+    long = np.linalg.norm(d)
+    d /= long
+    s = np.cross(d, up)
+    s = s / np.linalg.norm(s) if np.linalg.norm(s) > 1e-6 else np.array((1.0, 0, 0))
+    t = np.cross(s, d)
+    c = [(s * x + t * y) * w / 2 for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    n = n or max(1, round(long / (w * 1.25)))
+    p = [sweep([a + q, b + q], r, 6, col=col) for q in c]
+    for k in range(4):
+        for i in range(n):
+            u0, u1 = i / n, (i + 1) / n
+            q0, q1 = (c[k], c[(k + 1) % 4]) if i % 2 else (c[(k + 1) % 4], c[k])
+            p.append(sweep([a + d * long * u0 + q0, a + d * long * u1 + q1], r * 0.62, 5, col=col))
+    return join(p)
+
+
+def speaker(r, cone="1c2147", edge=RIM, cap=GOLD):
+    """A loudspeaker chassis at the origin that looks towards -y."""
+    return [lathe([(r, 0), (r, r * 0.10), (r * 0.90, r * 0.14), (r * 0.80, r * 0.08), (r * 0.72, 0.02), (r * 0.34, -r * 0.20), (r * 0.30, -r * 0.16), (r * 0.18, -r * 0.05), (0, -r * 0.02)], 26,
+                  col=lambda i, j: edge if i < 3 else (cone if i < 6 else cap)).turn("x", math.pi / 2)]
+
+
+def stripes(x, y, z, bevel=0.05, n=6, cols=(GOLD, "20244c"), lean=0.5):
+    """A block with slanted warning stripes on its long sides (-y and y)."""
+    p = [box(x, y, z, bevel, 1, col=cols[1])]
+    w = x / n
+    for s in (-1, 1):
+        for i in range(n):
+            x0 = -x / 2 + i * w
+            q = [(x0, -z / 2), (x0 + w / 2, -z / 2), (x0 + w / 2 + z * lean, z / 2), (x0 + z * lean, z / 2)]
+            q = [(min(max(a, -x / 2 + bevel), x / 2 - bevel), b * 0.94) for a, b in q]
+            if q[1][0] - q[0][0] > 0.01 or q[2][0] - q[3][0] > 0.01:
+                p.append(slab(q, 0.012, 0.0, 1, col=cols[0]).move(0, s * (y / 2 + 0.002), 0))
+    return p
+
+
+def plate(r, thick, sides=6, col=WHITE, dye=0.0, bevel=0.06):
+    """A flat plate with six sides lying in the x-y plane, its middle at z = 0."""
+    return slab([(r * math.cos(TAU * i / sides), r * math.sin(TAU * i / sides)) for i in range(sides)], thick, bevel, 1, col=col, dye=dye).turn("x", -math.pi / 2)
+
+
 # ------------------------------------------------------------------ finishing
 
 def _hemi(n=20):
@@ -414,9 +494,24 @@ def _hemi(n=20):
     return out
 
 
+def grown_up(p):
+    """White stripes become darker bands of the model's own colour, violet frames become navy."""
+    tinted = any(d > 0.9 for d in p.d)
+    for i, c in enumerate(p.c):
+        if p.g[i] is not None:
+            continue
+        hi, lo = max(c), min(c)
+        if hi > 0.84 and hi - lo < 0.20 and p.d[i] < 0.6:
+            p.c[i], p.d[i] = (rgb(BAND), 1.0) if tinted else (rgb(NAVY), 0.0)
+        elif hi < 0.62 and c[2] >= hi - 0.02 and hi - lo > 0.12 and c[0] > c[1] + 0.02:
+            p.c[i] = rgb(NAVY)
+
+
 def finish(name, parts, reach=None, shade="4a2f86", ground=None, spill=7.0, sharp=38, dark=0.62, skin="paint"):
     """Joins the parts, bakes soft shadows and the light of the bulbs, and makes the Blender object."""
     p = join(parts)
+    if SHOW["on"] and name not in SHOW["keep"]:
+        grown_up(p)
     v = p.v
     size = np.ptp(v, 0).max()
     reach = reach or size * 0.22

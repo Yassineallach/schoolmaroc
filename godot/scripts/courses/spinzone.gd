@@ -48,12 +48,12 @@ func build(k: Kit, _round) -> void:
 	var cols := [Color("ff6fae"), Color("ffd23f"), Color("4cc9f0"), Color("3ccf7a")]
 	for i in 8:
 		var a := TAU * i / 8.0
-		k.balloon(Vector3(cos(a) * (19 + layout % 2 * 2), 7 + i % 2, sin(a) * (19 + layout % 2 * 2)), cols[i % 4])
+		k.mast(Vector3(cos(a) * (19 + layout % 2 * 2), 7 + i % 2, sin(a) * (19 + layout % 2 * 2)), cols[i % 4])
 
 func _plain(k: Kit) -> void:
-	k.cyl_plat(Vector3(0, -0.5, 0), 15.0, 1.0, Color("d8ecff"), Color.WHITE, Mats.BLUE, 48)
+	k.cyl_plat(Vector3(0, -0.5, 0), 15.0, 1.0, Color("a8d8ff"), Color("a8d8ff"), Mats.BLUE, 48)
 	for i in 3:
-		k.floor_ring(Vector3(0, 0.01, 0), 4.0 + i * 4.5, 1.1, [Color("c9b6ff"), Color("a8d8ff"), Color("ffc1dd")][i])
+		k.floor_ring(Vector3(0, 0.01, 0), 4.0 + i * 4.5, 1.1, [Color("5146c4"), Color("ff3f86"), Color("ffc21f")][i])
 	k.sweeper(Vector3.ZERO, 15.0, 0.55, low, 1.0, 0.0, 1, 0.38, Mats.RED, 4.5, true, false, true, 3.6)
 	k.sweeper(Vector3.ZERO, 15.0, 2.5, high, 1.0, 0.0, 1, 0.5, Mats.HOT, 5.5, false, true, false)
 	k.pillar(Vector3.ZERO, 4.0, -1, -22, Mats.BLUE)

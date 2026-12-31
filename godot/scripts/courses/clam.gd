@@ -63,7 +63,7 @@ func build(k: Kit, rnd) -> void:
 		for ax in 2:
 			var p := Vector3(s * (HALF - 0.45), 0.45, 0) if ax == 0 else Vector3(0, 0.45, s * (HALF - 0.45))
 			var size := Vector3(0.9, 0.9, HALF * 2) if ax == 0 else Vector3(HALF * 2 - 1.8, 0.9, 0.9)
-			k._mesh(Mats.rbox(size, 0.42), Mats.tex_mat(Mats.stripe_tex(Mats.BLUE, Color.WHITE, 6, true), 0.35, Color.WHITE, true), Transform3D(Basis(), p))
+			k._mesh(Mats.rbox(size, 0.42), Mats.tex_mat(Mats.stripe_tex(Mats.BLUE, Mats.BLUE.darkened(0.3), 6, true), 0.35, Color.WHITE, true), Transform3D(Basis(), p))
 			k._add_shape(k.statics, k._box(size), Transform3D(Basis(), p))
 		k.bleachers(Vector3(0, -2, s * (HALF + 6)), 0.0 if s < 0 else PI, 24)
 	for c in castles.slice(0, 5 if layout == 2 else castles.size()):
@@ -74,7 +74,7 @@ func build(k: Kit, rnd) -> void:
 		_wheel(k)
 	for i in 4:
 		var a := TAU * i / 4.0 + 0.78
-		k.balloon(Vector3(cos(a) * 26, 9 + i % 2, sin(a) * 26), [Mats.YELLOW, Mats.EDGE, Mats.BLUE, Mats.MINT][i])
+		k.mast(Vector3(cos(a) * 26, 9 + i % 2, sin(a) * 26), [Mats.YELLOW, Mats.EDGE, Mats.BLUE, Mats.MINT][i])
 	for i in 7:
 		_clam(k)
 
@@ -119,11 +119,11 @@ func _lagoon(k: Kit) -> void:
 		var parts := []
 		for i in n:
 			var at := from.lerp(to, (i + 0.5) / n)
-			parts.append([Mats.rbox(Vector3(from.distance_to(to) / n - 0.05, 0.3, PLANK), 0.09), Transform3D(turn, Vector3(at.x, -0.15, at.y)), Color("d9955c") if i % 2 else Color("e8ab70")])
+			parts.append([Mats.rbox(Vector3(from.distance_to(to) / n - 0.05, 0.3, PLANK), 0.09), Transform3D(turn, Vector3(at.x, -0.15, at.y)), Color("4a5296") if i % 2 else Color("5a64b4")])
 		for s in [-1.0, 1.0]:
 			for e in [0.06, 0.5, 0.94]:
 				var at := from.lerp(to, e)
-				parts.append([Mats.tube(0.2, 0.17, 0.42, 10), Transform3D(Basis(), Vector3(at.x, -0.12, at.y) + turn * Vector3(0, 0, s * (PLANK / 2.0 - 0.26))), Color("fff6e6")])
+				parts.append([Mats.tube(0.2, 0.17, 0.42, 10), Transform3D(Basis(), Vector3(at.x, -0.12, at.y) + turn * Vector3(0, 0, s * (PLANK / 2.0 - 0.26))), Mats.YELLOW])
 		k._mesh(Mats.toy_mesh(parts), Mats.paint())
 		k._add_shape(k.statics, k._box(Vector3(from.distance_to(to) + 0.1, 0.3, PLANK + 0.24)), Transform3D(turn, Vector3((from.x + to.x) / 2.0, -0.15, (from.y + to.y) / 2.0)))
 
@@ -238,12 +238,12 @@ func _blow(dt: float, rnd) -> void:
 			n.transform = Transform3D(Basis.from_scale(Vector3(s, 1.18 * (2.0 - s), s)), c.global_position + Vector3(0, 0.12, 0))
 
 func _castle(k: Kit, p: Vector3, r: float) -> void:
-	var sand := Color("ffcf87")
+	var sand := Color("3b43a0")
 	# low enough to look over, with a round top nobody can sit on
 	var parts := [[Mats.tube(r, r * 0.86, 1.5, 22), Transform3D(Basis(), p + Vector3(0, 0.75, 0)), sand], [Mats.ball(r * 0.66, 20), Transform3D(Basis.from_scale(Vector3(1, 0.62, 1)), p + Vector3(0, 1.45, 0)), Mats.HOT]]
 	for i in 8:
 		var a := TAU * i / 8.0
-		parts.append([Mats.rbox(Vector3(0.55, 0.55, 0.55), 0.12), Transform3D(Basis(Vector3.UP, -a), p + Vector3(cos(a) * r * 0.78, 1.62, sin(a) * r * 0.78)), Color("ffdca3")])
+		parts.append([Mats.rbox(Vector3(0.42, 0.42, 0.42), 0.08), Transform3D(Basis(Vector3.UP, -a), p + Vector3(cos(a) * r * 0.78, 1.62, sin(a) * r * 0.78)), Mats.YELLOW])
 	parts.append([Mats.ball(0.24, 10), Transform3D(Basis(), p + Vector3(0, 1.5 + r * 0.42, 0)), Mats.YELLOW])
 	k._mesh(Mats.toy_mesh(parts), Mats.paint())
 	k.solid(parts, Transform3D.IDENTITY, true)
@@ -255,14 +255,13 @@ func _clam(k: Kit) -> void:
 		var parts := []
 		for i in 7:
 			var a := (i - 3) * 0.4
-			var c := Color("b06bff") if i % 2 else Color("ff8fd0")
+			var c := Mats.PURPLE if i % 2 else Mats.EDGE
 			parts.append([Mats.ball(0.34, 12), Transform3D(Basis(Vector3.UP, a) * Basis.from_scale(Vector3(0.9, 0.62, 2.0)), Vector3(sin(a) * 0.52, (0.14 if up else -0.12), cos(a) * 0.52 + 0.1)), c])
 		if up:
 			for s in [-1.0, 1.0]:
-				parts.append([Mats.ball(0.2, 10), Transform3D(Basis(), Vector3(s * 0.3, 0.42, 0.75)), Color.WHITE])
-				parts.append([Mats.ball(0.11, 8), Transform3D(Basis(), Vector3(s * 0.3, 0.46, 0.91)), Color("2a1f4d")])
+				parts.append([Mats.ball(0.12, 10), Transform3D(Basis(), Vector3(s * 0.62, 0.34, 0.5)), Mats.YELLOW])
 		else:
-			parts.append([Mats.ball(0.5, 12), Transform3D(Basis.from_scale(Vector3(1.1, 0.3, 1)), Vector3(0, 0.02, 0.6)), Color("ff5b7f")])
+			parts.append([Mats.ball(0.5, 12), Transform3D(Basis.from_scale(Vector3(1.1, 0.3, 1)), Vector3(0, 0.02, 0.6)), Mats.NAVY])
 		for i in 7:
 			var a := (i - 3) * 0.36
 			parts.append([Mats.tube(0.09, 0.0, 0.2, 6), Transform3D(Basis(Vector3.RIGHT, PI) if up else Basis(), Vector3(sin(a) * 1.02, -0.02 if up else 0.08, cos(a) * 1.02 + 0.12)), Color.WHITE])
@@ -364,11 +363,11 @@ func _give(cl: Dictionary, c: Contestant, rnd, first := false) -> void:
 		d.y = 0.0
 		c.hit_immune = 0.0
 		c.knock(d.normalized() * 3.0 + Vector3(0, 2.0, 0), false)
-		Fx.ring(c.global_position, Color("ff8fd0"), 2.6, 0.3)
+		Fx.ring(c.global_position, Mats.EDGE, 2.6, 0.3)
 	if c == rnd.watch:
 		rnd.jolt("hit", 0.6)
 		if c.is_player:
-			rnd.announce.emit("YOU HAVE A CLAM!", Color("ff5b7f"))
+			rnd.announce.emit("YOU HAVE A CLAM!", Mats.NAVY)
 	elif old == rnd.watch and old and old.is_player:
 		rnd.announce.emit("PASSED!", Mats.MINT)
 
@@ -430,7 +429,7 @@ func _snap(rnd) -> void:
 		Sfx.voice("fall", c, 0.7)
 		Fx.poof(null, p + Vector3(0, 0.6, 0))
 		Fx.confetti(p + Vector3(0, 1.2, 0), 18, 2.4)
-		Fx.ring(p, Color("ff5b7f"), 5.0, 0.45)
+		Fx.ring(p, Mats.NAVY, 5.0, 0.45)
 		if rnd.alive_count() > rnd.target:
 			rnd.eliminate(c)
 	if rnd.watch and rnd.watch.status == "active":

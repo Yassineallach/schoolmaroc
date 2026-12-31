@@ -1,21 +1,19 @@
 extends World
-## Moonlight Funfair: rides, sweets and lights on wooden piers in a dark lake.
+## Skyline Arena: a harbour at night with a stadium, towers, rides and LED walls on steel piers.
 
-const PINK := Color("ff5fae")
-const ORANGE := Color("ff8f45")
-const GOLD := Color("ffcb3f")
-const TEAL := Color("2fd3c4")
-const SKY := Color("5cb8ff")
-const VIOLET := Color("a27bff")
-const SWEET := [PINK, GOLD, TEAL, VIOLET, ORANGE, SKY]
+const ROSE := Color("ff4f86")
+const ORANGE := Color("ff8a3d")
+const GOLD := Color("ffbe3a")
+const TEAL := Color("1fc7b6")
+const SKY := Color("3f9dff")
+const VIOLET := Color("7a5cff")
+const TONES := [ROSE, GOLD, TEAL, VIOLET, ORANGE, SKY]
 const TRAIN := 5
 const TRACK := Vector3(-84, 0, -58)
 
 var wheel: Node3D
 var cabins: MultiMeshInstance3D
 var wheel_at: Transform3D
-var round_top: Node3D
-var riders: MultiMeshInstance3D
 var swing_top: Node3D
 var chairs: MultiMeshInstance3D
 var cars: MultiMeshInstance3D
@@ -23,18 +21,18 @@ var car_u := 0.0
 var car_v := 12.0
 var boats: Array = []           # [node, centre, radius, speed, phase]
 var floats: Array = []          # [node, height, phase]
-var lanterns: MultiMeshInstance3D
-var lift: Array = []            # [x, z, speed, phase, size]
-var cup: Node3D
-var hero: MascotModel
 var rockets: MultiMeshInstance3D
 var bursts: Array = []          # { "p", "t", "col", "size" }
 var moon: Node3D
+var back: Node3D                # what closes the view behind the finish; it moves away from long courses
+var further: Node3D             # more of the harbour, for the long courses
 
 func build() -> void:
 	load_toys("fair")
+	back = Node3D.new()
+	add_child(back)
 	_rides()
-	_sweets()
+	_city()
 	_promenade()
 	_shore()
 	_sky()
@@ -58,17 +56,9 @@ func _rides() -> void:
 	var spots := []
 	for i in 12:
 		spots.append(Transform3D())
-	cabins = many("ferris_cabin", spots, SWEET, a)
+	cabins = many("ferris_cabin", spots, TONES, a)
 
-	var b := _pier(Vector3(-54, 0, -112))
-	toy("carousel_base", Transform3D.IDENTITY, Color.WHITE, b)
-	round_top = Node3D.new()
-	b.add_child(round_top)
-	toy("carousel_top", Transform3D.IDENTITY, Color.WHITE, round_top)
-	var seats := []
-	for i in 10:
-		seats.append(Transform3D())
-	riders = many("narwhal", seats, [SKY, PINK, VIOLET, TEAL, ORANGE], round_top)
+	toy("stadium", at(Vector3(-66, 1.2, -116), 0.3, 1.1))
 
 	var c := _pier(Vector3(46, 0, -44), false)
 	toy("swing_stand", Transform3D.IDENTITY, Color.WHITE, c)
@@ -78,101 +68,109 @@ func _rides() -> void:
 	var hung := []
 	for i in 12:
 		hung.append(Transform3D())
-	chairs = many("swing_chair", hung, SWEET, swing_top)
+	chairs = many("swing_chair", hung, TONES, swing_top)
 
 	toy("coaster", Transform3D(Basis(), TRACK))
 	var train := []
 	for i in TRAIN:
 		train.append(Transform3D())
-	cars = many("coaster_car", train, [PINK, SKY, GOLD, TEAL, VIOLET])
+	cars = many("coaster_car", train, [ROSE, SKY, GOLD, TEAL, VIOLET])
 
-	# big tops and booths
+	# halls and LED walls
 	var i := 0
-	for t in [[Vector3(-44, 0, -168), 0.5, 1.25, PINK], [Vector3(52, 0, -172), -0.5, 1.1, TEAL], [Vector3(60, 0, 30), -1.7, 1.1, VIOLET], [Vector3(-56, 0, 46), 2.2, 1.2, ORANGE], [Vector3(6, 0, -236), 0.0, 1.5, GOLD], [Vector3(-20, 0, 112), 2.9, 1.45, PINK], [Vector3(30, 0, 124), 3.4, 1.6, TEAL]]:
+	for t in [[Vector3(-44, 0, -172), 0.5, 1.25, ROSE], [Vector3(54, 0, -176), -0.5, 1.15, TEAL], [Vector3(60, 0, 30), -1.7, 1.1, VIOLET], [Vector3(-56, 0, 46), 2.2, 1.2, ORANGE], [Vector3(-20, 0, 112), 2.9, 1.3, SKY], [Vector3(30, 0, 124), 3.4, 1.3, TEAL]]:
 		var g := _pier(t[0])
-		toy("tent", at(Vector3.ZERO, t[1], t[2]), t[3], g)
-		if i > 1 and i < 5:
+		toy("hall", at(Vector3.ZERO, t[1], t[2]), t[3], g)
+		toy("flood", at(Basis(Vector3.UP, t[1]) * Vector3(12.0, 0, 3.0), t[1], 0.9), Color.WHITE, g)
+		if i > 1 and i < 4:
 			extras.append(g)
 		i += 1
 	i = 0
-	for t in [[Vector3(33, 0, -76), -0.7], [Vector3(-33, 0, -84), 0.7], [Vector3(33, 0, -146), -0.7], [Vector3(-32, 0, -142), 0.7], [Vector3(33, 0, 8), -1.5], [Vector3(-34, 0, 18), 1.6]]:
+	for t in [[Vector3(35, 0, -80), -0.8], [Vector3(-35, 0, -62), 0.8], [Vector3(34, 0, -146), -0.8], [Vector3(-33, 0, -142), 0.8], [Vector3(35, 0, 8), -1.5], [Vector3(-36, 0, 18), 1.6], [Vector3(4, 0, 86), 3.1]]:
 		var g := _pier(t[0], false)
-		g.scale = Vector3.ONE * 0.72
+		g.scale = Vector3.ONE * 0.8
 		g.rotation.y = t[1]
-		toy("booth", at(Vector3(0, 0, -1), 0.0, 1.5), SWEET[i % 6], g)
-		toy("lamp", at(Vector3(-6.5, 0, 3.5), 0.4), Color.WHITE, g)
-		if i % 2:
+		toy("screen", at(Vector3(0, 0, -1), 0.0, 1.05), TONES[i % 6], g)
+		if i % 2 and i < 5:
 			extras.append(g)
 		i += 1
 
-func _sweets() -> void:
-	toy("icecream", at(Vector3(-40, 0, -72), 0.3))
-	toy("popcorn", at(Vector3(40, 0.6, -128), -0.5, 1.15))
-	# behind the start, for arenas that are seen from every side
-	toy("icecream", at(Vector3(4, 0, 100), 3.0, 0.95))
-	toy("popcorn", at(Vector3(-52, 0.6, 88), 2.6, 1.1))
-	var stems := []
-	var tints := []
-	# few and in groups of two or three: the eye needs empty water between them
-	for p in [Vector3(-58, 0, -30), Vector3(-63, 0, -20), Vector3(68, 0, -66), Vector3(27, 0, -196), Vector3(32, 0, -203), Vector3(-30, 0, 66), Vector3(-38, 0, 72), Vector3(54, 0, 92)]:
-		stems.append(at(p, -signf(p.x) * 0.5, 0.75 + 0.35 * fposmod(p.z * 0.37, 1.0)))
-		tints.append(SWEET[stems.size() % 6])
-	many("lolly", stems, tints)
-	var fluff := []
-	for p in [Vector3(-36, 0, -128), Vector3(-43, 0, -134), Vector3(46, 0, -80), Vector3(-44, 0, 8), Vector3(52, 0, 6), Vector3(-10, 0, 84)]:
-		fluff.append(at(p, p.x, 0.85 + 0.3 * fposmod(p.z * 0.61, 1.0)))
-	fluff.shuffle()
-	many("floss", fluff, [Color("ff8ccb"), Color("7fd2ff"), Color("8ff0d0"), Color("ffe27a")]).set_meta("thin", true)
-	for k in 5:
+func _city() -> void:
+	# towers stand in groups; the eye needs open water between them
+	var stand := {"tower_a": [], "tower_b": [], "tower_c": []}
+	var tints := {"tower_a": [], "tower_b": [], "tower_c": []}
+	var n := 0
+	for p in [[Vector3(-96, 0, -170), 1.2], [Vector3(-112, 0, -152), 0.95], [Vector3(-90, 0, -196), 0.8], [Vector3(98, 0, -146), 1.15], [Vector3(112, 0, -170), 1.3], [Vector3(92, 0, -186), 0.85], 
+			[Vector3(100, 0, -30), 1.0], [Vector3(112, 0, -8), 0.8], [Vector3(-96, 0, 34), 1.0], [Vector3(-108, 0, 58), 1.2], [Vector3(70, 0, 104), 1.1], [Vector3(-56, 0, 128), 1.0], [Vector3(-72, 0, 118), 0.8]]:
+		var what: String = ["tower_a", "tower_b", "tower_c"][(n * 2 + n / 3) % 3]
+		stand[what].append(at(p[0], (0.0 if p[0].z < -120.0 else -signf(p[0].x) * PI / 2.0 if p[0].z < 80.0 else PI) + 0.3 * sin(n * 2.0), p[1]))
+		tints[what].append(TONES[n % 6])
+		n += 1
+	for what in stand:
+		many(what, stand[what], tints[what])
+	for q in [["tower_a", Vector3(16, 0, -262), 0.3, 1.35, TEAL], ["tower_b", Vector3(-8, 0, -274), -0.2, 1.05, ROSE], ["tower_c", Vector3(36, 0, -278), 0.1, 0.95, GOLD]]:
+		toy(q[0], at(q[1], q[2], q[3]), q[4], back)
+	# rows of flags on the piers beside the course
+	var poles := []
+	var cloth := []
+	for side in [-1.0, 1.0]:
+		for i in 4:
+			for k in 3:
+				poles.append(at(Vector3(side * (31.0 + k * 1.2), 0.0, [-30.0, -52.0, -118.0, 34.0][i] - k * 3.2), 0.2 * side + (PI if side > 0.0 else 0.0), 1.15))
+				cloth.append(TONES[(i * 2 + (0 if side < 0.0 else 3)) % 6])
+	many("flag", poles, cloth)
+	for k in 7:
 		var side := -1.0 if k % 2 else 1.0
-		var n := toy("donut", Transform3D(), [Color("ff8cc6"), Color("8a5a3c"), Color("9ff0d8"), Color("ffe08a")][k % 4])
-		n.position = Vector3(side * randf_range(23, 44), 0.3, 36 - k * 50)
-		n.rotation = Vector3(randf_range(-0.16, 0.16), randf() * TAU, randf_range(-0.16, 0.16))
-		floats.append([n, 0.3, randf() * TAU])
-	# the orange hero takes a turn in a tea cup
-	cup = Node3D.new()
-	cup.position = Vector3(-35, 0.5, -52)
-	add_child(cup)
-	toy("teacup", Transform3D.IDENTITY, Color.WHITE, cup)
-	var look: Dictionary = G.DEFAULT_LOOK.duplicate()
-	look.hat = "party"
-	hero = MascotModel.new(look)
-	hero.set_shadows(false)
-	hero.scale = Vector3.ONE * 8.0
-	hero.position.y = 0.85 * 8.0 + 4.6
-	cup.add_child(hero)
+		var b := toy("buoy", Transform3D(), ROSE if k % 3 == 0 else GOLD)
+		b.position = Vector3(side * [24.0, 40.0, 27.0, 38.0, 25.0, 36.0, 28.0][k], 0.2, 30 - k * 34)
+		floats.append([b, 0.2, k * 1.9])
 
-## Gumdrop hills all around the lake, so that the horizon is never empty.
+## The lights of the city all around, so that the horizon is never empty.
 func _shore() -> void:
 	for k in 10:
 		var a := TAU * (k + 0.5) / 10.0
-		toy("shore_a" if k % 2 else "shore_b", Transform3D(Basis(Vector3.UP, -a - PI / 2), Vector3(cos(a) * 215.0, 0, -86.0 + sin(a) * 262.0)))
+		toy("shore_a" if k % 2 else "shore_b", Transform3D(Basis(Vector3.UP, -a - PI / 2), Vector3(cos(a) * 215.0, 0, -86.0 + sin(a) * 262.0)), Color.WHITE, back if sin(a) < 0.0 else null)
+
+func set_end(z: float) -> void:
+	back.position.z = minf(0.0, z + 215.0)
+	if z < -215.0 and further == null:
+		further = Node3D.new()
+		add_child(further)
+		var n := 0
+		for q in [[Vector3(-98, 0, -238), 1.15], [Vector3(-114, 0, -256), 0.9], [Vector3(104, 0, -226), 1.0], [Vector3(96, 0, -306), 1.2], [Vector3(112, 0, -326), 0.9], [Vector3(-92, 0, -334), 1.0]]:
+			toy(["tower_b", "tower_c", "tower_a"][n % 3], at(q[0], 0.3 * sin(n * 2.0), q[1]), TONES[(n * 2 + 1) % 6], further)
+			n += 1
+		for q in [Vector3(-52, 0, -214), Vector3(54, 0, -268), Vector3(-50, 0, -316)]:
+			toy("pier_small", at(q + Vector3(0, 0.9, 0), n), Color.WHITE, further)
+			for k in 3:
+				toy("flag", at(q + Vector3(k * 3.0 - 3.0, 0.9, 0), 0.0, 1.3), TONES[(n + k) % 6], further)
+			n += 1
+		for side in [-1.0, 1.0]:
+			for i in [9, 10, 12, 13]:
+				toy("lamp", at(Vector3(side * 33.0, 0, 18 - i * 26), 0.0 if side < 0 else PI, 1.25), Color.WHITE, further)
+			for i in [9, 12]:
+				toy("garland", Transform3D(Basis(), Vector3(side * 33.0, 11.0, 18 - i * 26)), Color.WHITE, further)
+	if further:
+		further.visible = z < -215.0
 
 func _promenade() -> void:
-	# lamps with strings of lights lead along the course
+	# street lamps with cables of light lead along the course
 	var posts := []
 	for side in [-1.0, 1.0]:
 		for i in 9:
 			if i % 3 < 2:                  # two lamps with a string between them, then a gap
-				posts.append(at(Vector3(side * 29.0, 0, 18 - i * 26), 0.0 if side < 0 else PI, 1.25))
+				posts.append(at(Vector3(side * 33.0, 0, 18 - i * 26), 0.0 if side < 0 else PI, 1.25))
 	many("lamp", posts, [Color.WHITE])
 	var ropes := []
 	for side in [-1.0, 1.0]:
 		for i in [0, 3, 6]:
-			ropes.append(Transform3D(Basis(), Vector3(side * 29.0, 11.0, 18 - i * 26)))
+			ropes.append(Transform3D(Basis(), Vector3(side * 33.0, 11.0, 18 - i * 26)))
 	many("garland", ropes, [Color.WHITE])
 	for k in 5:
-		var n := toy("moonboat", Transform3D(), [GOLD, PINK, SKY, TEAL, ORANGE][k])
-		boats.append([n, Vector3([-38, 36, -48, 44, 0][k], 0.0, [-8, -92, -150, -20, 58][k]), [9.0, 8.0, 12.0, 10.0, 14.0][k], [0.12, -0.1, 0.09, 0.11, -0.08][k], k * 1.7])
+		var n := toy("speedboat", Transform3D(), [GOLD, ROSE, SKY, TEAL, ORANGE][k])
+		boats.append([n, Vector3([-38, 36, -48, 44, 0][k], 0.0, [-8, -92, -150, -20, 58][k]), [14.0, 12.0, 17.0, 14.0, 20.0][k], [0.42, -0.46, 0.36, 0.4, -0.3][k], k * 1.7])
 
 func _sky() -> void:
-	var up := []
-	for k in 20:
-		up.append(Transform3D())
-		# they rise beside the course, never in front of the camera
-		lift.append([(-1.0 if k % 2 else 1.0) * randf_range(30, 140), randf_range(-240, 90), randf_range(0.7, 1.7), randf() * 90.0, randf_range(0.8, 1.5)])
-	lanterns = many("sky_lantern", up, [Color.WHITE])
-	lanterns.custom_aabb = AABB(Vector3(-200, -10, -300), Vector3(400, 160, 460))
 	moon = Node3D.new()
 	add_child(moon)
 	moon.position = Vector3(-70, 105, -300)
@@ -219,9 +217,9 @@ void fragment() {
 	spots = max(spots, 1.0 - smoothstep(0.85, 1.0, length((p - vec2(0.12, 0.05)) / vec2(0.11, 0.095))));
 	spots = max(spots, 1.0 - smoothstep(0.85, 1.0, length((p - vec2(-0.07, 0.17)) / vec2(0.06, 0.05))));
 	spots = max(spots, 1.0 - smoothstep(0.85, 1.0, length((p - vec2(0.05, -0.2)) / vec2(0.045, 0.036))));
-	vec3 body = mix(vec3(1.0, 0.86, 0.56), vec3(0.93, 0.68, 0.42), spots * 0.6) * (0.9 - 0.25 * d * d);
+	vec3 body = mix(vec3(0.92, 0.95, 1.0), vec3(0.72, 0.78, 0.94), spots * 0.6) * (0.9 - 0.25 * d * d);
 	float halo = pow(clamp(1.0 - length(p), 0.0, 1.0), 2.2) * 0.34;
-	ALBEDO = body * disc + vec3(1.0, 0.62, 0.8) * halo * (1.0 - disc);
+	ALBEDO = body * disc + vec3(0.55, 0.65, 1.0) * halo * (1.0 - disc);
 }
 """
 
@@ -237,11 +235,6 @@ func tick(t: float, dt: float) -> void:
 		var a := turn + TAU * (i + 0.5) / 12.0
 		var p := Vector3(-sin(a), cos(a), 0) * 21.0 + Vector3(0, 27, 0)
 		cabins.multimesh.set_instance_transform(i, Transform3D(Basis(Vector3.BACK, sin(t * 1.4 + i) * 0.06), p))
-	round_top.rotation.y = -t * 0.5
-	for i in 10:
-		var a := TAU * i / 10.0
-		var r := 9.4 if i % 2 else 6.6
-		riders.multimesh.set_instance_transform(i, Transform3D(Basis(Vector3.UP, -a), Vector3(cos(a) * r, 4.4 + sin(t * 2.0 + i * 2.1) * 0.8, sin(a) * r)))
 	# the swings fly out further the faster they turn
 	var pace := 0.75 + 0.35 * sin(t * 0.25)
 	swing_top.rotation.y += dt * pace
@@ -254,18 +247,10 @@ func tick(t: float, dt: float) -> void:
 		var a: float = t * b[3] + b[4]
 		var n: Node3D = b[0]
 		n.position = b[1] + Vector3(cos(a) * b[2], sin(t * 0.9 + b[4]) * 0.25, sin(a) * b[2])
-		n.rotation = Vector3(sin(t * 0.8 + b[4]) * 0.05, -a + (PI if b[3] > 0 else 0.0), sin(t * 0.7 + b[4]) * 0.06)
+		n.rotation = Vector3(0.10 + sin(t * 1.8 + b[4]) * 0.03, -a + (PI if b[3] > 0 else 0.0), -signf(b[3]) * 0.16)
 	for f in floats:
 		f[0].position.y = f[1] + sin(t * 0.8 + f[2]) * 0.35
 		f[0].rotation.y += dt * 0.12
-	for i in lift.size():
-		var l: Array = lift[i]
-		var h: float = fmod(t * l[2] + l[3], 90.0)
-		var size: float = l[4] * smoothstep(0.0, 5.0, h) * (1.0 - smoothstep(76.0, 90.0, h))
-		lanterns.multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * maxf(size, 0.001)), Vector3(l[0] + sin(t * 0.3 + l[3]) * 3.0, h, l[1])))
-	cup.rotation.y = sin(t * 0.35) * 0.9 + 0.5
-	cup.position.y = 0.5 + sin(t * 0.8) * 0.3
-	hero.animate(dt, {"speed": 0.0, "grounded": true, "state": "normal", "celebrate": true})
 	_fireworks(dt)
 
 func _train(dt: float) -> void:
@@ -296,7 +281,7 @@ func _fireworks(dt: float) -> void:
 			b.t = -(b.late if b.late > 0.0 else randf_range(1.0, 4.0))
 			b.late = 0.0
 			b.p = Vector3(randf_range(-150, 150), randf_range(60, 95), randf_range(-300, -240))
-			b.col = SWEET.pick_random()
+			b.col = TONES.pick_random()
 			b.size = randf_range(15.0, 26.0)
 		for i in SPARKS:
 			var y := 1.0 - 2.0 * (i + 0.5) / SPARKS
@@ -307,7 +292,3 @@ func _fireworks(dt: float) -> void:
 			var s := 0.001 if b.t < 0.0 else 2.3 * (1.0 - smoothstep(0.9, 2.9, age + 0.4 * fposmod(i * 0.37, 1.0)))
 			rockets.multimesh.set_instance_transform(k * SPARKS + i, Transform3D(Basis.from_scale(Vector3.ONE * maxf(s, 0.001)), p))
 			rockets.multimesh.set_instance_color(k * SPARKS + i, (b.col as Color).lightened(0.55 if i % 3 == 0 else 0.15))
-
-func apply_quality(q: String) -> void:
-	super(q)
-	lanterns.multimesh.visible_instance_count = 10 if q == "low" else -1

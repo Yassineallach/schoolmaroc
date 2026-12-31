@@ -73,7 +73,7 @@ func build(k: Kit, rnd) -> void:
 		_fort(k)
 	for i in 6:
 		var a := TAU * i / 6.0
-		k.balloon(Vector3(cos(a) * 27, 9 + i % 2, sin(a) * 27), [Mats.YELLOW, Mats.EDGE, Mats.BLUE][i % 3])
+		k.mast(Vector3(cos(a) * 27, 9 + i % 2, sin(a) * 27), [Mats.YELLOW, Mats.EDGE, Mats.BLUE][i % 3])
 	_balloons(k, rnd)
 
 func _square(k: Kit) -> void:
@@ -84,7 +84,7 @@ func _square(k: Kit) -> void:
 		for ax in 2:
 			var p := Vector3(s * (HALF - 0.4), 0.35, 0) if ax == 0 else Vector3(0, 0.35, s * (HALF - 0.4))
 			var size := Vector3(0.8, 0.7, HALF * 2) if ax == 0 else Vector3(HALF * 2 - 1.6, 0.7, 0.8)
-			k._mesh(Mats.rbox(size, 0.34), Mats.tex_mat(Mats.stripe_tex(Mats.EDGE, Color.WHITE, 6, true), 0.35, Color.WHITE, true), Transform3D(Basis(), p))
+			k._mesh(Mats.rbox(size, 0.34), Mats.tex_mat(Mats.stripe_tex(Mats.EDGE, Mats.EDGE.darkened(0.3), 6, true), 0.35, Color.WHITE, true), Transform3D(Basis(), p))
 			k._add_shape(k.statics, k._box(size), Transform3D(Basis(), p))
 	for w in walls:
 		_wall(k, w)
@@ -122,7 +122,7 @@ func _fort(k: Kit) -> void:
 	for s in [-1.0, 1.0]:
 		var basis := Basis(Vector3.UP, s * PI / 2.0) * Basis(Vector3.RIGHT, atan2(TALL, run))
 		var xf := Transform3D(basis, Vector3(s * (FORT_FOOT + FORT - 0.2) / 2.0, TALL / 2.0, 0) - basis * Vector3(0, 0.3, 0))
-		k._mesh(Mats.rbox(Vector3(3.6, 0.6, long), 0.2), Mats.relief("slope", Color("ff9ccf"), 0.5), xf)
+		k._mesh(Mats.rbox(Vector3(3.6, 0.6, long), 0.2), Mats.relief("slope", Color("6a5cf0"), 0.5), xf)
 		k._add_shape(k.statics, k._box(Vector3(3.6, 0.6, long)), xf)
 		var wedge := ConvexPolygonShape3D.new()
 		var pts := PackedVector3Array()
@@ -151,13 +151,13 @@ func _turntable(k: Kit) -> void:
 	k.cyl_plat(Vector3(0, -0.5, 0), DISC, 1.0, Color("ffeec4"), Color("ffe2a6"), Mats.BLUE, 64)
 	k.pillar(Vector3.ZERO, 5.0, -1, -20, Mats.BLUE)
 	k.floor_ring(Vector3(0, 0.01, 0), CART_R, 0.5, Color("8fdcff"))
-	k.floor_ring(Vector3(0, 0.01, 0), 8.0, 0.3, Color("ffc9e6"))
+	k.floor_ring(Vector3(0, 0.01, 0), 8.0, 0.3, Color.WHITE)
 	var rim := []
 	for i in 44:
 		var a := TAU * i / 44.0
 		var xf := Transform3D(Basis(Vector3.UP, -a), Vector3(cos(a), 0, sin(a)) * (DISC - 0.45) + Vector3(0, 0.35, 0))
 		var size := Vector3(0.8, 0.75, TAU * (DISC - 0.45) / 44.0 + 0.1)
-		rim.append([Mats.rbox(size, 0.34), xf, Mats.EDGE if i % 2 else Color("fffaf0")])
+		rim.append([Mats.rbox(size, 0.34), xf, Mats.NAVY if i % 4 == 0 else Mats.EDGE])
 		k._add_shape(k.statics, k._box(size), xf)
 	k._mesh(Mats.toy_mesh(rim), Mats.paint())
 	for i in 3:
@@ -346,7 +346,7 @@ func _throw(c: Contestant, v: Vector3) -> void:
 		cool[c] = time + 0.4
 		if c.is_player:
 			Sfx.play("tick", null, 0.7)
-			c.round_ref.announce.emit("+ GET A BALLOON!", Color.WHITE)
+			c.round_ref.announce.emit("+ GET A BOMB!", Color.WHITE)
 		return
 	for s in shots:
 		if s.on:
@@ -384,7 +384,7 @@ func update(t: float, dt: float, rnd) -> void:
 		var r := 1.1 + 0.1 * sin(t * 9.0)
 		target_ring.scale = Vector3(r, 0.5, r)
 	if w and rnd.phase == "play":
-		hud_text = "BALLOONS  %d   ·   SOAKED  %s   ·   %s" % [ammo[w], rnd.tally(), rnd.through_text()]
+		hud_text = "BOMBS  %d   ·   SOAKED  %s   ·   %s" % [ammo[w], rnd.tally(), rnd.through_text()]
 
 func _carry(c: Contestant, dt: float, rnd) -> void:
 	var n: MeshInstance3D = hands[c]

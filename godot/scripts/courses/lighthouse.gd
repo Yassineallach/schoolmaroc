@@ -95,8 +95,8 @@ func build(k: Kit, _round) -> void:
 	for b in belts:
 		k.conveyor(Vector3(0, -0.5, b[0]), Vector3(22, 1, b[1]), Vector2(0, 1), 2.4, Mats.PURPLE)
 	for sx in [-1, 1]:
-		k.bunting(Vector3(sx * 11.6, 5, -10), Vector3(sx * 11.6, 5, -60))
-	var shapes := [_shell(Mats.EDGE, Color("ffd0e4")), _shell(Mats.ORANGE, Color("ffe0b8")), _shell(Mats.PURPLE, Color("e2d4ff"))]
+		k.lamp_line(Vector3(sx * 11.6, 5, -10), Vector3(sx * 11.6, 5, -60))
+	var shapes := [_shell(Mats.EDGE, Color("ff7aac")), _shell(Mats.ORANGE, Color("ffa766")), _shell(Mats.PURPLE, Color("a78bff"))]
 	var patch := Mats.rbox(Vector3(HW * 2, 0.06, SHELTER - 0.4), 0.02)
 	for r in rows.size():
 		for i in rows[r][1].size():

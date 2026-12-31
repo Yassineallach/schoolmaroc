@@ -1,6 +1,6 @@
 extends Course
 ## Chase: wind-up ducks waddle about and run from everybody. Touch one to catch it. Gold ducks are quicker and count three times.
-## Layouts: flower beds with two bars; a wind-up mother goose who runs down whoever takes one of her ducklings; and a picnic where the
+## Layouts: flower beds with two bars; a wind-up mother guard who runs down whoever takes one of her ducklings; and a picnic where the
 ## ducks hide under the tables until somebody jumps on top.
 
 const HALF := 18.0
@@ -14,7 +14,7 @@ const HEARS := 13.0
 const RUSH := 8.4
 const SPRING := 3.6
 const REWIND := 2.8
-var goose := {}               # { "p", "dir": Vector2, "state" (walk, cross, still), "t", "prey", "fast", "node", "key", "bob" }
+var guard := {}               # { "p", "dir": Vector2, "state" (walk, cross, still), "t", "prey", "fast", "node", "key", "bob" }
 var full := {}                # when a racer has a hand free for the next duck
 var landed := {}              # racers who were in the air a moment ago
 const SCARE := 6.0
@@ -29,7 +29,7 @@ var time := 0.0
 func _init() -> void:
 	mode = "points"
 	points_goal = 7
-	points_name = "DUCKS"
+	points_name = "ROVERS"
 	kill_y = -7.0
 	sea_y = -11.0
 	duration = 100.0
@@ -54,54 +54,46 @@ func build(k: Kit, _round) -> void:
 			k.sweeper(Vector3(s * 13.6, 0, -s * 1.0), 3.4, 0.55, Callable(), 1.15 * s, 0.0, 1, 0.32, Mats.RED, 7.0)
 	if layout == 1:
 		k.cyl_plat(Vector3(0, -0.46, 0), 5.2, 1.0, Color("9fe6ff"), Color("c8f4ff"), Mats.BLUE, 40)          # her pond
-		_goose(k)
+		_keeper(k)
 	elif layout == 2:
 		for d in TABLES:
 			_table(k, d)
 	for i in 6:
 		var a := TAU * i / 6.0
-		k.balloon(Vector3(cos(a) * 26, 9 + i % 2, sin(a) * 26), [Mats.YELLOW, Mats.EDGE, Mats.BLUE][i % 3])
-	meshes = [World.pick("props", "duck"), World.pick("props", "duck_gold")]
+		k.mast(Vector3(cos(a) * 26, 9 + i % 2, sin(a) * 26), [Mats.YELLOW, Mats.EDGE, Mats.BLUE][i % 3])
+	meshes = [World.pick("props", "rover"), World.pick("props", "rover_gold")]
 	for i in FLOCK:
-		var node := k.toy("duck")
+		var node := k.toy("rover")
 		k.soft(node)
-		var kn := k.toy("duck_key", Vector3(0, 0.72, -0.6), Color.WHITE, node)
+		var kn := k.toy("rover_fan", Vector3(0, 0.72, -0.6), Color.WHITE, node)
 		ducks.append({"p": Vector2.ZERO, "dir": Vector2.from_angle(randf() * TAU), "gold": false, "wind": 1.0, "away": 0.0, "wander": randf() * TAU, "node": node, "key": kn, "bob": randf() * 9.0, "fast": 0.0})
 		_place(ducks[i], [])
 
-func _goose(k: Kit) -> void:
+func _keeper(k: Kit) -> void:
 	var g := Node3D.new()
-	g.add_child(World.prop("games", "goose"))
-	var key := k.toy("duck_key", Vector3(0, 1.75, -1.0), Color.WHITE, g)
+	g.add_child(World.prop("games", "guard"))
+	var key := k.toy("rover_fan", Vector3(0, 1.75, -1.0), Color.WHITE, g)
 	key.scale = Vector3.ONE * 2.6
 	key.rotation.x = -0.5
 	k.soft(key)
-	goose = {"p": Vector2.ZERO, "dir": Vector2.DOWN, "state": "walk", "t": 0.0, "prey": null, "fast": 0.0, "node": g, "key": key, "bob": 0.0}
-	var body := SphereShape3D.new()
-	body.radius = 1.12
-	var neck := CapsuleShape3D.new()
-	neck.radius = 0.5
-	neck.height = 2.5
-	var top := SphereShape3D.new()
-	top.radius = 0.58
-	var tail := CapsuleShape3D.new()
-	tail.radius = 0.42
-	tail.height = 1.5
-	var wings := BoxShape3D.new()
-	wings.size = Vector3(2.5, 0.9, 1.7)
-	var motion := func(_t: float) -> Transform3D: return _goose_xf()
-	var m := k.mover(g, [{"shape": body, "xf": Transform3D(Basis(), Vector3(0, 1.12, -0.1))}, {"shape": neck, "xf": Transform3D(Basis(), Vector3(0, 2.05, 0.8))}, {"shape": top, "xf": Transform3D(Basis(), Vector3(0, 3.35, 0.85))},
-		{"shape": tail, "xf": Transform3D(Basis(Vector3.RIGHT, -0.75), Vector3(0, 1.5, -1.2))}, {"shape": wings, "xf": Transform3D(Basis(Vector3.RIGHT, 0.42), Vector3(0, 1.45, -0.3))}], motion, {"power": 9.5, "up": 0.5}, {"bounce": 9.5, "push": Vector2.ZERO, "off": Vector3.ZERO, "climb": false})
-	goose.body = m
+	guard = {"p": Vector2.ZERO, "dir": Vector2.DOWN, "state": "walk", "t": 0.0, "prey": null, "fast": 0.0, "node": g, "key": key, "bob": 0.0}
+	var solids := []
+	for b in [[2.3, 1.2, 3.3, 0.9, -0.05], [1.5, 0.85, 1.55, 1.8, -0.1], [0.85, 1.2, 0.85, 2.85, -0.1], [2.36, 0.75, 0.36, 0.72, 1.66]]:
+		var box := BoxShape3D.new()
+		box.size = Vector3(b[0], b[1], b[2])
+		solids.append({"shape": box, "xf": Transform3D(Basis(), Vector3(0, b[3], b[4]))})
+	var motion := func(_t: float) -> Transform3D: return _guard_xf()
+	var m := k.mover(g, solids, motion, {"power": 9.5, "up": 0.5}, {"bounce": 9.5, "push": Vector2.ZERO, "off": Vector3.ZERO, "climb": false})
+	guard.body = m
 	k.add_hazard(motion, [{"c": Vector3(0, 1.4, 0.1), "h": Vector3(1.0, 1.4, 1.3)}], Vector3.ZERO, 30.0)
 
-func _goose_xf() -> Transform3D:
-	var rock: float = sin(goose.bob) * (0.06 + 0.008 * goose.fast)
-	return Transform3D(Basis(Vector3.UP, atan2(goose.dir.x, goose.dir.y)) * Basis(Vector3.BACK, rock), Vector3(goose.p.x, absf(sin(goose.bob)) * 0.02 * goose.fast, goose.p.y))
+func _guard_xf() -> Transform3D:
+	var rock: float = sin(guard.bob) * (0.06 + 0.008 * guard.fast)
+	return Transform3D(Basis(Vector3.UP, atan2(guard.dir.x, guard.dir.y)) * Basis(Vector3.BACK, rock), Vector3(guard.p.x, absf(sin(guard.bob)) * 0.02 * guard.fast, guard.p.y))
 
 ## She waddles about with her ducklings. Whoever takes one of them near her gets chased until her spring has run down.
 func _guard(dt: float, racers: Array, rnd) -> void:
-	var g := goose
+	var g := guard
 	g.t -= dt
 	var want: Vector2 = g.dir
 	var speed := 0.0
@@ -142,17 +134,17 @@ func _guard(dt: float, racers: Array, rnd) -> void:
 ## One of her ducklings is gone: she looks for whoever has it.
 func _rouse(who: Contestant, rnd) -> void:
 	var at := Vector2(who.global_position.x, who.global_position.z)
-	if goose.is_empty() or goose.state == "still" or at.distance_to(goose.p) > HEARS:
+	if guard.is_empty() or guard.state == "still" or at.distance_to(guard.p) > HEARS:
 		return
-	if goose.state != "cross":
-		goose.t = SPRING
-		Sfx.play("quack", Vector3(goose.p.x, 2.5, goose.p.y), 1.0, 0.0, 0.62)
-	elif goose.prey != null and Vector2(goose.prey.global_position.x, goose.prey.global_position.z).distance_to(goose.p) < at.distance_to(goose.p):
+	if guard.state != "cross":
+		guard.t = SPRING
+		Sfx.play("quack", Vector3(guard.p.x, 2.5, guard.p.y), 1.0, 0.0, 0.62)
+	elif guard.prey != null and Vector2(guard.prey.global_position.x, guard.prey.global_position.z).distance_to(guard.p) < at.distance_to(guard.p):
 		return
-	goose.state = "cross"
-	goose.prey = who
+	guard.state = "cross"
+	guard.prey = who
 	if who == rnd.watch:
-		rnd.announce.emit("+SHE IS AFTER YOU!", Mats.RED)
+		rnd.announce.emit("+THE GUARD IS AFTER YOU!", Mats.RED)
 
 func _table(k: Kit, d: Array) -> void:
 	var xf := Transform3D(Basis(Vector3.UP, d[2]), Vector3(d[0], 0, d[1]))
@@ -305,8 +297,8 @@ func _run(d: Dictionary, racers: Array, dt: float) -> void:
 					home = Vector2(q[0], q[1])
 			want = (want + (home - d.p).normalized() * 1.5).normalized()
 	elif layout == 1:
-		if not scared and d.p.distance_to(goose.p) > 3.6:
-			want = (want * 0.6 + (goose.p - d.p).normalized()).normalized()          # back to mother
+		if not scared and d.p.distance_to(guard.p) > 3.6:
+			want = (want * 0.6 + (guard.p - d.p).normalized()).normalized()          # back to mother
 	# ducks keep a little room between them, so that nobody scoops up a whole flock
 	for o in ducks:
 		if o.p != d.p and o.away <= 0.0 and o.p.distance_to(d.p) < 1.7:
@@ -347,7 +339,7 @@ func _run(d: Dictionary, racers: Array, dt: float) -> void:
 	# under a table it ducks its head
 	d.low = move_toward(d.get("low", 1.0), 0.56 if layout == 2 and table_at(d.p, 0.45) >= 0 else 1.0, dt * 5.0)
 	node.scale = Vector3(s * (1.1 - 0.1 * d.low), s * d.low, s * (1.1 - 0.1 * d.low))
-	d.key.rotation.z += dt * (1.0 + 9.0 * d.wind)
+	d.key.rotation.z += dt * (2.0 + 24.0 * d.wind)
 
 func _catch(d: Dictionary, racers: Array, rnd) -> void:
 	if layout == 2 and table_at(d.p, 0.1) >= 0:
@@ -376,7 +368,7 @@ func bot_think(b, dt: float, t: float, think: bool) -> Vector2:
 	var p: Vector3 = b.c.global_position
 	var me := Vector2(p.x, p.z)
 	b.memo.hold = b.memo.get("hold", 0.0) - dt
-	var mine = b.memo.get("duck")
+	var mine = b.memo.get("rover")
 	if think and (mine == null or ducks[mine].away > 0.0 or b.memo.hold <= 0.0):
 		var best = null
 		var cost := INF
@@ -385,8 +377,8 @@ func bot_think(b, dt: float, t: float, think: bool) -> Vector2:
 			if d.away > 0.0:
 				continue
 			var k: float = me.distance_to(d.p) * (0.72 if d.gold else 1.0) + d.wind * 3.0 + randf() * 7.0 * (1.2 - b.p.skill)
-			if layout == 1 and goose.state != "still":
-				k += maxf(0.0, 5.0 - d.p.distance_to(goose.p)) * (1.0 - b.p.aggression)
+			if layout == 1 and guard.state != "still":
+				k += maxf(0.0, 5.0 - d.p.distance_to(guard.p)) * (1.0 - b.p.aggression)
 			if k < cost:
 				cost = k
 				best = i
@@ -397,17 +389,17 @@ func bot_think(b, dt: float, t: float, think: bool) -> Vector2:
 		return b.idle_around(dt, finish_area)
 	var d: Dictionary = ducks[mine]
 	var far: float = me.distance_to(d.p)
-	if layout == 1 and goose.state == "cross":
+	if layout == 1 and guard.state == "cross":
 		# run from her, in a curve, or step out of her way
-		var from: Vector2 = me - goose.p
-		if goose.prey == b.c and from.length() < 9.0:
+		var from: Vector2 = me - guard.p
+		if guard.prey == b.c and from.length() < 9.0:
 			var turn := from.normalized().rotated((0.75 if b.c.cid % 2 else -0.75) * b.p.skill)
 			for ax in 2:
 				if absf(me[ax]) > HALF - 4.0 and turn[ax] * me[ax] > 0.0:
 					turn[ax] = -turn[ax]
 			return turn.normalized()
-		if from.length() < 5.0 and from.normalized().dot(goose.dir) > 0.6 and b.p.skill > 0.3:
-			var by: Vector2 = goose.dir.orthogonal()
+		if from.length() < 5.0 and from.normalized().dot(guard.dir) > 0.6 and b.p.skill > 0.3:
+			var by: Vector2 = guard.dir.orthogonal()
 			return by * signf(by.dot(from) + 0.001)
 	elif layout == 2:
 		return _to_table(b, d, me, p, t, think)

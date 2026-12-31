@@ -11,7 +11,7 @@ func arrange() -> void:
 	mode = "race"
 	finish_z = -178.0
 	finish_min_y = 5.0
-	time_limit = 150.0
+	time_limit = 180.0
 	flyover = [Vector3(0, 20, -196), Vector3(14, 18, -150), Vector3(-14, 14, -100), Vector3(10, 12, -50), Vector3(0, 8, 16)]
 	checkpoints = [
 		{"test": func(p: Vector3) -> bool: return p.z < -70 and p.y > -2, "spawn": {"x": [-7, 7], "y": 1.2, "z": [-72, -76]}},
@@ -50,11 +50,17 @@ func build(k: Kit, _round) -> void:
 		k.wall(Vector3(sx * 10.2, 3.4, -151), Vector3(0.6, 7.0, 40), Mats.YELLOW)
 	k.pillar(Vector3(0, 0, -150), 1.6, 2, -22)
 	var up := Vector3(0, 1.6, 0)
-	var lanes := [-7.2, -2.4, 2.4, 7.2]
+	var lanes := [-6.6, 0.0, 6.6]
 	for i in lanes.size():
 		k.roller(Vector3(lanes[i], 6.0, -171) + up, Vector3(lanes[i], 0.0, -131.5) + up, 1.6, 8.5 + (i % 2) * 1.2, i * 13.0, 1.1, Mats.RED if i % 2 else Mats.ORANGE)
 	k.plat(Vector3(0, 0.03, -130.6), Vector3(19, 0.1, 1.6), Color("4b3a78"), Color("4b3a78"), Color("4b3a78"), "")
-	finish_zone(k, -171, 6, 24, 24, -178)
+	# revolving doors up there, a way down between walls, and three more rows of doors
+	var tr := Track.new(k, self, Vector3(0, 6, -171))
+	Stretch.turnstiles(tr, 2, "mint")
+	Stretch.slalom(tr, 4, 5.0, "pink")
+	tr.save(7.0)
+	_lay_doors(k, tr, [3, 2, 2], "blue")
+	tr.finish()
 
 func update(_t: float, dt: float, rnd) -> void:
 	for r in rows:
@@ -99,9 +105,9 @@ func _nav() -> void:
 		{"p": Vector3(0, 0, -76), "w": 1.6},
 		{"p": Vector3(0, 0, -98), "w": 1.0},
 		{"p": Vector3(0, 0, -119), "w": 1.0},
-		{"p": Vector3(0, 0, -127), "w": 6, "lanes": [-5, 0, 5]},
-		{"p": Vector3(0, 3, -150), "w": 6, "lanes": [-5, 0, 5], "dodge": true},
-		{"p": Vector3(0, 6, -172), "w": 6, "lanes": [-5, 0, 5], "dodge": true},
+		{"p": Vector3(0, 0, -127), "w": 6, "lanes": [-3.3, 3.3]},
+		{"p": Vector3(0, 3, -150), "w": 6, "lanes": [-3.3, 3.3], "dodge": true},
+		{"p": Vector3(0, 6, -170.4), "w": 6, "lanes": [-3.3, 3.3], "dodge": true},
 		{"p": Vector3(0, 6, -181), "w": 6, "final": true},
 		{"p": Vector3(0, 6, -186), "w": 7},
 	])
@@ -121,7 +127,7 @@ func _lay_doors(k: Kit, tr: Track, real: Array, tint: String) -> void:
 	tr.rails(long, 23.0)
 
 ## A slope with balls rolling down its lanes: against the racers on the way up, from behind on the way down.
-func _lay_balls(k: Kit, tr: Track, long: float, up: float, speed: float, lanes := [-7.2, -2.4, 2.4, 7.2]) -> void:
+func _lay_balls(k: Kit, tr: Track, long: float, up: float, speed: float, lanes := [-6.6, 0.0, 6.6]) -> void:
 	var top := Vector3(0, tr.y + maxf(up, 0.0) + 1.6, tr.z - (long if up > 0.0 else 0.0))
 	var low := Vector3(0, tr.y + minf(up, 0.0) + 1.6, tr.z - (0.0 if up > 0.0 else long))
 	var from := tr.y
@@ -131,8 +137,9 @@ func _lay_balls(k: Kit, tr: Track, long: float, up: float, speed: float, lanes :
 	for i in lanes.size():
 		var off := Vector3(lanes[i], 0, 0)
 		k.roller(top + off, low + off + (low - top).normalized() * -1.5, 1.6, speed + (i % 2) * 1.1, i * 13.0, 1.1, Mats.RED if i % 2 else Mats.ORANGE)
+	var between := range(lanes.size() - 1).map(func(i: int) -> float: return (lanes[i] + lanes[i + 1]) / 2.0)
 	for f in [0.66, 0.33, 0.0]:
-		nav.append({"p": Vector3(0, lerpf(from, tr.y, 1.0 - f), tr.z + long * f), "w": 6.0, "lanes": [-5, 0, 5], "dodge": true})
+		nav.append({"p": Vector3(0, lerpf(from, tr.y, 1.0 - f), tr.z + long * f), "w": 6.0, "lanes": between, "dodge": true})
 
 ## Two ways with a fan between them that blows both off, doors, a short climb, and two more walls of doors up there.
 func _crosswinds(k: Kit) -> void:
@@ -155,6 +162,9 @@ func _crosswinds(k: Kit) -> void:
 	_lay_balls(k, tr, 30.0, 4.4, 8.0, [-6.6, 0.0, 6.6])
 	tr.save(7.0)
 	_lay_doors(k, tr, [3, 2], "blue")
+	Stretch.belts(tr, 4)
+	Stretch.slalom(tr, 4, 5.0, "blue")
+	Stretch.turnstiles(tr, 2, "gold")
 	tr.finish()
 
 ## Up between the balls first, doors on the high floor, a windy way that swings from side to side, and down with the balls.
@@ -177,4 +187,8 @@ func _ball_alley(k: Kit) -> void:
 	tr.save(7.0)
 	tr.plate(5.0, 20, "mint")
 	_lay_balls(k, tr, 30.0, -4.0, 9.6)
+	Stretch.turnstiles(tr, 2, "blue")
+	Stretch.traffic(tr, 5, "mint")
+	tr.save(7.0)
+	_lay_doors(k, tr, [2, 2], "pink")
 	tr.finish()

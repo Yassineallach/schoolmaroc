@@ -21,7 +21,7 @@ func arrange() -> void:
 	sea_y = -10.0
 	finish_z = -142.0
 	finish_min_y = 5.0
-	time_limit = 150.0
+	time_limit = 180.0
 	flyover = [Vector3(0, 22, -158), Vector3(16, 18, -112), Vector3(-16, 13, -66), Vector3(12, 11, -30), Vector3(0, 8, 16)]
 	checkpoints = [
 		{"test": func(p: Vector3) -> bool: return p.z < -39 and p.y > -2, "spawn": {"x": [-7, 7], "y": 1.2, "z": [-41, -45]}},
@@ -45,17 +45,24 @@ func build(k: Kit, _round) -> void:
 	k.plat(Vector3(0, -0.5, -78.3), Vector3(20, 1, 9.6), Color("fff0c4"), Color("ffe08a"), Mats.ORANGE)
 	k.pillar(Vector3(0, 0, -78.3), 1.4, -1, -22, Mats.ORANGE)
 	for x in [-7.5, 0.0, 7.5]:
-		k.bounce_pad(Vector3(x, 0.05, -81.2), Vector2(5.6, 3.2), 18.0, Vector2(0, -2.5))
+		k.bounce_pad(Vector3(x, 0.0, -81.0), Vector2(5.6, 3.2), 18.0, Vector2(0, -2.5))
 	k.plat(Vector3(0, 3.1, -89.1), Vector3(22, 1, 9.0), Color("e9e1ff"), Color("d4c6ff"), Mats.PURPLE)
 	k.pillar(Vector3(-6, 0, -89.8), 1.0, 2.6, -22, Mats.PURPLE)
 	k.pillar(Vector3(6, 0, -89.8), 1.0, 2.6, -22, Mats.PURPLE)
 	for r in shoals.size():
 		_row_of_fish(k, r)
 	k.arch(Vector3(0, 0, -47.8), 17, Mats.MINT)
-	finish_zone(k, -133.2, 7.0, 24, 18, finish_z)
+	# the dock behind them, and out to sea again
+	var tr := Track.new(k, self, Vector3(0, 7, -133.2))
+	Stretch.belts(tr, 4)
+	_lay_fish(k, tr, [[[-9.0, -3.0, 3.0, 9.0], 0.0, -0.4], [[-7.5, 0.0, 7.5], 2.4, -0.6], [[-9.0, -3.0, 3.0, 9.0], 0.0, -0.6], [[-7.5, 0.0, 7.5], 2.4, -0.6], [[-9.0, -3.0, 3.0, 9.0], 0.0, -0.6], [[-7.5, 0.0, 7.5], 2.8, -0.6]])
+	Stretch.wave(tr, 7)
+	_lay_fish(k, tr, [[[-8.0, 0.0, 8.0], 2.6, 0.0], [[-9.0, -3.0, 3.0, 9.0], 0.0, 0.3], [[-8.0, 0.0, 8.0], 2.6, 0.3], [[-9.0, -3.0, 3.0, 9.0], 0.0, 0.3]])
+	Stretch.lifts(tr)
+	tr.finish()
 
 func _row_of_fish(k: Kit, r: int) -> void:
-	var skins := [Color("ffd23f"), Color("ff8ec2"), Color("7fdcff"), Color("8ff0c4")]
+	var skins := [Mats.YELLOW, Mats.EDGE, Mats.BLUE, Mats.MINT]
 	var row := []
 	var xs: Array = shoals[r][2]
 	for i in xs.size():
@@ -87,7 +94,7 @@ func update(_t: float, dt: float, rnd) -> void:
 			match f.state:
 				"up":
 					if f.riders > 0:
-						f.sink += dt * (0.75 + 0.3 * minf(f.riders, 4.0))
+						f.sink += dt * (0.75 + 0.2 * minf(f.riders, 4.0))
 						if f.sink > FLAT:
 							f.state = "dive"
 							f.t = 0.0
@@ -165,26 +172,30 @@ func _lay_fish(k: Kit, tr: Track, plan: Array, step := 5.8) -> void:
 		shoals.append([tr.z - 3.9 - i * step, tr.y, plan[i][0], plan[i][1]])
 		_row_of_fish(k, shoals.size() - 1)
 		nav.append(_fish_node(shoals.size() - 1))
-	tr.z -= 3.9 + (plan.size() - 1) * step + 3.3
+	tr.z -= 3.9 + (plan.size() - 1) * step + 3.35
 
 ## Up a stair of fish to a high island, on up, and down again on wide-swimming ones.
 func _stair_school(k: Kit) -> void:
 	var tr := Track.new(k, self)
 	var four := [-9.0, -3.0, 3.0, 9.0]
 	var three := [-7.0, 0.0, 7.0]
-	_lay_fish(k, tr, [[four, 0.0, 0.1], [three, 0.0, 0.5], [four, 0.0, 0.5], [three, 1.6, 0.5], [four, 0.0, 0.5]])
-	tr.y += 0.3
+	_lay_fish(k, tr, [[four, 0.0, 0.1], [three, 0.0, 0.25], [four, 0.0, 0.25], [four, 0.0, 0.25]])
+	tr.y += 0.1
 	tr.save(7.0)
 	tr.plate(9.0, 20, "mint", 0.0, "pad", 2.0)
-	k.sweeper(Vector3(0, tr.y, tr.z + 4.5), 8.0, 0.6, Callable(), 1.3, 0.0, 1, 0.38, Mats.HOT, 7.0)
+	k.sweeper(Vector3(0, tr.y, tr.z + 4.5), 6.4, 0.6, Callable(), 1.2, 0.0, 1, 0.38, Mats.HOT, 5.0)
 	tr.go(4.5, 2.0, 0.0, {"lanes": [-6.0, -3.0, 3.0, 6.0]})
-	_lay_fish(k, tr, [[three, 0.0, 0.3], [three, 2.0, 0.5], [four, 0.0, 0.5], [three, 2.4, 0.5]])
-	tr.y += 0.3
+	_lay_fish(k, tr, [[four, 0.0, 0.2], [three, 1.6, 0.3], [four, 0.0, 0.3]])
+	tr.y += 0.1
 	tr.save(7.0)
 	tr.plate(9.0, 20, "gold", 0.0, "pad", 2.0)
-	_lay_fish(k, tr, [[three, 2.6, -0.4], [three, 2.6, -0.6], [four, 0.0, -0.6], [three, 2.8, -0.6], [three, 2.8, -0.6], [four, 0.0, -0.6]], 6.0)
+	_lay_fish(k, tr, [[four, 0.0, -0.2], [three, 1.8, -0.5], [four, 0.0, -0.5], [three, 1.8, -0.5]])
 	tr.y -= 0.2
-	tr.save(7.0)
+	Stretch.lifts(tr, "pink")
+	Stretch.discs(tr, 4)
+	_lay_fish(k, tr, [[four, 0.0, 0.0], [three, 1.8, -0.4], [four, 0.0, -0.4], [three, 1.8, -0.4]])
+	Stretch.traffic(tr, 5)
+	_lay_fish(k, tr, [[four, 0.0, 0.1], [three, 1.6, 0.2], [four, 0.0, 0.2]])
 	tr.finish()
 
 ## Two channels side by side: many quiet fish on the left, on the right fewer that swim about but save a row.
@@ -196,9 +207,9 @@ func _two_channels(k: Kit) -> void:
 	# in the middle of the water a floor with belts that pull to the sides
 	tr.plate(3.0, 20, "mint")
 	for s in [-1.0, 1.0]:
-		k.conveyor(Vector3(s * 5.0, tr.y - 0.5, tr.z - 5.0), Vector3(10, 1, 10), Vector2(s, 0), 2.6, Mats.PURPLE if s < 0 else Mats.BLUE)
+		k.conveyor(Vector3(s * 5.0, tr.y - 0.5, tr.z - 5.0), Vector3(10, 1, 10), Vector2(s, 0), 1.8, Mats.PURPLE if s < 0 else Mats.BLUE)
 	k.pillar(Vector3(0, 0, tr.z - 5.0), 1.6, -1.0, -22, Mats.PURPLE)
-	k.sweeper(Vector3(0, tr.y, tr.z - 5.0), 8.8, 0.6, Callable(), -1.35, 0.0, 2, 0.38, Mats.RED, 7.0)
+	k.sweeper(Vector3(0, tr.y, tr.z - 5.0), 8.8, 0.6, Callable(), -1.35, 0.0, 1, 0.38, Mats.RED, 7.0)
 	nav.append({"p": Vector3(0, 0, tr.z - 5.0), "w": 1.0, "lanes": [-4.5, 4.5]})
 	tr.z -= 10.0
 	tr.plate(3.0, 20, "mint")
@@ -209,5 +220,10 @@ func _two_channels(k: Kit) -> void:
 	tr.save(7.0)
 	tr.plate(8.0, 22, "lilac", 0.0, "pad", 5.0)
 	_lay_fish(k, tr, [[both, 0.0, 0.2], [[-7.0, 0.0, 7.0], 1.8, 0.4], [both, 0.0, 0.4], [[-7.0, 0.0, 7.0], 1.8, 0.4], [both, 0.0, 0.4]])
+	tr.y += 0.3
+	Stretch.wave(tr, 8, [Mats.EDGE, Mats.ORANGE, Mats.PURPLE])
+	_lay_fish(k, tr, [[[-8.0, 0.0, 8.0], 2.4, 0.0], [both, 0.0, 0.0], [[-7.0, 0.0, 7.0], 2.6, 0.0], [both, 0.0, 0.0], [[-7.0, 0.0, 7.0], 2.6, 0.0]])
+	Stretch.belts(tr, 4, [Mats.PURPLE, Mats.BLUE, Mats.ORANGE], 3.0)
+	_lay_fish(k, tr, [[both, 0.0, 0.0], [[-7.0, 0.0, 7.0], 1.8, 0.4], [both, 0.0, 0.4]])
 	tr.y += 0.3
 	tr.finish()

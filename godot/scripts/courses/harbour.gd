@@ -38,8 +38,8 @@ func arrange() -> void:
 func build(k: Kit, _round) -> void:
 	for s in [-1, 1]:
 		k.bleachers(Vector3(0, -2, s * 19), 0.0 if s < 0 else PI, 28)
-		k.balloon(Vector3(s * 25, 8, -6), G.COLORS.team_a if s < 0 else G.COLORS.team_b)
-		k.balloon(Vector3(s * 25, 9, 6), G.COLORS.team_a if s < 0 else G.COLORS.team_b)
+		k.mast(Vector3(s * 25, 8, -6), G.COLORS.team_a if s < 0 else G.COLORS.team_b)
+		k.mast(Vector3(s * 25, 9, 6), G.COLORS.team_a if s < 0 else G.COLORS.team_b)
 	var sign_maker: GDScript = load("res://scripts/courses/tussle.gd")
 	for team in 2:
 		signs.append(Mats.tex_mat(sign_maker._sign_tex(team), 0.55))

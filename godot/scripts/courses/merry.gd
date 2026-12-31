@@ -1,7 +1,7 @@
 extends Course
 ## Rhythm: musical chairs on a carousel. While the organ plays the floor turns and two long arms sweep over it.
-## When the music stops, seahorses pop up. One racer each, and there are always fewer than racers.
-## Layout 1: two rings that turn against each other. Layout 2: the seahorses run off when the music stops.
+## When the music stops, hover bikes pop up. One racer each, and there are always fewer than racers.
+## Layout 1: two rings that turn against each other. Layout 2: the bikes drive off when the music stops.
 
 const R := 13.2
 const CORE := 1.7
@@ -50,9 +50,9 @@ func build(k: Kit, _round) -> void:
 	k.pillar(Vector3.ZERO, 3.4, -2.6, -20, Mats.PURPLE)
 	for s in [-1, 1]:
 		k.bleachers(Vector3(s * (R + 8), -2, 2), -PI / 2 * s, 20)
-		k.balloon(Vector3(s * 18, 9, -9), [Mats.YELLOW, Mats.EDGE][(s + 1) / 2])
-		k.balloon(Vector3(s * 20, 7, 12), [Mats.BLUE, Mats.MINT][(s + 1) / 2])
-	herd = _crowd(k, _seahorse(), 32, true)
+		k.mast(Vector3(s * 18, 9, -9), [Mats.YELLOW, Mats.EDGE][(s + 1) / 2])
+		k.mast(Vector3(s * 20, 7, 12), [Mats.BLUE, Mats.MINT][(s + 1) / 2])
+	herd = _crowd(k, _bike(), 32, true)
 	spots = _crowd(k, Mats.toy_mesh([[Mats.tube(1.25, 1.25, 0.05, 28), Transform3D(), Color("ffe27a")], [Mats.tube(0.95, 0.95, 0.07, 26), Transform3D(), Color("fffbe6")]]), 32, false)
 	notes = _crowd(k, _note(), 14, true)
 
@@ -64,13 +64,13 @@ func _crowd(k: Kit, mesh: Mesh, n: int, tinted: bool) -> MultiMesh:
 	mm.instance_count = n
 	for i in n:
 		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.001), Vector3(0, -30, 0)))
-		mm.set_instance_color(i, [Color("ff9ccb"), Color("8cc8ff"), Color("ffdf6b"), Color("86efc0"), Color("c3a8ff"), Color("ffb27d")][i % 6] if tinted else Color.WHITE)
+		mm.set_instance_color(i, [Mats.EDGE, Mats.BLUE, Mats.YELLOW, Mats.MINT, Mats.PURPLE, Mats.RED][i % 6] if tinted else Color.WHITE)
 	var mi := MultiMeshInstance3D.new()
 	mi.multimesh = mm
 	mi.material_override = Mats.paint()
 	mi.custom_aabb = AABB(Vector3(-R - 2, -2, -R - 2), Vector3(R + 2, 7, R + 2) * 2.0)
 	k.root.add_child(mi)
-	k.soft(mi)                        # whoever touches a free seahorse sits on it
+	k.soft(mi)                        # whoever touches a free bike sits on it
 	return mm
 
 ## A slice of a flat ring, for the painted floor.
@@ -97,10 +97,10 @@ func _floor(k: Kit) -> void:
 	for i in 16:
 		var a := TAU * i / 16.0
 		var b := TAU * (i + 1) / 16.0
-		parts.append([_slice(0.0, 6.4, a, b), Transform3D(), Color("fff1d8") if i % 2 else Color("ffcfe4")])
-		parts.append([_slice(6.4, 7.0, a, b), Transform3D(), Color("ffd45e")])
-		parts.append([_slice(7.0, R, a, b), Transform3D(), Color("d9ccff") if i % 2 else Color("fff1d8")])
-	parts.append([Mats.tube(R * 0.55, R * 0.96, 1.9, 48), Transform3D(Basis(), Vector3(0, -1.5, 0)), Color("8a5be8")])
+		parts.append([_slice(0.0, 6.4, a, b), Transform3D(), Color("ff8a2b") if i % 2 else Color("ff6f2e")])
+		parts.append([_slice(6.4, 7.0, a, b), Transform3D(), Color.WHITE])
+		parts.append([_slice(7.0, R, a, b), Transform3D(), Color("5146c4") if i % 2 else Color("6a5cf0")])
+	parts.append([Mats.tube(R * 0.55, R * 0.96, 1.9, 48), Transform3D(Basis(), Vector3(0, -1.5, 0)), Mats.NAVY])
 	parts.append([Mats.tube(R, R, 0.52, 64), Transform3D(Basis(), Vector3(0, -0.265, 0)), Color("ffc93d")])
 	for i in 32:
 		var a := TAU * i / 32.0
@@ -132,19 +132,19 @@ func _two_rings(k: Kit) -> void:
 			var a := TAU * i / n
 			var b := TAU * (i + 1) / n
 			if ring == 0:
-				parts.append([_slice(0.0, SEAM - 0.45, a, b), Transform3D(), Color("fff1d8") if i % 2 else Color("8fe6c8")])
-				parts.append([_slice(SEAM - 0.45, SEAM - 0.05, a, b), Transform3D(), Color("ffd45e")])
+				parts.append([_slice(0.0, SEAM - 0.45, a, b), Transform3D(), Color("12a98b") if i % 2 else Color("1fc7a4")])
+				parts.append([_slice(SEAM - 0.45, SEAM - 0.05, a, b), Transform3D(), Color.WHITE])
 			else:
 				parts.append([_slice(SEAM + 0.05, SEAM + 0.45, a, b), Transform3D(), Mats.EDGE])
-				parts.append([_slice(SEAM + 0.45, R, a, b), Transform3D(), Color("d9ccff") if i % 2 else Color("fff1d8")])
+				parts.append([_slice(SEAM + 0.45, R, a, b), Transform3D(), Color("5146c4") if i % 2 else Color("6a5cf0")])
 				# arrows show which way it runs
 				if i % 5 == 0:
 					for s in [-1.0, 1.0]:
 						parts.append([Mats.rbox(Vector3(1.5, 0.04, 0.4), 0.02), Transform3D(Basis(Vector3.UP, -a) * Basis(Vector3.UP, s * 0.7 + PI / 2), Vector3(cos(a + 0.05), 0, sin(a + 0.05)) * (10.2 + s * 0.48) + Vector3(0, 0.0, 0)), Mats.YELLOW])
 		if ring == 0:
-			parts.append([Mats.tube(SEAM - 0.05, SEAM - 0.05, 0.5, 48), Transform3D(Basis(), Vector3(0, -0.26, 0)), Color("36c79a")])
+			parts.append([Mats.tube(SEAM - 0.05, SEAM - 0.05, 0.5, 48), Transform3D(Basis(), Vector3(0, -0.26, 0)), Color("0f8f78")])
 		else:
-			parts.append([Mats.tube(R * 0.55, R * 0.96, 1.9, 48), Transform3D(Basis(), Vector3(0, -1.5, 0)), Color("8a5be8")])
+			parts.append([Mats.tube(R * 0.55, R * 0.96, 1.9, 48), Transform3D(Basis(), Vector3(0, -1.5, 0)), Mats.NAVY])
 			parts.append([Mats.tube(R, R, 0.52, 64), Transform3D(Basis(), Vector3(0, -0.29, 0)), Color("ffc93d")])
 			for i in 32:
 				var a := TAU * i / 32.0
@@ -174,7 +174,7 @@ func _two_rings(k: Kit) -> void:
 ## The column in the middle is an organ with a striped roof on top, high above everybody.
 func _core(k: Kit) -> void:
 	var gold := Color("ffc93d")
-	var parts := [[Mats.tube(CORE, CORE, 1.5, 28), Transform3D(Basis(), Vector3(0, 0.75, 0)), Color("8a5be8")], [Mats.tube(CORE + 0.12, CORE + 0.12, 0.26, 28), Transform3D(Basis(), Vector3(0, 1.5, 0)), gold], [Mats.tube(0.62, 0.62, 8.2, 18), Transform3D(Basis(), Vector3(0, 5.2, 0)), Color("fffaf0")]]
+	var parts := [[Mats.tube(CORE, CORE, 1.5, 28), Transform3D(Basis(), Vector3(0, 0.75, 0)), Mats.NAVY], [Mats.tube(CORE + 0.12, CORE + 0.12, 0.26, 28), Transform3D(Basis(), Vector3(0, 1.5, 0)), gold], [Mats.tube(0.62, 0.62, 8.2, 18), Transform3D(Basis(), Vector3(0, 5.2, 0)), Color("fffaf0")]]
 	for i in 14:
 		var a := TAU * i / 14.0
 		var h := 1.7 + 0.85 * absf(sin(a * 1.5))
@@ -205,29 +205,24 @@ func _arms(k: Kit) -> void:
 	k.mover(g, cols, motion, {"power": 4.6, "up": 0.65})
 	k.add_hazard(motion, boxes, Vector3.ZERO, R + 4.0, true)
 
-static func _seahorse() -> ArrayMesh:
-	var skin := Color("ffffff")
-	var fin := Color("ff8fc0")
-	var parts := []
-	# an S from the curled tail to the neck
-	for i in 13:
-		var u := i / 12.0
-		var a := lerpf(-2.6, 1.05, u)
-		var at := Vector3(0, 0.34 + u * 1.25, 0.1 + sin(a) * 0.34) if u > 0.25 else Vector3(0, 0.3 + 0.1 * sin(u * 12.0), 0.28 - u * 1.9)
-		parts.append([Mats.ball(lerpf(0.16, 0.46, minf(1.0, u * 1.6)) if u < 0.75 else lerpf(0.46, 0.3, (u - 0.75) * 4.0), 14), Transform3D(Basis(), at), skin])
-	parts.append([Mats.ball(0.4, 16), Transform3D(Basis.from_scale(Vector3(0.9, 0.95, 1.1)), Vector3(0, 1.95, 0.5)), skin])
-	parts.append([Mats.tube(0.19, 0.13, 0.5, 12), Transform3D(Basis(Vector3.RIGHT, PI / 2.0 + 0.15), Vector3(0, 1.86, 1.0)), skin])
-	parts.append([Mats.ball(0.18, 10), Transform3D(Basis(), Vector3(0, 1.82, 1.24)), skin])
+## A hover bike: hull, dark belly, saddle with a back rest, handlebar and a tall antenna to find it by.
+static func _bike() -> ArrayMesh:
+	var skin := Color.WHITE
+	var steel := Color("c9d3f5")
+	var parts := [[Mats.rbox(Vector3(0.78, 0.46, 1.9), 0.2), Transform3D(Basis(), Vector3(0, 0.62, 0.02)), skin],
+		[Mats.rbox(Vector3(0.58, 0.3, 1.6), 0.12), Transform3D(Basis(), Vector3(0, 0.36, 0.02)), Mats.NAVY],
+		[Mats.rbox(Vector3(0.62, 0.42, 0.9), 0.18), Transform3D(Basis(Vector3.RIGHT, 0.35), Vector3(0, 0.78, 0.82)), skin],
+		[Mats.rbox(Vector3(0.46, 0.1, 0.12), 0.04), Transform3D(Basis(), Vector3(0, 0.74, 1.27)), Color("fff6c2")],
+		[Mats.rbox(Vector3(0.62, 0.2, 0.95), 0.09), Transform3D(Basis(), Vector3(0, 0.92, -0.38)), Mats.NAVY],
+		[Mats.rbox(Vector3(0.56, 0.52, 0.16), 0.07), Transform3D(Basis(Vector3.RIGHT, -0.2), Vector3(0, 1.12, -0.92)), Mats.NAVY],
+		[Mats.tube(0.06, 0.06, 0.62, 8), Transform3D(Basis(Vector3.RIGHT, -0.3), Vector3(0, 1.14, 0.62)), steel],
+		[Mats.tube(0.06, 0.06, 0.96, 8), Transform3D(Basis(Vector3.BACK, PI / 2.0), Vector3(0, 1.42, 0.54)), steel],
+		[Mats.tube(0.045, 0.045, 1.7, 6), Transform3D(Basis(), Vector3(0, 2.05, -0.98)), steel],
+		[Mats.rbox(Vector3(0.05, 0.32, 0.5), 0.02), Transform3D(Basis(), Vector3(0, 2.72, -1.24)), skin]]
 	for s in [-1.0, 1.0]:
-		parts.append([Mats.ball(0.1, 10), Transform3D(Basis.from_scale(Vector3(0.6, 1.3, 1)), Vector3(s * 0.33, 2.05, 0.68)), Color("2a1f4d")])
-		parts.append([Mats.ball(0.36, 12), Transform3D(Basis(Vector3.BACK, -s * 0.5) * Basis.from_scale(Vector3(0.25, 0.7, 1.0)), Vector3(s * 0.46, 1.1, -0.05)), fin])
-	for i in 3:
-		parts.append([Mats.tube(0.12, 0.02, 0.36, 8), Transform3D(Basis(Vector3.RIGHT, -0.35 + i * 0.35), Vector3(0, 2.38 - absf(i - 1.0) * 0.05, 0.34 + i * 0.16)), Color("ffc93d")])
-	# saddle and the candy pole
-	parts.append([Mats.ball(0.5, 16), Transform3D(Basis.from_scale(Vector3(1.05, 0.34, 1.0)), Vector3(0, 0.94, -0.42)), Color("ff4d6d")])
-	parts.append([Mats.ball(0.2, 10), Transform3D(Basis.from_scale(Vector3(2.0, 0.9, 0.7)), Vector3(0, 1.1, -0.86)), Color("ffc93d")])
-	for i in 5:
-		parts.append([Mats.tube(0.09, 0.09, 0.62, 8), Transform3D(Basis(), Vector3(0, 0.31 + i * 0.62, -0.02)), Color("fffaf0") if i % 2 else Color("ffc93d")])
+		parts.append([Mats.tube(0.09, 0.09, 0.24, 8), Transform3D(Basis(Vector3.BACK, PI / 2.0), Vector3(s * 0.5, 1.42, 0.54)), Mats.NAVY])
+		parts.append([Mats.tube(0.34, 0.28, 0.16, 16), Transform3D(Basis(), Vector3(0, 0.16, s * 0.56)), Color("7ff0ff")])
+		parts.append([Mats.rbox(Vector3(0.06, 0.12, 1.2), 0.03), Transform3D(Basis(), Vector3(s * 0.4, 0.62, -0.1)), Color("fff6c2")])
 	return Mats.toy_mesh(parts)
 
 static func _note() -> ArrayMesh:

@@ -5,7 +5,7 @@ extends Course
 const FLOORS := 4
 const DROP := 6.4                 # from one floor to the next
 const RINGS := 9
-const PETALS := [Color("ff8fc0"), Color("8fc4ff"), Color("ffb45c"), Color("c0a2ff"), Color("7fe0c4"), Color("ff8f8f"), Color("ffe07a")]
+const PETALS := [Color("ff3f86"), Color("2f86ff"), Color("ff8a2b"), Color("7d5cff"), Color("14b894"), Color("ff4b52"), Color("ffc21f")]
 const STEP := 0.7                 # one terrace of the hill
 
 var arena: HexArena
@@ -22,14 +22,14 @@ func build(k: Kit, _round) -> void:
 	arena = HexArena.new(k, [_floors, _blossoms, _hill][layout].call(), RINGS, 1.1)
 	k.bleachers(Vector3(0, -2, -34), 0.0, 22)
 	k.bleachers(Vector3(0, -2, 34), PI, 22)
-	var cols := [Color("ff6fae"), Color("ffd23f"), Color("4cc9f0")]
+	var cols := [Mats.EDGE, Color("ffd23f"), Color("4cc9f0")]
 	for i in 6:
 		var a := TAU * i / 6.0
-		k.balloon(Vector3(cos(a) * 32, 8, sin(a) * 32), cols[i % 3])
+		k.mast(Vector3(cos(a) * 32, 8, sin(a) * 32), cols[i % 3])
 	finish_area = {"x": [-6.0, 6.0], "z": [-6.0, 6.0]}
 
 func _floors() -> Array:
-	return range(FLOORS).map(func(i): return {"y": -DROP * i, "color": [Color("ffb84d"), Color("7c9cff"), Color("6fe0a8"), Color("ff8fc0")][i]})
+	return range(FLOORS).map(func(i): return {"y": -DROP * i, "color": [Color("ff8a2b"), Color("3f7bff"), Color("17bf8e"), Color("ff3f86")][i]})
 
 ## Seven blossoms: five cells across, their middles six cells apart, so one cell between two of them is the stem.
 static func heart(i: int) -> Vector2i:
@@ -64,12 +64,12 @@ static func rise(c: Vector2i) -> float:
 
 func _hill() -> Array:
 	var gold := func(shift: int) -> Callable: return func(c: Vector2i) -> bool: return posmod(c.x + 3 * c.y + shift, 7) == 0
-	var tones := [Color("ff9a94"), Color("ffb7a6"), Color("ffd6c2"), Color("fff1e2")]
+	var tones := [Color("ff3f5e"), Color("ff6340"), Color("ff8a2b"), Color("ffb52b")]
 	return [{"y": 0.0, "color": Color("ffb7a6"), "lift": rise, "gold": gold.call(0), "tone": func(c: Vector2i) -> Color: return tones[roundi(rise(c) / STEP)]},
-		{"y": -DROP, "color": Color("a58cff"), "lift": func(c: Vector2i) -> float: return STEP * (2.0 if HexArena.ring_of(c) >= 7 else (1.0 if HexArena.ring_of(c) >= 5 else 0.0)),
-			"tone": func(c: Vector2i) -> Color: return Color("d6c8ff") if HexArena.ring_of(c) >= 7 else (Color("bba8ff") if HexArena.ring_of(c) >= 5 else Color("9d86f7"))},
-		{"y": -DROP * 2.0, "color": Color("6fd8e0"), "gold": gold.call(3)},
-		{"y": -DROP * 3.0, "color": Color("7fe08f"), "cells": HexArena.disc(RINGS - 1)}]
+		{"y": -DROP, "color": Color("6a5cf0"), "lift": func(c: Vector2i) -> float: return STEP * (2.0 if HexArena.ring_of(c) >= 7 else (1.0 if HexArena.ring_of(c) >= 5 else 0.0)),
+			"tone": func(c: Vector2i) -> Color: return Color("8f7bff") if HexArena.ring_of(c) >= 7 else (Color("7560f5") if HexArena.ring_of(c) >= 5 else Color("5a49d8"))},
+		{"y": -DROP * 2.0, "color": Color("17b6d0"), "gold": gold.call(3)},
+		{"y": -DROP * 3.0, "color": Color("2fbf6a"), "cells": HexArena.disc(RINGS - 1)}]
 
 func spawns(n: int) -> Array:
 	if layout == 1:

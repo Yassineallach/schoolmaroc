@@ -42,15 +42,15 @@ const RIVALS := [
 
 ## One theme a week, in turn. `from`: the rounds it draws from, no round comes twice in a cup. `ends`: its finals.
 const THEMES := [
-	{"id": "shell", "name": "SEASHELL CUP", "desc": "Three shows in the Sunny Lagoon.", "color": "5fd8e8",
+	{"id": "shell", "name": "TIDE CUP", "desc": "Three shows in Coral Bay.", "color": "5fd8e8",
 		"from": ["lighthouse", "puffer", "cannons", "tide", "raft", "shells", "harbour", "pumps", "crab", "clam"], "ends": ["whale", "conch"]},
-	{"id": "flipper", "name": "FLYING FLIPPER CUP", "desc": "Races, and nothing but races.", "color": "ff9f5a",
+	{"id": "flipper", "name": "SPRINT CUP", "desc": "Races, and nothing but races.", "color": "ff9f5a",
 		"from": ["whirly", "teeter", "hammer", "gates", "lighthouse", "puffer", "cannons", "flume", "tide", "glide"], "ends": ["summit", "wheels"]},
-	{"id": "lantern", "name": "LANTERN CUP", "desc": "Three shows at the Moonlight Funfair.", "color": "c79bff",
+	{"id": "lantern", "name": "SKYLINE CUP", "desc": "Three shows at the Skyline Arena.", "color": "c79bff",
 		"from": ["whirly", "gates", "honeycomb", "spinzone", "memory", "starfall", "ducks", "drums", "pinata", "merry", "bumper", "splash"], "ends": ["clockout", "wheels"]},
 	{"id": "anchor", "name": "ANCHOR CUP", "desc": "Hold on tight: the last ones standing go on.", "color": "7fb0ff",
 		"from": ["honeycomb", "spinzone", "raft", "sunbeam", "memory", "shells", "drums", "merry", "clam"], "ends": ["finalfall", "clockout", "whale"]},
-	{"id": "flake", "name": "SNOWFLAKE CUP", "desc": "Three shows up in the Frosty Peaks.", "color": "b9dcff",
+	{"id": "flake", "name": "SUMMIT CUP", "desc": "Three shows up at Summit Station.", "color": "b9dcff",
 		"from": ["teeter", "hammer", "flume", "tussle", "glide", "hothead", "marmots", "sunbeam", "parcels"], "ends": ["summit", "finalfall"]},
 	{"id": "treasure", "name": "TREASURE CUP", "desc": "Whoever collects the most gets the furthest.", "color": "ffd23f",
 		"from": ["starfall", "pinata", "ducks", "marmots", "splash", "parcels", "crab", "hothead", "bumper"], "ends": ["conch"]},

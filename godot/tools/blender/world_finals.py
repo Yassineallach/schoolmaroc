@@ -17,6 +17,8 @@ from sculpt import *  # noqa: E402,F403
 argv = sys.argv[sys.argv.index("--") + 1:]
 only = set(argv[1:])
 total = 0
+SHOW["on"] = True
+SHOW["keep"] = {"snowball", "calf", "barnacles"}
 fresh()
 
 
@@ -48,7 +50,7 @@ if wants("snowball"):
     done("snowball", p, reach=0.35, sharp=60)
 
 # ================================================================== the whale calf: solid part 1.45 x 2.3 x 1.25 round its middle; it looks along +y
-BACK, SIDE, LOW, PALE, BELLY = "9cc8ff", "6ba1fb", "4c80ea", "c3deff", "fff1dc"
+BACK, SIDE, LOW, PALE, BELLY = "6f9ee0", "4670b8", "31529a", "9dbfe8", "dbe6f5"
 if wants("calf"):
     def bod(x, y, z):
         ax = np.abs(x)
@@ -69,22 +71,15 @@ if wants("calf"):
         c = ramp(np.clip((z + 1.0) / 2.2, 0, 1), [(0, LOW), (0.4, SIDE), (1, BACK)])
         w = np.clip((-0.28 - z + 0.20 * np.clip(y, 0, 3)) / 0.10, 0, 1) * (np.abs(x) < 1.38) * np.clip((y + 1.9) / 0.4, 0, 1)
         pl = np.abs(np.cos(x * 5.2)) ** 8 * 0.30
-        c = c * (1 - w[:, None]) + (np.array(rgb(BELLY)) * (1 - pl[:, None]) + np.array(rgb("e6bfa6")) * pl[:, None]) * w[:, None]
-        spot = np.clip((0.33 - np.sqrt((np.abs(x) - 1.05) ** 2 + (y - 1.35) ** 2 + (z - 0.02) ** 2)) * 5, 0, 1)[:, None] * 0.85
-        return c * (1 - spot) + np.array(rgb("ff93b8")) * spot
+        c = c * (1 - w[:, None]) + (np.array(rgb(BELLY)) * (1 - pl[:, None]) + np.array(rgb("9fb1d2")) * pl[:, None]) * w[:, None]
+        return c
     tint(b, look)
     p = [b]
     for s in (-1, 1):
         e, d = np.array((s * 0.72, 1.60, 0.52)), np.array((s * 0.38, 0.85, 0.32))
         d /= np.linalg.norm(d)
-        p.append(ball(0.40, 20, 12, col=WHITE).move(*e))
-        p.append(ball(1.0, 18, 8, col=INK).size(0.27, 0.30, 0.10).aim(d).move(*(e + d * 0.335)))
-        p.append(ball(0.09, 8, 6, col=WHITE).move(*(e + d * 0.415 + np.array((-0.07, 0, 0.13)))))
-    p.append(sweep(curve([(-0.42, 2.02, -0.02), (-0.2, 2.17, -0.14), (0, 2.21, -0.17), (0.2, 2.17, -0.14), (0.42, 2.02, -0.02)], 14), 0.045, 7, col=INK))
+        p += [ball(0.23, 16, 10, col="141a38").move(*(e + d * 0.10)), ball(0.05, 7, 5, col=WHITE).move(*(e + d * 0.31 + np.array((-0.05, 0, 0.08))))]
     p.append(ring(0.17, 0.06, 18, 7, col=LOW).move(0, 0.35, 1.27))                              # the blowhole
-    # a knitted cap with a bobble, tied for a baby
-    cap = lathe([(0.60, 0.0), (0.66, 0.08), (0.62, 0.20), (0.56, 0.24), (0.50, 0.42), (0.32, 0.58), (0, 0.64)], 24, col=lambda i, j: WHITE if i < 3 else (HOT if (j // 3) % 2 else "ffd1e6"))
-    p.append(join([cap, ball(0.17, 12, 8, col=GOLD).move(0, 0, 0.72)]).turn("x", 0.25).move(0, -0.62, 1.10))
     done("calf", p, reach=0.7, sharp=60, dark=0.6)
 
 # ================================================================== a rock of barnacles on the whale's back: top 1.42 wide, 1.25 high
@@ -94,7 +89,7 @@ if wants("barnacles"):
         r = np.interp(z, [-0.4, 0.25, 0.9, 1.25], [1.95, 1.78, 1.52, 1.44])
         return smax(d - r + 0.05 * waves(x, y, z, 0.7, 3, 7) * np.clip((1.15 - z) * 3, 0, 1), z - 1.24, 0.10)
     b = thin(clay(rock, (-2.3, -2.3, -0.45), (2.3, 2.3, 1.5), 0.10), 1500)
-    tint(b, lambda v, n: ramp(np.clip(v[:, 2] / 1.2, 0, 1), [(0, "7a68c8"), (0.5, "a08cf0"), (0.97, "cdbfff"), (1, "fff4d6")]))
+    tint(b, lambda v, n: ramp(np.clip(v[:, 2] / 1.2, 0, 1), [(0, "2f4c86"), (0.5, "4a74bf"), (0.97, "8fb4e4"), (1, "fff4d6")]))
     p = [b]
     g = np.random.default_rng(5)
     for i in range(17):
@@ -113,7 +108,7 @@ if wants("barnacles"):
 # ================================================================== the bob of the big pendulum (radius 1.7 round its middle), hangs from its cap
 if wants("bob"):
     b = lathe([(0, -2.05), (0.16, -1.98), (0.30, -1.72), (0.62, -1.60), (1.10, -1.30), (1.48, -0.84), (1.66, -0.40), (1.74, -0.34), (1.80, -0.17), (1.80, 0.17), (1.74, 0.34), (1.66, 0.40), (1.48, 0.84), (1.10, 1.30), (0.66, 1.56), (0.62, 1.74), (0.46, 1.82), (0.30, 2.05), (0, 2.1)], 48,
-              col=lambda i, j: GOLD if i < 3 or i >= 14 else (PURPLE if 6 <= i < 11 else (("ffd23f" if (j // 6) % 2 else "fff3c9"))))
+              col=lambda i, j: GOLD if i < 3 or i >= 14 else (NAVY if 6 <= i < 11 else "ff5a36"))
     p = [b]
     for i in range(8):
         a = TAU * i / 8
@@ -122,7 +117,7 @@ if wants("bob"):
 
 # ================================================================== the tower inside the winding ramp: radius 4.4, from the clouds up to 5 above the floor
 if wants("tower"):
-    STONE, STONE2, TRIM = "8f7be8", "7d69da", "fff3dc"
+    STONE, STONE2, TRIM = "3f6fe0", "3763d0", NAVY
     prof = [(0, -36), (4.9, -36)]
     for h in np.arange(-33.0, 3.0, 2.0):                                     # rows of blocks with a groove between them
         prof += [(4.30, h + 0.06), (4.40, h + 0.20), (4.42, h + 1.0), (4.40, h + 1.86), (4.30, h + 1.98)]
@@ -136,19 +131,15 @@ if wants("tower"):
         return mixc(STONE, STONE2, ((row * 7 + (j + (row % 2) * 2) // 4 * 5) % 5) / 4)
     body = lathe(prof, 48, col=stone)
     p = [body]
-    # the roof: a tall cap with snow on it and a star
-    roof = lathe([(5.35, 4.35), (5.55, 4.55), (5.35, 4.95), (4.6, 5.5), (3.4, 6.7), (2.3, 8.2), (1.3, 9.7), (0.45, 10.9), (0, 11.1)], 48, col=lambda i, j: "fffaf4" if i < 2 else (HOT if (j // 6) % 2 else "ff86bd"))
-    p.append(roof)
-    snow = thin(clay(lambda x, y, z: smax(np.hypot(x, y) - np.interp(z, [5.4, 6.7, 8.2, 9.7, 11.1], [4.85, 3.62, 2.52, 1.50, 0.30]) , (7.4 + 0.75 * np.sin(np.arctan2(y, x) * 5) + 0.35 * np.sin(np.arctan2(y, x) * 9 + 1)) - z, 0.15), (-4.2, -4.2, 6.0), (4.2, 4.2, 11.6), 0.26), 1500)
-    tint(snow, lambda v, n: ramp(np.clip(n[:, 2] * 0.6 + 0.4, 0, 1), [(0, "bcd2ff"), (1, "ffffff")]))
-    p.append(snow)
-    p.append(pillow_star(1.15, 0.45, inner=0.5, col=GOLD).move(0, 0, 12.2))
-    # lit windows that wind down with the ramp, each with a little roof of snow
+    # the head of the tower: a flat drum with a lamp room and a mast
+    p.append(lathe([(4.9, 4.45), (5.45, 4.55), (5.55, 4.75), (5.55, 5.15), (5.35, 5.35), (4.2, 5.5), (3.4, 5.6), (3.3, 5.7), (3.3, 8.0), (3.7, 8.1), (3.75, 8.5), (3.5, 8.7), (1.6, 9.4), (0.7, 9.6), (0.5, 9.9), (0.32, 12.2), (0, 12.3)], 48, col=lambda i, j: NAVY if i in (0, 1, 2, 3, 8, 9, 10) or i > 12 else ("ffb52e" if i in (4,) else ("ffe6a6" if i == 7 else "3f6fe0")), glow=lambda i, j: (0.0, STEADY) if i == 7 else None))
+    p += [box(0.22, 0.30, 2.4, 0.05, 1, col=NAVY).move(0, -3.34, 6.85).turn("z", TAU * i / 16) for i in range(16)]
+    p.append(ball(0.42, 14, 9, col="ff4f6d", glow=(0.0, TWINKLE)).move(0, 0, 12.6))
+    # lit windows that wind down with the ramp
     for i in range(19):
         u = i / 19 * 3
         a, h = -TAU * (u % 1.0), 2.5 - 7.0 * u
-        q = [box(1.25, 0.34, 1.7, 0.14, 2, col=TRIM), ball(1.0, 18, 10, col="ffcf6b", glow=(0, STEADY)).size(0.46, 0.08, 0.66).move(0, -0.16, 0),
-             box(0.10, 0.12, 1.30, 0.03, 1, col=TRIM).move(0, -0.20, 0), box(0.90, 0.12, 0.10, 0.03, 1, col=TRIM).move(0, -0.20, 0.05), ball(1.0, 16, 8, col="ffffff").size(0.80, 0.32, 0.22).move(0, -0.10, 0.92)]
+        q = [box(1.25, 0.34, 1.7, 0.08, 1, col=NAVY), box(0.92, 0.10, 1.34, 0.03, 1, col="ffd98a", glow=(0, STEADY)).move(0, -0.16, 0), box(1.0, 0.12, 0.10, 0.03, 1, col=NAVY).move(0, -0.20, 0.05)]
         for m in q:
             p.append(m.move(0, -4.42, 0).turn("z", a + math.pi / 2).move(0, 0, h))
     done("tower", p, reach=1.6, sharp=40, spill=2.0)

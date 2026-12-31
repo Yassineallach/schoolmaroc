@@ -15,9 +15,16 @@ var c: Course
 var z := -9.0                      # front edge of what is built so far
 var y := 0.0                       # height of the floor there
 
-func _init(kit: Kit, course: Course) -> void:
+## With `from` the race already has a beginning: go on where its last floor ends.
+func _init(kit: Kit, course: Course, from := Vector3.INF) -> void:
 	k = kit
 	c = course
+	if from != Vector3.INF:
+		z = from.z
+		y = from.y
+		while not c.nav.is_empty() and c.nav[-1].has("p") and c.nav[-1].p.z < z:
+			c.nav.pop_back()
+		return
 	c.nav = [{"p": Vector3(0, 0, -5.5), "w": 7.0}]
 	c.checkpoints = []
 	c.start_area(k, 24, 18, 0)
@@ -100,7 +107,7 @@ func timber(p: Vector3, r: float, long: float, spin: float, tone: Color, across 
 	var links := Trim.Heap.new()
 	var many := roundi(long / 1.75)
 	for n in many:
-		var col := Color("fffaf2") if n % 2 else tone
+		var col := Mats.NAVY if mini(n, many - 1 - n) == 0 else (tone.darkened(0.08) if n % 2 else tone)
 		Trim.puff(links, func(u: float) -> Transform3D: return Transform3D(rot, axis * (-long / 2.0 + 0.7 + (long - 1.4) * (n + u) / many)), r - 0.1, r + 0.02, col, col, false, 20)
 	k._mesh(links.mesh(), Mats.puff(), Transform3D.IDENTITY, g)
 	for s in [-1.0, 1.0]:

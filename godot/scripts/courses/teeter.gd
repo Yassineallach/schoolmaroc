@@ -32,7 +32,7 @@ func arrange() -> void:
 	sea_y = -12.0
 	finish_z = -172.0
 	finish_min_y = -1.5
-	time_limit = 160.0
+	time_limit = 180.0
 	flyover = [Vector3(0, 12, -190), Vector3(-14, 14, -140), Vector3(12, 14, -95), Vector3(-10, 12, -45), Vector3(0, 8, 16)]
 	checkpoints = [
 		{"test": func(p: Vector3) -> bool: return p.z < -57 and p.y > -2, "spawn": {"x": [-6, 6], "y": 1.2, "z": [-58, -63]}},
@@ -76,7 +76,13 @@ func build(k: Kit, _round) -> void:
 	k.pillar(Vector3(0, 0, -154.5), 1.0, -1, -22, Mats.MINT)
 	for r in tile_z.size():
 		_tile_row(k, r)
-	finish_zone(k, -168, 0, 24, 20, -172)
+	# the ground itself moves: a deck in waves, more seesaws, lifts, and the turning tables behind them
+	var tr := Track.new(k, self, Vector3(0, 0, -168))
+	Stretch.wave(tr, 7)
+	nav.append({"choose": _lay_seesaws(k, tr, [-6.4, 0.0, 6.4])})
+	Stretch.lifts(tr)
+	Stretch.discs(tr, 4)
+	tr.finish()
 
 func _seesaw(k: Kit, x: float, z: float, y := 0.0) -> void:
 	var b := RigidBody3D.new()
@@ -341,6 +347,9 @@ func _crumble_corner(k: Kit) -> void:
 	tr.plate(8.0, 18, "mint")
 	tr.go(3.0, 5.0)
 	_lay_sliders(k, tr, 2)
+	Stretch.lifts(tr, "pink")
+	Stretch.wave(tr, 6, [Mats.ORANGE, Mats.EDGE, Mats.PURPLE])
+	Stretch.discs(tr, 3)
 	tr.finish()
 
 ## Platforms first, then seesaws with a sliding wall at the end of each pair, and tiles with holes right before the finish.
@@ -362,4 +371,7 @@ func _tilt_town(k: Kit) -> void:
 	tr.save(7.0)
 	tr.plate(5.0, 20, "mint")
 	_lay_tiles(k, tr, ["x.x.x", ".x.x.", "xxxxx"])
+	Stretch.wave(tr, 8, [Mats.MINT, Mats.BLUE, Mats.YELLOW], 1.0)
+	Stretch.belts(tr, 4)
+	_lay_walls(k, tr, 3, "blue")
 	tr.finish()

@@ -720,15 +720,15 @@ func _pinata() -> void:
 		l[1].global_position = Vector3(0, 40, 60)
 		run(0.5)
 		hits += 1
-	check("pinata: it bursts after its hits and drops sweets", hits == d.full and c.sweets.size() >= 8, "%d hits, %d sweets" % [hits, c.sweets.size()])
+	check("pinata: it bursts after its hits and drops tokens", hits == d.full and c.tokens.size() >= 8, "%d hits, %d tokens" % [hits, c.tokens.size()])
 	var was: int = d.body.collision_layer
 	run(6.0)
 	check("pinata: gone for a while, then it hangs there again", was == 0 and d.back == 0.0 and d.body.collision_layer != 0)
-	c.sweets = [{"p": Vector3(12, 0.3, 0), "v": Vector3.ZERO, "gold": false, "t": 1.0, "tint": Color.RED, "turn": 0.0}, {"p": Vector3(12, 0.3, 4), "v": Vector3.ZERO, "gold": true, "t": 1.0, "tint": Color.RED, "turn": 0.0}]
+	c.tokens = [{"p": Vector3(12, 0.3, 0), "v": Vector3.ZERO, "gold": false, "t": 1.0, "tint": Color.RED, "turn": 0.0}, {"p": Vector3(12, 0.3, 4), "v": Vector3.ZERO, "gold": true, "t": 1.0, "tint": Color.RED, "turn": 0.0}]
 	l[2].global_position = Vector3(12, 0.85, 0)
 	l[3].global_position = Vector3(12, 0.85, 4)
 	run(0.05)
-	check("pinata: a sweet counts once, a golden one three times", l[2].score == 1 and l[3].score == 3 and c.sweets.is_empty())
+	check("pinata: a token counts once, a golden one three times", l[2].score == 1 and l[3].score == 3 and c.tokens.is_empty())
 
 func _marmots() -> void:
 	var l := make("marmots", 6, 1)
@@ -1020,7 +1020,7 @@ func _other_skies() -> void:
 	run(0.05)
 	check("starfall, trampolines: only who flies up gets the star", low == 0 and l[1].score == 0 and l[2].score == 1, "%d %d" % [low, l[2].score])
 
-## Piñatas on a rail, and sweets on belts.
+## Piñatas on a rail, and tokens on belts.
 func _other_pinatas() -> void:
 	var l := make("pinata:1", 4, 1)
 	var c = rnd.course
@@ -1038,40 +1038,40 @@ func _other_pinatas() -> void:
 	l = make("pinata:2", 6, 1)
 	c = rnd.course
 	c.spit_in = 99.0
-	var sweet := func(p: Vector3) -> Dictionary: return {"p": p, "v": Vector3.ZERO, "gold": false, "t": 1.0, "tint": Color.RED, "turn": 0.0}
-	c.sweets = [sweet.call(Vector3(0, 0.3, 6)), sweet.call(Vector3(9, 0.3, 9))]
+	var token := func(p: Vector3) -> Dictionary: return {"p": p, "v": Vector3.ZERO, "gold": false, "t": 1.0, "tint": Color.RED, "turn": 0.0}
+	c.tokens = [token.call(Vector3(0, 0.3, 6)), token.call(Vector3(9, 0.3, 9))]
 	run(2.0)
-	var moved: float = c.sweets[0].p.z - 6.0
-	check("sweet factory: a belt takes the sweets along, beside it they stay", absf(moved - 6.8) < 0.7 and Vector2(c.sweets[1].p.x - 9.0, c.sweets[1].p.z - 9.0).length() < 0.1, "%.1f m" % moved)
+	var moved: float = c.tokens[0].p.z - 6.0
+	check("token factory: a belt takes the tokens along, beside it they stay", absf(moved - 6.8) < 0.7 and Vector2(c.tokens[1].p.x - 9.0, c.tokens[1].p.z - 9.0).length() < 0.1, "%.1f m" % moved)
 	run(6.0)
-	check("sweet factory: at the edge they are gone", c.sweets.size() == 1, str(c.sweets.size()))
+	check("token factory: at the edge they are gone", c.tokens.size() == 1, str(c.tokens.size()))
 	c.spit_in = 0.0
 	run(0.05)
-	var many: int = c.sweets.size()
-	check("sweet factory: the machine spits onto all four belts", many == 9 and c.sweets.filter(func(q): return q.gold).size() == 2, str(many))
+	var many: int = c.tokens.size()
+	check("token factory: the machine spits onto all four belts", many == 9 and c.tokens.filter(func(q): return q.gold).size() == 2, str(many))
 
-## The mother goose, and ducks under tables.
+## The mother guard, and ducks under tables.
 func _other_ducks() -> void:
 	var l := make("ducks:1", 6, 3)
 	run(0.5)
 	var c = rnd.course
-	var calm: bool = c.goose.state == "walk"
-	c.goose.p = Vector2(0, 0)
+	var calm: bool = c.guard.state == "walk"
+	c.guard.p = Vector2(0, 0)
 	c._rouse(l[1], rnd)
-	var far: bool = c.goose.state == "walk"
+	var far: bool = c.guard.state == "walk"
 	l[1].global_position = Vector3(0, 0.85, 11.5)
 	c._rouse(l[1], rnd)
-	var cross: bool = c.goose.state == "cross" and c.goose.prey == l[1]
+	var cross: bool = c.guard.state == "cross" and c.guard.prey == l[1]
 	var near := [INF]
-	run(c.SPRING + 0.2, func() -> void: near[0] = minf(near[0], c.goose.p.distance_to(Vector2(0, 11.5))))
-	check("ducks, goose: she runs after whoever takes a duckling near her, and only then", calm and far and cross and near[0] < 2.5, "%.1f m" % near[0])
-	var tired: bool = c.goose.state == "still" and c.goose.body.hit_power == 0.0
-	var at: Vector2 = c.goose.p
+	run(c.SPRING + 0.2, func() -> void: near[0] = minf(near[0], c.guard.p.distance_to(Vector2(0, 11.5))))
+	check("ducks, guard: she runs after whoever takes a duckling near her, and only then", calm and far and cross and near[0] < 2.5, "%.1f m" % near[0])
+	var tired: bool = c.guard.state == "still" and c.guard.body.hit_power == 0.0
+	var at: Vector2 = c.guard.p
 	c._rouse(l[1], rnd)
 	run(1.5)
-	var rests: bool = c.goose.state == "still" and at.distance_to(c.goose.p) < 1.2
+	var rests: bool = c.guard.state == "still" and at.distance_to(c.guard.p) < 1.2
 	run(2.0)
-	check("ducks, goose: then her spring has run down and she has to wind up", tired and rests and c.goose.state == "walk")
+	check("ducks, guard: then her spring has run down and she has to wind up", tired and rests and c.guard.state == "walk")
 	l = make("ducks:2", 6, 3)
 	run(0.5)
 	c = rnd.course

@@ -24,7 +24,7 @@ func _draw() -> void:
 	var w := gap * 8.0 + 26.0
 	var mine: bool = data.mine
 	var edge: Color = UIKit.YELLOW if mine else UIKit.SKY
-	var box := UIKit.box(Color("2a1f4d", 0.92), 40, 5, edge, 0, 0)
+	var box := UIKit.disc(Color("1c1f4a", 0.92), 10, 3, edge, 0, 0)
 	draw_style_box(box, Rect2(mid - Vector2(w / 2.0, 41), Vector2(w, 82)))
 	var font := UIKit.title_font
 	var word: String = data.word

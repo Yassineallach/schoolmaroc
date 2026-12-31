@@ -1,4 +1,4 @@
-"""The toys of Frosty Peaks. All designs are original.
+"""The scenery of Frosty Peaks: a research and lift station high up in the mountains. All designs are original.
 
   blender -b --factory-startup --python tools/blender/world_alps.py -- assets/worlds/alps.glb
 """
@@ -15,6 +15,7 @@ from sculpt import *  # noqa: E402,F403
 SNOW, SNOW2, ROCK, ROCK2, ROCK3 = "f6faff", "e6f0ff", "8f8cc0", "7b7ab2", "a8a4d2"
 WOOD, WOOD2, WOOD3, GREEN, GREEN2, RED, GOLD, BLUE, ICE, CREAM, TEAL = "c07a4c", "a8653d", "8a5033", "2fa283", "238a75", "f0485e", "ffc93c", "4f9dff", "a8e6ff", "fff2dc", "2fc3bf"
 WARM = "ffd98a"
+DARK, SLATE, PALE, COOL = "26315f", "4a5a96", "c3d0f2", "e6f6ff"
 SHADE = "5a78d8"
 total = 0
 
@@ -179,97 +180,61 @@ def finer(a, b, n):
     return [a + (b - a) * i / n for i in range(n + 1)]
 
 
-def roof(width, depth, rise, z, thick, over, n=14):
-    """Two snowy roof halves in one bent, waved blanket. The ridge runs along y."""
-    out = []
-    xs = np.linspace(-1, 1, 2 * n + 1)
-    ys = np.linspace(-1, 1, 15)
-    top, low = [], []
-    for y in ys:
-        for x in xs:
-            h = z + rise * (1 - abs(x)) - 0.25 * (1 - min(abs(x) * 6, 1))
-            edge = max(abs(x), abs(y)) ** 14
-            t = thick * (1 - 0.55 * edge) + 0.12 * math.sin(x * 7 + y * 3) + 0.08 * math.sin(y * 9 + 1)
-            sag = 0.32 * abs(math.sin(y * 9.0 + x)) * (abs(x) ** 20) + 0.22 * abs(math.sin(x * 11)) * (abs(y) ** 20)
-            top.append((x * width / 2 * (1 + 0.02 * math.sin(y * 8)), y * depth / 2, h + t))
-            low.append((x * width / 2 * 0.985, y * depth / 2 * 0.985, h - sag))
-    m = len(xs)
-    k = len(top)
-    f = []
-    for i in range(len(ys) - 1):
-        for j in range(m - 1):
-            q = (i * m + j, i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j)
-            f += [q, tuple(a + k for a in q[::-1])]
-    rim = [i for i in range(m)] + [i * m + m - 1 for i in range(1, len(ys))] + [(len(ys) - 1) * m + j for j in range(m - 2, -1, -1)] + [i * m for i in range(len(ys) - 2, 0, -1)]
-    for a, b in zip(rim, rim[1:] + rim[:1]):
-        f.append((a, a + k, b + k, b))
-    out.append(Part(top + low, f, SNOW))
-    return out
-
-
-def chalet():
-    W, D, H = 8.4, 9.0, 5.2
-    p = [box(W + 1.0, D + 1.0, 2.2, 0.5, col=ROCK3).move(0, 0, 0.3)]
-    for k in range(7):                                                # logs, crossing at the corners
-        z = 1.7 + 0.72 * k
-        for s in (-1, 1):
-            p.append(capsule((-W / 2 - 0.45, s * D / 2, z), (W / 2 + 0.45, s * D / 2, z), 0.42, 7, col="ffffff", dye=1.0))
-            p.append(capsule((s * W / 2, -D / 2 - 0.45, z + 0.3), (s * W / 2, D / 2 + 0.45, z + 0.3), 0.42, 7, col="ffffff", dye=1.0))
-    p.append(box(W, D, H, 0.1, col=WOOD3).move(0, 0, 1.4 + H / 2))
-    for s in (-1, 1):                                                 # gables
-        p.append(slab([(-W / 2 - 0.2, 6.4), (W / 2 + 0.2, 6.4), (0, 10.2)], 0.5, 0.05, col=WOOD).move(0, s * D / 2, 0))
-    p += roof(W + 4.2, D + 3.6, 5.2, 5.55, 0.95, 1.0)
-    p.append(slab([(-6.0, 5.2), (0, 10.35), (6.0, 5.2), (6.0, 5.65), (0, 10.8), (-6.0, 5.65)][::-1], D + 3.0, 0.0, col=RED))
-    def window(x, z, w=1.5, h=1.6):
-        q = [box(w, 0.2, h, 0.08, 1, col=WARM, glow=(0, STEADY)).move(x, -D / 2 - 0.42, z)]
-        q += [box(w + 0.3, 0.3, 0.18, 0.06, 1, col=CREAM).move(x, -D / 2 - 0.5, z + s * h / 2) for s in (-1, 1)] + [box(0.18, 0.3, h, 0.06, 1, col=CREAM).move(x + s * w / 2, -D / 2 - 0.5, z) for s in (-1, 1)]
-        q += [box(0.12, 0.26, h, 0.04, 1, col=CREAM).move(x, -D / 2 - 0.5, z), box(w, 0.26, 0.12, 0.04, 1, col=CREAM).move(x, -D / 2 - 0.5, z)]
-        q += [box(0.62, 0.16, h + 0.2, 0.07, 1, col=TEAL).move(x + s * (w / 2 + 0.45), -D / 2 - 0.48, z) for s in (-1, 1)]
-        return q + [drift(w + 1.2, 0.7, 0.3, 0.13).move(x, -D / 2 - 0.6, z - h / 2 - 0.1)]
-    for x in (-2.7, 2.7):
-        p += window(x, 3.6)
-    p += window(0, 7.7, 1.4, 1.3)
-    p += [box(1.8, 0.3, 3.0, 0.1, col=RED).move(0, -D / 2 - 0.45, 2.7), ball(0.13, 8, col=GOLD).move(0.6, -D / 2 - 0.68, 2.6), ring(0.45, 0.13, 14, 6, col=GREEN).turn("x", math.pi / 2).move(0, -D / 2 - 0.68, 3.4)]
-    for i in range(9):                                                # little lamps under the roof
-        t = i / 8 * 2 - 1
-        p.append(bulbs([(t * 5.4, -D / 2 - 1.9, 5.6 + 5.0 * (1 - abs(t)) - 0.25 * math.sin(math.pi * (i % 1)))], 0.19, [WARM, "ff9a8a", "9fe3ff"][i % 3], TWINKLE, phase=lambda a, n, i=i: i * 0.37 % 1))
-    p += [box(1.5, 1.5, 4.0, 0.2, col=ROCK3).move(2.7, 1.6, 9.4), drift(1.9, 1.9, 0.6, 0.25).move(2.7, 1.6, 11.5)]
-    for i in range(12):
-        x = -5.8 if i % 2 else 5.8
-        y = -5.6 + i * 1.0
-        n = 0.6 + 0.5 * abs(math.sin(i * 2.3))
-        p.append(lathe([(0, -n), (0.07, -n * 0.6), (0.17, 0), (0, 0.1)], 6, col=ICE).move(x, y, 5.55))
-    done("chalet", p, reach=3.5, ground=0.0, spill=5.0)
-
-
-def knit(r, z, n, colours, w=1.0, h=0.6, up=0):
-    """A row of knitted stitches around a round thing: little slanted grains."""
-    out = []
-    for i in range(n):
-        for s in (-1, 1):
-            c = colours(i) if callable(colours) else colours
-            out.append(ball(0.5, 6, 4, col=c).size(w * 0.36, 0.22, h).turn("y", 0.45 * s).move(s * w * 0.21, -r, z).turn("z", TAU * i / n))
-    return join(out)
-
-
-def snowman():
-    p = [ball(3.6, 28, col=SNOW).size(1, 1, 0.92).move(0, 0, 2.9), ball(2.6, 26, col=SNOW).move(0, 0, 7.4), ball(1.95, 26, col=SNOW).move(0, 0, 11.0)]
-    p.append(ring(1.95, 0.52, 28, 8, col=lambda i, j: "ffffff" if (i // 2) % 2 else CREAM, dye=lambda i, j: float((i // 2) % 2)).move(0, 0, 9.35))
-    p.append(sweep([(0.9, -1.9, 9.2), (1.2, -2.5, 8.2), (1.35, -2.75, 7.0), (1.4, -2.85, 5.9)], [0.45, 0.5, 0.52, 0.5], 8, col=lambda i, j: "ffffff" if i % 2 else CREAM, dye=lambda i, j: float(i % 2)))
-    p.append(lathe([(0.42, 0), (0.3, 0.9), (0.14, 1.8), (0, 2.1)], 10, col="ff8f3d").turn("x", math.pi / 2 + 0.08).move(0, -1.8, 10.9))
+def station():
+    """A house of the lift station: concrete foot, a wall of glass, a slanted roof under snow."""
+    p = [box(13.0, 11.0, 2.4, 0.15, 1, col=ROCK3).move(0, 0, 0.4), box(11.0, 9.0, 6.4, 0.10, 1, col=WHITE, dye=1.0).move(0, 0.4, 4.7)]
+    p.append(slab([(-6.6, 7.0), (6.2, 9.8), (6.2, 10.5), (-6.6, 7.7)], 12.4, 0.0, 1, col=DARK).turn("z", math.pi / 2))
+    p.append(slab([(-4.0, 7.4), (4.8, 7.4), (4.8, 9.3)], 10.8, 0.0, 1, col=WHITE, dye=1.0).turn("z", math.pi / 2))
+    p.append(drift(12.2, 12.2, 1.0, 0.45, 2).turn("x", 0.215).move(0, -0.2, 9.1))
+    for k in range(5):
+        p.append(box(1.85, 0.12, 4.2, 0.0, 1, col=WARM if k % 2 else "ffe6b0", glow=(0, STEADY)).move(-4.2 + 2.1 * k, -4.16, 4.4))
+    p += [box(0.2, 0.36, 5.0, 0.0, 1, col=DARK).move(-5.25 + 2.1 * k, -4.24, 4.4) for k in range(6)]
+    p += [box(11.0, 2.4, 0.3, 0.05, 1, col=SLATE).move(0, -5.2, 1.75), box(4.6, 0.12, 1.0, 0.0, 1, col=COOL, glow=(0, STEADY)).move(-2.6, -4.4, 7.4)]
     for s in (-1, 1):
-        p.append(ball(0.27, 10, col="241a4a").size(1, 0.6, 1.35).move(s * 0.72, -1.78, 11.45))
-        p.append(ball(0.26, 8, col="ff9ab8").size(1.2, 0.4, 0.7).move(s * 1.18, -1.5, 10.75))
-        a = [(s * 2.2, -0.2, 8.0), (s * 3.6, -0.5, 8.9), (s * 4.7, -0.6, 10.2)]
-        p.append(sweep(a, [0.24, 0.2, 0.16], 7, col=WOOD3))
-        for d in ((0.55, 0.75), (-0.1, 0.95), (0.8, 0.1)):
-            p.append(capsule(a[2], (a[2][0] + s * d[0], a[2][1], a[2][2] + d[1]), 0.12, 6, col=WOOD3))
-    for z, y in ((8.6, -2.35), (7.5, -2.62), (6.4, -2.45)):
-        p.append(ball(0.26, 10, col="3a2f86").size(1, 0.5, 1).move(-0.25, y, z))
-    # a woolly hat with a bobble
-    p.append(lathe([(2.02, 11.7), (2.2, 11.9), (2.2, 12.7), (2.0, 12.9), (1.85, 13.6), (1.2, 14.6), (0.4, 15.1), (0, 15.15)], 24, col=lambda i, j: CREAM if i < 3 else ("ffffff" if (i + j // 2) % 2 else CREAM), dye=lambda i, j: 0.0 if i < 3 else float((i + j // 2) % 2)))
-    p.append(ball(0.75, 12, col=CREAM).move(0, 0, 15.6))
-    done("snowman", p, reach=3.0, ground=0.0)
+        p += [box(0.12, 1.5, 1.6, 0.0, 1, col=WARM, glow=(0, STEADY)).move(s * 5.55, y, 4.8) for y in (-1.6, 1.0)]
+    p += [box(1.4, 1.4, 3.0, 0.1, 1, col=SLATE).move(3.1, 2.0, 11.2), box(1.7, 1.7, 0.3, 0.05, 1, col=DARK).move(3.1, 2.0, 12.8)]
+    done("station", p, reach=3.5, ground=0.0, spill=5.0)
+
+
+def outpost():
+    """A dome of six-sided panels, a dish that listens to the sky, a piste machine and light masts."""
+    n = 18
+    prof = [(6.0, -0.4), (6.1, 1.2), (5.9, 1.3), (5.6, 2.9), (4.8, 4.5), (3.3, 5.7), (1.6, 6.3), (0, 6.5)]
+    p = [lathe(prof, n, col=lambda i, j: DARK if i < 2 else (PALE if (i + j // 2) % 3 == 0 else WHITE)), light_band(6.16, 0.85, 36)]
+    for k in range(6):                                                # ribs
+        a = TAU * k / 6
+        p.append(sweep([(r + 0.05, 0, z) for r, z in prof[2:]], 0.13, 5, col=SLATE).turn("z", a))
+    p += [box(3.4, 3.0, 3.2, 0.15, 1, col=DARK).move(0, -5.8, 1.4), box(1.9, 0.12, 2.2, 0.0, 1, col=WARM, glow=(0, STEADY)).move(0, -7.36, 1.3), drift(3.7, 3.2, 0.6, 0.25).move(0, -5.8, 3.0)]
+    p += [sweep([(2.4, 1.8, 5.0), (2.4, 1.8, 10.4)], [0.12, 0.05], 6, col=PALE), ball(0.24, 8, 5, col="ff5a5a", glow=(0.2, TWINKLE)).move(2.4, 1.8, 10.5)]
+    done("dome", p, reach=2.5, ground=0.0, spill=4.0)
+
+    dish = join([lathe([(0, 0), (1.6, 0.25), (3.2, 1.0), (4.6, 2.3), (4.75, 2.25), (3.3, 0.8), (1.6, 0.0), (0, -0.3)], 28, col=lambda i, j: WHITE if i < 3 else SLATE), sweep([(0, 0, 0), (0, 0, 3.4)], [0.16, 0.10], 6, col=DARK), tube(0.4, 0.3, 0.7, 10, col="ffffff", dye=1.0).move(0, 0, 3.3)] + [sweep([(3.6 * math.cos(a), 3.6 * math.sin(a), 1.3), (0, 0, 3.5)], 0.07, 4, col=DARK) for a in (0.5, 0.5 + TAU / 3, 0.5 + 2 * TAU / 3)])
+    p = [tube(3.4, 3.0, 1.4, 12, 0.1, col=ROCK3).move(0, 0, -0.2), lathe([(1.5, 1.2), (1.1, 6.2), (1.7, 6.6), (1.7, 7.4), (0, 7.5)], 12, col=lambda i, j: DARK if i else SLATE), dish.turn("x", 0.85).move(0, -0.6, 9.2), box(1.0, 1.6, 1.8, 0.1, 1, col=DARK).move(0, 0.1, 8.3), drift(4.8, 4.8, 0.7, 0.3).move(0, 0, 1.0)]
+    done("dish", p, reach=2.5, ground=0.0, spill=4.0)
+
+    # the machine that combs the slopes: tracks, cabin, blade, tiller; it looks towards -y
+    p = []
+    for s in (-1, 1):
+        o = [(-3.6, 0.7), (-3.0, 0.1), (2.8, 0.1), (3.5, 0.8), (3.1, 1.6), (-3.2, 1.6)]
+        p.append(slab(o, 1.5, 0.12, 1, col=DARK).turn("z", math.pi / 2).move(s * 1.85, 0, 0))
+        p += [tube(0.46, 0.46, 1.56, 10, 0.05, col=SLATE).turn("y", math.pi / 2).move(s * 1.85 - 0.78, y, 0.8) for y in (-2.6, -1.3, 0, 1.3, 2.5)]
+    p += [box(2.6, 6.2, 1.0, 0.15, 1, col="ffffff", dye=1.0).move(0, 0, 1.7), box(2.9, 2.6, 2.0, 0.25, 2, col="ffffff", dye=1.0).move(0, -1.2, 3.0), box(2.5, 0.12, 1.1, 0.0, 1, col="2c4a78").turn("x", 0.18).move(0, -2.55, 3.35), box(3.0, 1.5, 1.0, 0.0, 1, col="2c4a78").move(0, -1.2, 3.35), box(2.4, 2.0, 0.9, 0.12, 1, col=SLATE).move(0, 1.6, 2.6)]
+    blade = [(-0.9, -0.5), (0.0, -0.9), (0.5, -0.8), (0.35, 0.9), (0.0, 0.9)]
+    p += [slab([(x, z) for x, z in blade], 6.4, 0.0, 1, col=GOLD).turn("z", math.pi / 2).move(0, -4.9, 1.1), capsule((-0.9, -3.0, 1.3), (-0.9, -4.7, 1.0), 0.16, 6, col=DARK), capsule((0.9, -3.0, 1.3), (0.9, -4.7, 1.0), 0.16, 6, col=DARK), tube(0.5, 0.5, 5.4, 10, 0.05, col=SLATE).turn("y", math.pi / 2).move(-2.7, 4.1, 0.6)]
+    for x in (-0.9, 0, 0.9):
+        p += [q.move(x, -2.1, 4.2) for q in lamp(0.26, 0.3, COOL)]
+    p.append(drift(2.7, 2.4, 0.4, 0.18).move(0, -1.0, 4.0))
+    done("groomer", p, reach=1.6, ground=0.0, spill=4.0)
+
+    p = [box(2.4, 2.4, 1.4, 0.12, 1, col=ROCK3).move(0, 0, 0.2), truss((0, 0, 0.8), (0, 0, 12.6), 1.0, 0.10, col=PALE), box(5.6, 0.5, 2.8, 0.1, 1, col=DARK).turn("x", 0.3).move(0, -0.2, 13.6), drift(5.6, 0.9, 0.5, 0.2).move(0, 0.1, 14.9), drift(3.0, 3.0, 0.6, 0.25).move(0, 0, 0.7)]
+    for x in (-1.85, -0.62, 0.62, 1.85):
+        for z in (-0.66, 0.66):
+            p += [q.turn("x", 0.3).move(x, -0.42 + 0.31 * z, 13.6 + z) for q in lamp(0.52, 0.3, COOL)]
+    done("flood", p, reach=1.6, ground=0.0, spill=6.0)
+
+
+def light_band(R, z, n):
+    return ring(R, 0.14, n, 4, col="bfe6ff", glow=(0, STEADY)).move(0, 0, z)
 
 
 def ice():
@@ -284,16 +249,6 @@ def ice():
     p.append(lathe([(4.2, -0.6), (4.3, 0.1), (3.2, 0.9), (0, 1.3)], 20, col=SNOW))
     done("crystals", p, reach=2.5, sharp=20, dark=0.4)
 
-    n = 28
-    prof = [(5.4, 0), (5.6, 0.4), (5.45, 1.6), (5.5, 1.7), (5.0, 3.0), (5.0, 3.1), (4.0, 4.4), (3.9, 4.5), (2.4, 5.3), (0, 5.7)]
-    p = [lathe(prof, n, col=lambda i, j: SNOW2 if ((j + (i // 2)) % 4 == 0 or i in (2, 4, 6)) else SNOW)]
-    arch = [(-1.5, 0), (1.5, 0), (1.5, 1.5)] + [(1.5 * math.cos(t), 1.5 + 1.4 * math.sin(t)) for t in np.linspace(0.3, math.pi - 0.3, 7)] + [(-1.5, 1.5)]
-    p.append(slab(arch[::-1], 0.3, 0.0, col="ffc76a", glow=(0, STEADY)).move(0, -7.0, 0.05))
-    p.append(sweep([(-2.0, -6.4, 0)] + [(-2.0 * math.cos(t), -6.4, 1.5 + 1.95 * math.sin(t)) for t in np.linspace(0, math.pi, 11)] + [(2.0, -6.4, 0)], 0.62, 8, col=lambda i, j: SNOW if i % 2 else SNOW2))
-    p.append(capsule((2.6, 1.5, 4.6), (2.6, 1.5, 7.4), 0.1, 6, col=WOOD3))
-    p.append(slab([(0, 0), (0, -1.3), (2.2, -0.65)], 0.1, 0.0, col="ffffff", dye=1.0).move(2.7, 1.5, 7.3))
-    done("igloo", p, reach=2.5, ground=0.0, spill=4.0)
-
 
 def cable(u):
     """Height of the rope between two masts (same formula in scripts/worlds/alps.gd). u: 0 to 5 masts apart."""
@@ -306,77 +261,43 @@ def cableway():
     p = []
     for i in range(6):
         y = i * step
-        p.append(lathe([(1.5, -22), (1.2, 0), (0.75, 19), (0.6, 23.6), (0, 23.7)], 10, col=lambda a, b: RED if a in (2,) and (b // 2) % 2 else (CREAM if a >= 2 else ROCK3)).move(0, y, 0))
-        p.append(box(9.4, 1.1, 0.8, 0.3, col=RED).move(0, y, 23.4))
+        p.append(lathe([(1.5, -22), (1.2, 0), (0.75, 19), (0.6, 23.6), (0, 23.7)], 10, col=lambda a, b: PALE if a >= 1 else ROCK3).move(0, y, 0))
+        p.append(box(9.4, 1.1, 0.8, 0.15, 1, col=DARK).move(0, y, 23.4))
         p.append(drift(9.8, 1.4, 0.55, 0.22, i).move(0, y, 24.0))
         p.append(drift(4.6, 4.6, 1.2, 0.5, i).move(0, y, -0.2))
         for s in (-1, 1):
-            p += [tube(0.7, 0.7, 0.3, 14, 0.08, col=GOLD).turn("x", math.pi / 2).turn("z", math.pi / 2).move(s * 4.0, y + q, 23.0) for q in (-0.0,)]
+            p += [tube(0.7, 0.7, 0.3, 14, 0.08, col=SLATE).turn("x", math.pi / 2).turn("z", math.pi / 2).move(s * 4.0, y + q, 23.0) for q in (-0.0,)]
     for s in (-1, 1):
         pts = [(s * 4.0, u * step, cable(u)) for u in np.linspace(0, 4.9999, 81)]
-        p.append(sweep(pts, 0.13, 4, col="4a4a78"))
+        p.append(sweep(pts, 0.13, 4, col=DARK))
     done("cableway", p, reach=4.0)
     # a cabin with warm windows
-    q = [box(3.6, 4.6, 3.6, 0.85, 3, col="ffffff", dye=1.0).move(0, 0, -5.4), box(3.75, 4.75, 0.6, 0.25, col=CREAM).move(0, 0, -5.9), drift(3.7, 4.7, 0.75, 0.35).move(0, 0, -3.5)]
+    q = [box(3.6, 4.6, 3.6, 0.45, 2, col="ffffff", dye=1.0).move(0, 0, -5.4), box(3.7, 4.7, 0.5, 0.12, 1, col=DARK).move(0, 0, -6.3), drift(3.7, 4.7, 0.75, 0.35).move(0, 0, -3.5)]
     for s in (-1, 1):
         q += [box(0.2, 1.7, 1.25, 0.1, col=WARM, glow=(0, STEADY)).move(s * 1.82, y, -4.7) for y in (-1.0, 1.0)]
         q.append(box(2.4, 0.2, 1.25, 0.1, col=WARM, glow=(0, STEADY)).move(0, s * 2.32, -4.7))
     q += [sweep([(0, 0, -3.3), (0, 0, -1.6), (0, 0, 0.1)], 0.16, 6, col="4a4a78"), box(0.5, 1.8, 0.4, 0.15, col=GOLD).move(0, 0, 0.15)]
-    q += [ball(0.52, 10, col=c).move(x, 0.4, -4.6) for x, c in ((-0.7, "ff8f45"), (0.7, "7fd6a4"))]
     done("cabin", q, reach=1.6, spill=4.0)
 
 
-def cocoa():
-    knitted = lambda i, j: CREAM if i in (3, 6) else ("ffffff" if (i == 5 and (j // 2) % 2) or i in (2, 7) else ("ffffff" if i != 5 else CREAM))
-    p = [lathe([(5.0, 0), (6.4, 0.2), (6.9, 1.0), (7.0, 2.2), (7.1, 3.4), (7.1, 4.4), (7.1, 6.0), (7.1, 7.0), (7.0, 8.2), (6.9, 10.8), (7.3, 11.2), (7.0, 11.6), (6.4, 11.2), (6.3, 10.2), (0, 10.2)], 40, col=lambda i, j: "8a4a2c" if i >= 13 else (CREAM if i in (3, 6, 8, 9, 10, 11, 12) else (("ffffff" if (j // 2) % 2 else CREAM) if i == 5 else "ffffff")), dye=lambda i, j: 0.0 if i in (3, 6) or i >= 8 or (i == 5 and not (j // 2) % 2) else 1.0)]
-    p.append(sweep(curve([(6.6, 0, 9.4), (9.6, 0, 9.5), (11.0, 0, 6.8), (9.8, 0, 3.8), (6.6, 0, 2.8)], 18), 0.85, 10, col=CREAM))
-    for x, y, a in ((-2.6, -2.2, 0.3), (1.4, -3.2, 0.9), (2.8, 0.8, 0.1), (-1.6, 2.2, 1.3), (-4.0, 0.6, 0.7), (0.2, -0.4, 0.5)):
-        p.append(box(2.2, 2.2, 1.9, 0.7, 3, col=["fff4f8", "ffd3e4"][int(a * 10) % 2]).turn("y", 0.2 * math.sin(a * 9)).turn("z", a).move(x, y, 10.75))
-    cane = [(3.4, 2.4, 8.0 + k * 0.85) for k in range(10)] + [(3.4 + 1.6 - 1.6 * math.cos(t), 2.4, 16.2 + 1.6 * math.sin(t)) for t in np.linspace(0.4, math.pi, 7)]
-    p.append(sweep(cane, 0.55, 9, col=lambda i, j: RED if (i + j // 2) % 4 < 2 else CREAM))
-    done("cocoa", p, reach=3.0, ground=0.0)
-
-
 def rest():
-    # skis and poles left in the snow
-    p = [drift(8, 5, 1.6, 0.7).move(0, 0, 0)]
-    for s in (-1, 1):
-        pts = [(0, 0, -1), (0, 0, 4), (0, 0.0, 9.5), (0, -0.35, 11.2), (0, -1.2, 12.2)]
-        ski = join([box(0.95, 0.24, 13, 0.1, col="ffffff" if s > 0 else GOLD, dye=float(s > 0)).move(0, 0, 5.5), ball(0.6, 10, col="ffffff" if s > 0 else GOLD, dye=float(s > 0)).size(0.8, 0.25, 1.6).turn("x", 0.5).move(0, -0.4, 12.2), box(1.0, 0.3, 2.0, 0.1, col=CREAM).move(0, 0, 6.0)])
-        p.append(ski.turn("y", 0.26 * s).move(-1.7 * s, 0.15 * s, 0))
-        p += [capsule((3.0 * s, 0.6, 0), (3.9 * s, 0.9, 8.4), 0.13, 6, col="4a4a78"), ball(0.3, 8, col=RED).move(3.9 * s, 0.9, 8.5), ring(0.55, 0.09, 14, 5, col=RED).move(3.12 * s, 0.65, 1.3)]
-    done("skis", p, reach=2.0)
-
-    p = [lathe([(0.45, -1), (0.38, 0.5), (0.3, 5.6), (0, 5.7)], 8, col=WOOD2), box(2.6, 0.34, 0.34, 0.12, col=WOOD2).move(0.9, 0, 5.2), drift(2.8, 0.6, 0.3, 0.13).move(0.9, 0, 5.5), box(0.95, 0.95, 1.2, 0.16, col=WARM, glow=(0, STEADY)).move(1.8, 0, 3.95), drift(1.5, 1.5, 0.45, 0.2).move(1.8, 0, 4.75), box(1.2, 1.2, 0.18, 0.07, col="4a4a78").move(1.8, 0, 3.3), capsule((1.8, 0, 4.9), (1.8, 0, 5.2), 0.07, 5, col="4a4a78")]
-    p += [box(0.1, 0.1, 1.2, 0.03, col="4a4a78").move(1.8 + x * 0.47, y * 0.47, 3.95) for x in (-1, 1) for y in (-1, 1)] + [drift(2.2, 2.2, 0.9, 0.4).move(0, 0, 0)]
+    # a street lamp of the station
+    p = [tube(0.6, 0.5, 1.6, 10, 0.08, col=DARK).move(0, 0, -1.0), sweep([(0, 0, 0.5), (0, 0, 5.4), (0.3, 0, 6.1), (1.0, 0, 6.4), (2.2, 0, 6.42)], [0.2, 0.17, 0.15, 0.13, 0.11], 8, col=PALE), box(1.7, 0.6, 0.2, 0.05, 1, col=DARK).move(2.2, 0, 6.4), box(1.4, 0.42, 0.06, 0.0, 1, col=COOL, glow=(0, STEADY)).move(2.2, 0, 6.28), drift(1.8, 0.6, 0.22, 0.1).move(2.2, 0, 6.5), drift(2.2, 2.2, 0.9, 0.4).move(0, 0, 0)]
     done("post", p, reach=1.6, ground=0.0, spill=5.0)
 
-    # a sledge for the giant hero
-    p = [box(9.0, 1.5, 0.7, 0.3, col=WOOD if k % 2 else WOOD2).move(0, -7 + k * 1.75, 2.6) for k in range(9)]
+    # a flag on a bent pole
+    sail = [(0.0, 1.2), (1.5, 1.0), (1.75, 3.4), (1.55, 5.6), (1.0, 7.0), (0.25, 7.7), (0.0, 7.6)]
+    p = [drift(2.0, 2.0, 0.8, 0.35), sweep([(0, 0, -0.5), (0, 0, 6.6), (0.12, 0, 7.4), (0.6, 0, 7.7)], [0.08, 0.06, 0.05, 0.03], 6, col=DARK), slab(sail, 0.05, 0.0, 1, col="ffffff", dye=1.0), slab([(0.02, 2.4), (1.66, 2.9), (1.74, 4.1), (0.02, 3.6)], 0.08, 0.0, 1, col="ffffff")]
+    done("flag", p, reach=0.8, ground=0.0)
+
+    # a bird that sails on the wind: a slim body and two long wings
+    p = [ball(1.0, 10, 7, col="ffffff", dye=1.0).size(0.36, 1.25, 0.34), slab([(-0.3, 0.9), (0.3, 0.9), (0.55, 1.8), (-0.55, 1.8)], 0.06, 0.0, 1, col=SLATE).turn("x", -math.pi / 2)]
     for s in (-1, 1):
-        p.append(sweep(curve([(s * 3.4, 8.2, 0.4), (s * 3.4, 0, 0.4), (s * 3.4, -7.6, 0.4), (s * 3.4, -10.2, 1.4), (s * 3.4, -11.2, 3.6), (s * 3.4, -10.0, 5.2)], 26), 0.5, 8, col=RED))
-        p += [capsule((s * 3.4, y, 0.4), (s * 3.4, y, 2.6), 0.36, 8, col=GOLD) for y in (-6, 0, 6)]
-    p += [capsule((-3.4, -10.0, 5.2), (3.4, -10.0, 5.2), 0.36, 8, col=GOLD), sweep([(-3.0, -10.4, 5.0), (0, -13.4, 3.0), (3.0, -10.4, 5.0)], 0.16, 6, col=CREAM)]
-    done("sledge", p, reach=2.5)
-
-    # a balloon that somebody has knitted
-    def wool(i, j):
-        row = i % 8
-        if row in (0, 7):
-            return CREAM
-        if row in (3, 4):
-            return CREAM if (j // 2 + (row == 4)) % 2 else "ffffff"
-        return "ffffff"
-    prof = [(1.5, -8.4), (2.4, -7.2), (4.3, -4.8), (6.0, -2.2), (6.9, 0.2), (7.1, 1.6), (7.0, 3.0), (6.4, 5.0), (5.2, 6.7), (3.2, 8.0), (0, 8.6)]
-    p = [lathe(prof, 32, col=lambda i, j: wool(i, j), dye=lambda i, j: 1.0 if wool(i, j) == "ffffff" else 0.0), ball(1.1, 12, col=CREAM).move(0, 0, 9.2), box(2.8, 2.8, 2.0, 0.5, col=WOOD).move(0, 0, -12.4), box(3.1, 3.1, 0.4, 0.18, col=CREAM).move(0, 0, -11.4), ball(0.7, 10, col="ffb347", glow=(0, TWINKLE)).size(0.7, 0.7, 1.3).move(0, 0, -8.7)]
-    p += [capsule((x * 1.2, y * 1.2, -11.4), (x * 1.0, y * 1.0, -8.2), 0.07, 4, col=CREAM) for x in (-1, 1) for y in (-1, 1)]
-    p += [ball(0.5, 10, col=c).move(x, 0, -11.0) for x, c in ((-0.6, "ff6fae"), (0.6, "4cc9f0"))]
-    done("knit_balloon", p, reach=3.0, dark=0.45)
-
-    # a round bird
-    p = [ball(1.0, 14, col="ffffff", dye=1.0).size(1, 1.25, 0.95), ball(0.7, 12, col=CREAM).size(1, 1.1, 0.8).move(0, -0.35, -0.32), lathe([(0.2, 0), (0, 0.6)], 6, col=GOLD).turn("x", math.pi / 2).move(0, -1.15, 0.05)]
-    p += [ball(0.12, 6, col="241a4a").move(s * 0.42, -1.02, 0.28) for s in (-1, 1)]
-    p += [ball(1.0, 10, col="ffffff", dye=1.0).size(1.3, 0.62, 0.14).turn("y", -0.5 * s).move(s * 1.7, 0.2, 0.7) for s in (-1, 1)] + [ball(0.5, 8, col="ffffff", dye=1.0).size(0.8, 1.2, 0.2).turn("x", -0.3).move(0, 1.5, 0.25)]
+        w = [(0.0, 0.45), (1.6, 0.55), (3.3, -0.15), (1.7, -0.25), (0.0, -0.4)]
+        t = [(2.2, 0.32), (3.3, -0.15), (2.1, -0.24)]
+        for q, c, d in ((w, "ffffff", 1.0), (t, DARK, 0.0)):
+            q = [(s * x, y) for x, y in q]
+            p.append(slab(q if s > 0 else q[::-1], 0.10 if d else 0.13, 0.0, 1, col=c, dye=d).turn("x", -math.pi / 2).turn("y", -0.22 * s).move(0, 0, 0.10))
     done("bird", p, reach=1.0, dark=0.4)
 
     # little gate flags along the way
@@ -384,7 +305,7 @@ def rest():
     for s in (-1, 1):
         p.append(capsule((s * 2.2, 0, -1.0), (s * 2.2, 0, 4.6), 0.12, 6, col="ffffff", dye=1.0))
     p.append(slab([(-2.1, 4.4), (2.1, 4.4), (2.1, 2.7), (-2.1, 2.7)], 0.12, 0.0, col="ffffff", dye=1.0))
-    p.append(slab([(-0.9, 3.95), (0, 4.2), (0.9, 3.95), (0.9, 3.4), (0, 2.95), (-0.9, 3.4)], 0.2, 0.0, col=CREAM))
+    p.append(slab([(-0.9, 3.95), (0, 4.2), (0.9, 3.95), (0.9, 3.4), (0, 2.95), (-0.9, 3.4)], 0.2, 0.0, col="ffffff"))
     done("slalom", p, reach=1.0)
 
 
@@ -395,7 +316,7 @@ if __name__ == "__main__":
     pine("pine_a", 4, 3.9, 11.5, 3)
     pine("pine_b", 3, 3.0, 7.0, 11, 700)
     far_pine()
-    for job in (chalet, snowman, ice, cableway, cocoa, rest):
+    for job in (station, outpost, ice, cableway, rest):
         job()
     print("TOTAL", total)
     export(os.path.abspath(out))

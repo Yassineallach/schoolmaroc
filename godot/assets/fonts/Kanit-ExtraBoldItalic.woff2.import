@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://b55lp2kgvrpjk"
-path="res://.godot/imported/Fredoka-Bold.woff2-e2e54001f0d867efb251f2f57596cea0.fontdata"
+uid="uid://b5cfmil7ouyhm"
+path="res://.godot/imported/Kanit-ExtraBoldItalic.woff2-d4dd35c87366e88b9edc8207fbebf61c.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/Fredoka-Bold.woff2"
-dest_files=["res://.godot/imported/Fredoka-Bold.woff2-e2e54001f0d867efb251f2f57596cea0.fontdata"]
+source_file="res://assets/fonts/Kanit-ExtraBoldItalic.woff2"
+dest_files=["res://.godot/imported/Kanit-ExtraBoldItalic.woff2-d4dd35c87366e88b9edc8207fbebf61c.fontdata"]
 
 [params]
 

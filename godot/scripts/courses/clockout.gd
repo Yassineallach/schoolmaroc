@@ -55,7 +55,7 @@ func build(k: Kit, _round) -> void:
 	if layout == 2:
 		for ring in 2:
 			rings.append(k.mover(Node3D.new(), [], func(t: float) -> Transform3D: return Transform3D(Basis(Vector3.UP, -turned(ring, t)), Vector3.ZERO)))
-	var cols := [[Color("ffe9a8"), Color("fff7dd")], [Color("ffb7d8"), Color("ffd9ec")]]
+	var cols := [[Color("ff8a2b"), Color("ff6f2e")], [Color("5146c4"), Color("6a5cf0")]]
 	for h in 12:
 		var pair := []
 		for ring in 2:
@@ -93,7 +93,7 @@ func build(k: Kit, _round) -> void:
 				l.font_size = 260
 				l.pixel_size = 0.011
 				l.outline_size = 0
-				l.modulate = Color("6a3fd0")
+				l.modulate = Color.WHITE
 				l.transform = Transform3D(Basis(Vector3.UP, -angle_of(h)) * Basis(Vector3.RIGHT, -PI / 2), spot(h, 10.9) + Vector3(0, 0.03, 0))
 				node.add_child(l)
 			pair.append(tile)
@@ -106,8 +106,8 @@ func build(k: Kit, _round) -> void:
 	else:
 		# the clock works in the middle
 		# (low enough to look over it from the other side)
-		var tower := [[Mats.tube(HUB - 0.1, HUB - 0.6, 1.3, 36), Transform3D(Basis(), Vector3(0, 0.65, 0)), Mats.PURPLE], [Mats.tube(HUB, HUB - 0.05, 0.4, 36), Transform3D(Basis(), Vector3(0, 0.2, 0)), Mats.YELLOW],
-			[Mats.tube(HUB - 0.5, HUB - 0.5, 0.25, 36), Transform3D(Basis(), Vector3(0, 1.35, 0)), Mats.YELLOW], [Mats.ball(1.5, 24), Transform3D(Basis.from_scale(Vector3(1, 0.5, 1)), Vector3(0, 1.45, 0)), Mats.EDGE], [Mats.ball(0.36), Transform3D(Basis(), Vector3(0, 2.4, 0)), Mats.YELLOW]]
+		var tower := [[Mats.tube(HUB, HUB - 0.5, 1.3, 36), Transform3D(Basis(), Vector3(0, 0.65, 0)), Mats.PURPLE], [Mats.tube(HUB + 0.03, HUB + 0.03, 0.4, 36), Transform3D(Basis(), Vector3(0, 0.2, 0)), Mats.YELLOW],
+			[Mats.tube(HUB - 0.5, HUB - 0.5, 0.25, 36), Transform3D(Basis(), Vector3(0, 1.35, 0)), Mats.YELLOW], [Mats.ball(1.5, 24), Transform3D(Basis.from_scale(Vector3(1, 0.5, 1)), Vector3(0, 1.45, 0)), Mats.EDGE], [Mats.tube(0.46, 0.46, 0.8, 18), Transform3D(Basis(), Vector3(0, 2.42, 0)), Mats.YELLOW]]
 		k.toy("clock_hub")
 		k.solid(tower, Transform3D.IDENTITY, true)          # springy: nobody can sit out the round on top
 		hand.position.y = 2.05
@@ -117,7 +117,7 @@ func build(k: Kit, _round) -> void:
 	k.pillar(Vector3.ZERO, 2.2, -1, -22, Mats.PURPLE)
 	for i in 8:
 		var a := TAU * (i + 0.5) / 8.0
-		k.balloon(Vector3(cos(a) * 21, 7 + i % 2, sin(a) * 21), [Mats.EDGE, Mats.YELLOW, Mats.BLUE, Mats.MINT][i % 4])
+		k.mast(Vector3(cos(a) * 21, 7 + i % 2, sin(a) * 21), [Mats.EDGE, Mats.YELLOW, Mats.BLUE, Mats.MINT][i % 4])
 	for s in [-1, 1]:
 		k.bleachers(Vector3(0, -2, s * 21), 0.0 if s < 0 else PI, 22)
 
@@ -152,7 +152,7 @@ func _pendulum(k: Kit) -> void:
 	var rod := Trim.Heap.new()
 	for i in 20:
 		var from := -LONG + 2.0 + i * (LONG - 2.0) / 20.0
-		var c := Color("fff6e6") if i % 2 else Mats.YELLOW
+		var c := Mats.STEEL if i % 2 else Mats.NAVY
 		Trim.puff(rod, func(u: float) -> Transform3D: return Transform3D(Basis(), Vector3(0, from + u * (LONG - 2.0) / 20.0, 0)), 0.13, 0.17, c, c)
 	k._mesh(rod.mesh(), Mats.puff(), Transform3D.IDENTITY, swing)
 	var ball := SphereShape3D.new()

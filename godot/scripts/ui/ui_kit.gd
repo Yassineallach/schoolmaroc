@@ -1,16 +1,18 @@
 class_name UIKit
 ## Theme and small widget builders shared by every screen.
 
-const INK := Color("2a1f4d")
-const PURPLE := Color("6a4cf0")
-const PURPLE_D := Color("4a2fc4")
-const PINK := Color("ff6fae")
-const YELLOW := Color("ffd23f")
-const GREEN := Color("3ccf7a")
-const RED := Color("ff4d6d")
-const SKY := Color("4cc9f0")
+const INK := Color("1c1f4a")
+const PURPLE := Color("5b3df2")
+const PURPLE_D := Color("3f27bd")
+const PINK := Color("ff3d85")
+const YELLOW := Color("ffc91f")
+const GREEN := Color("1fcb7d")
+const RED := Color("ff3b52")
+const SKY := Color("2eb0ff")
 const PANEL := Color("ffffff")
-const SOFT := Color("f3efff")
+const SOFT := Color("eaedfa")
+
+const LEAN := 0.14                 # how far buttons and signs lean, like the letters of the headlines
 
 static var title_font: FontFile
 static var body_font: FontFile
@@ -40,18 +42,33 @@ static func pick(usual, roomy):
 static func load_fonts() -> void:
 	if title_font:
 		return
-	title_font = load("res://assets/fonts/Fredoka-Bold.woff2")
-	body_font = load("res://assets/fonts/Fredoka-Bold.woff2")
-	medium_font = load("res://assets/fonts/Fredoka-Medium.woff2")
+	title_font = load("res://assets/fonts/Kanit-ExtraBoldItalic.woff2")
+	body_font = load("res://assets/fonts/Kanit-SemiBold.woff2")
+	medium_font = load("res://assets/fonts/Kanit-Medium.woff2")
 
+## Panels, cells and signs: tight corners and a thin line. A radius of 40 or more makes a slanted sign, a disc() stays round.
 static func box(bg: Color, radius := 22, border := 0, border_col := INK, shadow := 0, pad := 14) -> StyleBoxFlat:
+	var s := disc(bg, 7 if radius >= 40 else roundi(radius * 0.42), ceili(border * 0.5), border_col, shadow, pad)
+	if radius >= 40:
+		s.skew = Vector2(LEAN, 0)
+	return s
+
+## The face of a button: one flat colour, slanted, with a darker lower edge that gives way when pressed.
+static func face(c: Color, down := false) -> StyleBoxFlat:
+	var s := disc(c, 8, 0, INK, 0 if down else 4, 22)
+	s.border_width_bottom = 2 if down else 6
+	s.border_color = c.darkened(0.34)
+	s.skew = Vector2(LEAN, 0)
+	return s
+
+static func disc(bg: Color, radius := 22, border := 0, border_col := INK, shadow := 0, pad := 14) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = bg
 	s.set_corner_radius_all(radius)
 	s.set_border_width_all(border)
 	s.border_color = border_col
 	if shadow > 0:
-		s.shadow_color = Color(0.12, 0.05, 0.25, 0.35)
+		s.shadow_color = Color(0.06, 0.07, 0.2, 0.4)
 		s.shadow_size = shadow
 		s.shadow_offset = Vector2(0, shadow * 0.6)
 	s.content_margin_left = pad
@@ -76,10 +93,10 @@ static func build_theme() -> Theme:
 	theme.set_color("font_disabled_color", "Button", Color(INK, 0.45))
 	theme.set_font("font", "Button", title_font)
 	theme.set_font_size("font_size", "Button", 28)
-	theme.set_stylebox("normal", "Button", box(YELLOW, 26, 4, INK, 6, 22))
-	theme.set_stylebox("hover", "Button", box(YELLOW.lightened(0.15), 26, 4, INK, 6, 22))
-	theme.set_stylebox("pressed", "Button", box(YELLOW.darkened(0.12), 26, 4, INK, 2, 22))
-	theme.set_stylebox("disabled", "Button", box(Color(0.85, 0.85, 0.9), 26, 4, Color(INK, 0.4), 0, 22))
+	theme.set_stylebox("normal", "Button", face(YELLOW))
+	theme.set_stylebox("hover", "Button", face(YELLOW.lightened(0.15)))
+	theme.set_stylebox("pressed", "Button", face(YELLOW.darkened(0.12), true))
+	theme.set_stylebox("disabled", "Button", face(Color("c9cde2"), true))
 	theme.set_stylebox("focus", "Button", StyleBoxEmpty.new())
 	theme.set_stylebox("panel", "PanelContainer", box(PANEL, 30, 5, INK, 10, 26))
 	theme.set_stylebox("panel", "Panel", box(PANEL, 30, 5, INK, 10, 26))
@@ -139,12 +156,12 @@ static func label(text: String, size := 24, color := INK, font: Font = null, ali
 	return l
 
 ## Big outlined title text.
-static func title(text: String, size := 64, color := Color.WHITE, outline := INK, outline_size := 14) -> Label:
+static func title(text: String, size := 64, color := Color.WHITE, outline := INK, outline_size := 10) -> Label:
 	load_fonts()
 	var l := label(text, size, color, title_font, HORIZONTAL_ALIGNMENT_CENTER)
 	l.add_theme_color_override("font_outline_color", outline)
 	l.add_theme_constant_override("outline_size", outline_size)
-	l.add_theme_color_override("font_shadow_color", Color(0.1, 0.03, 0.25, 0.45))
+	l.add_theme_color_override("font_shadow_color", Color(0.05, 0.06, 0.2, 0.45))
 	l.add_theme_constant_override("shadow_offset_y", int(size * 0.08))
 	l.add_theme_constant_override("shadow_offset_x", 0)
 	return l
@@ -155,9 +172,9 @@ static func button(text: String, cb: Callable, color := YELLOW, size := 28, min_
 	b.custom_minimum_size = min_size
 	write(b, size)
 	if color != YELLOW:
-		b.add_theme_stylebox_override("normal", box(color, 26, 4, INK, 6, 22))
-		b.add_theme_stylebox_override("hover", box(color.lightened(0.15), 26, 4, INK, 6, 22))
-		b.add_theme_stylebox_override("pressed", box(color.darkened(0.12), 26, 4, INK, 2, 22))
+		b.add_theme_stylebox_override("normal", face(color))
+		b.add_theme_stylebox_override("hover", face(color.lightened(0.15)))
+		b.add_theme_stylebox_override("pressed", face(color.darkened(0.12), true))
 		var light := color.get_luminance() > 0.55
 		var fc := INK if light else Color.WHITE
 		for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
@@ -167,7 +184,7 @@ static func button(text: String, cb: Callable, color := YELLOW, size := 28, min_
 		cb.call())
 	b.button_down.connect(func() -> void:
 		b.pivot_offset = b.size / 2
-		b.scale = Vector2(0.94, 0.9))
+		b.scale = Vector2(0.97, 0.95))
 	b.button_up.connect(func() -> void:
 		if G.calm():
 			b.scale = Vector2.ONE

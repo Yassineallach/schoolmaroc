@@ -32,12 +32,12 @@ func build(k: Kit, _round) -> void:
 		2:
 			_closing_in(k)
 		_:
-			arena = HexArena.new(k, [{"y": 0.0, "color": Color("ff7ab8")}, {"y": -7.0, "color": Color("ffd23f")}, {"y": -14.0, "color": Color("5fd4ff")}], RINGS, 0.95)
+			arena = HexArena.new(k, [{"y": 0.0, "color": Color("ff3f86")}, {"y": -7.0, "color": Color("ffc21f")}, {"y": -14.0, "color": Color("2f9bff")}], RINGS, 0.95)
 			k.sweeper(Vector3(0, 0.4, 0), 14.0, 0.55, func(t: float) -> float: return 0.9 * t + 0.004 * t * t, 1.0, 0.0, 1, 0.38, Mats.ORANGE, 6.5, true, false, true, 2.2)
-	var cols := [Color("ff6fae"), Color("ffd23f"), Color("4cc9f0")]
+	var cols := [Mats.EDGE, Color("ffc21f"), Color("4cc9f0")]
 	for i in 6:
 		var a := TAU * i / 6.0
-		k.balloon(Vector3(cos(a) * 24, 6, sin(a) * 24), cols[i % 3])
+		k.mast(Vector3(cos(a) * 24, 6, sin(a) * 24), cols[i % 3])
 
 ## Where a cell lies on its turn: 0 at the top, 1 where the next turn begins.
 static func along(c: Vector2i) -> float:
@@ -48,7 +48,7 @@ func _corkscrew(k: Kit) -> void:
 	var belt := HexArena.disc(RINGS).filter(func(c: Vector2i) -> bool: return HexArena.ring_of(c) > 2)
 	var turns := []
 	for i in 3:
-		var from: Color = [Color("ff7ab8"), Color("ffb347"), Color("7f8cff")][i]
+		var from: Color = [Color("ff3f86"), Color("ffb347"), Color("7f8cff")][i]
 		var to: Color = [Color("ffb347"), Color("7f8cff"), Color("3fd0c9")][i]
 		turns.append({"y": -TURN * i, "color": from, "cells": belt, "bare": true, "lift": func(c: Vector2i) -> float: return -TURN * along(c), "tone": func(c: Vector2i) -> Color: return from.lerp(to, along(c))})
 	arena = HexArena.new(k, turns, RINGS, 0.75)
@@ -62,7 +62,7 @@ func _corkscrew(k: Kit) -> void:
 
 ## Two floors. Upstairs the rings fall from the outside in, downstairs from the inside out.
 func _closing_in(k: Kit) -> void:
-	arena = HexArena.new(k, [{"y": 0.0, "color": Color("a78bfa"), "tone": func(c: Vector2i) -> Color: return Color("b9a2ff") if HexArena.ring_of(c) % 2 else Color("ff8fc4")},
+	arena = HexArena.new(k, [{"y": 0.0, "color": Color("6a5cf0"), "tone": func(c: Vector2i) -> Color: return Color("7d6bff") if HexArena.ring_of(c) % 2 else Color("ff8fc4")},
 		{"y": -8.0, "color": Color("38c6b4"), "tone": func(c: Vector2i) -> Color: return Color("ffd166") if HexArena.ring_of(c) % 2 else Color("4fd1c5")}], RINGS, 1.0)
 	arena.bias = func(tile: Dictionary) -> float:
 		# how many rings away the next hole is

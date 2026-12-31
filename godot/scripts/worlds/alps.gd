@@ -1,5 +1,5 @@
 extends World
-## Frosty Peaks: a snowy valley with frozen lakes, high up between the mountains.
+## Summit Station: a lift and research station in a snowy valley with frozen lakes, high up between the mountains.
 
 const RED := Color("ff5a68")
 const BLUE := Color("4f9dff")
@@ -7,11 +7,9 @@ const GOLD := Color("ffc93c")
 const TEAL := Color("2fc3bf")
 const VIOLET := Color("9b7bff")
 const ORANGE := Color("ff9550")
-const WOOD := Color("d08a58")
 const ROPE := Vector3(47, 6, 62)         # where the cableway starts; it runs along -z
 
 var cabins: Array = []          # [node, side, phase]
-var flyers: Array = []          # [node, centre, radius, speed, phase]
 var birds: MultiMeshInstance3D
 var smoke: MultiMeshInstance3D
 var chimneys: Array[Vector3] = []
@@ -19,8 +17,6 @@ var snow: MeshInstance3D
 var snow_mat: ShaderMaterial
 var lights: Node3D
 var light_mat: ShaderMaterial
-var hero: MascotModel
-var snowmen: Array = []
 
 const NEXT := -332.0           # so far on stands the second valley, for the long courses
 var ahead := []                # what always stands behind the finish: [node, z]
@@ -81,42 +77,28 @@ func _villages() -> void:
 	var bushes := []
 	var i := 0
 	# [place, big, what stands there]
-	for k in [[Vector3(-42, 1, -30), true, "hero"], [Vector3(40, 0, -78), true, "chalet"], [Vector3(-41, 0, -104), true, "chalet"], [Vector3(37, 1, -8), false, "snowman"], [Vector3(-34, 0, -68), false, "igloo"], [Vector3(38, 0, -128), false, "cocoa"], [Vector3(-38, 1, -150), false, "skis"], [Vector3(42, 1, -172), true, "chalet"], [Vector3(-34, 0, 14), false, "crystals"], [Vector3(-52, 0, 62), true, "chalet"], [Vector3(36, 0, 48), true, "trees"], [Vector3(0, 0, 78), false, "snowman"], [Vector3(-36, 0, -196), true, "trees"], [Vector3(30, 0, -214), false, "crystals"]]:
+	for k in [[Vector3(-42, 1, -30), true, "dish"], [Vector3(40, 0, -78), true, "station"], [Vector3(-41, 0, -104), true, "station"], [Vector3(37, 1, -8), false, "flood"], [Vector3(-34, 0, -68), false, "dome"], [Vector3(38, 0, -128), false, "flood"], [Vector3(-38, 1, -150), false, "groomer"], [Vector3(42, 1, -172), true, "station"], [Vector3(-34, 0, 14), false, "crystals"], [Vector3(-52, 0, 62), true, "station"], [Vector3(36, 0, 48), true, "trees"], [Vector3(33, 0, 88), false, "dome"], [Vector3(-36, 0, -196), true, "trees"], [Vector3(30, 0, -214), false, "crystals"]]:
 		var p: Vector3 = k[0]
 		var big: bool = k[1]
 		var yaw := atan2(-p.x, -p.z * 0.25 + 8.0)          # everything looks towards the course
 		toy("knoll_big" if big else "knoll_small", at(p, i * 1.3))
 		var top := p + Vector3(0, 3.2 if big else 2.7, 0)
 		match k[2]:
-			"chalet":
-				toy("chalet", at(top + Vector3(0, -0.6, 0), yaw, 1.15), [WOOD, Color("c98a86"), Color("b98f6a"), Color("9fb0d8")][i % 4])
-				chimneys.append(top + Basis(Vector3.UP, yaw) * Vector3(3.1, 13.4, -1.8))
-				toy("post", at(top + Basis(Vector3.UP, yaw) * Vector3(-7.5, -0.7, 8.5), yaw))
-			"snowman":
-				var n := toy("snowman", at(top + Vector3(0, -0.9, 0), yaw, 0.9), [RED, BLUE][i % 2])
-				snowmen.append([n, yaw, randf() * TAU])
-			"igloo":
-				toy("igloo", at(top + Vector3(0, -0.5, 0), yaw), RED)
-			"cocoa":
-				toy("cocoa", at(top + Vector3(0, -0.5, 0), yaw + 0.6, 0.95), RED)
-			"skis":
-				toy("skis", at(top + Vector3(0, -0.5, 0), yaw, 1.1), BLUE)
+			"station":
+				toy("station", at(top + Vector3(0, -0.6, 0), yaw, 1.05), [RED, BLUE, ORANGE, TEAL][i % 4])
+				chimneys.append(top + Basis(Vector3.UP, yaw) * Vector3(3.3, 13.4, -2.1))
+				toy("post", at(top + Basis(Vector3.UP, yaw) * Vector3(-8.5, -0.7, 8.5), yaw))
+			"dome":
+				toy("dome", at(top + Vector3(0, -0.5, 0), yaw))
+			"dish":
+				toy("dish", at(top + Vector3(0, -0.8, 0), yaw + 0.5, 1.25), RED)
+			"flood":
+				toy("flood", at(top + Vector3(0, -0.8, 0), yaw, 1.1))
+			"groomer":
+				toy("groomer", at(top + Vector3(0, -0.35, 0), yaw + 0.7, 1.1), RED)
 			"crystals":
 				toy("crystals", at(top + Vector3(0, -0.8, 0), yaw, 1.1), Color("b9f0ff"))
-			"hero":
-				var g := Node3D.new()
-				g.transform = at(top + Vector3(0, -0.6, 0), yaw)
-				add_child(g)
-				toy("sledge", Transform3D.IDENTITY, Color.WHITE, g)
-				var look: Dictionary = G.DEFAULT_LOOK.duplicate()
-				look.hat = "beanie"
-				look.accessory = "scarf"
-				hero = MascotModel.new(look)
-				hero.set_shadows(false)
-				hero.scale = Vector3.ONE * 9.0
-				hero.position.y = 0.85 * 9.0 + 2.8
-				g.add_child(hero)
-		var many_trees := {"trees": 9, "chalet": 5, "hero": 3}.get(k[2], 2) as int
+		var many_trees := {"trees": 9, "station": 5, "dish": 3}.get(k[2], 2) as int
 		for q in many_trees:
 			var a := yaw + PI + (q - (many_trees - 1) / 2.0) * (0.62 if big else 0.9) if k[2] != "trees" else q * 2.4
 			var r := (14.0 if big else 8.4) if k[2] != "trees" else 13.0 * sqrt((q + 0.5) / 9.0)
@@ -136,6 +118,11 @@ func _villages() -> void:
 	for g: Transform3D in gates:
 		knolls.append(Transform3D(Basis.from_scale(Vector3(0.5, 0.75, 0.5)), g.origin + Vector3(0, -2.4, 0)))
 	many("slalom", gates, [RED, BLUE])
+	var poles := []
+	for q in 24:
+		var side := -1.0 if (q / 3) % 2 else 1.0
+		poles.append(at(Vector3(side * (28.0 + (q % 3) * 1.3), 0.4, -4.0 - (q / 3) * 27.0 - (q % 3) * 2.6), PI if side > 0.0 else 0.0))
+	many("flag", poles, [RED, RED, RED, BLUE, BLUE, BLUE])
 	many("knoll_small", knolls, [Color.WHITE])
 
 func _cableway() -> void:
@@ -145,13 +132,10 @@ func _cableway() -> void:
 		cabins.append([n, -1.0 if k % 2 else 1.0, (k / 2) / 4.0 * 5.0 + (0.6 if k % 2 else 0.0)])
 
 func _air() -> void:
-	for k in 5:
-		var n := toy("knit_balloon", Transform3D(), [RED, TEAL, VIOLET, ORANGE, BLUE][k])
-		flyers.append([n, Vector3([-58, 66, -30, 60, 62][k], [36, 44, 52, 40, 54][k], [-60, -100, -168, 20, -215][k]), 9.0, [0.05, 0.04, 0.06, 0.045, 0.05][k], k * 1.3])
 	var flock := []
 	for k in 14:
 		flock.append(Transform3D())
-	birds = many("bird", flock, [Color("ff9d9d"), Color("9fd0ff"), Color.WHITE, Color("ffe08a")])
+	birds = many("bird", flock, [Color("f4f7ff")])
 	birds.custom_aabb = AABB(Vector3(-150, 0, -250), Vector3(300, 120, 350))
 	# smoke from the chimneys
 	var mm := MultiMesh.new()
@@ -293,10 +277,6 @@ func tick(t: float, dt: float) -> void:
 		var n: Node3D = c[0]
 		n.position = ROPE + Vector3(c[1] * 4.0, rope(u), -u * 46.0)
 		n.rotation = Vector3(sin(t * 1.1 + c[2]) * 0.05, 0, sin(t * 0.8 + c[2]) * 0.04)
-	for f in flyers:
-		var a: float = t * f[3] + f[4]
-		f[0].position = f[1] + Vector3(cos(a) * f[2], sin(a * 3.0) * 1.4, sin(a) * f[2])
-		f[0].rotation.y = a * 0.5
 	for i in 14:
 		var a := -t * 0.11 + i * 0.05 + (0.8 if i > 6 else 0.0)
 		var p := Vector3(cos(a) * (62 + (i % 3) * 3.5), 30 + sin(t * 0.5 + i) * 1.6 + (i % 4) * 1.4 + 6.0 * sin(a * 2.0), -70 + sin(a) * 78 + (i % 2) * 3.0)
@@ -308,9 +288,6 @@ func tick(t: float, dt: float) -> void:
 			var s := 0.35 + 1.5 * age
 			s *= 1.0 - smoothstep(0.7, 1.0, age)
 			smoke.multimesh.set_instance_transform(k * 7 + i, Transform3D(Basis.from_scale(Vector3.ONE * maxf(s, 0.001)), chimneys[k] + Vector3(age * age * 5.0 + sin(age * 9.0 + k) * 0.4, age * 9.0, 0)))
-	for s in snowmen:
-		s[0].rotation.z = sin(t * 1.6 + s[2]) * 0.05
-	hero.animate(dt, {"speed": 0.0, "grounded": true, "state": "normal", "celebrate": true})
 
 func apply_quality(q: String) -> void:
 	super(q)

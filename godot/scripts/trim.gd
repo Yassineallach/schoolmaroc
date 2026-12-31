@@ -1,9 +1,8 @@
 class_name Trim
-## Edging along every floor and wall: a padded roll by the sea, awnings with running lights at the funfair, or snow that
-## hangs over with icicles. Only for the eye; all of it becomes a few big meshes, so it costs a few draw calls.
+## Edging along every floor and wall: a smooth bumper by the sea, a line of light at the night arena, or snow that hangs
+## over at the ice station. Only for the eye; all of it becomes a few big meshes, so it costs a few draw calls.
 
-const CREAM := Color("fff4e2")
-const WARM := Color("ffe2a0")
+const WARM := Color("e6f6ff")
 const SNOW := Color("fbfdff")
 const ICE := Color("bfeaff")
 const CHUNK := 60.0             # metres of course in one mesh
@@ -148,54 +147,55 @@ func _edge(d: Dictionary, frame: Callable, length: float, near: Array) -> void:
 	if Mats.world == "lagoon":
 		_roll(d, frame, n, free)
 	elif fair:
-		_awning(d, frame, n, length / n, free)
+		_led(d, frame, n, length / n, free)
 	else:
 		_snow(d, frame, n, length / n, free)
 
-## A padded roll in two colours: every piece is fat in the middle and thin at the welded seam.
+## A smooth bumper in the colour of the floor's edge, with a dark sleeve every few metres.
 func _roll(d: Dictionary, frame: Callable, n: int, free: Array) -> void:
-	var tone: Color = Mats.rich((d.color as Color).lightened(0.08))
+	var tone: Color = Mats.rich(d.color)
 	var big := 0.8 if d.wall else 1.0
 	for i in n:
 		if not free[i]:
 			continue
 		count += 1
 		var h := _heap(paint, (frame.call((i + 0.5) / n) as Transform3D).origin)
-		var col := CREAM if i % 2 else tone
+		var dark: bool = i % 4 == 2 and not d.wall
+		var col := Mats.NAVY if dark else tone
 		var last := []
-		var steps := 4
+		var steps := 4 if d.round else 1
 		for k in steps + 1:
-			var u := float(k) / steps
-			var f: Transform3D = frame.call((i + u) / n)
-			var fat := (0.17 + 0.07 * sqrt(sin(PI * clampf(u, 0.02, 0.98)))) * big
+			var f: Transform3D = frame.call((i + float(k) / steps) / n)
+			var fat := (0.255 if dark else 0.235) * big
 			var row := []
 			for j in 6:
 				var a := deg_to_rad(lerpf(118.0, -85.0, j / 5.0))
 				var out := Vector3(0, sin(a), cos(a))
-				var dim := lerpf(0.72, 1.0, clampf(sin(PI * u) * 2.2, 0.0, 1.0)) * (0.8 if j > 4 else 1.0)
-				row.append(h.put(f * (Vector3(0, -0.21 * big, 0.0) + out * fat), (f.basis * (out + Vector3(0.5 * cos(PI * u) * -1.0, 0, 0))).normalized(), Color(col.r * dim, col.g * dim, col.b * dim, 0.0)))
+				var dim := 0.8 if j > 4 else 1.0
+				row.append(h.put(f * (Vector3(0, -0.21 * big, 0.0) + out * fat), (f.basis * out).normalized(), Color(col.r * dim, col.g * dim, col.b * dim, 0.0)))
 			if last.size():
 				for j in 5:
 					h.tri(last[j], row[j], row[j + 1])
 					h.tri(last[j], row[j + 1], last[j + 1])
 			last = row
 
-## One blown-up piece between two welded seams. frame(0..1) goes along it with y ahead; thin at the seams, fat between.
+## One smooth sleeve of a tube, with a fine groove at both ends. frame(0..1) goes along it with y ahead.
 ## With two colours and `turn`, the piece is a chequer board.
 static func puff(h: Heap, frame: Callable, thin: float, fat: float, a: Color, b: Color, turn := false, sides := 12) -> void:
 	var steps := 5
+	thin = maxf(thin, fat * 0.965)
 	var last := []
 	for k in steps + 1:
-		var u := float(k) / steps
+		var u: float = [0.0, 0.05, 0.35, 0.65, 0.95, 1.0][k]
 		var f: Transform3D = frame.call(u)
-		var r := lerpf(thin, fat, sqrt(sin(PI * clampf(u, 0.0, 1.0))) if u > 0.0 and u < 1.0 else 0.0)
+		var r := thin if k == 0 or k == steps else fat
 		var row := []
 		for j in sides + 1:
 			var q := TAU * j / sides
 			var out := Vector3(cos(q), 0, sin(q))
-			var lean := cos(PI * u) * 0.75
+			var lean := (0.45 if k == 0 else (-0.45 if k == steps else 0.0))
 			var c := a if a == b else (a if (j / 3 % 2 == 0) == turn else b)
-			var dim := 0.80 if k == 0 or k == steps else 1.0
+			var dim := 0.84 if k == 0 or k == steps else 1.0
 			row.append(h.put(f * (out * r), (f.basis * (out - Vector3(0, lean, 0))).normalized(), Color(c.r * dim, c.g * dim, c.b * dim)))
 		if last.size():
 			for j in sides:
@@ -203,27 +203,35 @@ static func puff(h: Heap, frame: Callable, thin: float, fat: float, a: Color, b:
 				h.tri(last[j], row[j + 1], last[j + 1])
 		last = row
 
-func _awning(d: Dictionary, frame: Callable, n: int, w: float, free: Array) -> void:
-	var tone: Color = (d.color as Color).lightened(0.06)
+## A dark rail with a line of light in it.
+func _led(d: Dictionary, frame: Callable, n: int, w: float, free: Array) -> void:
+	var tone: Color = Mats.rich(d.color)
+	tone = Color.from_hsv(tone.h, minf(tone.s, 0.62), 1.0)
+	var high := 0.13 if d.wall else 0.19
 	for i in n:
 		if not free[i]:
 			continue
 		count += 1
-		var f: Transform3D = frame.call((i + 0.5) / n)
-		var h := _heap(paint, f.origin)
-		var out := (f.basis.z + f.basis.y * 0.12).normalized()
-		if not d.wall:
-			var col := CREAM if i % 2 else tone
-			var first := h.put(f * Vector3(0, -0.24, 0.03), out, col, Vector2(0.55, 0))
-			var last := -1
-			for k in 9:
-				var p := Vector3(-w / 2, -0.24, 0.02) if k == 0 else (Vector3(w / 2, -0.24, 0.02) if k == 8 else Vector3(-cos(PI * (k - 1) / 6.0) * w / 2, -0.52 - sin(PI * (k - 1) / 6.0) * 0.3, 0.09 + 0.05 * sin(PI * (k - 1) / 6.0)))
-				var now := h.put(f * p, out, col if k in [0, 8] else col.darkened(0.06), Vector2(0.45 if k in [0, 8] else 0.0, 0))
-				if last >= 0:
-					h.tri(first, last, now)
-				last = now
-		if i % 2 == 0:
-			_bulb(_heap(glow, f.origin), f * Vector3(0, -0.22, 0.04), out, 0.115, (i / 2 % 4) / 4.0, WARM)
+		var a: Transform3D = frame.call(float(i) / n)
+		var b: Transform3D = frame.call(float(i + 1) / n)
+		var h := _heap(paint, a.origin)
+		var last := []
+		for f: Transform3D in [a, b]:
+			var row := []
+			for q in [[0.03, -0.06, 0.6, 0.8], [0.0, 0.10, 0.2, 1.0], [-0.52 * high / 0.19, 0.10, -0.2, 1.0], [-0.60 * high / 0.19, -0.04, -0.9, 0.3]]:
+				row.append(h.put(f * Vector3(0, q[0], q[1]), (f.basis * Vector3(0, q[2], q[3])).normalized(), Color(Mats.NAVY, 0.0)))
+			if last.size():
+				for j in 3:
+					h.tri(last[j], row[j], row[j + 1])
+					h.tri(last[j], row[j + 1], last[j + 1])
+			last = row
+		var g := _heap(glow, a.origin)
+		var c := []
+		for f: Transform3D in [a, b]:
+			for y in [-0.12, -0.12 - high]:
+				c.append(g.put(f * Vector3(0, y, 0.115), f.basis.z.normalized(), tone, Vector2.ZERO))
+		g.tri(c[0], c[2], c[3])
+		g.tri(c[0], c[3], c[1])
 
 func _bulb(h: Heap, p: Vector3, out: Vector3, r: float, phase: float, col: Color, kind := 0.5) -> void:
 	var side := out.cross(Vector3.UP).normalized() if absf(out.y) < 0.9 else Vector3.RIGHT
@@ -258,8 +266,8 @@ func _snow(d: Dictionary, frame: Callable, n: int, w: float, free: Array) -> voi
 		var s := i * w + seed_
 		if d.round:
 			s = sin(TAU * i / n) * 7.0 + cos(TAU * i / n * 3.0) * 2.0 + seed_
-		var drip := 0.10 + 0.34 * pow(absf(sin(s * 1.15)), 1.6) + 0.14 * absf(sin(s * 2.9 + 1.0))
-		var puff := 1.0 + 0.16 * sin(s * 1.9 + 0.6)
+		var drip := 0.06 + 0.16 * pow(absf(sin(s * 1.15)), 1.6) + 0.06 * absf(sin(s * 2.9 + 1.0))
+		var puff := 1.0 + 0.07 * sin(s * 1.9 + 0.6)
 		var h := _heap(paint, frame.call((clampf(i - 0.5, 0.5, n - 0.5)) / n).origin)
 		var row := []
 		var ring := []
@@ -276,7 +284,7 @@ func _snow(d: Dictionary, frame: Callable, n: int, w: float, free: Array) -> voi
 				h.tri(last[1][k], row[k], row[k + 1])
 				h.tri(last[1][k], row[k + 1], last[1][k + 1])
 		last = [h, row]
-		if here and not d.wall and sin(s * 3.7) > 0.35:
+		if here and not d.wall and sin(s * 3.7) > 0.86:
 			var tip := 0.35 + 0.45 * absf(sin(s * 5.3))
 			var g: Transform3D = frame.call((i + 0.5) / n)
 			var top := -0.42 - drip * 0.8

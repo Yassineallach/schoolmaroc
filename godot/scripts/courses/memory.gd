@@ -53,7 +53,7 @@ func build(k: Kit, _round) -> void:
 		var shape := k._add_shape(body, k._box(Vector3(TILE, 1, TILE)), Transform3D.IDENTITY)
 		var node := Node3D.new()
 		body.add_child(node)
-		k._mesh(Mats.rbox(Vector3(TILE, 1, TILE), 0.3), Mats.mat((Color("8f7bea") if (i + i / COLS) % 2 else Color("a693f2")) if layout != 2 else (Color("3d3590") if (i + i / COLS) % 2 else Color("4a41a6")), 0.5), Transform3D.IDENTITY, node)
+		k._mesh(Mats.rbox(Vector3(TILE, 1, TILE), 0.3), Mats.mat((Color("5146c4") if (i + i / COLS) % 2 else Color("6a5cf0")) if layout != 2 else (Color("3d3590") if (i + i / COLS) % 2 else Color("4a41a6")), 0.5), Transform3D.IDENTITY, node)
 		tiles.append({"x": x, "z": z, "kind": 0, "node": node, "card": _card(k, node, TILE - 0.9), "shape": shape, "drop": 0.0})
 	if layout == 2:
 		_fireflies(k)
@@ -87,7 +87,7 @@ func build(k: Kit, _round) -> void:
 	k.bleachers(Vector3(0, -2, -hd - 6), 0.0, 22)
 	for i in 6:
 		var a := TAU * i / 6.0 + 0.4
-		k.balloon(Vector3(cos(a) * 24, 8 + i % 2, sin(a) * 22), [Mats.EDGE, Mats.YELLOW, Mats.BLUE][i % 3])
+		k.mast(Vector3(cos(a) * 24, 8 + i % 2, sin(a) * 22), [Mats.EDGE, Mats.YELLOW, Mats.BLUE][i % 3])
 	finish_area = {"x": [-6.0, 6.0], "z": [-5.0, 5.0]}
 
 func _card(k: Kit, node: Node3D, size: float) -> MeshInstance3D:
@@ -117,7 +117,7 @@ func _turntable(k: Kit) -> void:
 			var node := Node3D.new()
 			node.transform = Transform3D(turned, Vector3(0, -0.5, 0))
 			group.add_child(node)
-			k._mesh(mesh, Mats.mat(([Color("8f7bea"), Color("a693f2")] if r == 0 else [Color("4bb4ff"), Color("7cc9ff")])[i % 2], 0.5), Transform3D.IDENTITY, node)
+			k._mesh(mesh, Mats.mat(([Color("5146c4"), Color("6a5cf0")] if r == 0 else [Color("1f8fe8"), Color("3aa8ff")])[i % 2], 0.5), Transform3D.IDENTITY, node)
 			var card := _card(k, node, 3.7)
 			card.position.z = mid - (0.0 if r else 0.25)
 			tiles.append({"x": 0.0, "z": 0.0, "kind": 0, "node": node, "card": card, "shape": k._add_shape(mover, hull, Transform3D(turned, Vector3(0, -0.5, 0))), "drop": 0.0, "ring": r, "a": a, "r": mid})

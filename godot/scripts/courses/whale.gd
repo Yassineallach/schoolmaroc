@@ -61,7 +61,7 @@ func basis() -> Basis:
 func build(k: Kit, _round) -> void:
 	var g := Node3D.new()
 	# the whale and the mat on its back come from tools/blender/world_giants.py; the floor of the mat is flat
-	k._mesh(Mats.tube(R - 0.3, R - 0.1, 0.5, 64), Mats.tex_mat(Mats.stripe_tex(Color("8fd3f5"), Color("a6e0fb"), 8), 0.45), Transform3D(Basis(), Vector3(0, -0.25, 0)), g)
+	k._mesh(Mats.tube(R - 0.3, R - 0.1, 0.5, 64), Mats.tex_mat(Mats.stripe_tex(Color("2b84d8"), Color("3a95ea"), 8), 0.45), Transform3D(Basis(), Vector3(0, -0.25, 0)), g)
 	for what in ["whale", "whale_mat"]:
 		g.add_child(World.prop("giants", what))
 	for s in [-1.0, 1.0]:
@@ -77,7 +77,7 @@ func build(k: Kit, _round) -> void:
 	# the forehead and the eyes stand above the floor: nobody walks through them
 	var brow := [[Mats.ball(6.6, 32), Transform3D(Basis.from_scale(Vector3(1.35, 0.82, 1.0)), Vector3(0, -3.2, -15.5))]]
 	for s in [-1.0, 1.0]:
-		brow.append([Mats.ball(1.84, 24), Transform3D(Basis(), Vector3(s * 3.4, 2.3, -14.6))])
+		brow.append([Mats.ball(1.96, 24), Transform3D(Basis(), Vector3(s * 3.4, 2.3, -14.6))])
 	var floor_s := CylinderShape3D.new()
 	floor_s.radius = R
 	floor_s.height = 1.0
@@ -90,7 +90,7 @@ func build(k: Kit, _round) -> void:
 	jet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for i in 8:
 		var a := TAU * i / 8.0
-		k.balloon(Vector3(cos(a) * 24, 8 + i % 2, sin(a) * 24), [Mats.EDGE, Mats.YELLOW, Mats.MINT, Mats.ORANGE][i % 4])
+		k.mast(Vector3(cos(a) * 24, 8 + i % 2, sin(a) * 24), [Mats.EDGE, Mats.YELLOW, Mats.MINT, Mats.ORANGE][i % 4])
 	for s in [-1, 1]:
 		k.bleachers(Vector3(s * (R + 13), -3, 0), -PI / 2 * s, 22)
 

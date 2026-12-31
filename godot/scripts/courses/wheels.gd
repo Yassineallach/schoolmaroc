@@ -166,7 +166,7 @@ func build(k: Kit, _round) -> void:
 	for g in cups.size():
 		for i in cups[g].rows.size():
 			for s in [-1.0, 1.0]:
-				_teacup(k, Vector3(s * CUP_X, cups[g].rows[i][1], cups[g].rows[i][0]), s * (1.0 if (i + g) % 2 == 0 else -1.0) * (0.62 + 0.18 * g), [g, i, int(s > 0)], tones[(i * 2 + int(s > 0)) % 6])
+				_drum(k, Vector3(s * CUP_X, cups[g].rows[i][1], cups[g].rows[i][0]), s * (1.0 if (i + g) % 2 == 0 else -1.0) * (0.62 + 0.18 * g), [g, i, int(s > 0)], tones[(i * 2 + int(s > 0)) % 6])
 	for b in boats:
 		_swing(k, b[0], b[1])
 	_moon(k)
@@ -184,10 +184,10 @@ func _wheel(k: Kit, w: int) -> void:
 		for i in steps:
 			var a: float = TAU * (i + 0.5) / steps
 			var long: float = TAU * (q.r + 0.1) / steps + 0.2
-			frame.append([Mats.rbox(Vector3(0.5, 0.62, long), 0.16), Transform3D(Basis(Vector3.RIGHT, -a - PI / 2.0), Vector3(s * side, sin(a) * (q.r + 0.1), cos(a) * (q.r + 0.1))), tint[0] if i % 2 else Color("fffaf0")])
+			frame.append([Mats.rbox(Vector3(0.5, 0.62, long), 0.16), Transform3D(Basis(Vector3.RIGHT, -a - PI / 2.0), Vector3(s * side, sin(a) * (q.r + 0.1), cos(a) * (q.r + 0.1))), tint[0] if i % 2 else Mats.NAVY])
 		for i in range(0, q.n, 2):
 			var a: float = TAU * i / q.n
-			frame.append([Mats.tube(0.17, 0.17, q.r, 8), Transform3D(Basis(Vector3.RIGHT, -a + PI / 2.0), Vector3(s * side, sin(a) * q.r * 0.5, cos(a) * q.r * 0.5)), Color("fffaf0")])
+			frame.append([Mats.tube(0.17, 0.17, q.r, 8), Transform3D(Basis(Vector3.RIGHT, -a + PI / 2.0), Vector3(s * side, sin(a) * q.r * 0.5, cos(a) * q.r * 0.5)), Mats.NAVY])
 		frame.append([Mats.ball(1.35 + 0.05 * q.r, 20), Transform3D(Basis.from_scale(Vector3(0.45, 1, 1)), Vector3(s * (side + 0.1), 0, 0)), tint[1]])
 	frame.append([Mats.tube(0.5, 0.5, side * 2.0, 16), Transform3D(Basis(Vector3.BACK, PI / 2.0), Vector3.ZERO), tint[2]])
 	# the list above is only the solid part; what one sees is made in tools/blender/world_giants.py
@@ -208,7 +208,7 @@ func _wheel(k: Kit, w: int) -> void:
 			var up := -along.normalized()
 			var rot := Basis(Quaternion(Vector3.UP, up))
 			legs.append([Mats.tube(0.42, 0.62, along.length(), 14), Transform3D(rot, (top + foot) / 2.0), tint[2]])
-		legs.append([Mats.ball(0.95, 16), Transform3D(Basis(), hub + Vector3(s * (side + 1.25), 0, 0)), Color("fffaf0")])
+		legs.append([Mats.ball(0.95, 16), Transform3D(Basis(), hub + Vector3(s * (side + 1.25), 0, 0)), Mats.NAVY])
 		# the beam between them sits a third of the way down the legs as they were made; higher wheels have longer ones
 		var more: float = hub.y - HUBS[q.size]
 		var made: float = HUBS[q.size] + 22.0
@@ -233,10 +233,8 @@ func _wheel(k: Kit, w: int) -> void:
 		var body := k.mover(n, [{"shape": k._box(size + Vector3(0, 0.3, 0)), "xf": Transform3D(Basis(), Vector3(0, -DECK / 2.0 - 0.15, 0))}], func(t: float) -> Transform3D: return Transform3D(Basis(), seat_at(w, no, t)))
 		riders[body] = [w, i]
 
-func _teacup(k: Kit, p: Vector3, speed: float, no: Array, c: Color) -> void:
+func _drum(k: Kit, p: Vector3, speed: float, no: Array, c: Color) -> void:
 	var cup := [[Mats.tube(0.72, 1.15, 1.15, 26), Transform3D(Basis(), Vector3(0, 0.57, 0))], [Mats.tube(1.22, 1.22, 0.2, 26), Transform3D(Basis(), Vector3(0, 1.2, 0))]]
-	for at in [Vector2(1.18, 1.05), Vector2(1.42, 1.0), Vector2(1.52, 0.78), Vector2(1.4, 0.52), Vector2(1.12, 0.46)]:
-		cup.append([Mats.ball(0.17, 8), Transform3D(Basis(), Vector3(at.x, at.y, 0))])          # the handle
 	var g := Node3D.new()
 	k.toy("teacup", Vector3.ZERO, c, g)
 	var disc := CylinderShape3D.new()
@@ -255,7 +253,7 @@ func _swing(k: Kit, top: Vector3, phase: float) -> void:
 	var hull := []
 	for i in 9:
 		var u := (i - 4.0) / 4.0
-		hull.append([Mats.ball(1.05 - 0.35 * u * u, 16), Transform3D(Basis.from_scale(Vector3(1.0, 0.85, 1.15)), Vector3(u * 3.0, -SWING_L + 0.9 * u * u, 0)), Mats.RED if i % 2 else Color("fffaf0")])
+		hull.append([Mats.ball(1.05 - 0.35 * u * u, 16), Transform3D(Basis.from_scale(Vector3(1.0, 0.85, 1.15)), Vector3(u * 3.0, -SWING_L + 0.9 * u * u, 0)), Mats.RED if i % 2 else Mats.NAVY])
 	for s in [-1.0, 1.0]:
 		hull.append([Mats.ball(0.42, 12), Transform3D(Basis(), Vector3(s * 3.35, -SWING_L + 1.75, 0)), Mats.YELLOW])
 	var rods := []
@@ -279,25 +277,14 @@ func _swing(k: Kit, top: Vector3, phase: float) -> void:
 	k.overhead.append(k._mesh(Mats.toy_mesh(frame), Mats.paint()))
 	k.solid(frame)
 
-## The moon is a boat with a sleepy face; the golden pad lies in its lap.
+## The moon is a golden crescent; the pad of the winner lies in its lap.
 func _moon(k: Kit) -> void:
 	k.plat(goal + Vector3(0, -0.5, 0.2), Vector3(10, 1, 7.4), Color("fff5c9"), Color("ffe48a"), Mats.ORANGE)
-	var gold := Color("ffe48f")
+	var gold := Color("ffc93a")
 	var parts := []
 	for i in 16:
 		parts.append([_moon_slice(i / 16.0, (i + 1) / 16.0), Transform3D(Basis(), goal + Vector3(0, 4.3, 0)), gold])
 	k.solid(parts, Transform3D.IDENTITY, false, 0.3)
-	for q in [[-5.6, -3.4, 0.75], [5.2, -4.4, 0.55], [-7.9, 1.2, 0.5], [7.6, 0.4, 0.7], [4.2, -5.9, 0.35], [-4.1, -5.6, 0.4]]:
-		var deep := _moon_depth(Vector2(q[0], q[1]))
-		parts.append([Mats.ball(q[2], 14), Transform3D(Basis.from_scale(Vector3(1, 1, 0.18)), goal + Vector3(q[0], q[1] + 4.3, deep)), Color("f5c96a")])
-	for s in [-1.0, 1.0]:
-		for j in 5:
-			var b := lerpf(-0.95, 0.95, j / 4.0)
-			parts.append([Mats.ball(0.16, 8), Transform3D(Basis(), _on_moon(s * 1.35 + sin(b) * 0.55, -3.0 - cos(b) * 0.4)), Color("5a3a7a")])
-		parts.append([Mats.ball(0.55, 14), Transform3D(Basis.from_scale(Vector3(1, 0.65, 0.4)), _on_moon(s * 2.4, -4.1)), Color("ffa9b8")])
-	for j in 5:
-		var b := lerpf(-0.8, 0.8, j / 4.0)
-		parts.append([Mats.ball(0.13, 8), Transform3D(Basis(), _on_moon(sin(b) * 0.6, -4.1 - cos(b) * 0.3)), Color("5a3a7a")])
 	k._mesh(Mats.toy_mesh(parts), Mats.paint())
 	k.cyl_plat(goal + Vector3(0, 0.2, 0), 2.4, 0.4, Color("ffc83d"), Color("ffe48a"), Color("ffb300"))
 	var ring := TorusMesh.new()
@@ -318,7 +305,7 @@ func _moon(k: Kit) -> void:
 		star.position = goal + Vector3(0, 3.3 + sin(t * 2.0) * 0.25, 0)
 		star.rotation.y = t * 1.5)
 	for s in [-1, 1]:
-		k.balloon(goal + Vector3(s * 12, 3 + s, -2), [Mats.EDGE, Mats.BLUE][(s + 1) / 2])
+		k.mast(goal + Vector3(s * 12, 3 + s, -2), [Mats.EDGE, Mats.BLUE][(s + 1) / 2])
 
 const MOON := [11.0, 9.3, 4.5]          # outer circle, inner circle, how far the inner one sits above it
 const MOON_A := 2.147                   # half the angle between the tips, seen from the middle

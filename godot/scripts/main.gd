@@ -112,7 +112,7 @@ func _build_menu_stage() -> void:
 	fm.height = 1
 	fm.radial_segments = 48
 	floor.mesh = fm
-	floor.material_override = Mats.tex_mat(Mats.stripe_tex(Color("f4c98a"), Color("f9dcae"), 12, true), 0.5)
+	floor.material_override = Mats.tex_mat(Mats.stripe_tex(Color("4a41b8"), Color("5a4fd0"), 12, true), 0.5)
 	floor.position.y = -0.5
 	menu_stage.add_child(floor)
 	var rim := MeshInstance3D.new()
@@ -130,7 +130,7 @@ func _build_menu_stage() -> void:
 	pm.height = 0.7
 	pm.radial_segments = 32
 	pod.mesh = pm
-	pod.material_override = Mats.tex_mat(Mats.stripe_tex(Mats.YELLOW, Color.WHITE, 6), 0.4)
+	pod.material_override = Mats.tex_mat(Mats.stripe_tex(Mats.NAVY, Color("353b86"), 6), 0.4)
 	pod.position.y = 0.35
 	menu_stage.add_child(pod)
 	menu_pod = pod
@@ -147,19 +147,6 @@ func _build_menu_stage() -> void:
 		m.set_meta("dance", i % 3)
 		menu_stage.add_child(m)
 		menu_bots.append(m)
-	# a few balloons and bunting for the plaza
-	for i in 5:
-		var b := MeshInstance3D.new()
-		var s := SphereMesh.new()
-		s.radius = 0.9
-		s.height = 2.2
-		b.mesh = s
-		b.material_override = Mats.mat([Color("ff6fae"), Color("ffd23f"), Color("4cc9f0"), Color("3ccf7a"), Color("8b5cf6")][i], 0.2)
-		var a := PI + 0.3 + i * 0.6
-		b.position = Vector3(cos(a) * 11, 5 + (i % 2), sin(a) * 11 - 2)
-		b.set_meta("ph", randf() * 6)
-		menu_stage.add_child(b)
-		menu_bots.append(b)
 
 func _show_menu_stage(on: bool) -> void:
 	if on and not menu_stage.visible:
@@ -225,8 +212,6 @@ func _update_menu_stage(dt: float) -> void:
 				_:
 					m.rotation.y += dt * 1.2
 					m.animate(dt, {"speed": 4.0, "grounded": true, "state": "normal"})
-		else:
-			m.position.y = 5.5 + sin(t + m.get_meta("ph")) * 0.4
 	var vp := get_viewport().get_visible_rect().size
 	if stage_mode in ["custom", "rewards"]:
 		var tx := 2.3 * clampf(vp.x / vp.y / 1.78, 0.8, 1.4)
@@ -548,7 +533,7 @@ func _next_round() -> void:
 	# the intro card covers the lower half, so arenas sit a little higher in the picture
 	var race := rnd.mode == "race"
 	var places := rnd.course.sights()
-	intro_t = (6.2 if places.size() < 4 else 7.0) if race else 4.8
+	intro_t = (6.2 if places.size() < 4 and rnd.course.finish_z > -250.0 else 7.0) if race else 4.8
 	cam.dist = FollowCam.DIST
 	if race:
 		cam.start_flyover(rnd.course.way(), intro_t, null, player.global_position, places)

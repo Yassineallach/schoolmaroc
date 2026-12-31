@@ -88,6 +88,78 @@ def save(name, h, g, strength=1.0):
     print(name, "relief %.1f..%.1f" % (h.min(), h.max()), "tone %.2f..%.2f" % (g.min(), g.max()))
 
 
+def lines(every, half=2.2, depth=5.0, bevel=5.0):
+    """Clean grooves between plates."""
+    d = np.minimum(np.abs(wrap(X, every)), np.abs(wrap(Y, every)))
+    return -depth * (1 - smooth(half - 1.0, half + bevel, d)), d
+
+
+def deck():
+    """Course floors: plates of 2 x 2 m with a tread, a bolt in every corner."""
+    h, d = lines(256)
+    tread = np.zeros((N, N))
+    for i in range(16):
+        for j in range(16):
+            turn = np.pi / 4 if (i + j) % 2 else -np.pi / 4
+            tread = np.maximum(tread, dome(grain(i * 32 + 16, j * 32 + 16, 13, 6, turn), 2.0, 1.0))
+    tread *= smooth(20, 30, d)
+    bolts = np.zeros((N, N))
+    for x in (17, 239):
+        for y in (17, 239):
+            bolts = np.maximum(bolts, dome(np.hypot(wrap(X - x, 256), wrap(Y - y, 256)) - 5.5, 2.0, 1.0))
+    plates = ((X // 256 + Y // 256) % 2) * 0.030
+    h = h + 1.7 * tread + 2.0 * bolts + skin(0.25)
+    save("deck", h, shade(h, 0.925, 0.03) + plates + 0.022 * tread - 0.07 * bolts, 0.55)
+
+
+def hexdeck():
+    """Islands and small pads: six-sided tiles about a metre wide, each a shade of its own."""
+    near = np.full((N, N), 1e9)
+    next_ = np.full((N, N), 1e9)
+    tone = np.zeros((N, N))
+    shades = rng.permutation(np.linspace(-0.028, 0.028, 16))
+    for i in range(4):
+        for j in range(4):
+            dx, dy = np.abs(wrap(X - (i * 128 + 64 * (j % 2) + 32))), np.abs(wrap(Y - (j * 128 + 40)))
+            q = np.maximum(dx, dx * 0.5 + dy * 0.75)          # how far out inside a hexagon
+            closer = q < near
+            next_ = np.where(closer, near, np.minimum(next_, q))
+            tone = np.where(closer, shades[i * 4 + j], tone)
+            near = np.minimum(near, q)
+    gap = next_ - near
+    h = -5.0 * (1 - smooth(2.0, 11.0, gap)) + 1.2 * (smooth(24, 27, near) - smooth(33, 36, near)) + skin(0.25)
+    save("hexdeck", h, shade(h, 0.935, 0.035) + tone, 0.55)
+
+
+def ramp():
+    """Slopes: wide arrows that point ahead (up in the picture), with grip bars across."""
+    t = (Y - 0.75 * np.abs(wrap(X, 256))) % 256
+    mark = smooth(0, 3, t) * (1 - smooth(82, 85, t))
+    bars = 0.5 + 0.5 * np.sin(2 * np.pi * Y / 32)
+    h = 1.6 * mark + 1.5 * smooth(0.3, 0.7, bars) + skin(0.2)
+    save("ramp", h, 0.80 + 0.17 * mark + 0.015 * bars, 0.5)
+
+
+def frost():
+    """Floors of the ice station: brushed plates with rime along the grooves."""
+    h, d = lines(256, 2.0, 4.0, 6.0)
+    rime = 1 - smooth(4, 34 + 16 * cloud(14), d)
+    scratch = np.zeros((N, N))
+    for _ in range(46):
+        scratch = np.maximum(scratch, dome(grain(rng.uniform(0, N), rng.uniform(0, N), rng.uniform(30, 90), 1.6, rng.uniform(-0.5, 0.5) + np.pi / 2), 1.5, 1.0))
+    h = h + 1.3 * rime * (0.6 + 0.4 * cloud(4)) - 0.7 * scratch + skin(0.6)
+    save("frost", h, 0.915 + 0.035 * cloud(44) + 0.075 * rime + 0.022 * scratch, 0.5)
+
+
+def panel():
+    """Walls and the sides below a floor: upright ribs of sheet metal, a groove every two metres."""
+    rib = np.abs(wrap(X, 64))
+    d = np.abs(wrap(Y, 256))
+    up = 1 - smooth(17, 23, rib)
+    h = 4.0 * up * smooth(5, 9, d) - 3.0 * (1 - smooth(1.5, 5, d)) + skin(0.2)
+    save("panel", h, 0.86 + 0.09 * up - 0.05 * (1 - smooth(1.5, 6, d)), 0.5)
+
+
 def grip():
     """Course floors: little lagoon waves, raised, in staggered rows that swap direction."""
     h = seams(N) + skin(0.7)
@@ -420,7 +492,7 @@ def valley():
     print("valley", "a fifth of it lies below %.3f" % np.percentile(h, 20))
 
 
-JOBS = {f.__name__: f for f in (land, valley, grip, studs, quilt, waves, rolls, vinyl, belt, sea, planks, boards, stars_up, snow, piste, icetile, logs, knit, billow, stars)}
+JOBS = {f.__name__: f for f in (land, valley, deck, hexdeck, ramp, frost, panel, grip, studs, quilt, waves, rolls, vinyl, belt, sea, planks, boards, stars_up, snow, piste, icetile, logs, knit, billow, stars)}
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     for name in sys.argv[1:] or JOBS:

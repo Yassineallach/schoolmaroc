@@ -1,26 +1,31 @@
 class_name Mats
 ## Shared materials, procedural textures and soft rounded meshes.
 
-const FLOOR_A := Color("ffd9ec")
-const FLOOR_B := Color("ffc1dd")
-const EDGE := Color("ff6fae")
-const BLUE := Color("5aa9ff")
-const YELLOW := Color("ffd23f")
-const ORANGE := Color("ff8c42")
-const PURPLE := Color("9b6bff")
-const MINT := Color("6fe3c1")
-const RED := Color("ff4d6d")
-const HOT := Color("ff3d8b")
+const FLOOR_A := Color("d9ccff")
+const FLOOR_B := Color("c4b2ff")
+const EDGE := Color("ff3f86")
+const BLUE := Color("2f86ff")
+const YELLOW := Color("ffc21f")
+const ORANGE := Color("ff7f2a")
+const PURPLE := Color("7d52ff")
+const MINT := Color("14c9a4")
+const RED := Color("ff3b4e")
+const HOT := Color("ff2e7e")
 const WHITE := Color("fbfbff")
-const POLE := Color("ffe9f3")
+const POLE := Color("dfe6ff")
+## Frames, bands and everything that carries: the dark tones of the arena.
+const NAVY := Color("272b5c")
+const STEEL := Color("4a5296")
 
 ## Which world the course is built for: the same pieces wear other surfaces there.
 static var world := "lagoon"
-const DRESS := {
-	"fair": {"grip": "planks", "studs": "startile", "waves": "planks", "slope": "planks", "side": "boards", "post": "boards"},
-	"alps": {"grip": "snow", "studs": "icetile", "waves": "snow", "slope": "piste", "rolls": "logs", "side": "logs", "post": "boards"},
-}
-const WOOD := Color("c98d5e")
+## The surfaces of the arena, and what the ice station has instead.
+const PLATES := {"grip": "deck", "waves": "deck", "studs": "hexdeck", "quilt": "hexdeck", "slope": "ramp", "rolls": "panel", "side": "panel"}
+const DRESS := {"alps": {"grip": "frost", "waves": "frost"}}
+
+## The few strong colours that safe floors have, by the hue they are asked for in. Cool tones and one amber:
+## whatever is hot (red, orange, magenta) moves or hurts.
+const TONES := [[0.03, "8a63ff"], [0.10, "ffa928"], [0.19, "ffbe2e"], [0.47, "17bfa6"], [0.56, "22b3e6"], [0.66, "2f86f6"], [0.80, "5f6bff"], [1.01, "8a63ff"]]
 
 static var _mats := {}
 static var _texs := {}
@@ -51,12 +56,11 @@ static func mat(c: Color, rough := 0.42, metal := 0.0, emission := Color.BLACK, 
 	return m
 
 ## Surfaces with a relief you can almost feel, baked by tools/make_textures.py. One picture covers 4 x 4 m.
-## grip = course floors, studs = islands and small pads, quilt = sewn foam, waves = sand and snow,
-## rolls = blown-up sides, vinyl = smooth skin, belt = ribbed conveyor.
-## The other worlds swap the pictures (DRESS). side = under a floor, slope = long ways, post = pillars.
-static func relief(pattern: String, c: Color, rough := 0.5, soft := false) -> StandardMaterial3D:
-	pattern = DRESS.get(world, {}).get(pattern, {"side": "rolls", "slope": "grip", "post": "rolls"}.get(pattern, pattern))
-	var key := "relief|%s|%s|%s|%s" % [pattern, c.to_html(), rough, soft]
+## grip = course floors, studs = islands and small pads, slope = ways up and down, side = under a floor, rolls = walls,
+## belt = conveyor. round: laid on from three sides, for shapes without a flat picture plane.
+static func relief(pattern: String, c: Color, rough := 0.5, soft := false, round := false) -> StandardMaterial3D:
+	pattern = DRESS.get(world, {}).get(pattern, PLATES.get(pattern, pattern))
+	var key := "relief|%s|%s|%s|%s|%s" % [pattern, c.to_html(), rough, soft, round]
 	if _mats.has(key):
 		return _mats[key]
 	var m := toy()
@@ -67,59 +71,51 @@ static func relief(pattern: String, c: Color, rough := 0.5, soft := false) -> St
 	m.roughness = rough
 	m.metallic_specular = 0.6
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	if round:
+		m.uv1_triplanar = true
+		m.uv1_triplanar_sharpness = 8.0
+		m.uv1_scale = Vector3.ONE * 0.25
 	if soft:
 		_vinyl(m)
 	_mats[key] = m
 	return m
 
-## A pastel turned into full candy colour. Greys and whites stay what they are.
+## A pastel turned into one of the floor colours. Two pastels of one hue stay a little apart; full colours, greys and
+## whites stay what they are.
 static func rich(c: Color) -> Color:
-	if c.s < 0.05 or c.v < 0.6:
+	if c.s < 0.05 or c.s > 0.6 or c.v < 0.6:
 		return c
-	# yellow needs more of it than pink or blue before it stops looking like sand
-	var most := lerpf(0.74, 0.52, clampf(absf(c.h - 0.14) / 0.12, 0.0, 1.0))
-	return Color.from_hsv(c.h + (0.022 if absf(c.h - 0.11) < 0.05 else 0.0), clampf(c.s * 1.75 + 0.03, c.s, maxf(c.s, most)), minf(c.v * 1.04, 1.0), c.a)
+	for t in TONES:
+		if c.h < t[0]:
+			var tone := Color(t[1])
+			return tone.lerp(Color.WHITE, clampf((0.24 - c.s) * 1.1, 0.0, 0.16)) if c.s < 0.24 else tone.darkened(clampf((c.s - 0.34) * 0.4, 0.0, 0.08))
+	return c
 
-## A safe floor in this world: painted boards at the funfair, snow with a breath of the colour in the mountains.
+## A safe floor in this world: a shade darker at night, frosted at the ice station.
 static func ground(c: Color) -> Color:
+	var tone := rich(c)
 	match world:
-		"fair": return rich(c).lerp(Color("ffe9d2"), 0.22)
+		"fair": return tone.lerp(Color("2a2f8c"), 0.24) if tone.h > 0.3 else tone.lerp(Color("ff7a2e"), 0.22)
 		"alps":
-			# yellow and orange would turn snow into sand: they become the blue of ice
-			var tone := rich(c)
+			# amber would turn ice into sand
 			if tone.h > 0.03 and tone.h < 0.22:
-				tone = Color("6fb6ff")
-			return Color("e4efff").lerp(tone, 0.62)
-	return rich(c)
+				tone = Color("3f97f5")
+			return tone.lerp(Color("e9f4ff"), 0.36)
+	return tone
 
-## What is under a floor.
+## What is under a floor: the same colour in the shade.
 static func side(c: Color) -> StandardMaterial3D:
-	match world:
-		"fair": return relief("side", c.lerp(Color("6a43c8"), 0.22), 0.5)
-		"alps": return relief("side", WOOD.lerp(c, 0.12), 0.75)
-	return relief("side", c, 0.4, true)
+	return relief("side", rich(c).lerp(NAVY, 0.55), 0.5)
 
-## Obstacles look as if made there: sugar gloss at the funfair, thick wool in the mountains.
+## Obstacles at the night arena are lacquered, those of the ice station are matt.
 static func _touch(m: StandardMaterial3D) -> void:
 	match world:
 		"fair":
-			m.roughness = minf(m.roughness, 0.16)
+			m.roughness = minf(m.roughness, 0.2)
 			m.rim = 0.5
 		"alps":
-			m.roughness = 0.9
-			m.metallic_specular = 0.25
-			m.rim = 0.55
-			m.rim_tint = 0.8
-			# the stitches run over the piece as a second layer, laid on from three sides, so they never stretch
-			m.detail_enabled = true
-			m.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MUL
-			m.detail_uv_layer = BaseMaterial3D.DETAIL_UV_2
-			m.detail_mask = white()
-			m.detail_albedo = load("res://assets/textures/knit_a.png")
-			m.detail_normal = load("res://assets/textures/knit_n.png")
-			m.uv2_triplanar = true
-			m.uv2_triplanar_sharpness = 4.0
-			m.uv2_scale = Vector3.ONE * 0.42
+			m.roughness = 0.55
+			m.rim = 0.3
 
 ## Shiny foil of the star balloons.
 static func foil(c: Color) -> StandardMaterial3D:

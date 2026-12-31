@@ -20,7 +20,7 @@ func arrange() -> void:
 	sea_y = -12.0
 	finish_z = -146.0
 	finish_min_y = 6.0
-	time_limit = 150.0
+	time_limit = 180.0
 	flyover = [Vector3(0, 18, -165), Vector3(14, 16, -120), Vector3(-12, 12, -75), Vector3(10, 12, -30), Vector3(0, 8, 16)]
 	checkpoints = [
 		{"test": func(p: Vector3) -> bool: return p.z < -52 and p.y > -2, "spawn": {"x": [-8, 8], "y": 1.2, "z": [-52, -55]}},
@@ -57,7 +57,7 @@ func build(k: Kit, _round) -> void:
 		var rot := Basis(Vector3.RIGHT, PI / 2)
 		var links := Trim.Heap.new()
 		for n in 16:
-			var col := Color("fffaf2") if n % 2 else tone
+			var col := Mats.NAVY if n == 0 else (tone.darkened(0.08) if n % 2 else tone)
 			Trim.puff(links, func(u: float) -> Transform3D: return Transform3D(rot, Vector3(0, 0, -13.3 + 26.6 * (n + u) / 16.0)), 1.5, 1.62, col, col, false, 20)
 		k._mesh(links.mesh(), Mats.puff(), Transform3D.IDENTITY, g)
 		for s in [-1.0, 1.0]:
@@ -89,7 +89,13 @@ func build(k: Kit, _round) -> void:
 	k.sweeper(Vector3(0, 4, -133.5), 7.5, 0.6, Callable(), 1.4, 0.0, 1, 0.38, Mats.HOT, 8.0)
 	for x in [-4.0, 4.0]:
 		k.bounce_pad(Vector3(x, 4, -137.5), Vector2(3.6, 2.6), 16.5, Vector2(0, -2.5))
-	finish_zone(k, -139, 8, 22, 20, -146)
+	# across the lanes of the heavy balls, through the field of hammers, down, and up again under four wrecking balls
+	var tr := Track.new(k, self, Vector3(0, 8, -139))
+	Stretch.traffic(tr, 5)
+	Stretch.hammers(tr, 3, "blue")
+	Stretch.slalom(tr, 4, 5.0, "mint")
+	Stretch.balls(tr, 4, 4.0)
+	tr.finish()
 	k.pillar(Vector3(0, 0, -149), 2, 7, -22, Mats.ORANGE)
 
 ## A padded fist that shoots out of the wall on side s: x is where that wall stands, reach how far the fist comes out.
@@ -176,6 +182,9 @@ func _punch_alley(k: Kit) -> void:
 		bridges.append([{"p": Vector3(x, tr.y, tr.z + 0.8), "w": 0.25}, {"p": Vector3(x, tr.y, tr.z - 33.2), "w": 0.25}])
 	nav.append({"choose": bridges})
 	tr.z -= 34.0
+	Stretch.balls(tr, 4, -4.0, "gold")
+	Stretch.traffic(tr, 6, "mint", 1.1)
+	Stretch.hammers(tr, 3, "pink")
 	tr.finish()
 
 # ---------------------------------------------------------------- Timber Yard
@@ -221,6 +230,9 @@ func _timber_yard(k: Kit) -> void:
 	tr.pads([-6.0, 0.0, 6.0], 20, "lilac")
 	tr.save(7.0)
 	tr.plate(8.0, 22, "mint", 0.0, "pad", 5.0)
+	Stretch.traffic(tr, 6, "blue")
+	Stretch.balls(tr, 4, 4.0, "lilac")
+	tr.plate(3.0, 20, "mint")
 	# two long logs that turn away from each other, and a second step up
 	var ways := []
 	for s in [-1.0, 1.0]:

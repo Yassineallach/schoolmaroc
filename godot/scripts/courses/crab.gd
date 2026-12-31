@@ -77,8 +77,8 @@ func build(k: Kit, _round) -> void:
 			k.bleachers(Vector3(s * 14.0, -2, R + 9.5), PI - s * 0.45, 20)
 		else:
 			k.bleachers(Vector3(s * (R + 7), -2, 3), -PI / 2 * s, 22)
-		k.balloon(Vector3(s * 19, 9 if layout != 1 else 16, -8), [Mats.YELLOW, Mats.EDGE][(s + 1) / 2])
-		k.balloon(Vector3(s * 22, 7, 14), [Mats.BLUE, Mats.MINT][(s + 1) / 2])
+		k.mast(Vector3(s * 19, 9 if layout != 1 else 16, -8), [Mats.YELLOW, Mats.EDGE][(s + 1) / 2])
+		k.mast(Vector3(s * 22, 7, 14), [Mats.BLUE, Mats.MINT][(s + 1) / 2])
 	_king(k)
 	for s in [-1.0, 1.0]:
 		_claw(k, s)

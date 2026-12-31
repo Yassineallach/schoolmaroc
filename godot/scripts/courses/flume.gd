@@ -138,7 +138,7 @@ func build(k: Kit, _round) -> void:
 		_buoy(k, i)
 	for i in 9:
 		var q := at(40.0 + i * 66.0)
-		k.balloon(q + Vector3(13.0 if i % 2 else -13.0, 7.0, 0), [Mats.EDGE, Mats.YELLOW, Mats.BLUE][i % 3])
+		k.mast(q + Vector3(13.0 if i % 2 else -13.0, 7.0, 0), [Mats.EDGE, Mats.YELLOW, Mats.BLUE][i % 3])
 	var end := at(long)
 	finish_zone(k, end.z + 1.0, end.y - 0.1, 26, 26, end.z - 9.0)
 
@@ -159,9 +159,9 @@ func _skin(k: Kit, a: float, b: float) -> void:
 		# rails and the coloured outside of the tube
 		for s in [-1.0, 1.0]:
 			for j in 7:
-				var c := Mats.RED if int(u / 4.0) % 2 else Color.WHITE
+				var c := Mats.RED
 				var q: Vector2 = [Vector2(6.1, 1.7), Vector2(5.95, 2.1), Vector2(6.3, 2.4), Vector2(6.75, 2.2), Vector2(6.8, 1.75), Vector2(5.2, -0.35), Vector2(0.0, -1.0)][j]
-				rim.set_color(c if j < 5 else Mats.EDGE)
+				rim.set_color(c if j < 5 else Mats.NAVY)
 				rim.add_vertex(at(u) + side(u) * q.x * s + Vector3(0, q.y, 0))
 	for i in steps:
 		for j in row - 1:
@@ -206,11 +206,7 @@ func _floor(k: Kit, a: float, b: float) -> void:
 	k._add_shape(body, shape, Transform3D.IDENTITY)
 
 func _hoop(k: Kit, u: float, col: Color) -> void:
-	var parts := []
-	var q := at(u)
-	for i in 19:
-		var a := PI * i / 18.0
-		parts.append([Mats.ball(0.75, 12), Transform3D(Basis(), q + side(u) * cos(a) * 8.0 + Vector3(0, sin(a) * 8.0 + 0.6, 0)), col if i % 2 else Color.WHITE])
+	var parts := Kit.bow(at(u) + Vector3(0, 0.6, 0), side(u), 8.0, 0.62, col)
 	k._mesh(Mats.toy_mesh(parts), Mats.paint())
 	k.solid(parts)
 

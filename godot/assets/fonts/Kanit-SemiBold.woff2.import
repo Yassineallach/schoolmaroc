@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://dj5rgvrkturxy"
-path="res://.godot/imported/Fredoka-Medium.woff2-bfb349329cbe185dedc56dca46078049.fontdata"
+uid="uid://12y43j4wkut5"
+path="res://.godot/imported/Kanit-SemiBold.woff2-e1ef43e60271b3caa7242de456d0317a.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/Fredoka-Medium.woff2"
-dest_files=["res://.godot/imported/Fredoka-Medium.woff2-bfb349329cbe185dedc56dca46078049.fontdata"]
+source_file="res://assets/fonts/Kanit-SemiBold.woff2"
+dest_files=["res://.godot/imported/Kanit-SemiBold.woff2-e1ef43e60271b3caa7242de456d0317a.fontdata"]
 
 [params]
 

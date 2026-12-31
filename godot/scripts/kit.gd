@@ -3,9 +3,9 @@ extends RefCounted
 ## Builders for course geometry, physics and AI hazard data.
 ##
 ## Colours tell what a piece does:
-##   hot colours with white stripes (red, orange, hot pink) = it knocks you over
+##   hot colours with dark bands (red, orange, magenta) = it knocks you over
 ##   mint with a glowing ring = it throws you up; blue with arrows = it carries you
-##   soft pinks and creams = safe floor; yellow = frames, handles and goals
+##   cool colours and amber = safe floor; navy and steel = frames and everything that carries
 
 const L_WORLD := 1
 const L_CHAR := 2
@@ -18,8 +18,6 @@ var frames: StaticBody3D
 var movers: Array[Mover] = []
 ## Frames that can stand between camera and racer; the camera hides the one it is about to touch.
 var overhead: Array = []
-var bulb_rows: Array = []
-var balloons: Array[Node3D] = []         # they step aside for the camera
 var hazards: Array = []
 var updaters: Array[Callable] = []
 var dynamics: Array = []
@@ -47,7 +45,7 @@ func _init(parent: Node3D) -> void:
 	frames.set_meta("no_climb", true)
 	root.add_child(frames)
 	if not title_font:
-		title_font = load("res://assets/fonts/Fredoka-Bold.woff2")
+		title_font = load("res://assets/fonts/Kanit-ExtraBoldItalic.woff2")
 
 func _add_shape(body: CollisionObject3D, shape: Shape3D, xf: Transform3D) -> CollisionShape3D:
 	var cs := CollisionShape3D.new()
@@ -113,6 +111,21 @@ func solid(parts: Array, xf := Transform3D.IDENTITY, springy := false, smallest 
 	for f in fit(parts, xf, smallest):
 		_add_shape(body, f.shape, f.xf)
 
+## The parts of a half round tube that spans from side to side, with a dark sleeve at every sixth piece.
+static func bow(mid: Vector3, side: Vector3, r: float, thick: float, col: Color, high := 1.0) -> Array:
+	var parts := []
+	var n := 36
+	var spot := func(i: int) -> Vector3: return mid + side * cos(PI * i / n) * r + Vector3(0, sin(PI * i / n) * r * high, 0)
+	for i in n:
+		var a: Vector3 = spot.call(i)
+		var b: Vector3 = spot.call(i + 1)
+		var up := (b - a).normalized()
+		var out := side.cross(Vector3.UP).normalized()
+		var dark := i % 6 == 0 or i == n - 1
+		var w := thick * (1.12 if dark else 1.0)
+		parts.append([Mats.tube(w, w, a.distance_to(b) + thick * 0.12, 16), Transform3D(Basis(up.cross(out).normalized(), up, out), (a + b) / 2.0), Mats.NAVY if dark else col])
+	return parts
+
 static func _middle(parts: Array) -> Vector3:
 	var box: AABB = parts[0][1] * parts[0][0].get_aabb()
 	for part in parts:
@@ -159,10 +172,8 @@ func clear_view(eye: Vector3, racer: Vector3) -> void:
 			blocks = blocks or box.grow(near + more).has_point(eye) or box.grow(0.35 + more).intersects_segment(eye, racer) != null
 		if blocks != hidden:
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if blocks else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	for m: MeshInstance3D in bulb_rows:
-		m.visible = not (m.global_transform * m.get_aabb()).grow(2.0).has_point(eye)
-	for g: Node3D in balloons:
-		g.visible = g.global_position.distance_squared_to(eye) > 49.0
+			for n: Node3D in m.get_meta("with", []):     # what is written on it
+				n.visible = not blocks
 
 func _post(p: Vector3, r: float, h: float) -> void:
 	var c := CylinderShape3D.new()
@@ -179,8 +190,8 @@ func plat(p: Vector3, s: Vector3, color := Mats.FLOOR_A, color2 := Mats.FLOOR_B,
 	root.add_child(g)
 	var top_mat: StandardMaterial3D
 	match tex:
-		"pad": top_mat = Mats.relief("studs" if minf(s.x, s.z) < 9.0 else "grip", Mats.ground(color2))
-		"stripe": top_mat = Mats.tex_mat(Mats.stripe_tex(Mats.rich(color).lightened(0.25), Mats.rich(color2), 4)) if Mats.world == "lagoon" else Mats.relief("slope", Mats.ground(color2))
+		"pad": top_mat = Mats.relief("studs" if minf(s.x, s.z) < 7.0 else "grip", Mats.ground(color2))
+		"stripe": top_mat = Mats.relief("slope", Mats.ground(color2))
 		"diag": top_mat = Mats.tex_mat(Mats.stripe_tex(color, color2, 6, true))
 		"check": top_mat = Mats.tex_mat(Mats.checker_tex(color, color2, 2))
 		"grip", "studs", "quilt", "waves": top_mat = Mats.relief(tex, Mats.ground(color2))
@@ -213,7 +224,7 @@ func cyl_plat(p: Vector3, radius: float, h := 1.0, color := Mats.FLOOR_A, color2
 	top.bottom_radius = radius
 	top.height = 0.4
 	top.radial_segments = segments
-	_mesh(top, Mats.tex_mat(Mats.stripe_tex(color, color2, 8, true)), Transform3D(Basis(), p + Vector3(0, h / 2 - 0.2, 0)))
+	_mesh(top, Mats.relief("studs" if radius < 3.5 else "grip", Mats.ground(color), 0.5, false, true), Transform3D(Basis(), p + Vector3(0, h / 2 - 0.2, 0)))
 	var sk := CylinderMesh.new()
 	sk.top_radius = radius - 0.06
 	sk.bottom_radius = radius - 0.2
@@ -229,7 +240,7 @@ func cyl_plat(p: Vector3, radius: float, h := 1.0, color := Mats.FLOOR_A, color2
 
 func wall(p: Vector3, s: Vector3, color := Mats.BLUE, visible := true, r := 0.25) -> void:
 	if visible:
-		_mesh(Mats.rbox(s, r), Mats.relief("rolls", color if Mats.world != "alps" else Mats.WOOD.lerp(color, 0.45), 0.4, true), Transform3D(Basis(), p))
+		_mesh(Mats.rbox(s, r), Mats.relief("rolls", color, 0.4, true, true), Transform3D(Basis(), p))
 		deck(Transform3D(Basis(), p), s, color, false, true)
 	_add_shape(statics, _box(s), Transform3D(Basis(), p))
 
@@ -312,14 +323,14 @@ func sweeper(center: Vector3, length := 10.0, height := 0.6, angle_fn: Callable 
 		add_hazard(still, [{"c": Vector3(0, pole_h / 2, 0), "h": Vector3(0.9, pole_h / 2, 0.9)}], center, 3.0).static = true
 	return m
 
-## A padded arm along y, `length` to both sides: blown-up links in two colours and a gold cushion at each end.
+## A padded arm along y, `length` to both sides: sleeves of one strong colour, a dark band before each end, a white cushion.
 static func _bar(length: float, r: float, color: Color) -> ArrayMesh:
 	var h := Trim.Heap.new()
 	var straight := length - r
 	var n := maxi(4, roundi(straight * 2.0 / (r * 3.4)))
 	n += 1 - n % 2                                          # an odd number, so both ends look the same
 	for i in n:
-		var col := color if i % 2 == 0 else Color("fffaf2")
+		var col := Mats.NAVY if mini(i, n - 1 - i) == 1 else (color if i % 2 == 0 else color.darkened(0.07))
 		Trim.puff(h, func(u: float) -> Transform3D: return Transform3D(Basis(), Vector3(0, -straight + straight * 2.0 * (i + u) / n, 0)), r * 0.86, r, col, col)
 	for s in [-1.0, 1.0]:
 		var last := []
@@ -330,7 +341,7 @@ static func _bar(length: float, r: float, color: Color) -> ArrayMesh:
 				var a := TAU * j / 12.0
 				var out := Vector3(cos(a) * cos(q), s * sin(q), sin(a) * cos(q))
 				var dim := 0.82 if k == 0 else 1.0
-				row.append(h.put(Vector3(0, s * straight, 0) + out * r, out, Color(Mats.YELLOW.r * dim, Mats.YELLOW.g * dim, Mats.YELLOW.b * dim)))
+				row.append(h.put(Vector3(0, s * straight, 0) + out * r, out, Color(Mats.WHITE.r * dim, Mats.WHITE.g * dim, Mats.WHITE.b * dim)))
 			if last.size():
 				for j in 12:
 					for t in ([[last[j], row[j], row[j + 1]], [last[j], row[j + 1], last[j + 1]]] if s > 0.0 else [[last[j], row[j + 1], row[j]], [last[j], last[j + 1], row[j + 1]]]):
@@ -372,7 +383,7 @@ func pendulum(pivot: Vector3, length := 10.0, ball_r := 1.6, amp := 0.9, speed :
 	var links := Trim.Heap.new()
 	var many := maxi(3, roundi((length - ball_r) / 0.62))
 	for i in many:
-		var col := Color("fff6e6") if i % 2 else color
+		var col := Mats.STEEL if i % 2 else Mats.NAVY
 		Trim.puff(links, func(u: float) -> Transform3D: return Transform3D(Basis(), Vector3(0, -(length - ball_r) * (i + u) / many, 0)), 0.095, 0.15, col, col)
 	_mesh(links.mesh(), Mats.puff(), Transform3D.IDENTITY, g)
 	toy("beach_ball", Vector3(0, -length, 0), color, g).scale = Vector3.ONE * ball_r
@@ -384,7 +395,7 @@ func pendulum(pivot: Vector3, length := 10.0, ball_r := 1.6, amp := 0.9, speed :
 	var ax := Vector3(0, 0, 1) if axis == "z" else Vector3(1, 0, 0)
 	var motion := func(t: float) -> Transform3D: return Transform3D(Basis(ax, sin(t * speed + phase) * amp), pivot)
 	var bs := SphereShape3D.new()
-	bs.radius = ball_r
+	bs.radius = ball_r * 1.04                              # with the belt around it
 	var rs := CylinderShape3D.new()
 	rs.radius = 0.12
 	rs.height = length
@@ -401,21 +412,21 @@ func pendulum(pivot: Vector3, length := 10.0, ball_r := 1.6, amp := 0.9, speed :
 	root.get_child(-1).set_meta("soft", true)                 # far above everybody's head
 	return m
 
-## A bar of the frames: blown-up links between two points, with a pale one now and then and a yellow cap at both ends.
+## A bar of the frames: a steel tube between two points, with a bright sleeve now and then and a cap at both ends.
 func _strut(from: Vector3, to: Vector3, r: float) -> void:
 	var up := (to - from).normalized()
 	var side := (Vector3.BACK if absf(up.z) < 0.9 else Vector3.RIGHT).cross(up).normalized()
 	var turn := Basis(side, up, side.cross(up))
 	var long := from.distance_to(to)
 	var n := maxi(2, roundi(long / (r * 4.2)))
-	var tone: Color = {"fair": Color("8a5cf6"), "alps": Color("4f9dff")}.get(Mats.world, Color("3fa4ff"))
+	var tone: Color = {"fair": Mats.HOT, "alps": Color("f2f7ff")}.get(Mats.world, Mats.YELLOW)
 	var h := Trim.Heap.new()
 	for i in n:
-		var col := Color("fff6e6") if i % 3 == 1 else tone
+		var col := tone if i % 6 == 1 else (Mats.NAVY if i % 2 else Color("313874"))
 		Trim.puff(h, func(u: float) -> Transform3D: return Transform3D(turn, from + up * (0.12 + (long - 0.24) * (i + u) / n)), r * 0.84, r, col, col)
 	for k in 2:
 		var at := from + up * (0.0 if k == 0 else long - 0.3)
-		Trim.puff(h, func(u: float) -> Transform3D: return Transform3D(turn, at + up * 0.3 * u), r * 0.9, r * 1.12, Mats.YELLOW, Mats.YELLOW)
+		Trim.puff(h, func(u: float) -> Transform3D: return Transform3D(turn, at + up * 0.3 * u), r * 0.9, r * 1.12, Mats.STEEL, Mats.STEEL)
 	overhead.append(_mesh(h.mesh(), Mats.puff()))
 
 ## Hammer spinning windmill-style around a horizontal axis.
@@ -437,7 +448,10 @@ func hammer(pivot: Vector3, arm := 5.0, speed := 2.0, phase := 0.0, axis := "z",
 	var rs := CylinderShape3D.new()
 	rs.radius = 0.22
 	rs.height = arm
-	var m := mover(g, [{"shape": cs, "xf": Transform3D(hb, Vector3(0, -arm, 0))}, {"shape": rs, "xf": Transform3D(Basis(), Vector3(0, -arm / 2, 0))}], motion, {"power": power, "up": 0.6})
+	var hs := CylinderShape3D.new()
+	hs.radius = 0.62
+	hs.height = 0.8
+	var m := mover(g, [{"shape": cs, "xf": Transform3D(hb, Vector3(0, -arm, 0))}, {"shape": rs, "xf": Transform3D(Basis(), Vector3(0, -arm / 2, 0))}, {"shape": hs, "xf": Transform3D(hb, Vector3.ZERO)}], motion, {"power": power, "up": 0.6})
 	var hl := Vector3(1.6, 1.1, 1.25) if axis == "z" else Vector3(1.25, 1.1, 1.6)
 	add_hazard(motion, [{"c": Vector3(0, -arm, 0), "h": hl}], pivot, arm + 5)
 	# the frame stands beside the path, so nothing hides the racer
@@ -453,7 +467,7 @@ func hammer(pivot: Vector3, arm := 5.0, speed := 2.0, phase := 0.0, axis := "z",
 	axle.top_radius = 0.2
 	axle.bottom_radius = 0.2
 	axle.height = 1.6
-	_mesh(axle, Mats.mat(Mats.YELLOW), Transform3D(hb, pivot + back / 2))
+	_mesh(axle, Mats.mat(Mats.STEEL), Transform3D(hb, pivot + back / 2))
 	return m
 
 func bounce_pad(p: Vector3, s := Vector2(4, 4), power := 17.0, push := Vector2.ZERO, color := Mats.MINT) -> void:
@@ -519,7 +533,7 @@ func door_row(z: float, y: float, count: int, door_w: float, real: int, color :=
 	var top := Trim.Heap.new()
 	var many := count * 3
 	for i in many:
-		var col := Color("fff6e6") if i % 2 else color
+		var col := Mats.NAVY if i % 3 == 1 else color
 		Trim.puff(top, func(u: float) -> Transform3D: return Transform3D(Basis(Vector3.DOWN * 0.27, Vector3.RIGHT, Vector3.BACK * 0.45), Vector3((float(i + u) / many - 0.5) * (total + 0.5), h + 0.25, 0)), 0.86, 1.0, col, col)
 	_mesh(top.mesh(), Mats.puff(), Transform3D.IDENTITY, g)
 	var w := door_w - 0.5
@@ -634,7 +648,7 @@ func roller(from: Vector3, to: Vector3, r := 1.6, speed := 9.0, phase := 0.0, we
 	var motion := func(t: float) -> Transform3D:
 		return Transform3D(Basis(spin, fposmod(t * speed + phase, length + speed * 0.6) / r), place.call(t))
 	var sh := SphereShape3D.new()
-	sh.radius = r
+	sh.radius = r * 1.04
 	var m := mover(g, [{"shape": sh}], motion, {"power": power, "up": 0.5})
 	# it blows itself up at the start and lets its air out at the end; the solid ball is always as big as the visible one
 	updaters.append(func(t: float, _dt: float) -> void:
@@ -646,86 +660,58 @@ func roller(from: Vector3, to: Vector3, r := 1.6, speed := 9.0, phase := 0.0, we
 		if absf(size - g.scale.x) > 0.01 and size > 0.0:
 			g.scale = Vector3.ONE * size
 			g.position.y = 0.0
-			sh.radius = r * size)
+			sh.radius = r * size * 1.04)
 	add_hazard(func(t: float) -> Transform3D: return Transform3D(Basis(), place.call(t)), [{"c": Vector3.ZERO, "h": Vector3(r, r, r)}], (from + to) / 2, length / 2 + 3)
 	return m
 
 # ---------------------------------------------------------------- decoration
 
+## A gate across the course: two posts and a beam with lines of light, and a word on it. Solid; the camera hides what
+## stands in its way.
 func arch(p: Vector3, width := 14.0, color := Mats.BLUE, label := "", checker := false) -> void:
 	if color == Mats.BLUE:                           # the colour of a gate belongs to its world
-		color = {"fair": Color("ff4f9e"), "alps": Color("ff5a64")}.get(Mats.world, color)
-	var r := width / 2
+		color = {"fair": Color("7a4dff"), "alps": Color("ff5a3c")}.get(Mats.world, color)
+	var r := width / 2.0
+	var tall := 5.4 + width * 0.09                   # clear way below the beam
 	var g := Node3D.new()
 	g.position = p
 	root.add_child(g)
-	# blown-up segments, welded together on an arc; in pieces, so the camera can hide what stands in its way
-	var puffs := maxi(10, roundi(PI * r / 1.45 / 2.0) * 2 + 1)
-	var a0 := PI / puffs
-	for from in range(0, puffs, 4):
-		var h := Trim.Heap.new()
-		var links := []
-		for i in range(from, mini(from + 4, puffs)):
-			links.append(AABB(Vector3(cos((i + 0.5) * a0) * r, sin((i + 0.5) * a0) * r, 0), Vector3.ZERO).grow(0.9))
-			var frame := func(u: float) -> Transform3D:
-				var a := (i + u) * a0
-				return Transform3D(Basis(Vector3(cos(a), sin(a), 0), Vector3(-sin(a), cos(a), 0), Vector3.BACK), Vector3(cos(a) * r, sin(a) * r, 0))
-			if checker:
-				Trim.puff(h, frame, 0.75, 0.83, Color("2a2438"), Color.WHITE, i % 2 == 0)
-			else:
-				Trim.puff(h, frame, 0.75, 0.83, Color.WHITE if i % 2 else color, Color.WHITE if i % 2 else color)
-		var piece := _mesh(h.mesh(), Mats.puff(), Transform3D.IDENTITY, g)
-		piece.set_meta("links", links)
-		overhead.append(piece)
-	var n := 16
-	for i in n:
-		var b0 := PI * i / n
-		var b1 := PI * (i + 1) / n
-		var p0 := Vector3(cos(b0) * r, sin(b0) * r, 0)
-		var p1 := Vector3(cos(b1) * r, sin(b1) * r, 0)
-		var mid := (p0 + p1) / 2
-		var dirv := (p1 - p0).normalized()
-		var tube := CapsuleShape3D.new()
-		tube.radius = 0.75
-		tube.height = p0.distance_to(p1) + 1.5
-		_add_shape(frames, tube, Transform3D(Basis(dirv.cross(Vector3.BACK).normalized(), dirv, Vector3.BACK).orthonormalized(), p + mid))
-	# a padded cuff around each foot
 	for side in [-1.0, 1.0]:
-		var h := Trim.Heap.new()
-		for k in 2:
-			var frame := func(u: float) -> Transform3D:
-				return Transform3D(Basis(Vector3.RIGHT, Vector3.UP, Vector3.BACK), Vector3(side * r, 0.02 + (k + u) * 0.34, 0))
-			Trim.puff(h, frame, 0.80, 1.0 - 0.08 * k, Mats.YELLOW if k == 0 else Color.WHITE, Mats.YELLOW if k == 0 else Color.WHITE)
-		overhead.append(_mesh(h.mesh(), Mats.puff(), Transform3D.IDENTITY, g))
-		_post(p + Vector3(side * r, 0.34, 0), 0.94, 0.66)
-	if Mats.world == "fair":
-		for q in 4:                                  # in four pieces, so the camera can hide what stands in its way
-			var spots := []
-			for i in 8:
-				var a := PI * (q * 8 + i + 0.5) / 32.0
-				spots.append([Vector3(cos(a) * r, sin(a) * r, 0.74), Vector3.BACK, 0.15, i / 4.0])
-			var lit := _mesh(Trim.lights(spots), Trim.glow_mat(), Transform3D.IDENTITY, g)
-			lit.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			soft(lit)
-			bulb_rows.append(lit)
-	if label != "":
-		# a puffy board with a rim, held by two straps
-		overhead.append(_mesh(Mats.rbox(Vector3(7.6, 2.5, 0.9), 0.42), Mats.stuff(Color("fff6e4")), Transform3D(Basis(), Vector3(0, r + 1.85, 0)), g))
-		overhead.append(_mesh(Mats.rbox(Vector3(6.9, 1.85, 1.16), 0.5), Mats.stuff(color), Transform3D(Basis(), Vector3(0, r + 1.85, 0)), g))
-		for x in [-3.75, 3.75]:
-			overhead.append(_mesh(Mats.ball(0.55, 16), Mats.stuff(Mats.YELLOW), Transform3D(Basis(), Vector3(x, r + 1.85, 0)), g))
-		for side in [1, -1]:
-			var l := Label3D.new()
-			l.text = label
-			l.font = title_font
-			l.font_size = 150
-			l.pixel_size = 0.009
-			l.outline_size = 34
-			l.outline_modulate = Color("2a1f4d")
-			l.modulate = Color.WHITE
-			l.position = Vector3(0, r + 1.85, 0.62 * side)
-			l.rotation.y = 0.0 if side > 0 else PI
-			g.add_child(l)
+		var post := toy("gate_post", Vector3(side * r, 0, 0), color, g, World.pulled("props", "gate_post", Vector3(0, tall - 6.0, 0), Vector3(0, 1.0, 0), Vector3(0, 5.0, 0)))
+		overhead.append(post)
+		_add_shape(frames, _box(Vector3(1.4, tall, 1.4)), Transform3D(Basis(), p + Vector3(side * r, tall / 2.0, 0)))
+		_add_shape(frames, _box(Vector3(1.9, 0.5, 1.9)), Transform3D(Basis(), p + Vector3(side * r, 0.25, 0)))
+	var fat := 1.3 if label != "" else 0.8
+	var mid := Vector3(0, tall + fat, 0)
+	var beam := toy("gate_beam", mid, color, g, World.pulled("props", "gate_beam", Vector3(r + 0.9 - 4.0, 0, 0), Vector3(0.5, 0, 0), Vector3(3.6, 0, 0)))
+	beam.scale.y = fat
+	overhead.append(beam)
+	_add_shape(frames, _box(Vector3(width + 1.8, fat * 2.0, 1.1)), Transform3D(Basis(), p + mid))
+	if label == "":
+		return
+	var with := []
+	var word := 0.62 * label.length() + 1.2          # half of it
+	for side in [1.0, -1.0]:
+		if checker:
+			for x in [-1.0, 1.0]:
+				var q := QuadMesh.new()
+				q.size = Vector2(maxf(0.6, r + 0.4 - word), 1.28 * fat)
+				var m: StandardMaterial3D = Mats.tex_mat(Mats.checker_tex(Color("20234a"), Color.WHITE, 8), 0.5).duplicate()
+				m.uv1_scale = Vector3(q.size.x / q.size.y / 2.0, 0.5, 1)
+				with.append(_mesh(q, m, Transform3D(Basis(Vector3.UP, 0.0 if side > 0.0 else PI), Vector3(x * (word + q.size.x / 2.0), mid.y, 0.625 * side)), g))
+		var l := Label3D.new()
+		l.text = label
+		l.font = title_font
+		l.font_size = 170
+		l.pixel_size = 0.009
+		l.outline_size = 26
+		l.outline_modulate = Color("1b1e45")
+		l.modulate = Color.WHITE
+		l.position = Vector3(0, mid.y, 0.66 * side)
+		l.rotation.y = 0.0 if side > 0.0 else PI
+		g.add_child(l)
+		with.append(l)
+	beam.set_meta("with", with)
 
 ## A ring painted on a round floor: helps to judge distances.
 func floor_ring(p: Vector3, radius: float, width: float, color: Color) -> void:
@@ -750,89 +736,67 @@ func pillar(p: Vector3, r := 1.2, top := 0.0, bottom := -16.0, color := Mats.EDG
 	if h > 0.0:
 		_post(Vector3(p.x, bottom + h / 2, p.z), r * 1.05, h)
 
-## A leg of the course: blown-up rolls by the sea, sugar sticks at the funfair, trunks with rope in the mountains.
+## A leg of the course: one clean steel column with a bright ring and a collar that carries the floor.
 func _column(p: Vector3, r: float, top: float, bottom: float, color: Color, to: Node3D) -> void:
 	var h := top - bottom
 	if h <= 0.1:
 		return
 	var heap := Trim.Heap.new()
-	var tone := color.lerp(Color.WHITE, 0.72)
-	if Mats.world == "alps":
-		var c := CylinderMesh.new()
-		c.top_radius = r * 0.94
-		c.bottom_radius = r * 1.1
-		c.height = h
-		c.radial_segments = 16
-		var m: StandardMaterial3D = Mats.relief("post", Mats.WOOD, 0.8).duplicate()
-		m.uv1_scale = Vector3(2, h / 4.0, 1)
-		_mesh(c, m, Transform3D(Basis(), Vector3(p.x, bottom + h / 2, p.z)), to).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		for k in 3:                                  # rope
-			var y := top - 1.5 - k * 0.32
-			if y > bottom:
-				Trim.puff(heap, func(u: float) -> Transform3D: return Transform3D(Basis(Vector3.RIGHT, Vector3.UP, Vector3.BACK), Vector3(p.x, y + u * 0.32, p.z)), r * 0.96, r * 1.05, Color("f3dfb4"), Color("e3c78f"))
-	else:
-		var n := maxi(1, roundi(h / (r * 1.5)))
-		for k in n:
-			var a := top - h * k / n
-			var frame := func(u: float) -> Transform3D:
-				return Transform3D(Basis(Vector3.RIGHT, Vector3.UP, Vector3.BACK), Vector3(p.x, a - h / n * (1.0 - u), p.z))
-			Trim.puff(heap, frame, r * 0.88, r * 1.04, color if k % 2 else tone, color if k % 2 else tone)
-	# the collar that carries the floor
-	Trim.puff(heap, func(u: float) -> Transform3D: return Transform3D(Basis(Vector3.RIGHT, Vector3.UP, Vector3.BACK), Vector3(p.x, top - 0.55 + u * 0.55, p.z)), r * 1.0, r * 1.3, Color("fff3dc"), Color("fff3dc"))
+	var shaft: Color = {"fair": Color("2c2f6e"), "alps": Color("6f93cf")}.get(Mats.world, Color("4458a8"))
+	var ring := func(a: float, b: float, fat: float, col: Color) -> void:
+		Trim.puff(heap, func(u: float) -> Transform3D: return Transform3D(Basis(Vector3.RIGHT, Vector3.UP, Vector3.BACK), Vector3(p.x, lerpf(a, b, u), p.z)), r * fat * 0.97, r * fat, col, col, false, 18)
+	ring.call(bottom, top, 1.0, shaft)
+	ring.call(top - 1.75, top - 1.25, 1.07, Mats.rich(color))
+	ring.call(top - 0.55, top, 1.28, shaft.lerp(Mats.NAVY, 0.6))
 	soft(_mesh(heap.mesh(), Mats.puff(), Transform3D.IDENTITY, to)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
-func balloon(p: Vector3, color := Color("ff6fae")) -> void:
-	var g := Node3D.new()
-	g.position = p
-	root.add_child(g)
-	balloons.append(g)
-	var s := SphereMesh.new()
-	s.radius = 1.0
-	s.height = 2.4
-	s.radial_segments = 28
-	s.rings = 14
-	match Mats.world:
-		"fair":
-			var star := _mesh(World.pick("fair", "star_balloon"), null, Transform3D(Basis.from_scale(Vector3.ONE * 1.35), Vector3(0, -0.1, 0)), g)
-			star.material_override = Mats.foil(color)
-		"alps":
-			_mesh(s, Mats.stuff(color), Transform3D.IDENTITY, g)
-			_mesh(Mats.ball(0.34, 12), Mats.stuff(Color("fff6ea")), Transform3D(Basis(), Vector3(0, 1.35, 0)), g)
-		_: _mesh(s, Mats.mat(color, 0.2), Transform3D.IDENTITY, g)
-	var str := CylinderMesh.new()
-	str.top_radius = 0.02
-	str.bottom_radius = 0.02
-	str.height = 4
-	str.radial_segments = 4
-	soft(_mesh(str, Mats.mat(Color.WHITE), Transform3D(Basis(), Vector3(0, -3.1, 0)), g))
-	var ph := randf() * 6.0
-	var base := p.y
-	updaters.append(func(t: float, _dt: float) -> void:
-		g.position.y = base + sin(t * 1.2 + ph) * 0.4
-		g.rotation.z = sin(t * 0.9 + ph) * 0.08)
+## A mast with floodlights beside the course; p is the middle of its lamps. They look at the middle of the course.
+func mast(p: Vector3, color := Mats.BLUE) -> void:
+	var deep := roundf(p.y + 24.0)
+	var to := Vector3(-p.x, 0, -p.z if absf(p.z) < 30.0 else 0.0)
+	var m := toy("mast_head", p, color, null, World.pulled("props", "mast_head", Vector3(0, deep, 0), Vector3(0, 1.45, 0), Vector3(0, 1.6, 0)))
+	m.rotation.y = atan2(to.x, to.z)
+	m.scale = Vector3(1.15, 1.0, 1.15)
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	soft(m)
+	_post(p - Vector3(0, deep / 2.0, 0), 0.24, deep)
 
-func bunting(from: Vector3, to: Vector3, sag := 1.5) -> void:
-	var cols := [Color("ff6fae"), Color("ffd23f"), Color("4cc9f0"), Color("3ccf7a"), Color("8b5cf6")]
-	var n := maxi(4, int(from.distance_to(to) / 1.3))
-	var flag := PrismMesh.new()
-	flag.size = Vector3(0.7, 0.8, 0.05)
-	var line := []                                   # all flags of a line are drawn in one go
+## A wire with small lamps between two poles.
+func lamp_line(from: Vector3, to: Vector3, sag := 1.5) -> void:
+	var n := maxi(4, int(from.distance_to(to) / 1.6))
+	var side := (to - from).cross(Vector3.UP).normalized()
+	var spots := []
+	var wire := []
+	var last := from
 	for i in n + 1:
 		var t := float(i) / n
 		var p := from.lerp(to, t)
-		p.y -= sin(t * PI) * sag + 0.4
-		line.append([flag, Transform3D(Basis(Vector3.UP, atan2(to.x - from.x, to.z - from.z) + PI / 2) * Basis(Vector3.FORWARD, PI), p), cols[i % cols.size()]])
-	_mesh(Mats.toy_mesh(line), Mats.paint()).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		p.y -= sin(t * PI) * sag
+		if i:
+			var y := (p - last).normalized()
+			var c := CylinderMesh.new()
+			c.top_radius = 0.025
+			c.bottom_radius = 0.025
+			c.height = p.distance_to(last)
+			c.radial_segments = 4
+			c.rings = 1
+			wire.append([c, Transform3D(Basis(side, y, side.cross(y)), (p + last) / 2.0), Mats.NAVY])
+			if i < n:
+				for s in [-1.0, 1.0]:
+					spots.append([p - Vector3(0, 0.14, 0), side * s, 0.14, 0.0])
+		last = p
+	soft(_mesh(Mats.toy_mesh(wire), Mats.paint())).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	soft(_mesh(Trim.lights(spots), Trim.glow_mat())).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for p in [from, to]:
 		var pole := CylinderMesh.new()
 		pole.top_radius = 0.12
 		pole.bottom_radius = 0.12
 		pole.height = p.y + 2
-		_mesh(pole, Mats.mat(Color.WHITE), Transform3D(Basis(), Vector3(p.x, p.y / 2 - 1, p.z)))
+		_mesh(pole, Mats.mat(Mats.NAVY), Transform3D(Basis(), Vector3(p.x, p.y / 2 - 1, p.z)))
 		_post(Vector3(p.x, p.y / 2 - 1, p.z), 0.14, p.y + 2)
 
 ## Grandstand with cheering spectators. Every kind of piece is drawn in one go.
-const FANS := [["ff6fae", "ff93c3", "ffd9ea"], ["4aa8ff", "78c0ff", "d8edff"], ["ffc53d", "ffd770", "fff0c4"], ["34cfa8", "6ee0c2", "d6fbee"], ["9a72ff", "b698ff", "e8deff"], ["ff8f4f", "ffb07f", "ffe2cc"]]
+const FANS := [["3d56c4", "5570dc", "ffb52e"], ["2f7fd6", "4b98ea", "f4f6ff"], ["5a49c8", "7564e0", "ff4f7e"], ["2a5f9e", "3f78ba", "19c9a8"], ["3a3f9a", "545ac0", "4fc3ff"], ["4660b8", "6280d6", "ff8a3a"]]
 var stands := 0
 
 func bleachers(p: Vector3, rot_y := 0.0, width := 16.0) -> void:
@@ -843,7 +807,7 @@ func bleachers(p: Vector3, rot_y := 0.0, width := 16.0) -> void:
 	var per := int(width / 1.3)
 	var rows := []
 	var tones := []
-	var pair: Array = {"fair": [Color("ff5fae"), Color("ffc93a")], "alps": [Color("ff5a68"), Color("4f9dff")]}.get(Mats.world, [Color("3fa9f5"), Color("ff7a5c")])
+	var pair: Array = {"fair": [Color("5a3fd0"), Color("3b3fa6")], "alps": [Color("d9e6fb"), Color("5f86d6")]}.get(Mats.world, [Color("2f7fe0"), Color("3b55b4")])
 	for i in per:
 		rows.append(Transform3D(Basis(), Vector3(-width / 2 + 0.8 + i * 1.3, 0, 0)))
 		tones.append(pair[(i / 3) % 2])

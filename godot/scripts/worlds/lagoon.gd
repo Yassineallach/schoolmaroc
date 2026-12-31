@@ -1,12 +1,11 @@
 extends World
-## Sunny Lagoon: islands of layered rock with thick lawns, needles and arches of stone, beaches, and hills on the horizon.
+## Coral Bay: islands of layered rock with thick lawns, needles and arches of stone, beaches, and hills on the horizon.
 
-const PINK := Color("ff6fae")
 const CORAL := Color("ff7a5c")
 const GOLD := Color("ffc93a")
 const TEAL := Color("22c9b8")
 const SKY := Color("3fa9f5")
-const VIOLET := Color("8f6bf0")
+const VIOLET := Color("5f6bff")
 const NEXT := -332.0           # so far on it all comes once more, for the long courses
 
 ## Where the water meets each island: centre, radius and wave of the coast, printed by tools/blender/world_lagoon.py
@@ -42,7 +41,6 @@ const ON := {
 	"arch_rock": [["palm_b", Vector3(1.4, 18.6, -0.4), 0.8], ["bush", Vector3(-2.0, 18.6, 0.4), 0.9], ["palm_a", Vector3(-12.2, 13.0, 0.0), 0.7], ["bush", Vector3(12.8, 9.6, -0.4), 0.8]],
 }
 
-var hero: MascotModel
 var bobbing: Array = []        # [node, height, size of the bob, phase, turn speed]
 var wheels: Array = []         # [node, speed]
 var boats: Array = []          # [node, centre, radius, speed, phase]
@@ -94,37 +92,25 @@ func _houses() -> void:
 	toy("hut", c * at(Vector3(-3.0, 9.7, 0.0), 0.0, 1.0))
 	for k in [[ISLES[6], Vector3(-4.0, 0.9, 3.4), CORAL], [ISLES[0], Vector3(5.6, 0.9, 5.6), TEAL], [BACK[5], Vector3(-3.6, 0.9, 3.6), GOLD]]:
 		toy("umbrella", at(k[0][1], k[0][2], k[0][3]) * at(k[1], 0.8), k[2])
-	# the orange hero waves from a beach of its own, a swimming ring around the waist
-	var home: Array = ISLES[0]
-	var g := Node3D.new()
-	g.transform = at(home[1] + Vector3(-1.0, 0.7, 2.0), 0.75)
-	add_child(g)
-	hero = MascotModel.new(G.DEFAULT_LOOK.duplicate())
-	hero.name = "Parade"
-	hero.set_shadows(false)
-	hero.scale = Vector3.ONE * 9.5
-	hero.position.y = 0.85 * 9.5
-	g.add_child(hero)
-	toy("ring_float", Transform3D(Basis.from_scale(Vector3(2.35, 2.3, 2.15)), Vector3(0, 5.2, 0)), CORAL, g)
 
 func _floats() -> void:
-	for k in [["flamingo", Vector3(-30, 0, -22), 1.0, Color.WHITE], ["ring_float", Vector3(31, 0, -58), 1.0, SKY], ["melon", Vector3(-29, 0.2, -66), 1.0, Color.WHITE], ["ring_float", Vector3(-31, 0, -104), 1.1, GOLD], ["flamingo", Vector3(32, 0, -132), 1.0, Color.WHITE],
-			["melon", Vector3(30, 0.2, -190), 1.0, Color.WHITE], ["ring_float", Vector3(-30, 0, -150), 1.0, PINK], ["ring_float", Vector3(30, 0, 14), 1.0, VIOLET], ["flamingo", Vector3(-26, 0, 40), 1.1, Color.WHITE]]:
-		var n := toy(k[0], at(k[1], randf() * TAU, k[2]), k[3])
-		bobbing.append([n, k[1].y, 0.22, randf() * 6.0, randf_range(-0.12, 0.12)])
+	for k in 9:
+		var p := [Vector3(-30, 0, -22), Vector3(31, 0, -58), Vector3(-29, 0, -66), Vector3(-31, 0, -104), Vector3(32, 0, -132), Vector3(30, 0, -190), Vector3(-30, 0, -150), Vector3(30, 0, 14), Vector3(-26, 0, 40)][k] as Vector3
+		var n := toy("buoy", at(p, randf() * TAU), [CORAL, GOLD, CORAL][k % 3])
+		bobbing.append([n, p.y, 0.22, randf() * 6.0, randf_range(-0.12, 0.12)])
 	for i in 5:
 		var n := toy("boat", Transform3D(), [CORAL, SKY, GOLD, TEAL, VIOLET][i])
 		boats.append([n, Vector3([98, -100, 104, -104, 10][i], 0.4, [-40, -60, -140, -205, 60][i]), [16.0, 14.0, 18.0, 15.0, 22.0][i], [0.05, -0.06, 0.045, 0.05, -0.04][i], i * 1.4])
-	# giant paper pinwheels turn in the sea wind
+	# wind turbines beside the course
 	for i in 4:
 		var side := 1.0 if i % 2 else -1.0
 		var g := Node3D.new()
-		g.position = Vector3(side * [33.0, 36.0, 34.0, 36.0][i], 0, [-8.0, -52.0, -142.0, -168.0][i])
+		g.position = Vector3(side * [38.0, 41.0, 37.0, 40.0][i], 0, [-18.0, -62.0, -142.0, -178.0][i])
 		g.rotation.y = -side * 0.7
 		add_child(g)
-		toy("pinwheel_mast", Transform3D.IDENTITY, [CORAL, TEAL, SKY, GOLD][i], g)
-		var w := toy("pinwheel", Transform3D(Basis(), Vector3(0, 24.6, 0.9)), Color.WHITE, g)
-		wheels.append([w, [0.7, -0.9, 0.8, -0.6][i]])
+		toy("turbine", Transform3D.IDENTITY, Color.WHITE, g)
+		var w := toy("blades", Transform3D(Basis(), Vector3(0, 24.6, 0.9)), Color.WHITE, g)
+		wheels.append([w, [0.9, 1.05, 0.95, 0.85][i]])
 
 func set_end(z: float) -> void:
 	for a in ahead:
@@ -152,8 +138,6 @@ func tick(t: float, dt: float) -> void:
 		var n: Node3D = b[0]
 		n.position = b[1] + Vector3(cos(a) * b[2], sin(t * 0.9 + b[4]) * 0.15, sin(a) * b[2])
 		n.rotation = Vector3(sin(t * 0.7 + b[4]) * 0.04, -a + (PI if b[3] > 0.0 else 0.0), 0.10 + sin(t * 0.8 + b[4]) * 0.05)
-	if hero:
-		hero.animate(dt, {"speed": 0.0, "grounded": true, "state": "normal", "celebrate": true})
 
 ## How far a place on the water is from the nearest beach, in metres (negative on land). For the picture of the shallows.
 static func shore(p: Vector2, isles: Array) -> float:

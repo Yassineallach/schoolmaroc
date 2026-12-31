@@ -74,6 +74,11 @@ func way() -> Array[Vector3]:
 func sights() -> Array:
 	return []
 
+## The last of those places: over the finish.
+func sight_of_finish() -> Array:
+	var y := finish_min_y + 1.5
+	return [Vector3(5, y + 10.0, finish_z + 22.0), Vector3(0, y + 7.0, finish_z + 10.0), Vector3(0, y, finish_z + 2.0), Vector3(0, y + 1.0, finish_z - 7.0)]
+
 func update(_t: float, _dt: float, _round) -> void:
 	pass
 
@@ -191,8 +196,8 @@ func start_area(k: Kit, w := 24.0, d := 18.0, z := 0.0, y := 0.0) -> void:
 	k.arch(Vector3(0, y, z - d / 2 + 0.6), w - 3, Mats.BLUE, "GO!")
 	k.bleachers(Vector3(-w / 2 - 3, y - 1, z), PI / 2, d - 2)
 	k.bleachers(Vector3(w / 2 + 3, y - 1, z), -PI / 2, d - 2)
-	k.balloon(Vector3(-w / 2 - 2, y + 8, z - d / 2 - 2), Color("ffd23f"))      # ahead of the camera, never in front of it
-	k.balloon(Vector3(w / 2 + 2, y + 8.5, z - d / 2 - 2), Color("4cc9f0"))
+	for s in [-1.0, 1.0]:
+		k.mast(Vector3(s * (w / 2 + 2), y + 8.6, z - d / 2 - 2))
 	k.pillar(Vector3(-w / 2 + 3, 0, z), 1.2, y - 1, -22, Mats.EDGE)
 	k.pillar(Vector3(w / 2 - 3, 0, z), 1.2, y - 1, -22, Mats.EDGE)
 
@@ -200,10 +205,9 @@ func finish_zone(k: Kit, z: float, y: float, w: float, length: float, line_z: fl
 	k.plat(Vector3(0, y - 0.6, z - length / 2), Vector3(w, 1.2, length), Color("fff5c9"), Color("ffe48a"), Mats.ORANGE)
 	k.arch(Vector3(0, y, line_z), w - 4, Mats.RED, "FINISH", true)
 	k.finish_strip(Vector3(0, y, line_z), w - 2)
-	k.balloon(Vector3(-w / 2 + 1.5, y + 7, line_z - 3), Color("ff6fae"))
-	k.balloon(Vector3(w / 2 - 1.5, y + 7.5, line_z - 3), Color("3ccf7a"))
-	k.balloon(Vector3(-w / 2 + 4, y + 8, z - length + 2), Color("8b5cf6"))
-	k.balloon(Vector3(w / 2 - 4, y + 6, z - length + 2), Color("ffd23f"))
+	for s in [-1.0, 1.0]:
+		for at in [line_z - 2.0, z - length + 1.0]:
+			k.mast(Vector3(s * (w / 2 + 2.4), y + 8.0, at), Mats.RED)
 	k.pillar(Vector3(-w / 2 + 3, 0, z - length / 2), 1.2, y - 1.2, -22, Mats.ORANGE)
 	k.pillar(Vector3(w / 2 - 3, 0, z - length / 2), 1.2, y - 1.2, -22, Mats.ORANGE)
 	finish_area = {"x": [-w / 2 + 3, w / 2 - 3], "z": [line_z - 4, z - length + 3], "y": y + 1.2}

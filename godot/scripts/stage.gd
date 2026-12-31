@@ -9,11 +9,11 @@ const MOODS := {
 	"candy": {"top": "8a8cff", "horizon": "ffd3e8", "fog": "ffdcec", "sun": "fff0e4", "sun_e": 0.74, "angle": -58.0, "ambient": "f1e2ff", "amb_e": 0.58, "bounce": "ffc4e6", "bounce_e": 0.24, "shade": 0.92, "deep": "5566dc", "shallow": "5cc4f5", "foam": "ffeef8", "cloud": "fff4fa"},
 	"sunset": {"top": "7a5fe0", "horizon": "ffc08a", "fog": "ffc9a0", "sun": "ffdca8", "sun_e": 0.92, "angle": -38.0, "ambient": "ecdcff", "amb_e": 0.56, "bounce": "ffb79a", "bounce_e": 0.28, "shade": 0.92, "deep": "2f5cc4", "shallow": "3fc4dc", "foam": "fff4e0", "cloud": "ffe2d4"},
 	"polar": {"top": "131a55", "horizon": "4c62c8", "fog": "3d50b0", "sun": "cdd8ff", "sun_e": 0.42, "angle": -58.0, "ambient": "aebcff", "amb_e": 0.5, "bounce": "7fa4ff", "bounce_e": 0.22, "shade": 0.92, "deep": "141c5c", "shallow": "2a62b8", "foam": "a8dcff", "cloud": "7f8fdc"},
-	# Moonlight Funfair
+	# Skyline Arena
 	"dusk": {"world": "fair", "top": "2f3cb0", "horizon": "ffb48c", "fog": "c793dc", "sun": "fff2e2", "sun_e": 0.74, "angle": -52.0, "ambient": "d8d2ff", "amb_e": 0.58, "bounce": "ffb4c4", "bounce_e": 0.3, "shade": 0.92, "deep": "16308c", "shallow": "2a86d2", "foam": "bfeaff", "cloud": "ffb2c8", "stars": 0.2, "beams": true, "haze": "a98ae0", "calm": 0.62, "veil": 0.2, "air": 0.42, "sat": 1.1},
 	"neon": {"world": "fair", "top": "0e1250", "horizon": "5a49da", "fog": "3d42b8", "sun": "eee8ff", "sun_e": 0.68, "angle": -58.0, "ambient": "cbbfff", "amb_e": 0.56, "bounce": "ff86d4", "bounce_e": 0.32, "shade": 0.92, "deep": "0a1a58", "shallow": "1c64ba", "foam": "9fe6ff", "cloud": "6f68dc", "stars": 0.4, "beams": true, "haze": "3f42b6", "calm": 0.62, "veil": 0.2, "air": 0.42, "sat": 1.1},
 	"floss": {"world": "fair", "top": "4f74e6", "horizon": "ffc6d8", "fog": "efb0dc", "sun": "fff6ea", "sun_e": 0.76, "angle": -56.0, "ambient": "ead4ff", "amb_e": 0.58, "bounce": "ffb0e0", "bounce_e": 0.28, "shade": 0.92, "deep": "2458c0", "shallow": "4fbce8", "foam": "f4fcff", "cloud": "ffd8ec", "stars": 0.25, "haze": "d4a2e4", "calm": 0.62, "veil": 0.2, "air": 0.42, "sat": 1.08},
-	# Frosty Peaks. deep = snow in the shade, shallow = snow in the sun, ice = the frozen lakes
+	# Summit Station. deep = snow in the shade, shallow = snow in the sun, ice = the frozen lakes
 	"crisp": {"world": "alps", "top": "1f74ec", "horizon": "a6d8ff", "fog": "9cc6fb", "sun": "fff3da", "sun_e": 0.74, "angle": -46.0, "ambient": "d2defc", "amb_e": 0.55, "bounce": "c4dcff", "bounce_e": 0.22, "shade": 0.95, "deep": "7fa6f2", "shallow": "f3f8ff", "foam": "ffffff", "far": 420.0, "calm": 0.5, "cloud": "f6faff", "snow": 0.22, "haze": "86b2f6", "veil": 0.42, "sat": 1.16, "ice": "4cc3f0"},
 	"glow": {"world": "alps", "top": "5560e0", "horizon": "ffc08c", "fog": "e8a0c8", "sun": "ffd6b0", "sun_e": 0.84, "angle": -36.0, "ambient": "d6ccff", "amb_e": 0.55, "bounce": "ffbccc", "bounce_e": 0.24, "shade": 0.92, "deep": "8c90f0", "shallow": "fbeef6", "foam": "ffe6cc", "cloud": "ffdcd6", "snow": 0.3, "lamps": 1.2, "spill": 0.5, "haze": "b48fe0", "veil": 0.34, "sat": 1.12, "ice": "ff9fc0", "air": 0.45},
 	"aurora": {"world": "alps", "top": "0f1b5c", "horizon": "3c6cc6", "fog": "345aae", "sun": "d6e4ff", "sun_e": 0.46, "angle": -56.0, "ambient": "b6c6ff", "amb_e": 0.54, "bounce": "7fe8d0", "bounce_e": 0.24, "shade": 0.92, "deep": "3350b4", "shallow": "9db8f6", "foam": "cfe6ff", "cloud": "5a76cc", "snow": 0.35, "stars": 1.0, "aurora": true, "lamps": 1.3, "spill": 0.9, "haze": "2f58b8", "veil": 0.4, "sat": 1.14, "ice": "35c9c0"},
@@ -177,7 +177,7 @@ func _water(id: String) -> ShaderMaterial:
 		waters[id] = m
 	return waters[id]
 
-const PLACES := {"lagoon": {"name": "Sunny Lagoon", "color": "5fd8e8"}, "fair": {"name": "Moonlight Funfair", "color": "c79bff"}, "alps": {"name": "Frosty Peaks", "color": "b9dcff"}}
+const PLACES := {"lagoon": {"name": "Coral Bay", "color": "5fd8e8"}, "fair": {"name": "Skyline Arena", "color": "c79bff"}, "alps": {"name": "Summit Station", "color": "b9dcff"}}
 
 static func world_of(m: String) -> String:
 	return MOODS.get(m, {}).get("world", "lagoon")
@@ -396,12 +396,12 @@ func _build_air() -> void:
 	for s in [1, -1]:
 		var l := Label3D.new()
 		l.text = "WOBBLE RUSH"
-		l.font = load("res://assets/fonts/Fredoka-Bold.woff2")
+		l.font = load("res://assets/fonts/Kanit-ExtraBoldItalic.woff2")
 		l.font_size = 160
 		l.pixel_size = 0.017
 		l.outline_size = 44
 		l.outline_modulate = Color("2a1f4d")
-		l.modulate = Color("ffd23f")
+		l.modulate = Color("ffc21f")
 		l.position = Vector3(0, 0.6, 6.4 * s)
 		l.rotation.y = 0.0 if s > 0 else PI
 		bl.add_child(l)

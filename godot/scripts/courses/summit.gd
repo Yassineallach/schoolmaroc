@@ -23,7 +23,6 @@ func _init() -> void:
 		{"test": func(p: Vector3) -> bool: return p.z < -40 and p.y > 4, "spawn": {"x": [-5, 5], "y": 7.2, "z": [-40, -43]}},
 		{"test": func(p: Vector3) -> bool: return p.z < -62 and p.y > 4, "spawn": {"x": [-5, 5], "y": 7.2, "z": [-61.2, -62.2]}},
 		{"test": func(p: Vector3) -> bool: return p.z < -78 and p.y > 4, "spawn": {"x": [-5, 5], "y": 7.2, "z": [-78.5, -81]}},
-		{"test": func(p: Vector3) -> bool: return p.z < -92 and p.y > 8, "spawn": {"x": [-6, 6], "y": 10.8, "z": [-92.5, -94]}},
 	]
 	_nav()
 
@@ -66,12 +65,12 @@ func build(k: Kit, _round) -> void:
 			var sd: int = side
 			k.mover(g, [{"shape": k._box(Vector3(5, 1, 5))}], func(t: float) -> Transform3D: return Transform3D(Basis(), Vector3(row_x(k2, sd, t), 5.5, z)))
 	k.plat(Vector3(0, 5.5, -80.25), Vector3(16, 1, 5.5), Color("d8ffef"), Color("b5f5dc"), Mats.MINT)
-	k.plat(Vector3(0, 6.6, -84.5), Vector3(16, 1.2, 3), Color("e9e1ff"), Color("d4c6ff"), Mats.PURPLE)
-	k.plat(Vector3(0, 7.8, -87.5), Vector3(16, 1.2, 3), Color("e9e1ff"), Color("d4c6ff"), Mats.PURPLE)
-	k.plat(Vector3(0, 8.1, -99.5), Vector3(18, 3, 21), Color("fff5c9"), Color("ffe48a"), Mats.ORANGE)
-	k.sweeper(Vector3(0, 9.6, -98.5), 7.0, 0.6, Callable(), 1.6, 0.0, 2, 0.38, Mats.RED, 8.0, true, false, true, 2.0)
-	_golden_pad(k)
-	k.pillar(Vector3(0, 0, -101), 3.0, 7, -22, Mats.ORANGE)
+	var tr := Track.new(k, self, Vector3(0, 6, -83))
+	Stretch.hammers(tr, 2, "blue")
+	Stretch.balls(tr, 4, 5.0, "pink")
+	Stretch.lifts(tr, "gold")
+	Stretch.balls(tr, 3, 4.0, "lilac", [Mats.ORANGE, Mats.HOT])
+	_top(k, tr, 1.6)
 
 ## The end of every way up: the pad, the crown above it and the gate behind it.
 func _golden_pad(k: Kit) -> void:
@@ -92,8 +91,8 @@ func _golden_pad(k: Kit) -> void:
 		crown.position = goal + Vector3(0, 3.2 + sin(t * 2) * 0.3, 0)
 		crown.rotation.y = t * 1.5)
 	k.arch(goal + Vector3(0, 0, -2.5), 8.0, Mats.RED, "WIN!", true)
-	k.balloon(goal + Vector3(-7, 6.4, -2), Color("ff6fae"))
-	k.balloon(goal + Vector3(7, 6.9, -2), Color("4cc9f0"))
+	k.mast(goal + Vector3(-7, 6.4, -2), Color("ff6fae"))
+	k.mast(goal + Vector3(7, 6.9, -2), Color("4cc9f0"))
 	finish_area = {"x": [-1.5, 1.5], "z": [goal.z - 1.0, goal.z + 1.0], "y": goal.y + 1.4}
 
 # ---------------------------------------------------------------- the other two ways up
@@ -153,6 +152,8 @@ func _snowball_run(k: Kit) -> void:
 	tr.save(4.5)
 	tr.y += 1.0
 	tr.plate(6.0, 18, "gold")
+	Stretch.mills(tr, "blue")
+	Stretch.lifts(tr, "gold")
 	_snow_slope(k, tr, 28.0, 17.0, 7.0, 2.5, 9.4, [-4.6, 4.6], [-0.4, 0.4])
 	tr.save(6.0)
 	_top(k, tr, 1.7)
@@ -197,6 +198,7 @@ func _sky_ladder(k: Kit) -> void:
 	tr.plate(5.0, 20, "pink")
 	tr.pads([-6.0, 0.0, 6.0], 20, "blue")
 	tr.save(7.0)
+	Stretch.wave(tr, 7)
 	# along the ridge, between the hammers
 	tr.plate(5.0, 18, "gold")
 	var ridge := tr.z
@@ -237,11 +239,5 @@ func _nav() -> void:
 	]
 	nav.append_array(row_nodes)
 	nav.append_array([
-		{"p": Vector3(0, 6, -81.8), "w": 5, "jump": true, "jump_dist": 0.9},
-		{"p": Vector3(0, 7.2, -84.8), "w": 5, "jump": true, "jump_dist": 0.9},
-		{"p": Vector3(0, 8.4, -87.8), "w": 5, "jump": true, "jump_dist": 0.9},
-		{"p": Vector3(0, 9.6, -92.5), "w": 4},
-		{"p": Vector3(0, 9.6, -101), "w": 2, "lanes": [-5, 5]},
-		{"p": Vector3(0, 10, -106), "w": 0.3, "final": true},
-		{"p": Vector3(0, 10, -106.5), "w": 0.2},
+		{"p": Vector3(0, 6, -81.0), "w": 5},
 	])

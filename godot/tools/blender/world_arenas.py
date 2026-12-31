@@ -17,6 +17,8 @@ from sculpt import *  # noqa: E402,F403
 argv = sys.argv[sys.argv.index("--") + 1:]
 only = set(argv[1:])
 total = 0
+SHOW["on"] = True
+SHOW["keep"] = {"floe_big", "floe_a", "floe_b", "lantern", "bank", "honey_cell"}
 fresh()
 
 

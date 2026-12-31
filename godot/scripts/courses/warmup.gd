@@ -75,7 +75,7 @@ func build(k: Kit, _round) -> void:
 			k.pillar(Vector3(s * 4.0, 0, q[0]), 0.9, q[1], -22, Mats.EDGE)
 	for i in 6:
 		var s := -1 if i % 2 else 1
-		k.balloon(Vector3(s * 12.0, 6.0 + i % 3, -22.0 - i * 16.0), [Mats.YELLOW, Mats.BLUE, Mats.HOT, Mats.MINT][i % 4])
+		k.mast(Vector3(s * 12.0, 6.0 + i % 3, -22.0 - i * 16.0), [Mats.YELLOW, Mats.BLUE, Mats.HOT, Mats.MINT][i % 4])
 	# stars to steer for: nothing depends on them
 	var pts := PackedVector2Array()
 	for i in 10:

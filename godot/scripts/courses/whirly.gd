@@ -11,7 +11,7 @@ func arrange() -> void:
 	sea_y = -12.0
 	finish_z = -184.0
 	finish_min_y = 2.5
-	time_limit = 150.0
+	time_limit = 180.0
 	flyover = [Vector3(0, 14, -200), Vector3(14, 16, -150), Vector3(-12, 16, -100), Vector3(10, 12, -50), Vector3(0, 8, 16)]
 	checkpoints = [
 		{"test": func(p: Vector3) -> bool: return p.z < -58 and p.y > -3, "spawn": {"x": [-7, 7], "y": 1.2, "z": [-58.5, -61]}},
@@ -34,8 +34,8 @@ func build(k: Kit, _round) -> void:
 		k.wall(Vector3(sx * 11.3, 0.45, -31.75), Vector3(0.6, 0.9, 44.5), Mats.YELLOW)
 	k.pillar(Vector3(-8, 0, -30), 1.2, -1, -22, Mats.BLUE)
 	k.pillar(Vector3(8, 0, -30), 1.2, -1, -22, Mats.BLUE)
-	k.bunting(Vector3(-11, 5, -9), Vector3(-11, 5, -52))
-	k.bunting(Vector3(11, 5, -9), Vector3(11, 5, -52))
+	k.lamp_line(Vector3(-11, 5, -9), Vector3(-11, 5, -52))
+	k.lamp_line(Vector3(11, 5, -9), Vector3(11, 5, -52))
 
 	# conveyor running backwards with bounce pads, or the slower side ramps
 	k.conveyor(Vector3(0, -0.5, -68.5), Vector3(18, 1, 23), Vector2(0, 1), 3.0, Mats.PURPLE)
@@ -74,7 +74,13 @@ func build(k: Kit, _round) -> void:
 		var z := STONE_Z - i * STONE_STEP
 		k.plat(Vector3(-7, 2.4, z), Vector3(3.2, 3.2, 3.9), Color("fff0c4"), Color("ffe08a"), Mats.ORANGE, "pad", Vector3.ZERO, 0.3)
 		k.pillar(Vector3(-7, 0, z), 0.5, 0.8, -22, Mats.ORANGE)
-	finish_zone(k, -177.5, 4, 26, 22.5, -184)
+	# through the revolving doors, down between the walls, and over a field of mills
+	var tr := Track.new(k, self, Vector3(0, 4, -177.5))
+	Stretch.turnstiles(tr, 2)
+	Stretch.slalom(tr, 4, 5.0)
+	Stretch.mills(tr, "gold", 1.0, [Mats.HOT, Mats.PURPLE])
+	Stretch.discs(tr, 3)
+	tr.finish()
 
 func _nav() -> void:
 	var lanes := [-8, -5, -3, 3, 5, 8]
@@ -123,8 +129,8 @@ func _mill_yard(k: Kit) -> void:
 		k.sweeper(p, 7.9, 0.6, Callable(), [1.35, -1.5, 1.45][i], i * 1.3, 1, 0.38, [Mats.RED, Mats.PURPLE, Mats.HOT][i], 6.5)
 		var out: Vector3 = p.direction_to(at[i + 1]) if i < 2 else Vector3(0.25, 0, -1).normalized()
 		nav.append_array([{"p": p + Vector3(3.8 if i % 2 == 0 else -3.8, 0, 0.5), "w": 0.6}, {"p": p + out * 6.4, "w": 0.6}, {"p": p + out * 8.0, "w": 0.4, "jump": true, "jump_dist": 0.4}])
-	k.bunting(Vector3(-13.4, 5, -14), Vector3(-13.4, 5, -58))
-	k.bunting(Vector3(13.4, 5, -20), Vector3(13.4, 5, -50))
+	k.lamp_line(Vector3(-13.4, 5, -14), Vector3(-13.4, 5, -58))
+	k.lamp_line(Vector3(13.4, 5, -20), Vector3(13.4, 5, -50))
 	# belts that run to the side, and heavy balls where two of them meet
 	tr.z = -64.2
 	tr.save(6.0)
@@ -160,6 +166,10 @@ func _mill_yard(k: Kit) -> void:
 		rows.append(way)
 	nav.append({"choose": rows})
 	tr.z -= 6.3 + 3 * 10.9 + 4.5 + 1.8
+	tr.plate(4.0, 22, "blue")
+	Stretch.turnstiles(tr, 3, "mint")
+	Stretch.belts(tr, 4)
+	Stretch.balls(tr, 3, 3.0, "pink")
 	# one last bar right in front of the finish
 	k.sweeper(Vector3(0, 4, tr.z - 9.0), 10.5, 0.6, Callable(), 1.55, 0.0, 1, 0.38, Mats.HOT, 8.0)
 	nav.append({"p": Vector3(0, 4, tr.z - 9.0), "w": 2.0, "lanes": [-7.0, -4.0, 4.0, 7.0]})
@@ -229,4 +239,7 @@ func _wrecking_row(k: Kit) -> void:
 	nav.append({"p": d, "w": 1.0, "lanes": [-4.0, 4.0]})
 	nav.append({"p": d + Vector3(0, 0, -8.0), "w": 2.0, "jump": true, "jump_dist": 0.8})
 	tr.z -= 18.0 + 1.8
+	Stretch.mills(tr, "mint", -1.0)
+	Stretch.slalom(tr, 5, 6.0, "gold")
+	Stretch.turnstiles(tr, 2, "blue")
 	tr.finish()

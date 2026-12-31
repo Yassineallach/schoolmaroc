@@ -54,9 +54,9 @@ func build(k: Kit, _round) -> void:
 	var g := Node3D.new()
 	if layout == 1:
 		# seven slices in two blues, one for each shell
-		var pie := [[Mats.tube(DECK_R, DECK_R, 0.68, 56), Transform3D(Basis(), Vector3(0, 0.15, 0)), Color("8fdcff")], [Mats.tube(1.6, 1.6, 0.02, 30), Transform3D(Basis(), Vector3(0, 0.5, 0)), Color("fffaf0")]]
+		var pie := [[Mats.tube(DECK_R, DECK_R, 0.68, 56), Transform3D(Basis(), Vector3(0, 0.15, 0)), Color("2f9bf0")], [Mats.tube(1.6, 1.6, 0.02, 30), Transform3D(Basis(), Vector3(0, 0.5, 0)), Color.WHITE]]
 		for i in CIRCLE * 2:
-			pie.append([_slice(1.75, DECK_R - 0.55, TAU * i / (CIRCLE * 2.0), TAU * (i + 1) / (CIRCLE * 2.0)), Transform3D(Basis(Vector3.UP, TAU / CIRCLE / 4.0), Vector3(0, 0.505, 0)), Color("8fdcff") if i % 2 else Color("6cc6f7")])
+			pie.append([_slice(1.75, DECK_R - 0.55, TAU * i / (CIRCLE * 2.0), TAU * (i + 1) / (CIRCLE * 2.0)), Transform3D(Basis(Vector3.UP, TAU / CIRCLE / 4.0), Vector3(0, 0.505, 0)), Color("2f9bf0") if i % 2 else Color("1f7fdc")])
 		k._mesh(Mats.toy_mesh(pie), Mats.paint(), Transform3D.IDENTITY, g)
 		k._mesh(Mats.tube(DECK_R - 1.6, DECK_R - 0.5, 1.2, 44), Mats.mat(Mats.BLUE), Transform3D(Basis(), Vector3(0, -0.8, 0)), g)
 		var rim := TorusMesh.new()
@@ -70,7 +70,7 @@ func build(k: Kit, _round) -> void:
 		disc.height = 1.0
 		k.mover(g, [{"shape": disc}], func(_t: float) -> Transform3D: return Transform3D(Basis(), Vector3(0, -0.5 + deck_y, 0)))
 	else:
-		k._mesh(Mats.rbox(DECK, 0.35), Mats.relief("quilt", Color("8fdcff"), 0.5), Transform3D.IDENTITY, g)
+		k._mesh(Mats.rbox(DECK, 0.35), Mats.relief("quilt", Color("2f9bf0"), 0.5), Transform3D.IDENTITY, g)
 		k._mesh(Mats.rbox(Vector3(DECK.x - 2.0, 1.4, DECK.z - 2.0), 0.5), Mats.mat(Mats.BLUE), Transform3D(Basis(), Vector3(0, -1.0, 0)), g)
 		k.mover(g, [{"shape": k._box(DECK)}], func(_t: float) -> Transform3D: return Transform3D(Basis(), Vector3(0, -0.5 + deck_y, DECK_Z)))
 	var gem := Mats.ball(0.95, 22)
@@ -93,15 +93,15 @@ func build(k: Kit, _round) -> void:
 			k.bleachers(Vector3(sin(a) * 29, -2, cos(a) * 29), a + PI, 18)
 		for i in 6:
 			var a := TAU * i / 6.0
-			k.balloon(Vector3(sin(a) * 25, 9 + i % 2, cos(a) * 25), [Mats.EDGE, Mats.YELLOW, Mats.BLUE][i % 3])
+			k.mast(Vector3(sin(a) * 25, 9 + i % 2, cos(a) * 25), [Mats.EDGE, Mats.YELLOW, Mats.BLUE][i % 3])
 		return
 	if layout == 2:
 		_hideout(k)
 	k.bleachers(Vector3(0, -2, DECK_Z + 15), PI, 26)
 	for s in [-1, 1]:
 		k.bleachers(Vector3(s * 24, -2, DECK_Z), -s * PI / 2, 14)
-		k.balloon(Vector3(s * 20, 8, -14), Mats.EDGE)
-		k.balloon(Vector3(s * 23, 9.5, -6), Mats.YELLOW)
+		k.mast(Vector3(s * 20, 8, -14), Mats.EDGE)
+		k.mast(Vector3(s * 23, 9.5, -6), Mats.YELLOW)
 	k.arch(Vector3(0, -3, -25), 34, Mats.EDGE)
 
 static func slot_x(s: int) -> float:
@@ -213,7 +213,7 @@ func _next(rnd) -> void:
 			_hide_pearls(rnd)
 			var many: bool = shells.filter(func(s): return s.pearl).size() > 1
 			hud_text = "Watch the pearls!" if many else "Watch the pearl!"
-			rnd.announce.emit("WATCH!", Color("ffd3e6"))
+			rnd.announce.emit("WATCH!", Color("ffd23f"))
 			Sfx.play("whoosh")
 		"show":
 			step = "cover"

@@ -1,7 +1,7 @@
 extends Course
-## Points: paper piñatas swing from candy canes. Run, jump or dive into them until they burst and collect the sweets.
+## Points: paper targets swing from candy canes. Run, jump or dive into them until they burst and collect the tokens.
 ## Layouts: a square with a stage under the golden one, a parade where they ride round on a rail and turn back when it whistles, and a
-## factory whose belts carry the sweets away.
+## factory whose belts carry the tokens away.
 
 const HALF := 17.0
 ## the stage in the middle: radius, height
@@ -17,7 +17,7 @@ const ROPE := 3.4
 ## { "hook": Vector3, "len", "drop" (0..1, let down from the hook), "o", "v" (swing), "r", "hp", "full", "gold", "node", "rope", "back", "hits": {}, "hurt" }
 var toys: Array = []
 ## { "p", "v", "gold", "t", "tint", "turn" }
-var sweets: Array = []
+var tokens: Array = []
 var pile: MultiMesh
 var now := 0.0
 ## On Parade: how far round the rail has gone, how fast, which way, and when it turns
@@ -33,7 +33,7 @@ var spit_in := 6.0
 func _init() -> void:
 	mode = "points"
 	points_goal = 22
-	points_name = "SWEETS"
+	points_name = "TOKENS"
 	kill_y = -7.0
 	sea_y = -11.0
 	duration = 100.0
@@ -68,13 +68,13 @@ func build(k: Kit, _round) -> void:
 		2: _factory(k)
 	for s in [-1, 1]:
 		k.bleachers(Vector3(0, -2, s * (HALF + 6)), 0.0 if s < 0 else PI, 24)
-		k.bunting(Vector3(s * 16.6, 8.6, -16.0), Vector3(s * 16.6, 8.6, 16.0), 2.2)
-		k.balloon(Vector3(s * 24, 9, -8), [Mats.YELLOW, Mats.MINT][(s + 1) / 2])
-		k.balloon(Vector3(s * 25, 8, 10), [Mats.BLUE, Mats.EDGE][(s + 1) / 2])
+		k.lamp_line(Vector3(s * 16.6, 8.6, -16.0), Vector3(s * 16.6, 8.6, 16.0), 2.2)
+		k.mast(Vector3(s * 24, 9, -8), [Mats.YELLOW, Mats.MINT][(s + 1) / 2])
+		k.mast(Vector3(s * 25, 8, 10), [Mats.BLUE, Mats.EDGE][(s + 1) / 2])
 	pile = MultiMesh.new()
 	pile.transform_format = MultiMesh.TRANSFORM_3D
 	pile.use_colors = true
-	pile.mesh = _sweet()
+	pile.mesh = _token()
 	pile.instance_count = MOST
 	for i in MOST:
 		_hide(i)
@@ -86,7 +86,7 @@ func build(k: Kit, _round) -> void:
 	k.soft(mi)
 
 func _square(k: Kit) -> void:
-	k.cyl_plat(Vector3(0, 0.6, 0), 7.4, 1.2, Color("ffc9e3"), Color("ffe3f1"), Mats.EDGE, 48)
+	k.cyl_plat(Vector3(0, 0.6, 0), 7.4, 1.2, Color("d4c6ff"), Color("e9e1ff"), Mats.EDGE, 48)
 	k.cyl_plat(Vector3(0, 1.2, 0), 4.6, 2.4, Color("ffe08a"), Color("fff5c9"), Mats.YELLOW, 40)
 	for i in 6:
 		var a := TAU * i / 6.0 + TAU / 12.0
@@ -94,17 +94,14 @@ func _square(k: Kit) -> void:
 		var hook := Vector3(cos(a), 0, sin(a)) * 11.6 + Vector3(0, 6.5 + 0.3 * (i % 2), 0)
 		_toy(k, hook, 1.0, i % 3, false)
 	# the golden one hangs from a tall arch over the stage
-	var arch := []
-	for i in 45:
-		var a := PI * i / 44.0
-		arch.append([Mats.ball(0.66, 14), Transform3D(Basis(), Vector3(cos(a) * 16.0, 0.3 + sin(a) * 9.4, 0)), Mats.EDGE if i % 2 else Color("fffaf0")])
+	var arch := Kit.bow(Vector3(0, 0.3, 0), Vector3.RIGHT, 16.0, 0.6, Mats.EDGE, 9.4 / 16.0)
 	k.overhead.append(k._mesh(Mats.toy_mesh(arch), Mats.paint()))
 	k.solid(arch)
 	_toy(k, Vector3(0, 9.0, 0), 1.55, 0, true)
 
 ## Eight of them on a round rail, the golden one among them. Pads throw you up to them.
 func _parade(k: Kit) -> void:
-	k.cyl_plat(Vector3(0, 0.6, 0), 4.6, 1.2, Color("ffc9e3"), Color("ffe3f1"), Mats.EDGE, 40)
+	k.cyl_plat(Vector3(0, 0.6, 0), 4.6, 1.2, Color("d4c6ff"), Color("e9e1ff"), Mats.EDGE, 40)
 	for i in 6:
 		var a := TAU * i / 6.0 + TAU / 12.0
 		_cane(k, Vector3(cos(a), 0, sin(a)) * 15.6, a, [Mats.RED, Mats.MINT, Mats.PURPLE][i % 3])
@@ -138,7 +135,7 @@ func _ride(dt: float, rnd) -> void:
 			turn_in = randf_range(11.0, 17.0)
 			round_way = -round_way
 			Sfx.play("whistle_m", null, 0.7, 0.0, 0.8)
-			rnd.announce.emit("+THE PARADE TURNS ROUND!", Mats.YELLOW)
+			rnd.announce.emit("+THEY ALL TURN ROUND!", Mats.YELLOW)
 		round_v = move_toward(round_v, 0.21 * round_way, dt * 0.16)
 	round_a += round_v * dt
 	for i in 8:
@@ -147,9 +144,9 @@ func _ride(dt: float, rnd) -> void:
 		trolleys[i].position = at
 		trolleys[i].rotation.y = -round_a - TAU * i / 8.0 + PI / 2.0
 
-## The sweet machine in the middle, four belts that run from it to the edge, and a piñata in every corner.
+## The token machine in the middle, four belts that run from it to the edge, and a target in every corner.
 func _factory(k: Kit) -> void:
-	machine = World.prop("games", "sweet_machine")
+	machine = World.prop("games", "token_machine")
 	k.root.add_child(machine)
 	var chutes := []
 	for i in 4:
@@ -164,7 +161,7 @@ func _factory(k: Kit) -> void:
 		_cane(k, Vector3(cos(a), 0, sin(a)) * 17.2, a, [Mats.RED, Mats.MINT, Mats.PURPLE, Mats.BLUE][i])
 		_toy(k, Vector3(cos(a), 0, sin(a)) * 13.2 + Vector3(0, 6.5, 0), 1.0, i % 3, false)
 
-## Every ten seconds the machine shakes and spits sweets onto all four belts.
+## Every ten seconds the machine shakes and spits tokens onto all four belts.
 func _work(dt: float, rnd) -> void:
 	spit_in -= dt
 	var shake := clampf(1.4 - spit_in, 0.0, 1.4) / 1.4
@@ -174,43 +171,42 @@ func _work(dt: float, rnd) -> void:
 		return
 	spit_in = 10.0
 	Sfx.play("burst", Vector3(0, 3, 0), 1.0, 0.05, 0.7)
-	rnd.announce.emit("+SWEETS ON THE BELTS!", Mats.YELLOW)
+	rnd.announce.emit("+TOKENS ON THE BELTS!", Mats.YELLOW)
 	var many := clampi(roundi(rnd.alive_count() * 0.22), 2, 6)
 	for i in 4:
 		var d := Vector2.DOWN.rotated(i * PI / 2.0).round()
 		Fx.puff(Vector3(d.x * 3.2, 1.1, d.y * 3.2), 8)
 		for j in many:
-			if sweets.size() >= MOST:
-				sweets.pop_front()
+			if tokens.size() >= MOST:
+				tokens.pop_front()
 			var v := d * randf_range(3.0, 9.0) + d.orthogonal() * randf_range(-1.6, 1.6)
-			sweets.append({"p": Vector3(d.x * 3.3, 1.2, d.y * 3.3), "v": Vector3(v.x, randf_range(2.0, 6.5), v.y), "gold": j == 0 and i % 2 == int(now) % 2, "t": 0.0, "tint": [Color("ff5c9a"), Color("56b8ff"), Color("5be3a4"), Color("b48cff"), Color("ff9550")].pick_random(), "turn": randf() * TAU})
+			tokens.append({"p": Vector3(d.x * 3.3, 1.2, d.y * 3.3), "v": Vector3(v.x, randf_range(2.0, 6.5), v.y), "gold": j == 0 and i % 2 == int(now) % 2, "t": 0.0, "tint": [Mats.EDGE, Mats.BLUE, Mats.MINT, Mats.PURPLE, Mats.ORANGE].pick_random(), "turn": randf() * TAU})
 
 func _hide(i: int) -> void:
 	pile.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.001), Vector3(0, -30, 0)))
 	pile.set_instance_color(i, Color.WHITE)
 
-## A lamp post in the shape of a candy cane that leans over the square.
+## A steel post that leans over the square, with a sleeve in its own colour.
 func _cane(k: Kit, foot: Vector3, a: float, c: Color) -> void:
 	var back := Vector3(cos(a), 0, sin(a))
-	var parts := [[Mats.tube(0.85, 0.7, 0.4, 20), Transform3D(Basis(), foot + Vector3(0, 0.2, 0)), Mats.YELLOW]]
-	for i in 11:
-		parts.append([Mats.tube(0.3, 0.3, 0.56, 14), Transform3D(Basis(), foot + Vector3(0, 0.6 + i * 0.56, 0)), c if i % 2 else Color("fffaf0")])
-	for i in 11:
-		var b := PI * i / 10.0
-		var at := foot - back * (2.0 - cos(b) * 2.0) + Vector3(0, 6.7 + sin(b) * 1.5, 0)
-		parts.append([Mats.ball(0.32, 12), Transform3D(Basis(), at), c if i % 2 else Color("fffaf0")])
-	parts.append([Mats.ball(0.4, 12), Transform3D(Basis(), foot - back * 4.0 + Vector3(0, 6.6, 0)), Mats.YELLOW])
+	var steel := Color("3b43a0")
+	var parts := [[Mats.tube(0.85, 0.7, 0.4, 20), Transform3D(Basis(), foot + Vector3(0, 0.2, 0)), Mats.NAVY],
+		[Mats.tube(0.3, 0.3, 6.3, 14), Transform3D(Basis(), foot + Vector3(0, 3.5, 0)), steel],
+		[Mats.tube(0.36, 0.36, 1.5, 16), Transform3D(Basis(), foot + Vector3(0, 1.8, 0)), c], [Mats.tube(0.36, 0.36, 0.4, 16), Transform3D(Basis(), foot + Vector3(0, 5.2, 0)), c]]
+	for p in Kit.bow(foot - back * 2.0 + Vector3(0, 6.6, 0), back, 2.0, 0.28, steel, 0.75):
+		parts.append(p)
+	parts.append([Mats.ball(0.4, 12), Transform3D(Basis(), foot - back * 4.0 + Vector3(0, 6.6, 0)), c])
 	k.overhead.append(k._mesh(Mats.toy_mesh(parts), Mats.paint()))
 	k.solid(parts, Transform3D.IDENTITY, false, 0.6)
 
 func _toy(k: Kit, hook: Vector3, r: float, kind: int, gold: bool) -> void:
 	var g := Node3D.new()
-	var what: String = "pinata_gold" if gold else ["pinata_star", "pinata_fish", "pinata_sun"][kind]
+	var what: String = "target_gold" if gold else ["target_a", "target_b", "target_c"][kind]
 	k.toy(what, Vector3.ZERO, Color.WHITE, g).scale = Vector3.ONE * r
-	var loose := k.toy(what + "_l", Vector3.ZERO, Color.WHITE, g)          # fringes and fins are only paper
+	var loose := k.toy("target_hoop", Vector3.ZERO, Color.WHITE, g)          # racers go through the hoop
 	loose.scale = Vector3.ONE * r
 	k.soft(loose)
-	var rope := k._mesh(Mats.tube(0.045, 0.045, 1.0, 6), Mats.mat(Color("fffaf0"), 0.8))
+	var rope := k._mesh(Mats.tube(0.045, 0.045, 1.0, 6), Mats.mat(Mats.NAVY, 0.6))
 	k.soft(rope)
 	var no := toys.size()
 	var full := 16 if gold else 6
@@ -218,10 +214,10 @@ func _toy(k: Kit, hook: Vector3, r: float, kind: int, gold: bool) -> void:
 	toys.append(d)
 	var ball := SphereShape3D.new()
 	ball.radius = r
-	d.top = {"bounce": 9.0, "push": Vector2.ZERO, "off": hook, "climb": false}          # nobody stands on a piñata
+	d.top = {"bounce": 9.0, "push": Vector2.ZERO, "off": hook, "climb": false}          # nobody stands on a target
 	d.body = k.mover(g, [{"shape": ball}], func(_t: float) -> Transform3D: return _hang(no), {}, d.top)
 
-## Where a piñata hangs right now.
+## Where a target hangs right now.
 func _hang(no: int) -> Transform3D:
 	var d: Dictionary = toys[no]
 	if d.back > 0.0:
@@ -232,11 +228,10 @@ func _hang(no: int) -> Transform3D:
 	var lean := Basis(Quaternion(Vector3.UP, (d.hook - at).normalized()))
 	return Transform3D(lean * Basis(Vector3.UP, d.turn), at)
 
-static func _sweet() -> ArrayMesh:
-	var parts := [[Mats.ball(0.24, 12), Transform3D(Basis.from_scale(Vector3(1.2, 1, 1)), Vector3.ZERO), Color.WHITE]]
-	for s in [-1.0, 1.0]:
-		parts.append([Mats.tube(0.03, 0.2, 0.24, 8), Transform3D(Basis(Vector3.BACK, -s * PI / 2.0), Vector3(s * 0.36, 0, 0)), Color("fff3fa")])
-	return Mats.toy_mesh(parts)
+## A token: a six-sided chip with a raised middle.
+static func _token() -> ArrayMesh:
+	return Mats.toy_mesh([[Mats.tube(0.34, 0.34, 0.12, 6), Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3.ZERO), Color.WHITE],
+		[Mats.tube(0.27, 0.27, 0.15, 6), Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3.ZERO), Color("c9d0f0")], [Mats.tube(0.15, 0.15, 0.18, 6), Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3.ZERO), Color.WHITE]])
 
 func spawns(n: int) -> Array:
 	var out := []
@@ -328,23 +323,23 @@ func _hit(d: Dictionary, at: Vector3, c: Contestant, rnd) -> void:
 	if rnd.watch and rnd.watch.global_position.distance_to(at) < 9.0:
 		rnd.jolt("land", 0.8)
 	if d.gold:
-		rnd.announce.emit("SWEETS!", Mats.YELLOW)
+		rnd.announce.emit("TOKENS!", Mats.YELLOW)
 	d.back = 9.0 if d.gold else 4.5
 	d.body.collision_layer = 0          # it is taken away in one step and must not drag anybody along
 	d.hits = {}
 
 func _toss(at: Vector3, n: int, gold: int) -> void:
 	for i in n:
-		if sweets.size() >= MOST:
-			sweets.pop_front()
+		if tokens.size() >= MOST:
+			tokens.pop_front()
 		var a := randf() * TAU
 		var far := randf_range(1.5, 6.0) if n > 1 else randf_range(1.0, 2.5)
-		sweets.append({"p": at, "v": Vector3(cos(a) * far, randf_range(3.0, 9.0), sin(a) * far), "gold": i < gold, "t": 0.0, "tint": [Color("ff5c9a"), Color("56b8ff"), Color("5be3a4"), Color("b48cff"), Color("ff9550")].pick_random(), "turn": randf() * TAU})
+		tokens.append({"p": at, "v": Vector3(cos(a) * far, randf_range(3.0, 9.0), sin(a) * far), "gold": i < gold, "t": 0.0, "tint": [Mats.EDGE, Mats.BLUE, Mats.MINT, Mats.PURPLE, Mats.ORANGE].pick_random(), "turn": randf() * TAU})
 
 func _fly(dt: float, rnd) -> void:
 	var live: Array = rnd.contestants.filter(func(c): return not c.hidden_out and c.status == "active" and c.fall_t == 0.0)
 	var keep := []
-	for s in sweets:
+	for s in tokens:
 		s.t += dt
 		var rest: float = floor_y(s.p.x, s.p.z) + 0.3
 		if absf(s.p.x) > HALF or absf(s.p.z) > HALF:
@@ -372,18 +367,18 @@ func _fly(dt: float, rnd) -> void:
 				var off: Vector3 = c.global_position - s.p
 				if absf(off.y) < 1.5 and Vector2(off.x, off.z).length() < 0.95:
 					rnd.add_points(c, 3 if s.gold else 1)
-					Sfx.play("chime" if s.gold else "sweet", s.p, 0.8 if c == rnd.watch else 0.25, 0.08)
+					Sfx.play("chime" if s.gold else "token", s.p, 0.8 if c == rnd.watch else 0.25, 0.08)
 					Fx.ring(s.p, Color("ffd23f") if s.gold else s.tint, 1.2, 0.2)
 					taken = true
 					break
 		if not taken:
 			keep.append(s)
-	sweets = keep
+	tokens = keep
 	for i in MOST:
-		if i >= sweets.size():
+		if i >= tokens.size():
 			_hide(i)
 			continue
-		var s: Dictionary = sweets[i]
+		var s: Dictionary = tokens[i]
 		var size := (1.5 if s.gold else 1.12) * (1.0 if s.t < LIFE - 2.0 or int(s.t * 8.0) % 2 == 0 else 0.55)
 		pile.set_instance_transform(i, Transform3D(Basis(Vector3.UP, s.turn + s.t * 1.6).rotated(Vector3.RIGHT, 0.0 if s.v == Vector3.ZERO else s.t * 9.0).scaled(Vector3.ONE * size), s.p + Vector3(0, 0.08 * sin(s.t * 4.0 + s.turn), 0)))
 		pile.set_instance_color(i, Color("ffd02e") if s.gold else s.tint)
@@ -399,7 +394,7 @@ func bot_think(b, dt: float, t: float, think: bool) -> Vector2:
 		var best := INF
 		b.memo.goal = Vector3.ZERO
 		b.memo.toy = -1
-		for s in sweets:
+		for s in tokens:
 			if s.t < 0.25 or s.p.y < 0.0:
 				continue
 			var d := belt(s.p.x, s.p.z)

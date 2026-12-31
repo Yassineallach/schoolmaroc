@@ -77,12 +77,11 @@ func build(k: Kit, _round) -> void:
 	var rims := []
 	for h in holes:
 		var at := Vector3(h.x, 0, h.y)
-		# a ring of earth and snow around a dark hole, low enough to run over
-		for i in 14:
-			var a := TAU * i / 14.0
-			heaps.append([Mats.ball(0.42, 10), Transform3D(Basis.from_scale(Vector3(1.1, 0.42, 1.1)), at + Vector3(cos(a) * 1.12, 0.0, sin(a) * 1.12)), Color("b98a63") if i % 2 else Color("cfa27a")])
-			heaps.append([Mats.ball(0.3, 8), Transform3D(Basis.from_scale(Vector3(1.4, 0.4, 1.4)), at + Vector3(cos(a + 0.2) * 1.45, 0.0, sin(a + 0.2) * 1.45)), Color("ffffff")])
-		rims.append([Mats.tube(0.95, 0.95, 0.02, 24), Transform3D(Basis(), at + Vector3(0, 0.02, 0)), Color("4a3040")])
+		# a steel collar around a dark hole, low enough to run over
+		for i in 16:
+			var a := TAU * i / 16.0
+			heaps.append([Mats.rbox(Vector3(0.5, 0.2, 0.56), 0.08), Transform3D(Basis(Vector3.UP, -a), at + Vector3(cos(a) * 1.2, 0.05, sin(a) * 1.2)), Mats.YELLOW if i % 4 == 0 else Mats.NAVY])
+		rims.append([Mats.tube(0.95, 0.95, 0.02, 24), Transform3D(Basis(), at + Vector3(0, 0.02, 0)), Color("12143a")])
 	k.soft(k._mesh(Mats.toy_mesh(heaps + rims), Mats.paint()))
 	for r in rocks:
 		_boulder(k, Vector3(r[0], 0, r[1]), r[2])
@@ -91,23 +90,10 @@ func build(k: Kit, _round) -> void:
 		_sign(k, Vector3(s * 15.4, 0, -15.4))
 	for i in 6:
 		var a := TAU * i / 6.0
-		k.balloon(Vector3(cos(a) * 26, 9 + i % 2, sin(a) * 26), [Mats.YELLOW, Mats.EDGE, Mats.BLUE][i % 3])
-	# flowers that look out of the snow
-	var bloom := []
-	for i in 46:
-		var a := i * 2.4
-		var q := Vector2(cos(a), sin(a)) * (3.0 + fposmod(i * 3.7, 14.0))
-		if holes.any(func(h): return h.distance_to(q) < 2.0) or rocks.any(func(r): return Vector2(r[0], r[1]).distance_to(q) < r[2] + 0.8):
-			continue
-		for j in 5:
-			var b := TAU * j / 5.0
-			bloom.append([Mats.ball(0.1, 7), Transform3D(Basis.from_scale(Vector3(1, 0.4, 1)), Vector3(q.x + cos(b) * 0.13, 0.16, q.y + sin(b) * 0.13)), [Color("6f8cff"), Color("ff8fc0"), Color("b48cff")][i % 3]])
-		bloom.append([Mats.ball(0.08, 7), Transform3D(Basis(), Vector3(q.x, 0.2, q.y)), Mats.YELLOW])
-		bloom.append([Mats.tube(0.03, 0.03, 0.18, 5), Transform3D(Basis(), Vector3(q.x, 0.08, q.y)), Color("3fae6a")])
-	k.soft(k._mesh(Mats.toy_mesh(bloom), Mats.paint()))
+		k.mast(Vector3(cos(a) * 26, 9 + i % 2, sin(a) * 26), [Mats.YELLOW, Mats.EDGE, Mats.BLUE][i % 3])
 	bodies = [_marmot(false), _marmot(true), _double()]
-	var bump := Mats.toy_mesh([[Mats.ball(1.0, 18), Transform3D(Basis.from_scale(Vector3(1.05, 0.2, 1.35)), Vector3(0, 0.03, -0.1)), Color("b98a63")], [Mats.ball(0.8, 18), Transform3D(Basis.from_scale(Vector3(0.95, 0.72, 1.25)), Vector3.ZERO), Color("ffffff")], [Mats.ball(0.5, 14), Transform3D(Basis.from_scale(Vector3(1, 0.5, 1.2)), Vector3(0, 0.02, -0.95)), Color("e4efff")],
-		[Mats.ball(0.2, 8), Transform3D(Basis(), Vector3(0.5, 0.3, 0.4)), Color("cfa27a")], [Mats.ball(0.16, 8), Transform3D(Basis(), Vector3(-0.42, 0.4, -0.1)), Color("b98a63")], [Mats.ball(0.14, 8), Transform3D(Basis(), Vector3(0.1, 0.5, 0.35)), Color("cfa27a")]])
+	var bump := Mats.toy_mesh([[Mats.ball(1.0, 18), Transform3D(Basis.from_scale(Vector3(1.05, 0.2, 1.35)), Vector3(0, 0.03, -0.1)), Color("a9c0f0")], [Mats.ball(0.8, 18), Transform3D(Basis.from_scale(Vector3(0.95, 0.72, 1.25)), Vector3.ZERO), Color("ffffff")], [Mats.ball(0.5, 14), Transform3D(Basis.from_scale(Vector3(1, 0.5, 1.2)), Vector3(0, 0.02, -0.95)), Color("e4efff")],
+		[Mats.ball(0.2, 8), Transform3D(Basis(), Vector3(0.5, 0.3, 0.4)), Color("c4d6fb")], [Mats.ball(0.16, 8), Transform3D(Basis(), Vector3(-0.42, 0.4, -0.1)), Color("a9c0f0")], [Mats.ball(0.14, 8), Transform3D(Basis(), Vector3(0.1, 0.5, 0.35)), Color("c4d6fb")]])
 	for i in PACK:
 		var n := k._mesh(bodies[0], Mats.paint())
 		var b := k._mesh(bump, Mats.paint())
@@ -139,7 +125,7 @@ func _hill(k: Kit) -> void:
 		k.plat(Vector3(s * 18.6, 0.35, 0), Vector3(1.4, 1.5, long), Color("ffffff"), Color("f4f9ff"), Mats.BLUE, "", tilt, 0.6)
 		k.bleachers(Vector3(s * 25, -3, 0), PI / 2 * -s, 26)
 		for z in [-14.0, 0.0, 14.0]:
-			k.balloon(Vector3(s * 22, 8 + ground(z), z), [Mats.YELLOW, Mats.EDGE, Mats.BLUE][int(z / 14.0) + 1])
+			k.mast(Vector3(s * 22, 8 + ground(z), z), [Mats.YELLOW, Mats.EDGE, Mats.BLUE][int(z / 14.0) + 1])
 	var bank := World.prop("games", "tunnels")
 	bank.position = Vector3(0, ground(-18.4), -20.6)
 	k.root.add_child(bank)
@@ -256,7 +242,7 @@ func _boulder(k: Kit, p: Vector3, r: float) -> void:
 	k.toy("boulder").transform = xf * Transform3D(Basis.from_scale(Vector3.ONE * r), Vector3.ZERO)
 
 func _sign(k: Kit, p: Vector3) -> void:
-	var parts := [[Mats.tube(0.14, 0.16, 2.0, 10), Transform3D(Basis(), p + Vector3(0, 1.0, 0)), Color("a06a45")], [Mats.rbox(Vector3(2.2, 1.0, 0.2), 0.1), Transform3D(Basis(Vector3.BACK, 0.06), p + Vector3(0, 1.9, 0.12)), Color("c98d5e")]]
+	var parts := [[Mats.tube(0.14, 0.16, 2.0, 10), Transform3D(Basis(), p + Vector3(0, 1.0, 0)), Color("3b43a0")], [Mats.rbox(Vector3(2.2, 1.0, 0.2), 0.1), Transform3D(Basis(), p + Vector3(0, 2.12, 0)), Color("c98d5e")]]
 	k.toy("paw_sign", p)
 	k.solid(parts)
 
@@ -364,7 +350,7 @@ func _live(d: Dictionary, wanted: bool, racers: Array, dt: float, rnd) -> void:
 						dir = (dir + by * signf(by.dot(dir) + 0.001) * 1.6).normalized()
 				d.p += dir * step
 				if trail_t <= 0.0:
-					Fx.crumbs(Vector3(d.p.x, 0.3, d.p.y), Color("ffffff") if randf() < 0.6 else Color("cfa27a"))
+					Fx.crumbs(Vector3(d.p.x, 0.3, d.p.y), Color("ffffff") if randf() < 0.6 else Color("c4d6fb"))
 				if rnd.phase == "play" and _stamped(d, racers, rnd):
 					if d.snow:
 						_burst(d, null, rnd)

@@ -20,7 +20,7 @@ const ORANGE_HALF := Color("ffc27a")
 const SMALL := 3.1
 const APART := 6.5
 const TRAY := 10.6
-const TINTS := ["fff4dc", "ff8fb4", "ffb46a", "ffe06a", "8fe6a8", "8fd0ff", "c5a6ff"]
+const TINTS := ["f2f5ff", "ff3b6b", "ff8a2b", "ffc92b", "1fc78a", "2f9bff", "8f5bff"]
 
 var step := 0.34
 var clock := 0.0                  # time inside the current bar
@@ -67,8 +67,8 @@ func build(k: Kit, rnd) -> void:
 		_stage(k)
 	for s in [-1, 1]:
 		k.bleachers(Vector3(s * (R + 8), -2, 2), -PI / 2 * s, 20)
-		k.balloon(Vector3(s * 17, 8, -6), [Mats.YELLOW, Mats.EDGE][(s + 1) / 2])
-		k.balloon(Vector3(s * 19, 7, 12), [Mats.BLUE, Mats.MINT][(s + 1) / 2])
+		k.mast(Vector3(s * 17, 8, -6), [Mats.YELLOW, Mats.EDGE][(s + 1) / 2])
+		k.mast(Vector3(s * 19, 7, 12), [Mats.BLUE, Mats.MINT][(s + 1) / 2])
 	_octopus(k)
 	var tm := TorusMesh.new()
 	tm.inner_radius = 0.94
@@ -103,19 +103,19 @@ func build(k: Kit, rnd) -> void:
 
 func _stage(k: Kit) -> void:
 	# the stage is a drum
-	skin_mat = Mats.mat(Color("fff4dc"), 0.6).duplicate()
+	skin_mat = Mats.mat(Color("4a41b8"), 0.6).duplicate()
 	if layout == 1:
 		half_mat = Mats.mat(ORANGE_HALF, 0.6).duplicate()
 		skin_mat.albedo_color = BLUE_HALF
 		for s in [-1.0, 1.0]:
 			k._mesh(_half(s), skin_mat if s < 0.0 else half_mat)
-		k._mesh(Mats.rbox(Vector3(0.36, 0.08, R * 2.0 - 0.1), 0.04), Mats.mat(Color("fffaf0"), 0.5), Transform3D(Basis(), Vector3(0, 0.0, 0)))
+		k._mesh(Mats.rbox(Vector3(0.36, 0.08, R * 2.0 - 0.1), 0.04), Mats.mat(Mats.NAVY, 0.5), Transform3D(Basis(), Vector3(0, 0.0, 0)))
 	else:
 		k._mesh(Mats.tube(R, R, 0.3, 56), skin_mat, Transform3D(Basis(), Vector3(0, -0.15, 0)))
 	k.toy("drum_shell", Vector3(0, -5.0, 0))
 	if layout == 0:
-		k.floor_ring(Vector3(0, 0.02, 0), 4.5, 0.3, Color("ffc9e6"))
-		k.floor_ring(Vector3(0, 0.02, 0), 8.5, 0.3, Color("c9e6ff"))
+		k.floor_ring(Vector3(0, 0.02, 0), 4.5, 0.3, Color("7c70ff"))
+		k.floor_ring(Vector3(0, 0.02, 0), 8.5, 0.3, Color("2fb8ff"))
 	var body := CylinderShape3D.new()
 	body.radius = R
 	body.height = 1.0
@@ -397,7 +397,7 @@ func _show(t: float, dt: float, rnd) -> void:
 		a.rotation.x = lerpf(-0.45, 0.22, h * h)
 	var most := 0.35 if G.calm() else 0.75
 	if layout == 0:
-		skin_mat.albedo_color = Color("fff4dc").lerp(glow_color, beat_glow * most)
+		skin_mat.albedo_color = Color("4a41b8").lerp(glow_color, beat_glow * most)
 	elif layout == 1:
 		for i in 2:
 			halves[i] = move_toward(halves[i], 0.0, dt * 3.0)

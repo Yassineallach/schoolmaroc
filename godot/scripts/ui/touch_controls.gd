@@ -11,7 +11,7 @@ var jump_held := false
 var dive := false
 var grab := false
 var emote := 0               # 1..4: one of the player's own moves was picked
-var wheel_t := 0.0           # how much longer the four bubbles stay open
+var wheel_t := 0.0           # how much longer the four moves stay open
 var icons: Array = []
 var enabled := true
 
@@ -103,7 +103,7 @@ func _layout() -> void:
 	buttons.dive.rect = Rect2(Vector2(jx + dir * r * 2.25 - r2, bottom - r2 * 2 - r * 0.1), Vector2(r2 * 2, r2 * 2))
 	buttons.grab.rect = Rect2(Vector2(jx + dir * r * 0.9 - r2, bottom - r * 2 - r2 * 2 - r * 0.35), Vector2(r2 * 2, r2 * 2))
 
-	# emotes: a small one further in, its four bubbles in a fan around it
+	# emotes: a small one further in, its four moves in a fan around it
 	var at := Vector2(jx + dir * r * 2.5, bottom - r * 2.4)
 	var r3 := r * 0.52
 	buttons.emote.rect = Rect2(at - Vector2(r3, r3), Vector2(r3, r3) * 2.0)
@@ -276,19 +276,20 @@ func _draw() -> void:
 		if rad <= 0.0:
 			continue
 		var col: Color = b.color
-		draw_circle(c + Vector2(0, 5 * scale_k), rad, Color(0.1, 0.03, 0.25, 0.35))
-		draw_circle(c, rad, UIKit.INK)
-		draw_circle(c, rad - 4 * scale_k, col.darkened(0.15) if b.down else col)
-		draw_circle(c - Vector2(0, rad * 0.25), rad * 0.55, Color(1, 1, 1, 0.14))
+		# dark glass with a ring in the colour of the button; JUMP is filled
+		var full: bool = k == "jump" or (k.begins_with("emote") and k != "emote")
+		draw_circle(c, rad, Color(UIKit.INK, 0.62))
+		draw_circle(c, rad - 7 * scale_k, (col if full else Color(col, 0.55 if b.down else 0.0)).darkened(0.12 if b.down else 0.0))
+		draw_arc(c, rad - 3 * scale_k, 0, TAU, 56, col if k == "jump" or not full else UIKit.GREEN, 5 * scale_k, true)
 		if k.begins_with("emote"):
 			if k == "emote":
-				_face(c, rad)
+				_burst(c, rad * 0.5)
 			elif icons.size() == 4 and icons[int(k[-1]) - 1]:
 				draw_texture_rect(icons[int(k[-1]) - 1], Rect2(c - Vector2(rad, rad) * 0.86, Vector2(rad, rad) * 1.72), false)
 			continue
 		var fs := int(UIKit.fs(26 if k == "jump" else 20) * scale_k)
 		var tw := font.get_string_size(b.label, HORIZONTAL_ALIGNMENT_CENTER, -1, fs).x
-		draw_string(font, c + Vector2(-tw / 2, fs * 0.36), b.label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UIKit.INK)
+		draw_string(font, c + Vector2(-tw / 2, fs * 0.36), b.label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UIKit.INK if full else Color.WHITE)
 
 ## Rings that run outwards from the button to use now.
 func _glow(at: Vector2, rad: float) -> void:
@@ -296,11 +297,9 @@ func _glow(at: Vector2, rad: float) -> void:
 		var u := fmod(hint_t * 0.9 + i * 0.5, 1.0)
 		draw_arc(at, rad * (1.0 + 0.55 * u), 0, TAU, 48, Color(1, 1, 1, 0.9 * (1.0 - u)), 9.0 * scale_k * (1.0 - 0.5 * u), true)
 
-## The emote button: two pill eyes and a grin.
-func _face(c: Vector2, rad: float) -> void:
-	for x in [-1.0, 1.0]:
-		var e := c + Vector2(x * rad * 0.27, -rad * 0.2)
-		draw_line(e - Vector2(0, rad * 0.12), e + Vector2(0, rad * 0.12), UIKit.INK, rad * 0.24, true)
-		draw_circle(e - Vector2(0, rad * 0.12), rad * 0.12, UIKit.INK)
-		draw_circle(e + Vector2(0, rad * 0.12), rad * 0.12, UIKit.INK)
-	draw_arc(c + Vector2(0, rad * 0.12), rad * 0.36, 0.35, PI - 0.35, 16, UIKit.INK, rad * 0.13, true)
+## The sign of the emote button: a five-pointed star.
+func _burst(c: Vector2, rad: float) -> void:
+	var pts := PackedVector2Array()
+	for i in 10:
+		pts.append(c + Vector2.UP.rotated(TAU * i / 10.0) * rad * (1.0 if i % 2 == 0 else 0.48))
+	draw_colored_polygon(pts, Color.WHITE)

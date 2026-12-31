@@ -44,7 +44,7 @@ func build(k: Kit, _round) -> void:
 	star_mesh = _make_star()
 	for i in 6:
 		var a := TAU * i / 6.0
-		k.balloon(Vector3(cos(a) * 25, 9 + i % 2, sin(a) * 25), [Mats.EDGE, Mats.YELLOW, Mats.BLUE][i % 3])
+		k.mast(Vector3(cos(a) * 25, 9 + i % 2, sin(a) * 25), [Mats.EDGE, Mats.YELLOW, Mats.BLUE][i % 3])
 	for s in [-1, 1]:
 		k.bleachers(Vector3(0, -2, s * (HALF + 6)), 0.0 if s < 0 else PI, 22)
 	match layout:
@@ -67,10 +67,10 @@ func _garden(k: Kit) -> void:
 
 ## A planet in the middle of a dark floor, and two comets that fly round it, quicker the closer they come.
 func _sky(k: Kit) -> void:
-	k.plat(Vector3(0, -0.5, 0), Vector3(HALF * 2, 1, HALF * 2), Color("8f86e6"), Color("a79cf2"), Mats.PURPLE, "grip")
+	k.plat(Vector3(0, -0.5, 0), Vector3(HALF * 2, 1, HALF * 2), Color("d4c6ff"), Color("e9e1ff"), Mats.PURPLE, "grip")
 	k.pillar(Vector3.ZERO, 4.0, -1, -22, Mats.PURPLE)
 	for r in [7.2, 11.0, 14.8]:
-		k.floor_ring(Vector3(0, 0.02, 0), r, 0.22, Color("d9d2ff"))
+		k.floor_ring(Vector3(0, 0.02, 0), r, 0.22, Color("8fd8ff"))
 	k.root.add_child(World.prop("games", "planet"))
 	k.solid([[Mats.ball(2.6, 24), Transform3D(Basis(), Vector3(0, 1.9, 0))], [Mats.tube(PLANET, PLANET, 0.26, 32), Transform3D(Basis(), Vector3(0, 1.95, 0))], [Mats.tube(2.4, 2.0, 0.42, 24), Transform3D(Basis(), Vector3(0, 0.21, 0))]], Transform3D.IDENTITY, true)
 	for i in ORBITS.size():

@@ -163,15 +163,7 @@ static func _warm() -> StandardMaterial3D:
 
 func _snowman(k: Kit, i: int, p: Vector3) -> void:
 	var w := Color.WHITE
-	var parts := [[Mats.ball(1.05, 20), Transform3D(Basis(), Vector3(0, 0.75, 0)), w], [Mats.ball(0.72, 18), Transform3D(Basis(), Vector3(0, 2.0, 0)), w], [Mats.tube(0.78, 0.75, 0.42, 18), Transform3D(Basis(), Vector3(0, 1.49, 0)), w],
-		[Mats.tube(0.14, 0.02, 0.62, 8), Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3(0, 2.09, 0.92)), w]]
-	for s in [-1.0, 1.0]:                          # mittens and the arms they sit on
-		parts.append([Mats.ball(0.26, 12), Transform3D(Basis(), Vector3(s * 1.13, 0.93, 0.58)), w])
-		parts.append([Mats.ball(0.27, 12), Transform3D(Basis(), Vector3(s * 0.94, 1.12, 0.32)), w])
-	match i:
-		0: parts += [[Mats.tube(0.65, 0.65, 0.13, 18), Transform3D(Basis(), Vector3(0, 2.575, 0)), w], [Mats.tube(0.44, 0.44, 0.60, 18), Transform3D(Basis(), Vector3(0, 2.86, 0)), w]]
-		1: parts += [[Mats.ball(0.80, 18), Transform3D(Basis(Vector3.RIGHT, 0.236) * Basis.from_scale(Vector3(1, 0.68, 1)), Vector3(0, 2.38, 0)), w], [Mats.ball(0.26, 12), Transform3D(Basis(), Vector3(0, 3.09, -0.02)), w]]
-		2: parts += [[Mats.tube(0.69, 0.46, 0.78, 18), Transform3D(Basis(Vector3.BACK, -0.09), Vector3(0.06, 2.88, 0)), w]]
+	var parts := [[Mats.tube(1.1, 1.1, 1.45, 8), Transform3D(Basis(Vector3.UP, PI / 8.0), Vector3(0, 0.72, 0)), w], [Mats.tube(0.88, 0.88, 1.3, 8), Transform3D(Basis(Vector3.UP, PI / 8.0), Vector3(0, 2.05, 0)), w]]
 	var body := World.prop("giants", ["snow_hat", "snow_bobble", "snow_bucket"][i])
 	body.transform = Transform3D(Basis(Vector3.UP, atan2(p.x, p.z)), p)
 	k.root.add_child(body)

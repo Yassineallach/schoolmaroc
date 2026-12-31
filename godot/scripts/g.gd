@@ -16,12 +16,12 @@ const COLORS := {
 # unlock: {} available from the start, {"level": n}, {"wins": n}, {"league": step on the ladder, see League.step},
 # {"places": medals won in weekly cups} or {"cups": cups won}
 var COLOR_ITEMS := [
-	{"id": "orange", "name": "Original"}, {"id": "pink", "name": "Bubblegum"}, {"id": "sky", "name": "Sky"}, {"id": "yellow", "name": "Lemon"},
+	{"id": "orange", "name": "Original"}, {"id": "pink", "name": "Magenta"}, {"id": "sky", "name": "Sky"}, {"id": "yellow", "name": "Lemon"},
 	{"id": "green", "name": "Apple"}, {"id": "purple", "name": "Grape"},
-	{"id": "white", "name": "Marshmallow"}, {"id": "red", "name": "Cherry", "level": 2}, {"id": "teal", "name": "Lagoon", "level": 2},
+	{"id": "white", "name": "Snow"}, {"id": "red", "name": "Cherry", "level": 2}, {"id": "teal", "name": "Lagoon", "level": 2},
 	{"id": "lime", "name": "Lime", "level": 3}, {"id": "blue", "name": "Cobalt", "level": 3}, {"id": "peach", "name": "Peach", "level": 4},
 	{"id": "lilac", "name": "Lilac", "level": 4}, {"id": "mint", "name": "Mint", "level": 5}, {"id": "hotpink", "name": "Neon Pink", "level": 6},
-	{"id": "navy", "name": "Midnight", "level": 7}, {"id": "black", "name": "Liquorice", "level": 8}, {"id": "brown", "name": "Cocoa", "level": 9},
+	{"id": "navy", "name": "Midnight", "level": 7}, {"id": "black", "name": "Carbon", "level": 8}, {"id": "brown", "name": "Espresso", "level": 9},
 	{"id": "coral", "name": "Coral", "level": 12}, {"id": "turquoise", "name": "Turquoise", "level": 17}, {"id": "ice", "name": "Ice", "level": 23},
 	{"id": "plum", "name": "Plum", "level": 27}, {"id": "forest", "name": "Forest", "level": 33}, {"id": "silver", "name": "Silver", "level": 37},
 	{"id": "gold", "name": "Gold", "wins": 1}, {"id": "rosegold", "name": "Rose Gold", "cups": 2},
@@ -30,7 +30,7 @@ var PATTERNS := [
 	{"id": "solid", "name": "Plain"}, {"id": "stripes", "name": "Stripes"}, {"id": "dots", "name": "Polka Dots"},
 	{"id": "zigzag", "name": "Zigzag", "level": 2}, {"id": "checker", "name": "Checkers", "level": 3}, {"id": "belly", "name": "Belly Patch", "level": 3},
 	{"id": "stars", "name": "Stars", "level": 4}, {"id": "hearts", "name": "Hearts", "level": 5}, {"id": "split", "name": "Two-Tone", "level": 6},
-	{"id": "waves", "name": "Waves", "level": 13}, {"id": "patches", "name": "Patches", "level": 16}, {"id": "candy", "name": "Candy Cane", "level": 21},
+	{"id": "waves", "name": "Waves", "level": 13}, {"id": "patches", "name": "Patches", "level": 16}, {"id": "candy", "name": "Barber Pole", "level": 21},
 	{"id": "confetti", "name": "Confetti", "level": 26}, {"id": "scales", "name": "Scales", "level": 31}, {"id": "marble", "name": "Marble", "level": 36},
 	{"id": "sunrise", "name": "Sunrise", "level": 39},
 	{"id": "sparkle", "name": "Sparkles", "wins": 2}, {"id": "argyle", "name": "Argyle", "league": 1},
@@ -41,10 +41,10 @@ var HATS := [
 	{"id": "bunny", "name": "Bunny Ears", "level": 4}, {"id": "tophat", "name": "Top Hat", "level": 5}, {"id": "chef", "name": "Chef Hat", "level": 6},
 	{"id": "sprout", "name": "Sprout", "level": 7}, {"id": "antenna", "name": "Antennae", "level": 8}, {"id": "viking", "name": "Horned Helm", "level": 10},
 	{"id": "bucket", "name": "Bucket Hat", "level": 11}, {"id": "flowers", "name": "Flower Wreath", "level": 15}, {"id": "pancakes", "name": "Pancake Stack", "level": 19},
-	{"id": "snail", "name": "Snail Friend", "level": 22}, {"id": "ufo", "name": "Tiny Saucer", "level": 25}, {"id": "sandcastle", "name": "Sandcastle", "level": 29},
+	{"id": "snail", "name": "Snail", "level": 22}, {"id": "ufo", "name": "Saucer", "level": 25}, {"id": "sandcastle", "name": "Sandcastle", "level": 29},
 	{"id": "cake", "name": "Birthday Cake", "level": 32}, {"id": "wizard", "name": "Wizard Hat", "level": 35}, {"id": "volcano", "name": "Volcano", "level": 38},
 	{"id": "halo", "name": "Halo", "wins": 2}, {"id": "crown", "name": "Champion Crown", "wins": 1}, {"id": "trophy", "name": "Trophy Topper", "wins": 5},
-	{"id": "laurel", "name": "Laurel Wreath", "league": 5}, {"id": "tiara", "name": "Pearl Tiara", "league": 9}, {"id": "beacon", "name": "Little Lighthouse", "places": 3},
+	{"id": "laurel", "name": "Laurel Wreath", "league": 5}, {"id": "tiara", "name": "Pearl Tiara", "league": 9}, {"id": "beacon", "name": "Lighthouse", "places": 3},
 ]
 var ACCESSORIES := [
 	{"id": "none", "name": "Nothing"}, {"id": "scarf", "name": "Scarf"}, {"id": "bowtie", "name": "Bow Tie"},
@@ -52,7 +52,7 @@ var ACCESSORIES := [
 	{"id": "backpack", "name": "Backpack", "level": 4}, {"id": "shades", "name": "Cool Shades", "level": 5},
 	{"id": "headphones", "name": "Headphones", "level": 6}, {"id": "cape", "name": "Hero Cape", "level": 8},
 	{"id": "swimring", "name": "Whale Ring", "level": 14}, {"id": "ukulele", "name": "Ukulele", "level": 18}, {"id": "snowboard", "name": "Snowboard", "level": 24},
-	{"id": "wings", "name": "Butterfly Wings", "level": 28}, {"id": "jetpack", "name": "Toy Jetpack", "level": 30}, {"id": "balloon", "name": "Happy Balloon", "level": 34},
+	{"id": "wings", "name": "Butterfly Wings", "level": 28}, {"id": "jetpack", "name": "Jetpack", "level": 30}, {"id": "balloon", "name": "Balloon", "level": 34},
 	{"id": "medal", "name": "Gold Medal", "wins": 3},
 	{"id": "sash", "name": "Honour Sash", "league": 3}, {"id": "banner", "name": "Victory Banner", "league": 6}, {"id": "rosette", "name": "Prize Rosette", "places": 1},
 ]
@@ -69,7 +69,7 @@ var SKINS := [
 var EMOTES := [
 	{"id": "Wave", "name": "Wave"}, {"id": "Dance", "name": "Boogie"}, {"id": "Victory", "name": "Cheer"}, {"id": "Twirl", "name": "Twirl"},
 	{"id": "Giggle", "name": "Giggle"}, {"id": "Drums", "name": "Air Drums", "level": 2}, {"id": "Flex", "name": "Muscles", "level": 3},
-	{"id": "Nap", "name": "Nap Time", "level": 4}, {"id": "Backflip", "name": "Backflip", "level": 6}, {"id": "Rocket", "name": "Rocket", "wins": 1},
+	{"id": "Nap", "name": "Power Nap", "level": 4}, {"id": "Backflip", "name": "Backflip", "level": 6}, {"id": "Rocket", "name": "Rocket", "wins": 1},
 ]
 
 var SUIT_ITEMS: Array = [{"id": "suit_green", "name": "Usual"}] + COLOR_ITEMS
@@ -271,8 +271,8 @@ func random_look() -> Dictionary:
 		look.accessory = ["scarf", "bowtie", "glasses", "mustache", "backpack", "shades", "headphones", "cape", "swimring", "ukulele", "snowboard", "wings", "jetpack", "balloon"].pick_random()
 	return look
 
-const NAME_A := ["Jelly", "Bloop", "Wobble", "Sir", "Captain", "Lil", "Big", "Mega", "Sneaky", "Bouncy", "Squishy", "Turbo", "Fuzzy", "Sunny", "Lucky", "Pudding", "Noodle", "Pickle", "Mochi", "Gummy", "Zippy", "Dizzy", "Tofu", "Sprinkle", "Bubbles", "Doodle", "Muffin", "Nacho", "Pepper", "Cosmic"]
-const NAME_B := ["Bean", "Bop", "Flop", "Toes", "Wiggles", "Puff", "Dash", "Bun", "Tumble", "Socks", "Pants", "Nugget", "Waffle", "Sprout", "Biscuit", "Jumper", "Blob", "Zoom", "Pop", "Ruckus", "Splat", "McFly", "Jr", "Boing", "Taco", "Wobbler", "Rocket"]
+const NAME_A := ["Rogue", "Echo", "Wobble", "Sir", "Captain", "Lil", "Big", "Mega", "Sneaky", "Bouncy", "Squishy", "Turbo", "Fuzzy", "Sunny", "Lucky", "Rapid", "Noodle", "Atlas", "Mochi", "Vector", "Zippy", "Dizzy", "Neon", "Static", "Comet", "Doodle", "Blaze", "Nacho", "Pepper", "Cosmic"]
+const NAME_B := ["Bolt", "Bop", "Flip", "Drift", "Racer", "Volt", "Dash", "Ace", "Tumble", "Socks", "Storm", "Nugget", "Waffle", "Falcon", "Ranger", "Jumper", "Blitz", "Zoom", "Punch", "Ruckus", "Turbo", "McFly", "Jr", "Sprint", "Taco", "Wobbler", "Rocket"]
 
 func random_names(n: int) -> Array:
 	var out := {}
@@ -330,7 +330,7 @@ const SHOWS := {
 	"raceday": {"name": "RACE DAY", "desc": "Races only, all the way up.", "color": "pink",
 		"targets": {"generous": [22, 14, 8], "normal": [20, 12, 6], "tight": [16, 9, 4]},
 		"weights": {"race": 1}, "open": ["race"], "finals": ["summit", "wheels"]},
-	"mixup": {"name": "MIX-UP", "desc": "No races: bosses, beats, balloons, flags and crumbling floors.", "color": "green",
+	"mixup": {"name": "MIX-UP", "desc": "No races: bosses, beats, water bombs, flags and crumbling floors.", "color": "green",
 		"targets": {"generous": [22, 14, 8], "normal": [20, 12, 6], "tight": [16, 9, 4]},
 		"weights": {"survival": 2, "logic": 2, "points": 1.5, "chase": 1.5, "team": 2, "boss": 1.5, "rhythm": 1.5, "bumper": 1.5, "tag": 1.5, "splash": 1.5, "delivery": 1.5}, "open": ["points", "chase", "team", "bumper", "splash", "boss", "delivery"], "finals": ["finalfall", "clockout", "whale", "conch"]},
 	"pairs": {"name": "PAIRS SHOW", "desc": "You and a partner against 15 other pairs.", "color": "lilac", "crew": 2,

@@ -94,7 +94,7 @@ func _carousel(k: Kit) -> void:
 	for s in [-1.0, 1.0]:
 		k._strut(Vector3(0, -3.0, s * 13.3), Vector3(0, 7.6, s * 13.3), 0.35)
 		k._post(Vector3(0, 2.3, s * 13.3), 0.35, 10.6)
-	k.bunting(Vector3(0, 7.4, -13.3), Vector3(0, 7.4, 13.3), 1.2)
+	k.lamp_line(Vector3(0, 7.4, -13.3), Vector3(0, 7.4, 13.3), 1.2)
 
 ## A piece of a ring with this profile [(radius, height)].
 static func _wedge(profile: Array, from: float, long: float) -> ConvexPolygonShape3D:

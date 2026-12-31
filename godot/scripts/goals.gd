@@ -6,8 +6,8 @@ extends RefCounted
 ## what: which number of a show counts (see tally in main.gd), n: how many are needed
 const DAILY := [
 	[["shows", 2, "Play 2 shows"], ["rounds", 4, "Play 4 rounds"], ["emotes", 6, "Show off 6 emotes in rounds"], ["jumps", 80, "Jump 80 times"], ["dives", 15, "Dive 15 times"], ["fives", 3, "Give your partners 3 high fives"]],
-	[["through", 4, "Get through 4 rounds"], ["races", 2, "Get through 2 races"], ["others", 2, "Get through 2 rounds that are not races"], ["lagoon", 2, "Get through 2 rounds in the Sunny Lagoon"],
-		["fair", 2, "Get through 2 rounds in the Moonlight Funfair"], ["alps", 2, "Get through 2 rounds in the Frosty Peaks"], ["crew", 2, "Get through 2 rounds with a crew"]],
+	[["through", 4, "Get through 4 rounds"], ["races", 2, "Get through 2 races"], ["others", 2, "Get through 2 rounds that are not races"], ["lagoon", 2, "Get through 2 rounds in Coral Bay"],
+		["fair", 2, "Get through 2 rounds at the Skyline Arena"], ["alps", 2, "Get through 2 rounds at Summit Station"], ["crew", 2, "Get through 2 rounds with a crew"]],
 	[["clean", 2, "Get through 2 rounds without a fall"], ["top", 2, "Be one of the first 8 through, twice"], ["finals", 1, "Reach a final"]],
 ]
 const WEEKLY := [

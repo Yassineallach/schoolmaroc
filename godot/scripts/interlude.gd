@@ -257,14 +257,14 @@ func _build_stand() -> void:
 	var half := (per * 0.5 + 0.35) * GAP
 	var back := on_arc(0, rows - 1).z
 	kit._mesh(_stand_mesh(rows, per, step_y), Mats.paint())
-	var deck := kit._mesh(Mats.tube(1.0, 1.0, 0.5, 40), Mats.tex_mat(Mats.stripe_tex(Color("ffe9b8"), Color("fff6dc"), 8), 0.5), Transform3D(Basis.from_scale(Vector3(half + 2.2, 1, 3.5 - back * 0.5)), Vector3(0, -0.95, back * 0.5 + 1.0)))
+	var deck := kit._mesh(Mats.tube(1.0, 1.0, 0.5, 40), Mats.tex_mat(Mats.stripe_tex(Color("5146c4"), Color("6a5cf0"), 8), 0.5), Transform3D(Basis.from_scale(Vector3(half + 2.2, 1, 3.5 - back * 0.5)), Vector3(0, -0.95, back * 0.5 + 1.0)))
 	deck.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for s in [-1.0, 1.0]:
 		_palm(Vector3(s * (half + 1.7), -0.8, back * 0.5 + 0.4), s)
 		for i in 3:
-			kit.balloon(Vector3(s * (half + 3.4 + i * 0.9), 5.6 + (i % 2) * 1.3, back - 1.0 + i * 1.2), [Mats.YELLOW, Mats.EDGE, Mats.MINT, Mats.BLUE][(i + (0 if s < 0 else 2)) % 4])
+			kit.mast(Vector3(s * (half + 3.4 + i * 0.9), 5.6 + (i % 2) * 1.3, back - 1.0 + i * 1.2), [Mats.YELLOW, Mats.EDGE, Mats.MINT, Mats.BLUE][(i + (0 if s < 0 else 2)) % 4])
 	var top := on_arc(0, rows - 1, step_y).y + 3.6
-	kit.bunting(Vector3(-half - 1.4, top, back - 1.6), Vector3(half + 1.4, top, back - 1.6), 0.9)
+	kit.lamp_line(Vector3(-half - 1.4, top, back - 1.6), Vector3(half + 1.4, top, back - 1.6), 0.9)
 
 static func _stand_mesh(rows: int, per: int, step := STEP_Y) -> ArrayMesh:
 	var key := "stand%d,%d,%.1f" % [rows, per, step]
@@ -327,7 +327,7 @@ static func hose(path: Callable, r: float, steps := 4, sides := 18) -> ArrayMesh
 ## An inflatable palm tree made of rings.
 func _palm(p: Vector3, s: float) -> void:
 	if Mats.world != "lagoon":                       # other places, other plants
-		var plant := World.prop("fair", "lolly", Mats.HOT if s > 0 else Mats.BLUE) if Mats.world == "fair" else World.prop("alps", "pine_a")
+		var plant := World.prop("fair", "flag", Mats.HOT if s > 0 else Mats.BLUE) if Mats.world == "fair" else World.prop("alps", "pine_a")
 		plant.transform = World.at(p + Vector3(s * 0.7, -0.3, -0.6), -s * 0.3, 0.36)
 		kit.root.add_child(plant)
 		return
@@ -555,7 +555,7 @@ func _build_whale() -> void:
 	chute = kit._mesh(_umbrella(), Mats.paint(), Transform3D(Basis(), Vector3(0, 1.35, 0)), trophy)
 	for s in [-1.0, 1.0]:
 		for i in 3:
-			kit.balloon(Vector3(s * (12.0 + i * 2.2), 7.0 + (i % 2) * 2.4, -5.0 - i * 2.0), [Mats.YELLOW, Mats.EDGE, Mats.MINT, Mats.ORANGE][(i + (0 if s < 0 else 1)) % 4])
+			kit.mast(Vector3(s * (12.0 + i * 2.2), 7.0 + (i % 2) * 2.4, -5.0 - i * 2.0), [Mats.YELLOW, Mats.EDGE, Mats.MINT, Mats.ORANGE][(i + (0 if s < 0 else 1)) % 4])
 
 static func _trophy_mesh() -> Array:
 	if _made.has("trophy"):
@@ -761,7 +761,7 @@ func begin_podium(best: Array, who: Contestant, camera: FollowCam, theme: Dictio
 	kit = Kit.new(self)
 	var col := Color(theme.color)
 	add_child(Prizes.piece("podium"))
-	kit._mesh(Mats.tube(1.0, 1.0, 0.5, 48), Mats.tex_mat(Mats.stripe_tex(Color("ffe9b8"), Color("fff6dc"), 8), 0.5), Transform3D(Basis.from_scale(Vector3(9.4, 1, 4.6)), Vector3(0, -0.27, 0.4)))
+	kit._mesh(Mats.tube(1.0, 1.0, 0.5, 48), Mats.tex_mat(Mats.stripe_tex(Color("5146c4"), Color("6a5cf0"), 8), 0.5), Transform3D(Basis.from_scale(Vector3(9.4, 1, 4.6)), Vector3(0, -0.27, 0.4)))
 	kit._mesh(_raft_mesh(9.6, 4.8, col), Mats.paint(), Transform3D(Basis(), Vector3(0, -0.45, 0.4)))
 	for i in 3:
 		var l := Label3D.new()
@@ -776,8 +776,8 @@ func begin_podium(best: Array, who: Contestant, camera: FollowCam, theme: Dictio
 	for s in [-1.0, 1.0]:
 		_palm(Vector3(s * 7.4, -0.2, -2.2), s)
 		for i in 4:
-			kit.balloon(Vector3(s * (4.6 + i * 1.5), 5.2 + (i % 2) * 1.1, -3.6 + i * 0.5), [col, Color.WHITE, Mats.YELLOW, Mats.EDGE][i])
-	kit.bunting(Vector3(-7.4, 5.0, -2.8), Vector3(7.4, 5.0, -2.8), 1.1)
+			kit.mast(Vector3(s * (4.6 + i * 1.5), 5.2 + (i % 2) * 1.1, -3.6 + i * 0.5), [col, Color.WHITE, Mats.YELLOW, Mats.EDGE][i])
+	kit.lamp_line(Vector3(-7.4, 5.0, -2.8), Vector3(7.4, 5.0, -2.8), 1.1)
 	# where they wait: four on each side, turned to the podium
 	var spots := range(best.size())
 	spots.shuffle()

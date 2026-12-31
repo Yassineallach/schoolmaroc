@@ -53,7 +53,7 @@ func build(k: Kit, _round) -> void:
 			_steps(k)
 	for i in 6:
 		var a := TAU * i / 6.0 + 0.2
-		k.balloon(Vector3(cos(a) * 25, 8 + i % 2, sin(a) * 25), [Mats.YELLOW, Mats.EDGE, Mats.BLUE][i % 3])
+		k.mast(Vector3(cos(a) * 25, 8 + i % 2, sin(a) * 25), [Mats.YELLOW, Mats.EDGE, Mats.BLUE][i % 3])
 	for s in [-1, 1]:
 		k.bleachers(Vector3(0, -2, s * (R + 9)), 0.0 if s < 0 else PI, 26)
 	shell = Node3D.new()
@@ -67,7 +67,7 @@ func build(k: Kit, _round) -> void:
 		var a := u * TAU * 1.9
 		var r := 0.42 * (1.0 - u)
 		parts.append([Mats.ball(lerpf(0.52, 0.1, u), 14), Transform3D(Basis(), Vector3(cos(a) * r, sin(a) * r, 0.35 - u * 1.25)), gold if i % 2 else gold.lightened(0.35)])
-	parts.append([Mats.ball(0.46, 16), Transform3D(Basis.from_scale(Vector3(1.1, 0.8, 0.5)), Vector3(0.1, 0.1, 0.72)), Color("ff9ecb")])
+	parts.append([Mats.ball(0.46, 16), Transform3D(Basis.from_scale(Vector3(1.1, 0.8, 0.5)), Vector3(0.1, 0.1, 0.72)), Mats.ORANGE])
 	k._mesh(Mats.toy_mesh(parts), Mats.paint(), Transform3D.IDENTITY, shell)
 	k.worn(shell)
 	beam = k._mesh(Mats.tube(0.7, 0.4, 16.0, 20), Mats.glow(Color(1.0, 0.8, 0.25, 0.22)))

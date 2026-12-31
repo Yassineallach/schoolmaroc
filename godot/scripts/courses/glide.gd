@@ -54,6 +54,7 @@ var all_clouds: Array = CLOUDS
 var floats: Array = FLOATS
 var route: Array = ROUTE
 var time := 0.0
+var foot_z := -1e9                 # behind this nobody needs an umbrella
 var brollies := {}                # racer -> its umbrella
 var opened := {}
 var hoops: Array = []
@@ -68,7 +69,7 @@ func _init() -> void:
 	custom_ai = true
 	kill_y = -11.0
 	sea_y = -14.0
-	time_limit = 150.0
+	time_limit = 180.0
 	finish_z = -252.0
 	finish_min_y = LAST - 1.0
 	flyover = [Vector3(0, 8, -262), Vector3(26, 20, -205), Vector3(-26, 26, -128), Vector3(22, 28, -60), Vector3(0, 33, 22)]
@@ -85,7 +86,7 @@ func arrange() -> void:
 		floats = UP_FLOATS
 		route = UP_ROUTE
 		finish_z = -282.0
-		time_limit = 170.0
+		time_limit = 180.0
 		flyover = [Vector3(0, 9, -294), Vector3(27, 26, -215), Vector3(-26, 49, -128), Vector3(24, 34, -60), Vector3(0, 13, 24)]
 		checkpoints = [
 			{"test": func(p: Vector3) -> bool: return p.z < -30.0 and p.z > -41.0 and p.y > 14.0, "spawn": {"x": [-3.0, 3.0], "y": 15.2, "z": [-38.0, -33.0]}},
@@ -107,18 +108,18 @@ func sights() -> Array:
 			[Vector3(16, 9, -2), Vector3(0, 14, -34), Vector3(12, 17, -14), Vector3(0, 15, -40)],
 			[Vector3(-15, 28, -44), Vector3(0, 30, -78), Vector3(-10, 34, -58), Vector3(6, 28, -80)],
 			[Vector3(0, 54, -98), Vector3(0, 40, -124), Vector3(0, 49, -112), Vector3(0, 34, -160)],
-			[Vector3(5, 8, -266), Vector3(0, 4, -276), Vector3(0, -3, -280), Vector3(0, -2, -289)]]
+			sight_of_finish()]
 	if layout == 2:
 		return [
 			[Vector3(0, 32, -5), Vector3(0, 24, -30), Vector3(4, 25, -22), Vector3(8, 16, -60)],
 			[Vector3(18, 27, -84), Vector3(0, 16, -118), Vector3(10, 21, -98), Vector3(-8, 8, -146)],
 			[Vector3(-8, 18, -180), Vector3(0, 10, -212), Vector3(0, 14, -192), Vector3(0, 2, -240)],
-			[Vector3(5, 7, -236), Vector3(0, 4, -246), Vector3(0, -3, -250), Vector3(0, -2, -259)]]
+			sight_of_finish()]
 	return [
 		[Vector3(0, 32, -5), Vector3(0, 28, -16), Vector3(0, 21, -24), Vector3(0, 19, -36)],
 		[Vector3(0, 24, -29), Vector3(0, 18, -54), Vector3(0, 17, -45), Vector3(0, 11, -66)],
 		[Vector3(-5, 13, -147), Vector3(0, 9, -157), Vector3(0, 3, -162), Vector3(0, 3, -172)],
-		[Vector3(5, 7, -236), Vector3(0, 4, -246), Vector3(0, -3, -250), Vector3(0, -2, -259)]]
+		sight_of_finish()]
 
 func spawns(n: int) -> Array:
 	return Course.spawn_grid(n, 5.0, 19.0, 2.6, 27.2 if layout != 1 else 5.2)
@@ -134,7 +135,20 @@ func build(k: Kit, rnd) -> void:
 			_crosswind(k)
 	for d in drafts:
 		_draft(k, d)
-	finish_zone(k, finish_z + 5.0, LAST, 24.0, 26.0, finish_z)
+	var tr := Track.new(k, self, Vector3(0, LAST, finish_z + 5.0))
+	tr.plate(14.0, 24, "gold")
+	foot_z = tr.z + 7.0
+	match layout:
+		0:
+			Stretch.lifts(tr)
+			Stretch.wave(tr, 6)
+		1:
+			Stretch.discs(tr, 4)
+			Stretch.lifts(tr, "pink")
+		2:
+			Stretch.belts(tr, 5)
+			Stretch.lifts(tr, "blue")
+	tr.finish()
 	for f in floats:
 		_float(k, Vector3(f[0], f[1], f[2]))
 	for h in all_hoops:
@@ -170,8 +184,6 @@ func _towers(k: Kit) -> void:
 	# somewhere to land for whoever shuts the umbrella too long
 	for i in 2:
 		_island(k, Vector3(-9.0 + i * 18.0, 11.0, -204.0), 4.2, [Mats.MINT, Mats.ORANGE][i])
-	for i in 4:
-		k.balloon(Vector3(19 if i % 2 else -19, [16, 30, 44, 24][i], [-40, -84, -132, -200][i]), [Mats.YELLOW, Mats.EDGE, Mats.BLUE, Mats.MINT][i])
 
 func _crosswind(k: Kit) -> void:
 	for d in LANDINGS:
@@ -293,8 +305,7 @@ func _windmill_way(k: Kit) -> void:
 	for i in 2:
 		_island(k, Vector3(-10.0 + i * 20.0, 3.0, -224.0), 3.6, [Mats.MINT, Mats.ORANGE][i])
 	for i in 5:
-		k.bunting(Vector3(-14, 27 - i * 5.0, -16 - i * 45.0), Vector3(-14, 25 - i * 5.0, -40 - i * 45.0), 2.0)
-		k.balloon(Vector3(16, 26 - i * 5.0, -25 - i * 46.0), [Mats.YELLOW, Mats.EDGE, Mats.BLUE][i % 3])
+		k.lamp_line(Vector3(-14, 27 - i * 5.0, -16 - i * 45.0), Vector3(-14, 25 - i * 5.0, -40 - i * 45.0), 2.0)
 
 func _island(k: Kit, p: Vector3, r: float, color: Color) -> void:
 	k.cyl_plat(p + Vector3(0, -0.5, 0), r, 1.0, Color("fff0d2"), Color("ffe3b0"), color, 30)
@@ -518,6 +529,8 @@ func _fly(c: Contestant, dt: float, rnd) -> void:
 func bot_think(b, _dt: float, t: float, think: bool) -> Vector2:
 	var c: Contestant = b.c
 	var p := c.global_position
+	if p.z < foot_z:
+		return b.race_think(_dt, t, think)          # the last part is on foot
 	var i := 0
 	while i < route.size() - 1 and p.z < route[i][0] + (1.5 if route[i][2] == null else 0.0):
 		i += 1

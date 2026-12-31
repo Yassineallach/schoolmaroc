@@ -39,7 +39,7 @@ func arrange() -> void:
 	kill_y = -8.0
 	sea_y = -12.0
 	finish_min_y = 1.0
-	time_limit = 170.0
+	time_limit = 180.0
 	custom_ai = true
 	finish_z = [-294.0, -290.0, -276.0][layout]
 	flyover = [Vector3(0, 20, finish_z - 11), Vector3(-20, 18, -240), Vector3(18, 18, -190), Vector3(16, 18, -120), Vector3(-14, 18, -82), Vector3(12, 14, -46), Vector3(0, 9, 16)]
@@ -56,18 +56,18 @@ func sights() -> Array:
 			[Vector3(0, 11, 4), Vector3(0, 13, -22), Vector3(0, 0, -17), Vector3(0, 1, -56)],
 			[Vector3(-4, 17, -86), Vector3(0, 15, -110), Vector3(0, 4, -102), Vector3(0, 4, -127)],
 			[Vector3(0, 15, -166), Vector3(0, 12, -178), Vector3(0, 2, -186), Vector3(0, 2, -203)],
-			[Vector3(0, 18, -214), Vector3(0, 17, -250), Vector3(0, 3, -240), Vector3(0, 1, -284)]]
+			sight_of_finish()]
 	if layout == 2:
 		return [
 			[Vector3(0, 11, 4), Vector3(0, 12, -24), Vector3(0, 0, -17), Vector3(0, 0, -50)],
 			[Vector3(0, 14, -56), Vector3(0, 18, -108), Vector3(0, 0, -78), Vector3(0, 3, -138)],
 			[Vector3(-4, 17, -174), Vector3(0, 15, -198), Vector3(0, 4, -188), Vector3(0, 4, -214)],
-			[Vector3(0, 15, -246), Vector3(0, 12, -256), Vector3(0, 2, -262), Vector3(0, 2, -276)]]
+			sight_of_finish()]
 	return [
 		[Vector3(0, 9, -4), Vector3(0, 7, -13), Vector3(0, 0, -17), Vector3(0, -1, -36)],
 		[Vector3(0, 18, -76), Vector3(0, 13, -88), Vector3(0, 4, -94), Vector3(0, 4, -102)],
 		[Vector3(-4, 17, -176), Vector3(0, 15, -200), Vector3(0, 4, -192), Vector3(0, 4, -217)],
-		[Vector3(0, 15, -258), Vector3(0, 11, -270), Vector3(0, 1, -277), Vector3(0, 2, -290)]]
+		sight_of_finish()]
 
 func build(k: Kit, _round) -> void:
 	start_area(k, 26, 18, 0)
@@ -141,7 +141,12 @@ func _island_hop(k: Kit) -> void:
 	_deck(k, -213.0, -226.2, DECK_Y, "mint")
 	_gun(k, Vector3(0, DECK_Y, -221.0), 0.27, 1.0, 0.0, 57.0, 2.0, Mats.RED, 25.5, 1.9)
 	_eye(k, -278.0)
-	finish_zone(k, -286.6, 2, 26, 20, finish_z)
+	var tr := Track.new(k, self, Vector3(0, 2, -286.6))
+	tr.plate(9.0, 26, "gold")
+	Stretch.traffic(tr, 5, "pink")
+	Stretch.balls(tr, 4, 4.0, "blue")
+	Stretch.mills(tr, "mint")
+	tr.finish()
 	lands.append({"half": 13.0, "z0": -285.0, "z1": -320.0})
 	stages = [[-38.0, [0, 4]], [-56.0, [4, 7]], [DECK[0] + 0.4, _onward], [DECK[1] - 1.0, [7, 11]], [-156.0, [11, 14]],
 		[-201.0, _over_wheel.bind(-191.0)], [-213.4, _under_ball.bind(-198.7)], [-227.0, [14, 15]]]
@@ -179,7 +184,12 @@ func _ferry_fire(k: Kit) -> void:
 		_float(k, Vector3(x, -1.4, -238.0), 19.0, Vector2(0, -1.0))
 	for s in [-1.0, 1.0]:
 		k.pendulum(Vector3(s * 7.0, 24.0, -264.0), 12.5, 2.0, 0.7, 1.3, 0.0 if s < 0 else 1.8, "z", Mats.ORANGE, 12.0)
-	finish_zone(k, -272.0, 2, 26, 28, finish_z)
+	var tr := Track.new(k, self, Vector3(0, 2, -272.0))
+	tr.plate(17.0, 26, "gold")
+	Stretch.hammers(tr, 3, "blue")
+	Stretch.discs(tr, 4)
+	Stretch.balls(tr, 3, 3.0, "lilac")
+	tr.finish()
 	lands.append({"half": 13.0, "z0": -272.0, "z1": -300.0})
 	stages = [[-37.0, [0, 4]], [-52.4, _onward], [-69.0, [4, 8]], [-111.5, _over_wheel.bind(-101.5)], [-123.9, _under_ball.bind(-109.2)], [-139.0, [8, 9]],
 		[-195.0, _onward], [-210.0, [9, 12]], [-250.0, [12, 15]]]
@@ -216,7 +226,12 @@ func _chain_shot(k: Kit) -> void:
 	for x in [-9.0, 0.0, 9.0]:
 		_float(k, Vector3(x, -1.4, -250.0), 19.0, Vector2(0, -4.5))
 	_eye(k, -262.0)
-	finish_zone(k, -270.6, 2, 26, 19, finish_z)
+	var tr := Track.new(k, self, Vector3(0, 2, -270.6))
+	tr.plate(9.0, 26, "gold")
+	Stretch.belts(tr, 5)
+	Stretch.traffic(tr, 5, "mint")
+	Stretch.balls(tr, 4, 4.0, "pink")
+	tr.finish()
 	lands.append({"half": 13.0, "z0": -269.0, "z1": -300.0})
 	stages = [[-38.0, [0, 4]], [-56.0, [4, 7]], [-84.0, [7, 10]], [-112.0, [10, 13]], [-147.0, [13, 17]],
 		[-199.0, _over_wheel.bind(-189.0)], [-211.4, _under_ball.bind(-196.7)], [-225.0, [17, 20]]]
@@ -481,9 +496,7 @@ func bot_think(b, dt: float, t: float, think: bool) -> Vector2:
 		var what = plan[0][1]
 		m = _to_gun(b, p, what[0], what[1]) if what is Array else what.call(b, p, t)
 	else:
-		if not b.memo.has("lane"):
-			b.memo.lane = randf_range(-9.0, 9.0)
-		m = Vector2(clampf((b.memo.lane - p.x) * 0.2, -0.6, 0.6), -1.0).normalized() * b.p.speed
+		return b.race_think(dt, t, think)          # from the last landing on it is a race like any other
 	if think:
 		b.hop(m, t)
 	return m

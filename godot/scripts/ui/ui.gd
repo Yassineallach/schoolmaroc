@@ -127,7 +127,7 @@ func _build_loading() -> Control:
 	var c := Control.new()
 	UIKit.full(c)
 	var bg := TextureRect.new()
-	bg.texture = UIKit.gradient_tex(Color("7b5cff"), Color("ff7ab8"))
+	bg.texture = UIKit.gradient_tex(Color("232a86"), Color("6b3df0"))
 	bg.stretch_mode = TextureRect.STRETCH_SCALE
 	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	UIKit.full(bg)
@@ -459,7 +459,7 @@ func _fill_customize() -> void:
 		var dot: Control = b.get_node_or_null("Dot")
 		if news and dot == null:
 			dot = Panel.new()
-			dot.add_theme_stylebox_override("panel", UIKit.box(UIKit.GREEN, 9, 3, UIKit.INK, 0, 0))
+			dot.add_theme_stylebox_override("panel", UIKit.disc(UIKit.GREEN, 9, 2, UIKit.INK, 0, 0))
 			dot.name = "Dot"
 			dot.size = Vector2(18, 18)
 			dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -942,7 +942,7 @@ func confirm(title: String, desc: String, cb: Callable, yes := "YES", no := "CAN
 	two[0].text = no
 	two[1].text = yes
 	for k in [["normal", 0.0, 6], ["hover", 0.15, 6], ["pressed", -0.12, 2]]:
-		two[1].add_theme_stylebox_override(k[0], UIKit.box(color.lightened(k[1]) if k[1] >= 0.0 else color.darkened(-k[1]), 26, 4, UIKit.INK, k[2], 22))
+		two[1].add_theme_stylebox_override(k[0], UIKit.face(color.lightened(k[1]) if k[1] >= 0.0 else color.darkened(-k[1]), k[2] < 3))
 	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		two[1].add_theme_color_override(k, UIKit.INK if color.get_luminance() > 0.35 else Color.WHITE)
 	c.get_meta("t").text = title
@@ -1195,7 +1195,7 @@ func set_spectate(on: bool, name_text := "") -> void:
 	controls.queue_redraw()
 
 func set_fast(on: bool) -> void:
-	fast_btn.add_theme_stylebox_override("normal", UIKit.box(UIKit.YELLOW if on else UIKit.SKY, 26, 4, UIKit.INK, 6, 22))
+	fast_btn.add_theme_stylebox_override("normal", UIKit.face(UIKit.YELLOW if on else UIKit.SKY))
 
 ## A HUD pill jumps when its number changes.
 func bump(c: Control, size := 1.18) -> void:
@@ -1333,13 +1333,13 @@ func _teach(rnd: Round) -> void:
 	parts.word.text = {"stick": "RUN", "": "!"}.get(use, names.get(use, ""))
 	UIKit.write(parts.word, 60 if use == "" else (28 if parts.word.text.length() < 6 else 20), 60 if use == "" else 28)
 	parts.word.add_theme_color_override("font_color", Color.WHITE if use == "" else UIKit.INK)
-	parts.sign.add_theme_stylebox_override("panel", UIKit.box(col, 48 if how != "keys" or use in ["", "stick"] else 20, 5, UIKit.INK, 8 if how == "keys" else 4, 8))
+	parts.sign.add_theme_stylebox_override("panel", UIKit.disc(col, 48 if how != "keys" or use in ["", "stick"] else 9, 3, UIKit.INK, 8 if how == "keys" else 4, 8))
 	for d in parts.dots.get_children():
 		d.free()
 	for i in int(l.n):
 		var d := Panel.new()
 		d.custom_minimum_size = Vector2(30 if i == l.i else 16, 16)
-		d.add_theme_stylebox_override("panel", UIKit.box(UIKit.GREEN if i < l.i else (UIKit.YELLOW if i == l.i else UIKit.SOFT), 8, 3, UIKit.INK, 0, 0))
+		d.add_theme_stylebox_override("panel", UIKit.disc(UIKit.GREEN if i < l.i else (UIKit.YELLOW if i == l.i else UIKit.SOFT), 8, 3, UIKit.INK, 0, 0))
 		parts.dots.add_child(d)
 	controls.hint = use
 	controls.known = ["stick", "jump", "dive", "grab", "emote", "emote1", "emote2", "emote3", "emote4"].slice(0, [1, 2, 3, 4, 4, 9][l.i])
@@ -1531,10 +1531,10 @@ func show_results(rnd: Round, player_q: bool, next_text: String) -> void:
 			bg = UIKit.YELLOW
 		var cell := PanelContainer.new()
 		cell.add_theme_stylebox_override("panel", UIKit.box(bg, 14, 3 if c.is_player else 2, UIKit.INK, 0, 10))
-		cell.custom_minimum_size = Vector2(UIKit.pick(238, 376), 0)
+		cell.custom_minimum_size = Vector2(UIKit.pick(246, 376), 0)
 		var h := UIKit.hbox(6)
 		var rank := UIKit.label(("%d." % (i + 1)) if q else "x", 18, UIKit.INK if q else UIKit.RED, UIKit.title_font)
-		rank.custom_minimum_size = Vector2(38, 0)
+		rank.custom_minimum_size = Vector2(36, 0)
 		h.add_child(rank)
 		var nm := UIKit.label(c.display_name + (" (You)" if c.is_player and c.display_name != "You" else ""), 18, UIKit.INK, UIKit.body_font)
 		nm.clip_text = true

@@ -60,8 +60,8 @@ func build(k: Kit, rnd) -> void:
 			_two_storeys(k)
 	for i in 6:
 		var a := TAU * i / 6.0 + 0.5
-		k.balloon(Vector3(cos(a) * 21, 8 + i % 2, sin(a) * 25), [Mats.YELLOW, Mats.EDGE, Mats.BLUE][i % 3])
-	var cols := [[Mats.RED, Color.WHITE], [Mats.YELLOW, Color.WHITE], [Mats.BLUE, Color.WHITE], [Mats.MINT, Color("fff3b8")], [Mats.EDGE, Color.WHITE]]
+		k.mast(Vector3(cos(a) * 21, 8 + i % 2, sin(a) * 25), [Mats.YELLOW, Mats.EDGE, Mats.BLUE][i % 3])
+	var cols := [[Mats.RED, Mats.NAVY], [Mats.YELLOW, Mats.NAVY], [Mats.BLUE, Mats.NAVY], [Mats.MINT, Mats.NAVY], [Mats.EDGE, Mats.NAVY]]
 	var meshes := cols.map(func(c): return _float_mesh(c[0], c[1]))
 	for c in rnd.contestants:
 		var n := k._mesh(meshes[0] if c.is_player else meshes[1 + c.cid % 4], Mats.paint())
@@ -84,7 +84,7 @@ func _padding(k: Kit, r: float, gaps: int, open: float) -> void:
 		for j in n:
 			var a := lerpf(from, to, (j + 0.5) / n)
 			var xf := Transform3D(Basis(Vector3.UP, -a), Vector3(cos(a) * r, 0.52, sin(a) * r))
-			parts.append([Mats.rbox(Vector3(0.95, 1.08, (to - from) * r / n + 0.12), 0.42), xf, Mats.YELLOW if j % 2 else Color("fffaf0")])
+			parts.append([Mats.rbox(Vector3(0.95, 1.08, (to - from) * r / n + 0.12), 0.42), xf, Mats.NAVY if j % 4 == 0 else Mats.YELLOW])
 			k._add_shape(k.statics, k._box(Vector3(0.95, 1.08, (to - from) * r / n + 0.12)), xf)
 	k._mesh(Mats.toy_mesh(parts), Mats.paint())
 
@@ -179,9 +179,9 @@ func _rider(k: Kit, circle: int, a: float) -> void:
 ## The big round table, and a smaller one on legs in the middle of it with four ramps.
 func _two_storeys(k: Kit) -> void:
 	_lamps()
-	k.cyl_plat(Vector3(0, -0.5, 0), ROUND, 1.0, Color("9c86ff"), Color("8a72f5"), Mats.HOT, 64)
+	k.cyl_plat(Vector3(0, -0.5, 0), ROUND, 1.0, Color("6a5cf0"), Color("8a72f5"), Mats.HOT, 64)
 	k.pillar(Vector3.ZERO, 5.0, -1.0, -20, Mats.HOT)
-	k.cyl_plat(Vector3(0, RISE / 2.0, 0), TOP_R, RISE, Color("ffb3dc"), Color("ff9ccf"), Mats.BLUE, 48)
+	k.cyl_plat(Vector3(0, RISE / 2.0, 0), TOP_R, RISE, Color("ffe08a"), Color("fff5c9"), Mats.BLUE, 48)
 	k.floor_ring(Vector3(0, RISE + 0.02, 0), 2.9, 0.3, Color("fff3b8"))
 	var long := Vector2(FOOT - TOP_R + 0.35, RISE).length()
 	for i in 4:
@@ -222,7 +222,7 @@ func _long_table(k: Kit) -> void:
 	k.root.add_child(g)
 	var length := END - TOP
 	var mid := (END + TOP) / 2.0
-	k._mesh(Mats.rbox(Vector3(W * 2, 0.5, length), 0.3), Mats.relief("studs", Color("9c86ff")), Transform3D(Basis(), Vector3(0, -0.25, mid)), g).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	k._mesh(Mats.rbox(Vector3(W * 2, 0.5, length), 0.3), Mats.relief("studs", Color("6a5cf0")), Transform3D(Basis(), Vector3(0, -0.25, mid)), g).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	k._mesh(Mats.rbox(Vector3(W * 2 - 0.4, 1.4, length - 0.4), 0.5), Mats.mat(Mats.HOT), Transform3D(Basis(), Vector3(0, -1.1, mid)), g)
 	var deck := k._surface_body({"slip": 0.42, "conveyor": Vector3(0, 0, 1.5)})
 	k._add_shape(deck, k._box(Vector3(W * 2, 1.0, length)), Transform3D(Basis(), Vector3(0, -0.5, mid)))
@@ -242,7 +242,7 @@ func _long_table(k: Kit) -> void:
 	# soft walls with gaps: rivals leave through those, or down the drain
 	for w in [[Vector3(0, 0.55, TOP + 0.45), Vector3(16.0, 1.1, 0.9)], [Vector3(-W + 0.45, 0.55, -10.5), Vector3(0.9, 1.1, 9.0)], [Vector3(W - 0.45, 0.55, -10.5), Vector3(0.9, 1.1, 9.0)],
 			[Vector3(-W + 0.45, 0.55, 4.5), Vector3(0.9, 1.1, 11.0)], [Vector3(W - 0.45, 0.55, 4.5), Vector3(0.9, 1.1, 11.0)]]:
-		k._mesh(Mats.rbox(w[1], 0.45), Mats.tex_mat(Mats.stripe_tex(Mats.YELLOW, Color.WHITE, 6, true), 0.35, Color.WHITE, true), Transform3D(Basis(), w[0]))
+		k._mesh(Mats.rbox(w[1], 0.45), Mats.tex_mat(Mats.stripe_tex(Mats.YELLOW, Mats.NAVY, 6, true), 0.35, Color.WHITE, true), Transform3D(Basis(), w[0]))
 		k._add_shape(k.statics, k._box(w[1]), Transform3D(Basis(), w[0]))
 	_lamps()
 	for i in PADS.size():
@@ -254,7 +254,7 @@ static func _float_mesh(a: Color, b: Color) -> ArrayMesh:
 	var parts := []
 	for i in 16:
 		var t := TAU * i / 16.0
-		parts.append([Mats.ball(0.27, 10), Transform3D(Basis(Vector3.UP, -t) * Basis.from_scale(Vector3(1, 0.95, 1.12)), Vector3(cos(t) * 0.66, 0, sin(t) * 0.66)), a if i % 4 < 2 else b])
+		parts.append([Mats.ball(0.27, 10), Transform3D(Basis(Vector3.UP, -t) * Basis.from_scale(Vector3(1, 0.95, 1.12)), Vector3(cos(t) * 0.66, 0, sin(t) * 0.66)), a if i % 4 else b])
 	return Mats.toy_mesh(parts)
 
 func _bumper(k: Kit, i: int, p: Vector3, r: float) -> void:
@@ -286,7 +286,7 @@ func _flipper(k: Kit, s: float) -> void:
 	var arm := k.toy("flipper", Vector3.ZERO, Color.WHITE, g)
 	arm.rotation.y = PI if s > 0.0 else 0.0          # it points to the middle
 	k.toy("flipper_hub", Vector3.ZERO, Color.WHITE, g)
-	var parts := [[World.pick("props", "flipper"), arm.transform], [Mats.ball(0.5, 12), Transform3D(Basis(), Vector3(0, 1.15, 0))]]
+	var parts := [[World.pick("props", "flipper"), arm.transform], [Mats.tube(0.76, 0.7, 0.75, 20), Transform3D(Basis(), Vector3(0, 1.35, 0))]]
 	k.mover(g, k.fit(parts), func(_t: float) -> Transform3D: return Transform3D(Basis(Vector3.UP, s * _flip_angle(f)), Vector3(s * 9.0, 0, 13.4)))
 	flips.append(f)
 

@@ -90,7 +90,7 @@ static func dust(_parent: Node, p: Vector3) -> void:
 		return
 	for i in 9:
 		var a := TAU * i / 9.0
-		inst.spawn(p + Vector3(0, 0.15, 0), Vector3(cos(a) * 3.4, 0.8 + randf(), sin(a) * 3.4), 0.45, 0.34, Color("fff4fb"), -2)
+		inst.spawn(p + Vector3(0, 0.15, 0), Vector3(cos(a) * 3.4, 0.8 + randf(), sin(a) * 3.4), 0.4, 0.2, Color("f2f6ff"), -2)
 
 static func poof(_parent: Node, p: Vector3) -> void:
 	if not inst:
@@ -107,12 +107,12 @@ static func puff(p: Vector3, n: int) -> void:
 		return
 	for i in n:
 		var a := randf() * TAU
-		inst.spawn(p + Vector3(0, 0.12, 0), Vector3(cos(a) * 1.8, randf_range(0.4, 1.2), sin(a) * 1.8), 0.38, 0.26, Color("fff4fb"), -1)
+		inst.spawn(p + Vector3(0, 0.12, 0), Vector3(cos(a) * 1.8, randf_range(0.4, 1.2), sin(a) * 1.8), 0.34, 0.15, Color("f2f6ff"), -1)
 
 ## One small puff kicked up by a running foot.
 static func step(p: Vector3, back: Vector3) -> void:
 	if inst:
-		inst.spawn(p + Vector3(0, 0.1, 0), back * 1.4 + Vector3(randf_range(-0.4, 0.4), 0.9, randf_range(-0.4, 0.4)), 0.34, 0.2, Color("fff4fb"), -1.5)
+		inst.spawn(p + Vector3(0, 0.1, 0), back * 1.4 + Vector3(randf_range(-0.4, 0.4), 0.9, randf_range(-0.4, 0.4)), 0.28, 0.11, Color("f2f6ff"), -1.5)
 
 ## A blob left hanging behind something fast.
 static func streak(p: Vector3, color: Color) -> void:
