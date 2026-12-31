@@ -14,7 +14,8 @@ def parts():
     add("Ears", F.ears(), "HEAD", ["Ear", "Ear_Deep"], "skull")
     two = lambda a, b: F.Paper().add(a).add(b.mirror())
     eyes = {"Blink_L": two(F.eye(shut=1), F.eye()), "Blink_R": two(F.eye(), F.eye(shut=1)), "Eyes_Wide": F.eye(wide=1).both(), "Eyes_Squint": F.eye(squint=1).both(), "Smile": F.eye(squint=.12).both()}
-    add("Eyes", F.eye().both(), "HEAD", ["Ink"], "eyes", eyes)
+    # Flat eyes would cut into the face if they turned, so they stay with the head.
+    add("Eyes", F.eye().both(), "HEAD", ["Ink"], "skull", eyes)
     add("Brows", F.brow().both(), "HEAD", ["Brow"], "skull", {"Brows_Up": F.brow(1).both(), "Brows_Down": F.brow(-1).both(), "Brows_Angry": F.brow(0, 1).both(), "Brows_Sad": F.brow(0, -1).both()})
     add("Mouth", F.mouth(), "HEAD", ["Lip"], "skull", {"Smile": F.mouth(smile=1), "Jaw_Open": F.mouth(jaw=1), "Pout": F.mouth(pout=1)})
     add("Hair", R.hair(), "HAIR", ["Hair", "Hair_Under"], "hair")
