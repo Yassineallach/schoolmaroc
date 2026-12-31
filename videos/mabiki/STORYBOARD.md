@@ -1,6 +1,6 @@
 # Mabiki: storyboard
 
-**Narration:** 87 clips, 10 min 03. **Style:** charcoal and chalk. **Pictures:** 85, in 9 acts; 4 more scenes need no new picture.
+**Narration:** 87 clips, 10 min 03. **Style:** charcoal and chalk. **Pictures:** 87, in 9 acts; 4 more scenes need no new picture.
 
 ## The rules of this film
 
@@ -9,7 +9,7 @@
 - **No dark patch laid over a picture.** Things change because something real happens: a lamp goes out, a door opens, a hand comes in, chalk is wiped away. The rest of the picture stays in full view.
 - **One colour, green, for the seedlings only.** A seedling stands for a child. When one is pulled up, its green goes out.
 - **The circle around the bundle** opens the film (M01), returns in a rich house (M64) and comes back by day (M86).
-- **Bright pictures** between the night ones: M02, M05, M07b, M14, M15, M28, M34b, M35, M37b, M44, M63, M71, M81.
+- **Bright pictures** between the night ones: M02, M05, M07b, M14, M15, M28, M34b, M35, M37b, M40, M44, M44b, M63, M71, M81.
 - **Words on screen:** Japon, Edo, Mabiki, Guo Ju, 1850. Nothing else.
 - A star (*) marks the living pictures, where something changes into something else.
 
@@ -289,33 +289,39 @@ When does a human life begin? Each society answers differently.
 - **We see:** A father and a mother kneel before their grown son's straw hat on the wall, his hoe and his sandals.
 - **It moves:** On « adolescent », the incense smoke and a few chalk lines draw the young man under his hat, then he fades.
 
-## Act 5. Deux ou trois enfants (clips 39 to 46, 0 min 56, 7 pictures)
+## Act 5. Deux ou trois enfants (clips 39 to 46, 0 min 56, 9 pictures)
 
 The small family as the good family.
 
 ### M39. Behind the doors
 
 - **Voice** (clip 39, 10.2 s): « À cette époque, les petites familles étaient bien vues. Dans les régions concernées, on élevait en général deux ou trois enfants. Les paysans qui possédaient plus de terres en avaient davantage. »
-- **We see:** Three small farms and a large one at dusk, doors open.
-- **It moves:** The doors light up in turn: two children, three children, three. The large farm lights up last, with five.
+- **We see:** Dusk: two small farms with a little plot each, and a large one with wide fields. A family stands in each open door.
+- **It moves:** The doors light up on their words: two children on « deux », three on « trois ». On « plus de terres » the light runs over the wide furrows, then the large door opens its light on five children.
 
-### M40. Like dogs
+### M40. Like dogs *
 
 - **Voice** (clip 40, 5.7 s): « On regardait de haut les couples qui en avaient trop. On disait d'eux qu'ils se reproduisaient comme des chiens. »
-- **We see:** A couple crosses the village with seven children; people stare from a porch.
-- **It moves:** The faces turn as they pass. On « chiens », puppies come out from between the children's legs.
+- **We see:** A couple walks past a long pale wall with seven children in a line. Two neighbours look down on them from a raised veranda.
+- **It moves:** Their shadows walk along the wall behind them. On « chiens », the shadows turn into two dogs and seven puppies.
+
+### M40b. The shadows
+
+- **Voice** (clip 40, 5.7 s): « On regardait de haut les couples qui en avaient trop. On disait d'eux qu'ils se reproduisaient comme des chiens. »
+- **We see:** Two dogs and seven puppies in a line, as plain black silhouettes.
+- **It moves:** Used only for the shadows on the wall of M40, never shown alone.
 
 ### M41. One or two
 
 - **Voice** (clip 41, 4.6 s): « Une grand-mère affirmait même qu'avoir plus d'un ou deux petits-enfants ne servait à rien. »
-- **We see:** The grandmother, very close, raises two fingers.
-- **It moves:** The lamp lights the first finger on « un », the second on « deux ».
+- **We see:** The grandmother raises two fingers. Behind her, two children sleep under one quilt, with an empty place beside them.
+- **It moves:** The light touches the first finger and the first child on « un », the second finger and the second child on « deux ». The empty place stays empty.
 
-### M42. The share
+### M42. One parent, one child
 
 - **Voice** (clip 42, 5.7 s): « Le temps et les ressources étaient limités, et les parents voulaient en consacrer le plus possible à chaque enfant. »
-- **We see:** The father measures rice into three small heaps.
-- **It moves:** Grains fall and the heaps grow. When the box is empty, the light sinks.
+- **We see:** The father teaches his son to plait straw rope; the mother gives her daughter a bowl of rice. Between them, one oil lamp and a rice box that is almost empty.
+- **It moves:** The rope glows on « temps », the last rice in the box on « ressources ». The flame sinks on « limités », then the light gathers on the two children on « chaque enfant ».
 
 ### No new picture. The field again
 
@@ -323,23 +329,29 @@ The small family as the good family.
 - **We see:** M07 returns. No new image.
 - **It moves:** The pulled seedlings lie grey in the furrow. The row that stays is green.
 
-### M44. Many hands
+### M44. Small hands
 
 - **Voice** (clip 44, 8.6 s): « Les parents voulaient des enfants en bonne santé, qui grandissent vite et puissent aider aux champs et aux autres travaux. La prospérité de la maison en dépendait. »
-- **We see:** A bright harvest day: parents and three strong children carry sheaves.
-- **It moves:** Wind crosses the rice in waves of light.
+- **We see:** Spring: the parents and their two small children stand in a flooded rice field, with seedlings in their hands.
+- **It moves:** Ripples run over the water and the young rice moves in the wind.
+
+### M44b. Strong hands *
+
+- **Voice** (clip 44, 8.6 s): « Les parents voulaient des enfants en bonne santé, qui grandissent vite et puissent aider aux champs et aux autres travaux. La prospérité de la maison en dépendait. »
+- **We see:** Autumn, some years later: the same field, the same four people in the same places, the children tall and strong.
+- **It moves:** On « grandissent vite », the children grow where they stand and the field turns to gold around them. On « prospérité », the sheaves by the house light up.
 
 ### M45. The frail one
 
 - **Voice** (clip 45, 7.6 s): « Les nouveau-nés qui paraissaient fragiles étaient donc les premiers menacés. Plus un enfant demandait de soins, plus il pesait sur la famille. »
-- **We see:** At night the mother holds a weak child; the unfinished work waits around her.
-- **It moves:** The lamp shows the tasks one after another: loom, washing, empty pot.
+- **We see:** At night the mother rocks a very small closed bundle. Around her the loom has stopped, the hearth is nearly out and her daughter waits with an empty bowl.
+- **It moves:** The night passes while she rocks: the embers go out one by one, the lamp burns down, and the paper window turns from black to pale dawn.
 
 ### M46. The small sandals
 
 - **Voice** (clip 46, 8.3 s): « La mortalité infantile était déjà élevée. Aux yeux de ces parents, élever un enfant qui risquait de mourir jeune revenait à perdre des ressources précieuses. »
-- **We see:** Five pairs of children's straw sandals on a doorstep, from the largest to the smallest.
-- **It moves:** The two smallest pairs are wiped away like chalk.
+- **We see:** Five pairs of children's straw sandals on a wooden step, from the largest to the smallest. Beside them, a sixth, tiny one is still being plaited.
+- **It moves:** The two smallest pairs are wiped away like chalk. On « perdre des ressources », the unfinished sandal comes undone and its straw blows away.
 
 ## Act 6. Les signes (clips 47 to 57, 1 min 15, 11 pictures)
 
