@@ -36,11 +36,8 @@ class S49:
     def __init__(s):
         a = calm(load('M49'), np.zeros((H, W), np.float32)); s.a = a; w = sew(a, [(480, 12, 740, 112), (480, 150, 690, 330)], 72, 49); v = (yy / K - 722) % 116; v = np.where(v < 58, v, 116 - v) + 874; fl = cv2.remap(a, xx, np.float32(v * K), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT); ln = sm(yy, 719 * K, 722 * K)[..., None]; r = sm(xx, 668 * K, 676 * K)[..., None]; s.bare = a * (1 - r) + (w * (1 - ln) + fl * ln) * r
         q = np.stack([poly(p, 5, 3) for p in s.PE]); s.m = [m * r[..., 0] for m in q / np.maximum(q.sum(0), 1)]; an = angles(a); s.T = [order_(an, 490 + i, x) for i, x in enumerate((840, 1090, 1340, 1560))]; s.cl = poly([(560, 380), (590, 372), (668, 500), (655, 580), (590, 705), (520, 690), (590, 560)], 14); s.br = [blob(x, y, 130, 170) for x, y in ((840, 330), (1070, 300), (1330, 370), (1520, 330), (330, 330))]
-        if has('M49b'): s.z = calm(load('M49b'), np.zeros((H, W), np.float32)); s.Z = [order_(an, 495 + i, x, .5) for i, x in enumerate((840, 1090, 1340, 1560))]
     def __call__(s, t):
         u = t - at(49, 0); dy = sum(1.6 * b * math.sin(t * 1.7 + 1.3 * i) for i, b in enumerate(s.br)); dx = sway(t, s.cl, 3.4, 2.3); f = s.a
-        if has('M49b'):
-            for m, T, w in zip(s.m, s.Z, (6.95, 6.30, 5.95, 5.55)): k = (sm(1.2 * ramp(u, w, w + .75) - T, 0, .22) * m)[..., None]; f = f * (1 - k) + s.z * k
         if u > 3.6: return bend(f, dx, dy)
         k = e = 0
         for m, T, w in zip(s.m, s.T, (.75, 1.35, 1.95, 2.55)): v = 1.35 * ramp(u, w, w + .95) - T; k = k + m * (sm(v, .05, .16) if u > w else 0); e = e + m * (sm(v, 0, .05) * (1 - sm(v, .05, .22)) * .42 if u > w else 0)
@@ -48,6 +45,14 @@ class S49:
         return bend(a, dx, dy)
 def order_(an, seed, x0, sc=1.):
     T = strokes(lambda x, y: (np.hypot(x / K - x0, (y / K - 260) * .9) / 760) * sc, an, n=9000, jit=.06, seed=seed); return T - np.percentile(T, .3)
+# ---------------------------------------------------------------- 49b. the room of act 2, at night: they look away, and the mother hides her eyes
+class S49b:
+    on = at(49, 5.15); MO = [(1160, 212), (1240, 212), (1256, 270), (1258, 330), (1266, 358), (1290, 360), (1308, 392), (1332, 430), (1350, 470), (1362, 520), (1372, 570), (1370, 640), (1395, 690), (1428, 760), (1430, 792), (1404, 818), (1470, 848), (1470, 872), (1030, 874), (1004, 835), (1004, 790), (1040, 768), (1058, 738), (1096, 690), (1100, 648), (1118, 580), (1130, 520), (1138, 450), (1112, 424), (1094, 390), (1094, 320), (1110, 288), (1130, 254), (1154, 236)]
+    def __init__(s):
+        a, b = load('M49b'), load('M49c'); s.a = a; m = poly(s.MO, 2.5); w = sm(blur(m, 8), .9, 1.); q = blur(w, 60) + 1e-3; g = np.stack([(blur(a[..., i] * w, 60) / q + 2) / (blur(b[..., i] * w, 60) / q + 2) for i in range(3)], -1).clip(.5, 1.6); s.b = a * (1 - m[..., None]) + b * g * m[..., None]; s.m = m; hb = poly([(1080, 380), (1100, 340), (1113, 312), (1148, 295), (1156, 274), (1180, 265), (1215, 270), (1242, 298), (1250, 335), (1256, 372), (1290, 372), (1290, 400), (1080, 400)], 2, 1); o = (m * (1 - hb) * sm(372 * K - yy, 0, 6 * K) * sm(xx, 1116 * K, 1126 * K))[..., None]; s.b = s.b * (1 - o) + shift(a, 0, -115) * o
+        s.T = strokes(lambda x, y: np.clip((720 - y / K) / 420, 0, 1) + .25 * np.clip(np.abs(x / K - 1200) / 260, 0, 1), angles(b), n=26000, L=46, wd=10, jit=.09, seed=492); s.T -= np.percentile(s.T, .5); s.f = blob(730, 570, 17, 46); s.lamp = dist(730, 575); s.mid = blob(360, 440, 210, 230); s.rest = blob(1390, 420, 190, 200); s.sl = blob(1210, 520, 130, 190)
+    def __call__(s, t):
+        u = t - at(49, 0); k = sm(1.45 * ramp(u, 6.25, 7.15) - s.T, 0, .16)[..., None]; a = s.a * (1 - k) + s.b * k; dx, dy = fire(t, s.f, 4.5); return cap(bend(a, dx, dy + 2.4 * s.mid * math.sin(t * 2.6) + 1.2 * s.rest * math.sin(t * 1.5) + 1.6 * s.sl * ramp(u, 7., 7.3) * math.sin(t * 2.4)) * glow(t, s.lamp, 620, 49, 2.6))
 # ---------------------------------------------------------------- 50. the omen: the cord leaves the cloth for the branch
 class S50:
     on = at(50, -.12); C0 = [(918, 802), (946, 797), (978, 797), (1010, 805), (1040, 811), (1075, 803), (1106, 788), (1140, 782), (1161, 790), (1180, 812), (1206, 826), (1240, 829), (1276, 829)]; HX, HY = 1046, 284
@@ -161,7 +166,7 @@ class S57:
         u = t - at(57, 0); p = s.pos(u); st = ramp(u, 5.45, 5.95); d = np.abs((s.th - p + .5) % 1 - .5) * 12; tr = ((p - s.th) % 1) * 12; v = 12 * (s.pos(u + .03) - s.pos(u - .03)) / .06; e = sm(1.0 - d, .30, .62) * ramp(u, .2, .7); tail = np.exp(-tr / max(.05, .16 * min(v, 9))) * (tr < 7) * ramp(u, .4, .9) * min(1, v / 2.5) * .55; g = s.ring * np.maximum(e, tail)
         a = s.fl(1 - .35 * st * (1 - .4 * ramp(u, 6.8, 7.5)) + .05 * st * math.sin(t * 17)); dx, dy = fire(t, s.f, 4.5 + 5 * st); q = st * .004 * math.sin(t * 31) + .003 * math.sin(t * 1.7); h = s.hand[..., None]; ht = turn(s.hand, 60, 800, q)[..., None]; a = a * (1 - ht) + turn(a, 60, 800, q) * ht; a = bend(a, dx, dy) * glow(t, s.lamp, 620, 57, 2.4 + 4 * st)
         a = a * (1 + (g * (.35 + .75 * s.an) * (1 + .35 * st))[..., None] * rgb(1.15, .95, .70)) + (g * (1 - s.an) * 14)[..., None] * rgb(1., .55, .22); return cap(a) * (1 - ramp(t, END - 1.05, END - .1))
-SC = [S47, S48, S49, S50, S51, S52, S53, S54, S55, S56, S57]; CUTS = [(836, 470), (1252, 600), (560, 520), (1090, 800), (490, 640), (1170, 500), (980, 700), (800, 800), (836, 420), (1400, 340)]
+SC = [S47, S48, S49, S49b, S50, S51, S52, S53, S54, S55, S56, S57]; CUTS = [(836, 470), (1252, 600), (560, 520), (730, 575), (1090, 800), (490, 640), (1170, 500), (980, 700), (800, 800), (836, 420), (1400, 340)]
 if __name__ == '__main__':
     if sys.argv[1:] == ['times']: print({k: round(v, 2) for k, v in A.items()}, round(END, 2), [round(s.on, 2) for s in SC])
     else: run(SC, CUTS, END, 'act6')
