@@ -3,7 +3,7 @@ extends Node3D
 ##   godot --path . --rendering-method gl_compatibility --resolution 400x400 res://tools/portraits.tscn [-- <name>]
 
 ## Extras that are worn on the back are shown from behind.
-const BEHIND := ["backpack", "cape", "wings", "ukulele", "balloon", "jetpack", "snowboard", "banner"]
+const BEHIND := ["backpack", "cape", "wings", "ukulele", "balloon", "jetpack", "snowboard", "banner", "skis"]
 const AT := {"Wave": 0.3, "Dance": 0.3, "Victory": 0.45, "Twirl": 0.45, "Giggle": 0.2, "Drums": 0.86, "Flex": 0.18, "Nap": 0.3, "Backflip": 0.395, "Rocket": 0.418}
 
 func _ready() -> void:
@@ -48,6 +48,8 @@ func _ready() -> void:
 		if what.begins_with("hat_") or what.begins_with("extra_"):
 			var item := Wear.build(id, {"upper": "orange", "pattern_color": "white"}, {})
 			item.rotation = Vector3(0.28, 0.5 + (PI if id in BEHIND else 0.0), 0) if id != "banner" else Vector3(0.0, PI + 0.4, 0)
+			if id == "skis":
+				item.rotation = Vector3(0.05, PI + 0.12, 0)
 			if id == "wings":
 				for k in 2:
 					item.get_child(k).rotation.y = -0.35 if k else 0.35

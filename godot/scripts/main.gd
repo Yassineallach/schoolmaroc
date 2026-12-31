@@ -343,7 +343,7 @@ func learned() -> void:
 
 func _make_coach() -> Array:
 	var c := Contestant.new()
-	c.setup(1, "Coach", G.DEFAULT_LOOK.merged({"upper": "sky", "lower": "sky", "hat": "propeller", "accessory": "scarf"}, true))
+	c.setup(1, "Coach", G.DEFAULT_LOOK.merged({"upper": "sky", "lower": "sky", "hat": "backcap", "accessory": "whistle"}, true))
 	c.persona = {"type": "steady", "speed": 1.0, "skill": 1.0, "caution": 0.0, "aggression": 0.0, "mistake": 0.0, "wobble": 0.0, "dive": 0.0}
 	return [c]
 

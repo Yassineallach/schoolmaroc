@@ -5,7 +5,7 @@ coordinates are the dinosaur's reference pixels: X = the character's left, D = f
 Every piece brings its own UVs, so its paint is a function of the place on the body and stays sharp in every size.
 
 Texture: RGB = colour with contact shading, A = 1 where the player's costume colour goes.
-Vertex colour: R = glossy, G = skin (takes the colour of the player's own body).
+Vertex colour: R = glossy, G = skin (takes the colour of the player's own body). Both can be a function of the place.
 """
 import math
 import os
@@ -19,6 +19,7 @@ import orange_mascot as om
 
 S = ds.S
 A = lambda *v: np.array(v, float)
+ROUND = 160.0                    # px round the body per radian, see _spots()
 LIGHT = 0.62                     # triangles of the light model, on top of each piece's own share
 
 
@@ -57,6 +58,44 @@ class Coat:
 
 def plain(col, suit=False):
     return lambda P, u, v: Coat(len(P), col, suit)
+
+
+# Numbers as on a jersey: strokes with cut corners in a box 2 wide and 4 high.
+_O = [(-1, -1.45), (-0.5, -2), (0.5, -2), (1, -1.45), (1, 1.45), (0.5, 2), (-0.5, 2), (-1, 1.45), (-1, -1.45)]
+DIGITS = {
+    0: [_O], 1: [[(-0.55, 1.35), (0.1, 2), (0.1, -2)], [(-0.6, -2), (0.8, -2)]],
+    2: [[(-1, 1.2), (-1, 1.45), (-0.5, 2), (0.5, 2), (1, 1.45), (1, 0.5), (-1, -1.35), (-1, -2), (1, -2)]],
+    3: [[(-1, 1.45), (-0.5, 2), (0.5, 2), (1, 1.45), (1, 0.45), (0.55, 0), (-0.25, 0)], [(0.55, 0), (1, -0.45), (1, -1.45), (0.5, -2), (-0.5, -2), (-1, -1.45)]],
+    4: [[(0.45, -2), (0.45, 2), (-1.05, -0.75), (1.1, -0.75)]],
+    5: [[(1, 2), (-1, 2), (-1, 0.35), (0.5, 0.35), (1, -0.15), (1, -1.45), (0.5, -2), (-0.5, -2), (-1, -1.45)]],
+    7: [[(-1, 2), (1, 2), (-0.25, -2)]],
+    8: [[(-0.55, 0), (-1, 0.45), (-1, 1.45), (-0.5, 2), (0.5, 2), (1, 1.45), (1, 0.45), (0.55, 0), (-0.55, 0), (-1, -0.45), (-1, -1.45), (-0.5, -2), (0.5, -2), (1, -1.45), (1, -0.45), (0.55, 0)]],
+}
+
+
+def number(x, y, text, size, fat=0.40, slant=0.16):
+    """Distance to the outline of a number in the middle of the plane (x, y); size = its height."""
+    k = size / (4.0 + 2 * fat)
+    y = np.asarray(y, float) / k
+    x = np.asarray(x, float) / k - slant * y
+    out = np.full(len(x), 99.0)
+    for i, ch in enumerate(str(text)):
+        at = (i - (len(str(text)) - 1) / 2.0) * (2.55 + 2 * fat)
+        for line in DIGITS[int(ch)]:
+            for a, b in zip(line, line[1:]):
+                a, b = A(*a), A(*b)
+                e = b - a
+                t = np.clip(((x - at - a[0]) * e[0] + (y - a[1]) * e[1]) / (e @ e), 0, 1)
+                out = np.minimum(out, np.hypot(x - at - a[0] - t * e[0], y - a[1] - t * e[1]) - fat)
+    return out * k
+
+
+def star(x, y, r, inner=0.44, n=5):
+    """Distance (roughly) to a star with straight edges, one point up."""
+    w = math.pi / n
+    a = np.abs((np.arctan2(x, y) + w) % (2 * w) - w)
+    edge = r * inner * math.sin(w) / (np.sin(a) + inner * np.sin(w - a))
+    return (np.hypot(x, y) - edge) * 0.7
 
 
 def ball_d(P, c, r):
@@ -231,8 +270,119 @@ class Costume:
         p = lambda X, u, v: paint(X, lo[0] + u * (hi - lo)[0], lo[1] + v * (hi - lo)[1])
         return self.add(name, W, F, [uv[f] for f in F], (hi - lo), bone, p, **kw)
 
+    # -------------------------------------------------------------- what lies on the body
+    def _spots(self, x, y, c, d, r, up, f):
+        """Places and normals on a surface. Without `c`: x = way round the body (0 = front, to its left), y = height.
+        With `c`: seen from that point in the direction `d`, x and y are the way to the side at the distance `r`."""
+        x, y = np.asarray(x, float), np.asarray(y, float)
+        if c is None:
+            a = x / ROUND
+            P = ds.ray(np.stack([0 * y, 0 * y, y], 1), np.stack([np.sin(a), np.cos(a), 0 * a], 1), f)
+        else:
+            B = ds.basis(d, up)
+            P = ds.ray(np.repeat(A(*c)[None], len(x), 0), B[:, 2] * r + np.outer(x, B[:, 0]) + np.outer(y, B[:, 1]), f)
+        return P, ds.normals(P, f)
+
+    def plate(self, name, line, thick, bone=None, paint=None, c=None, d=(0, 1, 0), r=150.0, up=(0, 0, 1), f=None, k=5, n=44, smooth=True, sharp=5.0,
+              lift=0.0, hollow=0.0, mid=None, **kw):
+        """A pad or a panel that follows the body. `line` = outline, see _spots(); lift = how far it stands off,
+        hollow = how much deeper its middle is than its edge. paint gets the outline's own coordinates as u, v."""
+        line = np.asarray(line, float)
+        m0 = (line.max(0) + line.min(0)) / 2 if mid is None else A(*mid)
+        q = np.r_[line, line[:1]]
+        if smooth:
+            q = spline(np.c_[q, np.zeros(len(q))], 40 * len(line) + 1, loop=True)[:, :2]
+            q = q[np.linspace(0, len(q) - 1, n + 1).round().astype(int)[:-1]]
+        else:
+            ln = np.r_[0, np.cumsum(np.hypot(*np.diff(q, axis=0).T))]
+            t = np.linspace(0, ln[-1], n + 1)[:-1]
+            for v in ln[:-1]:                                # every corner gets a point of its own
+                t[np.abs(t - v).argmin()] = v
+            q = np.stack([np.interp(t, ln, q[:, i]) for i in (0, 1)], 1)
+        f = f or self.f
+        rad = np.r_[np.linspace(0, 1, k) * 0.93, 1.0, 1.0]
+        high = np.r_[thick * np.clip(1 - np.linspace(0, 0.93, k) ** sharp, 0, 1) ** 0.5, thick * 0.12, -3.0 - lift]
+        high[:k] -= hollow * (1 - rad[:k] ** 2)
+        F2 = np.concatenate([m0[None]] + [m0 + (q - m0) * x for x in rad[1:]])
+        P, N = self._spots(F2[:, 0], F2[:, 1], c, d, r, up, f)
+        h = np.r_[high[0], np.repeat(high[1:], n)] + lift
+        P = P + N * h[:, None]
+        at = lambda j, i: 0 if j == 0 else 1 + (j - 1) * n + i % n
+        F = [[at(j, i), at(j + 1, i), at(j + 1, i + 1)] + ([at(j, i + 1)] if j else []) for j in range(len(rad) - 1) for i in range(n)]
+        t = sum(np.dot(np.cross(P[a[1]] - P[a[0]], P[a[2]] - P[a[0]]), N[a[0]]) for a in F[:n * 3])
+        F = [a[::-1] for a in F] if t > 0 else F
+        lo, hi = q.min(0), q.max(0)
+        uv = (F2 - lo) / (hi - lo)
+        go = lambda X, u, v: (paint or plain("ffffff"))(X, lo[0] + u * (hi - lo)[0], lo[1] + v * (hi - lo)[1])
+        return self.add(name, P, F, [uv[a] for a in F], hi - lo, bone or ds.column_weights, go, **kw)
+
+    def strap(self, name, path, w, h, bone=None, paint=None, c=None, d=(0, 1, 0), r=150.0, up=(0, 0, 1), f=None, m=40, loop=False, lift=0.0, rnd=0.16, **kw):
+        """A band that lies on the body along a path, see _spots(). w = half its width, h = how thick it is. paint gets u = across
+        (0 to 1) and v = along (0 to 1)."""
+        q = np.asarray(path, float)
+        if loop and c is None:                               # once round the body: the way goes on past the last point
+            on = A(2 * math.pi * ROUND, 0)
+            q = spline(np.c_[np.r_[q[-1:] - on, q, q[:2] + on], np.zeros(len(q) + 3)], 100 * m)[:, :2]
+            a, b = (np.hypot(*(q - e).T).argmin() for e in (np.asarray(path[0], float), np.asarray(path[0], float) + on))
+            q = q[np.linspace(a, b, m + 1).round().astype(int)]
+        else:
+            q = spline(np.c_[np.r_[q, q[:1]] if loop else q, np.zeros(len(q) + loop)], m + 1, loop=loop)[:, :2]
+        P, N = self._spots(q[:, 0], q[:, 1], c, d, r, up, f or self.f)
+        if loop:
+            P[-1], N[-1] = P[0], N[0]
+        T = np.gradient(P, axis=0)
+        if loop:
+            T[0] = T[-1] = P[1] - P[-2]
+        T = unit(T)
+        B = unit(np.cross(T, N))
+        w = np.interp(np.linspace(0, 1, m + 1), np.linspace(0, 1, len(np.atleast_1d(w))), np.atleast_1d(w)) if np.ndim(w) else np.full(m + 1, float(w))
+        prof = [(-1.0, -0.45), (-1.0, 0.55), (-1 + rnd, 1.0), (0.0, 1.06), (1 - rnd, 1.0), (1.0, 0.55), (1.0, -0.45)]
+        rows_ = [P + B * (w * a)[:, None] + N * (h * b + lift) for a, b in prof]
+        V = np.stack(rows_, 1).reshape(-1, 3)
+        g = len(prof)
+        us = np.r_[0, np.cumsum([math.hypot((b[0] - a[0]) * np.mean(w), (b[1] - a[1]) * h) for a, b in zip(prof, prof[1:])])]
+        us /= us[-1]
+        F, UV = [], []
+        for i in range(m):
+            for j in range(g - 1):
+                F.append([i * g + j, i * g + j + 1, (i + 1) * g + j + 1, (i + 1) * g + j])
+                UV.append(np.array([[us[j], i / m], [us[j + 1], i / m], [us[j + 1], (i + 1) / m], [us[j], (i + 1) / m]]))
+        t = sum(np.dot(np.cross(V[a[1]] - V[a[0]], V[a[2]] - V[a[0]]), N[a[0] // g]) for a in F)
+        if t > 0:
+            F, UV = [a[::-1] for a in F], [a[::-1] for a in UV]
+        if not loop:                                         # close both ends
+            for i, rev in ((0, False), (m, True)):
+                a = [i * g + j for j in range(g)]
+                for j in range(1, g - 1):
+                    F.append([a[0], a[j], a[j + 1]][::-1 if rev else 1])
+                    UV.append(np.repeat([[0.5, i / m]], 3, 0))
+        ln = np.linalg.norm(np.diff(P, axis=0), axis=1).sum()
+        return self.add(name, V, F, UV, A(2 * np.mean(w) + 2 * h, ln), bone or ds.column_weights, paint or plain("ffffff"), **kw)
+
+    def cuff(self, name, t, w, h, paint, both=True, **kw):
+        """A band round the arm; t = the place between the shoulder (0) and the hand (1)."""
+        ab = unit(ds.ARM_H - ds.ARM_A)
+        c = ds.ARM_A + (ds.ARM_H - ds.ARM_A) * t
+        a = np.linspace(0, 2 * math.pi, 25)[:-1]
+        B = ds.basis(ab)
+        P = ds.ray(np.repeat(c[None], 24, 0), np.outer(np.cos(a), B[:, 0]) + np.outer(np.sin(a), B[:, 1]), ds.arm_f, 120.0)
+        out = unit(P - c)
+        prof = [(-1.0, -0.5), (-0.92, 0.7), (-0.4, 1.0), (0.4, 1.0), (0.92, 0.7), (1.0, -0.5)]
+        V = np.stack([P + ab * (w * x) + out * (h * y) for x, y in prof], 1).reshape(-1, 3)
+        g, F, UV = len(prof), [], []
+        for i in range(24):
+            j2 = (i + 1) % 24
+            for j in range(g - 1):
+                F.append([i * g + j, i * g + j + 1, j2 * g + j + 1, j2 * g + j])
+                UV.append(np.array([[i, j / (g - 1) * 24], [i, (j + 1) / (g - 1) * 24], [i + 1, (j + 1) / (g - 1) * 24], [i + 1, j / (g - 1) * 24]]) / 24)
+        s = sum(np.dot(np.cross(V[a[1]] - V[a[0]], V[a[2]] - V[a[0]]), out[a[0] // g]) for a in F)
+        if s > 0:
+            F, UV = [a[::-1] for a in F], [a[::-1] for a in UV]
+        k = {b + ".L": v for b, v in ds.arm_weights(V).items()}
+        return self.add(name, V, F, UV, A(300, 2 * w + 2 * h), k, paint, both=both, limb=True, **kw)
+
     # -------------------------------------------------------------- the shared body
-    def body(self, paint, n=26, gloss=0.0, **kw):
+    def body(self, paint, n=26, gloss=0.0, skin=0.0, **kw):
         c = A(0, 0, 285)
         p, q, _ = om.cube_sphere(n)
         q = [f[::-1] for f in q]
@@ -257,7 +407,7 @@ class Costume:
         to = np.full(len(P), -1)
         to[used] = np.arange(len(used))
         return self.add("Body", P[used], [[int(to[v]) for v in q[i]] for i in keep], [uvf[i] for i in keep], A(1, 1) * arc[-1] * 1.75, ds.column_weights, paint,
-                        gloss=gloss, keep=kw.pop("keep", 0.36), **kw)
+                        gloss=gloss, skin=skin, keep=kw.pop("keep", 0.36), **kw)
 
     def window(self, col, r=13.0, hw=121.0, hh=85.0, gloss=0.0, paint=None, n=56, proud=2.0, lip=None):
         """Opening for the face with a stuffed rim, the face itself and its eyes."""
@@ -532,7 +682,7 @@ def mesh_of(name, pieces, places=None):
         me.uv_layers.new(name="Atlas").data.foreach_set("uv", np.concatenate(UV).astype(np.float32).ravel())
     col = me.color_attributes.new("Color", "FLOAT_COLOR", "POINT")
     c = np.concatenate([np.stack([np.broadcast_to(p.gloss(p.P) if callable(p.gloss) else p.gloss, len(p.P)),
-                                  np.full(len(p.P), p.skin), np.zeros(len(p.P)), np.ones(len(p.P))], 1) for p in pieces])
+                                  np.broadcast_to(p.skin(p.P) if callable(p.skin) else p.skin, len(p.P)).astype(float), np.zeros(len(p.P)), np.ones(len(p.P))], 1) for p in pieces])
     col.data.foreach_set("color", c.astype(np.float32).ravel())
     ob = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(ob)

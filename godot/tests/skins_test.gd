@@ -19,6 +19,7 @@ func _ready() -> void:
 		if s.id != "classic":
 			await _costume(s.id)
 	_bots()
+	_news()
 	await _choice()
 	_controls()
 	print("SKINS TEST ", "PASS" if failed == 0 else "FAIL (%d)" % failed)
@@ -91,11 +92,34 @@ func _costume(id: String) -> void:
 func _bots() -> void:
 	var skins := {}
 	var good := true
-	for i in 400:
+	var sporty := 0
+	for i in 4000:
 		var look := G.random_look()
 		skins[look.skin] = skins.get(look.skin, 0) + 1
+		if look.skin in G.SPORTS or [look.hat, look.accessory, look.pattern].any(func(x): return G.SPORT_WEAR.values().any(func(l): return x in l)):
+			sporty += 1
 		good = good and G.EMOTES.any(func(e): return e.id == look.cheer) and not (look.skin == "dino" and look.suit == "suit_green")
 	_ok("rivals wear every costume", good and skins.size() == G.SKINS.size(), str(skins))
+	_ok("most rivals wear sports gear", sporty > 3200 and sporty < 3900, "%d of 4000" % sporty)
+
+## Somebody who played before the sports line came finds it marked as new, once.
+func _news() -> void:
+	var was: Dictionary = G.data.duplicate(true)
+	G.data.progress.shows = 5
+	G.data.progress.level = 10
+	G.data.fresh = []
+	G.data.wardrobe = 0
+	G.write_save()
+	G.load_save()
+	var first: Array = G.data.fresh.duplicate()
+	_ok("older saves: the sports line is marked as new", "racer" in first and "fencer" in first and "racing" in first and not "keeper" in first and not "titan" in first, "%d things" % first.size())
+	G.data.fresh = []
+	G.data.wardrobe = 1
+	G.write_save()
+	G.load_save()
+	_ok("and only once", G.data.fresh.is_empty())
+	G.data = was
+	G.write_save()
 
 func _choice() -> void:
 	var c := Contestant.new()

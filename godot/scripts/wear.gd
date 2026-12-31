@@ -5,10 +5,13 @@ extends RefCounted
 
 const AT := "res://assets/wear/wear.glb"
 ## Which bone each one follows. Everything that is not listed sits on the head.
-const ON_TORSO := ["scarf", "bowtie", "backpack", "cape", "medal", "swimring", "wings", "ukulele", "balloon", "jetpack", "snowboard", "sash", "banner", "rosette"]
+const ON_TORSO := ["scarf", "bowtie", "backpack", "cape", "medal", "swimring", "wings", "ukulele", "balloon", "jetpack", "snowboard", "sash", "banner", "rosette",
+	"bib", "whistle", "towel", "skis", "titlebelt"]
 
 ## These would look unfinished in plain white, so with a white accent they come in a colour of their own.
-const FESTIVE := {"balloon": "red", "beacon": "red", "sash": "purple", "banner": "hotpink", "rosette": "blue"}
+const FESTIVE := {"balloon": "red", "beacon": "red", "sash": "purple", "banner": "hotpink", "rosette": "blue",
+	"backcap": "red", "sweatband": "blue", "cyclist": "yellow", "skigoggles": "teal", "visor": "blue", "rally": "red", "bib": "blue", "sportshades": "red", "whistle": "red", "towel": "blue", "skis": "red",
+	"titlebelt": "red"}
 
 static var _toys := {}
 static var _mats := {}

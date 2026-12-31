@@ -28,6 +28,8 @@ var COLOR_ITEMS := [
 ]
 var PATTERNS := [
 	{"id": "solid", "name": "Plain"}, {"id": "stripes", "name": "Stripes"}, {"id": "dots", "name": "Polka Dots"},
+	{"id": "racing", "name": "Racing Stripes"}, {"id": "panels", "name": "Side Panels"},
+	{"id": "chevron", "name": "Chevrons", "level": 7}, {"id": "bolts", "name": "Lightning", "level": 11}, {"id": "hex", "name": "Honeycomb", "level": 18},
 	{"id": "zigzag", "name": "Zigzag", "level": 2}, {"id": "checker", "name": "Checkers", "level": 3}, {"id": "belly", "name": "Belly Patch", "level": 3},
 	{"id": "stars", "name": "Stars", "level": 4}, {"id": "hearts", "name": "Hearts", "level": 5}, {"id": "split", "name": "Two-Tone", "level": 6},
 	{"id": "waves", "name": "Waves", "level": 13}, {"id": "patches", "name": "Patches", "level": 16}, {"id": "candy", "name": "Barber Pole", "level": 21},
@@ -36,7 +38,9 @@ var PATTERNS := [
 	{"id": "sparkle", "name": "Sparkles", "wins": 2}, {"id": "argyle", "name": "Argyle", "league": 1},
 ]
 var HATS := [
-	{"id": "none", "name": "No Hat"}, {"id": "beanie", "name": "Pom Beanie"}, {"id": "propeller", "name": "Propeller Cap"},
+	{"id": "none", "name": "No Hat"}, {"id": "backcap", "name": "Backwards Cap"}, {"id": "sweatband", "name": "Sweatband"},
+	{"id": "visor", "name": "Sun Visor", "level": 3}, {"id": "skigoggles", "name": "Ski Goggles", "level": 5}, {"id": "cyclist", "name": "Cycling Helmet", "level": 9},
+	{"id": "rally", "name": "Rally Helmet", "level": 14}, {"id": "beanie", "name": "Pom Beanie"}, {"id": "propeller", "name": "Propeller Cap"},
 	{"id": "cone", "name": "Road Cone", "level": 2}, {"id": "party", "name": "Party Hat", "level": 2}, {"id": "cat", "name": "Cat Ears", "level": 3},
 	{"id": "bunny", "name": "Bunny Ears", "level": 4}, {"id": "tophat", "name": "Top Hat", "level": 5}, {"id": "chef", "name": "Chef Hat", "level": 6},
 	{"id": "sprout", "name": "Sprout", "level": 7}, {"id": "antenna", "name": "Antennae", "level": 8}, {"id": "viking", "name": "Horned Helm", "level": 10},
@@ -47,7 +51,9 @@ var HATS := [
 	{"id": "laurel", "name": "Laurel Wreath", "league": 5}, {"id": "tiara", "name": "Pearl Tiara", "league": 9}, {"id": "beacon", "name": "Lighthouse", "places": 3},
 ]
 var ACCESSORIES := [
-	{"id": "none", "name": "Nothing"}, {"id": "scarf", "name": "Scarf"}, {"id": "bowtie", "name": "Bow Tie"},
+	{"id": "none", "name": "Nothing"}, {"id": "bib", "name": "Start Number"}, {"id": "towel", "name": "Towel"},
+	{"id": "whistle", "name": "Whistle", "level": 4}, {"id": "sportshades", "name": "Sport Shades", "level": 6}, {"id": "skis", "name": "Racing Skis", "level": 16},
+	{"id": "titlebelt", "name": "Title Belt", "wins": 4}, {"id": "scarf", "name": "Scarf"}, {"id": "bowtie", "name": "Bow Tie"},
 	{"id": "glasses", "name": "Round Glasses", "level": 2}, {"id": "mustache", "name": "Mustache", "level": 3},
 	{"id": "backpack", "name": "Backpack", "level": 4}, {"id": "shades", "name": "Cool Shades", "level": 5},
 	{"id": "headphones", "name": "Headphones", "level": 6}, {"id": "cape", "name": "Hero Cape", "level": 8},
@@ -58,7 +64,10 @@ var ACCESSORIES := [
 ]
 ## Whole-body costumes. A costume covers hats and extras, and only its suit colour can be changed.
 var SKINS := [
-	{"id": "classic", "name": "Original"}, {"id": "dino", "name": "Dinosaur"}, {"id": "shark", "name": "Shark"},
+	{"id": "classic", "name": "Original"}, {"id": "dino", "name": "Dinosaur"}, {"id": "racer", "name": "Racing Driver"},
+	{"id": "boxer", "name": "Boxer"}, {"id": "dojo", "name": "Dojo Fighter"}, {"id": "downhill", "name": "Downhill Skier", "level": 6},
+	{"id": "fencer", "name": "Fencer", "level": 9}, {"id": "keeper", "name": "Ice Keeper", "level": 13}, {"id": "mask", "name": "Masked Wrestler", "level": 17},
+	{"id": "titan", "name": "Titan", "wins": 3}, {"id": "shark", "name": "Shark"},
 	{"id": "bumble", "name": "Bumblebee"}, {"id": "toadstool", "name": "Toadstool"}, {"id": "octopus", "name": "Octopus", "level": 2},
 	{"id": "axolotl", "name": "Axolotl", "level": 3}, {"id": "cactus", "name": "Potted Cactus", "level": 4},
 	{"id": "toucan", "name": "Toucan", "level": 5}, {"id": "popcorn", "name": "Popcorn", "level": 20},
@@ -85,6 +94,7 @@ var data := {
 	"league": {},                   # see League
 	"layouts": {},                  # race -> the layouts seen in this turn, see next_layout()
 	"fresh": [],                    # unlocked, but not looked at yet
+	"wardrobe": 1,                  # 1: knows the sports line, see load_save()
 	"settings": {"music": 0.6, "sfx": 0.8, "quality": "auto", "difficulty": "normal", "qualify": "normal",
 		"sensitivity": 1.0, "auto_cam": true, "invert_cam": false, "control_size": 1.0, "left_handed": false, "show_fps": false,
 		"reduce_motion": false, "large_text": false, "vibration": true, "menu_sfx": 0.8, "keys": {}},
@@ -138,6 +148,10 @@ func load_save() -> void:
 		data.look = DEFAULT_LOOK.duplicate()     # save from before the mascot was playable
 	if typeof(parsed.get("fresh")) == TYPE_ARRAY:
 		data.fresh = parsed.fresh.map(func(x): return str(x))
+	if int(parsed.get("wardrobe", 0)) < 1 and int(data.progress.shows) > 0:      # played before the sports line came: show them what is new
+		for it in SKINS + HATS + ACCESSORIES + PATTERNS:
+			if (it.id in SPORTS or it.id in SPORTS_LINE) and is_unlocked(it) and not data.fresh.has(it.id):
+				data.fresh.append(it.id)
 	if parsed.has("name"):
 		data.name = str(parsed.name)
 	data.progress.level = int(data.progress.level)
@@ -246,29 +260,47 @@ func next_reward() -> Dictionary:
 func color(id: String) -> Color:
 	return COLORS.get(id, COLORS.pink)
 
-## Look for a computer player. They leave the original orange and the green dinosaur to the player.
-const COSTUMES := ["dino", "shark", "octopus", "axolotl", "bumble", "toadstool", "toucan", "diver", "cactus", "popcorn", "yeti", "peacock"]
+## Look for a computer player: mostly sports gear, now and then something from the fancy-dress box. They leave the original
+## orange and the green dinosaur to the player.
+const SPORTS := ["racer", "boxer", "dojo", "downhill", "fencer", "keeper", "mask", "titan"]
+const SPORTS_LINE := ["racing", "panels", "chevron", "bolts", "hex", "backcap", "sweatband", "visor", "skigoggles", "cyclist", "rally", "bib", "towel", "whistle", "sportshades", "skis", "titlebelt"]
+const FANCY := ["dino", "shark", "octopus", "axolotl", "bumble", "toadstool", "toucan", "diver", "cactus", "popcorn", "yeti", "peacock"]
+const SPORT_WEAR := {
+	"pattern": ["racing", "panels", "chevron", "bolts", "hex", "split", "stripes", "checker"],
+	"hat": ["backcap", "sweatband", "visor", "skigoggles", "cyclist", "rally"],
+	"accessory": ["bib", "towel", "whistle", "sportshades", "skis", "headphones", "snowboard", "backpack"]}
+const FANCY_WEAR := {
+	"pattern": ["dots", "zigzag", "stars", "hearts", "belly", "waves", "patches", "candy", "confetti", "scales", "marble", "sunrise"],
+	"hat": ["beanie", "beanie", "tophat", "viking", "bucket", "antenna", "cat", "propeller", "cone", "party", "bunny", "chef", "sprout", "flowers", "pancakes", "snail", "ufo", "sandcastle", "cake", "wizard", "volcano"],
+	"accessory": ["scarf", "scarf", "shades", "glasses", "cape", "jetpack", "bowtie", "mustache", "swimring", "ukulele", "wings", "balloon"]}
+
+var _deck := []                 # dealt like cards, so that a field never has five of a kind
 
 func random_look() -> Dictionary:
 	var cols: Array = COLOR_ITEMS.map(func(c): return c.id).filter(func(c): return c not in ["orange", "gold", "black"])
 	var look := DEFAULT_LOOK.duplicate()
 	look.upper = cols.pick_random()
-	look.lower = look.upper if randf() < 0.6 else cols.pick_random()
+	look.lower = look.upper if randf() < 0.7 else cols.pick_random()
 	look.pattern_color = "white" if randf() < 0.5 else cols.pick_random()
 	if look.pattern_color == look.upper:
 		look.pattern_color = "black" if look.upper == "white" else "white"
 	look.cheer = ["Victory", "Victory", "Dance", "Twirl", "Flex", "Drums", "Giggle", "Backflip"].pick_random()
-	if randf() < 0.45:
-		look.skin = COSTUMES.pick_random()
+	if randf() < 0.62:
+		if randf() < 0.85:
+			if _deck.is_empty():
+				_deck = SPORTS.duplicate()
+				_deck.shuffle()
+			look.skin = _deck.pop_back()
+			if randf() < 0.7:
+				look.suit = ["red", "yellow", "lime", "teal", "sky", "blue", "navy", "purple", "hotpink", "coral", "turquoise", "white", "black"].pick_random()
+			return look
+		look.skin = FANCY.pick_random()
 		if look.skin == "dino" or randf() < 0.45:
 			look.suit = ["pink", "sky", "yellow", "red", "teal", "blue", "purple", "lilac", "peach", "white"].pick_random()
 		return look
-	if randf() < 0.4:
-		look.pattern = ["stripes", "dots", "zigzag", "checker", "stars", "hearts", "split", "belly", "waves", "patches", "candy", "confetti", "scales", "marble", "sunrise"].pick_random()
-	if randf() < 0.6:
-		look.hat = ["beanie", "propeller", "cone", "party", "cat", "bunny", "tophat", "chef", "sprout", "antenna", "viking", "bucket", "flowers", "pancakes", "snail", "ufo", "sandcastle", "cake", "wizard", "volcano"].pick_random()
-	if randf() < 0.4:
-		look.accessory = ["scarf", "bowtie", "glasses", "mustache", "backpack", "shades", "headphones", "cape", "swimring", "ukulele", "snowboard", "wings", "jetpack", "balloon"].pick_random()
+	for what: String in SPORT_WEAR:
+		if randf() < {"pattern": 0.95, "hat": 0.75, "accessory": 0.55}[what] or (what == "accessory" and look.hat == "none"):          # nobody turns up in nothing
+			look[what] = (SPORT_WEAR if randf() < 0.88 else FANCY_WEAR)[what].pick_random()
 	return look
 
 const NAME_A := ["Rogue", "Echo", "Wobble", "Sir", "Captain", "Lil", "Big", "Mega", "Sneaky", "Bouncy", "Squishy", "Turbo", "Fuzzy", "Sunny", "Lucky", "Rapid", "Noodle", "Atlas", "Mochi", "Vector", "Zippy", "Dizzy", "Neon", "Static", "Comet", "Doodle", "Blaze", "Nacho", "Pepper", "Cosmic"]

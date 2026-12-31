@@ -12,12 +12,15 @@ const SKINS_AT := "res://assets/characters/mascot/skins/"
 ## The costumes of tools/blender/costumes.py share the dinosaur's bones and clips. The number is how bright their main
 ## colour is, so that any other colour can take its place without losing the shading.
 const COSTUMES := {"shark": "3f86cf", "octopus": "8a55dd", "axolotl": "ff94bd", "bumble": "ffc21e", "toadstool": "e5322d", "popcorn": "e8394a", "yeti": "f2f8ff",
-	"toucan": "2c3563", "diver": "23a79a", "cactus": "43b45c", "peacock": "1c86d8"}
+	"toucan": "2c3563", "diver": "23a79a", "cactus": "43b45c", "peacock": "1c86d8",
+	"racer": "e4262f", "boxer": "d8232f", "dojo": "2757cf", "downhill": "ff5a1f", "fencer": "b3163f", "keeper": "0e8f9c", "mask": "7a1fd0", "titan": "3f6df2"}
 const LOOPS := ["Idle", "LookAround", "Walk", "Run", "Fall", "Wave", "Victory", "Dance", "Hold", "Carry", "Tumble", "Slide", "Ready", "Stretch", "Worry", "Float", "Reach", "Hoist", "Twirl", "Flex", "Backflip", "Drums", "Nap", "Giggle", "Rocket"]
 const IN_PLACE := ["JumpStart", "Jump", "Fall", "Tumble"]     # the physics does the jumping, so the clip must not rise
 const ARMS := ["shoulder", "upper_arm", "forearm", "hand"]
 const RIG := "MascotRig/Skeleton3D"
 const SPLIT := 0.33          # height where the bottom colour ends
+## Patterns that run over the whole body when top and bottom have the same colour.
+const WHOLE := ["racing", "panels", "chevron", "bolts", "hex"]
 const TW := 256
 const TH := 128
 
@@ -88,7 +91,7 @@ uniform vec3 face : source_color;
 uniform bool dyed = false;
 const vec3 LUM = vec3(0.30, 0.59, 0.11);
 void fragment() {
-	vec4 c = texture(atlas, UV);
+	vec4 c = texture(atlas, UV, BIAS);
 	vec3 col = c.rgb;
 	if (dyed) {
 		col = mix(col, suit * min(dot(col, LUM) / dot(own, LUM), 1.6), c.a);
@@ -106,6 +109,7 @@ void fragment() {
 const LOOSE := {"sw_fin": [150.0, 8.0, 1.2, 0.30, 0.0], "sw_Tent": [70.0, 5.0, 1.0, 0.55, 0.0], "sw_gill": [95.0, 5.0, 1.6, 0.60, 0.0],
 	"sw_ant": [105.0, 4.0, 1.2, 0.75, 0.0], "sw_wing": [190.0, 9.0, 1.0, 0.35, 0.0], "sw_cap": [240.0, 10.0, 1.2, 0.15, 0.0],
 	"sw_crest": [130.0, 6.0, 1.8, 0.55, 0.0], "sw_fan": [150.0, 9.0, 1.0, 0.22, 0.0], "sw_gauge": [30.0, 2.6, 0.5, 1.2, 9.0], "sw_flower": [115.0, 4.5, 1.6, 0.50, 0.0],
+	"sw_tie": [46.0, 3.6, 1.1, 1.0, 3.0], "sw_mantle": [62.0, 5.2, 1.5, 0.55, 3.0],
 	"tail.1": [110.0, 8.0, 0.7, 0.35, 0.0], "tail.2": [80.0, 6.0, 0.7, 0.45, 0.0]}
 
 static var _shaders := {}
@@ -410,6 +414,59 @@ static func _pattern(img: Image, kind: String, col: Color, y0: int, h: int) -> v
 					_disc(img, x, y0 + row * 11 - 4, 7.5, 9.5, base)
 					x += 16
 				row -= 1
+		"racing":
+			for c in [0, W / 2]:
+				for x in [-13, -1, 9]:
+					img.fill_rect(Rect2i(posmod(c + x, W), y0, 4 if x > -13 and x < 9 else 5, h), col)
+				# the left stripe of the front lies on both sides of the seam
+			img.fill_rect(Rect2i(W - 1, y0, 1, h), col)
+		"chevron":
+			for x in W:
+				var top := y0 + 4 - int(absf(fposmod(x + 32.0, 64.0) - 32.0) * 0.62)
+				while top < y0 + h:
+					var a := maxi(y0, top)
+					img.fill_rect(Rect2i(x, a, 1, clampi(top + 10 - a, 0, y0 + h - a)), col)
+					top += 25
+		"panels":
+			for y in h:
+				var wide := 15.0 + 9.0 * cos((float(y) / h - 0.1) * 2.6)
+				for c in [W / 4, W * 3 / 4]:
+					img.fill_rect(Rect2i(int(c - wide), y0 + y, int(wide * 2), 1), col)
+					for s in [-1, 1]:
+						img.fill_rect(Rect2i(int(c + s * (wide + 6) - 1), y0 + y, 3, 1), col)
+		"hex":
+			var base := img.get_pixel(0, y0)
+			var wide := W / 14.0
+			var tall := wide * 0.866
+			for y in range(y0, y0 + h):
+				for x in W:
+					# the nearest of the middles in two rows
+					var best := 99.0
+					var next := 99.0
+					var who := Vector2i.ZERO
+					var r0 := floori((y - y0) / tall)
+					for r in range(r0 - 1, r0 + 3):
+						var q := roundf(x / wide - 0.5 * posmod(r, 2))
+						for k in [-1, 0, 1]:
+							var d := Vector2((q + k + 0.5 * posmod(r, 2)) * wide - x, r * tall - (y - y0)).length()
+							if d < best:
+								next = best
+								best = d
+								who = Vector2i(posmod(int(q) + k, 14), r)
+							elif d < next:
+								next = d
+					var fill := 0.85 if (who.x * 5 + who.y * 3) % 7 == 0 else 0.0
+					img.set_pixel(x, y, base.lerp(col, maxf(fill, 1.0 - smoothstep(1.6, 3.0, next - best))))
+		"bolts":
+			var shape := PackedVector2Array([Vector2(1, -18), Vector2(-9, 3), Vector2(-1, 3), Vector2(-6, 19), Vector2(10, -4), Vector2(2, -4), Vector2(9, -18)])
+			for row in ceili(h / 40.0):
+				for i in 4:
+					var cx := i * W / 4 + (row % 2) * W / 8 + W / 16
+					var cy := y0 + 22 + row * 40
+					for y in range(maxi(y0, cy - 19), mini(y0 + h, cy + 20)):
+						for x in range(-10, 12):
+							if Geometry2D.is_point_in_polygon(Vector2(x + 0.5, y - cy + 0.5), shape):
+								img.set_pixel(posmod(cx + x, W), y, col)
 		"argyle":
 			var base := img.get_pixel(0, y0)
 			var step := W / 8.0
@@ -459,6 +516,9 @@ static func paint_texture(lk: Dictionary) -> ImageTexture:
 		img.fill_rect(Rect2i(0, y_split - 2, TW, 4), lo.darkened(0.2))
 	else:
 		img.fill_rect(Rect2i(0, y_split, TW, TH - y_split), lo)
+		if lk.pattern in WHOLE:                          # sports kit goes on below the waist, down to the feet
+			img.fill(up)
+			_pattern(img, lk.pattern, G.color(lk.pattern_color), 0, TH - 10)
 	_paint[key] = ImageTexture.create_from_image(img)
 	return _paint[key]
 
@@ -484,7 +544,9 @@ static func costume_material(id: String, suit: String, face: String, detailed: b
 	if _mats.has(key):
 		return _mats[key]
 	var m := ShaderMaterial.new()
-	m.shader = _shader(COSTUME_SHADER)
+	# At the hips the picture is much finer around the body than up and down. The usual choice of its smaller copies goes by the
+	# finer way and blurs every hem, so the large version looks at both ways and the light one takes the next finer copy.
+	m.shader = _shader(COSTUME_SHADER.replace("filter_linear_mipmap", "filter_linear_mipmap_anisotropic").replace(", BIAS", "") if detailed else COSTUME_SHADER.replace("BIAS", "-1.0"))
 	m.set_shader_parameter("atlas", load(file_of(id) + ("_hq.png" if detailed else "_mobile.png")))
 	m.set_shader_parameter("own", Color(COSTUMES[id]))
 	m.set_shader_parameter("dyed", suit != "suit_green")
@@ -573,7 +635,8 @@ func _build_body() -> void:
 			if n.begins_with(k):
 				loose.append({"bone": b, "parent": skeleton.get_bone_parent(b), "len": 0.22, "how": LOOSE[k], "own": k.begins_with("sw_"), "at": Vector3.INF, "v": Vector3.ZERO, "to": Vector3.ZERO,
 					"wing": 0.0 if k != "sw_wing" else (1.0 if n.ends_with(".L") else -1.0)})
-	tall = {"bumble": 0.42, "toadstool": 0.16, "toucan": 0.2, "diver": 0.2, "cactus": 0.3, "octopus": 0.12, "popcorn": 0.3, "yeti": 0.25, "peacock": 0.3}.get(skin, 0.0)
+	tall = {"bumble": 0.42, "toadstool": 0.16, "toucan": 0.2, "diver": 0.2, "cactus": 0.3, "octopus": 0.12, "popcorn": 0.3, "yeti": 0.25, "peacock": 0.3,
+		"racer": 0.12, "dojo": 0.28, "downhill": 0.14, "fencer": 0.28, "keeper": 0.1, "mask": 0.28, "titan": 0.2}.get(skin, 0.0)
 	_play("Idle", 1.0, 0.0)
 	player.advance(randf() * 3.0)
 	set_shadows(shadows)

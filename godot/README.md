@@ -108,7 +108,7 @@ font Kanit, under the SIL Open Font License (see `assets/fonts/OFL.txt`).
 - **Bots:** five personalities: speedy, steady, bully, chaotic and clumsy. They have skill, caution and mistakes, plan routes, time hazards, grab rivals and pick lanes.
 - **Scenes** (`scripts/interlude.gd`): between rounds everybody waits on the terraces, each on a plate of light. It turns red under whoever is out and throws them into the air; the player and their partners come down on a parachute. The winner rides a lift up between jets of fire, and a drone brings the trophy, a cut golden star that also stands beside the rewards. The button to go on is there after a second.
 - **Spectating:** after you qualify or are eliminated you can watch the others, cycle between them or fast-forward.
-- **Customization:** the original character or one of twelve costumes (dinosaur, shark, octopus, axolotl, bumblebee, toadstool, toucan, deep-sea diver, potted cactus, popcorn box, yeti, peacock). Every costume can be recoloured, and tails, fins, tentacles and wings swing along. Also colours, 17 patterns, 26 hats and 18 extras, each with its own picture in the wardrobe; new things carry a NEW tag. Progress is saved locally in `user://save.json`, and the save before it is kept in case the app is closed in the middle of saving.
+- **Customization:** the original character or one of twenty costumes: eight from the world of sports (racing driver, boxer, dojo fighter, downhill skier, fencer, ice keeper, masked wrestler, Titan) and twelve from the fancy-dress box (dinosaur, shark, octopus, axolotl, bumblebee, toadstool, toucan, deep-sea diver, potted cactus, popcorn box, yeti, peacock). Every costume can be recoloured, and capes, belts, tails, fins and wings swing along. Also colours, 22 patterns, 32 hats and 24 extras, each with its own picture in the wardrobe; new things carry a NEW tag. Progress is saved locally in `user://save.json`, and the save before it is kept in case the app is closed in the middle of saving.
 - **Goals** (`scripts/goals.gd`): three for the day and three for the week, chosen by the date of the device, so they need no connection. They pay XP after a show; practice does not count.
 - **Rewards:** every level from 2 to 40 brings something new, and trophies bring a few more. The screen *Goals and Rewards* shows what is yours and what comes next.
 - **Settings:** music, game and menu volume, reduced motion (no camera shake or flights, less confetti), changeable keys, camera sensitivity, inverted camera, auto-centre camera, touch-control size, left-handed layout, graphics (Auto, Low, Medium, High), large text, bot skill, qualifying spots, FPS counter and reset progress.
@@ -244,7 +244,13 @@ Each piece writes down where computer players run and jump, and `save` puts a ch
 `layout` in `arrange()`, which runs before anything is built; add the new name to `Courses.LAYOUTS`. Every round id can carry a
 layout: `whirly:2`. Then run `layouts_test`, `solid_test`, `monkey_test` and `camera_test` on it, and `text_test`, because its card must fit in both text sizes.
 
-## Hats and extras
+## Costumes, hats and extras
+
+`tools/blender/costume_kit.py` is the workshop, `sports.py` holds the sports line and `costumes.py` the other ones:
+`blender -b --factory-startup --python tools/blender/sports.py -- assets/characters/mascot/skins racer` builds one costume in both versions
+(`BAKE=4` in front of it for a quick look). For a new one, add its colour to `MascotModel.COSTUMES`, an entry to `G.SKINS`, and its name to
+`G.SPORTS` or `G.FANCY`, so that computer players wear it; about four out of five of them turn up in sports gear (`G.random_look`). In the import
+settings of its two pictures, *Fix Alpha Border* must be off and *Mipmaps* on. Then run `portraits.tscn` and `skins_test`.
 
 `blender -b -P godot/tools/blender/wear.py -- godot/assets/wear/wear.glb` models all of them. `scripts/wear.gd` puts them on the character and
 hands the loose parts (propeller, wings, balloon, flame) to `mascot_model.gd`, which moves them.

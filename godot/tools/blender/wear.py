@@ -11,6 +11,7 @@ import sys
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from world_kit import *  # noqa: E402,F403
 from world_kit import _hemi  # noqa: F401
+from costume_kit import DIGITS  # noqa: E402
 
 RED, PINK, ORG, GOLD, YEL, LIME, GREEN, TEAL, SKY, BLUE, NAVY, VIO = "ff4d5e", "ff5fae", "ff8f45", "ffc22e", "ffd84a", "a6e22e", "3ccf7a", "22c3b5", "5cc4ff", "4f6bff", "343a8c", "8b5cf6"
 CREAM, WHITE, INK, STEEL, WOOD, SAND = "fff3df", "ffffff", "2a2740", "c3cad8", "b9773f", "f4cf8e"
@@ -785,11 +786,353 @@ def _cloth(x0, x1, z0, z1, dy, col, dye, tip):
     return Part(v, f, col, dye)
 
 
+# ------------------------------------------------------------------ sports gear
+
+def solid(grid, thick, col=WHITE, dye=0.0, loop=False):
+    """A sheet of points [row][column] with a normal each -> a body `thick` deep. col and dye may be functions of (row, column)."""
+    P = np.array([[q[0] for q in r] for r in grid], float)
+    N = np.array([[q[1] for q in r] for r in grid], float)
+    m, n = P.shape[:2]
+    v = np.concatenate([P.reshape(-1, 3), (P - N * thick).reshape(-1, 3)])
+    f, c, d = [], [], []
+    pick = lambda x, i, j: x(i, j) if callable(x) else x
+    for i in range(m - 1):
+        for j in range(n if loop else n - 1):
+            a, b, e, g = i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j
+            f += [(a, b, e, g), tuple(x + m * n for x in (g, e, b, a))]
+            c += [pick(col, i, j)] * 2
+            d += [pick(dye, i, j)] * 2
+    edge = [(0, j) for j in range(n)] + [(i, n - 1) for i in range(1, m)] + [(m - 1, j) for j in range(n - 2, -1, -1)] + [(i, 0) for i in range(m - 2, 0, -1)]
+    if loop:
+        rims = [[(0, j) for j in range(n)], [(m - 1, j) for j in range(n - 1, -1, -1)]]
+    else:
+        rims = [edge]
+    for rim in rims:
+        for (a, b), (e, g) in zip(rim, rim[1:] + rim[:1]):
+            q0, q1 = a * n + b, e * n + g
+            f.append((q1, q0, q0 + m * n, q1 + m * n))
+            c.append(pick(col, min(a, e, m - 2), min(b, g, n - (1 if loop else 2))))
+            d.append(pick(dye, min(a, e, m - 2), min(b, g, n - (1 if loop else 2))))
+    # outside is where the normals point
+    w = np.cross(P[0, 1] - P[0, 0], P[1, 0] - P[0, 0]).dot(N[0, 0])
+    if w < 0:
+        f = [q[::-1] for q in f]
+    return Part(v, f, c, d)
+
+
+def skin_normal(a, z):
+    e = 0.01
+    t = on(a + e, z) - on(a - e, z)
+    u = on(a, min(z + e, shape[0][-1, 0] - 1e-3)) - on(a, z - e)
+    k = np.cross(t, u)
+    return k / np.linalg.norm(k)
+
+
+def patch(a, half, z0, z1, h, thick=0.02, n=20, m=9, soft=0.10, col=WHITE, dye=0.0, dome=0.0):
+    """A piece of cloth or a plate on the body: `half` = half its width as an angle, h above the skin. Its corners are round."""
+    g = []
+    for i in range(m):
+        v = -math.cos(PI * i / (m - 1)) if m > 4 else 2 * i / (m - 1) - 1
+        r = []
+        for j in range(n):
+            u = -math.cos(PI * j / (n - 1)) * 0.35 + 0.65 * (2 * j / (n - 1) - 1)
+            x, y = u * (1 - soft * v ** 4), v * (1 - soft * u ** 4)
+            aa, z = a + half * x, (z0 + z1) / 2 + (z1 - z0) / 2 * y
+            N = skin_normal(aa, z)
+            r.append((on(aa, z) + N * (h + dome * (1 - max(abs(u), abs(v)) ** 2.5)), N))
+        g.append(r)
+    return solid(g, thick, col, dye)
+
+
+def ribbon(pts, normals, w, thick, col=WHITE, dye=0.0, loop=False):
+    """A flat band along the points, facing the normals; col and dye may be functions of (step, row across)."""
+    P, N = np.array(pts, float), np.array(normals, float)
+    T = np.roll(P, -1, 0) - np.roll(P, 1, 0) if loop else np.gradient(P, axis=0)
+    B = np.cross(N, T)
+    B /= np.linalg.norm(B, axis=1, keepdims=True)
+    N = np.cross(T, B)
+    N /= np.linalg.norm(N, axis=1, keepdims=True)
+    w = np.broadcast_to(np.asarray(w, float), (len(P),))
+    row = [(-1.0, -0.35), (-0.82, 0.0), (0.0, 0.05), (0.82, 0.0), (1.0, -0.35)]
+    grid = [[(P[k] + B[k] * w[k] * x + N[k] * thick * y, N[k]) for k in range(len(P))] for x, y in row]
+    swap = lambda q: (lambda i, j: q(j, i)) if callable(q) else q
+    return solid(grid, thick, swap(col), swap(dye), loop)
+
+
+def lie(way, h, n=48, loop=False):
+    """Points and normals along a way [(angle, height)] on the body."""
+    q = curve([(a, z, 0) for a, z in way], n)
+    return [on(a, z, 0) + skin_normal(a, z) * h for a, z, _ in q], [skin_normal(a, z) for a, z, _ in q]
+
+
+def belt_way(z, h, n=72, lift=lambda a: 0.0):
+    t = np.linspace(0, TAU, n, endpoint=False)
+    return [on(a, z + lift(a), 0) + skin_normal(a, z + lift(a)) * h for a in t], [skin_normal(a, z + lift(a)) for a in t]
+
+
+def bill(a0, spread, out, z, drop, col, dye=0.0, n=22, m=7, rise=0.0):
+    """The brim of a cap: it bends down to both sides."""
+    g = []
+    for i in range(m):
+        s = i / (m - 1)
+        r = []
+        for j in range(n):
+            t = 2 * j / (n - 1) - 1
+            q = on(a0 + spread * t, z, -0.004 + out * s * math.sqrt(max(0.0, 1 - 0.93 * t * t)))
+            r.append((q + np.array((0, 0, -drop * t * t * (0.45 + 0.55 * s) - rise * s)), np.array((0, 0, 1.0))))
+        g.append(r)
+    return solid(g, 0.014, col, dye)
+
+
+def digits(text, a0, z, size, h, col, r=0.0135):
+    """A number printed on the body."""
+    p, k = [], size / 4.0
+    turn = 1 if math.cos(a0) > 0 else -1
+    wide = side(z) * 0.93
+    for i, ch in enumerate(str(text)):
+        x0 = (i - (len(str(text)) - 1) / 2) * 3.35 * k
+        for line in DIGITS[int(ch)]:
+            q = []
+            for (x1, y1), (x2, y2) in zip(line, line[1:]):
+                c = max(2, int(math.hypot(x2 - x1, y2 - y1) * 2))
+                q += [(x1 + (x2 - x1) * t / c, y1 + (y2 - y1) * t / c) for t in range(c)]
+            q.append(line[-1])
+            pts = [(a0 + (x0 + (x + 0.14 * y) * k) / wide, z + y * k) for x, y in q]
+            N = [skin_normal(a, zz) for a, zz in pts]
+            p.append(sweep([on(a, zz) + nn * (h - r * 0.45) for (a, zz), nn in zip(pts, N)], r, 6, col=col))
+    return p
+
+
+def dome(gap, low, seg=56, rows=13, col=WHITE, dye=0.0):
+    """A shell over the head whose edge may be deeper at the sides and behind; low = function of the angle."""
+    top = 1.119 + gap
+    v, f, c, d = [], [], [], []
+    for j in range(seg):
+        a = TAU * j / seg
+        z0 = low(min(a, TAU - a))
+        for i in range(rows + 1):
+            z = z0 + (top - z0) * math.sin(PI / 2 * i / rows)
+            u = max(0.0, (z - 0.95) / (top - 0.95))
+            r = side(z - gap) + gap * (1 - u ** 5) if i < rows else 0.0
+            v.append((math.sin(a) * r, 0.013 - math.cos(a) * r * 0.885, z))
+    pick = lambda x, i, j: x(i, j) if callable(x) else x
+    for j in range(seg):
+        for i in range(rows):
+            a, b = j * (rows + 1) + i, ((j + 1) % seg) * (rows + 1) + i
+            f.append((a, b, b + 1, a + 1) if i < rows - 1 else (a, b, a + 1))
+            c.append(pick(col, i, j))
+            d.append(pick(dye, i, j))
+    return Part(v, f, c, d), [v[j * (rows + 1)] for j in range(seg)]
+
+
+def over(x0, gap, h, a0=-1.12, a1=1.25, n=30):
+    """A way over the head from the forehead to the neck, x0 to the side; for stripes and ribs."""
+    P, N = [], []
+    for t in np.linspace(a0, a1, n):
+        x, y, z = x0, math.sin(t), math.cos(t)
+        lo, hi = 0.02, 0.6                               # out from the middle until the shell is reached
+        for _ in range(26):
+            m = (lo + hi) / 2
+            zz = 0.93 + z * m
+            yy = y * m
+            u = max(0.0, (zz - 0.95) / (1.119 + gap - 0.95))
+            r = side(zz - gap) + gap * (1 - min(u, 1.0) ** 5) if u < 1 else 0.0
+            if math.hypot(x, yy / 0.885) < r:
+                lo = m
+            else:
+                hi = m
+        P.append(np.array((x, 0.013 + y * lo, 0.93 + z * lo)))
+    P = np.array(P)
+    T = np.gradient(P, axis=0)
+    N = np.cross(T, np.tile((-1.0, 0, 0), (len(P), 1)))
+    N /= np.linalg.norm(N, axis=1, keepdims=True)
+    if N[len(N) // 2][2] < 0:
+        N = -N
+    return P + N * h, N
+
+
+def backcap():
+    p = [cap(0.935, 0.024, 60, 13, col=WHITE, dye=1.0)]
+    for k in range(6):                                  # seams from the button to the edge
+        a = TAU * k / 6 + PI / 6
+        p.append(sweep([(math.sin(a) * r, 0.013 - math.cos(a) * r * 0.885, z + 0.001) for r, z in [(side(z - 0.024) + 0.024 * (1 - ((z - 0.935) / 0.208) ** 5), z) for z in np.linspace(0.94, 1.135, 16)]], 0.0035, 5, col="1d1b2e"))
+    p.append(tube(0.024, 0.018, 0.014, 16, 0.006, col=WHITE).move(0, 0.013, 1.138))
+    # the opening with its strap is in front
+    arch = [(math.sin(t) * 0.33, 0.945 + math.cos(t) * 0.095) for t in np.linspace(-PI / 2, PI / 2, 22)]
+    hole = [(0.0, 0.945)] + arch
+    P = [on(a, z, 0) + skin_normal(a, z) * (0.034 + 0.004 * (z > 1.0)) for a, z in hole]
+    p.append(Part(P, [(0, i + 1, i) for i in range(1, len(P) - 1)], "1d1b2e", 0.0))
+    p.append(sweep([on(a, z) + skin_normal(a, z) * 0.034 for a, z in arch], 0.0085, 8, col=WHITE))
+    p.append(ribbon(*lie([(-0.36, 0.955), (0, 0.955), (0.36, 0.955)], 0.044, 16), 0.017, 0.010, col=WHITE))
+    p += [ball(0.0075, 8, col=GOLD).move(*(on(a, 0.955) + skin_normal(a, 0.955) * 0.046)) for a in (-0.18, -0.06, 0.06, 0.18)]
+    p.append(bill(PI, 0.80, 0.20, 0.946, 0.050, WHITE, 1.0, 24, rise=0.045))
+    p.append(sweep([on(PI + 0.80 * t, 0.946, -0.004 + 0.20 * math.sqrt(max(0.0, 1 - 0.93 * t * t))) + np.array((0, 0, -0.050 * t * t - 0.052)) for t in np.linspace(-1, 1, 36)], 0.0085, 8, col=WHITE))
+    P, N = belt_way(0.945, 0.030)
+    p.append(ribbon(P, N, 0.012, 0.010, col=WHITE, dye=1.0, loop=True))
+    done("backcap", p)
+
+
+def sweatband():
+    t = band(0.915, 1.005, 0.036, 96, 0.22, col=lambda i, j: WHITE, dye=lambda i, j: 0.0 if i in (3, 6) else 1.0)
+    a = np.arctan2(t.v[:, 1], t.v[:, 0])
+    t.v[:, :2] *= (1 + 0.006 * np.cos(a * 48))[:, None]
+    badge = patch(0.0, 0.15, 0.932, 0.988, 0.052, 0.018, 12, 7, 0.16, col=WHITE)
+    c = on(0, 0.96) + skin_normal(0, 0.96) * 0.056
+    done("sweatband", [t, badge, pillow_star(0.024, 0.014, 0.5, 5, col=GOLD).turn("x", -0.35).move(*c)])
+
+
+def cyclist():
+    p = [cap(0.93, 0.022, 48, 11, col="1d1b2e")]
+    for x, w, c, d in ((0.0, 0.034, WHITE, 1.0), (0.082, 0.026, WHITE, 0.0), (-0.082, 0.026, WHITE, 0.0), (0.158, 0.027, WHITE, 1.0), (-0.158, 0.027, WHITE, 1.0)):
+        k = 1.0 - 0.9 * (abs(x) / 0.3) ** 2
+        P, N = over(x, 0.030, 0.032, -1.22 * k, 1.28 * k, 30)
+        t = np.linspace(-1, 1, 30)
+        p.append(ribbon(P, N, w * (1 - 0.30 * np.abs(t) ** 3), 0.034, col=c, dye=d))
+    P, N = belt_way(0.945, 0.044, 72, lambda a: 0.010 * math.cos(a) + 0.006)
+    p.append(ribbon(P, N, 0.026, 0.032, col=WHITE, dye=1.0, loop=True))
+    P, N = belt_way(0.915, 0.036, 72, lambda a: 0.010 * math.cos(a) + 0.006)
+    p.append(ribbon(P, N, 0.009, 0.020, col="1d1b2e", loop=True))
+    for s in (1, -1):                                   # bridges between the ribs
+        p.append(ribbon(*lie([(0.30 * s, 1.035), (0.62 * s, 1.018), (0.95 * s, 0.99)], 0.050, 12), 0.014, 0.022, col=WHITE))
+        p.append(ribbon(*lie([(PI - 0.25 * s, 1.04), (PI - 0.60 * s, 1.02), (PI - 0.95 * s, 0.99)], 0.050, 12), 0.014, 0.022, col=WHITE))
+    p.append(ball(1, 14, 8, col=RED).size(0.036, 0.018, 0.018).move(*on(PI, 0.955, 0.058)))
+    done("cyclist", p)
+
+
+def skigoggles():
+    P, N = belt_way(0.965, 0.012)
+    p = [ribbon(P, N, 0.030, 0.012, col=lambda k, i: WHITE if i in (1, 2) else "1d1b2e", dye=lambda k, i: 1.0 if i in (1, 2) else 0.0, loop=True)]
+    p.append(patch(0, 0.70, 0.912, 1.030, 0.040, 0.045, 30, 11, 0.13, col=WHITE))
+    glass = lambda i, j: mixc("ff9a2e", "7a2bff", min(1.0, max(0.0, i / 9)))
+    p.append(patch(0, 0.61, 0.926, 1.016, 0.044, 0.02, 26, 11, 0.13, col=glass, dome=0.014))
+    for a, w in ((-0.06, 0.013), (0.05, 0.006)):
+        p.append(ribbon(*lie([(a - 0.05, 0.934), (a + 0.05, 1.008)], 0.0605, 8), w, 0.004, col="ffe9cc"))
+    for s in (1, -1):
+        p.append(patch(0.76 * s, 0.09, 0.930, 1.000, 0.034, 0.03, 8, 7, 0.08, col="1d1b2e"))
+    done("skigoggles", p)
+
+
+def visor():
+    P, N = belt_way(0.965, 0.020)
+    p = [ribbon(P, N, 0.036, 0.018, col=WHITE, dye=1.0, loop=True)]
+    P, N = belt_way(0.965, 0.024)
+    p.append(ribbon(P, N, 0.007, 0.012, col=WHITE, loop=True))
+    p.append(bill(0.0, 0.86, 0.20, 0.948, 0.050, WHITE, 1.0, 26, rise=0.020))
+    edge = [on(0.86 * t, 0.948, -0.004 + 0.20 * math.sqrt(max(0.0, 1 - 0.93 * t * t))) + np.array((0, 0, -0.050 * t * t - 0.027)) for t in np.linspace(-1, 1, 40)]
+    p.append(sweep(edge, 0.0085, 8, col=WHITE))
+    c = on(0, 0.968) + skin_normal(0, 0.968) * 0.030
+    p.append(pillow_star(0.030, 0.018, 0.5, 5, col=GOLD).turn("x", -0.3).move(*c))
+    done("visor", p)
+
+
+def rally():
+    low = lambda a: 0.935 - 0.135 * (lambda t: t * t * (3 - 2 * t))(min(1.0, max(0.0, (a - 0.62) / 0.55)))
+    shell, rim = dome(0.040, low, 72, 14, WHITE, 1.0)
+    p = [shell, sweep(rim, 0.0125, 8, closed=True, col="1d1b2e")]
+    for x in (-0.045, 0.045):
+        P, N = over(x, 0.040, 0.004, -1.10, 1.50, 34)
+        p.append(ribbon(P, N, 0.024, 0.008, col=WHITE))
+    P, N = over(0.0, 0.040, 0.004, -1.10, 1.50, 34)
+    p.append(ribbon(P, N, 0.007, 0.008, col="1d1b2e"))
+    p.append(bill(0.0, 0.70, 0.125, 0.985, 0.030, "1d1b2e", 0.0, 24, rise=-0.012))
+    for s in (1, -1):
+        a = 1.48 * s
+        c = on(a, 0.885, 0.036)
+        p.append(tube(0.052, 0.050, 0.016, 26, 0.006, col=WHITE).turn("y", PI / 2 * s).move(*c))
+        p.append(tube(0.030, 0.026, 0.012, 20, 0.005, col=GOLD).turn("y", PI / 2 * s).move(c[0] + 0.014 * s, c[1], c[2]))
+        p.append(ball(0.013, 10, col="1d1b2e").move(*on(0.72 * s, 0.990, 0.044)))
+    done("rally", p)
+
+
+def bib():
+    p = []
+    for a0 in (0.0, PI):
+        p.append(patch(a0, 0.66, 0.265, 0.560, 0.012, 0.016, 24, 13, 0.06, col=WHITE, dye=lambda i, j: 1.0 if i in (0, 9, 10, 11) else 0.0))
+        p += digits("12", a0, 0.385, 0.150, 0.016, "1d1b2e")
+        for s in (1, -1):
+            p.append(ball(0.012, 8, col=GOLD).move(*on(a0 + 0.56 * s, 0.525, 0.014)))
+    for s in (1, -1):
+        for z in (0.33, 0.50):
+            p.append(ribbon(*lie([(0.62 * s, z), (1.57 * s, z - 0.02 * (z < 0.4)), ((PI - 0.62) * s, z)], 0.012, 20), 0.014, 0.010, col=WHITE, dye=1.0))
+    done("bib", p)
+
+
+def sportshades():
+    glass = lambda i, j: mixc("ff7a1f", "7a1fff", i / 9)
+    p = [patch(0, 0.86, 0.618, 0.784, 0.030, 0.018, 30, 11, 0.16, col=glass, dome=0.018)]
+    for a, w in ((-0.42, 0.017), (-0.31, 0.007)):
+        p.append(ribbon(*lie([(a - 0.06, 0.640), (a + 0.06, 0.762)], 0.0475, 8), w, 0.004, col="ffe9cc"))
+    top = [(a, 0.790 - 0.020 * (abs(a) / 0.86) ** 2 - 0.012 * math.exp(-(a / 0.12) ** 2)) for a in np.linspace(-0.86, 0.86, 15)]
+    P, N = lie(top, 0.036, 44)
+    p.append(sweep(P, 0.0135, 10, col=WHITE, dye=1.0))
+    for s in (1, -1):
+        P, N = lie([(0.80 * s, 0.752), (1.05 * s, 0.750), (1.45 * s, 0.745), (1.85 * s, 0.725)], 0.020, 20)
+        p.append(ribbon(P, N, np.linspace(0.026, 0.013, 20), 0.018, col=WHITE, dye=1.0))
+    done("sportshades", p, dark=0.4)
+
+
+def whistle():
+    p = []
+    for s in (-1, 1):
+        P, N = lie([(s * PI, 0.62), (s * 2.4, 0.62), (s * 1.5, 0.63), (s * 0.75, 0.58), (s * 0.26, 0.49), (0.0, 0.425)], 0.010, 40)
+        p.append(ribbon(P, N, 0.015, 0.010, col=WHITE, dye=lambda k, i: 0.0 if k % 6 == 0 else 1.0))
+    o = on(0, 0.35, 0.055)
+    q = [ring(0.018, 0.006, 16, 6, col=GOLD).turn("x", PI / 2).move(0, 0, 0.075), tube(0.064, 0.064, 0.074, 30, 0.014, col="f2b51d").turn("y", PI / 2).move(-0.037, 0, 0),
+         box(0.066, 0.052, 0.044, 0.010, 2, col="f2b51d").move(0, -0.012, 0.040).turn("x", 0.0), box(0.070, 0.115, 0.036, 0.010, 2, col="f2b51d").move(0, -0.070, 0.042), box(0.050, 0.020, 0.012, 0.003, 1, col="1d1b2e").move(0, -0.030, 0.064),
+         box(0.058, 0.010, 0.020, 0.004, 1, col="1d1b2e").move(0, -0.125, 0.042), tube(0.034, 0.034, 0.080, 22, 0.006, col=WHITE).turn("y", PI / 2).move(-0.040, 0, 0), ball(0.018, 12, col="ff6a2a").move(0, -0.040, -0.038)]
+    done("whistle", p + [k.turn("z", 0.95).move(0.0, o[1], 0.355) for k in q])
+
+
+def towel():
+    way = [(-0.42, 0.285), (-0.56, 0.40), (-0.78, 0.53), (-1.25, 0.615), (-2.0, 0.635), (-PI, 0.635), (-TAU + 2.0, 0.635), (-TAU + 1.25, 0.615), (-TAU + 0.78, 0.53), (-TAU + 0.58, 0.42), (-TAU + 0.46, 0.345)]
+    P, N = lie(way, 0.030, 90)
+    k = np.arange(90)
+    band_ = lambda i: 1.0 if (4 <= i <= 6 or i == 8 or 83 <= i <= 85 or i == 81) else 0.0
+    t = ribbon(P, N, 0.064 + 0.004 * np.cos(k * 1.7), 0.030, col=lambda i, j: WHITE if i % 2 or band_(i) else "e9ecf6", dye=lambda i, j: band_(i))
+    done("towel", [t])
+
+
+def skis():
+    p = []
+    half = [(-0.036, -0.50), (0.036, -0.50), (0.034, -0.2), (0.030, 0.0), (0.036, 0.28), (0.042, 0.42), (0.030, 0.50), (0.0, 0.535), (-0.030, 0.50), (-0.042, 0.42), (-0.036, 0.28), (-0.030, 0.0), (-0.034, -0.2)]
+    y = reach(0.5, 3) + 0.075
+    bend = lambda v: v + np.stack([0 * v[:, 0], np.clip(v[:, 2] - 0.34, 0, 1) ** 2 * 2.6, 0 * v[:, 0]], 1)
+    for s in (1, -1):
+        q = [slab(half, 0.020, 0.006, 2, col=WHITE, dye=1.0)]
+        for z, w, c in ((0.30, 0.045, WHITE), (0.20, 0.022, "1d1b2e"), (-0.40, 0.05, "1d1b2e")):
+            q.append(slab([(-0.0345, z - w - 0.02), (0.0, z - w + 0.02), (0.0345, z - w - 0.02), (0.0345, z + w - 0.02), (0.0, z + w + 0.02), (-0.0345, z + w - 0.02)], 0.024, 0.0, col=c))
+        q += [box(0.052, 0.046, 0.075, 0.012, 2, col="1d1b2e").move(0, 0.022, z) for z in (0.075, -0.085)] + [box(0.030, 0.026, 0.05, 0.008, 2, col=STEEL).move(0, 0.046, 0.075)]
+        p += [k.warp(bend).size(1, 1, 0.85).turn("y", 0.36 * s).move(0, y + 0.034 * (s > 0), 0.47) for k in q]
+    p += [box(0.11, 0.07, 0.06, 0.016, 2, col="1d1b2e").move(0, y + 0.004, 0.47)]
+    done("skis", p + [strap(0.32, 0.62, "1d1b2e", 0.017), box(0.05, 0.022, 0.04, 0.008, 2, col=GOLD).turn("y", 0.4).move(*on(0, 0.47, 0.022))])
+
+
+def titlebelt():
+    lift = lambda a: -0.012 * math.cos(a)
+    P, N = belt_way(0.300, 0.016, 60, lift)
+    p = [ribbon(P, N, 0.050, 0.020, col=WHITE, dye=1.0, loop=True)]
+    for z in (-0.036, 0.036):
+        P, N = belt_way(0.300 + z, 0.0165, 60, lift)
+        p.append(sweep(P, 0.0045, 5, closed=True, col=GOLD))
+    p.append(patch(0, 0.40, 0.185, 0.392, 0.026, 0.026, 24, 13, 0.26, col=lambda i, j: GOLD if 1 < i < 10 and 2 < j < 20 else "ffe08a", dome=0.012))
+    c = on(0, 0.289) + skin_normal(0, 0.289) * 0.040
+    lean = math.atan2(skin_normal(0, 0.289)[2], -skin_normal(0, 0.289)[1])
+    p += [tube(0.070, 0.066, 0.014, 34, 0.005, col="1d1b2e").turn("x", PI / 2 - lean).move(*c), pillow_star(0.058, 0.034, 0.5, 5, col="fff0b0").turn("x", -lean).move(*(c + skin_normal(0, 0.289) * 0.014))]
+    for s in (1, -1):
+        for a, r in ((0.62, 0.115), (0.98, 0.105)):
+            p.append(patch(a * s, r, 0.238, 0.352, 0.024, 0.020, 9, 7, 0.20, col=GOLD, dome=0.008))
+            q = on(a * s, 0.296) + skin_normal(a * s, 0.296) * 0.034
+            p.append(ball(0.021, 12, col="ff4d5e" if a < 0.8 else "4f8bff").move(*q))
+        q = on(0.27 * s, 0.289) + skin_normal(0.27 * s, 0.289) * 0.036
+        p.append(ball(0.016, 12, col="ff4d5e").move(*q))
+    done("titlebelt", p, dark=0.5)
+
+
 fresh()
-for make in (beanie, propeller, cone, party, ears, tophat, chef, sprout, antenna, viking, halo, crown, bucket, ufo, flowers, cake, snail, sandcastle, volcano, wizard, pancakes, trophy, laurel, tiara, beacon):
+for make in (beanie, propeller, cone, party, ears, tophat, chef, sprout, antenna, viking, halo, crown, bucket, ufo, flowers, cake, snail, sandcastle, volcano, wizard, pancakes, trophy, laurel, tiara, beacon, backcap, sweatband, cyclist, skigoggles, visor, rally):
     make()
 shape[0] = BODY
-for make in (scarf, bowtie, specs, mustache, backpack, headphones, cape, medal, swimring, wings, ukulele, balloon, jetpack, snowboard, sash, banner, rosette):
+for make in (scarf, bowtie, specs, mustache, backpack, headphones, cape, medal, swimring, wings, ukulele, balloon, jetpack, snowboard, sash, banner, rosette, bib, sportshades, whistle, towel, skis, titlebelt):
     make()
 out = os.path.abspath(sys.argv[sys.argv.index("--") + 1])
 os.makedirs(os.path.dirname(out), exist_ok=True)

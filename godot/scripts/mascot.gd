@@ -21,13 +21,21 @@ const SKINS := {
 	"toucan": "res://assets/characters/mascot/skins/toucan",
 	"diver": "res://assets/characters/mascot/skins/diver",
 	"cactus": "res://assets/characters/mascot/skins/cactus",
+	"racer": "res://assets/characters/mascot/skins/racer",
+	"boxer": "res://assets/characters/mascot/skins/boxer",
+	"dojo": "res://assets/characters/mascot/skins/dojo",
+	"downhill": "res://assets/characters/mascot/skins/downhill",
+	"fencer": "res://assets/characters/mascot/skins/fencer",
+	"keeper": "res://assets/characters/mascot/skins/keeper",
+	"mask": "res://assets/characters/mascot/skins/mask",
+	"titan": "res://assets/characters/mascot/skins/titan",
 }
 const LOOPS: Array[String] = ["Idle", "LookAround", "Walk", "Run", "Fall", "Wave", "Victory", "Dance", "Hold", "Tumble", "Slide", "Ready", "Stretch", "Worry", "Float", "Reach", "Hoist", "Twirl", "Flex", "Backflip", "Drums", "Nap", "Giggle", "Rocket"]
 
 ## Use the detailed model (menus, podium). Off: the light model for gameplay.
 @export var high_quality := true
 @export var autoplay := "Idle"
-@export_enum("orange", "dino", "shark", "octopus", "axolotl", "bumble", "toadstool", "toucan", "diver", "cactus", "peacock") var skin := "orange"
+@export_enum("orange", "dino", "shark", "octopus", "axolotl", "bumble", "toadstool", "toucan", "diver", "cactus", "peacock", "racer", "boxer", "dojo", "downhill", "fencer", "keeper", "mask", "titan") var skin := "orange"
 
 var player: AnimationPlayer
 var skeleton: Skeleton3D

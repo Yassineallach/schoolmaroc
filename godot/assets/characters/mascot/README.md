@@ -26,7 +26,6 @@ m.play("Land", "Idle")   # play once, then return to Idle
 | Skin | Files in `skins/` | Triangles (HQ / mobile) |
 | --- | --- | --- |
 | `dino` | `dino_skin.blend`, `dino_hq.glb`, `dino_mobile.glb`, `renders/` | 43k / 7k |
-
 | `shark` | `shark_{hq,mobile}.{glb,png}` | 26k / 5.4k |
 | `octopus` | same pattern | 25k / 5.0k |
 | `axolotl` | same pattern | 30k / 6.8k |
@@ -35,8 +34,11 @@ m.play("Land", "Idle")   # play once, then return to Idle
 | `toucan` | same pattern | 27k / 5.7k |
 | `diver` | same pattern | 33k / 7.9k |
 | `cactus` | same pattern | 30k / 7.6k |
+| `popcorn`, `yeti`, `peacock` | same pattern | up to 40k / 7k to 10k |
+| `racer`, `boxer`, `dojo`, `downhill`, `fencer`, `keeper`, `mask`, `titan` | same pattern | 21k to 29k / 5.0k to 6.7k |
 
-The eight costumes are built by `tools/blender/costumes.py` with the parts in `tools/blender/costume_kit.py`. They share the
+The sports line in the last row is built by `tools/blender/sports.py`, the others by `tools/blender/costumes.py`, both with the parts in
+`tools/blender/costume_kit.py`. They share the
 dinosaur's body, skeleton and clips, so their GLBs hold only the mesh. The picture's alpha says which places take the player's
 colour (255) and which keep their own (0). Keep `process/fix_alpha_border=false` in their import settings, or Godot repaints
 those places. `LOOSE` in `scripts/mascot_model.gd` lists the bones that swing.
