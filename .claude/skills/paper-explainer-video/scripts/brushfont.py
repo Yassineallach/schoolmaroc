@@ -147,12 +147,14 @@ def _glyph(ch, size):
         a = a.copy(); a[y0:y0 + b.shape[0], x0:x0 + w] = np.maximum(a[y0:y0 + b.shape[0], x0:x0 + w], b)
         return a, adv, pad
     if '0' <= ch <= '9':
-        from PIL import ImageDraw, ImageFilter
-        f = ImageFont.truetype(DIGITS, int(0.98 * size)); pad = size // 2
-        im = Image.new('L', (int(f.getlength(ch)) + 2 * pad, 2 * size), 0)
-        ImageDraw.Draw(im).text((pad, int(1.4 * size)), ch, font=f, fill=255, anchor='ls')
-        im = im.filter(ImageFilter.MaxFilter(max(1, size // 70) * 2 + 1))
-        return np.asarray(im).copy(), f.getlength(ch) + 0.03 * size, pad
+        from PIL import ImageDraw
+        q = 3; f = ImageFont.truetype(DIGITS, int(0.98 * size * q)); pad = size // 2; r = max(1, round(size * q / 75))   # drawn 3 times larger, so the thickened edge stays smooth
+        w = int(f.getlength(ch) / q) + 2 * pad
+        im = Image.new('L', (w * q, 2 * size * q), 0)
+        ImageDraw.Draw(im).text((pad * q, int(1.4 * size) * q), ch, font=f, fill=255, anchor='ls')
+        yy, xx = np.mgrid[-r:r + 1, -r:r + 1]
+        im = Image.fromarray(ndi.grey_dilation(np.asarray(im), footprint=xx ** 2 + yy ** 2 <= r * r))
+        return np.asarray(im.resize((w, 2 * size), Image.LANCZOS)).copy(), f.getlength(ch) / q + 0.03 * size, pad
     if ch in '’\'é':                      # the brush's short bar, turned: an apostrophe, an acute accent
         b = Image.fromarray(np.pad(_crop(_n(size)[1]), size // 3))
         up = ch == 'é'
