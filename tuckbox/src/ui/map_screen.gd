@@ -29,6 +29,7 @@ func _ready() -> void:
 	_line = Kit.label("", 26)
 	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_plate = Kit.plate([_title, _line])
+	_map.calm = Progress.calm
 	_map.show_map()
 	for box: int in _map.spots:
 		_doors[box] = _make_door(box)
@@ -40,6 +41,7 @@ func _ready() -> void:
 	for button in [_play, _menu, _back]:
 		add_child(button)
 	resized.connect(_layout)
+	Juice.breathe(_play)
 	_go_to_start()
 	refresh()
 	_play.grab_focus.call_deferred(true)
@@ -166,8 +168,20 @@ func _make_door(box: int) -> Button:
 	door.pressed.connect(func() -> void:
 		if not _swiped:
 			_enter(box))
+	door.gui_input.connect(func(event: InputEvent) -> void:
+		if door.disabled and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed and not _swiped:
+			_refuse(box))
 	add_child(door)
 	return door
+
+
+## It is locked, and it says so.
+func _refuse(box: int) -> void:
+	if paused or board.is_animating():
+		return
+	_map.rattle(box)
+	Sound.play("locked", -6.0)
+	Progress.buzz(8, 0.25)
 
 
 ## Keep the buttons over what the board has just drawn: the worlds when out on the
@@ -195,7 +209,7 @@ func _pad_button(button: JoyButton, echo: bool) -> bool:
 			elif _map.is_open(_map.box_for(spot.x, spot.y)):
 				_enter(_map.box_for(spot.x, spot.y))
 			else:
-				Sound.play("bump", -8.0)
+				_refuse(_map.box_for(spot.x, spot.y))
 		JOY_BUTTON_B: leave_world()
 	return false
 
@@ -224,7 +238,10 @@ func _press(d: int, fresh := true) -> void:
 	if outcome == null:
 		if fresh:
 			board.bump(d)
-			Sound.play("bump", -8.0)
+			if b > 0:
+				_refuse(b)
+			else:
+				Sound.play("bump", -8.0)
 		_describe()
 		return
 	board.play(outcome, d)

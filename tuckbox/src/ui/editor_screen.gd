@@ -84,6 +84,7 @@ func _ready() -> void:
 
 func refresh() -> void:
 	_board.shapes = Progress.shapes
+	_board.calm = Progress.calm
 	_changed()
 	_layout()
 
@@ -94,6 +95,7 @@ func _tile(what: String, spoken: String, action: Callable) -> Button:
 	b.tooltip_text = spoken
 	b.accessibility_name = spoken
 	b.toggle_mode = true
+	Juice.button(b)
 	b.pressed.connect(func() -> void:
 		Sound.play("tap", -4.0)
 		action.call())
@@ -241,6 +243,8 @@ func _on_touched(at: Vector2i, first: bool) -> void:
 		_say(words)
 	Sound.play("push" if first else "step", -8.0)
 	_changed()
+	if draft.to_text(id) != was:
+		_board.set_down(at, first)
 
 
 ## Do what the chosen tool does to a cell. Returns something to say about it, or "".
@@ -328,6 +332,8 @@ func _try() -> void:
 	var wrong := ready_to_play.trouble()
 	if wrong != "":
 		_say(wrong)
+		Sound.play("nope", -8.0)
+		Juice.refuse(_plate)
 		return
 	Mine.keep(id, ready_to_play.to_text(id))
 	try_wanted.emit(id)
@@ -377,6 +383,7 @@ func _make_sheet() -> void:
 		b.custom_minimum_size.y = Kit.TOUCH
 		b.set_meta("rule", rule)
 		MenuOverlay.dress_switch(b)
+		Juice.button(b)
 		b.add_theme_font_size_override("font_size", 26)
 		b.toggled.connect(func(on: bool) -> void:
 			_remember()
@@ -402,6 +409,7 @@ func _open_sheet() -> void:
 	_shade.show()
 	_sheet.show()
 	_layout()
+	Juice.pop_in(_sheet, 0.0, 0.9)
 	_sheet.get_child(0).get_child(-1).grab_focus.call_deferred(true)
 
 

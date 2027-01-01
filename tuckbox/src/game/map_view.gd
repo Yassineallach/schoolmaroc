@@ -23,6 +23,12 @@ const BIG_EXTRAS: Array[Vector2i] = [Vector2i(5, 13), Vector2i(6, 13), Vector2i(
 
 const DETAIL := 24.0  # cells smaller than this are drawn plainly, to keep the outer view cheap
 
+const WAIT := 0.5  # after coming back to the map, before it shows what is new there
+const RATTLE := 0.34  # a padlock before it gives
+const MOST_NEWS := 8  # more than this at once is a setting, not something the player did
+
+static var _seen_open := {}  # spot -> whether the player has seen it open
+static var _seen_solved := {}
 static var _paths := {}  # world and level -> the level its path starts from
 
 var next := Vector2i(-1, -1)  # the level Play leads to
@@ -36,7 +42,12 @@ var _middle := 4.5  # the column the outer view is centred on
 var _big_middle := Vector2.ONE * BIG * 0.5  # the same inside a big room
 var _marks := Control.new()  # ticks and rings, above the previews
 var _ticks: Array[Rect2] = []
+var _tick_sizes: Array[float] = []
 var _ring := Rect2()
+var _news := {}  # box -> how long its padlock has been giving way. Until then it still looks shut
+var _new_ticks := {}  # box -> how long ago it was ticked
+var _rattles := {}  # box -> from 1 down to 0
+var _news_wait := WAIT
 
 
 func _ready() -> void:
@@ -45,6 +56,7 @@ func _ready() -> void:
 	_marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_marks.draw.connect(_draw_marks)
 	add_child(_marks)
+	move_child(sparks, -1)
 
 
 static func across() -> int:
@@ -172,7 +184,113 @@ func read_progress() -> void:
 		_open[box] = Catalog.is_world_open(spot.x) if spot.y < 0 else Catalog.is_level_open(spot.x, spot.y)
 		if spot.y >= 0 and Progress.is_solved(Catalog.levels(spot.x)[spot.y].id):
 			_solved[box] = true
+	_find_news()
 	queue_redraw()
+
+
+## What has opened or been solved since the player last saw it.
+func _find_news() -> void:
+	_news.clear()
+	_news_wait = WAIT
+	for box: int in _new_ticks.keys():
+		if calm or not _solved.has(box):
+			_new_ticks.erase(box)
+	if not calm and not _seen_open.is_empty():
+		for box: int in spots:
+			if _open[box] and not _seen_open.get(spots[box], false):
+				_news[box] = 0.0
+			if _solved.has(box) and not _seen_solved.has(spots[box]):
+				_new_ticks[box] = -WAIT
+		if _news.size() > MOST_NEWS:
+			_news.clear()
+		if _new_ticks.size() > MOST_NEWS:
+			_new_ticks.clear()
+	_seen_solved.clear()
+	for box: int in spots:
+		_seen_open[spots[box]] = _open[box] and not _news.has(box)
+		if _solved.has(box):
+			_seen_solved[spots[box]] = true
+
+
+## Take everything there is for seen, so that what the first puzzle of a visit opens is news.
+static func take_as_seen() -> void:
+	for w in Catalog.WORLDS.size():
+		_seen_open[Vector2i(w, -1)] = Catalog.is_world_open(w)
+		for i in Catalog.levels(w).size():
+			_seen_open[Vector2i(w, i)] = Catalog.is_level_open(w, i)
+			if Progress.is_solved(Catalog.levels(w)[i].id):
+				_seen_solved[Vector2i(w, i)] = true
+
+
+func _looks_open(box: int) -> bool:
+	return _open[box] and not _news.has(box)
+
+
+## It does not open.
+func rattle(box: int) -> void:
+	if calm:
+		return
+	_rattles[box] = 1.0
+	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	super(delta)
+	if not is_visible_in_tree():
+		return
+	for box: int in _rattles.keys():
+		_rattles[box] -= delta / 0.3
+		if _rattles[box] <= 0.0:
+			_rattles.erase(box)
+		queue_redraw()
+	for box: int in _new_ticks.keys():
+		_new_ticks[box] += delta
+		if _new_ticks[box] > 0.4:
+			_new_ticks.erase(box)
+		queue_redraw()
+	if _news.is_empty() or is_animating():
+		return
+	_news_wait -= delta
+	if _news_wait > 0.0:
+		return
+	for box: int in _news:  # one after the other, and only where the player can see it
+		if not _in_view(box):
+			continue
+		_news[box] += delta
+		if _news[box] >= RATTLE:
+			_give_way(box)
+		queue_redraw()
+		return
+
+
+func _in_view(box: int) -> bool:
+	if not box_rects.has(box) or (spots[box].y < 0) != (world_here() < 0):
+		return false
+	var rect: Rect2 = box_rects[box]
+	return rect.size.x > 30.0 and Rect2(Vector2.ZERO, size).has_point(rect.get_center())
+
+
+func _give_way(box: int) -> void:
+	_news.erase(box)
+	_news_wait = 0.12
+	_seen_open[spots[box]] = true
+	_across = false
+	jolt(box, 0.22)
+	_glows[box] = 1.0
+	var at := puzzle.pos[box]
+	var middle := Vector2(at.y, at.z) + Vector2.ONE * 0.5
+	var color := Catalog.color(spots[box].x)
+	sparks.burst(at.x, middle, 12, 0.12, 3.6, [color.lightened(0.2), color, Palette.BONE])
+	sparks.ring(at.x, middle, 0.9, 0.9, Palette.BONE)
+	Sound.play("open", -5.0)
+	Progress.buzz(20)
+
+
+## How far to the side a padlock is right now, as a part of its box.
+func _shaken(box: int) -> float:
+	if _news.has(box) and _news[box] > 0.0:
+		return sin(_news[box] / RATTLE * TAU * 3.0) * 0.06
+	return sin(_rattles[box] * TAU * 2.0) * 0.07 * _rattles[box] if _rattles.has(box) else 0.0
 
 
 func box_for(w: int, i := -1) -> int:
@@ -264,6 +382,8 @@ func prepare_previews() -> void:
 		view.show_puzzle(LevelFile.build(Catalog.levels(here)[i]))
 		_previews[box] = view
 	move_child(_marks, -1)
+	if sparks:
+		move_child(sparks, -1)
 
 
 func forget_previews() -> void:
@@ -276,6 +396,7 @@ func forget_previews() -> void:
 func _draw() -> void:
 	box_rects.clear()
 	_ticks.clear()
+	_tick_sizes.clear()
 	_ring = Rect2()
 	super()
 	_marks.queue_redraw()
@@ -289,6 +410,7 @@ func _show_preview(b: int, rect: Rect2) -> void:
 	var view: BoardView = _previews.get(b)
 	if view == null:
 		return
+	rect = _bend * rect
 	view.visible = rect.size.x > 26.0
 	view.modulate.a = clampf((rect.size.x - 26.0) / 30.0, 0.0, 1.0)
 	view.scale = rect.size / view.size
@@ -326,17 +448,17 @@ func _draw_markings(r: int, origin: Vector2, cell: float) -> void:
 			var from := comes_after(world, i)
 			if from >= 0:
 				var side := Catalog.is_side(world, i)
-				_draw_path(Vector2(cell_of_level(world, from)) + half, Vector2(cell_of_level(world, i)) + half, origin, cell, _room_color(r), is_open(box_for(world, i)), not side)
+				_draw_path(Vector2(cell_of_level(world, from)) + half, Vector2(cell_of_level(world, i)) + half, origin, cell, _room_color(r), _looks_open(box_for(world, i)), not side)
 		return
 	for w in Catalog.WORLDS.size() - 1:
-		_draw_path(Vector2(cell_of_world(w)) + half, Vector2(cell_of_world(w + 1)) + half, origin, cell, Palette.WOOD, is_open(box_for(w + 1)), true)
+		_draw_path(Vector2(cell_of_world(w)) + half, Vector2(cell_of_world(w + 1)) + half, origin, cell, Palette.WOOD, _looks_open(box_for(w + 1)), true)
 	if cell < 30.0 or cell > 260.0:
 		return
 	var font_size := int(cell * 0.255)
 	for w in Catalog.WORLDS.size():
 		var at := cell_of_world(w)
 		var y := at.y - 0.16 if at.y < 3 else at.y + 1.3
-		var ink := Palette.BONE if is_open(box_for(w)) else Color(Palette.BONE, 0.55)
+		var ink := Palette.BONE if _looks_open(box_for(w)) else Color(Palette.BONE, 0.55)
 		draw_string(Kit.DISPLAY, origin + Vector2(at.x - 0.5, y) * cell, Catalog.WORLDS[w].name, HORIZONTAL_ALIGNMENT_CENTER, cell * 2.0, font_size, ink)
 
 
@@ -357,11 +479,11 @@ func _draw_container(b: int, rect: Rect2, color: Color, depth: int, mirror: bool
 	super(b, rect, color, depth, mirror)
 	if not _seen_from_outside(rect.size.x) or rect.size.x < 20.0:
 		return
-	if not is_open(b):
+	if not _looks_open(b):
 		draw_rect(rect, Color(Palette.deep(Palette.WOOD), 0.72))
-		_draw_padlock(rect, Color(Palette.BONE, 0.75))
+		_draw_padlock(Rect2(rect.position + Vector2(_shaken(b) * rect.size.x, 0), rect.size), Color(Palette.BONE, 0.75))
 	elif spots[b].x == next.x:
-		_ring = rect
+		_ring = _bend * rect
 
 
 func _draw_rim(rect: Rect2, color: Color) -> void:
@@ -376,18 +498,24 @@ func _draw_wall_block(b: int, rect: Rect2, color: Color) -> void:
 		return
 	var s := rect.size.x
 	var edge := Palette.PLAYER if _is_branch(b) else color
-	if not is_open(b):
+	if not _looks_open(b):
 		_round(rect.grow(-s * 0.05), edge.darkened(0.45), s * 0.1)
 		_round(rect.grow(-s * 0.12), Palette.deep(color, 0.12), s * 0.06)
 		if s > 24.0:
-			_draw_padlock(rect, Color(edge.lerp(Palette.BONE, 0.3), 0.7))
+			_draw_padlock(Rect2(rect.position + Vector2(_shaken(b) * s, 0), rect.size), Color(edge.lerp(Palette.BONE, 0.3), 0.7))
 		return
 	_solid(rect, edge)
 	_show_preview(b, Rect2(rect.position + Vector2(0.09, 0.06) * s, Vector2.ONE * s * 0.82))
 	if spots[b] == next:
-		_ring = rect
+		_ring = _bend * rect
 	if _solved.has(b):
-		_ticks.push_back(rect)
+		var k := 1.0
+		if _new_ticks.has(b):  # stamped on
+			var t := clampf(_new_ticks[b] / 0.3, 0.0, 1.0) - 1.0
+			k = 1.0 + 2.7 * t * t * t + 1.7 * t * t
+		if k > 0.02:
+			_ticks.push_back(_bend * rect)
+			_tick_sizes.push_back(k)
 
 
 ## An extra off to the side of the main path has a red edge.
@@ -413,7 +541,7 @@ func _draw_room(r: int, origin: Vector2, cell: float, depth: int, mirror: bool) 
 			draw_rect(Rect2(origin + Vector2(across_it, along) * cell, Vector2(1, door) * cell), color)
 	_draw_markings(r, origin, cell)
 	_draw_chips(r, origin, cell, mirror)
-	if _open[box_for(r - 1)]:
+	if _looks_open(box_for(r - 1)):
 		for i in Catalog.levels(r - 1).size():
 			var b := box_for(r - 1, i)
 			var lid := Rect2(origin + Vector2(cell_of_level(r - 1, i)) * cell, Vector2.ONE * cell)
@@ -428,10 +556,14 @@ func _draw_room(r: int, origin: Vector2, cell: float, depth: int, mirror: bool) 
 
 func _draw_marks() -> void:
 	if _ring.has_area():
-		_marks.draw_rect(_ring.grow(_ring.size.x * 0.02), Palette.BONE, false, maxf(2.0, _ring.size.x * 0.055))
-	for rect in _ticks:
-		var s := rect.size.x
-		var c := rect.position + Vector2(0.83, 0.77) * s
+		var out := 0.02
+		if _beat < BEAT_TIME:  # it breathes now and then, together with the player
+			out += 0.05 * sin(PI * _beat / BEAT_TIME)
+		_marks.draw_rect(_ring.grow(_ring.size.x * out), Palette.BONE, false, maxf(2.0, _ring.size.x * 0.055))
+	for i in _ticks.size():
+		var s := _ticks[i].size.x
+		var c := _ticks[i].position + Vector2(0.83, 0.77) * s
+		s *= _tick_sizes[i]
 		var k := s * 0.09
 		_marks.draw_circle(c, s * 0.16, Palette.INK, true, -1.0, true)
 		_marks.draw_polyline(PackedVector2Array([c + Vector2(-0.8, 0.0) * k, c + Vector2(-0.2, 0.6) * k, c + Vector2(0.9, -0.7) * k]), Palette.STAR, k * 0.45, true)

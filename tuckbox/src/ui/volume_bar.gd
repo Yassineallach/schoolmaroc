@@ -5,6 +5,8 @@ extends HSlider
 const KNOB := Vector2(44, 46)
 const TRACK := 56.0
 
+var _grip := 0.0  # how firmly the knob is held
+
 
 static func make(level: float, spoken: String, steps := 10) -> VolumeBar:
 	var bar := VolumeBar.new()
@@ -21,7 +23,17 @@ static func make(level: float, spoken: String, steps := 10) -> VolumeBar:
 		bar.add_theme_icon_override(part, clear)
 	for part in ["slider", "grabber_area", "grabber_area_highlight"]:
 		bar.add_theme_stylebox_override(part, StyleBoxEmpty.new())
+	bar.drag_started.connect(bar._hold.bind(1.0, 0.08))
+	bar.drag_ended.connect(func(_changed: bool) -> void: bar._hold(0.0, 0.3))
 	return bar
+
+
+func _hold(to: float, sec: float) -> void:
+	if Progress.calm:
+		return
+	create_tween().tween_method(func(g: float) -> void:
+		_grip = g
+		queue_redraw(), _grip, to, sec).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _draw() -> void:
@@ -30,7 +42,7 @@ func _draw() -> void:
 	var knob := Rect2(Vector2(6.0 + (size.x - KNOB.x - 12.0) * ratio, track.position.y + 5.0), KNOB)
 	if value > 0.0:
 		draw_style_box(_strip(Palette.GREEN), Rect2(track.position, Vector2(knob.end.x + 6.0, TRACK)))
-	draw_style_box(Kit.block(Palette.BONE, true), knob)
+	draw_style_box(Kit.block(Palette.BONE, true), knob.grow(_grip * 5.0))
 	if has_focus(true):
 		draw_style_box(Kit.focus_ring(), track)
 

@@ -20,9 +20,9 @@ func _letter(c: String, at: Vector2, cell: float, color: Color) -> void:
 			break
 	var k := wanted / font_size
 	var wide := Kit.DISPLAY.get_string_size(c, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	draw_set_transform(at + Vector2.ONE * cell * 0.5, 0.0, Vector2.ONE * k)
+	draw_set_transform_matrix(_bend * Transform2D(0.0, Vector2.ONE * k, 0.0, at + Vector2.ONE * cell * 0.5))
 	draw_string(Kit.DISPLAY, Vector2(-wide * 0.5, font_size * (0.55 if c == "*" else 0.34)), c, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
-	draw_set_transform(Vector2.ZERO)
+	draw_set_transform_matrix(_bend)
 
 
 func _outside_color() -> Color:
@@ -80,8 +80,8 @@ func _draw_rim(rect: Rect2, color: Color) -> void:
 
 
 ## Brackets close round what is in its place.
-func _draw_covered(at: Vector2, cell: float) -> void:
+func _draw_covered(at: Vector2, cell: float, out: float) -> void:
 	if not _seen_from_outside(cell):
 		return
-	_letter("[", at - Vector2(cell * 0.38, 0), cell, Palette.BONE)
-	_letter("]", at + Vector2(cell * 0.38, 0), cell, Palette.BONE)
+	_letter("[", at - Vector2(cell * 0.38 + out, 0), cell, Palette.BONE)
+	_letter("]", at + Vector2(cell * 0.38 + out, 0), cell, Palette.BONE)

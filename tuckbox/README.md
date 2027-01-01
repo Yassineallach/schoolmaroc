@@ -60,10 +60,14 @@ real minutes without a single ad, at a game speed of 100, and counts the request
 
     godot --headless --fixed-fps 60 --path . --script tests/monkey.gd -- 7 60 all
     xvfb-run godot --path . --script tests/smooth.gd -- 0 9
+    xvfb-run godot --path . --script tests/juice.gd
+    xvfb-run godot --path . --script tests/speed.gd -- push-1 nuts-20
 
 The first presses, swipes and types at random for 60 seconds, always the same way for the same number (7), and says what went wrong
 and what led to it. `fresh`, `ending` and `maker` start it elsewhere, `ads` adds made-up ads that end in every way there is. The second plays every solution forwards and back
 and compares the pictures at both ends of every move, to catch jumps. It does part 0 of 9.
+The third checks the squashing, flying and sounding: that it shows, ends, never holds the player up, and is gone with "Less movement".
+The fourth measures how long a picture takes in the levels it is given, and looks for objects left behind.
 
 ## Build for Android
 

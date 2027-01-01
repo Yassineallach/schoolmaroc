@@ -29,6 +29,18 @@ func _outside_color() -> Color:
 	return PAPER
 
 
+func _shine() -> Color:
+	return LEAD
+
+
+func _glow() -> Color:
+	return PAPER
+
+
+func _shade() -> Color:
+	return PAPER
+
+
 func _draw_offcuts() -> void:
 	pass
 
@@ -134,6 +146,6 @@ func _draw_goal(goal: Puzzle.Goal, at: Vector2, cell: float, _ground: Color) -> 
 		_stroke(at + Vector2(0.42, 0.64) * cell, at + Vector2(0.58, 0.64) * cell, wide, 1)
 
 
-func _draw_covered(at: Vector2, cell: float) -> void:
+func _draw_covered(at: Vector2, cell: float, out: float) -> void:
 	if cell >= 8.0 and _seen_from_outside(cell):
-		_outline(Rect2(at, Vector2(cell, cell)).grow(cell * 0.01), maxf(1.0, cell * 0.06), 11)
+		_outline(Rect2(at, Vector2(cell, cell)).grow(cell * 0.01 + out), maxf(1.0, cell * 0.06), 11)

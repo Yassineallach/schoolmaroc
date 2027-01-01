@@ -25,6 +25,10 @@ func _outside_color() -> Color:
 	return LINE
 
 
+func _paints() -> Array[Color]:
+	return [_paint("player"), _paint("crate"), _paint("A"), _paint("B")]
+
+
 func _draw_offcuts() -> void:
 	pass
 
@@ -82,6 +86,6 @@ func _draw_goal(goal: Puzzle.Goal, at: Vector2, cell: float, _ground: Color) -> 
 			draw_rect(Rect2(at + Vector2(0.5 + side * 0.13 - 0.04, 0.42) * cell, Vector2(0.08, 0.16) * cell), color)
 
 
-func _draw_covered(at: Vector2, cell: float) -> void:
+func _draw_covered(at: Vector2, cell: float, out: float) -> void:
 	if _seen_from_outside(cell):
-		draw_rect(Rect2(at, Vector2(cell, cell)), Color.WHITE, false, maxf(1.0, cell * 0.05))
+		draw_rect(Rect2(at, Vector2(cell, cell)).grow(out), Color.WHITE, false, maxf(1.0, cell * 0.05))

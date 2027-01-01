@@ -20,6 +20,7 @@ func _ready() -> void:
 	toast.place = func() -> Vector3: return _screen.free_spot()
 	add_child(toast)
 	Achievements.review()
+	MapView.take_as_seen()
 	var held := Progress.held_level()
 	for w in Catalog.WORLDS.size():
 		for i in Catalog.levels(w).size():
@@ -92,6 +93,8 @@ func _go_back() -> void:
 func _open_map(start: Vector2i, outward: bool) -> void:
 	if _screen is GameScreen:
 		_screen.hold_place()
+	if outward:
+		Sound.play("exit", -7.0)
 	var map := MapScreen.new()
 	map.start = start
 	map.level_chosen.connect(_open_game)
@@ -105,7 +108,9 @@ func _open_game(world: int, index: int, from: Rect2) -> void:
 	game.index = index
 	game.menu_wanted.connect(_open_menu)
 	game.levels_wanted.connect(func() -> void: _open_map(Vector2i(game.world, game.index), true))
-	game.next_wanted.connect(func(w: int, i: int) -> void: _open_game(w, i, Rect2()))
+	game.next_wanted.connect(func(w: int, i: int) -> void:
+		Sound.play("enter", -5.0)
+		_open_game(w, i, Rect2()))
 	game.ending_wanted.connect(_open_ending)
 	_show(game, from, false)
 
@@ -180,7 +185,7 @@ func _way_out() -> String:
 func _close_menu() -> void:
 	if _menu == null:
 		return  # two ways of closing it, both at once
-	_menu.queue_free()
+	_menu.leave()
 	_menu = null
 	Sound.set_aside("")
 	_screen.paused = false

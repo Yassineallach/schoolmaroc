@@ -24,6 +24,25 @@ func _ready() -> void:
 	add_child(_panel)
 	_fill()
 	resized.connect(_place)
+	modulate.a = 0.0
+	create_tween().tween_property(self, "modulate:a", 1.0, 0.12)
+	Juice.pop_in(_panel, 0.0, 0.9)
+	Sound.play("sheet", -6.0)
+
+
+## Goes away by itself. Whatever lies below can be used at once.
+func leave() -> void:
+	mouse_filter = MOUSE_FILTER_IGNORE
+	mouse_behavior_recursive = MOUSE_BEHAVIOR_DISABLED
+	focus_behavior_recursive = FOCUS_BEHAVIOR_DISABLED
+	set_process(false)
+	Sound.play("sheet_away", -8.0)
+	var tween := create_tween().set_parallel()
+	tween.tween_property(self, "modulate:a", 0.0, 0.11)
+	if not Progress.calm:
+		_panel.offset_transform_enabled = true
+		tween.tween_property(_panel, "offset_transform_scale", Vector2.ONE * 0.94, 0.11).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.chain().tween_callback(queue_free)
 
 
 func _draw() -> void:
@@ -126,7 +145,8 @@ func _process(_delta: float) -> void:
 func _ask_for_quiet() -> void:
 	Ads.watch("quiet_hour", Callable(), func() -> void:
 		if Ads.quiet_left() <= 0.0:
-			_quiet_words.text = "The ad did not play to its end, so nothing has changed.")
+			_quiet_words.text = "The ad did not play to its end, so nothing has changed."
+			Juice.refuse(_quiet_words))
 
 
 ## Taking the focus scrolls to it before the list has its size.
@@ -147,6 +167,7 @@ func _column(parent: Control) -> VBoxContainer:
 func _turn_to(page: String) -> void:
 	_page = page
 	_fill()
+	Juice.slide_in(_panel.get_child(0), Vector2(-36 if page == "" else 36, 0))
 
 
 ## One page back. False when there is none and the menu may close.
@@ -267,6 +288,7 @@ func _switch(text: String, key: String, after := Callable()) -> Button:
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.custom_minimum_size.y = Kit.TOUCH
 	dress_switch(b)
+	Juice.button(b)
 	b.toggled.connect(func(on: bool) -> void:
 		Progress.set(key, on)
 		Progress.save()
@@ -283,17 +305,26 @@ static func dress_switch(b: Button) -> void:
 	for state in ["normal", "hover", "pressed", "hover_pressed"]:
 		b.add_theme_stylebox_override(state, flat)
 	b.add_theme_color_override("font_pressed_color", Palette.INK)
+	b.toggled.connect(func(on: bool) -> void:  # the knob runs over, and a little too far
+		if Progress.calm or not b.is_inside_tree():
+			return
+		var tween := b.create_tween()
+		tween.tween_method(func(at: float) -> void:
+			b.set_meta("knob", at)
+			b.queue_redraw(), 0.0 if on else 1.0, 1.0 if on else 0.0, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tween.tween_callback(b.remove_meta.bind("knob")))
 	b.draw.connect(func() -> void:
 		var track := Rect2(b.size.x - 118.0, b.size.y * 0.5 - 28.0, 106.0, 56.0)
 		var on := b.button_pressed
-		b.draw_style_box(_track_style(on), track)
-		var knob := Rect2(track.position + Vector2(56.0 if on else 6.0, 5.0), Vector2(44, 46))
+		var at: float = b.get_meta("knob", 1.0 if on else 0.0)
+		b.draw_style_box(_track_style(at), track)
+		var knob := Rect2(track.position + Vector2(lerpf(6.0, 56.0, at), 5.0), Vector2(44, 46))
 		b.draw_style_box(Kit.block(Palette.BONE, true), knob))
 
 
-static func _track_style(on: bool) -> StyleBoxFlat:
+static func _track_style(on: float) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
-	s.bg_color = Palette.GREEN if on else Palette.INK_SOFT
+	s.bg_color = Palette.INK_SOFT.lerp(Palette.GREEN, clampf(on, 0.0, 1.0))
 	s.set_corner_radius_all(14)
 	return s
 

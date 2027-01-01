@@ -28,6 +28,7 @@ func show_draft(p: Puzzle, which: int) -> void:
 	if p.boxes.is_empty() or p.boxes[p.who[0]].kind != Puzzle.Kind.PLAYER and not p.boxes[p.who[0]].eyes:
 		p.who = PackedInt32Array([-1, -1])
 	scheme = Catalog.scheme_of(p.id)
+	_jolts.clear()  # they go by number, and the numbers have changed
 	for cache: Dictionary in [_crops, _mirrors, _dug, _solids]:
 		cache.clear()
 	queue_redraw()
@@ -53,9 +54,21 @@ func _is_outermost(_r: int) -> bool:
 func _draw() -> void:
 	if puzzle == null:
 		return
+	_rooms_at.clear()
 	_draw_room(room, _origin(), _cell(), 0, false)
 	if _cursor.x >= 0 and has_focus(true):
 		_draw_ring(Vector3(_cursor.x, _cursor.y, 1.0), _origin(), _cell())
+
+
+## Something has been put down here, or taken away.
+func set_down(cell: Vector2i, first: bool) -> void:
+	if calm:
+		return
+	var b := puzzle.box_at(room, cell.x, cell.y)
+	if b >= 0:
+		jolt(b, 0.18)
+	var paint := _box_color(b) if b >= 0 else _room_color(room)
+	sparks.burst(room, Vector2(cell) + Vector2.ONE * 0.5, 6 if first else 3, 0.08, 2.4, [paint.lightened(0.2), paint.darkened(0.15)])
 
 
 func cell_at(point: Vector2) -> Vector2i:

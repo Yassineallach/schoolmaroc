@@ -15,6 +15,13 @@ const MIN_ROOM_PX := 5.0
 const MAX_DEPTH := 14
 const MAX_CLIMB := 4  # each level is 5 to 7 times bigger, and floats run out
 const CHIP_TIME := 0.8
+const JOLT_TIME := 0.3
+const COVER_TIME := 0.3  # a goal closing round what has come to it
+const KICK_TIME := 0.32
+const BEAT_TIME := 1.1
+const CROUCH := 0.1  # before a jump for joy
+const HOP := 0.34
+const SMEAR := 0.4  # how far behind the trail of a move is, as a part of the move
 
 
 ## A splinter of paint left where a box has just been.
@@ -24,6 +31,14 @@ class Chip:
 	var drift: Vector2
 	var side: float
 	var color: Color
+	var age := 0.0
+
+
+## A box giving way for a moment and springing back.
+class Jolt:
+	var across: bool  # squashed from left and right, not from above and below
+	var strength: float
+	var lean: Vector2  # what it is pressed against, or zero
 	var age := 0.0
 
 
@@ -68,6 +83,28 @@ var _blink := 0.0
 var _blink_wait := 3.0
 var _happy := 0.0
 var _chips: Array[Chip] = []
+var _spare: Array[Chip] = []  # to be used again
+var sparks: Sparks  # what flies above the boxes. Previews have none
+var fresh := 0  # goals that were covered by the last step
+var _covered := {}  # the goals that are, as (room, x, y)
+var _rooms_at := {}  # room -> x, y and cell size as last drawn, and its width if in a mirror
+var _bend := Transform2D.IDENTITY  # of the box being drawn, and the boxes round it
+var _jolts := {}  # box -> Jolt
+var _glows := {}  # box -> from 1 down to 0
+var _gives := {}  # box -> how much it is squashed half way through the move
+var _lands := {}  # box -> how hard it arrives
+var _across := false  # the move goes left or right
+var _rewinding := false
+var _outcome: Puzzle.Outcome  # of the move that is being shown
+var _closing := {}  # goal -> how long ago it began to close. Below zero it still waits
+var _kick := Vector2.ZERO  # the whole view, for the few big moments
+var _kick_age := KICK_TIME
+var _party := INF  # how long ago it was solved
+var _hops := 0
+var _beat := BEAT_TIME
+var _blinks := 0
+var _ring_age := 1.0
+var _no := 0.0  # shaking its head
 var _style := StyleBoxFlat.new()
 
 
@@ -75,6 +112,12 @@ func _ready() -> void:
 	clip_contents = true
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_style.anti_aliasing_size = 0.75
+	if not preview:
+		sparks = Sparks.new()
+		sparks.where = func(r: int) -> Vector4: return _rooms_at.get(r, Vector4.ZERO)
+		sparks.light = _shine()
+		sparks.ink = _shade()
+		add_child(sparks)
 	set_process(not preview)
 
 
@@ -93,7 +136,26 @@ func show_puzzle(p: Puzzle) -> void:
 	_flash = 0.0
 	_look = Vector2.ZERO
 	_chips.clear()
+	_still()
+	_covered = _covered_now()
 	queue_redraw()
+
+
+## Nothing gives, flies or shakes any more.
+func _still() -> void:
+	_bend = Transform2D.IDENTITY
+	_outcome = null
+	_rewinding = false
+	for moving: Dictionary in [_jolts, _glows, _gives, _lands, _closing]:
+		moving.clear()
+	_kick_age = KICK_TIME
+	_party = INF
+	_beat = BEAT_TIME
+	_ring_age = 1.0
+	_no = 0.0
+	fresh = 0
+	if sparks:
+		sparks.clear()
 
 
 func is_animating() -> bool:
@@ -108,6 +170,13 @@ func finish_now() -> void:
 func play(outcome: Puzzle.Outcome, d: int) -> void:
 	_from.clear()
 	_look = Vector2(Puzzle.DIRS[d])
+	_outcome = outcome
+	_rewinding = false
+	_party = INF
+	_across = d % 2 == 1
+	_jolts.clear()
+	_gives.clear()
+	_lands.clear()
 	var player: Puzzle.Travel
 	var changed := false
 	var jumped := false
@@ -122,6 +191,10 @@ func play(outcome: Puzzle.Outcome, d: int) -> void:
 		jumped = jumped or travel.jumped
 		if travel.box == puzzle.player():
 			player = travel
+		if not calm:
+			_lands[travel.box] = 0.17 if travel.changed_room else 0.1
+			if not travel.changed_room and not travel.jumped:  # it stretches out when it runs, and braces when it pushes
+				_gives[travel.box] = 0.07 if outcome.pushed else -0.09
 	if player and not player.jumped and not calm and Array(player.into).any(func(b: int) -> bool: return puzzle.boxes[b].kind == Puzzle.Kind.TWIN):
 		_ways = player.into.duplicate()
 		_ways.reverse()
@@ -137,6 +210,7 @@ func play(outcome: Puzzle.Outcome, d: int) -> void:
 	if player and player.jumped:
 		_flash = 1.0
 		_flash_color = Palette.NIGHT if outcome.infinite_exit else Palette.BONE
+		kick(_look, 0.07)
 		frame = Vector3.ZERO
 	_start_animation(JUMP_TIME if jumped else ROOM_TIME if changed else STEP_TIME, frame, turned)
 	if not calm:
@@ -181,7 +255,8 @@ func _shed_chips(travel: Puzzle.Travel) -> void:
 	var from := Vector2(travel.from_rect.x, travel.from_rect.y) + Vector2.ONE * unit * 0.5
 	var way := (Vector2(now.y, now.z) + Vector2.ONE * 0.5 - from).normalized()
 	for i in 6:
-		var chip := Chip.new()
+		var chip: Chip = _spare.pop_back() if not _spare.is_empty() else Chip.new()
+		chip.age = 0.0
 		chip.room = now.x
 		chip.at = from + (way * randf_range(-0.42, 0.3) + way.orthogonal() * randf_range(-0.45, 0.45)) * unit
 		chip.drift = (way.orthogonal() * randf_range(-0.45, 0.45) - way * randf_range(0.1, 0.6)) * unit
@@ -196,6 +271,9 @@ func play_from(before: Array[Vector3i], time := REWIND_TIME) -> void:
 	_ways.clear()
 	_doors.clear()
 	_chips.clear()
+	_still()
+	_rewinding = true
+	_covered = _covered_now()
 	for b in puzzle.boxes.size():
 		var was := before[b]
 		var now := puzzle.pos[b]
@@ -224,17 +302,177 @@ func bump(d: int) -> void:
 	_shake_dir = _look
 	_shake = 1.0
 	queue_redraw()
+	if calm:
+		return
+	_across = d % 2 == 1
+	jolt(puzzle.player(), 0.2, _look)
+	var at := puzzle.pos[puzzle.player()]
+	var way := Puzzle.DIRS[Puzzle.mirrored(d) if puzzle.is_flipped(puzzle.player()) else d]
+	var b := puzzle.box_at(at.x, at.y + way.x, at.z + way.y)
+	if b >= 0:  # it gives a little, and that is all
+		jolt(b, 0.07, Vector2.ZERO)
+		_glows[b] = 0.5
+	var color := _box_color(b) if b >= 0 else _room_color(at.x)
+	sparks.spray(at.x, Vector2(at.y, at.z) + Vector2.ONE * 0.5 + Vector2(way) * 0.5, -Vector2(way), 5, 0.1, 2.6, [color.lightened(0.25), color.darkened(0.2)])
+
+
+func jolt(b: int, strength: float, lean := Vector2.ZERO) -> void:
+	if calm or preview:
+		return
+	var j := Jolt.new()
+	j.across = _across
+	j.strength = strength
+	j.lean = lean
+	_jolts[b] = j
+	queue_redraw()
+
+
+## Push the whole view a little and let it swing back. Only for what is big and rare.
+func kick(way: Vector2, cells: float) -> void:
+	if calm or preview:
+		return
+	_kick = way * cells
+	_kick_age = 0.0
+	queue_redraw()
+
+
+## No: the player looks left and right.
+func shake_head() -> void:
+	_no = 0.0 if calm else 1.0
+
+
+## The player has just been set down here.
+func greet() -> void:
+	if _t < 1.0:
+		return  # already on the way
+	_across = false
+	jolt(puzzle.player(), 0.16)
 
 
 ## Put a ring round a box, or round none.
 func point_at(b: int) -> void:
+	if b >= 0 and b != pointed and not calm:
+		_ring_age = 0.0
 	pointed = b
 	queue_redraw()
 
 
-func celebrate() -> void:
+## It is solved. `big` when that finishes something more than one puzzle.
+func celebrate(big := false) -> void:
 	_happy = 0.001
 	queue_redraw()
+	if calm:
+		return
+	sparks.hush()
+	_party = 0.0
+	_hops = 3 if big else 1
+	_jolts.clear()
+	var paints := _paints()
+	var i := 0
+	for goal: Vector3i in _covered:
+		var wait := CROUCH + 0.07 * minf(i, 8.0)
+		_closing[goal] = Vector2(-wait, 1.0)
+		if i < 8:
+			sparks.burst(goal.x, Vector2(goal.y, goal.z) + Vector2.ONE * 0.5, 7, 0.11, 3.4, paints, Sparks.Shape.CHIP, wait)
+		i += 1
+	var at := puzzle.pos[puzzle.player()]
+	sparks.burst(at.x, Vector2(at.y, at.z) + Vector2.ONE * 0.5, 14, 0.14, 5.0, paints, Sparks.Shape.CHIP, CROUCH)
+	sparks.ring(at.x, Vector2(at.y, at.z) + Vector2.ONE * 0.5, 0.9, 1.6, _shine(), CROUCH)
+	if big:
+		sparks.rain(64, paints)
+
+
+## The colours to throw about: what the level is painted in.
+func _paints() -> Array[Color]:
+	var out: Array[Color] = [Palette.paint(scheme, "player").lightened(0.15), Palette.paint(scheme, "crate"), _shine()]
+	out.push_back(Palette.paint(scheme, "A"))
+	return out
+
+
+## What light and shadow look like in this style, for what shines on any paint.
+func _shine() -> Color:
+	return Palette.BONE
+
+
+func _glow() -> Color:
+	return Palette.BONE
+
+
+func _shade() -> Color:
+	return Palette.INK
+
+
+func _covered_now() -> Dictionary:
+	var out := {}
+	for r in puzzle.rooms.size():
+		for goal in puzzle.rooms[r].goals:
+			if puzzle.is_covered(r, goal):
+				out[Vector3i(r, goal.cell.x, goal.cell.y)] = true
+	return out
+
+
+## How much of the puzzle is done, and how much there is to do.
+func goals_done() -> Vector2i:
+	var all := 0
+	for room in puzzle.rooms:
+		all += room.goals.size()
+	return Vector2i(_covered.size(), all)
+
+
+## The move has come to its end: everything lands.
+func _arrive_all() -> void:
+	var outcome := _outcome
+	_outcome = null
+	var now := _covered_now()
+	fresh = 0
+	for goal: Vector3i in now:
+		if not _covered.has(goal):
+			fresh += 1
+			if not calm:
+				_fill(goal, now.size())
+	_covered = now
+	if calm:
+		return
+	for b: int in _lands:
+		jolt(b, _lands[b])
+	_lands.clear()
+	var at := puzzle.pos[puzzle.player()]
+	var middle := Vector2(at.y, at.z) + Vector2.ONE * 0.5
+	if outcome.infinite_exit or outcome.infinite_enter:
+		sparks.burst(at.x, middle, 16, 0.2, 5.5, [Palette.STAR, _shine()], Sparks.Shape.STAR)
+		sparks.ring(at.x, middle, 0.9, 2.4, Palette.STAR)
+	elif outcome.possessed:
+		_glows[puzzle.player()] = 1.0
+		sparks.burst(at.x, middle, 8, 0.16, 3.0, [Palette.STAR], Sparks.Shape.STAR)
+		sparks.ring(at.x, middle, 0.9, 0.7, _shine())
+	elif outcome.entered or outcome.exited:
+		sparks.burst(at.x, middle, 7, 0.1, 2.6, [_floor_color(at.x).lightened(0.35), _box_color(puzzle.player())])
+	for travel in outcome.travels:
+		if not travel.changed_room or travel.box == puzzle.player():
+			continue
+		var home := puzzle.box_of(puzzle.pos[travel.box].x)
+		if home < 0 or puzzle.pos[home].x < 0 or puzzle.pos[home].x == puzzle.pos[travel.box].x:
+			continue
+		# Something has gone into a box: it gulps, and more so when it swallowed by itself.
+		jolt(home, 0.24 if outcome.swallowed else 0.13)
+		_glows[home] = 0.7 if outcome.swallowed else 0.35
+		if outcome.swallowed:
+			var mouth := puzzle.pos[home]
+			sparks.burst(mouth.x, Vector2(mouth.y, mouth.z) + Vector2.ONE * 0.5, 10, 0.13, 3.6, [_box_color(travel.box), _box_color(home)])
+			kick(_look, 0.045)
+
+
+## A goal closes round what has come to it. The more of them are done, the more there is to see.
+func _fill(goal: Vector3i, done: int) -> void:
+	var b := puzzle.box_at(goal.x, goal.y, goal.z)
+	var middle := Vector2(goal.y, goal.z) + Vector2.ONE * 0.5
+	_closing[goal] = Vector2(0.0, 0.0)
+	_glows[b] = 0.8
+	sparks.burst(goal.x, middle, 6 + 2 * mini(done, 5), 0.11, 2.8 + 0.25 * mini(done, 5), [_box_color(b).lightened(0.2), _shine()])
+	sparks.ring(goal.x, middle, 0.9, 0.5, _shine())
+	var all := goals_done().y
+	if all > 1 and done < all:
+		sparks.say(goal.x, Vector2(goal.y + 0.5, goal.z), 0.42, "%d of %d" % [done, all])
 
 
 ## `frame` is the whole room the view was in, in the cells of the room it is in now.
@@ -274,7 +512,11 @@ func _end_animation() -> void:
 	_ways.clear()
 	_from.clear()
 	_busy_rooms.clear()
+	_gives.clear()
+	_rewinding = false
 	queue_redraw()
+	if _outcome:
+		_arrive_all()
 	settled.emit()
 
 
@@ -393,19 +635,123 @@ func _process(delta: float) -> void:
 		_happy = minf(1.0, _happy + delta / 0.6)
 		queue_redraw()
 	if not _chips.is_empty():
-		for chip in _chips:
-			chip.age += delta
-		_chips = _chips.filter(func(chip: Chip) -> bool: return chip.age < CHIP_TIME)
+		for i in range(_chips.size() - 1, -1, -1):
+			_chips[i].age += delta
+			if _chips[i].age >= CHIP_TIME:
+				_spare.push_back(_chips[i])
+				_chips[i] = _chips[-1]
+				_chips.pop_back()
 		queue_redraw()
+	_settle_down(delta)
 	_blink_wait -= delta
 	if _blink_wait <= 0.0:
 		_blink = 0.13
 		_blink_wait = randf_range(2.5, 6.0)
+		_blinks += 1
+		if _blinks % 3 == 0 and not calm and _happy == 0.0:
+			_beat = 0.0
 		queue_redraw()
 	elif _blink > 0.0:
 		_blink -= delta
 		if _blink <= 0.0:
 			queue_redraw()
+
+
+## Everything that springs, glows or swings, one picture on.
+func _settle_down(delta: float) -> void:
+	if not _jolts.is_empty():
+		for b: int in _jolts.keys():
+			_jolts[b].age += delta
+			if _jolts[b].age >= JOLT_TIME:
+				_jolts.erase(b)
+		queue_redraw()
+	if not _glows.is_empty():
+		for b: int in _glows.keys():
+			_glows[b] -= delta / 0.3
+			if _glows[b] <= 0.0:
+				_glows.erase(b)
+		queue_redraw()
+	if not _closing.is_empty():
+		for goal: Vector3i in _closing.keys():
+			_closing[goal].x += delta
+			if _closing[goal].x >= COVER_TIME:
+				_closing.erase(goal)
+		queue_redraw()
+	if _kick_age < KICK_TIME:
+		_kick_age += delta
+		queue_redraw()
+	if _party < INF:
+		var was := _party
+		_party += delta
+		if _party >= CROUCH + HOP * _hops:
+			_party = INF
+			_across = false
+			jolt(puzzle.player(), 0.18)
+		elif was >= CROUCH and int((was - CROUCH) / HOP) != int((_party - CROUCH) / HOP):
+			Sound.play("step", -12.0)
+		queue_redraw()
+	if _beat < BEAT_TIME:
+		_beat += delta
+		queue_redraw()
+	if _ring_age < 1.0 and pointed >= 0:
+		_ring_age += delta
+		queue_redraw()
+	if _no > 0.0:
+		_no = maxf(0.0, _no - delta / 0.6)
+		_look = Vector2(sin(_no * TAU * 2.0) * 1.6, 0.0) if _no > 0.0 else Vector2.ZERO
+		queue_redraw()
+
+
+## Once out and back over and back again, getting smaller. Starts and ends at nothing.
+static func _spring(t: float) -> float:
+	return sin(t * PI * 3.0) * exp(-t * 2.6)
+
+
+## How a box is squashed, stretched or lifted right now.
+func _bend_of(b: int, rect: Rect2) -> Transform2D:
+	var side := rect.size.x
+	var squash := 0.0
+	var across := _across
+	var foot := rect.get_center()
+	var lift := 0.0
+	if _t < 1.0 and _gives.has(b):
+		squash = _gives[b] * sin(PI * _t)
+	elif _jolts.has(b):
+		var j: Jolt = _jolts[b]
+		across = j.across
+		squash = j.strength * _spring(j.age / JOLT_TIME)
+		foot += j.lean * side * 0.5
+	if puzzle.is_controlled(b):
+		if _party < INF:
+			across = false
+			foot = Vector2(rect.get_center().x, rect.end.y)
+			if _party < CROUCH:
+				squash = 0.16 * sin(_party / CROUCH * PI * 0.5)
+			else:
+				var x := fposmod(_party - CROUCH, HOP) / HOP
+				lift = sin(PI * x) * 0.3 * side
+				squash = 0.16 * cos(minf(x * 4.0, 1.0) * PI * 0.5) - 0.1 * sin(PI * x)
+		elif _beat < BEAT_TIME and squash == 0.0:
+			across = false
+			foot = Vector2(rect.get_center().x, rect.end.y)
+			squash = -0.035 * sin(PI * _beat / BEAT_TIME)
+	if squash == 0.0 and lift == 0.0:
+		return Transform2D.IDENTITY
+	var k := Vector2(1.0 - squash, 1.0 + squash * 0.6) if across else Vector2(1.0 + squash * 0.6, 1.0 - squash)
+	return Transform2D(0.0, k, 0.0, foot - foot * k - Vector2(0, lift))
+
+
+## The mark of a fast move: a streak of paint from where it was a moment ago.
+func _draw_smear(b: int, at: Vector3, origin: Vector2, cell: float, mirror: bool, color: Color) -> void:
+	var from: Vector3 = _from[b]
+	var to := puzzle.pos[b]
+	if absf(from.z - 1.0) > 0.001 or absf(from.x - to.y) > 0.001 and absf(from.y - to.z) > 0.001:
+		return
+	var late := from.lerp(Vector3(to.y, to.z, 1.0), _ease(maxf(0.0, _t - SMEAR)))
+	if mirror:
+		late = _mirrored(late, puzzle.rooms[to.x].size)
+	var streak := Rect2(late.x, late.y, 1, 1).merge(Rect2(at.x, at.y, 1, 1)).grow(-0.1)
+	_round(Rect2(origin + streak.position * cell, streak.size * cell), Color(color, 0.45 * (1.0 - _t)), cell * 0.2)
 
 
 # ---- drawing --------------------------------------------------------------------
@@ -430,6 +776,9 @@ func _draw() -> void:
 	var cell := minf(stage.size.x, stage.size.y) / cam.z
 	var center := Vector2(cam.x + cam.z * 0.5, cam.y + cam.z * 0.5)
 	var origin := stage.get_center() - center * cell
+	if _kick_age < KICK_TIME:
+		origin += _kick * cell * _spring(_kick_age / KICK_TIME)
+	_rooms_at.clear()
 
 	# Climb outwards until the view is covered or nothing is outside.
 	var mirror := puzzle.is_flipped(puzzle.player())
@@ -468,6 +817,7 @@ func _draw() -> void:
 		else:
 			_draw_offcuts()
 	_draw_room(top, top_origin, top_cell, 0, mirror)
+	_rooms_at[room] = Vector4(origin.x, origin.y, cell, puzzle.rooms[room].size if puzzle.is_flipped(puzzle.player()) else 0)
 	if _t < 1.0 and _dim_from and _room_from.z > 0.0:
 		_dim_outside(Rect2(origin + Vector2(_room_from.x, _room_from.y) * cell, Vector2.ONE * _room_from.z * cell), DIM * (1.0 - k))
 	if top != room or top_cell != cell:
@@ -576,6 +926,8 @@ func _draw_room(r: int, origin: Vector2, cell: float, depth: int, mirror: bool) 
 	var full := Rect2(origin, Vector2(n, n) * cell)
 	if not full.intersects(Rect2(Vector2.ZERO, size)):
 		return
+	if sparks and (not _rooms_at.has(r) or _rooms_at[r].z < cell):
+		_rooms_at[r] = Vector4(origin.x, origin.y, cell, n if mirror else 0)
 	var color := _room_color(r)
 	if n * cell < MIN_ROOM_PX or depth > MAX_DEPTH:
 		draw_rect(full, color)
@@ -597,7 +949,7 @@ func _draw_room(r: int, origin: Vector2, cell: float, depth: int, mirror: bool) 
 	for b in puzzle.boxes.size():
 		if puzzle.pos[b].x != r:
 			continue
-		if _t < 1.0 and (_from.has(b) or (puzzle.boxes[b].inner >= 0 and _busy_rooms.has(puzzle.boxes[b].inner))):
+		if _t < 1.0 and (_from.has(b) or (puzzle.boxes[b].inner >= 0 and _busy_rooms.has(puzzle.boxes[b].inner))) or _party < INF and puzzle.is_controlled(b):
 			moving.push_back(b)
 		else:
 			_draw_box(b, _box_rect(b, mirror), origin, cell, depth, mirror)
@@ -616,16 +968,30 @@ func _draw_room(r: int, origin: Vector2, cell: float, depth: int, mirror: bool) 
 		_draw_ring(_box_rect(pointed, mirror), origin, cell)
 	for i in room.goals.size():
 		if puzzle.is_covered(r, puzzle.rooms[r].goals[i]) and not _just_came(r, puzzle.rooms[r].goals[i].cell):
-			_draw_covered(origin + Vector2(room.goals[i].cell) * cell, cell)
+			var goal := Vector3i(r, puzzle.rooms[r].goals[i].cell.x, puzzle.rooms[r].goals[i].cell.y)
+			_draw_covered(origin + Vector2(room.goals[i].cell) * cell, cell, _closing_by(goal) * cell)
 
 
 func _just_came(r: int, cell: Vector2i) -> bool:
 	return _t < 1.0 and _from.has(puzzle.pos.find(Vector3i(r, cell.x, cell.y)))
 
 
+## How far, in cells, the mark of a covered goal stands out from its place.
+func _closing_by(goal: Vector3i) -> float:
+	if not _closing.has(goal) or _closing[goal].x < 0.0:
+		return 0.0
+	var t: float = _closing[goal].x / COVER_TIME
+	if _closing[goal].y > 0.0:
+		return sin(t * PI) * 0.11
+	var back := t - 1.0
+	return -0.26 * (back * back * (2.7 * back + 1.7))  # from far out, a little too tight, and back
+
+
 ## Light on dark, so it shows on every paint and in every style.
 func _draw_ring(at: Vector3, origin: Vector2, cell: float) -> void:
 	var rect := Rect2(origin + Vector2(at.x, at.y) * cell, Vector2.ONE * cell * at.z)
+	if _ring_age < 1.0:  # closes in on the box, and swells once more: this one
+		rect = rect.grow(rect.size.x * (0.5 * pow(1.0 - minf(_ring_age / 0.28, 1.0), 2.0) + 0.05 * maxf(0.0, sin((_ring_age - 0.28) / 0.72 * TAU))))
 	var s := minf(rect.size.x, 160.0)
 	draw_rect(rect.grow(s * 0.05), Palette.INK, false, s * 0.13)
 	draw_rect(rect.grow(s * 0.05), Palette.STAR, false, s * 0.065)
@@ -788,7 +1154,6 @@ func _round(rect: Rect2, color: Color, radius: float) -> void:
 
 
 func _draw_box(b: int, at: Vector3, origin: Vector2, cell: float, depth: int, mirror: bool) -> void:
-	var box := puzzle.boxes[b]
 	var side := cell * at.z
 	var rect := Rect2(origin + Vector2(at.x, at.y) * cell, Vector2(side, side))
 	if puzzle.is_controlled(b) and _shake > 0.0:
@@ -799,8 +1164,29 @@ func _draw_box(b: int, at: Vector3, origin: Vector2, cell: float, depth: int, mi
 	if side < 4.0:
 		draw_rect(rect, color)
 		return
-	if _seen_from_outside(side):
-		_round(rect.grow_individual(-side * 0.02, -side * 0.5, -side * 0.02, side * 0.05), Color(Color.BLACK, 0.26), side * 0.16)
+	if not _seen_from_outside(side):  # from inside, the whole room would wobble
+		_draw_body(b, rect, color, depth, mirror)
+		return
+	if _t < 1.0 and not calm and _from.has(b) and (_rewinding or puzzle.is_controlled(b)):
+		_draw_smear(b, at, origin, cell, mirror, color)
+	_round(rect.grow_individual(-side * 0.02, -side * 0.5, -side * 0.02, side * 0.05), Color(Color.BLACK, 0.26), side * 0.16)
+	var bend := _bend_of(b, rect) if sparks else Transform2D.IDENTITY
+	if bend == Transform2D.IDENTITY:
+		_draw_body(b, rect, color, depth, mirror)
+	else:
+		var outer := _bend
+		_bend = outer * bend
+		draw_set_transform_matrix(_bend)
+		_draw_body(b, rect, color, depth, mirror)
+		_bend = outer
+		draw_set_transform_matrix(_bend)
+	if _glows.has(b):
+		_round(rect.grow(-side * 0.03), Color(_glow(), 0.6 * _glows[b]), side * 0.17)
+
+
+func _draw_body(b: int, rect: Rect2, color: Color, depth: int, mirror: bool) -> void:
+	var box := puzzle.boxes[b]
+	var side := rect.size.x
 	match box.kind:
 		Puzzle.Kind.PLAYER:
 			_solid(rect, color)
@@ -1005,6 +1391,8 @@ func _draw_goal(goal: Puzzle.Goal, at: Vector2, cell: float, ground: Color) -> v
 		return
 	var color := Palette.paint(scheme, "player") if goal.type == "@" else ground.lerp(Palette.BONE, 0.7)
 	var rect := Rect2(at, Vector2(cell, cell)).grow(-cell * 0.09)
+	if _beat < BEAT_TIME:  # the places that are still empty breathe with the player
+		rect = rect.grow(sin(PI * _beat / BEAT_TIME) * cell * 0.035)
 	_round(rect, color, cell * 0.14)
 	_round(rect.grow(-cell * 0.075), ground.lerp(color, 0.16), cell * 0.08)
 	if cell < 12.0:
@@ -1015,16 +1403,14 @@ func _draw_goal(goal: Puzzle.Goal, at: Vector2, cell: float, ground: Color) -> v
 		_round(Rect2(at + Vector2(0.42, 0.65) * cell, Vector2(0.16, 0.04) * cell), color, cell * 0.02)
 
 
-func _draw_covered(at: Vector2, cell: float) -> void:
+## `out` is how far its mark stands out while it closes.
+func _draw_covered(at: Vector2, cell: float, out: float) -> void:
 	if cell < 8.0 or not _seen_from_outside(cell):
 		return
-	var grow := 0.0
-	if _happy > 0.0 and _happy < 1.0:
-		grow = sin(_happy * PI) * cell * 0.07
 	_style.draw_center = false
 	_style.border_color = Palette.BONE
 	_style.set_border_width_all(maxi(1, int(cell * 0.055)))
-	_block(Rect2(at, Vector2(cell, cell)).grow(-cell * 0.05 + grow), Palette.BONE, cell * 0.15, cell * 0.15, cell * 0.15, cell * 0.15)
+	_block(Rect2(at, Vector2(cell, cell)).grow(-cell * 0.05 + out), Palette.BONE, cell * 0.15, cell * 0.15, cell * 0.15, cell * 0.15)
 	_style.set_border_width_all(0)
 	_style.draw_center = true
 

@@ -12,12 +12,19 @@ const KEYS := {
 	"round": 67, "lost": 57, "open": 65, "long": 60, "small": 69, "walls": 55, "nuts": 64, "pause": 67, "void": 62,
 	"gallery": 66, "ending": 67, "workshop": 62,
 }
-const RINGING := ["enter", "exit", "cover", "solve", "shelf"]
+const RINGING := ["enter", "exit", "cover", "solve", "shelf", "shine", "world", "open"]
 const RINGS_IN := 67
+## Heard all the time, so there is more than one take of each, and a long row of them gets quieter.
+const TAKES := {"step": 4, "push": 3, "bump": 2}
+const OFTEN := ["step", "push", "undo", "tick"]
+const ROW := 350  # as long as the next follows within so many milliseconds
+const VOICES := 12  # enough for three effects in layers
 
 var _voices: Array[AudioStreamPlayer] = []
 var _next := 0
 var _effects := {}
+var _last_take := {}
+var _in_a_row := {}  # effect -> Vector2i(when it was last heard, how many in a row)
 var _music: Array[AudioStreamPlayer] = []
 var _playing: Array[String] = ["", "", ""]  # which tune each music player holds
 var _fades: Array[Tween] = [null, null, null]
@@ -27,9 +34,12 @@ var _aside := ""  # played in its place for a while: the pause tune
 
 
 func _ready() -> void:
-	for file in ["step", "push", "bump", "enter", "exit", "eat", "cover", "solve", "undo", "endless", "tap", "shelf"]:
-		_effects[file] = load("res://assets/audio/%s.wav" % file)
-	for i in 6:
+	for file in ["step", "push", "bump", "enter", "exit", "eat", "cover", "solve", "undo", "endless", "tap", "shelf", "press", "tick", "boom", "puff", "shine", "world", "nope",
+			"locked", "open", "rewind", "sheet", "sheet_away"]:
+		_effects[file] = [load("res://assets/audio/%s.wav" % file)]
+		for take in range(2, TAKES.get(file, 1) + 1):
+			_effects[file].push_back(load("res://assets/audio/%s_%d.wav" % [file, take]))
+	for i in VOICES:
 		var voice := AudioStreamPlayer.new()
 		add_child(voice)
 		_voices.push_back(voice)
@@ -40,19 +50,42 @@ func _ready() -> void:
 		_music.push_back(player)
 
 
-func play(effect: String, db := 0.0) -> void:
+## `up` raises the pitch, in semitones.
+func play(effect: String, db := 0.0, up := 0.0) -> void:
 	if Progress.sounds <= 0.0:
 		return
 	var voice := _voices[_next]
 	_next = (_next + 1) % _voices.size()
-	voice.stream = _effects[effect]
-	voice.volume_db = db + linear_to_db(_loud(Progress.sounds))
+	var takes: Array = _effects[effect]
+	var take := 0
+	if takes.size() > 1:  # any but the last one
+		take = (_last_take.get(effect, 0) + randi_range(1, takes.size() - 1)) % takes.size()
+		_last_take[effect] = take
+	voice.stream = takes[take]
+	voice.volume_db = db + linear_to_db(_loud(Progress.sounds)) - _tired(effect)
 	voice.pitch_scale = 1.0
-	if effect in ["step", "push", "bump"]:  # a little drift keeps repeated steps from sounding mechanical
+	if effect in ["step", "push", "bump", "press"]:  # a little drift keeps repeated steps from sounding mechanical
 		voice.pitch_scale = randf_range(0.96, 1.04)
 	elif effect in RINGING and Progress.music > 0.0 and _tune != "":
 		voice.pitch_scale = pow(2.0, wrapi(KEYS[_tune] - RINGS_IN, -6, 6) / 12.0)
+	voice.pitch_scale *= pow(2.0, up / 12.0)
 	voice.play()
+
+
+## The same, a moment from now.
+func play_later(sec: float, effect: String, db := 0.0, up := 0.0) -> void:
+	get_tree().create_timer(sec).timeout.connect(play.bind(effect, db, up))
+
+
+## How much quieter it should be for having just been heard, in decibels.
+func _tired(effect: String) -> float:
+	if not effect in OFTEN:
+		return 0.0
+	var now := Time.get_ticks_msec()
+	var was: Vector2i = _in_a_row.get(effect, Vector2i(-ROW, 0))
+	var n := was.y + 1 if now - was.x < ROW else 0
+	_in_a_row[effect] = Vector2i(now, n)
+	return minf(n * 0.7, 5.0)
 
 
 func set_tune(tune: String) -> void:

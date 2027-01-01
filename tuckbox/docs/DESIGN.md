@@ -30,7 +30,7 @@ style. Dial: ENERGY 2 / RHYTHM 2 / MOTION 2.
 | The surroundings fill the screen behind the buttons, slightly dimmed | You always know where each doorway leads, and the current room stays the focal point |
 | Words beside the board sit on a paper plate | They stay readable whatever is drawn behind them |
 | Paint chips stay behind a moving box for most of a second | Shows what moved and from where when several boxes move at once. Off with "Less movement" |
-| No motion that loops, apart from an occasional blink | Nothing competes with thinking. "Less movement" removes zooms, flashes and chips too, and starts out as the phone's own setting |
+| While nobody moves there is almost no motion: a blink, now and then a breath of the player and the empty goals, and a few breaths of the one button that leads on | Nothing competes with thinking, and the phone can sleep between pictures. "Less movement" removes zooms, flashes, chips and everything in "Answers to the player", and starts out as the phone's own setting |
 
 Tests hold every box, wall and player to a contrast of at least 3 to 1 on every floor.
 
@@ -110,3 +110,26 @@ effect of escaping that the original game has in its store pictures:
 | Red hero, blue box, dark floor, sparks in gold and orange | Warm jumps out of cold, and the face still reads at 48 pixels |
 | The face is the one from the game: tall eyes, small flat mouth | It stays calm while everything around it breaks. The same hero is there on the first screen |
 | Own hero, own box, own colours. Not the magenta square with two dots of the original | That one is the original's logo |
+
+## Answers to the player, added in 0.18.0
+
+Everything here answers something the player did or earned, and the size of the answer fits the size of the deed.
+Nothing makes the player wait: the next move starts while the last one is still settling.
+
+| Decision | Reason |
+|---|---|
+| A box stretches as it runs, braces as it pushes, and squashes a little as it lands | Weight. Painted wood stays hard, so never more than a fifth |
+| Walking into something that holds: a squash against it, a few chips, a dull knock. Held down, it answers once | "No" should be felt and not punished |
+| A goal clamps shut, and every further one sounds a note higher, throws a few more chips and says "3 of 4" | The only thing that builds up inside a puzzle is the number of goals, so that is what the excitement follows |
+| Solving: a short crouch, a hop, goals answering one after another. Finishing a world: three hops, falling chips and a longer tune | Three sizes of reward for three sizes of deed |
+| The panel counts the moves up, fills the strip of the world, and praises only what is true: "It cannot be done in fewer", "3 fewer than before" | The player's own numbers are the reward. There is no score to invent |
+| The view itself moves only for a swallow and for infinity, by less than a tenth of a cell | Shaking is tiring. It is for what is rare |
+| On the map a padlock rattles and gives way, where the player can see it. A locked box rattles and stays shut | Opening something is the reward for the puzzle before |
+| A lost puzzle: the player shakes their head, two low notes | Gentle, since it was asked for, and the way back is on the same plate |
+| Buttons sink under the finger and spring back. Only the picture moves, never the place that counts | It feels like the blocks in the game, and no tap misses |
+| The way on breathes six times, with long rests, and then stops | It helps whoever looks for it, and leaves alone whoever is thinking |
+| More than one take of step, push and bump, never the same twice running, and a long row of them gets quieter | Heard thousands of times |
+| Goal notes use only steps that fit every tune, and the ringing sounds follow the key of the music | They join in with the music instead of fighting it |
+| At most 140 pieces in the air, made once and used again | No stutter on a weak phone |
+
+Health, lives, enemies, pickups, a score and "game over" are left out: the game has none, and adding them would change what it is.

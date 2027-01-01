@@ -188,14 +188,24 @@ func _ask(id: String) -> void:
 func _copy(id: String) -> void:
 	if not Mine.is_solved(id) or Mine.solution(id) == "":
 		_say("Solve it first. Then whoever gets it knows that it can be done.")
+		_no()
 		return
 	DisplayServer.clipboard_set(Mine.to_send(id))
 	_say("Copied. Paste it into a message to send it.")
+	Sound.play("cover", -8.0)
+	Juice.nudge(_plate, 1.04)
+
+
+func _no() -> void:
+	Sound.play("nope", -8.0)
+	Juice.refuse(_plate)
 
 
 func _take_in() -> void:
 	var got := Mine.take_in(DisplayServer.clipboard_get())
 	_say(got[1] if got[1] != "" else "Here it is: %s." % Mine.level(got[0]).title)
+	if got[1] != "":
+		_no()
 	_fill()
 
 

@@ -10,10 +10,14 @@ var thumb_down := false:
 			thumb_down = value
 			if value:
 				add_theme_stylebox_override("normal", get_theme_stylebox("pressed"))
+				Juice.down(self)
 			else:
 				remove_theme_stylebox_override("normal")
+				Juice.up(self)
 			queue_redraw()
 var _repeat := false
+var _turn := 0.0  # of the glyph, while it answers to a press
+var _turning: Tween
 var _held := 0.0
 
 const FIRST_REPEAT := 0.26
@@ -30,8 +34,32 @@ static func make(glyph_name: String, spoken: String, action: Callable, repeats :
 	if repeats:
 		# Undo answers on touch-down and keeps going while held.
 		b.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
+	Juice.button(b)
+	b.pressed.connect(b._answer)
 	b.pressed.connect(action)
 	return b
+
+
+## The glyph does a little of what it stands for.
+func _answer() -> void:
+	if Progress.calm or not is_inside_tree():
+		return
+	var to: float = {"undo": -0.55, "redo": 0.55, "restart": TAU, "hint": 0.3, "menu": 0.0}.get(glyph, 0.0)
+	if to == 0.0:
+		return
+	if _turning:
+		_turning.kill()
+	_turning = create_tween()
+	if glyph == "restart":
+		_turning.tween_method(_set_turn, 0.0, to, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_turning.tween_callback(_set_turn.bind(0.0))
+	else:
+		_turning.tween_method(_set_turn, to, 0.0, 0.4).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+
+func _set_turn(a: float) -> void:
+	_turn = a
+	queue_redraw()
 
 
 func _ready() -> void:
@@ -56,6 +84,8 @@ func _draw() -> void:
 	var c := size * 0.5 + Vector2(0, 2.0 if down else -5.0)
 	var s := minf(size.x, size.y) * 0.5
 	var w := s * 0.17
+	if _turn != 0.0:
+		draw_set_transform_matrix(Transform2D(_turn, c) * Transform2D(0.0, -c))
 	match glyph:
 		"up", "right", "down", "left":
 			var a: float = {"up": 0.0, "right": PI * 0.5, "down": PI, "left": -PI * 0.5}[glyph]

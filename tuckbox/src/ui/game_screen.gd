@@ -8,6 +8,9 @@ signal ending_wanted
 signal change_wanted  # of a puzzle the player made
 
 const TOAST_ROOM := 180.0
+const LANDING := 0.3  # from opening a puzzle until the player lands in it
+const LINGER := 0.3  # time to see the last box land before the panel comes
+const GOAL_NOTES: Array[int] = [0, 2, 5, 7, 12]  # one higher for every goal. No thirds, so they fit every tune
 const PATIENCE := 0.25  # a hint that takes longer than this says that it is being looked for
 
 var world := 0
@@ -37,6 +40,7 @@ var _whole := ""  # the moves from here to the end, while they are on offer
 var _whole_paid := false  # an ad was watched for them during this visit
 var _runs_before := 0  # finished worlds, before this puzzle was solved
 var _run_done := false  # it was the last main level of its world
+var _leaning := -1  # the way that was last found shut
 var _helped_at := 0  # how many places were remembered after the last move the game made
 
 
@@ -103,6 +107,12 @@ func open_level() -> void:
 	_solved_box.hide()
 	_pick_tune()
 	refresh()
+	get_tree().create_timer(LANDING).timeout.connect(_land)
+
+
+func _land() -> void:
+	if not done and not paused:
+		board.greet()
 
 
 ## Falling out of the world takes its tune away too.
@@ -217,9 +227,11 @@ func go_back() -> bool:
 
 # ---- play -----------------------------------------------------------------------
 
-func _press(d: int, _fresh := true) -> void:
+func _press(d: int, fresh := true) -> void:
 	if done or paused:
 		return
+	if not fresh and d == _leaning and not board.is_animating():
+		return  # still held against what did not give way: once is enough
 	_drop_hint()
 	if board.is_animating():
 		_queued = d
@@ -231,19 +243,25 @@ func _walk(d: int) -> void:
 	var was := puzzle.snapshot()
 	var outcome := puzzle.step(d)
 	if outcome == null:
+		_leaning = d
 		board.bump(d)
 		Sound.play("bump", -8.0)
+		Progress.buzz(8, 0.25)
 		return
+	_leaning = -1
 	board.play(outcome, d)
 	Achievements.stepped(puzzle, outcome, was)
 	if outcome.infinite_exit or outcome.infinite_enter:
 		Sound.play("endless")
-		Progress.buzz(60)
+		Sound.play("boom", -3.0)
+		Progress.buzz(60, 0.6)
 	elif outcome.swallowed:
 		Sound.play("eat")
-		Progress.buzz(35)
+		Sound.play("boom", -9.0)
+		Progress.buzz(35, 0.5)
 	elif outcome.possessed:
 		Sound.play("cover", -4.0)
+		Sound.play("shine", -10.0)
 		Progress.buzz(20)
 	elif outcome.entered:
 		Sound.play("enter", -3.0)
@@ -259,7 +277,8 @@ func _walk(d: int) -> void:
 func _on_settled() -> void:
 	var covered := puzzle.covered_count()
 	if covered > _covered and not puzzle.is_solved():
-		Sound.play("cover", -6.0)
+		Sound.play("cover", -6.0 + minf(covered, 4.0), GOAL_NOTES[mini(covered, GOAL_NOTES.size()) - 1])
+		Progress.buzz(18)
 	_covered = covered
 	_pick_tune()
 	_refresh()
@@ -282,10 +301,10 @@ func redo() -> void:
 
 
 func restart() -> void:
-	_travel_back(puzzle.restart)
+	_travel_back(puzzle.restart, "rewind")
 
 
-func _travel_back(change: Callable) -> void:
+func _travel_back(change: Callable, sound := "undo") -> void:
 	if done or paused:
 		return
 	_drop_hint()
@@ -296,8 +315,10 @@ func _travel_back(change: Callable) -> void:
 	var before := puzzle.snapshot()
 	if not change.call():
 		return
-	Sound.play("undo", -9.0)
+	_leaning = -1
+	Sound.play(sound, -9.0)
 	board.play_from(before)
+	_covered = puzzle.covered_count()
 	_pick_tune()
 	_refresh()
 
@@ -356,11 +377,14 @@ func _tell(answer: Guide) -> void:
 	if answer.found == Guide.Found.WAY:
 		var stretch := Guide.next_stretch(puzzle, answer.way)
 		board.point_at(stretch.box)
+		Sound.play("shine", -14.0)
 		_say(Guide.words(stretch), "Show me", _play_out.bind(stretch.moves))
 		if own.is_empty() and stretch.moves != answer.way:
 			_whole = answer.way
 			_offer_ad()
 		return
+	board.shake_head()
+	Sound.play("nope", -8.0)
 	var words := "It can no longer be solved from here." if answer.found == Guide.Found.DEAD_END else "I found no way on from here."
 	if answer.back == 0:
 		_say(words, "", Callable())
@@ -371,7 +395,7 @@ func _tell(answer: Guide) -> void:
 		_travel_back(func() -> bool:
 			for i in moves:
 				puzzle.undo()
-			return true))
+			return true, "rewind"))
 
 
 func _say(words: String, button: String, then: Callable) -> void:
@@ -380,7 +404,11 @@ func _say(words: String, button: String, then: Callable) -> void:
 	_hint_go.visible = button != ""
 	_hint_do = then
 	Kit.fit(_hint_go, 32, _side.size.x - 84.0)
-	_hint_box.show()
+	if _hint_box.visible:
+		Juice.nudge(_hint_box, 1.03)
+	else:
+		_hint_box.show()
+		Juice.slide_in(_hint_box, Vector2(40, 0))
 	_refresh()
 	Kit.set_wide(_hint_box, _side.size.x)
 	_place_hint()
@@ -412,6 +440,7 @@ func _see_it_all() -> void:
 func _on_ad_gone() -> void:
 	if not _whole_paid and _hint_box.visible:
 		_hint_words.text = "The ad did not play to its end, so the whole solution stays hidden."
+		Juice.refuse(_hint_words)
 
 
 func _play_out(moves: String) -> void:
@@ -451,7 +480,10 @@ func _finish() -> void:
 	done = true
 	release_all()
 	_drop_hint()
+	var best := 0
+	var first_time := own.is_empty() and not Progress.is_solved(puzzle.id)
 	if own.is_empty():
+		best = Progress.best(puzzle.id)
 		_runs_before = Catalog.finished_worlds()
 		Progress.mark_solved(puzzle.id, puzzle.move_count(), was_helped())
 		_run_done = Catalog.finished_worlds() > _runs_before
@@ -459,15 +491,19 @@ func _finish() -> void:
 	else:
 		Mine.solved(own, puzzle.route())
 	Achievements.review()
-	Sound.play("solve")
-	Progress.buzz(40)
-	board.celebrate()
+	var whole := own.is_empty() and Catalog.is_complete(world)
+	var big := _run_done or whole and first_time
+	Sound.play("world" if big else "solve")
+	Sound.play("puff", -7.0)
+	if big:
+		Sound.play("boom", -6.0)
+	Progress.buzz(90 if big else 40, 0.6 if big else 0.4)
+	board.celebrate(big)
 	_refresh()
 	var column := _solved_box.get_child(0)
 	for child in column.get_children():
 		column.remove_child(child)
 		child.queue_free()
-	var whole := own.is_empty() and Catalog.is_complete(world)
 	var words := Kit.solved_in(puzzle.move_count())
 	if whole:
 		words = "All of %s is solved" % Catalog.WORLDS[world].name
@@ -475,10 +511,49 @@ func _finish() -> void:
 	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(line)
+	var praise := _praise(best)
+	if praise != "":
+		var extra := Kit.label(praise, 28)
+		extra.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		extra.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		column.add_child(extra)
+		Juice.pop_in(extra, LINGER + 0.75, 0.6)
+		Sound.play_later(LINGER + 0.8, "shine", -9.0)
+	if own.is_empty() and not whole:
+		_add_progress(column, first_time)
 	var first := _ways_from_own() if not own.is_empty() else _ways_on()
 	_solved_box.show()
 	_layout()
+	Juice.pop_in(_solved_box, LINGER, 0.75)
+	if not whole:
+		Juice.count(line, puzzle.move_count(), func(n: int) -> void: line.text = Kit.counted(n, puzzle.move_count()), LINGER + 0.1)
+	Juice.breathe(first)
 	first.grab_focus.call_deferred(true)
+
+
+## Something true and good about the number of moves, or nothing.
+func _praise(best: int) -> String:
+	if not own.is_empty() or was_helped():
+		return ""
+	if puzzle.move_count() == level().solution.length():
+		return "It cannot be done in fewer."
+	if best > 0 and puzzle.move_count() < best:
+		return "%d fewer than before." % (best - puzzle.move_count())
+	return ""
+
+
+## How far along this world is, with one more if this was the first time.
+func _add_progress(column: Control, first_time: bool) -> void:
+	var side := Catalog.is_side(world, index)
+	var now := Catalog.solved_count(world, side)
+	var all := Catalog.levels(world).size() - Catalog.main_count(world) if side else Catalog.main_count(world)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	var bar := GoalBar.make(now - 1 if first_time else now, now, all, Catalog.color(world))
+	row.add_child(bar)
+	row.add_child(Kit.label("%d of %d%s" % [now, all, " extras" if side else ""], 26))
+	column.add_child(row)
+	bar.fill(LINGER + 0.45)
 
 
 ## On along the path. The last main level leads to the next world, with the extras on offer,

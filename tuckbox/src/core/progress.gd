@@ -184,6 +184,6 @@ func pace() -> float:
 	return PACES[speed]
 
 
-func buzz(ms: int) -> void:
+func buzz(ms: int, strength := 0.4) -> void:
 	if vibration:
-		Input.vibrate_handheld(ms, 0.4)
+		Input.vibrate_handheld(ms, strength)

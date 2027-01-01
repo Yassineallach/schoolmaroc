@@ -13,6 +13,7 @@ var _title: Label
 var _words: Label
 var _menu: IconButton
 var _home: Button
+var _party_pending := false  # as soon as the last step is done
 
 
 func _ready() -> void:
@@ -100,9 +101,15 @@ func _tell() -> void:
 	]
 	_title.text = said[_out()][0]
 	_words.text = said[_out()][1]
+	Juice.nudge(_plate, 1.03)
 	if _out() == OUT and not _home.visible:
 		_home.show()
-		Sound.play("shelf")
+		Juice.pop_in(_home, 0.5)
+		Juice.breathe.call_deferred(_home)
+		Sound.play("world")
+		Sound.play("puff", -7.0)
+		Progress.buzz(90, 0.6)
+		_party_pending = true
 		Progress.earn(PackedStringArray(["ending"]))
 		_home.grab_focus.call_deferred(true)
 	_layout()
@@ -143,6 +150,9 @@ func _press(d: int, _fresh := true) -> void:
 
 
 func _on_settled() -> void:
+	if _party_pending:
+		_party_pending = false
+		board.celebrate(true)
 	if _queued >= 0:
 		var d := _queued
 		_queued = -1

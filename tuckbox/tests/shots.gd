@@ -1,7 +1,7 @@
 extends SceneTree
 ## Takes screenshots for a visual check, at phone sizes, by driving the real game.
 ##   xvfb-run godot --path . --script tests/shots.gd -- OUT_DIR WIDTH HEIGHT STEP...
-## Steps: arrows, calm, home, level:W:I, moves:urdl, frames:NAME:DIRECTION, wait:SECONDS, menu, awards[:SCROLL], ending, mine, editor[:FILE], hint, earn:IDS, levels:W[:I], ads (fake ones, all loaded), quiet (an hour of it), open_all, shot:NAME
+## Steps: arrows, calm, home, level:W:I, moves:urdl, frames:NAME:DIRECTION, wait:SECONDS, menu, awards[:SCROLL], ending, mine, editor[:FILE], hint, earn:IDS, levels:W[:I], solve:LEFT_OVER, last, do:METHOD, to_map, film:NAME:PICTURES:EVERY, ads (fake ones, all loaded), quiet (an hour of it), open_all, shot:NAME
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -83,6 +83,21 @@ func _run() -> void:
 					await RenderingServer.frame_post_draw
 					root.get_texture().get_image().save_png(args[0] + "/%s%d.png" % [s[1], i])
 				board.set_process(true)
+			"solve":  # all of it but the last so many moves
+				var all: String = main._screen.level().solution
+				for c in all.left(all.length() - int(s[1])):
+					main._screen._press("urdl".find(c))
+					while main._screen.board.is_animating():
+						await process_frame
+			"last": main._screen._press("urdl".find(main._screen.level().solution.right(1)))
+			"do": main._screen.call(s[1])
+			"to_map": main._open_map(Vector2i(main._screen.world, main._screen.index), true)
+			"film":  # film:NAME:PICTURES:EVERY, with --fixed-fps 60 before --script
+				for i in int(s[2]):
+					for skip in int(s[3]):
+						await process_frame
+					await RenderingServer.frame_post_draw
+					root.get_texture().get_image().save_png(args[0] + "/%s%02d.png" % [s[1], i])
 			"wait": await _wait(float(s[1]))
 			"shot":
 				await process_frame

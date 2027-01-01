@@ -11,9 +11,13 @@ const MANY := 3  # more than this at once are only counted
 var place: Callable
 var _todo: Array[Dictionary] = []
 var _box: PanelContainer
+var _sparks := Sparks.new()
 
 
 func _ready() -> void:
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_sparks.z_index = 1  # over the notice itself
+	add_child(_sparks)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	z_index = 5  # over any screen that comes later
 	Progress.achieved.connect(_on_achieved)
@@ -35,7 +39,8 @@ func _next() -> void:
 	var news: Dictionary = _todo.pop_front()
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
-	row.add_child(Badge.make(news.like, true, 72.0))
+	var badge := Badge.make(news.like, true, 72.0)
+	row.add_child(badge)
 	var words := VBoxContainer.new()
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -55,13 +60,21 @@ func _next() -> void:
 	tween.tween_interval(WAIT)
 	tween.tween_callback(func() -> void:
 		Sound.play("shelf", -3.0)
-		Progress.buzz(25))
+		Sound.play_later(0.4, "shine", -9.0)
+		Progress.buzz(25)
+		if not Progress.calm:
+			Juice.nudge(badge, 1.35)
+			var middle := badge.get_global_rect().get_center()
+			_sparks.burst(-1, middle, 9, 11.0, 300.0, [Achievements.color(news.like), Palette.STAR], Sparks.Shape.CHIP, 0.12)
+			_sparks.burst(-1, middle, 6, 17.0, 210.0, [Palette.STAR], Sparks.Shape.STAR, 0.2))
 	tween.tween_property(_box, "modulate:a", 1.0, 0.16)
 	if not Progress.calm:
-		_box.scale = Vector2.ONE * 0.86
-		tween.parallel().tween_property(_box, "scale", Vector2.ONE, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_box.scale = Vector2.ONE * 0.7
+		tween.parallel().tween_property(_box, "scale", Vector2.ONE, 0.34).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_interval(STAY)
-	tween.tween_property(_box, "modulate:a", 0.0, 0.25)
+	tween.tween_property(_box, "modulate:a", 0.0, 0.2)
+	if not Progress.calm:
+		tween.parallel().tween_property(_box, "scale", Vector2.ONE * 0.9, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
 	tween.tween_callback(func() -> void:
 		_box.queue_free()
 		_box = null

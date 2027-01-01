@@ -122,6 +122,11 @@ static func solved_in(moves: int) -> String:
 	return "Solved" if moves <= 0 else "Solved in 1 move" if moves == 1 else "Solved in %d moves" % moves
 
 
+## The same while the number is still on its way up to `all`. Always the plural, so that nothing jumps.
+static func counted(moves: int, all: int) -> String:
+	return solved_in(all) if moves == all else "Solved in %d moves" % moves
+
+
 ## Shrink one line of text until it fits.
 static func fit(control: Control, font_size: int, width: float) -> void:
 	var font := control.get_theme_font("font")
@@ -136,6 +141,7 @@ static func button(text: String, action: Callable, primary := false) -> Button:
 	b.custom_minimum_size = Vector2(0, TOUCH)
 	if primary:
 		b.theme_type_variation = "Primary"
+	Juice.button(b)
 	b.pressed.connect(func() -> void:
 		Sound.play("tap", -4.0)
 		action.call())

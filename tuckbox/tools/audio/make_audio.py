@@ -111,6 +111,46 @@ def effects():
                       (0.16, 0.7, mallet(76, 1.2)), (0.27, 0.7, mallet(74, 1.2)), (0.40, 0.9, mallet(79, 1.2)), (0.40, 0.3, felt(67, 1.2))), 0.65)
 
 
+def takes():
+    """Other takes of what is heard all the time, a little different in pitch and weight each."""
+    for i, (hi, lo, air) in enumerate([(400, 245, 2200), (440, 275, 2900), (410, 265, 1900)]):
+        save(f"step_{i + 2}", mix(0.1, (0, 1, thump(hi, lo, 0.1, 52 + 4 * i)), (0, 0.32, noise(0.05, air, 105 + 10 * i))), 0.5)
+    for i, (hi, lo, bar) in enumerate([(200, 112, 54), (218, 124, 57)]):
+        save(f"push_{i + 2}", mix(0.2, (0, 1, thump(hi, lo, 0.2, 25 + 3 * i)), (0, 0.42, noise(0.13, 1300 + 250 * i, 42)), (0.014, 0.28, mallet(bar, 0.15))), 0.75)
+    save("bump_2", mix(0.16, (0, 1, thump(122, 74, 0.16, 30)), (0, 0.22, noise(0.06, 700, 55))), 0.7)
+
+
+def more_effects():
+    # The way down of a button. "tap" is the way up.
+    save("press", mix(0.05, (0, 1, thump(300, 190, 0.05, 95)), (0, 0.35, noise(0.02, 3000, 220))), 0.4)
+    # One bead on a counting frame, for numbers that count up.
+    save("tick", mix(0.06, (0, 1, mallet(91, 0.06, 0.8)), (0, 0.25, noise(0.012, 6000, 320))), 0.35)
+    # A weight under something big. Always heard together with another effect.
+    save("boom", mix(0.5, (0, 1, thump(120, 46, 0.5, 9)), (0, 0.25, noise(0.2, 300, 20))), 0.8)
+    # Paint chips thrown into the air: a soft puff, then a few coming down.
+    falls = [(0.16 + 0.055 * i + 0.02 * (i % 3), 0.16 * 0.86**i, noise(0.02, 5200, 240, 1500)) for i in range(9)]
+    save("puff", mix(0.8, (0, 1, noise(0.22, 2600, 20, 250)), (0, 0.5, thump(240, 120, 0.12, 40)), *falls), 0.5)
+    # Light on something polished. Only home notes and fifths, so that it fits every tune.
+    twinkle = [(0.05 * i, 0.8 * 0.9**i, mallet(m, 0.9, 0.5)) for i, m in enumerate([79, 86, 91, 98, 103])]
+    save("shine", mix(1.2, *twinkle), 0.4)
+    # A whole world done: the solving tune with an answer, and a low note to stand on.
+    tune = [(0, 67), (0.11, 71), (0.22, 74), (0.33, 79), (0.55, 74), (0.66, 79), (0.77, 83), (0.95, 86), (0.95, 79), (0.95, 74), (1.2, 91)]
+    save("world", mix(3.2, *[(a, 0.8, mallet(m, 2.0)) for a, m in tune], *[(a, 0.35, felt(m - 12, 2.2)) for a, m in tune],
+                      (0.95, 0.9, felt(43, 2.2)), (0.95, 0.5, thump(110, 49, 0.5, 8))), 0.8)
+    # No: two dull bars, going down. Not a buzzer.
+    save("nope", mix(0.42, (0, 0.9, mallet(62, 0.3, 0.3)), (0.13, 1, mallet(57, 0.29, 0.3)), (0, 0.5, thump(150, 96, 0.14, 32)), (0.13, 0.5, thump(130, 82, 0.16, 30))), 0.5)
+    # A lock that holds, and a lock that opens.
+    save("locked", mix(0.22, (0, 0.8, mallet(81, 0.06, 2.2)), (0.055, 0.7, mallet(78, 0.06, 2.2)), (0, 0.8, thump(180, 110, 0.16, 34))), 0.45)
+    save("open", mix(0.7, (0, 0.6, mallet(84, 0.05, 2.4)), (0.06, 0.8, thump(260, 420, 0.1, 40)), (0.1, 0.8, mallet(74, 0.6)), (0.19, 0.8, mallet(79, 0.5))), 0.5)
+    # Starting over: everything slides home.
+    save("rewind", mix(0.4, (0, 1, whoosh(0.34, 3600, 380)), *[(0.045 * i, 0.5, thump(760 - 70 * i, 980 - 90 * i, 0.06, 70)) for i in range(6)]), 0.45)
+    # The menu comes and goes.
+    save("sheet", mix(0.24, (0, 0.8, whoosh(0.2, 700, 2400)), (0.13, 0.5, thump(240, 150, 0.1, 45))), 0.35)
+    save("sheet_away", mix(0.2, (0, 0.8, whoosh(0.18, 2200, 600))), 0.3)
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     effects()
+    takes()  # after the others, so that the noise in those stays as it was
+    more_effects()
