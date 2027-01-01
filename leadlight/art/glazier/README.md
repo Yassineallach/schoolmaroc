@@ -5,7 +5,7 @@ The playable hero, built in Blender 5.3 from the paper-craft reference sheet. Go
 | File | What it is |
 | --- | --- |
 | `THE_GLAZIER.blend` | The character to edit: separate meshes, one material for each paper, rig, 14 actions, studio, cameras. Its `READ_ME` text explains the controls. |
-| `game/glazier.glb` | For Godot: 4,487 triangles, 2 meshes, 1 material, 85 bones, 11 expressions, 14 clips. |
+| `game/glazier.glb` | For Godot: 4,486 triangles, 2 meshes, 1 material, 85 bones, 11 expressions, 14 clips. |
 | `game/glazier_light.glb` | The same without clips. |
 | `game/glazier.fbx` | The same as the first, for other engines. |
 | `game/glazier_colour.png`, `glazier_orm.png` | The painted sheet, 2048 x 2048. ORM holds creases, roughness and metal. |

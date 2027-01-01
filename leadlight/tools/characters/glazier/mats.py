@@ -4,6 +4,7 @@ import tempfile
 import bpy
 import numpy as np
 from creases import openness
+from hair import settle
 from palette import PAPERS, FAMILIES
 from skin import Skin
 
@@ -42,6 +43,7 @@ def paint(parts):
 
 def make(parts):
     img = paint(parts)
+    settle(next(m["shape"] for m in parts if m["name"] == "Hair"))  # the sheet is drawn for the hair as it was traced
     out = {}
     for name, row in PAPERS.items():
         m = bpy.data.materials.new(name)
