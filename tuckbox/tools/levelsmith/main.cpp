@@ -980,11 +980,11 @@ static pair<string, string> loosen(const RawLevel& raw, double seconds, unsigned
   const double messy = mess(first.rooms[is.big]);
   auto price = [&](const Proto& p, const Feel& f) {
     int n = (int)f.sol.size();
-    double c = 0.6 * max(0.0, f.lost - mild) + 0.1 * f.lost + 120.0 * f.traps / n + 1.3 * max(0, target - f.floor) + 1.0 * max(0, f.floor - target - 3);
+    double c = 0.6 * max(0.0, f.lost - mild) + 0.02 * f.lost + 90.0 * f.traps / n + 1.3 * max(0, target - f.floor) + 1.0 * max(0, f.floor - target - 3);
     c += 1.6 * max(0, f.strolls - is.strolls) + 2.0 * max(0, work - (n - f.strolls));  // a longer walk is not a longer puzzle
     c += 3.0 * max(0, inDoors(p) - doored);
     c += 0.35 * max(0, solid(p.rooms[f.big]) - blocks);
-    c += 1.2 * max(0, len - n) + 0.5 * max(0, n - len * 5 / 4 - 3) + 3.0 * max(0.0, log2(f.states / max(12000.0, 2.0 * is.states)));
+    c += 1.2 * max(0, len - n) + 1.0 * max(0, n - len - 2) + 3.0 * max(0.0, log2(f.states / max(12000.0, 2.0 * is.states)));
     c += 40 * max(0.0, 0.9 * is.pushes / len - 1.0 * f.pushes / n) + (plain || !plainRoom(p.rooms[f.big]) ? 0 : 7);
     vector<Pos> marks; for (auto& q : p.goals) marks.push_back(q.p);
     double tidy = max(mess(p.rooms[is.big]), messy);
@@ -1089,7 +1089,7 @@ int main(int c, char** v) {
   if (k == "stamp" && c == 3) return stamp(v[2]);
   if (k == "trace") return trace(c - 2, v + 2);
   if (k == "make" && (c == 7 || c == 9)) return make(v[2], v[3], atoi(v[4]), atof(v[5]), (unsigned)atoi(v[6]), c == 9 ? atoi(v[7]) : 0, c == 9 ? atoi(v[8]) : 0);
-  if (k == "loosen" && (c == 5 || c == 7)) return loosenAll(v[2], atof(v[3]), (unsigned)atoi(v[4]), c == 7 ? atoi(v[5]) : 135, c == 7 ? atoi(v[6]) : 50);
+  if (k == "loosen" && (c == 5 || c == 7)) return loosenAll(v[2], atof(v[3]), (unsigned)atoi(v[4]), c == 7 ? atoi(v[5]) : 130, c == 7 ? atoi(v[6]) : 58);
   cerr << "usage: levelsmith check|stamp|trace FILES | make RECIPES NAME COUNT SECONDS SEED [MIN MAX] | loosen FILE SECONDS SEED [ROOM LOST]\n";
   return 2;
 }
