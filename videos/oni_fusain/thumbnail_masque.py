@@ -6,7 +6,12 @@ a = cv2.imread('img/C25b.png').astype(np.float32); b = lambda q, s: cv2.Gaussian
 M = np.float32([[Z, 0, CX - 834 * Z], [0, Z, -4 * S]]); a = cv2.warpAffine(a, M, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
 l = a.mean(2, keepdims=True); a = a + .45 * (a - b(a, 2.2 * S)) + .35 * (a - b(a, 30 * S)); y = a.mean(2, keepdims=True); a = y + (a - y) * 1.28; a = np.clip(a, 0, 255) / 255; a = np.clip((a - .035) / .80, 0, 1) ** .86 * 255
 x = np.arange(W, dtype=np.float32) / S; g = np.repeat((np.clip((x - 520) / 170, 0, 1) ** 1.2)[None], H, 0).astype(np.float32); m = np.zeros((H, W), np.float32)
-cv2.fillPoly(m, [np.int32(np.float32([(664, 552), (600, 574), (545, 596), (522, 606), (497, 636), (474, 664), (460, 690), (452, 722), (1280, 722), (1280, 552)]) * S)], 1.); a *= np.maximum(g, b(m, 1.6 * S))[..., None]      # the sleeve keeps its own edge; behind it, black
+cv2.fillPoly(m, [np.int32(np.float32([(664, 552), (600, 574), (545, 596), (522, 606), (497, 636), (474, 664), (460, 690), (452, 722), (1280, 722), (1280, 552)]) * S)], 1.); src = cv2.imread('img/C25b.png').astype(np.float32)[20:420, 20:520]; src = cv2.resize(src, None, fx=Z, fy=Z, interpolation=cv2.INTER_CUBIC)      # the drawing's own black paper, sewn from random pieces: no fade
+ly = src.mean(2, keepdims=True); src = src + .45 * (src - b(src, 2.2 * S)) + .35 * (src - b(src, 30 * S)); y = src.mean(2, keepdims=True); src = np.clip((np.clip(y + (src - y) * 1.28, 0, 255) / 255 - .035) / .80, 0, 1) ** .86 * 255
+lo = b(src, 14 * S); mean = np.median(lo.reshape(-1, 3), 0); hp = src - lo; p = 150; r = np.random.default_rng(3); win = np.outer(np.hanning(p), np.hanning(p)).astype(np.float32)[..., None]; T = np.zeros((H + p, W + p, 3), np.float32); V = np.full((H + p, W + p, 1), 1e-6, np.float32)
+for yy in range(0, H, 50):
+    for xx in range(0, W, 50): u, v = r.integers(hp.shape[1] - p), r.integers(hp.shape[0] - p); T[yy:yy + p, xx:xx + p] += hp[v:v + p, u:u + p] * win; V[yy:yy + p, xx:xx + p] += win ** 2
+paper = np.clip(mean + (T / np.sqrt(V))[p // 2:H + p // 2, p // 2:W + p // 2], 0, 255); k = np.maximum(g, b(m, 1.6 * S))[..., None]; a = a * k + paper * (1 - k)
 a = np.clip(a, 0, 255)
 out = Image.fromarray(a[..., ::-1].astype(np.uint8))
 def line_of(text, width, x, y):
