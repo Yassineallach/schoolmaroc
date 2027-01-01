@@ -220,7 +220,7 @@ class Skin:
         done = sheet.project(self, out)
         if shade is not None:
             # Creases go darker and warmer, never black.
-            strong = np.array([{"Skin": .5, "Skin_Shade": .5, "Ear": .5, "Hair": .7, "Linen": .8}.get(m, 1.0) for m in self.mat])[np.maximum(self.face, 0)]
+            strong = np.array([{"Skin": .5, "Skin_Shade": .5, "Ear": .5, "Hair": 1.15, "Linen": .8}.get(m, 1.0) for m in self.mat])[np.maximum(self.face, 0)]
             strong = np.where(done, 0.3 * strong, strong)  # the sheet has its own shade
             k = np.clip(1 - strong * (1 - shade), 0, 1)[..., None]
             out = out * (k + (1 - k) * np.array([0.50, 0.42, 0.44]))

@@ -1,215 +1,119 @@
-"""Hair of folded paper, traced facet by facet from the front, the side and the back of the sheet."""
-import functools
+"""Hair of folded paper: big locks that grow from a whorl at the back of the crown, with a fringe swept to one side."""
 import bpy  # noqa: F401  brings mathutils
 import numpy as np
-from mathutils.bvhtree import BVHTree
-from scipy.spatial import Delaunay
 from lib import unit
 from paper import Paper
 
-MID = np.array([0.0, 8.0, 470.0])
-
-# Corners of the front. Capitals are the long points.
-FRONT = dict(
-    a=(-33, 30, 565), b=(-51, 0, 547), c=(0, -26, 558), d=(18, 8, 561), E=(68, -48, 551), f=(23, -66, 539), g=(54, -62, 526), h=(63, -40, 531), i=(25, -88, 530), J=(9, -104, 515), k=(-13, -86, 535),
-    l=(-32, -56, 549), m=(-48, -66, 541), N=(-25, -97, 534), o=(-50, -73, 520), p=(-32, -80, 523), q=(-16, -84, 508), r=(-46, -82, 502), s=(2, -86, 510), t=(20, -95, 520), u=(49, -84, 516), v=(32, -100, 501),
-    w=(-20, -93, 505), x=(1, -101, 489), y=(17, -83, 477), Z=(2, -88, 471), aa=(-25, -82, 479), B=(49, -82, 463), dd=(53, -76, 465), e=(66, -74, 479), F=(82, -60, 447), gg=(72, -70, 495), hh=(58, -80, 514),
-    ii=(83, -34, 454), JJ=(104, -34, 464), kk=(82, -54, 469), ll=(87, -24, 500), M=(100, -10, 517), nn=(78, -44, 511), oo=(68, -18, 535),
-    P=(-76, -46, 533), qq=(-61, -66, 528), R=(-122, -10, 500), ss=(-88, -50, 512), tt=(-98, -40, 493), uu=(-104, -18, 480), vv=(-82, -64, 487), X=(-112, -38, 465), zz=(-95, -52, 472), A=(-81, -62, 453),
-    bb=(-59, -86, 480), cc=(-83, -70, 471), xx=(-69, -68, 458), ee=(-51, -76, 478), ff=(-71, -80, 489))
-FRONT_FOLDS = """a b l, a l c, a c d, d c E, c f E, E f g, E g h, c l k, c k i, c i f, k J i, l m k, b m l, m o p, m p N, m N k, k N p, k p J, p q J, o q p, q s J, i J t, J s t, o r q, r w q, q w s, s v t, w x s,
-s x v, x y v, y B v, w r aa, w aa x, aa y x, aa Z y, f i u, f u g, i t u, t v u, u v hh, v gg hh, v e gg, v dd e, v B dd, dd F e, e kk gg, e F kk, F ii kk, kk ii JJ, kk JJ gg, gg JJ ll, gg ll nn, nn ll M, hh gg nn, u hh nn,
-g u nn, g nn h, h nn M, h M oo, b qq m, b P qq, b R P, P R ss, ss R tt, tt R uu, P ss vv, P vv qq, ss tt vv, qq vv ff, m qq o, o qq r, r qq ff, r ff bb, r bb ee, ff vv cc, ff cc bb, tt zz vv, tt X zz, tt uu X, vv zz cc,
-zz A cc, zz X A, cc xx bb, cc A xx, bb xx ee"""
-FRONT_EDGE = "X A xx ee r aa Z y B dd F ii JJ"
-
-# Corners of the side, for the left. The right is its mirror.
-SIDE = dict(a=(50, 39, 549), b=(56, -6, 551), c=(56, -34, 550), d=(74, -40, 530), e=(90, 19, 507), f=(92, -1, 508), G=(99, -4, 493), h=(64, 48, 532), i=(78, 32, 519), j=(74, 51, 505), k=(86, 49, 468),
-            l=(96, 8, 469), M=(99, 9, 456), n=(94, -7, 490), o=(90, -21, 476), p=(80, -44, 488), Q=(88, -29, 461), r=(85, -37, 473), s=(72, -53, 469), t=(70, -59, 500), u=(68, -59, 483))
-SIDE_FOLDS = """a b e, a e i, a i h, b e f, b f d, b d c, e G f, f G d, h i j, i j k, i k e, e k l, e l n, e n G, G n o, G o d, d o p, d p t, k M l, l M n, n M Q, n Q o, o Q r, o r p, r s p, r Q s, p s u, p u t"""
-SIDE_EDGE = "j k M Q s"
-
-# Corners of the back, as they stand on the sheet, where that view is a little smaller than the front.
-BACK = dict(P=(66, 62, 409), Q=(-66, 62, 408), a=(0, 50, 533), B=(64, 48, 526), c=(44, 90, 518), D=(-46, 48, 527), e=(-48, 98, 520), f=(1, 103, 511), G=(-34, 122, 501), h=(-50, 98, 497), i=(25, 104, 502), j=(56, 86, 502), K=(93, 56, 490), ab=(84, 62, 467), l=(80, 80, 487),
-            m=(60, 76, 516), O=(35, 125, 471), p=(45, 108, 460), q=(35, 109, 450), r=(2, 114, 460), s=(-33, 120, 472), T=(-46, 122, 475), u=(-35, 108, 449), W=(99, 62, 442), x=(67, 90, 450), Y=(74, 94, 420), z=(42, 104, 420),
-            b=(12, 113, 447), C=(8, 119, 407), d=(0, 110, 437), g=(0, 106, 418), F=(-22, 118, 403), k=(-38, 103, 417), n=(-39, 107, 440), I=(-57, 100, 418), o=(-60, 98, 480), t=(-63, 90, 494), v=(-72, 86, 452),
-            M=(-93, 66, 437), N=(-101, 54, 480), w=(-88, 74, 481), y=(-84, 64, 466), J=(-60, 74, 519), S=(0, 96, 362), aa=(24, 94, 390), bb=(-28, 94, 390), V=(44, 80, 372), X=(-46, 80, 372), cc=(57, 80, 415), dd=(-62, 76, 414))
-BACK_FOLDS = """a B c, B m c, a c f, a f e, a e D, f G e, e G h, c i f, c j i, m j c, j O i, i O r, j p O, O p q, O q r, f i s, f s T, f T G, G T h, i r s, r u s, s u T, h T o, h o t, h t e, e t J, e J D, T u o, u I o, u n I,
-n k I, o I v, o v t, t v M, t M w, w y N, t w J, J w N, w M y, m K l, m l j, j l W, j W x, j x Y, j Y p, p Y z, p z q, q z C, q C b, r q b, b C d, r b d, r d F, r F u, u F n, n F k, d C g, d g F, z aa C, C aa g, g aa S,
-g S bb, g bb F, F bb k, k bb X, k X dd, k dd I, z cc V, z V aa, Y cc z, l K ab, l ab W, W x P, x Y P, Y cc P, v M Q, v Q I, I Q dd"""
-BACK_EDGE = "W P cc V aa S bb X dd Q M"
-
-# The crown between them: names of corners by their view.
-TOP = dict(front="a b c d E h oo", side="a b h", back="a B D m J")
-TOP_FOLDS = [(-4, 12, 562), (40, 16, 554), (-48, 26, 552), (4, 36, 560), (-28, 40, 559), (36, 38, 553)]
-DEEP = "o p q s x f tt dd ii nn xx ff"  # corners of the front that lie in shade
-# Where the views meet: corners of the side with s, of the front with f and of the back with b.
-SEAM = {1: "s.h b.m b.K, s.h b.K s.j, s.j b.K b.ab, s.j b.ab b.W, s.j b.W s.k, f.oo f.M s.d, s.b f.oo s.d, f.M f.ll s.d, f.ll f.JJ s.p, f.ll s.p s.d",
-        -1: "s.h b.J b.N, s.h b.N s.j, s.j b.N b.y, s.j b.y b.M, s.j b.M s.k, f.P f.R s.d, f.b f.P s.d, s.b f.b s.d, f.R f.uu s.d, f.uu f.X s.p, f.uu s.p s.d"}
+MID = np.array([0.0, 12.0, 478.0])
+SIDE, FRONT, BACK, UP = 80.0, 80.0, 84.0, 74.0
+WIDTH = ([0, 0.18, 0.5, 0.78, 1], [0.55, 0.86, 1.0, 0.66, 0])  # of a lock from root to tip
+LOW = 82.0  # how far the hair reaches down from the middle
 
 
-def lock(root, one, other, tip, rise, seed, deep=0.24):
-    """One folded lock: a ridge between two corners, a long point, and a darker fold under it."""
-    rng = np.random.default_rng(seed)
-    root, one, other, tip = (np.array(p, float) for p in (root, one, other, tip))
-    out = lambda p: unit((p - MID) * [1, 1, 0.8])
-    mid = (one + other) / 2
-    top = root * 0.10 + mid * 0.72 + tip * 0.18 + rng.uniform(-1, 1, 3) * 2
-    top = top + out(top) * (rise + 3)
-    high = root * 0.62 + mid * 0.38 + (other - one) * rng.uniform(-0.14, 0.14)
-    high = high + out(high) * (rise * 0.7 + 3)
-    under = mid * 0.42 + tip * 0.58
-    under = under - out(under) * np.linalg.norm(under - MID) * deep
-    inside = mid - out(mid) * 16
-    p = np.array([root, one, other, tip, top, high, under, inside])
-    f = [(0, 1, 5), (0, 5, 2), (1, 4, 5), (5, 4, 2), (1, 3, 4), (4, 3, 2), (1, 6, 3), (6, 2, 3), (1, 7, 6), (7, 2, 6), (0, 7, 1), (0, 2, 7)]
-    if np.dot(np.cross(p[1] - p[0], p[2] - p[0]), out(mid)) < 0:
-        f = [t[::-1] for t in f]
-    m = Paper()
-    m.solid(p, f, [0] * 6 + [1] * 6, tag=np.array([0, .4, .4, 1, .5, .15, .6, .3]))
-    return m
+def on_head(p, out=0.0):
+    """The point of the volume of the hair beside p. Above the middle it is a dome, below it narrows to the nape."""
+    d = np.asarray(p, float) - MID
+    r = np.array([SIDE, FRONT if d[1] < 0 else BACK, UP])
+    if d[2] >= 0:
+        q = unit(d / r) * r
+        n = unit(q / r ** 2)
+    else:
+        a = unit(d[:2] / r[:2])
+        k = 1 - 0.34 * min(-d[2] / LOW, 1.2) ** 1.6
+        q = np.array([*(a * r[:2] * k), d[2]])
+        n = unit(np.array([*(a / r[:2]), -0.0012]))
+    return MID + q + n * out, n
 
 
-def tight(name, p):
-    """How loosely a corner hangs: a long point swings, the rest follows a little."""
-    return 1.0 if name[0].isupper() else 0.18 + 0.12 * np.clip((500 - p[2]) / 60, 0, 1)
+def at(turn, z):
+    """A place by its turn from the front, in degrees to his left, and its height."""
+    a = np.radians(turn)
+    k = np.sqrt(max(1 - ((z - MID[2]) / UP) ** 2, 0.0)) if z > MID[2] else 1.0
+    return np.array([np.sin(a) * SIDE * k, MID[1] - np.cos(a) * 80 * k, z])
 
 
-def traced(corners, folds, edge, eye, inward):
-    """The facets of one view. eye: where it is seen from. Along the edge the paper turns in under the hair, by so much each way."""
-    names = list(corners)
-    p = [np.array(corners[k], float) for k in names]
-    loose = [tight(k, corners[k]) for k in names]
-    f = []
-
-    def put(tri, way):
-        a, b, c = (p[k] for k in tri)
-        f.append(tri if np.dot(np.cross(b - a, c - a), way) > 0 else tri[::-1])
-    for t in folds.replace("\n", " ").split(","):
-        put([names.index(k) for k in t.split()], np.array(eye, float))
-    row = [names.index(k) for k in edge.split()]
-    low = []
-    for k in row:
-        low.append(len(p))
-        # Beside the parting it turns away from the brow.
-        aside = [1.2, 1, 1] if eye[1] < 0 and names[k] in ("r", "ee", "xx") else [1.4, 1, 1] if eye[0] and names[k] == "s" else 1
-        p.append(MID + (p[k] - MID) * inward * aside + [0, 0, 5])
-        loose.append(loose[k] * 0.4)
-    first = len(f)
-    for (a, b), (c, d) in zip(zip(row, row[1:]), zip(low, low[1:])):
-        way = -unit((p[a] + p[b] - 2 * MID) * [1, 1, 0]) * 0.3 - np.array([0, 0, 1.0])
-        put([a, b, d], way), put([a, d, c], way)
-    q = np.array(p)[np.array(f)]
-    n = unit(np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]))
-    return np.array(p), f, [1 if (k >= first and eye[1] < 0) or v[2] < -0.42 else 0 for k, v in enumerate(n)], np.array(loose)
-
-
-def crown(back):
-    p = [FRONT[k] for k in TOP["front"].split()] + [back[k] for k in TOP["back"].split()]
-    p += [(s * SIDE[k][0], *SIDE[k][1:]) for k in TOP["side"].split() for s in (1, -1)] + TOP_FOLDS
-    p = np.array(p, float)
-    f = []
-    for t in Delaunay(p[:, :2]).simplices:
-        a, b, c = p[t]
-        if max(np.linalg.norm(a - b), np.linalg.norm(b - c), np.linalg.norm(c - a)) > 90:
-            continue  # it would span a hollow at the rim
-        f.append(list(t) if np.cross(b - a, c - a)[2] > 0 else list(t)[::-1])
-    return p, f, [0] * len(f), np.full(len(p), 0.18)
+def lock(m, number, root, mid, tip, wide, out=(0, 7, 12), high=8.0, rings=4, lean=0.0, loose=1.0):
+    """One lock: a fold that runs from root to tip, widest in its first half. out: how far it stands off the head on its way."""
+    t = np.linspace(0, 1, rings + 1) ** 0.9
+    q = [on_head((1 - s) ** 2 * root + 2 * s * (1 - s) * mid + s * s * tip) for s in t]
+    lift = np.interp(t, [0, 0.5, 1], out)
+    c = np.array([p + n * o for (p, n), o in zip(q, lift)])
+    nor = np.array([n for _, n in q])
+    way = unit(np.gradient(c, axis=0))
+    across = unit(np.cross(way, nor))
+    nor = np.cross(across, way)
+    half = wide / 2 * np.interp(t, *WIDTH)
+    ridge = high * np.interp(t, [0, 0.35, 0.7, 1], [0.45, 1.0, 0.85, 0])
+    rows = []
+    for k in range(rings):
+        x = across[k] * half[k]
+        rows.append(m.points([c[k] - x, c[k] + across[k] * half[k] * lean + nor[k] * ridge[k], c[k] + x], loose * (0.15 + 0.85 * t[k])))
+    end = m.points(c[-1:], loose)[0]
+    # The pattern: across from the ridge in pixels, and along from 0 to 100.
+    u = lambda k, i: ((number * 200 + (i - 1) * half[k]), 100 * t[k])
+    last = (number * 200, 100.0)
+    for k in range(rings - 1):
+        a, b = rows[k], rows[k + 1]
+        for i in (0, 1):
+            f = [(a[i], u(k, i)), (a[i + 1], u(k, i + 1)), (b[i + 1], u(k + 1, i + 1)), (b[i], u(k + 1, i))]
+            cut = ((0, 1, 2), (0, 2, 3)) if i else ((0, 1, 3), (1, 2, 3))
+            for tri in cut:
+                m.tri([f[j][0] for j in tri], [f[j][1] for j in tri], 0)
+        m.tri([a[2], a[0], b[0]], [u(k, 2), u(k, 0), u(k + 1, 0)], 1)
+        m.tri([a[2], b[0], b[2]], [u(k, 2), u(k + 1, 0), u(k + 1, 2)], 1)
+    a, k = rows[-1], rings - 1
+    m.tri([a[0], a[1], end], [u(k, 0), u(k, 1), last], 0)
+    m.tri([a[1], a[2], end], [u(k, 1), u(k, 2), last], 0)
+    m.tri([a[2], a[0], end], [u(k, 2), u(k, 0), last], 1)
 
 
-def seam(front, side, back, s):
-    views = dict(f=front, s=side, b=back)
-    p, f, loose = [], [], []
-    for t in SEAM[s].split(","):
-        names = [k.split(".") for k in t.split()]
-        a, b, c = q = [np.array(views[v][k], float) for v, k in names]
-        # The seam behind the ears looks forward and the one behind the fringe looks back.
-        way = np.array([s, -0.7 if "b." in t and "f." not in t else 0.5, 0.2])
-        k = len(p)
-        f.append([k, k + 1, k + 2] if np.dot(np.cross(b - a, c - a), way) > 0 else [k, k + 2, k + 1])
-        p += q
-        loose += [tight(n, r) for (_, n), r in zip(names, q)]
-    return np.array(p), f, [0] * len(f), np.array(loose)
-
-
-def backs(p, f):
-    """Facets whose back shows from somewhere, above all where nothing stands behind them."""
-    tree = BVHTree.FromPolygons(p.tolist(), [[int(k) for k in t] for t in f])
-    r = np.random.default_rng(0)
-    seen = np.zeros(len(f), int)
-    for d in unit(r.normal(size=(6000, 3))):
-        if d[2] < -0.35:
-            continue
-        a = unit(np.cross(d, [0, 0, 1]))
-        b = np.cross(d, a)
-        way = (-d).tolist()
-        for u, v in r.uniform(-120, 120, (300, 2)):
-            at, n, first, _ = tree.ray_cast((MID + d * 400 + a * u + b * v).tolist(), way)
-            if first is None or np.dot(n, d) >= 0:
-                continue
-            k = first
-            while k is not None and np.dot(n, d) < 0:
-                at, n, k, _ = tree.ray_cast([x + y * 0.01 for x, y in zip(at, way)], way)
-            seen[first] += 9 if k is None else 1
-    return np.nonzero(seen > 8)[0]
+SHORT = 9  # so many of them lie close to the head and swing less
+# Root, middle and tip, width, how far the lock stands off on its way, and the side its ridge leans to. A place is a turn and
+# a height, or, over the crown, a place seen from above. Inner layers come first.
+TOP = (4, 46)  # the whorl
+LOCKS = [
+    # nape, and before and above the ears
+    (at(124, 454), at(130, 424), at(128, 393), 44, (0, 3, 8), 0), (at(150, 456), at(150, 418), at(146, 385), 46, (0, 3, 10), 0), (at(174, 456), at(175, 416), at(178, 379), 48, (0, 3, 11), .2),
+    (at(200, 456), at(202, 418), at(208, 384), 48, (0, 3, 10), 0), (at(228, 454), at(227, 424), at(231, 392), 46, (0, 3, 8), 0),
+    (at(60, 520), at(72, 484), at(74, 426), 36, (0, 5, 3), .2), (at(-60, 520), at(-72, 484), at(-74, 422), 36, (0, 5, 3), -.2),
+    (at(78, 524), at(92, 486), at(108, 444), 54, (0, 7, 13), 0), (at(-78, 524), at(-92, 486), at(-108, 444), 54, (0, 7, 13), 0),
+    # lower back
+    (at(110, 510), at(122, 468), at(132, 420), 52, (0, 7, 15), .2), (at(140, 512), at(148, 464), at(160, 408), 56, (0, 7, 17), .2), (at(178, 512), at(182, 466), at(194, 413), 58, (0, 7, 16), .2),
+    (at(216, 512), at(213, 466), at(220, 417), 54, (0, 7, 16), -.1), (at(248, 508), at(238, 470), at(230, 424), 50, (0, 7, 14), -.2),
+    # upper back, each over the gap between two below
+    (at(90, 538), at(104, 508), at(122, 452), 58, (0, 13, 34), .2), (at(128, 546), at(136, 508), at(150, 446), 62, (0, 14, 35), .2), (at(168, 547), at(168, 510), at(183, 440), 64, (0, 14, 36), .2),
+    (at(208, 546), at(203, 512), at(216, 449), 60, (0, 14, 35), -.1), (at(256, 540), at(247, 510), at(241, 449), 66, (0, 13, 34), -.2),
+    # fringe: short to his right, one broad lock swept to his left over the others
+    ((-28, -2), at(-58, 526), at(-86, 446), 60, (1, 10, 12), -.3), ((-26, -12), at(-42, 516), at(-56, 459), 50, (1, 9, 8), -.2), ((-24, -18), at(-28, 514), at(-32, 474), 38, (1, 7, 5), -.2),
+    ((-8, -2), at(52, 530), at(82, 440), 62, (1, 10, 12), .3), ((-10, -8), at(36, 526), at(61, 450), 54, (1, 10, 8), .3), ((-22, -16), at(-4, 524), at(33, 458), 64, (1, 13, 8), .35),
+    ((-23, -18), at(-14, 516), at(-5, 471), 42, (1, 9, 6), .2),
+    # over the crown, from the whorl forward and out
+    (TOP, (58, 28), (96, 0), 62, (2, 12, 31), .2), (TOP, (-50, 30), (-96, 6), 62, (2, 12, 31), -.2), (TOP, (40, 2), (72, -38), 60, (3, 14, 30), .2), (TOP, (-38, 6), (-68, -34), 56, (3, 14, 30), -.2),
+    (TOP, (14, -8), (30, -62), 60, (4, 17, 29), .2), (TOP, (-16, 2), (-30, -44), 50, (4, 15, 28), -.2),
+]
+TUFT = [(TOP, (16, 58), (38, 72), 28, (4, 18, 40), 0), (TOP, (-6, 60), (-22, 82), 26, (4, 16, 36), 0), (TOP, (-12, 44), (-40, 46), 24, (4, 16, 32), 0)]
 
 
 def hair():
-    # From the side the back of the head is rounder than the corners were set at first, most of all at the nape.
-    flat = lambda y, z: 50 + (y - 50) * np.interp(z, [369, 400, 430, 470, 500, 522], [.35, .62, .84, .90, .70, .42]) - np.interp(z, [522, 534], [0, 9])
-    back = {k: (x * 1.03, flat(y, z) + (3 if k[0].isupper() else -5), z * 1.047) for k, (x, y, z) in BACK.items()}
-    right = {k: (-x, y, z - 6 if k in "bc" else z) for k, (x, y, z) in SIDE.items()}
-    front = {k: (x, y - 5 if k[0].isupper() and y < -60 else y + 7 if k in DEEP.split() else y, z) for k, (x, y, z) in FRONT.items()}
-    m = cap()
-    views = [traced(front, FRONT_FOLDS, FRONT_EDGE, (0, -1, 0.15), [.94, .55, 1]), traced(SIDE, SIDE_FOLDS, SIDE_EDGE, (1, 0, 0.1), [.62, .97, 1]), traced(right, SIDE_FOLDS, SIDE_EDGE, (-1, 0, 0.1), [.62, .97, 1]),
-             traced(back, BACK_FOLDS, BACK_EDGE, (0, 1, 0.1), [.86, .62, 1]), crown(back), seam(front, SIDE, back, 1), seam(front, right, back, -1)]
-    p, f, mats, loose = [], [], [], []
-    for q, g, w, t in views:
-        f += [[k + sum(map(len, p)) for k in tri] for tri in g]
-        p.append(q), mats.extend(w), loose.append(t)
-    p, loose = np.concatenate(p), np.concatenate(loose)
-    n = unit(np.cross(p[[t[1] for t in f]] - p[[t[0] for t in f]], p[[t[2] for t in f]] - p[[t[0] for t in f]]))
-    # Facets that show their back somewhere between the views get one.
-    for k in backs(p, f):
-        t = f[k]
-        f.append([len(p), len(p) + 2, len(p) + 1])
-        mats.append(0)
-        p, loose = np.concatenate([p, p[t] - n[k] * 0.6]), np.concatenate([loose, loose[t]])
-    first = len(m.f)
-    m.solid(p, f, mats, tag=loose)
-    # Each facet keeps the view it was traced from, for the painting.
-    m.view = {first + k: v for k, v in enumerate(np.repeat(["f", "s", "m", "b"], [len(v[1]) for v in views[:4]]))}
-    for s in (1, -1):
-        m.add(lock((66 * s, 4, 482), (68 * s, -8, 458), (71 * s, 21, 458), (64 * s, 1, 424), 4, 7))
-        m.add(lock((82 * s, 60, 474), (78 * s, 46, 440), (66 * s, 84, 444), (57 * s, 66, 403), 5, 8))
-        m.add(lock((62 * s, 48, 446), (57 * s, 34, 418), (53 * s, 62, 414), (53 * s, 46, 400), 2, 9))
-    return m
-
-
-def settle(shape):
-    """Lays the painted front of the hair back onto the forehead and the temples. Seen from the front nothing moves."""
-    for p in shape.v:
-        x, y, z = p.T
-        low = np.interp(np.abs(x), [0, 20, 45, 85], [0.75, 0.67, 0.47, 0.32])
-        k = low + (0.86 - low) * np.interp(z, [500, 550], [0, 1])
-        p[:, 1] = np.where(y < -20, -20 + (y + 20) * k, y)
-
-
-def cap():
-    """Closes what lies between the traced views, down to the nape."""
     m = Paper()
-    n = 12
-    rows = []
-    for z, r in ((556, .38), (536, .74), (505, 1.0), (470, 1.05), (436, .97), (392, .70)):
-        t = np.arange(n) * 2 * np.pi / n + np.pi / n
-        x, y = 80 * r * np.sin(t), -76 * r * np.cos(t)
-        low = np.full(n, float(z))
-        front = np.cos(t) > 0.62
-        # In front it ends at the hairline.
-        temple = (np.cos(t) > -0.05) & ~front
-        behind = (np.cos(t) > -0.55) & ~temple & ~front
-        low = np.where(front & (low < 505), 505, np.where(temple & (low < 466), 466, np.where(behind & (low < 428), 428, low)))
-        k = np.where(front & (z < 500), .94 / r, np.where(temple & (z < 456), 0.86 / r, np.where(behind & (z < 460), 0.81 / r, 1.0)))
-        rows.append(np.stack([x * k, y * k + 10, low], -1))
-    m.rings(np.array(rows), 0, high=False, low=6.0, seed=3)
+    cap(m)
+    over = lambda q: q if len(q) == 3 else np.array([*q, MID[2] + UP * np.sqrt(max(1 - (q[0] / 94) ** 2 - ((q[1] - MID[1]) / 94) ** 2, 0.05))])
+    for n, (root, mid, tip, wide, out, lean) in enumerate(LOCKS + TUFT):
+        small = n >= len(LOCKS)
+        lock(m, n + 1, over(root), over(mid), over(tip), wide, out, 7 if small else 0.32 * wide, 3 if small else 4, lean, 0.58 if n < SHORT else 1.0)
     return m
+
+
+def cap(m):
+    """What shows between the locks: a dark dome down to the nape, open over the face."""
+    n = 14
+    turn = np.arange(n) * 360.0 / n
+    rows = []
+    for z in (546, 532, 512, 484, 456, 428, 404):
+        row = []
+        for a in turn:
+            b = min(a, 360 - a)
+            low = np.interp(b, [0, 48, 66, 84, 112, 126], [522, 516, 470, 464, 440, 408])
+            row.append(on_head(at(a, max(z, low)), -6.0)[0])
+        rows.append(row)
+    m.rings(np.array(rows), 1, high=False, low=6.0, seed=3, st=np.stack([np.tile(np.arange(n + 1) * 10.0, (7, 1)), np.tile(np.linspace(0, 12, 7)[:, None], (1, n + 1))], -1))

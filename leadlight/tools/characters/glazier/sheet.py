@@ -12,8 +12,8 @@ FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../art/gl
 UNIT = 1.1526  # of the model for one pixel of the sheet
 K = 3  # the views are measured at three times the size of the sheet
 # Where each view stands on the sheet, its middle, its ground and its scale.
-VIEWS = {"f": ((100, 5, 445, 515), 279, 503, 1), "s": ((635, 5, 865, 515), 767, 506, 1), "m": ((635, 5, 865, 515), 767, 506, 1), "b": ((95, 520, 450, 1000), 274, 992, 1.046), "t": ((580, 600, 945, 870), 763, 711, 1)}
-TOWARD = {"f": (0, -1, 0), "s": (-1, 0, 0), "m": (1, 0, 0), "b": (0, 1, 0), "t": (0, 0, 1)}
+VIEWS = {"f": ((100, 5, 445, 515), 279, 503, 1), "s": ((635, 5, 865, 515), 767, 506, 1), "m": ((635, 5, 865, 515), 767, 506, 1), "b": ((95, 520, 450, 1000), 274, 992, 1.046)}
+TOWARD = {"f": (0, -1, 0), "s": (-1, 0, 0), "m": (1, 0, 0), "b": (0, 1, 0)}
 
 # The outline of a part in a view: rows of height, left and right side. Names before the bar measure the model, those
 # after it are painted. L and R stand for the half at his left and right hand.
@@ -66,8 +66,8 @@ CORNERS = {
     ("b", "Coat_Back"): [(180, 84, 540, 1204), (150, 102, 452, 1132), (210, 102, 648, 1132), (150, 218, 458, 868), (210, 218, 622, 868)],
 }
 OUTLINES = {"f": FRONT, "s": SIDE, "m": SIDE, "b": BACK}
-PLAIN = ("Hair", "Head")  # these stand where the sheet has them
-PAPERS = ("Hair", "Hair_Under", "Cape_Lining", "Skin", "Skin_Shade", "Ear", "Tunic", "Weave", "Slit", "Collar", "Hood", "Mantle", "Cape", "Linen", "Cuff", "Trousers", "Belt", "Leather", "Boot", "Boot_Cuff", "Gold")
+PLAIN = ("Head",)  # it stands where the sheet has it
+PAPERS = ("Cape_Lining", "Skin", "Skin_Shade", "Ear", "Tunic", "Weave", "Slit", "Collar", "Hood", "Mantle", "Cape", "Linen", "Cuff", "Trousers", "Belt", "Leather", "Boot", "Boot_Cuff", "Gold")
 
 
 def warm(c):
@@ -82,14 +82,8 @@ def fleshy(c):
     return (c[..., 0] > 0.45) & (c[..., 0] < c[..., 1] * 1.62) & (c[..., 1] < c[..., 2] * (1.25 + 0.5 * np.clip(0.92 - c[..., 0], 0, 1)))
 
 
-def blond(c):
-    bright = (c[..., 0] < c[..., 1] * 1.17) & (c[..., 1] > c[..., 2] * 1.08) & (c[..., 0] > 0.8)
-    return (c[..., 0] > c[..., 1] * 1.02) & (bright | (c[..., 1] > c[..., 2] * 1.22))
-
-
 # What the paper of a part can look like. Anything else on the sheet belongs to a neighbour.
 FITS = {
-    "Hair": blond, "Hair_Under": blond,
     "Skin": fleshy, "Skin_Shade": fleshy,
     "Ear": lambda c: (c[..., 0] > 0.55) & (c[..., 0] > c[..., 1] * 1.2) & ((c[..., 1] < c[..., 2] * 1.3) | (c[..., 0] > c[..., 1] * 1.8)),
     "Tunic": lambda c: ~warm(c) | (c[..., 0] < c[..., 1] * 1.2), "Weave": lambda c: ~warm(c), "Slit": lambda c: ~warm(c), "Collar": lambda c: (c.mean(-1) < 0.42) & ~warm(c), "Hood": lambda c: c[..., 1] > c[..., 0] * 0.98, "Mantle": lambda c: c[..., 1] > c[..., 0] * 0.98,
@@ -103,7 +97,7 @@ def to(view, p):
     """Where a point stands in a view, in pixels, and how near it is to the eye."""
     (x0, y0, _, _), mid, foot, grow = VIEWS[view]
     x, y, z = p[..., 0], p[..., 1], p[..., 2]
-    a, h, d = {"f": (x, z, -y), "s": (-y, z, -x), "m": (-y, z, x), "b": (-x, z, y), "t": (x, y, z)}[view]
+    a, h, d = {"f": (x, z, -y), "s": (-y, z, -x), "m": (-y, z, x), "b": (-x, z, y)}[view]
     s = UNIT * grow
     return np.stack([(a / s + mid - x0) * K, (foot - h / s - y0) * K], -1), d
 
@@ -254,14 +248,13 @@ def project(skin, out):
     sel = (face >= 0) & np.isin(mats, PAPERS)[np.maximum(face, 0)]
     f = face[sel]
     at, nor, mat, own = skin.at[sel], skin.nor[f], mats[f], owner[f]
-    hair, head = own == names.index("Hair"), np.isin(own, [names.index("Head"), names.index("Ears")])
+    head = np.isin(own, [names.index("Head"), names.index("Ears")])
     look = nor.copy()
-    # A lock belongs to the view it was traced from, whichever way its facets turn.
     way = (at - [0, 8, 455]) * [1, 1, 0.95]
     way /= np.linalg.norm(way, axis=1)[:, None]
-    look[hair] = way[hair] * 0.8 + nor[hair] * 0.2
     look[head] = way[head] * [1, 1, 0] * 0.5 + nor[head] * 0.5
     neck = (own == names.index("Head")) & (at[:, 2] < 381)
+    brow = (own == names.index("Head")) & (at[:, 2] > 466)  # the sheet has other hair there
     total, colour = np.zeros(len(f)), np.zeros((len(f), 3))
     only = np.full(len(f), "")
     laid = np.zeros((len(f), 2))
@@ -270,54 +263,47 @@ def project(skin, out):
         view, px, on = wrapped(name, at[m])
         only[m[on]], laid[m[on]] = view, px[on]
     only[np.isin(mat, ("Cape", "Cape_Lining"))] = "b"
-    beside = np.full(len(f), "")
-    fits, tones = np.zeros((len(VIEWS), len(f)), bool), np.zeros((len(VIEWS), len(f), 3), "f4")
     for view in VIEWS:
         who, near = seen(view, skin.parts)
         q, d = to(view, at)
         i = np.clip(q.astype(int), 0, np.array(who.shape)[::-1] - 1)
         facing = look @ np.array(TOWARD[view], float)
-        good = (facing > 0.12) & (near[i[:, 1], i[:, 0]] < d + np.where(hair, 14, 4))
+        good = (facing > 0.12) & (near[i[:, 1], i[:, 0]] < d + 4)
         to_sheet = np.full_like(q, np.nan)
-        if view == "t":
-            good &= hair
-            to_sheet[hair] = (q[hair] - [551, 316]) * [1.10, 1.08] + [557, 345]
-        else:
-            plain = np.isin(own, [names.index(n) for n in PLAIN])
-            to_sheet[plain] = q[plain]
-            if view == "f":
-                # The ear at his right hand is the one the sheet shows whole. It paints both.
-                ear = own == names.index("Ears")
-                middle = (VIEWS["f"][1] - VIEWS["f"][0][0]) * K
-                to_sheet[ear] = np.stack([middle - np.abs(q[ear][:, 0] - middle) * 1.086, q[ear][:, 1]], -1)
-                good |= ear & (facing > 0.12)
-            for key, rows in OUTLINES[view].items():
-                measure, _, painted = key.partition("|")
-                on = np.zeros(who.shape, bool)
-                take = np.zeros(len(f), bool)
-                for word in measure.split():
-                    n, _, side = word.partition(":")
-                    on |= half(view, [names.index(n)], who, side)
-                for word in (painted or measure).split():
-                    n, _, side = word.partition(":")
-                    mine = own == names.index(n)
-                    if side and view in "fb":
-                        mine &= (at[:, 0] > 0) == (side == "L")
-                    take |= mine
-                go = fit(on, rows)
-                if go is not None:
-                    take &= np.isnan(to_sheet[:, 0])
-                    to_sheet[take] = go(q[take])
-            for (v, n), rows in CORNERS.items():
-                if v == view:
-                    take = own == names.index(n)
-                    to_sheet[take] = pulled(view, n, rows)(q[take])
-            # Some pieces take one drawing all round.
-            m = np.isin(own, [names.index(n) for n in WRAPPED]) & (only == view)
-            to_sheet[m] = laid[m]
+        plain = np.isin(own, [names.index(n) for n in PLAIN])
+        to_sheet[plain] = q[plain]
+        if view == "f":
+            # The ear at his right hand is the one the sheet shows whole. It paints both.
+            ear = own == names.index("Ears")
+            middle = (VIEWS["f"][1] - VIEWS["f"][0][0]) * K
+            to_sheet[ear] = np.stack([middle - np.abs(q[ear][:, 0] - middle) * 1.086, q[ear][:, 1]], -1)
+            good |= ear & (facing > 0.12)
+        for key, rows in OUTLINES[view].items():
+            measure, _, painted = key.partition("|")
+            on = np.zeros(who.shape, bool)
+            take = np.zeros(len(f), bool)
+            for word in measure.split():
+                n, _, side = word.partition(":")
+                on |= half(view, [names.index(n)], who, side)
+            for word in (painted or measure).split():
+                n, _, side = word.partition(":")
+                mine = own == names.index(n)
+                if side and view in "fb":
+                    mine &= (at[:, 0] > 0) == (side == "L")
+                take |= mine
+            go = fit(on, rows)
+            if go is not None:
+                take &= np.isnan(to_sheet[:, 0])
+                to_sheet[take] = go(q[take])
+        for (v, n), rows in CORNERS.items():
+            if v == view:
+                take = own == names.index(n)
+                to_sheet[take] = pulled(view, n, rows)(q[take])
+        # Some pieces take one drawing all round.
+        m = np.isin(own, [names.index(n) for n in WRAPPED]) & (only == view)
+        to_sheet[m] = laid[m]
         good = np.where(only == view, True, good & (only == ""))
-        good &= np.isfinite(to_sheet[:, 0])
-        good = (good | hair) & np.isfinite(to_sheet[:, 0]) & ~neck
+        good &= np.isfinite(to_sheet[:, 0]) & ~neck & ~brow
         x0, y0 = VIEWS[view][0][:2]
         s = (np.nan_to_num(to_sheet) / K + [x0, y0]) * 4 - 0.5
         c = np.stack([map_coordinates(img[..., k], [s[:, 1], s[:, 0]], order=1, mode="nearest") for k in range(3)], -1)
@@ -328,44 +314,9 @@ def project(skin, out):
             for name in PAPERS:
                 m = mat == name
                 good[m] &= FITS[name](tone[m])
-        fits[list(VIEWS).index(view)], tones[list(VIEWS).index(view)] = good & hair, c
-        if view == "f":
-            ahead = good & hair & (-nor[:, 1] > np.maximum(0.2, 0.5 * np.abs(nor[:, 0]))) & (near[i[:, 1], i[:, 0]] < d + 3)
-            ahead &= (c[:, 1] > c[:, 2] * 1.36) | (c[:, 0] > 0.8)  # not the brow in the shade of a lock
-        if view == "b":
-            behind = good & hair & (nor[:, 1] > np.maximum(0.2, np.abs(nor[:, 0]))) & (near[i[:, 1], i[:, 0]] < d + 3)
-        if view in "sm":
-            beside[good & hair & (nor[:, 0] * TOWARD[view][0] > np.maximum(0.2, np.abs(nor[:, 1:]).max(1))) & (near[i[:, 1], i[:, 0]] < d + 3)] = view
-        good &= ~hair
         weight = np.where(good, np.where(only == view, 1, np.maximum(facing, 0) ** 7 + 1e-6), 0)
         total += weight
         colour += weight[:, None] * c
-    # A facet of the hair belongs to one view: the one it was traced from, or the one it faces if it would smear there.
-    h = skin.parts[names.index("Hair")]["shape"]
-    turn = np.array([TOWARD[v] for v in VIEWS], float)
-    order = np.argsort(f, kind="stable")
-    for m in np.split(order, np.nonzero(np.diff(f[order]))[0] + 1):
-        if not hair[m[0]]:
-            continue
-        k = f[m[0]]
-        rank = turn @ skin.nor[k] * [1.25, 1, 1, 1.1, 0.9]
-        rank = rank + np.minimum(fits[:, m].mean(1), 0.8) * 1.2
-        v = int(np.argmax(rank))
-        total[m], colour[m] = fits[v, m], tones[v, m] * fits[v, m][:, None]
-    for v in "sm":
-        m = beside == v
-        total[m], colour[m] = 1, tones[list(VIEWS).index(v)][m]
-    # The locks over the face are drawn as the front of the sheet shows them.
-    total[ahead], colour[ahead] = 1, tones[0][ahead]
-    total[behind], colour[behind] = 1, tones[list(VIEWS).index("b")][behind]
-    fore = ahead.copy()
-    ahead |= behind | (beside != "")
-    for m in np.split(order, np.nonzero(np.diff(f[order]))[0] + 1):
-        a, b = m[ahead[m]], m[~ahead[m]]
-        if len(a) > 0.3 * len(m) and len(b):
-            far, k = cKDTree(at[a]).query(at[b])
-            b, k = b[far < 4], k[far < 4]
-            total[b], colour[b] = 1, colour[a[k]]
     have = total > 0
     new = out[sel].copy()
     new[have] = colour[have] / total[have][:, None]
@@ -386,20 +337,15 @@ def project(skin, out):
             new[b] = (new[a][k].mean(1) if soft else new[a][k[:, 0]]) * (1 - far) + old * far
     print("from the sheet: %.0f%%" % (100 * have.mean()), {n: int(100 * have[mat == n].mean()) for n in PAPERS if (mat == n).any()})
     # Specks where a strand or a strap was cut off at the edge of its outline.
-    for name, low in (("Hair", 0.42), ("Hair_Under", 0.35), ("Leather", 0.13), ("Belt", 0.1)):
+    for name, low in (("Leather", 0.13), ("Belt", 0.1)):
         m = np.nonzero(mat == name)[0]
         odd = (new[m].mean(1) < low) | (new[m][:, 0] < new[m][:, 1] * 1.03)
-        if name.startswith("Hair"):  # green from the cloth, darker than any light strand
-            odd |= (new[m][:, 0] < new[m][:, 1] * 1.13) & (new[m].mean(1) < 0.72)
-            odd |= (new[m][:, 1] < new[m][:, 2] * 1.3) & (new[m].mean(1) < 0.72)  # and skin
-            odd &= ~ahead[m] | (new[m].mean(1) < 0.24)
-            odd |= (new[m][:, 0] > new[m][:, 1] * 1.55) & (new[m][:, 0] > 0.6) & ~fore[m] & (np.abs(at[m][:, 2] - 430) < 40)  # the ear
         if odd.any():
             _, k = cKDTree(at[m[~odd]]).query(at[m[odd]], k=12, workers=3)
             new[m[odd]] = new[m[~odd]][k].mean(1)
     # Deep under the fringe the forehead lies in shade.
     m = (own == names.index("Head")) & ~have & (at[:, 2] > 462) & (at[:, 1] < -20)
-    new[m] = new[m] * 0.5 + np.array([0.74, 0.50, 0.39]) * 0.5
+    new[m] = new[m] * 0.7 + np.array([0.80, 0.58, 0.46]) * 0.3
     # Smooth over the seam between what the sheet shows of the face and what the hair hides.
     m = np.nonzero((own == names.index("Head")) & (mat == "Skin") & (nor[:, 1] < -0.3))[0]
     edge = m[cKDTree(at[m[~have[m]]][::4]).query(at[m])[0] < 5]
