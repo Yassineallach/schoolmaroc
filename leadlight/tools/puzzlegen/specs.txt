@@ -1,0 +1,76 @@
+# id island  options. Clue options are type=min-max (counts kept in the final pane).
+# Panes with fold= are composed: "gen specs.txt 3-14 10 1" prints the best few, and one was chosen by eye.
+# Island 1: The Landing. Precision, area numbers, boxy.
+1-1 1 size=4x3 holes=3 asym precision=3 tier=1 target=3
+1-2 1 size=4x4 holes=4 precision=4 tier=1 target=4
+1-3 1 size=4x4 sample=2-4 area=5-6 tier=2 target=6
+1-4 1 size=5x5 holes=7 precision=3 boxy tier=2 target=5
+1-5 1 name=Pinwheel fold=turn mask=#...#/...../...../...../#...# boxy sample=1-6 area=1-9 tier=2 target=6
+1-h 1 name=Windmill fold=turn mask=#....#/....../....../....../....../#....# boxy sample=1-8 area=1-9 tier=2 target=10 maxsame=8 hidden
+# Island 2: Rose Garden. Rose windows, solitude.
+2-1 2 size=4x4 rose=2 sample=3-6 tier=2 target=6 maxsame=3
+2-2 2 name=Whirligig fold=turn mask=...../...../..#../...../..... rose=2 precision=3 tier=2 target=8
+2-3 2 size=5x5 rose=2 boxy sample=2-8 tier=2 target=8
+2-4 2 size=6x6 rose=3 precision=6 fold=half load=34 ifs=4 wide=32
+2-5 2 size=5x5 holes=5 solitude=100 precision=4 tier=2 target=9
+2-6 2 size=5x5 solitude=50 boxy sample=2-6 area=0-9 fold=once lay=mirror load=10
+2-7 2 name=Compass_rose fold=turn mask=#....#/....../....../....../....../#....# rose=2 precision=4 tier=2 target=9
+2-8 2 mask=##..##/#....#/....../....../....../#....# solitude=70 precision=4 tier=2 target=12
+2-9 2 name=Four_beds fold=turn size=6x6 solitude=100 boxy sample=2-9 tier=2 target=8
+2-10 2 size=5x5 rose=3 precision=5 tier=2 target=11
+2-h 2 size=6x6 rose=3 precision=6 fold=half load=34 ifs=4 wide=32 hidden
+# Island 3: Palisade Cliffs. Palisade, shape bank, polyomino, bricky, range.
+3-1 3 size=4x3 precision=3 palisade=2-4 tier=2 target=6
+3-2 3 size=4x4 precision=4 palisade=3-5 tier=2 target=8
+3-3 3 size=5x5 boxy sample=2-6 palisade=0-9 fold=once lay=turn load=9
+3-4 3 size=5x4 bank=XXXX,XX/XX,XXX/.X. sample=4-4 tier=2 target=9 palisade=0-3
+3-5 3 name=One_mark fold=once mask=#...#/...../...../#...# precision=4 palisade=1-1 tier=2 target=9
+3-6 3 size=5x5 range=2-5 poly=0-9 fold=once lay=half load=10
+3-7 3 size=6x5 bricky boxy sample=2-6 area=0-9 fold=once lay=mirror load=11
+3-8 3 size=5x5 range=3-4 rose=2 tier=2 target=13 maxsame=3
+3-9 3 size=6x5 range=3-5 poly=0-9 fold=once lay=four load=15
+3-10 3 name=Brick_wall fold=half size=6x5 boxy bricky range=2-4 area=1-6 tier=2 target=10
+3-11 3 size=6x5 bricky precision=5 palisade=0-9 fold=once lay=mirror load=18
+3-12 3 mask=#....#/....../....../....../....../#....# precision=4 palisade=0-9 solitude=40 fold=once lay=turn load=20
+3-13 3 name=Butterfly fold=mirror mask=..#.#../......./#.....#/......./..#.#.. bank=XX/X.,XX/XX,XXX,XXXXX,XXX/X..,XXX/.X. sample=3-5 tier=2 target=11 palisade=0-4 alike
+3-14 3 name=Four_gates fold=turn mask=#....#/....../....../....../....../#....# precision=4 alike palisade=1-8 tier=2 target=10
+3-15 3 mask=##...##/#.....#/......./......./......./#.....#/##...## boxy bricky range=2-6 palisade=3-9 solitude=40 tier=2 target=18
+3-h1 3 name=Castle fold=mirror mask=.#...#./......./......./......./...#... bank=XX/X.,XXX/X..,XXX/.X.,XXXX,XX/XX sample=3-4 poly=0-3 tier=2 target=12 hidden
+3-h2 3 size=7x5 precision=5 palisade=0-9 poly=1-9 fold=once lay=half load=45 ifs=3 wide=32 hidden
+# Island 4: Twin Spires. Gemini, delta, match, mismatch.
+4-1 4 size=4x4 precision=4 gemini=2-4 palisade=0-2 tier=2 target=8
+4-2 4 size=5x5 boxy sample=2-6 gemini=1-9 area=0-9 fold=once lay=half load=13
+4-3 4 size=6x4 precision=4 delta=1-9 palisade=0-9 fold=once lay=half load=14
+4-4 4 size=6x5 precision=5 gemini=1-9 delta=1-9 fold=once lay=half load=17
+4-5 4 name=Four_boots fold=once mask=..##/..##/..../.... match precision=3 tier=2 target=6
+4-6 4 name=Twins fold=mirror mask=#....#/....../....../....../....../#....# precision=4 gemini=1-6 palisade=0-4 alike tier=2 target=11
+4-7 4 name=One_of_each mask=...#.../......./....... precision=4 mismatch palisade=0-9 fold=once lay=mirror load=18
+4-8 4 size=6x6 mismatch boxy sample=2-9 area=0-9 fold=once lay=half load=22
+4-9 4 name=Two_spires fold=mirror mask=.#...#./..#.#../......./......./......./#..#..# range=3-6 gemini=2-6 palisade=0-4 alike tier=2 target=13
+4-10 4 name=Shield mask=##...##/#.....#/......./......./......./#.....#/##...## bank=XX/X.,XXX/X..,XXX/.X.,XX/XX,XXXX sample=3-4 gemini=1-9 delta=1-9 palisade=0-9 fold=once lay=mirror load=30
+4-h 4 size=6x5 match precision=5 palisade=0-9 fold=once lay=half load=36 ifs=3 wide=32 hidden
+# Island 5: The Observatory. Inequality, difference, watchtower, size separation, mingle.
+5-1 5 size=5x4 boxy sample=1-8 ineq=0-99 fold=once load=8
+5-2 5 name=Downhill fold=turn size=5x5 boxy sample=1-6 ineq=4-12 tier=2 target=11
+5-3 5 size=5x5 boxy sample=2-8 diff=0-9 fold=once lay=turn load=14
+5-4 5 size=5x5 precision=5 watch=0-9 fold=once lay=half load=11
+5-5 5 name=Two_apart fold=half size=6x5 boxy sample=1-8 alike diff=2-8 tier=2 target=12
+5-6 5 name=Crescent mask=#...##/...###/..####/..####/...###/#...## range=2-4 sizesep area=0-9 fold=once lay=flip load=14
+5-7 5 name=Eclipse fold=half mask=#....#/....../..##../..##../....../#....# boxy sizesep sample=1-6 area=0-6 diff=0-4 tier=2 target=11
+5-8 5 size=6x5 mingle precision=5 palisade=0-9 fold=once lay=half load=20
+5-9 5 name=Crossroads fold=turn size=6x6 boxy range=2-6 watch=1-8 alike palisade=0-8 tier=2 target=11
+5-10 5 size=6x6 range=3-5 mingle watch=0-9 compass=0-9 fold=once lay=mirror load=26
+5-h 5 size=7x6 range=2-5 sizesep palisade=0-9 area=0-9 fold=once lay=half load=45 ifs=3 wide=32 hidden
+# Island 6: Crown Cathedral. Combinations on the largest panes.
+6-1 6 name=Chapel_door fold=mirror mask=##.##/#...#/...../...../...../...../..... boxy sample=1-8 area=1-8 tier=2 target=9
+6-2 6 name=Quilt size=6x6 precision=4 mingle palisade=0-9 fold=once lay=half load=14
+6-3 6 name=Rose_window fold=turn mask=##....##/#......#/......../......../......../......../#......#/##....## rose=3 range=3-7 palisade=0-4 tier=2 target=14
+6-4 6 size=7x7 boxy sample=2-9 solitude=40 sizesep area=0-9 fold=once lay=half load=18
+6-5 6 size=6x6 bank=XX/X.,XXX/X..,XXX/.X.,XX/XX sample=3-4 mingle palisade=0-9 fold=once lay=turn load=22
+6-6 6 mask=....../#....#/#....#/....../....../...... precision=4 solitude=50 match palisade=0-9 fold=once lay=mirror load=20
+6-7 6 name=Nave fold=mirror mask=##...##/#.....#/......./......./......./......./..#.#.. boxy bricky sample=2-8 palisade=0-6 area=1-6 tier=2 target=14
+6-8 6 mask=#.....#/......./......./......./......./....... precision=4 delta=1-9 gemini=1-9 palisade=0-9 fold=once lay=mirror load=26
+6-9 6 name=Cloister mask=......./......./..###../..###../..###../......./....... precision=5 mingle palisade=0-9 fold=once lay=turn load=32
+6-10 6 mask=##....##/#......#/......../......../......../......../#......#/##....## boxy sample=2-9 rose=2 watch=0-9 fold=half load=38
+6-h1 6 size=7x7 range=3-5 palisade=0-12 compass=0-12 fold=once lay=half load=52 ifs=4 wide=32 hidden
+6-h2 6 size=7x7 boxy sample=2-12 mismatch area=0-9 diff=0-9 fold=once lay=half load=60 ifs=4 wide=32 hidden

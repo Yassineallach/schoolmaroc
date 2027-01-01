@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy for Glazaria</title>
+<meta name="claude:search" content="Privacy policy for Glazaria, a stained-glass puzzle game for Android by MAR Dev. It says what stays on the phone, what Google AdMob collects for ads, how to change consent or delete data, and how to write to the developer. Deep blue header with the game's stained-glass window, then plain sections with a row of links.">
+<style>
+@font-face { font-family: Gotisch; src: url(data:font/woff2;base64,{{GOTISCH}}) format("woff2"); }
+@font-face { font-family: Alegreya; font-weight: 500; src: url(data:font/woff2;base64,{{MEDIUM}}) format("woff2"); }
+@font-face { font-family: Alegreya; font-weight: 700; src: url(data:font/woff2;base64,{{BOLD}}) format("woff2"); }
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#fffdf8, #171d24); --ink: light-dark(#2a241d, #f0e6d2); --soft: light-dark(#5c5142, #c4bba9);
+  --line: light-dark(#d9cfba, #3a444e); --link: light-dark(#1c4a9c, #9cc3ff);
+  --blue: #12306b; --deep: #0c2250; --ivory: #f7efdd; --amber: #f2a93b;
+}
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 4.5rem; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 500 1.125rem/1.55 Alegreya, "Segoe UI", Roboto, sans-serif; overflow-x: clip; }
+h1, h2 { font-family: Gotisch, Georgia, serif; font-weight: 500; line-height: 1.08; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(2.4rem, 6vw, 3.25rem); }
+h2 { font-size: 1.85rem; }
+a, h1, h2, dt { overflow-wrap: anywhere; }
+p, ul, dl { margin: 0 0 1rem; }
+ul { padding-left: 1.2rem; }
+li { margin-bottom: .5rem; }
+li::marker { color: var(--soft); }
+a { color: var(--link); text-underline-offset: .16em; }
+a:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; border-radius: 2px; }
+code { font-size: .9em; overflow-wrap: anywhere; }
+
+header, section, nav, footer { padding-inline: max(1.25rem, calc((100vw - 68rem) / 2)); }
+
+/* The first screen: what matters most, next to the window from the game's icon */
+header { background: var(--blue); color: var(--ivory); display: grid; grid-template-columns: minmax(0, 1fr) clamp(15rem, 36vw, 27rem); gap: 1rem 3.5rem; align-items: center; padding-block: 3rem; }
+header img { width: 100%; height: auto; display: block; }
+header .date { margin: .6rem 0 1.6rem; color: #cbd8f3; }
+header ul { list-style: none; padding: 0; margin: 0; }
+header li { padding: .7rem 0; margin: 0; border-top: 1px solid #3d5a99; max-width: 38rem; }
+header a, footer a { color: #ffd58a; }
+
+nav { background: var(--deep); position: sticky; top: 0; z-index: 1; display: flex; gap: 1.6rem; overflow-x: auto; }
+nav a { flex: none; color: var(--ivory); text-decoration: none; padding: .8rem 0; }
+nav a:hover { text-decoration: underline; }
+
+section { display: grid; grid-template-columns: minmax(0, 18rem) minmax(0, 40rem); gap: .8rem 4rem; padding-block: 2.6rem; border-bottom: 1px solid var(--line); }
+section > div > :last-child { margin-bottom: 0; }
+dl { border-top: 1px solid var(--line); }
+dl > div { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 0 1rem; padding: .7rem 0; border-bottom: 1px solid var(--line); }
+dt { font-weight: 700; }
+dd { margin: 0; }
+
+footer { background: var(--blue); color: var(--ivory); padding-block: 2.4rem; }
+footer p { margin: 0; }
+
+@media (max-width: 56rem) {
+  section { grid-template-columns: minmax(0, 40rem); padding-block: 2rem; }
+}
+@media (max-width: 40rem) {
+  header { grid-template-columns: minmax(0, 1fr); padding-block: 1.5rem 2rem; }
+  header img { width: min(11rem, 60vw); order: -1; }
+  dl > div { grid-template-columns: minmax(0, 1fr); }
+  nav { position: static; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Privacy policy for Glazaria</h1>
+    <p class="date">In force from 29 December 2026</p>
+    <ul>
+      <li>There are no accounts. Your progress stays on your phone, and we never receive it.</li>
+      <li>The game shows ads from Google AdMob, and Google collects some data from your phone to do that.</li>
+      <li>You can <a href="#choices">change your consent</a>, or play without a connection and see no ads.</li>
+    </ul>
+  </div>
+  <img src="data:image/webp;base64,{{WINDOW}}" width="640" height="640" alt="The stained-glass window from the icon of Glazaria">
+</header>
+
+<nav aria-label="Sections">
+  <a href="#contact">Contact</a>
+  <a href="#phone">On your phone</a>
+  <a href="#ads">Ads</a>
+  <a href="#choices">Your choices</a>
+  <a href="#delete">Deleting data</a>
+  <a href="#rights">Your rights</a>
+  <a href="#children">Children</a>
+</nav>
+
+<main>
+
+<section id="contact">
+  <h2>Who is responsible</h2>
+  <div>
+    <p>Glazaria (<code>com.mardev.glazaria</code>) is a puzzle game for Android made by <b>MAR Dev</b>, called "we" here.</p>
+    <p>For any question or request about privacy, write to <a href="mailto:mardevlopm@gmail.com">mardevlopm@gmail.com</a>.</p>
+  </div>
+</section>
+
+<section id="phone">
+  <h2>What the game keeps on your phone</h2>
+  <div>
+    <ul>
+      <li>Your progress, how much of the story you have read, your settings, and the panes you make in the workshop with the names you give them.</li>
+      <li>For the limits on ads: when you first started a version with ads, how many ads you saw today, when the last one was, how many panes you have restored since, and which rewards you have used.</li>
+      <li>Your answer to the consent form, where one was shown.</li>
+    </ul>
+    <p>These files lie in the game's private storage. We cannot see them.</p>
+    <p>If backup is switched on in your phone's settings, Android may copy the game's files to your Google Account and bring them back on a new phone. Google handles that copy under its own privacy policy, and we have no access to it.</p>
+  </div>
+</section>
+
+<section id="ads">
+  <h2>What Google collects for ads</h2>
+  <div>
+    <p>The Google Mobile Ads software in the game collects this data and sends it to Google:</p>
+    <dl>
+      <div><dt>Rough location</dt><dd>Your IP address, from which Google can estimate the area you are in. The game does not ask for permission to use your phone's location.</dd></div>
+      <div><dt>Use of the game and ads</dt><dd>For example that you started the game, tapped an ad or watched a video ad.</dd></div>
+      <div><dt>Technical data</dt><dd>Crash logs, start time, hangs and energy use.</dd></div>
+      <div><dt>Identifiers</dt><dd>Your phone's advertising ID, the app set ID and, where it applies, other identifiers tied to accounts signed in on the phone.</dd></div>
+    </dl>
+    <p>Google uses the data for advertising, analytics and fraud prevention. That includes choosing ads, limiting how often you see the same one, and measuring whether ads work. Depending on your choices, ads may be based on your interests.</p>
+    <p>Other advertising companies that work with Google may receive some of this data to show or measure ads. Where the game shows a consent form, the form lists them.</p>
+    <p>We see reports from AdMob, such as the number of ads shown and what they earned. We do not use them to identify you.</p>
+    <p>Google explains more in <a href="https://policies.google.com/technologies/partner-sites">How Google uses information from sites or apps that use our services</a> and in its <a href="https://policies.google.com/privacy">privacy policy</a>.</p>
+  </div>
+</section>
+
+<section id="consent">
+  <h2>Consent</h2>
+  <div>
+    <p>Each time it starts with a connection, the game asks Google whether you need to be shown a consent form. That request carries your IP address and technical details about your phone and the game.</p>
+    <p>In the European Economic Area, the United Kingdom and Switzerland, the game requests no ads until the form allows it. The legal basis there for storing and using your data for ads is your consent, except where the form names another basis for a company or purpose.</p>
+  </div>
+</section>
+
+<section id="choices">
+  <h2>Your choices</h2>
+  <div>
+    <ul>
+      <li>Change or withdraw your consent under <b>Settings &gt; Privacy choices</b> in the game. The button is there wherever Google's rules call for it.</li>
+      <li>Reset or delete your advertising ID in your phone's settings, usually under Google or Privacy, then Ads.</li>
+      <li>Turn off personalised ads for your Google Account in <a href="https://myadcenter.google.com">My Ad Center</a>.</li>
+      <li>Play without a connection. The whole game works offline, and then no ads load.</li>
+      <li>Skip the ads that give a reward. They only play when you ask for one.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="share">
+  <h2>What you share yourself</h2>
+  <div>
+    <p>You can copy a backup of your progress, or a code for a pane you made. The game puts it on your phone's clipboard, and it goes only where you paste it. A pane code contains the pane and its name. When you tap to paste a code or a backup, the game reads the clipboard on your phone and sends it nowhere.</p>
+    <p>If you switch on Read aloud, the game hands the text on the screen to your phone's speech engine. The company that makes that engine decides how it handles the text.</p>
+  </div>
+</section>
+
+<section id="delete">
+  <h2>How long data is kept, and how to delete it</h2>
+  <div>
+    <ul>
+      <li><b>Settings &gt; Clear progress</b> resets your restored panes and the story you have read. Your workshop panes, your settings and the counts for the ad limits stay.</li>
+      <li>To delete everything the game keeps on your phone, uninstall it or clear its storage in Android's settings.</li>
+      <li>You can delete a backup that Android made in your Google Account or Google One settings.</li>
+      <li>Google decides how long it keeps the data it collects for ads. See <a href="https://policies.google.com/technologies/retention">How Google retains data we collect</a>.</li>
+      <li>If you write to us, we use your address and message only to answer you, and delete them once your request is settled, unless the law makes us keep them.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="security">
+  <h2>Security</h2>
+  <div>
+    <p>Android keeps the game's files apart from other apps. The data that Google's software collects is encrypted on its way to Google. We run no servers that hold data about you.</p>
+  </div>
+</section>
+
+<section id="rights">
+  <h2>Your rights</h2>
+  <div>
+    <p>Depending on where you live, you may have the right to see, correct, delete or receive the data held about you, to object to its use or limit it, and to withdraw consent at any time. Withdrawing does not affect what was done before.</p>
+    <p>As we hold no data about players, other than messages you send us, most requests about ad data have to go to Google. Write to us if you need help with one. You can also complain to the data protection authority of your country.</p>
+    <p>We do not sell your data for money. Some laws in the United States also count passing data on for personalised ads as selling or sharing. You can opt out of that with the steps under <a href="#choices">Your choices</a>, or write to us.</p>
+    <p>Google processes data on servers around the world, so yours may be handled outside your country. Its privacy policy describes the safeguards.</p>
+  </div>
+</section>
+
+<section id="children">
+  <h2>Children</h2>
+  <div>
+    <p>Glazaria is for players aged 13 and over, and we do not knowingly collect data from younger children. In some countries you need a parent's agreement for personalised ads until you are 14, 15 or 16.</p>
+    <p>If you believe a child under 13 has used the game with ads, write to us and we will help you have the data deleted.</p>
+  </div>
+</section>
+
+<section id="changes">
+  <h2>Changes</h2>
+  <div>
+    <p>If the game starts to handle data differently, we will change this page and the date at the top before the new version comes out.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>MAR Dev, <a href="mailto:mardevlopm@gmail.com">mardevlopm@gmail.com</a></p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,75 @@
+config_version=5
+
+[application]
+
+config/name="Glazaria"
+config/description="A calm stained-glass logic puzzle game."
+config/version="0.85.0"
+run/main_scene="res://src/main.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://assets/icon/icon.png"
+boot_splash/bg_color=Color(0.114, 0.137, 0.161, 1)
+boot_splash/image="res://assets/icon/splash.png"
+config/quit_on_go_back=false
+
+[autoload]
+
+Levels="*res://src/core/levels.gd"
+Save="*res://src/core/save.gd"
+Sound="*res://src/core/sound.gd"
+Reader="*res://src/ui/reader.gd"
+Ads="*res://src/ads/ads.gd"
+
+[audio]
+
+general/text_to_speech=true
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=false
+pointing/emulate_mouse_from_touch=true
+
+[internationalization]
+
+locale/include_text_server_data=true
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+textures/canvas_textures/default_texture_repeat=1
+anti_aliasing/quality/msaa_3d=1
+anti_aliasing/quality/msaa_2d=1
+environment/defaults/default_clear_color=Color(0.114, 0.137, 0.161, 1)
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/ads/plugin.cfg", "res://addons/read_aloud/plugin.cfg")
+
+[shader_globals]
+
+bloom={
+"type": "float",
+"value": 0.0
+}
+relief={
+"type": "float",
+"value": 0.0
+}
+see_at={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+sun_way={
+"type": "vec3",
+"value": Vector3(0.48, 0.7, 0.52)
+}

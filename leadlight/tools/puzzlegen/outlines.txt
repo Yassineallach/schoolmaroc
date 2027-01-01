@@ -1,0 +1,257 @@
+# Outlines drawn for the islands: "# island number", then name: rows, with . for glass and x for none.
+# 7
+Minnow: x...x./....../....../x...x.
+Sailing boat: xxx.xxx/xx..xxx/x....xx/xx.xxxx/......./x.....x
+Anchor: xx.xx/x...x/xx.xx/xx.xx/.x.x./...../x...x
+Crab: .xxxx./.xxxx./....../x....x/....../.x..x.
+Scallop: x...x/...../...../...../x...x/xx.xx
+Net float: xx..xx/x....x/....../....../x....x/xx..xx/xx..xx
+Trout: xx....xx/x......./......x./......x./x......./xx....xx
+# 8
+Button: x...x/...../..x../...../x...x
+Spool: ...../x...x/x...x/x...x/.....
+Thimble: x...x/x...x/x...x/...../.....
+Mitten: xx...x/x...../x...../....../x...../xx...x/xx...x
+Shirt: ..x..x/....../....../x...xx/x...xx/x...xx
+Scissors: .x.x/.x.x/...x/x.xx/..../.x.x/.x.x/....
+Pincushion: xx.x.xx/x.....x/......./......./x.....x/xx...xx
+# 9
+Oak leaf: xx.xx/x...x/...../x...x/...../x...x/xx.xx
+Acorn: xx.xx/...../...../x...x/x...x/xx.xx
+Toadstool: xx..xx/x....x/....../....../xx..xx/xx..xx/x....x
+Snail: x..xxx.x/....x.../......../......../x......x
+Hatchet: ...xxx/....../....../...x../xx.xxx/xx.xxx/xx.xxx
+Hedgehog: xx.x.xxx/x......x/......../......../......../x.xx.xxx
+Crooked tree: x...xx/....../....../x....x/xx.xxx/xx..xx/xx.xxx/x...xx
+# 10
+Arrow: xx.xx/x...x/...../xx.xx/xx.xx/xx.xx
+Cockerel: x.xxxx/...xx./x..x../....../x....x/xx..xx/xx.xxx
+Kite: xxx.xxx/xx...xx/x.....x/......./x.....x/xx...xx/xxx.xxx
+Cloud: xx..xxx/x....xx/......./......./x.....x
+Windmill: .xxx./..x../x...x/xx.xx/x...x/..x../.xxx.
+Signpost: ....xx/....../....xx/xx.xxx/xx..../....../xx..../xx.xxx/xx.xxx
+Four winds: xxx.xxx/xx...xx/x..x..x/...x.../x..x..x/xx...xx/xxx.xxx
+# 11
+Ring: xx..xx/x....x/..xx../..xx../x....x/xx..xx
+Handbell: xx.xx/x...x/x...x/x...x/...../...../xx.xx
+Horseshoe: x....x/....../..xx../..xx../..xx../..xx..
+Eye: xx...xx/x.....x/......./x.....x/xx...xx
+Coil: ....../....../..xx../..xx../....../......
+Wreath: xx...xx/x.....x/......./...x.../......./x.....x/xx...xx
+Two pools: ....xxx/....xxx/......./......./xxx..../xxx....
+# 12
+Apple: xx.xxx/x....x/....../....../....../x....x
+Pear: xx.xx/xx.xx/x...x/x...x/...../...../x...x
+Cherries: xxx.xxx/xx...xx/xx.x.xx/x..x..x/...x.../...x.../xxxxxxx
+Basket: x....x/x.xx.x/x.xx.x/....../....../x....x
+Ladder: .x./.../.x./.../.x./.../.x.
+Jug: ....x/...../...x./...x./...../....x/....x
+Apple tree: x.....x/......./......./x.....x/xxx.xxx/xxx.xxx/xx...xx
+Plum: xx..x/xx.xx/x...x/...../...../...../x...x
+# 13
+Wren: x..xxx/...xx./x...../x...../xx...x/xx.xxx
+Tulip: .x.x./...../...../x...x/xx.xx/...../x...x
+Butterfly: ..x.x../......./x.....x/xx...xx/x.....x/......./..xxx..
+Ladybird: xx.xx/x...x/...../...../...../x...x
+Heart: x.x.x/...../...../x...x/xx.xx
+Watering can: xx...xxx/xx.x.xxx/.x....x./......../x......x/xx....xx
+Snowdrop: xx..x/xx.xx/x...x/...../.x.x./xx.xx/x...x
+# 14
+Barrel: x...x/...../...../...../...../x...x
+Handcart: xxxxxx./......./......./......x/x.xx.xx
+Tankard: ....x/...../...x./...../....x/....x
+Gable house: xxx.xxx/xx...xx/x.....x/......./x.....x/x.....x/x..x..x
+Chest: x....x/....../....../....../......
+Staves: .x.x.x/....../....../....../.x.x.x
+Hoops: xx....xx/x......x/......../...xx.../......../x......x/xx....xx
+# 15
+Market stall: ......./......./.x.x.x./x.....x/......./......./......./
+Loaf: x....x/....../....../......
+Cheese: xxxxx./xxx.../x...../....../......
+Slate: x..x/..../..../..../..../....
+Weights: xx.xx/x...x/...../...../.....
+Awning: x......x/......../......../.x.xx.x./.xxxxxx./.xxxxxx.
+Fishmonger: x....xx./......../......../x....xx./xxxxxxxx
+# 16
+Key: x...xxxx/..x...../...xx.x./x...xxxx
+Padlock: x...x/x.x.x/...../...../...../.....
+Keyhole: x...x/...../...../x...x/x...x/...../.....
+Hinge: ...x.../......./...x.../......./...x...
+Cogwheel: xx.x.xx/x.....x/......./x..x..x/......./x.....x/xx.x.xx
+Bolt: ......../x......x/x......x/........
+Skeleton key: x...x/..x../...../x...x/xx.xx/xx..x/xx.xx/xx...
+# 17
+Battlement: .x.x.x./......./......./......./.......
+Gatehouse: .x...x./......./......./...x.../..xxx../..xxx..
+Stone bridge: xx....xx/x......x/......../..xxxx../..xxxx..
+Trowel: xxx.xx/xx...x/x...../xx...x/xx.xxx/xx.xxx/xx.xxx
+Chapel: xx.xxxx/xx.xxxx/x...xxx/x....../....../......./
+Buttress: ...xxx/....xx/.....x/....../....../......
+Keep: .x..x./....../x....x/x....x/x....x/....../......
+# 18
+Candle: xx.xx/x...x/xx.xx/x...x/x...x/x...x/.....
+Lantern: xx.xx/x...x/...../...../...../...../x...x
+Flame: xx.xx/xx..x/x...x/...../...../...../x...x
+Crescent: xx...x/x...xx/...xxx/...xxx/x...xx/xx...x
+Snuffer: xxxxx.x/x...x../......x/......x/x...xxx
+Chandelier: xxx.xxx/.xx.xx./......./.x...x./.xx.xx./xx...xx
+Window seat: xx...xx/x.....x/......./......./......./.......
+# 19
+Hand mirror: x...x/...../...../...../x...x/xx.xx/xx.xx/xx.xx
+Hourglass: ....../x....x/xx..xx/xx..xx/x....x/......
+Twin doors: ..x../...../...../...../...../..x..
+Mask: ......./......./.x...x./......./x.....x/xx...xx
+Comb: ......./......./.x.x.x./.x.x.x./.x.x.x.
+Reflection: xx..xx/x....x/....../x....x/x....x/....../x....x/xx..xx
+# 20
+Tent: xxx.xxx/xx...xx/x.....x/......./......./...x.../...x...
+Jester's hat: .xxx./.x.x./...../...../x...x/.....
+Drum: x....x/....../....../....../....../x....x
+Balloon: xx..xx/x....x/....../....../x....x/xx..xx/xx..xx/xx..xx
+Carousel horse: xxxx..x/xxx..../.xx...x/......x/......x/.x.xx.x/.x.xx.x
+Skittle: x..x/x..x/x..x/..../..../..../x..x
+Lollipop: x...x/...../...../...../x...x/xx.xx/xx.xx
+# 21
+Heron: x..xxx/...xxx/xx.xxx/xx...x/xx..../xxx..x/xxx.xx/xx..xx
+Feather: xxxx./xxx../xx.../x...x/x..xx/..xxx/.xxxx
+Egg: xx..xx/x....x/....../....../....../x....x
+Pond: xx....x/x....../......./......x/x....xx
+Bulrush: x.xx.x/x.xx.x/..x..x/....../x....x/xx..xx/xx..xx
+Two hills: xx.xxx.xx/x...x...x/........./.........
+# 22
+Trilithon: ......./......./x.xxx.x/x.xxx.x/x.xxx.x/..xxx..
+Cairn: xxx.xxx/xx...xx/xx...xx/x.....x/x.....x/.......
+Standing stone: xx..x/x...x/x...x/x...x/x..../.....
+Pebble: xx...x/x...../....../....xx
+Rune: .xxx./..x../...../..x../.xxx./.xxx.
+Broken circle: xx..xxx/x....x./...xx../..xxx../...xx../x....../xx...xx
+Lichen: x..x.x/....../x...../....x./.....x/x.x..x
+# 23
+Lighthouse: xx.xx/x...x/xx.xx/x...x/x...x/x...x/...../.....
+Owl: .xxx./...../...../...../...../x...x/x.x.x
+Spyglass: xxxxx../xxx..../....../x....xxx
+Beacon: .x.x./...../x...x/xx.xx/xx.xx/x...x/.....
+Crow's nest: xx.xx/...../...../x...x/xx.xx/xx.xx/xx.xx
+Reed hut: xxx.xxx/xx...xx/x.....x/......./x.....x/x..x..x/x..x..x
+# 24
+Water wheel: x..x..x/......./x..x..x/...x.../x..x..x/......./x..x..x
+Frog: ..xx../....../....../x....x/....../.x..x.
+Bucket: ...../.xxx./...../...../x...x/x...x
+Weir: ..xxxx/...xxx/....xx/.....x/....../......
+Eel: ..xxxx/...xxx/x..xxx/x...../xx..../xxxx../xxx...
+Sluice: .x..x./....../.x..x./....../.x..x./....../......
+# 25
+Toad: x.xx.x/....../....../....../.x..x./..xx..
+Seesaw: ..xxxxx/....xxx/......./xxx..../xxx.xx./xx...xx
+Dragonfly: xxx.xxx/......./......./xxx.xxx/......./xxx.xxx/xxx.xxx
+Otter: x..xxxxx/......xx/x......x/xx...../xx.x.x..
+Balance: xxx.xxx/......./.xx.xx./.xx.xx./......./xx...xx
+Marsh lamp: x....x/x.xx.x/x....x/....../....../x....x/xx..xx
+# 26
+Ferry: xx...xxx/xx...xxx/x.....xx/......../......../x......x
+Coin: xx..xx/x....x/....../....../x....x/xx..xx
+Oar: xx.xx/xx.xx/xx.xx/x...x/x...x/x...x/xx.xx
+Water lily: xx.x.xx/x.....x/......./......./x.....x/xx.x.xx
+Mooring: ..../x..x/x..x/x..x/..../....
+Jetty: ......../......../.x..x.xx/.xx.x.xx
+Ripple: xx...xx/x.....x/..x.x../......./..x.x../x.....x/xx...xx
+# 27
+Badger: x.xx.x/....../....../x....x/x....x/xx..xx
+Cavern: xx..xx/x....x/....../..xx../..xx../..xx..
+Pickaxe: x.....x/......./..x.x../xxx.xxx/xxx.xxx/xxx.xxx/xxx.xxx
+Crystal: xx.xxx/x...x./x...../....../....../x....x
+Bat: .xxxxx./..x.x../......./......./.x...x./xxx.xxx
+Mound: xxx..xxx/xx....xx/x......x/......../........
+Lamp-moth: ..xxx../...x.../......./x.....x/xx...xx/x.....x/x..x..x
+# 28
+Pine: xxx.xxx/xx...xx/x.....x/xx...xx/x.....x/......./xxx.xxx
+Squirrel: ..xx.x/...x../...x../....../x...../x....x/xx...x
+Cone: xx.xx/x...x/...../...../...../x...x/xx.xx
+Star: xxx.xxx/xxx.xxx/......./x.....x/x.....x/..xxx../.xxxxx.
+Sledge: xxxxx../xxxx.../......./......./.x.x.x.
+Two pines: x.xxx.x/...x.../...x.../......./......./x.xxx.x
+# 29
+Snowflake: x..x..x/...x.../x.....x/......./x.....x/...x.../x..x..x
+Icicles: ......./......./......./x.x.x.x/x.xxx.x
+Skate: ...xxx/...xxx/...../....../x.xx.x/......
+Snowman: xx..xx/x....x/x....x/xx..xx/x....x/....../....../x....x
+Mitten pair: x..xx..x/...xx.../......../x......x/x..xx..x
+Frost fern: xx.xx/.x.x./...../x...x/...../x...x/xx.xx
+# 30
+Kettle: xx...xx/xx.x.xx/x......x/.......x/x.....xx/x.....xx
+Stove: ....x./....x./....../....../....../.x..x.
+Goose: x..xxxx/x..xxx./xx....../xx...../xxx...x/xxx.xxx
+Bowl: ......../......../x......x/xx....xx
+Ham: xx...x/x...../....../..../..xxx
+Chimney smoke: x..xxx/xx..xx/x..xxx/x..xxx/....../......
+# 31
+Full moon: xx...xx/x.....x/......./......./......./x.....x/xx...xx
+Comet: xxxxxx./xxxx.../xx.....x/x.....x/....xxx/x..xxxx
+Night owl: .xxxx./....../....../....../x....x/x....x/x.xx.x
+Aurora: ..x..x../......../......../......../x..x..xx/x..xx.xx
+Sleeping house: xxxx.x/xx...x/x...../....../....../..xx..
+Seven stars: x.xxx.x/......./x.....x/x.....x/......./x.x.x.x
+# 32
+Whale: xx...xxx/x.....x./......../......../x.....xx
+Icebound ship: xxx.xxxx/x...x.xx/x......x/......../x......x/xx....xx
+Floe: xx..x./x....../......./......x/x....xx
+Seal: xxxx..x/xxx..../xx....x/x.....x/......x/.x.xx.x
+Harbour light: xx..xx/x....x/xx..xx/xx..xx/x....x/....../......
+Compass needle: xxxx.xxxx/xxx...xxx/xx.....xx/x.......x/........./x.......x/xx.....xx/xxx...xxx/xxxx.xxxx
+# 33
+Frozen wheel: xxx.xxx/x.....x/x.x.x.x/...x.../x.x.x.x/x.....x/xxx.xxx
+Toy horse: x..xxx/...xxx/x..xx./x...../x....x/.x..x./......
+Skittles: x..x..x/x..x..x/......./......./......./x..x..x
+Ice mask: ......../......../..x..x../......../x......x/xx.xx.xx
+Paper crown: .x.x.x./......./......./.......
+Bandstand: xxx..xxx/x......x/......../.x.xx.x./.x....x./......../........
+# 34
+Tall glass: ......./x.....x/xx...xx/xxx.xxx/xx...xx/x.....x/.......
+Furnace: xx.xxxx/xx.xxxx/......./......./...x.../..xxx../..xxx..
+Bottle: xx.xx/xx.xx/x...x/...../...../...../...../.....
+Sandpile: xxxx.xxxx/xxx...xxx/xx.....xx/x.......x/.........
+Bellows: xx...xx/x.....x/......./x.....x/xx...xx/xxx.xxx/xxx.xxx
+Shovel: x...x/xx.xx/xx.xx/...../...../...../x...x
+# 35
+Vase: ...../x...x/x...x/...../...../...../x...x
+Goblet: ......./......./x.....x/xx...xx/xxx.xxx/xxx.xxx/x.....x
+Flask: xx..xx/xx..xx/xx..xx/x....x/....../....../......
+Bubble: xx...xxx/x.....xx/.......x/.......x/x......./xx...x..
+Blowpipe: xxxx...x/xxx...../......../xxx...../xxxx...x
+Decanter: xx.xx/x...x/xx.xx/xx.xx/x...x/...../...../x...x
+# 36
+Lead cross: xx...xx/xx...xx/......./......./xx...xx/xx...xx/xx...xx
+Knotwork: ..xxx../......./x..x..x/x.....x/x..x..x/......./..xxx..
+Quatrefoil: xx...xx/xx...xx/......./......./......./xx...xx/xx...xx
+Trefoil: xx...xx/xx...xx/x.....x/......./......./...x.../xx...xx
+Lattice: ......./.x.x.x./......./.x.x.x./......./.x.x.x./.......
+Soldering iron: xxxxxx../...xx.../......../...xx.xx/xxxxxxxx
+# 37
+Quill: xxxxx./xxx.../xx..../x....x/x...xx/..xxxx/.xxxxx
+Scroll: ......x./......../x......x/x......x/......../.x......
+Dividers: xx.xx/x...x/x.x.x/..x../.xxx./.xxx.
+Open book: ...xx.../......../......../......../......../xxx..xxx
+Inkwell: xx..xx/xx..xx/x....x/....../....../......
+Paintbrush: xxxxx../xxxx.../xxx...x/x...xxx/....xxx/....xxx/x..xxxx
+# 38
+Crown: .xx.xx./.x...x./......./......./......./.......
+Cut gem: xx....xx/x......x/......../x......x/xx....xx/xxx..xxx
+Sword: xxx.xxx/xxx.xxx/xxx.xxx/xxx.xxx/......./xxx.xxx/xx...xx
+Shield: ......./......./......./......./x.....x/xx...xx/xxx.xxx
+Kiln door: x.....x/......./......./..xxx../..xxx../......./.......
+Phoenix: x..xxx../...xx.../......../x......x/xx....xx/xxx..xxx/xx....xx
+# 39
+Lion: xx....xxx/x......xx/........./......... /x....x..x/x.x..x.xx
+Castle: .x.xx.x./......../......../x......x/x..xx..x/...xx.../...xx...
+Scaffold: .xxxxxx./......../.xx..xx./......../.xx..xx./......../.xx..xx.
+Stag: .x.xx.x./...xx.../x......x/xx....xx/xx....xx/x......x/xx....xx/xx.xx.xx
+Pulley: xx...xx/x.....x/...x.../x.....x/xx...xx/xxx.xxx/xx..xxx/xx...xx
+Minster: xx.xx.xx/x..xx..x/x..xx..x/......../......../......../...xx.../...xx...
+# 40
+Sunburst: xxxx.xxxx/x..x.x..x/x.......x/xx.....xx/........./xx.....xx/x.......x/x..x.x..x/xxxx.xxxx
+Dove: xx..xxxx/x....xx./......../x......./xx....xx/xxx...xx/xxx.x.xx
+Tree of life: xx....xx/x......x/......../......../.x....x./xxx..xxx/xxx..xxx/x......x
+Chalice: ......../......../x......x/xx....xx/xxx..xxx/xxx..xxx/xx....xx/x......x
+Rose window: xxx...xxx/x.......x/x.......x/....x..../...xxx.../....x..../x.......x/x.......x/xxx...xxx
+Great door: xxx..xxx/x......x/......../......../......../......../......../........
+Lamb: x..xxxxx/......xx/x......./xx....../xx.....x/xx.xx.xx
