@@ -44,19 +44,19 @@ In the centre stands {GJ}. He is alone. He stands behind a hole that he has just
 
 The hole is in the foreground, in the centre, wide and shallow, open towards us so that we can see into it. It is dark and empty: there is only earth. On the left of the hole lies a heap of loose dug earth.
 
-Around him stand the black trunks of large old trees. On the ground on the right, far from the hole, stands one small paper lantern with a weak warm light: it is the only light in the picture. The upper part of the picture is almost completely black.
+Around him stand the black trunks of large old trees. On the ground on the right, far from the hole, stands one small, open clay oil lamp with one weak flame: it is the only light in the picture. The upper part of the picture is almost completely black.
 
 There is no child and no other person anywhere.
 
 The man bent over the dark hole is the focal point. The hands are natural, with five fingers each. The mood is silent and heavy."""),
-('M70b', 'M70', False, """Scene: exactly the same picture. The man, his face, his hands, the spade, the hole, the heap of earth, the trees and the lantern do not change place or size at all.
+('M70b', 'M70', False, """Scene: exactly the same picture. The man, his face, his hands, the spade, the hole, the heap of earth, the trees and the little lamp do not change place or size at all.
 
 Only the light and one object are different. In the hole, half buried in the dark earth at the tip of the spade, there is now one round iron pot, full to the edge of pieces of gold. A strong, warm golden light rises from it. It lights the inside of the hole, the spade, the man's hands, his chest and his astonished face from below, and then the trunks of the trees around him, more and more softly towards the top.
 
 The pot of gold that shines in the hole is the focal point. The mood is that of a miracle in the night."""),
 ('M71', 'M68', True, f"""Scene: a clearing in a wood in ancient China, on a clear, bright morning, seen from the front.
 
-In the centre kneels {GJ}. He holds {BO} tightly in his arms, and his eyes are closed. The boy has his arms around his father's neck and smiles. On the left, close to them, kneels {WI}. She laughs and cries at the same time, with one hand on the boy's back. On the right stands {OM}, leaning on a plain wooden stick, and looks up at the sky with a grateful face.
+In the centre kneels {GJ}. Tightly in his arms he holds {BO}. The father's eyes are closed. The boy has his arms around his father's neck and smiles. On the left, close to them, kneels {WI}. She laughs and cries at the same time, with one hand on the boy's back. On the right stands {OM}, leaning on a plain wooden stick, and looks up at the sky with a grateful face.
 
 On the grass in front of them, a little to the right, stands one round iron pot, full of pieces of gold.
 

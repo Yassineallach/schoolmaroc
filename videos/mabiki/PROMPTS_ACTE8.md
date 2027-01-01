@@ -91,7 +91,7 @@ In the centre stands Guo Ju, a thin Chinese farmer of about thirty, with a narro
 
 The hole is in the foreground, in the centre, wide and shallow, open towards us so that we can see into it. It is dark and empty: there is only earth. On the left of the hole lies a heap of loose dug earth.
 
-Around him stand the black trunks of large old trees. On the ground on the right, far from the hole, stands one small paper lantern with a weak warm light: it is the only light in the picture. The upper part of the picture is almost completely black.
+Around him stand the black trunks of large old trees. On the ground on the right, far from the hole, stands one small, open clay oil lamp with one weak flame: it is the only light in the picture. The upper part of the picture is almost completely black.
 
 There is no child and no other person anywhere.
 
@@ -111,7 +111,7 @@ Attach: reference_fusain.png, your finished M70
 ```
 Wide landscape illustration, 16:9, the scene fills the whole frame from edge to edge, with no border, no margin and no vignette. Use the first attached image only as the reference for the drawing technique and the colours, and the second attached image for everything else: keep the same scene, the same places, the same sizes and the same point of view. Hand-drawn charcoal and chalk on rough black paper: smudged edges, visible paper grain, broken chalk strokes, large areas left black. Only black, soft grey, cream chalk and a little warm orange chalk. No shine, no photographic detail, no text, no writing.
 
-Scene: exactly the same picture. The man, his face, his hands, the spade, the hole, the heap of earth, the trees and the lantern do not change place or size at all.
+Scene: exactly the same picture. The man, his face, his hands, the spade, the hole, the heap of earth, the trees and the little lamp do not change place or size at all.
 
 Only the light and one object are different. In the hole, half buried in the dark earth at the tip of the spade, there is now one round iron pot, full to the edge of pieces of gold. A strong, warm golden light rises from it. It lights the inside of the hole, the spade, the man's hands, his chest and his astonished face from below, and then the trunks of the trees around him, more and more softly towards the top.
 
@@ -133,7 +133,7 @@ Wide landscape illustration, 16:9, the scene fills the whole frame from edge to 
 
 Scene: a clearing in a wood in ancient China, on a clear, bright morning, seen from the front.
 
-In the centre kneels Guo Ju, a thin Chinese farmer of about thirty, with a narrow face, a thin moustache and black hair gathered in a knot on top of his head and wrapped in a plain dark cloth, wearing a plain, worn, dark hemp tunic crossed over the chest, with a cloth belt, and loose trousers. He holds his son, about four, with two small tufts of black hair, one on each side of his head, and a short pale tunic tightly in his arms, and his eyes are closed. The boy has his arms around his father's neck and smiles. On the left, close to them, kneels his wife, about twenty-five, with an oval face, black hair in a high knot held by one wooden pin, and a long, pale grey hemp robe with wide sleeves, crossed over the chest. She laughs and cries at the same time, with one hand on the boy's back. On the right stands his mother, about sixty-five, very thin, with white hair in a small knot and a long, plain, dark robe with wide sleeves, leaning on a plain wooden stick, and looks up at the sky with a grateful face.
+In the centre kneels Guo Ju, a thin Chinese farmer of about thirty, with a narrow face, a thin moustache and black hair gathered in a knot on top of his head and wrapped in a plain dark cloth, wearing a plain, worn, dark hemp tunic crossed over the chest, with a cloth belt, and loose trousers. Tightly in his arms he holds his son, about four, with two small tufts of black hair, one on each side of his head, and a short pale tunic. The father's eyes are closed. The boy has his arms around his father's neck and smiles. On the left, close to them, kneels his wife, about twenty-five, with an oval face, black hair in a high knot held by one wooden pin, and a long, pale grey hemp robe with wide sleeves, crossed over the chest. She laughs and cries at the same time, with one hand on the boy's back. On the right stands his mother, about sixty-five, very thin, with white hair in a small knot and a long, plain, dark robe with wide sleeves, leaning on a plain wooden stick, and looks up at the sky with a grateful face.
 
 On the grass in front of them, a little to the right, stands one round iron pot, full of pieces of gold.
 
