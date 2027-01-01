@@ -1,6 +1,6 @@
 # Mabiki: storyboard
 
-**Narration:** 87 clips, 10 min 03. **Style:** charcoal and chalk. **Pictures:** 93, in 9 acts; 4 more scenes need no new picture.
+**Narration:** 87 clips, 10 min 03. **Style:** charcoal and chalk. **Pictures:** 95, in 9 acts; 4 more scenes need no new picture.
 
 ## The rules of this film
 
@@ -9,7 +9,7 @@
 - **No dark patch laid over a picture.** Things change because something real happens: a lamp goes out, a door opens, a hand comes in, chalk is wiped away. The rest of the picture stays in full view.
 - **One colour, green, for the seedlings only.** A seedling stands for a child. When one is pulled up, its green goes out.
 - **The circle around the bundle** opens the film (M01), returns in a rich house (M64) and comes back by day (M86).
-- **Bright pictures** between the night ones: M02, M05, M07b, M14, M15, M28, M34b, M35, M37b, M40, M44, M44b, M49, M53, M55, M61, M63, M71, M81.
+- **Bright pictures** between the night ones: M02, M05, M07b, M14, M15, M28, M34b, M35, M37b, M40, M44, M44b, M49, M53, M55, M61, M63, M71, M81, M86, M87.
 - **Words on screen:** Japon, Edo, Mabiki, Guo Ju, 1850. Nothing else.
 - A star (*) marks the living pictures, where something changes into something else.
 
@@ -548,13 +548,13 @@ The Chinese tale, then the duty to the dead.
 
 ### M73. The difference
 
-- **Voice** (clip 73, 9.8 s): « Il y avait une différence : Gouo Djou était prêt à tuer un enfant de trois ans, alors que le mabiki ne concernait que les nouveau-nés. Mais la leçon était claire : la famille passait avant tout. »
+- **Voice** (clip 73, 9.7 s): « Il y avait une différence : Gouo Djou était prêt à tuer un enfant de trois ans, alors que le mabiki ne concernait que les nouveau-nés. Mais la leçon était claire : la famille passait avant tout. »
 - **We see:** On the left the boy of the tale, standing; on the right a newborn bundle; between them a closed household altar.
 - **It moves:** Light on the boy, then on the bundle.
 
 ### M73b. The family first
 
-- **Voice** (clip 73, 9.8 s): « Il y avait une différence : Gouo Djou était prêt à tuer un enfant de trois ans, alors que le mabiki ne concernait que les nouveau-nés. Mais la leçon était claire : la famille passait avant tout. »
+- **Voice** (clip 73, 9.7 s): « Il y avait une différence : Gouo Djou était prêt à tuer un enfant de trois ans, alors que le mabiki ne concernait que les nouveau-nés. Mais la leçon était claire : la famille passait avant tout. »
 - **We see:** The same picture, with the altar open and lit inside.
 - **It moves:** On « la famille », the two doors of the altar swing open and its light fills the room.
 
@@ -600,50 +600,63 @@ The Chinese tale, then the duty to the dead.
 - **We see:** A long shelf of memorial tablets, and five pairs of small sandals below it.
 - **It moves:** The light runs along the tablets. On « limiter le nombre d'enfants », two pairs are wiped away: the row is thinned like the seedlings.
 
-## Act 9. Le retournement (clips 81 to 87, 0 min 43, 6 pictures)
+## Act 9. Le retournement (clips 81 to 87, 0 min 43, 8 pictures)
 
 The children who were kept, the campaigns, and what is left of the word.
 
 ### M81. Kept
 
 - **Voice** (clip 81, 6.7 s): « Pourtant, une fois l'enfant gardé, ses parents l'aimaient et prenaient soin de lui comme le feraient des parents d'aujourd'hui. »
-- **We see:** Bright morning: a mother walks with her laughing baby on her back, a brother beside them.
-- **It moves:** Sun, wind in the grass. The widest and warmest picture of the film.
+- **We see:** A bright hillside in the wind. The father lifts his laughing baby up against the sky, and the mother laughs beside them.
+- **It moves:** The wind bends the grass in waves and carries dandelion seeds across the sky. On « l'aimaient », the sun comes out and warms the three faces.
 
-### M82. The night watch
+### M82. The diary
 
 - **Voice** (clip 82, 8.9 s): « Des journaux intimes et des récits témoignent de leur immense chagrin à la mort d'un enfant. Certains passaient la nuit entière à veiller leur bébé au moindre signe de maladie. »
-- **We see:** Two parents at the bedside of a feverish child, a diary and a brush next to them.
-- **It moves:** The candle burns down and dawn comes through the paper door.
+- **We see:** At night, a father writes in his diary. Beside him lie a small folded kimono and a paper pinwheel.
+- **It moves:** Lines of ink appear on the page. The pinwheel turns in the draught. On « la mort d'un enfant », it slows down and stops.
+
+### M82b. The night watch
+
+- **Voice** (clip 82, 8.9 s): « Des journaux intimes et des récits témoignent de leur immense chagrin à la mort d'un enfant. Certains passaient la nuit entière à veiller leur bébé au moindre signe de maladie. »
+- **We see:** The father and the mother sit by their sick baby. Behind them, the paper door is dark.
+- **It moves:** The lamp burns lower and lower. Behind the paper door, the day breaks and its pale light reaches the baby.
 
 ### No new picture. The plain again
 
 - **Voice** (clip 83, 4.1 s): « Dans la seconde moitié de l'époque d'Édo, les choses ont commencé à changer. »
+- **Voice** (clip 84, 7.9 s): « La population du pays n'augmentait presque plus et, dans l'est, elle diminuait même. Les autorités et les temples en ont rendu le mabiki responsable. »
 - **We see:** M02 returns in evening light. No new image.
-- **It moves:** The smoke stops above the roofs, one after another.
+- **It moves:** Smoke rises above every roof. On « elle diminuait même », it stops above one house, then above another.
 - **Word on screen:** *Edo*
 
-### M84. The empty houses
+### M84. The register
 
 - **Voice** (clip 84, 7.9 s): « La population du pays n'augmentait presque plus et, dans l'est, elle diminuait même. Les autorités et les temples en ont rendu le mabiki responsable. »
-- **We see:** An official and a priest bend over a register. Through the door, a farm falls into ruin.
-- **It moves:** Lines of the register disappear like wiped chalk.
+- **We see:** An official and a priest bend over the village register. Through the open door, we see an abandoned farm.
+- **It moves:** The names in the register are wiped away like chalk, one line after another.
 
-### M85. The painted tablet *
+### M85. The painted tablet
 
 - **Voice** (clip 85, 4.7 s): « Ils ont alors mené de vastes campagnes pour convaincre les parents de garder leurs nouveau-nés. »
-- **We see:** A priest shows villagers a painted wooden tablet: a young mother by a paper screen, with her shadow on it.
-- **It moves:** The painted shadow grows horns. Real temple tablets of the time used this very image.
+- **We see:** A priest shows villagers a large painted tablet: a young mother in front of a paper screen, with her shadow on it.
+- **It moves:** The lamp is brought nearer, and the painting comes out of the dark.
+
+### M85b. The horns *
+
+- **Voice** (clip 85, 4.7 s): « Ils ont alors mené de vastes campagnes pour convaincre les parents de garder leurs nouveau-nés. »
+- **We see:** The same picture. Only the painted shadow is different: it has two horns.
+- **It moves:** On « convaincre les parents », horns grow on the painted shadow, as if an invisible brush painted them.
 
 ### M86. The circle by day
 
 - **Voice** (clip 86, 7.2 s): « Peu à peu, les familles se sont agrandies. Vers 1850, dans l'est du Japon, un couple élevait en général quatre ou cinq enfants. »
-- **We see:** The circle of M01 once more, in daylight: four children sit with their parents, and in the middle lies a fifth, a baby whose face is uncovered.
-- **It moves:** It opens like the first picture of the film. The light finds the children one after another on « quatre ou cinq enfants ».
+- **We see:** The circle of M01 once more, in daylight: four children sit between their parents, and in the middle lies a fifth, a baby whose face is uncovered.
+- **It moves:** It opens like the first picture of the film, but with the light of the day. On « quatre ou cinq enfants », it finds the children one after another, and the baby last.
 - **Word on screen:** *1850*
 
 ### M87. The word stays
 
 - **Voice** (clip 87, 4.2 s): « Le mot mabiki, lui, est resté. Dans les champs, on éclaircit toujours les semis. »
-- **We see:** Today: a grandmother and a child kneel in a vegetable garden and thin out seedlings. The child has put one pulled seedling in a small pot.
-- **It moves:** The picture starts in black and grey. The green comes back into the leaves, and last of all into the seedling in the pot.
+- **We see:** Today: a grandmother and a little girl thin out a row of seedlings. The girl has saved one of them in a small pot.
+- **It moves:** The picture starts in black and grey. The green comes back along the row, and last of all into the seedling in the pot.

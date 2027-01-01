@@ -104,13 +104,15 @@ ACTS = [
  ('M79', [79], 'The great ceremony', 'A rich ceremony with many priests. On the right, an empty baby basket with its own small lamp.', "On « davantage de cérémonies », the candles light up one after another. On « un enfant de plus », the basket's lamp goes out.", '—'),
  ('M80', [80], 'Many dead, few children', 'A long shelf of memorial tablets, and five pairs of small sandals below it.', "The light runs along the tablets. On « limiter le nombre d'enfants », two pairs are wiped away: the row is thinned like the seedlings.", '—')]),
 ('Le retournement', 'The children who were kept, the campaigns, and what is left of the word.', [
- ('M81', [81], 'Kept', 'Bright morning: a mother walks with her laughing baby on her back, a brother beside them.', 'Sun, wind in the grass. The widest and warmest picture of the film.', '—'),
- ('M82', [82], 'The night watch', 'Two parents at the bedside of a feverish child, a diary and a brush next to them.', 'The candle burns down and dawn comes through the paper door.', '—'),
- ('=', [83], 'The plain again', 'M02 returns in evening light. No new image.', 'The smoke stops above the roofs, one after another.', 'Edo'),
- ('M84', [84], 'The empty houses', 'An official and a priest bend over a register. Through the door, a farm falls into ruin.', 'Lines of the register disappear like wiped chalk.', '—'),
- ('M85', [85], 'The painted tablet *', 'A priest shows villagers a painted wooden tablet: a young mother by a paper screen, with her shadow on it.', 'The painted shadow grows horns. Real temple tablets of the time used this very image.', '—'),
- ('M86', [86], 'The circle by day', 'The circle of M01 once more, in daylight: four children sit with their parents, and in the middle lies a fifth, a baby whose face is uncovered.', 'It opens like the first picture of the film. The light finds the children one after another on « quatre ou cinq enfants ».', '1850'),
- ('M87', [87], 'The word stays', 'Today: a grandmother and a child kneel in a vegetable garden and thin out seedlings. The child has put one pulled seedling in a small pot.'  , 'The picture starts in black and grey. The green comes back into the leaves, and last of all into the seedling in the pot.', '—')])]
+ ('M81', [81], 'Kept', 'A bright hillside in the wind. The father lifts his laughing baby up against the sky, and the mother laughs beside them.', "The wind bends the grass in waves and carries dandelion seeds across the sky. On « l'aimaient », the sun comes out and warms the three faces.", '—'),
+ ('M82', [82], 'The diary', "At night, a father writes in his diary. Beside him lie a small folded kimono and a paper pinwheel.", "Lines of ink appear on the page. The pinwheel turns in the draught. On « la mort d'un enfant », it slows down and stops.", '—'),
+ ('M82b', [82], 'The night watch', 'The father and the mother sit by their sick baby. Behind them, the paper door is dark.', 'The lamp burns lower and lower. Behind the paper door, the day breaks and its pale light reaches the baby.', '—'),
+ ('=', [83, 84], 'The plain again', 'M02 returns in evening light. No new image.', 'Smoke rises above every roof. On « elle diminuait même », it stops above one house, then above another.', 'Edo'),
+ ('M84', [84], 'The register', 'An official and a priest bend over the village register. Through the open door, we see an abandoned farm.', 'The names in the register are wiped away like chalk, one line after another.', '—'),
+ ('M85', [85], 'The painted tablet', 'A priest shows villagers a large painted tablet: a young mother in front of a paper screen, with her shadow on it.', "The lamp is brought nearer, and the painting comes out of the dark.", '—'),
+ ('M85b', [85], 'The horns *', 'The same picture. Only the painted shadow is different: it has two horns.', 'On « convaincre les parents », horns grow on the painted shadow, as if an invisible brush painted them.', '—'),
+ ('M86', [86], 'The circle by day', 'The circle of M01 once more, in daylight: four children sit between their parents, and in the middle lies a fifth, a baby whose face is uncovered.', 'It opens like the first picture of the film, but with the light of the day. On « quatre ou cinq enfants », it finds the children one after another, and the baby last.', '1850'),
+ ('M87', [87], 'The word stays', 'Today: a grandmother and a little girl thin out a row of seedlings. The girl has saved one of them in a small pot.', 'The picture starts in black and grey. The green comes back along the row, and last of all into the seedling in the pot.', '—')])]
 def main():
     pics = [r for a in ACTS for r in a[2] if r[0] != '=']; tot = sum(L(n) for n in range(1, 88))
     seen = sorted({c for a in ACTS for r in a[2] for c in r[1]}); assert seen == list(range(1, 88)), set(range(1, 88)) - set(seen)
@@ -122,7 +124,7 @@ def main():
      '- **No dark patch laid over a picture.** Things change because something real happens: a lamp goes out, a door opens, a hand comes in, chalk is wiped away. The rest of the picture stays in full view.',
      '- **One colour, green, for the seedlings only.** A seedling stands for a child. When one is pulled up, its green goes out.',
      '- **The circle around the bundle** opens the film (M01), returns in a rich house (M64) and comes back by day (M86).',
-     '- **Bright pictures** between the night ones: M02, M05, M07b, M14, M15, M28, M34b, M35, M37b, M40, M44, M44b, M49, M53, M55, M61, M63, M71, M81.',
+     '- **Bright pictures** between the night ones: M02, M05, M07b, M14, M15, M28, M34b, M35, M37b, M40, M44, M44b, M49, M53, M55, M61, M63, M71, M81, M86, M87.',
      '- **Words on screen:** Japon, Edo, Mabiki, Guo Ju, 1850. Nothing else.', '- A star (*) marks the living pictures, where something changes into something else.', '',
      '## The people', '', '- **The mother:** about 25, round face, black hair in a low knot, plain grey striped cotton kimono.', '- **The father:** about 30, lean, shaved crown and small topknot, short dark work jacket, rope belt.',
      '- **The grandmother:** about 70, small, wrinkled, white hair in a small bun, dark kimono.', '- **The grandfather:** about 70, thin white topknot, short white beard.', '- **The son**, 8, and **the daughter**, 5.', '- **The midwife:** about 50, strong, square face, cream headcloth, sleeves tied back with a cord.', '']
