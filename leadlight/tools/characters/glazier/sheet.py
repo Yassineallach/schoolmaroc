@@ -31,7 +31,6 @@ FRONT = {
     "Hood Collar": [(492, 442, 600), (520, 405, 630), (560, 350, 690), (598, 325, 712), (615, 368, 680), (634, 480, 580)],
     "Shoulder_Cloth_L": [(612, 628, 702), (650, 652, 735), (700, 688, 765), (750, 738, 784), (796, 790, 802)],
     "Shoulder_Cloth_R": [(590, 334, 412), (650, 310, 396), (700, 285, 350), (750, 262, 292), (790, 245, 258)],
-    "Ears:L": [(313, 708, 748), (345, 702, 766), (380, 690, 752), (415, 678, 704)],
 }
 SIDE = {
     "Ears": [(308, 300, 340), (340, 275, 350), (380, 290, 350), (425, 328, 350)],
@@ -81,7 +80,7 @@ def back_drop(c):
 
 
 def fleshy(c):
-    return (c[..., 0] > 0.45) & (c[..., 0] < c[..., 1] * 1.5) & (c[..., 1] < c[..., 2] * (1.25 + 0.5 * np.clip(0.92 - c[..., 0], 0, 1)))
+    return (c[..., 0] > 0.45) & (c[..., 0] < c[..., 1] * 1.62) & (c[..., 1] < c[..., 2] * (1.25 + 0.5 * np.clip(0.92 - c[..., 0], 0, 1)))
 
 
 def blond(c):
@@ -93,7 +92,7 @@ def blond(c):
 FITS = {
     "Hair": blond, "Hair_Under": blond,
     "Skin": fleshy, "Skin_Shade": fleshy,
-    "Ear": lambda c: (c[..., 0] > 0.5) & (c[..., 0] > c[..., 1] * 1.2) & (c[..., 1] < c[..., 2] * 1.35),
+    "Ear": lambda c: (c[..., 0] > 0.55) & (c[..., 0] > c[..., 1] * 1.2) & ((c[..., 1] < c[..., 2] * 1.3) | (c[..., 0] > c[..., 1] * 1.8)),
     "Tunic": lambda c: ~warm(c), "Weave": lambda c: ~warm(c), "Slit": lambda c: ~warm(c), "Collar": lambda c: (c.mean(-1) < 0.42) & ~warm(c), "Hood": lambda c: c[..., 1] > c[..., 0] * 0.98, "Mantle": lambda c: c[..., 1] > c[..., 0] * 0.98,
     "Cape": lambda c: c[..., 0] > c[..., 2] * 1.5, "Cape_Lining": lambda c: c[..., 0] > c[..., 2] * 1.5, "Linen": lambda c: (c[..., 0] > c[..., 2] * 1.2) & (c[..., 0] > 0.4), "Cuff": lambda c: (c[..., 1] > c[..., 0] * 0.94) & (c.mean(-1) > 0.2),
     "Trousers": lambda c: ~warm(c) & (c.mean(-1) < 0.33), "Belt": lambda c: (c[..., 0] > c[..., 2] * 1.25) & (c[..., 0] > 0.2), "Leather": lambda c: (c[..., 0] > c[..., 1] * 1.25) & (c[..., 0] > c[..., 2] * 1.3) & (c[..., 1] < 0.5) & (c[..., 0] > 0.28), "Boot": lambda c: c[..., 0] > c[..., 2] * 1.2, "Boot_Cuff": lambda c: c[..., 0] > c[..., 2] * 1.2,
@@ -234,6 +233,12 @@ def project(skin, out):
         else:
             plain = np.isin(own, [names.index(n) for n in PLAIN])
             to_sheet[plain] = q[plain]
+            if view == "f":
+                # The ear at his right hand is the one the sheet shows whole. It paints both.
+                ear = own == names.index("Ears")
+                middle = (VIEWS["f"][1] - VIEWS["f"][0][0]) * K
+                to_sheet[ear] = np.stack([middle - np.abs(q[ear][:, 0] - middle) * 1.086, q[ear][:, 1]], -1)
+                good |= ear & (facing > 0.12)
             for key, rows in OUTLINES[view].items():
                 measure, _, painted = key.partition("|")
                 on = np.zeros(who.shape, bool)
@@ -268,6 +273,9 @@ def project(skin, out):
                 m = mat == name
                 good[m] &= FITS[name](tone[m])
         fits[list(VIEWS).index(view)], tones[list(VIEWS).index(view)] = good & hair, c
+        if view == "f":
+            ahead = good & hair & (nor @ np.array(TOWARD["f"], float) > 0.2) & (near[i[:, 1], i[:, 0]] < d + 3)
+            ahead &= (c[:, 1] > c[:, 2] * 1.36) | (c[:, 0] > 0.8)  # not the brow in the shade of a lock
         good &= ~hair
         weight = np.where(good, np.maximum(facing, 0) ** 7 + 1e-6, 0)
         total += weight
@@ -287,6 +295,14 @@ def project(skin, out):
         rank = np.where(turn @ skin.nor[k] > 0.1, rank, rank - 2) + np.minimum(fits[:, m].mean(1), 0.8) * 1.5
         v = int(np.argmax(rank))
         total[m], colour[m] = fits[v, m], tones[v, m] * fits[v, m][:, None]
+    # The locks over the face are drawn as the front of the sheet shows them.
+    total[ahead], colour[ahead] = 1, tones[0][ahead]
+    for m in np.split(order, np.nonzero(np.diff(f[order]))[0] + 1):
+        a, b = m[ahead[m]], m[~ahead[m]]
+        if len(a) > 0.3 * len(m) and len(b):
+            far, k = cKDTree(at[a]).query(at[b])
+            b, k = b[far < 4], k[far < 4]
+            total[b], colour[b] = 1, colour[a[k]]
     have = total > 0
     new = out[sel].copy()
     new[have] = colour[have] / total[have][:, None]
@@ -311,22 +327,37 @@ def project(skin, out):
         odd = (new[m].mean(1) < low) | (new[m][:, 0] < new[m][:, 1] * 1.03)
         if name.startswith("Hair"):  # green from the cloth, darker than any light strand
             odd |= (new[m][:, 0] < new[m][:, 1] * 1.13) & (new[m].mean(1) < 0.72)
+            odd |= (new[m][:, 1] < new[m][:, 2] * 1.3) & (new[m].mean(1) < 0.72)  # and skin
+            odd &= ~ahead[m] | (new[m].mean(1) < 0.24)
         if odd.any():
             _, k = cKDTree(at[m[~odd]]).query(at[m[odd]], k=12, workers=3)
             new[m[odd]] = new[m[~odd]][k].mean(1)
-    # Under the fringe the forehead lies in shade.
+    # Deep under the fringe the forehead lies in shade.
     m = (own == names.index("Head")) & ~have & (at[:, 2] > 462) & (at[:, 1] < -20)
-    new[m] = [0.87, 0.66, 0.54]
+    new[m] = new[m] * 0.5 + np.array([0.74, 0.50, 0.39]) * 0.5
+    # Smooth over the seam between what the sheet shows of the face and what the hair hides.
+    m = np.nonzero((own == names.index("Head")) & (mat == "Skin") & (nor[:, 1] < -0.3))[0]
+    edge = m[cKDTree(at[m[~have[m]]][::4]).query(at[m])[0] < 5]
+    some = m[::8]
+    new[edge] = new[some][cKDTree(at[some]).query(at[edge], k=40, workers=3)[1]].mean(1)
+    under = (own == names.index("Head")) & (mat == "Skin_Shade") & (np.hypot(at[:, 0], at[:, 1] - 4) < 24) & (at[:, 2] < 394.5)
+    neck |= under & (np.abs(nor[:, 2]) < 0.5)
     # Skin and ears are planes of one tone. Only the front of the face keeps the drawing.
     for k in np.unique(f[(head | (own == names.index("Hands"))) & ~neck]):
         m = f == k
-        if skin.nor[k][1] < -0.6 and own[m][0] == names.index("Head") and mats[k] == "Skin":
+        if skin.nor[k][1] < -0.3 and have[m].mean() > 0.1 and mats[k] == "Skin" and own[m][0] != names.index("Hands"):
             continue
         if own[m][0] == names.index("Head") and at[m][:, 2].mean() > 470 and not (m & have).any():
             continue
         new[m] = np.median(new[m & have] if (m & have).sum() > 30 else new[m], 0)
-        if own[m][0] == names.index("Head"):
+        if own[m][0] == names.index("Head") and not (mats[k] == "Skin_Shade" and have[m].mean() > 0.3):
             new[m] = new[m] * 0.45 + np.array([0.91, 0.71, 0.60]) * 0.55  # the sheet has the side of the face in strong shade
+    # The planes under the cheeks are one band.
+    for k in np.unique(f[(own == names.index("Head")) & (mat == "Skin_Shade") & ~neck]):
+        m = f == k
+        if np.abs(at[m][:, 0].mean()) > 20:
+            new[m] = [0.84, 0.62, 0.50]
+    new[neck] = [0.45, 0.28, 0.21]  # the shadow of the chin
     done = np.zeros(face.shape, bool)
     done[sel] = True
     out[sel] = np.clip(new, 0, 1)

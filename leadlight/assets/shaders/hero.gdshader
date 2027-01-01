@@ -13,6 +13,6 @@ void fragment() {
 }
 
 void light() {
-	float lit = smoothstep(-0.6, 0.8, dot(NORMAL, LIGHT)) * smoothstep(0.05, 0.95, ATTENUATION);
-	DIFFUSE_LIGHT += LIGHT_COLOR / PI * mix(vec3(0.15, 0.155, 0.19), vec3(0.29, 0.285, 0.34), lit);
+	float lit = (0.6 + 0.4 * smoothstep(-0.6, 0.8, dot(NORMAL, LIGHT))) * smoothstep(0.05, 0.95, ATTENUATION);
+	DIFFUSE_LIGHT += LIGHT_COLOR / PI * mix(vec3(0.13, 0.135, 0.165), vec3(0.22, 0.215, 0.265), lit);
 }
