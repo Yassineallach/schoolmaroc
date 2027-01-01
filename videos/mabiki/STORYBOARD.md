@@ -1,6 +1,6 @@
 # Mabiki: storyboard
 
-**Narration:** 87 clips, 10 min 03. **Style:** charcoal and chalk. **Pictures:** 89, in 9 acts; 4 more scenes need no new picture.
+**Narration:** 87 clips, 10 min 03. **Style:** charcoal and chalk. **Pictures:** 91, in 9 acts; 4 more scenes need no new picture.
 
 ## The rules of this film
 
@@ -9,7 +9,7 @@
 - **No dark patch laid over a picture.** Things change because something real happens: a lamp goes out, a door opens, a hand comes in, chalk is wiped away. The rest of the picture stays in full view.
 - **One colour, green, for the seedlings only.** A seedling stands for a child. When one is pulled up, its green goes out.
 - **The circle around the bundle** opens the film (M01), returns in a rich house (M64) and comes back by day (M86).
-- **Bright pictures** between the night ones: M02, M05, M07b, M14, M15, M28, M34b, M35, M37b, M40, M44, M44b, M49, M49b, M53, M55, M63, M71, M81.
+- **Bright pictures** between the night ones: M02, M05, M07b, M14, M15, M28, M34b, M35, M37b, M40, M44, M44b, M49, M53, M55, M61, M63, M71, M81.
 - **Words on screen:** Japon, Edo, Mabiki, Guo Ju, 1850. Nothing else.
 - A star (*) marks the living pictures, where something changes into something else.
 
@@ -435,58 +435,69 @@ What the family looked for in a newborn.
 - **We see:** A fortune-teller's round board with the twelve animals of the calendar, seen from above.
 - **It moves:** The light runs around the ring from animal to animal, slows down, and stops on the horse on « année néfaste ». The sticks tremble in the hand.
 
-## Act 7. La maisonnée avant tout (clips 58 to 66, 0 min 57, 8 pictures)
+## Act 7. La maisonnée avant tout (clips 58 to 66, 0 min 57, 10 pictures)
 
 The women who were paid, and a reason that was not only poverty.
 
 ### M58. The ledger
 
 - **Voice** (clip 58, 7.8 s): « Les parents n'accomplissaient pas toujours cet acte eux-mêmes. Des historiens ont trouvé la trace de femmes qui s'en chargeaient contre rémunération. »
-- **We see:** A historian's lamp on an old open account book.
-- **It moves:** Columns of writing fill the page, and a woman's shadow falls across it.
+- **We see:** An old account book open on a table, seen from above. Its two pages are blank. A magnifying glass lies beside it.
+- **It moves:** Columns of brush marks fill the pages, one after another, as historians read them.
+
+### M58b. The trace *
+
+- **Voice** (clip 58, 7.8 s): « Les parents n'accomplissaient pas toujours cet acte eux-mêmes. Des historiens ont trouvé la trace de femmes qui s'en chargeaient contre rémunération. »
+- **We see:** The same book: the faded ink figure of a woman who walks away is on the left page.
+- **It moves:** On « la trace de femmes », the brush marks on the page gather and become the woman.
 
 ### M59. The string of coins
 
 - **Voice** (clip 59, 4.2 s): « Les familles venaient les trouver et les payaient pour renvoyer leur nouveau-né. »
-- **We see:** In a doorway at night, a string of coins goes from one hand to another. No faces.
-- **It moves:** The coins swing and catch the light.
+- **We see:** In a doorway at night, a string of coins goes from a farmer's hand to a woman's open palm. She holds the closed bundle. No faces.
+- **It moves:** The coins swing and catch the light. On « payaient » they come down into her palm.
 
 ### M60. Outside in the rain
 
 - **Voice** (clip 60, 6.1 s): « Cela montre que le mabiki restait un acte pénible, que beaucoup ne voulaient pas accomplir de leurs propres mains. »
-- **We see:** The parents wait outside under the eaves, backs to the closed door.
-- **It moves:** Rain falls. Behind the paper door, the light goes out.
+- **We see:** The parents wait outside under the eaves, one on each side of the glowing paper door, backs to it.
+- **It moves:** Rain falls from the roof. On « de leurs propres mains », the light behind the door goes out.
 
 ### M61. Washing the hands
 
 - **Voice** (clip 61, 7.1 s): « L'idée shintoïste de souillure jouait peut-être aussi un rôle. Donner la mort était un acte impur, dont il valait mieux se tenir éloigné. »
-- **We see:** Hands under the water of a stone basin, a shrine gate behind.
-- **It moves:** A dark cloud leaves the hands and the water becomes clear.
+- **We see:** A pale morning: two hands under the thin stream of a stone basin, a shrine gate in the mist.
+- **It moves:** On « souillure », a dark cloud like ink leaves the hands and spreads in the water. On « éloigné », the water runs clear again.
 
 ### M62. A trade
 
 - **Voice** (clip 62, 5.7 s): « L'existence de ce métier montre enfin que la pratique était assez fréquente pour que ces femmes en vivent. »
-- **We see:** The paid woman alone at night counts her coins. Small notches cover the post beside her.
-- **It moves:** The light climbs the post, notch after notch.
+- **We see:** The paid woman alone at night counts her coins. Notches cover the post beside her.
+- **It moves:** The notches are cut into the post one after another, from the floor up, faster and faster.
 
 ### M63. Famine
 
 - **Voice** (clip 63, 8.8 s): « On pourrait penser que tout cela s'explique par la pauvreté, et que les parents n'avaient pas le choix s'ils voulaient éviter la famine. Ce serait plus facile à comprendre. »
-- **We see:** A cracked field under a pale sky, a thin family and an empty pot.
-- **It moves:** Dust crosses the field. The most silent picture of the film.
+- **We see:** A field of dead rice under an empty sky, a thin family and an empty pot.
+- **It moves:** Cold mist crosses the field and the empty ears tremble. On « plus facile à comprendre », the whole picture is wiped away like chalk.
 
 ### M64. The rich circle
 
 - **Voice** (clip 64, 8.1 s): « Mais la misère n'explique pas tout. Des familles aisées y recouraient aussi. Pour beaucoup, le mabiki relevait d'une planification familiale ordinaire. »
-- **We see:** The circle of M01, but in a wealthy house: painted screen, silk, sacks of rice.
-- **It moves:** It opens exactly like the first picture of the film, and the light shows wealth.
+- **We see:** The circle of M01, but in a wealthy house: golden screen, silk, sacks of rice, an abacus.
+- **It moves:** It opens exactly like the first picture of the film: the light finds the bundle, then the faces, then the wealth. On « planification », the beads of the abacus slide.
 
 ### M65. The house
 
 - **Voice** (clip 65, 7.0 s): « Les enfants étaient un investissement. Ce qui rendait cet acte moral à leurs yeux, c'était son but : la survie et la réussite de la maison. »
+- **We see:** A great thatched house at night, all dark, and the six people of the family in a row before it, seen from behind.
+- **It moves:** Moonlight runs along the row, one person after another, then climbs the roof on « la maison ».
+
+### M65b. One household *
+
 - **Voice** (clip 66, 3.0 s): « L'essentiel n'était pas l'individu, mais la maisonnée. »
-- **We see:** A great thatched house at night, seen from the front, the family standing before it.
-- **It moves:** The people walk in through the door one after another. Every window of the house lights up on « maisonnée ».
+- **We see:** The same house: nobody is outside. Every paper door glows with the shadow of one person.
+- **It moves:** One person after another is wiped away on « l'individu », and becomes a shadow inside. On « maisonnée », all six doors shine together.
 
 ## Act 8. Gouo Djou et les ancêtres (clips 67 to 80, 1 min 33, 13 pictures)
 
