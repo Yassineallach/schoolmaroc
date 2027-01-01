@@ -1,4 +1,4 @@
-"""Two thumbnails from the film's strongest ideas: A four faces over the cradle, B a child among the seedlings (black ground, white serif capitals, as on the channel's others).   python3 thumbnail.py A|B OUT.jpg"""
+"""Two thumbnails from the film's strongest ideas: A four faces over the cradle, B a child among the seedlings (black ground, white serif capitals, as on the channel's others).   python3 thumbnail.py A|B|C OUT.jpg"""
 import sys, cv2, numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 S = 2; W, H = 1280 * S, 720 * S; yy, xx = np.mgrid[0:H, 0:W].astype(np.float32) / S
@@ -18,4 +18,9 @@ def B():                                                       # among the seedl
     f = rd('M07'); a = place(f, 1.02, 800, 560, 772, 405); c = rd('M86'); m = mask(BABY, .8); w = 1.12; x0, y0 = 772, 606
     c2 = place(c * np.float32([.80, .84, .90]), w, 850, 740, x0, y0); m2 = place(m, w, 850, 740, x0, y0, cv2.BORDER_CONSTANT)[..., None]; sh = np.exp(-((xx - x0) / 300) ** 2 - ((yy - y0 - 70) / 30) ** 2)[..., None]; a = a * (1 - .85 * sh); a = a * (1 - m2) + c2 * m2
     g = np.exp(-((xx - x0) / 460) ** 2 - ((yy - 520) / 330) ** 2)[..., None]; a = pop(a * (.62 + .55 * g), sat=1.3); out = Image.fromarray(a.clip(0, 255)[..., ::-1].astype(np.uint8)); h = line(out, 'UN ENFANT', 520, 44, 46); line(out, 'DE TROP', 520, 44, 46 + h + 22); return out
+def C():                                                       # the channel's series: the newborn at the right, two lines at the left
+    import os
+    if os.path.exists('img/T01.png'): f = rd('T01'); z = 1280 / f.shape[1]; a = pop(place(f, z, f.shape[1] / 2, f.shape[0] / 2, 640, 360), sat=1.25)
+    else: a = np.zeros((H, W, 3), np.float32)                  # the picture is not here yet: the words alone
+    a = a * np.clip((xx - 430) / 200, 0, 1)[..., None] ** 1.3; out = Image.fromarray(a.clip(0, 255)[..., ::-1].astype(np.uint8)); h = line(out, 'CONTRACEPTION', 640, 38, 236); line(out, 'EXTRÊME', 640, 36, 236 + h + 26); return out
 if __name__ == '__main__': globals()[sys.argv[1]]().resize((1280, 720), Image.LANCZOS).save(sys.argv[2], quality=95, subsampling=0)
