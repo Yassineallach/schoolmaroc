@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage as ndi
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); S = 2; W, H = 1280 * S, 720 * S
 rim = 'rim' in sys.argv; n = [float(v) for v in sys.argv[2:] if v != 'rim']; Z = (n[0] if n else 1.18) * S; CX = (n[1] if len(n) > 1 else 930) * S
-a = cv2.imread(HERE + '/assets/gravure/aterui.png').astype(np.float32); h, w = a.shape[:2]
+a = cv2.imread(HERE + '/assets/gravure/03.png').astype(np.float32); h, w = a.shape[:2]
 K = 3; a = cv2.resize(a, (w * K, h * K), interpolation=cv2.INTER_LANCZOS4)
 paper = np.median(a[:, :300 * K].reshape(-1, 3), 0); L = a.mean(2); pl = paper.mean()
 ink = np.clip((pl - 28 - cv2.GaussianBlur(L, (0, 0), .8)) / 95, 0, 1)                     # how much ink covers the paper

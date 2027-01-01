@@ -112,13 +112,22 @@ def _A(size):
     return a, adv, pad
 
 
+def _D(size):
+    """The demo's D carries a brush spur across its stem and reads « Đ »: the spur is trimmed, along the slant of the stem."""
+    from PIL import ImageDraw
+    a, adv, pad = _raw('D', size); ys, xs = np.nonzero(a > 90); x0, y0, w, h = xs.min(), ys.min(), np.ptp(xs), np.ptp(ys); q = 3
+    m = Image.new('L', (a.shape[1] * q, a.shape[0] * q), 255); d = ImageDraw.Draw(m); P = lambda p: [((x0 + u * w) * q, (y0 + v * h) * q) for u, v in p]
+    d.polygon(P([(-.05, .36), (.190, .36), (.180, .42), (.145, .50), (.095, .60), (-.05, .60)]), fill=0); d.polygon(P([(.292, .40), (.50, .40), (.50, .56), (.300, .56)]), fill=0)
+    return (a * (np.asarray(m.resize(a.shape[::-1], Image.LANCZOS)) / 255.)).astype(np.uint8), adv, pad
+
+
 def pad_(size):
     return size // 2
 
 
 def _glyph(ch, size):
-    if ch in 'ARKk':
-        return {'A': _A, 'R': _R, 'K': _K, 'k': _k}[ch](size)
+    if ch in 'ADRKk':
+        return {'A': _A, 'D': _D, 'R': _R, 'K': _K, 'k': _k}[ch](size)
     if ch == 'n':
         arch, _, adv, pad = _n(size)
         return arch, adv, pad
