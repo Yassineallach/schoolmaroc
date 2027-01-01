@@ -217,7 +217,11 @@ class Skin:
             x = dict(st=self.st[sel], at=self.at[sel], fold=self.fold[sel], rim=self.rim[sel], face=f, tone=tone[f], nor=self.nor[f], owner=self.owner[f], px=self.px / HIDDEN.get(name, 1.0),
                      base=rgb(base), dark=rgb(dark), light=rgb(light), line=rgb(line), width=width)
             out[sel] = patterns.PAINT.get(name, patterns.facets)(x) * tint.get(name, 1.0)
+        drawn = out.copy()
         done = sheet.project(self, out)
+        # Only the face keeps the soft paint of the sheet. Cloth is drawn, so its folds stay sharp.
+        cloth = on & ~np.isin(mats, ("Skin", "Skin_Shade", "Ear"))[np.maximum(self.face, 0)]
+        out[cloth], done = drawn[cloth], done & ~cloth
         if shade is not None:
             # Creases go darker and warmer, never black.
             strong = np.array([{"Skin": .5, "Skin_Shade": .5, "Ear": .5, "Hair": 1.15, "Linen": .8}.get(m, 1.0) for m in self.mat])[np.maximum(self.face, 0)]

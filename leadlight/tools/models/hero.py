@@ -11,6 +11,7 @@ import sys
 from PIL import Image, ImageEnhance
 
 FACES = ["Blink_L", "Blink_R", "Smile"]
+SIDE = {"glazier": 2048}  # fine lines need the whole sheet
 COLOUR = {"adventurer": 0.84, "glazier": 1.0}  # the paint of the islands brings out colour, and reds would glare
 
 
@@ -78,7 +79,7 @@ def main(name, out, clips):
         f.write(struct.pack("<I4s", len(text), b"JSON") + text)
         f.write(struct.pack("<I4s", len(blob), b"BIN\0") + blob)
     phone = source + "_phone.png"
-    skin = Image.open(phone if os.path.exists(phone) else source + "_colour.png").convert("RGB").resize((1024, 1024), Image.LANCZOS)
+    skin = Image.open(phone if os.path.exists(phone) else source + "_colour.png").convert("RGB").resize((SIDE.get(name, 1024),) * 2, Image.LANCZOS)
     ImageEnhance.Color(skin).enhance(COLOUR.get(name, 1.0)).save(f"{out}/{name}.jpg", quality=92)
 
 

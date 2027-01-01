@@ -1,13 +1,11 @@
-"""Hair as in a cartoon: a few big triangles of folded paper, with the fringe swept to his left."""
+"""Hair of folded paper, as on the reference sheet: thick tufts packed row over row, and a star of folds on the crown."""
 import bpy  # noqa: F401  brings mathutils
 import numpy as np
-from scipy.interpolate import PchipInterpolator
 from lib import unit
 from paper import Paper
 
 MID = np.array([0.0, 12.0, 478.0])
 SIDE, FRONT, BACK, UP = 80.0, 80.0, 84.0, 74.0
-WIDTH = ([0, 0.5, 1], [1.0, 0.62, 0])  # of a spike from root to tip
 LOW = 82.0  # how far the hair reaches down from the middle
 
 
@@ -33,83 +31,75 @@ def at(turn, z):
     return np.array([np.sin(a) * SIDE * k, MID[1] - np.cos(a) * 80 * k, z])
 
 
-def along(path, out, t):
-    """Places and ways off the head for t from 0 to 1 on a smooth line through the places of path."""
-    k = np.linspace(0, 1, len(path))
-    q = [on_head(v) for v in PchipInterpolator(k, np.array(path))(t)]
-    c = np.array([v + n * o for (v, n), o in zip(q, PchipInterpolator(k, out)(t))])
-    nor = np.array([n for _, n in q])
-    way = unit(np.gradient(c, t, axis=0))
-    side = unit(np.cross(way, nor))
-    return c, side, np.cross(side, way)
+def clump(m, number, root, tip, wide, high, off, lean=0.0, blunt=0.0, loose=1.0):
+    """A thick tuft of folded paper, closed below. It is highest in its middle, by `high`, and its tip stands off the head by
+    `off`. lean moves its highest fold to one side, blunt gives the tip two corners."""
+    root, tip = np.asarray(root, float), np.asarray(tip, float)
+    mid = on_head((root + tip) / 2)
+    side = unit(np.cross(tip - root, mid[1]))
+    at_ = lambda s, x, out: on_head(root + (tip - root) * s + side * x * wide, out)[0]
+    p = [at_(0, 0, 3), at_(0.42, -0.5, 2), at_(0.78, -0.40, 0.45 * off), at_(1, -blunt / 2, off), at_(1, blunt / 2, off), at_(0.74, 0.42, 0.45 * off), at_(0.38, 0.5, 2),
+         at_(0.62, lean, high + 0.55 * off), at_(1.02, 0, -4)]
+    free = np.array([0.1, 0.25, 0.65, 1, 1, 0.65, 0.25, 0.5, 0.4]) * loose
+    i = m.points(np.array(p), free)
+    q = np.array([[0, 0], [-0.5, 0.42], [-0.40, 0.78], [-blunt / 2, 1], [blunt / 2, 1], [0.42, 0.74], [0.5, 0.38], [lean, 0.62], [0, 0.7]]) * [wide, 100] + [number * 200, 0]
+    faces = [((0, 1, 7), 0), ((1, 2, 7), 0), ((2, 3, 7), 0), ((4, 5, 7), 0), ((5, 6, 7), 0), ((6, 0, 7), 0), ((2, 1, 8), 1), ((3, 2, 8), 1), ((5, 4, 8), 1), ((6, 5, 8), 1)]
+    if blunt:
+        faces += [((3, 4, 7), 0), ((4, 3, 8), 1)]
+    for f, mat in faces:
+        f = [3 if k == 4 and not blunt else k for k in f]
+        a, b, c = (p[k] for k in f)
+        face = np.cross(b - a, c - a)
+        if np.linalg.norm(face) > 1e-3:
+            if face @ (a + b + c - 1.5 * (p[7] + p[8])) < 0:
+                f = f[::-1]
+            m.tri([i[k] for k in f], [q[k] for k in f], mat)
 
 
-def spike(m, number, path, out, wide, lean=0.0, loose=1.0, high=0.3):
-    """One triangle, folded along its middle and bent once. out: how far it stands off the head at each place of its path.
-    lean: where its fold runs, from edge to edge."""
-    t = np.linspace(0, 1, RINGS + 1)
-    c, side, nor = along(path, out, t)
-    half, x = wide / 2 * np.interp(t, *WIDTH), np.array([-1, lean, 1])
-    ridge = high * wide * np.interp(t, [0, 0.35, 1], [0.45, 1.0, 0])
-    rows = [m.points(c[k] + side[k] * (x * half[k])[:, None] + nor[k] * ridge[k] * np.array([[0], [1], [0]]), loose * (0.1 + 0.9 * t[k])) for k in range(RINGS)]
-    tip = m.points(c[-1:], loose)[0]
-    u = lambda k, i: (number * 200 + (x[i] - lean) * half[k], 100 * t[k])  # across from the fold in pixels, along from 0 to 100
-    last = (number * 200, 100.0)
-    for k in range(RINGS - 1):
-        a, b = rows[k], rows[k + 1]
-        for i in (0, 1):
-            f = [(a[i], u(k, i)), (a[i + 1], u(k, i + 1)), (b[i + 1], u(k + 1, i + 1)), (b[i], u(k + 1, i))]
-            for tri in ((0, 1, 2), (0, 2, 3)) if i else ((0, 1, 3), (1, 2, 3)):
-                m.tri([f[j][0] for j in tri], [f[j][1] for j in tri], 0)
-        m.tri([a[2], a[0], b[0]], [u(k, 2), u(k, 0), u(k + 1, 0)], 1)
-        m.tri([a[2], b[0], b[2]], [u(k, 2), u(k + 1, 0), u(k + 1, 2)], 1)
-    a, k = rows[-1], RINGS - 1
-    m.tri([a[0], a[1], tip], [u(k, 0), u(k, 1), last], 0)
-    m.tri([a[1], a[2], tip], [u(k, 1), u(k, 2), last], 0)
-    m.tri([a[2], a[0], tip], [u(k, 2), u(k, 0), last], 1)
+def rows():
+    """The tufts round the head, row over row, each a little different: (root, tip, width, height, off, lean, blunt)."""
+    rng = np.random.default_rng(23)
+    out = []
+    # Turns from and to, how many, height of the roots and of the tips, width, height, how far the tips stand off.
+    for a, b, n, z0, z1, wide, high, off in ((140, 218, 4, 446, 386, 54, 12, 15), (127, 228, 5, 490, 412, 66, 16, 25), (112, 244, 6, 524, 446, 72, 18, 35), (116, 236, 5, 543, 484, 80, 18, 43)):
+        for k in range(n):
+            t = a + (b - a) * k / (n - 1)
+            j = rng.uniform(-1, 1, 7)
+            out.append((at(t + 4 * j[0] - 5, z0), at(t + 7 * j[1] + 6, z1 + 9 * j[2]), wide * (1 + 0.14 * j[3]), high * (1 + 0.2 * j[4]), off * (1 + 0.22 * j[5]), 0.2 * j[6], 0.3 if k % 3 == 1 else 0.0))
+    return out
 
 
-RINGS = 3
-SHORT = 4  # so many of them, at the nape, lie close to the head and swing less
-# Each spike: its places from root to tip, how far it stands off at each of them, its width and where its fold runs.
-SPIKES = [
-    # nape
-    ([at(132, 500), at(138, 446), at(146, 394)], (0, 7, 18), 74, 0), ([at(165, 500), at(168, 440), at(172, 376)], (0, 6, 14), 76, 0),
-    ([at(198, 500), at(196, 440), at(198, 380)], (0, 6, 15), 76, 0), ([at(230, 500), at(224, 446), at(218, 396)], (0, 7, 18), 74, 0),
-    # before the ears and over them
-    ([at(74, 536), at(77, 488), at(74, 424)], (-2, 9, 7), 62, 0.15), ([at(-74, 536), at(-77, 488), at(-74, 434)], (-2, 9, 7), 62, -0.15),
-    ([at(104, 540), at(110, 498), at(120, 444)], (-2, 14, 38), 84, 0.1), ([at(-104, 540), at(-110, 498), at(-120, 446)], (-2, 14, 38), 84, -0.1),
-    # round the back
-    ([at(146, 540), at(150, 488), at(158, 420)], (-2, 15, 40), 98, 0), ([at(186, 540), at(186, 486), at(190, 408)], (-2, 15, 36), 100, 0), ([at(226, 540), at(221, 488), at(216, 424)], (-2, 15, 40), 96, 0),
-    # fringe, swept to his left and close to the forehead
-    ([at(-50, 541), at(-56, 506), at(-66, 456)], (-2, 8, 7), 62, -0.2), ([at(-4, 542), at(-3, 510), at(1, 466)], (-2, 6, 4), 54, 0), ([at(-26, 542), at(-31, 506), at(-38, 460)], (-2, 8, 5), 58, -0.2),
-    ([at(48, 542), at(56, 504), at(68, 444)], (-2, 9, 10), 68, 0.25), ([at(14, 543), at(23, 506), at(39, 446)], (-1, 12, 7), 78, 0.3),
-    # crown: short ones that stand off
-    ([at(64, 551), at(76, 530), at(92, 486)], (0, 22, 54), 90, 0.1), ([at(-68, 551), at(-80, 530), at(-94, 490)], (0, 22, 54), 88, -0.1),
-    ([at(120, 551), at(126, 524), at(134, 472)], (0, 26, 66), 94, 0), ([at(-122, 551), at(-127, 524), at(-134, 474)], (0, 26, 66), 94, 0), ([at(180, 551), at(180, 524), at(178, 464)], (0, 26, 64), 98, 0),
-    ([(-6, 20, 552), (-2, -34, 540), (8, -66, 510)], (6, 13, 17), 88, 0.1),
-    # the tuft
-    ([(10, 6, 552), (26, 30, 552), (48, 50, 552)], (4, 30, 66), 60, 0), ([(-8, 14, 552), (-22, 40, 552), (-38, 64, 552)], (4, 32, 74), 62, 0),
+TOP = np.array([0.0, 24.0, 552.0])  # where the folds of the crown meet
+# Fringe and sides by hand: root, tip, width, height, off, lean, blunt.
+FRONT_ROW = [
+    # before the ears
+    (at(68, 500), at(66, 430), 30, 6, 4, 0, 0.0), (at(-68, 500), at(-66, 434), 30, 6, 4, 0, 0.0),
+    # his right of the parting
+    (at(-88, 532), at(-104, 474), 72, 15, 36, 0.15, 0.0), (at(-50, 538), at(-70, 460), 66, 12, 18, -0.2, 0.26), (at(-26, 541), at(-44, 474), 46, 9, 9, 0.15, 0.0),
+    # his left of it: the fringe sweeps over the forehead
+    (at(88, 532), at(104, 472), 72, 15, 36, 0.1, 0.0), (at(30, 540), at(76, 462), 70, 15, 25, -0.15, 0.0), (at(-8, 542), at(46, 468), 66, 12, 14, 0.2, 0.24), (at(-20, 543), at(13, 480), 52, 9, 8, -0.15, 0.0),
 ]
+
+
+def star():
+    """The crown: big tufts whose folds all meet in one point, and which reach down unevenly."""
+    out = []
+    # Turn, height of the tip, width, height, how far the tip stands off, blunt.
+    for a, z, wide, high, off, blunt in ((-62, 515, 70, 12, 40, 0), (-24, 508, 66, 12, 24, 0.26), (14, 512, 60, 11, 21, 0), (48, 506, 72, 13, 32, 0.24), (86, 520, 62, 12, 48, 0),
+                                         (122, 512, 68, 12, 38, 0), (160, 520, 62, 11, 40, 0.24), (196, 511, 70, 13, 35, 0), (232, 522, 62, 11, 46, 0), (264, 513, 66, 12, 41, 0.24)):
+        out.append((TOP, at(a, z), wide, high, off, 0.2 if blunt else -0.15, blunt))
+    return out
+
+
+SHORT = 4  # so many tufts, at the nape, swing less
 
 
 def hair():
     m = Paper()
     cap(m)
-    crown(m)
-    for n, (path, out, wide, lean) in enumerate(SPIKES):
-        front = wide < 80 and path[0][1] < -10
-        spike(m, n + 1, path, out, wide, lean, 0.58 if n < SHORT else 1.0, 0.2 if front else 0.3)
+    for n, (root, tip, wide, high, off, lean, blunt) in enumerate(rows() + FRONT_ROW + star()):
+        clump(m, n + 1, root, tip, wide, high, off, lean, blunt, 0.58 if n < SHORT else 1.0)
     return m
-
-
-def crown(m):
-    """The round of the head that the spikes grow from, in the same few big triangles."""
-    n = 10
-    rows = [np.array([on_head(at(k * 36 + s, z), o)[0] for k in range(n)]) for z, o, s in ((551.5, 8, 0), (543, 8, 18), (528, 5, 0), (506, 2, 18))]
-    low = np.array([526 if min(k * 36 + 18, 342 - k * 36) < 60 else 506 for k in range(n)], float)
-    rows[3] = np.array([on_head(at(k * 36 + 18, z), 3)[0] for k, z in enumerate(low)])
-    m.rings(np.array(rows), 0, high=False, low=4.0, seed=3, st=np.stack([np.tile(np.linspace(-10, 10, n + 1), (4, 1)), np.tile(np.array([40, 30, 15, 0.0])[:, None], (1, n + 1))], -1))
 
 
 def cap(m):
