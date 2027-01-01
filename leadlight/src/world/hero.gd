@@ -3,7 +3,10 @@ extends Node3D
 ## The figure of the player: the Glazier with the clips, a blink now and then and a smile in a jump.
 ## The body gives way to every start, stop, turn and landing, and Loose does the same for cloth and hair.
 
+signal stepped(side: int)  # a boot came down: -1 left, 1 right
+
 const SIZE := 1.42
+const LANDS: Array[float] = [0.02, 0.52]  # when the left and the right boot come down, in both clips
 const GROUND := {"Run": 2.06, "Sprint": 4.15}  # how far each clip carries the hero in a second at this size
 
 var _body: Node3D
@@ -16,6 +19,7 @@ var _lean := Vector3.ZERO  # forward, how tall, sideways
 var _lean_speed := Vector3.ZERO
 var _was := Transform3D()
 var _pace := 0.0
+var _beat := 0.0  # how far the clip was in the last frame
 
 
 func _init(models: Models) -> void:
@@ -42,12 +46,25 @@ func _process(dt: float) -> void:
 		_loose.rest()
 		return
 	_give(dt)
+	_tread()
 	_blink = randf_range(2.0, 5.5) if _blink < -0.09 else _blink - dt
 	_smile = move_toward(_smile, 1.0 if _moves.current_animation in ["Jump", "Land"] else 0.0, dt * 6)
 	var shut := 0.0 if Motion.still() else clampf(1.0 - absf(_blink) / 0.09, 0, 1)
 	for id: String in ["Blink_L", "Blink_R"]:
 		_face.set_blend_shape_value(_face.find_blend_shape_by_name(id), shut)
 	_face.set_blend_shape_value(_face.find_blend_shape_by_name("Smile"), _smile)
+
+
+func _tread() -> void:
+	if not _moves.current_animation in GROUND:
+		_beat = 0.0
+		return
+	var now := _moves.current_animation_position / _moves.current_animation_length
+	for k in 2:
+		var since := fposmod(now - LANDS[k], 1.0)
+		if since < fposmod(now - _beat, 1.0):
+			stepped.emit(-1 if k == 0 else 1)
+	_beat = now
 
 
 ## Tips forward when he sets off or stops, leans into turns, and is pressed together by a landing.

@@ -94,7 +94,7 @@ func _pen(line: PackedVector2Array, share: float, alpha: float, wide: float) -> 
 
 
 ## Closed lines just inside the edge of some cells, one for each part and for each hole.
-static func outlines(cells: Array[Vector2i]) -> Array[PackedVector2Array]:
+static func outlines(cells: Array[Vector2i], inset := INSET) -> Array[PackedVector2Array]:
 	var have := {}
 	for c in cells:
 		have[c] = true
@@ -135,7 +135,7 @@ static func outlines(cells: Array[Vector2i]) -> Array[PackedVector2Array]:
 		for t in turns:
 			var a := Vector2(t[1])
 			var b := Vector2(t[2])
-			line.append(Vector2(t[0]) + (Vector2(-a.y, a.x) + Vector2(-b.y, b.x)) * INSET)
+			line.append(Vector2(t[0]) + (Vector2(-a.y, a.x) + Vector2(-b.y, b.x)) * inset)
 		line.append(line[0])
 		line.append(line[0].move_toward(line[1], 0.12))  # the pen overshoots a little
 		out.append(line)

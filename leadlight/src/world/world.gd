@@ -6,6 +6,7 @@ extends Node3D
 signal pane_wanted(id: String)
 signal island_changed(island: int)
 signal pane_found(id: String)
+signal aimed(id: String)  # a finger chose this altar
 signal window_wanted(island: int)
 
 const SPEED := 4.6
@@ -15,6 +16,8 @@ const SLICE := 5000  # microseconds in a frame for building what comes near
 const FAR := 330.0  # how far the camera sees
 const MOORED := Vector3(20.5, 3.6, 7.0)  # from the middle of the last island
 const MOORED_TURN := -1.35
+const AHEAD := 1.1  # how far the camera looks along the way he runs
+const DUST := {"grass": Color("d8cba9b0"), "stone": Color("cfc9bd90"), "wood": Color("c9b08c70"), "snow": Color("f2f6fbd0")}
 const CHEST := 1.0  # the height of what must never be hidden, over his feet
 
 var atlas := Atlas.new()
@@ -47,7 +50,8 @@ var _camera: Camera3D
 var _marker: MeshInstance3D
 var _ring: MeshInstance3D  # where the last tap sent the player
 var _ring_tween: Tween
-var _dust: CPUParticles3D
+var _dust: Array[CPUParticles3D] = []  # one for each boot
+var _dust_skin: StandardMaterial3D
 var _puff: CPUParticles3D  # when he lands
 var _pace := 0.0  # share of full speed
 var _hop := INF  # seconds since a jump for joy
@@ -78,7 +82,9 @@ var _pitch := 0.72
 var _distance := 22.0
 var _aside := 1.0
 var _focus := Vector3.ZERO
-var _stride := 0.0
+var _ahead := Vector3.ZERO
+var _sag := 0.0  # how far a blow has pushed the camera down
+var _sagging := 0.0  # and how fast it moves
 var _facing := 0.0
 var _press := Vector2.ZERO
 var _dragging := false
@@ -100,16 +106,18 @@ func _ready() -> void:
 	_lead = _builder.models.material("pane", {"plain": 1.0})
 	_sky()
 	_figure = Hero.new(_builder.models)
+	_figure.stepped.connect(_tread)
 	add_child(_figure)
 	_marker = _make_marker()
 	add_child(_marker)
 	_ring = _make_ring()
 	add_child(_ring)
-	_dust = _make_dust()
-	add_child(_dust)
+	for _side in 2:
+		var d := _make_dust()
+		d.amount = 6
+		add_child(d)
+		_dust.append(d)
 	_puff = _make_dust()
-	_puff.one_shot = true
-	_puff.explosiveness = 1.0
 	_puff.flatness = 1.0
 	_puff.spread = 180
 	_puff.direction = Vector3.RIGHT
@@ -443,10 +451,10 @@ func _make_dust() -> CPUParticles3D:
 	ball.height = 0.2
 	ball.radial_segments = 8
 	ball.rings = 4
-	var m := IslandBuilder.glow_material()
-	m.albedo_color = Color("d8cba9b0")
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	ball.material = m
+	if _dust_skin == null:
+		_dust_skin = IslandBuilder.glow_material()
+		_dust_skin.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ball.material = _dust_skin
 	p.mesh = ball
 	p.amount = 14
 	p.lifetime = 0.5
@@ -456,6 +464,8 @@ func _make_dust() -> CPUParticles3D:
 	p.scale_amount_min = 0.5
 	p.scale_amount_max = 1.7
 	p.emitting = false
+	p.one_shot = true
+	p.explosiveness = 1.0
 	p.local_coords = false
 	p.direction = Vector3.UP
 	p.spread = 50
@@ -465,6 +475,51 @@ func _make_dust() -> CPUParticles3D:
 	p.scale_amount_curve = Show._dying()
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return p
+
+
+## What the hero stands on.
+func ground() -> String:
+	var i := atlas.island_at(me)
+	if i < 0:
+		return "stone" if StoneBridge.on(maxi(0, atlas.bridge_at(me, Atlas.BRIDGE_WIDTH + 0.4))) else "wood"
+	var built: String = atlas.plots[i].floor_at(me) if atlas.plots.has(i) else ""
+	if built:
+		return built
+	return "snow" if Isles.look(i).get("snow", false) else "grass"
+
+
+## A boot comes down: its sound, and a little cloud beside it. Both grow with the pace.
+func _tread(side: int) -> void:
+	if not active:
+		return
+	var on := ground()
+	Sound.step(on, lerpf(-7.0, 0.0, _pace))
+	if Motion.still():
+		return
+	_dust_skin.albedo_color = DUST[on]
+	var d := _dust[maxi(0, side)]
+	d.position = _figure.position + Vector3(0.15 * side, 0.07, 0).rotated(Vector3.UP, _figure.rotation.y)
+	d.direction = Vector3(0, 1, -1.2).rotated(Vector3.UP, _figure.rotation.y)  # kicked back
+	d.scale_amount_max = lerpf(0.9, 1.9, _pace)
+	d.restart()
+
+
+## A blow that is felt in the camera: it gives way downwards once and comes back.
+func jolt(by: float) -> void:
+	if not Motion.still():
+		_sagging -= by * 16.0
+
+
+func _settle(dt: float) -> void:
+	if _sag == 0.0 and _sagging == 0.0:
+		return
+	var n := ceili(minf(dt, 0.1) * 120)
+	for _i in n:
+		_sagging += (-_sag * 260.0 - _sagging * 17.0) * minf(dt, 0.1) / n
+		_sag += _sagging * minf(dt, 0.1) / n
+	if absf(_sag) < 0.001 and absf(_sagging) < 0.01:
+		_sag = 0.0
+		_sagging = 0.0
 
 
 ## The hero jumps for joy, facing what there is to be glad about.
@@ -695,6 +750,10 @@ func set_shard(id: String) -> void:
 		_build_glass(Levels.panes[id].island)
 
 
+func pane_light(id: String) -> Color:
+	return _pane_colour(id).lightened(0.25)
+
+
 func _pane_colour(id: String) -> Color:
 	var i: int = Levels.panes[id].island
 	var k := Levels.visible_ids(i).find(id)
@@ -801,6 +860,7 @@ func _process(dt: float) -> void:
 	if active:
 		_steer(dt)
 		_keep_pace(dt)
+	_settle(dt)
 	_look(1.0 - exp(-dt * 5))
 	_clear_view(dt)
 
@@ -925,25 +985,24 @@ func _steer(dt: float) -> void:
 			pane_wanted.emit(id)
 	if me != before:
 		_turn_to(me - before)
-		_stride += me.distance_to(before)
-		if _stride > 1.15:
-			_stride = 0
-			Sound.play("step")
 		_notice()
 	_place()
 	var flying := _leap() > 0.0
 	_hop += dt
 	var leaping := Motion.at("hop", _hop)
 	if flying and _leap() <= 0.0:
+		_dust_skin.albedo_color = DUST[ground()]
 		_puff.position = _figure.position + Vector3(0, 0.1, 0)
 		_puff.restart()
+		jolt(0.09)
 	if me != before:
 		_figure.sprint(SPEED * _pace)
 	elif leaping < 1.0:
 		_figure.leap(leaping, Motion.secs("hop"))
 	else:
 		_figure.stand()
-	_dust.emitting = me != before and not Motion.still()
+	var way := (me - before).normalized() if me != before and not Motion.still() else Vector2.ZERO
+	_ahead = _ahead.lerp(Vector3(way.x, 0, way.y) * AHEAD * _pace, 1.0 - exp(-dt * 2.5))
 	_figure.rotation.y = lerp_angle(_figure.rotation.y, _facing, minf(1, dt * 12))
 
 
@@ -955,7 +1014,6 @@ func _turn_to(dir: Vector2) -> void:
 func _place() -> void:
 	var h := atlas.height(me)
 	_figure.position = Vector3(me.x, (h if h > -INF else 0.0) + _leap(), me.y)
-	_dust.position = Vector3(me.x, h + 0.08 if h > -INF else 0.0, me.y)
 	_refine()
 	var now := atlas.island_at(me)
 	if now >= 0 and now != island:
@@ -969,13 +1027,15 @@ func _notice() -> void:
 		if not Save.found.has(id) and me.distance_to(atlas.altar(id)) < FIND_RANGE:
 			Save.found[id] = true
 			pane_found.emit(id)
+			show_.reveal(altar_glass(id).origin)
+			_point_to(atlas.altar(id), 2.6)
 
 
 func _look(k: float) -> void:
 	var lead := Vector3(0, 0.6, -3.2).rotated(Vector3.UP, _yaw)
 	if steady:
 		return
-	_focus = _focus.lerp(_watch if _watching else _figure.position + lead - Vector3(0, _leap(), 0), k)
+	_focus = _focus.lerp(_watch if _watching else _figure.position + lead + _ahead - Vector3(0, _leap(), 0), k)
 	_pitch_now = lerpf(_pitch_now, maxf(_pitch, _hill), k * 0.6 if k < 1.0 else 1.0)
 	var back := Vector3(0, sin(_pitch_now), cos(_pitch_now)).rotated(Vector3.UP, _yaw)
 	_aside = lerpf(_aside, 1.0 if beside else 0.0, k)
@@ -983,6 +1043,7 @@ func _look(k: float) -> void:
 	_back = lerpf(_back, _step_back, k)
 	_camera.position = _focus + back * (_distance + _back)
 	_camera.look_at(_focus)
+	_camera.position.y += _sag * _distance / 22.0
 	if _dive > 0:
 		# The pane grows by the same share in each frame, rather than all at once at the end.
 		var close := _close_up()
@@ -997,6 +1058,14 @@ func _look(k: float) -> void:
 		var from := Transform3D(Basis.IDENTITY, on + Vector3(0, sin(0.2), cos(0.2)).rotated(Vector3.UP, 0.4) * 44.0).looking_at(on)
 		_camera.h_offset *= 1.0 - _shot
 		_camera.transform = _camera.transform.interpolate_with(from, _shot)
+
+
+## Where a place shows on the screen, or null when it is not in the picture.
+func on_screen(at: Vector3) -> Variant:
+	if not visible or _camera.is_position_behind(at):
+		return null
+	var out := _camera.unproject_position(at)
+	return out if get_viewport().get_visible_rect().has_point(out) else null
 
 
 func watch(at: Vector3, farther: float) -> void:
@@ -1194,6 +1263,7 @@ func _tap(at: Vector2) -> void:
 	var best := altar_at(at)
 	if best:
 		go_to(best)
+		aimed.emit(best)
 		_point_to(atlas.altar(best), 1.8)
 		Sound.play("tap")
 		return

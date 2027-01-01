@@ -21,6 +21,7 @@ const ERASER := -2
 const BELLS: Array[int] = [-12, -8, -5, -3, 0, 2, 4, 7, 9, 12, 16]  # notes of the pieces, the largest lowest
 const PAD := 0.3  # room round the pane for its frame and shadow, in cells
 const SHADES := 5  # neighbouring pieces never share one of these
+const MILESTONES: Array[int] = [3, 6, 10, 15, 21]  # runs at which every piece that fits answers
 const PALM_MS := 300  # a second finger later than this into a stroke is a resting palm
 
 var pane: Pane
@@ -44,6 +45,7 @@ var _glass: ColorRect
 var _paper: Control
 var _ink: Corrections
 var bits: Splinters
+var praise: Praise
 var _shader: ShaderMaterial
 var _tex := {}
 var _shown: PackedColorArray
@@ -60,6 +62,7 @@ var _gleam: PackedFloat32Array  # seconds since light began to cross each cell's
 var _gleam_way: PackedVector2Array  # where that light starts and ends
 var _dull := {}  # pieces that break or lack something
 var _proud := {}  # pieces that have had their gleam
+var _run_of := 0  # pieces that came to fit one after another, without a mistake or an undo
 var _chimes: Array[Vector2] = []  # seconds to wait and step of the scale
 var _lit: PackedFloat32Array
 var _target_lit: PackedFloat32Array
@@ -84,6 +87,9 @@ var _laid := INF  # seconds since the pane came onto the bench
 var _flown := false  # it came with the camera, so it does not land
 var _by_camera := 1.0  # its size while the camera is still on the way
 var _heave := INF  # and since it was solved
+var _hit := Vector2.ZERO  # the last blow the pane took, in pixels
+var _hit_for := INF  # and seconds since
+var _lies := Vector2.ZERO  # where the camera holds it
 var _snap := INF  # and since the lead took another corner
 var _run := 0  # leads laid in this stroke
 var _bubble_size := 0
@@ -131,6 +137,8 @@ func _init() -> void:
 	add_child(_paper)
 	_ink = Corrections.new()
 	add_child(_ink)
+	praise = Praise.new()
+	add_child(praise)
 	bits = Splinters.new()
 	add_child(bits)
 	_bubble = Control.new()
@@ -168,6 +176,8 @@ func show_pane(p: Pane, s: BoardState = null) -> void:
 	_end_glow()
 	_laid = INF
 	_heave = INF
+	_hit_for = INF
+	praise.clear()
 	bits.clear()
 	_chimes.clear()
 	_layout()
@@ -190,13 +200,23 @@ func arrive(from_altar := false) -> void:
 ## Lies where the pane on the altar shows: its middle in this control, and the size of a cell.
 func lie_at(middle: Vector2, cell: float) -> void:
 	_by_camera = cell / _cell
-	offset_transform_position = middle - board_rect().get_center()
+	_lies = middle - board_rect().get_center()
 	_pose()
 
 
 func _pose() -> void:
 	var by := 1.0 if _flown else lerpf(0.9, 1.0, Motion.at("land", _laid))
 	offset_transform_scale = Vector2.ONE * _by_camera * (by + 0.05 * Motion.swing(Motion.at("heave", _heave)))
+	offset_transform_position = _lies + _hit * 1.6 * Motion.swing(Motion.at("knock", _hit_for))
+
+
+## A blow that the pane gives way to for a moment, by so many pixels.
+func knock(by: Vector2) -> void:
+	if Motion.still():
+		return
+	_hit = by
+	_hit_for = 0.0
+	_moving = true
 
 
 ## The size of a clue while the pane is laid out.
@@ -229,6 +249,8 @@ func _layout() -> void:
 	_paper.queue_redraw()
 	_ink.origin = _origin
 	_ink.cell = _cell
+	praise.origin = _origin
+	praise.cell = _cell
 	_ink.queue_redraw()
 
 
@@ -408,11 +430,17 @@ func _fitting() -> Dictionary:
 ## Takes the pieces that fit for known, so that only later ones gleam.
 func remember() -> void:
 	_proud = _fitting()
+	_run_of = 0
 
 
-## Light crosses each piece that has come to fit, with the next note of a scale.
+## Light crosses each piece that has come to fit, with the next note of a scale. One after another
+## they make a run, and the longer it is, the more light comes off them.
 func _praise() -> void:
 	var now := _fitting()
+	var more := now.size() - _proud.size()  # a piece that only changed its shape adds nothing
+	if more < 0:
+		_run_of = 0
+	var was := _run_of
 	var step := now.size()
 	for cells: PackedInt32Array in now:
 		step -= int(not _proud.has(cells))
@@ -421,11 +449,60 @@ func _praise() -> void:
 		if not _proud.has(cells):
 			_cross(cells, wait)
 			_chimes.append(Vector2(wait + 0.04, step))
+			if more > 0 and _run_of - was < more:
+				_run_of += 1
+				_light_up(cells, _run_of, wait)
 			step += 1
 			wait += 0.09
 	if wait > 0:
-		Sound.buzz(20)
+		Sound.buzz(mini(20 + 3 * maxi(0, _run_of - 1), 38))
+	if _run_of > was:
+		if _run_of > 1:
+			Sound.shimmer(_run_of - 2)
+			praise.tag(_highest(now, _proud), _run_of)
+		if MILESTONES.any(func(n: int) -> bool: return was < n and _run_of >= n):
+			for cells: PackedInt32Array in now:
+				if _proud.has(cells):
+					_cross(cells, 0.18)
 	_proud = now
+
+
+## The lead round a piece shines and chips of its light rise, more of them the longer the run.
+func _light_up(cells: PackedInt32Array, run: int, wait := 0.0) -> void:
+	var at: Array[Vector2i] = []
+	for i in cells:
+		at.append(pane.cells[i])
+	praise.seam(Corrections.outlines(at, 0.0), minf(1.0, run / 6.0), wait)
+	var n := mini(5 + 2 * run, 19)
+	for k in n:
+		var i := cells[k * cells.size() / n]
+		bits.glints(_corner(pane.cells[i]) + Vector2(_cell, _cell) / 2, 1, _light_of(i), _cell)
+
+
+## The colour of the light that comes off a cell.
+func _light_of(i: int) -> Color:
+	return Kit.glass(state.colours[i]).lightened(0.3) if state.colours[i] >= 0 else Praise.GOLD
+
+
+## The top of the newest pieces, in cells.
+func _highest(now: Dictionary, before: Dictionary) -> Vector2:
+	var best := Vector2(0, INF)
+	for cells: PackedInt32Array in now:
+		if not before.has(cells):
+			for i in cells:
+				var p := Vector2(pane.cells[i]) + Vector2(0.5, 0.0)
+				if p.y < best.y:
+					best = p
+	return best
+
+
+## A piece that was set in from outside comes to its place.
+func present(cells: PackedInt32Array) -> void:
+	_cross(cells, 0.0)
+	_light_up(cells, 4)
+	_chimes.append(Vector2(0.0, 4))
+	_chimes.append(Vector2(0.09, 7))
+	knock(Vector2(0, 5))
 
 
 ## Sends a gleam over some cells after a while.
@@ -447,7 +524,13 @@ func approve() -> void:
 	_cross(PackedInt32Array(range(pane.cells.size())), 0.0)
 	for k in 3:
 		_chimes.append(Vector2(0.09 * k, 2 * k))
+	praise.seam(_frame(), 0.6)
 	_moving = true
+
+
+## The seam round the whole pane.
+func _frame() -> Array[PackedVector2Array]:
+	return Corrections.outlines(pane.cells, 0.0)
 
 
 ## A shade for each piece, kept while its first cell stays the same.
@@ -529,6 +612,7 @@ func tally() -> Dictionary:
 ## its first mark.
 func mark_problems(problems: Array) -> Dictionary:
 	_forget_marks()
+	_run_of = 0
 	var marks: Array[Dictionary] = []
 	var used := {}
 	var turn := {}
@@ -596,6 +680,7 @@ func _beside_edge(e: int) -> Vector2:
 ## A cross on each of some lines, which turn white.
 func mark_edges(edges: Array) -> void:
 	_forget_marks()
+	_run_of = 0
 	var marks: Array[Dictionary] = []
 	for e: int in edges:
 		_broken_edges[e] = true
@@ -741,8 +826,23 @@ func _glow(dt: float) -> void:
 			var most := mini(big.size(), BELLS.size()) - 1
 			var skip := (BELLS.size() - 1 - most) / 2
 			Sound.ring(BELLS[skip + roundi(float(k) / maxi(1, big.size() - 1) * most)])
+			_burst(big[k])
+			if _rung.size() == big.size():
+				praise.seam(_frame(), 1.0, 0.12)
 	if _since > maxf(last + Motion.secs("shimmer"), up + Motion.secs("glow_down")) + 0.3:
 		_end_glow()
+
+
+## Chips of light leave a piece as its bell rings.
+func _burst(r: int) -> void:
+	var cells: Array[int] = []
+	for i in _owner.size():
+		if _owner[i] == r:
+			cells.append(i)
+	var n := clampi(60 / _wave.size(), 2, 6)
+	for k in n:
+		var i := cells[k * cells.size() / n]
+		bits.glints(_corner(pane.cells[i]) + Vector2(_cell, _cell) / 2, 1, _light_of(i), _cell)
 
 
 func _swelling() -> float:
@@ -787,9 +887,12 @@ func _process(dt: float) -> void:
 	if not _moving:
 		return
 	_moving = false
-	if _laid != INF or _heave != INF:
+	if _laid != INF or _heave != INF or _hit_for != INF:
 		_laid += dt
 		_heave += dt
+		_hit_for += dt
+		if _hit_for > Motion.secs("knock"):
+			_hit_for = INF
 		if _laid > 1.0:  # the last clue lies long before
 			_laid = INF
 		if _heave > Motion.secs("heave"):
@@ -1335,6 +1438,10 @@ func _change(e: int, on: bool, backwards := false) -> void:
 	_run += 1
 	if on:
 		var ends := _edge_ends(e)
+		if _closes(e):
+			Sound.play("shut", 1.0 + 0.03 * mini(_run, 6))
+			Sound.buzz(20)
+			bits.sparks((ends[0] + ends[1]) / 2, 6, _cell * 4.0)
 		if backwards:
 			ends.reverse()
 		bits.sparks(ends[1], 4, _cell * 3.0, (ends[0] - ends[1]).normalized())
@@ -1346,8 +1453,18 @@ func _change(e: int, on: bool, backwards := false) -> void:
 		refresh()
 
 
+## Whether this lead has just parted what hung together until now.
+func _closes(e: int) -> bool:
+	var owner := pane.regions(state.cuts)
+	return owner[pane.edges[e].x] != owner[pane.edges[e].y]
+
+
+## The lead is nailed down, so the pane takes the push.
 func _deny(e: int) -> void:
 	_refused = 0.0
+	var way := Vector2.RIGHT if pane.edge_pos[e].z == 0 else Vector2.DOWN
+	var from := (_edge_ends(e)[0] + _edge_ends(e)[1]) / 2 - _press
+	knock(way * (4.0 if from.dot(way) >= 0 else -4.0))
 	_shader.set_shader_parameter("refused", Vector3(pane.edge_pos[e]))
 	Sound.play("deny")
 	Sound.buzz(30)

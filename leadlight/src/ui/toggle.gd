@@ -29,9 +29,10 @@ static func make(title: String, detail: String, on: bool, changed: Callable) -> 
 		l.clip_text = true  # or the label keeps the height of an earlier, narrower layout
 		t.add_child(l)
 	t.custom_minimum_size.y = 96
+	Motion.answer(t)
 	t.resized.connect(t._fit)
 	t.toggled.connect(func(v: bool) -> void:
-		Sound.play("tap")
+		Sound.play("tap", 1.15 if v else 0.88)
 		t._slide(v)
 		changed.call(v))
 	return t
@@ -67,7 +68,9 @@ func _draw() -> void:
 	var on := _slid > 0.5
 	var r := Rect2(Vector2(size.x - _switch.x - 4, (size.y - _switch.y) / 2), _switch)
 	draw_style_box(Kit.box(Kit.INK if on else Kit.IVORY, Vector2.ZERO, Kit.INK, 3), r)
-	var knob := Rect2(r.position + Vector2(lerpf(8.0, r.size.x - 46, _slid), 8), Vector2(38, r.size.y - 16))
+	# It stretches on its way across.
+	var long := 14.0 * sin(PI * _slid)
+	var knob := Rect2(r.position + Vector2(lerpf(8.0, r.size.x - 46 - long, _slid), 8), Vector2(38 + long, r.size.y - 16))
 	draw_style_box(Kit.box(Kit.AMBER if on else Kit.INK, Vector2.ZERO), knob)
 	var c := Kit.IVORY if on else Kit.INK
 	var s := Kit.fs(27)

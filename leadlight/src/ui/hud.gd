@@ -15,6 +15,7 @@ var _margins: MarginContainer
 var _next: Button
 var _toast_tween: Tween
 var card: NoteCard
+var _motes := Motes.new()
 var _later: Array[Dictionary] = []  # pages for it that wait for the news to end
 var _read_spot := Vector2.ZERO
 var in_flight: Array[String] = []  # panes that do not count until they are in the window
@@ -83,6 +84,7 @@ func _init(w: World) -> void:
 	_next.mouse_filter = Control.MOUSE_FILTER_STOP
 	_next.pressed.connect(func() -> void: next_wanted.emit())
 	bottom.add_child(_next)
+	add_child(_motes)
 	if Save.settings.left_handed:
 		for row: HBoxContainer in [top, bottom]:
 			for c in row.get_children():
@@ -105,14 +107,27 @@ func _stone_icon(id: String, text: String, named: bool) -> IconButton:
 
 
 func _ready() -> void:
+	Motion.breathe(_next)
 	_fit()
 	refresh()
 
 
-## A pane has come to its window, and the count takes a jump.
-func land() -> void:
-	refresh()
-	Motion.bump(_count, 0.2, Vector2(0, 0.5))
+## A pane has come to its window. Lights fly on from there to the count, which takes a jump.
+## "at_once" for a player who did not wait.
+func land(id: String, at_once: bool) -> void:
+	var count := func() -> void:
+		refresh()
+		Motion.bump(_count, 0.2, Vector2(0, 0.5))
+	var from: Variant = world.on_screen(world.shard_place(id).origin)
+	if at_once or from == null or not is_visible_in_tree():
+		_motes.finish()
+		count.call()
+	else:
+		_motes.fly(from, _count.get_global_rect().get_center() - global_position, world.pane_light(id), count)
+
+
+func hurry() -> void:
+	_motes.finish()
 
 
 func _fit() -> void:

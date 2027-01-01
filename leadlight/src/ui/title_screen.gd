@@ -8,6 +8,7 @@ signal workshop_wanted
 var _margins: MarginContainer
 var _col: VBoxContainer
 var _name: Label
+var _go: Button
 
 
 func _init() -> void:
@@ -50,6 +51,7 @@ func _init() -> void:
 	go.pressed.connect(func() -> void: begun.emit())
 	go.set_meta("first", true)
 	_col.add_child(go)
+	_go = go
 	var doors := Kit.flow()
 	_col.add_child(doors)
 	var bench := Kit.button("Workshop", "stone")
@@ -67,6 +69,7 @@ func _ready() -> void:
 	m.set_shader_parameter("wide", _name.get_minimum_size().x)
 	Motion.play(self, "title", func(k: float) -> void: m.set_shader_parameter("run", k))
 	Motion.deal(self, _col.get_children().slice(1))
+	Motion.breathe(_go)
 
 
 func _fit() -> void:

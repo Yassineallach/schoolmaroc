@@ -236,7 +236,7 @@ static func button(text: String, kind := "plain") -> Button:
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	paint(b, kind)
 	b.mouse_filter = Control.MOUSE_FILTER_PASS  # a drag that starts here still scrolls the page
-	b.pressed.connect(func() -> void: Sound.play("tap"))
+	b.pressed.connect(func() -> void: Sound.play("go" if b.get_meta("kind") == "main" else "tap"))
 	Motion.answer(b)
 	return b
 
@@ -245,6 +245,7 @@ static func paint(b: Button, kind: String) -> void:
 	var fills := {"main": [AMBER, AMBER_DOWN, INK], "plain": [IVORY_DOWN, IVORY_DOWN.darkened(0.14), INK],
 			"stone": [STONE_UP, STONE_UP.lightened(0.12), IVORY]}
 	var f: Array = fills[kind]
+	b.set_meta("kind", kind)
 	var rim := 3 if Save.settings.high_contrast else 0
 	var looks := {"normal": f[0], "hover": (f[0] as Color).lightened(0.06), "pressed": f[1], "hover_pressed": f[1], "disabled": Color(f[0], 0.35)}
 	for state: String in looks:

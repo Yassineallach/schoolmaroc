@@ -35,6 +35,7 @@ var _acts: Container
 var _done: PanelContainer
 var _seal: Seal
 var _glasses: GlassStrip  # null for a home-made pane
+var _tally: Label  # what the strip shows, in words
 var _bits: Splinters  # over the paper
 var _fit_before := 0
 var _was_solved := false
@@ -96,6 +97,8 @@ func _init() -> void:
 	_redo = Tag.make("redo", "Redo")
 	_undo.turns = -1.1
 	_redo.turns = 1.1
+	_undo.pressed.connect(Sound.play.bind("join", 0.85))
+	_redo.pressed.connect(Sound.play.bind("cut", 0.9, -4.0))
 	_undo.pressed.connect(_step.bind(false))
 	_redo.pressed.connect(_step.bind(true))
 
@@ -323,7 +326,10 @@ func _pick_tool(t: String) -> void:
 ## The brush in hand carries the chosen colour.
 func _dip() -> void:
 	for t in ["both", "brush"]:
-		_tools[t].dip = Kit.glass(board.colour) if board.colour >= 0 else Color.TRANSPARENT
+		var wet := Kit.glass(board.colour) if board.colour >= 0 else Color.TRANSPARENT
+		if _tools[t].dip != wet and _tools[t].button_pressed:
+			_tools[t].nod()
+		_tools[t].dip = wet
 
 
 func _swatch(grid: GridContainer, group: ButtonGroup, text: String, on: bool, chosen: Callable) -> Swatch:
@@ -477,6 +483,8 @@ func _on_check() -> void:
 			_name_check("Show me")
 			_say("Something is not right.")
 			Sound.play("wrong")
+			Sound.buzz(20)
+			Motion.refuse(_check)
 		1:
 			_hunt = 2
 			_name_check("Go back" if _wrong.step > 0 else _ask())
@@ -551,11 +559,15 @@ func _after_hint(result: int) -> void:
 	if result != Ads.EARNED or piece < 0:
 		_say(AdOffer.excuse(result))
 		return
-	state.place_piece(pane.regions(pane.solution_cuts()), piece)
+	var answer := pane.regions(pane.solution_cuts())
+	state.place_piece(answer, piece)
 	board.clear_marks()
 	board.refresh()
 	board.remember()
 	Sound.play("lay")
+	Sound.shimmer(3)
+	Sound.buzz(25)
+	board.present(PackedInt32Array(range(answer.size()).filter(func(i: int) -> bool: return answer[i] == piece)))
 	_on_changed()
 	_say("One correct piece is in place.")
 
@@ -609,6 +621,9 @@ func _seal_it(first: bool) -> void:
 		_seal.stamp(func() -> void:
 			Sound.play("seal")
 			Sound.buzz(25)
+			# The blow goes through the paper into the bench.
+			board.knock(Vector2(0, 6))
+			Motion.bump(_done, 0.022, Vector2(0.5, 1.0))
 			_bits.crumbs(_seal.get_global_rect().get_center() - global_position, 12, Seal.WAX)))
 	if adds:
 		t.tween_interval(0.0 if Motion.still() else 0.42)
@@ -616,7 +631,15 @@ func _seal_it(first: bool) -> void:
 			_glasses.set_in(func() -> void:
 				Sound.clink(7)
 				Sound.buzz(12)
-				_bits.sparks(_glasses.global_position + _glasses.newest() - global_position, 7, 170)))
+				var at := _glasses.global_position + _glasses.newest() - global_position
+				_bits.sparks(at, 7, 170)
+				_bits.glints(at, 6, _glasses.newest_light(), 34)
+				if _tally:
+					Motion.bump(_tally, 0.05, Vector2(0, 0.5))
+				if _glasses.has_reached():
+					_glasses.parade()
+					Sound.play("gate", 1.0, -2.0)
+					Sound.buzz(40)))
 
 
 func _reserved() -> Rect2:
@@ -655,8 +678,9 @@ func _show_done(on: bool) -> void:
 		col.add_child(_glasses)
 	var next := "" if custom else Levels.after(pane.id)
 	var note := _progress_note()
+	_tally = Kit.paragraph(note, 28) if note else null
 	if note:
-		col.add_child(Kit.paragraph(note, 28))
+		col.add_child(_tally)
 	col.add_child(Kit.paragraph("Tap a piece to change its glass.", 28, Kit.INK_SOFT))
 	var onward := Kit.wrapped(Kit.button("Next pane"))
 	onward.pressed.connect(func() -> void: next_wanted.emit(next))
@@ -672,6 +696,7 @@ func _show_done(on: bool) -> void:
 	for b in order:
 		col.add_child(b)
 	Kit.paint(order[0], "main")
+	order[0].ready.connect(func() -> void: Motion.breathe(order[0]), CONNECT_ONE_SHOT)
 
 
 func _progress_note() -> String:

@@ -77,6 +77,8 @@ func set_state(to: String) -> void:
 	if to:
 		_frame = 1.0 if to == "broken" else 0.0
 		Motion.play(self, "pen" if to == "broken" else "tick", _draw_on)
+	if to == "broken":
+		Motion.refuse(self)
 	if was == "broken":
 		Motion.play(self, "rub_out", _rub_out)
 	accessibility_description = Words.of({"held": "Holds so far", "broken": "Broken"}.get(to, ""))

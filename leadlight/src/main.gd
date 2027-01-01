@@ -258,6 +258,7 @@ func _dive_to(id: String) -> void:
 		if _diving != id:
 			return
 	world.dive(id, true, _aim_at(_coming.board))
+	Sound.play("swoop")
 	_entry = create_tween()
 	_entry.tween_interval(Motion.secs("dive") - Motion.secs("page") * 0.6)
 	_entry.tween_callback(open_pane.bind(id))
@@ -275,13 +276,15 @@ func _aim_at(board: BoardView) -> Callable:
 
 func _on_landed(id: String) -> void:
 	hud.in_flight.erase(id)
-	hud.land()
+	hud.land(id, world.show_.is_hurried())
 
 
 ## Any touch or key ends what is only there to be watched, and still counts. On the way
 ## down to a pane there is nothing to touch yet, so it opens the pane at once.
 func _input(event: InputEvent) -> void:
 	var pointer := event is InputEventMouse or event is InputEventScreenTouch or event is InputEventScreenDrag
+	if pointer:
+		Feel.by_mouse = event is InputEventMouse and event.device != InputEvent.DEVICE_ID_EMULATION
 	if _swallow and pointer:
 		get_viewport().set_input_as_handled()
 		if event is InputEventMouseButton and not event.pressed:
@@ -297,6 +300,7 @@ func _input(event: InputEvent) -> void:
 		open_pane(_diving)
 	elif pointer:
 		world.hurry()
+		hud.hurry()
 	else:
 		world.show_.skip()
 

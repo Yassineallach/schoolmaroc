@@ -42,7 +42,7 @@ static func make(icon_id: String, text: String, show_text := true, toggles := fa
 		b.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	b.mouse_filter = Control.MOUSE_FILTER_PASS
 	b.pressed.connect(func() -> void: Sound.play("tap"))
-	b.pressed.connect(b._answer)
+	b.pressed.connect(b.nod)
 	Motion.answer(b)
 	b.toggled.connect(b._grow)
 	return b
@@ -58,7 +58,7 @@ func _grow(on: bool) -> void:
 		queue_redraw())
 
 
-func _answer() -> void:
+func nod() -> void:
 	Motion.play(self, "nod", func(k: float) -> void:
 		_nod = Motion.swing(k)
 		queue_redraw())

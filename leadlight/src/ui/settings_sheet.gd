@@ -74,8 +74,13 @@ static func _volume(text: String, key: String) -> Control:
 		var b := IconButton.make(step[0], "%s: %s" % [Words.of(text), Words.of(step[2])], false)
 		b.ink = Kit.INK
 		b.pressed.connect(func() -> void:
-			Save.set_setting(key, clampf(snappedf(Save.settings[key] + step[1], 0.1), 0, 1))
+			var was: float = Save.settings[key]
+			Save.set_setting(key, clampf(snappedf(was + step[1], 0.1), 0, 1))
 			show_value.call()
+			if is_equal_approx(was, Save.settings[key]):
+				Motion.refuse(b)
+			else:
+				Motion.bump(value, 0.14)
 			Reader.say("%s %s" % [Words.of(text), value.text]))
 		row.add_child(b)
 		if step[0] == "minus":

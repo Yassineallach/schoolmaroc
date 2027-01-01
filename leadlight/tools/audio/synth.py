@@ -299,3 +299,81 @@ for at, loud in ((0, 1), (1.7, .8)):
 for back, loud in ((.23, .3), (.41, .22), (.67, .14)):
     place(toll, toll[:int(6 * SR)].copy() * loud, back)
 save("ferry", lowpass(toll, 1900) * np.minimum(1, (6.5 - t(6.5)) / 1.2), .42)
+
+
+# Sounds of the rewards and of the ground, again with a generator of their own.
+rng = np.random.default_rng(41)
+
+
+def fade_out(y, sec):
+    n = int(sec * SR)
+    y[-n:] *= np.linspace(1, 0, n) ** 1.5
+    return y
+
+
+# The button that leads on: wood, and a glass that answers.
+go = np.zeros(int(.5 * SR))
+x = t(.09)
+place(go, np.sin(2 * np.pi * 390 * x) * np.exp(-x * 62) + .5 * lowpass(noise(.09), 1700) * np.exp(-x * 80), 0)
+place(go, lowpass(glass(587.33, .46, .2), 3600) * np.exp(-t(.46) * 7) * .42, .008)
+place(go, lowpass(glass(880, .42, .2), 3600) * np.exp(-t(.42) * 8) * .26, .05)
+save("go", go, .3)
+
+# A seam that closes: two small blows on lead, and the glass sits tight.
+shut = np.zeros(int(.26 * SR))
+for at, level in ((0, .6), (.045, 1)):
+    x = t(.1)
+    place(shut, (np.sin(2 * np.pi * 262 * x) * np.exp(-x * 52) + .7 * highpass(lowpass(noise(.1), 3000), 600) * np.exp(-x * 95)) * level, at)
+place(shut, glass(1174.66, .2, .3) * np.exp(-t(.2) * 20) * .22, .047)
+save("shut", shut, .26)
+
+# Light that gathers on a piece: many tiny glasses, one after another. The game tunes it to the run.
+fit = np.zeros(int(.95 * SR))
+for i, m in enumerate([86, 90, 93, 98, 93, 98, 102]):
+    place(fit, glass(hz(m), .5, .1) * np.exp(-t(.5) * 7) * (.5 - .045 * i), .03 + i * .047 + rng.uniform(0, .012))
+save("fit", lowpass(fit, 7600), .16)
+
+# A hidden pane comes to light: five steps up, and the last one stays.
+found = np.zeros(int(2.4 * SR))
+for i, m in enumerate([69, 74, 78, 81, 86]):
+    place(found, lowpass(glass(hz(m), 1.9 - .2 * i, .4), 6000) * (.5 + .1 * i), i * .085)
+for i in range(8):
+    place(found, glass(hz(rng.choice([93, 98, 102])), .7, .2) * .1, .5 + i * .12)
+save("found", fade_out(found, .8), .4)
+
+# The strip of a window has filled up as far as the next bridge.
+gate = np.zeros(int(2.6 * SR))
+for m in (50, 57, 62):
+    s = strings(m, 2.4)
+    place(gate, s / np.max(np.abs(s)) * .2, 0)
+for i, m in enumerate([74, 78, 81, 86]):
+    place(gate, glass(hz(m), 1.9, .4) * .4, i * .075)
+save("gate", fade_out(lowpass(gate, 6500), .7), .42)
+
+# Air that the camera passes on its way down to an altar.
+x = t(.62)
+k = x / .62
+swoop = np.zeros_like(x)
+for lo, hi, mid in ((200, 600, .3), (600, 1500, .5), (1500, 3200, .68)):
+    swoop += highpass(lowpass(noise(.62), hi), lo) * np.exp(-((k - mid) / .2) ** 2)
+save("swoop", swoop * np.sin(np.pi * k) ** .8, .15)
+
+
+def boot(top, low, body, decay, scrape=0.0, ring=0.0):
+    """A boot that comes down: its weight, what it stands on, and what it drags along."""
+    x = t(.16)
+    y = np.sin(2 * np.pi * body * x * (1 - .8 * x)) * np.exp(-x * 48) * .7
+    y += highpass(lowpass(noise(.16), top), low) * np.exp(-x * decay)
+    y += scrape * highpass(lowpass(noise(.16), 5200), 1700) * np.exp(-((x - .035) / .028) ** 2)
+    y += ring * np.sin(2 * np.pi * body * 2.7 * x) * np.exp(-x * 60)
+    return y
+
+
+# Three of each, so that no two steps in a row are the same.
+for kind, loud, made in (("grass", .15, (700, 60, 82, 42, .1)), ("stone", .17, (2400, 250, 128, 74, .05)),
+                         ("wood", .2, (900, 90, 158, 50, .0, .55)), ("snow", .15, (1500, 320, 74, 26, .34))):
+    for n in range(3):
+        low = list(made)
+        low[2] *= (1, 1.09, .93)[n]
+        low[3] *= (1, .9, 1.12)[n]
+        save(f"{kind}{n + 1}", boot(*low), loud)

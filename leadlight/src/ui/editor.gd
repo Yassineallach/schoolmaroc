@@ -492,6 +492,8 @@ func _process(_dt: float) -> void:
 		data["verified"] = result == Solver.Result.UNIQUE
 		_status.text = Words.of(VERDICT[result])
 		Sound.play("solve" if data.verified else "deny")
+		if data.verified:
+			board.approve()
 	else:
 		_status.text = Words.of("The pane changed, so the test stopped.")
 

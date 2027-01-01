@@ -56,6 +56,7 @@ func _run() -> void:
 	await quick_hands()
 	await corrections()
 	await answers()
+	await rewards()
 	await islands()
 	await still()
 	await story()
@@ -541,7 +542,7 @@ func answers() -> void:
 		e.button_mask = MOUSE_BUTTON_MASK_LEFT
 		get_viewport().push_input(e, true)
 	check(b.state.cuts.count(1) == 3 and b._heat.count(INF) == b._heat.size() - 4, "three new leads are hot at their four corners")
-	check(b.bits.count() == 12, "each throws a few sparks")
+	check(b.bits.count() == 18, "each throws a few sparks, and the one that closes a piece some more")
 	_press(_spot(1, 4), false)
 	var piece: Array[int] = [b.pane.index[Vector2i(0, 1)], b.pane.index[Vector2i(0, 2)], b.pane.index[Vector2i(0, 3)]]
 	piece.sort_custom(func(x: int, y: int) -> bool: return b._poured[x] > b._poured[y])
@@ -570,6 +571,65 @@ func answers() -> void:
 	check(not is_instance_valid(page), "and is gone soon after")
 
 
+## Runs of pieces that fit, blows, and the feel of buttons.
+func rewards() -> void:
+	Save.solved = {}
+	Save.boards = {}
+	_main().open_pane("2-7")
+	await _frames(3)
+	var page := _puzzle()
+	var b := page.board
+	var answer := b.pane.regions(b.pane.solution_cuts())
+	var runs: Array[int] = []
+	for piece in 4:
+		b.state.begin()
+		b.state.place_piece(answer, piece)
+		b.state.commit()
+		b.refresh()
+		b._praise()
+		runs.append(b._run_of)
+	check(runs[0] >= 1 and runs[3] >= 4 and runs[1] > runs[0] and runs[3] > runs[2], "pieces that fit make a run: %s" % [runs])
+	check(b.praise._tag.run == b._run_of and b.praise.count() > 1 and b.bits.count() > 10, "which is counted and lights up")
+	check(b.bits.count() <= Splinters.MOST and b.praise._seams.size() <= Praise.MOST, "within bounds")
+	page._undo.pressed.emit()
+	check(b._run_of == 0, "an undo ends the run")
+	await _secs(1.1)
+	check(b.praise.count() == 0 and b.bits.count() == 0 and not b.praise.is_processing() and not b.bits.is_processing(), "and the lights go out")
+	check(b.bits._spare.size() > 10, "bits are kept to be thrown again")
+
+	b.knock(Vector2(0, 6))
+	await _frames(3)
+	check(b.offset_transform_position.length() > 0.0 and b.offset_transform_position.length() < 8.0, "a blow moves the pane a little")
+	await _secs(0.4)
+	check(b.offset_transform_position == Vector2.ZERO, "and it comes back to its place")
+
+	var go := page._check
+	go.button_down.emit()
+	await _secs(0.1)
+	var s := go.offset_transform_scale
+	check(s.y < s.x and s.y > 0.85 and s.x < 1.0, "a button is pressed flat: %s" % s)
+	go.button_up.emit()
+	await _secs(0.5)
+	check(go.offset_transform_scale.is_equal_approx(Vector2.ONE), "and springs back to its shape")
+	Feel.by_mouse = true
+	go.mouse_entered.emit()
+	await _secs(0.25)
+	check(go.offset_transform_scale.x > 1.0, "it swells under a mouse")
+	go.mouse_exited.emit()
+	await _secs(0.25)
+	Feel.by_mouse = false
+	go.mouse_entered.emit()
+	await _secs(0.1)
+	check(go.offset_transform_scale.is_equal_approx(Vector2.ONE), "but not under a finger")
+	check(page._redo.disabled == false, "there is something to redo")
+	page._redo.disabled = true
+	_click(_middle(page._redo))
+	await _frames(3)
+	check(page._redo.offset_transform_position.x != 0.0, "a button that is off shakes its head")
+	await _secs(0.5)
+	check(page._redo.offset_transform_position.x == 0.0, "once")
+
+
 func _pieces(b: BoardView) -> int:
 	var seen := {}
 	for r in b._owner:
@@ -596,6 +656,7 @@ func islands() -> void:
 	check(world._mist[1].visible and not world._bridges[0].visible, "the next island is still under mist")
 	check(not world.altars_in_view().any(func(a: Dictionary) -> bool: return a.id.begins_with("2")), "and shows no badges")
 	await _secs(0.1)
+	check(hud._next.has_meta("feel") and (hud._next.get_meta("feel") as Feel)._runs.has("breath"), "the button that leads on breathes")
 	_press(Vector2(640, 60), true)
 	check(not world.show_.busy() and hud._count.text == "4 of 5 panes", "a touch ends the show and the pane counts")
 	check(not world._mist[1].visible and world._bridges[0].visible and world._bridges[0].scale.y == 1.0, "the bridge stands")
@@ -680,6 +741,8 @@ func still() -> void:
 	var b := _puzzle().board
 	check(b._since >= 0 and b._shine(0) == 0.0, "the glow swells once and no shimmer runs")
 	check(b.bits.count() == 0 and b.offset_transform_scale == Vector2.ONE and b._gleam[0] == INF and b._reveal(0) == 1.0, "nothing flies, swings or pours")
+	b.knock(Vector2(0, 6))
+	check(b.praise.count() == 0 and b._hit_for == INF, "the pane takes no blows and no seam lights up")
 	check(b._lead == PackedFloat32Array(Array(b.state.cuts).map(func(c: int) -> float: return float(c))), "leads are whole at once")
 	_main()._leave_page()
 	await _frames(3)
@@ -687,6 +750,8 @@ func still() -> void:
 	check(not world.show_.busy() and world._held.is_empty() and world._dive == 0.0, "nothing flies and the window is lit")
 	check("gold" in _main().hud._toast_text.text and "Every great window" in _main().hud._toast_text.text, "the news comes in words")
 	check(Levels.window_state(39) == "gold", "the last window is gold")
+	world.jolt(0.2)
+	check(world._sagging == 0.0, "the camera takes no blows")
 
 
 func _solve_island(i: int, most: int) -> Array[String]:

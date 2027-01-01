@@ -14,9 +14,12 @@ const STAGES: Array[String] = ["", "The great window of {island} shines again.",
 var world: World
 var _run: Tween
 var _hurried := false
+static var _round: GradientTexture2D  # a soft round light
 var _news := PackedStringArray()
 var _wave: ShaderMaterial
 var _halo: MeshInstance3D
+var _lamps: Array[CPUParticles3D] = []  # bursts of light, used again and again
+var _trails: Array[CPUParticles3D] = []
 
 
 func _init(w: World) -> void:
@@ -38,6 +41,11 @@ func _ready() -> void:
 	_halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_halo.visible = false
 	add_child(_halo)
+
+
+## Ended by a touch, so that all the news comes in this frame.
+func is_hurried() -> bool:
+	return _hurried
 
 
 func busy() -> bool:
@@ -99,7 +107,6 @@ func _fly(won: Array[String]) -> void:
 		pane.visible = false
 		add_child(pane)
 		var trail := _trail(world._pane_colour(id))
-		add_child(trail)
 		var move := func(k: float) -> void:
 			pane.visible = k > 0 and k < 1
 			var way := from.interpolate_with(to, k)
@@ -117,12 +124,12 @@ func _fly(won: Array[String]) -> void:
 			world.set_shard(id)
 			landed.emit(id)
 			trail.emitting = false
-			get_tree().create_timer(1.0).timeout.connect(trail.queue_free)
+			trail.set_meta("taken", false)
 			if not _hurried:
 				Sound.play("set")
 				Sound.clink(4 + n)
 				Sound.buzz(25)
-				_sparkle(to.origin, 26, 0.5)
+				_sparkle(to.origin, 26, 0.5, [world.pane_light(id)])
 				world.hop(to.origin)).set_delay(wait + secs)
 	_run.tween_interval(Motion.secs("watch") * 0.5)
 
@@ -136,6 +143,8 @@ func _window(island: int, stage: int) -> void:
 		Sound.buzz(40)
 		_shine_at(island)
 		_sparkle(world.window_middle(island), 50 + 35 * stage, 2.4)
+		_sparkle(world.window_middle(island), 24 + 12 * stage, 1.6, _glass(), 2.4)
+		world.jolt(0.1 + 0.03 * stage)
 		_wave.set_shader_parameter("tints", PackedColorArray(range(Kit.GLASSES).map(Kit.glass)))
 		_wave.set_shader_parameter("from", world.window_middle(island)))
 	Motion.add(_run, "window", _light_up.bind(island, stage == 1))
@@ -197,8 +206,11 @@ func _finale() -> void:
 			Sound.chord("window3"))
 
 
-static func _spark() -> GradientTexture2D:
+static func spark() -> GradientTexture2D:
+	if _round:
+		return _round
 	var t := GradientTexture2D.new()
+	_round = t
 	t.gradient = Gradient.new()
 	t.gradient.offsets = PackedFloat32Array([0.0, 0.18, 0.4, 1.0])
 	t.gradient.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.9), Color(1, 1, 1, 0.22), Color(1, 1, 1, 0)])
@@ -212,7 +224,15 @@ static func _spark() -> GradientTexture2D:
 
 ## What the flying pane leaves behind it: small lights in its own colour.
 func _trail(colour: Color) -> CPUParticles3D:
+	for old in _trails:
+		if not old.get_meta("taken"):
+			old.color = colour.lightened(0.25)
+			old.set_meta("taken", true)
+			return old
 	var p := CPUParticles3D.new()
+	p.set_meta("taken", true)
+	_trails.append(p)
+	add_child(p)
 	p.mesh = _light(0.26)
 	p.amount = 40
 	p.lifetime = 0.7
@@ -229,13 +249,18 @@ func _trail(colour: Color) -> CPUParticles3D:
 	return p
 
 
+## The glass the player chose, as light.
+static func _glass() -> Array:
+	return range(Kit.GLASSES).map(func(c: int) -> Color: return Kit.glass(c).lightened(0.08))
+
+
 static func _light(size: float) -> QuadMesh:
 	var quad := QuadMesh.new()
 	quad.size = Vector2(size, size)
 	var m := IslandBuilder.beam_material()
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	m.vertex_color_use_as_albedo = true
-	m.albedo_texture = _spark()
+	m.albedo_texture = spark()
 	quad.material = m
 	return quad
 
@@ -248,27 +273,63 @@ static func _dying() -> Curve:
 	return fade
 
 
-## Small lights that rise from the window and go out.
-func _sparkle(at: Vector3, count: int, spread: float) -> void:
+## A hidden pane has come to light.
+func reveal(at: Vector3) -> void:
+	Sound.chord("found")
+	Sound.buzz(35)
+	var p := _sparkle(at, 44, 0.6, _glass(), 3.4)
+	if p:  # it may lie behind the great window
+		(p.mesh as QuadMesh).material.no_depth_test = true
+		p.scale_amount_min = 1.8
+		p.scale_amount_max = 3.4
+	world.jolt(0.06)
+
+
+## Small lights that rise from a place and go out, golden or in some colours.
+func _sparkle(at: Vector3, count: int, spread: float, colours := [], speed := 1.0) -> CPUParticles3D:
 	if Motion.still():
-		return
-	var p := CPUParticles3D.new()
-	p.mesh = _light(0.34)
+		return null
+	var p := _lamp()
 	p.amount = count
+	p.emission_sphere_radius = spread
+	p.initial_velocity_min = 0.4 * speed
+	p.initial_velocity_max = 1.8 * speed
+	p.color = Color("ffb84a") if colours.is_empty() else Color.WHITE
+	p.color_initial_ramp = null
+	if not colours.is_empty():
+		var mix := Gradient.new()
+		mix.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
+		mix.offsets = PackedFloat32Array(range(colours.size()).map(func(k: int) -> float: return float(k) / colours.size()))
+		mix.colors = PackedColorArray(colours)
+		p.color_initial_ramp = mix
+	(p.mesh as QuadMesh).material.no_depth_test = false
+	p.scale_amount_min = 1.0
+	p.scale_amount_max = 1.0
+	p.position = at
+	p.restart()
+	return p
+
+
+## One that has gone out, or a new one.
+func _lamp() -> CPUParticles3D:
+	for old in _lamps:
+		if not old.get_meta("lit"):
+			old.set_meta("lit", true)
+			return old
+	var p := CPUParticles3D.new()
+	p.set_meta("lit", true)
+	p.finished.connect(p.set_meta.bind("lit", false))
+	_lamps.append(p)
+	p.mesh = _light(0.34)
 	p.lifetime = 1.6
+	p.emitting = false
 	p.one_shot = true
 	p.explosiveness = 0.75
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	p.emission_sphere_radius = spread
 	p.direction = Vector3(0, 1, 0.4)
 	p.spread = 60
-	p.initial_velocity_min = 0.4
-	p.initial_velocity_max = 1.8
 	p.gravity = Vector3(0, -0.5, 0)
 	p.angle_max = 90
-	p.color = Color("ffb84a")
 	p.scale_amount_curve = _dying()
-	p.position = at
-	p.finished.connect(p.queue_free)
 	add_child(p)
-	p.emitting = true
+	return p

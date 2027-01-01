@@ -7,6 +7,8 @@ var world: World
 var _seen := Transform3D()
 var _near := ""
 var _shown := INF  # seconds since the sign came up
+var _struck := ""  # the badge that was tapped or has just been found
+var _struck_for := INF
 
 
 func _init(w: World) -> void:
@@ -14,6 +16,10 @@ func _init(w: World) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	resized.connect(queue_redraw)
+	for news: Signal in [world.aimed, world.pane_found]:
+		news.connect(func(id: String) -> void:
+			_struck = id
+			_struck_for = 0.0)
 
 
 func _process(dt: float) -> void:
@@ -25,8 +31,9 @@ func _process(dt: float) -> void:
 		near = ""  # its sign would cover the window
 	if near != _near:
 		_shown = 0.0
-	var grows := _shown < Motion.secs("sign")
+	var grows := _shown < Motion.secs("sign") or _struck_for < Motion.secs("bump")
 	_shown += dt
+	_struck_for += dt
 	if grows or not now.is_equal_approx(_seen) or near != _near:
 		_seen = now
 		_near = near
@@ -39,7 +46,8 @@ func _draw() -> void:
 	for s in spots:
 		if Save.is_solved(s.id) or s.id == _near or not get_rect().grow(80).has_point(s.at):
 			continue
-		Badge.paint(self, s.at, clampf(Kit.fs(24) * 21.0 / s.far, 13, 60), Levels.panes[s.id].difficulty)
+		var by := 1.0 + 0.55 * Motion.swing(Motion.at("bump", _struck_for)) if s.id == _struck else 1.0
+		Badge.paint(self, s.at, clampf(Kit.fs(24) * 21.0 / s.far, 13, 60) * by, Levels.panes[s.id].difficulty)
 	for s in spots:
 		if s.id == _near:
 			_sign(s)

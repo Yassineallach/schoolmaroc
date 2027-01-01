@@ -46,9 +46,18 @@ const TABLE := {
 	"stamp": [0.20, Tween.TRANS_QUAD, _IN, FADE],  # the seal comes down
 	"stamped": [0.40, _LIN, _OUT, 0.0],  # and the wax gives
 	"set_in": [0.26, _CUB, _IN, 0.0],  # one more glass in the strip
+	"shine": [0.45, _SIN, _OUT, 0.0],  # and it is bright for a moment
+	"parade": [0.95, _LIN, _OUT, 0.0],  # light runs along a strip that has reached its mark
+	"knock": [0.26, _LIN, _OUT, 0.0],  # the pane gives a little under a blow
+	# A piece that fits
+	"seam": [0.62, _CUB, _OUT, 0.0],  # the lead round it lights up
+	"streak": [0.95, _LIN, _OUT, 0.0],  # how many have fitted in a row
 	# Buttons and panels
 	"press": [0.06, _CUB, _OUT, 0.0],
-	"release": [0.24, _BACK, _OUT, 0.0],
+	"release": [0.38, _LIN, _OUT, 0.0],  # springs back, see spring()
+	"hover": [0.14, _CUB, _OUT, 0.0],
+	"no": [0.34, _LIN, _OUT, 0.0],  # a button that is off, or a wrong answer, shakes its head
+	"breath": [1.7, _LIN, _OUT, 0.0],  # the button that leads on, when nobody has touched it for a while
 	"nod": [0.40, _LIN, _OUT, 0.0],  # the icon of a button that was used
 	"tool": [0.22, _BACK, _OUT, 0.0],
 	"knob": [0.16, _CUB, _OUT, 0.0],
@@ -68,6 +77,7 @@ const TABLE := {
 	"told": [0.30, _BACK, _OUT, FADE],  # news slides in
 	"heard": [0.18, _CUB, _IN, FADE],  # and out
 	"bump": [0.45, _LIN, _OUT, 0.0],  # a count that goes up
+	"collect": [0.62, _LIN, _OUT, 0.0],  # lights fly from the window to the count
 	"hop": [0.62, _LIN, _OUT, 0.0],
 	"flight": [0.80, _CUB, _BOTH, 0.0],
 	"window": [2.50, _CUB, _OUT, 0.0],
@@ -80,7 +90,6 @@ const TABLE := {
 	"sail": [14.0, _SIN, _OUT, 0.0],
 	"ashore": [9.0, _LIN, _OUT, 0.0],  # the passengers and their names
 }
-const PRESSED := 0.94  # size of a button under a finger
 const TOOL := 1.3  # size of the icon of the tool in hand
 const WAVE_GAP := 0.05  # between one piece and the next in the shimmer
 const WAVE_ALL := 0.75  # and between the first and the last at most
@@ -131,6 +140,11 @@ static func swing(k: float) -> float:
 	return sin(k * PI * 3.0) * pow(1.0 - k, 2)
 
 
+## Lets go of something pressed: from 1 past 0 to the other side, and to rest at 0.
+static func spring(k: float) -> float:
+	return cos(k * PI * 2.5) * pow(1.0 - k, 2)
+
+
 ## Seconds an effect waits behind the first of its kind.
 static func late(place: int, gap: float, most: float) -> float:
 	return 0.0 if still() else minf(place * gap, most)
@@ -168,14 +182,16 @@ static func bump(c: Control, by := 0.16, pivot := Vector2(0.5, 0.5)) -> void:
 	play(c, "bump", func(k: float) -> void: c.offset_transform_scale = Vector2.ONE * (1.0 + by * 1.6 * swing(k)))
 
 
-## A button gives way under the finger. Only its picture shrinks, not the area to touch.
+## Gives a button its feel, which goes when the button does.
 static func answer(b: BaseButton) -> void:
-	b.offset_transform_enabled = true
-	b.offset_transform_visual_only = true
-	b.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
-	var to := func(size: float, id: String) -> void:
-		if b.is_inside_tree() and secs(id) > 0:
-			var from := b.offset_transform_scale.x
-			play(b, id, func(k: float) -> void: b.offset_transform_scale = Vector2.ONE * lerpf(from, size, k))
-	b.button_down.connect(to.bind(PRESSED, "press"))
-	b.button_up.connect(to.bind(1.0, "release"))
+	b.set_meta("feel", Feel.new(b))
+
+
+## Shakes the head of a button that could not do what was asked.
+static func refuse(b: BaseButton) -> void:
+	(b.get_meta("feel") as Feel).refuse()
+
+
+## Marks the button that leads on. It breathes while nobody touches anything.
+static func breathe(b: BaseButton) -> void:
+	(b.get_meta("feel") as Feel).breathe()

@@ -382,6 +382,7 @@ func _stream() -> void:
 		check(want.all(func(k: int) -> bool: return w._lands.has(k)), "all islands around %d get built" % (i + 1))
 		check(w._lands.size() <= 7 and w._builder.mats.size() == w._lands.size(), "those out of sight of %d are dropped" % (i + 1))
 	_effects(w)
+	_blows(w)
 	var amber := Models.new().material("prop", {"tint": Color("ffc460"), "glow": 0.9})
 	Models.like(amber)
 	check(amber.get_shader_parameter("tint") == Color("ffc460"), "copying a material leaves its colours alone")
@@ -611,3 +612,32 @@ func _effects(w: World) -> void:
 	check(lost == ["depth", "size", "bloom", "shadows"], "a slow phone gives up depth, size, bloom and shadows in turn: %s" % [lost])
 	Save.settings.quality = was
 	w.set_quality(was)
+
+
+## Steps, blows and bursts of light, which are made once and used again.
+func _blows(w: World) -> void:
+	Save.settings.reduced_motion = false
+	var was := w.me
+	w.me = w.atlas.bridges[0].reduce(func(a: Vector2, b: Vector2) -> Vector2: return (a + b) / 2)
+	check(w.ground() in ["wood", "stone"], "a bridge is wood or stone")
+	var heard := {}
+	for i in Atlas.SPOTS.size():
+		w.me = w.atlas.entry(i)
+		heard[w.ground()] = true
+	check(heard.keys().all(func(g: String) -> bool: return World.DUST.has(g)) and heard.has("snow") and heard.has("grass"), "the islands sound like their ground: %s" % [heard.keys()])
+	w.me = was
+	w.jolt(0.1)
+	var least := 0.0
+	var most := 0.0
+	for k in 90:
+		w._settle(1.0 / 60)
+		least = minf(least, w._sag)
+		most = maxf(most, w._sag)
+	check(least < -0.03 and least > -0.2 and most < -least * 0.3 and w._sag == 0.0, "the camera gives once and is still again: %s to %s" % [least, most])
+	for _k in 3:
+		w.show_._sparkle(Vector3.ZERO, 10, 1.0)
+	check(w.show_._lamps.size() == 3, "three bursts at once take three lamps")
+	w.show_._lamps[1].finished.emit()
+	w.show_._sparkle(Vector3.ZERO, 10, 1.0, [Color.RED, Color.BLUE])
+	check(w.show_._lamps.size() == 3 and w.show_._lamps[1].color_initial_ramp != null, "one that has gone out is lit again")
+	Save.settings.reduced_motion = true

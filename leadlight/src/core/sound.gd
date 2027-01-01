@@ -3,7 +3,8 @@ extends Node
 
 const NAMES: Array[String] = ["cut", "join", "paint", "note", "tap", "deny", "solve", "bridge", "step",
 	"bell", "wrong", "unroll", "roll_up", "set", "window1", "window2", "window3", "mist",
-	"clink", "seal", "lay", "solder", "leap", "ferry"]
+	"clink", "seal", "lay", "solder", "leap", "ferry", "go", "shut", "fit", "found", "gate", "swoop",
+	"grass1", "grass2", "grass3", "stone1", "stone2", "stone3", "wood1", "wood2", "wood3", "snow1", "snow2", "snow3"]
 const VOICES := 20  # a pane of many pieces rings a bell for each
 const SCALE: Array[int] = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]  # semitones above D that fit every track
 const BREATH := 0.3  # seconds the music holds back as a pane is solved
@@ -22,6 +23,7 @@ var _air: AudioStreamPlayer
 var _outside := true
 var _next := 0
 var _last := {}
+var _foot := 0
 var _breath: Tween
 
 
@@ -124,6 +126,17 @@ func ring(semitones: int) -> void:
 func clink(step: int, db := 0.0) -> void:
 	if Save.settings.sounds >= 0.01:
 		_voice("clink", pow(2.0, SCALE[clampi(step, 0, SCALE.size() - 1)] / 12.0), db)
+
+
+## A step on grass, stone, wood or snow. The same sound never comes twice in a row.
+func step(ground: String, db := 0.0) -> void:
+	_foot = (_foot + randi_range(1, 2)) % 3
+	play("%s%d" % [ground, _foot + 1], randf_range(0.95, 1.06), db + randf_range(-2.0, 0.0))
+
+
+## Light that gathers on a piece, a step of the scale higher the longer the run.
+func shimmer(run: int) -> void:
+	play("fit", pow(2.0, SCALE[clampi(run, 0, 6)] / 12.0), -7.0 + minf(run, 6.0))
 
 
 ## A chord in tune with the music, which steps back for as long as it sounds.

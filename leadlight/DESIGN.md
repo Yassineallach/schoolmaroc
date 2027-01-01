@@ -92,28 +92,40 @@ settings and rule cards use one column. Left-handed swaps the sides of every scr
   pane straight away and lays nothing.
 - Marks are strokes of a red pen: a frame round the broken rule, a line round the piece, a cross beside
   the clue. They come one after another, 0.4 s apart, so that the eye can follow, then stay until the
-  next touch. The glass shows through them. Nothing shakes or flashes. Fixed lead that is touched only glints.
+  next touch. The glass shows through them. A rule that is broken, and Check when something is wrong, shake
+  their heads once. Nothing flashes, and nothing is taken away. Fixed lead glints and the pane gives by 4 pixels,
+  as anything that is nailed down does when it is pushed.
 - Everything on the bench behaves like its material. Lead is laid hot, throws a few sparks and cools.
   Colour runs through a piece as one front from the finger on, and glass that is wiped away breaks
   into slivers. A pane comes to lie on the bench, then its clues are put on from the upper left.
 - A piece that has come to fit gets one gleam, and one note of a scale that climbs with every piece
   that fits. Undo and redo earn none. It says that the piece obeys its rules,
   not that it is where the answer has it.
+- Pieces that come to fit one after another make a run. The lead round each lights up and chips of its light
+  rise, more of them the longer the run. From the second on a paper tag counts it, and at 3, 6, 10, 15 and 21
+  every piece that fits answers. A mistake or an undo ends the run without a word.
+- A lead that closes a piece snaps shut, with a sound and a few sparks of its own.
 - A solved pane gets a wax seal, then its glass drops into a strip with a place for every pane of the
   island. A wedge on the strip marks how many the next bridge takes. From 150% text the strip is left out.
-- Buttons give under the finger, icons nod, and pages and notes come in with some weight. All of it is
-  short: under half a second, and at most 170 bits in the air.
+- Buttons are pressed flat and spring back, swell a little under a mouse, and shake their heads when they are
+  off. Icons nod, and pages and notes come in with some weight. All of it is short: under half a second, and at
+  most 170 bits in the air. Bits and bursts are used again rather than made anew.
+- Only the button that leads on breathes, once in six seconds, and only while nobody is at it. It has a warmer
+  sound than the others.
+- Blows are felt: the seal knocks the pane down by 6 pixels, and the camera gives once when the hero lands, a
+  hidden pane is found or a window lights up. It gives downwards and comes back. It never rattles.
 - Solving: in the frame of the last touch every glass is whole, the lead is brass and all of the pane
   flares. As that dies down, solder runs along the seams from the last touch, the pieces light up from
   top to bottom, and each rings a bell, the largest the lowest.
   The colours of the pane fall on the wood to its lower right, away from the light.
-- On the islands a ring shows where a tap sends the hero, dust follows each step, and signs grow out
-  of their altars. A bridge is laid plank by plank, and the hero jumps for joy when a pane lands.
+- On the islands a ring shows where a tap sends the hero, and signs grow out of their altars. Each boot that
+  comes down has its sound and its dust, for grass, stone, wood and snow. The camera looks a little ahead of a run. A bridge is laid plank by plank, and the hero jumps for joy when a pane lands.
 - Every altar holds its pane as it is: its outline, and the leads and colours laid so far. The
   camera goes down until that pane is as large as the one on the bench and lies in the same place,
   and only then does the bench fade in round it. The way back is the same in reverse. The pane
   grows by the same share in each frame, so the end of the way does not rush.
-- Back on the island the pane flies into its window and the count goes up as it lands. A window
+- Back on the island the pane flies into its window, lights fly on from there to the count, and it goes up as they
+  arrive. A window
   that reaches a new stage sends a wave of its colours over the island.
 - With "Reduce motion" nothing travels, grows, flies or gleams. Marks and panels fade, the seams swell once
   together, and the news of the islands comes in words.
