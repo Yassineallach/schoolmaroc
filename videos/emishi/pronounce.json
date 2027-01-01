@@ -1,8 +1,9 @@
 {
  "Émichi": {"screen": "Emishi", "say": "é-mi-chi"},
  "Atérouï": {"screen": "Aterui", "say": "a-té-rou-i"},
+ "Atérou-i": {"screen": "Aterui", "say": "a-té-rou-i"},
  "Moré": {"screen": "More", "say": "mo-ré"},
- "Koréharou no Azamaro": {"screen": "Korehari no Azamaro", "say": "ko-ré-ha-ri no a-za-ma-ro"},
+ "Koréhari no Azamaro": {"screen": "Korehari no Azamaro", "say": "ko-ré-ha-ri no a-za-ma-ro"},
  "Mitchichima no Ôtaté": {"screen": "Michishima no Ōtate", "say": "mi-tchi-chi-ma no ôô-ta-té"},
  "Ôtaté": {"screen": "Ōtate", "say": "ôô-ta-té"},
  "Sakano-oué no Tamouramaro": {"screen": "Sakanoue no Tamuramaro", "say": "sa-ka-no-ou-é no ta-mou-ra-ma-ro"},
@@ -29,5 +30,6 @@
  "ôyoumi": {"screen": "ōyumi", "say": "ôô-you-mi"},
  "Foudjiwara no Kiyohira": {"screen": "Fujiwara no Kiyohira", "say": "fou-dji-wa-ra no ki-yo-hi-ra"},
  "Hiraïzoumi": {"screen": "Hiraizumi", "say": "hi-ra-i-zou-mi"},
+ "Hira-izoumi": {"screen": "Hiraizumi", "say": "hi-ra-i-zou-mi"},
  "Minamoto no Yoritomo": {"say": "mi-na-mo-to no yo-ri-to-mo"}
 }

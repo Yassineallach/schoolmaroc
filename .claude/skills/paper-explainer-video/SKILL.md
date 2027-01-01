@@ -116,6 +116,7 @@ Install: `pip install pillow numpy scipy faster-whisper cairosvg`, plus `ffmpeg`
 | `long_film.py` | long films: resumable full-quality render, music mix with the voice kept in sync, final checks, a lighter copy |
 | `youtube_upload.py`, `resumable_upload.py` | uploads the film to the user's channel as private, sets the thumbnail and the publishing date; `open` starts the upload before the render is done (sections 24, 28) |
 | `youtube_search.py` | searches YouTube with the user's own Google project: what exists on a subject in a language, with views, length, date and subscribers (about 100 searches a day; an API key in the header `X-Goog-Api-Key` is enough) |
+| `brushfont.py` | the user's lettering for the words on screen (Gingsul): install, proof sheet, repaired letters, macrons, digits (section 25) |
 | `check_empty.py` | the no-empty-screens check: flags every stretch where a shot shows only its ground |
 | `check_sync.py` | the no-early-words check: every on-screen word the narrator says appears when (or after) it is said |
 | `pauses.py` | measures the real silence at every sentence end and inserts the missing silence (full stop 0.60 s, question 0.75 s, colon 0.40 s, run-on comma 0.22 s), voice untouched, word timing shifted |
@@ -148,8 +149,8 @@ Then, in the same question round, ask only what the chosen style needs:
 - **Infinite canvas:** the drawing reference (their image, or `examples/sel_style_reference.png`), and whether they generate the drawings in ChatGPT.
 - **Red storybook:** whether they generate the illustrations in ChatGPT from the master prompt (`examples/storybook_PROMPTS.md`), and which entrance animation (show `storybook_anim_test.py`'s reel first).
 - **Paper collage:** real images first (Commons) or generated drawings, and a background reference if they have one.
-- **Blue watercolour:** whether one accent colour is wanted and for whom (*Les oni*: one red, for one character), and the lettering font file (Gingsul is not in git).
-- **Charcoal, woodcut, engraving:** whether one colour is kept for one person or thing in the whole film, and the lettering font file if words are wanted.
+- **Blue watercolour:** whether one accent colour is wanted and for whom (*Les oni*: one red, for one character), and the lettering font file (Gingsul is not in git: `scripts/brushfont.py install`, section 25).
+- **Charcoal, woodcut, engraving:** whether one colour is kept for one person or thing in the whole film, and the lettering font file if words are wanted (`scripts/brushfont.py install`, section 25).
 - **All:** music (theirs, or an original bed composed in code) and how much text they want on screen.
 
 Write the answers into `episode.json` (`"style": "board" | "collage" | "storybook" | "aquarelle" | "charcoal" | "woodcut" | "engraving" | "custom"`, plus any reference path) and follow that style's sections for the whole film. If the user changes style mid-film, ask again before rebuilding.
@@ -1106,7 +1107,11 @@ Read each run of sentences together: when several are about one thing, that thin
 - Anything the painting shows in front of the paper (a head, a hand, a stick) hides the writing: mask it.
 - It belongs to the object, so it does not break « places, dates and names only »; free-standing words still follow that rule.
 
-**The lettering.** Since *Les oni* the user's font is **Gingsul** (« Use this font from now on »). The demo writes only A–Z and a–z: `oni_brushfont.py` repairs the n, draws the hyphen and the circumflex, and raises an error for digits and other accents instead of printing the demo's stamp. It is licensed for personal use and the repository is public: the file stays out of git (`assets/fonts/private/`), the user sends it in each new session, and the paid licence is needed before a monetised upload. Other scripts use a free brush font cut down to the characters needed, with its OFL text beside it.
+**The lettering: Gingsul, for every film** (« Use this font from now on », then « Add the font to the skill »). `scripts/brushfont.py` holds all of it; use it in place of the older `examples/oni_brushfont.py`.
+- **Once in each new session:** ask the user for `gingsul-demo.zip`, then `python3 scripts/brushfont.py install gingsul-demo.zip`. It goes to `assets/fonts/private/`, which git ignores: the licence is personal use only and this repository is public. Never commit it. Its Read Me names YouTubers among those who must buy the licence: say so once before a monetised upload.
+- **Before any word goes into a film:** `python3 scripts/brushfont.py sheet out.png "Aterui" "789"` and read the picture. Then `brushfont.mask('Honshū', 200)` gives the ink mask.
+- **What the demo lacks is made from its own strokes:** A (crossbar), R, K and k, the small n without its bar, hyphen, apostrophe, é, circumflex, and the macron of Japanese names (ō, ū). **Dates** use the digits of Protest Revolution (free, OFL, `BrushDigits-subset.ttf`), the closest dry brush of twelve compared. Any other sign raises an error instead of printing the demo's stamp.
+- Other scripts use a free brush font cut down to the characters needed, with its OFL text beside it.
 
 **Camera.** Rule 58 still holds. When the slow push would cut heads or horns at the top of a painting, let the push lean up (`y - 440 * scale`, held by `fit`), except where the subject is low in the picture. A painting shown for less than about 4.8 s soaks in 1.4 s instead of 2.2.
 
