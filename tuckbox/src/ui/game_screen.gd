@@ -108,7 +108,7 @@ func level() -> Dictionary:
 
 func open_level() -> void:
 	puzzle = LevelFile.build(level())
-	var held := Progress.held_place(puzzle.id)
+	var held := Progress.held_place(puzzle.id, puzzle.stamp())
 	if puzzle.can_resume(held):
 		puzzle.resume(held, Progress.held_moves(puzzle.id))
 		_helped_at = 1 if Progress.held_with_help(puzzle.id) else 0
@@ -154,7 +154,7 @@ func hold_place() -> void:
 	if done or puzzle.move_count() == 0:
 		Progress.drop_place()
 	else:
-		Progress.hold_place(puzzle.id, puzzle.snapshot(), puzzle.move_count(), was_helped())
+		Progress.hold_place(puzzle.id, puzzle.snapshot(), puzzle.move_count(), was_helped(), puzzle.stamp())
 
 
 # ---- layout ---------------------------------------------------------------------

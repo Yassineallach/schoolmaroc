@@ -1080,6 +1080,20 @@ func _glitches() -> void:
 	game.hold_place()
 	game = await _open("carry-10")
 	_check("a level taken up again knows its moves", game.puzzle.move_count() == 4)
+	var place: Array[Vector3i] = game.puzzle.snapshot()
+	for stamp in [7, null]:  # the rooms were others then, or an older version kept the place
+		_progress.hold_place("carry-10", place, 4)
+		if stamp == null:
+			_progress._resume.erase("stamp")
+		else:
+			_progress._resume.stamp = stamp
+		var again: Control = await _open("carry-10")
+		_check("a place in a puzzle that has changed since is not taken up", again.puzzle.move_count() == 0)
+	game = await _open("carry-10")
+	for c in way.left(4):
+		await _step(game, "urdl".find(c))
+	game.hold_place()
+	game = await _open("carry-10")
 	for c in way.substr(4):
 		await _step(game, "urdl".find(c))
 	await _wait(0.4)

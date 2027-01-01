@@ -680,5 +680,10 @@ func twin() -> Puzzle:
 	return p
 
 
+## Tells one layout from another, to see whether a kept place still belongs to it.
+func stamp() -> int:
+	return hash([rooms.map(func(r: Room) -> Array: return [r.size, range(r.size * r.size).map(func(i: int) -> bool: return r.is_wall(i % r.size, i / r.size))]), _start])
+
+
 func can_resume(held: Array[Vector3i]) -> bool:
 	return held.size() == pos.size() + 1 or held.size() == pos.size()

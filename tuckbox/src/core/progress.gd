@@ -171,14 +171,15 @@ func take_over_award(id: String) -> void:
 	_earned[id] = true
 
 
-func hold_place(id: String, positions: Array[Vector3i], moves: int, helped := false) -> void:
-	_resume = {"id": id, "pos": positions.duplicate(), "moves": moves, "helped": helped}
+func hold_place(id: String, positions: Array[Vector3i], moves: int, helped := false, stamp := 0) -> void:
+	_resume = {"id": id, "stamp": stamp, "pos": positions.duplicate(), "moves": moves, "helped": helped}
 	save()
 
 
-func held_place(id: String) -> Array[Vector3i]:
+## Nothing when the puzzle has another look than it had then, since an update may change one.
+func held_place(id: String, stamp := 0) -> Array[Vector3i]:
 	var out: Array[Vector3i] = []
-	if _resume.get("id", "") == id:
+	if _resume.get("id", "") == id and _resume.get("stamp", 0) == stamp:
 		out.assign(_resume.pos)
 	return out
 

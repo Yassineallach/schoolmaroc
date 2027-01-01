@@ -3,6 +3,8 @@
 //   levelsmith stamp FILE               rewrite FILE with fresh shortest solutions
 //   levelsmith trace FILE...            random play dump used by tests/run_tests.gd
 //   levelsmith make RECIPES NAME COUNT SECONDS SEED [MIN MAX]
+//   levelsmith loosen FILE SECONDS SEED [ROOM LOST]   rewrite FILE with ROOM percent of the floor and about LOST percent of dead ends
+#include <atomic>
 #include <chrono>
 #include <cmath>
 #include <iomanip>
@@ -839,12 +841,255 @@ static int make(const char* file, const string& name, int count, double seconds,
   return 0;
 }
 
+// ---- loosening levels that exist ------------------------------------------------
+// The same puzzle with more room in it and fewer moves that cannot be made good. What it cannot do without, the rules its
+// solution meets and the work in it stay as they were.
+
+struct Feel {
+  string sol;
+  int states = 0, traps = 0, pushes = 0, turns = 0, floor = 0, big = 0;  // traps: steps of the solution beside which a wrong one loses
+  double lost = 100;  // percent of the positions there are
+  int strolls = 0;  // steps straight on with nothing to push, from the third on
+  Events ev;
+  bool capped = false;
+};
+
+static int floorOf(const Room& r) { return (int)count(r.wall.begin(), r.wall.end(), 0); }
+
+static Feel feelOf(const Level& L, size_t rooms, size_t cap) {
+  Feel f;
+  Sim sim(L);
+  unordered_map<Key, int, KeyHash> id;
+  vector<State> st{L.start}; vector<pair<int, int>> links; vector<int> parent{-1}; vector<uint8_t> dir{0}; vector<char> good;
+  id[keyOf(L, L.start)] = 0;
+  int goal = -1;
+  for (size_t h = 0; h < st.size(); h++) {
+    sim.s = st[h]; good.push_back(sim.solved());
+    if (good.back()) { if (goal < 0) goal = (int)h; continue; }  // the level ends here
+    for (int d = 0; d < 4; d++) {
+      sim.s = st[h];
+      if (!sim.step(d)) continue;
+      auto [it, fresh] = id.emplace(keyOf(L, sim.s), (int)st.size());
+      if (fresh) {
+        if (st.size() >= cap) { f.capped = true; id.erase(it); continue; }
+        st.push_back(sim.s); parent.push_back((int)h); dir.push_back((uint8_t)d);
+      }
+      links.push_back({(int)h, it->second});
+    }
+  }
+  if (goal < 0) return f;
+  for (int i = goal; parent[i] >= 0; i = parent[i]) f.sol += DN[dir[i]];
+  reverse(f.sol.begin(), f.sol.end());
+  int n = (int)st.size();
+  vector<int> head(n + 1), from(links.size());
+  for (auto& l : links) head[l.second + 1]++;
+  for (int i = 0; i < n; i++) head[i + 1] += head[i];
+  auto at = head; for (auto& l : links) from[at[l.second]++] = l.first;
+  vector<int> q; for (int i = 0; i < n; i++) if (good[i]) q.push_back(i);
+  for (size_t i = 0; i < q.size(); i++) for (int k = head[q[i]]; k < head[q[i] + 1]; k++) if (!good[from[k]]) { good[from[k]] = 1; q.push_back(from[k]); }
+  f.states = n; f.lost = 100.0 * (n - (int)q.size()) / n;
+  int last = -1, run = 0; char way = 0;
+  sim.s = L.start; sim.ev = Events{};
+  for (char c : f.sol) {
+    State was = sim.s; Events ev = sim.ev; bool trap = false;
+    for (int d = 0; d < 4; d++) {
+      sim.s = was;
+      if (DN[d] == c || !sim.step(d)) continue;
+      auto it = id.find(keyOf(L, sim.s));
+      trap |= it != id.end() && !good[it->second];
+    }
+    f.traps += trap;
+    sim.s = was; sim.ev = ev; sim.step((int)(strchr(DN, c) - DN));
+    bool push = false;
+    for (int b = 0; b < (int)L.boxes.size(); b++) if (!was.controlled(b) && !(was.p[b] == sim.s.p[b])) { f.pushes++; f.turns += last >= 0 && last != b; last = b; push = true; break; }
+    run = push ? 0 : c == way ? run + 1 : 1; way = c;
+    f.strolls += run > 2;
+  }
+  f.ev = sim.ev;
+  for (size_t r = 0; r < rooms; r++) if (floorOf(L.rooms[r]) > f.floor) { f.floor = floorOf(L.rooms[r]); f.big = (int)r; }
+  return f;
+}
+
+static Proto protoOf(const RawLevel& raw) {
+  Level L = build(raw); Proto p;
+  p.rooms.assign(L.rooms.begin(), L.rooms.begin() + raw.rooms.size());
+  for (size_t b = 0; b < L.boxes.size(); b++) if (L.start.p[b].r >= 0) {  // the others are made when a paradox needs them
+    p.boxes.push_back(L.boxes[b]); p.pos.push_back(L.start.p[b]); p.in.push_back(string(1, p.rooms[L.start.p[b].r].name));
+  }
+  p.goals = L.goals; p.flip = L.start.flip; p.rules = raw.rules;
+  p.who[0] = L.start.who[0]; p.who[1] = L.start.who[1];
+  return p;
+}
+
+// One more row and column. A room that is a box gets two of each, so that the doorways stay in the middle.
+static bool widen(Proto& p, int r, Rng& g, int most) {
+  Room& R = p.rooms[r];
+  bool boxed = false; for (auto& b : p.boxes) boxed |= b.inner == r;
+  if (R.wd != R.n || R.ht != R.n || R.n + 1 + boxed > most || R.n < 5 || (boxed && R.n % 2 == 0)) return false;
+  vector<int> rows, cols;
+  int i = 1 + pick(g, boxed ? R.n / 2 - 1 : R.n - 2), j = 1 + pick(g, boxed ? R.n / 2 - 1 : R.n - 2);
+  for (int k = 0; k < R.n; k++) {
+    rows.push_back(k); cols.push_back(k);
+    if (k == i || (boxed && k == R.n - 1 - i)) rows.push_back(k);
+    if (k == j || (boxed && k == R.n - 1 - j)) cols.push_back(k);
+  }
+  int n = (int)rows.size();
+  Room N = R; N.n = N.wd = N.ht = n; N.wall.assign(n * n, 0);
+  for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) N.wall[y * n + x] = R.wall[rows[y] * R.n + cols[x]];
+  if (boxed) for (int k : {i, R.n - 1 - i}) if (!R.w(0, k) || !R.w(R.n - 1, k)) return false;
+  if (boxed) for (int k : {j, R.n - 1 - j}) if (!R.w(k, 0) || !R.w(k, R.n - 1)) return false;
+  auto shift = [&](Pos& q) {
+    if (q.r != r) return;
+    q.x = (int8_t)(std::find(cols.begin(), cols.end(), q.x) - cols.begin()); q.y = (int8_t)(std::find(rows.begin(), rows.end(), q.y) - rows.begin());
+  };
+  for (auto& q : p.pos) shift(q);
+  for (auto& q : p.goals) shift(q.p);
+  R = N;
+  return true;
+}
+
+static bool plainRoom(const Room& r) {
+  int x0 = 99, y0 = 99, x1 = -1, y1 = -1, k = 0;
+  for (int y = 0; y < r.n; y++) for (int x = 0; x < r.n; x++) if (!isFrame(r, x, y) && !r.w(x, y)) { k++; x0 = min(x0, x); y0 = min(y0, y); x1 = max(x1, x); y1 = max(y1, y); }
+  return k == (x1 - x0 + 1) * (y1 - y0 + 1);
+}
+
+static string body(const Proto& p) { string s = emit(p, "x", "", ""); return s.substr(s.find("\n; \n") + 4, s.rfind("solution") - s.find("\n; \n") - 4); }
+
+static pair<string, string> loosen(const RawLevel& raw, double seconds, unsigned seed, int roomy, int mild, string& says) {
+  Rng g(seed * 7919u + (unsigned)hash<string>{}(raw.id));
+  auto t0 = chrono::steady_clock::now();
+  auto spent = [&] { return chrono::duration<double>(chrono::steady_clock::now() - t0).count() / seconds; };
+  const Proto first = protoOf(raw);
+  const size_t rooms = first.rooms.size();
+  const Feel was = feelOf(first.level(), rooms, 250000);
+  const size_t cap = was.capped ? 60000 : clamp<size_t>(was.states * 3, 30000, 300000);
+  const Feel is = was.capped ? feelOf(first.level(), rooms, cap) : was;
+  if (is.sol.empty()) { says = "left alone"; return {}; }
+  const int len = (int)is.sol.size(), target = clamp(is.floor * roomy / 100, is.floor + 3, 38), work = len - is.strolls;
+  vector<string> needs; vector<bool> unsure;
+  for (int e = ENTER; e < EVENTS; e++) if (is.ev[e]) { int k = needed(first.level(), EVENT_NAMES[e], cap * 2); if (k) { needs.push_back(EVENT_NAMES[e]); unsure.push_back(k < 0); } }
+  auto unturned = [&](Proto p) { p.flip = 0; return (int)solveLen(p, cap).size(); };
+  bool mirrors = false; if (first.flip) { int k = unturned(first); mirrors = !k || abs(k - len) >= 3; }
+  const bool slack = idle(first, is.sol), plain = plainRoom(first.rooms[is.big]);
+  string bare; for (auto& r : first.rooms) if (r.n > 1 && r.n < 7 && floorOf(r) == r.n * r.n) bare += r.name;  // boxes without walls stay so
+  auto solid = [](const Room& r) { int k = 0; for (int y = 0; y < r.n; y++) for (int x = 0; x < r.n; x++) k += !isFrame(r, x, y) && r.w(x, y); return k; };
+  auto inDoors = [&](const Proto& p) { int k = 0; for (auto& q : p.pos) { auto& R = p.rooms[q.r]; k += R.n > 1 && bare.find(R.name) == string::npos && R.edge(q.x, q.y); } return k; };
+  const int blocks = solid(first.rooms[is.big]);
+  const int doored = inDoors(first);
+  const double messy = mess(first.rooms[is.big]);
+  auto price = [&](const Proto& p, const Feel& f) {
+    int n = (int)f.sol.size();
+    double c = 0.6 * max(0.0, f.lost - mild) + 0.1 * f.lost + 120.0 * f.traps / n + 1.3 * max(0, target - f.floor) + 1.0 * max(0, f.floor - target - 3);
+    c += 1.6 * max(0, f.strolls - is.strolls) + 2.0 * max(0, work - (n - f.strolls));  // a longer walk is not a longer puzzle
+    c += 3.0 * max(0, inDoors(p) - doored);
+    c += 0.35 * max(0, solid(p.rooms[f.big]) - blocks);
+    c += 1.2 * max(0, len - n) + 0.5 * max(0, n - len * 5 / 4 - 3) + 3.0 * max(0.0, log2(f.states / max(12000.0, 2.0 * is.states)));
+    c += 40 * max(0.0, 0.9 * is.pushes / len - 1.0 * f.pushes / n) + (plain || !plainRoom(p.rooms[f.big]) ? 0 : 7);
+    vector<Pos> marks; for (auto& q : p.goals) marks.push_back(q.p);
+    double tidy = max(mess(p.rooms[is.big]), messy);
+    for (size_t r = 0; r < rooms; r++) if ((int)r != is.big) tidy += mess(p.rooms[r]);
+    return c + 0.8 * (tidy - poise(p.rooms, p.pos) - goalCare(p.rooms, marks));
+  };
+  Proto cur = first, best = first; Feel bestFeel = is;
+  double now = price(first, is), least = now;
+  int tried = 0;
+  for (double at; (at = spent()) < 1;) {
+    double T = 5.0 * pow(0.06, at);
+    if (tried++ % 400 == 399) { cur = best; now = least; }
+    Proto p = cur; bool moved = false;
+    for (int times = 1 + pick(g, 3); times--;) {
+      int k = pick(g, 20); Room& M = p.rooms[pick(g, 4) ? is.big : pick(g, (int)rooms)];
+      if (k < 3) moved |= widen(p, is.big, g, first.rooms[is.big].name == 'O' ? 10 : 9);
+      else if (k < 9) {
+        if (M.n < 3 || bare.find(M.name) != string::npos) continue;
+        int x = 1 + pick(g, M.n - 2), y = 1 + pick(g, M.n - 2), w = 1 + pick(g, 3), h = 1 + pick(g, 3), v = pick(g, 4) == 0;
+        block(M, x, y, w, h, v);
+        if (pick(g, 3) == 0) { bool a = g() & 1; block(M, a ? M.n - x - w : x, a ? y : M.n - y - h, w, h, v); }
+        moved = true;
+      } else if (k < 15) {
+        auto& q = p.pos[pick(g, (int)p.pos.size())]; int d = pick(g, 4), far = 1 + pick(g, 2), n = p.rooms[q.r].n;
+        q.x += (int8_t)(DX[d] * far); q.y += (int8_t)(DY[d] * far); moved = true;
+        if (q.x < 0 || q.y < 0 || q.x >= n || q.y >= n) { moved = false; break; }
+      } else {
+        auto& q = p.goals[pick(g, (int)p.goals.size())].p; int n = p.rooms[q.r].n;
+        if (k < 19) { int d = pick(g, 4), far = 1 + pick(g, 2); q.x += (int8_t)(DX[d] * far); q.y += (int8_t)(DY[d] * far); }
+        else { q.x = (int8_t)pick(g, n); q.y = (int8_t)pick(g, n); }
+        moved = true;
+        if (q.x < 0 || q.y < 0 || q.x >= n || q.y >= n) { moved = false; break; }
+      }
+    }
+    if (!moved || !valid(p)) continue;
+    bool fine = true;
+    for (size_t i = 0; i < p.goals.size() && fine; i++) {
+      Pos q = p.goals[i].p; fine = !p.rooms[q.r].w(q.x, q.y);
+      for (size_t j = 0; j < i; j++) fine &= !(p.goals[j].p == q);
+    }
+    if (!fine) continue;
+    Level L = p.level();
+    Search quick = bfs(L, cap, true);
+    if (quick.goal < 0) continue;
+    int n = quick.depth[quick.goal];
+    if (n * 20 < len * 17 || n > len * 4 / 3 + 3) continue;
+    Feel f = feelOf(L, rooms, cap);
+    if (f.sol.empty() || (f.capped && !was.capped) || (n - f.strolls) * 20 < work * 18 || f.big != is.big || f.turns + 1 < is.turns) continue;
+    for (int e = ENTER; e < EVENTS; e++) if (f.ev[e] && !is.ev[e] && e != ENTER && e != EXIT) fine = false;
+    if (!fine) continue;
+    double c = price(p, f);
+    if (c > now && exp((now - c) / T) * 1000 < (g() % 1000)) continue;
+    if (!slack && idle(p, f.sol)) continue;
+    for (size_t i = 0; i < needs.size() && fine; i++) { int k = needed(L, needs[i], cap * 2); fine = k == 1 || (k < 0 && unsure[i]); }
+    if (fine && mirrors) { int k = unturned(p); fine = !k || abs(k - (int)f.sol.size()) >= 3; }
+    if (!fine) continue;
+    cur = p; now = c;
+    if (c < least - 1e-9) { best = p; least = c; bestFeel = f; }
+  }
+  // Read it back as the game will, since the file lists two players in its own order.
+  istringstream back("level x\n" + body(best) + "solution u\n");
+  Feel f = feelOf(build(readRaw(back).at(0)), rooms, cap);
+  ostringstream o;
+  o << fixed << setprecision(0) << "len " << len << " to " << f.sol.size() << ", lost " << is.lost << "% to " << f.lost << "%, traps " << is.traps << " to " << f.traps
+    << ", strolling " << is.strolls << " to " << f.strolls << ", floor " << is.floor << " to " << f.floor << ", positions " << is.states << " to " << f.states << ", tried " << tried;
+  says = o.str();
+  if (f.sol.size() != bestFeel.sol.size() || body(best) == body(first)) { says += ", kept as it was"; return {}; }
+  return {body(best), f.sol};
+}
+
+// Rewrites FILE. Everything about a level but its rooms and its solution stays.
+static int loosenAll(const char* file, double seconds, unsigned seed, int roomy, int mild) {
+  ifstream in(file);
+  stringstream all; all << in.rdbuf();
+  auto raws = readRaw(all);
+  vector<pair<string, string>> out(raws.size());
+  atomic<size_t> next{0}; mutex mu;
+  vector<thread> ts;
+  for (int t = 0; t < 4; t++) ts.emplace_back([&] {
+    for (size_t i; (i = next++) < raws.size();) {
+      string says; out[i] = loosen(raws[i], seconds, seed, roomy, mild, says);
+      lock_guard<mutex> lk(mu); cout << raws[i].id << ": " << says << endl;
+    }
+  });
+  for (auto& t : ts) t.join();
+  istringstream text(all.str());
+  string line, res; int at = -1;
+  while (getline(text, line)) {
+    string word = line.substr(0, line.find(' '));
+    if (word == "level") at++;
+    if (at < 0 || out[at].first.empty()) { res += line + "\n"; continue; }
+    if (word == "level" || word == "side" || word == "style" || word == "title" || line.empty() || line[0] == ';') res += line + "\n";
+    if (word == "solution") res += out[at].first + "solution " + out[at].second + "\n";
+  }
+  ofstream(file) << res;
+  return 0;
+}
+
 int main(int c, char** v) {
   string k = c > 1 ? v[1] : "";
   if (k == "check") return check(c - 2, v + 2);
   if (k == "stamp" && c == 3) return stamp(v[2]);
   if (k == "trace") return trace(c - 2, v + 2);
   if (k == "make" && (c == 7 || c == 9)) return make(v[2], v[3], atoi(v[4]), atof(v[5]), (unsigned)atoi(v[6]), c == 9 ? atoi(v[7]) : 0, c == 9 ? atoi(v[8]) : 0);
-  cerr << "usage: levelsmith check|stamp|trace FILES | make RECIPES NAME COUNT SECONDS SEED [MIN MAX]\n";
+  if (k == "loosen" && (c == 5 || c == 7)) return loosenAll(v[2], atof(v[3]), (unsigned)atoi(v[4]), c == 7 ? atoi(v[5]) : 135, c == 7 ? atoi(v[6]) : 50);
+  cerr << "usage: levelsmith check|stamp|trace FILES | make RECIPES NAME COUNT SECONDS SEED [MIN MAX] | loosen FILE SECONDS SEED [ROOM LOST]\n";
   return 2;
 }
