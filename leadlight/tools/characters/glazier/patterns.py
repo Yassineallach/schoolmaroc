@@ -3,7 +3,7 @@ import functools
 import numpy as np
 from scipy.spatial import Delaunay
 from lib import smooth
-from hair import FRONT, MID, SHORT, SIDE, UP, WIDTH
+from hair import FRONT, MID, SIDE, UP
 from palette import TINTS
 
 
@@ -72,33 +72,14 @@ def facets(x, step=None, seed=0, own=0.75, fine=0.5):
     return folds(x, c)
 
 
-INNER = SHORT + 5  # so many locks of hair lie under the others
-
-
 def hair(x):
-    """Locks with a lit and a shaded side, deep at the root and in the grooves between them, and a shine round the crown."""
-    n = np.round(x["st"][:, 0] / 200)
-    u, t = x["st"][:, 0] - 200 * n, np.clip(x["st"][:, 1] / 100, 0, 1)
-    own = np.random.default_rng(4).uniform(-1, 1, 200)[n.astype(int)]
+    """Flat cartoon colours: each triangle has one tone, by how it turns from the round of the head."""
+    t = np.clip(x["st"][:, 1] / 100, 0, 1)
     out = (x["at"] - MID) / [SIDE, FRONT, UP]
     out /= np.linalg.norm(out, axis=1)[:, None]
-    # Each facet is lit by how it turns from the round of the head, so that no side of the head goes flat.
-    left = np.stack([out[:, 1], -out[:, 0], 0 * u], -1)
-    turn = ((x["nor"] - out) * (left * 0.75 + np.array([0, 0, 0.65]))).sum(1)
-    inner = n <= INNER
-    k = -0.75 + 1.25 * smooth(0, 0.75, t) + 0.35 * smooth(0.7, 1, t) + 1.5 * np.clip(turn, -0.7, 0.7) + 0.35 * out[:, 2] + 0.10 * own
-    k -= 0.55 * inner + 0.55 * smooth(7, 0, x["rim"]) * smooth(0.95, 0.5, t)
-    shine = smooth(0.16, 0, np.abs(out[:, 2] - 0.50 - 0.05 * own - 0.02 * np.sin(u * 0.55 + 7 * own))) * ~inner  # broken from lock to lock
-    c = tones(x, k)
-    c = blend(c, rgb("7a4016"), 0.75 * np.clip(-k - 1, 0, 1))
-    c = blend(c, x["line"], 0.5 * shine * smooth(-0.35, 0.25, turn))
-    narrow = np.maximum(np.interp(t, *WIDTH), 0.05)
-    v = u / narrow + 3 * own + 1.2 * np.sin(3 * t + 9 * own)
-    step = np.floor(v / 9)
-    seen = smooth(0.05, 0.3, t) * smooth(0.97, 0.6, t) * (np.sin(step * 2.4 + 6 * own) > 0.1)
-    c = blend(c, x["dark"], ink((v - 9 * step - 4.5) * narrow, 0.45, x["px"]) * 0.24 * seen)
-    c = blend(c, x["line"], ink(u, 0.5, x["px"]) * 0.6 * smooth(0.1, 0.4, t))
-    return blend(c, x["line"], ink(x["rim"], 0.5, x["px"]) * 0.4 * smooth(0.3, 0.7, t))
+    left = np.stack([out[:, 1], -out[:, 0], 0 * t], -1)
+    turn = ((x["nor"] - out) * (left * 0.8 + np.array([0, 0, 0.5]))).sum(1)
+    return tones(x, 0.75 * np.where(turn > 0.02, 1, -1) * smooth(0.02, 0.22, np.abs(turn - 0.02)) + 0.25 * t - 0.1)
 
 
 def hair_under(x):

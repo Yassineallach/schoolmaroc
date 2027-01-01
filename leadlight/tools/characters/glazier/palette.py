@@ -2,8 +2,8 @@
 wide a fold line is in pixels, and how rough the paper is."""
 
 PAPERS = {
-    "Hair": ("e6a951", "ad682a", "ffdf98", "fff3cd", 0.55, 0.75),
-    "Hair_Under": ("7d4719", "5a300f", "a5682d", "c58a48", 0.45, 0.80),
+    "Hair": ("efaa45", "c9802f", "ffcf72", "ffe7a8", 0.55, 0.75),
+    "Hair_Under": ("a8652a", "8a4e1e", "bd7a36", "d09a58", 0.45, 0.80),
     "Skin": ("fcd0b3", "f8c6a7", "fed8c0", "feeadb", 0.35, 0.70),
     "Skin_Shade": ("e4a686", "d9977a", "ecb598", "f4c9b0", 0.35, 0.70),
     "Scalp": ("d9977a", "cf8d70", "e0a184", "e8b196", 0.35, 0.70),
