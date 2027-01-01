@@ -5,7 +5,7 @@ G.GAP.update({2: .75, 3: .60, 5: .40, 8: .45})
 A, LAST = clock(1, 9); END = LAST + 1.5; at = lambda c, t: A[c] + t
 # the moments, on the spoken words
 ENNEMI, MERCI = at(1, 3.45), at(1, 5.55); NOM, FLEUVE, ORDRE, MORT = at(2, 1.05), at(2, 3.0), at(2, 5.62), at(2, 8.62); CARTE, EMISHI, NORDEST, CRETE, SABRE, SHOGUN = at(3, -.45), at(3, 1.1), at(3, 2.95), at(3, 4.15), at(3, 7.45), at(3, 12.35)
-CINE, FILM, VILLAGE, VALLEE = at(4, -.30), at(4, 2.65), at(4, 5.95), at(5, 2.35); CHANT, PALAIS = at(6, -.35), at(6, 2.75); HON, ROUGE, HONSHU, PAYS = at(7, -.35), at(7, 1.9), at(7, 5.15), at(7, 6.75); PROV, MUTSU, DEWA, D712 = at(8, -.35), at(8, 2.35), at(8, 4.4), at(8, 5.4)
+CINE, FILM, DESSIN, VILLAGE, VALLEE = at(4, -.30), at(4, 2.62), at(4, 5.95), at(4, 7.55), at(5, 2.35); CHANT, PALAIS = at(6, -.35), at(6, 2.75); HON, ROUGE, HONSHU, PAYS = at(7, -.35), at(7, 1.9), at(7, 5.15), at(7, 6.75); PROV, MUTSU, DEWA, D712 = at(8, -.35), at(8, 2.35), at(8, 4.4), at(8, 5.4)
 BUREAU, AUTORITE, BORNE, FLECHES = at(9, -.30), at(9, 2.25), at(9, 3.0), at(9, 6.95)
 
 def s01():
@@ -53,8 +53,11 @@ def s08():
 SCREEN = (193, 66, 1154, 436)
 def s09():
     a = load('08').astype(np.float32); v = load('09').astype(np.float32); x0, y0, x1, y1 = [int(q * K) for q in SCREEN]; h = (y1 - y0) / (x1 - x0) * W; top = 95 * K; im = cv2.resize(v[int(top):int(top + h)], (x1 - x0, y1 - y0), interpolation=cv2.INTER_AREA); b = a.copy(); free = blur((cv2.morphologyEx(a[y0:y1, x0:x1].mean(2), cv2.MORPH_CLOSE, np.ones((3, 3))) > 168).astype(np.float32), .9)[..., None]; im = np.clip(im * 1.06 + 6, 0, 255); b[y0:y1, x0:x1] = a[y0:y1, x0:x1] * (1 - free) + im * free
-    T = np.where(poly([(SCREEN[0], SCREEN[1]), (SCREEN[2], SCREEN[1]), (SCREEN[2], SCREEN[3]), (SCREEN[0], SCREEN[3])]) > 0, strokes('b', lambda x, y: FILM - .05 + .75 * np.abs(x - 674) / 480, None, L=60, wd=16, seed=13), INF).astype(np.float32)
-    return Scene(Layer(a, strokes('a', lambda x, y: np.where((y > 380), CINE + .7 * np.abs(x - 645) / 700, CINE + .5 + .6 * np.abs(x - 674) / 700), '08', seed=12), wait=.30, soak=.6), Layer(b, T, wait=.34, soak=.7))
+    # « Princesse Mononoké » itself: an official still given by Studio Ghibli on its site, in its own colours, cropped to the screen (kept out of git)
+    g = cv2.imread(f'{HERE}/assets/private/mononoke001.jpg')[..., ::-1].astype(np.float32); hh = int(g.shape[1] * (y1 - y0) / (x1 - x0)); g = cv2.resize(g[2:2 + hh], (x1 - x0, y1 - y0), interpolation=cv2.INTER_AREA); still = a.copy(); still[y0:y1, x0:x1] = a[y0:y1, x0:x1] * (1 - free) + g * free
+    box = poly([(SCREEN[0], SCREEN[1]), (SCREEN[2], SCREEN[1]), (SCREEN[2], SCREEN[3]), (SCREEN[0], SCREEN[3])]) > 0; lit = Layer(still, np.where(box, FILM, INF).astype(np.float32), lines=False, soft=.38)
+    T = np.where(poly([(SCREEN[0], SCREEN[1]), (SCREEN[2], SCREEN[1]), (SCREEN[2], SCREEN[3]), (SCREEN[0], SCREEN[3])]) > 0, strokes('b', lambda x, y: DESSIN - .05 + .75 * np.abs(x - 674) / 480, None, L=60, wd=16, seed=13), INF).astype(np.float32)
+    return Scene(Layer(a, strokes('a', lambda x, y: np.where((y > 380), CINE + .7 * np.abs(x - 645) / 700, CINE + .5 + .6 * np.abs(x - 674) / 700), '08', seed=12), wait=.30, soak=.6), lit, Layer(b, T, wait=.28, soak=.6))
 FIRES = [(545, 522, 50, 90), (642, 590, 40, 80)]
 def s10():
     a = load('09'); r = lambda x, y: np.maximum(np.abs(x - 674) / 480, np.abs(y - 251) / 185); f = lambda x, y: VILLAGE - .05 + .55 * np.clip(r(x, y), 0, 2.8) / 1.6; mv, li = flame(FIRES); T = strokes('a', f, '09', seed=14); d = np.minimum(np.hypot(ux - 545, uy - 500), np.hypot(ux - 642, uy - 580)); l = Layer(a, T, wait=.45, soak=.8); l.T2 = T + .9 * np.clip(d / 800, 0, 1) + .14 * noise(31, 24); l.b += 1.0
