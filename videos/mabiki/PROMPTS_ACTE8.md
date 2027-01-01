@@ -170,7 +170,7 @@ Keep every head, hand and important object well inside the picture, with a clear
 
 ## M73. The difference
 
-Voice: « Il y avait une différence : Gouo Djou était prêt à tuer un enfant déjà grand, alors que le mabiki ne concernait que les nouveau-nés. Mais la leçon était claire : la famille passait avant tout. »
+Voice: « Il y avait une différence : Gouo Djou était prêt à tuer un enfant de trois ans, alors que le mabiki ne concernait que les nouveau-nés. Mais la leçon était claire : la famille passait avant tout. »
 
 Animation: Light on the boy, then on the bundle.
 
@@ -196,7 +196,7 @@ Keep every head, hand and important object well inside the picture, with a clear
 
 ## M73b. The family first
 
-Voice: « Il y avait une différence : Gouo Djou était prêt à tuer un enfant déjà grand, alors que le mabiki ne concernait que les nouveau-nés. Mais la leçon était claire : la famille passait avant tout. »
+Voice: « Il y avait une différence : Gouo Djou était prêt à tuer un enfant de trois ans, alors que le mabiki ne concernait que les nouveau-nés. Mais la leçon était claire : la famille passait avant tout. »
 
 Animation: On « la famille », the two doors of the altar swing open and its light fills the room.
 

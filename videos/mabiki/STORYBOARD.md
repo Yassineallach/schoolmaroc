@@ -548,13 +548,13 @@ The Chinese tale, then the duty to the dead.
 
 ### M73. The difference
 
-- **Voice** (clip 73, 9.8 s): « Il y avait une différence : Gouo Djou était prêt à tuer un enfant déjà grand, alors que le mabiki ne concernait que les nouveau-nés. Mais la leçon était claire : la famille passait avant tout. »
+- **Voice** (clip 73, 9.8 s): « Il y avait une différence : Gouo Djou était prêt à tuer un enfant de trois ans, alors que le mabiki ne concernait que les nouveau-nés. Mais la leçon était claire : la famille passait avant tout. »
 - **We see:** On the left the boy of the tale, standing; on the right a newborn bundle; between them a closed household altar.
 - **It moves:** Light on the boy, then on the bundle.
 
 ### M73b. The family first
 
-- **Voice** (clip 73, 9.8 s): « Il y avait une différence : Gouo Djou était prêt à tuer un enfant déjà grand, alors que le mabiki ne concernait que les nouveau-nés. Mais la leçon était claire : la famille passait avant tout. »
+- **Voice** (clip 73, 9.8 s): « Il y avait une différence : Gouo Djou était prêt à tuer un enfant de trois ans, alors que le mabiki ne concernait que les nouveau-nés. Mais la leçon était claire : la famille passait avant tout. »
 - **We see:** The same picture, with the altar open and lit inside.
 - **It moves:** On « la famille », the two doors of the altar swing open and its light fills the room.
 

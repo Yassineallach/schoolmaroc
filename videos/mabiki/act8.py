@@ -105,7 +105,7 @@ class S73:
         if abs(ox - hx) < 1.5: return a
         front = c > 0; M = cv2.getPerspectiveTransform((s.src[i] if front else s.ins[i]) * K, dst * K); im = cv2.warpPerspective(s.a if front else s.b, M, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT); k = (poly([tuple(p) for p in dst], 1.))[..., None]; sh = (1 - .35 * n) if front else .55 + .45 * L; return a * (1 - k) + im * sh * k
     def __call__(s, t):
-        u = t - at(73, 0); l1 = ramp(u, 1.0, 2.5); l2 = ramp(u, 4.5, 5.9); o = ramp(u, 7.98, 9.2); base = .58 + .42 * ramp(u, 6.6, 7.6); m = base + (1.16 - base) * np.clip(s.boy * l1 + s.bun * l2, 0, 1); a = s.a * (m * (1 + .10 * s.beam[0] * l1 + .10 * s.beam[1] * l2))[..., None] + ((s.beam[0] * l1 + s.beam[1] * l2) * (1 - .9 * o) * np.clip(.6 + .4 * GR1, 0, 1.2) * 9)[..., None] * rgb(1., .72, .46)
+        u = t - at(73, 0); l1 = ramp(u, 1.9, 3.4); l2 = ramp(u, 4.7, 6.1); o = ramp(u, 7.85, 9.05); base = .58 + .42 * ramp(u, 6.6, 7.6); m = base + (1.16 - base) * np.clip(s.boy * l1 + s.bun * l2, 0, 1); a = s.a * (m * (1 + .10 * s.beam[0] * l1 + .10 * s.beam[1] * l2))[..., None] + ((s.beam[0] * l1 + s.beam[1] * l2) * (1 - .9 * o) * np.clip(.6 + .4 * GR1, 0, 1.2) * 9)[..., None] * rgb(1., .72, .46)
         a = bend(a, 0, 1.2 * s.bun * math.sin(t * 1.4) + 1.1 * blob(415, 310, 80, 90) * math.sin(t * 1.3))
         if o > 0:
             L = ramp(o, .05, .8) * flick(t, 73); a = a * (1 + (s.rel - 1) * min(1, L)) if L > 0 else a; dx, dy = fire(t, s.f, 4); k = (s.cab * ramp(o, 0, .05))[..., None]; a = a * (1 - k) + bend(s.b, dx, dy) * (.25 + .75 * L) * k; th = o * math.radians(124)
